@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.BernoulliSumPmf
+public import MathlibExt.Probability.Distributions.BinomialTail
 public import Mathlib.Probability.Distributions.Binomial
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Algebra.Polynomial.Coeff
@@ -211,15 +212,21 @@ theorem poissonBinomialPMF_const {m : ℕ} (a : ℝ) (j : ℕ) :
     _ = _ := by
       rw [sum_const, card_powersetCard, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_assoc]
 
+/-- **Constant-rate Poisson-binomial tail.** For `n` trials all with the same real parameter `p`,
+the Poisson-binomial upper tail at cutoff `k` agrees with `binomTail n k p`. This is a polynomial
+identity, and does not require `p ∈ [0, 1]`. -/
+theorem poissonBinomialTail_const (n k : ℕ) (p : ℝ) :
+    poissonBinomialTail (fun _ : Fin n ↦ p) k = binomTail n k p := by
+  simp only [poissonBinomialTail, binomTail, poissonBinomialPMF_const]
+
 /-- **Binomial tail monotonicity**: for `0 ≤ p ≤ q ≤ 1`,
 `∑_{k ≤ j ≤ n} C(n, j) p^j (1 - p)^{n - j} ≤ ∑_{k ≤ j ≤ n} C(n, j) q^j (1 - q)^{n - j}`. -/
 theorem binomialTail_mono {n k : ℕ} {p q : ℝ} (hp : 0 ≤ p) (hpq : p ≤ q) (hq : q ≤ 1) :
     ∑ j ∈ Icc k n, (n.choose j : ℝ) * p ^ j * (1 - p) ^ (n - j) ≤
       ∑ j ∈ Icc k n, (n.choose j : ℝ) * q ^ j * (1 - q) ^ (n - j) := by
-  have h : ∀ r : ℝ, ∑ j ∈ Icc k n, (n.choose j : ℝ) * r ^ j * (1 - r) ^ (n - j) =
-      poissonBinomialTail (fun _ : Fin n => r) k := fun r => by
-    unfold poissonBinomialTail
-    simp_rw [poissonBinomialPMF_const]
+  have h (r : ℝ) : ∑ j ∈ Icc k n, (n.choose j : ℝ) * r ^ j * (1 - r) ^ (n - j) =
+      poissonBinomialTail (fun _ : Fin n ↦ r) k :=
+    (poissonBinomialTail_const n k r).symm
   rw [h, h]
   exact poissonBinomialTail_mono (fun _ => ⟨hp, hpq.trans hq⟩) (fun _ => ⟨hp.trans hpq, hq⟩)
     (fun _ => hpq) k

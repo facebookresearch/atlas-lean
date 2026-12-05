@@ -14,7 +14,9 @@ import MathlibExt.RepresentationTheory.Homological.ContCohomology.LongExactSeque
 
 The connecting map exists for the satisfiable `k ⟶ k ⟶ 0` over a compact group, unfolds to the
 conjugate of the snake-lemma connecting map, and the three short complexes are the expected ones;
-the exactness and `IsZero` statements apply as stated.
+the exactness and `IsZero` statements apply as stated. The split `k ⟶ k × k ⟶ k` (first
+inclusion, second projection), whose end terms are both nonzero for nontrivial `k`, satisfies
+`TopRep.ContShortExact`, and its long exact sequence holds over a compact group.
 -/
 
 namespace MathlibExtTest.ContLongExactSequence
@@ -49,6 +51,37 @@ noncomputable example [CompactSpace G] :
         (continuousCohomology 1 (trivialRep : TopRep k G)) :=
   δ idZero_contShortExact 0 1 rfl
 
+/-- The trivial representation of `G` on `k × k`. -/
+abbrev trivialRep₂ : TopRep k G := TopRep.of (ContRepresentation.trivial k G (k × k))
+
+/-- The first inclusion `k ⟶ k × k`. -/
+abbrev inlHom : (trivialRep : TopRep k G) ⟶ trivialRep₂ :=
+  TopRep.ofHom ⟨ContinuousLinearMap.inl k k k, fun _ ↦ ContinuousLinearMap.ext fun _ ↦ rfl⟩
+
+/-- The second projection `k × k ⟶ k`. -/
+abbrev sndHom : (trivialRep₂ : TopRep k G) ⟶ trivialRep :=
+  TopRep.ofHom ⟨ContinuousLinearMap.snd k k k, fun _ ↦ ContinuousLinearMap.ext fun _ ↦ rfl⟩
+
+/-- The split short complex `k ⟶ k × k ⟶ k`, with both end terms nonzero for nontrivial `k`. -/
+abbrev splitSES : ShortComplex (TopRep k G) :=
+  ShortComplex.mk inlHom sndHom (TopRep.hom_ext (ContIntertwiningMap.ext
+    (ContinuousLinearMap.ext fun _ ↦ rfl)))
+
+omit [IsTopologicalGroup G] in
+theorem splitSES_contShortExact : ContShortExact (splitSES : ShortComplex (TopRep k G)) where
+  isEmbedding_f := isEmbedding_prodMkLeft (0 : k)
+  exact y hy := ⟨y.1, Prod.ext rfl hy.symm⟩
+  exists_section := ⟨⟨fun z ↦ (0, z), by fun_prop⟩, fun _ ↦ rfl⟩
+  continuous_smul := continuous_snd
+
+-- The long exact sequence of `k ⟶ k × k ⟶ k` at the three positions, for a compact group.
+example [CompactSpace G] (i : ℕ) :
+    (mapShortComplex₂ (splitSES : ShortComplex (TopRep k G)) i).Exact ∧
+      (mapShortComplex₁ (splitSES_contShortExact (k := k) (G := G)) (rfl : i + 1 = i + 1)).Exact ∧
+      (mapShortComplex₃ (splitSES_contShortExact (k := k) (G := G)) (rfl : i + 1 = i + 1)).Exact :=
+  ⟨mapShortComplex₂_exact splitSES_contShortExact i, mapShortComplex₁_exact _ rfl,
+    mapShortComplex₃_exact _ rfl⟩
+
 section General
 
 variable [LocallyCompactSpace G] {S : ShortComplex (TopRep k G)} (hS : ContShortExact S)
@@ -73,6 +106,12 @@ example (i : ℕ) :
 example (i j : ℕ) (hij : i + 1 = j) :
     (mapShortComplex₃ hS hij).f =
       (forget₂ (TopModuleCat k) (ModuleCat k)).map (map (.id G) S.g i) := rfl
+
+example (i : ℕ) :
+    (mapShortComplex₂ S i).g = (forget₂ (TopModuleCat k) (ModuleCat k)).map (map (.id G) S.g i) :=
+  rfl
+
+example (i j : ℕ) (hij : i + 1 = j) : (mapShortComplex₃ hS hij).g = δ hS i j hij := rfl
 
 -- The long exact sequence at the three positions.
 example (i : ℕ) : (mapShortComplex₂ S i).Exact ∧ (mapShortComplex₁ hS (rfl : i + 1 = i + 1)).Exact ∧

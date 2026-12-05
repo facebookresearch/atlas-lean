@@ -29,8 +29,7 @@ where `G_u = Ideal.ramificationGroup G 𝔪_B ⌈u⌉`, `Q_v = Ideal.ramificatio
 `φ_{L/K'} = Ideal.herbrandFunction π.ker 𝔪_B` is the Herbrand function of `H` acting on `B`
 (`IsDiscreteValuationRing.map_ramificationGroup_eq_ramificationGroup_herbrandFunction`), for every
 real `u`. This is Fontaine–Ouyang, Theorem 1.71, `G_u(L/K) H / H = G_v(K'/K)`, with `G / H`
-identified with `Q` through `π`; the source states it for `u ≥ -1`, and for `u < -1` both sides
-are the whole group.
+identified with `Q` through `π`; the source states it for `u ≥ -1`.
 
 ## Main results
 
@@ -195,8 +194,7 @@ whose kernel `π.ker` is a Galois group of `B` over `C`. Let `x` generate `B` an
 as `A`-algebras. Then for every real `u`, the image under `π` of the lower ramification group
 `G_u = ramificationGroup G 𝔪_B ⌈u⌉` is `Q_v = ramificationGroup Q 𝔪_C ⌈v⌉`, where
 `v = φ_{L/K'}(u)` and `φ_{L/K'} = Ideal.herbrandFunction π.ker 𝔪_B` is the Herbrand function of
-`π.ker` acting on `B`. The source states this for `u ≥ -1`; for `u < -1` both sides are the whole
-group. -/
+`π.ker` acting on `B`. The source states this for `u ≥ -1`. -/
 theorem map_ramificationGroup_eq_ramificationGroup_herbrandFunction [SMulCommClass Q A C]
     (π : G →* Q) [IsGaloisGroup π.ker C B]
     (hπ : ∀ (s : G) (c : C), algebraMap C B (π s • c) = s • algebraMap C B c)

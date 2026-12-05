@@ -3,3 +3,8 @@
 Different reaction networks can generate the same mass-action ODEs. If some realization is weakly reversible with deficiency zero ($\mathrm{WR}_0$), the deficiency-zero theorem applies to the dynamics. For networks that admit such a realization for every choice of rate constants, the realizing $\mathrm{WR}_0$ network is unique and computable.
 
 - [Uniqueness of weakly reversible deficiency-zero realizations](uniqueness-of-weakly-reversible-deficiency-zero-realizations.md)
+- [Laplacian formulation of detailed-balanced reaction networks](laplacian-formulation-of-detailed-balanced-reaction-networks/README.md)
+- [Linearly conjugate reaction networks](linearly-conjugate-reaction-networks/README.md)
+- [Linear programming for complex balanced and detailed balanced realizations of reaction networks](linear-programming-for-complex-and-detailed-balanced-realizations.md)
+- [Complex Detailed Balance](complex-detailed-balance/README.md)
+- [Boros's existence theorem](exists-pos-steady-state-mem-class.md)

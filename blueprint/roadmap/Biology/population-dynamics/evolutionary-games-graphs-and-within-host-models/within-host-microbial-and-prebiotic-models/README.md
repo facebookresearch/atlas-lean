@@ -8,3 +8,4 @@ Population models of viruses and tumours within a host, of competing microbial p
 - [Ecological model of the Great Oxygenation Event](ecological-model-of-the-great-oxygenation-event/README.md)
 - [Replicases in protocells](replicases-in-protocells/README.md)
 - [Redox threshold model of the Great Oxidation Event](redox-threshold-model-of-the-great-oxidation-event.md)
+- [Public-good cheating in the chemostat](public-good-cheating-in-the-chemostat/README.md)

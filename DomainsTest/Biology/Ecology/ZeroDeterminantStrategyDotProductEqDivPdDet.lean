@@ -24,6 +24,7 @@ dominate any evolutionary opponent", Proc. Natl. Acad. Sci. USA 109 (2012) 10409
 namespace DomainsTest.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
 
 open Matrix WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+open Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
 
 example {p q : Fin 4 → ℝ} (hp : IsStrategy p) (hq : IsStrategy q)
     {v : Fin 4 → ℝ} (hv : IsStationary (markovMatrix p q) v)

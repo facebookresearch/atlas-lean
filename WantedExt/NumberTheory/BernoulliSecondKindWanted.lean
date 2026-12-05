@@ -57,58 +57,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.BernoulliSecondKindWanted
 
-/-- **Shifted Stirling convolution formula for Bernoulli numbers.** For natural numbers $k$ and $n$
-with $1 \le k \le n$, write $S(m,j)$ for the Stirling numbers of the second kind, $s(m,j)$ for
-the signed Stirling numbers of the first kind, and $B_m$ for the Bernoulli numbers with
-$B_1 = -\tfrac12$. Then, in $\mathbb{Q}$,
-$$
-\sum_{i=k}^{n} \frac{S(n-1,i-1)\, s(i,k)}{i} = \frac{1}{n} \binom{n}{k} B_{n-k}.
-$$
-
-Source: Bakir Farhi, "Formulas Involving Bernoulli and
-Stirling Numbers of Both Kinds", Corollary 7. -/
-theorem_wanted sum_stirlingSecond_signed_div (n k : ℕ)
-    (hk : 1 ≤ k) (hkn : k ≤ n) :
-    ∑ i ∈ Finset.Icc k n,
-        (Nat.stirlingSecond (n - 1) (i - 1) : ℚ) *
-          (MetaMathlibExt.signedStirlingFirst i k : ℚ) / i =
-      (1 / (n : ℚ)) * (Nat.choose n k : ℚ) * bernoulli (n - k)
-
-/-- **Unshifted Stirling convolution formula for Bernoulli numbers.** For natural numbers $k$
-and $n$ with $1 \le k \le n$, write $S(m,j)$ for the Stirling numbers of the second kind,
-$s(m,j)$ for the signed Stirling numbers of the first kind, and $B_m$ for the Bernoulli numbers
-with $B_1 = -\tfrac12$. Then, in $\mathbb{Q}$,
-$$
-\sum_{i=k}^{n} \frac{S(n,i)\, s(i,k)}{i} = \frac{1}{n} \binom{n}{k} B_{n-k} + \delta_{n-1,k},
-$$
-where $\delta_{n-1,k}$ is $1$ if $k = n - 1$ and $0$ otherwise.
-
-Source: Bakir Farhi, "Formulas Involving Bernoulli and
-Stirling Numbers of Both Kinds", Corollary 10. -/
-theorem_wanted sum_stirlingSecond_signed_div_delta (n k : ℕ)
-    (hk : 1 ≤ k) (hkn : k ≤ n) :
-    ∑ i ∈ Finset.Icc k n,
-        (Nat.stirlingSecond n i : ℚ) *
-          (MetaMathlibExt.signedStirlingFirst i k : ℚ) / i =
-      (1 / (n : ℚ)) * (Nat.choose n k : ℚ) * bernoulli (n - k) +
-        (if n - 1 = k then 1 else 0)
-
-/-- **Shifted Stirling convolution as a Bernoulli number of the second kind.** Let $s(m, j)$ be
-the signed Stirling numbers of the first kind, $S(m, j)$ the Stirling numbers of the second kind
-and $B_m^*$ the Bernoulli numbers of the second kind. For all natural numbers $n$ and $k$ with
-$1 \le k \le n$,
-$$\sum_{i=k}^{n} \frac{s(n-1, i-1) \, S(i, k)}{i} = \frac{1}{n} \binom{n}{k} \, B_{n-k}^*.$$
-
-Source: Bakir Farhi, "Formulas Involving Bernoulli and
-Stirling Numbers of Both Kinds", Theorem 13. -/
-theorem_wanted sum_signed_stirlingSecond_div (n k : ℕ)
-    (hk : 1 ≤ k) (hkn : k ≤ n) :
-    ∑ i ∈ Finset.Icc k n,
-        (MetaMathlibExt.signedStirlingFirst (n - 1) (i - 1) : ℚ) *
-          (Nat.stirlingSecond i k : ℚ) / i =
-      (1 / (n : ℚ)) * (Nat.choose n k : ℚ) *
-        MetaMathlibExt.bernoulliSecond (n - k)
-
 /-- **Stirling convolution as a sum of Bernoulli numbers of the second kind.** Let $s(m, j)$ be
 the signed Stirling numbers of the first kind, $S(m, j)$ the Stirling numbers of the second kind
 and $B_m^*$ the Bernoulli numbers of the second kind. For all natural numbers $n$ and $k$ with
@@ -128,22 +76,5 @@ theorem_wanted sum_signed_stirlingSecond_div_eq (n k : ℕ)
         ∑ l ∈ Finset.range (n - k + 1),
           ((-1 : ℚ) ^ l / l.factorial) * MetaMathlibExt.bernoulliSecond l
 
-/-- **Sums of signed Stirling numbers of the first kind with shifted reciprocal weights.** Let
-$s(m, j)$ be the signed Stirling numbers of the first kind, $S(m, j)$ the Stirling numbers of
-the second kind and $B_m^*$ the Bernoulli numbers of the second kind. Let $r \ge 1$ and $n$ be
-natural numbers, and for $0 \le k \le r - 1$ set
-$\lambda_{r,n,k} = \sum_{l=0}^{r-1-k} \binom{r-1}{l} \, S(r-1-l, k) \, n^l$ (with $0^0 = 1$).
-Then
-$$\sum_{k=0}^{n} \frac{s(n, k)}{k + r} = \sum_{k=0}^{r-1} \lambda_{r,n,k} \, B_{n+k}^*.$$
-
-Source: Bakir Farhi, "Formulas Involving Bernoulli and
-Stirling Numbers of Both Kinds", Theorem 19. -/
-theorem_wanted sum_signed_div_add (r n : ℕ) (hr : 1 ≤ r) :
-    ∑ k ∈ Finset.range (n + 1),
-        (MetaMathlibExt.signedStirlingFirst n k : ℚ) / (k + r) =
-      ∑ k ∈ Finset.range r,
-        (∑ l ∈ Finset.range (r - k), (Nat.choose (r - 1) l : ℚ) *
-          (Nat.stirlingSecond (r - 1 - l) k : ℚ) * (n : ℚ) ^ l) *
-        MetaMathlibExt.bernoulliSecond (n + k)
 
 end MathlibExt.NumberTheory.BernoulliSecondKindWanted
