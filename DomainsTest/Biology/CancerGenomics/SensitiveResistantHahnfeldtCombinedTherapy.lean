@@ -77,13 +77,20 @@ example : 0 < p₀.disc 0 ∧ 0 < p₀.ratio 0 ∧
     (∃! x : Fin 3 → ℝ, (∀ i, 0 < x i) ∧ p₀.field 0 1 x = 0) ∧
     ∃ a₂ a₁ a₀ : ℝ, 0 < a₂ ∧ 0 < a₀ ∧ a₀ < a₂ * a₁ := by
   obtain ⟨hΔ, hR, hiff, hss⟩ := p₀.wellPosed_and_steadyState_stable.2.2 0 1 le_rfl zero_le_one
-  obtain ⟨-, -, -, ⟨a₂, a₁, a₀, -, h₂, h₀, hlt, -⟩, -⟩ := hss p₀_margin
+  obtain ⟨-, -, -, -, -, ⟨a₂, a₁, a₀, -, h₂, h₀, hlt, -⟩, -⟩ := hss p₀_margin
   exact ⟨hΔ, hR, hiff.2 p₀_margin, a₂, a₁, a₀, h₂, h₀, hlt⟩
+
+/-- The unique positive steady state at `u = 0`, `v = 1` is `Params.steadyState 0 1`. -/
+example {x : Fin 3 → ℝ} (hx : ∀ i, 0 < x i) (hf : p₀.field 0 1 x = 0) :
+    x = p₀.steadyState 0 1 := by
+  obtain ⟨-, -, hiff, hss⟩ := p₀.wellPosed_and_steadyState_stable.2.2 0 1 le_rfl zero_le_one
+  obtain ⟨hpos, hzero, -⟩ := hss p₀_margin
+  exact (hiff.2 p₀_margin).unique ⟨hx, hf⟩ ⟨hpos, hzero⟩
 
 /-- The steady state is locally exponentially stable at `u = 0`, `v = 1`. -/
 example : ∃ δ C r : ℝ, 0 < δ ∧ 0 < C ∧ 0 < r := by
   obtain ⟨-, -, -, hss⟩ := p₀.wellPosed_and_steadyState_stable.2.2 0 1 le_rfl zero_le_one
-  obtain ⟨-, -, -, -, δ, C, r, hδ, hC, hr, -⟩ := hss p₀_margin
+  obtain ⟨-, -, -, -, -, -, δ, C, r, hδ, hC, hr, -⟩ := hss p₀_margin
   exact ⟨δ, C, r, hδ, hC, hr⟩
 
 /-- With the margin at most `0` (here `v = 5`, margin `0`), no positive steady state exists. -/

@@ -364,6 +364,15 @@ example : p₀.capacity (3 / 2) 0 * Real.exp (p₀.logRatio (3 / 2)) =
 /-- The third coordinate of the steady state is the capacity, also when `α ≠ 0`. -/
 example : p₀.steadyState (3 / 2) 0 2 = p₀.capacity (3 / 2) 0 := rfl
 
+/-- At `u = 3 / 2`, where `α = -1 / 2 ≠ 0`, the tumour coordinates of the steady state of `p₀`
+satisfy `N̄₁ = N̄₂ / 2` and `N̄₁ + N̄₂ = K̄ e^{-1/2}`, computed from the definitions. -/
+example (v : ℝ) : p₀.steadyState (3 / 2) v 0 = 1 / 2 * p₀.steadyState (3 / 2) v 1 ∧
+    p₀.steadyState (3 / 2) v 0 + p₀.steadyState (3 / 2) v 1 =
+      p₀.capacity (3 / 2) v * Real.exp (-1 / 2) := by
+  simp only [Params.steadyState, Matrix.cons_val_zero, Matrix.cons_val_one, p₀_ratio_three_halves,
+    p₀_logRatio]
+  constructor <;> ring
+
 /-- For `p₃` at `u = 0`, `R = 7 / 5 ≠ 1` separates the two tumour coordinates:
 `N̄₁ = (7 / 5) N̄₂` and `N̄₁ + N̄₂ = K̄`. -/
 example (v : ℝ) : p₃.steadyState 0 v 0 = 7 / 5 * p₃.steadyState 0 v 1 ∧
