@@ -33,7 +33,7 @@ INSTANCE: a planar graph `G = (V, E)`.
 QUESTION: does `G` have a matching cut, that is, an edge cut that is also a matching?
 
 The instance, its well-formedness and the question are those of
-`WantedExt.Complexity.NPComplete.MatchingCutWanted` (a simple graph on `Fin n` given by an edge
+`CSLibExt.Complexity.NPComplete.MatchingCutDefs` (a simple graph on `Fin n` given by an edge
 list; the question asks for a decomposition, a red/blue colouring using both colours in which
 every vertex has at most one neighbour of the other colour, which is exactly a matching cut).
 The restriction adds that the graph is planar, as MathlibExt's shared predicate

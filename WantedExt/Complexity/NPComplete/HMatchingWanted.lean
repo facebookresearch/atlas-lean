@@ -50,7 +50,7 @@ the same patterns. Membership in NP: the certificate is the `K` copies.
 `H` is not part of the instance: it is the pattern `(m, hs)` (vertices `Fin m`, simple edge list
 `hs`), a parameter of the decision problem `hMatchingDec m hs`, and the theorem is stated for
 every pattern satisfying `PerfectHPacking.ValidPattern` from
-`WantedExt.Complexity.NPComplete.PerfectHPackingWanted` (a simple edge list whose graph has a
+`CSLibExt.Complexity.NPComplete.PerfectHPackingDefs` (a simple edge list whose graph has a
 connected component, Mathlib's `SimpleGraph.ConnectedComponent`, with at least `3` vertices),
 the pattern condition of the perfect version. A subgraph of `G` isomorphic to `H` is the image of
 an injective graph homomorphism from `H` to `G`, Mathlib's `SimpleGraph.Copy`; the subgraphs are

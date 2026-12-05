@@ -40,14 +40,15 @@ QUESTION: does `G` have embedding dimension `K` or less, i.e., is there a one-to
 
 The column reads the question as asking whether `G` is an induced subgraph of the graph on
 `{0, 1, 2}^K` that joins two distinct tuples whose component-wise differences are all at most
-`1` (`Host K` below). The question is therefore the existence of a Mathlib graph embedding
+`1` (`Host K`, in `CSLibExt.Complexity.NPComplete.EmbeddingDimensionDefs`). The question is
+therefore the existence of a Mathlib graph embedding
 `Graph i ↪g Host K` (`SimpleGraph.Embedding`: an injective map with `Host K` adjacency of the
 images equivalent to adjacency in `G`). The equivalence is read for distinct `u` and `v`, where
 both sides are false for `u = v`: the clause read literally for `u = v` too would make every graph
 with a vertex a no-instance, since `f(u)` agrees with itself while `{u, u}` is not an edge.
 
 The instance has the shape of NESETRIL-RODL DIMENSION
-(`WantedExt.Complexity.NPComplete.NesetrilRodlDimensionWanted`), whose instance type and
+(`CSLibExt.Complexity.NPComplete.NesetrilRodlDimensionDefs`), whose instance type and
 `Graph` are reused (the column calls the similarity of the two problems only superficial): the
 number of vertices `n = |V|` in unary, as the length of a list `[true, ..., true]`, a simple edge
 list on `Fin n`, and `K`. A graph is given with its vertex set; a binary `n` would make the
