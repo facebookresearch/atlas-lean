@@ -37,7 +37,8 @@ namespace OesterleFundamentalIdentity
 /-- **Split primes below Oesterlé's parameter (Oesterlé's Lemme 1).** Let `D = -d` be a
 fundamental imaginary quadratic discriminant with `d > 4`, let `χ(n) = (D/n)` be the Kronecker
 symbol, `h = h(D)` the Gauss class number and `U = (√d/2)^{1/m}` Oesterlé's parameter
-(`oesterleU d h`). Then:
+(`oesterleU d h`), with `m = oesterleM h` (the least integer `m ≥ 1` with `m² + m ≥ h/2` when
+`h ≠ 4`, and `m = 3/2` when `h = 4`). Then:
 1. there is at most one prime `p ≤ U` with `χ(p) = 1`, that is, split in `K = ℚ(√D)`;
 2. every prime `p` with `χ(p) = 1` satisfies `p ≥ (d/4)^{1/h}`;
 3. the largest prime divisor of `d` is at least `U`.
