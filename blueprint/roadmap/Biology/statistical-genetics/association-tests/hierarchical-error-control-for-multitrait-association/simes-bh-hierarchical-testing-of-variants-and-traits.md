@@ -19,10 +19,12 @@
 - [Error rates for variant families of trait hypotheses](error-rates-for-variant-families-of-trait-hypotheses.md)
 - [Benjamini–Hochberg rejection set](../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md)
 - [False discovery proportion](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/false-discovery-proportion.md)
+- [Valid p-value](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/is-valid-pvalue.md)
 
 ## Proof depends on
 
 - [Benjamini–Hochberg FDR control](../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/integral-false-discovery-proportion-bh-r.md)
+- [TreeBH controls the selective false discovery rate at every level](../../multiple-testing/hierarchical-fdr-control-on-trees/treebh-controls-selective-fdr.md)
 
 ## Expansion
 

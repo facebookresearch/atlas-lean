@@ -18,6 +18,10 @@ $$P_{\mathbf x \to \mathbf y} = P_{\mathbf x_\sigma \to \mathbf y_\sigma}.$$
 
 **Consequence (equivalent sites).** Call sites $g \sim h$ if $\sigma(g) = h$ for some symmetry; the classes are the orbits of $\mathrm{Sym}(G,p)$ on $G$. Without mutation, the fixation probability $\rho_{\mathbf x} = \lim_{m\to\infty} P^{(m)}_{\mathbf x \to \mathbf 1}$ satisfies $\rho_{\mathbf x} = \rho_{\mathbf x_\sigma}$, so a single mutant has the same fixation probability at any two equivalent sites. If the action on $G$ is transitive (as for well-mixed haploid populations, or cycles and other vertex-transitive graphs), all sites are equivalent.
 
+## Depends on
+
+- [Symmetric group: the group of permutations of a set](../../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
+
 ## Expansion
 
 The transition $\mathbf x \to \mathbf y$ is the sum of $p_{\mathbf x}(\alpha, U)$ over pairs $(\alpha, U)$ producing $\mathbf y$. Conjugation $(\alpha, U) \mapsto (\sigma^{-1}\alpha\sigma, \sigma^{-1}(U))$ is a bijection of such pairs onto those taking $\mathbf x_\sigma$ to $\mathbf y_\sigma$: if $y_g = x_{\alpha(g)}$ (or its flip) then $(\mathbf y_\sigma)_g = y_{\sigma(g)} = x_{\alpha\sigma(g)} = (\mathbf x_\sigma)_{\sigma^{-1}\alpha\sigma(g)}$, and the mutated sites move to $\sigma^{-1}(U)$. The symmetry condition says the two sums agree term by term. The group property follows by composing the defining identity. For fixation, iterate the identity for $m$-step probabilities and use $\mathbf 1_\sigma = \mathbf 1$.

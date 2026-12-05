@@ -14,6 +14,10 @@ $$\mathcal L(\theta) = \mathcal L_{\mathrm{aff}}(\theta) + \sum_i \mathrm{CE}\bi
 
 with each sum taken over the examples whose corresponding label is observed, so measured-affinity data and mass-spectrometry ligand data train one model.
 
+## Depends on
+
+- [Cross-entropy loss](../../../../ComputerScience/machine-learning/supervised-learning/cross-entropy-loss/cross-entropy-loss.md)
+
 ## Remarks
 
 With constant variance the first term reduces to ordinary least squares; letting the variance depend on the input makes the loss a heteroscedastic (negative log) Gaussian likelihood, in which the predicted $\sigma^2_\theta(x)$ reports how noisy the assay is believed to be for that input and automatically downweights unreliable measurements. The stationary point in $\sigma^2$ for fixed mean is $\sigma^2_\theta(x_i) = (a_i - \mu_\theta(x_i))^2$, which is why the two terms balance rather than drive the variance to zero or infinity. The censored treatment of inequality-labelled affinities is a one-sided hinge: within the stated bound the measurement carries no information about the mean. Zeng and Gifford (DeepLigand) combine this affinity head with a contextual peptide embedding and a ligand-presentation classifier, and report improved identification of MHC class I ligands over models trained on affinity alone.

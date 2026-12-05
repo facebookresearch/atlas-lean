@@ -18,6 +18,7 @@ public import MathlibExt.NumberTheory.PadovanSequence
 public import MathlibExt.NumberTheory.RunLengthTransformLinearRecurrence
 public import MathlibExt.NumberTheory.BinomialModTwoRunLengthRunLengthTransformChooseAddSubSucc
 public import MathlibExt.NumberTheory.BinomialParityDoubledRunLength
+public import MathlibExt.NumberTheory.BinomialModTwoRunLengthPadovanThree
 
 /-!
 # Sums of products of binomial coefficients mod 2 as run length transforms
@@ -63,19 +64,6 @@ Sequences*, INTEGERS 24 (2024), Article A73, Theorem 12. -/
 public theorem_wanted runLengthTransform_choose_seven_mul_sub_padovan_five (n : ℕ) :
     ((∑ k ∈ Finset.range (n + 1), ((7 * k - n).choose (n + k) * n.choose k) % 2 : ℕ) : ℤ) =
       runLengthTransform (fun i => (shiftedPadovanSequence (i + 2) : ℤ)) n
-
-/-- **Sum of $\binom{n+7k}{3n+k}\binom{n}{k} \bmod 2$ as a run length transform.** For every
-natural number $n$, the sum $\sum_{k=0}^{n} \bigl(\binom{n+7k}{3n+k}\binom{n}{k} \bmod 2\bigr)$
-equals the value at $n$ of the run length transform of the shifted Padovan sequence $P$, given by
-$P(0) = 1$, $P(1) = 0$, $P(2) = 1$ and $P(i + 3) = P(i + 1) + P(i)$, that is,
-$1, 0, 1, 1, 1, 2, 2, 3, \dots$ (the Padovan numbers, OEIS A000931, from offset $3$).
-
-Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
-2-Regular
-Sequences*, INTEGERS 24 (2024), Article A73, Theorem 13. -/
-public theorem_wanted runLengthTransform_choose_add_seven_mul_padovan_three (n : ℕ) :
-    ((∑ k ∈ Finset.range (n + 1), ((n + 7 * k).choose (3 * n + k) * n.choose k) % 2 : ℕ) : ℤ) =
-      runLengthTransform (fun i => (shiftedPadovanSequence i : ℤ)) n
 
 end
 
