@@ -22,19 +22,19 @@ probability `1/4` and the two pairs of opposite players never meet. In both, `�
 and every player takes part in some interaction.
 
 On the complete graph, player 0 uses generous Tit-for-Tat `(1, 1/2)`, player 1 uses `(1/2, 0)`
-and player 2 uses Tit-for-Tat `(1, 0)`. Without crosstalk the pairs decouple, and the steady state
-is `y₀₁ = 2/3`, `y₁₀ = 1/3`, `y₀₂ = y₂₀ = 1` and `y₁₂ = y₂₁ = 0`. With crosstalk rate `1/2` the
-steady state is `y₀₁ = 47/72`, `y₀₂ = 59/72`, `y₁₀ = 25/72`, `y₁₂ = 13/72`, `y₂₀ = 7/9` and
-`y₂₁ = 2/9`, with average states `53/72`, `19/72` and `1/2`: crosstalk carries some of player 0's
-cooperation to the pair of players 1 and 2. The steady state without crosstalk is no steady state
-with it, and neither is the state in which nobody cooperates. The system has `6 = 3 · 2`
-equations.
+and player 2 uses Tit-for-Tat `(1, 0)`; all diagonal entries of the states below are `0`. Without
+crosstalk the pairs decouple, and the state `yK₀` with `y₀₁ = 2/3`, `y₁₀ = 1/3`, `y₀₂ = y₂₀ = 1`
+and `y₁₂ = y₂₁ = 0` is a steady state. With crosstalk rate `1/2`, the state `yK` with
+`y₀₁ = 47/72`, `y₀₂ = 59/72`, `y₁₀ = 25/72`, `y₁₂ = 13/72`, `y₂₀ = 7/9` and `y₂₁ = 2/9`, whose
+average states are `53/72`, `19/72` and `1/2`, is a steady state, with `y₁₂` and `y₂₁` positive.
+With crosstalk rate `1/2`, neither `yK₀` nor the state in which nobody cooperates is a steady
+state. The system has `6 = 3 · 2` equations.
 
 On the cycle, player 0 uses generous Tit-for-Tat `(1, 1/2)`, players 1 and 2 use Tit-for-Tat
-`(1, 0)` and player 3 always defects, `(0, 0)`; the crosstalk rate is `1/2`. The steady state is
-`y₀₁ = 31/38`, `y₀₃ = 1/2`, `y₁₀ = 14/19`, `y₁₂ = 6/19`, `y₂₁ = 8/19` and `y₂₃ = y₃₀ = y₃₂ = 0`,
-whatever the states of the opposite pairs and the diagonal, which never change. The system has
-`8` equations, not `4 · 3 = 12`.
+`(1, 0)` and player 3 always defects, `(0, 0)`; the crosstalk rate is `1/2`. A state with
+`y₀₁ = 31/38`, `y₀₃ = 1/2`, `y₁₀ = 14/19`, `y₁₂ = 6/19`, `y₂₁ = 8/19` and `y₂₃ = y₃₀ = y₃₂ = 0`
+is a steady state whatever its entries at the opposite pairs and on the diagonal, which the
+recursion never changes. The system has `8` equations, not `4 · 3 = 12`.
 
 ## References
 
@@ -58,11 +58,11 @@ private noncomputable def pK : Fin 3 → ℝ := ![1, 1 / 2, 1]
 
 private noncomputable def qK : Fin 3 → ℝ := ![1 / 2, 0, 0]
 
-/- The steady state without crosstalk; the diagonal entries are `0`. -/
+/- A steady state without crosstalk; the diagonal entries are `0`. -/
 private noncomputable def yK₀ : Fin 3 → Fin 3 → ℝ :=
   ![![0, 2 / 3, 1], ![1 / 3, 0, 0], ![1, 0, 0]]
 
-/- The steady state with crosstalk rate `1/2`; the diagonal entries are `0`. -/
+/- A steady state with crosstalk rate `1/2`; the diagonal entries are `0`. -/
 private noncomputable def yK : Fin 3 → Fin 3 → ℝ :=
   ![![0, 47 / 72, 59 / 72], ![25 / 72, 0, 13 / 72], ![7 / 9, 2 / 9, 0]]
 
@@ -89,7 +89,7 @@ private theorem wK_model :
 private theorem averageState_yK :
     averageState wK yK = ![53 / 72, 19 / 72, 1 / 2] := by
   funext i
-  fin_cases i <;> simp [averageState, Fin.sum_univ_three, wK, yK] <;> norm_num
+  fin_cases i <;> simp [averageState_eq_sum, Fin.sum_univ_three, wK, yK] <;> norm_num
 
 /- Checked entry by entry, without the theorem: `yK` is a steady state with crosstalk `1/2`. -/
 private theorem yK_steady : crosstalkStep wK (1 / 2) pK qK yK (averageState wK yK) = yK := by
@@ -113,7 +113,7 @@ private theorem yK₀_steady : crosstalkStep wK 0 pK qK yK₀ (averageState wK y
 /- With crosstalk `1/2`, the recursion moves `y₀₂` of `yK₀` from `1` to `23/24`. -/
 private theorem crosstalkStep_yK₀_zero_two :
     crosstalkStep wK (1 / 2) pK qK yK₀ (averageState wK yK₀) 0 2 = 23 / 24 := by
-  simp [crosstalkStep, averageState, Fin.sum_univ_three, wK, pK, qK, yK₀]
+  simp [crosstalkStep, averageState_eq_sum, Fin.sum_univ_three, wK, pK, qK, yK₀]
   norm_num
 
 private theorem yK₀_not_steady :
@@ -133,7 +133,7 @@ private theorem zero_not_steady :
     crosstalkStep wK (1 / 2) pK qK 0 (averageState wK 0) ≠ 0 := by
   intro h
   have h01 := congrFun (congrFun h 0) 1
-  simp [crosstalkStep, averageState, wK, pK, qK] at h01
+  simp [crosstalkStep, averageState_eq_sum, wK, pK, qK] at h01
   norm_num at h01
 
 /- On the complete graph the system has `3 · 2 = 6` equations, by item 5. -/
@@ -153,14 +153,14 @@ private noncomputable def pC : Fin 4 → ℝ := ![1, 1, 1, 0]
 
 private noncomputable def qC : Fin 4 → ℝ := ![1 / 2, 0, 0, 0]
 
-/- The steady state with crosstalk rate `1/2`, with `0` at the opposite pairs and the diagonal. -/
+/- A steady state with crosstalk rate `1/2`, with `0` at the opposite pairs and on the diagonal. -/
 private noncomputable def yC : Fin 4 → Fin 4 → ℝ :=
   ![![0, 31 / 38, 0, 1 / 2], ![14 / 19, 0, 6 / 19, 0], ![0, 8 / 19, 0, 0], ![0, 0, 0, 0]]
 
 /- The same state with other values at the opposite pairs and on the diagonal. -/
 private noncomputable def yC' : Fin 4 → Fin 4 → ℝ :=
   ![![5, 31 / 38, 1, 1 / 2], ![14 / 19, 0, 6 / 19, 1 / 2], ![1 / 3, 8 / 19, -1, 0],
-    ![0, 7, 0, 0]]
+    ![0, 1, 0, 0]]
 
 private theorem wC_nonneg : ∀ i j, 0 ≤ wC i j := by
   intro i j
@@ -185,12 +185,12 @@ private theorem wC_model :
 private theorem averageState_yC :
     averageState wC yC = ![25 / 38, 10 / 19, 4 / 19, 0] := by
   funext i
-  fin_cases i <;> simp [averageState, Fin.sum_univ_four, wC, yC] <;> norm_num
+  fin_cases i <;> simp [averageState_eq_sum, Fin.sum_univ_four, wC, yC] <;> norm_num
 
 private theorem averageState_yC' :
     averageState wC yC' = ![25 / 38, 10 / 19, 4 / 19, 0] := by
   funext i
-  fin_cases i <;> simp [averageState, Fin.sum_univ_four, wC, yC'] <;> norm_num
+  fin_cases i <;> simp [averageState_eq_sum, Fin.sum_univ_four, wC, yC'] <;> norm_num
 
 /- Checked entry by entry: `yC` is a steady state with crosstalk `1/2`. -/
 private theorem yC_steady : crosstalkStep wC (1 / 2) pC qC yC (averageState wC yC) = yC := by
@@ -208,12 +208,19 @@ private theorem yC_agree : ∀ i j, wC i j ≠ 0 → yC i j = yC' i j := by
   intro i j hij
   fin_cases i <;> fin_cases j <;> simp [wC, yC, yC'] at hij ⊢
 
-/- Item 3 gives `yC'_steady` from `yC_steady`, and item 4 the system for both. -/
+/- By item 3, every state that agrees with `yC` at the pairs that meet is a steady state, whatever
+its entries at the opposite pairs and on the diagonal; this gives `yC'_steady` again. -/
+private theorem steady_of_agree_yC (y : Fin 4 → Fin 4 → ℝ)
+    (hy : ∀ i j, wC i j ≠ 0 → yC i j = y i j) :
+    crosstalkStep wC (1 / 2) pC qC y (averageState wC y) = y :=
+  ((crosstalk_stationary_cooperation (1 / 2) pC qC wC_nonneg wC_symm wC_diag).2.2.1 yC y
+    hy).1 yC_steady
+
 private theorem yC'_steady_of_yC :
     crosstalkStep wC (1 / 2) pC qC yC' (averageState wC yC') = yC' :=
-  ((crosstalk_stationary_cooperation (1 / 2) pC qC wC_nonneg wC_symm wC_diag).2.2.1 yC yC'
-    yC_agree).1 yC_steady
+  steady_of_agree_yC yC' yC_agree
 
+/- By item 4, `yC'` solves the linear system, as `yC` does by item 1. -/
 private theorem yC'_solves : SolvesCrosstalkSystem wC (1 / 2) pC qC yC' :=
   ((crosstalk_stationary_cooperation (1 / 2) pC qC wC_nonneg wC_symm wC_diag).2.2.2.1 yC yC'
     yC_agree).1

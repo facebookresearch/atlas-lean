@@ -8,8 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Analysis.Convex.Combination
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Ring
 
@@ -38,7 +37,8 @@ change and never enter that system, and that the system has `N (N - 1)` equation
 
 ## Main definitions
 
-* `averageState w y i`: the average `∑ k, (w i k / ∑ l, w i l) * y i k` of player `i`'s states.
+* `averageState w y i`: the average of player `i`'s states `y i k` with weights `w i k`, as
+  Mathlib's center of mass `Finset.univ.centerMass (w i) (y i)`.
 * `crosstalkStep w γ p q y z`: one step of the crosstalk recursion, the source's Eq. (1).
 * `SolvesCrosstalkSystem w γ p q y`: the states `y` solve the linear system of the source's
   Eq. (2), for the ordered pairs `i ≠ j` with `w i j > 0`.
@@ -50,8 +50,9 @@ change and never enter that system, and that the system has `N (N - 1)` equation
   recursion leaves `y i j` unchanged when `w i j = 0`; changing such entries changes neither
   property; and the system has `N (N - 1)` equations exactly when `w i j > 0` for all `i ≠ j`.
 
-Supporting public results: `crosstalkStep_eq_self_iff` (the fixed-point equation of one entry),
-`crosstalkStep_of_eq_zero`, `averageState_congr` and `solvesCrosstalkSystem_congr`.
+Supporting public results: `averageState_eq_sum` (the source's form of the average state),
+`crosstalkStep_eq_self_iff` (the fixed-point equation of one entry), `crosstalkStep_of_eq_zero`,
+`averageState_congr` and `solvesCrosstalkSystem_congr`.
 
 ## Implementation notes
 
@@ -83,8 +84,10 @@ open Finset
 variable {N : ℕ}
 
 /-- **Average state of a player in the crosstalk model.** For real weights `w i j` and real states
-`y i j` of `N` players, the average state of player `i` is `∑ k, (w i k / w̄ i) * y i k`, where
-`w̄ i = ∑ l, w i l`, with Lean's convention `x / 0 = 0`, so that it is `0` when `w̄ i = 0`.
+`y i j` of `N` players, the average state of player `i` is Mathlib's center of mass
+`Finset.univ.centerMass (w i) (y i) = (∑ l, w i l)⁻¹ * ∑ k, w i k * y i k` of its states with
+weights `w i k`, with the convention `0⁻¹ = 0`, so that it is `0` when `∑ l, w i l = 0`. It is
+the source's `∑ k, (w i k / w̄ i) y i k`, where `w̄ i = ∑ l, w i l` (`averageState_eq_sum`).
 
 When `w i j` is the probability that players `i` and `j` meet in a round, `w̄ i > 0`, and
 `y i k` is the stationary probability that player `i` is in state `C` towards player `k`, this is
@@ -95,7 +98,7 @@ Source: J. G. Reiter, C. Hilbe, D. G. Rand, K. Chatterjee and M. A. Nowak, Natur
 9 (2018), 555, Methods, "Analytical derivation of steady-state payoffs" (the steady-state
 `y_i`). -/
 noncomputable def averageState (w y : Fin N → Fin N → ℝ) (i : Fin N) : ℝ :=
-  ∑ k, w i k / (∑ l, w i l) * y i k
+  univ.centerMass (w i) (y i)
 
 /-- **Crosstalk recursion for the states of concurrent repeated games.** For real weights `w i j`,
 a real crosstalk rate `γ`, real numbers `p i` and `q i` (the reactive strategy of player `i`),
@@ -133,14 +136,22 @@ def SolvesCrosstalkSystem (w : Fin N → Fin N → ℝ) (γ : ℝ) (p q : Fin N 
   ∀ i j, i ≠ j → 0 < w i j →
     y i j - (1 - γ) * (p i - q i) * y j i - γ * (p i - q i) * averageState w y j = q i
 
+/- The average state is the source's sum `∑ k, (w i k / w̄ i) y i k`, where `w̄ i = ∑ l, w i l`. -/
+theorem averageState_eq_sum (w y : Fin N → Fin N → ℝ) (i : Fin N) :
+    averageState w y i = ∑ k, w i k / (∑ l, w i l) * y i k := by
+  rw [averageState, centerMass, smul_eq_mul, mul_sum]
+  refine sum_congr rfl fun k _ => ?_
+  rw [smul_eq_mul]
+  ring
+
 variable {w : Fin N → Fin N → ℝ}
 
 section Entries
 
 variable {γ : ℝ} {p q : Fin N → ℝ}
 
-/- One entry of the recursion is fixed exactly when its pair never meets or its equation holds,
-for any previous co-player states `z`. -/
+/- One entry of the recursion is fixed exactly when `w i j = 0` or the equation of the pair
+`(i, j)` holds with the previous co-player state `z j` in place of the average state. -/
 theorem crosstalkStep_eq_self_iff (y : Fin N → Fin N → ℝ) (z : Fin N → ℝ) (i j : Fin N) :
     crosstalkStep w γ p q y z i j = y i j ↔
       w i j = 0 ∨ y i j - (1 - γ) * (p i - q i) * y j i - γ * (p i - q i) * z j = q i := by
@@ -159,7 +170,8 @@ theorem crosstalkStep_of_eq_zero {i j : Fin N} (hij : w i j = 0) (y : Fin N → 
 /- The average state of player `i` depends only on the states `y i k` with `w i k ≠ 0`. -/
 theorem averageState_congr {y y' : Fin N → Fin N → ℝ} {i : Fin N}
     (h : ∀ k, w i k ≠ 0 → y i k = y' i k) : averageState w y i = averageState w y' i := by
-  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [averageState_eq_sum, averageState_eq_sum]
+  refine sum_congr rfl fun k _ => ?_
   by_cases hk : w i k = 0
   · simp [hk]
   · rw [h k hk]
