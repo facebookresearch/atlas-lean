@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/SmallObject/CellularNormalization/LexicographicColimits.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "2aab9e78c95a43d030caa7f2d5c3622dec03aa448271b83abf5d06630b9bd7fe", "rationale": "Group the original LexicographicLocalColimits prefix constructions with the original outer-limit and continuity theorem that consumes them. Reuse the existing Atlas lexicographic order API and retain the original cocones."}
+  ]
+}
