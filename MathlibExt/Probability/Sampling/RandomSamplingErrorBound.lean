@@ -72,8 +72,9 @@ thresholds. AxQM's hypothesis rules out cases that the bound covers: with `t = s
 `E.card = t + 1`, it forces `s ≤ 3`.
 
 Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
-University Press, Exercise 12.27, as cited by Axiomatic AI's formalization, which states the bound,
-with the hypothesis `ε * n ≤ E.card - 2 * (s - 1)` and without proof, as
+University Press, 2000, Exercise 12.27 (*Random sampling tests*), p. 589, the exercise that
+Axiomatic AI's formalization cites; it states the bound, with the hypothesis
+`ε * n ≤ E.card - 2 * (s - 1)` and without proof, as
 `Finset.card_powersetCard_filter_inter_lt_and_lt_div_choose_le_two_pow` in
 `AxQM/ToMathlib/InformationTheory/RandomSamplingErrorBound.lean` (Axiomatic-AI/AxQM, branch
 `independent`, 2ccf167).
