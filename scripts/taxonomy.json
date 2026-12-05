@@ -22814,6 +22814,7 @@
   "WantedExt/Biology/Ecology/BoundaryESSStabilityWanted": {"to": "Biology/population-dynamics", "title": "Stability of boundary evolutionarily stable strategies"},
   "WantedExt/Biology/Ecology/CohenBetHedgingWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
   "WantedExt/Biology/Ecology/EvolutionaryFolkTheoremWanted": {"to": "Biology/population-dynamics", "title": "Folk theorem of evolutionary game theory"},
+  "WantedExt/Biology/Ecology/MoranEffectWanted": {"to": "Biology/population-dynamics", "title": "Levins metapopulation on a patch network"},
   "WantedExt/Biology/Ecology/SmithFretwellWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
   "WantedExt/Biology/Ecology/ZeroDeterminantStrategyWanted": {"to": "Biology/population-dynamics", "title": "Zero-determinant strategies in iterated games"},
   "WantedExt/Biology/Epidemiology/AgeStructuredSIRVaccinationWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
