@@ -19,46 +19,49 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 
 /-!
-# Equilibria of the replicator–mutator dynamics of random social dilemmas
+# Three equilibria of random replicator–mutator social dilemmas
 
-In a two-strategy game with payoffs `a₁₁ = 1`, `a₁₂ = S`, `a₂₁ = T`, `a₂₂ = 0` and symmetric
-mutation probability `q`, the replicator–mutator dynamics of the cooperator frequency `x` is
-`ẋ = (T + S - 1) x³ + (1 - T - 2 S + q (S - 1 - T)) x² + (S + q (T - S)) x`, and its equilibria are
-the roots of this cubic in `[0, 1]`. Random social dilemmas draw `(T, S)` uniformly from a
-rectangle: `[1, 2] × [-1, 0]` for the Prisoner's Dilemma (PD), `[0, 1] × [-1, 0]` for the Stag Hunt
-(SH), `[1, 2] × [0, 1]` for the Snowdrift game (SD) and `[0, 1] × [0, 1]` for the Harmony game (H).
-`probEquilibria R q k` is the probability of exactly `k` equilibria for `(T, S)` uniform on `R`.
+In the replicator–mutator social dilemma (`ReplicatorMutatorSocialDilemma`) with temptation `T`,
+sucker's payoff `S` and mutation probability `q`, the equilibria are the roots in `[0, 1]` of the
+cubic `(T + S - 1) x³ + (1 - T - 2 S + q (S - 1 - T)) x² + (S + q (T - S)) x`, and there are
+`numEquilibria T S q` of them. A random social dilemma draws `(T, S)` uniformly from the rectangle
+of its game (`payoffRectangle`): `[1, 2] × [-1, 0]` for the Prisoner's Dilemma (PD),
+`[1, 2] × [0, 1]` for the Snow-Drift game (SD), `[0, 1] × [-1, 0]` for the Stag Hunt (SH) and
+`[0, 1] × [0, 1]` for the Harmony game (H); `probEquilibria G q k` is the probability of exactly
+`k` equilibria.
 
-For `0 < q < 1 / 2`, three equilibria means that the quadratic factor of the cubic has two roots in
-`(0, 1)`. In the coordinates `X = (1 - q) (T - 1) + q S`, `Y = q (T - 1) + (1 - q) S`, a linear
-change of variables with Jacobian `1 - 2 q`, this happens exactly when `(X, Y)` lies in the region
-`D` between the parabola `Y = -X² / (4 q) - q` and the line `Y = -q`, with `X < 0`. The payoff
-squares of SH and PD map onto the quadrilateral `D₁` and onto a parallelogram whose part in `X ≤ 0`
-is the triangle `D₂`, so `p₃^SH = Area(D ∩ D₁) / (1 - 2 q)` and `p₃^PD = Area(D ∩ D₂) / (1 - 2 q)`.
-The areas are integrals of piecewise quadratic functions whose breakpoints are where the parabola
-meets the sides of the polygons; they change form at `q = 4 / 9` and, for PD, at
-`q = (3 - √5) / 2`.
+For `q > 0`, three equilibria means `c < 0`, `X < 0` and `X² + 4 q c > 0`, where
+`c = S + q (T - S)` and `X = (1 - q) (T - 1) + q S` (`numEquilibria_eq`). In the coordinates `X`
+and `Y = c - q = q (T - 1) + (1 - q) S`, a linear change of variables with Jacobian `1 - 2 q`, this
+says that `(X, Y)` lies between the parabola `Y = -X² / (4 q) - q` and the line `Y = -q`, with
+`X < 0`; on the payoff squares, where `X ≥ -1`, this is the region `D` up to one point. The SH
+square maps onto the quadrilateral `D₁`, and the PD square onto a parallelogram whose part in
+`X ≤ 0` is the triangle `D₂`, so `p₃^SH = Area(D ∩ D₁) / (1 - 2 q)` and
+`p₃^PD = Area(D ∩ D₂) / (1 - 2 q)`. The areas are integrals of piecewise quadratic functions whose
+breakpoints are where the parabola crosses the sides of the polygons; their closed forms change at
+`q = 4 / 9` and, for PD, at `q = (3 - √5) / 2`.
 
 ## Main definitions
 
-* `probEquilibria R q k`: the probability of exactly `k` equilibria for payoffs uniform on `R`.
+* `probEquilibria G q k`: the probability of exactly `k` equilibria in the random social dilemma
+  `G` with mutation probability `q`.
 * `threeEquilibriaRegion q`, `stagHuntQuadrilateral q`, `prisonersDilemmaTriangle q`: the regions
-  `D`, `D₁` and `D₂` of the payoff plane.
+  `D`, `D₁` and `D₂` of the `(X, Y)` plane.
 
 ## Main results
 
-* `probEquilibria_randomSocialDilemma`: the probabilities of two equilibria for `0 < q ≤ 1 / 2`
-  in all four games, the equilibria without mutation, the probabilities of three equilibria in
-  the Stag Hunt and the Prisoner's Dilemma for `0 < q < 1 / 2` as areas and in closed form, the
-  bound `p₃^PD ≤ q / (2 (1 - q))`, and `p₁ = 1 - p₂ - p₃`.
+* `probEquilibria_randomSocialDilemma`: the probabilities of two equilibria for `0 < q ≤ 1 / 2` in
+  the four games, the equilibria without mutation, the probabilities of three equilibria in the
+  Stag Hunt and the Prisoner's Dilemma for `0 < q < 1 / 2` as areas and in closed form, the bound
+  `p₃^PD ≤ q / (2 (1 - q))`, and `p₁ = 1 - p₂ - p₃`.
 
 ## Implementation notes
 
 The probability of a payoff event is the area of its image under the change of variables divided
 by `1 - 2 q` (`Measure.addHaar_image_linearMap`). Each area is the integral over `[-1, 0]` of the
-length of the vertical section, `max (g x - f x) 0`, which splits into the integral of a polygon's
-section minus that of its part below the parabola. On each piece the integrand is a quadratic, and
-the closed forms with `√q` and `√(1 - 2 q)` follow by `linear_combination` from
+length of the vertical section, `max (g x - f x) 0`, which splits into the integral for a polygon
+minus that for its part below the parabola. On each piece the integrand is a quadratic, and the
+closed forms with `√q` and `√(1 - 2 q)` follow by `linear_combination` from
 `(√(1 - 2 q))² = 1 - 2 q`. Two equilibria for `0 < q ≤ 1 / 2` means, up to a null set,
 `S + q (T - S) > 0`.
 
@@ -163,7 +166,13 @@ private theorem stagHuntQuadrilateral_eq (q : ℝ) :
   simp only [mem_insert_iff, mem_singleton_iff]
   tauto
 
--- boundary curves, as functions of the first coordinate
+/-! ### The sides of the polygons and the parabola
+
+As functions of the first coordinate `x`: the lower boundary `y = -x² / (4 q) - q` of `D` and the
+lines through the vertices `A = (-1, -1)`, `B = (-(1 - q), -q)`, `C = (-q, -(1 - q))` and
+`O = (0, 0)` of `D₁`. The line `AC` also carries the side `MN` of `D₂`, and `CO` its side `MO`.
+-/
+
 private def parabola (q x : ℝ) : ℝ := -x ^ 2 / (4 * q) - q
 private def lineAC (q x : ℝ) : ℝ := (q * x - (1 - 2 * q)) / (1 - q)
 private def lineCO (q x : ℝ) : ℝ := (1 - q) * x / q
@@ -177,7 +186,7 @@ private theorem continuous_lineCO (q : ℝ) : Continuous (lineCO q) := by unfold
 private theorem continuous_lineAB (q : ℝ) : Continuous (lineAB q) := by unfold lineAB; fun_prop
 private theorem continuous_lineBO (q : ℝ) : Continuous (lineBO q) := by unfold lineBO; fun_prop
 
-section identities
+section Sides
 
 variable {q : ℝ} (hq : 0 < q) (hq1 : q < 1 / 2) (x : ℝ)
 include hq hq1
@@ -251,9 +260,11 @@ private theorem parabola_le_lineBO : parabola q x ≤ lineBO q x := by
       ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith)
   linarith
 
-end identities
+end Sides
 
--- Integral of a function that agrees with a quadratic on the interval.
+/-! ### Integrals of piecewise quadratic functions -/
+
+-- The integral of a function that agrees with a quadratic on the interval.
 private theorem integral_eq_quadratic {φ : ℝ → ℝ} {a b α β γ : ℝ} (hab : a ≤ b)
     (h : ∀ x ∈ Icc a b, φ x = α * x ^ 2 + β * x + γ) :
     ∫ x in a..b, φ x = α * (b ^ 3 - a ^ 3) / 3 + β * (b ^ 2 - a ^ 2) / 2 + γ * (b - a) := by
@@ -279,7 +290,9 @@ private theorem integral_eq_zero_of_eqOn {φ : ℝ → ℝ} {a b : ℝ} (hab : a
   rw [integral_eq_quadratic (α := 0) (β := 0) (γ := 0) hab (fun x hx => by rw [h x hx]; ring)]
   ring
 
--- The SH polygon integral `A₀`.
+/-! ### The Stag Hunt quadrilateral below the line `y = -q` -/
+
+-- The upper and lower boundaries of `D₁ ∩ {y < -q}` over `[-1, 0]`.
 private def upperSH (q x : ℝ) : ℝ := min (min (-q) (lineAB q x)) (lineBO q x)
 private def lowerSH (q x : ℝ) : ℝ := max (lineCO q x) (lineAC q x)
 
@@ -405,15 +418,20 @@ private theorem integral_polygonSH {q : ℝ} (hq : 0 < q) (hq1 : q < 1 / 2) :
   field_simp
   ring
 
-section points
+/-! ### Where the parabola crosses the sides
+
+The roots `s = √q` and `r = √(1 - 2 q)` enter as variables with `s ^ 2 = q` and `r ^ 2 = 1 - 2 q`.
+-/
+
+section Crossings
 
 variable {q s r : ℝ} (hq : 0 < q) (hq1 : q < 1 / 2) (hs : 0 < s) (hsq : s ^ 2 = q)
   (hr : 0 < r) (hrq : r ^ 2 = 1 - 2 * q)
 
--- where the parabola meets the line `AC`
+-- Where the parabola meets the line `AC`.
 private def xOne (q s : ℝ) : ℝ := (-2 * q ^ 2 - 2 * s * (1 - 2 * q)) / (1 - q)
 private def xTwo (q s : ℝ) : ℝ := (-2 * q ^ 2 + 2 * s * (1 - 2 * q)) / (1 - q)
--- where the parabola meets the line `CO`
+-- Where the parabola meets the line `CO`.
 private def xF (q r : ℝ) : ℝ := 2 * (q - 1 + r)
 private def xF' (q r : ℝ) : ℝ := 2 * (q - 1 - r)
 
@@ -503,15 +521,16 @@ private theorem xF'_lt_xF : xF' q r < xF q r := by
   unfold xF xF'
   linarith
 
-end points
+end Crossings
 
-section curvedSH
+/-! ### The Stag Hunt quadrilateral below the parabola -/
+
+section StagHuntCurved
 
 variable {q s r : ℝ} (hq : 0 < q) (hq1 : q < 1 / 2) (hs : 0 < s) (hsq : s ^ 2 = q)
   (hr : 0 < r) (hrq : r ^ 2 = 1 - 2 * q)
 include hq hq1 hs hsq hr hrq
 
--- pointwise facts
 omit hs hsq hr hrq in
 private theorem lowerSH_eq_lineAC {x : ℝ} (hx : x ≤ -q) : lowerSH q x = lineAC q x := by
   have h1 : 0 < 1 - q := by linarith
@@ -671,9 +690,11 @@ private theorem integral_curvedSH_of_le (h49 : q ≤ 4 / 9) :
   field_simp
   linear_combination (192 * r * (s - 1) ^ 3 * (s + 1) ^ 6) * hrq
 
-end curvedSH
+end StagHuntCurved
 
-section PD
+/-! ### The Prisoner's Dilemma triangle -/
+
+section PrisonersDilemmaPolygon
 
 private def upperPD (q x : ℝ) : ℝ := min (-q) (lineCO q x)
 
@@ -842,9 +863,9 @@ private theorem integral_polygonPD_of_nonpos (h : q ^ 2 - 3 * q + 1 ≤ 0) :
     ← intervalIntegral.integral_add_adjacent_intervals (hi (-q ^ 2 / (1 - q))
       ((q ^ 2 - 3 * q + 1) / q)) (hi _ 0), p1, p2, p3, p4, zero_add, add_zero]
 
-end PD
+end PrisonersDilemmaPolygon
 
-section PDcurved
+section PrisonersDilemmaCurved
 
 variable {q s r : ℝ} (hq : 0 < q) (hq1 : q < 1 / 2) (hs : 0 < s) (hsq : s ^ 2 = q)
   (hr : 0 < r) (hrq : r ^ 2 = 1 - 2 * q)
@@ -1021,9 +1042,9 @@ private theorem integral_curvedPD_of_nonpos (h49 : q ≤ 4 / 9) (h : q ^ 2 - 3 *
     ← intervalIntegral.integral_add_adjacent_intervals (hi (xF q r) (xTwo q s)) (hi _ 0),
     p1, p2, p3, p4, zero_add, add_zero]
 
-end PDcurved
+end PrisonersDilemmaCurved
 
-section PDcombined
+section PrisonersDilemmaArea
 
 variable {q s r : ℝ} (hq : 0 < q) (hq1 : q < 1 / 2) (hs : 0 < s) (hsq : s ^ 2 = q)
   (hr : 0 < r) (hrq : r ^ 2 = 1 - 2 * q)
@@ -1067,9 +1088,11 @@ private theorem integral_PD_of_lt (h49 : 4 / 9 < q) :
   field_simp
   ring
 
-end PDcombined
+end PrisonersDilemmaArea
 
-section regions
+/-! ### Areas as integrals of the lengths of sections -/
+
+section Sections
 
 variable {q : ℝ}
 
@@ -1165,9 +1188,11 @@ private theorem mem_image_Icc_PD (hq : 0 < q) (hq1 : q < 1 / 2) {p : ℝ × ℝ}
     · nlinarith
     · nlinarith
 
-end regions
+end Sections
 
-section areas
+/-! ### The areas of `D ∩ D₁` and `D ∩ D₂` -/
+
+section Areas
 
 variable {q : ℝ}
 
@@ -1212,9 +1237,6 @@ private theorem image_inter_subset_prisonersDilemmaTriangle (hq : 0 < q) (hq1 : 
     change (-((1 - q) * u + q * v) / q) • ((-q, -(1 - q)) : ℝ × ℝ) +
         ((1 - q) * u / q) • ((0, -(1 - 2 * q) / (1 - q)) : ℝ × ℝ) + (1 + v) • ((0, 0) : ℝ × ℝ) = _
     ext <;> simp <;> field_simp <;> ring
-
-private theorem threeEquilibriaRegion_subset (q : ℝ) : threeEquilibriaRegion q ⊆ {p | p.1 < 0} :=
-  fun _ hp => hp.2.1
 
 private theorem threeEquilibriaRegion_inter_triangle (hq : 0 < q) (hq1 : q < 1 / 2) :
     threeEquilibriaRegion q ∩ prisonersDilemmaTriangle q =
@@ -1267,9 +1289,11 @@ private theorem volume_inter_prisonersDilemmaTriangle (hq : 0 < q) (hq1 : q < 1 
     intro hD
     exact absurd ⟨hD.1.le, hD.2.1.le⟩ hx
 
-end areas
+end Areas
 
-section model
+/-! ### Equilibrium counts in the coordinates `(X, Y)` -/
+
+section Counts
 
 -- The region `D` without its bound `-1 < x`.
 private def parabolicRegion (q : ℝ) : Set (ℝ × ℝ) :=
@@ -1352,9 +1376,11 @@ private theorem pos_or_of_numEquilibria_eq_two {q : ℝ} (hq : 0 < q) {T S : ℝ
       · rw [ite_eq_right h4] at h
         omega
 
-end model
+end Counts
 
-section probability
+/-! ### From probabilities to areas -/
+
+section Reduction
 
 -- The mass of the payoff pairs with `k` equilibria under the normalized Lebesgue measure on `R`.
 private def probOn (R : Set (ℝ × ℝ)) (q : ℝ) (k : ℕ) : ℝ :=
@@ -1394,9 +1420,11 @@ private theorem probOn_three_eq {q : ℝ} (hq : 0 < q) (hq1 : q < 1 / 2)
   rw [himg, ENNReal.toReal_mul, ENNReal.toReal_ofReal h2.le]
   field_simp
 
-end probability
+end Reduction
 
-section main
+/-! ### Probabilities of three equilibria -/
+
+section ThreeEquilibria
 
 open ProbabilityTheory
 
@@ -1452,7 +1480,8 @@ private theorem real_volume_inter_prisonersDilemmaTriangle (hq : 0 < q) (hq1 : q
     (intervalIntegral.integral_nonneg (by norm_num) (fun x _ => le_max_right _ _))]
   exact integral_PD_eq q
 
--- bound used for `p₃ ≤ q / (2 (1 - q))`
+-- The bound behind `p₃^PD ≤ q / (2 (1 - q))`: `D ∩ D₂` lies in `D₂`, of area
+-- `q (1 - 2 q) / (2 (1 - q))`.
 private theorem real_volume_inter_prisonersDilemmaTriangle_le (hq : 0 < q) (hq1 : q < 1 / 2) :
     volume.real (threeEquilibriaRegion q ∩ prisonersDilemmaTriangle q) ≤
       q * (1 - 2 * q) / (2 * (1 - q)) := by
@@ -1582,9 +1611,11 @@ private theorem quad_iff (hq : 0 < q) (hq1 : q < 1 / 2) :
       mul_neg_of_pos_of_neg (by linarith) (by nlinarith)
     linarith
 
-end main
+end ThreeEquilibria
 
-section baseline
+/-! ### Two equilibria, and no mutation -/
+
+section TwoEquilibria
 
 open ProbabilityTheory
 
@@ -1633,7 +1664,7 @@ private theorem volume_exceptional (hq : 0 < q) (hq1 : q < 1) :
       simp only [mem_preimage, mem_ofPred_eq]
       constructor <;> intro h <;> linear_combination h
 
--- `p₂` reduces to the area of `{c > 0}`
+-- On a rectangle of area `1`, `p₂` is the area of `{c > 0}`: the two events differ by a null set.
 private theorem real_cond_numEquilibria_two {R : Set (ℝ × ℝ)} (hq : 0 < q) (hq1 : q < 1)
     (hR : MeasurableSet R) (hR1 : volume R = 1) :
     probOn R q 2 =
@@ -1658,7 +1689,7 @@ private theorem measurableSet_pos_c (q : ℝ) :
     MeasurableSet {p : ℝ × ℝ | 0 < q * p.1 + (1 - q) * p.2} :=
   measurableSet_lt measurable_const (by fun_prop)
 
--- the area of `{c > 0}` in a rectangle `[a, b] × [-1, 0]`
+-- The area of `{c > 0}` in a rectangle `[a, b] × [-1, 0]`.
 private theorem volume_rect_inter_pos {a b : ℝ} (hq1 : q < 1) (hab : a ≤ b) :
     volume (Icc a b ×ˢ Icc (-1) 0 ∩ {p : ℝ × ℝ | 0 < q * p.1 + (1 - q) * p.2}) =
       ENNReal.ofReal (∫ x in a..b, max (0 - max (-1) (-q * x / (1 - q))) 0) := by
@@ -1684,7 +1715,7 @@ private theorem volume_rect_inter_pos {a b : ℝ} (hq1 : q < 1) (hab : a ≤ b) 
     simp only [mem_preimage, mem_inter_iff, mem_prod, mem_empty_iff_false, iff_false, not_and]
     intro h; exact absurd h.1 hx
 
--- the area of `{c > 0}` in a rectangle `[a, b] × [0, 1]` with `0 ≤ a`
+-- The area of `{c > 0}` in a rectangle `[a, b] × [0, 1]` with `0 ≤ a`.
 private theorem volume_rect_inter_pos' {a b : ℝ} (hq : 0 < q) (hq1 : q < 1) (ha : 0 ≤ a)
     (hab : a ≤ b) :
     volume (Icc a b ×ˢ Icc 0 1 ∩ {p : ℝ × ℝ | 0 < q * p.1 + (1 - q) * p.2}) =
@@ -1871,7 +1902,7 @@ private theorem probOn_one_eq {R : Set (ℝ × ℝ)} (hq : 0 < q) (hR1 : volume 
     simp only [mem_ofPred_eq] at hp hp'
     omega
 
-end baseline
+end TwoEquilibria
 
 private theorem probThree_eq {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1 / 2) :
     (probOn (Icc 0 1 ×ˢ Icc (-1) 0) q 3 =
