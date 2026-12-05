@@ -1,3 +1,5 @@
-# Initial Configuration
+# Initial configuration
 
-The initial configuration contains the input followed by its right endmarker.
+The configuration in the initial state whose unread input is
+the input word followed by the right endmarker, with an empty work tape and an empty
+storage set.
