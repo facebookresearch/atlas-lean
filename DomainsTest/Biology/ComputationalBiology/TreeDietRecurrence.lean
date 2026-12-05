@@ -16,8 +16,8 @@ public import Mathlib.Data.Fin.VecNotation
 The trees have vertex type `Fin 2` and the graph is the single edge `⊤`, `s(0, 1)`.
 
 * `C` is the root `0` with children `1` and `2`, every bag `{0, 1}`. With both vertices orange at
-  the root and target `1`, the cell is `1`: the edge is kept in one child only, as (R4) asks, and
-  the theorem gives the value of the recurrence.
+  the root and target `1`, the cell and the recurrence are both `1`: the edge is kept in one child
+  only, as (R4) asks.
 * `D` is the path `0 → 1 → 2` with bags `{0, 1}`, `{0, 1}`, `{1}`.
 * `B` is `C` with root bag `{0}`, whose occurrences of `1` are not connected: with `0` green at the
   root the cell is `1` but the recurrence counts the edge at both children, `2`.
@@ -77,23 +77,22 @@ example : C.cell ⊤ 1 0 (fun _ => .orange) = 1 := by
   unfold cell
   decide +kernel
 
-/-- The recurrence at the root of `C`, by the theorem: the best assignment map sends both
-orange vertices to one child, where the edge is counted once. -/
+/-- The recurrence at the root of `C`, computed from its definition: the best assignment map sends
+both orange vertices to one child, where the edge is counted once. -/
 example : C.recurrence ⊤ (C.cell ⊤ 1) 0 (fun _ => .orange) = 1 := by
-  rw [← cell_eq_recurrence C (by decide +kernel) ⊤ 1 0 _ (by decide +kernel) (by decide +kernel)]
-  unfold cell
+  unfold cell recurrence
   decide +kernel
+
+/-- The theorem applies to `C`: its hypotheses hold for both vertices orange at the root. -/
+example : C.cell ⊤ 1 0 (fun _ => .orange) = C.recurrence ⊤ (C.cell ⊤ 1) 0 (fun _ => .orange) :=
+  cell_eq_recurrence C (by decide +kernel) ⊤ 1 0 _ (by decide +kernel) (by decide +kernel)
 
 /-- At the inner node `1` of the path `D`, with both vertices green there, the edge is not below
 it, and the leaf `2` holds only vertex `1`. -/
 example : D.cell ⊤ 1 1 (fun _ => .green) = 0 ∧
     D.recurrence ⊤ (D.cell ⊤ 1) 1 (fun _ => .green) = 0 := by
-  have h := cell_eq_recurrence D (by decide +kernel) ⊤ 1 1 (fun _ => .green) (by decide +kernel)
-    (by decide +kernel)
-  have h0 : D.cell ⊤ 1 1 (fun _ => .green) = 0 := by
-    unfold cell
-    decide +kernel
-  exact ⟨h0, h ▸ h0⟩
+  unfold cell recurrence
+  decide +kernel
 
 /-! ### The hypotheses are needed -/
 

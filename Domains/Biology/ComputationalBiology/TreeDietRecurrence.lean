@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.ComputationalBiology.TreeDietSeparation
-public import Mathlib.Algebra.BigOperators.WithTop
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.BigOperators.WithTop
 
 /-!
 # The recurrence for the cells of the tree-diet dynamic program
@@ -31,12 +31,13 @@ table itself.
 ## Implementation notes
 
 The proof follows the source's proof of Theorem 6. For an admissible coloring `col` of the subtree
-of `i`, the edges green together strictly below `i` but not in the bag of `i` are, child by child,
-those green together at the child `j` but not at `i` (`count`) and those green together strictly
-below `j` but not at `j` (`card_belowEdges_eq_sum`). Two facts on green occurrences, for colorings
-valid in the subtree of `i`, give this partition: a vertex green at a node and at one of its
-ancestors is green in between (`IsValidBelow.mem_greenBag_parent_iterate`), and a vertex green in
-the subtrees of two children of `i` is green at `i` (`IsValidBelow.mem_greenBag_of_mem_children`).
+of `i`, the edges green together strictly below `i` but not green together at `i` are, child by
+child, those green together at the child `j` but not at `i` (`count`) and those green together
+strictly below `j` but not at `j` (`card_belowEdges_eq_sum`). Two facts on green occurrences, with
+connected occurrences and for colorings valid in the subtree of `i`, give this partition: a vertex
+green at a node and at one of its ancestors is green in between
+(`IsValidBelow.mem_greenBag_parent_iterate`), and a vertex green in the subtrees of two distinct
+children of `i` is green at `i` (`IsValidBelow.mem_greenBag_of_mem_children`).
 Conversely, compatible colorings of the children's bags and admissible colorings of their subtrees
 glue to an admissible coloring of the subtree of `i`, by the recursive form of validity in a
 subtree (`isValidBelow_iff`).
@@ -70,17 +71,13 @@ theorem mem_childrenWith_iff [DecidableEq V] {i j : Fin (T.n + 1)} {v : V} :
     j ∈ T.childrenWith i v ↔ j ∈ T.children i ∧ v ∈ T.bag j := by
   simp [childrenWith]
 
-theorem lt_child_of_mem_children {i j : Fin (T.n + 1)} (hj : j ∈ T.children i) : i < j := by
-  obtain ⟨hj0, rfl⟩ := T.mem_children_iff.1 hj
-  exact T.parent_lt j hj0
-
 theorem mem_subtree_of_mem_children {i j : Fin (T.n + 1)} (hj : j ∈ T.children i) :
     j ∈ T.subtree i :=
   T.mem_subtree_iff.2 ⟨1, by simpa using (T.mem_children_iff.1 hj).2⟩
 
 theorem notMem_subtree_of_mem_children {i j : Fin (T.n + 1)} (hj : j ∈ T.children i) :
     i ∉ T.subtree j := fun h =>
-  absurd (T.le_of_mem_subtree h) (not_le.2 (T.lt_child_of_mem_children hj))
+  absurd (T.le_of_mem_subtree h) (not_le.2 (T.lt_of_mem_children hj))
 
 -- Every iterate of the parent map above a child of `i` is at most `i`.
 theorem parent_iterate_le_of_mem_children {i j : Fin (T.n + 1)} (hj : j ∈ T.children i)
@@ -116,13 +113,13 @@ theorem eq_of_mem_subtree_of_mem_children {i j₁ j₂ k : Fin (T.n + 1)}
     · have : T.parent^[q - p] j₁ = j₂ := by
         rw [← hp, ← Function.iterate_add_apply, Nat.sub_add_cancel hpq, hq]
       exact absurd (this ▸ T.parent_iterate_le_of_mem_children h₁ (by omega))
-        (not_le.2 (T.lt_child_of_mem_children h₂))
+        (not_le.2 (T.lt_of_mem_children h₂))
   · rcases Nat.eq_or_lt_of_le hqp with rfl | hlt
     · exact hp.symm.trans hq
     · have : T.parent^[p - q] j₂ = j₁ := by
         rw [← hq, ← Function.iterate_add_apply, Nat.sub_add_cancel hqp, hp]
       exact absurd (this ▸ T.parent_iterate_le_of_mem_children h₂ (by omega))
-        (not_le.2 (T.lt_child_of_mem_children h₁))
+        (not_le.2 (T.lt_of_mem_children h₁))
 
 -- The parent of a node of a subtree other than its root is in the subtree.
 theorem parent_mem_subtree {j k : Fin (T.n + 1)} (hk : k ∈ T.subtree j) (hkj : k ≠ j) :
@@ -168,8 +165,8 @@ theorem mem_greenBag_iff {k : Fin (T.n + 1)} {v : V} :
     v ∈ T.greenBag col k ↔ v ∈ T.bag k ∧ col k v = .green :=
   mem_filter
 
--- A vertex green at a node and at one of its ancestors, below which the coloring is valid, is
--- green at every node between them.
+-- With connected occurrences, a vertex green at a node and at one of its ancestors, below which
+-- the coloring is valid, is green at every node between them.
 theorem IsValidBelow.mem_greenBag_parent_iterate (hT : T.IsConnectedOccurrences) {w : V}
     {x : Fin (T.n + 1)} {a : ℕ} (hv : T.IsValidBelow col (T.parent^[a] x))
     (hx : w ∈ T.greenBag col x) (hy : w ∈ T.greenBag col (T.parent^[a] x)) {m : ℕ}
@@ -179,8 +176,8 @@ theorem IsValidBelow.mem_greenBag_parent_iterate (hT : T.IsConnectedOccurrences)
     hT.mem_bag_parent_iterate hx.1 hy.1 hm
   exact ⟨hw m hm, hv.eq_green hw (by simp [hx.2]) hy.2 hm⟩
 
--- A vertex green at two nodes of the subtrees of two distinct children of `i`, when the coloring
--- is valid in the subtree of `i`, is green at `i`.
+-- With connected occurrences, a vertex green at two nodes of the subtrees of two distinct children
+-- of `i`, when the coloring is valid in the subtree of `i`, is green at `i`.
 theorem IsValidBelow.mem_greenBag_of_mem_children (hT : T.IsConnectedOccurrences) {w : V}
     {i j₁ j₂ k₁ k₂ : Fin (T.n + 1)} (hv : T.IsValidBelow col i) (h₁ : j₁ ∈ T.children i)
     (h₂ : j₂ ∈ T.children i) (hj : j₁ ≠ j₂) (hk₁ : k₁ ∈ T.subtree j₁) (hk₂ : k₂ ∈ T.subtree j₂)
@@ -203,8 +200,8 @@ theorem IsValidBelow.mem_greenBag_of_mem_children (hT : T.IsConnectedOccurrences
   have hle₂ : ∀ r, q < r → T.parent^[r] k₂ ≤ i := fun r hr => by
     rw [show r = (r - (q + 1)) + (q + 1) by omega, Function.iterate_add_apply, hqi]
     exact T.parent_iterate_le _ i
-  have hlt₁ := T.lt_child_of_mem_children h₁
-  have hlt₂ := T.lt_child_of_mem_children h₂
+  have hlt₁ := T.lt_of_mem_children h₁
+  have hlt₂ := T.lt_of_mem_children h₂
   -- Two upward paths from `k₁` and `k₂` that meet below `i` would meet in both subtrees.
   have key : ∀ r s, T.parent^[r] k₁ = T.parent^[s] k₂ → p < r ∧ q < s := by
     intro r s hrs
@@ -238,7 +235,7 @@ theorem isValidBelow_iff {i : Fin (T.n + 1)} :
     T.IsValidBelow col i ↔ T.RuleFour col i ∧ ∀ j ∈ T.children i,
       (T.RuleOne col j ∧ T.RuleTwo col j ∧ T.RuleThree col j) ∧ T.IsValidBelow col j := by
   refine ⟨fun h => ⟨(h i (T.mem_subtree_self i)).2, fun j hj =>
-    ⟨(h j (T.mem_subtree_of_mem_children hj)).1 (T.lt_child_of_mem_children hj).ne',
+    ⟨(h j (T.mem_subtree_of_mem_children hj)).1 (T.lt_of_mem_children hj).ne',
       h.mono (T.mem_subtree_of_mem_children hj)⟩⟩, fun ⟨h4, hch⟩ k hk => ?_⟩
   by_cases hki : k = i
   · subst hki
@@ -314,8 +311,8 @@ theorem mem_count_restrict_right_iff (T : RootedBagTree V) (G : SimpleGraph V)
       e ∈ G.edgeFinset ∧ e ∈ (T.greenBag col j).sym2 ∧ e ∉ (greens f).sym2 := by
   simp only [count, mem_filter, greens_restrict]
 
--- Both ends of an edge green at a node of the subtree of a child `j` of `i` and at `i` are green
--- at `j`.
+-- With connected occurrences and a coloring valid in the subtree of `i`, both ends of an edge
+-- green at a node of the subtree of a child `j` of `i` and at `i` are green at `j`.
 omit [Fintype V] in
 theorem IsValidBelow.mem_sym2_greenBag_of_mem_subtree (hT : T.IsConnectedOccurrences)
     {i j k : Fin (T.n + 1)} (hv : T.IsValidBelow col i) (hj : j ∈ T.children i)
@@ -330,9 +327,10 @@ theorem IsValidBelow.mem_sym2_greenBag_of_mem_subtree (hT : T.IsConnectedOccurre
   exact (hpi ▸ hv : T.IsValidBelow col _).mem_greenBag_parent_iterate hT (hek w hw)
     (by rw [hpi]; exact hei w hw) (by omega)
 
--- For a coloring valid in the subtree of `i` that agrees at `i` with a bag coloring `f`, the
--- edges green together strictly below `i` but not at `i` are, child by child, those green together
--- strictly below the child `j` but not at `j`, and those green together at `j` but not under `f`.
+-- With connected occurrences, for a coloring valid in the subtree of `i` that agrees at `i` with a
+-- bag coloring `f`, the edges green together strictly below `i` but not at `i` are, child by child,
+-- those green together strictly below the child `j` but not at `j`, and those green together at
+-- `j` but not under `f`.
 theorem card_belowEdges_eq_sum (hT : T.IsConnectedOccurrences) (G : SimpleGraph V)
     [DecidableRel G.Adj] {i : Fin (T.n + 1)} (hv : T.IsValidBelow col i) {f : V → Color}
     (hf : f ∈ bagColorings (T.bag i)) (hfi : ∀ v ∈ T.bag i, col i v = f v) :
@@ -384,8 +382,7 @@ theorem card_belowEdges_eq_sum (hT : T.IsConnectedOccurrences) (G : SimpleGraph 
 
 -- The edges green together strictly below `j` but not at `j` depend only on the colors at the
 -- nodes of the subtree of `j`.
-omit [Fintype V] in
-theorem belowEdges_congr [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+theorem belowEdges_congr (G : SimpleGraph V) [DecidableRel G.Adj]
     {col' : Fin (T.n + 1) → V → Color} {j : Fin (T.n + 1)}
     (hc : ∀ k ∈ T.subtree j, col k = col' k) :
     T.belowEdges G col j = T.belowEdges G col' j := by
@@ -404,7 +401,7 @@ end Edges
 
 /-! ### The recurrence -/
 
-/-- **Cells satisfy their recurrence.** Let `T` be a rooted tree of bags whose bags containing
+/-- **Recurrence for the table cells.** Let `T` be a rooted tree of bags whose bags containing
 each vertex are connected, let `G` be a graph on the vertex type, let `tw'` be a natural number,
 let `i` be a node and let `f` be a coloring of the bag of `i` with at most `tw' + 1` green
 vertices. Then the cell `c(Xᵢ, f)` equals the maximum, over the assignment maps `m` of the
@@ -412,7 +409,7 @@ orange vertices of `f`, of the sum over the children `j` of `i` of the maximum, 
 colorings `f'` of the bag of `j` compatible with `f` and `m`, of `c(Yⱼ, f')` plus the number of
 edges in `count f f'`.
 
-Marchand, Ponty and Bulteau state this for a tree-decomposition `T` of `G`.
+Marchand, Ponty and Bulteau state this for a tree-decomposition `T` of `G` rooted at an empty bag.
 
 Source: B. Marchand, Y. Ponty and L. Bulteau, "Tree diet: reducing the treewidth to unlock FPT
 algorithms in RNA bioinformatics", Algorithms for Molecular Biology 17 (2022), article 8,
@@ -450,7 +447,7 @@ theorem cell_eq_recurrence [DecidableEq V] [Fintype V] (T : RootedBagTree V)
     refine Finset.sum_le_sum fun j hj => ?_
     obtain ⟨⟨h1, h2, h3⟩, -⟩ := hch j hj
     obtain ⟨hj0, hpj⟩ := T.mem_children_iff.1 hj
-    have hji : j ≠ i := (T.lt_child_of_mem_children hj).ne'
+    have hji : j ≠ i := (T.lt_of_mem_children hj).ne'
     have hcj : T.restrict col j ∈ T.compatible i j f m := by
       rw [compatible, Fintype.mem_piFinset]
       intro u
