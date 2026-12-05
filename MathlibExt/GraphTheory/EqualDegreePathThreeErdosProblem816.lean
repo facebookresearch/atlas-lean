@@ -393,13 +393,13 @@ joined by a simple path of length exactly three. -/
   ∀ n : ℕ, 600 ≤ n → ∀ G : SimpleGraph (Fin (2 * n + 1)), n ^ 2 + n + 1 ≤ G.edgeSet.ncard →
     HasEqualDegreePathThree G
 
-/-- Consequence of Chen and Ma's Theorem 2: for every `n ≥ 600`, every simple graph on `2n + 1`
-vertices with at least `n² + n + 1` edges has two distinct vertices of equal degree joined by a
-simple path of length exactly three. Liu and Zeng's Theorem 1.3 extends the extremal classification
-to `n ≥ 2`; the statement here uses Chen and Ma's range. -/
-public theorem equalDegreePathThree_holds : equalDegreePathThree := by
+/-- **Erdős Problem 816 for every `n ≥ 2`** (Liu and Zeng, Theorem 1.3): every simple graph on
+`2n + 1` vertices with at least `n² + n + 1` edges has two distinct vertices of equal degree joined
+by a simple path of length exactly three. -/
+public theorem hasEqualDegreePathThree_of_two_le {n : ℕ} (hn : 2 ≤ n)
+    (G : SimpleGraph (Fin (2 * n + 1))) (hE : n ^ 2 + n + 1 ≤ G.edgeSet.ncard) :
+    HasEqualDegreePathThree G := by
   classical
-  intro n hn G hE
   have ho : Fintype.card (Fin (2 * n + 1)) = 2 * n + 1 := Fintype.card_fin _
   have hsum : 2 * (n ^ 2 + n + 1) ≤ ∑ w, G.degree w := by
     rw [G.sum_degrees_eq_twice_card_edges]
@@ -415,7 +415,7 @@ public theorem equalDegreePathThree_holds : equalDegreePathThree := by
     nlinarith only [hsum, hall, Nat.mul_le_mul_left (2 * n + 1) h]
   by_cases hdup : ∃ v, u ≠ v ∧ G.degree u = G.degree v
   · obtain ⟨v, hne, he⟩ := hdup
-    exact repeated_peak G (by omega) ho hne he hmax hd hsum
+    exact repeated_peak G hn ho hne he hmax hd hsum
   have hu' (w) (hw : w ≠ u) : G.degree w < G.degree u :=
     lt_of_le_of_ne (hmax w) (fun he => hdup ⟨w, hw.symm, he.symm⟩)
   by_contra hno
@@ -428,5 +428,13 @@ public theorem equalDegreePathThree_holds : equalDegreePathThree := by
     simpa [card_erase_of_mem (mem_univ u)] using sum_le_sum hh
   have htot := sum_erase_add univ (fun w => G.degree w) (mem_univ u)
   nlinarith
+
+/-- Consequence of Chen and Ma's Theorem 2: for every `n ≥ 600`, every simple graph on `2n + 1`
+vertices with at least `n² + n + 1` edges has two distinct vertices of equal degree joined by a
+simple path of length exactly three. Liu and Zeng's Theorem 1.3 extends the extremal classification
+to `n ≥ 2`; `hasEqualDegreePathThree_of_two_le` proves the statement in that range. -/
+public theorem equalDegreePathThree_holds : equalDegreePathThree := by
+  intro n hn G hE
+  exact hasEqualDegreePathThree_of_two_le (by omega) G hE
 
 end MathlibExt.GraphTheory.EqualDegreePathThreeErdosProblem816Wanted
