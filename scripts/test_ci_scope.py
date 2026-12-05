@@ -46,6 +46,7 @@ SKIPPED = [
 BUILT = [
     "MathlibExt/Algebra/Group.lean",
     "WantedExt/Foo.lean",
+    "FormalizedPapers/ComputerScience/IETF/RFC1034Dns/Model.lean",
     "provenance/formal-math-sync.json",
     "docs/teaching/examples/BoundedCodec.lean",
     "scripts/check_axioms.sh",
@@ -75,6 +76,7 @@ BUILT = [
 LEAN = [
     "MathlibExt/Algebra/Group.lean",
     "WantedExt/Foo.lean",
+    "FormalizedPapers/ComputerScience/IETF/RFC1034Dns/Model.lean",
     "DomainsTest/Biology/X.lean",
     "provenance/formal-math-sync.json",
     "provenance/formal-math-sync.d/MathlibExt/Algebra.json",

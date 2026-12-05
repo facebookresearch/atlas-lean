@@ -27,7 +27,10 @@ project:
     models from biology, economics and finance, operations research, materials
     science, chemistry, transport and urban planning; WantedExt records
     statements, definitions and instances whose Lean proofs or constructions are
-    still to be written, including established results and open conjectures.
+    still to be written, including established results and open conjectures;
+    FormalizedPapers holds formalizations of published specifications and
+    standards, under their original project paths, including implementation
+    models of those specifications.
     A blueprint gives statements informal pages, linked to their Lean
     declarations and dependencies. Principal results include Hasse's bound on
     the number of points of an elliptic curve over a finite field; the Anderson
@@ -183,12 +186,15 @@ related_formalizations:
   - id: "Formal-Math source snapshot (provenance/formal-math-sync.json)"
     relationship: "adapts"
     note: >-
-      About half of the files of MathlibExt, CSLibExt, WantedExt and their test
-      libraries, including the Hasse and Kadison–Singer developments, came from
+      About half of the files of MathlibExt, CSLibExt, WantedExt and
+      FormalizedPapers, and the test libraries of the first three, including
+      the Hasse and Kadison–Singer developments, came from
       Formal-Math, a source snapshot maintained at Meta that includes
-      third-party work. The manifest provenance/formal-math-sync.json records
+      third-party work. Every FormalizedPapers file came from Formal-Math.
+      The manifest provenance/formal-math-sync.json records
       each tracked path's status, upstream hashes where available and the
-      reasons for divergences; provenance/README.md describes the scheme. Code
+      reasons for divergences, but has no FormalizedPapers rows yet;
+      provenance/README.md describes the scheme. Code
       provenance and the available author credits are recorded across that
       manifest and the files' headers and module documentation.
   - id: "https://github.com/facebookresearch/atlas-lean/tree/b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d/Atlas/StatisticalMechanics"
@@ -222,9 +228,12 @@ related_formalizations:
 
 status:
   scope: >-
-    The root Lake package: MathlibExt, CSLibExt, PhyslibExt, Domains and
-    WantedExt, with their test libraries. MathlibExt, CSLibExt, PhyslibExt and
-    Domains hold completed proofs: CI rejects sorry, admit, native_decide and
+    The root Lake package: MathlibExt, CSLibExt, PhyslibExt, Domains,
+    WantedExt and FormalizedPapers, with matching test libraries for the
+    first four; FormalizedPapers carries its focused coverage in its Examples
+    modules. MathlibExt,
+    CSLibExt, PhyslibExt, Domains and FormalizedPapers hold completed proofs:
+    CI rejects sorry, admit, native_decide and
     custom axioms there, and its axiom audit allows only propext,
     Classical.choice and Quot.sound. WantedExt records requested statements,
     definitions and instances, including established results and open
