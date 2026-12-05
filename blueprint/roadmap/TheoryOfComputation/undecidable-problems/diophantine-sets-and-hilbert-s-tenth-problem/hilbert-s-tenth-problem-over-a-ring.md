@@ -22,19 +22,15 @@ Conventions:
 - Both cases above are instances of Poonen's formulation, which fixes a countable set of admissible polynomials over $R$ with an encoding and asks for a Turing machine deciding solvability for the admissible inputs. Only countably many rings have a computable presentation, so a statement about uncountably many pairwise non-isomorphic rings of algebraic numbers uses the second case, not the first.
 - Instances are single equations. For a computable integral domain $R = A$ whose fraction field is not algebraically closed, a finite system of equations can be effectively replaced by one equation with the same solutions, so allowing systems does not change the answer; over an arbitrary commutative ring this replacement is not automatic.
 
-## Depends on
+## Expansion
+
+The usual route to a negative answer over a ring $R \supseteq \mathbb{Z}$ is a Diophantine definition of $\mathbb{Z}$ over $R$: a polynomial $g(t, y_1, \dots, y_m)$ with coefficients in $A$ such that $t \in \mathbb{Z}$ exactly when $g(t, y) = 0$ for some $y \in R^m$. Given $f \in \mathbb{Z}[x_1, \dots, x_n]$, the equation $f(x) = 0$ together with $g(x_i, y^{(i)}) = 0$ for each $i$ has a solution in $R$ exactly when $f$ has an integer zero. Where systems can be replaced by single equations over $R$ (see the conventions; for instance by a sum of squares when $R$ is a subring of $\mathbb{R}$), combining the system into one equation reduces Hilbert's original problem to the problem over $R$; the reduction uses only the finitely many coefficients of $g$ besides integers, so it needs no algorithm deciding which codes are valid. Over fields of positive characteristic, where $\mathbb{Z}$ is not a subset, one instead interprets the integers with addition and a divisibility relation by existential formulas.
+
+Statement prerequisites:
 
 - [Commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Every field has an algebraic closure](../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-The usual route to a negative answer over a ring $R \supseteq \mathbb{Z}$ is a Diophantine definition of $\mathbb{Z}$ over $R$: a polynomial $g(t, y_1, \dots, y_m)$ with coefficients in $A$ such that $t \in \mathbb{Z}$ exactly when $g(t, y) = 0$ for some $y \in R^m$. Given $f \in \mathbb{Z}[x_1, \dots, x_n]$, the equation $f(x) = 0$ together with $g(x_i, y^{(i)}) = 0$ for each $i$ has a solution in $R$ exactly when $f$ has an integer zero. Where systems can be replaced by single equations over $R$ (see the conventions; for instance by a sum of squares when $R$ is a subring of $\mathbb{R}$), combining the system into one equation reduces Hilbert's original problem to the problem over $R$; the reduction uses only the finitely many coefficients of $g$ besides integers, so it needs no algorithm deciding which codes are valid. Over fields of positive characteristic, where $\mathbb{Z}$ is not a subset, one instead interprets the integers with addition and a divisibility relation by existential formulas.
 
 ## Sources
 
