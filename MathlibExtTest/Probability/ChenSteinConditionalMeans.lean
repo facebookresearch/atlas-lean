@@ -15,7 +15,7 @@ namespace MathlibExtTest.Probability.ChenSteinConditionalMeans
 
 open MeasureTheory
 open scoped ENNReal
-open WantedExt.Biology.ComputationalBiology.ChenSteinPoissonApproximationWanted
+open ProbabilityTheory.ChenStein
 
 private noncomputable def P : Measure Bool :=
   (2 : ℝ≥0∞)⁻¹ • Measure.dirac false + (2 : ℝ≥0∞)⁻¹ • Measure.dirac true
