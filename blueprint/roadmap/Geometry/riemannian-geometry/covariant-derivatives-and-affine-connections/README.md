@@ -7,3 +7,7 @@ An affine connection differentiates tangent vector fields along tangent directio
 ## Sources
 
 - Tau Ceti, [*Riemannian Geometry*, §1.1](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/RiemannianGeometry/README.md#L1066-L1069): the connection’s torsion supplies a direction for a covariant derivative in the Ricci identity.
+
+## More on affine connections
+
+- [A torsion-free connection preserving a prescribed volume form](preserving-a-prescribed-volume-form.md)
