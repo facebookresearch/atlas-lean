@@ -1,0 +1,14 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/ModelCategory/RawCellularSubcomplexFrontStages.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/RawCellularSubcomplexFrontComplex.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/RawCellularSubcomplexFrontComplexClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19781",
+  "source_credit": "Original Formal-Math model-category formalization contributors. Existing copyright and license retained.",
+  "adaptation": "Port the original relative-I completion front to the pinned Atlas module and containment APIs. Package the two native occurrence maps as an equivalence onto the complement of the actual seed support. These paths are absent at the current Formal-Math sync pin.",
+  "proof_scope": "The literal completion pushout leg has a relative-I history on the original order. Its occurrences are exactly the full ambient occurrences outside the supplied subcomplex.",
+  "validation": "Focused Lean 4.36 checks, original-map importing tests, and twelve standard-only declaration axiom readbacks. No whole local build."
+}
