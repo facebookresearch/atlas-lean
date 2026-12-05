@@ -1,0 +1,615 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Arsinh
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+import Mathlib.Analysis.ODE.ExistUnique
+import Mathlib.Algebra.Order.Module.Defs
+import Mathlib.Algebra.Order.Monoid.Prod
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+
+@[expose] public section
+
+namespace Domains.Biology.Ecology.TwoPatchPeriodicInflation
+
+open Filter Topology Set Real
+
+noncomputable def switchingSignal (T t : ℝ) : ℝ :=
+  if Int.fract (t / (2 * T)) < 1 / 2 then 1 else -1
+
+def IsTwoPatchSolution (r₁ r₂ : ℝ → ℝ) (m : ℝ) (x : ℝ → ℝ × ℝ) : Prop :=
+  ContinuousOn x (Ici 0) ∧
+    ∀ t, 0 ≤ t → HasDerivWithinAt x
+      (r₁ t * (x t).1 + m * ((x t).2 - (x t).1), r₂ t * (x t).2 + m * ((x t).1 - (x t).2))
+      (Ici t) t
+
+noncomputable def growthRate (ε m T : ℝ) : ℝ :=
+  1 / (2 * T) * Real.log
+      ((m ^ 2 * Real.exp (T * √(1 + m ^ 2)) ^ 4 + 2 * Real.exp (T * √(1 + m ^ 2)) ^ 2 + m ^ 2 +
+          m * (Real.exp (T * √(1 + m ^ 2)) ^ 2 - 1) *
+            √(m ^ 2 * Real.exp (T * √(1 + m ^ 2)) ^ 4 +
+              2 * m ^ 2 * Real.exp (T * √(1 + m ^ 2)) ^ 2 +
+              4 * Real.exp (T * √(1 + m ^ 2)) ^ 2 + m ^ 2)) /
+        (2 * (1 + m ^ 2) * Real.exp (T * √(1 + m ^ 2)) ^ 2)) - (m + ε)
+
+/-! ### The closed form through `arsinh` -/
+
+private lemma omega_pos (m : ℝ) : 0 < √(1 + m ^ 2) := Real.sqrt_pos.2 (by positivity)
+
+private lemma omega_sq (m : ℝ) : √(1 + m ^ 2) ^ 2 = 1 + m ^ 2 := Real.sq_sqrt (by positivity)
+
+private lemma one_le_omega (m : ℝ) : 1 ≤ √(1 + m ^ 2) :=
+  Real.one_le_sqrt.2 (by nlinarith [sq_nonneg m])
+
+-- `μ(m, T) = m sinh (ω T) / ω` with `ω = √(1 + m²)`.
+private noncomputable def mu (m T : ℝ) : ℝ := m * Real.sinh (√(1 + m ^ 2) * T) / √(1 + m ^ 2)
+
+private lemma growthRate_eq_arsinh (ε m T : ℝ) :
+    growthRate ε m T = Real.arsinh (mu m T) / T - (m + ε) := by
+  have hω : 0 < √(1 + m ^ 2) := omega_pos m
+  have hω2 : √(1 + m ^ 2) ^ 2 = 1 + m ^ 2 := omega_sq m
+  set ω := √(1 + m ^ 2) with hω_def
+  set b := Real.exp (T * ω) with hb_def
+  have hb : 0 < b := Real.exp_pos _
+  have hsinh : Real.sinh (ω * T) = (b - b⁻¹) / 2 := by
+    rw [Real.sinh_eq, hb_def, ← Real.exp_neg, mul_comm]
+  have hμ : mu m T = m * (b ^ 2 - 1) / (2 * ω * b) := by
+    rw [mu, ← hω_def, hsinh]
+    field_simp
+  set μ := mu m T with hμ_def
+  have hr2 : √(1 + μ ^ 2) ^ 2 = 1 + μ ^ 2 := Real.sq_sqrt (by positivity)
+  set r := √(1 + μ ^ 2) with hr_def
+  have hr : 0 ≤ r := Real.sqrt_nonneg _
+  have hC : m ^ 2 * b ^ 4 + 2 * m ^ 2 * b ^ 2 + 4 * b ^ 2 + m ^ 2 =
+      (2 * ω * b) ^ 2 * (1 + μ ^ 2) := by
+    rw [hμ]
+    field_simp
+    linear_combination (-4 * b ^ 2) * hω2
+  have hsqrtC : √(m ^ 2 * b ^ 4 + 2 * m ^ 2 * b ^ 2 + 4 * b ^ 2 + m ^ 2) = 2 * ω * b * r := by
+    rw [hC, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by positivity)]
+  have hμ' : μ * (2 * ω * b) = m * (b ^ 2 - 1) := by
+    rw [hμ]; field_simp
+  have hnum' : m ^ 2 * b ^ 4 + 2 * b ^ 2 + m ^ 2 + m * (b ^ 2 - 1) * (2 * ω * b * r) =
+      (μ + r) ^ 2 * (2 * (1 + m ^ 2) * b ^ 2) := by
+    linear_combination (-(2 * μ * ω * b + m * (b ^ 2 - 1) + 2 * ω * b * r)) * hμ' +
+      (2 * b ^ 2 * (2 * μ ^ 2 + 2 * μ * r)) * hω2 + (-2 * (1 + m ^ 2) * b ^ 2) * hr2
+  have hnum : (m ^ 2 * b ^ 4 + 2 * b ^ 2 + m ^ 2 + m * (b ^ 2 - 1) * (2 * ω * b * r)) /
+      (2 * (1 + m ^ 2) * b ^ 2) = (μ + r) ^ 2 := by
+    rw [hnum', mul_div_assoc, div_self (by positivity), mul_one]
+  have hpos : 0 < μ + r := by
+    have : |μ| < r := by
+      rw [hr_def, ← Real.sqrt_sq_eq_abs]
+      exact Real.sqrt_lt_sqrt (sq_nonneg _) (by linarith)
+    linarith [neg_abs_le μ]
+  unfold growthRate
+  rw [← hω_def, ← hb_def, hsqrtC, hnum, Real.log_pow, Real.arsinh, ← hr_def]
+  field_simp
+  ring
+
+/-! ### Explicit flows of the two phases -/
+
+-- The vector field of one phase, with signal value `u`.
+private def field (ε m u : ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
+  ((u - ε) * x.1 + m * (x.2 - x.1), (-u - ε) * x.2 + m * (x.1 - x.2))
+
+-- The explicit flow `exp (s A_u)` of one phase; it solves the phase's equation when `u ^ 2 = 1`.
+private noncomputable def phaseFlow (ε m u s : ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
+  (Real.exp (-(m + ε) * s) * (Real.cosh (√(1 + m ^ 2) * s) * x.1 +
+      Real.sinh (√(1 + m ^ 2) * s) / √(1 + m ^ 2) * (u * x.1 + m * x.2)),
+    Real.exp (-(m + ε) * s) * (Real.cosh (√(1 + m ^ 2) * s) * x.2 +
+      Real.sinh (√(1 + m ^ 2) * s) / √(1 + m ^ 2) * (m * x.1 - u * x.2)))
+
+private lemma phaseFlow_zero (ε m u : ℝ) (x : ℝ × ℝ) : phaseFlow ε m u 0 x = x := by
+  simp [phaseFlow]
+
+private lemma hasDerivAt_phaseFlow (ε m : ℝ) {u : ℝ} (hu : u ^ 2 = 1) (x : ℝ × ℝ) (s : ℝ) :
+    HasDerivAt (fun s => phaseFlow ε m u s x) (field ε m u (phaseFlow ε m u s x)) s := by
+  have hω : 0 < √(1 + m ^ 2) := omega_pos m
+  have hω2 := omega_sq m
+  set ω := √(1 + m ^ 2)
+  have he : HasDerivAt (fun s => Real.exp (-(m + ε) * s))
+      (Real.exp (-(m + ε) * s) * (-(m + ε))) s := by
+    simpa using ((hasDerivAt_id s).const_mul (-(m + ε))).exp
+  have hc : HasDerivAt (fun s => Real.cosh (ω * s)) (Real.sinh (ω * s) * ω) s := by
+    simpa using ((hasDerivAt_id s).const_mul ω).cosh
+  have hs : HasDerivAt (fun s => Real.sinh (ω * s)) (Real.cosh (ω * s) * ω) s := by
+    simpa using ((hasDerivAt_id s).const_mul ω).sinh
+  have h1 : HasDerivAt (fun s => Real.exp (-(m + ε) * s) *
+      (Real.cosh (ω * s) * x.1 + Real.sinh (ω * s) / ω * (u * x.1 + m * x.2)))
+      (Real.exp (-(m + ε) * s) * (-(m + ε)) *
+          (Real.cosh (ω * s) * x.1 + Real.sinh (ω * s) / ω * (u * x.1 + m * x.2)) +
+        Real.exp (-(m + ε) * s) *
+          (Real.sinh (ω * s) * ω * x.1 + Real.cosh (ω * s) * ω / ω * (u * x.1 + m * x.2))) s :=
+    he.mul ((hc.mul_const x.1).add ((hs.div_const ω).mul_const (u * x.1 + m * x.2)))
+  have h2 : HasDerivAt (fun s => Real.exp (-(m + ε) * s) *
+      (Real.cosh (ω * s) * x.2 + Real.sinh (ω * s) / ω * (m * x.1 - u * x.2)))
+      (Real.exp (-(m + ε) * s) * (-(m + ε)) *
+          (Real.cosh (ω * s) * x.2 + Real.sinh (ω * s) / ω * (m * x.1 - u * x.2)) +
+        Real.exp (-(m + ε) * s) *
+          (Real.sinh (ω * s) * ω * x.2 + Real.cosh (ω * s) * ω / ω * (m * x.1 - u * x.2))) s :=
+    he.mul ((hc.mul_const x.2).add ((hs.div_const ω).mul_const (m * x.1 - u * x.2)))
+  refine (h1.prodMk h2).congr_deriv ?_
+  simp only [field, phaseFlow, Prod.mk.injEq]
+  constructor
+  · field_simp
+    linear_combination (ω * x.1 * Real.sinh (s * ω)) * (hω2 - hu)
+  · field_simp
+    linear_combination (ω * x.2 * Real.sinh (s * ω)) * (hω2 - hu)
+
+/-! ### Uniqueness on one phase -/
+
+private lemma lipschitzWith_field (ε m u : ℝ) : ∃ K, LipschitzWith K (field ε m u) := by
+  let L : ℝ × ℝ →L[ℝ] ℝ × ℝ :=
+    ((u - ε - m) • ContinuousLinearMap.fst ℝ ℝ ℝ + m • ContinuousLinearMap.snd ℝ ℝ ℝ).prod
+      (m • ContinuousLinearMap.fst ℝ ℝ ℝ + (-u - ε - m) • ContinuousLinearMap.snd ℝ ℝ ℝ)
+  have hL : field ε m u = L := by
+    funext x
+    ext <;> simp [field, L] <;> ring
+  exact ⟨‖L‖₊, hL ▸ L.lipschitzWith⟩
+
+-- A solution of one phase's equation on `[a, b]` is the explicit flow from its value at `a`.
+private lemma eqOn_phaseFlow {ε m u a b : ℝ} (hu : u ^ 2 = 1) {x : ℝ → ℝ × ℝ}
+    (hcont : ContinuousOn x (Icc a b))
+    (hderiv : ∀ t ∈ Ico a b, HasDerivWithinAt x (field ε m u (x t)) (Ici t) t) :
+    ∀ t ∈ Icc a b, x t = phaseFlow ε m u (t - a) (x a) := by
+  obtain ⟨K, hK⟩ := lipschitzWith_field ε m u
+  have hg : ∀ t, HasDerivAt (fun t => phaseFlow ε m u (t - a) (x a))
+      (field ε m u (phaseFlow ε m u (t - a) (x a))) t := fun t =>
+    (hasDerivAt_phaseFlow ε m hu (x a) (t - a)).comp_sub_const t a
+  intro t ht
+  exact ODE_solution_unique_of_mem_Icc_right (v := fun _ => field ε m u) (s := fun _ => univ)
+    (K := K) (fun _ _ => hK.lipschitzOnWith) hcont hderiv (fun _ _ => mem_univ _)
+    (fun t _ => (hg t).continuousAt.continuousWithinAt) (fun t _ => (hg t).hasDerivWithinAt)
+    (fun _ _ => mem_univ _) (by simp [phaseFlow_zero]) ht
+
+/-! ### The switching signal on each phase -/
+
+private lemma switchingSignal_eq_pow {T : ℝ} (hT : 0 < T) (k : ℕ) {t : ℝ}
+    (ht₁ : k * T ≤ t) (ht₂ : t < (k + 1) * T) : switchingSignal T t = (-1) ^ k := by
+  unfold switchingSignal
+  obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' k
+  · push_cast at ht₁ ht₂
+    have hfl : ⌊t / (2 * T)⌋ = j := by
+      rw [Int.floor_eq_iff]
+      constructor
+      · rw [le_div_iff₀ (by positivity)]; push_cast; nlinarith
+      · rw [div_lt_iff₀ (by positivity)]; push_cast; nlinarith
+    have hlt : Int.fract (t / (2 * T)) < 1 / 2 := by
+      rw [Int.fract, hfl, sub_lt_iff_lt_add, div_lt_iff₀ (by positivity)]
+      push_cast; nlinarith
+    split_ifs with h
+    · rw [pow_mul]; norm_num
+    · exact absurd hlt h
+  · push_cast at ht₁ ht₂
+    have hfl : ⌊t / (2 * T)⌋ = j := by
+      rw [Int.floor_eq_iff]
+      constructor
+      · rw [le_div_iff₀ (by positivity)]; push_cast; nlinarith
+      · rw [div_lt_iff₀ (by positivity)]; push_cast; nlinarith
+    have hge : ¬ Int.fract (t / (2 * T)) < 1 / 2 := by
+      rw [not_lt, Int.fract, hfl, le_sub_iff_add_le, le_div_iff₀ (by positivity)]
+      push_cast; nlinarith
+    split_ifs with h
+    · exact absurd h hge
+    · rw [pow_succ, pow_mul]; norm_num
+
+private lemma sq_neg_one_pow (k : ℕ) : ((-1 : ℝ) ^ k) ^ 2 = 1 := by
+  rw [← pow_mul, mul_comm, pow_mul]; norm_num
+
+-- On the `k`-th phase `[k T, (k + 1) T]`, a solution follows the explicit flow of that phase.
+private lemma solution_eq_phaseFlow {ε m T : ℝ} (hT : 0 < T) {x : ℝ → ℝ × ℝ}
+    (hx : IsTwoPatchSolution (fun t => switchingSignal T t - ε)
+      (fun t => -switchingSignal T t - ε) m x)
+    (k : ℕ) {a t : ℝ} (ha : k * T ≤ a) (hat : a ≤ t) (ht : t ≤ (k + 1) * T) :
+    x t = phaseFlow ε m ((-1) ^ k) (t - a) (x a) := by
+  have hk0 : (0 : ℝ) ≤ k * T := by positivity
+  refine eqOn_phaseFlow (sq_neg_one_pow k) (hx.1.mono fun s hs => ?_) (fun s hs => ?_) t ⟨hat, ht⟩
+  · exact Set.mem_Ici.2 (hk0.trans (ha.trans hs.1))
+  · have hsig : switchingSignal T s = (-1) ^ k :=
+      switchingSignal_eq_pow hT k (ha.trans hs.1) hs.2
+    have h := hx.2 s (hk0.trans (ha.trans hs.1))
+    simp only [hsig] at h
+    exact h
+
+/-! ### Positivity and linearity of the phase flows -/
+
+private lemma abs_eq_one_of_sq {u : ℝ} (hu : u ^ 2 = 1) : |u| = 1 := by
+  rw [← Real.sqrt_sq_eq_abs, hu, Real.sqrt_one]
+
+private lemma phaseFlow_lower {ε m u s : ℝ} (hm : 0 ≤ m) (hu : u ^ 2 = 1) (hs : 0 ≤ s)
+    {x : ℝ × ℝ} (hx : 0 ≤ x) :
+    Real.exp (-(m + ε + √(1 + m ^ 2)) * s) • x ≤ phaseFlow ε m u s x := by
+  have hω : 0 < √(1 + m ^ 2) := omega_pos m
+  set ω := √(1 + m ^ 2) with hω_def
+  have hS : 0 ≤ Real.sinh (ω * s) := Real.sinh_nonneg_iff.2 (by positivity)
+  have hSω : Real.sinh (ω * s) / ω ≤ Real.sinh (ω * s) := div_le_self hS (one_le_omega m)
+  have hSω0 : 0 ≤ Real.sinh (ω * s) / ω := by positivity
+  have habs := abs_eq_one_of_sq hu
+  have hu1 : -1 ≤ u := by have := neg_abs_le u; linarith
+  have hu2 : u ≤ 1 := by have := le_abs_self u; linarith
+  obtain ⟨hx1, hx2⟩ := Prod.le_def.1 hx
+  simp only [Prod.fst_zero, Prod.snd_zero] at hx1 hx2
+  have hexp : Real.exp (-(m + ε + ω) * s) =
+      Real.exp (-(m + ε) * s) * (Real.cosh (ω * s) - Real.sinh (ω * s)) := by
+    rw [Real.cosh_sub_sinh, ← Real.exp_add]; ring_nf
+  have he : 0 < Real.exp (-(m + ε) * s) := Real.exp_pos _
+  refine Prod.le_def.2 ⟨?_, ?_⟩
+  · simp only [Prod.smul_fst, smul_eq_mul, phaseFlow, hexp, mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ he.le
+    have h1 : -x.1 ≤ u * x.1 + m * x.2 := by nlinarith
+    have h2 : Real.sinh (ω * s) / ω * (-x.1) ≤ Real.sinh (ω * s) / ω * (u * x.1 + m * x.2) :=
+      mul_le_mul_of_nonneg_left h1 hSω0
+    nlinarith
+  · simp only [Prod.smul_snd, smul_eq_mul, phaseFlow, hexp, mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ he.le
+    have h1 : -x.2 ≤ m * x.1 - u * x.2 := by nlinarith
+    have h2 : Real.sinh (ω * s) / ω * (-x.2) ≤ Real.sinh (ω * s) / ω * (m * x.1 - u * x.2) :=
+      mul_le_mul_of_nonneg_left h1 hSω0
+    nlinarith
+
+private lemma phaseFlow_sub (ε m u s : ℝ) (x y : ℝ × ℝ) :
+    phaseFlow ε m u s y - phaseFlow ε m u s x = phaseFlow ε m u s (y - x) := by
+  ext <;> simp [phaseFlow] <;> ring
+
+private lemma phaseFlow_smul (ε m u s c : ℝ) (x : ℝ × ℝ) :
+    phaseFlow ε m u s (c • x) = c • phaseFlow ε m u s x := by
+  ext <;> simp [phaseFlow] <;> ring
+
+private lemma phaseFlow_mono {ε m u s : ℝ} (hm : 0 ≤ m) (hu : u ^ 2 = 1) (hs : 0 ≤ s)
+    {x y : ℝ × ℝ} (hxy : x ≤ y) : phaseFlow ε m u s x ≤ phaseFlow ε m u s y := by
+  obtain ⟨h1, h2⟩ := Prod.le_def.1 hxy
+  have h0 : (0 : ℝ × ℝ) ≤ y - x := Prod.le_def.2 ⟨by simp; linarith, by simp; linarith⟩
+  have h := Prod.le_def.1 (phaseFlow_lower (ε := ε) hm hu hs h0)
+  have he := Real.exp_pos (-(m + ε + √(1 + m ^ 2)) * s)
+  rw [← phaseFlow_sub] at h
+  simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul, Prod.fst_sub, Prod.snd_sub] at h
+  refine Prod.le_def.2 ⟨?_, ?_⟩
+  · nlinarith [h.1]
+  · nlinarith [h.2]
+
+/-! ### The monodromy and its positive eigenvector -/
+
+-- A positive eigenvector of the monodromy `phaseFlow (-1) T ∘ phaseFlow 1 T`.
+private noncomputable def eigVec (m T : ℝ) : ℝ × ℝ :=
+  (Real.cosh (√(1 + m ^ 2) * T) - Real.sinh (√(1 + m ^ 2) * T) / √(1 + m ^ 2),
+    √(1 + mu m T ^ 2))
+
+-- Its eigenvalue, the Floquet multiplier `exp (-2 (m + ε) T) (μ + √(1 + μ²))²`.
+private noncomputable def floquet (ε m T : ℝ) : ℝ :=
+  Real.exp (-(2 * (m + ε) * T)) * (mu m T + √(1 + mu m T ^ 2)) ^ 2
+
+private lemma eigVec_pos (m : ℝ) {T : ℝ} (hT : 0 ≤ T) : 0 < (eigVec m T).1 ∧ 0 < (eigVec m T).2 := by
+  have hω : 0 < √(1 + m ^ 2) := omega_pos m
+  have hS : 0 ≤ Real.sinh (√(1 + m ^ 2) * T) := Real.sinh_nonneg_iff.2 (by positivity)
+  refine ⟨?_, Real.sqrt_pos.2 (by positivity)⟩
+  have h1 : Real.sinh (√(1 + m ^ 2) * T) / √(1 + m ^ 2) ≤ Real.sinh (√(1 + m ^ 2) * T) :=
+    div_le_self hS (one_le_omega m)
+  have h2 := Real.sinh_lt_cosh (√(1 + m ^ 2) * T)
+  simp only [eigVec]
+  linarith
+
+private lemma floquet_pos (ε m T : ℝ) : 0 < floquet ε m T := by
+  have : 0 < mu m T + √(1 + mu m T ^ 2) := by
+    have : |mu m T| < √(1 + mu m T ^ 2) := by
+      rw [← Real.sqrt_sq_eq_abs]
+      exact Real.sqrt_lt_sqrt (sq_nonneg _) (by linarith)
+    linarith [neg_abs_le (mu m T)]
+  unfold floquet
+  positivity
+
+private lemma monodromy_eigVec (ε m T : ℝ) :
+    phaseFlow ε m (-1) T (phaseFlow ε m 1 T (eigVec m T)) = floquet ε m T • eigVec m T := by
+  have hω : 0 < √(1 + m ^ 2) := omega_pos m
+  have hω2 := omega_sq m
+  have hr2 : √(1 + mu m T ^ 2) ^ 2 = 1 + mu m T ^ 2 := Real.sq_sqrt (by positivity)
+  have hexp : Real.exp (-(2 * (m + ε) * T)) = Real.exp (-(m + ε) * T) ^ 2 := by
+    rw [← Real.exp_nat_mul]; ring_nf
+  have hch := Real.cosh_sq (√(1 + m ^ 2) * T)
+  unfold mu at hr2
+  unfold floquet eigVec mu
+  rw [hexp]
+  set ω := √(1 + m ^ 2)
+  set c := Real.cosh (ω * T)
+  set S := Real.sinh (ω * T)
+  set e := Real.exp (-(m + ε) * T)
+  set r := √(1 + (m * S / ω) ^ 2)
+  have hkey : c ^ 2 - (S / ω) ^ 2 = r ^ 2 := by
+    rw [hr2]
+    field_simp
+    linear_combination ω ^ 2 * hch + S ^ 2 * hω2
+  have step1 : phaseFlow ε m 1 T (c - S / ω, r) = (e * (m * S / ω + r)) • (r, c - S / ω) := by
+    simp only [phaseFlow, Prod.smul_mk, smul_eq_mul, Prod.mk.injEq]
+    constructor
+    · linear_combination e * hkey
+    · ring
+  have step2 : phaseFlow ε m (-1) T (r, c - S / ω) = (e * (m * S / ω + r)) • (c - S / ω, r) := by
+    simp only [phaseFlow, Prod.smul_mk, smul_eq_mul, Prod.mk.injEq]
+    constructor
+    · ring
+    · linear_combination e * hkey
+  rw [step1, phaseFlow_smul, step2, smul_smul]
+  congr 1
+  ring
+
+private lemma log_floquet_div {ε m T : ℝ} (hT : 0 < T) :
+    Real.log (floquet ε m T) / (2 * T) = growthRate ε m T := by
+  have hpos : 0 < mu m T + √(1 + mu m T ^ 2) := by
+    have : |mu m T| < √(1 + mu m T ^ 2) := by
+      rw [← Real.sqrt_sq_eq_abs]
+      exact Real.sqrt_lt_sqrt (sq_nonneg _) (by linarith)
+    linarith [neg_abs_le (mu m T)]
+  rw [growthRate_eq_arsinh, floquet, Real.log_mul (Real.exp_pos _).ne' (by positivity),
+    Real.log_exp, Real.log_pow, Real.arsinh]
+  field_simp
+  push_cast
+  ring
+
+/-! ### Growth rate of the solutions -/
+
+section Solutions
+
+variable {ε m T : ℝ} {x : ℝ → ℝ × ℝ}
+
+-- One phase of a solution with nonnegative densities loses at most the factor
+-- `exp (-|m + ε + √(1 + m²)| s)` in each density over a time `s`.
+private lemma solution_step (hm : 0 ≤ m) (hT : 0 < T)
+    (hx : IsTwoPatchSolution (fun t => switchingSignal T t - ε)
+      (fun t => -switchingSignal T t - ε) m x)
+    (k : ℕ) {a b : ℝ} (ha : k * T ≤ a) (hab : a ≤ b) (hb : b ≤ (k + 1) * T) (hxa : 0 ≤ x a) :
+    Real.exp (-(|m + ε + √(1 + m ^ 2)| * (b - a))) • x a ≤ x b := by
+  rw [solution_eq_phaseFlow hT hx k ha hab hb]
+  refine le_trans (smul_le_smul_of_nonneg_right ?_ hxa)
+    (phaseFlow_lower hm (sq_neg_one_pow k) (sub_nonneg.2 hab) hxa)
+  apply Real.exp_le_exp.2
+  have := le_abs_self (m + ε + √(1 + m ^ 2))
+  nlinarith [sub_nonneg.2 hab]
+
+private lemma floor_bounds (hT : 0 < T) {t : ℝ} (ht : 0 ≤ t) :
+    (⌊t / T⌋₊ : ℝ) * T ≤ t ∧ t < (⌊t / T⌋₊ + 1) * T := by
+  have h1 := Nat.floor_le (div_nonneg ht hT.le)
+  have h2 := Nat.lt_floor_add_one (t / T)
+  constructor
+  · rwa [le_div_iff₀ hT] at h1
+  · rwa [div_lt_iff₀ hT] at h2
+
+private lemma solution_pos (hm : 0 ≤ m) (hT : 0 < T)
+    (hx : IsTwoPatchSolution (fun t => switchingSignal T t - ε)
+      (fun t => -switchingSignal T t - ε) m x)
+    (h1 : 0 < (x 0).1) (h2 : 0 < (x 0).2) {t : ℝ} (ht : 0 ≤ t) :
+    0 < (x t).1 ∧ 0 < (x t).2 := by
+  have hk : ∀ k : ℕ, 0 < (x (k * T)).1 ∧ 0 < (x (k * T)).2 := by
+    intro k
+    induction k with
+    | zero => simpa using ⟨h1, h2⟩
+    | succ k ih =>
+      have hxa : 0 ≤ x (k * T) := Prod.le_def.2 ⟨ih.1.le, ih.2.le⟩
+      have h := Prod.le_def.1 (solution_step hm hT hx k le_rfl (by nlinarith) le_rfl hxa)
+      simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul] at h
+      push_cast
+      exact ⟨lt_of_lt_of_le (mul_pos (Real.exp_pos _) ih.1) h.1,
+        lt_of_lt_of_le (mul_pos (Real.exp_pos _) ih.2) h.2⟩
+  obtain ⟨hk1, hk2⟩ := floor_bounds hT ht
+  have hpos := hk ⌊t / T⌋₊
+  have hxa : 0 ≤ x (⌊t / T⌋₊ * T) := Prod.le_def.2 ⟨hpos.1.le, hpos.2.le⟩
+  have h := Prod.le_def.1 (solution_step hm hT hx ⌊t / T⌋₊ le_rfl hk1 hk2.le hxa)
+  simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul] at h
+  exact ⟨lt_of_lt_of_le (mul_pos (Real.exp_pos _) hpos.1) h.1,
+    lt_of_lt_of_le (mul_pos (Real.exp_pos _) hpos.2) h.2⟩
+
+-- Over any time interval of length `s`, each density loses at most the factor
+-- `exp (-|m + ε + √(1 + m²)| s)`.
+private lemma solution_lower (hm : 0 ≤ m) (hT : 0 < T)
+    (hx : IsTwoPatchSolution (fun t => switchingSignal T t - ε)
+      (fun t => -switchingSignal T t - ε) m x)
+    (hpos : ∀ t, 0 ≤ t → 0 ≤ x t) :
+    ∀ k : ℕ, ∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ k * T →
+      Real.exp (-(|m + ε + √(1 + m ^ 2)| * (b - a))) • x a ≤ x b := by
+  set K := |m + ε + √(1 + m ^ 2)|
+  intro k
+  induction k with
+  | zero =>
+    intro a b ha hab hb
+    have hab' : a = b := le_antisymm hab (by simp at hb; linarith)
+    subst hab'
+    simp
+  | succ k ih =>
+    intro a b ha hab hb
+    by_cases hbk : b ≤ k * T
+    · exact ih a b ha hab hbk
+    rw [not_le] at hbk
+    by_cases hak : k * T ≤ a
+    · exact solution_step hm hT hx k hak hab (by push_cast at hb; linarith) (hpos a ha)
+    rw [not_le] at hak
+    have h1 := ih a (k * T) ha hak.le le_rfl
+    have h2 := solution_step hm hT hx k le_rfl hbk.le (by push_cast at hb; linarith)
+      (hpos _ (ha.trans hak.le))
+    calc Real.exp (-(K * (b - a))) • x a
+        = Real.exp (-(K * (b - k * T))) • (Real.exp (-(K * (k * T - a))) • x a) := by
+          rw [smul_smul, ← Real.exp_add]; ring_nf
+      _ ≤ Real.exp (-(K * (b - k * T))) • x (k * T) :=
+          smul_le_smul_of_nonneg_left h1 (Real.exp_pos _).le
+      _ ≤ x b := h2
+
+private lemma solution_monodromy (hT : 0 < T)
+    (hx : IsTwoPatchSolution (fun t => switchingSignal T t - ε)
+      (fun t => -switchingSignal T t - ε) m x) (n : ℕ) :
+    x (((2 * (n + 1) : ℕ) : ℝ) * T) =
+      phaseFlow ε m (-1) T (phaseFlow ε m 1 T (x (((2 * n : ℕ) : ℝ) * T))) := by
+  have e1 := solution_eq_phaseFlow hT hx (2 * n) (a := ((2 * n : ℕ) : ℝ) * T)
+    (t := ((2 * n + 1 : ℕ) : ℝ) * T) le_rfl (by push_cast; nlinarith) (by push_cast; nlinarith)
+  have e2 := solution_eq_phaseFlow hT hx (2 * n + 1) (a := ((2 * n + 1 : ℕ) : ℝ) * T)
+    (t := ((2 * (n + 1) : ℕ) : ℝ) * T) le_rfl (by push_cast; nlinarith) (by push_cast; nlinarith)
+  have p1 : ((-1 : ℝ) ^ (2 * n)) = 1 := by rw [pow_mul]; norm_num
+  have p2 : ((-1 : ℝ) ^ (2 * n + 1)) = -1 := by rw [pow_succ, pow_mul]; norm_num
+  rw [p1] at e1
+  rw [p2] at e2
+  have d1 : ((2 * n + 1 : ℕ) : ℝ) * T - ((2 * n : ℕ) : ℝ) * T = T := by push_cast; ring
+  have d2 : ((2 * (n + 1) : ℕ) : ℝ) * T - ((2 * n + 1 : ℕ) : ℝ) * T = T := by push_cast; ring
+  rw [d1] at e1
+  rw [d2] at e2
+  rw [e2, e1]
+
+private lemma solution_sandwich (hm : 0 ≤ m) (hT : 0 < T)
+    (hx : IsTwoPatchSolution (fun t => switchingSignal T t - ε)
+      (fun t => -switchingSignal T t - ε) m x)
+    {α β : ℝ} (hlow : α • eigVec m T ≤ x 0) (hup : x 0 ≤ β • eigVec m T) (n : ℕ) :
+    (α * floquet ε m T ^ n) • eigVec m T ≤ x (((2 * n : ℕ) : ℝ) * T) ∧
+      x (((2 * n : ℕ) : ℝ) * T) ≤ (β * floquet ε m T ^ n) • eigVec m T := by
+  have hmono : ∀ {y z : ℝ × ℝ}, y ≤ z →
+      phaseFlow ε m (-1) T (phaseFlow ε m 1 T y) ≤ phaseFlow ε m (-1) T (phaseFlow ε m 1 T z) :=
+    fun h => phaseFlow_mono hm (by norm_num) hT.le (phaseFlow_mono hm (by norm_num) hT.le h)
+  have hmon : ∀ c : ℝ, phaseFlow ε m (-1) T (phaseFlow ε m 1 T (c • eigVec m T)) =
+      (c * floquet ε m T) • eigVec m T := by
+    intro c
+    rw [phaseFlow_smul, phaseFlow_smul, monodromy_eigVec, smul_smul]
+  induction n with
+  | zero => simpa using ⟨hlow, hup⟩
+  | succ n ih =>
+    rw [solution_monodromy hT hx n]
+    constructor
+    · calc (α * floquet ε m T ^ (n + 1)) • eigVec m T
+          = phaseFlow ε m (-1) T (phaseFlow ε m 1 T ((α * floquet ε m T ^ n) • eigVec m T)) := by
+            rw [hmon, pow_succ, mul_assoc]
+        _ ≤ _ := hmono ih.1
+    · calc _ ≤ phaseFlow ε m (-1) T (phaseFlow ε m 1 T ((β * floquet ε m T ^ n) • eigVec m T)) :=
+            hmono ih.2
+        _ = _ := by rw [hmon, pow_succ, mul_assoc]
+
+private lemma tendsto_div_of_abs_sub_le {f : ℝ → ℝ} {L C : ℝ}
+    (h : ∀ t, 0 ≤ t → |f t - L * t| ≤ C) : Tendsto (fun t => f t / t) atTop (𝓝 L) := by
+  have h0 : Tendsto (fun t => (f t - L * t) / t) atTop (𝓝 0) := by
+    have hC : Tendsto (fun t : ℝ => C / t) atTop (𝓝 0) := tendsto_const_nhds.div_atTop tendsto_id
+    refine squeeze_zero_norm' ?_ hC
+    filter_upwards [eventually_gt_atTop 0] with t ht
+    rw [Real.norm_eq_abs, abs_div, abs_of_pos ht]
+    exact div_le_div_of_nonneg_right (h t ht.le) ht.le
+  have h1 := h0.add_const L
+  rw [zero_add] at h1
+  refine h1.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with t ht
+  field_simp
+  ring
+
+-- From the two-sided bounds on one density, its logarithm stays within a constant of `L t`.
+private lemma abs_log_sub_le_of_bounds {T lam K α β w : ℝ} (hT : 0 < T) (hlam : 0 < lam)
+    (hα : 0 < α) (hβ : 0 < β) (hw : 0 < w) {g : ℝ → ℝ}
+    (hlow : ∀ t, 0 ≤ t → Real.exp (-(K * (2 * T))) * (α * lam ^ ⌊t / (2 * T)⌋₊) * w ≤ g t)
+    (hup : ∀ t, 0 ≤ t → Real.exp (-(K * (2 * T))) * g t ≤ β * lam ^ (⌊t / (2 * T)⌋₊ + 1) * w) :
+    ∀ t, 0 ≤ t → |Real.log (g t) - Real.log lam / (2 * T) * t| ≤
+      K * (2 * T) + |Real.log α| + |Real.log β| + |Real.log w| + 2 * |Real.log lam| := by
+  intro t ht
+  set n := ⌊t / (2 * T)⌋₊
+  have hpos : 0 < g t := lt_of_lt_of_le (by positivity) (hlow t ht)
+  have hl := Real.log_le_log (by positivity) (hlow t ht)
+  have hu := Real.log_le_log (by positivity) (hup t ht)
+  rw [Real.log_mul (by positivity) hw.ne', Real.log_mul (Real.exp_pos _).ne' (by positivity),
+    Real.log_exp, Real.log_mul hα.ne' (by positivity), Real.log_pow] at hl
+  rw [Real.log_mul (by positivity) hw.ne', Real.log_mul (Real.exp_pos _).ne' hpos.ne',
+    Real.log_exp, Real.log_mul hβ.ne' (by positivity), Real.log_pow] at hu
+  have hn1 : (n : ℝ) ≤ t / (2 * T) := Nat.floor_le (by positivity)
+  have hn2 : t / (2 * T) < n + 1 := Nat.lt_floor_add_one _
+  have key : |(n : ℝ) * Real.log lam - Real.log lam / (2 * T) * t| ≤ |Real.log lam| := by
+    rw [show Real.log lam / (2 * T) * t = t / (2 * T) * Real.log lam by ring, ← sub_mul,
+      abs_mul]
+    apply mul_le_of_le_one_left (abs_nonneg _)
+    rw [abs_le]
+    constructor <;> linarith
+  rw [abs_le] at key ⊢
+  push_cast at hu
+  constructor
+  · linarith [neg_abs_le (Real.log α), neg_abs_le (Real.log w), neg_abs_le (Real.log lam),
+      abs_nonneg (Real.log β)]
+  · linarith [le_abs_self (Real.log β), le_abs_self (Real.log w), le_abs_self (Real.log lam),
+      abs_nonneg (Real.log α), abs_nonneg (Real.log lam)]
+
+private lemma tendsto_log_solution (hm : 0 ≤ m) (hT : 0 < T)
+    (hx : IsTwoPatchSolution (fun t => switchingSignal T t - ε)
+      (fun t => -switchingSignal T t - ε) m x)
+    (h1 : 0 < (x 0).1) (h2 : 0 < (x 0).2) :
+    Tendsto (fun t => Real.log (x t).1 / t) atTop (𝓝 (growthRate ε m T)) ∧
+      Tendsto (fun t => Real.log (x t).2 / t) atTop (𝓝 (growthRate ε m T)) := by
+  have hpos := fun t (ht : 0 ≤ t) => solution_pos hm hT hx h1 h2 ht
+  have hnn : ∀ t, 0 ≤ t → 0 ≤ x t := fun t ht =>
+    Prod.le_def.2 ⟨(hpos t ht).1.le, (hpos t ht).2.le⟩
+  obtain ⟨hw1, hw2⟩ := eigVec_pos m hT.le
+  have hlam : 0 < floquet ε m T := floquet_pos ε m T
+  set w := eigVec m T with hw_def
+  set lam := floquet ε m T with hlam_def
+  set K := |m + ε + √(1 + m ^ 2)| with hK_def
+  have hK : 0 ≤ K := abs_nonneg _
+  set α := min ((x 0).1 / w.1) ((x 0).2 / w.2) with hα_def
+  set β := max ((x 0).1 / w.1) ((x 0).2 / w.2) with hβ_def
+  have hα : 0 < α := lt_min (div_pos h1 hw1) (div_pos h2 hw2)
+  have hβ : 0 < β := lt_max_of_lt_left (div_pos h1 hw1)
+  have hlow : α • w ≤ x 0 := by
+    refine Prod.le_def.2 ⟨?_, ?_⟩
+    · have := (le_div_iff₀ hw1).1 (min_le_left ((x 0).1 / w.1) ((x 0).2 / w.2))
+      simpa [smul_eq_mul] using this
+    · have := (le_div_iff₀ hw2).1 (min_le_right ((x 0).1 / w.1) ((x 0).2 / w.2))
+      simpa [smul_eq_mul] using this
+  have hup : x 0 ≤ β • w := by
+    refine Prod.le_def.2 ⟨?_, ?_⟩
+    · have := (div_le_iff₀ hw1).1 (le_max_left ((x 0).1 / w.1) ((x 0).2 / w.2))
+      simpa [smul_eq_mul] using this
+    · have := (div_le_iff₀ hw2).1 (le_max_right ((x 0).1 / w.1) ((x 0).2 / w.2))
+      simpa [smul_eq_mul] using this
+  have hsand := solution_sandwich hm hT hx hlow hup
+  have hlower := solution_lower hm hT hx hnn
+  have hbounds : ∀ t, 0 ≤ t →
+      (Real.exp (-(K * (2 * T))) * (α * lam ^ ⌊t / (2 * T)⌋₊)) • w ≤ x t ∧
+        Real.exp (-(K * (2 * T))) • x t ≤ (β * lam ^ (⌊t / (2 * T)⌋₊ + 1)) • w := by
+    intro t ht
+    set n := ⌊t / (2 * T)⌋₊ with hn_def
+    have hn1 : (n : ℝ) ≤ t / (2 * T) := Nat.floor_le (by positivity)
+    have hn2 : t / (2 * T) < n + 1 := Nat.lt_floor_add_one _
+    rw [le_div_iff₀ (by positivity)] at hn1
+    rw [div_lt_iff₀ (by positivity)] at hn2
+    have ha0 : (0 : ℝ) ≤ ((2 * n : ℕ) : ℝ) * T := by positivity
+    have hA := hlower (2 * (n + 1)) (((2 * n : ℕ) : ℝ) * T) t ha0 (by push_cast; linarith)
+      (by push_cast; linarith)
+    have hB := hlower (2 * (n + 1)) t (((2 * (n + 1) : ℕ) : ℝ) * T) ht (by push_cast; linarith)
+      le_rfl
+    obtain ⟨hs1, -⟩ := hsand n
+    obtain ⟨-, hs2⟩ := hsand (n + 1)
+    constructor
+    · calc (Real.exp (-(K * (2 * T))) * (α * lam ^ n)) • w
+          = Real.exp (-(K * (2 * T))) • ((α * lam ^ n) • w) := by rw [smul_smul]
+        _ ≤ Real.exp (-(K * (2 * T))) • x (((2 * n : ℕ) : ℝ) * T) :=
+            smul_le_smul_of_nonneg_left hs1 (Real.exp_pos _).le
+        _ ≤ Real.exp (-(K * (t - ((2 * n : ℕ) : ℝ) * T))) • x (((2 * n : ℕ) : ℝ) * T) := by
+            refine smul_le_smul_of_nonneg_right (Real.exp_le_exp.2 ?_) (hnn _ ha0)
+            push_cast
+            have := mul_le_mul_of_nonneg_left (show t - 2 * n * T ≤ 2 * T by linarith) hK
+            linarith
+        _ ≤ x t := hA
+    · calc Real.exp (-(K * (2 * T))) • x t
+          ≤ Real.exp (-(K * (((2 * (n + 1) : ℕ) : ℝ) * T - t))) • x t := by
+            refine smul_le_smul_of_nonneg_right (Real.exp_le_exp.2 ?_) (hnn t ht)
+            push_cast
+            have := mul_le_mul_of_nonneg_left (show 2 * (n + 1) * T - t ≤ 2 * T by linarith) hK
+            linarith
+        _ ≤ x (((2 * (n + 1) : ℕ) : ℝ) * T) := hB
+        _ ≤ (β * lam ^ (n + 1)) • w := hs2
+  rw [← log_floquet_div hT]
+  constructor
+  · refine tendsto_div_of_abs_sub_le (abs_log_sub_le_of_bounds (K := K) hT hlam hα hβ hw1
+      (g := fun t => (x t).1) (fun t ht => ?_) (fun t ht => ?_))
+    · simpa [smul_eq_mul, mul_assoc] using (Prod.le_def.1 (hbounds t ht).1).1
+    · simpa [smul_eq_mul, mul_assoc] using (Prod.le_def.1 (hbounds t ht).2).1
+  · refine tendsto_div_of_abs_sub_le (abs_log_sub_le_of_bounds (K := K) hT hlam hα hβ hw2
+      (g := fun t => (x t).2) (fun t ht => ?_) (fun t ht => ?_))
+    · simpa [smul_eq_mul, mul_assoc] using (Prod.le_def.1 (hbounds t ht).1).2
+    · simpa [smul_eq_mul, mul_assoc] using (Prod.le_def.1 (hbounds t ht).2).2
+
+end Solutions
+
+end Domains.Biology.Ecology.TwoPatchPeriodicInflation
