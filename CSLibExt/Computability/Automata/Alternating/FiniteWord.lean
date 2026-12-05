@@ -19,8 +19,9 @@ A transition is a positive Boolean formula in the next states. A run chooses act
 whose labels satisfy that formula. Only nodes that exhaust the input must be final: if the empty
 set of labels satisfies a transition, the branch may stop early.
 
-`AlternatingFinite.finiteWordModel` packages the tree language, its backward characterization,
-and the embedding of nondeterministic automata.
+`AlternatingFinite.language` is the set of words with an accepting run tree, and
+`AlternatingFinite.mem_language_iff` decides membership by evaluating transitions backwards.
+`AlternatingFinite.language_ofNFA` embeds nondeterministic automata.
 
 ## References
 
@@ -59,7 +60,7 @@ theorem mono (f : PositiveFormula Q) {s t : Set Q} (h : s ⊆ t) : f.Satisfies s
   | or _ _ ih₁ ih₂ => exact Or.imp ih₁ ih₂
 
 /-- Interpret the positive fragment in ordinary Boolean formulas, numbering the state variables
-by `index`. No translation of ordinary negation in the opposite direction is required. -/
+by `index`. -/
 def toBooleanFormula {n : ℕ} (index : Q → Fin n) : PositiveFormula Q → Complexity.BooleanFormula n
   | .var q => .input (index q)
   | .const b => .const b
@@ -164,6 +165,11 @@ def language : Language α := {w | ∃ r : A.Run A.start w, r.Accepting}
 instance : Acceptor (AlternatingFinite Q α) α where
   Accepts A w := w ∈ A.language
 
+/-- CSLib's acceptor language of an alternating automaton is its run-tree language. -/
+@[simp]
+theorem acceptor_language : Acceptor.language A = A.language :=
+  rfl
+
 /-- Work backwards from the final states, evaluating each transition on the good suffix states. -/
 def backward : List α → Set Q
   | [] => A.final
@@ -202,8 +208,8 @@ theorem exists_accepting_iff (q : Q) (w : List α) :
       exact ⟨.branch s.card s.card_le_univ label ((A.step q a).mono cover h) child, accept⟩
 
 /-- An accepting run of depth zero on a nonempty word exists exactly when the empty successor
-set satisfies the first transition. This tests the formula's meaning, not its outermost symbol. -/
-theorem stop_iff (q : Q) (a : α) (w : List α) :
+set satisfies the first transition. -/
+theorem exists_depth_eq_zero_accepting_iff (q : Q) (a : α) (w : List α) :
     (∃ r : A.Run q (a :: w), r.depth = 0 ∧ r.Accepting) ↔ (A.step q a).Satisfies ∅ := by
   constructor
   · rintro ⟨r, hz, _⟩
@@ -234,7 +240,8 @@ noncomputable def disjoin (label : Q → R) (s : Set Q) : PositiveFormula R := b
   classical
   exact .anyOf label s.toFinset.toList
 
-private theorem satisfies_disjoin (label : Q → R) (s : Set Q) (t : Set R) :
+/-- The expanded disjunction holds exactly when the label of some member of `s` is present. -/
+theorem satisfies_disjoin (label : Q → R) (s : Set Q) (t : Set R) :
     (disjoin label s).Satisfies t ↔ ∃ q ∈ s, label q ∈ t := by
   classical
   simp [disjoin, PositiveFormula.satisfies_anyOf]
@@ -250,7 +257,9 @@ noncomputable def fromStarts (N : NFA α Q) (root : R) (origins : R → Set Q)
   final := {r | ∃ q ∈ origins r, q ∈ N.accept}
   step r a := disjoin label (N.stepSet (origins r) a)
 
-private theorem backward_fromStarts (N : NFA α Q) (root : R) (origins : R → Set Q)
+/-- When every label represents its own state, a state of `fromStarts` is good for `w` exactly
+when the NFA accepts `w` from the set of states it represents. -/
+theorem mem_backward_fromStarts (N : NFA α Q) (root : R) (origins : R → Set Q)
     (label : Q → R) (single : ∀ q, origins (label q) = {q}) (r : R) (w : List α) :
     r ∈ (fromStarts N root origins label).backward w ↔ w ∈ N.acceptsFrom (origins r) := by
   induction w generalizing r with
@@ -275,15 +284,18 @@ theorem language_ofNFAFrom (N : NFA α Q) (q : Q) :
     (ofNFAFrom N q).language = N.acceptsFrom {q} := by
   ext w
   exact ((ofNFAFrom N q).mem_language_iff w).trans
-    (backward_fromStarts N q (fun t => {t}) id (fun _ => rfl) q w)
+    (mem_backward_fromStarts N q (fun t => {t}) id (fun _ => rfl) q w)
 
 /-- Embed any finite NFA using a fresh root `none`. It represents the entire initial set, even
-when that set is empty. Its finality records whether the NFA accepts the empty word. -/
+when that set is empty. Its finality records whether the NFA accepts the empty word. Unlike the
+construction in the proof of Proposition 15 in the reference, which keeps the old accepting set
+and so never accepts at the fresh root, the root here is accepting when some initial state is, as
+the empty word requires. -/
 noncomputable def ofNFA (N : NFA α Q) : AlternatingFinite (Option Q) α :=
   fromStarts N none (fun r => r.elim N.start fun q => {q}) some
 
 /-- The fresh initial state is final precisely when an original start is final. -/
-theorem ofNFA_start_final (N : NFA α Q) :
+theorem ofNFA_start_mem_final (N : NFA α Q) :
     (ofNFA N).start ∈ (ofNFA N).final ↔ ∃ q ∈ N.start, q ∈ N.accept := Iff.rfl
 
 /-- The fresh-root construction preserves the NFA language on all finite words. -/
@@ -291,57 +303,10 @@ theorem language_ofNFA (N : NFA α Q) : (ofNFA N).language = N.accepts := by
   rw [NFA.accepts_eq_acceptsFrom_start]
   ext w
   exact ((ofNFA N).mem_language_iff w).trans
-    (backward_fromStarts N none (fun r => r.elim N.start fun q => {q}) some (fun _ => rfl) none w)
+    (mem_backward_fromStarts N none (fun r => r.elim N.start fun q => {q}) some (fun _ => rfl)
+      none w)
 
 end Nondeterministic
-
-/-- The finite-word semantics for a fixed state space and alphabet. `finiteWordModel` supplies
-this entire interface, including its run-tree and nondeterministic laws, from the carriers alone.
-The NFA clauses do not require a chosen initial state in the NFA's original state space. -/
-structure FiniteWordModel (Q α : Type*) [Fintype Q] [Fintype α] [Nonempty α] where
-  /-- Assign a language to each alternating machine. -/
-  words : AlternatingFinite Q α → Language α
-  /-- Membership is witnessed by an accepting tree with the specified root. -/
-  witness (A : AlternatingFinite Q α) (w : List α) :
-    w ∈ words A ↔ ∃ r : A.Run A.start w, r.Accepting
-  /-- The cardinality and input-length bounds hold for every run, not just accepting ones. -/
-  bounds {A : AlternatingFinite Q α} {q w} (r : A.Run q w) :
-    r.arity ≤ Fintype.card Q ∧ r.depth ≤ w.length
-  /-- The accepting labels are tested at the terminal level, not at shorter leaves. -/
-  terminal {A : AlternatingFinite Q α} {q w} (r : A.Run q w) :
-    r.Accepting ↔ r.labelsAt w.length ⊆ A.final
-  /-- Positive transitions permit arbitrary enlargements of a satisfying successor set. -/
-  monotone (f : PositiveFormula Q) {s t : Set Q} : s ⊆ t → f.Satisfies s → f.Satisfies t
-  /-- The one-node run on a nonempty suffix exists exactly for empty-set satisfaction. -/
-  stop (A : AlternatingFinite Q α) (q : Q) (a : α) (w : List α) :
-    (∃ r : A.Run q (a :: w), r.depth = 0 ∧ r.Accepting) ↔ (A.step q a).Satisfies ∅
-  /-- Backward evaluation recognizes exactly the states with accepting run trees. -/
-  evaluate (A : AlternatingFinite Q α) (q : Q) (w : List α) :
-    (∃ r : A.Run q w, r.Accepting) ↔ q ∈ A.backward w
-  /-- Empty input tests the initial state itself. -/
-  emptyWord (A : AlternatingFinite Q α) : [] ∈ words A ↔ A.start ∈ A.final
-  /-- A specified NFA initial state can be used directly, without changing the state space. -/
-  singletonStart (N : NFA α Q) (q : Q) : words (ofNFAFrom N q) = N.acceptsFrom {q}
-  /-- The fresh-root language agrees with the NFA for every word and every start set. -/
-  nfa (N : NFA α Q) : (ofNFA N).language = N.accepts
-  /-- The fresh root accounts for empty-word acceptance even with multiple starts. -/
-  rootFinal (N : NFA α Q) : (ofNFA N).start ∈ (ofNFA N).final ↔ ∃ q ∈ N.start, q ∈ N.accept
-
-/-- Construct the language semantics of all finite-word alternating automata on `Q` over `α`:
-positive transitions are tested on the labels of actual bounded run trees, backward evaluation is
-equivalent, and disjunctive transitions preserve nondeterministic languages, including at ε. -/
-def finiteWordModel (Q α : Type*) [Fintype Q] [Fintype α] [Nonempty α] : FiniteWordModel Q α where
-  words := language
-  witness _ _ := Iff.rfl
-  bounds r := ⟨r.arity_le, r.depth_le⟩
-  terminal r := r.accepting_iff
-  monotone f := f.mono
-  stop := stop_iff
-  evaluate := exists_accepting_iff
-  emptyWord A := A.mem_language_iff []
-  singletonStart := language_ofNFAFrom
-  nfa := language_ofNFA
-  rootFinal := ofNFA_start_final
 
 end AlternatingFinite
 
