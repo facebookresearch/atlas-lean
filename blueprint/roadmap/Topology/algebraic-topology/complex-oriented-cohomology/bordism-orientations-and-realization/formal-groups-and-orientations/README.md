@@ -16,3 +16,5 @@ The statements below develop formal groups and orientations.
 - [The primitive modified binomial polynomial](primitive-binomial-polynomial.md)
 
 - [p-typical formal group constructions](p-typical-formal-groups/README.md)
+
+- [p-typical coordinates and cooperations](p-typical-cooperations/README.md)
