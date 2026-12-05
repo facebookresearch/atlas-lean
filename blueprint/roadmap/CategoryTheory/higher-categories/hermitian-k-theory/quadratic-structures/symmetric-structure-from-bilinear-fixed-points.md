@@ -1,6 +1,6 @@
 # Symmetric structure from a symmetric bilinear functor
 
-For symmetric bilinear B define Q_B^s(x)=B(x,x)^{hC2}. This is a reduced quadratic functor whose symmetric bilinear part canonically identifies with B. If B is perfect, Q_B^s is a Poincaré structure.
+For symmetric bilinear B define $Q_{B}^{s}$(x)=B(x,x)^{hC2}. This is a reduced quadratic functor whose symmetric bilinear part canonically identifies with B. If B is perfect, $Q_{B}^{s}$ is a Poincaré structure.
 
 ## Construction
 
@@ -20,9 +20,9 @@ Cross effect commutes with homotopy fixed points. The cross term B(x,y)⊕B(y,x)
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Homotopy-coherent group actions, orbit/fixed-point constructions, stable direct sums and universal functor categories.
-3. Three stable degree-two cross-effect criteria.
+1. Show that the fixed diagonal is quadratic.
+2. Compute its cross effect on the exchanged mixed summands by coinduction.
+3. Compute its linear part and compare perfectness via the recovered bilinear functor.
 
 ## Sources
 

@@ -1,10 +1,14 @@
 # Left Kan extension through the pro-adjunction
 
-Let f:C→D be exact, let i:C→Pro(C) and j:D→Pro(D), and let g⊣Pro(f) be the preceding adjunction. For R:C^op→Sp with pro-extension R_tilde=i_!R, there is a canonical equivalence f_!R≃R_tilde∘g^op∘j^op. It comes from the actual left Kan extensions along opposite functors, not a chosen comparison witness. Here C,D and the values of R are U-bounded, while Pro(C),Pro(D) live in V. Kan existence is computed through essentially U-small Ind/pro-presentation comma categories, or the terminal adjunction comma object; it does not assume Sp_U has V-small colimits. R remains arbitrary.
+Let $f\colon\mathcal C\to\mathcal D$ be exact between small stable $\infty$-categories. Use the pro-embeddings $i\colon\mathcal C\to\operatorname{Pro}(\mathcal C)$ and $j\colon\mathcal D\to\operatorname{Pro}(\mathcal D)$ and the adjunction $g\dashv\operatorname{Pro}(f)$. For a reduced functor $R\colon\mathcal C^{\mathrm{op}}\to\mathrm{Sp}$, write $\widetilde R=i_!R$. The canonical equivalence is
+
+$$f_!R\simeq\widetilde R\circ g^{\mathrm{op}}\circ j^{\mathrm{op}},$$
+
+where the left Kan extensions are along the opposite functors, in a surrounding universe in which they are defined.
 
 ## Proof sketch
 
-Full faithfulness of j identifies j^*j_! with the identity. Kan extension along a composite gives j_!f_!R≃Pro(f)_!i_!R. Since Pro(f)^op is left adjoint to g^op, its left Kan extension is restriction along g^op, by the terminal object of each adjunction comma category. Restrict back along j^op to get the formula. For i and j the essentially U-small filtered presentations compute their Kan extensions. For Pro(f)^op the terminal comma object is g^op(d) with the counit opposite to the original unit d→Pro(f)(g d), so no large colimit is required.
+Full faithfulness of $j$ identifies $j^*j_!$ with the identity. Composition of left Kan extensions gives $j_!f_!R\simeq\operatorname{Pro}(f)_!i_!R$. Since $\operatorname{Pro}(f)^{\mathrm{op}}$ is left adjoint to $g^{\mathrm{op}}$, its left Kan extension acts by restriction along $g^{\mathrm{op}}$: the adjunct is a terminal object in the relevant comma category. Restricting along $j^{\mathrm{op}}$ gives the formula.
 
 ## Depends on
 
@@ -18,10 +22,10 @@ Full faithfulness of j identifies j^*j_! with the identity. Kan extension along 
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Generic stable Ind, spectrum objects and U/V size.
-3. Correct opposite adjunction and actual Kan existence/comma proof.
+1. Orient the pro-adjunction on opposite categories and compute the terminal comma object from its counit.
+2. Compare the composite Kan extensions with restriction along the opposite left adjoint.
+3. Identify the restriction along the two pro-embeddings. For bounded coefficient models, establish the size of the presentation diagrams and existence of the needed colimits before specializing the formula.
 
 ## Sources
 
-- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2. — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Proof of Lemma1.4.1, p.27.
+- Calmès et al., Hermitian K-theory for stable infinity-categories I: Foundations, Selecta Mathematica 29, article 10 (2023), DOI 10.1007/s00029-022-00758-2. — [publication](https://doi.org/10.1007/s00029-022-00758-2). Checked edition: Author version arXiv:2009.07223v3, 27 December 2021; numbered locators and printed pages refer to that edition. Proof of Lemma 1.4.1, p. 27.

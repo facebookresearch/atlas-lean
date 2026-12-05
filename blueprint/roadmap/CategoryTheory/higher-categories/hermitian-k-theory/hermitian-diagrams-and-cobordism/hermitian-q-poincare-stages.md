@@ -1,6 +1,6 @@
 # Poincaré stages and transition maps of hermitian Q
 
-For every Poincaré (C,Q), Q_n(C,Q) is Poincaré for all n. The simplicial restriction maps preserve its duality. Maps induced by injections in Δ are split Poincaré–Verdier projections. Thus Q(C,Q) is a complete Segal object in Cat_p, with its specified Poincaré structure, not merely a simplicial sequence of stable categories.
+For every Poincaré (C,Q), $Q_{n}$(C,Q) is Poincaré for all n. The simplicial restriction maps preserve its duality. Maps induced by injections in Δ are split Poincaré–Verdier projections. Thus Q(C,Q) is a complete Segal object in $Cat_{p}$, with its specified Poincaré structure, not merely a simplicial sequence of stable categories.
 
 ## Proof sketch
 
@@ -21,9 +21,9 @@ Use the face-poset description of the subdivided interval to get perfect duality
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Cofree Kan/twisted-arrow/natural-transformation finite envelope proof inputs.
-3. General hermitian Q interval definition and source localization/refinement theorem.
+1. Transfer perfectness along the adjacent-interval description.
+2. Identify outer faces and degeneracies by direct maps of complexes.
+3. Identify inner faces by exceptional maps and compare the form transformations.
 
 ## Sources
 

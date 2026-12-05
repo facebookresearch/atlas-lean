@@ -4,7 +4,7 @@ Under the exact-sequence rotation (z→w)↦(w→cof(z→w)), there is an equiva
 
 ## Proof sketch
 
-On Seq(C), the exact four-term sequence Q_met(w→x)→Q(x)→Q(w)→Q_ar(z→w) identifies Q_ar with ΣQ_met. Use the two exact-sequence projection equivalences to descend this identification to arrow categories. The resulting structure equivalence gives the Poincaré equivalence; applying Pn is a later consequence.
+On Seq(C), the exact four-term sequence $Q_{\mathrm{met}}$(w→x)→Q(x)→Q(w)→$Q_{\mathrm{ar}}$(z→w) identifies $Q_{\mathrm{ar}}$ with $\Sigma Q_{\mathrm{met}}$. Use the two exact-sequence projection equivalences to descend this identification to arrow categories. The resulting structure equivalence gives the Poincaré equivalence; applying Pn is a later consequence.
 
 ## Depends on
 
@@ -20,8 +20,8 @@ On Seq(C), the exact four-term sequence Q_met(w→x)→Q(x)→Q(w)→Q_ar(z→w)
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Stable arrow/Seq full coherent universal extension.
+1. Compare the two arrow projections from exact sequences, and identify the metabolic and arrow forms using the cofiber of the exact four-term sequence.
+2. Transport the Poincaré comparison through both projections.
 
 ## Sources
 

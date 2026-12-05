@@ -1,6 +1,6 @@
 # The duality represented by a nondegenerate bilinear functor
 
-A bilinear B is right nondegenerate when each B(−,y) is represented by an object D_B(y) of C under stable Yoneda; left nondegeneracy is the analogous condition in the other variable. For symmetric nondegenerate B, the representing exact D_B:C^op→C satisfies B(x,y)≃Map_C^Sp(x,D_B y). Symmetry gives D_B^op⊣D_B, with unit ev:id_C→D_BD_B^op. Nondegeneracy alone does not assert that D_B is an equivalence.
+A bilinear B is right nondegenerate when each B(−,y) is represented by an object $D_{B}$(y) of C under stable Yoneda; left nondegeneracy is the analogous condition in the other variable. For symmetric nondegenerate B, the representing exact $D_{B}$:$C^{\mathrm{op}}$→C satisfies B(x,y)≃$Map_{C}^{Sp}$(x,$D_{B}$ y). Symmetry gives $D_{B}^{\mathrm{op}}$⊣$D_{B}$, with unit ev:$id_{C}$→$D_{BD}_{B}^{\mathrm{op}}$. Nondegeneracy alone does not assert that $D_{B}$ is an equivalence.
 
 ## Construction
 
@@ -17,7 +17,9 @@ Factor the curried B through the fully faithful stable Yoneda embedding. The sym
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
+1. Curry the bilinear functor through spectral Yoneda.
+2. Read its transposition as the natural comparison of the two represented mapping spectra.
+3. Extract the unit, counit and their triangle identities.
 
 ## Sources
 

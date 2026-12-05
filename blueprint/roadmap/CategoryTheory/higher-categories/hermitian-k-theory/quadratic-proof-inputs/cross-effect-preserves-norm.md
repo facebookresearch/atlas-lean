@@ -1,6 +1,6 @@
 # Cross effect preserves the norm
 
-Cross effect, considered between the stable categories of reduced functors and bi-reduced functors, preserves the C2 norm. In particular for a coherently C2-equivariant reduced functor F, its orbit and fixed-point cross effects are the orbits and fixed points of B_F, and B(Nm_F)=Nm_{B_F} under these comparisons.
+Cross effect, considered between the stable categories of reduced functors and bi-reduced functors, preserves the C2 norm. In particular for a coherently C2-equivariant reduced functor F, its orbit and fixed-point cross effects are the orbits and fixed points of $B_{F}$, and B($Nm_{F}$)=$Nm_{B_{F}}$ under these comparisons.
 
 ## Proof sketch
 
@@ -18,8 +18,8 @@ On the stable categories of all reduced and bi-reduced functors, cross effect is
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Symmetric adjunction, induced norm and cohomogeneous coherent square suppliers.
+1. Compute colimit and limit comparisons for cross effect using its two adjoints.
+2. Compare the finite ambidexterity diagrams defining the norm before taking orbits and fixed points.
 
 ## Sources
 

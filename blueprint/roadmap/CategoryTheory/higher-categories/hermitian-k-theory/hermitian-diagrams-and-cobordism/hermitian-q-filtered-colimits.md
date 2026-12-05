@@ -1,10 +1,10 @@
 # Filtered colimits of hermitian Q stages
 
-Each Q_n:Cat_p→Cat_p preserves filtered colimits. The assertion is for the entire stage category and its Poincaré structure. It follows from the strongly finite I_n tensor/cotensor adjunction and preservation of Poincaré limits and colimits by the hermitian inclusion.
+Each $Q_{n}$:$Cat_{p}$→$Cat_{p}$ preserves filtered colimits. The assertion is for the entire stage category and its Poincaré structure. It follows from the strongly finite $I_{n}$ tensor/cotensor adjunction and preservation of Poincaré limits and colimits by the hermitian inclusion.
 
 ## Proof sketch
 
-Q_n is the I_n-cotensor, with I_n strongly finite. The reverse tensor/cotensor adjunction makes this operation preserve colimits in Cat_h. Its values and maps are Poincaré, and the inclusion computes their colimits, so the required filtered colimits are preserved in Cat_p.
+$Q_{n}$ is the $I_{n}$-cotensor, with $I_{n}$ strongly finite. The reverse tensor/cotensor adjunction makes this operation preserve colimits in $Cat_{h}$. Its values and maps are Poincaré, and the inclusion computes their colimits, so the required filtered colimits are preserved in $Cat_{p}$.
 
 ## Depends on
 
@@ -15,9 +15,9 @@ Q_n is the I_n-cotensor, with I_n strongly finite. The reverse tensor/cotensor a
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Cofree Kan/twisted-arrow/natural-transformation finite envelope proof inputs.
-3. General hermitian Q interval definition and source localization/refinement theorem.
+1. Identify each Q-stage as the adjacent-interval cotensor.
+2. Use the tensor/cotensor adjunction on the finite shape for colimit preservation.
+3. Verify that the Poincaré diagram and the space of forms inherit the filtered comparison.
 
 ## Sources
 

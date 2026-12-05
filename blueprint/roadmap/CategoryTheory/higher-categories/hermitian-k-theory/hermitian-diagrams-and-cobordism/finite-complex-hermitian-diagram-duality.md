@@ -1,10 +1,10 @@
 # Perfect duality on finite-complex face diagrams
 
-Let K be a finite simplicial complex and I_K its poset of nonempty faces ordered by reverse inclusion. If (C,Q) is Poincaré, both its tensor and cotensor by I_K are Poincaré. The statement includes the actual evaluation map to the double dual, not only an abstract isomorphism of the two underlying objects.
+Let K be a finite simplicial complex and $I_{K}$ its poset of nonempty faces ordered by reverse inclusion. If (C,Q) is Poincaré, both its tensor and cotensor by $I_{K}$ are Poincaré. The statement includes the actual evaluation map to the double dual, not only an abstract isomorphism of the two underlying objects.
 
 ## Proof sketch
 
-It suffices to check the tensor evaluation on cofree generators, by strong finiteness. Restrict a face generator to its simplex. Duality sends the constant diagram on an n-simplex to Σ^nD(x) supported on its top face; dualizing again returns the constant x. The evaluation on the top face is invertible because the relevant finite n-cube is bicartesian. Reduce general faces by the compatible Kan-extension comparisons. Finite hermitian ambidexterity transfers the conclusion to the cotensor.
+It suffices to check the tensor evaluation on cofree generators, by strong finiteness. Restrict a face generator to its simplex. Duality sends the constant diagram on an n-simplex to $\Sigma ^{nD}$(x) supported on its top face; dualizing again returns the constant x. The evaluation on the top face is invertible because the relevant finite n-cube is bicartesian. Reduce general faces by the compatible Kan-extension comparisons. Finite hermitian ambidexterity transfers the conclusion to the cotensor.
 
 ## Depends on
 
@@ -19,8 +19,9 @@ It suffices to check the tensor evaluation on cofree generators, by strong finit
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Cofree Kan/twisted-arrow/natural-transformation finite envelope proof inputs.
+1. Calculate the cofree diagram on a simplex and dualize its restriction.
+2. Compute the suspension by the dimension.
+3. Extend the equivalence through the finite-limit envelope and check the biduality comparison.
 
 ## Sources
 

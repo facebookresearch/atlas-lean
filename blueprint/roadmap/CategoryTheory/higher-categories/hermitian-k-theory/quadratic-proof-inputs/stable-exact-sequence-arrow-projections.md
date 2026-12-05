@@ -13,8 +13,8 @@ An exact sequence is both left Kan extended from its first arrow and right Kan e
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Stable arrow/Seq full coherent universal extension.
+1. Extend the first arrow by its zero-vertex pushout and the second by its zero-vertex pullback.
+2. Identify the spaces of these exact extensions and compare both composites with restriction.
 
 ## Sources
 

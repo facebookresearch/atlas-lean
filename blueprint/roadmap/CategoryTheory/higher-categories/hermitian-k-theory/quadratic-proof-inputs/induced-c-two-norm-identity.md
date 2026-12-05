@@ -1,6 +1,6 @@
 # The norm on the induced C2-object is the identity
 
-For a spectrum Z, the object Z⊕Z with the exchange action is both induced and coinduced from Z. Its homotopy orbits and homotopy fixed points canonically identify with Z. Under these identifications its norm is id_Z, not multiplication by2.
+For a spectrum Z, the object Z⊕Z with the exchange action is both induced and coinduced from Z. Its homotopy orbits and homotopy fixed points canonically identify with Z. Under these identifications its norm is $id_{Z}$, not multiplication by2.
 
 ## Proof sketch
 
@@ -13,8 +13,9 @@ Compute induction and coinduction along the point→BC2 by finite sum and produc
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Symmetric adjunction, induced norm and cohomogeneous coherent square suppliers.
+1. Identify the induction and coinduction along the free orbit as sum and product with exchange.
+2. Compute their biproduct comparison.
+3. Follow the natural orbit and fixed-point maps to identify the norm with the identity.
 
 ## Sources
 

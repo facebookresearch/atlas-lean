@@ -1,10 +1,10 @@
 # Diagonal restriction and cross effect are two-sided adjoints
 
-On the stable categories of reduced functors and bi-reduced two-variable functors, diagonal restriction is both a left and a right adjoint to cross effect. The resulting maps B_Q(x,x)→Q(x)→B_Q(x,x) are induced respectively by the diagonal and fold maps on x⊕x.
+On the stable categories of reduced functors and bi-reduced two-variable functors, diagonal restriction is both a left and a right adjoint to cross effect. The resulting maps $B_{Q}$(x,x)→Q(x)→$B_{Q}$(x,x) are induced respectively by the diagonal and fold maps on x⊕x.
 
 ## Proof sketch
 
-The diagonal C^op→C^op×C^op is both-sided adjoint to direct sum. Restriction along these functors inherits both adjunctions. Compose with the two-sided bi-reduction adjunction; its universal property removes the two axis summands.
+The diagonal $C^{\mathrm{op}}$→$C^{\mathrm{op}}$×$C^{\mathrm{op}}$ is both-sided adjoint to direct sum. Restriction along these functors inherits both adjunctions. Compose with the two-sided bi-reduction adjunction; its universal property removes the two axis summands.
 
 ## Depends on
 
@@ -18,8 +18,9 @@ The diagonal C^op→C^op×C^op is both-sided adjoint to direct sum. Restriction 
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Universal bi-reduction adjunction and biproduct diagonal/sum adjunction.
+1. Compare restriction by the diagonal and by direct sum using both adjunctions.
+2. Compose with the projections to bi-reduced functors.
+3. Identify their units and counits with the cross-effect maps.
 
 ## Sources
 

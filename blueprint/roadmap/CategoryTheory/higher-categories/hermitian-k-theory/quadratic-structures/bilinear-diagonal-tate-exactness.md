@@ -1,6 +1,6 @@
 # The Tate diagonal of a symmetric bilinear functor is exact
 
-For every symmetric bilinear B on a small stable C, the functor x↦B(x,x)^{tC2} is exact. It is the linear part of Q_B^s, with the fibre sequence Q_B^q→Q_B^s→(B^Δ)^{tC2} given by the norm.
+For every symmetric bilinear B on a small stable C, the functor x↦B(x,x)^{tC2} is exact. It is the linear part of $Q_{B}^{s}$, with the fibre sequence $Q_{B}^{q}$→$Q_{B}^{s}$→($B^{\Delta }$)^{tC2} given by the norm.
 
 ## Proof sketch
 
@@ -19,9 +19,9 @@ The comparison is the norm and induces the identity on cross effects. Its cofibr
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Three stable degree-two cross-effect criteria.
-3. Symmetric bilinear orbit/fixed-point adjunction and norm identity on induced objects.
+1. Compare homotopy orbits and fixed points by the norm.
+2. Compute its induced cross effect using the induced mixed term.
+3. Identify the cofiber as the Tate diagonal and apply the zero-cross-effect criterion.
 
 ## Sources
 

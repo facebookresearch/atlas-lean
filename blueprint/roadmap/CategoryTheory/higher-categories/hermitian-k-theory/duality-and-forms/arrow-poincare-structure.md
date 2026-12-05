@@ -1,6 +1,6 @@
 # The arrow Poincaré structure
 
-For Poincaré (C,Q), define the arrow structure by Q_ar(z→w)=Q(z)×_{B_Q(z,z)}B_Q(z,w), using the canonical comparison and restriction maps. Its underlying category is Ar(C), and its represented duality is D_ar(z→w)=(Dw→Dz). This is Poincaré. A form is a triple (q,g,η) with g:w→Dz and η:q^#≃g∘f; it is Poincaré precisely when g is an equivalence.
+For Poincaré (C,Q), define the arrow structure by $Q_{\mathrm{ar}}$(z→w)=Q(z)×_{$B_{Q}$(z,z)}$B_{Q}$(z,w), using the canonical comparison and restriction maps. Its underlying category is Ar(C), and its represented duality is $D_{\mathrm{ar}}$(z→w)=(Dw→Dz). This is Poincaré. A form is a triple (q,g,η) with g:w→Dz and η:q^#≃g∘f; it is Poincaré precisely when g is an equivalence.
 
 ## Construction
 
@@ -19,8 +19,9 @@ Compute the cross effect of the defining pullback. The resulting bilinear fibre 
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Exact-arrow category, arrow mapping fibre and exact-sequence rotation / structure comparison.
+1. Compute the cross effect of the form pullback via the mapping-spectrum square for arrows.
+2. Represent it by conjugating the reversed arrow by duality.
+3. Compute the sharp square and the double-dual evaluation.
 
 ## Sources
 

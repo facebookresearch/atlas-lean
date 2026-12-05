@@ -1,10 +1,10 @@
 # Zero cross effect makes a two-excisive functor exact
 
-A reduced 2-excisive Q:C^op→Sp with B_Q=0 is exact.
+A reduced 2-excisive Q:$C^{\mathrm{op}}$→Sp with $B_{Q}$=0 is exact.
 
 ## Proof sketch
 
-For an exact square with vertices x,y,z,w, use the strongly exact three-cube whose other square has vertices x⊕x, x⊕y, z⊕x, z⊕y. The maps to the original square are the fold at x and the maps with components (x→y,id), (id,x→z), and the two structure maps to w. Two-excision identifies the total fibres of their Q-squares. Since B_Q=0, the direct-sum square splits into two axis squares, each constant in one coordinate and therefore exact. Its total fibre is zero. Hence Q carries the original square to an exact square; Q(0)=0 finishes exactness. This uses the cube from the proof of I1.1.19 without assuming the later bilinear characterization.
+For an exact square with vertices x,y,z,w, use the strongly exact three-cube whose other square has vertices x⊕x, x⊕y, z⊕x, z⊕y. The maps to the original square are the fold at x and the maps with components (x→y,id), (id,x→z), and the two structure maps to w. Two-excision identifies the total fibres of their Q-squares. Since $B_{Q}$=0, the direct-sum square splits into two axis squares, each constant in one coordinate and therefore exact. Its total fibre is zero. Hence Q carries the original square to an exact square; Q(0)=0 finishes exactness. This uses the cube from the proof of I1.1.19 without assuming the later bilinear characterization.
 
 ## Depends on
 
@@ -15,8 +15,9 @@ For an exact square with vertices x,y,z,w, use the strongly exact three-cube who
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Finite stable cube/cofiber calculus supports for direct Goodwillie proofs.
+1. Use the fold-map strongly exact three-cube attached to an exact square.
+2. Identify the terms with sums using the zero cross effect.
+3. Recover the cartesian square of the reduced functor.
 
 ## Sources
 

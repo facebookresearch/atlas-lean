@@ -1,6 +1,6 @@
 # Coherent symmetry of the cross effect
 
-The cross effect B_Q of every reduced Q:C^op→Sp has a canonical coherent C2-symmetry exchanging x and y. Consequently its diagonal B_Q(x,x) has a natural C2-action.
+The cross effect $B_{Q}$ of every reduced Q:$C^{\mathrm{op}}$→Sp has a canonical coherent C2-symmetry exchanging x and y. Consequently its diagonal $B_{Q}$(x,x) has a natural C2-action.
 
 ## Proof sketch
 
@@ -12,8 +12,9 @@ The direct-sum functor is coherently equivariant under exchanging its inputs, fr
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Homotopy-coherent group actions, orbit/fixed-point constructions, stable direct sums and universal functor categories.
+1. Construct the exchange action on the biproduct functor.
+2. Compare both axis restrictions under exchange.
+3. Transport the action through the universal bi-reduced summand and compute the induced symmetry.
 
 ## Sources
 

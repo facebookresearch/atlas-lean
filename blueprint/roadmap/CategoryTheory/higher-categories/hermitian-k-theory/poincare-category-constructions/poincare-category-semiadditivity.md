@@ -1,6 +1,6 @@
 # Semiadditivity of Poincaré categories
 
-Cat_p has a zero object and finite direct sums. The direct sum of (C,Q) and (D,Φ) has underlying category C×D and structure (x,y)↦Q(x)⊕Φ(y). It is both their product and coproduct in Cat_p. These direct sums give canonical E∞-monoid structures on values of additive invariants.
+$Cat_{p}$ has a zero object and finite direct sums. The direct sum of (C,Q) and (D,Φ) has underlying category C×D and structure (x,y)↦Q(x)⊕Φ(y). It is both their product and coproduct in $Cat_{p}$. These direct sums give canonical E∞-monoid structures on values of additive invariants.
 
 ## Proof sketch
 
@@ -19,8 +19,9 @@ Compute the product and coproduct using the hermitian limit/colimit formulas. Re
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Actual Cat-valued monoid/action and internal hermitian functor constructors.
+1. Compute the forms for the product and the coproduct on two factors.
+2. Use the pointwise splitting into restrictions and a bi-reduced mixed part.
+3. Identify the comparison under the canonical inclusions and projections.
 
 ## Sources
 

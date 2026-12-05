@@ -1,6 +1,6 @@
 # Additive and Verdier-localising hermitian invariants
 
-For E=S or Sp, a functor F:Cat_p→E is reduced when F(0) is terminal. It is additive exactly when it is reduced and carries every cartesian square whose vertical arrows are split Poincaré–Verdier projections to a cartesian square. It is Verdier-localising exactly when it is reduced and carries these squares without the split condition to cartesian squares. For a stable target, a reduced functor is additive equivalently when it preserves split Poincaré–Verdier fibre sequences; for a space-valued target the square condition is retained. No filtered-colimit preservation is imposed by this definition.
+For E=S or Sp, a functor F:$Cat_{p}$→E is reduced when F(0) is terminal. It is additive exactly when it is reduced and carries every cartesian square whose vertical arrows are split Poincaré–Verdier projections to a cartesian square. It is Verdier-localising exactly when it is reduced and carries these squares without the split condition to cartesian squares. For a stable target, a reduced functor is additive equivalently when it preserves split Poincaré–Verdier fibre sequences; for a space-valued target the square condition is retained. No filtered-colimit preservation is imposed by this definition.
 
 ## Construction
 
@@ -14,8 +14,8 @@ Use the source's classes of Verdier squares. The equivalence with sequences in a
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Actual Cat-valued monoid/action and internal hermitian functor constructors.
+1. Express reducedness and preservation of the specified classes of Verdier squares through a zero vertex and a common kernel.
+2. Use stable pasting to compare the square and sequence tests in a stable target.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Two-sided universality of bi-reduction
 
-The functor B↦B_red from reduced two-variable spectrum functors to bi-reduced functors is both left and right adjoint to the inclusion. The split inclusion B_red→B is universal for maps from bi-reduced functors, and B→B_red is universal for maps to bi-reduced functors. These are mapping-spectrum equivalences, not just value decompositions.
+The functor B↦$B_{red}$ from reduced two-variable spectrum functors to bi-reduced functors is both left and right adjoint to the inclusion. The split inclusion $B_{red}$→B is universal for maps from bi-reduced functors, and B→$B_{red}$ is universal for maps to bi-reduced functors. These are mapping-spectrum equivalences, not just value decompositions.
 
 ## Proof sketch
 
@@ -12,8 +12,9 @@ The two discarded axis functors have zero mapping spectra both to and from every
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Symmetric adjunction, induced norm and cohomogeneous coherent square suppliers.
+1. Compute maps to and from both axis terms using evaluation and restriction.
+2. Show these mapping spectra vanish against any bi-reduced functor.
+3. Identify the two universal maps of bi-reduction.
 
 ## Sources
 

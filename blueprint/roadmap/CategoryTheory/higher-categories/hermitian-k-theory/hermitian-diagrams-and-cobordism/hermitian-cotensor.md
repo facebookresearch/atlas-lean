@@ -1,6 +1,6 @@
 # Cotensoring a hermitian category
 
-For a small infinity-category I and hermitian (C,Q), define (C,Q)^I=(Fun(I,C),Q^I) with Q^I(F)=lim_{i∈I^op}Q(F(i)). Its bilinear part is the same limit of B_Q(F(i),G(i)). This is a hermitian category. If Q is nondegenerate and C has the required (I_{i/})^op-indexed limits, its represented duality is (D^I F)(i)=lim_{(i→j)∈(I_{i/})^op}D_Q(F(j)). Perfectness is not automatic for arbitrary I.
+For a small infinity-category I and hermitian (C,Q), define (C,Q)^I=(Fun(I,C),$Q^{I}$) with $Q^{I}$(F)=$lim_{i∈I^{\mathrm{op}}}$Q(F(i)). Its bilinear part is the same limit of $B_{Q}$(F(i),G(i)). This is a hermitian category. If Q is nondegenerate and C has the required ($I_{i/}$)^op-indexed limits, its represented duality is ($D^{I}$ F)(i)=lim_{(i→j)∈($I_{i/}$)^op}$D_{Q}$(F(j)). Perfectness is not automatic for arbitrary I.
 
 ## Construction
 
@@ -20,9 +20,9 @@ Quadratic functors and cross effects are closed under the pointwise limit constr
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Actual Cat-valued monoid/action and internal hermitian functor constructors.
-3. Cofree Kan/twisted-arrow/natural-transformation finite envelope proof inputs.
+1. Compute cross effects of the pointwise limit of forms.
+2. Express the resulting pairing by the twisted-arrow end.
+3. Identify its representing diagram via the right Kan extension of the pointwise dual.
 
 ## Sources
 

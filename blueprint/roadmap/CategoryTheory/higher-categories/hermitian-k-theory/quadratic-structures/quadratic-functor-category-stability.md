@@ -1,6 +1,6 @@
 # Limits and colimits of quadratic functors
 
-Fun_q(C) is a stable full subcategory of Fun(C^op,Sp), closed under all small limits and colimits computed pointwise. Cross effect preserves these limits and colimits. In particular, fibres and cofibres of transformations of quadratic functors are quadratic.
+$Fun_{q}$(C) is a stable full subcategory of Fun($C^{\mathrm{op}}$,Sp), closed under all small limits and colimits computed pointwise. Cross effect preserves these limits and colimits. In particular, fibres and cofibres of transformations of quadratic functors are quadratic.
 
 ## Proof sketch
 
@@ -13,7 +13,9 @@ Reducedness and the 2-excisive finite-cube condition are preserved by limits and
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
+1. Compute pointwise limits and colimits of reduced functors.
+2. Use finite exactness of spectra on each strongly exact cube to verify closure of the quadratic condition.
+3. Identify zero and fibre/cofibre diagrams.
 
 ## Sources
 

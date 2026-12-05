@@ -1,6 +1,6 @@
 # Coherent perfect dualities on stable infinity-categories
 
-A small stable infinity-category with perfect duality is a homotopy fixed point of Cat_ex for the action C↦C^op. In particular it has an exact equivalence D:C^op→C and an equivalence ev:id_C≃DD^op with the complete C2 coherence data. Equivalently it is a section over BC2 of the fibration classifying the opposite action.
+A small stable infinity-category with perfect duality is a homotopy fixed point of $Cat_{\mathrm{ex}}$ for the action C↦$C^{\mathrm{op}}$. In particular it has an exact equivalence D:$C^{\mathrm{op}}$→C and an equivalence ev:$id_{C}$≃$DD^{\mathrm{op}}$ with the complete C2 coherence data. Equivalently it is a section over BC2 of the fibration classifying the opposite action.
 
 ## Construction
 
@@ -14,8 +14,9 @@ Use the opposite action on the infinity-category of small stable categories and 
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Cat_ex, opposite action and cartesian Grothendieck construction / right-fibration naturality and core.
+1. Identify the opposite action on objects, equivalences and their homotopies.
+2. Give the fixed-point section and its coherences.
+3. Recover the duality equivalence and biduality from that section.
 
 ## Sources
 

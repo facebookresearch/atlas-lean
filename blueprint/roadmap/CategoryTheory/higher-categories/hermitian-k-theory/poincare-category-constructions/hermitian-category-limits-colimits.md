@@ -1,6 +1,6 @@
 # Limits and colimits of hermitian categories
 
-Cat_h admits all small limits and colimits, preserved by Cat_h→Cat_ex. If C_infinity is the underlying limit and r_k:C_infinity→C_k are its maps, the limit structure is lim_k r_k^*Q_k. If C_infinity is the underlying colimit and i_k:C_k→C_infinity its maps, the colimit structure is colim_k (i_k)_!Q_k. Both functor limits and colimits are computed pointwise.
+$Cat_{h}$ admits all small limits and colimits, preserved by $Cat_{h}$→$Cat_{\mathrm{ex}}$. If $C_{infinity}$ is the underlying limit and $r_{k}$:$C_{infinity}$→$C_{k}$ are its maps, the limit structure is $lim_{k}$ $r_{k}$^*$Q_{k}$. If $C_{infinity}$ is the underlying colimit and $i_{k}$:$C_{k}$→$C_{infinity}$ its maps, the colimit structure is $colim_{k}$ ($i_{k}$)_!$Q_{k}$. Both functor limits and colimits are computed pointwise.
 
 ## Proof sketch
 
@@ -21,11 +21,9 @@ The hermitian Grothendieck construction is bicartesian: exact restriction has ex
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Cat_ex, opposite action and cartesian Grothendieck construction / right-fibration naturality and core.
-3. Pro-extension left adjoint, Kan-via-adjoint restriction, cofinal projections and Omega-infinity filtered continuity.
-4. U-small limits/colimits of Cat_ex(U), finite-colimit category and stable reflection.
-5. Bicartesian-fibration total (co)limits and full exact-functor/Kan adjunction.
+1. Identify restriction and left Kan transport in the fibration of forms.
+2. Construct limits by restricting along the limit projections and colimits by extension along the colimit inclusions.
+3. Bound indexing and ambient universe in both formulas.
 
 ## Sources
 

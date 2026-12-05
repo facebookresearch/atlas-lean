@@ -1,6 +1,6 @@
 # Reduced quadratic functors on a stable category
 
-Let C be a small stable infinity-category. A reduced quadratic functor is a functor Q:C^op→Sp with Q(0)≃0 that sends every strongly exact three-dimensional cube to an exact cube. Strongly exact means that every two-dimensional face is bicartesian. Write Fun_q(C) for the full infinity-category of these functors; no representability or duality is part of this definition.
+Let C be a small stable infinity-category. A reduced quadratic functor is a functor Q:$C^{\mathrm{op}}$→Sp with Q(0)≃0 that sends every strongly exact three-dimensional cube to an exact cube. Strongly exact means that every two-dimensional face is bicartesian. Write $Fun_{q}$(C) for the full infinity-category of these functors; no representability or duality is part of this definition.
 
 ## Construction
 
@@ -13,7 +13,9 @@ Use the reduced 2-excisive definition. In a stable source, strong cocartesiannes
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
+1. Identify the opposite of a strongly cocartesian three-cube as a strongly cartesian cube.
+2. Use stability to compare the tests.
+3. Include the natural transformation spaces as those of the full functor subcategory.
 
 ## Sources
 

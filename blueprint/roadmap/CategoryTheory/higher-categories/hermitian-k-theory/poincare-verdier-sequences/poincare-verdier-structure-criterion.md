@@ -1,10 +1,10 @@
 # Restriction and Kan extension characterize Poincaré–Verdier sequences
 
-For Poincaré functors (f,η):(C,Q)→(D,Φ) and (p,ϑ):(D,Φ)→(E,Ψ) with zero composite, the sequence is Poincaré–Verdier exactly when C→D→E is a raw Verdier sequence, η:Q→f^*Φ is an equivalence, and ϑ exhibits Ψ as the left Kan extension p_!Φ along p^op. Equivalently the induced p_!Φ→Ψ is invertible.
+For Poincaré functors (f,η):(C,Q)→(D,Φ) and (p,ϑ):(D,Φ)→(E,Ψ) with zero composite, the sequence is Poincaré–Verdier exactly when C→D→E is a raw Verdier sequence, η:Q→f^*Φ is an equivalence, and ϑ exhibits Ψ as the left Kan extension p_!Φ along $p^{\mathrm{op}}$. Equivalently the induced p_!Φ→Ψ is invertible.
 
 ## Proof sketch
 
-Compute the fibre and cofibre squares in Cat_h, where Poincaré limits and colimits are detected. In the fibre calculation f^*p^*Ψ is zero, so exactness reduces to η being invertible. In the cofibre calculation p_!f_!Q is zero, so exactness reduces to p_!Φ→Ψ being invertible. Combine the two conditions.
+Compute the fibre and cofibre squares in $Cat_{h}$, where Poincaré limits and colimits are detected. In the fibre calculation f^*p^*Ψ is zero, so exactness reduces to η being invertible. In the cofibre calculation p_!f_!Q is zero, so exactness reduces to p_!Φ→Ψ being invertible. Combine the two conditions.
 
 ## Depends on
 
@@ -18,10 +18,9 @@ Compute the fibre and cofibre squares in Cat_h, where Poincaré limits and colim
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. Pro-extension left adjoint, Kan-via-adjoint restriction, cofinal projections and Omega-infinity filtered continuity.
-3. U-small limits/colimits of Cat_ex(U), finite-colimit category and stable reflection.
-4. Bicartesian-fibration total (co)limits and full exact-functor/Kan adjunction.
+1. Compute the form pulled back to the raw kernel.
+2. Calculate the form on the quotient by left Kan extension.
+3. Use the two form equivalences to compare the fibre and cofibre squares.
 
 ## Sources
 

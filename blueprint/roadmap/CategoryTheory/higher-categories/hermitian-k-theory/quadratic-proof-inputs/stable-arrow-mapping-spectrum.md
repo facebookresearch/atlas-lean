@@ -1,6 +1,6 @@
 # Mapping spectra in a stable arrow category
 
-The category Ar(C)=Fun([1],C) is stable, with finite universal diagrams computed pointwise. For f:x→y and g:x′→y′ its mapping spectrum is Map_C^Sp(x,x′)×_{Map_C^Sp(x,y′)}Map_C^Sp(y,y′), using postcomposition by g and precomposition by f. The pullback retains the homotopy making the square commute.
+The category Ar(C)=Fun([1],C) is stable, with finite universal diagrams computed pointwise. For f:x→y and g:x′→y′ its mapping spectrum is $Map_{C}^{Sp}$(x,x′)×_{$Map_{C}^{Sp}$(x,y′)}$Map_{C}^{Sp}$(y,y′), using postcomposition by g and precomposition by f. The pullback retains the homotopy making the square commute.
 
 ## Proof sketch
 
@@ -14,8 +14,8 @@ A natural transformation of arrows is the two component maps and their coherent 
 
 ## Expansion
 
-1. Preserve original stable/spectral native model, action and Grothendieck/frontier debt.
-2. Stable arrow/Seq full coherent universal extension.
+1. Express the mapping space between two arrows as component maps with their homotopy of composites.
+2. Compare suspension of the source with the same pullback and identify the resulting mapping spectra.
 
 ## Sources
 

@@ -1,10 +1,10 @@
 # Poincaré–Verdier sequences
 
-A composable pair of Poincaré functors (C,Q)→(D,Φ)→(E,Ψ), with its zero composite, is Poincaré–Verdier when the associated square with the zero Poincaré category is both a fibre square and a cofibre square in Cat_p. It is split when the underlying Verdier sequence of small stable categories admits both adjoints to the inclusion, equivalently to the projection. The quotient is the raw Verdier quotient, before idempotent completion.
+A composable pair of Poincaré functors (C,Q)→(D,Φ)→(E,Ψ), with its zero composite, is Poincaré–Verdier when the associated square with the zero Poincaré category is both a fibre square and a cofibre square in $Cat_{p}$. It is split when the underlying Verdier sequence of small stable categories admits both adjoints to the inclusion, equivalently to the projection. The quotient is the raw Verdier quotient, before idempotent completion.
 
 ## Construction
 
-Use actual finite limits and colimits in Cat_p. The zero composite is the specified extension to a square; the zero exact functor has a contractible space of Poincaré refinements. Forgetting to Cat_ex retains the resulting Verdier sequence.
+Use actual finite limits and colimits in $Cat_{p}$. The zero composite is the specified extension to a square; the zero exact functor has a contractible space of Poincaré refinements. Forgetting to $Cat_{\mathrm{ex}}$ retains the resulting Verdier sequence.
 
 ## Depends on
 
@@ -14,9 +14,9 @@ Use actual finite limits and colimits in Cat_p. The zero composite is the specif
 
 ## Expansion
 
-1. Generic stable infinity-category / exact-functor and chosen spectrum model comparison.
-2. U-small limits/colimits of Cat_ex(U), finite-colimit category and stable reflection.
-3. Generic raw Verdier adjunction/kernel/localization recognition.
+1. Construct the zero refinements and their coherent square.
+2. Compare the fibre and cofibre criteria in Poincaré and stable categories.
+3. Identify the required raw Verdier maps and induced form transformations.
 
 ## Sources
 

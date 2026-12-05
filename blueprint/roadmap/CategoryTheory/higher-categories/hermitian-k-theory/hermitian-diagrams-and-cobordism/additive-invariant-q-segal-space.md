@@ -1,6 +1,6 @@
 # The Segal space obtained by an additive invariant
 
-If F:Cat_p→S is additive, FQ(C,Q) is a Segal space. If F additionally preserves all pullbacks, it is complete. In particular Pn Q(C,Q) is complete. No completeness is asserted for an arbitrary group-like additive F.
+If F:$Cat_{p}$→S is additive, FQ(C,Q) is a Segal space. If F additionally preserves all pullbacks, it is complete. In particular Pn Q(C,Q) is complete. No completeness is asserted for an arbitrary group-like additive F.
 
 ## Proof sketch
 
@@ -14,9 +14,9 @@ The Q-stage Segal squares are split Poincaré–Verdier squares, so F preserves 
 
 ## Expansion
 
-1. Reducedness belongs to additive/Verdier-localising definition.
-2. General hermitian Q interval definition and source localization/refinement theorem.
-3. Precise complete-Segal model and completion realization comparison.
+1. Apply additivity to the split Poincaré–Verdier Segal squares.
+2. Identify the resulting Segal maps as equivalences.
+3. Compare the completeness test with the full pullback that detects equivalence edges.
 
 ## Sources
 

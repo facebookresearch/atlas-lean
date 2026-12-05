@@ -1,6 +1,6 @@
 # Group-like additive hermitian invariants
 
-An additive F:Cat_p→E has its canonical E∞-monoid-valued lift from direct sums. It is group-like if this lift takes values in E∞-groups, equivalently if the shear map on F(C,Q)×F(C,Q) is invertible for every (C,Q). For E=Sp every additive invariant is group-like. This does not say that Pn:Cat_p→S is group-like.
+An additive F:$Cat_{p}$→E has its canonical E∞-monoid-valued lift from direct sums. It is group-like if this lift takes values in E∞-groups, equivalently if the shear map on F(C,Q)×F(C,Q) is invertible for every (C,Q). For E=Sp every additive invariant is group-like. This does not say that Pn:$Cat_{p}$→S is group-like.
 
 ## Construction
 
@@ -13,8 +13,9 @@ Use the canonical commutative-monoid refinement of a product-preserving functor 
 
 ## Expansion
 
-1. Reducedness belongs to additive/Verdier-localising definition.
-2. Actual Cat-valued monoid/action and internal hermitian functor constructors.
+1. Construct the canonical commutative monoid structure from products.
+2. Identify group-likeness by the shear map.
+3. Compare that condition with the coordinate operations in stable targets.
 
 ## Sources
 
