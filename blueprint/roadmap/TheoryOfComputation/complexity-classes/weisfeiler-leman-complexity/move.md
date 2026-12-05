@@ -1,3 +1,0 @@
-# Head moves
-
-**Head moves.**
