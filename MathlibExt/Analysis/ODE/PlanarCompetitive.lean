@@ -57,8 +57,8 @@ and let `γ` be an integral curve of `F` on `[0, ∞)`.
 States are vectors `z : Fin 2 → ℝ`, with the sup norm. The invariance of the quadrants for the
 variational equation is `ProbabilityTheory.IsForwardFlow.nonneg`, the positivity of forward
 Kolmogorov flows `p' = p Q(t)` whose matrices `Q(t)` have nonnegative off-diagonal entries. The
-limit is a zero of `F` by `MathlibExt.Analysis.ODE.apply_eq_zero_of_tendsto`. The proofs are
-derived here.
+limit is a zero of `F` by `MathlibExt.Analysis.ODE.apply_eq_zero_of_tendsto`. The proofs follow
+Hirsch's quadrant argument.
 
 ## References
 
@@ -354,7 +354,7 @@ trajectory in it converges.
 
 Source: M. W. Hirsch, *Systems of differential equations that are competitive or cooperative II:
 convergence almost everywhere*, SIAM J. Math. Anal. 16 (1985), 423–439, Theorem 2.7 and
-Corollary 2.8. The proof is derived here. -/
+Corollary 2.8. The proof follows Hirsch's quadrant argument. -/
 theorem exists_tendsto_of_competitive (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U)
     (hcomp : ∀ z ∈ U, fderiv ℝ F z (Pi.single 1 1) 0 ≤ 0 ∧ fderiv ℝ F z (Pi.single 0 1) 1 ≤ 0)
     (hK : IsCompact K) (hKU : K ⊆ U) (hγ : IsIntegralCurveOn γ (fun _ => F) (Ici 0))
