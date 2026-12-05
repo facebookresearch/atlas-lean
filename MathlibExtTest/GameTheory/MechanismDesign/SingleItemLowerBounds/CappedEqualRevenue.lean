@@ -31,10 +31,17 @@ example : (cappedEqualRevenueLaw 4).real (Ici 2) = 1 / 2 :=
 example : (cappedEqualRevenueLaw 4).real (Iio 5) = 1 :=
   cappedEqualRevenueLaw_real_Iio_of_lt (by norm_num)
 
--- The offers `4` then `1` earn `7 / 4`; the best anonymous price and reserve earn `1`.
+-- The offers `4` then `1` earn `7 / 4`.
 example :
     sequentialPostedPriceRevenue (cappedEqualRevenueLaws 4) 1 (cappedEqualRevenueOffers 4) =
       7 / 4 := cappedEqualRevenue_four.2
+
+-- Negative control: the offers do not earn the limit factor's value `2`.
+example :
+    sequentialPostedPriceRevenue (cappedEqualRevenueLaws 4) 1 (cappedEqualRevenueOffers 4) ≠
+      2 := by
+  rw [cappedEqualRevenue_four.2]
+  norm_num
 
 -- A price inside `(1, H]` also earns exactly `1`, through the equal-revenue tail.
 example : ∫ b, anonymousReceipt 2 b ∂Measure.pi (cappedEqualRevenueLaws 4) = 1 := by
@@ -44,6 +51,42 @@ example : ∫ b, anonymousReceipt 2 b ∂Measure.pi (cappedEqualRevenueLaws 4) =
   rw [cappedEqualRevenueLaw_real_Iio_of_mem (by norm_num) (by norm_num)]
   simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Iio]
 
+-- Reserve receipts at `H = 4`: the reserve `1` and the reserve `2` inside `(1, H]` each earn
+-- exactly `1`, and a reserve above the cap sells nothing.
+example : ∫ b, reserveReceipt 1 b ∂Measure.pi (cappedEqualRevenueLaws 4) = 1 :=
+  cappedEqualRevenue_reserveRevenue_one (by norm_num)
+
+example : ∫ b, reserveReceipt 2 b ∂Measure.pi (cappedEqualRevenueLaws 4) = 1 := by
+  rw [integral_reserveReceipt_of_secondHighestBid_le _
+    (cappedEqualRevenue_secondHighestBid_le (by norm_num)) (by norm_num) (by norm_num),
+    Fin.prod_univ_two]
+  simp only [cappedEqualRevenueLaws, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one, Fin.isValue]
+  rw [cappedEqualRevenueLaw_real_Iio_of_mem (by norm_num) (by norm_num)]
+  norm_num [measureReal_def, Measure.dirac_apply' _ measurableSet_Iio]
+
+example : ∫ b, reserveReceipt 5 b ∂Measure.pi (cappedEqualRevenueLaws 4) = 0 := by
+  rw [integral_reserveReceipt_of_secondHighestBid_le _
+    (cappedEqualRevenue_secondHighestBid_le (by norm_num)) (by norm_num) (by norm_num),
+    Fin.prod_univ_two]
+  simp only [cappedEqualRevenueLaws, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one, Fin.isValue]
+  rw [cappedEqualRevenueLaw_real_Iio_of_lt (by norm_num)]
+  norm_num [measureReal_def, Measure.dirac_apply' _ measurableSet_Iio]
+
+-- The landed benchmark lower bound places the reserve `1` below the anonymous reserve benchmark,
+-- with no almost sure hypothesis.
+example : ENNReal.ofReal (∫ b, reserveReceipt 1 b ∂Measure.pi (cappedEqualRevenueLaws 4)) ≤
+    anonymousReserveBenchmark (cappedEqualRevenueLaws 4) :=
+  ofReal_integral_reserveReceipt_le_benchmark (cappedEqualRevenueLaws 4) zero_le_one
+
+-- Negative control: the anonymous reserve benchmark at `H = 4` is `1`, not `2`.
+example : anonymousReserveBenchmark (cappedEqualRevenueLaws 4) ≠ ENNReal.ofReal 2 := by
+  rw [(cappedEqualRevenue_exact_benchmarks (by norm_num)).2.1, ← ENNReal.ofReal_one]
+  intro h
+  have := (ENNReal.ofReal_eq_ofReal_iff zero_le_one (by norm_num)).1 h
+  norm_num at this
+
 -- The exact extended benchmarks at `H = 4`.
 example : anonymousPricingBenchmark (cappedEqualRevenueLaws 4) = 1 ∧
     anonymousReserveBenchmark (cappedEqualRevenueLaws 4) = 1 ∧
@@ -52,10 +95,10 @@ example : anonymousPricingBenchmark (cappedEqualRevenueLaws 4) = 1 ∧
   norm_num at h ⊢
   exact h
 
--- Every factor below `2` is reached by the family...
+-- Every factor below `2` is exceeded by some member of the family (here `1.99`)...
 example : ∃ H, 1 ≤ H ∧ (199 / 100 : ℝ) < 2 - 1 / H := exists_cappedEqualRevenue_gt (by norm_num)
 
--- ...but not `2` itself: at `H = 4`, twice the best anonymous price exceeds the offers.
+-- ...but at `H = 4` the factor `2` fails: twice the best anonymous price exceeds the offers.
 example :
     ¬ 2 * ∫ b, anonymousReceipt 1 b ∂Measure.pi (cappedEqualRevenueLaws 4) ≤
       sequentialPostedPriceRevenue (cappedEqualRevenueLaws 4) 1 (cappedEqualRevenueOffers 4) := by
