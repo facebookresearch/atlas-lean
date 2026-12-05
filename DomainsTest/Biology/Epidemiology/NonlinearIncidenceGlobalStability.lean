@@ -9,8 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Epidemiology.NonlinearIncidenceGlobalStability
-import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Convex.Deriv
+import Mathlib.Topology.Order.DenselyOrdered
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -22,6 +25,12 @@ The bilinear incidence `h(S) = S`, `g(I) = I` satisfies the adapted incidence hy
 * for `μ = δ = 1`, `R₀ = 1/2`, and the disease-free equilibrium `(1, 0)` is globally stable;
 * for `μ = 1` and `δ = 0`, `R₀ = 1`, the boundary case, which the theorem includes;
 * the bound `g(I) ≤ g'(0) I` for `I ≥ 0`.
+
+The saturating incidence `h(S) = S`, `g(I) = I / (1 + I)`, with a strictly concave `g`, satisfies
+the adapted incidence hypotheses too, with `g'(0) = 1`:
+
+* for `μ = δ = 1`, `R₀ = 1/2`, and the disease-free equilibrium `(1, 0)` is globally stable;
+* the concavity bound reads `I / (1 + I) ≤ I` for `I ≥ 0`.
 -/
 
 namespace DomainsTest.Biology.Epidemiology.NonlinearIncidenceGlobalStability
@@ -62,5 +71,59 @@ example : GloballyStable (sirField (fun S : ℝ => S) (fun I : ℝ => I) 1 0) {x
 -- The concavity bound, with equality for the bilinear incidence.
 example (I : ℝ) (hI : 0 ≤ I) : (fun I : ℝ => I) I ≤ slopeAtZero (fun I : ℝ => I) * I :=
   incidence_bilinear.g_le_slopeAtZero_mul hI
+
+/-! ### A saturating incidence -/
+
+private theorem hasDerivAt_saturating {x : ℝ} (hx : 1 + x ≠ 0) :
+    HasDerivAt (fun I : ℝ => I / (1 + I)) (1 / (1 + x) ^ 2) x := by
+  have h := (hasDerivAt_id' x).div ((hasDerivAt_id' x).const_add 1) hx
+  convert h using 1
+  field_simp
+  ring
+
+private theorem incidence_saturating : Incidence (fun S : ℝ => S) (fun I : ℝ => I / (1 + I)) where
+  contDiffOn_h := contDiffOn_id
+  contDiffOn_g := contDiffOn_id.div (contDiffOn_const.add contDiffOn_id) fun I hI => by
+    have : (0 : ℝ) ≤ I := hI
+    positivity
+  h_zero := rfl
+  g_zero := by simp
+  strictMonoOn_h := strictMono_id.strictMonoOn _
+  strictMonoOn_g := fun x hx y hy hxy => by
+    have hx' : (0 : ℝ) ≤ x := hx
+    have hy' : (0 : ℝ) ≤ y := hy
+    change x / (1 + x) < y / (1 + y)
+    rw [div_lt_div_iff₀ (by linarith) (by linarith)]
+    nlinarith
+  concaveOn_g := by
+    refine AntitoneOn.concaveOn_of_deriv (convex_Ici 0) (fun x hx => ?_) (fun x hx => ?_)
+      (fun x hx y hy hxy => ?_)
+    · have : (0 : ℝ) ≤ x := hx
+      exact (hasDerivAt_saturating (by positivity)).continuousAt.continuousWithinAt
+    · rw [interior_Ici] at hx
+      have : (0 : ℝ) < x := hx
+      exact (hasDerivAt_saturating (by positivity)).differentiableAt.differentiableWithinAt
+    · rw [interior_Ici] at hx hy
+      have hx' : (0 : ℝ) < x := hx
+      have hy' : (0 : ℝ) < y := hy
+      rw [(hasDerivAt_saturating (by positivity)).deriv,
+        (hasDerivAt_saturating (by positivity)).deriv]
+      exact one_div_le_one_div_of_le (by positivity)
+        (pow_le_pow_left₀ (by linarith) (by linarith) 2)
+
+private theorem slopeAtZero_saturating : slopeAtZero (fun I : ℝ => I / (1 + I)) = 1 := by
+  rw [slopeAtZero, ((hasDerivAt_saturating (by norm_num)).hasDerivWithinAt).derivWithin
+    (uniqueDiffOn_Ici 0 0 (mem_Ici.2 le_rfl))]
+  norm_num
+
+-- `R₀ = 1/2`: the disease-free equilibrium is globally stable.
+example : GloballyStable (sirField (fun S : ℝ => S) (fun I : ℝ => I / (1 + I)) 1 1)
+    {x | 0 ≤ x.1 ∧ 0 ≤ x.2} {x | 0 ≤ x.1 ∧ 0 ≤ x.2} (1, 0) :=
+  (sir_diseaseFree_globallyStable _ _ 1 1 incidence_saturating one_pos zero_le_one
+    (by rw [sirR0, slopeAtZero_saturating]; norm_num)).2
+
+-- The concavity bound `I / (1 + I) ≤ I`.
+example (I : ℝ) (hI : 0 ≤ I) : I / (1 + I) ≤ I := by
+  simpa [slopeAtZero_saturating] using incidence_saturating.g_le_slopeAtZero_mul hI
 
 end DomainsTest.Biology.Epidemiology.NonlinearIncidenceGlobalStability

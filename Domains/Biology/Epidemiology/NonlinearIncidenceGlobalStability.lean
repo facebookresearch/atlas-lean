@@ -12,17 +12,15 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.ODE.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import MathlibExt.Analysis.ODE.LyapunovIntegral
+public import Domains.Biology.Epidemiology.SEIRGlobalStability
 import MathlibExt.Analysis.ODE.BarrierDissipation
 import MathlibExt.Analysis.ODE.ScalarDelayCharacteristic
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import MathlibExt.Analysis.ODE.ScalarLinearPositivity
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.FDeriv.Prod
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Convex.Deriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Topology.Order.DenselyOrdered
 import Mathlib.Topology.Order.MonotoneConvergence
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -50,6 +48,28 @@ solution in that quadrant (`sir_diseaseFree_globallyStable`). The endemic case a
 the SEIR model are stated in
 `WantedExt.Biology.Epidemiology.NonlinearIncidenceGlobalStabilityWanted`.
 
+`Incidence` adapts the source's conditions (2.1)–(2.3), which ask that the incidence
+`f(S, I) = h(S) g(I)` vanish when `S = 0` or `I = 0`, have positive partial derivatives for
+`S, I > 0` and satisfy `∂²f/∂I² ≤ 0`; the source's proofs also take `h` and `g` increasing.
+Neither set of conditions implies the other. The adaptation relaxes the interior conditions, since
+a strictly increasing `C¹` function `h` may have a zero derivative at an interior point and
+concavity of `g` needs no second derivative. It adds regularity at the boundary: `h` and `g` are
+`C¹` up to `0`, so the right slope `g'(0)` in `R₀` is a real number, whereas (2.1)–(2.3) allow
+`g(I) = √I`, whose slope at `0` is infinite (the source keeps a finite slope at `0` as the
+separate assumption (2.4)). The adaptation still gives what the proof of Theorem 4.1 uses: `h`
+and `g` are positive on `(0, ∞)`, so the Lyapunov functions are defined; `h(S) - h(S*)` has the
+sign of `S - S*`; `g(I) / I` is nonincreasing on `(0, ∞)`, which gives (4.5) and
+`g(I) ≤ g'(0) I`; the partial derivatives `∂V/∂S = 1 - h(S*) / h(S)` and
+`∂V/∂I = B (1 - g(I*) / g(I))` of the Lyapunov function (4.4) increase strictly, so `Q*` is its
+only extremum; and the equilibrium equations (4.3) have exactly one solution with `I* > 0` when
+`R₀ > 1` and none when `R₀ ≤ 1`.
+
+The incidence functions are only constrained on `[0, ∞)`, so the models are considered on the
+closed nonnegative orthant, and `GloballyStable` quantifies over the solutions that stay in a
+given state space `D`. The closed orthant is forward invariant for the solutions of every locally
+Lipschitz extension of either vector field, a standard fact not proved here, so for such an
+extension this restriction leaves out no solution that starts in the orthant.
+
 ## Main definitions
 
 * `Incidence`: the adapted incidence hypotheses on `h` and `g`.
@@ -64,41 +84,41 @@ the SEIR model are stated in
 
 ## Implementation notes
 
-Write `Φ(S) = ∫₁ˢ (1 - h(1) / h(σ)) dσ` (`lyapunovIntegral h 1`) for `S > 0`: it vanishes at `1`,
-decreases strictly on `(0, 1]` and increases strictly on `[1, ∞)`, since its derivative
-`1 - h(1) / h(S)` has the sign of `S - 1` (`hasDerivAt_lyapunovIntegral`,
-`lyapunovIntegral_strictAntiOn`, `lyapunovIntegral_strictMonoOn`). Up to a constant,
-`V(S, I) = Φ(S) + I` is the Lyapunov function `U` of the source. Along the field, at `S > 0` and
+Write `Φ(S) = ∫₁ˢ (1 - h(1) / h(σ)) dσ` for `S > 0`, the Lyapunov integral
+`MathlibExt.Analysis.ODE.LyapunovIntegral.lyapunovIntegral h 1`: it vanishes at `1`, decreases
+strictly on `(0, 1]` and increases strictly on `[1, ∞)`, since its derivative `1 - h(1) / h(S)` has
+the sign of `S - 1` (`hasDerivAt_lyapunovIntegral`, `lyapunovIntegral_strictAntiOn`,
+`lyapunovIntegral_strictMonoOn`). For `h = id` it is main's Volterra function `SEIRVital.volterra`
+(`lyapunovIntegral_id_eq_volterra`). Up to a constant, `V(S, I) = Φ(S) + I` is the Lyapunov
+function `U` of the source. Along the field, at `S > 0` and
 `I ≥ 0`, its derivative is `μ (1 - S) (1 - h(1) / h(S)) + h(1) g(I) - (δ + μ) I`, and concavity
 gives `g(I) ≤ g'(0) I` (`Incidence.g_le_slopeAtZero_mul`, from Mathlib's
 `ConcaveOn.slope_le_derivWithin`), so `R₀ ≤ 1` bounds it by
 `-μ (S - 1) (1 - h(1) / h(S)) ≤ 0` (`sir_lyapunov_deriv_le`).
 
 Along a solution in the closed quadrant the susceptible fraction is positive at every time `t > 0`,
-since `S' = μ > 0` wherever `S = 0` (`sir_fst_pos`, from `pos_of_nonneg_of_hasDerivAt`, Fermat's
-theorem at a minimum). So `V` is defined and nonincreasing from any time `t₀ > 0` on, and from
-`t₀ = 0` when `S(0) > 0` (`sir_lyapunov_antitoneOn`). Lyapunov stability follows from the
-behaviour of `Φ` near `1` (`sir_lyapunovStable`). For attraction, with `S(0) > 0`, the solution is
-bounded and `S'` with it, and the dissipation `μ (S - 1) (1 - h(1) / h(S))` is bounded below by a
-positive constant while `|S - 1| ≥ ε`, so
-`MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation` gives `S → 1`; then `V`
-converges to some `L ≥ 0` and `I → L`, and `L > 0` would make `S'` tend to `-h(1) g(L) < 0`, so
-`L = 0` (`sir_tendsto_of_fst_pos`, following `Domains.Biology.Ecology.RosenzweigMacArthur`). Any
-other solution is treated from time `1` on, where `S > 0` (`sir_tendsto`). The equilibrium is unique
-because at an equilibrium with `I > 0`, `S < 1` and
-`(δ + μ) I = h(S) g(I) < h(1) g'(0) I ≤ (δ + μ) I` (`sir_eq_of_field_eq_zero`).
+since `S' = μ > 0` wherever `S = 0` (`sir_fst_pos`, from
+`MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_nonneg_of_hasDerivAt`). So `V` is defined
+and nonincreasing from any time `t₀ > 0` on, and from `t₀ = 0` when `S(0) > 0`
+(`sir_lyapunov_antitoneOn`). Lyapunov stability follows from the behaviour of `Φ` near `1`
+(`sir_lyapunovStable`). For attraction, with `S(0) > 0`, the solution is bounded and `S'` with it,
+and the dissipation `μ (S - 1) (1 - h(1) / h(S))` is bounded below by a positive constant while
+`|S - 1| ≥ ε`, so `MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation` gives
+`S → 1`; then `V` converges to some `L ≥ 0` and `I → L`, and `L > 0` would make `S'` tend to
+`-h(1) g(L) < 0`, so `L = 0` (`sir_tendsto_of_fst_pos`, following
+`Domains.Biology.Ecology.RosenzweigMacArthur`). Any other solution is treated from time `1` on,
+where `S > 0` (`sir_tendsto`). The equilibrium is unique because at an equilibrium with `I > 0`,
+`S < 1` and `(δ + μ) I = h(S) g(I) < h(1) g'(0) I ≤ (δ + μ) I` (`sir_eq_of_field_eq_zero`).
 
-`lyapunovIntegral` is an undocumented part of the model, and the lemmas on it take any function
-`φ` continuous, positive and strictly increasing on `(0, ∞)`, so that they apply to `h` and to `g`.
+The lemmas on the Lyapunov integral take any function `φ` continuous, positive and strictly
+increasing on `(0, ∞)`, so that they apply to `h` and to `g` alike.
 Supporting public lemmas: `Incidence.h_pos`, `Incidence.g_pos`, `Incidence.h_nonneg`,
 `Incidence.g_nonneg`, `Incidence.h_le`, `Incidence.g_le`, `Incidence.continuousAt_h`,
 `Incidence.continuousAt_g`, `Incidence.continuousOn_h_Ioi`, `Incidence.strictMonoOn_h_Ioi`,
-`Incidence.g_le_slopeAtZero_mul`, `lyapunovIntegral_self`, `hasDerivAt_lyapunovIntegral`,
-`lyapunovIntegral_strictMonoOn`, `lyapunovIntegral_strictAntiOn`, `lyapunovIntegral_nonneg`,
-`pos_of_nonneg_of_hasDerivAt`, `sir_eq_of_field_eq_zero`, `sir_lyapunov_deriv_le`,
-`sir_dissipation_nonneg`, `sir_hasDerivWithinAt_fst`, `sir_hasDerivWithinAt_snd`, `sir_fst_pos`,
-`sir_hasDerivWithinAt_lyapunov`, `sir_lyapunov_antitoneOn`, `sir_lyapunovStable`,
-`sir_tendsto_of_fst_pos` and `sir_tendsto`.
+`Incidence.g_le_slopeAtZero_mul`, `lyapunovIntegral_id_eq_volterra`, `sir_eq_of_field_eq_zero`,
+`sir_lyapunov_deriv_le`, `sir_dissipation_nonneg`, `sir_hasDerivWithinAt_fst`,
+`sir_hasDerivWithinAt_snd`, `sir_fst_pos`, `sir_hasDerivWithinAt_lyapunov`,
+`sir_lyapunov_antitoneOn`, `sir_lyapunovStable`, `sir_tendsto_of_fst_pos` and `sir_tendsto`.
 
 ## References
 
@@ -110,26 +130,19 @@ Supporting public lemmas: `Incidence.h_pos`, `Incidence.g_pos`, `Incidence.h_non
 @[expose] public section
 
 open Set Filter Topology
+open MathlibExt.Analysis.ODE.LyapunovIntegral
 
 namespace Domains.Biology.Epidemiology.NonlinearIncidenceGlobalStability
 
-/-- **Adapted incidence hypotheses.** An adaptation of conditions (2.1)–(2.3), not those
-conditions: `h` and `g` are `C¹` on `[0, ∞)`, vanish at `0` and are strictly increasing on
-`[0, ∞)`, and `g` is concave on `[0, ∞)`. For the incidence `h(S) g(I)` the source asks for
-positive partial derivatives when `S, I > 0` and for `∂²(h(S) g(I))/∂I² ≤ 0`. Neither set of
-conditions implies the other. The hypotheses here relax those interior conditions, since a
-strictly increasing `C¹` function `h` may have a zero derivative at an interior point and
-concavity of `g` needs no second derivative. They add regularity at the boundary: `h` and `g` are
-`C¹` up to `0`, so the right slope `g'(0)` in `R₀` is a real number, whereas (2.1)–(2.3) allow
-`g(I) = √I`, whose slope at `0` is infinite (the source keeps a finite slope at `0` as the
-separate assumption (2.4)). The hypotheses still give what the proof of Theorem 4.1 uses: `h` and
-`g` are positive on `(0, ∞)`, so the Lyapunov functions are defined; `h(S) - h(S*)` has the sign
-of `S - S*`; `g(I) / I` is nonincreasing on `(0, ∞)`, which gives (4.5) and `g(I) ≤ g'(0) I`;
-the partial derivatives `∂V/∂S = 1 - h(S*) / h(S)` and `∂V/∂I = B (1 - g(I*) / g(I))` of the
-Lyapunov function (4.4) increase strictly, so `Q*` is its only extremum; and the equilibrium
-equations (4.3) have exactly one solution with `I* > 0` when `R₀ > 1` and none when `R₀ ≤ 1`.
+/-- **Adapted incidence hypotheses.** `h` and `g` are `C¹` on `[0, ∞)`, vanish at `0` and are
+strictly increasing on `[0, ∞)`, and `g` is concave on `[0, ∞)`.
 
-Source: Korobeinikov and Maini (2005), conditions (2.1)–(2.4), Eqs. (4.3)–(4.5) and Theorem 4.1. -/
+The source's version: conditions (2.1)–(2.3) on the incidence `f(S, I) = h(S) g(I)`, a function
+continuous together with its derivatives: `f` vanishes when `S = 0` or `I = 0`, and for all
+`S, I > 0` it has positive partial derivatives in `S` and in `I` and satisfies `∂²f/∂I² ≤ 0`;
+neither set of conditions implies the other.
+
+Source: Korobeinikov and Maini (2005), Section 2, conditions (2.1)–(2.3). -/
 structure Incidence (h g : ℝ → ℝ) : Prop where
   contDiffOn_h : ContDiffOn ℝ 1 h (Set.Ici 0)
   contDiffOn_g : ContDiffOn ℝ 1 g (Set.Ici 0)
@@ -194,9 +207,7 @@ noncomputable def sirR0 (h g : ℝ → ℝ) (μ δ : ℝ) : ℝ :=
 /-- **Global stability within a state space.** Stability of `e` within the state space `D` of the
 model: `e` is Lyapunov stable for the solutions of `x' = F x` on `[0, ∞)`
 (`IsIntegralCurveOn x (fun _ => F) (Set.Ici 0)`, with the derivative at `0` taken within
-`[0, ∞)`) that stay in `D`, and attracts every such solution that starts in `A`. (The incidence
-functions are only constrained on `[0, ∞)`, so the models live on the nonnegative orthant; it is
-forward invariant for every solution of a locally Lipschitz extension of the vector field.)
+`[0, ∞)`) that stay in `D`, and attracts every such solution that starts in `A`.
 
 The source's version: global asymptotic stability of an equilibrium in the nonnegative orthant.
 
@@ -263,87 +274,12 @@ theorem g_le_slopeAtZero_mul (hinc : Incidence h g) {I : ℝ} (hI : 0 ≤ I) :
 
 end Incidence
 
-/-! ### The integral term of the Lyapunov functions -/
-
--- `∫ₐˣ (1 - φ(a) / φ(σ)) dσ`, the integral term of the Lyapunov function (4.4) of Korobeinikov and
--- Maini, with base point `a`, so that it vanishes at `x = a`.
-noncomputable def lyapunovIntegral (φ : ℝ → ℝ) (a x : ℝ) : ℝ :=
-  ∫ σ in a..x, (1 - φ a / φ σ)
-
-section LyapunovIntegral
-
-variable {φ : ℝ → ℝ} {a : ℝ}
-
-theorem lyapunovIntegral_self (φ : ℝ → ℝ) (a : ℝ) : lyapunovIntegral φ a a = 0 :=
-  intervalIntegral.integral_same
-
--- For `φ` continuous and positive on `(0, ∞)` and `a, x > 0`, the derivative in `x` is
--- `1 - φ(a) / φ(x)`.
-theorem hasDerivAt_lyapunovIntegral (hc : ContinuousOn φ (Ioi 0)) (hp : ∀ x, 0 < x → 0 < φ x)
-    (ha : 0 < a) {x : ℝ} (hx : 0 < x) :
-    HasDerivAt (lyapunovIntegral φ a) (1 - φ a / φ x) x := by
-  have hcont : ContinuousOn (fun σ => 1 - φ a / φ σ) (Ioi 0) :=
-    continuousOn_const.sub (continuousOn_const.div hc fun σ hσ => (hp σ hσ).ne')
-  have hsub : uIcc a x ⊆ Ioi 0 := fun σ hσ => by
-    rcases mem_uIcc.1 hσ with h | h
-    · exact ha.trans_le h.1
-    · exact hx.trans_le h.1
-  unfold lyapunovIntegral
-  exact intervalIntegral.integral_hasDerivAt_right ((hcont.mono hsub).intervalIntegrable)
-    (hcont.stronglyMeasurableAtFilter isOpen_Ioi x hx) (hcont.continuousAt (Ioi_mem_nhds hx))
-
--- For `φ` continuous, positive and strictly increasing on `(0, ∞)` and `a > 0`, the integral is
--- strictly increasing in `x` on `[a, ∞)`.
-theorem lyapunovIntegral_strictMonoOn (hc : ContinuousOn φ (Ioi 0))
-    (hp : ∀ x, 0 < x → 0 < φ x) (hm : StrictMonoOn φ (Ioi 0)) (ha : 0 < a) :
-    StrictMonoOn (lyapunovIntegral φ a) (Ici a) := by
-  refine strictMonoOn_of_deriv_pos (convex_Ici a) (fun x hx => ?_) (fun x hx => ?_)
-  · exact (hasDerivAt_lyapunovIntegral hc hp ha (ha.trans_le hx)).continuousAt.continuousWithinAt
-  · rw [interior_Ici] at hx
-    have hx0 : 0 < x := ha.trans hx
-    rw [(hasDerivAt_lyapunovIntegral hc hp ha hx0).deriv]
-    have : φ a / φ x < 1 := (div_lt_one (hp x hx0)).2 (hm ha hx0 hx)
-    linarith
-
--- For `φ` as above, the integral is strictly decreasing in `x` on `(0, a]`.
-theorem lyapunovIntegral_strictAntiOn (hc : ContinuousOn φ (Ioi 0))
-    (hp : ∀ x, 0 < x → 0 < φ x) (hm : StrictMonoOn φ (Ioi 0)) (ha : 0 < a) :
-    StrictAntiOn (lyapunovIntegral φ a) (Ioc 0 a) := by
-  refine strictAntiOn_of_deriv_neg (convex_Ioc 0 a) (fun x hx => ?_) (fun x hx => ?_)
-  · exact (hasDerivAt_lyapunovIntegral hc hp ha hx.1).continuousAt.continuousWithinAt
-  · rw [interior_Ioc] at hx
-    rw [(hasDerivAt_lyapunovIntegral hc hp ha hx.1).deriv]
-    have : 1 < φ a / φ x := (one_lt_div (hp x hx.1)).2 (hm hx.1 ha hx.2)
-    linarith
-
--- For `φ` as above, the integral is nonnegative on `(0, ∞)`.
-theorem lyapunovIntegral_nonneg (hc : ContinuousOn φ (Ioi 0)) (hp : ∀ x, 0 < x → 0 < φ x)
-    (hm : StrictMonoOn φ (Ioi 0)) (ha : 0 < a) {x : ℝ} (hx : 0 < x) :
-    0 ≤ lyapunovIntegral φ a x := by
-  rcases le_total x a with hxa | hxa
-  · have := (lyapunovIntegral_strictAntiOn hc hp hm ha).antitoneOn ⟨hx, hxa⟩ ⟨ha, le_rfl⟩ hxa
-    rwa [lyapunovIntegral_self] at this
-  · have := (lyapunovIntegral_strictMonoOn hc hp hm ha).monotoneOn (mem_Ici.2 le_rfl)
-      (mem_Ici.2 hxa) hxa
-    rwa [lyapunovIntegral_self] at this
-
-end LyapunovIntegral
-
--- A function that is nonnegative on `[0, ∞)`, and that at each time `t > 0` where it vanishes has
--- a positive derivative, is positive at every time `t > 0`.
-theorem pos_of_nonneg_of_hasDerivAt {f f' : ℝ → ℝ} (hf0 : ∀ t, 0 ≤ t → 0 ≤ f t)
-    (hd : ∀ t, 0 < t → HasDerivAt f (f' t) t) (hpos : ∀ t, 0 < t → f t = 0 → 0 < f' t) {t : ℝ}
-    (ht : 0 < t) : 0 < f t := by
-  rcases (hf0 t ht.le).eq_or_lt with h | h
-  · exfalso
-    have hmin : IsLocalMin f t := by
-      filter_upwards [Ioi_mem_nhds ht] with s hs
-      rw [← h]
-      exact hf0 s (le_of_lt hs)
-    have h1 := hmin.hasDerivAt_eq_zero (hd t ht)
-    have h2 := hpos t ht h.symm
-    linarith
-  · exact h
+-- For `φ = id` and `a, x > 0`, the Lyapunov integral is the Volterra function
+-- `SEIRVital.volterra a x = x - a - a log (x / a)` of
+-- `Domains.Biology.Epidemiology.SEIRGlobalStability`.
+theorem lyapunovIntegral_id_eq_volterra {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
+    lyapunovIntegral id a x = MathlibExt.Biology.Epidemiology.SEIRVital.volterra a x :=
+  lyapunovIntegral_id ha hx
 
 /-! ### The SIR model -/
 
@@ -436,9 +372,9 @@ theorem sir_fst_pos (hinc : Incidence h g) (hμ : 0 < μ)
     (hx : IsIntegralCurveOn x (fun _ => sirField h g μ δ) (Ici 0))
     (hD : ∀ t, 0 ≤ t → x t ∈ {x : ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2}) {t : ℝ} (ht : 0 < t) :
     0 < (x t).1 :=
-  pos_of_nonneg_of_hasDerivAt (fun s hs => (hD s hs).1)
-    (fun s hs => (sir_hasDerivWithinAt_fst hx hs.le).hasDerivAt (Ici_mem_nhds hs))
-    (fun s _ h0 => by rw [h0, hinc.h_zero]; simpa using hμ) ht
+  MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_nonneg_of_hasDerivAt
+    (fun s hs => (hD s hs).1) ((sir_hasDerivWithinAt_fst hx ht.le).hasDerivAt (Ici_mem_nhds ht)) ht
+    fun h0 => by rw [h0, hinc.h_zero]; simpa using hμ
 
 -- The Lyapunov function `V(S, I) = ∫₁ˢ (1 - h(1) / h(σ)) dσ + I` of the source, along a solution,
 -- at a time with `S > 0`.

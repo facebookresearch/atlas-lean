@@ -26,7 +26,8 @@ derivative at an interior point and concavity of `g` needs no second derivative.
 regularity at the boundary, where `h` and `g` must be `C¹` up to `0`, so that the slope `g'(0)` in
 `R₀` is a real number: (2.1)–(2.3) allow `h(S) = S` and `g(I) = √I`, whose slope at `0` is
 infinite, and the source keeps a finite slope at `0` as the separate assumption (2.4).
-`Incidence` lists why the proof still goes through. With `B = 1` for SIR and
+The overview of `Domains.Biology.Epidemiology.NonlinearIncidenceGlobalStability` lists why the
+proof still goes through. With `B = 1` for SIR and
 `B = (θ + μ) / θ` for SEIR, the basic reproduction number is `R₀ = h(1) g'(0) / (B (δ + μ))`.
 Their Theorem 4.1: if `R₀ > 1` the endemic equilibrium is globally asymptotically stable, and if
 `R₀ ≤ 1` the disease-free equilibrium `(1, 0, 0)` is globally asymptotically stable; the proofs
