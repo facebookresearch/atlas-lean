@@ -11,3 +11,4 @@
 - [Yamada–Watanabe pathwise uniqueness for Hölder-type diffusion coefficients](yamada-watanabe-pathwise-uniqueness-holder-1-2-d.md)
 - [Yamada–Watanabe theorem: weak existence and pathwise uniqueness](yamada-watanabe-theorem-weak-existence-pathwise.md)
 - [Comparison theorem for one-dimensional stochastic differential equations](comparison-theorem-for-one-dimensional-sdes.md)
+- [Time discretization of the Ornstein–Uhlenbeck process](ou-time-discretization/README.md)
