@@ -120,7 +120,7 @@ theorem mapInjectiveResolution_Q_fac [HasDerivedCategory.{wD} D] {Y : C}
       DerivedCategory.Q.map ((F.mapCochainComplexSingleFunctor 0).hom.app Y) ≫
         DerivedCategory.Q.map J.ι' := by
   rw [← DerivedCategory.Q.map_comp, ← DerivedCategory.Q.map_comp]
-  exact DerivedCategory.Q_map_eq_of_homotopy h
+  exact DerivedCategory.Q_map_eq_of_homotopy D h
 
 variable [HasDerivedCategory.{wC} C] [HasDerivedCategory.{wD} D]
 
@@ -137,21 +137,21 @@ theorem mapInjectiveResolution_inverse_augmentation {Y : C}
       ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map I.ι' ≫ q)
       ((F.mapCochainComplexSingleFunctor 0).hom.app Y ≫ J.ι')) :
     F.mapDerivedCategoryFactors.inv.app I.cochainComplex ≫
-        F.mapDerivedCategory.map (inv (DerivedCategory.Q.map I.ι')) ≫
+        F.mapDerivedCategory.map (CategoryTheory.inv (DerivedCategory.Q.map I.ι')) ≫
         (F.mapDerivedCategorySingleFunctor 0).hom.app Y =
-      DerivedCategory.Q.map q ≫ inv (DerivedCategory.Q.map J.ι') := by
+      DerivedCategory.Q.map q ≫ CategoryTheory.inv (DerivedCategory.Q.map J.ι') := by
   let a := (F.mapHomologicalComplex (ComplexShape.up ℤ)).map I.ι'
   haveI : QuasiIso a := by dsimp [a]; infer_instance
   haveI : IsIso (DerivedCategory.Q.map a) := by infer_instance
   have htransport :
       F.mapDerivedCategoryFactors.inv.app I.cochainComplex ≫
-          F.mapDerivedCategory.map (inv (DerivedCategory.Q.map I.ι')) =
-        inv (DerivedCategory.Q.map a) ≫
+          F.mapDerivedCategory.map (CategoryTheory.inv (DerivedCategory.Q.map I.ι')) =
+        CategoryTheory.inv (DerivedCategory.Q.map a) ≫
           F.mapDerivedCategoryFactors.inv.app ((CochainComplex.singleFunctor C 0).obj Y) := by
     apply (cancel_epi (DerivedCategory.Q.map a)).1
     change DerivedCategory.Q.map a ≫
         (F.mapDerivedCategoryFactors.inv.app I.cochainComplex ≫
-          F.mapDerivedCategory.map (inv (DerivedCategory.Q.map I.ι'))) = _
+          F.mapDerivedCategory.map (CategoryTheory.inv (DerivedCategory.Q.map I.ι'))) = _
     rw [← Category.assoc, F.mapDerivedCategoryFactors.inv.naturality I.ι',
       Category.assoc, ← F.mapDerivedCategory.map_comp]
     simp only [IsIso.hom_inv_id, Functor.map_id, Category.comp_id,
@@ -171,10 +171,10 @@ theorem mapInjectiveResolution_augmentation_reader {Y : C}
     (I : InjectiveResolution Y) (J : InjectiveResolution (F.obj Y)) :
     F.mapDerivedCategoryFactors.hom.app I.cochainComplex ≫
         DerivedCategory.Q.map (F.mapInjectiveResolutionTo I J) =
-      F.mapDerivedCategory.map (inv (DerivedCategory.Q.map I.ι')) ≫
+      F.mapDerivedCategory.map (CategoryTheory.inv (DerivedCategory.Q.map I.ι')) ≫
         (F.mapDerivedCategorySingleFunctor 0).hom.app Y ≫
         DerivedCategory.Q.map J.ι' := by
-  apply (cancel_mono (inv (DerivedCategory.Q.map J.ι'))).1
+  apply (cancel_mono (CategoryTheory.inv (DerivedCategory.Q.map J.ι'))).1
   have h := F.mapInjectiveResolution_inverse_augmentation I J
     (F.mapInjectiveResolutionTo I J) (F.mapInjectiveResolutionHomotopy I J)
   have hreader := congrArg
@@ -196,7 +196,7 @@ theorem mapInjectiveResolution_Qh_reader {Y : C}
               (F.mapInjectiveResolutionTo I J)) =
       F.mapDerivedCategory.map
           ((DerivedCategory.quotientCompQhIso C).hom.app I.cochainComplex ≫
-            inv (DerivedCategory.Q.map I.ι')) ≫
+            CategoryTheory.inv (DerivedCategory.Q.map I.ι')) ≫
         (F.mapDerivedCategorySingleFunctor 0).hom.app Y ≫
         DerivedCategory.Q.map J.ι' ≫
         (DerivedCategory.quotientCompQhIso D).inv.app J.cochainComplex := by
@@ -228,7 +228,7 @@ theorem mapInjectiveResolution_Qh_reader {Y : C}
     (fun k ↦ k ≫ (F.mapDerivedCategorySingleFunctor 0).hom.app Y ≫
       DerivedCategory.Q.map J.ι' ≫ eD.inv.app J.cochainComplex)
     (F.mapDerivedCategory.map_comp (eC.hom.app I.cochainComplex)
-      (inv (DerivedCategory.Q.map I.ι'))).symm
+      (CategoryTheory.inv (DerivedCategory.Q.map I.ι'))).symm
   simp only [Category.assoc] at hmap
   simpa only [Functor.mapHomotopyCategoryFactors_hom_app, Category.id_comp] using
     hfactor.trans (haug.trans hmap)
