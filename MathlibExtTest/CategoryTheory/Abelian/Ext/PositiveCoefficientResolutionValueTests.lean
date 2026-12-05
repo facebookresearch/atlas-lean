@@ -20,6 +20,7 @@ Authors: Jujian Zhang, Kim Morrison
 module
 
 import MathlibExt.CategoryTheory.Abelian.Ext.DerivedCoyoneda
+import MathlibExt.CategoryTheory.Abelian.Ext.AugmentedInjectiveResolutionValues
 import MathlibExt.Algebra.Homology.HomologicalComplex.ConeBoundary
 import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
 import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
@@ -591,5 +592,90 @@ example : (firstCoordinateIso.inv ≫ inImage.s ≫ middleCoordinateIso.hom ≫
 #print axioms sixExt_coefficient
 #print axioms inImage_retraction
 #print axioms inImage_section
+
+/- Positive augmented comparison values for the supplied rational resolution. -/
+
+private def augmentedPositiveHomologySeed :
+    (((preadditiveCoyoneda.obj (Opposite.op Z5)).mapHomologicalComplex
+      (ComplexShape.up ℕ)).obj rationalResolution.cocomplex).homology 1 :=
+  let hE := homologyDataExt Z5 rationalResolution 1
+  let c : hE.K := ⟨fifth, fifth_cycle⟩
+  ((mappedCocomplex Z5 rationalResolution).sc 1).homologyπ (hE.cyclesIso.inv c)
+
+private def augmentedPositiveValue :
+    ((preadditiveCoyoneda.obj (Opposite.op Z5)).rightDerived 1).obj Z :=
+  (preadditiveCoyoneda.obj (Opposite.op Z5)).augmentedResolutionToRightDerivedHom
+    rationalResolution.cocomplex rationalResolution.ι 1 augmentedPositiveHomologySeed
+
+private theorem augmentedPositiveValue_ext :
+    rightDerivedCoyonedaObjAddEquiv Z5 rationalResolution 1 augmentedPositiveValue =
+      fifthExt :=
+  augmentedInjectiveResolutionExtValue_cocycle Z5 rationalResolution 1 fifth fifth_cycle
+
+private theorem augmentedPositiveValue_nonzero : augmentedPositiveValue ≠ 0 := by
+  intro h
+  have he := augmentedPositiveValue_ext
+  rw [h, map_zero] at he
+  exact fifthExt_ne_zero he.symm
+
+private def mappedAugmentedPositiveValue :
+    ((preadditiveCoyoneda.obj (Opposite.op Z5)).rightDerived 1).obj Z :=
+  (preadditiveCoyoneda.obj (Opposite.op Z5)).augmentedResolutionToRightDerivedHom
+    rationalResolution.cocomplex rationalResolution.ι 1
+    (HomologicalComplex.homologyMap
+      (((preadditiveCoyoneda.obj (Opposite.op Z5)).mapHomologicalComplex
+        (ComplexShape.up ℕ)).map doubleRationalResolution.hom) 1
+      augmentedPositiveHomologySeed)
+
+private theorem mappedAugmentedPositiveValue_ext :
+    rightDerivedCoyonedaObjAddEquiv Z5 rationalResolution 1 mappedAugmentedPositiveValue =
+      twoFifthsExt := by
+  have h := augmentedInjectiveResolutionExtValue_naturality Z5
+    rationalResolution rationalResolution 1 doubleRationalResolution augmentedPositiveHomologySeed
+  change rightDerivedCoyonedaObjAddEquiv Z5 rationalResolution 1 mappedAugmentedPositiveValue =
+    (rightDerivedCoyonedaObjAddEquiv Z5 rationalResolution 1 augmentedPositiveValue).comp
+      (Abelian.Ext.mk₀ doubleIntegers) (add_zero 1) at h
+  rw [augmentedPositiveValue_ext] at h
+  exact h.trans fifthExt_coefficient
+
+private theorem twoFifthsExt_nonzero : twoFifthsExt ≠ 0 := by
+  intro h
+  obtain ⟨g, hg⟩ := extOne_zero_has_boundary rationalResolution twoFifths twoFifths_cycle h
+  let d : rationalResolution.cocomplex.X 0 ⟶ rationalResolution.cocomplex.X 1 :=
+    rationalResolution.cocomplex.d 0 1
+  have hg0 : g = 0 := hom_five_to_rationals_eq_zero g
+  have hcomp := congrArg (fun f : Z5 ⟶ rationalResolution.cocomplex.X 0 => f ≫ d) hg0
+  have hboundary : (0 : Z5 ⟶ rationalResolution.cocomplex.X 1) = twoFifths :=
+    (Category.zero_comp d).symm.trans (hcomp.symm.trans hg)
+  have hv := ConcreteCategory.congr_hom hboundary (1 : ZMod 5)
+  change (0 : AddCircle (1 : ℚ)) = twoFifths.hom (1 : ZMod 5) at hv
+  rw [twoFifths_value] at hv
+  have hz := hv.symm
+  rw [AddCircle.coe_eq_zero_iff] at hz
+  obtain ⟨n, hn⟩ := hz
+  have hden := congrArg Rat.den hn
+  simp only [zsmul_one, Rat.den_intCast] at hden
+  norm_num at hden
+
+example : augmentedPositiveValue ≠ 0 := augmentedPositiveValue_nonzero
+
+example : augmentedPositiveHomologySeed ≠ 0 := by
+  intro h
+  apply augmentedPositiveValue_nonzero
+  change (preadditiveCoyoneda.obj (Opposite.op Z5)).augmentedResolutionToRightDerivedHom
+    rationalResolution.cocomplex rationalResolution.ι 1 augmentedPositiveHomologySeed = 0
+  rw [h, map_zero]
+
+example : rightDerivedCoyonedaObjAddEquiv Z5 rationalResolution 1 augmentedPositiveValue =
+    rationalResolution.extMk fifth 2 rfl fifth_cycle := augmentedPositiveValue_ext
+
+example : rightDerivedCoyonedaObjAddEquiv Z5 rationalResolution 1 mappedAugmentedPositiveValue =
+    rationalResolution.extMk twoFifths 2 rfl twoFifths_cycle := mappedAugmentedPositiveValue_ext
+
+example : mappedAugmentedPositiveValue ≠ 0 := by
+  intro h
+  have he := mappedAugmentedPositiveValue_ext
+  rw [h, map_zero] at he
+  exact twoFifthsExt_nonzero he.symm
 
 end MathlibExtTest.PositiveCoefficientResolutionValue
