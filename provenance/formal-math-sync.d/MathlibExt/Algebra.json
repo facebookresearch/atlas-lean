@@ -728,8 +728,8 @@
       "path": "MathlibExt/Algebra/Category/ModuleCat/RelativeResolutionTensorHomology.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "fd45c8d7368058988f6843e3ec6f2c80c362d2e7f51a1c2952e438f20fb7f857",
-      "rationale": "Introduce the verified general relative-resolution and transport API prepared for MathlibExt, adapted to Atlas documentation; historical source snapshot does not yet contain this new module. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged."
+      "published_sha256": "f54d518228f645ef9e2945e8f4d7d4dac7c2d93721a68cde2fd669c7a390e356",
+      "rationale": "Introduce the verified general relative-resolution and transport API prepared for MathlibExt, adapted to Atlas documentation; historical source snapshot does not yet contain this new module. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged. Receive the exact canonical Main22e source version while preserving the existing source-origin record and pending backport disposition; this metadata update records its current published fingerprint without altering Lean source."
     },
     {
       "path": "MathlibExt/Algebra/Category/ModuleCat/RingEquivTensor.lean",
