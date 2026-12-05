@@ -21,11 +21,16 @@ Jin, Lu, Tang and Xiao, *Tight revenue gaps among simple mechanisms*, Theorem 1.
 
 * `seqRevenue_le_sharpConstant_mul` (upper bound) is in `Theorem.lean`.
 * `exists_regular_family`: for every `ε > 0` a finite family of independent regular buyers
-  (one equal-revenue law, finitely many triangular laws and one deterministic value `1`)
-  has best anonymous revenue exactly `1` and a sequential posted-price mechanism earning
-  at least `C* - ε`. The equal-revenue buyer is offered the finite price `N`; no buyer has
-  infinite value. Whether some finite family attains `C*` exactly is not claimed.
+  (one limiting triangular law `TRI(∞)`, finitely many triangular laws and one deterministic
+  value `1`) has best anonymous revenue exactly `1` over nonnegative prices and a sequential
+  posted-price mechanism whose revenue formula `seqRevenue` is at least `C* - ε`. The `TRI(∞)`
+  buyer is offered the finite price `N`; no buyer has infinite value. Whether some finite
+  family attains `C*` exactly is not claimed.
 * `isLUB_sequentialAnonymousRatios`: the set of ratios is bounded by `C*` with supremum `C*`.
+
+All revenues here are the formulas `seqRevenue` and `anonymousRevenue`; their identity with the
+expected receipts of the library mechanisms is proved in a later companion module on the
+library benchmarks.
 -/
 
 open MeasureTheory Set Filter Real Topology
@@ -189,20 +194,20 @@ theorem exists_grid {ε : ℝ} (hε : 0 < ε) :
 
 variable (l : List (ℝ × ℝ)) (N : ℝ)
 
-/-- Buyers: `none` has the equal-revenue law, `some none` the value `1`, and
+/-- Buyers: `none` has the limiting triangular law `TRI(∞)`, `some none` the value `1`, and
 `some (some i)` the triangular law `TRI(vᵢ, qᵢ)`. -/
 noncomputable def familyLaw : Option (Option (Fin l.length)) → Measure ℝ
   | none => equalRevenueLaw
   | some none => Measure.dirac 1
   | some (some i) => triLaw l[i].1 l[i].2
 
-/-- Prices: `N` to the equal-revenue buyer, `vᵢ` to triangular buyer `i`, `1` to the last. -/
+/-- Prices: `N` to the `TRI(∞)` buyer, `vᵢ` to triangular buyer `i`, `1` to the last. -/
 noncomputable def familyPrice : Option (Option (Fin l.length)) → ℝ
   | none => N
   | some none => 1
   | some (some i) => l[i].1
 
-/-- The order: equal-revenue buyer first, then the triangular buyers, then the value `1`. -/
+/-- The order: the `TRI(∞)` buyer first, then the triangular buyers, then the value `1`. -/
 def familyOrder : List (Option (Option (Fin l.length))) :=
   none :: ((List.finRange l.length).map fun i => some (some i)) ++ [some none]
 
@@ -306,8 +311,9 @@ lemma familySeqRevenue_eq (hl : ∀ a ∈ l, 0 < a.1 ∧ 0 < a.2 ∧ a.2 < 1) (h
   linear_combination (N + N ^ 2) * this
 
 /-- **Theorem 1, lower bound.** For every `ε > 0` there is a finite family of independent
-regular buyers whose best anonymous revenue is `1` (attained at the price `1`) and a
-sequential posted-price mechanism, visiting every buyer once, earning at least `C* - ε`. -/
+regular buyers whose best anonymous revenue over nonnegative prices is `1` (attained at the
+price `1`) and a sequential posted-price mechanism, visiting every buyer once, whose revenue
+formula `seqRevenue` is at least `C* - ε`. -/
 theorem exists_regular_family {ε : ℝ} (hε : 0 < ε) :
     ∃ (ι : Type) (_ : Fintype ι) (μ : ι → Measure ℝ) (order : List ι) (price : ι → ℝ),
       (∀ i, IsRegularLaw (μ i)) ∧ order.Nodup ∧ (∀ i, i ∈ order) ∧ (∀ i, 0 ≤ price i) ∧
@@ -354,8 +360,9 @@ theorem exists_regular_family {ε : ℝ} (hε : 0 < ε) :
 /-! ### The supremum -/
 
 /-- The ratios `SPM / AP` over finite families of independent regular buyers, sequential
-posted-price mechanisms (duplicate-free order, nonnegative prices), with `AP` the least upper
-bound of the anonymous-price revenue over nonnegative prices. -/
+posted-price mechanisms (duplicate-free order, nonnegative prices), with `SPM` the revenue
+formula `seqRevenue` and `AP` the least upper bound of `anonymousRevenue` over nonnegative
+prices. -/
 def sequentialAnonymousRatios : Set ℝ :=
   {r | ∃ (ι : Type) (_ : Fintype ι) (μ : ι → Measure ℝ) (order : List ι) (price : ι → ℝ)
       (A : ℝ), (∀ i, IsRegularLaw (μ i)) ∧ order.Nodup ∧ (∀ i, 0 ≤ price i) ∧ 0 < A ∧

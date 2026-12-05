@@ -125,7 +125,7 @@ example : IsLUB sequentialAnonymousRatios cStar := isLUB_sequentialAnonymousRati
 
 example : 2 ≤ cStar := two_le_sharpConstant
 
--- The supremum is approached by finite families; each pays the equal-revenue buyer a finite
+-- The supremum is approached by finite families; each offers the `TRI(∞)` buyer a finite
 -- price.
 example : ∀ ε > 0, ∃ l : List (ℝ × ℝ), (∀ a ∈ l, 0 < a.1 ∧ 0 < a.2 ∧ a.2 < 1) ∧
     (∀ x, 0 ≤ x → x * (1 - x / (x + 1) * triProd l x) ≤ 1) ∧

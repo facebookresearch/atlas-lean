@@ -16,8 +16,9 @@ public import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.Facts
 /-!
 # The upper bound of Theorem 1
 
-Jin, Lu, Tang and Xiao, §3.1–3.2, Lemmas 3 and 4. For independent regular buyers, every
-sequential posted-price mechanism earns at most `C*` times the best anonymous price revenue.
+Jin, Lu, Tang and Xiao, §3.1–3.2, Lemmas 3 and 4. For independent regular buyers, the revenue
+formula of every sequential posted-price mechanism is at most `C*` times the best anonymous
+revenue formula over nonnegative prices.
 
 The proof of Lemmas 3–4 is organised as one forward induction: after the first `k` buyers of
 the sorted reduced instance, with `W = ∑ log(1 + vᵢqᵢ/(1 - qᵢ))` and `y = R⁻¹(W)`, the revenue
@@ -266,7 +267,8 @@ lemma triProd_le_mem {L : List (ℝ × ℝ)} (hL : Valid L) {a : ℝ × ℝ} (ha
         mul_le_mul hs (mul_le_mul_of_nonneg_left ht hr) (by positivity) zero_le_one
     _ = triRefuse a.1 a.2 x := by ring
 
-/-- **Constraint (C3.2)** from the anonymous constraint with the equal-revenue law. -/
+/-- **Constraint (C3.2)** from the anonymous constraint with the limiting triangular law
+`TRI(∞)`. -/
 theorem constraintsFrom_zero {L : List (ℝ × ℝ)} (hL : Valid L) (hs : L.Pairwise GeFst)
     (hv : ∀ a ∈ L, 1 < a.1 ∧ 0 < a.2 ∧ a.2 < 1)
     (hc : ∀ x, 1 < x → 1 - (x ^ 2)⁻¹ ≤ triProd L x) : ConstraintsFrom 0 L := by
