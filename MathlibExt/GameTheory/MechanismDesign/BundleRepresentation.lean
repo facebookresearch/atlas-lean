@@ -29,11 +29,11 @@ Exercise 11.2).
   (`bundleBits`), and the table is recovered from that code (`value_eq_ofBits`), so this
   representation does not list `2 ^ |α|` entries.
 
-Finiteness of the goods does not make the type space finite or countable: with an uncountable
-scalar domain (a continuum of bid values) there are uncountably many single-minded types
-(`not_countable_types`), e.g. scalars that are infinite bit streams
-(`not_countable_types_bitStream`), so no injective finite binary encoding of all of them exists
-(`not_exists_injective_list_bool`), while there are only `2 ^ |α|` bundles.
+With at least one good and an uncountable scalar domain, the reports with a nonempty request
+are uncountable (`not_countable_types`). For example, this holds for infinite bit streams
+(`not_countable_types_bitStream`). No injective encoding of all such reports into finite bit
+strings exists (`not_exists_injective_list_bool`). With zero goods there is one bundle, the
+empty bundle, but no report with a nonempty request.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.BundleRepresentation
@@ -66,7 +66,8 @@ omit [Fintype α] in
 theorem bundleBits_injective : Function.Injective (bundleBits (α := α)) :=
   fun S S' h => Finset.ext fun i => by simpa [bundleBits] using congrFun h i
 
-/-- The table of a single-minded type is computed from its membership bits and its scalar. -/
+/-- For every award `A`, the table entry is `v` if `bitsBundle (bundleBits T) ⊆ A`, and
+`0` otherwise. This holds for every real scalar `v`. -/
 theorem value_eq_ofBits (T : Finset α) (v : ℝ) :
     value T v = fun A => if bitsBundle (bundleBits T) ⊆ A then v else 0 := by
   funext A
@@ -94,15 +95,16 @@ theorem not_countable_types {V : Type*} [Nonempty α] [Uncountable V] :
   exact not_countable (α := V) hf.countable
 
 omit [Fintype α] [DecidableEq α] in
-/-- Single-minded types with bit-stream scalars are uncountable. -/
+/-- If there is at least one good, reports with a nonempty request and a bit-stream scalar
+form an uncountable type. -/
 theorem not_countable_types_bitStream [Nonempty α] :
     ¬ Countable {p : Finset α × (ℕ → Bool) // p.1.Nonempty} :=
   have : Uncountable (ℕ → Bool) := ⟨not_countable_nat_bool⟩
   not_countable_types
 
 omit [Fintype α] [DecidableEq α] in
-/-- Over an uncountable scalar domain, no injective finite binary encoding of all single-minded
-types exists. -/
+/-- If there is at least one good and the scalar domain is uncountable, reports with a nonempty
+request admit no injective encoding into finite bit strings. -/
 theorem not_exists_injective_list_bool {V : Type*} [Nonempty α] [Uncountable V] :
     ¬ ∃ enc : {p : Finset α × V // p.1.Nonempty} → List Bool, Function.Injective enc :=
   fun ⟨_, h⟩ => not_countable_types h.countable
