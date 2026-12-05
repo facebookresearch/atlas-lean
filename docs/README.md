@@ -38,6 +38,7 @@ into detail.
 ## Records and guides
 
 - [EconCS foundations: players, preferences, profiles, and utility](teaching/econcs-foundations.md): a semester on what utility numbers preserve, from finite menus to random allocations.
+- [Sequential-move and repeated games](teaching/sequential-and-repeated-games.md): a fourteen-week course on which threats and promises survive, from backward induction and Kuhn's equivalence to grim trigger and the Nash-reversion folk theorem, with an [exercise dossier](teaching/sequential-and-repeated-games-exercises.md) and [worked solutions](teaching/sequential-and-repeated-games-solutions.md).
 - [Simple versus optimal mechanisms](teaching/simple-versus-optimal-mechanisms/README.md): a graduate semester on the revenue lost to simpler single-item auctions, with worked bounds, counterexamples, and a two-bidder uniform capstone.
 - [Fair division](teaching/fair-division/README.md): a fourteen-week course on indivisible goods, cake and rent, with worked examples and a runnable Lean capstone.
 
