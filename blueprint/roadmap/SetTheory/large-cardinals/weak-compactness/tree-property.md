@@ -1,12 +1,8 @@
 # Tree property
 
-An infinite cardinal $\kappa$ has the *tree property* if there is no [$\kappa$-Aronszajn tree](../../infinitary-combinatorics/aronszajn-suslin-and-special-trees/aronszajn-trees/kappa-aronszajn-tree.md): every tree of height $\kappa$ all of whose levels have cardinality less than $\kappa$ has a chain of cardinality $\kappa$.
+A cardinal $\kappa$ has the *tree property* if it is infinite and there is no [$\kappa$-Aronszajn tree](../../infinitary-combinatorics/aronszajn-suslin-and-special-trees/aronszajn-trees/kappa-aronszajn-tree.md). For infinite $\kappa$, equivalently ([tree property in terms of chains](has-tree-property-iff.md)), every $\kappa$-tree, a tree of height $\kappa$ all of whose levels are nonempty and have cardinality less than $\kappa$, has a chain of cardinality $\kappa$.
 
 By Kőnig's lemma $\aleph_0$ has the tree property. Since there is an Aronszajn tree, $\aleph_1$ does not, and no singular cardinal has it. An uncountable cardinal is weakly compact if and only if it is inaccessible and has the tree property.
-
-## Depends on
-
-- [$\kappa$-Aronszajn tree](../../infinitary-combinatorics/aronszajn-suslin-and-special-trees/aronszajn-trees/kappa-aronszajn-tree.md)
 
 ## Sources
 
