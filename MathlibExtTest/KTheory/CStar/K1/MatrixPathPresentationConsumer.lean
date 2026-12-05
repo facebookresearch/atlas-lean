@@ -115,11 +115,18 @@ private def generatorLift : UnitaryPresentation.Group ℂ →+ UnitaryPresentati
 
 example : generatorLift (UnitaryPresentation.classOf negativeGenerator) =
     UnitaryPresentation.classOf negativeGenerator :=
-  UnitaryPresentation.lift_classOf _ _ _ _ negativeGenerator
+  UnitaryPresentation.lift_classOf (UnitaryPresentation.classOf (A := ℂ))
+    (fun u v h => UnitaryPresentation.classOf_path u v h)
+    (UnitaryPresentation.classOf_identity (A := ℂ))
+    (UnitaryPresentation.classOf_blockSum (A := ℂ)) negativeGenerator
 
 example : generatorLift = AddMonoidHom.id (UnitaryPresentation.Group ℂ) := by
   apply UnitaryPresentation.hom_ext
   intro u
-  exact UnitaryPresentation.lift_classOf _ _ _ _ u
+  simpa only [generatorLift, AddMonoidHom.coe_id, id] using
+    (UnitaryPresentation.lift_classOf (UnitaryPresentation.classOf (A := ℂ))
+      (fun a b h => UnitaryPresentation.classOf_path a b h)
+      (UnitaryPresentation.classOf_identity (A := ℂ))
+      (UnitaryPresentation.classOf_blockSum (A := ℂ)) u)
 
 end MatrixPathPresentationConsumer
