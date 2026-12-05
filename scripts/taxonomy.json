@@ -3399,6 +3399,7 @@
   "CSLibExt/Computability/Decidability/WinningStrategies": {"to": "TheoryOfComputation/computability", "title": "Computable winning strategies"},
   "CSLibExt/Computability/Distributed/AnonymousRing": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Leader election on anonymous rings"},
   "CSLibExt/Computability/Distributed/AsyncMessagePassing": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
+  "CSLibExt/Computability/Distributed/AsynchronousSharedMemory": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Shared-memory objects"},
   "CSLibExt/Computability/Distributed/Byzantine/Agreement": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Byzantine agreement"},
   "CSLibExt/Computability/Distributed/Byzantine/BrachaBroadcast": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Replication and consistency"},
   "CSLibExt/Computability/Distributed/Byzantine/Impossibility": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Byzantine generals problem"},
