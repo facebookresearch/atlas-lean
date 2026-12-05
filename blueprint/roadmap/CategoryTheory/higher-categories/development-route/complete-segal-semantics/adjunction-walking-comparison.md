@@ -8,8 +8,8 @@ In a strict 2-category, an adjunction specified by its adjoints, unit, counit an
 - [Adjunction in a bicategory](../bicategorical-prerequisites/adjunctions.md)
 - [Strict bicategory](../bicategorical-prerequisites/strict-bicategories.md)
 - [Simplicial set](../../../../Topology/simplicial-homotopy-theory/simplicial-set.md)
-- [Kan complex](../../../../Topology/simplicial-homotopy-theory/kan-complex.md)
-- [Quasicategory](../../../../Topology/simplicial-homotopy-theory/quasi-category.md)
+- [Kan complex](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/kan-complex.md)
+- [Quasicategory](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category.md)
 
 ## Expansion
 

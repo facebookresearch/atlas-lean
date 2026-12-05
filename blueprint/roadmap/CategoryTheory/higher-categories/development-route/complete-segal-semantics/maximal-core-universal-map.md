@@ -11,7 +11,9 @@ The comparison concerns the entire derived mapping space, equivalently the group
 ## Depends on
 
 - [Complete multi-fold Segal model structures](../../../../Topology/simplicial-homotopy-theory/development-route/multi-fold-segal-models.md)
-- [Quasicategory cores, equivalences and lifting](../../../../Topology/simplicial-homotopy-theory/development-route/quasicategory-core-equivalences.md)
+- [The maximal core of a quasi-category is Kan](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/mapping-spaces-and-cores/quasi-category-core-is-kan.md)
+- [The maximal core is right adjoint to groupoid inclusion](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/mapping-spaces-and-cores/core-right-adjoint.md)
+- [Categorical equivalences preserve maximal Kan cores](../../../../Topology/simplicial-homotopy-theory/kan-quasi-category-foundations/quasi-category-foundations/mapping-spaces-and-cores/categorical-equivalence-core-invariance.md)
 - [Weak preservation, replacement choices and accessibility](../../../../Topology/homotopical-algebra/model-category-development/functorial-replacements.md)
 - [Diagram model structures and realization](../../../../Topology/homotopical-algebra/model-category-development/diagram-models-realization.md)
 - [Enriched Yoneda, weighted limits and Kan extension](../../../enriched-categories/development-route/enriched-yoneda-kan.md)

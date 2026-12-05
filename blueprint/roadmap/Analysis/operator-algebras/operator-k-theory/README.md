@@ -8,11 +8,28 @@ provide Hilbert-module constructions used in operator K-theory.
 
 ## Constructions and results
 
-- [Spatial and maximal C-star tensor products](cstar-tensor-products.md).
+- [Spatial C*-tensor products](tensor-products-and-nuclearity/spatial-cstar-tensor-product.md)
+- [Graded spatial C*-tensor products](tensor-products-and-nuclearity/graded-spatial-cstar-tensor-product.md)
+- [Finite-corner stable matrix algebras](projections-and-k-zero/finite-corner-matrix-algebra.md)
 - [Reconstruction from a Busby homomorphism](busby-reconstruction.md).
-- [Stable idempotents and relative K0](stable-idempotents-and-relative-k0.md).
-- [Stable invertible homotopy K1](stable-invertible-homotopy-k1.md).
-- [Kasparov stabilization](kasparov-stabilization.md).
+- [Stable algebraic equivalence of idempotents](projections-and-k-zero/stable-idempotent-equivalence.md)
+- [Stable projection monoids](projections-and-k-zero/stabilized-projection-monoid.md)
+- [Stable idempotent and projection models agree](projections-and-k-zero/stable-idempotent-projection-comparison.md)
+- [Grothendieck groups of stable projections](projections-and-k-zero/projection-grothendieck-group.md)
+- [Maps of stabilized projection monoids](projections-and-k-zero/stable-projection-monoid-map.md)
+- [Maps of projection Grothendieck groups](projections-and-k-zero/projection-group-map.md)
+- [Operator K0 for nonunital C*-algebras](projections-and-k-zero/operator-k0-nonunital.md)
+- [The stable matrix block-sum law](unitaries-and-k-one/stable-unitary-block-sum-law.md)
+- [The unital stable invertible homotopy picture](unitaries-and-k-one/unital-stable-invertible-homotopy.md)
+- [The unital stable unitary homotopy picture](unitaries-and-k-one/unital-stable-unitary-homotopy.md)
+- [Operator K1 by stable unitary homotopy](unitaries-and-k-one/operator-k1-unitary-homotopy.md)
+- [Relative stable unitary groups](unitaries-and-k-one/relative-stable-unitaries.md)
+- [Polar deformation identifies the K1 models](unitaries-and-k-one/stable-invertible-unitary-comparison.md)
+- [Even projection realization in the graded standard module](real-and-graded-k-theory/graded-hilbert-module-projection-realization.md)
+- [Dense range under positive operator domination](projections-and-k-zero/positive-module-range-domination.md)
+- [Graded Hilbert-module absorption](projections-and-k-zero/graded-hilbert-module-absorption.md)
+- [Absorption of a countably generated Hilbert module](projections-and-k-zero/hilbert-module-absorption.md)
+- [The compact weighted map in Hilbert-module absorption](projections-and-k-zero/weighted-absorption-map.md)
 
 ## Unitization prerequisites
 
@@ -27,7 +44,7 @@ provide Hilbert-module constructions used in operator K-theory.
 
 ## Background
 
-- [C-star foundations](../cstar-foundations/README.md).
+- [C-star foundations](../cstar-algebra-structure/cstar-foundations/README.md).
 - [Calkin quotient](../../not-yet-classified/calkin/calkin-algebra.md).
 - [Exact C-star extensions](../../not-yet-classified/basic/cstar-extension.md).
 - [Completed interior tensor product](../../not-yet-classified/completion/completed-tensor.md).
@@ -47,3 +64,16 @@ results concern special cases.
 
 - Bruce Blackadar, *K-Theory for Operator Algebras*.
 - Nigel Higson and John Roe, *Analytic K-Homology*.
+
+## Further constructions and comparisons
+
+- [Periodicity morita and exactness](periodicity-morita-and-exactness/README.md)
+- [Projections and K0](projections-and-k-zero/README.md)
+- [Real and graded K-theory](real-and-graded-k-theory/README.md)
+- [Tensor products and nuclearity](tensor-products-and-nuclearity/README.md)
+- [Unitary models of K1](unitaries-and-k-one/README.md)
+
+
+## Chapters and statements
+
+- [Noncommutative geometry and k theory](noncommutative-geometry-and-k-theory/README.md)

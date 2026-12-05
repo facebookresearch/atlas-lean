@@ -6,3 +6,8 @@ Algebraic geometry over simplicial commutative rings: derived prestacks and stac
 - [Derived stacks](derived-stacks/README.md)
 - [Calabi–Yau structures and cyclic homology of dg categories](calabi-yau-structures-and-cyclic-homology-of-dg/README.md)
 - [DG enhancements of quasi-coherent sheaves and perfect complexes on schemes](dg-enhancements-of-quasi-coherent-sheaves-and-pe/README.md)
+
+## Further constructions and comparisons
+
+
+- [Even periodic spectral stacks](even-periodic-spectral-stacks/README.md)

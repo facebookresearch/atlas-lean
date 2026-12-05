@@ -55,8 +55,8 @@ It also writes out these steps of its own proof:
 - [Linear algebraic groups over local fields and their groups of rational points](../linear-algebraic-groups-over-local-fields.md), for the real points of Zariski-connected reductive groups and their maximal compact subgroups
 - [Parabolic subgroups and the rational Bruhat decomposition of reductive groups](../../../GroupTheory/linear-groups/parabolic-subgroups-and-rational-bruhat-decomposition.md), for the parabolic $\mathbb{R}$-subgroups $P = MN$ of the algebraic group and their Levi decompositions, over $k = \mathbb{R}$
 - [Iwasawa and Langlands decompositions of real reductive groups](iwasawa-and-langlands-decompositions.md), for the Langlands decompositions $P = MAN$ of real parabolic subgroups and Cartan subgroups, also for connected semisimple Lie groups with finite centre that are not linear, for the principal series and the characters
-- [Trace-class operators](../../../Analysis/operator-theory/spectral-theory/trace-class-operators.md), for the class containing $\pi(f)$
-- [Basis-independent cyclic trace](../../../Analysis/operator-theory/spectral-theory/trace-class-ideal-and-cyclic-trace.md), for distribution characters
+- [Trace-class operators](../../../Analysis/operator-theory/spectral-theory/trace-class-and-positive-trace/trace-class-operators.md), for the class containing $\pi(f)$
+- [Basis-independent cyclic trace](../../../Analysis/operator-theory/spectral-theory/trace-class-and-positive-trace/trace-class-ideal-and-cyclic-trace.md), for distribution characters
 - [(g, K)-modules, the centre of the enveloping algebra and Harish-Chandra's homomorphism](g-k-modules-and-harish-chandra-homomorphism.md), for the definition of Harish-Chandra modules, used by the second and third items
 
 ## Proof depends on

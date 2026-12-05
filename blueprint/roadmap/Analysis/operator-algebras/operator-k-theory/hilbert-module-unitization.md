@@ -26,25 +26,57 @@ $\|\langle x,x\rangle_{B^+}\|=\|\langle x,x\rangle_B\|=\|x\|^2$.
 No sigma-unitality, fullness, nonzero module or nonzero algebra assumption
 is imposed. The original closed $B$-span remains $\overline{EB}=E$.
 
+## Proof sketch
+
+The unitization product and the original module laws give
+
+$$
+ \begin{aligned}
+ (x\cdot(\lambda,b))\cdot(\mu,c)
+ &=\lambda\mu x+\mu(xb)+\lambda(xc)+x(bc)\\
+ &=x\cdot\bigl((\lambda,b)(\mu,c)\bigr).
+ \end{aligned}
+$$
+
+The element $(1,0)$ acts as the identity. Additivity and complex linearity
+of the pairing are inherited. Its right $B^+$-linearity follows from
+
+$$
+ \begin{aligned}
+ \langle x,y\cdot(\lambda,b)\rangle_{B^+}
+ &=\lambda\iota_B(\langle x,y\rangle_B)
+   +\iota_B(\langle x,y\rangle_B)\iota_B(b)\\
+ &=\langle x,y\rangle_{B^+}(\lambda,b).
+ \end{aligned}
+$$
+
+The coefficient inclusion preserves the involution and positive elements:
+if $h\in B$ is positive, then
+$\iota_B(h)=\iota_B(h^{1/2})^*\iota_B(h^{1/2})$ is positive in $B^+$.
+Injectivity preserves positive definiteness. The inclusion is isometric,
+so
+
+$$
+ \|\langle x,x\rangle_{B^+}\|
+ =\|\langle x,x\rangle_B\|=\|x\|^2.
+$$
+
+Thus the given norm, topology and completeness are unchanged. Right module
+factorization writes every $x\in E$ as $x=yb$ with $y\in E$ and $b\in B$;
+hence the original closed $B$-span remains $\overline{EB}=E$.
+
 ## Depends on
 
-- [Norm-compatible right C-star modules](../gns-construction/hilbert-cstar-modules-and-weights/norm-compatible-right-cstar-modules.md).
-- [Coefficient inclusion into a unitization](unitization-coefficient-inclusion.md).
+- [C-star modules with a specified norm](../gns-construction/hilbert-cstar-modules-and-weights/norm-compatible-right-cstar-modules.md)
+- [Coefficient inclusion into a unitization](unitization-coefficient-inclusion.md)
 
 ## Proof depends on
 
-- [Preservation of the coefficient norm](unitization-coefficient-norm.md).
-- [Right module factorization](../../not-yet-classified/factorization/exists-right-factor.md).
-
-## Expansion
-
-Use the displayed action and pairing on the original carrier. Verify the
-right-module and pairing laws with the unitization product, star and scalar
-operations, and prove positivity by applying the coefficient inclusion to
-$\langle x,x\rangle_B$. Preserve the given norm through the separate
-coefficient-norm lemma. This is the input for the unitization reduction in
-stabilization; it does not assert the absorption unitary.
+- [The unitization preserves the coefficient norm](unitization-coefficient-norm.md)
+- [Exists right factor](../../not-yet-classified/factorization/exists-right-factor.md)
 
 ## Sources
+
+- Bruce Blackadar, K-Theory for Operator Algebras, second edition, MSRI Publications 5, Cambridge University Press, 1998; slightly corrected author copy — [source edition](https://bruceblackadar.com/Mathematics/book6.pdf), Theorem 13.6.2, opening unitization reduction and EB=E passage, printed p.112; §13.1 Hilbert-module axioms.
 
 - Bruce Blackadar, *K-Theory for Operator Algebras*, second edition, Cambridge University Press, 1998, Theorem 13.6.2 and the opening unitization reduction in its proof.

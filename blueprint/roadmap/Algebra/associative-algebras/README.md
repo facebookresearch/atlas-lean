@@ -25,3 +25,5 @@ Noncommutative rings and finite-dimensional associative algebras, including divi
 - [A base-change-stable Auslander–Reiten counterexample](auslander-reiten-base-change-counterexample.md)
 - [A Tachikawa counterexample over a rational function field of characteristic two](symmetric-algebra-tachikawa-counterexample.md)
 - [Decision problems for finitely presented algebras](decision-problems-for-finitely-presented-algebras/README.md)
+
+- [Hopf and monoid algebras](hopf-and-monoid-algebras/README.md)
