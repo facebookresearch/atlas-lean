@@ -164472,6 +164472,7 @@
 "WantedExt.Biology.ComputationalBiology.AlignmentScorePhaseTransitionWanted.localScore": "0b68e08d9e8c6a34",
 "WantedExt.Biology.ComputationalBiology.AlignmentScorePhaseTransitionWanted.logCoeff": "0dbb3d3307d8cda1",
 "WantedExt.Biology.ComputationalBiology.AlignmentScorePhaseTransitionWanted.optScore": "04606a759af57650",
+"WantedExt.Biology.ComputationalBiology.AlignmentScorePhaseTransitionWanted.optScore_penalty_increase_bound": "3b17fbc6b5f04c59",
 "WantedExt.Biology.ComputationalBiology.AlignmentScorePhaseTransitionWanted.rate": "0f07ff77da1e6587",
 "WantedExt.Biology.ComputationalBiology.AlignmentScorePhaseTransitionWanted.rate_pos": "fd5c3b37c45e7c97",
 "WantedExt.Biology.ComputationalBiology.AlignmentScorePhaseTransitionWanted.tendstoInMeasure_localScore_div": "6df07fefadd2156d",
