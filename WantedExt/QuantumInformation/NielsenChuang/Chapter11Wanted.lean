@@ -20,10 +20,8 @@ information, Copyright (c) 2026 Axiomatic AI", whose source files carry the head
 (c) 2026 Axiomatic_AI. All rights reserved. Released under Apache 2.0 license as described in
 the file LICENSE. Authors: Winston Yin, Frank Koppens." File:
 `AxQM/ToMathlib/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean`. (The statement taken
-from `AxQM/ToMathlib/Analysis/InnerProductSpace/DepolarizingTwirl.lean`, the unitary `1`-design of
-Exercise 11.19, is proved as
-`MathlibExt.Analysis.InnerProductSpace.DepolarizingTwirl.exists_conjStarAlgEquiv_oneDesign`.)
-AxQM's NOTICE file
+from `AxQM/ToMathlib/Analysis/InnerProductSpace/DepolarizingTwirl.lean`, for Exercise 11.19, is
+proved in `MathlibExt/Analysis/InnerProductSpace/DepolarizingTwirl.lean`.) AxQM's NOTICE file
 states that each task is a Lean 4 statement of a result or exercise from *Quantum Computation
 and Quantum Information* by Michael A. Nielsen and Isaac L. Chuang (Cambridge University Press),
 cited by item number, that the book is not reproduced and no passage of it is quoted, and that

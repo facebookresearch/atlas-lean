@@ -14,12 +14,16 @@ Copyright (c) 2026 Axiomatic_AI. All rights reserved.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: Winston Yin, Frank Koppens
 
-The adapted portion is the statement of `exists_conjStarAlgEquiv_oneDesign`, with its section
+The adapted portions are the statement of `exists_conjStarAlgEquiv_oneDesign`, with its section
 variables, and its docstring, which AxQM states, without proof, as
-`LinearIsometryEquiv.exists_conjStarAlgEquiv_oneDesign`. Changes made: the theorem is renamed into
-this file's namespace; its docstring now names the scalars, gives the source's own version of the
-statement and ends with a `Source:` paragraph; the proof is new. The attribution notices of AxQM's
-NOTICE file that pertain to this statement are reproduced in `WantedExt/Sources/AxQM.md`.
+`LinearIsometryEquiv.exists_conjStarAlgEquiv_oneDesign`, and the heading and the first paragraph of
+the module documentation, which follow AxQM's module documentation. Changes made: the theorem is
+renamed into this file's namespace; its docstring now names the space and its scalars, adds a line
+on how the 2000 printing of Nielsen and Chuang words the exercise, and ends with a `Source:`
+paragraph; the first paragraph of the module documentation states the existence of the family,
+names the scalars and cites the exercise for that statement; the proof and the rest of the module
+documentation are new. The attribution notices of AxQM's NOTICE file that pertain to these portions
+are reproduced in `WantedExt/Sources/AxQM.md`.
 -/
 module
 
@@ -34,9 +38,9 @@ import Mathlib.Analysis.InnerProductSpace.Trace
 
 On a nontrivial finite-dimensional inner product space `E` over `𝕜 = ℝ` or `ℂ`, of dimension `d`,
 some finite family of unitaries `Uⱼ` with probabilities `pⱼ` averages every operator `A` to
-`∑ⱼ pⱼ Uⱼ A Uⱼ† = (tr A / d) • I`. Such a family is a finite unitary `1`-design, and
-`A ↦ (tr A / d) • I` is the completely depolarizing channel (Nielsen and Chuang, *Quantum
-Computation and Quantum Information*, Exercise 11.19).
+`∑ⱼ pⱼ Uⱼ A Uⱼ† = (tr A / d) • I` (Nielsen and Chuang, *Quantum Computation and Quantum
+Information*, Exercise 11.19). Such a family is a finite unitary `1`-design, and
+`A ↦ (tr A / d) • I` is the completely depolarizing channel.
 
 The proof fixes an orthonormal basis `b` indexed by `Fin d`. For a sign pattern `s : Fin d → Bool`
 and a shift `m : Fin d`, let `W` be the unitary that sends `b k` to `-b (k + m)` when `s k` holds
@@ -169,8 +173,9 @@ operator `A`,
 
 `∑ⱼ pⱼ Uⱼ A Uⱼ† = (tr A / d) • I`.
 
-Nielsen and Chuang ask, on a `d`-dimensional complex Hilbert space, for unitaries `Uⱼ` and
-probabilities `pⱼ` with `∑ⱼ pⱼ Uⱼ A Uⱼ† = tr(A) I / d` for every operator `A`.
+In the 2000 printing, Nielsen and Chuang's Exercise 11.19 asks to show that there exists a set of
+unitary matrices `Uⱼ` and a probability distribution `pⱼ` such that, for any matrix `A`, their
+equation (11.85) holds, where `d` is the dimension of the Hilbert space `A` lives in.
 
 Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
 University Press, 2000, Exercise 11.19; formalized by Axiomatic AI as
