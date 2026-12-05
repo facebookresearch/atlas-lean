@@ -1,0 +1,12 @@
+{
+  "production_paths": [
+    "MathlibExt/CategoryTheory/Limits/OriginalWithTopStrictComparison.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularNestedPrependedStrictCocones.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/NestedPrependedStrictCoconesClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/20627",
+  "source_credit": "Uses the original cellular completion and named prefix diagrams.",
+  "validation": "Two scoped Lean 4.36 producers and a strict cocone importer; six standard-only declaration readbacks."
+}
