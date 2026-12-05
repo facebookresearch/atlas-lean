@@ -32,37 +32,40 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 Two players meet in infinitely many rounds. Each round is in one of two environmental states,
 `s₁` or `s₂`, and the players play a donation game in it: cooperating (`C`) costs `c` and gives
-the co-player the benefit `b₁` in `s₁` and `b₂` in `s₂`. A transition vector
-`q = (q¹_CC, q¹_CD, q¹_DD; q²_CC, q²_CD, q²_DD)` gives the probability `q^i_{aã}` that the next
-round is in `s₁` when the current round is in `s_i` with actions `a` and `ã`, with
-`q^i_DC = q^i_CD`. A full-information memory-one strategy `p = (p^i_{aã})` cooperates with
-probability `p^i_{aã}` in a round whose state is `s_i` after the actions `(a, ã)` of the previous
-round, own action first; a no-information strategy (`IsNoInformation`) has `p¹_{aã} = p²_{aã}`.
+the co-player the benefit `b₁` in `s₁` and `b₂` in `s₂`; defecting (`D`) costs and gives nothing.
+A transition vector `q = (q¹_CC, q¹_CD, q¹_DD; q²_CC, q²_CD, q²_DD) ∈ [0, 1]⁶` gives the
+probability `q^i_{aã}` that the next round is in `s₁` when the current round is in `s_i`
+(`i = 1, 2`) with actions `a, ã ∈ {C, D}`, with `q^i_DC = q^i_CD`. A full-information memory-one
+strategy `p = (p^i_{aã}) ∈ [0, 1]⁸` cooperates with probability `p^i_{aã}` in a round whose state
+is `s_i` after the actions `(a, ã)` of the previous round, own action first; a no-information
+strategy (`IsNoInformation`) has `p¹_{aã} = p²_{aã}` for all `a, ã ∈ {C, D}`.
 
 The outcomes `ω = (s_i, a, ã)` of the rounds are indexed by `Fin 8` as `4 (i - 1) + 2 a + ã`, with
 `C = 0` and `D = 1`, and so are the strategies: `p 0, …, p 3` are `p¹_CC, p¹_CD, p¹_DC, p¹_DD` and
-`p 4, …, p 7` are `p²_CC, …, p²_DD`. Player 2's strategy `p'` is indexed from player 2's side,
-`p'^i_{ãa}` at `4 (i - 1) + 2 ã + a`. When player 1 uses `p` and player 2 uses `p'`, the outcomes
-of the rounds form the Markov chain with transition matrix `transitionMatrix q p p'`, whose entry
+`p 4, …, p 7` are `p²_CC, p²_CD, p²_DC, p²_DD`. Player 2's strategy `p'` (written `p̃` in the
+source) is indexed from player 2's side, `p'^i_{ãa}` at `4 (i - 1) + 2 ã + a`. For `q`, `p` and
+`p'` with entries in `[0, 1]`, when player 1 uses `p` and player 2 uses `p'`, the outcomes of the
+rounds form the Markov chain with transition matrix `M = transitionMatrix q p p'`, whose entry
 from `ω` to `ω' = (s_{i'}, a', ã')` is `x · y · ỹ`: `x` is the probability `q^i_{aã}` or
-`1 - q^i_{aã}` of the state `s_{i'}`, and `y`, `ỹ` are the probabilities that each player then
-takes the action `a'`, `ã'` in the new state. Its outcome distribution in round `t` is
-`v₀ ᵥ* transitionMatrix q p p' ^ t` for the distribution `v₀` of the first round.
+`1 - q^i_{aã}` of the state `s_{i'}`, and `y`, `ỹ` are the probabilities that the players then take
+the actions `a'` and `ã'` in the new state. If `v₀` is the distribution of the first round's
+outcome, `v₀ ᵥ* M ^ t` is that of round `t`.
 
-For a distribution `v` of the outcomes, `payoff b₁ b₂ c v` is player 1's payoff
+For a real vector `v` on the outcomes, `payoff b₁ b₂ c v` is
 `b₁ (v¹_CC + v¹_DC) + b₂ (v²_CC + v²_DC) - c (v¹_CC + v¹_CD + v²_CC + v²_CD)` and
-`cooperationRate v` is `∑ᵢ (v^i_CC + (v^i_CD + v^i_DC) / 2)`. For a discount factor (continuation
-probability) `δ`, `discountedVector δ v₀ q p p'` is the discounted occupation vector
-`(1 - δ) v₀ (I₈ - δ M)⁻¹`.
+`cooperationRate v` is `∑_{i = 1}^{2} (v^i_CC + (v^i_CD + v^i_DC) / 2)`; for a distribution `v` of
+the outcomes they are player 1's expected payoff and the players' mean cooperation in a round with
+that distribution. For a real `δ`, `discountedVector δ v₀ q p p'` is the discounted occupation
+vector `(1 - δ) v₀ (I₈ - δ M)⁻¹`.
 
 ## Main definitions
 
-* `transitionMatrix q p p'`: the transition matrix `M` of the outcomes, and `stochasticMatrix` the
-  same matrix as a `StochasticMatrix 7` for `q`, `p`, `p'` with entries in `[0, 1]`.
+* `transitionMatrix q p p'`: the transition matrix `M` of the outcomes, and, for `q`, `p`, `p'`
+  with entries in `[0, 1]`, `stochasticMatrix` the same matrix as a `StochasticMatrix 7`.
 * `payoff b₁ b₂ c v` and `cooperationRate v`: the payoff and cooperation-rate formulas.
 * `discountedVector δ v₀ q p p'`: the discounted occupation vector.
-* `withErrors ε p`: the vector `(1 - ε) p + ε (1 - p)` of a strategy played with errors.
-* `IsNoInformation p`: `p` does not depend on the state.
+* `withErrors ε p`: the vector `(1 - ε) p + ε (1 - p)` of a strategy played with error rate `ε`.
+* `IsNoInformation p`: `p¹_{aã} = p²_{aã}` for all `a, ã ∈ {C, D}`.
 
 ## Main results
 
@@ -71,22 +74,24 @@ probability) `δ`, `discountedVector δ v₀ q p p'` is the discounted occupatio
 * `withErrors_mem_Ioo`: for `0 < ε < 1` and `p` with entries in `[0, 1]`, every entry of
   `withErrors ε p` lies in `(0, 1)`.
 * `stationary_and_discounted_payoffs`: for `q`, `p`, `p'` with entries in `[0, 1]`, `M` is
-  row-stochastic; if moreover every entry of `p` and `p'` lies in `(0, 1)` and
-  `q ≠ (1, 1, 1; 0, 0, 0)`, `M` has exactly one stationary distribution `v`, and for every first
-  round distribution the averages over the first `n` rounds of the expected payoff and cooperation
-  rate tend to `payoff b₁ b₂ c v` and `cooperationRate v`; for `0 ≤ δ < 1` and every real vector
-  `v₀`, `(1 - δ) v₀ ∑ₜ (δ M)ᵗ` sums to `discountedVector δ v₀ q p p'`, the normalized discounted
-  sums `(1 - δ) ∑ₜ δᵗ · payoff b₁ b₂ c (v₀ ᵥ* M ^ t)` and the same for `cooperationRate` sum to the
-  two formulas at that vector, and the vector is a probability vector when `v₀` is one.
+  row-stochastic; if moreover every entry of `p` and of `p'` lies in `(0, 1)` and
+  `q ≠ (1, 1, 1; 0, 0, 0)`, then `M` has exactly one stationary distribution `v`, and for every
+  real vector `v₀` with `∑ ω, v₀ ω = 1` the averages over `t < n` of
+  `payoff b₁ b₂ c (v₀ ᵥ* M ^ t)` and of `cooperationRate (v₀ ᵥ* M ^ t)` tend to
+  `payoff b₁ b₂ c v` and `cooperationRate v` as `n → ∞`; for `0 ≤ δ < 1` and every real vector
+  `v₀`, the series `∑ₜ (1 - δ) v₀ (δ M)ᵗ` sums to `discountedVector δ v₀ q p p'`, the series
+  `∑ₜ (1 - δ) δᵗ · payoff b₁ b₂ c (v₀ ᵥ* M ^ t)` and the same with `cooperationRate` sum to the
+  two formulas at that vector, and the vector is nonnegative with entries summing to `1` when `v₀`
+  is.
 
 ## Implementation notes
 
-The uniqueness rests on reachability: with every strategy entry in `(0, 1)`, every action profile
-follows every outcome with positive probability, given the next state. If some entry of `q¹` is
-below `1`, the outcome `(s₂, C, C)` is reached from every outcome in at most two steps; if some
-entry of `q²` is positive, `(s₁, C, C)` is. One of the two holds unless `q = (1, 1, 1; 0, 0, 0)`,
-where both states are absorbing and each carries a stationary distribution. The second state may
-still be absorbing alone, as for `q = 0`.
+The uniqueness rests on reachability. With every entry of `p` and `p'` in `(0, 1)`, an outcome
+`ω'` follows an outcome `ω` with positive probability exactly when `x > 0`: given the next state,
+every action profile follows. If some entry of `q¹` is below `1`, the outcome `(s₂, C, C)` is
+reached from every outcome in at most two steps; if some entry of `q²` is positive, `(s₁, C, C)`
+is. For `q ∈ [0, 1]⁶`, one of the two holds unless `q = (1, 1, 1; 0, 0, 0)`, where both states are
+absorbing. The second state may still be absorbing alone, as for `q = 0`.
 
 ## References
 
@@ -103,20 +108,22 @@ open Filter Matrix Set Topology
 namespace Domains.Biology.Ecology.TwoStateStochasticGame
 
 /-- **Transition matrix of the two-state stochastic game with memory-one strategies.** Outcomes
-`ω = (s_i, a, ã)` of a round, with state `s_i` (`i = 1, 2`) and actions `a` of player 1 and `ã` of
-player 2, are indexed by `Fin 8` as `4 (i - 1) + 2 a + ã` with `C = 0` and `D = 1`. For real
-vectors `q = (q¹_CC, q¹_CD, q¹_DD; q²_CC, q²_CD, q²_DD)` (indexed `0, …, 5`), with the convention
-`q^i_DC = q^i_CD`, and `p`, `p'` indexed like the outcomes, `p^i_{aã}` at `4 (i - 1) + 2 a + ã`
-and `p'^i_{ãa}` at `4 (i - 1) + 2 ã + a` (each player's own action first), the entry of
-`transitionMatrix q p p'` from `ω = (s_i, a, ã)` to `ω' = (s_{i'}, a', ã')` is `x · y · ỹ`, where
-`x` is `q^i_{aã}` if `i' = 1` and `1 - q^i_{aã}` if `i' = 2`, `y` is `p^{i'}_{aã}` if `a' = C`
-and `1 - p^{i'}_{aã}` if `a' = D`, and `ỹ` is `p'^{i'}_{ãa}` if `ã' = C` and `1 - p'^{i'}_{ãa}`
-if `ã' = D`.
+`ω = (s_i, a, ã)` of a round, with state `s_i` (`i ∈ {1, 2}`) and actions `a` of player 1 and `ã`
+of player 2 (`a, ã ∈ {C, D}`), are indexed by `Fin 8` as `4 (i - 1) + 2 a + ã` with `C = 0` and
+`D = 1`. For real vectors `q = (q¹_CC, q¹_CD, q¹_DD; q²_CC, q²_CD, q²_DD)` on `Fin 6` (indexed
+`0, …, 5` in this order), with the convention `q^i_DC = q^i_CD`, and `p`, `p'` on `Fin 8`, with
+`p^i_{aã}` at `4 (i - 1) + 2 a + ã` and `p'^i_{ãa}` at `4 (i - 1) + 2 ã + a` (each player's own
+action first), the entry of `transitionMatrix q p p'` from `ω = (s_i, a, ã)` to
+`ω' = (s_{i'}, a', ã')` (`i, i' ∈ {1, 2}`, `a, ã, a', ã' ∈ {C, D}`) is `x · y · ỹ`, where `x` is
+`q^i_{aã}` if `i' = 1` and `1 - q^i_{aã}` if `i' = 2`, `y` is `p^{i'}_{aã}` if `a' = C` and
+`1 - p^{i'}_{aã}` if `a' = D`, and `ỹ` is `p'^{i'}_{ãa}` if `ã' = C` and `1 - p'^{i'}_{ãa}` if
+`ã' = D`.
 
 Source: M. Kleshnina, C. Hilbe, Š. Šimsa, K. Chatterjee and M. A. Nowak, Nature Communications
 14 (2023), 4153, Methods, Equations 6–9. -/
 def transitionMatrix (q : Fin 6 → ℝ) (p p' : Fin 8 → ℝ) : Matrix (Fin 8) (Fin 8) ℝ :=
-  -- `q^i_{aã}` is at index `3 (i - 1) + (number of `D` in `(a, ã)`)` of `q`
+  -- `q^i_{aã}` is at index `3 (i - 1) + k` of `q`, where `k ∈ {0, 1, 2}` is the number of `D`
+  -- among `a` and `ã`
   let qIdx : Fin 8 → Fin 6 := ![0, 1, 1, 2, 3, 4, 4, 5]
   -- the outcome `(s_i, ã, a)` of `ω = (s_i, a, ã)`: the same round, player 2's action first
   let swap : Fin 8 → Fin 8 := ![0, 2, 1, 3, 4, 6, 5, 7]
@@ -129,7 +136,7 @@ def transitionMatrix (q : Fin 6 → ℝ) (p p' : Fin 8 → ℝ) : Matrix (Fin 8)
 
 /-- **Payoff formula of the two-state stochastic game.** For real numbers `b₁`, `b₂`, `c` and a
 real vector `v` on the eight outcomes, indexed as in `transitionMatrix` (`v^i_{aã}` at
-`4 (i - 1) + 2 a + ã`, `C = 0`, `D = 1`),
+`4 (i - 1) + 2 a + ã` for `i ∈ {1, 2}` and `a, ã ∈ {C, D}`, with `C = 0` and `D = 1`),
 `payoff b₁ b₂ c v = b₁ (v¹_CC + v¹_DC) + b₂ (v²_CC + v²_DC) - c (v¹_CC + v¹_CD + v²_CC + v²_CD)`,
 that is `b₁ (v 0 + v 2) + b₂ (v 4 + v 6) - c (v 0 + v 1 + v 4 + v 5)`.
 
@@ -139,8 +146,9 @@ def payoff (b₁ b₂ c : ℝ) (v : Fin 8 → ℝ) : ℝ :=
   b₁ * (v 0 + v 2) + b₂ * (v 4 + v 6) - c * (v 0 + v 1 + v 4 + v 5)
 
 /-- **Cooperation-rate formula of the two-state stochastic game.** For a real vector `v` on the
-eight outcomes, indexed as in `transitionMatrix` (`v^i_{aã}` at `4 (i - 1) + 2 a + ã`, `C = 0`,
-`D = 1`), `cooperationRate v = ∑_{i = 1}^{2} (v^i_CC + (v^i_CD + v^i_DC) / 2)`, that is
+eight outcomes, indexed as in `transitionMatrix` (`v^i_{aã}` at `4 (i - 1) + 2 a + ã` for
+`i ∈ {1, 2}` and `a, ã ∈ {C, D}`, with `C = 0` and `D = 1`),
+`cooperationRate v = ∑_{i = 1}^{2} (v^i_CC + (v^i_CD + v^i_DC) / 2)`, that is
 `v 0 + (v 1 + v 2) / 2 + (v 4 + (v 5 + v 6) / 2)`.
 
 Source: M. Kleshnina, C. Hilbe, Š. Šimsa, K. Chatterjee and M. A. Nowak, Nature Communications
@@ -170,9 +178,10 @@ def withErrors (ε : ℝ) (p : Fin 8 → ℝ) : Fin 8 → ℝ :=
   fun k => (1 - ε) * p k + ε * (1 - p k)
 
 /-- **No-information strategy of the two-state stochastic game.** A real vector `p` on the eight
-outcomes, indexed as in `transitionMatrix` (`p^i_{aã}` at `4 (i - 1) + 2 a + ã`, `C = 0`,
-`D = 1`), is a no-information strategy when `p¹_{aã} = p²_{aã}` for all actions `a` and `ã`:
-`p 0 = p 4`, `p 1 = p 5`, `p 2 = p 6` and `p 3 = p 7`.
+outcomes, indexed as in `transitionMatrix` (`p^i_{aã}` at `4 (i - 1) + 2 a + ã` for `i ∈ {1, 2}`
+and `a, ã ∈ {C, D}`, with `C = 0` and `D = 1`), is a no-information strategy when
+`p¹_{aã} = p²_{aã}` for all `a, ã ∈ {C, D}`: `p 0 = p 4`, `p 1 = p 5`, `p 2 = p 6` and
+`p 3 = p 7`.
 
 Source: M. Kleshnina, C. Hilbe, Š. Šimsa, K. Chatterjee and M. A. Nowak, Nature Communications
 14 (2023), 4153, Results (Equations 2–3) and Methods, Equation 5. -/
@@ -181,17 +190,19 @@ def IsNoInformation (p : Fin 8 → ℝ) : Prop :=
 
 /-! ### The transition matrix -/
 
-section Matrix
+section TransitionMatrix
 
 variable {q : Fin 6 → ℝ} {p p' : Fin 8 → ℝ}
 
 private theorem ite_mem_Icc {c : Prop} [Decidable c] {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
     (if c then x else 1 - x) ∈ Icc (0 : ℝ) 1 := by
-  split_ifs <;> constructor <;> linarith [hx.1, hx.2]
+  split_ifs
+  exacts [hx, Icc.one_sub_mem hx]
 
 private theorem ite_pos_of_mem_Ioo {c : Prop} [Decidable c] {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
     0 < (if c then x else 1 - x) := by
-  split_ifs <;> linarith [hx.1, hx.2]
+  split_ifs
+  exacts [hx.1, (Ioo.one_sub_mem hx).1]
 
 private theorem transitionMatrix_apply (q : Fin 6 → ℝ) (p p' : Fin 8 → ℝ) (ω ω' : Fin 8) :
     transitionMatrix q p p' ω ω' =
@@ -223,9 +234,9 @@ theorem transitionMatrix_mem_rowStochastic (hq : ∀ k, q k ∈ Icc (0 : ℝ) 1)
 
 /-- **Stochastic matrix of the two-state stochastic game.** For real vectors `q` on `Fin 6` and
 `p`, `p'` on `Fin 8` with all entries in `[0, 1]` (hypotheses `hq`, `hp`, `hp'`),
-`stochasticMatrix hq hp hp'` is the `StochasticMatrix 7` on the eight outcomes `Fin (7 + 1)` whose
-entries are those of `transitionMatrix q p p'`; its nonnegativity and row sums are
-`transitionMatrix_mem_rowStochastic`.
+`stochasticMatrix hq hp hp'` is the `StochasticMatrix 7`, on the eight outcomes `Fin (7 + 1)`,
+whose entries are those of `transitionMatrix q p p'`, with the proofs of nonnegativity and of the
+row sums from `transitionMatrix_mem_rowStochastic`.
 
 Source: M. Kleshnina, C. Hilbe, Š. Šimsa, K. Chatterjee and M. A. Nowak, Nature Communications
 14 (2023), 4153, Methods, Equations 6–9. -/
@@ -239,24 +250,17 @@ def stochasticMatrix (hq : ∀ k, q k ∈ Icc (0 : ℝ) 1) (hp : ∀ k, p k ∈ 
 `0 < ε < 1` and let `p` be a real vector on `Fin 8` with entries in `[0, 1]`. Then every entry
 `(1 - ε) p_k + ε (1 - p_k)` of `withErrors ε p` lies in the open interval `(0, 1)`.
 
-Source: derived here, from `(1 - ε) p_k + ε (1 - p_k) = ε + (1 - 2 ε) p_k`; M. Kleshnina,
-C. Hilbe, Š. Šimsa, K. Chatterjee and M. A. Nowak, Nature Communications 14 (2023), 4153,
-Results, note that the effective strategy is stochastic. -/
+Source: derived here, as `(1 - ε) p_k + ε (1 - p_k)` and `1 - ((1 - ε) p_k + ε (1 - p_k))` are
+at least `ε (1 - ε) > 0`. M. Kleshnina, C. Hilbe, Š. Šimsa, K. Chatterjee and M. A. Nowak, Nature
+Communications 14 (2023), 4153, Results, note that the effective strategy is stochastic. -/
 theorem withErrors_mem_Ioo {ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1) (hp : ∀ k, p k ∈ Icc (0 : ℝ) 1)
     (k : Fin 8) : withErrors ε p k ∈ Ioo (0 : ℝ) 1 := by
-  have h0 := (hp k).1
-  have h1 := (hp k).2
-  have key : withErrors ε p k = ε + (1 - 2 * ε) * p k := by
-    simp only [withErrors]
-    ring
-  rw [key]
-  rcases le_or_gt ε (1 / 2) with h | h
-  · have hm : 0 ≤ (1 - 2 * ε) * p k := mul_nonneg (by linarith) h0
-    have hm' : (1 - 2 * ε) * p k ≤ 1 - 2 * ε := by nlinarith
-    constructor <;> linarith
-  · have hm : 0 ≤ (2 * ε - 1) * (1 - p k) := mul_nonneg (by linarith) (by linarith)
-    have hm' : (2 * ε - 1) * (1 - p k) ≤ 2 * ε - 1 := by nlinarith
-    constructor <;> nlinarith
+  obtain ⟨h0, h1⟩ := hp k
+  have hε : 0 < ε * (1 - ε) := mul_pos hε₀ (by linarith)
+  -- `(1 - ε) p + ε (1 - p) - ε (1 - ε) = (1 - ε)² p + ε² (1 - p)`, and the same for `1 - …`
+  simp only [withErrors]
+  constructor <;> nlinarith [mul_nonneg (sq_nonneg (1 - ε)) h0, mul_nonneg (sq_nonneg ε) h0,
+    mul_nonneg (sq_nonneg (1 - ε)) (sub_nonneg.2 h1), mul_nonneg (sq_nonneg ε) (sub_nonneg.2 h1)]
 
 /-! ### A state reached from every outcome -/
 
@@ -268,7 +272,8 @@ private theorem transitionMatrix_pos (hp : ∀ k, p k ∈ Ioo (0 : ℝ) 1)
   rw [transitionMatrix_apply]
   exact mul_pos (mul_pos h (ite_pos_of_mem_Ioo (hp _))) (ite_pos_of_mem_Ioo (hp' _))
 
-/- If some entry `q^2_{aã}` is positive, the outcome `(s₁, C, C)` is reached from every outcome
+/- For `q ∈ [0, 1]⁶` and every entry of `p` and `p'` in `(0, 1)`: if some entry `q²_{aã}` of `q`
+(index `k ≥ 3`) is positive, the outcome `(s₁, C, C)` (index `0`) is reached from every outcome
 along transitions of positive probability, in at most two steps. -/
 private theorem reflTransGen_zero (hq : ∀ k, q k ∈ Icc (0 : ℝ) 1)
     (hp : ∀ k, p k ∈ Ioo (0 : ℝ) 1) (hp' : ∀ k, p' k ∈ Ioo (0 : ℝ) 1) {k : Fin 6}
@@ -291,7 +296,8 @@ private theorem reflTransGen_zero (hq : ∀ k, q k ∈ Icc (0 : ℝ) 1)
       transitionMatrix_pos hp hp' (by rw [ite_eq_right hωk, hq0]; norm_num)
     exact .tail (.single hfirst) hlast
 
-/- If some entry `q^1_{aã}` is below `1`, the outcome `(s₂, C, C)` is reached from every outcome
+/- For `q ∈ [0, 1]⁶` and every entry of `p` and `p'` in `(0, 1)`: if some entry `q¹_{aã}` of `q`
+(index `k < 3`) is below `1`, the outcome `(s₂, C, C)` (index `4`) is reached from every outcome
 along transitions of positive probability, in at most two steps. -/
 private theorem reflTransGen_four (hq : ∀ k, q k ∈ Icc (0 : ℝ) 1)
     (hp : ∀ k, p k ∈ Ioo (0 : ℝ) 1) (hp' : ∀ k, p' k ∈ Ioo (0 : ℝ) 1) {k : Fin 6}
@@ -314,7 +320,8 @@ private theorem reflTransGen_four (hq : ∀ k, q k ∈ Icc (0 : ℝ) 1)
       transitionMatrix_pos hp hp' (by rw [ite_eq_left hωk, hq1]; norm_num)
     exact .tail (.single hfirst) hlast
 
-/- Unless `q = (1, 1, 1; 0, 0, 0)`, some outcome is reached from every outcome. -/
+/- For `q ∈ [0, 1]⁶` other than `(1, 1, 1; 0, 0, 0)` and every entry of `p` and `p'` in `(0, 1)`,
+some outcome is reached from every outcome with positive probability. -/
 private theorem exists_reachable (hq : ∀ k, q k ∈ Icc (0 : ℝ) 1)
     (hp : ∀ k, p k ∈ Ioo (0 : ℝ) 1) (hp' : ∀ k, p' k ∈ Ioo (0 : ℝ) 1)
     (hq₁ : q ≠ ![1, 1, 1, 0, 0, 0]) :
@@ -336,7 +343,7 @@ private theorem exists_reachable (hq : ∀ k, q k ∈ Icc (0 : ℝ) 1)
       fin_cases k <;> simp_all
     exact lt_of_le_of_ne (hq k).1 (Ne.symm hk0)
 
-end Matrix
+end TransitionMatrix
 
 /-! ### Payoffs as dot products -/
 
@@ -353,6 +360,7 @@ private theorem cooperationRate_eq_dotProduct (v : Fin 8 → ℝ) :
 
 /-! ### The main theorem -/
 
+-- Stationarity for `stochasticMatrix` is the fixed-point equation of `transitionMatrix`.
 private theorem isStationary_iff {q : Fin 6 → ℝ} {p p' : Fin 8 → ℝ}
     (hq : ∀ k, q k ∈ Icc (0 : ℝ) 1) (hp : ∀ k, p k ∈ Icc (0 : ℝ) 1)
     (hp' : ∀ k, p' k ∈ Icc (0 : ℝ) 1) (v : StochasticMatrix.Distribution 7) :
@@ -364,8 +372,8 @@ private theorem isStationary_iff {q : Fin 6 → ℝ} {p p' : Fin 8 → ℝ}
   · intro h j
     exact congrFun h j
 
-/- The Cesàro means of `u ⬝ᵥ (v₀ ᵥ* P ^ t)` tend to `u ⬝ᵥ π` for the only stationary
-distribution `π` of `P`. -/
+/- For a row-stochastic `P` whose only stationary distribution is `π` and `∑ i, v₀ i = 1`, the
+Cesàro means of `u ⬝ᵥ (v₀ ᵥ* P ^ t)` tend to `u ⬝ᵥ π`. -/
 private theorem tendsto_cesaro_dotProduct {P : Matrix (Fin 8) (Fin 8) ℝ}
     (hP : P ∈ rowStochastic ℝ (Fin 8)) {π : Fin 8 → ℝ}
     (huniq : ∀ w : Fin 8 → ℝ, (∀ i, 0 ≤ w i) → ∑ i, w i = 1 → w ᵥ* P = w → w = π)
@@ -377,7 +385,8 @@ private theorem tendsto_cesaro_dotProduct {P : Matrix (Fin 8) (Fin 8) ℝ}
   refine h.congr fun n => ?_
   simp [dotProduct_smul, dotProduct_sum]
 
-/- The normalized discounted sums of `u ⬝ᵥ (v₀ ᵥ* P ^ t)` sum to `u ⬝ᵥ ((1 - δ) v₀ (1 - δ P)⁻¹)`. -/
+/- For a row-stochastic `P` and `0 ≤ δ < 1`, the series `∑ₜ (1 - δ) v₀ (δ P)ᵗ` sums to
+`(1 - δ) v₀ (1 - δ P)⁻¹`: the Neumann series of `δ P`, whose row sums are `δ < 1`. -/
 private theorem hasSum_discounted {P : Matrix (Fin 8) (Fin 8) ℝ}
     (hP : P ∈ rowStochastic ℝ (Fin 8)) {δ : ℝ} (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) (v₀ : Fin 8 → ℝ) :
     HasSum (fun t : ℕ => (1 - δ) • (v₀ ᵥ* (δ • P) ^ t)) ((1 - δ) • (v₀ ᵥ* (1 - δ • P)⁻¹)) := by
@@ -394,6 +403,8 @@ private theorem hasSum_discounted {P : Matrix (Fin 8) (Fin 8) ℝ}
   exact hasSum_sum fun i _ =>
     ((Pi.hasSum.1 (Pi.hasSum.1 hsum i)) j).mul_left (v₀ i)
 
+/- For a row-stochastic `P` and `0 ≤ δ < 1`, the series `∑ₜ (1 - δ) δᵗ (u ⬝ᵥ (v₀ ᵥ* P ^ t))`
+sums to `u ⬝ᵥ ((1 - δ) v₀ (1 - δ P)⁻¹)`. -/
 private theorem hasSum_discounted_dotProduct {P : Matrix (Fin 8) (Fin 8) ℝ}
     (hP : P ∈ rowStochastic ℝ (Fin 8)) {δ : ℝ} (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) (v₀ u : Fin 8 → ℝ) :
     HasSum (fun t : ℕ => (1 - δ) * δ ^ t * (u ⬝ᵥ (v₀ ᵥ* P ^ t)))
@@ -406,6 +417,8 @@ private theorem hasSum_discounted_dotProduct {P : Matrix (Fin 8) (Fin 8) ℝ}
   refine h'.congr_fun fun t => ?_
   rw [smul_pow, vecMul_smul, smul_smul, dotProduct_smul, smul_eq_mul]
 
+/- For a row-stochastic `P`, `0 ≤ δ < 1` and a probability vector `v₀`, the vector
+`(1 - δ) v₀ (1 - δ P)⁻¹` is a probability vector, as `(1 - δ) (1 - δ P)⁻¹` is row-stochastic. -/
 private theorem discounted_mem_stdSimplex {P : Matrix (Fin 8) (Fin 8) ℝ}
     (hP : P ∈ rowStochastic ℝ (Fin 8)) {δ : ℝ} (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) {v₀ : Fin 8 → ℝ}
     (hv₀ : ∀ i, 0 ≤ v₀ i) (hv₀1 : ∑ i, v₀ i = 1) :
@@ -421,34 +434,38 @@ private theorem discounted_mem_stdSimplex {P : Matrix (Fin 8) (Fin 8) ℝ}
 
 /-- **Long-run and discounted payoffs in the two-state stochastic game.** Let `b₁`, `b₂`, `c` be
 real numbers, `q` a real vector on `Fin 6` and `p`, `p'` real vectors on `Fin 8`, all with entries
-in `[0, 1]`, and let `M = transitionMatrix q p p'` be the transition matrix of the outcomes, indexed
-as there. Then:
+in `[0, 1]`, and let `M = transitionMatrix q p p'`, with the outcomes and the vectors indexed as
+there. Then:
 
 * `M` is row-stochastic;
-* if every entry of `p` and of `p'` lies in `(0, 1)` and `q ≠ (1, 1, 1; 0, 0, 0)`, then `M` has
-  exactly one stationary distribution `v` (`StochasticMatrix.IsStationary` for
-  `stochasticMatrix`), and for every real vector `v₀` with `∑ ω, v₀ ω = 1` the averages over
-  `t < n` of `payoff b₁ b₂ c (v₀ ᵥ* M ^ t)` and of `cooperationRate (v₀ ᵥ* M ^ t)` tend, as
-  `n → ∞`, to `payoff b₁ b₂ c v` and `cooperationRate v`;
-* for `0 ≤ δ < 1` and every real vector `v₀`, the series `∑ₜ (1 - δ) v₀ (δ M)ᵗ` sums to
-  `discountedVector δ v₀ q p p' = (1 - δ) v₀ (I₈ - δ M)⁻¹`; the series
-  `∑ₜ (1 - δ) δᵗ · payoff b₁ b₂ c (v₀ ᵥ* M ^ t)` and
-  `∑ₜ (1 - δ) δᵗ · cooperationRate (v₀ ᵥ* M ^ t)` sum to `payoff b₁ b₂ c` and `cooperationRate`
-  of that vector; and if `v₀ ≥ 0` with `∑ ω, v₀ ω = 1`, the vector is nonnegative with entries
-  summing to `1`.
+* if every entry of `p` and of `p'` lies in the open interval `(0, 1)`, as for the strategies
+  `withErrors ε p₀` and `withErrors ε p₀'` played with error rate `0 < ε < 1` by players with
+  strategies `p₀`, `p₀'` with entries in `[0, 1]` (`withErrors_mem_Ioo`), and
+  `q ≠ (1, 1, 1; 0, 0, 0)`, then `M` has exactly one stationary distribution `v`
+  (`StochasticMatrix.IsStationary` for `stochasticMatrix hq hp hp'`), and for every real vector
+  `v₀` with `∑ ω, v₀ ω = 1` the averages `n⁻¹ ∑_{t < n} payoff b₁ b₂ c (v₀ ᵥ* M ^ t)` and
+  `n⁻¹ ∑_{t < n} cooperationRate (v₀ ᵥ* M ^ t)` tend to `payoff b₁ b₂ c v` and
+  `cooperationRate v` as `n → ∞`;
+* for `0 ≤ δ < 1` and every real vector `v₀`, the series `∑_{t ≥ 0} (1 - δ) v₀ (δ M)ᵗ` sums to
+  `discountedVector δ v₀ q p p' = (1 - δ) v₀ (I₈ - δ M)⁻¹`, the series
+  `∑_{t ≥ 0} (1 - δ) δᵗ payoff b₁ b₂ c (v₀ ᵥ* M ^ t)` and
+  `∑_{t ≥ 0} (1 - δ) δᵗ cooperationRate (v₀ ᵥ* M ^ t)` sum to `payoff b₁ b₂ c` and
+  `cooperationRate` of that vector, and if `v₀` is nonnegative with `∑ ω, v₀ ω = 1`, so is that
+  vector.
 
-When `v₀` is the distribution of the first round's outcome, `v₀ ᵥ* M ^ t` is that of round `t`, so
-for `b₁ ≥ b₂ > c` the limits are player 1's long-run payoff and the players' long-run cooperation
-rate in the donation games of the two states, and the sums are the normalized discounted payoff
-and cooperation rate with continuation probability `δ`; for `δ = 0` the discounted vector is `v₀`.
+When `v₀` is the distribution of the first round's outcome, `v₀ ᵥ* M ^ t` is the distribution of
+the outcome of round `t`, so the limits are player 1's long-run payoff and the players' long-run
+cooperation rate, and the sums are the normalized discounted payoff and cooperation rate with
+continuation probability `δ`.
 
 Source: M. Kleshnina, C. Hilbe, Š. Šimsa, K. Chatterjee and M. A. Nowak, Nature Communications
 14 (2023), 4153, Methods, "Calculation of payoffs in stochastic games", Equations 6–12, which
 state the uniqueness of the stationary distribution for strategies with errors and
-`q ≠ (1, 1, 1, 0, 0, 0)` and define the payoffs. The proof of uniqueness, from a state reached
-from every outcome (`MathlibExt.Probability.AbelResolvent.eq_of_vecMul_eq_self_of_reachable`), and
-of the limits (`MathlibExt.Probability.CesaroLimit.tendsto_inv_smul_sum_range_vecMul_pow` and the
-Neumann series `MathlibExt.Economics.InputOutput.hasSum_pow_of_rowSum_lt_one`) is derived here. -/
+`q ≠ (1, 1, 1, 0, 0, 0)`, the payoff and cooperation-rate formulas and the discounted vector. The
+proofs are derived here: the uniqueness from an outcome reached from every outcome
+(`MathlibExt.Probability.AbelResolvent.eq_of_vecMul_eq_self_of_reachable`), the limits from
+`MathlibExt.Probability.CesaroLimit.tendsto_inv_smul_sum_range_vecMul_pow`, and the series from
+the Neumann series `MathlibExt.Economics.InputOutput.hasSum_pow_of_rowSum_lt_one`. -/
 theorem stationary_and_discounted_payoffs (b₁ b₂ c : ℝ) {q : Fin 6 → ℝ} {p p' : Fin 8 → ℝ}
     (hq : ∀ k, q k ∈ Icc (0 : ℝ) 1) (hp : ∀ k, p k ∈ Icc (0 : ℝ) 1)
     (hp' : ∀ k, p' k ∈ Icc (0 : ℝ) 1) :
