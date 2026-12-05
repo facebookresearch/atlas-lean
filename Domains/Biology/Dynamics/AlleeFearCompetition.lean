@@ -1640,16 +1640,19 @@ equilibrium for `Δ = 0`) the theorem gives the linearization: one eigenvalue `0
 saddle-nodes or a nonhyperbolic saddle uses center-manifold normal forms.
 
 Derived here, not stated in the source: the bounds `y t ≤ max (y 0) 1` and
-`y t ≤ logistic b 1 (y 0) t`; that the four points of item 2 are the only equilibria on the axes;
-`Δ > 0` for `c > 1` and `p < 1 / c`; the two roots at `c = 1` and the absence of interior
-equilibria there for `a + p ≥ 1`; the Fréchet derivative in item 4; the monotonicity of
+`y t ≤ logistic b 1 (y 0) t`; that the four points of item 2 are the only equilibria on the whole
+axes; `Δ > 0` for `c > 1` and `p < 1 / c`; at `c = 1`, the root `(a + a q + p) / (a q + 1)`
+(Section 5.1 notes that `E₂*` merges with `E₁` there), the equivalence of `a + p < 1` with `Δ > 0`
+and `2 A₁ + A₂ > 0`, and the absence of interior equilibria for `a + p ≥ 1`; that the matrix
+(4.1) is the Fréchet derivative at every point with `1 + q y ≠ 0`; the negative trace at the
+interior equilibrium for `Δ = 0` (Section 4.2 gives its zero determinant); the monotonicity of
 `2 A₁ + A₂` in item 6; and items 5 and 6 in the form stated.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, *Dynamical analysis of a
 Lotka–Volterra competition model with both Allee and fear effects*, International Journal of
 Biomathematics 17 (2024), no. 8, 2350077; numbering as in arXiv:2303.04919 v1: Propositions 2.1,
-2.3 and 2.4, Theorems 3.1, 4.1, 4.2, 4.3, 5.1 and 5.2, and Section 5.2. The source's own versions,
-where they differ:
+2.3 and 2.4, the Jacobian (4.1), Theorems 3.1, 4.1, 4.2, 4.3, 5.1 and 5.2, and Section 5.2. The
+source's own versions, where they differ:
 * Section 3 lists `(0, 0)`, `(1, 0)`, `(p, 0)` and `(0, 1)` as the equilibria on the boundary of
   the first quadrant.
 * Proposition 2.4 prints the limit `(0, 0)` for every `y 0 ≥ 0`.
