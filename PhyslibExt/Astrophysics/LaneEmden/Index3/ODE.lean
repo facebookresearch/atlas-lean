@@ -15,7 +15,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Volterra and classical forms of the index-three Lane–Emden equation
 
-A continuous solution of the Volterra equation is a classical solution of
+A continuous solution of the Volterra equation on `[0, b]`, `b > 0`, is a classical solution of
 `θ'' + (2/x) θ' + θ³ = 0` with `θ(0) = 1` and `θ'(0⁺) = 0`, and conversely.
 
 ## i. Overview
