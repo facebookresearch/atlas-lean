@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/MorphismProperty/Retract.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "e143b3cfc1eb53a32e7017ce39956d4d2570282b860e0fa37de108a307c761a0", "rationale": "Expose both original coprojection equations for each target component of the actual induced pushout retract."}
+  ]
+}

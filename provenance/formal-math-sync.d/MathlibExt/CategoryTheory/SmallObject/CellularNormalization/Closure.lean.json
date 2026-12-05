@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/SmallObject/CellularNormalization/Closure.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "375440987ed1edd853ef19bd92b159e172bc58792e84fa26c4ace48e2ff1cb41", "rationale": "Expose the fixed-shape cobase-change presentation used in the original closure proof, including the stage pushed out along the exact root map."}
+  ]
+}
