@@ -27,6 +27,11 @@ where in the input $\tilde x\subseteq\mathrm{n}(N)$ is duplicate-free and binds 
 ## Depends on
 
 - [Nominal set](../../../programming-language-semantics/nominal-sets/nominal-set.md)
+- [Transposition of two atoms](../../../programming-language-semantics/nominal-sets/swap.md)
+- [Supporting set of atoms for an element](../../../programming-language-semantics/nominal-sets/supports.md)
+- [Least finite support of an element](../../../programming-language-semantics/nominal-sets/supp.md)
+- [Freshness of an atom for an element](../../../programming-language-semantics/nominal-sets/fresh.md)
+- [Equivariant elements of a nominal set](../../../programming-language-semantics/nominal-sets/is-equivariant.md)
 
 ## Proof depends on
 
