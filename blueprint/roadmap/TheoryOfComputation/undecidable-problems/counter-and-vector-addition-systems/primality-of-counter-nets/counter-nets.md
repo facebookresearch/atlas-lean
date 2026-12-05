@@ -8,14 +8,6 @@ A *configuration* is a pair $(q,\mathbf v)\in Q\times\mathbb N^k$. A run on $w=\
 
 Whether a counter net's language is an intersection of languages of lower-dimensional counter nets is captured by [prime and dimension-minimal counter nets](prime-and-dimension-minimal-counter-nets.md).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page states a definition.
