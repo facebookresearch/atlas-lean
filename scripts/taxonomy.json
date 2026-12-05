@@ -25773,6 +25773,7 @@
   "CSLibExt/Computability/Complexity/QuantumGates/QFTCircuit": {"to": "QuantumInformation/quantum-operations", "title": "Quantum Fourier transform"},
   "CSLibExt/Computability/Complexity/QuantumGates/QFTInexpressibility": {"to": "QuantumInformation/quantum-operations", "title": "Quantum Fourier transform"},
   "CSLibExt/Computability/Complexity/QuantumGates/RelabelAction": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
+  "CSLibExt/Computability/Complexity/QuantumGates/StateCircuitDepth": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Local Hamiltonian problem"},
   "Domains/Biology/Biophysics/Absorption/AUC": {"to": "Biology/pharmacokinetics", "title": "First-order oral absorption"},
   "Domains/Biology/Biophysics/Absorption/Limit": {"to": "Biology/pharmacokinetics", "title": "First-order oral absorption"},
   "Domains/Biology/Biophysics/BloodBrainBarrier/RenkinCrone": {"to": "Biology/pharmacokinetics", "title": "Blood–brain barrier transport kinetics"},
