@@ -6,6 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`lean/ComparatorChallenges/WLIdentification.lean`, lines 7–71
+(`openai/math` at `3344da59991ed94f9ba711217b29c1d760badfa6`).
+The source file and the repository's license file name no copyright holder.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: OpenAI (project attribution in `lean/formalization.yaml`).
+Adapted portions: `Graph`, `TupleColor`, `tupleColor`, `tupleHistogram`, `Equivalent`,
+`Identifies`, `WLdim`, `binaryValue`, `matrixWord`, `inputWord` and `dimensionLanguage`. This
+version uses `SimpleGraph`, graph isomorphisms (`≃g`), the existing one-dimensional refinement
+`wlColors` and `Language Bool`.
+-/
+
 module
 
 public import CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassing
