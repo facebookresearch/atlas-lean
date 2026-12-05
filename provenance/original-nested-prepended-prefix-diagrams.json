@@ -1,0 +1,11 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularNestedPrependedPrefixDiagrams.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/NestedPrependedPrefixDiagramsClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/20623",
+  "source_credit": "Uses the original closed prefix charts and nested cellular front maps.",
+  "validation": "Focused Lean 4.36 producer and importer; five standard-only readbacks."
+}
