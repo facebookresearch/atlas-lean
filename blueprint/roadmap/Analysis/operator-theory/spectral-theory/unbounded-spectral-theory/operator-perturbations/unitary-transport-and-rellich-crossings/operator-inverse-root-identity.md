@@ -17,4 +17,4 @@ Put rho=||R||<1 and B_N=sum_(j=0)^N c_j R^j. Finite multiplication gives B_N^2=s
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), I§4.6 equations (4.39)–(4.41) and the paragraph before (4.41), printed pp.33–34.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), I §4.6 equations (4.39)–(4.41) and the paragraph before (4.41), printed pp. 33–34.

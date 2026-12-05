@@ -1,6 +1,6 @@
 # Type(A) analytic eigenvalue branches have a uniform local relative growth bound
 
-Let A(z) be a self-adjoint-on-real type(A) family on a nonzero complex Hilbert space, and J a compact real parameter interval in its domain. There exist a,b>=0 such that every normalized graph-holomorphic eigenbranch lambda,phi defined on a real subinterval of J satisfies |lambda_prime(t)|<=a+b|lambda(t)| there. The constants depend on A and J, not on the branch or its multiplicity.
+Let $A(z)$ be a holomorphic family of type (A) on a nonzero complex Hilbert space, self-adjoint at real parameters, and let $J$ be a compact real interval in its parameter domain. There are $a,b\ge 0$, depending only on $A$ and $J$, such that $|\lambda\prime(t)|\le a+b|\lambda(t)|$ for every normalized graph-holomorphic eigenbranch on a real subinterval of $J$ on which $\lambda(t)$ is isolated and has finite multiplicity. The constants are independent of the branch and of that finite multiplicity.
 
 ## Proof sketch
 
@@ -11,6 +11,8 @@ Graph-norm holomorphy and compact-parameter graph-norm equivalence bound A_prime
 - [Common-domain holomorphic families of type(A)](../common-domain-holomorphic-families/holomorphic-family-type-a.md)
 - [Real and complex Hilbert spaces](../../../../../hilbert-spaces/hilbert-space.md)
 - [The adjoint of a partial linear map](../../../partial-hilbert-operators/adjoint-of-a-partial-linear-map.md)
+- [The graph-norm domain of a linear operator](../../../../strongly-continuous-semigroups/analytic-semigroups/sectorial-resolvents/closed-operator-graph-norm.md)
+- [The Riesz spectral projection on a resolvent circle](../riesz-projections-and-eigenvalue-variation/riesz-spectral-projection.md)
 
 ## Proof depends on
 
@@ -21,4 +23,4 @@ Graph-norm holomorphy and compact-parameter graph-norm equivalence bound A_prime
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII§3.4 relative derivative inequality (3.16), Feynman–Hellmann (3.18), and eigenvalue bound (3.19), printed p.391.
+- Tosio Kato, *Perturbation Theory for Linear Operators*, corrected printing of the second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII §3.2 and footnote 1, p. 387 (the isolated finite-multiplicity branches); §3.4, Theorem 3.6, (3.16)–(3.19), p. 391 (uniform relative bound and the derivative estimate along a holomorphic segment).

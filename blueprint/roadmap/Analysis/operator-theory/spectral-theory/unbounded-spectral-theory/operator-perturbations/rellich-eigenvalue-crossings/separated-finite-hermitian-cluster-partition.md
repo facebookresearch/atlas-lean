@@ -12,6 +12,7 @@ Choose a fixed orthonormal basis and apply the normal-matrix spectral theorem to
 - [Real and complex Hilbert spaces](../../../../../hilbert-spaces/hilbert-space.md)
 - [Finite-dimensional vector space](../../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Adjoint of a bounded operator between Hilbert spaces](../../../../bounded-operators/hilbert-adjoint-operator.md)
+- [The Riesz spectral projection on a resolvent circle](../riesz-projections-and-eigenvalue-variation/riesz-spectral-projection.md)
 
 ## Proof depends on
 
@@ -26,4 +27,4 @@ Choose a fixed orthonormal basis and apply the normal-matrix spectral theorem to
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), II§1.4 formulas (1.16)–(1.19), group projection and fixed-rank statements, printed pp.67–68; II§6.1 reduction paragraph, printed p.121; explicit disjoint-contour and close-complete-projection argument.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), II §1.4 formulas (1.16)–(1.19), group projection and fixed-rank statements, printed pp. 67–68; II §6.1 reduction paragraph, printed p. 121; explicit disjoint-contour and close-complete-projection argument.

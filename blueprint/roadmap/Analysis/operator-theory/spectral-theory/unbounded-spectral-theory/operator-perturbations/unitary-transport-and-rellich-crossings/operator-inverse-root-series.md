@@ -18,4 +18,4 @@ The coefficient bound and geometric norm majorant prove convergence in L(E); ide
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), I§4.6 equation (4.39) and norm-convergence condition preceding (4.40), printed p.33; the paragraph footnote explicitly includes infinite-dimensional Banach spaces.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), I §4.6 equation (4.39) and norm-convergence condition preceding (4.40), printed p. 33; the paragraph footnote explicitly includes infinite-dimensional Banach spaces.

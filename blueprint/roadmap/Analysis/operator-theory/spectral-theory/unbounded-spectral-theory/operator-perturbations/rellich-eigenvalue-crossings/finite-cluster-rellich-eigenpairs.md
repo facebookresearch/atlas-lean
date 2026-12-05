@@ -22,4 +22,4 @@ The Hermitian fixed-cluster reduction gives B(z) on M0=P(t0)H through a holomorp
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII§3.1 reduction of a self-adjoint isolated finite eigenvalue group, printed pp.385–387 and footnote on p.387; II§6.2, printed p.122.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII §3.1 reduction of a self-adjoint isolated finite eigenvalue group, printed pp. 385–387 and footnote on p. 387; II §6.2, printed p. 122.

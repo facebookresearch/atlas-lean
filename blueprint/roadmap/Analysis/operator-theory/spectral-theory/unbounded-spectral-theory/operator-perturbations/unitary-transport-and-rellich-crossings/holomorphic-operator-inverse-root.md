@@ -19,4 +19,4 @@ A local norm-convergent Cauchy power series for R gives a locally continuous and
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), I§4.6 equations (4.38)–(4.40), printed p.33; II§4.2 Remark4.4/formula (4.18), printed p.102; explicit operator-norm differentiation of the read series.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), I §4.6 equations (4.38)–(4.40), printed p. 33; II §4.2 Remark 4.4/formula (4.18), printed p. 102; explicit operator-norm differentiation of the read series.

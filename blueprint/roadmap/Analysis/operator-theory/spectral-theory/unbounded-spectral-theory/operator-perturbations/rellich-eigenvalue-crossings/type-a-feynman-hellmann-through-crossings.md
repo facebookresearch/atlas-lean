@@ -1,6 +1,6 @@
 # Feynman–Hellmann holds for analytic normalized branches at multiple eigenvalues
 
-Let A(z) be a self-adjoint-on-real type(A) family on a nonzero complex Hilbert space near real t0. Suppose lambda(z) and phi(z) are holomorphic into C and the fixed graph domain, with A(z)phi(z)=lambda(z)phi(z) and ||phi(t)||=1 for real t. Then lambda_prime(t)=⟨phi(t),A_prime(t)phi(t)⟩ for real t near t0, using the conjugate-first inner product and the graph-domain operator derivative. No simple-eigenvalue or rank-one spectral-cluster hypothesis is required.
+Let $A(z)$ be a holomorphic family of type (A) on a nonzero complex Hilbert space near a real $t_0$, self-adjoint for real $t$. Let $\lambda(z)$ and $\phi(z)$ be holomorphic in $\mathbb C$ and the fixed graph domain, respectively, with $A(z)\phi(z)=\lambda(z)\phi(z)$. For real $t$ near $t_0$, assume $\|\phi(t)\|=1$ and that $\lambda(t)$ is an isolated eigenvalue of finite multiplicity. Then $\lambda\prime(t)=\langle\phi(t),A\prime(t)\phi(t)\rangle$ for such real $t$, using the conjugate-first inner product and the graph-domain operator derivative. Multiplicity greater than one, including at a crossing, is allowed.
 
 ## Proof sketch
 
@@ -11,6 +11,8 @@ Differentiate the eigen-equation in H, which is legitimate because phi is graph-
 - [Common-domain holomorphic families of type(A)](../common-domain-holomorphic-families/holomorphic-family-type-a.md)
 - [Real and complex Hilbert spaces](../../../../../hilbert-spaces/hilbert-space.md)
 - [The adjoint of a partial linear map](../../../partial-hilbert-operators/adjoint-of-a-partial-linear-map.md)
+- [The graph-norm domain of a linear operator](../../../../strongly-continuous-semigroups/analytic-semigroups/sectorial-resolvents/closed-operator-graph-norm.md)
+- [The Riesz spectral projection on a resolvent circle](../riesz-projections-and-eigenvalue-variation/riesz-spectral-projection.md)
 
 ## Proof depends on
 
@@ -19,4 +21,4 @@ Differentiate the eigen-equation in H, which is legitimate because phi is graph-
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII§3.4 equation (3.18) and its full normalized-eigenvector justification, printed p.391; II§6.3 equation (6.10) referred to there; direct graph-space differentiation removes the simple-eigenvalue restriction.
+- Tosio Kato, *Perturbation Theory for Linear Operators*, corrected printing of the second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII §3.2, p. 387 and footnote 1 (isolated finite-multiplicity branches and normalized holomorphic eigenvectors), and §3.4, equation (3.18) and footnote 1, p. 391 (the derivative formula on such a branch, including at crossings).

@@ -21,4 +21,4 @@ The scalar a is holomorphic and real on the real axis. C=A-aI is holomorphic, sa
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), II§2.3 reduction process, printed pp.81–83, and II§6.1 symmetry-preserving reduction and finite termination, printed p.121; the unit-vector scalar normalization is an explicit finite-dimensional deduction of that recipe.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), II §2.3 reduction process, printed pp. 81–83, and II §6.1 symmetry-preserving reduction and finite termination, printed p. 121; the unit-vector scalar normalization is an explicit finite-dimensional deduction of that recipe.

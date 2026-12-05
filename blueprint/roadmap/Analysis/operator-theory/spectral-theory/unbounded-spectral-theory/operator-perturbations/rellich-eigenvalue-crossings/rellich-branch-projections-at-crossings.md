@@ -18,4 +18,4 @@ The basis map F is a finite sum of the holomorphic vectors v_j(z) multiplied by 
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), II§6.1 Theorem6.1, printed pp.120–121, with the caution following Theorem1.10/Remark1.11 about coinciding eigenvalues; II§6.2 eigenvector construction, printed p.122; direct coordinate-projection dictionary.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), II §6.1 Theorem 6.1, printed pp. 120–121, with the caution following Theorem 1.10/Remark 1.11 about coinciding eigenvalues; II §6.2 eigenvector construction, printed p. 122; direct coordinate-projection dictionary.

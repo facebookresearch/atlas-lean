@@ -10,16 +10,17 @@ Idempotency is the Riesz theorem. For w in rho(A), its conjugate is also in rho(
 
 - [The Riesz spectral projection on a resolvent circle](../riesz-projections-and-eigenvalue-variation/riesz-spectral-projection.md)
 - [Real and complex Hilbert spaces](../../../../../hilbert-spaces/hilbert-space.md)
+- [The adjoint of a partial linear map](../../../partial-hilbert-operators/adjoint-of-a-partial-linear-map.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../../../bounded-operators/hilbert-adjoint-operator.md)
 
 ## Proof depends on
 
 - [The Riesz contour operator is a projection](../riesz-projections-and-eigenvalue-variation/riesz-projection-idempotent.md)
 - [Nonreal resolvents of a self-adjoint operator](../../self-adjoint-nonreal-resolvent.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../../../bounded-operators/hilbert-adjoint-operator.md)
 - [Banach circle-path and circle-integral comparison](../../../../../complex-analysis/cauchy-theory/finite-curve-and-banach-comparisons/banach-circle-path-integral-comparison.md)
 - [A continuous linear map commutes with an interval Bochner integral](../../../../../../MeasureTheory/integration/linear-and-affine-interval-comparisons/continuous-linear-map-interval-integral.md)
 - [Affine scaling of an oriented interval integral](../../../../../../MeasureTheory/integration/linear-and-affine-interval-comparisons/affine-scaling-of-an-interval-integral.md)
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), II§6.1 equations (6.1)–(6.2) and Theorem6.1, printed pp.120–121; direct adjoint-of-contour proof from the read projection formula and self-adjoint resolvent identity.
+- Tosio Kato, *Perturbation Theory for Linear Operators*, corrected printing of the second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), V §3.5, equation (3.19), p. 273 (orthogonality of the projection for a contour symmetric about the real axis; a real-centered circle is the example given); see also VII §3.1, p. 386.
