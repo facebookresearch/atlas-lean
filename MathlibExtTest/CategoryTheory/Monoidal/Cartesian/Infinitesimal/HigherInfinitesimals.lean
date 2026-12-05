@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.HigherInfinitesimals
 public import MathlibExtTest.CategoryTheory.Monoidal.Closed.PointwiseRing
+public import Mathlib.CategoryTheory.Limits.Shapes.FiniteProducts
 public import Mathlib.CategoryTheory.Limits.Types.Limits
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.RingTheory.DualNumber
@@ -93,6 +94,60 @@ example (order : ℕ) (i : Fin 1) : (higherInfinitesimalsTuple.arityOneIso R ord
 example : Mono (higherInfinitesimalsTuple.toPower R 2 2) := inferInstance
 
 end Abstract
+
+section ChosenTuple
+
+open CartesianMonoidalCategory (toUnit)
+
+universe v u
+
+variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCategory C]
+  (R : C) [CommRingObj R] (order n : ℕ) [HasProduct (fun _ : Fin n ↦ R)]
+  [HasProduct (fun _ : Fin (order + 1) → Fin n ↦ R)]
+  [HasEqualizer
+    (PolynomialLocus.tupleMap R (Int.castRingHom (𝟙_ C ⟶ R))
+      (higherInfinitesimalEquations order n))
+    (toUnit (∏ᶜ fun _ : Fin n ↦ R) ≫ PolynomialLocus.zeroPoint R (Fin (order + 1) → Fin n))]
+
+/-- With just the products and equalizer of the diagram, the inverse classifier realizes
+any solution with its prescribed coordinates. -/
+example {T : C} (x : Fin n → (T ⟶ R))
+    (hx : ∀ a : Fin (order + 1) → Fin n, (∏ index, x (a index)) = 0) (i : Fin n) :
+    (higherInfinitesimalsTuple.homEquiv R order n T).symm ⟨x, hx⟩ ≫
+      higherInfinitesimalsTuple.coord R order n i = x i :=
+  higherInfinitesimalsTuple.lift_coord R order n x hx i
+
+example {S T : C} (q : S ⟶ T) (z : T ⟶ higherInfinitesimalsTuple R order n) :
+    (higherInfinitesimalsTuple.homEquiv R order n S (q ≫ z)).1 =
+      fun i ↦ q ≫ (higherInfinitesimalsTuple.homEquiv R order n T z).1 i :=
+  higherInfinitesimalsTuple.homEquiv_comp R order n q z
+
+end ChosenTuple
+
+section ChosenPairwise
+
+open CartesianMonoidalCategory (toUnit)
+
+universe v u
+
+variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCategory C]
+  (R : C) [CommRingObj R] (n : ℕ) [HasProduct (fun _ : Fin n ↦ R)]
+  [HasProduct (fun _ : Fin (1 + 1) → Fin n ↦ R)]
+  [HasEqualizer
+    (PolynomialLocus.tupleMap R (Int.castRingHom (𝟙_ C ⟶ R))
+      (higherInfinitesimalEquations 1 n))
+    (toUnit (∏ᶜ fun _ : Fin n ↦ R) ≫ PolynomialLocus.zeroPoint R (Fin (1 + 1) → Fin n))]
+  [HasEqualizer (𝟙 R * 𝟙 R) (0 : R ⟶ R)]
+  [HasProduct (fun _ : Fin n ↦ firstOrderInfinitesimals R)]
+
+/-- The pairwise comparison needs only the two defining equalizers and the three displayed
+products, without any intervening product of higher infinitesimals. -/
+example (i : Fin n) :
+    pairwiseInfinitesimals.toPower R n ≫ Pi.π (fun _ : Fin n ↦ firstOrderInfinitesimals R) i ≫
+      firstOrderInfinitesimals.ι R = higherInfinitesimalsTuple.coord R 1 n i :=
+  pairwiseInfinitesimals.toPower_coord R n i
+
+end ChosenPairwise
 
 section Types
 

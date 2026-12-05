@@ -11,7 +11,6 @@ module
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.EquivFin
-public import Mathlib.CategoryTheory.Limits.Shapes.FiniteProducts
 public import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.PolynomialLocus
 public import MathlibExt.CategoryTheory.Monoidal.Cartesian.Infinitesimal.SquareZero
 
@@ -25,8 +24,8 @@ monomial of total degree `r+1` vanishes. Its first-order case `D( n )` imposes a
 products, not just the square of each coordinate. The comparison from `D_r(n)` to the product
 of `n` copies of `D_r` retains coordinates and in general is not invertible.
 
-The constructions require the indicated equalizer or finite products and equalizers; no
-characteristic assumption, cartesian closed structure or Kock–Lawvere axiom is used.
+The constructions require only their displayed products and equalizers; no characteristic
+assumption, cartesian closed structure or Kock–Lawvere axiom is used.
 
 ## References
 
@@ -178,16 +177,22 @@ theorem eval_higherInfinitesimalEquations (order n : ℕ) {T : C} (x : Fin n →
   change MvPolynomial.aeval x (∏ index, MvPolynomial.X (a index)) = _
   simp
 
-variable [HasFiniteProducts C] [HasEqualizers C]
+section Tuple
 
-/-- The locus `D_r(n)` of tuples in `R^n` whose every product of `r+1` coordinates is zero.
-It uses the finite polynomial system with one equation per `Fin (r+1) → Fin n`. -/
-def higherInfinitesimalsTuple (order n : ℕ) : C :=
+variable (order n : ℕ) [HasProduct (fun _ : Fin n ↦ R)]
+  [HasProduct (fun _ : Fin (order + 1) → Fin n ↦ R)]
+  [HasEqualizer
+    (PolynomialLocus.tupleMap R (Int.castRingHom (𝟙_ C ⟶ R))
+      (higherInfinitesimalEquations order n))
+    (toUnit (∏ᶜ fun _ : Fin n ↦ R) ≫ PolynomialLocus.zeroPoint R (Fin (order + 1) → Fin n))]
+
+/-- Given the products indexed by the coordinates and equations, and the equalizer of evaluation
+and the zero tuple, `D_r(n)` is the locus in `R^n` where every product of `r+1` coordinates is zero.
+It uses one equation per `Fin (r+1) → Fin n`. -/
+def higherInfinitesimalsTuple : C :=
   polynomialLocus R (Int.castRingHom (𝟙_ C ⟶ R)) (higherInfinitesimalEquations order n)
 
 namespace higherInfinitesimalsTuple
-
-variable (order n : ℕ)
 
 /-- The `i`-th coordinate of the higher infinitesimal tuple locus, inherited from `R^n`. -/
 def coord (i : Fin n) : higherInfinitesimalsTuple R order n ⟶ R :=
@@ -238,6 +243,11 @@ theorem coord_pow {T : C} (x : T ⟶ higherInfinitesimalsTuple R order n) (i : F
     (x ≫ coord R order n i) ^ (order + 1) = 0 := by
   simpa using prod_coord R order n x (fun _ ↦ i)
 
+section Power
+
+variable [HasEqualizer ((𝟙 R : R ⟶ R) ^ (order + 1)) (0 : R ⟶ R)]
+  [HasProduct (fun _ : Fin n ↦ higherInfinitesimals R order)]
+
 /-- The map from `D_r(n)` to the product of `n` copies of `D_r` that retains all coordinates,
 using just the equations with constant index functions. -/
 def toPower : higherInfinitesimalsTuple R order n ⟶
@@ -258,6 +268,24 @@ instance : Mono (toPower R order n) where
   right_cancellation x y h := hom_ext R order n (fun i ↦ by
     simpa only [Category.assoc, toPower_coord] using
       h =≫ Pi.π (fun _ : Fin n ↦ higherInfinitesimals R order) i ≫ higherInfinitesimals.ι R order)
+
+end Power
+
+end higherInfinitesimalsTuple
+
+end Tuple
+
+namespace higherInfinitesimalsTuple
+
+section ArityOne
+
+variable (order : ℕ) [HasProduct (fun _ : Fin 1 ↦ R)]
+  [HasProduct (fun _ : Fin (order + 1) → Fin 1 ↦ R)]
+  [HasEqualizer
+    (PolynomialLocus.tupleMap R (Int.castRingHom (𝟙_ C ⟶ R))
+      (higherInfinitesimalEquations order 1))
+    (toUnit (∏ᶜ fun _ : Fin 1 ↦ R) ≫ PolynomialLocus.zeroPoint R (Fin (order + 1) → Fin 1))]
+  [HasEqualizer ((𝟙 R : R ⟶ R) ^ (order + 1)) (0 : R ⟶ R)]
 
 /-- In a single coordinate, `D_r(1)` and `D_r` are canonically isomorphic over `R`. -/
 def arityOneIso : higherInfinitesimalsTuple R order 1 ≅ higherInfinitesimals R order where
@@ -282,6 +310,17 @@ theorem arityOneIso_inv_coord (i : Fin 1) : (arityOneIso R order).inv ≫ coord 
     higherInfinitesimals.ι R order := by
   simp only [arityOneIso, lift_coord]
 
+end ArityOne
+
+section ZeroTuple
+
+variable (n : ℕ) [HasProduct (fun _ : Fin n ↦ R)]
+  [HasProduct (fun _ : Fin (0 + 1) → Fin n ↦ R)]
+  [HasEqualizer
+    (PolynomialLocus.tupleMap R (Int.castRingHom (𝟙_ C ⟶ R))
+      (higherInfinitesimalEquations 0 n))
+    (toUnit (∏ᶜ fun _ : Fin n ↦ R) ≫ PolynomialLocus.zeroPoint R (Fin (0 + 1) → Fin n))]
+
 /-- Every coordinate on `D_0(n)` is zero, by the equation indexed by that coordinate alone. -/
 theorem zero_coord (i : Fin n) : coord R 0 n i = 0 := by
   simpa [Fin.prod_univ_one] using prod_coord R 0 n (𝟙 _) (fun _ ↦ i)
@@ -298,6 +337,8 @@ def zeroIso : higherInfinitesimalsTuple R 0 n ≅ 𝟙_ C where
 @[reassoc (attr := simp)]
 theorem zeroIso_inv_coord (i : Fin n) : (zeroIso R n).inv ≫ coord R 0 n i = 0 := by
   simp only [zeroIso, lift_coord]
+
+end ZeroTuple
 
 end higherInfinitesimalsTuple
 
@@ -331,13 +372,20 @@ theorem infinitesimalProducts_iff_multidegree {A : Type*} [CommMonoidWithZero A]
       _ = ∏ i, x i ^ α i := by simp [α]
       _ = 0 := h α hα
 
+section Pairwise
+
+variable (n : ℕ) [HasProduct (fun _ : Fin n ↦ R)]
+  [HasProduct (fun _ : Fin (1 + 1) → Fin n ↦ R)]
+  [HasEqualizer
+    (PolynomialLocus.tupleMap R (Int.castRingHom (𝟙_ C ⟶ R))
+      (higherInfinitesimalEquations 1 n))
+    (toUnit (∏ᶜ fun _ : Fin n ↦ R) ≫ PolynomialLocus.zeroPoint R (Fin (1 + 1) → Fin n))]
+
 /-- The pairwise locus `D(n)` is the order-one tuple locus `D_1(n)`: its defining length-two
 products are all `x_i * x_j`, including `i = j`. -/
-abbrev pairwiseInfinitesimals (n : ℕ) : C := higherInfinitesimalsTuple R 1 n
+abbrev pairwiseInfinitesimals : C := higherInfinitesimalsTuple R 1 n
 
 namespace pairwiseInfinitesimals
-
-variable (n : ℕ)
 
 /-- Reading the coordinates of a generalized element of `D(n)` gives a tuple with every pairwise
 product zero; conversely such a tuple lifts uniquely to `D(n)`. -/
@@ -357,18 +405,25 @@ theorem homEquiv_comp {S T : C} (q : S ⟶ T) (z : T ⟶ pairwiseInfinitesimals 
     (homEquiv R n S (q ≫ z)).1 = fun i ↦ q ≫ (homEquiv R n T z).1 i :=
   higherInfinitesimalsTuple.homEquiv_comp R 1 n q z
 
-/-- The comparison from `D(n)` to `D^n` sends each coordinate to its square-zero lift. -/
+variable [HasEqualizer (𝟙 R * 𝟙 R) (0 : R ⟶ R)]
+  [HasProduct (fun _ : Fin n ↦ firstOrderInfinitesimals R)]
+
+/-- Given the square-zero equalizer and its `n`-fold product, the comparison from `D(n)` to `D^n`
+sends each coordinate to its square-zero lift. -/
 def toPower : pairwiseInfinitesimals R n ⟶ ∏ᶜ fun _ : Fin n ↦ firstOrderInfinitesimals R :=
-  higherInfinitesimalsTuple.toPower R 1 n ≫
-    Limits.Pi.map (fun _ ↦ (higherInfinitesimals.oneIso R).hom)
+  Pi.lift fun i ↦ firstOrderInfinitesimals.lift (higherInfinitesimalsTuple.coord R 1 n i) (by
+    simpa only [show (1 + 1 : ℕ) = 2 from rfl, pow_two, Category.id_comp] using
+      higherInfinitesimalsTuple.coord_pow R 1 n (𝟙 _) i)
 
 /-- The map from `D(n)` to `D^n` preserves each coordinate into `R`. -/
 @[reassoc (attr := simp)]
 theorem toPower_coord (i : Fin n) :
     toPower R n ≫ Pi.π (fun _ : Fin n ↦ firstOrderInfinitesimals R) i ≫
       firstOrderInfinitesimals.ι R = higherInfinitesimalsTuple.coord R 1 n i := by
-  simp [toPower]
+  rw [toPower, Pi.lift_comp_π_assoc, firstOrderInfinitesimals.lift_ι]
 
 end pairwiseInfinitesimals
+
+end Pairwise
 
 end CategoryTheory
