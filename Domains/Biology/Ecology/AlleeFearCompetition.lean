@@ -739,6 +739,364 @@ private theorem saddleNode (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hc1 : c < 1) 
 
 end Stability
 
+/-! ### The transcritical bifurcation at `c = 1` -/
+
+section Transcritical
+
+variable {a b p q : ℝ}
+
+-- The determinant identity at any root `x` of the quadratic on the nullcline `y = 1 - c x`.
+private theorem det_jacobian_root {c x : ℝ} (hd : 1 + q * (1 - c * x) ≠ 0)
+    (hquad : quadA a c q * x ^ 2 + quadB a c p q * x + quadC a p q = 0) :
+    (jacobian a b c p q x (1 - c * x)).det =
+      b * x * (1 - c * x) * (2 * quadA a c q * x + quadB a c p q) / (1 + q * (1 - c * x)) := by
+  set y := 1 - c * x with hy_def
+  have hrel : (1 - x) * (x - p) = a * y * (1 + q * y) := by
+    rw [quad_eq] at hquad; linarith
+  have h01 : jacobian a b c p q x y 0 1 =
+      x * (-(a * y * (1 + q * y) * q / (1 + q * y) ^ 2) - a) := by
+    change x * (-((1 - x) * (x - p) * q / (1 + q * y) ^ 2) - a) = _
+    rw [hrel]
+  have h10 : jacobian a b c p q x y 1 0 = -(b * c * y) := rfl
+  have h11 : jacobian a b c p q x y 1 1 = -(b * y) := by
+    change b * (1 - y - c * x) - b * y = _
+    rw [hy_def]; ring
+  have h00 : jacobian a b c p q x y 0 0 = x * ((1 + p - 2 * x) / (1 + q * y)) := by
+    change (1 - x) * (x - p) / (1 + q * y) - a * y + x * ((1 + p - 2 * x) / (1 + q * y)) = _
+    rw [hrel, mul_div_cancel_right₀ _ hd]
+    ring
+  rw [Matrix.det_fin_two, h00, h01, h10, h11]
+  unfold quadA quadB
+  field_simp
+  rw [hy_def]
+  ring
+
+-- Continuity of the two roots in `c` where `A₁ ≠ 0`.
+private theorem continuousAt_rootLow_c (a p q c₀ : ℝ) (hA : quadA a c₀ q ≠ 0) :
+    ContinuousAt (fun c => rootLow a c p q) c₀ := by
+  have h1 : ContinuousAt (fun c => -quadB a c p q - √(disc a c p q)) c₀ := by
+    simp only [quadB, disc, discrim, quadA, quadC]; fun_prop
+  have h2 : ContinuousAt (fun c => 2 * quadA a c q) c₀ := by unfold quadA; fun_prop
+  exact h1.div h2 (mul_ne_zero two_ne_zero hA)
+
+private theorem continuousAt_rootHigh_c (a p q c₀ : ℝ) (hA : quadA a c₀ q ≠ 0) :
+    ContinuousAt (fun c => rootHigh a c p q) c₀ := by
+  have h1 : ContinuousAt (fun c => -quadB a c p q + √(disc a c p q)) c₀ := by
+    simp only [quadB, disc, discrim, quadA, quadC]; fun_prop
+  have h2 : ContinuousAt (fun c => 2 * quadA a c q) c₀ := by unfold quadA; fun_prop
+  exact h1.div h2 (mul_ne_zero two_ne_zero hA)
+
+-- The roots at `c = 1`.
+private theorem roots_c_one (ha : 0 < a) (hq : 0 < q) :
+    (a + p < 1 → rootHigh a 1 p q = 1 ∧ rootLow a 1 p q = (a + a * q + p) / (a * q + 1)) ∧
+    (1 < a + p → rootLow a 1 p q = 1 ∧ rootHigh a 1 p q = (a + a * q + p) / (a * q + 1)) := by
+  have hden : 0 < a * q + 1 := by positivity
+  constructor
+  · intro h
+    have hs : √(disc a 1 p q) = 1 - a - p := by rw [disc_c_one, Real.sqrt_sq (by linarith)]
+    unfold rootHigh rootLow
+    rw [hs]
+    unfold quadA quadB
+    constructor <;> field_simp <;> ring
+  · intro h
+    have hs : √(disc a 1 p q) = a + p - 1 := by
+      rw [disc_c_one, show (1 - a - p) ^ 2 = (a + p - 1) ^ 2 by ring, Real.sqrt_sq (by linarith)]
+    unfold rootHigh rootLow
+    rw [hs]
+    unfold quadA quadB
+    constructor <;> field_simp <;> ring
+
+-- Near `E₁ = (1, 0)` the equilibria are `E₁` and the root `X` of the quadratic on the nullcline,
+-- when the other root `Z` stays away from `1`.
+private theorem equilibria_near_one {c X Z r : ℝ} (hb : 0 < b) (hp : 0 < p) (hq : 0 < q)
+    (hA : 0 < quadA a c q)
+    (hfac : ∀ t, quadA a c q * t ^ 2 + quadB a c p q * t + quadC a p q =
+      quadA a c q * (t - X) * (t - Z))
+    (hr1 : r ≤ (1 - p) / 2) (hr4 : r ≤ 1 / (2 * q)) (hd : 1 + q * (1 - c * X) ≠ 0)
+    (hZ : ∀ t, |t - 1| < r → t ≠ Z) (z : ℝ × ℝ) (hz : dist z (1, 0) < r) :
+    xDot a p q z.1 z.2 = 0 ∧ yDot b c z.1 z.2 = 0 ↔ z = (1, 0) ∨ z = (X, 1 - c * X) := by
+  obtain ⟨zx, zy⟩ := z
+  obtain ⟨hzx, hzy⟩ : |zx - 1| < r ∧ |zy| < r := by
+    simpa [Prod.dist_eq, Real.dist_eq, max_lt_iff] using hz
+  simp only
+  have hzx' := abs_lt.1 hzx
+  have hzxp : p < zx := by linarith
+  have hqy : 0 < 1 + q * zy := by
+    have h1 : q * |zy| < 1 / 2 := by
+      calc q * |zy| < q * r := mul_lt_mul_of_pos_left hzy hq
+        _ ≤ q * (1 / (2 * q)) := mul_le_mul_of_nonneg_left hr4 hq.le
+        _ = 1 / 2 := by field_simp
+    have h2 := neg_abs_le zy
+    have h3 : -(q * |zy|) ≤ q * zy := by nlinarith
+    linarith
+  constructor
+  · rintro ⟨hfx, hfy⟩
+    unfold yDot at hfy
+    rcases mul_eq_zero.1 hfy with h0 | h0
+    · -- `y = 0`
+      have hzy0 : zy = 0 := by
+        rcases mul_eq_zero.1 h0 with h | h
+        · exact absurd h hb.ne'
+        · exact h
+      subst hzy0
+      unfold xDot at hfx
+      simp only [mul_zero, add_zero, div_one, sub_zero] at hfx
+      left
+      have hx0 : zx ≠ 0 := ne_of_gt (by linarith)
+      have hxp : zx - p ≠ 0 := ne_of_gt (by linarith)
+      have : 1 - zx = 0 := by
+        rcases mul_eq_zero.1 hfx with h | h
+        · exact absurd h hx0
+        · rcases mul_eq_zero.1 h with h | h
+          · exact h
+          · exact absurd h hxp
+      simp only [Prod.mk.injEq, and_true]
+      linarith
+    · -- `y = 1 - c x`
+      right
+      have hzy1 : zy = 1 - c * zx := by linarith
+      subst hzy1
+      rw [xDot_nullcline a c p q zx hqy.ne'] at hfx
+      have hq0 : quadA a c q * zx ^ 2 + quadB a c p q * zx + quadC a p q = 0 := by
+        rcases div_eq_zero_iff.1 hfx with h | h
+        · rcases mul_eq_zero.1 h with h | h
+          · linarith
+          · exact h
+        · exact absurd h hqy.ne'
+      rw [hfac] at hq0
+      have hzX : zx - X = 0 := by
+        rcases mul_eq_zero.1 hq0 with h | h
+        · rcases mul_eq_zero.1 h with h | h
+          · exact absurd h hA.ne'
+          · exact h
+        · exact absurd (sub_eq_zero.1 h) (hZ zx hzx)
+      have : zx = X := by linarith
+      subst this
+      rfl
+  · rintro (h | h)
+    · rw [Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl⟩ := h
+      unfold xDot yDot
+      simp
+    · rw [Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl⟩ := h
+      have hroot : quadA a c q * zx ^ 2 + quadB a c p q * zx + quadC a p q = 0 := by
+        rw [hfac]; ring
+      refine ⟨?_, ?_⟩
+      · rw [xDot_nullcline a c p q zx hd, hroot]; ring
+      · unfold yDot; ring
+
+-- The sign identities along the branch: with `Y = 1 - c X`,
+-- `Y A (1/c - Z) = (1 - c) (1/c - p)`.
+private theorem branch_identity {c X Z : ℝ} (hc : c ≠ 0)
+    (hfac : ∀ t, quadA a c q * t ^ 2 + quadB a c p q * t + quadC a p q =
+      quadA a c q * (t - X) * (t - Z)) :
+    (1 - c * X) * quadA a c q * (1 / c - Z) = (1 - c) * (1 / c - p) := by
+  have hinv := quad_inv a c p q hc
+  rw [hfac] at hinv
+  have hc1 : c * (1 / c) = 1 := mul_one_div_cancel hc
+  linear_combination c * hinv - (quadA a c q * (1 / c - Z) - (1 / c - p)) * hc1
+
+/-- The transcritical bifurcation at `E₁` as `c` crosses `1`, for `a + p ≠ 1`. -/
+private theorem transcritical (ha : 0 < a) (hb : 0 < b) (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
+    (hap : a + p ≠ 1) :
+    ∃ δ > 0, ∃ r > 0, ∃ E : ℝ → ℝ × ℝ, E 1 = (1, 0) ∧ ContinuousAt E 1 ∧
+      ∀ c, |c - 1| < δ →
+        (∀ z : ℝ × ℝ, dist z (1, 0) < r →
+          (xDot a p q z.1 z.2 = 0 ∧ yDot b c z.1 z.2 = 0 ↔ z = (1, 0) ∨ z = E c)) ∧
+        (0 < (E c).2 ↔ 0 < (1 - c) * (1 - a - p)) ∧
+        ((E c).2 < 0 ↔ (1 - c) * (1 - a - p) < 0) ∧
+        (c < 1 → linearType (jacobian a b c p q 1 0).trace (jacobian a b c p q 1 0).det = .saddle ∧
+          linearType (jacobian a b c p q (E c).1 (E c).2).trace
+            (jacobian a b c p q (E c).1 (E c).2).det = .stableNode) ∧
+        (1 < c → linearType (jacobian a b c p q 1 0).trace
+            (jacobian a b c p q 1 0).det = .stableNode ∧
+          linearType (jacobian a b c p q (E c).1 (E c).2).trace
+            (jacobian a b c p q (E c).1 (E c).2).det = .saddle) := by
+  set s := 1 - a - p with hs_def
+  have hs0 : s ≠ 0 := by intro h; apply hap; linarith
+  set r₀ := (a + a * q + p) / (a * q + 1) with hr₀
+  have hden : 0 < a * q + 1 := by positivity
+  have h1r₀ : 1 - r₀ = s / (a * q + 1) := by rw [hr₀, hs_def]; field_simp; ring
+  have hsr₀ : 0 < s * (1 - r₀) := by
+    rw [h1r₀, ← mul_div_assoc]
+    exact div_pos (mul_self_pos.2 hs0) hden
+  have hr₀ne : 0 < |1 - r₀| := abs_pos.2 (by intro h; rw [h, mul_zero] at hsr₀; exact hsr₀.false)
+  -- the branch through `E₁` and the other root
+  obtain ⟨X, Z, hXc, hZc, hX1, hZ1, hXZ⟩ : ∃ X Z : ℝ → ℝ, ContinuousAt X 1 ∧ ContinuousAt Z 1 ∧
+      X 1 = 1 ∧ Z 1 = r₀ ∧ ∀ c, (X c = rootLow a c p q ∧ Z c = rootHigh a c p q) ∨
+        (X c = rootHigh a c p q ∧ Z c = rootLow a c p q) := by
+    have hA1 : quadA a 1 q ≠ 0 := (quadA_pos ha hq 1).ne'
+    by_cases h : a + p < 1
+    · obtain ⟨h1, h2⟩ := (roots_c_one (p := p) ha hq).1 h
+      exact ⟨fun c => rootHigh a c p q, fun c => rootLow a c p q,
+        continuousAt_rootHigh_c a p q 1 hA1, continuousAt_rootLow_c a p q 1 hA1, h1, h2,
+        fun c => Or.inr ⟨rfl, rfl⟩⟩
+    · have h' : 1 < a + p := lt_of_le_of_ne (not_lt.1 h) (Ne.symm hap)
+      obtain ⟨h1, h2⟩ := (roots_c_one (p := p) ha hq).2 h'
+      exact ⟨fun c => rootLow a c p q, fun c => rootHigh a c p q,
+        continuousAt_rootLow_c a p q 1 hA1, continuousAt_rootHigh_c a p q 1 hA1, h1, h2,
+        fun c => Or.inl ⟨rfl, rfl⟩⟩
+  have hsum : ∀ c, quadA a c q * (X c + Z c) = -quadB a c p q := by
+    intro c
+    rcases hXZ c with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · rw [h1, h2]; exact rootLow_add_rootHigh ha hq
+    · rw [h1, h2, add_comm]; exact rootLow_add_rootHigh ha hq
+  have hfac : ∀ c, 0 ≤ disc a c p q → ∀ t,
+      quadA a c q * t ^ 2 + quadB a c p q * t + quadC a p q =
+        quadA a c q * (t - X c) * (t - Z c) := by
+    intro c hΔ t
+    rw [quad_eq_mul ha hq hΔ]
+    rcases hXZ c with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · rw [h1, h2]
+    · rw [h1, h2]; ring
+  -- trace and determinant along the branch
+  set T : ℝ → ℝ := fun c => (jacobian a b c p q (X c) (1 - c * X c)).trace with hT_def
+  set D : ℝ → ℝ := fun c => (jacobian a b c p q (X c) (1 - c * X c)).det with hD_def
+  have hd1 : 1 + q * (1 - 1 * X 1) ≠ 0 := by rw [hX1]; norm_num
+  have hTc : ContinuousAt T 1 := by
+    simp only [hT_def, jacobian, Matrix.trace_fin_two_of]
+    fun_prop (disch := exact hd1)
+  have hDc : ContinuousAt D 1 := by
+    simp only [hD_def, jacobian, Matrix.det_fin_two_of]
+    have hd2 : (1 + q * (1 - 1 * X 1)) ^ 2 ≠ 0 := pow_ne_zero 2 hd1
+    fun_prop (disch := assumption)
+  have hT1 : T 1 = p - 1 := by
+    simp only [hT_def, hX1, one_mul, sub_self]
+    rw [jacobian_one_zero, Matrix.trace_fin_two_of]; ring
+  have hD1 : D 1 = 0 := by
+    simp only [hD_def, hX1, one_mul, sub_self]
+    rw [jacobian_one_zero, Matrix.det_fin_two_of]; ring
+  -- eventual properties near `c = 1`
+  have hΔc : ContinuousAt (fun c => disc a c p q) 1 := by
+    simp only [disc, discrim, quadA, quadB, quadC]; fun_prop
+  have hΔ1 : 0 < disc a 1 p q := by rw [disc_c_one]; positivity
+  have ev1 : ∀ᶠ c in 𝓝 (1 : ℝ), 0 < disc a c p q := hΔc.eventually (lt_mem_nhds hΔ1)
+  have ev2 : ∀ᶠ c in 𝓝 (1 : ℝ), 0 < c := lt_mem_nhds one_pos
+  have ev3 : ∀ᶠ c in 𝓝 (1 : ℝ), |Z c - r₀| < |1 - r₀| / 4 := by
+    have : Tendsto (fun c => |Z c - r₀|) (𝓝 1) (𝓝 0) := by
+      have := (hZc.sub (continuousAt_const : ContinuousAt (fun _ : ℝ => r₀) 1)).abs.tendsto
+      simpa [hZ1] using this
+    exact this.eventually (Iio_mem_nhds (by positivity))
+  have ev4 : ∀ᶠ c in 𝓝 (1 : ℝ), 0 < s * (1 / c - Z c) := by
+    have hc : ContinuousAt (fun c => s * (1 / c - Z c)) 1 :=
+      continuousAt_const.mul ((continuousAt_const.div continuousAt_id one_ne_zero).sub hZc)
+    exact hc.eventually (lt_mem_nhds (show 0 < s * (1 / (1 : ℝ) - Z 1) by
+      rw [hZ1, div_one]; exact hsr₀))
+  have ev5 : ∀ᶠ c in 𝓝 (1 : ℝ), 0 < s * (X c - Z c) := by
+    have hc : ContinuousAt (fun c => s * (X c - Z c)) 1 := continuousAt_const.mul (hXc.sub hZc)
+    exact hc.eventually (lt_mem_nhds (show 0 < s * (X 1 - Z 1) by rw [hX1, hZ1]; exact hsr₀))
+  have ev6 : ∀ᶠ c in 𝓝 (1 : ℝ), 0 < 1 / c - p := by
+    have hc : ContinuousAt (fun c : ℝ => 1 / c - p) 1 :=
+      (continuousAt_const.div continuousAt_id one_ne_zero).sub continuousAt_const
+    exact hc.eventually (lt_mem_nhds (show 0 < 1 / (1 : ℝ) - p by rw [div_one]; linarith))
+  have ev7 : ∀ᶠ c in 𝓝 (1 : ℝ), 0 < X c :=
+    hXc.eventually (lt_mem_nhds (show (0 : ℝ) < X 1 by rw [hX1]; norm_num))
+  have ev8 : ∀ᶠ c in 𝓝 (1 : ℝ), 0 < 1 + q * (1 - c * X c) := by
+    have hc : ContinuousAt (fun c => 1 + q * (1 - c * X c)) 1 :=
+      continuousAt_const.add (continuousAt_const.mul (continuousAt_const.sub
+        (continuousAt_id.mul hXc)))
+    exact hc.eventually (lt_mem_nhds (show (0 : ℝ) < 1 + q * (1 - 1 * X 1) by
+      rw [hX1]; norm_num))
+  have ev9 : ∀ᶠ c in 𝓝 (1 : ℝ), T c < 0 :=
+    hTc.eventually (gt_mem_nhds (show T 1 < 0 by rw [hT1]; linarith))
+  have ev10 : ∀ᶠ c in 𝓝 (1 : ℝ), 4 * D c < T c ^ 2 := by
+    have hc : ContinuousAt (fun c => T c ^ 2 - 4 * D c) 1 := (hTc.pow 2).sub (hDc.const_mul 4)
+    have h1 : 0 < T 1 ^ 2 - 4 * D 1 := by rw [hT1, hD1]; nlinarith
+    filter_upwards [hc.eventually (lt_mem_nhds h1)] with c hc'
+    linarith
+  obtain ⟨δ, hδ, hδP⟩ := Metric.eventually_nhds_iff.1
+    (ev1.and (ev2.and (ev3.and (ev4.and (ev5.and (ev6.and (ev7.and (ev8.and (ev9.and ev10)))))))))
+  -- the radius around `E₁`
+  set r := min (min ((1 - p) / 2) (1 / 2)) (min (|1 - r₀| / 4) (1 / (2 * q))) with hr_def
+  have hr : 0 < r := by
+    have : 0 < 1 - p := by linarith
+    positivity
+  have hr1 : r ≤ (1 - p) / 2 := le_trans (min_le_left _ _) (min_le_left _ _)
+  have hr3 : r ≤ |1 - r₀| / 4 := le_trans (min_le_right _ _) (min_le_left _ _)
+  have hr4 : r ≤ 1 / (2 * q) := le_trans (min_le_right _ _) (min_le_right _ _)
+  refine ⟨δ, hδ, r, hr, fun c => (X c, 1 - c * X c), by simp [hX1],
+    hXc.prodMk (continuousAt_const.sub (continuousAt_id.mul hXc)), ?_⟩
+  intro c hc
+  obtain ⟨hP1, hP2, hP3, hP4, hP5, hP6, hP7, hP8, hP9, hP10⟩ := hδP (by rwa [Real.dist_eq])
+  have hA := quadA_pos ha hq c
+  have hYid := branch_identity hP2.ne' (hfac c hP1.le)
+  have hpos : 0 < quadA a c q * (s * (1 / c - Z c)) := mul_pos hA hP4
+  have key : (1 - c * X c) * (quadA a c q * (s * (1 / c - Z c))) = (1 - c) * s * (1 / c - p) := by
+    linear_combination s * hYid
+  -- `D c (1 + q Y) = b X A (Y (X - Z))`
+  have hDid : D c * (1 + q * (1 - c * X c)) =
+      (b * X c * quadA a c q) * ((1 - c * X c) * (X c - Z c)) := by
+    have hroot : quadA a c q * X c ^ 2 + quadB a c p q * X c + quadC a p q = 0 := by
+      rw [hfac c hP1.le]; ring
+    have hdet := det_jacobian_root (b := b) hP8.ne' hroot
+    have h2 : 2 * quadA a c q * X c + quadB a c p q = quadA a c q * (X c - Z c) := by
+      linear_combination hsum c
+    simp only [hD_def]
+    rw [hdet, h2, div_mul_cancel₀ _ hP8.ne']
+    ring
+  have hYXZ : (1 - c * X c) * (X c - Z c) * (quadA a c q * (s * (1 / c - Z c))) =
+      (1 - c) * (1 / c - p) * (s * (X c - Z c)) := by
+    linear_combination (s * (X c - Z c)) * hYid
+  have hbXA : 0 < b * X c * quadA a c q := by positivity
+  have hE1 := linearType_triangular (p - 1) (-a) (b * (1 - c))
+  rw [← jacobian_one_zero a b c p q] at hE1
+  refine ⟨equilibria_near_one hb hp hq hA (hfac c hP1.le) hr1 hr4 hP8.ne' (fun t ht hZt => ?_),
+    ?_, ?_, fun hc1 => ?_, fun hc1 => ?_⟩
+  · -- the other root is far from `1`
+    rw [hZt] at ht
+    have h1 := abs_sub_le (1 : ℝ) (Z c) r₀
+    rw [abs_sub_comm (1 : ℝ) (Z c)] at h1
+    linarith
+  · change 0 < 1 - c * X c ↔ 0 < (1 - c) * s
+    constructor
+    · intro hY0
+      have := mul_pos hY0 hpos
+      rw [key] at this
+      exact pos_of_mul_pos_left this hP6.le
+    · intro h
+      have : 0 < (1 - c) * s * (1 / c - p) := mul_pos h hP6
+      rw [← key] at this
+      exact pos_of_mul_pos_left this hpos.le
+  · change 1 - c * X c < 0 ↔ (1 - c) * s < 0
+    constructor
+    · intro hY0
+      have := mul_neg_of_neg_of_pos hY0 hpos
+      rw [key] at this
+      exact neg_of_mul_neg_left this hP6.le
+    · intro h
+      have : (1 - c) * s * (1 / c - p) < 0 := mul_neg_of_neg_of_pos h hP6
+      rw [← key] at this
+      exact neg_of_mul_neg_left this hpos.le
+  · -- `c < 1`
+    refine ⟨hE1.2.2.1 (mul_neg_of_neg_of_pos (by linarith) (mul_pos hb (by linarith))), ?_⟩
+    change linearType (T c) (D c) = .stableNode
+    have h1 : 0 < (1 - c * X c) * (X c - Z c) := by
+      have : 0 < (1 - c) * (1 / c - p) * (s * (X c - Z c)) :=
+        mul_pos (mul_pos (by linarith) hP6) hP5
+      rw [← hYXZ] at this
+      exact pos_of_mul_pos_left this hpos.le
+    have h2 : 0 < D c := by
+      have := mul_pos hbXA h1
+      rw [← hDid] at this
+      exact pos_of_mul_pos_left this hP8.le
+    exact linearType_eq_stableNode_iff.2 ⟨h2, hP9, hP10.le⟩
+  · -- `1 < c`
+    refine ⟨hE1.1 (by linarith) (mul_neg_of_pos_of_neg hb (by linarith)), ?_⟩
+    change linearType (T c) (D c) = .saddle
+    have h1 : (1 - c * X c) * (X c - Z c) < 0 := by
+      have : (1 - c) * (1 / c - p) * (s * (X c - Z c)) < 0 :=
+        mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by linarith) hP6) hP5
+      rw [← hYXZ] at this
+      exact neg_of_mul_neg_left this hpos.le
+    have h2 : D c < 0 := by
+      have := mul_neg_of_pos_of_neg hbXA h1
+      rw [← hDid] at this
+      exact neg_of_mul_neg_left this hP8.le
+    exact linearType_eq_saddle_iff.2 h2
+
+end Transcritical
+
 /-! ### Basic properties of forward solutions -/
 
 section Dynamics
