@@ -32,8 +32,6 @@ public import CSLibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesEqualLate
 
 namespace MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesEqualLateness
 
-open RobotFlowShopThreeMachinesEqualReleaseMakespan (IsEqualRobotSchedule)
-
 /-!
 # ROBOT FLOW SHOP, EQUAL PROCESSING TIMES, MAXIMUM LATENESS `F3;R1|p_ij=p;t_ik|L_max`
 

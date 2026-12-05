@@ -31,8 +31,6 @@ public import CSLibExt.Complexity.NPComplete.TwoProcessorUnitNoWaitJobShopChains
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitNoWaitJobShopChainsCompletionTime
 
-open JobShopScheduling (JobShopSchedulingInstance taskLength taskProcessor)
-
 /-!
 # TWO-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME WITH CHAINS is NP-complete
 

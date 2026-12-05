@@ -27,9 +27,6 @@ public import CSLibExt.Complexity.NPComplete.SerialBatchingWeightedLateJobsDefs
 
 namespace MetaMathlibExt.Complexity.NPComplete.SerialBatchingWeightedLateJobs
 
-open SerialBatchingWeightedCompletion
-  (SerialBatchingWeightedCompletionInstance numJobs IsBatchSchedule completion weight)
-
 /-!
 # SERIAL-BATCHING WEIGHTED NUMBER OF LATE JOBS (1|s-batch|Σw_iU_i) is NP-complete
 

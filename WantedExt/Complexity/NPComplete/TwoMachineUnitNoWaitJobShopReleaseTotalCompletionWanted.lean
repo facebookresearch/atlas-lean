@@ -29,8 +29,6 @@ public import CSLibExt.Complexity.NPComplete.TwoMachineUnitNoWaitJobShopReleaseT
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoMachineUnitNoWaitJobShopReleaseTotalCompletion
 
-open JobShopScheduling (Task taskLength taskProcessor)
-
 /-!
 # NO-WAIT UNIT-TIME TWO-MACHINE JOB SHOP (J2|p_ij = 1; r_i; no-wait|ΣC_i) is NP-complete
 

@@ -29,10 +29,6 @@ public import CSLibExt.Complexity.NPComplete.SequencingWithDeadlinesAndChangeove
 
 namespace MetaMathlibExt.Complexity.NPComplete.SequencingWithDeadlinesAndChangeoverCosts
 
-open MetaMathlibExt.Complexity.NPComplete.SequencingWithDeadlinesAndSetUpTimes
-  (SequencingWithDeadlinesAndSetUpTimesInstance Task taskLength deadline compiler
-    IsOneProcessorSchedule)
-
 /-!
 # SEQUENCING WITH DEADLINES AND CHANGEOVER COSTS is NP-complete
 

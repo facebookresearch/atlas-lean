@@ -6,8 +6,31 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.TimetableDesignDefs
+
+/-!
 # TIMETABLE DESIGN with three work periods: definitions
+
+INSTANCE: a set `H` of three "work periods", a set `C` of "craftsmen", a set `T` of "tasks",
+a subset `A(c) ⊆ H` of "available hours" for each craftsman `c ∈ C`, `A(t) = H` for each task
+`t ∈ T`, and, for each pair `(c, t) ∈ C × T`, a number `R(c, t) ∈ {0, 1}` of "required work
+periods". QUESTION: is there a timetable `f : C × T × H → {0, 1}` satisfying conditions
+(1)-(4) of TIMETABLE DESIGN?
+
+This is the restriction of TIMETABLE DESIGN
+(`WantedExt.Complexity.NPComplete.TimetableDesignWanted`) to instances with `|H| = 3`, every
+task available in every period, and every requirement in `{0, 1}`. The instance type, its
+`WellFormed` and `TimetableDesignFeasible` are reused unchanged; the restriction is added to
+well-formedness. `A(t) = H` says that every period `h < |H|` occurs in the list `A(t)`
+(`WellFormed` already puts every listed hour in `H`).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,11 +41,6 @@ S. Even, A. Itai, and A. Shamir, "On the complexity of timetable and
 multicommodity flow problems", SIAM Journal on Computing 5 (1976), 691-703,
 doi:10.1137/0205048 (the reference Garey and Johnson give for [SS19]).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.TimetableDesignDefs
 
 @[expose] public section
 

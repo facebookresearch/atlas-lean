@@ -28,8 +28,6 @@ public import CSLibExt.Complexity.NPComplete.ThreeProcessorJobShopTwoTasksDefs
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeProcessorJobShopTwoTasks
 
-open MetaMathlibExt.Complexity.NPComplete.JobShopScheduling
-
 /-!
 # THREE-PROCESSOR JOB-SHOP SCHEDULING with at most two tasks per job is NP-complete
 

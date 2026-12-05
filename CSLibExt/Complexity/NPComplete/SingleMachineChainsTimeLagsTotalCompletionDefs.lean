@@ -6,8 +6,27 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # SINGLE-MACHINE CHAINS WITH CONSTANT TIME LAGS AND TOTAL COMPLETION TIME: definitions
+
+INSTANCE: a single machine that processes at most one job at a time; jobs with processing times
+`pⱼ ∈ ℤ₀⁺`, partitioned into chains (each job has at most one immediate predecessor and at most
+one immediate successor); a time lag `l ∈ ℤ₀⁺`; and a bound `K ∈ ℤ₀⁺`. Whenever job `i` is the
+immediate predecessor of job `j` in a chain, `j` may start only `l` time units after `i` is
+finished: `Sⱼ ≥ Cᵢ + l` (a positive finish-start time lag). QUESTION: is there a feasible
+schedule whose total completion time `Σⱼ Cⱼ` is at most `K`?
+
+This is the decision version of `1|chains(l)|ΣCᵢ`. The chains are listed, each as the list of
+processing times of its jobs in chain order; a chain of one job is an unconstrained job.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker and S. Knust, "Complexity results for single-machine problems with positive
@@ -16,10 +35,6 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 (online tables), class "Single machine problems with non-negative time-lags" (lists
 `1|chains(l)|ΣCᵢ` as minimal strongly NP-hard, citing Brucker and Knust (1999)).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

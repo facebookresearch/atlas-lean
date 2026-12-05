@@ -31,9 +31,6 @@ public import CSLibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedL
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedLateJobs
 
-open TwoMachineSingleServerUnitWeightedTardiness
-  (TwoMachineSingleServerUnitInstance IsSingleServerSchedule)
-
 /-!
 # TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, weighted number of late jobs
 

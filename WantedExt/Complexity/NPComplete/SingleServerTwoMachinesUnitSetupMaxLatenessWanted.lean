@@ -29,9 +29,6 @@ public import CSLibExt.Complexity.NPComplete.SingleServerTwoMachinesUnitSetupMax
 
 namespace MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesUnitSetupMaxLateness
 
-open MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespan
-  (IsSingleServerSchedule)
-
 /-!
 # TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, maximum lateness, is NP-complete
 

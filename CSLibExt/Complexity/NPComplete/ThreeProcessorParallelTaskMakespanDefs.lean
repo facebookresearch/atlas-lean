@@ -6,8 +6,42 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+/-!
 # THREE-PROCESSOR PARALLEL TASK SCHEDULING `P3|size_i|Cmax`: definitions
+
+INSTANCE: three identical processors, each executing at most one task at a time; `n` tasks, task
+`i` with a processing time `pᵢ ∈ ℤ⁺` and a size `sizeᵢ ∈ {1, 2, 3}` (the task uses `sizeᵢ`
+processors, any of them, simultaneously during its whole uninterrupted processing); and an
+integer `K`. QUESTION: is there a schedule with makespan `maxᵢ Cᵢ ≤ K`, where `Cᵢ` is the
+completion time of task `i`?
+
+With every `sizeᵢ = 1` the problem is `P3||C_max`, MULTIPROCESSOR SCHEDULING ([SS8]) with
+`m = 3`, which is NP-complete: [SS8] is NP-complete for `m = 2`, and adding one task of length `K`
+reduces `m = 2` to `m = 3`. The problem is therefore NP-complete in the ordinary sense; Du and
+Leung solve it in pseudo-polynomial time for two and three processors and prove it NP-hard in
+the strong sense for five processors, and the Brucker-Knust classification lists
+`P3|size_i|C_max` as maximal pseudo-polynomially solvable.
+
+Tasks are listed one per entry as `(pᵢ, sizeᵢ)`; tasks are `Fin n`. As in
+`WantedExt.Complexity.NPComplete.TwoProcessorTaskSizeReleaseDatesWanted` (two processors, with
+release dates), a schedule is given by start times and processors are not named: start times
+admit an assignment of processors, each task keeping its processors throughout its processing,
+exactly when at every time the sizes of the running tasks sum to at most `3` (replacing each task
+by `sizeᵢ` copies of its interval gives an interval graph, whose chromatic number is its largest
+clique). Start times are natural numbers, since the data are integers. The bound `K` is a natural
+number (a negative `K` gives only no-instances), and the `n` start times, each at most `K`, form
+a certificate of polynomial size (the running set changes only at the `2n` start and completion
+times). Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,11 +53,6 @@ three processors);
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Section 11.4 (tasks of type
 `sizeᵢ`).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 @[expose] public section
 

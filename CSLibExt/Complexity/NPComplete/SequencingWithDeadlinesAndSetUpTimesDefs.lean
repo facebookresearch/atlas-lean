@@ -6,8 +6,32 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Logic.Function.Defs
+
+/-!
 # SEQUENCING WITH DEADLINES AND SET-UP TIMES: definitions
+
+INSTANCE: a set `C` of "compilers", a set `T` of tasks, for each `t ∈ T` a length
+`l(t) ∈ ℤ⁺`, a deadline `d(t) ∈ ℤ⁺` and a compiler `k(t) ∈ C`, and for each `c ∈ C` a
+"set-up time" `l(c) ∈ ℤ₀⁺`. QUESTION: is there a one-processor schedule `σ` for `T` that meets
+all the task deadlines and that satisfies the additional constraint that, whenever two tasks
+`t` and `t'` with `σ(t) < σ(t')` are scheduled "consecutively" (no other task `t''` has
+`σ(t) < σ(t'') < σ(t')`) and have different compilers (`k(t) ≠ k(t')`), then
+`σ(t') ≥ σ(t) + l(t) + l(k(t'))`?
+
+A one-processor schedule (Garey and Johnson, [SS1]) is a one-to-one function `σ : T → ℤ₀⁺`
+with `σ(t) > σ(t')` implying `σ(t) ≥ σ(t') + l(t')`; it meets the deadlines when
+`σ(t) + l(t) ≤ d(t)` for every task. The compilers are `0, …, |C| - 1`, one per listed set-up
+time, and the tasks are `Fin n`, one per listed triple `(l(t), d(t), k(t))`. Binary encoding
+of all numbers (Garey and Johnson record that strong NP-completeness is open).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,11 +40,6 @@ AND SET-UP TIMES;
 J. Bruno and P. Downey, "Complexity of task sequencing with deadlines, set-up times and
 changeover costs", SIAM Journal on Computing 7 (1978), 393-404, doi:10.1137/0207031.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Function.Defs
 
 @[expose] public section
 

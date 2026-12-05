@@ -30,8 +30,6 @@ public import CSLibExt.Complexity.NPComplete.ThreeProcessorEqualLengthJobShopDef
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeProcessorEqualLengthJobShop
 
-open MetaMathlibExt.Complexity.NPComplete.JobShopScheduling
-
 /-!
 # THREE-PROCESSOR JOB-SHOP SCHEDULING with equal task lengths is NP-complete
 

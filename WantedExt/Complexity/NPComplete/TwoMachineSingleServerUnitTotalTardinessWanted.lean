@@ -30,8 +30,6 @@ public import CSLibExt.Complexity.NPComplete.TwoMachineSingleServerUnitTotalTard
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoMachineSingleServerUnitTotalTardiness
 
-open TwoMachineSingleServerUnitWeightedTardiness (IsSingleServerSchedule)
-
 /-!
 # TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, total tardiness
 

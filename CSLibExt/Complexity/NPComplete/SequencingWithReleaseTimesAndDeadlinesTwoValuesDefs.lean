@@ -6,8 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Finset.Card
+public import CSLibExt.Complexity.NPComplete.ReleaseDeadlinesSchedulingDefs
+
+/-!
 # SEQUENCING WITH RELEASE TIMES AND DEADLINES with two release times and two deadlines: definitions
+
+NP-complete
+
+INSTANCE: a set `T` of tasks and, for each task `t ∈ T`, a length `l(t) ∈ ℤ⁺`, a release time
+`r(t) ∈ ℤ₀⁺`, and a deadline `d(t) ∈ ℤ⁺`, where `r(t)` takes at most two distinct values and
+`d(t)` takes at most two distinct values over `T`.
+QUESTION: is there a one-processor schedule for `T` that satisfies the release time constraints
+and meets all the deadlines, i.e., a one-to-one function `σ : T → ℤ₀⁺`, with `σ(t) > σ(t')`
+implying `σ(t) ≥ σ(t') + l(t')`, such that, for all `t ∈ T`, `σ(t) ≥ r(t)` and
+`σ(t) + l(t) ≤ d(t)`?
+
+The instance type and the question are those of
+`WantedExt.Complexity.NPComplete.ReleaseDeadlinesSchedulingWanted`
+(`ReleaseDeadlinesScheduling.ReleaseDeadlinesSchedulingInstance`, the list of triples
+`(l(t), r(t), d(t))`, and `ReleaseDeadlinesScheduling.ReleaseDeadlinesSchedulingFeasible`: start
+times with `r(t) ≤ σ(t)`, `σ(t) + l(t) ≤ d(t)`, and for every two tasks one finishing before the
+other starts). Since every length is positive, that non-overlap condition is equivalent to
+Garey and Johnson's: it makes `σ` one-to-one, and `σ(t) > σ(t')` forces
+`σ(t) ≥ σ(t') + l(t')`. The positivity of lengths and deadlines and the bound on the number of
+distinct release times and deadlines are the conditions of `WellFormed`. The problem is
+NP-complete in the ordinary sense; numbers use the binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,12 +49,6 @@ when each [of `r(t)` and `d(t)`] can take on only two values" (no citation is gi
 Theorem 3.8, pp. 70-71, whose transformation from PARTITION to SEQUENCING WITHIN INTERVALS uses
 only the release times `0` and `⌈B/2⌉` and the deadlines `⌈(B+1)/2⌉` and `B + 1`.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Card
-public import CSLibExt.Complexity.NPComplete.ReleaseDeadlinesSchedulingDefs
 
 @[expose] public section
 

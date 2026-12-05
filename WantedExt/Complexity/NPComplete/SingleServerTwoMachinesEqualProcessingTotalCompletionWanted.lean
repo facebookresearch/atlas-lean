@@ -29,9 +29,6 @@ public import CSLibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualProcess
 
 namespace MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualProcessingTotalCompletion
 
-open MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualSetupMakespan
-  (IsSingleServerSchedule)
-
 /-!
 # TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal processing times, total completion time, is
 NP-complete

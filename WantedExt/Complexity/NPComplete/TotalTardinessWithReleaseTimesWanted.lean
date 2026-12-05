@@ -31,8 +31,6 @@ public import CSLibExt.Complexity.NPComplete.TotalTardinessWithReleaseTimesDefs
 
 namespace MetaMathlibExt.Complexity.NPComplete.TotalTardinessWithReleaseTimes
 
-open SequencingToMinimizeWeightedTardiness (IsOneProcessorSchedule)
-
 /-!
 # SEQUENCING TO MINIMIZE TOTAL TARDINESS WITH RELEASE TIMES is NP-complete
 

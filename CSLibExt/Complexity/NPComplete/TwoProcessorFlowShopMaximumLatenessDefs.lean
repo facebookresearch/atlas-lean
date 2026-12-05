@@ -6,8 +6,37 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # TWO-PROCESSOR FLOW-SHOP MAXIMUM LATENESS: definitions
+
+INSTANCE: a set of jobs `J₁, …, Jₙ` in a two-machine flow shop, job `Jⱼ` consisting of an
+operation on machine `M₁` with processing time `pⱼ₁` followed by an operation on machine `M₂`
+with processing time `pⱼ₂`, a due date `dⱼ` for each job, and an integer `y`; all processing
+times and due dates are nonnegative integers. QUESTION: is there a schedule (each machine
+handles at most one job at a time, and the operation of `Jⱼ` on `M₂` starts only after its
+operation on `M₁` is completed) whose maximum lateness `L_max = maxⱼ (Cⱼ - dⱼ)` is at most `y`,
+`Cⱼ` being the completion time of `Jⱼ` on `M₂`?
+
+This is `F2||Lmax` in the notation of Lenstra, Rinnooy Kan, and Brucker (`n|2|F|Lmax`), with the
+optimization problem replaced, as in their paper, by the recognition problem "is there a
+schedule with value `≤ y`". A schedule is given by the starting times `s₁ⱼ`, `s₂ⱼ ∈ ℤ₀⁺` of the
+two operations of job `j`. That each machine handles at most one job at a time is read, as in
+`FlowShopSchedulingWanted`, as non-overlap of the operations of two distinct jobs on the same
+machine (`s + p ≤ s'` or `s' + p' ≤ s`). The bound `y` is an integer, encoded as a pair
+`(y⁺, y⁻)` of naturals representing `y⁺ - y⁻`, as in `ZeroOneILPWanted`; `Cⱼ - dⱼ ≤ y⁺ - y⁻` is
+stated over `ℕ` as `Cⱼ + y⁻ ≤ dⱼ + y⁺`. The flow-shop schedule predicates of
+`FlowShopSchedulingWanted` and `NoWaitFlowShopSchedulingWanted` carry the overall deadline in
+their instance and schedule conditions, so they do not apply to a lateness objective. Jobs are
+`Fin n`. Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. K. Lenstra, A. H. G. Rinnooy Kan, and P. Brucker, "Complexity of machine scheduling
@@ -19,10 +48,6 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 table "Flow-shop problems without preemption" (`F2||Lmax`, minimal NP-hard, credited to Lenstra,
 Rinnooy Kan, and Brucker 1977).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

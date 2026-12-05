@@ -6,8 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
+
+/-!
 # TWO-PROCESSOR NO-WAIT JOB-SHOP TOTAL COMPLETION TIME: definitions
+
+INSTANCE: `m = 2` processors, a set `J` of jobs, each job `j ∈ J` consisting of an ordered
+collection of tasks `t_k[j]`, `1 ≤ k ≤ n_j`, for each such task `t` a length `l(t) ∈ ℤ₀⁺` and a
+processor `p(t) ∈ {1, 2}`, where `p(t_k[j]) ≠ p(t_{k+1}[j])` for all `j ∈ J` and `1 ≤ k < n_j`,
+and a bound `K ∈ ℤ⁺`.
+QUESTION: is there a job-shop schedule for `J` with no wait in process, i.e.
+`σ(t_{k+1}[j]) = σ(t_k[j]) + l(t_k[j])` for all `j ∈ J` and `1 ≤ k < n_j`, such that the sum,
+over all `j ∈ J`, of the completion times `C_j = σ(t_{n_j}[j]) + l(t_{n_j}[j])` is at most `K`?
+
+In the Brucker-Knust notation this is `J2|no-wait|∑ C_i`. It is the no-wait version of
+JOB-SHOP SCHEDULING ([SS18], `JobShopSchedulingDefs`) with `m = 2`, with the overall deadline
+replaced by a bound `K` on the sum of the completion times, as Garey and Johnson do for
+NO-WAIT FLOW-SHOP SCHEDULING in the comment to [SS16]. The instance type,
+`JobShopScheduling.WellFormed`, `JobShopScheduling.Task`, `JobShopScheduling.taskLength` and
+`JobShopScheduling.taskProcessor` are the parent's, unchanged; the last component of the
+instance is the bound `K ∈ ℤ⁺` in place of the deadline `D ∈ ℤ⁺` (following Garey and
+Johnson's convention for such bounds; `K = 0` is excluded by the parent's well-formedness), and
+`WellFormed` adds `m = 2`. The schedule conditions are the parent's (one-processor schedules
+[SS1] and the job order) plus the no-wait equality; the parent's deadline conjunct is replaced
+by the sum bound. Every job has at least one task (parent's well-formedness), so `C_j` is
+determined. Task positions are numbered from `0` below.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 H. Röck, "Some new results in flow shop scheduling", Zeitschrift für Operations Research 28
@@ -22,12 +54,6 @@ NP-Completeness*, W. H. Freeman (1979), problems [SS18] JOB-SHOP SCHEDULING and 
 FLOW-SHOP SCHEDULING (definitions; the comment to [SS16] states the sum bound `K` and the
 no-wait versions of JOB-SHOP SCHEDULING).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
 
 @[expose] public section
 

@@ -31,9 +31,6 @@ public import CSLibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesWeightedL
 
 namespace MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesWeightedLateJobs
 
-open RobotFlowShopThreeMachinesWeightedTardiness
-  (RobotFlowShopThreeMachinesWeightedTardinessInstance IsRobotSchedule)
-
 /-!
 # ROBOT FLOW SHOP, WEIGHTED NUMBER OF LATE JOBS `F3;R1|p_ij=1;t_ik|Σw_iU_i` is NP-complete
 

@@ -6,8 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+/-!
 # SERIAL-BATCHING TOTAL COMPLETION TIME WITH RELEASE DATES (1|s-batch;r_i|ΣC_i): definitions
+
+INSTANCE: jobs `1, …, n` with positive processing times `p_j` and release dates `r_j` (natural
+numbers), a positive setup time `s`, and a positive bound `K`.
+QUESTION: is there a serial-batching schedule on one machine in which no job starts before its
+release date and whose total completion time `∑_j C_j` is at most `K`?
+
+Processing times and the bound are positive, as in the classical problem `1|r_j|ΣC_j` whose
+NP-hardness the Brucker-Knust entry cites (the repository's
+`TotalCompletionTimeWithReleaseTimesWanted` states it with the same conditions); this is the
+positive-processing-time variant, and zero-length jobs are not instances.
+
+Serial batching (Baptiste and Jouglet 2001; Brucker and Knust's class `s-batch`): the jobs are
+partitioned into batches processed one after another on the machine; a constant setup time `s`
+precedes every batch; the length of a batch is the sum of the processing times of its jobs; all
+jobs of a batch start together, when the batch's processing starts, and complete together, when
+it completes. A schedule puts job `j` into batch `b j` and starts the setup of batch `k` at time
+`S k`: batch `k` is set up during `[S k, S k + s)` and processes its jobs during
+`[S k + s, S k + s + p(batch k))`, and a batch with a larger index starts only after every
+nonempty batch with a smaller index has completed. Empty batch indices play no role. The setup
+time is a positive natural number.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`; numbers are in binary encoding.
+Undecodable bitstrings, and bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker and S. Knust, *Complexity results for scheduling problems*, class `s-batch` (serial
@@ -18,11 +48,6 @@ doi:10.1016/S0167-5060(08)70743-X (`1|r_j|ΣC_j` strongly NP-hard); serial-batch
 P. Baptiste and A. Jouglet, RAIRO Operations Research 35(1) (2001), 107-115,
 doi:10.1051/ro:2001105.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 @[expose] public section
 

@@ -6,9 +6,41 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedTardinessDefs
+
+/-!
 # TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal processing times, makespan
 (`P2;S1|p_i=p|C_max`): definitions
+
+INSTANCE: two identical parallel machines, each processing at most one job at a time; a processing
+time `p ∈ ℤ⁺`; jobs `1, …, n`, job `i` with processing time `p_i = p` and a setup time `s_i ∈ ℤ₀⁺`;
+and an integer bound `K`. Each job is processed on one machine, without interruption. Immediately
+before its processing, job `i` must be loaded (set up) on its machine, which takes the setup time
+`s_i`; all setups are done by a single server, which handles at most one job at a time. QUESTION: is
+there a feasible schedule whose makespan `max_i C_i` is at most `K`, where `C_i` is the completion
+time of job `i`?
+
+This is `P2;S1|p_i=p|C_max` in the notation of Brucker et al. and of the Brucker-Knust
+classification. The schedule is `TwoMachineSingleServerUnitWeightedTardiness.IsSingleServerSchedule`
+(`TwoMachineSingleServerUnitWeightedTardinessWanted`, `P2;S1|p_i=1|Σw_iT_i`): each job `i` gets a
+machine `μ(i)` and the start time `t(i)` of its setup; the setup occupies the server during
+`[t(i), t(i) + s_i)`, and job `i` occupies the machine `μ(i)` during its setup and its processing,
+`[t(i), t(i) + s_i + p_i)`, so `C_i = t(i) + s_i + p_i`. Setups of different jobs occupy disjoint
+intervals of the server, and different jobs on the same machine occupy disjoint intervals of that
+machine. Integral start times lose no generality: for fixed job orders on the server and on the
+machines, the earliest start times are integral. Binary encoding of all numbers.
+
+Brucker et al. prove the problem NP-hard, and Brucker and Knust list it as minimal NP-hard in the
+ordinary sense. Membership in NP: the machines and setup start times are a certificate; every setup
+start time is at most `C_i ≤ K`, so the certificate has polynomial size.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
 
 Source:
 P. Brucker, C. Dhaenens-Flipo, S. Knust, S. A. Kravchenko and F. Werner, "Complexity results for
@@ -18,11 +50,6 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 "Parallel machine problems with a single server" (`P2;S1|p_i=p|C_max`, minimal NP-hard in the
 ordinary sense, citing Brucker et al. 2002).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedTardinessDefs
 
 @[expose] public section
 

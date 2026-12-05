@@ -6,8 +6,41 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.TwoProcessorTaskSizeTotalCompletionDefs
+
+/-!
 # TWO-PROCESSOR TASKS, TOTAL WEIGHTED COMPLETION TIME `P2|size_i|Σw_iC_i`: definitions
+
+INSTANCE: two identical processors, each executing at most one task at a time; `n` tasks, task
+`i` with a processing time `p_i ∈ ℤ₀⁺`, a size `size_i ∈ {1, 2}` (the task uses `size_i`
+processors, any of them, simultaneously during its whole uninterrupted processing) and a weight
+`w_i ∈ ℤ₀⁺`; and a bound `K`. QUESTION: is there a schedule with total weighted completion time
+`∑_i w_i C_i ≤ K`, where `C_i` is the completion time of task `i`?
+
+Lee and Cai's abstract: for two processors where some tasks are processed by one processor and
+the others by both processors simultaneously, minimizing the total weighted completion time "is
+NP-complete in the strong sense". The Brucker-Knust tables record `P2|size_i|Σw_iC_i` as minimal
+NP-hard in the strong sense, credited to Lee and Cai.
+
+Encoding. The processors, tasks and bound are a `P2|size_i|ΣC_i` instance
+(`TwoProcessorTaskSizeTotalCompletionWanted`: tasks `(p_i, size_i)` listed one per entry, sizes
+`1` or `2`, and the bound `K`), whose schedules are reused: start times `s` with
+`FitsOnTwoProcessors` (at every time the running tasks have total size at most `2`, which is
+exactly when processors can be assigned; see that module), so `C_i = s_i + p_i`. The weights are
+listed one per task. Natural start times lose no generality: rounding all start times down keeps
+the capacity and does not increase the weighted total. Membership in NP is the certificate
+argument: in a yes-instance every task of positive weight completes by `K`, and the tasks of
+weight `0` can be moved to run one after another from time `K` on, so all start times are at
+most `K + ∑_i p_i` and are checked in polynomial time.
+Binary encoding of all numbers (the problem is NP-hard in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 C.-Y. Lee and X. Cai, "Scheduling one and two-processor tasks on two parallel processors",
@@ -18,11 +51,6 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class `pmpt_nop` (multipr
 parallel processors, without preemption), entry `P2|size_i|Σw_iC_i` (minimal NP-hard in the
 strong sense, citing Lee and Cai 1999).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.TwoProcessorTaskSizeTotalCompletionDefs
 
 @[expose] public section
 

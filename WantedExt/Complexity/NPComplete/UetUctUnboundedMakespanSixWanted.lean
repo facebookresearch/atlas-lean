@@ -26,8 +26,6 @@ public import CSLibExt.Complexity.NPComplete.UetUctUnboundedMakespanSixDefs
 
 namespace MetaMathlibExt.Complexity.NPComplete.UetUctUnboundedMakespanSix
 
-open MetaMathlibExt.Complexity.NPComplete.UetUctScheduling (UetUctSchedulingInstance)
-
 /-!
 # UET-UCT SCHEDULING ON UNBOUNDEDLY MANY PROCESSORS WITH MAKESPAN AT MOST 6 is NP-complete
 

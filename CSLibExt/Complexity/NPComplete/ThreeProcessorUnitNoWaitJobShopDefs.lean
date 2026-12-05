@@ -6,8 +6,37 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ThreeProcessorEqualLengthJobShopDefs
+
+/-!
 # THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP SCHEDULING (J3|p_ij=1;no-wait|Cmax): definitions
+
+INSTANCE: a set `J` of jobs, each job `j ∈ J` consisting of an ordered collection of tasks
+`t_k[j]`, `1 ≤ k ≤ n_j`, each of length `l(t) = 1`, for each task `t` a processor
+`p(t) ∈ {1, 2, 3}`, where `p(t_k[j]) ≠ p(t_{k+1}[j])` for all `j ∈ J` and `1 ≤ k < n_j`, and a
+deadline `D ∈ ℤ⁺`. QUESTION: is there a no-wait job-shop schedule for `J` on the `m = 3`
+processors that meets the overall deadline `D`, i.e. a job-shop schedule in which
+`σ(t_{k+1}[j]) = σ(t_k[j]) + l(t_k[j])` for all `j ∈ J` and `1 ≤ k < n_j` (each task of a job
+starts exactly when the previous one finishes) and whose makespan `max_j C_j` is at most `D`?
+
+This is `J3|p_ij=1;no-wait|C_max` in the Brucker-Knust classification. The instance type
+`JobShopScheduling.JobShopSchedulingInstance`, its tasks, lengths and processors, and the
+well-formedness of THREE-PROCESSOR JOB-SHOP SCHEDULING with equal task lengths
+(`ThreeProcessorEqualLengthJobShop.RestrictedWellFormed`: a well-formed [SS18] instance with
+`m = 3` whose tasks all have one length) are reused; unit lengths are added to
+well-formedness. The schedule conditions are those of `JobShopScheduling.JobShopSchedulingFeasible`
+(start times one-to-one on the tasks of each processor, one task at a time on each processor,
+every job finished by `D`), with the condition that each task of a job starts no earlier than
+the previous one finishes replaced by the no-wait equality, as [SS16] does for flow shops.
+Task positions are numbered from `0`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -22,11 +51,6 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class `j_now`, entry
 `J3|p_ij=1;no-wait|C_max` (minimal NP-hard in the strong sense, citing Sriskandarajah and
 Ladet 1986).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ThreeProcessorEqualLengthJobShopDefs
 
 @[expose] public section
 

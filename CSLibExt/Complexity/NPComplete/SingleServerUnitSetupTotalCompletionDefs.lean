@@ -6,9 +6,37 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+/-!
 # PARALLEL MACHINES WITH A SINGLE SERVER, unit setups, total completion time (`P;S1|s_i=1|ΣC_i`):
 definitions
+
+INSTANCE: `m` identical parallel machines (`m` part of the input), each processing at most one
+job at a time; jobs `1, …, n`, job `i` with a processing time `p_i ∈ ℤ₀⁺`; and an integer bound
+`K`. Each job is processed on one machine, without interruption. Immediately before its
+processing, job `i` must be loaded (set up) on its machine, which takes the setup time
+`s_i = 1`; all setups are done by a single server, which handles at most one job at a time.
+QUESTION: is there a feasible schedule whose total completion time `Σ_i C_i` is at most `K`,
+where `C_i` is the completion time of job `i`?
+
+This is `P;S1|s_i=1|ΣC_i` in the notation of Brucker et al. and of the Brucker-Knust
+classification. A schedule gives each job `i` a machine `μ(i) ∈ Fin m` and the start time
+`t(i)` of its setup: the setup occupies the server and the machine `μ(i)` during
+`[t(i), t(i) + 1)`, the processing occupies `μ(i)` during `[t(i) + 1, t(i) + 1 + p_i)`, and
+`C_i = t(i) + 1 + p_i`. So two different jobs have different setup start times (the server
+handles one unit setup at a time), and two different jobs on the same machine occupy disjoint
+intervals `[t(i), C_i)`. Integral start times lose no generality: for fixed job orders on the
+server and on the machines, the earliest start times are integral. Binary encoding of all
+numbers (the problem is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, C. Dhaenens-Flipo, S. Knust, S. A. Kravchenko and F. Werner, "Complexity results
@@ -21,11 +49,6 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 class "Parallel machine problems with a single server" (`P;S1|s_i=1|ΣC_i`, minimal NP-hard in
 the strong sense, citing Brucker et al. 2002).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 @[expose] public section
 

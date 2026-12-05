@@ -33,8 +33,6 @@ public import CSLibExt.Complexity.NPComplete.PreemptiveWeightedCompletionTimeWit
 
 namespace MetaMathlibExt.Complexity.NPComplete.PreemptiveWeightedCompletionTimeWithReleaseTimes
 
-open WeightedCompletionTimeWithReleaseTimes
-
 /-!
 # PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES is NP-complete
 

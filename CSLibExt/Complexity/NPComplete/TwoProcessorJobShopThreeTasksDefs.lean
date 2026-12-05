@@ -6,8 +6,31 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
+
+/-!
 # JOB-SHOP SCHEDULING with two processors and at most three tasks per job: definitions
+
+INSTANCE: `m = 2` processors, a set `J` of jobs, each job `j ∈ J` consisting of an ordered
+collection of `n_j ≤ 3` tasks `t_k[j]`, `1 ≤ k ≤ n_j`, for each such task `t` a length
+`l(t) ∈ ℤ₀⁺` and a processor `p(t) ∈ {1, 2}`, where `p(t_k[j]) ≠ p(t_{k+1}[j])` for all `j ∈ J`
+and `1 ≤ k < n_j`, and a deadline `D ∈ ℤ⁺`. QUESTION: is there a job-shop schedule for `J`
+that meets the overall deadline?
+
+This is the restriction of JOB-SHOP SCHEDULING ([SS18], `JobShopSchedulingDefs`) to `m = 2`
+and `n_j ≤ 3` for all `j ∈ J`. The instance type, `JobShopScheduling.WellFormed` (which
+includes `n_j ≥ 1`) and `JobShopScheduling.JobShopSchedulingFeasible` are the parent's,
+unchanged; `WellFormed` adds `m = 2` and `n_j ≤ 3`. Garey and Johnson record NP-completeness
+in the ordinary sense (the problem is NP-complete in the strong sense for `m = 2` without the
+bound on `n_j`), so the binary encoding of the task lengths and the deadline matters.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,11 +39,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [SS18] JOB-SHOP SCHEDU
 T. Gonzalez and S. Sahni, "Flowshop and jobshop schedules: complexity and approximation",
 Operations Research 26 (1978), 36-52, doi:10.1287/opre.26.1.36.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
 
 @[expose] public section
 
