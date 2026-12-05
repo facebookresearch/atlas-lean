@@ -30,9 +30,11 @@ axis-parallel or tilted by `45°`, the only directions the boundaries of white a
 
 Geometry: cell `(r, c)` (row `r`, column `c`) is the closed unit square
 `[r, r + 1] × [c, c + 1]` of `ℝ × ℝ` (first coordinate: rows). The white area is the interior of
-the union of the closed white parts of the white squares, so two white parts that meet only in a
-point lie in different connected white areas, and white parts sharing a side merge. Its
-connected components (`connectedComponentIn`) must each be an open axis-parallel rectangle
+the union of the closed white parts of the white squares, so white parts sharing a side merge.
+Two white parts that meet only in a point are not joined through that point unless the white
+parts around it cover a neighborhood of it: with only two diagonal squares white, the point is
+not interior and they stay separate; on an all-white `2 × 2` block they join. Its connected
+components (`connectedComponentIn`) must each be an open axis-parallel rectangle
 `{a₁ < x < a₂, b₁ < y < b₂}` or an open `45°` rectangle `{a₁ < x + y < a₂, b₁ < x - y < b₂}`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
