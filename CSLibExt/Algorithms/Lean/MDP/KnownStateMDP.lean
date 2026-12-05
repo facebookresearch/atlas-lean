@@ -48,7 +48,9 @@ probability, the accuracy of the source's Lemma 5.
 In `HistoryPolicy.inducedOn_return_le`, `π'` is any policy of `M_S` that agrees with `π` after the
 histories that stay in `S`. Every policy `π` of `M` has such policies: `π.comap f`, which plays
 after a history of `M_S` what `π` plays after its image under a map `f` of states with
-`f (some i) = i` (`HistoryPolicy.comap_agrees`). Conversely, every policy `π'` of `M_S` is such a
+`f (some i) = i` (`HistoryPolicy.comap_agrees`). Such a map needs a state of `M` to assign to
+`s₀`; in every application of `HistoryPolicy.inducedOn_return_le` the starting state, which lies
+in `S`, supplies one. Conversely, every policy `π'` of `M_S` is such a
 policy for `π'.comap g`, a policy of `M`, when `g i = some i` for every `i ∈ S`
 (`HistoryPolicy.agrees_comap`). For stationary deterministic policies, as in the source, `σ'` of
 `M_S` and `σ` of `M` qualify when `σ' (some i) = σ i` for every `i ∈ S`
@@ -98,11 +100,12 @@ $S$ to $s_0$, and $s_0$ is absorbing. No condition is imposed on $r$ and $P$.
 
 Source: M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time",
 *Machine Learning* 49 (2002), 209–232, Definition 9. Kearns and Singh define $M_S$ for a Markov
-decision process on states $1, \dots, N$ with real transition probabilities $P^a_M(ij) \ge 0$ that
-sum to $1$ over $j$, and with payoffs attached to states, whose means satisfy
-$0 \le R_M(i) \le R_{\max}$ (their Definition 1): their $R_M(i)$, the mean of a possibly random
-payoff, is $r(i, a)$ for every action $a$, and the payoff of $M_S$ at $i \in S$ is deterministic,
-equal to $R_M(i)$. -/
+decision process on states $1, \dots, N$ with a finite list of actions $a_1, \dots, a_k$, real
+transition probabilities $P^a_M(ij) \ge 0$ that sum to $1$ over $j$, and payoffs attached to
+states, whose means satisfy $0 \le R_M(i) \le R_{\max}$ (their Definition 1): their $R_M(i)$, the
+mean of a possibly random payoff, is $r(i, a)$ for every action $a$, and the payoff of $M_S$ at
+$i \in S$ is deterministic, equal to $R_M(i)$. The construction here does not need finitely many
+actions. -/
 def MDP.inducedOn [AddCommMonoidWithOne K] (M : MDP X A K) (S : Finset X) :
     MDP (Option S) A K where
   reward o a := match o with
@@ -156,8 +159,9 @@ properties: its rows are probability distributions on $S \cup \{s_0\}$.
 
 Source: M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time",
 *Machine Learning* 49 (2002), 209–232, Definitions 1 and 9, which define $M_S$ as a Markov
-decision process, with real transition probabilities; the source leaves the row sums unchecked.
--/
+decision process, with a finite list of actions $a_1, \dots, a_k$ and real transition
+probabilities; the source leaves the row sums unchecked. The statement here needs no finiteness of
+the actions. -/
 theorem Stochastic.inducedOn [Field K] [LinearOrder K] [IsStrictOrderedRing K] {M : MDP X A K}
     (hM : M.Stochastic) (S : Finset X) : (M.inducedOn S).Stochastic := by
   refine ⟨?_, ?_⟩
@@ -313,8 +317,8 @@ theorem ofStationary_agrees {S : Finset X} {σ : X → A} {σ' : Option S → A}
 
 variable [Fintype X] [Fintype A] [DecidableEq X] {available : X → Set A}
 
--- The expected reward at step `t` averages, over the histories of `t` transitions, the reward of
--- the action chosen after them.
+-- For a stochastic `M`, the expected reward at step `t` averages, over the histories of `t`
+-- transitions, the reward of the action chosen after them.
 private theorem expectedReward_eq_sum (M : MDP X A ℝ) (hM : M.Stochastic)
     (π : HistoryPolicy available) (x₀ : X) (t : ℕ) :
     expectedReward M hM π x₀ t = ∑ h : History X A t, (law M hM π x₀ t h).toReal *
@@ -328,7 +332,8 @@ private theorem expectedReward_eq_sum (M : MDP X A ℝ) (hM : M.Stochastic)
 variable (M : MDP X A ℝ) (hM : M.Stochastic) (S : Finset X)
   {available' : Option S → Set A} (π : HistoryPolicy available) (π' : HistoryPolicy available')
 
--- A history of `M_S` that ends in a state of `S` and has positive probability stays in `S`.
+-- From any starting state and under any policy, a history of `M_S` that ends in a state of `S`
+-- and has positive probability stays in `S`.
 private theorem exists_mapStates_eq (o : Option S) : ∀ (t : ℕ) (h : History (Option S) A t)
     (j : S), History.last t h = some j →
       (law (M.inducedOn S) (hM.inducedOn S) π' o t h).toReal ≠ 0 →
@@ -353,8 +358,8 @@ private theorem exists_mapStates_eq (o : Option S) : ∀ (t : ℕ) (h : History 
 
 variable {M hM S π π'}
 
--- A history of `M` that stays in `S` has the same probability in `M_S`, when `π'` agrees with
--- `π` after the histories that stay in `S`.
+-- Starting from the same state in `S`, a history of `M` that stays in `S` has the same
+-- probability in `M_S`, when `π'` agrees with `π` after the histories that stay in `S`.
 private theorem law_inducedOn_mapStates
     (hπ : ∀ (t : ℕ) (h : History S A t), π'.actionLaw t (History.mapStates some t h) =
       π.actionLaw t (History.mapStates Subtype.val t h)) (i : S) :
@@ -372,7 +377,9 @@ private theorem law_inducedOn_mapStates
     rw [law_toReal_apply_succ, law_toReal_apply_succ, law_inducedOn_mapStates hπ i t h.1,
       hπ t h.1, History.last_mapStates, History.last_mapStates, MDP.inducedOn_prob_some_some]
 
--- At every step, the expected reward of `π'` in `M_S` is at most that of `π` in `M`.
+-- Starting from the same state in `S`, if rewards are nonnegative and the policies agree after
+-- every history in `S`, the induced process's expected reward at each step is at most the
+-- original's.
 private theorem expectedReward_inducedOn_le (hr : ∀ x a, 0 ≤ M.reward x a)
     (hπ : ∀ (t : ℕ) (h : History S A t), π'.actionLaw t (History.mapStates some t h) =
       π.actionLaw t (History.mapStates Subtype.val t h)) (i : S) (t : ℕ) :
