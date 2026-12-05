@@ -28,3 +28,5 @@ The simplex category, simplicial and cosimplicial objects, simplicial sets with 
 ## Chapters and statements
 
 - [Kan complexes and quasi-category foundations](kan-quasi-category-foundations/README.md)
+
+- [Simplicial homology](simplicial-homology/README.md)

@@ -108,3 +108,8 @@ Chain and cochain complexes indexed by complex shapes, short complexes, homology
 - [Cochain complexes](cochain-complex.md)
 - [Hochschild chains with nonunital coefficient actions](hochschild-chains-with-nonunital-coefficient-act/README.md)
 - [Comparing nonunital and unital coefficient Hochschild chains](complex-iso-unital.md)
+
+- [Homology in concrete abelian categories](homology-in-concrete-abelian-categories/README.md)
+- [Homology of a short complex](homology-of-a-short-complex/README.md)
+- [Homology of a complex in a given degree](homology-of-a-complex-in-a-given-degree/README.md)
+- [Limits and colimits of complexes](limits-and-colimits-of-complexes/README.md)
