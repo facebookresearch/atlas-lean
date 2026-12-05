@@ -1,6 +1,6 @@
 ---
 name: atlas-orchestrate-fleet
-description: Run a fleet of agents on ATLAS, with one manager per machine and one short-lived agent per task or pull request. Set it up, share out the work and the limits, keep the rules short, replace managers before their memory fills, check quality, and report to the owner. Use when you are asked to run many agents rather than do the work yourself.
+description: Run a fleet of agents on ATLAS, with one manager per machine and one short-lived agent per task or pull request. Set it up, share out the work and the limits, keep the rules short, keep your own state in one file, replace managers before their memory fills, check quality, and report to the owner. Use when you are asked to run many agents rather than do the work yourself.
 ---
 
 # Run a fleet of agents
@@ -46,6 +46,24 @@ pull request keeps each agent's memory small and fresh.
 - Have agents re-check a sample of merged work, and fix the cause of any
   miss, not just the instance.
 - Check what a manager tells you before passing it on as fact.
+
+## Your own state
+
+Your memory fills too, and when it is summarised the details go first. Keep
+what you need to carry on in one short file, `STATE.md`, and trust it over
+your memory:
+
+- the mission and the owner's standing decisions, each with its date;
+- who runs what: managers, machines and their leases, recurring jobs;
+- open items: the pull request or task, what it waits for, and who;
+- the limits and each manager's share;
+- where the detailed records are.
+
+Keep it to about a page: replace stale lines rather than adding new ones, and
+drop finished items. Update it whenever one of these changes, and at least
+every hour. Read it first after your memory has been summarised, after a
+restart, and when you take over from another orchestrator; when you hand
+over, your successor starts from it.
 
 ## The owner
 
