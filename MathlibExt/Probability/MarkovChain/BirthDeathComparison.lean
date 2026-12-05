@@ -42,6 +42,10 @@ conditions above on `a` and `b`.
   chain's matrix.
 * `BirthDeathChain.tendsto_fixationProb`: these entries converge to it, so it is the probability
   of absorption at `N`.
+* `BirthDeathChain.fixationProb_zero`, `BirthDeathChain.fixationProb_self`: its values `0` at `0`
+  (for `N ≠ 0`) and `1` at `N`.
+* `BirthDeathChain.fixationProb_eq_scale_div`: for `N ≠ 0` and weights positive at the interior
+  states, its closed form `S i / S N` with the scale function `S = BirthDeathChain.scale a b`.
 * `BirthDeathChain.fixationProb_eq_firstStep`: it solves the first-step equations at the
   interior states.
 * `BirthDeathChain.eq_fixationProb_of_up_pos`: for up-step weights positive at the interior
@@ -49,6 +53,8 @@ conditions above on `a` and `b`.
 * `BirthDeathChain.fixationProb_le_succ_of_down_pos`,
   `BirthDeathChain.fixationProb_le_succ_of_up_pos`: it increases with the initial state when the
   down-step (resp. up-step) weights are positive at the interior states.
+* `Matrix.sum_mul_comp_eq_of_skipFree` (for a matrix whose row at `x` adds up to `1`): the
+  one-step mean of `f ∘ κ` from `x` in terms of `Z⁺(x)` and `Z⁻(x)`.
 * `BirthDeathChain.fixationProb_comp_le_of_comparison`,
   `BirthDeathChain.le_fixationProb_comp_of_comparison`: the comparison bounds.
 
@@ -72,10 +78,15 @@ namespace Matrix
 
 variable {X : Type*} [Fintype X] {P : Matrix X X ℝ}
 
--- One step of a chain that changes a level `κ` by at most one: for every `f : ℕ → ℝ`,
--- `∑_y P(x, y) f(κ y) = f(κ x) + (f(κ x + 1) - f(κ x)) Z⁺(x) - (f(κ x) - f(κ x - 1)) Z⁻(x)`,
--- where `Z⁺(x)` and `Z⁻(x)` are the total weights `P(x, y)` of the steps that raise and lower the
--- level; `P` need not be stochastic, only its row at `x` must add up to `1`.
+/-- **One step of a finite chain along a level that moves by at most one.** Let `P` be a real
+matrix on a finite type `X` whose row at `x` adds up to `1`, and let `κ : X → ℕ` be a level that
+the steps of nonzero weight from `x` change by at most one: `P(x, y) ≠ 0` implies
+`κ y ≤ κ x + 1` and `κ x ≤ κ y + 1`. Then for every `f : ℕ → ℝ`,
+`∑_y P(x, y) f(κ y) = f(κ x) + (f(κ x + 1) - f(κ x)) Z⁺(x) - (f(κ x) - f(κ x - 1)) Z⁻(x)`, where
+`Z⁺(x) = ∑_{κ y = κ x + 1} P(x, y)` and `Z⁻(x) = ∑_{κ y + 1 = κ x} P(x, y)` are the total weights of
+the steps that raise and lower the level.
+
+Source: derived here. -/
 theorem sum_mul_comp_eq_of_skipFree {x : X} (hrow : ∑ y, P x y = 1) {κ : X → ℕ}
     (hκ : ∀ y, P x y ≠ 0 → κ y ≤ κ x + 1 ∧ κ x ≤ κ y + 1) (f : ℕ → ℝ) :
     ∑ y, P x y * f (κ y) = f (κ x) + (f (κ x + 1) - f (κ x)) * ∑ y with κ y = κ x + 1, P x y -
@@ -120,12 +131,13 @@ noncomputable def fixationProb (a b : ℕ → ℝ) (N i : ℕ) : ℝ :=
   limUnder atTop fun n => (Matrix.of (prob a b N) ^ n) ⟨min i N, by omega⟩ (Fin.last N)
 
 -- Beyond `N`, `BirthDeathChain.fixationProb` takes its value at `N`.
-theorem fixationProb_of_le {i : ℕ} (hi : N ≤ i) : fixationProb a b N i = fixationProb a b N N := by
+private theorem fixationProb_of_le {i : ℕ} (hi : N ≤ i) :
+    fixationProb a b N i = fixationProb a b N N := by
   simp only [fixationProb, min_eq_right hi, min_self]
 
 -- On `{0, …, N}`, `BirthDeathChain.fixationProb` is the `limUnder` of the entries of the matrix
 -- powers.
-theorem fixationProb_coe (i : Fin (N + 1)) :
+private theorem fixationProb_coe (i : Fin (N + 1)) :
     fixationProb a b N i = limUnder atTop fun n => (Matrix.of (prob a b N) ^ n) i (Fin.last N) := by
   have : (⟨min (i : ℕ) N, by omega⟩ : Fin (N + 1)) = i :=
     Fin.ext (min_eq_left (Nat.lt_succ_iff.mp i.isLt))
@@ -149,7 +161,11 @@ theorem tendsto_fixationProb (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i
   exact Matrix.tendsto_pow_apply_of_absorbing (of_prob_mem_rowStochastic hle ha0 hb0 haN hbN)
     (of_prob_last_last haN hbN) i
 
--- Under the conditions on the weights, the fixation probability is `1` from `N`.
+/-- **Fixation probability of a birth–death chain from its top state.** Let `0 ≤ a i`, `0 ≤ b i`
+and `a i + b i ≤ 1` for `i ≤ N`, and `a 0 = b 0 = a N = b N = 0`. Then
+`BirthDeathChain.fixationProb a b N N = 1`.
+
+Source: derived here, from `Matrix.limUnder_pow_apply_self_of_absorbing`. -/
 theorem fixationProb_self (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
     (ha0 : a 0 = 0) (hb0 : b 0 = 0) (haN : a N = 0) (hbN : b N = 0) :
     fixationProb a b N N = 1 := by
@@ -159,7 +175,11 @@ theorem fixationProb_self (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + 
   exact Matrix.limUnder_pow_apply_self_of_absorbing (of_prob_mem_rowStochastic hle ha0 hb0 haN hbN)
     (of_prob_last_last haN hbN)
 
--- Under the conditions on the weights and for `N ≠ 0`, the fixation probability is `0` from `0`.
+/-- **Fixation probability of a birth–death chain from `0`.** Let `N ≠ 0`, let `0 ≤ a i`,
+`0 ≤ b i` and `a i + b i ≤ 1` for `i ≤ N`, and `a 0 = b 0 = a N = b N = 0`. Then
+`BirthDeathChain.fixationProb a b N 0 = 0`.
+
+Source: derived here, from `Matrix.limUnder_pow_apply_eq_zero_of_absorbing`. -/
 theorem fixationProb_zero (hN : N ≠ 0) (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
     (ha0 : a 0 = 0) (hb0 : b 0 = 0) (haN : a N = 0) (hbN : b N = 0) :
     fixationProb a b N 0 = 0 := by
@@ -190,14 +210,14 @@ theorem fixationProb_eq_firstStep (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i �
   exact hstep.trans hsum
 
 -- Under the conditions on the weights, the fixation probability is `1` from `N` onwards.
-theorem fixationProb_of_le_eq_one (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
+private theorem fixationProb_of_le_eq_one (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
     (ha0 : a 0 = 0) (hb0 : b 0 = 0) (haN : a N = 0) (hbN : b N = 0) {i : ℕ} (hi : N ≤ i) :
     fixationProb a b N i = 1 := by
   rw [fixationProb_of_le hi, fixationProb_self hle ha0 hb0 haN hbN]
 
 -- Under the conditions on the weights, the first-step equation as a balance of increments at an
 -- interior state.
-theorem up_mul_sub_eq (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
+private theorem up_mul_sub_eq (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
     (ha0 : a 0 = 0) (hb0 : b 0 = 0) (haN : a N = 0) (hbN : b N = 0) {i : ℕ} (hi0 : 0 < i)
     (hiN : i < N) :
     a i * (fixationProb a b N (i + 1) - fixationProb a b N i) =
@@ -372,6 +392,23 @@ theorem eq_fixationProb_of_up_pos (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i �
       · exact absurd rfl hzl) ⟨i, by omega⟩
   rw [← fixationProb_coe] at hval
   exact hval.symm
+
+/-- **Closed form of the fixation probability of a birth–death chain.** Let `N ≠ 0`, let
+`0 ≤ a i`, `0 ≤ b i` and `a i + b i ≤ 1` for `i ≤ N`, `a 0 = b 0 = a N = b N = 0`, and
+`a m > 0`, `b m > 0` at every interior state `0 < m < N`. Then
+`BirthDeathChain.fixationProb a b N i = S i / S N` for every `i ≤ N`, where `S` is the scale
+function `BirthDeathChain.scale a b`: `S i = 1 + ∑_{j=1}^{i-1} ∏_{k=1}^{j} b k / a k` for
+`i ≥ 1`, and `S 0 = 0`.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+(4), with the birth to death ratios `r k = a k / b k`; derived here from
+`BirthDeathChain.tendsto_fixationProb` and `BirthDeathChain.tendsto_pow_apply_last`. -/
+theorem fixationProb_eq_scale_div (hN : N ≠ 0) (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
+    (hpos : ∀ m, 0 < m → m < N → 0 < a m ∧ 0 < b m) (ha0 : a 0 = 0) (hb0 : b 0 = 0)
+    (haN : a N = 0) (hbN : b N = 0) {i : ℕ} (hi : i ≤ N) :
+    fixationProb a b N i = scale a b i / scale a b N :=
+  tendsto_nhds_unique (tendsto_fixationProb hle ha0 hb0 haN hbN ⟨i, by omega⟩)
+    (tendsto_pow_apply_last hN hle hpos ha0 hb0 haN hbN ⟨i, by omega⟩)
 
 variable {X : Type*} [Fintype X] [DecidableEq X] {P : Matrix X X ℝ}
 
