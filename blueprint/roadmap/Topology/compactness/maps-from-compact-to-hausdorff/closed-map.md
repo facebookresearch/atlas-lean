@@ -9,4 +9,4 @@ The [closed subset $C$ is compact](../closed-subset-compact.md). Its [image is c
 ## Sources
 
 - James R. Munkres, *Topology*, 2nd ed. (2000), §26, proof of Theorem 26.6. See also [Gardner, §26, p. 6](https://faculty.etsu.edu/gardnerr/5357/notes/Munkres-26.pdf#page=6).
-- [`Continuous.isClosedMap`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Separation/Hausdorff.lean#L680), closed-map assertion.
+- [`Continuous.isClosedMap`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Separation/Hausdorff.lean#L680 "Continuous.isClosedMap"), closed-map assertion.
