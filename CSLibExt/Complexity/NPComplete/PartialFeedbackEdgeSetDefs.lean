@@ -6,8 +6,28 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+
+/-!
 # PARTIAL FEEDBACK EDGE SET: definitions
+
+INSTANCE: a graph `G = (V, E)` and positive integers `K ≤ |E|` and `L ≤ |V|`. QUESTION: is
+there a subset `E' ⊆ E` with `|E'| ≤ K` such that `E'` contains at least one edge from every
+circuit of length `L` or less in `G`?
+
+A circuit is a cycle of the graph, Mathlib's `SimpleGraph.Walk.IsCycle`, and its length is the
+number of its edges (`SimpleGraph.Walk.length`). Under `WellFormed` the edge list has one entry
+per edge, so its length is `|E|`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,13 +37,6 @@ M. Yannakakis, "Node- and edge-deletion NP-complete problems", Proc. 10th
 Annual ACM Symposium on Theory of Computing (1978), 253-264,
 doi:10.1145/800133.804355.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Paths
 
 @[expose] public section
 

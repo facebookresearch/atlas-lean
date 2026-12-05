@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# THRESHOLD EDITING: definitions
-
-Source:
-P. G. Drange, M. S. Dregi, D. Lokshtanov and B. D. Sullivan, "On the threshold of
-intractability", Journal of Computer and System Sciences 124 (2022), 1-25,
-doi:10.1016/j.jcss.2021.09.003 (conference version: ESA 2015, LNCS 9294, 411-423).
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -23,6 +15,29 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Complexity.NPComplete.ThresholdNumberDefs
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.SymmDiff
+
+/-!
+# THRESHOLD EDITING: definitions
+
+INSTANCE: a graph `G = (V, E)` and a nonnegative integer `K`. QUESTION: can `G` be transformed
+into a threshold graph by adding and deleting at most `K` edges?
+
+The edited graph is a graph `H` on the same vertex set `V`; the edits are the edges in exactly
+one of `G` and `H`, the symmetric difference of the edge sets, so the question is whether some
+threshold graph `H` on `V` has `|E(G) ∆ E(H)| ≤ K`. "Threshold graph" is the Chvátal-Hammer
+definition of `CSLibExt.Complexity.NPComplete.ThresholdNumberDefs`
+(`ThresholdNumber.IsThresholdGraph`: real weights `a` and a bound `b` such that a vertex set is a
+clique exactly when its weight is at most `b`).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+P. G. Drange, M. S. Dregi, D. Lokshtanov and B. D. Sullivan, "On the threshold of
+intractability", Journal of Computer and System Sciences 124 (2022), 1-25,
+doi:10.1016/j.jcss.2021.09.003 (conference version: ESA 2015, LNCS 9294, 411-423).
+-/
 
 @[expose] public section
 

@@ -6,8 +6,29 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.PartialFeedbackEdgeSetDefs
+
+/-!
 # PARTIAL FEEDBACK EDGE SET with fixed `L ≥ 3`: definitions
+
+For a fixed constant `L ≥ 3`: given a graph `G = (V, E)` and a positive integer `K ≤ |E|`, is
+there a subset `E' ⊆ E` with `|E'| ≤ K` such that `E'` contains at least one edge from every
+circuit of length `L` or less in `G`?
+
+Garey and Johnson's comment on [GT9]: "Remains NP-complete for any fixed L ≥ 3 and for
+bipartite graphs (with fixed L ≥ 4)." This is the restriction of PARTIAL FEEDBACK EDGE SET
+(`CSLibExt.Complexity.NPComplete.PartialFeedbackEdgeSetDefs`) in which `L` is no longer part
+of the instance. The instance is the graph and `K`, and `withBound i L` appends the fixed `L`
+to obtain an instance of that problem, whose `WellFormed` (including the source's `L ≤ |V|`)
+and `PartialFeedbackEdgeSetFeasible` are reused unchanged.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,11 +38,6 @@ M. Yannakakis, "Node- and edge-deletion NP-complete problems", Proc. 10th
 Annual ACM Symposium on Theory of Computing (1978), 253-264,
 doi:10.1145/800133.804355.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PartialFeedbackEdgeSetDefs
 
 @[expose] public section
 

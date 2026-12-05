@@ -6,19 +6,28 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# ROMAN DOMINATION: definitions
-
-Source:
-E. J. Cockayne, P. A. Dreyer Jr., S. M. Hedetniemi, and S. T. Hedetniemi, "Roman domination in
-graphs", Discrete Mathematics 278 (2004), 11-22.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
+
+/-!
+# ROMAN DOMINATION: definitions
+
+An undirected graph and a bound `K`. The question is whether there is a Roman dominating
+function: a labeling with values `0, 1, 2` such that every `0`-vertex has a `2`-neighbor, and
+the total label weight is at most `K`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+E. J. Cockayne, P. A. Dreyer Jr., S. M. Hedetniemi, and S. T. Hedetniemi, "Roman domination in
+graphs", Discrete Mathematics 278 (2004), 11-22.
+-/
 
 @[expose] public section
 

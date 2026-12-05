@@ -6,8 +6,31 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.HypercubeExtremal
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+
+/-!
 # STEINER PROBLEM IN PHYLOGENY (maximum parsimony for binary sequences): definitions
+
+INSTANCE: a set of species, each given by a binary sequence of length `m`, and an integer `K`.
+QUESTION: is there a phylogenetic tree whose vertices are labeled by binary sequences of length
+`m`, containing every species, whose total length (the sum over its edges of the Hamming
+distance between the endpoint labels) is at most `K`?
+
+This is the Steiner tree problem in the hypercube `Q_m` (`SimpleGraph.hypercubeGraph m`,
+vertices `Fin m → Bool`, edges between sequences at Hamming distance `1`): a tree of total
+Hamming length `L` becomes a subtree of `Q_m` with at most `L` edges by subdividing each edge
+along a shortest path, and a subtree of `Q_m` is such a tree of total length its edge count. The
+question is stated in that form: some subgraph of `Q_m` that is a tree contains every species
+and has at most `K` edges. The species are listed explicitly, at least one of them.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 L. R. Foulds and R. L. Graham, "The Steiner problem in phylogeny is NP-complete", Advances in
@@ -17,12 +40,6 @@ most parsimonious multi-state phylogeny", arXiv:0910.1830 (maximum parsimony is 
 [Foulds and Graham] and, for discrete characters, equivalent to finding a minimum Steiner tree
 displaying the input taxa).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.HypercubeExtremal
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 @[expose] public section
 
