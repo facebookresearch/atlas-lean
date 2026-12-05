@@ -19,11 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
+public import CSLibExt.Complexity.NPComplete.MinimumLatencyWeightedTreesDefs
 
 @[expose] public section
 
@@ -57,48 +53,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: vertex count `n` (vertices `Fin n`), the edge list with lengths (an entry
-`(u, v, l)` is the edge `{u, v}` of length `l`), the root `r`, and the bound `K`. -/
-abbrev MinimumLatencyWeightedTreesInstance := ℕ × List (ℕ × ℕ × ℕ) × ℕ × ℕ
-
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : MinimumLatencyWeightedTreesInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 (i.2.1.map fun e => (e.1, e.2.1))
-
-/-- The length of an edge `s`: the length recorded for the list entry whose endpoints are the
-endpoints of `s` (unique under `WellFormed`). -/
-def edgeLength (i : MinimumLatencyWeightedTreesInstance) (s : Sym2 (Fin i.1)) : ℕ :=
-  ((i.2.1.find? fun e => s.map Fin.val = s(e.1, e.2.1)).map fun e => e.2.2).getD 0
-
-/-- The total length of a walk (the sum of the lengths of its edges). -/
-def walkLength (i : MinimumLatencyWeightedTreesInstance) {u v : Fin i.1}
-    (W : (Graph i).Walk u v) : ℕ :=
-  (W.edges.map (edgeLength i)).sum
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range) with positive edge
-lengths, that graph is a tree, and the root is a vertex. -/
-def WellFormed (i : MinimumLatencyWeightedTreesInstance) : Prop :=
-  ((i.2.1.map fun e => (e.1, e.2.1)).Nodup ∧
-    ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2.1 < i.1 ∧ e.1 ≠ e.2.1 ∧
-      (e.2.1, e.1) ∉ i.2.1.map fun e => (e.1, e.2.1)) ∧
-    (∀ e ∈ i.2.1, 1 ≤ e.2.2) ∧ (Graph i).IsTree ∧ i.2.2.1 < i.1
-
-/-- Some walk `W` from the root visits every vertex, and the sum over all vertices `u` of the
-length of `W.takeUntil u` (the prefix of `W` up to its first visit of `u`) is at most `K`. -/
-def MinimumLatencyWeightedTreesFeasible (i : MinimumLatencyWeightedTreesInstance) : Prop :=
-  ∃ r : Fin i.1, (r : ℕ) = i.2.2.1 ∧ ∃ v : Fin i.1, ∃ W : (Graph i).Walk r v,
-    ∃ hW : ∀ u, u ∈ W.support, ∑ u, walkLength i (W.takeUntil u (hW u)) ≤ i.2.2.2
-
-open Classical in
-/-- MINIMUM LATENCY ON WEIGHTED TREES as a decision problem over bitstrings. -/
-noncomputable def minimumLatencyWeightedTreesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumLatencyWeightedTreesInstance) x with
-  | some i => decide (WellFormed i ∧ MinimumLatencyWeightedTreesFeasible i)
-  | none => false
 
 /-- **MINIMUM LATENCY ON WEIGHTED TREES belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
