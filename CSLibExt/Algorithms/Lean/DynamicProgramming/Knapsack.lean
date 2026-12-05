@@ -80,7 +80,9 @@ def Feasible (items : List Item) (capacity : Nat)
     (chosen : Finset (Fin items.length)) : Prop :=
   totalWeight items chosen ≤ capacity
 
-private def Within {items : List Item} (chosen : Finset (Fin items.length)) (i : Nat) : Prop :=
+/-- **Selection from a prefix.** A set $S$ of item indices uses only the first $i$ items when
+every index in $S$ is less than $i$. -/
+def Within {items : List Item} (chosen : Finset (Fin items.length)) (i : Nat) : Prop :=
   ∀ j ∈ chosen, j.val < i
 
 private def CellOptimal (items : List Item) (i capacity value : Nat) : Prop :=
@@ -89,7 +91,8 @@ private def CellOptimal (items : List Item) (i capacity value : Nat) : Prop :=
     ∀ chosen : Finset (Fin items.length),
       Within chosen i → Feasible items capacity chosen → totalValue items chosen ≤ value
 
-private theorem within_zero_eq_empty {items : List Item}
+/-- A selection from the empty prefix is empty. -/
+theorem within_zero_eq_empty {items : List Item}
     {chosen : Finset (Fin items.length)} (h : Within chosen 0) : chosen = ∅ := by
   ext j
   constructor
@@ -108,7 +111,8 @@ private theorem optimal_zero (items : List Item) (capacity : Nat) :
     rw [within_zero_eq_empty hwithin]
     simp [totalValue]
 
-private theorem totalWeight_erase_add (items : List Item)
+/-- Removing a selected item $i$ lowers the total weight by $w_i$. -/
+theorem totalWeight_erase_add (items : List Item)
     (chosen : Finset (Fin items.length)) (i : Fin items.length) (hi : i ∈ chosen) :
     totalWeight items (chosen.erase i) + (items.get i).weight = totalWeight items chosen := by
   simpa only [totalWeight] using
@@ -120,13 +124,15 @@ private theorem totalValue_erase_add (items : List Item)
   simpa only [totalValue] using
     Finset.sum_erase_add chosen (fun j => (items.get j).value) hi
 
-private theorem totalWeight_insert (items : List Item)
+/-- Adding an unselected item $i$ raises the total weight by $w_i$. -/
+theorem totalWeight_insert (items : List Item)
     (chosen : Finset (Fin items.length)) (i : Fin items.length) (hi : i ∉ chosen) :
     totalWeight items (insert i chosen) = (items.get i).weight + totalWeight items chosen := by
   simpa only [totalWeight] using
     Finset.sum_insert (s := chosen) (a := i) (f := fun j => (items.get j).weight) hi
 
-private theorem totalValue_insert (items : List Item)
+/-- Adding an unselected item $i$ raises the total value by $v_i$. -/
+theorem totalValue_insert (items : List Item)
     (chosen : Finset (Fin items.length)) (i : Fin items.length) (hi : i ∉ chosen) :
     totalValue items (insert i chosen) = (items.get i).value + totalValue items chosen := by
   simpa only [totalValue] using
@@ -137,12 +143,15 @@ private theorem within_erase {items : List Item} {chosen : Finset (Fin items.len
   intro k hk
   exact h k (Finset.mem_of_mem_erase hk)
 
-private theorem not_mem_of_within {items : List Item} {chosen : Finset (Fin items.length)}
+/-- A selection from the first $i$ items contains no index $j \ge i$. -/
+theorem not_mem_of_within {items : List Item} {chosen : Finset (Fin items.length)}
     {i : Nat} (h : Within chosen i) (j : Fin items.length) (hj : i ≤ j.val) : j ∉ chosen := by
   intro hmem
   exact (Nat.not_lt_of_ge hj) (h j hmem)
 
-private theorem within_insert {items : List Item} {chosen : Finset (Fin items.length)}
+/-- Adding index $i$ to a selection from the first $i$ items gives a selection from the first
+$i + 1$. -/
+theorem within_insert {items : List Item} {chosen : Finset (Fin items.length)}
     {i : Nat} (h : Within chosen i) (j : Fin items.length) (hj : j.val = i) :
     Within (insert j chosen) (i + 1) := by
   intro k hk
@@ -150,12 +159,15 @@ private theorem within_insert {items : List Item} {chosen : Finset (Fin items.le
   · omega
   · exact (h k hk).trans (Nat.lt_succ_self i)
 
-private theorem within_mono {items : List Item} {chosen : Finset (Fin items.length)}
+/-- A selection from the first $i$ items is a selection from the first $j \ge i$. -/
+theorem within_mono {items : List Item} {chosen : Finset (Fin items.length)}
     {i j : Nat} (h : Within chosen i) (hij : i ≤ j) : Within chosen j := by
   intro k hk
   exact (h k hk).trans_le hij
 
-private theorem within_of_succ_of_not_mem {items : List Item}
+/-- A selection from the first $i + 1$ items that omits index $i$ is a selection from the first
+$i$. -/
+theorem within_of_succ_of_not_mem {items : List Item}
     {chosen : Finset (Fin items.length)} {i : Nat} (idx : Fin items.length)
     (hidx : idx.val = i) (hwithin : Within chosen (i + 1)) (hnot : idx ∉ chosen) :
     Within chosen i := by
