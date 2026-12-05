@@ -3832,6 +3832,7 @@
   "CSLibExt/Foundations/Semantics/WeakMemory/X86TSOSequentialConsistency": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Weak memory models"},
   "CSLibExt/Foundations/Unification/Basic": {"to": "Logic/first-order-logic", "title": "First-order unification"},
   "CSLibExt/Foundations/Unification/Ranked": {"to": "Logic/first-order-logic", "title": "First-order unification"},
+  "CSLibExt/GameTheory/ConcurrentTerminalReward": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Imperfect-information and multiplayer games"},
   "CSLibExt/GameTheory/UtilityGame": {"to": "GameTheory/noncooperative-games", "title": "Selfish routing and the price of anarchy"},
   "CSLibExt/InformationRetrieval/BM25Properties": {"to": "ComputerScience/databases", "title": "Ranking and retrieval evaluation"},
   "CSLibExt/InformationRetrieval/BinaryIndependence": {"to": "ComputerScience/databases", "title": "Ranking and retrieval evaluation"},
