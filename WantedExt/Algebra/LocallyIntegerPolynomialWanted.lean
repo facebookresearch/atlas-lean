@@ -23,6 +23,7 @@ public import MathlibExt.Algebra.Polynomial.LocallyIntegerPolynomialRestriction
 public import MathlibExt.Algebra.Polynomial.LowDegreeInterpolant
 public import MathlibExt.Data.Nat.ProgressionIntersection
 public import MathlibExt.Algebra.LocallyIntegerPolynomialCircuitCoeffDen
+public import MathlibExt.Algebra.LocallyIntegerPolynomialDensityOne
 
 /-!
 # Locally integer polynomial functions
@@ -57,19 +58,6 @@ Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (
 Article A41, Corollary 2 (`integers-2025-A41-cor-2`). -/
 public theorem_wanted prime_polynomialToLIP {U : Set ℤ} (hU : U.Infinite) {p : ℤ[X]}
     (hp : Prime p) : Prime (polynomialToLIP U p)
-
-/-- **$\mathbb{Z}[x]$ is algebraically closed in $\mathrm{LIP}(U)$.** Let $U \subseteq \mathbb{Z}$
-be infinite, and map each $p \in \mathbb{Z}[x]$ to the function $u \mapsto p(u)$ in
-$\mathrm{LIP}(U)$. Let $f \in \mathrm{LIP}(U)$ and let $Q$ be a nonzero polynomial with
-coefficients in $\mathbb{Z}[x]$ such that $Q(f) = 0$ in $\mathrm{LIP}(U)$, where the
-coefficients of $Q$ are mapped into $\mathrm{LIP}(U)$ in this way. Then there is
-$p \in \mathbb{Z}[x]$ with $f(u) = p(u)$ for all $u \in U$.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Corollary 3 (`integers-2025-A41-cor-3`). -/
-public theorem_wanted mem_range_polynomialToLIP_of_isAlgebraic {U : Set ℤ} (hU : U.Infinite)
-    (f : lipSubring U) (q : Polynomial ℤ[X]) (hq : q ≠ 0)
-    (hf : q.eval₂ (polynomialToLIP U) f = 0) : f ∈ (polynomialToLIP U).range
 
 /-- **LIP continuation at two points.** Let $f : \mathbb{Z} \to \mathbb{Z}$, and for a finite set
 $Y \subseteq \mathbb{Z}$ write $f_Y \in \mathbb{Q}[x]$ for the interpolation polynomial of $f$ on
@@ -153,29 +141,6 @@ public theorem_wanted lip_sheaf_densityOne_nat (U : Set ℤ) (hUS : U ⊆ {n | 0
     (f : ℤ → ℤ) :
     (∀ a ∈ U, ∃ W ⊆ U, a ∈ W ∧
       Tendsto (fun x : ℕ => ((W ∩ Set.Icc 1 (x : ℤ)).ncard : ℝ) / x) atTop (𝓝 1) ∧
-      W.domRestrict f ∈ lipSubring W) ↔ U.domRestrict f ∈ lipSubring U
-
-/-- **Locally integer polynomial functions on density one subsets of the integers.** Say that
-$S \subseteq \mathbb{Z}$ has density one if $\#(S \cap [-x, x]) / (2x + 1) \to 1$ as the natural
-number $x$ tends to infinity, and write $\mathrm{LIP}(S)$ for the ring of locally integer
-polynomial (LIP) functions $S \to \mathbb{Z}$. Let $U \subseteq \mathbb{Z}$ have density one and
-let $f : \mathbb{Z} \to \mathbb{Z}$. Then the restriction of $f$ to $U$ lies in $\mathrm{LIP}(U)$
-if and only if every $a \in U$ lies in some $W \subseteq U$ of density one such that the
-restriction of $f$ to $W$ lies in $\mathrm{LIP}(W)$.
-
-In the density one topology on $\mathbb{Z}$ the nonempty open sets are the sets of density one,
-so this says that a function which is LIP on an open neighbourhood of each point of a nonempty
-open set $U$ is LIP on $U$.
-
-Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Corollary 4 (`integers-2025-A41-cor-4`). -/
-public theorem_wanted lip_sheaf_densityOne_int (U : Set ℤ)
-    (hU : Tendsto (fun x : ℕ => ((U ∩ Set.Icc (-(x : ℤ)) x).ncard : ℝ) / (2 * x + 1)) atTop
-      (𝓝 1))
-    (f : ℤ → ℤ) :
-    (∀ a ∈ U, ∃ W ⊆ U, a ∈ W ∧
-      Tendsto (fun x : ℕ => ((W ∩ Set.Icc (-(x : ℤ)) x).ncard : ℝ) / (2 * x + 1)) atTop
-        (𝓝 1) ∧
       W.domRestrict f ∈ lipSubring W) ↔ U.domRestrict f ∈ lipSubring U
 
 /-- **Locally integer polynomial functions on cofinite sets of primes.** Let $P$ be the set of

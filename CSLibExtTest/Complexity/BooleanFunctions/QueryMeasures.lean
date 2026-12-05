@@ -10,7 +10,7 @@ module
 
 import CSLibExt.Complexity.BooleanFunctions.QueryMeasures
 
-/-! # Tests for decision-tree depth and Boolean polynomial degree -/
+/-! # Tests for decision-tree depth and output-specific certificate complexity -/
 
 namespace Cslib.QueryComplexity
 
@@ -21,7 +21,7 @@ private def projection (x : BitString 2) : Bool := x 1
 example : decisionTreeDepth projection = 1 := by
   apply Nat.le_antisymm
   · let t : DecisionTree (Fin 2) := .node 1 (.leaf true) (.leaf false)
-    have h : Computes t projection := fun x => by cases h : x 1 <;> simp [t, projection, h,
+    have h : t.Computes projection := fun x => by cases h : x 1 <;> simp [t, projection, h,
       DecisionTree.eval]
     exact decisionTreeDepth_le h
   · obtain ⟨t, h, ht⟩ := exists_tree_decisionTreeDepth projection
@@ -50,14 +50,25 @@ example : 2 ≤ decisionTreeDepth conjunction := by
 example : certificateComplexityFor (fun _ : BitString 0 => true) false = 0 :=
   certificateComplexityFor_eq_zero_of_absent (fun _ => by decide)
 
--- Squaring a projection agrees on the cube, but violates the multilinearity hypothesis.
-example (x : BitString 2) :
-    MvPolynomial.eval (fun i => MvPolynomial.bit ℝ (x i)) (MvPolynomial.X 1 ^ 2) =
-      MvPolynomial.eval (fun i => MvPolynomial.bit ℝ (x i)) (MvPolynomial.X 1) := by
-  cases h : x 1 <;> simp [MvPolynomial.bit, h]
+private def selector (x : BitString 3) : Bool := if x 0 then x 1 else x 2
 
-example : ¬ (MvPolynomial.X (1 : Fin 2) ^ 2 : MvPolynomial (Fin 2) ℝ).degreeOf 1 ≤ 1 := by
-  rw [MvPolynomial.degreeOf_X_self_pow]
-  decide
+-- Every coordinate is relevant, so a fixed list of coordinates must include all three.
+example : ∀ i : Fin 3, ∃ x : BitString 3,
+    selector (Function.update x i (!x i)) ≠ selector x := by decide +kernel
+
+-- An adaptive tree asks the selector bit and only the chosen data bit.
+example : decisionTreeDepth selector = 2 := by
+  apply Nat.le_antisymm
+  · let t : DecisionTree (Fin 3) := .node 0
+      (.node 1 (.leaf true) (.leaf false)) (.node 2 (.leaf true) (.leaf false))
+    have ht : t.Computes selector := by
+      intro x
+      cases h₀ : x 0 <;> cases h₁ : x 1 <;> cases h₂ : x 2 <;>
+        simp [t, selector, DecisionTree.eval, h₀, h₁, h₂]
+    simpa [t, DecisionTree.depth] using decisionTreeDepth_le ht
+  · let x : BitString 3 := fun i => i == 1
+    have hx : 2 ≤ certificateComplexityAt selector x := by decide +kernel
+    exact hx.trans ((certificateComplexityAt_le_certificateComplexity selector x).trans
+      (certificateComplexity_le_decisionTreeDepth selector))
 
 end Cslib.QueryComplexity
