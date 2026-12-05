@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/AbsoluteLucasPseudoprimesIsUniversalLinearDFormChernick.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ac3544634d3795c66b56f101bab4f18f3f2112829278a3c3b90ceec146153882", "rationale": "Moved `IsUniversalLinearDForm` from WantedExt/NumberTheory/AbsoluteLucasPseudoprimesWanted.lean when `isUniversalLinearDForm_chernick` was proved, preserving their names, definitions and statements."}
+  ]
+}
