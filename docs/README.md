@@ -38,7 +38,10 @@ into detail.
 ## Records and guides
 
 - [Algorithmic mechanism design](teaching/algorithmic-mechanism-design/README.md): a fourteen-week graduate course on truthful allocation, approximation and pricing, with Lean exercises and a two-part auction capstone.
+- [Graduate contract theory](teaching/contract-theory.md): design outcome-based wages, solve the two-type screening problem, and compute an optimal commission for additive actions. Includes a [worked Lean capstone](teaching/examples/ContractTheoryCapstone.lean) and a [dated research seminar](teaching/contract-theory-frontier.md).
+
 - [EconCS foundations: players, preferences, profiles, and utility](teaching/econcs-foundations.md): a semester on what utility numbers preserve, from finite menus to random allocations.
+- [Sequential-move and repeated games](teaching/sequential-and-repeated-games.md): a fourteen-week course on which threats and promises survive, from backward induction and Kuhn's equivalence to grim trigger and the Nash-reversion folk theorem, with an [exercise dossier](teaching/sequential-and-repeated-games-exercises.md) and [worked solutions](teaching/sequential-and-repeated-games-solutions.md).
 - [Simple versus optimal mechanisms](teaching/simple-versus-optimal-mechanisms/README.md): a graduate semester on the revenue lost to simpler single-item auctions, with worked bounds, counterexamples, and a two-bidder uniform capstone.
 - [Fair division](teaching/fair-division/README.md): a fourteen-week course on indivisible goods, cake and rent, with worked examples and a runnable Lean capstone.
 
@@ -54,6 +57,7 @@ into detail.
 - [Civilian naval architecture and marine engineering](../blueprint/roadmap/Physics/fluid-mechanics/buoyancy-and-flotation-of-a-prism/toy-vessel-loading/README.md): draw a toy hull, read its hydrostatic curve and compare two loading records.
 - [Mechanical engineering](teaching/mechanical-engineering-undergraduate.md): an eight-semester undergraduate route from load paths and energy balances to a worked cylindrical-insulation design.
 - [Statistical pattern recognition](teaching/statistical-pattern-recognition.md): fit two classifiers for artificial tiles, choose a bin under unequal costs, and evaluate both rules on held-out labels.
+- [Multi-parameter revenue-optimal auctions](teaching/multi-parameter-revenue-optimal-auctions.md): fourteen graduate lessons from joint lotteries to a certified two-item auction.
 - [Automated reasoning](teaching/automated-reasoning.md): undergraduate and graduate courses on proof search, type checking, constraint solving and optimization, with certificate-based labs.
 - [Extreme-value distributions](../blueprint/roadmap/Probability/distributions/distribution-functions/extreme-value-distributions/README.md): three undergraduate lessons from an exact sample maximum to a Gumbel limit and threshold exceedances.
 - Stochastic processes and applications: [undergraduate modeling](teaching/stochastic-processes-undergraduate.md) covers random walks, branching, renewals and queues; [graduate theory and applications](teaching/stochastic-processes-graduate.md) covers path-space limits, martingales, stochastic integration and diffusions.
