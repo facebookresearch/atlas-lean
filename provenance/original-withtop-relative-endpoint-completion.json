@@ -1,0 +1,18 @@
+{
+  "production_paths": [
+    "MathlibExt/CategoryTheory/Limits/OriginalWithTopDiagram.lean",
+    "MathlibExt/CategoryTheory/Limits/OriginalWithTopContinuity.lean",
+    "MathlibExt/CategoryTheory/Limits/OriginalWithTopRelative.lean",
+    "MathlibExt/CategoryTheory/Limits/OriginalWithTopOccurrences.lean",
+    "MathlibExt/CategoryTheory/Limits/OriginalWithTopCellMaps.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/CategoryTheory/Limits/OriginalWithTopContinuityClient.lean",
+    "MathlibExtTest/CategoryTheory/Limits/OriginalWithTopOccurrencesClient.lean",
+    "MathlibExtTest/CategoryTheory/Limits/OriginalWithTopCellMapsClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19804",
+  "source_credit": "Receiving adapter for the original Formal-Math cellular normalization cut; original law and operator selection retained.",
+  "adaptation": "Direct WithTop completion at the supplied endpoint and explicit occurrence and whole-cell-map transport using the original attachments. These new paths are absent at the current Formal-Math sync pin.",
+  "validation": "Five scoped Lean 4.36 producers, three importing clients, and eighteen standard-only axiom readbacks."
+}
