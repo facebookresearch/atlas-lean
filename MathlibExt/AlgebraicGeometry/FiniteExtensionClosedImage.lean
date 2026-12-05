@@ -20,12 +20,16 @@ field; no algebraic-closure or separability assumption is needed.
 
 @[expose] public noncomputable section
 
-namespace WantedExt.AlgebraicGeometry.AdelicFinitePointNormModels
+namespace MathlibExt.AlgebraicGeometry.FiniteExtensionClosedImage
 
 open CategoryTheory _root_.AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry.FinitePointNormLines
 
-/-- A finite-extension point factors through its actual finite closed image. -/
+/-- For a finite extension `E/K` and a point `x : Spec E → X` over `K` of a scheme `X` locally of
+finite type over `K`, the closed image of `x`: the residue field `κ(y)` of the image point `y`, a
+`K`-algebra through `X → Spec K` and finite over `K`; the closed immersion `Spec κ(y) → X`
+(`fromSpecResidueField`); the `K`-embedding `κ(y) → E` induced by `x`; and the factorization of
+`x` through `Spec κ(y)`. -/
 def closedImage (K E : Type) [Field K] [Field E] [Algebra K E] [FiniteDimensional K E]
     (X : Over (Spec (.of K))) [LocallyOfFiniteType X.hom]
     (x : ExtensionPoint (K := K) (E := E) X) : ClosedImage x := by
@@ -60,4 +64,4 @@ def closedImage (K E : Type) [Field K] [Field E] [Algebra K E] [FiniteDimensiona
           embedding := e
           factorization := hfac }
 
-end WantedExt.AlgebraicGeometry.AdelicFinitePointNormModels
+end MathlibExt.AlgebraicGeometry.FiniteExtensionClosedImage

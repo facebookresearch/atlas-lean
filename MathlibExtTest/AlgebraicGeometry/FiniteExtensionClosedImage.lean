@@ -14,7 +14,7 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 open CategoryTheory AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry.FinitePointNormLines
-open WantedExt.AlgebraicGeometry.AdelicFinitePointNormModels
+open MathlibExt.AlgebraicGeometry.FiniteExtensionClosedImage
 
 noncomputable section
 
