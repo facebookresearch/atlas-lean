@@ -23,7 +23,7 @@ Since customers arrive and leave one at a time, arriving customers, departing cu
 
 This page becomes ready once this prerequisite is stated:
 
-- positive recurrence of the embedded Markov chain exactly when $\rho < 1$, with its limiting distribution $(d_n)$, for example from [Foster's criterion for positive recurrence](../../markov-chains/foster-lyapunov-criteria/foster-s-criterion-for-positive-recurrence.md) with $V(n) = n/(1 - \rho)$.
+- positive recurrence of the embedded Markov chain exactly when $\rho < 1$, with its limiting distribution $(d_n)$, for example from [Foster's criterion for positive recurrence](../../markov-chains/foster-lyapunov-criteria/foster-drift-criterion-for-positive-recurrence.md) with $V(n) = n/(1 - \rho)$.
 
 ## Sources
 
