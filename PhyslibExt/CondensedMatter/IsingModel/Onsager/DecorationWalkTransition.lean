@@ -189,6 +189,24 @@ lemma ons_decWalkExternalDarts_isChain_closed
   subst f
   exact ons_decWalkExternalDarts_getLast_site q he
 
+/-- Assume `2 < L`. For a cycle `q` in `ons_decGraph L` based at `d` whose second vertex is
+`ons_dartRev L d`, the first-return loop is obtained by appending `d` to the list of external
+darts of `q` and reversing the resulting list. -/
+private lemma ons_decCycleFirstReturn_eq_reverse
+    {L : ℕ} [Fact (2 < L)] {d : ons_Dart L}
+    (q : (ons_decGraph L).Walk d d) (hq : q.IsCycle)
+    (hsnd : q.snd = ons_dartRev L d) :
+    ons_decCycleFirstReturn q = (ons_decWalkExternalDarts q ++ [d]).reverse := by
+  let ext := ons_decWalkExternalDarts q
+  have hhead : ext.head? = some d :=
+    ons_decWalkExternalDarts_head q hq hsnd
+  have hext : ext = d :: ext.tail := by
+    apply List.eq_cons_of_mem_head?
+    simp [hhead]
+  change d :: ext.tail.reverse ++ [d] = (ext ++ [d]).reverse
+  rw [hext]
+  simp
+
 lemma ons_decCycleFirstReturn_isChain_KW
     {L : ℕ} [Fact (2 < L)] {d : ons_Dart L}
     (q : (ons_decGraph L).Walk d d) (hq : q.IsCycle)
@@ -197,26 +215,9 @@ lemma ons_decCycleFirstReturn_isChain_KW
       (fun e f : ons_Dart L =>
         e.1 = ons_dirStep L f.2 f.1)
       (ons_decCycleFirstReturn q) := by
-  let ext := ons_decWalkExternalDarts q
-  have hhead : ext.head? = some d :=
-    ons_decWalkExternalDarts_head q hq hsnd
-  have hext : ext = d :: ext.tail := by
-    apply List.eq_cons_of_mem_head?
-    simp [hhead]
-  have hclosed := ons_decWalkExternalDarts_isChain_closed q
-  have hreverse : List.IsChain
-      (fun e f : ons_Dart L =>
-        ons_dirStep L f.2 f.1 = e.1)
-      (ext ++ [d]).reverse := by
-    exact List.isChain_reverse.mpr hclosed
-  have hfirst : ons_decCycleFirstReturn q = (ext ++ [d]).reverse := by
-    calc
-      ons_decCycleFirstReturn q =
-          d :: ext.tail.reverse ++ [d] := rfl
-      _ = (d :: ext.tail ++ [d]).reverse := by simp
-      _ = (ext ++ [d]).reverse := by rw [hext]; simp
-  rw [hfirst]
-  exact hreverse.imp (fun {_ _} h => h.symm)
+  rw [ons_decCycleFirstReturn_eq_reverse q hq hsnd]
+  exact (List.isChain_reverse.mpr (ons_decWalkExternalDarts_isChain_closed q)).imp
+    (fun {_ _} h => h.symm)
 
 /-! ## B. Weights -/
 
@@ -261,15 +262,8 @@ lemma ons_decCycleFirstReturn_weight_factor
           (ons_decCycleFirstReturn q) := by
   rw [ons_edgeWeight_KWmatWeightedPhase_factor]
   congr 1
-  let ext := ons_decWalkExternalDarts q
-  have hhead : ext.head? = some d :=
-    ons_decWalkExternalDarts_head q hq hsnd
-  have hext : ext = d :: ext.tail := by
-    apply List.eq_cons_of_mem_head?
-    simp [hhead]
-  have htail : (ons_decCycleFirstReturn q).tail = ext.reverse := by
-    change (d :: ext.tail.reverse ++ [d]).tail = ext.reverse
-    rw [hext]
+  have htail : (ons_decCycleFirstReturn q).tail = (ons_decWalkExternalDarts q).reverse := by
+    rw [ons_decCycleFirstReturn_eq_reverse q hq hsnd]
     simp
   rw [htail, List.map_reverse, List.prod_reverse,
     ons_walkOriginalEdges_prod_eq_externalDarts q hq weight]

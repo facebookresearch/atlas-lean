@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/ArndtRestrictedPairs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4cdb72b315761c255d7939c7fc2114385a300ffb4f31348437b3c1b61dfc36e0", "rationale": "Moved the generating function, its coefficient formula, and the pair decomposition from WantedExt/Combinatorics/Enumerative/ArndtCompositionsWanted.lean when the pair decomposition was proved. The definition, statements and previously revised docstrings are unchanged; their editorial backport (Atlas wiki audit, #976) is still pending. Also: Prove and move `arndtGF_ge_mul` here, preserving its statement and docstring. Expose the existing bivariate coefficient formula for use without unfolding definitions. Also: Prove the at-most-three count of Nadji, Ahmia, Checa, and Ramírez, Theorem 2, by specializing the restricted generating function and deriving the Padovan recurrence. Also: Prove the two parity-restricted generating-function identities of Corollary 7 by counting each descending pair by its smaller part."}
+  ]
+}

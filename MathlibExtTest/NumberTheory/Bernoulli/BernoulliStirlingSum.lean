@@ -26,3 +26,33 @@ example : bernoulli 1 = -1 / 2 := by
 example : bernoulli 2 = 1 / 6 := by
   rw [bernoulli_eq_sum_stirlingSecond]
   norm_num [Finset.sum_range_succ, Nat.stirlingSecond, Nat.factorial]
+
+open MetaMathlibExt in
+-- The two summands are 1 and -1/2, using the signed first-kind convention.
+example : (∑ i ∈ Finset.Icc 1 2,
+    (Nat.stirlingSecond 2 i : ℚ) * (signedStirlingFirst i 1 : ℚ) / i) = 1 / 2 := by
+  have h : Finset.Icc 1 2 = ({1, 2} : Finset ℕ) := by decide
+  rw [h]
+  norm_num [Finset.sum_insert, signedStirlingFirst_apply, Nat.stirlingFirst, Nat.stirlingSecond]
+
+-- This is the nonzero delta case; the Bernoulli contribution alone is -1/2.
+example : (1 / (2 : ℚ)) * (Nat.choose 2 1 : ℚ) * bernoulli (2 - 1) +
+    (if (2 : ℕ) - 1 = 1 then 1 else 0) = 1 / 2 := by
+  norm_num [Nat.choose, bernoulli_one]
+
+open MetaMathlibExt in
+-- At k = n the delta is zero and only the diagonal summand survives.
+example : (∑ i ∈ Finset.Icc 2 2,
+    (Nat.stirlingSecond 2 i : ℚ) * (signedStirlingFirst i 2 : ℚ) / i) = 1 / 2 := by
+  simp [Finset.Icc_self, Nat.stirlingSecond_self, signedStirlingFirst_self]
+
+example : (1 / (2 : ℚ)) * (Nat.choose 2 2 : ℚ) * bernoulli (2 - 2) +
+    (if (2 : ℕ) - 1 = 2 then 1 else 0) = 1 / 2 := by
+  norm_num
+
+open MetaMathlibExt in
+example : (∑ i ∈ Finset.Icc 1 2,
+    (Nat.stirlingSecond 2 i : ℚ) * (signedStirlingFirst i 1 : ℚ) / i) =
+      (1 / (2 : ℚ)) * (Nat.choose 2 1 : ℚ) * bernoulli (2 - 1) +
+        (if (2 : ℕ) - 1 = 1 then 1 else 0) :=
+  sum_stirlingSecond_signed_div_delta 2 1 (by decide) (by decide)

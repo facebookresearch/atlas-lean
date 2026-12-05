@@ -58,6 +58,7 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
+
 /-- **GEOMETRIC CAPACITATED SPANNING TREE is NP-complete.** Source: Garey and Johnson (1979),
 [ND6]; Papadimitriou (1978). -/
 public theorem_wanted geometricCapacitatedSpanningTree_npComplete :

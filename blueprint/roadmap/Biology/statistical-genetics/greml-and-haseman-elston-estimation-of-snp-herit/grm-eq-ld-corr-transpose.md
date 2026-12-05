@@ -2,7 +2,7 @@
 
 For every real $N \times M$ matrix $X$ and all individuals $i, j$, the entry $A_{ij}$ of the
 [genetic relationship matrix](grm.md) of $X$ equals the
-[normalized cross product](../ld-score-regression/ld-corr.md) of columns $i$ and $j$ of the
+[normalized cross product](../ld-score-regression-and-summary-statistics/ld-score-regression/ld-corr.md) of columns $i$ and $j$ of the
 transposed $M \times N$ matrix $X^\top$:
 
 $$

@@ -62,6 +62,7 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
+
 /-- **GEOMETRIC CONNECTED DOMINATING SET under the `L₁` metric is NP-complete.** Source: Garey
 and Johnson (1979), [ND48], comment. -/
 public theorem_wanted l1_npComplete :

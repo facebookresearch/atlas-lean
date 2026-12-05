@@ -62,6 +62,7 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
+
 /-- **DISTANCE-d PARTITION OF POINTS IN THE PLANE is NP-complete.** Source: Johnson (1982),
 problem [3] (Burr); Johnson (1984), Section 2 (Orlin). -/
 public theorem_wanted distanceDPartitionPointsPlane_npComplete :

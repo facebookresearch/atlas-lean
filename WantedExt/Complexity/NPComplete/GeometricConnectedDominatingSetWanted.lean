@@ -60,6 +60,7 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
+
 /-- **GEOMETRIC CONNECTED DOMINATING SET is NP-complete.** Source: Garey and Johnson (1979),
 [ND48]; Lichtenstein (1982). -/
 public theorem_wanted geometricConnectedDominatingSet_npComplete :
