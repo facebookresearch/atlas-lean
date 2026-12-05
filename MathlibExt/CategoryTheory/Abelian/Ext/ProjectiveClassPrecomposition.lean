@@ -77,7 +77,7 @@ theorem extClass_precomp_bijective_of_projective_middle
       rw [map_sub, hxy, sub_self]
     obtain ⟨z, hz⟩ := contravariant_sequence_exact₁ hS Y (x - y) (add_comm 1 0) hx
     obtain ⟨f, rfl⟩ := addEquiv₀.symm.surjective z
-    rw [mk₀_comp_mk₀, hf f, mk₀_zero] at hz
+    rw [addEquiv₀_symm_apply, mk₀_comp_mk₀, hf f, mk₀_zero] at hz
     exact sub_eq_zero.mp hz.symm
 
 /-- The native signed connecting map is bijective in positive degrees when the

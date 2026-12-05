@@ -65,6 +65,11 @@ private theorem extHom_mk_eq [HasDerivedCategory C] (I : InjectiveResolution Y)
     Iso.refl_inv, Category.comp_id, ShiftedHom.mk₀_id_comp, ShiftedHom.comp_mk₀]
   simp only [Cocycle.mappedShiftedHom, Functor.map_comp, Functor.map_id,
     Category.comp_id]
+  have hId :
+      (𝟙 ((DerivedCategory.singleFunctor C 0).obj Y))⟦(a : ℤ)⟧' =
+        𝟙 (((DerivedCategory.singleFunctor C 0).obj Y)⟦(a : ℤ)⟧) :=
+    (shiftFunctor _ (a : ℤ)).map_id _
+  rw [hId, Category.comp_id]
 
 private theorem shiftedComp_cancel_intermediate
     {D : Type*} [Category* D] [HasShift D ℤ]

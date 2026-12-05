@@ -24,6 +24,7 @@ noncomputable section
 universe u v
 
 open CategoryTheory
+open scoped DirectSum
 
 namespace CochainComplex.HomComplex.CohomologyClass
 
@@ -32,55 +33,67 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 /-- The integer-graded self cohomology classes form native graded-ring data. The
 multiplication is the already descended raw quotient product in native End order. -/
 noncomputable instance instGRing (K : CochainComplex C ℤ) :
-    DirectSum.GRing (fun n : ℤ => CohomologyClass K K n) where
-  mul {i j} α β := β.comp α (add_comm j i)
-  one := mk (Cocycle.ofHom (𝟙 K))
-  mul_zero {i j} α := by
-    change (0 : CohomologyClass K K j).comp α (add_comm j i) = 0
-    exact zero_comp α (add_comm j i)
-  zero_mul {i j} β := by
-    change β.comp (0 : CohomologyClass K K i) (add_comm j i) = 0
-    exact comp_zero β (add_comm j i)
-  mul_add {i j} α β γ := by
-    change (β + γ).comp α (add_comm j i) =
-      β.comp α (add_comm j i) + γ.comp α (add_comm j i)
-    exact add_comp β γ α (add_comm j i)
-  add_mul {i j} α β γ := by
-    change γ.comp (α + β) (add_comm j i) =
-      γ.comp α (add_comm j i) + γ.comp β (add_comm j i)
-    exact comp_add γ α β (add_comm j i)
-  one_mul x := by
-    rcases x with ⟨i, α⟩
-    change GradedMonoid.mk (0 + i)
-      (α.comp (mk (Cocycle.ofHom (𝟙 K))) (add_comm i 0)) =
-      GradedMonoid.mk i α
-    simpa only [zero_add] using
-      congrArg (GradedMonoid.mk (A := fun n : ℤ => CohomologyClass K K n) i) (comp_mk_id α)
-  mul_one x := by
-    rcases x with ⟨i, α⟩
-    change GradedMonoid.mk (i + 0)
-      ((mk (Cocycle.ofHom (𝟙 K))).comp α (add_comm 0 i)) =
-      GradedMonoid.mk i α
-    simpa only [add_zero] using
-      congrArg (GradedMonoid.mk (A := fun n : ℤ => CohomologyClass K K n) i) (mk_id_comp α)
-  mul_assoc x y z := by
-    rcases x with ⟨i, α⟩
-    rcases y with ⟨j, β⟩
-    rcases z with ⟨k, γ⟩
-    change GradedMonoid.mk ((i + j) + k)
-      (γ.comp (β.comp α (add_comm j i)) (add_comm k (i + j))) =
-      GradedMonoid.mk (i + (j + k))
-        ((γ.comp β (add_comm k j)).comp α (add_comm (j + k) i))
-    simpa only [add_assoc] using
-      congrArg (GradedMonoid.mk (A := fun n : ℤ => CohomologyClass K K n) (i + (j + k)))
+    DirectSum.GRing (fun n : ℤ => CohomologyClass K K n) := by
+  letI : GradedMonoid.GMul (fun n : ℤ => CohomologyClass K K n) :=
+    ⟨fun {i j} α β => β.comp α (add_comm j i)⟩
+  letI : GradedMonoid.GOne (fun n : ℤ => CohomologyClass K K n) :=
+    ⟨mk (Cocycle.ofHom (𝟙 K))⟩
+  exact {
+    mul {i j} α β := GradedMonoid.GMul.mul α β
+    one := GradedMonoid.GOne.one
+    mul_zero {i j} α := by
+      change (0 : CohomologyClass K K j).comp α (add_comm j i) = 0
+      exact zero_comp α (add_comm j i)
+    zero_mul {i j} β := by
+      change β.comp (0 : CohomologyClass K K i) (add_comm j i) = 0
+      exact comp_zero β (add_comm j i)
+    mul_add {i j} α β γ := by
+      change (β + γ).comp α (add_comm j i) =
+        β.comp α (add_comm j i) + γ.comp α (add_comm j i)
+      exact add_comp β γ α (add_comm j i)
+    add_mul {i j} α β γ := by
+      change γ.comp (α + β) (add_comm j i) =
+        γ.comp α (add_comm j i) + γ.comp β (add_comm j i)
+      exact comp_add γ α β (add_comm j i)
+    one_mul x := by
+      rcases x with ⟨i, α⟩
+      change GradedMonoid.mk (0 + i)
+        (α.comp (mk (Cocycle.ofHom (𝟙 K))) (add_comm i 0)) =
+        GradedMonoid.mk i α
+      dsimp only [GradedMonoid.mk]
+      apply Sigma.ext (zero_add i)
+      simpa only [zero_add] using (heq_of_eq (comp_mk_id α))
+    mul_one x := by
+      rcases x with ⟨i, α⟩
+      change GradedMonoid.mk (i + 0)
+        ((mk (Cocycle.ofHom (𝟙 K))).comp α (add_comm 0 i)) =
+        GradedMonoid.mk i α
+      dsimp only [GradedMonoid.mk]
+      apply Sigma.ext (add_zero i)
+      simpa only [add_zero] using (heq_of_eq (mk_id_comp α))
+    mul_assoc x y z := by
+      rcases x with ⟨i, α⟩
+      rcases y with ⟨j, β⟩
+      rcases z with ⟨k, γ⟩
+      change GradedMonoid.mk ((i + j) + k)
+        (γ.comp (β.comp α (add_comm j i)) (add_comm k (i + j))) =
+        GradedMonoid.mk (i + (j + k))
+          ((γ.comp β (add_comm k j)).comp α (add_comm (j + k) i))
+      dsimp only [GradedMonoid.mk]
+      apply Sigma.ext (add_assoc i j k)
+      simpa only [add_assoc] using (heq_of_eq
         (comp_assoc γ β α (add_comm k j) (add_comm j i)
-          (show k + j + i = i + (j + k) by omega)).symm
-  natCast n := n • mk (Cocycle.ofHom (𝟙 K))
-  natCast_zero := by simp
-  natCast_succ n := by simp [succ_nsmul]
-  intCast z := z • mk (Cocycle.ofHom (𝟙 K))
-  intCast_ofNat n := by simp
-  intCast_negSucc_ofNat n := by simp
+          (show k + j + i = i + (j + k) by omega)).symm)
+    gnpow := GradedMonoid.GMonoid.gnpowRec
+    gnpow_zero' := GradedMonoid.GMonoid.gnpowRec_zero
+    gnpow_succ' := GradedMonoid.GMonoid.gnpowRec_succ
+    natCast n := n • mk (Cocycle.ofHom (𝟙 K))
+    natCast_zero := by simp
+    natCast_succ n := by simp [succ_nsmul]
+    intCast z := z • mk (Cocycle.ofHom (𝟙 K))
+    intCast_ofNat n := by simp
+    intCast_negSucc_ofNat n := by simp
+  }
 
 variable {K : CochainComplex C ℤ}
 

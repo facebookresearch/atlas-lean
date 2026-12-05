@@ -118,7 +118,7 @@ theorem selfExtensionClass_pow_ne_zero (hX : (𝟙 X) ≠ 0) (n : ℕ) :
     (DirectSum.of (fun k : ℕ => Ext.{w} X X k) 1 hS.extClass) ^ n ≠ 0 := by
   intro hpow
   have himage : selfExtensionPowerAddEquiv i p w₀ hS hf n (mk₀ (𝟙 X)) = 0 := by
-    apply DirectSum.of_injective (fun k : ℕ => Ext.{w} X X k) n
+    apply DirectSum.of_injective (β := fun k : ℕ => Ext.{w} X X k) n
     rw [of_selfExtensionPowerAddEquiv, hpow, mul_zero, map_zero]
   have hunit : mk₀ (𝟙 X) = 0 :=
     (selfExtensionPowerAddEquiv i p w₀ hS hf n).injective
@@ -136,7 +136,7 @@ theorem existsUnique_degreeZeroCoefficient (n : ℕ) (x : Ext.{w} X X n) :
   · rw [← of_selfExtensionPowerAddEquiv, AddEquiv.apply_symm_apply]
   · intro x₀ hx₀
     have hx : x = selfExtensionPowerAddEquiv i p w₀ hS hf n x₀ := by
-      apply DirectSum.of_injective (fun k : ℕ => Ext.{w} X X k) n
+      apply DirectSum.of_injective (β := fun k : ℕ => Ext.{w} X X k) n
       simpa only [of_selfExtensionPowerAddEquiv] using hx₀
     apply (selfExtensionPowerAddEquiv i p w₀ hS hf n).injective
     exact hx.symm.trans ((selfExtensionPowerAddEquiv i p w₀ hS hf n).apply_symm_apply x).symm

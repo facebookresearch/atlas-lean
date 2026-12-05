@@ -287,7 +287,7 @@ private lemma actual_raw_power_nonzero (n : ℕ) : rawGenerator ^ n ≠ 0 := by
   have hclass : CohomologyClass.liftClassOfQuasiIso I.ι'
       (I.extEquivCohomologyClass (nativePowerClass n)) = 0 := by
     apply DirectSum.of_injective
-      (fun z : ℤ => CohomologyClass I.cochainComplex I.cochainComplex z) (n : ℤ)
+      (β := fun z : ℤ => CohomologyClass I.cochainComplex I.cochainComplex z) (n : ℤ)
     simpa only [map_zero] using hm
   have hpre := congrArg (fun σ => CohomologyClass.precomp I.ι' σ) hclass
   rw [CohomologyClass.precomp_liftClassOfQuasiIso, map_zero] at hpre

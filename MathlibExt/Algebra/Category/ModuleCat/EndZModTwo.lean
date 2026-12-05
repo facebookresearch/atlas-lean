@@ -29,6 +29,9 @@ namespace ModuleCat
 
 variable (R : Type u) [Ring R] [Module R (ZMod 2)]
 
+private lemma zmodTwo_value_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 :=
+  (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) c
+
 /-- Evaluation on the actual element 1 identifies the native endomorphism ring of
 an R-module with carrier ZMod 2 with ZMod 2. Both inverse endomorphisms are constructed. -/
 noncomputable def zmodTwoEndRingEquiv : End (ModuleCat.of R (ZMod 2)) ≃+* ZMod 2 where
@@ -39,29 +42,29 @@ noncomputable def zmodTwoEndRingEquiv : End (ModuleCat.of R (ZMod 2)) ≃+* ZMod
     · simp only [if_pos hf]
       apply End.homEquiv.injective
       ext x
-      have hx : x = 0 ∨ x = 1 := by fin_cases x <;> simp
+      have hx : x = 0 ∨ x = 1 := zmodTwo_value_zero_or_one x
       rcases hx with rfl | rfl <;> simp [hf]
     · have hf₁ : f.asHom 1 = 1 := by
         have h : f.asHom 1 = 0 ∨ f.asHom 1 = 1 := by
-          fin_cases (f.asHom 1) <;> simp
+          exact zmodTwo_value_zero_or_one (f.asHom 1)
         exact h.resolve_left hf
       simp only [if_neg hf]
       apply End.homEquiv.injective
       ext x
-      have hx : x = 0 ∨ x = 1 := by fin_cases x <;> simp
+      have hx : x = 0 ∨ x = 1 := zmodTwo_value_zero_or_one x
       rcases hx with rfl | rfl <;> simp [hf₁]
   right_inv c := by
     by_cases hc : c = 0
     · simp [hc]
     · have hc₁ : c = 1 := by
-        have h : c = 0 ∨ c = 1 := by fin_cases c <;> simp
+        have h : c = 0 ∨ c = 1 := zmodTwo_value_zero_or_one c
         exact h.resolve_left hc
       subst c
       simp
   map_mul' f g := by
     change f.asHom (g.asHom 1) = f.asHom 1 * g.asHom 1
     have hg : g.asHom 1 = 0 ∨ g.asHom 1 = 1 := by
-      fin_cases (g.asHom 1) <;> simp
+      exact zmodTwo_value_zero_or_one (g.asHom 1)
     rcases hg with hg | hg <;> rw [hg] <;> simp
   map_add' f g := by
     exact congrArg (fun h : ModuleCat.of R (ZMod 2) ⟶ ModuleCat.of R (ZMod 2) => h 1)
@@ -76,7 +79,7 @@ theorem zmodTwoEndRingEquiv_apply (f : End (ModuleCat.of R (ZMod 2))) :
 zero or identity maps. -/
 theorem zmodTwoEnd_eq_zero_or_one (f : End (ModuleCat.of R (ZMod 2))) : f = 0 ∨ f = 1 := by
   have h : zmodTwoEndRingEquiv R f = 0 ∨ zmodTwoEndRingEquiv R f = 1 := by
-    fin_cases (zmodTwoEndRingEquiv R f) <;> simp
+    exact zmodTwo_value_zero_or_one (zmodTwoEndRingEquiv R f)
   rcases h with h | h
   · left
     apply (zmodTwoEndRingEquiv R).injective
