@@ -133,7 +133,7 @@ theorem braun_leaf : braun (Leaf : BinaryTree α) := trivial
 /-- `acomplete Leaf`. -/
 theorem acomplete_leaf : acomplete (Leaf : BinaryTree α) := trivial
 
-/-- `braun (Node l x r)` iff the numNodes condition and Braun children. -/
+/-- `braun (Node l x r)` iff the size condition and Braun children. -/
 theorem braun_node {l r : BinaryTree α} {x : α} :
     braun (Node l x r) ↔
       (numNodes l = numNodes r ∨ numNodes l = numNodes r + 1) ∧ braun l ∧ braun r :=
