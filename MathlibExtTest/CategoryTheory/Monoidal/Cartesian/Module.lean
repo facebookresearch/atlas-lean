@@ -65,6 +65,6 @@ example : (ModuleObjCat.regular R).X = R := rfl
 
 example {A : C} (r s : A ⟶ R) :
     letI := ModuleObj.regular R
-    r • s = r * s := rfl
+    r • s = r * s := ModuleObj.regular_smul_eq_mul r s
 
 end ModuleObjTest
