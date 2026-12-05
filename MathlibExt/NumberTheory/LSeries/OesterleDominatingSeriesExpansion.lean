@@ -38,15 +38,17 @@ namespace MetaMathlibExt
 open Complex
 open scoped LSeries.notation
 
-/-- The coefficients `b⁰_n` of `Σ_{q ∈ R} a(q)^{-s}`: for a finite set `R` of triples
-`q = (a, b, c)`, `b⁰_n` is the number of `q ∈ R` with `a(q) = n`. -/
+/-- For a finite set `R` of triples `q = (a, b, c)`, `b⁰_n` is the number of `q ∈ R` with
+`a(q) = n`. When every leading coefficient `a(q)` is positive, the `b⁰_n` with `n ≥ 1` are the
+coefficients of `Σ_{q ∈ R} a(q)^{-s}`. -/
 noncomputable def reducedFormsFirstCoeffs (R : Finset (ℤ × ℤ × ℤ)) (n : ℕ) : ℝ :=
   ∑ q ∈ R, if q.1 = (n : ℤ) then 1 else 0
 
-/-- The coefficients `b_n` of
-`B(s) = Σ_{q ∈ R} (a(q)^{-s} + Σ_{(m, n), n ≥ 1, gcd(m, n) = 1} q(m, n)^{-s})`: `b⁰_n` plus,
-summed over `q ∈ R`, the number of pairs `(x, y)` of coprime integers with `y > 0` and
-`q(x, y) = n`. -/
+/-- The number `b_n`: `b⁰_n` plus, summed over `q ∈ R`, the number of pairs `(x, y)` of coprime
+integers with `y > 0` and `q(x, y) = n`; an infinite set of such pairs counts as zero
+(`Nat.card`). For positive-definite integral forms (`a > 0` and `b² - 4ac < 0`) every such set
+is finite, and the `b_n` are the coefficients of
+`B(s) = Σ_{q ∈ R} (a(q)^{-s} + Σ_{(m, n), n ≥ 1, gcd(m, n) = 1} q(m, n)^{-s})`. -/
 noncomputable def reducedFormsCoeffs (R : Finset (ℤ × ℤ × ℤ)) (n : ℕ) : ℝ :=
   reducedFormsFirstCoeffs R n + ∑ q ∈ R, (Nat.card {p : ℤ × ℤ //
     0 < p.2 ∧ IsCoprime p.1 p.2 ∧ binaryFormValue q p.1 p.2 = n} : ℝ)
