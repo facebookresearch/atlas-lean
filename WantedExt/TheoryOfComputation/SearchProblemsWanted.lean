@@ -48,7 +48,7 @@ is a search problem when it is polynomially balanced — every solution `y` of `
 on pairs, with respect to the canonical bitstring encodings.
 
 Source: N. Megiddo and C. H. Papadimitriou, "On total functions, existence theorems and
-computational complexity", Theoretical Computer Science 81:317–324, 1991. -/
+computational complexity", Theoretical Computer Science 81:317–324, 1991, §1, pp. 317–318. -/
 def IsSearchProblem (R : SearchRel) : Prop :=
   (∃ p : Polynomial ℕ, ∀ x y : List Bool, R x y = true → y.length ≤ p.eval x.length) ∧
     IsPolyTime (fun q : List Bool × List Bool => R q.1 q.2)
@@ -56,7 +56,7 @@ def IsSearchProblem (R : SearchRel) : Prop :=
 /-- **The class FNP.** `FNP` is the class of search problems: polynomially balanced,
 polynomial-time decidable relations on bitstrings.
 
-Source: Megiddo–Papadimitriou 1991. -/
+Source: Megiddo–Papadimitriou 1991, §1, p. 318. -/
 def FNP : Set SearchRel :=
   { R | IsSearchProblem R }
 
@@ -64,7 +64,7 @@ def FNP : Set SearchRel :=
 polynomial time when there is a polynomial-time solver that, given `x`, outputs `some y` with
 `(x, y) ∈ R`, or `none` when `x` has no solution.
 
-Source: Megiddo–Papadimitriou 1991. -/
+Source: Megiddo–Papadimitriou 1991, §1, p. 318. -/
 def IsFPSolvable (R : SearchRel) : Prop :=
   ∃ solve : List Bool → Option (List Bool), IsPolyTime solve ∧ ∀ x : List Bool,
     match solve x with
@@ -73,14 +73,14 @@ def IsFPSolvable (R : SearchRel) : Prop :=
 
 /-- **The class FP.** `FP` is the subclass of `FNP` solvable in polynomial time.
 
-Source: Megiddo–Papadimitriou 1991. -/
+Source: Megiddo–Papadimitriou 1991, §1, p. 318. -/
 def FP : Set SearchRel :=
   { R | IsSearchProblem R ∧ IsFPSolvable R }
 
 /-- **The class TFNP.** `TFNP` is the class of total search problems in `FNP`: search problems
 in which every `x` has a solution.
 
-Source: Megiddo–Papadimitriou 1991. -/
+Source: Megiddo–Papadimitriou 1991, §1, p. 318. -/
 def TFNP : Set SearchRel :=
   { R | IsSearchProblem R ∧ ∀ x : List Bool, ∃ y : List Bool, R x y = true }
 
@@ -92,7 +92,7 @@ an `R`-solution then `(x, B (x, y')) ∈ R`, and if `x` has none then `B (x, y')
 is total, condition (1) is vacuous and the `no` answers of `B` certify the unsolvable instances
 of `R`.
 
-Source: Megiddo–Papadimitriou 1991; Roughgarden, Stanford CS364A, Lecture 20, 2013. -/
+Source: Megiddo–Papadimitriou 1991, §2, p. 322; Roughgarden, Stanford CS364A, Lecture 20, 2013. -/
 def SearchRed (R R' : SearchRel) : Prop :=
   ∃ A : List Bool → List Bool, ∃ B : List Bool × List Bool → Option (List Bool),
     IsPolyTime A ∧ IsPolyTime B ∧ ∀ x : List Bool,
@@ -106,14 +106,14 @@ def SearchRed (R R' : SearchRel) : Prop :=
 reduction to it; the target need not itself belong to `FNP`. Hardness and completeness are taken
 with respect to search reductions.
 
-Source: Megiddo–Papadimitriou 1991. -/
+Source: Megiddo–Papadimitriou 1991, §2, p. 322. -/
 def FNPHard (R : SearchRel) : Prop :=
   ∀ S : SearchRel, S ∈ FNP → SearchRed S R
 
 /-- **FNP-completeness.** Membership in `FNP` together with `FNP`-hardness under search
 reductions.
 
-Source: Megiddo–Papadimitriou 1991. -/
+Source: Megiddo–Papadimitriou 1991, §2, p. 322. -/
 def FNPComplete (R : SearchRel) : Prop :=
   R ∈ FNP ∧ FNPHard R
 

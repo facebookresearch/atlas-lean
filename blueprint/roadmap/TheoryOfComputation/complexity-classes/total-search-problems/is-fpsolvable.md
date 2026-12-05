@@ -6,4 +6,4 @@ polynomial time when there is a polynomial-time solver that, given `x`, outputs 
 
 ## Sources
 
-- Megiddo–Papadimitriou 1991.
+- Megiddo–Papadimitriou 1991, §1, p. 318.

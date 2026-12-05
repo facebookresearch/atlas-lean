@@ -5,4 +5,4 @@ reductions.
 
 ## Sources
 
-- Megiddo–Papadimitriou 1991.
+- Megiddo–Papadimitriou 1991, §2, p. 322.

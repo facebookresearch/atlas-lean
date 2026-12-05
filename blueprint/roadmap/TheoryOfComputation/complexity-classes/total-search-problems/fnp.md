@@ -5,4 +5,4 @@ polynomial-time decidable relations on bitstrings.
 
 ## Sources
 
-- Megiddo–Papadimitriou 1991.
+- Megiddo–Papadimitriou 1991, §1, p. 318.
