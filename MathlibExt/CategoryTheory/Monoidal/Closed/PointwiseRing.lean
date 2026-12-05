@@ -226,6 +226,12 @@ theorem comp_evalAt (p : 𝟙_ C ⟶ X) {R T : C} (f : T ⟶ (ihom X).obj R) :
   rw [evalAt, uncurry_eq, lift_whiskerLeft_assoc, Category.id_comp, ← Category.assoc, comp_lift,
     Category.comp_id, ← Category.assoc, toUnit_unique (f ≫ toUnit _) (toUnit T)]
 
+/-- Evaluation at a global element is natural: `(ihom X).map g ≫ evalAt p Z = evalAt p Y ≫ g`. -/
+@[reassoc (attr := simp)]
+theorem map_comp_evalAt (p : 𝟙_ C ⟶ X) {Y Z : C} (g : Y ⟶ Z) :
+    (ihom X).map g ≫ evalAt p Z = evalAt p Y ≫ g := by
+  rw [comp_evalAt, uncurry_ihom_map, evalAt, Category.assoc]
+
 end Evaluation
 
 section Morphisms
