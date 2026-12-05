@@ -29,9 +29,9 @@ every confidence set.
 * `IsStochasticLinearBandit`: actions and rewards on a probability space form a stochastic linear
   bandit.
 * `IsLinUCB`: actions and rewards follow LinUCB with given confidence sets.
-* `LinUCB.gram`, `LinUCB.estimate`, `LinUCB.ellipsoid`, `LinUCB.ucb`: the Gram matrix, the
-  regularized least-squares estimate, the confidence ellipsoid and the upper confidence bound of
-  LinUCB.
+* `LinUCB.gram`, `LinUCB.estimate`, `LinUCB.ellipsoid`, `LinUCB.ucb`: the Gram matrix, the vector
+  `θ̂_t = V_t⁻¹ ∑_{s=1}^t x_s a_s` (the regularized least-squares estimate when `λ ≥ 0` and `V_t` is
+  invertible), the confidence ellipsoid and the upper confidence bound of LinUCB.
 
 ## Main statements
 
@@ -114,9 +114,10 @@ number `λ`: the Gram matrix `ellipticalGram` from `λ I` of the actions renumbe
 noncomputable def gram (lam : ℝ) (a : ℕ → Fin d → ℝ) (t : ℕ) : Matrix (Fin d) (Fin d) ℝ :=
   ellipticalGram (lam • 1) (fun k ↦ a (k + 1)) t
 
-/- The regularized least-squares estimate `θ̂_t = V_t⁻¹ ∑_{s=1}^t x_s a_s` for a real number `λ`,
-actions `a` and rewards `x`, where `V_t⁻¹` is the inverse of the Gram matrix `V_t`, taken to be `0`
-when `V_t` is singular. -/
+/- The vector `θ̂_t = V_t⁻¹ ∑_{s=1}^t x_s a_s` for a real number `λ`, actions `a` and rewards `x`,
+where `V_t⁻¹` is the inverse of the Gram matrix `V_t`, taken to be `0` when `V_t` is singular. For
+`λ ≥ 0` and `V_t` invertible, it is the regularized least-squares estimate of the source's
+Eq. (19.4), as its Eq. (19.5) states. -/
 noncomputable def estimate (lam : ℝ) (a : ℕ → Fin d → ℝ) (x : ℕ → ℝ) (t : ℕ) : Fin d → ℝ :=
   (gram lam a t)⁻¹ *ᵥ ∑ s ∈ Finset.Icc 1 t, x s • a s
 
@@ -144,9 +145,9 @@ $0 \le t \le n$,
 $$V_t = \lambda I + \sum_{s=1}^t a_s a_s^{\mathsf T}, \qquad
 \hat\theta_t = V_t^{-1} \sum_{s=1}^t x_s a_s,$$
 
-the Gram matrix of the first $t$ actions, from $V_0 = \lambda I$, and the regularized
-least-squares estimate, where $V_t^{-1}$ is the inverse of $V_t$, taken to be $0$ when $V_t$ is
-singular, and, for $1 \le t \le n$,
+the Gram matrix of the first $t$ actions, from $V_0 = \lambda I$, and a vector $\hat\theta_t$,
+where $V_t^{-1}$ is the inverse of $V_t$, taken to be $0$ when $V_t$ is singular, and, for
+$1 \le t \le n$,
 
 $$E_t = \big\{\theta \in \mathbb{R}^d : (\theta - \hat\theta_{t-1})^{\mathsf T} V_{t-1}
 (\theta - \hat\theta_{t-1}) \le \beta_t\big\}.$$
@@ -165,7 +166,10 @@ Gram matrices $V_0, \dots, V_{n-1}$ invertible, real numbers $1 \le \beta_1 \le 
 and closed confidence sets built from the earlier actions and rewards, so that each
 $\mathrm{UCB}_t(a)$ is a maximum. Here $\lambda$, the $\beta_t$ and the sets $C_t$ are arbitrary,
 and the two conventions make the definition total; for $\lambda > 0$,
-$1 \le \beta_1 \le \dots \le \beta_n$ and such confidence sets, it is the source's rule.
+$1 \le \beta_1 \le \dots \le \beta_n$ and such confidence sets, it is the source's rule. For
+$\lambda \ge 0$ and $V_t$ invertible, $\hat\theta_t$ is the source's regularized least-squares
+estimate, the minimizer in its Eq. (19.4), which its Eq. (19.5) gives as $V_t^{-1} \sum_{s=1}^t
+x_s a_s$.
 
 Source: T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020
 (author copy), Section 19.2, Eqs. (19.2) and (19.3) (p. 241) and Eqs. (19.4)–(19.7) (p. 242).
