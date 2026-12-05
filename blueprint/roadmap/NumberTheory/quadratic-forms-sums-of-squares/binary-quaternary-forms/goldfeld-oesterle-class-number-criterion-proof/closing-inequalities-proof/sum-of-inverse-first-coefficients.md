@@ -13,7 +13,8 @@ The principal form has $a(q) = 1$, which gives the lower bound. The number of $q
 coefficient $\nu_n$ of (1.3.2). The $q$ for which $a(q)$ has a prime factor $\ge U$ number at most $h$ and have $a(q) \ge U$,
 contributing at most $h/U$ times the rest; the others have $a(q)$ composed of the primes below $U$, which by
 [the split primes below $U$](../split-primes-below-parameter.md) are, besides inert primes, which do not occur, the ramified primes,
-each to the first power, and at most one split prime $p_0 \ge V$, to any power. Summing $\nu_n/n$ over these $n$ gives
+each to the first power and all in $P(d)$, as [the largest prime divisor of $d$ is at least $U$](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-u-le-sup-prime-factors.md),
+and at most one split prime $p_0$, to any power, with $p_0 \ge V$ by [a split prime is at least $(|D|/4)^{1/h}$](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/nat-abs-div-four-rpow-inv-gauss-class-nu.md). Summing $\nu_n/n$ over these $n$ gives
 at most $\prod_{p \in P(d)} (1 + 1/p) \cdot (1 + V^{-1})/(1 - V^{-1})$.
 
 ## Depends on
@@ -24,7 +25,8 @@ at most $\prod_{p \in P(d)} (1 + 1/p) \cdot (1 + V^{-1})/(1 - V^{-1})$.
 ## Proof depends on
 
 - [Split primes below Oesterlé's parameter $U$](../split-primes-below-parameter.md)
-- [The reduced forms of a fundamental discriminant number $h$](../reduced-forms-fundamental-discriminant-card.md)
+- [The largest prime divisor of `d` is at least `U`](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-u-le-sup-prime-factors.md), for the ramified primes below $U$ lying in $P(d)$
+- [A split prime is at least `(|D|/4)^{1/h}`](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/nat-abs-div-four-rpow-inv-gauss-class-nu.md), for $p_0 \ge V$ of a fundamental discriminant number $h$](../reduced-forms-fundamental-discriminant-card.md)
 
 ## Sources
 
