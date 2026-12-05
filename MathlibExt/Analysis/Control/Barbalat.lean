@@ -20,7 +20,9 @@ import Mathlib.Tactic.Linarith
 uniformly continuous function whose improper integral converges.
 `tendsto_zero_of_hasDerivAt_of_uniformContinuousOn` and
 `tendsto_zero_of_hasDerivAt_of_lipschitzOnWith` are its forms for the uniformly continuous or
-Lipschitz derivative of a convergent function.
+Lipschitz derivative of a convergent function. The hypothesis on the derivative cannot be dropped:
+for `t > 0`, `F(t) = sin(t²) / t` tends to `0` as `t → ∞`, while
+`F'(t) = 2 cos(t²) - sin(t²) / t²` does not.
 -/
 
 open Filter MeasureTheory Set
@@ -95,8 +97,7 @@ theorem tendsto_zero_of_uniformContinuousOn_Ici_of_integral_tendsto
 /-- **Barbălat's lemma for the uniformly continuous derivative of a convergent function.** Let
 `F, g : ℝ → ℝ`. If `F(t)` converges to a finite limit as `t → ∞`, `F` has derivative `g(t)` at every
 `t ≥ 0` (two-sided at `t = 0`), and `g` is uniformly continuous on `[0, ∞)`, then `g(t) → 0` as
-`t → ∞`. Without uniform continuity this fails: for large `t`, `F(t) = sin(t²) / t` tends to `0`
-while `F'(t) = 2 cos(t²) - sin(t²) / t²` does not.
+`t → ∞`.
 
 Source: derived here from `tendsto_zero_of_uniformContinuousOn_Ici_of_integral_tendsto`, since
 `∫₀ᵗ g = F(t) - F(0)`. -/

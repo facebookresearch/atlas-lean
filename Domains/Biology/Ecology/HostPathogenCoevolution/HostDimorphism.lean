@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Ecology.HostPathogenCoevolution.AdaptiveDynamics
+import MathlibExt.Analysis.Calculus.StrictSecondDerivativeTest
 import MathlibExt.Analysis.ODE.LinearizedStabilityExistence
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
@@ -68,8 +69,6 @@ open Filter Set Real
 open scoped Topology
 
 namespace Domains.Biology.Ecology.HostPathogenCoevolution
-
-open Domains.Biology.Ecology.SingularStrategyClassification (exists_radius_neg_of_deriv_deriv_neg)
 
 namespace Params
 
@@ -349,32 +348,38 @@ theorem contDiffAt_twoHostCanonicalField (hb₁ : ContDiffAt ℝ 2 P.b x₁₁)
   have dβ₂ : ContDiffAt ℝ 1 (fun x : Fin 3 → ℝ => deriv P.β (x 1 - x 2)) ![x₁₁, x₁₂, x₂] := by
     have := (hβ₂.derivWithin (m := 1) (by norm_num)).comp ![x₁₁, x₁₂, x₂] (p1.sub p2)
     exact this
+  -- if `f` is `C²` at `g x` and `g` is continuous, `f` is differentiable at `g y` for `y` near `x`
+  have hdiff : ∀ {f : ℝ → ℝ} {g : (Fin 3 → ℝ) → ℝ}, Continuous g →
+      ContDiffAt ℝ 2 f (g ![x₁₁, x₁₂, x₂]) →
+      ∀ᶠ y in 𝓝 ![x₁₁, x₁₂, x₂], DifferentiableAt ℝ f (g y) := fun hg hf =>
+    (hg.tendsto _).eventually ((hf.eventually (by simp)).mono fun _ h => h.differentiableAt
+      (by simp))
   -- near the trait vector, the selection gradients are given by the derivative formulas
   have e₁ : ∀ᶠ x : Fin 3 → ℝ in 𝓝 ![x₁₁, x₁₂, x₂],
       deriv (fun y => P.twoHostHostFitness y (x 0) (x 1) (x 2)) (x 0) =
         deriv P.b (x 0) - deriv P.β (x 0 - x 2) * P.twoHostI (x 0) (x 1) (x 2) := by
-    filter_upwards [eventually_differentiableAt_comp (g := fun x : Fin 3 → ℝ => x 0)
+    filter_upwards [hdiff (g := fun x : Fin 3 → ℝ => x 0)
         (continuous_apply 0) hb₁,
-      eventually_differentiableAt_comp (g := fun x : Fin 3 → ℝ => x 0 - x 2)
+      hdiff (g := fun x : Fin 3 → ℝ => x 0 - x 2)
         ((continuous_apply 0).sub (continuous_apply 2)) hβ₁] with x h1 h2
     exact (hasDerivAt_twoHostHostFitness h1 h2).deriv
   have e₂ : ∀ᶠ x : Fin 3 → ℝ in 𝓝 ![x₁₁, x₁₂, x₂],
       deriv (fun y => P.twoHostHostFitness y (x 0) (x 1) (x 2)) (x 1) =
         deriv P.b (x 1) - deriv P.β (x 1 - x 2) * P.twoHostI (x 0) (x 1) (x 2) := by
-    filter_upwards [eventually_differentiableAt_comp (g := fun x : Fin 3 → ℝ => x 1)
+    filter_upwards [hdiff (g := fun x : Fin 3 → ℝ => x 1)
         (continuous_apply 1) hb₂,
-      eventually_differentiableAt_comp (g := fun x : Fin 3 → ℝ => x 1 - x 2)
+      hdiff (g := fun x : Fin 3 → ℝ => x 1 - x 2)
         ((continuous_apply 1).sub (continuous_apply 2)) hβ₂] with x h1 h2
     exact (hasDerivAt_twoHostHostFitness h1 h2).deriv
   have e₃ : ∀ᶠ x : Fin 3 → ℝ in 𝓝 ![x₁₁, x₁₂, x₂],
       deriv (fun y => P.twoHostPathogenFitness y (x 0) (x 1) (x 2)) (x 2) =
         -(deriv P.β (x 0 - x 2) * P.twoHostS₁ (x 0) (x 1) (x 2)) -
           deriv P.β (x 1 - x 2) * P.twoHostS₂ (x 0) (x 1) (x 2) - deriv P.α (x 2) := by
-    filter_upwards [eventually_differentiableAt_comp (g := fun x : Fin 3 → ℝ => x 2)
+    filter_upwards [hdiff (g := fun x : Fin 3 → ℝ => x 2)
         (continuous_apply 2) hα,
-      eventually_differentiableAt_comp (g := fun x : Fin 3 → ℝ => x 0 - x 2)
+      hdiff (g := fun x : Fin 3 → ℝ => x 0 - x 2)
         ((continuous_apply 0).sub (continuous_apply 2)) hβ₁,
-      eventually_differentiableAt_comp (g := fun x : Fin 3 → ℝ => x 1 - x 2)
+      hdiff (g := fun x : Fin 3 → ℝ => x 1 - x 2)
         ((continuous_apply 1).sub (continuous_apply 2)) hβ₂] with x h1 h2 h3
     exact (hasDerivAt_twoHostPathogenFitness h1 h2 h3).deriv
   have g₁ : ContDiffAt ℝ 1 (fun x : Fin 3 → ℝ =>

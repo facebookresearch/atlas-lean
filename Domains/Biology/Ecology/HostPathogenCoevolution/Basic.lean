@@ -113,7 +113,13 @@ namespace Params
 
 variable (P : Params)
 
--- The mortality `m(N) = m₀ + m₁ N` at total host density `N`.
+/-- **Mortality of the host–pathogen model.** The function `m(N) = m₀ + m₁ N` of a real `N`.
+
+Yang, Ma and Zu's version: the same formula, as the per-capita death rate of all hosts at the
+total host density `N = S + I`.
+
+Source: Yang, Ma and Zu, J. Math. Biol. 85 (2022) 15, as read in the open-access version
+(PMC9309463): model (2). -/
 def mortality (N : ℝ) : ℝ := P.m₀ + P.m₁ * N
 
 /-- **Basic reproduction number of the host–pathogen model.** The number

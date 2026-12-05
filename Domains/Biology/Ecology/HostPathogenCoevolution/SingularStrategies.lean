@@ -19,18 +19,25 @@ This module collects, in `Params.coevolution_singularStrategies`, what the modul
 `Domains.Biology.Ecology.HostPathogenCoevolution` prove about the host–pathogen model with
 density-dependent mortality `m(N) = m₀ + m₁ N` (`m₀, m₁ > 0`):
 
-* the infection threshold, and global stability of the endemic equilibrium for positive rates
-  and `R₀ > 1`;
-* invasion implies trait substitution: for positive rates, `R₀ > 1` and a resident that is not a
-  singular strategy, every nearby mutant that invades replaces the resident;
-* the classification of singular strategies of the canonical equation (continuously stable
-  strategies and evolutionary branching of either trait);
-* the loss of convergence stability through a complex-conjugate pair of eigenvalues of the
-  Jacobian crossing the imaginary axis (Yang, Ma and Zu add that the canonical equation may
-  then undergo a Hopf bifurcation, which they show numerically; that is not proved here);
-* after the branching of host resistance, for unequal transmission rates `β(x₁₁ - x₂)` and
-  `β(x₁₂ - x₂)`: global stability of every two-host equilibrium with positive components, and
-  continuously stable strategies of the two-host community.
+* for positive rates `b(x₁), α(x₂), β(x₁ - x₂) > 0`: the infection threshold, and global
+  stability of the endemic equilibrium when `R₀ > 1`;
+* invasion implies trait substitution: for positive rates, `R₀ > 1`, `b` and `β` (for host
+  mutants) or `α` and `β` (for pathogen mutants) continuously differentiable near the resident
+  traits, and a resident that is not a singular strategy, every nearby mutant that invades
+  replaces the resident;
+* the classification of singular strategies of the canonical equation: for `b`, `α`, `β` twice
+  continuously differentiable near the singular strategy, `β(x₁ - x₂) > 0` and a Jacobian `J`
+  with `det J > 0 > tr J`, continuously stable strategies and evolutionary branching of either
+  trait, under the second-derivative conditions of each;
+* the loss of convergence stability: if the Jacobian depends on a parameter continuously at
+  `p₀`, with `det J > 0` there and `tr J` changing sign from negative to positive at `p₀`, a
+  complex-conjugate pair of its eigenvalues crosses the imaginary axis (Yang, Ma and Zu add that
+  the canonical equation may then undergo a Hopf bifurcation, which they show numerically; that
+  is not proved here);
+* after the branching of host resistance, for `β(x₁₁ - x₂), β(x₁₂ - x₂) > 0` unequal: global
+  stability of every two-host equilibrium with positive components, and, for rates twice
+  continuously differentiable near the traits, continuously stable strategies of the two-host
+  community under the second-derivative conditions.
 
 ## Main results
 
@@ -72,7 +79,8 @@ transmission rate `β`:
    exists iff `R₀ > 1`, and every such equilibrium is `(S*, I*)`; and if `R₀ > 1`, `(S*, I*)` is
    Lyapunov stable relative to the open positive quadrant and attracts every solution starting
    there (`Params.infection_threshold`, `Params.endemic_globallyAsymptoticallyStable`).
-2. *Invasion implies substitution.* Let `b(x₁), α(x₂), β(x₁ - x₂) > 0` and `R₀(x₁, x₂) > 1`.
+2. *Invasion implies substitution of a non-singular resident.* Let `b(x₁), α(x₂), β(x₁ - x₂) > 0`
+   and `R₀(x₁, x₂) > 1`.
    * If `b` and `β` are continuously differentiable near `x₁` and `x₁ - x₂` and the resident host
      resistance is not singular, `g₁(x₁, x₂) ≠ 0`, there is `δ > 0` such that every mutant host
      `y₁` with `0 < |y₁ - x₁| < δ` and `f₁(y₁; x₁, x₂) > 0` has `R₀(y₁, x₂) > 1` and
