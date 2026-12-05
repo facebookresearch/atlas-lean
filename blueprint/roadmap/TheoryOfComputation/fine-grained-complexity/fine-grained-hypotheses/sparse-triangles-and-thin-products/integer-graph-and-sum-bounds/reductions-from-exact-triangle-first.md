@@ -1,6 +1,10 @@
 # The first group of integer 3SUM and shortest-path time bounds
 
-For each $\kappa\in\mathbb N$ the restricted machine solves 3SUM in $O(n^{1.99923})$. Separately the min-plus product and directed APSP (with no negative closed walks) each have a $\widetilde O(n^{3-1/1944})$ bound and an $O(n^{2.99949})$ bound. Each bound quantifies its own uniform deterministic program, with the absolute input bound $n^\kappa$; in the tilde bounds the log exponent may depend on $\kappa$.
+For each $\kappa\in\mathbb N$ the restricted word RAM solves 3SUM in $O(n^{1.99923})$ (Alman–Vassilevska Williams, preprint, Thm 22; formalized at 11b6c7e3). Separately the min-plus product and directed APSP (with no negative closed walks) each have a $\widetilde O(n^{3-1/1944})$ bound and an $O(n^{2.99949})$ bound. Each bound quantifies its own uniform deterministic program, with the absolute input bound $n^\kappa$; in the tilde bounds the log exponent may depend on $\kappa$.
+
+## Remarks
+
+The source is an unrefereed preprint; a Lean formalization states these results (cited at 11b6c7e3).
 
 ## Depends on
 
@@ -17,5 +21,5 @@ Formalize the reduction on the exact instance domain and show its running time i
 
 ## Sources
 
-- Josh Alman and Virginia Vassilevska Williams, [*Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs*](https://arxiv.org/abs/2610.06783v1).
-- Anthropic, [unfolded definitions and proposition](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/3sum-apsp/PaperStatements.lean#L3888-L3910); [ThreeSumApsp.wordRam_theorem_22_first](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/3sum-apsp/Challenge/PaperStatements.lean#L176-L178).
+- Josh Alman and Virginia Vassilevska Williams, [*Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs*](https://arxiv.org/abs/2610.06783v1), arXiv:2610.06783v1 (2026), Theorem 22 (Section 3.4).
+- Lean formalization, anthropics/formal-math at commit `11b6c7e3c927df2658f513b6b68ea7f8929c62c5`, statement `Items.Theorem_22_first`: [unfolded definitions and proposition](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/3sum-apsp/PaperStatements.lean#L3888-L3910) (`3sum-apsp/PaperStatements.lean`, L3888–L3910); [ThreeSumApsp.wordRam_theorem_22_first](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/3sum-apsp/Challenge/PaperStatements.lean#L176-L178) (`3sum-apsp/Challenge/PaperStatements.lean`, L176–L178).

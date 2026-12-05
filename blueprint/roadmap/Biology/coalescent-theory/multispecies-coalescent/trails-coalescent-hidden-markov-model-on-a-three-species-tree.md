@@ -24,7 +24,7 @@ equivalently $\tfrac23 e^{-t_2/(2N)}$ for $N$ diploid individuals; each discorda
 - [Three-species concordance](gene-tree-prob-triple-matching.md)
 - [The multispecies coalescent](gene-tree-prob.md)
 - [Coalescent with recombination: ancestral-material state space and generator](../two-locus-coalescent/coalescent-with-recombination-ancestral-material.md)
-- [Jukes–Cantor transition probability](../../phylogenetics/jukes-cantor-model/jc-prob.md)
+- [Jukes–Cantor transition probability](../../phylogenetics/substitution-models/jukes-cantor-model/jc-prob.md)
 
 ## Expansion
 
