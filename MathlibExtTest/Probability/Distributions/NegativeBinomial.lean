@@ -120,4 +120,39 @@ example (k : ℕ) : 0 < negBinomialReal 3 (1 / 2) k ∧ negBinomialReal 3 0 1 = 
   rw [negBinomialReal_mean_zero (by norm_num)]
   simp
 
+/-! ### Dispersion parametrization -/
+
+/-- Size `2`, mean `2`: the second factorial moment is `μ² / θ + μ² = 2 + 4 = 6`. -/
+example : HasSum (fun k : ℕ => ((k : ℝ) ^ 2 - k) * negBinomialReal 2 2 k) 6 := by
+  have h := hasSum_sq_sub_mul_negBinomialReal (θ := 2) (μ := 2) (by norm_num) (by norm_num)
+  norm_num at h
+  exact h
+
+/-- Positivity on the support: at mean `0` the count `0` has mass `1 > 0`. -/
+example : 0 < negBinomialReal 3 0 0 :=
+  negBinomialReal_pos_of_imp (by norm_num) le_rfl fun _ => rfl
+
+/-- Off the support (`μ = 0 < k`) the mass is `0`, so positivity needs its hypothesis. -/
+example : negBinomialReal 3 0 1 = 0 := by
+  simp [negBinomialReal_mean_zero (show (0 : ℝ) < 3 by norm_num)]
+
+/-- Dispersion form at dispersion `1`, mean `1`: `P(Y = 1) = Γ(2) / (Γ(1) 1!) · 1/2 · 1/2 = 1/4`,
+agreeing with the size form `negBinomialReal 1 1 1`. -/
+example : negBinomialReal (1 : ℝ)⁻¹ 1 1 = 1 / 4 ∧ negBinomialReal 1 1 1 = 1 / 4 := by
+  have h2 : Real.Gamma 2 = 1 := by simp
+  refine ⟨?_, ?_⟩
+  · rw [negBinomialReal_inv_eq_gamma one_pos zero_le_one]
+    norm_num [h2]
+  · norm_num [negBinomialReal, ascPochhammer_one]
+
+/-- The log-mass at mean `0` and count `0` is `0`, as is every term of the dispersion form. -/
+example (ϕ : ℝ) (hϕ : 0 < ϕ) : Real.log (negBinomialReal ϕ⁻¹ 0 0) = 0 := by
+  rw [log_negBinomialReal_inv hϕ le_rfl fun _ => rfl]
+  simp
+
+/-- Off the support the log-mass is `Real.log 0 = 0`, Lean's convention, not `-∞`. -/
+example : Real.log (negBinomialReal (1 : ℝ)⁻¹ 0 1) = 0 := by
+  rw [negBinomialReal_mean_zero (by norm_num)]
+  simp
+
 end MathlibExtTest.Probability.Distributions.NegativeBinomial
