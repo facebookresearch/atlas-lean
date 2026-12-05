@@ -37,20 +37,27 @@ open MeasureTheory Set
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
-/-- `OPT` for two uniform buyers: the supremum of expected revenue over admissible mechanisms. -/
+/-- **`OPT = 5 / 12` for two uniform buyers.** For two buyers with independent values uniform on
+`[0, 1]`, the supremum of the expected total payment (the sum of both buyers' payments) over the
+admissible mechanisms of `IsUniformTwoAdmissible` equals `5 / 12`. -/
 theorem uniformTwo_sSup_optimal :
     sSup {R | ∃ p x, IsUniformTwoAdmissible p x ∧
       ∫ t, ∑ i, x t i ∂Measure.pi (fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) = R} =
       5 / 12 :=
   uniformTwo_optimalRevenue.csSup_eq
 
-/-- `AP` for two uniform buyers: the supremum over nonnegative common prices. -/
+/-- **`AP = 2 / (3 * √3)` for two uniform buyers.** For two buyers with independent values
+uniform on `[0, 1]`, the supremum over nonnegative common prices of the expected
+`anonymousReceipt` (the seller collects the price once when some value is at least the price)
+equals `2 / (3 * √3)`. -/
 theorem uniformTwo_sSup_anonymous :
     sSup ((fun p : ℝ => ∫ v, anonymousReceipt p v ∂Measure.pi
       fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) '' Ici 0) = 2 / (3 * √3) :=
   uniformTwo_anonymousRevenue_isGreatest.csSup_eq
 
-/-- `OPT ≠ 0` and `AP ≠ 0`: both ratios have nonzero denominators. -/
+/-- **`OPT ≠ 0` and `AP ≠ 0` for two uniform buyers.** For two buyers with independent values
+uniform on `[0, 1]`, neither the supremum of the expected total payment over admissible mechanisms
+nor the supremum of the expected common-price receipt over nonnegative prices is `0`. -/
 theorem uniformTwo_sSup_optimal_ne_zero_and_sSup_anonymous_ne_zero :
     sSup {R | ∃ p x, IsUniformTwoAdmissible p x ∧
       ∫ t, ∑ i, x t i ∂Measure.pi (fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) = R} ≠ 0 ∧
@@ -59,7 +66,9 @@ theorem uniformTwo_sSup_optimal_ne_zero_and_sSup_anonymous_ne_zero :
   rw [uniformTwo_sSup_optimal, uniformTwo_sSup_anonymous]
   exact ⟨by norm_num, by positivity⟩
 
-/-- **`AP < OPT`** for two uniform buyers. -/
+/-- **`AP < OPT` for two uniform buyers.** For two buyers with independent values uniform on
+`[0, 1]`, the supremum of the expected common-price receipt over nonnegative prices is strictly
+less than the supremum of the expected total payment over admissible mechanisms. -/
 theorem uniformTwo_sSup_anonymous_lt_sSup_optimal :
     sSup ((fun p : ℝ => ∫ v, anonymousReceipt p v ∂Measure.pi
       fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) '' Ici 0) <
@@ -68,7 +77,9 @@ theorem uniformTwo_sSup_anonymous_lt_sSup_optimal :
   rw [uniformTwo_sSup_optimal, uniformTwo_sSup_anonymous]
   exact two_div_three_mul_sqrt_three_lt_five_twelfths
 
-/-- **`OPT / AP = 5 * √3 / 8`** for two uniform buyers. -/
+/-- **`OPT / AP = 5 * √3 / 8` for two uniform buyers.** For two buyers with independent values
+uniform on `[0, 1]`, the supremum of the expected total payment over admissible mechanisms divided
+by the supremum of the expected common-price receipt over nonnegative prices is `5 * √3 / 8`. -/
 theorem uniformTwo_sSup_optimal_div_sSup_anonymous :
     sSup {R | ∃ p x, IsUniformTwoAdmissible p x ∧
       ∫ t, ∑ i, x t i ∂Measure.pi (fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) = R} /
@@ -79,7 +90,10 @@ theorem uniformTwo_sSup_optimal_div_sSup_anonymous :
   field_simp
   ring
 
-/-- **`AP / OPT = 8 / (5 * √3)`** for two uniform buyers. -/
+/-- **`AP / OPT = 8 / (5 * √3)` for two uniform buyers.** For two buyers with independent values
+uniform on `[0, 1]`, the supremum of the expected common-price receipt over nonnegative prices
+divided by the supremum of the expected total payment over admissible mechanisms is
+`8 / (5 * √3)`. -/
 theorem uniformTwo_sSup_anonymous_div_sSup_optimal :
     sSup ((fun p : ℝ => ∫ v, anonymousReceipt p v ∂Measure.pi
       fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) '' Ici 0) /
