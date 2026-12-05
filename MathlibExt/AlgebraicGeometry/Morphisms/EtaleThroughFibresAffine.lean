@@ -80,7 +80,8 @@ theorem Over.isPullback_fiberHom (f : X ⟶ Y) (s : S) :
   exact (IsPullback.of_hasPullback X.hom (S.fromSpecResidueField s)).flip
 
 -- The fibre map of a morphism locally of finite presentation is locally of finite presentation.
-instance Over.locallyOfFinitePresentation_fiberHom (f : X ⟶ Y) [LocallyOfFinitePresentation f.left]
+-- A lemma rather than an instance: statements supply it with `haveI` or explicitly.
+theorem Over.locallyOfFinitePresentation_fiberHom (f : X ⟶ Y) [LocallyOfFinitePresentation f.left]
     (s : S) : LocallyOfFinitePresentation (Over.fiberHom f s) :=
   MorphismProperty.of_isPullback (P := @LocallyOfFinitePresentation)
     (Over.isPullback_fiberHom f s).flip ‹_›
@@ -187,25 +188,6 @@ theorem Spec.fiberToSpecResidueFieldIso_hom_left_fiberHom (r : PrimeSpectrum R) 
     exact key2.symm
 
 
-private lemma formallyEtale_respectsIso' : RingHom.RespectsIso @RingHom.FormallyEtale := by
-  refine RingHom.StableUnderComposition.respectsIso
-    (fun _ _ _ _ _ _ f g hf hg => RingHom.FormallyEtale.comp hf hg) fun {R S} _ _ e => ?_
-  let := e.toRingHom.toAlgebra
-  exact Algebra.FormallyEtale.of_equiv (AlgEquiv.ofRingEquiv (f := e) fun _ => rfl)
-
--- The étale locus does not change under composition with an isomorphism of the target.
-private lemma mem_etaleLocus_comp_isIso {X Y Z : Scheme.{u}} (g : X ⟶ Y) (e : Y ⟶ Z) [IsIso e]
-    [LocallyOfFinitePresentation g] [LocallyOfFinitePresentation (g ≫ e)] (x : X) :
-    x ∈ (g ≫ e).etaleLocus ↔ x ∈ g.etaleLocus := by
-  rw [Scheme.Hom.mem_etaleLocus, Scheme.Hom.mem_etaleLocus, Scheme.Hom.stalkMap_comp]
-  exact formallyEtale_respectsIso'.cancel_left_isIso (e.stalkMap (g x)) (g.stalkMap x)
-
-private lemma etaleLocus_congr {X Y : Scheme.{u}} {g h : X ⟶ Y} (hgh : g = h)
-    [LocallyOfFinitePresentation g] [LocallyOfFinitePresentation h] :
-    g.etaleLocus = h.etaleLocus := by
-  subst hgh
-  rfl
-
 /-- **Étaleness through the fibres, affine case.** Let `R → A → B` be ring maps (with
 `IsScalarTower R A B`) such that `B` is flat and of finite presentation over `A`, and let `x` be a
 point of `Spec B` with image `s` in `Spec R`. Then `Spec B ⟶ Spec A` is étale at `x` if and only if
@@ -229,6 +211,7 @@ theorem Spec.mem_etaleLocus_iff_mem_etaleLocus_fiberHom [Module.Flat A B]
   let s : PrimeSpectrum R := Spec.map (CommRingCat.ofHom (algebraMap R B)) x
   let f := specOverHom R A B
   have : LocallyOfFinitePresentation f.left := hAB
+  have := Over.locallyOfFinitePresentation_fiberHom f s
   let := (fiberRingHom R A B s).toAlgebra
   let eA := Arrow.leftFunc.mapIso (Spec.fiberToSpecResidueFieldIso R A s)
   let eB := Arrow.leftFunc.mapIso (Spec.fiberToSpecResidueFieldIso R B s)
@@ -266,8 +249,8 @@ theorem Spec.mem_etaleLocus_iff_mem_etaleLocus_fiberHom [Module.Flat A B]
     rw [← Scheme.Hom.preimage_etaleLocus_eq]
     rfl
   have h5 : z ∈ (Over.fiberHom f s ≫ eA.hom).etaleLocus ↔ z ∈ (Over.fiberHom f s).etaleLocus :=
-    mem_etaleLocus_comp_isIso _ _ z
-  rw [etaleLocus_congr hsq] at h5
+    Scheme.Hom.mem_etaleLocus_comp_iff_of_isOpenImmersion _ _ z
+  rw [Scheme.Hom.etaleLocus_congr hsq] at h5
   exact h1.trans (h2.trans (h3.symm.trans (h4.symm.trans h5)))
 
 end Affine
