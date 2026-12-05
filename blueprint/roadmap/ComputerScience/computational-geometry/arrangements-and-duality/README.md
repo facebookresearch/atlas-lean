@@ -12,3 +12,6 @@ Point–line duality and arrangements of lines: their complexity, the zone theor
 - [Halfplane discrepancy](halfplane-discrepancy.md)
 - [Lines that maximize halfplane discrepancy](lines-that-maximize-halfplane-discrepancy.md)
 - [Computing halfplane discrepancy in quadratic time](computing-halfplane-discrepancy-in-quadratic-time.md)
+- [Vertex membership](mem-vertices-iff.md)
+- [Edge membership](mem-edges-iff.md)
+- [Face membership](mem-faces-iff.md)

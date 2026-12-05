@@ -1,0 +1,3012 @@
+#!/usr/bin/env python3
+"""Tests for scripts/regroup_folder.py: its parts on their own, then each mode applied to a small repository with
+copies of the real scripts, checked with card_moves.py check, the cards' check of every move since the base and
+autoform check. Run with a Python that has Autoform installed."""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timedelta, timezone
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import unittest
+import unittest.mock
+from argparse import Namespace
+from pathlib import Path
+
+if __package__:
+    from . import generate_wiki as wiki
+    from . import regroup_folder as regroup
+    from . import sync_wiki as sync
+else:
+    import generate_wiki as wiki
+    import regroup_folder as regroup
+    import sync_wiki as sync
+
+SCRIPTS = Path(__file__).resolve().parent
+ROOT = SCRIPTS.parent
+COPIED = ("regroup_folder.py", "sync_wiki.py", "card_moves.py", "generate_wiki.py", "extract_v2_lean_dependencies.py",
+          "cards.py")
+
+TAXONOMY = {
+    "schema": "atlas-wiki-taxonomy/v1",
+    "regions": {"Algebra & Number Theory": ["Algebra"]},
+    "subjects": {"Algebra": {"title": "Algebra", "description": "Operations.", "fields": [
+        {"slug": "polynomials", "title": "Polynomials", "description": "Polynomials.", "msc": ["12"], "subfields": []},
+        {"slug": "groups", "title": "Groups", "description": "Groups.", "msc": ["20"], "subfields": [
+            {"slug": "finite-groups", "title": "Finite groups", "description": "Finite groups."}]}]}},
+    "placements": {
+        "MathlibExt/Algebra/First": {"to": "Algebra/groups", "title": "Big topic"},
+        "MathlibExt/Algebra/PolyA": {"to": "Algebra/polynomials", "title": "Topic A"},
+        "MathlibExt/Algebra/PolyB": {"to": "Algebra/polynomials", "title": "Topic B"},
+        "MathlibExt/Algebra/Second": {"to": "Algebra/groups", "title": "Big topic"},
+        "MathlibExt/Algebra/Single": {"to": "Algebra/polynomials", "title": "Single"},
+        "WantedExt/Algebra/PolyAWanted": {"to": "Algebra/polynomials", "title": "Topic A"}},
+    "mathlib_exclusions": {}}
+
+FIRST = [f"first_{number}" for number in range(1, 13)]
+SECOND = [f"second_{number}" for number in range(1, 10)]
+
+
+def module(names: list[str], heading: str = "") -> str:
+    head = f"/-! # {heading} -/\n\n" if heading else ""
+    body = "".join(f"/-- The statement {name}. -/\ntheorem {name} : True := trivial\n\n" for name in names)
+    return f"{head}namespace Ext\n\n{body}end Ext\n"
+
+
+LEAN = {
+    "MathlibExt/Algebra/First.lean": module(FIRST, "Results of the first module"),
+    "MathlibExt/Algebra/Second.lean": module(SECOND),
+    "MathlibExt/Algebra/PolyA.lean": module(["poly_a1", "poly_a2"]),
+    "MathlibExt/Algebra/PolyB.lean": module(["poly_b1"]),
+    "MathlibExt/Algebra/Single.lean": module(["single"]),
+}
+
+
+def title(name: str) -> str:
+    return name.replace("_", " ").capitalize()
+
+
+def big_topic() -> dict[str, str]:
+    """A topic folder of 24 entries: 12 pages of one module, a planned page, 9 of another, and a subfolder."""
+    pages = {}
+    items = []
+    names = FIRST + ["planned"] + SECOND
+    for name in names:
+        slug = name.replace("_", "-")
+        pages[f"Algebra/groups/big-topic/{slug}.md"] = f"# {title(name)}\n\nThe statement {name}.\n"
+        items.append(f"- [{title(name)}]({slug}.md)")
+    pages["Algebra/groups/big-topic/first-2.md"] = "# First 2\n\nThe statement first_2, which uses [First 1](first-1.md).\n"
+    pages["Algebra/groups/big-topic/planned.md"] = ("# Planned\n\nA planned statement.\n\n## Depends on\n\n"
+                                                    "- [First 1](first-1.md)\n")
+    pages["Algebra/groups/big-topic/sub/README.md"] = "# Sub\n\n- [Inner one](inner-one.md)\n- [Inner two](inner-two.md)\n"
+    pages["Algebra/groups/big-topic/sub/inner-one.md"] = "# Inner one\n\nPlanned.\n"
+    pages["Algebra/groups/big-topic/sub/inner-two.md"] = "# Inner two\n\nPlanned.\n"
+    items.append("- [Sub](sub/README.md)")
+    # An unlisted page: the folder page does not list it.
+    pages["Algebra/groups/big-topic/stray.md"] = "# Stray\n\nPlanned.\n"
+    pages["Algebra/groups/big-topic/README.md"] = "# Big topic\n\nMany results.\n\n" + "\n".join(items) + "\n"
+    return pages
+
+
+PAGES = {
+    "README.md": "# ATLAS roadmap\n\n## Algebra & Number Theory\n\n- [Algebra](Algebra/README.md)\n",
+    "Algebra/README.md": "# Algebra\n\nOperations.\n\n- [Polynomials](polynomials/README.md)\n- [Groups](groups/README.md)\n",
+    "Algebra/polynomials/README.md": ("# Polynomials\n\nPolynomials.\n\n- [Topic A](topic-a/README.md)\n"
+                                      "- [Single](single.md)\n- [Topic B](topic-b/README.md)\n"
+                                      "- [Planned topic](planned-topic/README.md)\n"),
+    "Algebra/polynomials/topic-a/README.md": "# Topic A\n\n- [Poly a1](poly-a1.md)\n- [Poly a2](poly-a2.md)\n",
+    "Algebra/polynomials/topic-a/poly-a1.md": "# Poly a1\n\nThe statement poly_a1.\n",
+    "Algebra/polynomials/topic-a/poly-a2.md": "# Poly a2\n\nThe statement poly_a2.\n",
+    "Algebra/polynomials/topic-b/README.md": "# Topic B\n\n- [Poly b1](poly-b1.md)\n",
+    "Algebra/polynomials/topic-b/poly-b1.md": "# Poly b1\n\nThe statement poly_b1.\n",
+    "Algebra/polynomials/single.md": "# Single\n\nThe statement single.\n",
+    "Algebra/polynomials/planned-topic/README.md": "# Planned topic\n\n- [Wish](wish.md)\n",
+    "Algebra/polynomials/planned-topic/wish.md": ("# Wish\n\nA planned statement.\n\n## Depends on\n\n"
+                                                  "- [Poly a1](../topic-a/poly-a1.md)\n"),
+    "Algebra/groups/README.md": ("# Groups\n\nGroups.\n\n- [Finite groups](finite-groups/README.md)\n"
+                                 "- [Big topic](big-topic/README.md)\n"),
+    "Algebra/groups/finite-groups/README.md": "# Finite groups\n\nFinite groups.\n\n- [Far](far.md)\n",
+    "Algebra/groups/finite-groups/far.md": ("# Far\n\nA planned statement.\n\n## Depends on\n\n"
+                                            "- [Second 3](../big-topic/second-3.md)\n- [Inner one](../big-topic/sub/inner-one.md)\n"),
+    **big_topic(),
+}
+
+DECLARATIONS = {
+    **{f"Algebra/groups/big-topic/{name.replace('_', '-')}.md": f"Ext.{name}" for name in FIRST + SECOND},
+    "Algebra/polynomials/topic-a/poly-a1.md": "Ext.poly_a1",
+    "Algebra/polynomials/topic-a/poly-a2.md": "Ext.poly_a2",
+    "Algebra/polynomials/topic-b/poly-b1.md": "Ext.poly_b1",
+    "Algebra/polynomials/single.md": "Ext.single",
+}
+NAVIGATION = {"Algebra/polynomials/topic-a/README.md": "module", "Algebra/polynomials/topic-b/README.md": "module"}
+
+
+def taxonomy_text(taxonomy: dict) -> str:
+    """The taxonomy as the repository writes it: a field or subfield a line, a placement a line."""
+    lines = ["{", f' "schema": {json.dumps(taxonomy["schema"])},', " \"regions\": {"]
+    regions = list(taxonomy["regions"].items())
+    lines += [f"  {json.dumps(key)}: {json.dumps(value)}" + ("," if number < len(regions) - 1 else "")
+              for number, (key, value) in enumerate(regions)]
+    lines += [" },", " \"subjects\": {"]
+    subjects = list(taxonomy["subjects"].items())
+    for number, (subject, entry) in enumerate(subjects):
+        lines.append(f"  {json.dumps(subject)}: {{")
+        lines.append(f'   "title": {json.dumps(entry["title"])}, "description": {json.dumps(entry["description"])}, '
+                     '"fields": [')
+        for index, spec in enumerate(entry["fields"]):
+            comma = "," if index < len(entry["fields"]) - 1 else ""
+            head = json.dumps({key: value for key, value in spec.items() if key != "subfields"})[:-1]
+            if not spec["subfields"]:
+                lines.append(f'    {head}, "subfields": []}}{comma}')
+                continue
+            lines.append(f'    {head}, "subfields": [')
+            lines += [f"     {json.dumps(sub)}" + ("," if place < len(spec["subfields"]) - 1 else "")
+                      for place, sub in enumerate(spec["subfields"])]
+            lines.append(f"    ]}}{comma}")
+        lines.append("   ]")
+        lines.append("  }" + ("," if number < len(subjects) - 1 else ""))
+    lines += [" },", ' "placements": {']
+    placements = list(taxonomy["placements"].items())
+    lines += [f"  {json.dumps(key, ensure_ascii=False)}: {json.dumps(value, ensure_ascii=False)}"
+              + ("," if number < len(placements) - 1 else "") for number, (key, value) in enumerate(placements)]
+    lines += [" },", ' "mathlib_exclusions": {}', "}"]
+    text = "\n".join(lines) + "\n"
+    assert json.loads(text) == taxonomy
+    return text
+
+
+class Fixture:
+    """A repository of a few files, with copies of the real scripts, committed."""
+
+    def __init__(self, case: unittest.TestCase) -> None:
+        self.root = Path(tempfile.mkdtemp(prefix="regroup-fixture-")).resolve()
+        case.addCleanup(shutil.rmtree, self.root, True)
+        for name in COPIED:
+            self.write(f"scripts/{name}", (SCRIPTS / name).read_text())
+        self.write(".gitignore", "__pycache__/\n")
+        self.write("scripts/taxonomy.json", taxonomy_text(TAXONOMY))
+        self.write("scripts/card-moves.jsonl", "")
+        self.write("scripts/wiki-sync.json", json.dumps({"docstrings": {}}) + "\n")
+        for path, text in LEAN.items():
+            self.write(path, text)
+        rows: dict[str, list[dict]] = {}
+        for number, (page, text) in enumerate(sorted(PAGES.items()), 1):
+            self.write(f"blueprint/roadmap/{page}", text)
+            row: dict = {"subject": [{"type": "generic", "uri": f"../roadmap/{page}"}], "id": f"af_{number:024x}"}
+            if page in DECLARATIONS:
+                row["object"] = [{"location": {"declaration": DECLARATIONS[page]}}]
+                row["extensions"] = {"org.atlas-wiki": {"from": "docstring"}}
+            if page in NAVIGATION:
+                row["extensions"] = {"org.autoform": {"navigation": NAVIGATION[page]}}
+            rows.setdefault("roadmap" if "/" not in page else page.split("/")[0], []).append(row)
+        for subject, subject_rows in rows.items():
+            self.write(f"blueprint/links/{subject}.jsonl",
+                       "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in subject_rows))
+        self.write("blueprint/links/_defaults.json", json.dumps(sync.DEFAULTS) + "\n")
+        self.git("init", "-q", "-b", "main")
+        self.base = self.commit("base")
+
+    def write(self, path: str, text: str) -> None:
+        target = self.root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+
+    def read(self, path: str) -> str:
+        return (self.root / path).read_text(encoding="utf-8")
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                              check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, message: str) -> str:
+        """Commit everything, and make the commit origin/main too, the tool's default base, as if it had merged."""
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+        head = self.git("rev-parse", "HEAD")
+        self.git("update-ref", "refs/remotes/origin/main", head)
+        return head
+
+    def tool(self, *args: str) -> subprocess.CompletedProcess:
+        env = {**os.environ, "TMPDIR": str(self.root.parent)}
+        return subprocess.run([sys.executable, str(self.root / "scripts" / "regroup_folder.py"), *args],
+                              cwd=self.root, capture_output=True, text=True, env=env)
+
+    def hooked(self, setup: str, *args: str) -> subprocess.CompletedProcess:
+        """The tool run in-process after *setup*, Python run on its module `r` (patches, say)."""
+        env = {**os.environ, "TMPDIR": str(self.root.parent)}
+        code = f"import sys; sys.path.insert(0, 'scripts'); import regroup_folder as r\n{setup}\nsys.exit(r.main(sys.argv[1:]))"
+        return subprocess.run([sys.executable, "-c", code, *args], cwd=self.root, capture_output=True, text=True, env=env)
+
+    def add_page(self, page: str, text: str, declaration: str | None = None, subject: str = "Algebra") -> str:
+        """A page below the roadmap and its row, with a fresh id; the id."""
+        self.write(f"blueprint/roadmap/{page}", text)
+        rows = self.rows(subject)
+        article = f"af_{0xa00 + len(rows):024x}"
+        row: dict = {"subject": [{"type": "generic", "uri": f"../roadmap/{page}"}], "id": article}
+        if declaration:
+            row["object"] = [{"location": {"declaration": declaration}}]
+        rows.append(row)
+        self.write(f"blueprint/links/{subject}.jsonl", "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
+        return article
+
+    def status(self) -> str:
+        return self.git("status", "--porcelain", "--untracked-files=all")
+
+    def rows(self, subject: str = "Algebra") -> list[dict]:
+        return [json.loads(line) for line in self.read(f"blueprint/links/{subject}.jsonl").splitlines() if line]
+
+    def fragment(self) -> list[dict]:
+        names = sorted((self.root / "scripts" / "card-moves.d").glob("*.jsonl"))
+        assert len(names) == 1, names
+        return [json.loads(line) for line in names[0].read_text().splitlines()]
+
+    def cards_check(self) -> subprocess.CompletedProcess:
+        """The cards' check of every change since the base against the new fragment's rows."""
+        base = self.root.parent / f"{self.root.name}-base"
+        shutil.rmtree(base, ignore_errors=True)
+        (base / "ledger").mkdir(parents=True)
+        (base / "ledger" / "card-moves.jsonl").write_text(self.git("show", f"{self.base}:scripts/card-moves.jsonl"))
+        links = base / "links"
+        links.mkdir()
+        for name in self.git("ls-tree", "--name-only", f"{self.base}:blueprint/links").splitlines():
+            (links / name).write_text(self.git("show", f"{self.base}:blueprint/links/{name}") + "\n")
+        self.git("add", "-A")
+        renames = base / "renames.txt"
+        renames.write_text(self.git("diff", "--cached", "--name-status", "-M", self.base, "--", "blueprint/roadmap") + "\n")
+        try:
+            return subprocess.run([sys.executable, "scripts/cards.py", "check", "--base-ledger", str(base / "ledger"),
+                                   "--base-links", str(links), "--renames", str(renames)],
+                                  cwd=self.root, capture_output=True, text=True)
+        finally:
+            self.git("reset", "-q")
+            shutil.rmtree(base, ignore_errors=True)
+
+
+def options(**given) -> Namespace:
+    values = {"entries": [], "title": "", "name": None, "description": None, "navigation": None, "part_titles": None,
+              "base_sha": "0" * 40}
+    values.update(given)
+    return Namespace(**values)
+
+
+@unittest.skipUnless(shutil.which("git") and shutil.which("grep"), "git and grep are needed")
+class Parts(unittest.TestCase):
+    """The pieces, on a fixture read in place (sync_wiki.relocated)."""
+
+    def setUp(self) -> None:
+        self.fixture = Fixture(self)
+        self.relocated = sync.relocated(root=self.fixture.root, vault=self.fixture.root / "blueprint")
+        self.relocated.__enter__()
+        self.addCleanup(self.relocated.__exit__, None, None, None)
+        saved = wiki.TAXONOMY
+        wiki.TAXONOMY = self.fixture.root / "scripts" / "taxonomy.json"
+        self.addCleanup(setattr, wiki, "TAXONOMY", saved)
+
+    def test_folder_arguments_are_read_from_the_root_or_the_roadmap(self) -> None:
+        self.assertEqual(regroup.roadmap_id("blueprint/roadmap/Algebra/groups/"), "Algebra/groups")
+        self.assertEqual(regroup.roadmap_id("Algebra/groups"), "Algebra/groups")
+
+    def test_levels_follow_the_taxonomy(self) -> None:
+        taxonomy = json.loads(taxonomy_text(TAXONOMY))
+        self.assertEqual(regroup.level("Algebra", taxonomy), "subject")
+        self.assertEqual(regroup.level("Algebra/polynomials", taxonomy), "field")
+        self.assertEqual(regroup.level("Algebra/not-yet-classified", taxonomy), "unplaced")
+        self.assertEqual(regroup.level("Algebra/groups/finite-groups", taxonomy), "subfield")
+        self.assertEqual(regroup.level("Algebra/groups/big-topic", taxonomy), "topic")
+
+    def test_parts_follow_generate_wiki_chunk(self) -> None:
+        plan = regroup.plan("parts", "Algebra/groups/big-topic", options())
+        entries = [child.name for group in plan.groups for _, child in regroup.leaves(group)]
+        # The listed entries in their order, then the unlisted one.
+        self.assertEqual(entries[:3], ["first-1.md", "first-2.md", "first-3.md"])
+        self.assertEqual(entries[-2:], ["sub", "stray.md"])
+        self.assertEqual([(group.slug, group.title, group.navigation, len(group.children)) for group in plan.groups],
+                         [("part-01", "Part 1 of 2", "transparent", 20), ("part-02", "Part 2 of 2", "transparent", 4)])
+        chunked = wiki.chunk("", "", [wiki.Container(str(number), str(number), []) for number in range(24)], False)
+        self.assertEqual([len(part.children) for part in chunked.children], [20, 4])
+        many = wiki.chunk("", "", [wiki.Container(str(number), str(number), []) for number in range(450)], False)
+        self.assertEqual([len(part.children) for part in many.children], [20, 3])
+        ranged = regroup.plan("parts", "Algebra/groups/big-topic", options(part_titles="ranges"))
+        self.assertEqual([group.title for group in ranged.groups], ["First 1 to Second 7", "Second 8 to Stray"])
+
+    def test_the_folder_page_lists_the_parts_as_generate_wiki_renders_them(self) -> None:
+        plan = regroup.plan("parts", "Algebra/groups/big-topic", options())
+        page = plan.pages["Algebra/groups/big-topic/README.md"]
+        self.assertTrue(page.startswith("# Big topic\n\nMany results.\n\n## [Part 1 of 2](part-01/README.md)\n\n"
+                                        "- [First 1](part-01/first-1.md)\n"))
+        self.assertIn("\n\n## [Part 2 of 2](part-02/README.md)\n\n- [Second 8](part-02/second-8.md)\n", page)
+        self.assertTrue(page.endswith("- [Sub](part-02/sub/README.md)\n- [Stray](part-02/stray.md)\n"))
+        # generate_wiki's own rendering of the same parts, folder for folder.
+        targets = [wiki.Container(child.title, child.name, []) if child.folder else
+                   wiki.Target("", 0, child.title, child.name.removesuffix(".md"), "", "", "", None, False, False, [])
+                   for group in plan.groups for _, child in regroup.leaves(group)]
+        node = wiki.chunk("Big topic", "big-topic", targets, False)
+        node.prose = "Many results."
+        wiki.assign_paths(node, wiki.ROADMAP / "Algebra/groups/big-topic")
+        for part in node.children:
+            for child in part.children:
+                if isinstance(child, wiki.Container):
+                    child.path = child.path.parent / "README.md"
+        rendered = sync.split_frontmatter(wiki.render_container(node, None))[1]
+        self.assertEqual(page.replace("sub/README.md", "sub/README.md"), rendered.replace("/sub/README.md/README.md",
+                                                                                          "/sub/README.md"))
+        part = plan.pages["Algebra/groups/big-topic/part-02/README.md"]
+        self.assertEqual(part, sync.split_frontmatter(wiki.render_container(node.children[1], None))[1])
+
+    def test_nest_takes_the_items_off_and_lists_the_folder_in_place_of_the_first(self) -> None:
+        plan = regroup.plan("nest", "Algebra/groups/big-topic",
+                            options(entries=["second-2.md", "first-3.md", "sub/"], title="A few results"))
+        page = plan.pages["Algebra/groups/big-topic/README.md"]
+        self.assertIn("- [First 2](first-2.md)\n- [A few results](a-few-results/README.md)\n- [First 4](first-4.md)\n",
+                      page)
+        self.assertNotIn("second-2.md", page)
+        self.assertNotIn("sub/README.md", page)
+        self.assertEqual(plan.pages["Algebra/groups/big-topic/a-few-results/README.md"],
+                         "# A few results\n\n- [First 3](first-3.md)\n- [Second 2](second-2.md)\n- [Sub](sub/README.md)\n")
+        self.assertIsNone(plan.taxonomy)
+        self.assertEqual(plan.rows, [{"subject": [{"type": "generic",
+                                                   "uri": "../roadmap/Algebra/groups/big-topic/a-few-results/README.md"}],
+                                      "id": None}])
+
+    def test_a_blank_line_between_items_does_not_double(self) -> None:
+        folder = regroup.read_folder("Algebra/groups/big-topic", json.loads(taxonomy_text(TAXONOMY)))
+        body = "# T\n\n- [A](a.md)\n\n- [B](b.md)\n\n- [C](c.md)\n"
+        folder.body, folder.items = body, [(number, match.group(2), match) for number, row in enumerate(body.split("\n"))
+                                           if (match := sync.simple_item(row))]
+        group = regroup.Group("Algebra/groups/big-topic/g", "G", None)
+        group.children = [regroup.Entry("b.md", False, "B", "- [B](b.md)", group.path),
+                          regroup.Entry("c.md", False, "C", "- [C](c.md)", group.path)]
+        self.assertEqual(regroup.edited_body(folder, body, [group], False), "# T\n\n- [A](a.md)\n\n- [G](g/README.md)\n")
+        # As autoform move leaves it: the items link the moved pages.
+        moved = body.replace("(b.md)", "(g/b.md)").replace("(c.md)", "(g/c.md)")
+        self.assertEqual(regroup.edited_body(folder, moved, [group], False), "# T\n\n- [A](a.md)\n\n- [G](g/README.md)\n")
+
+    def test_ledger_rows_move_each_page_and_folder_on_its_own(self) -> None:
+        plan = regroup.plan("nest", "Algebra/groups/big-topic", options(entries=["sub", "first-1.md"], title="Nested"))
+        ids = {row["subject"][0]["uri"].removeprefix("../roadmap/"): row["id"] for row in self.fixture.rows()}
+        old = "Algebra/groups/big-topic"
+        self.assertEqual(plan.ledger, [
+            {"page": f"{old}/first-1", "to": f"{old}/nested/first-1", "article_id": ids[f"{old}/first-1.md"]},
+            {"folder": f"{old}/sub", "to": f"{old}/nested/sub", "article_id": ids[f"{old}/sub/README.md"]},
+            {"page": f"{old}/sub/inner-one", "to": f"{old}/nested/sub/inner-one",
+             "article_id": ids[f"{old}/sub/inner-one.md"]},
+            {"page": f"{old}/sub/inner-two", "to": f"{old}/nested/sub/inner-two",
+             "article_id": ids[f"{old}/sub/inner-two.md"]}])
+        self.assertEqual(plan.moves, [(f"{old}/first-1.md", f"{old}/nested/first-1.md"),
+                                      (f"{old}/sub/README.md", f"{old}/nested/sub/README.md")])
+
+    def test_by_module_makes_a_folder_per_module_with_two_pages(self) -> None:
+        plan = regroup.plan("by-module", "Algebra/groups/big-topic", options())
+        self.assertEqual([(group.slug, group.title, group.navigation, len(group.children)) for group in plan.groups],
+                         [("results-of-the-first-module", "Results of the first module", "module", 12),
+                          ("second", "Second", "module", 9)])
+        self.assertTrue(any("planned.md" in note and "stray.md" in note for note in plan.notes))
+        page = plan.pages["Algebra/groups/big-topic/README.md"]
+        # The two module folders, the planned page and the subfolder; the unlisted page stays unlisted.
+        self.assertEqual(page.count("\n- ["), 4)
+
+    def test_a_field_nest_makes_a_subfield_and_moves_the_placements(self) -> None:
+        plan = regroup.plan("nest", "Algebra/polynomials",
+                            options(entries=["topic-a", "single.md"], title="Several variables",
+                                    description="Polynomials in several variables."))
+        taxonomy = json.loads(plan.taxonomy)
+        self.assertEqual(taxonomy["subjects"]["Algebra"]["fields"][0]["subfields"],
+                         [{"slug": "several-variables", "title": "Several variables",
+                           "description": "Polynomials in several variables."}])
+        moved = {key for key, spot in taxonomy["placements"].items() if spot["to"] == "Algebra/polynomials/several-variables"}
+        self.assertEqual(moved, {"MathlibExt/Algebra/PolyA", "WantedExt/Algebra/PolyAWanted", "MathlibExt/Algebra/Single"})
+        before = taxonomy_text(TAXONOMY).split("\n")
+        after = plan.taxonomy.split("\n")
+        # Three placement lines changed in place; the field's line opens a subfield list of one line.
+        self.assertEqual(len(after), len(before) + 2)
+        self.assertEqual(sum(line not in before for line in after), 6)
+
+    def test_refusals_write_nothing(self) -> None:
+        cases = [
+            (("nest", "Algebra/polynomials", options(entries=["topic-a"], title="Topic B")), "the folder of the topic"),
+            (("nest", "Algebra/groups", options(entries=["finite-groups"], title="X")), "cannot nest"),
+            (("nest", "Algebra/groups/big-topic", options(entries=["first-1.md"], title="X", name="a--b")), "not a folder name"),
+            (("parts", "Algebra/polynomials/topic-a", options()), "leaves in one folder"),
+            (("nest", "Algebra/groups/finite-groups", options(entries=["far.md"], title="X")), "a subfield"),
+            (("nest", "Algebra/groups/big-topic", options(entries=["missing.md"], title="X")), "no page"),
+            (("nest", "Algebra/groups/big-topic", options(entries=["first-1.md"], title="Sub", name="sub")),
+             "exists already"),
+            (("parts", "Algebra/polynomials", options()), "leaves in one folder"),
+            (("by-module", "Algebra/polynomials", options()), "a field"),
+            (("parts", "Algebra", options()), "a subject"),
+        ]
+        for arguments, message in cases:
+            with self.subTest(arguments[:2]):
+                with self.assertRaises(regroup.Refused) as raised:
+                    regroup.plan(*arguments)
+                self.assertIn(message, str(raised.exception))
+
+    def test_a_retired_address_is_never_taken(self) -> None:
+        self.fixture.write("scripts/card-moves.jsonl", json.dumps(
+            {"page": "Algebra/groups/big-topic/nested", "to": "Algebra/groups/finite-groups/far",
+             "article_id": "af_" + "f" * 24}) + "\n")
+        with self.assertRaises(regroup.Refused) as raised:
+            regroup.plan("nest", "Algebra/groups/big-topic", options(entries=["first-1.md"], title="Nested"))
+        self.assertIn("records that address as left", str(raised.exception))
+
+    def test_a_page_without_an_id_has_no_ledger_row(self) -> None:
+        path = self.fixture.root / "blueprint/links/Algebra.jsonl"
+        path.write_text(re.sub(r'(big-topic/first-1\.md"\}\]), "id": "af_[0-9a-f]+"', r"\1", path.read_text()))
+        with self.assertRaises(regroup.Refused) as raised:
+            regroup.plan("nest", "Algebra/groups/big-topic", options(entries=["first-1.md"], title="Nested"))
+        self.assertIn("no article id", str(raised.exception))
+
+    def test_folders_split_into_parts_and_cards_are_refused(self) -> None:
+        self.fixture.write("blueprint/roadmap/Algebra/groups/big-topic/part-01/README.md", "# Part 1 of 1\n")
+        with self.assertRaises(regroup.Refused) as raised:
+            regroup.plan("parts", "Algebra/groups/big-topic", options())
+        self.assertIn("split into parts already", str(raised.exception))
+        path = self.fixture.root / "blueprint/links/Algebra.jsonl"
+        rows = self.fixture.rows()
+        for row in rows:
+            if row["subject"][0]["uri"].endswith("topic-a/README.md"):
+                row["extensions"] = {"org.atlas-wiki": {"card": {"kind": "concept"}}}
+        path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+        with self.assertRaises(regroup.Refused) as raised:
+            regroup.plan("nest", "Algebra/polynomials/topic-a", options(entries=["poly-a1.md"], title="X"))
+        self.assertIn("a card", str(raised.exception))
+
+    def test_taxonomy_edits_keep_every_other_line(self) -> None:
+        text = (ROOT / "scripts" / "taxonomy.json").read_text(encoding="utf-8")
+        taxonomy = json.loads(text)
+        subject, spec = next((subject, spec) for subject, entry in taxonomy["subjects"].items()
+                             for spec in entry["fields"] if not spec["subfields"])
+        sub = {"slug": "zz-new", "title": "New", "description": "New."}
+        edited = regroup.with_subfield(text, subject, spec["slug"], sub)
+        self.assertEqual(len(edited.split("\n")), len(text.split("\n")) + 2)
+        subject, spec = next((subject, spec) for subject, entry in taxonomy["subjects"].items()
+                             for spec in entry["fields"] if spec["subfields"])
+        edited = regroup.with_subfield(text, subject, spec["slug"], sub)
+        self.assertEqual(len(edited.split("\n")), len(text.split("\n")) + 1)
+        key = next(iter(taxonomy["placements"]))
+        moved = regroup.with_places(text, {key: {**taxonomy["placements"][key], "to": "Elsewhere/x"}})
+        self.assertEqual(sum(a != b for a, b in zip(text.split("\n"), moved.split("\n"))), 1)
+
+
+@unittest.skipUnless(shutil.which("git") and shutil.which("grep"), "git and grep are needed")
+class EndToEnd(unittest.TestCase):
+    """Each mode applied to the fixture, then the ledger check, the cards' check of every move and autoform check."""
+
+    def apply(self, *args: str) -> Fixture:
+        fixture = Fixture(self)
+        result = fixture.tool(*args)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("card_moves.py check: exit 0", result.stdout)
+        self.assertIn("autoform check: exit 0", result.stdout)
+        cards = fixture.cards_check()
+        self.assertEqual(cards.returncode, 0, cards.stdout + cards.stderr)
+        self.assertNotIn("no row moves it", cards.stdout + cards.stderr)
+        self.result = result
+        return fixture
+
+    def assert_moved_rows(self, fixture: Fixture) -> None:
+        """Every row names a page that exists, and every page has its row, with the id it had."""
+        before = {row["id"]: row for subject in ("Algebra",) for row in
+                  (json.loads(line) for line in fixture.git("show", f"{fixture.base}:blueprint/links/Algebra.jsonl")
+                   .splitlines())}
+        pages = {path.relative_to(fixture.root / "blueprint/roadmap").as_posix()
+                 for path in (fixture.root / "blueprint/roadmap/Algebra").rglob("*.md")}
+        named = {}
+        for row in fixture.rows():
+            page = row["subject"][0]["uri"].removeprefix("../roadmap/")
+            self.assertIn(page, pages)
+            named[page] = row["id"]
+        self.assertEqual(set(named), pages)
+        self.assertTrue(set(before) <= set(named.values()))
+
+    def test_parts(self) -> None:
+        fixture = self.apply("parts", "blueprint/roadmap/Algebra/groups/big-topic")
+        folder = "blueprint/roadmap/Algebra/groups/big-topic"
+        self.assertTrue((fixture.root / folder / "part-01/first-1.md").is_file())
+        self.assertTrue((fixture.root / folder / "part-02/sub/inner-two.md").is_file())
+        self.assertFalse((fixture.root / folder / "first-1.md").exists())
+        self.assert_moved_rows(fixture)
+        rows = {row["subject"][0]["uri"]: row for row in fixture.rows()}
+        part = rows["../roadmap/Algebra/groups/big-topic/part-01/README.md"]
+        self.assertEqual(part["extensions"], {"org.autoform": {"navigation": "transparent"}})
+        # Links into the moved pages were rewritten, inside and outside the folder.
+        self.assertIn("- [Second 3](../big-topic/part-01/second-3.md)", fixture.read("blueprint/roadmap/Algebra/groups/finite-groups/far.md"))
+        self.assertIn("(../big-topic/part-02/sub/inner-one.md)", fixture.read("blueprint/roadmap/Algebra/groups/finite-groups/far.md"))
+        self.assertIn("[First 1](first-1.md)", fixture.read(f"{folder}/part-01/first-2.md"))
+        # The folder page's copies of the parts' lists are what sync_wiki would refresh them to.
+        readme = fixture.root / folder / "README.md"
+        with sync.relocated(root=fixture.root, vault=fixture.root / "blueprint"):
+            text, unrefreshed, dropped = sync.with_part_lists(readme, readme.read_text())
+        self.assertEqual((text, unrefreshed, dropped), (readme.read_text(), [], []))
+        ledger = fixture.fragment()
+        # 24 entries, 22 pages and a folder holding two pages: 24 + 2 rows, one each.
+        self.assertEqual(len(ledger), 26)
+        self.assertIn({"folder": "Algebra/groups/big-topic/sub", "to": "Algebra/groups/big-topic/part-02/sub",
+                       "article_id": next(row["id"] for row in fixture.rows()
+                                          if row["subject"][0]["uri"].endswith("part-02/sub/README.md"))}, ledger)
+
+    def test_by_module(self) -> None:
+        fixture = self.apply("by-module", "Algebra/groups/big-topic")
+        folder = fixture.root / "blueprint/roadmap/Algebra/groups/big-topic"
+        self.assertEqual(sorted(path.name for path in folder.iterdir()),
+                         ["README.md", "planned.md", "results-of-the-first-module", "second", "stray.md", "sub"])
+        self.assert_moved_rows(fixture)
+        self.assertIn("[First 1](results-of-the-first-module/first-1.md)", (folder / "planned.md").read_text())
+        rows = {row["subject"][0]["uri"]: row for row in fixture.rows()}
+        self.assertEqual(rows["../roadmap/Algebra/groups/big-topic/second/README.md"]["extensions"],
+                         {"org.autoform": {"navigation": "module"}})
+        self.assertEqual(len(fixture.fragment()), 21)
+
+    def test_nest_in_a_field(self) -> None:
+        fixture = self.apply("nest", "Algebra/polynomials", "topic-a", "single.md", "--title", "Several variables",
+                             "--description", "Polynomials in several variables.")
+        self.assert_moved_rows(fixture)
+        self.assertIn("(../several-variables/topic-a/poly-a1.md)",
+                      fixture.read("blueprint/roadmap/Algebra/polynomials/planned-topic/wish.md"))
+        taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+        self.assertEqual(taxonomy["placements"]["MathlibExt/Algebra/Single"]["to"], "Algebra/polynomials/several-variables")
+        self.assertEqual(fixture.read("blueprint/roadmap/Algebra/polynomials/README.md"),
+                         "# Polynomials\n\nPolynomials.\n\n- [Several variables](several-variables/README.md)\n"
+                         "- [Topic B](topic-b/README.md)\n- [Planned topic](planned-topic/README.md)\n")
+        self.assertEqual(fixture.read("blueprint/roadmap/Algebra/polynomials/several-variables/README.md"),
+                         "# Several variables\n\nPolynomials in several variables.\n\n- [Topic A](topic-a/README.md)\n"
+                         "- [Single](single.md)\n")
+        self.assertEqual(len(fixture.fragment()), 4)
+        # The generator places the moved topics in the new subfield.
+        with sync.relocated(root=fixture.root, vault=fixture.root / "blueprint"):
+            saved = wiki.TAXONOMY
+            wiki.TAXONOMY = fixture.root / "scripts" / "taxonomy.json"
+            try:
+                spot = wiki.placement(("MathlibExt", "Algebra", "PolyA"), wiki.load_taxonomy()["placements"])
+            finally:
+                wiki.TAXONOMY = saved
+        self.assertEqual(spot[1]["to"], "Algebra/polynomials/several-variables")
+
+    def test_dry_run_writes_nothing(self) -> None:
+        fixture = Fixture(self)
+        result = fixture.tool("parts", "Algebra/groups/big-topic", "--dry-run")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("dry run: nothing written in the checkout", result.stdout)
+        self.assertIn("autoform move: 24 moves", result.stdout)
+        self.assertEqual(fixture.git("status", "--porcelain"), "")
+
+    def test_the_narrowed_copy_writes_what_the_whole_vault_does(self) -> None:
+        arguments = ("nest", "Algebra/groups/big-topic", "first-1.md", "sub", "second-3.md", "--title", "Nested",
+                     "--skip-checks")
+        narrowed, whole = Fixture(self), Fixture(self)
+        for fixture, extra in ((narrowed, ()), (whole, ("--whole-vault",))):
+            result = fixture.tool(*arguments, *extra)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+        def tree(fixture: Fixture) -> dict[str, str]:
+            files = {}
+            for path in sorted((fixture.root / "blueprint").rglob("*")):
+                if path.is_file():
+                    files[path.relative_to(fixture.root).as_posix()] = path.read_text()
+            new = [row["id"] for row in fixture.rows() if row["subject"][0]["uri"].endswith("nested/README.md")]
+            return {key: value.replace(new[0], "af_new") for key, value in files.items()}
+
+        self.assertEqual(tree(narrowed), tree(whole))
+        self.assertEqual(narrowed.fragment(), whole.fragment())
+
+
+FIRST_1 = "Algebra/groups/big-topic/first-1"
+FAR = "blueprint/roadmap/Algebra/groups/finite-groups/far.md"
+NEST = ("nest", "Algebra/groups/big-topic", "first-1.md", "--title", "Nested")
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+def bad_base_fixture(case: unittest.TestCase) -> Fixture:
+    """A fixture whose branch holds, after its base, a commit without the frozen ledger (`bad`), a base new-moves
+    refuses, then the ledger back."""
+    fixture = Fixture(case)
+    fixture.git("rm", "-q", "scripts/card-moves.jsonl")
+    fixture.bad = fixture.commit("a commit without the frozen ledger")
+    fixture.write("scripts/card-moves.jsonl", "")
+    fixture.commit("the frozen ledger back")
+    return fixture
+
+
+class PlanningAndMoves(unittest.TestCase):
+    """What a regroup moves and refuses, on the fixture: links in any spelling and the files named by id, split
+    placements, rows copied back by id, folder rows, the claim board, list text, module splits, the base, and a stop part
+    way."""
+
+    def referrers(self, fixture: Fixture) -> None:
+        """Links to first-1.md spelt otherwise than by its name, an implementation note and a read-back card named by
+        its node id, committed."""
+        fixture.write(FAR, fixture.read(FAR).replace(
+            "## Depends on", "Compare [the first result](../big-topic/%66irst-1.md) and [again](./../big-topic/"
+            "first\\-1.md).\n\n## Depends on") + "- [First 1](../big-topic/%66irst%2D1.md)\n")
+        fixture.write(f"blueprint/.implementation-notes/{FIRST_1}.md", "# Working note\n\nHandoff text.\n")
+        fixture.write(f"blueprint/readbacks/{FIRST_1}/Ext.first_1.md", "# Reading\n\nRecorded text.\n")
+        fixture.base = fixture.commit("referrers")
+
+    def test_links_in_any_spelling_and_files_named_by_id_move_as_autoform_moves_them(self) -> None:
+        narrowed, whole = Fixture(self), Fixture(self)
+        for fixture, extra in ((narrowed, ()), (whole, ("--whole-vault",))):
+            self.referrers(fixture)
+            result = fixture.tool(*NEST, *extra)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("autoform check: exit 0", result.stdout)
+        far = narrowed.read(FAR)
+        self.assertNotIn("../big-topic/%66irst", far)
+        self.assertEqual(far.count("../big-topic/nested/first-1.md"), 3, far)
+        for prefix, suffix in ((".implementation-notes", ".md"), ("readbacks", "/Ext.first_1.md")):
+            self.assertFalse((narrowed.root / f"blueprint/{prefix}/{FIRST_1}{suffix}").exists())
+            self.assertTrue((narrowed.root / f"blueprint/{prefix}/Algebra/groups/big-topic/nested/first-1{suffix}").is_file())
+
+        def tree(fixture: Fixture) -> dict[str, str]:
+            new = next(row["id"] for row in fixture.rows() if row["subject"][0]["uri"].endswith("nested/README.md"))
+            return {path.relative_to(fixture.root).as_posix(): path.read_text().replace(new, "af_new")
+                    for path in sorted((fixture.root / "blueprint").rglob("*")) if path.is_file()}
+
+        self.assertEqual(tree(narrowed), tree(whole))
+        self.assertEqual(narrowed.fragment(), whole.fragment())
+
+    def test_a_field_nest_that_would_split_a_placement_is_refused(self) -> None:
+        fixture = Fixture(self)
+        fixture.write("MathlibExt/Algebra/Single.lean", module(["single", "single_two"]))
+        fixture.add_page("Algebra/polynomials/single-two.md", "# Single two\n\nThe statement single_two.\n",
+                         "Ext.single_two")
+        fixture.write("blueprint/roadmap/Algebra/polynomials/README.md",
+                      fixture.read("blueprint/roadmap/Algebra/polynomials/README.md") + "- [Single two](single-two.md)\n")
+        fixture.base = fixture.commit("a second page of the module Single")
+        result = fixture.tool("nest", "Algebra/polynomials", "single.md", "--title", "Alone", "--plan-only")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("MathlibExt/Algebra/Single", result.stderr)
+        self.assertIn("Algebra/polynomials/single-two.md", result.stderr)
+        both = fixture.tool("nest", "Algebra/polynomials", "single.md", "single-two.md", "--title", "Together")
+        self.assertEqual(both.returncode, 0, both.stdout + both.stderr)
+        taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+        self.assertEqual(taxonomy["placements"]["MathlibExt/Algebra/Single"]["to"], "Algebra/polynomials/together")
+
+    def test_rows_are_copied_back_by_id_never_by_stale_line(self) -> None:
+        fixture = Fixture(self)
+        # An editor adds a blank line to the links file while the copy is busy.
+        setup = ("from pathlib import Path\ncopy = r.copy_back\n"
+                 "def editor_then_copy(*args):\n"
+                 "    p = Path('blueprint/links/Algebra.jsonl'); p.write_text('\\n' + p.read_text()); copy(*args)\n"
+                 "r.copy_back = editor_then_copy")
+        result = fixture.hooked(setup, *NEST)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        ids = [row["id"] for row in fixture.rows()]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertIn(f"../roadmap/{FIRST_1.replace('first-1', 'nested/first-1')}.md",
+                      [row["subject"][0]["uri"] for row in fixture.rows()])
+        # An editor changes the very row that moves: an error, and the checkout keeps only the editor's change.
+        fixture = Fixture(self)
+        setup = ("from pathlib import Path\ncopy = r.copy_back\n"
+                 "def editor_then_copy(*args):\n"
+                 "    p = Path('blueprint/links/Algebra.jsonl')\n"
+                 "    p.write_text(p.read_text().replace('big-topic/first-1.md\"}]', 'big-topic/first-1.md\", \"location\": {}}]'))\n"
+                 "    copy(*args)\n"
+                 "r.copy_back = editor_then_copy")
+        result = fixture.hooked(setup, *NEST)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("changed in the checkout", result.stderr)
+        self.assertEqual(fixture.status().split(), ["M", "blueprint/links/Algebra.jsonl"])
+
+    def test_a_folder_page_below_a_folder_without_one_gets_a_folder_row(self) -> None:
+        fixture = Fixture(self)
+        article = fixture.add_page("Algebra/groups/big-topic/sub/wrapper/inner/README.md", "# Inner\n")
+        fixture.base = fixture.commit("a folder page below a folder without one")
+        result = fixture.tool("nest", "Algebra/groups/big-topic", "sub", "--title", "Nested")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn({"folder": "Algebra/groups/big-topic/sub/wrapper/inner",
+                       "to": "Algebra/groups/big-topic/nested/sub/wrapper/inner", "article_id": article},
+                      fixture.fragment())
+        self.assertFalse([row for row in fixture.fragment() if row.get("page", "").endswith("/README")])
+        cards = fixture.cards_check()
+        self.assertEqual(cards.returncode, 0, cards.stdout + cards.stderr)
+
+    def test_the_claim_board_is_read_as_autoform_move_reads_it_in_the_checkout(self) -> None:
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra):
+                fixture = Fixture(self)
+                fixture.git("remote", "add", "origin", str(fixture.root.parent / f"{fixture.root.name}-no-board.git"))
+                result = fixture.tool(*NEST, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("the claim board could not be read", result.stderr)
+                self.assertEqual(fixture.status(), "")
+        # A board that can be read and holds no claim: checked.
+        fixture = Fixture(self)
+        board = fixture.root.parent / f"{fixture.root.name}-board.git"
+        subprocess.run(["git", "init", "-q", "--bare", str(board)], check=True)
+        self.addCleanup(shutil.rmtree, board, True)
+        fixture.git("remote", "add", "origin", str(board))
+        result = fixture.tool(*NEST)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("claims checked", result.stdout)
+
+    def test_parts_refuses_a_list_that_holds_other_lines(self) -> None:
+        fixture = Fixture(self)
+        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        fixture.write(readme, fixture.read(readme).replace(
+            "- [First 1](first-1.md)\n", "- [First 1](first-1.md)\n- [Companion](../finite-groups/far.md)\n"))
+        fixture.base = fixture.commit("a companion link in the list")
+        result = fixture.tool("parts", "Algebra/groups/big-topic")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Companion", result.stderr)
+        self.assertEqual(fixture.status(), "")
+
+    def test_list_text_keeps_its_code(self) -> None:
+        fixture = Fixture(self)
+        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        fixture.write(readme, fixture.read(readme).replace("- [First 1](first-1.md)",
+                                                           "- [The `foo` lemma](first-1.md) about `bar`."))
+        fixture.base = fixture.commit("code in the list")
+        result = fixture.tool("parts", "Algebra/groups/big-topic", "--skip-checks")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        part = fixture.read("blueprint/roadmap/Algebra/groups/big-topic/part-01/README.md")
+        self.assertIn("- [The `foo` lemma](first-1.md) about `bar`.", part)
+        self.assertIn("- [The `foo` lemma](part-01/first-1.md) about `bar`.",
+                      fixture.read(readme))
+
+    def test_a_module_past_120_pages_is_split_as_generate_wiki_splits_it(self) -> None:
+        fixture = Fixture(self)
+        names = FIRST + [f"first_{number}" for number in range(13, 122)]
+        fixture.write("MathlibExt/Algebra/First.lean", module(names, "Results of the first module"))
+        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        body = fixture.read(readme)
+        for name in names[len(FIRST):]:
+            slug = name.replace("_", "-")
+            fixture.add_page(f"Algebra/groups/big-topic/{slug}.md", f"# {title(name)}\n", f"Ext.{name}")
+            body += f"- [{title(name)}]({slug}.md)\n"
+        fixture.write(readme, body)
+        fixture.base = fixture.commit("a module of 121 pages")
+        result = fixture.tool("by-module", "Algebra/groups/big-topic", "--plan-only")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        made = [line.split()[1] for line in result.stdout.splitlines() if line.startswith("  + ")]
+        generated = wiki.module_page("Results of the first module",
+                                     [wiki.Container(title(name), name, []) for name in names], None)
+        parts = [part.slug for part in generated.children]
+        self.assertEqual(len(parts), 7)
+        self.assertEqual(made[:8], ["Algebra/groups/big-topic/results-of-the-first-module/"] +
+                         [f"Algebra/groups/big-topic/results-of-the-first-module/{slug}/" for slug in parts])
+        self.assertIn("'First 1 to First 20'  navigation: transparent  (20 entries)", result.stdout)
+        self.assertIn("'Part 7 of 7'  navigation: transparent  (1 entries)", result.stdout)
+
+    def test_a_base_new_moves_refuses_is_refused_before_anything_is_written(self) -> None:
+        fixture = bad_base_fixture(self)
+        for extra in (("--dry-run",), ()):
+            result = fixture.tool(*NEST, "--base", fixture.bad, *extra)
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("new-moves would refuse", result.stderr)
+            self.assertEqual(fixture.status(), "")
+        result = fixture.tool(*NEST, "--base", fixture.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_stop_part_way_puts_the_checkout_back(self) -> None:
+        for extra, at in (((), "insert_new_rows"), ((), "write_fragment"), (("--whole-vault",), "fix_subjects")):
+            with self.subTest(extra=extra, at=at):
+                fixture = Fixture(self)
+                result = fixture.hooked(f"def stop(*args, **kwargs):\n    raise KeyboardInterrupt\nr.{at} = stop",
+                                        *NEST, *extra)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                self.assertEqual(fixture.status(), "")
+                retry = fixture.tool(*NEST, *extra)
+                self.assertEqual(retry.returncode, 0, retry.stdout + retry.stderr)
+
+
+NOTES = "blueprint/.implementation-notes"
+NESTED_1 = "Algebra/groups/big-topic/nested/first-1"
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class CarriedFilesAndPlacements(unittest.TestCase):
+    """The implementation notes and read-back cards a move carries, links to them, a rollback of only what the run
+    wrote, and the placements a field nest moves."""
+
+    def test_a_note_at_the_destination_is_refused_before_anything_is_written(self) -> None:
+        for extra in ((), ("--dry-run",), ("--whole-vault",), ("--whole-vault", "--dry-run"), ("--plan-only",)):
+            with self.subTest(extra):
+                fixture = Fixture(self)
+                fixture.write(f"{NOTES}/{FIRST_1}.md", "# Old note\n")
+                fixture.write(f"{NOTES}/{NESTED_1}.md", "# A different note, already at the destination\n")
+                fixture.base = fixture.commit("two notes")
+                result = fixture.tool(*NEST, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("exists, so", result.stderr)
+                self.assertEqual(fixture.status(), "")
+                self.assertEqual(fixture.read(f"{NOTES}/{NESTED_1}.md"),
+                                 "# A different note, already at the destination\n")
+
+    def test_a_rollback_puts_back_only_what_the_run_wrote(self) -> None:
+        cases = [(extra, at, dirty) for extra, at in ((("--whole-vault",), None), ((), None),
+                                                      (("--whole-vault",), "fix_subjects"), ((), "write_fragment"))
+                 for dirty in (False, True)]
+        for extra, at, dirty in cases:
+            with self.subTest(extra=extra, at=at, dirty=dirty):
+                fixture = Fixture(self)
+                fixture.git("config", "status.showUntrackedFiles", "no")
+                draft = fixture.root / "blueprint/roadmap/Algebra/unrelated-editor-draft.txt"
+                draft.write_text("An editor's draft, never committed.\n")
+                # An uncommitted edit of a page the move rewrites, which the rollback must keep as the editor left it.
+                if dirty:
+                    planned = "blueprint/roadmap/Algebra/groups/big-topic/planned.md"
+                    fixture.write(planned, fixture.read(planned) + "\nAn uncommitted line.\n")
+                before = {path: path.read_bytes() for path in (fixture.root / "blueprint").rglob("*") if path.is_file()}
+                if at is None:
+                    fixture.git("remote", "add", "origin", str(fixture.root.parent / f"{fixture.root.name}-no-board.git"))
+                    result = fixture.tool(*NEST, *extra)
+                    self.assertIn("claim board could not be read", result.stderr)
+                else:
+                    result = fixture.hooked(f"def stop(*args, **kwargs):\n    raise KeyboardInterrupt\nr.{at} = stop",
+                                            *NEST, *extra)
+                self.assertNotEqual(result.returncode, 0)
+                after = {path: path.read_bytes() for path in (fixture.root / "blueprint").rglob("*") if path.is_file()}
+                self.assertEqual(after, before)
+                self.assertEqual(sorted(path.name for path in (fixture.root / "scripts").glob("card-moves.d/*")), [])
+                self.assertFalse((fixture.root / "blueprint/roadmap/Algebra/groups/big-topic/nested").exists())
+
+    def test_links_to_the_notes_and_cards_a_move_carries_are_rewritten(self) -> None:
+        narrowed, whole = Fixture(self), Fixture(self)
+        for fixture, extra in ((narrowed, ()), (whole, ("--whole-vault",))):
+            fixture.write(f"{NOTES}/{FIRST_1}.md", "# Working note\n")
+            fixture.write(f"blueprint/readbacks/{FIRST_1}/Ext.first_1.md", "# Reading\n")
+            fixture.write(FAR, fixture.read(FAR).replace(
+                "## Depends on", "See [the note](../../../../.implementation-notes/Algebra/groups/big-topic/first-1.md) "
+                "and [the reading](../../../../readbacks/Algebra/groups/big-topic/first-1/Ext.first_1.md).\n\n"
+                "## Depends on"))
+            fixture.base = fixture.commit("links to a note and a card")
+            result = fixture.tool(*NEST, *extra)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        far = narrowed.read(FAR)
+        self.assertIn("(../../../../.implementation-notes/Algebra/groups/big-topic/nested/first-1.md)", far)
+        self.assertIn("(../../../../readbacks/Algebra/groups/big-topic/nested/first-1/Ext.first_1.md)", far)
+        self.assertEqual(far, whole.read(FAR))
+
+    def test_the_placements_a_nest_moves_come_from_what_its_pages_credit(self) -> None:
+        def fixture_with_a_titled_module() -> Fixture:
+            fixture = Fixture(self)
+            taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+            taxonomy["placements"]["MathlibExt/Algebra/Shifted"] = {
+                "to": "Algebra/polynomials", "title": "Shifted resolvents and row-sum bounds"}
+            fixture.write("scripts/taxonomy.json", taxonomy_text(taxonomy))
+            fixture.write("MathlibExt/Algebra/Shifted.lean", module(["shifted_one", "shifted_two"]))
+            for folder, name in (("row-sum-bounds", "shifted_one"), ("other-card", "shifted_two")):
+                slug = name.replace("_", "-")
+                fixture.add_page(f"Algebra/polynomials/{folder}/README.md", f"# {folder}\n\n- [{title(name)}]({slug}.md)\n")
+                fixture.add_page(f"Algebra/polynomials/{folder}/{slug}.md", f"# {title(name)}\n", f"Ext.{name}")
+            readme = "blueprint/roadmap/Algebra/polynomials/README.md"
+            fixture.write(readme, fixture.read(readme) + "- [Row-sum bounds](row-sum-bounds/README.md)\n"
+                          "- [Other card](other-card/README.md)\n")
+            fixture.base = fixture.commit("a module placed under a title no folder has")
+            return fixture
+
+        fixture = fixture_with_a_titled_module()
+        result = fixture.tool("nest", "Algebra/polynomials", "row-sum-bounds", "--title", "Spectral bounds",
+                              "--plan-only")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("MathlibExt/Algebra/Shifted", result.stderr)
+        self.assertIn("Algebra/polynomials/other-card/shifted-two.md", result.stderr)
+        result = fixture.tool("nest", "Algebra/polynomials", "row-sum-bounds", "other-card", "--title",
+                              "Spectral bounds")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+        self.assertEqual(taxonomy["placements"]["MathlibExt/Algebra/Shifted"]["to"],
+                         "Algebra/polynomials/spectral-bounds")
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class WholeVaultAndFragment(unittest.TestCase):
+    """--whole-vault moves through the journal, a link written after the moves read the pages, the fragment made
+    through the journal, and the --whole-vault preview."""
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def test_whole_vault_moves_write_only_what_the_journal_kept(self) -> None:
+        link = "\nSee also [First 1](../big-topic/first-1.md).\n"
+        # An editor adds a link to the moved page on an outside page after the move's plan was read: the move writes
+        # only its plan's files, so the page keeps the editor's text, and the rollback puts back every file the run
+        # wrote, all of which the journal kept.
+        fixture = Fixture(self)
+        before = self.snapshot(fixture)
+        setup = ("from pathlib import Path\nimport autoform_cli.move as m\nreal = m.plan_move\n"
+                 "def plan_then_edit(*args, **kwargs):\n"
+                 "    planned = real(*args, **kwargs)\n"
+                 f"    far = Path({FAR!r}); far.write_text(far.read_text() + {link!r})\n"
+                 "    return planned\n"
+                 "m.plan_move = plan_then_edit\n"
+                 "def stop(*args, **kwargs):\n    raise KeyboardInterrupt\n"
+                 "r.fix_subjects = stop")
+        result = fixture.hooked(setup, *NEST, "--whole-vault")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+        after = self.snapshot(fixture)
+        self.assertEqual(after.pop(FAR), before.pop(FAR) + link.encode())
+        self.assertEqual(after, before)
+        # An editor changes a file the plan changes, after the plan read it: refused before the move writes anything,
+        # and the editor's change stays.
+        fixture = Fixture(self)
+        planned = "blueprint/roadmap/Algebra/groups/big-topic/planned.md"
+        before = self.snapshot(fixture)
+        setup = ("from pathlib import Path\nimport autoform_cli.move as m\nreal = m.plan_move\n"
+                 "def plan_then_edit(*args, **kwargs):\n"
+                 "    planned = real(*args, **kwargs)\n"
+                 f"    page = Path({planned!r}); page.write_text(page.read_text() + 'An edit.\\n')\n"
+                 "    return planned\n"
+                 "m.plan_move = plan_then_edit")
+        result = fixture.hooked(setup, *NEST, "--whole-vault")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("changed after the move read it", result.stderr)
+        after = self.snapshot(fixture)
+        self.assertEqual(after.pop(planned), before.pop(planned) + b"An edit.\n")
+        self.assertEqual(after, before)
+
+    def test_a_link_written_after_the_moves_read_the_pages_undoes_the_apply(self) -> None:
+        # A prose link, before the dependency section.
+        link = "See also [First 1](../big-topic/first-1.md).\n\n"
+        edit = f"far = Path({FAR!r}); far.write_text(far.read_text().replace('## Depends on', {link!r} + '## Depends on'))"
+        hooks = {
+            # --whole-vault: right after the move's plan is read, before apply_move.
+            ("--whole-vault",): ("from pathlib import Path\nimport autoform_cli.move as m\nreal = m.plan_move\n"
+                                 "def plan_then_edit(*args, **kwargs):\n"
+                                 "    planned = real(*args, **kwargs)\n"
+                                 f"    {edit}\n"
+                                 "    return planned\n"
+                                 "m.plan_move = plan_then_edit"),
+            # The default mode: after the copy read the pages and moved them, before the copy is written back.
+            (): ("from pathlib import Path\nreal = r.copy_back\n"
+                 "def edit_then_copy(*args):\n"
+                 f"    {edit}\n"
+                 "    real(*args)\n"
+                 "r.copy_back = edit_then_copy"),
+        }
+        for extra, setup in hooks.items():
+            with self.subTest(extra):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("still name what moved by its old path", result.stderr)
+                self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                after = self.snapshot(fixture)
+                self.assertEqual(after.pop(FAR), before.pop(FAR).replace(b"## Depends on", link.encode() + b"## Depends on"))
+                self.assertEqual(after, before)
+                # The editor's link resolves again, as the moved page is back.
+                self.assertTrue((fixture.root / FAR).parent.joinpath("../big-topic/first-1.md").resolve().is_file())
+
+    def test_an_interrupt_while_the_fragment_is_made_leaves_no_fragment(self) -> None:
+        during = ("import os\nreal = r.write_fragment\n"
+                  "def interrupted(*args, **kwargs):\n"
+                  "    def stop(*a, **k):\n        raise KeyboardInterrupt\n"
+                  "    fdopen, os.fdopen = os.fdopen, stop\n"
+                  "    try:\n        return real(*args, **kwargs)\n"
+                  "    finally:\n        os.fdopen = fdopen\n"
+                  "r.write_fragment = interrupted")
+        after = ("real = r.write_fragment\n"
+                 "def interrupted(*args, **kwargs):\n"
+                 "    real(*args, **kwargs)\n"
+                 "    raise KeyboardInterrupt\n"
+                 "r.write_fragment = interrupted")
+        for extra, setup in (((), during), (("--whole-vault",), during), ((), after)):
+            with self.subTest(extra=extra, after_return=setup is after):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+                self.assertFalse((fixture.root / "scripts/card-moves.d").exists())
+                check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", fixture.base],
+                                       cwd=fixture.root, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stderr)
+
+    def test_a_whole_vault_dry_run_previews_what_the_default_dry_run_does(self) -> None:
+        fixture = Fixture(self)
+        default = fixture.tool(*NEST, "--dry-run")
+        whole = fixture.tool(*NEST, "--dry-run", "--whole-vault")
+        self.assertEqual(default.returncode, 0, default.stderr)
+        self.assertEqual(whole.returncode, 0, whole.stderr)
+        self.assertEqual([line for line in default.stdout.splitlines() if not line.startswith("dry run with")],
+                         [line for line in whole.stdout.splitlines() if not line.startswith("dry run with")])
+        self.assertEqual(fixture.status(), "")
+
+
+PLANNED = "blueprint/roadmap/Algebra/groups/big-topic/planned.md"
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class SavesDuringTheRun(unittest.TestCase):
+    """A save by someone else during the run, which the rollback leaves and names, and read-back cards, which keep
+    their bytes."""
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def test_a_rollback_leaves_a_file_someone_else_changed_during_the_run(self) -> None:
+        # --whole-vault: the editor saves planned.md after the journal read it, just before apply_move, which refuses
+        # it; the rollback must not put the old bytes over the editor's.
+        fixture = Fixture(self)
+        before = self.snapshot(fixture)
+        setup = ("from pathlib import Path\nimport autoform_cli.move as m\nreal = m.apply_move\n"
+                 "def edit_then_apply(plan):\n"
+                 f"    page = Path({PLANNED!r}); page.write_text(page.read_text() + 'An editor line.\\n')\n"
+                 "    return real(plan)\n"
+                 "m.apply_move = edit_then_apply")
+        result = fixture.hooked(setup, *NEST, "--whole-vault")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("changed after it was read", result.stderr)
+        after = self.snapshot(fixture)
+        self.assertEqual(after.pop(PLANNED), before.pop(PLANNED) + b"An editor line.\n")
+        self.assertEqual(after, before)
+        # The default mode: the editor changes planned.md, which this run rewrote, while the moves are checked; the
+        # change, an old-path link, undoes the apply, and planned.md is left as the editor left it, and named.
+        fixture = Fixture(self)
+        before = self.snapshot(fixture)
+        setup = ("from pathlib import Path\nreal = r.affected\n"
+                 "def edit_then_check(*args, **kwargs):\n"
+                 "    if kwargs.get('left'):\n"
+                 f"        page = Path({PLANNED!r}); page.write_text(page.read_text() + 'See [First 1](first-1.md).\\n')\n"
+                 "    return real(*args, **kwargs)\n"
+                 "r.affected = edit_then_check")
+        result = fixture.hooked(setup, *NEST)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("changed during the run by someone else and were not restored", result.stderr)
+        self.assertIn(PLANNED.split("blueprint/", 1)[1], result.stderr)
+        self.assertNotIn("every file this run wrote is as it was before the run", result.stderr)
+        after = self.snapshot(fixture)
+        edited = after.pop(PLANNED)
+        self.assertTrue(edited.endswith(b"See [First 1](first-1.md).\n"))
+        self.assertIn(b"(nested/first-1.md)", edited)
+        before.pop(PLANNED)
+        self.assertEqual(after, before)
+
+    def test_the_journal_restores_only_what_this_run_left(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="regroup-journal-")).resolve()
+        self.addCleanup(shutil.rmtree, root, True)
+        (root / "mine.md").write_bytes(b"before\n")
+        (root / "theirs.md").write_bytes(b"before\n")
+        (root / "kept.md").write_bytes(b"before\n")
+        journal = regroup.Journal()
+        journal.write(root / "mine.md", b"this run\n", base=b"before\n")
+        journal.write(root / "theirs.md", b"this run\n", base=b"before\n")
+        journal.write(root / "new" / "made.md", b"this run\n", base=None)
+        journal.keep(root / "kept.md")
+        (root / "theirs.md").write_bytes(b"someone else\n")
+        (root / "kept.md").write_bytes(b"someone else\n")
+        left, changed, kept = journal.undo()
+        self.assertEqual((left, changed, kept), ([], [str(root / "theirs.md")], []))
+        self.assertEqual((root / "mine.md").read_bytes(), b"before\n")
+        self.assertEqual((root / "theirs.md").read_bytes(), b"someone else\n")
+        self.assertEqual((root / "kept.md").read_bytes(), b"someone else\n")
+        self.assertFalse((root / "new").exists())
+
+    def test_a_read_back_card_linking_to_a_moved_page_is_reported_not_refused(self) -> None:
+        card = "blueprint/readbacks/Algebra/groups/finite-groups/far/Ext.far.md"
+        text = "# Reading\n\nIt reads [First 1](../../../../../roadmap/Algebra/groups/big-topic/first-1.md).\n"
+        trees = []
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra):
+                fixture = Fixture(self)
+                fixture.write(card, text)
+                fixture.base = fixture.commit("a read-back card linking to first-1")
+                result = fixture.tool(*NEST, *extra)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("links to what this moves; read-backs keep their bytes", result.stdout)
+                self.assertEqual(fixture.read(card), text)
+                new = next(row["id"] for row in fixture.rows() if row["subject"][0]["uri"].endswith("nested/README.md"))
+                trees.append({path.relative_to(fixture.root).as_posix(): path.read_text().replace(new, "af_new")
+                              for path in sorted((fixture.root / "blueprint").rglob("*")) if path.is_file()})
+        self.assertEqual(trees[0], trees[1])
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class WholeWrites(unittest.TestCase):
+    """Every write whole or not at all, and a stop right after any write of the run, apply_move's included."""
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def assert_restored(self, fixture: Fixture, before: dict[str, bytes], result) -> None:
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+        self.assertEqual(self.snapshot(fixture), before)
+        self.assertEqual(fixture.status(), "")
+
+    def test_a_short_write_leaves_the_file_whole(self) -> None:
+        # A real short write: the file size limit set, for the write of Algebra.jsonl, to its size plus one byte.
+        # Every write of the run stages its file first (stage), so the limit is set around that.
+        setup = ("import resource, signal\nfrom pathlib import Path\nreal = r.stage\n"
+                 "def limited(path, data, mode=None):\n"
+                 "    if Path(path).name != 'Algebra.jsonl':\n        return real(path, data, mode)\n"
+                 "    signal.signal(signal.SIGXFSZ, signal.SIG_IGN)\n"
+                 "    soft, hard = resource.getrlimit(resource.RLIMIT_FSIZE)\n"
+                 "    resource.setrlimit(resource.RLIMIT_FSIZE, (Path(path).stat().st_size + 1, hard))\n"
+                 "    try:\n        return real(path, data, mode)\n"
+                 "    finally:\n        resource.setrlimit(resource.RLIMIT_FSIZE, (soft, hard))\n"
+                 "r.stage = limited")
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertIn("File too large", result.stderr)
+                self.assert_restored(fixture, before, result)
+                self.assertFalse(list((fixture.root / "blueprint/links").glob(".*partial")))
+
+    def test_a_stop_right_after_any_write_is_undone(self) -> None:
+        # Right after apply_move succeeded, before anything else of the run.
+        fixture = Fixture(self)
+        before = self.snapshot(fixture)
+        result = fixture.hooked("import autoform_cli.move as m\nreal = m.apply_move\n"
+                                "def applied_then_stop(plan):\n    real(plan)\n    raise KeyboardInterrupt\n"
+                                "m.apply_move = applied_then_stop", *NEST, "--whole-vault")
+        self.assert_restored(fixture, before, result)
+        # And right after each of the run's own writes in turn, in both modes, until the run finishes.
+        for extra in ((), ("--whole-vault",)):
+            for number in range(1, 30):
+                with self.subTest(extra=extra, after_write=number):
+                    fixture = Fixture(self)
+                    before = self.snapshot(fixture)
+                    # Each write or removal of the run goes through Journal._act, once the file is checked.
+                    setup = ("real = r.Journal._act\ncount = [0]\n"
+                             "def act_then_stop(*args, **kwargs):\n"
+                             "    real(*args, **kwargs)\n"
+                             "    count[0] += 1\n"
+                             f"    if count[0] == {number}:\n        raise KeyboardInterrupt\n"
+                             "r.Journal._act = act_then_stop\n"
+                             "r.run_checks = lambda *args, **kwargs: []")
+                    result = fixture.hooked(setup, *NEST, *extra)
+                    if result.returncode == 0:
+                        break
+                    self.assert_restored(fixture, before, result)
+            self.assertGreater(number, 3, "the run makes several writes of its own")
+
+    def test_the_journal_counts_a_planned_write_as_the_run_s_own(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="regroup-journal-")).resolve()
+        self.addCleanup(shutil.rmtree, root, True)
+        (root / "moved.md").write_bytes(b"page\n")
+        (root / "edited.md").write_bytes(b"before\n")
+        (root / "untouched.md").write_bytes(b"before\n")
+        journal = regroup.Journal()
+        # As run_moves_journaled marks a move's plan before apply_move: a removal, a new file and an edit.
+        journal.mark(root / "moved.md", None)
+        journal.parents(root / "new" / "moved.md")
+        journal.mark(root / "new" / "moved.md", b"page\n")
+        journal.mark(root / "edited.md", b"after\n")
+        journal.mark(root / "untouched.md", b"after\n")
+        # apply_move then writes them all but the last.
+        (root / "new").mkdir()
+        (root / "moved.md").rename(root / "new" / "moved.md")
+        (root / "edited.md").write_bytes(b"after\n")
+        self.assertEqual(journal.undo(), ([], [], []))
+        self.assertEqual((root / "moved.md").read_bytes(), b"page\n")
+        self.assertEqual((root / "edited.md").read_bytes(), b"before\n")
+        self.assertEqual((root / "untouched.md").read_bytes(), b"before\n")
+        self.assertFalse((root / "new").exists())
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class RefusedMoves(unittest.TestCase):
+    """Autoform refuses a move because an editor deleted its source or made its destination: the rollback leaves the
+    editor's change."""
+
+    SOURCE = f"blueprint/roadmap/{FIRST_1}.md"
+    DESTINATION = f"blueprint/roadmap/{NESTED_1}.md"
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def test_an_editor_s_change_that_makes_the_move_refused_stays(self) -> None:
+        edits = {
+            "delete-source": f"Path({self.SOURCE!r}).unlink()",
+            # A copy of the source at the destination: the very bytes the move would have written there.
+            "create-destination": (f"Path({self.DESTINATION!r}).parent.mkdir(parents=True, exist_ok=True); "
+                                   f"Path({self.DESTINATION!r}).write_bytes(Path({self.SOURCE!r}).read_bytes())"),
+        }
+        hooks = {
+            # --whole-vault: after the journal recorded the move, just before apply_move, which refuses it.
+            ("--whole-vault",): ("from pathlib import Path\nimport autoform_cli.move as m\nreal = m.apply_move\n"
+                                 "def edit_then_apply(plan):\n    EDIT\n    return real(plan)\n"
+                                 "m.apply_move = edit_then_apply"),
+            # The default mode: after the copy moved, before it is copied back, which refuses it.
+            (): ("from pathlib import Path\nreal = r.copy_back\n"
+                 "def edit_then_copy(*args):\n    EDIT\n    real(*args)\n"
+                 "r.copy_back = edit_then_copy"),
+        }
+        for name, edit in edits.items():
+            for extra, setup in hooks.items():
+                with self.subTest(edit=name, extra=extra):
+                    fixture = Fixture(self)
+                    before = self.snapshot(fixture)
+                    result = fixture.hooked(setup.replace("EDIT", edit), *NEST, *extra)
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                    after = self.snapshot(fixture)
+                    expected = dict(before)
+                    if name == "delete-source":
+                        del expected[self.SOURCE]
+                    else:
+                        expected[self.DESTINATION] = before[self.SOURCE]
+                    self.assertEqual(after, expected)
+                    self.assertFalse((fixture.root / "scripts/card-moves.d").exists())
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class KeptCopies(unittest.TestCase):
+    """Autoform cannot put a file back and keeps a new copy of it, as in its own
+    test_a_file_the_undo_cannot_put_back_keeps_its_new_copy: the rollback puts the source back and the copy goes."""
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def test_a_copy_autoform_keeps_when_its_undo_cannot_put_the_source_back_is_rolled_back(self) -> None:
+        # As in Autoform's test: the read-back fails, and the source's old path cannot take it back, as on a full disk,
+        # so apply_move keeps the new copy and names the source in MoveError.left.
+        source = f"blueprint/roadmap/{FIRST_1}.md"
+        setup = ("from pathlib import Path\nimport autoform_cli.move as m\nimport autoform_cli.annotation_writer as w\n"
+                 f"m._read_back = lambda *args, **kwargs: [{NESTED_1!r} + ': reads back otherwise']\n"
+                 "real = w.atomic_write\n"
+                 "def full_disk(path, *args, **kwargs):\n"
+                 f"    if Path(path).resolve() == Path({source!r}).resolve():\n"
+                 "        raise OSError('No space left on device')\n"
+                 "    return real(path, *args, **kwargs)\n"
+                 "w.atomic_write = full_disk")
+        fixture = Fixture(self)
+        before = self.snapshot(fixture)
+        result = fixture.hooked(setup, *NEST, "--whole-vault")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"autoform move could not restore roadmap/{FIRST_1}.md", result.stderr)
+        self.assertIn("kept, since", result.stderr)
+        self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+        self.assertEqual(self.snapshot(fixture), before)
+        self.assertEqual(fixture.status(), "")
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class OnlyCopies(unittest.TestCase):
+    """A rollback never deletes the only copy left of a file's bytes from before the run."""
+
+    SOURCE = f"blueprint/roadmap/{FIRST_1}.md"
+    DESTINATION = f"blueprint/roadmap/{NESTED_1}.md"
+    EDITOR = b"# First 1\n\nAn editor's version, saved at the old path.\n"
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def test_the_copy_of_an_uncommitted_page_is_kept_while_its_old_path_holds_another_version(self) -> None:
+        hooks = {
+            # The editor saves another version at the old path just before apply_move's read-back, which
+            # refuses; Autoform cannot put the page back over the editor's version and keeps its new copy.
+            ("--whole-vault",): ("from pathlib import Path\nimport autoform_cli.move as m\nreal = m._read_back\n"
+                                 "def edit_then_read(*args, **kwargs):\n"
+                                 f"    Path({self.SOURCE!r}).write_bytes({self.EDITOR!r})\n"
+                                 "    return real(*args, **kwargs)\n"
+                                 "m._read_back = edit_then_read"),
+            # The default mode: the editor saves at the old path once the copy is written back, and the run is stopped.
+            (): ("from pathlib import Path\nreal = r.copy_back\n"
+                 "def copy_then_edit(*args):\n"
+                 "    real(*args)\n"
+                 f"    Path({self.SOURCE!r}).write_bytes({self.EDITOR!r})\n"
+                 "    raise KeyboardInterrupt\n"
+                 "r.copy_back = copy_then_edit"),
+        }
+        sentences = {
+            # The page's new copy holds its very bytes, and, with a link the move rewrites, a copy with other bytes.
+            "same bytes": "An uncommitted sentence.\n",
+            "rewritten copy": "An uncommitted sentence, after [First 2](first-2.md).\n",
+        }
+        for case, sentence in sentences.items():
+            for extra, setup in hooks.items():
+                with self.subTest(case=case, extra=extra):
+                    fixture = Fixture(self)
+                    fixture.write(self.SOURCE, fixture.read(self.SOURCE) + sentence)
+                    before = self.snapshot(fixture)
+                    result = fixture.hooked(setup, *NEST, *extra)
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertNotIn("every file this run wrote is as it was before the run", result.stderr)
+                    self.assertRegex(result.stderr, r"original of \S*/big-topic/first-1\.md kept at "
+                                                    r"\S*/big-topic/nested/first-1\.md; \S*/big-topic/first-1\.md "
+                                                    r"holds someone else's version")
+                    after = self.snapshot(fixture)
+                    self.assertEqual(after.pop(self.SOURCE), self.EDITOR)
+                    copy = after.pop(self.DESTINATION).decode()
+                    self.assertIn("An uncommitted sentence", copy)
+                    before.pop(self.SOURCE)
+                    self.assertEqual(after, before)
+
+    def test_the_journal_never_removes_the_only_copy_of_a_file_s_bytes_from_before(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="regroup-journal-")).resolve()
+        self.addCleanup(shutil.rmtree, root, True)
+        for paired in (True, False):
+            with self.subTest(paired=paired):
+                source, copy = root / f"page-{paired}.md", root / "new" / f"page-{paired}.md"
+                source.write_bytes(b"original\n")
+                journal = regroup.Journal()
+                if paired:
+                    journal.copies[copy.resolve()] = source.resolve()
+                journal.mark(source, None)
+                journal.parents(copy)
+                # The copy as the move rewrote it, or with the very bytes (found without the pair).
+                moved = b"original, rewritten\n" if paired else b"original\n"
+                journal.mark(copy, moved)
+                copy.parent.mkdir(exist_ok=True)
+                copy.write_bytes(moved)
+                source.unlink()
+                source.write_bytes(b"someone else\n")
+                left, changed, kept = journal.undo()
+                self.assertEqual(left, [])
+                self.assertEqual(changed, [str(source)])
+                self.assertEqual(kept, [f"original of {source} kept at {copy}; {source} holds someone else's version"])
+                self.assertEqual(copy.read_bytes(), moved)
+                # Once the old path holds its bytes again, the copy goes.
+                source.write_bytes(b"original\n")
+                journal = regroup.Journal()
+                if paired:
+                    journal.copies[copy.resolve()] = source.resolve()
+                journal.saved[source], journal.wrote[source] = (b"original\n", 0o100644), [None]
+                journal.saved[copy], journal.wrote[copy] = (None, None), [moved]
+                source.unlink()
+                self.assertEqual(journal.undo(), ([], [], []))
+                self.assertEqual(source.read_bytes(), b"original\n")
+                self.assertFalse(copy.exists())
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class LiveJudgement(unittest.TestCase):
+    """Every step of the rollback judges a file on its live bytes: a save to a file the rollback has not yet removed,
+    made while it puts back another file, stays."""
+
+    SOURCE = f"blueprint/roadmap/{FIRST_1}.md"
+    DESTINATION = f"blueprint/roadmap/{NESTED_1}.md"
+    SENTENCE = b"An editor's sentence, saved during the rollback.\n"
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def test_a_save_while_the_rollback_puts_back_another_file_stays(self) -> None:
+        # The run is stopped once the ledger fragment is written. While the rollback puts back one file (DURING), the
+        # editor saves the new copy of first-1.md, if it is still there. DURING is first-2.md or the folder's README.md, and the old
+        # path first-1.md itself, after which the copy is always still to be judged. The hook wraps whichever of install
+        # and stage the rollback writes through.
+        during = [((), "first-2.md"), (("--whole-vault",), "README.md"), ((), "first-1.md"),
+                  (("--whole-vault",), "first-1.md")]
+        for extra, name in during:
+            with self.subTest(extra=extra, during=name):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                setup = ("from pathlib import Path\nundoing = [False]\nreal_undo = r.Journal.undo\n"
+                         "def undo(self):\n    undoing[0] = True\n    return real_undo(self)\n"
+                         "r.Journal.undo = undo\n"
+                         f"destination, marker = Path({self.DESTINATION!r}), Path('editor-saved')\n"
+                         "def editor_saves(path):\n"
+                         f"    if (undoing[0] and not marker.exists() and Path(path).name == {name!r} "
+                         "and Path(path).parent.name == 'big-topic' and destination.exists()):\n"
+                         f"        destination.write_bytes(destination.read_bytes() + {self.SENTENCE!r})\n"
+                         "        marker.write_text('')\n"
+                         "for name in ('install', 'stage'):\n"
+                         "    if hasattr(r, name):\n"
+                         "        def wrapped(path, *args, real=getattr(r, name), **kwargs):\n"
+                         "            editor_saves(path)\n"
+                         "            return real(path, *args, **kwargs)\n"
+                         "        setattr(r, name, wrapped)\n"
+                         "real_fragment = r.write_fragment\n"
+                         "def fragment_then_stop(*args, **kwargs):\n"
+                         "    real_fragment(*args, **kwargs)\n    raise KeyboardInterrupt\n"
+                         "r.write_fragment = fragment_then_stop")
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                after = self.snapshot(fixture)
+                saved = after.pop("editor-saved", None) is not None
+                if name == "first-1.md":
+                    self.assertTrue(saved, "the copy is still to be judged when the old path is put back")
+                if not saved:
+                    # At this head the copy was already judged and removed when DURING was put back: nothing to keep.
+                    self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                    self.assertEqual(after, before)
+                    continue
+                self.assertNotIn("every file this run wrote is as it was before the run", result.stderr)
+                self.assertIn("changed during the run by someone else and were not restored", result.stderr)
+                self.assertIn(self.DESTINATION.removeprefix("blueprint/"), result.stderr)
+                self.assertTrue(after.pop(self.DESTINATION).endswith(self.SENTENCE))
+                self.assertEqual(after, before)
+
+    def test_the_journal_judges_a_waiting_copy_again_just_before_removing_it(self) -> None:
+        # A copy journaled after its old path waits for it; while the old path is put back, the editor saves the copy.
+        # The copy is judged again on its live bytes before anything removes it: it is someone else's now, and stays.
+        root = Path(tempfile.mkdtemp(prefix="regroup-journal-")).resolve()
+        self.addCleanup(shutil.rmtree, root, True)
+        source, copy = root / "page.md", root / "new" / "page.md"
+        source.write_bytes(b"original\n")
+        journal = regroup.Journal()
+        journal.copies[copy.resolve()] = source.resolve()
+        journal.mark(source, None)
+        journal.parents(copy)
+        journal.mark(copy, b"original, moved\n")
+        copy.parent.mkdir()
+        copy.write_bytes(b"original, moved\n")
+        source.unlink()
+        # The journal lists the old path first, so the rollback meets the copy first, while the old path is empty.
+        name = "stage" if hasattr(regroup, "stage") else "install"
+        real = getattr(regroup, name)
+
+        def editor_saves_the_copy(path, *args, **kwargs):
+            if Path(path) == source:
+                copy.write_bytes(copy.read_bytes() + b"An editor's sentence.\n")
+            return real(path, *args, **kwargs)
+
+        with unittest.mock.patch.object(regroup, name, editor_saves_the_copy):
+            outcome = journal.undo()
+        self.assertEqual(source.read_bytes(), b"original\n")
+        self.assertEqual(copy.read_bytes(), b"original, moved\nAn editor's sentence.\n")
+        self.assertEqual(outcome, ([], [str(copy)], []))
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class WritesOverTheVersionRead(unittest.TestCase):
+    """A save during a run that would otherwise succeed is never written over: every write of the apply checks the
+    file still holds the version it was made from."""
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def test_a_save_to_a_later_source_while_the_moves_are_written_stays(self) -> None:
+        # Nest two pages; right after the first one's new copy appears in the checkout, the editor saves new prose in the
+        # second page, still at its old path.
+        second = "blueprint/roadmap/Algebra/groups/big-topic/first-2.md"
+        prose = b"New prose, saved while the regroup ran.\n"
+        setup = ("import os\nfrom pathlib import Path\nreal = os.replace\nsaved = []\n"
+                 "def replace_then_edit(source, target, *args, **kwargs):\n"
+                 "    real(source, target, *args, **kwargs)\n"
+                 "    if not saved and str(target).endswith('big-topic/nested/first-1.md'):\n"
+                 f"        page = Path({second!r}); page.write_bytes(page.read_bytes() + {prose!r})\n"
+                 "        saved.append(True)\n"
+                 "os.replace = replace_then_edit")
+        arguments = ("nest", "Algebra/groups/big-topic", "first-1.md", "first-2.md", "--title", "Nested")
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                result = fixture.hooked(setup, *arguments, *extra)
+                after = self.snapshot(fixture)
+                # The prose is somewhere, whole: never written over by the text the run read before.
+                holding = [path for path, data in after.items() if prose in data]
+                self.assertEqual(len(holding), 1, (holding, result.stdout + result.stderr))
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                # Refused by this run's own check before the old path's removal, or, with --whole-vault, by apply_move's
+                # (first-2.md links to first-1.md, so the first move rewrites it, and finds it changed).
+                self.assertRegex(result.stderr, r"big-topic/first-2\.md: (changed during the run|not written: it "
+                                                r"changed after it was read)")
+                self.assertEqual(after.pop(second), before.pop(second) + prose)
+                self.assertEqual(after, before)
+
+    def test_a_save_to_the_taxonomy_before_it_is_written_stays(self) -> None:
+        # A field nest edits scripts/taxonomy.json; another field's description is saved once the plan is made.
+        setup = ("from pathlib import Path\nreal = r.move_map\n"
+                 "def plan_then_edit(*args, **kwargs):\n"
+                 "    maps = real(*args, **kwargs)\n"
+                 "    path = Path('scripts/taxonomy.json')\n"
+                 "    path.write_text(path.read_text().replace('\"description\": \"Groups.\"', "
+                 "'\"description\": \"Groups, as someone else just wrote.\"', 1))\n"
+                 "    return maps\n"
+                 "r.move_map = plan_then_edit")
+        arguments = ("nest", "Algebra/polynomials", "topic-a", "single.md", "--title", "Several variables",
+                     "--description", "Polynomials in several variables.")
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                result = fixture.hooked(setup, *arguments, *extra)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("scripts/taxonomy.json: changed during the run", result.stderr)
+                after = self.snapshot(fixture)
+                taxonomy = after.pop("scripts/taxonomy.json")
+                self.assertIn(b"Groups, as someone else just wrote.", taxonomy)
+                self.assertNotIn(b"several-variables", taxonomy)
+                before.pop("scripts/taxonomy.json")
+                self.assertEqual(after, before)
+
+    def test_the_journal_writes_only_over_the_version_it_was_given(self) -> None:
+        root = Path(tempfile.mkdtemp(prefix="regroup-journal-")).resolve()
+        self.addCleanup(shutil.rmtree, root, True)
+        page = root / "page.md"
+        page.write_bytes(b"someone else\n")
+        journal = regroup.Journal()
+        with self.assertRaises(regroup.Changed):
+            journal.write(page, b"this run\n", base=b"as read\n")
+        with self.assertRaises(regroup.Changed):
+            journal.remove(page, base=b"as read\n")
+        with self.assertRaises(regroup.Changed):
+            journal.write(page, b"this run\n", base=None)
+        self.assertEqual(page.read_bytes(), b"someone else\n")
+        self.assertEqual(journal.undo(), ([], [], []))
+        self.assertEqual(page.read_bytes(), b"someone else\n")
+        self.assertEqual(list(root.iterdir()), [page])
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class FolderPageAbsorbedEditsAndChecks(unittest.TestCase):
+    """The folder page edited only as the plan read it, a write that took in someone else's change never put back
+    whole, and the rollback armed through the final checks."""
+
+    README = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+    LINKS = "blueprint/links/Algebra.jsonl"
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and ".git" not in path.parts
+                and "__pycache__" not in path.parts}
+
+    def test_a_folder_page_edited_after_the_plan_is_never_edited_by_old_line_numbers(self) -> None:
+        # Once the plan is made, the editor swaps the folder page's first two items and describes the second, which
+        # the nest leaves in place. The page edit reads line numbers from the plan: the run must stop, not apply them.
+        setup = ("from pathlib import Path\nreal = r.move_map\n"
+                 "def plan_then_edit(*args, **kwargs):\n"
+                 "    maps = real(*args, **kwargs)\n"
+                 f"    page = Path({self.README!r})\n"
+                 "    page.write_text(page.read_text().replace('- [First 1](first-1.md)\\n- [First 2](first-2.md)\\n', "
+                 "'- [First 2](first-2.md): the statement first_2, described.\\n- [First 1](first-1.md)\\n', 1))\n"
+                 "    return maps\n"
+                 "r.move_map = plan_then_edit")
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("big-topic/README.md: changed during the run", result.stderr)
+                after = self.snapshot(fixture)
+                page = after.pop(self.README).decode()
+                self.assertTrue(page.split("Many results.\n\n", 1)[1].startswith(
+                    "- [First 2](first-2.md): the statement first_2, described.\n- [First 1](first-1.md)\n"))
+                before.pop(self.README)
+                self.assertEqual(after, before)
+
+    def test_a_write_that_took_in_someone_else_s_change_is_never_put_back_whole(self) -> None:
+        # After the moves, the editor changes a row the regroup does not touch, just before the new rows are inserted
+        # (which reads the file with that change); the run is then stopped during the post-move scan.
+        setup = ("import json\nfrom pathlib import Path\nreal_rows = r.insert_new_rows\n"
+                 "def edit_then_insert(*args, **kwargs):\n"
+                 f"    path = Path({self.LINKS!r})\n"
+                 "    lines = path.read_text().splitlines(keepends=True)\n"
+                 "    for number, line in enumerate(lines):\n"
+                 "        if line.strip() and json.loads(line)['subject'][0]['uri'].endswith('/second-1.md'):\n"
+                 "            row = json.loads(line); row['note'] = 'Edited by someone else.'\n"
+                 "            lines[number] = json.dumps(row, ensure_ascii=False) + '\\n'\n"
+                 "    path.write_text(''.join(lines))\n"
+                 "    return real_rows(*args, **kwargs)\n"
+                 "r.insert_new_rows = edit_then_insert\n"
+                 "real_scan = r.affected\n"
+                 "def stop_during_scan(*args, **kwargs):\n"
+                 "    if kwargs.get('left'):\n        raise KeyboardInterrupt\n"
+                 "    return real_scan(*args, **kwargs)\n"
+                 "r.affected = stop_during_scan")
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertNotIn("every file this run wrote is as it was before the run", result.stderr)
+                self.assertIn("changed during the run by someone else and were not restored", result.stderr)
+                self.assertIn("links/Algebra.jsonl", result.stderr.split("not restored:", 1)[1])
+                self.assertIn("Edited by someone else.", fixture.read(self.LINKS))
+
+    def test_an_interrupt_during_the_final_checks_undoes_the_apply(self) -> None:
+        setup = ("def stop(*args, **kwargs):\n    raise KeyboardInterrupt\nr.run_checks = stop")
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+                self.assertEqual(fixture.status(), "")
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class AbsorbedEditMarks(unittest.TestCase):
+    """A real SIGINT right after a write that took in someone else's change, before anything else of the run."""
+
+    LINKS = "blueprint/links/Algebra.jsonl"
+
+    def test_a_sigint_right_after_a_write_that_took_in_a_change_never_undoes_that_change(self) -> None:
+        # The editor sets navigation on the row of finite-groups, which the regroup does not touch, just before the new
+        # rows are inserted; a real SIGINT lands as soon as the os.replace that installs the inserted file returns.
+        setup = ("import json, os, signal\nfrom pathlib import Path\nreal_rows = r.insert_new_rows\ninserting = []\n"
+                 "def edit_then_insert(*args, **kwargs):\n"
+                 f"    path = Path({self.LINKS!r})\n"
+                 "    lines = path.read_text().splitlines(keepends=True)\n"
+                 "    for number, line in enumerate(lines):\n"
+                 "        if line.strip() and json.loads(line)['subject'][0]['uri'].endswith('/finite-groups/README.md'):\n"
+                 "            row = json.loads(line)\n"
+                 "            row.setdefault('extensions', {}).setdefault('org.autoform', {})['navigation'] = 'topic'\n"
+                 "            lines[number] = json.dumps(row, ensure_ascii=False) + '\\n'\n"
+                 "    path.write_text(''.join(lines))\n"
+                 "    inserting.append(True)\n"
+                 "    return real_rows(*args, **kwargs)\n"
+                 "r.insert_new_rows = edit_then_insert\n"
+                 "real_replace = os.replace\n"
+                 "def replace_then_sigint(source, target, *args, **kwargs):\n"
+                 "    real_replace(source, target, *args, **kwargs)\n"
+                 "    if inserting and str(target).endswith('links/Algebra.jsonl'):\n"
+                 "        inserting.clear()\n"
+                 "        signal.raise_signal(signal.SIGINT)\n"
+                 "os.replace = replace_then_sigint")
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("KeyboardInterrupt", result.stderr)
+                self.assertNotIn("every file this run wrote is as it was before the run", result.stderr)
+                self.assertIn("links/Algebra.jsonl", result.stderr.split("not restored:", 1)[1])
+                self.assertIn('"navigation": "topic"', fixture.read(self.LINKS))
+                self.assertEqual(fixture.status(), "M blueprint/links/Algebra.jsonl")
+
+
+@unittest.skipUnless(shutil.which("git"), "git is needed")
+class LinksSignalsAndLedger(unittest.TestCase):
+    """Symbolic links, SIGTERM and SIGHUP, the ledger fragment and its base, the shared files, and the plan's notes."""
+
+    TOPIC = "blueprint/roadmap/Algebra/groups/big-topic"
+
+    def snapshot(self, fixture: Fixture) -> dict[str, bytes]:
+        return {path.relative_to(fixture.root).as_posix(): path.read_bytes()
+                for path in sorted(fixture.root.rglob("*")) if path.is_file() and not path.is_symlink()
+                and ".git" not in path.parts and "__pycache__" not in path.parts}
+
+    def test_a_symbolic_link_in_a_moved_folder_refuses_the_plan(self) -> None:
+        fixture = Fixture(self)
+        secret = fixture.root.parent / f"{fixture.root.name}-secret.txt"
+        secret.write_text("A secret outside the repository.\n")
+        self.addCleanup(secret.unlink)
+        (fixture.root / self.TOPIC / "sub" / "leak.md").symlink_to(secret)
+        fixture.base = fixture.commit("a symbolic link in sub/")
+        before = self.snapshot(fixture)
+        arguments = ("nest", "Algebra/groups/big-topic", "sub", "--title", "Nested")
+        for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*arguments, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("sub/leak.md: not a regular file or folder, which a move cannot carry", result.stderr)
+                self.assertIn("(nothing written)", result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+                self.assertEqual(fixture.status(), "")
+                self.assertFalse([path for path, data in self.snapshot(fixture).items() if b"A secret" in data])
+
+    def test_a_moved_folder_s_own_page_as_a_symbolic_link_is_refused_in_every_mode(self) -> None:
+        # sub/README.md, a link to sub/inner-one.md, inside the tree: resolved first, it would read as a page move.
+        fixture = Fixture(self)
+        page = fixture.root / self.TOPIC / "sub" / "README.md"
+        page.unlink()
+        page.symlink_to("inner-one.md")
+        fixture.base = fixture.commit("sub's page a symbolic link to inner-one.md")
+        before = self.snapshot(fixture)
+        arguments = ("nest", "Algebra/groups/big-topic", "sub", "--title", "Nested")
+        for extra in (("--plan-only",), ("--dry-run",), ("--whole-vault", "--dry-run"), (), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*arguments, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("big-topic/sub/README.md: not a regular file or folder, which a move cannot carry",
+                              result.stderr)
+                self.assertIn("(nothing written)", result.stderr)
+                self.assertNotIn("autoform move, on the checkout", result.stdout)
+                self.assertEqual(self.snapshot(fixture), before)
+                self.assertEqual(fixture.status(), "")
+
+    def test_sigterm_and_sighup_roll_the_apply_back(self) -> None:
+        for name in ("SIGTERM", "SIGHUP"):
+            for extra in ((), ("--whole-vault",)):
+                with self.subTest(signal=name, extra=extra):
+                    fixture = Fixture(self)
+                    before = self.snapshot(fixture)
+                    setup = ("import os, signal\nreal = r.insert_new_rows\n"
+                             "def insert_then_signal(*args, **kwargs):\n"
+                             "    rows = real(*args, **kwargs)\n"
+                             f"    os.kill(os.getpid(), signal.{name})\n"
+                             "    return rows\n"
+                             "r.insert_new_rows = insert_then_signal")
+                    result = fixture.hooked(setup, *NEST, *extra)
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn(f"KeyboardInterrupt: {name}", result.stderr)
+                    self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                    self.assertEqual(self.snapshot(fixture), before)
+                    self.assertEqual(fixture.status(), "")
+
+    def test_the_handlers_are_put_back_and_no_partial_file_sits_among_the_fragments(self) -> None:
+        setup = ("import os, signal\nfrom pathlib import Path\n"
+                 "real_link = os.link\n"
+                 "def link(source, target, *args, **kwargs):\n"
+                 "    print('ledger folder when the fragment is linked:', sorted(os.listdir('scripts/card-moves.d')))\n"
+                 "    return real_link(source, target, *args, **kwargs)\n"
+                 "os.link = link\n"
+                 "real_main = r.main\n"
+                 "def main(argv):\n"
+                 "    before = signal.getsignal(signal.SIGTERM), signal.getsignal(signal.SIGHUP)\n"
+                 "    code = real_main(argv)\n"
+                 "    print('handlers put back:', (signal.getsignal(signal.SIGTERM), signal.getsignal(signal.SIGHUP)) == before)\n"
+                 "    return code\n"
+                 "r.main = main")
+        fixture = Fixture(self)
+        result = fixture.hooked(setup, *NEST, "--skip-checks")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("ledger folder when the fragment is linked: []", result.stdout)
+        self.assertIn("handlers put back: True", result.stdout)
+        # A SIGTERM once the fragment's temporary file is written, just before it is linked in: nothing is left.
+        fixture = Fixture(self)
+        before = self.snapshot(fixture)
+        setup = ("import os, signal\nreal_link = os.link\n"
+                 "def link(*args, **kwargs):\n"
+                 "    os.kill(os.getpid(), signal.SIGTERM)\n"
+                 "    return real_link(*args, **kwargs)\n"
+                 "os.link = link")
+        result = fixture.hooked(setup, *NEST)
+        self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+        self.assertEqual(self.snapshot(fixture), before)
+        self.assertEqual(fixture.status(), "")
+
+    def test_two_runs_in_one_branch_keep_one_fragment(self) -> None:
+        # A run writes its own fragment; a second run in the same pull request adds to it only when it is named
+        # (--fragment), whether the first run's fragment is committed or not, and refuses without it.
+        second = ("nest", "Algebra/groups/big-topic", "first-2.md", "first-3.md", "--title", "Other")
+        for first_extra, second_extra in (((), ("--whole-vault",)), (("--whole-vault",), ())):
+            for commit in (False, True):
+                with self.subTest(first=first_extra, second=second_extra, commit=commit):
+                    fixture = Fixture(self)
+                    one = fixture.tool(*NEST, *first_extra)
+                    self.assertEqual(one.returncode, 0, one.stdout + one.stderr)
+                    self.assertIn("ledger: the rows go to a new fragment (new beside origin/main)", one.stdout)
+                    fragments = sorted((fixture.root / "scripts/card-moves.d").iterdir())
+                    self.assertEqual(len(fragments), 1)
+                    first_bytes = fragments[0].read_bytes()
+                    if commit:
+                        fixture.git("add", "-A")
+                        fixture.git("commit", "-q", "-m", "first regroup")
+                    before = self.snapshot(fixture)
+                    refused = fixture.tool(*second, *second_extra)
+                    self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
+                    self.assertIn("the branch already has fragments that origin/main lacks: "
+                                  f"scripts/card-moves.d/{fragments[0].name}.", refused.stderr)
+                    self.assertIn("pass --fragment NAME to add the rows to the branch's own", refused.stderr)
+                    self.assertEqual(self.snapshot(fixture), before)
+                    self.assertEqual(fragments[0].read_bytes(), first_bytes)
+                    two = fixture.tool(*second, *second_extra, "--fragment", fragments[0].name)
+                    self.assertEqual(two.returncode, 0, two.stdout + two.stderr)
+                    self.assertIn("ledger: the rows go to the fragment named by --fragment, "
+                                  f"scripts/card-moves.d/{fragments[0].name},", two.stdout)
+                    self.assertIn("card_moves.py check: exit 0", two.stdout)
+                    self.assertEqual(sorted((fixture.root / "scripts/card-moves.d").iterdir()), fragments)
+                    rows = [json.loads(line) for line in fragments[0].read_text().splitlines()]
+                    self.assertEqual([row["to"].rsplit("/", 2)[-2:] for row in rows],
+                                     [["nested", "first-1"], ["other", "first-2"], ["other", "first-3"]])
+                    check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", "origin/main"],
+                                           cwd=fixture.root, capture_output=True, text=True)
+                    self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_branch_with_several_new_fragments_is_refused(self) -> None:
+        fixture = Fixture(self)
+        one = fixture.tool(*NEST, "--skip-checks")
+        self.assertEqual(one.returncode, 0, one.stdout + one.stderr)
+        made = next((fixture.root / "scripts/card-moves.d").iterdir())
+        other = made.with_name(made.name.replace("regroup-nest-big-topic", "another-change"))
+        other.write_text('{"page": "Algebra/groups/big-topic/first-4", "to": "Algebra/groups/big-topic/fourth", '
+                         '"article_id": "af_000000000000000000000004"}\n')
+        before = self.snapshot(fixture)
+        second = ("nest", "Algebra/groups/big-topic", "first-2.md", "--title", "Other")
+        for extra in (("--plan-only",), ("--dry-run",), ()):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*second, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("the branch already has fragments that origin/main lacks: ", result.stderr)
+                self.assertNotIn("merge", result.stderr)
+                self.assertIn(made.name, result.stderr)
+                self.assertIn(other.name, result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+        # Named, one of them is still refused: the other would be left beside it.
+        result = fixture.tool(*second, "--plan-only", "--fragment", made.name)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"--fragment {made.name}: the branch also has fragments that origin/main lacks "
+                      f"(scripts/card-moves.d/{other.name})", result.stderr)
+
+    def test_plan_only_checks_the_slug_and_the_base(self) -> None:
+        fixture = Fixture(self)
+        result = fixture.tool(*NEST, "--plan-only", "--slug", "Not_A_Slug")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        fixture = bad_base_fixture(self)
+        result = fixture.tool(*NEST, "--plan-only", "--base", fixture.bad)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("new-moves would refuse", result.stderr)
+
+    def test_an_unreadable_page_is_never_called_clean(self) -> None:
+        regroup._SCAN = ({}, [])
+        self.addCleanup(setattr, regroup, "_SCAN", ())
+        self.assertTrue(regroup._scan_page("/no/such/page.md").startswith(regroup.UNREADABLE))
+        # And the scan refuses it, in a dry run and in the post-move check of an apply.
+        setup = ("import autoform_cli.move as m\nfrom pathlib import Path\nreal = m._pages\n"
+                 "def pages(vault, *args, **kwargs):\n"
+                 "    return real(vault, *args, **kwargs) + [Path(vault) / 'roadmap/Algebra/gone.md']\n"
+                 "m._pages = pages")
+        for extra in (("--dry-run",), (), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                before = self.snapshot(fixture)
+                result = fixture.hooked(setup, *NEST, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("these pages cannot be read, so whether they link to what moves is not known: "
+                              "roadmap/Algebra/gone.md", result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+
+    def test_the_title_is_one_line_not_empty(self) -> None:
+        fixture = Fixture(self)
+        for title in ("", "  ", "Two\nlines"):
+            with self.subTest(title=title):
+                result = fixture.tool("nest", "Algebra/groups/big-topic", "first-1.md", "--title", title, "--plan-only")
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("--title: the new folder's title, on one line, not empty", result.stderr)
+
+    def test_a_base_the_branch_has_not_merged_is_refused_in_every_mode(self) -> None:
+        # main moves on with a fragment of its own; the branch, back at the old base, has not merged it.
+        fixture = Fixture(self)
+        old = fixture.base
+        fixture.write("scripts/card-moves.d/20261201T000000Z-elsewhere.jsonl",
+                      '{"page": "Algebra/elsewhere/old", "to": "Algebra/elsewhere/new", '
+                      '"article_id": "af_000000000000000000000fff"}\n')
+        newer = fixture.commit("main merges another change")
+        fixture.git("checkout", "-q", "--detach", old)
+        before = self.snapshot(fixture)
+        for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*NEST, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"--base origin/main ({newer[:12]}) is not in this branch's history: merge origin/main "
+                              "into the branch first, or pass a --base the branch contains (nothing written)",
+                              result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+                self.assertEqual(fixture.status(), "")
+        # A base the branch contains is taken; and once the branch has merged main, main is.
+        result = fixture.tool(*NEST, "--plan-only", "--base", old)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        fixture.git("merge", "-q", "--ff-only", "origin/main")
+        result = fixture.tool(*NEST, "--skip-checks")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("ledger: the rows go to a new fragment (new beside origin/main)", result.stdout)
+
+    def test_a_fragment_merged_from_main_is_never_appended_to(self) -> None:
+        # The branch merges a newer main that carries two fragments of its own, merged one after the other, the second
+        # moving on what the first moved; --base names the older commit, which the branch contains. Those fragments are
+        # new beside --base, but origin/main has them: they are main's, never the branch's, and the final ledger check
+        # compares with the main the branch holds (beside the older base, the two would meet in the check's guard).
+        day = datetime.now(timezone.utc) - timedelta(days=1)
+        main = {f"{day:%Y%m%dT%H%M%S}Z-elsewhere.jsonl": ('{"page": "Algebra/elsewhere/old", "to": "Algebra/elsewhere/new", '
+                                                         '"article_id": "af_000000000000000000000fff"}\n'),
+                f"{day + timedelta(hours=1):%Y%m%dT%H%M%S}Z-elsewhere-again.jsonl": (
+                    '{"page": "Algebra/elsewhere/new", "to": "Algebra/elsewhere/newer", '
+                    '"article_id": "af_000000000000000000000fff"}\n')}
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                old = fixture.base
+                fixture.write("notes.txt", "A change of the branch.\n")
+                fixture.git("add", "-A")
+                fixture.git("commit", "-q", "-m", "the branch's own change")
+                fixture.git("checkout", "-q", "-b", "mainline", old)
+                for name, text in main.items():
+                    fixture.write(f"scripts/card-moves.d/{name}", text)
+                    fixture.git("add", "-A")
+                    fixture.git("commit", "-q", "-m", f"main merges {name}")
+                newest = fixture.git("rev-parse", "HEAD").strip()
+                fixture.git("update-ref", "refs/remotes/origin/main", newest)
+                fixture.git("checkout", "-q", "main")
+                fixture.git("merge", "-q", "--no-edit", "origin/main")
+                result = fixture.tool(*NEST, "--base", old, *extra)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn(f"ledger: the rows go to a new fragment (new beside {old})", result.stdout)
+                self.assertIn(f"the ledger check compares with {newest}, the newest commit of origin/main this branch "
+                              f"holds (--base {old} is older)", result.stdout)
+                self.assertIn("card_moves.py check: exit 0", result.stdout)
+                fragments = sorted(path.name for path in (fixture.root / "scripts/card-moves.d").iterdir())
+                self.assertEqual(len(fragments), 3)
+                for name, text in main.items():
+                    self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+                ours = next(other for other in fragments if other not in main)
+                self.assertIn('"to": "Algebra/groups/big-topic/nested/first-1"', fixture.read(f"scripts/card-moves.d/{ours}"))
+                check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", "origin/main"],
+                                       cwd=fixture.root, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_without_origin_main_a_run_never_adds_to_an_existing_fragment(self) -> None:
+        fixture = Fixture(self)
+        one = fixture.tool(*NEST, "--skip-checks")
+        self.assertEqual(one.returncode, 0, one.stdout + one.stderr)
+        made = next((fixture.root / "scripts/card-moves.d").iterdir())
+        fixture.git("update-ref", "-d", "refs/remotes/origin/main")
+        before = self.snapshot(fixture)
+        # Without --fragment, the branch's fragment refuses the run; with it, no origin/main to check it against.
+        second = ("nest", "Algebra/groups/big-topic", "first-2.md", "--title", "Other", "--base", fixture.base)
+        for extra in (("--plan-only",), ("--dry-run",), (), ("--fragment", made.name)):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*second, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("there is no origin/main here" if extra[:1] == ("--fragment",)
+                              else f"the branch already has fragments that {fixture.base} lacks", result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+        # With no fragment new beside the base, a new one is made, origin/main or not.
+        fixture = Fixture(self)
+        fixture.git("update-ref", "-d", "refs/remotes/origin/main")
+        result = fixture.tool(*NEST, "--base", fixture.base, "--skip-checks")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(len(list((fixture.root / "scripts/card-moves.d").iterdir())), 1)
+
+    def test_a_default_run_never_adds_to_an_uncommitted_fragment(self) -> None:
+        # An uncommitted fragment the branch made (or that an editor left) is never written to without --fragment:
+        # one fragment holds a pull request's rows, so the run refuses, naming it, and the fragment keeps its bytes.
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                name = f"{datetime.now(timezone.utc) - timedelta(hours=1):%Y%m%dT%H%M%S}Z-editor.jsonl"
+                text = ('{"page": "Algebra/elsewhere/old", "to": "Algebra/elsewhere/new", '
+                        '"article_id": "af_000000000000000000000fff"}\n')
+                fixture.write(f"scripts/card-moves.d/{name}", text)
+                before = self.snapshot(fixture)
+                result = fixture.tool(*NEST, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"the branch already has fragments that origin/main lacks: scripts/card-moves.d/{name}.",
+                              result.stderr)
+                self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+                self.assertEqual(self.snapshot(fixture), before)
+
+    def test_fragment_refuses_a_name_any_publication_source_has(self) -> None:
+        # The fragment, committed on the branch, is also in origin/main; or in the branch's configured @{upstream}
+        # (origin/main lacking it): --fragment refuses it, naming the source, in every mode.
+        for source in ("origin/main", "@{upstream}"):
+            with self.subTest(source=source):
+                fixture = Fixture(self)
+                old = fixture.base
+                made = fixture.tool(*NEST, "--skip-checks")
+                self.assertEqual(made.returncode, 0, made.stderr)
+                published = fixture.commit("a fragment that is also published")
+                name = next((fixture.root / "scripts/card-moves.d").iterdir()).name
+                if source == "origin/main":
+                    fixture.git("update-ref", "refs/remotes/origin/main", published)
+                    said = f"--fragment {name}: a fragment origin/main has, published, which is never edited"
+                else:
+                    fixture.git("update-ref", "refs/remotes/origin/main", old)
+                    fixture.git("update-ref", "refs/remotes/upstream/main", published)
+                    fixture.git("config", "remote.upstream.url", str(fixture.root))
+                    fixture.git("config", "remote.upstream.fetch", "+refs/heads/*:refs/remotes/upstream/*")
+                    fixture.git("config", "branch.main.remote", "upstream")
+                    fixture.git("config", "branch.main.merge", "refs/heads/main")
+                    self.assertEqual(fixture.git("rev-parse", "--symbolic-full-name", "@{upstream}").strip(),
+                                     "refs/remotes/upstream/main")
+                    said = f"--fragment {name}: a fragment upstream/main has, published"
+                before = self.snapshot(fixture)
+                for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+                    result = fixture.tool("nest", "Algebra/groups/big-topic", "first-2.md", "--title", "Other",
+                                          "--base", old, "--fragment", name, *extra)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn(said, result.stderr)
+                    self.assertEqual(self.snapshot(fixture), before)
+
+    def test_an_origin_main_that_exists_but_cannot_be_read_refuses(self) -> None:
+        # refs/remotes/origin/main names a commit whose object is gone: never taken for an absent origin/main. Every
+        # mode refuses, with an explicit valid --base too, nothing written.
+        fixture = Fixture(self)
+        old = fixture.base
+        fixture.git("checkout", "-q", "-b", "mainline", old)
+        fixture.write("notes.txt", "Main moves on.\n")
+        fixture.git("add", "-A")
+        fixture.git("commit", "-q", "-m", "main moves on")
+        tip = fixture.git("rev-parse", "HEAD").strip()
+        fixture.git("checkout", "-q", "main")
+        fixture.git("branch", "-D", "mainline")
+        fixture.git("update-ref", "refs/remotes/origin/main", tip)
+        (fixture.root / ".git" / "objects" / tip[:2] / tip[2:]).unlink()
+        self.assertNotEqual(subprocess.run(["git", "cat-file", "-e", f"{tip}^{{commit}}"], cwd=fixture.root).returncode, 0)
+        before = self.snapshot(fixture)
+        for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*NEST, "--base", old, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"origin/main ({tip[:12]}): its commit cannot be read from Git", result.stderr)
+                self.assertIn("(nothing written)", result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+
+    def test_a_merge_begun_during_the_run_never_gets_the_rows(self) -> None:
+        # After planning and before the run's first write in the checkout, a real `git merge --no-ff --no-commit
+        # upstream/main` stages a published fragment. The default run writes its own new fragment; with --fragment
+        # the selection, made again before the ledger write, refuses and the run rolls back. The staged fragment
+        # keeps its bytes either way.
+        start = ("import subprocess\nfirst = []\n"
+                 "def once():\n"
+                 "    if not first:\n"
+                 "        first.append(1)\n"
+                 "        subprocess.run(['git', '-c', 'user.name=Editor', '-c', 'user.email=editor@example.com', 'merge',\n"
+                 "                        '--no-ff', '--no-commit', '-q', 'upstream/main'], check=True)\n"
+                 "for method in ('keep', 'mark', 'write', 'remove'):\n"
+                 "    real = getattr(r.Journal, method)\n"
+                 "    def hooked(self, *args, _real=real, **kwargs):\n"
+                 "        once()\n"
+                 "        return _real(self, *args, **kwargs)\n"
+                 "    setattr(r.Journal, method, hooked)")
+        for named in (False, True):
+            for mode in ((), ("--whole-vault",)):
+                with self.subTest(named=named, mode=mode):
+                    fixture = Fixture(self)
+                    name, text, upstream = self.upstream_with_a_fragment(fixture)
+                    fixture.git("update-ref", "refs/remotes/origin/main", fixture.base)
+                    args = list(NEST) + list(mode)
+                    if named:
+                        mine = f"{datetime.now(timezone.utc) - timedelta(hours=2):%Y%m%dT%H%M%S}Z-mine.jsonl"
+                        fixture.write(f"scripts/card-moves.d/{mine}", '{"page": "Algebra/mine/old", "to": '
+                                      '"Algebra/mine/new", "article_id": "af_000000000000000000000ffe"}\n')
+                        fixture.commit("the branch's own fragment")
+                        fixture.git("update-ref", "refs/remotes/origin/main", fixture.base)
+                        args += ["--base", fixture.base, "--fragment", mine]
+                        mine_bytes = fixture.read(f"scripts/card-moves.d/{mine}")
+                    result = fixture.hooked(start, *args)
+                    self.assertTrue((fixture.root / ".git" / "MERGE_HEAD").exists())
+                    self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+                    if named:
+                        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                        self.assertIn(f"--fragment {mine}: a merge is in progress (MERGE_HEAD): finish or abort it first",
+                                      result.stderr)
+                        self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                        self.assertEqual(fixture.read(f"scripts/card-moves.d/{mine}"), mine_bytes)
+                    else:
+                        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                        self.assertEqual(len(list((fixture.root / "scripts/card-moves.d").iterdir())), 2)
+
+    def test_a_fragment_merged_from_main_while_origin_main_is_stale_is_never_appended_to(self) -> None:
+        # The branch has merged a newer main carrying exactly one published fragment, but the local origin/main still
+        # names the older commit: the default --base passes the ancestry check, and the fragment looks new beside it.
+        fixture = Fixture(self)
+        old = fixture.base
+        name = f"{datetime.now(timezone.utc) - timedelta(days=1):%Y%m%dT%H%M%S}Z-elsewhere.jsonl"
+        text = ('{"page": "Algebra/elsewhere/old", "to": "Algebra/elsewhere/new", '
+                '"article_id": "af_000000000000000000000fff"}\n')
+        fixture.git("checkout", "-q", "-b", "mainline", old)
+        fixture.write(f"scripts/card-moves.d/{name}", text)
+        fixture.git("add", "-A")
+        fixture.git("commit", "-q", "-m", "main merges another change")
+        newer = fixture.git("rev-parse", "HEAD").strip()
+        fixture.git("checkout", "-q", "main")
+        fixture.git("merge", "-q", "--no-edit", newer)
+        self.assertEqual(fixture.git("rev-parse", "refs/remotes/origin/main").strip(), old)
+        before = self.snapshot(fixture)
+        for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*NEST, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"the branch already has fragments that origin/main lacks: scripts/card-moves.d/{name}.",
+                              result.stderr)
+                self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+                self.assertEqual(self.snapshot(fixture), before)
+                self.assertEqual(fixture.status(), "")
+        # Once origin/main is current, that fragment is main's, and the rows go to a new fragment.
+        fixture.git("update-ref", "refs/remotes/origin/main", newer)
+        result = fixture.tool(*NEST, "--skip-checks")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("ledger: the rows go to a new fragment", result.stdout)
+        self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+        # And --fragment never names a fragment origin/main has, nor one that is not there.
+        for named, why in ((name, "a fragment origin/main has, published, which is never edited"),
+                           ("20261201T000000Z-nowhere.jsonl", "no such fragment")):
+            result = fixture.tool("nest", "Algebra/groups/big-topic", "first-2.md", "--title", "Other", "--plan-only",
+                                  "--base", old, "--fragment", named)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn(f"--fragment {named}: ", result.stderr)
+            self.assertIn(why, result.stderr)
+
+    def test_a_ledger_tree_git_cannot_read_is_refused_never_taken_for_an_absence(self) -> None:
+        # origin/main resolves, but the tree of its scripts/card-moves.d is gone from the object store: git exits
+        # non-zero. That is no confirmed absence of fragments; every mode refuses, naming the ref.
+        fixture = Fixture(self)
+        old = fixture.base
+        name = f"{datetime.now(timezone.utc) - timedelta(days=1):%Y%m%dT%H%M%S}Z-elsewhere.jsonl"
+        fixture.write("notes.txt", "A change of the branch.\n")
+        fixture.write("scripts/card-moves.d/" + f"{datetime.now(timezone.utc) - timedelta(hours=2):%Y%m%dT%H%M%S}Z-mine.jsonl",
+                      '{"page": "Algebra/mine/old", "to": "Algebra/mine/new", "article_id": "af_000000000000000000000ffe"}\n')
+        fixture.git("add", "-A")
+        fixture.git("commit", "-q", "-m", "the branch's own change, with a fragment")
+        fixture.git("checkout", "-q", "-b", "mainline", old)
+        fixture.write(f"scripts/card-moves.d/{name}", '{"page": "Algebra/elsewhere/old", "to": "Algebra/elsewhere/new", '
+                                                     '"article_id": "af_000000000000000000000fff"}\n')
+        fixture.git("add", "-A")
+        fixture.git("commit", "-q", "-m", "main merges another change")
+        newer = fixture.git("rev-parse", "HEAD").strip()
+        fixture.git("update-ref", "refs/remotes/origin/main", newer)
+        fixture.git("checkout", "-q", "main")
+        fixture.git("merge", "-q", "--no-edit", "origin/main")
+        tree = fixture.git("rev-parse", "origin/main:scripts/card-moves.d").strip()
+        self.assertNotEqual(tree, fixture.git("rev-parse", "HEAD:scripts/card-moves.d").strip())
+        (fixture.root / ".git" / "objects" / tree[:2] / tree[2:]).unlink()
+        before = self.snapshot(fixture)
+        for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*NEST, "--base", old, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"origin/main ({newer[:12]}): its scripts/card-moves.d cannot be read from Git", result.stderr)
+                self.assertIn("(nothing written)", result.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+                self.assertEqual(fixture.status(), "")
+
+    def test_a_published_regroup_fragment_merged_while_origin_main_lags_keeps_its_bytes(self) -> None:
+        # The independent review's fixture: a regroup's fragment lands on main (upstream/main); a fork's origin/main
+        # still names the older commit; the topic branch gets a real merge of the newer main; then a second regroup
+        # with the default --base. upstream/main is a remote's main, so the fragment is published: the run writes its
+        # own beside it, and the published fragment keeps its bytes and passes the check against that main. With no
+        # ref holding it (upstream/main removed), the run is refused instead.
+        fixture = Fixture(self)
+        old = fixture.base
+        fixture.git("branch", "topic", old)
+        first = fixture.tool(*NEST)
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        published = fixture.commit("main publishes first regroup")
+        fragment = next((fixture.root / "scripts/card-moves.d").glob("*.jsonl"))
+        before = fragment.read_bytes()
+        fixture.git("update-ref", "refs/remotes/upstream/main", published)
+        fixture.git("update-ref", "refs/remotes/origin/main", old)
+        fixture.git("switch", "-q", "topic")
+        fixture.git("commit", "--allow-empty", "-qm", "topic work")
+        fixture.git("merge", "--no-ff", "-qm", "update topic with main", published)
+        second = ("nest", "Algebra/groups/big-topic", "first-2.md", "first-3.md", "--title", "Other")
+        fixture.git("update-ref", "-d", "refs/remotes/upstream/main")
+        refused = fixture.tool(*second, "--plan-only")
+        self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
+        self.assertIn(f"lacks: scripts/card-moves.d/{fragment.name}.", refused.stderr)
+        fixture.git("update-ref", "refs/remotes/upstream/main", published)
+        result = fixture.tool(*second)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("ledger: the rows go to a new fragment", result.stdout)
+        self.assertEqual(fragment.read_bytes(), before)
+        self.assertEqual(len(list(fragment.parent.iterdir())), 2)
+        check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", published], cwd=fixture.root,
+                               capture_output=True, text=True)
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_an_unreadable_ledger_tree_of_a_newer_main_refuses_plan_and_apply(self) -> None:
+        # The independent review's fixture: main publishes a fragment, the topic branch starts there, main then adds
+        # another; origin/main resolves to that tip, whose scripts/card-moves.d tree object is held away, so git
+        # ls-tree exits 128. With --base the older commit, --plan-only and the apply refuse, writing nothing.
+        fixture = Fixture(self)
+        old = fixture.base
+        made = fixture.tool(*NEST)
+        self.assertEqual(made.returncode, 0, made.stderr)
+        main1 = fixture.commit("main publishes fragment")
+        fragment = next((fixture.root / "scripts/card-moves.d").glob("*.jsonl"))
+        before = fragment.read_bytes()
+        fixture.git("branch", "topic", main1)
+        extra = fragment.with_name("20200101T000000Z-main2.jsonl")
+        extra.write_text('{"page":"Algebra/a","to":"Algebra/b","article_id":"af_000000000000000000000ffe"}\n')
+        tip = fixture.commit("later main snapshot")
+        tree = fixture.git("rev-parse", f"{tip}:scripts/card-moves.d").strip()
+        fixture.git("switch", "-q", "topic")
+        self.assertEqual(fixture.git("rev-parse", "origin/main").strip(), tip)
+        held = fixture.root / ".git" / "objects" / tree[:2] / tree[2:]
+        held.rename(held.with_suffix(".held"))
+        self.addCleanup(lambda: held.with_suffix(".held").rename(held))
+        snapshot = self.snapshot(fixture)
+        for extra_args in (("--plan-only",), ()):
+            with self.subTest(extra=extra_args):
+                result = fixture.tool("nest", "Algebra/groups/big-topic", "first-2.md", "first-3.md", "--title", "Other",
+                                      "--base", old, *extra_args)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"origin/main ({tip[:12]}): its scripts/card-moves.d cannot be read from Git",
+                              result.stderr)
+                self.assertNotIn("ledger: the rows go to", result.stdout)
+                self.assertEqual(fragment.read_bytes(), before)
+                self.assertEqual(self.snapshot(fixture), snapshot)
+
+    def test_a_section_holding_only_an_emptied_subsection_loses_its_heading(self) -> None:
+        # The independent review's fixture: "## Late" holds only "### Its only subsection", whose one item moves.
+        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                items = fixture.read(readme).split("Many results.\n\n", 1)[1].splitlines()
+                early = [item for item in items if "(first-1.md)" in item or "(first-3.md)" in item]
+                late = [item for item in items if "(first-2.md)" in item]
+                rest = [item for item in items if item not in early + late]
+                fixture.write(readme, "# Big topic\n\n## Early\n\n" + "\n".join(early) + "\n\n## Late\n\n"
+                              "### Its only subsection\n\n" + "\n".join(late) + "\n\n## Rest\n\n" + "\n".join(rest) + "\n")
+                fixture.commit("two nested affected sections")
+                result = fixture.tool("nest", "Algebra/groups/big-topic", "first-1.md", "first-2.md", "--title", "Nested",
+                                      *extra)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                page = fixture.read(readme)
+                self.assertNotIn("## Late", page)
+                self.assertNotIn("### Its only subsection", page)
+                self.assertEqual(sync.without_empty_headings(page), page)
+
+    def upstream_with_a_fragment(self, fixture: Fixture) -> tuple[str, str, str]:
+        """An upstream/main one commit past the fixture's base, adding a published fragment; origin/main removed. The
+        fragment's name, its text and upstream/main's commit."""
+        name = f"{datetime.now(timezone.utc) - timedelta(days=1):%Y%m%dT%H%M%S}Z-elsewhere.jsonl"
+        text = ('{"page": "Algebra/elsewhere/old", "to": "Algebra/elsewhere/new", '
+                '"article_id": "af_000000000000000000000fff"}\n')
+        fixture.git("checkout", "-q", "-b", "upstream-main", fixture.base)
+        fixture.write(f"scripts/card-moves.d/{name}", text)
+        fixture.git("add", "-A")
+        fixture.git("commit", "-q", "-m", "upstream main publishes a fragment")
+        upstream = fixture.git("rev-parse", "HEAD").strip()
+        fixture.git("update-ref", "refs/remotes/upstream/main", upstream)
+        fixture.git("update-ref", "-d", "refs/remotes/origin/main")
+        fixture.git("checkout", "-q", "main")
+        return name, text, upstream
+
+    def test_a_run_is_refused_while_a_merge_cherry_pick_revert_or_rebase_is_in_progress(self) -> None:
+        # The independent review's fixtures: a real `git merge --no-ff --no-commit upstream/main`, and an octopus one
+        # (`... notes upstream/main`, two ids in MERGE_HEAD, the published fragment in the second), each with
+        # --base upstream/main~1 and no origin/main. The staged fragment is published, never the branch's: every
+        # mode refuses, nothing written, the staged bytes kept.
+        for octopus in (False, True):
+            with self.subTest(octopus=octopus):
+                fixture = Fixture(self)
+                name, text, upstream = self.upstream_with_a_fragment(fixture)
+                heads = ["upstream/main"]
+                if octopus:
+                    fixture.git("checkout", "-q", "-b", "notes", fixture.base)
+                    fixture.write("notes.txt", "Notes.\n")
+                    fixture.git("add", "-A")
+                    fixture.git("commit", "-q", "-m", "notes")
+                    fixture.git("checkout", "-q", "main")
+                    heads = ["notes", "upstream/main"]
+                fixture.git("merge", "--no-ff", "--no-commit", "-q", *heads)
+                merge_head = (fixture.root / ".git" / "MERGE_HEAD").read_text().split()
+                self.assertEqual(len(merge_head), len(heads))
+                self.assertEqual(merge_head[-1], upstream)
+                before = self.snapshot(fixture)
+                for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+                    result = fixture.tool(*NEST, "--base", "upstream/main~1", *extra)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn("error: a merge is in progress (MERGE_HEAD): finish or abort it first (nothing written)",
+                                  result.stderr)
+                    self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+                    self.assertEqual(self.snapshot(fixture), before)
+        # A cherry-pick, a rebase: told from Git's own files for them, whatever they hold.
+        for make, said in ((lambda root: (root / ".git" / "CHERRY_PICK_HEAD").write_text("not even an id\n"),
+                            "a cherry-pick is in progress (CHERRY_PICK_HEAD)"),
+                           (lambda root: (root / ".git" / "rebase-merge").mkdir(), "a rebase is in progress (rebase-merge)")):
+            with self.subTest(said=said):
+                fixture = Fixture(self)
+                make(fixture.root)
+                result = fixture.tool(*NEST, "--plan-only")
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(said, result.stderr)
+
+    def test_without_origin_main_an_upstream_main_still_marks_its_fragments_as_published(self) -> None:
+        # origin/main absent, the branch's @{upstream} configured to upstream/main, --base upstream/main~1 (or its
+        # shorthand '@{upstream}~1', which names the same commit): the published fragment, whether only staged or
+        # committed by a merge, is upstream's, never the branch's. A new fragment takes the rows; the published one
+        # keeps its bytes. Without the upstream configured, the same fragment refuses the run instead.
+        for committed, base in ((False, "upstream/main~1"), (False, "@{upstream}~1"), (True, "upstream/main~1"),
+                                (True, "@{upstream}~1")):
+            with self.subTest(committed=committed, base=base):
+                fixture = Fixture(self)
+                name, text, upstream = self.upstream_with_a_fragment(fixture)
+                fixture.git("config", "remote.upstream.url", str(fixture.root))
+                fixture.git("config", "remote.upstream.fetch", "+refs/heads/*:refs/remotes/upstream/*")
+                fixture.git("config", "branch.main.remote", "upstream")
+                fixture.git("config", "branch.main.merge", "refs/heads/main")
+                if committed:
+                    fixture.git("merge", "--no-ff", "-q", "-m", "update with upstream main", "upstream/main")
+                else:
+                    fixture.git("checkout", "upstream/main", "--", f"scripts/card-moves.d/{name}")
+                result = fixture.tool(*NEST, "--base", base)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("ledger: the rows go to a new fragment", result.stdout)
+                self.assertIn("card_moves.py check: exit 0", result.stdout)
+                self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+                self.assertEqual(len(list((fixture.root / "scripts/card-moves.d").iterdir())), 2)
+                check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", upstream],
+                                       cwd=fixture.root, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+        # Without the upstream configured, upstream/main is still a remote's main: the same. Only with no ref holding
+        # the fragment (upstream/main removed, --base its commit) does it count as the branch's, and refuse the run.
+        fixture = Fixture(self)
+        name, text, upstream = self.upstream_with_a_fragment(fixture)
+        fixture.git("checkout", "upstream/main", "--", f"scripts/card-moves.d/{name}")
+        result = fixture.tool(*NEST, "--base", "upstream/main~1", "--plan-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("ledger: the rows go to a new fragment", result.stdout)
+        old = fixture.git("rev-parse", "upstream/main~1").strip()
+        fixture.git("update-ref", "-d", "refs/remotes/upstream/main")
+        result = fixture.tool(*NEST, "--base", old)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"the branch already has fragments that {old} lacks: scripts/card-moves.d/{name}.",
+                      result.stderr)
+        self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+
+    def test_a_process_forked_from_the_run_ends_on_sigterm_as_by_default(self) -> None:
+        # A forked process (the scan pool's workers, which the pool ends with SIGTERM) inherits the run's handler: it
+        # must end as SIGTERM's default would, never raise into a copy of the run (which would roll it back there).
+        setup = ("import os, signal\nreal = r.insert_new_rows\n"
+                 "def insert_then_fork(*args, **kwargs):\n"
+                 "    rows = real(*args, **kwargs)\n"
+                 "    child = os.fork()\n"
+                 "    if child == 0:\n"
+                 "        os.kill(os.getpid(), signal.SIGTERM)\n"
+                 "        os._exit(7)\n"
+                 "    _, status = os.waitpid(child, 0)\n"
+                 "    print('forked process ended by signal', os.WTERMSIG(status) if os.WIFSIGNALED(status) else None)\n"
+                 "    return rows\n"
+                 "r.insert_new_rows = insert_then_fork")
+        fixture = Fixture(self)
+        result = fixture.hooked(setup, *NEST, "--skip-checks")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"forked process ended by signal {int(signal.SIGTERM)}", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertNotIn("every file this run wrote is as it was", result.stderr)
+        self.assertEqual(len(list((fixture.root / "scripts/card-moves.d").iterdir())), 1)
+
+    def test_a_pending_merge_of_upstream_is_refused_whether_origin_main_is_stale_or_absent(self) -> None:
+        # The independent review's fixture (merging.py): upstream publishes a regroup's fragment; the topic branch
+        # diverges, then `git merge --no-ff --no-commit upstream/main` stages that fragment, absent from HEAD; origin/main
+        # is stale (the old base) or absent; --base upstream/main~1. Plan and apply refuse; the fragment keeps its bytes.
+        for origin in ("present", "absent"):
+            with self.subTest(origin=origin):
+                fixture = Fixture(self)
+                old = fixture.base
+                fixture.git("branch", "topic", old)
+                made = fixture.tool(*NEST)
+                self.assertEqual(made.returncode, 0, made.stderr)
+                published = fixture.commit("upstream publishes first regroup")
+                fragment = next((fixture.root / "scripts/card-moves.d").glob("*.jsonl"))
+                before = fragment.read_bytes()
+                fixture.git("update-ref", "refs/remotes/upstream/main", published)
+                if origin == "present":
+                    fixture.git("update-ref", "refs/remotes/origin/main", old)
+                else:
+                    fixture.git("update-ref", "-d", "refs/remotes/origin/main")
+                fixture.git("switch", "-q", "topic")
+                fixture.git("commit", "--allow-empty", "-qm", "topic diverges")
+                fixture.git("merge", "--no-ff", "--no-commit", "-q", "upstream/main")
+                self.assertEqual(fixture.git("rev-parse", "MERGE_HEAD").strip(), published)
+                self.assertEqual(fixture.git("ls-tree", "--name-only", "HEAD", "--",
+                                             fragment.relative_to(fixture.root).as_posix()).strip(), "")
+                args = ("nest", "Algebra/groups/big-topic", "first-2.md", "first-3.md", "--title", "Other",
+                        "--base", "upstream/main~1")
+                for extra in (("--plan-only",), ()):
+                    result = fixture.tool(*args, *extra)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn("a merge is in progress (MERGE_HEAD): finish or abort it first", result.stderr)
+                    self.assertEqual(fragment.read_bytes(), before)
+                check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", published],
+                                       cwd=fixture.root, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_pending_octopus_merge_is_refused_whichever_parent_carries_the_fragment(self) -> None:
+        # The independent review's fixture (multiple-merge-parents.py): `git merge --no-ff --no-commit notes
+        # upstream/main` writes two ids to MERGE_HEAD, the published fragment in the second; origin/main is the old
+        # base; default --base. The run refuses; the fragment keeps its bytes.
+        fixture = Fixture(self)
+        base = fixture.base
+        fixture.git("branch", "topic", base)
+        fixture.git("branch", "notes", base)
+        made = fixture.tool(*NEST)
+        self.assertEqual(made.returncode, 0, made.stderr)
+        tip = fixture.commit("upstream publishes first regroup")
+        fragment = next((fixture.root / "scripts/card-moves.d").glob("*.jsonl"))
+        before = fragment.read_bytes()
+        fixture.git("update-ref", "refs/remotes/origin/main", base)
+        fixture.git("update-ref", "refs/remotes/upstream/main", tip)
+        fixture.git("switch", "-q", "notes")
+        fixture.write("notes.txt", "Other work.\n")
+        fixture.git("add", "notes.txt")
+        fixture.git("commit", "-qm", "independent notes")
+        notes = fixture.git("rev-parse", "HEAD").strip()
+        fixture.git("switch", "-q", "topic")
+        fixture.write("topic.txt", "Topic work.\n")
+        fixture.git("add", "topic.txt")
+        fixture.git("commit", "-qm", "independent topic")
+        fixture.git("merge", "--no-ff", "--no-commit", "-q", "notes", "upstream/main")
+        self.assertEqual((fixture.root / ".git/MERGE_HEAD").read_text().splitlines(), [notes, tip])
+        result = fixture.tool("nest", "Algebra/groups/big-topic", "first-2.md", "first-3.md", "--title", "Other")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("a merge is in progress (MERGE_HEAD): finish or abort it first (nothing written)", result.stderr)
+        self.assertEqual(fragment.read_bytes(), before)
+        check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", tip], cwd=fixture.root,
+                               capture_output=True, text=True)
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_staged_published_fragment_with_a_literal_or_tracking_base_gets_a_new_fragment_beside_it(self) -> None:
+        # The independent review's fixture (source-controls.py): upstream's fragment checked out (staged, no operation
+        # in progress), the branch's upstream set to upstream/main, --base upstream/main~1 or its shorthand
+        # @{upstream}~1. Both spellings plan and apply alike: a new fragment; the staged one keeps its bytes.
+        for base in ("upstream/main~1", "@{upstream}~1"):
+            with self.subTest(base=base):
+                fixture = Fixture(self)
+                old = fixture.base
+                name, text, tip = self.upstream_with_a_fragment(fixture)
+                fixture.git("remote", "add", "upstream", str(fixture.root))
+                fixture.git("branch", "--set-upstream-to", "upstream/main", "main")
+                self.assertEqual(fixture.git("rev-parse", base).strip(), old)
+                fragment = fixture.root / "scripts/card-moves.d" / name
+                fixture.git("checkout", "upstream/main", "--", fragment.relative_to(fixture.root).as_posix())
+                plan = fixture.tool(*NEST, "--base", base, "--plan-only")
+                self.assertEqual(plan.returncode, 0, plan.stdout + plan.stderr)
+                self.assertIn("ledger: the rows go to a new fragment", plan.stdout)
+                run = fixture.tool(*NEST, "--base", base)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                self.assertEqual(fragment.read_text(), text)
+                check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", tip],
+                                       cwd=fixture.root, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_an_origin_main_commit_that_cannot_be_read_refuses_plan_and_apply(self) -> None:
+        # The independent review's fixture (source-controls.py): origin/main names upstream's tip, whose commit object
+        # is held away (ref, trees, file and base intact); its fragment is staged; --base the older commit. Plan and
+        # apply refuse; the staged fragment keeps its bytes.
+        fixture = Fixture(self)
+        old = fixture.base
+        name, text, tip = self.upstream_with_a_fragment(fixture)
+        fixture.git("update-ref", "refs/remotes/origin/main", tip)
+        fixture.git("checkout", "upstream/main", "--", f"scripts/card-moves.d/{name}")
+        fragment = fixture.root / "scripts/card-moves.d" / name
+        held = fixture.root / ".git" / "objects" / tip[:2] / tip[2:]
+        held.rename(held.with_suffix(".held"))
+        self.addCleanup(lambda: held.with_suffix(".held").rename(held))
+        for extra in (("--plan-only",), ()):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*NEST, "--base", old, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"origin/main ({tip[:12]}): its commit cannot be read from Git", result.stderr)
+                self.assertNotIn("ledger: the rows go to", result.stdout)
+                self.assertEqual(fragment.read_text(), text)
+
+    def test_a_merge_begun_after_preflight_leaves_the_published_fragment_alone(self) -> None:
+        # The independent review's fixture (late-merge.py): after preflight, right as build_scratch (narrow) or
+        # placeholders (--whole-vault) starts, `git merge --no-ff --no-commit upstream/main` stages a published
+        # fragment. Without --fragment the run writes its own new fragment; with --fragment naming the branch's own,
+        # it refuses at the ledger write and rolls back. The published fragment keeps its bytes.
+        for named in (False, True):
+            for extra, function in (((), "build_scratch"), (("--whole-vault",), "placeholders")):
+                with self.subTest(named=named, extra=extra):
+                    fixture = Fixture(self)
+                    old = fixture.base
+                    name, content, published = self.upstream_with_a_fragment(fixture)
+                    fixture.git("update-ref", "refs/remotes/origin/main", old)
+                    args = list(NEST) + list(extra)
+                    if named:
+                        mine = f"{datetime.now(timezone.utc) - timedelta(hours=2):%Y%m%dT%H%M%S}Z-mine.jsonl"
+                        fixture.write(f"scripts/card-moves.d/{mine}", '{"page": "Algebra/mine/old", "to": '
+                                      '"Algebra/mine/new", "article_id": "af_000000000000000000000ffe"}\n')
+                        fixture.git("add", "-A")
+                        fixture.git("commit", "-qm", "the branch's own fragment")
+                        args += ["--base", old, "--fragment", mine]
+                    else:
+                        fixture.git("commit", "--allow-empty", "-qm", "independent topic change")
+                    fragment = fixture.root / "scripts/card-moves.d" / name
+                    hook = (f"import subprocess, pathlib\noriginal = r.{function}\n"
+                            "def begin(*args, **kw):\n"
+                            f"    r.{function} = original\n"
+                            "    subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', 'merge', '--no-ff',\n"
+                            "                    '--no-commit', '-q', 'upstream/main'], check=True)\n"
+                            "    print('MERGE NOW PENDING', flush=True)\n"
+                            "    return original(*args, **kw)\n"
+                            f"r.{function} = begin")
+                    result = fixture.hooked(hook, *args)
+                    self.assertIn("MERGE NOW PENDING", result.stdout)
+                    self.assertEqual(fragment.read_text(), content)
+                    if named:
+                        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                        self.assertIn(f"--fragment {mine}: a merge is in progress (MERGE_HEAD)", result.stderr)
+                        self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+                    else:
+                        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                        self.assertIn("ledger: the rows go to a new fragment", result.stdout)
+                        self.assertEqual(len(list(fragment.parent.iterdir())), 2)
+                        check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", published],
+                                               cwd=fixture.root, capture_output=True, text=True)
+                        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_pull_request_s_own_pushed_branch_is_no_publication(self) -> None:
+        # The independent review's case: the topic branch tracks origin/topic; the first regroup is committed and
+        # pushed there, not on main. A second default run refuses (one fragment per pull request); with --fragment it
+        # adds to the pushed fragment, and card_moves.py check --base origin/main passes.
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                old = fixture.base
+                fixture.git("checkout", "-q", "-b", "topic")
+                fixture.git("config", "remote.origin.url", str(fixture.root))
+                fixture.git("config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*")
+                one = fixture.tool(*NEST, *extra)
+                self.assertEqual(one.returncode, 0, one.stdout + one.stderr)
+                fragment = next((fixture.root / "scripts/card-moves.d").iterdir())
+                pushed = fixture.commit("first regroup")
+                fixture.git("update-ref", "refs/remotes/origin/main", old)
+                fixture.git("update-ref", "refs/remotes/origin/topic", pushed)
+                fixture.git("branch", "--set-upstream-to", "origin/topic", "topic")
+                self.assertEqual(fixture.git("rev-parse", "--symbolic-full-name", "@{upstream}").strip(),
+                                 "refs/remotes/origin/topic")
+                second = ("nest", "Algebra/groups/big-topic", "first-2.md", "first-3.md", "--title", "Other", *extra)
+                before = self.snapshot(fixture)
+                refused = fixture.tool(*second)
+                self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
+                self.assertIn(f"the branch already has fragments that origin/main lacks: "
+                              f"scripts/card-moves.d/{fragment.name}.", refused.stderr)
+                self.assertEqual(self.snapshot(fixture), before)
+                two = fixture.tool(*second, "--fragment", fragment.name)
+                self.assertEqual(two.returncode, 0, two.stdout + two.stderr)
+                self.assertIn(f"ledger: the rows go to the fragment named by --fragment, "
+                              f"scripts/card-moves.d/{fragment.name},", two.stdout)
+                self.assertEqual(len(list(fragment.parent.iterdir())), 1)
+                self.assertEqual(len(fragment.read_text().splitlines()), 3)
+                check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", "origin/main"],
+                                       cwd=fixture.root, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_fork_s_upstream_main_is_still_a_publication(self) -> None:
+        # A fork: the branch tracks upstream/main (a main branch of another remote); origin/main is the fork's own,
+        # behind. A fragment upstream/main published, merged into the branch, is never the branch's: a default run
+        # writes a new fragment beside it, and --fragment naming it is refused. Likewise when only --base is taken
+        # from upstream (upstream/main~1) and the branch tracks a topic of origin.
+        for tracking in ("upstream/main", "origin/topic"):
+            with self.subTest(tracking=tracking):
+                fixture = Fixture(self)
+                old = fixture.base
+                name, text, upstream = self.upstream_with_a_fragment(fixture)
+                fixture.git("update-ref", "refs/remotes/origin/main", old)
+                fixture.git("remote", "add", "upstream", str(fixture.root))
+                fixture.git("config", "remote.origin.url", str(fixture.root))
+                fixture.git("config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*")
+                fixture.git("merge", "--no-ff", "-q", "-m", "update with upstream main", "upstream/main")
+                if tracking == "origin/topic":
+                    fixture.git("update-ref", "refs/remotes/origin/topic", fixture.git("rev-parse", "HEAD").strip())
+                fixture.git("branch", "--set-upstream-to", tracking, "main")
+                base = ("--base", "upstream/main~1") if tracking == "origin/topic" else ("--base", old)
+                result = fixture.tool(*NEST, *base)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("ledger: the rows go to a new fragment", result.stdout)
+                self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+                self.assertEqual(len(list((fixture.root / "scripts/card-moves.d").iterdir())), 2)
+                fixture.git("checkout", "-q", "--", ".")
+                fixture.git("clean", "-q", "-fd")
+                named = fixture.tool("nest", "Algebra/groups/big-topic", "first-2.md", "--title", "Other", "--plan-only",
+                                     *base, "--fragment", name)
+                self.assertEqual(named.returncode, 1, named.stdout + named.stderr)
+                self.assertIn(f"--fragment {name}: a fragment upstream/main has, published", named.stderr)
+
+    def test_a_second_regroup_on_a_pushed_pull_request_names_its_fragment(self) -> None:
+        # The independent review's fixture (topic-upstream.py): topic tracks origin/topic, the first regroup committed
+        # and pushed there, origin/main unchanged. A follow-up regroup, independent of the first or nested inside its
+        # new folder, is refused by default and plans with --fragment; the fragment keeps its bytes and the check
+        # against main passes.
+        for follow in (("nest", "Algebra/groups/big-topic", "first-3.md", "--title", "Other"),
+                       ("nest", "Algebra/groups/big-topic/nested", "first-1.md", "--title", "Deeper")):
+            with self.subTest(follow=follow):
+                fixture = Fixture(self)
+                main = fixture.base
+                fixture.git("switch", "-qc", "topic")
+                made = fixture.tool(*NEST)
+                self.assertEqual(made.returncode, 0, made.stderr)
+                fragment = next((fixture.root / "scripts/card-moves.d").glob("*.jsonl"))
+                before = fragment.read_bytes()
+                fixture.git("add", "-A")
+                fixture.git("commit", "-qm", "first regroup on PR")
+                fixture.git("remote", "add", "origin", str(fixture.root))
+                fixture.git("update-ref", "refs/remotes/origin/topic", fixture.git("rev-parse", "HEAD").strip())
+                fixture.git("branch", "--set-upstream-to", "origin/topic", "topic")
+                self.assertEqual(fixture.git("rev-parse", "origin/main").strip(), main)
+                named = fixture.tool(*follow, "--fragment", fragment.name, "--plan-only")
+                self.assertEqual(named.returncode, 0, named.stdout + named.stderr)
+                self.assertIn(f"the fragment named by --fragment, scripts/card-moves.d/{fragment.name},", named.stdout)
+                plan = fixture.tool(*follow, "--plan-only")
+                self.assertEqual(plan.returncode, 1, plan.stdout + plan.stderr)
+                self.assertIn(f"lacks: scripts/card-moves.d/{fragment.name}.", plan.stderr)
+                apply = fixture.tool(*follow)
+                self.assertEqual(apply.returncode, 1, apply.stdout + apply.stderr)
+                self.assertEqual(len(list(fragment.parent.glob("*.jsonl"))), 1)
+                self.assertEqual(fragment.read_bytes(), before)
+                check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", main],
+                                       cwd=fixture.root, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_an_unreadable_upstream_main_refuses_by_default_and_named(self) -> None:
+        # The independent review's fixture (topic-upstream.py): the branch tracks upstream/main, whose commit object
+        # is held away while the ref stays; its fragment is staged. The default plan and a named apply both refuse,
+        # naming upstream/main; the staged bytes stay.
+        fixture = Fixture(self)
+        base = fixture.base
+        name, text, tip = self.upstream_with_a_fragment(fixture)
+        fixture.git("update-ref", "refs/remotes/origin/main", base)
+        fixture.git("remote", "add", "upstream", str(fixture.root))
+        fixture.git("branch", "--set-upstream-to", "upstream/main", "main")
+        fixture.git("checkout", "upstream/main", "--", f"scripts/card-moves.d/{name}")
+        held = fixture.root / ".git" / "objects" / tip[:2] / tip[2:]
+        held.rename(held.with_suffix(".held"))
+        self.addCleanup(lambda: held.with_suffix(".held").rename(held))
+        for extra in (("--plan-only",), ("--fragment", name)):
+            with self.subTest(extra=extra):
+                result = fixture.tool(*NEST, "--base", base, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"upstream/main ({tip[:12]}): its commit cannot be read from Git", result.stderr)
+                self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+
+    def test_every_remote_s_main_is_a_publication_however_the_base_is_spelt(self) -> None:
+        # The publication sources no longer come from the --base text: with --base a reflog entry
+        # ('upstream/main@{1}'), a raw commit id or '~1', upstream/main's fragment, staged, gets a new fragment beside
+        # it by default, and --fragment naming it is refused, the published bytes kept.
+        fixture = Fixture(self)
+        old = fixture.base
+        fixture.git("update-ref", "refs/remotes/upstream/main", old)
+        name, text, tip = self.upstream_with_a_fragment(fixture)
+        fixture.git("update-ref", "refs/remotes/origin/main", old)
+        self.assertEqual(fixture.git("rev-parse", "upstream/main@{1}").strip(), old)
+        fixture.git("checkout", "upstream/main", "--", f"scripts/card-moves.d/{name}")
+        fragment = fixture.root / "scripts/card-moves.d" / name
+        for base in ("upstream/main@{1}", old, "upstream/main~1"):
+            with self.subTest(base=base):
+                named = fixture.tool(*NEST, "--base", base, "--fragment", name)
+                self.assertEqual(named.returncode, 1, named.stdout + named.stderr)
+                self.assertIn(f"--fragment {name}: a fragment upstream/main has, published", named.stderr)
+                self.assertEqual(fragment.read_text(), text)
+                plan = fixture.tool(*NEST, "--base", base, "--plan-only")
+                self.assertEqual(plan.returncode, 0, plan.stdout + plan.stderr)
+                self.assertIn("ledger: the rows go to a new fragment", plan.stdout)
+        result = fixture.tool(*NEST, "--base", "upstream/main@{1}")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(fragment.read_text(), text)
+        check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", tip], cwd=fixture.root,
+                               capture_output=True, text=True)
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_remote_without_a_main_branch_makes_appending_refuse(self) -> None:
+        # A remote whose only branch is trunk (its HEAD names it, and the branch tracks upstream/trunk): what it
+        # publishes cannot be told. With trunk's fragment merged in, a default run refuses, saying so, and --fragment
+        # naming it refuses too; trunk's bytes stay. With no fragment the base lacks, a default run writes its own.
+        fixture = Fixture(self)
+        old = fixture.base
+        fixture.git("update-ref", "refs/remotes/upstream/trunk", old)
+        fixture.git("symbolic-ref", "refs/remotes/upstream/HEAD", "refs/remotes/upstream/trunk")
+        fresh = fixture.tool(*NEST, "--base", old, "--plan-only")
+        self.assertEqual(fresh.returncode, 0, fresh.stdout + fresh.stderr)
+        self.assertIn("ledger: the rows go to a new fragment", fresh.stdout)
+        name = f"{datetime.now(timezone.utc) - timedelta(days=1):%Y%m%dT%H%M%S}Z-elsewhere.jsonl"
+        text = ('{"page": "Algebra/elsewhere/old", "to": "Algebra/elsewhere/new", '
+                '"article_id": "af_000000000000000000000fff"}\n')
+        fixture.git("checkout", "-q", "-b", "trunk", old)
+        fixture.write(f"scripts/card-moves.d/{name}", text)
+        fixture.git("add", "-A")
+        fixture.git("commit", "-q", "-m", "trunk publishes a fragment")
+        fixture.git("update-ref", "refs/remotes/upstream/trunk", fixture.git("rev-parse", "HEAD").strip())
+        fixture.git("checkout", "-q", "main")
+        fixture.git("merge", "--no-ff", "-q", "-m", "update with upstream trunk", "upstream/trunk")
+        fixture.git("config", "remote.upstream.url", str(fixture.root))
+        fixture.git("config", "remote.upstream.fetch", "+refs/heads/*:refs/remotes/upstream/*")
+        fixture.git("branch", "--set-upstream-to", "upstream/trunk", "main")
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                refused = fixture.tool(*NEST, "--base", old, *extra)
+                self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
+                self.assertIn(f"remote upstream has no main branch: cannot tell whether "
+                              f"scripts/card-moves.d/{name} is published", refused.stderr)
+                named = fixture.tool(*NEST, "--base", old, "--fragment", name, *extra)
+                self.assertEqual(named.returncode, 1, named.stdout + named.stderr)
+                self.assertIn(f"--fragment {name}: remote upstream has no main branch: cannot tell whether {name} "
+                              "is published", named.stderr)
+                self.assertEqual(fixture.read(f"scripts/card-moves.d/{name}"), text)
+                self.assertEqual(fixture.status(), "")
+
+    def test_a_fork_base_by_parent_or_reflog_protects_upstream_s_merged_fragment(self) -> None:
+        # The independent review's fixture (selection-controls.py): a fork; upstream/main advances (with a reflog) to
+        # a commit carrying a fragment; topic merges it and tracks its own pushed origin/topic; --base names the older
+        # upstream commit as upstream/main~1 or as upstream/main@{1}. The default plan writes a new fragment; the named
+        # apply is refused; the published bytes stay and the check against upstream passes.
+        for expr in ("upstream/main~1", "upstream/main@{1}"):
+            with self.subTest(expr=expr):
+                fixture = Fixture(self)
+                old = fixture.base
+                name, text, published = self.upstream_with_a_fragment(fixture)
+                fixture.git("remote", "add", "upstream", str(fixture.root))
+                fixture.git("remote", "add", "origin", str(fixture.root))
+                fixture.git("update-ref", "refs/remotes/origin/main", old)
+                fixture.git("update-ref", "-d", "refs/remotes/upstream/main")
+                fixture.git("update-ref", "--create-reflog", "refs/remotes/upstream/main", old)
+                fixture.git("update-ref", "-m", "upstream advances", "refs/remotes/upstream/main", published)
+                fixture.git("switch", "-qc", "topic")
+                fixture.git("merge", "--no-ff", "-q", "-m", "integrate newer upstream", "upstream/main")
+                fixture.git("update-ref", "refs/remotes/origin/topic", fixture.git("rev-parse", "HEAD").strip())
+                fixture.git("branch", "--set-upstream-to", "origin/topic", "topic")
+                self.assertEqual(fixture.git("rev-parse", expr).strip(), old)
+                path = fixture.root / "scripts/card-moves.d" / name
+                plan = fixture.tool(*NEST, "--base", expr, "--plan-only")
+                self.assertEqual(plan.returncode, 0, plan.stdout + plan.stderr)
+                self.assertIn("ledger: the rows go to a new fragment", plan.stdout)
+                named = fixture.tool(*NEST, "--base", expr, "--fragment", name)
+                self.assertEqual(named.returncode, 1, named.stdout + named.stderr)
+                self.assertIn(f"--fragment {name}: a fragment upstream/main has, published", named.stderr)
+                self.assertEqual(path.read_text(), text)
+                check = subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", published],
+                                       cwd=fixture.root, capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_remote_head_naming_the_pull_request_s_branch_is_no_publication(self) -> None:
+        # A clone of a local checkout that was on the topic: its refs/remotes/origin/HEAD names the pull request's own
+        # branch (origin/topic). A remote's HEAD is never followed: beside an origin/main, the first regroup's fragment,
+        # pushed to origin/topic, is still the branch's, so a second default run refuses and --fragment adds to it.
+        # With no origin/main, whether it is published cannot be told: both refuse.
+        for has_main in (True, False):
+            with self.subTest(has_main=has_main):
+                fixture = Fixture(self)
+                old = fixture.base
+                fixture.git("checkout", "-q", "-b", "topic")
+                made = fixture.tool(*NEST)
+                self.assertEqual(made.returncode, 0, made.stdout + made.stderr)
+                fragment = next((fixture.root / "scripts/card-moves.d").iterdir())
+                pushed = fixture.commit("first regroup")
+                if has_main:
+                    fixture.git("update-ref", "refs/remotes/origin/main", old)
+                else:
+                    fixture.git("update-ref", "-d", "refs/remotes/origin/main")
+                fixture.git("update-ref", "refs/remotes/origin/topic", pushed)
+                fixture.git("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/topic")
+                fixture.git("config", "remote.origin.url", str(fixture.root))
+                fixture.git("config", "remote.origin.fetch", "+refs/heads/*:refs/remotes/origin/*")
+                fixture.git("branch", "--set-upstream-to", "origin/topic", "topic")
+                self.assertEqual(fixture.git("rev-parse", "--symbolic-full-name", "@{upstream}").strip(),
+                                 "refs/remotes/origin/topic")
+                second = ("nest", "Algebra/groups/big-topic", "first-2.md", "first-3.md", "--title", "Other",
+                          "--base", old)
+                refused = fixture.tool(*second, "--plan-only")
+                self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
+                self.assertIn(f"lacks: scripts/card-moves.d/{fragment.name}." if has_main else
+                              f"remote origin has no main branch: cannot tell whether "
+                              f"scripts/card-moves.d/{fragment.name} is published", refused.stderr)
+                if not has_main:
+                    named = fixture.tool(*second, "--plan-only", "--fragment", fragment.name)
+                    self.assertEqual(named.returncode, 1, named.stdout + named.stderr)
+                    self.assertIn("there is no origin/main here", named.stderr)
+                if has_main:
+                    two = fixture.tool(*second, "--fragment", fragment.name)
+                    self.assertEqual(two.returncode, 0, two.stdout + two.stderr)
+                    self.assertEqual(len(list(fragment.parent.iterdir())), 1)
+                    self.assertEqual(len(fragment.read_text().splitlines()), 3)
+
+    def test_a_trunk_only_upstream_and_a_single_branch_topic_clone_refuse_appending(self) -> None:
+        # The independent review's fixtures (fallback-controls.py). A: a real upstream whose only branch, and default,
+        # is trunk, publishing the first regroup's fragment; the PR branches from upstream/trunk, untracked and then
+        # tracking it. B: a `clone --shared --single-branch` of a checkout on the PR's topic, whose origin/HEAD names
+        # origin/topic and which has no origin/main, tracked and then with its tracking unset. Neither can tell what
+        # is published: every default run and every --fragment refuses, the fragment keeps its bytes, and the
+        # published ledger still checks.
+        follow = ("nest", "Algebra/groups/big-topic", "first-2.md", "--title", "Other")
+        again = ("nest", "Algebra/groups/big-topic/nested", "first-1.md", "--title", "Deeper")
+        scratch = Path(tempfile.mkdtemp(prefix="regroup-remotes-"))
+        self.addCleanup(shutil.rmtree, scratch, True)
+
+        def git(where: Path, *args: str) -> str:
+            return subprocess.run(["git", "-C", str(where), *args], capture_output=True, text=True, check=True).stdout
+
+        def tool(where: Path, *args: str) -> subprocess.CompletedProcess:
+            return subprocess.run([sys.executable, "scripts/regroup_folder.py", *args], cwd=where, capture_output=True,
+                                  text=True)
+
+        def check(where: Path, base: str) -> subprocess.CompletedProcess:
+            return subprocess.run([sys.executable, "scripts/card_moves.py", "check", "--base", base], cwd=where,
+                                  capture_output=True, text=True)
+
+        fixture = Fixture(self)
+        fixture.git("switch", "-qc", "trunk")
+        self.assertEqual(fixture.tool(*NEST).returncode, 0)
+        fixture.git("add", "-A")
+        fixture.git("commit", "-qm", "publish first regroup on trunk")
+        published = fixture.git("rev-parse", "HEAD").strip()
+        fragment = next((fixture.root / "scripts/card-moves.d").glob("*.jsonl"))
+        before = fragment.read_bytes()
+        bare = scratch / "upstream.git"
+        subprocess.run(["git", "init", "--bare", "-q", "-b", "trunk", str(bare)], check=True)
+        git(bare, "fetch", "-q", str(fixture.root), "refs/heads/trunk:refs/heads/trunk")
+        fixture.git("remote", "add", "upstream", str(bare))
+        fixture.git("fetch", "-q", "upstream")
+        fixture.git("remote", "set-head", "upstream", "--auto")
+        self.assertEqual(fixture.git("symbolic-ref", "refs/remotes/upstream/HEAD").strip(), "refs/remotes/upstream/trunk")
+        fixture.git("switch", "--no-track", "-qc", "pr-topic", "upstream/trunk")
+        said = "remote upstream has no main branch: cannot tell whether"
+        untracked = fixture.tool(*follow, "--fragment", fragment.name, "--plan-only")
+        self.assertEqual(untracked.returncode, 1, untracked.stdout + untracked.stderr)
+        self.assertIn(said, untracked.stderr)
+        fixture.git("branch", "--set-upstream-to", "upstream/trunk", "pr-topic")
+        fixture.git("commit", "--allow-empty", "-qm", "topic work on top of published trunk")
+        for extra in (("--plan-only",), ("--fragment", fragment.name)):
+            with self.subTest(case="trunk", extra=extra):
+                result = fixture.tool(*follow, *extra)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(said, result.stderr)
+        self.assertEqual(fragment.read_bytes(), before)
+        self.assertEqual(check(fixture.root, published).returncode, 0)
+
+        topic = Fixture(self)
+        base = topic.base
+        topic.git("switch", "-qc", "topic")
+        self.assertEqual(topic.tool(*NEST).returncode, 0)
+        topic.git("add", "-A")
+        topic.git("commit", "-qm", "first regroup on pushed topic")
+        clone = scratch / "pr"
+        subprocess.run(["git", "clone", "-q", "--shared", "--single-branch", str(topic.root), str(clone)], check=True)
+        self.assertEqual(git(clone, "symbolic-ref", "refs/remotes/origin/HEAD").strip(), "refs/remotes/origin/topic")
+        fragment = next((clone / "scripts/card-moves.d").glob("*.jsonl"))
+        before = fragment.read_bytes()
+        said = "remote origin has no main branch: cannot tell whether"
+        for tracked in (True, False):
+            if not tracked:
+                git(clone, "branch", "--unset-upstream", "topic")
+            for extra in (("--plan-only",), ()):
+                with self.subTest(case="single-branch clone", tracked=tracked, extra=extra):
+                    result = tool(clone, *again, "--base", base, *extra)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn(said, result.stderr)
+            named = tool(clone, *again, "--base", base, "--fragment", fragment.name, "--plan-only")
+            self.assertEqual(named.returncode, 1, named.stdout + named.stderr)
+            self.assertIn("there is no origin/main here", named.stderr)
+        self.assertEqual(len(list(fragment.parent.glob("*.jsonl"))), 1)
+        self.assertEqual(fragment.read_bytes(), before)
+        self.assertEqual(git(clone, "status", "--porcelain"), "")
+        self.assertEqual(check(clone, base).returncode, 0)
+
+    def test_a_module_folder_up_to_120_entries_is_not_warned_about(self) -> None:
+        fixture = Fixture(self)
+        names = FIRST + [f"first_{number}" for number in range(13, 31)]
+        fixture.write("MathlibExt/Algebra/First.lean", module(names, "Results of the first module"))
+        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        body = fixture.read(readme)
+        for name in names[len(FIRST):]:
+            slug = name.replace("_", "-")
+            fixture.add_page(f"Algebra/groups/big-topic/{slug}.md", f"# {title(name)}\n", f"Ext.{name}")
+            body += f"- [{title(name)}]({slug}.md)\n"
+        fixture.write(readme, body)
+        fixture.base = fixture.commit("a module of 30 pages")
+        result = fixture.tool("by-module", "Algebra/groups/big-topic", "--plan-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("'Results of the first module'  navigation: module  (30 entries)", result.stdout)
+        self.assertNotIn("warning:", result.stdout)
+        # A nest of 25 pages into a folder: with navigation module no warning, without one the warning.
+        entries = [f"{name.replace('_', '-')}.md" for name in names[:25]]
+        for navigation, warned in ((("--navigation", "module"), False), ((), True)):
+            with self.subTest(navigation=navigation):
+                result = fixture.tool("nest", "Algebra/groups/big-topic", *entries, "--title", "Nested", *navigation,
+                                      "--plan-only")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual("Algebra/groups/big-topic/nested holds 25 entries once regrouped, more than 24"
+                                 in result.stdout, warned)
+
+    def test_a_links_or_taxonomy_file_that_is_a_symbolic_link_is_refused(self) -> None:
+        for shared in ("blueprint/links/Algebra.jsonl", "scripts/taxonomy.json"):
+            with self.subTest(shared=shared):
+                fixture = Fixture(self)
+                path = fixture.root / shared
+                target = fixture.root / "elsewhere" / path.name
+                target.parent.mkdir()
+                target.write_bytes(path.read_bytes())
+                path.unlink()
+                path.symlink_to(os.path.relpath(target, path.parent))
+                fixture.base = fixture.commit(f"{shared} a symbolic link")
+                before = self.snapshot(fixture)
+                for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
+                    result = fixture.tool(*NEST, *extra)
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn(f"{shared}: not a regular file (a symbolic link, say)", result.stderr)
+                    self.assertEqual(self.snapshot(fixture), before)
+                    self.assertTrue(path.is_symlink())
+                    self.assertEqual(fixture.status(), "")
+
+    def test_a_signal_ignored_when_the_run_starts_stays_ignored(self) -> None:
+        # As under nohup: SIGHUP ignored before the run. A hangup during the apply does not stop it.
+        setup = ("import os, signal\nsignal.signal(signal.SIGHUP, signal.SIG_IGN)\nreal = r.insert_new_rows\n"
+                 "def insert_then_hangup(*args, **kwargs):\n"
+                 "    rows = real(*args, **kwargs)\n"
+                 "    os.kill(os.getpid(), signal.SIGHUP)\n"
+                 "    return rows\n"
+                 "r.insert_new_rows = insert_then_hangup\n"
+                 "real_main = r.main\n"
+                 "def main(argv):\n"
+                 "    code = real_main(argv)\n"
+                 "    print('SIGHUP still ignored:', signal.getsignal(signal.SIGHUP) is signal.SIG_IGN)\n"
+                 "    return code\n"
+                 "r.main = main")
+        fixture = Fixture(self)
+        result = fixture.hooked(setup, *NEST, "--skip-checks")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("SIGHUP still ignored: True", result.stdout)
+        self.assertEqual(len(list((fixture.root / "scripts/card-moves.d").iterdir())), 1)
+        # And while a rollback runs (here after a SIGTERM), it stays ignored.
+        setup = ("import os, signal\nsignal.signal(signal.SIGHUP, signal.SIG_IGN)\nreal = r.insert_new_rows\n"
+                 "def insert_then_term(*args, **kwargs):\n"
+                 "    rows = real(*args, **kwargs)\n"
+                 "    os.kill(os.getpid(), signal.SIGTERM)\n"
+                 "    return rows\n"
+                 "r.insert_new_rows = insert_then_term\n"
+                 "real_undo = r.Journal.undo\n"
+                 "def undo(self):\n"
+                 "    print('SIGHUP ignored during the rollback:', signal.getsignal(signal.SIGHUP) is signal.SIG_IGN)\n"
+                 "    os.kill(os.getpid(), signal.SIGHUP)\n"
+                 "    return real_undo(self)\n"
+                 "r.Journal.undo = undo")
+        fixture = Fixture(self)
+        before = self.snapshot(fixture)
+        result = fixture.hooked(setup, *NEST)
+        self.assertIn("SIGHUP ignored during the rollback: True", result.stdout)
+        self.assertIn("every file this run wrote is as it was before the run", result.stderr)
+        self.assertEqual(self.snapshot(fixture), before)
+
+    def test_a_section_the_nest_empties_loses_its_heading(self) -> None:
+        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                items = fixture.read(readme).split("Many results.\n\n", 1)[1].splitlines()
+                early = [item for item in items if "(first-1.md)" in item or "(first-3.md)" in item]
+                late = [item for item in items if "(first-2.md)" in item]
+                rest = [item for item in items if item not in early + late]
+                fixture.write(readme, "# Big topic\n\nMany results.\n\n## Early\n\n" + "\n".join(early)
+                              + "\n\n## Late\n\n" + "\n".join(late) + "\n\n## Rest\n\n" + "\n".join(rest) + "\n")
+                fixture.base = fixture.commit("a folder page in sections")
+                result = fixture.tool("nest", "Algebra/groups/big-topic", "first-1.md", "first-2.md", "--title",
+                                      "Nested", *extra)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                page = fixture.read(readme)
+                self.assertTrue(page.startswith("# Big topic\n\nMany results.\n\n## Early\n\n- [Nested](nested/README.md)\n"
+                                                "- [First 3](first-3.md)\n\n## Rest\n\n"), page)
+                self.assertNotIn("## Late", page)
+                self.assertEqual(sync.without_empty_headings(page), page)
+
+    def test_a_section_left_holding_only_emptied_subsections_loses_its_heading_too(self) -> None:
+        # "## Late" holds only "### Its only subsection", whose one item moves: both headings go, to a fixed point of
+        # the sync's rule, at every level; "## Rest", with its own "### Kept" subsection, stays.
+        readme = "blueprint/roadmap/Algebra/groups/big-topic/README.md"
+        for extra in ((), ("--whole-vault",)):
+            with self.subTest(extra=extra):
+                fixture = Fixture(self)
+                items = fixture.read(readme).split("Many results.\n\n", 1)[1].splitlines()
+                early = [item for item in items if "(first-1.md)" in item or "(first-3.md)" in item]
+                late = [item for item in items if "(first-2.md)" in item]
+                kept = [item for item in items if "(first-4.md)" in item]
+                rest = [item for item in items if item not in early + late + kept]
+                fixture.write(readme, "# Big topic\n\nMany results.\n\n## Early\n\n" + "\n".join(early)
+                              + "\n\n## Late\n\n### Its only subsection\n\n#### Deeper still\n\n" + "\n".join(late)
+                              + "\n\n## Rest\n\n" + "\n".join(rest) + "\n\n### Kept\n\n" + "\n".join(kept) + "\n")
+                fixture.base = fixture.commit("a folder page in nested sections")
+                result = fixture.tool("nest", "Algebra/groups/big-topic", "first-1.md", "first-2.md", "--title",
+                                      "Nested", *extra)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                page = fixture.read(readme)
+                for gone in ("## Late", "### Its only subsection", "#### Deeper still"):
+                    self.assertNotIn(gone, page)
+                self.assertIn("## Rest\n\n", page)
+                self.assertIn("### Kept\n\n- [First 4](first-4.md)\n", page)
+                self.assertEqual(sync.without_empty_headings(page), page)
+
+    def test_a_folder_still_above_24_entries_is_warned_about(self) -> None:
+        fixture = Fixture(self)
+        for number in (13, 14):
+            fixture.add_page(f"Algebra/groups/big-topic/first-{number}.md", f"# First {number}\n\nPlanned.\n")
+        fixture.base = fixture.commit("two more pages")
+        result = fixture.tool(*NEST, "--plan-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("note: warning: Algebra/groups/big-topic holds 26 entries once regrouped, more than 24", result.stdout)
+        result = fixture.tool("nest", "Algebra/groups/big-topic", "first-1.md", "first-2.md", "first-3.md", "--title",
+                              "Nested", "--plan-only")
+        self.assertNotIn("more than 24", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
