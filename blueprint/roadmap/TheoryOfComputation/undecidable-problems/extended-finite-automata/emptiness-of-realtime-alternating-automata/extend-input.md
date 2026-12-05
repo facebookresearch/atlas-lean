@@ -1,3 +1,3 @@
-# Extend Input
+# End-marked input
 
-An input `w ∈ Σ*` is read as `⊢w⊣`.
+An input `w ∈ Σ*` read as `⊢w⊣`.

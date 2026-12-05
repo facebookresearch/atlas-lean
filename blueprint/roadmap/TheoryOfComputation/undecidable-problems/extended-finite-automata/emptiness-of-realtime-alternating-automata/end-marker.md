@@ -1,3 +1,3 @@
-# End Marker
+# End-markers
 
-The end-markers `⊢` (left) and `⊣` (right).
+The left end-marker `⊢` and the right end-marker `⊣`.
