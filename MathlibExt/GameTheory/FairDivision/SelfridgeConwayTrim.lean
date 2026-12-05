@@ -15,9 +15,9 @@ import Mathlib.MeasureTheory.Measure.Real
 # Trimming the largest piece
 
 The second step of the Selfridge–Conway protocol. A trimmer with valuation `W` looks at three
-consecutive pieces `D.piece 0`, `D.piece 1`, `D.piece 2` (`ThreePieces`), names a piece `k` it
-values most (`IsLargest`, ties allowed), and compares it with the larger value of the two other
-pieces, the runner-up value `runnerUp`.
+consecutive pieces `D.piece 0`, `D.piece 1`, `D.piece 2` with ordered endpoints in `[0, 1]`,
+names a piece `k` it values most (`IsLargest`, ties allowed), and compares its value with the
+larger value of the two other pieces, the runner-up value `runnerUp`.
 
 * If piece `k` is strictly better than the runner-up, the trimmer cuts it with the
   Robertson–Webb query `cut(l, β)` from its left end `l` to the runner-up value `β`, keeping the
@@ -62,7 +62,7 @@ def IsLargest (u : Fin 3 → ℝ) (k : Fin 3) : Prop :=
 noncomputable def runnerUp (u : Fin 3 → ℝ) (k : Fin 3) : ℝ :=
   max (u (k + 1)) (u (k + 2))
 
-/-- The indices other than `k` are `k + 1` and `k + 2`. -/
+-- Enumerate the two indices other than `k` in `Fin 3`.
 theorem eq_add_one_or_eq_add_two_of_ne {k m : Fin 3} (h : m ≠ k) : m = k + 1 ∨ m = k + 2 := by
   revert k m
   decide
@@ -97,9 +97,8 @@ theorem exists_ne_eq_runnerUp (u : Fin 3 → ℝ) (k : Fin 3) : ∃ m, m ≠ k �
 noncomputable def pieceValues (W : RWValuation) (D : ThreePieces) : Fin 3 → ℝ :=
   fun m => W.measure.real (D.piece m)
 
-/-- The trimmer's cut point in piece `k`: the cut response `cut(l, β)` from the left end `l` of
-piece `k` to the runner-up value `β` when piece `k` is strictly better than the runner-up, and
-the right end of piece `k` (no trim) otherwise. -/
+/-- The trim coordinate for piece `k`: `W.cutFrom` from its left end to the runner-up value
+when `k` is strictly better than the runner-up, and its right end otherwise. -/
 noncomputable def trimPoint (W : RWValuation) (D : ThreePieces) (k : Fin 3) : ℝ :=
   if runnerUp (pieceValues W D) k < pieceValues W D k then
     W.cutFrom (D.left k) (runnerUp (pieceValues W D) k)
@@ -151,7 +150,8 @@ theorem measurableSet_trimmings (D : ThreePieces) (k : Fin 3) (z : ℝ) :
     MeasurableSet (trimmings D k z) :=
   measurableSet_Ioc
 
-/-- Each trimmed piece lies in the untrimmed piece. -/
+/-- If `z` is at most the right endpoint of piece `k`, each trimmed piece is contained in
+its original piece. -/
 theorem trimmedPiece_subset_piece (hz : z ≤ D.right k) (m : Fin 3) :
     trimmedPiece D k z m ⊆ D.piece m := by
   by_cases h : m = k
@@ -160,11 +160,12 @@ theorem trimmedPiece_subset_piece (hz : z ≤ D.right k) (m : Fin 3) :
     exact cell_subset_cell _ hz
   · rw [trimmedPiece_of_ne D z h]
 
-/-- The trimmings lie in piece `k`. -/
+/-- If `z` is at least the left endpoint of piece `k`, its trimmings lie in that piece. -/
 theorem trimmings_subset_piece (hz : D.left k ≤ z) : trimmings D k z ⊆ D.piece k :=
   (Ioc_subset_Ioc_left hz).trans (Ioc_subset_cell _ _ _)
 
-/-- Piece `k` splits into the trimmed piece and the trimmings. -/
+/-- If `z` is between the endpoints of piece `k`, inclusive, the trimmed piece and its
+trimmings have union equal to the original piece. -/
 theorem trimmedPiece_self_union_trimmings (hz : D.left k ≤ z) (hz' : z ≤ D.right k) :
     trimmedPiece D k z k ∪ trimmings D k z = D.piece k := by
   rw [trimmedPiece_self]
@@ -176,7 +177,8 @@ theorem pairwise_disjoint_trimmedPiece (h12 : D.x₁ ≤ D.x₂) (hz : z ≤ D.r
   exact ((ThreePieces.pairwise_disjoint_piece h12 hij).mono_left
     (trimmedPiece_subset_piece hz i)).mono_right (trimmedPiece_subset_piece hz j)
 
-/-- No trimmed piece meets the trimmings. -/
+/-- If the two middle endpoints are ordered and `z` is at least the left endpoint of piece
+`k`, no trimmed piece meets the trimmings. -/
 theorem disjoint_trimmedPiece_trimmings (h12 : D.x₁ ≤ D.x₂) (hz : D.left k ≤ z) (m : Fin 3) :
     Disjoint (trimmedPiece D k z m) (trimmings D k z) := by
   by_cases h : m = k
@@ -186,8 +188,8 @@ theorem disjoint_trimmedPiece_trimmings (h12 : D.x₁ ≤ D.x₂) (hz : D.left k
   · rw [trimmedPiece_of_ne D z h]
     exact (ThreePieces.pairwise_disjoint_piece h12 h).mono_right (trimmings_subset_piece hz)
 
-/-- **Nothing is lost by trimming.** The three trimmed pieces and the trimmings cover the
-divided interval. -/
+/-- For ordered pieces and `z` between the endpoints of piece `k`, inclusive, the three
+trimmed pieces and the trimmings cover the divided interval. -/
 theorem iUnion_trimmedPiece_union_trimmings (hD : D.IsOrdered) (hz : D.left k ≤ z)
     (hz' : z ≤ D.right k) : (⋃ m, trimmedPiece D k z m) ∪ trimmings D k z = D.whole := by
   rw [← ThreePieces.iUnion_piece hD]
@@ -202,8 +204,8 @@ theorem iUnion_trimmedPiece_union_trimmings (hD : D.IsOrdered) (hz : D.left k �
     · rw [← trimmedPiece_of_ne D z h]
       exact (subset_iUnion (trimmedPiece D k z) m).trans subset_union_left
 
-/-- **The trimmings are valued as the difference.** For any valuation, the trimmed piece and the
-trimmings of piece `k` add up to piece `k`. -/
+/-- If `z` is between the endpoints of piece `k`, inclusive, any valuation gives the
+trimmed piece and its trimmings values that sum to the original value of `k`. -/
 theorem measureReal_trimmedPiece_add_trimmings (V : RWValuation) (hz : D.left k ≤ z)
     (hz' : z ≤ D.right k) :
     V.measure.real (trimmedPiece D k z k) + V.measure.real (trimmings D k z) =
@@ -230,7 +232,8 @@ theorem pieceValues_eq (D : ThreePieces) (m : Fin 3) :
 theorem runnerUp_nonneg (D : ThreePieces) (k : Fin 3) : 0 ≤ runnerUp (pieceValues W D) k :=
   le_max_of_le_left measureReal_nonneg
 
-/-- The trim point lies in piece `k`. -/
+/-- For pieces with ordered endpoints in `[0, 1]`, if `k` has largest value for `W`, its
+trim coordinate lies between its endpoints, inclusive. -/
 theorem trimPoint_mem (hD : D.IsOrdered) (h0 : 0 ≤ D.x₀) (h1 : D.x₃ ≤ 1)
     (hk : IsLargest (pieceValues W D) k) :
     D.left k ≤ trimPoint W D k ∧ trimPoint W D k ≤ D.right k := by
@@ -244,8 +247,8 @@ theorem trimPoint_mem (hD : D.IsOrdered) (h0 : 0 ≤ D.x₀) (h1 : D.x₃ ≤ 1)
     exact ⟨ha, hb⟩
   · exact ⟨ThreePieces.left_le_right hD k, le_rfl⟩
 
-/-- **The trim matches the runner-up.** The cell from the left end of piece `k` to the trim
-point is worth exactly the runner-up value to the trimmer. -/
+/-- For pieces with ordered endpoints in `[0, 1]`, if `k` has largest value for `W`, the
+evaluation from its left endpoint to the trim coordinate equals the runner-up value. -/
 theorem eval_trimPoint (hD : D.IsOrdered) (h0 : 0 ≤ D.x₀) (h1 : D.x₃ ≤ 1)
     (hk : IsLargest (pieceValues W D) k) :
     W.eval (D.left k) (trimPoint W D k) = runnerUp (pieceValues W D) k := by
@@ -267,28 +270,30 @@ theorem trimPoint_of_not_lt (D : ThreePieces) (k : Fin 3)
   unfold trimPoint
   exact ite_eq_right h
 
-/-- On a tie the trimmings are empty. -/
+/-- If piece `k` is worth no more than the runner-up to `W`, its trimmings are empty. -/
 theorem trimmings_eq_empty_of_not_lt (D : ThreePieces) (k : Fin 3)
     (h : ¬ runnerUp (pieceValues W D) k < pieceValues W D k) :
     trimmings D k (trimPoint W D k) = ∅ := by
   rw [trimPoint_of_not_lt W D k h]
   exact trimmings_right D k
 
-/-- On a tie the pieces are unchanged. -/
+/-- If piece `k` is worth no more than the runner-up to `W`, every piece is unchanged. -/
 theorem trimmedPiece_eq_piece_of_not_lt (D : ThreePieces) (k : Fin 3)
     (h : ¬ runnerUp (pieceValues W D) k < pieceValues W D k) :
     trimmedPiece D k (trimPoint W D k) = D.piece := by
   rw [trimPoint_of_not_lt W D k h]
   exact trimmedPiece_right D k
 
-/-- The trimmed piece is worth the runner-up value to the trimmer. -/
+/-- For pieces with ordered endpoints in `[0, 1]`, if `k` has largest value for `W`, the
+trimmed piece `k` is worth exactly the runner-up value to `W`. -/
 theorem measureReal_trimmedPiece_self (hD : D.IsOrdered) (h0 : 0 ≤ D.x₀) (h1 : D.x₃ ≤ 1)
     (hk : IsLargest (pieceValues W D) k) :
     W.measure.real (trimmedPiece D k (trimPoint W D k) k) = runnerUp (pieceValues W D) k := by
   rw [trimmedPiece_self, measureReal_cell]
   exact eval_trimPoint W hD h0 h1 hk
 
-/-- After the trim, no piece is worth more than the runner-up value to the trimmer. -/
+/-- For pieces with ordered endpoints in `[0, 1]`, if `k` has largest value for `W`, none
+of the three pieces after trimming `k` is worth more than the runner-up value to `W`. -/
 theorem measureReal_trimmedPiece_le_runnerUp (hD : D.IsOrdered) (h0 : 0 ≤ D.x₀)
     (h1 : D.x₃ ≤ 1) (hk : IsLargest (pieceValues W D) k) (m : Fin 3) :
     W.measure.real (trimmedPiece D k (trimPoint W D k) m) ≤ runnerUp (pieceValues W D) k := by
@@ -298,8 +303,9 @@ theorem measureReal_trimmedPiece_le_runnerUp (hD : D.IsOrdered) (h0 : 0 ≤ D.x�
   · rw [trimmedPiece_of_ne D _ h]
     exact le_runnerUp (pieceValues W D) h
 
-/-- **Two pieces tie for the trimmer.** Whichever piece `x` another agent takes, some other
-piece is worth the runner-up value to the trimmer after the trim. -/
+/-- For pieces with ordered endpoints in `[0, 1]`, if `k` has largest value for `W`, then
+after trimming `k`, whichever piece `x` is taken, some other piece is worth the runner-up value
+to `W`. -/
 theorem exists_ne_measureReal_trimmedPiece_eq (hD : D.IsOrdered) (h0 : 0 ≤ D.x₀)
     (h1 : D.x₃ ≤ 1) (hk : IsLargest (pieceValues W D) k) (x : Fin 3) :
     ∃ m, m ≠ x ∧
