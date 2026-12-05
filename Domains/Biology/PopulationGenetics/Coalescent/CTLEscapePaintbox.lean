@@ -113,7 +113,8 @@ namespace Domains.Biology.PopulationGenetics.Coalescent.CTLEscapePaintbox
 
 /-- **The variant of the linear escape graph with `i` escape mutations** (Leviyang 2012, §2.1):
 the binary word of length `e` whose letter at epitope `j` is `true` (the source's `1`, the epitope
-removed by an escape mutation) exactly when `j < i`, the word `1⋯10⋯0` with `i` ones.
+removed by an escape mutation) exactly when `j < i`. For `i ≤ e` it is the word `1⋯10⋯0` with `i`
+ones (`card_linearVariant`); for `i ≥ e` every letter is `true`.
 Source: Leviyang (2012), arXiv:1108.0686v1, §2.1 and Eq. (2.2). -/
 def linearVariant (e i : ℕ) : Fin e → Bool := fun j => decide ((j : ℕ) < i)
 
@@ -428,7 +429,7 @@ noncomputable def eventRates (P : Params) (μ : ℝ) (cells : List (ℕ × ℕ))
   cells.flatMap fun c => cellRates P μ c.1 h
 
 /-- The total event rate integrated over the time interval `[0, s]` after the state `x`, along the
-target-cell density `targetFlow P.g (#cells / E) x.h` that holds until the next event.
+target-cell density `targetFlow P.g (x.cells.length / E) x.h` that holds until the next event.
 Source: Leviyang (2012), arXiv:1108.0686v1, Eq. (2.12). -/
 noncomputable def cumulativeRate (P : Params) (E : ℕ) (μ : ℝ) (x : State) (s : ℝ) : ℝ :=
   ∫ r in (0 : ℝ)..s,
@@ -464,8 +465,8 @@ def applyEvent (cells : List (ℕ × ℕ)) (j : ℕ) : List (ℕ × ℕ) :=
 /-- **One step of the jump chain** of the model (Leviyang 2012, Eq. (2.12)) on the linear escape
 graph, driven by the input `u = (ξ, U)`: from a state with no infected cell nothing happens;
 otherwise the next event happens after `s = holdingTime P E μ x ξ`, at the target-cell density
-`h' = targetFlow P.g (#cells / E) x.h s`, and it is the event `pickIndex w (U ∑ w)` for the event
-rates `w = eventRates P μ x.cells h'`.
+`h' = targetFlow P.g (x.cells.length / E) x.h s`, and it is the event `pickIndex w (U ∑ w)` for
+the event rates `w = eventRates P μ x.cells h'`.
 Source: Leviyang (2012), arXiv:1108.0686v1, Eq. (2.12). -/
 noncomputable def step (P : Params) (E : ℕ) (μ : ℝ) (x : State) (u : ℝ × ℝ) : State :=
   if x.cells = [] then x else
