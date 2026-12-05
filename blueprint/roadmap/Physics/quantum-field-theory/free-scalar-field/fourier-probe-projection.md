@@ -22,7 +22,7 @@ With this measure the $b_k$ are orthonormal: integrate each coordinate exponenti
 ## Proof depends on
 
 - [Periodic box data](box-mode-data.md)
-- [Fourier monomials are orthonormal on the unit torus](fourier-monomial-orthonormality.md)
+- [Fourier waves are orthonormal in a periodic box](box-wave-orthonormality.md)
 
 ## Sources
 

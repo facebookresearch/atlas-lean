@@ -25,7 +25,7 @@ Take $f(x)=g(x)=\cos(q\cdot x)$ with a nonzero box momentum $q$. The projection 
 
 - [The pointwise equal-time commutator](projected-equal-time-commutator.md)
 - [The finite Fourier kernel](fourier-probe-projection.md)
-- [Fourier monomials are orthonormal on the unit torus](fourier-monomial-orthonormality.md)
+- [Fourier waves are orthonormal in a periodic box](box-wave-orthonormality.md)
 
 ## Sources
 
