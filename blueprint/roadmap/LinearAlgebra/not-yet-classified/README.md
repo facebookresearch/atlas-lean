@@ -46,7 +46,7 @@ Topics added since this subject's fields were last revised.
 - [Matrix cokernels under independent row and column reindexing](cokernel-reindex/README.md)
 - [Pivot elimination and full Schur cokernels](cokernel-schur/README.md)
 - [Determinant factorization from normalized basis columns](column-normalization/README.md)
-- [A retract of a bijective linear comparison is bijective](comparison-bijective-of-retract.md)
+- [A retract of a bijective linear comparison is bijective](../linear-maps-and-duality/comparison-bijective-of-retract.md)
 - [Characteristic polynomials and determinants on dependent products](dependent-pi/README.md)
 - [Scalar coefficient transport of a determinant](det-map-coeffs.md)
 - [Diagonal unitary phase matrices](diagonal-phase/README.md)
