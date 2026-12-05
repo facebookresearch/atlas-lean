@@ -20,3 +20,4 @@ The finite-cube results calculate cross effects and two-excision. The norm calcu
 - [Exact-sequence projections and arrow rotation](stable-exact-sequence-arrow-projections.md)
 - [Two-excision makes the cross effect bilinear](two-excision-bilinear-cross-effect.md)
 - [Zero cross effect makes a two-excisive functor exact](zero-cross-effect-two-excision-exactness.md)
+- [Component maps of the bilinear diagonal adjunction](bilinear-diagonal-adjunction-component-maps.md)

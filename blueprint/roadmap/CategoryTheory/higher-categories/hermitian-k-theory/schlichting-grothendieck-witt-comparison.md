@@ -7,8 +7,8 @@ structure. The unused broader space-comparison clause is omitted.
 
 ## Proof sketch
 
-Compare the edgewise subdivided S and hermitian Q constructions level by level;
-homotopical soundness gives the localization equivalence at every stage.
+The shifted stagewise comparison is a levelwise equivalence compatible with bonding maps.
+Spectrification gives the asserted equivalence of spectra.
 
 ## Depends on
 
@@ -18,6 +18,7 @@ homotopical soundness gives the localization equivalence at every stage.
 
 ## Proof depends on
 
+- [The full shifted Schlichting spectrum comparison](classical-form-and-spectrum-comparisons/stagewise-schlichting-derived-spectrum-comparison.md)
 - [Shifting a Poincaré structure](duality-and-forms/shifted-poincare-structure.md)
 
 ## Sources
