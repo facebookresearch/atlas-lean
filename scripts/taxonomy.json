@@ -2310,6 +2310,7 @@
   "CSLibExt/Computability/Complexity/Consequences": {"to": "TheoryOfComputation/complexity-classes", "title": "The classes P, NP and coNP"},
   "CSLibExt/Computability/Complexity/Defs": {"to": "TheoryOfComputation/np-completeness/cook-levin", "title": "Binary encoding of CNF formulas"},
   "CSLibExt/Computability/Complexity/Karp/Cooper": {"to": "TheoryOfComputation/np-completeness", "title": "Cooper's reduction from SAT to positive-probability inference in Bayesian networks"},
+  "CSLibExt/Computability/Complexity/NQP": {"to": "TheoryOfComputation/circuit-complexity", "title": "Algorithmic Method: NQP and Almost-Everywhere Bounds"},
   "CSLibExt/Computability/Complexity/PairProjection": {"to": "TheoryOfComputation/complexity-classes", "title": "The classes P, NP and coNP"},
   "CSLibExt/Computability/Complexity/ParityNotInAC0": {"to": "TheoryOfComputation/circuit-complexity", "title": "Lower bounds for AC0 circuits"},
   "CSLibExt/Computability/Models/Cost/Basic": {"to": "TheoryOfComputation/complexity-classes", "title": "Polynomial time in a cost-annotated programming model"},

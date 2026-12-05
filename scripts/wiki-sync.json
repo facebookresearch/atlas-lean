@@ -30164,6 +30164,7 @@
 "Cslib.Complexity.Classes.NL": "78b79b8ff441134e",
 "Cslib.Complexity.Classes.NPSPACE": "e8e813f4b5ed5047",
 "Cslib.Complexity.Classes.NPWithOracle": "758bc6b2f9c7b471",
+"Cslib.Complexity.Classes.NQP": "afb37fccdd0b935c",
 "Cslib.Complexity.Classes.NSPACE": "0feca18268d108b7",
 "Cslib.Complexity.Classes.NTIME": "36778c6bf1e4d463",
 "Cslib.Complexity.Classes.NTMDecides": "884cfd21bed183bd",
