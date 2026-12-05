@@ -322,7 +322,7 @@ theorem integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular (ν : ι �
   have hle : ∀ y ∈ ExAnteRelaxation.exAnteValues
       (fun i q => q * sSup {v | q ≤ (ν i).real (Ici v)}), y ≤ 4 * A := by
     rintro _ ⟨q, ⟨hq0, hq⟩, rfl⟩
-    exact exAnteRevenue_le_four_mul_of_expectedAnonymousRevenue_le ν h0 hreg hq0 hq hA
+    exact exAnteObjective_le_four_mul_of_expectedAnonymousRevenue_le ν h0 hreg hq0 hq hA
   exact (ExAnteRelaxation.integral_sum_payment_le_exAnteRevenue_raw ν h0 hpm hp hfeas hx hIC hIR
     (fun i => (hreg i).concaveOn_Icc (h0 i)) ⟨4 * A, hle⟩).trans
     (csSup_le (ExAnteRelaxation.exAnteValues_nonempty _) hle)
