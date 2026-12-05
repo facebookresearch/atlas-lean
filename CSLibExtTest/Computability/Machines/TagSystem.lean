@@ -13,8 +13,6 @@ import CSLibExt.Computability.Machines.TagSystem
 
 namespace Cslib.TagSystemTest
 
-open TagSystem
-
 private abbrev Letter := Fin 5
 
 private abbrev A : Letter := 0
@@ -25,7 +23,7 @@ private abbrev E : Letter := 4
 
 private def cookTable (a : Letter) : List Letter := if a = A then [C, C, D, D] else []
 
-private def cook := ordinary 2 (by decide) cookTable
+private def cook : TagSystem Letter := ⟨2, by decide, cookTable⟩
 
 -- Cook's example: the first, second, and first surviving letters are all different.
 private theorem cookStep : cook.step [A, C, D, A, B, B, E] =
@@ -37,17 +35,24 @@ private theorem exactlyTwo : cook.step [A, B] = some [C, C, D, D] := rfl
 
 private theorem emptyAppendant : cook.step [B, A] = some [] := rfl
 
-private theorem stoppedAfterDeletion : cook.run 2 [B, A] = none := rfl
+private theorem stoppedAfterDeletion : runSteps cook.step 2 [B, A] = none := rfl
 
 private theorem deletionOneAndThree :
-    (ordinary 1 (by decide) cookTable).step [A, B, C] = some [B, C, C, C, D, D] ∧
-    (ordinary 3 (by decide) cookTable).step [A, B, C] = some [C, C, D, D] := ⟨rfl, rfl⟩
+    (⟨1, by decide, cookTable⟩ : TagSystem Letter).step [A, B, C] = some [B, C, C, C, D, D] ∧
+    (⟨3, by decide, cookTable⟩ : TagSystem Letter).step [A, B, C] = some [C, C, D, D] :=
+  ⟨rfl, rfl⟩
 
-private def alternating := cyclic [true] [[false]]
+-- The length law's selected amount: the front letter's appendant, which `cookStep` appends.
+private theorem cookSelected : cook.selectedLength [A, C, D, A, B, B, E] = 4 := rfl
+
+private def alternating : CyclicTagSystem := ⟨[true], [[false]]⟩
 
 -- The first N skips a nonempty word. The next Y uses phase one and wraps to zero.
-private theorem skipAndWrap : alternating.run 1 (0, [false, true]) = some (1, [true]) ∧
-    alternating.run 2 (0, [false, true]) = some (0, [false]) := ⟨rfl, rfl⟩
+private theorem skipAndWrap : runSteps alternating.step 1 (0, [false, true]) = some (1, [true]) ∧
+    runSteps alternating.step 2 (0, [false, true]) = some (0, [false]) := ⟨rfl, rfl⟩
+
+-- An N at a phase with a nonempty appendant selects nothing.
+private theorem noSelectsNothing : alternating.selectedLength (1, [false]) = 0 := rfl
 
 private theorem sameTapeDifferentPhase : alternating.step (0, [true]) = some (1, [true]) ∧
     alternating.step (1, [true]) = some (0, [false]) := ⟨rfl, rfl⟩
@@ -56,7 +61,8 @@ private theorem finalNo : alternating.step (1, [false]) = some (0, []) ∧
     alternating.step (0, []) = none := ⟨rfl, rfl⟩
 
 private theorem singletonEmptyProgramWord :
-    (cyclic [] []).run 1 (0, [true]) = some (0, []) ∧ (cyclic [] []).run 2 (0, [true]) = none :=
+    runSteps (⟨[], []⟩ : CyclicTagSystem).step 1 (0, [true]) = some (0, []) ∧
+    runSteps (⟨[], []⟩ : CyclicTagSystem).step 2 (0, [true]) = none :=
   ⟨rfl, rfl⟩
 
 -- A two-letter instance of Cook's one-hot encoding. The second deleted letter encodes a Y
@@ -68,16 +74,18 @@ private def binaryTable : Bool → List Bool
   | false => [true]
   | true => [false, true]
 
-private def binary := ordinary 2 (by decide) binaryTable
-private def oneHot := cyclic (encode (binaryTable false)) [encode (binaryTable true), [], []]
+private def binary : TagSystem Bool := ⟨2, by decide, binaryTable⟩
+private def oneHot : CyclicTagSystem :=
+  ⟨encode (binaryTable false), [encode (binaryTable true), [], []]⟩
 
 private theorem oneHotBlock :
     binary.step [true, false, false] = some [false, false, true] ∧
-    oneHot.run 4 (0, encode [true, false, false]) = some (0, encode [false, false, true]) :=
+    runSteps oneHot.step 4 (0, encode [true, false, false]) =
+      some (0, encode [false, false, true]) :=
   ⟨rfl, rfl⟩
 
 private theorem oneHotTrace : Relation.RelatesInSteps (fun s t => oneHot.step s = some t)
     (0, encode [true, false, false]) (0, encode [false, false, true]) 4 :=
-  (oneHot.run_eq_some_iff _ _ _).mp oneHotBlock.2
+  (runSteps_eq_some_iff oneHot.step _ _ _).mp oneHotBlock.2
 
 end Cslib.TagSystemTest
