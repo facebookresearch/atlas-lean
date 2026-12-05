@@ -89,44 +89,6 @@ public theorem_wanted fib_cube_mul_sum_choose_lucas_pow (k n : ℕ) :
       1 / 10 * ((2 * n + 1) * (Nat.fib (2 * k) : ℝ) * (lucasNumber ((2 * n + 1) * k) : ℝ) -
         (Nat.fib ((2 * n + 1) * k) : ℝ) * (lucasNumber k : ℝ) ^ 2)
 
-
-/-- **Alternating Fibonacci and Lucas sums from the Gelin–Cesàro identity.** Let $F_m$ and $L_m$
-denote the Fibonacci and Lucas numbers. For every natural number $n$,
-$$
-\sum_{k=1}^{n} \frac{(-1)^{k-1} F_{k+2}^2 F_{2k+4}}{F_{k+2}^4 - 1}
-= \frac{5}{6} + \frac{(-1)^{n+1}}{2} \left(\frac{F_{2n+3}}{F_{n+1} F_{n+2}} -
-\frac{F_{2n+5}}{F_{n+2} F_{n+3}} + \frac{F_{2n+7}}{F_{n+3} F_{n+4}}\right)
-$$
-and
-$$
-\sum_{k=1}^{n} \frac{(-1)^{k-1} L_{k+2}^2 F_{2k+4}}{L_{k+2}^4 - 25}
-= \frac{5}{14} + \frac{(-1)^{n+1}}{2} \left(\frac{F_{2n+3}}{L_{n+1} L_{n+2}} -
-\frac{F_{2n+5}}{L_{n+2} L_{n+3}} + \frac{F_{2n+7}}{L_{n+3} L_{n+4}}\right).
-$$
-
-The source's limiting cases are not included: the absolute values of the summands tend to
-$\sqrt{5}$ and $1/\sqrt{5}$, so the summands do not tend to $0$ and neither series converges.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 10
-(`jis-2024-24.6.2-prop-10`). -/
-public theorem_wanted alternating_sum_fib_sq_fib_div_fib_pow_four_sub (n : ℕ) :
-    ∑ k ∈ Finset.Icc 1 n, (-1 : ℝ) ^ (k - 1) * (Nat.fib (k + 2) : ℝ) ^ 2 *
-          (Nat.fib (2 * k + 4) : ℝ) / ((Nat.fib (k + 2) : ℝ) ^ 4 - 1) =
-        5 / 6 + (-1 : ℝ) ^ (n + 1) / 2 *
-          ((Nat.fib (2 * n + 3) : ℝ) / ((Nat.fib (n + 1) : ℝ) * (Nat.fib (n + 2) : ℝ)) -
-            (Nat.fib (2 * n + 5) : ℝ) / ((Nat.fib (n + 2) : ℝ) * (Nat.fib (n + 3) : ℝ)) +
-            (Nat.fib (2 * n + 7) : ℝ) / ((Nat.fib (n + 3) : ℝ) * (Nat.fib (n + 4) : ℝ))) ∧
-      ∑ k ∈ Finset.Icc 1 n, (-1 : ℝ) ^ (k - 1) * (lucasNumber (k + 2) : ℝ) ^ 2 *
-          (Nat.fib (2 * k + 4) : ℝ) / ((lucasNumber (k + 2) : ℝ) ^ 4 - 25) =
-        5 / 14 + (-1 : ℝ) ^ (n + 1) / 2 *
-          ((Nat.fib (2 * n + 3) : ℝ) /
-              ((lucasNumber (n + 1) : ℝ) * (lucasNumber (n + 2) : ℝ)) -
-            (Nat.fib (2 * n + 5) : ℝ) /
-              ((lucasNumber (n + 2) : ℝ) * (lucasNumber (n + 3) : ℝ)) +
-            (Nat.fib (2 * n + 7) : ℝ) /
-              ((lucasNumber (n + 3) : ℝ) * (lucasNumber (n + 4) : ℝ)))
-
 /-- **Seed form of a Lucas-type product identity for two gibonacci sequences.** Let
 $G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
 $G_{j+2} = G_{j+1} + G_j$ and $H_{j+2} = H_{j+1} + H_j$ for every integer $j$. Then for all

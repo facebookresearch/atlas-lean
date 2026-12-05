@@ -98,3 +98,40 @@ example : derivativeLeft mixedPowers (-1) = derivativeRight mixedPowers (3 / 2) 
   generalized_fibonacci_gelin_cesaro_derivative mixedPowers (3 / 2) mixedPowers_rec (-1)
 
 end MetaMathlibExt.generalized_fibonacci_gelin_cesaro_alternating_sum.Tests
+
+namespace MetaMathlibExt.GelinCesaroFinite.Tests
+
+private noncomputable def fibSum (n : ℕ) : ℝ :=
+  ∑ k ∈ Finset.Icc 1 n, (-1 : ℝ) ^ (k - 1) * (Nat.fib (k + 2) : ℝ) ^ 2 *
+    (Nat.fib (2 * k + 4) : ℝ) / ((Nat.fib (k + 2) : ℝ) ^ 4 - 1)
+
+private noncomputable def lucasSum (n : ℕ) : ℝ :=
+  ∑ k ∈ Finset.Icc 1 n, (-1 : ℝ) ^ (k - 1) * (lucasNumber (k + 2) : ℝ) ^ 2 *
+    (Nat.fib (2 * k + 4) : ℝ) / ((lucasNumber (k + 2) : ℝ) ^ 4 - 25)
+
+private theorem finite_fib_zero : fibSum 0 = 0 := by
+  refine (alternating_sum_fib_sq_fib_div_fib_pow_four_sub (n := 0)).1.trans ?_
+  norm_num [Nat.fib, Function.iterate_succ_apply']
+
+private theorem finite_lucas_zero : lucasSum 0 = 0 := by
+  refine (alternating_sum_fib_sq_fib_div_fib_pow_four_sub (n := 0)).2.trans ?_
+  norm_num [Nat.fib, Function.iterate_succ_apply', lucasNumber]
+
+private theorem finite_fib_one : fibSum 1 = 32 / 15 := by
+  refine (alternating_sum_fib_sq_fib_div_fib_pow_four_sub (n := 1)).1.trans ?_
+  norm_num [Nat.fib, Function.iterate_succ_apply']
+
+private theorem finite_lucas_one : lucasSum 1 = 128 / 231 := by
+  refine (alternating_sum_fib_sq_fib_div_fib_pow_four_sub (n := 1)).2.trans ?_
+  norm_num [Nat.fib, Function.iterate_succ_apply', lucasNumber]
+
+-- Three terms exercise both signs and give a different odd-length check from the singleton.
+private theorem finite_fib_three : fibSum 3 = 77 / 39 := by
+  refine (alternating_sum_fib_sq_fib_div_fib_pow_four_sub (n := 3)).1.trans ?_
+  norm_num [Nat.fib, Function.iterate_succ_apply']
+
+private theorem finite_lucas_three : lucasSum 3 = 117 / 203 := by
+  refine (alternating_sum_fib_sq_fib_div_fib_pow_four_sub (n := 3)).2.trans ?_
+  norm_num [Nat.fib, Function.iterate_succ_apply', lucasNumber]
+
+end MetaMathlibExt.GelinCesaroFinite.Tests
