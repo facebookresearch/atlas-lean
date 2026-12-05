@@ -5,20 +5,18 @@ Gaussian bandit $\nu_\mu$ whose arm $i$ has law $\mathcal{N}(\mu_i, 1)$, the reg
 $R_n(\pi, \nu_\mu) \ge \tfrac{1}{27}\sqrt{(k-1)\,n}$. The proof combines the divergence decomposition on the
 canonical bandit model with the Bretagnolle–Huber inequality and the regret decomposition.
 
-## Expansion
-
-This node states a precise result. A good expansion adds a page for the pending prerequisite below and links it under the dependency sections.
-
-- Proof prerequisite: the Bretagnolle–Huber inequality $P(A) + Q(A^c) \ge \tfrac12 \exp(-\mathrm{KL}(P, Q))$.
-
 ## Depends on
 
 - [Stochastic k-armed bandits: canonical history law](stochastic-k-armed-bandits-canonical-history-law-and-regret.md)
 - [Regret of a bandit policy](canonical-bandit-model/regret.md)
+- [Policy for a stochastic bandit](canonical-bandit-model/policy.md)
+- [Stochastic k-armed bandit](canonical-bandit-model/stochastic-bandit.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
 ## Proof depends on
 
 - [Divergence decomposition for stochastic bandits](divergence-decomposition-for-stochastic-bandits.md)
+- [Bretagnolle–Huber inequality](../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/bretagnolle-huber-inequality.md)
 - [Regret decomposition for stochastic bandits](regret-decomposition-for-stochastic-bandits.md)
 - [Kullback–Leibler divergence between real Gaussians](../../../../InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence/kullback-leibler-divergence-between-real-gaussia/kl-div-gaussian-real.md)
 
