@@ -19,10 +19,10 @@ surjective since the point is a section over `Spec ℂ`, and injective since its
 
 public noncomputable section
 
-namespace WantedExt.AlgebraicGeometry.HermitianModels
+namespace MathlibExt.AlgebraicGeometry.ArithmeticModelHermitianMetrics
 
 open CategoryTheory _root_.AlgebraicGeometry Opposite
-open MathlibExt.AlgebraicGeometry ComplexAnalytification ArithmeticModelHermitianMetrics
+open MathlibExt.AlgebraicGeometry ComplexAnalytification
 open scoped AlgebraicGeometry
 
 private abbrev origin : Spec (.of ℂ) := Classical.choice inferInstance
@@ -62,11 +62,13 @@ private theorem scalarValue {Y : Over (Spec (.of ℂ))} (p : ComplexPoints Y.hom
   rw [htop] at hu
   exact hu
 
-/-- The residue dictionary of a scheme-valued complex point fixes every regular evaluation. -/
+/-- For a complex point `p` of a scheme `Y` over `ℂ`, with image `x`, the residue map induced by
+`p` identifies `κ(x)` with `ℂ`. It sends each structural scalar to itself and the residue of every
+regular section on a neighbourhood of `x` to its value at `p`. -/
 def complexPointDictionary (Y : Over (Spec (.of ℂ))) : PointDictionary Y where
   residue p := RingEquiv.ofBijective (residueValue p).hom
     ⟨(residueValue p).hom.injective, fun a ↦ ⟨_, scalarValue p a⟩⟩
   scalars := scalarValue
   regular _ _ _ _ := regularValue _ _ _ _
 
-end WantedExt.AlgebraicGeometry.HermitianModels
+end MathlibExt.AlgebraicGeometry.ArithmeticModelHermitianMetrics

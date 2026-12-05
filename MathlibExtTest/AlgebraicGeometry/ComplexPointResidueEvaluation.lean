@@ -13,7 +13,6 @@ import MathlibExt.AlgebraicGeometry.ComplexPointResidueEvaluation
 
 open CategoryTheory AlgebraicGeometry Opposite
 open MathlibExt.AlgebraicGeometry ComplexAnalytification ArithmeticModelHermitianMetrics
-open WantedExt.AlgebraicGeometry.HermitianModels
 open scoped AlgebraicGeometry
 
 variable {Y : Over (Spec (.of ℂ))} (p : ComplexPoints Y.hom)
