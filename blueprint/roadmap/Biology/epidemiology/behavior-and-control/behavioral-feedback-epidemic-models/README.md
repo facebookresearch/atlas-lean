@@ -10,7 +10,6 @@ Epidemic models in which contact and transmission rates respond endogenously to 
 - [Parameters of the activity-driven SIS epidemic](parameters.md)
 - [Degree-based mean-field map of the activity-driven SIS epidemic](dbmf-map.md)
 - [Threshold matrix of the activity-driven SIS epidemic](threshold-matrix.md)
-- [Spectral threshold for the activity-driven SIS DBMF map](dbmf-threshold.md)
 - [Is Solution](is-solution.md)
 - [Is Solution const iff](is-solution-const-iff.md)
 - [Has FDeriv Within At infected zero](has-fderiv-within-at-infected-zero.md)

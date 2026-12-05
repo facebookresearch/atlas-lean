@@ -38,6 +38,8 @@ Theorem 1 uses the paper's Definition 1 and Section 1:
 -/
 module
 
+public import MathlibExt.NumberTheory.DucciLengthCoprime
+
 public import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.DucciSequence
 public import MathlibExt.NumberTheory.DucciCoefficientReduction
@@ -48,18 +50,6 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.DucciWanted
-
-/-- **Theorem 1 (1)**: for even `n` and `m ≥ 2` with
-`gcd(n, m) = 1`, `L_m(n) = 1`.
-
-Source: Mark L. Lewis and Shannon M. Tefft, "The Maximum
-Length for Ducci Sequences on `ℤ_m^n` when `n` is Even",
-INTEGERS 26 (2026), Article A17, Theorem 1, part 1 (`integers-2026-A17-thm-1`). The
-hypothesis `m ≥ 2` is added: for `m = 1` the basic tuple
-is `0`, already in its cycle, so `L_1(n) = 0`. -/
-theorem_wanted ducciMaxLength_eq_one_of_coprime (m n : ℕ) [NeZero m] [NeZero n] (hn : Even n)
-    (hm : 2 ≤ m) (hnm : Nat.Coprime n m) :
-    ducciMaxLength m n = 1
 
 /-- **Theorem 1 (3)**: for even `n = p^k n₁` and
 `m = p^l m₁` with `p` prime, `k, l ≥ 1`,

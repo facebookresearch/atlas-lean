@@ -15,7 +15,6 @@
 ## Multigroup SIRGlobal Stability Wanted
 
 - [Guo–Li–Shuai theorem](exists-endemic-globally-stable.md)
-- [Two-group SIR contact thresholds](two-group-sir-contact-thresholds/README.md)
 
 ## School-contact threshold for the dominant growth rate of a two-group SIR outbreak
 

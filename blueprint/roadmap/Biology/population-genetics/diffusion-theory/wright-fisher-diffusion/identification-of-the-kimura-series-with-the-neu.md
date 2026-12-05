@@ -27,7 +27,9 @@ boundary-hitting-time interpretation is not asserted by this page alone.
 
 ## Proof depends on
 
-- [Polynomial spectrum](../wright-fisher-diffusion-with-mutation/spectral-structure-of-l-0-theta-on-polynomials.md)
+- [Gegenbauer eigenfunctions of the neutral generator without mutation](../wright-fisher-diffusion-with-mutation/gegenbauer-eigenfunctions-without-mutation.md)
+- [Moment duality with Kingman's coalescent](generator-pow.md)
+- [Mutation generator without mutation is the neutral generator](../wright-fisher-diffusion-with-mutation/mutation-generator-zero-zero.md)
 - [Linear Wright–Fisher semigroup](../wright-fisher-semigroup-and-moment-duality/wf-semigroup.md)
 - [Polynomial semigroup derivative](../wright-fisher-semigroup-and-moment-duality/has-deriv-at-wf-semigroup-to-continuous.md)
 - [Strong continuity at time zero](../wright-fisher-semigroup-and-moment-duality/tendsto-wf-semigroup-nhds-ge-zero.md)
