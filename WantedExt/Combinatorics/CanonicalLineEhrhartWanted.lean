@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.CanonicalLineModelRootAsymptotic
 public import MathlibExt.Combinatorics.Enumerative.OrdinaryEhrhartCount
 public import WantedExt.Combinatorics.WeightedProjectiveSimplexIDPWanted
 import Mathlib
+public import MathlibExt.Combinatorics.CanonicalLineEhrhartClspanSubsetClspanPBasisZero
 
 namespace MetaMathlibExt
 
@@ -347,19 +348,6 @@ public theorem_wanted cl_parameter_bounded_by_pBasis_root (f : Polynomial ℂ) (
       (pBasis d 0).IsRoot (-(1 / 2 : ℝ) + (β : ℂ) * Complex.I) ∧
         c ≤ 1 / 4 + β ^ 2
 
-/-- **CL-span.** The CL-span of a complex polynomial $f$ is the convex hull, in $\mathbb{C}$
-viewed as a real vector space, of the set of roots of $f$ lying on the canonical line, the line
-of complex numbers with real part $-1/2$. Here the zero polynomial is regarded as having no
-roots, so its CL-span is empty.
-
-When nonempty, the CL-span is an interval of the canonical line.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Section 2 (definition of `clspan`).
--/
-public def clspan (f : Polynomial ℂ) : Set ℂ :=
-  convexHull ℝ {z | z ∈ f.roots ∧ z ∈ canonicalLine}
-
 /-- The zero polynomial has empty CL-span (its root multiset is empty).
 Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
 INTEGERS 25 (2025), Article A68, Section 2 (definition of `clspan`).
@@ -416,16 +404,6 @@ public theorem_wanted pBasis_canonicalLine_properties (d j : ℕ) (hd : 0 < d) (
           ((t : ℂ) * Complex.I - 1 / 2 + ((d - j : ℕ) : ℂ) - (i : ℂ)) =
         (r : ℂ) * Complex.I ^ (d - 2 * j + 1)) ∧
     (0 < j → clspan (pBasis d j) ⊆ clspan (pBasis d (j - 1)))
-
-/-- **CL-span bound for SNN CL-polynomials.** Let $f$ be a complex polynomial of degree $d$ that
-is both a CL-polynomial and an SNN polynomial. Then the CL-span of $f$ is contained in the
-CL-span of the symmetric basis polynomial $p^d_0$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Theorem 4.
--/
-public theorem_wanted clspan_subset_clspan_pBasis_zero (f : Polynomial ℂ) (hcl : IsCL f)
-    (hsnn : IsSNN f) : clspan f ⊆ clspan (pBasis f.natDegree 0)
 
 /-- **Ehrhart CL-spans of reflexive polytopes in dimension at most 9.** Let $d \le 9$, let
 $P \subseteq \mathbb{R}^d$ be the convex hull of a finite set of integer points, and suppose
