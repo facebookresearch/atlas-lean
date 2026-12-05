@@ -31,26 +31,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Different parts in a residue class and partitions of nonnegative rank.** Let $m$, $r$ and
-$n$ be natural numbers with $r < m$, and for $k \ge 0$ let $a_{r,m}(k)$ be the sum, over all
-partitions of $k$, of the different parts congruent to $r$ modulo $m$, each counted once per
-partition whatever its multiplicity. Let $N(k)$ be the number of partitions of $k$ whose Dyson
-rank (largest part minus number of parts) is nonnegative. Then
-$$\sum_{j \ge 0,\ j(3j+1)/2 \le n} (-1)^j a_{r,m}(n - j(3j+1)/2)
-= \sum_{j \ge 0,\ mj + r \le n} (mj + r)\, N(n - mj - r).$$
-
-Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
-Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
-Article A15, Theorem 8 (i) (`integers-2024-A15-thm-8`). -/
-public theorem_wanted sumDistinctPartsModEq_pentagonal_eq_nonnegRank (m r n : ℕ)
-    (hrm : r < m) :
-    ∑ j ∈ (Finset.range (n + 1)).filter (fun j => j * (3 * j + 1) / 2 ≤ n),
-        (-1 : ℤ) ^ j * (sumDistinctPartsModEq m r (n - j * (3 * j + 1) / 2) : ℤ)
-      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j + r ≤ n),
-          ((m * j + r : ℕ) : ℤ) *
-            ((Finset.univ.filter fun μ : Nat.Partition (n - (m * j + r)) =>
-              0 ≤ dysonRank μ).card : ℤ)
-
 /-- **Pentagonal sum of $s_m$ and nonnegative rank.** Let $m \ge 1$ and $n$ be natural numbers.
 Write $s_m(k)$ for the sum of the different parts that appear at least $m$ times in partitions
 of $k$, and $N(k)$ for the number of partitions of $k$ with nonnegative Dyson rank. Then
