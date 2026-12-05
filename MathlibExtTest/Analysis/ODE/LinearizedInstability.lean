@@ -29,8 +29,8 @@ namespace MathlibExtTest.Analysis.ODE.LinearizedInstability
 
 open MathlibExt.Analysis.ODE.LinearizedInstability
 
-/-- A linear field `v ↦ A v` meets the smoothness and derivative hypotheses at the origin. -/
-theorem linear_hyps {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℝ) :
+-- A linear field `v ↦ A v` meets the smoothness and derivative hypotheses at the origin.
+private theorem linear_hyps {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℝ) :
     (fun v : ι → ℝ => A *ᵥ v) 0 = 0 ∧ ContDiff ℝ 1 (fun v : ι → ℝ => A *ᵥ v) ∧
       HasFDerivAt (fun v : ι → ℝ => A *ᵥ v)
         (LinearMap.toContinuousLinearMap (Matrix.toLin' A)) 0 := by
@@ -43,11 +43,11 @@ theorem linear_hyps {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι
   · rw [hlin]
     exact (LinearMap.toContinuousLinearMap (Matrix.toLin' A)).hasFDerivAt
 
-/-- The Jacobian `diag(1, -1)` of the saddle. -/
-noncomputable def saddle : Matrix (Fin 2) (Fin 2) ℝ := diagonal ![1, -1]
+-- The Jacobian `diag(1, -1)` of the saddle.
+private noncomputable def saddle : Matrix (Fin 2) (Fin 2) ℝ := diagonal ![1, -1]
 
 -- Its eigenvalue `1` has positive real part.
-theorem one_mem_spectrum_saddle : (1 : ℂ) ∈ spectrum ℂ (saddle.map (algebraMap ℝ ℂ)) := by
+private theorem one_mem_spectrum_saddle : (1 : ℂ) ∈ spectrum ℂ (saddle.map (algebraMap ℝ ℂ)) := by
   rw [saddle, diagonal_map (map_zero _), spectrum_diagonal]
   exact ⟨0, by simp⟩
 
@@ -58,11 +58,11 @@ example : ∃ ε > 0, ∀ δ > 0, ∃ x₀ : Fin 2 → ℝ, ‖x₀ - 0‖ < δ 
   obtain ⟨h0, hC, hD⟩ := linear_hyps saddle
   exact exists_unstable_of_hasFDerivAt h0 hC hD ⟨1, one_mem_spectrum_saddle, by norm_num⟩
 
-/-- The Jacobian of the unstable focus `x' = x - y`, `y' = x + y`. -/
-def focus : Matrix (Fin 2) (Fin 2) ℝ := !![1, -1; 1, 1]
+-- The Jacobian of the unstable focus `x' = x - y`, `y' = x + y`.
+private def focus : Matrix (Fin 2) (Fin 2) ℝ := !![1, -1; 1, 1]
 
 -- Its eigenvalue `1 + i` is not real and has positive real part.
-theorem one_add_I_mem_spectrum_focus :
+private theorem one_add_I_mem_spectrum_focus :
     1 + Complex.I ∈ spectrum ℂ (focus.map (algebraMap ℝ ℂ)) := by
   have hdet : (algebraMap ℂ (Matrix (Fin 2) (Fin 2) ℂ) (1 + Complex.I) -
       focus.map (algebraMap ℝ ℂ)).det = 0 := by
@@ -79,15 +79,15 @@ example : ∃ ε > 0, ∀ δ > 0, ∃ x₀ : Fin 2 → ℝ, ‖x₀ - 0‖ < δ 
   exact exists_unstable_of_hasFDerivAt h0 hC hD
     ⟨1 + Complex.I, one_add_I_mem_spectrum_focus, by norm_num⟩
 
-/-- The nonlinear scalar field `x' = x - x³`, on `ℝ^(Fin 1)`. -/
-noncomputable def cubic : (Fin 1 → ℝ) → Fin 1 → ℝ := fun v _ => v 0 - v 0 ^ 3
+-- The nonlinear scalar field `x' = x - x³`, on `ℝ^(Fin 1)`.
+private noncomputable def cubic : (Fin 1 → ℝ) → Fin 1 → ℝ := fun v _ => v 0 - v 0 ^ 3
 
-theorem cubic_contDiff : ContDiff ℝ 1 cubic := by
+private theorem cubic_contDiff : ContDiff ℝ 1 cubic := by
   unfold cubic
   fun_prop
 
 -- Its Jacobian at the origin is the `1 × 1` matrix `1`.
-theorem cubic_hasFDerivAt :
+private theorem cubic_hasFDerivAt :
     HasFDerivAt cubic (LinearMap.toContinuousLinearMap (Matrix.toLin' !![(1 : ℝ)])) 0 := by
   rw [hasFDerivAt_pi']
   intro i
@@ -105,7 +105,8 @@ theorem cubic_hasFDerivAt :
   ext v
   simp [Matrix.toLin'_apply, Matrix.vecHead]
 
-theorem one_mem_spectrum_one : (1 : ℂ) ∈ spectrum ℂ ((!![(1 : ℝ)]).map (algebraMap ℝ ℂ)) := by
+private theorem one_mem_spectrum_one :
+    (1 : ℂ) ∈ spectrum ℂ ((!![(1 : ℝ)]).map (algebraMap ℝ ℂ)) := by
   have h1 : (!![(1 : ℝ)]).map (algebraMap ℝ ℂ) = 1 := by
     ext i j
     fin_cases i

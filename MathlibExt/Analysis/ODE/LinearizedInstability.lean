@@ -12,6 +12,7 @@ public import MathlibExt.Analysis.ODE.LinearizedStabilityExistence
 public import MathlibExt.Analysis.ODE.LocalLyapunovCriteria
 public import MathlibExt.Analysis.ODE.MaximalSolution
 public import MathlibExt.LinearAlgebra.Matrix.SylvesterEquation
+import MathlibExt.LinearAlgebra.Matrix.DotProductNorm
 public import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.FDeriv.Pi
@@ -42,12 +43,12 @@ equilibrium is unstable when `R₀ > 1`.
 
 ## Implementation notes
 
-The proof uses an indefinite quadratic Chetaev function and needs no splitting of `ℝⁿ` into
-invariant subspaces. Let `μ` be an eigenvalue of `A` with `Re μ > 0`, and choose `γ ∈ (0, Re μ)`
-different from every `(Re λ + Re λ') / 2` with `λ, λ'` eigenvalues of `A` (a finite set). Then no
-two eigenvalues of `B = A - γ` add up to `0`, so `Bᵀ P + P B = 1` has a symmetric solution `P`
-(`Matrix.exists_transpose_mul_add_mul_eq`), and since `μ - γ` is an eigenvalue of `B` with positive
-real part, `vᵀ P v > 0` for some `v` (`Matrix.exists_dotProduct_mulVec_pos`). For
+The proof shifts `A`, solves a Lyapunov equation for an indefinite quadratic form and applies
+Lyapunov's instability criterion. Let `μ` be an eigenvalue of `A` with `Re μ > 0`, and choose
+`γ ∈ (0, Re μ)` different from every `(Re λ + Re λ') / 2` with `λ, λ'` eigenvalues of `A` (a finite
+set). Then no two eigenvalues of `B = A - γ` add up to `0`, so `Bᵀ P + P B = 1` has a symmetric
+solution `P` (`Matrix.exists_transpose_mul_add_mul_eq`), and since `μ - γ` is an eigenvalue of `B`
+with positive real part, `vᵀ P v > 0` for some `v` (`Matrix.exists_dotProduct_mulVec_pos`). For
 `V(x) = (x - x⋆)ᵀ P (x - x⋆)` the derivative along the field is
 `|x - x⋆|² + 2 γ V(x) + 2 (P (x - x⋆))ᵀ r(x)`, where `r(x) = f(x) - A (x - x⋆)` is `o(|x - x⋆|)`, so
 it is at least `2 γ V(x)` near `x⋆`; and `V(x⋆ + s v) > 0` for every `s > 0`. The instability part
@@ -57,11 +58,12 @@ solution of a globally Lipschitz field that agrees with `f` near `x⋆`
 (`MathlibExt.Analysis.ODE.LinearizedStability.exists_lipschitzWith_eqOn_closedBall`,
 `MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz`), which
 agrees with it on `[0, T]` (`ODE_solution_unique_of_mem_Icc_right`) and has two-sided derivatives
-there.
+there. The dot product is compared with the sup norm by
+`Matrix.abs_dotProduct_le_card_mul_norm_mul_norm`.
 
-The private lemmas `abs_dotProduct_le` and `norm_sq_le_dotProduct_self` compare the dot product
-with the sup norm, `contDiff_quadratic` and `fderiv_quadratic` give the smoothness and the
-derivative of `V`, and `exists_shift` chooses `γ`.
+The private lemma `norm_sq_le_dotProduct_self` bounds the squared sup norm by the dot product,
+`contDiff_quadratic` and `fderiv_quadratic` give the smoothness and the derivative of `V`, and
+`exists_shift` chooses `γ`.
 
 ## References
 
@@ -77,18 +79,6 @@ namespace MathlibExt.Analysis.ODE.LinearizedInstability
 section Lemmas
 
 variable {ι : Type*} [Fintype ι]
-
-private theorem abs_dotProduct_le (u w : ι → ℝ) :
-    |u ⬝ᵥ w| ≤ Fintype.card ι * (‖u‖ * ‖w‖) := by
-  calc |u ⬝ᵥ w| = |∑ i, u i * w i| := rfl
-    _ ≤ ∑ i, |u i * w i| := Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ _i : ι, ‖u‖ * ‖w‖ := by
-        gcongr with i
-        have hu : |u i| ≤ ‖u‖ := by simpa [Real.norm_eq_abs] using norm_le_pi_norm u i
-        have hw : |w i| ≤ ‖w‖ := by simpa [Real.norm_eq_abs] using norm_le_pi_norm w i
-        rw [abs_mul]
-        exact mul_le_mul hu hw (abs_nonneg _) (norm_nonneg _)
-    _ = Fintype.card ι * (‖u‖ * ‖w‖) := by simp
 
 private theorem norm_sq_le_dotProduct_self (w : ι → ℝ) : ‖w‖ ^ 2 ≤ w ⬝ᵥ w := by
   have hnn : 0 ≤ w ⬝ᵥ w := Finset.sum_nonneg fun i _ => mul_self_nonneg (w i)
@@ -132,8 +122,8 @@ private theorem fderiv_quadratic {P : Matrix ι ι ℝ} (hP : Pᵀ = P) (xstar x
     exact (h3.congr_of_eventuallyEq (Eventually.of_forall hexp)).congr_deriv (by norm_num)
   exact h1.unique h2
 
-/-- A shift `γ ∈ (0, Re μ)` such that no two eigenvalues of `A - γ` add up to `0` and `A - γ`
-keeps an eigenvalue with positive real part. -/
+-- A shift `γ ∈ (0, Re μ)` such that no two eigenvalues of `A - γ` add up to `0` and `A - γ`
+-- keeps an eigenvalue with positive real part.
 private theorem exists_shift [DecidableEq ι] {A : Matrix ι ι ℝ} {μ : ℂ}
     (hμ : μ ∈ spectrum ℂ (A.map (algebraMap ℝ ℂ))) (hμre : 0 < μ.re) :
     ∃ γ : ℝ, 0 < γ ∧
@@ -175,12 +165,8 @@ reaches distance `≥ ε` from `x⋆`. Quantifying over finite segments (rather 
 solutions on all of `[0, ∞)`) keeps the statement non-vacuous when solutions blow up in
 finite time.
 
-Source: H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall (2002), §4.3, Theorem 4.7,
-instability half. The proof is derived here: for a shift `γ ∈ (0, Re μ)` chosen so that no two
-eigenvalues of `A - γ` add up to `0`, the Lyapunov equation `(A - γ)ᵀ P + P (A - γ) = 1` has a
-symmetric solution `P`, the quadratic form `(x - x⋆)ᵀ P (x - x⋆)` takes positive values arbitrarily
-close to `x⋆` and grows at least at the rate `2 γ` along solutions near `x⋆`, and Chetaev's
-instability argument applies. -/
+Source: H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall (2002), §4.3, Theorem 4.7 (the
+instability half). -/
 theorem exists_unstable_of_hasFDerivAt {ι : Type*} [Fintype ι] [DecidableEq ι]
     {f : (ι → ℝ) → ι → ℝ} {xstar : ι → ℝ} {A : Matrix ι ι ℝ} (hf : f xstar = 0)
     (hfC1 : ContDiff ℝ 1 f)
@@ -234,8 +220,9 @@ theorem exists_unstable_of_hasFDerivAt {ι : Type*} [Fintype ι] [DecidableEq ι
       rw [← dotProduct_transpose_mul_add_mul_mulVec hP, hBP, one_mulVec]
     have hVw : w ⬝ᵥ (P *ᵥ w) = (P *ᵥ w) ⬝ᵥ w := dotProduct_comm _ _
     have hrb : |(P *ᵥ w) ⬝ᵥ r| ≤ n * Kp * η * ‖w‖ ^ 2 := by
-      calc |(P *ᵥ w) ⬝ᵥ r| ≤ n * (‖P *ᵥ w‖ * ‖r‖) := abs_dotProduct_le _ _
-        _ ≤ n * ((Kp * ‖w‖) * (η * ‖w‖)) := by
+      calc |(P *ᵥ w) ⬝ᵥ r| ≤ n * ‖P *ᵥ w‖ * ‖r‖ :=
+            abs_dotProduct_le_card_mul_norm_mul_norm _ _
+        _ ≤ n * (Kp * ‖w‖) * (η * ‖w‖) := by
             gcongr
             · exact hPw w
             · exact hrem y hyr

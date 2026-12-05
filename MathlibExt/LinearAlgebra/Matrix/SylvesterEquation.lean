@@ -30,7 +30,8 @@ has an eigenvalue with positive real part, the quadratic form `v ↦ vᵀ P v` t
 * `Matrix.aeval_mul_eq_mul_aeval`: if `B X = X C`, then `p(B) X = X p(C)` for every polynomial `p`.
 * `Matrix.eq_zero_of_mul_eq_mul_of_disjoint`: Sylvester's theorem, for real matrices whose
   complexifications have disjoint spectra.
-* `Matrix.exists_mul_sub_mul_eq_of_disjoint`: the Sylvester equation `B X - X C = D` is solvable.
+* `Matrix.exists_mul_sub_mul_eq_of_disjoint`: if the complexifications of `B` and `C` have disjoint
+  spectra, the Sylvester equation `B X - X C = D` is solvable for every `D`.
 * `Matrix.exists_transpose_mul_add_mul_eq`: the Lyapunov equation `Mᵀ P + P M = D` has a symmetric
   solution when no two complex eigenvalues of `M` add up to `0` and `D` is symmetric.
 * `Matrix.exists_dotProduct_mulVec_pos`: if `P` is symmetric, `Mᵀ P + P M = 1` and `M` has a
@@ -49,8 +50,14 @@ endomorphism of a finite-dimensional space is surjective, and averaging a soluti
 equation with its transpose gives a symmetric one. For the positivity, if `w = u + i v` is a complex
 eigenvector of `M` for an eigenvalue `a + i b`, then `uᵀ u + vᵀ v = 2 a (uᵀ P u + vᵀ P v)`.
 
-The statement that `B X = X C` has only the solution `X = 0` when `B` and `C` have no common
-eigenvalue is Sylvester's classical theorem; the proofs in this file are derived here.
+Sylvester stated that `p x = x q` has a nonzero solution exactly when the matrices `p` and `q`
+share a latent root; the proofs in this file are derived here.
+
+## References
+
+* J. J. Sylvester, "Sur l'équation en matrices px = xq", C. R. Acad. Sci. Paris 99 (1884), 67–71
+  and 115–116; numbering of *The Collected Mathematical Papers of James Joseph Sylvester*, vol. IV,
+  Cambridge University Press (1912), paper 25, pp. 176–180 (the version read).
 -/
 
 @[expose] public section
@@ -62,7 +69,9 @@ namespace Matrix
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **Polynomials preserve intertwining.** If `B X = X C` for square matrices over a commutative
-ring, then `p(B) X = X p(C)` for every polynomial `p`. -/
+ring, then `p(B) X = X p(C)` for every polynomial `p`.
+
+Source: derived here, by induction on the polynomial. -/
 theorem aeval_mul_eq_mul_aeval {R : Type*} [CommRing R] {B C X : Matrix ι ι R}
     (h : B * X = X * C) (p : R[X]) : aeval B p * X = X * aeval C p := by
   have hpow (n : ℕ) : B ^ n * X = X * C ^ n := by
@@ -78,8 +87,11 @@ theorem aeval_mul_eq_mul_aeval {R : Type*} [CommRing R] {B C X : Matrix ι ι R}
 /-- **Sylvester's theorem.** Let `B` and `C` be real square matrices whose complexifications have
 no common eigenvalue. If `B X = X C`, then `X = 0`.
 
-Source: Sylvester's classical theorem; the proof is derived here from the Cayley–Hamilton theorem
-and the spectral mapping theorem over the complex numbers. -/
+Source: J. J. Sylvester, "Sur l'équation en matrices px = xq", C. R. Acad. Sci. Paris 99 (1884),
+67–71 and 115–116; numbering of *The Collected Mathematical Papers of James Joseph Sylvester*,
+vol. IV, Cambridge University Press (1912), paper 25 (the version read), p. 177: `p x = x q` has a
+nonzero solution exactly when `p` and `q` share a latent root. The proof here is derived from the
+Cayley–Hamilton theorem and the spectral mapping theorem over the complex numbers. -/
 theorem eq_zero_of_mul_eq_mul_of_disjoint {B C X : Matrix ι ι ℝ}
     (hBC : Disjoint (spectrum ℂ (B.map (algebraMap ℝ ℂ))) (spectrum ℂ (C.map (algebraMap ℝ ℂ))))
     (h : B * X = X * C) : X = 0 := by
@@ -133,8 +145,9 @@ theorem exists_mul_sub_mul_eq_of_disjoint {B C : Matrix ι ι ℝ}
 complex eigenvalues of `M` (equal or not) add up to `0`. Then for every symmetric `D` there is a
 symmetric `P` with `Mᵀ P + P M = D`.
 
-Source: derived here from the Sylvester equation (`exists_mul_sub_mul_eq_of_disjoint`) with
-`B = Mᵀ` and `C = -M`, averaging the solution with its transpose. -/
+Source: derived here from Sylvester's theorem, through the Sylvester equation
+(`exists_mul_sub_mul_eq_of_disjoint`) with `B = Mᵀ` and `C = -M`, averaging the solution with its
+transpose. -/
 theorem exists_transpose_mul_add_mul_eq {M : Matrix ι ι ℝ}
     (hM : ∀ μ ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)), ∀ ν ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)),
       μ + ν ≠ 0)
