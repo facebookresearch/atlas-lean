@@ -95,6 +95,23 @@ theorem moralGraph_adj {A : Set (Fin n)} {i j : Fin n} :
       i ≠ j ∧ i ∈ A ∧ j ∈ A ∧ (b.Adj i j ∨ ∃ c ∈ A, b.Edge i c ∧ b.Edge j c) :=
   Iff.rfl
 
+/-- If each entry of `l` at an index `i` with `k ≤ i < m` is `r`-related to
+the next entry, then `l[k]` reaches `l[m]` by `Relation.ReflTransGen r`, for any
+`k ≤ m < l.length`. -/
+private theorem reflTransGen_getElem_of_le {β : Type*} {r : β → β → Prop} {l : List β}
+    {k m : ℕ} (hch : ∀ (i : ℕ) (h : i + 1 < l.length), k ≤ i → i < m → r l[i] l[i + 1])
+    (hkm : k ≤ m) (hm : m < l.length) :
+    Relation.ReflTransGen r l[k] l[m] := by
+  have key := Nat.rel_of_forall_rel_succ_of_le_of_le (Relation.ReflTransGen r)
+    (f := fun i => l[min i m]'(by omega)) (a := k) (fun i hki => by
+      rcases Nat.lt_or_ge i m with him | hmi
+      · simpa [Nat.min_eq_left him.le, Nat.min_eq_left (Nat.succ_le_of_lt him)] using
+          Relation.ReflTransGen.single (hch i (by omega) hki him)
+      · simpa [Nat.min_eq_right hmi, Nat.min_eq_right (Nat.le_succ_of_le hmi)] using
+          Relation.ReflTransGen.refl)
+    le_rfl hkm
+  simpa [Nat.min_eq_left hkm] using key
+
 /-- **Every vertex of an open path lies in the ancestral closure** (Evans
 Prop 5.1): if `p` is a path from `x` to `y` not blocked by `Z`, every vertex
 of `p` is an ancestor of `{x, y} ∪ Z`. -/
@@ -134,74 +151,12 @@ theorem mem_ancestorsOf_of_isPath_not_blocked {x y : Fin n} {Z : Set (Fin n)}
     by_contra hc
     push Not at hc
     exact hnA ⟨e1, e2, hc⟩
-  have hright : ∀ (d k : ℕ) (hk : k < p.length) (hlt : k + d < p.length)
-      (hall : ∀ (j : ℕ) (hj1 : k ≤ j) (hj2 : j + 1 < p.length)
-        (hj3 : j < k + d), b.Edge p[j] p[j + 1]),
-      Relation.ReflTransGen b.Edge p[k] p[k + d] := by
-    intro d
-    induction d with
-    | zero =>
-        intro k hk hlt hall
-        simpa using
-          (Relation.ReflTransGen.refl : Relation.ReflTransGen b.Edge p[k] p[k])
-    | succ d ih =>
-        intro k hk hlt hall
-        have hmem1 : k + 1 < p.length := by omega
-        have e0 : b.Edge p[k] p[k + 1] := hall k le_rfl hmem1 (by omega)
-        have h1 : Relation.ReflTransGen b.Edge p[k + 1] p[k + (d + 1)] := by
-          have hmem : k + 1 + d < p.length := by omega
-          have hall' : ∀ (j : ℕ) (hj1 : k + 1 ≤ j) (hj2 : j + 1 < p.length)
-              (hj3 : j < k + 1 + d), b.Edge p[j] p[j + 1] := by
-            intro j hj1 hjlt hj2
-            exact hall j (by omega) hjlt (by omega)
-          have h := ih (k + 1) hmem1 hmem hall'
-          have hcongr : p[k + 1 + d] = p[k + (d + 1)] := by congr 1; omega
-          rwa [hcongr] at h
-        exact Relation.ReflTransGen.head e0 h1
-  have hleft : ∀ (d k : ℕ) (hk : k < p.length) (hle : d ≤ k)
-      (hkd : k - d < p.length)
-      (hall : ∀ (j : ℕ) (hj1 : k - d ≤ j) (hj2 : j < k)
-        (hj3 : j + 1 < p.length), b.Edge p[j + 1] p[j]),
-      Relation.ReflTransGen b.Edge p[k] p[k - d] := by
-    intro d
-    induction d with
-    | zero =>
-        intro k hk hle hkd hall
-        simpa using
-          (Relation.ReflTransGen.refl : Relation.ReflTransGen b.Edge p[k] p[k])
-    | succ d ih =>
-        intro k hk hle hkd hall
-        have hkm1 : k - 1 < p.length := by omega
-        have e0 : b.Edge p[k] p[k - 1] := by
-          have h1 : k - (d + 1) ≤ k - 1 := by omega
-          have h2 : k - 1 < k := by omega
-          have h := hall (k - 1) h1 h2 (by omega)
-          have hcongr : p[k - 1 + 1] = p[k] := by congr 1; omega
-          rwa [hcongr] at h
-        have h1 : Relation.ReflTransGen b.Edge p[k - 1] p[k - (d + 1)] := by
-          have hle' : d ≤ k - 1 := by omega
-          have hkd' : k - 1 - d < p.length := by omega
-          have hall' : ∀ (j : ℕ) (hj1 : k - 1 - d ≤ j) (hj2 : j < k - 1)
-              (hj3 : j + 1 < p.length), b.Edge p[j + 1] p[j] := by
-            intro j hj1 hj2 hjlt
-            exact hall j (by omega) (by omega) hjlt
-          have h := ih (k - 1) hkm1 hle' hkd' hall'
-          have hcongr : p[k - 1 - d] = p[k - (d + 1)] := by congr 1; omega
-          rwa [hcongr] at h
-        exact Relation.ReflTransGen.head e0 h1
   by_cases hall_right : ∀ (j : ℕ) (hj1 : k ≤ j) (hj2 : j + 1 < p.length),
       b.Edge p[j] p[j + 1]
   · have hlastlt : p.length - 1 < p.length := by omega
-    have hRTC : Relation.ReflTransGen b.Edge p[k] p[p.length - 1] := by
-      have hlen : k + (p.length - 1 - k) = p.length - 1 := by omega
-      have hkd : k + (p.length - 1 - k) < p.length := by omega
-      have hall' : ∀ (j : ℕ) (hj1 : k ≤ j) (hj2 : j + 1 < p.length)
-          (hj3 : j < k + (p.length - 1 - k)), b.Edge p[j] p[j + 1] := by
-        intro j hj1 hjlt hj2
-        exact hall_right j hj1 hjlt
-      have h := hright (p.length - 1 - k) k hk hkd hall'
-      have hcongr : p[k + (p.length - 1 - k)] = p[p.length - 1] := by congr 1
-      rwa [hcongr] at h
+    have hRTC : Relation.ReflTransGen b.Edge p[k] p[p.length - 1] :=
+      reflTransGen_getElem_of_le (fun j hj hkj _ => hall_right j hkj hj) (by omega)
+        hlastlt
     refine ⟨y, Or.inl (by simp), ?_⟩
     rw [← hy]
     exact hRTC
@@ -219,16 +174,8 @@ theorem mem_ancestorsOf_of_isPath_not_blocked {x y : Fin n} {Z : Set (Fin n)}
       by_contra hc
       have hle : Nat.find hexR ≤ j' := Nat.find_min' hexR ⟨hj'lt, hj'1, hc⟩
       omega
-    have hRTCkj : Relation.ReflTransGen b.Edge p[k] p[Nat.find hexR] := by
-      have hlen : k + (Nat.find hexR - k) = Nat.find hexR := by omega
-      have hkd : k + (Nat.find hexR - k) < p.length := by omega
-      have hall' : ∀ (j : ℕ) (hj1 : k ≤ j) (hj2 : j + 1 < p.length)
-          (hj3 : j < k + (Nat.find hexR - k)), b.Edge p[j] p[j + 1] := by
-        intro j hj1 hjlt hj2
-        exact hmin j hjlt hj1 (by omega)
-      have h := hright (Nat.find hexR - k) k hk hkd hall'
-      have hcongr : p[k + (Nat.find hexR - k)] = p[Nat.find hexR] := by congr 1
-      rwa [hcongr] at h
+    have hRTCkj : Relation.ReflTransGen b.Edge p[k] p[Nat.find hexR] :=
+      reflTransGen_getElem_of_le hmin hkj (by omega)
     have hadjfind : b.Edge p[Nat.find hexR + 1] p[Nat.find hexR] := by
       have h := hadj (Nat.find hexR) hjlt
       simp only [BayesNet.Adj] at h
@@ -248,16 +195,9 @@ theorem mem_ancestorsOf_of_isPath_not_blocked {x y : Fin n} {Z : Set (Fin n)}
       have hsk : Nat.find hexS ≤ k :=
         hSmin k (fun j h1 h2 _ => absurd h2 (by omega))
       have hfindSlt : Nat.find hexS < p.length := by omega
-      have hRTC : Relation.ReflTransGen b.Edge p[k] p[Nat.find hexS] := by
-        have hlen : k - (k - Nat.find hexS) = Nat.find hexS := by omega
-        have hkd : k - (k - Nat.find hexS) < p.length := by omega
-        have hall' : ∀ (j : ℕ) (hj1 : k - (k - Nat.find hexS) ≤ j)
-            (hj2 : j < k) (hj3 : j + 1 < p.length), b.Edge p[j + 1] p[j] := by
-          intro j hj1 hj2 hjlt
-          exact hSspec j (by omega) hj2 hjlt
-        have h := hleft (k - Nat.find hexS) k hk (by omega) hkd hall'
-        have hcongr : p[k - (k - Nat.find hexS)] = p[Nat.find hexS] := by congr 1
-        rwa [hcongr] at h
+      have hRTC : Relation.ReflTransGen b.Edge p[k] p[Nat.find hexS] :=
+        Relation.reflTransGen_swap.mp (reflTransGen_getElem_of_le
+          (r := Function.swap b.Edge) (fun j hj h1 h2 => hSspec j h1 h2 hj) hsk hk)
       have hklen : k + 1 < p.length := by omega
       rcases Nat.eq_zero_or_pos (Nat.find hexS) with ht0 | htpos
       · have hcongr : p[Nat.find hexS] = p[0] := by congr 1
@@ -629,22 +569,7 @@ private theorem reflTransGen_of_mem_edgeChain {α : Type*} {n : ℕ} (b : BayesN
   subst hs
   obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hw
   have hch := List.isChain_iff_getElem.mp hchain
-  have key : ∀ (d k : ℕ) (hk : k < D.length) (_ : k + d = D.length - 1),
-      Relation.ReflTransGen b.Edge D[k] D[D.length - 1] := by
-    intro d
-    induction d with
-    | zero =>
-        intro k hk hd
-        have hkk : k = D.length - 1 := by omega
-        subst hkk
-        exact Relation.ReflTransGen.refl
-    | succ d ih =>
-        intro k hk hd
-        have e0 : b.Edge D[k] D[k + 1] := hch k (by omega)
-        have h1 : Relation.ReflTransGen b.Edge D[k + 1] D[D.length - 1] :=
-          ih (k + 1) (by omega) (by omega)
-        exact Relation.ReflTransGen.head e0 h1
-  exact key (D.length - 1 - k) k hk (by omega)
+  exact reflTransGen_getElem_of_le (fun i h _ _ => hch i h) (by omega) (by omega)
 
 /-- A directed chain avoiding `Z` has no blocked triples. -/
 private theorem blockedCount_of_edgeChain {α : Type*} {n : ℕ} (b : BayesNet α n)
