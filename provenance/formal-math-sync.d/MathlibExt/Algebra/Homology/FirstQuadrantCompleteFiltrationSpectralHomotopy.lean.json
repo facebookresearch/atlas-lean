@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/FirstQuadrantCompleteFiltrationSpectralHomotopy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9ed9d7ae7f1e639728c10728d6640a44cc963e22bcd99423c4e1668d29b6f35b", "rationale": "Preserves the original homotopy-invariance statements and functors for complete-filtration triangulated and abelian spectral objects, using the actual native interval maps and partialTotalSpectralObject. All endpoint and connecting maps, original preadditive or abelian hypotheses, independent universes, author and license notices, and options are retained.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "683833d168c4b79899198b0ab82714af7cb780403a6a7a586270cdef08a1fcd1"}
+  ]
+}
