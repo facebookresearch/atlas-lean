@@ -73,7 +73,7 @@ fiber weights vanish without removing that type as a possible false report.
 * Vincent Conitzer and Tuomas Sandholm, "Automated Mechanism Design: Complexity Results Stemming
   from the Single-Agent Setting", ICEC 2003, §5 Theorem 2 and §7 Theorem 5; §§2–3 for the model.
 * Noam Nisan, "Introduction to Mechanism Design (for Computer Scientists)", Chapter 9 of
-  *Algorithmic Game Theory*, Cambridge University Press, 2007, §9.3.3 Definition 9.15 (DSIC),
+  *Algorithmic Game Theory*, Cambridge University Press, 2007, §9.3.2 Definition 9.15 (DSIC),
   §9.6 Definitions 9.40–9.43 (Bayesian truthfulness), and §9.7.2 (independent private values).
 -/
 
