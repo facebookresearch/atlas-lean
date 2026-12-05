@@ -62,9 +62,9 @@ namespace MetaMathlibExt.Matrix
 variable {ι : Type*} [Fintype ι] {W : Matrix ι ι ℝ}
 
 omit [Fintype ι] in
-/-- **Irreducible support passes to the transpose.** Let `W` be a square matrix over a ring whose
-off-diagonal support is strongly connected. Then the off-diagonal support of its transpose `Wᵀ`
-is strongly connected.
+/-- **Irreducible support passes to the transpose.** Let `A` be a square matrix, with entries in
+any type with a zero, whose off-diagonal support is strongly connected. Then the off-diagonal
+support of its transpose `Aᵀ` is strongly connected.
 
 Source: derived here (reverse every path). -/
 theorem IsSupportIrreducible.transpose {R : Type*} [Zero R] {A : Matrix ι ι R}
@@ -124,9 +124,9 @@ theorem IsSupportIrreducible.eq_of_vecMul_eq_smul [Nonempty ι] (hirr : IsSuppor
 /-! ### The continuous-time flow -/
 
 omit [Fintype ι] in
-/-- **An antiderivative on `[0, ∞)`.** A real function `g` continuous on `[0, ∞)` has an
-antiderivative `G : ℝ → ℝ` with `G 0 = 0` and `G'(t) = g t` (a two-sided derivative) at every
-`t ≥ 0`.
+/-- **An antiderivative on the nonnegative half-line.** A real function `g` continuous on
+`[0, ∞)` has an antiderivative `G : ℝ → ℝ` with `G 0 = 0` and `G'(t) = g t` (a two-sided
+derivative) at every `t ≥ 0`.
 
 Source: derived here (integrate `s ↦ g (max s 0)`, which is continuous on `ℝ`). -/
 theorem exists_hasDerivAt_of_continuousOn_Ici {g : ℝ → ℝ} (hg : ContinuousOn g (Set.Ici 0)) :
