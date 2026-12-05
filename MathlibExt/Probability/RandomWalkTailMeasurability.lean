@@ -133,6 +133,25 @@ lemma meas_tSum (X : ℕ → Ω → ℝ) (n m : ℕ) :
       (fun ω => ∑ i ∈ Ico n m, X i ω) :=
   Finset.measurable_sum _ (fun i hi => meas_Xi X n i (mem_Ico.mp hi).1)
 
+/-- **Divergence to +∞ is decided by an eventual tail.** Let $S, T : \mathbb{N} \to \mathbb{R}$,
+$c \in \mathbb{R}$ and $n \in \mathbb{N}$ with $S_m = c + T_m$ for all $m \ge n$. Then
+$S_m \to +\infty$ if and only if for every integer $b$ there is $N$ with $b \le T_m$ for all
+$m \ge N$. -/
+private lemma tendsto_atTop_iff_int_le_tail (S T : ℕ → ℝ) (c : ℝ) (n : ℕ)
+    (hST : ∀ m, n ≤ m → S m = c + T m) :
+    Tendsto S atTop atTop ↔ ∀ b : ℤ, ∃ N, ∀ m, N ≤ m → (b : ℝ) ≤ T m := by
+  rw [tendsto_atTop_atTop]
+  constructor
+  · intro h b
+    obtain ⟨N, hN⟩ := h (b + c)
+    refine ⟨max N n, fun m hm => ?_⟩
+    linarith [hN m (le_of_max_le_left hm), hST m (le_of_max_le_right hm)]
+  · intro h b
+    obtain ⟨N, hN⟩ := h ⌈b - c⌉
+    refine ⟨max N n, fun m hm => ?_⟩
+    have h1 : (⌈b - c⌉ : ℝ) ≤ T m := by exact_mod_cast hN m (le_of_max_le_left hm)
+    linarith [hST m (le_of_max_le_right hm), Int.le_ceil (b - c)]
+
 /-- **Drift of a random walk to +∞ is measurable from every index.** Let $X_0, X_1, \dots$ be
 real-valued functions on a set $\Omega$, let $S_m = \sum_{i < m} X_i$ be their partial sums, and
 for $n \in \mathbb{N}$ let $\sigma(X_n, X_{n+1}, \dots)$ be the smallest σ-algebra on $\Omega$ for
@@ -151,23 +170,9 @@ theorem measurableSet_driftsToTop_from (X : ℕ → Ω → ℝ) (n : ℕ) :
     rw [h]; exact .iInter fun _ => .iUnion fun _ => .iInter fun m => .iInter fun _ =>
       (meas_tSum X n m) measurableSet_Ici
   ext ω; simp only [Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_iUnion, randomWalkPartialSum]
-  constructor
-  · intro h b
-    rw [tendsto_atTop_atTop] at h
-    obtain ⟨N, hN⟩ := h (b + ∑ i ∈ range n, X i ω)
-    refine ⟨max N n, fun m hm => ?_⟩
-    have hm_N := le_trans (le_max_left N n) hm
-    have hm_n := le_trans (le_max_right N n) hm
-    linarith [hN m hm_N, Finset.sum_range_add_sum_Ico (fun i => X i ω) hm_n]
-  · intro h; rw [tendsto_atTop_atTop]; intro b
-    obtain ⟨N, hN⟩ := h ⌈b - ∑ i ∈ range n, X i ω⌉
-    refine ⟨max N n, fun m hm => ?_⟩
-    have hm_N := le_trans (le_max_left N n) hm
-    have hm_n := le_trans (le_max_right N n) hm
-    have h1 : (⌈b - ∑ i ∈ range n, X i ω⌉ : ℝ) ≤ ∑ i ∈ Ico n m, X i ω :=
-      by exact_mod_cast hN m hm_N
-    linarith [Finset.sum_range_add_sum_Ico (fun i => X i ω) hm_n,
-      Int.le_ceil (b - ∑ i ∈ range n, X i ω)]
+  exact tendsto_atTop_iff_int_le_tail (fun m => ∑ i ∈ range m, X i ω)
+    (fun m => ∑ i ∈ Ico n m, X i ω) (∑ i ∈ range n, X i ω) n
+    (fun m hm => (sum_range_add_sum_Ico _ hm).symm)
 
 /-- **Drift of a random walk to −∞ is measurable from every index.** Let $X_0, X_1, \dots$ be
 real-valued functions on a set $\Omega$, let $S_m = \sum_{i < m} X_i$ be their partial sums, and
@@ -180,27 +185,41 @@ theorem measurableSet_driftsToBot_from (X : ℕ → Ω → ℝ) (n : ℕ) :
       {ω | Tendsto (fun m => randomWalkPartialSum X m ω) atTop atBot} := by
   suffices h : {ω | Tendsto (fun m => randomWalkPartialSum X m ω) atTop atBot} =
     ⋂ (b : ℤ), ⋃ (N : ℕ), ⋂ (m : ℕ), ⋂ (_ : N ≤ m),
-      {ω | ∑ i ∈ Ico n m, X i ω ≤ (b : ℝ)} by
+      {ω | (b : ℝ) ≤ -∑ i ∈ Ico n m, X i ω} by
     rw [h]; exact .iInter fun _ => .iUnion fun _ => .iInter fun m => .iInter fun _ =>
-      (meas_tSum X n m) measurableSet_Iic
+      (meas_tSum X n m).neg measurableSet_Ici
   ext ω; simp only [Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_iUnion, randomWalkPartialSum]
+  rw [← tendsto_neg_atTop_iff]
+  exact tendsto_atTop_iff_int_le_tail (fun m => -∑ i ∈ range m, X i ω)
+    (fun m => -∑ i ∈ Ico n m, X i ω) (-∑ i ∈ range n, X i ω) n
+    (fun m hm => by rw [← sum_range_add_sum_Ico _ hm, neg_add])
+
+/-- **A limit superior +∞ is decided by an eventual tail.** Let $S, T : \mathbb{N} \to \mathbb{R}$,
+$c \in \mathbb{R}$ and $n \in \mathbb{N}$ with $S_m = c + T_m$ for all $m \ge n$. Then
+$\limsup_{m \to \infty} S_m = +\infty$, the limit superior taken in the extended reals, if and only
+if for every integer $b$ and every $N$ there is $m \ge N$ with $b < T_m$. -/
+private lemma limsup_eq_top_iff_int_lt_tail (S T : ℕ → ℝ) (c : ℝ) (n : ℕ)
+    (hST : ∀ m, n ≤ m → S m = c + T m) :
+    limsup (fun m => (S m : EReal)) atTop = ⊤ ↔ ∀ b : ℤ, ∀ N, ∃ m, N ≤ m ∧ (b : ℝ) < T m := by
   constructor
-  · intro h b
-    rw [tendsto_atTop_atBot] at h
-    obtain ⟨N, hN⟩ := h (b + ∑ i ∈ range n, X i ω)
-    refine ⟨max N n, fun m hm => ?_⟩
-    have hm_N := le_trans (le_max_left N n) hm
-    have hm_n := le_trans (le_max_right N n) hm
-    linarith [hN m hm_N, Finset.sum_range_add_sum_Ico (fun i => X i ω) hm_n]
-  · intro h; rw [tendsto_atTop_atBot]; intro b
-    obtain ⟨N, hN⟩ := h ⌊b - ∑ i ∈ range n, X i ω⌋
-    refine ⟨max N n, fun m hm => ?_⟩
-    have hm_N := le_trans (le_max_left N n) hm
-    have hm_n := le_trans (le_max_right N n) hm
-    have h1 : ∑ i ∈ Ico n m, X i ω ≤ (⌊b - ∑ i ∈ range n, X i ω⌋ : ℝ) :=
-      by exact_mod_cast hN m hm_N
-    linarith [Finset.sum_range_add_sum_Ico (fun i => X i ω) hm_n,
-      Int.floor_le (b - ∑ i ∈ range n, X i ω)]
+  · intro h b N
+    have hfreq := Filter.frequently_lt_of_lt_limsup ⟨⊥, fun _ _ => bot_le⟩
+      (h ▸ EReal.coe_lt_top ((b : ℝ) + c))
+    rw [frequently_atTop] at hfreq
+    obtain ⟨m, hm, hlt⟩ := hfreq (max N n)
+    refine ⟨m, le_of_max_le_left hm, ?_⟩
+    rw [EReal.coe_lt_coe_iff] at hlt
+    linarith [hST m (le_of_max_le_right hm)]
+  · intro h
+    rw [EReal.eq_top_iff_forall_lt]
+    intro r
+    refine lt_of_lt_of_le (EReal.coe_lt_coe_iff.mpr (lt_add_one r)) ?_
+    apply Filter.le_limsup_of_frequently_le'
+    rw [frequently_atTop]; intro N
+    obtain ⟨m, hm, hlt⟩ := h ⌈r + 1 - c⌉ (max N n)
+    refine ⟨m, le_of_max_le_left hm, ?_⟩
+    rw [EReal.coe_le_coe_iff]
+    linarith [hST m (le_of_max_le_right hm), Int.le_ceil (r + 1 - c)]
 
 /-- **A limit superior +∞ of a random walk is measurable from every index.** Let
 $X_0, X_1, \dots$ be real-valued functions on a set $\Omega$, let $S_m = \sum_{i < m} X_i$ be their
@@ -216,38 +235,11 @@ theorem measurableSet_limsupTop_from (X : ℕ → Ω → ℝ) (n : ℕ) :
       {ω | (b : ℝ) < ∑ i ∈ Ico n m, X i ω} by
     rw [h]; exact .iInter fun _ => .iInter fun _ => .iUnion fun m => .iUnion fun _ =>
       (meas_tSum X n m) measurableSet_Ioi
-  ext ω; simp only [Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_iUnion, randomWalkPartialSum]
-  set Sn := ∑ i ∈ range n, X i ω
-  constructor
-  · intro h b N
-    have hfreq := Filter.frequently_lt_of_lt_limsup ⟨⊥, fun _ _ => bot_le⟩
-      (h ▸ EReal.coe_lt_top ((b : ℝ) + Sn))
-    rw [frequently_atTop] at hfreq
-    obtain ⟨m, hm, hlt⟩ := hfreq (max N n)
-    refine ⟨m, le_trans (le_max_left _ _) hm, ?_⟩
-    have hm_n := le_trans (le_max_right N n) hm
-    rw [EReal.coe_lt_coe_iff] at hlt
-    linarith [Finset.sum_range_add_sum_Ico (fun i => X i ω) hm_n]
-  · intro h
-    have hall : ∀ r : ℝ, (r : EReal) ≤
-        limsup (fun m => ((∑ i ∈ range m, X i ω : ℝ) : EReal)) atTop := by
-      intro r
-      apply Filter.le_limsup_of_frequently_le'
-      rw [frequently_atTop]; intro N
-      obtain ⟨m, hm, hlt⟩ := h ⌈r - Sn⌉ (max N n)
-      refine ⟨m, le_trans (le_max_left _ _) hm, ?_⟩
-      have hm_n := le_trans (le_max_right N n) hm
-      rw [EReal.coe_le_coe_iff]
-      linarith [Finset.sum_range_add_sum_Ico (fun i => X i ω) hm_n,
-        Int.le_ceil (r - Sn)]
-    by_contra hne
-    have hne_bot : limsup (fun m => ((∑ i ∈ range m, X i ω : ℝ) : EReal)) atTop ≠ ⊥ := by
-      intro heq; exact absurd (heq ▸ hall 0) (not_le.mpr (EReal.bot_lt_coe 0))
-    set L := limsup (fun m => ((∑ i ∈ range m, X i ω : ℝ) : EReal)) atTop with hL_def
-    have hL_ne_top : L ≠ ⊤ := hne
-    have hL_ne_bot : L ≠ ⊥ := hne_bot
-    lift L to ℝ using ⟨hL_ne_top, hL_ne_bot⟩ with r hr
-    exact absurd (hr ▸ hall (r + 1)) (not_le.mpr (hr ▸ EReal.coe_lt_coe_iff.mpr (lt_add_one r)))
+  ext ω
+  simp only [Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_iUnion, exists_prop, randomWalkPartialSum]
+  exact limsup_eq_top_iff_int_lt_tail (fun m => ∑ i ∈ range m, X i ω)
+    (fun m => ∑ i ∈ Ico n m, X i ω) (∑ i ∈ range n, X i ω) n
+    (fun m hm => (sum_range_add_sum_Ico _ hm).symm)
 
 /-- **A limit inferior −∞ of a random walk is measurable from every index.** Let
 $X_0, X_1, \dots$ be real-valued functions on a set $\Omega$, let $S_m = \sum_{i < m} X_i$ be their
@@ -260,41 +252,15 @@ theorem measurableSet_liminfBot_from (X : ℕ → Ω → ℝ) (n : ℕ) :
       {ω | liminf (fun m => ((randomWalkPartialSum X m ω : ℝ) : EReal)) atTop = ⊥} := by
   suffices h : {ω | liminf (fun m => ((randomWalkPartialSum X m ω : ℝ) : EReal)) atTop = ⊥} =
     ⋂ (b : ℤ), ⋂ (N : ℕ), ⋃ (m : ℕ), ⋃ (_ : N ≤ m),
-      {ω | ∑ i ∈ Ico n m, X i ω < (b : ℝ)} by
+      {ω | (b : ℝ) < -∑ i ∈ Ico n m, X i ω} by
     rw [h]; exact .iInter fun _ => .iInter fun _ => .iUnion fun m => .iUnion fun _ =>
-      (meas_tSum X n m) measurableSet_Iio
-  ext ω; simp only [Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_iUnion, randomWalkPartialSum]
-  set Sn := ∑ i ∈ range n, X i ω
-  constructor
-  · intro h b N
-    have hfreq := Filter.frequently_lt_of_liminf_lt ⟨⊤, fun _ _ => le_top⟩
-      (h ▸ EReal.bot_lt_coe ((b : ℝ) + Sn))
-    rw [frequently_atTop] at hfreq
-    obtain ⟨m, hm, hlt⟩ := hfreq (max N n)
-    refine ⟨m, le_trans (le_max_left _ _) hm, ?_⟩
-    have hm_n := le_trans (le_max_right N n) hm
-    rw [EReal.coe_lt_coe_iff] at hlt
-    linarith [Finset.sum_range_add_sum_Ico (fun i => X i ω) hm_n]
-  · intro h
-    have hall : ∀ r : ℝ, liminf (fun m => ((∑ i ∈ range m, X i ω : ℝ) : EReal)) atTop ≤
-        (r : EReal) := by
-      intro r
-      apply Filter.liminf_le_of_frequently_le'
-      rw [frequently_atTop]; intro N
-      obtain ⟨m, hm, hlt⟩ := h ⌊r - Sn⌋ (max N n)
-      refine ⟨m, le_trans (le_max_left _ _) hm, ?_⟩
-      have hm_n := le_trans (le_max_right N n) hm
-      rw [EReal.coe_le_coe_iff]
-      linarith [Finset.sum_range_add_sum_Ico (fun i => X i ω) hm_n,
-        Int.floor_le (r - Sn)]
-    by_contra hne
-    have hne_top : liminf (fun m => ((∑ i ∈ range m, X i ω : ℝ) : EReal)) atTop ≠ ⊤ := by
-      intro heq; exact absurd (heq ▸ hall 0) (not_le.mpr (EReal.coe_lt_top 0))
-    set L := liminf (fun m => ((∑ i ∈ range m, X i ω : ℝ) : EReal)) atTop with hL_def
-    have hL_ne_top : L ≠ ⊤ := hne_top
-    have hL_ne_bot : L ≠ ⊥ := hne
-    lift L to ℝ using ⟨hL_ne_top, hL_ne_bot⟩ with r hr
-    exact absurd (hr ▸ hall (r - 1)) (not_le.mpr (hr ▸ EReal.coe_lt_coe_iff.mpr (sub_one_lt r)))
+      (meas_tSum X n m).neg measurableSet_Ioi
+  ext ω
+  simp only [Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_iUnion, exists_prop, randomWalkPartialSum]
+  rw [← EReal.neg_eq_top_iff, ← EReal.limsup_neg]
+  exact limsup_eq_top_iff_int_lt_tail (fun m => -∑ i ∈ range m, X i ω)
+    (fun m => -∑ i ∈ Ico n m, X i ω) (-∑ i ∈ range n, X i ω) n
+    (fun m hm => by rw [← sum_range_add_sum_Ico _ hm, neg_add])
 
 /-- **Convergence of a random walk is measurable from every index.** Let $X_0, X_1, \dots$ be
 real-valued functions on a set $\Omega$, let $S_m = \sum_{i < m} X_i$ be their partial sums, and

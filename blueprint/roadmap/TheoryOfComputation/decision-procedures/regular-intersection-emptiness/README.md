@@ -5,3 +5,8 @@ Whether a regular set of encoded instances, given by a finite automaton, contain
 - [The regular intersection emptiness problem](the-regular-intersection-emptiness-problem.md)
 - [Regular intersection emptiness of bounded tiling and bounded PCP is undecidable](regular-intersection-emptiness-of-tiling-and.md)
 - [Regular intersection emptiness of shuffled regular-expression equivalence is undecidable](regular-intersection-emptiness-of-shuffled.md)
+- [Mem regular Intersection Emptiness iff](mem-regular-intersection-emptiness-iff.md)
+- [Regular Intersection Emptiness congr](regular-intersection-emptiness-congr.md)
+- [Regular Intersection Emptiness mono](regular-intersection-emptiness-mono.md)
+- [Regular Intersection Emptiness union](regular-intersection-emptiness-union.md)
+- [Regular Intersection Finite eq true iff](regular-intersection-finite-eq-true-iff.md)
