@@ -21,12 +21,15 @@ namespace Cslib.WLIdentificationEXPTIMEWanted
 open CSLibExt.Computability.OneTapeMachine CSLibExt.Computability.WLIdentification
 
 /--
-**EXPTIME-completeness of Weisfeiler–Leman identification dimension.** The language
-`dimensionLanguage` of valid encodings of a nonempty finite simple graph `G` with a positive
-binary dimension `k`, such that the Weisfeiler–Leman identification dimension of `G` is at most
-`k`, is EXPTIME-complete (`EXPTIMEComplete`): some deterministic one-tape machine decides it
-within `2 ^ (C * (n + 1) ^ d)` steps on words of length `n`, and every language decided within
-such a bound has a polynomial-time many-one reduction to it.
+**Is the Weisfeiler–Leman identification dimension EXPTIME-complete?** This wanted statement
+asserts that the language `dimensionLanguage` of valid encodings of a nonempty finite simple graph
+`G` with a positive binary dimension `k`, such that the Weisfeiler–Leman identification dimension
+of `G` is at most `k`, is EXPTIME-complete (`EXPTIMEComplete`); no refereed source proves it
+(refereed work shows NP-hardness; a 2026 preprint claims the result). Completeness would mean
+that, for some natural constants `C` and `d`, some deterministic one-tape machine decides the
+language within `2 ^ (C * (n + 1) ^ d)` steps on words of length `n`, and that every language
+decided within such a bound, for its own constants, has a polynomial-time many-one reduction to
+it.
 
 A positive dimension identifies a graph when every finite simple graph, of any order, with the
 same Weisfeiler–Leman histograms at every round is isomorphic to it. Dimension one refines
