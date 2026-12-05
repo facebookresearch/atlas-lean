@@ -66,7 +66,13 @@ Sources: C. F. Van Loan, Generalizing the singular value decomposition, SIAM J. 
 (1976), 76–83, <https://doi.org/10.1137/0713009>; C. C. Paige and M. A. Saunders, Towards a
 generalized singular value decomposition, SIAM J. Numer. Anal. 18 (1981), 398–405,
 <https://doi.org/10.1137/0718026> (references [7] and [8] among the references [5–13] that the 2015
-paper cites for the matrix GSVD). -/
+paper cites for the matrix GSVD).
+
+Source: O. Alter, P. O. Brown and D. Botstein, Generalized singular value decomposition for
+comparative analysis of genome-scale expression data sets of two different organisms, Proc. Natl.
+Acad. Sci. USA 100 (2003), 3351–3356, Mathematical Methods: GSVD, whose genelets are normalized but
+not necessarily orthogonal (here the columns of $V$) and whose arraylets are orthonormal (here the
+columns of $U_i$), <https://doi.org/10.1073/pnas.0530258100> (reference [12] of the 2015 paper). -/
 structure _root_.Matrix.GSVD {K H J : Type*} [Fintype K] [Fintype H] [Fintype J] [DecidableEq J]
     (A : Matrix K J ℝ) (B : Matrix H J ℝ) where
   /-- Thin orthonormal frame for the first input. -/
@@ -577,10 +583,10 @@ section OneMatchedMode
 /-- Pull back the two matrices to the matrices with entries $A_{k(i),e(j)}$ and $B_{h(i),e(j)}$
 at $(i,j)$. The left frames are relabeled by $(k,e)$ and $(h,e)$ and the common right factor by
 $(e,e)$. -/
-def pullPair {K H J K' H' J' : Type*} [Fintype K] [Fintype H] [Fintype J] [DecidableEq J]
-    [Fintype K'] [Fintype H'] [Fintype J'] [DecidableEq J'] {A : Matrix K J ℝ} {B : Matrix H J ℝ}
-    (g : Matrix.GSVD A B) (k : K' ≃ K) (h : H' ≃ H) (e : J' ≃ J) :
-    Matrix.GSVD (A.submatrix k e) (B.submatrix h e) where
+def _root_.Matrix.GSVD.submatrix {K H J K' H' J' : Type*} [Fintype K] [Fintype H] [Fintype J]
+    [DecidableEq J] [Fintype K'] [Fintype H'] [Fintype J'] [DecidableEq J']
+    {A : Matrix K J ℝ} {B : Matrix H J ℝ} (g : Matrix.GSVD A B) (k : K' ≃ K) (h : H' ≃ H)
+    (e : J' ≃ J) : Matrix.GSVD (A.submatrix k e) (B.submatrix h e) where
   left₁ := g.left₁.submatrix k e
   left₂ := g.left₂.submatrix h e
   right := Matrix.GeneralLinearGroup.reindex ℝ e.symm g.right
@@ -633,10 +639,10 @@ $a\mapsto a(\ast)$ in the row GSVD and rows by $(k,r)\mapsto k$ in the matched-m
 arbitrary `MultiPair` need not make this choice, in particular in a repeated-ratio block. -/
 def _root_.Matrix.GSVD.toMultiPair (g : Matrix.GSVD A B) :
     MultiPair (d := fun _ : Unit => n) (singleMode A) (singleMode B) where
-  row := pullPair g (Equiv.refl K) (Equiv.refl H) (Equiv.funUnique Unit (Fin n))
+  row := g.submatrix (Equiv.refl K) (Equiv.refl H) (Equiv.funUnique Unit (Fin n))
   col i := by
     cases i
-    exact pullPair g (singleRow K n) (singleRow H n) (Equiv.refl (Fin n))
+    exact g.submatrix (singleRow K n) (singleRow H n) (Equiv.refl (Fin n))
 
 /-- For compatible one-mode factors the analysis map is $V^{-T}$, where $V$ is the right
 factor of the row GSVD `g.toMultiPair.row`, that is, the right factor of `g` after reindexing
@@ -692,11 +698,11 @@ with columns relabeled by $p\mapsto(p_0,p_1)$, and the GSVDs of modes 0 and 1 ar
 `g.y` with rows relabeled by $(k,r)\mapsto(k,r_1)$ and $(k,r)\mapsto(k,r_0)$. Frames, weights
 and right factors keep their entries under these relabelings. -/
 def Pair.toMultiPair (g : Pair A B) : MultiPair (twoMode (d := d) A) (twoMode B) where
-  row := pullPair g.row (.refl K) (.refl H) (piFinTwoEquiv fun i => Fin (d i))
+  row := g.row.submatrix (.refl K) (.refl H) (piFinTwoEquiv fun i => Fin (d i))
   col
-    | 0 => pullPair g.x ((Equiv.refl K).prodCongr (otherIndex d 0 1 (by decide)))
+    | 0 => g.x.submatrix ((Equiv.refl K).prodCongr (otherIndex d 0 1 (by decide)))
         ((Equiv.refl H).prodCongr (otherIndex d 0 1 (by decide))) (.refl _)
-    | 1 => pullPair g.y ((Equiv.refl K).prodCongr (otherIndex d 1 0 (by decide)))
+    | 1 => g.y.submatrix ((Equiv.refl K).prodCongr (otherIndex d 1 0 (by decide)))
         ((Equiv.refl H).prodCongr (otherIndex d 1 0 (by decide))) (.refl _)
 
 /-- Read a two-mode tuple GSVD back as the row, first-column and second-column GSVDs of
@@ -704,10 +710,10 @@ def Pair.toMultiPair (g : Pair A B) : MultiPair (twoMode (d := d) A) (twoMode B)
 $(x,y)$ read as the tuple $p$ with $p_0=x$, $p_1=y$, and `x`, `y` come from `g.col 0` and
 `g.col 1`. In particular existence of a `MultiPair` supplies an actual third-order `Pair`. -/
 def MultiPair.toPair (g : MultiPair (twoMode (d := d) A) (twoMode B)) : Pair A B where
-  row := pullPair g.row (.refl K) (.refl H) (piFinTwoEquiv fun i => Fin (d i)).symm
-  x := pullPair (g.col 0) ((Equiv.refl K).prodCongr (otherIndex d 0 1 (by decide)).symm)
+  row := g.row.submatrix (.refl K) (.refl H) (piFinTwoEquiv fun i => Fin (d i)).symm
+  x := (g.col 0).submatrix ((Equiv.refl K).prodCongr (otherIndex d 0 1 (by decide)).symm)
     ((Equiv.refl H).prodCongr (otherIndex d 0 1 (by decide)).symm) (.refl _)
-  y := pullPair (g.col 1) ((Equiv.refl K).prodCongr (otherIndex d 1 0 (by decide)).symm)
+  y := (g.col 1).submatrix ((Equiv.refl K).prodCongr (otherIndex d 1 0 (by decide)).symm)
     ((Equiv.refl H).prodCongr (otherIndex d 1 0 (by decide)).symm) (.refl _)
 
 /-- `Pair A B` is nonempty if and only if `MultiPair (twoMode A) (twoMode B)` is: nonemptiness
