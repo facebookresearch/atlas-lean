@@ -30,6 +30,10 @@ and, through `winningRegion_eq_gr1Fixpoint`, as winning regions.
 * `copyGame`: the system must copy the input and must output `true` infinitely often. It wins
   everywhere under the assumption that the input is `true` infinitely often, and nowhere without
   it.
+* `flipStrategy`, a strategy of `envGame` with Boolean memory that flips its memory at each move:
+  a history of one move built with `Strategy.Reaches.zero` and `Strategy.Reaches.snoc` reaches the
+  memory `true`; started there with `Strategy.withInit`, which changes only the initial memory, the
+  strategy answers the next input with the memory `false`, and it still wins.
 -/
 
 @[expose] public section
@@ -263,6 +267,52 @@ theorem winningRegion_envGame :
     envGame.winningRegion (fun _ : Fin 1 => Set.univ) (fun _ : Fin 1 => {s | s.1 = true}) = ∅ := by
   rw [winningRegion_eq_gr1Fixpoint _ _ _ Nat.one_pos Nat.one_pos, gr1Fixpoint_envGame]
 
+/-! ## Histories and continuations -/
+
+/-- A strategy of `envGame` with Boolean memory, starting at `false`, that answers every input
+with the only output and flips its memory. -/
+def flipStrategy : envGame.Strategy Bool where
+  init := false
+  move m _ _ := some (!m, ())
+  legal _ _ := trivial
+
+/-- One move from `(true, ())`, with the input `false`, extends the empty history: it reaches the
+state `(false, ())` with the memory flipped to `true`. -/
+theorem flipStrategy_reaches :
+    flipStrategy.Reaches (true, ()) 1 (Function.update (fun _ => (true, ())) 1 (false, ()))
+      (Function.update (fun _ => flipStrategy.init) 1 true) :=
+  (Strategy.Reaches.zero (true, ())).snoc (x := false) trivial rfl
+
+/-- The history's last state and memory: `(false, ())` and `true`, unlike the initial memory. -/
+example : Function.update (fun _ : ℕ => ((true, ()) : Bool × Unit)) 1 (false, ()) 1 = (false, ()) ∧
+    Function.update (fun _ : ℕ => flipStrategy.init) 1 true 1 = true ∧ flipStrategy.init = false :=
+  ⟨by simp, by simp, rfl⟩
+
+/-- Started at the reached memory `true`, the strategy answers the next input, `true` at
+`(false, ())`, with the memory `false`. -/
+example : (flipStrategy.withInit true).move (flipStrategy.withInit true).init (false, ()) true =
+    some (false, ()) := rfl
+
+/-- `withInit` changes only the initial memory. -/
+example (m : Bool) : (flipStrategy.withInit m).init = m ∧
+    (flipStrategy.withInit m).move = flipStrategy.move := ⟨rfl, rfl⟩
+
+/-- With the assumption "no state", `flipStrategy` wins from every state, as it answers every
+input. -/
+theorem flipStrategy_winsFrom (s : Bool × Unit) :
+    flipStrategy.WinsFrom (fun _ : Fin 1 => (∅ : Set (Bool × Unit)))
+      (fun _ : Fin 1 => {t | t.1 = true}) s := by
+  refine ⟨fun k π ⟨_, μ, _, _, hstop⟩ x hx => ?_, fun π _ hp => absurd (hp 0) (by simp)⟩
+  rcases hstop with hno | ⟨x', _, hnone⟩
+  · exact hno x hx
+  · simp [flipStrategy] at hnone
+
+/-- Through `WinsFrom.withInit`, the strategy started at the reached memory still wins from the
+reached state. -/
+example : (flipStrategy.withInit true).WinsFrom (fun _ : Fin 1 => (∅ : Set (Bool × Unit)))
+    (fun _ : Fin 1 => {t | t.1 = true}) (false, ()) := by
+  simpa using (flipStrategy_winsFrom (true, ())).withInit flipStrategy_reaches
+
 /-! ## The assumption matters -/
 
 /-- The environment chooses any input in `Bool`, and the system must copy it as its output. -/
@@ -318,7 +368,7 @@ theorem gr1Fixpoint_copyGame :
   rw [hL]
   exact subset_gfp_innerStep copyGame B _ (by rw [hB]; trivial)
 
-/-- Without the assumption, the environment never chooses `true`: the system wins nowhere. -/
+/-- Without the assumption, the environment can always choose `false`: the system wins nowhere. -/
 theorem gr1Fixpoint_copyGame_univ :
     copyGame.gr1Fixpoint (fun _ : Fin 1 => Set.univ) (fun _ : Fin 1 => {s | s.2 = true}) = ∅ := by
   set Z := copyGame.gr1Fixpoint (fun _ : Fin 1 => Set.univ) (fun _ : Fin 1 => {s | s.2 = true})
