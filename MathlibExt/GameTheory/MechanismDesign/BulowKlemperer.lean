@@ -22,10 +22,10 @@ import Mathlib.Tactic.Linarith
 
 With values drawn i.i.d. from a regular distribution, the no-reserve Vickrey (second-price)
 auction with `n + 1` bidders earns in expectation at least as much as every admissible
-mechanism with `n` bidders, in particular the optimal one (Bulow and Klemperer 1996;
-Roughgarden 2013, Lecture 6, Theorem 4.1). The two expectations are over `n + 1` and over `n`
-independent draws, on different spaces. The theorem asserts the weak inequality between
-expectations; it does not hold pointwise.
+mechanism with `n` bidders, hence at least their supremum (following Bulow and Klemperer 1996
+and the proof of Roughgarden 2013, Lecture 6, Theorem 4.1). The two expectations are over
+`n + 1` and over `n` independent draws, on different spaces. The theorem asserts the weak
+inequality between expectations; it does not hold pointwise.
 
 ## Model
 
@@ -301,8 +301,8 @@ theorem measurePreserving_init :
   funext j
   simp [MeasurableEquiv.piFinSuccAbove, Fin.init]
 
-/-- Integrating a function of the first `n` coordinates over `n + 1` draws is integrating it
-over `n` draws. -/
+/-- For `g` almost everywhere strongly measurable under the `n`-fold product, integrating
+`g` of the first `n` coordinates over `n + 1` draws is integrating `g` over `n` draws. -/
 theorem integral_comp_init {g : (Fin n → ℝ) → ℝ}
     (hg : AEStronglyMeasurable g (Measure.pi fun _ : Fin n => ν)) :
     ∫ t, g (Fin.init t) ∂(Measure.pi fun _ : Fin (n + 1) => ν) =
@@ -318,8 +318,10 @@ theorem integrable_comp_init {g : (Fin n → ℝ) → ℝ}
     Integrable (fun t => g (Fin.init t)) (Measure.pi fun _ : Fin (n + 1) => ν) :=
   (measurePreserving_init (n := n) ν).integrable_comp_of_integrable hg
 
-/-- **Expected fallback revenue equals expected original revenue.** The two expectations are
-taken on different probability spaces: `n + 1` and `n` independent draws from `ν`. -/
+/-- **Expected fallback revenue equals expected original revenue.** If each payment of the
+`n`-bidder mechanism is integrable, the expected fallback revenue over `n + 1` independent draws
+from `ν` equals the expected original revenue over `n` draws: two different probability
+spaces. -/
 theorem integral_sum_fallbackPay {x : (Fin n → ℝ) → Fin n → ℝ}
     (hx : ∀ i, Integrable (fun t => x t i) (Measure.pi fun _ : Fin n => ν)) :
     ∫ t, ∑ j, fallbackPay x t j ∂(Measure.pi fun _ : Fin (n + 1) => ν) =
@@ -328,8 +330,8 @@ theorem integral_sum_fallbackPay {x : (Fin n → ℝ) → Fin n → ℝ}
   exact integral_comp_init ν (g := fun u => ∑ i, x u i)
     (integrable_finsetSum _ fun i _ => hx i).aestronglyMeasurable
 
-/-- The first `n` bidders of the fallback auction face the interim allocation of the original
-mechanism. -/
+/-- If the allocation coordinates of the original mechanism are measurable, the first `n`
+bidders of the fallback auction face its interim allocation. -/
 theorem interimAlloc_fallbackAlloc_castSucc {p : (Fin n → ℝ) → Fin n → ℝ}
     (hpm : ∀ i, Measurable fun t => p t i) (i : Fin n) (s : ℝ) :
     interimAlloc (Measure.pi fun _ : Fin (n + 1) => ν) (fallbackAlloc p) i.castSucc s =
@@ -339,8 +341,9 @@ theorem interimAlloc_fallbackAlloc_castSucc {p : (Fin n → ℝ) → Fin n → �
   exact integral_comp_init ν (g := fun u => p (Function.update u i s) i)
     ((hpm i).comp measurable_update_left).aestronglyMeasurable
 
-/-- The first `n` bidders of the fallback auction face the interim payment of the original
-mechanism. -/
+/-- If bidder `i`'s payment slice at the report `s` is almost everywhere strongly measurable,
+bidder `i` of the fallback auction faces the interim payment of the original mechanism at
+`s`. -/
 theorem interimPayment_fallbackPay_castSucc {x : (Fin n → ℝ) → Fin n → ℝ} (i : Fin n) (s : ℝ)
     (hxs : AEStronglyMeasurable (fun u => x (Function.update u i s) i)
       (Measure.pi fun _ : Fin n => ν)) :
@@ -351,7 +354,9 @@ theorem interimPayment_fallbackPay_castSucc {x : (Fin n → ℝ) → Fin n → �
   exact integral_comp_init ν (g := fun u => x (Function.update u i s) i) hxs
 
 omit [IsProbabilityMeasure ν] in
-/-- The extra bidder's interim share is the expected unsold probability, whatever it reports. -/
+/-- The extra bidder's interim share is the integral of `1 - ∑ i, p (Fin.init t) i`, whatever
+it reports. For a probability law and a measurable feasible allocation, this is the expected
+probability that the original mechanism leaves the item unsold. -/
 theorem interimAlloc_fallbackAlloc_last (p : (Fin n → ℝ) → Fin n → ℝ) (s : ℝ) :
     interimAlloc (Measure.pi fun _ : Fin (n + 1) => ν) (fallbackAlloc p) (Fin.last n) s =
       ∫ t, (1 - ∑ i, p (Fin.init t) i) ∂(Measure.pi fun _ : Fin (n + 1) => ν) := by
@@ -596,8 +601,10 @@ theorem sum_mul_le_apply_vickreyWinner {φ : ℝ → ℝ} {S : Set ℝ} (hφ : M
     _ = φ (t (vickreyWinner t)) := by rw [← Finset.mul_sum, hq1, mul_one]
 
 /-- **The Vickrey allocation is virtual-surplus optimal among auctions that always sell**
-(Roughgarden 2013, Lecture 6, step 1 of the proof of Theorem 4.1), for any i.i.d. law `ν`
-and any `φ` integrable under `ν` and monotone on a set carrying `ν`. -/
+(Roughgarden 2013, Lecture 6, the final paragraph of the proof of Theorem 4.1). For any i.i.d.
+law `ν`, any `φ` integrable under `ν` and monotone on a set carrying `ν`, and any allocation
+with measurable coordinates in `[0, 1]` summing to `1`, the expected `φ`-surplus is at most
+the expected `φ` of the Vickrey winner. -/
 theorem integral_sum_mul_le_integral_winner (ν : Measure ℝ) [IsProbabilityMeasure ν]
     {φ : ℝ → ℝ} {S : Set ℝ} (hreg : MonotoneOn φ S) (hS : ∀ᵐ s ∂ν, s ∈ S)
     (hφ : Integrable φ ν) {q : (Fin m → ℝ) → Fin m → ℝ} (hqm : ∀ j, Measurable fun t => q t j)
@@ -615,11 +622,13 @@ theorem integral_sum_mul_le_integral_winner (ν : Measure ℝ) [IsProbabilityMea
   exact sum_mul_le_apply_vickreyWinner hreg ht (fun j => (hq t j).1) (hsum t)
 
 /-- **The Vickrey auction is admissible** for every i.i.d. law carried by `[a, b]` with
-`0 ≤ a`: it is feasible, its payments are bounded by `b`, and dominant-strategy incentive
+`0 ≤ a`: it is feasible, its payments are integrable, and dominant-strategy incentive
 compatibility and individual rationality integrate to the interim properties. -/
 theorem isAdmissible_vickrey (ν : Measure ℝ) [IsProbabilityMeasure ν] {a b : ℝ} (ha : 0 ≤ a)
     (hS : ∀ᵐ s ∂ν, s ∈ Icc a b) : IsAdmissible ν a b m (vickrey m).alloc (vickrey m).pay := by
   have hsupp : ∀ᵐ t ∂(Measure.pi fun _ : Fin m => ν), ∀ j, t j ∈ Icc a b := ae_forall_mem ν hS
+  -- On profiles of legal reports, which carry the product law, each payment lies in `[0, b]`;
+  -- this bound gives integrability. Reports outside `[a, b]` can be charged more.
   have hpay_bd : ∀ c : Fin m → ℝ, (∀ j, c j ∈ Icc 0 b) → ∀ i, ‖(vickrey m).pay c i‖ ≤ b := by
     intro c hc i
     have hb : 0 ≤ b := (hc (Classical.arbitrary _)).1.trans (hc (Classical.arbitrary _)).2
@@ -659,9 +668,7 @@ monotone on a set carrying `ν`. Suppose the two analytic facts of Myerson's the
 * `hVickrey`: the no-reserve Vickrey auction earns exactly the expected `φ` of the winner.
 
 Then every admissible mechanism on `n` bidders earns at most the expected Vickrey price with
-`n + 1` bidders. The hypothesis `hMyerson` can only hold when `ν` is carried by the legal
-reports `[a, b]` (otherwise a mechanism that charges only for reports outside `[a, b]` is
-admissible); the instances discharge it for laws carried by `[a, b]`.
+`n + 1` bidders.
 
 The proof is Roughgarden's: the fallback auction built from the mechanism has the same expected
 revenue (`integral_sum_fallbackPay`), is admissible and always sells (`IsAdmissible.fallback`),
@@ -678,6 +685,9 @@ theorem integral_sum_pay_le_of_revenue_bounds (ν : Measure ℝ) [IsProbabilityM
     {p x : (Fin n → ℝ) → Fin n → ℝ} (hM : IsAdmissible ν a b n p x) :
     ∫ t, ∑ i, x t i ∂(Measure.pi fun _ : Fin n => ν) ≤
       ∫ t, vickreyPrice t ∂(Measure.pi fun _ : Fin (n + 1) => ν) := by
+  -- Background, not used here: `hMyerson` can only hold when `ν` is carried by `[a, b]`, since
+  -- otherwise a mechanism that never sells and charges only for reports outside `[a, b]` is
+  -- admissible. The instances discharge `hMyerson` for laws carried by `[a, b]`.
   have hA := hM.fallback ν ha
   calc ∫ t, ∑ i, x t i ∂(Measure.pi fun _ : Fin n => ν)
       = ∫ t, ∑ j, fallbackPay x t j ∂(Measure.pi fun _ : Fin (n + 1) => ν) :=
@@ -701,13 +711,14 @@ the virtual value on `[0, h]`. -/
 
 variable {f : ℝ → ℝ} {h : ℝ}
 
-/-- **The common value law**: the value law of `SingleParameter` with density `f` on
-`[0, h]`. -/
+/-- **The common value law**: the value law of `SingleParameter`, that is Lebesgue measure on
+`[0, h]` with density `max (f t) 0`. It is a probability measure when `h > 0` and `f` is
+continuous and positive on `[0, h]` with integral `1` there (`isProbabilityMeasure_commonLaw`). -/
 noncomputable abbrev commonLaw (f : ℝ → ℝ) (h : ℝ) : Measure ℝ :=
   valueLaw (fun _ : Unit => f) (fun _ => 0) (fun _ => h) ()
 
-/-- **The i.i.d. profile law** of `m` bidders. Laws for different bidder counts live on
-different spaces `Fin m → ℝ`. -/
+/-- **The i.i.d. profile law** of `m` bidders: the `m`-fold product of `commonLaw f h`. Laws for
+different bidder counts live on different spaces `Fin m → ℝ`. -/
 noncomputable abbrev profileLaw (m : ℕ) (f : ℝ → ℝ) (h : ℝ) : Measure (Fin m → ℝ) :=
   Measure.pi fun _ : Fin m => commonLaw f h
 
@@ -716,7 +727,8 @@ theorem profileLaw_eq_pi_valueLaw (m : ℕ) :
     profileLaw m f h = Measure.pi (valueLaw (fun _ : Fin m => f) (fun _ => 0) (fun _ => h)) :=
   rfl
 
-/-- The common value law is a probability measure. -/
+/-- If `h > 0` and `f` is continuous and positive on `[0, h]` with integral `1` there, the common
+value law is a probability measure. -/
 theorem isProbabilityMeasure_commonLaw (hh : 0 < h) (hfc : ContinuousOn f (Icc 0 h))
     (hfpos : ∀ t ∈ Icc 0 h, 0 < f t) (hf1 : ∫ t in (0 : ℝ)..h, f t = 1) :
     IsProbabilityMeasure (commonLaw f h) :=
@@ -730,7 +742,8 @@ theorem ae_commonLaw_mem_Icc : ∀ᵐ s ∂(commonLaw f h), s ∈ Icc 0 h := by
     rw [Measure.restrict_apply measurableSet_Icc.compl, compl_inter_self, measure_empty]
   exact withDensity_absolutelyContinuous _ _ h0
 
-/-- The virtual value is continuous on the support. -/
+/-- If `h > 0` and `f` is continuous and positive on `[0, h]`, the virtual value is continuous on
+`[0, h]`. -/
 private theorem continuousOn_virtualValue (hh : 0 < h) (hfc : ContinuousOn f (Icc 0 h))
     (hfpos : ∀ t ∈ Icc 0 h, 0 < f t) (hf1 : ∫ t in (0 : ℝ)..h, f t = 1) :
     ContinuousOn (virtualValue f 0 h hf1) (Icc 0 h) := by
@@ -744,11 +757,13 @@ private theorem continuousOn_virtualValue (hh : 0 < h) (hfc : ContinuousOn f (Ic
     (continuousOn_const.sub hF).div hfc (fun s hs => ne_of_gt (hfpos s hs))
   exact continuousOn_id.sub hdiv
 
-/-- The virtual value is integrable under the value law (it is bounded on the support). -/
+/-- If `h > 0` and `f` is continuous and positive on `[0, h]` with integral `1` there, the
+virtual value is integrable under the common value law. -/
 theorem integrable_virtualValue (hh : 0 < h) (hfc : ContinuousOn f (Icc 0 h))
     (hfpos : ∀ t ∈ Icc 0 h, 0 < f t) (hf1 : ∫ t in (0 : ℝ)..h, f t = 1) :
     Integrable (virtualValue f 0 h hf1) (commonLaw f h) := by
   have := isProbabilityMeasure_commonLaw hh hfc hfpos hf1
+  -- The virtual value is continuous, hence bounded, on `[0, h]`, which carries the law.
   obtain ⟨x, _, hxmax⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr hh.le)
     (continuousOn_virtualValue hh hfc hfpos hf1).norm
   have hφ : AEStronglyMeasurable (virtualValue f 0 h hf1) (commonLaw f h) := by
@@ -760,9 +775,9 @@ theorem integrable_virtualValue (hh : 0 < h) (hfc : ContinuousOn f (Icc 0 h))
   filter_upwards [ae_commonLaw_mem_Icc] with s hs
   exact hxmax hs
 
-/-- **Myerson's revenue bound in the bounded-density model** (Myerson 1981, (4.12), with the
-lowest types' utilities nonnegative): every admissible mechanism earns at most its expected
-virtual surplus. -/
+/-- **Myerson's revenue bound in the bounded-density model** (from Myerson 1981, (4.12)). If
+`h > 0` and `f` is continuous and positive on `[0, h]` with integral `1` there, every admissible
+mechanism earns at most its expected virtual surplus. -/
 theorem integral_sum_pay_le_integral_virtualSurplus (hh : 0 < h)
     (hfc : ContinuousOn f (Icc 0 h)) (hfpos : ∀ t ∈ Icc 0 h, 0 < f t)
     (hf1 : ∫ t in (0 : ℝ)..h, f t = 1) {m : ℕ} {p x : (Fin m → ℝ) → Fin m → ℝ}
@@ -776,6 +791,8 @@ theorem integral_sum_pay_le_integral_virtualSurplus (hh : 0 < h)
     SingleParameter.integral_sum_payment_eq (fun _ : Fin m => f) (fun _ => 0) (fun _ => h)
       (fun _ => hh) (fun _ => hfc) (fun _ => hfpos) (fun _ => hf1) hA.measurable_alloc
       hA.alloc_mem hA.integrable_pay hA.integrable_pay_update hA.isIncentiveCompatibleOn
+  -- Interim individual rationality at the lowest type `0` makes the subtracted utilities
+  -- nonnegative.
   have hU : 0 ≤ ∑ i, truthfulUtility (interimAlloc (profileLaw m f h) p i)
       (interimPayment (profileLaw m f h) x i) 0 :=
     Finset.sum_nonneg fun i _ => hA.utility_nonneg i 0 ⟨le_rfl, hh.le⟩
@@ -788,10 +805,10 @@ open QuasilinearMechanism (vickrey vickrey_isDSIC vickrey_isNormalized
 
 variable {m : ℕ} [Nonempty (Fin m)]
 
-/-- **Revenue of the Vickrey auction as expected virtual surplus.** Under the i.i.d. law with a
-continuous positive density on `[0, h]`, the expected Vickrey price equals the expected virtual
-value of the winner (Myerson's identity (4.12) for the no-reserve Vickrey auction, whose
-lowest type gets utility `0`). No regularity is needed here. -/
+/-- **Revenue of the Vickrey auction as expected virtual surplus.** If `h > 0` and `f` is
+continuous and positive on `[0, h]` with integral `1` there, then under the i.i.d. law the
+expected Vickrey price equals the expected virtual value of the winner: Myerson's identity
+(4.12) for the no-reserve Vickrey auction. No regularity is needed here. -/
 theorem integral_vickreyPrice_eq (hh : 0 < h) (hfc : ContinuousOn f (Icc 0 h))
     (hfpos : ∀ t ∈ Icc 0 h, 0 < f t) (hf1 : ∫ t in (0 : ℝ)..h, f t = 1) :
     ∫ t, vickreyPrice t ∂(profileLaw m f h) =
@@ -807,6 +824,7 @@ theorem integral_vickreyPrice_eq (hh : 0 < h) (hfc : ContinuousOn f (Icc 0 h))
     (fun _ => h) (fun _ => hh) (fun _ => hfc) (fun _ => hfpos) (fun _ => hf1)
     hA.measurable_alloc hA.alloc_mem hA.integrable_pay hA.integrable_pay_update
     hA.isIncentiveCompatibleOn
+  -- A bidder reporting `0` pays nothing, so the lowest type's interim utility is `0`.
   have hU : ∀ i, truthfulUtility (interimAlloc (profileLaw m f h) (vickrey m).alloc i)
       (interimPayment (profileLaw m f h) (vickrey m).pay i) 0 = 0 := by
     intro i
@@ -828,8 +846,9 @@ theorem integral_vickreyPrice_eq (hh : 0 < h) (hfc : ContinuousOn f (Icc 0 h))
 
 end VickreyRevenue
 
-/-- **The Bulow–Klemperer theorem** (Bulow and Klemperer 1996; Roughgarden 2013, Lecture 6,
-Theorem 4.1), bounded-density model. Let values be i.i.d. with a continuous density `f`,
+/-- **The Bulow–Klemperer theorem**, bounded-density model (following Bulow and Klemperer 1996
+and the proof of Roughgarden 2013, Lecture 6, Theorem 4.1, which takes `n ≥ 1` and compares
+with the optimal reserve auction). Let values be i.i.d. with a continuous density `f`,
 positive on `[0, h]` with `h > 0` and integrating to `1` there, and let the distribution be
 regular: the virtual value `t - (1 - F t) / f t` is monotone on `[0, h]`. Then for every
 number `n` of bidders and every admissible mechanism `(p, x)` for `n` bidders (`IsAdmissible`:
@@ -849,14 +868,18 @@ theorem integral_sum_pay_le_integral_vickreyPrice (hh : 0 < h)
     (fun _ _ hA => integral_sum_pay_le_integral_virtualSurplus hh hfc hfpos hf1 hA)
     (integral_vickreyPrice_eq hh hfc hfpos hf1) hM
 
-/-- **The optimal expected revenue** with `m` bidders: the supremum of the expected revenues of
-the admissible mechanisms. -/
+/-- **The optimal expected revenue** with `m` bidders: `sSup` of the expected revenues of the
+admissible mechanisms. The set is nonempty (`isAdmissible_zero`). Under the hypotheses of
+`optimalRevenue_le_integral_vickreyPrice` it is bounded above, so this is its least upper
+bound; on a set that is unbounded above, `sSup` takes the junk value `0`. -/
 noncomputable def optimalRevenue (m : ℕ) (f : ℝ → ℝ) (h : ℝ) : ℝ :=
   sSup {r | ∃ p x, IsAdmissible (commonLaw f h) 0 h m p x ∧ ∫ t, ∑ i, x t i ∂(profileLaw m f h) = r}
 
-/-- **Bulow–Klemperer against the optimal revenue.** The optimal expected revenue with `n`
-bidders, a supremum over all admissible mechanisms (attained or not), is at most the expected
-no-reserve Vickrey revenue with `n + 1` bidders. -/
+/-- **Bulow–Klemperer against the optimal revenue.** Let values be i.i.d. with a continuous
+density `f`, positive on `[0, h]` with `h > 0` and integrating to `1` there, and let the virtual
+value be monotone on `[0, h]`. Then the optimal expected revenue with `n` bidders, the supremum
+over all admissible mechanisms (attained or not), is at most the expected no-reserve Vickrey
+revenue with `n + 1` bidders. -/
 theorem optimalRevenue_le_integral_vickreyPrice (hh : 0 < h)
     (hfc : ContinuousOn f (Icc 0 h)) (hfpos : ∀ t ∈ Icc 0 h, 0 < f t)
     (hf1 : ∫ t in (0 : ℝ)..h, f t = 1) (hreg : MonotoneOn (virtualValue f 0 h hf1) (Icc 0 h))
