@@ -18,7 +18,7 @@ and inverses are preserved by the log–exp conjugation.
 
 ## Proof depends on
 
-- composition-of-jets — prerequisite `af_29757cd2080ad0f42380746f`
+- [Composition and invertibility of 1-jets](../../../jets-and-differential-operators/jets-and-jet-bundles/composition-of-jets.md)
 - [The log–exp bijection between first neighbours and tangent vectors](../../../microlinearity-and-tangent-bundles/cotangent-vectors-and-differentials/log-exp-bijection.md)
 
 ## Sources

@@ -20,7 +20,7 @@ principal part. The KL coefficient is $L_Xs$.
 
 - [Locally trivial KL vector bundles](../groups-and-their-lie-algebras/kl-vector-bundle.md)
 - [Natural structures of order l](natural-structures/natural-structure.md)
-- jet-bundle-of-a-bundle — prerequisite `af_67f201829cfdcb48fc5c6381`
+- [The jet bundle J^k E](../../jets-and-differential-operators/jets-and-jet-bundles/jet-bundle-of-a-bundle.md)
 - [Vector field](../../microlinearity-and-tangent-bundles/vector-fields-and-infinitesimal-transformations/vector-field.md)
 
 ## Proof depends on

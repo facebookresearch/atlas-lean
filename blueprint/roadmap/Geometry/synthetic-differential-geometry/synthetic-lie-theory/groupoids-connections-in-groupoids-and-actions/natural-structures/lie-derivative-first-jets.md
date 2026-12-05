@@ -13,7 +13,7 @@ suffices. Applying $L$ to the two prolongations gives the global Lie derivative.
 ## Depends on
 
 - [The Lie derivative](../lie-derivative.md)
-- jet-bundle-of-a-bundle — prerequisite `af_67f201829cfdcb48fc5c6381`
+- [The jet bundle J^k E](../../../jets-and-differential-operators/jets-and-jet-bundles/jet-bundle-of-a-bundle.md)
 - [Natural structures of order l](natural-structure.md)
 
 ## Proof depends on

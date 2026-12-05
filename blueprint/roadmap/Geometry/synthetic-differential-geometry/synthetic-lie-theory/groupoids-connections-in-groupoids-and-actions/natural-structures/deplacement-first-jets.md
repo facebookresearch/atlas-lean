@@ -19,7 +19,7 @@ possibly non-manifold MR-microlinear arrow object.
 ## Depends on
 
 - [The bracket of deplacement fields](deplacement-bracket.md)
-- jet-bundle-of-a-bundle — prerequisite `af_67f201829cfdcb48fc5c6381`
+- [The jet bundle J^k E](../../../jets-and-differential-operators/jets-and-jet-bundles/jet-bundle-of-a-bundle.md)
 - [The generalized KL property for finite polynomial loci](../../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-generalized-kl.md)
 - [Microlinearity in the MR R-colimit formulation](../../../connections-and-metric-geometry/bundle-connections-and-curvature/definitions/mr-microlinear-object.md)
 

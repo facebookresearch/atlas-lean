@@ -20,13 +20,13 @@ $l$-jet $x'\to y'$. The formula satisfies identity and composition laws.
 ## Depends on
 
 - [Natural structures of order l](natural-structure.md)
-- jet-bundle-of-a-bundle — prerequisite `af_67f201829cfdcb48fc5c6381`
+- [The jet bundle J^k E](../../../jets-and-differential-operators/jets-and-jet-bundles/jet-bundle-of-a-bundle.md)
 - [Restriction functors of jet groupoids](../jet-groupoids/restriction-functors.md)
 - [The neighbour relations of a vector space](../../../kock-lawvere-axiom/neighbours-and-infinitesimal-spaces/neighbour-relation.md)
 
 ## Proof depends on
 
-- composition-of-jets — prerequisite `af_29757cd2080ad0f42380746f`
+- [Composition and invertibility of 1-jets](../../../jets-and-differential-operators/jets-and-jet-bundles/composition-of-jets.md)
 
 ## Sources
 

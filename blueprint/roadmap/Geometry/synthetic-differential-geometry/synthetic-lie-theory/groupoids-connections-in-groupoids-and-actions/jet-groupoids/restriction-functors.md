@@ -14,11 +14,11 @@ maps preserve neighbourhoods without the manifold-target result.
 ## Depends on
 
 - [The invertible jet groupoid](jet-groupoid.md)
-- k-jet — prerequisite `af_c75646a4ca8eaed072006da6`
+- [k-jets](../../../jets-and-differential-operators/jets-and-jet-bundles/k-jet.md)
 
 ## Proof depends on
 
-- composition-of-jets — prerequisite `af_29757cd2080ad0f42380746f`
+- [Composition and invertibility of 1-jets](../../../jets-and-differential-operators/jets-and-jet-bundles/composition-of-jets.md)
 
 ## Sources
 

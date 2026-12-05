@@ -5,3 +5,7 @@ differential operators and their symbols, the calculus of variations and the Eul
 equations, and partial differential equations treated synthetically.
 
 ## Topics
+
+- [Jets and jet bundles](jets-and-jet-bundles/README.md)
+- [Linear differential operators](linear-differential-operators/README.md)
+- [Synthetic partial differential equations](synthetic-partial-differential-equations/README.md)
