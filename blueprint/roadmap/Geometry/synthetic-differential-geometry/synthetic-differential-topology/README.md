@@ -6,3 +6,6 @@ synthetic theory of stable mappings, Mather's theorem, Morse theory and unfoldin
 which these postulates hold are under [well-adapted models](../well-adapted-models/README.md).
 
 ## Topics
+
+- [Formally étale maps and formal manifolds](formally-etale-maps-and-formal-manifolds/README.md)
+- [Open inclusions and manifolds](open-inclusions-and-manifolds/README.md)
