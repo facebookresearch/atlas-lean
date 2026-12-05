@@ -375,6 +375,29 @@ private theorem double_modEq (m b : ℕ) (hb : Odd b) (hbpos : 0 < b) (hcopm : N
     by_cases hm : Even m <;> simp only [hm, ite_true, ite_false] at hG ⊢ <;> omega
   rwa [← h1] at h4
 
+/-- One step of the Euclidean reduction for odd coprime natural numbers `x` and `y`: the
+remainder `x % y` is still coprime to `y`, it has the same Jacobi symbol modulo `y` as `x`, and
+`eisS x y ≡ eisS (x % y) y + (if Even (x % y) then (y ^ 2 - 1) / 8 else 0) [MOD 2]`. -/
+private theorem mod_step {x y : ℕ} (hx : Odd x) (hy : Odd y) (hcop : Nat.Coprime x y) :
+    Nat.Coprime (x % y) y ∧ jacobiSym (x : ℤ) y = jacobiSym ((x % y : ℕ) : ℤ) y ∧
+      eisS x y ≡ eisS (x % y) y + (if Even (x % y) then (y ^ 2 - 1) / 8 else 0) [MOD 2] := by
+  refine ⟨?_, ?_, ?_⟩
+  · change Nat.gcd (x % y) y = 1
+    rw [← Nat.gcd_rec y x]
+    exact hcop.symm.gcd_eq_one
+  · exact jacobiSym.mod_left' (by rw [Int.natCast_mod, Int.emod_emod])
+  · have hsplit : eisS x y = (x / y) * ((y ^ 2 - 1) / 8) + eisS (x % y) y := by
+      have hx_eq : x = (x / y) * y + x % y := by
+        have h := (Nat.div_add_mod x y).symm
+        rwa [mul_comm y (x / y)] at h
+      conv_lhs => rw [hx_eq]
+      rw [eisS_split (x / y) y (x % y) hy.pos, tri_half_odd y hy]
+    have hev := (even_quot_add_ite hy hx (Nat.div_add_mod x y).symm).mul_right ((y ^ 2 - 1) / 8)
+    rw [Nat.even_iff, add_mul] at hev
+    rw [Nat.ModEq, hsplit]
+    by_cases hr : Even (x % y) <;>
+      simp only [hr, ite_true, ite_false, one_mul, zero_mul] at hev ⊢ <;> omega
+
 private theorem eis_jacobi_gen (a : ℕ) : ∀ b : ℕ, Odd b → Nat.Coprime a b →
     jacobiSym (a : ℤ) b = (-1 : ℤ) ^ (eisS a b + (if Even a then (b ^ 2 - 1) / 8 else 0)) := by
   induction a using Nat.strong_induction_on with
@@ -444,137 +467,22 @@ private theorem eis_jacobi_gen (a : ℕ) : ∀ b : ℕ, Odd b → Nat.Coprime a 
           simp only [hna, ite_false]
         rcases lt_or_ge a b with hab | hab
         · have hr_lt : b % a < a := Nat.mod_lt _ apos
-          have hr0 : b % a ≠ 0 := by
-            intro h0
-            have h0' : b % a = 0 := h0
-            have hdvd : a ∣ b := Nat.dvd_of_mod_eq_zero h0'
-            have h1 : a ∣ Nat.gcd a b := Nat.dvd_gcd (dvd_refl a) hdvd
-            rw [hcop.gcd_eq_one] at h1
-            exact ha1 (Nat.dvd_one.mp h1)
-          have hcopr : Nat.Coprime (b % a) a := by
-            change Nat.gcd (b % a) a = 1
-            have h1 : Nat.gcd a b = Nat.gcd (b % a) a := Nat.gcd_rec a b
-            rw [hcop.gcd_eq_one] at h1
-            exact h1.symm
+          obtain ⟨hcopr, hJr, hS⟩ := mod_step hb ha hcop.symm
           have IHr := IHa (b % a) hr_lt a ha hcopr
-          have hbe : ((b : ℕ) : ℤ) = ((b % a : ℕ) : ℤ) + ((a : ℕ) : ℤ) * (((b / a : ℕ)) : ℤ) := by
-            have hc : ((a : ℕ) : ℤ) * (((b / a : ℕ)) : ℤ) + ((b % a : ℕ) : ℤ) = ((b : ℕ) : ℤ) := by
-              exact_mod_cast (Nat.div_add_mod b a)
-            linear_combination -hc
-          have hmod : ((b : ℕ) : ℤ) % ((a : ℕ) : ℤ)
-              = ((b % a : ℕ) : ℤ) % ((a : ℕ) : ℤ) := by
-            rw [hbe, Int.add_mul_emod_self_left]
-          have hJr : jacobiSym ((b : ℕ) : ℤ) a = jacobiSym ((b % a : ℕ) : ℤ) a :=
-            jacobiSym.mod_left' hmod
-          have hsplit_b : eisS b a = (b / a) * ((a ^ 2 - 1) / 8) + eisS (b % a) a := by
-            have h1 := eisS_split (b / a) a (b % a) apos
-            have h2 := tri_half_odd a ha
-            have hb_eq : b = (b / a) * a + b % a := by
-              have h := (Nat.div_add_mod b a).symm
-              rwa [mul_comm a (b / a)] at h
-            conv_lhs => rw [hb_eq]
-            rw [h1, h2]
-          have hev := even_quot_add_ite ha hb (Nat.div_add_mod b a).symm
           rw [hrec, hJr, IHr, hcorr_a, ← pow_add]
           refine pow_eq_pow_of_modEq ?_ neg_one_sq
           change (a / 2 * (b / 2) +
               (eisS (b % a) a + (if Even (b % a) then (a ^ 2 - 1) / 8 else 0))) % 2
             = (eisS a b + 0) % 2
-          by_cases hr : Even (b % a)
-          · have hc : (if Even (b % a) then (a ^ 2 - 1) / 8 else 0) = (a ^ 2 - 1) / 8 := by
-              simp only [hr, ite_true]
-            rw [hc]
-            have hf2 : (eisS a b + eisS b a) % 2 = ((b / 2) * (a / 2)) % 2 := by rw [hfloor]
-            have hs2 : (eisS b a) % 2
-                = ((b / a) * ((a ^ 2 - 1) / 8) + eisS (b % a) a) % 2 := by rw [hsplit_b]
-            have hev2 : (((b / a) + 1) * ((a ^ 2 - 1) / 8)) % 2 = 0 := by
-              have hcc : ((b / a) + (if Even (b % a) then 1 else 0)) * ((a ^ 2 - 1) / 8)
-                  = ((b / a) + 1) * ((a ^ 2 - 1) / 8) := by simp only [hr, ite_true]
-              rw [← hcc]
-              exact Nat.even_iff.mp (hev.mul_right _)
-            have hexpand : ((b / a) + 1) * ((a ^ 2 - 1) / 8)
-                = (b / a) * ((a ^ 2 - 1) / 8) + 1 * ((a ^ 2 - 1) / 8) := by ring
-            have eE : a / 2 * (b / 2) = (b / 2) * (a / 2) := mul_comm _ _
-            omega
-          · have hc : (if Even (b % a) then (a ^ 2 - 1) / 8 else 0) = 0 := by
-              simp only [hr, ite_false]
-            rw [hc]
-            have hf2 : (eisS a b + eisS b a) % 2 = ((b / 2) * (a / 2)) % 2 := by rw [hfloor]
-            have hs2 : (eisS b a) % 2
-                = ((b / a) * ((a ^ 2 - 1) / 8) + eisS (b % a) a) % 2 := by rw [hsplit_b]
-            have hev2 : (((b / a) + 0) * ((a ^ 2 - 1) / 8)) % 2 = 0 := by
-              have hcc : ((b / a) + (if Even (b % a) then 1 else 0)) * ((a ^ 2 - 1) / 8)
-                  = ((b / a) + 0) * ((a ^ 2 - 1) / 8) := by simp only [hr, ite_false]
-              rw [← hcc]
-              exact Nat.even_iff.mp (hev.mul_right _)
-            have hexpand : ((b / a) + 0) * ((a ^ 2 - 1) / 8)
-                = (b / a) * ((a ^ 2 - 1) / 8) + 0 * ((a ^ 2 - 1) / 8) := by ring
-            have eE : a / 2 * (b / 2) = (b / 2) * (a / 2) := mul_comm _ _
-            omega
+          rw [Nat.ModEq] at hS
+          have eE : a / 2 * (b / 2) = (b / 2) * (a / 2) := mul_comm _ _
+          omega
         · have hr'_lt : a % b < b := Nat.mod_lt _ hbpos
           have hr'_lt_a : a % b < a := by omega
-          have hr'0 : a % b ≠ 0 := by
-            intro h0
-            have hdvd : b ∣ a := Nat.dvd_of_mod_eq_zero h0
-            have h1 : b ∣ Nat.gcd a b := Nat.dvd_gcd hdvd (dvd_refl b)
-            rw [hcop.gcd_eq_one] at h1
-            exact hb1 (Nat.dvd_one.mp h1)
-          have hcopr' : Nat.Coprime (a % b) b := by
-            change Nat.gcd (a % b) b = 1
-            have h1 : Nat.gcd b a = Nat.gcd (a % b) b := Nat.gcd_rec b a
-            have h2 : Nat.gcd b a = 1 := Nat.Coprime.gcd_eq_one hcop.symm
-            rw [h2] at h1
-            exact h1.symm
+          obtain ⟨hcopr', hJr', hS'⟩ := mod_step ha hb hcop
           have IHr' := IHa (a % b) hr'_lt_a b hb hcopr'
-          have hbe' : ((a : ℕ) : ℤ) = ((a % b : ℕ) : ℤ) + ((b : ℕ) : ℤ) * (((a / b : ℕ)) : ℤ) := by
-            have hc : ((b : ℕ) : ℤ) * (((a / b : ℕ)) : ℤ) + ((a % b : ℕ) : ℤ) = ((a : ℕ) : ℤ) := by
-              exact_mod_cast (Nat.div_add_mod a b)
-            linear_combination -hc
-          have hmod' : ((a : ℕ) : ℤ) % ((b : ℕ) : ℤ)
-              = ((a % b : ℕ) : ℤ) % ((b : ℕ) : ℤ) := by
-            rw [hbe', Int.add_mul_emod_self_left]
-          have hJr' : jacobiSym ((a : ℕ) : ℤ) b = jacobiSym ((a % b : ℕ) : ℤ) b :=
-            jacobiSym.mod_left' hmod'
-          have hsplit_a : eisS a b = (a / b) * ((b ^ 2 - 1) / 8) + eisS (a % b) b := by
-            have h1 := eisS_split (a / b) b (a % b) hbpos
-            have h2 := tri_half_odd b hb
-            have ha_eq : a = (a / b) * b + a % b := by
-              have h := (Nat.div_add_mod a b).symm
-              rwa [mul_comm b (a / b)] at h
-            conv_lhs => rw [ha_eq]
-            rw [h1, h2]
-          have hev' := even_quot_add_ite hb ha (Nat.div_add_mod a b).symm
-          rw [hJr', IHr', hcorr_a]
-          refine pow_eq_pow_of_modEq ?_ neg_one_sq
-          change (eisS (a % b) b + (if Even (a % b) then (b ^ 2 - 1) / 8 else 0)) % 2
-            = (eisS a b + 0) % 2
-          by_cases hr : Even (a % b)
-          · have hc : (if Even (a % b) then (b ^ 2 - 1) / 8 else 0) = (b ^ 2 - 1) / 8 := by
-              simp only [hr, ite_true]
-            rw [hc]
-            have hs2 : (eisS a b) % 2
-                = ((a / b) * ((b ^ 2 - 1) / 8) + eisS (a % b) b) % 2 := by rw [hsplit_a]
-            have hev2 : (((a / b) + 1) * ((b ^ 2 - 1) / 8)) % 2 = 0 := by
-              have hcc : ((a / b) + (if Even (a % b) then 1 else 0)) * ((b ^ 2 - 1) / 8)
-                  = ((a / b) + 1) * ((b ^ 2 - 1) / 8) := by simp only [hr, ite_true]
-              rw [← hcc]
-              exact Nat.even_iff.mp (hev'.mul_right _)
-            have hexpand : ((a / b) + 1) * ((b ^ 2 - 1) / 8)
-                = (a / b) * ((b ^ 2 - 1) / 8) + 1 * ((b ^ 2 - 1) / 8) := by ring
-            omega
-          · have hc : (if Even (a % b) then (b ^ 2 - 1) / 8 else 0) = 0 := by
-              simp only [hr, ite_false]
-            rw [hc]
-            have hs2 : (eisS a b) % 2
-                = ((a / b) * ((b ^ 2 - 1) / 8) + eisS (a % b) b) % 2 := by rw [hsplit_a]
-            have hev2 : (((a / b) + 0) * ((b ^ 2 - 1) / 8)) % 2 = 0 := by
-              have hcc : ((a / b) + (if Even (a % b) then 1 else 0)) * ((b ^ 2 - 1) / 8)
-                  = ((a / b) + 0) * ((b ^ 2 - 1) / 8) := by simp only [hr, ite_false]
-              rw [← hcc]
-              exact Nat.even_iff.mp (hev'.mul_right _)
-            have hexpand : ((a / b) + 0) * ((b ^ 2 - 1) / 8)
-                = (a / b) * ((b ^ 2 - 1) / 8) + 0 * ((b ^ 2 - 1) / 8) := by ring
-            omega
+          rw [hJr', IHr', hcorr_a, add_zero]
+          exact pow_eq_pow_of_modEq hS'.symm neg_one_sq
 
 /-- **Eisenstein's lemma for Jacobi symbols (odd coprime form).** Let $a$ and $b$ be odd natural
 numbers that are coprime. Then the Jacobi symbol $\left(\frac{a}{b}\right)$ equals $(-1)^{S}$,

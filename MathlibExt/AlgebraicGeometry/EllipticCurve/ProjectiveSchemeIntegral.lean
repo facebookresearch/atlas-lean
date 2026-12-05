@@ -201,35 +201,22 @@ theorem isIntegral_mk :
     let := W.yzHom.toAlgebra
     Algebra.IsIntegral (MvPolynomial (Fin 2) R) W.HomogeneousCoordinateRing := by
   let := W.yzHom.toAlgebra
-  have key : ∀ p, algebraMap (MvPolynomial (Fin 2) R) W.HomogeneousCoordinateRing p =
-      Ideal.Quotient.mk _ (rename ![1, 2] p) := fun _ => rfl
   refine ⟨fun x => ?_⟩
   obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective x
   induction p using MvPolynomial.induction_on with
   | C a =>
-    have : Ideal.Quotient.mk (Ideal.span {W.toProjective.polynomial}) (C a) =
-        algebraMap (MvPolynomial (Fin 2) R) W.HomogeneousCoordinateRing (C a) := by
-      rw [key, rename_C]
-    rw [this]
-    exact isIntegral_algebraMap
+    change W.yzHom.IsIntegralElem (Ideal.Quotient.mk _ (C a))
+    simpa [yzHom, RingHom.comp_apply, rename_C] using W.yzHom.isIntegralElem_map (x := C a)
   | add p q hp hq => rw [map_add]; exact hp.add hq
   | mul_X p i hp =>
     rw [map_mul]
     refine hp.mul ?_
     fin_cases i
     · exact W.isIntegral_X0
-    · have : Ideal.Quotient.mk (Ideal.span {W.toProjective.polynomial}) (X 1) =
-          algebraMap (MvPolynomial (Fin 2) R) W.HomogeneousCoordinateRing (X 0) := by
-        rw [key, rename_X]; rfl
-      simp only [Fin.mk_one, Fin.isValue]
-      rw [this]
-      exact isIntegral_algebraMap
-    · have : Ideal.Quotient.mk (Ideal.span {W.toProjective.polynomial}) (X 2) =
-          algebraMap (MvPolynomial (Fin 2) R) W.HomogeneousCoordinateRing (X 1) := by
-        rw [key, rename_X]; rfl
-      simp only [Fin.reduceFinMk, Fin.isValue]
-      rw [this]
-      exact isIntegral_algebraMap
+    · change W.yzHom.IsIntegralElem (Ideal.Quotient.mk _ (X 1))
+      simpa [yzHom, RingHom.comp_apply, rename_C] using W.yzHom.isIntegralElem_map (x := X 0)
+    · change W.yzHom.IsIntegralElem (Ideal.Quotient.mk _ (X 2))
+      simpa [yzHom, RingHom.comp_apply, rename_C] using W.yzHom.isIntegralElem_map (x := X 1)
 
 /-- For a Weierstrass curve over a Noetherian ring `R`, `dim S_W ≤ dim R + 2`, since `S_W` is
 integral over `R[Y, Z]`. -/
@@ -242,6 +229,19 @@ theorem ringKrullDim_le [IsNoetherianRing R] :
   rw [MvPolynomial.ringKrullDim_of_isNoetherianRing]
   simp
 
+/-- For a Weierstrass curve `W` over a commutative ring `R`, the preimage in `R[X, Y, Z]` of the
+ideal `(X, Z)` of `S_W` is `(X, Z)`, since the Weierstrass cubic form lies in `(X, Z)`. -/
+private theorem comap_span_projectiveCoordinate_zero_two :
+    (Ideal.span {W.projectiveCoordinate 0, W.projectiveCoordinate 2}).comap
+      (Ideal.Quotient.mk (Ideal.span {W.toProjective.polynomial})) = Ideal.span {X 0, X 2} := by
+  have hmap : Ideal.span {W.projectiveCoordinate 0, W.projectiveCoordinate 2} =
+      (Ideal.span {X 0, X 2}).map
+        (Ideal.Quotient.mk (Ideal.span {W.toProjective.polynomial})) := by
+    rw [Ideal.map_span, Set.image_pair]; rfl
+  rw [hmap]
+  exact Ideal.comap_map_mk
+    ((Ideal.span_singleton_le_iff_mem _).mpr W.polynomial_mem_span_X_zero_X_two)
+
 /-- **The generic point of the image of the infinity section** of `Proj S_W`, over a domain: the
 relevant homogeneous prime ideal `(X, Z)` of `S_W`. Over a field it is the point `(0 : 1 : 0)`;
 over a domain that is not a field it is the generic point of the image of `zeroSection`, not the
@@ -252,34 +252,20 @@ noncomputable def pointO [IsDomain R] : ProjectiveSpectrum W.projectiveGrading :
       rintro _ (rfl | rfl)
       · exact ⟨1, W.projectiveCoordinate_mem 0⟩
       · exact ⟨1, W.projectiveCoordinate_mem 2⟩)⟩, by
-    have hmap : Ideal.span {W.projectiveCoordinate 0, W.projectiveCoordinate 2} =
-        (Ideal.span {X 0, X 2}).map
-          (Ideal.Quotient.mk (Ideal.span {W.toProjective.polynomial})) := by
-      rw [Ideal.map_span, Set.image_pair]; rfl
     change (Ideal.span {W.projectiveCoordinate 0, W.projectiveCoordinate 2}).IsPrime
-    rw [hmap]
     have := MvPolynomial.span_X_image_isPrime (R := R) ({0, 2} : Set (Fin 3))
-    rw [Set.image_pair] at this
-    refine Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective ?_
-    rw [Ideal.mk_ker, Ideal.span_le, Set.singleton_subset_iff]
-    exact W.polynomial_mem_span_X_zero_X_two, by
+    rw [Set.image_pair, ← W.comap_span_projectiveCoordinate_zero_two] at this
+    rw [← Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective
+      (Ideal.span {W.projectiveCoordinate 0, W.projectiveCoordinate 2})]
+    exact Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective
+      (Ideal.comap_mono bot_le), by
     intro hle
     have h1 : W.projectiveCoordinate 1 ∈ HomogeneousIdeal.irrelevant W.projectiveGrading := by
       rw [HomogeneousIdeal.mem_irrelevant_iff, GradedRing.proj_apply,
         DirectSum.decompose_of_mem_ne _ (W.projectiveCoordinate_mem 1) one_ne_zero]
-    have h2 := hle h1
-    change W.projectiveCoordinate 1 ∈
-      Ideal.span {W.projectiveCoordinate 0, W.projectiveCoordinate 2} at h2
-    have hmap : Ideal.span {W.projectiveCoordinate 0, W.projectiveCoordinate 2} =
-        (Ideal.span {X 0, X 2}).map
-          (Ideal.Quotient.mk (Ideal.span {W.toProjective.polynomial})) := by
-      rw [Ideal.map_span, Set.image_pair]; rfl
-    rw [hmap] at h2
-    change Ideal.Quotient.mk _ (X 1) ∈ _ at h2
-    rw [← Ideal.mem_comap, Ideal.comap_map_of_surjective' _ Ideal.Quotient.mk_surjective,
-      Ideal.mk_ker, sup_eq_left.mpr (by
-        rw [Ideal.span_le, Set.singleton_subset_iff]
-        exact W.polynomial_mem_span_X_zero_X_two)] at h2
+    have h2 : X 1 ∈ (Ideal.span {W.projectiveCoordinate 0, W.projectiveCoordinate 2}).comap
+        (Ideal.Quotient.mk (Ideal.span {W.toProjective.polynomial})) := hle h1
+    rw [W.comap_span_projectiveCoordinate_zero_two] at h2
     exact X_one_not_mem_span_X_zero_X_two h2⟩
 
 /-- Over a factorial domain, the generic point of `Proj S_W` (the zero ideal) is strictly below the

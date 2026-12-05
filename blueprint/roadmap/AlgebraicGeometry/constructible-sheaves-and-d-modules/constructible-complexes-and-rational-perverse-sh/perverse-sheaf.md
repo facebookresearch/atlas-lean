@@ -1,4 +1,3 @@
 # Perverse Sheaf
 
-The category of rational perverse sheaves, as the heart of the
-characterized middle perverse t-structure.
+Let $X$ be a [complex variety](is-complex-variety.md) (a scheme over $\mathbb{C}$ that is separated, quasi-compact, locally of finite type and geometrically reduced), and assume that $X$ carries a [perverse sheaf theory](perverse-sheaf-theory.md): the rational middle perverse t-structure on the bounded constructible complexes of sheaves of $\mathbb{Q}$-vector spaces on $X(\mathbb{C})$, characterized by its stalk and costalk support conditions. The category of rational perverse sheaves on $X$ is the heart of this [t-structure](perverse-tstructure.md), as a full subcategory of the bounded constructible complexes.

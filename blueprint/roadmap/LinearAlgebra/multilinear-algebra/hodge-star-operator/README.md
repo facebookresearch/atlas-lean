@@ -1,0 +1,15 @@
+# Hodge star operator
+
+- [Bijective innerₗ](bijective-inner.md)
+- [Volume Equiv Of Basis](volume-equiv-of-basis.md)
+- [Volume Equiv Of Basis top Vector](volume-equiv-of-basis-top-vector.md)
+- [Hodge Star spec](hodge-star-spec.md)
+- [Exterior Power innerₗ apply](exterior-power-inner-apply.md)
+- [The star of a basis wedge](hodge-star-basis.md)
+- [Hodge Star one](hodge-star-one.md)
+- [The star is an isometry](hodge-star-isometry.md)
+- [The double star](hodge-star-hodge-star.md)
+- [The double star in degree `n - k`](hodge-star-hodge-star-finrank.md)
+- [The star of `1` is the volume form](hodge-star-one-eq-top-vector.md)
+- [The star of the volume form is `1`](hodge-star-top-vector.md)
+- [The defining identity of the Euclidean star](wedge-pairing-hodge-star.md)
