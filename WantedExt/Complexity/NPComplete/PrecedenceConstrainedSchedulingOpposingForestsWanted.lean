@@ -40,7 +40,7 @@ schedule `σ` for `T` that meets the overall deadline `D` and obeys the preceden
 i.e., such that `t < t'` implies `σ(t') ≥ σ(t) + l(t) = σ(t) + 1`?
 
 This is the restriction of PRECEDENCE CONSTRAINED SCHEDULING
-(`WantedExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingWanted`) to opposing forests.
+(`CSLibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingDefs`) to opposing forests.
 The instance type, the tasks, the precedence relation (the list of pairs `(t, t')` with
 `t < t'`), the parent well-formedness condition (unit lengths, `m > 0`, the pairs name tasks and
 form a strict partial order, `D > 0`) and the question are that module's; the restriction is

@@ -6,8 +6,43 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Order.Defs.Unbundled
+
+/-!
 # PRECEDENCE CONSTRAINED SCHEDULING: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+`PrecedenceConstrainedSchedulingDeadlineThreeDefs`,
+`PrecedenceConstrainedSchedulingHierarchicParallelDefs`,
+`PrecedenceConstrainedSchedulingOpposingForestsDefs`,
+`PrecedenceConstrainedSchedulingTotalCompletionDefs`,
+`TwoDedicatedProcessorPrecedenceSchedulingDefs`, `TwoProcessorChainPrecedenceSchedulingDefs`,
+`TwoProcessorPrecedenceSchedulingLengthsOneTwoDefs` and `UnitPrecedenceParallelBatchingMakespanDefs`
+build on them.
+
+INSTANCE: a set `T` of tasks, each having length `l(t) = 1`, a number `m ∈ ℤ⁺` of processors,
+a partial order `<` on `T`, and a deadline `D ∈ ℤ⁺`. QUESTION: is there an `m`-processor
+schedule `σ` for `T` that meets the overall deadline `D` and obeys the precedence constraints,
+i.e., such that `t < t'` implies `σ(t') ≥ σ(t) + l(t) = σ(t) + 1`?
+
+An `m`-processor schedule meeting the overall deadline `D` (Garey and Johnson, [SS8]) is a
+function `σ : T → ℤ₀⁺` such that, for all `u ≥ 0`, at most `m` tasks `t` have
+`σ(t) ≤ u < σ(t) + l(t)`, and `σ(t) + l(t) ≤ D` for all `t ∈ T`. The tasks are `Fin n`, one
+per listed length (every listed length must be `1`). The partial order is given by the list of
+its pairs `(t, t')` with `t < t'`, required to be a strict order (Mathlib's `IsStrictOrder`:
+irreflexive and transitive). Binary encoding of all numbers (the problem is NP-complete in the
+strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,12 +51,6 @@ SCHEDULING;
 J. D. Ullman, "NP-complete scheduling problems", Journal of Computer and System Sciences 10
 (1975), 384-393, doi:10.1016/S0022-0000(75)80008-0.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fintype.Defs
-public import Mathlib.Order.Defs.Unbundled
 
 @[expose] public section
 

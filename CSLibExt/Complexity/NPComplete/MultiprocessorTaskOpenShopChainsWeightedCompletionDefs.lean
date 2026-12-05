@@ -6,9 +6,57 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# TWO-MACHINE MPT OPEN SHOP, CHAINS, UNIT TIMES, WEIGHTED COMPLETION TIME (OMPT2|chains; p_ij =
-1|Σw_iC_i): definitions
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopChainsTardinessDefs
+
+/-!
+# TWO-MACHINE MPT OPEN SHOP, CHAINS, UNIT TIMES, WEIGHTED COMPLETION TIME: definitions
+
+In three-field notation: `OMPT2|chains; p_ij = 1|Σw_iC_i`.
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopChainsWeightedCompletionWanted` use,
+moved here from that module so that their proofs can import them from `CSLibExt`.
+
+(OMPT2|chains; p_ij = 1|Σw_iC_i) is NP-complete
+
+INSTANCE: two machines `M_1, M_2`; an open shop with multiprocessor tasks (MPT) with `r ≥ 1` stages
+and machine sets `μ_1, …, μ_r ⊆ {M_1, M_2}`, pairwise different; jobs `1, …, n` with `n ≥ 1`, each
+consisting of `r` operations `O_i1, …, O_ir` with processing times `p_ij = 1`, where `O_ij` requires
+every machine of `μ_j` during its processing and the operations of a job may be processed in any
+order, but no two of them at the same time; a weight `w_i ∈ ℤ₀⁺` for each job `i`; a precedence
+relation `→` on the jobs consisting of disjoint chains (each job has at most one immediate
+predecessor and at most one immediate successor), where `i → k` means that no operation of `k`
+starts before every operation of `i` is completed; and a bound `K`. Operations requiring a common
+machine cannot be processed simultaneously. QUESTION: is there a feasible schedule with total
+weighted completion time `Σ_i w_i C_i ≤ K`, where `C_i` is the completion time of job `i` (that of
+its last operation)?
+
+The instance and its well-formedness (plus `n ≥ 1`: there is at least one job) are those of
+`OMPT2|chains; p_ij = 1|ΣT_i` (`MultiprocessorTaskOpenShopChainsTardinessDefs`): the number of
+machines, fixed to `m = 2`; the stage machine sets; the jobs, each listed with its processing times
+`(p_i1, …, p_ir)`, all equal to `1`, and one number, here its weight `w_i` (`weight`; the due date
+there); the chain arcs `(i, k)` (`i` the immediate predecessor of `k`); and `K`. The unit-time MPT
+open-shop schedule with precedence `IsMPTOpenShopPrecedenceSchedule` and the completion time
+`completionTime` are those of `OMPT|prec; p_ij = 1|C_max`
+(`MultiprocessorTaskOpenShopPrecedenceMakespanDefs`), after Brucker's MPT model (*Scheduling
+Algorithms*, Chapter 11). Only the objective differs: the total weighted completion time instead of
+the total tardiness.
+
+Brucker and Knust record `OMPT2|chains; p_ij = 1|Σw_iC_i` as minimal NP-hard in the strong
+sense with the attribution to Timkovsky (2003); the classical two-machine open shop
+`O2|p_ij = 1; chains|Σw_iC_i` is its special case `r = 2`, `μ_1 = {M_1}`, `μ_2 = {M_2}`. NP
+membership: removing a unit time slot in which no operation runs delays no job, so a schedule
+with `Σ_i w_i C_i ≤ K` exists if and only if one exists with all start times below `r · n`;
+such start times are a certificate of polynomial size, checked in polynomial time.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 V. G. Timkovsky, "Identical parallel machines vs. unit-time shops and preemptions vs. chains in
@@ -21,12 +69,6 @@ with the attribution to Timkovsky (2003);
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Chapter 11 (the MPT open-shop
 model).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopChainsTardinessDefs
 
 @[expose] public section
 

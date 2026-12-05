@@ -6,8 +6,46 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeLatenessDefs
+
+/-!
 # MPT FLOW SHOP, TREE PRECEDENCE, RELEASE DATES (FMPT|tree; r_i; p_ij = 1|C_max): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeReleaseMakespanWanted` use, moved
+here from that module so that their proofs can import them from `CSLibExt`.
+`MultiprocessorTaskOpenShopTreeReleaseMakespanDefs` builds on them.
+
+INSTANCE: machines `M_1, …, M_m`; a flow shop with multiprocessor tasks (MPT) with `r ≥ 1`
+stages and machine sets `μ_1, …, μ_r ⊆ {M_1, …, M_m}`, pairwise different; jobs `1, …, n`, each
+consisting of `r` operations `O_i1, …, O_ir` with processing times `p_ij = 1`, where `O_ij`
+requires every machine of `μ_j` during its processing and `O_i,j+1` cannot start before `O_ij`
+is completed; a release date `r_i ∈ ℤ₀⁺` for each job `i`, before which no operation of `i`
+starts; a precedence relation `→` on the jobs that is a tree (an intree or an outtree); and a
+bound `K`. Operations requiring a common machine cannot be processed simultaneously. QUESTION:
+is there a feasible schedule with makespan `max_i C_i ≤ K`, where `C_i` is the completion time
+of job `i` (that of its last operation)?
+
+The MPT flow shop, its stage machine sets, unit-time schedules and job precedence are those of
+`MultiprocessorTaskFlowShopPrecedenceMakespanWanted` (`FMPT|prec; p_ij = 1|C_max`), and the tree
+condition `IsTreePrecedence` (an intree or an outtree, checked on the immediate predecessors of
+the precedence relation, so forests are included and arcs implied by transitivity may be listed
+or omitted) is that of `MultiprocessorTaskFlowShopTreeLatenessDefs`
+(`FMPT|tree; p_ij = 1|L_max`); all are reused here. The release dates bound the start of every
+operation of the job (equivalently of its first operation, by the stage order). Binary encoding
+of all numbers.
+
+Brucker and Knust's flow-shop table lists `F|p_ij = 1; intree; r_i|C_max` as strongly NP-hard
+(Brucker and Knust 1999); it is the special case `r = m`, `μ_j = {M_j}` with an intree of this
+problem.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker and S. Knust, "Complexity results for single-machine problems with positive
@@ -19,11 +57,6 @@ the attribution to Brucker and Knust (1999);
 P. Brucker, *Scheduling Algorithms*, 4th ed., Springer (2004), Chapter 11 (the MPT flow-shop
 model) and Section 1.3 (precedence relations).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeLatenessDefs
 
 @[expose] public section
 

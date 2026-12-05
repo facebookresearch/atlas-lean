@@ -6,8 +6,43 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopMakespanDefs
+
+/-!
 # MULTIPURPOSE-MACHINE OPEN SHOP OMPM2|r_i|Cmax: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultipurposeOpenShopTwoMachinesReleaseMakespanWanted` use, moved
+here from that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: two machines `M_1, M_2`; an MPM open shop with `r ≥ 1` stages and nonempty machine sets
+`μ_1, …, μ_r ⊆ {M_1, M_2}`, pairwise different; jobs `J_1, …, J_n`, each consisting of `r`
+operations `O_i1, …, O_ir` with processing times `p_ij ∈ ℤ₀⁺`, where `O_ij` is processed by one
+machine of `μ_j`, and the operations of a job are processed in any order but no two of them at
+the same time; a release date `r_i ∈ ℤ₀⁺` for each job, before which none of its operations
+starts; and a bound `K`. Each machine processes at most one operation at a time. QUESTION: is
+there a feasible schedule with makespan `max_i C_i ≤ K`, where `C_i` is the completion time of
+job `i` (that of its last operation)?
+
+This is Brucker and Knust's `OMPM2|r_i|C_max`, which they classify as NP-hard in the strong
+sense, citing Lawler, Lenstra, and Rinnooy Kan (1981, with their 1982 erratum), whose
+two-machine open shop `O2|r_i|C_max` is the case `r = 2`, `μ_1 = {M_1}`, `μ_2 = {M_2}`. It is
+`OMPM||C_max` (`MultipurposeOpenShopMakespanDefs`) with `m = 2` and release dates: the instance
+pairs that module's instance (`m`, the machine sets, one list of processing times per job, `K`)
+with the list of release dates, and `WellFormed` is that module's well-formedness plus `m = 2`
+and one release date per job. The schedule is `IsMPMOpenShopSchedule`
+(`MultipurposeOpenShopPrecedenceMakespanDefs`) with the makespan bound through `completionTime`
+(`MultipurposeFlowShopPrecedenceMakespanDefs`), as in `OMPM||C_max`, plus `r_i ≤ σ i s` for
+every operation `(i, s)`. Binary encoding of all numbers. Membership in NP: the machines and
+start times (each at most `K`) are a certificate checked in polynomial time.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universität Osnabrück,
@@ -20,11 +55,6 @@ doi:10.1287/moor.7.4.635 (the two-machine open shop, the case `μ_j = {M_j}`);
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Chapter 10 (the MPM open-shop
 model).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopMakespanDefs
 
 @[expose] public section
 

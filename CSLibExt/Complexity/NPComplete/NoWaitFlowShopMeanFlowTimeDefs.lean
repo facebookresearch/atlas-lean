@@ -6,8 +6,42 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import CSLibExt.Complexity.NPComplete.NoWaitFlowShopSchedulingDefs
+
+/-!
 # NO-WAIT FLOW-SHOP MEAN FLOW TIME: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.NoWaitFlowShopMeanFlowTimeWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`. `TwoProcessorNoWaitFlowShopMeanFlowTimeDefs`
+builds on them.
+
+INSTANCE: a number `m ∈ ℤ⁺` of processors, a set `J` of jobs, each job `j ∈ J` consisting of
+`m` tasks `t₁[j], …, tₘ[j]` (with `tᵢ[j]` to be executed by processor `i`), a length
+`l(t) ∈ ℤ₀⁺` for each such task `t`, and a bound `K ∈ ℤ⁺`. QUESTION: is there a flow-shop
+schedule for `J` with the property that, for each `j ∈ J` and `1 ≤ i < m`,
+`σᵢ₊₁(j) = σᵢ(j) + l(tᵢ[j])`, such that the sum, over all `j ∈ J`, of `σₘ(j) + l(tₘ[j])` is at
+most `K`?
+
+This is NO-WAIT FLOW-SHOP SCHEDULING ([SS16], `NoWaitFlowShopSchedulingDefs`) with the goal
+of meeting the overall deadline replaced by a bound `K` on the sum of the jobs' completion
+times (Garey and Johnson's comment to [SS16]; the mean flow time is that sum divided by `|J|`).
+The instance type, `NoWaitFlowShopScheduling.WellFormed`, `NoWaitFlowShopScheduling.taskLength`
+and the flow-shop schedule `NoWaitFlowShopScheduling.IsFlowShopSchedule` are the parent's; the
+last component of the instance is the bound `K ∈ ℤ⁺` in place of the deadline `D ∈ ℤ⁺`. The
+parent's schedule predicate carries the deadline condition `σ p j + l(t_p[j]) ≤ K` for every
+task; with the no-wait condition every task of job `j` finishes by `σₘ(j) + l(tₘ[j])`, which is
+at most the sum over all jobs, so under the sum bound this condition is implied and the question
+is the source's. The last processor `p` is the one with `p + 1 = m`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,12 +52,6 @@ J. K. Lenstra, A. H. G. Rinnooy Kan, and P. Brucker, "Complexity of machine
 scheduling problems", Annals of Discrete Mathematics 1 (1977), 343-362,
 doi:10.1016/S0167-5060(08)70743-X.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import CSLibExt.Complexity.NPComplete.NoWaitFlowShopSchedulingDefs
 
 @[expose] public section
 

@@ -6,8 +6,62 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs
+
+/-!
 # MPM OPEN SHOP WITH PRECEDENCE AND UNIT TIMES (OMPM|prec; p_ij = 1|C_max): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceMakespanWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`. `MPMOpenShopThreeMachinesDefs`,
+`MPMOpenShopTwoMachinesUnitChainsLateJobsDefs`,
+`MPMOpenShopTwoMachinesUnitChainsWeightedCompletionDefs`, `MultipurposeOpenShopMakespanDefs`,
+`MultipurposeOpenShopOutTreeLatenessDefs`, `MultipurposeOpenShopOutTreeReleaseMakespanDefs`,
+`MultipurposeOpenShopPrecedenceTotalCompletionTimeDefs`, `MultipurposeOpenShopThreeJobsDefs` and
+`MultipurposeOpenShopTwoMachinesMaximumLatenessDefs` build on them.
+
+INSTANCE: machines `M_1, …, M_m`; an MPM open shop with `r ≥ 1` stages and nonempty machine sets
+`μ_1, …, μ_r ⊆ {M_1, …, M_m}`, pairwise different; jobs `J_1, …, J_n`, each consisting of `r`
+operations `O_i1, …, O_ir` with processing times `p_ij = 1`, where `O_ij` is processed by one
+machine of `μ_j`, and the operations of a job are processed in any order but no two of them at
+the same time; a precedence relation `→` on the jobs; and a bound `K`. Each machine processes at
+most one operation at a time. QUESTION: is there a feasible schedule with makespan
+`max_i C_i ≤ K`, where `C_i` is the completion time of job `i` (that of its last operation)?
+
+The MPM open shop is Brucker's (*Scheduling Algorithms*, Chapter 10): "For the MPM flow shop
+problem, each job `J_i` has exactly `r` operations `O_ij` (`j = 1, …, r`) and there is the same
+machine set `μ_j` associated with the `j`-th operation of each job. [...] all machine sets are
+assumed to be different [...]. MPM open shop problems are defined like MPM flow shop problems.
+However, there are no precedence constraints between the operations of an MPM open shop", and,
+as in every open shop, no two operations of a job are processed at the same time. Precedence
+(Section 1.3): `i → k` means that `J_i` must be completed before `J_k` starts. Brucker and Knust
+list the problem as minimal NP-hard in the strong sense. It contains `P|p_i = 1; prec|C_max`
+(Brucker, Table 5.3: NP-hard in the strong sense, Ullman 1975) as the case of one stage whose
+machine set holds all `m` machines, and the classical open shop `O|p_ij = 1; prec|C_max` as the
+case `r = m`, `μ_j = {M_j}`. Membership in NP: the machines and start times are a certificate.
+
+The instance, its well-formedness and the precedence relation are those of the MPM flow-shop
+module `MultipurposeFlowShopPrecedenceMakespanDefs` (`FMPM|prec; p_ij = 1|C_max`), whose data
+are the same: `MultipurposeFlowShopPrecedenceMakespanInstance` (the number `m` of machines, the
+stage machine sets `[μ_1, …, μ_r]`, one list `[p_i1, …, p_ir]` of processing times per job, the
+pairs `(i, k)` with `i → k`, and the bound `K`), `WellFormed` (at least one stage, machine
+indices below `m`, pairwise different nonempty sets, every job with `r` unit processing times,
+the pairs a strict partial order on the jobs), `Prec` (`i → k` when the pair `(i, k)` is listed)
+and `completionTime` (the latest completion of a job's operations). Operation `(i, s)` gets a
+start time `σ i s` and a machine `a i s ∈ μ_s`, and occupies the half-open interval
+`[σ i s, σ i s + p_is)`. `IsMPMOpenShopSchedule` takes arbitrary processing times and
+`IsMPMOpenShopPrecedenceSchedule` takes the instance data as arguments, so that the other MPM
+open-shop problems of Brucker and Knust's class can state their questions with them. With
+integer data, integer start times lose no generality. Binary encoding of all numbers (the
+problem is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), doi:10.1007/978-3-540-69516-5:
@@ -22,11 +76,6 @@ V. G. Timkovsky, "Identical parallel machines vs. unit-time shops and preemption
 scheduling complexity", European Journal of Operational Research 149 (2003), 355-376,
 doi:10.1016/S0377-2217(02)00767-1.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs
 
 @[expose] public section
 

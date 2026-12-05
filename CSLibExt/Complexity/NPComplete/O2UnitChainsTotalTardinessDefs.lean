@@ -6,8 +6,50 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import CSLibExt.Complexity.NPComplete.F3UnitChainsLateJobsDefs
+public import CSLibExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLatenessDefs
+
+/-!
 # OPEN SHOP `O2|p_ij=1;chains|ΣT_i`: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.O2UnitChainsTotalTardinessWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
+There are two machines `M₁, M₂` in an open shop and `n` jobs. Each job `i` consists of two
+operations `O_i1, O_i2` with unit processing times (`p_ij = 1`); `O_ij` is processed on `M_j`, and
+the two operations of a job may be processed in either order, but not at the same time. Each machine
+processes at most one operation at a time. The jobs are subject to precedence constraints forming
+chains (every job has at most one immediate predecessor and at most one immediate successor): if `i`
+precedes `j`, then no operation of `j` starts before every operation of `i` is completed. Each job
+has a due date `d_i`, and `C_i` is the completion time of its last operation; the tardiness of job
+`i` is `T_i = max(0, C_i - d_i)`. Given an integer `K`, the question is whether some feasible
+schedule has total tardiness at most `K` (`ΣT_i ≤ K`).
+
+The instance (due dates, chain arcs, bound) and its well-formedness (the arcs form chains) are those
+of the flow shop `F3|p_ij=1;chains|ΣU_i` (`F3UnitChainsLateJobsDefs`); only the machine
+environment differs. The schedule predicate is the unit-time open-shop schedule
+`IsUnitOpenShopSchedule` of `UnitOpenShopOutTreeMaxLatenessDefs` with two machines: `σ k j` is the
+start time of the operation of job `j` on machine `k` (`0, 1` for `M₁, M₂`); the operations on a
+machine, and the two operations of a job, start at different times; and if the arc `(i, j)` is
+given, every operation of `j` starts after every operation of `i` is completed. Time is discrete:
+with unit operations and integer data, rounding the start times of any schedule down keeps every
+constraint and increases no completion time. Binary encoding of all numbers.
+
+Brucker and Knust classify the problem as strongly NP-hard, crediting Timkovsky (2003), whose full
+text was not available. Membership in NP is the certificate argument: moving every operation that
+starts after an idle time slot (one in which no operation runs) one unit earlier keeps every
+constraint and increases no completion time, so some optimal schedule has all `2n` start times below
+`2n`, and they are checked in polynomial time.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 V. G. Timkovsky, "Identical parallel machines vs. unit-time shops and preemptions vs. chains in
@@ -18,13 +60,6 @@ without preemption" (University of Osnabrück,
 http://www2.informatik.uni-osnabrueck.de/knust/class/), problem `O2|p_ij=1;chains|ΣT_i`, credited to
 Timkovsky (2003).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import CSLibExt.Complexity.NPComplete.F3UnitChainsLateJobsDefs
-public import CSLibExt.Complexity.NPComplete.UnitOpenShopOutTreeMaxLatenessDefs
 
 @[expose] public section
 

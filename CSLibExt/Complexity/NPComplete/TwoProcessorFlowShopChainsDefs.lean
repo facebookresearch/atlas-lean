@@ -6,8 +6,49 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Logic.Relation
+public import CSLibExt.Complexity.NPComplete.FlowShopSchedulingDefs
+
+/-!
 # TWO-PROCESSOR FLOW-SHOP SCHEDULING WITH CHAIN PRECEDENCE CONSTRAINTS: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.TwoProcessorFlowShopChainsWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a set `J` of jobs, each job `j ∈ J` consisting of `m = 2` tasks `t_1[j]`, `t_2[j]`
+(task `t_i[j]` runs on processor `i`), a length `l(t) ∈ ℤ₀⁺` for each such task, a precedence
+relation on `J` consisting of disjoint chains (each job has at most one immediate predecessor
+and at most one immediate successor), and an overall deadline `D ∈ ℤ⁺`. QUESTION: is there a
+flow-shop schedule for `J` that meets the overall deadline (makespan `C_max ≤ D`) such that,
+whenever `j` precedes `k`, job `k` starts only after job `j` is completed (`C_j ≤ B_k`)?
+
+This is FLOW-SHOP SCHEDULING ([SS15], `FlowShopScheduling`) with `m = 2` and chain
+precedence constraints added (`F2|chains|Cmax`; without precedence constraints the
+two-processor problem is solvable in polynomial time, Johnson 1954). The instance type
+`FlowShopScheduling.FlowShopSchedulingInstance`, the task lengths `FlowShopScheduling.len` and
+`FlowShopScheduling.WellFormed` are the parent's, and the schedule conditions are the parent's
+(every task ends by `D`, one task at a time on each processor, each job's tasks in processor
+order): meeting the deadline `D` is the makespan bound `C_max ≤ D`. Lenstra, Rinnooy Kan, and
+Brucker require `C_j ≤ B_k` for `J_j < J_k`, where `B_k` is the starting time of job `k` (of its
+task on the first processor) and `C_j` the completion time of job `j` (of its task on the last
+processor).
+
+The chains are given by the list of their arcs `(j, k)`, `j` the immediate predecessor of `k`.
+`WellFormed` requires every arc to name two jobs, no two arcs with the same tail or the same
+head, and no cycle (the transitive closure `Relation.TransGen` of the arc relation is
+irreflexive); the precedence relation is that transitive closure. The constraint is imposed on
+the arcs; on the rest of the transitive closure it follows, since every job starts on the first
+processor before it completes on the last. Processors are `Fin m` (`i = 0, 1`), jobs `Fin |J|`.
+Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. K. Lenstra, A. H. G. Rinnooy Kan, and P. Brucker, "Complexity of machine scheduling
@@ -22,12 +63,6 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
 Theory of NP-Completeness*, W. H. Freeman (1979), problem [SS15] FLOW-SHOP SCHEDULING, p. 241
 (the parent problem; solvable in polynomial time for `m = 2` without precedence constraints).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Relation
-public import CSLibExt.Complexity.NPComplete.FlowShopSchedulingDefs
 
 @[expose] public section
 

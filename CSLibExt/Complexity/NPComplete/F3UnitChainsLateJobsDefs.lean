@@ -6,8 +6,46 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Logic.Relation
+
+/-!
 # FLOW SHOP `F3|p_ij=1;chains|ΣU_i`: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.F3UnitChainsLateJobsWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`. `F3UnitChainsTotalTardinessDefs`,
+`F3UnitChainsWeightedCompletionDefs`, `MPMOpenShopTwoMachinesUnitChainsLateJobsDefs`,
+`MPMOpenShopTwoMachinesUnitChainsWeightedCompletionDefs`,
+`MPTFlowShopTwoMachinesUnitChainsLateJobsDefs`, `MultiprocessorTaskOpenShopChainsTardinessDefs`,
+`MultipurposeOpenShopTwoMachinesChainsMakespanDefs`, `O2UnitChainsLateJobsDefs`,
+`O2UnitChainsNoWaitLateJobsDefs`, `O2UnitChainsNoWaitTotalTardinessDefs`,
+`O2UnitChainsTotalTardinessDefs`, `O3UnitChainsLateJobsDefs`, `O3UnitChainsNoWaitLateJobsDefs`,
+`O3UnitChainsNoWaitTotalTardinessDefs`, `O3UnitChainsTotalTardinessDefs`,
+`TwoProcessorChainPrecedenceSchedulingDefs`, `TwoProcessorOpenShopChainsDefs`,
+`TwoProcessorUnitDedicatedChainsMakespanDefs` and `TwoProcessorUnitSizeChainsMaxLatenessDefs` build
+on them.
+
+There are three machines `M₁, M₂, M₃` in a flow shop and `n` jobs. Each job `i` consists of three
+operations `O_i1, O_i2, O_i3` with unit processing times (`p_ij = 1`); `O_ij` is processed on
+`M_j`, and `O_i,j+1` cannot start before `O_ij` is completed. Each machine processes at most one
+operation at a time. The jobs are subject to precedence constraints forming chains (every job
+has at most one immediate predecessor and at most one immediate successor): if `i` precedes `j`,
+then `j` cannot start before `i` is completed. Each job has a due date `d_i`, and `C_i` is the
+completion time of its last operation; job `i` is late when `C_i > d_i`. Given an integer `K`,
+the question is whether some feasible schedule has at most `K` late jobs (`ΣU_i ≤ K`).
+
+Machines are `Fin 3` (`0, 1, 2` for `M₁, M₂, M₃`), jobs `Fin n`. Time is discrete: with unit
+operations and integer data, schedules with integer start times are no restriction. Binary
+encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker and S. Knust, "Complexity results for single-machine problems with positive
@@ -17,12 +55,6 @@ scheduling problems*, class "Flow-shop problems without preemption" (University 
 http://www2.informatik.uni-osnabrueck.de/knust/class/), problem `F3|p_ij=1;chains|ΣU_i`, credited
 to Brucker and Knust (1999).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fintype.Card
-public import Mathlib.Logic.Relation
 
 @[expose] public section
 

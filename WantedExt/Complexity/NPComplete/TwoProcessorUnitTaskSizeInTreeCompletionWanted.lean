@@ -47,7 +47,7 @@ strong sense even for in-trees".
 
 Tasks are listed one per entry by their sizes; tasks are `Fin n`. Precedence arcs `(i, j)` (task
 `i` precedes task `j`) name tasks and generate an acyclic relation, as in
-`UnitFlowShopPrecedenceMakespanWanted` (`Prec`, `PrecWellFormed`), and every task has at most one
+`UnitFlowShopPrecedenceMakespanDefs` (`Prec`, `PrecWellFormed`), and every task has at most one
 immediate successor in the generated order. A schedule gives each task an integer start time
 `σ j` (with unit lengths and integer data, rounding start times down keeps every constraint and
 increases no completion time). Processors are not named: the tasks starting at time `t` can be

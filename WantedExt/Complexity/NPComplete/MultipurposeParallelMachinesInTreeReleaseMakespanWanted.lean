@@ -23,6 +23,7 @@ Chapter 10 (multi-purpose machines).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultipurposeParallelMachinesInTreeReleaseMakespanDefs
 
@@ -47,7 +48,7 @@ earlier than `r_i`, and `i → j` means that `j` cannot start before `i` is comp
 
 This is Brucker's multi-purpose machine (MPM) model on identical parallel machines (Chapter 10:
 a job has to be processed by one machine of its set `μ_i`). With every `μ_i = {M_1, …, M_m}` it
-is `P|intree; r_i; p_i = 1|C_max` (`ParallelMachinesInTreeReleaseMakespanWanted`), which is
+is `P|intree; r_i; p_i = 1|C_max` (`ParallelMachinesInTreeReleaseMakespanDefs`), which is
 NP-hard in the strong sense by Brucker, Garey and Johnson (1977) (see that module); Brucker and
 Knust record `PMPM|intree; p_i = 1; r_i|C_max` as minimal NP-hard in the strong sense among the
 MPM problems, citing Brucker, Garey and Johnson (1977). NP membership: start times and machines
@@ -68,20 +69,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **MPM PARALLEL MACHINES `PMPM|intree; p_i = 1; r_i|C_max` is NP-complete.** Source:
-Brucker, Garey and Johnson (1977); Brucker and Knust, *Complexity results for scheduling
-problems*. -/
-public theorem_wanted multipurposeParallelMachinesInTreeReleaseMakespan_npComplete :
-    multipurposeParallelMachinesInTreeReleaseMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeParallelMachinesInTreeReleaseMakespanDec
+/-- **MPM PARALLEL MACHINES `PMPM|intree; p_i = 1; r_i|C_max` belongs to NP.** A yes-instance has
+a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multipurposeParallelMachinesInTreeReleaseMakespan_mem_NP :
+    multipurposeParallelMachinesInTreeReleaseMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MPM PARALLEL MACHINES `PMPM|intree; p_i = 1; r_i|C_max`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker, Garey and Johnson (1977); Brucker and Knust,
+*Complexity results for scheduling problems*. -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeParallelMachinesInTreeReleaseMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeParallelMachinesInTreeReleaseMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelMachinesInTreeReleaseMakespan

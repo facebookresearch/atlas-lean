@@ -6,8 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Order.Interval.Set.Basic
+
+/-!
 # NO-WAIT FLOW-SHOP SCHEDULING: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.NoWaitFlowShopSchedulingWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`. `NoWaitFlowShopFixedProcessorsDefs`,
+`NoWaitFlowShopMeanFlowTimeDefs`, `OpenShopSchedulingDefs`, `ThreeProcessorNoWaitFlowShopDefs` and
+`TwoProcessorNoWaitFlowShopMeanFlowTimeDefs` build on them.
+
+INSTANCE: a number `m ∈ ℤ⁺` of processors, a set `J` of jobs, each job `j ∈ J` consisting of
+`m` tasks `t₁[j], t₂[j], …, tₘ[j]` (with `tᵢ[j]` to be executed by processor `i`), a length
+`l(t) ∈ ℤ₀⁺` for each such task `t`, and an overall deadline `D ∈ ℤ⁺`.
+QUESTION: is there a flow-shop schedule for `J` that meets the overall deadline and has the
+property that, for each `j ∈ J` and `1 ≤ i < m`, `σᵢ₊₁(j) = σᵢ(j) + l(tᵢ[j])`?
+
+Following Garey and Johnson, an open-shop schedule [SS14] is a collection of one-processor
+schedules `σᵢ : J → ℤ₀⁺`, `1 ≤ i ≤ m`, where a one-processor schedule [SS1] is a one-to-one
+function with `σᵢ(j) > σᵢ(k)` implying `σᵢ(j) ≥ σᵢ(k) + l(tᵢ[k])`, such that for each `j ∈ J`
+the intervals `[σᵢ(j), σᵢ(j) + l(tᵢ[j]))` are all disjoint, and such that
+`σᵢ(j) + l(tᵢ[j]) ≤ D` for all `i` and `j`. A flow-shop schedule [SS15] is an open-shop
+schedule with the additional constraint `σᵢ₊₁(j) ≥ σᵢ(j) + l(tᵢ[j])` for each `j ∈ J` and
+`1 ≤ i < m`. Processors are numbered `0, …, m - 1` below.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,11 +50,6 @@ C. H. Papadimitriou and P. C. Kanellakis, "Flowshop scheduling with limited
 temporary storage", Journal of the ACM 27 (1980), 533-549,
 doi:10.1145/322203.322213 (already for `m = 4` processors).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Order.Interval.Set.Basic
 
 @[expose] public section
 

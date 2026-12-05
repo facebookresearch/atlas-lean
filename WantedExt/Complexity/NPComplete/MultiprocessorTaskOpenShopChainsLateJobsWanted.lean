@@ -24,6 +24,7 @@ model).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopChainsLateJobsDefs
 
@@ -53,12 +54,12 @@ machine cannot be processed simultaneously. QUESTION: is there a feasible schedu
 operation)?
 
 The instance, its well-formedness (plus `n ≥ 1`: there is at least one job) and the due dates are
-those of `OMPT2|chains; p_ij = 1|ΣT_i` (`MultiprocessorTaskOpenShopChainsTardinessWanted`): the
+those of `OMPT2|chains; p_ij = 1|ΣT_i` (`MultiprocessorTaskOpenShopChainsTardinessDefs`): the
 number of machines, fixed to `m = 2`; the stage machine sets; the jobs, each listed with its
 processing times `(p_i1, …, p_ir)`, all equal to `1`, and its due date; the chain arcs `(i, k)` (`i`
 the immediate predecessor of `k`); and `K`. The unit-time MPT open-shop schedule with precedence
 `IsMPTOpenShopPrecedenceSchedule` and the completion time `completionTime` are those of
-`OMPT|prec; p_ij = 1|C_max` (`MultiprocessorTaskOpenShopPrecedenceMakespanWanted`), after Brucker's
+`OMPT|prec; p_ij = 1|C_max` (`MultiprocessorTaskOpenShopPrecedenceMakespanDefs`), after Brucker's
 MPT model (*Scheduling Algorithms*, Chapter 11). Only the objective differs: the number of late jobs
 instead of the total tardiness.
 
@@ -73,19 +74,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **`OMPT2|chains; p_ij = 1|ΣU_i` is NP-complete.** Source: Timkovsky (2003); Brucker and
-Knust, *Complexity results for scheduling problems*; Brucker (2007), Chapter 11. -/
-public theorem_wanted multiprocessorTaskOpenShopChainsLateJobs_npComplete :
-    multiprocessorTaskOpenShopChainsLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskOpenShopChainsLateJobsDec
+/-- **`OMPT2|chains; p_ij = 1|ΣU_i` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskOpenShopChainsLateJobs_mem_NP :
+    multiprocessorTaskOpenShopChainsLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `OMPT2|chains; p_ij = 1|ΣU_i`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Timkovsky (2003); Brucker and Knust, *Complexity results
+for scheduling problems*; Brucker (2007), Chapter 11. -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskOpenShopChainsLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskOpenShopChainsLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopChainsLateJobs

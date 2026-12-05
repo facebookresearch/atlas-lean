@@ -6,8 +6,44 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.F3UnitChainsLateJobsDefs
+public import CSLibExt.Complexity.NPComplete.UnitDedicatedProcessorMakespanDefs
+
+/-!
 # DEDICATED-PROCESSOR SCHEDULING `P2|chains;p_i=1;fix_i|C_max`: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.TwoProcessorUnitDedicatedChainsMakespanWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+`TwoProcessorUnitDedicatedChainsTotalCompletionDefs` builds on them.
+
+INSTANCE: `m = 2` processors, each processing at most one task at a time; tasks `1, …, n`, each
+with unit processing time `p_i = 1` and a prespecified set `fix_i ⊆ {1, 2}` of processors, all
+of which it requires simultaneously during its processing (so two tasks whose sets intersect
+cannot overlap in time); a precedence relation on the tasks consisting of chains (every task has
+at most one immediate predecessor and at most one immediate successor): if `i` precedes `j`,
+then `j` cannot start before `i` is completed; and a positive integer `K`. QUESTION: is there a
+feasible schedule with makespan `max_i C_i ≤ K`, where `C_i` is the completion time of task `i`?
+
+This is `P|fix_j, p_j = 1|C_max` (`UnitDedicatedProcessorMakespanDefs`) restricted to `m = 2`
+processors, with chain precedence constraints added. The instance extends that problem's
+instance (`m`, the processor sets `fix_i` as nonempty lists without repetitions of processors
+below `m`, and `K > 0`, with its well-formedness reused) by the chain arcs `(i, j)` (task `i`
+immediately precedes task `j`), with the chain conditions of `F3UnitChainsLateJobs.ChainsWellFormed`
+(distinct arcs naming tasks, no task with two immediate successors or two immediate
+predecessors, no cycle). A schedule gives each task a start time `s i ∈ ℕ` and the completion
+time `C_i = s i + 1`; two different tasks with a common processor run in disjoint unit time
+intervals, and an arc `(i, j)` requires `s i + 1 ≤ s j` (the whole precedence relation follows
+by transitivity). Integral start times lose no generality for unit tasks without release dates.
+Binary encoding of all numbers (the problem is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. A. Hoogeveen, S. L. van de Velde and B. Veltman, "Complexity of scheduling multiprocessor
@@ -20,12 +56,6 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 class "Multiprocessor task problems with dedicated processors"
 (`P2|chains;p_i=1;fix_i|C_max`, minimal NP-hard in the strong sense).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.F3UnitChainsLateJobsDefs
-public import CSLibExt.Complexity.NPComplete.UnitDedicatedProcessorMakespanDefs
 
 @[expose] public section
 

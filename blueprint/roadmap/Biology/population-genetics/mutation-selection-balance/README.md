@@ -40,8 +40,6 @@
 - [Mutation–selection balance in a haploid population](haploid-mutation-selection-balance.md)
 - [Mutation–selection balance for a recessive allele](recessive-mutation-selection-balance.md)
 
-- [Mutation as a transition on allele frequencies](mutation-transition-on-allele-frequencies.md)
-
 - [Poisson equilibrium of multiplicative mutation–selection balance](multilocus-multiplicative-mutation-selection-poi.md)
 
 - [Background selection reduces the effective size to the mutation-free class](background-selection-deterministic-reduction-fac.md)

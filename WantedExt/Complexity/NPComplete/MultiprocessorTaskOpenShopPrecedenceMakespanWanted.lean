@@ -23,6 +23,7 @@ attribution to Timkovsky (2003).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenceMakespanDefs
 
@@ -50,7 +51,7 @@ be processed simultaneously. QUESTION: is there a feasible schedule with makespa
 The MPT model is Brucker's (*Scheduling Algorithms*, 4th ed., Chapter 11): every task `O_ij` has
 a processing time `p_ij` and a processor set `μ_ij`, all of whose processors it occupies while it
 is processed, and tasks needing a common processor cannot run at the same time. The flow shop
-with MPT (`FMPT`, `MultiprocessorTaskFlowShopPrecedenceMakespanWanted`) gives every job the same
+with MPT (`FMPT`, `MultiprocessorTaskFlowShopPrecedenceMakespanDefs`) gives every job the same
 `r` tasks (stages) with stage-dependent processor sets `μ_ij = μ_j`, processed in stage order;
 in the open shop with MPT (`OMPT`) the tasks of a job may be processed in an arbitrary order.
 Precedence (`prec`, Section 1.3): `i → k` means that job `i` must be completed before job `k`
@@ -59,7 +60,7 @@ Brucker and Knust list `OMPT|prec; p_ij = 1|C_max` as strongly NP-hard with Timk
 attribution for that classical case (Timkovsky's paper was not available to this formalization).
 
 The instance and its well-formedness are those of the MPT flow shop `FMPT|prec; p_ij = 1|C_max`
-(`MultiprocessorTaskFlowShopPrecedenceMakespanWanted`): the number `m` of machines, the stage
+(`MultiprocessorTaskFlowShopPrecedenceMakespanDefs`): the number `m` of machines, the stage
 machine sets (at least one stage, machine indices below `m`, pairwise different sets compared as
 `Finset`s), the jobs, each listed with its processing times `(p_i1, …, p_ir)`, all equal to `1`,
 the arcs `(i, k)` of an acyclic precedence digraph (arcs implied by transitivity may be listed or
@@ -78,19 +79,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **`OMPT|prec; p_ij = 1|C_max` is NP-complete.** Source: Brucker (2004), Chapter 11;
-Timkovsky (2003); Brucker and Knust, *Complexity results for scheduling problems*. -/
-public theorem_wanted multiprocessorTaskOpenShopPrecedenceMakespan_npComplete :
-    multiprocessorTaskOpenShopPrecedenceMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskOpenShopPrecedenceMakespanDec
+/-- **`OMPT|prec; p_ij = 1|C_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskOpenShopPrecedenceMakespan_mem_NP :
+    multiprocessorTaskOpenShopPrecedenceMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `OMPT|prec; p_ij = 1|C_max`.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker (2004), Chapter 11; Timkovsky (2003); Brucker and
+Knust, *Complexity results for scheduling problems*. -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskOpenShopPrecedenceMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskOpenShopPrecedenceMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenceMakespan

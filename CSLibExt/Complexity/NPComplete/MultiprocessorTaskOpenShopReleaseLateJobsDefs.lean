@@ -6,8 +6,61 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Fintype.Card
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenceMakespanDefs
+
+/-!
 # MPT OPEN SHOP, RELEASE DATES, UNIT TIMES, LATE JOBS (OMPT|r_i; p_ij = 1|ΣU_i): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopReleaseLateJobsWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: machines `M_1, …, M_m`; an open shop with multiprocessor tasks (MPT) with `r ≥ 1`
+stages and machine sets `μ_1, …, μ_r ⊆ {M_1, …, M_m}`, pairwise different; jobs `1, …, n`, each
+consisting of `r` operations `O_i1, …, O_ir` with processing times `p_ij = 1`, where `O_ij`
+requires every machine of `μ_j` during its processing and the operations of a job may be
+processed in any order, but no two of them at the same time; a release date `r_i ∈ ℤ₀⁺`, before
+which no operation of job `i` starts, and a due date `d_i ∈ ℤ₀⁺` for each job `i`; and a bound
+`K`. Operations requiring a common machine cannot be processed simultaneously. QUESTION: is
+there a feasible schedule in which at most `K` jobs are late, i.e. have `C_i > d_i`, where `C_i`
+is the completion time of job `i` (that of its last operation)?
+
+The MPT open shop is that of `MultiprocessorTaskOpenShopPrecedenceMakespanDefs`
+(`OMPT|prec; p_ij = 1|C_max`), reused here: the stage machine sets and their well-formedness
+`StagesWellFormed` (at least one stage, machine indices below `m`, pairwise different sets), the
+unit-job condition `UnitJobs`, the open-shop schedule `IsMPTOpenShopSchedule` with unit
+processing times (two different operations of one job, and two different operations whose
+machine sets share a machine, occupy disjoint unit intervals) and the completion time
+`completionTime`. Each job is listed with its processing times `(p_i1, …, p_ir)`, all equal to
+`1`, and the pair `(r_i, d_i)`. The release date bounds the start of every operation of the job.
+With integer data, integer start times lose no generality. Binary encoding of all numbers (the
+problem is NP-complete in the strong sense).
+
+OMPT is Brucker's stage model (*Scheduling Algorithms*, Chapter 11), as in the base module
+`MultiprocessorTaskOpenShopPrecedenceMakespanDefs`: as in the MPT flow shop, every job has one
+task per stage `j`, and the task of stage `j` needs the processor set `μ_j`. Brucker states the
+polynomial cases of the class as `OMPT|p_ij = 1; stages = r|…`, with the number `r` of stages as a
+parameter, and his algorithm for them fixes, for each order of the stages, how many jobs pass the
+stages in that order, which presupposes stage-dependent sets. Task-dependent sets `μ_ij` with no
+precedence between the tasks of a job, as in `MultiprocessorTaskOpenShopThreeJobsWanted`, are the
+general shop with MPT without task precedences; both readings contain the classical special case
+`μ_j = {M_j}` that carries the NP-hardness. A stage set may be empty, as `μ_j ⊆ {M_1, …, M_m}`
+allows.
+
+Brucker and Knust's open-shop table lists `O|p_ij = 1; r_i|∑ U_i`
+(`UnitOpenShopReleaseLateJobsWanted`) as strongly NP-hard, crediting Kravchenko (dated 1999 in
+their entry; the paper appeared in Discrete Applied Mathematics in 2000); it is the special case
+`r = m`, `μ_j = {M_j}` of this problem. Kravchenko's paper was not available to this
+formalization beyond its title.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 S. A. Kravchenko, "On the complexity of minimizing the number of late jobs in unit time open
@@ -19,12 +72,6 @@ attribution to Kravchenko (1999);
 P. Brucker, *Scheduling Algorithms*, 4th ed., Springer (2004), Chapter 11 (the MPT open-shop
 model).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fintype.Card
-public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenceMakespanDefs
 
 @[expose] public section
 

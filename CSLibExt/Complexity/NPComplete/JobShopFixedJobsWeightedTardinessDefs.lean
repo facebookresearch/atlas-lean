@@ -6,8 +6,61 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
+public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs
+
+/-!
 # JOB SHOP WITH `k` JOBS, TOTAL WEIGHTED TARDINESS `J|prec;r_i;n=k|Σw_iT_i`: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.JobShopFixedJobsWeightedTardinessWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`. `JobShopFixedJobsWeightedLateJobsDefs`
+builds on them.
+
+For a fixed number `k ≥ 3` of jobs:
+
+INSTANCE: machines `M_1, …, M_m` (`m ≥ 1` part of the input) in a job shop and `k` jobs, job
+`j` a chain of `n_j ≥ 1` operations `O_j1, …, O_jn_j`; operation `O_jl` is processed on a given
+machine `μ_jl` for `p_jl ∈ ℤ₀⁺` time units, consecutive operations of a job use different
+machines, and `O_j,l+1` cannot start before `O_jl` is completed; each machine processes at most
+one operation at a time; job `j` has a release date `r_j`, a due date `d_j` and a weight `w_j`
+(in `ℤ₀⁺`); a precedence relation `→` on the jobs (`i → j`: no operation of `j` starts before
+every operation of `i` is completed); and a bound `K ∈ ℤ₀⁺`. QUESTION: is there a feasible
+schedule, no job starting before its release date, with total weighted tardiness
+`∑_j w_j max(0, C_j - d_j) ≤ K`, where `C_j` is the completion time of job `j` (of its last
+operation)?
+
+NP-hardness: with `m = 3`, three jobs, release dates `0`, no precedence pairs, every due date
+equal to `y`, every weight `1` and `K = 0`, the question is whether `C_max ≤ y`, which is
+`J3|n=3|C_max`, NP-hard by Sotskov and Shakhlevich; for `k > 3` add `k - 3` jobs, each a single
+operation of length `0` and weight `0`. Brucker and Knust record `J|prec;r_i;n=k|Σw_iT_i` as
+maximal pseudo-polynomially solvable (Middendorf and Timkovsky give a pseudo-polynomial
+algorithm for each fixed `k`), so the problem is NP-complete in the ordinary sense; numbers use
+the binary encoding. Membership in NP is the certificate argument: shifting operations earlier
+while the schedule stays feasible increases no completion time, so every start time can be
+taken at most `max_j r_j + ∑ (p_jl + 1)` (the `+ 1` separates operations of length `0`), and
+the start times are checked in polynomial time.
+
+Encoding. The machines and jobs are a JOB-SHOP SCHEDULING instance (`JobShopSchedulingDefs`,
+Garey and Johnson's [SS18]: `m`, each job's operations listed as pairs `(p_jl, μ_jl)` with
+machines numbered `1, …, m`), whose last component is the bound `K` here, and whose tasks, task
+lengths and task processors are reused; its well-formedness asks for a positive deadline, so
+the shop conditions are stated here without it. Each job has a triple `(r_j, d_j, w_j)`; the
+precedence relation is given by its pairs `(i, j)`, which name jobs and form a strict partial
+order (`PrecedenceWellFormed` and `Prec` of `MultipurposeFlowShopPrecedenceMakespanDefs`).
+The schedule conditions are the job-shop conditions of [SS18] (start times one-to-one on each
+machine, an operation starting after another one on its machine waits until that one ends,
+operations of a job in order), the first operation of job `j` starting no earlier than `r_j`,
+and every operation of `j` starting no earlier than `C_i` when `i → j`. With integer data,
+integer start times lose no generality.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 Yu. N. Sotskov and N. V. Shakhlevich, "NP-hardness of shop-scheduling problems with three
@@ -21,12 +74,6 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class `j_nop` (job shop p
 preemption): `J|prec;r_i;n=k|Σw_iT_i` maximal pseudo-polynomially solvable (Middendorf and
 Timkovsky 1999), `J3|n=3|C_max` minimal NP-hard (Sotskov and Shakhlevich 1995).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.JobShopSchedulingDefs
-public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs
 
 @[expose] public section
 

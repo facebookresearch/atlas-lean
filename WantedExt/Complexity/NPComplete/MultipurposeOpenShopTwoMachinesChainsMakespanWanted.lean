@@ -21,6 +21,7 @@ model).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopTwoMachinesChainsMakespanDefs
 
@@ -50,13 +51,13 @@ most one operation at a time. QUESTION: is there a feasible schedule with makesp
 This is Brucker and Knust's `OMPM2|chains|C_max`, which they classify as NP-hard in the strong
 sense, citing Tanaev, Sotskov, and Strusevich (1994) for the two-machine open shop
 `O2|chains|C_max`, the case `r = 2`, `μ_1 = {M_1}`, `μ_2 = {M_2}`. It is `OMPM||C_max`
-(`MultipurposeOpenShopMakespanWanted`) with `m = 2` and chain precedences: the instance pairs that
+(`MultipurposeOpenShopMakespanDefs`) with `m = 2` and chain precedences: the instance pairs that
 module's instance (`m`, the machine sets, one list of processing times per job, `K`) with the
 chain arcs `(i, k)` (`J_i` the immediate predecessor of `J_k`), and `WellFormed` is that module's
 well-formedness plus `m = 2` and `F3UnitChainsLateJobs.ChainsWellFormed` (distinct arcs naming
 jobs, no job with two immediate successors or two immediate predecessors, no cycle). The schedule
-is `IsMPMOpenShopSchedule` (`MultipurposeOpenShopPrecedenceMakespanWanted`) with the makespan
-bound through `completionTime` (`MultipurposeFlowShopPrecedenceMakespanWanted`), plus, for every
+is `IsMPMOpenShopSchedule` (`MultipurposeOpenShopPrecedenceMakespanDefs`) with the makespan
+bound through `completionTime` (`MultipurposeFlowShopPrecedenceMakespanDefs`), plus, for every
 arc `(i, k)` (`Prec` of the listed arcs), `C_i ≤ σ k s` for every operation of `k`, as in
 `IsMPMOpenShopPrecedenceSchedule`; respecting every arc respects every pair of the generated
 order. Binary encoding of all numbers. Membership in NP: the machines and start times (each at
@@ -66,19 +67,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **`OMPM2|chains|C_max` is NP-complete.** Source: Brucker and Knust's classification; Tanaev,
-Sotskov, and Strusevich (1994). -/
-public theorem_wanted multipurposeOpenShopTwoMachinesChainsMakespan_npComplete :
-    multipurposeOpenShopTwoMachinesChainsMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeOpenShopTwoMachinesChainsMakespanDec
+/-- **`OMPM2|chains|C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted multipurposeOpenShopTwoMachinesChainsMakespan_mem_NP :
+    multipurposeOpenShopTwoMachinesChainsMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `OMPM2|chains|C_max`.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification; Tanaev, Sotskov, and
+Strusevich (1994). -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeOpenShopTwoMachinesChainsMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeOpenShopTwoMachinesChainsMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeOpenShopTwoMachinesChainsMakespan

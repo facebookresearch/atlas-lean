@@ -23,6 +23,7 @@ model).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopTwoMachinesReleaseMakespanDefs
 
@@ -50,12 +51,12 @@ job `i` (that of its last operation)?
 This is Brucker and Knust's `OMPM2|r_i|C_max`, which they classify as NP-hard in the strong
 sense, citing Lawler, Lenstra, and Rinnooy Kan (1981, with their 1982 erratum), whose
 two-machine open shop `O2|r_i|C_max` is the case `r = 2`, `μ_1 = {M_1}`, `μ_2 = {M_2}`. It is
-`OMPM||C_max` (`MultipurposeOpenShopMakespanWanted`) with `m = 2` and release dates: the instance
+`OMPM||C_max` (`MultipurposeOpenShopMakespanDefs`) with `m = 2` and release dates: the instance
 pairs that module's instance (`m`, the machine sets, one list of processing times per job, `K`)
 with the list of release dates, and `WellFormed` is that module's well-formedness plus `m = 2`
 and one release date per job. The schedule is `IsMPMOpenShopSchedule`
-(`MultipurposeOpenShopPrecedenceMakespanWanted`) with the makespan bound through `completionTime`
-(`MultipurposeFlowShopPrecedenceMakespanWanted`), as in `OMPM||C_max`, plus `r_i ≤ σ i s` for
+(`MultipurposeOpenShopPrecedenceMakespanDefs`) with the makespan bound through `completionTime`
+(`MultipurposeFlowShopPrecedenceMakespanDefs`), as in `OMPM||C_max`, plus `r_i ≤ σ i s` for
 every operation `(i, s)`. Binary encoding of all numbers. Membership in NP: the machines and
 start times (each at most `K`) are a certificate checked in polynomial time.
 
@@ -63,19 +64,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **`OMPM2|r_i|C_max` is NP-complete.** Source: Brucker and Knust's classification; Lawler,
-Lenstra, and Rinnooy Kan (1981; erratum 1982). -/
-public theorem_wanted multipurposeOpenShopTwoMachinesReleaseMakespan_npComplete :
-    multipurposeOpenShopTwoMachinesReleaseMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeOpenShopTwoMachinesReleaseMakespanDec
+/-- **`OMPM2|r_i|C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted multipurposeOpenShopTwoMachinesReleaseMakespan_mem_NP :
+    multipurposeOpenShopTwoMachinesReleaseMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `OMPM2|r_i|C_max`.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification; Lawler, Lenstra, and
+Rinnooy Kan (1981; erratum 1982). -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeOpenShopTwoMachinesReleaseMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeOpenShopTwoMachinesReleaseMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeOpenShopTwoMachinesReleaseMakespan

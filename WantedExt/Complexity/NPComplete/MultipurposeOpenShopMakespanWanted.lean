@@ -24,6 +24,7 @@ T. Gonzalez and S. Sahni, "Open shop scheduling to minimize finish time", Journa
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopMakespanDefs
 
@@ -51,16 +52,16 @@ crediting an unpublished result of Lenstra. It contains OPEN-SHOP SCHEDULING ([S
 `OpenShopSchedulingWanted`) as the case `r = m`, `μ_j = {M_j}`; Garey and Johnson record that case
 as NP-complete for `m = 3` (Gonzalez and Sahni 1976) and in the strong sense for arbitrary `m`
 (Lenstra 1977). The MPM open shop is Brucker's (Chapter 10), as stated in
-`MultipurposeOpenShopPrecedenceMakespanWanted`: the schedule is that module's
+`MultipurposeOpenShopPrecedenceMakespanDefs`: the schedule is that module's
 `IsMPMOpenShopSchedule` (operation `(i, s)` gets a start time `σ i s` and a machine `a i s ∈ μ_s`;
 two operations of one job, and two operations on one machine, occupy disjoint intervals
 `[σ i s, σ i s + p_is)`), and `completionTime` (the latest completion of a job's operations) is
-that of `MultipurposeFlowShopPrecedenceMakespanWanted`. The instance type
+that of `MultipurposeFlowShopPrecedenceMakespanDefs`. The instance type
 (`m`, `[μ_1, …, μ_r]`, one list `[p_i1, …, p_ir]` of processing times per job, `K`), the jobs, the
-stages and `processingTime` are those of `MultipurposeFlowShopThreeJobsWanted` (`FMPM|n = 3|C_max`,
+stages and `processingTime` are those of `MultipurposeFlowShopThreeJobsDefs` (`FMPM|n = 3|C_max`,
 whose data are the same; the type is exposed here as `MultipurposeOpenShopMakespanInstance`);
 `WellFormed` is that module's well-formedness without its condition
-`n = 3`, with nonempty machine sets as in `MultipurposeOpenShopPrecedenceMakespanWanted`. With
+`n = 3`, with nonempty machine sets as in `MultipurposeOpenShopPrecedenceMakespanDefs`. With
 integer data, integer start times lose no generality. Binary encoding of all numbers. Membership
 in NP: the machines and start times (each at most `K`) are a certificate checked in polynomial
 time.
@@ -69,19 +70,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **`OMPM||C_max` is NP-complete.** Source: Brucker and Knust's classification (Lenstra,
-unpublished); Garey and Johnson (1979), [SS14]; Gonzalez and Sahni (1976). -/
-public theorem_wanted multipurposeOpenShopMakespan_npComplete :
-    multipurposeOpenShopMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeOpenShopMakespanDec
+/-- **`OMPM||C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted multipurposeOpenShopMakespan_mem_NP :
+    multipurposeOpenShopMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `OMPM||C_max`.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification (Lenstra, unpublished);
+Garey and Johnson (1979), [SS14]; Gonzalez and Sahni (1976). -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeOpenShopMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeOpenShopMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeOpenShopMakespan

@@ -6,15 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# TWO-PROCESSOR OPEN-SHOP MEAN FLOW TIME (O2||ΣC_i): definitions
-
-Source:
-J. O. Achugbue and F. Y. Chin, "Scheduling the open shop to minimize mean flow time", SIAM
-Journal on Computing 11 (1982), 709-720, doi:10.1137/0211058;
-P. Brucker and S. Knust, *Complexity results for scheduling problems*, online classification,
-class `o_nop` (open-shop problems without preemption), Universität Osnabrück (last update 2006).
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -22,6 +13,53 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Finset.Lattice.Fold
 public import CSLibExt.Complexity.NPComplete.OpenShopSchedulingDefs
+
+/-!
+# TWO-PROCESSOR OPEN-SHOP MEAN FLOW TIME (O2||ΣC_i): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.TwoProcessorOpenShopMeanFlowTimeWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: `m = 2` processors, a nonempty set `J` of jobs, each job `j ∈ J` consisting of two tasks
+`t₁[j], t₂[j]` (task `tᵢ[j]` runs on processor `i`), a length `l(t) ∈ ℤ₀⁺` for each such task,
+and a bound `K ∈ ℤ₀⁺`. QUESTION: is there a nonpreemptive open-shop schedule for `J` (each
+processor runs one task at a time, the two tasks of a job run in either order but not at the
+same time) whose total completion time `∑_j C_j` is at most `K`, where `C_j` is the time at
+which the last task of job `j` completes?
+
+In the three-field notation this is `O2||∑ C_i`; minimizing the mean flow time `∑_j C_j / |J|`
+is the same problem. Achugbue and Chin (1982) prove it NP-complete even if the input length is
+measured by the sum of the task lengths (NP-complete in the strong sense); Brucker and Knust's
+classification lists it as minimal strongly NP-hard, citing them.
+
+The instance type, the task lengths `taskLength` and the open-shop schedule `IsOpenShopSchedule` are
+those of OPEN-SHOP SCHEDULING ([SS14], `OpenShopSchedulingDefs`, defined in
+`NoWaitFlowShopSchedulingDefs`): one-processor schedules `σ_i` in the sense of [SS1] (one-to-one,
+and `σ_i(j) > σ_i(k)` implies `σ_i(j) ≥ σ_i(k) + l(tᵢ[k])`), the two tasks of each job in disjoint
+intervals, and every task ending by the last component of the instance, which here is the bound `K`
+(the deadline `D` of [SS14] is replaced by the bound on the sum). That deadline condition is implied
+by the sum bound, since every task ends by the completion time of its job and every completion time
+is at most the sum, so it does not change the answer. `WellFormed` asks for `m = 2`, two tasks per
+job and at least one job (the source schedules an `n`-job open shop, and the mean flow time divides
+by `|J|`); it does not ask for `K > 0`, the condition `D ∈ ℤ⁺` of [SS14], since the source puts no
+condition on the bound. As in [SS1], tasks of length `0` count: the one-processor schedules are
+one-to-one on them too, as in the two-processor flow-shop mean flow time problem
+(`TwoProcessorFlowShopMeanFlowTimeWanted`). The completion time of job `j` is `C_j = max_i (σ_i(j) +
+l(tᵢ[j]))`. Processors are `Fin m` (`i = 0, 1`), jobs `Fin |J|`. Binary encoding of all numbers.
+Membership in NP: every start time is at most `K`, so the start times form a certificate of
+polynomial size.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+J. O. Achugbue and F. Y. Chin, "Scheduling the open shop to minimize mean flow time", SIAM
+Journal on Computing 11 (1982), 709-720, doi:10.1137/0211058;
+P. Brucker and S. Knust, *Complexity results for scheduling problems*, online classification,
+class `o_nop` (open-shop problems without preemption), Universität Osnabrück (last update 2006).
+-/
 
 @[expose] public section
 

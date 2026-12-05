@@ -6,8 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.TwoProcessorUnitTaskSizeInTreeCompletionDefs
+
+/-!
 # MULTIPROCESSOR TASKS `P2|outtree;p_i=1;size_i|ΣC_i`: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.TwoProcessorUnitTaskSizeOutTreeCompletionWanted` uses, moved here
+from that module so that its proof can import them from `CSLibExt`.
+
+INSTANCE: two identical processors, each executing at most one task at a time; `n` tasks, each
+with unit processing time (`p_i = 1`) and a size `size_i ∈ {1, 2}` (the task uses `size_i`
+processors, any of them, simultaneously); an out-tree precedence relation on the tasks
+(out-forest: each task has at most one immediate predecessor), where `i` preceding `j` means that
+`j` cannot start before `i` is completed; and a bound `K`. QUESTION: is there a schedule whose
+total completion time `ΣC_i` is at most `K`, where `C_i` is the completion time of task `i`?
+
+Zinder, Do and Oğuz prove `P2|out-tree, p_j = 1, size_j|ΣC_j` NP-hard (Section 3); the
+Brucker-Knust tables record it as strongly NP-hard.
+
+The problem differs from `P2|intree;p_i=1;size_i|ΣC_i`
+(`TwoProcessorUnitTaskSizeInTreeCompletionDefs`) only in the shape of the precedence relation.
+The instance (task sizes listed one per entry, precedence arcs, `K`), the sizes and arcs condition
+(`SizesPrecWellFormed`: sizes `1` or `2`, arcs naming tasks and generating an acyclic relation),
+and the schedules with their total completion time (`TwoProcessorUnitTaskSizeCompletionFeasible`)
+are reused from that module, which also explains integer start times and membership in NP.
+Numbers use the binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 Y. Zinder, V. H. Do and C. Oğuz, "Computational complexity of some scheduling problems with
@@ -18,11 +50,6 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class `pmpt_nop` (multipr
 parallel processors, without preemption), entry `P2|outtree;p_i=1;size_i|ΣC_i` (minimal NP-hard
 in the strong sense, citing Zinder, Do and Oğuz 2005).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.TwoProcessorUnitTaskSizeInTreeCompletionDefs
 
 @[expose] public section
 

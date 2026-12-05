@@ -46,12 +46,12 @@ job `j` (of its last operation)?
 
 This is Brucker and Knust's `O|p_ij=1;outtree|L_max`, which they classify as strongly NP-hard,
 citing Timkovsky (2003), whose paper was not available. It differs from the flow shop
-`F|p_ij=1;outtree|L_max` (`UnitFlowShopOutTreeMaxLatenessWanted`) only in the machine order of a
+`F|p_ij=1;outtree|L_max` (`UnitFlowShopOutTreeMaxLatenessDefs`) only in the machine order of a
 job's operations, which is free here. The instance type (each job listed with its processing
 times, all `1`, and its due date; precedence arcs; integers as pairs `(a, b)` standing for
 `a - b`), the well-formedness (`m ≥ 1`, unit jobs, acyclic arcs naming jobs, each job with at most
 one immediate predecessor in the generated order) and `toInt` are reused from that module, and
-`Prec` from `UnitFlowShopPrecedenceMakespanWanted`. A schedule gives each operation `O_jk` a
+`Prec` from `UnitFlowShopPrecedenceMakespanDefs`. A schedule gives each operation `O_jk` a
 start time `σ k j ∈ ℕ` (integer start times suffice for unit operations); the operations on one
 machine, and the operations of one job, start at pairwise different times, i.e. do not overlap
 (`IsUnitOpenShopSchedule`). Numbers use the binary encoding. Membership in NP is the certificate

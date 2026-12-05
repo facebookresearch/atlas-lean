@@ -23,6 +23,7 @@ attribution to Timkovsky (2003).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopPrecedenceMakespanDefs
 
@@ -61,11 +62,11 @@ one by one (`UnitJobs`). The stage machine sets and the well-formedness of the s
 (`StagesWellFormed`: at least one stage, machine indices below `m`, pairwise different sets
 compared as `Finset`s) and the completion time `completionTime` (the latest completion of a
 job's operations) are those of the MPM flow-shop module
-`MultipurposeFlowShopPrecedenceMakespanWanted`; the unit-job condition `UnitJobs`, the arc
+`MultipurposeFlowShopPrecedenceMakespanDefs`; the unit-job condition `UnitJobs`, the arc
 relation `Prec` (job `i` precedes job `k` when the arc `(i, k)` is listed) and the acyclicity
 condition `PrecWellFormed` (every arc names two jobs and no job precedes itself through a chain
 of arcs, `Relation.TransGen`) are those of the classical unit-time flow-shop module
-`UnitFlowShopPrecedenceMakespanWanted` (`F|p_ij = 1; prec|C_max`). The precedence digraph may be
+`UnitFlowShopPrecedenceMakespanDefs` (`F|p_ij = 1; prec|C_max`). The precedence digraph may be
 any acyclic digraph; arcs implied by transitivity may be listed or omitted, since a job completes
 after it starts. Operation `(i, s)`
 gets a start time `σ i s` and occupies the half-open interval `[σ i s, σ i s + p_is)` on every
@@ -81,19 +82,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **`FMPT|prec; p_ij = 1|C_max` is NP-complete.** Source: Brucker (2004), Chapter 11;
-Timkovsky (2003); Brucker and Knust, *Complexity results for scheduling problems*. -/
-public theorem_wanted multiprocessorTaskFlowShopPrecedenceMakespan_npComplete :
-    multiprocessorTaskFlowShopPrecedenceMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskFlowShopPrecedenceMakespanDec
+/-- **`FMPT|prec; p_ij = 1|C_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskFlowShopPrecedenceMakespan_mem_NP :
+    multiprocessorTaskFlowShopPrecedenceMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `FMPT|prec; p_ij = 1|C_max`.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker (2004), Chapter 11; Timkovsky (2003); Brucker and
+Knust, *Complexity results for scheduling problems*. -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskFlowShopPrecedenceMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskFlowShopPrecedenceMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopPrecedenceMakespan

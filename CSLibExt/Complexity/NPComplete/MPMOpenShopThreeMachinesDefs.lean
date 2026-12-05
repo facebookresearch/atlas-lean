@@ -6,8 +6,53 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MPMFlowShopThreeMachinesDefs
+public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceMakespanDefs
+
+/-!
 # MPM OPEN SHOP WITH THREE MACHINES (OMPM3||C_max): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MPMOpenShopThreeMachinesWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
+
+INSTANCE: machines `M_1, M_2, M_3`; an MPM open shop with `r ≥ 1` stages and nonempty machine sets
+`μ_1, …, μ_r ⊆ {M_1, M_2, M_3}`, pairwise different; jobs `J_1, …, J_n`, each consisting of `r`
+operations `O_i1, …, O_ir` with processing times `p_ij ∈ ℕ`, where `O_ij` is processed by one
+machine of `μ_j`, and the operations of a job are processed in any order but no two of them at the
+same time; and a bound `K`. Each machine processes at most one operation at a time. QUESTION: is
+there a feasible schedule with makespan `max_i C_i ≤ K`, where `C_i` is the completion time of job
+`i` (that of its last operation)?
+
+The MPM open shop is Brucker's (*Scheduling Algorithms*, Chapter 10): MPM open-shop problems are
+defined like MPM flow-shop problems (each job has exactly `r` operations, the `j`-th operation of
+every job is processed by a machine of the same set `μ_j`, and the machine sets are different), but
+with no precedence constraints between the operations of a job. The instance data and their
+well-formedness are those of the three-machine MPM flow shop `FMPM3||C_max`
+(`MPMFlowShopThreeMachinesDefs`): `MPMFlowShopThreeMachines.MPMFlowShopInstance` (the number `r`
+of stages, one list of the `r` processing times per job, the bound `K`, and the machine sets as
+lists of machine indices `0, 1, 2`), and `MPMFlowShopThreeMachines.WellFormed` (`0 < r`, every job
+with `r` operations, `0 < K`, one nonempty machine set per stage within `{0, 1, 2}`, pairwise
+different sets). The schedule predicate is the MPM open-shop schedule `IsMPMOpenShopSchedule` of
+`MultipurposeOpenShopPrecedenceMakespanDefs` (each operation `(j, s)` gets a start time `σ j s`
+and a machine `a j s ∈ μ_s`; operations of one job, and operations on one machine, occupy disjoint
+intervals `[σ j s, σ j s + p_js)`), and `C_j` is
+`MultipurposeFlowShopPrecedenceMakespan.completionTime`, the latest completion time of a job's
+operations. With integer data, integer start times lose no generality.
+
+The classical three-machine open shop `O3||C_max` is the special case `r = 3`, `μ_j = {M_j}`, which
+Gonzalez and Sahni prove NP-hard (Garey and Johnson [SS14]: NP-complete for `m = 3`), and Brucker
+and Knust list `OMPM3||C_max` as minimal NP-hard in the ordinary sense on that basis. Processing
+times and the bound use the binary encoding. Membership in NP: the machines and start times are a
+certificate; every start time is at most `C_j ≤ K`, so the certificate has polynomial size.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -20,12 +65,6 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class "Shop problems with
 machines", which lists `OMPM3||C_max` as minimal NP-hard (in the ordinary sense), citing Gonzalez
 and Sahni (1976).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MPMFlowShopThreeMachinesDefs
-public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceMakespanDefs
 
 @[expose] public section
 

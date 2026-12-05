@@ -6,9 +6,62 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Fintype.Card
+public import CSLibExt.Complexity.NPComplete.F3UnitChainsLateJobsDefs
+public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceMakespanDefs
+
+/-!
 # MPM OPEN SHOP OMPM2|chains;p_ij=1|ΣU_i: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsLateJobsWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+`MPMFlowShopTwoMachinesUnitChainsLateJobsDefs`,
+`MPMFlowShopTwoMachinesUnitChainsTotalTardinessDefs`,
+`MPMOpenShopTwoMachinesUnitChainsTotalTardinessDefs`, `MPTFlowShopTwoMachinesUnitChainsLateJobsDefs`
+and `MPTFlowShopTwoMachinesUnitChainsTotalTardinessDefs` build on them.
+
+INSTANCE: machines `M_1, M_2`; an MPM open shop with `r ≥ 1` stages and nonempty machine sets
+`μ_1, …, μ_r ⊆ {M_1, M_2}`, pairwise different; jobs `J_1, …, J_n`, each consisting of `r`
+operations `O_i1, …, O_ir` with unit processing times (`p_ij = 1`), where `O_ij` is processed by one
+machine of `μ_j`, and the operations of a job are processed in any order but no two of them at the
+same time; precedence constraints forming chains (every job has at most one immediate predecessor
+and at most one immediate successor; if `i` precedes `k`, no operation of `k` starts before `J_i` is
+completed); due dates `d_i`; and a bound `K`. Each machine processes at most one operation at a
+time. QUESTION: is there a feasible schedule with at most `K` late jobs (jobs `i` with `C_i > d_i`),
+where `C_i` is the completion time of job `i` (that of its last operation)?
+
+The MPM open shop is Brucker's (*Scheduling Algorithms*, Chapter 10): MPM open-shop problems are
+defined like MPM flow-shop problems (each job has exactly `r` operations, the `j`-th operation of
+every job is processed by a machine of the same set `μ_j`, and the machine sets are different), but
+with no precedence constraints between the operations of a job. The instance lists the machine sets
+(machine indices `0, 1`), one due date per job (so `n` is the length of that list; all processing
+times are `1`), the chain arcs and `K`. Well-formedness is the MPM machine environment of
+`MultipurposeFlowShopPrecedenceMakespanWanted` with two machines (`StagesWellFormed 2`: at least one
+stage, machine indices below `2`, pairwise different sets) with nonempty sets, and the chain
+condition of `F3UnitChainsLateJobsDefs` (`ChainsWellFormed`: arcs between listed jobs, no repeated
+arc, at most one successor and one predecessor per job, no cycle). The schedule predicate is
+`IsMPMOpenShopPrecedenceSchedule` of `MultipurposeOpenShopPrecedenceMakespanDefs` for the chain
+arcs: unit operations `(j, s)` with start times `σ j s` and machines `a j s ∈ μ_s`, operations of
+one job and operations on one machine at different times, and, for an arc `(i, k)`, every operation
+of `k` starting no earlier than `C_i`; `C_j` is
+`MultipurposeFlowShopPrecedenceMakespan.completionTime`, the latest completion time of a job's
+operations. With unit operations and integer data, integer start times lose no generality.
+
+The classical open shop `O2|p_ij=1;chains|ΣU_i` is the special case `r = 2`, `μ_1 = {M_1}`,
+`μ_2 = {M_2}`. Brucker and Knust list both problems as minimal NP-hard in the strong sense,
+crediting Timkovsky (2003), whose full text was not available. Binary encoding of all numbers.
+Membership in NP: the machines and start times are a certificate; removing a time slot in which no
+operation runs keeps every constraint and increases no completion time, so some optimal schedule has
+all `r n` start times below `r n`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 V. G. Timkovsky, "Identical parallel machines vs. unit-time shops and preemptions vs. chains in
@@ -21,13 +74,6 @@ NP-hard in the strong sense, citing Timkovsky (2003), and class "Open-shop probl
 preemption", which lists the special case `O2|p_ij=1;chains|ΣU_i` as minimal NP-hard in the strong
 sense, citing Timkovsky (2003).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fintype.Card
-public import CSLibExt.Complexity.NPComplete.F3UnitChainsLateJobsDefs
-public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceMakespanDefs
 
 @[expose] public section
 

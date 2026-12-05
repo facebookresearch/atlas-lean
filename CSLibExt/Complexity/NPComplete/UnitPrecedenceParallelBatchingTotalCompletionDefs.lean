@@ -6,8 +6,50 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingTotalCompletionDefs
+public import CSLibExt.Complexity.NPComplete.UnitPrecedenceParallelBatchingMakespanDefs
+
+/-!
 # PARALLEL BATCHING `1|prec;p_i=1;p-batch;b<n|ΣC_i`: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.UnitPrecedenceParallelBatchingTotalCompletionWanted` use, moved
+here from that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: `n` jobs, each with unit processing time `p_i = 1`, to be processed in batches on a
+single machine; a batch capacity `b ∈ ℤ⁺` with `b < n`; a precedence relation (a partial order)
+on the jobs: if `i` precedes `j`, then `j` cannot start before `i` is completed; and a bound
+`K`. QUESTION: is there a feasible schedule with total completion time `Σ_i C_i ≤ K`, where
+`C_i` is the completion time of job `i`?
+
+Parallel batching (Brucker et al. 1998; Brucker and Knust): the jobs are processed on a single
+machine in batches of at most `b` jobs, one batch after another; all jobs of a batch start and
+complete at the same time, and the processing time of a batch is the largest processing time of
+its jobs, here `1`. As in `UnitPrecedenceParallelBatchingMakespanDefs`
+(`1|prec;p_i=1;p-batch;b<n|C_max`), a schedule is given by the start time `σ(t)` of the batch
+of each job `t`: the jobs with the same start time form one batch, which occupies
+`[σ(t), σ(t) + 1)`, so batches with different integral start times do not overlap, and a batch
+holds at most `b` jobs. For a fixed sequence of batches the earliest start times are integral
+and no later than any other start times, so integral start times lose no generality.
+
+The instance data and well-formedness are those of `UnitPrecedenceParallelBatchingMakespanDefs`,
+reused unchanged: the data of PRECEDENCE CONSTRAINED SCHEDULING ([SS9],
+`PrecedenceConstrainedSchedulingWanted`) with its number `m` of processors read as the batch
+capacity `b` and its last number as the bound `K`, its well-formedness (unit lengths, `b > 0`,
+the listed pairs name jobs and form a strict partial order, `K > 0`), and the bounded case
+`b < n`. The question is that of `P|prec;p_i=1|ΣC_i`
+(`PrecedenceConstrainedSchedulingTotalCompletionDefs`), reused as well: some `σ` has at most
+`b` jobs running at each time (with unit jobs these are the jobs of the batch started then),
+obeys the precedence constraints (`σ(t) + 1 ≤ σ(t')`) and has `Σ_t (σ(t) + 1) ≤ K`. Binary
+encoding of all numbers (the problem is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, A. Gladky, H. Hoogeveen, M. Y. Kovalyov, C. N. Potts, T. Tautenhahn and
@@ -21,12 +63,6 @@ J. K. Lenstra and A. H. G. Rinnooy Kan, "Complexity of scheduling under preceden
 constraints", Operations Research 26 (1978), 22-35, doi:10.1287/opre.26.1.22
 (`P|prec;p_i=1|ΣC_i` strongly NP-hard).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingTotalCompletionDefs
-public import CSLibExt.Complexity.NPComplete.UnitPrecedenceParallelBatchingMakespanDefs
 
 @[expose] public section
 

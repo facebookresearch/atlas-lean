@@ -22,6 +22,7 @@ formalization).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.TwoDedicatedProcessorPrecedenceSchedulingDefs
 
@@ -41,7 +42,7 @@ QUESTION: is there an `m`-processor schedule `σ` for `T` that meets the overall
 obeys the precedence constraints, i.e., `t < t'` implies `σ(t') ≥ σ(t) + l(t) = σ(t) + 1`, and
 executes each task `t` only on its processor `p(t)`?
 
-This is PRECEDENCE CONSTRAINED SCHEDULING ([SS9], `PrecedenceConstrainedSchedulingWanted`) with
+This is PRECEDENCE CONSTRAINED SCHEDULING ([SS9], `PrecedenceConstrainedSchedulingDefs`) with
 dedicated processors, the variant of the entry's comment, for `m = 2` and `<` arbitrary. The
 instance extends the parent's (task lengths, `m`, the pairs `(t, t')` with `t < t'`, `D`) by the
 list of the processors `p(t) ∈ {0, …, m - 1}` of the tasks, one per task. The parent's
@@ -57,20 +58,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **PRECEDENCE CONSTRAINED SCHEDULING is NP-complete on 2 dedicated processors.** Source: Garey
-and Johnson (1979), [SS9], comment (Goyal, 1976). -/
-public theorem_wanted twoDedicatedProcessorPrecedenceScheduling_npComplete :
-    twoDedicatedProcessorPrecedenceSchedulingDec ∈
-        MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoDedicatedProcessorPrecedenceSchedulingDec
+/-- **PRECEDENCE CONSTRAINED SCHEDULING belongs to NP on 2 dedicated processors.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoDedicatedProcessorPrecedenceScheduling_mem_NP :
+    twoDedicatedProcessorPrecedenceSchedulingDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PRECEDENCE CONSTRAINED SCHEDULING on 2 dedicated processors.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS9], comment (Goyal, 1976). -/
+public theorem_wanted satDec_polyManyOneRed_twoDedicatedProcessorPrecedenceScheduling :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoDedicatedProcessorPrecedenceSchedulingDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoDedicatedProcessorPrecedenceScheduling

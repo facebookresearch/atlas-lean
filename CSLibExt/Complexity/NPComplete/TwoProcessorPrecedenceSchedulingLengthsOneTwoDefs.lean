@@ -6,8 +6,39 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Order.Defs.Unbundled
+public import CSLibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingDefs
+
+/-!
 # TWO-PROCESSOR PRECEDENCE CONSTRAINED SCHEDULING (task lengths 1 and 2): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.TwoProcessorPrecedenceSchedulingLengthsOneTwoWanted` use, moved
+here from that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a set `T` of tasks, each having length `l(t) ∈ {1, 2}`, `m = 2` processors, a
+partial order `<` on `T`, and a deadline `D ∈ ℤ⁺`. QUESTION: is there a `2`-processor schedule
+`σ` for `T` that meets the overall deadline `D` and obeys the precedence constraints, i.e.,
+such that `t < t'` implies `σ(t') ≥ σ(t) + l(t)`?
+
+This is the variant of PRECEDENCE CONSTRAINED SCHEDULING
+(`MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedScheduling`) in which the number of
+processors is `2` and every task has length `1` or `2` (instead of length `1`). The instance
+type, tasks, the precedence relation and the question (`PrecedenceConstrainedSchedulingFeasible`,
+which uses each task's listed length `l(t)` both in the processor bound and in the precedence
+constraints) are reused from that module unchanged; only the well-formedness condition differs.
+An `m`-processor schedule meeting the overall deadline `D` (Garey and Johnson, [SS8]) is a
+function `σ : T → ℤ₀⁺` such that, for all `u ≥ 0`, at most `m` tasks `t` have
+`σ(t) ≤ u < σ(t) + l(t)`, and `σ(t) + l(t) ≤ D` for all `t ∈ T`. Binary encoding of all
+numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,12 +48,6 @@ allowed);
 J. D. Ullman, "NP-complete scheduling problems", Journal of Computer and System Sciences 10
 (1975), 384-393, doi:10.1016/S0022-0000(75)80008-0.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Order.Defs.Unbundled
-public import CSLibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingDefs
 
 @[expose] public section
 

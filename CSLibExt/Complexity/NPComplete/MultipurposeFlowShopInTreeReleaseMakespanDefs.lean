@@ -6,8 +6,46 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs
+
+/-!
 # MPM FLOW SHOP, IN-TREE, RELEASE DATES (FMPM|intree; r_i; p_ij = 1|C_max): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultipurposeFlowShopInTreeReleaseMakespanWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+`MultipurposeOpenShopOutTreeReleaseMakespanDefs` builds on them.
+
+INSTANCE: machines `M_1, …, M_m`; an MPM flow shop with `r ≥ 1` stages and machine sets
+`μ_1, …, μ_r ⊆ {M_1, …, M_m}`, pairwise different; jobs `J_1, …, J_n`, each consisting of `r`
+operations `O_i1, …, O_ir` with processing times `p_ij = 1` and with a release date `r_i ∈ ℤ₀⁺`;
+a precedence relation `→` on the jobs that is an in-tree (each job has at most one immediate
+successor); and a bound `K`. QUESTION: is there a feasible schedule in which no job starts
+before its release date and the makespan `max_i C_i` is at most `K`?
+
+The MPM flow-shop model, its schedules and precedence constraints are those of
+`FMPM|prec; p_ij = 1|C_max`
+(`CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs`, which states
+Brucker's model: `StagesWellFormed`, `Prec`, `PrecedenceWellFormed`, `IsPrecedenceSchedule`,
+`completionTime`, reused here). In-trees follow Brucker (Section 5.2): "intrees (outtrees) which
+are precedence constraints with the property that each `IS(i)` (`IP(i)`) contains at the most
+one job", where `IS(i)` is the set of immediate successors of `i`. The precedence relation is
+given by the list of its pairs, required to be a strict partial order; `k` is an immediate
+successor of `i` when `i → k` and no job `c` has `i → c → k`. Release dates follow Brucker
+(Section 1.2: "a release date `r_i`, on which the first operation of `J_i` becomes available for
+processing"); no operation of job `i` starts before `r_i`, which by the stage order is the same
+as its first operation not starting before `r_i`. The jobs are `Fin n` for `n` listed release
+dates. Every stage machine set must be nonempty: an operation "has to be processed by one
+machine in the set" (Brucker, Chapter 10). Binary encoding of all numbers (the problem is
+NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007): Sections 1.2, 1.3 and 5.2
@@ -21,11 +59,6 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class "Shop problems with
 machines", which lists `FMPM|intree; r_i; p_ij = 1|C_max` as strongly NP-hard with the
 attribution to Brucker, Garey and Johnson (1977).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs
 
 @[expose] public section
 

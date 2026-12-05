@@ -50,7 +50,7 @@ This is the second case of the dedicated-processor comment of [SS9]: `m` arbitra
 forest. The instance type, `DedicatedWellFormed` (unit lengths, `m > 0`, the listed pairs name
 tasks and form a strict partial order, `D > 0`, one processor `p(t) < m` per task) and the
 question `DedicatedProcessorsFeasible` are those of
-`TwoDedicatedProcessorPrecedenceSchedulingWanted` (the case `m = 2`, `<` arbitrary),
+`TwoDedicatedProcessorPrecedenceSchedulingDefs` (the case `m = 2`, `<` arbitrary),
 reused unchanged; `WellFormed` adds that `<` is a forest.
 
 A partial order is a forest when its Hasse diagram, taken as an undirected graph, is a forest:

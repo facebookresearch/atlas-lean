@@ -6,8 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs
+
+/-!
 # MPM FLOW SHOP WITH THREE JOBS (FMPM|n = 3|C_max): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultipurposeFlowShopThreeJobsWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+`MultiprocessorTaskFlowShopThreeJobsDefs`, `MultiprocessorTaskOpenShopThreeMachinesDefs`,
+`MultiprocessorTaskOpenShopTwoMachinesTotalCompletionDefs`, `MultipurposeOpenShopMakespanDefs` and
+`MultipurposeOpenShopThreeJobsDefs` build on them.
+
+INSTANCE: machines `M_1, …, M_m`; an MPM flow shop with `r ≥ 1` stages and machine sets
+`μ_1, …, μ_r ⊆ {M_1, …, M_m}`, pairwise different; exactly three jobs `J_1, J_2, J_3`, each
+consisting of `r` operations `O_i1, …, O_ir` with processing times `p_ij ∈ ℤ₀⁺`; and a bound
+`K`. QUESTION: is there a feasible schedule with makespan `max_i C_i ≤ K`?
+
+The MPM flow-shop model and its schedules are those of `FMPM|prec; p_ij = 1|C_max`
+(`CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs`, which states
+Brucker's model with arbitrary processing times: `StagesWellFormed`, `IsMPMFlowShopSchedule`,
+`completionTime`, reused here): operation `O_ij` runs on one machine of `μ_j`, `O_ij` cannot
+start before `O_i,j-1` is completed, and no two time intervals `[S_ij, S_ij + p_ij)` overlap on
+the same machine. There are no precedence constraints between jobs and no release dates. The
+number of machines `m` and the number of stages `r` are part of the instance. Processing times
+are listed per job, one list of `r` numbers each. Binary encoding of all numbers (the problem is
+NP-hard in the ordinary sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Chapter 10 (the MPM flow-shop
@@ -20,11 +52,6 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class "Shop problems with
 machines", which lists `FMPM|n = 3|C_max` as NP-hard with the attribution to Brucker, Jurisch
 and Krämer (1997).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceMakespanDefs
 
 @[expose] public section
 

@@ -19,10 +19,9 @@ problems on system graphs", unpublished manuscript (1977)).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MinimumTestSetWanted
+public import CSLibExt.Complexity.NPComplete.MinimumTestSetUnionsDefs
 
 @[expose] public section
 
@@ -50,41 +49,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: the parent's well-formedness (every test is a
-duplicate-free list of elements of `S`), the tests are distinct as sets, and `0 < K ≤ |C|`. -/
-def WellFormed (i : MinimumTestSetInstance) : Prop :=
-  MinimumTestSet.WellFormed i ∧ (i.2.1.map List.toFinset).Nodup ∧ 0 < i.2.2 ∧
-    i.2.2 ≤ i.2.1.length
+/-- **MINIMUM TEST SET with unions of tests belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimumTestSetUnions_mem_NP :
+    minimumTestSetUnionsDec ∈ Cslib.Complexity.NP
 
-/-- Some collection of at most `K` tests, each the union of a sublist of `C`, distinguishes every
-pair of distinct elements of `S`: some test contains exactly one of them. -/
-def MinimumTestSetUnionsFeasible (i : MinimumTestSetInstance) : Prop :=
-  ∃ T : List (List (List ℕ)), (∀ t ∈ T, t.Sublist i.2.1) ∧ T.length ≤ i.2.2 ∧
-    ∀ a < i.1, ∀ b < i.1, a ≠ b →
-      ∃ t ∈ T, ((∃ s ∈ t, a ∈ s) ∧ ¬ ∃ s ∈ t, b ∈ s) ∨ (¬ (∃ s ∈ t, a ∈ s) ∧ ∃ s ∈ t, b ∈ s)
+/-- **SAT reduces to MINIMUM TEST SET with unions of tests.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-open Classical in
-/-- MINIMUM TEST SET with unions of tests as a decision problem over bitstrings. -/
-noncomputable def minimumTestSetUnionsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumTestSetInstance) x with
-  | some i => decide (WellFormed i ∧ MinimumTestSetUnionsFeasible i)
-  | none => false
-
-/-- **MINIMUM TEST SET with unions of tests is NP-complete.** Source: Garey and Johnson (1979),
-[SP6], comment (Ibaraki, Kameda, and Toida, 1977). -/
-public theorem_wanted minimumTestSetUnions_npComplete :
-    minimumTestSetUnionsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumTestSetUnionsDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SP6], comment (Ibaraki, Kameda,
+and Toida, 1977). -/
+public theorem_wanted satDec_polyManyOneRed_minimumTestSetUnions :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumTestSetUnionsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumTestSetUnions

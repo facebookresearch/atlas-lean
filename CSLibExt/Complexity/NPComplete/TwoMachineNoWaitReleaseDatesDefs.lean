@@ -6,8 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.FlowShopSchedulingDefs
+
+/-!
 # TWO-MACHINE NO-WAIT FLOW SHOP WITH RELEASE DATES (F2|r_j;no-wait|C_max): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.TwoMachineNoWaitReleaseDatesWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: two machines `M₁, M₂` in a flow shop and jobs `j`, each consisting of an operation of
+length `p₁ⱼ ∈ ℤ₀⁺` on `M₁` followed by an operation of length `p₂ⱼ ∈ ℤ₀⁺` on `M₂`; each machine
+processes at most one operation at a time; job `j` has a release date `rⱼ ∈ ℤ₀⁺` and cannot start
+before it; no-wait: each operation of a job starts exactly when the preceding operation of the
+same job is completed; and a bound `K`.
+QUESTION: is there a feasible schedule with makespan `max_j Cⱼ ≤ K`?
+
+This is FLOW-SHOP SCHEDULING ([SS15], `FlowShopScheduling`) with `m = 2` processors, the
+deadline `D` read as the makespan bound `K`, release dates added, and the no-wait condition of
+NO-WAIT FLOW-SHOP SCHEDULING ([SS16]) `σᵢ₊₁(j) = σᵢ(j) + l(tᵢ[j])`. The schedule conditions are
+those of `FlowShopScheduling` (one task at a time on each processor as non-overlap, as in
+the scheduling model of the source) rather than those of `NoWaitFlowShopSchedulingWanted`, whose
+one-processor schedules are also one-to-one, a condition the `α|β|γ` model does not impose on
+zero-length operations. The instance pairs the parent's instance with the list of release dates;
+`WellFormed` asks for `m = 2`, two tasks per job and one release date per job (all data, `K`
+included, may be `0`; the parent's `D ∈ ℤ⁺` is not imposed). Processors are `Fin m`, jobs
+`Fin |J|`. Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 H. Röck, "Some new results in flow shop scheduling", Zeitschrift für Operations Research 28
@@ -16,11 +48,6 @@ for scheduling problems" (minimal NP-hard `F2|r_i;no-wait|C_max`, Röck 1984) an
 J. K. Lenstra, A. H. G. Rinnooy Kan and D. B. Shmoys, "Sequencing and scheduling: algorithms and
 complexity" (1989/1993) (`F2|no wait|L_max` strongly NP-hard, Röck 1984).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.FlowShopSchedulingDefs
 
 @[expose] public section
 

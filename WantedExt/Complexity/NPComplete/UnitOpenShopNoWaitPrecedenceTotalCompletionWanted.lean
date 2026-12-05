@@ -20,6 +20,7 @@ Operations Research 26(1) (1978), 22-35, doi:10.1287/opre.26.1.22.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.UnitOpenShopNoWaitPrecedenceTotalCompletionDefs
 
@@ -47,7 +48,7 @@ operation)?
 The instance (with `K` bounding the total completion time), its well-formedness (`m ≥ 1`, `m`
 unit operations per listed job, acyclic precedence arcs; `UnitFlowShopPrecedenceMakespanWanted`)
 and the open-shop schedule `IsUnitOpenShopSchedule` (integer start times `σ k j` of operation
-`O_jk`; `UnitOpenShopPrecedenceMakespanWanted`) are reused. A job's `m` unit operations start at
+`O_jk`; `UnitOpenShopPrecedenceMakespanDefs`) are reused. A job's `m` unit operations start at
 distinct integer times, so the job waits between none of them exactly when they occupy the `m`
 consecutive unit slots starting at some time `s`: `s ≤ σ k j < s + m` for every machine `k`. The
 completion time of job `j` is `C_j = max_k (σ k j + 1)` (a supremum over the `m ≥ 1` machines).
@@ -63,20 +64,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **NO-WAIT OPEN SHOP O|p_ij=1;prec;no-wait|ΣC_i is NP-complete.** Source: Brucker and
-Knust's classification (strongly NP-hard), citing Lenstra and Rinnooy Kan (1978); membership in
-NP is the certificate argument in the module docstring. -/
-public theorem_wanted unitOpenShopNoWaitPrecedenceTotalCompletion_npComplete :
-    unitOpenShopNoWaitPrecedenceTotalCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitOpenShopNoWaitPrecedenceTotalCompletionDec
+/-- **NO-WAIT OPEN SHOP O|p_ij=1;prec;no-wait|ΣC_i belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted unitOpenShopNoWaitPrecedenceTotalCompletion_mem_NP :
+    unitOpenShopNoWaitPrecedenceTotalCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to NO-WAIT OPEN SHOP O|p_ij=1;prec;no-wait|ΣC_i.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification (strongly NP-hard),
+citing Lenstra and Rinnooy Kan (1978); membership in NP is the certificate argument in the module
+docstring. -/
+public theorem_wanted satDec_polyManyOneRed_unitOpenShopNoWaitPrecedenceTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitOpenShopNoWaitPrecedenceTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitOpenShopNoWaitPrecedenceTotalCompletion

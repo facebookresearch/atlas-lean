@@ -6,8 +6,49 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ParallelMachinesInTreeReleaseMakespanDefs
+
+/-!
 # MPM PARALLEL MACHINES `PMPM|intree; p_i = 1; r_i|C_max`: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultipurposeParallelMachinesInTreeReleaseMakespanWanted` use, moved
+here from that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: identical parallel machines `M_1, …, M_m` (`m ≥ 1` part of the input); jobs
+`1, …, n`, each with processing time `p_i = 1`, a release date `r_i ∈ ℤ₀⁺` and a nonempty set
+`μ_i ⊆ {M_1, …, M_m}` of eligible machines; an in-tree precedence relation `→` on the jobs (no
+job has more than one immediate successor); and a bound `K`. QUESTION: is there a feasible
+schedule with makespan `max_i C_i ≤ K`? In a feasible schedule each job is processed on exactly
+one machine of `μ_i`, each machine processes at most one job at a time, job `i` starts no
+earlier than `r_i`, and `i → j` means that `j` cannot start before `i` is completed.
+
+This is Brucker's multi-purpose machine (MPM) model on identical parallel machines (Chapter 10:
+a job has to be processed by one machine of its set `μ_i`). With every `μ_i = {M_1, …, M_m}` it
+is `P|intree; r_i; p_i = 1|C_max` (`ParallelMachinesInTreeReleaseMakespanDefs`), which is
+NP-hard in the strong sense by Brucker, Garey and Johnson (1977) (see that module); Brucker and
+Knust record `PMPM|intree; p_i = 1; r_i|C_max` as minimal NP-hard in the strong sense among the
+MPM problems, citing Brucker, Garey and Johnson (1977). NP membership: start times and machines
+form a certificate of polynomial size in the binary input (each start time is below `K` in a
+yes-instance and each machine is a listed entry), checked in polynomial time.
+
+Encoding. The machines, jobs, release dates, precedence relation and bound are a
+`P|intree; r_i; p_i = 1|C_max` instance, whose well-formedness is reused (unit processing
+times, one per listed job; `m > 0`; the pairs `(t, t')` with `t → t'` in the transitive closure,
+a strict order whose Hasse diagram is an in-forest; one release date per job; `K > 0`). The
+eligible sets are listed one per job, machines numbered `0, …, m - 1`, each set nonempty. A
+schedule gives each job `t` a start time `σ t` and a machine `a t ∈ μ_t`; two different jobs on
+the same machine are processed in disjoint intervals. With integer data, integer start times
+lose no generality. Binary encoding of all numbers (the problem is NP-hard in the strong
+sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, M. R. Garey and D. S. Johnson, "Scheduling equal-length tasks under treelike
@@ -20,11 +61,6 @@ Brucker, Garey and Johnson 1977);
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), doi:10.1007/978-3-540-69516-5,
 Chapter 10 (multi-purpose machines).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ParallelMachinesInTreeReleaseMakespanDefs
 
 @[expose] public section
 
