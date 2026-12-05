@@ -638,7 +638,7 @@ theorem card_visibleEdges_add_card_lostEdges [DecidableEq V] [Fintype V] (G : Si
 
 /-! ### The dynamic program -/
 
-private theorem lt_of_mem_children {i j : Fin (T.n + 1)} (hj : j ∈ T.children i) : i < j := by
+theorem lt_of_mem_children {i j : Fin (T.n + 1)} (hj : j ∈ T.children i) : i < j := by
   simp only [children, mem_filter, mem_univ, true_and] at hj
   obtain ⟨hj0, rfl⟩ := hj
   exact T.parent_lt j hj0
