@@ -37,6 +37,7 @@ into detail.
 
 ## Records and guides
 
+- [Algorithmic mechanism design](teaching/algorithmic-mechanism-design/README.md): a fourteen-week graduate course on truthful allocation, approximation and pricing, with Lean exercises and a two-part auction capstone.
 - [Graduate contract theory](teaching/contract-theory.md): design outcome-based wages, solve the two-type screening problem, and compute an optimal commission for additive actions. Includes a [worked Lean capstone](teaching/examples/ContractTheoryCapstone.lean) and a [dated research seminar](teaching/contract-theory-frontier.md).
 
 - [EconCS foundations: players, preferences, profiles, and utility](teaching/econcs-foundations.md): a semester on what utility numbers preserve, from finite menus to random allocations.
