@@ -26,7 +26,9 @@ $$y_{\mathrm{LOEWE}} \;=\; E_{\min} + (E_{\max} - E_{\min})\,\frac{\bigl((x_1 + 
 
 the single-agent response at the pooled dose $x_1 + x_2$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Baseline-plus-increment Hill response](../pharmacodynamic-response-models/response.md)
 - [Concentration giving a prescribed response](../pharmacodynamic-response-models/inverse-concentration.md)
