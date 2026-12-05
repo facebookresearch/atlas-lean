@@ -84,8 +84,8 @@ def differential {K : Type*} [Semiring K] {n : ℕ} (m : Family) (f : Layer K n)
       (if m = .unrestricted then ((k * k * p.count k : ℕ) : K) * lookup r p else 0) +
         (if r = 0 then 0 else ((k * p.count k : ℕ) : K) * lookup (r - 1) p)
     else 0
-  cut r.val q.parts + ∑ t ∈ q.parts.toFinset,
-    joinParts r.val t (q.parts.erase t) + extendPart r.val t (q.parts.erase t)
+  cut r.val q.parts + q.parts.toFinset.sum (fun t =>
+    joinParts r.val t (q.parts.erase t) + extendPart r.val t (q.parts.erase t))
 
 /-- Coefficients of `x^d` obtained by integrating the differential equation degree by degree. -/
 def coefficients (K : Type*) [Field K] (m : Family) : (d : ℕ) → Layer K (d + 1)
@@ -126,7 +126,14 @@ theorem coeff_cyclePolynomial {K : Type*} [Semiring K] {n : ℕ} (f : Layer K n)
     (r : Fin n) (k : ℕ) : (cyclePolynomial f r).coeff k =
       ∑ p : Nat.Partition n, if p.parts.card = k then f r p else 0 := by
   classical
-  simp [cyclePolynomial, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, eq_comm]
+  rw [cyclePolynomial, Polynomial.finsetSum_coeff]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  split_ifs with h
+  · subst k
+    rw [Polynomial.coeff_monomial, Finsupp.single_apply, if_pos rfl]
+  · rw [Polynomial.coeff_monomial, Finsupp.single_apply]
+    apply if_neg
+    omega
 
 /-- For a bipartite matching sending black `i` to white `σ i`, following its edge and then
 an identity edge acts on black vertices by `σ`. Thus each alternating component contributes
