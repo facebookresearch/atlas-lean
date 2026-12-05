@@ -92,9 +92,10 @@ strict marginal CDFs `l k i = Pr[vᵢ < k / den]` at a grid point `k / den > 0`,
 probability that some value reaches `k / den`, ties included (`anonymousSaleProbability_eq`). -/
 def gridD {n : ℕ} (l : ℕ → Fin n → ℚ) (k : ℕ) : ℚ := ceilQ (1 - ∏ i, l k i)
 
-/-- Checks the cells `k < j`: `gridLoop den A C D j acc = true` iff
-`(k + 1) / den * D k + ∑_{k < m < j} C m / den + acc ≤ A` for every `k < j` (`gridLoop_spec`).
-The tail sum of `C m / den` over the grid points above `k` is accumulated from the top down. -/
+/-- For zero cells the result is `true`. With `k + 1` cells and accumulator `acc`, first check
+`(k + 1) / den * D k + acc ≤ A`, then check the remaining `k` cells with accumulator
+`C k / den + acc`. Thus each cell uses the rounded tail bounds above it.
+The implication from a passing loop to all its cell inequalities is `gridLoop_spec`. -/
 def gridLoop (den : ℕ) (A : ℚ) (C D : ℕ → ℚ) : ℕ → ℚ → Bool
   | 0, _ => true
   | k + 1, acc =>
@@ -115,9 +116,11 @@ theorem gridLoop_spec {den : ℕ} {A : ℚ} {C D : ℕ → ℚ} :
       linarith
     · simpa using h.1
 
-/-- **The certificate.** `gridCheck den K A g l = true` iff `1 ≤ gridD l 0` and, for every cell
-`k < K`, `(k + 1) / den * gridD l k + ∑_{k < m < K} gridC g m / den ≤ A`. The inputs are
-arbitrary rationals; `reserveRevenue_le_of_gridCheck` gives them their probability meaning. -/
+/-- **The rational grid certificate.** The Boolean `gridCheck den K A g l` tests both
+`1 ≤ gridD l 0` and `gridLoop den A (gridC g) (gridD l) K 0`. At each cell it compares the
+rounded sale bound times the cell's upper endpoint, plus the accumulated rounded tail bounds,
+with `A`. The inputs `A`, `g m i`, and `l k i` are rational numbers; the probability and
+support assumptions for auction revenue are those of `reserveRevenue_le_of_gridCheck`. -/
 def gridCheck {n : ℕ} (den K : ℕ) (A : ℚ) (g l : ℕ → Fin n → ℚ) : Bool :=
   decide (1 ≤ gridD l 0) && gridLoop den A (gridC g) (gridD l) K 0
 
@@ -125,7 +128,7 @@ def gridCheck {n : ℕ} (den K : ℕ) (A : ℚ) (g l : ℕ → Fin n → ℚ) : 
 
 variable {n : ℕ} [Nonempty (Fin n)]
 
-/-- **A passing certificate bounds the reserve revenue on `[0, K / den]`.** Let `den > 0`,
+/-- **Reserve revenue from zero through the last grid point.** Let `den > 0`,
 `K > 0`, and let `μ i` be probability laws of `n ≥ 1` independent values. If, at the grid points
 below `K`, the closed CDF values are `Pr[vᵢ ≤ m / den] = g m i` and the strict ones are
 `Pr[vᵢ < k / den] = l k i`, the second-highest value (not the highest) is almost surely at most
