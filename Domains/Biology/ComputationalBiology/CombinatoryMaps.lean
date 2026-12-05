@@ -95,7 +95,7 @@ $\mathcal A = \{\mathbf A, \mathbf B, \mathbf C, \mathbf D\}$ of four nucleotide
 combinatory sequence-to-shape maps are built.
 
 Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to shape maps*,
-arXiv:0706.0760 (2007), Section 2. -/
+arXiv:0706.0760v2 (2007), Section 2. -/
 inductive Letter where
   | A
   | B
@@ -119,7 +119,7 @@ position, that is, when their Hamming distance is $1$. Jin, Qin and Reidys write
 $(x_1, \dots, x_n)$, numbering the positions from $1$.
 
 Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to shape maps*,
-arXiv:0706.0760 (2007), Section 2. -/
+arXiv:0706.0760v2 (2007), Section 2. -/
 def sequenceSpace (n : ℕ) : SimpleGraph (Fin n → Letter) where
   Adj v w := hammingDist v w = 1
   symm := ⟨fun v w h => by rwa [hammingDist_comm]⟩
@@ -135,7 +135,7 @@ relation is a *pairing relation* when, moreover, $(x, y) \in \mathcal R$, $(y, z
 and $x \ne z$ imply $(x, z) \notin \mathcal R$.
 
 Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to shape maps*,
-arXiv:0706.0760 (2007), Section 2, conditions (2.1)–(2.3). -/
+arXiv:0706.0760v2 (2007), Section 2, conditions (2.1)–(2.3). -/
 def IsPairingRelation (R : SimpleGraph Letter) : Prop :=
   ∀ ⦃x y z : Letter⦄, x ≠ z → R.Adj x y → R.Adj y z → ¬R.Adj x z
 
@@ -147,7 +147,7 @@ edges are the edges $\{i, k\}$ of $H$ with $(v_i, v_k) \in \mathcal R$.
 Jin, Qin and Reidys define shapes for pairing relations $\mathcal R$.
 
 Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to shape maps*,
-arXiv:0706.0760 (2007), Section 2, equation (2.4). -/
+arXiv:0706.0760v2 (2007), Section 2, equation (2.4). -/
 def shape (R : SimpleGraph Letter) (H : SimpleGraph (Fin n)) (v : Fin n → Letter) :
     SimpleGraph (Fin n) :=
   H ⊓ R.comap v
@@ -169,7 +169,7 @@ $\{H_{\mathcal R}(v)\}$ of shapes.
 Jin, Qin and Reidys define combinatory maps for pairing relations $\mathcal R$.
 
 Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to shape maps*,
-arXiv:0706.0760 (2007), Section 2. -/
+arXiv:0706.0760v2 (2007), Section 2. -/
 def combinatoryMap (R : SimpleGraph Letter) (H : SimpleGraph (Fin n)) :
     (Fin n → Letter) → Set.range (shape R H) :=
   Set.rangeFactorization (shape R H)
@@ -180,7 +180,7 @@ it relates exactly the pairs $\{\mathbf A, \mathbf B\}$, $\{\mathbf B, \mathbf D
 $\{\mathbf D, \mathbf C\}$, in either order.
 
 Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to shape maps*,
-arXiv:0706.0760 (2007), Section 2. -/
+arXiv:0706.0760v2 (2007), Section 2. -/
 def pairingDagger : SimpleGraph Letter where
   Adj x y := match x, y with
     | .A, .B | .B, .A | .B, .D | .D, .B | .D, .C | .C, .D => True
@@ -201,7 +201,7 @@ $\mathcal H = C_{n-1}(\sigma_{n-1}) \cup \{u\}$ leaves $u$ isolated. The edge fo
 edge for $m = 2$ and no edge for $m = 0$.
 
 Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to shape maps*,
-arXiv:0706.0760 (2007), Section 2, equation (2.5). -/
+arXiv:0706.0760v2 (2007), Section 2, equation (2.5). -/
 def cycleBaseGraph (σ : Fin (2 * (n / 2)) ↪ Fin n) : SimpleGraph (Fin n) :=
   (cycleGraph (2 * (n / 2))).map σ
 
@@ -230,7 +230,7 @@ pairing relation ($(x, y), (y, z) \in \mathcal R$ and $x \ne z$ imply $(x, z) \n
 if and only if it is a bipartite graph.
 
 Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to shape maps*,
-arXiv:0706.0760 (2007), Section 2 (after conditions (2.1)–(2.3)). -/
+arXiv:0706.0760v2 (2007), Section 2 (after conditions (2.1)–(2.3)). -/
 theorem isPairingRelation_iff_isBipartite (R : SimpleGraph Letter) :
     IsPairingRelation R ↔ R.IsBipartite := by
   classical
@@ -275,19 +275,19 @@ Jin, Qin and Reidys note this maximality for their pairing relations, there writ
 $\mathcal R^\dagger$.
 
 Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to shape maps*,
-arXiv:0706.0760 (2007), Section 2 (after equation (2.4)). -/
+arXiv:0706.0760v2 (2007), Section 2 (after equation (2.4)). -/
 theorem shape_isGreatest (R : SimpleGraph Letter) (H : SimpleGraph (Fin n))
     (v : Fin n → Letter) :
     IsGreatest {S : SimpleGraph (Fin n) | S ≤ H ∧ ∀ ⦃i k⦄, S.Adj i k → R.Adj (v i) (v k)}
       (shape R H v) :=
   ⟨⟨inf_le_left, fun _ _ h => h.2⟩, fun _ hS _ _ h => ⟨hS.1 h, hS.2 h⟩⟩
 
-/-- **Shapes of combinatory maps are bipartite.** For every pairing relation $\mathcal R$, every
-base graph $H$ on the positions and every sequence $v$, the shape $H_{\mathcal R}(v)$ is a
-bipartite graph.
+/-- **Shapes of combinatory maps of pairing relations are bipartite.** For every pairing relation
+$\mathcal R$, every base graph $H$ on the positions and every sequence $v$, the shape
+$H_{\mathcal R}(v)$ is a bipartite graph.
 
 Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to shape maps*,
-arXiv:0706.0760 (2007), Section 3, Lemma 1 (a). -/
+arXiv:0706.0760v2 (2007), Section 3, Lemma 1 (a). -/
 theorem isBipartite_shape {R : SimpleGraph Letter} (hR : IsPairingRelation R)
     (H : SimpleGraph (Fin n)) (v : Fin n → Letter) : (shape R H v).IsBipartite :=
   (Colorable.of_hom (Hom.comap v R) ((isPairingRelation_iff_isBipartite R).1 hR)).mono_left
@@ -314,7 +314,7 @@ $\mathcal R^\dagger$: some sequence $v$ has exactly these edges in its shape
 $H_{\mathcal R^\dagger}(v)$.
 
 Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to shape maps*,
-arXiv:0706.0760 (2007), Section 3, Lemma 1 (b), with induced subgraphs as defined there: those
+arXiv:0706.0760v2 (2007), Section 3, Lemma 1 (b), with induced subgraphs as defined there: those
 with edge set $\{\{i, j\} \in E_H \mid i, j \in M\}$ for a set $M$ of positions. -/
 theorem exists_shape_adj_iff_of_isBipartite_induce (H : SimpleGraph (Fin n)) (M : Set (Fin n))
     (hM : (H.induce M).IsBipartite) :
@@ -495,7 +495,7 @@ $\mathcal H$ is a shape of the combinatory map $\vartheta_{\mathcal H}$ of the p
 $\mathcal R^\dagger$: some sequence $v$ has $\mathcal H_{\mathcal R^\dagger}(v) = S$.
 
 Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to shape maps*,
-arXiv:0706.0760 (2007), Section 3, Lemma 1 (c). -/
+arXiv:0706.0760v2 (2007), Section 3, Lemma 1 (c). -/
 theorem exists_shape_eq_of_le_cycleBaseGraph (σ : Fin (2 * (n / 2)) ↪ Fin n)
     {S : SimpleGraph (Fin n)} (hS : S ≤ cycleBaseGraph σ) :
     ∃ v : Fin n → Letter, shape pairingDagger (cycleBaseGraph σ) v = S :=
@@ -696,9 +696,6 @@ private theorem daggerMatrix_pow_four : daggerMatrix ^ 4 + 1 = 3 • daggerMatri
 private theorem trace_daggerMatrix_pow_two : (daggerMatrix ^ 2).trace = 6 := by
   decide
 
-private theorem trace_daggerMatrix_pow_zero : (daggerMatrix ^ 0).trace = 4 := by
-  decide
-
 private theorem ncard_full_cycle (hm : Even m) (hm0 : m ≠ 0) :
     {w : Fin m → Letter | shape pairingDagger (cycleGraph m) w = cycleGraph m}.ncard =
       (daggerMatrix ^ m).trace := by
@@ -780,8 +777,8 @@ private theorem goldenRatio_goldenConj_odd_le (k : ℕ) :
 end LargePreimages
 
 open Real in
-/-- **Many shapes of the combinatory map on the cycle base graph have large preimages.** Let
-$n \ge 1$, let $\mu_\pm = (1 \pm \sqrt 5)/2$, let $m = 2 \lfloor n/2 \rfloor$ and let
+/-- **Combinatory maps of $\mathcal R^\dagger$ on cycles have many large preimages for $n \ge 1$.**
+Let $n \ge 1$, let $\mu_\pm = (1 \pm \sqrt 5)/2$, let $m = 2 \lfloor n/2 \rfloor$ and let
 $\mathcal H = C_m(\sigma)$ be the cycle base graph of an injection $\sigma$ of
 $\{0, \dots, m - 1\}$ into the positions. For the combinatory map $\vartheta_{\mathcal H}$ of the
 pairing relation $\mathcal R^\dagger$, the set of shapes $S$ with at least
@@ -789,7 +786,7 @@ $2(\mu_+^n + \mu_-^n)$ sequences in their preimage $\vartheta_{\mathcal H}^{-1}(
 $(\sqrt 2)^{n-1}$ elements.
 
 Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to shape maps*,
-arXiv:0706.0760 (2007), Section 3, Lemma 2, with $\mu_\pm$ as in (3.2). -/
+arXiv:0706.0760v2 (2007), Section 3, Lemma 2, with $\mu_\pm$ as in (3.2). -/
 theorem sqrt_two_pow_le_ncard_shapes_large_preimage (hn : 1 ≤ n)
     (σ : Fin (2 * (n / 2)) ↪ Fin n) :
     √2 ^ (n - 1) ≤ {S | 2 * (goldenRatio ^ n + goldenConj ^ n) ≤

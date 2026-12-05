@@ -24,6 +24,8 @@ type `α`, viewed as the weighted adjacency matrix of a digraph on `α`. For `n 
 `f : Fin n → α`, of `∏ j, A (f j) (f (j + 1))`, with the indices `j + 1` read modulo `n`. For the
 zero-one matrix of a relation `r` on `α`, it is the number of such cyclic sequences whose
 cyclically consecutive entries are related. This is the transfer-matrix method for closed walks.
+Stanley takes the edge weights in a commutative ring; the results here hold over every commutative
+semiring, which includes counting in `ℕ`.
 
 ## Main results
 
@@ -31,7 +33,7 @@ cyclically consecutive entries are related. This is the transfer-matrix method f
   intermediate vertices `f : Fin k → α` of the weights of the walks `a, f 0, …, f (k - 1), b`.
 * `Matrix.trace_pow_eq_sum_prod_cyclic`: for `n ≥ 1`,
   `trace (A ^ n) = ∑ f : Fin n → α, ∏ j, A (f j) (f (j + 1))`.
-* `Matrix.card_cyclic_rel_eq_trace_pow`: for a decidable relation `r` and `n ≥ 1`, the number of
+* `Matrix.card_cyclic_rel_eq_trace_pow`: for a relation `r` and `n ≥ 1`, the number of
   `f : Fin n → α` with `r (f j) (f (j + 1))` for every `j` is the trace of the `n`-th power of
   the zero-one matrix of `r`.
 
@@ -49,13 +51,18 @@ namespace Matrix
 
 variable {α R : Type*} [Fintype α] [DecidableEq α] [CommSemiring R]
 
-/-- **Entries of a matrix power as sums over walks.** Let $A$ be a square matrix over a commutative
-semiring, indexed by a finite type $\alpha$, let $k$ be a natural number and $a, b \in \alpha$.
-Then $(A^{k+1})_{ab}$ is the sum, over all sequences $f = (f_0, \dots, f_{k-1})$ of intermediate
-vertices, of the products $\prod_{i=0}^{k} A_{c_i c_{i+1}}$ of the entries of $A$ along the walk
+/-- **Entries of the matrix power $A^{k+1}$ as sums over walks.** Let $A$ be a square matrix over
+a commutative semiring, indexed by a finite type $\alpha$, let $k$ be a natural number and
+$a, b \in \alpha$. Then $(A^{k+1})_{ab}$ is the sum, over all sequences
+$f = (f_0, \dots, f_{k-1})$ of intermediate vertices, of the products
+$\prod_{i=0}^{k} A_{c_i c_{i+1}}$ of the entries of $A$ along the walk
 $c = (a, f_0, \dots, f_{k-1}, b)$:
 $$(A^{k+1})_{ab} = \sum_{f} A_{a f_0} A_{f_0 f_1} \cdots A_{f_{k-1} b},$$
 which is $A_{ab}$ for $k = 0$.
+
+Stanley states this for every power $A^n$, with $A^0 = I$, of the adjacency matrix of a finite
+digraph whose edge weights lie in a commutative ring: $(A^n)_{ij}$ is the total weight of the walks
+of length $n$ from $v_i$ to $v_j$.
 
 Source: R. P. Stanley, *Enumerative Combinatorics, Volume 1*, 2nd ed. (2012), Section 4.7.1,
 proof of Theorem 4.7.1. -/
@@ -74,11 +81,15 @@ theorem pow_succ_apply_eq_sum_prod_cons_snoc (A : Matrix α α R) (k : ℕ) (a b
     rw [Fin.consEquiv_apply, ← Fin.cons_snoc_eq_snoc_cons, Fin.prod_univ_succ (n := k + 1)]
     simp only [Fin.cons_zero, Fin.cons_succ]
 
-/-- **Trace of a matrix power as a sum over closed walks.** Let $A$ be a square matrix over a
-commutative semiring, indexed by a finite type $\alpha$, and let $n \ge 1$. Then
+/-- **Trace of a matrix power $A^n$, $n \ge 1$, as a sum over closed walks.** Let $A$ be a square
+matrix over a commutative semiring, indexed by a finite type $\alpha$, and let $n \ge 1$. Then
 $$\operatorname{tr}(A^n) = \sum_{f} \prod_{j=0}^{n-1} A_{f(j)\, f(j+1)},$$
 where $f$ runs over all sequences $f : \{0, \dots, n-1\} \to \alpha$ and the index $j + 1$ is read
 modulo $n$; each summand is the weight of the closed walk $f(0), f(1), \dots, f(n-1), f(0)$.
+
+Stanley states this for the adjacency matrix $A$ of a finite digraph $D$ whose edge weights lie in
+a commutative ring, as $C_D(n) = \operatorname{tr} A^n$ for the total weight $C_D(n)$ of the
+closed walks of length $n$.
 
 Source: R. P. Stanley, *Enumerative Combinatorics, Volume 1*, 2nd ed. (2012), Section 4.7.1,
 Theorem 4.7.1 and the proof of Corollary 4.7.3 ($C_D(n) = \operatorname{tr} A^n$). -/
@@ -92,11 +103,15 @@ theorem trace_pow_eq_sum_prod_cyclic (A : Matrix α α R) (n : ℕ) [NeZero n] :
   refine Finset.prod_congr rfl fun j _ => ?_
   simp only [Fin.consEquiv_apply, Fin.snoc_eq_cons_rotate, finRotate_apply]
 
-/-- **Cyclic sequences of related entries counted by a trace.** Let $r$ be a decidable relation on
-a finite type $\alpha$, let $M$ be its zero-one matrix, $M_{ab} = 1$ if $r(a, b)$ and $0$
-otherwise, and let $n \ge 1$. Then the number of sequences $f : \{0, \dots, n-1\} \to \alpha$ with
-$r(f(j), f(j+1))$ for every $j$, the index $j + 1$ read modulo $n$, is $\operatorname{tr}(M^n)$:
-the number of closed walks of length $n$ in the digraph of $r$.
+/-- **Cyclic sequences of length $n \ge 1$ with related consecutive entries counted by a trace.**
+Let $r$ be a relation on a finite type $\alpha$, let $M$ be its zero-one matrix, with natural
+number entries $M_{ab} = 1$ if $r(a, b)$ and $0$ otherwise, and let $n \ge 1$. Then the number of
+sequences $f : \{0, \dots, n-1\} \to \alpha$ with $r(f(j), f(j+1))$ for every $j$, the index
+$j + 1$ read modulo $n$, is $\operatorname{tr}(M^n)$: the number of closed walks of length $n$ in
+the digraph of $r$.
+
+Stanley takes the edge weights in a commutative ring such as $\mathbb C$, where the weight $1$ on
+every edge makes $C_D(n) = \operatorname{tr} A^n$ the number of closed walks of length $n$.
 
 Source: R. P. Stanley, *Enumerative Combinatorics, Volume 1*, 2nd ed. (2012), Section 4.7.1,
 Theorem 4.7.1 and the proof of Corollary 4.7.3, for the weight $1$ on every edge. -/
