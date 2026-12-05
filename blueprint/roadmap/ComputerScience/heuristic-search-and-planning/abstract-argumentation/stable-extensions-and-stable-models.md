@@ -26,16 +26,18 @@ Here the well-founded model is the least fixed point of $W_P(I)=\neg\,\mathrm{GU
 - [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
 - [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
 - [The grounded extension is the least complete extension](grounded-extension-is-the-least-complete-extension.md)
+- [Stable models of disjunctive programs with function symbols](../../databases/datalog/answer-set-programming/answer-set-programs-with-function-symbols/stable-models-of-disjunctive-programs.md)
 
 ## Proof depends on
 
 - [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
 - [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
 - [The grounded extension is the least complete extension](grounded-extension-is-the-least-complete-extension.md)
+- [Stable models of disjunctive programs with function symbols](../../databases/datalog/answer-set-programming/answer-set-programs-with-function-symbols/stable-models-of-disjunctive-programs.md)
 
 ## Expansion
 
-Part 1 follows in the source from Lemma 14 (characterization of stable extensions, on the local preferred-extension page) by taking E to be the arguments whose supports lie in not-C_M. Part 2 is proved in the source's Appendix B and part 3 from the undecidability of computed answers of definite programs (Lemma 51, citing Lloyd's Theorem 9.6). The graph defines stable models only for finite ground programs ([stable models](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/is-stable-model.md), [reduct](../../../TheoryOfComputation/np-completeness/satisfiability/stable-model-existence/reduct.md)); those pages are related, not prerequisites. A good expansion adds a page for stable models of first-order normal programs over their Herbrand interpretations and lists it as a statement prerequisite, adds pages for the well-founded model and unfounded sets, and adds pages for Clark's completion and Fitting's model as they apply to Dung's finite-failure framework (the [logic-programs folder](../../../Logic/propositional-logic/logic-programs/README.md) already has a [Clark completion page](../../../Logic/propositional-logic/logic-programs/clark-completion-of-a-normal-program.md) for finite ground normal programs), so that the last remark can become a statement.
+Part 1 follows in the source from Lemma 14 (characterization of stable extensions, on the local preferred-extension page) by taking E to be the arguments whose supports lie in not-C_M. Part 2 is proved in the source's Appendix B and part 3 from the undecidability of computed answers of definite programs (Lemma 51, citing Lloyd's Theorem 9.6). The stable-model prerequisite covers function symbols: the ground program can be infinite, but the reduct of a normal program still has a least Herbrand model. The finite ground examples above are special cases. A good expansion adds pages for the well-founded model and unfounded sets, and for Clark's completion and Fitting's model as they apply to Dung's finite-failure framework (the existing [Clark completion page](../../../Logic/propositional-logic/logic-programs/clark-completion-of-a-normal-program.md) treats finite ground normal programs).
 
 ## Sources
 
