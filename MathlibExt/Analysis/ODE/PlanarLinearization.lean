@@ -35,11 +35,14 @@ Two facts about a vector field `F : ℝ × ℝ → ℝ × ℝ` (sup norm) linear
 
 ## Implementation notes
 
-The second fact is
+The second fact is a short corollary of two results of the library: Lyapunov's indirect method
 `MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`, stated for
-`Fin 2 → ℝ`, carried to `ℝ × ℝ` along `ContinuousLinearEquiv.finTwoArrow`, which preserves the sup
-norms. Local exponential stability is relative to forward solutions on
-`[0, ∞)` (`MathlibExt.Analysis.ODE.IsLocallyExponentiallyStable`).
+`Fin 2 → ℝ`, and the change of coordinates
+`MathlibExt.Analysis.ODE.IsLocallyExponentiallyStable.of_continuousLinearEquiv`, applied to
+`ContinuousLinearEquiv.finTwoArrow`. What it adds is the interface on `ℝ × ℝ`: the derivative is
+given by its action on `(u, v)` and the linearization by the matrix `!![a, b; c, d]`, whose
+coordinate form the proof computes. Local exponential stability is relative to forward solutions
+on `[0, ∞)` (`MathlibExt.Analysis.ODE.IsLocallyExponentiallyStable`).
 -/
 
 @[expose] public section
@@ -88,16 +91,6 @@ theorem hasEigenvalue_iff_of_apply {L : ℝ × ℝ →L[ℝ] ℝ × ℝ} {a k b 
       rw [hL, h]
       ext <;> simp
 
--- The map `(Fin 2 → ℝ) → ℝ × ℝ`, `v ↦ (v 0, v 1)`, preserves the sup norms.
-private theorem norm_finTwoArrow_symm (w : ℝ × ℝ) :
-    ‖(ContinuousLinearEquiv.finTwoArrow ℝ ℝ).symm w‖ = ‖w‖ := by
-  rw [ContinuousLinearEquiv.finTwoArrow_symm_apply, Prod.norm_def]
-  apply le_antisymm
-  · refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i => ?_
-    fin_cases i <;> simp
-  · exact max_le (by simpa using norm_le_pi_norm ![w.1, w.2] 0)
-      (by simpa using norm_le_pi_norm ![w.1, w.2] 1)
-
 /-- **Lyapunov's indirect method on `ℝ × ℝ`.** Let `F : ℝ × ℝ → ℝ × ℝ` vanish at `z₀` and have at
 `z₀` the derivative `L`, with `L (u, v) = (a u + b v, c u + d v)` for all `u, v`. If the matrix
 `!![a, b; c, d]` is Hurwitz (every complex eigenvalue has negative real part), then `z₀` is locally
@@ -111,34 +104,24 @@ The source's version: for `F` continuously differentiable near `z₀` with a Hur
 Prentice Hall (2002), §4.3, Theorem 4.7).
 
 Source: derived here from
-`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt` on `Fin 2 → ℝ`. -/
+`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt` on `Fin 2 → ℝ`,
+carried to `ℝ × ℝ` along `ContinuousLinearEquiv.finTwoArrow` by
+`MathlibExt.Analysis.ODE.IsLocallyExponentiallyStable.of_continuousLinearEquiv`. -/
 theorem isLocallyExponentiallyStable_of_hasFDerivAt {F : ℝ × ℝ → ℝ × ℝ} {z₀ : ℝ × ℝ}
     {L : ℝ × ℝ →L[ℝ] ℝ × ℝ} {a b c d : ℝ} (hF : F z₀ = 0) (hL : HasFDerivAt F L z₀)
     (hLapp : ∀ u v, L (u, v) = (a * u + b * v, c * u + d * v))
     (hH : (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) ℝ).IsHurwitz) :
     IsLocallyExponentiallyStable F z₀ := by
   set e := ContinuousLinearEquiv.finTwoArrow ℝ ℝ
-  set G : (Fin 2 → ℝ) → Fin 2 → ℝ := fun w => e.symm (F (e w)) with hGdef
-  have hG0 : G (e.symm z₀) = 0 := by simp [hGdef, hF]
-  have hGL : HasFDerivAt G (LinearMap.toContinuousLinearMap (Matrix.toLin' !![a, b; c, d]))
-      (e.symm z₀) := by
+  refine IsLocallyExponentiallyStable.of_continuousLinearEquiv e ?_
+  have hG0 : (fun w => e.symm (F (e w))) (e.symm z₀) = 0 := by simp [hF]
+  have hGL : HasFDerivAt (fun w => e.symm (F (e w)))
+      (LinearMap.toContinuousLinearMap (Matrix.toLin' !![a, b; c, d])) (e.symm z₀) := by
     have hL' : HasFDerivAt F L (e (e.symm z₀)) := by rwa [e.apply_symm_apply]
     have h1 := hL'.comp (e.symm z₀) e.hasFDerivAt
     have h2 := (e.symm : ℝ × ℝ →L[ℝ] Fin 2 → ℝ).hasFDerivAt.comp (e.symm z₀) h1
     refine h2.congr_fderiv (ContinuousLinearMap.ext fun w => funext fun i => ?_)
     fin_cases i <;> simp [e, hLapp, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  obtain ⟨δ, C, α, hδ, hC, hα, hdec⟩ :=
-    MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt hG0 hGL hH
-  refine ⟨δ, C, α, hδ, hC, hα, fun x hx hx0 t ht => ?_⟩
-  have hn : ∀ s, ‖e.symm (x s) - e.symm z₀‖ = ‖x s - z₀‖ := fun s => by
-    rw [← map_sub, norm_finTwoArrow_symm]
-  have hxG : ∀ s, 0 ≤ s → HasDerivAt (fun s => e.symm (x s)) (G (e.symm (x s))) s := by
-    intro s hs
-    have := (e.symm : ℝ × ℝ →L[ℝ] Fin 2 → ℝ).hasFDerivAt.comp_hasDerivAt s (hx s hs)
-    have hGx : G (e.symm (x s)) = e.symm (F (x s)) := by simp [hGdef]
-    rw [hGx]
-    exact this
-  have := hdec (fun s => e.symm (x s)) hxG (by rw [hn]; exact hx0) t ht
-  rwa [hn, hn] at this
+  exact MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt hG0 hGL hH
 
 end MathlibExt.Analysis.ODE.PlanarLinearization
