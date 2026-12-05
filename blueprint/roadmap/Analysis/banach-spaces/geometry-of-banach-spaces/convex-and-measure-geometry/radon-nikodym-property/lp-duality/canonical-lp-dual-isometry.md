@@ -1,10 +1,10 @@
 # The canonical Bochner dual map is isometric
 
-For a real or complex Banach \(E\) and finite positive \(\mu\), the canonical Bochner pairing map \(J_{p}\):\(L^q(\mu;E^{*})\) → \(L^p(\mu;E)\)* is a linear isometry for 1 ≤ \(p\) < ∞, where \(q\) is conjugate to \(p\).
+Let \(E\) be a real or complex Banach space and \(\mu\) a finite positive measure. For \(1\le p<\infty\) and conjugate \(q\), the Bochner evaluation pairing \(J_p:L^q(\mu;E^*)\to(L^p(\mu;E))^*\) is a linear isometry, without an RNP hypothesis.
 
 ## Proof outline
 
-\(H\)ölder gives one norm inequality; the simple norming test gives the other.
+Hölder gives one norm inequality; the simple norming test gives the other.
 
 ## Depends on
 
@@ -17,4 +17,4 @@ For a real or complex Banach \(E\) and finite positive \(\mu\), the canonical Bo
 
 ## Sources
 
-- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Remark 2.15; finite-measure canonical pairing
+- B. Cengiz, [*The Dual of the Bochner Space $L^p(\mu,E)$ for Arbitrary $\mu$*](https://journals.tubitak.gov.tr/math/vol22/iss3/8/), Turkish J. Math. 22 (1998), 343–348, pp. 343–344, opening finite-measure duality result and its evaluation pairing.

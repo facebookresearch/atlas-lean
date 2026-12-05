@@ -1,6 +1,6 @@
 # The vector measure defined by a Bochner density
 
-For Banach \(E\) and positive \(\mu\), an integrable \(f\):\(\Omega\)→\(E\) defines \(m_{f}(A)\)=\(\int_{A}\) \(f\) \(d\)μ for measurable A and zero otherwise. The totalized construction gives the zero measure when \(f\) is not integrable.
+Let \(\mu\) be a measure and \(E\) a real normed space, not necessarily complete. For any \(f:\Omega\to E\), its density vector measure \(m_f\) sends each measurable \(A\) to \(\int_A f\,d\mu\) if \(f\) is integrable. It is zero on nonmeasurable sets, and is the zero vector measure if \(f\) is not integrable. The Bochner integral itself is defined to be zero when \(E\) is incomplete.
 
 ## Sources
 

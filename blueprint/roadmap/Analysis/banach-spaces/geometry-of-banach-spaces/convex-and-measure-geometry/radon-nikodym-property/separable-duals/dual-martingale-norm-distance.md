@@ -4,7 +4,7 @@ For a uniformly bounded martingale in a norm-separable dual \(X^{*}\), let \(F\)
 
 ## Proof outline
 
-Apply the existing scalar UI martingale representation to each evaluation on a countable norming predual set. Commutation of set integration with evaluations and conditional-expectation uniqueness give \(M_{n}\)=\(E(F|A_{n})\) almost everywhere. Conditional Jensen gives the norm-distance inequality. Scalar upward convergence on a countable norm-dense set of dual vectors then gives norm convergence.
+Apply the scalar uniformly integrable martingale representation theorem to each evaluation on a countable norming predual set. Commutation of set integration with evaluations and conditional-expectation uniqueness give \(M_{n}\)=\(E(F|A_{n})\) almost everywhere. Conditional Jensen gives the norm-distance inequality. Scalar upward convergence on a countable norm-dense set of dual vectors then gives norm convergence.
 
 ## Depends on
 
@@ -23,4 +23,4 @@ Apply the existing scalar UI martingale representation to each evaluation on a c
 
 ## Sources
 
-- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Corollary2.11 norm convergence argument
+- G. Pisier, Martingales in Banach Spaces (in connection with Type and Cotype), IHP course 2–8 February 2011, fixed lecture version 9 February 2011. [Source edition](https://webusers.imj-prg.fr/~gilles.pisier/ihp-pisier.pdf). Corollary 2.11 norm convergence argument

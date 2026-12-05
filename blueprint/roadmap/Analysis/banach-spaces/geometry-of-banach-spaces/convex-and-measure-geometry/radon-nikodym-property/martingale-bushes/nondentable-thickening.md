@@ -1,10 +1,10 @@
 # Thickening turns closed convex decompositions into finite exact ones
 
-If bounded nonempty \(D\) satisfies \(x\)∈closedConv(\(D\) minus \(B(x,\varepsilon)\)) for every \(x\)∈\(D\), then \(D\)-tilde=\(D\)+\(B(0,\varepsilon/2)\) satisfies \(x\)∈\(\operatorname{co}\)(\(D\)-tilde minus \(B(x,\varepsilon/2)\)) for every \(x\)∈\(D\)-tilde.
+Let \(D\) be bounded and nonempty, and suppose every \(x\in D\) belongs to the closed convex hull of \(D\setminus B(x,\varepsilon)\). Then each \(x\in\widetilde D=D+B(0,\varepsilon/2)\) belongs to the convex hull (without taking the closure) of \(\widetilde D\setminus B(x,\varepsilon/2)\).
 
 ## Proof outline
 
-Write \(x\)=x0+\(y\) with x0 in \(D\) and \(\lVert y\rVert\)<\(\varepsilon\)/2. Approximate x0 by a finite barycenter \(b\) of points at distance at least \(\varepsilon\) from x0, and set \(z\)=x0-\(b\). Choose \(\lVert z\rVert\)<min(\(\varepsilon\)/2,\(\varepsilon\)/2-\(\lVert y\rVert\)). Adding \(z\)+\(y\) to each child puts it in \(D\)+\(B(0,\varepsilon/2)\), makes its barycenter exactly \(x\), and leaves each child at distance greater than \(\varepsilon\)/2 from \(x\).
+Write \(x=x_0+y\) with \(x_0\in D\) and \(\lVert y\rVert<\varepsilon/2\). Approximate \(x_0\) by a finite barycenter \(b\) of points at distance at least \(\varepsilon\) from \(x_0\). Choose the approximation so that \(z=x_0-b\) has norm less than \(\min(\varepsilon/2,\varepsilon/2-\lVert y\rVert)\). Translating each child by \(z+y\) puts it in \(\widetilde D\), makes the barycenter exactly \(x\), and puts every child at distance greater than \(\varepsilon/2\) from \(x\).
 
 ## Depends on
 
