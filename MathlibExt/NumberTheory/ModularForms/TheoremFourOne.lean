@@ -113,9 +113,12 @@ irreducible. The hypotheses and conclusion are those of the cuspidal half of
 needed).
 
 This is conditional on explicit hypotheses for the inputs that are not in Lean: Deligne's Théorème
-6.1 (`Deligne61`), the Chebotarev density theorem (`ChebotarevDensity`) and the integral structure
-on the modular forms of weight one on `Γ₁(N)` of (2.7.1)–(2.7.2)
-(`ModularForm.HasIntegralStructureGamma1`). The integral model of §2.7 with its conjugates comes
+6.1 (`Deligne61`), the Chebotarev density theorem (`ChebotarevDensity`) and an integral structure
+on the modular forms of weight one on every `Γ₁(N)` (`ModularForm.HasIntegralStructureGamma1`).
+Proposition 2.7 of Deligne–Serre (p. 512) gives the lattice and its base change, (2.7.1)–(2.7.2),
+for cusp forms only; the complex spanning that `ModularForm.HasIntegralStructureGamma1` also asks
+for all modular forms is an additional hypothesis, not part of (2.7.1)–(2.7.2). The integral model
+of §2.7 with its conjugates comes
 from that structure (`IntegralModelWeightOne.integralModelWeightOne_of_hasIntegralStructure`),
 Rankin's bound is proved (`RankinBoundNebentypus.rankin511`), and the sets `X_η` of §5 are obtained
 from it (`xEta_of_rankin`); the class field theory of §8.7 is replaced by Chebotarev density
