@@ -14,8 +14,10 @@ import DomainsTest.Economics.HiddenAction
 Run `lake build DomainsTest.Economics.HiddenAction`, then
 `lake env lean docs/teaching/examples/ContractTheoryCapstone.lean` from the repository root.
 `false` is low effort, `true` is high effort, and `bonus b` pays zero on failure.
-Each result below specializes a theorem about that very project. No local model or rule for
-resolving ties is substituted for its definitions.
+The numerical examples use this project and its definitions of best response and selection.
+The final example instead considers any hidden-action model with finitely many outcomes. If two
+actions have the same outcome law and cost, then at any wage either both are best responses or
+neither is. The same equivalence holds for principal-favorable selection.
 -/
 
 open DomainsTest.Economics.HiddenAction

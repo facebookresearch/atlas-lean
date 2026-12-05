@@ -6,7 +6,7 @@ A wage can depend on a project's outcome without revealing how hard anyone worke
 
 Research-only material is collected in the sibling page [Contract theory frontier](contract-theory-frontier.md). Nothing on that page is a course theorem.
 
-The one-import capstone client is [`examples/ContractTheoryCapstone.lean`](examples/ContractTheoryCapstone.lean). It imports `DomainsTest.Economics.HiddenAction` and specializes its theorems. It defines no local model and no local tie rule. The separate [additional exercise client](examples/ContractTheoryExtensions.lean) checks eleven solutions, including the fair-coin implementation threshold and a counterexample showing why one equal-cost rival does not settle weak implementation.
+The one-import capstone client is [`examples/ContractTheoryCapstone.lean`](examples/ContractTheoryCapstone.lean). It imports `DomainsTest.Economics.HiddenAction` to check the project's bonus thresholds and profits. Its last example proves a separate fact for any hidden-action model with finitely many outcomes: actions with identical laws and costs have equivalent best-response and principal-favorable selection conditions. The client defines no substitute model or tie rule. The separate [additional exercise client](examples/ContractTheoryExtensions.lean) checks eleven solutions, including the fair-coin implementation threshold and a counterexample showing why one equal-cost rival does not settle weak implementation.
 
 **Grading.** Each numbered weekly exercise is worth 5 points: 2 for setting up the model or inequality, 2 for the calculation, proof or counterexample, and 1 for interpreting the result under the stated assumptions. For the capstone, a correct profit without the action-selection condition misses the interpretation point. The two research-seminar exercises use their own 10-point scales.
 
@@ -706,7 +706,7 @@ Solutions: [`AdditiveContracts.lean`](../../DomainsTest/Economics/AdditiveContra
 - The list has at most n + 1 entries.
 
 The maximum candidate score is at least the principal’s profit at any share in [0,1] paired with any weak best response:
-- Between consecutive candidates the threshold bundle does not change.
+- For the proof, put 0 and the distinct feasible thresholds in increasing order. From each such value up to (but not including) the next, the threshold bundle is constant; it is also constant from the last value through 1. The implementation need not sort: it scores candidates in item order after the initial 0.
 - On an interval with fixed bundle S, profit is (1 − α)f(S). It decreases as α increases if f(S) > 0 and stays zero if f(S) = 0.
 - Hence it is maximized at a candidate.
 
