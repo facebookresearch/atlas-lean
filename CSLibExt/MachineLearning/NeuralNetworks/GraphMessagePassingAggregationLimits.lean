@@ -37,7 +37,8 @@ functions; no finite multilayer perceptron result is claimed.
 
 ## Main results
 
-- `SameDistribution`: distributional equality of two multisets; needs no hypotheses.
+- `SameDistribution`: `X₁` is empty iff `X₂` is empty, and `X₂.card` copies of
+  `X₁` equal `X₁.card` copies of `X₂`; needs no hypotheses.
 - `sameDistribution_iff_count_div`: distributional equality unfolds to equal
   normalized counts, under `DecidableEq X`.
 - `sameDistribution_nsmul`: scaling a multiset by `k` preserves its distribution,
@@ -60,14 +61,15 @@ functions; no finite multilayer perceptron result is claimed.
   and `Module ℝ E`.
 - `reluSumAgg_eq_vecRelu_sum`: ReLU-sum commutes with sums whose members are
   nonnegative multiples of one vector, over `AddCommMonoid E` with `Module ℝ E`.
-- `exists_ne_multisets_reluSumAgg_eq`: in every natural dimension, dimension
-  zero included, distinct strictly positive multisets confused by every
-  ReLU-sum map; needs no hypotheses.
-- `exists_wlDistinguishesAt_reluSumLayer_graphEmbedding_eq`: in every natural
-  dimension, dimension zero included, 1-WL-distinguished 6-vertex graphs with
-  equal depth-1 one-layer ReLU-sum embeddings for all widths, maps, combines,
-  tails, and readouts; needs no hypotheses, and concludes the WL distinguishing
-  at round 1.
+- `exists_ne_multisets_reluSumAgg_eq`: for every finite input dimension,
+  dimension zero included, one pair of distinct strictly positive multisets
+  collides under every finite output width and every bias-free linear map
+  followed by coordinatewise ReLU and sum; needs no hypotheses.
+- `exists_wlDistinguishesAt_reluSumLayer_graphEmbedding_eq`: for every finite
+  input dimension, dimension zero included, one 1-WL-distinguished 6-vertex
+  graph pair with fixed raw initial feature maps has equal depth-1 embeddings
+  for every finite output width, bias-free linear map, combine, tail, and
+  readout; needs no hypotheses, and concludes the WL distinguishing at round 1.
 - `meanAgg_eq_of_sameDistribution`: mean aggregation agrees on same-distribution
   pairs, under `AddCommMonoid E`, `Module ℝ E`, and `SameDistribution X₁ X₂`.
 - `exists_meanAgg_eq_iff_sameDistribution`: over a countable type, some real encoder
@@ -79,9 +81,10 @@ functions; no finite multilayer perceptron result is claimed.
   no hypotheses.
 - `isDistributionInvariant_meanLayer`: mean layers are distribution invariant, under
   `AddCommMonoid E` and `Module ℝ E`.
-- `IsCommonDistributionEquitable`: common colorings with equal vertex multisets,
-  matching initials, and same-distribution neighborhoods; needs `Fintype` vertex
-  types and `DecidableRel` adjacency on both graphs.
+- `IsCommonDistributionEquitable`: common colorings with equal multisets of
+  vertex colors, plus matching initials and same-distribution neighborhoods
+  for vertex pairs of equal color only; needs `Fintype` vertex types and
+  `DecidableRel` adjacency on both graphs.
 - `graphEmbedding_eq_of_isCommonDistributionEquitable`: equal embeddings under
   below-depth per-layer distribution invariance and a common
   distribution-equitable pair, with shared layers, encoder, depth, and readout,
@@ -102,14 +105,15 @@ functions; no finite multilayer perceptron result is claimed.
   algebraic hypotheses.
 - `IsSupportInvariant.isDistributionInvariant`: support invariance implies
   distribution invariance, under `IsSupportInvariant layer`.
-- `IsCommonSupportEquitable`: common colorings with equal vertex multisets, matching
-  initials, and same-support neighborhoods; needs `Fintype` vertex types and
+- `IsCommonSupportEquitable`: common colorings with equal multisets of
+  vertex colors, plus matching initials and same-support neighborhoods for
+  vertex pairs of equal color only; needs `Fintype` vertex types and
   `DecidableRel` adjacency on both graphs.
 - `graphEmbedding_eq_of_isCommonSupportEquitable`: equal embeddings under
   below-depth per-layer support invariance and a common support-equitable pair,
   with shared layers, encoder, depth, and readout, over finite vertex types with
   decidable adjacency.
-- `exists_mean_separates_isSupportInvariant_graphEmbedding_eq`: 4-vertex graphs
+- `exists_distributionInvariant_separates_isSupportInvariant_graphEmbedding_eq`: 4-vertex graphs
   distinguished by 1-WL at every positive depth, separated by some
   distribution-invariant depth-1 network yet confused by every support-invariant
   network at every depth.
@@ -126,13 +130,18 @@ universe u
 variable {V : Type*} [Fintype V]
 variable {W : Type*} [Fintype W]
 
-/-- Two multisets have the same distribution when they are jointly empty or nonempty
-and their multiplicity scalings agree. Needs no hypotheses. -/
+/-- Two multisets have the same distribution when `X₁` is empty iff `X₂` is empty,
+and taking `X₂.card` copies of `X₁` equals taking `X₁.card` copies of `X₂`. This
+cross multiplication is not an integer-multiple requirement between `X₁` and `X₂`;
+the empty-iff is necessary since cross multiplication alone holds whenever either
+multiset is empty. Needs no hypotheses. -/
 def SameDistribution {X : Type*} (X₁ X₂ : Multiset X) : Prop :=
   (X₁ = 0 ↔ X₂ = 0) ∧ X₂.card • X₁ = X₁.card • X₂
 
 /-- Under decidable equality, same distribution holds iff every element has equal
-normalized counts in both multisets. Hypothesis: `DecidableEq X`. -/
+normalized counts in both multisets; the empty multiset has normalized count zero
+at every feature by the rational division-by-zero convention. Hypothesis:
+`DecidableEq X`. -/
 theorem sameDistribution_iff_count_div {X : Type*} [DecidableEq X] (X₁ X₂ : Multiset X) :
     SameDistribution X₁ X₂ ↔
       ∀ x : X, (X₁.count x : ℚ) / (X₁.card : ℚ) = (X₂.count x : ℚ) / (X₂.card : ℚ) := by
@@ -259,7 +268,8 @@ noncomputable def meanAgg {X E : Type*} [AddCommMonoid E] [Module ℝ E]
 
 /-- Coordinatewise max aggregation: the supremum over members of each coordinate.
 Defined for every encoder, multiset, and coordinate with no hypotheses. On the empty
-multiset the value is zero, the supremum of the empty set of reals. -/
+multiset the value is zero by Lean's totalization convention, not an order-theoretic
+least upper bound of the empty subset of reals. -/
 noncomputable def vecMax {X ι : Type*} (f : X → ι → ℝ) (M : Multiset X) (i : ι) : ℝ :=
   sSup ((fun x => f x i) '' {x | x ∈ M})
 
@@ -288,8 +298,8 @@ theorem vecMax_isGreatest {X ι : Type*} (f : X → ι → ℝ) {M : Multiset X}
       rw [heq]
       exact ih.insert a
 
-/-- Coordinatewise rectified linear unit. Defined for every vector and coordinate
-with no hypotheses. -/
+/-- Coordinatewise rectified linear unit: the pointwise max of the coordinate and
+zero. Defined for every vector and coordinate with no hypotheses. -/
 noncomputable def vecRelu {ι : Type*} (v : ι → ℝ) (i : ι) : ℝ :=
   max (v i) 0
 
@@ -391,11 +401,13 @@ theorem reluSumAgg_eq_vecRelu_sum {E ι : Type*} [AddCommMonoid E] [Module ℝ E
     rw [Multiset.map_cons, Multiset.sum_cons, ih_eq, hWy, hWs, hWsum]
     rw [hvec1, hvec2, hvec12, ← add_smul]
 
-/-- Some two distinct multisets of strictly positive vectors
-are confused by every ReLU-sum map. The theorem takes an arbitrary natural
-dimension and no hypotheses. The distinctness, the strict positivity in every
-coordinate, and the confusion by every ReLU-sum map are all part of the
-conclusion. -/
+/-- For every finite input dimension `d`, zero included, one pair of distinct
+multisets of coordinatewise strictly positive vectors is confused by every finite
+output width `n`, zero included, and every bias-free real linear map from real
+`d`-vectors to real `n`-vectors, followed by coordinatewise ReLU and sum. The
+dimension `d` is a parameter and there are no hypotheses; the pair, its
+distinctness, the strict positivity in every coordinate, and the confusion by
+every width and map are all part of the conclusion. -/
 theorem exists_ne_multisets_reluSumAgg_eq (d : ℕ) :
     ∃ X₁ X₂ : Multiset (Fin d → ℝ),
       X₁ ≠ X₂ ∧
@@ -460,14 +472,16 @@ private instance : DecidableRel reluH6.Adj := fun v w => by
   change Decidable ((v = 0 ∧ w = 3) ∨ (v = 3 ∧ w = 0))
   infer_instance
 
-/-- Some two 6-vertex graphs distinguished by 1-WL at round 1 receive equal embeddings
-from every one-layer ReLU-sum network at depth 1 with any readout. The theorem
-takes an arbitrary natural dimension and no hypotheses. The WL distinguishing
-at round 1 and the quantification over all widths, bias-free linear maps,
-idealized combines, tails, and readouts are part of the conclusion. Raw inputs
-and aggregated messages are finite real vectors, but the hidden feature `H₁`
-may be any type in universe zero (`Bool` specializes); the readout codomain is
-arbitrary and there is no pre-encoder in this depth-one result. -/
+/-- For every finite input dimension `d`, zero included, the same pair of 6-vertex
+graphs with fixed raw initial feature maps, 1-WL-distinguished at round 1, receives
+equal embeddings at depth 1 for every finite output width `n`, zero included, every
+bias-free real linear map, every idealized combine, every tail, and every readout.
+The theorem takes the dimension `d` and no hypotheses; the graph pair, the initial
+maps, the round-1 WL distinguishing, and the universal width, map, combine, tail,
+and readout are all part of the conclusion. Raw inputs and aggregated messages are
+finite real vectors, but the hidden feature `H₁` may be any type in universe zero
+(`Bool` specializes); the readout codomain is arbitrary and there is no pre-encoder
+in this depth-one result. -/
 theorem exists_wlDistinguishesAt_reluSumLayer_graphEmbedding_eq (d : ℕ) :
     ∃ (G H : SimpleGraph (Fin 6)) (_ : DecidableRel G.Adj) (_ : DecidableRel H.Adj)
       (initialG initialH : Fin 6 → Fin d → ℝ),
@@ -897,10 +911,13 @@ theorem isDistributionInvariant_meanLayer {F E H : Type u} [AddCommMonoid E] [Mo
   intro X₁ X₂ h
   exact meanAgg_eq_of_sameDistribution f h
 
-/-- A common distribution-equitable pair of colorings has equal vertex color
-multisets, matching initial colors, and same-distribution neighbor colors across
-the two graphs. Needs finite vertex types (`Fintype V`, `Fintype W`) and decidable
-adjacency (`DecidableRel G.Adj`, `DecidableRel H.Adj`). -/
+/-- A common distribution-equitable pair of colorings equates the whole vertex-color
+multisets of the two graphs unconditionally, and compares vertices conditionally:
+for each vertex of `G` and vertex of `H` with equal coloring values, their initial
+colors agree and their multisets of neighbor colors have the same distribution. No
+such pairwise assertion is made for vertices of unequal colors. Needs finite vertex
+types (`Fintype V`, `Fintype W`) and decidable adjacency (`DecidableRel G.Adj`,
+`DecidableRel H.Adj`). -/
 def IsCommonDistributionEquitable {C : Type*}
     (G : SimpleGraph V) [DecidableRel G.Adj] (H : SimpleGraph W) [DecidableRel H.Adj]
     (initialG : V → C) (initialH : W → C) {α : Type*} (cG : V → α) (cH : W → α) : Prop :=
@@ -1626,10 +1643,13 @@ theorem IsSupportInvariant.isDistributionInvariant {F H : Type u} {layer : Layer
   intro X₁ X₂ hd
   exact h X₁ X₂ hd.sameSupport
 
-/-- A common support-equitable pair of colorings has equal vertex color multisets,
-matching initial colors, and same-support neighbor colors across the two graphs.
-Needs finite vertex types (`Fintype V`, `Fintype W`) and decidable adjacency
-(`DecidableRel G.Adj`, `DecidableRel H.Adj`). -/
+/-- A common support-equitable pair of colorings equates the whole vertex-color
+multisets of the two graphs unconditionally, and compares vertices conditionally:
+for each vertex of `G` and vertex of `H` with equal coloring values, their initial
+colors agree and their multisets of neighbor colors have the same support. No such
+pairwise assertion is made for vertices of unequal colors. Needs finite vertex types
+(`Fintype V`, `Fintype W`) and decidable adjacency (`DecidableRel G.Adj`,
+`DecidableRel H.Adj`). -/
 def IsCommonSupportEquitable {C : Type*}
     (G : SimpleGraph V) [DecidableRel G.Adj] (H : SimpleGraph W) [DecidableRel H.Adj]
     (initialG : V → C) (initialH : W → C) {α : Type*} (cG : V → α) (cH : W → α) : Prop :=
@@ -1874,7 +1894,7 @@ support-invariant network at every depth. The theorem takes no hypotheses. The W
 distinguishing at all depths `1 ≤ depth`, the separating distribution-invariant
 witness at depth 1, and the confusion by every support-invariant network at every
 depth are part of the conclusion. -/
-theorem exists_mean_separates_isSupportInvariant_graphEmbedding_eq :
+theorem exists_distributionInvariant_separates_isSupportInvariant_graphEmbedding_eq :
     ∃ (G H : SimpleGraph (Fin 4)) (_ : DecidableRel G.Adj) (_ : DecidableRel H.Adj)
       (initialG initialH : Fin 4 → ℕ),
       (∀ depth : ℕ, 1 ≤ depth → wlDistinguishesAt G H initialG initialH depth) ∧
