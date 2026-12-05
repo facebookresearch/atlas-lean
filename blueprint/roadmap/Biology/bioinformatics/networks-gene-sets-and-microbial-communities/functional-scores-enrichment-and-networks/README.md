@@ -60,3 +60,5 @@ Scores that predict the effect of sequence changes or rank genes, guides and dru
 - [Null Proximity Std eq zero iff](null-proximity-std-eq-zero-iff.md)
 - [Proximity ZScore univ eq none](proximity-zscore-univ-eq-none.md)
 - [Not is Proximal univ](not-is-proximal-univ.md)
+- [Eligibility and minimality of the gene score](gene-score-spec.md)
+- [Single-subfamily case and bounds of the functional impact score](functional-impact-score-spec.md)
