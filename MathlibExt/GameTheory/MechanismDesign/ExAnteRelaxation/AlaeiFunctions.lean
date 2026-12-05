@@ -44,12 +44,14 @@ its derivative formula is `AnonymousPricingConstant.RDeriv`; this file uses thos
 their results directly. In the names of the lemmas below, `alaeiV` and `alaeiDeriv` refer to the
 source's `V` and `V'`, that is, to `R` and `RDeriv`. `alaeiQ` is different: it is the Lebesgue
 integral of `alaeiDensity v = -RDeriv v / v` over `(p, ∞)`, which equals the series
-`AnonymousPricingConstant.Q p` only for `p > 1` (`alaeiQ_eq_Q`).
+`AnonymousPricingConstant.Q p` for `p > 1` (`alaeiQ_eq_Q`). They are different functions: at
+`p = 1` the series is `-π²/12` and the integral is `0`. Agreement is not limited to `p > 1`; both
+are `0` at `p = 0`, for instance.
 
 All functions here are total functions of a real argument: the logarithm of a nonzero real `x` is
-`log |x|`, `log 0 = 0`, `x / 0 = 0`, and the integral of a non-integrable function is `0`. They
-agree with the source's functions only for `p > 1`, and the results below carry that
-hypothesis. In particular the source's `Q(1) = ∞` is a limit (`tendsto_alaeiQ_nhdsGT_one`); the
+`log |x|`, `log 0 = 0`, `x / 0 = 0`, and the integral of a non-integrable function is `0`. The
+pricing formulas agree with the paper on `p > 1`. The source's `Q(1) = ∞` is a right-hand limit
+(`tendsto_alaeiQ_nhdsGT_one`), not the assigned endpoint value. The
 density is not integrable on `(p, ∞)` for `p ≤ 1` (`not_integrableOn_alaeiDensity`), so
 `alaeiQ p = 0` there (`alaeiQ_of_le_one`) by convention, not as a capacity.
 
@@ -279,7 +281,13 @@ theorem alaeiQ_of_le_one (hp : p ≤ 1) : alaeiQ p = 0 :=
   integral_undef (not_integrableOn_alaeiDensity hp)
 
 /-- **Increments of `Q`.** For `1 < p ≤ p'`, `alaeiQ p - alaeiQ p' = ∫_p^{p'} alaeiDensity v dv`,
-the integral of the source's `-V'(v)/v` over `[p, p']`. -/
+the integral of the source's `-V'(v)/v` over `[p, p']`.
+
+**Remarks.** Alaei et al., §3, (10), give this identity for `p′ > p > 1`, as the capacity of the
+continuum of agents `[p, p′)`. Here it also holds at equal prices, with both sides zero.
+
+Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, arXiv:1507.02615v1, §3, equation (10)
+(for `p′ > p > 1`). -/
 theorem alaeiQ_sub {p' : ℝ} (hp : 1 < p) (hpp : p ≤ p') :
     alaeiQ p - alaeiQ p' = ∫ v in p..p', alaeiDensity v := by
   unfold alaeiQ
