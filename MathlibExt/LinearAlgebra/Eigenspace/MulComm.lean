@@ -81,6 +81,29 @@ theorem mapsTo_eigenspace_comp (f : V →ₗ[𝕜] W) (g : W →ₗ[𝕜] V) (μ
     _ = g (μ • x) := by rw [hx]
     _ = μ • g x := map_smul g μ x
 
+/-- If `g x = 0` and `x` lies in the generalized `μ`-eigenspace of `f ∘ₗ g`
+with `μ ≠ 0`, then `x = 0`. Indeed, on the kernel of `g` the map `f ∘ₗ g`
+vanishes, so `(f ∘ₗ g - μ • 1) ^ l` acts as `(-μ) ^ l • 1` there. -/
+theorem eq_zero_of_apply_eq_zero_of_mem_genEigenspace
+    {f : V →ₗ[𝕜] W} {g : W →ₗ[𝕜] V} {μ : 𝕜} (hμ : μ ≠ 0) {k : ℕ∞} {x : W}
+    (hx : x ∈ Module.End.genEigenspace (f ∘ₗ g) μ k) (hgx : g x = 0) : x = 0 := by
+  obtain ⟨l, -, hxl⟩ := Module.End.mem_genEigenspace.mp hx
+  rw [LinearMap.mem_ker] at hxl
+  have hfg : (f ∘ₗ g) x = 0 := by rw [LinearMap.comp_apply, hgx, map_zero]
+  have hpow : ∀ n : ℕ, ((f ∘ₗ g - μ • 1 : Module.End 𝕜 W) ^ n) x = (-μ) ^ n • x := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have hT : (f ∘ₗ g - μ • 1 : Module.End 𝕜 W) ((-μ) ^ n • x) =
+          (-μ) ^ (n + 1) • x := by
+        rw [LinearMap.sub_apply, map_smul, map_smul, LinearMap.smul_apply,
+          Module.End.one_apply, hfg, smul_zero, zero_sub, smul_smul, pow_succ,
+          mul_neg, neg_smul]
+      rw [pow_succ', Module.End.mul_apply, ih, hT]
+  rw [hpow l] at hxl
+  exact (smul_eq_zero.mp hxl).resolve_left (pow_ne_zero l (neg_ne_zero.mpr hμ))
+
 /-- The map `g` restricted to the eigenspaces is injective when `μ ≠ 0`: if
 `g x = 0` for an eigenvector `x` of `f ∘ₗ g`, then `(f ∘ₗ g) x = 0 = μ • x`,
 so `x = 0`. -/
@@ -92,12 +115,8 @@ theorem injective_restrict_eigenspace_comp (f : V →ₗ[𝕜] W) (g : W →ₗ[
   rw [LinearMap.mem_ker] at hx
   have hBx : g (x : W) = 0 :=
     congrArg (fun y : ↥(Module.End.eigenspace (g ∘ₗ f) μ) => (y : V)) hx
-  have hxfg : (f ∘ₗ g) (x : W) = 0 := by
-    rw [LinearMap.comp_apply, hBx, map_zero]
-  have hxμ : (f ∘ₗ g) (x : W) = μ • (x : W) :=
-    Module.End.mem_eigenspace_iff.mp x.2
-  rw [hxfg] at hxμ
-  have hx0 : (x : W) = 0 := (smul_eq_zero.mp hxμ.symm).resolve_left hμ
+  have hx0 : (x : W) = 0 :=
+    eq_zero_of_apply_eq_zero_of_mem_genEigenspace hμ x.2 hBx
   exact Subtype.ext hx0
 
 /-- The map `g` restricted to the eigenspaces is surjective when `μ ≠ 0`: an
@@ -148,11 +167,8 @@ eigenvector of `g ∘ₗ f` for the same eigenvalue. -/
 theorem hasEigenvector_comp {f : V →ₗ[𝕜] W} {g : W →ₗ[𝕜] V} {μ : 𝕜} (hμ : μ ≠ 0)
     {x : W} (hx : Module.End.HasEigenvector (f ∘ₗ g) μ x) : Module.End.HasEigenvector (g ∘ₗ f) μ (g x) := by
   have hxfg : (f ∘ₗ g) x = μ • x := hx.apply_eq_smul
-  have hgx : g x ≠ 0 := by
-    intro h
-    have h0 : (f ∘ₗ g) x = 0 := by rw [LinearMap.comp_apply, h, map_zero]
-    rw [hxfg] at h0
-    exact hx.2 ((smul_eq_zero.mp h0).resolve_left hμ)
+  have hgx : g x ≠ 0 := fun h =>
+    hx.2 (eq_zero_of_apply_eq_zero_of_mem_genEigenspace hμ hx.1 h)
   exact Module.End.hasEigenvector_iff.mpr
     ⟨mapsTo_eigenspace_comp f g μ (Module.End.mem_eigenspace_iff.mpr hxfg), hgx⟩
 
@@ -175,29 +191,6 @@ theorem hasEigenvalue_comp_iff (f : V →ₗ[𝕜] W) (g : W →ₗ[𝕜] V) {μ
 theorem mapsTo_genEigenspace_comp (f : V →ₗ[𝕜] W) (g : W →ₗ[𝕜] V) (μ : 𝕜) (k : ℕ∞) :
     Set.MapsTo g (Module.End.genEigenspace (f ∘ₗ g) μ k) (Module.End.genEigenspace (g ∘ₗ f) μ k) :=
   Module.End.mapsTo_genEigenspace_of_comp g (LinearMap.comp_assoc g f g) μ k
-
-/-- If `g x = 0` and `x` lies in the generalized `μ`-eigenspace of `f ∘ₗ g`
-with `μ ≠ 0`, then `x = 0`. Indeed, on the kernel of `g` the map `f ∘ₗ g`
-vanishes, so `(f ∘ₗ g - μ • 1) ^ l` acts as `(-μ) ^ l • 1` there. -/
-theorem eq_zero_of_apply_eq_zero_of_mem_genEigenspace
-    {f : V →ₗ[𝕜] W} {g : W →ₗ[𝕜] V} {μ : 𝕜} (hμ : μ ≠ 0) {k : ℕ∞} {x : W}
-    (hx : x ∈ Module.End.genEigenspace (f ∘ₗ g) μ k) (hgx : g x = 0) : x = 0 := by
-  obtain ⟨l, -, hxl⟩ := Module.End.mem_genEigenspace.mp hx
-  rw [LinearMap.mem_ker] at hxl
-  have hfg : (f ∘ₗ g) x = 0 := by rw [LinearMap.comp_apply, hgx, map_zero]
-  have hpow : ∀ n : ℕ, ((f ∘ₗ g - μ • 1 : Module.End 𝕜 W) ^ n) x = (-μ) ^ n • x := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      have hT : (f ∘ₗ g - μ • 1 : Module.End 𝕜 W) ((-μ) ^ n • x) =
-          (-μ) ^ (n + 1) • x := by
-        rw [LinearMap.sub_apply, map_smul, map_smul, LinearMap.smul_apply,
-          Module.End.one_apply, hfg, smul_zero, zero_sub, smul_smul, pow_succ,
-          mul_neg, neg_smul]
-      rw [pow_succ', Module.End.mul_apply, ih, hT]
-  rw [hpow l] at hxl
-  exact (smul_eq_zero.mp hxl).resolve_left (pow_ne_zero l (neg_ne_zero.mpr hμ))
 
 /-- The restriction of `g` to the generalized `μ`-eigenspaces. -/
 noncomputable def genEigenspaceCompMap (f : V →ₗ[𝕜] W) (g : W →ₗ[𝕜] V) (μ : 𝕜)

@@ -26,7 +26,7 @@ is an asymptotic $100(1-\alpha)\%$ confidence set for $T^*$. It may contain tree
 
 ## Depends on
 
-- [The space of phylogenetic trees is CAT(0)](../../../../../not-yet-classified/phylogenetic-tree-space/tree-space-is-cat0.md)
+- [The space of phylogenetic trees is CAT(0)](../../../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space-is-cat0.md)
 
 ## Expansion
 
