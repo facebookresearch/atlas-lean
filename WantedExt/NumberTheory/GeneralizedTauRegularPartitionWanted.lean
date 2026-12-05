@@ -34,6 +34,7 @@ public import MathlibExt.NumberTheory.GeneralizedTauPrimePower
 public import MathlibExt.NumberTheory.GeneralizedTauTwoMulPrimeAddOne
 public import MathlibExt.NumberTheory.RamanujanTauModTwentyFive
 public import MathlibExt.NumberTheory.RamanujanTauModSeven
+public import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionGeneralizedTauNegSuccModEqPartitionConvolution
 
 /-!
 # Regular partition functions and a generalized tau function
@@ -93,35 +94,6 @@ public theorem_wanted card_twentyfive_regular_modEq_mul_sigma (n : ℕ) (hn : 0 
         * (ArithmeticFunction.sigma 1 (n + 1) : ℤ) [ZMOD 5]
 
 
-/-- **$\tau_{-k}$ and partition convolutions modulo a prime.** Let $l$ be an odd prime, let $k$ be a
-natural number with $2 \le k < l$, let $n$ be a natural number, and write $p(s)$ for the number of
-partitions of $s$. Then
-$$\tau_{-k}(n + 1) \equiv \sum_{s=0}^{\lfloor n/l \rfloor} \tau_{l-k}(n - ls + 1)\, p(s) \pmod{l},$$
-and the composition sum $\sum p(a_1) p(a_2) \cdots p(a_k)$, taken over all $k$-tuples
-$(a_1, \dots, a_k)$ of natural numbers with $a_1 + \cdots + a_k = n$, is congruent modulo $l$ to
-the same right-hand side.
-
-The record prints $\tau_{l-k}(t)$ in place of $\tau_{l-k}(t + 1)$, writing $n = t + ls$; that is
-false. The proof's identity
-$\prod (1 - q^m)^{-k} \equiv \prod (1 - q^m)^{l-k} (1 - q^{lm})^{-1} \pmod{l}$ together with
-Definition 1.1 ($\prod (1 - q^m)^j = \sum \tau_j(t + 1) q^t$) gives $\tau_{l-k}(t + 1)$;
-Corollary 4.3 (the record's Corollary 6) uses this shifted form, $\omega(t) = \tau_1(t + 1)$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 21 (`integers-2024-A39-thm-21`). -/
-public theorem_wanted generalizedTau_neg_succ_modEq_partition_convolution (k : ℕ) (hk : 2 ≤ k)
-    (l : ℕ) (hl : l.Prime) (hodd : Odd l) (hkl : k < l) (n : ℕ) :
-    generalizedTau (-(k : ℤ)) (n + 1) ≡
-        ∑ s ∈ Finset.range (n / l + 1),
-          generalizedTau ((l : ℤ) - k) (n - l * s + 1)
-              * (Fintype.card (Nat.Partition s) : ℤ) [ZMOD l] ∧
-      (∑ a ∈ Finset.Nat.antidiagonalTuple k n,
-          ∏ i, (Fintype.card (Nat.Partition (a i)) : ℤ)) ≡
-        ∑ s ∈ Finset.range (n / l + 1),
-          generalizedTau ((l : ℤ) - k) (n - l * s + 1)
-              * (Fintype.card (Nat.Partition s) : ℤ) [ZMOD l]
-
 /-- **Partition composition sums vanishing modulo a prime.** Let $p(a)$ be the number of
 partitions of $a$. Let $\ell \ge 5$ be a prime and $m \ge 0$ an integer such that
 $m \not\equiv 0 \pmod{\ell}$ and $m \not\equiv (-1)^r \binom{\ell - 3}{r} \pmod{\ell}$ for every
@@ -140,16 +112,6 @@ public theorem_wanted partition_composition_sum_modEq_zero (l : ℕ) (hl : l.Pri
     (n : ℕ) (hn : n ≡ m [MOD l]) :
     (∑ a ∈ Finset.Nat.antidiagonalTuple (l - 3) n,
         ∏ i, (Fintype.card (Nat.Partition (a i)) : ℤ)) ≡ 0 [ZMOD l]
-
-/-- **Ramanujan's congruence modulo $7$.** Let $\tau(n) = \tau_{24}(n)$ be Ramanujan's tau
-function, the generalized tau function with $k = 24$. For every positive integer $n$,
-$\tau(7n) \equiv 0 \pmod 7$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Corollary 8 (`integers-2024-A39-cor-8`). -/
-public theorem_wanted ramanujanTau_seven_mul_modEq_zero (n : ℕ) (hn : 0 < n) :
-    generalizedTau 24 (7 * n) ≡ 0 [ZMOD 7]
 
 /-- **Ramanujan's tau function modulo divisors of $24$.** Let $\tau(n) = \tau_{24}(n)$ be
 Ramanujan's tau function, the generalized tau function with $k = 24$. For every integer

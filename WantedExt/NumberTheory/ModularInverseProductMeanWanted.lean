@@ -16,6 +16,7 @@ public import MathlibExt.NumberTheory.ModularInverseProductMean
 public import MathlibExt.NumberTheory.ModularInverseProductMeanCoprimeSumMulAdditiveCharacter
 public import MathlibExt.NumberTheory.ReciprocalRootDistanceSum
 public import MathlibExt.NumberTheory.ModularInverseProductMeanWeightedRootDistance
+public import MathlibExt.NumberTheory.DivisorGCDSum
 
 namespace MetaMathlibExt
 
@@ -215,19 +216,6 @@ public theorem_wanted weighted_kloosterman_sum_bound {n k m : ℕ} (hn : 1 ≤ n
         (a : ℂ) * exp (2 * Real.pi * I * (k * m * ((a : ZMod n)⁻¹).val : ℕ) / n)‖ ≤
       2 * (n : ℝ) ^ ((3 : ℝ) / 2) * n.divisors.card * Real.sqrt (Nat.gcd n k) *
         Real.log (Real.exp 1 * n)
-
-/-- **Splitting a sum by greatest common divisor.** For every function
-$f : \mathbb{N} \to \mathbb{C}$ and every natural number $n$,
-$$\sum_{k=1}^{n} f(k) = \sum_{d \mid n} \sum_{1 \le h \le n/d,\ \gcd(n/d, h) = 1} f(hd).$$
-
-Here $d$ runs over the positive divisors of $n$, and $0$ is taken to have none, so for $n = 0$
-both sides are empty sums.
-
-Source: O. Bordellès and L. Tóth, *Mean Values of the Product of an Integer and Its Modular
-Inverse*, INTEGERS 24 (2024), Article A33, Lemma 5. -/
-public theorem_wanted sum_Icc_eq_sum_divisors_coprime (f : ℕ → ℂ) (n : ℕ) :
-    ∑ k ∈ Icc 1 n, f k =
-      ∑ d ∈ n.divisors, ∑ h ∈ Icc 1 (n / d) with Nat.Coprime (n / d) h, f (h * d)
 
 end
 
