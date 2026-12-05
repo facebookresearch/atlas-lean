@@ -18,8 +18,9 @@ example is the source's Figure 2: the segments `CTTGG, CTTGACTT, TACTT, TGAC` wi
 unitig `ACT → CTT → TTG` is unsafe, each segment satisfying a different case of Theorem 1. Further
 checks evaluate the definitions directly with `decide` on small strings, including boundary
 inputs for each of the four cases, check the perfect-coverage example `GAAG`, show two distinct
-unsafe unitigs of `G_basic(sp_2(ACGAC))`, whose graph is one circular unitig, and build the
-sequenced segments of three reads on the genome `AACGTTT`.
+unsafe unitigs of `G_basic(sp_2(ACGA))` and of `G_basic(sp_2(ACGAC))`, whose graph is one circular
+unitig, and build the sequenced segments of three reads on the genome `AACGTTT`. The `k`-mer set
+`sp_k(𝒮)` is `DeBruijnJunctions.vertices 𝒮 k`.
 -/
 
 @[expose] public section
@@ -28,6 +29,7 @@ namespace Cslib.Bioinformatics.Assembly.UnsafeUnitigs
 
 open Cslib.Bioinformatics.Assembly.DeBruijn (kmers spell)
 open Cslib.Bioinformatics.Assembly.CompactedDeBruijn (IsNonBranching IsCircular IsWalk)
+open Cslib.Bioinformatics.Assembly.DeBruijnJunctions (vertices)
 
 /-! ### The source's Figure 2 -/
 
@@ -44,11 +46,11 @@ def fig2 : Finset (List (Fin 4)) :=
 def w₂ : List (List (Fin 4)) := [[0, 1, 3], [1, 3, 3], [3, 3, 2]]
 
 -- `sp_3` of the segments.
-example : kmerSet 3 fig2 =
+example : vertices fig2 3 =
     {[0, 1, 3], [1, 3, 3], [2, 0, 1], [3, 0, 1], [3, 2, 0], [3, 2, 2], [3, 3, 2]} := by
   decide
 
-example : IsUnitig (kmerSet 3 fig2) w₂ := by
+example : IsUnitig (vertices fig2 3) w₂ := by
   decide
 
 -- `w₂` spells `ACTTG`, a substring of no segment.
@@ -67,10 +69,10 @@ example : UnsafeCase 3 w₂ [1, 3, 3, 2, 2] ∧ UnsafeCase 3 w₂ [1, 3, 3, 2, 0
 
 -- Theorem 1 gives the four cases from unsafety.
 example : ∀ S ∈ fig2, UnsafeCase 3 w₂ S :=
-  (isUnsafe_iff (by decide) (by decide : IsUnitig (kmerSet 3 fig2) w₂)).1 (by decide)
+  (isUnsafe_iff (by decide) (by decide : IsUnitig (vertices fig2 3) w₂)).1 (by decide)
 
 -- The unitig `CTT → TTG` is safe (`CTTGG` contains `CTTG`), and `CTTGG` is in none of the cases.
-example : IsUnitig (kmerSet 3 fig2) [[1, 3, 3], [3, 3, 2]] := by
+example : IsUnitig (vertices fig2 3) [[1, 3, 3], [3, 3, 2]] := by
   decide
 
 example : ¬IsUnsafe fig2 [[1, 3, 3], [3, 3, 2]] ∧
@@ -78,7 +80,7 @@ example : ¬IsUnsafe fig2 [[1, 3, 3], [3, 3, 2]] ∧
   decide
 
 -- `ACT → CTT` is safe: `TACTT` contains `ACTT` and is in none of the cases.
-example : IsUnitig (kmerSet 3 fig2) [[0, 1, 3], [1, 3, 3]] := by
+example : IsUnitig (vertices fig2 3) [[0, 1, 3], [1, 3, 3]] := by
   decide
 
 example : ¬IsUnsafe fig2 [[0, 1, 3], [1, 3, 3]] ∧
@@ -86,19 +88,23 @@ example : ¬IsUnsafe fig2 [[0, 1, 3], [1, 3, 3]] ∧
   decide
 
 -- `TAC → ACT` is no unitig: `ACT` also has the in-neighbor `GAC`.
-example : ¬IsUnitig (kmerSet 3 fig2) [[3, 0, 1], [0, 1, 3]] := by
+example : ¬IsUnitig (vertices fig2 3) [[3, 0, 1], [0, 1, 3]] := by
   decide
 
 -- A maximal unitig extends `CTT → TTG`.
-example : ¬IsMaximalUnitig (kmerSet 3 fig2) [[1, 3, 3], [3, 3, 2]] := fun h =>
+example : ¬IsMaximalUnitig (vertices fig2 3) [[1, 3, 3], [3, 3, 2]] := fun h =>
   absurd (h.2 w₂ (by decide) (by decide)) (by decide)
 
 
-/-- **Test strings.** `GAAG`, `ACGAC` and `ACGT`, encoded with `A, C, G, T = 0, 1, 2, 3`. -/
+/-- **Test strings.** `GAAG`, `ACGAC`, `ACGA` and `ACGT`, encoded with `A, C, G, T = 0, 1, 2, 3`.
+-/
 def gaag : List (Fin 4) := [2, 0, 0, 2]
 
 -- `ACGAC`.
 def acgac : List (Fin 4) := [0, 1, 2, 0, 1]
+
+-- `ACGA`.
+def acga : List (Fin 4) := [0, 1, 2, 0]
 
 -- `ACGT`.
 def acgt : List (Fin 4) := [0, 1, 2, 3]
@@ -112,8 +118,8 @@ example : occ ([0, 0, 0] : List (Fin 4)) [0, 0] = 2 ∧ occ [1, 3, 3, 2, 0, 1, 3
   decide
 
 -- A string shorter than `k` has no `k`-mer.
-example : kmerSet 2 {gaag} = {[2, 0], [0, 0], [0, 2]} ∧
-    kmerSet 3 ({[0, 1]} : Finset (List (Fin 4))) = ∅ := by
+example : vertices {gaag} 2 = {[2, 0], [0, 0], [0, 2]} ∧
+    vertices ({[0, 1]} : Finset (List (Fin 4))) 3 = ∅ := by
   decide
 
 -- `CG → GA → AC → CG → GA` loops past its start, and so does `AA → AA → AA`; a simple cycle, one
@@ -134,45 +140,45 @@ example : IsPeriodicCycle ([[0, 0], [0, 0], [0, 0]] : List (List (Fin 4))) ∧
 
 -- `G_basic(sp_2(ACGAC))` is the cycle `AC → CG → GA → AC`: the simple cycle is a unitig, the walk
 -- that loops on is not, and `CG → AC` is no walk.
-example : IsUnitig (kmerSet 2 {acgac}) [[1, 2], [2, 0], [0, 1], [1, 2]] := by
+example : IsUnitig (vertices {acgac} 2) [[1, 2], [2, 0], [0, 1], [1, 2]] := by
   decide
 
-example : ¬IsUnitig (kmerSet 2 {acgac}) [[1, 2], [2, 0], [0, 1], [1, 2], [2, 0]] := by
+example : ¬IsUnitig (vertices {acgac} 2) [[1, 2], [2, 0], [0, 1], [1, 2], [2, 0]] := by
   decide
 
-example : IsUnitig (kmerSet 2 {acgac}) [[1, 2]] ∧
-    ¬IsUnitig (kmerSet 2 {acgac}) [[1, 2], [0, 1]] ∧
-    ¬IsUnitig (kmerSet 2 {acgac}) [] := by
+example : IsUnitig (vertices {acgac} 2) [[1, 2]] ∧
+    ¬IsUnitig (vertices {acgac} 2) [[1, 2], [0, 1]] ∧
+    ¬IsUnitig (vertices {acgac} 2) [] := by
   decide
 
 -- In `G_basic(sp_2(GAAG))` the loop `AA → AA` gives `AA` in- and out-degree `2`: `GA → AA` and
 -- `AA → AG` are no unitigs, `AG → GA` is.
-example : ¬IsUnitig (kmerSet 2 {gaag}) [[2, 0], [0, 0]] ∧
-    ¬IsUnitig (kmerSet 2 {gaag}) [[0, 0], [0, 2]] ∧
-    ¬IsUnitig (kmerSet 2 {gaag}) [[0, 0], [0, 0]] := by
+example : ¬IsUnitig (vertices {gaag} 2) [[2, 0], [0, 0]] ∧
+    ¬IsUnitig (vertices {gaag} 2) [[0, 0], [0, 2]] ∧
+    ¬IsUnitig (vertices {gaag} 2) [[0, 0], [0, 0]] := by
   decide
 
-example : IsUnitig (kmerSet 2 {gaag}) [[0, 2], [2, 0]] ∧
-    IsUnitig (kmerSet 2 {gaag}) [[0, 0]] := by
+example : IsUnitig (vertices {gaag} 2) [[0, 2], [2, 0]] ∧
+    IsUnitig (vertices {gaag} 2) [[0, 0]] := by
   decide
 
 -- The degrees of the endpoints are free: `AC` has in-degree `0` in `G_basic(sp_2(ACGT))`, and the
 -- last vertex `TTG` of `w₂` has out-degree `2`.
-example : IsUnitig (kmerSet 2 {acgt}) [[0, 1], [1, 2]] := by
+example : IsUnitig (vertices {acgt} 2) [[0, 1], [1, 2]] := by
   decide
 
 -- `AC → CG → GT` is a maximal unitig of `G_basic(sp_2(ACGT))`: `AC` has no in-neighbor and `GT`
 -- no out-neighbor.
-example : IsMaximalUnitig (kmerSet 2 {acgt}) [[0, 1], [1, 2], [2, 3]] := by
+example : IsMaximalUnitig (vertices {acgt} 2) [[0, 1], [1, 2], [2, 3]] := by
   refine ⟨by decide, fun w' hw' hinf => ?_⟩
   obtain ⟨l₁, l₂, rfl⟩ := hinf
   have hch := hw'.1.2.2
   have hmem := hw'.1.2.1
-  have hin : ∀ x ∈ kmerSet 2 {acgt},
-      ¬CompactedDeBruijn.deBruijnAdj (kmerSet 2 {acgt}) x [0, 1] := by
+  have hin : ∀ x ∈ vertices {acgt} 2,
+      ¬CompactedDeBruijn.deBruijnAdj (vertices {acgt} 2) x [0, 1] := by
     decide
-  have hout : ∀ x ∈ kmerSet 2 {acgt},
-      ¬CompactedDeBruijn.deBruijnAdj (kmerSet 2 {acgt}) [2, 3] x := by
+  have hout : ∀ x ∈ vertices {acgt} 2,
+      ¬CompactedDeBruijn.deBruijnAdj (vertices {acgt} 2) [2, 3] x := by
     decide
   have h₁ : l₁ = [] := by
     rcases List.eq_nil_or_concat l₁ with h | ⟨l, u, rfl⟩
@@ -190,7 +196,7 @@ example : IsMaximalUnitig (kmerSet 2 {acgt}) [[0, 1], [1, 2], [2, 3]] := by
   simp [h₁, h₂]
 
 -- `TTG → TGG` leaves `TTG`, whose out-degree is `2`.
-example : ¬IsUnitig (kmerSet 3 fig2) [[3, 3, 2], [3, 2, 2]] := by
+example : ¬IsUnitig (vertices fig2 3) [[3, 3, 2], [3, 2, 2]] := by
   decide
 
 -- A period whose first round repeats a vertex does not count.
@@ -234,7 +240,7 @@ example : UnsafeCase 2 ([[2, 1], [1, 0]] : List (List (Fin 4))) [1, 0, 0, 0] := 
 
 -- Case 3 counts the occurrences of the last `k`-mer `AC` of `AACAC` (twice), not of its first
 -- `AA`: the unitig `AC → CA` of `G_basic(sp_2(AACAC))` is safe and in none of the cases.
-example : IsUnitig (kmerSet 2 {[0, 0, 1, 0, 1]}) [[0, 1], [1, 0]] ∧
+example : IsUnitig (vertices {[0, 0, 1, 0, 1]} 2) [[0, 1], [1, 0]] ∧
     ¬IsUnsafe {[0, 0, 1, 0, 1]} [[0, 1], [1, 0]] ∧
     ¬UnsafeCase 2 ([[0, 1], [1, 0]] : List (List (Fin 4))) [0, 0, 1, 0, 1] := by
   decide
@@ -254,7 +260,7 @@ example : ¬UnsafeCase 2 ([[1, 1], [2, 2], [0, 0], [1, 1]] : List (List (Fin 4))
 example : UnsafeCase 2 ([[2, 0], [0, 2], [2, 0]] : List (List (Fin 4))) [0, 2, 0, 2] := by
   decide
 
-example : IsUnitig (kmerSet 2 {[0, 2, 0, 2]}) [[2, 0], [0, 2], [2, 0]] ∧
+example : IsUnitig (vertices {[0, 2, 0, 2]} 2) [[2, 0], [0, 2], [2, 0]] ∧
     IsUnsafe {[0, 2, 0, 2]} [[2, 0], [0, 2], [2, 0]] := by
   decide
 
@@ -262,7 +268,7 @@ example : IsUnitig (kmerSet 2 {[0, 2, 0, 2]}) [[2, 0], [0, 2], [2, 0]] ∧
 -- `GA → AC → CG → GA` of `G_basic(sp_2(ACGACG))` spells `GACGA`.
 example : UnsafeCase 2 ([[2, 0], [0, 1], [1, 2], [2, 0]] : List (List (Fin 4)))
       [0, 1, 2, 0, 1, 2] ∧
-    IsUnitig (kmerSet 2 {[0, 1, 2, 0, 1, 2]}) [[2, 0], [0, 1], [1, 2], [2, 0]] ∧
+    IsUnitig (vertices {[0, 1, 2, 0, 1, 2]} 2) [[2, 0], [0, 1], [1, 2], [2, 0]] ∧
     IsUnsafe {[0, 1, 2, 0, 1, 2]} [[2, 0], [0, 1], [1, 2], [2, 0]] := by
   decide
 
@@ -279,14 +285,25 @@ example : IsUnsafe {gaag} [[0, 2], [2, 0]] ∧ occ gaag (gaag.take 2) = 1 ∧
 example : ¬IsUnsafe {gaag} [[2, 0], [0, 0]] := by
   decide
 
--- `G_basic(sp_2(ACGAC))` is one circular unitig, and two of its rotations are unsafe: the
--- uniqueness theorem `eq_of_isMaximalUnitig_of_not_infix` assumes no circular unitig.
-example : IsNonBranching (kmerSet 2 {acgac}) [[1, 2], [2, 0], [0, 1]] ∧
-    IsCircular (kmerSet 2 {acgac}) [[1, 2], [2, 0], [0, 1]] := by
+-- `G_basic(sp_2(ACGA))` is the cycle `AC → CG → GA → AC`; its unitigs `CG → GA → AC` and
+-- `GA → AC → CG` spell `CGAC` and `GACG`, neither a substring of `ACGA`, so two unitigs are unsafe
+-- (they repeat no vertex, so this holds however the source's periodic-cycle clause is read), while
+-- `AC → CG → GA` spells `ACGA` itself.
+example : IsUnitig (vertices {acga} 2) [[1, 2], [2, 0], [0, 1]] ∧
+    IsUnitig (vertices {acga} 2) [[2, 0], [0, 1], [1, 2]] ∧
+    IsUnsafe {acga} [[1, 2], [2, 0], [0, 1]] ∧ IsUnsafe {acga} [[2, 0], [0, 1], [1, 2]] ∧
+    IsUnitig (vertices {acga} 2) [[0, 1], [1, 2], [2, 0]] ∧
+    ¬IsUnsafe {acga} [[0, 1], [1, 2], [2, 0]] := by
   decide
 
-example : IsUnitig (kmerSet 2 {acgac}) [[1, 2], [2, 0], [0, 1], [1, 2]] ∧
-    IsUnitig (kmerSet 2 {acgac}) [[2, 0], [0, 1], [1, 2], [2, 0]] ∧
+-- `G_basic(sp_2(ACGAC))` is one circular unitig, and two of its rotations are unsafe: the
+-- uniqueness theorem `eq_of_isMaximalUnitig_of_not_infix` assumes no circular unitig.
+example : IsNonBranching (vertices {acgac} 2) [[1, 2], [2, 0], [0, 1]] ∧
+    IsCircular (vertices {acgac} 2) [[1, 2], [2, 0], [0, 1]] := by
+  decide
+
+example : IsUnitig (vertices {acgac} 2) [[1, 2], [2, 0], [0, 1], [1, 2]] ∧
+    IsUnitig (vertices {acgac} 2) [[2, 0], [0, 1], [1, 2], [2, 0]] ∧
     IsUnsafe {acgac} [[1, 2], [2, 0], [0, 1], [1, 2]] ∧
     IsUnsafe {acgac} [[2, 0], [0, 1], [1, 2], [2, 0]] ∧
     ¬IsUnsafe {acgac} [[0, 1], [1, 2], [2, 0], [0, 1]] := by
@@ -353,7 +370,7 @@ example : ¬IsCoveredInterval reads 3 (0, 7) := by
     rw [hz57] at hz1
     exact absurd hz1 (by decide)
 
-theorem covered_0_6 : IsCoveredInterval reads 3 (0, 6) :=
+private theorem covered_0_6 : IsCoveredInterval reads 3 (0, 6) :=
   ⟨[(0, 4), (2, 6)], by decide, by decide, rfl, rfl⟩
 
 example : IsCoveredInterval reads 3 (5, 7) :=
@@ -366,13 +383,14 @@ example : ¬IsCoveredInterval reads 3 (1, 6) := fun h => by
   decide
 
 -- The window `[4, 7)` lies in no read, so no interval `[a, b)` with `a ≤ 4 < 7 ≤ b` is covered.
-theorem not_covered {J : ℕ × ℕ} (h1 : J.1 ≤ 4) (h2 : 7 ≤ J.2) : ¬IsCoveredInterval reads 3 J :=
+private theorem not_covered {J : ℕ × ℕ} (h1 : J.1 ≤ 4) (h2 : 7 ≤ J.2) :
+    ¬IsCoveredInterval reads 3 J :=
   fun h => by
     obtain ⟨r, hr, hr1, hr2⟩ := h.exists_read (by decide) (p := 4) h1 (by omega)
     have key : ∀ r ∈ reads, ¬(r.1 ≤ 4 ∧ 4 + 3 ≤ r.2) := by decide
     exact key r hr ⟨hr1, hr2⟩
 
-theorem sequenced_0_6 : IsSequencedInterval reads 3 (0, 6) := by
+private theorem sequenced_0_6 : IsSequencedInterval reads 3 (0, 6) := by
   refine ⟨covered_0_6, fun J hJ h1 h2 => ?_⟩
   obtain ⟨hs, he⟩ := hJ.mem_images
   have h7 : J.2 ≠ 7 := fun h7 => not_covered (by simp at h1; omega) (by omega) hJ
@@ -416,9 +434,9 @@ example : window genome (0, 4) ∉ sequencedSegments genome reads 3 := by
   exact absurd (hIs.2 (0, 6) covered_0_6 le_rfl (by decide)) (by decide)
 
 -- The segments have the `k`-mers of the reads.
-example : kmerSet 3 (sequencedSegments genome reads 3) =
+example : vertices (sequencedSegments genome reads 3) 3 =
     {[0, 0, 1], [0, 1, 2], [1, 2, 3], [2, 3, 3]} := by
-  rw [kmerSet_sequencedSegments (by decide) (by decide)]
+  rw [vertices_sequencedSegments (by decide) (by decide)]
   decide
 
 end Cslib.Bioinformatics.Assembly.UnsafeUnitigs

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Assembly.CompactedDeBruijn
+public import CSLibExt.Bioinformatics.Assembly.DeBruijnJunctions
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 
 
@@ -24,15 +25,16 @@ contiguous substring of `y`. `pre_k(S)` and `suf_k(S)` are `S.take k` and
 
 * The basic de Bruijn graph `G_basic(K)` of a finite set `K` of `k`-mers is
   `CompactedDeBruijn.deBruijnAdj K`, with degrees `CompactedDeBruijn.inDeg` and
-  `CompactedDeBruijn.outDeg`. `kmerSet k 𝒮` is the `k`-mer set `sp_k(𝒮)` of a finite set of
-  strings, and `occ y x` counts the occurrences of `x` in `y`.
+  `CompactedDeBruijn.outDeg`. The `k`-mer set `sp_k(𝒮)` of a finite set `𝒮` of strings is
+  `DeBruijnJunctions.vertices 𝒮 k`, and `occ y x` counts the occurrences of `x` in `y`.
 * `IsUnitig K w` is the source's unitig: a walk `w = (x₀, …, x_m)` that is not a periodic cycle
   (`IsPeriodicCycle`), with `d⁻(xᵢ) = 1` for `1 ≤ i ≤ m` and `d⁺(xᵢ) = 1` for `0 ≤ i < m`.
   `IsMaximalUnitig K w` says that `w` is not a proper subwalk of another unitig.
 * Reads are intervals `[a, b)` of positions of a genome `X`. `IsCoveredInterval` holds for the
-  intervals spanned by a chain of reads in which consecutive reads overlap in at least `k - 1`
-  positions (`ReadLink`), `IsSequencedInterval` for the maximal ones, and
-  `sequencedSegments X R k` is the set of their strings (`window`), the sequenced segments.
+  intervals spanned by a chain of reads in which each read starts and ends no earlier than the
+  previous one and overlaps it in at least `k - 1` positions (`ReadLink`), `IsSequencedInterval`
+  for the maximal ones, and `sequencedSegments X R k` is the set of their strings (`window`), the
+  sequenced segments.
 * `IsUnsafe 𝒮 w` says that `spell w` is a substring of no `S ∈ 𝒮`, and `UnsafeCase k w S` is the
   disjunction of the four cases of the characterization for one string `S`.
 
@@ -42,7 +44,7 @@ contiguous substring of `y`. `pre_k(S)` and `suf_k(S)` are `S.take k` and
   `S ∈ 𝒮` satisfies one of the four cases; `not_infix_iff_unsafeCase` is the form for one string
   `S`, whose `k`-mers lie in the vertex set; `isUnsafe_sequencedSegments_iff` applies Theorem 1 to
   the sequenced segments of error-free reads inside the genome, whose `k`-mers are those of the
-  reads (`kmerSet_sequencedSegments`).
+  reads (`vertices_sequencedSegments`).
 * `not_infix_iff_perfectCoverage` (Corollary 1): for one string `X`, `spell w` is not a substring of
   `X` iff `pre_k(X) = xᵢ` and `suf_k(X) = x_{i-1}` each occur once in `X`, or both occur twice with
   `pre_k(X) = xᵢ`, `suf_k(X) = xⱼ` and `0 < i ≤ j < m`.
@@ -59,7 +61,10 @@ contiguous substring of `y`. `pre_k(S)` and `suf_k(S)` are `S.take k` and
 * The source works over the alphabet `{A, C, G, T}`; here any alphabet with decidable equality
   will do. The results assume `1 ≤ k`.
 * The source's corollary also says that the condition of Corollary 1 holds for at most one unitig.
-  As stated this fails: `G_basic(sp_2(ACGAC))` is one circular unitig, and its unitigs
+  As stated this fails, however one reads the source's periodic-cycle clause:
+  `G_basic(sp_2(ACGA))` is the cycle `AC → CG → GA → AC`, and its unitigs `CG → GA → AC` and
+  `GA → AC → CG` spell `CGAC` and `GACG`, neither a substring of `ACGA`. With the reading used here
+  (`IsPeriodicCycle`), `G_basic(sp_2(ACGAC))` is one circular unitig, and its unitigs
   `CG → GA → AC → CG` and `GA → AC → CG → GA` both spell strings that are not substrings of `ACGAC`
   (see the tests). `eq_of_isMaximalUnitig_of_not_infix` states the claim (derived) for maximal
   unitigs of a graph with no circular unitig.
@@ -484,15 +489,6 @@ private theorem kmers_window (k : ℕ) (S : List α) (p L n : ℕ) (h : p + L �
     omega
   · simp [h1]
 
-private theorem mem_kmers_length {k : ℕ} {S x : List α} (hx : x ∈ kmers k S) :
-    x.length = k := by
-  obtain ⟨n, hn⟩ := List.mem_iff_getElem?.1 hx
-  rw [getElem?_kmers] at hn
-  split_ifs at hn with h
-  · cases hn
-    simp
-    omega
-
 private theorem kmers_isChain (k : ℕ) (S : List α) :
     (kmers k S).IsChain (fun u v => (kmerEdge u).2 = (kmerEdge v).1) := by
   rw [List.isChain_iff_getElem]
@@ -518,16 +514,7 @@ open Cslib.Bioinformatics.Assembly.DeBruijn (kmers spell kmerEdge zip_tail_kmers
   spell_kmers)
 open Cslib.Bioinformatics.Assembly.CompactedDeBruijn (deBruijnAdj inDeg outDeg Forced IsWalk
   IsNonBranching IsCircular eq_of_forced_of_adj eq_of_forced_of_adj' kmers_spell_of_isChain)
-
-/-- **`k`-mer set of a set of strings.** For a finite set `𝒮` of strings, `kmerSet k 𝒮` is
-`sp_k(𝒮)`, the set of the length-`k` windows `kmers k S` of the strings `S ∈ 𝒮`. The basic de Bruijn
-graph `G_basic(sp_k(𝒮))` is `CompactedDeBruijn.deBruijnAdj (kmerSet k 𝒮)`.
-
-Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of unsafe
-unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
-doi:10.1101/gr.276601.122, Methods (Preliminaries: Strings; Safety of unitigs). -/
-def kmerSet (k : ℕ) (𝒮 : Finset (List α)) : Finset (List α) :=
-  𝒮.biUnion fun S => (kmers k S).toFinset
+open Cslib.Bioinformatics.Assembly.DeBruijnJunctions (vertices length_of_mem_vertices)
 
 /-- **Number of occurrences.** `occ y x` is `occ_y(x)`, the number of positions `i` with
 `x = y[i, i + |x|)`, overlapping occurrences counted: the number of entries of `kmers |x| y` equal
@@ -544,7 +531,10 @@ every `j ≤ n`: the walk goes around the simple cycle `(x₀, …, x_i)`, `x_i 
 looping around it, the last round possibly partial. The source's formal clause takes
 `0 ≤ i ≤ n - 1` and asks that `x_{i+1}, …, x_n` repeat `x₀, …, x_i`; it is read here with the cycle
 closing at `x_i = x₀`, so a walk that goes once around a cycle (`x_n = x₀`) is no periodic cycle and
-can be a circular unitig, the kind that the source's Theorem 2 rules out by hypothesis.
+can be a circular unitig, the kind that the source's Theorem 2 rules out by hypothesis. A walk that
+is a periodic cycle here is one under the literal reading too (take `i - 1` there for `i` here), so
+every unitig in the literal sense is a unitig here, and the characterizations of unsafe unitigs
+(`isUnsafe_iff`, `not_infix_iff_perfectCoverage`) apply to it.
 
 Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of unsafe
 unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
@@ -779,16 +769,6 @@ theorem spell_infix_iff {k : ℕ} (hk : 1 ≤ k) {w : List (List α)} (hne : w �
       exact this
     rw [hsp]
     exact (List.take_prefix _ _).isInfix.trans (List.drop_suffix _ _).isInfix
-private theorem length_of_mem_kmerSet {k : ℕ} {𝒮 : Finset (List α)} {x : List α}
-    (hx : x ∈ kmerSet k 𝒮) : x.length = k := by
-  obtain ⟨S, -, hx⟩ := Finset.mem_biUnion.1 hx
-  exact mem_kmers_length (List.mem_toFinset.1 hx)
-
--- Membership in `sp_k(𝒮)`.
-theorem mem_kmerSet {k : ℕ} {𝒮 : Finset (List α)} {x : List α} :
-    x ∈ kmerSet k 𝒮 ↔ ∃ S ∈ 𝒮, x ∈ kmers k S := by
-  simp [kmerSet]
-
 
 omit [DecidableEq α] in
 private theorem segment_head {k : ℕ} {S : List α} (hSk : k ≤ S.length) :
@@ -851,23 +831,21 @@ theorem not_infix_iff_unsafeCase {k : ℕ} (hk : 1 ≤ k) {K : Finset (List α)}
 
 /-- **Unsafe unitigs under incomplete coverage (Theorem 1).** Let `1 ≤ k`, let `𝒮` be a finite set
 of strings (for error-free reads, the sequenced segments) and let `w = (x₀, …, x_m)` be a unitig of
-`G_basic(sp_k(𝒮))` (`IsUnitig (kmerSet k 𝒮) w`). Then `w` is unsafe (`IsUnsafe 𝒮 w`: `spell w` is a
-substring of no `S ∈ 𝒮`) iff every `S ∈ 𝒮` satisfies one of the four cases `UnsafeCase k w S`: `S`
-has no `k`-mer of `w`; `occ_S(pre_k(S)) = 1` and `pre_k(S) = xᵢ` with `1 ≤ i ≤ m`; `occ_S(suf_k(S))
-= 1` and `suf_k(S) = xⱼ` with `0 ≤ j ≤ m - 1`; or `occ_S(pre_k(S)) = occ_S(suf_k(S)) = 2`, `pre_k(S)
-= xᵢ` and `suf_k(S) = xⱼ` with `1 ≤ i ≤ j ≤ m - 1`.
+`G_basic(sp_k(𝒮))`, where `sp_k(𝒮)` is `DeBruijnJunctions.vertices 𝒮 k` (`IsUnitig (vertices 𝒮 k)
+w`). Then `w` is unsafe (`IsUnsafe 𝒮 w`: `spell w` is a substring of no `S ∈ 𝒮`) iff every `S ∈ 𝒮`
+satisfies one of the four cases `UnsafeCase k w S`: `S` has no `k`-mer of `w`; `occ_S(pre_k(S)) = 1`
+and `pre_k(S) = xᵢ` with `1 ≤ i ≤ m`; `occ_S(suf_k(S)) = 1` and `suf_k(S) = xⱼ` with `0 ≤ j ≤ m -
+1`; or `occ_S(pre_k(S)) = occ_S(suf_k(S)) = 2`, `pre_k(S) = xᵢ` and `suf_k(S) = xⱼ` with `1 ≤ i ≤ j
+≤ m - 1`.
 
 Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of unsafe
 unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
 doi:10.1101/gr.276601.122, Methods (Safety of unitigs), Theorem 1, and Supplemental Material,
 Appendix A. -/
 theorem isUnsafe_iff {k : ℕ} (hk : 1 ≤ k) {𝒮 : Finset (List α)} {w : List (List α)}
-    (hw : IsUnitig (kmerSet k 𝒮) w) : IsUnsafe 𝒮 w ↔ ∀ S ∈ 𝒮, UnsafeCase k w S := by
-  have hK : ∀ x ∈ kmerSet k 𝒮, x.length = k := by
-    intro x hx
-    obtain ⟨S, -, hx⟩ := Finset.mem_biUnion.1 hx
-    exact mem_kmers_length (List.mem_toFinset.1 hx)
-  exact forall₂_congr fun S hS => not_infix_iff_unsafeCase hk hK hw fun x hx =>
+    (hw : IsUnitig (vertices 𝒮 k) w) : IsUnsafe 𝒮 w ↔ ∀ S ∈ 𝒮, UnsafeCase k w S := by
+  exact forall₂_congr fun S hS =>
+    not_infix_iff_unsafeCase hk (fun x hx => length_of_mem_vertices hx) hw fun x hx =>
     Finset.mem_biUnion.2 ⟨S, hS, List.mem_toFinset.2 hx⟩
 
 /-- **A string's walk follows a unitig forward (Lemma A.1 (i)).** Let `w = (x₀, …, x_m)` be a unitig
@@ -928,28 +906,29 @@ Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly beca
 unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
 doi:10.1101/gr.276601.122, Supplemental Material, Appendix A, Lemma A.2 (i). -/
 theorem two_le_length_of_isUnsafe {k : ℕ} (hk : 1 ≤ k) {𝒮 : Finset (List α)}
-    {w : List (List α)} (hw : IsUnitig (kmerSet k 𝒮) w) (hu : IsUnsafe 𝒮 w) :
+    {w : List (List α)} (hw : IsUnitig (vertices 𝒮 k) w) (hu : IsUnsafe 𝒮 w) :
     2 ≤ w.length := by
   by_contra hlt
   obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil w hw.1.1
-  obtain ⟨S, hS, hxS⟩ := mem_kmerSet.1 (hw.1.2.1 x hx)
+  obtain ⟨S, hS, hxS⟩ := Finset.mem_biUnion.1 (hw.1.2.1 x hx)
   rcases (isUnsafe_iff hk hw).1 hu S hS with h1 | ⟨-, i, hil, hi1, -⟩ | ⟨-, j, hjl, -⟩ |
       ⟨-, -, i, hil, -, -, hi1, -⟩
-  · exact h1 x hx hxS
+  · exact h1 x hx (List.mem_toFinset.1 hxS)
   all_goals omega
 
 /-- **Perfect coverage (Corollary 1).** Let `1 ≤ k`, let `X` be a string and let `w = (x₀, …, x_m)`
-be a unitig of `G_basic(sp_k(X))` (`IsUnitig (kmerSet k {X}) w`). Then `spell w` is not a substring
-of `X` iff either `occ_X(pre_k(X)) = occ_X(suf_k(X)) = 1`, `pre_k(X) = xᵢ` and `suf_k(X) = x_{i-1}`
-for some `1 ≤ i ≤ m`, or `occ_X(pre_k(X)) = occ_X(suf_k(X)) = 2`, `pre_k(X) = xᵢ` and `suf_k(X) =
-xⱼ` for some `0 < i ≤ j < m`.
+be a unitig of `G_basic(sp_k(X))`, where `sp_k(X)` is `DeBruijnJunctions.vertices {X} k` (`IsUnitig
+(vertices {X} k) w`). Then `spell w` is not a substring of `X` iff either `occ_X(pre_k(X)) =
+occ_X(suf_k(X)) = 1`, `pre_k(X) = xᵢ` and `suf_k(X) = x_{i-1}` for some `1 ≤ i ≤ m`, or
+`occ_X(pre_k(X)) = occ_X(suf_k(X)) = 2`, `pre_k(X) = xᵢ` and `suf_k(X) = xⱼ` for some `0 < i ≤ j <
+m`.
 
 Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of unsafe
 unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
 doi:10.1101/gr.276601.122, Methods (Safety of unitigs), Corollary 1, and Supplemental Material,
 Appendix A. -/
 theorem not_infix_iff_perfectCoverage {k : ℕ} (hk : 1 ≤ k) {X : List α} {w : List (List α)}
-    (hw : IsUnitig (kmerSet k {X}) w) :
+    (hw : IsUnitig (vertices {X} k) w) :
     ¬spell w <:+: X ↔
       (occ X (X.take k) = 1 ∧ occ X (X.drop (X.length - k)) = 1 ∧
         ∃ i < w.length, 1 ≤ i ∧ w[i]? = some (X.take k) ∧
@@ -957,19 +936,19 @@ theorem not_infix_iff_perfectCoverage {k : ℕ} (hk : 1 ≤ k) {X : List α} {w 
       (occ X (X.take k) = 2 ∧ occ X (X.drop (X.length - k)) = 2 ∧
         ∃ i < w.length, ∃ j < w.length - 1, 0 < i ∧ i ≤ j ∧ w[i]? = some (X.take k) ∧
           w[j]? = some (X.drop (X.length - k))) := by
-  have hS : ∀ x ∈ kmers k X, x ∈ kmerSet k {X} := fun x hx =>
-    mem_kmerSet.2 ⟨X, Finset.mem_singleton_self X, hx⟩
+  have hS : ∀ x ∈ kmers k X, x ∈ vertices {X} k := fun x hx =>
+    Finset.mem_biUnion.2 ⟨X, Finset.mem_singleton_self X, List.mem_toFinset.2 hx⟩
   have hall : ∀ x ∈ w, x ∈ kmers k X := fun x hx => by
-    obtain ⟨S, hS, hx⟩ := mem_kmerSet.1 (hw.1.2.1 x hx)
+    obtain ⟨S, hS, hx⟩ := Finset.mem_biUnion.1 (hw.1.2.1 x hx)
     rw [Finset.mem_singleton] at hS
-    exact hS ▸ hx
+    exact hS ▸ List.mem_toFinset.1 hx
   obtain ⟨x0, hx0⟩ := List.exists_mem_of_ne_nil w hw.1.1
   have hXk : k ≤ X.length := by
     obtain ⟨n, hn⟩ := List.mem_iff_getElem?.1 (hall x0 hx0)
     rw [getElem?_kmers] at hn
     split_ifs at hn with h
     omega
-  rw [not_infix_iff_unsafeCase hk (fun x hx => length_of_mem_kmerSet hx) hw hS]
+  rw [not_infix_iff_unsafeCase hk (fun x hx => length_of_mem_vertices hx) hw hS]
   unfold UnsafeCase
   have hS' := shape_of_isUnitig hw
   have hg := linked_kmers hS
@@ -1088,22 +1067,23 @@ private theorem isUnitig_compacted {K : Finset (List α)}
     simp at this
 
 /-- **At most one unsafe maximal unitig under perfect coverage (derived).** Let `1 ≤ k` and let `X`
-be a string such that `G_basic(sp_k(X))` has no circular unitig: no non-branching path `p`
-(`CompactedDeBruijn.IsNonBranching`) is circular (`CompactedDeBruijn.IsCircular`: its last and first
-vertices form an edge from a vertex of out-degree `1` to a vertex of in-degree `1`). If `w` and `w'`
-are maximal unitigs of `G_basic(sp_k(X))` (`IsMaximalUnitig`) and neither `spell w` nor `spell w'`
-is a substring of `X`, then `w = w'`.
+be a string such that `G_basic(sp_k(X))`, where `sp_k(X)` is `DeBruijnJunctions.vertices {X} k`, has
+no circular unitig: no non-branching path `p` (`CompactedDeBruijn.IsNonBranching`) is circular
+(`CompactedDeBruijn.IsCircular`: its last and first vertices form an edge from a vertex of
+out-degree `1` to a vertex of in-degree `1`). If `w` and `w'` are maximal unitigs of
+`G_basic(sp_k(X))` (`IsMaximalUnitig`) and neither `spell w` nor `spell w'` is a substring of `X`,
+then `w = w'`.
 
 Source: derived from A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of
 unsafe unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022)
 1746–1753, doi:10.1101/gr.276601.122, Corollary 1 ("this can hold for at most one unitig"), here for
 maximal unitigs of a graph with no circular unitig. -/
 theorem eq_of_isMaximalUnitig_of_not_infix {k : ℕ} (hk : 1 ≤ k) {X : List α}
-    (hnc : ∀ p, IsNonBranching (kmerSet k {X}) p → ¬IsCircular (kmerSet k {X}) p)
-    {w w' : List (List α)} (hw : IsMaximalUnitig (kmerSet k {X}) w)
-    (hw' : IsMaximalUnitig (kmerSet k {X}) w') (hu : ¬spell w <:+: X)
+    (hnc : ∀ p, IsNonBranching (vertices {X} k) p → ¬IsCircular (vertices {X} k) p)
+    {w w' : List (List α)} (hw : IsMaximalUnitig (vertices {X} k) w)
+    (hw' : IsMaximalUnitig (vertices {X} k) w') (hu : ¬spell w <:+: X)
     (hu' : ¬spell w' <:+: X) : w = w' := by
-  have start : ∀ {v : List (List α)}, IsUnitig (kmerSet k {X}) v → ¬spell v <:+: X →
+  have start : ∀ {v : List (List α)}, IsUnitig (vertices {X} k) v → ¬spell v <:+: X →
       ∃ i < v.length, 1 ≤ i ∧ v[i]? = some (X.take k) := by
     intro v hv hnv
     rcases (not_infix_iff_perfectCoverage hk hv).1 hnv with
@@ -1133,6 +1113,7 @@ section Reads
 variable {α : Type*}
 
 open Cslib.Bioinformatics.Assembly.DeBruijn (kmers)
+open Cslib.Bioinformatics.Assembly.DeBruijnJunctions (vertices)
 
 /-- **Consecutive overlapping reads.** For read intervals `r = [r₁, r₂)` and `s = [s₁, s₂)` of
 genome positions, given as pairs `(r₁, r₂)`, `s` follows `r` when `r₁ ≤ s₁`, `r₂ ≤ s₂` and the two
@@ -1303,18 +1284,20 @@ private theorem exists_sequenced {R : Finset (ℕ × ℕ)} {k : ℕ}
 
 /-- **The sequenced segments keep the `k`-mers of the reads.** Let `1 ≤ k`, let `X` be a genome and
 let `R` be a finite set of read intervals `[r₁, r₂)` with `r₁ ≤ r₂ ≤ |X|`. Then the `k`-mers of the
-sequenced segments are those of the reads: `kmerSet k (sequencedSegments X R k) = kmerSet k (R.image
-(window X))`, so both define the same de Bruijn graph.
+sequenced segments are those of the reads (`DeBruijnJunctions.vertices`):
+`vertices (sequencedSegments X R k) k = vertices (R.image (window X)) k`, so both define the same
+de Bruijn graph.
 
 Source: derived from A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of
 unsafe unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022)
 1746–1753, doi:10.1101/gr.276601.122, Methods (Safety of unitigs: the read set that induced the
 segments is irrelevant). -/
-theorem kmerSet_sequencedSegments {k : ℕ} (hk : 1 ≤ k) [DecidableEq α] {X : List α}
+theorem vertices_sequencedSegments {k : ℕ} (hk : 1 ≤ k) [DecidableEq α] {X : List α}
     {R : Finset (ℕ × ℕ)} (hR : ∀ r ∈ R, r.1 ≤ r.2 ∧ r.2 ≤ X.length) :
-    kmerSet k (sequencedSegments X R k) = kmerSet k (R.image (window X)) := by
+    vertices (sequencedSegments X R k) k = vertices (R.image (window X)) k := by
   ext x
-  simp only [mem_kmerSet, mem_sequencedSegments, Finset.mem_image]
+  simp only [vertices, Finset.mem_biUnion, List.mem_toFinset, mem_sequencedSegments,
+    Finset.mem_image]
   constructor
   · rintro ⟨S, ⟨I, hI, rfl⟩, hx⟩
     obtain ⟨rs, hrs, hch, ha, hb⟩ := hI.1
@@ -1338,18 +1321,18 @@ theorem kmerSet_sequencedSegments {k : ℕ} (hk : 1 ≤ k) [DecidableEq α] {X :
 
 /-- **Theorem 1 for the sequenced segments of error-free reads.** Let `1 ≤ k`, let `X` be a genome,
 let `R` be a finite set of read intervals `[r₁, r₂)` with `r₁ ≤ r₂ ≤ |X|`, and let `w` be a unitig
-of the de Bruijn graph of the read `k`-mers, `G_basic(kmerSet k (R.image (window X)))`. Then `w` is
-unsafe for the sequenced segments `𝒮 = sequencedSegments X R k` iff every `S ∈ 𝒮` satisfies one of
-the four cases `UnsafeCase k w S`.
+of the de Bruijn graph of the read `k`-mers, `G_basic(DeBruijnJunctions.vertices (R.image (window
+X)) k)`. Then `w` is unsafe for the sequenced segments `𝒮 = sequencedSegments X R k` iff every `S ∈
+𝒮` satisfies one of the four cases `UnsafeCase k w S`.
 
 Source: A. Rahman and P. Medvedev, "Assembler artifacts include misassembly because of unsafe
 unitigs and underassembly because of bidirected graphs", Genome Research 32(9) (2022) 1746–1753,
 doi:10.1101/gr.276601.122, Methods (Safety of unitigs), Theorem 1. -/
 theorem isUnsafe_sequencedSegments_iff {k : ℕ} (hk : 1 ≤ k) [DecidableEq α] {X : List α}
     {R : Finset (ℕ × ℕ)} (hR : ∀ r ∈ R, r.1 ≤ r.2 ∧ r.2 ≤ X.length) {w : List (List α)}
-    (hw : IsUnitig (kmerSet k (R.image (window X))) w) :
+    (hw : IsUnitig (vertices (R.image (window X)) k) w) :
     IsUnsafe (sequencedSegments X R k) w ↔ ∀ S ∈ sequencedSegments X R k, UnsafeCase k w S :=
-  isUnsafe_iff hk (by rwa [kmerSet_sequencedSegments hk hR])
+  isUnsafe_iff hk (by rwa [vertices_sequencedSegments hk hR])
 
 end Reads
 
