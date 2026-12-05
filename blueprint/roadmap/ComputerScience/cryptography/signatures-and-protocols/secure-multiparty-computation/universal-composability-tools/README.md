@@ -8,3 +8,6 @@
 - [Static emulation from adaptive emulation and transitivity of emulation](uc-adaptive-implies-static.md)
 - [Universal composition with joint state and multi-session composition](uc-joint-state-composition.md)
 - [Canetti–Fischlin: UC commitments are impossible in the plain model](uc-commitment-impossibility.md)
+- [Generalized universal composability (GUC) with global setup](generalized-uc-global-setup.md)
+- [Universal composition with global setup (GUC composition theorem)](guc-composition-theorem.md)
+- [UC-secure bit commitment in the CRS hybrid model](uc-commitment-in-crs-hybrid-model.md)
