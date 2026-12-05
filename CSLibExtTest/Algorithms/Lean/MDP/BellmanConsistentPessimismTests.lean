@@ -281,7 +281,8 @@ example : h ∉ versionSpace (1 / 2) D F F_nonempty (1 / 8) π1 := by
 
 /-! ## The pessimistic choice at `ε = 1/8` -/
 
-/-- The maximizers: `h` in the version space of `π0` and `f1` otherwise. -/
+/-- The maximizers of the run: `h` at `π0`, and `f1`, the maximizer for `π1`, at every other
+policy. -/
 noncomputable def fmax (π : StochasticPolicy (Fin 2) (Fin 2)) : Fin 2 × Fin 2 → ℝ := by
   classical exact if π = π0 then h else f1
 
