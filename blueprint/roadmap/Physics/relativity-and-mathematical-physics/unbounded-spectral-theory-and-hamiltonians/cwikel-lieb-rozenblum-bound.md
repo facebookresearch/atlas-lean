@@ -1,0 +1,30 @@
+# Cwikel–Lieb–Rozenblum bound on negative eigenvalues
+
+In dimensions $d \ge 3$, the number of strictly negative eigenvalues of $-\Delta + V$ on $L^2(\mathbb{R}^d)$ is bounded by $L_{0, d} \int_{\mathbb{R}^d} V_-(x)^{d/2}\,dx$, matching the semiclassical phase-space volume up to a dimension-dependent constant.
+
+Let $d \ge 3$ and let $V : \mathbb{R}^d \to \mathbb{R}$ be measurable with $V_- = \max(-V, 0) \in L^{d/2}(\mathbb{R}^d)$ and $V_+ \in L^1_{\mathrm{loc}}(\mathbb{R}^d)$. Let $H = -\Delta + V$ be the self-adjoint Schrödinger operator on $L^2(\mathbb{R}^d)$ defined via its closed semibounded quadratic form, and let $N_-(H)$ denote the number of strictly negative eigenvalues of $H$ counted with multiplicity (i.e. $\operatorname{rank} E_H((-\infty, 0))$).
+
+**Theorem (Cwikel–Lieb–Rozenblum).** For every dimension $d \ge 3$, there exists a finite universal constant $L_{0, d} > 0$, independent of $V$, such that
+
+$$
+N_-(-\Delta + V) \le L_{0, d} \int_{\mathbb{R}^d} V_-(x)^{d/2}\,dx.
+$$
+
+The bound is the critical $\gamma = 0$ endpoint of the Lieb–Thirring family and fails in dimensions $d = 1, 2$, where any nonzero nonpositive potential $V \in C_c^\infty(\mathbb{R}^d)$ produces at least one negative bound state regardless of how small $\|V_-\|_{L^{d/2}}$ is. Lieb's path-integral proof via the Birman–Schwinger operator and the heat kernel $e^{t\Delta}$ yields the explicit constant $L_{0, 3} \le 0.1156$ in dimension $d = 3$ (compared with the semiclassical constant $L^{\mathrm{cl}}_{0, 3} = (6\pi^2)^{-1} \approx 0.01689$).
+
+## Depends on
+
+- [Birman–Schwinger principle for negative eigenvalues](birman-schwinger-principle.md)
+- [Lieb–Thirring eigenvalue moment inequalities](lieb-thirring-eigenvalue-moment-bounds.md)
+
+## Proof depends on
+
+- [Birman–Schwinger principle for negative eigenvalues](birman-schwinger-principle.md)
+- [Trace-class operators on an arbitrary Hilbert space](../../../Analysis/operator-theory/spectral-theory/trace-class-operators.md)
+
+## Sources
+
+- M. Cwikel, "Weak type estimates for singular values and the number of bound states of Schrödinger operators", *Annals of Mathematics* 106 (1977), 93–100. https://doi.org/10.2307/1971160, Theorem 1 (weak-type $L^p$ singular-value bound and proof of the CLR inequality).
+- E. H. Lieb, "Bounds on the eigenvalues of the Laplace and Schroedinger operators", *Bulletin of the American Mathematical Society* 82 (1976), 751–753. https://doi.org/10.1090/S0002-9904-1976-14149-3, Theorem 1 (announcement of the CLR bound and explicit three-dimensional constant).
+- E. H. Lieb, "The number of bound states of one-body Schroedinger operators and the Weyl problem", *Proceedings of Symposia in Pure Mathematics* 36 (1980), 241–252. https://doi.org/10.1090/pspum/036/573436, Theorem 1 (full path-integral proof of the CLR bound).
+- R. L. Frank, A. Laptev and T. Weidl, *Schrödinger Operators: Eigenvalues and Lieb–Thirring Inequalities*, Cambridge Studies in Advanced Mathematics 200, Cambridge University Press, 2022. https://doi.org/10.1017/9781009218436, Chapter 4, §4.3, Theorem 4.31 (Cwikel–Lieb–Rozenblum theorem for $d \ge 3$).

@@ -1,0 +1,47 @@
+# Self-adjoint extensions of momentum on a bounded interval
+
+Restricting $P_L = -i\frac{d}{dx}$ from the half-line to a bounded interval $(0, L)$ makes both $e^{-x}$ and $e^{x}$ square-integrable, changing the deficiency indices to $(1, 1)$ and producing a $\mathrm{U}(1)$ family of self-adjoint extensions.
+
+Let $0 < L < \infty$ and $\mathcal{H} = L^2(0, L)$ with inner product $\langle \phi, \psi \rangle = \int_0^L \overline{\phi(x)}\,\psi(x)\,dx$ (conjugate-linear in the first variable). Define the minimal bounded-interval momentum operator
+
+$$
+D(P_L) = C_c^\infty(0, L), \qquad (P_L\psi)(x) = -i\psi'(x).
+$$
+
+**Theorem (Domain-comparison check: bounded interval $(0, L)$).**
+
+1. **Symmetry, closure, and adjoint:** $P_L$ is densely defined and symmetric on $L^2(0, L)$ by integration by parts. Its closure $\overline{P_L}$ has domain $H^1_0(0, L) = \{\psi \in H^1(0, L) : \psi(0) = \psi(L) = 0\}$, and its adjoint $P_L^*$ has domain $H^1(0, L)$ with $P_L^*\psi = -i\psi'$ and integration-by-parts boundary form
+
+$$
+\langle P_L^* u, v \rangle - \langle u, P_L^* v \rangle = i\!\left(\overline{u(L)}\,v(L) - \overline{u(0)}\,v(0)\right) \qquad (u, v \in H^1(0, L)).
+$$
+
+2. **Equal deficiency indices $(1, 1)$:** Solving $P_L^*\psi = \pm i\psi$ gives $\psi(x) = C e^{\mp x}$. Because $L < \infty$, both exponentials are square-integrable on $(0, L)$:
+
+$$
+\int_0^L |e^{-x}|^2\,dx = \frac{1 - e^{-2L}}{2} < \infty, \qquad \int_0^L |e^{x}|^2\,dx = \frac{e^{2L} - 1}{2} < \infty.
+$$
+
+Hence $\mathcal{K}_+(P_L) = \operatorname{span}\{e^{-x}\}$ and $\mathcal{K}_-(P_L) = \operatorname{span}\{e^{x}\}$, giving $n_+(P_L) = n_-(P_L) = 1$.
+3. **$\mathrm{U}(1)$ family of self-adjoint extensions:** By von Neumann's extension theorem, the self-adjoint extensions of $P_L$ are precisely the operators $P_{L, \theta}$ ($\theta \in [0, 2\pi)$) given by $P_{L, \theta}\psi = -i\psi'$ on
+
+$$
+D(P_{L, \theta}) = \left\{ \psi \in H^1(0, L) : \psi(L) = e^{i\theta} \psi(0) \right\}.
+$$
+
+With normalized deficiency vectors $e_+(x) = c_L e^{-x}$ and $e_-(x) = c_L e^{x-L}$ ($c_L = \sqrt{2/(1 - e^{-2L})}$), the von Neumann unitary $U(e_+) = e^{i\phi} e_-$ maps bijectively to the boundary phase via the unit-circle Möbius map $e^{i\theta} = (e^{-L} + e^{i\phi})/(1 + e^{-L}e^{i\phi})$. Each $P_{L, \theta}$ has purely discrete simple spectrum $\{(2\pi k + \theta)/L : k \in \mathbb{Z}\}$ with orthonormal eigenbasis $L^{-1/2} e^{i(2\pi k + \theta)x/L}$ and generates the twisted-periodic unitary translation group on $L^2(0, L)$.
+
+## Depends on
+
+- [Von Neumann's self-adjoint extension theorem](von-neumann-self-adjoint-extension-theorem.md)
+- [Momentum operator on the half-line has no self-adjoint extension](half-line-momentum-operator-no-self-adjoint-extension.md)
+
+## Proof depends on
+
+- [Von Neumann's self-adjoint extension theorem](von-neumann-self-adjoint-extension-theorem.md)
+- [Stone's theorem on one-parameter unitary groups](stone-theorem-unitary-groups.md)
+
+## Sources
+
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness*, Academic Press, 1975 (ISBN 978-0-12-585002-5)., Chapter X, §X.1, Example 1, pp. 141–143 (self-adjoint extensions of $-i\frac{d}{dx}$ on a bounded interval with indices $(1, 1)$).
+- K. Schmüdgen, *Unbounded Self-Adjoint Operators on Hilbert Space*, Graduate Texts in Mathematics 265, Springer, 2012. https://doi.org/10.1007/978-94-007-4753-1, Chapter 13, §13.1 (von Neumann classification of boundary conditions $\psi(L) = e^{i\theta}\psi(0)$ on a bounded interval).
