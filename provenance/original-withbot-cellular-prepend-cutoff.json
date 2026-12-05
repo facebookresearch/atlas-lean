@@ -1,0 +1,14 @@
+{
+  "production_paths": [
+    "MathlibExt/CategoryTheory/Limits/OriginalFrontPrepend.lean",
+    "MathlibExt/CategoryTheory/SmallObject/OriginalFrontPrependCellular.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/CategoryTheory/Limits/OriginalFrontPrependClient.lean",
+    "MathlibExtTest/CategoryTheory/SmallObject/OriginalFrontPrependCellularClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19799",
+  "source_credit": "Original Formal-Math cellular normalization and localization contributors. Original copyright, license and credit retained.",
+  "adaptation": "Port the original WithBot prepend and actual first-block cutoff to Lean 4.36. Use the existing Atlas normalizer and preserve the same inner histories and suffix cocone. These paths are absent at the current Formal-Math sync pin.",
+  "validation": "Two focused producers and two importing clients. Twelve standard-only axiom readbacks."
+}
