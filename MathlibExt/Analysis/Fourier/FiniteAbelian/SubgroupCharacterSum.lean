@@ -20,9 +20,9 @@ the `DecidablePred` instance on `AddSubgroup.pi` that the statement needs, which
 `AddChar.instDecidablePredMemPiUniv`. Changes made: the theorem and the instance are renamed into
 this file's namespace, and the instance is file-local; the docstring now states the setting, writes
 the factor subgroups as `Kᵢ`, gives the source's own version of the exercise in place of a note on
-the instance and ends with a `Source:` paragraph that credits the book first; the proof is new. The
-attribution notices of AxQM's NOTICE file that pertain to this statement are reproduced in
-`WantedExt/Sources/AxQM.md`.
+the instance, and ends with a `Source:` paragraph that credits the book first and gives no
+difficulty band; the proof is new. The attribution notices of AxQM's NOTICE file that pertain to
+this statement are reproduced in `WantedExt/Sources/AxQM.md`.
 -/
 module
 
@@ -91,8 +91,7 @@ Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Informa
 University Press, Exercise 5.26, in the numbering of Axiomatic AI's formalization
 `AddChar.sum_pi_subgroup_zmod_eq_natCard_iff` in
 `AxQM/ToMathlib/Analysis/Fourier/FiniteAbelian/SubgroupCharacterSum.lean` (Axiomatic-AI/AxQM,
-branch `independent`, 2ccf167; difficulty band small), which cites the book by item and page
-(p. 242).
+branch `independent`, 2ccf167), which cites the book by item and page (p. 242).
 -/
 theorem sum_pi_subgroup_zmod_eq_natCard_iff (K : ∀ i, AddSubgroup (ZMod (n i)))
     [∀ i, DecidablePred (· ∈ K i)] (ℓ : ∀ i, ZMod (n i)) :
