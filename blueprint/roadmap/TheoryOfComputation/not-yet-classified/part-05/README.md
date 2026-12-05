@@ -15,3 +15,6 @@
 - [Revealment Cross Box](part-02/revealment-cross-box/README.md)
 - [Sharpness FK](part-02/sharpness-fk/README.md)
 - [Tree Complete](part-02/tree-complete/README.md)
+- [LTLModel Checking Wanted](part-02/ltl-model-checking-wanted.md)
+- [Eilenberg's variety theorem](part-02/eilenberg-correspondence.md)
+- [Schützenberger's theorem, converse direction: aperiodic syntactic monoid implies star-free](part-02/schutzenberger-converse.md)
