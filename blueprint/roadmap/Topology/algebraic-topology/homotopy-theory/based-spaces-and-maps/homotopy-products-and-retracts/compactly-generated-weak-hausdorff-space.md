@@ -4,7 +4,7 @@ A space is compactly generated when a subset is closed whenever its inverse imag
 
 ## Depends on
 
-- [Based topological spaces](based-space.md)
+- [Pointed Top Cat](../../../../not-yet-classified/pointed-top-cat/pointed-top-cat.md)
 
 ## Sources
 

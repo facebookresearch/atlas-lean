@@ -13,3 +13,5 @@ The statements below develop spectral realizations and actions.
 - [Multiplications on the MU-quotient Morava K-spectrum](morava-k-quotient-multiplication.md)
 - [Period-normalized finite-field Morava homology](morava-k-period-normalized-homology.md)
 - [The finite Morava E residue module](morava-e-residue-module.md)
+
+- [B(n) and K(n) have the same Bousfield class](b-n-morava-k-bousfield-class.md)

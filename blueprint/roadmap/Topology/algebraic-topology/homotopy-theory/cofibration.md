@@ -9,13 +9,7 @@ $A\times I$. If $A$ is closed, the gluing lemma makes the resulting
 function on their union continuous. The extension property asks for a
 continuous map on all of $X\times I$.
 
-## Depends on
-
-- [Continuous maps](../../topological-spaces/continuous-map.md): the maps and homotopies are continuous.
-- [The subspace topology](../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md): the inclusion regards $A$ as a subspace of $X$.
-- [The product topology](../../topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md): the homotopies are defined on products with the interval.
-
 ## Sources
 
-- [Allen Hatcher, *Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, Chapter 0, “The Homotopy Extension Property”.
-- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §4.H, for the cofibration terminology.
+- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 — [source edition](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Chapter 0, Homotopy Extension Property, p. 14.
+- ATLAS, Set.HasHomotopyExtensionProperty at baseline 0eacee4269d7ef118d45f0bce817555d7def6114 — [source edition](https://github.com/facebookresearch/atlas-lean/blob/0eacee4269d7ef118d45f0bce817555d7def6114/MathlibExt/Topology/Homotopy/Cofibration.lean), definition Set.HasHomotopyExtensionProperty, beginning at line 34.

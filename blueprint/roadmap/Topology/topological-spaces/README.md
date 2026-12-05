@@ -22,3 +22,7 @@ Foundations of point-set topology: open and closed sets, closure and interior, n
 - [A constructible set contains a dense open subset of its closure](exists-is-open-inter-closure-subset-and.md)
 - [Closed subsets descend along a surjection locally](is-closed-i-union-and-preimage-i-union-e.md)
 - [Partial homeomorphisms](tendsto-nhds-ne.md)
+
+## Further constructions and comparisons
+
+- [Quotient and product lemmas](quotient-and-product-lemmas/README.md)

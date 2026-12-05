@@ -20,3 +20,8 @@ All PDF page indices refer to the linked author corrected copy of April 9, 2017.
 - HTT Lemma 3.2.3.1 and the proof of Lemma 3.2.3.2, printed pp.188–189 / author PDF pp.206–207: point unstraightening and the fibre/evaluation comparison. [PDF](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=206).
 - HTT Definition 3.3.2.2, printed p.211 / author PDF p.229: Cartesian and cocartesian classification conventions. [PDF](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=229).
 - HTT Proposition 4.2.4.4, printed p.258 / author PDF p.276: the simplicial-diagram/functor-category comparison with its combinatorial and C-chunk hypotheses. [PDF](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=276).
+
+## Further constructions and comparisons
+
+- [Goodwillie approximations](goodwillie-approximations/README.md)
+- [Group objects](group-objects/README.md)

@@ -10,3 +10,5 @@ The statements below develop duality and compactness.
 - [The derived function spectrum](function-spectrum.md)
 
 ## Further constructions and comparisons
+
+- [Finite spectra are the compact spectra](finite-spectrum-compactness.md)

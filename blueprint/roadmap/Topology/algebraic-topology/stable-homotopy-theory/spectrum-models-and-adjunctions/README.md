@@ -15,3 +15,6 @@ The statements below develop spectrum models and adjunctions.
 - [Symmetric and orthogonal spectrum comparison](symmetric-orthogonal-quillen-comparison.md)
 - [Symmetric spectra of spaces and simplicial sets](symmetric-topological-simplicial-quillen-comparison.md)
 - [The sequential free/evaluation adjunction](sequential-free-evaluation-adjunction.md)
+
+- [Classical Ω-spectra](omega-spectrum.md)
+- [The free/forgetful spectral-module adjunction](module-free-forgetful-adjunction.md)

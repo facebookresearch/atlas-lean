@@ -6,3 +6,9 @@
 - [Naturality of the Hurewicz maps](hurewicz-map-naturality.md)
 - [Hurewicz theorem for (n−1)-connected spaces, n ≥ 2](hurewicz-theorem.md)
 - [Relative Hurewicz map](relative-hurewicz-map.md)
+
+## Further constructions and comparisons
+
+- [The Hurewicz maps preserve addition](hurewicz-map-homomorphism.md)
+- [The absolute Hurewicz map](hurewicz-map.md)
+- [The canonical degree-one Hurewicz map](hurewicz-h1-canonical-map.md)

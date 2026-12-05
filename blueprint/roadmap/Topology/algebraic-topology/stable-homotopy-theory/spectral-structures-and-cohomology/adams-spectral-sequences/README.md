@@ -11,3 +11,6 @@ The statements below develop adams spectral sequences.
 ## Further constructions and comparisons
 
 - [Pairing of truncated mod-p Adams towers](adams-tower-layer-pairing.md)
+
+- [Completion of the canonical Adams tower](adams-tower-completion.md)
+- [The Adams filtration of the tower target](adams-filtration.md)

@@ -11,3 +11,7 @@ The chapters and statements below develop presheaves and ind completions.
 - [Small-site presheaf infinity-categories are presentable](infinity-presheaf-category-is-presentable.md)
 - [The filtered Ind universal property](ind-filtered-colimit-universal-property.md)
 - [The presheaf category is Ind of its compact presheaves](presheaf-ind-presentation.md)
+
+## Further constructions and comparisons
+
+- [Accessible category constructions](accessible-category-constructions/README.md)
