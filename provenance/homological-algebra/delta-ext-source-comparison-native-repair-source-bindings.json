@@ -33,5 +33,21 @@
   },
   "private46c8_or4f9d71_as_public": false,
   "no_copied_upstream_attribution_invented": true,
-  "Native_acceptance": "PENDING"
+  "Native_acceptance": "PENDING",
+  "current_native_repair_public_head": "b7243e5484041118eb0e1a48d6a7d4eaa1598b49",
+  "actual_public_provider": "f38bd5ca32e6c04b3c53394053622e021dea1e9e",
+  "additional_owned_native_proof_repairs": [
+    {
+      "path": "MathlibExtTest/CategoryTheory/Abelian/DeltaFunctor/RestrictionComparisonTorsionTests.lean",
+      "old_public_sha256": "c9ff7bc4f508367a66a74038757cc0ead84c3cbffdab931e546ec2831943eaf1",
+      "new_sha256": "a7692ba19a52df1f9c91b865e0bc4c6e0b8fb1de33cb59327a166ff347799375",
+      "changes": "Actual native typed proof joins only; every original assertion/header/definition/model/world/option retained."
+    },
+    {
+      "path": "MathlibExtTest/CategoryTheory/Abelian/Ext/TwoVariableDerivedTorsionTests.lean",
+      "old_public_sha256": "dbdbe35445c242798860cd053d52ab0ab590b35f18d90e35603ca63ffe24c9fd",
+      "new_sha256": "8e2d3d82707233297c61310500c606f1fb8e65c281d08c7cbe04f1dd6f4a63f4",
+      "changes": "Actual native typed proof joins only; every original assertion/header/definition/model/world/option retained."
+    }
+  ]
 }

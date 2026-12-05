@@ -1,0 +1,19 @@
+{
+  "kind": "source-version-reception-and-authored-client-repair",
+  "public_feature_source": "205e396e6a3ba18f4283abacee624a3dffa6fc10",
+  "received_current_repair_source": "b7243e5484041118eb0e1a48d6a7d4eaa1598b49",
+  "provider_base_original": "abddf0c003d73b08d488feca46fbd7bf837962fb",
+  "public_Main": "22e7d0c58eb042f1952e588a309a1cb1a68fd254",
+  "license": "Repository LICENSE and original legal/source notices retained",
+  "client": {
+    "path": "MathlibExtTest/Algebra/Homology/SplitBoundaryIntegerTests.lean",
+    "public_original_blob": "0fe02cc8306ac83eaee4bfa08abca3ccd0cb4a33",
+    "current_repaired_blob": "5bfff9af7e4d2f13a1a9e76066abce9c529b8caa",
+    "assertions": 5,
+    "raw_models_worlds_maps_signs_unchanged": true,
+    "new_upstream_import_origin_row": false
+  },
+  "copied_source_identity_not_foreign_or_feature_ancestry": true,
+  "feature_own_ten_modules_not_absorbed": true,
+  "no_new_engine_or_outcome_hypothesis": true
+}

@@ -121,6 +121,15 @@
       "upstream_sha256": "ad44031dc60fe2382668309a2e365c665da76ef0bdc89340dcc43fd7bb3a66b7"
     },
     {
+      "path": "MathlibExtTest/CategoryTheory/CategoryCohomology/RoosRightDerived.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "e946a12d9061540123d7eb6c23ae016fdb2e7dc5a5a428101aa105e42a641972",
+      "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "757fb79de290d2093af5881125174bfae5c3e2fd07657d413997e5d41e32b041"
+    },
+    {
       "path": "MathlibExtTest/CategoryTheory/CategoryCohomology/RoosUniversal.lean",
       "backport": "not-needed",
       "disposition": "diverged",
@@ -1214,15 +1223,6 @@
       "rationale": "Use the already-merged WaldhausenCategoryWithoutGluing provider. The legacy class fields agree after renaming; no gluing axiom is changed.",
       "upstream_commit": "11faf00241b371826000ec82975d096d2ab584d0",
       "upstream_sha256": "ff46a9e8e32e1b92f66870de4cb4745e23d0546f433c78a09fc0cd91d75a3fb0"
-    },
-    {
-      "path": "MathlibExtTest/CategoryTheory/CategoryCohomology/RoosRightDerived.lean",
-      "backport": "not-needed",
-      "disposition": "diverged",
-      "published_sha256": "e946a12d9061540123d7eb6c23ae016fdb2e7dc5a5a428101aa105e42a641972",
-      "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved.",
-      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
-      "upstream_sha256": "757fb79de290d2093af5881125174bfae5c3e2fd07657d413997e5d41e32b041"
     }
   ]
 }

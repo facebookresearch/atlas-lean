@@ -208,10 +208,12 @@ private def pulledNegation :=
 example :
     (CohomologicalDeltaFunctor.Hom.app pulledNegation.hom 1).app M =
       (LF Q).map (-𝟙 M) := by
-  rw [CohomologicalDeltaFunctor.precomposeComparisonIso_hom_app_app]
-  exact congrArg (fun t => t.app M)
+  have h := CohomologicalDeltaFunctor.precomposeComparisonIso_hom_app_app
+    (𝟭 C) identityExact (𝟭 C) (𝟭 C) identityExact identityExact T T deltaNegation 1 M
+  have hchange := congrArg (fun t => t.app M)
     (CohomologicalDeltaFunctor.precomposeChangeIso_hom_app
       (𝟭 C) (𝟭 C) identityExact identityExact negateIdentity T 1)
+  exact h.trans hchange
 
 private theorem negative_coordinate : derivedCoordinate (-ζ) = (2 : ZMod 3) := by
   rw [map_neg]
@@ -225,10 +227,12 @@ example :
       (((CohomologicalDeltaFunctor.Hom.app pulledNegation.hom 1).app M).hom ζ) = 2 := by
   rw [show (CohomologicalDeltaFunctor.Hom.app pulledNegation.hom 1).app M =
       (LF Q).map (-𝟙 M) by
-    rw [CohomologicalDeltaFunctor.precomposeComparisonIso_hom_app_app]
-    exact congrArg (fun t => t.app M)
+    have h := CohomologicalDeltaFunctor.precomposeComparisonIso_hom_app_app
+      (𝟭 C) identityExact (𝟭 C) (𝟭 C) identityExact identityExact T T deltaNegation 1 M
+    have hchange := congrArg (fun t => t.app M)
       (CohomologicalDeltaFunctor.precomposeChangeIso_hom_app
-        (𝟭 C) (𝟭 C) identityExact identityExact negateIdentity T 1)]
+        (𝟭 C) (𝟭 C) identityExact identityExact negateIdentity T 1)
+    exact h.trans hchange]
   rw [(LF Q).map_neg, (LF Q).map_id]
   exact negative_coordinate
 
@@ -319,8 +323,11 @@ private def tripleInjection : regularModule ⟶ regularModule :=
 private instance : Mono tripleInjection :=
   (leftMultiplication_mono_iff.{0, 1} ℤ 3).2 regular_three
 private def coefficientSequence : ShortComplex C := ShortComplex.cokernelSequence tripleInjection
-private theorem coefficientSequence_exact : coefficientSequence.ShortExact where
-  exact := ShortComplex.cokernelSequence_exact tripleInjection
+private theorem coefficientSequence_exact : coefficientSequence.ShortExact := by
+  letI : Mono coefficientSequence.f := by
+    change Mono tripleInjection
+    infer_instance
+  exact { exact := ShortComplex.cokernelSequence_exact tripleInjection }
 
 example : tripleInjection.hom (ULift.up (MulOpposite.op (1 : ℤ))) ≠ 0 := by
   intro h

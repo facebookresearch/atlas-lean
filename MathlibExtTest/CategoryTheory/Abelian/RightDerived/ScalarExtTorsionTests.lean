@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.CategoryTheory.Abelian.RightDerived.Linear
+import MathlibExt.CategoryTheory.Abelian.RightDerived.NatTransLinear
 import MathlibExt.CategoryTheory.Abelian.Ext.DerivedCoyoneda
 import MathlibExt.Algebra.Category.ModuleCat.RegularElementExt
 import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives

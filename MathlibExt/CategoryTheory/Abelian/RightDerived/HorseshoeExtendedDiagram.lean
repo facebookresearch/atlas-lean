@@ -11,6 +11,7 @@ LICENSE file in the root directory of this source tree.
 module
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExtClass
 public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
+public import Mathlib.CategoryTheory.Abelian.Injective.Ext
 public import MathlibExt.Algebra.Homology.HomologicalComplex.ConeBoundary
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.HorseshoeData
 

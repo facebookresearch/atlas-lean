@@ -106,7 +106,7 @@ private def detector : V →+ B :=
 
 private lemma detector_class : detector classOne = coefficientOne := by
   have h : (derivedComparison.hom.app B).hom classOne = extClass :=
-    ConcreteCategory.congr_hom (derivedComparison.app B).inv_hom_id extClass
+    ModuleCat.hom_inv_apply (derivedComparison.app B) extClass
   exact (congrArg extDetector h).trans extDetector_class
 
 private lemma class_ne_zero : classOne ≠ 0 := by
@@ -141,7 +141,7 @@ private lemma component_neg_identity : component = -𝟙 V := by
     CohomologicalDeltaFunctor.precomposeIdentityShortExact
     CohomologicalDeltaFunctor.precomposeIdentityShortExact T T sourceComparison 1 X
   change component = (F.rightDerived 1).map (-𝟙 B) at h
-  exact h.trans ((Functor.map_neg (F.rightDerived 1) (𝟙 B)).trans
+  exact h.trans ((Functor.map_neg (F.rightDerived 1) (f := 𝟙 B)).trans
     (congrArg (fun f : V ⟶ V => -f) ((F.rightDerived 1).map_id B)))
 
 private lemma component_value : component.hom classOne = -classOne :=
@@ -156,10 +156,10 @@ private def derivedCoefficient : V ⟶ V := (T.T 1).map (restriction.map coeffic
 
 private lemma derivedCoefficient_neg_identity : derivedCoefficient = -𝟙 V := by
   have h : restriction.map coefficientMap = -𝟙 B :=
-    (Functor.map_neg restriction (𝟙 X)).trans
+    (Functor.map_neg restriction (f := 𝟙 X)).trans
       (congrArg (fun f : B ⟶ B => -f) (restriction.map_id X))
   exact (congrArg (fun f : B ⟶ B => (F.rightDerived 1).map f) h).trans
-    ((Functor.map_neg (F.rightDerived 1) (𝟙 B)).trans
+    ((Functor.map_neg (F.rightDerived 1) (f := 𝟙 B)).trans
       (congrArg (fun f : V ⟶ V => -f) ((F.rightDerived 1).map_id B)))
 
 private lemma coefficient_value : derivedCoefficient.hom classOne = -classOne :=
