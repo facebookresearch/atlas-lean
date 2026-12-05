@@ -22,9 +22,14 @@ Expand the smash with Sigma-infinity-plus of a path space as its space-indexed c
 
 ## Expansion
 
-Construct the comparison between the chosen symmetric-spectrum localization and the stable presentable spectrum infinity-category, together with the coherent functor-category and derived Kan-extension models. Construct the coherent inverse-path transport and category-of-elements/Fubini comparison over the contractible path groupoid S_{s/}.
+1. Identify the comma groupoid of the diagonal at $(s,t)$ with the
+   path space from $s$ to $t$ and specify the two transport maps.
+2. Replace the smash with the suspended path space by its indexed
+   colimit, and compute the total colimit over the contractible undergroupoid.
+3. Check that reindexing in $s$ transports the inverse-path evaluation
+   cocone by $D(\gamma)$, naturally in the coefficient $D$.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(iv), Delta!S family and coefficient evaluation, author p29.
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Theorem 5.1.5.6; Lemma 5.1.5.2, representable/category-of-elements evaluation, pp321–324.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(iv), Delta!S family and coefficient evaluation, author p. 29.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Theorem 5.1.5.6; Lemma 5.1.5.2, representable/category-of-elements evaluation, pp. 321–324.

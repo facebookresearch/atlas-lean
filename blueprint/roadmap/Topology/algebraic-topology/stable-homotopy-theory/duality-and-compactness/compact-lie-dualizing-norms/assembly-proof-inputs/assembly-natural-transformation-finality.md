@@ -19,9 +19,14 @@ Both H and A_S^asm are left Kan extensions of their compact restrictions. The fu
 
 ## Expansion
 
-Construct the comparison between the chosen symmetric-spectrum localization and the stable presentable spectrum infinity-category, together with the coherent functor-category and derived Kan-extension models. Construct the mapping-space Kan adjunction for coherent natural transformations and use the compact-source formula to establish its finality comparison.
+1. Show that a colimit-preserving functor $H$ is the pointwise left Kan
+   extension of its restriction to compact sources.
+2. Compare the two mapping spaces of natural transformations with the
+   compact restriction, allowing the target $p_*$ to be non-cocontinuous.
+3. Identify this comparison with composition by the assembly map, and
+   show that the space of lifts of any transformation to $p_*$ is contractible.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(iii),(v), finality and uniqueness proof, author p29.
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Corollary 4.3.2.16; Proposition 5.3.5.10, pp401–402.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(iii), (v), finality and uniqueness proof, author p. 29.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Corollary 4.3.2.16; Proposition 5.3.5.10, pp. 401–402.

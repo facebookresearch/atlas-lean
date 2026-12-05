@@ -22,10 +22,15 @@ Stabilize space-valued local systems pointwise, then apply the free presheaf coc
 
 ## Expansion
 
-Construct the comparison between the chosen symmetric-spectrum localization and the stable presentable spectrum infinity-category, together with the coherent functor-category and derived Kan-extension models. Construct coherent inversion of the groupoid and the enriched co-Yoneda Kan formula for the diagonal smash colimit, including its full natural-transformation comparison.
+1. Pass from the full stabilization equivalence to the free presheaf
+   cocompletion adjunction and identify its restriction on representables.
+2. Use groupoid inversion to recover covariant spectral coefficients;
+   compare the left Kan extension formula with the diagonal smash colimit.
+3. Show that evaluation on induced spheres is inverse to this formula,
+   with the same coherent natural transformations and transports.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(iv), full classification and unraveling, author p29.
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Theorem 5.1.5.6 and Lemmas 5.1.5.2–5, pp321–324.
-- Jacob Lurie, Higher Algebra, 18 September 2017 — [checked edition](https://www.math.ias.edu/~lurie/papers/HA.pdf), Corollary 1.4.4.5 and proof, p157.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(iv), full classification and unraveling, author p. 29.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Theorem 5.1.5.6 and Lemmas 5.1.5.2–5, pp. 321–324.
+- Jacob Lurie, Higher Algebra, 18 September 2017 — [checked edition](https://www.math.ias.edu/~lurie/papers/HA.pdf), Corollary 1.4.4.5 and proof, p. 157.

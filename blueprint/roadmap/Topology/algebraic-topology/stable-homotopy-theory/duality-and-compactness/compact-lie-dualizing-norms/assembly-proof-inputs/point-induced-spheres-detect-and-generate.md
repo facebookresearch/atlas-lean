@@ -14,13 +14,18 @@ Adjunction gives [Sigma^n I_s,X]=pi_n X(s). Stable homotopy groups detect equiva
 
 ## Proof depends on
 
+- [Spectrum homotopy groups as maps from spheres](../../../stable-structure/homotopy-groups-and-t-structures/stable-groups-represented-by-spheres.md)
 - [Point induction preserves compact spectra](point-induction-preserves-compact-spectra.md)
 - [Colimits in functor infinity-categories are pointwise](../../../../../../CategoryTheory/higher-categories/infinity-category-theory/limits-and-kan-extensions/pointwise-functor-colimits.md)
 
 ## Expansion
 
-Construct the comparison between the chosen symmetric-spectrum localization and the stable presentable spectrum infinity-category, together with the coherent functor-category and derived Kan-extension models. Construct the compactly generated presentable localizing subcategory and its orthogonal localization; apply sphere homotopy-group detection to identify the zero orthogonal.
+1. Compute maps from shifts of the induced sphere via evaluation, and
+   use the shifted-sphere detection test in the chosen spectrum localization.
+2. Construct the localizing subcategory of the compact generators and
+   the localization into its right orthogonal. Prove that the orthogonal
+   is zero and include the empty-groupoid case.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(i), compact generation and pi_i adjunction argument, author pp27–28.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(i), compact generation and pi_i adjunction argument, author pp. 27–28.

@@ -21,9 +21,14 @@ The comma infinity-groupoid (s/t) is the path space Map_S(s,t). Pointwise left K
 
 ## Expansion
 
-Construct the comparison between the chosen symmetric-spectrum localization and the stable presentable spectrum infinity-category, together with the coherent functor-category and derived Kan-extension models. Construct the path-space comma groupoid, its space-indexed spectrum tensor, and the enriched adjunction after every stable shift.
+1. Identify the comma groupoid of the point at $t$ with the path space
+   $\operatorname{Map}_S(s,t)$, including its transport in $t$.
+2. Identify the Kan colimit of the constant spectrum with its tensor by
+   the pointed suspension of that path space in the chosen spectrum model.
+3. Lift the mapping-space adjunction through all shifts to the mapping-spectrum
+   adjunction and check its compatibility with evaluation at $s$.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(i) and proof, author pp27–28; point-family Delta!S in proof of (iv), p29.
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Pointwise Kan-extension formula, §4.3.2, and Theorem 5.1.5.6 with Lemmas 5.1.5.2–5, pp321–324.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(i) and proof, author pp. 27–28; point-family Delta!S in proof of (iv), p. 29.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Pointwise Kan-extension formula, §4.3.2, and Theorem 5.1.5.6 with Lemmas 5.1.5.2–5, pp. 321–324.

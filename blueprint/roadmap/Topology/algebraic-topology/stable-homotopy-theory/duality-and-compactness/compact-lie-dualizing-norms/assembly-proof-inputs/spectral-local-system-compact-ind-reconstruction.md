@@ -4,7 +4,7 @@ For any U-small Kan complex S and A_S=(Fun(S,Sp_U))^omega with the U-small compa
 
 ## Proof sketch
 
-NS I.4.1(i) makes C_S compactly generated. Finite colimits, stable shifts and retracts of the point-induced compact spheres form the compact stable subcategory. Its filtered Ind-completion has compact generators, and the inclusion extends continuously to C_S. Mapping-space comparison is first checked on compact sources using compactness, then on their filtered colimits using limits in the source variable; the compact generator condition gives essential surjectivity. The category-of-elements presentation of the restricted Yoneda presheaf is A_S/X. Apply the existing compact Ind equivalence and stable Ind reconstruction, preserving their idempotent and size hypotheses. The U-small finite-colimit/retract closure of the generators supplies the small domain; its objectwise U-valued mapping-space presheaves make every compact-source overcategory essentially U-small.
+NS I.4.1(i) makes C_S compactly generated. Finite colimits, stable shifts and retracts of the point-induced compact spheres form the compact stable subcategory. Its filtered Ind-completion has compact generators, and the inclusion extends continuously to C_S. Mapping-space comparison is first checked on compact sources using compactness, then on their filtered colimits using limits in the source variable; the compact generator condition gives essential surjectivity. The category-of-elements presentation of the restricted Yoneda presheaf is A_S/X. The compact Ind criterion and stable Ind reconstruction apply to this small idempotent-complete subcategory. The U-small finite-colimit/retract closure of the generators supplies the small domain; its objectwise U-valued mapping-space presheaves make every compact-source overcategory essentially U-small.
 
 ## Depends on
 
@@ -23,9 +23,14 @@ NS I.4.1(i) makes C_S compactly generated. Finite colimits, stable shifts and re
 
 ## Expansion
 
-Construct the comparison between the chosen symmetric-spectrum localization and the stable presentable spectrum infinity-category, together with the coherent functor-category and derived Kan-extension models. Construct the passage from compact localizing generators to filtered Ind reconstruction, including full mapping-space comparison and the U-small compact skeleton.
+1. Identify the compact subcategory as the essentially small finite-colimit
+   and retract closure of the shifted point-induced spheres.
+2. Prove the mapping-space comparison for the filtered extension, first
+   from compact sources and then from filtered colimits of those sources.
+3. Use generation for essential surjectivity and identify the resulting
+   presentation of an object with its compact-source category of elements.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(i), proof and the compact-restriction step of (iii), author pp28–29.
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Propositions 5.3.5.10–11, pp402–404; Proposition 5.5.1.9, pp457–458; Lemma 5.4.2.4 and proof, pp420–421; Proposition 5.4.2.17, pp423–424; Proposition 5.5.7.8, pp499–500, compact-object/Ind correspondence; Proposition 5.3.4.17, pp398–399, finite-colimit and retract compactness proof.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(i), proof and the compact-restriction step of (iii), author pp. 28–29.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Propositions 5.3.5.10–11, pp. 402–404; Proposition 5.5.1.9, pp. 457–458; Lemma 5.4.2.4 and proof, pp. 420–421; Proposition 5.4.2.17, pp. 423–424; Proposition 5.5.7.8, pp. 499–500, compact-object/Ind correspondence; Proposition 5.3.4.17, pp. 398–399, finite-colimit and retract compactness proof.

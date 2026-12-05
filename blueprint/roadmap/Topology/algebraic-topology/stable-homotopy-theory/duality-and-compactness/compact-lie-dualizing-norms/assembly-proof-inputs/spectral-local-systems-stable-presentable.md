@@ -4,7 +4,7 @@ Fix universes U contained in V. Let S be a U-small Kan complex and let Sp_U deno
 
 ## Proof sketch
 
-HTT Proposition 5.5.3.6 applies to the U-small index and the presentable target: accessibility follows from HTT 5.4.4.3 and pointwise colimits from 5.1.2.2. Fibers and cofibers are pointwise, so the stable-category criterion gives stability, exactly HA Proposition 1.1.3.1. These are the first two citations in the published NS I.4.1 proof.
+HTT Proposition 5.5.3.6 applies to the U-small index and the presentable target: accessibility follows from HTT 5.4.4.3 and pointwise colimits from 5.1.2.2. Fibers and cofibers are pointwise, so the stable-category criterion gives stability, exactly HA Proposition 1.1.3.1.
 
 ## Depends on
 
@@ -19,10 +19,16 @@ HTT Proposition 5.5.3.6 applies to the U-small index and the presentable target:
 
 ## Expansion
 
-Construct the comparison between the chosen symmetric-spectrum localization and the stable presentable spectrum infinity-category, together with the coherent functor-category and derived Kan-extension models. The functor-category presentability and stability proof uses the pointwise finite-limit and small-colimit constructions.
+1. Derive presentability of the chosen spectrum localization with the
+   prescribed universe, and identify its finite exact squares.
+2. Construct the coherent functor category on a small space and show
+   that its evaluation functors jointly detect equivalences and compute
+   limits and colimits pointwise.
+3. Bound its accessibility rank and prove that its zero object and
+   bicartesian-square criterion are inherited pointwise.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(i), proof opening, author p28.
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition 5.5.3.6 and proof, p463; Proposition 5.4.4.3 and Proposition 5.1.2.2 as cited there.
-- Jacob Lurie, Higher Algebra, 18 September 2017 — [checked edition](https://www.math.ias.edu/~lurie/papers/HA.pdf), Proposition 1.1.3.1 and proof, p30.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(i), proof opening, author p. 28.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition 5.5.3.6 and proof, p. 463; Proposition 5.4.4.3 and Proposition 5.1.2.2 as cited there.
+- Jacob Lurie, Higher Algebra, 18 September 2017 — [checked edition](https://www.math.ias.edu/~lurie/papers/HA.pdf), Proposition 1.1.3.1 and proof, p. 30.

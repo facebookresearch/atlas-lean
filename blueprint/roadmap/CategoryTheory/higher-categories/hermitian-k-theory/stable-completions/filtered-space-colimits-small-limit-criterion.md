@@ -1,26 +1,44 @@
-# Filtered space colimits and small limits
+# Small-limit preservation detects filteredness
 
-For an infinite regular cardinal κ and a U-small infinity-category I, I is κ-filtered exactly when colim_I:Fun(I,Spc_U)→Spc_U preserves κ-small limits. In particular filtered space colimits preserve finite homotopy limits.
+Let $\kappa$ be an infinite regular cardinal and $I$ a $U$-small
+infinity-category. If $\operatorname{colim}_I:\operatorname{Fun}(I,\mathrm{Spc}_U)
+\to\mathrm{Spc}_U$ preserves $\kappa$-small limits, then $I$ is
+$\kappa$-filtered. The converse is the theorem on [filtered colimits and small limits of spaces](../../../limits-and-colimits/infinity-categorical-limits/filtered-colimits-small-limits-spaces.md).
 
 ## Proof sketch
 
-The forward implication is the existing canonical κ-filtered space-colimit theorem. For the converse, a κ-small diagram in I^op with no cone gives a limit of representable presheaves whose pointwise values are empty. Its colimit is initial. If colim_I preserves the indicated limits, that same colimit is the limit of the constant contractible realizations of the representables and is terminal, a contradiction. This is the full source converse; the forward result is reused without a second proof or credit.
-
-Here Yoneda is I^op→Fun(I,Spc_U): these are space-valued presheaves on I^op.
+For a $\kappa$-small diagram $q:K\to I^{\mathrm{op}}$, take the limit
+$P=\lim_K yq$ in $\operatorname{Fun}(I,\mathrm{Spc}_U)$, using
+$y:I^{\mathrm{op}}\to\operatorname{Fun}(I,\mathrm{Spc}_U)$. By Yoneda,
+$P(i)$ is the space of cones on $q$ with vertex $i$. If no cone exists
+then $P$ is pointwise initial, and its colimit is empty. Each representable
+$y(i)$ has contractible colimit, since its category of elements is the
+undercategory $I_{i/}$ with initial object $\operatorname{id}_i$.
+Preservation of the limit of $yq$ would therefore identify the empty
+space with the limit of a diagram of terminal spaces, which is terminal.
+Thus every such $q$ has a cone, or dually every $\kappa$-small diagram
+in $I$ has a cocone.
 
 ## Depends on
 
+- [Kappa-filtered infinity-category](../../../accessible-and-presentable-categories/infinity-categories/accessibility-and-ind-categories/kappa-filtered-infinity-category.md)
 - [Space-valued presheaves on a small infinity-category](../../infinity-category-theory/yoneda-and-presheaves/infinity-presheaf-category.md)
-- [Colimits in functor infinity-categories are pointwise](../../infinity-category-theory/limits-and-kan-extensions/pointwise-functor-colimits.md)
+- [Colimit in an infinity-category](../../infinity-category-theory/limits-and-kan-extensions/infinity-colimit.md)
 
 ## Proof depends on
 
-- [Filtered colimits and small limits of spaces](../../../limits-and-colimits/infinity-categorical-limits/filtered-colimits-small-limits-spaces.md)
+- [Higher Yoneda evaluation for arbitrary presheaves](../../infinity-category-theory/yoneda-and-presheaves/infinity-yoneda-evaluation.md)
+- [Limits and colimits in functor infinity-categories are pointwise](../../infinity-category-theory/limits-and-kan-extensions/pointwise-functor-colimits.md)
 
 ## Expansion
 
-1. Filtered spaces / finite spectral exactness with actual source proof support.
+1. Express the cone space of a $\kappa$-small diagram by Yoneda evaluation
+   on its limit of representables, including the empty diagram.
+2. Compute the colimit of each representable through its undercategory,
+   and compare the colimit of the cone presheaf with the limit of those colimits.
+3. Convert the resulting nonempty cone space to the $\kappa$-filtered
+   cocone-extension criterion in the opposite category.
 
 ## Sources
 
-- Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012. — [publication](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf). Checked edition: Full corrected author text headed2August2012; numbered locators and printed pages refer to that edition. Proposition5.3.3.3 with full proof, pp.390–391.
+- Jacob Lurie, *Higher Topos Theory*, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition 5.3.3.3, proof of (2) implies (1), p. 391; Lemmas 5.1.5.2 and 5.3.3.2.

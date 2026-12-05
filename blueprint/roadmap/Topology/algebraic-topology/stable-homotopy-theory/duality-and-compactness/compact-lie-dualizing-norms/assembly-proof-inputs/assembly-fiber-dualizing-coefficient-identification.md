@@ -4,7 +4,7 @@ Under the coefficient classification F_D(X)=p!(D smash X), the colimit-preservin
 
 ## Proof sketch
 
-Let D be the coefficient of A_S^asm. Co-Yoneda gives D(s)≃A_S^asm(I_s). Each I_s is compact, so T_S(I_s)=0 and A_S^asm(I_s)≃p_*I_s. The point-induction formula computes p_*I_s as the displayed path-kernel limit. All equivalences are natural in s, with first-variable inverse transport; hence they identify the full local system, not just its underlying fibers. Apply coefficient classification to all X and retain the assembly finality to identify the map. This supports the actual existing D_S and assembly-norm articles without adding a second induced-norm theorem.
+Let D be the coefficient of A_S^asm. Co-Yoneda gives D(s)≃A_S^asm(I_s). Each I_s is compact, so T_S(I_s)=0 and A_S^asm(I_s)≃p_*I_s. The point-induction formula computes p_*I_s as the displayed path-kernel limit. All equivalences are natural in s, with first-variable inverse transport; hence they identify the full local system, not just its underlying fibers. Apply coefficient classification to all X and retain the assembly finality to identify the map.
 
 ## Depends on
 
@@ -22,8 +22,15 @@ Let D be the coefficient of A_S^asm. Co-Yoneda gives D(s)≃A_S^asm(I_s). Each I
 
 ## Expansion
 
-Construct the comparison between the chosen symmetric-spectrum localization and the stable presentable spectrum infinity-category, together with the coherent functor-category and derived Kan-extension models. Construct the full local-system coefficient equivalence and its compatibility with the assembly natural transformation. The point-set compact-Lie norm comparison is a separate construction.
+1. Show that the Tate term of the point-induced compact spectrum $I_s$
+   is zero; identify the fiber value with $p_*I_s$.
+2. Compute this value as the limit of the suspended path kernel, and
+   identify precomposition by an inverse path on the entire limit diagram.
+3. Recover the coefficient local system from these evaluations and show
+   that the resulting assembly transformation is the final one over $p_*$.
+4. Distinguish the spectral local-system coefficient from a point-set
+   compact-Lie norm model, whose comparison requires its own construction.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(iv),(v), full coefficient identification, author p29; Definition I.4.2, author pp27–28.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(iv), (v), full coefficient identification, author p. 29; Definition I.4.2, author pp. 27–28.

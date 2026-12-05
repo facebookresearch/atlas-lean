@@ -19,8 +19,12 @@ Evaluation at s preserves filtered colimits since they are pointwise. The point-
 
 ## Expansion
 
-Construct the comparison between the chosen symmetric-spectrum localization and the stable presentable spectrum infinity-category, together with the coherent functor-category and derived Kan-extension models. Prove the sphere compactness application through the canonical finite-spectrum compactness result and its selected-model comparisons.
+1. Compute filtered colimits in the spectral functor category at each
+   point and compare the mapping-space colimit via the point Kan adjunction.
+2. Apply the comparison to the sphere, using its compactness in the
+   chosen spectrum localization and not a pointwise compactness criterion
+   for local systems.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(i), compactness proof, author p28.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(i), compactness proof, author p. 28.

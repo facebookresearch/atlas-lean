@@ -19,8 +19,14 @@ The category A_S/X is filtered and nonempty, so its nerve is contractible. For e
 
 ## Expansion
 
-Construct the comparison between the chosen symmetric-spectrum localization and the stable presentable spectrum infinity-category, together with the coherent functor-category and derived Kan-extension models. Construct filtered spectral finite-limit interchange and the natural maps induced by coherent slice cofiber diagrams.
+1. For a compact-source arrow $c\to X$, identify the fiber of
+   $p_*X\to p_*\operatorname{cofib}(c\to X)$ with $p_*c$, naturally
+   in the arrow and in $X$.
+2. Prove that colimiting these fiber sequences over the filtered slice
+   fixes the constant term $p_*X$ and identifies the third term with $T_S(X)$.
+3. Identify the resulting fiber equivalence over $p_*X$, including the
+   maps induced by changing the target of a compact-source arrow.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(iii) proof, first fiber-colimit identity, author p28.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(iii) proof, first fiber-colimit identity, author p. 28.

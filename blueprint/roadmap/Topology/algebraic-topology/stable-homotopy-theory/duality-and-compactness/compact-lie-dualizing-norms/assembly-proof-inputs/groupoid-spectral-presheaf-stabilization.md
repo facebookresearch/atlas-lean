@@ -4,7 +4,7 @@ For every U-small Kan complex S, pointwise stabilization gives an equivalence Sp
 
 ## Proof sketch
 
-A spectrum object is a tower of pointed objects with equivalences to the loops of its successor. Pointed objects, limits and loop objects in Fun(S,Spaces_U) are pointwise, so commuting the diagram shape S with the spectrum-object shape gives the first equivalence. The target Sp_U is stable and presentable; HA 1.4.4.5 gives the full colimit-functor equivalence. These are precisely the stabilization and restriction used in the published NS I.4.1(iv) proof. This is a groupoid-domain specialization, distinct from the existing stable-domain exact spectral-presheaf theorem.
+A spectrum object is a tower of pointed objects with equivalences to the loops of its successor. Pointed objects, limits and loop objects in Fun(S,Spaces_U) are pointwise, so commuting the diagram shape S with the spectrum-object shape gives the first equivalence. The target Sp_U is stable and presentable; HA 1.4.4.5 gives the full colimit-functor equivalence. These are precisely the stabilization and restriction used in the published NS I.4.1(iv) proof.
 
 ## Depends on
 
@@ -21,9 +21,15 @@ A spectrum object is a tower of pointed objects with equivalences to the loops o
 
 ## Expansion
 
-Construct the comparison between the chosen symmetric-spectrum localization and the stable presentable spectrum infinity-category, together with the coherent functor-category and derived Kan-extension models. Construct the spectrum-object and pointed-functor comparison by currying the full loop-tower diagram, the selected symmetric-spectrum comparison, and the full stabilization universal property.
+1. Identify pointed objects and loop squares in the functor category
+   pointwise, and compare its loop-tower limit with the functor category
+   into the spectrum-object tower.
+2. Match the chosen symmetric-spectrum localization to this spectrum-object
+   presentation, carrying the evaluation and suspension-spectrum adjunctions.
+3. Restrict the full stabilization universal property to colimit-preserving
+   functors and check the transformations and the two pointwise adjoints.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(iv) proof, first colimit-functor equivalence, author p29.
-- Jacob Lurie, Higher Algebra, 18 September 2017 — [checked edition](https://www.math.ias.edu/~lurie/papers/HA.pdf), Propositions 1.4.2.22 and 1.4.4.4, pp147 and 156–157; Corollary 1.4.4.5 and proof, p157.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(iv) proof, first colimit-functor equivalence, author p. 29.
+- Jacob Lurie, Higher Algebra, 18 September 2017 — [checked edition](https://www.math.ias.edu/~lurie/papers/HA.pdf), Propositions 1.4.2.22 and 1.4.4.4, pp. 147 and 156–157; Corollary 1.4.4.5 and proof, p. 157.

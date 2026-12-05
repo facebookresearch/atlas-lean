@@ -13,15 +13,20 @@ The compact objects in a stable category are closed under finite colimits: mappi
 
 ## Proof depends on
 
-- [Filtered space colimits and small limits](../../../../../../CategoryTheory/higher-categories/hermitian-k-theory/stable-completions/filtered-space-colimits-small-limit-criterion.md)
+- [Small colimits of compact objects](../../../../../../CategoryTheory/accessible-and-presentable-categories/infinity-categories/accessibility-and-ind-categories/compact-objects-small-colimits.md)
+- [Filtered colimits and small limits of spaces](../../../../../../CategoryTheory/limits-and-colimits/infinity-categorical-limits/filtered-colimits-small-limits-spaces.md)
 - [Colimits in functor infinity-categories are pointwise](../../../../../../CategoryTheory/higher-categories/infinity-category-theory/limits-and-kan-extensions/pointwise-functor-colimits.md)
 - [Ind-completion of a small infinity-category](../../../../../../CategoryTheory/accessible-and-presentable-categories/infinity-categories/accessibility-and-ind-categories/ind-completion.md)
 
 ## Expansion
 
-Construct the comparison between the chosen symmetric-spectrum localization and the stable presentable spectrum infinity-category, together with the coherent functor-category and derived Kan-extension models. Construct the coherent finite-diagram cocones in the slice and their identification with the right-fibration category of elements.
+1. Show that the finite colimit of the compact domains of a finite
+   coherent slice diagram is compact, and that its cocone induces a
+   coherent arrow into the fixed target.
+2. Check the empty-diagram case using the zero source and identify the
+   resulting extension test with filteredness of the classified right fibration.
 
 ## Sources
 
-- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(ii)–(iii) proof and its use of (Sp^S)^omega_{/X}, author pp28–29.
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition 5.3.1.7 and Remark 5.3.1.9; Remark 5.3.5.2 and Corollary 5.3.5.4, pp399–400.
+- Thomas Nikolaus and Peter Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [checked edition](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Theorem I.4.1(ii)–(iii) proof and its use of (Sp^S)^omega_{/X}, author pp. 28–29.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition 5.3.1.7 and Remark 5.3.1.9; Remark 5.3.5.2 and Corollary 5.3.5.4, pp. 399–400.

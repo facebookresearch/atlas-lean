@@ -1,8 +1,8 @@
 # Stable completion proof inputs
 
-These two full source results supply filtered-space limit commutation and finite exact spectral colimits.
+These results characterize filtered indexing categories and explain the exactness of spectral colimits used in stable completions.
 
 ## Statements
 
-- [Filtered space colimits and small limits](filtered-space-colimits-small-limit-criterion.md)
+- [Small-limit preservation detects filteredness](filtered-space-colimits-small-limit-criterion.md)
 - [Spectral colimits commute with finite exact limits](spectral-colimits-finite-exactness.md)
