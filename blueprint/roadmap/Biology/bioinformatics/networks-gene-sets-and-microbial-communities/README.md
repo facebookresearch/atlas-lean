@@ -17,6 +17,7 @@ Network, gene-set and multivariate analyses of high-throughput biological data: 
 - [Super-delta pairwise and oracle statistics](super-delta-pairwise-and-oracle-statistics/README.md)
 - [Bidimensionally linked matrix factorization](bidimensionally-linked-matrix-factorization/README.md)
 - [Statistical and combinatorial analysis of genomic data](statistical-and-combinatorial-genomic-data-analysis/README.md)
+- [Normalization of gene expression covariances](normalization-of-gene-expression-covariances/README.md)
 - [Direct interaction graphs from pull-down connectivity](direct-interaction-graphs-from-pull-down-connectivity/README.md)
 - [Global network alignment](global-network-alignment/README.md)
 - [Maximal biclique enumeration](maximal-biclique-enumeration/README.md)

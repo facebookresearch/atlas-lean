@@ -83,6 +83,14 @@ private theorem oddPartitionMobiusValue_two_mul_add_three (i : ℕ) :
 private theorem oddPartitionMobiusValue_one : oddPartitionMobiusValue 1 = 1 := by
   simp [oddPartitionMobiusValue]
 
+/-- The factorial step `(2 * (n + 1))! = (2 * n + 2) * ((2 * n + 1) * (2 * n)!)`, cast to `ℚ`. -/
+private theorem factorial_two_mul_succ_cast_rat (n : ℕ) :
+    ((Nat.factorial (2 * (n + 1)) : ℕ) : ℚ)
+      = (2 * (n : ℚ) + 2) * ((2 * (n : ℚ) + 1) * ((Nat.factorial (2 * n) : ℕ) : ℚ)) := by
+  rw [show 2 * (n + 1) = 2 * n + 1 + 1 by ring, Nat.factorial_succ, Nat.factorial_succ]
+  push_cast
+  ring
+
 private theorem oddPartitionMobiusValue_odd_eq_choose (i : ℕ) :
     ((oddPartitionMobiusValue (2 * i + 1) : ℤ) : ℚ)
       = ((Nat.factorial (2 * i) : ℕ) : ℚ) * Ring.choose (-1 / 2 : ℚ) i := by
@@ -94,10 +102,6 @@ private theorem oddPartitionMobiusValue_odd_eq_choose (i : ℕ) :
         = -((2 * (i : ℤ) + 1) ^ 2) * oddPartitionMobiusValue (2 * i + 1) := by
       have h : 2 * (i + 1) + 1 = 2 * i + 3 := by ring
       rw [h]
-      have h2 : (2 : ℤ) * (i : ℤ) + 1 = 2 * ((i : ℤ) + 1) + 1 - 2 := by ring
-      -- massage to match N8 form with (2*(i:ℤ)+1); N8 at i gives F(2i+3) = -(2i+1)^2 F(2i+1)
-      have := oddPartitionMobiusValue_two_mul_add_three i
-      -- 2*(i+1)+1 = 2i+3 definitionally up to ring; rewrite
       simpa [show 2 * (i + 1) + 1 = 2 * i + 3 from by ring] using
         (oddPartitionMobiusValue_two_mul_add_three i)
     -- key choose relation
@@ -109,28 +113,13 @@ private theorem oddPartitionMobiusValue_odd_eq_choose (i : ℕ) :
     rw [hsub, Ring.choose_one_right] at hcs
     push_cast at hcs
     -- hcs : (↑(i+1)) * choose (-1/2) (i+1) = choose (-1/2) i * (-1/2 - ↑i)
-    have hfact1 : Nat.factorial (2 * (i + 1)) = (2 * i + 2) *
-        ((2 * i + 1) * Nat.factorial (2 * i)) := by
-      have h1 := Nat.factorial_succ (2 * i + 1)
-      have h2 := Nat.factorial_succ (2 * i)
-      have heq : 2 * (i + 1) = (2 * i + 1) + 1 := by ring
-      rw [heq, h1, h2]
     have hcast : ((oddPartitionMobiusValue (2 * (i + 1) + 1) : ℤ) : ℚ)
         = -((2 * (i : ℚ) + 1) ^ 2) * ((oddPartitionMobiusValue (2 * i + 1) : ℤ) : ℚ) := by
       have := congrArg (fun z : ℤ => ((z : ℤ) : ℚ)) hrec
       simpa [push_cast] using this
       -- need push_cast normalization of (2*(i:ℤ)+1)^2 cast
-    rw [hcast, ih]
-    -- now goal in terms of factorials and choose; use hfact1 and hcs
-    -- hcs has (r - ↑k) with k = i as ℕ cast; simplify (-1/2 - (i:ℚ))
-    -- goal: -(2i+1)^2 * (2i)! * c_i = (2(i+1))! * c_{i+1}
-    -- from hcs: c_{i+1} = c_i * (-1/2 - i)/(i+1)
-    -- reduce to linear combination of hcs and factorial relation; finish by linear_combination
-    have hfactQ : ((Nat.factorial (2 * (i + 1)) : ℕ) : ℚ)
-        = (2 * (i : ℚ) + 2) * ((2 * (i : ℚ) + 1) * ((Nat.factorial (2 * i) : ℕ) : ℚ)) := by
-      have := congrArg (fun n : ℕ => ((n : ℕ) : ℚ)) hfact1
-      simpa [Nat.cast_mul, push_cast] using this
-    rw [hfactQ]
+    rw [hcast, ih, factorial_two_mul_succ_cast_rat i]
+    -- goal: -(2i+1)^2 * (2i)! * c_i = (2i+2) * (2i+1) * (2i)! * c_{i+1}; combine with hcs
     linear_combination
       (-(2 * (2 * (i : ℚ) + 1) * ((Nat.factorial (2 * i) : ℕ) : ℚ))) * hcs
 
@@ -192,12 +181,6 @@ private theorem oddPartitionSumValue_even_eq_choose (l : ℕ) :
     rw [hhalf] at hcs
     push_cast at hcs
     -- hcs : (↑j + 1) * choose(1/2)(j+1) = 1/2 * choose(-1/2)(j)
-    have hfact1 : Nat.factorial (2 * (j + 1)) = (2 * j + 2) *
-        ((2 * j + 1) * Nat.factorial (2 * j)) := by
-      have h1 := Nat.factorial_succ (2 * j + 1)
-      have h2 := Nat.factorial_succ (2 * j)
-      have heq : 2 * (j + 1) = (2 * j + 1) + 1 := by ring
-      rw [heq, h1, h2]
     have hcastT : ((oddPartitionSumValue (2 * (j + 1)) : ℤ) : ℚ)
         = -((oddPartitionMobiusValue (2 * (j + 1)) : ℤ) : ℚ) := by
       rw [ht, Int.cast_neg]
@@ -206,12 +189,7 @@ private theorem oddPartitionSumValue_even_eq_choose (l : ℕ) :
       have := congrArg (fun z : ℤ => ((z : ℤ) : ℚ)) hrec
       simpa [push_cast] using this
     have hN9 := oddPartitionMobiusValue_odd_eq_choose j
-    rw [hcastT, hcastF, hN9]
-    have hfactQ : ((Nat.factorial (2 * (j + 1)) : ℕ) : ℚ)
-        = (2 * (j : ℚ) + 2) * ((2 * (j : ℚ) + 1) * ((Nat.factorial (2 * j) : ℕ) : ℚ)) := by
-      have := congrArg (fun n : ℕ => ((n : ℕ) : ℚ)) hfact1
-      simpa [Nat.cast_mul, push_cast] using this
-    rw [hfactQ]
+    rw [hcastT, hcastF, hN9, factorial_two_mul_succ_cast_rat j]
     linear_combination
       (-(2 * (2 * (j : ℚ) + 1) * ((Nat.factorial (2 * j) : ℕ) : ℚ))) * hcs
 
