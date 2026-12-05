@@ -22775,6 +22775,7 @@
   "WantedExt/Biology/Epidemiology/MultigroupSISThresholdWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Multigroup SIS epidemic threshold"},
   "WantedExt/Biology/Epidemiology/NonlinearIncidenceGlobalStabilityWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Global stability with nonlinear incidence"},
   "WantedExt/Biology/Epidemiology/PowerLawContactProcessWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Contact process on power-law random graphs"},
+  "WantedExt/Biology/Epidemiology/SEPIAModelWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Compartmental models, interventions and reproduction numbers"},
   "WantedExt/Biology/Epidemiology/SIRICUViabilityWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models", "folder": "quarantine-and-hospitalization-intervention-models"},
   "WantedExt/Biology/Epidemiology/SISLogisticExtinctionTimeWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Extinction times in the stochastic SIS logistic epidemic"},
   "WantedExt/Biology/Epidemiology/ThresholdDelayEpidemicWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
