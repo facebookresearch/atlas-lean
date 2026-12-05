@@ -6,7 +6,7 @@
 
 $$\breve p_i = \sum_{k=1}^n w_k X_k(i), \qquad i = 1, \dots, I,$$
 
-and the weighted mean kinship coefficient is $\rho_2 = \sum_{j=1}^n \sum_{k=1}^n w_j w_k \Phi_{jk} = w^{\mathsf T} K w$, which lies in $[0, 1]$. When $\rho_2 < 1$, the kinship-corrected gene diversity estimator is
+and the weighted mean kinship coefficient is $\rho_2 = \sum_{j=1}^n \sum_{k=1}^n w_j w_k \Phi_{jk} = w^{\mathsf T} K w$. When $\rho_2 < 1$, the kinship-corrected gene diversity estimator is
 
 $$\breve H = \frac{1}{1 - \rho_2}\Big(1 - \sum_{i=1}^I \breve p_i^{\,2}\Big);$$
 
@@ -16,7 +16,7 @@ it is not defined when $\rho_2 = 1$.
 
 The weights $w_k = m_k / \sum_j m_j$ give the sample proportion $\hat p_i$ and $\bar\Phi_2 = \sum_{j,k} m_j m_k \Phi_{jk} / (\sum_x m_x)^2$. They give the corrected diversity estimate $\tilde H$ when $\bar\Phi_2<1$.
 
-For positive definite $K$, the weights $w = K^{-1}\mathbf 1 / (\mathbf 1^{\mathsf T} K^{-1} \mathbf 1)$ are the [unique minimizers](../../../statistical-genetics/association-tests/two-stage-genome-wide-association-designs/correlated-fixed-effect-summary-blue.md) of $w^{\mathsf T} K w$ among real weights summing to one, with minimum $\kappa_2 = 1 / (\mathbf 1^{\mathsf T} K^{-1} \mathbf 1)$. When these weights also lie in $[0,1]$, they give the best linear unbiased estimator $\tilde p_i$ of the allele frequency. The corresponding diversity estimator $\tilde H_{\mathrm{BLUE}}$ requires $\kappa_2<1$ as well.
+For positive definite $K$, take the [minimum-variance weights](../../../statistical-genetics/association-tests/two-stage-genome-wide-association-designs/correlated-fixed-effect-summary-blue.md) $w = K^{-1}\mathbf 1 / (\mathbf 1^{\mathsf T} K^{-1} \mathbf 1)$ and write $\kappa_2 = w^{\mathsf T} K w$ for their weighted mean kinship. When these weights also lie in $[0,1]$, they give the best linear unbiased estimator $\tilde p_i$ of the allele frequency. The corresponding diversity estimator $\tilde H_{\mathrm{BLUE}}$ requires $\kappa_2<1$ as well.
 
 ## Depends on
 

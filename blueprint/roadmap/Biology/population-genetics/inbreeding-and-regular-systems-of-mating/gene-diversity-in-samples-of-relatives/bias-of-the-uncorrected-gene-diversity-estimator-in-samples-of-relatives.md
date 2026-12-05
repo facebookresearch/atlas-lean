@@ -10,8 +10,6 @@ With $n$ unrelated haploid individuals and the sample-proportion weights $w_k = 
 
 $$\operatorname{Bias}\big[\hat H(\breve p)\big] = \mathbb{E}\big[\hat H(\breve p)\big] - H = \frac{1 - n\rho_2}{n-1}\,H .$$
 
-When $H > 0$ the bias vanishes if and only if $\rho_2 = 1/n$, and once $\rho_2 > 1/n$ the estimator is biased downwards in proportion to $H$. For $n$ unrelated haploid individuals with $w_k = 1/n$, $\Phi_{kk} = 1$ and $\Phi_{jk} = 0$ for $j \ne k$, so $\rho_2 = 1/n$ and the bias vanishes.
-
 ## Depends on
 
 - [Kinship-corrected gene diversity estimator](kinship-corrected-gene-diversity-estimator.md)
