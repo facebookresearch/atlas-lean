@@ -20,6 +20,7 @@ namespace CSLibExtTest.GameTheory.SingleMindedPayment
 open Function Finset
 open scoped List
 open Cslib.GameTheory.SingleMinded
+open MathlibExt.GameTheory.MechanismDesign.SingleMindedBlocker
 
 /-! ### Two goods `a = 0`, `b = 1`: bid `6` on `{a, b}` against `4` on `{a}` and `4` on `{b}` -/
 
@@ -162,7 +163,8 @@ theorem truthful_utility : losUtility (update req 0 {0, 1}) (update bid 0 6) ord
     6 - 4 * √2 := by
   rw [update_self_req, update_self_bid]
   have h : (0 : Fin 3) ∈ winners req bid order := by rw [winners_eq]; simp
-  rw [losUtility, allocation_eq_of_mem _ _ _ h, MathlibExt.GameTheory.MechanismDesign.SingleMinded.value_of_subset (by decide)]
+  rw [losUtility, allocation_eq_of_mem _ _ _ h,
+    MathlibExt.GameTheory.MechanismDesign.SingleMinded.value_of_subset (by decide)]
   simp only [losPayment, h, ↓reduceIte]
   rw [show req 0 = {0, 1} from rfl, losPrice_eq]
 
@@ -170,7 +172,8 @@ theorem truthful_utility : losUtility (update req 0 {0, 1}) (update bid 0 6) ord
 example : losUtility (update req 0 {0, 1}) (update bid 0 5) order 0 {0, 1} 6 <
     losUtility (update req 0 {0, 1}) (update bid 0 6) order 0 {0, 1} 6 := by
   rw [truthful_utility, losUtility, allocation_eq_empty _ _ _ lose_at_five,
-    losPayment_of_notMem lose_at_five, MathlibExt.GameTheory.MechanismDesign.SingleMinded.value_of_not_subset (by decide)]
+    losPayment_of_notMem lose_at_five,
+    MathlibExt.GameTheory.MechanismDesign.SingleMinded.value_of_not_subset (by decide)]
   linarith [sqrt_two_lt]
 
 /-- The general theorem covers every nonempty request and nonnegative bid. -/
@@ -187,8 +190,10 @@ example : losUtility (update req 0 {0}) (update bid 0 6) order 0 {0, 1} 6 ≤ 0 
       (6 : ℝ)
       (allocation (update req 0 {0}) (update bid 0 6) order 0) = 0 := by
     by_cases h : (0 : Fin 3) ∈ winners (update req 0 {0}) (update bid 0 6) order
-    · rw [allocation_eq_of_mem _ _ _ h, update_self, MathlibExt.GameTheory.MechanismDesign.SingleMinded.value_of_not_subset (by decide)]
-    · rw [allocation_eq_empty _ _ _ h, MathlibExt.GameTheory.MechanismDesign.SingleMinded.value_of_not_subset (by decide)]
+    · rw [allocation_eq_of_mem _ _ _ h, update_self,
+        MathlibExt.GameTheory.MechanismDesign.SingleMinded.value_of_not_subset (by decide)]
+    · rw [allocation_eq_empty _ _ _ h,
+        MathlibExt.GameTheory.MechanismDesign.SingleMinded.value_of_not_subset (by decide)]
   rw [hv]
   linarith [losPayment_nonneg (req := update req 0 {0}) (bid := update bid 0 6) (order := order)
     (i := (0 : Fin 3))]
@@ -241,5 +246,95 @@ example : losPrice req' bid' order' 0 {0} < score req' bid' 1 := by
   rw [lt_div_iff₀ (by positivity)]
   norm_num [bid']
   linarith [sqrt_two_lt]
+
+/-! ### Hypothesis controls: duplicate order and missing participant -/
+
+private def dupReq : Fin 1 → Finset (Fin 1) := fun _ ↦ {0}
+
+private def dupBid : Fin 1 → ℝ := fun _ ↦ 6
+
+private def dupOrder : List (Fin 1) := [0, 0]
+
+private theorem dup_outranks_self (b : Fin 1 → ℝ) : Outranks dupReq b 0 0 :=
+  (rankKey_le_rankKey_iff_score dupReq b 0 0).mpr le_rfl
+
+private theorem dup_winners_single (b : Fin 1 → ℝ) : winners dupReq b [0] = [0] := by
+  have hs : scanOrder dupReq b [0] = [0] := by simp [scanOrder, rankInsert]
+  rw [winners, hs]
+  decide
+
+private theorem dup_winners_pair (b : Fin 1 → ℝ) : winners dupReq b dupOrder = [0] := by
+  have hs : scanOrder dupReq b dupOrder = [0, 0] := by
+    simp [scanOrder, rankInsert, dupOrder, dup_outranks_self]
+  rw [winners, hs]
+  decide
+
+private theorem dup_blockers (b : Fin 1 → ℝ) : blockers dupReq b dupOrder 0 {0} = [0] := by
+  have he : dupOrder.erase 0 = [0] := by decide
+  rw [blockers, he, dup_winners_single]
+  decide
+
+private theorem dup_losPrice {b : Fin 1 → ℝ} (hb : 0 ≤ b 0) :
+    losPrice dupReq b dupOrder 0 {0} = b 0 := by
+  have hcard : ({0} : Finset (Fin 1)).card = 1 := by decide
+  have hscore : score dupReq b 0 = b 0 := by simp [score, dupReq, hcard]
+  rw [losPrice, price, dup_blockers, blockerScore_cons, blockerScore_nil, hscore, hcard]
+  simp [max_eq_left hb]
+
+private theorem dup_losUtility {c : ℝ} (hc : 0 ≤ c) :
+    losUtility (update dupReq 0 {0}) (update dupBid 0 c) dupOrder 0 {0} 6 = 6 - c := by
+  have hreq : update dupReq 0 {0} = dupReq := by
+    rw [show ({0} : Finset (Fin 1)) = dupReq 0 from rfl, update_eq_self]
+  rw [hreq]
+  have hw : (0 : Fin 1) ∈ winners dupReq (update dupBid 0 c) dupOrder := by
+    rw [dup_winners_pair]
+    simp
+  have hp : losPrice dupReq (update dupBid 0 c) dupOrder 0 {0} = c := by
+    simpa [update_self] using dup_losPrice (b := update dupBid 0 c) (by simpa using hc)
+  rw [losUtility, allocation_eq_of_mem _ _ _ hw,
+    MathlibExt.GameTheory.MechanismDesign.SingleMinded.value_of_subset (Finset.Subset.refl _)]
+  simp only [losPayment, hw, ↓reduceIte]
+  rw [show dupReq 0 = {0} from rfl, hp]
+
+/-- With duplicate order `[0, 0]`, erasing one occurrence leaves bidder `0` as its own blocker,
+so its price equals its own bid (`losPrice_update` fails without `order.Nodup`). -/
+example : ¬ dupOrder.Nodup ∧
+    losPrice (update dupReq 0 {0}) (update dupBid 0 1) dupOrder 0 {0} = 1 ∧
+    losPrice dupReq dupBid dupOrder 0 {0} = 6 := by
+  have hreq : update dupReq 0 {0} = dupReq := by
+    rw [show ({0} : Finset (Fin 1)) = dupReq 0 from rfl, update_eq_self]
+  refine ⟨by decide, ?_, ?_⟩
+  · rw [hreq, dup_losPrice (b := update dupBid 0 1) (by norm_num [update_self]), update_self]
+  · rw [dup_losPrice (b := dupBid) (by norm_num [dupBid])]
+    rfl
+
+/-- With duplicate order `[0, 0]`, true type `({0}, 6)` gets utility `0` truthfully and `5` by
+reporting `1`: truthfulness fails without `order.Nodup`. -/
+example : losUtility (update dupReq 0 {0}) (update dupBid 0 6) dupOrder 0 {0} 6 = 0 ∧
+    losUtility (update dupReq 0 {0}) (update dupBid 0 1) dupOrder 0 {0} 6 = 5 ∧
+    losUtility (update dupReq 0 {0}) (update dupBid 0 6) dupOrder 0 {0} 6 <
+      losUtility (update dupReq 0 {0}) (update dupBid 0 1) dupOrder 0 {0} 6 := by
+  rw [dup_losUtility (c := 6) (by norm_num), dup_losUtility (c := 1) (by norm_num)]
+  norm_num
+
+private def missingOrder : List (Fin 3) := [1, 2]
+
+/-- With `0 ∉ [1, 2]`, `missingOrder` is duplicate-free and `losPrice` is still `4 √2`, yet a
+bid of `100 > 4 √2` loses because bidder `0` is absent from `missingOrder`
+(`mem_winners_of_losPrice_lt` requires `i ∈ order`). -/
+example : missingOrder.Nodup ∧ (0 : Fin 3) ∉ missingOrder ∧
+    losPrice req bid missingOrder 0 {0, 1} < 100 ∧
+    (0 : Fin 3) ∉ winners (update req 0 {0, 1}) (update bid 0 100) missingOrder := by
+  have he : missingOrder.erase 0 = order.erase 0 := by decide
+  have hbl : blockers req bid missingOrder 0 {0, 1} = blockers req bid order 0 {0, 1} := by
+    simp [blockers, he]
+  have hp : losPrice req bid missingOrder 0 {0, 1} = 4 * √2 := by
+    rw [losPrice, hbl]
+    exact losPrice_eq
+  refine ⟨by decide, by decide, ?_, fun hw ↦ ?_⟩
+  · rw [hp]
+    linarith [sqrt_two_lt]
+  · have hmem := mem_of_mem_winners (update req 0 {0, 1}) (update bid 0 100) missingOrder hw
+    exact absurd hmem (by decide)
 
 end CSLibExtTest.GameTheory.SingleMindedPayment
