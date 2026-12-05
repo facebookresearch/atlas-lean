@@ -60,6 +60,8 @@ open Finset
 open Cslib.GameTheory.SingleMinded
 open MathlibExt.GameTheory.MechanismDesign
 open MathlibExt.GameTheory.MechanismDesign.MaximalInRange
+open MathlibExt.GameTheory.MechanismDesign.SingleMindedBlocker
+  (price blockerScore_cons blockerScore_nil)
 
 /-- Requests: `{a}`, `{b}` and `{a, b}`. -/
 def reqs : Fin 3 → Finset (Fin 2) := ![{0}, {1}, {0, 1}]
