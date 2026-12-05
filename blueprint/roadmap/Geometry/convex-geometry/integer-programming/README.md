@@ -1,5 +1,6 @@
 # Integer programming
 
+- [Mixed-integer linear models](mixed-integer-linear-models/README.md)
 - [Correctness of branch and bound and validity of Chvátal–Gomory cuts](branch-and-bound-and-chvatal-gomory-cuts.md)
 - [Time-indexed formulation of resource-constrained project scheduling](time-indexed-formulation-of-resource-constrained-scheduling.md)
 - [Box](box.md)
@@ -17,3 +18,7 @@
 - [Step](step.md)
 - [Run From](run-from.md)
 - [Branch And Bound](branch-and-bound.md)
+- [Mem feasible iff](mem-feasible-iff.md)
+- [Feasible subset relaxation](feasible-subset-relaxation.md)
+- [Feasible empty](feasible-empty.md)
+- [Mem feasible univ iff](mem-feasible-univ-iff.md)

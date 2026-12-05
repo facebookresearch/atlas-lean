@@ -5,5 +5,5 @@ Persistence and permanence of mass-action systems: critical siphons and catalysi
 - [Catalysis and critical siphons in reaction networks](catalysis-and-critical-siphons-in-reaction-networks/README.md)
 - [Critical siphons and persistence](critical-siphons-and-persistence/README.md)
 - [Global attractor conjecture](global-attractor-conjecture/README.md)
-- [Persistence of mass-action systems](persistence-of-mass-action-systems/README.md)
+- [Projection reduction of the global attractor conjecture](projection-reduction-of-the-global-attractor-conjecture.md)
 - [Weakly reversible single-linkage-class networks](weakly-reversible-single-linkage-class-networks/README.md)

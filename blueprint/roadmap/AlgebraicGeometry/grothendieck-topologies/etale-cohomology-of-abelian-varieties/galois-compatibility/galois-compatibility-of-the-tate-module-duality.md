@@ -28,8 +28,8 @@ $f \mapsto f \circ \rho_n$, of
 is $f \mapsto f_*(c_n)$
 ([The finite-level duality through the torsor of multiplication by n](finite-level-duality-through-torsors.md)).
 Inverse image along $\alpha$ commutes with the maps $f_*$ on coefficients
-([Torsors under a finite group and first étale cohomology](../../etale-fundamental-group/etale-torsors-and-first-cohomology.md),
-item 3), and $\alpha^*(c_n) = (s^{-1})_*(c_n)$
+([Pullback of étale cohomology along a morphism of schemes](../../etale-fundamental-group/torsors-and-first-etale-cohomology/pullback-of-etale-cohomology.md)),
+and $\alpha^*(c_n) = (s^{-1})_*(c_n)$
 ([Galois conjugation of the covering given by multiplication by n](galois-conjugation-of-multiplication-by-n.md),
 item 2). Hence
 
@@ -62,8 +62,8 @@ $\varphi(\sigma x)(t) = \varphi(x)(\sigma^{-1} t)$ for $t \in T_\ell A$, which i
   for $\iota_m$ as $f \mapsto f_*(c_n)$
 - [Galois conjugation of the covering given by multiplication by n](galois-conjugation-of-multiplication-by-n.md),
   for $\alpha^*(c_n) = (s^{-1})_*(c_n)$ (its item 2)
-- [Torsors under a finite group and first étale cohomology](../../etale-fundamental-group/etale-torsors-and-first-cohomology.md),
-  for the compatibility of inverse images with the maps on coefficients (its item 3)
+- [Pullback of étale cohomology along a morphism of schemes](../../etale-fundamental-group/torsors-and-first-etale-cohomology/pullback-of-etale-cohomology.md),
+  for the compatibility of inverse images with the maps on coefficients
 - [First étale cohomology of an abelian variety with finite coefficients](../first-etale-cohomology-with-finite-coefficients.md),
   for the maps $\iota_m$ and their compatibility with the transition maps
 - [The ℓ-adic first cohomology of an abelian variety is the dual of its Tate module](../l-adic-first-cohomology-and-the-tate-module.md),

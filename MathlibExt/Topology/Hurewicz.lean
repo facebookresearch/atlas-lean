@@ -303,52 +303,59 @@ private noncomputable def rT : C(StdSimplex ℝ (Fin 3), unitInterval) :=
 private lemma rT_coe (w : StdSimplex ℝ (Fin 3)) :
     (rT w : ℝ) = w.weights 1 / 2 + w.weights 2 := rfl
 
+/-- For continuous maps `r : Δ² → Y` and `g : Y → X`, if for each `i = 0, 1, 2` the restriction
+of `g ∘ r` to the `i`-th face of `Δ²` is the path `pᵢ` read through `StdSimplex.homeomorphI`,
+then `⟨p₀⟩ - ⟨p₁⟩ + ⟨p₂⟩` is a singular `1`-boundary. -/
+private lemma triangle_mem {Y G : Type} [TopologicalSpace Y] [FunLike G Y X]
+    [ContinuousMapClass G Y X] (g : G) (r : C(StdSimplex ℝ (Fin 3), Y))
+    {a₀ b₀ a₁ b₁ a₂ b₂ : X} (p₀ : Path a₀ b₀) (p₁ : Path a₁ b₁) (p₂ : Path a₂ b₂)
+    (h₀ : ∀ w, g (r (face 0 w)) = p₀ (StdSimplex.homeomorphI w))
+    (h₁ : ∀ w, g (r (face 1 w)) = p₁ (StdSimplex.homeomorphI w))
+    (h₂ : ∀ w, g (r (face 2 w)) = p₂ (StdSimplex.homeomorphI w)) :
+    gen (pathSimplex p₀) - gen (pathSimplex p₁) + gen (pathSimplex p₂) ∈ B X := by
+  have hδ : ∀ (i : Fin 3) {a b : X} (γ : Path a b),
+      (∀ w, g (r (face i w)) = γ (StdSimplex.homeomorphI w)) →
+        (S X).δ i (ofMap₂ ((g : C(Y, X)).comp r)) = pathSimplex γ := by
+    intro i a b γ h
+    rw [δ_ofMap₂, pathSimplex]
+    congr 1
+    ext w
+    exact h w
+  have h := boundary_mem (ofMap₂ ((g : C(Y, X)).comp r))
+  rwa [hδ 0 p₀ h₀, hδ 1 p₁ h₁, hδ 2 p₂ h₂] at h
+
 private lemma trans_mem {a b c : X} (p : Path a b) (q : Path b c) :
     gen (pathSimplex p) + gen (pathSimplex q) - gen (pathSimplex (p.trans q)) ∈ B X := by
-  have h := boundary_mem (ofMap₂ ((p.trans q).toContinuousMap.comp rT))
-  have e0 : (S X).δ 0 (ofMap₂ ((p.trans q).toContinuousMap.comp rT)) = pathSimplex q := by
-    rw [δ_ofMap₂, pathSimplex]
-    congr 1
-    ext w
-    obtain ⟨h0, h1, h2⟩ := face0 w
-    have ht := w.total_fin_two
-    have hn0 := w.weights_nonneg 0
-    have hn1 := w.weights_nonneg 1
-    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, Path.coe_toContinuousMap]
-    rw [Path.trans_apply]
-    split_ifs with hle
-    · have hw : w.weights 1 = 0 := by
-        simp only [rT_coe, h1, h2] at hle; linarith
-      rw [path_congr p (t := 1) (by simp only [rT_coe, h1, h2]; push_cast; linarith),
-        path_congr q (t := 0) (by simp [homeomorphI_coe, hw]), p.target, q.source]
-    · apply path_congr
-      simp only [rT_coe, h1, h2, homeomorphI_coe]
-      linarith
-  have e1 : (S X).δ 1 (ofMap₂ ((p.trans q).toContinuousMap.comp rT)) =
-      pathSimplex (p.trans q) := by
-    rw [δ_ofMap₂, pathSimplex]
-    congr 1
-    ext w
-    obtain ⟨h0, h1, h2⟩ := face1 w
-    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, Path.coe_toContinuousMap]
-    apply path_congr
-    simp [rT_coe, h1, h2, homeomorphI_coe]
-  have e2 : (S X).δ 2 (ofMap₂ ((p.trans q).toContinuousMap.comp rT)) = pathSimplex p := by
-    rw [δ_ofMap₂, pathSimplex]
-    congr 1
-    ext w
-    obtain ⟨h0, h1, h2⟩ := face2 w
-    have hl := w.weights_apply_le_one 1
-    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, Path.coe_toContinuousMap]
-    rw [Path.trans_apply]
-    split_ifs with hle
-    · apply path_congr
-      simp only [rT_coe, h1, h2, homeomorphI_coe]
-      ring
-    · exfalso
-      simp only [rT_coe, h1, h2] at hle
-      linarith
-  rw [e0, e1, e2] at h
+  have h := triangle_mem (p.trans q) rT q (p.trans q) p
+    (fun w ↦ by
+      obtain ⟨h0, h1, h2⟩ := face0 w
+      have ht := w.total_fin_two
+      have hn0 := w.weights_nonneg 0
+      have hn1 := w.weights_nonneg 1
+      rw [Path.trans_apply]
+      split_ifs with hle
+      · have hw : w.weights 1 = 0 := by
+          simp only [rT_coe, h1, h2] at hle; linarith
+        rw [path_congr p (t := 1) (by simp only [rT_coe, h1, h2]; push_cast; linarith),
+          path_congr q (t := 0) (by simp [homeomorphI_coe, hw]), p.target, q.source]
+      · apply path_congr
+        simp only [rT_coe, h1, h2, homeomorphI_coe]
+        linarith)
+    (fun w ↦ by
+      obtain ⟨h0, h1, h2⟩ := face1 w
+      apply path_congr
+      simp [rT_coe, h1, h2, homeomorphI_coe])
+    (fun w ↦ by
+      obtain ⟨h0, h1, h2⟩ := face2 w
+      have hl := w.weights_apply_le_one 1
+      rw [Path.trans_apply]
+      split_ifs with hle
+      · apply path_congr
+        simp only [rT_coe, h1, h2, homeomorphI_coe]
+        ring
+      · exfalso
+        simp only [rT_coe, h1, h2] at hle
+        linarith)
   convert h using 1
   abel
 
@@ -363,35 +370,21 @@ private lemma rS_coe (w : StdSimplex ℝ (Fin 3)) : (rS w : ℝ) = w.weights 1 :
 
 private lemma symm_mem {a b : X} (p : Path a b) :
     gen (pathSimplex p) + gen (pathSimplex p.symm) ∈ B X := by
-  have h := boundary_mem (ofMap₂ (p.toContinuousMap.comp rS))
-  have e0 : (S X).δ 0 (ofMap₂ (p.toContinuousMap.comp rS)) = pathSimplex p.symm := by
-    rw [δ_ofMap₂, pathSimplex]
-    congr 1
-    ext w
-    obtain ⟨h0, h1, h2⟩ := face0 w
-    have ht := w.total_fin_two
-    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, Path.coe_toContinuousMap,
-      Path.symm_apply]
-    apply path_congr
-    simp only [rS_coe, h1, unitInterval.coe_symm_eq, homeomorphI_coe]
-    linarith
-  have e1 : (S X).δ 1 (ofMap₂ (p.toContinuousMap.comp rS)) = pathSimplex (Path.refl a) := by
-    rw [δ_ofMap₂, pathSimplex]
-    congr 1
-    ext w
-    obtain ⟨h0, h1, h2⟩ := face1 w
-    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, Path.coe_toContinuousMap,
-      Path.refl_apply]
-    rw [path_congr p (t := 0) (by simp [rS_coe, h1]), p.source]
-  have e2 : (S X).δ 2 (ofMap₂ (p.toContinuousMap.comp rS)) = pathSimplex p := by
-    rw [δ_ofMap₂, pathSimplex]
-    congr 1
-    ext w
-    obtain ⟨h0, h1, h2⟩ := face2 w
-    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, Path.coe_toContinuousMap]
-    apply path_congr
-    simp [rS_coe, h1, homeomorphI_coe]
-  rw [e0, e1, e2] at h
+  have h := triangle_mem p rS p.symm (Path.refl a) p
+    (fun w ↦ by
+      obtain ⟨h0, h1, h2⟩ := face0 w
+      have ht := w.total_fin_two
+      rw [Path.symm_apply]
+      apply path_congr
+      simp only [rS_coe, h1, unitInterval.coe_symm_eq, homeomorphI_coe]
+      linarith)
+    (fun w ↦ by
+      obtain ⟨h0, h1, h2⟩ := face1 w
+      rw [Path.refl_apply, path_congr p (t := 0) (by simp [rS_coe, h1]), p.source])
+    (fun w ↦ by
+      obtain ⟨h0, h1, h2⟩ := face2 w
+      apply path_congr
+      simp [rS_coe, h1, homeomorphI_coe])
   have h' := add_mem h (refl_mem (X := X) a)
   convert h' using 1
   abel
@@ -432,60 +425,43 @@ private lemma g₂_snd (w : StdSimplex ℝ (Fin 3)) : ((g₂ w).2 : ℝ) = w.wei
 private lemma homotopic_mem {a b : X} {p q : Path a b} (hpq : p.Homotopic q) :
     gen (pathSimplex p) - gen (pathSimplex q) ∈ B X := by
   obtain ⟨F⟩ := hpq
-  let f : C(unitInterval × unitInterval, X) := ⟨fun st ↦ F st, map_continuous F⟩
-  have h₁ := boundary_mem (ofMap₂ (f.comp g₁))
-  have h₂ := boundary_mem (ofMap₂ (f.comp g₂))
-  have e10 : (S X).δ 0 (ofMap₂ (f.comp g₁)) = pathSimplex (Path.refl b) := by
-    rw [δ_ofMap₂, pathSimplex]
-    congr 1
-    ext w
-    obtain ⟨h0, h1, h2⟩ := face0 w
-    have ht := w.total_fin_two
-    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, Path.coe_toContinuousMap,
-      Path.refl_apply, f]
-    rw [show g₁ (face 0 w) = ((g₁ (face 0 w)).1, 1) from
-      Prod.ext rfl (Subtype.ext (by simp [g₁_snd, h1, h2, ht])), F.target]
-  have e12 : (S X).δ 2 (ofMap₂ (f.comp g₁)) = pathSimplex p := by
-    rw [δ_ofMap₂, pathSimplex]
-    congr 1
-    ext w
-    obtain ⟨h0, h1, h2⟩ := face2 w
-    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, Path.coe_toContinuousMap, f]
-    rw [show g₁ (face 2 w) = (0, StdSimplex.homeomorphI w) from
-      Prod.ext (Subtype.ext (by simp [g₁_fst, h2]))
-        (Subtype.ext (by simp [g₁_snd, h1, h2, homeomorphI_coe]))]
-    exact F.apply_zero _
-  have e20 : (S X).δ 0 (ofMap₂ (f.comp g₂)) = pathSimplex q := by
-    rw [δ_ofMap₂, pathSimplex]
-    congr 1
-    ext w
-    obtain ⟨h0, h1, h2⟩ := face0 w
-    have ht := w.total_fin_two
-    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, Path.coe_toContinuousMap, f]
-    rw [show g₂ (face 0 w) = (1, StdSimplex.homeomorphI w) from
-      Prod.ext (Subtype.ext (by simp [g₂_fst, h1, h2, ht]))
-        (Subtype.ext (by simp [g₂_snd, h2, homeomorphI_coe]))]
-    exact F.apply_one _
-  have e22 : (S X).δ 2 (ofMap₂ (f.comp g₂)) = pathSimplex (Path.refl a) := by
-    rw [δ_ofMap₂, pathSimplex]
-    congr 1
-    ext w
-    obtain ⟨h0, h1, h2⟩ := face2 w
-    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, Path.coe_toContinuousMap,
-      Path.refl_apply, f]
-    rw [show g₂ (face 2 w) = ((g₂ (face 2 w)).1, 0) from
-      Prod.ext rfl (Subtype.ext (by simp [g₂_snd, h2])), F.source]
-  have e11 : (S X).δ 1 (ofMap₂ (f.comp g₁)) = (S X).δ 1 (ofMap₂ (f.comp g₂)) := by
-    rw [δ_ofMap₂, δ_ofMap₂]
-    congr 1
-    ext w
-    obtain ⟨h0, h1, h2⟩ := face1 w
-    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, f]
-    congr 1
-    exact Prod.ext (Subtype.ext (by simp [g₁_fst, g₂_fst, h1, h2]))
-      (Subtype.ext (by simp [g₁_snd, g₂_snd, h1, h2]))
-  rw [e10, e12, e11] at h₁
-  rw [e20, e22] at h₂
+  let d : Path a b :=
+    { toFun t := F (t, t)
+      continuous_toFun := by fun_prop
+      source' := by simp
+      target' := by simp }
+  have h₁ := triangle_mem F g₁ (Path.refl b) d p
+    (fun w ↦ by
+      obtain ⟨h0, h1, h2⟩ := face0 w
+      have ht := w.total_fin_two
+      rw [Path.refl_apply, show g₁ (face 0 w) = ((g₁ (face 0 w)).1, 1) from
+        Prod.ext rfl (Subtype.ext (by simp [g₁_snd, h1, h2, ht])), F.target])
+    (fun w ↦ by
+      obtain ⟨h0, h1, h2⟩ := face1 w
+      exact congrArg F (Prod.ext (Subtype.ext (by simp [g₁_fst, h2, homeomorphI_coe]))
+        (Subtype.ext (by simp [g₁_snd, h1, h2, homeomorphI_coe]))))
+    (fun w ↦ by
+      obtain ⟨h0, h1, h2⟩ := face2 w
+      rw [show g₁ (face 2 w) = (0, StdSimplex.homeomorphI w) from
+        Prod.ext (Subtype.ext (by simp [g₁_fst, h2]))
+          (Subtype.ext (by simp [g₁_snd, h1, h2, homeomorphI_coe]))]
+      exact F.apply_zero _)
+  have h₂ := triangle_mem F g₂ q d (Path.refl a)
+    (fun w ↦ by
+      obtain ⟨h0, h1, h2⟩ := face0 w
+      have ht := w.total_fin_two
+      rw [show g₂ (face 0 w) = (1, StdSimplex.homeomorphI w) from
+        Prod.ext (Subtype.ext (by simp [g₂_fst, h1, h2, ht]))
+          (Subtype.ext (by simp [g₂_snd, h2, homeomorphI_coe]))]
+      exact F.apply_one _)
+    (fun w ↦ by
+      obtain ⟨h0, h1, h2⟩ := face1 w
+      exact congrArg F (Prod.ext (Subtype.ext (by simp [g₂_fst, h1, h2, homeomorphI_coe]))
+        (Subtype.ext (by simp [g₂_snd, h2, homeomorphI_coe]))))
+    (fun w ↦ by
+      obtain ⟨h0, h1, h2⟩ := face2 w
+      rw [Path.refl_apply, show g₂ (face 2 w) = ((g₂ (face 2 w)).1, 0) from
+        Prod.ext rfl (Subtype.ext (by simp [g₂_snd, h2])), F.source])
   have h := add_mem (sub_mem h₁ h₂) (sub_mem (refl_mem (X := X) a) (refl_mem (X := X) b))
   convert h using 1
   abel
