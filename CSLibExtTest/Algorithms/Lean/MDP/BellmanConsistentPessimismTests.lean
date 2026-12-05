@@ -29,10 +29,10 @@ The losses `𝓛(f', f, π; D)` are `0`, `9/16`, `1/16`, `1/4` for `(f', f)` equ
 `(f1, f0)`, `(f0, f1)`, `(f1, f1)` under `π0`, and `9/64`, `9/64`, `9/16`, `0` under `π1`. So the
 empirical Bellman errors are `𝓔(f0, π0) = 0`, `𝓔(f1, π0) = 3/16`, `𝓔(f0, π1) = 0` and
 `𝓔(f1, π1) = 0`. With the threshold `ε = 1/8`, the version spaces are `{f0}` for `π0` and `F`
-for `π1`; the pessimistic values `f(0, π)` are `0` for `π0` and `1/4` for `π1`; the output is
-`π1`, and `π0` is not an output. The widths are `0` for `π0` and `3/4` for `π1`, and the bounds of
-`IsBellmanConsistentPessimism.sub_le_width` read `0 ≤ 0` and `-1 ≤ 0` for `π0` and `1/4 ≤ 1` and
-`0 ≤ 3/4` for `π1`.
+for `π1`; the pessimistic values `min_{f ∈ F_{π,ε}} f(0, π)` are `0` for `π0` and `1/4` for `π1`;
+the output is `π1`, and `π0` is not an output. The widths are `0` for `π0` and `3/4` for `π1`,
+and the bounds of `IsBellmanConsistentPessimism.sub_le_width` read `0 ≤ 0` and `-1 ≤ 0` for `π0`
+and `1/4 ≤ 1` and `0 ≤ 3/4` for `π1`.
 
 An empty version space: for the class `G = {g0, g1}`, under `π0` each function's targets are
 fitted exactly by the other function, so `𝓔(g0, π0) = 𝓔(g1, π0) = 1`. With `ε = 1/2` the
@@ -57,9 +57,10 @@ example {S A : Type*} [Fintype A] {n : ℕ} (γ ε : ℝ) (hε : ε < 0) (D : Fi
   exact fun hf => hε.trans_le (bellmanError_nonneg hf π)
 
 -- The empty dataset has loss `0`, so every empirical Bellman error is `0`.
-example {S A : Type*} [Fintype A] (γ : ℝ) (D : Fin 0 → S × A × ℝ × S) (f' f : S × A → ℝ)
-    (π : StochasticPolicy S A) : loss γ D f' f π = 0 := by
-  simp [loss]
+example {S A : Type*} [Fintype A] (γ : ℝ) (D : Fin 0 → S × A × ℝ × S) (F : Finset (S × A → ℝ))
+    (hF : F.Nonempty) (f' f : S × A → ℝ) (π : StochasticPolicy S A) :
+    loss γ D f' f π = 0 ∧ bellmanError γ D F hF f π = 0 := by
+  simp [bellmanError, loss]
 
 /-! ## The model -/
 
@@ -105,6 +106,7 @@ noncomputable def f0 : Fin 2 × Fin 2 → ℝ := fun p => ![![0, 1 / 4], ![1 / 2
 /-- The action value of `π1`: `1/2`, `1`, `1`, `2` at `(0, 0)`, `(0, 1)`, `(1, 0)`, `(1, 1)`. -/
 noncomputable def f1 : Fin 2 × Fin 2 → ℝ := fun p => ![![1 / 2, 1], ![1, 2]] p.1 p.2
 
+-- The two functions differ, so `F` has two elements.
 theorem f0_ne_f1 : f0 ≠ f1 := by
   intro h
   have h00 := congrFun h (0, 0)
@@ -180,6 +182,10 @@ theorem versionSpace_π1 :
   · rintro (rfl | rfl)
     · exact ⟨Or.inl rfl, by rw [bellmanError_f0_π1]; norm_num⟩
     · exact ⟨Or.inr rfl, by rw [bellmanError_f1_π1]; norm_num⟩
+
+-- The version space of `π0` misses `f1`, which lies in that of `π1`.
+example : f1 ∉ versionSpace (1 / 2) D F F_nonempty (1 / 8) π0 :=
+  fun h => f0_ne_f1 ((versionSpace_π0 f1).1 h).symm
 
 theorem expect_π0 (f : Fin 2 × Fin 2 → ℝ) : π0.expect f 0 = f (0, 0) := expect_ofDet _ f 0
 
@@ -374,11 +380,17 @@ theorem versionSpace_G_π0 : versionSpace (1 / 2) D G G_nonempty (1 / 2) π0 = �
   · rw [bellmanError_g0_π0]; norm_num
   · rw [bellmanError_g1_π0]; norm_num
 
--- The version space of `π1` is not empty: `𝓔(g0, π1) = 1/4 - 1/4 = 0`.
+-- Under `π1`, `𝓛(g0, g0, π1; D) = 𝓛(g1, g0, π1; D) = 1/4`, so `𝓔(g0, π1) = 1/4 - 1/4 = 0`.
+theorem loss_g0_g0_π1 : loss (1 / 2) D g0 g0 π1 = 1 / 4 := by norm_num [π1, loss_D, g0]
+theorem loss_g1_g0_π1 : loss (1 / 2) D g1 g0 π1 = 1 / 4 := by norm_num [π1, loss_D, g0, g1]
+
+theorem bellmanError_g0_π1 : bellmanError (1 / 2) D G G_nonempty g0 π1 = 0 := by
+  norm_num [bellmanError, inf'_G, loss_g0_g0_π1, loss_g1_g0_π1]
+
+-- So the version space of `π1` is not empty.
 theorem g0_mem_versionSpace_G_π1 : g0 ∈ versionSpace (1 / 2) D G G_nonempty (1 / 2) π1 := by
-  rw [mem_versionSpace]
-  refine ⟨mem_G.2 (Or.inl rfl), ?_⟩
-  norm_num [bellmanError, inf'_G, π1, loss_D, g0, g1]
+  rw [mem_versionSpace, bellmanError_g0_π1]
+  exact ⟨mem_G.2 (Or.inl rfl), by norm_num⟩
 
 -- So no policy is an output: the rule does not skip the policy whose version space is empty.
 example : ¬ ∃ πhat fmin fmax,
