@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/CofibrantCube.lean",
+      "disposition": "diverged",
+      "published_sha256": "38528ce63ec454f3cfd3a5995b4809898fd213101a4907930cbb4efa26007b84",
+      "upstream_sha256": "6e111971ed088de05ebe8624f2e66b00f65715ee1ed49d62a70036732ef1176b",
+      "upstream_commit": "290ce6981c6a215c5892666d549a63ed130bd178",
+      "backport": "pending",
+      "rationale": "Retain the original completed cofibrant walking-cube construction and its recorded source fingerprint at the per-file origin commit. The global upstream pin stays at current Main; no later upstream synchronization is claimed."
+    }
+  ]
+}
