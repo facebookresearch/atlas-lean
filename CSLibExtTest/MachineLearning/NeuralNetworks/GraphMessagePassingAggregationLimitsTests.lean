@@ -236,7 +236,8 @@ example : ∀ f : ℕ → Fin 1 → ℝ, ∃ X₁ X₂ : Multiset ℕ,
   exact not_exists_fin_vecMax_eq_iff_sameSupport (X := ℕ) 1
     ⟨f, fun X₁ X₂ => ⟨hall X₁ X₂, vecMax_eq_of_sameSupport f⟩⟩
 
--- Explicit distinct positive multisets collide under every ReLU-sum map.
+-- Explicit distinct positive multisets in input dimension one collide for every
+-- finite output width and bias-free linear map followed by ReLU and sum.
 example : ∃ X₁ X₂ : Multiset (Fin 1 → ℝ),
     X₁ ≠ X₂ ∧
     (∀ x ∈ X₁, ∀ j : Fin 1, 0 < x j) ∧
@@ -494,7 +495,7 @@ example : ∃ (G H : SimpleGraph (Fin 4)) (_ : DecidableRel G.Adj) (_ : Decidabl
         (fun _ : ℕ => maxLayer (fun (x : ℝ) (_ : Unit) => x) (fun a m => a + m ()))
         ((fun n : ℕ => (n : ℝ)) ∘ iH) 1 Multiset.sum := by
   obtain ⟨G, H, hG, hH, iG, iH, hwl, hsep, hconf⟩ :=
-    exists_mean_separates_isSupportInvariant_graphEmbedding_eq
+    exists_distributionInvariant_separates_isSupportInvariant_graphEmbedding_eq
   refine ⟨G, H, hG, hH, iG, iH, hwl 2 (by norm_num), hsep, ?_⟩
   exact hconf _ (fun _ => isSupportInvariant_maxLayer _ _) _ 1 _
 
