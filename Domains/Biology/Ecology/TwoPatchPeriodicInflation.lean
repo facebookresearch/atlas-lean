@@ -59,6 +59,8 @@ proves the limits of `Δ` as `T → ∞` (for `m > 0`), as `T → 0` (for `m ≥
   `m*(ε, T) ∼ exp (-(1 - ε) T)` as `T → ∞`.
 * `hasDerivAt_phaseFlow`: for `u² = 1`, the explicit phase flow solves the system with
   constant growth rates `u - ε` and `-u - ε`.
+* `smul_le_phaseFlow`: for `m ≥ 0`, `u² = 1` and `s ≥ 0`, the phase flow of a nonnegative
+  initial value is at least `e^{-(m + ε + √(1 + m²)) s}` times it, componentwise.
 
 ## Implementation notes
 
@@ -355,7 +357,13 @@ private lemma solution_eq_phaseFlow {ε m T : ℝ} (hT : 0 < T) {x : ℝ → ℝ
 
 /-! ### Positivity and linearity of the phase flows -/
 
-private lemma phaseFlow_lower {ε m u s : ℝ} (hm : 0 ≤ m) (hu : u ^ 2 = 1) (hs : 0 ≤ s)
+/-- **Lower bound for the phase flow of the two-patch model.** For reals `ε`, `m`, `u`, `s` with
+`m ≥ 0`, `u² = 1` and `s ≥ 0`, and `x = (x₁, x₂)` with `x₁, x₂ ≥ 0`, each component of
+`phaseFlow ε m u s x` is at least the matching component of `e^{-(m + ε + √(1 + m²)) s} x`; in
+particular the phase flow keeps positive densities positive.
+
+Source: derived here, for the phases of Benaïm, Lobry, Sari and Strickler (2023), Section 2.3.1. -/
+theorem smul_le_phaseFlow {ε m u s : ℝ} (hm : 0 ≤ m) (hu : u ^ 2 = 1) (hs : 0 ≤ s)
     {x : ℝ × ℝ} (hx : 0 ≤ x) :
     Real.exp (-(m + ε + √(1 + m ^ 2)) * s) • x ≤ phaseFlow ε m u s x := by
   have hω : 0 < √(1 + m ^ 2) := omega_pos m
@@ -396,7 +404,7 @@ private lemma phaseFlow_mono {ε m u s : ℝ} (hm : 0 ≤ m) (hu : u ^ 2 = 1) (h
     {x y : ℝ × ℝ} (hxy : x ≤ y) : phaseFlow ε m u s x ≤ phaseFlow ε m u s y := by
   obtain ⟨h1, h2⟩ := Prod.le_def.1 hxy
   have h0 : (0 : ℝ × ℝ) ≤ y - x := Prod.le_def.2 ⟨by simp; linarith, by simp; linarith⟩
-  have h := Prod.le_def.1 (phaseFlow_lower (ε := ε) hm hu hs h0)
+  have h := Prod.le_def.1 (smul_le_phaseFlow (ε := ε) hm hu hs h0)
   have he := Real.exp_pos (-(m + ε + √(1 + m ^ 2)) * s)
   rw [← phaseFlow_sub] at h
   simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul, Prod.fst_sub, Prod.snd_sub] at h
@@ -498,7 +506,7 @@ private lemma solution_step (hm : 0 ≤ m) (hT : 0 < T)
     Real.exp (-(|m + ε + √(1 + m ^ 2)| * (b - a))) • x a ≤ x b := by
   rw [solution_eq_phaseFlow hT hx k ha hab hb]
   refine le_trans (smul_le_smul_of_nonneg_right ?_ hxa)
-    (phaseFlow_lower hm (sq_neg_one_pow k) (sub_nonneg.2 hab) hxa)
+    (smul_le_phaseFlow hm (sq_neg_one_pow k) (sub_nonneg.2 hab) hxa)
   apply Real.exp_le_exp.2
   have := le_abs_self (m + ε + √(1 + m ^ 2))
   nlinarith [sub_nonneg.2 hab]
