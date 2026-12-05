@@ -20,7 +20,20 @@ When a surface is the graph of a smooth height $h$, changing $h$ without changin
 - [Interchanging the coordinate integrations](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): Fubini first identifies the plane integral of each compactly supported partial derivative with its iterated integral; choose the order with the differentiated variable innermost, where the fundamental theorem of calculus applies.
 - [Smooth localised test functions](../../../../Analysis/distributions/test-function-partition-of-unity.md) (apply the construction to a one-point compact set in a sign neighbourhood)
 
+## Notes
+
+A minimal surface need not be least in area. For **graphs over the same domain with the same boundary heights**, however, a smooth solution of the height equation is the unique least-area graph. Here is an area comparison that also explains equality.
+
+Let $D$ be a bounded connected smooth planar domain. Suppose $h$ is smooth on a neighbourhood of its closure and solves the height equation in $D$. Compare it with any smooth height $v$ on the closure with $v=h$ on the boundary. Write $W_h=\sqrt{1+|\nabla h|^2}$ and $N_h=(-\nabla h,1)/W_h$ for the area density and upward unit normal; define $W_v,N_v$ likewise, pairing the two normals over the **same base point**. Then
+
+$$
+A(v)-A(h)=\frac12\int_D W_v\,|N_v-N_h|^2\,dx\,dy.
+$$
+
+Indeed $W_v N_v\cdot N_h=(1+\nabla v\cdot\nabla h)/W_h$. Subtract $W_h$: the integral of the resulting term $\nabla(v-h)\cdot\nabla h/W_h$ vanishes by integration by parts, since the flux has zero divergence and $v-h$ has zero boundary trace. The identity follows from $1-N_v\cdot N_h=|N_v-N_h|^2/2$. In equality the continuous nonnegative integrand vanishes everywhere. Dividing the horizontal components of each normal by its positive vertical component recovers the negative gradient, so $v-h$ is constant and its boundary value makes it zero. For Scherk’s height this applies on any smoothly bounded subdomain compactly contained in the open square, not on the full square with finite boundary data. The comparison assumes a solution; it is not an existence theorem for prescribed boundary heights or a comparison with all spanning surfaces.
+
 ## Sources
 
 - The mathlib Community, [Fubini’s product-integral formulas](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Prod.lean#L438-L468), for the passage from planar measure to the two possible orders of integration.
-- Frédéric Paulin, [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf), M1, 2025–26, §8.5, pp. 336–338, equation (62); p. 340, example (4). The boundary limits follow from the height formula on the indicated open square.
+- Frédéric Paulin, [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf), M1, 2025–26, §8.5, pp. 336–338, equation (62); p. 340, example (4). The boundary limits follow from the height formula on the indicated open square. The fixed-boundary area difference in the Notes is derived here from that flux equation; it is not stated in the course.
+- Otis Chodosh, [*Introduction to Minimal Surfaces*, Theorem 18.1, pp. 50–51](https://web.stanford.edu/~ochodosh/Math286-min-surf.pdf#page=50) (Stanford Math 286, Winter 2025), proves fixed-boundary minimisation by calibration. For graphs with equal boundary heights, the weighted discrepancy between their upward normals is the finite remainder computed in these Notes.
