@@ -73,8 +73,19 @@ theorem exists_params_localShapeBelow {D : ℤ} (hD : IsFundamentalDiscriminant 
         partialEuler α₁ β₁ α₁' β₁' U' s = partialEuler α β α' β' U' s) ∧
       LocalShapeBelow α₁ β₁ α₁' β₁' P U V := by
   classical
+  -- `b 1 = ν_D(1) = 1`, so `b` is `b 1 · ν_D` at the powers of each prime
+  have hb' : ∀ p : ℕ, p.Prime → ∀ i,
+      b (p ^ i) = b 1 * (AbsMoebiusKronecker.nu D (p ^ i) : ℝ) := by
+    intro p hp i
+    have h1 : b 1 = 1 := by
+      have h := hb p hp 0
+      rw [pow_zero] at h
+      rw [h, AbsMoebiusKronecker.nu, ArithmeticFunction.mul_apply, Nat.divisorsAntidiagonal_one,
+        Finset.sum_singleton]
+      simp [AbsMoebiusKronecker.absMoebius, toArithmeticFunction, kroneckerSym_one]
+    rw [h1, one_mul, hb p hp i]
   have hS0 := fun p (hp : p.Prime) =>
-    eulerFactor_shape_of_kroneckerSym hD hg hprod hC2 hC1 hp (hb p hp)
+    eulerFactor_shape_of_kroneckerSym hD hg hprod hC2 hC1 hp (hb' p hp)
   -- the local parameters at ramified primes
   have hram : ∀ p : ℕ, ∃ u v : ℂ, p.Prime → kroneckerSym D p = 0 →
       (u = α p ∨ u = β p ∨ u = 0) ∧ (v = α p ∨ v = β p ∨ v = 0) ∧ ∀ s : ℂ, 1 / 2 < s.re →
