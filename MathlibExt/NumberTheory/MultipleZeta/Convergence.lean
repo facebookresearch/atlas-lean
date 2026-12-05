@@ -51,61 +51,16 @@ private theorem auxSummablePnat (c : ℝ) (hc : 1 < c) :
   rw [h3] at h2
   exact h2
 
-/-- Auxiliary: products of a summable positive family over `Fin r → PNat` are summable. -/
-private theorem auxSummablePi (f : PNat → ℝ) (hf : Summable f) (hpos : ∀ n, 0 < f n)
-    (r : ℕ) (hr : 0 < r) : Summable (fun m : Fin r → PNat => ∏ i, f (m i)) := by
-  have hr1 : 1 ≤ r := hr
-  refine Nat.le_induction ?base ?step r hr1
-  · have hGe : (fun m : Fin 1 → PNat => ∏ i, f (m i))
-          ∘ ⇑(Equiv.funUnique (Fin 1) PNat).symm = f := by
-      funext n
-      have h1 : ((Equiv.funUnique (Fin 1) PNat).symm n) = fun _ => n := rfl
-      change ∏ i : Fin 1, f (((Equiv.funUnique (Fin 1) PNat).symm n) i) = f n
-      rw [h1, Fin.prod_univ_one]
-    have h2 : Summable ((fun m : Fin 1 → PNat => ∏ i, f (m i))
-        ∘ ⇑(Equiv.funUnique (Fin 1) PNat).symm) := by
-      rw [hGe]
-      exact hf
-    exact (Equiv.funUnique (Fin 1) PNat).symm.summable_iff.mp h2
-  · intro n hn ih
-    have hGe : (fun m : Fin (n + 1) → PNat => ∏ i, f (m i))
-          ∘ ⇑(Fin.consEquiv fun _ => PNat)
-        = fun p : PNat × (Fin n → PNat) => f p.1 * ∏ i, f (p.2 i) := by
-      funext ⟨a, t⟩
-      have h1 : (Fin.consEquiv (fun _ => PNat)) (a, t) = Fin.cons a t := rfl
-      change ∏ i : Fin (n + 1), f (((Fin.consEquiv fun _ => PNat) (a, t)) i)
-        = f a * ∏ i, f (t i)
-      simp only [h1, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
-    have hSi : Summable (fun q : Σ _ : PNat, (Fin n → PNat) => f q.1 * ∏ i, f (q.2 i)) := by
-      have hnn : ∀ q : Σ _ : PNat, (Fin n → PNat), 0 ≤ f q.1 * ∏ i, f (q.2 i) :=
-        fun q => mul_nonneg (le_of_lt (hpos _))
-          (le_of_lt (Finset.prod_pos (fun i _ => hpos _)))
-      have hfib : ∀ a : PNat, Summable (fun t : Fin n → PNat => f a * ∏ i, f (t i)) :=
-        fun a => ih.mul_left (f a)
-      have htsum : Summable (fun a : PNat => ∑' t : Fin n → PNat, f a * ∏ i, f (t i)) := by
-        have heq : (fun a : PNat => ∑' t : Fin n → PNat, f a * ∏ i, f (t i))
-            = fun a => f a * ∑' t : Fin n → PNat, ∏ i, f (t i) := by
-          funext a
-          exact tsum_mul_left
-        rw [heq]
-        exact hf.mul_right _
-      exact (summable_sigma_of_nonneg hnn).mpr ⟨hfib, htsum⟩
-    have hS : Summable (fun p : PNat × (Fin n → PNat) => f p.1 * ∏ i, f (p.2 i)) := by
-      have hEq : (fun p : PNat × (Fin n → PNat) => f p.1 * ∏ i, f (p.2 i))
-            ∘ ⇑(Equiv.sigmaEquivProd PNat (Fin n → PNat))
-          = fun q : Σ _ : PNat, (Fin n → PNat) => f q.1 * ∏ i, f (q.2 i) := by
-        funext q
-        rfl
-      have h2 : Summable ((fun p : PNat × (Fin n → PNat) => f p.1 * ∏ i, f (p.2 i))
-          ∘ ⇑(Equiv.sigmaEquivProd PNat (Fin n → PNat))) := by
-        rw [hEq]
-        exact hSi
-      exact (Equiv.sigmaEquivProd PNat (Fin n → PNat)).summable_iff.mp h2
-    have h2 : Summable ((fun m : Fin (n + 1) → PNat => ∏ i, f (m i))
-        ∘ ⇑(Fin.consEquiv fun _ => PNat)) := by
-      rw [hGe]
-      exact hS
-    exact (Fin.consEquiv (fun _ => PNat)).summable_iff.mp h2
+/-- **Summability on finite tuples.** If a nonnegative real family `f` on `α` is summable, then
+its products over all tuples `Fin r → α` are summable, including the empty tuple for `r = 0`. -/
+theorem summable_prod_fin {α : Type*} (f : α → ℝ) (hf : Summable f) (hnonneg : ∀ a, 0 ≤ f a)
+    (r : ℕ) : Summable (fun m : Fin r → α => ∏ i, f (m i)) := by
+  induction r with
+  | zero => exact (hasSum_fintype _).summable
+  | succ r ih =>
+    rw [← (Fin.consEquiv (fun _ : Fin (r + 1) => α)).summable_iff]
+    simpa [Function.comp_def, Fin.consEquiv, Fin.prod_univ_succ] using
+      (hf.mul_of_nonneg ih hnonneg (fun _ => Finset.prod_nonneg fun i _ => hnonneg _))
 
 /-- Auxiliary: the key finitary estimate, for minimal exponents. -/
 private theorem auxKeyMin (r : ℕ) (n : Fin r → ℕ) (hr : 1 ≤ r) [NeZero r]
@@ -193,10 +148,7 @@ private theorem auxSummableStrict (r : ℕ) (k : Fin r → ℕ) (hr : 1 ≤ r) [
   have hfP : Summable (fun n : PNat => ((((n : ℕ)) : ℝ) ^ c)⁻¹) :=
     auxSummablePnat c hc1
   have hG : Summable (fun m : Fin r → PNat => ∏ i, ((((m i : ℕ)) : ℝ) ^ c)⁻¹) :=
-    auxSummablePi (fun n : PNat => ((((n : ℕ)) : ℝ) ^ c)⁻¹) hfP
-      (fun n => inv_pos.mpr (Real.rpow_pos_of_pos
-        (show (0 : ℝ) < ((((n : ℕ)) : ℝ)) from by exact_mod_cast PNat.pos n) c)) r
-      (by omega)
+    summable_prod_fin _ hfP (fun _ => by positivity) r
   have hsum : Summable (fun m : StrictDecreasingTuple r => ∏ i, ((((m.1 i : ℕ)) : ℝ) ^ c)⁻¹) :=
     hG.comp_injective Subtype.val_injective
   have h0 : ∀ m : StrictDecreasingTuple r,

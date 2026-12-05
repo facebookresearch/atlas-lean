@@ -27,7 +27,7 @@ For $y$ with mean zero and covariance $\Sigma=\sum_j\sigma_j^2K_j+\sigma_{k+1}^2
 ## Depends on
 
 - [GREML covariance matrix $\sigma_g^2 K + \sigma_e^2 I$](greml-cov.md)
-- [Random-effects model of LD-score regression](../ld-score-regression/model.md)
+- [Random-effects model of LD-score regression](../ld-score-regression-and-summary-statistics/ld-score-regression/model.md)
 
 ## Sources
 

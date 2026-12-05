@@ -13,7 +13,7 @@ The density factors into a combinatorial term free of $N(\cdot)$ and a product o
 ## Depends on
 
 - [Probability of a ranked tree shape under the coalescent](probability-of-a-ranked-tree-shape.md)
-- [The time-changed coalescent as the limit of a Wright–Fisher model of varying size](../../site-frequency-spectrum-under-variable-populatio/derivation-of-the-time-changed-coalescent-from-a.md)
+- [The time-changed coalescent as the limit of a Wright–Fisher model of varying size](../../site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/derivation-of-the-time-changed-coalescent-from-a.md)
 
 ## Proof depends on
 
