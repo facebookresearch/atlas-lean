@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/ModelCategory/EffectiveCellularSubcomplexExtension.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "33da787bd285463a384cfcd7716d0ad49ef27aefb5895e85a031fd1de4ded779", "rationale": "Extract the original compatible-family lift and inclusion cofibration from the cellular-source donor. Keep the original stage functor, I-cell lifts, successor pushouts and caller-supplied limits."}
+  ]
+}

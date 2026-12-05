@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/SmallObject/OriginalCellularCompactness.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "d2f9aa270006d25ae488106b3de3458a3fb55ddf954f4018e860598da2bf7df6", "rationale": "Extract the original presented relative-cell subcomplex, compactness and single-source smallness from CellularSource.lean at the pinned source into the SmallObject layer. Keep the actual index, labels, endpoint maps and cardinal bounds; the library split and doc wrapping are Atlas-specific."}
+  ]
+}
