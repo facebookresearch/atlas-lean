@@ -22,16 +22,18 @@ private def three : Finset ℕ := {0, 1, 2}
 private def weight (D : Finset ℕ) : ℤ :=
   if D = {0, 1} then 2 else if D = {0, 2} then -1 else 5
 
+private theorem count_cast (S : Finset ℕ) :
+    count 2 (fun D => (weight D : ℝ)) S = ((∑ D ∈ S.powersetCard 2, weight D : ℤ) : ℝ) :=
+  (map_sum (Int.castRingHom ℝ) weight (S.powersetCard 2)).symm
+
 -- The three pair weights are 2, -1, 5. The relative-bias formula must not use
 -- a constant-weight assumption: the estimates for the size-two samples even differ in sign.
 private theorem total : count 2 (fun D => (weight D : ℝ)) three = 6 := by
-  unfold count
-  exact_mod_cast (show ∑ D ∈ three.powersetCard 2, weight D = 6 by decide)
+  norm_num [count_cast, show (∑ D ∈ three.powersetCard 2, weight D) = 6 by decide]
 
 example : estimate 3 2 (fun D => (weight D : ℝ)) {0, 2} = -3 := by
   have h : count 2 (fun D => (weight D : ℝ)) {0, 2} = -1 := by
-    unfold count
-    exact_mod_cast (show ∑ D ∈ ({0, 2} : Finset ℕ).powersetCard 2, weight D = -1 by decide)
+    norm_num [count_cast, show (∑ D ∈ ({0, 2} : Finset ℕ).powersetCard 2, weight D) = -1 by decide]
   rw [estimate, h, show ({0, 2} : Finset ℕ).card = 2 by decide]
   norm_num [scale, Nat.choose]
 
