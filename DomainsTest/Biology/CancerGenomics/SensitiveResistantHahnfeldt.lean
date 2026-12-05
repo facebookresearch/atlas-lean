@@ -226,15 +226,17 @@ example {x : Fin 3 → ℝ} (hx : ∀ i, 0 < x i) (h : p₀.field 0 1 x = 0) : x
   exact ((p₀.field_eq_zero_iff hx).1 h).2
 
 /-- At the anti-angiogenic dose `v = 5` the margin `b - μ - γ v` vanishes: no positive steady
-state. -/
-example : p₀.margin 0 5 = 0 ∧
+state, and so no unique one. -/
+example : p₀.margin 0 5 = 0 ∧ (∀ x : Fin 3 → ℝ, (∀ i, 0 < x i) → p₀.field 0 5 x ≠ 0) ∧
     ¬ ∃! x : Fin 3 → ℝ, (∀ i, 0 < x i) ∧ p₀.field 0 5 x = 0 := by
   have hm : p₀.margin 0 5 = 0 := by
     rw [Params.margin, p₀_logRatio_zero]
     norm_num [p₀]
-  refine ⟨hm, fun h => ?_⟩
-  have := (p₀.existsUnique_steadyState_iff 0 5).1 h
-  linarith
+  refine ⟨hm, fun x hx hf => ?_, fun h => ?_⟩
+  · have := ((p₀.field_eq_zero_iff hx).1 hf).1
+    linarith
+  · have := (p₀.existsUnique_steadyState_iff 0 5).1 h
+    linarith
 
 /-- A larger dose `v = 6` makes the margin negative. -/
 example : p₀.margin 0 6 < 0 := by

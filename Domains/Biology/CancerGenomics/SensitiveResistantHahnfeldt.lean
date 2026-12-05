@@ -66,8 +66,8 @@ with chemotherapeutic dose `u(t)` and anti-angiogenic dose `v(t)`. For constant 
   state is locally exponentially stable whenever it exists.
 * `Params.steadyState_of_d_lt_margin`: for constant doses `u, v ≥ 0`, the sufficient condition
   `b e^α - μ - β u - γ v > d` for existence and stability.
-* `Params.logRatio_eq`, `Params.ratio_antitone`: `α = -β₁ u R / (λ₁ R + λ₂)`, and `R` decreases
-  with the chemotherapeutic dose.
+* `Params.logRatio_eq`, `Params.ratio_antitone`: `α = -β₁ u R / (λ₁ R + λ₂)`, and `R` does not
+  increase with the chemotherapeutic dose.
 
 `Domains.Biology.CancerGenomics.SensitiveResistantHahnfeldtCombinedTherapy` collects these results
 in one statement.
@@ -1237,9 +1237,9 @@ theorem steadyState_locallyExponentiallyStable {u v : ℝ} (hu : 0 ≤ u) (hv : 
 
 /-- **A sufficient condition for existence and stability.** For constant doses `u, v ≥ 0` with
 `b e^α - μ - β u - γ v > d` (`α = Params.logRatio u`), the margin `b e^α - μ - β u - γ v` is
-positive, so the positive steady state `(N̄₁, N̄₂, K̄) = Params.steadyState u v` exists, its tumour
-volume satisfies `N̄₁ + N̄₂ = K̄ e^α > 1` (`K̄ = Params.capacity u v`, `Params.steadyState_add`),
-and its Jacobian is Hurwitz.
+positive, so the positive steady state `(N̄₁, N̄₂, K̄) = Params.steadyState u v` exists
+(`Params.existsUnique_steadyState_iff`), its tumour volume satisfies `N̄₁ + N̄₂ = K̄ e^α > 1`
+(`K̄ = Params.capacity u v`, `Params.steadyState_add`), and its Jacobian is Hurwitz.
 
 Source: M. Bodzioch, P. Bajger, U. Foryś, J. Cancer Res. Clin. Oncol. 147 (2021), Appendix,
 Proposition 5 and condition (8). -/
@@ -1254,10 +1254,10 @@ theorem steadyState_of_d_lt_margin {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)
   · have hx := p.steadyState_pos hm
     exact p.isHurwitz_jacobian hu hv hx ((p.field_eq_zero_iff hx).2 ⟨hm, rfl⟩)
 
-/-- **Chemotherapy shifts the steady state toward resistance.** The composition ratio
-`R(u) = Params.ratio u` is antitone in the chemotherapeutic dose `u` over all real `u`: if
-`u ≤ u'`, then `R(u') ≤ R(u)`. At a positive steady state `(N₁, N₂, K)` for the doses `u` and any
-`v`, `R(u) = N₁ / N₂` (`Params.field_eq_zero_iff`). -/
+/-- **The composition ratio does not increase with the chemotherapeutic dose.** The ratio
+`R(u) = Params.ratio u` is antitone in `u` over all real `u`: if `u ≤ u'`, then `R(u') ≤ R(u)`.
+At a positive steady state `(N₁, N₂, K)` for the doses `u` and any `v`, `R(u) = N₁ / N₂`
+(`Params.field_eq_zero_iff`). -/
 theorem ratio_antitone : Antitone p.ratio := by
   intro u u' huu'
   by_contra hlt

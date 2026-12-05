@@ -56,8 +56,10 @@ right-hand side `f = Params.field`, and `A, B, C, Δ, R, α, K̄, (N̄₁, N̄�
    `t ≥ 0`, with positive coordinates for all `t ≥ 0`.
 3. *Steady state.* For constant doses `u, v ≥ 0`: `Δ = B² - 4 A C > 0` and `R > 0`; there is
    exactly one steady state with `N₁, N₂, K > 0` if and only if `b e^α - μ - β u - γ v > 0`;
-   and then `(N̄₁, N̄₂, K̄)` is that steady state, with positive coordinates and
-   `f(u, v, (N̄₁, N̄₂, K̄)) = 0`, and it has `N̄₁ = R N̄₂`, `N̄₁ + N̄₂ = K̄ e^α` and
+   every steady state with `N₁, N₂, K > 0` has `b e^α - μ - β u - γ v > 0` and equals
+   `(N̄₁, N̄₂, K̄)`, so there is none when `b e^α - μ - β u - γ v ≤ 0`; and when
+   `b e^α - μ - β u - γ v > 0`, `(N̄₁, N̄₂, K̄)` is that steady state, with positive coordinates
+   and `f(u, v, (N̄₁, N̄₂, K̄)) = 0`, and it has `N̄₁ = R N̄₂`, `N̄₁ + N̄₂ = K̄ e^α` and
    `K̄ = (b e^α - μ - β u - γ v) ^ (3 / 2) / (d ^ (3 / 2) e^α)`; the characteristic polynomial of
    the Jacobian there is `X³ + a₂ X² + a₁ X + a₀` with `a₂ > 0`, `a₀ > 0`, `a₀ < a₂ a₁` and
    `a₀ = 2 d K̄ ^ (2 / 3) e^{2α/3} (λ₁ τ₁ R² + λ₂ τ₂) / (3 R)`; and it is locally exponentially
@@ -80,6 +82,8 @@ theorem wellPosed_and_steadyState_stable :
       ∀ u v : ℝ, 0 ≤ u → 0 ≤ v →
         0 < p.disc u ∧ 0 < p.ratio u ∧
         ((∃! x : Fin 3 → ℝ, (∀ i, 0 < x i) ∧ p.field u v x = 0) ↔ 0 < p.margin u v) ∧
+        (∀ x : Fin 3 → ℝ, (∀ i, 0 < x i) → p.field u v x = 0 →
+          0 < p.margin u v ∧ x = p.steadyState u v) ∧
         (0 < p.margin u v →
           (∀ i, 0 < p.steadyState u v i) ∧ p.field u v (p.steadyState u v) = 0 ∧
           p.steadyState u v 0 = p.ratio u * p.steadyState u v 1 ∧
@@ -102,6 +106,7 @@ theorem wellPosed_and_steadyState_stable :
   refine ⟨fun u v x T U V hu hv hx h0 => p.pos_of_hasDerivAt hu hv hx h0,
     fun u v hu hv hu₀ hv₀ x₀ hx₀ => p.exists_forall_hasDerivAt hu hv hu₀ hv₀ hx₀,
     fun u v hu hv => ⟨p.disc_pos u, p.ratio_pos u, p.existsUnique_steadyState_iff u v,
+      fun x hx hf => (p.field_eq_zero_iff hx).1 hf,
       fun hm => ⟨p.steadyState_pos hm, (p.field_eq_zero_iff (p.steadyState_pos hm)).2 ⟨hm, rfl⟩,
         p.steadyState_zero_eq u v, p.steadyState_add u v, rfl,
         p.charpoly_jacobian_steadyState hu hv hm,
