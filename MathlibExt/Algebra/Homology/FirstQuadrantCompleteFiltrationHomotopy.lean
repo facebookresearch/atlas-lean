@@ -49,13 +49,14 @@ open scoped ZeroObject
 
 attribute [local instance] HasFiniteBiproducts.of_hasFiniteCoproducts
 attribute [local instance] hasBinaryBiproducts_of_finite_biproducts
+attribute [local instance] CategoryTheory.Limits.hasZeroObject_of_hasInitial_object
 
 universe v u
 
 namespace HomologicalComplex₂
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
-  [HasZeroObject C] [HasFiniteCoproducts C]
+  [HasFiniteCoproducts C]
   {K L : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)}
   {f g : K ⟶ L}
   (h : _root_.Homotopy (flipMap f) (flipMap g))
@@ -71,7 +72,6 @@ def verticalTotalHomotopy :
     _root_.Homotopy (total.map f c) (total.map g c) :=
   totalMapHomotopy₂ c h
 
-omit [HasZeroObject C] in
 /-- Let C be preadditive with finite coproducts, K,L bicomplexes of shape (down ℕ,down ℕ), f,g:K→L
 and h a homotopy from flip f to flip g. For p,q,n∈ℕ with p+q=n, let ι^K_{p,q}:K_{p,q}→(Tot K)_n
 and ι^L_{p,q+1}:L_{p,q+1}→(Tot L)_{n+1} be total-summand inclusions. The signed total homotopy H
@@ -147,7 +147,6 @@ def horizontalFilteredTotalHomotopyHom (k n m : ℕ) :
     (K.partialTotal k).X n ⟶ (L.partialTotal k).X m :=
   (K.partialTotalι k).f n ≫ (verticalTotalHomotopy h).hom n m ≫ totalToPartialTotal L k m
 
-omit [HasZeroObject C] in
 /-- Let C be preadditive with finite coproducts, K,L bicomplexes of shape (down ℕ,down ℕ), f,g:K→L
 and h a homotopy from flip f to flip g. For k,n∈ℕ and (p,q) with p+q=n and p≤k, let ι^K_{k,p,q}
 and ι^L_{k,p,q+1} be finite-stage summand inclusions. The restricted component H^k_{n,n+1}
@@ -170,7 +169,6 @@ theorem horizontalFilteredTotalHomotopyHom_ι (k n : ℕ)
     dite_eq_left pq.property]
   rfl
 
-omit [HasZeroObject C] in
 /-- Let C be preadditive with finite coproducts, K,L bicomplexes of shape (down ℕ,down ℕ), f,g:K→L
 and h a homotopy from flip f to flip g. For k,n,m∈ℕ with m≠n+1, the restricted signed homotopy
 component H^k_{n,m}:(G^fin_k(K))_n→(G^fin_k(L))_m is zero. This is the vanishing condition for a
@@ -181,7 +179,6 @@ theorem horizontalFilteredTotalHomotopyHom_zero (k n m : ℕ)
   rw [(verticalTotalHomotopy h).zero n m hrel]
   simp
 
-omit [HasZeroObject C] in
 /-- Let C be preadditive with finite coproducts, K,L bicomplexes of shape (down ℕ,down ℕ), f,g:K→L
 and h a homotopy from flip f to flip g. For k,n,m∈ℕ, let H^k be the restricted finite-stage
 components, H the signed total homotopy, and ι^K_k,ι^L_k the finite-stage inclusions into Tot K
@@ -257,7 +254,6 @@ def horizontalFilteredTotalHomotopy (k : ℕ) :
       rw [hd, hp, hg]
     exact hComm
 
-omit [HasZeroObject C] in
 /-- Let C be preadditive with finite coproducts, K,L bicomplexes of shape (down ℕ,down ℕ), f,g:K→L
 and h a homotopy from flip f to flip g. For k,n,m∈ℕ, let H^k:G^fin_k(f)≃G^fin_k(g), H:Tot f≃Tot
 g and ι^K_k,ι^L_k be the finite-stage inclusions. Then (H^k)_{n,m}≫(ι^L_k)_m=(ι^K_k)_n≫H_{n,m}.
@@ -268,7 +264,6 @@ theorem horizontalFilteredTotalHomotopy_toTotal (k n m : ℕ) :
       (K.partialTotalι k).f n ≫ (verticalTotalHomotopy h).hom n m :=
   horizontalFilteredTotalHomotopyHom_toTotal h k n m
 
-omit [HasZeroObject C] in
 /-- Let C be preadditive with finite coproducts, K,L bicomplexes of shape (down ℕ,down ℕ), f,g:K→L
 and h a homotopy from flip f to flip g. For k≤l and n,m∈ℕ, write t^K_{k,l}:G^fin_k(K)→G^fin_l(K)
 and t^L_{k,l} for the stage transitions, and H^k,H^l for the restricted homotopies. Their
@@ -469,7 +464,9 @@ theorem horizontalCompleteFilteredTotalHomotopy_toTotal (i : EInt) (n m : ℕ) :
   | top =>
     rw [horizontalCompleteFilteredTotalHomotopy_hom_top]
     rw [completeInclusion_top K, completeInclusion_top L]
-    simp only [HomologicalComplex.id_f, Category.comp_id, Category.id_comp]
+    change (verticalTotalHomotopy h).hom n m ≫ 𝟙 ((L.total c).X m) =
+      𝟙 ((K.total c).X n) ≫ (verticalTotalHomotopy h).hom n m
+    rw [Category.comp_id, Category.id_comp]
 
 /-- Let C be preadditive with a zero object and finite coproducts and K a bicomplex of shape (down
 ℕ,down ℕ). For every complete cut i∈ℤ∪{⊥,⊤} and n∈ℕ, the term map (G_i(K))_n→(Tot K)_n is monic.
@@ -504,7 +501,8 @@ instance partialTotalEIntFiltrationι_f_mono (i : EInt) (n : ℕ) :
       dsimp only [partialTotalEIntFiltrationι]
       erw [hid, CategoryTheory.Functor.map_id, htop, Category.id_comp]
     rw [hi, HomologicalComplex.id_f]
-    infer_instance
+    exact { right_cancellation := fun a b h => by
+      simpa only [Category.comp_id] using h }
 
 /-- Let C be preadditive with a zero object and finite coproducts, K,L bicomplexes of shape (down
 ℕ,down ℕ), f,g:K→L and h a homotopy from flip f to flip g. For i≤j in ℤ∪{⊥,⊤} and n,m∈ℕ, write
@@ -670,7 +668,6 @@ def mapHomotopyOfCompatible
     · have he := h₀.comm (n + 1)
       rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel (n + 1) ((n + 1) + 1) from rfl),
         prevD_eq _ (show (ComplexShape.up ℤ).Rel n (n + 1) from rfl)] at he
-      have hsub : n - 1 + 1 = n := by omega
       have hhnext := mapCompatibleHomotopyHom_inl uK uL h₀ h₁ (n + 1) n
       have hPrev : ∀ (R : C) (a : (CochainComplex.mappingCone uL).X (n - 1) ⟶ R),
           (inl uK).v (n + 1) n (by omega) ≫
@@ -678,7 +675,6 @@ def mapHomotopyOfCompatible
           -(h₀.hom (n + 1) n) ≫ (inl uL).v n (n - 1) (by omega) ≫ a := by
         intro R a
         have hh := mapCompatibleHomotopyHom_inl uK uL h₀ h₁ n (n - 1)
-        simp only [hsub] at hh
         simpa only [Category.assoc] using congrArg (fun z => z ≫ a) hh
       simp only [Preadditive.comp_add]
       rw [hInlF, hInlG,
@@ -712,7 +708,7 @@ end CochainComplex.mappingCone
 namespace HomologicalComplex₂
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
-  [HasZeroObject C] [HasFiniteCoproducts C]
+  [HasFiniteCoproducts C]
   {K L : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)}
   {f g : K ⟶ L}
   (h : _root_.Homotopy (flipMap f) (flipMap g))
