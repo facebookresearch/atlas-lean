@@ -37,6 +37,8 @@ into detail.
 
 ## Records and guides
 
+- [Graduate contract theory](teaching/contract-theory.md): design outcome-based wages, solve the two-type screening problem, and compute an optimal commission for additive actions. Includes a [worked Lean capstone](teaching/examples/ContractTheoryCapstone.lean) and a [dated research seminar](teaching/contract-theory-frontier.md).
+
 - [EconCS foundations: players, preferences, profiles, and utility](teaching/econcs-foundations.md): a semester on what utility numbers preserve, from finite menus to random allocations.
 - [Sequential-move and repeated games](teaching/sequential-and-repeated-games.md): a fourteen-week course on which threats and promises survive, from backward induction and Kuhn's equivalence to grim trigger and the Nash-reversion folk theorem, with an [exercise dossier](teaching/sequential-and-repeated-games-exercises.md) and [worked solutions](teaching/sequential-and-repeated-games-solutions.md).
 - [Simple versus optimal mechanisms](teaching/simple-versus-optimal-mechanisms/README.md): a graduate semester on the revenue lost to simpler single-item auctions, with worked bounds, counterexamples, and a two-bidder uniform capstone.
