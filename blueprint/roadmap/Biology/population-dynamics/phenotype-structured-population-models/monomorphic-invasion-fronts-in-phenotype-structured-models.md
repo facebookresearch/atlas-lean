@@ -18,17 +18,13 @@ $$P(z)=P_M\,r(\bar y(z)),\qquad \rho(z)=\Pi^{-1}P.$$
 
 With $\bar y(-\infty)=0$ (bulk of the population behind the front), there is a minimal speed $c^\ast>0$ such that for $c>c^\ast$ the phenotype $\bar y(z)$ increases from $0$ towards $Y$ across the front while $\rho(z)$ decreases from $\rho_M=\Pi^{-1}(P_M)$, its maximum: proliferative cells occupy the bulk and highly mobile, weakly proliferative cells lead the invasion.
 
-## Depends on
-
-This node has no prerequisites.
-
-## Proof depends on
-
-Its proof is that of the source below, as the Expansion describes.
-
 ## Expansion
 
 The WKB ansatz $n_\varepsilon=\exp(u_\varepsilon/\varepsilon)$ turns the equation into a Hamilton–Jacobi equation; positivity of the total mass forces $\max_y u=0$, which concentrates $n_\varepsilon$ at the maximiser $\bar y(z)$. Differentiating the condition $\partial_y u(z,\bar y(z))=0$ along the wave gives the ODE for $\bar y$, and the condition $u(z,\bar y)=0$ forces zero net growth, $R(\bar y,P)=0$, which with the linear pressure penalty gives $P=P_Mr(\bar y)$. Because $r$ is decreasing and $\mu$ increasing, the phenotypic gradient across the front is a spatial sorting of a proliferation–migration trade-off. The results are formal asymptotics. Taxis-driven models, in which cells move up the gradient of an attractant $S$ with sensitivity $\chi(y)$ and $S$ solves its own coupled equation, show the same phenotypic sorting across the front; they are a separate model, with drift of opposite sign and the relation $R(\bar y,\rho,S)=0$ in place of $P=P_M r(\bar y)$, not the pressure equation with $\chi$ in place of $\mu$.
+
+Proof prerequisites:
+
+Its proof is that of the source below, as the Expansion describes.
 
 ## Sources
 
