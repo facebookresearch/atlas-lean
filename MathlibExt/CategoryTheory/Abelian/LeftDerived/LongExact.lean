@@ -199,6 +199,7 @@ theorem longSequence_exact (F : C ⥤ D) [F.Additive]
     (HomologicalComplex.HomologySequence.composableArrows₅_exact
       (H.mapped_shortExact F) i j hij)
 
+include H in
 /-- Let `C,D` be abelian, `S : X₁ → X₂ → X₃` short exact,
 `P₁,P₃` endpoint projective resolutions, and `H` compatible projective
 horseshoe data with middle resolution `P₂`. Let `F : C → D` be additive. Suppose `C` has projective
