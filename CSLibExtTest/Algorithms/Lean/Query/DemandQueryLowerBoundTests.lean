@@ -121,6 +121,50 @@ example (A : FreeM (ValueQuery (2 * 3) ℚ) (Bundle (2 * 3))) (hA : CorrectOn A 
 
 /-! ### Boundaries of the construction -/
 
+/-- A subsidized extra good breaks the succinct demand rule: adding it raises utility from
+`1` to `2`, although the rule returns the request alone. -/
+example : let T : Bundle 2 := {0}
+    let p : Fin 2 → ℝ := fun i => if i = 0 then 0 else -1
+    singleMindedDemand T 1 p = T ∧ utility (SingleMinded.value T 1) p T = 1 ∧
+      utility (SingleMinded.value T 1) p {0, 1} = 2 ∧ ¬ IsDemand (SingleMinded.value T 1) p T := by
+  dsimp only
+  have h01 : (0 : Fin 2) ≠ 1 := by decide
+  have h := (show ({0} : Bundle 2) ⊆ {0, 1} by decide)
+  have hu : utility (SingleMinded.value ({0} : Bundle 2) 1)
+      (fun i => if i = 0 then 0 else -1) {0, 1} = 2 := by
+    norm_num [utility, SingleMinded.value_of_subset h, h01, Ne.symm h01]
+  have ht : utility (SingleMinded.value ({0} : Bundle 2) 1)
+      (fun i => if i = 0 then 0 else -1) {0} = 1 := by
+    norm_num [utility, SingleMinded.value_of_subset le_rfl]
+  refine ⟨by norm_num [singleMindedDemand], ht, hu, fun hd => ?_⟩
+  have hle := hd {0, 1}
+  rw [hu, ht] at hle
+  norm_num at hle
+
+/-- At zero prices on two goods, only the full bundle is demanded even if a singleton is hidden.
+The base tie and the unique hidden demand both used the all-2 price vector. -/
+example : demandSet (baseVal (m := 2) (V := ℤ)) (fun _ => 0) = {{0, 1}} ∧
+    demandSet (hiddenVal (V := ℤ) ({0} : Bundle 2)) (fun _ => 0) = {{0, 1}} := by decide
+
+/-- An algorithm can be correct at zero prices without any queries: by monotonicity, the full
+bundle maximizes utility for every valuation in the class. -/
+example : let A : FreeM (ValueQuery 2 ℤ) (Bundle 2) := pure Finset.univ
+    CorrectOn A (fun _ => 0) ∧ queries baseVal A = [] := by
+  constructor
+  · intro v hv T
+    change utility v (fun _ => 0) T ≤ utility v (fun _ => 0) Finset.univ
+    simpa [utility] using hv.2 (Finset.subset_univ T)
+  · rfl
+
+/-- Without class-wide correctness, the all-2 lower bound fails: returning `∅` asks nothing
+and is wrong on the valuation hiding `{0}`. -/
+example : let A : FreeM (ValueQuery 2 ℤ) (Bundle 2) := pure ∅
+    queries baseVal A = [] ∧ ¬ CorrectOn A twoPrices := by
+  refine ⟨rfl, fun h => ?_⟩
+  have hd := h _ (isNormalizedMonotone_hiddenVal (T := ({0} : Bundle 2)) (by decide))
+  revert hd
+  decide
+
 /-- The hidden bundle must be nonempty: a bump at `∅` breaks normalization. -/
 example : ¬ IsNormalizedMonotone (hiddenVal (V := ℤ) (∅ : Bundle 2)) := fun h => by
   have := h.1
