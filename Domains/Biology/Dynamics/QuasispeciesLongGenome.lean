@@ -1271,14 +1271,14 @@ private theorem limit_props (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f 
     intro n g
     rw [← Fin.sum_univ_eq_sum_range (fun i => X n i * g i)]
     refine Finset.sum_congr rfl fun i _ => ?_
-    simp only [hX, dif_pos i.isLt, Fin.eta]
+    simp only [hX, dite_eq_left i.isLt, Fin.eta]
   have hbeyond : ∀ n (g : ℕ → ℝ) M, ℓ n + 1 ≤ M →
       ∑ i ∈ Finset.range M, X n i * g i = ∑ i ∈ Finset.range (ℓ n + 1), X n i * g i := by
     intro n g M hM
     rw [← Finset.sum_range_add_sum_Ico _ hM, add_eq_left]
     refine Finset.sum_eq_zero fun i hi => ?_
     have : ¬ i < ℓ n + 1 := by have := (Finset.mem_Ico.1 hi).1; omega
-    simp only [hX, dif_neg this, zero_mul]
+    simp only [hX, dite_eq_right this, zero_mul]
   have hpart : ∀ n N, ∑ i ∈ Finset.range N, X n i ≤ 1 := by
     intro n N
     have h1 := hbeyond n (fun _ => 1) (N + (ℓ n + 1)) (by omega)
@@ -1296,7 +1296,7 @@ private theorem limit_props (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f 
     have h := congrFun (hxs n) ⟨k, hk⟩
     simp only [eigenField, Pi.zero_apply, mutationMatrix_eq_weight] at h
     rw [← hfin n (fun i => f i * mutationWeight κ (ℓ n) (q n) i k)]
-    have hXk : X n k = xs n ⟨k, hk⟩ := by simp only [hX, dif_pos hk]
+    have hXk : X n k = xs n ⟨k, hk⟩ := by simp only [hX, dite_eq_left hk]
     rw [hXk]
     have h2 : ∑ i, xs n i * f i * mutationWeight κ (ℓ n) (q n) i k =
         ∑ i, xs n i * (f i * mutationWeight κ (ℓ n) (q n) i k) :=
@@ -1318,7 +1318,7 @@ private theorem limit_props (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f 
         (f := fun i : Fin (ℓ n + 1) => f i) fun i => hf0 i
       have hx : xs n = xs' := huniq _ (hxs0 n) (hxs1 n) (hxs n)
       have hX0pos : 0 < X n 0 := by
-        simp only [hX, dif_pos (Nat.succ_pos (ℓ n)), hx]
+        simp only [hX, dite_eq_left (Nat.succ_pos (ℓ n)), hx]
         exact hpos _
       have h := hstat n 0 (Nat.succ_pos _)
       have hge : X n 0 * (f 0 * mutationWeight κ (ℓ n) (q n) 0 0) ≤
@@ -1453,5 +1453,87 @@ private theorem limit_props (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f 
     calc |φ - (∑' i, y i * f i + (1 - ∑' i, y i))|
         = |φ - ∑' i, y i * f i - (1 - ∑' i, y i)| := by ring_nf
       _ ≤ ε := this
+
+/-- **Error threshold for the equilibria of Eigen's model in the long-genome limit.** Let `κ ≥ 2`,
+`a > 0`, and let `f : ℕ → ℝ` be positive fitnesses with `f(k) < f(0)` for every `k ≥ 1` and
+`f(k) → 1`. Let `ℓₙ → ∞` and `qₙ ∈ (0, 1)` with `qₙ → 0` and `ℓₙ qₙ → a`, and for every `n` let
+`x*ₙ` have nonnegative entries summing to one and be a zero of Eigen's vector field for the classes
+`{0, …, ℓₙ}`, the fitnesses `f(0), …, f(ℓₙ)` and the class mutation matrix with parameters `κ`,
+`ℓₙ`, `qₙ`; write `x*ₙ,ₖ = 0` for `k > ℓₙ`. Then for every `k`:
+* if `f(0) e^{-a} < 1`, then `x*ₙ,ₖ → 0`;
+* if `f(0) e^{-a} > 1`, then `x*ₙ,ₖ → ρₖ`, where `ρ` is a stationary probability vector of the
+  infinite class system with `ρ₀ > 0`.
+
+Dalmau (2018), Theorem 3.3, states the first case for `f(0) e^{-a} ≤ 1`.
+
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
+(2018) 1689–1712, Theorem 3.3 and its proof in Section 6. -/
+theorem tendsto_eigen_stationary (hκ : 2 ≤ κ) (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
+    (hmax : ∀ k, 0 < k → f k < f 0) (hlim : Tendsto f atTop (𝓝 1)) {ℓ : ℕ → ℕ} {q : ℕ → ℝ}
+    (hq : ∀ n, 0 < q n ∧ q n < 1) (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
+    (hℓq : Tendsto (fun n => (ℓ n : ℝ) * q n) atTop (𝓝 a))
+    {xs : ∀ n, Fin (ℓ n + 1) → ℝ} (hxs0 : ∀ n i, 0 ≤ xs n i) (hxs1 : ∀ n, ∑ i, xs n i = 1)
+    (hxs : ∀ n, eigenField (fun i => f i) (mutationMatrix κ (ℓ n) (q n)) (xs n) = 0) :
+    (f 0 * Real.exp (-a) < 1 → ∀ k,
+      Tendsto (fun n => if h : k < ℓ n + 1 then xs n ⟨k, h⟩ else 0) atTop (𝓝 0)) ∧
+    (1 < f 0 * Real.exp (-a) → ∃ ρ : ℕ → ℝ, IsStationaryProb f a ρ ∧ 0 < ρ 0 ∧ ∀ k,
+      Tendsto (fun n => if h : k < ℓ n + 1 then xs n ⟨k, h⟩ else 0) atTop (𝓝 (ρ k))) := by
+  classical
+  set X : ℕ → ℕ → ℝ := fun n k => if h : k < ℓ n + 1 then xs n ⟨k, h⟩ else 0 with hX
+  set Φ : ℕ → ℝ := fun n => ∑ i, xs n i * f i with hΦ
+  have hle : ∀ k, f k ≤ f 0 := fun k => by
+    rcases Nat.eq_zero_or_pos k with hk | hk
+    · rw [hk]
+    · exact (hmax k hk).le
+  set K : Set ((ℕ → ℝ) × ℝ) := (Set.univ.pi fun _ : ℕ => Set.Icc (0 : ℝ) 1) ×ˢ
+    Set.Icc (0 : ℝ) (f 0) with hK_def
+  have hK : IsCompact K := (isCompact_univ_pi fun _ => isCompact_Icc).prod isCompact_Icc
+  have hmem : ∀ n, ((fun k => X n k), Φ n) ∈ K := by
+    intro n
+    refine ⟨fun k _ => ?_, ?_, ?_⟩
+    · simp only [hX]
+      split_ifs with h
+      · exact ⟨hxs0 n _, (hxs1 n) ▸ Finset.single_le_sum (fun i _ => hxs0 n i)
+          (Finset.mem_univ _)⟩
+      · exact ⟨le_rfl, zero_le_one⟩
+    · change 0 ≤ ∑ i, xs n i * f i
+      exact Finset.sum_nonneg fun i _ => mul_nonneg (hxs0 n i) (hf0 i).le
+    · change ∑ i, xs n i * f i ≤ f 0
+      calc ∑ i, xs n i * f i ≤ ∑ i, xs n i * f 0 :=
+            Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hle i) (hxs0 n i)
+        _ = f 0 := by rw [← Finset.sum_mul, hxs1 n, one_mul]
+  -- along a subsequence of any sequence of indices, `(X, Φ)` converges to a limit `(y, φ)`
+  -- that satisfies the conclusions of `limit_eq`
+  have hsub : ∀ ns : ℕ → ℕ, Tendsto ns atTop atTop → ∃ ms : ℕ → ℕ, ∃ y : ℕ → ℝ,
+      (∀ k, Tendsto (fun m => X (ns (ms m)) k) atTop (𝓝 (y k))) ∧
+      (f 0 * Real.exp (-a) < 1 → y = 0) ∧
+      (1 < f 0 * Real.exp (-a) → IsStationaryProb f a y ∧ 0 < y 0) := by
+    intro ns hns
+    obtain ⟨⟨y, φ⟩, -, ms, hms, hlim'⟩ := hK.tendsto_subseq fun m => hmem (ns m)
+    have hy : ∀ k, Tendsto (fun m => X (ns (ms m)) k) atTop (𝓝 (y k)) := fun k =>
+      tendsto_pi_nhds.1 ((continuous_fst.tendsto _).comp hlim') k
+    have hφ : Tendsto (fun m => Φ (ns (ms m))) atTop (𝓝 φ) :=
+      (continuous_snd.tendsto _).comp hlim'
+    have hnm : Tendsto (fun m => ns (ms m)) atTop atTop := hns.comp hms.tendsto_atTop
+    obtain ⟨hy0, hys, hφge, heq, hmass⟩ := limit_props hκ ha.le hf0 hmax hlim
+      (ℓ := fun m => ℓ (ns (ms m))) (q := fun m => q (ns (ms m))) (fun m => hq _)
+      (hℓ.comp hnm) (hq0.comp hnm) (hℓq.comp hnm) (xs := fun m => xs (ns (ms m)))
+      (fun m => hxs0 _) (fun m => hxs1 _) (fun m => hxs _) hy hφ
+    exact ⟨ms, y, hy, limit_eq ha hf0 hmax hlim hy0 hys hφge heq hmass⟩
+  refine ⟨fun hlt k => ?_, fun hgt => ?_⟩
+  · refine tendsto_of_subseq_tendsto fun ns hns => ?_
+    obtain ⟨ms, y, hy, hy0, -⟩ := hsub ns hns
+    refine ⟨ms, ?_⟩
+    have := hy k
+    rwa [hy0 hlt] at this
+  · have h0 : 0 ∈ recordSet f a := ⟨by linarith, fun j hj => hmax j hj⟩
+    obtain ⟨ρ, ⟨hρ, -, hρ0⟩, huniq⟩ := existsUnique_isStationaryProb ha.le hf0 hlim h0
+    refine ⟨ρ, hρ, hρ0, fun k => tendsto_of_subseq_tendsto fun ns hns => ?_⟩
+    obtain ⟨ms, y, hy, -, hy1⟩ := hsub ns hns
+    obtain ⟨hys, hy0⟩ := hy1 hgt
+    have hyρ : y = ρ := huniq y ⟨hys, fun k hk => absurd hk (Nat.not_lt_zero k), hy0⟩
+    refine ⟨ms, ?_⟩
+    have := hy k
+    rwa [hyρ] at this
 
 end Domains.Biology.Dynamics.QuasispeciesLongGenome
