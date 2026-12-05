@@ -46,9 +46,9 @@ one-sided derivatives are extended to two-sided ones with
 
 @[expose] public section
 
-open Set
+open Set MathlibExt.Biology.Dynamics.Logistic
 
-namespace MathlibExt.Biology.Dynamics.Logistic
+namespace Domains.Biology.Dynamics.LogisticComparison
 
 /-- **Logistic comparison principle.** Let `r ≥ 0`, `K > 0` and `y₀ > 0`, and let `y y' : ℝ → ℝ`
 with `y 0 = y₀`, where at every `t ≥ 0` the function `y` has derivative `y' t` within `[0, ∞)`
@@ -97,4 +97,4 @@ theorem le_logistic_of_hasDerivWithinAt {r K y₀ : ℝ} (hr : 0 ≤ r) (hK : 0 
   rw [hYeq t ht] at this
   linarith
 
-end MathlibExt.Biology.Dynamics.Logistic
+end Domains.Biology.Dynamics.LogisticComparison

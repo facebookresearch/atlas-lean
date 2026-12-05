@@ -75,7 +75,7 @@ A forward solution is a pair of functions with derivatives within `[0, ∞)` at 
 (`IsForwardSolution`). Positivity, the bounds and the collapse below the Allee threshold use
 `MathlibExt.Analysis.ODE.BarrierDissipation` and `MathlibExt.Analysis.ODE.ThresholdBarrier`; the
 bound on `y` compares it with the explicit logistic solution
-(`MathlibExt.Biology.Dynamics.Logistic.le_logistic_of_hasDerivWithinAt`). Linear types are
+(`Domains.Biology.Dynamics.LogisticComparison.le_logistic_of_hasDerivWithinAt`). Linear types are
 `MathlibExt.Biology.Dynamics.PlanarStability.linearType` of the trace and determinant of the
 Jacobian; at a root `x` of the quadratic on `y = 1 - c x` the determinant is
 `b x y (2 A₁ x + A₂) / (1 + q y)`, whose sign is that of `2 A₁ x + A₂ = ∓√Δ`.
@@ -98,7 +98,7 @@ bifurcation values instead.
 open Set Filter Topology Matrix
 open MathlibExt.Biology.Dynamics.PlanarStability
 
-namespace Domains.Biology.Ecology.AlleeFearCompetition
+namespace Domains.Biology.Dynamics.AlleeFearCompetition
 
 /-- **Allee–fear competition model: growth of the Allee species.** For all real `a`, `p`, `q`,
 `x`, `y`, `xDot a p q x y = x ((1 - x) (x - p) / (1 + q y) - a y)`, with the convention that
@@ -1199,7 +1199,7 @@ end Transcritical
 section Dynamics
 
 open MathlibExt.Analysis.ODE.BarrierDissipation MathlibExt.Analysis.ODE.ThresholdBarrier
-open MathlibExt.Biology.Dynamics.Logistic
+open MathlibExt.Biology.Dynamics.Logistic Domains.Biology.Dynamics.LogisticComparison
 
 variable {a b c p q : ℝ} {x y : ℝ → ℝ}
 
@@ -1710,4 +1710,4 @@ theorem dynamics_equilibria_bifurcations {a b p : ℝ} (ha : 0 < a) (hb : 0 < b)
     · rw [jacobian_one_zero]; exact mem_spectrum_triangular _ _ _ z
     · rw [jacobian_p_zero]; exact mem_spectrum_triangular _ _ _ z
 
-end Domains.Biology.Ecology.AlleeFearCompetition
+end Domains.Biology.Dynamics.AlleeFearCompetition
