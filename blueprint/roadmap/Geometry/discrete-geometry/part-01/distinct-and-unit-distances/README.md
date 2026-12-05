@@ -2,6 +2,7 @@
 
 - [Multiplicity of a distance](distance-multiplicity.md)
 - [Number of unit distances](unit-dist-num.md)
+- [Ordered and unordered unit-distance counts](ordered-and-unordered-unit-distance-counts.md)
 - [Distance set of a finite point set](distance-set.md)
 - [Number of distinct distances](distinct-distances.md)
 - [Minimum number of distinct distances](minimal-distinct-distances.md)
