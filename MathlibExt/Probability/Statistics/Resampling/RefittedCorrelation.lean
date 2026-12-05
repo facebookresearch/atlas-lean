@@ -91,10 +91,10 @@ theorem refittedScore_isSome_iff (fit : (ι → ℝ) → Option (ι → ℝ)) (x
   cases hf : fit x with
   | none => simp [refittedScore?, hf]
   | some y =>
-    by_cases hp : 0 < Real.sqrt (sxy x x * sxy y y) <;>
-      simp [refittedScore?, hf, signedPearson?, hp]
-    · exact Real.sqrt_pos.mp hp
-    · exact le_of_not_gt fun h => hp (Real.sqrt_pos.mpr h)
+    by_cases hp : 0 < Real.sqrt (sxy x x * sxy y y)
+    · simpa [refittedScore?, hf, signedPearson?, hp] using (Real.sqrt_pos.mp hp)
+    · have hn : sxy x x * sxy y y ≤ 0 := le_of_not_gt fun h => hp (Real.sqrt_pos.mpr h)
+      simpa [refittedScore?, hf, signedPearson?, hp] using hn
 
 variable {I : ℕ}
 

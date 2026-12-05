@@ -60,8 +60,12 @@ example : refittedUpperTail? (by decide : 0 < 3) fit up ![below, down, below] = 
   have hd (i : Fin 3) : refittedScore? fit (![below, down, below] i) =
       some ((![-1, 1, -1] : Fin 3 → ℝ) i) := by
     fin_cases i <;> first | exact score_below | exact score_down
-  rw [refittedUpperTail_of_scores (by decide : 0 < 3) score_up hd]
-  norm_num [rawUpperTail_eq_count, Finset.card_filter, Fin.sum_univ_three]
+  have hits : (Finset.univ.filter fun i : Fin 3 =>
+      (1 : ℝ) ≤ (![-1, 1, -1] : Fin 3 → ℝ) i).card = 1 := by
+    rw [Finset.card_filter, Fin.sum_univ_three]
+    norm_num
+  rw [refittedUpperTail_of_scores (by decide : 0 < 3) score_up hd, rawUpperTail_eq_count,
+    hits] <;> norm_num
 
 -- Defined zero is different from missing. These centered, nonconstant vectors are orthogonal.
 example : signedPearson? (![-1, -1, 1, 1] : Fin 4 → ℝ) ![-1, 1, -1, 1] = some 0 := by
@@ -113,9 +117,26 @@ example :
     let w : Fin 2 × Fin 2 → ℝ := fun _ => 1 / 4
     let a : Fin 2 × Fin 2 → ℝ := fun z => rawUpperTail (by decide : 0 < 2) 1 ![s z.1, s z.2]
     expectation w a = 1 / 2 ∧ variance w a = 1 / 8 := by
-  constructor <;>
-    norm_num [expectation, variance, rawUpperTail_eq_count, Finset.card_filter,
-      Fintype.sum_prod_type, Fin.sum_univ_two]
+  let s : Fin 2 → ℝ := ![-1, 1]
+  let w : Fin 2 × Fin 2 → ℝ := fun _ => 1 / 4
+  let a : Fin 2 × Fin 2 → ℝ := fun z => rawUpperTail (by decide : 0 < 2) 1 ![s z.1, s z.2]
+  change expectation w a = 1 / 2 ∧ variance w a = 1 / 8
+  -- The indicators count exactly the coordinates labeled 1.
+  have value (i j : Fin 2) : a (i, j) = ((i.val : ℝ) + j.val) / 2 := by
+    change rawUpperTail (by decide : 0 < 2) 1 ![s i, s j] = _
+    rw [rawUpperTail_eq_count, Finset.card_filter, Fin.sum_univ_two]
+    fin_cases i <;> fin_cases j <;> norm_num [s]
+  have four (g : Fin 2 × Fin 2 → ℝ) : expectation w g =
+      (1 / 4 * g (0, 0) + 1 / 4 * g (0, 1)) + (1 / 4 * g (1, 0) + 1 / 4 * g (1, 1)) := by
+    unfold expectation
+    rw [Fintype.sum_prod_type]
+    simp only [Fin.sum_univ_two, w]
+  have mean : expectation w a = 1 / 2 := by
+    rw [four, value 0 0, value 0 1, value 1 0, value 1 1]
+    norm_num
+  refine ⟨mean, ?_⟩
+  rw [variance, mean, four, value 0 0, value 0 1, value 1 0, value 1 1]
+  norm_num
 
 -- Now draw both the observation and one comparison score independently from the same fair
 -- two-point law. The event raw = 0 has probability 1/4, ruling out universal super-uniformity.
