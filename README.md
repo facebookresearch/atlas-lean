@@ -51,6 +51,11 @@ links the seven mathematical developments moved into `MathlibExt`, the
 existing A022030 proof reused there, and the absolutely-maximally-entangled-state
 development in `PhyslibExt`, with their tests and source-statement comparisons.
 
+The [CPython listsort model](CSLibExt/Algorithms/Sorting/CPythonListsort/README.md)
+is integrated into `CSLibExt`, with kernel-checked proof layers and asserting
+regression clients in `CSLibExtTest`. It uses the root toolchain rather than an
+independent package; its original source and verification provenance are retained.
+
 The remaining `Atlas/` developments and the archived `v1/` release are not part
 of this root build; `Atlas/CDISProbability/` and `v1/` keep their own build
 configuration. The remaining developments' destinations or archival
