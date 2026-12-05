@@ -93,15 +93,28 @@ example : ∃ J : Matrix (Fin 3) (Fin 3) ℝ,
   simp only [singularLevel_M] at hspec hstab
   simp only [M, Matrix.cons_val_zero, Matrix.cons_val_one, mul_zero, neg_zero, exp_zero, mul_one,
     add_zero] at hspec hstab
-  refine ⟨J, hJ, fun z ↦ ?_, (hstab (by norm_num)).1⟩
+  refine ⟨J, hJ, fun z ↦ ?_, hstab (by norm_num)⟩
   have := hspec (4 / 3) (by push_cast; norm_num) z
   rw [← Complex.coe_algebraMap] at this
   refine this.trans ?_
   norm_num
 
-/-- Theorem 1 for `D = -3 < 0`: with `a = 2`, the state `(1 / 2, 1 / 2, 0)` is an interior
-equilibrium and a saddle: the Jacobian has the real eigenvalues `2 / 3 > 0`, `-2` and `-6`
-(here `T = 4 / 3`, `P = -4 / 3` and `√(T² - 4 P) = 8 / 3`). -/
+/-- Local exponential stability for `D = 3 / 4 > 0`: with `a = 1 / 2`, solutions from the states
+near the interior equilibrium `(1, 1, 0)` exist for all `t ≥ 0` and approach it exponentially
+fast. -/
+example : ∃ δ C α : ℝ, 0 < δ ∧ 0 < C ∧ 0 < α ∧ ∀ y₀ : Fin 3 → ℝ, ‖y₀ - ![1, 1, 0]‖ < δ →
+    (∃ y : ℝ → Fin 3 → ℝ, y 0 = y₀ ∧ ∀ t, 0 ≤ t → HasDerivAt y ((M (1 / 2)).field (y t)) t) ∧
+    ∀ y : ℝ → Fin 3 → ℝ, y 0 = y₀ → (∀ t, 0 ≤ t → HasDerivAt y ((M (1 / 2)).field (y t)) t) →
+      ∀ t, 0 ≤ t → ‖y t - ![1, 1, 0]‖ ≤ C * exp (-(α * t)) * ‖y₀ - ![1, 1, 0]‖ :=
+  (M (1 / 2)).interior_equilibrium_exponentially_stable (by norm_num [M]) (by norm_num [M])
+    (by norm_num [M]) (by norm_num [M]) (by norm_num [M]) (by norm_num [M]) (by norm_num [M])
+    (by norm_num [M]) (by norm_num [M]) (by norm_num [M]) (by norm_num [M]) (by norm_num [M])
+    (by norm_num [M]) ![1, 1, 0] (field_M_eq_zero (by norm_num) (by norm_num)) (by simp)
+    (by simp) (by simp)
+
+/-- `D = -3 < 0`: with `a = 2`, the state `(1 / 2, 1 / 2, 0)` is an interior equilibrium and a
+saddle: the Jacobian has the real eigenvalues `2 / 3 > 0`, `-2` and `-6` (here `T = 4 / 3`,
+`P = -4 / 3` and `√(T² - 4 P) = 8 / 3`). -/
 example : (M 2).field ![1 / 2, 1 / 2, 0] = 0 ∧ ∃ J : Matrix (Fin 3) (Fin 3) ℝ,
     HasFDerivAt (M 2).field (Matrix.toLin' J).toContinuousLinearMap ![1 / 2, 1 / 2, 0] ∧
     ∀ z : ℂ, z ∈ spectrum ℂ (J.map (algebraMap ℝ ℂ)) ↔ z = 2 / 3 ∨ z = -2 ∨ z = -6 := by
