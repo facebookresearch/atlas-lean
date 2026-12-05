@@ -77,44 +77,47 @@ private def a : Arrow.mk S.f ⟶ Arrow.mk S.f :=
     (biprod.map (2 • 𝟙 K) (3 • 𝟙 M)) (w := by simp [S])
 
 example : (K.d 1 0).hom (1 : ℚ) = (1 : ℚ) := by
-  simp [K]
+  simp only [K, ChainComplex.of_d]
+  rfl
 
 /-- The target quotient coordinate is a nonzero rational coordinate. -/
 private theorem quotient_coordinate :
-    (biprod.inr K M).f 0 ≫ S.g.f 0 = 𝟙 V := by
-  change ((biprod.inr K M ≫ biprod.snd K M).f 0) = 𝟙 V
+    ((biprod.inr : M ⟶ K ⊞ M)).f 0 ≫ S.g.f 0 = 𝟙 V := by
+  change (((biprod.inr : M ⟶ K ⊞ M) ≫ (biprod.snd : K ⊞ M ⟶ M)).f 0) = 𝟙 V
   simp
 
 example : S.f.f 0 ≠ 0 := by
   intro h
-  have hi : S.f.f 0 ≫ (biprod.fst K M).f 0 = 𝟙 V := by
-    change ((biprod.inl K M ≫ biprod.fst K M).f 0) = 𝟙 V
+  have hi : S.f.f 0 ≫ ((biprod.fst : K ⊞ M ⟶ K)).f 0 = 𝟙 V := by
+    change (((biprod.inl : K ⟶ K ⊞ M) ≫ (biprod.fst : K ⊞ M ⟶ K)).f 0) = 𝟙 V
     simp
   rw [h, zero_comp] at hi
   have hv := congrArg (fun f : V ⟶ V => f.hom (1 : ℚ)) hi
+  change (0 : ℚ) = 1 at hv
   norm_num at hv
 
 /-- The ambient outgoing degree at the genuine source boundary is off-image. -/
 example : IsZero ((K.extend e).X (1 : ℤ)) :=
-  K.isZero_extend_X e 1 one_outside_image
+  K.isZero_extend_X e 1 (fun i hi => one_outside_image ⟨i, hi⟩)
 
 /-- Both summands of the extended cofiber vanish at the off-image degree. -/
 example : IsZero ((homotopyCofiber (HomologicalComplex.extendMap S.f e)).X (1 : ℤ)) := by
   apply HomologicalComplex.homotopyCofiber.isZero_X
-  · exact S.X₂.isZero_extend_X e 1 one_outside_image
+  · exact S.X₂.isZero_extend_X e 1 (fun i hi => one_outside_image ⟨i, hi⟩)
   · intro j hj
     exact K.isZero_extend_X e j
-      (not_mem_of_rel_of_not_mem_source e hj one_outside_image)
+      (not_mem_of_rel_of_not_mem_source e hj
+        (fun i hi => one_outside_image ⟨i, hi⟩))
 
 /-- At the source boundary, extension comparison preserves the nonzero
 quotient coordinate through the actual zero-source-summand identification. -/
 example :
-    (biprod.inr K M).f 0 ≫ (S.X₂.extendXIso e (i := 0) (by simp)).inv ≫
+    ((biprod.inr : M ⟶ K ⊞ M)).f 0 ≫ (S.X₂.extendXIso e (i := 0) (by simp)).inv ≫
         inrX (HomologicalComplex.extendMap S.f e) (e.f 0) ≫
         (extendIso S.f e).hom.f (e.f 0) ≫
         ((homotopyCofiber S.f).extendXIso e (i := 0) (by simp)).hom ≫
         sndX S.f 0 ≫ S.g.f 0 = 𝟙 V := by
-  change (biprod.inr K M).f 0 ≫ (S.X₂.extendXIso e rfl).inv ≫
+  change ((biprod.inr : M ⟶ K ⊞ M)).f 0 ≫ (S.X₂.extendXIso e rfl).inv ≫
     inrX (HomologicalComplex.extendMap S.f e) (e.f 0) ≫
     (extendComponentIso S.f e (e.f 0)).hom ≫
     ((homotopyCofiber S.f).extendXIso e rfl).hom ≫ sndX S.f 0 ≫ S.g.f 0 = _
@@ -149,10 +152,10 @@ private def MI_zero_iso : MI.X 0 ≅ V := M.extendXIso e (i := 0) (by simp)
 
 /-- The actual descendant detects the original nonzero quotient module. -/
 private theorem descendant_coordinate :
-    MI_zero_iso.inv ≫ (biprod.inr KI MI).f 0 ≫ inrX SI.f 0 ≫
+    MI_zero_iso.inv ≫ ((biprod.inr : MI ⟶ KI ⊞ MI)).f 0 ≫ inrX SI.f 0 ≫
         (descShortComplex SI).f 0 ≫ MI_zero_iso.hom = 𝟙 V := by
   change MI_zero_iso.inv ≫
-    ((biprod.inr KI MI ≫ inr SI.f ≫ descShortComplex SI).f 0) ≫
+    (((biprod.inr : MI ⟶ KI ⊞ MI) ≫ inr SI.f ≫ descShortComplex SI).f 0) ≫
     MI_zero_iso.hom = _
   simp only [inr_descShortComplex, biprod.inr_snd, id_f, Category.comp_id,
     Iso.inv_hom_id]
