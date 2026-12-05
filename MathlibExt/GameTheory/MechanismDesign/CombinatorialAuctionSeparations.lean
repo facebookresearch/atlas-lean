@@ -70,8 +70,7 @@ theorem mem_demand_natCast_iff {M : Type*} (n : Finset M → ℕ) (c : M → ℕ
 /-- **Uniform unit demand on two goods.** Any nonempty bundle is worth one. -/
 def unitDemandPair (S : Finset (Fin 2)) : ℝ := if S.Nonempty then 1 else 0
 
-/-- The four bundles of two goods. -/
-theorem fin2_bundle_cases (S : Finset (Fin 2)) :
+private theorem fin2_bundle_cases (S : Finset (Fin 2)) :
     S = ∅ ∨ S = {0} ∨ S = {1} ∨ S = {0, 1} := by
   revert S
   decide
@@ -86,11 +85,9 @@ theorem unitDemandPair_mono {S T : Finset (Fin 2)} (h : S ⊆ T) :
   · simp only [hS, ite_false]
     split <;> norm_num
 
-/-- **Uniform unit demand is gross substitutes.** For an old demanded bundle `S`, its items
-with unchanged price form a demanded bundle at the new prices whenever there is at least one
-such item: a demanded nonempty bundle costs at most any single item, so its unchanged part
-costs at most any item at the new prices. Ties are allowed, including every nonempty bundle
-being demanded at price zero. -/
+/-- **Uniform unit demand on two goods is gross substitutes.** When nonnegative item prices
+weakly increase, every previously demanded bundle has a new demanded bundle containing all
+of its unchanged-price items. Neither demanded bundle has to be unique. -/
 theorem unitDemandPair_isGrossSubstitutes : IsGrossSubstitutes unitDemandPair := by
   classical
   intro p q hp hpq S hS
@@ -168,7 +165,7 @@ theorem mem_demand_unitDemandPair_raise {t : ℝ} (ht : 0 < t) (S : Finset (Fin 
     rcases fin2_bundle_cases T with rfl | rfl | rfl | rfl <;>
       norm_num [unitDemandPair] <;> linarith
 
-/-- Uniform unit demand is submodular, as every gross substitutes valuation is. -/
+/-- Uniform unit demand satisfies the submodular inequality for every pair of bundles. -/
 theorem unitDemandPair_submodular (S T : Finset (Fin 2)) :
     unitDemandPair (S ∪ T) + unitDemandPair (S ∩ T) ≤ unitDemandPair S + unitDemandPair T := by
   rcases fin2_bundle_cases S with rfl | rfl | rfl | rfl <;>
@@ -249,7 +246,8 @@ def xosNotSubmodularNat (k : ℕ) : ℕ :=
   | 2 => 2
   | _ => 3
 
-/-- **An XOS valuation that is not submodular.** Lehmann, Lehmann and Nisan, Example 3. -/
+/-- **Cardinality valuation on three goods.** Bundles of size `0, 1, 2, 3` have values
+`0, 2, 2, 3`, respectively (Lehmann, Lehmann and Nisan, Example 3). -/
 def xosNotSubmodular (S : Finset (Fin 3)) : ℝ := xosNotSubmodularNat S.card
 
 /-- The four clauses of `xosNotSubmodular`: weight two on one good (`c = 0, 1, 2`), or weight
@@ -352,7 +350,8 @@ def subadditiveNotXOSNat (k : ℕ) : ℕ :=
   | 2 => 3
   | _ => 5
 
-/-- **A subadditive valuation that is not XOS.** Lehmann, Lehmann and Nisan, Example 4. -/
+/-- **Cardinality valuation on three goods.** Bundles of size `0, 1, 2, 3` have values
+`0, 2, 3, 5`, respectively (Lehmann, Lehmann and Nisan, Example 4). -/
 def subadditiveNotXOS (S : Finset (Fin 3)) : ℝ := subadditiveNotXOSNat S.card
 
 theorem subadditiveNotXOS_empty : subadditiveNotXOS ∅ = 0 := by
@@ -375,14 +374,13 @@ theorem subadditiveNotXOS_subadditive (S T : Finset (Fin 3)) :
   unfold subadditiveNotXOS
   exact_mod_cast key S T
 
-/-- **No supporting clause for the grand bundle.** Nonnegative weights bounded by `3` on each
-pair have total at most `9 / 2 < 5`. -/
-theorem subadditiveNotXOS_not_xos :
-    ¬ ∀ S : Finset (Fin 3), ∃ w : Fin 3 → ℝ, (∀ j, 0 ≤ w j) ∧
+/-- **The grand bundle has no supporting clause.** No nonnegative additive clause is bounded
+above by this valuation on every bundle and attains it on all three goods together. -/
+theorem subadditiveNotXOS_no_support_univ :
+    ¬ ∃ w : Fin 3 → ℝ, (∀ j, 0 ≤ w j) ∧
       (∀ T : Finset (Fin 3), ∑ j ∈ T, w j ≤ subadditiveNotXOS T) ∧
-        ∑ j ∈ S, w j = subadditiveNotXOS S := by
-  intro h
-  obtain ⟨w, -, hle, heq⟩ := h univ
+        ∑ j, w j = subadditiveNotXOS univ := by
+  rintro ⟨w, -, hle, heq⟩
   have h01 := hle {0, 1}
   have h02 := hle {0, 2}
   have h12 := hle {1, 2}
@@ -395,5 +393,13 @@ theorem subadditiveNotXOS_not_xos :
   rw [Fin.sum_univ_three] at heq
   norm_num at h01 h02 h12 heq
   linarith
+
+/-- **Failure of XOS.** Not every bundle has a nonnegative additive clause that is bounded
+above by this valuation on every bundle and exact on that bundle. -/
+theorem subadditiveNotXOS_not_xos :
+    ¬ ∀ S : Finset (Fin 3), ∃ w : Fin 3 → ℝ, (∀ j, 0 ≤ w j) ∧
+      (∀ T : Finset (Fin 3), ∑ j ∈ T, w j ≤ subadditiveNotXOS T) ∧
+        ∑ j ∈ S, w j = subadditiveNotXOS S :=
+  fun h => subadditiveNotXOS_no_support_univ (h univ)
 
 end MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction
