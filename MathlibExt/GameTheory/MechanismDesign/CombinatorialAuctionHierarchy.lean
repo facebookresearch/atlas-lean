@@ -37,8 +37,8 @@ open Finset
 
 variable {M : Type*}
 
-/-- A bundle containing a good priced at `v univ - v ∅ + c + 1`, with all other prices
-nonnegative and `0 ≤ c`, has net surplus below `v ∅`. -/
+/-- For a monotone valuation `v`, a bundle containing a good priced at `v univ - v ∅ + c + 1`
+has net surplus below `v ∅` when all prices are nonnegative and `0 ≤ c`. -/
 private theorem surplus_lt_of_prohibitive [Fintype M] {v : Finset M → ℝ} (hmono : Monotone v)
     {p : M → ℝ} (hp : ∀ k, 0 ≤ p k) {c : ℝ} (hc : 0 ≤ c) {X : Finset M} {k : M} (hk : k ∈ X)
     (hpk : p k = v univ - v ∅ + c + 1) : v X - ∑ i ∈ X, p i < v ∅ := by
@@ -69,10 +69,11 @@ demanded. Raising the prices of `T \ S` to the prohibitive level leaves the pric
 the bundle `S` is strictly better.
 Source: Blumrosen and Nisan (2007), Exercise 11.6; Lehmann, Lehmann and Nisan,
 arXiv:cs/0202015v2, Theorem 6, part 2. -/
-theorem IsGrossSubstitutes.diminishing_marginal [Fintype M] {v : Finset M → ℝ}
+theorem IsGrossSubstitutes.diminishing_marginal [Finite M] {v : Finset M → ℝ}
     (hgs : IsGrossSubstitutes v) (hmono : Monotone v) {S T : Finset M} {j : M}
     (hST : S ⊆ T) (hjT : j ∉ T) :
     v (insert j T) - v T ≤ v (insert j S) - v S := by
+  let _ := Fintype.ofFinite M
   by_contra hlt
   rw [not_le] at hlt
   have hjS : j ∉ S := fun h => hjT (hST h)
@@ -180,9 +181,10 @@ end GrossSubstitutes
 
 /-- A normalized monotone gross-substitutes valuation over a finite set of goods is XOS.
 Source: Lehmann, Lehmann and Nisan, arXiv:cs/0202015v2, Theorem 6, parts 2 and 3. -/
-theorem IsGrossSubstitutes.isXOS [Fintype M] [DecidableEq M] {v : Finset M → ℝ}
-    (hgs : IsGrossSubstitutes v) (hv0 : v ∅ = 0) (hmono : Monotone v) : IsXOS v :=
-  isXOS_of_diminishing_marginal hv0 hmono fun _ _ _ hST hjT =>
+theorem IsGrossSubstitutes.isXOS [Finite M] {v : Finset M → ℝ}
+    (hgs : IsGrossSubstitutes v) (hv0 : v ∅ = 0) (hmono : Monotone v) : IsXOS v := by
+  classical
+  exact isXOS_of_diminishing_marginal hv0 hmono fun _ _ _ hST hjT =>
     hgs.diminishing_marginal hmono hST hjT
 
 end MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction

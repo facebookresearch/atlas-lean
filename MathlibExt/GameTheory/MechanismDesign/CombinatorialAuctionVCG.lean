@@ -124,7 +124,9 @@ noncomputable def vcgPayment {ι M : Type*} [Fintype ι] [DecidableEq ι] [Finty
     (b : ι → Finset M → ℝ) (i : ι) : ℝ :=
   VCG.grovesPayment outcomeArgmax VCG.clarkePivot (outcomeValuation b) i
 
-/-- **The VCG payment formula.** -/
+/-- For finite bidders and items, bidder `i` pays the maximum reported welfare attainable by
+all other bidders without `i`, minus their total reported value for the bundles they receive
+in `allocate b`. -/
 theorem vcgPayment_eq {ι M : Type*} [Fintype ι] [DecidableEq ι] [Fintype M]
     (b : ι → Finset M → ℝ) (i : ι) :
     vcgPayment b i = (maxWelfare fun j : {j // j ≠ i} => b j) -

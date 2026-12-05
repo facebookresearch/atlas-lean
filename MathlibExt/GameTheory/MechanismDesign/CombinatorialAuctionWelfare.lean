@@ -83,13 +83,13 @@ theorem IsWalrasian.isDualOptimal (h : IsWalrasian v A p) (h0 : ∀ i, 0 ≤ v i
 
 end FirstWelfare
 
-/-- **The fractional form needs nonnegative empty values.** With one bidder, no items and
-empty-bundle value `-1`, assigning the empty bundle is Walrasian, yet the zero fractional
-solution, which is feasible, has objective `0`, above the Walrasian welfare `-1`. -/
+/-- With one bidder and no items, a feasible fractional point can have strictly greater welfare
+than a Walrasian allocation. -/
 theorem exists_isWalrasian_welfare_lt_primalObjective :
     ∃ (v : Unit → Finset Empty → ℝ) (A : Unit → Finset Empty) (p : Empty → ℝ),
       IsWalrasian v A p ∧ ∃ x ∈ (configurationLP v).primalFeasible,
         ∑ i, v i (A i) < (configurationLP v).primalObjective x := by
+  -- Here the empty bundle is worth -1, while the zero fractional point has objective 0.
   refine ⟨fun _ _ => -1, fun _ => ∅, fun j => j.elim, ⟨?_, fun j => j.elim, ?_, fun j => j.elim⟩,
     0, zero_mem_primalFeasible _, ?_⟩
   · intro i _ i' _ hii'
@@ -169,9 +169,9 @@ theorem isIntegral_allocationIndicator (A : ι → Finset M) :
   split <;> simp
 
 omit [Fintype ι] [Fintype M] [DecidableEq M] in
-/-- **Allocation of an integral solution.** Bidder `i` receives a bundle of weight one if
-there is one, and the empty bundle otherwise. For a feasible integral solution the bundle of
-weight one is unique (`allocationOf_eq_of_eq_one`). -/
+/-- Bidder `i` receives a bundle of weight one if its row contains one, and the empty bundle
+otherwise. In a primal-feasible integral solution, each row contains at most one bundle of
+weight one (`allocationOf_eq_of_eq_one`). -/
 noncomputable def allocationOf (x : ι → Finset M → ℝ) (i : ι) : Finset M :=
   haveI := Classical.propDecidable (∃ S, x i S = 1)
   if h : ∃ S, x i S = 1 then h.choose else ∅
@@ -205,7 +205,7 @@ theorem allocationOf_eq_one {i : ι} (hi : ∃ S, x i S = 1) : x i (allocationOf
   simp only [hi, ↓reduceDIte]
   exact hi.choose_spec
 
-/-- **The weight-one bundle is the allocated one.** -/
+/-- For a primal-feasible integral `x`, if `x i S = 1`, then `allocationOf x i = S`. -/
 theorem allocationOf_eq_of_eq_one (hx : x ∈ (configurationLP v).primalFeasible)
     (hint : IsIntegral x) {i : ι} {S : Finset M} (hS : x i S = 1) : allocationOf x i = S := by
   have h := eq_ite_of_eq_one hx hint hS (allocationOf x i)
@@ -283,8 +283,9 @@ theorem primalObjective_le_welfare_allocationOf (hx : x ∈ (configurationLP v).
   · rw [allocationOf_eq_empty hi]
     exact h0 i
 
-/-- **Normalized integral solutions are allocations.** If every empty-bundle value is zero, the
-objective of a feasible integral solution equals the welfare of `allocationOf x`. -/
+/-- **Completing missing rows preserves welfare under normalization.** If every empty-bundle
+value is zero, the objective of a feasible integral solution equals the welfare of
+`allocationOf x`. -/
 theorem primalObjective_eq_welfare_allocationOf (hx : x ∈ (configurationLP v).primalFeasible)
     (hint : IsIntegral x) (h0 : ∀ i, v i ∅ = 0) :
     (configurationLP v).primalObjective x = ∑ i, v i (allocationOf x i) := by

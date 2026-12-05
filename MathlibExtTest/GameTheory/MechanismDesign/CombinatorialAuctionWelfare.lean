@@ -151,6 +151,11 @@ example : allocationOf oneRow false = ∅ :=
 example : allocationOf oneRow true = {true} :=
   allocationOf_eq_of_eq_one oneRow_feasible oneRow_integral (by simp [oneRow])
 
+-- Completing the missing row changes its weight on the empty bundle from zero to one.
+example : oneRow false ∅ = 0 ∧ allocationIndicator (allocationOf oneRow) false ∅ = 1 := by
+  have h : allocationOf oneRow false = ∅ := allocationOf_eq_empty (by simp [oneRow])
+  simp [oneRow, allocationIndicator_apply, h]
+
 -- With zero empty values the integral objective equals the welfare of the allocation.
 example : (configurationLP values).primalObjective oneRow = ∑ i, values i (allocationOf oneRow i) :=
   primalObjective_eq_welfare_allocationOf oneRow_feasible oneRow_integral

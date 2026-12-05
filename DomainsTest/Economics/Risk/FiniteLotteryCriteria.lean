@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Economics.Risk.FiniteLotteryCriteria
+public import Domains.Economics.Risk.FiniteLotteryCriteria
 import Mathlib.Analysis.Convex.Mul
 
 /-!
@@ -66,7 +66,7 @@ theorem expectedUtility_sq_endpointWealth :
 
 /-- The square of nonnegative wealth is not risk averse: the two-point fair coin violates the
 Jensen bound. -/
-theorem not_isRiskAverseOn_sq : ¬ IsRiskAverseOn (Set.Ici 0) (fun w : ℝ => w ^ 2) := by
+public theorem not_isRiskAverseOn_sq : ¬ IsRiskAverseOn (Set.Ici 0) (fun w : ℝ => w ^ 2) := by
   intro h
   have key := h fairCoin endpointWealth (by
     intro i
@@ -127,11 +127,11 @@ example : expectedUtility ((fun w : ℝ => w ^ 2) ∘ ![5, 5]) fairCoin =
 /-! ### First-order dominance on the prizes `0 < 1 < 2` -/
 
 /-- The fair lottery on the endpoint prizes `0` and `2`. -/
-noncomputable def fairEndpoints : StdSimplex ℝ (Fin 3) :=
+@[expose] public noncomputable def fairEndpoints : StdSimplex ℝ (Fin 3) :=
   StdSimplex.duple 0 2 (s := 1 / 2) (t := 1 / 2) (by norm_num) (by norm_num) (by norm_num)
 
 /-- The sure middle prize `1`. -/
-noncomputable def sureMiddle : StdSimplex ℝ (Fin 3) := StdSimplex.single 1
+@[expose] public noncomputable def sureMiddle : StdSimplex ℝ (Fin 3) := StdSimplex.single 1
 
 /-- The fair lottery on the prizes `1` and `2`: the low half of `fairEndpoints` moved up. -/
 noncomputable def fairUpper : StdSimplex ℝ (Fin 3) :=
@@ -151,14 +151,14 @@ example : expectedUtility money fairEndpoints = 1 ∧ expectedUtility money sure
   · simp [sureMiddle, expectedUtility_single, money]
 
 /-- The CDFs cross: the sure middle lies above the fair endpoints at `1`. -/
-theorem not_firstOrderDominates_sureMiddle_fairEndpoints :
+public theorem not_firstOrderDominates_sureMiddle_fairEndpoints :
     ¬ FirstOrderDominates sureMiddle fairEndpoints := by
   intro h
   have h1 := h 1
   norm_num [sureMiddle, fairEndpoints, Finset.sum_filter, Fin.sum_univ_three] at h1
 
 /-- The CDFs cross: the fair endpoints lie above the sure middle at `0`. -/
-theorem not_firstOrderDominates_fairEndpoints_sureMiddle :
+public theorem not_firstOrderDominates_fairEndpoints_sureMiddle :
     ¬ FirstOrderDominates fairEndpoints sureMiddle := by
   intro h
   have h0 := h 0
