@@ -149,4 +149,13 @@ example : (signedInput.toGInstance 0 1).SAMDYes := by
   · intro θ θ'; exact le_rfl
   · decide +kernel
 
+-- One extra empty row breaks shape but preserves both size inequalities.
+example : let j : SInstance := { sinst with u := sinst.u ++ [[]] }
+    ¬ j.Shape 1 1 ∧ j.inputBits = 45 ∧ encodeInstance j 1 1 = w ∧
+      j.inputBits ≤ (encodeInstance j 1 1).length ∧
+      (encodeInstance j 1 1).length ≤ 8 * j.inputBits := by
+  dsimp only
+  unfold SInstance.Shape
+  decide +kernel
+
 end CSLibExtTest.Algorithms.Lean.MechanismDesign.GeneralizedWelfare.SerialBits

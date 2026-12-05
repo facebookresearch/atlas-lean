@@ -211,4 +211,9 @@ def empty : SInstance := ⟨[], [], [], zeroQ⟩
 
 example := serialMechanismT_time_le_explicit (n := 999) (m := 0) empty
 
+-- At the second type the rational differences agree, but their raw comparison rejects.
+example : qval (getQ2 zeroDenUtility.g 1 0) - qval (getQ2 zeroDenUtility.u 1 0) =
+    qval (getQ2 zeroDenUtility.g 0 0) - qval (getQ2 zeroDenUtility.u 0 0) := by decide +kernel
+#guard !(checkEntryT zeroDenUtility 1 0).ret
+
 end CSLibExtTest.Algorithms.Lean.MechanismDesign.GeneralizedWelfare.SerialRead
