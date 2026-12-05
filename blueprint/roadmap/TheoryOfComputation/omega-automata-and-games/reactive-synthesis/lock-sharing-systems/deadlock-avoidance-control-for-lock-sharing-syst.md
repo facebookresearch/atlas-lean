@@ -17,11 +17,11 @@ locks per process open.
 ## Depends on
 
 - [Lock-sharing systems and deadlock avoidance control](lock-sharing-systems-and-deadlock-avoidance-cont.md)
-- [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The infinite Post correspondence problem is undecidable for instances of size 9](../../undecidable-problems/post-correspondence-problem/the-infinite-post-correspondence-problem-is-unde.md)
+- [The infinite Post correspondence problem is undecidable for instances of size 9](../../../undecidable-problems/post-correspondence-problem/the-infinite-post-correspondence-problem-is-unde.md)
 
 ## Expansion
 
