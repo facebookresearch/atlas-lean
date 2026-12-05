@@ -54,7 +54,7 @@ points and stacks (Corollaries 4.10–4.12, Theorems 4.14, 4.16, 4.17 and 4.19) 
 
 * I. L. Hofacker, P. Schuster and P. F. Stadler, "Combinatorics of RNA secondary structures",
   Discrete Applied Mathematics 88 (1998) 207–237, doi:10.1016/S0166-218X(98)00073-0,
-  Section 2.1 (Definition 2.1 and unpaired points), equation (1) and Remark 4.18.
+  Section 2.1 (Definition 2.1 and unpaired points), equation (1), Section 3.2 and Remark 4.18.
 -/
 
 @[expose] public section
