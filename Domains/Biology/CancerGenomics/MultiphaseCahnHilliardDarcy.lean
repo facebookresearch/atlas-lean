@@ -36,8 +36,8 @@ Garcke, Lam, Nürnberg and Sitka (their system (2.35)) is
 * $v = -K \nabla p + K (\nabla\varphi)^\top (\mu - N_{,\varphi})$,
 * $\partial_t \varphi + \operatorname{div}(\varphi \otimes v)
   = \operatorname{div}(C(\varphi, \sigma) \nabla(\mathbb P \mu)) + U(\varphi, \sigma)$,
-* $\mu = B\,a_{,\varphi} - B \operatorname{div} a_{,\nabla\varphi} + A\,\Psi_{,\varphi}
-  + N_{,\varphi}$,
+* $\mu = B\,a_{,\varphi} - B \operatorname{div} a_{,\nabla\varphi} + A\,\Psi_{,\varphi} +
+  N_{,\varphi}$,
 * $\partial_t \sigma + \operatorname{div}(\sigma \otimes v)
   = \operatorname{div}(D(\varphi, \sigma) \nabla N_{,\sigma}) + S(\varphi, \sigma)$.
 
@@ -296,13 +296,13 @@ $x \in \Omega$,
 
 * $\sum_i \varphi_i = 1$;
 * $\operatorname{div} v = \sum_i U_i(\varphi, \sigma)$;
-* $v_k = -K \partial_k p
-  + K \sum_i \partial_k \varphi_i\,(\mu_i - (N_{,\varphi})_i(\varphi, \sigma))$;
+* $v_k = -K \partial_k p +
+  K \sum_i \partial_k \varphi_i\,(\mu_i - (N_{,\varphi})_i(\varphi, \sigma))$;
 * $\partial_t \varphi_i + \sum_k \partial_k(\varphi_i v_k)
   = \sum_k \partial_k (C \nabla(\mathbb P\mu))_{ik} + U_i(\varphi, \sigma)$;
-* $\mu_i = B (a_{,\varphi})_i(\varphi, \nabla\varphi)
-  - B \sum_k \partial_k (a_{,\nabla\varphi})_{ik}(\varphi, \nabla\varphi)
-  + A\,\partial_i \Psi(\varphi) + (N_{,\varphi})_i(\varphi, \sigma)$;
+* $\mu_i = B (a_{,\varphi})_i(\varphi, \nabla\varphi) -
+  B \sum_k \partial_k (a_{,\nabla\varphi})_{ik}(\varphi, \nabla\varphi) +
+  A\,\partial_i \Psi(\varphi) + (N_{,\varphi})_i(\varphi, \sigma)$;
 * $\partial_t \sigma_m + \sum_k \partial_k(\sigma_m v_k)
   = \sum_k \partial_k (D \nabla N_{,\sigma})_{mk} + S_m(\varphi, \sigma)$.
 
