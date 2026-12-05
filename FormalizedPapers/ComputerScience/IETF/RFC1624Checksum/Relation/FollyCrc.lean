@@ -50,7 +50,7 @@ theorem entry0_toNat (P : UInt32) (i : Nat) (hi : i < 256) :
   omega
 
 theorem and_ff_toNat (v : UInt32) : (v &&& 0xFF).toNat = v.toNat % 256 := by
-  rw [UInt32.toNat_and, show (0xFF : UInt32).toNat = 2 ^ 8 - 1 from rfl, and_mask]
+  rw [UInt32.toNat_and, show (0xFF : UInt32).toNat = 2 ^ 8 - 1 from rfl, Nat.and_two_pow_sub_one_eq_mod]
 
 theorem shr_toNat (v : UInt32) (k : Nat) (hk : k < 32) :
     (v >>> k.toUInt32).toNat = v.toNat / 2 ^ k := by

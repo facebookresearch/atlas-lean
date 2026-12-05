@@ -10,8 +10,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC1034Dns.Examples.Fixtures
 
 /-!
 Kernel-checked counterexamples: concrete queries on which FBDNS's decision differs from the
-RFC reference. Each names the `QueryOk`/`ZoneOk` condition or response rule it falsifies; the
-classification is in `IMPLEMENTATION.md`.
+RFC reference. Each names the `QueryOk`/`ZoneOk` condition or response rule it falsifies.
 -/
 
 namespace DnsTest

@@ -6,6 +6,14 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`eden/fs/nfs/xdr/Xdr.h`, `eden/fs/nfs/xdr/Xdr.cpp` (https://github.com/meta/sapling, commit c1b9fd568745556196c3dcafb9802749ae95c42a):
+Copyright (c) Meta Platforms, Inc. and affiliates.
+Licensed under the GNU General Public License version 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
+-/
+
 import FormalizedPapers.ComputerScience.IETF.RFC1813Nfs3.Prelude
 
 /-!
@@ -20,7 +28,6 @@ output growth is not modeled. Under that assumption every failure in this module
 Integers and enums are the raw 32-bit word as a `Nat`: C++ reads an enum through `int32_t`,
 so the word `0xffffffff` is `-1` there, but the bytes and the comparisons the code makes
 are the same.
-Line numbers are in IMPLEMENTATION.md.
 -/
 
 namespace EdenNfs.Model

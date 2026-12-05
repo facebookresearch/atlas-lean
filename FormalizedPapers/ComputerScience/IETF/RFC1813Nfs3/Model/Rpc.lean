@@ -6,6 +6,14 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`eden/fs/nfs/rpc/Rpc.h`, `eden/fs/nfs/rpc/Rpc.cpp`, `eden/fs/nfs/rpc/RpcServer.cpp` (https://github.com/meta/sapling, commit c1b9fd568745556196c3dcafb9802749ae95c42a):
+Copyright (c) Meta Platforms, Inc. and affiliates.
+Licensed under the GNU General Public License version 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
+-/
+
 import FormalizedPapers.ComputerScience.IETF.RFC1813Nfs3.Model.Xdr
 
 /-!

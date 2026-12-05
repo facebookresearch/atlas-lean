@@ -11,7 +11,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC2131DhcpRelay.Prelude
 /-!
 # DHCPv4 message format, option walk and relay-agent rules
 
-Sources (README.md records each RFC text's URL and SHA-256; the texts are not committed):
+Sources (the RFC texts are not committed):
 
 * RFC 2131 §2 (Figure 1, Table 1, Figure 2), §3 (magic cookie), §4.1 (the last option is
   END; BROADCAST delivery);

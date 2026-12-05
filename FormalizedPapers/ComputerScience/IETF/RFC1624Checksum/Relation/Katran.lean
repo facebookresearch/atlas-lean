@@ -295,7 +295,7 @@ theorem foldStep_toNat (c : UInt64) : (foldStep c).toNat = foldN c.toNat := by
       intro h'; apply h; rw [← hsh, h']; rfl
     rw [ite_eq_right h', ite_eq_right h, UInt64.toNat_add, UInt64.toNat_and, hsh]
     have e : c.toNat &&& (0xffff : UInt64).toNat = c.toNat % 65536 := by
-      have := and_mask c.toNat 16; simpa using this
+      have := Nat.and_two_pow_sub_one_eq_mod c.toNat 16; simpa using this
     rw [e]
     omega
 
@@ -380,7 +380,7 @@ theorem decrementTtlCheck_be16 (check : UInt8 × UInt8) :
   have hb := be16_lt check
   have hl : swap16 (be16 check) < 65536 := swap16_lt _ hb
   have e : ∀ x : Nat, x &&& 65535 = x % 65536 := by
-    intro x; have := and_mask x 16; simpa using this
+    intro x; have := Nat.and_two_pow_sub_one_eq_mod x 16; simpa using this
   have hsw := add1c_swap16 (swap16 (be16 check)) 1 hl (by omega)
   rw [swap16_swap16 _ hb, show swap16 1 = 256 by decide] at hsw
   simp only [decrementTtlCheck, be16_storeLE16]

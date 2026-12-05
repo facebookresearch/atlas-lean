@@ -18,8 +18,7 @@ validity), §6.2.6 (responding to a router solicitation), §7.1.1 and §7.1.2 (n
 solicitation and advertisement validity), §7.2.3-§7.2.5 (the link-layer address a solicitation
 or advertisement supplies, and where a solicited advertisement goes; the neighbor-cache update
 rules of §7.2.5 are out of scope). The Ethernet link-layer address
-option is RFC 2464 §6 (length 1, six octets). IPv6 addresses are 16 octets (RFC 4291 §2). README.md
-records each RFC text's URL and SHA-256; the texts are not committed.
+option is RFC 2464 §6 (length 1, six octets). IPv6 addresses are 16 octets (RFC 4291 §2). The RFC texts are not committed.
 
 ICMPv6 checksum validation and the reachability of the target address are out of scope
 (abstracted).

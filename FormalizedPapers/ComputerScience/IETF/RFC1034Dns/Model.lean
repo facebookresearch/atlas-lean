@@ -6,6 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`dnsrocks/db/answer.go`, `dnsrocks/db/ns.go`, `dnsrocks/db/db.go`,
+`dnsrocks/dnsserver/handler.go`, `dnsrocks/fbserver/serve_mux.go`,
+`dnsrocks/dnsdata/data.go` (https://github.com/meta/dns, commit 943c50fe80340760c44aeeb0d3460e527cbc5339):
+Copyright (c) Meta Platforms, Inc. and affiliates.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+-/
+
 import FormalizedPapers.ComputerScience.IETF.RFC1034Dns.Basic
 
 /-!
@@ -14,8 +24,7 @@ FBDNS (dnsrocks) response decision, transcribed from meta/dns `dnsrocks/` at com
 (`GetNs`), `db/db.go` (`ForEachResourceRecord`), `dnsserver/handler.go`
 (`ServeDNSWithRCODE`, `chaseCNAME`), `fbserver/serve_mux.go`, and the `dnsrocks-data` row
 writers in `dnsdata/data.go` (`getdomLine`, `compileRR`). The miekg/dns wire codec,
-key encoding, row decoding, the response cache and the additional section are abstracted;
-see `IMPLEMENTATION.md`. Rows omit the TAI64 `ttd` timestamp, which dnsrocks writes as zero and
+key encoding, row decoding, the response cache and the additional section are abstracted. Rows omit the TAI64 `ttd` timestamp, which dnsrocks writes as zero and
 never reads (see `Row`).
 -/
 

@@ -6,6 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`katran/lib/bpf/csum_helpers.h` (https://github.com/facebookincubator/katran, commit 847f89996a2e422623575a345979a0829833aabf):
+Copyright (c) Facebook, Inc. and its affiliates. All rights reserved.
+Licensed under the GNU General Public License version 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
+
+`katran/lib/bpf/handle_icmp.h`, `katran/lib/bpf/balancer_helpers.h`, `katran/lib/bpf/pckt_encap.h` (same repository and commit):
+Copyright (C) 2018-present, Facebook, Inc.
+Licensed under the GNU General Public License version 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
+-/
+
 import FormalizedPapers.ComputerScience.IETF.RFC1624Checksum.Spec.Transport
 
 /-!
@@ -14,8 +26,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC1624Checksum.Spec.Transport
 Transcription of the checksum arithmetic in `katran/lib/bpf/` (`csum_helpers.h`,
 `handle_icmp.h`, `balancer_helpers.h`, `pckt_encap.h`) on each function's successful path,
 at the widths the C code uses. Bounds checks, header rewrites other than the checksum
-fields, and return codes are not modeled. See `IMPLEMENTATION.md` for the pinned
-revision and line ranges.
+fields, and return codes are not modeled. Pinned revision: katran at commit `847f89996a2e422623575a345979a0829833aabf`.
 
 Byte order. eBPF loads and stores in host byte order and Katran runs on little-endian
 hosts, so a `__u16` load of the octets `b0 b1` of a network-order field yields
@@ -27,8 +38,7 @@ partial sum whose representative depends on the kernel version and architecture 
 x86-64, an unfolded 32-bit sum in Linux 6.12 and a 16-bit fold in Linux 7.3). Katran only folds
 what it returns, and the fold depends
 only on the value modulo `0xFFFF` and on whether it is zero (`Relation.csumFoldHelper_spec`),
-so the GUE model below uses the plain sum. That is a modeling boundary, stated again in
-`IMPLEMENTATION.md`.
+so the GUE model below uses the plain sum. That is a modeling boundary.
 -/
 
 namespace RfcCsum.Katran

@@ -56,16 +56,6 @@ theorem split?_eq_some {n : Nat} {bs d r : Bytes} (h : split? n bs = some (d, r)
 theorem split?_none {n : Nat} {bs : Bytes} : split? n bs = none ↔ bs.length < n := by
   unfold split?; split <;> simp <;> omega
 
-theorem take_add_eq {α : Type} (l : List α) (m n : Nat) :
-    l.take (m + n) = l.take m ++ (l.drop m).take n := by
-  induction m generalizing l with
-  | zero => simp
-  | succ k ih =>
-    cases l with
-    | nil => simp
-    | cons a l => rw [Nat.succ_add, List.take_succ_cons, List.take_succ_cons, List.drop_succ_cons,
-        ih, List.cons_append]
-
 /-- Big-endian 32-bit encoding of `v mod 2^32` (RFC 4506 §4.2 unsigned integers; byte 0 is
 the most significant, the layout §4.1 signed integers share). -/
 def be32 (v : Nat) : Bytes :=

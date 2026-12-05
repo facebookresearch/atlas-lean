@@ -6,6 +6,14 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`folly/hash/Checksum.cpp` (https://github.com/meta/folly, commit ca2c42654c9b1e593f9dafc3d510474491342cb0):
+Copyright (c) Meta Platforms, Inc. and affiliates.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+-/
+
 /-!
 # folly's software CRC-32C and CRC-32 (`folly/hash/Checksum.cpp`)
 

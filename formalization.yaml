@@ -29,7 +29,8 @@ project:
     statements, definitions and instances whose Lean proofs or constructions are
     still to be written, including established results and open conjectures;
     FormalizedPapers holds formalizations of published specifications and
-    standards, under their original project paths.
+    standards, under their original project paths, including implementation
+    models of those specifications.
     A blueprint gives statements informal pages, linked to their Lean
     declarations and dependencies. Principal results include Hasse's bound on
     the number of points of an elliptic curve over a finite field; the Anderson

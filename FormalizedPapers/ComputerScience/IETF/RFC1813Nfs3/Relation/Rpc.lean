@@ -96,7 +96,7 @@ theorem scan_spec (fuel : Nat) (bs : Bytes) {n c : Nat} (h : scan fuel bs = some
             · simp only [List.length_append, be32_length, List.length_drop] at ihn ⊢; omega
             · intro fuel' hf' t
               obtain ⟨k', rfl⟩ : ∃ k', fuel' = k' + 1 := ⟨fuel' - 1, by omega⟩
-              rw [ec, e4, take_be32, take_add_eq, List.append_assoc, List.append_assoc,
+              rw [ec, e4, take_be32, List.take_add, List.append_assoc, List.append_assoc,
                 coalesce, rd32_be32 h32]
               dsimp only
               rw [hf, List.take_left' hlt, List.drop_left' hlt]

@@ -73,7 +73,7 @@ def eqn2 (hc m m' : Nat) : Nat := add1c (add1c hc m) (cpl m')
 
 /-- Bit `i` of `2^n - 1` (core's `Nat.testBit_two_pow_sub_one` goes through
 `Classical.choice`; this induction does not). -/
-theorem testBit_two_pow_sub_one (n i : Nat) : (2 ^ n - 1).testBit i = decide (i < n) := by
+private theorem testBit_two_pow_sub_one (n i : Nat) : (2 ^ n - 1).testBit i = decide (i < n) := by
   induction n generalizing i with
   | zero => simp
   | succ n ih =>
@@ -132,12 +132,6 @@ theorem u32_not_toNat (c : UInt32) : (~~~c).toNat = 2 ^ 32 - 1 - c.toNat := by
   rw [show (~~~c).toBitVec = ~~~ c.toBitVec from rfl, BitVec.not_def, BitVec.toNat_xor,
     BitVec.toNat_allOnes, Nat.xor_comm, xor_two_pow_sub_one 32 _ (by exact c.toBitVec.isLt)]
   rfl
-
-/-- `x &&& (2^n - 1) = x % 2^n`, bit by bit. -/
-theorem and_mask (x n : Nat) : x &&& (2 ^ n - 1) = x % 2 ^ n := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_and, testBit_two_pow_sub_one, Nat.testBit_mod_two_pow, Bool.and_comm]
 
 theorem norm_lt (x : Nat) : norm x < 65536 := by unfold norm; split <;> omega
 
@@ -236,7 +230,7 @@ theorem onesSum_eq_norm (ws : List Nat) (h : Words16 ws) : onesSum ws = norm ws.
 theorem onesSum_lt (ws : List Nat) (h : Words16 ws) : onesSum ws < 65536 := by
   rw [onesSum_eq_norm ws h]; exact norm_lt _
 
-theorem sum_perm {ws vs : List Nat} (p : ws.Perm vs) : ws.sum = vs.sum := by
+private theorem sum_perm {ws vs : List Nat} (p : ws.Perm vs) : ws.sum = vs.sum := by
   induction p with
   | nil => rfl
   | cons x _ ih => simp [ih]

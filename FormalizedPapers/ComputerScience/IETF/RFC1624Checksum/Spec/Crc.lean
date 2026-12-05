@@ -22,7 +22,7 @@ RFC 3720 §12.1 defines CRC-32C as a polynomial division. `iscsiDigest` transcri
 definition (bit mapping, complement of the leading 32 bits, multiplication by `x^32`,
 remainder, complement, mapping into the digest word) as an independent executable
 reading; `RfcCsumTest.Spec` checks both readings on every Appendix B.4 vector. The general
-equivalence of the two is not proved here (see `COVERAGE.md`).
+equivalence of the two is not proved here.
 -/
 
 namespace RfcCsum.Spec

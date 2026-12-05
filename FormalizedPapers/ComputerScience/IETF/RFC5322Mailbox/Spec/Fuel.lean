@@ -11,9 +11,9 @@ import FormalizedPapers.ComputerScience.IETF.RFC5322Mailbox.Spec.Mailbox
 /-!
 # Fuel adequacy of the mailbox-list parser
 
-For every fueled parser of `Spec.Mailbox`: a length lemma (`*_length`: what is left is no longer
+For the fueled parsers of `Spec.Mailbox` that consume input: a length lemma (`*_length`: what is left is no longer
 than the input, and strictly shorter for the loops that must consume) and a step lemma (`*_step`:
-on an input shorter than the fuel, one more unit of fuel changes nothing). They combine into
+on an input shorter than the fuel, one more unit of fuel changes nothing). `mailboxListTail` only accumulates, so it has a step lemma and no length lemma. They combine into
 `mailboxListN_fuel`: any fuel above the input length gives `mailboxList`'s result.
 -/
 

@@ -136,7 +136,7 @@ example : paramText (b!"ipv4hint") (b!"192.000.002.001") = none ∧
 
 /-! ## Scale (executed by `#guard`)
 
-Regressions for the parsers' cost. The executable forms (`@[csimp]`, COVERAGE.md "Cost") are tail
+Regressions for the parsers' cost. The executable forms (`@[csimp]`) are tail
 recursive and linear in the input; these inputs made the list-length scans quadratic. -/
 
 /-- 21,842 `h2` alpn-ids: an `alpn` value of 65,526 octets. -/

@@ -6,6 +6,13 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`civil_from_days` in Howard Hinnant, "chrono-Compatible Low-Level Date Algorithms"
+(https://howardhinnant.github.io/date_algorithms.html), public domain.
+-/
+
 /-!
 # RFC 3339: Internet date/time format
 
@@ -15,7 +22,7 @@ and section 4.2 (numeric offsets are "local time minus UTC").
 * `parse` recognizes `date-time` and returns its fields; `isDateTime` is its success test.
 * `daysFromCivil` and `civilFromDays` are two independent calendar oracles for the proleptic
   Gregorian calendar: a leap-year counting formula from 1970-01-01, and an era-based inverse
-  adapted from Howard Hinnant's `civil_from_days` (source/README.md).
+  adapted from Howard Hinnant's `civil_from_days` (https://howardhinnant.github.io/date_algorithms.html).
   `Examples/Spec.lean` checks they invert each other on sample dates.
 * `denote` is the instant a `date-time` names, as an `Instant`: a leap-free coordinate in units
   of `10^-scale` seconds, where `scale` is the number of `time-secfrac` digits, and a `leap`
@@ -144,7 +151,7 @@ def daysFromCivil (y m d : Nat) : Int :=
 year, written independently of `daysFromCivil` and checked against it on sample dates in
 `Examples/Spec.lean` (no inverse theorem is claimed). Returns `(year, month, day)`. Adapted from
 `civil_from_days` in Howard Hinnant, "chrono-Compatible Low-Level Date Algorithms"
-(source/README.md), with the same constants. -/
+(public domain; https://howardhinnant.github.io/date_algorithms.html), with the same constants. -/
 def civilFromDays (z : Int) : Int × Nat × Nat :=
   let z := z + 719468
   let era := z / 146097

@@ -69,7 +69,7 @@ example : nameEqCI [b!"EXAMPLE", b!"com"] [b!"example", b!"COM"] = true := by
 
 /-! ## Scale (executed by `#guard`)
 
-Regressions for the cost of the executable forms (`@[csimp]`, COVERAGE.md "Cost"). -/
+Regressions for the cost of the executable forms (`@[csimp]`). -/
 
 /-- A chain of 8,191 compression pointers, each to the one before it, ending at a root octet at
 offset 0: `decodeName` follows all of them in linear time. -/
