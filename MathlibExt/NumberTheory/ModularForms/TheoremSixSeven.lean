@@ -64,8 +64,9 @@ theorem exists_isDatum_two_le {O : Subring ℂ} [IsLocalRing O] {N ℓ : ℕ} (h
     ring
   · exact (Nat.modEq_iff_dvd' (by omega)).2 (by simp)
 
--- An attached representation over a larger `O'` with `𝔪' ∩ O = 𝔪`, for eigenvalues reducing to
--- the images of the `a_p`, gives one over `O`.
+-- Suppose `ε` takes values in `O` and `ℓ` lies in the maximal ideal of `O'`. An attached
+-- representation over a larger `O'` with `𝔪' ∩ O = 𝔪`, for eigenvalues reducing to the images of
+-- the `a_p`, gives one over `O`.
 theorem exists_isAttached_of_lift {O O' : Subring ℂ} [IsLocalRing O] [IsLocalRing O']
     (hO : O ≤ O') (hm : (IsLocalRing.maximalIdeal O').comap (Subring.inclusion hO) =
       IsLocalRing.maximalIdeal O) {N ℓ k : ℕ} {ε : DirichletCharacter ℂ N}
