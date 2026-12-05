@@ -70,7 +70,9 @@ variables `0, …, |X| + |Z| - 1`, and `K` is positive. -/
 def WellFormed (i : MaximumDistinguishedOnesInstance) : Prop :=
   (∀ clause ∈ i.2.2.1, clause.length ≤ 3 ∧ ∀ l ∈ clause, l.1 < i.1 + i.2.1) ∧ 0 < i.2.2.2
 
-/-- Some assignment satisfies every clause and sets at least `K` variables of `Z` to true. -/
+/-- Some assignment of length `|X| + |Z|` satisfies every clause and sets at least `K` variables
+of `Z` (the variables `|X|, …, |X| + |Z| - 1`) to true (variables beyond the assignment read as
+false). -/
 def MaximumDistinguishedOnesFeasible (i : MaximumDistinguishedOnesInstance) : Prop :=
   ∃ assign : List Bool, assign.length = i.1 + i.2.1 ∧
     Cslib.Logic.LegacyPL.CNF.Satisfies (fun x => assign.getD x false) i.2.2.1 ∧

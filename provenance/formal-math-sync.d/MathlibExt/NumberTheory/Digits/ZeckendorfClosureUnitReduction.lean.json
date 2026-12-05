@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Digits/ZeckendorfClosureUnitReduction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "12a538bbbea945adfb0dee9b0f9157be324a853473370b7802637f550ee57253", "rationale": "Move lStarClosure and the unit-reduction statement from WantedExt/NumberTheory/Digits/ZeckendorfBinaryExpansionWanted.lean without changing their names, statements or docstrings; add the closure membership characterization and prove the unit-reduction theorem."}
+  ]
+}
