@@ -195,10 +195,12 @@ private theorem seven_vertex_example : ∃ D : Digraph V, IsOriented D ∧
   exact ⟨witness, hor, witness_planar, upper, four, four_acyclic, by decide⟩
 
 /--
-Resolved false: Knauer, Valicov, and Wenger (arXiv:1504.06726v2) disprove Harutyunyan's 3n/5
-conjecture: oriented planar graphs exist whose maximum acyclic set has size at most
-ceil((n+1)/2). Source: Kolja Knauer, Petru Valicov, and Paul S. Wenger, Planar digraphs without
-large acyclic sets, arXiv:1504.06726v2 (2016), https://arxiv.org/abs/1504.06726v2. Moved from
+Harutyunyan's 3n/5 conjecture fails: the seven-vertex instance of Knauer, Valicov, and Wenger's
+construction is an oriented planar graph whose largest acyclic induced subset has four vertices,
+and 5 · 4 < 3 · 7. Their paper also gives oriented planar graphs whose maximum acyclic set has
+size at most ceil((n+1)/2); that family bound is cited here, not proved. Source: Kolja Knauer,
+Petru Valicov, and Paul S. Wenger, Planar digraphs without large acyclic sets, arXiv:1504.06726v2
+(2016), https://arxiv.org/abs/1504.06726v2. Moved from
 `OpenConjectures/Combinatorics/PlanarOrientedAcyclicThreeFifths`.
 -/
 public theorem conjecture_refuted : ¬ conjecture := by
