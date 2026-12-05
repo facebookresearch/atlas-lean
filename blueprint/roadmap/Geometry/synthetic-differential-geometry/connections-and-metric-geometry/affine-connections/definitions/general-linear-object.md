@@ -1,6 +1,7 @@
 # The general-linear object of an internal module
 
-Only a cartesian closed category with finite limits and scalar ring object $R$ is required.
+Only a cartesian closed category with finite limits and a commutative scalar ring object $R$ is
+required.
 
 For an internal $R$-module $V$, $\mathrm{GL}(V)$ is the object of pairs of
 $R$-linear maps $(a,b):V\to V$ with $ab=\mathrm{id}$ and $ba=\mathrm{id}$.
