@@ -43,7 +43,8 @@ Integers*, INTEGERS 26 (2026), Article A23, Section 2 (definition of `g_{k,p,r}`
 public theorem gobelResidue_succ_of_eq_none (k p r n : ℕ) (hn : 1 ≤ n)
     (h : gobelResidue k p r n = none) : gobelResidue k p r (n + 1) = none := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  simp [gobelResidue, h]
+  rw [gobelResidue_eq_seed_two] at h ⊢
+  simp only [gobelResidueWithSeed_succ, h]
 
 /-- **Example value of the Göbel residue sequence.** For $k = 2$, $p = 3$ and $r = 1$, the
 residue sequence satisfies $g_{2,3,1}(2) = 0 \bmod 3$; in particular it is not the failure value

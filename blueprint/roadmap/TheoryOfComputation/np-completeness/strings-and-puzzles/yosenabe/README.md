@@ -13,6 +13,4 @@
 - [Well-formed Yosenabe instances](well-formed.md)
 - [Yosenabe solutions](yosenabe-feasible.md)
 - [YOSENABE as a decision problem](yosenabe-dec.md)
-- [YOSENABE belongs to NP](yosenabe-mem-np.md)
-- [SAT reduces to YOSENABE](sat-dec-poly-many-one-red-yosenabe.md)
 - [YOSENABE is NP-complete](yosenabe-np-complete.md)

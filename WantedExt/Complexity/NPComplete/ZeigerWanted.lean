@@ -17,7 +17,6 @@ doi:10.1007/978-981-96-2845-2_20 (arXiv:2409.14308).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -48,11 +47,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states membership in `Cslib.Complexity.NP`, one of the two halves of NP-completeness
+described in `WantedExt/README.md`. The other half, a polynomial-time many-one reduction
+(`Cslib.Complexity.PolyManyOneRed`) from a proved NP-complete language, is a planned page until
+the problem that the cited hardness proof reduces from is proved NP-complete here;
+`Cslib.Complexity.NPHard.of_polyManyOneRed` and `Cslib.Complexity.NPComplete.mk` then combine the
+two.
 -/
 
 /-- An instance: the grid row by row; each cell is `(d, a)`, arrow `d` (`0` up, `1` right,
@@ -100,13 +100,5 @@ noncomputable def zeigerDec :
 polynomial time. -/
 public theorem_wanted zeiger_mem_NP :
     zeigerDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to ZEIGER.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Ruangwises (2025). -/
-public theorem_wanted satDec_polyManyOneRed_zeiger :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec zeigerDec
 
 end MetaMathlibExt.Complexity.NPComplete.Zeiger

@@ -3,8 +3,6 @@
 - [Planar straight-line upward drawings](is-upward-planar-drawing.md)
 - [Feasibility for UPWARD PLANARITY TESTING](upward-planarity-testing-feasible.md)
 - [UPWARD PLANARITY TESTING as a decision problem](upward-planarity-testing-dec.md)
-- [UPWARD PLANARITY TESTING belongs to NP](upward-planarity-testing-mem-np.md)
-- [SAT reduces to UPWARD PLANARITY TESTING](sat-dec-poly-many-one-red-upward-planari.md)
 - [UPWARD PLANARITY TESTING is NP-complete](upward-planarity-testing-np-complete.md)
 
 ## Related topics

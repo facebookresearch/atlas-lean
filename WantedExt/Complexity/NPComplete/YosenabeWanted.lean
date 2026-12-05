@@ -16,7 +16,6 @@ doi:10.2197/ipsjjip.22.40.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -133,17 +132,11 @@ noncomputable def yosenabeDec :
   | some i => decide (WellFormed i ∧ YosenabeFeasible i)
   | none => false
 
-/-- **YOSENABE belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
-polynomial time. -/
-public theorem_wanted yosenabe_mem_NP :
-    yosenabeDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to YOSENABE.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Iwamoto (2014). -/
-public theorem_wanted satDec_polyManyOneRed_yosenabe :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec yosenabeDec
+/-- **YOSENABE is NP-complete.** Source: Iwamoto (2014). -/
+public theorem_wanted yosenabe_npComplete :
+    yosenabeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L yosenabeDec
 
 end MetaMathlibExt.Complexity.NPComplete.Yosenabe

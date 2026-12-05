@@ -27,7 +27,6 @@ on trees even if all handling times are zero).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -75,11 +74,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states membership in `Cslib.Complexity.NP`, one of the two halves of NP-completeness
+described in `WantedExt/README.md`. The other half, a polynomial-time many-one reduction
+(`Cslib.Complexity.PolyManyOneRed`) from a proved NP-complete language, is a planned page until
+the problem that the cited hardness proof reduces from is proved NP-complete here;
+`Cslib.Complexity.NPHard.of_polyManyOneRed` and `Cslib.Complexity.NPComplete.mk` then combine the
+two.
 -/
 
 /-- An instance: the parent list with travel times (entry `k` is `(p_k, f_k, b_k)` for vertex
@@ -141,15 +141,5 @@ noncomputable def vehicleSchedulingOnTreeDec :
 certificate checkable in polynomial time. -/
 public theorem_wanted vehicleSchedulingOnTree_mem_NP :
     vehicleSchedulingOnTreeDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to VEHICLE SCHEDULING ON TREE.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM VEHICLE SCHEDULING ON TREE,
-citing Karuno, Nagamochi and Ibaraki (1993); strongly NP-hard already with symmetric travel times
-and zero handling times, Nagamochi, Mochizuki and Ibaraki (1997). -/
-public theorem_wanted satDec_polyManyOneRed_vehicleSchedulingOnTree :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec vehicleSchedulingOnTreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.VehicleSchedulingOnTree

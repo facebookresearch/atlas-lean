@@ -22,3 +22,4 @@
 - [Exceptional eigenvalues bound Selberg-dominating exponents from below](sqrt-le-ramanujan-exponent-of-of-dominat.md)
 - [Selberg's constant is at most every dominating family's exponent](selberg-constant-le-of-dominates-selberg.md)
 - [The Selberg family's exponent is Selberg's constant](ramanujan-exponent-of-selberg-family.md)
+- [The Ramanujan–Petersson bound for the eigenform of an elliptic curve](norm-q-coeff-le-two-mul-sqrt-of-is-modul.md)
