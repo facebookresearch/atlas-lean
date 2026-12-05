@@ -33,9 +33,11 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 
 For a finite family of positive moduli `nᵢ`, subgroups `Kᵢ ≤ ℤ_{nᵢ}` and `ℓ ∈ ∏ᵢ ℤ_{nᵢ}`, the sum
 of `h ↦ ∏ᵢ e^{2πi ℓᵢ hᵢ / nᵢ}` over the product subgroup `K = ∏ᵢ Kᵢ` is `|K|` if and only if, for
-every `i`, the sum of `h ↦ e^{2πi ℓᵢ h / nᵢ}` over `Kᵢ` is `|Kᵢ|`: the condition (5.77) of
-Nielsen and Chuang (*Quantum Computation and Quantum Information*, Exercise 5.26) holds over the
-product exactly when it holds factorwise.
+every `i`, the sum of `h ↦ e^{2πi ℓᵢ h / nᵢ}` over `Kᵢ` is `|Kᵢ|`. So the character-sum condition
+(5.77) of Nielsen and Chuang (*Quantum Computation and Quantum Information*, Exercise 5.26) holds
+over such a product exactly when it holds factorwise; they pose the exercise for the decomposition
+`G = ℤ_{p₁} × ⋯ × ℤ_{p_M}` of a finite Abelian group into cyclic groups of prime power order, with
+the hidden subgroup `K` decomposed accordingly.
 
 The sum over `K` is the product over `i` of the sums over the `Kᵢ`, as an element of `K` is a
 family of elements of the `Kᵢ`. Each factor sums the additive character `h ↦ e^{2πi ℓᵢ h / nᵢ}`
