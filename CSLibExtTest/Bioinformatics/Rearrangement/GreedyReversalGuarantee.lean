@@ -11,7 +11,7 @@ module
 import CSLibExt.Bioinformatics.Rearrangement.GreedyReversalGuarantee
 
 open Cslib.Bioinformatics.Rearrangement.SortingByReversals
-open WantedExt.Biology.ComputationalBiology.GreedyReversalWanted
+open Cslib.Bioinformatics.Rearrangement.GreedyReversal
 
 example (n : ℕ) {p : List ℤ} (hp : UValid n p) :
     (∀ rs, GreedyRun n p rs → rs.length ≤ ubreaks n p) ∧
