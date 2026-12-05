@@ -2,7 +2,7 @@
 
 A tokenizer can split one input word into several subtokens. To read one prediction per gold word, keep the tokenizer's correspondence with word **occurrences**, not just the text of the word.
 
-Fix a tokenization with positions $1,\dots,m$ and a correspondence from input word occurrences to gold words (supply pre-tokenized gold words or verify this correspondence). Let $u(i)$ be the tokenizer's word identity for position $i$, or $\bot$ for a special or padding position. For an input pair use the key `(sequence_id, word_id)`: local word indices start at zero in each sequence. Let $a_1,\ldots,a_n$, with $n\ge1$, be the distinct identities of the scored gold words in reading order. None is $\bot$.
+Fix an untruncated tokenization with positions $1,\dots,m$ and a one-to-one correspondence between the scored input word occurrences and their gold word occurrences (supply pre-tokenized gold words or verify this correspondence). Let $u(i)$ be the tokenizer's word identity for position $i$, or $\bot$ for a special or padding position. For an input pair use the key `(sequence_id, word_id)`: local word indices start at zero in each sequence. Let $a_1,\ldots,a_n$, with $n\ge1$, be the distinct identities of the scored gold words in reading order. None is $\bot$.
 
 The **word alignment** consists of the complete blocks
 
