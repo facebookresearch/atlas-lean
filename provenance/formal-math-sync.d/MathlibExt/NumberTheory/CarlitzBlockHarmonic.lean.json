@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/CarlitzBlockHarmonic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "67bff9ee70b691aa726ff027396310080377f9c8506b25fae30b676f4225becb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "a3cb993f970889fa4f22020f7945b303aefc23ae", "upstream_sha256": "b8609e6b8e8764fa414ee1455c210167b3d4961f311a679bc4a3472d59a49de1"}
+  ]
+}

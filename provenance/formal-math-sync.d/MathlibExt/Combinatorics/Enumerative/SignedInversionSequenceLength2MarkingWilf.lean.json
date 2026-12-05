@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/SignedInversionSequenceLength2MarkingWilf.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ff1e3c590bdfff9dfde9c474ea4f2cf24b2edf9151f0a98f16a93656f55a96a9", "rationale": "Prove the Formal-Math-derived signed inversion sequence Wilf-equivalence from Mansour–Safadi, Lemma 7, by an involution on permitted boundary choices."}
+  ]
+}

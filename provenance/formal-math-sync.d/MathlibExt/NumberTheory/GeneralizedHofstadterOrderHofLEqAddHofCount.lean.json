@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/GeneralizedHofstadterOrderHofLEqAddHofCount.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "2d507b09e6dc36bdb7c2a0611bd3608f5e036b5597c5980e6f5b70e56a866255", "rationale": "Move and prove hofstadterF_eq_hofCount_ne_one from GeneralizedHofstadterOrderWanted.lean, retaining the name and statement and correcting the journal locator to Proposition 4.3."}
+  ]
+}
