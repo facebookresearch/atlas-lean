@@ -138,20 +138,9 @@ lemma flc_hmargin_box_in_transBox (v : Site d) {a m : ℕ}
     (x : {y : Site d // y ∈ box d a}) :
     ¬ fvs_transBoxBoundary d m v (flc_incl hsub x) := by
   intro hbd
-  have hmem : ((x : Site d) - v) ∈ box d (m - 1) := by
-    intro i
-    have hxi : (x.val i).natAbs ≤ a := x.2 i
-    have hvi : (v i).natAbs ≤ flc_vrad v := flc_vrad_le v i
-    have hsubi : ((flc_incl hsub x : Site d) - v) i = x.val i - v i := by
-      simp [Pi.sub_apply]
-    calc (((x : Site d) - v) i).natAbs = (x.val i - v i).natAbs := by simp [Pi.sub_apply]
-      _ ≤ (x.val i).natAbs + (v i).natAbs := Int.natAbs_sub_le _ _
-      _ ≤ a + flc_vrad v := Nat.add_le_add hxi hvi
-      _ ≤ m - 1 := by omega
-  exact (hbd.2) (by
-    have : ((flc_incl hsub x : Site d) - v) = ((x : Site d) - v) := by
-      funext i; simp [Pi.sub_apply]
-    rw [this]; exact hmem)
+  have hmem : ((x : Site d) - v) ∈ box d (m - 1) :=
+    flc_box_subset_transBox v (a := a) (m := m - 1) (by omega) x.2
+  exact hbd.2 hmem
 
 lemma flc_hmargin_transBox_in_box (v : Site d) {m : ℕ}
     (hsub : fvs_transBox d m v ⊆ box d (m + flc_vrad v + 1))

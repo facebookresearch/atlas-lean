@@ -44,7 +44,11 @@ def jacobsthalSeq : ℕ → ℤ
 private noncomputable def jacGF : PowerSeries ℚ :=
   PowerSeries.mk fun n => (jacobsthalSeq n : ℚ)
 
-private lemma jacGF_denom : (1 - X - 2 * X ^ 2) * jacGF = X := by
+/-- **Clearing the Jacobsthal generating-function denominator.** Multiplying the series
+$\sum_{n\ge0} J_n X^n$ by $1-X-2X^2$ gives $X$. -/
+lemma jacobsthalSeries_denom :
+    (1 - X - 2 * X ^ 2) * (PowerSeries.mk fun n => (jacobsthalSeq n : ℚ)) = X := by
+  change (1 - X - 2 * X ^ 2) * jacGF = X
   have e : (1 - X - 2 * X ^ 2) * jacGF =
       jacGF - X * jacGF - X * (X * jacGF) - X * (X * jacGF) := by
     ring
@@ -76,10 +80,11 @@ private lemma jac_mul_trib :
     intro h
     have := congrArg (PowerSeries.constantCoeff (R := ℚ)) h
     simp at this
+  have hJ : (1 - X - 2 * X ^ 2) * jacGF = X := jacobsthalSeries_denom
   apply mul_left_cancel₀ (mul_ne_zero h1 h2)
   linear_combination
     (2 * X ^ 3 * ((1 - X - X ^ 2 - X ^ 3) * fibStepGF 3) -
-        (1 - X - X ^ 2 - X ^ 3) * (2 * X ^ 2 + X)) * jacGF_denom +
+        (1 - X - X ^ 2 - X ^ 3) * (2 * X ^ 2 + X)) * hJ +
       (2 * X ^ 4 + (1 - X - 2 * X ^ 2) * (1 + X ^ 2)) * tribGF_denom
 
 /-- **Convolution of the Jacobsthal and tribonacci numbers.** Write $J_n$ for the Jacobsthal

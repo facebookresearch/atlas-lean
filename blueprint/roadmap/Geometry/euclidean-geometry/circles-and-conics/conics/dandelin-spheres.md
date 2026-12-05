@@ -1,26 +1,22 @@
 # Dandelin spheres
 
-Work in Euclidean space $\mathbb{R}^3$. Let $S$ be a point, $v$ a unit vector and $0 < \theta < \pi/2$, and let
+Let $V$ be a real inner product space. Let $S \in V$, let $v, n \in V$ be unit vectors, and let $0 < \theta < \pi/2$ and $b \ne 0$ be real numbers. Let
 
-$$K = \{X : \langle X - S, v \rangle = |X - S| \cos\theta\}$$
+$$K = \{X : \langle X - S, v \rangle = |X - S| \cos\theta\}, \qquad E = \{X : \langle X - S, n \rangle = b\}$$
 
-be the nappe of the right circular cone with apex $S$, axis direction $v$ and half-angle $\theta$. Let $E$ be a plane with unit normal $n$ such that $S \notin E$, $|\langle n, v \rangle| > \sin\theta$ (the plane makes an angle greater than $\theta$ with the axis) and $E \cap K \ne \emptyset$. Then there are points $F_1, F_2 \in E$ and a real number $a$ with $|F_1 F_2| < 2a$ such that
+be the nappe of the right circular cone with apex $S$, axis direction $v$ and half-angle $\theta$, and the hyperplane with unit normal $n$ at signed distance $b$ from $S$, so that $S \notin E$. Suppose that $|\langle n, v \rangle| > \sin\theta$ (the hyperplane makes an angle greater than $\theta$ with the axis) and $E \cap K \ne \emptyset$. Then there are points $F_1, F_2$ and a real number $a$ with $|F_1 F_2| < 2a$ such that
 
 $$E \cap K = \{X \in E : |XF_1| + |XF_2| = 2a\},$$
 
-and for $i = 1, 2$ there is a sphere with center on the axis $\{S + t v : t > 0\}$ that touches $E$ exactly at $F_i$ and is tangent to every ray $\{S + t w : t \ge 0\} \subseteq K$ of the cone. So the section is an ellipse whose foci are the points where the two inscribed spheres touch the plane.
+and for $i = 1, 2$ there is $t > 0$ such that the sphere with center $S + t v$ and radius $t \sin\theta$ meets $E$ exactly at $F_i$ and meets every ray $\{S + r w : r \ge 0\}$ with $|w| = 1$ and $\langle w, v \rangle = \cos\theta$, that is, every ray of the cone, exactly at $S + (t \cos\theta) w$.
+
+## Remarks
+
+In $\mathbb{R}^3$ (Kedlaya, Theorem 11.3.1; Salmon, Arts. 362 and 367), $E$ is a plane, the two spheres are inscribed in the cone, touching it along circles, and the section is an ellipse whose foci are the points where the two inscribed spheres touch the plane.
 
 ## Proof sketch
 
 Dandelin's argument: from a point of $E \cap K$, the segment to $F_i$ and the segment along the generator to the circle where the $i$-th sphere touches the cone are tangent segments to the same sphere, hence equal, and the two circles cut every generator a constant distance apart. When the section is not a circle, that is, when $E$ is not perpendicular to the axis, the planes of the two circles meet $E$ in the two directrices; for $E$ perpendicular to the axis the section is a circle, $F_1 = F_2$ is its center, and these parallel planes do not meet $E$. Planes at an angle less than $\theta$ with the axis give hyperbolas, and planes at the angle $\theta$ give parabolas.
-
-## Depends on
-
-None among the pages; the cone, the plane and the ellipse are defined in the statement.
-
-## Proof depends on
-
-None among the pages; Dandelin's argument in the proof sketch uses the equality of tangent segments from a point to a sphere, which Mathlib proves in any dimension.
 
 ## Sources
 

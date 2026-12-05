@@ -12,6 +12,10 @@ Invasion rates, stochastic persistence and exclusion, random-environment branchi
 - [Integrodifference equations in random environments](integrodifference-equations-in-random-environments/README.md)
 - [Stochastic population models](stochastic-population-models/README.md)
 - [Structured, stochastic and vector population dynamics](structured-stochastic-and-vector-population-dynamics/README.md)
+- [Evolution of periodical life cycles](evolution-of-periodical-life-cycles/README.md)
+- [Floquet growth rate of periodic renewal equations](floquet-growth-rate-of-periodic-renewal-equations/README.md)
+- [Occupancy times in time-dependent stage-structured models](occupancy-times-in-time-dependent-stage-structured-models/README.md)
+- [Allee effects in random environments](allee-effects-in-random-environments/README.md)
 
 ## Further mathematical reading
 

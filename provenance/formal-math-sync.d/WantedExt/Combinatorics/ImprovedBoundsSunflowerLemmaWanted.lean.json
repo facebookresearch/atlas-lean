@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Combinatorics/ImprovedBoundsSunflowerLemmaWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ea82342559de0b2497bb348b7a58113d17a58b85fb7aaeba04a5a93155d85bac", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Import the unchanged threshold formula and bind one unspecified real coefficient in the wanted proposition, rather than referencing the benchmark’s separate constant. Keep the numerical comparison separate. Also: Move the definitions Set.IsSunflower and Set.IsSystem and the proved theorem_1_4 to MathlibExt/Combinatorics/SetFamily/ImprovedBoundsSunflowerLemma.lean, preserving their names, statements and docstrings, and re-export them here.", "upstream_commit": "45bd666548d71d073bce5c6c649f98011ade5da6", "upstream_sha256": "d548174e888a853944d9bff86a2de20f87456ec335230ed1ed6ca990cf413631"}
+  ]
+}

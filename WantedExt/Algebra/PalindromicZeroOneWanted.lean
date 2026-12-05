@@ -39,7 +39,9 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.NumberTheory.Cyclotomic.Basic
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 public import MathlibExt.Algebra.Polynomial.ReciprocalEvenOddDecomposition
+public import MathlibExt.Algebra.Polynomial.ReciprocalZeroOneEvenOdd
 public import MathlibExt.Algebra.Polynomial.ReciprocalZeroOneFirstOddExponent
+public import MathlibExt.Algebra.Polynomial.ZeroOneFourthComposition
 public import MathlibExt.Algebra.Polynomial.ZeroOneSquareComposition
 
 set_option autoImplicit false
@@ -49,33 +51,6 @@ set_option autoImplicit false
 open Polynomial
 
 namespace MathlibExt.Algebra.PalindromicZeroOneWanted
-
-/-- **Even–odd decomposition of a reciprocal 0,1-polynomial.** Let $f \in \mathbb{Z}[x]$ be
-an irreducible reciprocal $0,1$-polynomial of degree $2m$ such that $f(x^2)$ is not
-irreducible. Then there is exactly one $f_e \in \mathbb{Z}[x]$ for which there is exactly
-one $f_o \in \mathbb{Z}[x]$ for which there is exactly one natural number $\ell$ such that
-$f_e$ and $f_o$ are reciprocal $0,1$-polynomials, $\ell$ is odd and positive,
-$\deg f_e = m$, $\deg f_o = \max(m - \ell, 0)$, $f(x) = f_e(x^2) + x^\ell f_o(x^2)$ and
-$f_e(0)\,f_o(0) \ne 0$.
-
-Since $\ell$ is odd, $f_e(x^2)$ is the even part of $f$, and $f_o(0) \ne 0$ then determines
-$\ell$ and $f_o$; so this amounts to a unique triple $(f_e, f_o, \ell)$.
-
-Source: Pradipto Banerjee and Amit Kundu, "On an
-Irreducibility Question Concerning Palindromic
-Non-cyclotomic 0,1-Polynomials", INTEGERS 24 (2024),
-Article A71, Lemma 2. -/
-theorem_wanted existsUnique_evenOdd_zeroOne (f : ℤ[X]) (m : ℕ)
-    (h01 : IsZeroOnePoly f) (hirr : Irreducible f)
-    (hrec : IsReciprocalPoly f) (hdeg : f.natDegree = 2 * m)
-    (hred : ¬ Irreducible (f.comp (X ^ 2))) :
-    ∃! fe : ℤ[X], ∃! fo : ℤ[X], ∃! l : ℕ,
-      IsZeroOnePoly fe ∧ IsZeroOnePoly fo ∧
-        IsReciprocalPoly fe ∧ IsReciprocalPoly fo ∧
-        Odd l ∧ 0 < l ∧
-        fe.natDegree = m ∧ fo.natDegree = m - l ∧
-        f = fe.comp (X ^ 2) + X ^ l * fo.comp (X ^ 2) ∧
-        fe.eval 0 * fo.eval 0 ≠ 0
 
 /-- **Irreducibility under repeated squaring of the variable.** Let $f \in \mathbb{Z}[x]$ be
 an irreducible, reciprocal, non-cyclotomic $0,1$-polynomial with fewer than $15$ nonzero
@@ -106,19 +81,6 @@ theorem_wanted not_irreducible_comp_pow_iff (f : ℤ[X]) (r : ℕ)
     ¬ Irreducible (f.comp (X ^ r)) ↔
       (∃ p : ℕ, p.Prime ∧ p ∣ r ∧ ¬ Irreducible (f.comp (X ^ p))) ∨
         (4 ∣ r ∧ ¬ Irreducible (f.comp (X ^ 4)))
-
-/-- **Reducibility of $f(x^4)$ and $f(x^2)$ for $0,1$-polynomials.** Let
-$f \in \mathbb{Z}[x]$ be irreducible in $\mathbb{Z}[x]$ and of positive degree, with every
-coefficient equal to $0$ or $1$ and with constant term $f(0) = 1$. Then $f(x^4)$ is not
-irreducible in $\mathbb{Z}[x]$ if and only if $f(x^2)$ is not irreducible in $\mathbb{Z}[x]$.
-
-Source: Pradipto Banerjee and Amit Kundu, "On an
-Irreducibility Question Concerning Palindromic
-Non-cyclotomic 0,1-Polynomials", Theorem 1.4. -/
-theorem_wanted not_irreducible_comp_four_iff (f : ℤ[X])
-    (h01 : IsZeroOnePoly f) (hirr : Irreducible f) (hf0 : f.coeff 0 = 1)
-    (hdeg : 0 < f.natDegree) :
-    ¬ Irreducible (f.comp (X ^ 4)) ↔ ¬ Irreducible (f.comp (X ^ 2))
 
 /-- **Lemma 4**: in the setting of Section 3, let
 `f(x^2) = g(x) g(-x)` with
