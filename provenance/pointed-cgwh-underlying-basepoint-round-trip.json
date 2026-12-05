@@ -1,0 +1,20 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHUnderlyingBasepointRoundTrip.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHUnderlyingBasepointRoundTripClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19606",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593",
+    "https://github.com/facebookresearch/atlas-lean/pull/19505",
+    "https://github.com/facebookresearch/atlas-lean/pull/19564"
+  ],
+  "public_sources": [
+    "G. M. Kelly and R. Street, Review of the elements of 2-categories, Lecture Notes in Mathematics 420, Section 2.2."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. Uses Mathlib's mates correspondence and its functoriality for the two underlying free pointed space adjunctions.",
+  "proof_scope": "For pointed CGWH spaces: the reverse left square through the exact inverse comparison with identity components; the reverse right comparison with identity components, whose naturality is the agreement of the inverse equivalences through the inverse comparison; the reverse right comparison as the mate of the reverse left square with its unit and counit equations; round trips in both orders with identity components on both sides; the right round trips as the mates of the left round trips (mateEquiv_vcomp) and the round-trip unit equation. No enriched adjunction is asserted.",
+  "validation": "The two new files pass focused Lean 4.36 kernel checks and importing tests on the exact forward-mate parent. Sixteen declaration axiom readbacks use standard axioms only. No whole local build."
+}
