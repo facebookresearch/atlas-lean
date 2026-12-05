@@ -209,9 +209,9 @@ the survival factors lie in `[0, 1]` and `0 < p, q < 1`;
 (H1) `f_M` is continuous on `[0, ∞)` and differentiable on `(0, ∞)`, strictly increasing on
 `[0, C₀]` and strictly decreasing on `[C₀, ∞)` with `C₀ > 0`, its derivative vanishes at no
 `z > 0` other than `C₀`, `f_M < 1` on `(0, A)` with `A > 0`, `s_M f_M(C₀) > 1`, and
-`z ↦ z f_M(z)` is increasing on `[0, ∞)`;
+`z ↦ z f_M(z)` is nondecreasing on `[0, ∞)`;
 (H2) `f_N` is continuous on `[0, ∞)`, differentiable on `(0, ∞)` and strictly decreasing on
-`[0, ∞)`, `z ↦ z f_N(z)` is increasing on `[0, ∞)`, and `s_N f_N(0) > 1`;
+`[0, ∞)`, `z ↦ z f_N(z)` is nondecreasing on `[0, ∞)`, and `s_N f_N(0) > 1`;
 the carrying capacities solve `s_N f_N(KN) = 1` and `s_M f_M(KM) = 1` with `KM > C₀`; and
 (H3) `C₀ < p KN`.
 
