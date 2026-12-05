@@ -47,11 +47,9 @@ noncomputable def pivotConfidenceSet {X Θ : Type*} (T : X → Θ → ℝ) (ν :
     (α : ℝ) (x : X) : Set Θ :=
   {θ | cdfQuantile ν (α / 2) ≤ T x θ ∧ T x θ ≤ cdfQuantile ν (1 - α / 2)}
 
-/-- **Pivot confidence-set coverage (ST02.T03).** If `T x θ` has the
-continuous reference law `ν` under `P θ` for every `θ`, then the pivot
-confidence set has coverage at least `1 - α`: each tail probability is at
-most `α / 2` (via `cdf_cdfQuantile_eq_of_continuous` and the cdf), and the
-non-coverage event is contained in their union. -/
+/-- **Pivot confidence-set coverage.** Let `0 < α < 1`. If `T x θ` has the continuous reference
+law `ν` under `P θ` for every `θ`, and `x ↦ T x θ` is measurable, then the pivot confidence set
+has coverage at least `1 - α`. -/
 theorem pivotConfidenceSet_coverage {X Θ : Type*} [MeasurableSpace X]
     (P : Θ → Measure X) [∀ θ, IsProbabilityMeasure (P θ)]
     (T : X → Θ → ℝ) (ν : Measure ℝ) [IsProbabilityMeasure ν]

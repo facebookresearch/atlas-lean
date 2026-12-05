@@ -46,9 +46,9 @@ open MeasureTheory ProbabilityTheory Filter Topology
 -- these aliases keep their former names in this namespace.
 export MathlibExt.Probability (weightLaw isProbabilityMeasure_weightLaw)
 
-/-- Posterior probability of `θ` after the first `n` observations `X 0 ω, …, X (n - 1) ω` in the
+/-- Posterior weight of `θ` after the first `n` observations `X 0 ω, …, X (n - 1) ω` in the
 finite model with prior weights `π` and likelihoods `f θ x`:
-`π θ * ∏_{i<n} f θ (X i ω) / ∑_{θ'} π θ' * ∏_{i<n} f θ' (X i ω)`. -/
+`π θ * ∏_{i<n} f θ (X i ω) / ∑_{θ'} π θ' * ∏_{i<n} f θ' (X i ω)`, with `x / 0 = 0`. -/
 noncomputable def postWeight {Θ 𝓧 Ω : Type*} [Fintype Θ] (π : Θ → ℝ) (f : Θ → 𝓧 → ℝ)
     (X : ℕ → Ω → 𝓧) (n : ℕ) (ω : Ω) (θ : Θ) : ℝ :=
   (π θ * ∏ i ∈ Finset.range n, f θ (X i ω)) /

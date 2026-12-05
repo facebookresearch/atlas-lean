@@ -268,11 +268,10 @@ private theorem map_pair_eq_compProd [IsProbabilityMeasure μ] {X : Ω → D} {�
     (show Measurable (g x) from hg.comp measurable_prodMk_left) (measurable_prodMk_left hs)]
   rfl
 
-/-- **Conditional law of a function of an independent pair**: if `X` and `ε` are independent,
-then conditionally on `X = x` the variable `g X ε` has law `(law ε).map (g x)`, for
-`(law X)`-almost every `x`. This generalizes `MetaMathlibExt.condDistrib_add_of_indepFun`
-(`MathlibExt/Probability/Distributions/GaussianConditioning.lean`), the additive case
-`g x e = f x + e`, to an arbitrary jointly measurable `g`. -/
+/-- **Conditional law of a function of an independent pair**: on a probability space, if `X` and
+`ε` are a.e. measurable and independent, `γ` is standard Borel and nonempty, and `g` is jointly
+measurable, then conditionally on `X = x` the variable `g X ε` has law `(law ε).map (g x)`, for
+`(law X)`-almost every `x`. -/
 theorem ae_condDistrib_eq_map_of_indepFun [StandardBorelSpace γ] [Nonempty γ]
     [IsProbabilityMeasure μ] {X : Ω → D} {ε : Ω → E} (hX : AEMeasurable X μ)
     (hε : AEMeasurable ε μ) (hind : IndepFun X ε μ) {g : D → E → γ}
@@ -283,8 +282,9 @@ theorem ae_condDistrib_eq_map_of_indepFun [StandardBorelSpace γ] [Nonempty γ]
     (map_pair_eq_compProd hX hε hind hg)] with x hx
   rw [hx, sectionKernel_apply _ hg]
 
-/-- **Integrated conditional law on an event of the conditioning variable**: if `X` and `ε` are
-independent and `g x ε` has the same law `ν` for every `x ∈ F`, then
+/-- **Integrated conditional law on an event of the conditioning variable**: on a probability
+space, if `X` and `ε` are a.e. measurable and independent, `g` is jointly measurable, `F` and `S`
+are measurable, and `g x ε` has the same law `ν` for every `x ∈ F`, then
 `P(X ∈ F, g X ε ∈ S) = P(X ∈ F) · ν(S)`. -/
 theorem measure_preimage_inter_eq_of_indepFun [IsProbabilityMeasure μ] {X : Ω → D}
     {ε : Ω → E} (hX : AEMeasurable X μ) (hε : AEMeasurable ε μ) (hind : IndepFun X ε μ)
@@ -300,8 +300,9 @@ theorem measure_preimage_inter_eq_of_indepFun [IsProbabilityMeasure μ] {X : Ω 
   rw [mul_comm, ← h]
   rfl
 
-/-- **Conditional Gaussian-error hypothesis, unpacked**: if the conditional law of `Z` given `X`
-is a.e. the fixed law `ρ`, then `Z` is independent of `X` and has law `ρ`. -/
+/-- **Conditional Gaussian-error hypothesis, unpacked**: on a probability space, with `E` standard
+Borel and nonempty and `X`, `Z` a.e. measurable, if the conditional law of `Z` given `X` is a.e.
+the fixed probability law `ρ`, then `Z` is independent of `X` and has law `ρ`. -/
 theorem indepFun_hasLaw_of_condDistrib_ae_eq_const [IsProbabilityMeasure μ]
     [StandardBorelSpace E] [Nonempty E] {X : Ω → D} {Z : Ω → E} (hX : AEMeasurable X μ)
     (hZ : AEMeasurable Z μ) {ρ : Measure E} [IsProbabilityMeasure ρ]
@@ -313,8 +314,8 @@ theorem indepFun_hasLaw_of_condDistrib_ae_eq_const [IsProbabilityMeasure μ]
     rw [← Measure.snd_map_prodMk₀ hX hZ, hjoint, Measure.snd_prod]
   exact ⟨(indepFun_iff_map_prod_eq_prod_map_map hX hZ).2 (by rw [hjoint, hlaw]), ⟨hZ, hlaw⟩⟩
 
-/-- Converse of `indepFun_hasLaw_of_condDistrib_ae_eq_const`: a variable `Z` with law `ρ`
-independent of `X` has conditional law `ρ` given `X`. -/
+/-- On a probability space, with `E` standard Borel and nonempty, a variable `Z` with probability
+law `ρ` independent of an a.e. measurable `X` has conditional law `ρ` given `X`. -/
 theorem condDistrib_ae_eq_const_of_indepFun [IsProbabilityMeasure μ] [StandardBorelSpace E]
     [Nonempty E] {X : Ω → D} {Z : Ω → E} (hX : AEMeasurable X μ) {ρ : Measure E}
     [IsProbabilityMeasure ρ] (hind : IndepFun X Z μ) (hZ : HasLaw Z ρ μ) :
@@ -356,8 +357,9 @@ private theorem indepFun_hasLaw_of_condGaussian (hXm : AEMeasurable X μ)
     exact hlaw.map_eq
 
 /-- **Conditional law of the OLS estimator**: in `y = X β + ε` with a random design `X` and
-errors whose standardized form `σ⁻¹ ε` is, conditionally on `X`, i.i.d. standard normal, for
-`(law X)`-a.e. full-rank `x` the conditional law of `β̂` given `X = x` is `N(β, σ² (xᵀ x)⁻¹)`. -/
+errors `ε`, both a.e. measurable, and `σ > 0`, suppose the standardized errors `σ⁻¹ ε` are,
+conditionally on `X`, i.i.d. standard normal. Then for `(law X)`-a.e. full-rank `x` the
+conditional law of `β̂` given `X = x` is `N(β, σ² (xᵀ x)⁻¹)`. -/
 theorem ae_condDistrib_olsEstimator (hXm : AEMeasurable X μ) (hεm : AEMeasurable ε μ)
     (hσ : 0 < σ)
     (hcond : condDistrib (fun ω => σ⁻¹ • ε ω) X μ =ᵐ[μ.map X]
@@ -371,9 +373,10 @@ theorem ae_condDistrib_olsEstimator (hXm : AEMeasurable X μ) (hεm : AEMeasurab
   rw [hx]
   exact (hasLaw_olsEstimator hfull β hσ hlaw).map_eq
 
-/-- **Conditional law of the residual sum of squares**: for `(law X)`-a.e. full-rank `x`, and
-`p < n`, the conditional law of `‖y - X β̂‖² / σ²` given `X = x` is `χ²_{n-p}`; here
-`n - p = n - rank x` is the residual degrees of freedom (`rank_residualMatrix_eq_card_sub_rank`). -/
+/-- **Conditional law of the residual sum of squares**: let `X` and `ε` be a.e. measurable,
+`σ > 0` and the scaled errors `σ⁻¹ ε` standard Gaussian conditionally on `X`. For
+`(law X)`-a.e. full-rank `x`, and `p < n`, the conditional law of `‖y - X β̂‖² / σ²` given
+`X = x` is `χ²_{n-p}`. -/
 theorem ae_condDistrib_rss_div_sq (hXm : AEMeasurable X μ) (hεm : AEMeasurable ε μ)
     (hσ : 0 < σ)
     (hcond : condDistrib (fun ω => σ⁻¹ • ε ω) X μ =ᵐ[μ.map X]
@@ -389,8 +392,10 @@ theorem ae_condDistrib_rss_div_sq (hXm : AEMeasurable X μ) (hεm : AEMeasurable
   rw [hx]
   exact (hasLaw_rss_div_sq hfull hkm β σ hσ hlaw).map_eq
 
-/-- **Conditional `t` law of a contrast**: for `(law X)`-a.e. full-rank `x`, `p < n` and a
-nonzero contrast `a`, the conditional law of the `t` statistic given `X = x` is `t_{n-p}`. -/
+/-- **Conditional `t` law of a contrast**: let `X` and `ε` be a.e. measurable, `σ > 0` and the
+scaled errors `σ⁻¹ ε` standard Gaussian conditionally on `X`. For `(law X)`-a.e. full-rank `x`,
+`p < n` and a nonzero contrast `a`, the conditional law of the `t` statistic given `X = x` is
+`t_{n-p}`. -/
 theorem ae_condDistrib_tStatistic (hXm : AEMeasurable X μ) (hεm : AEMeasurable ε μ)
     (hσ : 0 < σ)
     (hcond : condDistrib (fun ω => σ⁻¹ • ε ω) X μ =ᵐ[μ.map X]
@@ -405,8 +410,9 @@ theorem ae_condDistrib_tStatistic (hXm : AEMeasurable X μ) (hεm : AEMeasurable
   rw [hx]
   exact (hasLaw_tStatistic hfull hkm β hσ hlaw ha).map_eq
 
-/-- **Conditional exact `t` coverage**: for `(law X)`-a.e. full-rank `x`,
-`P(|T| ≤ c | X = x) = t_{n-p}([-c, c])`. -/
+/-- **Conditional exact `t` coverage**: let `X` and `ε` be a.e. measurable, `σ > 0`, the scaled
+errors `σ⁻¹ ε` standard Gaussian conditionally on `X`, `p < n` and `a ≠ 0`. Then for
+`(law X)`-a.e. full-rank `x`, `P(|T| ≤ c | X = x) = t_{n-p}([-c, c])`. -/
 theorem ae_condDistrib_abs_tStatistic_le (hXm : AEMeasurable X μ) (hεm : AEMeasurable ε μ)
     (hσ : 0 < σ)
     (hcond : condDistrib (fun ω => σ⁻¹ • ε ω) X μ =ᵐ[μ.map X]
@@ -422,9 +428,10 @@ theorem ae_condDistrib_abs_tStatistic_le (hXm : AEMeasurable X μ) (hεm : AEMea
   ext t
   simp [abs_le]
 
-/-- **Conditional `F` law of a linear hypothesis**: for `(law X)`-a.e. full-rank `x`, `p < n`,
-a hypothesis matrix `C` of full row rank `q = card r > 0`, and under `H₀ : C β = c`, the
-conditional law of the `F` statistic given `X = x` is `F(q, n - p)`. -/
+/-- **Conditional `F` law of a linear hypothesis**: let `X` and `ε` be a.e. measurable, `σ > 0`
+and the scaled errors `σ⁻¹ ε` standard Gaussian conditionally on `X`. For `(law X)`-a.e.
+full-rank `x`, `p < n`, a hypothesis matrix `C` of full row rank `q = card r > 0`, and under
+`H₀ : C β = c`, the conditional law of the `F` statistic given `X = x` is `F(q, n - p)`. -/
 theorem ae_condDistrib_fStatistic {r : Type*} [Fintype r] [DecidableEq r]
     (hXm : AEMeasurable X μ) (hεm : AEMeasurable ε μ) (hσ : 0 < σ)
     (hcond : condDistrib (fun ω => σ⁻¹ • ε ω) X μ =ᵐ[μ.map X]
@@ -450,8 +457,9 @@ private theorem measureReal_inter_of_ae {B : Set Ω} (hB : ∀ᵐ ω ∂μ, ω �
   · rw [measureReal_def, ← Set.univ_inter B, measure_inter_conull hc, measure_univ,
       ENNReal.toReal_one]
 
-/-- **`t` statistic on the full-rank event**: for every measurable `S`,
-`P(X full rank, T ∈ S) = P(X full rank) · t_{n-p}(S)`. -/
+/-- **`t` statistic on the full-rank event**: let `X` and `ε` be a.e. measurable, `σ > 0`, the
+scaled errors `σ⁻¹ ε` standard Gaussian conditionally on `X`, `p < n` and `a ≠ 0`. For every
+measurable `S`, `P(X full rank, T ∈ S) = P(X full rank) · t_{n-p}(S)`. -/
 theorem measureReal_tStatistic_mem_inter (hXm : AEMeasurable X μ) (hεm : AEMeasurable ε μ)
     (hσ : 0 < σ)
     (hcond : condDistrib (fun ω => σ⁻¹ • ε ω) X μ =ᵐ[μ.map X]
@@ -467,8 +475,10 @@ theorem measureReal_tStatistic_mem_inter (hXm : AEMeasurable X μ) (hεm : AEMea
     (fun x hx => (hasLaw_tStatistic hx hkm β hσ hlaw ha).map_eq) hS, ENNReal.toReal_mul]
   rfl
 
-/-- **Exact `t` coverage when the design is a.s. of full rank**: if `Xᵀ X` is invertible
-almost surely, then `P(|T| ≤ c) = t_{n-p}([-c, c])` for every `c`, unconditionally. -/
+/-- **Exact `t` coverage when the design is a.s. of full rank**: let `X` and `ε` be a.e.
+measurable, `σ > 0`, the scaled errors `σ⁻¹ ε` standard Gaussian conditionally on `X`, `p < n`
+and `a ≠ 0`. If `Xᵀ X` is invertible almost surely, then `P(|T| ≤ c) = t_{n-p}([-c, c])` for
+every `c`, unconditionally. -/
 theorem measureReal_abs_tStatistic_le_of_ae_fullRank (hXm : AEMeasurable X μ)
     (hεm : AEMeasurable ε μ) (hσ : 0 < σ)
     (hcond : condDistrib (fun ω => σ⁻¹ • ε ω) X μ =ᵐ[μ.map X]
@@ -487,7 +497,9 @@ theorem measureReal_abs_tStatistic_le_of_ae_fullRank (hXm : AEMeasurable X μ)
   ext ω
   simp [abs_le]
 
-/-- **`F` statistic on the full-rank event**: under `H₀ : C β = c`, for every measurable `S`,
+/-- **`F` statistic on the full-rank event**: let `X` and `ε` be a.e. measurable, `σ > 0`, the
+scaled errors `σ⁻¹ ε` standard Gaussian conditionally on `X`, `p < n`, and `C` of full row rank
+`q = card r > 0`. Under `H₀ : C β = c`, for every measurable `S`,
 `P(X full rank, F ∈ S) = P(X full rank) · F(q, n - p)(S)`. -/
 theorem measureReal_fStatistic_mem_inter {r : Type*} [Fintype r] [DecidableEq r]
     (hXm : AEMeasurable X μ) (hεm : AEMeasurable ε μ) (hσ : 0 < σ)
@@ -506,9 +518,10 @@ theorem measureReal_fStatistic_mem_inter {r : Type*} [Fintype r] [DecidableEq r]
       hlaw).map_eq) hS, ENNReal.toReal_mul]
   rfl
 
-/-- **Exact `F` test size when the design is a.s. of full rank**: if `Xᵀ X` is invertible almost
-surely, then under `H₀ : C β = c`, `P(F ∈ S) = F(q, n - p)(S)` for every measurable `S`,
-unconditionally. -/
+/-- **Exact `F` test size when the design is a.s. of full rank**: let `X` and `ε` be a.e.
+measurable, `σ > 0`, the scaled errors `σ⁻¹ ε` standard Gaussian conditionally on `X`, `p < n`,
+and `C` of full row rank `q = card r > 0`. If `Xᵀ X` is invertible almost surely, then under
+`H₀ : C β = c`, `P(F ∈ S) = F(q, n - p)(S)` for every measurable `S`, unconditionally. -/
 theorem measureReal_fStatistic_mem_of_ae_fullRank {r : Type*} [Fintype r] [DecidableEq r]
     (hXm : AEMeasurable X μ) (hεm : AEMeasurable ε μ) (hσ : 0 < σ)
     (hcond : condDistrib (fun ω => σ⁻¹ • ε ω) X μ =ᵐ[μ.map X]

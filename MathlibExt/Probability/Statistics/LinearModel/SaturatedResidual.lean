@@ -55,8 +55,8 @@ theorem residualMatrix_eq_zero_of_square {m k : Type*} [Fintype m] [DecidableEq 
   rw [hcard, Nat.sub_self] at hRank
   exact matrix_eq_zero_of_rank_eq_zero hRank
 
-/-- **Saturated-design Dirac residual**: at `n = p` the residual vector is almost surely
-zero, with no Gaussian hypothesis (pure linear algebra). -/
+/-- **Saturated-design Dirac residual**: on a probability space, at `n = p` with `Xᵀ X`
+invertible, the residual vector is almost surely zero, with no Gaussian hypothesis. -/
 theorem hasLaw_residual_dirac_of_square {m k : Type*} [Fintype m] [DecidableEq m]
     [Fintype k] [DecidableEq k] {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {X : Matrix m k ℝ}
@@ -69,8 +69,8 @@ theorem hasLaw_residual_dirac_of_square {m k : Type*} [Fintype m] [DecidableEq m
     fun ω => by rw [sub_mulVec_olsEstimator, hM, Matrix.zero_mulVec]
   exact hasLaw_dirac_of_ae_eq (Filter.Eventually.of_forall hpoint)
 
-/-- Companion: at `n = p` the residual sum of squares has Dirac law at `0`, not the
-(positive-degree) chi-square law. -/
+/-- On a probability space, at `n = p` with `Xᵀ X` invertible, the residual sum of squares has
+Dirac law at `0`, not the (positive-degree) chi-square law. -/
 theorem hasLaw_rss_dirac_of_square {m k : Type*} [Fintype m] [DecidableEq m]
     [Fintype k] [DecidableEq k] {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {X : Matrix m k ℝ}

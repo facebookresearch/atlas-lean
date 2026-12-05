@@ -141,7 +141,8 @@ variable [MeasurableSpace E] [BorelSpace E]
   {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
 
 omit [MeasurableSpace E] [BorelSpace E] [IsProbabilityMeasure P] in
-/-- The observed information at `θ₀` along an i.i.d. sample is a.e. strongly measurable. -/
+/-- If each `X i` is a.e. measurable and `x ↦ D_θ score p θ₀ x` is strongly measurable, the
+observed information at `θ₀` along the sample `X` is a.e. strongly measurable. -/
 theorem aestronglyMeasurable_observedInformation {p : E → 𝓧 → ℝ} {θ₀ : E} {X : ℕ → Ω → 𝓧}
     (hXm : ∀ i, AEMeasurable (X i) P)
     (hs'_meas : StronglyMeasurable fun x => fderiv ℝ (fun t => score p t x) θ₀) (n : ℕ) :

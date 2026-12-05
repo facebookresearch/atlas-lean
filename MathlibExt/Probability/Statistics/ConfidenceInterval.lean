@@ -79,8 +79,9 @@ private lemma integral_sample_mean_of_identDistrib (X : ℕ → Ω → ℝ)
   simp_rw [(hIdent _).integral_eq]
   simp [Nat.cast_ne_zero.mpr hn]
 
-/-- An IID square-integrable sample mean lies in the open Chebyshev error band
-with probability at least `1 - α`. Here `v` is a positive, known, deterministic
+/-- For `α > 0` and `n ≥ 1`, the mean of the first `n` terms of an IID square-integrable
+sequence lies in the open Chebyshev error band of radius `√(v / (n α))` around the population
+mean with probability at least `1 - α`. Here `v` is a positive, known, deterministic
 upper bound on the population variance, not an estimated sample variance.
 For `α ≥ 1` the valid inequality has a nonpositive, hence vacuous, lower bound. -/
 theorem sample_mean_chebyshev_ci (X : ℕ → Ω → ℝ) (hIndep : iIndepFun X μ)

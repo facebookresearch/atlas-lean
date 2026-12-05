@@ -88,7 +88,7 @@ theorem hypothesisMatrix_mul_self {m k r : Type*} [Fintype m] [DecidableEq m] [F
   rw [olsMatrix_mul_transpose hX,
     Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp hC), Matrix.mul_one]
 
-/-- The hypothesis matrix has rank `q = card r`. -/
+/-- If `Xᵀ X` and `C (Xᵀ X)⁻¹ Cᵀ` are invertible, the hypothesis matrix has rank `q = card r`. -/
 theorem rank_hypothesisMatrix {m k r : Type*} [Fintype m] [DecidableEq m] [Fintype k]
     [DecidableEq k] [Fintype r] [DecidableEq r]
     {X : Matrix m k ℝ} {C : Matrix r k ℝ} (hX : IsUnit (Xᵀ * X))
@@ -106,7 +106,8 @@ theorem rank_hypothesisMatrix {m k r : Type*} [Fintype m] [DecidableEq m] [Finty
   rw [htr] at h
   exact_mod_cast h
 
-/-- `H M = 0` for the hypothesis matrix `H` and the residual-maker matrix `M`. -/
+/-- If `Xᵀ X` is invertible, `H M = 0` for the hypothesis matrix `H` and the residual-maker
+matrix `M`. -/
 theorem hypothesisMatrix_mul_residualMatrix {m k r : Type*} [Fintype m] [DecidableEq m] [Fintype k]
     [DecidableEq k] [Fintype r] [DecidableEq r]
     {X : Matrix m k ℝ} (hX : IsUnit (Xᵀ * X)) (C : Matrix r k ℝ) :
@@ -143,8 +144,9 @@ theorem hasLaw_linearHypothesis_numerator {m k r : Type*} [Fintype m] [Decidable
   simp only [mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul]
   field_simp
 
-/-- **Independence of the numerator and the residual sum of squares**: the linear-hypothesis
-numerator is independent of `‖y - X β̂‖² / σ²`, for every `C` and `c` (no `H₀` needed). -/
+/-- **Independence of the numerator and the residual sum of squares**: if `Xᵀ X` is invertible,
+`σ > 0` and the scaled errors `σ⁻¹ ε` are standard Gaussian, the linear-hypothesis numerator is
+independent of `‖y - X β̂‖² / σ²`, for every `C` and `c` (no `H₀` needed). -/
 theorem indepFun_linearHypothesis_numerator_rss_div_sq {m k r : Type*} [Fintype m]
     [DecidableEq m] [Fintype k] [DecidableEq k] [Fintype r] [DecidableEq r]
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {X : Matrix m k ℝ}
