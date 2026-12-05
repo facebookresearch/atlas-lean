@@ -366,6 +366,7 @@ and ℓ:K^t ≅ D_t^{t−1}, u:K^t ≅ D_t^t the lower and upper charts.
 
 The raw disk has finite support [t−1,t] and is bounded. -/
 theorem bounded_topDiskRaw (K : Bounded E) : CochainComplex.bounded E (topDiskRaw (b := b) K) := by
+  apply (CochainComplex.bounded_iff E _).2
   refine ⟨b - 1, b, ?_⟩
   intro j hj
   exact topDisk_isZero_X (b := b) K j (by omega) (by omega)
@@ -472,7 +473,7 @@ theorem topDiskProjection_isAdmissibleEpi (K : Bounded E)
       mappedDifferential_epi_of_acyclic_of_isZero_succ F K b
         (hSupport (b + 1) (Or.inr (by omega))) hK
     have hAdmissible : IsAdmissibleEpi (K.obj.d (b - 1) b) :=
-      isAdmissibleEpi_g (F.kernelLiftOfEpi_isAdmissibleExact hKernelClosure (K.obj.d (b - 1) b))
+      isAdmissibleEpi_g (F.kernelLiftOfEpi hKernelClosure (K.obj.d (b - 1) b)).isAdmissibleExact
     exact admissibleEpi_comp.comp_mem _ _ hAdmissible
       (isAdmissibleEpi_of_isIso (topDiskLowerIso (b := b) K).hom)
   let e := (topDisk_isZero_X (b := b) K j hLower hUpper).iso (isZero_zero E)
@@ -718,8 +719,8 @@ theorem bounded_topTruncationRaw (K : Bounded E)
     (hK : ((F.mapHomologicalComplex (.up ℤ)).obj K.obj).Acyclic) :
     CochainComplex.bounded E (topTruncationRaw (b := b) (a := a) (hSupport := hSupport) F
       hKernelClosure K hK) :=
-  ⟨a, b - 1, topTruncationRaw_support (b := b) (a := a) (hSupport := hSupport) F hKernelClosure K
-    hK⟩
+  (CochainComplex.bounded_iff E _).2 ⟨a, b - 1,
+    topTruncationRaw_support (b := b) (a := a) (hSupport := hSupport) F hKernelClosure K hK⟩
 
 /-- Let E be preadditive with a zero object and binary biproducts,
 and K a bounded integer cochain complex. t=b is a supplied integer.
@@ -963,6 +964,7 @@ theorem bounded_topTruncationCofiberRaw (K : Bounded E)
     (hK : ((F.mapHomologicalComplex (.up ℤ)).obj K.obj).Acyclic) :
     CochainComplex.bounded E (topTruncationCofiberRaw (b := b) (a := a) (hSupport := hSupport) F
       hKernelClosure K hK) := by
+  apply (CochainComplex.bounded_iff E _).2
   refine ⟨a - 1, b, ?_⟩
   intro j hj
   apply HomologicalComplex.homotopyCofiber.isZero_X (topTruncationRawι (b := b) (a := a) (hSupport
