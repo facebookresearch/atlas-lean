@@ -7,11 +7,24 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Logic.Relation
 
-public section
+/-!
+# Set automata
+
+A set automaton is a one-way finite automaton with a work tape and a finite set of words as
+storage. Each work-tape operation appends a word to the tape, or inserts the tape word into the
+storage set, removes it, or tests its membership; the last three clear the tape. `semantics`
+gives the step relation, acceptance and determinism of a set automaton.
+
+Reference: M. Kutrib, A. Malcher, and M. Wendlandt, "Set automata", International Journal of
+Foundations of Computer Science 27 (2016), 187–214, restated in A. A. Rubtsov and M. N. Vyalyi,
+"On computational complexity of set automata", Information and Computation 281 (2021), 104797,
+Section 1.1 of [arXiv:1704.03730v2](https://arxiv.org/abs/1704.03730v2).
+-/
+
+@[expose] public section
 
 namespace SetAutomaton
 
@@ -103,9 +116,9 @@ A. A. Rubtsov and M. N. Vyalyi, "On computational complexity of set automata", I
 and Computation 281 (2021), 104797, https://doi.org/10.1016/j.ic.2021.104797;
 arXiv:1704.03730v2, Section 1.1, https://arxiv.org/abs/1704.03730v2.
 -/
-def_wanted semantics (S α Γ : Type*) [Finite S] [Finite α] [Finite Γ]
+def semantics (S α Γ : Type*) [Finite S] [Finite α] [Finite Γ]
     (transition : S → Option (Option α) → Action S Γ → Prop)
-    (transition_finite :
+    (_transition_finite :
       {t : S × Option (Option α) × Action S Γ | transition t.1 t.2.1 t.2.2}.Finite)
     (initial : S) (accepting : Set S) :
     { model : Semantics S α Γ //
@@ -121,6 +134,20 @@ def_wanted semantics (S α Γ : Type*) [Finite S] [Finite α] [Finite Γ]
           transition state label first → transition state label second → first = second) ∧
         (∀ state epsilonAction (a : α) action,
           transition state none epsilonAction →
-            ¬ transition state (some (some a)) action)) }
+            ¬ transition state (some (some a)) action)) } :=
+  let step : Configuration S α Γ → Configuration S α Γ → Prop := fun before after =>
+    ∃ label action, transition before.state label action ∧
+      Reads label before.input after.input ∧ Performs action before after
+  ⟨{ step := step
+     accepts := fun word => ∃ final : Configuration S α Γ,
+       Relation.ReflTransGen step (initialConfiguration initial word) final ∧
+         final.input = [] ∧ final.state ∈ accepting
+     deterministic :=
+       (∀ state label first second,
+          transition state label first → transition state label second → first = second) ∧
+        (∀ state epsilonAction (a : α) action,
+          transition state none epsilonAction →
+            ¬ transition state (some (some a)) action) },
+    fun _ _ => Iff.rfl, fun _ => Iff.rfl, Iff.rfl⟩
 
 end SetAutomaton
