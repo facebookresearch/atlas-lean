@@ -265,6 +265,16 @@ class ProvenanceTests(unittest.TestCase):
                 src = SOURCE.replace("public import Mathlib.Logic.Basic", f"public import {module}")
                 self.write([record(source=src)], source=src); self.fails(f"may not import {module}")
 
+    def test_import_forms_are_checked(self):
+        for form in ("import", "public import", "meta import", "public meta import", "import all",
+                     "public import all", "public meta import all"):
+            with self.subTest(form=form):
+                src = SOURCE.replace("public import Mathlib.Logic.Basic", f"{form} WantedExt.Foo")
+                self.write([record(source=src)], source=src); self.fails("may not import WantedExt.Foo")
+        src = SOURCE.replace("public import Mathlib.Logic.Basic", "public import all Mathlib.Logic.Basic")
+        self.write([record(source=src)], source=src)
+        self.assertEqual(checker.check(self.tmp), 1)
+
     def test_compiled_inventory_source(self):
         b = record("OpenConjectures/Fixture/Other/Statement.lean",
                    SOURCE.replace("Fixture.Example", "Fixture.Other"))

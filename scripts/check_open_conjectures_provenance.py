@@ -232,7 +232,7 @@ def check_entry(root, entry):
     hit = FORBIDDEN.search(code)
     if hit:
         raise Failure(f"{rel}: forbidden token '{hit.group(0)}' (conjectures are never assumed, admitted or wanted)")
-    for module in re.findall(r"(?m)^\s*(?:public\s+)?import\s+(\S+)", code):
+    for module in re.findall(r"(?m)^\s*(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(\S+)", code):
         if module.split(".")[0] not in ALLOWED_IMPORT_ROOTS:
             raise Failure(f"{rel}: may not import {module}")
     statements = entry["statements"]
