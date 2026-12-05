@@ -22,11 +22,15 @@ root of
 
   `v₂ + v₁ / (1 + v₁ - v₁²) * log ((1 + v₁) ((v₁² - 1) v₂ + v₁) / (v₁³ (1 + v₂))) = 1`,
 
-the equation that makes the reserve `v₂` earn exactly `1`. With `v₁ = 1.5699` the paper reports
-`v₂ ≈ 0.8399`. Here the root is not replaced by a decimal: `exists_jinThreeRoot` proves, by the
-intermediate value theorem and certified bounds on the logarithm, that the equation has a root
-in `(0.83985, 0.83995)`, so it rounds to the published `0.8399`, and `jinThreeV₂` is such a
-root. Uniqueness of the root is not proved.
+the equation that makes the reserve `v₂` earn exactly `1`. The paper indexes the buyers from
+zero and reports both finite prices approximately, `v₁ ≈ 1.5699` and `v₂ ≈ 0.8399`. We take the
+first finite monopoly price to be exactly `15699 / 10000` (`jinThreeV₁`).
+
+The root is not replaced by a decimal. `exists_jinThreeRoot` proves, by the intermediate value
+theorem and certified bounds on the logarithm, that the equation has a root in
+`(0.83985, 0.83995)`, and `jinThreeV₂` is such a root. Every point of that open interval rounds
+to `0.8399` at four decimal places, which is how the published value is recovered; this
+observation is not itself a theorem here. Uniqueness of the root is not proved.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
 SIAM J. Comput. (2020), §5, proof of Theorem 3.
@@ -36,18 +40,24 @@ open Set
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
-/-- The first monopoly price `v₁ = 1.5699` of the three-buyer instance. -/
+/-- The first finite monopoly price of the three-buyer instance, taken to be exactly
+`v = 15699 / 10000` (the paper reports `v₁ ≈ 1.5699`). -/
 noncomputable def jinThreeV₁ : ℝ := 15699 / 10000
 
-/-- The argument of the logarithm in the defining equation of `v₂`. -/
+/-- With `v = 15699 / 10000`, the rational function
+`A(x) = (1 + v) ((v² - 1) x + v) / (v³ (1 + x))`, the argument of the logarithm in the defining
+equation of `v₂`. -/
 noncomputable def jinThreeRootArg (x : ℝ) : ℝ :=
   (jinThreeV₁ + 1) * ((jinThreeV₁ ^ 2 - 1) * x + jinThreeV₁) / (jinThreeV₁ ^ 3 * (x + 1))
 
-/-- The left side of the defining equation of `v₂`. -/
+/-- With `v = 15699 / 10000` and `A = jinThreeRootArg`, the function
+`F(x) = x + v / (1 + v - v²) · log (A(x))`, the left side of the defining equation `F(v₂) = 1`. -/
 noncomputable def jinThreeRootFun (x : ℝ) : ℝ :=
   x + jinThreeV₁ / (1 + jinThreeV₁ - jinThreeV₁ ^ 2) * Real.log (jinThreeRootArg x)
 
-/-- Upper bound on `log y` near `1` by the cubic Taylor polynomial plus the remainder. -/
+/-- Put `h = y - 1`, `P = h - h² / 2 + h³ / 3` and `R = |h|⁴ / (1 - |h|)`. If `|h| < 1`, then
+`log y ≤ P + R`. Here `R` is a nonnegative bound on the absolute error `|log y - P|`, not the
+signed Taylor remainder. -/
 theorem log_le_taylor {y : ℝ} (hy : |1 - y| < 1) :
     Real.log y ≤ -(∑ i ∈ Finset.range 3, (1 - y) ^ (i + 1) / (i + 1)) +
       |1 - y| ^ 4 / (1 - |1 - y|) := by
@@ -55,7 +65,9 @@ theorem log_le_taylor {y : ℝ} (hy : |1 - y| < 1) :
   rw [sub_sub_cancel] at h
   linarith [(abs_le.mp h).2]
 
-/-- Lower bound on `log y` near `1` by the cubic Taylor polynomial minus the remainder. -/
+/-- Put `h = y - 1`, `P = h - h² / 2 + h³ / 3` and `R = |h|⁴ / (1 - |h|)`. If `|h| < 1`, then
+`P - R ≤ log y`. Here `R` is a nonnegative bound on the absolute error `|log y - P|`, not the
+signed Taylor remainder. -/
 theorem taylor_le_log {y : ℝ} (hy : |1 - y| < 1) :
     -(∑ i ∈ Finset.range 3, (1 - y) ^ (i + 1) / (i + 1)) - |1 - y| ^ 4 / (1 - |1 - y|) ≤
       Real.log y := by
@@ -109,8 +121,8 @@ theorem jinThreeRootFun_hi : 1 < jinThreeRootFun (16799 / 20000) := by
         norm_num [jinThreeRootArg, jinThreeV₁, Finset.sum_range_succ, abs_of_neg, abs_of_pos]
     _ ≤ _ := by gcongr
 
-/-- **The defining equation of `v₂` has a root in `(0.83985, 0.83995)`**; every point of that
-interval rounds to the published `0.8399`. -/
+/-- **The defining equation of `v₂` has a root in `(0.83985, 0.83995)`.** With
+`F = jinThreeRootFun`, there exists `x` in `(0.83985, 0.83995)` with `F(x) = 1`. -/
 theorem exists_jinThreeRoot :
     ∃ x ∈ Ioo (16797 / 20000 : ℝ) (16799 / 20000), jinThreeRootFun x = 1 := by
   have hcont : ContinuousOn jinThreeRootFun (Icc (16797 / 20000) (16799 / 20000)) :=
