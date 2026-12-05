@@ -10,3 +10,4 @@ Separation criteria and Markov properties of directed and undirected graphical m
 - [The PC adjacency phase over an abstract independence oracle](the-pc-adjacency-phase-over-an-abstract-independ/README.md)
 - [Verma and Pearl: Markov-equivalent structures have the same d-separations](verma-and-pearl-markov-equivalent-structures-hav/README.md)
 - [Verma and Pearl: same d-separations give the same skeleton and v-structures](verma-and-pearl-same-d-separations-give-the-same/README.md)
+- [Statistical relational learning and lifted inference](statistical-relational-learning-and-lifted-inference/README.md)
