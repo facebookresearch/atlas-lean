@@ -12,11 +12,15 @@ $$w = [122212111002202000120102101]$$
 
 contains $v$ as a subsequence, and every 6 consecutive symbols of $w$ contain a $2$.
 
+## Depends on
+
+- [Edmonds–Karp maximum flow](../../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/edmonds-karp.md)
+
 ## Remarks
 
 The source states its Theorem 1 with no condition on $n$ or $k$; its proof takes "the Eulerian cycle determined by $v$ in $G(k,n-1)$" and divides its head vertices "in $k^{n-1}$ consecutive sections, each has $k$ vertices" (Section 2.4), so it presupposes $n \ge 1$ and $k \ge 1$.
 
-Its Proposition 1 bounds "a construction that proves Theorem 1" by $O(k^{3n-2})$ operations "for order $n$ and every $k$-symbol alphabet" (Section 1), and its proof bounds the maximum-flow step, "The search of the maximum flow is the most expensive part of the construction" (Section 2.5); the proposition fails for $k = 1$, see the Expansion.
+Its Proposition 1 bounds "a construction that proves Theorem 1" by $O(k^{3n-2})$ operations "for order $n$ and every $k$-symbol alphabet" (Section 1), and its proof bounds the maximum-flow step, "The search of the maximum flow is the most expensive part of the construction", by "Edmonds-Karp algorithm has running time $O(|V|^{2}|E|)$" applied to its network (Section 2.5); the proposition fails for $k = 1$, see the Expansion.
 
 Its proof of Theorem 1 says "Inside the petal, for any $n-1$ consecutive edges there is one edge labelled with $s$" (Section 2.4); this fails, see the Expansion.
 
@@ -30,9 +34,9 @@ Derived here, not stated in the source: inside a petal, $n-1$ consecutive edges 
 
 Derived here, not stated in the source: the theorem needs $n \ge 1$ and $k \ge 1$. For $n = 0$ and $k \ge 1$, a de Bruijn sequence of order $0$ is a single symbol $[a]$, the only one of order $0$ over the enlarged alphabet that contains it is $[a]$, and its $2k-1 \ge 1$ consecutive symbols contain no new symbol. For $k = 0$ and $n = 1$, the empty sequence is de Bruijn of order $1$ over the empty alphabet, its only extension is $[s]$, and $n+2k-1 = 0$ consecutive symbols contain no symbol at all.
 
-Derived here, not stated in the source: Proposition 1 fails for $k = 1$, as $O(1^{3n-2}) = O(1)$ while a construction writes the $2^n$ symbols of $w$. The maximum-flow step is within the bound for every $k \ge 1$: its capacities are $1$ and its maximum flow is $k^{n-1}$, so the Edmonds–Karp algorithm finds it with at most $k^{n-1}$ augmenting paths, each found in $O(|V|+|E|)$ operations, which is $O(k^{2n-1})$ operations in all, within $O(k^{3n-2})$ as $n \ge 1$. As a simple graph, with one edge for each vertex in a section, the distribution graph need not be regular: in the source's example in Section 2.3 the section $(00, 00)$ has the vertex $00$ twice.
+Derived here, not stated in the source: Proposition 1 fails for $k = 1$, as $O(1^{3n-2}) = O(1)$ while a construction writes the $2^n$ symbols of $w$. The maximum-flow step is within the bound for every $k \ge 1$: its capacities are $1$ and its maximum flow is $k^{n-1}$, so the Edmonds–Karp algorithm finds it with at most $k^{n-1}$ augmenting paths, each found in $O(|V|+|E|)$ operations, which is $O(k^{2n-1})$ operations in all, within $O(k^{3n-2})$ as $n \ge 1$; this count of augmenting paths, which the unit capacities bound, gives the Complexity clause, rather than the running time the source applies. As a simple graph, with one edge for each vertex in a section, the distribution graph need not be regular: in the source's example in Section 2.3 the section $(00, 00)$ has the vertex $00$ twice.
 
 ## Sources
 
-- Verónica Becher, Lucas Cortés, "Extending de Bruijn sequences to larger alphabets", Information Processing Letters 168 (2021), 106085, <https://doi.org/10.1016/j.ipl.2020.106085>. Published version of arXiv:1907.00056, cited next; locators there refer to the arXiv version.
-- Verónica Becher and Lucas Cortés, "Extending de Bruijn sequences to larger alphabets", arXiv:1907.00056 (2019), Section 1 (Theorem 1, Proposition 1), Section 2 (Proposition 2, Definitions 1-6, Lemma 1 and the proofs of Theorem 1 and Proposition 1), <https://doi.org/10.48550/arXiv.1907.00056>.
+- Verónica Becher, Lucas Cortés, "Extending de Bruijn sequences to larger alphabets", Information Processing Letters 168 (2021), 106085, <https://doi.org/10.1016/j.ipl.2020.106085>. Published version of arXiv:1907.00056v2, cited next; the locators refer to that arXiv version.
+- Verónica Becher and Lucas Cortés, "Extending de Bruijn sequences to larger alphabets", arXiv:1907.00056v2 (2020), Section 1 (Theorem 1, Proposition 1), Section 2 (Proposition 2, Definitions 1-6, Lemma 1 and the proofs of Theorem 1 and Proposition 1), <https://arxiv.org/abs/1907.00056v2>.
