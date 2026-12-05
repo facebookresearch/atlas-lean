@@ -114,7 +114,7 @@ which chain to u(0) < u(0). The Atlas proof of `cycle_not_representable` takes t
 
 **Worked solutions.** (1) The best prize 2 is not on the menu; prizes 0 and 1 tie, so the choice is both of them (`two_equal_feasible_maxima`). The empty menu has an empty choice set, which is why `choice_nonempty` assumes a nonempty menu. (2) Combine `choice_eq_utilityChoice` with `utilityChoice_comp_strictMono`. (3) A constant utility makes all three prizes maximizers, though only prize 2 is chosen under the original preference: a constant map is weakly but not strictly increasing, and it represents total indifference instead. The existing tests in `DomainsTest.Economics.Preference.OrdinalInvariance` check positive affine and constant transformations. On the natural numbers ranked by size, the whole set has no greatest element, so finiteness is a real hypothesis.
 
-**False stronger claims.** *"Choice is a single alternative."* Ties give larger sets. *"Any increasing rescaling preserves choice."* Only strictly increasing ones do. *"Every choice rule comes from a preference."* `menuChoice` is a counterexample.
+**False stronger claims.** *"Choice is a single alternative."* Ties give larger sets. *"Any nondecreasing rescaling preserves choice."* For a fixed utility, preserving choice on every menu requires strict increase on its attained values. Flattening two distinct attained values creates a tie when those two alternatives are the whole menu. The map’s behavior outside the attained values is irrelevant. *"Every choice rule comes from a preference."* `menuChoice` is a counterexample.
 
 ## Week 5. Pure and mixed lotteries
 
@@ -136,9 +136,9 @@ $$
 2. *(General.)* Derive `expectedUtility_single`.
 3. *(Boundary.)* Let prizes be wealth levels 0, 1, 2 and let the utility of wealth be w² on the whole interval from 0 to 2. Compare the expected utility of p with the utility of its mean wealth.
 
-**Worked solutions.** (1) The weights are 3/4, 0, 1/4 and the expected utility is 1/2; linearity gives (1/4)·2 + (3/4)·0 = 1/2. At α = 1 the mixture is the sure prize 2 (`mix_one`); at α = 0 it is the sure prize 0 (`mix_zero`). (2) Only the term at x is nonzero. (3) The mean wealth is 1/2 and its utility is 1/4, while the expected utility is (1/4)·4 = 1. The comparison needs a utility defined at the mean wealth 1/2, which is not a prize. A utility given only at the prizes 0, 1, 2 cannot answer it, and the utility must be specified on a convex wealth domain.
+**Worked solutions.** (1) The weights are 3/4, 0, 1/4 and the expected utility is 1/2; linearity gives (1/4)·2 + (3/4)·0 = 1/2. At α = 1 the mixture is the sure prize 2 (`mix_one`); at α = 0 it is the sure prize 0 (`mix_zero`). (2) Only the term at x is nonzero. (3) The mean wealth is 1/2 and its utility is 1/4, while the expected utility is (1/4)·4 = 1. Here the mean, 1/2, is not a prize, so we also need the utility at 1/2. Defining it at 0, 1/2, 1 and 2 suffices for this example. A convex wealth domain guarantees that the mean stays in the domain for every finite lottery on it.
 
-**False stronger claims.** *"A lottery is worth the utility of its mean."* Exercise 3 is a counterexample. Affine utility on a convex wealth domain gives equality for every finite wealth lottery; for a general utility the two calculations are different. *"Mixture weights may be any real numbers."* `mix` needs proofs that 0 ≤ α ≤ 1.
+**False stronger claims.** *"A lottery is worth the utility of its mean."* Exercise 3 is a counterexample. Affine utility on a convex wealth domain gives equality for every finite wealth lottery; for a general utility the two calculations need not agree. *"Mixture weights may be any real numbers."* `mix` needs proofs that 0 ≤ α ≤ 1.
 
 ## Week 6. Independence and mixture continuity are different axioms
 
@@ -172,9 +172,9 @@ So L₁ ≻ L₂ and L₄ ≻ L₃, which `not_satisfiesIndependence_of_allais` 
 
 **Objective.** For a complete and transitive ranking of **all** lotteries over finitely many prizes, closed-contour continuity and independence hold if and only if some utility on prizes represents the ranking by expected utility (Oyama, Proposition 5.1).
 
-**Prerequisites.** Weeks 5–6. Atlas: `E.IsExpectedUtilityRepresentation` and [`E.exists_isExpectedUtilityRepresentation`](https://github.com/facebookresearch/atlas-lean/blob/05bc2dc59ec303f239f1b58cefd6c1a48668e4a1/Domains/Economics/ExpectedUtility/VonNeumannMorgenstern.lean), which assumes a complete and transitive raw relation on lotteries with independence and the Archimedean property, and no nondegeneracy. Atlas, in [MixtureContinuity](https://github.com/facebookresearch/atlas-lean/blob/05bc2dc59ec303f239f1b58cefd6c1a48668e4a1/Domains/Economics/ExpectedUtility/MixtureContinuity.lean): `P.exists_isExpectedUtilityRepresentation_iff`, for a `Preference` on `StdSimplex ℝ X`: mixture continuity and independence hold if and only if an expected-utility representation exists. Its tests include the nonunique calibration of the flat ranking in exercise 3.
+**Prerequisites.** Weeks 5–6. Atlas: `E.IsExpectedUtilityRepresentation` and [`E.exists_isExpectedUtilityRepresentation`](https://github.com/facebookresearch/atlas-lean/blob/05bc2dc59ec303f239f1b58cefd6c1a48668e4a1/Domains/Economics/ExpectedUtility/VonNeumannMorgenstern.lean), which assumes a complete and transitive raw relation on lotteries with independence and the Archimedean property, and no nondegeneracy. Atlas, in [MixtureContinuity](https://github.com/facebookresearch/atlas-lean/blob/05bc2dc59ec303f239f1b58cefd6c1a48668e4a1/Domains/Economics/ExpectedUtility/MixtureContinuity.lean): `P.exists_isExpectedUtilityRepresentation_iff`, for a `Preference` on `StdSimplex ℝ X`: mixture continuity and independence hold if and only if an expected-utility representation exists. The worked exercises distinguish two calibrating lotteries for the flat ranking in exercise 3.
 
-**Checked solution.** [`middle_calibration`](https://github.com/facebookresearch/atlas-lean/blob/05bc2dc59ec303f239f1b58cefd6c1a48668e4a1/DomainsTest/Economics/ExpectedUtility/MixtureContinuity.lean#L138), [`flat_not_unique`](https://github.com/facebookresearch/atlas-lean/blob/05bc2dc59ec303f239f1b58cefd6c1a48668e4a1/DomainsTest/Economics/ExpectedUtility/MixtureContinuity.lean#L181), [`calibrations_separate`](https://github.com/facebookresearch/atlas-lean/blob/05bc2dc59ec303f239f1b58cefd6c1a48668e4a1/DomainsTest/Economics/ExpectedUtility/DecisionExercises.lean#L283).
+**Checked solution.** [`middle_calibration`](https://github.com/facebookresearch/atlas-lean/blob/05bc2dc59ec303f239f1b58cefd6c1a48668e4a1/DomainsTest/Economics/ExpectedUtility/MixtureContinuity.lean#L138), [`flat_two_calibrations`](https://github.com/facebookresearch/atlas-lean/blob/05bc2dc59ec303f239f1b58cefd6c1a48668e4a1/DomainsTest/Economics/ExpectedUtility/DecisionExercises.lean#L313), [`calibrations_separate`](https://github.com/facebookresearch/atlas-lean/blob/05bc2dc59ec303f239f1b58cefd6c1a48668e4a1/DomainsTest/Economics/ExpectedUtility/DecisionExercises.lean#L283).
 
 **Lesson.** The representation compares every pair of lotteries, not merely sure prizes: p is at least as good as q exactly when E_p[u] ≥ E_q[u]. If there are no prizes, there are no lotteries and the statement holds vacuously. Otherwise there are a best prize and a worst prize. If they are indifferent, all lotteries are indifferent and a constant utility works. If not, continuity calibrates each lottery against a mixture of best and worst, independence makes the calibration linear in mixtures, and linearity forces the calibration to equal expected utility. The converse is week 6.
 
@@ -184,7 +184,7 @@ So L₁ ≻ L₂ and L₄ ≻ L₃, which `not_satisfiesIndependence_of_allais` 
 2. *(General.)* Show that the calibration is affine under mixing.
 3. *(Boundary.)* Represent the flat ranking, in which every lottery is indifferent to every other, and show its calibration is not unique.
 
-**Worked solutions.** (1) The normalized values are 0, 1/2, 1 and 0, 3/4, 1, so the middle prize is indifferent to the best prize with chance 1/2 in the first case and 3/4 in the second. (2) Normalized expected utility is linear in the mixture. (3) Any constant utility represents the flat ranking, and every weight in the unit interval solves the calibration equation.
+**Worked solutions.** (1) The normalized values are 0, 1/2, 1 and 0, 3/4, 1, so the middle prize is indifferent to the best prize with chance 1/2 in the first case and 3/4 in the second. (2) Normalized expected utility is linear in the mixture. (3) Any constant utility represents the flat ranking, so every weight in the unit interval solves the calibration equation. In particular, weights 0 and 1 give different three-prize lotteries, one sure to pay 0 and the other sure to pay 2, yet both tie with the sure middle prize.
 
 **False stronger claims.** *"The theorem needs at least two prizes."* It needs a strict comparison only to fix the scale, not for existence. *"The representation only ranks sure prizes."* It ranks every lottery. *"A utility representing the sure prizes extends to lotteries."* Week 8's squared utility represents the sure prizes and misranks a lottery.
 
@@ -276,7 +276,7 @@ $$
 \Phi(\sigma) = \sum_j \phi_j(\sigma_j) \implies \Phi(\mathrm{update}\ \sigma\ i\ t) - \Phi(\sigma) = \phi_i(t) - \phi_i(\sigma_i).
 $$
 
-This additivity is not the same as the absence of externalities. A payoff of the form f(σ₀) + g(σ₁) is additive, yet it changes when the *other* player deviates whenever g is not constant. For another player's payoff to be unchanged by every deviation of mine at every profile, it must not depend on my action. It may still depend on a third player's action. For a two-player, two-action payoff U, additive separability holds exactly when the cross-difference vanishes:
+This additivity is not the same as the absence of externalities. For person 0, a payoff of the form f(σ₀) + g(σ₁) is additive. If g is not constant, some deviation by person 1 changes this payoff. A switch between two actions with the same g-value does not. For another player's payoff to be unchanged by every deviation of mine at every profile, it must not depend on my action. It may still depend on a third player's action. For a two-player, two-action payoff U, additive separability holds exactly when the cross-difference vanishes:
 
 $$
 U(1,1) - U(1,0) - U(0,1) + U(0,0) = 0.
@@ -296,7 +296,7 @@ $$
 
 Neither is zero, so neither payoff splits into one term per player.
 
-**False stronger claims.** *"Updates commute."* Only at different coordinates. *"Additive payoffs have no externalities."* An additive payoff can still depend on the other player's action. *"A deviation affects only the deviator."* This requires every other payoff to depend only on its owner's action.
+**False stronger claims.** *"Updates always commute."* Different coordinates guarantee commutation. Two writes to the same coordinate commute exactly when they write the same value. *"Additive payoffs have no externalities."* An additive payoff can still depend on the other player's action. *"A deviation affects only the deviator."* In the claim game, person 1 can change person 0's payoff. To rule this out for every deviation by a fixed player, the other players' payoffs must be independent of that player's action. To rule it out for every player at every profile in a finite-player game, each payoff must depend only on its owner's action.
 
 ## Week 12. Best responses as choice from a slice
 
