@@ -1,33 +1,26 @@
-# Decomposition of temporal richness change and what rarefaction measures
+# Change in expected richness under Poisson sampling
 
-In the multinomial–Poisson community model with $k$ species, sample sizes $n_t$ and relative abundances $p_{it}$ varying smoothly in time, write $\gamma_j(\Lambda) = e^{-\Lambda}\Lambda^j/j!$ for Poisson probabilities.
+A survey region has $k\ge1$ possible species. At each real time $t$ in an open interval, the modeled counts have independent Poisson laws with means $\lambda_i(t)=A(t)p_i(t)$. The differentiable functions $A(t)>0$ and $p_i(t)>0$ are the expected total abundance and species proportions, with $\sum_i p_i(t)=1$. No joint law across different times is needed.
 
-**Theorem (gradient of richness).** For large $n_t$, in the Poisson approximation $E\,S_j(n_t) \approx \sum_i \gamma_j(n_t p_{it})$,
+Let $R(t)$ be the expected number of species with a positive count at time $t$, and put $w_i(t)=\lambda_i(t)e^{-\lambda_i(t)}$, the probability that species $i$ occurs exactly once. Then
 
-$$\frac{d}{dt} E\,S(n_t) \approx \sum_{i=1}^k \gamma_1(n_t p_{it})\, \frac{d}{dt}\log(n_t p_{it}) = E\,S_1(n_t)\,\frac{d}{dt}\log n_t + \sum_{i=1}^k \gamma_1(n_t p_{it})\,\frac{d}{dt}\log p_{it},$$
+$$
+R'(t)=\left(\sum_{i=1}^k w_i(t)\right)\frac{A'(t)}{A(t)}
+       +\sum_{i=1}^k w_i(t)\frac{p_i'(t)}{p_i(t)}.
+$$
 
-so the change in expected richness splits additively into a community-size term, weighted by the expected number of singletons, and a composition term.
+The first term is the contribution of changing expected abundance at fixed proportions; the second is the contribution of changing composition. The [Poisson point probabilities](../../../../../Probability/central-limit-theorems/poisson-prob-measure-real-singleton.md) give $R(t)=\sum_i(1-e^{-\lambda_i(t)})$. Differentiating this finite sum gives $\sum_i e^{-\lambda_i(t)}\lambda_i'(t)$, and substituting $\lambda_i=A p_i$ gives the identity.
 
-**Corollary (size-based rarefaction).** With the common rarefied size $n^* = \min_t n_t = n_t - m_t$ and $m_t \ll n_t$,
-
-$$\frac{d}{dt} E\,R_t(n^*) \approx \sum_{i=1}^k w_{it}\,\gamma_1(n_t p_{it})\,\frac{d}{dt}\log p_{it}, \qquad w_{it} = \gamma_0\Big(\frac{m_t}{n_t} - m_t p_{it}\Big) = e^{\,m_t p_{it} - m_t/n_t},$$
-
-so size-based rarefied richness tracks only changes in community composition.
-
-**Corollary (coverage-based rarefaction).** With $n_t^* = E\,S_1(n_t)/(1 - q)$ for coverage $q \in (0, 1)$ (the source prints $0 < q \le 1$, but $n_t^*$ is undefined at $q = 1$, which the source treats only as the limit $n_t^* \to \infty$),
-
-$$\frac{d}{dt} E\,\tilde R(n_t^*) \approx \tilde w_{1t}\,\frac{d}{dt} E\,S_1(n_t) + \frac{d}{dt} E\,R_t(n_t^*), \qquad \tilde w_{1t} = \frac{E\,S_1(n_t^*)}{E\,S_1(n_t)},$$
-
-so coverage-based rarefied richness responds to both community size and composition, and the two techniques can report trends of opposite sign.
+The derivative describes a model expectation, not the observed change between two surveys. In particular, $A(t)$ is a real-valued Poisson mean, not an integer sample size. Using the same expression for richness conditional on a fixed count requires a Poisson approximation; no exact fixed-count derivative or approximation-error bound is asserted here. For the distinct fixed-count experiment, see [expected richness lost when a sample is reduced](expected-rarefied-richness-and-sample-coverage.md).
 
 ## Depends on
 
-- [Expected rarefied richness and sample coverage](expected-rarefied-richness-and-sample-coverage.md)
+- [Poisson law](../../../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure.md), for the distribution of each species count.
 
-## Expansion
+## Proof depends on
 
-Differentiating $\gamma_j(\Lambda)$ gives $\gamma_j' = \gamma_{j-1} - \gamma_j$, so summing over $j \ge 1$ telescopes to $\gamma_0(\Lambda)\,\Lambda' = \gamma_1(\Lambda)\,(\log \Lambda)'$ for each species, which is the theorem. Size-based rarefaction freezes $n^*$, killing the $\log n$ term. Coverage-based rarefaction lets $n_t^*$ move with the singleton count, which reintroduces a size term; since $E\,S + E\,S_0 = k$, that term is linear in the richness gradient and is a fair proxy only when the changes in unobserved and singleton species offset.
+- [Poisson point probabilities](../../../../../Probability/central-limit-theorems/poisson-prob-measure-real-singleton.md), at counts zero and one, to express expected richness and its weights.
 
 ## Sources
 
-- H. Shimadzu, *On species richness and rarefaction: size- and coverage-based techniques quantify different characteristics of richness change in biodiversity*, J. Math. Biol. 77 (2018), 1363–1381 (Lemma 1, Theorem 1, Eqs. (13)–(17), Corollaries 1–2). <https://doi.org/10.1007/s00285-018-1255-5> (PMCID: PMC6182778)
+- H. Shimadzu, [“On species richness and rarefaction: size- and coverage-based techniques quantify different characteristics of richness change in biodiversity”](https://doi.org/10.1007/s00285-018-1255-5), *Journal of Mathematical Biology* 77 (2018), 1363–1381. “Ecological communities” gives the independent Poisson count model; Definition 1 counts represented species. Under “Components of richness change,” the proof of Theorem 1 differentiates the Poisson expression, and equation (15) separates abundance and composition. Equations (7)–(8) identify where the paper uses a Poisson approximation for fixed sample size.
