@@ -32,7 +32,7 @@ and $\delta_{1n}$ is the Kronecker delta. Because $g'(0)=0$ for $n\ge2$, environ
 
 ## Depends on
 
-- [Basic reproduction number of the next-generation matrix](../../next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Expansion
 

@@ -7,4 +7,5 @@ Bernoulli and Euler polynomials and their generating-function identities, Berndt
 - [Dilogarithm identities](dilogarithm-identities/README.md)
 - [Eulerian polynomials](eulerian-polynomials/README.md)
 - [Inverting shift and difference operators](inverting-shift-and-difference-operators/README.md)
+- [Lobachevsky function and ideal tetrahedra](lobachevsky-function-and-ideal-tetrahedra/README.md)
 - [The inverse tangent integral at $\tan x$](ramanujan-part1-ch9-entry17-sec.md)

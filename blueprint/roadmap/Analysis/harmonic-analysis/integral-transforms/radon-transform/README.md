@@ -1,5 +1,8 @@
 # Radon transform
 
+- [Lines of the Radon transform](lines-of-the-radon-transform/README.md)
+- [Euclidean Radon transform](euclidean-radon-transform.md)
+- [Sectional volumes of a set](sectional-volume.md)
 - [Radon transform on the plane](radon.md)
 - [One-dimensional Fourier transform](fourier1.md)
 - [Two-dimensional Fourier transform](fourier2.md)

@@ -21,6 +21,7 @@ import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.Sym.Card
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Even and odd compositions and Huang's Franklin-type identity
@@ -35,6 +36,18 @@ the first target part by one. Adding `k` to the first source part prepends `k` o
 the target side. The remaining possible first source parts are `k + s + 1` with
 `0 < s < k`. Such a part creates the pair `k, s` and increases the next target part
 by one, or supplies a final `k` if the source part stood alone.
+
+For `k, n ≥ 1`, the signed count of compositions of `n + k - 1` with `m` parts below `k`
+and no placement condition can instead be grouped by length. The formula uses stars and
+bars after fixing the small positions, and inclusion–exclusion for their upper bounds.
+Both binomial proofs use the same bounded-coordinate argument `huangWeak_card_bounded`.
+
+## References
+
+* Jia Huang, *Even and Odd Compositions with Restricted Parts*, Journal of Integer
+  Sequences 27 (2024), Article 24.6.5, pp. 1–10, §4, Theorems 15–17.
+  The unrestricted formula is Theorem 17 (p. 8).
+  https://cs.uwaterloo.ca/journals/JIS/VOL27/Huang/huang9.pdf
 -/
 
 namespace MetaMathlibExt
@@ -52,6 +65,36 @@ Source: Jia Huang, *Even and Odd Compositions with Restricted Parts*, Journal
 of Integer Sequences 27 (2024), Article 24.6.5, Section 1. -/
 public noncomputable def compositionOddMinusEven (N : ℕ) (P : Composition N → Prop) : ℤ :=
   ∑ c : Composition N, if P c then (-1) ^ (c.length + 1) else 0
+
+/-- **Signed count grouped by length.** Let $N \le B$ be natural numbers and let $P$ be a
+decidable property of compositions of $N$. The number of compositions of $N$ satisfying $P$
+with an odd number of parts minus the number with an even number of parts equals
+$\sum_{i=0}^{B} (-1)^{i+1} c_i$, where $c_i$ is the number of compositions of $N$ with exactly
+$i$ parts that satisfy $P$. -/
+public theorem compositionOddMinusEven_eq_sum_card_length {N B : ℕ} (hNB : N ≤ B)
+    (P : Composition N → Prop) [DecidablePred P] :
+    compositionOddMinusEven N P = ∑ i ∈ Finset.range (B + 1), (-1 : ℤ) ^ (i + 1) *
+      ((Finset.univ.filter fun c : Composition N => c.length = i ∧ P c).card : ℤ) := by
+  let s : Finset (Composition N) := Finset.univ.filter P
+  calc
+    _ = ∑ c ∈ s, (-1 : ℤ) ^ (c.length + 1) := by
+      rw [compositionOddMinusEven, Finset.sum_filter]
+      refine Finset.sum_congr rfl fun c _ => ?_
+      by_cases h : P c <;> simp [h]
+    _ = ∑ i ∈ Finset.range (B + 1), ∑ c ∈ s.filter (fun c => c.length = i),
+        (-1 : ℤ) ^ (c.length + 1) := by
+      symm
+      apply Finset.sum_fiberwise_of_maps_to
+      intro c _
+      exact Finset.mem_range.mpr (Nat.lt_succ_of_le (c.length_le.trans hNB))
+    _ = _ := by
+      refine Finset.sum_congr rfl fun i _ => ?_
+      have hs : s.filter (fun c => c.length = i) =
+          Finset.univ.filter (fun c => c.length = i ∧ P c) := by
+        ext c
+        simp [s, and_comm]
+      rw [Finset.sum_congr rfl (g := fun _ => (-1 : ℤ) ^ (i + 1)) (fun c hc => by
+        rw [(Finset.mem_filter.mp hc).2]), Finset.sum_const, nsmul_eq_mul, hs, mul_comm]
 
 /-- **Signed count of the compositions of zero.** The only composition of $0$ is the empty one,
 which has no parts and so is even. Hence the signed count of all compositions of $0$, the number
@@ -628,26 +671,27 @@ private def huangGoodEquiv (r m H : ℕ) :
     apply Fin.ext
     rfl
 
-private theorem huangBoundedCount (r m H : ℕ) :
-    (Fintype.card {g : Fin m → Fin r // ∑ t, (g t : ℕ) = H} : ℤ) =
-      ∑ l ∈ Finset.range (m + 1), if l * r ≤ H then
-        (-1 : ℤ) ^ l * (m.choose l : ℤ) * ((m + (H - l * r) - 1).choose (H - l * r) : ℤ)
+-- Only the coordinates in `A` are bounded; the other coordinates are unrestricted.
+private theorem huangWeak_card_bounded (r i H : ℕ) (A : Finset (Fin i)) :
+    (Nat.card {g : HuangWeak i H // ∀ t ∈ A, g.val t < r} : ℤ) =
+      ∑ l ∈ Finset.range (A.card + 1), if l * r ≤ H then
+        (-1 : ℤ) ^ l * (A.card.choose l : ℤ) * ((i + (H - l * r) - 1).choose (H - l * r) : ℤ)
         else 0 := by
   classical
-  let _ : Fintype (HuangWeak m H) := Fintype.ofEquiv _ (Sym.equivNatSumOfFintype (Fin m) H)
-  let bad (i : Fin m) : Finset (HuangWeak m H) := Finset.univ.filter (fun g => r ≤ g.val i)
-  have bad_mem (i : Fin m) (g : HuangWeak m H) : g ∈ bad i ↔ r ≤ g.val i := by simp [bad]
-  have good_mem (g : HuangWeak m H) :
-      g ∈ (Finset.univ : Finset (Fin m)).inf (fun i => (bad i)ᶜ) ↔ ∀ i, g.val i < r := by
+  let _ : Fintype (HuangWeak i H) := Fintype.ofEquiv _ (Sym.equivNatSumOfFintype (Fin i) H)
+  let bad (t : Fin i) : Finset (HuangWeak i H) := Finset.univ.filter (fun g => r ≤ g.val t)
+  have bad_mem (t : Fin i) (g : HuangWeak i H) : g ∈ bad t ↔ r ≤ g.val t := by simp [bad]
+  have good_mem (g : HuangWeak i H) :
+      g ∈ A.inf (fun t => (bad t)ᶜ) ↔ ∀ t ∈ A, g.val t < r := by
     simp [Finset.mem_inf, Finset.mem_compl, bad_mem, not_le]
-  have good_card : Fintype.card {g : Fin m → Fin r // ∑ t, (g t : ℕ) = H} =
-      ((Finset.univ : Finset (Fin m)).inf (fun i => (bad i)ᶜ)).card := by
-    exact (Fintype.card_congr ((huangGoodEquiv r m H).symm.trans
-      (Equiv.subtypeEquivRight fun g => (good_mem g).symm))).trans (Fintype.card_coe _)
-  have inter_mem (s : Finset (Fin m)) (g : HuangWeak m H) :
-      g ∈ s.inf bad ↔ ∀ i ∈ s, r ≤ g.val i := by simp [Finset.mem_inf, bad_mem]
-  have inter_card (s : Finset (Fin m)) : (s.inf bad).card =
-      if s.card * r ≤ H then (m + (H - s.card * r) - 1).choose (H - s.card * r) else 0 := by
+  have good_card : Nat.card {g : HuangWeak i H // ∀ t ∈ A, g.val t < r} =
+      (A.inf (fun t => (bad t)ᶜ)).card := by
+    rw [Nat.card_congr (Equiv.subtypeEquivRight fun g => (good_mem g).symm),
+      Nat.card_eq_fintype_card, Fintype.card_coe]
+  have inter_mem (s : Finset (Fin i)) (g : HuangWeak i H) :
+      g ∈ s.inf bad ↔ ∀ t ∈ s, r ≤ g.val t := by simp [Finset.mem_inf, bad_mem]
+  have inter_card (s : Finset (Fin i)) : (s.inf bad).card =
+      if s.card * r ≤ H then (i + (H - s.card * r) - 1).choose (H - s.card * r) else 0 := by
     split_ifs with hs
     · rw [← huangWeakCount, ← Fintype.card_coe (s.inf bad)]
       exact (Nat.card_eq_fintype_card (α := ↥(s.inf bad))).symm.trans
@@ -656,20 +700,28 @@ private theorem huangBoundedCount (r m H : ℕ) :
       apply Finset.eq_empty_iff_forall_notMem.mpr
       intro g hg
       apply hs
-      have hsum := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin m)))
-        (f := huangOffset r s) (g := g.val) (fun i _ => by
-          by_cases hi : i ∈ s
-          · simpa [huangOffset, hi] using (inter_mem s g).mp hg i hi
-          · simp [huangOffset, hi])
+      have hsum := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin i)))
+        (f := huangOffset r s) (g := g.val) (fun t _ => by
+          by_cases ht : t ∈ s
+          · simpa [huangOffset, ht] using (inter_mem s g).mp hg t ht
+          · simp [huangOffset, ht])
       rwa [huangOffset_sum, g.property] at hsum
   rw [good_card, Finset.inclusion_exclusion_card_inf_compl]
   simp_rw [inter_card]
   rw [Finset.sum_powerset_apply_card (fun l =>
-    (-1 : ℤ) ^ l * ↑(if l * r ≤ H then (m + (H - l * r) - 1).choose (H - l * r) else 0))]
-  simp only [Finset.card_univ, Fintype.card_fin]
+    (-1 : ℤ) ^ l * ↑(if l * r ≤ H then (i + (H - l * r) - 1).choose (H - l * r) else 0))]
   apply Finset.sum_congr rfl
   intro l _
   split_ifs <;> simp [mul_left_comm, mul_assoc]
+
+private theorem huangBoundedCount (r m H : ℕ) :
+    (Fintype.card {g : Fin m → Fin r // ∑ t, (g t : ℕ) = H} : ℤ) =
+      ∑ l ∈ Finset.range (m + 1), if l * r ≤ H then
+        (-1 : ℤ) ^ l * (m.choose l : ℤ) * ((m + (H - l * r) - 1).choose (H - l * r) : ℤ)
+        else 0 := by
+  classical
+  rw [← Nat.card_eq_fintype_card, Nat.card_congr (huangGoodEquiv r m H).symm]
+  simpa using huangWeak_card_bounded r m H Finset.univ
 
 -- Separate a word into its marked positions, their colors, and its shift counts.
 private abbrev MarkSet (i m : ℕ) := {s : Finset (Fin i) // s.card = m}
@@ -829,6 +881,21 @@ private theorem tableSigned (k m n : ℕ) (hk : 0 < k) (hn : 0 < n) :
       refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
       ac_rfl
 
+/-- For natural numbers `c` and `N ≤ B` and any `F : ℕ → ℤ`, the sum of `F h` over the
+`h ∈ {0, …, B}` with `c + h = N` is `F (N - c)` if `c ≤ N` and `0` otherwise. -/
+private lemma sum_range_ite_add_eq (c N B : ℕ) (hNB : N ≤ B) (F : ℕ → ℤ) :
+    ∑ h ∈ Finset.range (B + 1), (if c + h = N then F h else 0) =
+      if c ≤ N then F (N - c) else 0 := by
+  by_cases hc : c ≤ N
+  · have heq : ∀ h : ℕ, c + h = N ↔ h = N - c := by
+      intro h
+      omega
+    simp only [heq, ite_eq_left hc]
+    exact Finset.sum_ite_eq_of_mem' (Finset.range (B + 1)) (N - c) F
+      (Finset.mem_range.mpr (by omega))
+  · rw [ite_eq_right hc]
+    exact Finset.sum_eq_zero fun h _ => ite_eq_right (by omega)
+
 private theorem colorCountToSum (r m N a j i : ℕ) :
     (-1 : ℤ) ^ j * (i.choose m : ℤ) * ((i + j - 1).choose j : ℤ) *
         (Fintype.card {g : Fin m → Fin r // a + ∑ t, (g t : ℕ) = N} : ℤ) =
@@ -838,6 +905,7 @@ private theorem colorCountToSum (r m N a j i : ℕ) :
             (m.choose l : ℤ) * ((m + h - 1).choose h : ℤ)
         else 0 := by
   classical
+  rw [Finset.sum_congr rfl fun l _ => sum_range_ite_add_eq (a + l * r) N N le_rfl _]
   by_cases ha : a ≤ N
   · have hcard : Fintype.card {g : Fin m → Fin r // a + ∑ t, (g t : ℕ) = N} =
         Fintype.card {g : Fin m → Fin r // ∑ t, (g t : ℕ) = N - a} :=
@@ -845,27 +913,169 @@ private theorem colorCountToSum (r m N a j i : ℕ) :
     rw [hcard, huangBoundedCount, Finset.mul_sum]
     refine Finset.sum_congr rfl fun l _ => ?_
     by_cases hl : l * r ≤ N - a
-    · let h₀ := N - a - l * r
-      have he : a + l * r + h₀ = N := by dsimp [h₀]; omega
-      rw [Finset.sum_eq_single h₀]
-      · rw [ite_eq_left hl, ite_eq_left he, pow_add]
-        dsimp only [h₀]
-        ac_rfl
-      · intro h _ hh
-        rw [ite_eq_right (show a + l * r + h ≠ N by omega)]
-      · intro hh
-        exfalso
-        exact hh (Finset.mem_range.mpr (by omega))
-    · rw [ite_eq_right hl, mul_zero]
-      symm
-      exact Finset.sum_eq_zero fun h _ => ite_eq_right (by omega)
+    · rw [ite_eq_left hl, ite_eq_left (show a + l * r ≤ N by omega), Nat.sub_sub, pow_add]
+      ac_rfl
+    · rw [ite_eq_right hl, ite_eq_right (show ¬a + l * r ≤ N by omega), mul_zero]
   · let : IsEmpty {g : Fin m → Fin r // a + ∑ t, (g t : ℕ) = N} :=
       ⟨fun g => ha (g.prop ▸ Nat.le_add_right _ _)⟩
     simp only [Fintype.card_eq_zero, Nat.cast_zero, mul_zero]
-    symm
-    apply Finset.sum_eq_zero
-    intro l _
-    exact Finset.sum_eq_zero fun h _ => ite_eq_right (by omega)
+    exact (Finset.sum_eq_zero fun l _ => ite_eq_right (by omega)).symm
+
+-- At fixed length, compositions are positive tuples summing to N.
+private abbrev SmallPartsFiber (k m N i : ℕ) := {c : Composition N //
+  c.length = i ∧ (c.blocks.filter fun a => a < k).length = m}
+
+private abbrev SmallPartsTuple (k m N i : ℕ) := {f : Fin i → ℕ //
+  (∑ t, f t) = N ∧ (∀ t, 0 < f t) ∧ (Finset.univ.filter fun t => f t < k).card = m}
+
+private lemma filter_length_ofFn_lt {i k : ℕ} (f : Fin i → ℕ) :
+    ((List.ofFn f).filter fun a => a < k).length = (Finset.univ.filter fun t => f t < k).card := by
+  rw [← List.countP_eq_length_filter, List.countP_ofFn]
+  simp
+
+private noncomputable def smallPartsTupleEquiv (k m N i : ℕ) :
+    SmallPartsTuple k m N i ≃ SmallPartsFiber k m N i := by
+  let encode (f : SmallPartsTuple k m N i) : SmallPartsFiber k m N i :=
+    ⟨⟨List.ofFn f.val, by simpa only [List.forall_mem_ofFn_iff] using f.prop.2.1,
+        by simpa only [List.sum_ofFn] using f.prop.1⟩,
+      List.length_ofFn, (filter_length_ofFn_lt _).trans f.prop.2.2⟩
+  refine Equiv.ofBijective encode ⟨?_, ?_⟩
+  · intro f g h
+    exact Subtype.ext (List.ofFn_injective (congrArg (fun c => c.val.blocks) h))
+  · rintro ⟨c, hc, hm⟩
+    subst i
+    refine ⟨⟨c.blocksFun, ?_, c.one_le_blocksFun, ?_⟩, ?_⟩
+    · rw [← List.sum_ofFn, c.ofFn_blocksFun, c.blocks_sum]
+    · rwa [← filter_length_ofFn_lt, c.ofFn_blocksFun]
+    · exact Subtype.ext (Composition.ext c.ofFn_blocksFun)
+
+-- Start the small coordinates at 1 and all other coordinates at k.
+private def smallPartsBaseline {i : ℕ} (k : ℕ) (s : Finset (Fin i)) (t : Fin i) : ℕ :=
+  1 + huangOffset (k - 1) sᶜ t
+
+private lemma sum_smallPartsBaseline {i m : ℕ} (k : ℕ) (s : MarkSet i m) :
+    ∑ t, smallPartsBaseline k s.val t = i + (i - m) * (k - 1) := by
+  simp [smallPartsBaseline, Finset.sum_add_distrib, huangOffset_sum, Finset.card_compl, s.prop]
+
+private lemma smallPartsBaseline_of_mem {i k : ℕ} {s : Finset (Fin i)} {t : Fin i}
+    (ht : t ∈ s) : smallPartsBaseline k s t = 1 := by
+  simp [smallPartsBaseline, huangOffset, ht]
+
+private lemma smallPartsBaseline_of_notMem {i k : ℕ} {s : Finset (Fin i)} {t : Fin i}
+    (hk : 1 ≤ k) (ht : t ∉ s) : smallPartsBaseline k s t = k := by
+  simp [smallPartsBaseline, huangOffset, ht, Nat.add_sub_of_le hk]
+
+private abbrev SmallPartsRemainder {i m : ℕ} (k N : ℕ) (s : MarkSet i m) :=
+  {g : Fin i → ℕ // i + (i - m) * (k - 1) + (∑ t, g t) = N ∧
+    ∀ t ∈ s.val, g t < k - 1}
+
+private lemma smallPartsRemainder_marked {i m k N : ℕ} (hk : 1 ≤ k) (s : MarkSet i m)
+    (g : SmallPartsRemainder k N s) :
+    Finset.univ.filter (fun t => smallPartsBaseline k s.val t + g.val t < k) = s.val := by
+  ext t
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  by_cases ht : t ∈ s.val
+  · have h := g.prop.2 t ht
+    rw [smallPartsBaseline_of_mem ht]
+    exact iff_of_true (by omega) ht
+  · rw [smallPartsBaseline_of_notMem hk ht]
+    exact iff_of_false (by omega) ht
+
+private noncomputable def smallPartsRemainderEquiv {k : ℕ} (hk : 1 ≤ k) (m N i : ℕ) :
+    (Σ s : MarkSet i m, SmallPartsRemainder k N s) ≃ SmallPartsTuple k m N i := by
+  let encode (x : Σ s : MarkSet i m, SmallPartsRemainder k N s) : SmallPartsTuple k m N i :=
+    ⟨fun t => smallPartsBaseline k x.1.val t + x.2.val t, by
+      rw [Finset.sum_add_distrib, sum_smallPartsBaseline, x.2.prop.1],
+      fun t => by simp [smallPartsBaseline],
+      by rw [smallPartsRemainder_marked hk, x.1.prop]⟩
+  refine Equiv.ofBijective encode ⟨?_, ?_⟩
+  · rintro ⟨s, f⟩ ⟨u, g⟩ he
+    have he' := congrArg Subtype.val he
+    have hm := congrArg (fun f : Fin i → ℕ => (Finset.univ.filter fun t => f t < k)) he'
+    change Finset.univ.filter (fun t => smallPartsBaseline k s.val t + f.val t < k) =
+      Finset.univ.filter (fun t => smallPartsBaseline k u.val t + g.val t < k) at hm
+    rw [smallPartsRemainder_marked hk, smallPartsRemainder_marked hk] at hm
+    obtain rfl : s = u := Subtype.ext hm
+    have heq : f = g := Subtype.ext (funext fun t => Nat.add_left_cancel (congrFun he' t))
+    subst g
+    rfl
+  · rintro ⟨f, hsum, hpos, hcount⟩
+    let s : MarkSet i m := ⟨Finset.univ.filter fun t => f t < k, hcount⟩
+    have hs (t : Fin i) : t ∈ s.val ↔ f t < k := by simp [s]
+    let g t := f t - smallPartsBaseline k s.val t
+    have hle (t : Fin i) : smallPartsBaseline k s.val t ≤ f t := by
+      by_cases ht : t ∈ s.val
+      · rw [smallPartsBaseline_of_mem ht]
+        exact hpos t
+      · rw [smallPartsBaseline_of_notMem hk ht]
+        exact Nat.le_of_not_gt (fun h => ht ((hs t).mpr h))
+    have hadd (t : Fin i) : smallPartsBaseline k s.val t + g t = f t :=
+      Nat.add_sub_of_le (hle t)
+    refine ⟨⟨s, ⟨g, ?_, ?_⟩⟩, Subtype.ext (funext hadd)⟩
+    · rw [← sum_smallPartsBaseline k s, ← Finset.sum_add_distrib]
+      simpa only [hadd] using hsum
+    · intro t ht
+      have h := (hs t).mp ht
+      have hp := hpos t
+      dsimp only [g]
+      rw [smallPartsBaseline_of_mem ht]
+      omega
+
+-- With a fixed mark set, the formula is independent of which positions carry the marks.
+private theorem smallPartsRemainder_card {i m : ℕ} (k N B : ℕ) (hNB : N ≤ B) (s : MarkSet i m) :
+    (Nat.card (SmallPartsRemainder k N s) : ℤ) =
+      ∑ j ∈ Finset.range (B + 1), ∑ l ∈ Finset.range (m + 1),
+        if i + (i - m) * (k - 1) + l * (k - 1) + j = N then
+          (-1 : ℤ) ^ l * (m.choose l : ℤ) * ((i + j - 1).choose j : ℤ)
+        else 0 := by
+  rw [Finset.sum_comm]
+  let a := i + (i - m) * (k - 1)
+  change _ = ∑ l ∈ Finset.range (m + 1), ∑ j ∈ Finset.range (B + 1),
+    if a + l * (k - 1) + j = N then
+      (-1 : ℤ) ^ l * (m.choose l : ℤ) * ((i + j - 1).choose j : ℤ) else 0
+  rw [Finset.sum_congr rfl fun l _ => sum_range_ite_add_eq (a + l * (k - 1)) N B hNB _]
+  by_cases ha : a ≤ N
+  · let e : SmallPartsRemainder k N s ≃
+        {g : HuangWeak i (N - a) // ∀ t ∈ s.val, g.val t < k - 1} :=
+      { toFun := fun g => ⟨⟨g.val, by
+          have hg : a + (∑ t, g.val t) = N := g.prop.1
+          omega⟩, g.prop.2⟩
+        invFun := fun g => ⟨g.val.val, by
+          change a + (∑ t, g.val.val t) = N
+          rw [g.val.prop]
+          omega, g.prop⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }
+    rw [Nat.card_congr e, huangWeak_card_bounded, s.prop]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    by_cases hl : l * (k - 1) ≤ N - a
+    · rw [ite_eq_left hl, ite_eq_left (show a + l * (k - 1) ≤ N by omega), Nat.sub_sub]
+    · rw [ite_eq_right hl, ite_eq_right (show ¬a + l * (k - 1) ≤ N by omega)]
+  · let : IsEmpty (SmallPartsRemainder k N s) := ⟨fun g => by
+      have hg : a + (∑ t, g.val t) = N := g.prop.1
+      omega⟩
+    simp only [Nat.card_of_isEmpty, Nat.cast_zero]
+    exact (Finset.sum_eq_zero fun l _ => ite_eq_right (by omega)).symm
+
+private theorem smallPartsFiber_card {k m N B : ℕ} (hk : 1 ≤ k) (hNB : N ≤ B) (i : ℕ) :
+    (Nat.card (SmallPartsFiber k m N i) : ℤ) =
+      (i.choose m : ℤ) * ∑ j ∈ Finset.range (B + 1), ∑ l ∈ Finset.range (m + 1),
+        if i + (i - m) * (k - 1) + l * (k - 1) + j = N then
+          (-1 : ℤ) ^ l * (m.choose l : ℤ) * ((i + j - 1).choose j : ℤ)
+        else 0 := by
+  classical
+  let (s : MarkSet i m) : Finite (SmallPartsRemainder k N s) := by
+    let f (u : SmallPartsRemainder k N s) (t : Fin i) : Fin (N + 1) := ⟨u.val t, by
+      have ht : u.val t ≤ ∑ j, u.val j := Finset.single_le_sum (fun _ _ => Nat.zero_le _)
+        (Finset.mem_univ t)
+      have := u.prop.1
+      omega⟩
+    exact Finite.of_injective f fun u v h =>
+      Subtype.ext (funext fun t => congrArg Fin.val (congrFun h t))
+  rw [Nat.card_congr ((smallPartsTupleEquiv k m N i).symm.trans
+    (smallPartsRemainderEquiv hk m N i).symm), Nat.card_sigma, Nat.cast_sum]
+  simp_rw [smallPartsRemainder_card k N B hNB]
+  rw [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, Fintype.card_finset_len, Fintype.card_fin]
 
 end compositionOddMinusEven_huang_eq_sum
 
@@ -895,6 +1105,88 @@ public theorem compositionOddMinusEven_huang_eq_sum (k m n : ℕ) (hk : 1 ≤ k)
   rw [tableSigned k m n hk hn]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   exact colorCountToSum (k - 1) m n (i + (k + 1) * m + j * k) j i
+
+open compositionOddMinusEven_huang_eq_sum in
+/-- **Signed count of Huang's compositions, monomial form.** Let $k \ge 2$, $m \ge 0$ and
+$n \ge 1$. Among the compositions of $n + k - 1$ with exactly $m$ parts less than $k$ in which
+every part less than $k$ is preceded by a part at least $k$ and followed by a part that is either
+the last part or greater than $k$, let $b^{(m)}_{k,n}$ be the number with an odd number of parts
+minus the number with an even number of parts. Then $b^{(m)}_{k,n}$ is the sum of
+$(-1)^j \binom{i}{m} \binom{i+j-1}{j}$ over all $i, j \ge 0$ and all functions
+$g \colon \{1, \dots, m\} \to \{0, 1, \dots, k-2\}$ with
+$i + (k+1)m + jk + g(1) + \dots + g(m) = n$, where $\binom{-1}{0} = 1$.
+
+Grouping the functions $g$ by the partition $\lambda$ formed by their nonzero values gives the
+paper's form of the sum: over partitions $\lambda$ with at most $m$ parts, each at most $k-2$
+(written $\lambda \subseteq (k-2)^m$), of size $|\lambda| = n - i - (k+1)m - jk$, each weighted
+by $m_\lambda(1^m)$, the monomial symmetric function $m_\lambda$ in $m$ variables evaluated at
+$x_1 = \dots = x_m = 1$, which is the number of functions $g$ in the group.
+
+Source: Jia Huang, *Even and Odd Compositions with Restricted Parts*, Journal
+of Integer Sequences 27 (2024), Article 24.6.5, Theorem 16
+(`jis-2024-24.6.5-thm-16`). -/
+public theorem compositionOddMinusEven_huang_eq_sum_monomial (k m n : ℕ)
+    (hk : 2 ≤ k) (hn : 1 ≤ n) :
+    compositionOddMinusEven (n + k - 1)
+        (fun c => (c.blocks.filter fun a => a < k).length = m ∧
+          IsHuangSmallPartPlacement k c.blocks)
+      = ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1), ∑ g : Fin m → Fin (k - 1),
+          if i + (k + 1) * m + j * k + ∑ t, (g t : ℕ) = n then
+            (-1 : ℤ) ^ j * (i.choose m : ℤ) * ((i + j - 1).choose j : ℤ)
+          else 0 := by
+  classical
+  rw [tableSigned k m n (by omega) hn]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  rw [← Finset.sum_filter, Fintype.card_subtype, Finset.sum_const, nsmul_eq_mul, mul_comm]
+
+open compositionOddMinusEven_huang_eq_sum in
+/-- **Signed count of compositions with exactly $m$ parts less than $k$.** Let $k, n \ge 1$ and
+$m \ge 0$. Among the compositions of $n + k - 1$ with exactly $m$ parts less than $k$, the number
+with an odd number of parts minus the number with an even number of parts is the sum of
+$(-1)^{i+\ell+1} \binom{i+j-1}{j} \binom{i}{m} \binom{m}{\ell}$ over all $i, j, \ell \ge 0$ with
+$i + j + (k-1)(\ell + i - m - 1) = n$, where $\binom{-1}{0} = 1$.
+
+Only finitely many terms are nonzero: a nonzero term has $\ell \le m$ and
+$i, j \le n + (k-1)(m+1)$.
+
+Source: Jia Huang, *Even and Odd Compositions with Restricted Parts*, Journal
+of Integer Sequences 27 (2024), Article 24.6.5, Theorem 17
+(`jis-2024-24.6.5-thm-17`). -/
+public theorem compositionOddMinusEven_parts_lt_eq_sum (k m n : ℕ) (hk : 1 ≤ k)
+    (hn : 1 ≤ n) :
+    compositionOddMinusEven (n + k - 1) (fun c => (c.blocks.filter fun a => a < k).length = m)
+      = ∑ i ∈ Finset.range (n + k * (m + 1) + 1), ∑ j ∈ Finset.range (n + k * (m + 1) + 1),
+          ∑ l ∈ Finset.range (m + 1),
+            if (i : ℤ) + j + ((k : ℤ) - 1) * ((l : ℤ) + i - m - 1) = n then
+              (-1 : ℤ) ^ (i + l + 1) * ((i + j - 1).choose j : ℤ) * (i.choose m : ℤ) *
+                (m.choose l : ℤ)
+            else 0 := by
+  let N := n + k - 1
+  let B := n + k * (m + 1)
+  have hNB : N ≤ B := (Nat.sub_le ..).trans (Nat.add_le_add_left
+    (by simpa using Nat.mul_le_mul_left k (Nat.succ_le_succ (Nat.zero_le m))) n)
+  rw [compositionOddMinusEven_eq_sum_card_length hNB]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
+  change (-1 : ℤ) ^ (i + 1) * ↑(Nat.card (SmallPartsFiber k m N i)) = _
+  rw [smallPartsFiber_card hk hNB, ← mul_assoc, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  by_cases hm : m ≤ i
+  · have he : i + (i - m) * (k - 1) + l * (k - 1) + j = N ↔
+        (i : ℤ) + j + ((k : ℤ) - 1) * ((l : ℤ) + i - m - 1) = n := by
+      dsimp only [N]
+      rw [← Int.natCast_inj]
+      push_cast [Nat.cast_sub hk, Nat.cast_sub hm,
+        Nat.cast_sub (hn.trans (Nat.le_add_right n k))]
+      constructor <;> intro h <;> linear_combination h
+    by_cases h : i + (i - m) * (k - 1) + l * (k - 1) + j = N
+    · rw [ite_eq_left h, ite_eq_left (he.mp h), show i + l + 1 = i + 1 + l by omega,
+        pow_add (-1 : ℤ) (i + 1) l]
+      ac_rfl
+    · rw [ite_eq_right h, ite_eq_right (he.not.mp h), mul_zero]
+  · simp [Nat.choose_eq_zero_of_lt (Nat.lt_of_not_ge hm)]
 
 end
 
