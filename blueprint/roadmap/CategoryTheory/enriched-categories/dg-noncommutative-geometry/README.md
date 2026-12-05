@@ -27,3 +27,5 @@ The statements below develop dg noncommutative geometry.
 - [The proper DG Hochschild pairing](hochschild-mukai-pairing.md)
 
 - [Projective DG-module models](projective-dg-module-models/README.md)
+
+- [DG-category models and resolutions](dg-category-models/README.md)
