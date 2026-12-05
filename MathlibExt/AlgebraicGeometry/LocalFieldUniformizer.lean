@@ -21,7 +21,7 @@ embedding of every integral coefficient.
 
 @[expose] public noncomputable section
 
-namespace WantedExt.AlgebraicGeometry.RelativeFFCurves
+namespace MathlibExt.AlgebraicGeometry.LocalFieldUniformizer
 
 open MathlibExt.AlgebraicGeometry.LocalWittCoefficientFields
 open MathlibExt.AlgebraicGeometry.LocalCoefficientScalarFrames
@@ -36,4 +36,4 @@ def localFieldIntegers (p : ℕ) [Fact p.Prime] {E : MixedField p} (C : Coeffici
   let e := Localization.algEquiv (Submonoid.powers C.uniformizer) E.field
   exact ⟨e.toRingEquiv, e.commutes⟩
 
-end WantedExt.AlgebraicGeometry.RelativeFFCurves
+end MathlibExt.AlgebraicGeometry.LocalFieldUniformizer
