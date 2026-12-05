@@ -1,0 +1,11 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/ModelCategory/OriginalClosedPrefixSupport.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/OriginalClosedPrefixSupportClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19847",
+  "source_credit": "Original closed-prefix and selected-cell APIs.",
+  "validation": "Focused Lean 4.36 producer and importer; five standard-only axiom readbacks."
+}
