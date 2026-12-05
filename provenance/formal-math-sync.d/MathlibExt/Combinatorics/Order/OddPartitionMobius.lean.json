@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Order/OddPartitionMobius.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7f564824065ae81c50a6a9b04b2ec4e4ce1b5c5ee10861755fbc53b3cec36ef4", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change e444a71ce (Address Codex review: provenance block, drop stale Wanted claim). Later ATLAS change removes internal tracking references from the attribution notice. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "5f44e7b7af92d0d8bf7c2d65c40ae15727e8d4b04f18cc31053930d42206cb5c"}
+  ]
+}
