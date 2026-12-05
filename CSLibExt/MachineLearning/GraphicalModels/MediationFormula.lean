@@ -37,7 +37,8 @@ Mediation*, Psychological Methods 2014, R-389, cited as P14):
   P14 Corollary 1, eq. (14a), p. 17; `nie_eq_mediationFormulaNIE`: P01 Theorem 4, eqs.
   (25)-(26), PDF p. 8; P14 eq. (14b), p. 17. Both are proved under the counterfactual H1-H4
   hypotheses below, which dispense with the A-1 nondescendant premise of the published
-  statements; the `_of_notAffected` corollaries give the published hypothesis sets;
+  statements; the `_a1` corollaries use the published A-1 premise, and the `_of_notAffected`
+  corollaries the stronger parent-closed form of the premise;
 * `nde_eq_mediationFormula_unadjusted`, `nie_eq_mediationFormula_unadjusted` (`W = ∅`): P01
   eqs. (17) and (27), PDF pp. 7-8; P14 eqs. (16)-(17), p. 19 ("the mediation formula");
 * `MediationKite`: P14 §5, Fig. 10, pp. 27-28; C. Avin, I. Shpitser and J. Pearl,
@@ -214,12 +215,17 @@ section Identification
 
 variable [Fintype α] [DecidableEq α]
 
-/-- `P(E) = ∑_{v ∈ E} P(v)` for a weight `P` on full assignments. -/
+/-- The weighted sum `∑_{v ∈ E} P(v)` of a real weight `P` on full assignments over the event
+`E`, for arbitrary real weights. For nonnegative weights summing to `1` it is the probability
+`P(E)`. -/
 noncomputable def lawProb (P : (Fin n → α) → ℝ) (E : (Fin n → α) → Prop)
     [DecidablePred E] : ℝ :=
   ∑ v with E v, P v
 
-/-- `E(g(X_y) | E)` for a weight `P` on full assignments (`0` when `P(E) = 0`). -/
+/-- The weighted quotient `(∑_{v ∈ E} P(v) g(v y)) / lawProb P E` for a real weight `P` on full
+assignments, for arbitrary real weights (`0` when `lawProb P E = 0`). For nonnegative weights
+with `lawProb P E > 0` it is the conditional mean `E(g(X_y) | E)` under the law proportional to
+`P`. -/
 noncomputable def lawMean (P : (Fin n → α) → ℝ) (g : α → ℝ) (y : Fin n)
     (E : (Fin n → α) → Prop) [DecidablePred E] : ℝ :=
   (∑ v with E v, P v * g (v y)) / lawProb P E
@@ -815,9 +821,10 @@ private theorem med_aux_lawProb_doNode_W (M : FiniteSCM α n U)
   simp only [hW]
 
 /-- **P14, Theorem 1, eq. (13)** (experimental identification, P01 Theorem 1): with `W` inside
-a parent-closed set `S` avoiding `t` and `m` (A-1: no member of `W` is a descendant of the
-treatment or the mediator; the only place this assumption appears), the factors are
-interventional laws. -/
+a parent-closed set `S` avoiding `t` and `m` (`hS`, `htS`, `hmS`, `hWS`: no member of `W` is a
+descendant of the treatment or the mediator, a premise stronger than P14's A-1), and the
+cross-world condition `hcross` that `Y_{x'z}` is conditionally independent of `Z_{x*}` given `W`
+under the noise law for `x' ∈ {x, x*}` and every `z`, the factors are interventional laws. -/
 theorem nde_eq_doFormula (M : FiniteSCM α n U) (μ : (k : Fin n) → StdSimplex ℝ (U k))
     {t m : Fin n} (y : Fin n) (W : Finset (Fin n)) (g : α → ℝ) (x xstar : α)
     {S : Set (Fin n)} (hS : ∀ j ∈ S, ∀ i ∈ M.pa j, Fin.castLE j.2.le i ∈ S)
@@ -1132,9 +1139,9 @@ private theorem med_aux_outcome_expect_NDE_eq (M : FiniteSCM α n U)
     hXY hZY hCNe hDNe hHNe
   rw [mul_div_assoc, mul_div_assoc, hProb]
 
-/-- **The mediation formula** (P01, Theorem 2 with eq. (17); P14, Corollary 1, eq. (14a)) under
-the four no-confounding conditions H1-H4 and support positivity. Positivity (`hposW`, `hposZ`)
-is stated in neither source; the formula is false without it (module docstring). -/
+/-- **The mediation formula** (P01, Theorem 2 with eq. (17); P14, Corollary 1, eq. (14a)) for
+distinct nodes `t ≠ m`, under the four no-confounding conditions H1-H4 and support positivity.
+Positivity (`hposW`, `hposZ`) is stated in neither source. -/
 theorem nde_eq_mediationFormulaNDE (M : FiniteSCM α n U)
     (μ : (k : Fin n) → StdSimplex ℝ (U k)) {t m : Fin n} (htm : t ≠ m) (y : Fin n)
     (W : Finset (Fin n)) (g : α → ℝ) (x xstar : α)
@@ -1293,8 +1300,9 @@ theorem nde_eq_mediationFormulaNDE (M : FiniteSCM α n U)
       (hXY xstar hxstar_mem z) (hZY xstar hxstar_mem z) hCNe hDNe_xstar hHNe_xstar
     rw [hCE_x, hCE_xstar, hMed]
 
-/-- The NIE twin (P01, Theorem 4, eqs. (25)-(26); P14, eq. (14b)): H1 and H2 at `x*`, H3 at
-`x` and `x*`, the cross-world condition (25), and positivity in both directions. -/
+/-- The mediation formula for the natural indirect effect (P01, Theorem 4, eqs. (25)-(26); P14,
+eq. (14b)): for distinct nodes `t ≠ m`, H1 and H2 at `x*`, H3 at `x` and `x*`, the cross-world
+condition (25), and positivity in both directions. -/
 theorem nie_eq_mediationFormulaNIE (M : FiniteSCM α n U)
     (μ : (k : Fin n) → StdSimplex ℝ (U k)) {t m : Fin n} (htm : t ≠ m) (y : Fin n)
     (W : Finset (Fin n)) (g : α → ℝ) (x xstar : α)
@@ -2534,11 +2542,10 @@ theorem nie_eq_mediationFormula_unadjusted (M : FiniteSCM α n U)
   exact hEq
 
 /-- The mediation formula for the natural direct effect with the nondescendant premise in
-parent-closed form (`W ⊆ S` for a parent-closed `S` avoiding `t` and `m`): stronger than
-P14's A-1, which excludes only treatment descendants, and the form `nde_eq_doFormula`
-needs. Immediate from `nde_eq_mediationFormulaNDE`, whose counterfactual hypotheses do
-not need any nondescendant premise; `nde_eq_mediationFormulaNDE_a1` is the published
-(treatment-only) form. -/
+parent-closed form (`W ⊆ S` for a parent-closed `S` avoiding `t` and `m`), which is stronger than
+P14's A-1, since A-1 excludes only treatment descendants. It also assumes distinct nodes
+`t ≠ m`, the no-confounding conditions H1-H4 (`hXY`, `hZY`, `hXZ`, `hcross`) and support
+positivity (`hposW`, `hposZ`). -/
 theorem nde_eq_mediationFormulaNDE_of_notAffected (M : FiniteSCM α n U)
     (μ : (k : Fin n) → StdSimplex ℝ (U k)) {t m : Fin n} (htm : t ≠ m) (y : Fin n)
     (W : Finset (Fin n)) (g : α → ℝ) (x xstar : α)
@@ -2564,9 +2571,10 @@ theorem nde_eq_mediationFormulaNDE_of_notAffected (M : FiniteSCM α n U)
   exact nde_eq_mediationFormulaNDE M μ htm y W g x xstar hXY hZY hXZ hcross hposW hposZ
 
 /-- The mediation formula for the natural indirect effect with the nondescendant premise in
-the parent-closed (stronger than A-1) form of `nde_eq_mediationFormulaNDE_of_notAffected`.
-Immediate from `nie_eq_mediationFormulaNIE`; `nie_eq_mediationFormulaNIE_a1` is the
-published (treatment-only) form. -/
+parent-closed form (`W ⊆ S` for a parent-closed `S` avoiding `t` and `m`, stronger than P14's
+A-1), for distinct nodes `t ≠ m`, under H1 and H2 at `x*`, H3 at `x` and `x*`, the cross-world
+condition (25) (`hXY`, `hZY`, `hXZ`, `hcross`) and positivity in both directions (`hposW`,
+`hposZ`). -/
 theorem nie_eq_mediationFormulaNIE_of_notAffected (M : FiniteSCM α n U)
     (μ : (k : Fin n) → StdSimplex ℝ (U k)) {t m : Fin n} (htm : t ≠ m) (y : Fin n)
     (W : Finset (Fin n)) (g : α → ℝ) (x xstar : α)
@@ -2593,10 +2601,10 @@ theorem nie_eq_mediationFormulaNIE_of_notAffected (M : FiniteSCM α n U)
 
 /-- The mediation formula for the natural direct effect under P14's **A-1** as published:
 `W` is not affected by the treatment (for every `i ∈ W`, the value at `i` is the same
-under `do(t = a)` as factually, for every `a`), with no condition about the mediator.
-P01 Theorem 2, PDF p. 6; P14 Corollary 1, eq. (14a), p. 17. Immediate from
-`nde_eq_mediationFormulaNDE`, whose counterfactual hypotheses need no nondescendant
-premise at all. -/
+under `do(t = a)` as factually, for every `a`), with no condition about the mediator. It
+also assumes distinct nodes `t ≠ m`, the no-confounding conditions H1-H4 (`hXY`, `hZY`, `hXZ`,
+`hcross`) and support positivity (`hposW`, `hposZ`). P01 Theorem 2, PDF p. 6; P14 Corollary 1,
+eq. (14a), p. 17. -/
 theorem nde_eq_mediationFormulaNDE_a1 (M : FiniteSCM α n U)
     (μ : (k : Fin n) → StdSimplex ℝ (U k)) {t m : Fin n} (htm : t ≠ m) (y : Fin n)
     (W : Finset (Fin n)) (g : α → ℝ) (x xstar : α)
@@ -2621,8 +2629,10 @@ theorem nde_eq_mediationFormulaNDE_a1 (M : FiniteSCM α n U)
   exact nde_eq_mediationFormulaNDE M μ htm y W g x xstar hXY hZY hXZ hcross hposW hposZ
 
 /-- The mediation formula for the natural indirect effect under P14's **A-1** as published
-(`W` not affected by the treatment): P01 Theorem 4, eqs. (25)-(26), PDF p. 8; P14
-eq. (14b), p. 17. Immediate from `nie_eq_mediationFormulaNIE`. -/
+(`W` not affected by the treatment), for distinct nodes `t ≠ m`, under H1 and H2 at `x*`, H3
+at `x` and `x*`, the cross-world condition (25) (`hXY`, `hZY`, `hXZ`, `hcross`) and positivity
+in both directions (`hposW`, `hposZ`): P01 Theorem 4, eqs. (25)-(26), PDF p. 8; P14
+eq. (14b), p. 17. -/
 theorem nie_eq_mediationFormulaNIE_a1 (M : FiniteSCM α n U)
     (μ : (k : Fin n) → StdSimplex ℝ (U k)) {t m : Fin n} (htm : t ≠ m) (y : Fin n)
     (W : Finset (Fin n)) (g : α → ℝ) (x xstar : α)

@@ -31,6 +31,8 @@ public import Mathlib.Data.Fin.Tuple.NatAntidiagonal
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Nat.Choose.Basic
 public import MathlibExt.Combinatorics.HockeyStick
+public import MathlibExt.Combinatorics.HockeyStickCompositionSum
+public import MathlibExt.Combinatorics.HockeyStickLabeledLatticeWeight
 public import MathlibExt.Combinatorics.HockeyStickLatticeSequences
 public import MathlibExt.Combinatorics.HockeyStickTableauCardinality
 
@@ -115,28 +117,5 @@ theorem_wanted card_latticeSequences_mu_ge (r k n i : ℕ) (hi : i ≤ k) :
         (r : ℤ) * latticeOmega L (r * k + n + 1) ≤ latticeMu L (r * k + n + 1) ∧
           latticeOmega L (r * k + n + 1) = k - i).card =
       ((r + 1) * i + n).choose i
-
-/-- The total weight `∑ sgn(λ)` over the labeled lattice sequences `(λ, L)` of type `(k, n, r)`
-is `∑_{i=0}^k C((r + 1)i + n, i)`.
-
-Source: Molly Lynch and Michael Weselcouch, *A Generalized Hockey Stick Theorem*, Journal of
-Integer Sequences 28 (2025), Article 25.7.7, Theorem 12 (`jis-2025-25.7.7-thm-12`). -/
-theorem_wanted sum_sign_labeledLatticeSequences (k n r : ℕ) :
-    ∑ α ∈ hockeyCompositions k r,
-        ∑ _p ∈ labeledTableaux α r ×ˢ latticeSequences (r * k + n + 1 + α.length) (k - α.sum),
-          hockeyCompositionSign α =
-      ∑ i ∈ Finset.range (k + 1), (((r + 1) * i + n).choose i : ℤ)
-
-/-- The generalized hockey stick identity
-`∑_{i=0}^k C((r + 1)i + n, i) = ∑_{α ∈ 𝒞(k, r)} sgn(α) (∏_j C(r, α_j - 1))
-C((r + 1)k + n + 1 - |α| + ℓ(α), k - |α|)`.
-
-Source: Molly Lynch and Michael Weselcouch, *A Generalized Hockey Stick Theorem*, Journal of
-Integer Sequences 28 (2025), Article 25.7.7, Corollary 13 (`jis-2025-25.7.7-cor-13`). -/
-theorem_wanted sum_choose_succ_mul_add (k n r : ℕ) :
-    ∑ i ∈ Finset.range (k + 1), (((r + 1) * i + n).choose i : ℤ) =
-      ∑ α ∈ hockeyCompositions k r, hockeyCompositionSign α *
-        ((α.map fun a => r.choose (a - 1)).prod *
-          ((r + 1) * k + n + 1 - α.sum + α.length).choose (k - α.sum) : ℕ)
 
 end MetaMathlibExt

@@ -1,0 +1,16 @@
+# Residues
+
+## Linearity and basic values
+
+- [The residue is additive](residue-add.md)
+- [The residue of a difference](residue-sub.md)
+- [The residue is homogeneous](residue-smul.md)
+- [Residue const mul](residue-const-mul.md)
+- [Residue eq zero of eventually differentiable At](residue-eq-zero-of-eventually-differenti.md)
+- [Translation invariance of the residue](residue-comp-add-const.md)
+- [Residue sub inv](residue-sub-inv.md)
+
+## Change of variables
+
+- [The residue does not depend on the holomorphic coordinate](residue-comp-mul-deriv.md)
+- [Invariance of the residue under an analytic coordinate change](residue-comp-mul-deriv-of-analytic-at.md)
