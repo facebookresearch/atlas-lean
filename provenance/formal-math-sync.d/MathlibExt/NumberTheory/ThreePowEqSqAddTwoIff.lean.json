@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ThreePowEqSqAddTwoIff.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4291a19f078ec096eb93ff2d2623a061ac516b4e880f72e08cc9e42c67f51877", "rationale": "Moved three_pow_eq_sq_add_two_iff from WantedExt/NumberTheory/PrimePairExponentialDiophantineWanted.lean when the wanted statement was proved; same name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/PrimePairExponentialDiophantineWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Make the principal ideal domain import public so the proved theorem elaborates with the same power instance as the wanted statement. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
