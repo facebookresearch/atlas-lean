@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Ecology.ThreeStrategyMoran
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -19,13 +20,16 @@ import Mathlib.Tactic.NormNum
   `w = 1` give constant fitnesses for every `N ≥ 2` (so the constant-fitness hypothesis of
   `fixationProb_coupling_bounds` is satisfiable), and positive pay-offs give positive fitnesses.
 * The constant-fitness bound `3 / 5 ≤ α` at the state `(1, 1)` of a population of two with
-  fitnesses `3 > 2 > 1`.
+  fitnesses `3 > 2 > 1`, from `fixationProb_bounds_const` and from the stating theorem
+  `fixationProb_coupling_bounds` for the pay-off rows `3, 2, 1` and `w = 1`.
+* The stating theorem's comparison-chain clauses for that pay-off model: the comparison chains
+  have no steps from the endpoints, and `π^low ≤ α ≤ π^up`.
 * The monomorphic state of type A fixes A, and A never fixes once it is absent.
 -/
 
 namespace DomainsTest.Biology.Ecology.ThreeStrategyMoran
 
-open Domains.Biology.Ecology.ThreeStrategyMoran
+open Domains.Biology.Ecology.ThreeStrategyMoran MathlibExt.Probability
 
 -- At the state `(1, 1)` of a population of two with fitnesses `2, 1, 1`, A grows with
 -- probability `(1 · 2 / 3) (1 / 2) = 1 / 3`.
@@ -64,6 +68,50 @@ example : (3 : ℝ) / 5 ≤ fixationProb (constFitness ![3, 2, 1]) 2 0 ⟨![1, 1
     (by norm_num) (N := 2) (by norm_num) ⟨![1, 1, 0], by decide⟩).1.1
   norm_num at h
   exact h
+
+-- The pay-off model with constant rows `3, 2, 1` and `w = 1`.
+private theorem const_rows_pos :
+    ∀ k l : Fin 3, 0 < (fun k (_ : Fin 3) => (![3, 2, 1] : Fin 3 → ℝ) k) k l := by
+  intro k l; fin_cases k <;> norm_num
+
+private theorem const_rows_two (c : Fin 3 → ℝ) (x : State 2) (k : Fin 3) :
+    payoffFitness (fun k _ => c k) 1 2 k x = c k := by
+  have hsum : ∑ l, ((x.1 l : ℝ) - if l = k then 1 else 0) = 2 - 1 := by
+    rw [Finset.sum_sub_distrib, ← Nat.cast_sum, x.2]
+    simp
+  simp only [payoffFitness, ← Finset.mul_sum, hsum]
+  norm_num
+
+-- The stating theorem applied to the pay-off rows `3, 2, 1` with `w = 1`, where the fitnesses
+-- are the constants `3 > 2 > 1`: A fixes from `(1, 1)` with probability at least `3 / 5`.
+example : (3 : ℝ) / 5 ≤
+    fixationProb (payoffFitness (fun k _ => (![3, 2, 1] : Fin 3 → ℝ) k) 1 2) 2 0
+      ⟨![1, 1, 0], by decide⟩ := by
+  have h := ((fixationProb_coupling_bounds const_rows_pos (w := 1) (by norm_num) le_rfl).2.2 3 2 1
+    (by norm_num) (by norm_num) (by norm_num)).1 2 (by norm_num)
+    (fun x => ⟨const_rows_two _ x 0, const_rows_two _ x 1, const_rows_two _ x 2⟩)
+    ⟨![1, 1, 0], by decide⟩
+  have h1 := h.1.1
+  norm_num at h1
+  exact h1
+
+-- The stating theorem's comparison-chain clauses for the same model: the lower comparison chain
+-- has no up-step from `0`, and `π^low ≤ α ≤ π^up` at every state.
+example : lowUp (payoffFitness (fun k _ => (![3, 2, 1] : Fin 3 → ℝ) k) 1 2) 2 0 0 = 0 :=
+  (((fixationProb_coupling_bounds const_rows_pos (w := 1) (by norm_num) le_rfl).2.1 2
+    (by norm_num) 0).2.2.1 0 (Or.inl rfl)).1
+
+example (x : State 2) :
+    BirthDeathChain.fixationProb
+        (lowUp (payoffFitness (fun k _ => (![3, 2, 1] : Fin 3 → ℝ) k) 1 2) 2 0)
+        (lowDown (payoffFitness (fun k _ => (![3, 2, 1] : Fin 3 → ℝ) k) 1 2) 2 0) 2 (x.1 0) ≤
+      fixationProb (payoffFitness (fun k _ => (![3, 2, 1] : Fin 3 → ℝ) k) 1 2) 2 0 x ∧
+    fixationProb (payoffFitness (fun k _ => (![3, 2, 1] : Fin 3 → ℝ) k) 1 2) 2 0 x ≤
+      BirthDeathChain.fixationProb
+        (highUp (payoffFitness (fun k _ => (![3, 2, 1] : Fin 3 → ℝ) k) 1 2) 2 0)
+        (highDown (payoffFitness (fun k _ => (![3, 2, 1] : Fin 3 → ℝ) k) 1 2) 2 0) 2 (x.1 0) :=
+  ((fixationProb_coupling_bounds const_rows_pos (w := 1) (by norm_num) le_rfl).2.1 2
+    (by norm_num) 0).2.2.2.1 x
 
 -- The monomorphic state of type A fixes A, and A never fixes from a state without A.
 example : fixationProb (constFitness ![3, 2, 1]) 2 0 (vertex 2 0) = 1 :=
