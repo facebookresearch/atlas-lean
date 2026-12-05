@@ -8,7 +8,7 @@ $$
 
 ## Why use a set?
 
-An episode belongs once even when two labels normalize to the same concept or several paths lead to the root. A direct annotation also counts for its own concept. The count describes recorded evidence, not all disease present in the population. Removing a positive annotation can only remove witnesses: if $J'\subseteq J$, then $S_{J'}(c)\subseteq S_J(c)$. This bound presumes that the remaining annotations, concept meanings, hierarchy and eligible episodes are unchanged.
+An episode belongs once even when two labels normalize to the same concept or several paths lead to the root. A direct annotation also counts for its own concept. The count describes recorded evidence, not all disease present in the population. **Derived count bound.** Removing a positive annotation can only remove witnesses: if $J'\subseteq J$, then $S_{J'}(c)\subseteq S_J(c)$. This bound presumes that the remaining annotations, concept meanings, hierarchy and eligible episodes are unchanged.
 
 ## Work it out
 
