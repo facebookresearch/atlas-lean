@@ -27,6 +27,12 @@ The [revelation principle](revelation-principle/README.md) reduces the design pr
 - [Standard scoring rules](standard-scoring-rules/README.md)
 - [Truthful scheduling and budgets](truthful-scheduling-and-budgets/README.md)
 
+## Study simple versus optimal mechanisms
+
+- **[Graduate course: simple versus optimal mechanisms](https://github.com/facebookresearch/atlas-lean/blob/39b2cb182adcf1c5f253e84d84aeba3eea208fdd/docs/teaching/simple-versus-optimal-mechanisms/README.md).** Fifteen lessons on selling one item to bidders with independent values: how much revenue anonymous pricing, sequential posted pricing and the second-price auction with an anonymous reserve can lose against the optimal auction. Start with [Myerson's lemma](myerson-s-lemma-and-revenue-equivalence/README.md) and [optimal auctions and virtual valuations](optimal-auctions-and-virtual-valuations/README.md); the [Bulow–Klemperer theorem](single-parameter-auctions/bulow-klemperer-theorem.md) compares a known prior with one more bidder, and the last lesson takes up the open question of [triangular extremality](triangular-extremality-for-optimal-auction-vs-anonymous-reserve.md).
+
+These are teaching links. Only the prerequisites in each page's dependency sections determine the mathematical graph.
+
 ## Related topics
 
 - [Noncooperative games](../noncooperative-games/README.md): Nash equilibrium and its existence ([Nash's theorem](../noncooperative-games/nash-s-theorem/README.md)), the solution concept that mechanisms are designed to induce.
@@ -39,6 +45,7 @@ The [revelation principle](revelation-principle/README.md) reduces the design pr
 
 - [Menu-size complexity of revenue approximation](menu-size-complexity-of-revenue-approximation.md)
 - [Optimal prophet-secretary ratio](optimal-prophet-secretary-ratio.md)
+- [Triangular extremality for the optimal auction versus the anonymous reserve](triangular-extremality-for-optimal-auction-vs-anonymous-reserve.md)
 
 - [Computing Clarke payments with two outcomes](computing-clarke-payments-with-two-outcomes/README.md)
 
