@@ -39,19 +39,11 @@ and $e^x$ is the
 - *The action sets.* They are deterministic here (they may differ between rounds); the source also lets them be random,
   as for contextual bandits.
 - *Pseudo-regret.* The source defines the random (pseudo-)regret
-  $\hat R_n = \sum_{t=1}^n \max_{a \in \mathcal{A}_t} \langle \theta^*, a - A_t \rangle$ (Section 19.2, p. 240), which
-  the [regret bound of LinUCB](regret-of-linucb-on-the-confidence-event.md) bounds.
+  $\hat R_n = \sum_{t=1}^n \max_{a \in \mathcal{A}_t} \langle \theta^*, a - A_t \rangle$ (Section 19.2, p. 240). The
+  [regret bound of LinUCB](regret-of-linucb-on-the-confidence-event.md) bounds this sum with the supremum over
+  $\mathcal{A}_t$ in place of the maximum.
 - *Finitely many arms.* "If $(e_i)_i$ are the unit vectors and $\mathcal{A}_t = \{e_1, \dots, e_d\}$, then the
   resulting stochastic linear bandit problem reduces to the finite-armed setting" (Section 19.2, p. 240).
-
-## Depends on
-
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
-- [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
-- [Measurable function](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 
 ## Sources
 
