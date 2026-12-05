@@ -16,7 +16,7 @@ where $B_i^{\mathrm{in}}$ is the rate at which individuals are born into class $
 
 ## Depends on
 
-- [Fisher's fundamental theorem of natural selection](../../natural-selection-fisher-s-theorem-and-the-price/mean-fitness-select-sub.md)
+- [Fisher's fundamental theorem of natural selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/mean-fitness-select-sub.md)
 
 ## Proof depends on
 

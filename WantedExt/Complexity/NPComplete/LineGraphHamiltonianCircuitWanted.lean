@@ -20,6 +20,7 @@ Mathematics 164 (1997), 87-147, doi:10.1016/S0012-365X(96)00045-3.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.LineGraphHamiltonianCircuitDefs
 
@@ -56,19 +57,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **HAMILTONIAN CIRCUIT on line graphs is NP-complete.** Source: Garey and Johnson (1979),
-[GT37]; Bertossi (1981). -/
-public theorem_wanted lineGraphHamiltonianCircuit_npComplete :
-    lineGraphHamiltonianCircuitDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L lineGraphHamiltonianCircuitDec
+/-- **HAMILTONIAN CIRCUIT on line graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted lineGraphHamiltonianCircuit_mem_NP :
+    lineGraphHamiltonianCircuitDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on line graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Bertossi (1981). -/
+public theorem_wanted satDec_polyManyOneRed_lineGraphHamiltonianCircuit :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec lineGraphHamiltonianCircuitDec
 
 end MetaMathlibExt.Complexity.NPComplete.LineGraphHamiltonianCircuit

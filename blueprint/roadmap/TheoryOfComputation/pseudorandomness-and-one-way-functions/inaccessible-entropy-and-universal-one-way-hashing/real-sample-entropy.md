@@ -1,14 +1,12 @@
 # Real sample entropy of a function
 
-Let $F : \alpha \to \beta$ be a function on a finite set $\alpha$ with the uniform distribution. The *real sample entropy* of $x \in \alpha$ is
+Let $F : \alpha \to \beta$ be a function on a finite set $\alpha$. The *real sample entropy* of $x \in \alpha$ is
 
 $$H_F(x) = \log_2 \bigl|F^{-1}(F(x))\bigr|.$$
 
-Its expectation over uniform $X \leftarrow \alpha$ equals the conditional Shannon entropy $H(X \mid F(X))$.
+## Remarks
 
-## Depends on
-
-- [Conditional entropy of a finite joint law](../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/finite-conditional-entropy.md)
+The sources take $\alpha = \{0,1\}^n$ and consider $H_F(x)$ for $x$ drawn uniformly from $\alpha$. Its expectation over uniform $X \leftarrow \alpha$ equals the conditional Shannon entropy $H(X \mid F(X))$.
 
 ## Sources
 
