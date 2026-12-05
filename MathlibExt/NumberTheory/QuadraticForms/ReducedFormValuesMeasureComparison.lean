@@ -84,8 +84,9 @@ on `[√d/2, ∞)`. Then for every `x ≥ 0`
 $$\int_0^x \mu((0, t]) \, dt \le \int_0^x \mu'((0, t]) \, dt.$$
 
 Here `n ≥ 1` is written `k + 1` for `k : ℕ`, the integrals are lower Lebesgue integrals over
-`Ioc 0 x`, and `μ((0, t])` is `μ([0, t])`, as `q > 0`. The left side is
-`∑_{n ≥ 1} ∑_m (x - q(m, n))_+` and the right side `π (x² - d/4)_+/(2√d)`. For `Re s > 1` the
+`Ioc 0 x`, and `μ((0, t])` is `μ([0, t])`, as `q > 0`. The proof evaluates the left side as
+`∑_{n ≥ 1} ∑_m (x - q(m, n))_+` and the right side as `π (x² - d/4)_+/(2√d)`; these evaluations are
+not part of this statement. For `Re s > 1` the
 transforms are `μ̂(s) = ∑ q(m, n)^{-s}` and `μ̂'(s) = (π/2) (s/(s - 1)) (√d/2)^{-s}`; they are not
 part of this statement.
 
