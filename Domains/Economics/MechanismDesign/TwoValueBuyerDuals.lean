@@ -18,11 +18,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Optimal dual characterization for the two-value buyer LP
 
-For one buyer whose value is `1` (low) or `3` (high) with equal prior `(1 / 2, 1 / 2)` and
-outside option `0`, the optimal revenue is `3 / 2`, attained by posting price `3`. This file
+For one buyer with equally likely values `1` and `3` and outside option `0`, price `3` earns
+`3 / 2`, the maximum over all truthful, individually rational probability menus. This file
 characterizes **all** real optimal dual vectors for two exact finite LP formulations of this
-instance, without overstating the one-dimensional dual segment to unreduced certificate arrays
-that contain extra zero or paired normalization rows:
+instance, without conflating the reduced 1D dual segment with unreduced certificate arrays that
+carry paired normalization rows or identically-zero rows:
 
 1. **The 8-row displayed LP** with columns `(z_Ls, z_Lk, z_Hs, z_Hk, t_L⁺, t_L⁻, t_H⁺, t_H⁻)` and
    rows `N⁺(L), N⁻(L), N⁺(H), N⁻(H), IR(L), IR(H), IC(H→L), IC(L→H)`. Because `N⁻ = -N⁺`, dual
@@ -32,17 +32,33 @@ that contain extra zero or paired normalization rows:
    `y 5 = 1 / 2 - y 6`, and `y 7 = 0` (`isDisplayOptimalDual_iff`). Under the zero-negative-row
    choice `y 1 = 0` and `y 3 = 0`, the optimal duals form the exact line segment
    `displayDualAt s` for `s ∈ [1 / 4, 1 / 2]` (`isDisplayOptimalDual_zeroNegNorm_iff`).
-2. **The compiled `SingleBuyerLP` formulation** (`values = ![1, 3]`, `prior = ![1 / 2, 1 / 2]`),
-   whose 8 rows include two identically zero diagonal incentive rows `IC(L→L)` and `IC(H→H)`.
-   Every real optimal dual has `upper(L) = 0`, `upper(H) = 3 / 2`, `IC(H→L) = s ∈ [1 / 4, 1 / 2]`,
-   `IR(L) = 1 / 2 + s`, `IR(H) = 1 / 2 - s`, `IC(L→H) = 0`, and arbitrary nonnegative multipliers
-   on `IC(L→L)` and `IC(H→H)` (`isSingleBuyerOptimalDual_iff`). Setting those two zero rows to
-   `0` yields the exact segment `dualAtR s` for `s ∈ [1 / 4, 1 / 2]`
-   (`isSingleBuyerOptimalDual_zeroDiag_iff`).
+2. **The canonical compiled `FiniteSynthesisLP` formulation** (`TwoValueBuyerCertificate`:
+   `Fin 1` agent, types `T1 = fun _ => Fin 2`, outcomes `Fin 2` with `0 = keep` and `1 = sell`,
+   `dsicReq = ⟨true, true, false, false⟩`, enumerated by `eR` and `eC` via `FinEnum.equiv`).
+   Its 8 columns are an exact permutation `colPerm` of the displayed columns preserving objective
+   coefficients and signs. Its 20 rows split via `activeRow : Fin 8 ↪ Row T1 (Fin 2)` and
+   `activeRowIdx : Row T1 (Fin 2) → Option (Fin 8)` into:
+   - the 8 active rows matching `displayMatrix` and `displayRhs` entry-for-entry, and
+   - 12 identically-zero rows (`rowCoeff = 0`, `rhs = 0`): the 2 diagonal DSIC rows `IC(L→L)` and
+     `IC(H→H)`, the 4 always-allowed forbidden-outcome rows, the 4 disabled BIC rows, and the 2
+     disabled interim-IR rows.
+
+   Restriction `restrictCanonical` and zero-extension `extendToCanonical` prove that a real vector
+   `y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ` is an optimal dual of the canonical compiled LP
+   if and only if `restrictCanonical y` is an optimal dual of the 8-row displayed LP and every
+   inactive zero-row multiplier is nonnegative (`isCanonicalOptimalDual_iff_display`,
+   `isCanonicalOptimalDual_iff`, `isCanonicalOptimalDual_iff_decomp`). Setting both negative
+   normalization rows and all 12 inactive zero rows to `0` recovers the exact 1D segment
+   `canonicalDualAt s` for `s ∈ [1 / 4, 1 / 2]` (`isCanonicalOptimalDual_canonical_iff`).
+   Moreover, because the canonical model retains keep columns (`z_Lk`, `z_Hk`), any negative net
+   upper-normalization weight (`U_L < 0`) violates the keep-column inequality directly, not just
+   nonnegativity (`canonical_neg_upper_fails_keep`).
 
 For both formulations, the exact rational checker accepts `displayDualAtQ s` (respectively
-`dualAtQ s`) at gap `0` if and only if `1 / 4 ≤ s ∧ s ≤ 1 / 2`. At `s = 1 / 2`, `dualAtQ (1 / 2)`
-equals `TwoValueBuyerCertificate.dualThree` (zero weight on `IR(H)`).
+`canonicalDualAtQ s`) at gap `0` if and only if `1 / 4 ≤ s ∧ s ≤ 1 / 2`, at `s = 1 / 2` the
+canonical dual equals `TwoValueBuyerCertificate.dualThree`, and every accepted `canonicalDualAtQ s`
+certifies price `3` against all real rules feasible for `dsicReq`, hence against every individually
+rational, incentive-compatible `Screening.Menu` with sale probabilities in `[0, 1]`.
 
 ## Main results
 
@@ -54,15 +70,22 @@ equals `TwoValueBuyerCertificate.dualThree` (zero weight on `IR(H)`).
   when `N⁻(L)` and `N⁻(H)` carry weight `0`.
 * `TwoValueBuyerDuals.display_checks_dualAtQ_iff`: exact rational checker characterization across
   all `s : ℚ` for the 8-row displayed LP.
-* `TwoValueBuyerDuals.isSingleBuyerOptimalDual_iff`: complete real characterization for the
-  compiled `SingleBuyerLP` two-value instance, explicitly retaining the free nonnegative diagonal
-  `0 ≤ 0` multipliers.
-* `TwoValueBuyerDuals.isSingleBuyerOptimalDual_zeroDiag_iff`: exact `[1 / 4, 1 / 2]` segment
-  when the two diagonal zero rows carry weight `0`.
-* `TwoValueBuyerDuals.checks_dualAtQ_iff`: exact rational checker characterization across all
-  `s : ℚ` for `SingleBuyerLP.checks`.
-* `TwoValueBuyerDuals.projectDisplay_isSingleBuyerOptimalDual`: projection from optimal duals of
-  the 8-row displayed LP to zero-diagonal optimal duals of `SingleBuyerLP`.
+* `TwoValueBuyerDuals.rowCoeff_activeRow`, `TwoValueBuyerDuals.rowCoeff_of_inactive`: structural
+  identification of the canonical `FiniteSynthesisLP` matrix as the permuted 8 active displayed
+  rows plus 12 identically-zero rows.
+* `TwoValueBuyerDuals.isCanonicalOptimalDual_iff_display`,
+  `TwoValueBuyerDuals.isCanonicalOptimalDual_iff`,
+  `TwoValueBuyerDuals.isCanonicalOptimalDual_iff_decomp`: complete real optimal-dual
+  characterizations for the canonical 20-row `FiniteSynthesisLP` program, retaining paired
+  normalization shifts and all 12 free nonnegative zero-row multipliers.
+* `TwoValueBuyerDuals.isCanonicalOptimalDual_canonical_iff`: exact `[1 / 4, 1 / 2]` segment
+  when `N⁻(L)`, `N⁻(H)`, and all 12 inactive zero rows carry weight `0`.
+* `TwoValueBuyerDuals.canonical_checks_dualAtQ_iff`: exact rational checker characterization across
+  all `s : ℚ` for `TwoValueBuyerCertificate.checks prior primalThree`.
+* `TwoValueBuyerDuals.canonical_neg_upper_fails_keep`: a negative net upper-normalization weight
+  violates the keep-column dual inequality in the canonical full-simplex LP.
+* `TwoValueBuyerDuals.canonical_optimalRule_of_dualAtQ`: real mechanism optimality of posted
+  price `3` certified by `canonicalDualAtQ s` for any `s ∈ [1 / 4, 1 / 2]`.
 -/
 
 @[expose] public section
@@ -71,7 +94,7 @@ namespace MathlibExt.Economics.TwoValueBuyerDuals
 
 open MathlibExt.Analysis.Convex
 open MathlibExt.Economics.TwoValueBuyerCertificate
-open MathlibExt.GameTheory.MechanismDesign.SingleBuyerLP
+open MathlibExt.GameTheory.MechanismDesign.FiniteSynthesisLP
 
 private theorem forall_fin_eight {P : Fin 8 → Prop} :
     (∀ i, P i) ↔ P 0 ∧ P 1 ∧ P 2 ∧ P 3 ∧ P 4 ∧ P 5 ∧ P 6 ∧ P 7 := by
@@ -79,14 +102,6 @@ private theorem forall_fin_eight {P : Fin 8 → Prop} :
   · intro h
     exact ⟨h 0, h 1, h 2, h 3, h 4, h 5, h 6, h 7⟩
   · rintro ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ i
-    fin_cases i <;> assumption
-
-private theorem forall_fin_three {P : Fin 3 → Prop} :
-    (∀ i, P i) ↔ P 0 ∧ P 1 ∧ P 2 := by
-  constructor
-  · intro h
-    exact ⟨h 0, h 1, h 2⟩
-  · rintro ⟨h0, h1, h2⟩ i
     fin_cases i <;> assumption
 
 /-! ### Part 1: The 8-row displayed LP -/
@@ -368,230 +383,538 @@ theorem display_checks_dualAtQ_iff (s : ℚ) :
     exact ⟨displayPrimalThree_feasible.1, displayPrimalThree_feasible.2, hyQ, hAtyQ,
       by rw [hvQ, hprObj]; norm_num, by rw [hvQ, hprObj]; norm_num⟩
 
-/-! ### Part 2: The compiled `SingleBuyerLP` two-value instance -/
+/-! ### Part 2: Canonical `FiniteSynthesisLP` two-type DSIC/ex-post IR program -/
 
-/-- Real dual vector in `SingleBuyerLP`'s 8-row encoding, parameterized by `s = y(IC(H→L))`,
-with zero weights on `upper(L)`, `IC(L→H)`, and both identically zero diagonal rows `IC(L→L)`
-and `IC(H→H)`. -/
-noncomputable def dualAtR (s : ℝ) : Fin (numRows 2) → ℝ :=
-  fun r => match (rowEquiv 2).symm r with
-    | .inl 0 => 0
-    | .inl 1 => 3 / 2
-    | .inr (.inl 0) => 1 / 2 + s
-    | .inr (.inl 1) => 1 / 2 - s
-    | .inr (.inr (1, 0)) => s
-    | .inr (.inr _) => 0
+/-- The low-type report profile (`0`). -/
+def rL : Profile T1 := fun _ => 0
 
-/-- Rational dual vector in `SingleBuyerLP`'s 8-row encoding parameterized by `s = y(IC(H→L))`. -/
-def dualAtQ (s : ℚ) : Fin (numRows 2) → ℚ :=
-  dualQ ![0, 3 / 2] ![1 / 2 + s, 1 / 2 - s] ![![0, 0], ![s, 0]]
+/-- The high-type report profile (`1`). -/
+def rH : Profile T1 := fun _ => 1
 
-/-- At the upper endpoint `s = 1 / 2`, `dualAtQ` is `TwoValueBuyerCertificate.dualThree`. -/
-theorem dualAtQ_half : dualAtQ (1 / 2) = dualThree := by
-  funext r
-  rw [← (rowEquiv 2).apply_symm_apply r]
-  rcases (rowEquiv 2).symm r with j | i | ⟨i, j⟩
-  · fin_cases j <;> norm_num [dualAtQ, dualThree, dualQ]
-  · fin_cases i <;> norm_num [dualAtQ, dualThree, dualQ]
-  · fin_cases i <;> fin_cases j <;> norm_num [dualAtQ, dualThree, dualQ]
+private theorem profile_eq_rL_or_rH (r : Profile T1) : r = rL ∨ r = rH := by
+  have h : r 0 = 0 ∨ r 0 = 1 := by
+    rcases Fin.eq_zero_or_eq_succ (r 0) with h0 | ⟨k, hk⟩
+    · exact Or.inl h0
+    · fin_cases k
+      exact Or.inr hk
+  rcases h with h | h
+  · left; funext i; fin_cases i; exact h
+  · right; funext i; fin_cases i; exact h
 
-/-- Casting `dualAtQ s` to `ℝ` gives `dualAtR (s : ℝ)`. -/
-theorem cast_dualAtQ (s : ℚ) :
-    (fun r => (dualAtQ s r : ℝ)) = dualAtR (s : ℝ) := by
-  funext r
-  rw [← (rowEquiv 2).apply_symm_apply r]
-  rcases (rowEquiv 2).symm r with j | i | ⟨i, j⟩
-  · fin_cases j <;> simp [dualAtQ, dualAtR, dualQ]
-  · fin_cases i <;> simp [dualAtQ, dualAtR, dualQ]
-  · fin_cases i <;> fin_cases j <;> simp [dualAtQ, dualAtR, dualQ]
+/-- Enumerated constraint matrix of the canonical equal-prior two-value buyer LP. -/
+def buyerFinMatrix :
+    Matrix (Fin (FinEnum.card (Row T1 (Fin 2)))) (Fin (FinEnum.card (Col T1 (Fin 2)))) ℚ :=
+  finMatrix dsicReq (buyerInstance prior) eR eC
 
-/-- Dual feasibility for the real cast of `SingleBuyerLP` at `values = ![1, 3]` and
-`prior = ![1 / 2, 1 / 2]`. -/
-def IsSingleBuyerDualFeasible (y : Fin (numRows 2) → ℝ) : Prop :=
+/-- Enumerated right-hand side of the canonical equal-prior two-value buyer LP. -/
+def buyerFinRhs : Fin (FinEnum.card (Row T1 (Fin 2))) → ℚ :=
+  finRhs dsicReq (buyerInstance prior) eR
+
+/-- Enumerated objective of the canonical equal-prior two-value buyer LP. -/
+def buyerFinObj : Fin (FinEnum.card (Col T1 (Fin 2))) → ℚ :=
+  finObjective (buyerInstance prior) eC
+
+/-! #### Explicit column bijection and active-row embedding into `FiniteSynthesisLP` -/
+
+/-- Column bijection from the displayed ordering
+`(z_Ls, z_Lk, z_Hs, z_Hk, t_L⁺, t_L⁻, t_H⁺, t_H⁻)` to canonical `Col T1 (Fin 2)`. -/
+def colPerm : Fin 8 ≃ Col T1 (Fin 2) where
+  toFun
+    | 0 => .inl (rL, 1)
+    | 1 => .inl (rL, 0)
+    | 2 => .inl (rH, 1)
+    | 3 => .inl (rH, 0)
+    | 4 => .inr (.inl (rL, 0))
+    | 5 => .inr (.inr (rL, 0))
+    | 6 => .inr (.inl (rH, 0))
+    | 7 => .inr (.inr (rH, 0))
+  invFun
+    | .inl (r, o) =>
+        if r 0 = 0 then (if o = 1 then 0 else 1) else (if o = 1 then 2 else 3)
+    | .inr (.inl (r, _)) => if r 0 = 0 then 4 else 6
+    | .inr (.inr (r, _)) => if r 0 = 0 then 5 else 7
+  left_inv c := by fin_cases c <;> decide
+  right_inv col := by
+    rcases col with ⟨r, o⟩ | ⟨r, i⟩ | ⟨r, i⟩
+    · rcases profile_eq_rL_or_rH r with rfl | rfl <;> fin_cases o <;> rfl
+    · rcases profile_eq_rL_or_rH r with rfl | rfl <;> fin_cases i <;> rfl
+    · rcases profile_eq_rL_or_rH r with rfl | rfl <;> fin_cases i <;> rfl
+
+/-- Embedding of the 8 active displayed rows
+`N⁺(L), N⁻(L), N⁺(H), N⁻(H), IR(L), IR(H), IC(H→L), IC(L→H)` into canonical `Row T1 (Fin 2)`. -/
+def activeRowFun : Fin 8 → Row T1 (Fin 2)
+  | 0 => .inl rL
+  | 1 => .inr (.inl rL)
+  | 2 => .inl rH
+  | 3 => .inr (.inl rH)
+  | 4 => .inr (.inr (.inr (.inr (.inl (0, rL)))))
+  | 5 => .inr (.inr (.inr (.inr (.inl (0, rH)))))
+  | 6 => .inr (.inr (.inr (.inl ⟨0, rH, 0⟩)))
+  | 7 => .inr (.inr (.inr (.inl ⟨0, rL, 1⟩)))
+
+/-- Partial inverse identifying the 8 active rows of `Row T1 (Fin 2)` and mapping all 12
+identically-zero rows (2 diagonal DSIC, 4 always-allowed forbidden-outcome, 4 disabled BIC, 2
+disabled interim-IR) to `none`. -/
+def activeRowIdx : Row T1 (Fin 2) → Option (Fin 8)
+  | .inl r => some (if r 0 = 0 then 0 else 2)
+  | .inr (.inl r) => some (if r 0 = 0 then 1 else 3)
+  | .inr (.inr (.inl _)) => none
+  | .inr (.inr (.inr (.inl ⟨_, r, θ'⟩))) =>
+      if r 0 = 1 ∧ θ' = 0 then some 6
+      else if r 0 = 0 ∧ θ' = 1 then some 7
+      else none
+  | .inr (.inr (.inr (.inr (.inl (_, r))))) => some (if r 0 = 0 then 4 else 5)
+  | .inr (.inr (.inr (.inr (.inr (.inl _))))) => none
+  | .inr (.inr (.inr (.inr (.inr (.inr _))))) => none
+
+/-- `activeRowIdx` is a left inverse to `activeRowFun`. -/
+@[simp] theorem activeRowIdx_activeRowFun (i : Fin 8) :
+    activeRowIdx (activeRowFun i) = some i := by
+  fin_cases i <;> decide
+
+/-- `activeRowFun` as an injection `Fin 8 ↪ Row T1 (Fin 2)`. -/
+def activeRow : Fin 8 ↪ Row T1 (Fin 2) where
+  toFun := activeRowFun
+  inj' i j h := by
+    have h' := congrArg activeRowIdx h
+    simpa [activeRowIdx_activeRowFun] using h'
+
+/-- `activeRowIdx` is a left inverse to `activeRow`. -/
+@[simp] theorem activeRowIdx_activeRow (i : Fin 8) :
+    activeRowIdx (activeRow i) = some i :=
+  activeRowIdx_activeRowFun i
+
+/-- Every row with `activeRowIdx j = some i` is `activeRow i`. -/
+theorem eq_activeRow_of_activeRowIdx {j : Row T1 (Fin 2)} {i : Fin 8}
+    (h : activeRowIdx j = some i) : j = activeRow i := by
+  rcases j with r | r | ⟨r, o⟩ | ⟨a, r, θ'⟩ | ⟨a, r⟩ | ⟨a, θ, θ'⟩ | ⟨a, θ⟩
+  · rcases profile_eq_rL_or_rH r with rfl | rfl <;>
+      simp only [activeRowIdx, rL, rH, Option.some.injEq] at h <;> subst h <;> rfl
+  · rcases profile_eq_rL_or_rH r with rfl | rfl <;>
+      simp only [activeRowIdx, rL, rH, Option.some.injEq] at h <;> subst h <;> rfl
+  · simp [activeRowIdx] at h
+  · fin_cases a
+    rcases profile_eq_rL_or_rH r with rfl | rfl <;> fin_cases θ' <;>
+      simp only [activeRowIdx, rL, rH] at h
+    · cases h
+    · cases h; rfl
+    · cases h; rfl
+    · cases h
+  · fin_cases a
+    rcases profile_eq_rL_or_rH r with rfl | rfl <;>
+      simp only [activeRowIdx, rL, rH, Option.some.injEq] at h <;> subst h <;> rfl
+  · simp [activeRowIdx] at h
+  · simp [activeRowIdx] at h
+
+/-- **Active matrix equivalence.** On the 8 active rows and permuted columns, the canonical
+`FiniteSynthesisLP` matrix agrees entry-for-entry with `displayMatrix`. -/
+theorem rowCoeff_activeRow (i c : Fin 8) :
+    rowCoeff dsicReq (buyerInstance prior) (activeRow i) (colPerm c) = displayMatrix i c := by
+  fin_cases i <;> fin_cases c <;> decide +kernel
+
+/-- **Active RHS equivalence.** On the 8 active rows, the canonical `FiniteSynthesisLP` RHS agrees
+with `displayRhs`. -/
+theorem rhs_activeRow (i : Fin 8) :
+    rhs dsicReq (buyerInstance prior) (activeRow i) = displayRhs i := by
+  fin_cases i <;> decide +kernel
+
+/-- **Objective equivalence.** Under `colPerm`, the canonical `FiniteSynthesisLP` objective agrees
+with `displayObj`. -/
+theorem objectiveCoeff_colPerm (c : Fin 8) :
+    objectiveCoeff (buyerInstance prior) (colPerm c) = displayObj c := by
+  fin_cases c <;> decide +kernel
+
+/-- **Primal equivalence.** Under `colPerm`, the canonical encoding of posted price `3` agrees with
+`displayPrimalThree`. -/
+theorem encode_priceThree_colPerm (c : Fin 8) :
+    encode (ruleQ ![0, 1]) (ruleT ![0, 3]) (colPerm c) = displayPrimalThree c := by
+  fin_cases c <;> decide +kernel
+
+/-- **Inactive rows vanish identically.** Every row with `activeRowIdx j = none` (diagonal DSIC,
+always-allowed forbidden outcome, disabled BIC, and disabled interim IR) is an all-zero row in
+`FiniteSynthesisLP`. -/
+theorem rowCoeff_of_inactive (j : Row T1 (Fin 2)) (hj : activeRowIdx j = none)
+    (col : Col T1 (Fin 2)) :
+    rowCoeff dsicReq (buyerInstance prior) j col = 0 := by
+  rcases j with r | r | ⟨r, o⟩ | ⟨a, r, θ'⟩ | ⟨a, r⟩ | ⟨a, θ, θ'⟩ | ⟨a, θ⟩
+  · rcases profile_eq_rL_or_rH r with rfl | rfl <;> simp [activeRowIdx, rL, rH] at hj
+  · rcases profile_eq_rL_or_rH r with rfl | rfl <;> simp [activeRowIdx, rL, rH] at hj
+  · simp [rowCoeff, buyerInstance]
+  · fin_cases a
+    rcases profile_eq_rL_or_rH r with rfl | rfl <;> fin_cases θ' <;>
+      simp [activeRowIdx, rL, rH] at hj
+    · have hupd : Function.update rL 0 0 = rL := by funext i; fin_cases i; simp [rL]
+      simp [rowCoeff, dsicReq, hupd]
+    · have hupd : Function.update rH 0 1 = rH := by funext i; fin_cases i; simp [rH]
+      simp [rowCoeff, dsicReq, hupd]
+  · fin_cases a
+    rcases profile_eq_rL_or_rH r with rfl | rfl <;> simp [activeRowIdx, rL, rH] at hj
+  · simp [rowCoeff, dsicReq]
+  · simp [rowCoeff, dsicReq]
+
+/-- **Inactive RHS vanishes identically.** Every inactive row has right-hand side `0`. -/
+theorem rhs_of_inactive (j : Row T1 (Fin 2)) (hj : activeRowIdx j = none) :
+    rhs dsicReq (buyerInstance prior) j = 0 := by
+  rcases j with r | r | ⟨r, o⟩ | ⟨a, r, θ'⟩ | ⟨a, r⟩ | ⟨a, θ, θ'⟩ | ⟨a, θ⟩
+  · rcases profile_eq_rL_or_rH r with rfl | rfl <;> simp [activeRowIdx, rL, rH] at hj
+  · rcases profile_eq_rL_or_rH r with rfl | rfl <;> simp [activeRowIdx, rL, rH] at hj
+  · rfl
+  · rfl
+  · fin_cases a
+    rcases profile_eq_rL_or_rH r with rfl | rfl <;> simp [activeRowIdx, rL, rH] at hj
+  · rfl
+  · simp [rhs, dsicReq]
+
+/-- Exact classification of the 12 inactive zero rows: a row has `activeRowIdx j = none` iff it is
+one of the 4 forbidden-outcome rows, one of the 2 diagonal DSIC rows, one of the 4 disabled BIC
+rows, or one of the 2 disabled interim-IR rows. -/
+theorem activeRowIdx_eq_none_iff (j : Row T1 (Fin 2)) :
+    activeRowIdx j = none ↔
+      (∃ r o, j = .inr (.inr (.inl (r, o)))) ∨
+      (∃ i r, j = .inr (.inr (.inr (.inl ⟨i, r, r i⟩)))) ∨
+      (∃ i θ θ', j = .inr (.inr (.inr (.inr (.inr (.inl ⟨i, θ, θ'⟩)))))) ∨
+      (∃ i θ, j = .inr (.inr (.inr (.inr (.inr (.inr ⟨i, θ⟩)))))) := by
+  rcases j with r | r | ⟨r, o⟩ | ⟨a, r, θ'⟩ | ⟨a, r⟩ | ⟨a, θ, θ'⟩ | ⟨a, θ⟩
+  · rcases profile_eq_rL_or_rH r with rfl | rfl <;> simp [activeRowIdx, rL, rH]
+  · rcases profile_eq_rL_or_rH r with rfl | rfl <;> simp [activeRowIdx, rL, rH]
+  · simp [activeRowIdx]
+  · fin_cases a
+    rcases profile_eq_rL_or_rH r with rfl | rfl <;> fin_cases θ' <;>
+      simp [activeRowIdx, rL, rH]
+  · fin_cases a
+    rcases profile_eq_rL_or_rH r with rfl | rfl <;> simp [activeRowIdx, rL, rH]
+  · simp [activeRowIdx]
+  · simp [activeRowIdx]
+
+/-! #### Restriction, zero-extension, and real dual characterization on `FiniteSynthesisLP` -/
+
+/-- Dual feasibility for the real cast of the canonical enumerated `FiniteSynthesisLP` two-value
+buyer program: `y ≥ 0` and `Aᵀ y ≥ c`. -/
+def IsCanonicalDualFeasible (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ) : Prop :=
   (∀ r, 0 ≤ y r) ∧
-    ∀ c, (objective prior c : ℝ) ≤
-      Matrix.mulVec (Matrix.transpose (Matrix.map (matrix values) (fun q : ℚ => (q : ℝ)))) y c
+    ∀ c, (buyerFinObj c : ℝ) ≤
+      Matrix.mulVec (Matrix.transpose (Matrix.map buyerFinMatrix (fun q : ℚ => (q : ℝ)))) y c
 
-/-- Dual optimality for the real cast of `SingleBuyerLP` at `values = ![1, 3]` and
-`prior = ![1 / 2, 1 / 2]`. -/
-def IsSingleBuyerOptimalDual (y : Fin (numRows 2) → ℝ) : Prop :=
-  IsSingleBuyerDualFeasible y ∧
-    ∀ y', IsSingleBuyerDualFeasible y' →
-      dotProduct (fun r => (rhs 2 r : ℝ)) y ≤ dotProduct (fun r => (rhs 2 r : ℝ)) y'
+/-- Dual optimality for the real cast of the canonical enumerated `FiniteSynthesisLP` two-value
+buyer program. -/
+def IsCanonicalOptimalDual (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ) : Prop :=
+  IsCanonicalDualFeasible y ∧
+    ∀ y', IsCanonicalDualFeasible y' →
+      dotProduct (fun r => (buyerFinRhs r : ℝ)) y ≤
+        dotProduct (fun r => (buyerFinRhs r : ℝ)) y'
 
-private theorem singleBuyer_dual_obj (y : Fin (numRows 2) → ℝ) :
-    dotProduct (fun r => (rhs 2 r : ℝ)) y =
-      y (rowEquiv 2 (.inl 0)) + y (rowEquiv 2 (.inl 1)) := by
-  rw [dotProduct, ← (rowEquiv 2).sum_comp]
-  simp only [rhs, Equiv.symm_apply_apply, rowRhs, Fintype.sum_sum_type, Fin.sum_univ_two,
-    Fintype.sum_prod_type, Rat.cast_one, Rat.cast_zero, one_mul, zero_mul, add_zero]
+/-- Restrict a canonical 20-row dual vector to the 8 active displayed rows. -/
+def restrictCanonical (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ) : Fin 8 → ℝ :=
+  fun i => y (eR (activeRow i))
 
-private theorem singleBuyer_mulVec_transpose (y : Fin (numRows 2) → ℝ) :
-    let AT := Matrix.transpose (Matrix.map (matrix values) (fun q : ℚ => (q : ℝ)))
-    let uL := y (rowEquiv 2 (.inl 0))
-    let uH := y (rowEquiv 2 (.inl 1))
-    let irL := y (rowEquiv 2 (.inr (.inl 0)))
-    let irH := y (rowEquiv 2 (.inr (.inl 1)))
-    let icLH := y (rowEquiv 2 (.inr (.inr (0, 1))))
-    let icHL := y (rowEquiv 2 (.inr (.inr (1, 0))))
-    Matrix.mulVec AT y (colEquiv 2 (0, 0)) = uL - irL + 3 * icHL - icLH ∧
-    Matrix.mulVec AT y (colEquiv 2 (0, 1)) = uH - 3 * irH - 3 * icHL + icLH ∧
-    Matrix.mulVec AT y (colEquiv 2 (1, 0)) = irL - icHL + icLH ∧
-    Matrix.mulVec AT y (colEquiv 2 (2, 0)) = -irL + icHL - icLH ∧
-    Matrix.mulVec AT y (colEquiv 2 (1, 1)) = irH + icHL - icLH ∧
-    Matrix.mulVec AT y (colEquiv 2 (2, 1)) = -irH - icHL + icLH := by
-  dsimp only
-  have hsum : ∀ c, Matrix.mulVec
-      (Matrix.transpose (Matrix.map (matrix values) (fun q : ℚ => (q : ℝ)))) y c =
-      ∑ R : RowLabel 2, (rowCoeff values R ((colEquiv 2).symm c) : ℝ) * y (rowEquiv 2 R) := by
-    intro c
-    rw [Matrix.mulVec, dotProduct, ← (rowEquiv 2).sum_comp]
-    simp only [Matrix.transpose_apply, Matrix.map_apply, matrix, Equiv.symm_apply_apply]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    (rw [hsum]; simp only [Equiv.symm_apply_apply, Fintype.sum_sum_type, Fintype.sum_prod_type,
-      Fin.sum_univ_two, rowCoeff, utilityCoeff, values]; norm_num; ring)
+/-- Zero-extend an 8-row displayed dual vector to the canonical 20-row space (setting all 12
+inactive zero rows to `0`). -/
+def extendToCanonical (y : Fin 8 → ℝ) : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ :=
+  fun r => match activeRowIdx (eR.symm r) with
+    | some i => y i
+    | none => 0
 
-/-- Column-by-column characterization of dual feasibility for the compiled `SingleBuyerLP`
-two-value instance. Notice that the two diagonal rows `IC(L→L)` and `IC(H→H)` drop out of every
-column inequality because they are identically zero rows. -/
-theorem isSingleBuyerDualFeasible_iff (y : Fin (numRows 2) → ℝ) :
-    IsSingleBuyerDualFeasible y ↔
-      (∀ r, 0 ≤ y r) ∧
-      0 ≤ y (rowEquiv 2 (.inl 0)) - y (rowEquiv 2 (.inr (.inl 0))) +
-        3 * y (rowEquiv 2 (.inr (.inr (1, 0)))) - y (rowEquiv 2 (.inr (.inr (0, 1)))) ∧
-      0 ≤ y (rowEquiv 2 (.inl 1)) - 3 * y (rowEquiv 2 (.inr (.inl 1))) -
-        3 * y (rowEquiv 2 (.inr (.inr (1, 0)))) + y (rowEquiv 2 (.inr (.inr (0, 1)))) ∧
-      y (rowEquiv 2 (.inr (.inl 0))) - y (rowEquiv 2 (.inr (.inr (1, 0)))) +
-        y (rowEquiv 2 (.inr (.inr (0, 1)))) = 1 / 2 ∧
-      y (rowEquiv 2 (.inr (.inl 1))) + y (rowEquiv 2 (.inr (.inr (1, 0)))) -
-        y (rowEquiv 2 (.inr (.inr (0, 1)))) = 1 / 2 := by
-  obtain ⟨h00, h01, h10, h20, h11, h21⟩ := singleBuyer_mulVec_transpose y
-  unfold IsSingleBuyerDualFeasible
-  rw [← (colEquiv 2).forall_congr_right]
-  simp only [Prod.forall, forall_fin_three, Fin.forall_fin_two, objective,
-    Equiv.symm_apply_apply, objCoeff, prior, h00, h01, h10, h20, h11, h21]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Rat.cast_zero,
-    Rat.cast_div, Rat.cast_one, Rat.cast_ofNat, Rat.cast_neg]
+/-- Rational zero-extension of an 8-row displayed dual vector to the canonical 20-row space. -/
+def extendToCanonicalQ (y : Fin 8 → ℚ) : Fin (FinEnum.card (Row T1 (Fin 2))) → ℚ :=
+  fun r => match activeRowIdx (eR.symm r) with
+    | some i => y i
+    | none => 0
+
+/-- Real canonical dual on the zero-`N⁻`, zero-inactive-row segment parameterized by `s`. -/
+noncomputable def canonicalDualAt (s : ℝ) : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ :=
+  extendToCanonical (displayDualAt s)
+
+/-- Rational canonical dual on the zero-`N⁻`, zero-inactive-row segment parameterized by `s`. -/
+def canonicalDualAtQ (s : ℚ) : Fin (FinEnum.card (Row T1 (Fin 2))) → ℚ :=
+  extendToCanonicalQ (displayDualAtQ s)
+
+/-- `canonicalDualAtQ s` agrees with `TwoValueBuyerCertificate.dual` at
+`upper = ![0, 3 / 2]`, `lower = 0`, `ir = ![1 / 2 + s, 1 / 2 - s]`, `ic = ![![0, 0], ![s, 0]]`. -/
+theorem canonicalDualAtQ_eq_dual (s : ℚ) :
+    canonicalDualAtQ s = dual ![0, 3 / 2] 0 ![1 / 2 + s, 1 / 2 - s] ![![0, 0], ![s, 0]] := by
+  funext r
+  rw [← eR.apply_symm_apply r]
+  rcases eR.symm r with p | p | ⟨p, o⟩ | ⟨a, p, θ'⟩ | ⟨a, p⟩ | ⟨a, θ, θ'⟩ | ⟨a, θ⟩
+  · rcases profile_eq_rL_or_rH p with rfl | rfl <;>
+      simp [canonicalDualAtQ, extendToCanonicalQ, displayDualAtQ, dual, rowWeights, activeRowIdx,
+        rL, rH]
+  · rcases profile_eq_rL_or_rH p with rfl | rfl <;>
+      simp [canonicalDualAtQ, extendToCanonicalQ, displayDualAtQ, dual, rowWeights, activeRowIdx,
+        rL, rH]
+  · simp [canonicalDualAtQ, extendToCanonicalQ, dual, rowWeights, activeRowIdx]
+  · fin_cases a
+    rcases profile_eq_rL_or_rH p with rfl | rfl <;> fin_cases θ' <;>
+      simp [canonicalDualAtQ, extendToCanonicalQ, displayDualAtQ, dual, rowWeights, activeRowIdx,
+        rL, rH]
+  · fin_cases a
+    rcases profile_eq_rL_or_rH p with rfl | rfl <;>
+      simp [canonicalDualAtQ, extendToCanonicalQ, displayDualAtQ, dual, rowWeights, activeRowIdx,
+        rL, rH]
+  · simp [canonicalDualAtQ, extendToCanonicalQ, dual, rowWeights, activeRowIdx]
+  · simp [canonicalDualAtQ, extendToCanonicalQ, dual, rowWeights, activeRowIdx]
+
+/-- At the upper endpoint `s = 1 / 2`, `canonicalDualAtQ` equals
+`TwoValueBuyerCertificate.dualThree`. -/
+theorem canonicalDualAtQ_half : canonicalDualAtQ (1 / 2) = dualThree := by
+  rw [canonicalDualAtQ_eq_dual]
+  unfold dualThree dual
+  congr 1
+  funext j
+  rcases j with p | p | ⟨p, o⟩ | ⟨a, p, θ'⟩ | ⟨a, p⟩ | ⟨a, θ, θ'⟩ | ⟨a, θ⟩ <;>
+    try rfl
+  · fin_cases a
+    rcases profile_eq_rL_or_rH p with rfl | rfl <;> norm_num [rowWeights, rL, rH]
+
+/-- Restricting a zero-extension recovers the original 8-row dual vector. -/
+@[simp] theorem restrictCanonical_extendToCanonical (y : Fin 8 → ℝ) :
+    restrictCanonical (extendToCanonical y) = y := by
+  funext i
+  simp [restrictCanonical, extendToCanonical, activeRowIdx_activeRow]
+
+/-- Casting `extendToCanonicalQ y` to `ℝ` equals `extendToCanonical` of the cast. -/
+theorem cast_extendToCanonicalQ (y : Fin 8 → ℚ) :
+    (fun r => (extendToCanonicalQ y r : ℝ)) = extendToCanonical (fun i => (y i : ℝ)) := by
+  funext r
+  simp only [extendToCanonicalQ, extendToCanonical]
+  cases activeRowIdx (eR.symm r) <;> simp
+
+/-- Casting `canonicalDualAtQ s` to `ℝ` gives `canonicalDualAt (s : ℝ)`. -/
+theorem cast_canonicalDualAtQ (s : ℚ) :
+    (fun r => (canonicalDualAtQ s r : ℝ)) = canonicalDualAt (s : ℝ) := by
+  rw [canonicalDualAtQ, cast_extendToCanonicalQ, cast_displayDualAtQ, canonicalDualAt]
+
+/-- Helper: summing any function on `Row T1 (Fin 2)` that vanishes on inactive rows reduces to a
+sum over the 8 active rows. -/
+private theorem sum_buyerRow_of_inactive_zero (f : Row T1 (Fin 2) → ℝ)
+    (h0 : ∀ j, activeRowIdx j = none → f j = 0) :
+    ∑ j : Row T1 (Fin 2), f j = ∑ i : Fin 8, f (activeRow i) := by
+  classical
+  have hsub : Finset.univ.image (activeRow : Fin 8 → Row T1 (Fin 2)) ⊆ Finset.univ :=
+    Finset.subset_univ _
+  rw [← Finset.sum_subset hsub]
+  · rw [Finset.sum_image (fun a _ b _ hab => activeRow.injective hab)]
+  · intro j _ hj
+    cases hidx : activeRowIdx j with
+    | none => exact h0 j hidx
+    | some i =>
+        exfalso
+        exact hj (Finset.mem_image.2
+          ⟨i, Finset.mem_univ i, (eq_activeRow_of_activeRowIdx hidx).symm⟩)
+
+/-- **Transpose-product identity.** Under `colPerm`, the canonical `FiniteSynthesisLP` dual column
+sums equal the 8-row displayed dual column sums of `restrictCanonical y`. -/
+theorem canonical_mulVec_transpose (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ) (c : Fin 8) :
+    Matrix.mulVec (Matrix.transpose (Matrix.map buyerFinMatrix (fun q : ℚ => (q : ℝ)))) y
+        (eC (colPerm c)) =
+      Matrix.mulVec (Matrix.transpose (Matrix.map displayMatrix (fun q : ℚ => (q : ℝ))))
+        (restrictCanonical y) c := by
+  rw [Matrix.mulVec, dotProduct, ← eR.sum_comp]
+  have hterm : ∀ j : Row T1 (Fin 2),
+      Matrix.transpose (Matrix.map buyerFinMatrix (fun q : ℚ => (q : ℝ)))
+          (eC (colPerm c)) (eR j) * y (eR j) =
+        ((rowCoeff dsicReq (buyerInstance prior) j (colPerm c) : ℚ) : ℝ) * y (eR j) := by
+    intro j
+    simp [buyerFinMatrix, finMatrix, Matrix.reindex_apply, matrix]
+  simp_rw [hterm]
+  rw [sum_buyerRow_of_inactive_zero _ (fun j hj => by rw [rowCoeff_of_inactive j hj]; simp)]
+  simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Matrix.map_apply,
+    restrictCanonical, rowCoeff_activeRow]
+
+/-- **Keep-column obstruction to negative upper-normalization weights.** In the canonical
+full-simplex LP, any dual with `y(N⁺(L)) - y(N⁻(L)) < 0` (in particular, a negative
+upper-normalization weight `y(N⁺(L)) < 0` with `y(N⁻(L)) = 0`) violates the keep-column dual
+inequality `z_Lk` (`colPerm 1`), not just nonnegativity `y ≥ 0`. -/
+theorem canonical_neg_upper_fails_keep (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ)
+    (hneg : y (eR (activeRow 0)) - y (eR (activeRow 1)) < 0) :
+    Matrix.mulVec (Matrix.transpose (Matrix.map buyerFinMatrix (fun q : ℚ => (q : ℝ)))) y
+        (eC (colPerm 1)) < (buyerFinObj (eC (colPerm 1)) : ℝ) := by
+  rw [canonical_mulVec_transpose]
+  have h1 := (display_mulVec_transpose (restrictCanonical y)).2.1
+  rw [h1]
+  have hobj : buyerFinObj (eC (colPerm 1)) = 0 := by
+    simp [buyerFinObj, finObjective, objectiveCoeff_colPerm, displayObj]
+  rw [hobj, Rat.cast_zero]
+  exact hneg
+
+/-- **Dual objective identity.** The canonical `FiniteSynthesisLP` dual objective depends only on
+`restrictCanonical y` and equals the 8-row displayed dual objective. -/
+theorem canonical_dual_obj (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ) :
+    dotProduct (fun r => (buyerFinRhs r : ℝ)) y =
+      dotProduct (fun i => (displayRhs i : ℝ)) (restrictCanonical y) := by
+  rw [dotProduct, ← eR.sum_comp]
+  have hterm : ∀ j : Row T1 (Fin 2),
+      (buyerFinRhs (eR j) : ℝ) * y (eR j) =
+        ((rhs dsicReq (buyerInstance prior) j : ℚ) : ℝ) * y (eR j) := by
+    intro j
+    simp [buyerFinRhs, finRhs]
+  simp_rw [hterm]
+  rw [sum_buyerRow_of_inactive_zero _ (fun j hj => by rw [rhs_of_inactive j hj]; simp)]
+  simp only [dotProduct, restrictCanonical, rhs_activeRow]
+
+/-- **Structural dual-feasibility equivalence.** A canonical 20-row real vector is dual-feasible
+iff its restriction to the 8 active rows is dual-feasible in the displayed LP and all 12 inactive
+zero-row multipliers are nonnegative. -/
+theorem isCanonicalDualFeasible_iff (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ) :
+    IsCanonicalDualFeasible y ↔
+      IsDisplayDualFeasible (restrictCanonical y) ∧
+        ∀ j : Row T1 (Fin 2), activeRowIdx j = none → 0 ≤ y (eR j) := by
+  unfold IsCanonicalDualFeasible IsDisplayDualFeasible
   constructor
-  · rintro ⟨hy, ⟨c00, c01⟩, ⟨c10, c11⟩, ⟨c20, c21⟩⟩
-    exact ⟨hy, c00, c01, by linarith, by linarith⟩
-  · rintro ⟨hy, c00, c01, eL, eH⟩
-    exact ⟨hy, ⟨c00, c01⟩, ⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
+  · rintro ⟨hy0, hAty⟩
+    refine ⟨⟨fun i => hy0 _, fun c => ?_⟩, fun j _ => hy0 _⟩
+    have h := hAty (eC (colPerm c))
+    rw [canonical_mulVec_transpose] at h
+    simpa [buyerFinObj, finObjective, objectiveCoeff_colPerm] using h
+  · rintro ⟨⟨hact0, hAty⟩, hinact0⟩
+    refine ⟨fun r => ?_, fun c => ?_⟩
+    · rw [← eR.apply_symm_apply r]
+      cases hidx : activeRowIdx (eR.symm r) with
+      | none => exact hinact0 _ hidx
+      | some i =>
+          rw [eq_activeRow_of_activeRowIdx hidx]
+          exact hact0 i
+    · have hc : c = eC (colPerm (colPerm.symm (eC.symm c))) := by simp
+      have hA := hAty (colPerm.symm (eC.symm c))
+      rw [← objectiveCoeff_colPerm, Equiv.apply_symm_apply] at hA
+      rw [hc, canonical_mulVec_transpose]
+      simpa [buyerFinObj, finObjective] using hA
 
-/-- Every dual-feasible vector of the compiled `SingleBuyerLP` two-value instance has dual value
-at least `3 / 2`. -/
-theorem singleBuyer_dual_value_ge {y : Fin (numRows 2) → ℝ} (hy : IsSingleBuyerDualFeasible y) :
-    3 / 2 ≤ dotProduct (fun r => (rhs 2 r : ℝ)) y := by
-  obtain ⟨-, -, -, hoptD⟩ := RationalLPCertificate.optimal_of_checks_zero _ _ _ _ _ _ _
-    certificate_accepted
-  have hle := hoptD y hy.1 hy.2
-  rw [revenue_le_of_certificate.2.2.1] at hle
-  exact hle
+/-- Zero-extension preserves dual feasibility in both directions. -/
+theorem extendToCanonical_isCanonicalDualFeasible_iff (y : Fin 8 → ℝ) :
+    IsCanonicalDualFeasible (extendToCanonical y) ↔ IsDisplayDualFeasible y := by
+  rw [isCanonicalDualFeasible_iff, restrictCanonical_extendToCanonical]
+  refine ⟨fun h => h.1, fun h => ⟨h, fun j hj => ?_⟩⟩
+  simp [extendToCanonical, hj]
 
-/-- A vector is an optimal dual of the compiled `SingleBuyerLP` two-value instance iff it is
-dual-feasible and attains `3 / 2`. -/
-theorem isSingleBuyerOptimalDual_iff_value_eq (y : Fin (numRows 2) → ℝ) :
-    IsSingleBuyerOptimalDual y ↔
-      IsSingleBuyerDualFeasible y ∧ dotProduct (fun r => (rhs 2 r : ℝ)) y = 3 / 2 := by
+/-- **Structural optimal-dual equivalence (canonical `FiniteSynthesisLP` ↔ displayed LP + free
+nonnegative zero rows).** A canonical 20-row real vector `y` is an optimal dual of the compiled
+`FiniteSynthesisLP` two-value buyer LP if and only if its active 8-row restriction is an optimal
+dual of the displayed LP and all 12 inactive zero-row multipliers are nonnegative. -/
+theorem isCanonicalOptimalDual_iff_display (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ) :
+    IsCanonicalOptimalDual y ↔
+      IsDisplayOptimalDual (restrictCanonical y) ∧
+        ∀ j : Row T1 (Fin 2), activeRowIdx j = none → 0 ≤ y (eR j) := by
+  unfold IsCanonicalOptimalDual IsDisplayOptimalDual
+  rw [isCanonicalDualFeasible_iff]
   constructor
-  · rintro ⟨hy, hopt⟩
-    have hge := singleBuyer_dual_value_ge hy
-    obtain ⟨-, hD, -, -⟩ := RationalLPCertificate.optimal_of_checks_zero _ _ _ _ _ _ _
-      certificate_accepted
-    have hle := hopt _ hD
-    rw [revenue_le_of_certificate.2.2.1] at hle
-    exact ⟨hy, le_antisymm hle hge⟩
-  · rintro ⟨hy, hv⟩
-    exact ⟨hy, fun y' hy' => hv.le.trans (singleBuyer_dual_value_ge hy')⟩
+  · rintro ⟨⟨hfeas, hinact⟩, hopt⟩
+    refine ⟨⟨hfeas, fun y' hy' => ?_⟩, hinact⟩
+    have h := hopt (extendToCanonical y')
+      ((extendToCanonical_isCanonicalDualFeasible_iff y').2 hy')
+    simpa [canonical_dual_obj, restrictCanonical_extendToCanonical] using h
+  · rintro ⟨⟨hfeas, hopt⟩, hinact⟩
+    refine ⟨⟨hfeas, hinact⟩, fun y' hy' => ?_⟩
+    rw [canonical_dual_obj, canonical_dual_obj]
+    exact hopt (restrictCanonical y') ((isCanonicalDualFeasible_iff y').1 hy').1
 
-/-- **Complete real optimal-dual characterization (`SingleBuyerLP` two-value instance).**
-In the compiled 8-row `SingleBuyerLP` array for `values = ![1, 3]` and `prior = ![1 / 2, 1 / 2]`,
-a real vector `y` is an optimal dual if and only if:
-* `upper(L) = 0` and `upper(H) = 3 / 2`,
+/-- Zero-extension preserves dual optimality in both directions. -/
+theorem extendToCanonical_isCanonicalOptimalDual_iff (y : Fin 8 → ℝ) :
+    IsCanonicalOptimalDual (extendToCanonical y) ↔ IsDisplayOptimalDual y := by
+  rw [isCanonicalOptimalDual_iff_display, restrictCanonical_extendToCanonical]
+  refine ⟨fun h => h.1, fun h => ⟨h, fun j hj => ?_⟩⟩
+  simp [extendToCanonical, hj]
+
+/-- **Complete coordinate characterization of all real optimal duals (canonical `FiniteSynthesisLP`
+two-value buyer LP).** A real vector `y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ` is an optimal
+dual of the canonical compiled LP if and only if:
+* every coordinate is nonnegative (including both negative normalization rows and all 12
+  identically-zero rows: diagonal DSIC, always-allowed forbidden, disabled BIC, disabled interim
+  IR),
+* the paired normalization differences satisfy `U_L = 0` and `U_H = 3 / 2`,
 * `s := y(IC(H→L))` lies in `[1 / 4, 1 / 2]`,
-* `IR(L) = 1 / 2 + s`, `IR(H) = 1 / 2 - s`, and `IC(L→H) = 0`,
-* the two identically zero diagonal rows `IC(L→L)` and `IC(H→H)` carry arbitrary nonnegative
-  multipliers. -/
-theorem isSingleBuyerOptimalDual_iff (y : Fin (numRows 2) → ℝ) :
-    IsSingleBuyerOptimalDual y ↔
-      y (rowEquiv 2 (.inl 0)) = 0 ∧
-      y (rowEquiv 2 (.inl 1)) = 3 / 2 ∧
-      1 / 4 ≤ y (rowEquiv 2 (.inr (.inr (1, 0)))) ∧
-      y (rowEquiv 2 (.inr (.inr (1, 0)))) ≤ 1 / 2 ∧
-      y (rowEquiv 2 (.inr (.inl 0))) = 1 / 2 + y (rowEquiv 2 (.inr (.inr (1, 0)))) ∧
-      y (rowEquiv 2 (.inr (.inl 1))) = 1 / 2 - y (rowEquiv 2 (.inr (.inr (1, 0)))) ∧
-      y (rowEquiv 2 (.inr (.inr (0, 1)))) = 0 ∧
-      0 ≤ y (rowEquiv 2 (.inr (.inr (0, 0)))) ∧
-      0 ≤ y (rowEquiv 2 (.inr (.inr (1, 1)))) := by
-  rw [isSingleBuyerOptimalDual_iff_value_eq, isSingleBuyerDualFeasible_iff, singleBuyer_dual_obj]
+* `IR(L) = 1 / 2 + s`, `IR(H) = 1 / 2 - s`, and `IC(L→H) = 0`. -/
+theorem isCanonicalOptimalDual_iff (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ) :
+    IsCanonicalOptimalDual y ↔
+      (∀ r, 0 ≤ y r) ∧
+      y (eR (activeRow 0)) - y (eR (activeRow 1)) = 0 ∧
+      y (eR (activeRow 2)) - y (eR (activeRow 3)) = 3 / 2 ∧
+      1 / 4 ≤ y (eR (activeRow 6)) ∧
+      y (eR (activeRow 6)) ≤ 1 / 2 ∧
+      y (eR (activeRow 4)) = 1 / 2 + y (eR (activeRow 6)) ∧
+      y (eR (activeRow 5)) = 1 / 2 - y (eR (activeRow 6)) ∧
+      y (eR (activeRow 7)) = 0 := by
+  rw [isCanonicalOptimalDual_iff_display, isDisplayOptimalDual_iff]
+  simp only [restrictCanonical]
   constructor
-  · rintro ⟨⟨hy, c0, c1, eL, eH⟩, hval⟩
-    have huL0 : 0 ≤ y (rowEquiv 2 (.inl 0)) := hy _
-    have hirH0 : 0 ≤ y (rowEquiv 2 (.inr (.inl 1))) := hy _
-    have hicLH0 : 0 ≤ y (rowEquiv 2 (.inr (.inr (0, 1)))) := hy _
-    have huH_ge : 3 / 2 + 2 * y (rowEquiv 2 (.inr (.inr (0, 1)))) ≤ y (rowEquiv 2 (.inl 1)) := by
-      linarith
-    have huL : y (rowEquiv 2 (.inl 0)) = 0 := by linarith
-    have hicLH : y (rowEquiv 2 (.inr (.inr (0, 1)))) = 0 := by linarith
-    have huH : y (rowEquiv 2 (.inl 1)) = 3 / 2 := by linarith
-    have hirL : y (rowEquiv 2 (.inr (.inl 0))) = 1 / 2 + y (rowEquiv 2 (.inr (.inr (1, 0)))) := by
-      linarith
-    have hirH : y (rowEquiv 2 (.inr (.inl 1))) = 1 / 2 - y (rowEquiv 2 (.inr (.inr (1, 0)))) := by
-      linarith
-    have hlo : 1 / 4 ≤ y (rowEquiv 2 (.inr (.inr (1, 0)))) := by linarith
-    have hhi : y (rowEquiv 2 (.inr (.inr (1, 0)))) ≤ 1 / 2 := by linarith
-    exact ⟨huL, huH, hlo, hhi, hirL, hirH, hicLH, hy _, hy _⟩
-  · rintro ⟨huL, huH, hlo, hhi, hirL, hirH, hicLH, hd0, hd1⟩
-    have hy : ∀ r, 0 ≤ y r := by
-      rw [← (rowEquiv 2).forall_congr_right]
-      simp only [Sum.forall, Prod.forall, Fin.forall_fin_two]
-      exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩,
-        ⟨hd0, by linarith⟩, ⟨by linarith, hd1⟩⟩
-    refine ⟨⟨hy, ?_, ?_, ?_, ?_⟩, ?_⟩ <;> linarith
+  · rintro ⟨⟨hact, hUL, hUH, hlo, hhi, h4, h5, h7⟩, hinact⟩
+    refine ⟨fun r => ?_, hUL, hUH, hlo, hhi, h4, h5, h7⟩
+    rw [← eR.apply_symm_apply r]
+    cases hidx : activeRowIdx (eR.symm r) with
+    | none => exact hinact _ hidx
+    | some i =>
+        rw [eq_activeRow_of_activeRowIdx hidx]
+        exact hact i
+  · rintro ⟨hy0, hUL, hUH, hlo, hhi, h4, h5, h7⟩
+    exact ⟨⟨fun i => hy0 _, hUL, hUH, hlo, hhi, h4, h5, h7⟩, fun j _ => hy0 _⟩
 
-/-- **Exact line segment under zero diagonal rows (`SingleBuyerLP`).** When the two identically
-zero diagonal incentive rows `IC(L→L)` and `IC(H→H)` carry weight `0`, the optimal duals of the
-compiled two-value instance are precisely `dualAtR s` for `s ∈ [1 / 4, 1 / 2]`. -/
-theorem isSingleBuyerOptimalDual_zeroDiag_iff (y : Fin (numRows 2) → ℝ)
-    (h00 : y (rowEquiv 2 (.inr (.inr (0, 0)))) = 0)
-    (h11 : y (rowEquiv 2 (.inr (.inr (1, 1)))) = 0) :
-    IsSingleBuyerOptimalDual y ↔ ∃ s : ℝ, 1 / 4 ≤ s ∧ s ≤ 1 / 2 ∧ y = dualAtR s := by
-  rw [isSingleBuyerOptimalDual_iff]
+/-- **Complete parametric decomposition (canonical `FiniteSynthesisLP` two-value buyer LP).**
+Every real optimal dual of the canonical 20-row LP is uniquely determined by:
+* `s ∈ [1 / 4, 1 / 2]` on `IC(H→L)`,
+* nonnegative paired normalization shifts `tL, tH ≥ 0` on `(N⁺(L), N⁻(L))` and `(N⁺(H), N⁻(H))`,
+* an arbitrary nonnegative free weight function `z : Row T1 (Fin 2) → ℝ` on the 12 inactive zero
+  rows (diagonal DSIC, always-allowed forbidden, disabled BIC, disabled interim IR). -/
+theorem isCanonicalOptimalDual_iff_decomp (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ) :
+    IsCanonicalOptimalDual y ↔
+      ∃ (s tL tH : ℝ) (z : Row T1 (Fin 2) → ℝ),
+        1 / 4 ≤ s ∧ s ≤ 1 / 2 ∧ 0 ≤ tL ∧ 0 ≤ tH ∧
+        (∀ j, activeRowIdx j = none → 0 ≤ z j) ∧
+        y = fun r => match activeRowIdx (eR.symm r) with
+          | some i => (![tL, tL, 3 / 2 + tH, tH, 1 / 2 + s, 1 / 2 - s, s, 0] : Fin 8 → ℝ) i
+          | none => z (eR.symm r) := by
+  rw [isCanonicalOptimalDual_iff_display, isDisplayOptimalDual_iff_shift]
   constructor
-  · rintro ⟨huL, huH, hlo, hhi, hirL, hirH, hicLH, -, -⟩
-    refine ⟨y (rowEquiv 2 (.inr (.inr (1, 0)))), hlo, hhi, ?_⟩
+  · rintro ⟨⟨s, tL, tH, hlo, hhi, htL, htH, hact⟩, hinact⟩
+    refine ⟨s, tL, tH, fun j => y (eR j), hlo, hhi, htL, htH, hinact, ?_⟩
     funext r
-    rw [← (rowEquiv 2).apply_symm_apply r]
-    rcases (rowEquiv 2).symm r with j | i | ⟨i, j⟩
-    · fin_cases j <;> simp [dualAtR, huL, huH]
-    · fin_cases i <;> simp [dualAtR, hirL, hirH]
-    · fin_cases i <;> fin_cases j <;> simp [dualAtR, h00, hicLH, h11]
+    cases hidx : activeRowIdx (eR.symm r) with
+    | none => simp
+    | some i =>
+        have hr : r = eR (activeRow i) := by
+          rw [← eq_activeRow_of_activeRowIdx hidx]
+          simp
+        have hi := congrFun hact i
+        simpa [restrictCanonical, hr] using hi
+  · rintro ⟨s, tL, tH, z, hlo, hhi, htL, htH, hz, rfl⟩
+    refine ⟨⟨s, tL, tH, hlo, hhi, htL, htH, ?_⟩, fun j hj => ?_⟩
+    · funext i
+      simp [restrictCanonical, activeRowIdx_activeRow]
+    · simpa [hj] using hz j hj
+
+/-- **Exact 1D segment under canonical normalization (`FiniteSynthesisLP`).** When both negative
+normalization rows (`N⁻(L)`, `N⁻(H)`) and all 12 inactive zero rows carry weight `0`, the real
+optimal duals of the canonical compiled LP are precisely `canonicalDualAt s` for
+`s ∈ [1 / 4, 1 / 2]`. -/
+theorem isCanonicalOptimalDual_canonical_iff (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ)
+    (h1 : y (eR (activeRow 1)) = 0)
+    (h3 : y (eR (activeRow 3)) = 0)
+    (hz : ∀ j : Row T1 (Fin 2), activeRowIdx j = none → y (eR j) = 0) :
+    IsCanonicalOptimalDual y ↔
+      ∃ s : ℝ, 1 / 4 ≤ s ∧ s ≤ 1 / 2 ∧ y = canonicalDualAt s := by
+  rw [isCanonicalOptimalDual_iff_display, isDisplayOptimalDual_zeroNegNorm_iff _ h1 h3]
+  constructor
+  · rintro ⟨⟨s, hlo, hhi, hact⟩, -⟩
+    refine ⟨s, hlo, hhi, ?_⟩
+    funext r
+    cases hidx : activeRowIdx (eR.symm r) with
+    | none =>
+        have hr : r = eR (eR.symm r) := by simp
+        rw [hr, hz _ hidx]
+        simp [canonicalDualAt, extendToCanonical, hidx]
+    | some i =>
+        have hr : r = eR (activeRow i) := by
+          rw [← eq_activeRow_of_activeRowIdx hidx]
+          simp
+        have hi := congrFun hact i
+        simpa [canonicalDualAt, extendToCanonical, restrictCanonical, hidx, hr] using hi
   · rintro ⟨s, hlo, hhi, rfl⟩
-    simp only [dualAtR, Equiv.symm_apply_apply]
-    exact ⟨trivial, trivial, hlo, hhi, trivial, trivial, trivial, le_rfl, le_rfl⟩
+    refine ⟨⟨s, hlo, hhi, restrictCanonical_extendToCanonical _⟩, fun j hj => ?_⟩
+    simp [canonicalDualAt, extendToCanonical, hj]
 
-/-- Adding arbitrary nonnegative weights `d0, d1 ≥ 0` on the two identically zero diagonal rows
-`IC(L→L)` and `IC(H→H)` keeps the dual optimal in the unreduced 8-row `SingleBuyerLP` array. -/
-theorem singleBuyer_diag_optimal {s d0 d1 : ℝ} (hlo : 1 / 4 ≤ s) (hhi : s ≤ 1 / 2)
-    (hd0 : 0 ≤ d0) (hd1 : 0 ≤ d1) :
-    IsSingleBuyerOptimalDual (fun r => match (rowEquiv 2).symm r with
-      | .inl 0 => 0
-      | .inl 1 => 3 / 2
-      | .inr (.inl 0) => 1 / 2 + s
-      | .inr (.inl 1) => 1 / 2 - s
-      | .inr (.inr (0, 0)) => d0
-      | .inr (.inr (1, 0)) => s
-      | .inr (.inr (1, 1)) => d1
-      | .inr (.inr (0, 1)) => 0) := by
-  rw [isSingleBuyerOptimalDual_iff]
-  simp only [Equiv.symm_apply_apply]
-  exact ⟨trivial, trivial, hlo, hhi, trivial, trivial, trivial, hd0, hd1⟩
-
-/-- **Exact rational checker characterization (`SingleBuyerLP`).** For every rational `s : ℚ`,
-`SingleBuyerLP.checks values prior primalThree (dualAtQ s) 0 = true` holds if and only if
-`1 / 4 ≤ s ∧ s ≤ 1 / 2`. -/
-theorem checks_dualAtQ_iff (s : ℚ) :
-    checks values prior primalThree (dualAtQ s) 0 = true ↔ 1 / 4 ≤ s ∧ s ≤ 1 / 2 := by
+/-- **Exact rational checker characterization (canonical `FiniteSynthesisLP` two-value buyer LP).**
+For every rational `s : ℚ`, `checks prior primalThree (canonicalDualAtQ s) 0 = true` holds if and
+only if `1 / 4 ≤ s ∧ s ≤ 1 / 2`. -/
+theorem canonical_checks_dualAtQ_iff (s : ℚ) :
+    checks prior primalThree (canonicalDualAtQ s) 0 = true ↔ 1 / 4 ≤ s ∧ s ≤ 1 / 2 := by
   have h14 : ((1 / 4 : ℚ) : ℝ) = 1 / 4 := by norm_num
   have h12 : ((1 / 2 : ℚ) : ℝ) = 1 / 2 := by norm_num
   have h32 : ((3 / 2 : ℚ) : ℝ) = 3 / 2 := by norm_num
@@ -599,17 +922,13 @@ theorem checks_dualAtQ_iff (s : ℚ) :
   · intro h
     obtain ⟨-, hD, -, hoptD⟩ :=
       RationalLPCertificate.optimal_of_checks_zero _ _ _ _ _ _ _ h
-    have hopt : IsSingleBuyerOptimalDual (dualAtR (s : ℝ)) := by
-      rw [← cast_dualAtQ]
+    have hopt : IsCanonicalOptimalDual (canonicalDualAt (s : ℝ)) := by
+      rw [← cast_canonicalDualAtQ]
       exact ⟨hD, fun y' hy' => hoptD y' hy'.1 hy'.2⟩
-    have hzero : ∀ b : Fin 2, dualAtR (s : ℝ) (rowEquiv 2 (.inr (.inr (b, b)))) = 0 := by
-      intro b; fin_cases b <;> simp [dualAtR]
-    obtain ⟨s', hlo, hhi, heq⟩ :=
-      (isSingleBuyerOptimalDual_zeroDiag_iff _ (hzero 0) (hzero 1)).1 hopt
-    have hs : (s : ℝ) = s' := by
-      have := congrFun heq (rowEquiv 2 (.inr (.inr (1, 0))))
-      simpa [dualAtR] using this
-    subst hs
+    have hdisp : IsDisplayOptimalDual (displayDualAt (s : ℝ)) :=
+      (extendToCanonical_isCanonicalOptimalDual_iff _).1 hopt
+    obtain ⟨-, -, -, hlo, hhi, -, -, -⟩ := (isDisplayOptimalDual_iff _).1 hdisp
+    simp only [displayDualAt, Matrix.cons_val] at hlo hhi
     rw [← h14] at hlo
     rw [← h12] at hhi
     exact ⟨Rat.cast_le.mp hlo, Rat.cast_le.mp hhi⟩
@@ -617,69 +936,63 @@ theorem checks_dualAtQ_iff (s : ℚ) :
     rw [checks, RationalLPCertificate.checksLPGap_eq_true_iff]
     have hloR : (1 / 4 : ℝ) ≤ (s : ℝ) := h14 ▸ Rat.cast_le.mpr hlo
     have hhiR : (s : ℝ) ≤ 1 / 2 := h12 ▸ Rat.cast_le.mpr hhi
-    have hopt : IsSingleBuyerOptimalDual (dualAtR (s : ℝ)) :=
-      (isSingleBuyerOptimalDual_zeroDiag_iff _ (by simp [dualAtR]) (by simp [dualAtR])).2
-        ⟨(s : ℝ), hloR, hhiR, rfl⟩
-    rw [← cast_dualAtQ] at hopt
-    obtain ⟨⟨hyR, hAtyR⟩, hvR⟩ := (isSingleBuyerOptimalDual_iff_value_eq _).1 hopt
+    obtain ⟨hdispF, hdispV⟩ := displayDualAt_feasible hloR hhiR
+    have hcanF : IsCanonicalDualFeasible (canonicalDualAt (s : ℝ)) :=
+      (extendToCanonical_isCanonicalDualFeasible_iff _).2 hdispF
+    have hcanV :
+        dotProduct (fun r => (buyerFinRhs r : ℝ)) (canonicalDualAt (s : ℝ)) = 3 / 2 := by
+      rw [canonical_dual_obj, canonicalDualAt, restrictCanonical_extendToCanonical]
+      exact hdispV
+    rw [← cast_canonicalDualAtQ] at hcanF hcanV
     have hpr : (∀ c, 0 ≤ primalThree c) ∧
-        ∀ r, Matrix.mulVec (matrix values) primalThree r ≤ rhs 2 r := by
+        ∀ r, Matrix.mulVec buyerFinMatrix primalThree r ≤ buyerFinRhs r := by
       decide +kernel
-    have hprObj : dotProduct (objective prior) primalThree = 3 / 2 := by decide +kernel
-    have hyQ : ∀ r, 0 ≤ dualAtQ s r := fun r => Rat.cast_nonneg.mp (hyR r)
-    have hAtyQ : ∀ c, objective prior c ≤
-        Matrix.mulVec (Matrix.transpose (matrix values)) (dualAtQ s) c := by
+    have hprObj : dotProduct buyerFinObj primalThree = 3 / 2 := by decide +kernel
+    have hyQ : ∀ r, 0 ≤ canonicalDualAtQ s r := fun r => Rat.cast_nonneg.mp (hcanF.1 r)
+    have hAtyQ : ∀ c, buyerFinObj c ≤
+        Matrix.mulVec (Matrix.transpose buyerFinMatrix) (canonicalDualAtQ s) c := by
       intro c
-      have h := hAtyR c
+      have h := hcanF.2 c
       rw [show Matrix.mulVec
-          (Matrix.transpose (Matrix.map (matrix values) (fun q : ℚ => (q : ℝ))))
-          (fun r => (dualAtQ s r : ℝ)) c =
-          ((Matrix.mulVec (Matrix.transpose (matrix values)) (dualAtQ s) c : ℚ) : ℝ) by
+          (Matrix.transpose (Matrix.map buyerFinMatrix (fun q : ℚ => (q : ℝ))))
+          (fun r => (canonicalDualAtQ s r : ℝ)) c =
+          ((Matrix.mulVec (Matrix.transpose buyerFinMatrix) (canonicalDualAtQ s) c : ℚ) : ℝ) by
         rw [← Matrix.transpose_map]
-        exact (RingHom.map_mulVec (Rat.castHom ℝ) (Matrix.transpose (matrix values))
-          (dualAtQ s) c).symm] at h
+        exact (RingHom.map_mulVec (Rat.castHom ℝ) (Matrix.transpose buyerFinMatrix)
+          (canonicalDualAtQ s) c).symm] at h
       exact Rat.cast_le.mp h
-    have hvQ : dotProduct (rhs 2) (dualAtQ s) = 3 / 2 := by
-      rw [show dotProduct (fun r => (rhs 2 r : ℝ)) (fun r => (dualAtQ s r : ℝ)) =
-          ((dotProduct (rhs 2) (dualAtQ s) : ℚ) : ℝ) from
-        (RingHom.map_dotProduct (Rat.castHom ℝ) (rhs 2) (dualAtQ s)).symm, ← h32] at hvR
-      exact Rat.cast_injective hvR
-    exact ⟨hpr.1, hpr.2, hyQ, hAtyQ, by rw [hvQ, hprObj]; norm_num, by rw [hvQ, hprObj]; norm_num⟩
+    have hvQ : dotProduct buyerFinRhs (canonicalDualAtQ s) = 3 / 2 := by
+      have hmap : dotProduct (fun r => (buyerFinRhs r : ℝ)) (fun r => (canonicalDualAtQ s r : ℝ)) =
+          ((dotProduct buyerFinRhs (canonicalDualAtQ s) : ℚ) : ℝ) :=
+        (RingHom.map_dotProduct (Rat.castHom ℝ) buyerFinRhs (canonicalDualAtQ s)).symm
+      rw [hmap, ← h32] at hcanV
+      exact Rat.cast_injective hcanV
+    have hgap0 : (0 : ℚ) ≤ finRhs dsicReq (buyerInstance prior) eR ⬝ᵥ canonicalDualAtQ s -
+        finObjective (buyerInstance prior) eC ⬝ᵥ primalThree := by
+      change 0 ≤ buyerFinRhs ⬝ᵥ canonicalDualAtQ s - buyerFinObj ⬝ᵥ primalThree
+      rw [hvQ, hprObj]; norm_num
+    have hgap1 : finRhs dsicReq (buyerInstance prior) eR ⬝ᵥ canonicalDualAtQ s -
+        finObjective (buyerInstance prior) eC ⬝ᵥ primalThree ≤ 0 := by
+      change buyerFinRhs ⬝ᵥ canonicalDualAtQ s - buyerFinObj ⬝ᵥ primalThree ≤ 0
+      rw [hvQ, hprObj]; norm_num
+    exact ⟨hpr.1, hpr.2, hyQ, hAtyQ, hgap0, hgap1⟩
 
-/-! ### Part 3: Projection from the 8-row displayed LP to `SingleBuyerLP` -/
-
-/-- Project a dual vector of the 8-row displayed LP to `SingleBuyerLP`'s 8-row space by setting
-`upper(L) = y 0 - y 1`, `upper(H) = y 2 - y 3`, copying `(IR(L), IR(H), IC(H→L), IC(L→H))`, and
-putting `0` on the two diagonal zero rows `IC(L→L)` and `IC(H→H)`. -/
-noncomputable def projectDisplay (y : Fin 8 → ℝ) : Fin (numRows 2) → ℝ :=
-  fun r => match (rowEquiv 2).symm r with
-    | .inl 0 => y 0 - y 1
-    | .inl 1 => y 2 - y 3
-    | .inr (.inl 0) => y 4
-    | .inr (.inl 1) => y 5
-    | .inr (.inr (1, 0)) => y 6
-    | .inr (.inr (0, 1)) => y 7
-    | .inr (.inr _) => 0
-
-/-- Projecting the zero-`N⁻` displayed segment yields the zero-diagonal `SingleBuyerLP`
-segment. -/
-theorem projectDisplay_displayDualAt (s : ℝ) :
-    projectDisplay (displayDualAt s) = dualAtR s := by
-  funext r
-  rw [← (rowEquiv 2).apply_symm_apply r]
-  rcases (rowEquiv 2).symm r with j | i | ⟨i, j⟩
-  · fin_cases j <;> simp [projectDisplay, displayDualAt, dualAtR]
-  · fin_cases i <;> simp [projectDisplay, displayDualAt, dualAtR]
-  · fin_cases i <;> fin_cases j <;> simp [projectDisplay, displayDualAt, dualAtR]
-
-/-- Every real optimal dual of the 8-row displayed LP projects to a zero-diagonal optimal dual of
-the compiled `SingleBuyerLP` two-value instance. -/
-theorem projectDisplay_isSingleBuyerOptimalDual {y : Fin 8 → ℝ} (hy : IsDisplayOptimalDual y) :
-    IsSingleBuyerOptimalDual (projectDisplay y) := by
-  rw [isDisplayOptimalDual_iff] at hy
-  obtain ⟨-, hUL, hUH, hlo, hhi, hy4, hy5, hy7⟩ := hy
-  rw [isSingleBuyerOptimalDual_iff]
-  simp only [projectDisplay, Equiv.symm_apply_apply]
-  exact ⟨hUL, hUH, hlo, hhi, hy4, hy5, hy7, le_rfl, le_rfl⟩
+/-- **Certified real mechanism optimality from any rational `s ∈ [1 / 4, 1 / 2]`.** Every rational
+dual `canonicalDualAtQ s` with `1 / 4 ≤ s ≤ 1 / 2` certifies via
+`FiniteSynthesisLP.optimalRule_of_checks_zero` that posted price `3` maximizes expected revenue at
+`3 / 2` over all real feasible DSIC/ex-post-IR rules. -/
+theorem canonical_optimalRule_of_dualAtQ {s : ℚ} (hlo : 1 / 4 ≤ s) (hhi : s ≤ 1 / 2) :
+    IsOptimalRule dsicReq ((buyerInstance prior).map (Rat.castHom ℝ))
+        (ruleQ ![TwoValueBuyer.postedThree.qL, TwoValueBuyer.postedThree.qH])
+        (ruleT ![TwoValueBuyer.postedThree.tL, TwoValueBuyer.postedThree.tH]) ∧
+      objective ((buyerInstance prior).map (Rat.castHom ℝ))
+        (ruleQ ![TwoValueBuyer.postedThree.qL, TwoValueBuyer.postedThree.qH])
+        (ruleT ![TwoValueBuyer.postedThree.tL, TwoValueBuyer.postedThree.tH]) = 3 / 2 := by
+  have hchk := (canonical_checks_dualAtQ_iff s).2 ⟨hlo, hhi⟩
+  obtain ⟨hopt, -⟩ := optimalRule_of_checks_zero dsicReq (buyerInstance prior) eR eC primalThree
+    (canonicalDualAtQ s) hchk
+  obtain ⟨hQ, hT⟩ := decode_primalThree
+  rw [hQ, hT] at hopt
+  exact ⟨hopt, by rw [objective_menu, TwoValueBuyer.postedThree_revenue]⟩
 
 end MathlibExt.Economics.TwoValueBuyerDuals
