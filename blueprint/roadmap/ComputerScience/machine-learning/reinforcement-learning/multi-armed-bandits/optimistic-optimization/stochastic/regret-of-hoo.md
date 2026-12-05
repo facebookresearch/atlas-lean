@@ -6,9 +6,8 @@ $0 < \rho < 1$, and let $\ell$ be a [dissimilarity](dissimilarity.md) on $\mathc
 $\nu$ be a Markov kernel from $\mathcal X$ to $[0, 1]$ whose mean-payoff function $f$ is
 [weakly Lipschitz](weakly-lipschitz-function.md) with respect to $\ell$, and let $d$ be the
 [$4\nu_1/\nu_2$-near-optimality dimension](near-optimality-dimension-through-packing-numbers.md) of $f$ with respect to
-$\ell$, assumed defined: under these hypotheses the packing numbers it uses are defined (see the proof), and the
-assumption is that $N(\mathcal X_{(4\nu_1/\nu_2)\varepsilon}, \ell, \varepsilon) \ge 1$ for every small enough
-$\varepsilon > 0$. Then for every real $d' > d$ there is a constant $\gamma$ such that every run of
+$\ell$, which is defined, as under these hypotheses the packing numbers it uses are defined (see the proof). Then for
+every real $d' > d$ there is a constant $\gamma$ such that every run of
 [HOO](hierarchical-optimistic-optimization/hoo.md) with parameters $\nu_1$ and $\rho$ satisfies, for every $n \ge 2$,
 
 $$
