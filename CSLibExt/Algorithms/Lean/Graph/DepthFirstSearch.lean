@@ -320,94 +320,90 @@ private theorem pendingInv_initial {V : Type u} [BEq V] [Hashable V] [LawfulBEq 
     exact ⟨none, by simp [initial, enterFrames, hr]⟩
   · simp [initial]
 
+/-- One DFS step keeps a vertex that is visited or has a pending `enter` frame in the work list
+visited or pending. -/
+private theorem visitedOrPending_step {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
+    (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
+    (hab : Step adj roots a b) {r : V}
+    (h : r ∈ a.visited ∨ ∃ parent, Frame.enter parent r ∈ a.work) :
+    r ∈ b.visited ∨ ∃ parent, Frame.enter parent r ∈ b.work := by
+  cases hab with
+  | skip parent v work hw hv =>
+      rcases h with h | ⟨p, hp⟩
+      · exact Or.inl h
+      · rw [hw] at hp
+        simp only [List.mem_cons, Frame.enter.injEq] at hp
+        rcases hp with ⟨rfl, rfl⟩ | hp
+        · exact Or.inl hv
+        · exact Or.inr ⟨p, hp⟩
+  | discover parent v work hw hv =>
+      rcases h with h | ⟨p, hp⟩
+      · exact Or.inl (Std.HashSet.mem_insert.mpr (Or.inr h))
+      · rw [hw] at hp
+        simp only [List.mem_cons, Frame.enter.injEq] at hp
+        rcases hp with ⟨rfl, rfl⟩ | hp
+        · exact Or.inl Std.HashSet.mem_insert_self
+        · exact Or.inr ⟨p, by simp [hp]⟩
+  | exit v work hw =>
+      rcases h with h | ⟨p, hp⟩
+      · exact Or.inl h
+      · exact Or.inr ⟨p, by simpa [hw] using hp⟩
+
 private theorem pendingInv_step {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
     (hab : Step adj roots a b) (ha : PendingInv adj roots a) : PendingInv adj roots b := by
   rcases ha with ⟨hroots, hedges⟩
-  cases hab with
-  | skip parent v work hw hv =>
-      constructor
-      · intro r hr
-        rcases hroots r hr with h | ⟨p, hp⟩
-        · exact Or.inl h
-        · rw [hw] at hp
-          simp only [List.mem_cons, Frame.enter.injEq] at hp
-          rcases hp with ⟨rfl, rfl⟩ | hp
-          · exact Or.inl hv
-          · exact Or.inr ⟨p, hp⟩
-      · intro u hu x hux
-        rcases hedges u hu x hux with h | ⟨p, hp⟩
-        · exact Or.inl h
-        · rw [hw] at hp
-          simp only [List.mem_cons, Frame.enter.injEq] at hp
-          rcases hp with ⟨rfl, rfl⟩ | hp
-          · exact Or.inl hv
-          · exact Or.inr ⟨p, hp⟩
-  | discover parent v work hw hv =>
-      constructor
-      · intro r hr
-        rcases hroots r hr with h | ⟨p, hp⟩
-        · exact Or.inl (Std.HashSet.mem_insert.mpr (Or.inr h))
-        · rw [hw] at hp
-          simp only [List.mem_cons, Frame.enter.injEq] at hp
-          rcases hp with ⟨rfl, rfl⟩ | hp
-          · exact Or.inl Std.HashSet.mem_insert_self
-          · exact Or.inr ⟨p, by simp [hp]⟩
-      · intro u hu x hux
-        rw [Std.HashSet.mem_insert] at hu
-        rcases hu with hu | hu
-        · have : v = u := by simpa using hu
-          subst u
-          right
-          refine ⟨some v, ?_⟩
-          simp only [List.mem_append]
-          left
-          simpa [enterFrames, DirectedAdjacency.Edge] using hux
-        · rcases hedges u hu x hux with h | ⟨p, hp⟩
-          · exact Or.inl (Std.HashSet.mem_insert.mpr (Or.inr h))
-          · rw [hw] at hp
-            simp only [List.mem_cons, Frame.enter.injEq] at hp
-            rcases hp with ⟨rfl, rfl⟩ | hp
-            · exact Or.inl Std.HashSet.mem_insert_self
-            · exact Or.inr ⟨p, by simp [hp]⟩
-  | exit v work hw =>
-      constructor
-      · intro r hr
-        rcases hroots r hr with h | ⟨p, hp⟩
-        · exact Or.inl h
-        · exact Or.inr ⟨p, by simpa [hw] using hp⟩
-      · intro u hu x hux
-        rcases hedges u hu x hux with h | ⟨p, hp⟩
-        · exact Or.inl h
-        · exact Or.inr ⟨p, by simpa [hw] using hp⟩
+  constructor
+  · intro r hr
+    exact visitedOrPending_step adj roots a b hab (hroots r hr)
+  · intro u hu x hux
+    by_cases hua : u ∈ a.visited
+    · exact visitedOrPending_step adj roots a b hab (hedges u hua x hux)
+    · cases hab with
+      | skip parent v work hw hv => exact absurd hu hua
+      | exit v work hw => exact absurd hu hua
+      | discover parent v work hw hv =>
+          rw [Std.HashSet.mem_insert] at hu
+          rcases hu with hu | hu
+          · have : v = u := by simpa using hu
+            subst u
+            right
+            refine ⟨some v, ?_⟩
+            simp only [List.mem_append]
+            left
+            simpa [enterFrames, DirectedAdjacency.Edge] using hux
+          · exact absurd hu hua
+
+/-- A property of machines that every DFS step preserves holds after any finite run of steps
+from a machine where it holds. -/
+private theorem steps_invariant {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
+    {adj : DirectedAdjacency V} {roots : List V} {P : Machine V → Prop}
+    (hstep : ∀ a b, Step adj roots a b → P a → P b) {a b : Machine V}
+    (hab : Steps adj roots a b) (ha : P a) : P b := by
+  let preserves : Machine V → Machine V → Prop := fun source target => P source → P target
+  have : Std.Refl preserves := ⟨fun _ h => h⟩
+  have : IsTrans (Machine V) preserves := ⟨fun _ _ _ hab hbc ha => hbc (hab ha)⟩
+  exact Relation.reflTransGen_le_of_le (r := preserves) hstep a b hab ha
 
 private theorem discoveryInv_steps {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Steps adj roots a b) (ha : DiscoveryInv a) : DiscoveryInv b := by
-  induction hab with
-  | refl => exact ha
-  | tail h step ih => exact discoveryInv_step adj roots _ _ step ih
+    (hab : Steps adj roots a b) (ha : DiscoveryInv a) : DiscoveryInv b :=
+  steps_invariant (discoveryInv_step adj roots) hab ha
 
 private theorem finishInv_steps {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Steps adj roots a b) (ha : FinishInv a) : FinishInv b := by
-  induction hab with
-  | refl => exact ha
-  | tail h step ih => exact finishInv_step adj roots _ _ step ih
+    (hab : Steps adj roots a b) (ha : FinishInv a) : FinishInv b :=
+  steps_invariant (finishInv_step adj roots) hab ha
 
 private theorem reachInv_steps {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Steps adj roots a b) (ha : ReachInv adj roots a) : ReachInv adj roots b := by
-  induction hab with
-  | refl => exact ha
-  | tail h step ih => exact reachInv_step adj roots _ _ step ih
+    (hab : Steps adj roots a b) (ha : ReachInv adj roots a) : ReachInv adj roots b :=
+  steps_invariant (reachInv_step adj roots) hab ha
 
 private theorem pendingInv_steps {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Steps adj roots a b) (ha : PendingInv adj roots a) : PendingInv adj roots b := by
-  induction hab with
-  | refl => exact ha
-  | tail h step ih => exact pendingInv_step adj roots _ _ step ih
+    (hab : Steps adj roots a b) (ha : PendingInv adj roots a) : PendingInv adj roots b :=
+  steps_invariant (pendingInv_step adj roots) hab ha
 
 private theorem loop_steps {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) (s : Machine V) :
@@ -848,10 +844,8 @@ private theorem fullFinishInv_step {V : Type u} [BEq V] [Hashable V] [LawfulBEq 
 
 private theorem fullFinishInv_steps {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
-    (hab : Steps adj roots a b) (ha : FullFinishInv a) : FullFinishInv b := by
-  induction hab with
-  | refl => exact ha
-  | tail h step ih => exact fullFinishInv_step adj roots _ _ step ih
+    (hab : Steps adj roots a b) (ha : FullFinishInv a) : FullFinishInv b :=
+  steps_invariant (fullFinishInv_step adj roots) hab ha
 
 private theorem final_finishForestInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) :
@@ -975,10 +969,8 @@ private theorem fullForestInv_step {V : Type u} [BEq V] [Hashable V] [LawfulBEq 
 private theorem fullForestInv_steps {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) (a b : Machine V)
     (hab : Steps adj roots a b) (ha : FullForestInv adj roots a) :
-    FullForestInv adj roots b := by
-  induction hab with
-  | refl => exact ha
-  | tail h step ih => exact fullForestInv_step adj roots _ _ step ih
+    FullForestInv adj roots b :=
+  steps_invariant (fullForestInv_step adj roots) hab ha
 
 private theorem final_forestInv {V : Type u} [BEq V] [Hashable V] [LawfulBEq V]
     (adj : DirectedAdjacency V) (roots : List V) :

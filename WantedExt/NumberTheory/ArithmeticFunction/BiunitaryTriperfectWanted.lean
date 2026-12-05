@@ -21,6 +21,7 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfectNotF
 public import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfectExistsPrimeGeFiveDvdSigmaBiunitaryPrimePow
 public import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryTriperfectEq2160OfFactorizationTwoEqFour
 public import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryPrimeDivisorGeSeven
+public import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryDivisorPowerOfTwo
 
 /-!
 # Biunitary triperfect numbers divisible by `27`
@@ -62,15 +63,6 @@ Journal of Integer Sequences 28 (2025), Article 25.4.5, Theorem 1 (`jis-2025-25.
 public theorem_wanted sigmaBiunitary_eq_three_mul_iff_of_twentySeven_dvd (N : ℕ) (hN : 0 < N)
     (h27 : 27 ∣ N) : sigmaBiunitary N = 3 * N ↔ N = 2160
 
-/-- **Divisibility of the biunitary divisor sum of an even number by a power of two.** For every
-positive even natural number $n$, writing $\omega(n)$ for the number of distinct prime factors of
-$n$, the power $2^{\omega(n) - 1}$ divides the biunitary divisor sum $\sigma^{**}(n)$.
-
-Source: Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*,
-Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 2 (`jis-2025-25.4.5-lem-2`). -/
-public theorem_wanted two_pow_card_primeFactors_sub_one_dvd_sigmaBiunitary_of_even (n : ℕ)
-    (hn : 0 < n) (he : Even n) : 2 ^ (n.primeFactors.card - 1) ∣ sigmaBiunitary n
-
 /-- **Prime factors of the biunitary divisor sum of a power of $2$.** Let $e$, $s$ and $\delta$
 be natural numbers with $\delta \in \{0, 1\}$ and $e = 2s - 1 - \delta$, suppose $e \ge 6$ and
 $e \notin \{8, 12\}$, and write $\sigma^{**}$ for the biunitary divisor sum. Then at least one of
@@ -94,17 +86,6 @@ public theorem_wanted sigmaBiunitary_two_pow_cases (e s δ : ℕ) (hδ : δ ≤ 
         ∀ q ∈ ({q₁, q₂} : Finset ℕ),
           (q = 2 ^ (s - 1) - 1 ∨ q = 2 ^ s + 1 ∨ (5 < q ∧ q ^ 2 ≤ 2 ^ s - 3)) ∧
             ((q = 2 ^ (s - 1) - 1 ∨ q = 2 ^ s + 1) → 4 ∣ s ∧ δ = 1))
-
-/-- **Two prime factors of the biunitary divisor sum of $13^g$.** For every integer $g \ge 2$, the
-biunitary divisor sum $\sigma^{**}(13^g)$ has two distinct prime factors $q_1$ and $q_2$, neither
-of which lies in $\{2, 3, 41, 547\}$.
-
-Source: Tomohiro Yamada, *Determining all Biunitary Triperfect Numbers of a Certain Form*,
-Journal of Integer Sequences 28 (2025), Article 25.4.5, Lemma 8 (IV) (`jis-2025-25.4.5-lem-8`). -/
-public theorem_wanted exists_two_primes_dvd_sigmaBiunitary_thirteen_pow (g : ℕ) (hg : 2 ≤ g) :
-    ∃ q₁ q₂, q₁ ≠ q₂ ∧ q₁.Prime ∧ q₂.Prime ∧ q₁ ∣ sigmaBiunitary (13 ^ g) ∧
-      q₂ ∣ sigmaBiunitary (13 ^ g) ∧ q₁ ∉ ({2, 3, 41, 547} : Finset ℕ) ∧
-      q₂ ∉ ({2, 3, 41, 547} : Finset ℕ)
 
 end
 
