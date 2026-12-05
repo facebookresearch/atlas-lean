@@ -7,10 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# Long-genome limit of Eigen's quasispecies model: basins and trajectories
+# Long-genome limit of Eigen's quasispecies model: basins of the infinite system
 
-Deferred results on the infinite class system of Eigen's quasispecies model and on the
-convergence of the finite model to it, in the notation of
+Deferred results on the long-time behaviour of the infinite class system of Eigen's quasispecies
+model and of its deterministic Moran version, in the notation of
 `Domains.Biology.Dynamics.QuasispeciesLongGenome`. Fitnesses `f : ℕ → ℝ` are positive, with
 `f(k) < f(0)` for `k ≥ 1` and `f(k) → 1`; `a > 0` is the limit of `ℓ q`; `I(f)` is
 `recordSet f a`; the infinite class system has the vector field `infiniteField f a`, its solutions
@@ -25,10 +25,9 @@ asserts that every solution started in `E` tends to `0` coordinatewise, while th
 recursion with leading index `0` has a summable solution (its terms decay like `k⁻³`), which gives
 a constant solution with `y₀ > 0`; this is not proved here.
 
-Sources: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
-(2018) 1689–1712: Section 2 (the models (Eig), (DM), (Eig∞), (DM∞)), Theorem 3.1 (basins of the
-infinite system), Theorem 3.2 (convergence of trajectories) and the sentence after Theorem 3.3
-(the analogous results for the discrete-time models).
+Sources: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017): Section 2 (the models (Eig∞) and (DM∞)), Theorem 3.1 (basins of the infinite
+system) and the sentence after Theorem 3.3 (the analogous results for the discrete-time models).
 -/
 module
 
@@ -59,10 +58,10 @@ for every `k` iff `y(0)` satisfies the basin condition `InBasin f a y(0) i`, and
 `∑ₖ |yₖ(t) - ρⁱₖ| → 0`. If `y(0)` satisfies the basin condition for no `i ∈ I(f)`, then
 `yₖ(t) → 0` for every `k`.
 
-Dalmau (2018), Theorem 3.1, states this without the condition on `f(i) e^{-a}`.
+Dalmau (2017), Theorem 3.1, states this without the condition on `f(i) e^{-a}`.
 
-Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
-(2018) 1689–1712, Theorem 3.1. -/
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Theorem 3.1. -/
 theorem_wanted eigen_infinite_basins {f : ℕ → ℝ} {a : ℝ} (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
     (hmax : ∀ k, 0 < k → f k < f 0) (hlim : Tendsto f atTop (𝓝 1))
     (hne : ∀ i, (∀ j, i < j → f j < f i) → f i * Real.exp (-a) ≠ 1) {ρ : ℕ → ℕ → ℝ}
@@ -84,10 +83,10 @@ Then, for every `i ∈ I(f)`, `yₖ(n) → ρⁱₖ` for every `k` iff `InBasin 
 `∑ₖ |yₖ(n) - ρⁱₖ| → 0`; if `y(0)` satisfies the basin condition for no `i ∈ I(f)`, then
 `yₖ(n) → 0` for every `k`.
 
-Dalmau (2018) states this, by analogy with Theorem 3.1, without the condition on `f(i) e^{-a}`.
+Dalmau (2017) states this, by analogy with Theorem 3.1, without the condition on `f(i) e^{-a}`.
 
-Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
-(2018) 1689–1712, Section 2 (the model (DM∞)) and the sentence after Theorem 3.3. -/
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2 (the model (DM∞)) and the sentence after Theorem 3.3. -/
 theorem_wanted moran_infinite_basins {f : ℕ → ℝ} {a : ℝ} (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
     (hmax : ∀ k, 0 < k → f k < f 0) (hlim : Tendsto f atTop (𝓝 1))
     (hne : ∀ i, (∀ j, i < j → f j < f i) → f i * Real.exp (-a) ≠ 1) {ρ : ℕ → ℕ → ℝ}
@@ -100,30 +99,5 @@ theorem_wanted moran_infinite_basins {f : ℕ → ℝ} {a : ℝ} (ha : 0 < a) (h
       (InBasin f a (y 0) i → Tendsto (fun n => ∑' k, |y n k - ρ i k|) atTop (𝓝 0))) ∧
     ((∀ i ∈ recordSet f a, ¬ InBasin f a (y 0) i) →
       ∀ k, Tendsto (fun n => y n k) atTop (𝓝 0))
-
-/-- **Convergence of the trajectories of Eigen's model in the long-genome limit.** Let `κ ≥ 2`,
-`a > 0`, and let `f : ℕ → ℝ` be positive fitnesses with `f(k) < f(0)` for `k ≥ 1` and `f(k) → 1`.
-Let `ℓₙ → ∞` and `qₙ ∈ (0, 1)` with `qₙ → 0` and `ℓₙ qₙ → a`. For every `n` let `xₙ` solve Eigen's
-system for the classes `{0, …, ℓₙ}`, the fitnesses `f(0), …, f(ℓₙ)` and the class mutation matrix
-with parameters `κ`, `ℓₙ`, `qₙ`, on `t ≥ 0`, with `xₙ(0)` having nonnegative entries summing to
-one; write `xₙ,ₖ = 0` for `k > ℓₙ`. Let `y` solve the infinite class system with `y(0)` having
-nonnegative entries summing to one. If `xₙ,ₖ(0) → yₖ(0)` for every `k`, then for every `k` and
-every `T`, `xₙ,ₖ(t) → yₖ(t)` uniformly for `t ∈ [0, T]`.
-
-Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
-(2018) 1689–1712, Theorem 3.2. -/
-theorem_wanted tendstoUniformlyOn_eigen_trajectory {κ : ℕ} (hκ : 2 ≤ κ) {f : ℕ → ℝ} {a : ℝ}
-    (ha : 0 < a) (hf0 : ∀ k, 0 < f k) (hmax : ∀ k, 0 < k → f k < f 0)
-    (hlim : Tendsto f atTop (𝓝 1)) {ℓ : ℕ → ℕ} {q : ℕ → ℝ} (hq : ∀ n, 0 < q n ∧ q n < 1)
-    (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
-    (hℓq : Tendsto (fun n => (ℓ n : ℝ) * q n) atTop (𝓝 a)) {x : ∀ n, ℝ → Fin (ℓ n + 1) → ℝ}
-    (hx : ∀ n t, 0 ≤ t →
-      HasDerivAt (x n) (eigenField (fun i => f i) (mutationMatrix κ (ℓ n) (q n)) (x n t)) t)
-    (hx0 : ∀ n i, 0 ≤ x n 0 i) (hx1 : ∀ n, ∑ i, x n 0 i = 1) {y : ℝ → ℓ¹(ℕ, ℝ)}
-    (hy : IsInfiniteSolution f a y) (hy0 : ∀ k, 0 ≤ y 0 k) (hy1 : ∑' k, y 0 k = 1)
-    (hinit : ∀ k, Tendsto (fun n => if h : k < ℓ n + 1 then x n 0 ⟨k, h⟩ else 0) atTop
-      (𝓝 (y 0 k))) (k : ℕ) (T : ℝ) :
-    TendstoUniformlyOn (fun n t => if h : k < ℓ n + 1 then x n t ⟨k, h⟩ else 0)
-      (fun t => y t k) atTop (Set.Icc 0 T)
 
 end WantedExt.Biology.Dynamics.QuasispeciesLongGenomeWanted

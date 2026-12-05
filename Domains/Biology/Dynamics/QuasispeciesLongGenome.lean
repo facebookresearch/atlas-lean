@@ -23,7 +23,77 @@ import MathlibExt.Analysis.ODE.InvariantRegions
 /-!
 # Long-genome limit of Eigen's quasispecies model
 
-Draft: finite model.
+Genotypes are sequences of length `ℓ` over an alphabet of `κ` letters; class `k ∈ {0, …, ℓ}`
+collects the genotypes at Hamming distance `k` from a master sequence, and `f(k)` is the fitness
+of class `k`. Each site mutates with probability `q` per replication, into one of the other
+`κ - 1` letters chosen uniformly. For `κ ≥ 2` and `0 ≤ q ≤ 1`, a class-`i` parent then has a
+class-`k` offspring with probability `M(i, k) = P(i - B + C = k)`, for independent
+`B ∼ Bin(i, q/(κ-1))` and `C ∼ Bin(ℓ - i, q)`; `mutationMatrix` is this convolution of the two
+binomial laws, written for every real `q`. Eigen's system for the class frequencies `x` is
+`xₖ' = ∑ᵢ xᵢ f(i) M(i, k) - xₖ ∑ᵢ xᵢ f(i)` (`eigenField`), and its deterministic Moran version
+is `xₖ ↦ ∑ᵢ xᵢ f(i) M(i, k) / ∑ᵢ xᵢ f(i)`.
+
+In the regime `ℓ → ∞`, `q → 0`, `ℓ q → a`, back mutations vanish and forward mutations become
+Poisson(`a`). For fitnesses `f : ℕ → ℝ` whose restrictions to `{0, …, ℓ}` are the finite ones,
+the infinite class system is `yₖ' = ∑_{i ≤ k} yᵢ f(i) e^{-a} a^{k-i}/(k-i)! - yₖ ∑ᵢ yᵢ f(i)`
+(`infiniteField`), with solutions `y : ℝ → ℓ¹` (`IsInfiniteSolution`); its deterministic Moran
+version is `yₖ ↦ ∑_{i ≤ k} yᵢ f(i) e^{-a} a^{k-i}/(k-i)! / ∑ᵢ yᵢ f(i)`. The index set `I(f)`
+(`recordSet`) consists of the `i` with `f(i) e^{-a} > 1` and `f(j) < f(i)` for all `j > i`.
+
+## Main results
+
+* `eigen_finite_model`: for `κ ≥ 2`, `0 < q < 1` and positive fitnesses, `W = diag(f) M` has
+  positive entries, Eigen's field has exactly one zero `x*` with nonnegative entries summing to
+  one, `x*` is the normalized left Perron vector of `W`, its mean fitness is the Perron root of
+  `W`, and every solution started at such a vector converges to `x*`.
+* `eigen_q_zero`: for `q = 0`, `M` is the identity and every vertex of the simplex is a zero of
+  Eigen's field; so for `ℓ ≥ 1` the zero in the simplex is not unique and no point attracts every
+  solution started in the simplex.
+* `moran_finite_model`: for `κ ≥ 2`, `0 < q < 1` and positive fitnesses, the fixed points of the
+  deterministic Moran map in the simplex are the zeros of Eigen's field, and its orbits from the
+  simplex converge to `x*`.
+* `existsUnique_isStationaryProb`: for `a ≥ 0` and positive fitnesses with `f(k) → 1`, every
+  `i ∈ I(f)` has exactly one stationary probability vector `ρⁱ` of the infinite system with
+  `ρⁱ₀ = ⋯ = ρⁱ_{i-1} = 0 < ρⁱᵢ`.
+* `isStationaryProb_leading`: for `a > 0` and positive fitnesses with `f(k) → 1`, the leading
+  index `i` of a stationary probability vector has `f(j) < f(i)` for all `j > i` and
+  `f(i) e^{-a} ≥ 1`, so `i ∈ I(f)` when `f(i) e^{-a} ≠ 1`.
+* `moran_fixed_iff_isStationaryProb`: for positive fitnesses with `f(k) → 1`, the probability
+  vectors fixed by the infinite deterministic Moran map are the stationary probability vectors.
+* `isInfiniteSolution_mem_E`: for `a ≥ 0` and positive fitnesses with `f(k) → 1`, the set `E` of
+  probability vectors is positively invariant for the infinite system.
+* `tendstoUniformlyOn_eigen_trajectory`: for `κ ≥ 2`, `a ≥ 0` and positive fitnesses with
+  `f(k) → 1`, in the regime `ℓₙ → ∞`, `qₙ ∈ (0, 1)`, `qₙ → 0`, `ℓₙ qₙ → a`, solutions of Eigen's
+  system started in the simplex converge coordinatewise, uniformly on every bounded time interval,
+  to the solution of the infinite system started in `E`, when their initial values converge
+  coordinatewise.
+* `tendsto_moran_trajectory`: under the same hypotheses, the deterministic Moran iterates converge
+  coordinatewise, generation by generation.
+* `tendsto_eigen_stationary`: for `κ ≥ 2`, `a > 0` and positive fitnesses with `f(k) < f(0)` for
+  `k ≥ 1` and `f(k) → 1`, in the same regime, the zeros `x*` of Eigen's field in the simplex
+  converge coordinatewise to `0` if `f(0) e^{-a} < 1` and to `ρ⁰` if `f(0) e^{-a} > 1` (Eigen's
+  error threshold). By `moran_finite_model` these are also the fixed points of the deterministic
+  Moran map.
+
+The comparison of trajectories bounds the mean-fitness term with `∑ₖ yₖ(t) ≤ 1`, so that the
+Grönwall constant does not depend on the number of classes compared.
+
+## Not proved here
+
+* The boundary case `f(0) e^{-a} = 1` of the error threshold, which Dalmau's Theorem 3.3 puts in
+  the first case. There the limit equations can have a stationary probability vector with
+  `ρ₀ > 0` (as for `a = 1`, `f(0) = e` and `f(k) = k / (k + 3)` for `k ≥ 1`, where the stationary
+  recursion has a summable solution), and the source's argument does not settle the limit.
+* The basins theorem of the infinite system (Dalmau, Theorem 3.1) and its deterministic Moran
+  analogue, which `WantedExt.Biology.Dynamics.QuasispeciesLongGenomeWanted` states with the extra
+  hypothesis that `f(i) e^{-a} ≠ 1` for every `i` with `f(j) < f(i)` for all `j > i`.
+
+## References
+
+* J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1 (2017),
+  published in Bull. Math. Biol. 80 (2018) 1689–1712; with the numbering of the arXiv version:
+  Section 2 (the models and Propositions 2.1–2.2), Theorems 3.2 and 3.3 with their proofs in
+  Sections 5–6, and the sentence after Theorem 3.3 on the discrete-time models.
 -/
 
 @[expose] public section
@@ -213,8 +283,8 @@ such that:
   `t ≥ 0`, whose initial value has nonnegative entries summing to one, satisfies `x(t) → x*` as
   `t → ∞`.
 
-Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
-(2018) 1689–1712, Section 2, Proposition 2.1 and the remark after it. -/
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2, Proposition 2.1 and the remark after it. -/
 theorem eigen_finite_model (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 : q < 1) {f : Fin (ℓ + 1) → ℝ}
     (hf : ∀ i, 0 < f i) :
     (∀ i k, 0 < (Matrix.diagonal f * mutationMatrix κ ℓ q) i k) ∧
@@ -275,8 +345,8 @@ genome length `ℓ` and all fitnesses `f` on `{0, …, ℓ}`, the class mutation
 and every vertex `eⱼ` of the simplex is a zero of Eigen's vector field. So for `ℓ ≥ 1` the zero in
 the simplex is not unique, and no point attracts every solution started in the simplex.
 
-Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
-(2018) 1689–1712, Section 2 (the model with mutation probability `q`); derived here for
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2 (the model with mutation probability `q`); derived here for
 `q = 0`. -/
 theorem eigen_q_zero (κ ℓ : ℕ) (f : Fin (ℓ + 1) → ℝ) :
     mutationMatrix κ ℓ 0 = 1 ∧
@@ -320,8 +390,8 @@ Then a vector `y` with nonnegative entries summing to one is a fixed point of th
 sequence with `xₖ(n + 1) = ∑ᵢ xᵢ(n) f(i) M(i, k) / ∑ᵢ xᵢ(n) f(i)` for all `n` and `k`, whose
 initial value has nonnegative entries summing to one, converges to `x*`.
 
-Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
-(2018) 1689–1712, Section 2: the model (DM) and the remark after Proposition 2.1 that its fixed
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2: the model (DM) and the remark after Proposition 2.1 that its fixed
 point is the same `x*` and attracts its orbits. -/
 theorem moran_finite_model (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 : q < 1) {f : Fin (ℓ + 1) → ℝ}
     (hf : ∀ i, 0 < f i) {xs : Fin (ℓ + 1) → ℝ} (hxs0 : ∀ i, 0 ≤ xs i) (hxs1 : ∑ i, xs i = 1)
@@ -602,11 +672,11 @@ be positive fitnesses with `f(k) → 1`. For every `i ∈ I(f)`, that is every `
 `f(i) e^{-a} > 1` and `f(j) < f(i)` for all `j > i`, there is exactly one stationary probability
 vector `ρ` of the infinite class system with `ρ₀ = ⋯ = ρ_{i-1} = 0 < ρᵢ`.
 
-Dalmau (2018), Proposition 2.2, states this for `a > 0` and fitnesses with a strict maximum at
+Dalmau (2017), Proposition 2.2, states this for `a > 0` and fitnesses with a strict maximum at
 `0` (Assumption (B)).
 
-Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
-(2018) 1689–1712, Section 2, Proposition 2.2. -/
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2, Proposition 2.2. -/
 theorem existsUnique_isStationaryProb (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
     (hlim : Tendsto f atTop (𝓝 1)) {i : ℕ} (hi : i ∈ recordSet f a) :
     ∃! ρ : ℕ → ℝ, IsStationaryProb f a ρ ∧ (∀ k < i, ρ k = 0) ∧ 0 < ρ i := by
@@ -740,8 +810,8 @@ the infinite class system has an index `i` with `ρ₀ = ⋯ = ρ_{i-1} = 0 < ρ
 `j > i`, `f(j) < f(i)` and `ρⱼ > 0`; its mean fitness `∑ₖ ρₖ f(k)` is `f(i) e^{-a}`, and
 `f(i) e^{-a} ≥ 1`. In particular `i ∈ I(f)` whenever `f(i) e^{-a} ≠ 1`.
 
-Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
-(2018) 1689–1712, Section 2 (the stationary solutions of Proposition 2.2) and Section 6 (the
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2 (the stationary solutions of Proposition 2.2) and Section 6 (the
 mean-fitness argument); derived here in this form. -/
 theorem isStationaryProb_leading (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
     (hlim : Tendsto f atTop (𝓝 1)) {ρ : ℕ → ℝ} (hρ : IsStationaryProb f a ρ) :
@@ -807,8 +877,8 @@ nonnegative entries with `∑ₖ ρₖ = 1`. Then
 `ρₖ = ∑_{i=0}^{k} ρᵢ f(i) e^{-a} a^{k-i} / (k-i)! / ∑_{i ≥ 0} ρᵢ f(i)` for every `k` iff `ρ` is a
 stationary probability vector of the infinite class system.
 
-Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
-(2018) 1689–1712, Section 2 (the stationary solutions of (Eig∞) coincide with the fixed points
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2 (the stationary solutions of (Eig∞) coincide with the fixed points
 of (DM∞)). -/
 theorem moran_fixed_iff_isStationaryProb (hf0 : ∀ k, 0 < f k) (hlim : Tendsto f atTop (𝓝 1))
     {ρ : ℕ → ℝ} (hρ0 : ∀ k, 0 ≤ ρ k) (hρ1 : HasSum ρ 1) :
@@ -892,8 +962,8 @@ private theorem pairing_apply {B : ℝ} (hB : ∀ k, |f k| ≤ B) (z : ℓ¹(ℕ
 If `y(0)` has nonnegative entries with `∑ₖ yₖ(0) = 1`, then for every `t ≥ 0` the entries of
 `y(t)` are nonnegative and `∑ₖ yₖ(t) = 1`.
 
-Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
-(2018) 1689–1712, Section 2 (the paragraph after Proposition 2.2), which states it for `a > 0`
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2 (the paragraph after Proposition 2.2), which states it for `a > 0`
 and fitnesses with a strict maximum at `0`. -/
 theorem isInfiniteSolution_mem_E (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
     (hlim : Tendsto f atTop (𝓝 1)) {y : ℝ → ℓ¹(ℕ, ℝ)} (hy : IsInfiniteSolution f a y)
@@ -1486,10 +1556,10 @@ private theorem limit_props (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f 
 * if `f(0) e^{-a} > 1`, then `x*ₙ,ₖ → ρₖ`, where `ρ` is a stationary probability vector of the
   infinite class system with `ρ₀ > 0`.
 
-Dalmau (2018), Theorem 3.3, states the first case for `f(0) e^{-a} ≤ 1`.
+Dalmau (2017), Theorem 3.3, states the first case for `f(0) e^{-a} ≤ 1`.
 
-Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
-(2018) 1689–1712, Theorem 3.3 and its proof in Section 6. -/
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Theorem 3.3 and its proof in Section 6. -/
 theorem tendsto_eigen_stationary (hκ : 2 ≤ κ) (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
     (hmax : ∀ k, 0 < k → f k < f 0) (hlim : Tendsto f atTop (𝓝 1)) {ℓ : ℕ → ℕ} {q : ℕ → ℝ}
     (hq : ∀ n, 0 < q n ∧ q n < 1) (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
@@ -1654,11 +1724,11 @@ entries summing to one; write `xₙ,ₖ(m) = 0` for `k > ℓₙ`. Let `y : ℕ �
 and `k`, with `y(0)` having nonnegative entries summing to one. If `xₙ,ₖ(0) → yₖ(0)` for every
 `k`, then `xₙ,ₖ(m) → yₖ(m)` for every `m` and `k`.
 
-Dalmau (2018) states this, by analogy with Theorem 3.2, for `a > 0` and fitnesses with a strict
+Dalmau (2017) states this, by analogy with Theorem 3.2, for `a > 0` and fitnesses with a strict
 maximum at `0`.
 
-Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
-(2018) 1689–1712, Section 2 (the models (DM) and (DM∞)) and the sentence after Theorem 3.3. -/
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2 (the models (DM) and (DM∞)) and the sentence after Theorem 3.3. -/
 theorem tendsto_moran_trajectory (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
     (hlim : Tendsto f atTop (𝓝 1)) {ℓ : ℕ → ℕ} {q : ℕ → ℝ} (hq : ∀ n, 0 < q n ∧ q n < 1)
     (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
@@ -2086,7 +2156,7 @@ private theorem trajectory_bound (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0
         (eigenField (fun i => f i) (mutationMatrix κ ℓ q) (x t) ⟨j, hjℓ j⟩) t := by
       rw [hXj]
       exact h1
-    show HasDerivAt (fun s => X s j - y s j) (EF t j - infiniteField f a (y t) j) t
+    change HasDerivAt (fun s => X s j - y s j) (EF t j - infiniteField f a (y t) j) t
     rw [hEFj]
     exact h3.sub h2
   have hnormD : ∀ t, ‖D t‖ = ∑ j ∈ Finset.range (N + 1), |X t j - y t j| := by
@@ -2141,11 +2211,11 @@ write `xₙ,ₖ = 0` for `k > ℓₙ`. Let `y` solve the infinite class system w
 nonnegative entries summing to one. If `xₙ,ₖ(0) → yₖ(0)` for every `k`, then for every `k` and
 every `T`, `xₙ,ₖ(t) → yₖ(t)` uniformly for `t ∈ [0, T]`.
 
-Dalmau (2018), Theorem 3.2, states this for `a > 0`, `T > 0` and fitnesses with a strict
+Dalmau (2017), Theorem 3.2, states this for `a > 0`, `T > 0` and fitnesses with a strict
 maximum at `0`.
 
-Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
-(2018) 1689–1712, Theorem 3.2 and its proof in Section 5. -/
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Theorem 3.2 and its proof in Section 5. -/
 theorem tendstoUniformlyOn_eigen_trajectory (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
     (hlim : Tendsto f atTop (𝓝 1)) {ℓ : ℕ → ℕ} {q : ℕ → ℝ} (hq : ∀ n, 0 < q n ∧ q n < 1)
     (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
