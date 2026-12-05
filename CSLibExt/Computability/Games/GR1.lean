@@ -330,8 +330,8 @@ Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis 
 designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.2. Its
 Equation (3) is the vector form, with variables $Z_1, \dots, Z_n$ and
 $q_j \cap \mathrm{Cpre}(Z_{j \oplus 1})$ in place of $q_j \cap \mathrm{Cpre}(Z)$; the form with a
-single variable $Z$ is the translation that its footnote 5 gives and that its Figure 1
-computes. -/
+single variable $Z$ is the translation that its footnote 5 gives, and its Figure 1 iterates a
+single set variable $Z$. -/
 def gr1Fixpoint : Set (X × Y) :=
   OrderHom.gfp (G.outerStep p q)
 
@@ -972,7 +972,7 @@ Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis 
 designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.2, Lemma 2
 (cited there from N. Piterman, A. Pnueli and Y. Sa'ar, VMCAI 2006), stated there for the vector
 form of Equation (3); the form with a single variable $Z$ is the translation that its footnote 5
-gives and that its Figure 1 computes. -/
+gives, and its Figure 1 iterates a single set variable $Z$. -/
 theorem winningRegion_eq_gr1Fixpoint [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 < n) :
     G.winningRegion p q = G.gr1Fixpoint p q := by
   refine (OrderHom.le_gfp _ (G.winningRegion_subset_outerStep p q hm)).antisymm ?_
