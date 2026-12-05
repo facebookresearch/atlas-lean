@@ -471,54 +471,30 @@ lemma evenSubgraph_decomp (F : Finset (Sym2 V)) (hF : ∀ e ∈ F, ¬ e.IsDiag)
   refine ⟨(subgraphF F).ConnectedComponent, inferInstance, Finset.univ,
     fun c => c.out,
     fun c => (compEulerWalk F hF hev c.out).mapLe (compF_le F c.out), ?_, ?_⟩
+  all_goals simp only [SimpleGraph.Walk.edges_mapLe_eq_edges, compEulerWalk_edges_toFinset]
   · ext e
     rw [Finset.mem_biUnion]
     constructor
     · intro he
       induction e with
       | h x y =>
-        refine ⟨(subgraphF F).connectedComponentMk x, Finset.mem_univ _, ?_⟩
-        simp only
-        rw [SimpleGraph.Walk.edges_mapLe_eq_edges, List.mem_toFinset]
-
-        have hcov := compEulerWalk_cov F hF hev ((subgraphF F).connectedComponentMk x).out
-        apply hcov
-        rw [mem_compF_edgeSet F hF _ s(x,y)]
-        exact ⟨he, edge_reachable_from_out F hF he⟩
+        exact ⟨(subgraphF F).connectedComponentMk x, Finset.mem_univ _,
+          Finset.mem_filter.mpr ⟨he, edge_reachable_from_out F hF he⟩⟩
     · rintro ⟨c, _, hc⟩
-      simp only at hc
-      rw [SimpleGraph.Walk.edges_mapLe_eq_edges, List.mem_toFinset] at hc
-      have : e ∈ (compF F c.out).edgeSet :=
-        (compEulerWalk F hF hev c.out).edges_subset_edgeSet hc
-      rw [mem_compF_edgeSet F hF c.out e] at this
-      exact this.1
+      exact (Finset.mem_filter.mp hc).1
   · intro c _ d _ hcd
     apply Finset.disjoint_left.mpr
     intro e hec hed
-    simp only at hec hed
-    rw [SimpleGraph.Walk.edges_mapLe_eq_edges, List.mem_toFinset] at hec hed
-    have hcc : e ∈ (compF F c.out).edgeSet :=
-      (compEulerWalk F hF hev c.out).edges_subset_edgeSet hec
-    have hdd : e ∈ (compF F d.out).edgeSet :=
-      (compEulerWalk F hF hev d.out).edges_subset_edgeSet hed
-    rw [mem_compF_edgeSet F hF c.out e] at hcc
-    rw [mem_compF_edgeSet F hF d.out e] at hdd
-
-    revert hcc hdd
+    rw [Finset.mem_filter] at hec hed
     induction e with
     | h x y =>
-      intro hcc hdd
-      have hcx : (subgraphF F).Reachable c.out x := hcc.2 x (by rw [Sym2.mem_iff]; left; rfl)
-      have hdx : (subgraphF F).Reachable d.out x := hdd.2 x (by rw [Sym2.mem_iff]; left; rfl)
-      have : c = d := by
-        have h1 : (subgraphF F).connectedComponentMk c.out
-            = (subgraphF F).connectedComponentMk x := ConnectedComponent.sound hcx
-        have h2 : (subgraphF F).connectedComponentMk d.out
-            = (subgraphF F).connectedComponentMk x := ConnectedComponent.sound hdx
-        have hco : (subgraphF F).connectedComponentMk c.out = c := c.out_eq
-        have hdo : (subgraphF F).connectedComponentMk d.out = d := d.out_eq
-        rw [hco] at h1; rw [hdo] at h2; rw [h1, ← h2]
-      exact hcd this
+      have hcx : (subgraphF F).Reachable c.out x := hec.2 x (Sym2.mem_mk_left x y)
+      have hdx : (subgraphF F).Reachable d.out x := hed.2 x (Sym2.mem_mk_left x y)
+      apply hcd
+      calc c = (subgraphF F).connectedComponentMk c.out := c.out_eq.symm
+        _ = (subgraphF F).connectedComponentMk x := ConnectedComponent.sound hcx
+        _ = (subgraphF F).connectedComponentMk d.out := (ConnectedComponent.sound hdx).symm
+        _ = d := d.out_eq
 
 omit [DecidableEq V] in
 lemma subgraphF_le_of_subset {Gd : SimpleGraph V} [DecidableRel Gd.Adj]
@@ -550,18 +526,9 @@ lemma evenSubgraphWalkDecomp_general (Gd : SimpleGraph V) [DecidableRel Gd.Adj] 
   have hF_no_diag : ∀ e ∈ F, ¬ e.IsDiag := fun e he => not_isDiag_of_mem_edgeFinset (hFsub he)
   obtain ⟨ι, hιdec, s, w, W, hcov, hdisj⟩ := evenSubgraph_decomp F hF_no_diag hFev
   have hle : subgraphF F ≤ Gd := subgraphF_le_of_subset hFsub
-  have hbu : s.biUnion (fun i => (W i).edges.toFinset)
-      = s.biUnion (fun i => ((W i).mapLe hle).edges.toFinset) := by
-    apply Finset.biUnion_congr rfl
-    intro i _
-    exact (edges_mapLe_toFinset hle (W i)).symm
-  refine ⟨ι, hιdec, s, w, fun i => (W i).mapLe hle, ?_, ?_⟩
-  · exact hcov.trans hbu
-  · intro i hi j hj hij
-    have hd := hdisj hi hj hij
-    simp only [Function.onFun]
-    rw [edges_mapLe_toFinset hle (W i), edges_mapLe_toFinset hle (W j)]
-    exact hd
+  refine ⟨ι, hιdec, s, w, fun i => (W i).mapLe hle, ?_⟩
+  simp only [edges_mapLe_toFinset hle]
+  exact ⟨hcov, hdisj⟩
 
 end ComponentIndex
 
@@ -638,15 +605,8 @@ noncomputable def edgeCrossing_of_boundsRegion [Nonempty V] (hG : Gp.Preconnecte
 
 omit [Fintype V] [DecidableRel Gd.Adj] in
 lemma dualWalkBoundsRegion_of_edgeless (ψ : Sym2 V ≃ Sym2 V) (hGd : Gd.edgeSet = ∅) :
-    DualWalkBoundsRegion Gp Gd ψ := by
-  intro w W
-  refine ⟨fun _ => false, ?_⟩
-  intro u v _
-  have hnil : W.edges = [] := edges_eq_nil_of_isEmpty_edgeSet hGd W
-  have hempty : (W.edges.toFinset).image ψ.symm = (∅ : Finset (Sym2 V)) := by
-    rw [hnil]; simp
-  rw [hempty]
-  simp
+    DualWalkBoundsRegion Gp Gd ψ :=
+  dualWalkHasSideColouring_of_edgeless ψ hGd
 
 end RegionSide
 
