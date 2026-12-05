@@ -18,8 +18,6 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Topology.Algebra.Order.LiminfLimsup
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -61,7 +59,8 @@ line `S + I = S* + I*`, so convergence needs an invariance step, done here along
 trajectory rather than with a semiflow. `V` is nonincreasing, so the solution stays in a box
 `[m, M]²` with `m > 0`; the dissipation bound and
 `MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation` give `N → N*`; then
-`N'` is Lipschitz, so Barbălat's lemma gives `N' → 0`, and
+`N'` is Lipschitz, so Barbălat's lemma (`MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitz`)
+gives `N' → 0`, and
 `N' = (b + α) (S - S*) - (α + m₀ + m₁ (N + N*)) (N - N*)` gives `S → S*` and `I → I*`.
 
 ## References
@@ -331,45 +330,6 @@ private theorem abs_sub_le_of_hasDerivAt {u u' : ℝ → ℝ} {L : ℝ}
     (fun x hx => by simpa [Real.norm_eq_abs] using hb x hx) (mem_Ici.2 hs) (mem_Ici.2 ht)
   simpa [Real.norm_eq_abs] using this
 
--- Barbălat's lemma in derivative form: if `F` converges and its derivative `g` on `[0, ∞)` is
--- Lipschitz there, then `g → 0`. A case of
--- `MetaMathlibExt.tendsto_zero_of_uniformContinuousOn_Ici_of_integral_tendsto`.
-private theorem tendsto_zero_of_hasDerivAt_of_lipschitz {F g : ℝ → ℝ} {c L : ℝ}
-    (hF : Tendsto F atTop (𝓝 c)) (hd : ∀ t, 0 ≤ t → HasDerivAt F (g t) t) (hL : 0 ≤ L)
-    (hg : ∀ s t, 0 ≤ s → 0 ≤ t → |g t - g s| ≤ L * |t - s|) : Tendsto g atTop (𝓝 0) := by
-  have hcont : ContinuousOn g (Ici 0) := by
-    intro x hx
-    rw [Metric.continuousWithinAt_iff]
-    intro ε hε
-    refine ⟨ε / (L + 1), by positivity, fun y hy hxy => ?_⟩
-    rw [Real.dist_eq] at hxy ⊢
-    calc |g y - g x| ≤ L * |y - x| := hg x y hx hy
-      _ ≤ L * (ε / (L + 1)) := by gcongr
-      _ < ε := by
-        rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
-        nlinarith
-  have huc : UniformContinuousOn g (Ici 0) := by
-    rw [Metric.uniformContinuousOn_iff]
-    intro ε hε
-    refine ⟨ε / (L + 1), by positivity, fun x hx y hy hxy => ?_⟩
-    rw [Real.dist_eq] at hxy ⊢
-    calc |g x - g y| ≤ L * |x - y| := hg y x hy hx
-      _ ≤ L * (ε / (L + 1)) := by gcongr
-      _ < ε := by
-        rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
-        nlinarith
-  refine MetaMathlibExt.tendsto_zero_of_uniformContinuousOn_Ici_of_integral_tendsto huc
-    (L := c - F 0) ?_
-  have hlim : Tendsto (fun t => F t - F 0) atTop (𝓝 (c - F 0)) := hF.sub_const _
-  refine hlim.congr' ?_
-  filter_upwards [eventually_ge_atTop 0] with t ht
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (f := F)]
-  · intro x hx
-    rw [uIcc_of_le ht] at hx
-    exact hd x hx.1
-  · exact (hcont.mono fun x hx => by
-      rw [uIcc_of_le ht] at hx; exact hx.1).intervalIntegrable
-
 namespace Params
 
 section Stability
@@ -606,7 +566,7 @@ theorem tendsto_totalRate :
   have hB : 0 ≤ B := (hbd 0 le_rfl).1.1.le.trans (hbd 0 le_rfl).1.2
   set L := P.b x₁ * K + P.α x₂ * K + (P.m₀ + P.m₁ * (4 * B)) * (K + K) with hL
   have hL0 : 0 ≤ L := by positivity
-  refine tendsto_zero_of_hasDerivAt_of_lipschitz (h.tendsto_total hb hα hβ hR hS0 hI0) hNd hL0
+  refine MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitz (h.tendsto_total hb hα hβ hR hS0 hI0) hNd hL0
     fun s t hs ht => ?_
   have e : P.b x₁ * S t - P.α x₂ * I t - P.mortality (S t + I t) * (S t + I t) -
       (P.b x₁ * S s - P.α x₂ * I s - P.mortality (S s + I s) * (S s + I s)) =
