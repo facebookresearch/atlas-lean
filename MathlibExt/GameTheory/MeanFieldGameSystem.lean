@@ -14,8 +14,10 @@ public import MathlibExt.Probability.Diffusion.FokkerPlanckGradient
 /-!
 # The second-order mean field game system
 
-The mean field game system of Lasry and Lions, in the form of Lions' Collège de France lectures
-as written up by Cardaliaguet, on `ℝᵈ` (here `Fin d → ℝ`) and the time interval `[0, T]`:
+The mean field game system of Lasry and Lions (their finite-horizon system (1)–(2), stated on the
+torus for a general Hamiltonian in C. R. Acad. Sci. Paris, Sér. I 343 (2006) 679–684), in the
+form of Lions' Collège de France lectures as written up by Cardaliaguet, on `ℝᵈ` (here
+`Fin d → ℝ`) and the time interval `[0, T]`:
 
 * (i) `-∂ₜu - Δu + |Du|²/2 = F(x, m(t))` (Hamilton–Jacobi–Bellman, backward);
 * (ii) `∂ₜm - Δm - div(m Du) = 0` (Fokker–Planck, forward);
@@ -41,6 +43,8 @@ are admissible data.
 
 ## References
 
+* J.-M. Lasry and P.-L. Lions, *Jeux à champ moyen. II – Horizon fini et contrôle optimal*,
+  C. R. Acad. Sci. Paris, Sér. I 343 (2006) 679–684, system (1)–(2) (p. 680).
 * P. Cardaliaguet, *Notes on Mean Field Games (from P.-L. Lions' lectures at Collège de France)*,
   version of 27 September 2013, §3 (system (8) and the definition before Theorem 3.1).
 * J.-M. Lasry and P.-L. Lions, *Mean field games*, Japan. J. Math. 2 (2007) 229–260.
@@ -55,8 +59,9 @@ namespace MathlibExt.GameTheory.MeanFieldGameSystem
 
 variable {d : ℕ}
 
-/-- **Classical solution of the mean field game system** (Lasry–Lions; Cardaliaguet, *Notes on
-Mean Field Games*, system (8)). For functions `u(x, t)` and `m(x, t)` of `x ∈ ℝᵈ` and `t ∈ ℝ`,
+/-- **Classical solution of the mean field game system** (Lasry and Lions, C. R. Acad. Sci.
+Paris, Sér. I 343 (2006), system (1)–(2); Cardaliaguet, *Notes on Mean Field Games*, system (8)).
+For functions `u(x, t)` and `m(x, t)` of `x ∈ ℝᵈ` and `t ∈ ℝ`,
 the pair `(u, m)` is a classical solution on `[0, T]`, with `μ(t)` the probability measure of
 density `m(·, t)`, when:
 * `u` and `m` are continuous on `ℝᵈ × [0, T]`;
@@ -72,10 +77,12 @@ Cardaliaguet's definition (before his Theorem 3.1): `u, m : ℝᵈ × [0, T] →
 class `C²` in space and `C¹` in time, and solve (8) in the classical sense. Here the `C²`/`C¹`
 regularity is required only for `0 < t < T`.
 
-Source: P. Cardaliaguet, *Notes on Mean Field Games*, version of 27 September 2013, system (8)
-and the definition of classical solution before Theorem 3.1 (p. 10), with "of class `C²` in
-space and `C¹` in time" read jointly in `(x, t)`, as in the classes `C^{s+α}` of his §3.2
-(p. 12). -/
+Source: J.-M. Lasry and P.-L. Lions, *Jeux à champ moyen. II – Horizon fini et contrôle
+optimal*, C. R. Acad. Sci. Paris, Sér. I 343 (2006) 679–684, system (1)–(2) (p. 680), stated
+there on the torus for a general Hamiltonian; P. Cardaliaguet, *Notes on Mean Field Games*,
+version of 27 September 2013, system (8) and the definition of classical solution before
+Theorem 3.1 (p. 10), with "of class `C²` in space and `C¹` in time" read jointly in `(x, t)`, as
+in the classes `C^{s+α}` of his §3.2 (p. 12). -/
 def IsMFGClassicalSolution (F G : (Fin d → ℝ) → ProbabilityMeasure (Fin d → ℝ) → ℝ)
     (m₀ : (Fin d → ℝ) → ℝ) (T : ℝ) (u m : (Fin d → ℝ) → ℝ → ℝ)
     (μ : ℝ → ProbabilityMeasure (Fin d → ℝ)) : Prop :=
