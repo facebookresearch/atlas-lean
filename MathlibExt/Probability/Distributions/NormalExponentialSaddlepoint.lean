@@ -73,8 +73,11 @@ theorem hasDerivAt_cumulant (μ v : ℝ) {α t : ℝ} (ha : 0 < α) (ht : t < 1 
     HasDerivAt (cumulant μ v α) (μ + v * t + tiltedScale α t) t := by
   have hd : HasDerivAt (fun s : ℝ => 1 - α * s) (-α) t := by
     simpa only [mul_one] using ((hasDerivAt_id' t).const_mul α).const_sub 1
-  have hlog : HasDerivAt (fun s : ℝ => Real.log (1 - α * s)) ((1 - α * t)⁻¹ * -α) t :=
-    (Real.hasDerivAt_log (denom_pos ha ht).ne').comp t hd
+  have houter : HasDerivAt Real.log (1 - α * t)⁻¹ (1 - α * t) :=
+    Real.hasDerivAt_log (denom_pos ha ht).ne'
+  have hcomp := houter.comp t hd
+  have hlog : HasDerivAt (fun s : ℝ => Real.log (1 - α * s)) ((1 - α * t)⁻¹ * -α) t := by
+    simpa only [Function.comp_def] using hcomp
   have hp : HasDerivAt (fun s : ℝ => μ * s + v * s ^ 2 / 2) (μ + v * t) t := by
     refine (((hasDerivAt_id' t).const_mul μ).fun_add
       (((hasDerivAt_pow 2 t).const_mul v).div_const 2)).congr_deriv ?_
