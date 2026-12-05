@@ -15,18 +15,34 @@ The construction requires the full Waldhausen gluing axiom and the compatible it
 - [Waldhausen categories without the gluing axiom](../../../../Topology/homotopical-algebra/waldhausen-categories-and-cofibration-sequences/waldhausen-category-without-gluing.md)
 - [Stages of degree $n$ of the S-construction](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/is-stage.md)
 - [The category of spectra](../../../../Topology/algebraic-topology/stable-homotopy-theory/spectra.md)
+- [The full Waldhausen gluing axiom](../../../not-yet-classified/waldhausen-gluing-axiom.md)
+
+- [Chosen-zero S-stage categories](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/chosen-zero-stage-category.md)
+- [Cofibrations and weak equivalences of S-stages](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/s-stage-cofibrations-and-weak-equivalences.md)
+- [Simplicial Waldhausen categories and exact functors](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/simplicial-waldhausen-categories.md)
+- [The bisimplicial nerve of weak equivalences of S-stages](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/weak-stage-bisimplicial-nerve.md)
+- [Geometric realization of a bisimplicial set](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/bisimplicial-realization.md)
+
+## Proof depends on
+
+- [S-stages carry the full Waldhausen structure](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/s-stage-full-waldhausen-structure.md)
+- [The S-construction is simplicial in full Waldhausen categories](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/simplicial-full-waldhausen-refinement.md)
+- [Iterated S-stages inherit full gluing](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/iterated-s-stage-gluing.md)
+- [Chosen-zero and zero-object diagonal S-realizations agree](../../../../Topology/homotopical-algebra/finite-stages-of-the-waldhausen-s-construction/full-gluing-and-source-comparisons/source-iszero-realization-comparison.md)
 
 ## Sources
 
-- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV Definition 8.5, Lemma 8.5.4 and Remark 8.5.5.
+- C. A. Weibel, The K-book: An introduction to algebraic K-theory, Graduate Studies in Mathematics 145, AMS, 2013 — [checked edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV Definition 8.5, Lemma 8.5.4 and Remark 8.5.5; V Extension Theorem 1.3.
 
 ## Expansion
 
-This construction still requires the following prerequisites.
-
-1. A full Waldhausen category: complete the pointed cofibration and weak-equivalence data by the gluing axiom. A map between two cofibration spans which is a weak equivalence at all three objects must induce a weak equivalence on their pushouts.
-2. The categories $S_n\mathcal W$, with cofibrations and objectwise weak equivalences, their gluing property, and the compatible face and degeneracy functors. A predicate identifying individual finite stages does not supply this simplicial Waldhausen-category construction.
-3. Iterated S-constructions, realizations of their weak-equivalence subcategories and the spectrum structure maps.
-4. An independent S-construction additivity theorem and its delooping consequence, proving the positive Omega-spectrum property and the stated infinite-loop-space identification. The spectrum-level additivity theorem uses $K(\mathcal W)$ and cannot serve as the earlier construction prerequisite.
-
-Until these supports are present, the category without gluing and its finite-stage predicate do not establish the K-spectrum construction.
+1. Construct the spectrum structure maps from the one-skeleton in the new
+   S-direction on the pointed realizations, using the chosen-zero degree-zero
+   stage for the reduced simplicial direction.
+2. Prove space-level additivity: the source and quotient functors from the
+   Waldhausen category of cofibration sequences induce a homotopy equivalence
+   from its realized weak S-construction to the product of two copies of that
+   of $\mathcal W$.
+3. Prove the positive $\Omega$-spectrum property for the adjoints of the
+   structure maps and identify its infinite loop space with
+   $\Omega|wS_\bullet\mathcal W|$.
