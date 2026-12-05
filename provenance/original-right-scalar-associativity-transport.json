@@ -1,0 +1,16 @@
+{
+  "production_paths": [
+    "MathlibExt/CategoryTheory/Monoidal/Mod/RightScalarAssociativity.lean",
+    "MathlibExt/CategoryTheory/Monoidal/Mod/RightScalarAssociativityQuotient.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/CategoryTheory/Monoidal/Mod/RightScalarAssociativityReceivingClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/20609",
+  "providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/15956",
+    "https://github.com/facebookresearch/atlas-lean/pull/19851"
+  ],
+  "source_credit": "Original right-module adjunction and canonical scalar compositor associativity, with their existing provenance.",
+  "validation": "Focused Lean 4.36 producers, eight importing examples, and eight standard-only axiom readbacks."
+}
