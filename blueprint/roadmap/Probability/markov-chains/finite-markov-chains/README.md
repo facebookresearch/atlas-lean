@@ -9,4 +9,15 @@
 
 - [Möhle's lemma on Markov chains with two time scales](mohle-s-separation-of-timescales-lemma-for-finit.md)
 - [Absorption probabilities and mean times of a finite Markov chain](absorption-probabilities-and-mean-absorption-tim.md)
-- [Strong lumpability onto the image of a finite Markov chain](strong-lumpability-of-finite-markov-chains.md)
+
+## Strong lumpability
+
+A map groups the original states into fibers. If the totals from a state to
+another fiber depend only on the starting fiber, the grouped process is itself
+Markov. In discrete time the totals are transition probabilities; in continuous
+time the off-diagonal totals are jump rates. Only fibers with states in them
+determine quotient rows.
+
+- [Fiber sums of a finite matrix quotient](finite-matrix-quotient-fiber-sums.md)
+- [Strong lumpability in discrete time](discrete-time-strong-lumpability.md)
+- [Strong lumpability in continuous time](continuous-time-strong-lumpability.md)

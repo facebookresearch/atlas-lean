@@ -15,7 +15,7 @@ Applying the reduction to every chain gives exponential savings. For example, in
 ## Proof depends on
 
 - [The Lander–Green forward recursion](likelihood-eq-forward.md)
-- [Strong lumpability onto the image of a finite Markov chain](../../../../Probability/markov-chains/finite-markov-chains/strong-lumpability-of-finite-markov-chains.md)
+- [Strong lumpability in discrete time](../../../../Probability/markov-chains/finite-markov-chains/discrete-time-strong-lumpability.md)
 
 ## Expansion
 
