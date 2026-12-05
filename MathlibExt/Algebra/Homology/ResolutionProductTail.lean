@@ -79,7 +79,7 @@ instance resolutionStupidTruncProjection_epi
 
 /-- In an actual retained chain degree, the native projection and its
 objectwise section also compose to the original identity. -/
-private theorem resolutionStupidTruncf_projection_section
+theorem resolutionStupidTruncf_projection_section
     {C : Type u} [Category.{v} C] [Abelian C]
     (K : ChainComplex C ℤ) (a : ℤ) (m : ℕ) :
     K.πStupidTruncf (ComplexShape.embeddingUpIntGE a).op
@@ -144,6 +144,7 @@ def resolutionStupidTruncCut {C : Type u} [Category.{v} C] [Abelian C]
     (K.πStupidTrunc (ComplexShape.embeddingUpIntGE b).op).f p
   comm' p p' h := by
     apply (cancel_epi ((K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).f p)).1
+    symm
     calc
       (K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).f p ≫
           ((K.stupidTrunc (ComplexShape.embeddingUpIntGE a).op).d p p' ≫
@@ -161,7 +162,7 @@ def resolutionStupidTruncCut {C : Type u} [Category.{v} C] [Abelian C]
             rw [stupidTruncProjection_cut_factor K a b hab p']
       _ = (K.πStupidTrunc (ComplexShape.embeddingUpIntGE b).op).f p ≫
           (K.stupidTrunc (ComplexShape.embeddingUpIntGE b).op).d p p' :=
-            (K.πStupidTrunc (ComplexShape.embeddingUpIntGE b).op).comm p p'
+            ((K.πStupidTrunc (ComplexShape.embeddingUpIntGE b).op).comm p p').symm
       _ = ((K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).f p ≫ _) ≫
           (K.stupidTrunc (ComplexShape.embeddingUpIntGE b).op).d p p' := by
             rw [stupidTruncProjection_cut_factor K a b hab p]
@@ -260,6 +261,7 @@ def resolutionTailMap
   f q := (K.X q).resolutionStupidTruncCut a b hab
   comm' q q' h := by
     apply (cancel_epi ((K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE a).op)).1
+    symm
     change (K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE a).op ≫
         (HomologicalComplex.stupidTruncMap (K.d q q') (ComplexShape.embeddingUpIntGE a).op ≫
           (K.X q').resolutionStupidTruncCut a b hab) =
@@ -628,7 +630,7 @@ def dualResolutionTailDegreeFanIsLimit
       dsimp only [μ, q, r]
       rw [dif_pos hr]
       have hNat : (p + (m : ℤ) - p).toNat = m := by omega
-      rw [hNat]
+      simp only [hNat]
       change ((K.resolutionTailProjection p).f q).f r ≫
           (K.X q).ιStupidTruncf (ComplexShape.embeddingUpIntGE p).op r ≫
             ((𝟙 ((K.X q).X r) ≫ 𝟙 ((K.X q).X r)) ≫
