@@ -441,7 +441,6 @@ private theorem rect_eq (ω₀ : ℝ) (Δ : ℝ≥0) (hΔ : 0 < Δ) (β : ℂ �
       - (∫ x : ℝ in -R..R, lorentzDiff ω₀ Δ β (↑x - ↑R * I))
       + I • (∫ y : ℝ in (0 : ℝ)..-R, lorentzDiff ω₀ Δ β (↑R + ↑y * I))
       - I • (∫ y : ℝ in (0 : ℝ)..-R, lorentzDiff ω₀ Δ β (↑(-R) + ↑y * I)) = 0 := by
-  have hδ : 0 < (Δ : ℝ) := by exact_mod_cast hΔ
   have hHc := lorentzDiff_continuousOn ω₀ Δ hΔ β hβc hβd
   set z : ℂ := ((-R : ℝ) : ℂ) with hzdef
   set w : ℂ := ((R : ℝ) : ℂ) - ↑R * I with hwdef
@@ -564,10 +563,6 @@ theorem integral_mul_lorentzian (ω₀ : ℝ) (Δ : ℝ≥0) (hΔ : 0 < Δ) (β 
   have hΔne : Δ ≠ 0 := hΔ.ne'
   have hH0 := integral_lorentzDiff_eq_zero ω₀ Δ hΔ β hβ1 hβc hβd
   have hHI := lorentzDiff_integrable ω₀ Δ hΔ β hβ1 hβc hβd
-  have hcontβ : Continuous (fun x : ℝ => β x) := by
-    have hcomp : ContinuousOn (β ∘ ((↑) : ℝ → ℂ)) Set.univ :=
-      hβc.comp Complex.continuous_ofReal.continuousOn (fun x _ => by simp)
-    simpa [Function.comp_def] using continuousOn_univ.mp hcomp
   have hcontL : Continuous (fun x : ℝ => (cauchyPDFReal ω₀ Δ x : ℂ)) := by
     have hreal : Continuous (fun x : ℝ => cauchyPDFReal ω₀ Δ x) := by
       simp only [cauchyPDFReal_def]

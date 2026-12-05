@@ -121,18 +121,6 @@ public theorem_wanted minusculePolynomialA_asymptotically_normal (x : ℝ) :
           ((minusculePolynomialA n).coeff k : ℝ)) / (((minusculePolynomialA n).eval 1 : ℚ) : ℝ))
       atTop (𝓝 (ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) x))
 
-/-- **$x$-log-concavity of the minuscule polynomials.** Let $N_n$ denote the type-A minuscule
-polynomial. For all natural numbers $n$ and $k$, the coefficient of $x^k$ in
-$N_n(x)^2 - N_{n+1}(x) N_{n-1}(x)$ is non-negative, where $N_{n-1}$ is read as $N_0$ when $n = 0$.
-
-For $n \le 1$ the polynomial is $0$ since $N_0 = N_1 = 0$.
-
-Source: Ding and Zeng, *Some New Results on the Minuscule Polynomials of Type A*, Journal of
-Integer Sequences 28 (2025), Article 25.1.2, Theorem 14. -/
-public theorem_wanted minusculePolynomialA_x_logConcave (n k : ℕ) :
-    0 ≤ (minusculePolynomialA n ^ 2 -
-      minusculePolynomialA (n + 1) * minusculePolynomialA (n - 1)).coeff k
-
 /-- **Total positivity of the coefficient matrix of the minuscule polynomials.** Let $N_{n,k}$
 be the coefficient of $x^k$ in the type-A minuscule polynomial $N_n(x)$. The infinite real matrix
 $[N_{n,k}]_{n,k \ge 1}$, whose entry in row $i$ and column $j$ ($i, j \ge 0$) is

@@ -10,6 +10,8 @@ module
 
 public import CSLibExt.Planning.MotionPlanning.PolygonalWorkspace
 public meta import CSLibExt.Planning.MotionPlanning.PolygonalWorkspace
+import CSLibExt.Algorithms.Lean.Geometry.PolygonTriangulation
+import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Lp.PiLp
@@ -2761,5 +2763,148 @@ noncomputable def gpHoleWorkspace : Workspace where
 
 #print axioms frontier_hole2Region
 #print axioms gpHoleWorkspace
+
+/-! ## Triangulating the slanted triangle
+
+Keep this regression with its existing test fixture. No private declarations are imported into
+another module. The single closed triangular face covers the polygon, and its only sides are the
+three boundary sides, including the closing side from the last vertex to the first. -/
+
+namespace TriangulationFixture
+
+open Cslib.Algorithms.Lean.Geometry.PolygonTriangulation
+
+private theorem tri_len : slantTriPoly.vertices.length = 3 := rfl
+
+private theorem region_eq : slantTriPoly.region = slantTriRegion := rfl
+
+private theorem get0 : slantTriPoly.vertices.get ⟨0, by decide⟩ = slA := rfl
+private theorem get1 : slantTriPoly.vertices.get ⟨1, by decide⟩ = slB := rfl
+private theorem get2 : slantTriPoly.vertices.get ⟨2, by decide⟩ = slC := rfl
+
+private theorem vertex_cases (i : Vertex slantTriPoly) :
+    i = ⟨0, by decide⟩ ∨ i = ⟨1, by decide⟩ ∨ i = ⟨2, by decide⟩ := by
+  obtain ⟨n, hn⟩ := i
+  have h3 : n < 3 := hn
+  interval_cases n <;> simp
+
+private theorem mid_mem (x y : plane) :
+    (1 / 2 : ℝ) • x + (1 / 2 : ℝ) • y ∈ openSegment ℝ x y :=
+  ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, rfl⟩
+
+-- Each midpoint between distinct vertices is on a boundary side, not in the interior.
+private theorem no_diagonal (d : Finset (Vertex slantTriPoly)) : ¬ IsDiagonal slantTriPoly d := by
+  rintro ⟨i, j, hij, -, hin⟩
+  have hm := hin (mid_mem _ _)
+  rw [region_eq, frontier_interior_eq] at hm
+  rcases vertex_cases i with rfl | rfl | rfl <;> rcases vertex_cases j with rfl | rfl | rfl
+  all_goals first
+    | exact hij rfl
+    | (simp only [get0, get1, get2] at hm
+       simp [slantTriInterior, slA, slB, slC] at hm
+       norm_num at hm)
+
+private theorem convex_slantTriRegion : Convex ℝ slantTriRegion := by
+  intro x hx y hy a b ha hb hab
+  simp only [slantTriRegion, Set.mem_ofPred_eq] at hx hy ⊢
+  obtain ⟨x1, x2, x3⟩ := hx
+  obtain ⟨y1, y2, y3⟩ := hy
+  simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+  exact ⟨by nlinarith, by nlinarith, by nlinarith⟩
+
+private theorem vertexSet_univ : vertexSet slantTriPoly Finset.univ = {slA, slB, slC} := by
+  ext x
+  simp only [vertexSet, Finset.coe_univ, Set.image_univ, Set.mem_range, Set.mem_insert_iff,
+    Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨i, rfl⟩
+    rcases vertex_cases i with rfl | rfl | rfl
+    exacts [Or.inl rfl, Or.inr (Or.inl rfl), Or.inr (Or.inr rfl)]
+  · rintro (rfl | rfl | rfl)
+    exacts [⟨_, get0⟩, ⟨_, get1⟩, ⟨_, get2⟩]
+
+private theorem face_univ : face slantTriPoly Finset.univ = slantTriRegion := by
+  rw [face, vertexSet_univ]
+  apply Set.Subset.antisymm
+  · apply convexHull_min _ convex_slantTriRegion
+    intro x hx
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+    rcases hx with rfl | rfl | rfl <;>
+      simp [slantTriRegion, slA, slB, slC] <;> norm_num
+  · intro p hp
+    simp only [slantTriRegion, Set.mem_ofPred_eq] at hp
+    obtain ⟨h1, h2, h3⟩ := hp
+    -- Barycentric weights recovered from the three half-plane inequalities.
+    have hp_eq : p = ∑ k : Fin 3,
+        (![1 - (2 * p 0 - p 1) / 5, (3 * p 0 - 4 * p 1) / 5, (3 * p 1 - p 0) / 5] k) •
+          (![slA, slB, slC] k) := by
+      ext k
+      fin_cases k <;> simp [Fin.sum_univ_three, slA, slB, slC] <;> ring
+    rw [hp_eq]
+    refine (convex_convexHull ℝ _).sum_mem ?_ ?_ ?_
+    · intro k _
+      fin_cases k <;> simp <;> linarith
+    · simp [Fin.sum_univ_three]
+      ring
+    · intro k _
+      apply subset_convexHull
+      fin_cases k <;> simp
+
+private theorem not_collinear : ¬ Collinear ℝ ({slA, slB, slC} : Set plane) := by
+  intro hcol
+  rw [collinear_iff_of_mem (p₀ := slA) (by simp)] at hcol
+  obtain ⟨v, hv⟩ := hcol
+  obtain ⟨r₁, hr₁⟩ := hv slB (by simp)
+  obtain ⟨r₂, hr₂⟩ := hv slC (by simp)
+  have e1 := congrArg (fun p : plane => p 0) hr₁
+  have e2 := congrArg (fun p : plane => p 1) hr₁
+  have e3 := congrArg (fun p : plane => p 0) hr₂
+  have e4 := congrArg (fun p : plane => p 1) hr₂
+  simp [slA, slB, slC] at e1 e2 e3 e4
+  nlinarith [e1, e2, e3, e4]
+
+private theorem tri_affineIndependent :
+    AffineIndependent ℝ (fun i : (Finset.univ : Finset (Vertex slantTriPoly)) ↦
+      slantTriPoly.vertices.get i.val) := by
+  have key : AffineIndependent ℝ ![slA, slB, slC] :=
+    (affineIndependent_iff_not_collinear_set).2 not_collinear
+  have hfun : (fun i : Fin 3 => slantTriPoly.vertices.get i) = ![slA, slB, slC] := by
+    funext i
+    fin_cases i <;> rfl
+  have ha : AffineIndependent ℝ (fun i : Fin 3 => slantTriPoly.vertices.get i) := hfun ▸ key
+  exact ha.comp_embedding (Function.Embedding.subtype _)
+
+example : IsTriangulation slantTriPoly ∅ {Finset.univ} where
+  noncrossing := ⟨by simp, by simp⟩
+  maximal := by
+    intro es _ hes
+    ext d
+    simp only [Finset.notMem_empty, iff_false]
+    exact fun hd => no_diagonal d (hes.1 d hd)
+  triangles := by
+    intro t ht
+    rw [Finset.mem_singleton] at ht
+    subst ht
+    exact ⟨by simp [tri_len], tri_affineIndependent⟩
+  cover := by
+    simp only [Finset.mem_singleton, iUnion_iUnion_eq_left]
+    rw [face_univ, region_eq]
+  meet := by simp
+  sides := by
+    intro s hs
+    simp only [Finset.mem_singleton, exists_eq_left, Finset.subset_univ, true_iff,
+      Finset.notMem_empty, or_false]
+    unfold IsBoundarySide
+    revert s
+    decide
+
+-- Adding a two-vertex face to the valid triangulation is not allowed.
+example : ¬ IsTriangulation slantTriPoly ∅ {Finset.univ, {⟨0, by decide⟩, ⟨1, by decide⟩}} := by
+  intro h
+  have hc := (h.triangles {⟨0, by decide⟩, ⟨1, by decide⟩} (by simp)).1
+  revert hc
+  decide
+
+end TriangulationFixture
 
 end Cslib.Planning.MotionPlanning.PolygonalWorkspace
