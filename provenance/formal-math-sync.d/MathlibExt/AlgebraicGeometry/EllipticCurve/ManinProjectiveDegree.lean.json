@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicGeometry/EllipticCurve/ManinProjectiveDegree.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c24db25e39d99a1562b4154a0a807014b72ca592b299a3fea17ca1c20a48e5b5", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #265). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "6f4aa492639640d9fea02c805b5e33eafa9462efd867f608522fc1978accdf3e"}
+  ]
+}
