@@ -25,20 +25,24 @@ import MathlibExt.Analysis.PDE.LaplaceMaximumPrinciple
 
 For the diffusion `dX = b(X) dt + √(2D) dW` on `ℝⁿ` (here `Fin n → ℝ`), the Fokker–Planck
 operator `fokkerPlanckOp D b p = -div (b p - D ∇p)` is the formal adjoint of the generator
-`L ψ = D Δψ + ⟨b, ∇ψ⟩`: for a test function `ψ` of class `C²` with compact support,
+`L ψ = D Δψ + ⟨b, ∇ψ⟩`: for a test function `ψ` of class `C²` with compact support, a function
+`p` of class `C²` and a drift `b` of class `C¹`,
 
 `∫ ψ · fokkerPlanckOp D b p = ∫ (D Δψ + ⟨b, ∇ψ⟩) p`
 
 (`integral_mul_fokkerPlanckOp`). It follows from the integration by parts formula
 `∫ f ∂ᵢg = -∫ ∂ᵢf g` for `C¹` functions `f, g`, `f` compactly supported
 (`integral_mul_pderiv_eq_neg`). To pass from compactly supported test functions to bounded ones,
-`exists_cutoff` gives cutoffs `φ_R` with `0 ≤ φ_R ≤ 1`, `φ_R = 1` on the ball of radius `R`,
-`|∂ᵢφ_R| ≤ C / R` and `|∂ᵢ∂ᵢφ_R| ≤ C / R²`, with `C` depending only on `n`.
+`exists_cutoff` gives smooth cutoffs `φ_R` with compact support, `0 ≤ φ_R ≤ 1`, `φ_R = 1` on the
+ball of radius `R`, `|∂ᵢφ_R| ≤ C / R` and `|∂ᵢ∂ᵢφ_R| ≤ C / R²`, with `C` depending only on `n`.
 
-For the backward equation `-∂ₜv - Δv + ⟨b, ∇v⟩ = 0` with bounded drift `b`, a subsolution that is
-bounded above on `ℝⁿ × [t₀, T]` and `≤ 0` at the final time `T` is `≤ 0`
-(`le_zero_of_backwardKolmogorov`), by comparison with the barrier `ε e^{λ(T - t)} (1 + ∑ᵢ xᵢ²)`.
-Norms on `Fin n → ℝ` are the sup norm `‖x‖ = maxᵢ |xᵢ|`.
+For the backward equation `-∂ₜv - Δv + ⟨b, ∇v⟩ = 0` with a bounded drift `b`, let `v` be
+continuous on `ℝⁿ × [t₀, T]` and bounded above there, of class `C²` in `x` and differentiable in
+`t` for `t₀ ≤ t < T`, with `-∂ₜv - Δv + ⟨b, ∇v⟩ ≤ 0` for `t₀ ≤ t < T` and `v(·, T) ≤ 0`; then
+`v ≤ 0` on `ℝⁿ × [t₀, T]` (`le_zero_of_backwardKolmogorov`). Its proof compares `v` with the
+barrier `ε e^{λ(T - t)} (1 + ∑ᵢ xᵢ²)` at a maximum of their difference, where the second-order
+necessary condition holds in coordinates (`pderiv_pderiv_nonpos_of_isLocalMax`). Norms on
+`Fin n → ℝ` are the sup norm `‖x‖ = maxᵢ |xᵢ|`.
 
 ## Main results
 
@@ -48,24 +52,25 @@ Norms on `Fin n → ℝ` are the sup norm `‖x‖ = maxᵢ |xᵢ|`.
 * `integral_mul_pderiv_eq_neg`: `∫ f ∂ᵢg = -∫ ∂ᵢf g` for `C¹` functions, `f` compactly supported.
 * `integral_mul_fokkerPlanckOp`: the weak form of the Fokker–Planck operator against a `C²`
   test function with compact support, for `p` of class `C²` and `b` of class `C¹`.
-* `exists_cutoff`: smooth cutoffs with derivative bounds `C / R` and `C / R²`.
-* `pderiv_pderiv_nonpos_of_isLocalMax`: at a local maximum of a function of class `C²` at that
-  point, every first partial derivative vanishes and every pure second partial derivative is
-  `≤ 0`.
-* `le_zero_of_backwardKolmogorov`: the maximum principle on `ℝⁿ × [t₀, T]` for subsolutions of
-  `-∂ₜv - Δv + ⟨b, ∇v⟩ ≤ 0` that are bounded above, with `b` bounded, `C²` in space and
-  differentiable in time for `t₀ ≤ t < T`, and `≤ 0` at `t = T`.
+* `exists_cutoff`: smooth cutoffs with compact support and derivative bounds `C / R` and
+  `C / R²`.
+* `le_zero_of_backwardKolmogorov`: the maximum principle on `ℝⁿ × [t₀, T]` for a function `v`
+  that is continuous on `ℝⁿ × [t₀, T]` and bounded above there, `C²` in space and differentiable
+  in time for `t₀ ≤ t < T`, with `-∂ₜv - Δv + ⟨b, ∇v⟩ ≤ 0` for a bounded drift `b` and
+  `v(·, T) ≤ 0`.
 
 ## References
 
 * P. Cardaliaguet, *Notes on Mean Field Games (from P.-L. Lions' lectures at Collège de France)*,
   version of 27 September 2013, §3.1, Definition 3.2 (weak solutions of the Fokker–Planck
-  equation, tested against `∂ₜφ + Δφ + ⟨Dφ, b⟩`).
+  equation, tested against `∂ₜφ + Δφ + ⟨Dφ, b⟩`) and the stochastic differential equation (11),
+  `dXₜ = b(Xₜ, t) dt + √2 dBₜ`, whose drift sign is the one used here.
 -/
 
 @[expose] public section
 
 open MeasureTheory Set Filter Topology
+open scoped ContDiff
 
 namespace MathlibExt.Probability.FokkerPlanck
 
@@ -117,14 +122,6 @@ theorem contDiff_pderiv {f : (Fin n → ℝ) → ℝ} {k : ℕ} (hf : ContDiff �
   have h := hf.fderiv_right (m := k) (by norm_cast)
   exact h.clm_apply contDiff_const
 
--- A partial derivative of a compactly supported function is compactly supported.
-theorem hasCompactSupport_pderiv {f : (Fin n → ℝ) → ℝ} (hf : HasCompactSupport f)
-    (i : Fin n) : HasCompactSupport (fun y => pderiv i f y) := by
-  have h := hf.fderiv (𝕜 := ℝ)
-  exact h.mono' (fun y hy => by
-    by_contra hy'
-    exact hy (by simp [pderiv, image_eq_zero_of_notMem_tsupport hy']))
-
 -- A pure second partial derivative as a value of the second derivative.
 theorem pderiv_pderiv_eq_fderiv_fderiv {f : (Fin n → ℝ) → ℝ} {z : Fin n → ℝ}
     (hf : ContDiffAt ℝ 2 f z) (i : Fin n) :
@@ -172,18 +169,20 @@ theorem integral_mul_pderiv_eq_neg {f g : (Fin n → ℝ) → ℝ} (hf : ContDif
   refine integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable ?_ ?_ ?_
     (fun x _ => hf.differentiable one_ne_zero x) (fun x _ => hg.differentiable one_ne_zero x)
   · exact (hf'.mul hg.continuous).integrable_of_hasCompactSupport
-      ((hasCompactSupport_pderiv hfc i).mul_right)
+      ((hfc.fderiv_apply (𝕜 := ℝ) (Pi.single i 1)).mul_right)
   · exact (hf.continuous.mul hg').integrable_of_hasCompactSupport hfc.mul_right
   · exact (hf.continuous.mul hg.continuous).integrable_of_hasCompactSupport hfc.mul_right
 
 /-- **Weak form of the Fokker–Planck operator.** For a test function `ψ` of class `C²` with
-compact support, a density `p` of class `C²` and a drift `b` of class `C¹`,
+compact support, a function `p` of class `C²` and a drift `b` of class `C¹`,
 `∫ ψ · fokkerPlanckOp D b p = ∫ (D Δψ + ⟨b, ∇ψ⟩) p`, where `Δψ = div ∇ψ`: the Fokker–Planck
 operator is the formal adjoint of `ψ ↦ D Δψ + ⟨b, ∇ψ⟩`.
 
-Source: derived here by integrating by parts twice (`integral_mul_pderiv_eq_neg`); compare the
-weak formulation of the Fokker–Planck equation in Cardaliaguet, *Notes on Mean Field Games*
-(2013), Definition 3.2. -/
+Source: derived here by integrating by parts twice (`integral_mul_pderiv_eq_neg`). Compare the
+weak formulation of the Fokker–Planck equation in Cardaliaguet, *Notes on Mean Field Games*,
+version of 27 September 2013, Definition 3.2 (with `D = 1`), whose drift sign, that of his
+stochastic differential equation (11), is the one used here; his equation (10) writes the drift
+with the opposite sign. -/
 theorem integral_mul_fokkerPlanckOp {ψ p : (Fin n → ℝ) → ℝ} {b : (Fin n → ℝ) → Fin n → ℝ}
     (D : ℝ) (hψ : ContDiff ℝ 2 ψ) (hψc : HasCompactSupport ψ) (hp : ContDiff ℝ 2 p)
     (hb : ContDiff ℝ 1 b) :
@@ -197,7 +196,8 @@ theorem integral_mul_fokkerPlanckOp {ψ p : (Fin n → ℝ) → ℝ} {b : (Fin n
   have hJ : ∀ i, ContDiff ℝ 1 fun y => flux D b p y i := fun i => by
     simp only [flux]
     exact ((hbi i).mul hp1).sub (contDiff_const.mul (hdp i))
-  have hcψ : ∀ i, HasCompactSupport fun y => pderiv i ψ y := hasCompactSupport_pderiv hψc
+  have hcψ : ∀ i, HasCompactSupport fun y => pderiv i ψ y := fun i =>
+    hψc.fderiv_apply (𝕜 := ℝ) (Pi.single i 1)
   have hcont : ∀ i, Continuous fun y => pderiv i (fun z => pderiv i ψ z) y := fun i =>
     (contDiff_pderiv (k := 0) (hdψ i) i).continuous
   -- the integrands, all continuous with compact support
@@ -212,7 +212,7 @@ theorem integral_mul_fokkerPlanckOp {ψ p : (Fin n → ℝ) → ℝ} {b : (Fin n
     ((hdψ i).continuous.mul (hdp i).continuous).integrable_of_hasCompactSupport (hcψ i).mul_right
   have i4 : ∀ i, Integrable fun x => pderiv i (fun z => pderiv i ψ z) x * p x := fun i =>
     ((hcont i).mul hp.continuous).integrable_of_hasCompactSupport
-      (hasCompactSupport_pderiv (hcψ i) i).mul_right
+      ((hcψ i).fderiv_apply (𝕜 := ℝ) (Pi.single i 1)).mul_right
   have i5 : ∀ i, Integrable fun x => b x i * pderiv i ψ x * p x := fun i => by
     have := i2 i
     refine this.congr (Eventually.of_forall fun x => ?_)
@@ -268,12 +268,12 @@ private theorem pderiv_comp_smul {g : (Fin n → ℝ) → ℝ} (hg : Differentia
   simp [pderiv]
 
 /-- **Smooth cutoffs on `ℝⁿ`.** There is `C ≥ 0`, depending only on `n`, such that for every
-`R > 0` some `φ : ℝⁿ → ℝ` of class `C²` with compact support satisfies `0 ≤ φ ≤ 1`, `φ(x) = 1`
+`R > 0` some smooth (`C^∞`) `φ : ℝⁿ → ℝ` with compact support satisfies `0 ≤ φ ≤ 1`, `φ(x) = 1`
 for `‖x‖ ≤ R`, and `|∂ᵢφ| ≤ C / R`, `|∂ᵢ∂ᵢφ| ≤ C / R²` everywhere. Here `‖x‖ = maxᵢ |xᵢ|`.
 
 Source: derived here, as `φ(x) = β(x / R)` for a fixed smooth bump function `β`. -/
 theorem exists_cutoff (n : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ R : ℝ, 0 < R →
-    ∃ φ : (Fin n → ℝ) → ℝ, ContDiff ℝ 2 φ ∧ HasCompactSupport φ ∧
+    ∃ φ : (Fin n → ℝ) → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧
       (∀ x, 0 ≤ φ x ∧ φ x ≤ 1) ∧ (∀ x, ‖x‖ ≤ R → φ x = 1) ∧
       ∀ i x, |pderiv i φ x| ≤ C / R ∧ |pderiv i (fun y => pderiv i φ y) x| ≤ C / R ^ 2 := by
   let β : ContDiffBump (0 : Fin n → ℝ) := ⟨1, 2, one_pos, one_lt_two⟩
@@ -281,12 +281,12 @@ theorem exists_cutoff (n : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ R : ℝ, 0 < R �
   have hβc : HasCompactSupport β := β.hasCompactSupport
   have h1 : ∀ i, ∃ c, 0 ≤ c ∧ ∀ y, |pderiv i β y| ≤ c := fun i => by
     obtain ⟨c, hc⟩ := (contDiff_pderiv (k := 2) hβ i).continuous.bounded_above_of_compact_support
-      (hasCompactSupport_pderiv hβc i)
+      (hβc.fderiv_apply (𝕜 := ℝ) (Pi.single i 1))
     exact ⟨max c 0, le_max_right _ _, fun y => (hc y).trans (le_max_left _ _)⟩
   have h2 : ∀ i, ∃ c, 0 ≤ c ∧ ∀ y, |pderiv i (fun z => pderiv i β z) y| ≤ c := fun i => by
     obtain ⟨c, hc⟩ := (contDiff_pderiv (k := 1)
       (contDiff_pderiv (k := 2) hβ i) i).continuous.bounded_above_of_compact_support
-      (hasCompactSupport_pderiv (hasCompactSupport_pderiv hβc i) i)
+      ((hβc.fderiv_apply (𝕜 := ℝ) (Pi.single i 1)).fderiv_apply (𝕜 := ℝ) (Pi.single i 1))
     exact ⟨max c 0, le_max_right _ _, fun y => (hc y).trans (le_max_left _ _)⟩
   choose c₁ hc₁0 hc₁ using h1
   choose c₂ hc₂0 hc₂ using h2
@@ -302,7 +302,7 @@ theorem exists_cutoff (n : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ R : ℝ, 0 < R �
   have hβd' : ∀ i, Differentiable ℝ fun z => pderiv i β z := fun i =>
     (contDiff_pderiv (k := 2) hβ i).differentiable (by norm_num)
   have hRi : 0 < R⁻¹ := inv_pos.mpr hR
-  refine ⟨fun x => β (R⁻¹ • x), (hβ.of_le (by norm_num)).comp (contDiff_id.const_smul _), ?_,
+  refine ⟨fun x => β (R⁻¹ • x), (β.contDiff (n := ⊤)).comp (contDiff_id.const_smul _), ?_,
     fun x => ⟨β.nonneg, β.le_one⟩, fun x hx => ?_, fun i x => ?_⟩
   · refine HasCompactSupport.intro (isCompact_closedBall (0 : Fin n → ℝ) (2 * R)) fun x hx => ?_
     apply β.zero_of_le_dist
@@ -329,11 +329,9 @@ theorem exists_cutoff (n : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ R : ℝ, 0 < R �
     · rw [e2, abs_mul, abs_mul, abs_of_pos hRi, ← mul_assoc, div_eq_inv_mul, pow_two, mul_inv]
       exact mul_le_mul_of_nonneg_left ((hc₂ i _).trans (hle₂ i)) (by positivity)
 
-/-- **Second-order necessary condition on `ℝⁿ`.** If `f` is `C²` at a local maximum `z`, then
-`∂ᵢf(z) = 0` and `∂ᵢ∂ᵢf(z) ≤ 0` for every coordinate `i`. Here `ℝⁿ` carries the sup norm.
-
-Source: derived here from
-`MathlibExt.Analysis.PDE.LaplaceMaximumPrinciple.iteratedFDeriv_two_nonpos_of_isLocalMax`. -/
+-- The second-order necessary condition in coordinates: if `f` is `C²` at a local maximum `z`, then
+-- `∂ᵢf(z) = 0` and `∂ᵢ∂ᵢf(z) ≤ 0` for every coordinate `i`
+-- (`MathlibExt.Analysis.PDE.LaplaceMaximumPrinciple.iteratedFDeriv_two_nonpos_of_isLocalMax`).
 theorem pderiv_pderiv_nonpos_of_isLocalMax {f : (Fin n → ℝ) → ℝ} {z : Fin n → ℝ}
     (hf : ContDiffAt ℝ 2 f z) (hmax : IsLocalMax f z) (i : Fin n) :
     pderiv i f z = 0 ∧ pderiv i (fun y => pderiv i f y) z ≤ 0 := by
@@ -376,20 +374,7 @@ private theorem pderiv_pderiv_barrier (i : Fin n) (x : Fin n → ℝ) :
   rw [e, pderiv, h.fderiv]
   simp
 
-/-- A function with a derivative at `a` that is maximal at `a` on `[a, b]` has derivative
-`≤ 0` there. -/
-private theorem deriv_nonpos_of_le_right {g : ℝ → ℝ} {g' a b : ℝ} (hab : a < b)
-    (hg : HasDerivAt g g' a) (hle : ∀ t ∈ Icc a b, g t ≤ g a) : g' ≤ 0 := by
-  have hs : Tendsto (slope g a) (𝓝[>] a) (𝓝 g') := by
-    have := hasDerivWithinAt_iff_tendsto_slope.1 (hg.hasDerivWithinAt (s := Ioi a))
-    rwa [sdiff_singleton_eq_self (by simp)] at this
-  refine le_of_tendsto hs ?_
-  filter_upwards [Ioo_mem_nhdsGT hab] with t ht
-  rw [slope_def_field]
-  exact div_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 (hle t ⟨ht.1.le, ht.2.le⟩))
-    (sub_nonneg.2 ht.1.le)
-
-/-- **Maximum principle on `ℝⁿ` for bounded subsolutions with bounded drift.** Let `v` be
+/-- **Maximum principle on `ℝⁿ` for subsolutions bounded above with bounded drift.** Let `v` be
 continuous on `ℝⁿ × [t₀, T]` with `v ≤ M` there, of class `C²` in `x` and differentiable in `t`
 at every time `t₀ ≤ t < T`, and let `|bᵢ(x, t)| ≤ B` for `t₀ ≤ t < T`. If
 `-∂ₜv - Δv + ⟨b, ∇v⟩ ≤ 0` on `ℝⁿ × [t₀, T)`, with `Δv = div ∇v`, and `v(x, T) ≤ 0` for every `x`,
@@ -527,9 +512,12 @@ theorem le_zero_of_backwardKolmogorov {v : (Fin n → ℝ) → ℝ → ℝ}
   have hdt : deriv (v xs) ts ≤ c * (-lam) * q xs := by
     have hg : HasDerivAt (fun t => v xs t - w xs t) (deriv (v xs) ts - c * (-lam) * q xs) ts :=
       (ht xs ts hts).hasDerivAt.sub hwt
-    have := deriv_nonpos_of_le_right hts.2 hg fun t htm =>
-      hglob xs t ⟨hts.1.trans htm.1, htm.2⟩
-    linarith
+    have hlmax : IsLocalMaxOn (fun t => v xs t - w xs t) (Icc ts T) ts :=
+      eventually_of_mem self_mem_nhdsWithin fun t htm => hglob xs t ⟨hts.1.trans htm.1, htm.2⟩
+    have h := hlmax.hasFDerivWithinAt_nonpos hg.hasDerivWithinAt.hasFDerivWithinAt
+      (sub_mem_posTangentConeAt_of_segment_subset (segment_eq_Icc hts.2.le).subset)
+    rw [ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul] at h
+    nlinarith [sub_pos.2 hts.2]
   -- the contradiction
   have hS : 0 ≤ ∑ j, xs j ^ 2 := Finset.sum_nonneg fun j _ => sq_nonneg _
   have hpde := hsub xs ts hts

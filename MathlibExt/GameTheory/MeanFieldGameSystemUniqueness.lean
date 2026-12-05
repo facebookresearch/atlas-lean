@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MeanFieldGameSystem
+import MathlibExt.GameTheory.MeanFieldEquilibrium
 import MathlibExt.Probability.Diffusion.KolmogorovEquations
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Function.AEEqOfLIntegral
@@ -23,19 +24,20 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 
 Lasry and Lions' uniqueness theorem for the mean field game system
 `-∂ₜu - Δu + |Du|²/2 = F(x, m(t))`, `∂ₜm - Δm - div(m Du) = 0`, `m(0) = m₀`,
-`u(x, T) = G(x, m(T))` on `ℝᵈ × [0, T]` (`IsMFGClassicalSolution`), as stated in Cardaliaguet's
-notes: under his assumptions 1–3 (`F` and `G` bounded and `W₁`-Lipschitz, `m₀` a Hölder
+`u(x, T) = G(x, m(T))` on `ℝᵈ × [0, T]` (`IsMFGClassicalSolution`), in the setting of
+Cardaliaguet's notes (his Theorem 3.6): under his assumptions 1–3 (`F` and `G` bounded and
+Lipschitz in `(x, ν)`, for the distance `W₁` on measures, and `m₀` a Hölder continuous
 probability density with finite second moment), the strict monotonicity condition (17) on `F`
 and the monotonicity condition (18) on `G`, two classical solutions with bounded `u` and bounded
-`Du` coincide.
+`Du` coincide. The bounds on `u` and `Du` are added here: his Theorem 3.6 assumes none.
 
-The proof is the duality argument of Cardaliaguet's proof of his Theorem 3.6, run with spatial
-cutoffs `φ_R` (`MathlibExt.Probability.FokkerPlanck.exists_cutoff`). For
+The proof is the duality argument of Cardaliaguet's proof of his Theorem 3.6, run with smooth
+spatial cutoffs `φ_R` (`MathlibExt.Probability.FokkerPlanck.exists_cutoff`). For
 `Φ_R(t) = ∫ φ_R (u₁ - u₂)(m₁ - m₂) dx`, the time derivative is computed under the integral, the
 Fokker–Planck equations are integrated by parts against `φ_R (u₁ - u₂)`
 (`MathlibExt.Probability.FokkerPlanck.integral_mul_fokkerPlanckOp`), and the Laplacians of the
 Hamilton–Jacobi–Bellman equations cancel pointwise. Pointwise, the Lasry–Lions identity
-(`MathlibExt.GameTheory.MeanFieldEquilibrium.lasryLions_identity`, written in coordinates) leaves
+(`MathlibExt.GameTheory.MeanFieldEquilibrium.lasryLions_identity`, in each coordinate) leaves
 `-(m₁ + m₂)/2 |Du₁ - Du₂|² ≤ 0`, and the terms carrying derivatives of `φ_R` are `O(1/R)`
 because `u` and `Du` are bounded and `m(·, t)` has mass `1`. Letting `R → ∞` gives
 `∫₀ᵀ ∫ (F(x, m₁) - F(x, m₂)) d(m₁ - m₂) dt ≤ -∫ (G(x, m₁(T)) - G(x, m₂(T))) d(m₁(T) - m₂(T)) ≤ 0`,
@@ -395,8 +397,22 @@ private theorem duality_le (h₁ : IsMFGClassicalSolution F G m₀ T u₁ m₁ �
       have herr := error_term_le (ha' i x) (ha i x) hub hdp hp₁ hp₂ hM₁0 hM₂0
       have hsq : 0 ≤ φ x * ((M₁ x + M₂ x) / 2 * (pderiv i U₁ x - pderiv i U₂ x) ^ 2) :=
         mul_nonneg (hφ0 x) (mul_nonneg (by linarith) (sq_nonneg _))
+      -- the Lasry–Lions identity in the coordinate `i`
+      have hLL := MathlibExt.GameTheory.MeanFieldEquilibrium.lasryLions_identity (V := ℝ) (M₁ x)
+        (M₂ x) (pderiv i U₁ x) (pderiv i U₂ x)
+      simp only [Real.norm_eq_abs, sq_abs, Real.inner_apply, smul_eq_mul] at hLL
       rw [hψ1 i, hψ2 i]
-      nlinarith [herr, hsq]
+      calc _ = ((pderiv i (fun y => pderiv i φ y) x * (U₁ x - U₂ x) +
+              2 * pderiv i φ x * (pderiv i U₁ x - pderiv i U₂ x)) * (M₁ x - M₂ x) -
+            pderiv i φ x * (U₁ x - U₂ x) * (pderiv i U₁ x * M₁ x - pderiv i U₂ x * M₂ x)) +
+          φ x * ((M₁ x - M₂ x) / 2 * (pderiv i U₁ x ^ 2 - pderiv i U₂ x ^ 2) -
+            (pderiv i U₁ x - pderiv i U₂ x) * (M₁ x * pderiv i U₁ x - M₂ x * pderiv i U₂ x)) := by
+            ring
+        _ = ((pderiv i (fun y => pderiv i φ y) x * (U₁ x - U₂ x) +
+              2 * pderiv i φ x * (pderiv i U₁ x - pderiv i U₂ x)) * (M₁ x - M₂ x) -
+            pderiv i φ x * (U₁ x - U₂ x) * (pderiv i U₁ x * M₁ x - pderiv i U₂ x * M₂ x)) +
+          φ x * (-((M₁ x + M₂ x) / 2) * (pderiv i U₁ x - pderiv i U₂ x) ^ 2) := by rw [hLL]
+        _ ≤ K₁ * (M₁ x + M₂ x) := by nlinarith [herr, hsq]
     have hsum := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hZ i
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
     linarith [hT]
@@ -689,8 +705,9 @@ private theorem value_sub_nonpos (h₁ : IsMFGClassicalSolution F G m₀ T u₁ 
 
 end TwoSolutions
 
-/-- **Uniqueness of bounded solutions of the mean field game system under monotonicity.**
-(Lasry–Lions; Cardaliaguet, *Notes on Mean Field Games*, 2013, Theorem 3.6, uniqueness part.)
+/-- **Uniqueness for the mean field game system with bounded `u` and `Du` under monotonicity.**
+(Lasry–Lions; Cardaliaguet, *Notes on Mean Field Games*, version of 27 September 2013,
+Theorem 3.6, uniqueness part.)
 Let `T > 0` and let `C₀` be such that, with `P₁` the probability measures `ν` on `ℝᵈ` with
 `∫ ‖y‖ dν(y) < ∞`:
 1. `|F(x, ν)| ≤ C₀` and `|G(x, ν)| ≤ C₀` for all `x ∈ ℝᵈ` and `ν ∈ P₁`;
@@ -711,9 +728,13 @@ Cardaliaguet's Theorem 3.6: under assumptions 1–3 and conditions (17)–(18), 
 system (8) has a unique classical solution. The bounds on `u_k` and `Du_k` are a hypothesis that
 his statement does not make.
 
-Source: the duality argument of Cardaliaguet's proof of Theorem 3.6, with the integrations by
-parts over `ℝᵈ` carried out against cutoffs, and the final step `u₁ = u₂` by a maximum
-principle; these two justifications are derived here. -/
+Source: P. Cardaliaguet, *Notes on Mean Field Games*, version of 27 September 2013, proof of
+Theorem 3.6 (pp. 14–15): the duality argument, which opens with the remark that any map of class
+`C²` may be used as a test function for `m`, "by regularizing and truncating" it with cut-off
+functions `φ_ε(t) ψ_R(x)`. Derived here: the truncation, with smooth cutoffs `φ_R` whose first and
+second derivatives are bounded by `C / R` and `C / R²`, whose error terms the bounds on `u` and
+`Du` make `O(1/R)`; and the last step `u₁ = u₂`, from a maximum principle, where the source says
+only that `u₁` and `u₂` "solve the same equation" (p. 15). -/
 theorem isMFGClassicalSolution_unique
     (F G : (Fin d → ℝ) → ProbabilityMeasure (Fin d → ℝ) → ℝ) (m₀ : (Fin d → ℝ) → ℝ)
     {T : ℝ} (hT : 0 < T) (C₀ : ℝ)
@@ -764,7 +785,8 @@ theorem isMFGClassicalSolution_unique
   have hTc : T ∈ Icc 0 T := ⟨hT.le, le_rfl⟩
   -- the cutoffs `φₙ = φ_{n+1}`
   obtain ⟨C, -, hcut⟩ := exists_cutoff d
-  choose φ hφ hφc hφ01 hφ1 hφd using fun n : ℕ => hcut ((n : ℝ) + 1) (by positivity)
+  choose φ hφ' hφc hφ01 hφ1 hφd using fun n : ℕ => hcut ((n : ℝ) + 1) (by positivity)
+  have hφ : ∀ n, ContDiff ℝ 2 (φ n) := fun n => contDiff_infty.1 (hφ' n) 2
   have hφlim : ∀ x, Tendsto (fun n : ℕ => φ n x) atTop (𝓝 1) := fun x => by
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ge_atTop ⌈‖x‖⌉₊] with n hn
