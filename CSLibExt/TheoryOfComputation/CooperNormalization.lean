@@ -158,7 +158,8 @@ def CooperFormula.mult {n : ℕ} (φ : CooperFormula n) : ℕ :=
   φ.xCoeffAbs.foldl Nat.lcm 1
 
 /-- Multiply a literal by the factor `t`, scaling the divisor of a divisibility
-literal too. For positive `t` the result is equivalent to the literal. -/
+literal too. For positive `t` the result is equivalent to the literal; that
+equivalence is not proved here. -/
 def CooperLiteral.scale {n : ℕ} (t : ℕ) : CooperLiteral n → CooperLiteral n
   | .le i k ks => .le ((t : ℤ) * i) ((t : ℤ) * k) (fun j => (t : ℤ) * ks j)
   | .dvd d i k ks =>
@@ -171,7 +172,8 @@ coefficient `k` of `x` is `0` is unchanged; otherwise the literal is multiplied,
 with `scale`, by the natural-number quotient `m / |k|`, rounded down. When `k ≠ 0`
 and `m` is positive and divisible by `|k|`, that factor is positive, the
 coefficient of `x` becomes `±m` with the sign of `k`, and the result is equivalent
-to the literal; for any other `m` the coefficient need not be `±m`. -/
+to the literal; none of these three facts is proved here. For any other `m` the
+coefficient need not be `±m`. -/
 def CooperLiteral.toMult {n : ℕ} (m : ℕ) (l : CooperLiteral n) :
     CooperLiteral n :=
   if l.coeff = 0 then l else l.scale (m / l.coeff.natAbs)
@@ -179,8 +181,9 @@ def CooperLiteral.toMult {n : ℕ} (m : ℕ) (l : CooperLiteral n) :
 /-- Divide the coefficient `k` of `x` in a literal by `m`, as the integer quotient
 `k / m` of Lean's division on `ℤ` (so `k / 0 = 0`), leaving the rest of the
 literal unchanged. When `m` is positive and divides `k`, this replaces `m * x` by
-`x`: the result holds at `m * x` exactly when the literal holds at `x`. For any
-other `m` the quotient is rounded and the substitution need not be exact. -/
+`x`: the result holds at `m * x` exactly when the literal holds at `x` (not proved
+here). For any other `m` the quotient is rounded and the substitution need not be
+exact. -/
 def CooperLiteral.substMult {n : ℕ} (m : ℕ) : CooperLiteral n → CooperLiteral n
   | .le i k ks => .le i (k / (m : ℤ)) ks
   | .dvd d i k ks => .dvd d i (k / (m : ℤ)) ks
@@ -190,8 +193,8 @@ def CooperLiteral.substMult {n : ℕ} (m : ℕ) : CooperLiteral n → CooperLite
 `substMult m`, both by integer quotients. A literal without `x` is unchanged. When
 the coefficient `k` of `x` is nonzero and `m` is positive and divisible by `|k|`,
 the scaled coefficient is `±m`, so the result has coefficient `±1` and holds at
-`m * x` exactly when the literal holds at `x`; for any other `m` neither need
-hold. -/
+`m * x` exactly when the literal holds at `x`; neither fact is proved here. For any
+other `m` neither need hold. -/
 def CooperLiteral.normalize {n : ℕ} (m : ℕ) (l : CooperLiteral n) :
     CooperLiteral n :=
   (l.toMult m).substMult m
