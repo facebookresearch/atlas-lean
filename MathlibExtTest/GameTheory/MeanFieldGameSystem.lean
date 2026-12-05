@@ -34,9 +34,9 @@ private theorem norm_eq_zero' (x : Fin 0 → ℝ) : ‖x‖ = 0 := by
 
 /-- Non-vacuity of `IsMFGClassicalSolution`, in the degenerate dimension `d = 0` (one state)
 only: with `F = G = 0` and `m₀ = 1`, the pair `u = 0`, `m = 1` is a classical solution on
-`[0, 1]`, its time and space derivatives being continuous. In this dimension the Lasry–Lions
-monotonicity condition of the uniqueness theorem is vacuous, as there is only one probability
-measure; a nondegenerate instance (a Gaussian convolution coupling `F(x, m) = (ρ * m)(x)`) needs
+`[0, 1]`, its time and space derivatives being continuous. In this dimension the monotonicity
+condition (17) of the uniqueness theorem is vacuous, as there is only one probability measure;
+a nondegenerate instance (a Gaussian convolution coupling `F(x, m) = (ρ * m)(x)`) needs
 positive-definiteness of the Gaussian kernel and is not formalised. -/
 private theorem isMFGClassicalSolution_const :
     IsMFGClassicalSolution (d := 0) (fun _ _ => 0) (fun _ _ => 0) (fun _ => 1) 1

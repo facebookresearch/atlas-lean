@@ -22,7 +22,8 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 /-!
 # Uniqueness for the second-order mean field game system
 
-Lasry and Lions' uniqueness theorem for the mean field game system
+The uniqueness theorem of Lasry and Lions (C. R. Acad. Sci. Paris, Sér. I 343 (2006),
+Théorème 3.1, there for smooth periodic solutions) for the mean field game system
 `-∂ₜu - Δu + |Du|²/2 = F(x, m(t))`, `∂ₜm - Δm - div(m Du) = 0`, `m(0) = m₀`,
 `u(x, T) = G(x, m(T))` on `ℝᵈ × [0, T]` (`IsMFGClassicalSolution`), in the setting of
 Cardaliaguet's notes (his Theorem 3.6): under his assumptions 1–3 (`F` and `G` bounded and
@@ -65,9 +66,14 @@ is in dimension `d = 0`, where (17) is vacuous because there is a single probabi
 
 ## References
 
+* J.-M. Lasry and P.-L. Lions, *Jeux à champ moyen. II – Horizon fini et contrôle optimal*,
+  C. R. Acad. Sci. Paris, Sér. I 343 (2006) 679–684, system (1)–(2) (p. 680) and §3
+  (condition (9) and Théorème 3.1, p. 682, and its proof, pp. 682–683).
 * P. Cardaliaguet, *Notes on Mean Field Games (from P.-L. Lions' lectures at Collège de France)*,
   version of 27 September 2013, §3 (system (8), assumptions 1–3 before Theorem 3.1, conditions
   (17)–(18), Theorem 3.6 and its proof).
+* J.-M. Lasry and P.-L. Lions, *Mean field games*, Japan. J. Math. 2 (2007) 229–260: the authors'
+  full account (not read here).
 -/
 
 @[expose] public section
@@ -706,8 +712,9 @@ private theorem value_sub_nonpos (h₁ : IsMFGClassicalSolution F G m₀ T u₁ 
 end TwoSolutions
 
 /-- **Uniqueness for the mean field game system with bounded `u` and `Du` under monotonicity.**
-(Lasry–Lions; Cardaliaguet, *Notes on Mean Field Games*, version of 27 September 2013,
-Theorem 3.6, uniqueness part.)
+(J.-M. Lasry and P.-L. Lions, *Jeux à champ moyen. II – Horizon fini et contrôle optimal*,
+C. R. Acad. Sci. Paris, Sér. I 343 (2006) 679–684, §3, Théorème 3.1 (p. 682); P. Cardaliaguet,
+*Notes on Mean Field Games*, version of 27 September 2013, Theorem 3.6, uniqueness part.)
 Let `T > 0` and let `C₀` be such that, with `P₁` the probability measures `ν` on `ℝᵈ` with
 `∫ ‖y‖ dν(y) < ∞`:
 1. `|F(x, ν)| ≤ C₀` and `|G(x, ν)| ≤ C₀` for all `x ∈ ℝᵈ` and `ν ∈ P₁`;
@@ -724,17 +731,37 @@ If `(u₁, m₁)` and `(u₂, m₂)` are classical solutions of the mean field g
 `0 < t < T`, then `u₁(x, t) = u₂(x, t)` and `m₁(x, t) = m₂(x, t)` for all `x` and `0 ≤ t ≤ T`.
 Norms on `ℝᵈ` are the sup norm `‖x‖ = maxᵢ |xᵢ|`.
 
+Lasry and Lions's Théorème 3.1: let all functions be defined on `Q = [0, 1]ᵈ` and periodic in
+each coordinate, with time running backward relative to the statement here (their conditions are
+`v(·, 0) = v₀[m(0)]` and `m(·, T) = m₀`); let `ν > 0`, let `m₀ > 0` be smooth with
+`∫_Q m₀ = 1`, let the Hamiltonian `H(x, p)` be convex and `C¹` in `p` and Lipschitz in `x`
+uniformly for bounded `p`, and let the couplings `V` and `v₀` satisfy their condition (9):
+`∫_Q (A[m₁] - A[m₂])(m₁ - m₂) dx ≤ 0` implies `A[m₁] = A[m₂]`, for `A = V` and `A = v₀`. Then
+smooth solutions of their system (1)–(2) are unique. Compared with it, the statement here
+* is set on `ℝᵈ` instead of the torus, another domain (their note remarks, p. 680, that its
+  results extend to `ℝᵈ` "avec des conditions convenables à l'infini");
+* takes `H(x, p) = |p|²/2` and `ν = 1` (a special case), with `V[m] = F(·, m)` and
+  `v₀[m] = G(·, m)`;
+* assumes (17), which implies (9) for `F` (a stronger hypothesis), and (18), which (9) for `G`
+  implies (a weaker hypothesis), and assumes conditions 1–2 on `F` and `G` (added hypotheses);
+* asks of `m₀` Hölder continuity and `m₀ ≥ 0` instead of smoothness and `m₀ > 0` (a weaker
+  hypothesis), and, on `ℝᵈ`, a finite second moment;
+* takes classical solutions, `C²` in space and `C¹` in time for `0 < t < T`, instead of smooth
+  ones (a weaker requirement), with bounded `u` and `Du` (an added hypothesis).
+
 Cardaliaguet's Theorem 3.6: under assumptions 1–3 and conditions (17)–(18), the mean field game
 system (8) has a unique classical solution. The bounds on `u_k` and `Du_k` are a hypothesis that
 his statement does not make.
 
-Source: P. Cardaliaguet, *Notes on Mean Field Games*, version of 27 September 2013, proof of
-Theorem 3.6 (pp. 14–15): the duality argument, which opens with the remark that any map of class
-`C²` may be used as a test function for `m`, "by regularizing and truncating" it with cut-off
-functions `φ_ε(t) ψ_R(x)`. Derived here: the truncation with smooth cutoffs `φ_R`, whose first and
-second derivatives are bounded by `C / R` and `C / R²`, so that the bounds on `u` and `Du` make
-its error terms `O(1/R)`; and the last step `u₁ = u₂`, from a maximum principle, where the source
-says only that `u₁` and `u₂` "solve the same equation" (p. 15). -/
+Source: J.-M. Lasry and P.-L. Lions, C. R. Acad. Sci. Paris, Sér. I 343 (2006) 679–684, §3,
+Théorème 3.1 (p. 682) and its duality proof (pp. 682–683); and P. Cardaliaguet, *Notes on Mean
+Field Games*, version of 27 September 2013, proof of Theorem 3.6 (pp. 14–15), whose argument and
+numbering the proof here follows: the duality argument, which opens with the remark that any map
+of class `C²` may be used as a test function for `m`, "by regularizing and truncating" it with
+cut-off functions `φ_ε(t) ψ_R(x)`. Derived here: the truncation with smooth cutoffs `φ_R`, whose
+first and second derivatives are bounded by `C / R` and `C / R²`, so that the bounds on `u` and
+`Du` make its error terms `O(1/R)`; and the last step `u₁ = u₂`, from a maximum principle, where
+Cardaliaguet says only that `u₁` and `u₂` "solve the same equation" (p. 15). -/
 theorem isMFGClassicalSolution_unique
     (F G : (Fin d → ℝ) → ProbabilityMeasure (Fin d → ℝ) → ℝ) (m₀ : (Fin d → ℝ) → ℝ)
     {T : ℝ} (hT : 0 < T) (C₀ : ℝ)
