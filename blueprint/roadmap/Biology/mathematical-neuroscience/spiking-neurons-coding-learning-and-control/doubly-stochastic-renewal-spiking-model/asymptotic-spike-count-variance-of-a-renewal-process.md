@@ -1,17 +1,34 @@
 # Asymptotic spike-count variance of a renewal process
 
-Let spikes form a stationary (equilibrium) renewal process whose inter-spike intervals are i.i.d. with a probability density $f$, mean $\mu$, variance $\sigma^2$ and third central moment $\mu_3$, and let $N_T$ be the number of spikes in a window of length $T$. Then, as $T \to \infty$,
+Let the inter-event intervals be independent positive random variables with a common probability density $f$, distribution function $F$, mean $\mu$, variance $\sigma^2$ and finite third moment, with third central moment $\mu_3$. Let $N_T$ be the number of events in $(0,T]$ of the equilibrium renewal process with these intervals, defined on [the mean count of an equilibrium renewal process](mean-count-of-an-equilibrium-renewal-process.md). Then, as $T \to \infty$,
 
-$$\mathbb{E}(N_T) = \frac{T}{\mu}, \qquad \operatorname{Var}(N_T) = \frac{\sigma^2}{\mu^3}\,T + \left(\frac{\sigma^4}{2\mu^4} + \frac{1}{6} - \frac{\mu_3}{3\mu^3}\right) + O(T^{-1})$$
+$$\operatorname{Var}(N_T) = \frac{\sigma^2}{\mu^3}\,T + \frac{\sigma^4}{2\mu^4} + \frac{1}{6} - \frac{\mu_3}{3\mu^3} + o(1).$$
 
-(Aghamohammadi, Chandrasekaran and Engel 2025, Eqs. 9–10, Theorem 1 of Supplementary Note 1.1; a classical renewal-theory expansion).
+Since $\mathbb{E}(N_T)=T/\mu$, the Fano factor $\operatorname{Var}(N_T)/\mathbb{E}(N_T)$ tends to the squared coefficient of variation $\sigma^2/\mu^2$ of the intervals, and the constant term is a finite-window correction that depends on the interval skewness.
 
-In particular the Fano factor $\operatorname{Var}(N_T)/\mathbb{E}(N_T)$ tends to the squared coefficient of variation $\sigma^2/\mu^2$ of the intervals, and the constant term is a finite-window correction that depends on the interval skewness.
+## Depends on
+
+- [Mean count of an equilibrium renewal process](mean-count-of-an-equilibrium-renewal-process.md)
+
+## Proof depends on
+
+- [Mean count of an equilibrium renewal process](mean-count-of-an-equilibrium-renewal-process.md)
+- [Renewal processes](../../../../Probability/point-processes/renewal-processes/renewal-processes.md)
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md)
 
 ## Expansion
 
-The leading term follows from the renewal central limit theorem, $N_T \approx \mathcal N(T/\mu, \sigma^2 T/\mu^3)$. The constant term comes from the second-order expansion of the renewal function and its variance analogue, obtained from the Laplace transform of the interval density near the origin, where the first three moments enter. For a Poisson process ($\sigma^2 = \mu^2$, $\mu_3 = 2\mu^3$) the constant vanishes and $\operatorname{Var}(N_T) = T/\mu$ exactly.
+Let $H(u)=\sum_{r\ge1}F^{*r}(u)$ be the mean count of the ordinary renewal process, which starts with an event at time $0$, and put $\lambda=1/\mu$.
+
+1. Exact identity. For every $T\ge0$,
+   $\operatorname{Var}(N_T)=\lambda\int_0^T\{1+2(H(u)-\lambda u)\}\,du$.
+   The factorial moment $\mathbb E\,N_T(N_T+1)$ has Laplace transform $2/(\mu s^2(1-\hat f(s)))$, the mean has transform $1/(\mu s^2)$, and $H$ has transform $\hat f(s)/(s(1-\hat f(s)))$. So $\mathbb E\,N_T^2$ and $\lambda\int_0^T(1+2H(u))\,du$ both have transform $(1+\hat f(s))/(\mu s^2(1-\hat f(s)))$ for $s>0$. Both are nondecreasing in $T$ and vanish at $T=0$, so, as on the mean page, the finite measures obtained by weighting their increments with $e^{-T}$ have equal transforms at the nonnegative integers and are equal. Subtracting $(\mathbb E N_T)^2=\lambda^2T^2$ gives the identity.
+2. Put $K_1=\tfrac12\lambda^2\mathbb E X^2-1$, $K_2=(\tfrac12\lambda^2\mathbb E X^2)^2-\tfrac16\lambda^3\mathbb E X^3$ and $A(u)=H(u)-\lambda u-K_1$. Since $(1+2K_1)\lambda=\sigma^2/\mu^3$, the identity reads $\operatorname{Var}(N_T)=\sigma^2T/\mu^3+2\lambda\int_0^T A(u)\,du$.
+3. A density makes $F$ nonlattice. For a nonlattice law with finite third moment, $\lambda\int_0^T A(u)\,du\to K_2$ as $T\to\infty$. Hence $\operatorname{Var}(N_T)=\sigma^2T/\mu^3+2K_2+o(1)$, the remainder being $-2\lambda$ times the tail of a convergent improper integral. With $\mathbb E X^2=\sigma^2+\mu^2$ and $\mathbb E X^3=\mu_3+3\mu\sigma^2+\mu^3$, $2K_2=\sigma^4/(2\mu^4)+1/6-\mu_3/(3\mu^3)$.
+
+For a Poisson process ($\sigma^2=\mu^2$, $\mu_3=2\mu^3$) the constant vanishes, and $N_T$ is Poisson with mean $T/\mu$, so $\operatorname{Var}(N_T)=T/\mu$ exactly.
 
 ## Sources
 
-- C. Aghamohammadi, C. Chandrasekaran and T. A. Engel, *A doubly stochastic renewal framework for partitioning spiking variability*, Nature Communications 16 (2025), 8656, Eqs. (9)–(10). <https://doi.org/10.1038/s41467-025-63821-4> (PMCID: PMC12484930)
+- D. J. Daley and N. R. Mohan, *Asymptotic behaviour of the variance of renewal processes and random walks*, Annals of Probability 6 (1978), 516–521. <https://doi.org/10.1214/aop/1176995536> The first line of Eq. (4.1) is the exact stationary identity of step 1; for a renewal process the term $H(-u)$ vanishes. The derivation leading to Eq. (2.14) proves $\lambda\int_{-\infty}^x[H(u)-\lambda L(u)-K_1I(u)]\,du\to K_2$ for a nonlattice law with finite third absolute moment, using the general renewal theorem (2.7)–(2.8); for a renewal process the integrand vanishes on $(-\infty,0)$, which gives step 3. The second line of Eq. (4.1), an asymptotic form stated without proof, is not used.
+- C. Aghamohammadi, C. Chandrasekaran and T. A. Engel, *A doubly stochastic renewal framework for partitioning spiking variability*, Nature Communications 16 (2025), 8656, Eqs. (9)–(10). <https://doi.org/10.1038/s41467-025-63821-4> (PMCID: PMC12484930) The proof of Theorem 1 in Supplementary Note 1.1, Eqs. (1)–(3) and (5)–(8), gives the exact transforms of step 1. Theorem 1 states an $O(T^{-1})$ remainder, but its proof reaches it by expanding $\hat f$ under the added assumption that it is analytic on $\operatorname{Re}s>-s_0$; that rate is not used here.
