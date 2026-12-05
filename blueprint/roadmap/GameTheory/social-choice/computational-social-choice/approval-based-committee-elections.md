@@ -10,4 +10,4 @@ the remaining seats arbitrarily once no such voter remains. Each rule is resolut
 
 ## Sources
 
-- H. Aziz, M. Brill, V. Conitzer, E. Elkind, R. Freeman and T. Walsh, *Justified Representation in Approval-Based Committee Voting*, Soc. Choice Welf. 48 (2017), §2 (the model) and §2.1 (the rules AV, SAV, PAV, GreedyAV and MAV, and the deterministic tie-breaking convention), in the authors' journal copy. <https://cgi.cse.unsw.edu.au/~haziz/rep_journal.pdf>
+- H. Aziz, M. Brill, V. Conitzer, E. Elkind, R. Freeman and T. Walsh, *Justified Representation in Approval-Based Committee Voting*, Soc. Choice Welf. 48 (2017), §2 (the model and the deterministic tie-breaking convention) and §2.1 (the rules AV, SAV, PAV, GreedyAV and MAV), in the authors' journal copy. <https://cgi.cse.unsw.edu.au/~haziz/rep_journal.pdf>
