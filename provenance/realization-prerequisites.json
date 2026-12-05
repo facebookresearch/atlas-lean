@@ -1,0 +1,63 @@
+{
+  "scope": "Tensor-coend comparisons, constructed Reedy model and complete simplex boundary/matching/prism prerequisites.",
+  "source_files": [
+    {
+      "path": "MathlibExt/CategoryTheory/Adjunction/OriginalParametrizedTransport.lean",
+      "sha256": "0ab349e25ee3487704f5cc3d55a94fea07eb702482f6dce51031c303f5b3189e"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/InitialConstAdjunction.lean",
+      "sha256": "779180bab2daee57746af5844753afdcd1e59fbec9333051bd2f7366968bf8f3"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/ConstantCoend.lean",
+      "sha256": "a9b45a2a70293d8b3f5df56064a570954023296aba454893a6558fa0b58177af"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/CoendPreservation.lean",
+      "sha256": "905f8f2d4f21af5591e321b3ec8f5665e5d3d278e27c066f5c762257886282b6"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/TensorCoend.lean",
+      "sha256": "c268461fce601f7d76df02322702a89e3ef8b36f23d2c8ffd0b03f32841eb4f0"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/TensorCoendAugmentation.lean",
+      "sha256": "1fdeb40d1baa1b193ef4370aa9e2eea95ab651eff2f70b42b1395e69413451ed"
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/ModelCategory/ReedyGenerated.lean",
+      "sha256": "68b10ab9a575f3b4ae2ecb3f9cb9f9c7b8b1e4fd6917a6c57d6ee83dcdef6cf6"
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplicialSet/StandardSimplexBoundaryColimit.lean",
+      "sha256": "acf2ffe7cbf1b6ea920427c21725e081cc3544f4983e99facf69426062e4d109"
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplicialSet/ProdStdSimplexOneCompat.lean",
+      "sha256": "1d6f4f71aa2a54b97a345bbee73d9471cba23b8e629794b2d30087714fe1fd6b"
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplicialObject/CotensorMatching.lean",
+      "sha256": "7276c0977262d8d89ee8d7736ab7c0d1778c9959e9545687b268b4925c10c1d6"
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplicialObject/CotensorMatchingNaturality.lean",
+      "sha256": "bb5d2c360c20b35c2acd6f2d9570bb68d576cb1ebd2695f8405dc5ee70efe334"
+    }
+  ],
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "public_reedy_parent": {
+    "pull_request": "https://github.com/facebookresearch/atlas-lean/pull/15921",
+    "head": "7f913573c62cc4cd281ed47afe35ef42248de2d8"
+  },
+  "prism_backport": {
+    "pull_request": "https://github.com/leanprover-community/mathlib4/pull/42435",
+    "commit": "e09070f786c9fc0a688e6239d71230b618b045ff",
+    "original_file": "Mathlib/AlgebraicTopology/SimplicialSet/ProdStdSimplexOne.lean",
+    "adaptation": "Keep the twenty-seven filtration/gluing declarations absent from the pin; use its original twelve declarations and canonical SSet Yoneda naturality. Preserve the upstream copyright and Apache 2.0 license."
+  },
+  "other_proofs": "Constructive categorical proofs developed by the contributors; supplied categorical/generation data is retained in the actual functors, maps and universal properties.",
+  "claims": "This layer supplies prerequisites for realization. It makes no claim of a simplicial-set model construction, weak augmentation or concrete spectrum model."
+}
