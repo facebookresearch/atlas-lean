@@ -12,6 +12,7 @@ public import MathlibExt.Probability.DirichletProcess
 public import Mathlib.MeasureTheory.MeasurableSpace.MeasurablyGenerated
 import Mathlib.MeasureTheory.Integral.Layercake
 import Mathlib.MeasureTheory.Measure.Count
+import MathlibExt.Probability.Distributions.BetaMeasurable
 
 /-!
 # The GEM and Poisson–Dirichlet laws on sequences
@@ -19,7 +20,8 @@ import Mathlib.MeasureTheory.Measure.Count
 The **GEM(θ)** law (`gemMeasure`) is the distribution of the stick-breaking weights
 `stickWeight V` when the breaks `V k` are independent `Beta(1, θ)`: it is the image of the
 Sethuraman stick-breaking measure `sethuraman θ hθ` under the weight map, its coordinates
-have mean `(θ / (1 + θ))^k / (1 + θ)`, and almost every sequence under it sums to `1`.
+have mean `(θ / (1 + θ))^k / (1 + θ)`, and almost every sequence under it sums to `1` and has
+positive entries with partial sums below `1`.
 
 `rankDesc p k` is the supremal `k`-th largest value of a real sequence `p` (its decreasing
 rearrangement when the supremum is attained, e.g. for nonnegative summable `p`), defined
@@ -120,6 +122,31 @@ theorem ae_hasSum_gemMeasure (θ : ℝ) (hθ : 0 < θ) :
   filter_upwards [h] with p hp
   have h0 : ∀ k, 0 ≤ p k := fun k => Set.mem_iInter.1 hp.1 k
   exact ⟨h0, (hasSum_iff_tendsto_nat_of_nonneg h0 1).2 hp.2⟩
+
+/-- **GEM weights are positive, with partial sums below `1`.** For `θ > 0`, almost every GEM(θ)
+sequence `p` has `0 < p n` and `∑_{k ≤ n} p k < 1` for every `n`: the breaks lie in `(0, 1)`
+almost surely, and `1 - ∑_{k ≤ n} p k` is the leftover stick `∏_{k ≤ n} (1 - V k)`. -/
+theorem ae_gemMeasure_pos (θ : ℝ) (hθ : 0 < θ) :
+    ∀ᵐ p ∂gemMeasure θ hθ, ∀ n, 0 < p n ∧ 0 < 1 - ∑ k ∈ range (n + 1), p k := by
+  have := isProbabilityMeasureBeta zero_lt_one hθ
+  have hS : MeasurableSet {p : ℕ → ℝ | ∀ n, 0 < p n ∧ 0 < 1 - ∑ k ∈ range (n + 1), p k} := by
+    simp only [Set.ofPred_forall, Set.ofPred_and]
+    refine MeasurableSet.iInter fun n ↦ ?_
+    have h1 : Measurable fun p : ℕ → ℝ ↦ p n := measurable_pi_apply n
+    have h2 : Measurable fun p : ℕ → ℝ ↦ 1 - ∑ k ∈ range (n + 1), p k := by fun_prop
+    exact (measurableSet_lt measurable_const h1).inter (measurableSet_lt measurable_const h2)
+  rw [gemMeasure, ae_map_iff measurable_stickWeight_seq.aemeasurable hS]
+  have hb : ∀ᵐ b ∂Measure.infinitePi fun _ : ℕ ↦ betaMeasure 1 θ,
+      ∀ k, b k ∈ Set.Ioo (0 : ℝ) 1 :=
+    ae_all_iff.2 fun k ↦
+      (measurePreserving_eval_infinitePi _ k).quasiMeasurePreserving.ae
+        (ae_mem_Ioo_betaMeasure 1 θ)
+  filter_upwards [hb] with b hb n
+  have hR : ∀ n, 0 < stickRemainder b n := fun n ↦
+    prod_pos fun j _ ↦ sub_pos.2 (hb j).2
+  refine ⟨mul_pos (hb n).1 (hR n), ?_⟩
+  have h := sum_range_stickWeight_add_stickRemainder b (n + 1)
+  linarith [hR (n + 1)]
 
 /-! ### Decreasing rearrangement and PD(θ) -/
 
