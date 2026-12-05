@@ -8,9 +8,11 @@ are uniform in generalized elements and parameters.
 Let $M$ be a manifold and $\Phi\rightrightarrows M$ an internal groupoid.
 A connection assigns $\nabla(x,y):x\to y$ to each neighbouring pair, as a
 morphism of reflexive symmetric graphs with identity map on objects:
+
 $$
 \nabla(x,x)=\mathrm{id}_x,\qquad\nabla(y,x)=\nabla(x,y)^{-1}.
 $$
+
 Diagrammatic multiplication means first the left arrow, then the right.
 Flatness adds $\nabla(x,y)\nabla(y,z)=\nabla(x,z)$ on infinitesimal triangles.
 Inverse symmetry is a required law, not a consequence of identity-only
@@ -31,9 +33,12 @@ space is generally affine over an $R$-module.
 
 ## Proof depends on
 
-
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §5.2, Definition 5.2.5 and (5.2.2)–(5.2.3); Proposition 5.2.9 for the displayed gauge-difference formula. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+- Anders Kock, *Principal bundles, groupoids, and connections*,
+  Banach Center Publications 76 (2007), 185–200, §5, reflexive-symmetric graph connections; §6, the gauge-valued difference example.
+  [Published article](https://users-math.au.dk/kock/PBGC.pdf).
+
+- Anders Kock, *Synthetic reasoning in differential geometry*,
+  Revista Colombiana de Matemáticas 20 (1986), 129–146, §1, printed pp.129–137.
+  [Published article](https://tildeweb.au.dk/au76680/SRDG.pdf).

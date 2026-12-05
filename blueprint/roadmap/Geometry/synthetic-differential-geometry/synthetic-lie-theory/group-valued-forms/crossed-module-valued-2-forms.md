@@ -8,12 +8,13 @@ are uniform in generalized elements and parameters.
 Fix an internal crossed module $\partial:H\to G$. A crossed-module-valued
 2-form is a pair $(B,\omega)$, where $B$ is a normalized $H$-valued simplicial
 2-form and $\omega$ a $G$-valued 1-form satisfying
+
 $$
 \partial B(x,y,z)=\omega(x,y)\omega(y,z)\omega(z,x).
 $$
-The crossed module includes the group homomorphism and action by automorphisms;
-its equivariance and Peiffer identities are supplied by its generic provider.
-Closedness and the coboundary result are separate pages.
+
+The group homomorphism and right action by automorphisms satisfy the
+crossed-module equivariance and Peiffer identities.
 
 ## Depends on
 
@@ -23,9 +24,12 @@ Closedness and the coboundary result are separate pages.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §3.9, the 2-form definition and (3.9.1). [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §3.9 (‘Crossed modules and non-abelian 2-forms’);
+  the treatment of crossed modules and non-abelian 2-forms.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  §3.9, the 2-form definition and (3.9.1). These are locators in that beta, not in the printed edition.

@@ -30,5 +30,9 @@ possibly non-manifold MR-microlinear arrow object.
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §5.5, (5.5.2)–(5.5.4) and the final first-jet bundle map. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §5.5 (‘Deplacements in groupoids’);
+  the treatment of deplacement brackets depend on first section jets.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  §5.5, (5.5.2)–(5.5.4) and the final first-jet bundle map. These are locators in that beta, not in the printed edition.

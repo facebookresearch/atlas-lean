@@ -23,9 +23,17 @@ bundle. Its invertible elements form the gauge group bundle of $GL(E)$.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Example 6.10.5. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §6.10 (‘Examples of enveloping algebras and enveloping algebra bundles’);
+  the treatment of endomorphism kl algebra bundle.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related published source: Anders Kock, *Combinatorics of curvature, and the Bianchi identity*,
+  Theory and Applications of Categories 2(7) (1996), 69–89, §6, gauge bundles, and §10, the linear fibre groupoid.
+  [Published article](https://users-math.au.dk/kock/CCBI.pdf).
+  Related finite-dimensional Lie-group or vector-bundle case, not a general KL envelope.
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  Example 6.10.5. These are locators in that beta, not in the printed edition.

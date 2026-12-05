@@ -18,9 +18,12 @@ relation follows from the group-homomorphism law of $\partial$.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, (3.9.2). [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §3.9 (‘Crossed modules and non-abelian 2-forms’);
+  the treatment of coboundary with values in a crossed module.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  (3.9.2). These are locators in that beta, not in the printed edition.

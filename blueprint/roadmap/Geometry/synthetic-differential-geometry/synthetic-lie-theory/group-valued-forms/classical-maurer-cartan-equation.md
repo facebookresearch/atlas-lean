@@ -8,9 +8,11 @@ are uniform in generalized elements and parameters.
 For a manifold group with a KL envelope, let $\theta$ be the classical
 representative of its simplicial Maurer–Cartan form. Under Kock's classical
 exterior-derivative comparison,
+
 $$
 d\theta+\tfrac12[\theta,\theta]_\wedge=0.
 $$
+
 The bracket is the classical wedge bracket; the coefficient follows from the
 two normalization factors in the group/Lie-form comparison.
 
@@ -29,5 +31,14 @@ two normalization factors in the group/Lie-form comparison.
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Corollary 6.7.2. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §6.7 (‘Group-valued vs. Lie-algebra-valued forms’);
+  the treatment of classical maurer–cartan equation.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related published source: Anders Kock, *Differential forms with values in groups*,
+  Bulletin of the Australian Mathematical Society 25 (1982), 357–386, Corollary 5.5, printed p.371.
+  [Published article](https://users-math.au.dk/kock/DFVG.pdf).
+  Related formal-manifold or $\operatorname{Diff}(F)$ case; uses the full Weil scheme.
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  Corollary 6.7.2. These are locators in that beta, not in the printed edition.

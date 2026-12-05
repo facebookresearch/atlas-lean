@@ -10,7 +10,7 @@ the transported $D_Q$ is the classical covariant exterior derivative.
 The simplicial derivative therefore corresponds to $1/(k+1)$ times that
 classical derivative. Locally the additive derivative and linear connection
 correction match the classical coefficients; the comparison for ordinary
-exterior derivative is a required provider.
+exterior derivative is a hypothesis.
 
 ## Depends on
 
@@ -27,5 +27,9 @@ exterior derivative is a required provider.
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Theorem 4.7.2 and the final paragraph of §6.4. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §4.7 (‘Classical differential forms’); §6.4 (‘Bianchi identity in terms of covariant derivative’);
+  the treatment of classical normalization of the covariant exterior derivative.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  Theorem 4.7.2 and the final paragraph of §6.4. These are locators in that beta, not in the printed edition.

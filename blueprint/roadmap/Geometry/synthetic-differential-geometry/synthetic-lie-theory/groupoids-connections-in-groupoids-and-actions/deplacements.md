@@ -19,9 +19,8 @@ those results have their own additional microlinearity assumptions.
 
 ## Proof depends on
 
-
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Definition 5.5.1 and the anchor definition. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+- Anders Kock, *Formal manifolds and synthetic theory of jet bundles*,
+  Cahiers de Topologie et Géométrie Différentielle 21(3) (1980), 227–246, §3, the vertical-tangent/deplacement definition before Proposition 3.1.
+  [Published article](https://tildeweb.au.dk/au76680/FMSTJB.pdf).

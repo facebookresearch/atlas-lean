@@ -16,7 +16,6 @@ No smoothness, order or integration assumption is needed.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock and G. E. Reyes, “Some calculus with extensive quantities: wave equation”,

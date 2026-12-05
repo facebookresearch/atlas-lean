@@ -9,10 +9,12 @@ Let $G$ be a manifold group with a monic KL envelope $G\hookrightarrow A^\times$
 Write $l(g)=g-1$ on $M_1(e)$ and define $L:T_eG\to A$ by
 $dL(\xi)=\xi(d)-1$ for every $d\in D$.
 Then $L$ is linear and monic, $L\log_e=l$, and
+
 $$
 l\{g,h\}=[l(g),l(h)],\qquad L[\xi,\eta]=[L\xi,L\eta],
 \qquad \log_e\{g,h\}=[\log_e g,\log_e h].
 $$
+
 Here $g,h\in M_1(e)$, $\{g,h\}=ghg^{-1}h^{-1}$, and the algebra bracket is
 $ab-ba$. Log–exp defines the tangent logarithms and the KL cancellation
 principle proves injectivity and transfers the algebra identity.
@@ -34,5 +36,14 @@ principle proves injectivity and transfers the algebra identity.
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §6.6, (6.6.2)–(6.6.3) and Theorem 6.6.1. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §6.6 (‘The Lie algebra of G’);
+  the treatment of principal parts and logarithms preserve commutators.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related published source: Anders Kock, *Combinatorics of curvature, and the Bianchi identity*,
+  Theory and Applications of Categories 2(7) (1996), 69–89, §2, Proposition 2.1 (finite-dimensional $GL(V)$).
+  [Published article](https://users-math.au.dk/kock/CCBI.pdf).
+  Related finite-dimensional Lie-group or vector-bundle case, not a general KL envelope.
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  §6.6, (6.6.2)–(6.6.3) and Theorem 6.6.1. These are locators in that beta, not in the printed edition.

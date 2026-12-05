@@ -24,9 +24,15 @@ object, not its external group of global points or only a sheaf special case.
 
 ## Proof depends on
 
-
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Proposition 3.7.5 and its right-action convention. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+- Anders Kock, *Synthetic reasoning in differential geometry*,
+  Revista Colombiana de Matemáticas 20 (1986), 129–146, §1, printed p.136, equations (1.9)–(1.10).
+  [Published article](https://tildeweb.au.dk/au76680/SRDG.pdf).
+
+- Saunders Mac Lane and Ieke Moerdijk, *Sheaves in Geometry and Logic*,
+  Springer (1992), §IV.1, generalized elements, and §IV.7, slice exponentials.
+  [Source](https://doi.org/10.1007/978-1-4612-0927-0).
+
+The source's left-action formulas are read in the opposite group to give
+the stated right-action convention.

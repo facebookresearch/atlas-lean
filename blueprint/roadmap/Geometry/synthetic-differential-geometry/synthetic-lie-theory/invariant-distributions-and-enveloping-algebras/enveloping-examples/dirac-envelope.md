@@ -17,9 +17,12 @@ function-separation hypothesis, not a consequence of weak SDG axioms.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Example 6.10.3 and its injectivity qualification. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §6.10 (‘Examples of enveloping algebras and enveloping algebra bundles’);
+  the treatment of dirac envelope criterion.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  Example 6.10.3 and its injectivity qualification. These are locators in that beta, not in the printed edition.

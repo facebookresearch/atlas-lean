@@ -7,12 +7,14 @@ are uniform in generalized elements and parameters.
 
 For any groupoid connection over a manifold with diagrammatic composition,
 the curvature on an infinitesimal tetrahedron satisfies
+
 $$
 (\nabla(x,y)K(y,z,u)\nabla(y,x))K(x,y,u)K(x,u,z)K(x,z,y)=\mathrm{id}_x.
 $$
+
 Substitution of the four triangular loops and successive inverse cancellation
 prove the identity. No KL envelope of the groupoid is required for this
-ordered loop assertion; its covariant-form interpretation is a separate result.
+ordered loop assertion.
 
 ## Depends on
 
@@ -20,9 +22,8 @@ ordered loop assertion; its covariant-form interpretation is a separate result.
 
 ## Proof depends on
 
-
 ## Sources
 
-- A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Theorem 5.2.11 and its ordered cancellation proof. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+- Anders Kock, *Combinatorics of curvature, and the Bianchi identity*,
+  Theory and Applications of Categories 2(7) (1996), 69–89, §9, the fourteen-factor groupoid cancellation in the proof of Theorem 9.1.
+  [Published article](https://users-math.au.dk/kock/CCBI.pdf).

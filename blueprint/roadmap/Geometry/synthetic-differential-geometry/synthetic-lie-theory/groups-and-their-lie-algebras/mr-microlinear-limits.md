@@ -1,6 +1,7 @@
 # Limits of MR microlinear objects are microlinear
 
-Any existing limit of a diagram of MR microlinear objects is MR microlinear.
+Any limit that exists in the ambient category of a diagram of MR microlinear
+objects is MR microlinear.
 Exponentiation by a fixed infinitesimal space preserves limits, and limits
 commute, so the perceived-colimit comparison remains an isomorphism.
 
@@ -10,7 +11,6 @@ commute, so the perceived-colimit comparison remains an isomorphism.
 - [Limit of a diagram: a cone with the universal property](../../../../CategoryTheory/limits-and-colimits/limits-of-diagrams/limit-of-diagram.md)
 
 ## Proof depends on
-
 
 ## Sources
 

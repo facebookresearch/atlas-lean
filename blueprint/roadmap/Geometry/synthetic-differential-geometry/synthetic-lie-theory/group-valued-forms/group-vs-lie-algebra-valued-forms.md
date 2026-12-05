@@ -11,9 +11,11 @@ $T_eG$-valued forms. Their classical representatives satisfy
 $\Omega_x(\log_x y)=\log_e\omega(x,y)$ and
 $\mathcal B_x(\log_x y,\log_x z)=\log_e B(x,y,z)$.
 At the simplicial level,
+
 $$
 \log_e(d_\cdot\omega)=d_+\log_e\omega+\tfrac12[\log_e\omega,\log_e\omega]_\cup.
 $$
+
 Under the classical exterior-derivative comparison, the classical representative
 of $d_\cdot\omega$ is
 $\tfrac12(d\Omega+\tfrac12[\Omega,\Omega]_\wedge)$.
@@ -47,5 +49,14 @@ classical restriction and simplicial/cubical normalization results.
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §6.7, (6.7.1)–(6.7.3), Theorem 6.7.1. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §6.7 (‘Group-valued vs. Lie-algebra-valued forms’);
+  the treatment of group-valued and lie-algebra-valued forms.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related published source: Anders Kock, *Differential forms with values in groups*,
+  Bulletin of the Australian Mathematical Society 25 (1982), 357–386, Propositions 5.1–5.3 and Theorem 5.4, equations (5.1)–(5.2).
+  [Published article](https://users-math.au.dk/kock/DFVG.pdf).
+  Related formal-manifold or $\operatorname{Diff}(F)$ case; uses the full Weil scheme.
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  §6.7, (6.7.1)–(6.7.3), Theorem 6.7.1. These are locators in that beta, not in the printed edition.

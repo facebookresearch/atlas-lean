@@ -15,9 +15,17 @@ and swapping inverse pairs. No manifold hypothesis on $M$ or $E$ is needed.
 
 ## Proof depends on
 
-
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, Example 5.1.2, including local cartesian closedness. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
-  These locators refer to the August 7, 2009 beta; print numbering remains to verify.
+  Cambridge University Press, 2010, §5.1 (‘Groupoids’);
+  the treatment of groupoid of fibre isomorphisms.
+  [Publisher](https://doi.org/10.1017/CBO9780511691690).
+
+- Related published source: Anders Kock, *Synthetic reasoning in differential geometry*,
+  Revista Colombiana de Matemáticas 20 (1986), 129–146, §1, printed pp.129–137.
+  [Published article](https://tildeweb.au.dk/au76680/SRDG.pdf).
+  Related algebraic construction, interpreted internally in the source's topos.
+
+- Related draft pointer: Kock, [August 7, 2009 beta](https://users-math.au.dk/kock/SGM-final.pdf),
+  Example 5.1.2, including local cartesian closedness. These are locators in that beta, not in the printed edition.

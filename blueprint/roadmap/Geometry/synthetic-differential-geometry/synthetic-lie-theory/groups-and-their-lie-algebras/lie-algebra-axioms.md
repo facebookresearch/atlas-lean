@@ -5,10 +5,12 @@ Moerdijk–Reyes generalized KL axiom, and use MR microlinearity throughout.
 Put $D=\{d\in R:d^2=0\}$. All constructions are internal and parameterwise.
 
 For a microlinear group $G$, its tangent bracket is $R$-bilinear and satisfies
+
 $$
 [\xi,\eta]+[\eta,\xi]=0,\qquad
 [\xi,[\eta,\zeta]]+[\eta,[\zeta,\xi]]+[\zeta,[\xi,\eta]]=0.
 $$
+
 The Lie-axiom convention here is exactly antisymmetry plus cyclic Jacobi,
 as in MR V.1.6. Over arbitrary $R$, it does not silently infer $[\xi,\xi]=0$
 from antisymmetry or claim compatibility with a LieRing API requiring that
