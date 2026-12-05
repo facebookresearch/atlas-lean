@@ -92,8 +92,8 @@ decoders and the probabilistic method. [Cross-topic exercises](../examples/EconC
 then combine results across units.
 [The capstone client](../examples/EconCSCapstones.lean) starts with two wire words and shows the
 returned witnesses, objective values and costs. [Unit 5](unit-5-capstone-and-frontier.md#the-minimal-client)
-gives the commands and expected output. A local kernel check of a lesson file is distinct from
-a repository CI target or a claim that its sources were present at the historical audit pin.
+gives the commands and expected output. The required CI build compiles all three Lean lessons with
+warnings treated as errors. Run the Python worksheet separately to check the numerical examples.
 
 ## Assessment
 
