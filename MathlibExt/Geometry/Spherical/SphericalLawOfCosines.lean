@@ -16,6 +16,33 @@ namespace MetaMathlibExt
 
 open scoped BigOperators
 
+/-- Write $x \cdot y = \sum_{i=1}^{3} x_i y_i$ and $\lVert y \rVert = \sqrt{y \cdot y}$ on
+$\mathbb{R}^3$. For unit vectors $x, w \in \mathbb{R}^3$ and a real $\theta$ with $0 < \theta < \pi$
+and $x \cdot w = \cos \theta$, the component of $x$ orthogonal to $w$ has norm $\sin \theta$:
+$\lVert x - (x \cdot w)\, w \rVert = \sin \theta$. -/
+private lemma sqrt_sum_sq_sub_proj_eq_sin (θ : ℝ) (x w : Fin 3 → ℝ)
+    (hθ : 0 < θ ∧ θ < Real.pi)
+    (hx : ∑ i, x i * x i = 1)
+    (hw : ∑ i, w i * w i = 1)
+    (hxw : ∑ i, x i * w i = Real.cos θ) :
+    Real.sqrt (∑ i, (x i - (∑ j, x j * w j) * w i) * (x i - (∑ j, x j * w j) * w i))
+      = Real.sin θ := by
+  have hsum : (∑ i : Fin 3, (x i - (∑ j, x j * w j) * w i) * (x i - (∑ j, x j * w j) * w i))
+      = (∑ i : Fin 3, x i * x i) - (2 * (∑ j, x j * w j)) * (∑ i : Fin 3, x i * w i)
+        + (∑ j, x j * w j) ^ 2 * (∑ i : Fin 3, w i * w i) := by
+    calc ∑ i : Fin 3, (x i - (∑ j, x j * w j) * w i) * (x i - (∑ j, x j * w j) * w i)
+        = ∑ i : Fin 3, ((x i * x i) - (2 * (∑ j, x j * w j)) * (x i * w i)
+          + (∑ j, x j * w j) ^ 2 * (w i * w i)) :=
+            Finset.sum_congr rfl fun i _ => by ring
+      _ = (∑ i : Fin 3, x i * x i) - (2 * (∑ j, x j * w j)) * (∑ i : Fin 3, x i * w i)
+          + (∑ j, x j * w j) ^ 2 * (∑ i : Fin 3, w i * w i) := by
+            simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+  have hsq : (∑ i, (x i - (∑ j, x j * w j) * w i) * (x i - (∑ j, x j * w j) * w i))
+      = Real.sin θ ^ 2 := by
+    rw [hsum, hx, hw, hxw, Real.sin_sq]
+    ring
+  rw [hsq, Real.sqrt_sq (Real.sin_pos_of_pos_of_lt_pi hθ.1 hθ.2).le]
+
 /-- **Spherical law of cosines, general form.** Write $x \cdot y = \sum_{i=1}^{3} x_i y_i$ for the
 dot product and $\lVert x \rVert = \sqrt{x \cdot x}$ for the Euclidean norm on $\mathbb{R}^3$. Let
 $u, v, w \in \mathbb{R}^3$ be unit vectors and let $a, b, c, C$ be real numbers with $0 < a < \pi$
@@ -48,63 +75,8 @@ theorem spherical_law_of_cosines_general (a b c C : ℝ)
   have hsin_b_pos : 0 < Real.sin b := Real.sin_pos_of_pos_of_lt_pi hb.1 hb.2
   have hsin_a_ne : Real.sin a ≠ 0 := ne_of_gt hsin_a_pos
   have hsin_b_ne : Real.sin b ≠ 0 := ne_of_gt hsin_b_pos
-  have hsin_sq_a : Real.sin a ^ 2 = 1 - Real.cos a ^ 2 := by
-    have h := Real.sin_sq_add_cos_sq a
-    linarith
-  have hsin_sq_b : Real.sin b ^ 2 = 1 - Real.cos b ^ 2 := by
-    have h := Real.sin_sq_add_cos_sq b
-    linarith
-  have hSq_u : (∑ i, (u i - (∑ j, u j * w j) * w i) * (u i - (∑ j, u j * w j) * w i))
-      = Real.sin b ^ 2 := by
-    have hterm : ∀ i : Fin 3, (u i - (∑ j, u j * w j) * w i) * (u i - (∑ j, u j * w j) * w i)
-        = (u i * u i) - (2 * (∑ j, u j * w j)) * (u i * w i)
-          + (∑ j, u j * w j) ^ 2 * (w i * w i) := by
-      intro i
-      ring
-    have hsum : (∑ i : Fin 3, (u i - (∑ j, u j * w j) * w i) * (u i - (∑ j, u j * w j) * w i))
-        = (∑ i : Fin 3, u i * u i) - (2 * (∑ j, u j * w j)) * (∑ i : Fin 3, u i * w i)
-          + (∑ j, u j * w j) ^ 2 * (∑ i : Fin 3, w i * w i) := by
-      calc ∑ i : Fin 3, (u i - (∑ j, u j * w j) * w i) * (u i - (∑ j, u j * w j) * w i)
-          = ∑ i : Fin 3, ((u i * u i) - (2 * (∑ j, u j * w j)) * (u i * w i)
-            + (∑ j, u j * w j) ^ 2 * (w i * w i)) := by
-              congr 1
-              ext i
-              exact hterm i
-        _ = (∑ i : Fin 3, u i * u i) - (2 * (∑ j, u j * w j)) * (∑ i : Fin 3, u i * w i)
-            + (∑ j, u j * w j) ^ 2 * (∑ i : Fin 3, w i * w i) := by
-              simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
-    rw [hsum, hu, hw, hb_side]
-    rw [hsin_sq_b]
-    ring
-  have hSq_v : (∑ i, (v i - (∑ j, v j * w j) * w i) * (v i - (∑ j, v j * w j) * w i))
-      = Real.sin a ^ 2 := by
-    have hterm : ∀ i : Fin 3, (v i - (∑ j, v j * w j) * w i) * (v i - (∑ j, v j * w j) * w i)
-        = (v i * v i) - (2 * (∑ j, v j * w j)) * (v i * w i)
-          + (∑ j, v j * w j) ^ 2 * (w i * w i) := by
-      intro i
-      ring
-    have hsum : (∑ i : Fin 3, (v i - (∑ j, v j * w j) * w i) * (v i - (∑ j, v j * w j) * w i))
-        = (∑ i : Fin 3, v i * v i) - (2 * (∑ j, v j * w j)) * (∑ i : Fin 3, v i * w i)
-          + (∑ j, v j * w j) ^ 2 * (∑ i : Fin 3, w i * w i) := by
-      calc ∑ i : Fin 3, (v i - (∑ j, v j * w j) * w i) * (v i - (∑ j, v j * w j) * w i)
-          = ∑ i : Fin 3, ((v i * v i) - (2 * (∑ j, v j * w j)) * (v i * w i)
-            + (∑ j, v j * w j) ^ 2 * (w i * w i)) := by
-              congr 1
-              ext i
-              exact hterm i
-        _ = (∑ i : Fin 3, v i * v i) - (2 * (∑ j, v j * w j)) * (∑ i : Fin 3, v i * w i)
-            + (∑ j, v j * w j) ^ 2 * (∑ i : Fin 3, w i * w i) := by
-              simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
-    rw [hsum, hv, hw, ha_side]
-    rw [hsin_sq_a]
-    ring
-  have hSqrt_u : Real.sqrt (∑ i, (u i - (∑ j, u j * w j) * w i) * (u i - (∑ j, u j * w j) * w i))
-      = Real.sin b := by
-    rw [hSq_u, Real.sqrt_sq_eq_abs, abs_of_pos hsin_b_pos]
-  have hSqrt_v : Real.sqrt (∑ i, (v i - (∑ j, v j * w j) * w i) * (v i - (∑ j, v j * w j) * w i))
-      = Real.sin a := by
-    rw [hSq_v, Real.sqrt_sq_eq_abs, abs_of_pos hsin_a_pos]
-  rw [hSqrt_u, hSqrt_v, hc_side, hb_side, ha_side] at hC_angle
+  rw [sqrt_sum_sq_sub_proj_eq_sin b u w hb hu hw hb_side,
+    sqrt_sum_sq_sub_proj_eq_sin a v w ha hv hw ha_side, hc_side, hb_side, ha_side] at hC_angle
   have hdenom_ne : Real.sin b * Real.sin a ≠ 0 := mul_ne_zero hsin_b_ne hsin_a_ne
   have hmul : Real.cos C * (Real.sin b * Real.sin a) = Real.cos c - Real.cos b * Real.cos a := by
     rw [hC_angle]

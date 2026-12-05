@@ -1,8 +1,11 @@
 /-
-Copyright (c) 2026 Tsutomu Okano. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tsutomu Okano
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
+
 module
 public import MathlibExt.CategoryTheory.Cohesive.Basic
 public import MathlibExt.CategoryTheory.Monad.LeftExactModality
@@ -11,8 +14,6 @@ public import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-!
 # Cohesive modal absorption
-
-Adapted from `SyntheticGeometry/Cohesive/Modal/Absolute.lean`.
 
 The monads `shape = π₀ ⋙ disc` and `sharp = Γ ⋙ codisc`, and the comonad
 `flat = Γ ⋙ disc`, are idempotent. Their multiplication and comultiplication
