@@ -1,0 +1,16 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/ModelCategory/RawCellularSubcomplexInclusion.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularNestedAbsoluteRawSupport.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularNestedRawFrontComparison.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/RawCellularSubcomplexInclusionClient.lean",
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/CellularNestedRawFrontComparisonClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19787",
+  "source_credit": "Original Formal-Math model-category contributors. Original license and attribution retained.",
+  "adaptation": "Port the original nested comparison and absolute-support readbacks to the current containment API. Use the actual completed front and its occurrence equivalence, and expose the self-completion transport to the literal inclusion. These paths are absent at the current sync pin.",
+  "proof_scope": "Relative history of the actual subcomplex inclusion. Comparison of two nested completions with literal endpoint cell maps and range, not a whole nested subcomplex record or localization model.",
+  "validation": "Three production modules and two importing clients passed focused Lean 4.36 checks. Twelve standard-only declaration axiom readbacks."
+}
