@@ -49,16 +49,16 @@ open scoped Finset
 
 namespace Cslib.Bioinformatics.GammaCentroid.Test
 
-/-- The four structures of the example posterior. -/
+/-- The first structure, `(1, 0, 1)`. -/
 def a : Fin 3 → Bool := ![true, false, true]
 
-/-- The second structure. -/
+/-- The second structure, `(0, 1, 1)`. -/
 def b : Fin 3 → Bool := ![false, true, true]
 
-/-- The third structure. -/
+/-- The third structure, `(1, 0, 0)`. -/
 def c : Fin 3 → Bool := ![true, false, false]
 
-/-- The fourth structure. -/
+/-- The fourth structure, `(0, 0, 0)`. -/
 def d : Fin 3 → Bool := ![false, false, false]
 
 /-- The example posterior. -/
