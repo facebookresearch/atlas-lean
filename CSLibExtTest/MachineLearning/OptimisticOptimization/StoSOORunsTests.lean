@@ -7,8 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.MachineLearning.OptimisticOptimization.StoSOORuns
-import CSLibExtTest.MachineLearning.OptimisticOptimization.HierarchicalPartitionTests
+public import CSLibExt.MachineLearning.OptimisticOptimization.StoSOORuns
+public import CSLibExtTest.MachineLearning.OptimisticOptimization.HierarchicalPartitionTests
 
 /-!
 # Tests for the existence of the runs of StoSOO
@@ -28,7 +28,7 @@ open Finset unitInterval Cslib.MachineLearning.OptimisticOptimization
 open Cslib.MachineLearning.OptimisticOptimization.StoSOO
 
 /-- On the dyadic partition, the center of the node `(h, i)` is `(2 i + 1) / 2 ^ (h + 1)`. -/
-theorem coe_point (h : ℕ) (i : Fin (2 ^ h)) :
+public theorem coe_point (h : ℕ) (i : Fin (2 ^ h)) :
     ((point dyadic ⟨h, i⟩ : Set.Ico (0 : ℝ) 1) : ℝ) = (2 * (i : ℕ) + 1) / 2 ^ (h + 1) := by
   have h2 := two_pow_mul_dyadicCenter h i
   show ((dyadic.center h i : Set.Ico (0 : ℝ) 1) : ℝ) = _
