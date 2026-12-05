@@ -101,4 +101,35 @@ theorem rightDerived_trans {H : C ⥤ D} (e : F ≅ G) (f : G ≅ H) (n : ℕ) :
   apply Iso.ext
   exact NatTrans.rightDerived_comp e.hom f.hom n
 
+/-- On a supplied injective resolution, the derived natural isomorphism
+is the literal mapped coefficient isomorphism followed by homology. -/
+@[reassoc]
+theorem rightDerived_hom_app_isoRightDerivedObj (e : F ≅ G)
+    {Y : C} (I : InjectiveResolution Y) (n : ℕ) :
+    letI := Functor.additive_of_iso e
+    (CategoryTheory.NatIso.rightDerived e n).hom.app Y ≫ (I.isoRightDerivedObj G n).hom =
+      (I.isoRightDerivedObj F n).hom ≫
+        (HomologicalComplex.homologyFunctor D (ComplexShape.up ℕ) n).map
+          ((e.hom.mapHomologicalComplex (ComplexShape.up ℕ)).app I.cocomplex) := by
+  letI := Functor.additive_of_iso e
+  change (NatTrans.rightDerived e.hom n).app Y ≫ _ = _
+  rw [InjectiveResolution.rightDerived_app_eq e.hom I n]
+  simp only [CategoryTheory.Category.assoc (obj := D), Iso.inv_hom_id, Category.comp_id]
+
+/-- Transporting an actual resolution homology class through the derived
+coefficient isomorphism agrees with mapping that same class in the
+resolution complex. -/
+@[reassoc]
+theorem isoRightDerivedObj_inv_rightDerived_hom_app (e : F ≅ G)
+    {Y : C} (I : InjectiveResolution Y) (n : ℕ) :
+    letI := Functor.additive_of_iso e
+    (I.isoRightDerivedObj F n).inv ≫ (CategoryTheory.NatIso.rightDerived e n).hom.app Y =
+      (HomologicalComplex.homologyFunctor D (ComplexShape.up ℕ) n).map
+          ((e.hom.mapHomologicalComplex (ComplexShape.up ℕ)).app I.cocomplex) ≫
+        (I.isoRightDerivedObj G n).inv := by
+  letI := Functor.additive_of_iso e
+  change (I.isoRightDerivedObj F n).inv ≫ (NatTrans.rightDerived e.hom n).app Y = _
+  rw [InjectiveResolution.rightDerived_app_eq e.hom I n]
+  simp only [CategoryTheory.Category.assoc (obj := D), Iso.inv_hom_id_assoc]
+
 end CategoryTheory.NatIso
