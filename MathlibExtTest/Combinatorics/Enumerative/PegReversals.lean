@@ -105,7 +105,8 @@ example (kind : MoveKind) :
     obtain ⟨n, σ, s⟩ := q
     obtain ⟨e, he, hv, hs⟩ := hle
     have hmono : StrictMono e := fun _ _ hij => he _ _ hij
-    have hn : n ≤ 4 := by simpa using Fintype.card_le_of_injective e hmono.injective
+    have hn : n ≤ 4 := by
+      simpa [dots] using Fintype.card_le_of_injective e hmono.injective
     have hz : s = fun _ => 0 := funext fun i => (hs i).elim id id
     subst s
     have hpat : dots σ ≤ dots twoFourOneThree := ⟨e, he, hv, fun _ => Or.inl rfl⟩
