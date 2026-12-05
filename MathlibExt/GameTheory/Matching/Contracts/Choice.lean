@@ -12,22 +12,18 @@ public import MathlibExt.GameTheory.Matching.Contracts.Stability
 
 /-! # Matching with contracts: abstract choice functions
 
-Choice functions as primitives, without assuming irrelevance of rejected contracts (IRC), as in
-Aygün and Sönmez, *Matching with Contracts: Comment*, AER 103 (2013), 2050–2051.
+`ChoiceFn X` chooses only offered contracts. Substitutes, irrelevance of rejected contracts (IRC)
+and the law of aggregate demand are separate properties, not assumptions built into the type.
 
-* `ChoiceFn X`: a contractive choice function `choose S ⊆ S` on finite menus of contracts.
-  `Substitutes`, `IRC` and `LawOfAggregateDemand` are properties, not fields.
-  Substitutes is equivalent to monotone rejection (`substitutes_iff_reject_mono`), and
-  substitutes with the law of aggregate demand implies IRC (`irc_of_substitutes_of_lad`).
-* `ChoiceFn.ofRanked`: choice by a strict ranking of sets satisfies IRC.
-* `ChoiceFn.topQ r q`: the `q` best available contracts in the ranked list `r`. It satisfies
-  substitutes and, for a list without repetitions, the law of aggregate demand, hence IRC,
-  including `q = 0`. It does not enforce one contract per doctor.
-* `PreMarket`: a market whose hospital choices need not satisfy IRC or feasibility, with the same
-  definitions of stability and of the operator `step` as `Market` (`Market.toPreMarket_isStable`,
-  `Market.toPreMarket_step`). Used to show that the fixed-point characterization fails without
-  IRC.
-* `Market.Blocks`: a named blocking bundle, with `Market.isStable_iff_not_blocks`.
+* Substitutes is equivalent to monotone rejection (`substitutes_iff_reject_mono`). Substitutes
+  and aggregate demand imply IRC (`irc_of_substitutes_of_lad`).
+* `ofRanked` chooses from a ranking of bundles and satisfies IRC. The ranking of bundles need not
+  agree with any ranking of individual contracts.
+* `topQ r q` filters `r` to offered entries, takes the first `q`, then forms a set. Substitutes
+  holds even with repetitions. Without repetitions, these are the best available contracts up to
+  quota, and aggregate demand and IRC also hold. One contract per doctor is not enforced.
+* `PreMarket` drops hospital feasibility and IRC but retains the stability predicate and the
+  simultaneous menu update. `Market.Blocks` expresses a blocking bundle in a feasible market.
 -/
 
 @[expose] public section
@@ -36,7 +32,8 @@ namespace MathlibExt.GameTheory.Matching.Contracts
 
 open Finset OrderDual
 
-/-- A contractive choice function on finite menus. -/
+/-- A contractive choice function: every finite menu `S` is mapped to a subset of `S`.
+The type of all possible contracts need not be finite. -/
 structure ChoiceFn (X : Type*) [DecidableEq X] where
   /-- The chosen subset of a menu. -/
   choose : Finset X → Finset X
@@ -46,16 +43,19 @@ namespace ChoiceFn
 
 variable {X : Type*} [DecidableEq X] (C : ChoiceFn X)
 
-/-- The rejected contracts. -/
+/-- The contracts in the finite menu `S` that do not belong to `C.choose S`. -/
 def reject (S : Finset X) : Finset X := S \ C.choose S
 
-/-- Substitutes: a contract chosen from a menu is chosen from every smaller menu containing it. -/
+/-- For finite menus `S ⊆ T`, every contract chosen from `T` that belongs to `S` is chosen from `S`.
+In Hatfield and Milgrom (2005), §II, every subset of the finite contract universe is a menu. -/
 def Substitutes : Prop := ∀ S T : Finset X, S ⊆ T → C.choose T ∩ S ⊆ C.choose S
 
-/-- Irrelevance of rejected contracts. -/
+/-- Irrelevance of rejected contracts: for finite menus `C(T) ⊆ S ⊆ T`, one has `C(S) = C(T)`.
+Removing only rejected contracts cannot change the choice (Aygün and Sönmez, 2013, pp. 2050–51). -/
 def IRC : Prop := ∀ S T : Finset X, C.choose T ⊆ S → S ⊆ T → C.choose S = C.choose T
 
-/-- The law of aggregate demand. -/
+/-- For finite menus `S ⊆ T`, `|C(S)| ≤ |C(T)|`, even if the contract type is infinite.
+Hatfield and Milgrom (2005, §III, p. 923) test all nested subsets of a finite contract universe. -/
 def LawOfAggregateDemand : Prop :=
   ∀ S T : Finset X, S ⊆ T → (C.choose S).card ≤ (C.choose T).card
 
@@ -87,7 +87,7 @@ theorem irc_of_substitutes_of_lad (hs : C.Substitutes) (hl : C.LawOfAggregateDem
 
 /-! ### Choice from a strict ranking of sets -/
 
-/-- Choice by a strict ranking of sets. -/
+/-- Choose the first bundle in `L` contained in the offered menu, or `∅` if none is contained. -/
 def ofRanked (L : List (Finset X)) : ChoiceFn X where
   choose := Market.rankedChoice L
   choose_subset := Market.rankedChoice_subset L
@@ -152,8 +152,8 @@ theorem length_filter_le_of_imp {P Q : α → Bool} (hPQ : ∀ a, P a = true →
 
 end TopQ
 
-/-- Responsive choice: the `q` best contracts of `S` in the ranked list `r`; contracts not on
-`r` are unacceptable. -/
+/-- Filter `r` to entries in `S`, take the first `q` entries, then form a set. Repeated entries
+consume quota. With no repetitions this gives the best available listed contracts up to quota. -/
 def topQ (r : List X) (q : ℕ) : ChoiceFn X where
   choose S := ((r.filter fun x => decide (x ∈ S)).take q).toFinset
   choose_subset S x hx := by
@@ -191,8 +191,9 @@ end ChoiceFn
 
 /-! ### Markets without IRC -/
 
-/-- A market whose hospital choice functions are arbitrary contractive choice functions on
-menus, with no IRC or feasibility assumed. -/
+/-- Doctors list their own acceptable contracts best first. Hospital choices must be subsets of
+the offered finite menu, but need not satisfy IRC, select only their own contracts, or select
+at most one contract per doctor. The contract type need not be finite. -/
 structure PreMarket (D H X : Type*) [DecidableEq X] where
   /-- The doctor named in a contract. -/
   doctor : X → D
@@ -209,32 +210,35 @@ namespace PreMarket
 
 variable {D H X : Type*} [DecidableEq X] (m : PreMarket D H X)
 
-/-- Doctor `d`'s choice from `S`. -/
+/-- The first contract on doctor `d`'s list that belongs to `S`, or `none` if none is offered. -/
 def doctorChoice (d : D) (S : Finset X) : Option X :=
   (m.dpref d).find? fun x => decide (x ∈ S)
 
-/-- The doctors' aggregate choice. -/
+/-- Contracts `x` in `S` for which the doctor named on `x` chooses `x` from `S`. -/
 def chooseD (S : Finset X) : Finset X :=
   S.filter fun x => m.doctorChoice (m.doctor x) S = some x
 
-/-- Contracts rejected by their doctors. -/
+/-- Doctor rejections: `S` minus the aggregate doctor choice `chooseD S`. -/
 def rejectD (S : Finset X) : Finset X := S \ m.chooseD S
 
-/-- The hospitals' aggregate choice. -/
+/-- Contracts `x` in `S` selected from `S` by the hospital named on `x`. -/
 def chooseH (S : Finset X) : Finset X :=
   S.filter fun x => x ∈ m.choose (m.hospital x) S
 
-/-- Contracts rejected by their hospitals. -/
+/-- Hospital rejections: `S` minus the aggregate hospital choice `chooseH S`. -/
 def rejectH (S : Finset X) : Finset X := S \ m.chooseH S
 
-/-- Stability, with the same definition as `Market.IsStable`. -/
+/-- Both sides choose all of `Y`: `chooseD Y = Y` and `chooseH Y = Y`. No hospital `h` can
+block with a finite bundle `Z` different from `choose h Y`: if `h` chooses exactly `Z` from
+`Y ∪ Z`, and `Z ⊆ chooseD (Y ∪ Z)`, then `Z = choose h Y`. No IRC is assumed here. -/
 def IsStable (Y : Finset X) : Prop :=
   m.chooseD Y = Y ∧ m.chooseH Y = Y ∧
     ∀ h Z, Z = m.choose h (Y ∪ Z) → Z ⊆ m.chooseD (Y ∪ Z) → Z = m.choose h Y
 
 variable [Fintype X]
 
-/-- The operator of `Market.step`. -/
+/-- Simultaneously update `(A,B)` to `(X ∖ rejectH B, X ∖ rejectD A)` in a finite contract
+universe `X`. Both coordinates use the old menus; hospitals do not use the new doctor menu. -/
 def step (p : Finset X × (Finset X)ᵒᵈ) : Finset X × (Finset X)ᵒᵈ :=
   (univ \ m.rejectH (ofDual p.2), toDual (univ \ m.rejectD p.1))
 

@@ -13,16 +13,16 @@ public import Mathlib.Data.Fin.VecNotation
 
 /-! # Weeks 11 and 12: worked examples and exercises for matching with contracts
 
-Each claim of the course's Week 11 and Week 12 examples and exercises 11.1–12.3 is checked from
-complete tables of menus. Contracts and doctors are numbered from `0`.
+The finite examples use menu tables and explicit offer histories. Exercises 11.2, 11.3(a) and
+12.2 apply general theorems, not finite enumeration. In the examples, numbering starts at `0`.
 
 * Week 11 examples: unit-demand substitution, complements, responsive top-`q`, and two rival
   contracts of one doctor.
 * 11.1: the full table of a unit-demand choice and its three conditions.
 * 11.2: substitutes is equivalent to monotone rejection, and substitutes with the law of
   aggregate demand implies IRC (the general theorems of `Contracts.Choice`).
-* 11.3: (a) responsive top-`q`; (b) a substitutable choice satisfying neither IRC nor the law of
-  aggregate demand.
+* 11.3: (a) top-`q` for a ranking without repetitions; (b) a substitutable choice satisfying
+  neither IRC nor the law of aggregate demand.
 * Week 12 worked example: the four-contract market. Its unique stable allocation, the iteration
   of the operator `step` actually used by the library, and, separately, the printed sequential
   cumulative-offer orders (12.1), which are illustrations and not `step`.
@@ -81,8 +81,8 @@ example {X : Type} [DecidableEq X] (C : ChoiceFn X) :
       (C.Substitutes → C.LawOfAggregateDemand → C.IRC) :=
   ⟨ChoiceFn.substitutes_iff_reject_mono, ChoiceFn.irc_of_substitutes_of_lad⟩
 
-/-- Exercise 11.3(a): responsive top-`q` satisfies all three conditions; with `q = 0` it chooses
-nothing. -/
+/-- Exercise 11.3(a): for a ranking without repetitions, top-`q` satisfies substitutes, IRC
+and aggregate demand. With quota zero it chooses nothing. -/
 example {X : Type} [DecidableEq X] (r : List X) (hr : r.Nodup) (q : ℕ) :
     (ChoiceFn.topQ r q).Substitutes ∧ (ChoiceFn.topQ r q).IRC ∧
       (ChoiceFn.topQ r q).LawOfAggregateDemand ∧ ∀ S, (ChoiceFn.topQ r 0).choose S = ∅ :=
@@ -175,7 +175,7 @@ instance decidableRunValid (m : Market D H X) : ∀ P l, Decidable (RunValid m P
     have := decidableRunValid m (insert x P) xs
     inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ _))
 
-/-- The run has stopped: every doctor's best unrejected contract is held. -/
+/-- Doctor `d`'s best unrejected contract, if any, is held. Stopping requires it for all doctors. -/
 def RunDone (m : Market D H X) (P : Finset X) (d : D) : Prop :=
   ∀ x, m.doctorChoice d (univ \ m.rejectH P) = some x → x ∈ m.chooseH P
 
@@ -271,5 +271,25 @@ theorem ex12_3_not_ir :
 theorem ex12_3_stable (Y : Finset (Fin 3)) : sizeDrop.IsStable Y ↔ Y = {2} := by
   revert Y
   decide +kernel
+
+/-! ### Boundary cases for rankings and offer histories -/
+
+/-- With ranking `0, 0, 1, 2` and quota two, adding `0` to the menu fills both slots with the
+same contract. The number of distinct choices falls from two to one despite substitutes. -/
+theorem repeated_ranking_demand_drop :
+    let C := ChoiceFn.topQ ([0, 0, 1, 2] : List (Fin 3)) 2
+    C.choose {1, 2} = {1, 2} ∧ C.choose {0, 1, 2} = {0} ∧ C.Substitutes ∧
+      ¬ C.LawOfAggregateDemand := by
+  dsimp only
+  refine ⟨by decide +kernel, by decide +kernel, ChoiceFn.topQ_substitutes _ _, ?_⟩
+  intro h
+  have hcard := h {1, 2} {0, 1, 2} (by decide)
+  revert hcard
+  decide +kernel
+
+/-- After offer `1`, doctor `0`'s best contract is held, but doctor `1` can still offer `2`. -/
+theorem one_doctor_done :
+    RunValid fourContract ∅ [1] ∧ RunDone fourContract {1} 0 ∧ ¬ RunDone fourContract {1} 1 ∧
+      RunValid fourContract {1} [2] := by decide +kernel
 
 end MathlibExtTest.GameTheory.Matching.ContractsExercises
