@@ -612,4 +612,320 @@ private lemma tendsto_log_solution (hm : 0 ≤ m) (hT : 0 < T)
 
 end Solutions
 
+/-! ### Existence of solutions -/
+
+section Existence
+
+variable {ε m T : ℝ}
+
+-- The densities at the switching times `k T` of the solution from `x₀`.
+private noncomputable def switchValues (ε m T : ℝ) (x₀ : ℝ × ℝ) : ℕ → ℝ × ℝ
+  | 0 => x₀
+  | k + 1 => phaseFlow ε m ((-1) ^ k) T (switchValues ε m T x₀ k)
+
+-- The solution from `x₀`, glued from the explicit flows of the phases.
+private noncomputable def explicitSolution (ε m T : ℝ) (x₀ : ℝ × ℝ) (t : ℝ) : ℝ × ℝ :=
+  phaseFlow ε m ((-1) ^ ⌊t / T⌋₊) (t - ⌊t / T⌋₊ * T) (switchValues ε m T x₀ ⌊t / T⌋₊)
+
+private lemma explicitSolution_eq (hT : 0 < T) (x₀ : ℝ × ℝ) (k : ℕ) {t : ℝ}
+    (h1 : k * T ≤ t) (h2 : t ≤ (k + 1) * T) :
+    explicitSolution ε m T x₀ t =
+      phaseFlow ε m ((-1) ^ k) (t - k * T) (switchValues ε m T x₀ k) := by
+  have ht0 : 0 ≤ t := le_trans (by positivity) h1
+  rcases h2.lt_or_eq with h2 | h2
+  · have hk : ⌊t / T⌋₊ = k := by
+      rw [Nat.floor_eq_iff (div_nonneg ht0 hT.le)]
+      exact ⟨(le_div_iff₀ hT).2 h1, (div_lt_iff₀ hT).2 h2⟩
+    simp only [explicitSolution, hk]
+  · have hk : ⌊t / T⌋₊ = k + 1 := by
+      rw [h2, mul_div_assoc, div_self hT.ne', mul_one]
+      exact_mod_cast Nat.floor_natCast (R := ℝ) (k + 1)
+    simp only [explicitSolution, hk, switchValues]
+    rw [h2]
+    push_cast
+    rw [sub_self, phaseFlow_zero]
+    congr 1
+    ring
+
+private lemma hasDerivAt_phaseFlow_shift (ε m : ℝ) (k : ℕ) (a : ℝ) (y : ℝ × ℝ) (t : ℝ) :
+    HasDerivAt (fun t => phaseFlow ε m ((-1) ^ k) (t - a) y)
+      (field ε m ((-1) ^ k) (phaseFlow ε m ((-1) ^ k) (t - a) y)) t :=
+  (hasDerivAt_phaseFlow ε m (sq_neg_one_pow k) y (t - a)).comp_sub_const t a
+
+private lemma continuousOn_explicitSolution (hT : 0 < T) (x₀ : ℝ × ℝ) :
+    ContinuousOn (explicitSolution ε m T x₀) (Ici 0) := by
+  have hpiece : ∀ k : ℕ, ContinuousOn (explicitSolution ε m T x₀) (Icc (k * T) ((k + 1) * T)) := by
+    intro k
+    refine (continuous_iff_continuousAt.2 fun t =>
+      (hasDerivAt_phaseFlow_shift ε m k (k * T) (switchValues ε m T x₀ k) t).continuousAt)
+      |>.continuousOn.congr fun t ht => ?_
+    exact explicitSolution_eq hT x₀ k ht.1 ht.2
+  have hinit : ∀ n : ℕ, ContinuousOn (explicitSolution ε m T x₀) (Icc 0 (n * T)) := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have hunion : Icc 0 (((n + 1 : ℕ) : ℝ) * T) = Icc 0 (n * T) ∪ Icc (n * T) ((n + 1) * T) := by
+        push_cast
+        exact (Icc_union_Icc_eq_Icc (by positivity) (by nlinarith)).symm
+      rw [hunion]
+      exact ih.union_of_isClosed (hpiece n) isClosed_Icc isClosed_Icc
+  intro t ht
+  obtain ⟨n, hn⟩ := exists_nat_gt (t / T)
+  have htn : t < n * T := (div_lt_iff₀ hT).1 hn
+  have hmem : Icc 0 (n * T) ∈ 𝓝[Ici 0] t := by
+    rw [← Ici_inter_Iic]
+    exact inter_mem self_mem_nhdsWithin (mem_nhdsWithin_of_mem_nhds (Iic_mem_nhds htn))
+  exact ((hinit n) t ⟨ht, htn.le⟩).mono_of_mem_nhdsWithin hmem
+
+private lemma isTwoPatchSolution_explicitSolution (hT : 0 < T) (x₀ : ℝ × ℝ) :
+    IsTwoPatchSolution (fun t => switchingSignal T t - ε) (fun t => -switchingSignal T t - ε) m
+      (explicitSolution ε m T x₀) := by
+  refine ⟨continuousOn_explicitSolution hT x₀, fun t ht => ?_⟩
+  obtain ⟨hk1, hk2⟩ := floor_bounds hT ht
+  set k := ⌊t / T⌋₊
+  have hsig : switchingSignal T t = (-1) ^ k := switchingSignal_eq_pow hT k hk1 hk2
+  have hd := (hasDerivAt_phaseFlow_shift ε m k (k * T) (switchValues ε m T x₀ k) t).hasDerivWithinAt
+    (s := Ici t)
+  have heq : explicitSolution ε m T x₀ =ᶠ[𝓝[Ici t] t]
+      fun s => phaseFlow ε m ((-1) ^ k) (s - k * T) (switchValues ε m T x₀ k) := by
+    filter_upwards [Ico_mem_nhdsGE hk2] with s hs
+    exact explicitSolution_eq hT x₀ k (hk1.trans hs.1) hs.2.le
+  have hval : explicitSolution ε m T x₀ t =
+      phaseFlow ε m ((-1) ^ k) (t - k * T) (switchValues ε m T x₀ k) :=
+    explicitSolution_eq hT x₀ k hk1 hk2.le
+  have h := hd.congr_of_eventuallyEq heq hval
+  rw [← hval] at h
+  simp only [hsig]
+  exact h
+
+private lemma explicitSolution_zero (hT : 0 < T) (x₀ : ℝ × ℝ) :
+    explicitSolution ε m T x₀ 0 = x₀ := by
+  rw [explicitSolution_eq hT x₀ 0 (by simp) (by simp; exact hT.le)]
+  simp [switchValues, phaseFlow_zero]
+
+end Existence
+
+/-! ### Limits of the growth rate -/
+
+private lemma log_two_mul_le_arsinh {y : ℝ} (hy : 0 < y) : Real.log (2 * y) ≤ Real.arsinh y := by
+  rw [Real.arsinh]
+  have : y ≤ √(1 + y ^ 2) := (Real.le_sqrt hy.le (by positivity)).2 (by linarith)
+  exact Real.log_le_log (by positivity) (by linarith)
+
+private lemma arsinh_le_log {y : ℝ} (hy : 0 ≤ y) : Real.arsinh y ≤ Real.log (2 * y + 1) := by
+  rw [Real.arsinh]
+  have : √(1 + y ^ 2) ≤ 1 + y := (Real.sqrt_le_left (by positivity)).2 (by nlinarith)
+  exact Real.log_le_log (by positivity) (by linarith)
+
+private lemma mu_nonneg {m T : ℝ} (hm : 0 ≤ m) (hT : 0 ≤ T) : 0 ≤ mu m T := by
+  have hω := omega_pos m
+  have : 0 ≤ Real.sinh (√(1 + m ^ 2) * T) := Real.sinh_nonneg_iff.2 (by positivity)
+  unfold mu
+  positivity
+
+private lemma two_mul_mu (m T : ℝ) :
+    2 * mu m T = m / √(1 + m ^ 2) *
+      (Real.exp (√(1 + m ^ 2) * T) - Real.exp (-(√(1 + m ^ 2) * T))) := by
+  rw [mu, Real.sinh_eq]
+  ring
+
+private lemma tendsto_growthRate_atTop (ε : ℝ) {m : ℝ} (hm : 0 < m) :
+    Tendsto (growthRate ε m) atTop (𝓝 (√(1 + m ^ 2) - (m + ε))) := by
+  have hω := omega_pos m
+  set ω := √(1 + m ^ 2) with hω_def
+  have hlow : ∀ᶠ T in atTop, ω + Real.log (m / ω / 2) / T ≤ Real.arsinh (mu m T) / T := by
+    filter_upwards [eventually_ge_atTop (Real.log 2 / ω), eventually_gt_atTop 0] with T hT hT0
+    have he2 : 2 ≤ Real.exp (ω * T) := by
+      rw [div_le_iff₀ hω, mul_comm] at hT
+      calc (2 : ℝ) = Real.exp (Real.log 2) := (Real.exp_log (by norm_num)).symm
+        _ ≤ Real.exp (ω * T) := Real.exp_le_exp.2 hT
+    have hen : Real.exp (-(ω * T)) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+    have hμpos : 0 < mu m T := by
+      unfold mu
+      have : 0 < Real.sinh (ω * T) := Real.sinh_pos_iff.2 (by positivity)
+      positivity
+    have key : Real.log (m / ω / 2) + ω * T ≤ Real.arsinh (mu m T) := by
+      refine le_trans ?_ (log_two_mul_le_arsinh hμpos)
+      rw [← Real.log_exp (ω * T), ← Real.log_mul (by positivity) (Real.exp_pos _).ne',
+        two_mul_mu]
+      apply Real.log_le_log (by positivity)
+      rw [← hω_def, mul_comm (m / ω / 2), div_div, mul_comm (m / ω) _]
+      rw [show Real.exp (ω * T) * (m / (ω * 2)) = (Real.exp (ω * T) / 2) * (m / ω) by ring]
+      exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+    rw [le_div_iff₀ hT0]
+    calc (ω + Real.log (m / ω / 2) / T) * T = Real.log (m / ω / 2) + ω * T := by
+          field_simp; ring
+      _ ≤ _ := key
+  have hup : ∀ᶠ T in atTop, Real.arsinh (mu m T) / T ≤ ω + Real.log (m / ω + 1) / T := by
+    filter_upwards [eventually_gt_atTop 0] with T hT0
+    have he1 : 1 ≤ Real.exp (ω * T) := Real.one_le_exp (by positivity)
+    have key : Real.arsinh (mu m T) ≤ Real.log (m / ω + 1) + ω * T := by
+      refine le_trans (arsinh_le_log (mu_nonneg hm.le hT0.le)) ?_
+      rw [← Real.log_exp (ω * T), ← Real.log_mul (by positivity) (Real.exp_pos _).ne',
+        two_mul_mu]
+      apply Real.log_le_log (by nlinarith [mu_nonneg hm.le hT0.le, two_mul_mu m T])
+      rw [← hω_def]
+      have hpos : 0 < Real.exp (-(ω * T)) := Real.exp_pos _
+      have : m / ω * (Real.exp (ω * T) - Real.exp (-(ω * T))) ≤ m / ω * Real.exp (ω * T) :=
+        mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+      nlinarith
+    rw [div_le_iff₀ hT0]
+    calc Real.arsinh (mu m T) ≤ Real.log (m / ω + 1) + ω * T := key
+      _ = (ω + Real.log (m / ω + 1) / T) * T := by field_simp; ring
+  have h1 : Tendsto (fun T => ω + Real.log (m / ω / 2) / T) atTop (𝓝 ω) := by
+    have := (tendsto_const_nhds : Tendsto (fun _ : ℝ => ω) atTop (𝓝 ω)).add
+      ((tendsto_const_nhds : Tendsto (fun _ : ℝ => Real.log (m / ω / 2)) atTop _).div_atTop
+        tendsto_id)
+    rwa [add_zero] at this
+  have h2 : Tendsto (fun T => ω + Real.log (m / ω + 1) / T) atTop (𝓝 ω) := by
+    have := (tendsto_const_nhds : Tendsto (fun _ : ℝ => ω) atTop (𝓝 ω)).add
+      ((tendsto_const_nhds : Tendsto (fun _ : ℝ => Real.log (m / ω + 1)) atTop _).div_atTop
+        tendsto_id)
+    rwa [add_zero] at this
+  have key := (tendsto_of_tendsto_of_tendsto_of_le_of_le' h1 h2 hlow hup).sub_const (m + ε)
+  exact key.congr fun T => (growthRate_eq_arsinh ε m T).symm
+
+private lemma hasDerivAt_mu (m T : ℝ) :
+    HasDerivAt (fun T => mu m T) (m * Real.cosh (√(1 + m ^ 2) * T)) T := by
+  have hω := omega_pos m
+  have h := (((hasDerivAt_id' T).const_mul (√(1 + m ^ 2))).sinh.const_mul m).div_const
+    (√(1 + m ^ 2))
+  show HasDerivAt (fun T => m * Real.sinh (√(1 + m ^ 2) * T) / √(1 + m ^ 2)) _ T
+  convert h using 1
+  field_simp
+
+private lemma tendsto_growthRate_zero (ε m : ℝ) :
+    Tendsto (growthRate ε m) (𝓝[>] 0) (𝓝 (-ε)) := by
+  have hF : HasDerivAt (fun T => Real.arsinh (mu m T)) m 0 := by
+    convert (hasDerivAt_mu m 0).arsinh using 1
+    simp [mu]
+  have hslope := hF.tendsto_slope_zero_right
+  have h := hslope.sub_const (m + ε)
+  rw [show m - (m + ε) = -ε by ring] at h
+  refine h.congr fun T => ?_
+  rw [growthRate_eq_arsinh]
+  simp [mu, div_eq_inv_mul]
+
+private lemma continuous_mu (T : ℝ) : Continuous fun m => mu m T := by
+  unfold mu
+  refine Continuous.div (by fun_prop) (by fun_prop) fun m => (omega_pos m).ne'
+
+private lemma tendsto_growthRate_dispersal_zero (ε T : ℝ) :
+    Tendsto (fun m => growthRate ε m T) (𝓝[>] 0) (𝓝 (-ε)) := by
+  have hcont : Continuous fun m => Real.arsinh (mu m T) / T - (m + ε) :=
+    ((Real.continuous_arsinh.comp (continuous_mu T)).div_const T).sub
+      (continuous_id.add continuous_const)
+  have h := (hcont.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
+  simp only [mu, zero_mul, zero_div, Real.arsinh_zero, zero_add, zero_sub] at h
+  refine h.congr fun m => ?_
+  rw [growthRate_eq_arsinh]
+  rfl
+
+private lemma tendsto_div_omega_atTop : Tendsto (fun m : ℝ => m / √(1 + m ^ 2)) atTop (𝓝 1) := by
+  have hsq : Tendsto (fun m : ℝ => 1 + m ^ 2) atTop atTop :=
+    tendsto_atTop_add_const_left _ _ (tendsto_pow_atTop two_ne_zero)
+  have h1 : Tendsto (fun m : ℝ => 1 - 1 / (1 + m ^ 2)) atTop (𝓝 1) := by
+    have := (tendsto_const_nhds : Tendsto (fun _ : ℝ => (1 : ℝ)) atTop (𝓝 1)).sub
+      ((tendsto_const_nhds : Tendsto (fun _ : ℝ => (1 : ℝ)) atTop (𝓝 1)).div_atTop hsq)
+    rwa [sub_zero] at this
+  have h2 := (Real.continuous_sqrt.tendsto 1).comp h1
+  rw [Real.sqrt_one] at h2
+  refine h2.congr' ?_
+  filter_upwards [eventually_ge_atTop 0] with m hm
+  have hω := omega_pos m
+  have hω2 := omega_sq m
+  have heq : 1 - 1 / (1 + m ^ 2) = (m / √(1 + m ^ 2)) ^ 2 := by
+    rw [div_pow, hω2]
+    field_simp
+    ring
+  simp only [Function.comp_apply, heq]
+  exact Real.sqrt_sq (by positivity)
+
+private lemma tendsto_omega_add_atTop : Tendsto (fun m : ℝ => √(1 + m ^ 2) + m) atTop atTop :=
+  tendsto_atTop_mono (fun m => by simp only [id]; linarith [Real.sqrt_nonneg (1 + m ^ 2)])
+    tendsto_id
+
+private lemma tendsto_omega_sub_atTop : Tendsto (fun m : ℝ => √(1 + m ^ 2) - m) atTop (𝓝 0) := by
+  have := (tendsto_const_nhds : Tendsto (fun _ : ℝ => (1 : ℝ)) atTop (𝓝 1)).div_atTop
+    tendsto_omega_add_atTop
+  refine this.congr' ?_
+  filter_upwards [eventually_ge_atTop 0] with m hm
+  have hω := omega_pos m
+  have hω2 := omega_sq m
+  rw [div_eq_iff (by positivity)]
+  linear_combination -hω2
+
+private lemma tendsto_growthRate_dispersal_atTop (ε : ℝ) {T : ℝ} (hT : 0 < T) :
+    Tendsto (fun m => growthRate ε m T) atTop (𝓝 (-ε)) := by
+  have he1 : Tendsto (fun m : ℝ => Real.exp ((√(1 + m ^ 2) - m) * T)) atTop (𝓝 1) := by
+    have h0 := (tendsto_omega_sub_atTop.mul_const T).rexp
+    rwa [zero_mul, Real.exp_zero] at h0
+  have he2 : Tendsto (fun m : ℝ => Real.exp (-((√(1 + m ^ 2) + m) * T))) atTop (𝓝 0) :=
+    Real.tendsto_exp_neg_atTop_nhds_zero.comp (Tendsto.atTop_mul_const hT tendsto_omega_add_atTop)
+  have he3 : Tendsto (fun m : ℝ => Real.exp (-(m * T))) atTop (𝓝 0) :=
+    Real.tendsto_exp_neg_atTop_nhds_zero.comp (Tendsto.atTop_mul_const hT tendsto_id)
+  have hGlow : Tendsto (fun m : ℝ => m / √(1 + m ^ 2) *
+      (Real.exp ((√(1 + m ^ 2) - m) * T) - Real.exp (-((√(1 + m ^ 2) + m) * T)))) atTop (𝓝 1) := by
+    simpa using tendsto_div_omega_atTop.mul (he1.sub he2)
+  have hGup : Tendsto (fun m : ℝ => m / √(1 + m ^ 2) * Real.exp ((√(1 + m ^ 2) - m) * T) +
+      Real.exp (-(m * T))) atTop (𝓝 1) := by
+    simpa using (tendsto_div_omega_atTop.mul he1).add he3
+  have hlow : ∀ᶠ m in atTop, Real.log (m / √(1 + m ^ 2) *
+      (Real.exp ((√(1 + m ^ 2) - m) * T) - Real.exp (-((√(1 + m ^ 2) + m) * T)))) ≤
+        Real.arsinh (mu m T) - m * T := by
+    filter_upwards [eventually_gt_atTop 0] with m hm
+    have hω := omega_pos m
+    have hμpos : 0 < mu m T := by
+      unfold mu
+      have : 0 < Real.sinh (√(1 + m ^ 2) * T) := Real.sinh_pos_iff.2 (by positivity)
+      positivity
+    have h := log_two_mul_le_arsinh hμpos
+    have heq : m / √(1 + m ^ 2) *
+        (Real.exp ((√(1 + m ^ 2) - m) * T) - Real.exp (-((√(1 + m ^ 2) + m) * T))) =
+          2 * mu m T * Real.exp (-(m * T)) := by
+      rw [two_mul_mu]
+      have e1 : Real.exp ((√(1 + m ^ 2) - m) * T) =
+          Real.exp (√(1 + m ^ 2) * T) * Real.exp (-(m * T)) := by
+        rw [← Real.exp_add]; ring_nf
+      have e2 : Real.exp (-((√(1 + m ^ 2) + m) * T)) =
+          Real.exp (-(√(1 + m ^ 2) * T)) * Real.exp (-(m * T)) := by
+        rw [← Real.exp_add]; ring_nf
+      rw [e1, e2]
+      ring
+    rw [heq, Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_exp]
+    linarith
+  have hup : ∀ᶠ m in atTop, Real.arsinh (mu m T) - m * T ≤
+      Real.log (m / √(1 + m ^ 2) * Real.exp ((√(1 + m ^ 2) - m) * T) + Real.exp (-(m * T))) := by
+    filter_upwards [eventually_gt_atTop 0] with m hm
+    have hω := omega_pos m
+    have h := arsinh_le_log (mu_nonneg hm.le hT.le)
+    have hle : 2 * mu m T + 1 ≤ m / √(1 + m ^ 2) * Real.exp (√(1 + m ^ 2) * T) + 1 := by
+      rw [two_mul_mu]
+      have := Real.exp_pos (-(√(1 + m ^ 2) * T))
+      have : 0 < m / √(1 + m ^ 2) := by positivity
+      nlinarith
+    have heq : m / √(1 + m ^ 2) * Real.exp (√(1 + m ^ 2) * T) + 1 =
+        (m / √(1 + m ^ 2) * Real.exp ((√(1 + m ^ 2) - m) * T) + Real.exp (-(m * T))) *
+          Real.exp (m * T) := by
+      have e1 : Real.exp ((√(1 + m ^ 2) - m) * T) * Real.exp (m * T) =
+          Real.exp (√(1 + m ^ 2) * T) := by
+        rw [← Real.exp_add]; ring_nf
+      have e2 : Real.exp (-(m * T)) * Real.exp (m * T) = 1 := by
+        rw [← Real.exp_add]; simp
+      rw [add_mul, mul_assoc, e1, e2]
+    have hpos : 0 < m / √(1 + m ^ 2) * Real.exp ((√(1 + m ^ 2) - m) * T) +
+        Real.exp (-(m * T)) := by positivity
+    have h2 := Real.log_le_log (by nlinarith [mu_nonneg hm.le hT.le]) hle
+    rw [heq, Real.log_mul hpos.ne' (Real.exp_pos _).ne', Real.log_exp] at h2
+    linarith
+  have hlim := tendsto_of_tendsto_of_tendsto_of_le_of_le'
+    (by simpa using hGlow.log one_ne_zero) (by simpa using hGup.log one_ne_zero) hlow hup
+  have h := (hlim.div_const T).sub_const ε
+  rw [zero_div, zero_sub] at h
+  refine h.congr fun m => ?_
+  rw [growthRate_eq_arsinh]
+  field_simp
+  ring
+
 end Domains.Biology.Ecology.TwoPatchPeriodicInflation
