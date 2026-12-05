@@ -10,13 +10,13 @@
 
 If near the threshold $s(c) \approx -\delta + \beta c$ with $\beta > 0$, then $\mathrm{MSC} \approx \delta/\beta$: lowering the cost $\delta$ (for example by compensatory mutation) lowers the MSC proportionally.
 
-## Depends on
-
-- [Selection coefficient from a pairwise competition assay](selection-coefficient-from-a-pairwise-competition-assay.md)
-
 ## Expansion
 
 Existence and uniqueness follow from the intermediate value theorem and strict monotonicity; the sign of $s$ decides the direction of change of the log-ratio. Experimentally the MSC is the $s = 0$ intercept of $s$ plotted against concentration. The source measures MSCs between $1/4$ and $1/230$ of $\mathrm{MIC}_{\mathrm{susc}}$ (streptomycin $1/4$, tetracycline $1/100$, ciprofloxacin $1/10$ to $1/230$), and argues that the cost $\delta$, more than the resistance level $\mathrm{MIC}_{\mathrm{res}}$, sets the MSC. For de novo resistance at mutation rate $u$ in a population of size $N$, takeover is limited by the waiting time for a surviving mutant when $uN \ll 1$ and is close to deterministic sweep time, on the order of $s^{-1}$ generations times a logarithmic factor, when $uN > 1$.
+
+Statement prerequisites:
+
+- [Selection coefficient from a pairwise competition assay](selection-coefficient-from-a-pairwise-competition-assay.md)
 
 ## Sources
 
