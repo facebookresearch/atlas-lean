@@ -16,10 +16,6 @@ $$\frac{d}{dT}\,\mathcal P\bigl(A(T), T\bigr) = A(T)\, R\, S_0^2\; G(T), \qquad 
 
 so the constrained critical periods are the zeros of $G$, and they depend on $R$ and $C$ only through the product $RC$.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - F. Noël and B. Mauroy, "Interplay Between Optimal Ventilation and Gas Transport in a Model of the Human Lung", *Frontiers in Physiology* 10 (2019), 488, <https://doi.org/10.3389/fphys.2019.00488>; published version (open access; PubMed Central <https://pmc.ncbi.nlm.nih.gov/articles/PMC6498951/>), Section 2.6 (viscous and elastic powers, Equation (5) for the total power, the constraint $f_{O_2}(A, T) = F$ giving $T \mapsto A(T)$, the derivative $\partial\mathcal P/\partial T$, the function $G$, and the remark that only $RC$ matters). The source's integral expression for the viscous power is printed over half a cycle; the page does not adopt that printed form and uses the value $R A^2 S_0^2/2$ that Equation (5), the derivative and $G$ use. The source computes $A(T)$ numerically; its existence and differentiability are hypotheses of the statement.
