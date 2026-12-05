@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/BoundedSubsetSumsMixedSign.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "00c11109b0273d598502f214708bf5caf0fbc2611ec9fd81440c763565bd51c3", "rationale": "Move Raj Kumar Mistri’s sharp lower bound for bounded subset sums of a mixed-sign set (INTEGERS 24 (2024), Article A116, Theorem 7) from WantedExt/Combinatorics/Additive/BoundedSubsetSumsWanted.lean when proved, preserving its name, statement, and docstring. Also: Move and prove the sharp mixed-sign bound for sets containing zero, preserving its name, statement, and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
