@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.LinearAlgebra.Matrix.MetzlerPerronSimplex
+public import Mathlib.Analysis.Normed.Lp.lpSpace
+import Mathlib.Analysis.SpecialFunctions.Exponential
 
 /-!
 # Long-genome limit of Eigen's quasispecies model
@@ -366,5 +368,177 @@ theorem moran_finite_model (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 : q < 1) {f : Fin
       rw [hW_def]
       exact hxs
     rwa [← (hirr.eq_of_vecMul_eq_smul hMetz hu huW hxs0 hxs1 hxsW).2] at hlim
+
+/-! ### The infinite class system -/
+
+/-- **Vector field of the infinite class system of the quasispecies model.** For fitnesses
+`f : ℕ → ℝ`, a real `a` and a sequence `y : ℕ → ℝ`, the `k`-th entry is
+`∑_{i=0}^{k} yᵢ f(i) e^{-a} a^{k-i} / (k-i)! - yₖ ∑_{i ≥ 0} yᵢ f(i)`, with the series
+`∑_{i ≥ 0} yᵢ f(i)` read as `0` when it does not converge absolutely. -/
+noncomputable def infiniteField (f : ℕ → ℝ) (a : ℝ) (y : ℕ → ℝ) (k : ℕ) : ℝ :=
+  ∑ i ∈ Finset.range (k + 1), y i * f i * (Real.exp (-a) * a ^ (k - i) / (k - i).factorial) -
+    y k * ∑' i, y i * f i
+
+/-- **Stationary probability vectors of the infinite quasispecies system.** For fitnesses
+`f : ℕ → ℝ` and a real `a`, the sequences `ρ : ℕ → ℝ` with `ρₖ ≥ 0` for every `k`, with
+`∑ₖ ρₖ = 1` (a convergent series), and with
+`∑_{i=0}^{k} ρᵢ f(i) e^{-a} a^{k-i} / (k-i)! = ρₖ ∑_{i ≥ 0} ρᵢ f(i)` for every `k`, the series
+`∑_{i ≥ 0} ρᵢ f(i)` read as `0` when it does not converge absolutely. -/
+def IsStationaryProb (f : ℕ → ℝ) (a : ℝ) (ρ : ℕ → ℝ) : Prop :=
+  (∀ k, 0 ≤ ρ k) ∧ HasSum ρ 1 ∧ ∀ k, infiniteField f a ρ k = 0
+
+/-- **Index set of the stationary states of the infinite quasispecies system.** For fitnesses
+`f : ℕ → ℝ` and a real `a`, the set
+`I(f) = {i ∈ ℕ | f(i) e^{-a} > 1 and f(j) < f(i) for every j > i}`. -/
+def recordSet (f : ℕ → ℝ) (a : ℝ) : Set ℕ :=
+  {i | 1 < f i * Real.exp (-a) ∧ ∀ j, i < j → f j < f i}
+
+variable {f : ℕ → ℝ} {a : ℝ}
+
+-- The exponential series `∑ aᵐ / m! = eᵃ`.
+private theorem hasSum_pow_div_factorial (a : ℝ) :
+    HasSum (fun m : ℕ => a ^ m / m.factorial) (Real.exp a) := by
+  rw [Real.exp_eq_exp_ℝ]
+  exact NormedSpace.expSeries_div_hasSum_exp a
+
+-- The unnormalized stationary weights with leading index `i`: `w i = 1`, `w k = 0` for
+-- `k < i`, and `w k = (∑_{j<k} w j f(j) a^{k-j}/(k-j)!) / (f i - f k)` for `k > i`.
+private noncomputable def weight (f : ℕ → ℝ) (a : ℝ) (i k : ℕ) : ℝ :=
+  if k < i then 0 else if k = i then 1 else
+    (∑ j : Fin k, weight f a i j * f j * (a ^ (k - j) / (k - j).factorial)) / (f i - f k)
+termination_by k
+decreasing_by exact j.isLt
+
+private theorem weight_of_lt {i k : ℕ} (hk : k < i) : weight f a i k = 0 := by
+  rw [weight, ite_eq_left hk]
+
+private theorem weight_self (i : ℕ) : weight f a i i = 1 := by
+  rw [weight]
+  simp
+
+private theorem weight_rec {i k : ℕ} (hik : i < k) (hf : f k < f i) :
+    weight f a i k * (f i - f k) =
+      ∑ j ∈ Finset.range k, weight f a i j * f j * (a ^ (k - j) / (k - j).factorial) := by
+  rw [weight, ite_eq_right (by omega), ite_eq_right (by omega), div_mul_cancel₀ _ (sub_ne_zero.2 hf.ne'),
+    Fin.sum_univ_eq_sum_range (fun j => weight f a i j * f j * (a ^ (k - j) / (k - j).factorial))]
+
+-- The weights solve `∑_{j ≤ k} w j f(j) a^{k-j}/(k-j)! = f(i) w k` for every `k`.
+private theorem weight_conv {i : ℕ} (hrec : ∀ j, i < j → f j < f i) (k : ℕ) :
+    ∑ j ∈ Finset.range (k + 1), weight f a i j * f j * (a ^ (k - j) / (k - j).factorial) =
+      f i * weight f a i k := by
+  rw [Finset.sum_range_succ, Nat.sub_self, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one,
+    mul_one]
+  rcases lt_trichotomy k i with hk | hk | hk
+  · rw [weight_of_lt hk, Finset.sum_eq_zero fun j hj => by
+      rw [weight_of_lt (lt_trans (Finset.mem_range.1 hj) hk)]; ring]
+    ring
+  · subst hk
+    rw [Finset.sum_eq_zero fun j hj => by rw [weight_of_lt (Finset.mem_range.1 hj)]; ring]
+    ring
+  · rw [← weight_rec hk (hrec k hk)]
+    ring
+
+-- The weights are nonnegative when `a ≥ 0`, `f ≥ 0` and `i` is a strict record from the right.
+private theorem weight_nonneg (ha : 0 ≤ a) (hf0 : ∀ k, 0 ≤ f k) {i : ℕ}
+    (hrec : ∀ j, i < j → f j < f i) (k : ℕ) : 0 ≤ weight f a i k := by
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    rcases lt_trichotomy k i with hk | hk | hk
+    · rw [weight_of_lt hk]
+    · subst hk
+      rw [weight_self]
+      exact zero_le_one
+    · have h := weight_rec (f := f) (a := a) hk (hrec k hk)
+      have hsum : 0 ≤ ∑ j ∈ Finset.range k, weight f a i j * f j * (a ^ (k - j) /
+          (k - j).factorial) := Finset.sum_nonneg fun j hj =>
+        mul_nonneg (mul_nonneg (ih j (Finset.mem_range.1 hj)) (hf0 j)) (by positivity)
+      have hpos : 0 < f i - f k := sub_pos.2 (hrec k hk)
+      rw [← h] at hsum
+      exact nonneg_of_mul_nonneg_left hsum hpos
+
+-- Partial sums of a convolution with the exponential weights.
+private theorem sum_conv_le (ha : 0 ≤ a) {g : ℕ → ℝ} (hg : ∀ j, 0 ≤ g j) (n : ℕ) :
+    ∑ k ∈ Finset.range n, ∑ j ∈ Finset.range (k + 1), g j * (a ^ (k - j) / (k - j).factorial) ≤
+      Real.exp a * ∑ j ∈ Finset.range n, g j := by
+  rw [Finset.sum_range_diag_flip n (fun j m => g j * (a ^ m / m.factorial)), Finset.mul_sum]
+  refine Finset.sum_le_sum fun j _ => ?_
+  rw [← Finset.mul_sum, mul_comm]
+  exact mul_le_mul_of_nonneg_right (Real.sum_le_exp_of_nonneg ha _) (hg j)
+
+-- The weights are summable when `i ∈ I(f)`, `a ≥ 0`, `f > 0` and `f → 1`.
+private theorem summable_weight (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
+    (hlim : Tendsto f atTop (𝓝 1)) {i : ℕ} (hi : i ∈ recordSet f a) :
+    Summable (weight f a i) := by
+  obtain ⟨hi1, hrec⟩ := hi
+  have hw0 := weight_nonneg ha (fun k => (hf0 k).le) hrec
+  -- `f i > e^a`
+  have hfi : Real.exp a < f i := by
+    have h := mul_lt_mul_of_pos_right hi1 (Real.exp_pos a)
+    rwa [one_mul, mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one] at h
+  set δ : ℝ := (f i - Real.exp a) / 2 with hδ
+  have hδ0 : 0 < δ := by rw [hδ]; linarith
+  -- eventually `f i - e^a f k ≥ δ`
+  have hev : ∀ᶠ k in atTop, δ ≤ f i - Real.exp a * f k := by
+    have h1 : Tendsto (fun k => f i - Real.exp a * f k) atTop (𝓝 (f i - Real.exp a * 1)) :=
+      (hlim.const_mul _).const_sub _
+    rw [mul_one] at h1
+    exact h1.eventually (le_mem_nhds (by rw [hδ]; linarith))
+  obtain ⟨K, hK⟩ := eventually_atTop.1 hev
+  -- the key inequality `∑_{k < n} w k (f i - e^a f k) ≤ 0`
+  have hkey : ∀ n, ∑ k ∈ Finset.range n, weight f a i k * (f i - Real.exp a * f k) ≤ 0 := by
+    intro n
+    have h1 : ∑ k ∈ Finset.range n, f i * weight f a i k ≤
+        Real.exp a * ∑ k ∈ Finset.range n, weight f a i k * f k := by
+      have := sum_conv_le ha (g := fun j => weight f a i j * f j)
+        (fun j => mul_nonneg (hw0 j) (hf0 j).le) n
+      simp only [mul_assoc] at this
+      calc ∑ k ∈ Finset.range n, f i * weight f a i k
+          = ∑ k ∈ Finset.range n, ∑ j ∈ Finset.range (k + 1),
+              weight f a i j * (f j * (a ^ (k - j) / (k - j).factorial)) :=
+            Finset.sum_congr rfl fun k _ => by
+              rw [← weight_conv hrec k]
+              exact Finset.sum_congr rfl fun j _ => by ring
+        _ ≤ _ := this
+    have h2 : ∑ k ∈ Finset.range n, weight f a i k * (f i - Real.exp a * f k) =
+        ∑ k ∈ Finset.range n, f i * weight f a i k -
+          Real.exp a * ∑ k ∈ Finset.range n, weight f a i k * f k := by
+      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun k _ => by ring
+    linarith
+  -- bounded partial sums
+  set C : ℝ := ∑ k ∈ Finset.range K, weight f a i k * (Real.exp a * f k - f i) with hC
+  refine summable_of_sum_range_le hw0 (c := ∑ k ∈ Finset.range K, weight f a i k + C / δ)
+    fun n => ?_
+  rcases le_total n K with hnK | hKn
+  · have hC0 : 0 ≤ C / δ := by
+      refine div_nonneg ?_ hδ0.le
+      have := hkey K
+      rw [hC]
+      have h3 : ∑ k ∈ Finset.range K, weight f a i k * (Real.exp a * f k - f i) =
+          -∑ k ∈ Finset.range K, weight f a i k * (f i - Real.exp a * f k) := by
+        rw [← Finset.sum_neg_distrib]
+        exact Finset.sum_congr rfl fun k _ => by ring
+      linarith
+    have := Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hnK)
+      (fun k _ _ => hw0 k) (f := weight f a i)
+    linarith
+  · have hsplit := Finset.sum_range_add_sum_Ico (weight f a i) hKn
+    have htail : δ * ∑ k ∈ Finset.Ico K n, weight f a i k ≤ C := by
+      have h4 := hkey n
+      rw [← Finset.sum_range_add_sum_Ico _ hKn] at h4
+      have h5 : δ * ∑ k ∈ Finset.Ico K n, weight f a i k ≤
+          ∑ k ∈ Finset.Ico K n, weight f a i k * (f i - Real.exp a * f k) := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_le_sum fun k hk => by
+          rw [mul_comm]
+          exact mul_le_mul_of_nonneg_left (hK k (Finset.mem_Ico.1 hk).1) (hw0 k)
+      have h6 : ∑ k ∈ Finset.range K, weight f a i k * (f i - Real.exp a * f k) = -C := by
+        rw [hC, ← Finset.sum_neg_distrib]
+        exact Finset.sum_congr rfl fun k _ => by ring
+      linarith
+    have : ∑ k ∈ Finset.Ico K n, weight f a i k ≤ C / δ := by
+      rw [le_div_iff₀ hδ0, mul_comm]
+      exact htail
+    linarith
 
 end Domains.Biology.Dynamics.QuasispeciesLongGenome
