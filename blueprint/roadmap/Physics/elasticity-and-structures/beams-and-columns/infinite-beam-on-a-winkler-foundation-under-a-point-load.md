@@ -9,10 +9,8 @@ $$w(x) = \frac{P\beta}{2k}\,e^{-\beta\lvert x\rvert}\bigl(\cos\beta\lvert x\rver
 The jump convention is the one in $EI\,w''''+kw=P\delta_0$. Symmetry gives $w'(0)=0$ and $EI\,w'''(0^+)=P/2$. If shear is defined
 as $V=-EI\,w'''$, its jump is $-P$. A periodic cosine flexure profile is a different result.
 
-## Depends on
-
-## Proof depends on
+In SI units $EI$ has units $\mathrm{N\,m^2}$, $k$ has units $\mathrm{N/m^2}$, and $\beta$ has units $\mathrm{m}^{-1}$. The profile is linear in the signed applied load, vanishes at $P=0$, and decays to zero at both ends for fixed $EI,k,P$. This is a solution of the linear foundation model; fitting a real foundation's $k$ requires data.
 
 ## Sources
 
-- Q. P. Sun, lecture notes, Chapter 4, *Elastic foundations*, Sections 4.1–4.3: the Winkler foundation, governing equation and the infinite beam under a concentrated load with $\beta = (k/4EI)^{1/4}$, HKUST, <https://mae.hkust.edu.hk/~meqpsun/Notes/CHAPTER4.pdf>.
+- Q. P. Sun, lecture notes, Chapter 4, *Elastic foundations*, Section 4.3, “Infinite beams with concentrated load”, Fig. 5.4.1 and the displayed deflection immediately following it, with $\beta = (k/4EI)^{1/4}$, HKUST, <https://mae.hkust.edu.hk/~meqpsun/Notes/CHAPTER4.pdf>.
