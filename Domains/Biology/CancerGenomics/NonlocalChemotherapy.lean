@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import MathlibExt.Analysis.PDE.CylinderSobolev
 public import MathlibExt.Analysis.SobolevMorrey
 
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -37,14 +38,16 @@ in `U_ad = {u ∈ L^∞(0, T) : 0 ≤ u(t) ≤ M_tol a.e.}` to minimize
 This module defines
 
 * `Model`, the data of the model, and `Model.Assumptions` and `Model.OptimalityAssumptions`, the
-  source's assumptions (A1)–(A9) and (A10)–(A12);
+  source's assumptions (A1)–(A9) and (A10)–(A12), with (A4) and (A7) in the form described under
+  "Deviations from the source" and the added bound (A10′);
 * the nonlocal functional `Model.nonlocalField` (`w_p`), the transport velocity
   `Model.transportVelocity` (`V[w_p]`), the admissible controls `Model.admissibleControls`
   (`U_ad`), the objective `Model.cost` (`J`) and the clipped dose `doseProjection`;
 * the solution concepts: `Model.IsState`, a weak solution of the state system in
   `C([0, T]; L¹) × C([0, T]; H¹)`, and `Model.IsAdjointState`, a weak solution of the backward
-  adjoint system in `C([0, T]; L^∞) × C([0, T]; H¹)`, built on space–time test functions
-  (`IsSpaceTimeTestFunction`), weak gradients (`IsWeakGradient`, `weakGradient`), the
+  adjoint system with `q` bounded in `L^∞` and weak-* continuous in time and `r ∈ C([0, T]; H¹)`,
+  built on space–time test functions
+  (`IsCylinderTestFunction` with `U = ℝᴺ`), weak gradients (`IsWeakGradient`, `weakGradient`), the
   Sobolev spaces `W^{k,p}(ℝᴺ)` of `MathlibExt.Analysis.SobolevMorrey` (`MemSobolevWk`;
   `H^k = W^{k,2}`), the `H¹` norm `h1Norm`, and the classes `C_bᵏ` (`IsCb`);
 
@@ -65,6 +68,18 @@ set apart) or on `ℝᴺ`. Derivatives of the model's functions are classical de
 `fderiv`); the derivative of a function where it is not differentiable is `0`, but the
 assumptions that use derivatives make the functions continuously differentiable.
 
+## Deviations from the source
+
+* The source's (A4) and (A7) bound `Γ(I(t), d(t, x))` by `g(x) (1 + |I(t)| + |d(t, x)|)` with
+  `g ∈ L²(ℝᴺ) ∩ L^∞(ℝᴺ)`, and `F(p(t, x)) - C(d(t, x), p(t, x))` by `h(x) (1 + |p(t, x)|)` with
+  `h ∈ L¹(ℝᴺ) ∩ L^∞(ℝᴺ)`, for the solution itself. `Model.Assumptions` asks instead that
+  `Γ(I, 0) = 0` and `F(0) = C(d, 0)` for all `I` and `d`, and that `Γ` and `C` be continuous (the
+  continuity the source's proof of Theorem 3.2 uses).
+* `Model.OptimalityAssumptions` adds (A10′): `|∂₁Γ(I, d)| ≤ L |d|` and `|∂₁C(d, p)| ≤ L |p|` for a
+  constant `L`.
+* `Model.IsAdjointState` asks the adjoint variable `q` to be bounded in `L^∞(ℝᴺ)` uniformly in time
+  and weak-* continuous in time, where the source writes `q ∈ C([0, T]; L^∞(ℝᴺ))`.
+
 ## References
 
 * A. Bouhamidi, I. El Harraki, Y. Melouani, *Optimal Control of Medical Drug in a Nonlocal Model of
@@ -79,6 +94,7 @@ assumptions that use derivatives make the functions continuously differentiable.
 open MeasureTheory Set Filter Topology
 open scoped ContDiff RealInnerProductSpace
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (MemSobolevWk)
+open MathlibExt.Analysis.PDE.CylinderSobolev (IsCylinderTestFunction)
 
 @[expose] public section
 
@@ -137,12 +153,6 @@ def IsCb {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddComm
     [NormedSpace ℝ F] (k : ℕ) (f : E → F) : Prop :=
   ContDiff ℝ k f ∧ ∀ i : ℕ, i ≤ k → ∃ B : ℝ, ∀ x, ‖iteratedFDeriv ℝ i f x‖ ≤ B
 
-/-- **Space–time test function on `(0, T) × ℝᴺ`.** A function `φ(t, x)` that is `C^∞` on
-`ℝ × ℝᴺ`, compactly supported, with support in `(0, T) × ℝᴺ`. -/
-def IsSpaceTimeTestFunction {N : ℕ} (T : ℝ) (φ : ℝ → Space N → ℝ) : Prop :=
-  ContDiff ℝ ∞ (Function.uncurry φ) ∧ HasCompactSupport (Function.uncurry φ) ∧
-    tsupport (Function.uncurry φ) ⊆ Ioo 0 T ×ˢ univ
-
 /-- **Weak gradient on `ℝᴺ`.** `G : ℝᴺ → ℝᴺ` is the weak gradient of `u : ℝᴺ → ℝ` when
 `∫ u ∇ψ = -∫ ψ G` for every `C^∞` compactly supported `ψ`, the integrals being Bochner integrals
 in `ℝᴺ` (componentwise, `∫ u ∂ᵢψ = -∫ Gᵢ ψ`). -/
@@ -151,9 +161,7 @@ def IsWeakGradient {N : ℕ} (u : Space N → ℝ) (G : Space N → Space N) : P
     ∫ x, u x • gradient ψ x = -∫ x, ψ x • G x
 
 /-- **Weak gradient.** A locally integrable weak gradient of `u` when one exists
-(`IsWeakGradient`), and `0` otherwise. Two locally integrable weak gradients agree almost
-everywhere (`IsWeakGradient.ae_eq`), so the integrals built from `weakGradient u` below do not
-depend on the choice. -/
+(`IsWeakGradient`), and `0` otherwise. -/
 noncomputable def weakGradient {N : ℕ} (u : Space N → ℝ) : Space N → Space N :=
   open Classical in
   if h : ∃ G, IsWeakGradient u G ∧ LocallyIntegrable G volume then h.choose else 0
@@ -245,7 +253,7 @@ with `p(0) = p₀`, `d(0) = d₀`, in `C([0, T]; L¹(ℝᴺ)) × C([0, T]; H¹(�
 * `d(t) ∈ H¹(ℝᴺ) = W^{1,2}(ℝᴺ)` (`MemSobolevWk 1 2`) for `t ∈ [0, T]`, continuous in `H¹`:
   `‖d(s) - d(t)‖_{H¹} → 0`;
 * `p(0) = p₀` and `d(0) = d₀` almost everywhere;
-* for every space–time test function `φ` on `(0, T) × ℝᴺ` (`IsSpaceTimeTestFunction`),
+* for every space–time test function `φ` on `(0, T) × ℝᴺ` (`IsCylinderTestFunction`),
   `∫₀ᵀ ∫ [p ∂ₜφ + p V[w_p] · ∇ₓφ + (F(p) - C(d, p)) φ] dx dt = 0` and
   `∫₀ᵀ ∫ [d ∂ₜφ - D ∇d · ∇ₓφ + Γ(I(t), d) φ] dx dt = 0`, with `∇d` the weak gradient. -/
 def IsState (I : ℝ → ℝ) (p d : ℝ → Space N → ℝ) : Prop :=
@@ -253,7 +261,7 @@ def IsState (I : ℝ → ℝ) (p d : ℝ → Space N → ℝ) : Prop :=
   (∀ t ∈ Icc 0 M.T, Tendsto (fun s => ∫ x, |p s x - p t x|) (𝓝[Icc 0 M.T] t) (𝓝 0) ∧
     Tendsto (fun s => h1Norm (d s - d t)) (𝓝[Icc 0 M.T] t) (𝓝 0)) ∧
   p 0 =ᵐ[volume] M.p₀ ∧ d 0 =ᵐ[volume] M.d₀ ∧
-  ∀ φ : ℝ → Space N → ℝ, IsSpaceTimeTestFunction M.T φ →
+  ∀ φ : ℝ → Space N → ℝ, IsCylinderTestFunction M.T univ φ →
     (∫ t in (0)..M.T, ∫ x, (p t x * deriv (fun s => φ s x) t +
         p t x * ⟪M.transportVelocity (p t) x, gradient (φ t) x⟫ +
         (M.F (p t x) - M.C (d t x) (p t x)) * φ t x)) = 0 ∧
@@ -263,9 +271,9 @@ def IsState (I : ℝ → ℝ) (p d : ℝ → Space N → ℝ) : Prop :=
 /-- **Transposed nonlocal adjoint term.** For the state `p` at one time and the adjoint variable
 `q` at that time, `∫_Ω q(y) div_y(p(y) V'(w_p(y)) K(y, x)) dy`, with the divergence of the
 product expanded as `∇p(y) · V'(w_p(y)) K(y, x) + p(y) div_y(V'(w_p(y)) K(y, x))` (`∇p` the weak
-gradient, `V'` the derivative of `V`). Under the source's (A11)–(A12) it is `-∫_Ω K(y, x)
-(p V'[w_p] · ∇q)(y) dy` (the source's (51)), the nonlocal term of the adjoint equation written
-without derivatives of `q`. -/
+gradient, `V'` the derivative of `V`): the right-hand side of the source's (51), which the source
+obtains from the nonlocal term `-∫_Ω K(y, x) (p V'[w_p] · ∇q)(y) dy` of the adjoint system (48) by
+an integration by parts in `y`. -/
 noncomputable def adjointNonlocalTerm (p q : Space N → ℝ) (x : Space N) : ℝ :=
   ∫ y in M.Ω, q y * (M.K y x * ⟪weakGradient p y, deriv M.V (M.nonlocalField p y)⟫ +
     p y * divergence (fun z => M.K z x • deriv M.V (M.nonlocalField p z)) y)
@@ -276,10 +284,11 @@ solution on `[0, T]` of the backward adjoint system
   `-∂ₜq - V[w_p] · ∇q - ∫_Ω K(y, x) (p V'[w_p] · ∇q)(t, y) dy - g(d, p) q = α`,
   `-∂ₜr - div(D(x) ∇r) - ∂₂Γ(I, d) r = -∂₁C(d, p) q`,   `q(T) = γ`, `r(T) = 0`,
 
-with `g(d, p) = F'(p) - ∂₂C(d, p)`, in `C([0, T]; L^∞(ℝᴺ)) × C([0, T]; H¹(ℝᴺ))`:
+with `g(d, p) = F'(p) - ∂₂C(d, p)`:
 
-* `q(t) ∈ L^∞(ℝᴺ)` for `t ∈ [0, T]`, continuous in `L^∞`, and `r(t) ∈ H¹(ℝᴺ)`, continuous in
-  `H¹`;
+* `q(t) ∈ L^∞(ℝᴺ)` for `t ∈ [0, T]`, with `‖q(t)‖_∞ ≤ B` for a constant `B`, and weak-* continuous:
+  `∫ q(s) ψ → ∫ q(t) ψ` as `s → t` in `[0, T]`, for every integrable `ψ`;
+* `r(t) ∈ H¹(ℝᴺ)` for `t ∈ [0, T]`, continuous in `H¹`;
 * `q(T) = γ` and `r(T) = 0` almost everywhere;
 * for every space–time test function `φ` on `(0, T) × ℝᴺ`, writing `V = V[w_p]`,
   `∫₀ᵀ ∫ [q ∂ₜφ + q div(V φ) + 𝒩q φ - g(d, p) q φ - α φ] dx dt = 0` and
@@ -290,11 +299,13 @@ with `g(d, p) = F'(p) - ∂₂C(d, p)`, in `C([0, T]; L^∞(ℝᴺ)) × C([0, T]
 Here `∂₁`, `∂₂` are derivatives in the first and second argument. -/
 def IsAdjointState (I : ℝ → ℝ) (p d q r : ℝ → Space N → ℝ) : Prop :=
   (∀ t ∈ Icc 0 M.T, MemLp (q t) ⊤ ∧ MemSobolevWk 1 2 (r t)) ∧
+  (∃ B : ℝ, ∀ t ∈ Icc 0 M.T, ∀ᵐ x ∂volume, |q t x| ≤ B) ∧
   (∀ t ∈ Icc 0 M.T,
-    Tendsto (fun s => (eLpNorm (q s - q t) ⊤ volume).toReal) (𝓝[Icc 0 M.T] t) (𝓝 0) ∧
+    (∀ ψ : Space N → ℝ, Integrable ψ →
+      Tendsto (fun s => ∫ x, q s x * ψ x) (𝓝[Icc 0 M.T] t) (𝓝 (∫ x, q t x * ψ x))) ∧
     Tendsto (fun s => h1Norm (r s - r t)) (𝓝[Icc 0 M.T] t) (𝓝 0)) ∧
   q M.T =ᵐ[volume] (fun _ => M.γ) ∧ r M.T =ᵐ[volume] 0 ∧
-  ∀ φ : ℝ → Space N → ℝ, IsSpaceTimeTestFunction M.T φ →
+  ∀ φ : ℝ → Space N → ℝ, IsCylinderTestFunction M.T univ φ →
     (∫ t in (0)..M.T, ∫ x, (q t x * deriv (fun s => φ s x) t +
         q t x * divergence (fun z => φ t z • M.transportVelocity (p t) z) x +
         M.adjointNonlocalTerm (p t) (q t) x * φ t x -
@@ -310,40 +321,41 @@ def IsAdjointState (I : ℝ → ℝ) (p d q r : ℝ → Space N → ℝ) : Prop 
 * (A1) `D ∈ C_b¹(ℝᴺ)` and `D₀ ≤ D(x) ≤ D₁` for constants `D₀, D₁ > 0`;
 * (A2) `d₀ ∈ H²(ℝᴺ) ∩ L^∞(ℝᴺ)`;
 * (A3) `Γ` is Lipschitz in its second variable, with one constant for all values of the first;
-* (A4) there is `g ∈ L²(ℝᴺ) ∩ L^∞(ℝᴺ)` with `|Γ(I, d)| ≤ g(x) (1 + |I| + |d|)` for all
-  `x ∈ ℝᴺ` and all values `I`, `d`;
+* (A4) `Γ(I, 0) = 0` for every `I`, and `Γ` is continuous;
 * (A5) `p₀ ∈ L^∞(ℝᴺ) ∩ W^{1,1}(ℝᴺ)`;
 * (A6) `F` is Lipschitz and `C` is Lipschitz in its second variable, with one constant for all
   values of the first;
-* (A7) there is `h ∈ L¹(ℝᴺ) ∩ L^∞(ℝᴺ)` with `|F(p) - C(d, p)| ≤ h(x) (1 + |p|)` for all
-  `x ∈ ℝᴺ` and all values `p`, `d`;
+* (A7) `F(0) = C(d, 0)` for every `d`, and `C` is continuous;
 * (A8) `K ∈ C_b²(ℝᴺ × ℝᴺ) ∩ L¹(ℝᴺ × ℝᴺ)`;
 * (A9) `V ∈ C_b²(ℝ; ℝᴺ)`;
 
-and the domain of nonlocal sensitivity `Ω` is measurable. The growth bounds (A4) and (A7) are
-imposed for all values of the arguments, as the source's proofs use them (for `d = 0` in Lemma
-3.1 and for every density of the fixed-point ball in Theorem 3.1). -/
+and the domain of nonlocal sensitivity `Ω` is measurable. The source states (A4) and (A7) as
+bounds along the solution, `|Γ(I(t), d(t, x))| ≤ g(x) (1 + |I(t)| + |d(t, x)|)` with
+`g ∈ L²(ℝᴺ) ∩ L^∞(ℝᴺ)` and `|F(p(t, x)) - C(d(t, x), p(t, x))| ≤ h(x) (1 + |p(t, x)|)` with
+`h ∈ L¹(ℝᴺ) ∩ L^∞(ℝᴺ)`; the forms above replace them. -/
 def Assumptions : Prop :=
   MeasurableSet M.Ω ∧
   (IsCb 1 M.D ∧ ∃ D₀ D₁ : ℝ, 0 < D₀ ∧ 0 < D₁ ∧ ∀ x, D₀ ≤ M.D x ∧ M.D x ≤ D₁) ∧
   (MemSobolevWk 2 2 M.d₀ ∧ MemLp M.d₀ ⊤) ∧
   (∃ L : NNReal, ∀ a, LipschitzWith L (M.Γ a)) ∧
-  (∃ g : Space N → ℝ, MemLp g 2 ∧ MemLp g ⊤ ∧
-    ∀ x a b, |M.Γ a b| ≤ g x * (1 + |a| + |b|)) ∧
+  ((∀ a, M.Γ a 0 = 0) ∧ Continuous (Function.uncurry M.Γ)) ∧
   (MemLp M.p₀ ⊤ ∧ MemSobolevWk 1 1 M.p₀) ∧
   ((∃ L : NNReal, LipschitzWith L M.F) ∧ ∃ L : NNReal, ∀ a, LipschitzWith L (M.C a)) ∧
-  (∃ h : Space N → ℝ, Integrable h ∧ MemLp h ⊤ ∧
-    ∀ x a b, |M.F b - M.C a b| ≤ h x * (1 + |b|)) ∧
+  ((∀ a, M.F 0 = M.C a 0) ∧ Continuous (Function.uncurry M.C)) ∧
   (IsCb 2 (Function.uncurry M.K) ∧ Integrable (Function.uncurry M.K)) ∧
   IsCb 2 M.V
 
 /-- **Assumptions (A10)–(A12) of the nonlocal tumour model**, used for the optimality system:
 
 * (A10) `F ∈ C_b¹(ℝ)`, `C ∈ C_b¹(ℝ × ℝ)` and `Γ ∈ C_b¹(ℝ × ℝ)`;
+* (A10′) there is `L` with `|∂₁Γ(I, d)| ≤ L |d|` and `|∂₁C(d, p)| ≤ L |p|` for all values of the
+  arguments (an addition to the source's assumptions);
 * (A11) `K(x, y) = 0` for all `x ∈ ∂Ω` and `y ∈ Ω`;
 * (A12) `V(0) = 0` and `V'(0) = 0`. -/
 def OptimalityAssumptions : Prop :=
   (IsCb 1 M.F ∧ IsCb 1 (Function.uncurry M.C) ∧ IsCb 1 (Function.uncurry M.Γ)) ∧
+  (∃ L : ℝ, ∀ a b,
+    |deriv (fun a => M.Γ a b) a| ≤ L * |b| ∧ |deriv (fun a => M.C a b) a| ≤ L * |b|) ∧
   (∀ x ∈ frontier M.Ω, ∀ y ∈ M.Ω, M.K x y = 0) ∧
   (M.V 0 = 0 ∧ deriv M.V 0 = 0)
 
@@ -423,8 +435,8 @@ theorem abs_nonlocalField_le {p : Space N → ℝ} {x : Space N} {B : ℝ}
 
 end Model
 
-/-- **The clipped dose lies in the dose range.** For `M ≥ 0`, `max(0, min(M, -a / (2 β))) ∈
-[0, M]`. -/
+/-- **The clipped dose lies in the dose range.** For `M ≥ 0`,
+`max(0, min(M, -a / (2 β))) ∈ [0, M]`. -/
 theorem doseProjection_mem_Icc {M : ℝ} (hM : 0 ≤ M) (β a : ℝ) :
     doseProjection M β a ∈ Icc 0 M :=
   ⟨le_max_left _ _, max_le hM (min_le_left _ _)⟩

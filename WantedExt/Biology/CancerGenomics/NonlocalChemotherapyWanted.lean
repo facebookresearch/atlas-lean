@@ -45,7 +45,8 @@ Corollary 4.1). Consider the model `M` (`Model`) on `[0, T] × ℝᴺ`,
   `p(0) = p₀`, `d(0) = d₀`,   `w_p(t, x) = ∫_Ω K(x, y) p(t, y) dy`,
 
 with `T > 0`, `M_tol > 0`, weights `α, β, γ > 0`, under the assumptions (A1)–(A9)
-(`Model.Assumptions`; the growth bounds (A4) and (A7) for all values of the arguments). A state of
+(`Model.Assumptions`, with (A4) and (A7) in the form `Γ(I, 0) = 0`, `F(0) = C(d, 0)` for all `I`,
+`d`, with `Γ` and `C` continuous). A state of
 an infusion rate `I` is a weak solution `(p, d) ∈ C([0, T]; L¹(ℝᴺ)) × C([0, T]; H¹(ℝᴺ))`
 (`Model.IsState`), and `J(I) = ∫₀ᵀ [α ∫ p(t, x) dx + β I(t)²] dt + γ ∫ p(T, x) dx` is evaluated at
 the state of `I` (`Model.cost`). Write `‖·‖_∞` for the essential supremum on `ℝᴺ` or on `(0, T)`.
@@ -61,7 +62,8 @@ the state of `I` (`Model.cost`). Write `‖·‖_∞` for the essential supremum
 2. **Existence** (Theorem 3.2). Some `I* ∈ U_ad` with a state `(p*, d*)` minimizes `J`:
    `J(I*, p*) ≤ J(I, p)` for every `I ∈ U_ad` and every state `(p, d)` of `I`.
 3. **Optimality** (Lemmas 4.2 and 4.3, Theorems 4.1 and 4.2, Corollary 4.1). Assume moreover
-   (A10)–(A12) (`Model.OptimalityAssumptions`), and let `I ∈ U_ad` with state `(p, d)`.
+   (A10)–(A12) and (A10′), `|∂₁Γ(I, d)| ≤ L |d|` and `|∂₁C(d, p)| ≤ L |p|` for a constant `L`
+   (`Model.OptimalityAssumptions`), and let `I ∈ U_ad` with state `(p, d)`.
    * *Gâteaux differentiability.* There are directional derivatives `h ↦ (ξ_h, η_h)`, for
      essentially bounded directions `h`, with `ξ_h(t) ∈ L¹(ℝᴺ)` and
      `η_h(t) ∈ H¹(ℝᴺ) = W^{1,2}(ℝᴺ)` (`MemSobolevWk`) for
@@ -73,8 +75,9 @@ the state of `I` (`Model.cost`). Write `‖·‖_∞` for the essential supremum
      `(J(I + ε h, p_ε) - J(I, p)) / ε → ∫₀ᵀ [α ∫ ξ_h(t, x) dx + 2 β I(t) h(t)] dt +
      γ ∫ ξ_h(T, x) dx` (the source's (45)).
    * *Adjoint state* (Lemma 4.3). The backward adjoint system with `q(T) = γ`, `r(T) = 0`
-     (`Model.IsAdjointState`) has a solution `(q, r) ∈ C([0, T]; L^∞(ℝᴺ)) × C([0, T]; H¹(ℝᴺ))`,
-     unique almost everywhere on `ℝᴺ` at every `t ∈ [0, T]`.
+     (`Model.IsAdjointState`) has a solution `(q, r)`, with `q(t) ∈ L^∞(ℝᴺ)` bounded uniformly
+     and weak-* continuous in `t ∈ [0, T]` and `r ∈ C([0, T]; H¹(ℝᴺ))`, unique almost everywhere
+     on `ℝᴺ` at every `t ∈ [0, T]`.
    * *Optimal dose* (Corollary 4.1). If `I` is optimal (`J(I, p) ≤ J(I', p')` for every
      `I' ∈ U_ad` and every state `(p', d')` of `I'`), then for every adjoint state `(q, r)` of
      `I`, for almost every `t ∈ [0, T]`,
@@ -82,9 +85,7 @@ the state of `I` (`Model.cost`). Write `‖·‖_∞` for the essential supremum
      (`doseProjection`).
 
 Integrals are Lebesgue integrals, `0` for a non-integrable integrand; the states, derivatives and
-adjoint states above lie in the spaces that make each displayed integral and norm meaningful,
-except the integral of `∂₁Γ(I(t), d(t, ·)) r(t, ·)` in the optimal dose, which is meaningful when
-that product is integrable. -/
+adjoint states above lie in the spaces that make each displayed integral and norm meaningful. -/
 public theorem_wanted wellPosedness_existence_and_optimalDose {N : ℕ} (M : Model N)
     (hT : 0 < M.T) (hM : 0 < M.Mtol) (hα : 0 < M.α) (hβ : 0 < M.β) (hγ : 0 < M.γ)
     (hA : M.Assumptions) :
