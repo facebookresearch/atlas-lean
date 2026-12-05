@@ -1,6 +1,8 @@
 # Balanced separators of size k+1 in graphs of treewidth at most k
 
-Let $G$ be a graph with treewidth at most $k$ (it has a tree decomposition whose bags have size at most $k+1$). Then for every set $W\subseteq V(G)$ there is a set $S\subseteq V(G)$ with $|S|\le k+1$ such that every connected component of $G-S$ contains at most $|W|/2$ vertices of $W$. Such an $S$ (a bag of the decomposition) is a **balanced separator** of $W$. Contrapositively, a set $W$ with no balanced separator of size $k+1$ certifies $\operatorname{tw}(G) > k$; this is the certificate returned by approximation algorithms for treewidth.
+Let $G$ be a graph with treewidth at most $k$ (it has a tree decomposition whose bags have size at most $k+1$). Then for every set $W\subseteq V(G)$ there is a set $S\subseteq V(G)$ with $|S|\le k+1$ such that every connected component of $G-S$ contains at most $|W|/2$ vertices of $W$. Such an $S$ is a **balanced separator** of $W$. Contrapositively, if some set $W\subseteq V(G)$ has no balanced separator of size at most $k+1$, then $\operatorname{tw}(G) > k$.
+
+Remark: approximation algorithms for treewidth use this contrapositive, reporting a set $W$ with no small balanced separator as evidence that $\operatorname{tw}(G) > k$ (Bodlaender et al., §2.1, Lemma 2.1; Korhonen, §2.2, Lemma 2.2).
 
 ## Proof sketch
 
