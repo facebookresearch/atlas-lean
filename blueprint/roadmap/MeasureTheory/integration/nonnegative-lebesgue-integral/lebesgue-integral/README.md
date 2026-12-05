@@ -13,7 +13,9 @@ The integral of a nonnegative function is approximated from below by integrals o
 measures of sets: Lebesgue's idea is to partition the range of $f$ rather than its domain. The integral is monotone,
 also on integrable real functions, satisfies $|\int f \, d\mu| \le \int |f| \, d\mu$, integrates a constant $c$ to
 $\mu(X) c$ when $\mu(X) < \infty$, and a nonnegative measurable function has integral $0$ exactly when it vanishes
-almost everywhere; these are the card's other statements. It is also positively homogeneous and additive; additivity
+almost everywhere; these are the card's other statements, besides Mathlib's two integrals, the lower Lebesgue
+integral of functions with values in $[0, \infty]$ and the Bochner integral of functions with values in a real normed
+space. It is also positively homogeneous and additive; additivity
 takes the monotone convergence theorem to prove. Unlike the Riemann integral, it is defined for the indicator of the
 rationals in $[0, 1]$, with value $0$, and it behaves well under limits, by the monotone convergence theorem, Fatou's
 lemma and the dominated convergence theorem.
@@ -26,6 +28,8 @@ lemma and the dominated convergence theorem.
 - [Monotonicity of the integral of integrable functions](integral-mono.md): for integrable functions with values in an ordered space such as $\mathbb{R}$.
 - [Norm of an integral](norm-integral-le-integral-norm.md): the bound $\|\int f \, d\mu\| \le \int \|f\| \, d\mu$, for functions with values in a normed space.
 - [Integral of a constant](integral-const.md): for the Bochner integral, a constant $c$ has integral $\mu(X) c$ when $\mu(X) < \infty$, which is $c$ on a probability space, and $0$ when $\mu(X) = \infty$; the nonnegative integral of a constant $c \ge 0$ is $c \, \mu(X)$ in $[0, \infty]$.
+- [Lower Lebesgue integral](lintegral.md): Mathlib's integral of functions with values in $[0, \infty]$, the supremum of the integrals of the simple functions below them.
+- [Bochner integral](integral.md): Mathlib's integral of functions with values in a real normed space, defined for integrable functions and $0$ otherwise; for real functions, the Lebesgue integral of integrable functions.
 
 ## Background
 
