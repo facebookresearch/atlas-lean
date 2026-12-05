@@ -18,6 +18,9 @@ Let $M$ be a manifold and $W$ a KL vector space.
 
 ## Proof depends on
 
+- [Whiskers and simplices in an open subset of a coordinate space](coordinates-of-whiskers-and-simplices.md)
+- [Taylor expansion of maps into Kock–Lawvere vector spaces](../../synthetic-calculus-and-integration/differentials-and-the-chain-rule/taylor-expansion-in-kl-vector-spaces.md)
+
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
