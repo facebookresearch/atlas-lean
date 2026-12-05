@@ -451,6 +451,9 @@ printf 'module\nimport /- a /- nested -/ note -/ WantedExt.F -- why\n' >"$TMP_RO
 PYTHONPATH="$TMP_ROOT/repo/scripts" python3 -c '
 import sys; from pathlib import Path
 import audit_rebuilt_modules as scoped
+assert scoped.uncommented("a /- b -- c /- d -/ e -/ f") == "a   f"
+assert scoped.uncommented("-- note /-\nkeep") == " \nkeep"
+assert scoped.uncommented("a/- x\ny -/b -- c\nd") == "a\nb  \nd"
 assert scoped.importers(Path(sys.argv[1]), {"MathlibExt.A"}) == {"MathlibExt.A", "MathlibExt.B", "WantedExt.C", "WantedExt.F", "WantedExt.G"}
 assert scoped.importers(Path(sys.argv[1]), set()) == set()' "$TMP_ROOT/graph" ||
   fail "scoped compiled audit missed an importer"
