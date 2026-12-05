@@ -10,3 +10,5 @@ Categories with Hom objects in a monoidal category, equipped with compatible uni
 - [Dg noncommutative geometry](dg-noncommutative-geometry/README.md)
 
 - [Categories enriched in a monoidal category](enriched-category.md)
+
+- [Enrichment and underlying categories](enrichment-and-underlying-categories/README.md)
