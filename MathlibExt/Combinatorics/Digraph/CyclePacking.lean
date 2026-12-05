@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Dynamics.PeriodicPts.Defs
+public import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # Length-constrained cycle packings in a directed graph
@@ -26,8 +27,7 @@ successor permutation `σ` of `S` when every selected vertex has an arc of `G` t
 and lies on a cycle of `σ` whose length `Function.minimalPeriod σ v` is between `2` and `L`.
 Requiring length at least `2` excludes fixed points, so a self-loop never counts as an exchange;
 unselected vertices take part in no cycle. For a finite vertex type the objective is the
-largest number of vertices that can be packed, computed by exhaustive maximization over all
-vertex subsets.
+largest number of vertices that can be packed, defined as a maximum over all vertex subsets.
 
 ## Main definitions
 
@@ -43,7 +43,13 @@ vertex subsets.
 * `card_le_maxCovered`, `exists_isPackable_card_eq_maxCovered`, `isGreatest_maxCovered`,
   `maxCovered_eq_iff`: `maxCovered` is an upper bound on every packing and is attained.
 * `IsPackable.mono`, `maxCovered_mono`: relaxing the length bound can only help.
-* `maxCovered_eq_zero_of_le_one`: with bound at most `1` nothing can be packed.
+* `IsCyclePacking.two_cycle`: at cap `2` each selected vertex and its successor trade both ways.
+* `period_bounds_iff`, `isPackable_iff_bounded`: test the length bounds by excluding fixed points
+  and looking for a return in at most `L` iterates.
+* `maxCovered_le_card`, `maxCovered_lt_card_of_not_isPackable_univ`: coverage cannot exceed the
+  number of vertices, and is strictly smaller if the whole vertex set is not packable.
+* `maxCovered_eq_zero_of_le_one`, `maxCovered_ne_one`: a cap below `2` gives zero coverage;
+  coverage is never exactly one, for any cap.
 -/
 
 @[expose] public section
@@ -73,6 +79,18 @@ theorem IsCyclePacking.apply_ne (h : IsCyclePacking G L S σ) (v : S) : σ v ≠
   have h2 := (h v).2.1
   omega
 
+/-- In a cap-`2` packing every selected vertex lies on a 2-cycle of arcs of `G`. -/
+theorem IsCyclePacking.two_cycle (h : IsCyclePacking G 2 S σ) (x : S) :
+    σ (σ x) = x ∧ G.Adj x (σ x) ∧ G.Adj (σ x) x := by
+  have hp : minimalPeriod σ x = 2 := le_antisymm (h x).2.2 (h x).2.1
+  have hit : σ (σ x) = x := by
+    have := iterate_minimalPeriod (f := ⇑σ) (x := x)
+    rw [hp] at this
+    exact this
+  refine ⟨hit, (h x).1, ?_⟩
+  have := (h (σ x)).1
+  rwa [hit] at this
+
 /-- A packing for a length bound is a packing for every larger bound. -/
 theorem IsCyclePacking.mono (h : IsCyclePacking G L S σ) (hL : L ≤ L') :
     IsCyclePacking G L' S σ :=
@@ -92,12 +110,9 @@ section Bridge
 variable [DecidablePred (· ∈ S)]
 
 /-- Iterating the extension of `σ` by the identity agrees with iterating `σ` on `S`. -/
-theorem ofSubtype_iterate_coe (σ : Equiv.Perm S) (v : S) :
-    ∀ n : ℕ, (Equiv.Perm.ofSubtype σ)^[n] (v : V) = ((σ^[n] v : S) : V)
-  | 0 => rfl
-  | n + 1 => by
-    rw [iterate_succ_apply', iterate_succ_apply', ofSubtype_iterate_coe σ v n,
-      Equiv.Perm.ofSubtype_apply_coe]
+theorem ofSubtype_iterate_coe (σ : Equiv.Perm S) (v : S) (n : ℕ) :
+    (Equiv.Perm.ofSubtype σ)^[n] (v : V) = ((σ^[n] v : S) : V) := by
+  rw [← Equiv.Perm.coe_pow, ← map_pow, Equiv.Perm.ofSubtype_apply_coe, Equiv.Perm.coe_pow]
 
 /-- Extending `σ` by the identity preserves cycle lengths on `S`. -/
 theorem minimalPeriod_ofSubtype (σ : Equiv.Perm S) (v : S) :
@@ -146,13 +161,45 @@ theorem isPackable_iff_exists_perm (G : Digraph V) (L : ℕ) (S : Set V) :
 
 end Bridge
 
+/-- Cycle-length bounds via bounded iterates: `2 ≤ minimalPeriod f x ≤ L` iff `x` is moved and
+returns to itself after some `k` steps with `1 ≤ k ≤ L`. -/
+theorem period_bounds_iff {α : Type*} {f : α → α} {x : α} {L : ℕ} :
+    (2 ≤ minimalPeriod f x ∧ minimalPeriod f x ≤ L) ↔
+      f x ≠ x ∧ ∃ k ∈ Finset.Icc 1 L, f^[k] x = x := by
+  constructor
+  · rintro ⟨h2, hL⟩
+    refine ⟨fun hfix => ?_, minimalPeriod f x, Finset.mem_Icc.mpr ⟨by omega, hL⟩,
+      iterate_minimalPeriod⟩
+    have := minimalPeriod_eq_one_iff_isFixedPt.mpr hfix
+    omega
+  · rintro ⟨hne, k, hk, hit⟩
+    obtain ⟨hk1, hkL⟩ := Finset.mem_Icc.mp hk
+    have hper : IsPeriodicPt f k x := hit
+    have hpos := hper.minimalPeriod_pos (by omega)
+    have hle := hper.minimalPeriod_le (by omega)
+    have hne1 : minimalPeriod f x ≠ 1 := fun h1 => hne (minimalPeriod_eq_one_iff_isFixedPt.mp h1)
+    omega
+
+/-- A finite selection is packable iff a permutation of all vertices fixes every unselected vertex
+and every selected vertex moves along an arc and returns after some `1 ≤ k ≤ L` steps. For finite
+vertex types with decidable equality and adjacency, the right side is a finite search. -/
+theorem isPackable_iff_bounded (G : Digraph V) (L : ℕ) (S : Finset V) :
+    IsPackable G L (S : Set V) ↔ ∃ τ : Equiv.Perm V, (∀ v, v ∉ S → τ v = v) ∧
+      ∀ v ∈ S, G.Adj v (τ v) ∧ τ v ≠ v ∧ ∃ k ∈ Finset.Icc 1 L, τ^[k] v = v := by
+  rw [isPackable_iff_exists_perm]
+  constructor
+  · rintro ⟨τ, hfix, hτ⟩
+    exact ⟨τ, hfix, fun v hv => ⟨(hτ v hv).1, period_bounds_iff.mp (hτ v hv).2⟩⟩
+  · rintro ⟨τ, hfix, hτ⟩
+    exact ⟨τ, hfix, fun v hv => ⟨(hτ v hv).1, period_bounds_iff.mpr (hτ v hv).2⟩⟩
+
 section Finite
 
 variable [Fintype V]
 
 open Classical in
 /-- The largest number of vertices that can be packed in `G` by cycles of lengths between `2`
-and `L`, by exhaustive maximization over all vertex subsets. -/
+and `L`: the maximum over the packable subsets of a finite vertex type. -/
 noncomputable def maxCovered (G : Digraph V) (L : ℕ) : ℕ :=
   ((Finset.univ : Finset (Finset V)).filter fun S : Finset V => IsPackable G L (S : Set V)).sup
     Finset.card
@@ -202,6 +249,15 @@ theorem maxCovered_le_card (G : Digraph V) (L : ℕ) : maxCovered G L ≤ Fintyp
   classical
   unfold maxCovered
   exact Finset.sup_le fun S _ => Finset.card_le_univ S
+
+/-- If the whole vertex set is not packable, the optimum is below `|V|`. -/
+theorem maxCovered_lt_card_of_not_isPackable_univ (h : ¬ IsPackable G L Set.univ) :
+    maxCovered G L < Fintype.card V := by
+  obtain ⟨S, hS, hc⟩ := exists_isPackable_card_eq_maxCovered G L
+  rw [← hc]
+  refine lt_of_le_of_ne (Finset.card_le_univ S) fun h6 => h ?_
+  rw [Finset.eq_univ_of_card S h6, Finset.coe_univ] at hS
+  exact hS
 
 /-- Monotonicity in the length bound. -/
 theorem maxCovered_mono (G : Digraph V) : Monotone (maxCovered G) := by
