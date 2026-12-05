@@ -8,4 +8,4 @@ The ghost-polynomial identities prove the ring laws first over rational polynomi
 
 ## Sources
 
-- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Basic.lean), Ring proof173–247, especially instCommRing243–247.
+- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Basic.lean), Ring proof 173–247, especially instCommRing 243–247.

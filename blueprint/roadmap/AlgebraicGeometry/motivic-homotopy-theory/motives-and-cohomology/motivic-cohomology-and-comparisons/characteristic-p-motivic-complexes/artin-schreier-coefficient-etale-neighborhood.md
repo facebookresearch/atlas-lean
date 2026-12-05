@@ -16,4 +16,4 @@ The Jacobian matrix in the variables t_i is the identity, since p=0 in A, so the
 
 ## Sources
 
-- Geisser–Levine, “The K-theory of fields in characteristic p,” Inventiones Mathematicae139(2000),459–493 — [source edition](https://doi.org/10.1007/s002220050014), §2 pp463–464 inverse Cartier and nu kernel; Proposition3.1 proof p468 (perfect/prime-field reduction); Proposition7.2 full proof pp487–488.
+- Geisser–Levine, “The K-theory of fields in characteristic p,” Inventiones Mathematicae 139 (2000), 459–493 — [source edition](https://doi.org/10.1007/s002220050014), § 2 pp. 463–464 inverse Cartier and nu kernel; Proposition 3.1 proof p. 468 (perfect/prime-field reduction); Proposition 7.2 full proof pp. 487–488.

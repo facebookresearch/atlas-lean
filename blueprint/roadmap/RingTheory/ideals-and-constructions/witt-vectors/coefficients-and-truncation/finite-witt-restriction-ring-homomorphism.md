@@ -8,4 +8,4 @@ Factor length-n truncation through the surjective length-m truncation. A Witt ve
 
 ## Sources
 
-- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Truncated.lean), TruncatedWittVector.truncate333–339; factorization342–349.
+- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Truncated.lean), TruncatedWittVector.truncate 333–339; factorization 342–349.

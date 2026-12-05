@@ -12,4 +12,4 @@ Graded ideal closure makes multiplication descend, and differential stability ma
 
 ## Sources
 
-- Illusie, “Complexe de de Rham-Witt et cohomologie cristalline,” Annales scientifiques de l’É.N.S.12(1979),501–661 — [source edition](https://www.numdam.org/item/ASENS_1979_4_12_4_501_0.pdf), Preliminary0§3.1.1 and I.§1, especially Theorem1.3, Definitions1.4/1.12 and Proposition1.6.
+- Illusie, “Complexe de de Rham-Witt et cohomologie cristalline,” Annales scientifiques de l’É.N.S. 12 (1979), 501–661 — [source edition](https://www.numdam.org/item/ASENS_1979_4_12_4_501_0.pdf), Preliminary chapter 0, § 3.1.1 and chapter I, § 1, especially Theorem 1.3, Definitions 1.4/1.12 and Proposition 1.6.

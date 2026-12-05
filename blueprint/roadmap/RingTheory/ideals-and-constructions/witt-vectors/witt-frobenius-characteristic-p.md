@@ -8,4 +8,4 @@ Reduce each integral Frobenius polynomial modulo p, where it is X_i^p, and evalu
 
 ## Sources
 
-- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Frobenius.lean), coeff_frobenius_charP255–269 and frobenius_eq_map_frobenius270–272.
+- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Frobenius.lean), coeff_frobenius_charP 255–269 and frobenius_eq_map_frobenius 270–272.

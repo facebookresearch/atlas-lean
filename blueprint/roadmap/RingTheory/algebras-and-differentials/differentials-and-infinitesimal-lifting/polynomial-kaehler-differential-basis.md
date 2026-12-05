@@ -8,4 +8,4 @@ Use the derivation with values in the free module on the variables. Its inverse 
 
 ## Sources
 
-- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Kaehler/Polynomial.lean), KaehlerDifferential.mvPolynomialBasis62–65; mvPolynomialEquiv35–59.
+- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Kaehler/Polynomial.lean), KaehlerDifferential.mvPolynomialBasis 62–65; mvPolynomialEquiv 35–59.

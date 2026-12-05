@@ -8,4 +8,4 @@ Use the coordinate shift. The integral Witt-polynomial ghost identities prove th
 
 ## Sources
 
-- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Verschiebung.lean), verschiebung109–117; shift definition39–46 and ghost-polynomial calculation.
+- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Verschiebung.lean), verschiebung 109–117; shift definition 39–46 and ghost-polynomial calculation.

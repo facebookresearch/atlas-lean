@@ -14,5 +14,5 @@ The multiplicative Teichmuller map takes units to units, so each displayed logar
 
 ## Sources
 
-- Spitzweck, “A commutative P1-spectrum representing motivic cohomology over Dedekind domains,” Mémoires SMF157(2018) — [source edition](https://doi.org/10.24033/msmf.465), §2 Preliminaries and Notation, author-copy printed p7: all Fp-schemes, étale logarithmic Witt forms, degree0 and negative-degree conventions.
-- Illusie, “Complexe de de Rham-Witt et cohomologie cristalline,” Annales scientifiques de l’É.N.S.12(1979),501–661 — [source edition](https://www.numdam.org/item/ASENS_1979_4_12_4_501_0.pdf), Preliminary0§3.1.1 and I.§1, especially Theorem1.3, Definitions1.4/1.12 and Proposition1.6.
+- Spitzweck, “A commutative P1-spectrum representing motivic cohomology over Dedekind domains,” Mémoires SMF 157 (2018) — [source edition](https://doi.org/10.24033/msmf.465), § 2 Preliminaries and Notation, author-copy printed p. 7: all Fp-schemes, étale logarithmic Witt forms, degree 0 and negative-degree conventions.
+- Illusie, “Complexe de de Rham-Witt et cohomologie cristalline,” Annales scientifiques de l’É.N.S. 12 (1979), 501–661 — [source edition](https://www.numdam.org/item/ASENS_1979_4_12_4_501_0.pdf), Preliminary chapter 0, § 3.1.1 and chapter I, § 1, especially Theorem 1.3, Definitions 1.4/1.12 and Proposition 1.6.

@@ -13,4 +13,4 @@ A DG map out of the quotient is exactly a DG map out of the absolute de Rham alg
 
 ## Sources
 
-- Geisser–Levine, The K-theory of fields in characteristic p, Inventiones139 (2000),459–493 — [source edition](https://doi.org/10.1007/s002220050014), Section2 formula(4), pp463–464.
+- Geisser–Levine, The K-theory of fields in characteristic p, Inventiones Mathematicae 139 (2000), 459–493 — [source edition](https://doi.org/10.1007/s002220050014), Section2 formula (4), pp. 463–464.

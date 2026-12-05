@@ -1,23 +1,21 @@
-# The two de Rham differential constructions agree
+# The relative de Rham differential is uniquely determined on generators
 
-For commutative rings $R,B$ and an $R$-algebra $B$, let $d_{\Omega,p}$ be the ordinary de Rham differential on $\bigwedge_B^p\Omega_{B/R}$ and let $d_{\wedge}$ be the exterior-algebra derivation normalized by $d_{\wedge}(b)=db$ and $d_{\wedge}(db)=0$. For every $p\ge0$, the canonical degree inclusions satisfy $i_{p+1}\circ d_{\Omega,p}=d_{\wedge}\circ i_p$. This compares the differential maps on the same forms.
+Let $R\to B$ be a homomorphism of commutative rings and write $d_{\mathrm{univ}}:B\to\Omega^1_{B/R}$ for the universal derivation. On the graded exterior algebra $\Omega^\bullet_{B/R}=\bigwedge_B^\bullet\Omega^1_{B/R}$ there is exactly one $R$-linear graded derivation $D$ of degree one with $D(b)=d_{\mathrm{univ}}b$ and $D(d_{\mathrm{univ}}b)=0$ for every $b\in B$. It is the ordinary relative de Rham differential.
 
 ## Proof sketch
 
-The exterior derivation preserves the next exterior degree and is R-linear by its base-scalar formula. Both maps send every generator b0 db1 wedge ... wedge dbp to db0 wedge ... wedge dbp. Apply the ported differential uniqueness theorem, using the spanning of these coefficient/differential generators. This also transfers the global graded Leibniz formula to the fixed ported complex.
+The ordinary differential satisfies both equations and the graded Leibniz rule. For any such $D$, that rule gives $D(b_0\,d_{\mathrm{univ}}b_1\wedge\cdots\wedge d_{\mathrm{univ}}b_q)=d_{\mathrm{univ}}b_0\wedge\cdots\wedge d_{\mathrm{univ}}b_q$. These products span each exterior degree over $R$, including degree zero, so the degreewise maps agree with the ordinary differential.
 
 ## Depends on
 
-- [De Rham Complex](../../not-yet-classified/complex/de-rham-complex.md)
+- [The relative de Rham complex](../../not-yet-classified/complex/de-rham-complex.md)
 
 ## Proof depends on
 
-- [De Rham Differential unique](../../not-yet-classified/basic/de-rham-differential-unique.md)
+- [Uniqueness of the de Rham differential in each degree](../../not-yet-classified/basic/de-rham-differential-unique.md)
 - [The de Rham formula on generators](../../not-yet-classified/de-rham/de-rham-smul-multi.md)
-- [De Rham mem exterior Power](../../not-yet-classified/de-rham/de-rham-mem-exterior-power.md)
-- [De Rham algebra Map smul](../../not-yet-classified/de-rham/de-rham-algebra-map-smul.md)
-- [De Rham mul](../../not-yet-classified/de-rham/de-rham-mul.md)
 
 ## Sources
 
-- Atlas maintained native de Rham source at public b8fb963cde568fcf83ffb3550b6d49c6e354c15d — [source edition](https://github.com/facebookresearch/atlas-lean/blob/b8fb963cde568fcf83ffb3550b6d49c6e354c15d/MathlibExt/RingTheory/DeRhamSource/Complex.lean), deRhamComplex and its generator rule; Basic.lean deRhamDifferential_unique; Kaehler/DeRham.lean deRham_mul, degree preservation, scalar linearity and generator formula.
+- Illusie, “Complexe de de Rham-Witt et cohomologie cristalline,” Annales scientifiques de l’É.N.S. 12 (1979), 501–661 — [journal edition](https://www.numdam.org/item/ASENS_1979_4_12_4_501_0.pdf), § 0, (3.1.1), p. 534: the relative de Rham complex is a strictly anticommutative differential graded algebra.
+- The Stacks Project, [Algebra, § The de Rham complex, lines 34387–34450](https://github.com/stacks/stacks-project/blob/a04446e57ec1fbc252a871afcec7752fb2807b14/algebra.tex#L34387-L34450), Tags 0FKF and 0FKG: exterior degrees, the generator formula and spanning, and $d(db)=0$.

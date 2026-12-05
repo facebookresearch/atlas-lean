@@ -19,5 +19,5 @@ Every absolute derivation kills k because each element of k is a p-th power. Thu
 
 ## Sources
 
-- Geisser–Levine, The K-theory of fields in characteristic p, Inventiones139 (2000),459–493 — [source edition](https://doi.org/10.1007/s002220050014), Section2 and the basis/coordinate expansion in Proposition7.2, pp487–488.
-- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Kaehler/Polynomial.lean), Polynomial basis62–65; localization base change in Etale/Kaehler.lean57–64.
+- Geisser–Levine, The K-theory of fields in characteristic p, Inventiones Mathematicae 139 (2000), 459–493 — [source edition](https://doi.org/10.1007/s002220050014), Section2 and the basis/coordinate expansion in Proposition 7.2, pp. 487–488.
+- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Kaehler/Polynomial.lean), Polynomial basis 62–65; localization base change in Etale/Kaehler.lean 57–64.

@@ -12,7 +12,7 @@ fields in [Étale algebras and the trace form](../tale-algebras-and-the-trace-fo
 
 - [Cotangent complexes and deformation obstructions](cotangent-and-deformation-methods.md)
 
-- [The two de Rham differential constructions agree](native-de-rham-differential-comparison.md)
+- [The relative de Rham differential is uniquely determined on generators](native-de-rham-differential-comparison.md)
 
 - [The differential basis of a polynomial algebra](polynomial-kaehler-differential-basis.md)
 

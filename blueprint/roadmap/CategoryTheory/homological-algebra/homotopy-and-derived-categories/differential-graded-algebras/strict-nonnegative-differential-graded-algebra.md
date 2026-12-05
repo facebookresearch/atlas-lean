@@ -1,6 +1,6 @@
 # Strict nonnegative differential graded algebras
 
-A strict nonnegative differential graded Z-algebra is a Z-algebra $B=direct_sum_{i≥0} B^i$ with unit in degree0 and a Z-linear differential d:B^i→B^(i+1), such that d²=0, d(xy)=d(x)y+(−1)^i x d(y) for x of degree i, xy=(−1)^(ij)yx for homogeneous x,y, and x²=0 for every odd-degree x. These same equations define the internal object in a ringed topos. Strict odd-square vanishing is required even when2 is not invertible.
+A strict nonnegative differential graded Z-algebra is a Z-algebra $B=\bigoplus_{i\ge 0}B^i$ with unit in degree0 and a Z-linear differential d:B^i→B^(i+1), such that d²=0, d(xy)=d(x)y+(−1)^i x d(y) for x of degree i, xy=(−1)^(ij)yx for homogeneous x,y, and x²=0 for every odd-degree x. These same equations define the internal object in a ringed topos. Strict odd-square vanishing is required even when2 is not invertible.
 
 ## Construction
 
@@ -12,4 +12,4 @@ Use the cochain complex of the additive graded groups and equip it with the stat
 
 ## Sources
 
-- Illusie, “Complexe de de Rham-Witt et cohomologie cristalline,” Annales scientifiques de l’É.N.S.12(1979),501–661 — [source edition](https://www.numdam.org/item/ASENS_1979_4_12_4_501_0.pdf), Preliminary chapter0 §3.1.1, p534; chapterI Definition1.1 and forgetful functor1.2, p543.
+- Illusie, “Complexe de de Rham-Witt et cohomologie cristalline,” Annales scientifiques de l’É.N.S. 12 (1979), 501–661 — [source edition](https://www.numdam.org/item/ASENS_1979_4_12_4_501_0.pdf), Preliminary chapter 0 § 3.1.1, p. 534; chapter I Definition 1.1 and forgetful functor 1.2, p. 543.

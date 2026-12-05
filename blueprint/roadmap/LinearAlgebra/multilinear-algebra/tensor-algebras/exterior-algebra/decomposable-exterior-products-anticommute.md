@@ -8,4 +8,4 @@ Move a degree-one exterior generator past a j-fold product by induction, using t
 
 ## Sources
 
-- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/ExteriorAlgebra/Basic.lean), ExteriorAlgebra.ιMulti_mul_ιMulti_anticomm408–415 and ι_mul_ιMulti_anticomm396–406.
+- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/ExteriorAlgebra/Basic.lean), ExteriorAlgebra.ιMulti_mul_ιMulti_anticomm 408–415 and ι_mul_ιMulti_anticomm 396–406.

@@ -16,6 +16,6 @@ For a map to C/J with J square-zero, choose lifts of its t_i. Their residual g_i
 
 ## Sources
 
-- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Smooth/StandardSmoothOfFree.lean), Algebra.Etale.iff_isStandardSmoothOfRelativeDimension_zero90–97; square submersive presentations with unit Jacobian.
-- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Extension/Presentation/Submersive.lean), Jacobian determinant and invertibility criterion119–163.
-- Geisser–Levine, The K-theory of fields in characteristic p, Inventiones139 (2000),459–493 — [source edition](https://doi.org/10.1007/s002220050014), Proposition7.2 coefficient equations, pp487–488, whose Jacobian is the identity.
+- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Smooth/StandardSmoothOfFree.lean), Algebra.Etale.iff_isStandardSmoothOfRelativeDimension_zero 90–97; square submersive presentations with unit Jacobian.
+- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Extension/Presentation/Submersive.lean), Jacobian determinant and invertibility criterion 119–163.
+- Geisser–Levine, The K-theory of fields in characteristic p, Inventiones Mathematicae 139 (2000), 459–493 — [source edition](https://doi.org/10.1007/s002220050014), Proposition 7.2 coefficient equations, pp. 487–488, whose Jacobian is the identity.

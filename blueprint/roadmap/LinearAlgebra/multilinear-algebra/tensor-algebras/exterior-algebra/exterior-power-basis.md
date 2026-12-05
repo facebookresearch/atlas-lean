@@ -8,4 +8,4 @@ The determinant pairings give the dual coordinate maps and linear independence; 
 
 ## Sources
 
-- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/ExteriorPower/Basis.lean), Module.Basis.exteriorPower95–98; dual determinant construction42–63 and independence/spanning.
+- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/ExteriorPower/Basis.lean), Module.Basis.exteriorPower 95–98; dual determinant construction 42–63 and independence/spanning.

@@ -23,4 +23,4 @@ Package the exact data and equations of Illusie I.Definition1.1. Restriction com
 
 ## Sources
 
-- Illusie, “Complexe de de Rham-Witt et cohomologie cristalline,” Annales scientifiques de l’É.N.S.12(1979),501–661 — [source edition](https://www.numdam.org/item/ASENS_1979_4_12_4_501_0.pdf), Preliminary chapter0 §3.1.1, p534; chapterI Definition1.1 and forgetful functor1.2, p543.
+- Illusie, “Complexe de de Rham-Witt et cohomologie cristalline,” Annales scientifiques de l’É.N.S. 12 (1979), 501–661 — [source edition](https://www.numdam.org/item/ASENS_1979_4_12_4_501_0.pdf), Preliminary chapter 0 § 3.1.1, p. 534; chapter I Definition 1.1 and forgetful functor 1.2, p. 543.

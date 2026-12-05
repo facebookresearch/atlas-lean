@@ -1,26 +1,22 @@
 # Ordinary de Rham differential graded algebra
 
-For commutative rings $R,B$ and an $R$-algebra $B$, construct a differential graded $R$-algebra whose cochain complex is the ordinary de Rham complex of $B/R$, with zero negative degrees. Its homogeneous product is exterior wedge and its degree-zero unit is the scalar map $R\to B$. The identity comparison of the underlying complex respects these products and units.
+Let $R\to B$ be a homomorphism of commutative rings. Set $C^q=\Omega^q_{B/R}$ for $q\ge 0$ and $C^q=0$ for $q<0$, with the ordinary de Rham differential. On this cochain complex itself, exterior multiplication and the scalar unit $R[0]\to C$ make $C$ a unital commutative algebra object for the Koszul braiding on cochain complexes of $R$-modules. Its product on homogeneous forms is exterior wedge and its degree-zero unit is $R\to B$. The underlying cochain comparison to $C$ is the identity.
 
 ## Construction
 
-Define the product cochain map on each tensor summand of degrees i,j by exterior wedge, using zero maps in negative degrees. After the actual differential comparison, the R-linearity and graded Leibniz laws give the chain-map equation for the tensor differential with its Koszul sign. Define the unit from R[0]; base-scalar derivatives vanish. Check associativity and unit diagrams on homogeneous tensor summands by the exterior algebra laws. For the commutativity field, the cochain braiding sends alpha tensor beta in degrees i,j to (−1)^(ij) beta tensor alpha. Exterior graded commutativity gives beta wedge alpha=(−1)^(ij) alpha wedge beta, so multiplication after braiding is (−1)^(2ij) alpha wedge beta=alpha wedge beta. Verify this first on decomposable exterior generators using the native anticommutation lemma, then extend by bilinearity and their spanning. Negative summands are zero. These checks give the exact complex, product, scalar-unit and braided-commutativity fields of DeRhamAlgebraModel.
+On the tensor summand in bidegree $(i,j)$ use $\alpha\otimes\beta\mapsto\alpha\wedge\beta$. The graded Leibniz rule makes multiplication a cochain map for the tensor differential. The unit is a cochain map because the relative differential kills the image of $R$. The exterior algebra gives associativity and the unit laws. In bidegree $(i,j)$ the Koszul swap contributes $(-1)^{ij}$ and interchanging the wedge factors contributes the same sign, so the product after the swap equals the original product. Summands with a negative index are zero. All the maps are defined on the displayed complex.
+
+## Depends on
+
+- [The relative de Rham complex](../../../RingTheory/not-yet-classified/complex/de-rham-complex.md)
+- [Exterior multiplication](../../../RingTheory/not-yet-classified/ordinary-de-rham-algebra-models/wedge.md)
+
+## Proof depends on
+
+- [The relative de Rham differential is uniquely determined on generators](../../../RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/native-de-rham-differential-comparison.md)
+- [Anticommutation of decomposable exterior products](../../../LinearAlgebra/multilinear-algebra/tensor-algebras/exterior-algebra/decomposable-exterior-products-anticommute.md)
 
 ## Sources
 
-- Atlas maintained native de Rham source at public b8fb963cde568fcf83ffb3550b6d49c6e354c15d — [source edition](https://github.com/facebookresearch/atlas-lean/blob/b8fb963cde568fcf83ffb3550b6d49c6e354c15d/MathlibExt/RingTheory/DeRhamSource/Complex.lean), deRhamComplex and its generator rule; Basic.lean deRhamDifferential_unique; Kaehler/DeRham.lean deRham_mul, degree preservation, scalar linearity and generator formula.
-- Illusie, “Complexe de de Rham-Witt et cohomologie cristalline,” Annales scientifiques de l’É.N.S.12(1979),501–661 — [source edition](https://www.numdam.org/item/ASENS_1979_4_12_4_501_0.pdf), Preliminary0§3.1.1 and I.§1, especially Theorem1.3, Definitions1.4/1.12 and Proposition1.6.
-- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/ExteriorAlgebra/Basic.lean), ExteriorAlgebra.ιMulti_mul_ιMulti_anticomm408–415; extension from exterior generators by bilinearity.
-
-## Expansion
-
-Complete the cochain tensor-product, unit, differential and braided-commutativity assembly for the specified ordinary de Rham model. The fixed relative differential, wedge and scalar-unit comparisons must be verified for every pair of commutative coefficient rings. The source construction below remains separate from the implementation of that complete model.
-
-- [De Rham Complex](../../../RingTheory/not-yet-classified/complex/de-rham-complex.md)
-- [De Rham Algebra Model](../../../RingTheory/not-yet-classified/ordinary-de-rham-algebra-models/de-rham-algebra-model.md)
-- [Wedge](../../../RingTheory/not-yet-classified/ordinary-de-rham-algebra-models/wedge.md)
-- [The two de Rham differential constructions agree](../../../RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/native-de-rham-differential-comparison.md)
-- [Consecutive de Rham differentials compose to zero](../../../RingTheory/not-yet-classified/basic/de-rham-differential-comp-de-rham-differ.md)
-- [De Rham algebra Map smul](../../../RingTheory/not-yet-classified/de-rham/de-rham-algebra-map-smul.md)
-- [De Rham mul](../../../RingTheory/not-yet-classified/de-rham/de-rham-mul.md)
-- [Anticommutation of decomposable exterior products](../../../LinearAlgebra/multilinear-algebra/tensor-algebras/exterior-algebra/decomposable-exterior-products-anticommute.md)
+- Illusie, “Complexe de de Rham-Witt et cohomologie cristalline,” Annales scientifiques de l’É.N.S. 12 (1979), 501–661 — [journal edition](https://www.numdam.org/item/ASENS_1979_4_12_4_501_0.pdf), § 0, (3.1.1), p. 534: the nonnegative relative de Rham complex as a unital strictly anticommutative differential graded algebra, with the graded Leibniz rule.
+- The Stacks Project, [Algebra, § The de Rham complex, lines 34387–34450](https://github.com/stacks/stacks-project/blob/a04446e57ec1fbc252a871afcec7752fb2807b14/algebra.tex#L34387-L34450), Tags 0FKF and 0FKG: the exterior-power complex, its differential, and vanishing on base scalars. The degree-zero unit is the scalar map in this relative exterior algebra, and the Koszul algebra-object equations are the displayed differential graded algebra identities.

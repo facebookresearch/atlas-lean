@@ -8,4 +8,4 @@ Localization is formally etale. The base-change isomorphism for formally etale s
 
 ## Sources
 
-- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Kaehler.lean), KaehlerDifferential.isLocalizedModule_map57–64; tensorKaehlerEquivOfFormallyEtale36–43.
+- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Kaehler.lean), KaehlerDifferential.isLocalizedModule_map 57–64; tensorKaehlerEquivOfFormallyEtale 36–43.

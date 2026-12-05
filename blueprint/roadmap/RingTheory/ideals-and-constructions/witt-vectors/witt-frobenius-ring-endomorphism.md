@@ -8,4 +8,4 @@ Construct the integral Frobenius polynomials from the triangular ghost equations
 
 ## Sources
 
-- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Frobenius.lean), frobenius218–233; integral polynomials81–180 and coeff_frobenius235–237.
+- Mathlib, pinned fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Frobenius.lean), frobenius 218–233; integral polynomials 81–180 and coeff_frobenius 235–237.
