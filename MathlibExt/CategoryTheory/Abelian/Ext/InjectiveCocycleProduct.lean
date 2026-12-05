@@ -6,10 +6,8 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-module
-
-public import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexKInjectiveProduct
-public import MathlibExt.Algebra.Homology.HomComplex.CocycleBoundary
+import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexKInjectiveProduct
+import MathlibExt.Algebra.Homology.HomComplex.CocycleBoundary
 
 /-!
 # Computing Ext products from injective-resolution cocycles
@@ -23,8 +21,6 @@ The raw Hom-complex classes live in the morphism universe `v`. The final Ext uni
 is independent. Only the usual `HasExt` assumption on the object category is used for the
 final Ext chart; no smallness of all morphisms between resolution complexes is required.
 -/
-
-@[expose] public section
 
 noncomputable section
 

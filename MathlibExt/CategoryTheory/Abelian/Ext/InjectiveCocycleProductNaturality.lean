@@ -6,10 +6,8 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-module
-
-public import MathlibExt.CategoryTheory.Abelian.Ext.InjectiveCocycleProduct
-public import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexProductLinear
+import MathlibExt.CategoryTheory.Abelian.Ext.InjectiveCocycleProduct
+import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexProductLinear
 
 /-!
 # Naturality, units and associativity of computed Ext products
@@ -24,8 +22,6 @@ degrees follows from the already proved native Ext comparison in one standard Ex
 universe. The statement itself requires no Ext-smallness hypothesis: only the provided
 resolutions and the abelian category are inputs.
 -/
-
-@[expose] public section
 
 noncomputable section
 
