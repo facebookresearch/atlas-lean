@@ -60,15 +60,18 @@ private theorem rf_num_ne (j : ℕ) :
   have he := congrArg (MvPolynomial.eval (fun _ => (1 : ℚ))) hp
   simp at he
 
+/-- The front denominator `3 * 9 ^ j - 1 + X_1` is nonzero for every `j`, a restatement of
+`front_nonsingular j`. -/
+private theorem front_denom_ne (j : ℕ) :
+    (3 : FractionRing (MvPolynomial ℕ ℚ)) * 9 ^ j - 1 + circuitVar 1 ≠ 0 := by
+  intro hcon
+  apply front_nonsingular j
+  linear_combination -hcon
+
 private theorem rf_ne (j : ℕ) :
     (9 * 9 ^ j - 1 + circuitVar 1 : FractionRing (MvPolynomial ℕ ℚ)) /
-        (3 * (3 * 9 ^ j - 1 + circuitVar 1)) ≠ 0 := by
-  have hDj : (3 : FractionRing (MvPolynomial ℕ ℚ)) * 9 ^ j - 1 + circuitVar 1 ≠ 0 := by
-    have hns := front_nonsingular j
-    intro hcon
-    apply hns
-    linear_combination -hcon
-  exact div_ne_zero (rf_num_ne j) (mul_ne_zero (by norm_num) hDj)
+        (3 * (3 * 9 ^ j - 1 + circuitVar 1)) ≠ 0 :=
+  div_ne_zero (rf_num_ne j) (mul_ne_zero (by norm_num) (front_denom_ne j))
 
 private theorem arm_combined (j : ℕ) :
     ((9 * 9 ^ j - 1 + circuitVar 1) / (3 * (3 * 9 ^ j - 1 + circuitVar 1)) +
@@ -83,11 +86,7 @@ private theorem arm_combined (j : ℕ) :
           9 ^ (j + 1) * ((2 + circuitVar 1) ^ 2 * circuitVar 2 + (1 - circuitVar 1) ^ 2 - 9 -
             16 * (1 - circuitVar 1) * (j : FractionRing (MvPolynomial ℕ ℚ))))) /
         (9 * (3 * 9 ^ j - 1 + circuitVar 1) ^ 2) := by
-  have hDj : (3 : FractionRing (MvPolynomial ℕ ℚ)) * 9 ^ j - 1 + circuitVar 1 ≠ 0 := by
-    have hns := front_nonsingular j
-    intro hcon
-    apply hns
-    linear_combination -hcon
+  have hDj := front_denom_ne j
   have h3D : (3 : FractionRing (MvPolynomial ℕ ℚ)) * (3 * 9 ^ j - 1 + circuitVar 1) ≠ 0 :=
     mul_ne_zero (by norm_num) hDj
   have h9D2 : (9 : FractionRing (MvPolynomial ℕ ℚ)) * (3 * 9 ^ j - 1 + circuitVar 1) ^ 2 ≠ 0 :=
@@ -142,11 +141,7 @@ private theorem arm_single (j : ℕ) :
           (81 ^ (j + 1) - 9 * (1 - circuitVar 1) ^ 2 +
             9 ^ (j + 1) * ((2 + circuitVar 1) ^ 2 * circuitVar 2 + (1 - circuitVar 1) ^ 2 - 9 -
               16 * (1 - circuitVar 1) * (j : FractionRing (MvPolynomial ℕ ℚ))))) := by
-  have hDj : (3 : FractionRing (MvPolynomial ℕ ℚ)) * 9 ^ j - 1 + circuitVar 1 ≠ 0 := by
-    have hns := front_nonsingular j
-    intro hcon
-    apply hns
-    linear_combination -hcon
+  have hDj := front_denom_ne j
   have h9D2 : (9 : FractionRing (MvPolynomial ℕ ℚ)) * (3 * 9 ^ j - 1 + circuitVar 1) ^ 2 ≠ 0 :=
     mul_ne_zero (by norm_num) (pow_ne_zero 2 hDj)
   exact arm_single_aux _ _ _ (arm_num_ne j) hDj h9D2
@@ -162,6 +157,34 @@ private theorem delta_single2 {K : Type*} [Field K] (x q : K) (hq : q ≠ 0)
     (1 - (1 - x) / q) * 1 / ((1 - (1 - x) / q) + 1 + 1) = (q - 1 + x) / (x + 3 * q - 1) := by
   field_simp
   ring
+
+/-- If `(bdry 1).getD (2 / 3) = 1 - (1 - X_1)`, then for `2 * k + 3 ≤ r` the right and base
+edges of `circuitGrid bdry (k + 2) r (k + 1)` both equal
+`(9 * 9 ^ k - 1 + X_1) / (3 * (3 * 9 ^ k - 1 + X_1))`. -/
+private theorem second_front_edges (bdry : ℕ → Option (FractionRing (MvPolynomial ℕ ℚ)))
+    (h1front : (bdry 1).getD (2 / 3) = 1 - (1 - circuitVar 1)) (k r : ℕ) (hr : 2 * k + 3 ≤ r) :
+    circuitGrid bdry ((k + 1) + 1) r (k + 1) .right =
+        (9 * 9 ^ k - 1 + circuitVar 1) / (3 * (3 * 9 ^ k - 1 + circuitVar 1)) ∧
+      circuitGrid bdry ((k + 1) + 1) r (k + 1) .base =
+        (9 * 9 ^ k - 1 + circuitVar 1) / (3 * (3 * 9 ^ k - 1 + circuitVar 1)) := by
+  have hfront := circuitGrid_front bdry (1 - circuitVar 1) h1front front_nonsingular k
+  obtain ⟨_, hR, hB⟩ := circuitGrid_eq_one bdry (k + 1)
+  have hd : circuitVar 1 + 3 * 9 ^ k - 1 ≠ 0 := fun hcon =>
+    front_denom_ne k (by linear_combination hcon)
+  constructor
+  · rw [circuitGrid_succ_right bdry (k + 1) r (k + 1) (by omega),
+      circuitGrid_eq_one_fun bdry (k + 1) r ((k + 1) + 1) le_rfl (by omega),
+      circuitGrid_eq_one_fun bdry (k + 1) (r + 1) ((k + 1) + 1) le_rfl (by omega)]
+    simp only [circuitRightEdge, circuitLeftArm, circuitRightArm, circuitTopArm]
+    rw [hfront r (by omega), hR r (k + 1) le_rfl (by omega), hB r (k + 1) le_rfl (by omega)]
+    exact (rightEdge_value _ _ (pow_ne_zero _ (by norm_num)) hd).trans (by ring)
+  · rw [circuitGrid_succ_base bdry (k + 1) r (k + 1),
+      circuitGrid_eq_one_fun bdry (k + 1) (r + 2) ((k + 1) + 1) le_rfl (by omega),
+      circuitGrid_eq_one_fun bdry (k + 1) (r + 1) ((k + 1) + 1) le_rfl (by omega)]
+    simp only [circuitBaseEdge, circuitLeftArm, circuitRightArm, circuitTopArm]
+    rw [hfront (r + 1) (by omega), hR (r + 1) (k + 1) le_rfl (by omega),
+      hB (r + 1) (k + 1) le_rfl (by omega)]
+    exact (rightEdge_value _ _ (pow_ne_zero _ (by norm_num)) hd).trans (by ring)
 
 private theorem second_front (bdry : ℕ → Option (FractionRing (MvPolynomial ℕ ℚ)))
     (h1 : bdry 1 = some (circuitVar 1)) (h2 : bdry 2 = some (circuitVar 2)) (j : ℕ) (r : ℕ)
@@ -186,46 +209,14 @@ private theorem second_front (bdry : ℕ → Option (FractionRing (MvPolynomial 
     · have hgrid : circuitGrid bdry ((0 + 1) + 1) r (0 + 1) .left = circuitVar 2 := by
         simp [circuitGrid, h2]
       rw [hgrid]
-      have hD0 : (3 : FractionRing (MvPolynomial ℕ ℚ)) * 9 ^ (0:ℕ) - 1 + circuitVar 1 ≠ 0 := by
-        have hns := front_nonsingular 0
-        intro hcon
-        apply hns
-        linear_combination -hcon
       have hden : (9 : FractionRing (MvPolynomial ℕ ℚ)) *
         (3 * 9 ^ (0:ℕ) - 1 + circuitVar 1) ^ 2 ≠ 0 :=
-        mul_ne_zero (by norm_num) (pow_ne_zero 2 hD0)
+        mul_ne_zero (by norm_num) (pow_ne_zero 2 (front_denom_ne 0))
       rw [eq_div_iff hden]
       simp only [zero_add, pow_zero, pow_one, Nat.cast_zero, mul_zero, sub_zero]
       ring
-    · rw [circuitGrid_succ_right bdry (0 + 1) r (0 + 1) (by omega)]
-      have hfront :=
-        circuitGrid_front bdry (1 - circuitVar 1) h1front front_nonsingular 0 r (by omega)
-      obtain ⟨_, hR, hB⟩ := circuitGrid_eq_one bdry 1
-      rw [circuitGrid_eq_one_fun bdry (0 + 1) r ((0 + 1) + 1) le_rfl (by omega),
-        circuitGrid_eq_one_fun bdry (0 + 1) (r + 1) ((0 + 1) + 1) le_rfl (by omega)]
-      simp only [circuitRightEdge, circuitLeftArm, circuitRightArm, circuitTopArm]
-      rw [hfront, hR r (0 + 1) (by omega) (by omega), hB r (0 + 1) (by omega) (by omega)]
-      have hd : circuitVar 1 + 3 * 9 ^ (0:ℕ) - 1 ≠ 0 := by
-        have hns := front_nonsingular 0
-        intro hcon
-        apply hns
-        linear_combination -hcon
-      exact (rightEdge_value _ _ (pow_ne_zero _ (by norm_num)) hd).trans (by ring)
-    · rw [circuitGrid_succ_base bdry (0 + 1) r (0 + 1)]
-      have hfront := circuitGrid_front bdry (1 - circuitVar 1) h1front front_nonsingular 0
-        (r + 1) (by omega)
-      obtain ⟨_, hR, hB⟩ := circuitGrid_eq_one bdry 1
-      rw [circuitGrid_eq_one_fun bdry (0 + 1) (r + 2) ((0 + 1) + 1) le_rfl (by omega),
-        circuitGrid_eq_one_fun bdry (0 + 1) (r + 1) ((0 + 1) + 1) le_rfl (by omega)]
-      simp only [circuitBaseEdge, circuitLeftArm, circuitRightArm, circuitTopArm]
-      rw [hfront, hR (r + 1) (0 + 1) (by omega) (by omega),
-        hB (r + 1) (0 + 1) (by omega) (by omega)]
-      have hd : circuitVar 1 + 3 * 9 ^ (0:ℕ) - 1 ≠ 0 := by
-        have hns := front_nonsingular 0
-        intro hcon
-        apply hns
-        linear_combination -hcon
-      exact (rightEdge_value _ _ (pow_ne_zero _ (by norm_num)) hd).trans (by ring)
+    · exact (second_front_edges bdry h1front 0 r hr).1
+    · exact (second_front_edges bdry h1front 0 r hr).2
   | succ j ih =>
     intro hr
     have ih' := ih (by omega)
@@ -243,11 +234,8 @@ private theorem second_front (bdry : ℕ → Option (FractionRing (MvPolynomial 
         hB r ((j + 1) + 1) le_rfl (by omega), hR (r + 1) ((j + 1) + 1) le_rfl (by omega),
         hB (r + 1) ((j + 1) + 1) le_rfl (by omega)]
       have h9 : (9 : FractionRing (MvPolynomial ℕ ℚ)) ^ (j + 1) ≠ 0 := pow_ne_zero _ (by norm_num)
-      have hDf : circuitVar 1 + 3 * 9 ^ (j + 1) - 1 ≠ 0 := by
-        have hns := front_nonsingular (j + 1)
-        intro hcon
-        apply hns
-        linear_combination -hcon
+      have hDf : circuitVar 1 + 3 * 9 ^ (j + 1) - 1 ≠ 0 := fun hcon =>
+        front_denom_ne (j + 1) (by linear_combination hcon)
       have h2f : (1 : FractionRing (MvPolynomial ℕ ℚ)) +
         (1 - (1 - circuitVar 1) / 9 ^ (j + 1)) + 1 ≠ 0 := by
         have e : (1 : FractionRing (MvPolynomial ℕ ℚ)) +
@@ -264,11 +252,7 @@ private theorem second_front (bdry : ℕ → Option (FractionRing (MvPolynomial 
           ring
         rw [e]
         exact div_ne_zero hDf h9
-      have hDj1 : (3 : FractionRing (MvPolynomial ℕ ℚ)) * 9 ^ (j + 1) - 1 + circuitVar 1 ≠ 0 := by
-        have hns := front_nonsingular (j + 1)
-        intro hcon
-        apply hns
-        linear_combination -hcon
+      have hDj1 := front_denom_ne (j + 1)
       have h9D2' : (9 : FractionRing (MvPolynomial ℕ ℚ)) *
         (3 * 9 ^ (j + 1) - 1 + circuitVar 1) ^ 2 ≠ 0 :=
         mul_ne_zero (by norm_num) (pow_ne_zero 2 hDj1)
@@ -300,35 +284,8 @@ private theorem second_front (bdry : ℕ → Option (FractionRing (MvPolynomial 
       rw [h81]
       push_cast
       ring
-    · rw [circuitGrid_succ_right bdry ((j + 1) + 1) r ((j + 1) + 1) (by omega)]
-      have hfront := circuitGrid_front bdry (1 - circuitVar 1) h1front front_nonsingular
-        (j + 1) r (by omega)
-      obtain ⟨_, hR, hB⟩ := circuitGrid_eq_one bdry ((j + 1) + 1)
-      rw [circuitGrid_eq_one_fun bdry ((j + 1) + 1) r (((j + 1) + 1) + 1) le_rfl (by omega),
-        circuitGrid_eq_one_fun bdry ((j + 1) + 1) (r + 1) (((j + 1) + 1) + 1) le_rfl (by omega)]
-      simp only [circuitRightEdge, circuitLeftArm, circuitRightArm, circuitTopArm]
-      rw [hfront, hR r ((j + 1) + 1) le_rfl (by omega), hB r ((j + 1) + 1) le_rfl (by omega)]
-      have hd : circuitVar 1 + 3 * 9 ^ (j + 1) - 1 ≠ 0 := by
-        have hns := front_nonsingular (j + 1)
-        intro hcon
-        apply hns
-        linear_combination -hcon
-      exact (rightEdge_value _ _ (pow_ne_zero _ (by norm_num)) hd).trans (by ring)
-    · rw [circuitGrid_succ_base bdry ((j + 1) + 1) r ((j + 1) + 1)]
-      have hfront := circuitGrid_front bdry (1 - circuitVar 1) h1front front_nonsingular
-        (j + 1) (r + 1) (by omega)
-      obtain ⟨_, hR, hB⟩ := circuitGrid_eq_one bdry ((j + 1) + 1)
-      rw [circuitGrid_eq_one_fun bdry ((j + 1) + 1) (r + 2) (((j + 1) + 1) + 1) le_rfl (by omega),
-        circuitGrid_eq_one_fun bdry ((j + 1) + 1) (r + 1) (((j + 1) + 1) + 1) le_rfl (by omega)]
-      simp only [circuitBaseEdge, circuitLeftArm, circuitRightArm, circuitTopArm]
-      rw [hfront, hR (r + 1) ((j + 1) + 1) le_rfl (by omega),
-        hB (r + 1) ((j + 1) + 1) le_rfl (by omega)]
-      have hd : circuitVar 1 + 3 * 9 ^ (j + 1) - 1 ≠ 0 := by
-        have hns := front_nonsingular (j + 1)
-        intro hcon
-        apply hns
-        linear_combination -hcon
-      exact (rightEdge_value _ _ (pow_ne_zero _ (by norm_num)) hd).trans (by ring)
+    · exact (second_front_edges bdry h1front (j + 1) r hr).1
+    · exact (second_front_edges bdry h1front (j + 1) r hr).2
 
 private theorem sum_add_G (s : ℕ) (G : ℕ → ℚ) (p q : ℚ[X]) :
     (p + q).sum (fun i b => b * G (s + i)) =
@@ -378,6 +335,12 @@ public theorem circuitArrayM_row_two :
       AnnihilatesSeq ((X - C 1) * (X - C 9)) (fun s : ℕ => (9 : ℚ) ^ s - 1) ∧
       AnnihilatesSeq (X - C 9) (fun s : ℕ => (9 : ℚ) ^ s)
     := by
+  have hP19 : (((X - C 1) * (X - C 9) : ℚ[X])) = C 1 * X ^ 2 + C (-10) * X ^ 1 + monomial 0 9 := by
+    simp only [C_1, C_neg, C_ofNat, monomial_zero_left]
+    ring
+  have hP9 : ((X - C 9 : ℚ[X])) = C 1 * X ^ 1 + monomial 0 (-9) := by
+    simp only [C_1, C_neg, C_ofNat, monomial_zero_left]
+    ring
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro s hs
     obtain ⟨k, rfl⟩ : ∃ k, s = k + 2 := ⟨s - 2, by omega⟩
@@ -419,10 +382,7 @@ public theorem circuitArrayM_row_two :
     push_cast
     ring
   · intro s
-    have hP : (((X - C 1) * (X - C 9) : ℚ[X])) = C 1 * X ^ 2 + C (-10) * X ^ 1 + monomial 0 9 := by
-      simp only [C_1, C_neg, C_ofNat, monomial_zero_left]
-      ring
-    rw [hP]
+    rw [hP19]
     simp only [sum_add_G s (fun s : ℕ => 4 * (9 : ℚ) ^ s), C_mul_X_pow_eq_monomial,
       sum_monomial_G s (fun s : ℕ => 4 * (9 : ℚ) ^ s)]
     simp only [add_zero, pow_add]
@@ -439,28 +399,19 @@ public theorem circuitArrayM_row_two :
     push_cast
     ring
   · intro s
-    have hP : ((X - C 9 : ℚ[X])) = C 1 * X ^ 1 + monomial 0 (-9) := by
-      simp only [C_1, C_neg, C_ofNat, monomial_zero_left]
-      ring
-    rw [hP]
+    rw [hP9]
     simp only [sum_add_G s (fun s : ℕ => 4 * (9 : ℚ) ^ s), C_mul_X_pow_eq_monomial,
       sum_monomial_G s (fun s : ℕ => 4 * (9 : ℚ) ^ s)]
     simp only [add_zero, pow_succ]
     ring
   · intro s
-    have hP : (((X - C 1) * (X - C 9) : ℚ[X])) = C 1 * X ^ 2 + C (-10) * X ^ 1 + monomial 0 9 := by
-      simp only [C_1, C_neg, C_ofNat, monomial_zero_left]
-      ring
-    rw [hP]
+    rw [hP19]
     simp only [sum_add_G s (fun s : ℕ => (9 : ℚ) ^ s - 1), C_mul_X_pow_eq_monomial,
       sum_monomial_G s (fun s : ℕ => (9 : ℚ) ^ s - 1)]
     simp only [add_zero, pow_add]
     ring
   · intro s
-    have hP : ((X - C 9 : ℚ[X])) = C 1 * X ^ 1 + monomial 0 (-9) := by
-      simp only [C_1, C_neg, C_ofNat, monomial_zero_left]
-      ring
-    rw [hP]
+    rw [hP9]
     simp only [sum_add_G s (fun s : ℕ => (9 : ℚ) ^ s), C_mul_X_pow_eq_monomial,
       sum_monomial_G s (fun s : ℕ => (9 : ℚ) ^ s)]
     simp only [add_zero, pow_succ]

@@ -998,10 +998,7 @@ theorem infinite_of_mem_of_le {g : EncodedCFG T} {w : List T} (hw : w ∈ g.lang
   have hlen := congrArg List.length hij
   simp only [List.length_append, List.length_flatten, List.map_replicate, List.sum_replicate,
     smul_eq_mul] at hlen
-  have hpos : 0 < v.length + y.length := by
-    rcases Nat.eq_zero_or_pos (v.length + y.length) with h | h
-    · exact absurd (by simp_all [List.length_eq_zero_iff]) hvy
-    · exact h
+  have hpos : 0 < v.length + y.length := by simpa using List.length_pos_iff.2 hvy
   have : i * (v.length + y.length) = j * (v.length + y.length) := by
     rw [Nat.mul_add, Nat.mul_add]
     omega
@@ -1024,10 +1021,7 @@ theorem exists_mem_le_lt {g : EncodedCFG T} :
     · obtain ⟨u, v, x, y, z, rfl, hvy, hvxy, hpump⟩ := pumping_pumpBound g w hw hlen
       have h0 := hpump 0
       simp only [List.replicate_zero, List.flatten_nil, List.append_nil] at h0
-      have hpos : 0 < v.length + y.length := by
-        rcases Nat.eq_zero_or_pos (v.length + y.length) with h | h
-        · exact absurd (by simp_all [List.length_eq_zero_iff]) hvy
-        · exact h
+      have hpos : 0 < v.length + y.length := by simpa using List.length_pos_iff.2 hvy
       simp only [List.length_append] at hn hlen hlt hvxy
       exact ih (u ++ x ++ z).length (by simp only [List.length_append]; omega) (u ++ x ++ z) rfl
         h0 (by simp only [List.length_append]; omega)

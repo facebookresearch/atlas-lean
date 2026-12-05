@@ -5,6 +5,7 @@ Variants of the binomial coefficient and of Pascal's triangle: $b$-ary and digit
 - [$b$-nomial coefficients](b-nomial-coefficients/README.md)
 - [Base-$b$ digitwise binomial and multinomial coefficients](base-b-digitwise-binomial-and-multinomial-coeffi/README.md)
 - [Digital binomial theorem](digital-binomial-theorem/README.md)
+- [Finite checks for ascent words](finite-checks-for-ascent-words/README.md)
 - [Generalized hyperbolic Pascal triangle](generalized-hyperbolic-pascal-triangle/README.md)
 - [Quadrinomial coefficients](quadrinomial-coefficients/README.md)
 - [Rascal triangle](rascal-triangle/README.md)

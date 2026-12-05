@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/RepetendTable/InverseColumns.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d836edfe531fe399c84c652d3a65cdcc16481224f23adfbbc71e0a65164a3a64", "rationale": "Moved from WantedExt/NumberTheory/RepetendTableWanted.lean when its theorem_wanted repetend_column_eq_column_of_mul_modEq_one was proved: same name, statement and docstring, with narrower Mathlib imports, a module docstring and the proof. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/RepetendTableWanted.lean (restated in #987) that Formal-Math does not have yet (its backport is still owed). Also: Prove repetend_last_column_inv_eq with the long-division digit formula. Also: Move and prove repetend_digit_pow_mul_eq_of_mul_modEq_one here, preserving its name and statement. Clarify when the formula denotes a base digit in its docstring. Also: Restore the wanted statement formatting and distinguish digit-formula values from table entries in the module overview."}
+  ]
+}
