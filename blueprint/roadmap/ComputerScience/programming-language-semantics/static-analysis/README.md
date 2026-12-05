@@ -14,6 +14,8 @@
 - [The meet-over-all-paths solution versus the fixed-point solution](meet-over-all-paths-versus-the-fixed-point.md)
 - [Closure analysis (0-CFA) and the cubic algorithm](closure-analysis-0-cfa-and-the-cubic-algorithm.md)
 - [Charge for one work-list iteration](step-charge.md)
+- [Houdini inference of conjunctive loop invariants](houdini/README.md)
+- [Convergence of widening and narrowing](widening-and-narrowing/README.md)
 - [The result of reaching definitions analysis is the least solution](is-least-reaching-definitions.md)
 - [Nothing reaches the entry](reaching-definitions-entry.md)
 - [Gen and kill form of the constraints](constraint-eq-gen-union-diff-kill.md)
