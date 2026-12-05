@@ -71,8 +71,7 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 /-- The capped equal-revenue value `min H (1 / (1 - u))`. For a draw `u` uniform on `[0, 1)`,
 `1 / (1 - u)` has the uncapped equal-revenue law `F(p) = 1 - 1 / p` on `[1, ∞)` of Jin et al.,
 Example 4, and the value caps it at `H`: for `H ≥ 1` it lies in `[1, H]`, and for `H < 1` it equals
-`H` at every sampled `u`. (At `u = 1`, which is not sampled, Lean's `1 / 0 = 0` gives `min H 0`.)
--/
+`H` at every sampled `u`. At the unsampled endpoint `u = 1`, the value is `min H 0`. -/
 noncomputable def cappedEqualRevenueValue (H u : ℝ) : ℝ := min H (1 / (1 - u))
 
 theorem measurable_cappedEqualRevenueValue (H : ℝ) :
@@ -262,7 +261,9 @@ convention for their uncapped law; here the first price is the finite cap `H`. -
 noncomputable def cappedEqualRevenueOffers (H : ℝ) : Fin 2 → ℝ := ![H, 1]
 
 /-- **For a cap `H ≥ 1`, the discriminating offers earn `2 - 1 / H` in expectation**: offering
-`H` to bidder `0` and then `1` to bidder `1` (`sequentialPostedPrice` in index order). -/
+`H` to bidder `0` and then `1` to bidder `1` (`sequentialPostedPrice` in index order).
+In Example 4 of Jin, Lu, Tang and Xiao (§5), the first buyer is uncapped and the limiting
+offers `(∞, 1)` give the sequential benchmark `2`. Here the first offer is the finite cap `H`. -/
 theorem cappedEqualRevenue_offerRevenue {H : ℝ} (hH : 1 ≤ H) :
     sequentialPostedPriceRevenue (cappedEqualRevenueLaws H) 1 (cappedEqualRevenueOffers H) =
       2 - 1 / H := by
@@ -278,8 +279,8 @@ theorem cappedEqualRevenue_offerRevenue {H : ℝ} (hH : 1 ≤ H) :
   ring
 
 /-- For every real cap `H` and every real price `p`, the anonymous price `p` earns at most `1`.
-Jin et al. (§1, §2.2) define anonymous pricing at prices `p ≥ 0`; this bound also covers `p < 0`,
-where the receipt is `p` because bidder `1` (value `1`) always accepts. -/
+Jin, Lu, Tang and Xiao (§1 and §2.2) use nonnegative anonymous prices; this bound also covers
+`p < 0`. -/
 theorem cappedEqualRevenue_anonymousRevenue_le (H p : ℝ) :
     ∫ b, anonymousReceipt p b ∂Measure.pi (cappedEqualRevenueLaws H) ≤ 1 := by
   rw [expectedAnonymousRevenue_eq]
@@ -373,7 +374,9 @@ theorem cappedEqualRevenue_reserveRevenue_one {H : ℝ} (hH : 1 ≤ H) :
 
 /-- **Cross-multiplied gap.** For a cap `H ≥ 1`, the discriminating offers earn at least
 `2 - 1 / H` times the revenue of every anonymous price `p` and of every anonymous reserve `r ≥ 0`.
-The price ranges over every real `p`, which contains the source's domain `p ≥ 0`. -/
+Jin, Lu, Tang and Xiao (§1 and §2.2) use nonnegative prices and reserves. In their Example 4
+(§5), the uncapped equal-revenue buyer and a buyer worth `1` give `AR = AP = 1` and `SPM = 2`
+with the limiting offers `(∞, 1)`. Here `(H, 1)` are finite offers and `p` may be negative. -/
 theorem cappedEqualRevenue_gap {H : ℝ} (hH : 1 ≤ H) :
     (∀ p, (2 - 1 / H) * ∫ b, anonymousReceipt p b ∂Measure.pi (cappedEqualRevenueLaws H) ≤
       sequentialPostedPriceRevenue (cappedEqualRevenueLaws H) 1 (cappedEqualRevenueOffers H)) ∧
@@ -395,11 +398,13 @@ theorem cappedEqualRevenue_gap {H : ℝ} (hH : 1 ≤ H) :
 
 /-- **The instance.** For every cap `H ≥ 1`, both laws are regular, the discriminating offers
 (`sequentialPostedPrice` in index order) are DSIC and individually rational with expected
-revenue `2 - 1 / H`, and the greatest revenue over all anonymous prices (every real `p`, which
-contains the source's domain `p ≥ 0`) and the greatest revenue over all anonymous reserves `r ≥ 0`
-are each `1`. The statement gives these greatest values, not the maximizers;
-`cappedEqualRevenue_anonymousRevenue_one` and `cappedEqualRevenue_reserveRevenue_one` show that
-the price `1` and the reserve `1` attain them. -/
+revenue `2 - 1 / H`. The greatest revenue over all real anonymous prices and the greatest revenue
+over anonymous reserves `r ≥ 0` are each `1`. The statement gives the values, not the maximizers;
+`cappedEqualRevenue_anonymousRevenue_one` and `cappedEqualRevenue_reserveRevenue_one` identify
+price `1` and reserve `1` as witnesses. Jin, Lu, Tang and Xiao (§1 and §2.2) use nonnegative
+prices and reserves. Their Example 4 (§5) pairs an uncapped equal-revenue buyer with a buyer
+worth `1`, giving `AR = AP = 1` and `SPM = 2` with the limiting offers `(∞, 1)`. Here the offers
+`(H, 1)` are finite and the common-price bound includes negative prices. -/
 theorem cappedEqualRevenue_instance {H : ℝ} (hH : 1 ≤ H) :
     (∀ i, IsRegular (cappedEqualRevenueLaws H i)) ∧
     (sequentialPostedPrice 1 (cappedEqualRevenueOffers H)).IsDSIC ∧
