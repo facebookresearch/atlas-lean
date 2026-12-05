@@ -60,9 +60,9 @@ The mechanism is emitted as a bit string (`outCode`) with no record count. Given
 
 ## Algorithm
 
-1. Promise check (`checkT`): for every `θ, o`, read `g θ o, u θ o, g 0 o, u 0 o` and test
-   `g θ o - u θ o = g 0 o - u 0 o`. When every input denominator is positive, this decides
-   `IsGeneralizedWelfare` exactly (`checkT_ret`).
+1. Promise check (`checkT`): for every `θ, o`, compare the two raw differences formed from
+   `g θ o, u θ o, g 0 o, u 0 o`. When every input denominator is positive, these comparisons
+   decide `IsGeneralizedWelfare` exactly (`checkT_ret`).
 2. Rows (`chosenValueT`): copy the row `g θ ·` serially and scan it for the least-indexed
    maximizer; every comparison reads both entries serially from the copied row, and the chosen
    value is read out serially at the end.
@@ -73,8 +73,8 @@ The mechanism is emitted as a bit string (`outCode`) with no record count. Given
    transfer `g θ o - u θ o`, with `g θ o` taken from the copied row and `u θ o` read from `u`;
    under the promise this is `v o`.
 
-The arithmetic compares and subtracts by cross-multiplication, which is correct only for
-positive denominators. A raw table can hold a zero denominator: `1 / 0` has Lean value `0`, but
+With positive denominators, the raw arithmetic implements rational comparison and subtraction.
+This can fail for a zero denominator: `1 / 0` has Lean value `0`, but
 the comparison `1 / 0 ≤ 0 / 1` cross-multiplies to `1 ≤ 0` and fails. The correctness theorems
 below therefore assume `SInstance.WellFormed` (every input denominator is positive). The
 bit-string decoder of `SerialBits` rejects zero denominators.
@@ -100,11 +100,9 @@ bit-string decoder of `SerialBits` rejects zero denominators.
 * The economic equivalence `serialDecideT_eq_true_iff` needs nonnegative type weights, not
   weights summing to one. Reading `expectedValue` as an expectation needs the weights to sum to
   one as well.
-* `inputBits` is a structural size (`bitsQ` counts three fields and one separator), not the
-  length of a code. Only in the declared shape is it within a factor of eight of the code length
-  (`SerialBits.inputBits_le_length`, `SerialBits.length_le_inputBits`): extra empty rows raise it
-  without lengthening the code, and a larger declared dimension lengthens the header alone. The
-  bound in terms of the length of an actual encoding is `SerialBits.decideBitsT_time_le`.
+* In the declared shape, `S = inputBits` and the code length `|w|` satisfy `S ≤ |w| ≤ 8 S`
+  (`SerialBits.inputBits_le_length`, `SerialBits.length_le_inputBits`). Outside that shape either
+  inequality can fail. `SerialBits.decideBitsT_time_le` bounds decision time for every string.
 * This is a count of steps of explicit list programs under the charges above, not a step count
   of a Turing machine; no machine is constructed and no simulation overhead is proved.
 -/
@@ -344,7 +342,7 @@ theorem subQT_time_le (x y : BQ) (L : ℕ) (hx : lenQ x ≤ L) (hy : lenQ y ≤ 
   have := addQT_time_le x (negQ y) L hx (by rw [lenQ_negQ]; exact hy)
   simp only [subQT, TimeM.time_bind, TimeM.time_tick]; omega
 
-/-- Equality of binary rationals: two comparisons. -/
+/-- Compare raw encodings in both directions; with positive denominators this tests equality. -/
 def eqQT (x y : BQ) : TimeM ℕ Bool := do
   let a ← leQT x y
   let b ← leQT y x
@@ -584,7 +582,9 @@ def SInstance.toGInstance (I : SInstance) (n m : ℕ) : GInstance ℚ (n + 1) m 
 
 /-! ### The serial algorithm -/
 
-/-- Promise check at entry `(θ, o)`: `g θ o - u θ o = g 0 o - u 0 o`, with four serial reads. -/
+/-- Read four entries and compare the raw differences at `(θ, o)` and `(0, o)`. When all four
+entries have positive denominators, the result tests the rational equality
+`g θ o - u θ o = g 0 o - u 0 o`. -/
 def checkEntryT (I : SInstance) (θ o : ℕ) : TimeM ℕ Bool := do
   TimeM.tick 1
   let g ← read2T I.g θ o

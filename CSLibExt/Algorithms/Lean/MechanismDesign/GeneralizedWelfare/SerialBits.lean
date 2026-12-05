@@ -31,9 +31,9 @@ It validates its input:
 * `decodeT_time_le`: at most `|w| + 2` ticks on every string `w`.
 
 In the declared shape, the structural size `S = inputBits` and the code length `|w|` satisfy
-`S ≤ |w| ≤ 8 S` (`inputBits_le_length`, `length_le_inputBits`). Off the shape they are not
-comparable: empty table rows beyond the header's count add to `S` but emit no bits, and a larger
-declared dimension lengthens the header alone.
+`S ≤ |w| ≤ 8 S` (`inputBits_le_length`, `length_le_inputBits`). Outside the declared shape
+either inequality can fail: empty table rows add to `S` but emit no bits, and increasing a
+declared dimension alone lengthens the header. Neither inequality characterizes the shape.
 
 `decideBitsT` decodes and then runs `serialDecideT`, answering `false` on a string that is not
 a code. On every string `w` it answers `true` exactly when `w` is the code of well-formed data in
