@@ -28,4 +28,4 @@ $E \subseteq [0, 1]$. The history before round $t$ is $H_{t-1} = (X_1, Y_1, \dot
 - [Strategy](strategy.md)
 - [History of an interaction](history.md)
 - [Probability measure](../../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Lebesgue integral](../../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
+- [Lower Lebesgue integral](../../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
