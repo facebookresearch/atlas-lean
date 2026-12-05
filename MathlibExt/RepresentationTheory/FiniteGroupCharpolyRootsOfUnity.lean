@@ -14,18 +14,20 @@ public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 public import Mathlib.RingTheory.Localization.FractionRing
 
 /-!
-# Eigenvalues of representations of finite groups are roots of unity
+# Eigenvalues of matrices of finite order are roots of unity
 
 An eigenvalue of a matrix `M` with `M ^ n = 1` over a field is an `n`-th root of unity
 (`Matrix.pow_eq_one_of_isRoot_charpoly`). Over a domain in which `X ^ n - 1` has `n` roots counted
 with multiplicity, for `n > 0`, the characteristic polynomial of such a matrix is a product of
 `X - α` over `n`-th roots of unity `α`, again with multiplicity
-(`Matrix.exists_charpoly_eq_prod_of_pow_eq_one`). For a representation `ρ : H → GL₂(R)` of a finite
-group over a domain `R` in which `X ^ |H| - 1` has `|H|` roots counted with multiplicity,
-`det (1 - ρ(h) T) = (1 - α T)(1 - β T)` with `α`, `β` roots of unity of order dividing `|H|`
-(`Matrix.GeneralLinearGroup.charpolyRev_eq_prod_of_finite`), Deligne–Serre §8.6. Without that
-hypothesis on `R` the factorization can fail: a rational matrix of order three can have
-`det (1 - M T) = 1 + T + T²`, which does not factor over `ℚ`.
+(`Matrix.exists_charpoly_eq_prod_of_pow_eq_one`), Deligne–Serre §8.6. Without that hypothesis on
+the domain the factorization can fail: a rational matrix of order three can have characteristic
+polynomial `X² + X + 1`, which does not factor over `ℚ`.
+
+For a rank-two representation of a finite group, the factorization of `det (1 - ρ(h) T)`, its trace
+and determinant, and its membership in a finite family are
+`Matrix.exists_det_one_sub_mul_X_factor_of_finite_group` on `main`
+(module `MathlibExt.RepresentationTheory.FiniteGroupRankTwoRootsOfUnity`).
 -/
 
 @[expose] public section
@@ -38,7 +40,9 @@ namespace Matrix
 
 variable {R : Type*} [CommRing R] [IsDomain R]
 
--- An eigenvalue of a matrix of finite order `n` is an `n`-th root of unity.
+/-- **An eigenvalue of a matrix of finite order is a root of unity.** Let `F` be a field and `M` a
+square matrix over `F` with `M ^ n = 1`. Then every root `μ ∈ F` of its characteristic polynomial
+satisfies `μ ^ n = 1`; `n` need not be the exact order of `M`. -/
 theorem pow_eq_one_of_isRoot_charpoly {F : Type*} [Field F] {ι : Type*} [Fintype ι]
     [DecidableEq ι] {M : Matrix ι ι F} {n : ℕ} (hM : M ^ n = 1) {μ : F}
     (hμ : M.charpoly.IsRoot μ) : μ ^ n = 1 := by
@@ -65,8 +69,15 @@ theorem pow_eq_one_of_isRoot_charpoly {F : Type*} [Field F] {ι : Type*} [Fintyp
   have h1 : (μ ^ n - 1) • v = 0 := by rw [sub_smul, ← this, one_smul, sub_self]
   exact (smul_eq_zero.mp h1).resolve_left (sub_ne_zero.mpr hne)
 
--- The characteristic polynomial of a matrix of finite order `n` over a domain in which `X ^ n - 1`
--- has `n` roots is the product of `X - α` over `n`-th roots of unity `α`.
+/-- **The characteristic polynomial of a matrix of finite order splits over roots of unity.** Let
+`R` be a domain, `n > 0`, and suppose that `X ^ n - 1` has `n` roots in `R`, counted with
+multiplicity. If `M ^ n = 1`, then `charpoly M = ∏ (X - α)` over a multiset of `n`-th roots of
+unity `α ∈ R`, with multiplicity.
+
+Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
+7 (1974), 507–530, §8.6, p. 526, the eigenvalue step ("les valeurs propres de l'élément de Frobenius
+$F_{p,\rho}$ sont des racines de l'unité d'ordre ≤ A (puisque l'image de ρ est isomorphe à $G_l$,
+donc d'ordre ≤ A)"). -/
 theorem exists_charpoly_eq_prod_of_pow_eq_one {m : Type*} [Fintype m] [DecidableEq m]
     {M : Matrix m m R} {n : ℕ} (hn : 0 < n) (hM : M ^ n = 1)
     (hroots : (X ^ n - 1 : R[X]).roots.card = n) :
@@ -129,58 +140,5 @@ theorem exists_charpoly_eq_prod_of_pow_eq_one {m : Type*} [Fintype m] [Decidable
   obtain ⟨a, ha, hια⟩ := hrange _ hαF
   rw [← hι hια]
   exact ha
-
--- For a representation of a finite group `H` in `GL₂` of a domain in which `X ^ |H| - 1` has
--- `|H|` roots, every `ρ h` has trace `α + β` and determinant `α β` for `|H|`-th roots of unity
--- `α`, `β`: `det (1 - ρ(h) T) = (1 - α T)(1 - β T)`.
-theorem GeneralLinearGroup.exists_trace_det_eq_of_finite {H : Type*} [Group H] [Fintype H]
-    (ρ : H →* GL (Fin 2) R)
-    (hroots : (X ^ Fintype.card H - 1 : R[X]).roots.card = Fintype.card H) (h : H) :
-    ∃ α β : R, α ^ Fintype.card H = 1 ∧ β ^ Fintype.card H = 1 ∧
-      (ρ h : Matrix (Fin 2) (Fin 2) R).trace = α + β ∧
-      (ρ h : Matrix (Fin 2) (Fin 2) R).det = α * β := by
-  have hM : (ρ h : Matrix (Fin 2) (Fin 2) R) ^ Fintype.card H = 1 := by
-    rw [← Units.val_pow_eq_pow_val, ← map_pow, pow_card_eq_one, map_one, Units.val_one]
-  obtain ⟨s, hs, hchar⟩ := exists_charpoly_eq_prod_of_pow_eq_one Fintype.card_pos hM hroots
-  have hcard : Multiset.card s = 2 := by
-    have := congrArg natDegree hchar
-    rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin,
-      natDegree_multiset_prod_of_monic _ (fun f hf => by
-        obtain ⟨a, -, rfl⟩ := Multiset.mem_map.mp hf
-        exact monic_X_sub_C a)] at this
-    simpa using this.symm
-  obtain ⟨α, β, rfl⟩ := Multiset.card_eq_two.mp hcard
-  refine ⟨α, β, hs α (by simp), hs β (by simp), ?_, ?_⟩
-  · rw [Matrix.trace_eq_neg_charpoly_coeff, hchar]
-    simp only [Multiset.insert_eq_cons, Multiset.map_cons, Multiset.map_singleton,
-      Multiset.prod_cons, Multiset.prod_singleton, Fintype.card_fin]
-    simp [coeff_mul_X_sub_C]
-    ring
-  · rw [Matrix.det_eq_sign_charpoly_coeff, hchar]
-    simp
-
-/-- **Eigenvalues of a representation of a finite group are bounded roots of unity.** Let `H` be a
-finite group, `R` a domain in which `X ^ |H| - 1` has `|H|` roots counted with multiplicity, and
-`ρ : H → GL₂(R)` a homomorphism. Then for every `h ∈ H` there are `|H|`-th roots of unity
-`α, β ∈ R`, possibly equal, with
-$$\det(1 - \rho(h) T) = (1 - \alpha T)(1 - \beta T).$$
-The statement does not include the uniform consequence that, for every bound `A ≥ |H|`, these
-polynomials lie in a single finite family depending only on `R` and `A`; that consequence, with the
-trace and the determinant, is `Matrix.exists_det_one_sub_mul_X_factor_of_finite_group` on `main`
-(module `MathlibExt.RepresentationTheory.FiniteGroupRankTwoRootsOfUnity`).
-
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.6, p. 526, the eigenvalue step ("les valeurs propres de l'élément de Frobenius
-$F_{p,\rho}$ sont des racines de l'unité d'ordre ≤ A (puisque l'image de ρ est isomorphe à $G_l$,
-donc d'ordre ≤ A)"). -/
-theorem GeneralLinearGroup.charpolyRev_eq_prod_of_finite {H : Type*} [Group H] [Fintype H]
-    (ρ : H →* GL (Fin 2) R)
-    (hroots : (X ^ Fintype.card H - 1 : R[X]).roots.card = Fintype.card H) (h : H) :
-    ∃ α β : R, α ^ Fintype.card H = 1 ∧ β ^ Fintype.card H = 1 ∧
-      (ρ h : Matrix (Fin 2) (Fin 2) R).charpolyRev = (1 - C α * X) * (1 - C β * X) := by
-  obtain ⟨α, β, hα, hβ, htr, hdet⟩ := exists_trace_det_eq_of_finite ρ hroots h
-  refine ⟨α, β, hα, hβ, ?_⟩
-  rw [Matrix.charpolyRev_fin_two, htr, hdet, map_add, map_mul]
-  ring
 
 end Matrix
