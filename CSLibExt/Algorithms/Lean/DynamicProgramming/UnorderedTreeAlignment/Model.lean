@@ -56,47 +56,18 @@ abbrev Block (V : Type*) := Option (Option V × V)
 abbrev Code (n m : ℕ) := Σ k : Fin (n + m + 2),
   Shape k.val × (Fin (k.val + 1) → Block (Fin (n + 1)) × Block (Fin (m + 1)))
 
-private def visits {V : Type*} : Block V → List V
-  | none => []
-  | some (none, x) => [x]
-  | some (some y, x) => [y, x]
-
-private def isJoin {V : Type*} : Block V → Bool
-  | some (some _, _) => true
-  | _ => false
-
--- The first occupied column on a parent chain, ignoring gaps in just this coordinate.
-private def nearest {V : Type*} {k : ℕ} (p : Shape k) (f : Fin (k + 1) → Block V) :
-    ℕ → Option (Fin (k + 1)) → Option V
-  | 0, _ => none
-  | _ + 1, none => none
-  | fuel + 1, some i =>
-    match f i with
-    | some (_, x) => some x
-    | none => nearest p f fuel (parent? p i)
-
-private def above {V : Type*} {k : ℕ} (p : Shape k) (f : Fin (k + 1) → Block V)
-    (i : Fin (k + 1)) : Option V := nearest p f (k + 1) (parent? p i)
-
-private def links {n : ℕ} (t : Shape n) (r : Fin (n + 1)) (a : Option (Fin (n + 1))) :
-    Block (Fin (n + 1)) → Bool
-  | none => true
-  | some (mid, x) =>
-    let first := mid.getD x
-    (match a with
-     | none => first == r
-     | some u => parent? t first == some u) &&
-    (match mid with
-     | none => true
-     | some y => parent? t x == some y)
-
-private def projects {n k : ℕ} (whole : Bool) (t : Shape n) (p : Shape k)
-    (f : Fin (k + 1) → Block (Fin (n + 1))) : Bool :=
-  let rows := List.ofFn (id : Fin (k + 1) → Fin (k + 1))
-  let used := rows.flatMap fun i ↦ visits (f i)
-  decide used.Nodup &&
-    (!whole || (List.ofFn (id : Fin (n + 1) → Fin (n + 1))).all fun x ↦ used.contains x) &&
-    used.any fun r ↦ rows.all fun i ↦ links t r (above p f i) (f i)
+/-- The nearest occupied ancestor in one projection of the common tree. Start strictly above
+`i`, skip gap columns and stop after at most the number of vertices. -/
+def projectedParent? {V : Type*} {k : ℕ} (p : Shape k) (f : Fin (k + 1) → Block V)
+    (i : Fin (k + 1)) : Option V :=
+  let step (cursor : Option (Fin (k + 1))) (_ : ℕ) :=
+    match cursor with
+    | none => none
+    | some j => if (f j).isSome then some j else parent? p j
+  -- An occupied column is a fixed point. Each other step goes strictly towards the root.
+  match (List.range (k + 1)).foldl step (parent? p i) with
+  | none => none
+  | some j => (f j).map Prod.snd
 
 /-- Test both projections of the *same* common tree. Each has a single top vertex and no
 repeated vertex. Global projections must cover all vertices; local ones need only follow
@@ -106,15 +77,35 @@ def admissible {n m : ℕ} (whole : Bool) (t : Shape n) (u : Shape m) (c : Code 
   let p := c.2.1
   let l := fun i ↦ (c.2.2 i).1
   let r := fun i ↦ (c.2.2 i).2
-  projects whole t p l && projects whole u p r &&
-    (List.ofFn (id : Fin (c.1.val + 1) → Fin (c.1.val + 1))).all fun i ↦
-      ((l i).isSome || (r i).isSome) &&
-      (!(isJoin (l i) || isJoin (r i)) ||
-        ((l i).isSome && (r i).isSome && !(isJoin (l i) && isJoin (r i)) &&
-          (above p l i).isSome && (above p r i).isSome))
+  let rows := List.ofFn (id : Fin (c.1.val + 1) → Fin (c.1.val + 1))
+  let projects (d : ℕ) (tree : Shape d) (f : Fin (c.1.val + 1) → Block (Fin (d + 1))) : Bool :=
+    let used := rows.flatMap fun i ↦
+      match f i with
+      | none => []
+      | some (none, x) => [x]
+      | some (some y, x) => [y, x]
+    decide used.Nodup &&
+      (!whole || (List.ofFn (id : Fin (d + 1) → Fin (d + 1))).all fun x ↦ used.contains x) &&
+      used.any fun root ↦ rows.all fun i ↦
+        match f i with
+        | none => true
+        | some (mid, x) =>
+          let first := mid.getD x
+          (match projectedParent? p f i with
+           | none => first == root
+           | some y => parent? tree first == some y) &&
+          (match mid with
+           | none => true
+           | some y => parent? tree x == some y)
+  projects n t l && projects m u r && rows.all fun i ↦
+    let jl := ((l i).bind Prod.fst).isSome
+    let jr := ((r i).bind Prod.fst).isSome
+    ((l i).isSome || (r i).isSome) &&
+      (!(jl || jr) || ((l i).isSome && (r i).isSome && !(jl && jr) &&
+        (projectedParent? p l i).isSome && (projectedParent? p r i).isSome))
 
 /-- Arc similarity with separate gap arguments and a single nonpositive charge per join. -/
-structure Scoring (M S : Type*) [Zero S] [LE S] where
+structure Scoring (M : Type*) (S : Type*) [Zero S] [LE S] where
   /-- Compare incoming labels, allowing either coordinate to be absent. -/
   similarity : Option M → Option M → S
   /-- The same additive charge for a join on either side. -/
@@ -122,27 +113,27 @@ structure Scoring (M S : Type*) [Zero S] [LE S] where
   /-- A join adds no bonus beyond the comparison of the composed label. -/
   penalty_nonpos : penalty ≤ 0
 
-private def incoming {n : ℕ} {M : Type*} [Monoid M] (arc : Fin n → M)
-    (a : Option (Fin (n + 1))) (b : Block (Fin (n + 1))) : Option M := do
-  let _ ← a
-  let (mid, x) ← b
-  let edge : Fin (n + 1) → Option M := Fin.cases none (fun i ↦ some (arc i))
-  let last ← edge x
-  match mid with
-  | none => return last
-  | some y => return (← edge y) * last
-
 /-- Sum of arc comparisons. A projected root contributes no incoming arc. A two-arc block
 contributes the product in parent-to-child order and incurs the join penalty exactly once. -/
-def score {n m : ℕ} {M S : Type*} [Monoid M] [AddCommMonoid S] [LE S]
+def score {n m : ℕ} {M : Type*} {S : Type*} [Monoid M] [AddCommMonoid S] [LE S]
     (s : Scoring M S) (left : Fin n → M) (right : Fin m → M) (c : Code n m) : S :=
   let l := fun i ↦ (c.2.2 i).1
   let r := fun i ↦ (c.2.2 i).2
+  let incoming (d : ℕ) (arc : Fin d → M) (a : Option (Fin (d + 1)))
+      (b : Block (Fin (d + 1))) : Option M :=
+    let edge : Fin (d + 1) → Option M := Fin.cases none (fun i ↦ some (arc i))
+    match a, b with
+    | some _, some (none, x) => edge x
+    | some _, some (some y, x) =>
+      match edge y, edge x with
+      | some first, some last => some (first * last)
+      | _, _ => none
+    | _, _ => none
   ∑ i : Fin (c.1.val + 1),
-    let a := incoming left (above c.2.1 l i) (l i)
-    let b := incoming right (above c.2.1 r i) (r i)
+    let a := incoming n left (projectedParent? c.2.1 l i) (l i)
+    let b := incoming m right (projectedParent? c.2.1 r i) (r i)
     (if a.isSome || b.isSome then s.similarity a b else 0) +
-      (if isJoin (l i) || isJoin (r i) then s.penalty else 0)
+      (if ((l i).bind Prod.fst).isSome || ((r i).bind Prod.fst).isSome then s.penalty else 0)
 
 /-- All valid codes, obtained by filtering a finite type independent of the scoring rule. -/
 noncomputable def feasible {n m : ℕ} (whole : Bool) (t : Shape n) (u : Shape m) :
@@ -152,13 +143,14 @@ noncomputable def feasible {n m : ℕ} (whole : Bool) (t : Shape n) (u : Shape m
 
 /-- The maximum on a nonempty feasible set, without introducing a spurious zero in the
  global case when every feasible score is negative. -/
-noncomputable def optimum {n m : ℕ} {M S : Type*} [Monoid M] [AddCommMonoid S] [LinearOrder S]
+noncomputable def optimum {n m : ℕ} {M : Type*} {S : Type*}
+    [Monoid M] [AddCommMonoid S] [LinearOrder S]
     (whole : Bool) (t : Shape n) (u : Shape m) (s : Scoring M S) (l : Fin n → M) (r : Fin m → M)
     (h : (feasible whole t u).Nonempty) : S :=
   ((feasible whole t u).image (score s l r)).max' (h.image _)
 
 /-- The optimum is realized by a feasible common tree and dominates every feasible score. -/
-theorem optimum_spec {n m : ℕ} {M S : Type*} [Monoid M] [AddCommMonoid S] [LinearOrder S]
+theorem optimum_spec {n m : ℕ} {M : Type*} {S : Type*} [Monoid M] [AddCommMonoid S] [LinearOrder S]
     (whole : Bool) (t : Shape n) (u : Shape m) (s : Scoring M S) (l : Fin n → M) (r : Fin m → M)
     (h : (feasible whole t u).Nonempty) :
     (∃ c ∈ feasible whole t u, score s l r c = optimum whole t u s l r h) ∧
@@ -172,9 +164,12 @@ theorem optimum_spec {n m : ℕ} {M S : Type*} [Monoid M] [AddCommMonoid S] [Lin
 theorem feasible_local_nonempty {n m : ℕ} (t : Shape n) (u : Shape m) :
     (feasible false t u).Nonempty := by
   classical
-  let c : Code n m := ⟨⟨0, by omega⟩, fun i ↦ i.elim0, fun _ ↦ (some (none, 0), some (none, 0))⟩
-  refine ⟨c, ?_⟩
-  simp only [feasible, Finset.mem_filter, Finset.mem_univ, true_and]
-  simp [c, admissible, projects, List.ofFn_succ, visits, links, above, parent?, nearest, isJoin]
+  let root (d : ℕ) : Fin (d + 1) := ⟨0, Nat.zero_lt_succ d⟩
+  let c : Code n m := ⟨⟨0, Nat.zero_lt_succ _⟩, fun i ↦ i.elim0,
+    fun _ ↦ (some (none, root n), some (none, root m))⟩
+  -- There is just one row. Neither coverage test nor either input parent function is needed.
+  have hc : admissible false t u c = true := by
+    first | rfl | simp [c, root, admissible, projectedParent?, parent?, List.ofFn_succ]
+  exact ⟨c, by simpa only [feasible, Finset.mem_filter, Finset.mem_univ, true_and] using hc⟩
 
 end UnorderedTreeAlignment

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Algorithms.Lean.DynamicProgramming.UnorderedTreeAlignment.Model
+import Mathlib.Algebra.BigOperators.Fin
 
 /-! Concrete common trees, with two independent gap projections and non-unit scores. -/
 
@@ -63,6 +64,18 @@ example : admissible true path edge joined = true ∧ admissible true edge path 
   by decide
 example : score weights labels (fun _ ↦ 6) joined = 8 ∧
     score weights (fun _ ↦ 6) labels joinedMirror = 8 := by decide
+
+-- At the last row the two projections have different nearest occupied ancestors.
+example : projectedParent? gap.2.1 (fun i ↦ (gap.2.2 i).1) 2 = some 1 ∧
+    projectedParent? gap.2.1 (fun i ↦ (gap.2.2 i).2) 2 = some 0 := by decide
+
+-- The score type does not force the label universe to coincide with that of the finite
+-- vertices. The symbolic formula also tests the multiplication order without commutativity.
+example {M : Type 1} [Monoid M] (x y z : M) (s : Scoring M ℤ) :
+    score s (fun i ↦ if i = 0 then x else y) (fun _ ↦ z) joined =
+      s.similarity (some (x * y)) (some z) + s.penalty := by
+  dsimp only [score, joined]
+  rw [Fin.sum_univ_two] <;> exact zero_add (s.similarity (some (x * y)) (some z) + s.penalty)
 
 -- This cannot join on the fork: vertices 1 and 2 are siblings, not successive arc ends.
 example : admissible false fork edge joined = false := by decide
