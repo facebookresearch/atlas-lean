@@ -1,10 +1,21 @@
 # The circle dualizing local system has its positive one-dimensional shift
 
-For the topological circle T=R/Z, the adjoint action on its Lie algebra is trivial and its Lie algebra is the oriented real line. The compact-Lie comparison therefore gives D_BT≃Sigma sphere with trivial coherent T-action. For every X in Sp_U^BT this identifies p!(D_BT smash X) with Sigma X_hT. The shift is +1; BT is not a closed one-dimensional manifold. No boundedness or p-completeness restriction is introduced.
+For the topological circle $T=\mathbb R/\mathbb Z$, the adjoint Lie algebra is
+the oriented real line with trivial action. The compact Lie comparison
+therefore gives $D_{BT}\simeq\Sigma\mathbb S$ with trivial coherent $T$-action.
+For every coherent $T$-spectrum $X$, it identifies $p_!(D_{BT}\wedge X)$ with
+$\Sigma(X_{hT})$. The shift is $+1$, with no boundedness or prime-completion
+condition on $X$.
 
 ## Proof sketch
 
-Commutativity of T makes every conjugation map the identity on the Lie algebra. The standard orientation of R/Z identifies its representation sphere with the positive suspension of the unit. Apply the retained-action compact-Lie duality equivalence and then the derived orbit functor. NS Corollary I.4.3 uses this exact comparison to state the unrestricted suspended circle norm. The separate IV.3.4 cyclotomic comparison is not used to narrow this theorem.
+Commutativity of $T$ makes conjugation the identity, so the adjoint action is
+trivial already on the real tangent line at the identity. The positive
+coordinate on $\mathbb R$ gives the suspension convention. Apply the
+retained-action comparison and take the derived orbit of the smash with $X$;
+suspension commutes with that colimit. This is the source of the shift in
+the norm domain in Corollary I.4.3. The shift comes from the Lie algebra of
+$T$, not from regarding $BT$ as a one-dimensional manifold.
 
 ## Depends on
 
@@ -15,9 +26,12 @@ Commutativity of T makes every conjugation map the identity on the Lie algebra. 
 
 ## Expansion
 
-Keep the actual selected symmetric-spectrum localization, derived smash/function objects, and coherent group actions. A finite-group norm, an ordinary group action on a set, or a space-valued Borel construction does not provide the spectral comparison. No new Lean proof, native credit or selected-model equivalence is asserted. Supply the actual circle model, adjoint trivialization, orientation and coherent shift comparison. Eq owns the separate circle norm constructor and existing circle Tate article; this theorem supplies their dualizing-shift input.
+Identify the circle's adjoint sphere with the trivially acted-on positive
+suspension and transport the equivalence of local systems through the smash
+and homotopy-orbit constructions. This identifies the source of the norm;
+constructing the map to homotopy fixed points is a separate comparison.
 
 ## Sources
 
-- J. R. Klein, The dualizing spectrum of a topological group, Mathematische Annalen 319 (2001), 421–456 — [published source](https://doi.org/10.1007/s002080100147), Theorem10.1, specialization to the compact Lie group R/Z, pp448–449.
-- T. Nikolaus and P. Scholze, On topological cyclic homology, Acta Mathematica 221 (2018), 203–409 — [published source](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Corollary I.4.3 first assertion and proof, p29.
+- J. R. Klein, *The dualizing spectrum of a topological group*, Mathematische Annalen 319 (2001), 421–456 — [published source](https://doi.org/10.1007/s002080100147), Theorem 10.1 and proof, pp. 448–449, specialized to the topological circle.
+- T. Nikolaus and P. Scholze, *On topological cyclic homology*, Acta Mathematica 221 (2018), 203–409 — [published source](https://doi.org/10.4310/ACTA.2018.v221.n2.a1), Corollary I.4.3, first assertion and its proof, p. 238.
