@@ -96,7 +96,8 @@ densities, `(S + I + P)' ≤ b₀ K / 4 - min (a₀, a₁, a₂) (S + I + P)`, a
 `MathlibExt.Analysis.ODE.BarrierDissipation.eventually_le_of_deriv_le`. Stability: at a state
 with `S > 0` and `1 + k₁ P, 1 + k₂ P ≠ 0` the vector field is `C¹` with derivative the source's
 Jacobian matrix (`hasFDerivAt_fieldAt`, `contDiffAt_fieldAt`), so Lyapunov's indirect method
-`MathlibExt.Analysis.ODE.exists_solution_and_decay_of_contDiffAt` applies; at `E₁` the Jacobian
+`MathlibExt.Analysis.ODE.LinearizedStability.exists_solution_and_decay_of_contDiffAt` applies; at
+`E₁` the Jacobian
 matrix is upper triangular with diagonal `a₀ - b₀`, `e₀ S₁ - a₁`, `d₂ S₁ʳ - a₂`
 (`Matrix.IsUpperTriangular.isHurwitz_iff`), and in general the Routh–Hurwitz test is
 `Matrix.isHurwitz_iff_charpoly_coeff_fin_three`. The stability conclusions are
@@ -105,7 +106,10 @@ exponential attraction of the solutions starting near the equilibrium, together 
 existence of a solution from every state near it. At `E₀`: every neighbourhood of `E₀` contains a
 state `(0, 0, P)` with `P > 0`, where the `S` component of the field is not differentiable in `S`.
 
-Supporting public lemmas: `IsSolution.hasDerivAt_apply`, `hasFDerivAt_fieldAt`,
+Supporting public lemmas: `IsSolution.hasDerivAt_apply`, `IsSolution.deriv_sum_le` (for
+`d₂ ≤ d₀`, `d₃ ≤ d₁` and nonnegative initial densities,
+`(S + I + P)' ≤ b₀ K / 4 - min (a₀, a₁, a₂) (S + I + P)` along the solution),
+`max_rpow_eventuallyEq` (near a state with `S > 0`, `max (S, 0)ʳ = Sʳ`), `hasFDerivAt_fieldAt`,
 `contDiffAt_fieldAt` and `stable_of_isHurwitz` (an equilibrium with `S > 0`, `P ≥ 0` and a
 Hurwitz Jacobian matrix is locally exponentially stable, with solutions near it).
 
@@ -231,13 +235,13 @@ def IsSolution (z : ℝ → Fin 3 → ℝ) : Prop := ∀ t : ℝ, 0 ≤ t → Ha
 
 /-- **Jacobian matrix of the dual-fear SIP model at given fear levels.** At fear levels `k₁, k₂`
 and state `(S, I, P)`, the matrix `J` with entries
-`J₁₁ = b₀ (K - 2 S - I) / (K (1 + k₁ P)) - a₀ - r d₀ Sʳ⁻¹ P - e₀ I / (1 + k₂ P)`,
+`J₁₁ = b₀ (K - 2 S - I) / (K (1 + k₁ P)) - a₀ - r d₀ S^(r - 1) P - e₀ I / (1 + k₂ P)`,
 `J₁₂ = -b₀ S / (K (1 + k₁ P)) - e₀ S / (1 + k₂ P)`,
 `J₁₃ = k₁ b₀ S (S + I - K) / (K (1 + k₁ P)²) - d₀ Sʳ + k₂ e₀ S I / (1 + k₂ P)²`,
 `J₂₁ = e₀ I / (1 + k₂ P)`, `J₂₂ = e₀ S / (1 + k₂ P) - a₁ - d₁ P`,
-`J₂₃ = -k₂ e₀ S I / (1 + k₂ P)² - d₁ I`, `J₃₁ = r d₂ Sʳ⁻¹ P`, `J₃₂ = d₃ P` and
-`J₃₃ = -a₂ + d₂ Sʳ + d₃ I`, for all real `S, I, P`, with `Sʳ` and `Sʳ⁻¹` read as `0` for `S ≤ 0`
-and a quotient by `0` read as `0`.
+`J₂₃ = -k₂ e₀ S I / (1 + k₂ P)² - d₁ I`, `J₃₁ = r d₂ S^(r - 1) P`, `J₃₂ = d₃ P` and
+`J₃₃ = -a₂ + d₂ Sʳ + d₃ I`, for all real `S, I, P`, with `Sʳ` and `S^(r - 1)` read as `0` for
+`S ≤ 0` and a quotient by `0` read as `0`.
 
 The source's version: the Jacobian matrix of model (1) of Section 4.2, at the fear levels of the
 parameters and densities with `S > 0`.
@@ -257,7 +261,8 @@ noncomputable def jacobianAt (k₁ k₂ : ℝ) (x : Fin 3 → ℝ) : Matrix (Fin
 /-- **Jacobian matrix of the dual-fear SIP model.** `jacobianAt` at the fear levels `k₁, k₂` of
 the parameters.
 
-The source's version: the Jacobian matrix of model (1) of Section 4.2.
+The source's version: the Jacobian matrix of model (1) of Section 4.2, at densities with
+`S > 0`.
 
 Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772, Section 4.2. -/
 noncomputable def jacobian : (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ := p.jacobianAt p.k₁ p.k₂
@@ -555,7 +560,7 @@ The source's version: `E₁` is feasible for `b₀ > a₀` and locally asymptoti
 
 Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772, Section 4.1 (ii) and
 Theorem 4.1; the stability statement is obtained here from Lyapunov's indirect method
-(`MathlibExt.Analysis.ODE.exists_solution_and_decay_of_contDiffAt`). -/
+(`MathlibExt.Analysis.ODE.LinearizedStability.exists_solution_and_decay_of_contDiffAt`). -/
 theorem susceptibleOnly (hb : p.a₀ < p.b₀) :
     0 < p.K * (1 - p.a₀ / p.b₀) ∧ p.field ![p.K * (1 - p.a₀ / p.b₀), 0, 0] = 0 ∧
       (p.e₀ * p.K * (1 - p.a₀ / p.b₀) < p.a₁ → p.d₂ * (p.K - p.a₀ * p.K / p.b₀) ^ p.r < p.a₂ →

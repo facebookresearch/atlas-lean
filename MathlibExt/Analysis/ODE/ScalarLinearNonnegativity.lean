@@ -19,8 +19,8 @@ import Mathlib.Tactic.Push
 Let `d` satisfy `d' = g(t) d + h(t)` on `[0, ∞)`, with two-sided derivatives, a coefficient `g`
 continuous on `[0, ∞)`, and a forcing `h` that vanishes at every time where `d ≤ 0`. If
 `d(0) ≥ 0`, then `d` stays nonnegative. The forcing may have either sign where `d > 0`: in a
-population model, `h` can be a loss term such as `-c dʳ` (`0 < r < 1`), which is not of the
-form `g(t) d` with `g` bounded and can drive `d` to `0` in finite time, but not below `0`.
+population model, `h` can be a loss term such as `-c max (d, 0)ʳ` (`0 < r < 1`), which is not of
+the form `g(t) d` with `g` bounded and can drive `d` to `0` in finite time, but not below `0`.
 
 ## Main results
 
@@ -32,6 +32,12 @@ form `g(t) d` with `g` bounded and can drive `d` to `0` in finite time, but not 
 If `d(t) < 0`, let `τ` be the last time in `[0, t]` with `d(τ) ≥ 0`. Then `d(τ) = 0` and `d ≤ 0`
 on `[τ, t]`, where the forcing vanishes, so the uniqueness theorem
 `MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul` makes `d` vanish on `[τ, t]`, against `d(t) < 0`.
+
+`MathlibExt.Analysis.ODE.ScalarLinearPositivity.pos_of_hasDerivAt_eq_mul` proves strict positivity
+for `d' = g(t) d` without forcing, from `d(0) > 0`, with `g` continuous only where `d ≥ 0`. Neither
+result contains the other: that one allows a coefficient that is discontinuous where `d < 0` but
+no forcing, this one allows the forcing `h` but needs `g` continuous on all of `[0, ∞)` and gives
+only nonnegativity.
 -/
 
 @[expose] public section

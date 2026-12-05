@@ -66,9 +66,10 @@ hold, `F` being the vector field. Then there are a neighbourhood `U` of `E`, `ε
 collide at `E` and disappear as `k` crosses `k*`.
 
 The source's version: a saddle-node bifurcation occurs near the coexistence equilibrium `E₄` as
-`k₁` or `k₂` crosses a critical value at which `det J(E₄) = 0` and `tr J(E₄) < 0`; its proof
-invokes Sotomayor's theorem with the two nondegeneracy conditions, asserted there without
-verification, and without the simplicity of the zero eigenvalue.
+`k₁` or `k₂` crosses a critical value at which `det J(E₄) = 0` and `tr J(E₄) < 0`. Its proof
+invokes Sotomayor's theorem: for `k₁` it computes `w · ∂ₖF` and asserts that it is nonzero, it
+asserts the second-derivative condition without computing it, and it does not require the zero
+eigenvalue to be simple.
 
 Source: K. Antwi-Fordjour, S. P. Westmoreland and K. H. Bearden, "Dual fear phenomenon in an
 eco-epidemiological model with prey aggregation", Eur. Phys. J. Plus 139 (2024) 518,
