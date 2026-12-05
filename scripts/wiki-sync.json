@@ -165606,6 +165606,7 @@
 "WantedExt.Biology.Epidemiology.SISLogisticExtinctionTimeWanted.tendsto_extinctionTime_gumbel": "32356a7021e5126d",
 "WantedExt.Biology.Epidemiology.SISLogisticExtinctionTimeWanted.tendsto_mean_extinctionTime": "2f2d5640d9891050",
 "WantedExt.Biology.Epidemiology.ThresholdDelayEpidemicWanted.equilibrium_stability": "7264332d5a0bfcd3",
+"WantedExt.Biology.EqualDiffusionStabilityWanted.isHurwitz_sub_smul_diagonal_of_forall_eq": "0b98e0de652c8363",
 "WantedExt.Biology.GaltonWatsonImmigrationCoalescenceWanted.Individual": "55fec6f25618ed2e",
 "WantedExt.Biology.GaltonWatsonImmigrationCoalescenceWanted.IsFamilyPoissonMeasure": "ce2cabdba2cf7e3b",
 "WantedExt.Biology.GaltonWatsonImmigrationCoalescenceWanted.ancestors": "742bb1507fa2f12a",
