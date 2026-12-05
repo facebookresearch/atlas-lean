@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/SchreierStrongSparsePartitionCount.lean", "backport": "pending", "disposition": "diverged", "rationale": "Move the unchanged restricted-partition count and prove the strongly sparse strong Schreier correspondence from WantedExt/Combinatorics/Enumerative/SchreierTypeSetsWanted.lean, preserving both names, signatures and docstrings. Reuse Theorem 6, equation (4), and prove the coefficient identity by cancelling the allowed geometric factors, following Beanland and Chu, Journal of Integer Sequences 27 (2024), Article 24.4.4, Theorem 7, equation (6), p. 4, proof p. 9.", "published_sha256": "105d9ddb1b74bda3f03a543fb4b88ce28064bc2c28ee5fbcc9b6f68f67c2f58a"}
+  ]
+}
