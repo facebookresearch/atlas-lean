@@ -50,9 +50,9 @@ monotone `ξ` gives a fixation probability that increases with the initial state
 *Smooth dependence.* Along a differentiable family `t ↦ ξ t` of absorbing chains, the fixation
 probabilities are differentiable; their derivatives `D` vanish at `0` and `N` and solve
 `D i = ξ' i Φ'(ξ i) + ∑_j P(i, j) D j`, where `Φ` is the binomial expectation of the fixation
-probability, increasing when `ξ` is monotone. So raising (lowering) the success probabilities at
-some interior state, and nowhere lowering (raising) them, gives a positive (negative) derivative
-at every interior state.
+probability, increasing when `ξ t₀` is monotone. So, when `ξ t₀` is monotone, raising (lowering)
+the success probabilities at some interior state, and nowhere lowering (raising) them, gives a
+positive (negative) derivative at every interior state.
 
 ## Main results
 

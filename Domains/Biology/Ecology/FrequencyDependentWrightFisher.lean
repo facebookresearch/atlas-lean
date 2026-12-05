@@ -32,8 +32,9 @@ is the probability `p_N(i)` that strategy `A` fixes from `i` individuals.
 
 Under the standing assumption of strong selection for `A` (`StrongSelection`): there are
 `N₀ ≥ 2` and `0 < α ≤ γ < 1` with `α ≤ g_N(i) / f_N(i) ≤ γ` for all `N ≥ N₀` and `1 ≤ i ≤ N - 1`,
-the success probabilities lie between those of Wright–Fisher chains with constant fitness ratios
-`γ` and `α`, and Moran's bounds for binomial chains give the sandwich
+and for positive payoffs and `0 ≤ w ≤ 1`, at every `N ≥ N₀` the success probabilities lie between
+those of the Wright–Fisher chains whose second type has constant relative fitness `γ` and `α`,
+and Moran's bounds for binomial chains give the sandwich
 `(1 - ρ^i) / (1 - ρ^N) ≤ p_N(i) ≤ (1 - θ^i) / (1 - θ^N)`, `ρ = e^{-2(1-γ)}`,
 `θ = e^{-2(1-α)/α}`, between two fixation probabilities of the Moran process with constant
 fitness (`MathlibExt.Biology.PopulationGenetics.Moran.moranFixation`).
@@ -42,17 +43,28 @@ fitness (`MathlibExt.Biology.PopulationGenetics.Moran.moranFixation`).
 
 * `fitA`, `fitB`, `xi`, `fixationProb`: the model.
 * `StrongSelection`: the standing assumption.
-* `moranTypeBounds_frequencyDependentWrightFisher`: the standing assumption holds when `A`
-  strictly dominates and fails at `w = 0`; under it, the Moran-type sandwich, its large-population
-  consequences, strict monotonicity in the initial state, and the signs of the partial derivatives
-  in the payoffs and the selection parameter.
+* `moranTypeBounds_frequencyDependentWrightFisher`: for `N ≥ 2`, positive payoffs and
+  `0 ≤ w ≤ 1` the chain is absorbing; at `w = 0` the standing assumption fails; for positive
+  payoffs and `0 < w ≤ 1` strict dominance of `A` (`a > c`, `b > d`) gives it; and for positive
+  payoffs, `0 ≤ w ≤ 1` and the standing assumption: the Moran-type sandwich for `N ≥ N₀`, its
+  form as Moran fixation probabilities, its large-population consequences, strict monotonicity in
+  the initial state for `N ≥ N₀`, and, at points with `w < 1`, `c < a` and `d < b`, the signs of
+  the partial derivatives in the payoffs and the selection parameter for `N ≥ N₀`.
+
+Supporting results, for `N ≥ 2`, positive payoffs and `0 ≤ w ≤ 1` (and `w > 0` for the
+derivatives): `isAbsorbing`, `strictMono_xi` and `strictMono_fixationProb`, which needs no
+standing assumption; `fixationProb_mem_bounds`, the sandwich at a single `N` whose interior
+fitness ratios lie in `[α, γ]`; and `exists_hasDerivAt_fixationProb_a`, `_b`, `_c`, `_d`, the
+partial derivatives in the payoffs with their signs at every such point and every `N ≥ 2`
+(`N ≥ 3` for `a` and `d`), and `exists_hasDerivAt_fixationProb_w`, the partial derivative in `w`
+for `0 < w < 1`, positive when `g_N < f_N` at every interior state.
 
 ## References
 
 * T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, *Moran-type bounds for the fixation
   probability in a frequency-dependent Wright–Fisher model*, arXiv:1609.00838 (2016), Section 2
   (the model and Assumption 2.1), Lemma 3.3, Theorem 3.4 and Corollary 3.7; published in
-  J. Math. Biol. 76 (2018), 1–35 (Theorem 5, Lemma 4, Corollaries 8 and 9).
+  J. Math. Biol. 76 (2018), 1–35.
 * L. A. Imhof and M. A. Nowak, *Evolutionary game dynamics in a Wright–Fisher process*, J. Math.
   Biol. 52 (2006), 667–681 (the model).
 -/
@@ -881,9 +893,9 @@ Section 2 (the model, Assumption 2.1, and Assumption 1′ with the dominance rea
 `b > d`), Lemma 3.3 and Theorem 3.4 (the bounds), Corollary 3.7 (strict monotonicity in `i`, and
 the partial derivatives at the points of `w ∈ (0, 1)`, `a > c > 0`, `b > d > 0` where the standing
 assumption covers the given `N`) and Corollary 3.8 (the large-population consequences); published
-in J. Math. Biol. 76 (2018), 1–35, as Theorem 5, Lemma 4 and Corollaries 8 and 9. The proofs here
-use neither optional stopping nor a coupling: they compare sub- and superharmonic functions with
-the fixation probability (`MathlibExt.Probability.BinomialChain.one_sub_pow_div_le_fixationProb`,
+in J. Math. Biol. 76 (2018), 1–35. The proofs here use neither optional stopping nor a coupling:
+they compare sub- and superharmonic functions with the fixation probability
+(`MathlibExt.Probability.BinomialChain.one_sub_pow_div_le_fixationProb`,
 `MathlibExt.Probability.BinomialChain.fixationProb_le_one_sub_pow_div`) and differentiate the
 first-step equations (`MathlibExt.Probability.BinomialChain.exists_hasDerivAt_fixationProb_pos`,
 `MathlibExt.Probability.BinomialChain.exists_hasDerivAt_fixationProb_neg`). -/
