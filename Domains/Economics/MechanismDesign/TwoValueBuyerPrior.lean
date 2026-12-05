@@ -16,16 +16,16 @@ import Mathlib.Tactic.Ring
 /-!
 # The buyer with value 1 or 3 under every prior
 
-The buyer has value `1` with probability `1 - p` and value `3` with probability `p`, for
-`0 ≤ p ≤ 1`; the proofs only use `0 ≤ p`. Every individually rational, incentive-compatible
-menu with probabilities in `[0, 1]` and arbitrary real charges earns at most `max 1 (3 p)`.
-The posted price `1` attains the bound when `p ≤ 1 / 3` and the posted price `3` when
-`p ≥ 1 / 3`; at `p = 1 / 3` both do.
+The buyer has value `1` with weight `1 - p` and value `3` with weight `p`, where `p ≥ 0`.
+These weights form a prior when `p ≤ 1`. Every individually rational, incentive-compatible
+menu with both sale probabilities in `[0, 1]` and arbitrary real charges earns weighted
+charge at most `max 1 (3 p)`. Price `1` attains the bound for `p ≤ 1 / 3`; price `3`
+attains it for `p ≥ 1 / 3`. Both earn `1` at the tie; the rule chooses price `1`.
 
 ## Main results
 
-* `TwoValueBuyer.revenueAt_le_max`: the bound `max 1 (3 p)` for all IR, IC probability menus.
-* `TwoValueBuyer.thresholdMenu_optimal`: the threshold posted price attains it.
+* `TwoValueBuyer.revenueAt_le_max`: the bound over these menus for weights `(1 - p, p)`.
+* `TwoValueBuyer.thresholdMenu_optimal`: the threshold menu attains this bound for `p ≥ 0`.
 -/
 
 @[expose] public section
@@ -34,8 +34,9 @@ namespace MathlibExt.Economics.TwoValueBuyer
 
 open MathlibExt.Economics.Screening
 
-/-- The low participation and high incentive constraints bound the weighted charge by
-`(1 - 3 p) q_L + 3 p q_H`. -/
+/-- For values `1` and `3`, weights `(1 - p, p)` with `p ≥ 0`, and an IR, IC menu, the weighted
+charge is at most `(1 - 3 p) q_L + 3 p q_H`. Of the IR and IC inequalities, the proof uses only
+low IR and high-to-low IC. It does not require probability bounds on the quantities. -/
 theorem revenueAt_le_linear (p : ℝ) (hp0 : 0 ≤ p) (m : Menu)
     (hir : IndividuallyRational 1 3 m) (hic : IncentiveCompatible 1 3 m) :
     revenueAt (1 - p) p m ≤ (1 - 3 * p) * m.qL + 3 * p * m.qH := by
@@ -47,8 +48,9 @@ theorem revenueAt_le_linear (p : ℝ) (hp0 : 0 ≤ p) (m : Menu)
   simp only [revenueAt]
   nlinarith
 
-/-- With weights `(1 - p, p)` and `p ≥ 0`, every feasible IR and IC menu has weighted charge
-at most `max 1 (3 p)`. For `p ≤ 1` the weights are probabilities. -/
+/-- For values `1` and `3` and weights `(1 - p, p)` with `p ≥ 0`, every individually rational,
+incentive-compatible menu with both sale probabilities in `[0, 1]` and arbitrary real charges
+has weighted charge at most `max 1 (3 p)`. For `p ≤ 1` this is an expected revenue bound. -/
 theorem revenueAt_le_max (p : ℝ) (hp0 : 0 ≤ p) (m : Menu) (hm : ProbabilityMenu m)
     (hir : IndividuallyRational 1 3 m) (hic : IncentiveCompatible 1 3 m) :
     revenueAt (1 - p) p m ≤ max 1 (3 * p) := by
@@ -62,13 +64,14 @@ theorem revenueAt_le_max (p : ℝ) (hp0 : 0 ≤ p) (m : Menu) (hm : ProbabilityM
   · have hL : (1 - 3 * p) * m.qL ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (by linarith) hqL0
     exact (by linarith : revenueAt (1 - p) p m ≤ 3 * p).trans (le_max_right _ _)
 
-/-- The posted price `1` below the threshold `1 / 3`, the posted price `3` above it. -/
+/-- Post price `1` for `p ≤ 1 / 3` and price `3` otherwise. Both earn `1` at `p = 1 / 3`. -/
 noncomputable def thresholdMenu (p : ℝ) : Menu :=
   if p ≤ 1 / 3 then postedOne else postedThree
 
-/-- **Threshold optimality.** For every `p ≥ 0` the threshold price is feasible, IR and IC,
-and maximizes the weighted charge at `max 1 (3 p)`. For `p ≤ 1` this is optimal expected
-revenue. -/
+/-- For values `1` and `3` and weights `(1 - p, p)` with `p ≥ 0`, the threshold menu is IR and IC,
+has both sale probabilities in `[0, 1]`, and attains `max 1 (3 p)`. No IR, IC menu with both sale
+probabilities in `[0, 1]` and arbitrary real charges has a larger weighted charge. For `p ≤ 1`
+this maximizes expected revenue. -/
 theorem thresholdMenu_optimal (p : ℝ) (hp0 : 0 ≤ p) :
     ProbabilityMenu (thresholdMenu p) ∧ IndividuallyRational 1 3 (thresholdMenu p) ∧
       IncentiveCompatible 1 3 (thresholdMenu p) ∧
