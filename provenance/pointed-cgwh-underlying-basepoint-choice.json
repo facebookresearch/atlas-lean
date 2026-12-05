@@ -1,0 +1,20 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHUnderlyingBasepointChoice.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHUnderlyingBasepointChoiceClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19564",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593",
+    "https://github.com/facebookresearch/atlas-lean/pull/19505"
+  ],
+  "public_sources": [
+    "M. Hovey, Model Categories, Lemma 1.3.10.",
+    "G. M. Kelly, Basic Concepts of Enriched Category Theory, Section 1.3."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. Compares the two underlying free pointed space adjunctions through the native enriched comparison.",
+  "proof_scope": "For pointed CGWH spaces: the Hom bijections of the actual and iterated/horn underlying free pointed space adjunctions with values in X ⟶ R'Y; their agreement at arbitrary localized objects on points carried by the enriched comparison and by its exact inverse, and on every morphism through the underlying enriched comparison; identity components of the left functor square; agreement of the units and the counit points through the comparison. No enriched adjunction is asserted.",
+  "validation": "One production module and one importing client pass focused Lean 4.36 kernel checks under one thread, 8GiB and 200k heartbeats with the repository leanOptions, on #19564 with the hom-transport, localized-transport and underlying-adjunction patches. Thirteen declaration axiom readbacks use standard axioms only. No whole local build or independent local review."
+}
