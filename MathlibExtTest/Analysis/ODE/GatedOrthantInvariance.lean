@@ -52,8 +52,9 @@ private theorem coupled_deficit (t : ℝ) (x : Plane) (i : Fin 2) (hi : x i ≤ 
   have hs : ‖signedOutput‖ ≤ 7 := by
     apply (pi_norm_le_iff_of_nonneg (by norm_num : (0 : ℝ) ≤ 7)).2
     intro j; fin_cases j <;> norm_num [signedOutput, Real.norm_eq_abs]
-  have he := neg_gatedField_le (U := fun _ => signedOutput) (drift_lipschitz t) LipschitzWith.id
-    (fun y hy j _ => drift_inward t y hy j) (fun _ _ _ hj => hj) x i hi
+  have he := neg_gatedField_le_of_inward_of_face_zero (U := fun _ => signedOutput)
+    (drift_lipschitz t) LipschitzWith.id (fun y hy j _ => drift_inward t y hy j)
+    (fun _ _ _ hj => hj) x i hi
   exact he.trans (mul_le_mul_of_nonneg_right (by simp; linarith) (norm_nonneg _))
 
 -- The second coordinate drives the first; the explicit forcing is not Lipschitz in time at zero.
@@ -63,7 +64,7 @@ private theorem coupled_forward {a : ℝ} {x : ℝ → Plane}
       (Ici a) t) (h₀ : x a 0 = 0) (h₁ : 0 ≤ x a 1) :
     ∀ t ∈ Ici a, a ≤ t → ∀ i, 0 ≤ x t i := by
   have initial : ∀ i, 0 ≤ x a i := by intro i; fin_cases i <;> simp_all
-  have forward := gatedField_preserves_nonnegative_of_tendsto ordConnected_Ici
+  have forward := gatedField_preserves_nonnegative_of_inward_of_tendsto ordConnected_Ici
     (fun _ _ _ _ _ => ⟨1, fun t _ => drift_lipschitz t⟩)
     (fun t _ y hy i _ => drift_inward t y hy i) LipschitzWith.id (LipschitzWith.const signedOutput)
     (fun y i => by
@@ -82,7 +83,7 @@ private theorem scalar_forward {a : ℝ} {x : ℝ → Scalar}
     have vel : gatedField (fun _ _ => 0) id (fun _ _ => -7) t (x t) = (fun i => x t i * (-7)) := by
       funext i; simp [gatedField]
     rw [vel]; exact hx t ht
-  exact gatedField_preserves_nonnegative ordConnected_Ici
+  exact gatedField_preserves_nonnegative_of_inward_of_face_zero ordConnected_Ici
     (fun _ _ _ _ _ => ⟨0, fun _ _ => LipschitzWith.const 0⟩) (fun _ _ _ _ _ _ => le_rfl)
     LipschitzWith.id (LipschitzWith.const _) (fun _ _ _ hi => hi) eqn (mem_Ici.mpr le_rfl) h₀
 
@@ -103,7 +104,7 @@ private theorem zero_dimension (a b : ℝ) (hab : a ≤ b) : ∀ i : Fin 0, 0 �
   have hd (t : ℝ) (_ : t ∈ Icc a b) : HasDerivWithinAt x
       (gatedField (fun _ _ => 0) id id t (x t)) (Icc a b) t :=
     hasDerivWithinAt_pi.mpr fun i => Fin.elim0 i
-  have forward := gatedField_preserves_nonnegative ordConnected_Icc
+  have forward := gatedField_preserves_nonnegative_of_inward_of_face_zero ordConnected_Icc
     (fun _ _ _ _ _ => ⟨0, fun _ _ => LipschitzWith.const 0⟩) (fun _ _ _ _ i => Fin.elim0 i)
     LipschitzWith.id LipschitzWith.id (fun _ _ _ hi => hi) hd (left_mem_Icc.mpr hab)
     (fun i => Fin.elim0 i)
@@ -134,7 +135,7 @@ private theorem reciprocal_trajectory : ∀ t ∈ Iio (1 : ℝ), 0 ≤ t → ∀
     convert h using 1
     · rfl
     · simp [gatedField, x, pow_two, one_div]
-  have forward := gatedField_preserves_nonnegative ordConnected_Iio
+  have forward := gatedField_preserves_nonnegative_of_inward_of_face_zero ordConnected_Iio
     (fun _ _ _ _ _ => ⟨0, fun _ _ => LipschitzWith.const 0⟩) (fun _ _ _ _ _ _ => le_rfl)
     LipschitzWith.id LipschitzWith.id (fun _ _ _ hi => hi) hd (show (0 : ℝ) ∈ Iio 1 by norm_num)
     (by intro i; norm_num [x])
