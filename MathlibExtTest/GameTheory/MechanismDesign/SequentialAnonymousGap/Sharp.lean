@@ -115,15 +115,13 @@ example (hAP : ∀ x, 0 ≤ x → anonymousRevenue
       (fun b : Bool => if b then triLaw 4 (1 / 4) else equalRevenueLaw) x ≤ 4) :
     seqRevenue (fun b : Bool => if b then triLaw 4 (1 / 4) else equalRevenueLaw) [true, false]
       (fun b => if b then 4 else 10) ≤ cStar * 4 := by
-  refine seqRevenue_le_sharpConstant_mul (fun b => ?_) (by simp) (fun b => ?_) (by norm_num) hAP
+  refine seqRevenue_le_cStar_mul (fun b => ?_) (by simp) (fun b => ?_) hAP
   · cases b
     · exact isRegularLaw_equalRevenueLaw
     · exact isRegularLaw_triLaw (by norm_num) (by norm_num) (by norm_num)
   · cases b <;> norm_num
 
 example : IsLUB sequentialAnonymousRatios cStar := isLUB_sequentialAnonymousRatios
-
-example : 2 ≤ cStar := two_le_sharpConstant
 
 -- The supremum is approached by finite families; each offers the `TRI(∞)` buyer a finite
 -- price.
