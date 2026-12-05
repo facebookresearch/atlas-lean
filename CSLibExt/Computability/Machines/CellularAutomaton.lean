@@ -41,9 +41,9 @@ abbrev CellularAutomaton.Configuration (d : ℕ) (S : Type*) := (Fin d → ℤ) 
 
 open CellularAutomaton
 
-/-- A `d`-dimensional cellular automaton: a finite set `S` of states (a type
-with a `Finite` instance), a neighbourhood vector of `n` distinct offsets in
-`ℤ^d`, and a local rule `f : S^n → S`. Algorithms receive `S`, `N` and `f`. -/
+/-- A `d`-dimensional cellular automaton: a finite set `S` of states, a
+neighbourhood vector `N = (x₁, …, xₙ)` of `n` distinct elements of `ℤ^d`, and a
+local rule `f : S^n → S`. Algorithms receive `S`, `N` and `f`. -/
 structure CellularAutomaton (d : ℕ) (S : Type*) [Finite S] where
   /-- The number `n` of neighbours. -/
   n : ℕ
