@@ -14,6 +14,7 @@ public import MathlibExt.GameTheory.PrincessRosesHelper
 public import MathlibExt.GameTheory.PrincessRosesHelperValueOne
 public import MathlibExt.GameTheory.PrincessRosesHelperValueTwo
 public import MathlibExt.GameTheory.PrincessRosesHelperValueThree
+public import MathlibExt.GameTheory.PrincessRosesHelperValueFour
 public import MathlibExt.GameTheory.SpragueGrundyZero
 public import WantedExt.Combinatorics.SlowANimWanted
 public import Mathlib.Algebra.Ring.Parity
@@ -133,42 +134,6 @@ public theorem princessRosesHelperMoves_small :
 
 The regions of `[x, y, z]` with `x ≤ y ≤ z` are `U = {z < x + y, y ≤ 2x + 1}`,
 `R = {z < x + y, y > 2x + 1}`, `L = {z ≥ x + y, y ≤ 2x}` and `D = {z ≥ x + y, y > 2x}`. -/
-
-/-- **P&R Helper positions of Sprague–Grundy value 4 on region U.** For natural numbers
-$x \le y \le z$ with $z < x + y$ and $y \le 2x + 1$ (the region $U$), write $s = y + z - x$. The
-P&R Helper game started at $[x, y, z]$ is equivalent to the Nim heap of size $4$ (that is, has
-Sprague–Grundy value $4$) if and only if one of the following holds:
-(a) $(x, y, z)$ is one of $(2, 3, 3)$, $(5, 6, 7)$, $(4, 4, 5)$, $(7, 8, 8)$;
-(b) $y = x$, $z = x + 1$, $x \equiv 2 \pmod 4$ and $x \notin \{2, 6\}$;
-(c) $y = x + 1$, $z = x + 1$, $x \equiv 1 \pmod 4$ and $x \notin \{1, 5\}$;
-(d) $y = x + 1$, $z = x + 2$, $x \equiv 3 \pmod 4$ and $x \notin \{3, 7\}$;
-(e) $y = x + 1$, $z = x + 5$ and $x \equiv 1 \pmod 8$;
-(f) $s \equiv 0 \pmod 4$, $x$, $y$, $z$ are not all even, $z > x + 2$, and none of the
-following holds: $(x, y, z) = (5, 5, 8)$; $z > x + 4$, $s \equiv 4 \pmod 8$ and $y = x$;
-$z > x + 5$, $s \equiv 0 \pmod 8$ and $y = x$; $y = x + 1$, $z = x + 3$, $x \equiv 0 \pmod 4$
-and $x \notin \{0, 4, 8\}$; $y = x + 2$, $z = x + 3$, $x \equiv 3 \pmod 4$ and
-$x \notin \{3, 7\}$; $y = x + 1$, $z = x + 5$ and $x \equiv 2 \pmod 8$; $y = x + 2$,
-$z = x + 5$ and $x \equiv 1 \pmod 8$; $y = x + 1$, $z = x + 6$ and $x \equiv 1 \pmod 8$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Theorem 13 (`integers-2026-G4-thm-13`), value `4` on `U`. -/
-public theorem_wanted princessRosesHelper_equiv_nimHeap_four_iff_of_mem_U (x y z : ℕ)
-    (hxy : x ≤ y) (hyz : y ≤ z) (hU : z < x + y ∧ y ≤ 2 * x + 1) :
-    Equiv (princessRosesHelper (x, y, z)) (nimHeap 4) ↔
-      (x, y, z) ∈ [(2, 3, 3), (5, 6, 7), (4, 4, 5), (7, 8, 8)] ∨
-        (y = x ∧ z = x + 1 ∧ x % 4 = 2 ∧ x ≠ 2 ∧ x ≠ 6) ∨
-        (y = x + 1 ∧ z = x + 1 ∧ x % 4 = 1 ∧ x ≠ 1 ∧ x ≠ 5) ∨
-        (y = x + 1 ∧ z = x + 2 ∧ x % 4 = 3 ∧ x ≠ 3 ∧ x ≠ 7) ∨
-        (y = x + 1 ∧ z = x + 5 ∧ x % 8 = 1) ∨
-        ((y + z - x) % 4 = 0 ∧ ¬ (Even x ∧ Even y ∧ Even z) ∧ x + 2 < z ∧
-          ¬ ((x, y, z) = (5, 5, 8) ∨
-            (x + 4 < z ∧ (y + z - x) % 8 = 4 ∧ x = y) ∨
-            (x + 5 < z ∧ (y + z - x) % 8 = 0 ∧ x = y) ∨
-            (y = x + 1 ∧ z = x + 3 ∧ x % 4 = 0 ∧ x ≠ 0 ∧ x ≠ 4 ∧ x ≠ 8) ∨
-            (y = x + 2 ∧ z = x + 3 ∧ x % 4 = 3 ∧ x ≠ 3 ∧ x ≠ 7) ∨
-            (y = x + 1 ∧ z = x + 5 ∧ x % 8 = 2) ∨
-            (y = x + 2 ∧ z = x + 5 ∧ x % 8 = 1) ∨
-            (y = x + 1 ∧ z = x + 6 ∧ x % 8 = 1)))
 
 /-- **Sprague–Grundy value $5$ of P&R Helper on region $U$.** Let $x \le y \le z$ be natural
 numbers with $z < x + y$ and $y \le 2x + 1$ (the region $U$). The P&R Helper position $[x, y, z]$
