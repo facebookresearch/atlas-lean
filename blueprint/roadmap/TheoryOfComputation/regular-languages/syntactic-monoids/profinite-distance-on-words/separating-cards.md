@@ -8,7 +8,7 @@ finite alphabet.
 
 ## Remarks
 
-Pin introduces these sizes, through the definition of `r`, in Section X.2.1 under the assumption "Let A be a finite alphabet." Here `A` may be any alphabet; on a finite alphabet the set is the set of sizes in Pin's definition of `r`.
+Pin introduces these sizes, through the definition of `r`, in Section X.2.1 under the assumption "Let A be a finite alphabet." Here `A` may be any alphabet; on a finite alphabet these are exactly the finite cardinalities in Pin's definition of `r`.
 
 ## Sources
 
