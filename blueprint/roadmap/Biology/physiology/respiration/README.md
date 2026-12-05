@@ -7,6 +7,9 @@ alveolar oxygen from inspired oxygen, alveolar carbon dioxide and the respirator
 saturation curve, the oxygen content of blood and the Bohr shift complete the picture of oxygen transport; dissolved
 oxygen follows [Henry's law](../../../Chemistry/solutions-and-aqueous-equilibria/henry-s-law/README.md).
 
+- [Minute Ventilation](minute-ventilation.md)
+- [Dead Space Ventilation](dead-space-ventilation.md)
+- [Alveolar Ventilation](alveolar-ventilation.md)
 - [Minute ventilation and alveolar ventilation](minute-and-alveolar-ventilation.md)
 - [Alveolar carbon dioxide is inversely proportional to alveolar ventilation](alveolar-ventilation-equation.md)
 - [Alveolar gas equation](alveolar-gas-equation.md)
