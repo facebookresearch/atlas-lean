@@ -36,10 +36,10 @@ earns `3 / 4`; this compares two posted prices only.
 
 * `TwoValueBuyer.charge_sum_le`: `t_L + t_H ≤ 3 q_H - q_L` from low participation and high
   incentive compatibility.
-* `TwoValueBuyer.revenue_le`: every individually rational, incentive-compatible menu with
-  probabilities in `[0, 1]` earns at most `3 / 2`.
-* `TwoValueBuyer.postedThree_optimal`: the price-`3` menu is individually rational, incentive
-  compatible and earns `3 / 2`, the maximum.
+* `TwoValueBuyer.revenue_le`: with equally likely values `1` and `3`, every individually rational,
+  incentive-compatible probability menu earns at most `3 / 2`.
+* `TwoValueBuyer.postedThree_optimal`: for those equally likely values, price `3` is individually
+  rational and incentive compatible and attains the bound.
 * `TwoValueBuyer.fullExtraction_individuallyRational`,
   `TwoValueBuyer.fullExtraction_not_incentiveCompatible`: charging each type its value is
   rational for both types but manipulable.
@@ -70,8 +70,8 @@ def revenueAt (pL pH : ℝ) (m : Menu) : ℝ :=
 noncomputable def revenue (m : Menu) : ℝ :=
   revenueAt (1 / 2) (1 / 2) m
 
-/-- **First inequality.** The low type's participation constraint and the high type's incentive
-constraint give `t_L + t_H ≤ 3 q_H - q_L`, for arbitrary real quantities and charges. -/
+/-- For values `1` and `3`, low participation and high-to-low incentive compatibility imply
+`t_L + t_H ≤ 3 q_H - q_L` for arbitrary real quantities and charges. No prior is needed. -/
 theorem charge_sum_le (m : Menu) (hir : 0 ≤ utility 1 m.qL m.tL)
     (hic : utility 3 m.qL m.tL ≤ utility 3 m.qH m.tH) : m.tL + m.tH ≤ 3 * m.qH - m.qL := by
   simp only [utility] at hir hic
@@ -82,9 +82,9 @@ theorem three_mul_sub_le (m : Menu) (hqL : 0 ≤ m.qL) (hqH : m.qH ≤ 1) :
     3 * m.qH - m.qL ≤ 3 := by
   linarith
 
-/-- **Revenue bound.** Every individually rational, incentive-compatible menu with
-probabilities in `[0, 1]` and arbitrary real charges earns at most `3 / 2`; only the low
-participation and high incentive constraints are used. -/
+/-- With values `1` and `3` each having probability `1/2`, every individually rational,
+incentive-compatible menu with sale probabilities in `[0, 1]` and arbitrary real charges earns
+at most `3/2`. Only low participation and high-to-low incentive compatibility are used. -/
 theorem revenue_le (m : Menu) (hm : ProbabilityMenu m) (hir : IndividuallyRational 1 3 m)
     (hic : IncentiveCompatible 1 3 m) : revenue m ≤ 3 / 2 := by
   have h1 := charge_sum_le m hir.1 hic.1
@@ -124,14 +124,14 @@ theorem postedThree_incentiveCompatible : IncentiveCompatible 1 3 postedThree :=
   obtain ⟨h1, h2, h3, h4⟩ := postedThree_utilities
   refine ⟨?_, ?_⟩ <;> linarith
 
-/-- The posted price `3` earns `3 / 2`. -/
+/-- With values `1` and `3` each having probability `1/2`, posting price `3` earns `3/2`. -/
 theorem postedThree_revenue : revenue postedThree = 3 / 2 := by
   simp only [revenue, revenueAt, postedThree]
   norm_num
 
-/-- **The posted price `3` is optimal**: it is individually rational and incentive compatible,
-and no individually rational, incentive-compatible menu with probabilities in `[0, 1]` and
-arbitrary real charges earns more. -/
+/-- With equally likely values `1` and `3`, posting price `3` is individually rational and
+incentive compatible. No individually rational, incentive-compatible menu with sale probabilities
+in `[0, 1]` and arbitrary real charges earns more. -/
 theorem postedThree_optimal :
     IndividuallyRational 1 3 postedThree ∧ IncentiveCompatible 1 3 postedThree ∧
       ∀ m : Menu, ProbabilityMenu m → IndividuallyRational 1 3 m → IncentiveCompatible 1 3 m →
@@ -171,7 +171,8 @@ theorem fullExtraction_not_incentiveCompatible : ¬ IncentiveCompatible 1 3 full
   obtain ⟨h1, h2⟩ := fullExtraction_high_deviation
   linarith
 
-/-- Full extraction would earn `2`, more than the bound `3 / 2` it is excluded from. -/
+/-- With equally likely values `1` and `3`, full extraction earns `2`. It fails incentive
+compatibility and hence is not subject to the feasible-menu bound of `3/2`. -/
 theorem fullExtraction_revenue : revenue fullExtraction = 2 := by
   simp only [revenue, revenueAt, fullExtraction]
   norm_num
