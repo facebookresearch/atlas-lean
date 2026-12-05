@@ -1,4 +1,4 @@
-# Greens L
+# Green's relation $\mathcal{L}$
 
 Green's L-relation on a semigroup `S`: `s` and `t` are L-related when
 each is a left multiple of the other over `S¹` (here `WithOne S`, which

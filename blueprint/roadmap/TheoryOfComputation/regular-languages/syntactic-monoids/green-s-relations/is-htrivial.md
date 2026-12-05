@@ -1,7 +1,6 @@
-# Is JTrivial
+# $\mathcal{H}$-trivial semigroup
 
-A semigroup (in particular a monoid) is J-trivial when Green's J-relation
-is the identity relation.
+A semigroup is H-trivial when Green's H-relation is the identity relation.
 
 ## Sources
 
