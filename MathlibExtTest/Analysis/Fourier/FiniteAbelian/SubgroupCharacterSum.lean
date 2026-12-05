@@ -10,12 +10,6 @@ module
 
 public import MathlibExt.Analysis.Fourier.FiniteAbelian.SubgroupCharacterSum
 
-@[expose] public section
-
-namespace MathlibExtTest.Analysis.Fourier.FiniteAbelian.SubgroupCharacterSum
-
-open MathlibExt.Analysis.Fourier.FiniteAbelian.SubgroupCharacterSum
-
 /-!
 # Tests for character sums over product subgroups
 
@@ -29,6 +23,12 @@ On `ℤ₂ × ℤ₄`, with the product subgroup `K = ℤ₂ × {0, 2}`:
 The statements are written out in full, with the theorem's file-local decidability instance on
 `AddSubgroup.pi` made a local instance here too.
 -/
+
+@[expose] public section
+
+namespace MathlibExtTest.Analysis.Fourier.FiniteAbelian.SubgroupCharacterSum
+
+open MathlibExt.Analysis.Fourier.FiniteAbelian.SubgroupCharacterSum
 
 attribute [local instance] instDecidablePredMemPiUniv
 

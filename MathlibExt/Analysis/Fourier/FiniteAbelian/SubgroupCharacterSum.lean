@@ -17,12 +17,12 @@ Authors: Winston Yin, Frank Koppens
 The adapted portions are the statement of `sum_pi_subgroup_zmod_eq_natCard_iff` and its
 docstring, which AxQM states, without proof, as `AddChar.sum_pi_subgroup_zmod_eq_natCard_iff`, and
 the `DecidablePred` instance on `AddSubgroup.pi` that the statement needs, which AxQM declares as
-`AddChar.instDecidablePredMemPiUniv`. Changes made: the theorem and the instance are renamed into
-this file's namespace, and the instance is file-local; the docstring now states the setting, writes
-the factor subgroups as `Kᵢ`, gives the source's own version of the exercise in place of a note on
-the instance, and ends with a `Source:` paragraph that credits the book first and gives no
-difficulty band; the proof is new. The attribution notices of AxQM's NOTICE file that pertain to
-this statement are reproduced in `WantedExt/Sources/AxQM.md`.
+`AddChar.instDecidablePredMemPiUniv`. Changes made: the theorem and the instance are renamed from
+namespace `AddChar`, which is opened instead, into this file's namespace; the instance is declared
+file-locally, with AxQM's section variables written as its binders; the docstring now states the
+setting, writes the factor subgroups as `Kᵢ` rather than `K_{pᵢ}`, adds the exercise's own setting
+and ends with a `Source:` paragraph; the proof is new. The attribution notices of AxQM's NOTICE file
+that pertain to this statement are reproduced in `WantedExt/Sources/AxQM.md`.
 -/
 module
 
@@ -33,11 +33,12 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 
 For a finite family of positive moduli `nᵢ`, subgroups `Kᵢ ≤ ℤ_{nᵢ}` and `ℓ ∈ ∏ᵢ ℤ_{nᵢ}`, the sum
 of `h ↦ ∏ᵢ e^{2πi ℓᵢ hᵢ / nᵢ}` over the product subgroup `K = ∏ᵢ Kᵢ` is `|K|` if and only if, for
-every `i`, the sum of `h ↦ e^{2πi ℓᵢ h / nᵢ}` over `Kᵢ` is `|Kᵢ|`. So the character-sum condition
-(5.77) of Nielsen and Chuang (*Quantum Computation and Quantum Information*, Exercise 5.26) holds
-over such a product exactly when it holds factorwise; they pose the exercise for the decomposition
-`G = ℤ_{p₁} × ⋯ × ℤ_{p_M}` of a finite Abelian group into cyclic groups of prime power order, with
-the hidden subgroup `K` decomposed accordingly.
+every `i`, the sum of `h ↦ e^{2πi ℓᵢ h / nᵢ}` over `Kᵢ` is `|Kᵢ|`. This is the factorwise form of
+the condition (5.77) that Exercise 5.26 of Nielsen and Chuang (*Quantum Computation and Quantum
+Information*, Cambridge University Press, 2000) asks to re-express, as Axiomatic AI's formalization
+states it. The exercise decomposes `G` into a product of cyclic groups of prime power order and
+says that this also decomposes `K`; as a subgroup of a product need not be a product of subgroups
+of the factors, the theorem assumes that `K` is one.
 
 The sum over `K` is the product over `i` of the sums over the `Kᵢ`, as an element of `K` is a
 family of elements of the `Kᵢ`. Each factor sums the additive character `h ↦ e^{2πi ℓᵢ h / nᵢ}`
@@ -82,18 +83,19 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ι → ℕ} [∀ i, NeZ
 Exercise 5.26). Let `nᵢ` be positive moduli indexed by a finite set, `Kᵢ ≤ ℤ_{nᵢ}` subgroups and
 `ℓ = (ℓᵢ)ᵢ ∈ ∏ᵢ ℤ_{nᵢ}`. With the standard characters
 `ZMod.stdAddChar (ℓᵢ · hᵢ) = e^{2πi ℓᵢ hᵢ / nᵢ}`, the character sum over the hidden subgroup
-`K = ∏ᵢ Kᵢ` attains its maximum `|K|`, that is `∑_{h ∈ K} ∏ᵢ e^{2πi ℓᵢ hᵢ / nᵢ} = |K|`, **iff each
-per-factor sum attains `|Kᵢ|`**, that is `∑_{h ∈ Kᵢ} e^{2πi ℓᵢ h / nᵢ} = |Kᵢ|` for every `i`.
+`K = ∏ᵢ Kᵢ`, a product of subgroups of the factors, attains its maximum `|K|`, that is
+`∑_{h ∈ K} ∏ᵢ e^{2πi ℓᵢ hᵢ / nᵢ} = |K|`, **iff each per-factor sum attains `|Kᵢ|`**, that is
+`∑_{h ∈ Kᵢ} e^{2πi ℓᵢ h / nᵢ} = |Kᵢ|` for every `i`.
 
-Nielsen and Chuang pose the exercise for the decomposition `G = ℤ_{p₁} × ⋯ × ℤ_{p_M}` of a finite
-Abelian group into cyclic groups of prime power order, with the hidden subgroup `K` decomposed
-accordingly as `K_{p₁} × ⋯ × K_{p_M}`.
+Nielsen and Chuang's exercise decomposes `G` into a product of cyclic groups of prime power order
+and says that this also decomposes `K`. A subgroup of a product need not be a product of subgroups
+of the factors, so here `K = ∏ᵢ Kᵢ` is a hypothesis, and the moduli `nᵢ` need not be prime powers.
 
 Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
-University Press, Exercise 5.26, in the numbering of Axiomatic AI's formalization
+University Press, 2000, Exercise 5.26; formalized by Axiomatic AI as
 `AddChar.sum_pi_subgroup_zmod_eq_natCard_iff` in
 `AxQM/ToMathlib/Analysis/Fourier/FiniteAbelian/SubgroupCharacterSum.lean` (Axiomatic-AI/AxQM,
-branch `independent`, 2ccf167), which cites the book by item and page (p. 242).
+branch `independent`, 2ccf167), whose index places the exercise on p. 242.
 -/
 theorem sum_pi_subgroup_zmod_eq_natCard_iff (K : ∀ i, AddSubgroup (ZMod (n i)))
     [∀ i, DecidablePred (· ∈ K i)] (ℓ : ∀ i, ZMod (n i)) :
