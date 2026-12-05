@@ -64,6 +64,26 @@ def splitShuffleLabelsEquiv (p q m : ℕ) (s : Shuffle p q) :
     · funext i
       simp
 
+/-- Let `n,m,k : ℕ`, `f : Fin n → Fin m`, `ι : Fin k → Fin n` strictly increasing, and
+`a ∈ S_k`. Then `i ↦ (Tuple.sort f)⁻¹ (ι (a i))` is strictly increasing if and only if
+`Tuple.sort (f ∘ ι) = a`. -/
+private theorem strictMono_sort_symm_comp_iff {n m k : ℕ} (f : Fin n → Fin m)
+    {ι : Fin k → Fin n} (hι : StrictMono ι) (a : Perm (Fin k)) :
+    StrictMono (fun i => (Tuple.sort f).symm (ι (a i))) ↔ Tuple.sort (fun i => f (ι i)) = a := by
+  have hglobal := strictMono_sortedLabelGraph f
+  have hlex := Prod.Lex.strictMono_map_right (γ := Fin m) ι hι
+  rw [eq_comm, Tuple.eq_sort_iff']
+  constructor
+  · intro h i j hij
+    apply hlex.lt_iff_lt.mp
+    change toLex (f (ι (a i)), ι (a i)) < toLex (f (ι (a j)), ι (a j))
+    simpa only [sortedLabelGraph, Equiv.apply_symm_apply] using hglobal (h hij)
+  · intro h i j hij
+    apply hglobal.lt_iff_lt.mp
+    have hh := hlex (h hij)
+    change toLex (f (ι (a i)), ι (a i)) < toLex (f (ι (a j)), ι (a j)) at hh
+    simpa only [sortedLabelGraph, Equiv.apply_symm_apply] using hh
+
 /-- Let `p,q,m : ℕ`, `s : Shuffle p q`, `α ∈ S_p`, `β ∈ S_q`, and `f : Fin(p+q) → Fin m`. Split
 `f` along the value blocks of `s` into `(g,h)`. Then `(Tuple.sort f)⁻¹ * (s.perm *
 blockPermutation p q α β)` is a `(p,q)`-shuffle if and only if `Tuple.sort g = α` and
@@ -73,58 +93,9 @@ theorem isShuffle_sortRank_block_iff (p q m : ℕ) (s : Shuffle p q)
     IsShuffle ((Tuple.sort f).symm * (s.perm * blockPermutation p q α β)) ↔
       Tuple.sort (splitShuffleLabelsEquiv p q m s f).1 = α ∧
         Tuple.sort (splitShuffleLabelsEquiv p q m s f).2 = β := by
-  have hglobal := strictMono_sortedLabelGraph f
-  have hleft := Prod.Lex.strictMono_map_right (γ := Fin m)
-    (fun i => s.perm (Fin.castAdd q i)) s.isShuffle.1
-  have hright := Prod.Lex.strictMono_map_right (γ := Fin m)
-    (fun i => s.perm (Fin.natAdd p i)) s.isShuffle.2
-  constructor
-  · intro hs
-    constructor
-    · apply Eq.symm
-      apply Tuple.eq_sort_iff'.mpr
-      intro i j hij
-      apply hleft.lt_iff_lt.mp
-      have h := hs.1 hij
-      change (Tuple.sort f).symm (s.perm (blockPermutation p q α β (Fin.castAdd q i))) <
-        (Tuple.sort f).symm (s.perm (blockPermutation p q α β (Fin.castAdd q j))) at h
-      rw [blockPermutation_castAdd, blockPermutation_castAdd] at h
-      change toLex (f (s.perm (Fin.castAdd q (α i))), s.perm (Fin.castAdd q (α i))) <
-        toLex (f (s.perm (Fin.castAdd q (α j))), s.perm (Fin.castAdd q (α j)))
-      simpa only [sortedLabelGraph, Equiv.apply_symm_apply] using hglobal h
-    · apply Eq.symm
-      apply Tuple.eq_sort_iff'.mpr
-      intro i j hij
-      apply hright.lt_iff_lt.mp
-      have h := hs.2 hij
-      change (Tuple.sort f).symm (s.perm (blockPermutation p q α β (Fin.natAdd p i))) <
-        (Tuple.sort f).symm (s.perm (blockPermutation p q α β (Fin.natAdd p j))) at h
-      rw [blockPermutation_natAdd, blockPermutation_natAdd] at h
-      change toLex (f (s.perm (Fin.natAdd p (β i))), s.perm (Fin.natAdd p (β i))) <
-        toLex (f (s.perm (Fin.natAdd p (β j))), s.perm (Fin.natAdd p (β j)))
-      simpa only [sortedLabelGraph, Equiv.apply_symm_apply] using hglobal h
-  · rintro ⟨hα, hβ⟩
-    have hgleft := Tuple.eq_sort_iff'.mp hα.symm
-    have hgright := Tuple.eq_sort_iff'.mp hβ.symm
-    constructor
-    · intro i j hij
-      change (Tuple.sort f).symm (s.perm (blockPermutation p q α β (Fin.castAdd q i))) <
-        (Tuple.sort f).symm (s.perm (blockPermutation p q α β (Fin.castAdd q j)))
-      rw [blockPermutation_castAdd, blockPermutation_castAdd]
-      apply hglobal.lt_iff_lt.mp
-      have hh := hleft (hgleft hij)
-      change toLex (f (s.perm (Fin.castAdd q (α i))), s.perm (Fin.castAdd q (α i))) <
-        toLex (f (s.perm (Fin.castAdd q (α j))), s.perm (Fin.castAdd q (α j))) at hh
-      simpa only [sortedLabelGraph, Equiv.apply_symm_apply] using hh
-    · intro i j hij
-      change (Tuple.sort f).symm (s.perm (blockPermutation p q α β (Fin.natAdd p i))) <
-        (Tuple.sort f).symm (s.perm (blockPermutation p q α β (Fin.natAdd p j)))
-      rw [blockPermutation_natAdd, blockPermutation_natAdd]
-      apply hglobal.lt_iff_lt.mp
-      have hh := hright (hgright hij)
-      change toLex (f (s.perm (Fin.natAdd p (β i))), s.perm (Fin.natAdd p (β i))) <
-        toLex (f (s.perm (Fin.natAdd p (β j))), s.perm (Fin.natAdd p (β j))) at hh
-      simpa only [sortedLabelGraph, Equiv.apply_symm_apply] using hh
+  simp only [IsShuffle, Perm.mul_apply, blockPermutation_castAdd, blockPermutation_natAdd]
+  exact and_congr (strictMono_sort_symm_comp_iff f s.isShuffle.1 α)
+    (strictMono_sort_symm_comp_iff f s.isShuffle.2 β)
 
 /-- Let `p,q,m : ℕ`, `N = p+q`, `γ ∈ S_N`, and `s_f = Tuple.sort f` for a labeling `f : Fin N →
 Fin m`. A `(p,q)`-shuffle is a permutation increasing on each of the two input blocks.
