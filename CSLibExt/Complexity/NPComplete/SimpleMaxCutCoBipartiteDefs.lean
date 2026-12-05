@@ -27,7 +27,7 @@ endpoint in `A` and the other in `B`?
 This is SIMPLE MAX CUT (MAX CUT with all edge weights one) restricted to co-bipartite graphs,
 which Bodlaender and Jansen prove NP-complete. The instance, the simple-edge-list conditions and
 the question are those of MAXIMUM CUT (`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose
-question counts edges), reused as in `SimpleMaxCutDegreeThreeWanted`; the restriction adds to
+question counts edges), reused as in `SimpleMaxCutDegreeThreeDefs`; the restriction adds to
 `WellFormed` that the complement of `Cslib.Complexity.Karp.edgeGraph` is bipartite (Mathlib's
 `SimpleGraph.IsBipartite`, as in `TreewidthCoBipartiteWanted`), i.e. the vertices split into two
 cliques, and `0 < K`. A co-bipartite graph has a clique on at least `⌈|V| / 2⌉` vertices, so

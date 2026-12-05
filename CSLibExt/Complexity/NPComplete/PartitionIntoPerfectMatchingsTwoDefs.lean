@@ -28,9 +28,9 @@ Demaine, Karntikoon and Pitimanaaree call the `K = 2` problem 2-COLORABLE PERFEC
 (colour the vertices with two colours so that each vertex has exactly one neighbour of its own
 colour) and record that Schaefer proved it NP-complete in general graphs.
 
-The instance, the graph and the question are those of `PartitionIntoPerfectMatchingsWanted`,
+The instance, the graph and the question are those of `PartitionIntoPerfectMatchingsDefs`,
 reused unchanged; the restriction adds to the parent's well-formedness (simple edge list,
-`0 < K ≤ |V|`) that the bound in the instance is `2`, as in `FixedKColorabilityWanted`.
+`0 < K ≤ |V|`) that the bound in the instance is `2`, as in `FixedKColorabilityDefs`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

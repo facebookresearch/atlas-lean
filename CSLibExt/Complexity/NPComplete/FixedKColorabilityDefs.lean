@@ -35,7 +35,7 @@ larger fixed `K`.) The ISGCI database lists recognition of the classes "4-colora
 
 `K` is fixed, not part of the input: the decision problem is `fixedKColorabilityDec k`, and the
 theorem holds for every `k ≥ 4`. The instance, the graph and the question are those of
-`GraphColoringWanted` ([GT4]), reused unchanged: vertex count, edge list on `Fin n` and number of
+`GraphColoringDefs` ([GT4]), reused unchanged: vertex count, edge list on `Fin n` and number of
 colors, with `GraphColoring.WellFormed` (a simple edge list), `GraphColoring.Graph` and
 `GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable i.2.2`, Mathlib's
 `SimpleGraph.Colorable`). The restriction adds to well-formedness that the number of colors in the

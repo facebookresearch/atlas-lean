@@ -26,7 +26,7 @@ that, for `1 ≤ i ≤ q`, the subgraph of `G` induced by `Vᵢ` is isomorphic t
 This is the main entry of Garey and Johnson's [GT12] (p. 193). The variant in the comment to that
 entry, where `G[Vᵢ]` need only contain a spanning subgraph isomorphic to `H` (the `H`-factor
 problem), is stated separately in
-`WantedExt.Complexity.NPComplete.PartitionIntoIsomorphicSubgraphsWanted`. The two differ: the
+`CSLibExt.Complexity.NPComplete.PartitionIntoIsomorphicSubgraphsDefs`. The two differ: the
 triangle `K₃` has a spanning path on three vertices, but is not isomorphic to it.
 
 The partition is a map `P : V → Fin q` with blocks `P⁻¹(k)`; "the subgraph of `G` induced by

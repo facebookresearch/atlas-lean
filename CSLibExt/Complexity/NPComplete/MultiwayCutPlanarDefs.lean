@@ -23,7 +23,7 @@ INSTANCE: a planar graph `G = (V, E)`, a set `T ⊆ V` of terminals (its size pa
 input), and a positive integer `B`. QUESTION: is there a set of at most `B` edges whose removal
 separates every pair of terminals?
 
-This is MULTIWAY CUT (`MultiwayCutWanted`) restricted to planar graphs. The instance type, the
+This is MULTIWAY CUT (`MultiwayCutDefs`) restricted to planar graphs. The instance type, the
 parent's well-formedness (simple edge list on `Fin n`, duplicate-free terminals in range) and the
 question (`MultiwayCutFeasible`) are reused; planarity of the graph of the edge list
 (`Cslib.Complexity.Karp.edgeGraph`) is MathlibExt's `SimpleGraph.IsPlanar` (a crossing-free
@@ -31,7 +31,7 @@ straight-line drawing; by Fáry's theorem this is planarity for finite simple gr
 positivity of the bound `B` is added to the well-formedness.
 
 Dahlhaus et al. prove the planar problem NP-hard when the number of terminals is not fixed, for
-edge-weighted graphs; for unweighted simple graphs, the setting of `MultiwayCutWanted`, Johnson
+edge-weighted graphs; for unweighted simple graphs, the setting of `MultiwayCutDefs`, Johnson
 et al. (Theorem 1.1) prove NP-completeness already for planar graphs of maximum degree 3.
 
 Encoding: the instance is decoded from a bitstring with the repository's

@@ -29,7 +29,7 @@ rectangular grid: each vertex `v` is a horizontal or vertical grid segment `P_v`
 `u, v` are adjacent exactly when `P_u` and `P_v` share a grid point (ISGCI class `gc_1065`).
 Membership in NP is immediate (a representation and a coloring are a certificate).
 
-The instance, the graph and the question are those of `GraphColoringWanted`, reused unchanged:
+The instance, the graph and the question are those of `GraphColoringDefs`, reused unchanged:
 vertex count, edge list on `Fin n` and number of colors `K`, with `GraphColoring.WellFormed`,
 `GraphColoring.Graph` and `GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable i.2.2`). The
 restriction adds `3 ≤ m`, `m ≤ |V|` (the bound of Garey and Johnson's [GT4]; a larger `m` makes the

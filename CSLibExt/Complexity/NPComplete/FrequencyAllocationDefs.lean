@@ -28,12 +28,12 @@ compendium), a form of the channel stability number of Malesińska and Panconesi
 co-site constraints. The bound is a positive integer, following the Garey-Johnson convention for
 decision versions. NP-hardness: with `M_u = 1` for every node and `K = |V|`, an allocation is a
 choice of one frequency per node from its list, different at adjacent nodes, i.e., a list
-coloring (`WantedExt.Complexity.NPComplete.ListColoringWanted`); with every list `{1, …, k}`
+coloring (`CSLibExt.Complexity.NPComplete.ListColoringDefs`); with every list `{1, …, k}`
 this is GRAPH K-COLORABILITY [GT4].
 
 The graph has nodes `0, …, n - 1` and is given by a list of distinct undirected edges without
 loops or repeated pairs; the lists of available frequencies are the `n` lists of a
-`ListColoringWanted` instance, whose well-formedness is reused, and here they additionally have
+`ListColoringDefs` instance, whose well-formedness is reused, and here they additionally have
 distinct positive entries. The allocation gives each node a list of distinct frequencies taken
 from its list, so `|S(u)|` is that list's length.
 

@@ -24,12 +24,12 @@ INSTANCE: a bipartite graph `G = (V, E)` and a positive integer `K`.
 QUESTION: is there a one-to-one function `f : V → {1, 2, …, |V|}` such that
 `∑_{{u, v} ∈ E} |f(u) - f(v)| ≤ K`?
 
-This is OPTIMAL LINEAR ARRANGEMENT ([GT42], `MinimumLinearArrangementWanted`) restricted to
+This is OPTIMAL LINEAR ARRANGEMENT ([GT42], `MinimumLinearArrangementDefs`) restricted to
 bipartite graphs, which Garey and Johnson record as NP-complete with the attribution to Even and
 Shiloach. The instance (vertex count, edge list, bound), the simple-edge-list conditions and the
 question (a labelling of the vertices by the positions `0, …, n - 1` of a permutation of
 `List.range n`, with total edge length at most `K`; positions `0, …, n - 1` instead of
-`1, …, |V|` change no difference) are those of `MinimumLinearArrangementWanted`; the restriction
+`1, …, |V|` change no difference) are those of `MinimumLinearArrangementDefs`; the restriction
 adds to `WellFormed` that `Cslib.Complexity.Karp.edgeGraph` is bipartite (Mathlib's
 `SimpleGraph.IsBipartite`, a proper `2`-colouring) and Garey and Johnson's `0 < K`.
 

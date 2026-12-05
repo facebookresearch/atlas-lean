@@ -33,7 +33,7 @@ Achlioptas (1997) had shown the more general `G`-free colourability results impl
 two colours, as Hoàng and Le recall.
 
 The class predicate is `ThreeColorabilityP4Bipartite.IsP4Bipartite` of
-`ThreeColorabilityP4BipartiteWanted`, reused unchanged: a set `A` and its complement `Aᶜ`
+`ThreeColorabilityP4BipartiteDefs`, reused unchanged: a set `A` and its complement `Aᶜ`
 (either may be empty), each inducing (Mathlib's `G.induce`) a graph with no induced copy of
 Mathlib's `SimpleGraph.pathGraph 4`. The graph is given by an edge list on `Fin n` as in the
 other graph statements of this directory (`Cslib.Complexity.Karp.edgeGraph`).

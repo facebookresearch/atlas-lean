@@ -21,13 +21,13 @@ their proofs can import them.
 
 An instance is a planar graph `G = (V, E)` in which every vertex has degree exactly 4. The
 question is whether `G` is 3-colorable. This is the restriction of PLANAR GRAPH 3-COLORABILITY
-(maximum degree 4), `PlanarDegreeFourThreeColorabilityWanted`, to 4-regular graphs; Dailey
+(maximum degree 4), `PlanarDegreeFourThreeColorabilityDefs`, to 4-regular graphs; Dailey
 (1980) proves it NP-complete.
 
 The instance type, the graph (`Graph`, a simple graph on `Fin n` given by an edge list), the
 parent's well-formedness (simple edge list, planarity as MathlibExt's `SimpleGraph.IsPlanar`,
 degrees at most 4) and the question (`Colorable 3`) are reused from
-`PlanarDegreeFourThreeColorabilityWanted`; only 4-regularity, Mathlib's
+`PlanarDegreeFourThreeColorabilityDefs`; only 4-regularity, Mathlib's
 `SimpleGraph.IsRegularOfDegree 4`, is added to the well-formedness.
 
 Encoding: the instance is decoded from a bitstring with the repository's

@@ -23,7 +23,7 @@ INSTANCE: a graph `G = (V, E)`.
 QUESTION: is there a partition of `E` into two disjoint sets `E₁, E₂` such that neither
 `G₁ = (V, E₁)` nor `G₂ = (V, E₂)` contains a complete graph `K_k`?
 
-This is MONOCHROMATIC TRIANGLE ([GT6], `MonochromaticTriangleWanted`) with "triangle" replaced
+This is MONOCHROMATIC TRIANGLE ([GT6], `MonochromaticTriangleDefs`) with "triangle" replaced
 by the fixed complete graph `K_k`. The instance type, `MonochromaticTriangle.Graph` and
 `MonochromaticTriangle.WellFormed` (a simple edge list on `Fin n`) are reused unchanged. As
 there, the partition is given by the subgraph `G₁ ≤ G` with edge set `E₁`, so that `G \ G₁` has

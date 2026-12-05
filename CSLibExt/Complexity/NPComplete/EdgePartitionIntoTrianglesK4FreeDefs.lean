@@ -33,7 +33,7 @@ triangles. This in turn is shown to be NP-complete using a recent result of Holy
 tripartite graph has no `K₄`, so this is a published proof of the restricted case. Membership
 in NP: the triangles are a certificate.
 
-This is `EdgePartitionIntoTrianglesWanted` restricted to `K₄`-free graphs: the same instance,
+This is `EdgePartitionIntoTrianglesDefs` restricted to `K₄`-free graphs: the same instance,
 graph (`Cslib.Complexity.Karp.edgeGraph`), well-formedness and question
 (`EdgePartitionIntoTrianglesFeasible`: a set of 3-cliques covering every edge exactly once),
 reused unchanged, with Mathlib's `SimpleGraph.CliqueFree 4` added to `WellFormed`.

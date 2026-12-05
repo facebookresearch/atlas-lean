@@ -22,7 +22,7 @@ proofs can import them.
 INSTANCE: a finite simple undirected graph `G = (V, E)`, with at least one vertex, of diameter at
 most 3. QUESTION: is `G` properly 3-colorable?
 
-This is GRAPH COLORING (`GraphColoringWanted`) with the bound fixed to `K = 3`, restricted to
+This is GRAPH COLORING (`GraphColoringDefs`) with the bound fixed to `K = 3`, restricted to
 graphs of diameter at most 3. The diameter is Mathlib's `SimpleGraph.ediam`, the supremum of the
 path distances `d(u, v)`, as in the source (`diam(G) = max {d(u, v) : u, v ∈ V}`); it is `⊤`
 for a disconnected graph, so the graphs of the instance class are connected. The source's

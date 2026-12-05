@@ -32,7 +32,7 @@ both sides are false for `u = v`: the clause read literally for `u = v` too woul
 with a vertex a no-instance, since `f(u)` agrees with itself while `{u, u}` is not an edge.
 
 The instance has the shape of NESETRIL-RODL DIMENSION
-(`WantedExt.Complexity.NPComplete.NesetrilRodlDimensionWanted`), whose instance type and
+(`CSLibExt.Complexity.NPComplete.NesetrilRodlDimensionDefs`), whose instance type and
 `Graph` are reused (the column calls the similarity of the two problems only superficial): the
 number of vertices `n = |V|` in unary, as the length of a list `[true, ..., true]`, a simple edge
 list on `Fin n`, and `K`. A graph is given with its vertex set; a binary `n` would make the
