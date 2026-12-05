@@ -23,6 +23,7 @@ where $\mathcal T(x) = \sum_{i \ge 0} 2^{-i} s(2^i x)$ on $[0,1]$ is the Takagi 
 ## Depends on
 
 - [Colless index](colless-index.md)
+- [Relabeling preserves the Colless index](colless-index-relabel-2.md), so the minimum depends on tree shapes rather than a particular choice of taxon names.
 
 ## Proof depends on
 

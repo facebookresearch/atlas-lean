@@ -1,4 +1,4 @@
-# Colless index and its root decomposition
+# Colless index
 
 The unnormalized Colless index measures imbalance in the branching pattern of one fixed [rooted binary phylogenetic tree](../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/rooted-binary-tree.md). Its input is the tree topology, not branch lengths, dates or a sample from a specified probability law.
 
@@ -8,7 +8,7 @@ $$
 C(T)=\sum_{v\in I(T)} |n(v_1)-n(v_2)|.
 $$
 
-A one-leaf tree has no internal vertices, so its index is the empty sum, zero. For four leaves, two cherries joined at a new root have index zero. A root with a single leaf on one side and a three-leaf subtree on the other has index $2+1+0=3$. Neither value estimates a speciation rate.
+A one-leaf tree has no internal vertices, so its index is the empty sum, zero. For four leaves, two cherries joined at a new root have index zero. A root with a single leaf on one side and a three-leaf subtree on the other has index $2+1+0=3$.
 
 ## Related results
 
