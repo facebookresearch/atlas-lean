@@ -53,7 +53,7 @@ example (n : ℕ) :
   integral_sum_optimalPay_le_integral_vickreyPrice one_pos uniform_continuousOn uniform_pos
     uniform_integral_eq_one uniform_regular
 
-/-- The optimal revenue over the admissible class is attained by Myerson's auction, so it is at
+/-- The optimal revenue over the admissible class equals Myerson's expected payments, so it is at
 most the Vickrey revenue with one more bidder. -/
 example (n : ℕ) :
     optimalRevenue n (fun _ => (1 : ℝ)) 1 ≤
@@ -62,6 +62,27 @@ example (n : ℕ) :
     uniform_integral_eq_one uniform_regular]
   exact integral_sum_optimalPay_le_integral_vickreyPrice one_pos uniform_continuousOn uniform_pos
     uniform_integral_eq_one uniform_regular
+
+/-- Attainment from the named results: Myerson's auction is admissible
+(`SingleItemOptimalAuction.isFeasibleBICIR_optimal` with the reverse implication of
+`isAdmissible_iff_isFeasibleBICIR`), and its expected payments equal the optimal revenue
+(`optimalRevenue_eq_integral_sum_optimalPay`). -/
+example (n : ℕ) :
+    IsAdmissible (commonLaw (fun _ => (1 : ℝ)) 1) 0 1 n
+        (SingleItemOptimalAuction.optimalAlloc (fun _ : Fin n => fun _ => (1 : ℝ)) (fun _ => 1)
+          (fun _ => uniform_integral_eq_one))
+        (SingleItemOptimalAuction.optimalPay (fun _ : Fin n => fun _ => (1 : ℝ)) (fun _ => 1)
+          (fun _ => uniform_integral_eq_one)) ∧
+      optimalRevenue n (fun _ => (1 : ℝ)) 1 =
+        ∫ t, ∑ i, SingleItemOptimalAuction.optimalPay (fun _ : Fin n => fun _ => (1 : ℝ))
+          (fun _ => 1) (fun _ => uniform_integral_eq_one) t i
+          ∂(profileLaw n (fun _ => (1 : ℝ)) 1) :=
+  ⟨isAdmissible_iff_isFeasibleBICIR.2
+      (SingleItemOptimalAuction.isFeasibleBICIR_optimal (hf1 := fun _ => uniform_integral_eq_one)
+        (fun _ => one_pos) (fun _ => uniform_continuousOn) (fun _ => uniform_pos)
+        (fun _ => uniform_regular)),
+    optimalRevenue_eq_integral_sum_optimalPay one_pos uniform_continuousOn uniform_pos
+      uniform_integral_eq_one uniform_regular⟩
 
 /-- The two benchmark classes coincide: the zero mechanism is feasible, BIC and interim IR. -/
 example (n : ℕ) :
