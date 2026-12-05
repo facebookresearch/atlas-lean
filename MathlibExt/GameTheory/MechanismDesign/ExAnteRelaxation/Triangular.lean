@@ -44,9 +44,11 @@ instance and every bound `M` on its anonymous-pricing revenues. The paper's clos
 
 ## Main results
 
-* `triPriceRev_le_of_le_at_values`: to bound the anonymous pricing revenue of a triangular
-  instance at every positive price, it suffices to check the bound at the values `v̄ k` (so each
-  `n` gives finitely many binding constraints). This is not an attainment statement: with no
+* `triPriceRev_le_of_le_at_values`: for a bound `M ≥ 0`, to bound the anonymous pricing revenue
+  of a triangular instance by `M` at every positive price, it suffices to check
+  `triPriceRev v̄ q̄ (v̄ k) ≤ M` for each bidder `k` (so each `n` gives finitely many binding
+  constraints). The sign of `M` is needed: with no bidders every check holds vacuously for
+  `M = -1`, while the revenue at price `1` is `0`. This is not an attainment statement: with no
   bidders, or with all values `0`, there is no positive value to check.
 * `exAnteRevenue_triangle`: with `v̄ᵢ ≥ 0`, `q̄ᵢ ≥ 0` and `∑ q̄ᵢ ≤ 1`, the ex ante revenue of the
   triangular curves is `∑ v̄ᵢ q̄ᵢ`, eq. (6) of the author version.
@@ -61,7 +63,9 @@ instance and every bound `M` on its anonymous-pricing revenues. The paper's clos
   (`four_thirds_le_of_isTriangularAPBound`), `2 - ε ≤ c` for `0 < ε < 1`
   (`two_sub_le_of_isTriangularAPBound`), `2 ≤ c` (`two_le_of_isTriangularAPBound`),
   `2.22 < c` (`lowerBound_three_of_isTriangularAPBound`) and `2.38 < c`
-  (`lowerBound_four_of_isTriangularAPBound`), each from one explicit rational instance.
+  (`lowerBound_four_of_isTriangularAPBound`). The bounds `4/3`, `2.22` and `2.38` each come from
+  one explicit rational instance; `2 - ε` comes from a two-bidder family with a real parameter
+  `ε`, and `2` is its limit as `ε → 0`.
 
 ## Scope
 
@@ -235,9 +239,8 @@ theorem triCurve_le {v q x : ℝ} (hv : 0 ≤ v) (hq : q ∈ Icc (0 : ℝ) 1) (h
     exact mul_le_mul_of_nonneg_left this (mul_nonneg hv hq.1)
 
 /-- **Eq. (6) of the author version.** If every `v i ≥ 0` and `q i ≥ 0` and `∑ i, q i ≤ 1`, the ex
-ante revenue of the triangular curves `triCurve (v i) (q i)` is `∑ i, v i * q i`, attained at
-`q`. The signs are needed: for one curve with `v = -1`, `q = 1/2` the sale probability `0`
-earns `0 > -1/2`. -/
+ante revenue of the triangular curves `triCurve (v i) (q i)` is `∑ i, v i * q i`. The signs are
+needed: for one curve with `v = -1`, `q = 1/2` the sale probability `0` earns `0 > -1/2`. -/
 theorem exAnteRevenue_triangle {κ : Type*} [Fintype κ] {v q : κ → ℝ} (hv : ∀ i, 0 ≤ v i)
     (hq0 : ∀ i, 0 ≤ q i) (hq : ∑ i, q i ≤ 1) :
     exAnteRevenue (fun i => triCurve (v i) (q i)) = ∑ i, v i * q i := by
@@ -423,10 +426,11 @@ theorem exAnteRevenue_le_mul_of_isTriangularAPBound {ι : Type*} [Fintype ι]
 /-! ### Lower bounds on the program -/
 
 /-- **A conditional lower bound from two identical bidders.** If `IsTriangularAPBound c`, then
-`4/3 ≤ c`. The instance `Tri(1, 1/2)`, `Tri(1, 1/2)` has ex ante revenue `1` and anonymous
-pricing revenue at most `3/4` at every positive price. -/
+`4/3 ≤ c`. -/
 theorem four_thirds_le_of_isTriangularAPBound {c : ℝ} (hc : IsTriangularAPBound c) :
     4 / 3 ≤ c := by
+  -- Certificate: the instance `Tri(1, 1/2)`, `Tri(1, 1/2)` has ex ante revenue `1`, and its
+  -- anonymous pricing revenue is at most `3/4` at every positive price (checked at the value `1`).
   have hq : ∀ i : Fin 2, (fun _ : Fin 2 => (1 / 2 : ℝ)) i ∈ Icc (0 : ℝ) 1 :=
     fun _ => ⟨by norm_num, by norm_num⟩
   have h := hc 2 (fun _ => 1) (fun _ => 1 / 2) (fun _ => zero_le_one) (fun _ => by norm_num)
@@ -437,10 +441,12 @@ theorem four_thirds_le_of_isTriangularAPBound {c : ℝ} (hc : IsTriangularAPBoun
   linarith
 
 /-- **A conditional lower bound from two bidders.** If `IsTriangularAPBound c` and `0 < ε < 1`,
-then `2 - ε ≤ c`. The instance `Tri(1/ε, ε)`, `Tri(1, 1 - ε)` has ex ante revenue `2 - ε` and
-anonymous pricing revenue at most `1` at every positive price. -/
+then `2 - ε ≤ c`. -/
 theorem two_sub_le_of_isTriangularAPBound {c : ℝ} (hc : IsTriangularAPBound c) {ε : ℝ}
     (hε0 : 0 < ε) (hε1 : ε < 1) : 2 - ε ≤ c := by
+  -- Certificate, one instance for each real `ε`: `Tri(1/ε, ε)`, `Tri(1, 1 - ε)` has ex ante
+  -- revenue `2 - ε`, and its anonymous pricing revenue is at most `1` at every positive price
+  -- (checked at the values `1/ε` and `1`).
   set v : Fin 2 → ℝ := ![1 / ε, 1] with hv
   set q : Fin 2 → ℝ := ![ε, 1 - ε] with hq
   have hv0 : ∀ i, 0 ≤ v i := fun i => by fin_cases i <;> norm_num [hv, hε0.le]
@@ -473,20 +479,22 @@ theorem two_sub_le_of_isTriangularAPBound {c : ℝ} (hc : IsTriangularAPBound c)
   have : 1 / ε * ε = 1 := by field_simp
   linarith
 
-/-- **Every valid constant is at least `2`.** If `IsTriangularAPBound c`, then `2 ≤ c`, the limit
-of `two_sub_le_of_isTriangularAPBound` as `ε → 0`. -/
+/-- **Every valid constant is at least `2`.** If `IsTriangularAPBound c`, then `2 ≤ c`. -/
 theorem two_le_of_isTriangularAPBound {c : ℝ} (hc : IsTriangularAPBound c) : 2 ≤ c := by
+  -- The limit `ε → 0` of `two_sub_le_of_isTriangularAPBound`; no single instance is used.
   refine le_of_forall_pos_lt_add fun ε hε => ?_
   have := two_sub_le_of_isTriangularAPBound hc (ε := min (ε / 2) (1 / 2))
     (by positivity) (by linarith [min_le_right (ε / 2) (1 / 2 : ℝ)])
   linarith [min_le_left (ε / 2) (1 / 2 : ℝ)]
 
 /-- **A conditional lower bound from three bidders.** If `IsTriangularAPBound c`, then
-`2.22 < c`. The rational instance `v̄ = (3/5, 18, 43/100)`, `q̄ = (38/100, 2/100, 60/100)` has ex
-ante revenue `423/500`, and its anonymous pricing revenue is at most `M = 1835790099/4831005500`
-at every positive price (checked at the three values), so `423/500 ≤ c M`. -/
+`2.22 < c`. -/
 theorem lowerBound_three_of_isTriangularAPBound {c : ℝ} (hc : IsTriangularAPBound c) :
     (222 : ℝ) / 100 < c := by
+  -- Certificate: the rational instance `v̄ = (3/5, 18, 43/100)`, `q̄ = (38/100, 2/100, 60/100)`
+  -- has ex ante revenue `423/500`, and its anonymous pricing revenue is at most
+  -- `M = 1835790099/4831005500` at every positive price (checked at the three values), so
+  -- `423/500 ≤ c M`.
   set v : Fin 3 → ℝ := ![3 / 5, 18, 43 / 100] with hv
   set q : Fin 3 → ℝ := ![38 / 100, 2 / 100, 60 / 100] with hq
   have hv0 : ∀ i, 0 ≤ v i := fun i => by fin_cases i <;> simp [hv] <;> norm_num
@@ -505,12 +513,13 @@ theorem lowerBound_three_of_isTriangularAPBound {c : ℝ} (hc : IsTriangularAPBo
   linarith
 
 /-- **A conditional lower bound from four bidders.** If `IsTriangularAPBound c`, then
-`2.38 < c`. The rational instance `v̄ = (44, 21/5, 41/20, 33/20)`,
-`q̄ = (33, 114, 367, 486)/1000` has ex ante revenue `69701/20000`, and its anonymous pricing
-revenue is at most `M = 11170831/7657500` at every positive price (checked at the four values),
-so `69701/20000 ≤ c M`. -/
+`2.38 < c`. -/
 theorem lowerBound_four_of_isTriangularAPBound {c : ℝ} (hc : IsTriangularAPBound c) :
     (238 : ℝ) / 100 < c := by
+  -- Certificate: the rational instance `v̄ = (44, 21/5, 41/20, 33/20)`,
+  -- `q̄ = (33, 114, 367, 486)/1000` has ex ante revenue `69701/20000`, and its anonymous pricing
+  -- revenue is at most `M = 11170831/7657500` at every positive price (checked at the four
+  -- values), so `69701/20000 ≤ c M`.
   set v : Fin 4 → ℝ := ![44, 21 / 5, 41 / 20, 33 / 20] with hv
   set q : Fin 4 → ℝ := ![33 / 1000, 114 / 1000, 367 / 1000, 486 / 1000] with hq
   have hv0 : ∀ i, 0 ≤ v i := fun i => by fin_cases i <;> simp [hv] <;> norm_num

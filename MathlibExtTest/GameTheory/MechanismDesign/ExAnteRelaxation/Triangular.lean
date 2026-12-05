@@ -18,8 +18,9 @@ at a positive top value and the point mass `q = 1`), the anonymous pricing reven
 bidders, both branches of the triangular revenue curve and its `q = 1` endpoint, the sale
 probability of the unit density below, inside and above `[0, 1]`, the ex ante revenue of a
 triangular instance and the sign hypotheses it needs, the scope of the value-checking lemma
-(no bidders, all-zero values), the exact revenue of the two rational instances at their
-maximizing values, and the conditional lower bounds.
+(no bidders, all-zero values) and the sign of its bound `M` (no bidders, `M = -1`), the
+revenue of the two rational instances at the values `43/100` and `21/5`, and the conditional
+lower bounds.
 -/
 
 open Set MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
@@ -109,6 +110,13 @@ example : exAnteRevenue (fun _ : Fin 1 => triCurve (-1) (1 / 2)) ≠ -1 / 2 := b
 example : ∀ p : ℝ, 0 < p → triPriceRev (fun i : Fin 0 => i.elim0) (fun i => i.elim0) p ≤ 0 :=
   fun _ hp => triPriceRev_le_of_le_at_values (fun i => i.elim0) (fun i => i.elim0) le_rfl
     (fun k => k.elim0) hp
+
+-- The bound must be nonnegative: with no bidders every check holds vacuously for `M = -1`, but
+-- the revenue at price `1` is `0`, so the conclusion fails without `0 ≤ M`.
+example : (∀ k : Fin 0, triPriceRev (fun i : Fin 0 => i.elim0) (fun i => i.elim0)
+      ((fun i : Fin 0 => i.elim0) k : ℝ) ≤ -1) ∧
+    ¬ triPriceRev (fun i : Fin 0 => (i.elim0 : ℝ)) (fun i => i.elim0) 1 ≤ -1 :=
+  ⟨fun k => k.elim0, by norm_num [triPriceRev, priceRev]⟩
 
 -- With all values `0` every positive price earns `0`; no value is a positive candidate price.
 example : triPriceRev (fun _ : Fin 2 => (0 : ℝ)) (fun _ => 1 / 2) 1 = 0 := by
