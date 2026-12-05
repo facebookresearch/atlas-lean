@@ -4,7 +4,7 @@ For a complex Hilbert space V and a bounded conjugate-first sesquilinear form b 
 
 ## Proof sketch
 
-The actual Riesz constructor continuousLinearMapOfBilin gives C with ⟨Cu,v⟩=b[u,v]. Take B=C*. The adjoint identity gives the desired orientation and preserves its norm. Uniqueness follows because inner products separate points; the bound follows by taking the supremum over unit u.
+The Riesz representation theorem for bounded sesquilinear forms gives C with ⟨Cu,v⟩=b[u,v]. Take B=C*. The adjoint identity gives the desired orientation and preserves its norm. Uniqueness follows because inner products separate points; the bound follows by taking the supremum over unit u.
 
 ## Depends on
 
@@ -17,5 +17,5 @@ The actual Riesz constructor continuousLinearMapOfBilin gives C with ⟨Cu,v⟩=
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VI §2.1 bounded-form representation and (2.3), printed pp.322–323.
-- Mathlib at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/Dual.lean), InnerProductSpace.continuousLinearMapOfBilin and its application/uniqueness identities, lines189–219; complete RCLike Hilbert standing variables.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VI §2.1 bounded-form representation and (2.3), printed pp. 322–323.
+- Mathlib at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/Dual.lean), InnerProductSpace.continuousLinearMapOfBilin and its application/uniqueness identities, lines 189–219; complete RCLike Hilbert standing variables.

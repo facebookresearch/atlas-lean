@@ -1,14 +1,14 @@
 # Banach-valued Cauchy theorem for a finite homologous cycle
 
-The scalar-cycle conclusion also holds for complex-Banach-valued holomorphic f, with the same finite integer weights and off-domain winding cancellation.
+Let $U\subseteq\mathbb C$ be open, $F$ a complex Banach space, and $f:\mathbb C\to F$ holomorphic on $U$. Let $(p_i)_{i\in I}$ be finitely many closed piecewise $C^1$ paths in $U$, with integer weights $m_i$. If $\sum_i m_i\operatorname{wind}(p_i,w)=0$ for every $w\notin U$, then the Bochner contour integrals satisfy $\sum_i m_i\int_{p_i} f(z)\,dz=0$.
 
 ## Proof sketch
 
-Apply every bounded complex linear functional to the finite sum. The actual interval-integral/linear-map commutation and finite/native path dictionary turn it into the scalar-cycle expression, which vanishes. The norming-functional theorem separates points and gives zero in the Banach space.
+Apply a bounded complex linear functional to the finite sum. Commutation with the interval Bochner integral and the affine comparison of path integrals give the weighted scalar contour integral, which vanishes by the global Cauchy theorem. Hahn–Banach separation gives the vector-valued conclusion.
 
 ## Depends on
 
-- [The existing scalar Cauchy theorem for finite cycles](../../../../../complex-analysis/cauchy-theory/finite-curve-and-banach-comparisons/native-scalar-cauchy-for-cycles.md)
+- [Scalar Cauchy theorem for finite cycles](../../../../../complex-analysis/cauchy-theory/finite-curve-and-banach-comparisons/native-scalar-cauchy-for-cycles.md)
 
 ## Proof depends on
 
@@ -18,4 +18,5 @@ Apply every bounded complex linear functional to the finite sum. The actual inte
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition(1980), Classics in Mathematics reprint, Springer,1995, ISBN3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), III§6.4 Cauchy resolvent calculation, pp.178–179; explicit Banach/scalar cycle comparison.
+- Walter Rudin, *Real and Complex Analysis*, 3rd ed., McGraw–Hill, 1987, Theorem 10.35 (global Cauchy theorem for cycles).
+- Roland Schnaubelt, *Spectral Theory*, Karlsruhe Institute of Technology, summer 2025 lecture notes, 30 July 2025 — [source edition](https://iana.math.kit.edu/downloads/iana3/schnaubelt/Skripten/st-skript.pdf), §5.1, p. 109, equation (5.1) and its reduction through bounded linear functionals.

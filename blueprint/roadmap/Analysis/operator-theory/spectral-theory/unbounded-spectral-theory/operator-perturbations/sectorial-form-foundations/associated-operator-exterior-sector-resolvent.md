@@ -17,4 +17,4 @@ Choose a rotation exp(i alpha), \(|\alpha|<\pi/2-\theta\), separating lambda-gam
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), V Theorem3.2 and §3.10 exterior argument, printed pp.267–268 and280; VI Theorem2.1, printed pp.322–325; explicit rotated-form proof.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), V Theorem 3.2 and §3.10 exterior argument, printed pp. 267–268 and 280; VI Theorem 2.1, printed pp. 322–325; explicit rotated-form proof.

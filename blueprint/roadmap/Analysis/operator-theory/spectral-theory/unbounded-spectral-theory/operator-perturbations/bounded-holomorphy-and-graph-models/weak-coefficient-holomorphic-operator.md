@@ -17,4 +17,4 @@ For each fixed x, the weak-vector theorem makes B(z)x norm-holomorphic. Apply th
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected printing of the second edition(1980), Classics in Mathematics reprint, Springer,1995, ISBN3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), III Theorem3.12, pp.152–153.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected printing of the second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), III Theorem 3.12, pp. 152–153.

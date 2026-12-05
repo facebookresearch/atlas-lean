@@ -10,5 +10,5 @@ The chapters and statements below develop norms and operator topologies.
 - [The positive two-by-two operator norm test](positive-two-by-two-norm-test.md)
 ## Further statements
 
-- [The native closed graph theorem for a linear map](closed-graph-linear-map-continuous.md)
+- [Closed graph theorem for a linear map](closed-graph-linear-map-continuous.md)
 - [Close projections admit a local bounded transport](local-transport-of-close-projections.md)

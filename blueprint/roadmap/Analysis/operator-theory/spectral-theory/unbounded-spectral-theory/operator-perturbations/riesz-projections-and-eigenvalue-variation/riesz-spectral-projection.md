@@ -19,4 +19,4 @@ The resolvent is operator-norm continuous on the compact curve, so the complete 
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition(1980), Classics in Mathematics reprint, Springer,1995, ISBN3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), III equation(6.19) and Theorem6.17, p.178.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), III equation (6.19) and Theorem 6.17, p. 178.

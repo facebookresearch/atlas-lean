@@ -12,4 +12,4 @@ The real nonnegative part and the Hermitian imaginary part obey the quadratic-fo
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VI inequalities (1.15) and (1.31), full bounded-form argument, printed pp.311 and314.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VI inequalities (1.15) and (1.31), full bounded-form argument, printed pp. 311 and 314.

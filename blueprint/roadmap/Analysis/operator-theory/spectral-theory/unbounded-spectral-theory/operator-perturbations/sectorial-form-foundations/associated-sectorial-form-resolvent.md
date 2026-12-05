@@ -17,4 +17,4 @@ The representation domain criterion proves the formula on any such fixed Q when 
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VI (2.3)–(2.5), printed pp.323–324; VII (4.5)–(4.6), printed p.396; explicit inverse-factorization extension.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VI (2.3)–(2.5), printed pp. 323–324; VII (4.5)–(4.6), printed p. 396; explicit inverse-factorization extension.

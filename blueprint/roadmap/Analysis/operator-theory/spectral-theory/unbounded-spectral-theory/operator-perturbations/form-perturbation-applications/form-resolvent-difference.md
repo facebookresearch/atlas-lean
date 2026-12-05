@@ -16,4 +16,4 @@ The inverse identity gives R_z-R_w=j B_z^-1(B_z-B_w)B_w^-1j*. Move the first inv
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII Remark4.6, (4.8) and (4.10), printed p.397.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII Remark 4.6, (4.8) and (4.10), printed p. 397.

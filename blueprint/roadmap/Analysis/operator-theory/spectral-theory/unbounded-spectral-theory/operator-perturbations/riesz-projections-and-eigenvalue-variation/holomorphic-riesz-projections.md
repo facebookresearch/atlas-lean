@@ -4,7 +4,7 @@ On a nonzero complex Banach space E: For a holomorphic closed family A(z), a fix
 
 ## Proof sketch
 
-Joint resolvent holomorphy at each point of Γ and a finite compact cover give one parameter neighborhood where Γ remains in the resolvent. Uniform local resolvent Taylor coefficients on that compact curve integrate to a norm-convergent Taylor series for P(z). Local close-projection transport proves rank constancy. For the contour and moment integrals, apply the exact compact-parameter differentiation theorem over C on the fixed circle interval. The local bounded-inverse derivative formula and Cauchy power series give the required joint continuity of the parameter derivative.
+Joint resolvent holomorphy at each point of Γ and a finite compact cover give one parameter neighborhood where Γ remains in the resolvent. Uniform local resolvent Taylor coefficients on that compact curve integrate to a norm-convergent Taylor series for P(z). Local close-projection transport proves rank constancy. The inverse derivative is jointly continuous on the common resolvent neighborhood. Differentiating under the integral along the fixed contour gives the parameter derivative of P.
 
 ## Depends on
 
@@ -21,4 +21,4 @@ Joint resolvent holomorphy at each point of Γ and a finite compact cover give o
 
 ## Sources
 
-- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition(1980), Classics in Mathematics reprint, Springer,1995, ISBN3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII Theorem1.7 and full proof(1.3)–(1.4), pp.368–369.
+- Tosio Kato, Perturbation Theory for Linear Operators, corrected second edition (1980), Classics in Mathematics reprint, Springer, 1995, ISBN 3-540-58661-X — [source edition](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kato1.pdf), VII Theorem 1.7 and full proof (1.3)–(1.4), pp. 368–369.
