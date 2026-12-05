@@ -112,7 +112,7 @@ private def idleUnit : Label 1 := fun _ => ⟨.always, 0, .unit⟩
 private def branch := oneRow (by decide) (0 : Fin 2) 1 idleUnit (fun _ => trivial)
 
 -- A zero coefficient is a numerical no-op but cannot disguise a syntactic unit action as dense.
-private theorem unitTagAtZeroFactor : ¬branch.semantics.pureDense 0 := by
+private theorem unitTagAtZeroFactor : ¬branch.PurelyDenseCounter 0 := by
   intro h
   have bad := h (0, idleUnit, 1) (Finset.mem_singleton_self _)
   contradiction
@@ -158,9 +158,24 @@ private theorem thresholdBoundary : (Guard.eq 2).Testable 2 ∧ (Guard.eq 2).Hol
     ¬(Guard.gt 2).Holds 2 ∧ ¬(Guard.lt 3).Testable 2 := by
   norm_num [Guard.Testable, Guard.Holds]
 
+private def twoTest : Machine 1 1 (Guard.Testable 2) where
+  positive := by decide
+  initial := 0
+  final := 0
+  table := {(0, fun _ => ⟨.eq 2, 0, .unit⟩, 0)}
+  guards := fun _ hr _ => by
+    rw [Finset.mem_singleton.mp hr]
+    exact Nat.le_refl 2
+
+-- The table-level classifier reads the rows: the `eq 2` row is 2-testable but not 1-testable.
+private theorem twoTestableNotOne : twoTest.TestableCounter 2 0 ∧ ¬twoTest.TestableCounter 1 0 :=
+  ⟨twoTest.testable_of_guard_alphabet 0, fun h => by
+    have bad : 2 ≤ 1 := h _ (Finset.mem_singleton_self _)
+    omega⟩
+
 -- A downstream use of the unit-step invariant needs no choices of instances or universes.
 private theorem discreteCounterFromZero {q n : ℕ} (M : Machine q n) (i : Fin n)
-    (unit : M.semantics.discrete i) {c : Config q n}
+    (unit : M.DiscreteCounter i) {c : Config q n}
     (h : M.semantics.toLTS.CanReach M.semantics.start c) : ∃ z : ℤ, (c.2 i : ℝ) = z := by
   obtain ⟨trace, run⟩ := h
   exact M.integral_of_discrete i unit _ trace _ run ⟨0, by simp [Machine.semantics]⟩
