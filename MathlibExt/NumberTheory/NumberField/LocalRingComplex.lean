@@ -57,8 +57,6 @@ instance : IsLocalization.AtPrime (localRing σK v) v.asIdeal :=
     Localization.subalgebra.isLocalization_ofField K _ _
   IsLocalization.isLocalization_of_algEquiv _ (locAlgEquiv σK v)
 
-instance : IsDomain (localRing σK v) := inferInstance
-
 instance : IsDiscreteValuationRing (localRing σK v) :=
   IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain (𝓞 K) v.ne_bot _
 
@@ -69,8 +67,6 @@ theorem algebraMap_coe (x : 𝓞 K) : ((algebraMap (𝓞 K) (localRing σK v) x 
 /-- For `x ∈ 𝓞 K`, `σK x` lies in `localRing σK v`. -/
 theorem coe_mem (x : 𝓞 K) : σK x ∈ localRing σK v :=
   (algebraMap (𝓞 K) (localRing σK v) x).2
-
-instance : v.asIdeal.IsMaximal := v.isMaximal
 
 /-- The isomorphism of `𝓞 K`-algebras `𝓞 K ⧸ v ≃ₐ ResidueField (localRing σK v)` sending the class
 of `x` to the residue of the image of `x` (`resEquiv_mk`). -/
