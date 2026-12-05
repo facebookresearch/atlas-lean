@@ -42,7 +42,8 @@ example (ν : ProbabilityMeasure ℝ) : mixture half sum_half (fun _ ↦ ν) = �
   rw [toMeasure_mixture, ← Finset.sum_smul, sum_half, one_smul]
 
 /-- With the weights `1, 0` the mixture is the first component, whatever the second. -/
-example (ν₀ ν₁ : ProbabilityMeasure ℝ) : mixture oneZero sum_oneZero ![ν₀, ν₁] = ν₀ := by
+theorem mixture_oneZero (ν₀ ν₁ : ProbabilityMeasure ℝ) :
+    mixture oneZero sum_oneZero ![ν₀, ν₁] = ν₀ := by
   apply ProbabilityMeasure.toMeasure_injective
   simp [Fin.sum_univ_two]
 
@@ -162,5 +163,74 @@ example {p : ℝ} (hp : 1 ≤ p) :
       convert measure_empty (μ := (unif : Measure (Fin 2)))
       ext i
       fin_cases i <;> simp
+
+theorem hasSum_inv_two_pow : HasSum (fun n : ℕ ↦ (2 ^ (n + 1) : ℝ≥0∞)⁻¹) 1 := by
+  have h : ∑' n : ℕ, (2 ^ (n + 1) : ℝ≥0∞)⁻¹ = 1 := by
+    simp_rw [ENNReal.inv_pow]
+    rw [ENNReal.tsum_geometric_add_one, ENNReal.one_sub_inv_two, inv_inv,
+      ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]
+  exact h ▸ CompleteLattice.summable.hasSum
+
+/-- A law on `ℝ` with an infinite first moment: the mass `2⁻ⁿ⁻¹` at `2ⁿ⁺¹` for each `n : ℕ`. -/
+noncomputable def ρ : ProbabilityMeasure ℝ :=
+  @Measure.toProbabilityMeasure ℝ _
+    (Measure.sum fun n : ℕ ↦ (2 ^ (n + 1) : ℝ≥0∞)⁻¹ • Measure.dirac ((2 : ℝ) ^ (n + 1)))
+    hasSum_inv_two_pow.isProbabilityMeasure_sum_dirac_ennreal
+
+/-- For `p ≥ 1` the `p`-th moment of `ρ` is infinite: each atom contributes
+`2⁻ⁿ⁻¹ (2ⁿ⁺¹) ^ p ≥ 1`. -/
+theorem lintegral_edist_rpow_ρ {p : ℝ} (hp : 1 ≤ p) :
+    ∫⁻ y, edist (0 : ℝ) y ^ p ∂(ρ : Measure ℝ) = ⊤ := by
+  rw [ρ, Measure.coe_toProbabilityMeasure, lintegral_sum_measure]
+  simp_rw [lintegral_smul_measure, lintegral_dirac, smul_eq_mul]
+  refine top_unique ((ENNReal.tsum_const_eq_top_of_ne_zero one_ne_zero).symm.le.trans
+    (tsum_le_tsum fun n ↦ ?_))
+  have h2 : edist (0 : ℝ) (2 ^ (n + 1)) = 2 ^ (n + 1) := by
+    rw [edist_dist, Real.dist_eq, zero_sub, abs_neg, abs_of_pos (by positivity)]
+    simp
+  rw [h2]
+  calc (1 : ℝ≥0∞) = (2 ^ (n + 1))⁻¹ * 2 ^ (n + 1) :=
+        (ENNReal.inv_mul_cancel (by simp) (by simp)).symm
+    _ ≤ (2 ^ (n + 1))⁻¹ * (2 ^ (n + 1)) ^ p := by
+        gcongr
+        calc (2 : ℝ≥0∞) ^ (n + 1) = (2 ^ (n + 1)) ^ (1 : ℝ) := (ENNReal.rpow_one _).symm
+          _ ≤ (2 ^ (n + 1)) ^ p := ENNReal.rpow_le_rpow_of_exponent_le (one_le_pow₀ one_le_two) hp
+
+/-- For `p ≥ 1`, `W_p(δ_0, ρ) = ∞`: the only coupling of `δ_0` and `ρ` moves each point `y` of
+`ρ`'s support from `0`, at cost `∫ |y| ^ p dρ(y) = ∞`. -/
+theorem wasserstein_δ_ρ {p : ℝ} (hp : 1 ≤ p) : wasserstein p (δ 0) ρ = ⊤ := by
+  have hp0 : 0 < p := zero_lt_one.trans_le hp
+  have hT : transportCost p (δ 0) ρ = ⊤ := by
+    refine top_unique (le_iInf₂ fun π hπ ↦ le_of_eq ?_)
+    have h1 : ∀ᵐ z ∂(π : Measure (ℝ × ℝ)), z.1 = 0 := by
+      refine ae_of_ae_map (p := (· = (0 : ℝ))) measurable_fst.aemeasurable ?_
+      rw [← hπ.1]
+      change ∀ᵐ w ∂(Measure.dirac (0 : ℝ)), w = 0
+      rw [ae_dirac_eq]
+      exact rfl
+    calc ⊤ = ∫⁻ y, edist (0 : ℝ) y ^ p ∂(ρ : Measure ℝ) := (lintegral_edist_rpow_ρ hp).symm
+      _ = ∫⁻ z, edist (0 : ℝ) z.2 ^ p ∂(π : Measure (ℝ × ℝ)) := by
+          rw [hπ.2, lintegral_map (f := fun y : ℝ ↦ edist (0 : ℝ) y ^ p) (by fun_prop)
+            measurable_snd]
+      _ = ∫⁻ z, edist z.1 z.2 ^ p ∂(π : Measure (ℝ × ℝ)) :=
+          lintegral_congr_ae (h1.mono fun z hz ↦ by simp only [hz])
+  rw [wasserstein, hT, ENNReal.top_rpow_of_pos (by positivity)]
+
+/-- A component of weight `0` adds nothing, even at infinite cost, as `0 · ∞ = 0`. With the
+weights `1, 0`, `ν = (δ_0, δ_0)` and `μ = (δ_1, ρ)`, the second pair is at distance
+`W_p(δ_0, ρ) = ∞`, yet the right side is `1 · 1 + 0 · ∞ = 1`; the mixtures are `δ_0` and `δ_1`,
+so the left side is `1` as well. -/
+example {p : ℝ} (hp : 1 ≤ p) :
+    wasserstein p (δ 0) ρ = ⊤ ∧
+      wasserstein p (mixture oneZero sum_oneZero ![δ 0, δ 0])
+          (mixture oneZero sum_oneZero ![δ 1, ρ]) ^ p = 1 ∧
+      ∑ i, (oneZero i : ℝ≥0∞) * wasserstein p (![δ 0, δ 0] i) (![δ 1, ρ] i) ^ p = 1 := by
+  have hp0 : 0 < p := zero_lt_one.trans_le hp
+  refine ⟨wasserstein_δ_ρ hp, ?_, ?_⟩
+  · rw [mixture_oneZero, mixture_oneZero, wasserstein_dirac hp0]
+    norm_num [edist_dist, Real.dist_eq]
+  · simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, oneZero]
+    rw [wasserstein_dirac hp0, wasserstein_δ_ρ hp]
+    norm_num [edist_dist, Real.dist_eq, ENNReal.top_rpow_of_pos hp0]
 
 end MathlibExtTest.MeasureTheory.OptimalTransport.WassersteinMixture
