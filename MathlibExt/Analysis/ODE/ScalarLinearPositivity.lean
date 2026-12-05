@@ -31,8 +31,9 @@ positive. The coefficient need not be continuous where `d < 0`: in a population 
 Up to the first zero `τ` of `d` the solution is nonnegative, so `g` is continuous on `[0, τ]`, and
 the uniqueness theorem `MetaMathlibExt.eq_zero_of_hasDerivAt_eq_mul` makes `d` vanish on all of
 `[0, τ]`, against `d(0) > 0`.
-`MathlibExt.Analysis.ODE.BarrierDissipation.pos_of_hasDerivWithinAt_eq_mul` is the case of a
-coefficient continuous on all of `[0, ∞)`, with one-sided derivatives.
+`MathlibExt.Analysis.ODE.BarrierDissipation.pos_of_hasDerivWithinAt_eq_mul` reaches the same
+conclusion from one-sided derivatives, for a coefficient continuous on all of `[0, ∞)`; neither
+result contains the other.
 -/
 
 @[expose] public section
