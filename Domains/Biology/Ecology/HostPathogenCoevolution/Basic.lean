@@ -13,10 +13,13 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Order.Filter.AtTopBot.Basic
 import MathlibExt.Analysis.Control.Barbalat
 import MathlibExt.Analysis.ODE.BarrierDissipation
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -57,10 +60,10 @@ The Lyapunov function is `V = g(S*, S) + g(I*, I)` with the Volterra function
 solutions in the open quadrant `V̇ = -m₁ ((S - S*) + (I - I*))²`, which vanishes on the whole
 line `S + I = S* + I*`, so convergence needs an invariance step, done here along each
 trajectory rather than with a semiflow. `V` is nonincreasing, so the solution stays in a box
-`[m, M]²` with `m > 0`; the dissipation bound and
+`(0, B]²`; the dissipation bound and
 `MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation` give `N → N*`; then
-`N'` is Lipschitz, so Barbălat's lemma (`MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitz`)
-gives `N' → 0`, and
+`N'` is Lipschitz, so Barbălat's lemma
+(`MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith`) gives `N' → 0`, and
 `N' = (b + α) (S - S*) - (α + m₀ + m₁ (N + N*)) (N - N*)` gives `S → S*` and `I → I*`.
 
 ## References
@@ -77,8 +80,8 @@ open scoped Topology
 
 namespace Domains.Biology.Ecology.HostPathogenCoevolution
 
-open MathlibExt.Biology.Epidemiology.SEIRVital (volterra volterra_nonneg hasDerivAt_volterra
-  le_of_volterra_le le_two_mul_of_volterra_le sq_le_volterra)
+open MathlibExt.Biology.Epidemiology.SEIRVital (volterra volterra_nonneg volterra_eq_zero_iff
+  hasDerivAt_volterra le_of_volterra_le le_two_mul_of_volterra_le sq_le_volterra)
 
 /-- **Host–pathogen model with density-dependent mortality.** The birth rate `b(x₁)` of
 susceptible hosts as a function of host resistance `x₁`, the disease-induced death rate `α(x₂)`
@@ -313,24 +316,8 @@ end Threshold
 
 -- The Lyapunov function `V(S, I) = g(S*, S) + g(I*, I)`, with the Volterra function
 -- `g(a, x) = x - a - a log (x / a)`.
-noncomputable def lyapunov (x₁ x₂ S I : ℝ) : ℝ :=
+private noncomputable def lyapunov (x₁ x₂ S I : ℝ) : ℝ :=
   volterra (P.endemicS x₁ x₂) S + volterra (P.endemicI x₁ x₂) I
-
-end Params
-
-/-! ### Calculus on `[0, ∞)` -/
-
--- A bound on a derivative on `[0, ∞)` gives a Lipschitz bound there.
-private theorem abs_sub_le_of_hasDerivAt {u u' : ℝ → ℝ} {L : ℝ}
-    (hd : ∀ t, 0 ≤ t → HasDerivAt u (u' t) t) (hb : ∀ t, 0 ≤ t → |u' t| ≤ L) :
-    ∀ s t, 0 ≤ s → 0 ≤ t → |u t - u s| ≤ L * |t - s| := by
-  intro s t hs ht
-  have := (convex_Ici (0 : ℝ)).norm_image_sub_le_of_norm_hasDerivWithin_le (f := u) (f' := u')
-    (fun x hx => (hd x hx).hasDerivWithinAt)
-    (fun x hx => by simpa [Real.norm_eq_abs] using hb x hx) (mem_Ici.2 hs) (mem_Ici.2 ht)
-  simpa [Real.norm_eq_abs] using this
-
-namespace Params
 
 section Stability
 
@@ -363,7 +350,7 @@ theorem I_pos (h : P.IsSolution x₁ x₂ S I) (hI0 : 0 < I 0) {t : ℝ} (ht : 0
     exact (h.infected t ht).hasDerivWithinAt.congr_deriv (by ring)
 
 -- Along solutions in the open quadrant, `V̇ = -m₁ ((S - S*) + (I - I*))²`.
-theorem hasDerivAt_lyapunov (h : P.IsSolution x₁ x₂ S I) (hβ : P.β (x₁ - x₂) ≠ 0)
+private theorem hasDerivAt_lyapunov (h : P.IsSolution x₁ x₂ S I) (hβ : P.β (x₁ - x₂) ≠ 0)
     (ha : P.endemicS x₁ x₂ ≠ 0) (hc : P.endemicI x₁ x₂ ≠ 0) {t : ℝ} (ht : 0 ≤ t)
     (hS : S t ≠ 0) (hI : I t ≠ 0) :
     HasDerivAt (fun s => P.lyapunov x₁ x₂ (S s) (I s))
@@ -394,7 +381,7 @@ variable (h : P.IsSolution x₁ x₂ S I) (hb : 0 < P.b x₁) (hα : 0 < P.α x�
 include h hb hα hβ hR hS0 hI0
 
 -- `V` is nonincreasing along a solution that starts in the open quadrant.
-theorem lyapunov_antitoneOn :
+private theorem lyapunov_antitoneOn :
     AntitoneOn (fun t => P.lyapunov x₁ x₂ (S t) (I t)) (Ici 0) := by
   have ha := endemicS_pos hb hα hβ
   have hc := (endemicI_pos_iff hb hα hβ).2 hR
@@ -408,12 +395,12 @@ theorem lyapunov_antitoneOn :
   have := sq_nonneg (S x + I x - (P.endemicS x₁ x₂ + P.endemicI x₁ x₂))
   nlinarith
 
-theorem lyapunov_le_initial {t : ℝ} (ht : 0 ≤ t) :
+private theorem lyapunov_le_initial {t : ℝ} (ht : 0 ≤ t) :
     P.lyapunov x₁ x₂ (S t) (I t) ≤ P.lyapunov x₁ x₂ (S 0) (I 0) :=
   h.lyapunov_antitoneOn hb hα hβ hR hS0 hI0 (mem_Ici.2 le_rfl) (mem_Ici.2 ht) ht
 
 -- Persistence and boundedness: `S, I ≤ 2 (V(0) + S*) + 2 (V(0) + I*)`.
-theorem le_bound {t : ℝ} (ht : 0 ≤ t) :
+private theorem le_bound {t : ℝ} (ht : 0 ≤ t) :
     S t ≤ 2 * (P.lyapunov x₁ x₂ (S 0) (I 0) + P.endemicS x₁ x₂) +
         2 * (P.lyapunov x₁ x₂ (S 0) (I 0) + P.endemicI x₁ x₂) ∧
       I t ≤ 2 * (P.lyapunov x₁ x₂ (S 0) (I 0) + P.endemicS x₁ x₂) +
@@ -518,8 +505,6 @@ theorem tendsto_total :
       ((P.b x₁ * S t - P.β (x₁ - x₂) * S t * I t - P.mortality (S t + I t) * S t) +
         (P.β (x₁ - x₂) * S t * I t - P.α x₂ * I t - P.mortality (S t + I t) * I t)) t :=
     fun t ht => (h.susceptible t ht).add (h.infected t ht)
-  have hNL := abs_sub_le_of_hasDerivAt hNd (L := K + K) fun t ht =>
-    (abs_add_le _ _).trans (add_le_add (hbd t ht).2.2.1 (hbd t ht).2.2.2)
   have hlim : Tendsto (fun t => |S t + I t - (P.endemicS x₁ x₂ + P.endemicI x₁ x₂)|) atTop
       (𝓝 0) := by
     refine MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation
@@ -527,8 +512,10 @@ theorem tendsto_total :
       (fun t ht => add_nonneg (volterra_nonneg ha (hbd t ht).1.1)
         (volterra_nonneg hc (hbd t ht).2.1.1)) (fun t _ => abs_nonneg _) ?_ ?_
     · intro s t hs hst
-      have h1 := hNL s t hs (hs.trans hst)
-      rw [abs_of_nonneg (sub_nonneg.2 hst)] at h1
+      have h1 := MathlibExt.Analysis.ODE.BarrierDissipation.norm_sub_le_of_deriv (M := K + K)
+        (fun τ hτ => (hNd τ hτ).hasDerivWithinAt) (fun τ hτ => (abs_add_le _ _).trans
+          (add_le_add (hbd τ hτ).2.2.1 (hbd τ hτ).2.2.2)) hs hst
+      rw [Real.norm_eq_abs] at h1
       have h2 := abs_sub_abs_le_abs_sub (S t + I t - (P.endemicS x₁ x₂ + P.endemicI x₁ x₂))
         (S s + I s - (P.endemicS x₁ x₂ + P.endemicI x₁ x₂))
       have h3 : S t + I t - (P.endemicS x₁ x₂ + P.endemicI x₁ x₂) -
@@ -552,49 +539,27 @@ theorem tendsto_total :
 theorem tendsto_totalRate :
     Tendsto (fun t => P.b x₁ * S t - P.α x₂ * I t - P.mortality (S t + I t) * (S t + I t))
       atTop (𝓝 0) := by
-  have hm₀ := P.m₀_pos
-  have hm₁ := P.m₁_pos
   obtain ⟨B, K, hK, hbd⟩ := h.exists_bounds hb hα hβ hR hS0 hI0
   have hNd : ∀ t, 0 ≤ t → HasDerivAt (fun t => S t + I t)
       (P.b x₁ * S t - P.α x₂ * I t - P.mortality (S t + I t) * (S t + I t)) t := fun t ht =>
     ((h.susceptible t ht).add (h.infected t ht)).congr_deriv (by ring)
-  have hSL := abs_sub_le_of_hasDerivAt h.susceptible fun t ht => (hbd t ht).2.2.1
-  have hIL := abs_sub_le_of_hasDerivAt h.infected fun t ht => (hbd t ht).2.2.2
-  have hNL := abs_sub_le_of_hasDerivAt (L := K + K)
-    (fun t ht => (h.susceptible t ht).add (h.infected t ht)) fun t ht =>
-    (abs_add_le _ _).trans (add_le_add (hbd t ht).2.2.1 (hbd t ht).2.2.2)
-  have hB : 0 ≤ B := (hbd 0 le_rfl).1.1.le.trans (hbd 0 le_rfl).1.2
-  set L := P.b x₁ * K + P.α x₂ * K + (P.m₀ + P.m₁ * (4 * B)) * (K + K) with hL
-  have hL0 : 0 ≤ L := by positivity
-  refine MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitz
-    (h.tendsto_total hb hα hβ hR hS0 hI0) hNd hL0
-    fun s t hs ht => ?_
-  have e : P.b x₁ * S t - P.α x₂ * I t - P.mortality (S t + I t) * (S t + I t) -
-      (P.b x₁ * S s - P.α x₂ * I s - P.mortality (S s + I s) * (S s + I s)) =
-      P.b x₁ * (S t - S s) - P.α x₂ * (I t - I s) -
-        (P.m₀ + P.m₁ * ((S t + I t) + (S s + I s))) * (S t + I t - (S s + I s)) := by
-    simp only [mortality]; ring
-  obtain ⟨⟨hSt, hStB⟩, ⟨hIt, hItB⟩, -⟩ := hbd t ht
-  obtain ⟨⟨hSs, hSsB⟩, ⟨hIs, hIsB⟩, -⟩ := hbd s hs
-  have hmb : |P.m₀ + P.m₁ * ((S t + I t) + (S s + I s))| ≤ P.m₀ + P.m₁ * (4 * B) := by
-    rw [abs_of_pos (by positivity)]
-    have : (S t + I t) + (S s + I s) ≤ 4 * B := by linarith
-    nlinarith
-  have hN' : S t + I t - (S s + I s) = (S t + I t) - (S s + I s) := rfl
-  rw [e]
-  refine (abs_sub_sub_le _ _ _).trans ?_
-  rw [abs_mul, abs_mul, abs_mul, abs_of_pos hb, abs_of_pos hα]
-  have k1 := hSL s t hs ht
-  have k2 := hIL s t hs ht
-  have k3 := hNL s t hs ht
-  have k4 : |P.m₀ + P.m₁ * ((S t + I t) + (S s + I s))| * |S t + I t - (S s + I s)| ≤
-      (P.m₀ + P.m₁ * (4 * B)) * ((K + K) * |t - s|) :=
-    mul_le_mul hmb k3 (abs_nonneg _) (by positivity)
-  have k5 : P.b x₁ * |S t - S s| ≤ P.b x₁ * (K * |t - s|) := mul_le_mul_of_nonneg_left k1 hb.le
-  have k6 : P.α x₂ * |I t - I s| ≤ P.α x₂ * (K * |t - s|) := mul_le_mul_of_nonneg_left k2 hα.le
-  have : L * |t - s| = P.b x₁ * (K * |t - s|) + P.α x₂ * (K * |t - s|) +
-      (P.m₀ + P.m₁ * (4 * B)) * ((K + K) * |t - s|) := by rw [hL]; ring
-  linarith
+  -- the state `(S, I)` is Lipschitz on `[0, ∞)`, with values in the box `[0, B]²`
+  have hγ : LipschitzOnWith (Real.toNNReal K) (fun t => (S t, I t)) (Ici 0) :=
+    (convex_Ici 0).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
+      (fun t ht => ((h.susceptible t ht).prodMk (h.infected t ht)).hasDerivWithinAt)
+      fun t ht => by
+        rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ hK, Prod.norm_def,
+          Real.norm_eq_abs, Real.norm_eq_abs]
+        exact max_le (hbd t ht).2.2.1 (hbd t ht).2.2.2
+  -- `N'` is a polynomial in the state, hence Lipschitz on the box
+  obtain ⟨K', hK'⟩ := (show ContDiff ℝ 1 (fun p : ℝ × ℝ =>
+      P.b x₁ * p.1 - P.α x₂ * p.2 - P.mortality (p.1 + p.2) * (p.1 + p.2)) by
+    simp only [mortality]; fun_prop).contDiffOn.exists_lipschitzOnWith
+    (s := Icc 0 B ×ˢ Icc 0 B) one_ne_zero ((convex_Icc 0 B).prod (convex_Icc 0 B))
+    (isCompact_Icc.prod isCompact_Icc)
+  exact MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith
+    (h.tendsto_total hb hα hβ hR hS0 hI0) hNd (hK'.comp hγ fun t ht =>
+      ⟨⟨(hbd t ht).1.1.le, (hbd t ht).1.2⟩, ⟨(hbd t ht).2.1.1.le, (hbd t ht).2.1.2⟩⟩)
 
 -- Convergence to the endemic equilibrium. Let `m₀, m₁ > 0`, let `b(x₁)`, `α(x₂)` and
 -- `β(x₁ - x₂)` be positive and `R₀ > 1`. Every solution of the host–pathogen model with
@@ -633,15 +598,6 @@ end Convergence
 
 end IsSolution
 
--- The Volterra function `g(a, ·)` is continuous at `a`, where it vanishes.
-private theorem continuousAt_volterra {a : ℝ} (ha : 0 < a) : ContinuousAt (volterra a) a := by
-  have hlog : ContinuousAt (fun x => log (x / a)) a :=
-    (continuousAt_id.div_const a).log (by simp [ha.ne'])
-  exact (continuousAt_id.sub continuousAt_const).sub (continuousAt_const.mul hlog)
-
-private theorem volterra_self {a : ℝ} (ha : 0 < a) : volterra a a = 0 := by
-  simp [volterra, div_self ha.ne']
-
 -- Lyapunov stability of the endemic equilibrium. Let `m₀, m₁ > 0`, let `b(x₁)`, `α(x₂)`
 -- and `β(x₁ - x₂)` be positive and `R₀ > 1`. For every `ε > 0` there is `δ > 0` such that every
 -- solution of the host–pathogen model with `S(0), I(0) > 0` within distance `δ` of `(S*, I*)`
@@ -661,16 +617,17 @@ theorem endemic_lyapunovStable (hb : 0 < P.b x₁) (hα : 0 < P.α x₂) (hβ : 
       η ≤ ε ^ 2 / (4 * (2 * (1 + P.endemicS x₁ x₂ + P.endemicI x₁ x₂))) :=
     ⟨min 1 (ε ^ 2 / (4 * (2 * (1 + P.endemicS x₁ x₂ + P.endemicI x₁ x₂)))),
       lt_min one_pos (by positivity), min_le_left _ _, min_le_right _ _⟩
-  obtain ⟨δ₁, hδ₁, hS⟩ := Metric.continuousAt_iff.1 (continuousAt_volterra ha) (η / 2)
-    (by positivity)
-  obtain ⟨δ₂, hδ₂, hI⟩ := Metric.continuousAt_iff.1 (continuousAt_volterra hc) (η / 2)
-    (by positivity)
+  have hcont : ∀ {a : ℝ}, 0 < a → ContinuousAt (volterra a) a := fun {a} ha => by
+    unfold volterra
+    fun_prop (disch := positivity)
+  obtain ⟨δ₁, hδ₁, hS⟩ := Metric.continuousAt_iff.1 (hcont ha) (η / 2) (by positivity)
+  obtain ⟨δ₂, hδ₂, hI⟩ := Metric.continuousAt_iff.1 (hcont hc) (η / 2) (by positivity)
   refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun S I h hS0 hI0 hd t ht => ?_⟩
   rw [Prod.dist_eq, max_lt_iff] at hd
   have v1 := hS (hd.1.trans_le (min_le_left _ _))
   have v2 := hI (hd.2.trans_le (min_le_right _ _))
-  rw [volterra_self ha, Real.dist_eq, sub_zero] at v1
-  rw [volterra_self hc, Real.dist_eq, sub_zero] at v2
+  rw [(volterra_eq_zero_iff ha ha).2 rfl, Real.dist_eq, sub_zero] at v1
+  rw [(volterra_eq_zero_iff hc hc).2 rfl, Real.dist_eq, sub_zero] at v2
   have hle := h.lyapunov_le_initial hb hα hβ hR hS0 hI0 ht
   have hSp := h.S_pos hS0 ht
   have hIp := h.I_pos hI0 ht
