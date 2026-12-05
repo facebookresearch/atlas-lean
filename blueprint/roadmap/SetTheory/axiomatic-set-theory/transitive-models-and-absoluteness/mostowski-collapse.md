@@ -12,6 +12,12 @@ $\pi(y) = \{\pi(x) : x \in y \cap N\}$. The pair $(\bar N, \pi)$ is the *Mostows
 - [Relativization and transitive models of set theory](relativization-and-transitive-models.md)
 - [Transitive set](../transitive-sets-and-von-neumann-ordinals/transitive-set.md)
 
+## Proof depends on
+
+- [Foundation is equivalent to ∈-induction over ZF without Foundation](../zermelo-fraenkel-axioms/foundation-equivalent-to-epsilon-induction.md)
+
+The collapse map is defined by recursion on $(N, \in)$ (Koepke, §7, proof of Theorem 37); the recursion theorem it uses has no page yet.
+
 ## Sources
 
 - Peter Koepke, *Models of Set Theory I*, lecture notes, University of Bonn, summer semester 2013,

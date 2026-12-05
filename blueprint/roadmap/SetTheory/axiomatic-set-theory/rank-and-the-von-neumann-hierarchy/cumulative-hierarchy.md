@@ -20,6 +20,10 @@ is not a statement about any particular model of set theory.
 
 - [Zermelo–Fraenkel set theory ZF as a first-order theory](../zermelo-fraenkel-axioms/zf-axioms.md)
 
+## Proof depends on
+
+The stage equations are the definition. Existence and uniqueness of the hierarchy satisfying them require transfinite recursion in the specified theory (Miquel, Exercise 1.11(2)–(3)).
+
 ## Sources
 
 - Alexandre Miquel, *An Introduction to Forcing*, graduate course notes, Facultad de Ingeniería,

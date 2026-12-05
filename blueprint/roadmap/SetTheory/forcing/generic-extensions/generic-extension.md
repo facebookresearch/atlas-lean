@@ -22,6 +22,12 @@ with $v$ a $P$-name and $p \in P$, defined by recursion on rank inside the groun
 - [Relativization and transitive models of set theory](../../axiomatic-set-theory/transitive-models-and-absoluteness/relativization-and-transitive-models.md)
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../../axiomatic-set-theory/zermelo-fraenkel-axioms/zfc-axioms.md)
 
+## Proof depends on
+
+- [Foundation is equivalent to ∈-induction over ZF without Foundation](../../axiomatic-set-theory/zermelo-fraenkel-axioms/foundation-equivalent-to-epsilon-induction.md)
+
+The canonical-name and generic-filter-name arguments also require recursion inside the ground model (Koepke, §6, Theorems 32 and 34; Lemma 51).
+
 ## Sources
 
 - Peter Koepke, *Models of Set Theory I*, lecture notes, University of Bonn, summer semester 2013,
