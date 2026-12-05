@@ -12,7 +12,8 @@ $\mathcal{ALCSCC}^{++}$ extends the description logic $\mathcal{ALC}$ with const
 
 ## Depends on
 
-- [ALC syntax, semantics and reasoning tasks](../../alc-syntax-semantics-and-reasoning-tasks.md)
+- [Concept](../../alc-description-logic/concept.md)
+- [Interpretation](../../alc-description-logic/interpretation.md)
 
 ## Proof depends on
 
