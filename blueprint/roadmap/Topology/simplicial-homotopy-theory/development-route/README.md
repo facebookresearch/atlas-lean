@@ -9,3 +9,5 @@ This chapter develops simplicial categories, quasicategories, Segal spaces and c
 - [Development of model categories](../../homotopical-algebra/model-category-development/README.md)
 
 - [Complete multi-fold Segal model structures](multi-fold-segal-models.md)
+
+- [Exit paths of stratified spaces](stratified-exit-paths/README.md)
