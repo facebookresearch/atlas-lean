@@ -14,6 +14,7 @@ public import Mathlib.Analysis.Normed.Lp.lpSpace
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import MathlibExt.Analysis.ODE.DiscreteDelay
 import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
+import MathlibExt.MeasureTheory.Function.ScheffeLemma
 import MathlibExt.Probability.BinomialPoissonLimit
 import Mathlib.Topology.Algebra.Order.Floor
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
@@ -473,12 +474,6 @@ def recordSet (f : ℕ → ℝ) (a : ℝ) : Set ℕ :=
 
 variable {f : ℕ → ℝ} {a : ℝ}
 
--- The exponential series `∑ aᵐ / m! = eᵃ`.
-private theorem hasSum_pow_div_factorial (a : ℝ) :
-    HasSum (fun m : ℕ => a ^ m / m.factorial) (Real.exp a) := by
-  rw [Real.exp_eq_exp_ℝ]
-  exact NormedSpace.expSeries_div_hasSum_exp a
-
 -- The unnormalized stationary weights with leading index `i`: `w i = 1`, `w k = 0` for
 -- `k < i`, and `w k = (∑_{j<k} w j f(j) a^{k-j}/(k-j)!) / (f i - f k)` for `k > i`.
 private noncomputable def weight (f : ℕ → ℝ) (a : ℝ) (i k : ℕ) : ℝ :=
@@ -620,27 +615,23 @@ private theorem summable_weight (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
       exact htail
     linarith
 
--- The Poisson weights are absolutely summable with sum one.
-private theorem summable_norm_poisson (a : ℝ) :
-    Summable fun m : ℕ => ‖Real.exp (-a) * a ^ m / m.factorial‖ := by
-  have h := (Real.summable_pow_div_factorial |a|).mul_left (Real.exp (-a))
-  refine h.congr fun m => ?_
-  rw [Real.norm_eq_abs, abs_div, abs_mul, abs_pow, abs_of_pos (Real.exp_pos _),
-    Nat.abs_cast]
-  ring
+-- For `a ≥ 0`, the Poisson weights `e^{-a} aᵐ / m!` sum to one (Mathlib's
+-- `ProbabilityTheory.hasSum_one_poissonMeasure`).
+private theorem hasSum_poisson (ha : 0 ≤ a) :
+    HasSum (fun m : ℕ => Real.exp (-a) * a ^ m / m.factorial) 1 := by
+  have h := ProbabilityTheory.hasSum_one_poissonMeasure (Real.toNNReal a)
+  simpa [Real.coe_toNNReal a ha] using h
 
-private theorem tsum_poisson (a : ℝ) :
-    ∑' m : ℕ, Real.exp (-a) * a ^ m / m.factorial = 1 := by
-  have h := (hasSum_pow_div_factorial a).mul_left (Real.exp (-a))
-  rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] at h
-  simpa only [mul_div_assoc] using h.tsum_eq
-
--- Cauchy product with the Poisson weights: `∑ₖ ∑_{j ≤ k} g j e^{-a} a^{k-j}/(k-j)! = ∑ⱼ g j`.
-private theorem hasSum_conv_poisson {g : ℕ → ℝ} (hg : Summable fun j => ‖g j‖) (a : ℝ) :
+-- For `a ≥ 0` and `∑ⱼ ‖gⱼ‖ < ∞`, the Cauchy product with the Poisson weights:
+-- `∑ₖ ∑_{j ≤ k} gⱼ e^{-a} a^{k-j}/(k-j)! = ∑ⱼ gⱼ`.
+private theorem hasSum_conv_poisson (ha : 0 ≤ a) {g : ℕ → ℝ} (hg : Summable fun j => ‖g j‖) :
     HasSum (fun k => ∑ j ∈ Finset.range (k + 1),
       g j * (Real.exp (-a) * a ^ (k - j) / (k - j).factorial)) (∑' j, g j) := by
-  have h := hasSum_sum_range_mul_of_summable_norm hg (summable_norm_poisson a)
-  rwa [tsum_poisson, mul_one] at h
+  have hp := hasSum_poisson ha
+  have hpn : Summable fun m : ℕ => ‖Real.exp (-a) * a ^ m / m.factorial‖ :=
+    hp.summable.congr fun m => (Real.norm_of_nonneg (by positivity)).symm
+  have h := hasSum_sum_range_mul_of_summable_norm hg hpn
+  rwa [hp.tsum_eq, mul_one] at h
 
 -- A convergent sequence of reals is bounded.
 private theorem exists_abs_le_of_tendsto (hlim : Tendsto f atTop (𝓝 1)) :
@@ -697,7 +688,7 @@ theorem existsUnique_isStationaryProb (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
     rw [← weight_conv hrec k, Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ => by ring
   have hmean : ∑' j, weight f a i j * f j = Real.exp (-a) * (f i * S) := by
-    have h1 := hasSum_conv_poisson (summable_norm_mul_of_abs_le hws hw0 hB) a
+    have h1 := hasSum_conv_poisson ha (summable_norm_mul_of_abs_le hws hw0 hB)
     simp only [hterm] at h1
     exact h1.unique ((hws.hasSum.mul_left (f i)).mul_left _)
   refine ⟨fun k => weight f a i k / S, ⟨⟨fun k => div_nonneg (hw0 k) hS.le, ?_, fun k => ?_⟩,
@@ -772,7 +763,7 @@ private theorem le_of_tail (ha : 0 ≤ a) (hf0 : ∀ k, 0 ≤ f k) {B : ℝ} (hB
         · simp
         · simp only [norm_zero]
           positivity
-  have h1 := hasSum_conv_poisson hgs a
+  have h1 := hasSum_conv_poisson ha hgs
   have h2 : HasSum (fun k => lam * yK k) (lam * ∑' j, yK j) := hyKs.hasSum.mul_left lam
   have hle : ∑' j, g j ≤ lam * ∑' j, yK j := by
     refine hasSum_le (fun k => ?_) h1 h2
@@ -1008,8 +999,8 @@ theorem isInfiniteSolution_mem_E (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
     have hval : lp.tsumCLM (α := ℕ) (𝕜 := ℝ) (E := ℝ) (v s) = ∑' k, v s k := rfl
     rw [hfun, hval, hvf s hs] at h
     convert h using 1
-    have hconv := hasSum_conv_poisson (g := fun i => y s i * f i)
-      (summable_norm_mul_lp hB (y s)) a
+    have hconv := hasSum_conv_poisson ha (g := fun i => y s i * f i)
+      (summable_norm_mul_lp hB (y s))
     have hys := (summable_norm_lp (y s)).of_norm
     have hfield : (fun k => infiniteField f a (y s) k) = fun k =>
         ∑ i ∈ Finset.range (k + 1), y s i * f i *
@@ -1234,7 +1225,7 @@ private theorem limit_eq (ha : 0 < a) (hf0 : ∀ k, 0 < f k) (hmax : ∀ k, 0 < 
   have hyf := summable_norm_mul_of_abs_le hys hy0 hB
   -- the summed limit equations
   have hsum : φ * ∑' i, y i = ∑' i, y i * f i := by
-    have h1 := hasSum_conv_poisson hyf a
+    have h1 := hasSum_conv_poisson ha.le hyf
     simp only [← heq] at h1
     exact (hys.hasSum.mul_left φ).unique h1
   have hprod : (1 - ∑' i, y i) * (φ - 1) = 0 := by
@@ -1629,89 +1620,64 @@ theorem tendsto_eigen_stationary (hκ : 2 ≤ κ) (ha : 0 < a) (hf0 : ∀ k, 0 <
 
 /-! ### Convergence of the trajectories of the deterministic Moran model -/
 
--- Scheffé's lemma for sequences: if nonnegative `Xₙ` with `∑_{i ≤ ℓₙ} Xₙ,ᵢ = 1` converge
--- coordinatewise to a probability vector `y`, then `∑_{i ≤ ℓₙ} Xₙ,ᵢ gᵢ → ∑ yᵢ gᵢ` for bounded `g`.
-private theorem tendsto_sum_of_tendsto_coord {ℓ : ℕ → ℕ} {X : ℕ → ℕ → ℝ} {y g : ℕ → ℝ} {B : ℝ}
-    (hg : ∀ i, |g i| ≤ B) (hX0 : ∀ n i, 0 ≤ X n i)
-    (hX1 : ∀ n, ∑ i ∈ Finset.range (ℓ n + 1), X n i = 1) (hℓ : Tendsto ℓ atTop atTop)
+-- Scheffé's lemma for sequences: let `Xₙ ≥ 0` with `∑ᵢ Xₙ,ᵢ = 1` converge coordinatewise to
+-- `y ≥ 0` with `∑ᵢ yᵢ = 1`, and let `|gᵢ| ≤ B`. Then `∑ᵢ Xₙ,ᵢ gᵢ → ∑ᵢ yᵢ gᵢ`, since
+-- `MeasureTheory.scheffe_lemma` for the counting measure gives `∑ᵢ |Xₙ,ᵢ - yᵢ| → 0`.
+open MeasureTheory in
+private theorem tendsto_tsum_mul_of_tendsto {X : ℕ → ℕ → ℝ} {y g : ℕ → ℝ} {B : ℝ}
+    (hg : ∀ i, |g i| ≤ B) (hX0 : ∀ n i, 0 ≤ X n i) (hX1 : ∀ n, HasSum (X n) 1)
     (hy0 : ∀ i, 0 ≤ y i) (hy1 : HasSum y 1)
     (hX : ∀ i, Tendsto (fun n => X n i) atTop (𝓝 (y i))) :
-    Tendsto (fun n => ∑ i ∈ Finset.range (ℓ n + 1), X n i * g i) atTop
-      (𝓝 (∑' i, y i * g i)) := by
+    Tendsto (fun n => ∑' i, X n i * g i) atTop (𝓝 (∑' i, y i * g i)) := by
+  have hmeas : ∀ z : ℕ → ℝ, AEStronglyMeasurable z Measure.count := fun z =>
+    Measurable.of_discrete.aestronglyMeasurable
+  have hnorm : ∀ z : ℕ → ℝ, Summable (fun i => |z i|) →
+      eLpNorm z 1 Measure.count = ENNReal.ofReal (∑' i, |z i|) := by
+    intro z hz
+    rw [eLpNorm_one_eq_lintegral_eNorm (hmeas z), lintegral_count,
+      ENNReal.ofReal_tsum_of_nonneg (fun i => abs_nonneg _) hz]
+    exact tsum_congr fun i => Real.eNorm_eq_ofReal_abs (z i)
+  have habs : ∀ z : ℕ → ℝ, (∀ i, 0 ≤ z i) → HasSum z 1 → eLpNorm z 1 Measure.count = 1 := by
+    intro z hz0 hz1
+    have hz : Summable fun i => |z i| := hz1.summable.congr fun i => (abs_of_nonneg (hz0 i)).symm
+    rw [hnorm z hz, tsum_congr fun i => abs_of_nonneg (hz0 i), hz1.tsum_eq, ENNReal.ofReal_one]
+  have hyabs : Summable fun i => |y i| :=
+    hy1.summable.congr fun i => (abs_of_nonneg (hy0 i)).symm
+  have hdabs : ∀ n, Summable fun i => |X n i - y i| := fun n =>
+    ((hX1 n).summable.sub hy1.summable).abs
+  have hS := scheffe_lemma (μ := Measure.count) (f := X) (g := y) (fun n => hmeas (X n))
+    (memLp_one_iff_integrable.2 (integrable_count_iff.2 (by simpa using hyabs)))
+    (Eventually.of_forall hX)
+    (by simp only [habs _ (hX0 _) (hX1 _), habs y hy0 hy1]; exact tendsto_const_nhds)
+  -- `∑ᵢ |Xₙ,ᵢ - yᵢ| → 0`
+  have hD : Tendsto (fun n => ∑' i, |X n i - y i|) atTop (𝓝 0) := by
+    have h := (ENNReal.tendsto_toReal ENNReal.zero_ne_top).comp hS
+    simp only [Function.comp_def, ENNReal.toReal_zero] at h
+    refine h.congr fun n => ?_
+    rw [show X n - y = fun i => X n i - y i from rfl, hnorm _ (hdabs n),
+      ENNReal.toReal_ofReal (tsum_nonneg fun i => abs_nonneg _)]
   have hB0 : 0 ≤ B := (abs_nonneg _).trans (hg 0)
+  have hXg : ∀ n, Summable fun i => X n i * g i := fun n =>
+    Summable.of_norm <| ((hX1 n).summable.mul_right B).of_nonneg_of_le (fun _ => norm_nonneg _)
+      fun i => by
+        rw [norm_mul, Real.norm_of_nonneg (hX0 n i), Real.norm_eq_abs]
+        exact mul_le_mul_of_nonneg_left (hg i) (hX0 n i)
   have hyg : Summable fun i => y i * g i :=
     Summable.of_norm <| (hy1.summable.mul_right B).of_nonneg_of_le (fun _ => norm_nonneg _)
       fun i => by
-        rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (hy0 i), Real.norm_eq_abs]
+        rw [norm_mul, Real.norm_of_nonneg (hy0 i), Real.norm_eq_abs]
         exact mul_le_mul_of_nonneg_left (hg i) (hy0 i)
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  set δ : ℝ := ε / (4 * B + 4) with hδ
-  have hδ0 : 0 < δ := div_pos hε (by positivity)
-  obtain ⟨N, hN⟩ := eventually_atTop.1 ((tendsto_sum_nat_add y).eventually (ge_mem_nhds hδ0))
-  have htail : ∑' j, y (j + N) ≤ δ := hN N le_rfl
-  have hsplit : ∑ i ∈ Finset.range N, y i + ∑' j, y (j + N) = 1 := by
-    rw [hy1.summable.sum_add_tsum_nat_add N, hy1.tsum_eq]
-  have hsplitg : ∑ i ∈ Finset.range N, y i * g i + ∑' j, y (j + N) * g (j + N) =
-      ∑' i, y i * g i := hyg.sum_add_tsum_nat_add N
-  have htailg : |∑' j, y (j + N) * g (j + N)| ≤ B * δ := by
-    have hs : Summable fun j => y (j + N) := (summable_nat_add_iff N).2 hy1.summable
-    calc |∑' j, y (j + N) * g (j + N)| ≤ ∑' j, B * y (j + N) := by
-          rw [← Real.norm_eq_abs]
-          refine (norm_tsum_le_tsum_norm ?_).trans ?_
-          · exact ((summable_nat_add_iff N).2 hyg).norm
-          · refine ((summable_nat_add_iff N).2 hyg).norm.tsum_le_tsum (fun j => ?_)
-              (hs.mul_left B)
-            rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hy0 _), mul_comm]
-            exact mul_le_mul_of_nonneg_right (hg _) (hy0 _)
-      _ = B * ∑' j, y (j + N) := tsum_mul_left
-      _ ≤ B * δ := mul_le_mul_of_nonneg_left htail hB0
-  -- eventually the first `N` coordinates are close
-  have h1 : Tendsto (fun n => ∑ i ∈ Finset.range N, X n i) atTop
-      (𝓝 (∑ i ∈ Finset.range N, y i)) := tendsto_finsetSum _ fun i _ => hX i
-  have h2 : Tendsto (fun n => ∑ i ∈ Finset.range N, X n i * g i) atTop
-      (𝓝 (∑ i ∈ Finset.range N, y i * g i)) :=
-    tendsto_finsetSum _ fun i _ => (hX i).mul_const _
-  obtain ⟨n1, hn1⟩ := Metric.tendsto_atTop.1 h1 δ hδ0
-  obtain ⟨n2, hn2⟩ := Metric.tendsto_atTop.1 h2 δ hδ0
-  obtain ⟨n3, hn3⟩ := eventually_atTop.1 (hℓ.eventually_ge_atTop N)
-  refine ⟨max n1 (max n2 n3), fun n hn => ?_⟩
-  have hn1' := hn1 n (le_of_max_le_left hn)
-  have hn2' := hn2 n (le_of_max_le_left (le_of_max_le_right hn))
-  have hn3' := hn3 n (le_of_max_le_right (le_of_max_le_right hn))
-  rw [Real.dist_eq] at hn1' hn2' ⊢
-  have hNle : N ≤ ℓ n + 1 := by omega
-  have hX1' := hX1 n
-  rw [← Finset.sum_range_add_sum_Ico _ hNle] at hX1'
-  rw [← Finset.sum_range_add_sum_Ico _ hNle, ← hsplitg]
-  have hIco : |∑ i ∈ Finset.Ico N (ℓ n + 1), X n i * g i| ≤ B * (2 * δ) := by
-    calc |∑ i ∈ Finset.Ico N (ℓ n + 1), X n i * g i|
-        ≤ ∑ i ∈ Finset.Ico N (ℓ n + 1), |X n i * g i| := Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ i ∈ Finset.Ico N (ℓ n + 1), B * X n i := Finset.sum_le_sum fun i _ => by
-          rw [abs_mul, abs_of_nonneg (hX0 n i), mul_comm]
-          exact mul_le_mul_of_nonneg_right (hg i) (hX0 n i)
-      _ = B * ∑ i ∈ Finset.Ico N (ℓ n + 1), X n i := by rw [Finset.mul_sum]
-      _ ≤ B * (2 * δ) := by
-          refine mul_le_mul_of_nonneg_left ?_ hB0
-          have := (abs_lt.1 hn1').1
-          linarith
-  calc |∑ i ∈ Finset.range N, X n i * g i + ∑ i ∈ Finset.Ico N (ℓ n + 1), X n i * g i -
-        (∑ i ∈ Finset.range N, y i * g i + ∑' j, y (j + N) * g (j + N))|
-      ≤ |∑ i ∈ Finset.range N, X n i * g i - ∑ i ∈ Finset.range N, y i * g i| +
-          |∑ i ∈ Finset.Ico N (ℓ n + 1), X n i * g i| + |∑' j, y (j + N) * g (j + N)| := by
-        have := abs_add_three (∑ i ∈ Finset.range N, X n i * g i -
-          ∑ i ∈ Finset.range N, y i * g i) (∑ i ∈ Finset.Ico N (ℓ n + 1), X n i * g i)
-          (-∑' j, y (j + N) * g (j + N))
-        rw [abs_neg] at this
-        convert this using 2
-        ring
-    _ < δ + B * (2 * δ) + B * δ := by linarith
-    _ ≤ ε := by
-        have h4 : (0 : ℝ) < 4 * B + 4 := by positivity
-        have h5 : δ * (1 + 3 * B) ≤ ε := by
-          rw [hδ, div_mul_eq_mul_div, div_le_iff₀ h4]
-          nlinarith
-        linarith
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  refine squeeze_zero (fun _ => norm_nonneg _) (fun n => ?_) (by simpa using hD.const_mul B)
+  rw [← (hXg n).tsum_sub hyg, Real.norm_eq_abs]
+  calc |∑' i, (X n i * g i - y i * g i)| ≤ ∑' i, B * |X n i - y i| := by
+        rw [← Real.norm_eq_abs]
+        refine (norm_tsum_le_tsum_norm ?_).trans ((((hXg n).sub hyg).norm).tsum_le_tsum
+          (fun i => ?_) ((hdabs n).mul_left B))
+        · exact ((hXg n).sub hyg).norm
+        · rw [Real.norm_eq_abs, ← sub_mul, abs_mul, mul_comm]
+          exact mul_le_mul_of_nonneg_right (hg i) (abs_nonneg _)
+    _ = B * ∑' i, |X n i - y i| := tsum_mul_left
 
 /-- **Long-genome limit of the deterministic Moran trajectories of the quasispecies model.**
 Let `κ ≥ 2`, `a ≥ 0`, and let `f : ℕ → ℝ` be positive fitnesses with `f(k) → 1`. Let
@@ -1790,7 +1756,7 @@ theorem tendsto_moran_trajectory (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0
       · rw [hy m k]
         exact div_nonneg (Finset.sum_nonneg fun i _ => mul_nonneg (mul_nonneg (h0 i)
           (hf0 i).le) (by positivity)) hpos.le
-      · have h2 := (hasSum_conv_poisson hyf a).div_const (∑' i, y m i * f i)
+      · have h2 := (hasSum_conv_poisson ha hyf).div_const (∑' i, y m i * f i)
         rw [div_self hpos.ne'] at h2
         refine h2.congr_fun fun k => ?_
         rw [hy m k]
@@ -1816,7 +1782,17 @@ theorem tendsto_moran_trajectory (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0
       rw [← this, (hxs n m).2]
     have hnum := tendsto_sum_mutationWeight hκ ha hB hq' hℓ hq0 hℓq hX0 (fun n => (hX1 n).le)
       ih k
-    have hden := tendsto_sum_of_tendsto_coord hB hX0 hX1 hℓ (hys m).1 (hys m).2 ih
+    have hXs : ∀ n, HasSum (X n) 1 := fun n => by
+      rw [← hX1 n]
+      refine hasSum_sum_of_ne_finset_zero fun i hi => ?_
+      have : ¬ i < ℓ n + 1 := fun h => hi (Finset.mem_range.2 h)
+      simp only [hX, dite_eq_right this]
+    have hden : Tendsto (fun n => ∑ i ∈ Finset.range (ℓ n + 1), X n i * f i) atTop
+        (𝓝 (∑' i, y m i * f i)) := by
+      refine (tendsto_tsum_mul_of_tendsto hB hX0 hXs (hys m).1 (hys m).2 ih).congr fun n => ?_
+      refine tsum_eq_sum fun i hi => ?_
+      have : ¬ i < ℓ n + 1 := fun h => hi (Finset.mem_range.2 h)
+      simp only [hX, dite_eq_right this, zero_mul]
     have hpos : ∑' i, y m i * f i ≠ 0 := by
       have hyf := summable_norm_mul_of_abs_le (hys m).2.summable (hys m).1 hB
       obtain ⟨i, hi⟩ : ∃ i, y m i ≠ 0 := by
