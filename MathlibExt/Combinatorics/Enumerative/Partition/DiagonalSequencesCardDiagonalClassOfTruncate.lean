@@ -35,14 +35,20 @@ namespace MetaMathlibExt
 
 open Finset
 
--- Tail of a diagonal normal form after the staircase: `s (j + 1)` copies of `j + 1`
--- for `j = q - 1, …, 0`.
+-- Tail of a diagonal normal form after its staircase `1, …, q`.
 private def normalTail (q : ℕ) (s : ℕ → ℕ) : List ℕ :=
-  (List.range q).reverse.flatMap fun j => List.replicate (s (j + 1)) (j + 1)
+  (diagonalNormalForm q s).drop q
+
+-- The tail is `s (j + 1)` copies of `j + 1` for `j = q - 1, …, 0`.
+private theorem normalTail_eq (q : ℕ) (s : ℕ → ℕ) :
+    normalTail q s =
+      (List.range q).reverse.flatMap fun j => List.replicate (s (j + 1)) (j + 1) := by
+  simp [normalTail, diagonalNormalForm]
 
 -- The normal form is the staircase followed by its tail.
 private theorem diagonalNormalForm_eq (q : ℕ) (s : ℕ → ℕ) :
-    diagonalNormalForm q s = List.range' 1 q ++ normalTail q s :=
+    diagonalNormalForm q s = List.range' 1 q ++ normalTail q s := by
+  rw [normalTail_eq]
   rfl
 
 -- Splitting off the top block of the tail.
@@ -50,7 +56,7 @@ private theorem normalTail_succ (q : ℕ) (s : ℕ → ℕ) :
     normalTail (q + 1) s =
       List.replicate (s (q + 1)) (q + 1) ++ normalTail q s := by
   have hr : List.range (q + 1) = List.range q ++ [q] := List.range_succ
-  simp only [normalTail, hr, List.reverse_append, List.reverse_singleton,
+  simp only [normalTail_eq, hr, List.reverse_append, List.reverse_singleton,
     List.cons_append, List.nil_append, List.flatMap_cons]
 
 -- Vanishing multiplicities above `k` leave the tail unchanged.
@@ -92,7 +98,7 @@ private theorem length_normalTail (q : ℕ) (s : ℕ → ℕ) :
     (normalTail q s).length = ∑ j ∈ Finset.Icc 1 q, s j := by
   induction q with
   | zero =>
-    simp only [normalTail, List.range_zero, List.reverse_nil, List.flatMap_nil,
+    simp only [normalTail_eq, List.range_zero, List.reverse_nil, List.flatMap_nil,
       List.length_nil]
     rw [Finset.Icc_eq_empty (by omega : ¬ 1 ≤ 0), Finset.sum_empty]
   | succ q ih =>
@@ -160,7 +166,7 @@ private theorem pos_mem_diagonalNormalForm (q : ℕ) (s : ℕ → ℕ) (x : ℕ)
   rcases List.mem_append.mp hx with hx | hx
   · obtain ⟨i, _, rfl⟩ := List.mem_range'.mp hx
     omega
-  · unfold normalTail at hx
+  · rw [normalTail_eq] at hx
     obtain ⟨j, _, hxj⟩ := List.mem_flatMap.mp hx
     obtain ⟨_, rfl⟩ := List.mem_replicate.mp hxj
     omega
