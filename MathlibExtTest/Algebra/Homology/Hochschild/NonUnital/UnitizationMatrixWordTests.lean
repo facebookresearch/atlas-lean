@@ -83,7 +83,8 @@ private theorem even_value : evenRead evenWord = 1 := by
     (Unitization.inr x ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ
       (fun _ : Fin 1 => originalToUnitizationQuotient ℚ A y))) = 1
   rw [TensorProduct.map_tmul, LinearMap.mul'_apply, tail_value]
-  norm_num [entry, x, y, Matrix.single_apply]
+  change x 0 1 * y 1 0 = 1
+  norm_num [x, y, Matrix.single_apply]
 private theorem odd_value : oddRead oddWord = 1 := by
   rw [oddWord, unitizationOddWord_tprod]
   have ht : (fun i : Fin 1 => originalToUnitizationQuotient ℚ A
