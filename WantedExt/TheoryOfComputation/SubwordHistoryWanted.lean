@@ -81,25 +81,19 @@ public def eval {T : Type*} [DecidableEq T] :
   | .add SH₁ SH₂, w => eval SH₁ w + eval SH₂ w
   | .mul SH₁ SH₂, w => eval SH₁ w * eval SH₂ w
 
-/-- Canonical zero history `λ + (-λ)`, of value `0` in every word. Helper
-for `scalarMul`.
-Source: S. Seki, "Absoluteness of subword inequality is undecidable",
-Theoretical Computer Science 418:116–120, 2012,
-doi:10.1016/j.tcs.2011.10.017, Proposition 1 of arXiv:1108.2758v1. -/
+-- The zero history `λ + (-λ)`, used by `scalarMul` for `c = 0`.
 public def zeroSH {T : Type*} : SubwordHistory T :=
   .add (.monomial []) (.neg (.monomial []))
 
-/-- Natural multiple of a history by repeated addition, of value `n * α`.
-Helper for `scalarMul`.
-Source: S. Seki, "Absoluteness of subword inequality is undecidable",
-Theoretical Computer Science 418:116–120, 2012,
-doi:10.1016/j.tcs.2011.10.017, Proposition 1 of arXiv:1108.2758v1. -/
+-- The `n`-fold sum `SH + (SH + ⋯ + zeroSH)`, used by `scalarMul`.
 public def natMul {T : Type*} : ℕ → SubwordHistory T → SubwordHistory T
   | 0, _ => zeroSH
   | n + 1, SH => .add SH (natMul n SH)
 
-/-- Scalar multiple `c(SH)` of a history by an integer, again a history.
-Its value is `c * |w|_SH` (`extended_subwordHistory_eval`).
+/-- Scalar multiple `c(SH)` of a history by an integer, again a history:
+for `c > 0` the sum of `c` copies of `SH` and the zero history `λ + (-λ)`,
+for `c = 0` that zero history, and for `c < 0` the negation of the sum for
+`|c|`.
 Source: S. Seki, "Absoluteness of subword inequality is undecidable",
 Theoretical Computer Science 418:116–120, 2012,
 doi:10.1016/j.tcs.2011.10.017, Proposition 1 of arXiv:1108.2758v1. -/
@@ -108,8 +102,7 @@ public def scalarMul {T : Type*} (c : ℤ) (SH : SubwordHistory T) :
   if c ≥ 0 then natMul c.toNat SH else .neg (natMul c.natAbs SH)
 
 /-- Power `∏^e SH`: the `e`-fold product of a history with itself, with
-`∏^0 SH = λ`, again a history. Its value is `|w|_SH ^ e`
-(`extended_subwordHistory_eval`).
+`∏^0 SH = λ`, again a history: `∏^(e+1) SH = SH × ∏^e SH`.
 Source: S. Seki, "Absoluteness of subword inequality is undecidable",
 Theoretical Computer Science 418:116–120, 2012,
 doi:10.1016/j.tcs.2011.10.017, Proposition 1 of arXiv:1108.2758v1. -/
