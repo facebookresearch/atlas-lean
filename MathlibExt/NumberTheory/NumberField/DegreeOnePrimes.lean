@@ -37,32 +37,6 @@ namespace MetaMathlibExt.DegreeOnePrimes
 
 local notation "GQ" => AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ
 
-/-- In a field `F` of characteristic `p`, with `p` prime, every `y` with `y ^ p = y` lies in the
-image of `ZMod p → F`. -/
-theorem mem_range_castHom_of_pow_eq {p : ℕ} [hp : Fact p.Prime] {F : Type*} [Field F] [CharP F p]
-    {y : F} (h : y ^ p = y) : y ∈ Set.range (ZMod.castHom (dvd_refl p) F) := by
-  classical
-  by_contra hy
-  set P : F[X] := X ^ p - X
-  have hdeg : P.natDegree = p := natDegree_X_pow_sub_X hp.out.one_lt
-  have hP0 : P ≠ 0 := fun h0 ↦ by
-    rw [h0, natDegree_zero] at hdeg; exact hp.out.ne_zero hdeg.symm
-  have hroot : ∀ z : F, z ^ p = z → z ∈ P.roots.toFinset := fun z hz ↦ by
-    rw [Multiset.mem_toFinset, mem_roots hP0]; simp [P, hz]
-  set R := insert y (Finset.univ.image (ZMod.castHom (dvd_refl p) F))
-  have hR : R ⊆ P.roots.toFinset := by
-    intro z hz
-    rcases Finset.mem_insert.1 hz with rfl | hz
-    · exact hroot _ h
-    · obtain ⟨w, -, rfl⟩ := Finset.mem_image.1 hz
-      exact hroot _ (by rw [← map_pow, ZMod.pow_card])
-  have hcard : R.card = p + 1 := by
-    rw [Finset.card_insert_of_notMem (fun hmem ↦ hy (by
-      obtain ⟨w, -, hw⟩ := Finset.mem_image.1 hmem; exact ⟨w, hw⟩)),
-      Finset.card_image_of_injective _ (ZMod.castHom _ F).injective, Finset.card_univ, ZMod.card]
-  have := (Finset.card_le_card hR).trans ((Multiset.toFinset_card_le _).trans (card_roots' P))
-  omega
-
 /-- Let `K` be a field over `ℚ` with `τ : K →ₐ[ℚ] ℚ̄`, `p` a prime, `𝔭` a maximal ideal of `ℤ̄` (the
 integral closure of `ℤ` in `ℚ̄`) with `𝔭 ∩ ℤ = pℤ`, and `σ` an arithmetic Frobenius element at `𝔭`
 with `σ (τ x) = τ x` for every `x ∈ K`. Then there is a surjective ring homomorphism
@@ -102,7 +76,10 @@ theorem exists_surjective_of_frob {K : Type*} [Field K] [Algebra ℚ K]
     exact (Ideal.Quotient.eq.2 h1).symm
   have hmem : ∀ x, h x ∈
       (ZMod.castHom (dvd_refl p) (integralClosure ℤ (AlgebraicClosure ℚ) ⧸ 𝔭)).range := fun x ↦ by
-    obtain ⟨z, hz⟩ := mem_range_castHom_of_pow_eq (y := h x) (by exact hpow x)
+    have hx : h x ∈ (ZMod.castHom (dvd_refl p) _).fieldRange := by
+      rw [ZMod.fieldRange_castHom_eq_bot p]
+      exact (Subfield.mem_bot_iff_pow_eq_self _ p).2 (hpow x)
+    obtain ⟨z, hz⟩ := RingHom.mem_fieldRange.1 hx
     exact ⟨z, hz⟩
   let e : ZMod p ≃+*
       (ZMod.castHom (dvd_refl p) (integralClosure ℤ (AlgebraicClosure ℚ) ⧸ 𝔭)).range :=

@@ -10,9 +10,15 @@ module
 
 public import MathlibExt.NumberTheory.NumberField.DegreeOnePrimes
 
-open MetaMathlibExt.DegreeOnePrimes
+open NumberField MetaMathlibExt.DegreeOnePrimes
 
--- `y^p = y` in `ZMod p` itself.
-example (y : ZMod 5) (h : y ^ 5 = y) : y ∈ Set.range (ZMod.castHom (dvd_refl 5) (ZMod 5)) :=
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  mem_range_castHom_of_pow_eq h
+-- Assuming Chebotarev, `ℚ` has places of degree one above infinitely many primes.
+example (hCheb : MetaMathlibExt.UniformBoundModL.ChebotarevDensity) :
+    {p : ℕ | p.Prime ∧ ∃ r : 𝓞 ℚ →+* ZMod p, Function.Surjective r}.Infinite :=
+  infinite_primes_surjective hCheb ℚ
+
+-- Some finite extension of `ℚ` inside `ℂ` splits `X^4 - 1` over its ring of integers.
+example : ∃ K : IntermediateField ℚ ℂ, FiniteDimensional ℚ K ∧ ⊥ ≤ K ∧
+    ∃ s : Multiset (𝓞 K), (Polynomial.X ^ 4 - 1 : Polynomial (𝓞 K)) =
+      (s.map fun ζ ↦ Polynomial.X - Polynomial.C ζ).prod :=
+  exists_roots_of_unity ⊥ (by norm_num)
