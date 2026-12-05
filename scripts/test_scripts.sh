@@ -905,6 +905,7 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_scope.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_build_trims.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_next_task.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/queue" -p 'test_*.py' -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_check_copyright_sparse.py -v
 
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
