@@ -13,4 +13,4 @@ An extension sends the formal odd generator to $\eta$ and its square comparison 
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 2.2 and §2.4, p. 332 (arXiv v2 Proposition 2.6)..
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 2.2 and §2.4, p. 332 (arXiv v2 Proposition 2.6).

@@ -1,10 +1,10 @@
 # Odd squares in K-local commutative E-algebras vanish
 
-If A is a K(n)-local commutative E-algebra and x lies in an odd homotopy degree, then $x^2=0$. This includes p=2.
+If $A$ is a $K(n)$-local commutative $E$-algebra and $x\in\pi_qA$ with $q$ odd, then $x^2=0$.
 
 ## Proof sketch
 
-For odd p, graded commutativity gives 2x²=0 and 2 is a unit. At p=2 represent x by an E-module map from an odd suspension. The square factors through $LP_2$ of that suspension into the local algebra. Its required even-degree group is zero by the odd weight-p parity theorem, so the square vanishes.
+For odd $p$, graded commutativity gives $2x^2=0$ and $2$ is a unit. At $p=2$, represent $x$ by an $E$-module map from an odd suspension. The square factors through $LP_2$ of that suspension into the local algebra. Its required even-degree group is zero by the odd weight-p parity theorem, so the square vanishes.
 
 ## Depends on
 
@@ -19,4 +19,4 @@ For odd p, graded commutativity gives 2x²=0 and 2 is a unit. At p=2 represent x
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition3.14 and proof, p.339 (arXiv v2 Proposition3.22)..
+- C. Rezk, [*The congruence criterion for power operations in Morava E-theory*](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Homology, Homotopy and Applications 11(2) (2009), 327–379, Proposition 3.14 and proof, p. 339 (arXiv v2 Proposition 3.22).

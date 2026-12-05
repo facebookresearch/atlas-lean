@@ -25,4 +25,4 @@ V is strongly monoidal and V(omega)=eta(2). The odd-square-root universal proper
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 7.17 and proof, p.362 (arXiv v2 Proposition 7.23).
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 7.17 and proof, p. 362 (arXiv v2 Proposition 7.23).

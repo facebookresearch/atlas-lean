@@ -4,7 +4,7 @@ The coefficient forgetful functor $U_E:\operatorname{Alg}_T^*\to\operatorname{Al
 
 ## Proof sketch
 
-T preserves filtered colimits and reflexive coequalizers, and its exponential comparison identifies finite coproducts of algebras with coefficient tensor products, so U_E preserves colimits; limits are created on underlying modules. Construct the left adjoint first on free coefficient algebras on the even and odd generators, with values T(E*) and T(omega^(1/2)), and extend by their colimit presentations. Beck gives the monadic comparison. The category of T-algebras is locally presentable from this sifted-colimit monad; a colimit-to-limit functor B↦Hom(U_EB, A) is represented, yielding the right adjoint G_E.
+Limits are created on graded coefficient modules by both algebra forgetful functors. On the colimit side the exponential comparison identifies finite coproducts with coefficient tensor products. Filtered colimits and reflexive coequalizers are computed on coefficient modules, since $T$ and the free coefficient-algebra monad preserve them. Arbitrary coproducts are filtered colimits of finite ones, and an arbitrary coequalizer can be made reflexive by adjoining the target to the source of the pair. This proves preservation of small colimits. Apply the ordinary two-adjoint criterion to the two finitary monads on the locally presentable category of graded coefficient modules. Both forgetful functors detect isomorphisms on those modules. Beck's theorem over coefficient algebras applies because $U_E$ reflects isomorphisms, has both adjoints, and preserves the requisite coequalizers and equalizers; this supplies the monadic and comonadic comparisons.
 
 ## Depends on
 
@@ -13,12 +13,10 @@ T preserves filtered colimits and reflexive coequalizers, and its exponential co
 
 ## Proof depends on
 
+- [The two-adjoint criterion for ordinary algebra categories](ordinary-algebra-two-adjoint-criterion.md)
+- [The exponential comparison for algebraic approximation](../algebraic-approximation/approximation-exponential-comparison.md)
 - [The weight approximation preserves filtered colimits and reflexive coequalizers](../algebraic-approximation/weight-approximation-sifted-colimits.md)
-
-## Expansion
-
-ordinary algebra colimit presentations, Beck and locally-presentable representability exact inputs: source proof read; root generic/native admission must preserve the ordinary-category and both-parity free-generator model.
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 4.12 and proof, pp.347–348 (arXiv v2 Proposition 4.23).
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), §4.10 and Proposition 4.12, pp. 347–348 (arXiv v2, §§4.22–4.23), for the adjoints and both algebra comparisons.

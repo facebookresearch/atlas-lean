@@ -13,7 +13,7 @@ The interchange map changes the sign on the odd--odd summand. The functor record
 
 ## Depends on
 
-- [E-infinity realization over perfect fields](../../morava-theory-constructions/spectral-realizations-and-actions/morava-e-infinity-realization.md)
+- [E-infinity realization of Lubin–Tate theory](../../morava-theory-constructions/spectral-realizations-and-actions/morava-e-infinity-realization.md)
 - [Module spectra over a ring spectrum](../../../../stable-homotopy-theory/stable-structure/stable-limits-and-exactness/module-spectra.md)
 
 ## Sources

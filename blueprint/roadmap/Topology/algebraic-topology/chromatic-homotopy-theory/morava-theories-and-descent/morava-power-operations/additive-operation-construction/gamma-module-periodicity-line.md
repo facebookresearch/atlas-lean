@@ -1,6 +1,6 @@
 # The symmetric Gamma-module periodicity line
 
-The kernel of U(E^0CP1)→U(E0), where U is the additive-operation action on degree-zero T-algebras, is a Γ-module ω with underlying E0-module π2E. It is rank1 and symmetric as an object of the Γ-module tensor category. Tensor-invertibility as a Γ-module is not asserted.
+The kernel of U(E^0CP1)→U(E0), where U is the additive-operation action on degree-zero T-algebras, is a Γ-module ω with underlying E0-module π2E. It is free of rank one over $E_0$ and is symmetric as an object of the Γ-module tensor category.
 
 ## Proof sketch
 
@@ -9,7 +9,7 @@ The cohomology of CP1≃S² splits into constants and its reduced rank-one perio
 ## Depends on
 
 - [The twisted bialgebra of additive power operations](additive-power-operation-twisted-bialgebra.md)
-- [The tensor category of twisted-bialgebra modules](../../../../../../Algebra/associative-algebras/twisted-bialgebras/twisted-bialgebra-module-tensor.md)
+- [The tensor category of twisted-bialgebra modules](../../../../../../Algebra/associative-algebras/hopf-and-monoid-algebras/twisted-bialgebras/twisted-bialgebra-module-tensor.md)
 - [Natural degree-zero operations on T-algebras](degree-zero-natural-operation.md)
 - [K-local completion of a Morava E-module](../e-modules-and-completion/morava-e-module-completion.md)
 
@@ -19,4 +19,4 @@ The cohomology of CP1≃S² splits into constants and its reduced rank-one perio
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), §6.3, p.356 (arXiv v2 §6.6)..
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), §6.3, p. 356 (arXiv v2 §6.6).

@@ -15,10 +15,9 @@ In the B0/B1 Kan coequalizer each Hom from a finite-free module preserves filter
 
 - [The weight functor is the Kan extension of its finite-free restriction](weight-approximation-finite-free-density.md)
 
-## Expansion
 
-finite-product preservation of reflexive set coequalizers and projective Hom quotient compatibility: source claim read; exact generic support must be reused or expanded by root, not inferred from projectivity alone.
+- [Hom from a finite-free graded module preserves reflexive coequalizers](reflexive-coequalizer-finite-free-hom.md)
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition4.6 and proof, pp.344–345 (arXiv v2 Proposition4.12)..
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 4.6 and proof, pp. 344–345 (arXiv v2 Proposition 4.12).

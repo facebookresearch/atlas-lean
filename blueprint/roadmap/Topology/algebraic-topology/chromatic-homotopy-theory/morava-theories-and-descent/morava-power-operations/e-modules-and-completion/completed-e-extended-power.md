@@ -11,7 +11,7 @@ The symmetric group permutes the relative smash factors through the symmetric mo
 ## Depends on
 
 - [K-local module completion](morava-e-module-completion.md)
-- [Symmetric relative smash for commutative E](../../../../stable-homotopy-theory/stable-structure/stable-limits-and-exactness/module-spectra.md)
+- [Relative smash product of module spectra](../../../relative-smash-of-module-spectra.md)
 - [Homotopy orbits of a spectrum](../../../../stable-homotopy-theory/stable-structure/homotopy-groups-and-t-structures/homotopy-orbits-of-spectrum.md)
 
 ## Sources

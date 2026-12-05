@@ -4,7 +4,7 @@ For every q∈Z and k≥0, $\Gamma^q[k]$ is a direct E0-module summand of $\oper
 
 ## Proof sketch
 
-For even q use periodicity and the degree-zero transfer-kernel direct summand. For odd q reduce to q=1. The odd free-power Hopf algebra is free exterior on its primitive generators. Its primitive submodule is exactly their free span: a monomial of length at least2 has a nonzero reduced coproduct term with coefficient±1, distinct from those of every other monomial. Thus primitives split off on the exterior monomial basis. Fixed weight then gives a finite-free direct summand.
+For even q use periodicity and the degree-zero transfer-kernel direct summand. For odd q reduce to q=1. The odd free-power Hopf algebra is free exterior on its primitive generators. Its primitive submodule is exactly their free span: a monomial of length at least two has a nonzero reduced coproduct term with coefficient $±1$, distinct from those of every other monomial. Thus primitives split off on the exterior monomial basis. Fixed weight then gives a finite-free direct summand.
 
 ## Depends on
 
@@ -18,4 +18,4 @@ For even q use periodicity and the degree-zero transfer-kernel direct summand. F
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 7.2 and full even/odd proof, p.358 (arXiv v2 Proposition 7.3).
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 7.2 and full even/odd proof, p. 358 (arXiv v2 Proposition 7.3).

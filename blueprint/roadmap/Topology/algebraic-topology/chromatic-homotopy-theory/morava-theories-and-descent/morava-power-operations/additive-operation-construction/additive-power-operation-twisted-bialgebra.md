@@ -10,7 +10,7 @@ An additive operation applied to a product is additive in each argument and bala
 
 - [The noncentral coefficient map into additive operations](additive-operation-coefficient-map.md)
 - [Finite freeness of additive operation weights](additive-operation-weight-finite-free.md)
-- [A twisted cocommutative coefficient bialgebra](../../../../../../Algebra/associative-algebras/twisted-bialgebras/twisted-cocommutative-bialgebra.md)
+- [A twisted cocommutative coefficient bialgebra](../../../../../../Algebra/associative-algebras/hopf-and-monoid-algebras/twisted-bialgebras/twisted-cocommutative-bialgebra.md)
 - [The interlinear tensor criterion](additive-operation-interlinear-tensor.md)
 
 ## Proof depends on
@@ -20,4 +20,5 @@ An additive operation applied to a product is additive in each argument and bala
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition6.2 and proof, pp.355–356 (arXiv v2 Proposition6.4); Borger–Wieland Proposition10.3, pp.276–277..
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 6.2 and proof, pp. 355–356 (arXiv v2, Proposition 6.4).
+- J. Borger and B. Wieland, [*Plethystic algebra*](https://maths-people.anu.edu.au/~borger/papers/_all/PlethysticAlgebra.pdf), Advances in Mathematics 194(2) (2005), 246–283, Proposition 10.3 (pp. 276–277).

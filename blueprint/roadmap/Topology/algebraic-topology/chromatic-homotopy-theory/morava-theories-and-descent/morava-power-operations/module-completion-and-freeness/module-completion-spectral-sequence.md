@@ -2,13 +2,22 @@
 
 For any $E$-module spectrum $M$ there is a natural spectral sequence
 
-$$E_2^{s,t}=L_s(\pi_tM)\Longrightarrow\pi_{s+t}LM,$$
+$$E^2_{s,t}=(L_s\pi_*M)_t\Longrightarrow\pi_{s+t}LM,$$
 
-with $E_2^{s,t}=0$ for $s>n$. It is conditionally and strongly convergent in the sense asserted by Rezk and the cited Hovey construction; no bounded-below hypothesis on $M$ is added.
+with $d_r:E^r_{s,t}\to E^r_{s-r,t+r-1}$ and $E^2_{s,t}=0$ for $s>n$. It is conditionally and strongly convergent, with no bounded-below hypothesis on $M$.
 
 ## Proof sketch
 
-Choose a free graded E*-resolution of π*M of finite length n; free terms may have arbitrary homogeneous basis cardinalities. Realize it as a length-n tower of exact triangles under M by lifting basis maps from suspension wedges of E and taking successive cofibres. Applying module localization gives an exact couple. Its E1 terms are L0 of the free resolution terms, so E2 is L_sπ*M. The length-n filtration is finite and supplies the stated conditional/strong convergence. This route is read in Hovey’s checked earlier companion Proposition2.7 and Theorem3.1; Rezk’s published Proposition3.3 supplies the settled exact theorem.
+Choose a length-$n$ graded free resolution $F_\bullet\to\pi_*M$;
+the free terms need not have finite rank. Represent its successive
+surjections onto syzygies by maps from wedges of suspensions of $E$, and
+take successive cofibers. In tower degree $s$ the free term realizes
+$\Sigma^s F_s$. After applying $L$, the homotopy of that term, desuspended
+by $s$, is $L_0F_s$ by the free case of the generalized Moore-tower
+calculation. The exact couple therefore has $E^1_{s,t}=(L_0F_s)_t$,
+with the differential induced by the free resolution, so its next page
+is $(L_s\pi_*M)_t$. The tower is finite with terminal zero, supplying
+the convergence filtration of $\pi_*LM$. Comparison maps of free resolutions lift through the towers and give the natural spectral sequence from $E^2$ onward.
 
 ## Depends on
 
@@ -19,12 +28,15 @@ Choose a free graded E*-resolution of π*M of finite length n; free terms may ha
 ## Proof depends on
 
 - [Derived completion on flat or finite modules](derived-completion-flat-and-finite.md)
-
-## Expansion
-
-finite-length homotopy-free E-module resolution and convergence exact-couple supports: source proof read in Hovey earlier companion and final theorem in Rezk; supporting free modules may have arbitrary rank. Do not replace finite-length by finite-rank for arbitraryM..
+- [Finite-length free resolutions over the Morava coefficient ring](regular-local-coefficient-free-resolution.md)
+- [A free coefficient resolution is realized by an exact cofiber tower](free-coefficient-resolution-cofiber-tower.md)
+- [K-local completion of a free module computes ordinary coefficient completion](free-morava-module-completion-homotopy.md)
+- [Exact couples](../../../../../../CategoryTheory/homological-algebra/spectral-sequences/exact-couples.md)
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Proposition 3.3, p. 335 (arXiv v2 Proposition 3.7); Hovey2008 Proposition2.3..
-- M. Hovey, Morava E-theory of filtered colimits, Trans.AMS360(2008)369–382; checked earlier author presentation Some spectral sequences in Morava E-theory, March1,2004. — [source edition](https://drewkh.folk.ntnu.no/hovey_ss.pdf), Theorem3.1 p15 and finite-length free resolution Proposition2.7 pp12–13 in the checked companion; Rezk published Proposition3.3 p335 independently settles the final statement and cites published Hovey Proposition2.3..
+- C. Rezk, [*The congruence criterion for power operations in Morava E-theory*](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Homology, Homotopy and Applications 11(2) (2009), 327–379, Proposition 3.3, p. 335 (arXiv v2 Proposition 3.7).
+- M. Hovey, [*Morava E-theory of filtered colimits*](https://www.ams.org/journals/tran/2008-360-01/home.html), Transactions of the American Mathematical Society 360 (2008), 369–382, Proposition 2.3.
+- T. Barthel and M. Frankland, [*Completed power operations for Morava E-theory*](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Algebraic & Geometric Topology 15 (2015), 2065–2131, Proposition 3.12, p. 2079.
+- M. Hovey, [*Some spectral sequences in Morava E-theory*](https://drewkh.folk.ntnu.no/hovey_ss.pdf), author manuscript dated March 1, 2004, Corollary 2.4, Proposition 2.7, and Theorem 3.1, pp. 12–15, for the explicit exact-couple construction.
+- M. Hovey and N. P. Strickland, [*Morava K-theories and localisation*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/kn-private.pdf), Memoirs of the American Mathematical Society 139 (1999), no. 666, Proposition 7.10(e) and Proposition 8.4(c), pp. 44–46.

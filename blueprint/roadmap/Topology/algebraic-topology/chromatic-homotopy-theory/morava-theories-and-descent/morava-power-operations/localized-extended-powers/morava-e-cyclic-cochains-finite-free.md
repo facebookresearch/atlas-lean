@@ -8,7 +8,17 @@ The quotient has basis $1,x,\ldots,x^{p^n-1}$ over $E_0$.
 
 ## Proof sketch
 
-The sphere bundle of the $p$th tensor power of the universal complex line has homotopy type $BC_p$. The oriented Thom cofiber sequence gives multiplication by the $p$-series on $E^0BS^1=E_0[[x]]$. The series reduces to a unit multiple of $x^{p^n}$ modulo the maximal ideal and is regular. Weierstrass division gives the stated finite-free basis and the odd group vanishes. Lifting the basis to $E$-module maps realizes a finite-free cochain model.
+Let $\lambda$ be the universal complex line over $BS^1=\mathbb{CP}^{\infty}$.
+Its tensor power has sphere bundle $ES^1\times_{S^1} S^1\simeq BC_p$,
+where $S^1$ acts on the second factor through the $p$th-power character.
+The cofiber of the sphere-bundle projection is $\operatorname{Th}(\lambda^{\otimes p})$.
+The finite-projective-space cohomology and line Thom isomorphisms pass to
+this union by Milnor's exact sequence: the restriction systems are
+surjective, also on the Thom side by naturality. The cohomology map from
+the Thom spectrum to $BS^1_+$ becomes multiplication by the Euler class
+$[p]_F(x)$, after identifying the Thom degree shift using periodicity.
+Multiplication is injective and Weierstrass division gives the stated
+basis. The long exact cofiber sequence gives zero odd cohomology.
 
 ## Depends on
 
@@ -17,12 +27,12 @@ The sphere bundle of the $p$th tensor power of the universal complex line has ho
 
 ## Proof depends on
 
+- [Finite projective space in a complex oriented theory](../../../../complex-oriented-cohomology/complex-oriented-projective-space.md)
 - [Thom isomorphism for complex bundles](../../../../complex-oriented-cohomology/thom-isomorphism.md)
-
-## Expansion
-
-E-cohomology of CP∞, oriented Gysin/Thom cofiber and Weierstrass division exact inputs: source equations checked; generic algebra/Thom support may remain held until current admission.
+- [Milnor exact sequence for a CW union](../../../../stable-homotopy-theory/milnor-exact-sequence.md)
+- [Formal group law of a complex orientation](../../../../complex-oriented-cohomology/orientation-formal-group-law.md)
+- [The distinguished Morava $p$-series quotient](morava-p-series-weierstrass-basis.md)
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Lemma 3.11, pp. 337–338, c=0 case (arXiv v2 Lemma3.19); CMNN2024 Lemma4.2 supplies the same cochain formula..
+- C. Rezk, [*The congruence criterion for power operations in Morava E-theory*](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Homology, Homotopy and Applications 11(2) (2009), 327–379, Lemma 3.11, $c=0$ case, pp. 337–338 (arXiv v2 Lemma 3.19).

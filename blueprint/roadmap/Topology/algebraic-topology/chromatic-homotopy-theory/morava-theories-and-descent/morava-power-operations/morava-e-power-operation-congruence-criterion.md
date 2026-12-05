@@ -24,10 +24,6 @@ Necessity is the universal weight-p relation. Because E0 is a Z_(p)-algebra, p-t
 - [Generators of the integral image of weight-p powers](critical-weights-and-congruences/weight-p-integral-image-generators.md)
 - [Every T-algebra satisfies the Frobenius congruence](critical-weights-and-congruences/t-algebra-frobenius-congruence.md)
 
-## Expansion
-
-Complete the full graded primitive/suspension and rational Hopf reconstruction supports in the cited proof route. The critical-weight and congruence restriction arguments depend on these constructions.
-
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Theorem A, Introduction§1.3, pp. 328–329; complete proof§10.4, pp. 368–369 (arXiv v2 Theorem A and §10.9).
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Theorem A, Introduction §1.3, pp. 328–329; complete proof §10.4, pp. 368–369 (arXiv v2 Theorem A and §10.9).

@@ -1,6 +1,6 @@
 # Critical weights and Frobenius congruences
 
-Graded algebraic power operations and source-scoped proof inputs for Rezk’s congruence theorem.
+Rational algebraic power operations, restriction along critical weights, and the integral generators in weight $p$ that give the Frobenius congruence.
 
 - [Critical weights detect T-stable subalgebras](critical-weight-subalgebra-restriction.md)
 - [The canonical Frobenius operation class](frobenius-operation-class.md)

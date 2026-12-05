@@ -18,4 +18,4 @@ Monad unit/substitution compatibility of E_q gives the unit and product law for 
 
 ## Sources
 
-- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Propositions7.10–7.12, p.361 (arXiv v2 Propositions7.14–7.16).
+- C. Rezk, The congruence criterion for power operations in Morava E-theory, Homology, Homotopy and Applications 11(2) (2009), 327–379. — [source edition](https://www.intlpress.com/site/pub/files/_fulltext/journals/hha/2009/0011/0002/HHA-2009-0011-0002-a016.pdf), Propositions 7.10–7.12, p. 361 (arXiv v2 Propositions 7.14–7.16).
