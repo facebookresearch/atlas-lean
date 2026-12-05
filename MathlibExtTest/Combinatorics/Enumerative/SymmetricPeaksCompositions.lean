@@ -39,3 +39,75 @@ example : ∑ c ∈ Finset.univ.filter (fun c : Composition 11 => c.length = 3),
     symmetricValleyDepthSum c.blocks = 5 := by
   rw [symmetricValleyDepthSum_compositions_length_three]
   decide
+
+section FixedLength
+
+open Finset
+
+private def testComposition (xs : List ℕ) (h : xs.all (0 < ·) = true := by decide) :
+    Composition xs.sum :=
+  ⟨xs, fun hi => of_decide_eq_true (List.all_eq_true.mp h _ hi), rfl⟩
+
+-- The four placements of a single 2; only the middle two contribute, each by one.
+example : ∑ c ∈ univ.filter (fun c : Composition 5 => c.length = 4),
+    symmetricPeakHeightSum c.blocks = 2 := by
+  let cs : Finset (Composition 5) :=
+    {testComposition [2, 1, 1, 1], testComposition [1, 2, 1, 1],
+     testComposition [1, 1, 2, 1], testComposition [1, 1, 1, 2]}
+  have hs : cs ⊆ univ.filter (fun c : Composition 5 => c.length = 4) := by
+    simp [cs, insert_subset_iff, singleton_subset_iff, testComposition, Composition.length]
+  have hc : (univ.filter (fun c : Composition 5 => c.length = 4)).card ≤ cs.card := by
+    decide +kernel
+  rw [← eq_of_subset_of_card_le hs hc]
+  simp only [symmetricPeakHeightSum_eq_sum_drop]
+  decide +kernel
+
+-- At n = k all parts must be 1, so neither starting position contributes.
+example : ∑ c ∈ univ.filter (fun c : Composition 4 => c.length = 4),
+    symmetricPeakHeightSum c.blocks = 0 := by
+  apply sum_eq_zero
+  intro c hc
+  rw [Composition.eq_ones_iff_length.mpr (mem_filter.mp hc).2, Composition.ones_blocks,
+    symmetricPeakHeightSum_eq_sum_drop]
+  decide
+
+-- The five placements of a 3 contribute six in total; the ten placements of two 2s
+-- contribute another six, including two from [1, 2, 1, 2, 1].
+example : ∑ c ∈ univ.filter (fun c : Composition 7 => c.length = 5),
+    symmetricPeakHeightSum c.blocks = 12 := by
+  let cs : Finset (Composition 7) :=
+    {testComposition [3, 1, 1, 1, 1], testComposition [1, 3, 1, 1, 1],
+     testComposition [1, 1, 3, 1, 1], testComposition [1, 1, 1, 3, 1],
+     testComposition [1, 1, 1, 1, 3], testComposition [2, 2, 1, 1, 1],
+     testComposition [2, 1, 2, 1, 1], testComposition [2, 1, 1, 2, 1],
+     testComposition [2, 1, 1, 1, 2], testComposition [1, 2, 2, 1, 1],
+     testComposition [1, 2, 1, 2, 1], testComposition [1, 2, 1, 1, 2],
+     testComposition [1, 1, 2, 2, 1], testComposition [1, 1, 2, 1, 2],
+     testComposition [1, 1, 1, 2, 2]}
+  have hs : cs ⊆ univ.filter (fun c : Composition 7 => c.length = 5) := by
+    simp [cs, insert_subset_iff, singleton_subset_iff, testComposition, Composition.length]
+  have hc : (univ.filter (fun c : Composition 7 => c.length = 5)).card ≤ cs.card := by
+    decide +kernel
+  rw [← eq_of_subset_of_card_le hs hc]
+  simp only [symmetricPeakHeightSum_eq_sum_drop]
+  decide +kernel
+
+example : (4 - 2) * ∑ m ∈ Icc 2 (5 - 4 + 1),
+    ∑ b ∈ Icc 1 (min (m - 1) ((5 - m - 4 + 3) / 2)),
+      (5 - 2 * b - m - 1).choose (4 - 4) * (m - b) = 2 := by decide
+
+example : (4 - 2) * ∑ m ∈ Icc 2 (4 - 4 + 1),
+    ∑ b ∈ Icc 1 (min (m - 1) ((4 - m - 4 + 3) / 2)),
+      (4 - 2 * b - m - 1).choose (4 - 4) * (m - b) = 0 := by decide
+
+-- With k = 5 the formula chooses one cut, and the binomial coefficient can exceed one.
+example : (5 - 2) * ∑ m ∈ Icc 2 (7 - 5 + 1),
+    ∑ b ∈ Icc 1 (min (m - 1) ((7 - m - 5 + 3) / 2)),
+      (7 - 2 * b - m - 1).choose (5 - 4) * (m - b) = 12 := by decide
+
+example : ∑ c ∈ univ.filter (fun c : Composition 6 => c.length = 4),
+    symmetricPeakHeightSum c.blocks = 6 := by
+  rw [symmetricPeakHeightSum_compositions_length 6 4 (by decide)]
+  decide
+
+end FixedLength

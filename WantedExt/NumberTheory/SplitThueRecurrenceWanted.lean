@@ -24,9 +24,10 @@ coefficients). `γ i` is the dominant root of `G i` (real and nonnegative, as th
 assumes), and `δ (d - 1)`, `δ d` are the second dominant roots of `G (d - 1)`, `G d`.
 
 The roots `α⁽ⁱ⁾ = α n i` of `fₙ(x, 1) = ∏ (x - G k n) - 1` are labelled as in the paper,
-`α⁽ⁱ⁾` being the root close to `G i n`: an admissible labelling is any `α : ℕ → ℕ → ℝ`
-such that, for all large `n`, every `α n i` is a root with `|α n i - G i n| < 1` (for large
-`n` this determines the labelling, since the `G i n` are far apart).
+`α⁽ⁱ⁾` being the root close to `G i n`. The statements specify their root and proximity
+hypotheses for a labelling `α : ℕ → ℕ → ℝ`. In the three auxiliary estimates, the half-unit
+bound keeps the neighbourhoods of distinct integer centres disjoint. These estimates use the
+positive dominant roots assumed on page 4 of the paper; the main theorem uses `0 ≤ γ 1`.
 -/
 
 namespace MetaMathlibExt
@@ -147,9 +148,9 @@ public theorem_wanted splitThue_recurrence_solutions_eventually_trivial {d : ℕ
         ∃ i ∈ Finset.Icc 1 d, (x = G i n ∧ y = 1) ∨ (x = -G i n ∧ y = -1)
 
 /-- **Asymptotics of the roots of a split Thue family.** Let $(d, G, \gamma, \delta)$ be a split
-Thue recurrence family. Call reals $\alpha_i(n)$ ($i, n \in \mathbb{N}$) an admissible labelling
-if there is $N$ such that for all $n \ge N$ and $1 \le i \le d$,
-$\prod_{k=1}^{d} (\alpha_i(n) - G_k(n)) = 1$ and $|\alpha_i(n) - G_i(n)| < 1$. Then, first,
+Thue recurrence family with $\gamma_1 > 0$. Call reals $\alpha_i(n)$ ($i, n \in \mathbb{N}$)
+an admissible labelling if there is $N$ such that for all $n \ge N$ and $1 \le i \le d$,
+$\prod_{k=1}^{d} (\alpha_i(n) - G_k(n)) = 1$ and $|\alpha_i(n) - G_i(n)| < 1/2$. Then, first,
 there is $N$ such that for all $n \ge N$ every $z \in \mathbb{C}$ with
 $\prod_{k=1}^{d} (z - G_k(n)) = 1$ is real; second, an admissible labelling exists; third, for
 every admissible labelling $\alpha$ and every $1 \le i \le d$ there are $C \in \mathbb{R}$ and
@@ -165,25 +166,28 @@ written as
 `|(α⁽ⁱ⁾ - G i n) * ∏_{k ≠ i} (G i n - G k n) - 1| ≤ C * γ_ε⁻ⁿ`; `δ d` enters through its
 modulus. -/
 public theorem_wanted splitThue_recurrence_roots_asymptotic {d : ℕ} {G : ℕ → ℕ → ℤ}
-    {γ : ℕ → ℝ} {δ : ℕ → ℂ} (hF : IsSplitThueRecurrenceFamily d G γ δ) :
+    {γ : ℕ → ℝ} {δ : ℕ → ℂ} (hF : IsSplitThueRecurrenceFamily d G γ δ)
+    (hγ₁ : 0 < γ 1) :
     (∃ N : ℕ, ∀ n ≥ N, ∀ z : ℂ, ∏ k ∈ Finset.Icc 1 d, (z - G k n) = 1 → z.im = 0) ∧
     (∃ α : ℕ → ℕ → ℝ, ∃ N : ℕ, ∀ n ≥ N, ∀ i ∈ Finset.Icc 1 d,
-      ∏ k ∈ Finset.Icc 1 d, (α n i - G k n) = 1 ∧ |α n i - G i n| < 1) ∧
+      ∏ k ∈ Finset.Icc 1 d, (α n i - G k n) = 1 ∧ |α n i - G i n| < 1 / 2) ∧
     ∀ α : ℕ → ℕ → ℝ, (∃ N : ℕ, ∀ n ≥ N, ∀ i ∈ Finset.Icc 1 d,
-      ∏ k ∈ Finset.Icc 1 d, (α n i - G k n) = 1 ∧ |α n i - G i n| < 1) →
+      ∏ k ∈ Finset.Icc 1 d, (α n i - G k n) = 1 ∧ |α n i - G i n| < 1 / 2) →
       ∀ i ∈ Finset.Icc 1 d, ∃ (C : ℝ) (N : ℕ), ∀ n ≥ N,
         |(α n i - G i n) * ∏ k ∈ (Finset.Icc 1 d).erase i, ((G i n : ℝ) - G k n) - 1| ≤
           C * ((if i ≤ d - 2 then γ i ^ (i - 1) * (∏ k ∈ Finset.Icc (i + 1) (d - 2), γ k) *
             γ d ^ 2 else γ d ^ (d - 2) * ‖δ d‖)⁻¹) ^ n
 
 /-- **Growth of the roots of a split Thue family.** Let $(d, G, \gamma, \delta)$ be a split Thue
-recurrence family, and let $\alpha_i(n)$ ($i, n \in \mathbb{N}$) be reals for which there is $N$
-such that for all $n \ge N$ and $1 \le i \le d$, $\prod_{k=1}^{d} (\alpha_i(n) - G_k(n)) = 1$
-and $|\alpha_i(n) - G_i(n)| < 1$. Then there are $c > 0$ and $N'$ such that for all $n \ge N'$
+recurrence family with $\gamma_1 > 0$. Let $\alpha_i(n)$ ($i, n \in \mathbb{N}$) be reals for which
+there is $N$ such that for all $n \ge N$ and $1 \le i \le d$,
+$\prod_{k=1}^{d} (\alpha_i(n) - G_k(n)) = 1$
+and $|\alpha_i(n) - G_i(n)| < 1/2$. Then there are $c > 0$ and $N'$ such that for all $n \ge N'$
 and $1 \le i \le d$ we have $|\alpha_i(n)| \ge c \gamma_i^n$, and for every $1 \le j \le d$ with
 $j \ne i$ both $|\alpha_i(n) - \alpha_j(n)|$ and $|\alpha_i(n) - G_j(n)|$ are at least
 $c |\delta_d|^n$ if $\{i, j\} = \{d - 1, d\}$, and at least $c \max(\gamma_i, \gamma_j)^n$
-otherwise.
+otherwise. By Hilgart’s Lemma 1, the offsets from the matching integer centres tend to zero.
+The half-unit bound distinguishes the labels even when two centres differ by one.
 
 Source: Tobias Hilgart, *On Split Families of Thue Equations with Linear Recurrence Sequences as
 Factors*, INTEGERS 25 (2025), Article A35, Lemma 2 (`integers-2025-A35-lem-2`), including its last
@@ -192,8 +196,9 @@ bounds with `α⁽ʲ⁾` replaced by `G j n`). `Ω` is the paper's lower bound
 `|f n| ≥ c * g n` for large `n`. -/
 public theorem_wanted splitThue_recurrence_roots_growth {d : ℕ} {G : ℕ → ℕ → ℤ}
     {γ : ℕ → ℝ} {δ : ℕ → ℂ} (hF : IsSplitThueRecurrenceFamily d G γ δ)
+    (hγ₁ : 0 < γ 1)
     (α : ℕ → ℕ → ℝ) (hα : ∃ N : ℕ, ∀ n ≥ N, ∀ i ∈ Finset.Icc 1 d,
-      ∏ k ∈ Finset.Icc 1 d, (α n i - G k n) = 1 ∧ |α n i - G i n| < 1) :
+      ∏ k ∈ Finset.Icc 1 d, (α n i - G k n) = 1 ∧ |α n i - G i n| < 1 / 2) :
     ∃ c > 0, ∃ N : ℕ, ∀ n ≥ N, ∀ i ∈ Finset.Icc 1 d,
       c * γ i ^ n ≤ |α n i| ∧ ∀ j ∈ Finset.Icc 1 d, j ≠ i →
         (({i, j} : Finset ℕ) = {d - 1, d} →
@@ -203,9 +208,9 @@ public theorem_wanted splitThue_recurrence_roots_growth {d : ℕ} {G : ℕ → �
             c * max (γ i) (γ j) ^ n ≤ |α n i - G j n|)
 
 /-- **Determinants of logarithms in a split Thue family.** Let $(d, G, \gamma, \delta)$ be a
-split Thue recurrence family, let $\alpha_i(n)$ ($i, n \in \mathbb{N}$) be reals for which there
-is $N$ such that for all $n \ge N$ and $1 \le i \le d$,
-$\prod_{l=1}^{d} (\alpha_i(n) - G_l(n)) = 1$ and $|\alpha_i(n) - G_i(n)| < 1$, and let
+split Thue recurrence family with $\gamma_1 > 0$. Let $\alpha_i(n)$ ($i, n \in \mathbb{N}$) be
+reals for which there is $N$ such that for all $n \ge N$ and $1 \le i \le d$,
+$\prod_{l=1}^{d} (\alpha_i(n) - G_l(n)) = 1$ and $|\alpha_i(n) - G_i(n)| < 1/2$, and let
 $1 \le k \le d - 1$. Let $B_k(n)$ be the $k \times k$ matrix with entries
 $\log |\alpha_i(n) - G_j(n)|$ for $1 \le i, j \le k$, where $\log 0 = 0$. Then there are
 $c_1 > 0$, $c_2 > 0$ and $N'$ such that $c_1 n^k \le |\det B_k(n)| \le c_2 n^k$ for all
@@ -218,9 +223,10 @@ absolute value; `Θ` is the paper's two-sided bound `c₁ n ^ k ≤ |det B_k| �
 large `n`. -/
 public theorem_wanted splitThue_recurrence_logUnitDet_asymptotic {d : ℕ} {G : ℕ → ℕ → ℤ}
     {γ : ℕ → ℝ} {δ : ℕ → ℂ} (hF : IsSplitThueRecurrenceFamily d G γ δ)
+    (hγ₁ : 0 < γ 1)
     (α : ℕ → ℕ → ℝ) (hα : ∃ N : ℕ, ∀ n ≥ N, ∀ i ∈ Finset.Icc 1 d,
-      ∏ k ∈ Finset.Icc 1 d, (α n i - G k n) = 1 ∧ |α n i - G i n| < 1) (k : ℕ) (hk : 1 ≤ k) (hkd : k
-          ≤ d - 1) :
+      ∏ k ∈ Finset.Icc 1 d, (α n i - G k n) = 1 ∧ |α n i - G i n| < 1 / 2)
+    (k : ℕ) (hk : 1 ≤ k) (hkd : k ≤ d - 1) :
     ∃ c₁ > 0, ∃ c₂ > 0, ∃ N : ℕ, ∀ n ≥ N,
       c₁ * (n : ℝ) ^ k ≤
           |(Matrix.of fun a b : Fin k => Real.log (α n ((a : ℕ) + 1) - G ((b : ℕ) + 1) n)).det| ∧
