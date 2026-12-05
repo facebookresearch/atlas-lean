@@ -11,6 +11,8 @@
 - [Point counts of a Poisson point process are Poisson](map-apply-eq-poisson-measure.md)
 - [Mixed binomial process is a Poisson process](map-apply-pi.md)
 - [Campbell's formula](lintegral-lintegral.md)
+- [Campbell's formula, integrability](integrable-integral.md)
+- [Campbell's formula for bounded functions](integral-integral.md)
 - [Laplace functional](integral-exp-neg.md)
 - [Mecke equation](lintegral-lintegral-mecke.md)
 - [Mapping theorem](map-map.md)

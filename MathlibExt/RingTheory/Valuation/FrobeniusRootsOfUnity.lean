@@ -12,6 +12,7 @@ public import MathlibExt.AlgebraicGeometry.EllipticCurve.FrobeniusTrace
 public import MathlibExt.RingTheory.Valuation.LiesOverPrime
 import Mathlib.RingTheory.Valuation.LocalSubring
 import MathlibExt.RingTheory.Valuation.InertiaRootsOfUnity
+import MathlibExt.RingTheory.Valuation.ResidueChar
 
 /-!
 # Frobenius elements on roots of unity whose order is a unit of the valuation subring
@@ -95,20 +96,13 @@ theorem IsFrobeniusAt.apply_of_pow_eq_one {A : ValuationSubring L} {σ : L ≃�
 /-- **A valuation subring lies over at most one rational prime.** Let `L` be a field, `A` a
 valuation subring of `L`, and `p` and `q` primes such that `A` lies over both
 (`A.LiesOverPrime p` and `A.LiesOverPrime q`: `(p : L)` and `(q : L)` are nonunits of `A`). Then
-`p = q`: otherwise `1` would be a combination of `p` and `q` with integer coefficients, hence a
-nonunit. -/
+`p = q`: the residue field of `A` has characteristic `p` and characteristic `q`
+(`ValuationSubring.charP_residueField_of_liesOverPrime`). -/
 theorem LiesOverPrime.eq_of_liesOverPrime {A : ValuationSubring L} {p q : ℕ} (hp : p.Prime)
     (hq : q.Prime) (hAp : A.LiesOverPrime p) (hAq : A.LiesOverPrime q) : p = q := by
-  by_contra hne
-  obtain ⟨u, v, huv⟩ : IsCoprime (p : ℤ) (q : ℤ) :=
-    Nat.isCoprime_iff_coprime.mpr ((Nat.coprime_primes hp hq).mpr hne)
-  have hpm : (p : A) ∈ IsLocalRing.maximalIdeal A := (coe_mem_nonunits_iff (A := A)).mp hAp
-  have hqm : (q : A) ∈ IsLocalRing.maximalIdeal A := (coe_mem_nonunits_iff (A := A)).mp hAq
-  have h1 : (u : A) * (p : A) + (v : A) * (q : A) ∈ IsLocalRing.maximalIdeal A :=
-    Ideal.add_mem _ (Ideal.mul_mem_left _ _ hpm) (Ideal.mul_mem_left _ _ hqm)
-  have h2 : (u : A) * (p : A) + (v : A) * (q : A) = 1 := by
-    exact_mod_cast congrArg (Int.cast : ℤ → A) huv
-  rw [h2] at h1
-  exact (IsLocalRing.maximalIdeal.isMaximal A).ne_top ((Ideal.eq_top_iff_one _).mpr h1)
+  have : Fact p.Prime := ⟨hp⟩
+  have : Fact q.Prime := ⟨hq⟩
+  exact CharP.eq (IsLocalRing.ResidueField A) (A.charP_residueField_of_liesOverPrime p hAp)
+    (A.charP_residueField_of_liesOverPrime q hAq)
 
 end ValuationSubring
