@@ -1,0 +1,94 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# Travelling waves of pressure-limited cell population growth
+
+A cell density `ρ(t, x) ≥ 0` moves down gradients of the cell pressure `p = Π(ρ)`
+with mobility `μ > 0` and grows at pressure-dependent net rate `G(p)`:
+`∂ₜρ - μ div(ρ ∇p) = G(p) ρ`. With `G' < 0`, `G(P) = 0` for the homeostatic
+pressure `P > 0`, and `Π(0) = 0`, `Π' > 0` on positive densities, there are in one
+space dimension a speed `c > 0` and a nonnegative, nonincreasing profile `ρ(z)`,
+`z = x - ct`, solving `-c ρ' - μ (ρ p')' = G(p) ρ` with `ρ → Π⁻¹(P)` as
+`z → -∞` and `ρ → 0` as `z → +∞`: a front connecting the homeostatic density
+behind it to empty space ahead of it.
+
+Sources: M. A. J. Chaplain, T. Lorenzi and F. R. Macfarlane, "Bridging the gap
+between individual-based and continuum models of growing cell populations",
+arXiv:1812.05872 (2018), Section 4.1 (Theorem 1),
+https://doi.org/10.48550/arXiv.1812.05872.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Order.Monotone.Basic
+
+@[expose] public section
+
+namespace WantedExt.Biology.PressureLimitedGrowthTravellingWaveWanted
+
+open Filter Topology
+open scoped ContDiff
+
+/-- Standing hypotheses on the net growth rate (assumption (2) of the source): `G` is a smooth
+function of the pressure with `G' < 0` everywhere and `G P = 0`, where `P > 0` is the homeostatic
+pressure at which cell death balances division. -/
+structure IsPressureLimitedGrowth (G : ℝ → ℝ) (P : ℝ) : Prop where
+  contDiff : ContDiff ℝ ∞ G
+  deriv_neg : ∀ p, deriv G p < 0
+  homeostatic : G P = 0
+
+/-- Standing hypotheses on the barotropic pressure law (assumption (3) of the source): `press` is
+a smooth function of the density with `press 0 = 0` and `press' > 0` on positive densities
+(e.g. `press ρ = K * ρ ^ n` for `K > 0` and a natural `n > 1`). -/
+structure IsBarotropicPressure (press : ℝ → ℝ) : Prop where
+  contDiff : ContDiff ℝ ∞ press
+  at_zero : press 0 = 0
+  deriv_pos : ∀ ρ, 0 < ρ → 0 < deriv press ρ
+
+/-- The pressure-driven flux `ρ * p'` of the profile `ρ`, where `p = press ∘ ρ`. -/
+noncomputable def pressureFlux (press ρ : ℝ → ℝ) : ℝ → ℝ :=
+  fun z => ρ z * deriv (fun y => press (ρ y)) z
+
+/-- `ρ` is the profile of a **travelling wave** of speed `c` connecting the homeostatic density
+`ρM` to `0`: `ρ` is `C²`, nonnegative and nonincreasing, `ρ(z) → ρM` as `z → -∞` and
+`ρ(z) → 0` as `z → +∞`, and `ρ` solves `-c * ρ' - μ * (ρ * p')' = G(p) * ρ` with
+`p = press ∘ ρ`. -/
+def IsTravellingWave (G press : ℝ → ℝ) (μ c ρM : ℝ) (ρ : ℝ → ℝ) : Prop :=
+  ContDiff ℝ 2 ρ ∧ (∀ z, 0 ≤ ρ z) ∧ Antitone ρ ∧
+    Tendsto ρ atBot (𝓝 ρM) ∧ Tendsto ρ atTop (𝓝 0) ∧
+    ∀ z, -c * deriv ρ z - μ * deriv (pressureFlux press ρ) z
+      = G (press (ρ z)) * ρ z
+
+/-- **Travelling waves of pressure-limited cell population growth** (Chaplain, Lorenzi and
+Macfarlane 2018, Section 4.1, Theorem 1). Let `G` be smooth with `G' < 0` and `G P = 0` for the
+homeostatic pressure `P > 0`, let `press` be smooth with `press 0 = 0` and `press' > 0` on
+positive densities, let the mobility `μ > 0`, and let `ρM > 0` satisfy `press ρM = P`. Then
+there are a wave speed `c > 0` and a `C²` profile `ρ` that is nonnegative and nonincreasing,
+tends to `ρM` as `z → -∞` and to `0` as `z → +∞`, and solves
+`-c * ρ' - μ * (ρ * p')' = G(p) * ρ` with `p = press ∘ ρ`: the invading population is a front
+connecting the homeostatic density behind it to empty space ahead of it.
+
+The `C²` regularity of `ρ` is the classical-solution reading of "solution of (24)"; the source
+states smoothness of `G` and `press` as assumptions (2) and (3) and writes the left limit as
+`Π⁻¹(P)`, rendered here as the hypotheses `0 < ρM` and `press ρM = P`, which make `Π⁻¹(P)`
+well defined.
+
+Source: M. A. J. Chaplain, T. Lorenzi and F. R. Macfarlane, "Bridging the gap between
+individual-based and continuum models of growing cell populations", arXiv:1812.05872 (2018),
+Section 2 (individual-based model), Section 3 (formal derivation of the continuum model),
+Section 4.1 (Theorem 1), https://doi.org/10.48550/arXiv.1812.05872. -/
+public theorem_wanted exists_travellingWave {G press : ℝ → ℝ} {μ P ρM : ℝ}
+    (hμ : 0 < μ) (hP : 0 < P) (hG : IsPressureLimitedGrowth G P)
+    (hpress : IsBarotropicPressure press)
+    (hρM : 0 < ρM) (hPρM : press ρM = P) :
+    ∃ c ρ, 0 < c ∧ IsTravellingWave G press μ c ρM ρ
+
+end WantedExt.Biology.PressureLimitedGrowthTravellingWaveWanted
