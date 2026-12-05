@@ -6,6 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`Mathlib/Data/List/Sort.lean` (Mathlib), for the ranked insertion and insertion sort equations:
+Copyright (c) 2016 Jeremy Avigad. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: Jeremy Avigad, Wrenna Robson
+-/
+
 module
 
 public import CSLibExt.Algorithms.Lean.Approximation.GreedySetPacking
@@ -29,7 +38,8 @@ exactly when its request is disjoint from every request accepted before it.
 * Bidders are the entries of a list `order : List ι`; position in `order` is the fixed tie
   priority, which does not depend on any report. For `n` bidders indexed by `Fin n`, take
   `order := List.finRange n`. A report change is `Function.update req i S` or
-  `Function.update bid i b`, and the run without bidder `i` is the run on `order.erase i`.
+  `Function.update bid i b`. The run on `order.erase i` erases the first occurrence of `i`;
+  for a duplicate-free priority list this removes the bidder entirely.
 * Values lie in any linearly ordered field `K`, so rational examples evaluate by `decide`.
   The square-root score is compared through `rankKey i = bid i * |bid i| / |req i|`, the
   sign-preserving square of `bid i / √|req i|`: for nonempty requests the two rankings agree
@@ -159,7 +169,11 @@ theorem rankKey_of_nonneg [IsStrictOrderedRing K] {req : ι → Finset G} {bid :
     rankKey req bid i = bid i ^ 2 / (req i).card := by
   rw [rankKey, abs_of_nonneg h, sq]
 
-/-! ### The scan -/
+/-! ### The scan
+
+The exposed equations for `rankInsert` and `scanOrder` let an importing module evaluate a
+concrete allocation with `decide +kernel`. The corresponding Mathlib definitions are not exposed
+on this pin; the two equivalence theorems below identify the results on arbitrary lists. -/
 
 /-- **Ranked insertion.** Insert bidder `a` into a list just before the first entry that it
 outranks, or at the end if it outranks none. -/
@@ -659,7 +673,7 @@ end Packing
 other bidder receives nothing. -/
 def allocation (i : ι) : Finset G := if i ∈ winners req bid order then req i else ∅
 
-/-- The welfare of a set of bidders under bids `bid`. -/
+/-- The sum of the reported bids `bid i` over bidders `i ∈ S`. -/
 def welfare (S : Finset ι) : K := ∑ i ∈ S, bid i
 
 omit [LinearOrder K] [DecidableEq ι] in
