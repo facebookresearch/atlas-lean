@@ -2,7 +2,10 @@
 
 - TOPP 7: [Counting halfspace cuts of prescribed size](counting-halfspace-cuts-of-prescribed-size.md)
 - TOPP 30: [The extremal edge count for thrackles](the-extremal-edge-count-for-thrackles.md)
-- TOPP 34: [Subdividing pseudosegments for extension](subdividing-pseudosegments-for-extension.md)
+- TOPP 34 (open question): [Extending pseudosegments by marking original intersections](original-intersection-subdivision-question.md)
+- [Chan's x-monotone pseudosegment model](chan-x-monotone-pseudosegment-model.md)
+- [Acyclic crossing orientation characterizes extendibility](acyclic-crossing-orientation-for-extendibility.md)
+- [Chan's arbitrary-cut subdivision bound](chan-arbitrary-cut-subdivision-bound.md)
 - TOPP 39: [Extremal unit and distinct distances](extremal-unit-and-distinct-distances.md)
 - TOPP 44: [Three-coloring great-circle arrangements](three-coloring-great-circle-arrangements.md)
 - TOPP 45: [Minimum size of a universal planar point set](minimum-size-of-a-universal-planar-point-set.md)
