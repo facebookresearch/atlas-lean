@@ -109,6 +109,49 @@ theorem reducedSingularHomologyNatToIntObjIso_hom_comp_reducedToPointedH
   rw [← Category.assoc, h0']
 
 set_option backward.isDefEq.respectTransparency false in
+/-- Let `C` be an abelian category with `w`-small coproducts satisfying
+`AB4OfSize.{w}`, let `R S : C` be coefficients whose integer-graded singular
+homology data are excisive, let `X Y` be pointed spaces and let `n : ℕ`. Take four
+maps from the degree-`n` homology objects for `(R, X)` to those for `(S, Y)`: in
+reduced singular homology, in Nat-graded singular homology, in integer-graded
+singular homology, and in reduced homology of the integer-graded singular theory.
+If these maps commute with the reduced inclusions `reducedSingularHomologyι`, the
+inverse Nat-to-Int isomorphisms, and the inclusions `reducedToPointedH`, then the
+reduced map and the theory map commute with the comparison isomorphisms
+`reducedSingularHomologyNatToIntObjIso`. -/
+private theorem reducedSingularHomologyNatToIntObjIso_hom_square
+    {R S : C} [(singularHomologyIntData C R).IsExcisive]
+    [(singularHomologyIntData C S).IsExcisive] (n : ℕ) {X Y : PointedTopCat.{w}}
+    (reducedMap : (reducedSingularHomologyFunctor C R n).obj X.right ⟶
+      (reducedSingularHomologyFunctor C S n).obj Y.right)
+    (natMap : ((singularHomologyFunctor C n).obj R).obj X.right ⟶
+      ((singularHomologyFunctor C n).obj S).obj Y.right)
+    (intMap : (singularHomologyIntFunctor C R (n : ℤ)).obj X.right ⟶
+      (singularHomologyIntFunctor C S (n : ℤ)).obj Y.right)
+    (theoryReducedMap : ((singularHomologyIntTheory (C := C) R).reducedH (n : ℤ)).obj X ⟶
+      ((singularHomologyIntTheory (C := C) S).reducedH (n : ℤ)).obj Y)
+    (hReduced : reducedMap ≫ (reducedSingularHomologyι C S n).app Y.right =
+      (reducedSingularHomologyι C R n).app X.right ≫ natMap)
+    (hNatToInt : natMap ≫ (singularHomologyNatToIntIso C S n).inv.app Y.right =
+      (singularHomologyNatToIntIso C R n).inv.app X.right ≫ intMap)
+    (hTheory : (TopPair.HomologyTheoryData.IsExact.reducedToPointedH
+        (singularHomologyIntTheory (C := C) R).obj (n : ℤ)).app X ≫ intMap =
+      theoryReducedMap ≫ (TopPair.HomologyTheoryData.IsExact.reducedToPointedH
+        (singularHomologyIntTheory (C := C) S).obj (n : ℤ)).app Y) :
+    reducedMap ≫ (reducedSingularHomologyNatToIntObjIso C S n Y).hom =
+      (reducedSingularHomologyNatToIntObjIso C R n X).hom ≫ theoryReducedMap := by
+  let jY := (TopPair.HomologyTheoryData.IsExact.reducedToPointedH
+    (singularHomologyIntTheory (C := C) S).obj (n : ℤ)).app Y
+  let _ : Mono jY := by
+    dsimp only [jY, TopPair.HomologyTheoryData.IsExact.reducedToPointedH]
+    infer_instance
+  rw [← cancel_mono jY]
+  simp only [Category.assoc, jY,
+    reducedSingularHomologyNatToIntObjIso_hom_comp_reducedToPointedH]
+  rw [reassoc_of% hReduced, hNatToInt, ← hTheory, reassoc_of%
+    (reducedSingularHomologyNatToIntObjIso_hom_comp_reducedToPointedH C R n X)]
+
+set_option backward.isDefEq.respectTransparency false in
 /-- Naturality of the component comparison in pointed spaces. -/
 theorem reducedSingularHomologyNatToIntObjIso_hom_naturality
     (R : C) [hExcisive : (singularHomologyIntData C R).IsExcisive]
@@ -116,61 +159,16 @@ theorem reducedSingularHomologyNatToIntObjIso_hom_naturality
     (reducedSingularHomologyFunctor C R n).map f.right ≫
         (reducedSingularHomologyNatToIntObjIso C R n Y).hom =
       (reducedSingularHomologyNatToIntObjIso C R n X).hom ≫
-        ((singularHomologyIntTheory (C := C) R).reducedH (n : ℤ)).map f := by
-  let E := singularHomologyIntTheory (C := C) R
-  let reducedMap := (reducedSingularHomologyFunctor C R n).map f.right
-  let natMap := ((singularHomologyFunctor C n).obj R).map f.right
-  let intMap := (singularHomologyIntFunctor C R (n : ℤ)).map f.right
-  let theoryReducedMap := (E.reducedH (n : ℤ)).map f
-  let jX := (TopPair.HomologyTheoryData.IsExact.reducedToPointedH
-    E.obj (n : ℤ)).app X
-  let jY := (TopPair.HomologyTheoryData.IsExact.reducedToPointedH
-    E.obj (n : ℤ)).app Y
-  let _ : Mono jY := by
-    dsimp only [jY, TopPair.HomologyTheoryData.IsExact.reducedToPointedH]
-    infer_instance
-  have hReduced := (reducedSingularHomologyι C R n).naturality f.right
-  change reducedMap ≫ (reducedSingularHomologyι C R n).app Y.right =
-    (reducedSingularHomologyι C R n).app X.right ≫ natMap at hReduced
-  have hNatToInt := (singularHomologyNatToIntIso C R n).inv.naturality f.right
-  change natMap ≫ (singularHomologyNatToIntIso C R n).inv.app Y.right =
-    (singularHomologyNatToIntIso C R n).inv.app X.right ≫ intMap at hNatToInt
-  have hTheory := (TopPair.HomologyTheoryData.IsExact.reducedToPointedH
-    E.obj (n : ℤ)).naturality f |>.symm
-  change jX ≫ intMap = theoryReducedMap ≫ jY at hTheory
-  apply (cancel_mono jY).mp
-  calc
-    (reducedMap ≫ (reducedSingularHomologyNatToIntObjIso C R n Y).hom) ≫ jY =
-        reducedMap ≫
-          ((reducedSingularHomologyNatToIntObjIso C R n Y).hom ≫ jY) := by
-      simp only [Category.assoc]
-    _ = reducedMap ≫
-        ((reducedSingularHomologyι C R n).app Y.right ≫
-          (singularHomologyNatToIntIso C R n).inv.app Y.right) := by
-      rw [reducedSingularHomologyNatToIntObjIso_hom_comp_reducedToPointedH]
-    _ = (reducedMap ≫ (reducedSingularHomologyι C R n).app Y.right) ≫
-        (singularHomologyNatToIntIso C R n).inv.app Y.right := by
-      simp only [Category.assoc]
-    _ = ((reducedSingularHomologyι C R n).app X.right ≫ natMap) ≫
-        (singularHomologyNatToIntIso C R n).inv.app Y.right := by rw [hReduced]
-    _ = (reducedSingularHomologyι C R n).app X.right ≫
-        (natMap ≫ (singularHomologyNatToIntIso C R n).inv.app Y.right) := by
-      simp only [Category.assoc]
-    _ = (reducedSingularHomologyι C R n).app X.right ≫
-        ((singularHomologyNatToIntIso C R n).inv.app X.right ≫ intMap) := by
-      rw [hNatToInt]
-    _ = ((reducedSingularHomologyι C R n).app X.right ≫
-          (singularHomologyNatToIntIso C R n).inv.app X.right) ≫ intMap := by
-      simp only [Category.assoc]
-    _ = (((reducedSingularHomologyNatToIntObjIso C R n X).hom ≫ jX) ≫
-        intMap) := by
-      rw [reducedSingularHomologyNatToIntObjIso_hom_comp_reducedToPointedH]
-    _ = (reducedSingularHomologyNatToIntObjIso C R n X).hom ≫
-        (jX ≫ intMap) := by simp only [Category.assoc]
-    _ = (reducedSingularHomologyNatToIntObjIso C R n X).hom ≫
-        (theoryReducedMap ≫ jY) := by rw [hTheory]
-    _ = ((reducedSingularHomologyNatToIntObjIso C R n X).hom ≫
-        theoryReducedMap) ≫ jY := by simp only [Category.assoc]
+        ((singularHomologyIntTheory (C := C) R).reducedH (n : ℤ)).map f :=
+  reducedSingularHomologyNatToIntObjIso_hom_square C n
+    ((reducedSingularHomologyFunctor C R n).map f.right)
+    (((singularHomologyFunctor C n).obj R).map f.right)
+    ((singularHomologyIntFunctor C R (n : ℤ)).map f.right)
+    (((singularHomologyIntTheory (C := C) R).reducedH (n : ℤ)).map f)
+    ((reducedSingularHomologyι C R n).naturality f.right)
+    ((singularHomologyNatToIntIso C R n).inv.naturality f.right)
+    ((TopPair.HomologyTheoryData.IsExact.reducedToPointedH
+      (singularHomologyIntTheory (C := C) R).obj (n : ℤ)).naturality f).symm
 
 /-- Nat-graded reduced singular homology is naturally isomorphic to reduced
 homology in the integer-graded singular theory. -/
@@ -221,67 +219,16 @@ theorem reducedSingularHomologyNatToIntIso_hom_naturality_coefficient
       (reducedSingularHomologyNatToIntObjIso C R n X).hom ≫
         (((singularHomologyIntTheoryFunctor
           (C := C) hExcisive).map a).hom.homₚ (n : ℤ)).app
-            (PointedTopCat.pointedPair.obj X) := by
-  change (reducedSingularHomologyCoefficientMap C n a).app X.right ≫
-      (reducedSingularHomologyNatToIntObjIso C S n X).hom = _
-  let T := singularHomologyIntTheoryFunctor (C := C) hExcisive
-  let f := (T.map a).hom
-  let reducedMap := (reducedSingularHomologyCoefficientMap C n a).app X.right
-  let natMap := ((singularHomologyFunctor C n).map a).app X.right
-  let intMap := ((singularHomologyIntCoefficientFunctor
-    (C := C) (n : ℤ)).map a).app X.right
-  let theoryReducedMap := (f.homₚ (n : ℤ)).app (PointedTopCat.pointedPair.obj X)
-  let jR := (TopPair.HomologyTheoryData.IsExact.reducedToPointedH
-    (singularHomologyIntTheory (C := C) R).obj (n : ℤ)).app X
-  let jS := (TopPair.HomologyTheoryData.IsExact.reducedToPointedH
-    (singularHomologyIntTheory (C := C) S).obj (n : ℤ)).app X
-  let _ : Mono jS := by
-    dsimp only [jS, TopPair.HomologyTheoryData.IsExact.reducedToPointedH]
-    infer_instance
-  have hReduced := congr_app
-    (reducedSingularHomologyCoefficientMap_comp_ι C n a) X.right
-  change reducedMap ≫ (reducedSingularHomologyι C S n).app X.right =
-    (reducedSingularHomologyι C R n).app X.right ≫ natMap at hReduced
-  have hNatToInt : natMap ≫
-        (singularHomologyNatToIntIso C S n).inv.app X.right =
-      (singularHomologyNatToIntIso C R n).inv.app X.right ≫ intMap :=
-    singularHomologyNatToIntIso_inv_naturality_coefficient C a n X.right
-  have hTheory :=
-    TopPair.HomologyTheoryData.IsExact.reducedToPointedH_naturality_theory
-      f (n : ℤ) X
-  change jR ≫ intMap = theoryReducedMap ≫ jS at hTheory
-  apply (cancel_mono jS).mp
-  calc
-    (reducedMap ≫ (reducedSingularHomologyNatToIntObjIso C S n X).hom) ≫ jS =
-        reducedMap ≫
-          ((reducedSingularHomologyNatToIntObjIso C S n X).hom ≫ jS) := by
-      simp only [Category.assoc]
-    _ = reducedMap ≫
-        ((reducedSingularHomologyι C S n).app X.right ≫
-          (singularHomologyNatToIntIso C S n).inv.app X.right) := by
-      rw [reducedSingularHomologyNatToIntObjIso_hom_comp_reducedToPointedH]
-    _ = (reducedMap ≫ (reducedSingularHomologyι C S n).app X.right) ≫
-        (singularHomologyNatToIntIso C S n).inv.app X.right := by
-      simp only [Category.assoc]
-    _ = ((reducedSingularHomologyι C R n).app X.right ≫ natMap) ≫
-        (singularHomologyNatToIntIso C S n).inv.app X.right := by rw [hReduced]
-    _ = (reducedSingularHomologyι C R n).app X.right ≫
-        (natMap ≫ (singularHomologyNatToIntIso C S n).inv.app X.right) := by
-      simp only [Category.assoc]
-    _ = (reducedSingularHomologyι C R n).app X.right ≫
-        ((singularHomologyNatToIntIso C R n).inv.app X.right ≫ intMap) := by
-      rw [hNatToInt]
-    _ = ((reducedSingularHomologyι C R n).app X.right ≫
-          (singularHomologyNatToIntIso C R n).inv.app X.right) ≫ intMap := by
-      simp only [Category.assoc]
-    _ = (((reducedSingularHomologyNatToIntObjIso C R n X).hom ≫ jR) ≫
-        intMap) := by
-      rw [reducedSingularHomologyNatToIntObjIso_hom_comp_reducedToPointedH]
-    _ = (reducedSingularHomologyNatToIntObjIso C R n X).hom ≫
-        (jR ≫ intMap) := by simp only [Category.assoc]
-    _ = (reducedSingularHomologyNatToIntObjIso C R n X).hom ≫
-        (theoryReducedMap ≫ jS) := by rw [hTheory]
-    _ = ((reducedSingularHomologyNatToIntObjIso C R n X).hom ≫
-        theoryReducedMap) ≫ jS := by simp only [Category.assoc]
+            (PointedTopCat.pointedPair.obj X) :=
+  reducedSingularHomologyNatToIntObjIso_hom_square C n
+    ((reducedSingularHomologyCoefficientMap C n a).app X.right)
+    (((singularHomologyFunctor C n).map a).app X.right)
+    (((singularHomologyIntCoefficientFunctor (C := C) (n : ℤ)).map a).app X.right)
+    ((((singularHomologyIntTheoryFunctor (C := C) hExcisive).map a).hom.homₚ (n : ℤ)).app
+      (PointedTopCat.pointedPair.obj X))
+    (congr_app (reducedSingularHomologyCoefficientMap_comp_ι C n a) X.right)
+    (singularHomologyNatToIntIso_inv_naturality_coefficient C a n X.right)
+    (TopPair.HomologyTheoryData.IsExact.reducedToPointedH_naturality_theory
+      ((singularHomologyIntTheoryFunctor (C := C) hExcisive).map a).hom (n : ℤ) X)
 
 end AlgebraicTopology
