@@ -4142,6 +4142,7 @@
   "CSLibExt/Logics/CTLStarSemantics": {"to": "Logic/temporal-logic", "title": "Universal CTL* and state-run semantics"},
   "CSLibExt/Logics/CTLStarSimulation": {"to": "Logic/temporal-logic", "title": "Temporal specification"},
   "CSLibExt/Logics/CTLStarSubstitution": {"to": "Logic/temporal-logic", "title": "CTL star formula substitution"},
+  "CSLibExt/Logics/DL/EvolutionFlow": {"to": "Analysis/control-theory", "title": "Hybrid systems"},
   "CSLibExt/Logics/DiscountedLTL": {"to": "Logic/temporal-logic", "title": "Quantitative temporal logics"},
   "CSLibExt/Logics/Epistemic/Basic": {"to": "Logic/modal-logic", "title": "Epistemic logic"},
   "CSLibExt/Logics/Epistemic/CommonKnowledge": {"to": "Logic/modal-logic", "title": "Epistemic logic"},

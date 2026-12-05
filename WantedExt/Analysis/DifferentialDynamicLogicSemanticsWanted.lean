@@ -9,10 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Logics.DL.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import CSLibExt.Logics.DL.EvolutionFlow
 public import Mathlib.Logic.Relation
-public import Mathlib.Order.Interval.Set.Basic
 
 /-!
 # Hybrid programs and differential dynamic logic semantics
@@ -21,7 +19,7 @@ The transition semantics of hybrid programs and the satisfaction clauses of
 differential dynamic logic, stated as a `def_wanted` against the proved
 `Cslib.DL` grammar: a bundled evolution relation whose specification pins
 every semantic clause of the page, with the continuous part characterized
-by `IsEvolutionFlow`.
+by the proved `Cslib.DL.IsEvolutionFlow`.
 -/
 
 @[expose] public section
@@ -32,28 +30,11 @@ open Cslib.DL
 
 universe u
 
-/-- **Evolution flow.** A flow of the ODE system `sys` from `s` to `t` over duration `r`
-with evolution domain `Q`: `r ≥ 0`; `φ 0 = s` and `φ r = t`; every `φ tm` with
-`tm ∈ [0, r]` lies in `Q`; each variable outside `sys` keeps its initial value along `φ`;
-and for every equation `x' = e` in `sys`, `φ · x` has derivative `e.eval (φ t₀)` at every
-`t₀ ∈ [0, r]`. Here `Q` is the denotation of the evolution-domain formula, `φ` is total
-but constrained only on `[0, r]`, and a variable named twice must satisfy both
-equations (cf. the raw `Cslib.DL.Program.ode` syntax). -/
-public def IsEvolutionFlow {V : Type u} (sys : List (V × Term V))
-    (Q : Set (State V)) (s t : State V) (r : ℝ) (φ : ℝ → State V) : Prop :=
-  0 ≤ r ∧
-  φ 0 = s ∧
-  φ r = t ∧
-  (∀ tm ∈ Set.Icc 0 r, φ tm ∈ Q) ∧
-  (∀ y, y ∉ sys.unzip.1 → ∀ tm ∈ Set.Icc 0 r, φ tm y = s y) ∧
-  ∀ x e, (x, e) ∈ sys → ∀ t₀ ∈ Set.Icc 0 r,
-    HasDerivAt (fun tm => φ tm x) (e.eval (φ t₀)) t₀
-
 /-- **Differential dynamic logic semantics.** The transition semantics of hybrid
 programs and the satisfaction relation of differential dynamic logic, for
 variables `V` with decidable equality: one `Evolution V` whose specification
 conjoins every semantic clause of the page. Its evolution clause holds exactly
-for the ODE flows characterized by `IsEvolutionFlow`; the `.ode` program clause
+for the ODE flows characterized by `Cslib.DL.IsEvolutionFlow`; the `.ode` program clause
 states the same flows with the evolution-domain formula read through
 satisfaction (`Sat`); assignment, nondeterministic assignment, test, sequential
 composition, choice and iteration are the single-variable update, arbitrary
