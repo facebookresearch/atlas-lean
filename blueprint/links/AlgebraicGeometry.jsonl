@@ -14170,3 +14170,4 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/AlgebraicGeometry/motivic-homotopy-theory/motives-and-cohomology/README.md"}], "id": "af_33bbe32a2274e0ed936ee4a2"}
 {"subject": [{"type": "generic", "uri": "../roadmap/AlgebraicGeometry/motivic-homotopy-theory/motivic-spaces-and-spectra/README.md"}], "id": "af_080f96dd115bd6ba7dfe31ef"}
 {"subject": [{"type": "generic", "uri": "../roadmap/AlgebraicGeometry/motivic-homotopy-theory/orientations-and-slices/README.md"}], "id": "af_6820507741d30b7e62b024c2"}
+{"id": "af_cdca038adc1a1517deeed65b", "extensions": {"org.atlas-wiki": {"kind": "def"}}, "subject": [{"type": "generic", "uri": "../roadmap/AlgebraicGeometry/prismatic-and-syntomic-cohomology/syntomic-and-spectral-comparisons/circle-tate-spectrum.md"}]}

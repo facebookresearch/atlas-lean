@@ -9,3 +9,19 @@ The statements below develop group spaces and cells.
 - [The complete universe for a finite group](complete-finite-group-representation-universe.md)
 
 ## Further constructions and comparisons
+
+- [Based spaces with a finite group action](based-finite-g-space.md)
+- [Orthogonal spectra with a finite group action](equivariant-orthogonal-spectrum.md)
+- [Subgroup stable homotopy groups](equivariant-stable-homotopy-groups.md)
+- [Genuine suspension spectra](equivariant-suspension-spectrum.md)
+- [Equivariant Whitehead theorem for G-CW complexes](equivariant-whitehead-theorem.md)
+- [G-CW complexes for finite groups](finite-g-cw-complex.md)
+- [Spaces with an action of a finite group](finite-g-space.md)
+- [The contravariant fixed-point diagram](finite-group-fixed-point-diagram.md)
+- [Weak equivalences of finite-group spaces](finite-group-weak-equivalence.md)
+- [Genuine spectra for a finite group](genuine-finite-g-spectrum.md)
+- [Genuine stable equivalences for finite groups](genuine-finite-group-stable-equivalence.md)
+- [Representation spheres](representation-sphere.md)
+- [Representation suspension is invertible](representation-suspension-invertibility.md)
+- [RO(G)-graded equivariant homotopy groups](ro-g-graded-homotopy.md)
+- [The underlying spectrum with G-action](underlying-naive-g-spectrum.md)

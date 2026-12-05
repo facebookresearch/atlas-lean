@@ -18,6 +18,14 @@ fixed-point functor.
 - [Lie group](../../../../../Geometry/differential-topology/lie-group.md)
 - [Topological group](../../../../topological-groups/topological-group.md)
 
+- [A representation universe for a compact Lie group](../compact-lie-foundations/point-set-universe-models/representation-g-universe.md)
+- [A classical universe-indexed G-prespectrum](../compact-lie-foundations/point-set-universe-models/classical-universe-g-prespectrum.md)
+- [A classical strict G-spectrum](../compact-lie-foundations/point-set-universe-models/classical-strict-g-spectrum.md)
+- [An orthogonal spectrum with compact-Lie action](../compact-lie-foundations/point-set-universe-models/compact-lie-orthogonal-g-spectrum.md)
+- [The classical prespectrum underlying an orthogonal G-spectrum](../compact-lie-foundations/point-set-universe-models/underlying-classical-g-prespectrum.md)
+- [Indexing change is an ordinary category equivalence](../compact-lie-foundations/point-set-universe-models/point-set-indexing-change-equivalence.md)
+- [Universe-dependent level equivalence tests](../compact-lie-foundations/point-set-universe-models/universe-level-equivalence-tests.md)
+
 ## Sources
 
 - J. P. May, The Wirthmüller isomorphism revisited, Theory and Applications of Categories 11 (2003), 132–142 — [checked edition](https://www.math.uchicago.edu/~may/PAPERS/WirthFinalMarch.pdf), §§1–3.
