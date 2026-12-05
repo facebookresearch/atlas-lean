@@ -25,7 +25,7 @@ A full proof page must establish:
 
 - The displayed identity for nonempty $C$: if $\tau_C\le t$, then $X_{\tau_C}\in C$ by continuity of the path and closedness of $C$, so the continuous function $s\mapsto d(X_s,C)$ vanishes at $\tau_C\le t$ and its infimum over $[0,t]$ is $0$, which by continuity equals the infimum over the countable dense set; conversely, if that infimum is $0$, the continuous function attains its minimum $0$ on the compact interval $[0,t]$ at some $s\le t$, so $X_s\in C$ and $\tau_C\le t$. The case $C=\varnothing$ is separate, as above.
 - The special cases listed above.
-- The boundary of the claim: hitting times of open sets are not stopping times for every filtration; they are under right-continuity, as in [usual conditions and continuous-time hitting times](usual-conditions-and-continuous-time-hitting-tim.md).
+- The boundary of the claim: hitting times of open sets are not stopping times for every filtration; they are under right-continuity, as in [stopping time for hitting an open set](stopping-time-for-hitting-an-open-set.md).
 
 ## Sources
 
