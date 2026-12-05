@@ -1,21 +1,26 @@
 # Expected common branch length of two random tip samples
 
-Let $T$ be a phylogenetic tree with tip set $S$, $|S| = s$, and edge weights $w_e$. For a tip sample $R$ let $T(R)$ be the minimum subtree spanning $R$. For samples $A, B$ the **common branch length** is
+Let $T$ be a finite rooted tree with positive edge weights $w_e$ and tip set $S$, $|S| = s$. For an edge $e$ let $s(e)$ be the number of tips on one side of $e$, and, with $\binom{m}{r} = 0$ for $r > m$, put
 
-$$\mathrm{CBL}(T,A,B) = \sum_{e \in T(A)\cap T(B)} w_e,$$
+$$p_e(r) = 1 - \frac{\binom{s(e)}{r} + \binom{s - s(e)}{r}}{\binom{s}{r}},$$
 
-a similarity measure underlying PhyloSor and UniFrac. For an edge $e$ let $s(e)$ be the number of tips on one side of $e$.
+the probability that a uniform $r$-element sample of tips, $1 \le r \le s$, has tips on both sides of $e$. Let $1 \le a, b \le s$, and let $A$ and $B$ be independent and uniformly distributed on the $a$-element and on the $b$-element subsets of $S$. Then the [common branch length](common-branch-length.md) has expectation
 
-**Theorem.** If $A$ and $B$ are drawn independently and uniformly among tip subsets of sizes $a$ and $b$, then
+$$\mathbb{E}\,\mathrm{CBL}(T,A,B) = \sum_{e} w_e\, p_e(a)\, p_e(b).$$
 
-$$\mathbb{E}\,\mathrm{CBL}(T,a,b) = \sum_{e} w_e\left(1 - \frac{\binom{s(e)}{a} + \binom{s - s(e)}{a}}{\binom{s}{a}}\right)\left(1 - \frac{\binom{s(e)}{b} + \binom{s - s(e)}{b}}{\binom{s}{b}}\right)$$
+## Depends on
 
-(Tsirogiannis and Sandel 2016, Theorem 3). A closed form for the standard deviation in terms of pairs of edges also exists (Theorem 4), giving the standardized common length index $\mathrm{CLI} = (\mathrm{CBL} - \mathbb{E}\,\mathrm{CBL})/\mathrm{sd}\,\mathrm{CBL}$ (Eq. 8).
+- [Common branch length](common-branch-length.md)
+
+## Proof depends on
+
+- [Common branch length](common-branch-length.md), for the sum of shared-edge indicators weighted by branch length.
+- [Mean and variance of unrooted phylogenetic diversity under rarefaction](../unrooted-phylogenetic-diversity-under-rarefaction.md), for the probability $p_e(r)$ that a uniform sample has tips on both sides of $e$.
 
 ## Expansion
 
-By linearity, $\mathbb{E}\,\mathrm{CBL} = \sum_e w_e \Pr[e \in T(A)]\Pr[e\in T(B)]$ using independence of $A$ and $B$. An edge lies outside the spanning subtree of $A$ exactly when all of $A$ falls on one side of it, which happens for $\binom{s(e)}{a} + \binom{s-s(e)}{a}$ of the $\binom{s}{a}$ equally likely samples.
+By linearity, $\mathbb{E}\,\mathrm{CBL} = \sum_e w_e \Pr[e \in T(A)]\Pr[e\in T(B)]$ using independence of $A$ and $B$. An edge lies outside $T(A)$ exactly when all of $A$ falls on one side of it. Since $a \ge 1$, the two sides cannot both receive all of $A$, so this happens for $\binom{s(e)}{a} + \binom{s-s(e)}{a}$ of the $\binom{s}{a}$ equally likely samples.
 
 ## Sources
 
-- C. Tsirogiannis and B. Sandel, *Fast computations for measures of phylogenetic beta diversity*, PLoS ONE 11(4) (2016), e0151167, Eq. (8) and Theorems 3–4. <https://doi.org/10.1371/journal.pone.0151167> (PMCID: PMC4824508)
+- C. Tsirogiannis and B. Sandel, *Fast computations for measures of phylogenetic beta diversity*, PLoS ONE 11(4) (2016), e0151167, Theorem 3 (p. 7). <https://doi.org/10.1371/journal.pone.0151167> (PMCID: PMC4824508)
