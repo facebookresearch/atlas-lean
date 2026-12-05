@@ -1,0 +1,14 @@
+# Injective holomorphic maps
+
+## Complex
+
+- [The image of an open set under an injective holomorphic map is open](is-open-image-of-inj-on.md)
+- [An injective holomorphic map has nonvanishing derivative](deriv-ne-zero-of-inj-on.md)
+- [The derivative of the inverse of an injective holomorphic map](has-deriv-at-inv-fun-on.md)
+- [An injective holomorphic map is biholomorphic onto its image](is-biholomorphic-on-image-of-inj-on.md)
+
+## MDifferentiable
+
+- [A left inverse of an injective holomorphic map is holomorphic on its range](range-mem-nhds-and-mdifferentiable-at-of.md)
+- [The range of an injective holomorphic map is open](is-open-range-of-injective.md)
+- [A bijective holomorphic map of one-dimensional complex manifolds is biholomorphic](exists-homeomorph-of-bijective.md)

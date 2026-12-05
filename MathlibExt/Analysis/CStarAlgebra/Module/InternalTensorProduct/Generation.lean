@@ -46,6 +46,17 @@ variable [NormedAddCommGroup X] [NormedSpace ℂ X] [SMul B₂ᵐᵒᵖ X]
   [CStarModule B₂ᵐᵒᵖ X] [CompleteSpace X]
 variable {g : B₁ →⋆ₙₐ[ℂ] B₂} {pure : E → B₂ → X}
 
+/-- Let `E'` and `X'` be complex modules carrying topologies, let `L : E' →L[ℂ] X'` be a
+continuous complex-linear map, let `A ⊆ E'` be a set whose complex linear span is dense in `E'`,
+and let `S` be a closed complex submodule of `X'`. If `L a ∈ S` for every `a ∈ A`, then
+`L x ∈ S` for every `x ∈ E'`. -/
+private lemma mem_of_dense_span_of_mapsTo {E' X' : Type*} [AddCommGroup E'] [Module ℂ E']
+    [TopologicalSpace E'] [AddCommGroup X'] [Module ℂ X'] [TopologicalSpace X'] (A : Set E')
+    (hA : Dense (Submodule.span ℂ A : Set E')) (L : E' →L[ℂ] X') (S : Submodule ℂ X')
+    (hS : IsClosed (S : Set X')) (h : ∀ a ∈ A, L a ∈ S) (x : E') : L x ∈ S :=
+  hA.induction (fun _ hy => Submodule.span_le (p := S.comap L.toLinearMap) |>.mpr h hy)
+    (hS.preimage L.continuous) x
+
 /--
 Let B₁ and B₂ be possibly nonunital complex C*-algebras with star-compatible partial orders on
 their opposite algebras. Let E and X be complete normed right inner-product modules over B₁ and
@@ -62,10 +73,6 @@ theorem countablyGenerated_baseChange
     CStarModule.IsCountablyGenerated (B := B₂) (E := X) := by
   classical
   rcases hE with ⟨s, hs⟩
-  let D : Submodule ℂ E := Submodule.span ℂ
-    (Set.range fun p : ℕ × B₁ => s p.1 <• p.2)
-  have hDtop : D.topologicalClosure = ⊤ :=
-    Submodule.dense_iff_topologicalClosure_eq_top.mp hs
   have hfactor (n : ℕ) : ∃ y : E, ∃ c : B₁, s n = y <• c := by
     exact CStarModule.exists_right_factor_of_starOrderedRing (B := B₁) (E := E) (s n)
   let y : ℕ → E := fun n => Classical.choose (hfactor n)
@@ -95,39 +102,19 @@ theorem countablyGenerated_baseChange
         hX.2.2.2.2.2.1 (y n) (g (c n)) (g b * d)
       _ = z n <• (g b * d) := rfl
   have hpure (x : E) (d : B₂) : pure x d ∈ S := by
-    let L : E →L[ℂ] X := hX.pureLeftCLM d
-    let U : Submodule ℂ E := Submodule.comap L.toLinearMap S
-    have hUclosed : IsClosed (U : Set E) := by
-      change IsClosed (L ⁻¹' (S : Set X))
-      exact hSclosed.preimage L.continuous
-    have hDU : D ≤ U := by
-      apply Submodule.span_le.mpr
+    have hL : hX.pureLeftCLM d x ∈ S := by
+      refine mem_of_dense_span_of_mapsTo _ hs (hX.pureLeftCLM d) S hSclosed ?_ x
       rintro _ ⟨⟨n, b⟩, rfl⟩
-      apply Submodule.mem_comap.mpr
-      change L (s n <• b) ∈ S
-      rw [show L (s n <• b) = pure (s n <• b) d from
-        CStarModule.InternalTensorProduct.IsModel.pureLeftCLM_apply hX _ d]
-      rw [hgen n b d]
+      rw [CStarModule.InternalTensorProduct.IsModel.pureLeftCLM_apply hX _ d, hgen n b d]
       exact T.le_topologicalClosure
         (Submodule.subset_span ⟨(n, g b * d), rfl⟩)
-    have hUtop : (⊤ : Submodule ℂ E) ≤ U := by
-      rw [← hDtop]
-      exact D.topologicalClosure_minimal hDU hUclosed
-    have hxU : x ∈ U := hUtop (by trivial)
-    have hxL : L x ∈ S := Submodule.mem_comap.mp hxU
-    simpa only [L, CStarModule.InternalTensorProduct.IsModel.pureLeftCLM_apply] using hxL
-  let P : Submodule ℂ X := Submodule.span ℂ
-    (Set.range fun p : E × B₂ => pure p.1 p.2)
-  have hPS : P ≤ S := by
-    apply Submodule.span_le.mpr
-    rintro _ ⟨⟨x, d⟩, rfl⟩
-    exact hpure x d
-  have hPtop : P.topologicalClosure = ⊤ :=
-    Submodule.dense_iff_topologicalClosure_eq_top.mp hX.2.2.2.2.2.2.2
+    simpa only [CStarModule.InternalTensorProduct.IsModel.pureLeftCLM_apply] using hL
   have hStop : S = ⊤ := by
-    apply le_antisymm le_top
-    rw [← hPtop]
-    exact P.topologicalClosure_minimal hPS hSclosed
+    refine eq_top_iff.mpr fun x _ => ?_
+    refine mem_of_dense_span_of_mapsTo _ hX.2.2.2.2.2.2.2 (ContinuousLinearMap.id ℂ X) S
+      hSclosed ?_ x
+    rintro _ ⟨⟨e, d⟩, rfl⟩
+    exact hpure e d
   exact ⟨z, Submodule.dense_iff_topologicalClosure_eq_top.mpr hStop⟩
 
 end CStarModule.InternalTensorProduct.IsModel

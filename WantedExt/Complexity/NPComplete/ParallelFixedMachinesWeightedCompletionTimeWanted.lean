@@ -22,6 +22,7 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -62,11 +63,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance for the fixed number `m` of processors: it is a well-formed
@@ -85,14 +84,21 @@ noncomputable def parallelFixedMachinesWeightedCompletionTimeDec (m : ℕ) :
   | some i => decide (WellFormed m i ∧ SchedulingToMinimizeWeightedCompletionTimeFeasible i)
   | none => false
 
-/-- **SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME is NP-complete for every fixed number
-`m ≥ 2` of processors (`Pm||Σw_iC_i`).** Source: Lenstra, Rinnooy Kan and Brucker (1977),
-Theorems 3(b) and 1(c); Garey and Johnson (1979), [SS13], comment. -/
-public theorem_wanted parallelFixedMachinesWeightedCompletionTime_npComplete (m : ℕ)
+/-- **SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP for every fixed number `m ≥ 2`
+of processors (`Pm||Σw_iC_i`).** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted parallelFixedMachinesWeightedCompletionTime_mem_NP (m : ℕ) (hm : 2 ≤ m) :
+    parallelFixedMachinesWeightedCompletionTimeDec m ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME for every fixed number `m ≥
+2` of processors (`Pm||Σw_iC_i`).** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Lenstra, Rinnooy Kan and Brucker (1977), Theorems 3(b) and
+1(c); Garey and Johnson (1979), [SS13], comment. -/
+public theorem_wanted satDec_polyManyOneRed_parallelFixedMachinesWeightedCompletionTime (m : ℕ)
     (hm : 2 ≤ m) :
-    parallelFixedMachinesWeightedCompletionTimeDec m ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (parallelFixedMachinesWeightedCompletionTimeDec m)
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (parallelFixedMachinesWeightedCompletionTimeDec m)
 
 end MetaMathlibExt.Complexity.NPComplete.ParallelFixedMachinesWeightedCompletionTime

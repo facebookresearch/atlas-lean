@@ -116,8 +116,11 @@ private theorem charpoly_eq_one_of_finrank_eq_zero {X : Type*} [AddCommGroup X] 
     [Module.Finite K X] (f : X →ₗ[K] X) (h : Module.finrank K X = 0) : f.charpoly = 1 :=
   Polynomial.eq_one_of_monic_natDegree_zero f.charpoly_monic (by rw [f.charpoly_natDegree, h])
 
-/- Isomorphic modules give `a` the same characteristic polynomial. -/
-private theorem charpoly_eq_of_linearEquiv {X Y : Type*} [AddCommGroup X] [Module A X] [Module K X]
+/-- **Isomorphic modules give the same characteristic polynomials.** Let `A` be an algebra over a
+field `K` and `X`, `Y` two `A`-modules of finite dimension over `K` through their `A`-actions. An
+`A`-linear isomorphism `X ≃ Y` gives every `a ∈ A` the same characteristic polynomial on `X` and on
+`Y`. -/
+theorem charpoly_eq_of_linearEquiv {X Y : Type*} [AddCommGroup X] [Module A X] [Module K X]
     [IsScalarTower K A X] [Module.Finite K X] [AddCommGroup Y] [Module A Y] [Module K Y]
     [IsScalarTower K A Y] [Module.Finite K Y] (e : X ≃ₗ[A] Y) (a : A) :
     (DistribSMul.toLinearMap K X a).charpoly =
