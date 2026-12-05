@@ -167,10 +167,8 @@ private lemma ventilationConcentration_at_equilibrium_of
     ventilationConcentrationOf A V Q c_out G
         (ventilationEquilibrium Q c_out G) t
       = ventilationEquilibrium Q c_out G := by
-  have hk : Q / V ≠ 0 := div_ne_zero hQ.ne' hV.ne'
-  change A (Q / V) ((Q * c_out + G) / V) (ventilationEquilibrium Q c_out G) t
-      = ventilationEquilibrium Q c_out G
-  rw [hA hk, equilibrium_bridge hV hQ c_out G]
+  rw [ventilationConcentration_eq_explicit_of hA hV hQ c_out G
+    (ventilationEquilibrium Q c_out G) t]
   simp
 
 /-- Starting below the equilibrium stays below it, transported

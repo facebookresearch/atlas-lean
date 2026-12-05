@@ -1,5 +1,7 @@
 # Space-Efficient Evaluation of Trees and Circuits
 
+- [Is Legal Move](is-legal-move.md)
+- [Has Black Pebbling Strategy](has-black-pebbling-strategy.md)
 - [Hopcroft–Paul–Valiant pebbling bound: bounded in-degree DAGs on N vertices need only O(N/log N) pebbles](hopcroft-paul-valiant-pebbling-bound.md)
 - [The Karchmer–Raz–Wigderson composition conjecture for formula depth](karchmer-raz-wigderson-conjecture.md)
 - [Shalunov's low-degree DAG partition lemma](shalunov-low-degree-dag-partition.md)

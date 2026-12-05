@@ -11,5 +11,6 @@ Distance-preserving maps of Euclidean space, their classification, and discrete 
 - [Isometries of Euclidean space](isometries-of-euclidean-space/README.md)
 - [Isometries of three-dimensional space](rigid-motions-of-space/README.md)
 - [Beckman–Quarles theorem](beckman-quarles.md)
+- [Euclidean congruence of quadratic equations](quadratic-equations-up-to-euclidean-congruence.md)
 - [Orthogonal 3 × 3 matrices preserve the squared radius](rotation-preserves-radius-sq.md)
 - [Reading guide to isometries and symmetry](reading-guide.md)
