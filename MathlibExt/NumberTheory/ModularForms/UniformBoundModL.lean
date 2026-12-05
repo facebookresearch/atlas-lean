@@ -69,14 +69,11 @@ def ChebotarevDensity : Prop :=
       Tendsto (primeRatio (frobPrimes φ C S)) (𝓝[>] 1)
         (𝓝 ((Nat.card (C ∩ Set.range φ : Set G) : ℝ) / Nat.card φ.range))
 
--- `∑ n^{-s}` converges for `s > 1` (`Real.summable_nat_rpow_inv`).
-private theorem summable_rpow_neg {s : ℝ} (hs : 1 < s) : Summable fun n : ℕ ↦ (n : ℝ) ^ (-s) := by
-  simpa [Real.rpow_neg (Nat.cast_nonneg _)] using Real.summable_nat_rpow_inv.2 hs
-
 -- `primeRatio` is monotone in the set of primes.
 theorem primeRatio_mono {A B : Set ℕ} (hAB : ∀ p, p.Prime → p ∈ A → p ∈ B) {s : ℝ} (hs : 1 < s) :
     primeRatio A s ≤ primeRatio B s := by
   have hnn : ∀ n : ℕ, 0 ≤ (n : ℝ) ^ (-s) := fun n ↦ Real.rpow_nonneg (Nat.cast_nonneg n) _
+  have hsum : Summable fun n : ℕ ↦ (n : ℝ) ^ (-s) := Real.summable_nat_rpow.mpr (neg_lt_neg hs)
   refine div_le_div_of_nonneg_right ?_ (tsum_nonneg fun p ↦ hnn p)
   change (∑' p : ({p : ℕ | p.Prime ∧ p ∈ A} : Set ℕ), ((p : ℕ) : ℝ) ^ (-s)) ≤
     ∑' p : ({p : ℕ | p.Prime ∧ p ∈ B} : Set ℕ), ((p : ℕ) : ℝ) ^ (-s)
@@ -84,8 +81,7 @@ theorem primeRatio_mono {A B : Set ℕ} (hAB : ∀ p, p.Prime → p ∈ A → p 
     tsum_subtype {p : ℕ | p.Prime ∧ p ∈ B} (fun n : ℕ ↦ (n : ℝ) ^ (-s))]
   exact Summable.tsum_le_tsum (fun n ↦ Set.indicator_le_indicator_of_subset
     (show {p : ℕ | p.Prime ∧ p ∈ A} ⊆ {p | p.Prime ∧ p ∈ B} from fun p hp ↦ ⟨hp.1, hAB p hp.1 hp.2⟩)
-    hnn n) ((summable_rpow_neg hs).indicator _)
-    ((summable_rpow_neg hs).indicator _)
+    hnn n) (hsum.indicator _) (hsum.indicator _)
 
 -- Chebotarev's density theorem implies the form `ChebotarevFrob` used for Théorème 6.7.
 theorem chebotarevFrob_of_chebotarevDensity (h : ChebotarevDensity) :
