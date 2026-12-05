@@ -38,7 +38,7 @@ private theorem oneSided (x : Multiplicative ℕ → R) (i : ℕ) :
     rightShiftAction _ R (ofAdd (1 : ℕ)) x (ofAdd i) = x (ofAdd (i + 1)) :=
   rightShiftAction_ofAdd R 1 x i
 
-/-- The one-sided shift loses the value at zero, unlike the two-sided shift. -/
+/-- The one-sided shift on natural-number sequences loses the value at zero. -/
 private theorem oneSided_not_injective :
     ¬ Function.Injective (rightShiftAction _ ℤ (ofAdd (1 : ℕ))) := by
   intro h

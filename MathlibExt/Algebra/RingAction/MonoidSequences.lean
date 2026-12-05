@@ -35,9 +35,10 @@ namespace MonoidSequences
 
 variable (M R : Type*) [Monoid M] [CommRing R]
 
-/-- The ring of `M`-sequences is the pointwise ring `M → R`, equipped with this action
-by ring endomorphisms. The shift by `m` precomposes with right multiplication by `m`.
-The action is explicit, so it does not replace the usual pointwise actions on functions. -/
+/-- The ring of `M`-sequences with values in a commutative ring `R` is the pointwise ring
+`M → R`, equipped with this action by ring endomorphisms. The shift by `m` precomposes with right
+multiplication by `m`. The action is explicit, so it does not replace the usual pointwise actions
+on functions. -/
 def rightShiftAction : M →* ((M → R) →+* (M → R)) where
   toFun m := RingHom.pi fun l => Pi.evalRingHom (fun _ : M => R) (l * m)
   map_one' := RingHom.ext fun x => funext fun l => congrArg x (mul_one l)
@@ -66,9 +67,10 @@ section Equivariant
 
 variable (A : Type*) [CommRing A] [MulSemiringAction M A]
 
-/-- Ring maps from an `M`-ring `A` to `R` correspond to equivariant ring maps into the sequence
-ring. The forward map records each orbit; its inverse evaluates at the identity index. The target
-uses the tautological action of ring endomorphisms along `rightShiftAction M R`. -/
+/-- Ring maps from a commutative `M`-ring `A` to a commutative ring `R` correspond to
+equivariant ring maps into the sequence ring. The forward map records each orbit; its inverse
+evaluates at the identity index. The target uses the tautological action of ring endomorphisms
+along `rightShiftAction M R`. -/
 def liftEquiv : (A →+* R) ≃ (A →ₑ+*[rightShiftAction M R] (M → R)) where
   toFun f :=
     { RingHom.pi (fun m => f.comp (MulSemiringAction.toRingHom M A m)) with
