@@ -186,22 +186,6 @@ private theorem reachableAddr_induction {Addr : Type*} {H : HeapGraph Addr} {P :
     | tail _ hbc ih => exact ⟨ReachableAddr.pointsTo ih.1 hbc, hstep _ _ ih.1 ih.2 hbc⟩
   exact (key a path).2
 
-/-- **The observable heap has the same reachable addresses.** An address is reachable in the
-observable heap of a heap graph `H` if and only if it is reachable in `H`. -/
-theorem reachableAddr_observable_iff {Addr : Type*} {H : HeapGraph Addr} {a : Addr} :
-    H.observable.ReachableAddr a ↔ H.ReachableAddr a := by
-  constructor
-  · intro h
-    exact mem_reachableCells.mp (ReachableAddr.mem_cells h)
-  · refine reachableAddr_induction (P := H.observable.ReachableAddr) (fun r hr => ?_)
-      (fun x y hx hPx hxy => ReachableAddr.pointsTo hPx ?_)
-    · obtain ⟨hc, hroot⟩ := hr
-      have hcell := mem_reachableCells.mpr (IsRoot.reachableAddr ⟨hc, hroot⟩)
-      exact IsRoot.reachableAddr ⟨hcell, hroot⟩
-    · obtain ⟨hxc, hyc, hadj⟩ := hxy
-      exact ⟨mem_reachableCells.mpr hx,
-        mem_reachableCells.mpr (ReachableAddr.pointsTo hx ⟨hxc, hyc, hadj⟩), hadj⟩
-
 /-- **Pointers of the observable heap.** In the observable heap of a heap graph `H`, an address
 `a` points to `b` if and only if `a` is reachable in `H` and `a` points to `b` in `H`. -/
 theorem pointsTo_observable_iff {Addr : Type*} {H : HeapGraph Addr} {a b : Addr} :
@@ -226,19 +210,16 @@ theorem isRoot_observable_iff {Addr : Type*} {H : HeapGraph Addr} {a : Addr} :
   · rintro ⟨ha, hr⟩
     exact ⟨mem_reachableCells.mpr (IsRoot.reachableAddr ⟨ha, hr⟩), hr⟩
 
-/-- **Taking the observable heap is idempotent.** The observable heap of the observable heap of a
-heap graph `H` is the observable heap of `H`. -/
-theorem observable_observable {Addr : Type*} (H : HeapGraph Addr) :
-    H.observable.observable = H.observable := by
-  apply ext_addr
-  · ext a
-    exact (mem_reachableCells (H := H.observable)).trans
-      (reachableAddr_observable_iff.trans mem_reachableCells.symm)
-  · intro a b
-    refine (pointsTo_observable_iff (H := H.observable)).trans ⟨And.right, fun h => ?_⟩
-    exact ⟨reachableAddr_observable_iff.mpr (pointsTo_observable_iff.mp h).1, h⟩
-  · intro a
-    exact isRoot_observable_iff (H := H.observable)
+/-- **The observable heap has the same reachable addresses.** An address is reachable in the
+observable heap of a heap graph `H` if and only if it is reachable in `H`. -/
+theorem reachableAddr_observable_iff {Addr : Type*} {H : HeapGraph Addr} {a : Addr} :
+    H.observable.ReachableAddr a ↔ H.ReachableAddr a := by
+  constructor
+  · intro h
+    exact mem_reachableCells.mp (ReachableAddr.mem_cells h)
+  · exact reachableAddr_induction (P := H.observable.ReachableAddr)
+      (fun r hr => IsRoot.reachableAddr (isRoot_observable_iff.mpr hr))
+      (fun x y hx hPx hxy => ReachableAddr.pointsTo hPx (pointsTo_observable_iff.mpr ⟨hx, hxy⟩))
 
 /-- **Observationally equivalent heaps have the same reachable addresses.** If heap graphs `H` and
 `H'` are observationally equivalent, then an address is reachable in `H` if and only if it is
@@ -300,6 +281,12 @@ theorem obsEquiv_iff_observable_eq {Addr : Type*} {H H' : HeapGraph Addr} :
       have key : H.observable.PointsTo a b ↔ H'.observable.PointsTo a b := by rw [h]
       rw [pointsTo_observable_iff, pointsTo_observable_iff] at key
       exact ⟨fun hab => (key.mp ⟨ha, hab⟩).2, fun hab => (key.mpr ⟨ha', hab⟩).2⟩
+
+/-- **Taking the observable heap is idempotent.** The observable heap of the observable heap of a
+heap graph `H` is the observable heap of `H`. -/
+theorem observable_observable {Addr : Type*} (H : HeapGraph Addr) :
+    H.observable.observable = H.observable :=
+  (obsEquiv_iff_observable_eq.mp (obsEquiv_observable H)).symm
 
 /-- **A heap without roots has no reachable cells.** If a heap graph `H` has no roots, then no
 cell of `H` is reachable, even when `H` contains pointer cycles. -/

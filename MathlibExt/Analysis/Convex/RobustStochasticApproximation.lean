@@ -104,11 +104,8 @@ private theorem integral_apply_stochastic_eq [IsProbabilityMeasure μ] {X : Set 
   have hmap : μ.map (fun s => (Y s, Z s)) = (μ.map Y).prod ν := by
     rw [← hlaw]
     exact (indepFun_iff_map_prod_eq_prod_map_map hY.aemeasurable hZ.aemeasurable).mp hind
-  have hbd : ∀ x ∈ X, ∀ ζ, ‖G x ζ (x - c)‖ ≤ M * C := by
-    intro x hx ζ
-    have hC : 0 ≤ C := (norm_nonneg _).trans (hXb x hx)
-    exact ((G x ζ).le_opNorm _).trans (mul_le_mul (hGbound x hx ζ) (hXb x hx) (norm_nonneg _)
-      ((norm_nonneg _).trans (hGbound x hx ζ)))
+  have hbd : ∀ x ∈ X, ∀ ζ, ‖G x ζ (x - c)‖ ≤ M * C := fun x hx ζ =>
+    (G x ζ).le_of_opNorm_le_of_le (hGbound x hx ζ) (hXb x hx)
   have hint_μ : Integrable (h ∘ fun s => (Y s, Z s)) μ :=
     Integrable.of_bound (hh.comp hF).aestronglyMeasurable (M * C)
       (ae_of_all _ fun s => hbd _ (hYX s) _)
@@ -187,11 +184,11 @@ theorem integral_robust_sa_average_sub_le [IsProbabilityMeasure μ]
   have hGtmeas : ∀ t, Measurable (Gt t) := fun t =>
     measurable_eval.comp ((hGmeas.comp ((hxmeas t).prodMk (hξmeas t))).prodMk
       ((hxmeas t).sub_const xstar))
+  have hGb : ∀ t s ζ, ‖G (x t s) ζ (x t s - xstar)‖ ≤ M * (R + ‖xstar‖) := fun t s ζ =>
+    (G (x t s) ζ).le_of_opNorm_le_of_le (hGbound _ (hxX t s) ζ) (hXb _ (hxX t s))
   have hGtint : ∀ t, Integrable (Gt t) μ := fun t =>
     Integrable.of_bound (hGtmeas t).aestronglyMeasurable (M * (R + ‖xstar‖))
-      (ae_of_all _ fun s => ((G (x t s) (ξ t s)).le_opNorm _).trans
-        (mul_le_mul (hGbound _ (hxX t s) _) (hXb _ (hxX t s)) (norm_nonneg _)
-          ((norm_nonneg _).trans (hGbound _ (hxX t s) (ξ t s)))))
+      (ae_of_all _ fun s => hGb t s (ξ t s))
   have hfint : ∀ t, Integrable (fun s => f (x t s)) μ := fun t =>
     Integrable.of_bound
       (measurable_comp_of_continuousOn hfc (hxmeas t) (hxX t)).aestronglyMeasurable Cf
@@ -220,10 +217,7 @@ theorem integral_robust_sa_average_sub_le [IsProbabilityMeasure μ]
     have hint2 : Integrable (fun s => ∫ ζ, G (x t s) ζ (x t s - xstar) ∂ν) μ := by
       refine Integrable.of_bound (hk.comp_measurable (hxmeas t)).aestronglyMeasurable
         (M * (R + ‖xstar‖)) (ae_of_all _ fun s => ?_)
-      have hb : ∀ ζ, ‖G (x t s) ζ (x t s - xstar)‖ ≤ M * (R + ‖xstar‖) := fun ζ =>
-        ((G (x t s) ζ).le_opNorm _).trans (mul_le_mul (hGbound _ (hxX t s) _)
-          (hXb _ (hxX t s)) (norm_nonneg _) ((norm_nonneg _).trans (hGbound _ (hxX t s) ζ)))
-      have := norm_integral_le_of_norm_le_const (μ := ν) (ae_of_all _ hb)
+      have := norm_integral_le_of_norm_le_const (μ := ν) (ae_of_all _ (hGb t s))
       simpa [probReal_univ] using this
     have hsub : ∫ s, f (x t s) ∂μ - f xstar = ∫ s, (f (x t s) - f xstar) ∂μ := by
       rw [integral_sub (hfint t) (integrable_const _), integral_const, probReal_univ, one_smul]
