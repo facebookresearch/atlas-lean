@@ -51,7 +51,8 @@ example :
       (3 + 1) * lucasAB 2 (-1) 3 - 2 * fibAB 2 (-1) 4 :=
   disc_mul_sum_fibAB_mul_fibAB 2 (-1) 3
 
--- Negative check: `b ≠ 0` is necessary for the `m = 0` identity of `horadamAB_neg_pow_zero` at `n = 0`.
+-- Negative check: `b ≠ 0` is necessary for the `m = 0` identity of `horadamAB_neg_pow_zero`
+-- at `n = 0`.
 example : horadamAB 1 0 ((-(0 : ℂ)) ^ 0) 0 0 ≠ (-1) ^ 0 * 0 ^ 1 * (0 : ℂ)⁻¹ := by
   simp [horadamAB]
 
