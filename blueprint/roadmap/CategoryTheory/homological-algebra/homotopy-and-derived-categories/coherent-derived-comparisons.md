@@ -35,7 +35,8 @@ Each comparison result contains the actual map and its two endpoint squares and 
 square. Its uniqueness theorem identifies the allowed homotopy relation, and its transport
 laws retain the chosen coefficient and indexing maps. Concrete cases detect a nonzero
 remaining matrix corner, a nonidentity scalar map and a relative homotopy with a nonzero
-component; a negative control distinguishes equal endpoint maps from equal middle classes.
+component. Without augmentation compatibility, a negative control distinguishes equal
+endpoint maps from equal middle classes.
 An isomorphism or comparison equation supplied as an input does not establish its construction.
 The unbounded model prerequisites remain those of
 [unbounded resolution methods](unbounded-resolution-methods.md).
