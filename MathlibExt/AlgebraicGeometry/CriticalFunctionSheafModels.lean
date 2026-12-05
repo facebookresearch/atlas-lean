@@ -116,7 +116,7 @@ def CompatibleChart {X : Over (Spec (.of k))} {B : CriticalSheafModel X}
 
 end MathlibExt.AlgebraicGeometry.CriticalFunctionSheafModels
 
-namespace WantedExt.AlgebraicGeometry.CriticalFunctionSheafModelsWanted
+namespace MathlibExt.AlgebraicGeometry.CriticalFunctionSheafModels
 
 open CategoryTheory Opposite TopologicalSpace _root_.AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry
@@ -152,4 +152,4 @@ def nativeFunctionRestriction (k : Type) [Field k]
       exact ConcreteCategory.congr_hom (f.left.naturality i) a }
   normalized _ _ := rfl
 
-end WantedExt.AlgebraicGeometry.CriticalFunctionSheafModelsWanted
+end MathlibExt.AlgebraicGeometry.CriticalFunctionSheafModels
