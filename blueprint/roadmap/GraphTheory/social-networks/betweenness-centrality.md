@@ -4,7 +4,7 @@ For a finite simple graph, the betweenness of a vertex $v$ is the rational numbe
 
 ## Remarks
 
-Easley and Kleinberg (Section 3.6) take the betweenness of a node to be the total amount of flow that it carries, when a unit of flow between each pair of nodes is divided up evenly over shortest paths, counting only the pairs not containing the node, that is the sum above. Other conventions (ordered pairs, which double $B$; normalization by $\binom{n-1}{2}$) give different numbers and must be stated when used.
+Easley and Kleinberg (Section 3.6) take the betweenness of a node to be the total amount of flow that it carries, when a unit of flow between each pair of nodes is divided up evenly over shortest paths. The sum above counts only the pairs not containing the node. Other conventions (ordered pairs, which double $B$; normalization by $\binom{n-1}{2}$) give different numbers and must be stated when used.
 
 ## Sources
 
