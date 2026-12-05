@@ -102,6 +102,35 @@ example :
 example : ∫ t, vickreyPrice t ∂(profileLaw 1 (fun _ => (1 : ℝ)) 1) = 0 := by
   simp [vickreyPrice_fin_one]
 
+/-! ### The highest other bid -/
+
+/-- `otherMax` excludes the given bidder, who need not be the winner: excluding the middle
+bidder from the bids `(4, 1, 3)` leaves the highest bid `4`. -/
+example : otherMax (1 : Fin 3) (![4, 1, 3] : Fin 3 → ℝ) = 4 := by
+  unfold otherMax
+  have hmem : (0 : Fin 3) ∈ Finset.univ.erase (1 : Fin 3) := by decide
+  rw [dite_eq_left ⟨0, hmem⟩]
+  refine le_antisymm (Finset.sup'_le _ _ fun j hj => ?_) ?_
+  · fin_cases j <;> norm_num
+  · simpa using Finset.le_sup' (f := (![4, 1, 3] : Fin 3 → ℝ)) hmem
+
+/-- Excluding the winner from the same bids leaves `3`, not the overall maximum `4`. -/
+example : otherMax (0 : Fin 3) (![4, 1, 3] : Fin 3 → ℝ) = 3 := by
+  unfold otherMax
+  have hmem : (2 : Fin 3) ∈ Finset.univ.erase (0 : Fin 3) := by decide
+  rw [dite_eq_left ⟨2, hmem⟩]
+  refine le_antisymm (Finset.sup'_le _ _ fun j hj => ?_) ?_
+  · fin_cases j <;> simp_all
+  · simpa using Finset.le_sup' (f := (![4, 1, 3] : Fin 3 → ℝ)) hmem
+
+/-- With a single bidder there are no other bids, and `otherMax` takes the default `0`. -/
+example (c : Fin 1 → ℝ) : otherMax 0 c = 0 := by
+  unfold otherMax
+  refine dite_eq_right fun hne => ?_
+  exfalso
+  obtain ⟨k, hk⟩ := hne
+  exact (Finset.mem_erase.mp hk).1 (Subsingleton.elim _ _)
+
 theorem vickreyWinner_example (c : ℝ) (hc : c ≤ 4 / 5) :
     vickreyWinner (![4 / 5, 1 / 10, c] : Fin 3 → ℝ) = 0 := by
   rw [vickreyWinner_eq_iff]
