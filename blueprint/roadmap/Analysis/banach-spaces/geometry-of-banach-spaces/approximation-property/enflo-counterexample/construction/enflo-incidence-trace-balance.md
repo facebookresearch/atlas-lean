@@ -1,6 +1,6 @@
 # Trace balance from the incidence counts
 
-For a bounded finite-expansion T on B, $|tr_{M_m}T−k_{m+1}^{−1}sum_j tr_{N_{m,j}}T|≤||T||/n_{m+1}$.
+For the glued Enflo space $B$ and a bounded finite-expansion operator $T:B\to B$, $|\operatorname{tr}_{M_m}(T)-k_{m+1}^{-1}\sum_{j=1}^{k_{m+1}}\operatorname{tr}_{N_{m,j}}(T)|\le \|T\|/n_{m+1}$.
 
 ## Proof sketch
 
@@ -8,6 +8,7 @@ Expand both averages in diagonal coefficients f_e(Te). Property A bounds each co
 
 ## Depends on
 
+- [Enflo's normalized diagonal trace](../../tensor-trace-obstructions/enflo-normalized-diagonal-trace.md)
 - [Admissible Enflo incidence data](enflo-incidence-data.md)
 - [The glued Enflo Banach space](enflo-glued-space.md)
 
@@ -17,4 +18,4 @@ Expand both averages in diagonal coefficients f_e(Te). Property A bounds each co
 
 ## Sources
 
-- P. Enflo, A counterexample to the approximation problem in Banach spaces, Acta Mathematica130 (1973),309–317 — [source edition](https://doi.org/10.1007/BF02392270), Lemma6, printed p315.
+- P. Enflo, [A counterexample to the approximation problem in Banach spaces](https://doi.org/10.1007/BF02392270), *Acta Mathematica* 130 (1973), 309–317, Lemma 6, p. 315.

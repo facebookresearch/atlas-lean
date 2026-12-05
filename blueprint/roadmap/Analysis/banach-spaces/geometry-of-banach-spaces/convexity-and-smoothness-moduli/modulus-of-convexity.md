@@ -1,15 +1,15 @@
 # The closed-ball convexity modulus
 
-For0≤epsilon≤2 define delta_E(epsilon) as inf({1} union {1−||(x+y)/2||:||x||≤1,||y||≤1,||x−y||≥epsilon}). The inserted1 gives a value for the zero space and an empty admissible set. Always0≤delta_E(epsilon)≤1.
+For a real or complex normed space $E$ and $0\le\varepsilon\le2$, put $\delta_E(\varepsilon)=\inf(\{1\}\cup\{1-\|(x+y)/2\|:\|x\|,\|y\|\le1,\ \|x-y\|\ge\varepsilon\})$. Then $0\le\delta_E(\varepsilon)\le1$.
 
 ## Construction
 
-The triangle inequality bounds every deficit between0 and1. The infimum uses closed-ball pairs, consistently with the sphere-to-ball uniform-convexity lemma.
+The closed-ball formula uses a midpoint deficit in $[0,1]$. The value $1$ in the infimum does not change it when there is an admissible pair; it gives an explicit value when the admissible set is empty. For a complex space the same formula applies to the underlying real normed space. The two endpoints use the same closed-ball convention.
 
 ## Depends on
 
-- [Uniform convexity of a Banach norm](uniformly-convex-banach-space.md)
+- [Normed vector space](../../normed-spaces/normed-space.md)
 
 ## Sources
 
-- The mathlib community, Mathlib at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 — [source edition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/Uniform.lean), closed-ball uniform-convexity formulation.
+- M. Cepedello Boiso, [Two characterizations of super-reflexive Banach spaces by the behaviour of differences of convex functions](https://doi.org/10.1006/jfan.2001.3854), *Journal of Functional Analysis* 191 (2002), 1–16, §1, p. 3, the closed-unit-ball formula for $0<\varepsilon<2$; the displayed definition specifies the endpoint and empty-set convention.

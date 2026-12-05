@@ -1,6 +1,6 @@
 # Adjacent Enflo block trace comparison
 
-For bounded finite-expansion T, $|tr_{N_{m,j}}T−tr_{M_{m+1,j}}T|≤4||T||/n_{m+1}$.
+For the glued Enflo space $B$ and a bounded finite-expansion operator $T:B\to B$, the paired incidence blocks obey $|\operatorname{tr}_{N_{m,j}}(T)-\operatorname{tr}_{M_{m+1,j}}(T)|\le 4\|T\|/n_{m+1}$.
 
 ## Proof sketch
 
@@ -8,6 +8,8 @@ Truncate T to the selected two character levels; restriction to their selected b
 
 ## Depends on
 
+- [Admissible Enflo incidence data](enflo-incidence-data.md)
+- [Enflo's normalized diagonal trace](../../tensor-trace-obstructions/enflo-normalized-diagonal-trace.md)
 - [The glued Enflo Banach space](enflo-glued-space.md)
 
 ## Proof depends on
@@ -17,4 +19,4 @@ Truncate T to the selected two character levels; restriction to their selected b
 
 ## Sources
 
-- P. Enflo, A counterexample to the approximation problem in Banach spaces, Acta Mathematica130 (1973),309–317 — [source edition](https://doi.org/10.1007/BF02392270), Lemma7, printed pp315–316.
+- P. Enflo, [A counterexample to the approximation problem in Banach spaces](https://doi.org/10.1007/BF02392270), *Acta Mathematica* 130 (1973), 309–317, Lemma 7, pp. 315–316.

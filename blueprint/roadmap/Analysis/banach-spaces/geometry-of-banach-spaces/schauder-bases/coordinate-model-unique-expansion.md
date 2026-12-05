@@ -4,12 +4,16 @@ The continuous-coordinate Schauder model gives a unique convergent expansion for
 
 ## Proof sketch
 
-Apply each continuous f_k to a proposed convergent series. After the k-th term the scalar partial sums equal its k-th coefficient by biorthogonality, so that coefficient must be f_k(x).
+Apply each continuous f_k to a proposed convergent series. After the k-th term the scalar partial sums equal its k-th coefficient by biorthogonality, so that coefficient must be $f_k(x)$. Conversely, for a real Banach space with unique convergent scalar prefix expansions, the coordinate-continuity theorem supplies the bounded coordinate maps and hence the same continuous-coordinate data.
 
 ## Depends on
 
 - [The continuous-coordinate Schauder model](schauder-coordinate-model.md)
 - [Schauder basis](is-schauder-basis.md)
+
+## Proof depends on
+
+- [Schauder coordinates are continuous](schauder-coordinate-continuity.md)
 
 ## Sources
 

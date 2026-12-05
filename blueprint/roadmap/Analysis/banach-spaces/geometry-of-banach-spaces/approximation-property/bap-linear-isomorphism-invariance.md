@@ -1,10 +1,10 @@
 # BAP is invariant under Banach isomorphisms
 
-If E has lambda-BAP and S:E→F is a Banach isomorphism, then F has $max(1,lambda ||S|| ||S^{-1}||)-BAP$. Compact sets and errors are transferred by $S^{-1}$ and S; the maximum also covers the zero space.
+If $E$ has $\lambda$-BAP and $S:E\to F$ is a Banach-space isomorphism, then $F$ has $\max\{1,\lambda\|S\|\|S^{-1}\|\}$-BAP. The maximum also covers the zero space.
 
 ## Proof sketch
 
-Conjugate each approximant by S and $S^{-1}$; the range remains finite dimensional and the norm estimate is multiplicative. The same compact-image argument proves AP invariance already present in the owned library.
+Given a compact $K\subset F$, approximate on $S^{-1}(K)$ to within the requested error divided by $\|S\|$ when $F\ne0$. Conjugating the finite-rank approximant $T$ gives $STS^{-1}$ of norm at most $\lambda\|S\|\|S^{-1}\|$. For the zero space the zero operator suffices.
 
 ## Depends on
 

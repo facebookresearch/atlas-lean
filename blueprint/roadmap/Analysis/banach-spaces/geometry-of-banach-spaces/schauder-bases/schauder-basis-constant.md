@@ -4,7 +4,7 @@ For a continuous-coordinate basis b in a nonzero Banach space, its basis constan
 
 ## Construction
 
-Banach–Steinhaus bounds the partial projections because they converge on every vector. Finite combinations give the coordinate inequality; density and continuity give the converse.
+Banach–Steinhaus bounds the partial projections because they converge on every vector. A prefix fixing a nonzero basis vector has norm at least $1$. Finite combinations give the coordinate inequality; density and continuity give the converse.
 
 ## Depends on
 

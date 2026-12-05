@@ -13,6 +13,7 @@ The statements below develop tensor trace obstructions.
 - [Finite-expansion operators are norm dense](row-finite-operator-density.md)
 - [Finite-range tensors are detected by their operators](finite-range-tensor-injectivity.md)
 - [Normalized Enflo block tensors](enflo-normalized-block-tensors.md)
+- [Enflo's normalized diagonal trace](enflo-normalized-diagonal-trace.md)
 - [Projective norm from operators in a reflexive space](reflexive-projective-trace-duality.md)
 - [Repacking a projective series with a null vector sequence](null-sequence-tensor-repacking.md)
 - [Summable normalized trace increments obstruct AP](enflo-summable-trace-increments.md)

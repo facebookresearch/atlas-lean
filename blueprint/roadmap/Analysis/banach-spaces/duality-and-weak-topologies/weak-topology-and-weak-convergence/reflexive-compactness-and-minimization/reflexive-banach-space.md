@@ -4,7 +4,7 @@ Let E be Banach over K=R or C. Its norm dual E* consists of bounded K-linear fun
 
 ## Construction
 
-Use the shared canonical bidual map and its norm-isometry page, backed by the exact native inclusionInDoubleDual and inclusionInDoubleDualLi constructions. The new definition is the surjectivity predicate over the chosen scalar field; it is not a second canonical J construction.
+Reflexivity is surjectivity of the canonical evaluation map, not the mere existence of an isomorphism between a space and its bidual.
 
 ## Depends on
 

@@ -1,6 +1,6 @@
 # The metric approximation property
 
-A Banach space has MAP if it has1-BAP: finite-rank approximants are contractions and converge uniformly on each compact set. This is a property of the chosen norm.
+A Banach space has MAP if it has $1$-BAP: finite-rank approximants are contractions and converge uniformly on each compact set. This is a property of the chosen norm.
 
 ## Construction
 
