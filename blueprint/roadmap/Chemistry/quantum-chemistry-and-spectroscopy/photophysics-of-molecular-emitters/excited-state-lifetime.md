@@ -8,11 +8,11 @@ $$
 \tau = \frac{1}{\sum_{i} k_{i}} ,
 $$
 
-and then $c(\tau) = c(0)/e$ and the half-life is $\tau_{1/2} = \tau \ln 2$. The SI unit is the second.
+and then $c(\tau) = c(0)/e$ and the half-life is $\tau_{1/2} = \tau \ln 2$. Each $k_i$ is in $\mathrm{s}^{-1}$, and the SI unit of $\tau$ is the second.
 
-If the radiative channels have rate constants summing to $k_{\mathrm{r}} > 0$, the *radiative lifetime* is $\tau_{0} = 1/k_{\mathrm{r}}$, the lifetime the state would have if those were its only channels; then $\tau \le \tau_{0}$, with equality exactly when every non-radiative rate constant is zero. With no radiative channel, or with all radiative rate constants zero, $\tau_{0}$ is not finite and the comparison is empty.
+If the radiative channels have rate constants summing to $k_{\mathrm{r}} > 0$, the *radiative lifetime* is $\tau_{0} = 1/k_{\mathrm{r}}$, in seconds for $k_{\mathrm{r}}$ in $\mathrm{s}^{-1}$, the lifetime the state would have if those were its only channels; then $\tau \le \tau_{0}$, with equality exactly when every non-radiative rate constant is zero. With no radiative channel, or with all radiative rate constants zero, $\tau_{0}$ is not finite and the comparison is empty.
 
-The positivity of $\sum_i k_i$ is needed: a state with no decay channel has no lifetime. The definition is tied to first-order kinetics; for a decay that is not first order the measured quantity depends on the initial concentration or on a quencher concentration, and only an initial or mean decay time can be quoted, which is why the source reserves the word lifetime for the first-order case.
+The positivity of $\sum_i k_i$ is needed: a state with no decay channel has no lifetime. The definition is tied to first-order kinetics; for a decay that is not first order the measured quantity depends on the initial concentration or on a quencher concentration, and only an initial or a mean lifetime can be defined, which the source then calls a decay time, reserving the word lifetime for the first-order case.
 
 ## Depends on
 
@@ -33,4 +33,4 @@ Undergraduate foundation. Every photophysical observable of this chapter, from q
 
 ## Sources
 
-- Silvia E. Braslavsky, *Glossary of terms used in photochemistry, 3rd edition (IUPAC Recommendations 2006)*, Pure and Applied Chemistry 79 (2007) 293–465. DOI [10.1351/pac200779030293](https://doi.org/10.1351/pac200779030293) (readable copy: [publications.iupac.org](https://publications.iupac.org/pac/pdf/2007/pdf/7903x0293.pdf)), entry “lifetime, s”, p. 363, with its mathematical definition and its notes on non-first-order decay and on half-life, and the entry “radiative lifetime, s”, p. 411, which takes the sum over radiative steps when there is more than one.
+- Silvia E. Braslavsky, *Glossary of terms used in photochemistry, 3rd edition (IUPAC Recommendations 2006)*, Pure and Applied Chemistry 79 (2007) 293–465. DOI [10.1351/pac200779030293](https://doi.org/10.1351/pac200779030293) (readable copy: [publications.iupac.org](https://publications.iupac.org/pac/pdf/2007/pdf/7903x0293.pdf)), entry “lifetime, s”, p. 363, with its mathematical definition and its notes on non-first-order decay and on half-life, and the entry “radiative lifetime, s”, p. 411, which takes the sum over radiative steps when there is more than one; the table of symbols gives the units, rows “lifetime” (p. 448: $\tau = 1/\sum_i k_i$, unit s) and “radiative lifetime” and “rate constant for radiative step” (p. 452: $\tau_0 = 1/k_{\mathrm{r}}$ in s, $k_{\mathrm{r}}$ in $\mathrm{s}^{-1}$).
