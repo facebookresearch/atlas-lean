@@ -14,7 +14,8 @@ public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Data.Set.Card
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import MathlibExt.Analysis.ODE.BarrierDissipation
-import MathlibExt.Analysis.ODE.LinearizedStability
+import MathlibExt.Algebra.Polynomial.CubicRootsInInterval
+import MathlibExt.Analysis.ODE.PlanarLinearization
 import MathlibExt.Analysis.ODE.ScalarLinearPositivity
 import MathlibExt.Analysis.ODE.ThresholdBarrier
 import MathlibExt.LinearAlgebra.Matrix.TriangularHurwitz
@@ -23,7 +24,6 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Prod
-import Mathlib.Topology.Algebra.Module.Equiv.Pi
 import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic.FieldSimp
@@ -87,18 +87,20 @@ pest equation is unchanged, and positivity and the bound `x ≤ max (x(0), γ)` 
 `AdditionalFoodPredatorPest.Params.fst_pos_of_hasDerivAt` and `fst_le_max_of_hasDerivAt`.
 
 At `(0, y*)` the derivative of the field is lower triangular (`hasFDerivAt_field_pestFree`), so
-its eigenvalues are its diagonal entries; local exponential stability follows from
-`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt` and
-`Matrix.IsLowerTriangular.isHurwitz_iff`, carried from `Fin 2 → ℝ` to `ℝ × ℝ` along
-`ContinuousLinearEquiv.finTwoArrow`, which preserves the sup norms.
+its eigenvalues are its diagonal entries
+(`MathlibExt.Analysis.ODE.PlanarLinearization.hasEigenvalue_iff_of_apply`), and local exponential
+stability follows from Lyapunov's indirect method on `ℝ × ℝ`
+(`MathlibExt.Analysis.ODE.PlanarLinearization.isLocallyExponentiallyStable_of_hasFDerivAt`) and
+`Matrix.IsLowerTriangular.isHurwitz_iff`.
 
 For `x, y > 0`, `(x, y)` is a zero of the field exactly when `x < γ`, `y = f(x)` and `P(x) = 0`
 (`field_eq_zero_iff`). `P` has leading coefficient `-c ξ`, `P(0) = γ ξ D² (c - c₃*)` and
-`P(γ) < 0`. Two distinct positive roots of a cubic with `P(0) < 0` force the third root to be
-negative, which gives item 2 and the first parameter set, after the intermediate value theorem
-on each side of a point where `P > 0` (`x = (γ - D) / 2` in item 2, `x = 1/40` in the first
-parameter set). Item 1 factors `P` over a root in `(0, γ)` and reads the signs of the remaining
-roots off `P(0) > 0` and `P(γ) < 0`. Item 3 compares the nullclines: the predator nullcline
+`P(γ) < 0`. Two distinct positive roots of a cubic with `P(0) < 0` leave only a negative third
+root (`MathlibExt.Algebra.Polynomial.CubicRootsInInterval.eq_or_eq_of_two_pos_roots`), which gives
+item 2 and the first parameter set, after the intermediate value theorem on each side of a point
+where `P > 0` (`x = (γ - D) / 2` in item 2, `x = 1/40` in the first parameter set). Item 1 is
+`MathlibExt.Algebra.Polynomial.CubicRootsInInterval.card_roots_filter_eq_one_or_three`, from
+`P(0) > 0` and `P(γ) < 0`. Item 3 compares the nullclines: the predator nullcline
 `g(x) = r(x) / (c ξ)` increases from `g(0) = y* > D`, and on `[0, (γ - D) / 2]` it lies above the
 line `D + x (γ - D) / γ`, which lies above `f`; beyond `(γ - D) / 2`, `f` decreases while `g`
 increases (`eval_cubic_neg`). The same comparison with `γ ≤ D` gives the third parameter set.
@@ -127,6 +129,10 @@ the model. Supporting public lemmas: `field_fst`, `field_snd`, `eval_cubic`, `cu
 
 open Filter Topology Set Polynomial
 open MathlibExt.Analysis.ODE (IsForwardSolution IsLocallyExponentiallyStable)
+open MathlibExt.Analysis.ODE.PlanarLinearization (hasEigenvalue_iff_of_apply
+  isLocallyExponentiallyStable_of_hasFDerivAt)
+open MathlibExt.Algebra.Polynomial.CubicRootsInInterval (eq_or_eq_of_two_pos_roots
+  card_roots_filter_eq_one_or_three)
 
 namespace Domains.Biology.Ecology.AdditionalFoodPredatorPestCompetition
 
@@ -458,85 +464,6 @@ theorem hasFDerivAt_field_pestFree (hξ : 0 < p.ξ) :
 
 /-! ### Linearization at the pest-free state -/
 
--- A lower-triangular linear map `(u, v) ↦ (a u, k u + b v)` of `ℝ × ℝ` has eigenvalues exactly `a`
--- and `b`.
-private theorem hasEigenvalue_iff_of_apply {L : ℝ × ℝ →L[ℝ] ℝ × ℝ} {a k b : ℝ}
-    (hL : ∀ u v, L (u, v) = (a * u, k * u + b * v)) (μ : ℝ) :
-    Module.End.HasEigenvalue (L : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ) μ ↔ μ = a ∨ μ = b := by
-  have hvec : ∀ w : ℝ × ℝ, w ≠ 0 → L w = μ • w → Module.End.HasEigenvalue
-      (L : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ) μ := fun w hw h =>
-    Module.End.hasEigenvalue_of_hasEigenvector
-      (Module.End.hasEigenvector_iff.2 ⟨Module.End.mem_eigenspace_iff.2 h, hw⟩)
-  constructor
-  · intro h
-    obtain ⟨⟨u, v⟩, hw⟩ := h.exists_hasEigenvector
-    have h1 := Module.End.mem_eigenspace_iff.1 (Module.End.hasEigenvector_iff.1 hw).1
-    have h0 := (Module.End.hasEigenvector_iff.1 hw).2
-    rw [ContinuousLinearMap.coe_coe, hL, Prod.smul_mk, Prod.mk.injEq, smul_eq_mul,
-      smul_eq_mul] at h1
-    by_cases hu : u = 0
-    · subst hu
-      have hv : v ≠ 0 := fun hv => h0 (by rw [hv]; rfl)
-      right
-      exact (mul_right_cancel₀ hv (by linarith [h1.2])).symm
-    · left
-      exact (mul_right_cancel₀ hu h1.1).symm
-  · rintro (h | h)
-    · by_cases hab : a = b
-      · refine hvec (0, 1) (by simp) ?_
-        rw [hL, h, hab]
-        ext <;> simp
-      · refine hvec (a - b, k) (fun h0 => hab (sub_eq_zero.1 (congrArg Prod.fst h0))) ?_
-        rw [hL, h]
-        refine Prod.ext (by simp) ?_
-        simp only [Prod.smul_mk, smul_eq_mul]
-        ring
-    · refine hvec (0, 1) (by simp) ?_
-      rw [hL, h]
-      ext <;> simp
-
--- The map `(Fin 2 → ℝ) → ℝ × ℝ`, `v ↦ (v 0, v 1)`, preserves the sup norms.
-private theorem norm_finTwoArrow_symm (w : ℝ × ℝ) :
-    ‖(ContinuousLinearEquiv.finTwoArrow ℝ ℝ).symm w‖ = ‖w‖ := by
-  rw [ContinuousLinearEquiv.finTwoArrow_symm_apply, Prod.norm_def]
-  apply le_antisymm
-  · refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i => ?_
-    fin_cases i <;> simp
-  · exact max_le (by simpa using norm_le_pi_norm ![w.1, w.2] 0)
-      (by simpa using norm_le_pi_norm ![w.1, w.2] 1)
-
--- Lyapunov's indirect method on `ℝ × ℝ` (sup norm): a zero `z₀` of `F` at which `F` has derivative
--- `(u, v) ↦ (a u + b v, c u + d v)`, with `!![a, b; c, d]` Hurwitz, is locally exponentially
--- stable. Transported from `MathlibExt.Analysis.ODE.LinearizedStability` on `Fin 2 → ℝ`.
-private theorem isLocallyExponentiallyStable_of_hasFDerivAt {F : ℝ × ℝ → ℝ × ℝ} {z₀ : ℝ × ℝ}
-    {L : ℝ × ℝ →L[ℝ] ℝ × ℝ} {a b c d : ℝ} (hF : F z₀ = 0) (hL : HasFDerivAt F L z₀)
-    (hLapp : ∀ u v, L (u, v) = (a * u + b * v, c * u + d * v))
-    (hH : (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) ℝ).IsHurwitz) :
-    IsLocallyExponentiallyStable F z₀ := by
-  set e := ContinuousLinearEquiv.finTwoArrow ℝ ℝ
-  set G : (Fin 2 → ℝ) → Fin 2 → ℝ := fun w => e.symm (F (e w)) with hGdef
-  have hG0 : G (e.symm z₀) = 0 := by simp [hGdef, hF]
-  have hGL : HasFDerivAt G (LinearMap.toContinuousLinearMap (Matrix.toLin' !![a, b; c, d]))
-      (e.symm z₀) := by
-    have hL' : HasFDerivAt F L (e (e.symm z₀)) := by rwa [e.apply_symm_apply]
-    have h1 := hL'.comp (e.symm z₀) e.hasFDerivAt
-    have h2 := (e.symm : ℝ × ℝ →L[ℝ] Fin 2 → ℝ).hasFDerivAt.comp (e.symm z₀) h1
-    refine h2.congr_fderiv (ContinuousLinearMap.ext fun w => funext fun i => ?_)
-    fin_cases i <;> simp [e, hLapp, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  obtain ⟨δ, C, α, hδ, hC, hα, hdec⟩ :=
-    MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt hG0 hGL hH
-  refine ⟨δ, C, α, hδ, hC, hα, fun x hx hx0 t ht => ?_⟩
-  have hn : ∀ s, ‖e.symm (x s) - e.symm z₀‖ = ‖x s - z₀‖ := fun s => by
-    rw [← map_sub, norm_finTwoArrow_symm]
-  have hxG : ∀ s, 0 ≤ s → HasDerivAt (fun s => e.symm (x s)) (G (e.symm (x s))) s := by
-    intro s hs
-    have := (e.symm : ℝ × ℝ →L[ℝ] Fin 2 → ℝ).hasFDerivAt.comp_hasDerivAt s (hx s hs)
-    have hGx : G (e.symm (x s)) = e.symm (F (x s)) := by simp [hGdef]
-    rw [hGx]
-    exact this
-  have := hdec (fun s => e.symm (x s)) hxG (by rw [hn]; exact hx0) t ht
-  rwa [hn, hn] at this
-
 -- At the pest-free state, the derivative of the field is
 -- `(u, v) ↦ ((1 - y*/(1 + α ξ)) u, β (1 + α ξ - ξ) y*/(1 + α ξ)² u - c ξ y* v)`, with eigenvalues
 -- `1 - y*/(1 + α ξ)` and `-c ξ y*`.
@@ -668,37 +595,6 @@ theorem eval_cubic' (x : ℝ) : p.cubic.eval x =
   rw [eval_cubic]
   ring
 
--- A real cubic with negative leading coefficient and negative value at `0` has at most two
--- positive roots: if `r₁ ≠ r₂` are positive roots, its third root is negative.
-private theorem cubic_root_dichotomy {a b c d r₁ r₂ x : ℝ} (ha : a < 0) (hd : d < 0)
-    (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (hne : r₁ ≠ r₂)
-    (h₁ : a * r₁ ^ 3 + b * r₁ ^ 2 + c * r₁ + d = 0)
-    (h₂ : a * r₂ ^ 3 + b * r₂ ^ 2 + c * r₂ + d = 0)
-    (hx : 0 < x) (h : a * x ^ 3 + b * x ^ 2 + c * x + d = 0) : x = r₁ ∨ x = r₂ := by
-  have hq : a * r₂ ^ 2 + (a * r₁ + b) * r₂ + (a * r₁ ^ 2 + b * r₁ + c) = 0 := by
-    have : (r₂ - r₁) * (a * r₂ ^ 2 + (a * r₁ + b) * r₂ + (a * r₁ ^ 2 + b * r₁ + c)) = 0 := by
-      linear_combination h₂ - h₁
-    exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hne.symm)
-  have hf : ∀ y, a * y ^ 3 + b * y ^ 2 + c * y + d =
-      (y - r₁) * (y - r₂) * (a * y + a * (r₁ + r₂) + b) :=
-    fun y => by linear_combination h₁ + (y - r₁) * hq
-  have hL0 : a * (r₁ + r₂) + b < 0 := by
-    have h0 := hf 0
-    by_contra hcon
-    push Not at hcon
-    nlinarith [mul_nonneg (mul_pos hr₁ hr₂).le hcon]
-  by_contra hcon
-  push Not at hcon
-  have hx' := hf x
-  rw [h] at hx'
-  have hlin : a * x + a * (r₁ + r₂) + b = 0 := by
-    rcases mul_eq_zero.1 hx'.symm with h' | h'
-    · rcases mul_eq_zero.1 h' with h'' | h''
-      · exact absurd (sub_eq_zero.1 h'') hcon.1
-      · exact absurd (sub_eq_zero.1 h'') hcon.2
-    · exact h'
-  nlinarith [mul_neg_of_neg_of_pos ha hx]
-
 -- If `ξ > 0`, `(β - δ α) ξ - δ > 0` and `δ < β` (consequences of the standing hypotheses), and
 -- the cubic is negative at `0` and positive at some `s ∈ (0, γ)`, there are exactly two interior
 -- equilibria.
@@ -724,7 +620,7 @@ theorem ncard_interiorEquilibria_eq_two (hξ : 0 < p.ξ) (hv : 0 < (p.β - p.δ 
       rw [eval_cubic'] at h0 hr₁ hr₂ hPx
       have hd : p.c * p.ξ * p.γ * (1 + p.α * p.ξ) ^ 2 -
           p.γ * (p.β * p.ξ - p.δ * (1 + p.α * p.ξ)) < 0 := by simpa using h0
-      exact cubic_root_dichotomy (by nlinarith [mul_pos p.c_pos hξ]) hd hr₁0 (hr₁0.trans hlt)
+      exact eq_or_eq_of_two_pos_roots (by nlinarith [mul_pos p.c_pos hξ]) hd hr₁0 (hr₁0.trans hlt)
         hlt.ne hr₁ hr₂ hx hPx
     · rintro (rfl | rfl)
       · exact ⟨hr₁0, hr₁s.trans hsγ, hr₁⟩
@@ -736,109 +632,6 @@ theorem ncard_interiorEquilibria_eq_two (hξ : 0 < p.ξ) (hv : 0 < (p.β - p.δ 
   rw [p.interiorEquilibria_eq hξ,
     Set.ncard_image_of_injective _ (fun x y h => (Prod.mk.inj h).1), hset,
     Set.ncard_pair hlt.ne]
-
--- A real cubic with negative leading coefficient, positive at `0` and negative at `γ > 0`, has one
--- or three roots in `(0, γ)`, counted with multiplicity.
-private theorem card_roots_filter_eq_one_or_three {a b c d γ : ℝ} (ha : a < 0) (hγ : 0 < γ)
-    (hd : 0 < d) (hPγ : a * γ ^ 3 + b * γ ^ 2 + c * γ + d < 0) :
-    ((C a * X ^ 3 + C b * X ^ 2 + C c * X + C d).roots.filter (fun x => 0 < x ∧ x < γ)).card =
-        1 ∨
-      ((C a * X ^ 3 + C b * X ^ 2 + C c * X + C d).roots.filter (fun x => 0 < x ∧ x < γ)).card =
-        3 := by
-  set P : ℝ[X] := C a * X ^ 3 + C b * X ^ 2 + C c * X + C d with hP
-  have hev : ∀ x, P.eval x = a * x ^ 3 + b * x ^ 2 + c * x + d := fun x => by simp [hP]
-  obtain ⟨r₁, ⟨hr₁0, hr₁γ⟩, hr₁'⟩ : ∃ r₁ ∈ Ioo 0 γ, P.eval r₁ = 0 :=
-    intermediate_value_Ioo' hγ.le P.continuous.continuousOn
-      ⟨by rw [hev]; exact hPγ, by rw [hev]; simpa using hd⟩
-  have hr₁ := hr₁'
-  rw [hev] at hr₁
-  have hmem₁ : 0 < r₁ ∧ r₁ < γ := ⟨hr₁0, hr₁γ⟩
-  by_cases hQ : ∃ r₂, a * r₂ ^ 2 + (a * r₁ + b) * r₂ + (a * r₁ ^ 2 + b * r₁ + c) = 0
-  · obtain ⟨r₂, hr₂⟩ := hQ
-    set r₃ := -(r₁ + r₂) - b / a with hr₃
-    have hfac : ∀ x, a * x ^ 3 + b * x ^ 2 + c * x + d = a * (x - r₁) * (x - r₂) * (x - r₃) := by
-      intro x
-      have h1 : a * x ^ 3 + b * x ^ 2 + c * x + d =
-          (x - r₁) * (x - r₂) * (a * x + a * (r₁ + r₂) + b) := by
-        linear_combination hr₁ + (x - r₁) * hr₂
-      have hab : a * (b / a) = b := by
-        have ha0 := ha.ne
-        field_simp
-      have h2 : a * (x - r₃) = a * x + a * (r₁ + r₂) + b := by
-        rw [hr₃]
-        linear_combination hab
-      rw [h1, ← h2]
-      ring
-    have hPeq : P = C a * ((X - C r₁) * (X - C r₂) * (X - C r₃)) :=
-      Polynomial.funext fun x => by
-        rw [hev, hfac]
-        simp
-        ring
-    have hroots : P.roots = {r₁} + {r₂} + {r₃} := by
-      rw [hPeq, roots_C_mul _ ha.ne, roots_mul, roots_mul, roots_X_sub_C, roots_X_sub_C,
-        roots_X_sub_C]
-      · exact mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _)
-      · exact mul_ne_zero (mul_ne_zero (X_sub_C_ne_zero _) (X_sub_C_ne_zero _))
-          (X_sub_C_ne_zero _)
-    -- signs at `0` and at `γ`
-    have hA : 0 < -a * r₁ := mul_pos (neg_pos.2 ha) hr₁0
-    have hd' : d = -a * r₁ * (r₂ * r₃) := by linear_combination hfac 0
-    have hprod : 0 < r₂ * r₃ := by
-      by_contra hcon
-      push Not at hcon
-      nlinarith [mul_nonpos_of_nonneg_of_nonpos hA.le hcon]
-    have hB : a * (γ - r₁) < 0 := mul_neg_of_neg_of_pos ha (sub_pos.2 hr₁γ)
-    have hγ' : a * (γ - r₁) * ((γ - r₂) * (γ - r₃)) < 0 := by
-      have := hfac γ
-      nlinarith
-    have hprod' : 0 < (γ - r₂) * (γ - r₃) := by
-      by_contra hcon
-      push Not at hcon
-      nlinarith [mul_nonneg_of_nonpos_of_nonpos hB.le hcon]
-    by_cases hmem₂ : 0 < r₂ ∧ r₂ < γ
-    · have hmem₃ : 0 < r₃ ∧ r₃ < γ := by
-        constructor
-        · by_contra hcon
-          push Not at hcon
-          nlinarith [mul_nonpos_of_nonneg_of_nonpos hmem₂.1.le hcon]
-        · by_contra hcon
-          push Not at hcon
-          nlinarith [mul_nonpos_of_nonneg_of_nonpos (sub_pos.2 hmem₂.2).le (sub_nonpos.2 hcon)]
-      right
-      simp [hroots, Multiset.filter_singleton, hmem₁, hmem₂, hmem₃]
-    · have hmem₃ : ¬ (0 < r₃ ∧ r₃ < γ) := by
-        rintro ⟨h3a, h3b⟩
-        apply hmem₂
-        constructor
-        · by_contra hcon
-          push Not at hcon
-          nlinarith [mul_nonpos_of_nonpos_of_nonneg hcon h3a.le]
-        · by_contra hcon
-          push Not at hcon
-          nlinarith [mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.2 hcon) (sub_pos.2 h3b).le]
-      left
-      simp [hroots, Multiset.filter_singleton, hmem₁, hmem₂, hmem₃]
-  · push Not at hQ
-    set Q : ℝ[X] := C a * X ^ 2 + C (a * r₁ + b) * X + C (a * r₁ ^ 2 + b * r₁ + c) with hQdef
-    have hQev : ∀ x, Q.eval x = a * x ^ 2 + (a * r₁ + b) * x + (a * r₁ ^ 2 + b * r₁ + c) :=
-      fun x => by simp [hQdef]
-    have hPeq : P = (X - C r₁) * Q :=
-      Polynomial.funext fun x => by
-        rw [hev, eval_mul, hQev]
-        simp
-        linear_combination hr₁
-    have hQne : Q ≠ 0 := by
-      intro h0
-      have := hQev 0
-      rw [h0, eval_zero] at this
-      exact hQ 0 (by linarith)
-    have hQroots : Q.roots = 0 :=
-      Multiset.eq_zero_of_forall_notMem fun x hx =>
-        hQ x (by rw [← hQev]; exact (mem_roots hQne).1 hx)
-    left
-    rw [hPeq, roots_mul (mul_ne_zero (X_sub_C_ne_zero _) hQne), roots_X_sub_C, hQroots,
-      add_zero]
-    simp [Multiset.filter_singleton, hmem₁]
 
 -- If `c > c₃*`, the cubic has one or three roots in `(0, γ)`, counted with multiplicity.
 theorem card_roots_cubic (hξ : 0 < p.ξ) (hv : 0 < (p.β - p.δ * p.α) * p.ξ - p.δ)
