@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Additive.IrrationalStepProgressions
+public import MathlibExt.Combinatorics.Additive.RealProgressionFinsetFacts
 import Mathlib.Data.Int.Interval
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -18,6 +18,12 @@ import Mathlib.Tactic.Ring
 
 We bound the sumset above and the difference set below for the union of an initial integer
 interval and a later integer progression.
+
+## References
+
+* Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
+  with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58,
+  pp. 1–24, Lemma 2 (pp. 5–6). https://math.colgate.edu/~integers/aa58/aa58.pdf
 -/
 
 namespace MetaMathlibExt
@@ -122,77 +128,56 @@ private theorem card_interval_sub (n : ℕ) (hn : 1 ≤ n) :
   have he : (n : ℤ) - 1 + 1 - -((n : ℤ) - 1) = 2 * (n : ℤ) - 1 := by ring
   rw [he, ← hcast, Int.toNat_natCast]
 
-private theorem ap_add_ap (x m d : ℕ) :
-    realAPSet (x : ℝ) m (d : ℝ) + realAPSet (x : ℝ) m (d : ℝ) =
-      realAPSet (2 * (x : ℝ)) (2 * m) (d : ℝ) := by
+/-- **The self-sum of a real arithmetic progression.** Adding the progression with real start $x$,
+real step $d$, and last index $m$ to itself doubles its start and last index, keeping its step. -/
+public theorem realAPSet_add_self (x : ℝ) (m : ℕ) (d : ℝ) :
+    realAPSet x m d + realAPSet x m d = realAPSet (2 * x) (2 * m) d := by
+  classical
   ext z
   constructor
-  · intro h
-    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp h
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp ha
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hb
-    rw [Finset.mem_range] at hi hj
-    refine Finset.mem_image.mpr ⟨i + j, Finset.mem_range.mpr (by omega), ?_⟩
-    push_cast
-    ring
-  · intro h
-    obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp h
-    rw [Finset.mem_range] at hk
-    by_cases hkm : k ≤ m
-    · refine Finset.mem_add.mpr ⟨(x : ℝ) + (k : ℝ) * (d : ℝ),
-        Finset.mem_image.mpr ⟨k, Finset.mem_range.mpr (by omega), rfl⟩,
-        (x : ℝ) + ((0 : ℕ) : ℝ) * (d : ℝ),
-        Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (by omega), rfl⟩, ?_⟩
-      simp only [Nat.cast_zero, zero_mul, add_zero]
-      ring
-    · push Not at hkm
-      refine Finset.mem_add.mpr ⟨(x : ℝ) + (m : ℝ) * (d : ℝ),
-        Finset.mem_image.mpr ⟨m, Finset.mem_range.mpr (by omega), rfl⟩,
-        (x : ℝ) + ((k - m : ℕ) : ℝ) * (d : ℝ),
-        Finset.mem_image.mpr ⟨k - m, Finset.mem_range.mpr (by omega), rfl⟩, ?_⟩
-      have hsub : (((k - m : ℕ)) : ℝ) = (k : ℝ) - (m : ℝ) := Nat.cast_sub (le_of_lt hkm)
-      rw [hsub]
-      ring
+  · intro hz
+    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp hz
+    obtain ⟨i, hi, rfl⟩ := mem_realAPSet_iff.mp ha
+    obtain ⟨j, hj, rfl⟩ := mem_realAPSet_iff.mp hb
+    exact mem_realAPSet_iff.mpr ⟨i + j, by omega, by push_cast; ring⟩
+  · intro hz
+    obtain ⟨k, hk, rfl⟩ := mem_realAPSet_iff.mp hz
+    let i := min k m
+    let j := k - i
+    have hi : i ≤ m := min_le_right _ _
+    have hj : j ≤ m := by dsimp [i, j]; omega
+    have hij : i + j = k := Nat.add_sub_of_le (min_le_left _ _)
+    have hcast : (i : ℝ) + (j : ℝ) = (k : ℝ) := by exact_mod_cast hij
+    exact Finset.mem_add.mpr ⟨_, mem_realAPSet_iff.mpr ⟨i, hi, rfl⟩,
+      _, mem_realAPSet_iff.mpr ⟨j, hj, rfl⟩, by rw [← hcast]; ring⟩
 
-private theorem card_ap_add (x m d : ℕ) (hd : (d : ℝ) ≠ 0) :
-    (realAPSet (x : ℝ) m (d : ℝ) + realAPSet (x : ℝ) m (d : ℝ)).card = 2 * m + 1 := by
-  rw [ap_add_ap x m d, card_realAPSet _ _ hd]
+/-- **Size of a progression's self-sum.** For real start $x$, nonzero real step $d$, and last
+index $m$, the self-sum of the progression has exactly $2m+1$ elements. -/
+public theorem card_realAPSet_add_self (x : ℝ) (m : ℕ) (d : ℝ) (hd : d ≠ 0) :
+    (realAPSet x m d + realAPSet x m d).card = 2 * m + 1 := by
+  rw [realAPSet_add_self x m d, card_realAPSet _ _ hd]
 
-private theorem interval_add_ap_eq (n m d x : ℕ) (hn : 1 ≤ n) :
-    realIntervalSet n + realAPSet (x : ℝ) m (d : ℝ) =
-      (realAPSet (x : ℝ) m (d : ℝ) - realIntervalSet n).image (· + ((n : ℝ) - 1)) := by
-  ext z
-  constructor
-  · intro h
-    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp h
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp ha
-    rw [Finset.mem_range] at hi
-    have hi' : i ≤ n - 1 := by omega
-    have hcast : (((n - 1 - i : ℕ)) : ℝ) = ((n : ℝ) - 1) - (i : ℝ) := by
-      rw [Nat.cast_sub hi', Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
-    refine Finset.mem_image.mpr ⟨b - ((n - 1 - i : ℕ) : ℝ), ?_, ?_⟩
-    · exact Finset.mem_sub.mpr ⟨b, hb, ((n - 1 - i : ℕ) : ℝ),
-        Finset.mem_image.mpr ⟨n - 1 - i, Finset.mem_range.mpr (by omega), rfl⟩, rfl⟩
-    · rw [hcast]
-      ring
-  · intro h
-    obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp h
-    obtain ⟨b, hb, a, ha, rfl⟩ := Finset.mem_sub.mp hw
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp ha
-    rw [Finset.mem_range] at hj
-    have hj' : j ≤ n - 1 := by omega
-    have hcast : (((n - 1 - j : ℕ)) : ℝ) = ((n : ℝ) - 1) - (j : ℝ) := by
-      rw [Nat.cast_sub hj', Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
-    refine Finset.mem_add.mpr ⟨((n - 1 - j : ℕ) : ℝ),
-      Finset.mem_image.mpr ⟨n - 1 - j, Finset.mem_range.mpr (by omega), rfl⟩, b, hb, ?_⟩
-    rw [hcast]
-    ring
-
-private theorem card_interval_add_ap (n m d x : ℕ) (hn : 1 ≤ n) :
-    (realIntervalSet n + realAPSet (x : ℝ) m (d : ℝ)).card =
-      (realAPSet (x : ℝ) m (d : ℝ) - realIntervalSet n).card := by
-  rw [interval_add_ap_eq n m d x hn,
-    Finset.card_image_of_injective _ (fun a b h => add_right_cancel h)]
+/-- **Cardinalities of sums and differences against an initial integer interval.** For every
+finite set $A$ of reals and $I_n = \{0,\ldots,n-1\}$, $|A+I_n|=|A-I_n|$. -/
+public theorem card_add_realIntervalSet_eq_card_sub (A : Finset ℝ) (n : ℕ) :
+    (A + realIntervalSet n).card = (A - realIntervalSet n).card := by
+  classical
+  let c : ℝ := ((n - 1 : ℕ) : ℝ)
+  have reflect {y : ℝ} (hy : y ∈ realIntervalSet n) : c - y ∈ realIntervalSet n := by
+    obtain ⟨i, hi, rfl⟩ := mem_realIntervalSet.mp hy
+    exact mem_realIntervalSet.mpr ⟨n - 1 - i, by omega, Nat.cast_sub (by omega)⟩
+  have h : (A - realIntervalSet n).image (· + c) = A + realIntervalSet n := by
+    ext z
+    constructor
+    · intro hz
+      obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hz
+      obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_sub.mp hw
+      exact Finset.mem_add.mpr ⟨a, ha, c - b, reflect hb, by ring⟩
+    · intro hz
+      obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp hz
+      exact Finset.mem_image.mpr ⟨a - (c - b), Finset.mem_sub.mpr
+        ⟨a, ha, c - b, reflect hb, rfl⟩, by ring⟩
+  rw [← h, Finset.card_image_of_injective _ (add_left_injective c)]
 
 private theorem interval_sub_ap_eq (n m d x : ℕ) :
     realIntervalSet n - realAPSet (x : ℝ) m (d : ℝ) =
@@ -212,84 +197,44 @@ private theorem card_interval_sub_ap (n m d x : ℕ) :
       (realAPSet (x : ℝ) m (d : ℝ) - realIntervalSet n).card := by
   rw [interval_sub_ap_eq n m d x, Finset.card_image_of_injective _ neg_injective]
 
-private theorem zero_mem_interval (n : ℕ) (hn : 1 ≤ n) : (0 : ℝ) ∈ realIntervalSet n :=
-  Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (by omega), by simp⟩
-
-private theorem one_mem_interval (n : ℕ) (hn : 2 ≤ n) : (1 : ℝ) ∈ realIntervalSet n :=
-  Finset.mem_image.mpr ⟨1, Finset.mem_range.mpr (by omega), by simp⟩
-
-private theorem card_ap_sub_zero (x m d : ℕ) (hd : (d : ℝ) ≠ 0) :
-    (realAPSet (x : ℝ) m (d : ℝ) - {(0 : ℝ)}).card = m + 1 := by
-  have hset : realAPSet (x : ℝ) m (d : ℝ) - {(0 : ℝ)} = realAPSet (x : ℝ) m (d : ℝ) := by
-    ext z
-    constructor
-    · intro h
-      obtain ⟨b, hb, c, hc, hsub⟩ := Finset.mem_sub.mp h
-      rw [Finset.mem_singleton.mp hc, sub_zero] at hsub
-      subst hsub
-      exact hb
-    · intro h
-      exact Finset.mem_sub.mpr ⟨z, h, 0, Finset.mem_singleton_self 0, sub_zero z⟩
-  rw [hset, card_realAPSet _ _ hd]
-
-private theorem card_ap_sub_one (x m d : ℕ) (hd : (d : ℝ) ≠ 0) :
-    (realAPSet (x : ℝ) m (d : ℝ) - {(1 : ℝ)}).card = m + 1 := by
-  have hset : realAPSet (x : ℝ) m (d : ℝ) - {(1 : ℝ)} =
-      (realAPSet (x : ℝ) m (d : ℝ)).image (· - 1) := by
-    ext z
-    constructor
-    · intro h
-      obtain ⟨b, hb, c, hc, hsub⟩ := Finset.mem_sub.mp h
-      rw [Finset.mem_singleton.mp hc] at hsub
-      exact Finset.mem_image.mpr ⟨b, hb, hsub⟩
-    · intro h
-      obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp h
-      exact Finset.mem_sub.mpr ⟨b, hb, 1, Finset.mem_singleton_self 1, rfl⟩
-  rw [hset, Finset.card_image_of_injective _ (fun a b h => by
-    have h2 := congrArg (· + (1 : ℝ)) h
-    simpa using h2), card_realAPSet _ _ hd]
-
-private theorem disjoint_ap_sub_zero_one (x m d : ℕ) (hd : 2 ≤ d) :
-    Disjoint (realAPSet (x : ℝ) m (d : ℝ) - {(0 : ℝ)})
-      (realAPSet (x : ℝ) m (d : ℝ) - {(1 : ℝ)}) := by
-  rw [Finset.disjoint_left]
-  intro z hz hcon
-  obtain ⟨b, hb, c, hc, hsub⟩ := Finset.mem_sub.mp hz
-  obtain ⟨b', hb', c', hc', hsub'⟩ := Finset.mem_sub.mp hcon
-  rw [Finset.mem_singleton.mp hc, sub_zero] at hsub
-  rw [Finset.mem_singleton.mp hc'] at hsub'
-  obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hb
-  obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hb'
-  have hreal : (1 : ℝ) + (i : ℝ) * (d : ℝ) = (j : ℝ) * (d : ℝ) := by linarith
-  have hnat : 1 + i * d = j * d := by
-    have hcast : (((1 + i * d : ℕ)) : ℝ) = (((j * d : ℕ)) : ℝ) := by
+/-- **Lower bound for progression-minus-interval differences.** For real start $x$, a natural
+step $d \ge 2$, last index $m$, and $n \ge 2$, the differences of the progression minus the
+initial integer interval have at least $2m+2$ elements. -/
+public theorem two_mul_add_two_le_card_realAPSet_sub_realIntervalSet (n : ℕ) (x : ℝ) (m d : ℕ)
+    (hn : 2 ≤ n) (hd : 2 ≤ d) :
+    2 * m + 2 ≤ (realAPSet x m (d : ℝ) - realIntervalSet n).card := by
+  classical
+  let J := realAPSet x m (d : ℝ)
+  have h0 : ({0} : Finset ℝ) ⊆ realIntervalSet n :=
+    Finset.singleton_subset_iff.mpr (mem_realIntervalSet.mpr ⟨0, by omega, by simp⟩)
+  have h1 : ({1} : Finset ℝ) ⊆ realIntervalSet n :=
+    Finset.singleton_subset_iff.mpr (mem_realIntervalSet.mpr ⟨1, by omega, by simp⟩)
+  have hsub : (J - {0}) ∪ (J - {1}) ⊆ J - realIntervalSet n :=
+    Finset.union_subset (Finset.sub_subset_sub (by simp) h0) (Finset.sub_subset_sub (by simp) h1)
+  have hdisj : Disjoint (J - {0}) (J - {1}) := by
+    rw [Finset.disjoint_left]
+    intro z hz₀ hz₁
+    obtain ⟨b, hb, a, ha, hba⟩ := Finset.mem_sub.mp hz₀
+    obtain ⟨b', hb', a', ha', hba'⟩ := Finset.mem_sub.mp hz₁
+    rw [Finset.mem_singleton.mp ha, sub_zero] at hba
+    rw [Finset.mem_singleton.mp ha'] at hba'
+    obtain ⟨i, _, rfl⟩ := mem_realAPSet_iff.mp hb
+    obtain ⟨j, _, rfl⟩ := mem_realAPSet_iff.mp hb'
+    have h : (((j : ℤ) - (i : ℤ)) * (d : ℤ) : ℝ) = 1 := by
       push_cast
       linarith
-    exact_mod_cast hcast
-  have hlt : i * d < j * d := by omega
-  have hij : i < j := lt_of_mul_lt_mul_right hlt (Nat.zero_le d)
-  have hle : (i + 1) * d ≤ j * d := Nat.mul_le_mul_right d (by omega : i + 1 ≤ j)
-  have hexpand : (i + 1) * d = i * d + d := by ring
-  omega
-
-private theorem ap_sub_lower_bound (n x m d : ℕ) (hn : 2 ≤ n) (hd0 : (d : ℝ) ≠ 0)
-    (hd : 2 ≤ d) :
-    2 * m + 2 ≤ (realAPSet (x : ℝ) m (d : ℝ) - realIntervalSet n).card := by
-  have hsub : (realAPSet (x : ℝ) m (d : ℝ) - {(0 : ℝ)}) ∪
-      (realAPSet (x : ℝ) m (d : ℝ) - {(1 : ℝ)}) ⊆
-      realAPSet (x : ℝ) m (d : ℝ) - realIntervalSet n := by
-    intro z hz
-    rw [Finset.mem_union] at hz
-    rcases hz with hz | hz
-    · obtain ⟨b, hb, c, hc, rfl⟩ := Finset.mem_sub.mp hz
-      obtain rfl := Finset.mem_singleton.mp hc
-      exact Finset.mem_sub.mpr ⟨b, hb, 0, zero_mem_interval n (by omega), rfl⟩
-    · obtain ⟨b, hb, c, hc, rfl⟩ := Finset.mem_sub.mp hz
-      obtain rfl := Finset.mem_singleton.mp hc
-      exact Finset.mem_sub.mpr ⟨b, hb, 1, one_mem_interval n hn, rfl⟩
+    have h' : ((j : ℤ) - (i : ℤ)) * (d : ℤ) = 1 := by exact_mod_cast h
+    have hd1 : (d : ℤ) ∣ 1 := ⟨(j : ℤ) - i, by rw [mul_comm, h']⟩
+    have hle := Int.le_of_dvd (by decide : (0 : ℤ) < 1) hd1
+    omega
+  have hd0 : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   have hcard := Finset.card_le_card hsub
-  rw [Finset.card_union_of_disjoint (disjoint_ap_sub_zero_one x m d hd),
-    card_ap_sub_zero x m d hd0, card_ap_sub_one x m d hd0] at hcard
+  rw [Finset.card_union_of_disjoint hdisj, Finset.sub_singleton, Finset.sub_singleton,
+    Finset.card_image_of_injective _ (fun _ _ h => sub_left_injective h),
+    Finset.card_image_of_injective _ (fun _ _ h => sub_left_injective h)] at hcard
+  have hJ : J.card = m + 1 := card_realAPSet _ _ hd0
+  rw [hJ] at hcard
+  change _ ≤ (J - realIntervalSet n).card
   omega
 
 private theorem sub_mem_bounds_diff (y : ℝ) (n : ℕ)
@@ -410,13 +355,16 @@ public theorem not_isMSTDSet_intervalAP_nat_of_two_mul_sub_one_le (n m d x : ℕ
   have hub2 := Finset.card_union_le (realIntervalSet n + realAPSet (x : ℝ) m (d : ℝ))
     (realAPSet (x : ℝ) m (d : ℝ) + realAPSet (x : ℝ) m (d : ℝ))
   rw [card_interval_add n (by omega)] at hub1
-  rw [card_interval_add_ap n m d x (by omega), card_ap_add x m d hd0] at hub2
+  have hcross : (realIntervalSet n + realAPSet (x : ℝ) m (d : ℝ)).card =
+      (realAPSet (x : ℝ) m (d : ℝ) - realIntervalSet n).card := by
+    rw [add_comm, card_add_realIntervalSet_eq_card_sub]
+  rw [hcross, card_realAPSet_add_self x m d hd0] at hub2
   have hdiff := Finset.card_le_card (diff_superset n m d x)
   rw [Finset.card_union_of_disjoint (disjoint_diff_right n x m d hn hx),
     Finset.card_union_of_disjoint (disjoint_diff_left n x m d hn hx),
     card_interval_sub n (by omega), card_interval_sub_ap n m d x] at hdiff
   have ht : 2 * m + 2 ≤ (realAPSet (x : ℝ) m (d : ℝ) - realIntervalSet n).card :=
-    ap_sub_lower_bound n x m d (by omega) hd0 hd
+    two_mul_add_two_le_card_realAPSet_sub_realIntervalSet n x m d (by omega) hd
   rw [IsMSTDSet]
   intro hlt
   omega
