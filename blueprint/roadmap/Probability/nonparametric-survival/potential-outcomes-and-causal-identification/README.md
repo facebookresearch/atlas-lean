@@ -1,5 +1,8 @@
 # Potential outcomes and causal identification
 
+- [Regression discontinuity designs](regression-discontinuity-designs/README.md)
+- [Difference in differences](difference-in-differences/README.md)
+
 ## Finite-population randomization inference (Neyman 1923)
 
 - [Sample mean over a set of units](sample-mean.md)
@@ -56,18 +59,28 @@
 - [Unrestricted algebraic identity behind the LATE theorem](wald-estimand-eq-late-totalized.md)
 - [Local average treatment effect theorem](wald-estimand-eq-late.md)
 
+## Effect measures and mediation
+
+- [Collapsibility of effect measures without confounding](collapsibility-odds-ratio-non-collapsibility-without-confounding.md)
+- [Natural direct and indirect effects: decomposition of the total effect](natural-direct-and-indirect-effects-mediation-formula.md)
+
 ## Truncated endpoints at a horizon
 
 - [Event time truncated at a horizon](truncated-endpoint.md)
 - [An event time at or before the horizon is its own truncated endpoint](truncated-endpoint-eq-of-le.md)
 - [An event time at or beyond the horizon truncates to the horizon](truncated-endpoint-eq-of-ge.md)
 - [Truncation changes event times beyond the horizon](truncation-changes-value.md)
+- [Integral indicator div eq](integral-indicator-div-eq.md)
+- [Measure Real inter preimage eq propensity mul](measure-real-inter-preimage-eq-propensit.md)
+- [Set Integral inter eq propensity mul](set-integral-inter-eq-propensity-mul.md)
+- [Sum powerset Card ite mem](sum-powerset-card-ite-mem.md)
 
 ## Failures of identifying assumptions and partial identification
 
 - [Violations of parallel trends and their dependence on the outcome scale](parallel-trends-violations-and-scale-dependence.md)
 - [A discontinuous untreated mean produces a jump with no treatment effect](discontinuous-untreated-mean-in-regression-discontinuity.md)
 - [Worst-case bounds for a mean with missing outcomes](worst-case-bounds-for-a-mean-with-missing-outcomes.md)
+- [Manski's bounds on a treatment effect](manski-treatment-bounds/README.md)
 - [A defier model in which the Wald ratio is not the complier effect](wald-ratio-with-defiers.md)
 
 ## Related topics
@@ -77,3 +90,27 @@
   ignorability.
 - [Structural causal models and counterfactuals](../../../ComputerScience/machine-learning/probabilistic-graphical-models/structural-causal-models-and-counterfactuals/README.md):
   potential outcomes defined as solutions of submodels, with consistency as a theorem.
+
+- [Expected Exposure Effect of consistent](expected-exposure-effect-of-consistent.md)
+
+- [Expected Exposure Effect of sufficient](expected-exposure-effect-of-sufficient.md)
+
+- [Expected Exposure Outcome eq of consistent](expected-exposure-outcome-eq-of-consiste.md)
+
+- [Expected Exposure Outcome eq sum div](expected-exposure-outcome-eq-sum-div.md)
+
+- [Exposure Probability eq measure Real](exposure-probability-eq-measure-real.md)
+
+- [Integrable exposure HTTotal](integrable-exposure-httotal.md)
+
+- [Unbiasedness under misspecification](integral-exposure-httotal-contrast.md)
+
+- [Integral exposure HTTotal eq sum expected Exposure Outcome](integral-exposure-httotal-eq-sum-expecte.md)
+
+- [Pop Var add const](pop-var-add-const.md)
+
+- [Pop Var eq zero iff](pop-var-eq-zero-iff.md)
+
+- [Set Integral eq exposure Probability mul](set-integral-eq-exposure-probability-mul.md)
+
+- [Set Integral exposure Specification Error](set-integral-exposure-specification-erro.md)
