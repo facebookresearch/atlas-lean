@@ -2950,6 +2950,7 @@
   "CSLibExt/AutomatedReasoning/StringConstraints": {"to": "TheoryOfComputation/decision-procedures", "title": "String constraints and word equations"},
   "CSLibExt/AutomatedReasoning/TheoryPurification": {"to": "TheoryOfComputation/decision-procedures", "title": "First-order theory purification"},
   "CSLibExt/AutomatedReasoning/WordEquationAlgorithms/CombineWordEquations": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
+  "CSLibExt/AutomatedReasoning/WordEquationAlgorithms/ContextUnification": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
   "CSLibExt/AutomatedReasoning/WordEquationAlgorithms/IndependentWordEquationSystems": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
   "CSLibExt/AutomatedReasoning/WordEquationAlgorithms/LengthMinimalWordSolutions": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
   "CSLibExt/AutomatedReasoning/WordEquationAlgorithms/WordDisequations": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
