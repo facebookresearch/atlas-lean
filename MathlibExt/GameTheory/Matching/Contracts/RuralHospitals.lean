@@ -28,8 +28,7 @@ The proof is the published one. Every doctor weakly prefers the doctor-optimal s
 each hospital signs at least as many contracts at `Z` as at `doctorOptimal`; summing over hospitals
 gives `|doctorOptimal| ≤ |Z|`, so all these inequalities are equalities.
 
-The law of aggregate demand is needed: Hatfield and Milgrom's example before Theorem 8 has two
-stable sets in which a hospital signs different numbers of contracts.
+Without aggregate demand the counts can differ (Hatfield and Milgrom, p. 924, before Theorem 8).
 -/
 
 @[expose] public section
@@ -59,7 +58,8 @@ theorem IsStable.doctorChoice_isSome_iff [DecidableEq D] {Y : Finset X} (hY : m.
     rw [hY.doctorChoice_eq hx]
     rfl
 
-/-- A stable set is the disjoint union over hospitals of the hospitals' choices. -/
+/-- For stable `Y` and any finite set `T` containing every hospital named in `Y`, `Y.card` equals
+the sum over `h ∈ T` of the number of contracts hospital `h` chooses from `Y`. -/
 theorem IsStable.card_eq_sum {Y : Finset X} (hY : m.IsStable Y) {T : Finset H}
     (hT : ∀ x ∈ Y, m.hospital x ∈ T) : Y.card = ∑ h ∈ T, (m.choose h Y).card := by
   classical

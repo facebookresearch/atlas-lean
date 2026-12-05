@@ -87,4 +87,59 @@ example : ¬ exAccept.lt (exMisreport.assign ()) (exTruth.assign ()) :=
 
 end Example
 
+/-! ### Boundaries of list representation -/
+
+/-- Every natural number is acceptable, in increasing order, with `none` ranked last. -/
+private def allNaturals : StrictTotalOrder (Option ℕ) where
+  lt a b := (show WithTop ℕ from a) < (show WithTop ℕ from b)
+  irrefl a := lt_irrefl (show WithTop ℕ from a)
+  trans hab hbc := lt_trans hab hbc
+  total := fun {a b} h => lt_or_gt_of_ne (show (a : WithTop ℕ) ≠ (b : WithTop ℕ) from h)
+
+/-- Uniqueness does not imply existence: a finite list must omit some acceptable option. -/
+example : ¬ ∃ l, Represents allNaturals l := by
+  rintro ⟨l, hl⟩
+  obtain ⟨n, hn⟩ := Infinite.exists_notMem_finset l.toFinset
+  exact hn (List.mem_toFinset.2 ((hl.1 n).2 (WithTop.coe_lt_top n)))
+
+example : ∃! l, Represents exAccept l := by
+  obtain ⟨l, hl⟩ := exists_represents exAccept
+  exact ⟨l, hl, fun l' hl' => hl'.eq hl⟩
+
+private abbrev x : Unit × Unit := ((), ())
+private noncomputable abbrev original :=
+  admissionsMarket (fun _ : Unit => 1) (fun _ : Unit => exReject) (fun _ : Unit => exAccept)
+private noncomputable abbrev repeated := original.withPref () [x, x] (by decide)
+private noncomputable abbrev updated := admissionsMarket (fun _ : Unit => 1)
+  (Function.update (fun _ : Unit => exReject) () exAccept) (fun _ : Unit => exAccept)
+
+private theorem oneList : prefList exAccept = [()] :=
+  (represents_prefList exAccept).eq (represents_orderOfList (by decide : [()].Nodup))
+
+/-- Both reports choose `x` exactly when it is offered. -/
+private theorem sameReportChoice (T : Finset (Unit × Unit)) :
+    [x, x].find? (fun z => decide (z ∈ T)) =
+      (contractList () exAccept).find? fun z => decide (z ∈ T) := by
+  have hlist : contractList () exAccept = [x] := by rw [contractList, oneList]; rfl
+  rw [hlist]
+  by_cases hx : x ∈ T <;> simp [hx]
+
+/-- The stored reports have different lengths despite agreeing on every menu. -/
+example : repeated ≠ updated := by
+  intro he
+  have h := congrArg
+    (fun m : MathlibExt.GameTheory.Matching.Contracts.Market Unit Unit (Unit × Unit) => m.dpref ())
+    he
+  have h1 : repeated.dpref () = [x, x] := by
+    change Function.update original.dpref () [x, x] () = [x, x]
+    rw [Function.update_self]
+  have h2 : updated.dpref () = [x] := by
+    change ((prefList ((Function.update (fun _ : Unit => exReject) () exAccept) ())).map _) = _
+    rw [Function.update_self, oneList]
+    rfl
+  exact (by decide : [x, x] ≠ [x]) (h1.symm.trans (h.trans h2))
+
+example : repeated.doctorOptimal = updated.doctorOptimal :=
+  withPref_congr (s := ()) (o := exAccept) sameReportChoice
+
 end MatchingMarketsResidentTruthfulness
