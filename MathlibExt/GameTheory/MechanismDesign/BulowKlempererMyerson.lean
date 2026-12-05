@@ -25,16 +25,18 @@ on `[0, h]`, `h > 0`, with `∫_0^h f = 1`, and a virtual value that is nondecre
 Under these assumptions:
 
 * `optimalRevenue_eq_integral_sum_optimalPay`: the supremum `optimalRevenue n f h` of the
-  expected revenues of the admissible mechanisms is attained: it equals the expected payments of
-  Myerson's virtual-score auction (`SingleItemOptimalAuction.optimalPay`).
+  expected revenues of the admissible mechanisms equals the expected payments of Myerson's
+  virtual-score auction (`SingleItemOptimalAuction.optimalPay`). Since that auction is admissible
+  (`SingleItemOptimalAuction.isFeasibleBICIR_optimal` with the reverse implication of
+  `isAdmissible_iff_isFeasibleBICIR`), the supremum is attained.
 * `integral_sum_optimalPay_le_integral_vickreyPrice`: the expected payments of the virtual-score
   auction with `n` bidders are at most the expected revenue of the no-reserve Vickrey auction
   with `n + 1` bidders.
 
 The comparison is between expected revenues: the virtual-score auction ranks virtual scores and
 may withhold the item, while the Vickrey auction ranks raw bids and always sells, so their
-allocations can differ. The extra bidder cannot be dropped: with one uniform bidder the Vickrey
-auction earns `0` while Myerson's auction earns a positive amount (see the tests).
+allocations can differ. The extra bidder cannot be dropped: with one uniform bidder on `[0, 1]`
+the Vickrey auction earns `0`, while the posted price `1/2` is admissible and earns `1/4`.
 
 ## References
 
@@ -98,11 +100,13 @@ theorem integral_sum_optimalPay_le_integral_vickreyPrice (hh : 0 < h)
       (SingleItemOptimalAuction.isFeasibleBICIR_optimal (hf1 := fun _ => hf1) (fun _ => hh)
         (fun _ => hfc) (fun _ => hfpos) (fun _ => hreg)))
 
-/-- **The optimal revenue is attained by Myerson's auction.** Let values be i.i.d. with a density
-`f` that is continuous and positive on `[0, h]`, `h > 0`, with `∫_0^h f = 1`, and let the virtual
-value be nondecreasing on `[0, h]`. Then the supremum `optimalRevenue n f h` of the expected
-revenues of the admissible mechanisms equals the expected payments of Myerson's virtual-score
-auction, which is admissible: the supremum is a maximum. -/
+/-- **The optimal revenue equals Myerson's expected payments.** Let values be i.i.d. with a
+density `f` that is continuous and positive on `[0, h]`, `h > 0`, with `∫_0^h f = 1`, and let the
+virtual value be nondecreasing on `[0, h]`. Then the supremum `optimalRevenue n f h` of the
+expected revenues of the admissible mechanisms equals the expected payments of Myerson's
+virtual-score auction. This theorem states only the equality. That the auction is itself
+admissible, so that the supremum is attained, is `SingleItemOptimalAuction.isFeasibleBICIR_optimal`
+combined with the reverse implication of `isAdmissible_iff_isFeasibleBICIR`. -/
 theorem optimalRevenue_eq_integral_sum_optimalPay (hh : 0 < h)
     (hfc : ContinuousOn f (Icc 0 h)) (hfpos : ∀ t ∈ Icc 0 h, 0 < f t)
     (hf1 : ∫ t in (0 : ℝ)..h, f t = 1) (hreg : MonotoneOn (virtualValue f 0 h hf1) (Icc 0 h)) :
