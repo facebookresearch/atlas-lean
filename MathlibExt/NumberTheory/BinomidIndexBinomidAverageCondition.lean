@@ -10,22 +10,16 @@ module
 
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Data.EReal.Basic
-public import Mathlib.Data.Nat.Choose.Basic
-public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Order.LiminfLimsup
-public import MathlibExt.Combinatorics.Enumerative.TotienomialCoefficient
 public import MathlibExt.NumberTheory.BinomidAverage
 public import MathlibExt.NumberTheory.BinomidPartialSum
-public import MathlibExt.NumberTheory.GeneralizedFibocatalanNumber
-public import MathlibExt.NumberTheory.PrimeDvdChoose
+import MathlibExt.NumberTheory.BinomidIndexBinomidUpperAverageEqISup
 import Mathlib.Algebra.Order.GroupWithZero.Basic
 import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Nat.Init
 import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Order.Filter.AtTopBot.Basic
-import Mathlib.Order.Filter.IsBounded
 
 /-!
 # Lex-minimal extensions satisfy the Average Condition
@@ -39,14 +33,6 @@ Binomid Index*, INTEGERS 24 (2024), Article A53, Lemma 3
 -/
 
 namespace MetaMathlibExt
-
-private theorem binomidAverage_nonneg {η : ℕ → ℕ} {i : ℕ} (_hi : 1 ≤ i) :
-    0 ≤ binomidAverage η i := by
-  unfold binomidAverage
-  apply div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-
-private theorem binomidAverage_zero (η : ℕ → ℕ) : binomidAverage η 0 = 0 := by
-  simp [binomidAverage]
 
 private theorem average_le_max_of_sum {η : ℕ → ℕ} {n a b : ℕ}
     (hn : 1 ≤ n) (ha : 1 ≤ a) (hb : 1 ≤ b) (hab : a + b = n)
@@ -140,52 +126,10 @@ public theorem IsLexMinimalExtension.binomidAverageCondition {η : ℕ → ℕ}
     have hi₀1 : 1 ≤ i₀ := (Finset.mem_Icc.mp hi₀mem).1
     have hub : ∀ n, 1 ≤ n → binomidAverage η n ≤ binomidAverage η i₀ :=
       fun n hn => average_le_max_prefix hm hηm hi₀max n hn
-    have hnonneg : 0 ≤ binomidAverage η i₀ := binomidAverage_nonneg hi₀1
-    have hub0 : ∀ i, binomidAverage η i ≤ binomidAverage η i₀ := by
-      intro i
-      by_cases hi : 1 ≤ i
-      · exact hub i hi
-      · have hi0 : i = 0 := by omega
-        rw [hi0, binomidAverage_zero]
-        exact hnonneg
-    have hubER : ∀ i, ((binomidAverage η i : ℝ) : EReal)
-        ≤ ((binomidAverage η i₀ : ℝ) : EReal) := by
-      intro i
-      exact EReal.coe_le_coe (Rat.cast_le.mpr (hub0 i))
-    have hev : ∀ᶠ i in Filter.atTop, ((binomidAverage η i : ℝ) : EReal)
-        ≤ ((binomidAverage η i₀ : ℝ) : EReal) :=
-      Filter.Eventually.of_forall hubER
-    have hcob : Filter.IsCoboundedUnder (fun x1 x2 => x1 ≤ x2) Filter.atTop
-        (fun i => ((binomidAverage η i : ℝ) : EReal)) :=
-      Filter.isCoboundedUnder_le_of_eventually_le Filter.atTop
-        (Filter.Eventually.of_forall fun i => bot_le)
-    have hlim_le : binomidUpperAverage η ≤ ((binomidAverage η i₀ : ℝ) : EReal) := by
-      unfold binomidUpperAverage
-      exact Filter.limsup_le_of_le hcob hev
-    have hbin : IsBinomidIndex η := hηm.1
-    have hfreq : ∃ᶠ i in Filter.atTop, ((binomidAverage η i₀ : ℝ) : EReal)
-        ≤ ((binomidAverage η i : ℝ) : EReal) := by
-      rw [Filter.frequently_atTop]
-      intro N
-      refine ⟨(N + 1) * i₀, ?_, ?_⟩
-      · have hle : N + 1 ≤ (N + 1) * i₀ := Nat.le_mul_of_pos_right _ (by omega)
-        omega
-      · have hk1 : 1 ≤ N + 1 := by omega
-        have hmult := (hbin.binomidAverage_props hi₀1 hi₀1).2.1 (N + 1) hk1
-        have hNpos : 1 ≤ (N + 1) * i₀ := by
-          have : 0 < (N + 1) * i₀ := Nat.mul_pos (by omega) (by omega)
-          omega
-        have hle2 := hub _ hNpos
-        have heq : binomidAverage η ((N + 1) * i₀) = binomidAverage η i₀ :=
-          le_antisymm hle2 hmult
-        rw [heq]
-    have hbdd : Filter.IsBoundedUnder (fun x1 x2 => x1 ≤ x2) Filter.atTop
-        (fun i => ((binomidAverage η i : ℝ) : EReal)) :=
-      Filter.isBoundedUnder_of ⟨_, hubER⟩
-    have hlim_ge : ((binomidAverage η i₀ : ℝ) : EReal) ≤ binomidUpperAverage η := by
-      unfold binomidUpperAverage
-      exact Filter.le_limsup_of_frequently_le hfreq hbdd
-    exact ⟨i₀, hi₀1, le_antisymm hlim_le hlim_ge⟩
+    refine ⟨i₀, hi₀1, ?_⟩
+    rw [hηm.1.binomidUpperAverage_eq_iSup]
+    exact le_antisymm (iSup₂_le fun n hn => EReal.coe_le_coe (Rat.cast_le.mpr (hub n hn)))
+      (le_iSup₂ (f := fun i (_ : 1 ≤ i) => ((binomidAverage η i : ℝ) : EReal)) i₀ hi₀1)
 
 end
 
