@@ -106,7 +106,7 @@ theorem natCard_pequiv_fin (n : ℕ) :
   rw [Nat.descFactorial_eq_factorial_mul_choose]
   ring
 
-/-- At `n = 2`: `1 + 4 + 2 = 7`. -/
+/-- There are exactly seven partial bijections from a two-element set to a two-element set. -/
 theorem natCard_pequiv_fin_two : Nat.card (Fin 2 ≃. Fin 2) = 7 := by
   rw [natCard_pequiv_fin]
   decide
