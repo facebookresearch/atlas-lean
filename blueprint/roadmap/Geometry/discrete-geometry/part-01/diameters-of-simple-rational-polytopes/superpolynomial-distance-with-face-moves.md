@@ -11,9 +11,12 @@ For every integer sequence $m(n)>0$ with $m(n)\le n^\varepsilon$ eventually for 
 
 ## Proof depends on
 
+- [Comparing face-move and ordinary graph distances](face-move-distance-comparison.md)
 - Analyze face moves in the constructed family and lower-bound the distance uniformly for all pairs with the normalized objective gap.
 
 ## Expansion
+
+Ordinary connectivity implies connectivity of the face-move graph once the permitted face dimension is at least one. The distance comparison does not supply the uniform lower bound; that requires analyzing the constructed family.
 
 The two formulations select the same kind of family and share the objective-gap clause. Endpoints have normalized gap one, so that clause implies the extremal distance bound; on the eventually connected graph, diameter is at least this distance. Thus the endpoint and diameter variants share one page.
 
