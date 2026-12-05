@@ -415,7 +415,9 @@ namespace IsHydrostaticStar
 
 variable {K G R : ℝ} {ρ P : ℝ → ℝ}
 
-/-- Uniqueness when the first star is not larger: same radius and same density. -/
+/-- Uniqueness: two hydrostatic stars with the same `K` and `G` and the same central density
+`ρ₁(0) = ρ₂(0)`, the first not larger (`R₁ ≤ R₂`), have equal radii and equal densities on
+`[0, R₁]`. -/
 lemma unique_of_le {R₁ R₂ : ℝ} {ρ₁ ρ₂ P₁ P₂ : ℝ → ℝ}
     (h₁ : IsHydrostaticStar K G R₁ ρ₁ P₁) (h₂ : IsHydrostaticStar K G R₂ ρ₂ P₂)
     (hc : ρ₁ 0 = ρ₂ 0) (hle : R₁ ≤ R₂) :

@@ -139,7 +139,8 @@ lemma T_sub_one_bound {b M : ℝ} {θ : ℝ → ℝ} (hθ : ContinuousOn θ (Icc
     _ = M ^ 3 * x ^ 2 / 6 := by
         rw [intervalIntegral.integral_const_mul, kernel_integral hpos]; ring
 
-/-- Contraction estimate: if `|θ₁|, |θ₂| ≤ M` and `|θ₁ - θ₂| ≤ δ` on `[0, b]`, then
+/-- Contraction estimate: for `θ₁` and `θ₂` continuous on `[0, b]`, if `|θ₁|, |θ₂| ≤ M` and
+`|θ₁ - θ₂| ≤ δ` on `[0, b]`, then
 `|T θ₁ x - T θ₂ x| ≤ (M² x² / 2) δ` for `x ∈ [0, b]`. -/
 lemma T_lipschitz {b M δ : ℝ} {θ₁ θ₂ : ℝ → ℝ}
     (h₁ : ContinuousOn θ₁ (Icc 0 b)) (h₂ : ContinuousOn θ₂ (Icc 0 b))
