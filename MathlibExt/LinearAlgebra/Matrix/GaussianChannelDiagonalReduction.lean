@@ -45,11 +45,8 @@ noncomputable def channelGram {m n : Type*} [Fintype m] [DecidableEq m]
 /-- For positive definite noise covariance `R`, `Hᵀ R⁻¹ H` is positive semidefinite. -/
 theorem channelGram_posSemidef {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
     (H : Matrix m n ℝ) {R : Matrix m m ℝ} (hR : R.PosDef) :
-    (channelGram H R).PosSemidef := by
-  have hRinv : R⁻¹.PosSemidef := hR.posSemidef.inv
-  have h := hRinv.conjTranspose_mul_mul_same H
-  rw [Matrix.conjTranspose_eq_transpose_of_trivial] at h
-  exact h
+    (channelGram H R).PosSemidef :=
+  hR.posSemidef.inv.conjTranspose_mul_mul_same H
 
 /-- Channel eigenvalues `λ_i` of `Hᵀ R⁻¹ H`, from Mathlib's spectral theorem. -/
 noncomputable def channelEigenvalues {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
@@ -103,24 +100,29 @@ private theorem detRatio_eq_one_add_gram {m n : Type*} [Fintype m] [Fintype n]
   unfold detRatio
   rw [hmdl, eGK, mul_div_cancel_left₀ _ hRne]
 
+/-- For real square matrices `V`, `D`, `K` indexed by a finite type with decidable equality,
+`det (1 + V D Vᵀ K) = det (1 + Vᵀ K V D)`. -/
+private theorem det_one_add_conj_mul_comm {n : Type*} [Fintype n] [DecidableEq n]
+    (V D K : Matrix n n ℝ) : (1 + V * D * Vᵀ * K).det = (1 + Vᵀ * K * V * D).det := by
+  have e1 : V * D * Vᵀ * K = (V * D) * (Vᵀ * K) := by simp only [mul_assoc]
+  have e2 : (Vᵀ * K) * (V * D) = Vᵀ * K * V * D := by simp only [mul_assoc]
+  rw [e1, Matrix.det_one_add_mul_comm, e2]
+
 private theorem detRatio_le_prod_aux {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n] (H : Matrix m n ℝ) {R : Matrix m m ℝ} (hR : R.PosDef)
     {K : Matrix n n ℝ} (hK : K.PosSemidef) (V : Matrix n n ℝ) (lam : n → ℝ)
     (hV : Vᵀ * V = 1) (hG : channelGram H R = V * diagonal lam * Vᵀ) :
     detRatio H R K ≤ ∏ i, (1 + lam i * (Vᵀ * K * V) i i) := by
   have hlam : ∀ i, 0 ≤ lam i := by
-    have h1 : (Vᴴ * channelGram H R * V).PosSemidef :=
+    have h1 : (Vᵀ * channelGram H R * V).PosSemidef :=
       (channelGram_posSemidef H hR).conjTranspose_mul_mul_same V
-    rw [Matrix.conjTranspose_eq_transpose_of_trivial] at h1
     have hVV : Vᵀ * channelGram H R * V
         = (Vᵀ * V) * diagonal lam * (Vᵀ * V) := by
       rw [hG]
       simp only [mul_assoc]
     rw [hVV, hV, one_mul, mul_one] at h1
     exact Matrix.posSemidef_diagonal_iff.mp h1
-  have hKtild_psd : (Vᵀ * K * V).PosSemidef := by
-    simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
-      hK.conjTranspose_mul_mul_same V
+  have hKtild_psd : (Vᵀ * K * V).PosSemidef := hK.conjTranspose_mul_mul_same V
   have hSS : diagonal (fun i => Real.sqrt (lam i))
       * diagonal (fun i => Real.sqrt (lam i)) = diagonal lam := by
     rw [Matrix.diagonal_mul_diagonal]
@@ -129,19 +131,11 @@ private theorem detRatio_le_prod_aux {m n : Type*} [Fintype m] [Fintype n]
     exact Real.mul_self_sqrt (hlam i)
   have hSKS : (diagonal (fun i => Real.sqrt (lam i)) * (Vᵀ * K * V)
       * diagonal (fun i => Real.sqrt (lam i))).PosSemidef := by
-    have h := hKtild_psd.conjTranspose_mul_mul_same
-      (diagonal (fun i => Real.sqrt (lam i)))
-    rwa [Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.diagonal_transpose] at h
+    simpa only [Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.diagonal_transpose] using
+      hKtild_psd.conjTranspose_mul_mul_same (diagonal (fun i => Real.sqrt (lam i)))
   have hdet1 : detRatio H R K = (1 + (Vᵀ * K * V) * diagonal lam).det := by
-    have hratio := detRatio_eq_one_add_gram H hR K
-    rw [hratio, hG]
-    have e1 : (V * diagonal lam * Vᵀ) * K = (V * diagonal lam) * (Vᵀ * K) := by
-      simp only [mul_assoc]
-    have eWA := Matrix.det_one_add_mul_comm (V * diagonal lam) (Vᵀ * K)
-    rw [e1, eWA]
-    have e2 : (Vᵀ * K) * (V * diagonal lam) = (Vᵀ * K * V) * diagonal lam := by
-      simp only [mul_assoc]
-    rw [e2]
+    rw [detRatio_eq_one_add_gram H hR K, hG]
+    exact det_one_add_conj_mul_comm V (diagonal lam) K
   have hdet2 : (1 + (Vᵀ * K * V) * diagonal lam).det
       = (1 + diagonal (fun i => Real.sqrt (lam i)) * (Vᵀ * K * V)
         * diagonal (fun i => Real.sqrt (lam i))).det := by
@@ -187,26 +181,18 @@ private theorem detRatio_eq_prod_aux {m n : Type*} [Fintype m] [Fintype n]
     (hG : channelGram H R = V * diagonal lam * Vᵀ) :
     detRatio H R (V * diagonal p * Vᵀ) = ∏ i, (1 + lam i * p i) := by
   have hratio := detRatio_eq_one_add_gram H hR (V * diagonal p * Vᵀ)
-  rw [hratio, hG]
-  have h1 : V * diagonal lam * Vᵀ * V = V * diagonal lam := by
-    rw [mul_assoc _ _ V, hV, mul_one]
-  have e : (V * diagonal lam * Vᵀ) * (V * diagonal p * Vᵀ)
-      = (V * (diagonal lam * diagonal p)) * Vᵀ := by
-    calc (V * diagonal lam * Vᵀ) * (V * diagonal p * Vᵀ)
-        = ((V * diagonal lam * Vᵀ * V) * diagonal p) * Vᵀ := by
+  rw [hratio, hG, det_one_add_conj_mul_comm V (diagonal lam) (V * diagonal p * Vᵀ)]
+  have e2 : Vᵀ * (V * diagonal p * Vᵀ) * V = diagonal p := by
+    calc Vᵀ * (V * diagonal p * Vᵀ) * V = (Vᵀ * V) * diagonal p * (Vᵀ * V) := by
           simp only [mul_assoc]
-      _ = (V * (diagonal lam * diagonal p)) * Vᵀ := by
-          rw [h1]; simp only [mul_assoc]
-  rw [e]
-  have eWA := Matrix.det_one_add_mul_comm (V * (diagonal lam * diagonal p)) Vᵀ
-  rw [eWA]
-  have e2 : Vᵀ * (V * (diagonal lam * diagonal p)) = diagonal lam * diagonal p := by
-    rw [← mul_assoc, hV, one_mul]
-  rw [e2]
-  have e3 : (1 : Matrix n n ℝ) + diagonal lam * diagonal p
+      _ = diagonal p := by rw [hV, one_mul, mul_one]
+  have e3 : (1 : Matrix n n ℝ) + diagonal p * diagonal lam
       = diagonal (fun i => 1 + lam i * p i) := by
     rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one, Matrix.diagonal_add]
-  rw [e3, Matrix.det_diagonal]
+    congr 1
+    funext i
+    rw [mul_comm (p i) (lam i)]
+  rw [e2, e3, Matrix.det_diagonal]
 
 /-! ### Spectral data -/
 
@@ -250,10 +236,7 @@ theorem powerAllocation_nonneg {m n : Type*} [Fintype m] [Fintype n] [DecidableE
     [DecidableEq n] (H : Matrix m n ℝ) {R : Matrix m m ℝ} (hR : R.PosDef)
     {K : Matrix n n ℝ} (hK : K.PosSemidef) (i : n) :
     0 ≤ powerAllocation H hR K i := by
-  have h : ((inputBasis H hR)ᵀ * K * inputBasis H hR).PosSemidef := by
-    simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
-      hK.conjTranspose_mul_mul_same (inputBasis H hR)
-  exact h.diag_nonneg
+  exact (hK.conjTranspose_mul_mul_same (inputBasis H hR)).diag_nonneg
 
 /-- The diagonalized covariance of a PSD covariance is PSD. -/
 theorem diagonalizedCovariance_posSemidef {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
