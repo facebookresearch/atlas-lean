@@ -28,6 +28,7 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import MathlibExt.NumberTheory.BalLogarithmicIntegralSum
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeight
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeight.Iterative
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeightIsGreatestPrimeIndexHeightLevel
@@ -138,42 +139,6 @@ public theorem_wanted heightProfile_identification {H : ℕ → ℕ} (hH : IsHei
       Asymptotics.IsEquivalent atTop
         (fun x : ℝ => (∑ k ∈ Finset.Icc 1 ⌊x⌋₊, {p : ℕ | p.Prime ∧ H p = k}.ncard : ℝ))
         (fun x : ℝ => A / r * x ^ r)
-
-/-- **A logarithmic-integral sum.** For every real $\beta > 0$,
-$$\sum_{i=2}^{m} \frac{i^{\beta - 1}}{\log i} \sim \frac{m^\beta}{\beta \log m}$$
-as $m \to \infty$ through the natural numbers.
-
-Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
-and Inverse Growth*, INTEGERS 26 (2026), Article A116, Lemma 5 (`integers-2026-A116-lem-5`). -/
-public theorem_wanted sum_rpow_div_log_isEquivalent {β : ℝ} (hβ : 0 < β) :
-    Asymptotics.IsEquivalent atTop
-      (fun m : ℕ => ∑ i ∈ Finset.Icc 2 m, (i : ℝ) ^ (β - 1) / Real.log i)
-      (fun m : ℕ => (m : ℝ) ^ β / (β * Real.log m))
-
-/-- **Prime-harmonic growth of the canonical sequential realization.** Let $(\pi_k)_{k \ge 1}$ be
-a sequence of nonnegative integers with partial sums $\Pi_k = \sum_{1 \le j \le k} \pi_j$, let
-$H_{\mathrm{seq}}$ be its canonical sequential realization, and suppose that $C > 0$ and
-$\alpha > 0$ are real numbers with $\Pi_k \sim C k^\alpha$ as $k \to \infty$. Write
-$S(x) = \sum_{p \le x} H_{\mathrm{seq}}(p)/p$, the sum over primes $p \le x$, and let $m(x)$ be
-the number of primes $p \le x$. Then, as $x \to \infty$ over the reals,
-$S(x) \sim \frac{\alpha}{C^{1/\alpha}} \cdot \frac{m(x)^{1/\alpha}}{\log m(x)}$ and
-$S(x) = \Theta\bigl(x^{1/\alpha} / (\log x)^{1+1/\alpha}\bigr)$, where $f = \Theta(g)$ means
-$f = O(g)$ and $g = O(f)$.
-
-Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
-and Inverse Growth*, INTEGERS 26 (2026), Article A116, Theorem 5 (`integers-2026-A116-thm-5`). -/
-public theorem_wanted canonicalSeq_primeHarmonicSum {π : ℕ → ℕ} {C α : ℝ} (hC : 0 < C)
-    (hα : 0 < α)
-    (hcum : Asymptotics.IsEquivalent atTop (fun k : ℕ => (profilePartialSum π k : ℝ))
-      (fun k : ℕ => C * (k : ℝ) ^ α)) :
-    Asymptotics.IsEquivalent atTop
-        (fun x : ℝ => ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime,
-          (canonicalSeqHeight π p : ℝ) / p)
-        (fun x : ℝ => α / C ^ (1 / α) *
-          ((Nat.primeCounting ⌊x⌋₊ : ℝ) ^ (1 / α) / Real.log (Nat.primeCounting ⌊x⌋₊))) ∧
-      (fun x : ℝ => ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime,
-          (canonicalSeqHeight π p : ℝ) / p) =Θ[atTop]
-        (fun x : ℝ => x ^ (1 / α) / Real.log x ^ (1 + 1 / α))
 
 /-- **Average order of the canonical sequential realization.** Let $(\pi_k)_{k \ge 1}$ be a
 sequence of nonnegative integers with partial sums $\Pi_k = \sum_{1 \le j \le k} \pi_j$, let

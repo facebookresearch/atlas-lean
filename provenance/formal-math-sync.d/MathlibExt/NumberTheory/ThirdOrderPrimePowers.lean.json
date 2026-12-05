@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/ThirdOrderPrimePowers.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "927df29ac05f474c739eb395d75443aae08d6e571ddd70fc4dbece67469b2ad2", "rationale": "Move the prime-power sum predicate, boundary lemmas, and recurrence theorem from WantedExt/NumberTheory/ThirdOrderPrimePowersWanted.lean when proving the theorem, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/ThirdOrderPrimePowersWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Expose a natural-number elimination lemma for IsSumOfTwoPrimePowers. Also: Prove the Tribonacci theorem using a modular cover and move it here with its original name, statement and docstring. Also: Wrap the journal citation without changing its destination."}
+  ]
+}

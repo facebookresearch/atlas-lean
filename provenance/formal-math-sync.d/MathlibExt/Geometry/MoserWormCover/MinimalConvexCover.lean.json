@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/MoserWormCover/MinimalConvexCover.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "812b2e128e1781a7e515145ba15abd1819558c708b412a0083b97e374fc409aa", "rationale": "Move the minimum-area convex cover statement from the wanted module and prove its attainment for unit arcs under direct rigid motions."}
+  ]
+}

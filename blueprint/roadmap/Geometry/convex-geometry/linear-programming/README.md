@@ -6,6 +6,7 @@
 - [Exists nonneg mul Vec eq iff](exists-nonneg-mul-vec-eq-iff.md)
 - [Linear program](linear-program.md)
 - [Feasible region of a linear program](feasible.md)
+- [Linear-program feasibility criterion](mem-feasible-iff.md)
 - [Objective function of a linear program](objective.md)
 - [Is Closed feasible](is-closed-feasible.md)
 - [Convex feasible](convex-feasible.md)
@@ -22,6 +23,7 @@
 - [Validity and attainment of Benders cuts](validity-of-benders-cuts.md)
 - [Finitely generated cones are closed](is-closed-hull-finset.md)
 - [Basic feasible solutions](basic-feasible-solutions/README.md)
+- [Boundary step for a violated halfspace](dot-product-eq-of-is-max-on-inter-halfsp.md)
 
 ## Related topics
 

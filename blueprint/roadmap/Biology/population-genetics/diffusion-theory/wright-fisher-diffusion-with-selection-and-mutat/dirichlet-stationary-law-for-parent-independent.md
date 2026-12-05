@@ -1,7 +1,7 @@
 # The Dirichlet law is stationary for parent-independent mutation
 
 Let $\theta > 0$ and let $\nu$ be a probability vector on $K \ge 2$ alleles with all $\nu_i > 0$. For the neutral
-[K-allele generator](k-allele-wright-fisher-generator-on-the-simplex.md) with parent-independent mutation, $L f = \frac12 \sum_{i,j} x_i(\delta_{ij} - x_j)\partial_i\partial_j f + \frac\theta2 \sum_i (\nu_i - x_i)\partial_i f$,
+[K-allele generator](k-allele-wright-fisher-generator.md) with parent-independent mutation, $L f = \frac12 \sum_{i,j} x_i(\delta_{ij} - x_j)\partial_i\partial_j f + \frac\theta2 \sum_i (\nu_i - x_i)\partial_i f$,
 the Dirichlet law $\pi = \mathrm{Dirichlet}(\theta\nu_1, \dots, \theta\nu_K)$ on the simplex satisfies
 
 $$\int L f \, d\pi = 0$$
@@ -19,7 +19,8 @@ coefficients there. For $K = 2$ this is the stationarity of the
 
 ## Depends on
 
-- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](k-allele-wright-fisher-generator-on-the-simplex.md)
+- [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](k-allele-wright-fisher-generator.md)
+- [The K-allele generator with parent-independent mutation](k-allele-generator-with-parent-independent-mutation.md)
 - [Zero probability flux of the Beta density](../wright-fisher-diffusion-with-mutation/flux-beta-pdfreal.md)
 - [Dirichlet-process stationary law of the Fleming–Viot process](../fleming-viot-processes/dirichlet-process-stationary-law.md)
 
