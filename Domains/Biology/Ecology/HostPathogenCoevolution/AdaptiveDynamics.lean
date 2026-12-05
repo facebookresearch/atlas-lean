@@ -65,11 +65,6 @@ continuously differentiable near `x₁`, `x₂` and `x₁ - x₂`:
 
 ## Implementation notes
 
-Away from singular strategies, `Params.mul_neg_of_fitnessGradient_ne_zero` shows that a nearby
-mutant that invades cannot be invaded back, for any invasion fitness that is differentiable at
-the resident, vanishes on the diagonal and has nonzero selection gradient there; the
-two-strain models use it for trait substitution.
-
 Convergence stability is linear stability of the canonical equation: `J` is Hurwitz
 (`Matrix.IsHurwitz`). For `2 × 2` matrices this is `tr J < 0 < det J`
 (`MathlibExt.Biology.Dynamics.PlanarStability.isHurwitz_iff_trace_neg_and_det_pos`), and
@@ -434,8 +429,10 @@ section Canonical
 
 variable {P} {x₁ x₂ μ₁ σ₁ μ₂ σ₂ : ℝ}
 
-private theorem eventually_contDiffAt_comp {f : ℝ → ℝ} {g : (Fin 2 → ℝ) → ℝ} {x : Fin 2 → ℝ}
-    (hg : Continuous g) (hf : ContDiffAt ℝ 2 f (g x)) :
+-- If `f` is `C²` at `g x` and `g` is continuous, then `f` is differentiable at `g y` for `y`
+-- near `x`.
+theorem eventually_differentiableAt_comp {E : Type*} [TopologicalSpace E] {f : ℝ → ℝ}
+    {g : E → ℝ} {x : E} (hg : Continuous g) (hf : ContDiffAt ℝ 2 f (g x)) :
     ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ f (g y) :=
   (hg.tendsto x).eventually ((hf.eventually (by simp)).mono fun _ h => h.differentiableAt
     (by simp))
@@ -445,9 +442,9 @@ private theorem eventually_hostGradient_eq (hb : ContDiffAt ℝ 2 P.b x₁)
     (hβ : ContDiffAt ℝ 2 P.β (x₁ - x₂)) :
     ∀ᶠ x : Fin 2 → ℝ in 𝓝 ![x₁, x₂], P.hostGradient (x 0) (x 1) =
       deriv P.b (x 0) - deriv P.β (x 0 - x 1) * P.endemicI (x 0) (x 1) := by
-  filter_upwards [eventually_contDiffAt_comp (g := fun x : Fin 2 → ℝ => x 0)
+  filter_upwards [eventually_differentiableAt_comp (g := fun x : Fin 2 → ℝ => x 0)
       (continuous_apply 0) hb,
-    eventually_contDiffAt_comp (g := fun x : Fin 2 → ℝ => x 0 - x 1)
+    eventually_differentiableAt_comp (g := fun x : Fin 2 → ℝ => x 0 - x 1)
       ((continuous_apply 0).sub (continuous_apply 1)) hβ] with x h1 h2
   exact hostGradient_eq h1 h2
 
@@ -455,9 +452,9 @@ private theorem eventually_pathogenGradient_eq (hα : ContDiffAt ℝ 2 P.α x₂
     (hβ : ContDiffAt ℝ 2 P.β (x₁ - x₂)) :
     ∀ᶠ x : Fin 2 → ℝ in 𝓝 ![x₁, x₂], P.pathogenGradient (x 0) (x 1) =
       -(deriv P.β (x 0 - x 1) * P.endemicS (x 0) (x 1)) - deriv P.α (x 1) := by
-  filter_upwards [eventually_contDiffAt_comp (g := fun x : Fin 2 → ℝ => x 1)
+  filter_upwards [eventually_differentiableAt_comp (g := fun x : Fin 2 → ℝ => x 1)
       (continuous_apply 1) hα,
-    eventually_contDiffAt_comp (g := fun x : Fin 2 → ℝ => x 0 - x 1)
+    eventually_differentiableAt_comp (g := fun x : Fin 2 → ℝ => x 0 - x 1)
       ((continuous_apply 0).sub (continuous_apply 1)) hβ] with x h1 h2
   exact pathogenGradient_eq h1 h2
 
@@ -721,64 +718,6 @@ theorem pathogenBranching (hb : ContDiffAt ℝ 2 P.b x₁) (hα : ContDiffAt ℝ
   exact k₃ e he (h.trans_le ((min_le_right _ _).trans (min_le_right _ _)))
 
 end Classification
-
-/-! ### Invasion and replacement of a non-singular resident -/
-
-section Replacement
-
--- An invading nearby mutant cannot be invaded back. Let `s : ℝ → ℝ → ℝ` be an invasion
--- fitness, `s x y` the per-capita growth rate of a rare mutant `y` in a resident population `x`,
--- that is differentiable at `(x, x)`, vanishes on the diagonal near `x` (`s t t = 0`), and has
--- nonzero fitness gradient `∂s/∂y (x, x) ≠ 0`. Then there is `δ > 0` such that
--- `s x y * s y x < 0` whenever `0 < |y - x| < δ`: a nearby mutant that invades the resident
--- cannot be invaded by it.
---
--- Source: Yang, Ma and Zu (2022), proof of Proposition 2, equations (39)–(40).
-theorem mul_neg_of_fitnessGradient_ne_zero {s : ℝ → ℝ → ℝ} {x : ℝ}
-    (hs : DifferentiableAt ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, x))
-    (hdiag : ∀ᶠ t in 𝓝 x, s t t = 0) (hD : fitnessGradient s x ≠ 0) :
-    ∃ δ > 0, ∀ y, 0 < |y - x| → |y - x| < δ → s x y * s y x < 0 := by
-  have hF := hs.hasFDerivAt
-  set L := fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, x)
-  have hy : HasDerivAt (fun y => s x y) (L (0, 1)) x :=
-    hF.comp_hasDerivAt (f := fun y : ℝ => (x, y)) x
-      ((hasDerivAt_const x x).prodMk (hasDerivAt_id x))
-  have hr : HasDerivAt (fun t => s t x) (L (1, 0)) x :=
-    hF.comp_hasDerivAt (f := fun t : ℝ => (t, x)) x
-      ((hasDerivAt_id x).prodMk (hasDerivAt_const x x))
-  have hd : HasDerivAt (fun t => s t t) (L (1, 1)) x :=
-    hF.comp_hasDerivAt (f := fun t : ℝ => (t, t)) x ((hasDerivAt_id x).prodMk (hasDerivAt_id x))
-  have hd0 : HasDerivAt (fun t => s t t) 0 x :=
-    (hasDerivAt_const x (0 : ℝ)).congr_of_eventuallyEq (hdiag.mono fun t ht => ht)
-  have h11 : L (1, 1) = 0 := hd.unique hd0
-  have hsplit : L (1, 0) = -L (0, 1) := by
-    have e : ((1 : ℝ), (1 : ℝ)) = (1, 0) + (0, 1) := by ext <;> simp
-    rw [e, map_add] at h11
-    linarith
-  have hD' : L (0, 1) ≠ 0 := by
-    have : fitnessGradient s x = L (0, 1) := hy.deriv
-    rwa [this] at hD
-  have hsx : s x x = 0 := hdiag.self_of_nhds
-  have hneg : L (0, 1) * L (1, 0) < 0 := by
-    rw [hsplit]
-    have := pow_pos (abs_pos.2 hD') 2
-    rw [sq_abs] at this
-    nlinarith
-  have hlim := (hasDerivAt_iff_tendsto_slope.1 hy).mul (hasDerivAt_iff_tendsto_slope.1 hr)
-  have hev := hlim.eventually (gt_mem_nhds hneg)
-  rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
-  obtain ⟨δ, hδ, hδ'⟩ := hev
-  refine ⟨δ, hδ, fun y hy0 hyδ => ?_⟩
-  have hne : y ≠ x := fun h => by simp [h] at hy0
-  have h1 := hδ' (by rwa [Real.dist_eq]) hne
-  simp only [slope_def_field, hsx, sub_zero] at h1
-  have hyx : y - x ≠ 0 := sub_ne_zero.2 hne
-  have e : s x y * s y x = s x y / (y - x) * (s y x / (y - x)) * (y - x) ^ 2 := by
-    field_simp
-  rw [e]
-  exact mul_neg_of_neg_of_pos h1 (by positivity)
-
-end Replacement
 
 end Params
 

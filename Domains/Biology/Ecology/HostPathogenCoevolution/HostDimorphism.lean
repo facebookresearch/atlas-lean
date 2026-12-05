@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Ecology.HostPathogenCoevolution.AdaptiveDynamics
-import MathlibExt.Analysis.Calculus.StrictSecondDerivativeTest
 import MathlibExt.Analysis.ODE.LinearizedStabilityExistence
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
@@ -69,6 +68,8 @@ open Filter Set Real
 open scoped Topology
 
 namespace Domains.Biology.Ecology.HostPathogenCoevolution
+
+open Domains.Biology.Ecology.SingularStrategyClassification (exists_radius_neg_of_deriv_deriv_neg)
 
 namespace Params
 
@@ -262,12 +263,6 @@ section Canonical
 
 variable {P} {x₁₁ x₁₂ x₂ : ℝ} {μ σ : Fin 3 → ℝ}
 
-private theorem eventually_differentiableAt_comp {f : ℝ → ℝ} {g : (Fin 3 → ℝ) → ℝ}
-    {x : Fin 3 → ℝ} (hg : Continuous g) (hf : ContDiffAt ℝ 2 f (g x)) :
-    ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ f (g y) :=
-  (hg.tendsto x).eventually ((hf.eventually (by simp)).mono fun _ h => h.differentiableAt
-    (by simp))
-
 -- The equilibrium densities (21) are `C¹` in the traits where `β(x₁₁ - x₂) ≠ β(x₁₂ - x₂)`.
 private theorem contDiffAt_twoHost (hb₁ : ContDiffAt ℝ 1 P.b x₁₁)
     (hb₂ : ContDiffAt ℝ 1 P.b x₁₂) (hα : ContDiffAt ℝ 1 P.α x₂)
@@ -408,19 +403,6 @@ section ContinuouslyStable
 
 variable {P} {x₁₁ x₁₂ x₂ : ℝ} {μ σ : Fin 3 → ℝ}
 
--- A negative second derivative at a critical point of a `C²` function vanishing there makes
--- the function negative nearby.
-private theorem neg_near_of_deriv_deriv_neg {f : ℝ → ℝ} {x : ℝ} (hc : ContinuousAt f x)
-    (h0 : f x = 0) (h1 : deriv f x = 0) (h2 : deriv (deriv f) x < 0) :
-    ∃ δ > 0, ∀ y, 0 < |y - x| → |y - x| < δ → f y < 0 := by
-  have hmax := isStrictLocalMax_of_deriv_deriv_neg h2 h1 hc
-  simp only [IsStrictLocalMax, eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hmax
-  obtain ⟨δ, hδ, hball⟩ := hmax
-  refine ⟨δ, hδ, fun y hy0 hyδ => ?_⟩
-  have hne : y ≠ x := fun h => by simp [h] at hy0
-  have := hball (by rwa [Real.dist_eq]) (by simpa using hne)
-  rwa [h0] at this
-
 /-- **Continuously stable strategy of the two-host community.** Let `m₀, m₁ > 0`, let `b` be twice
 continuously differentiable near `x₁₁` and `x₁₂`, `α` near `x₂` and `β` near `x₁₁ - x₂` and
 `x₁₂ - x₂`, with `β(x₁₁ - x₂) ≠ β(x₁₂ - x₂)`, and let `(x₁₁, x₁₂, x₂)` be a singular strategy of the
@@ -475,12 +457,15 @@ theorem twoHost_continuouslyStable (hb₁ : ContDiffAt ℝ 2 P.b x₁₁)
     (hasDerivAt_twoHostPathogenFitness (hα.differentiableAt (by simp))
       (by simpa using hβ₁.differentiableAt (by simp))
       (by simpa using hβ₂.differentiableAt (by simp))).continuousAt
-  obtain ⟨δ₁, hδ₁, k₁⟩ := neg_near_of_deriv_deriv_neg c₁ (twoHostHostFitness_self₁ hβ) hg₁₁
-    (by rw [deriv_deriv_twoHostHostFitness hb₁ hβ₁]; exact h₁)
-  obtain ⟨δ₂, hδ₂, k₂⟩ := neg_near_of_deriv_deriv_neg c₂ (twoHostHostFitness_self₂ hβ) hg₁₂
-    (by rw [deriv_deriv_twoHostHostFitness hb₂ hβ₂]; exact h₂)
-  obtain ⟨δ₃, hδ₃, k₃⟩ := neg_near_of_deriv_deriv_neg c₃ (twoHostPathogenFitness_self hβ) hg₂
-    (by rw [deriv_deriv_twoHostPathogenFitness hα hβ₁ hβ₂]; exact h₃)
+  obtain ⟨δ₁, hδ₁, k₁⟩ := exists_radius_neg_of_deriv_deriv_neg
+    (f := fun y => P.twoHostHostFitness y x₁₁ x₁₂ x₂) (twoHostHostFitness_self₁ hβ) hg₁₁
+    (by rw [deriv_deriv_twoHostHostFitness hb₁ hβ₁]; exact h₁) c₁
+  obtain ⟨δ₂, hδ₂, k₂⟩ := exists_radius_neg_of_deriv_deriv_neg
+    (f := fun y => P.twoHostHostFitness y x₁₁ x₁₂ x₂) (twoHostHostFitness_self₂ hβ) hg₁₂
+    (by rw [deriv_deriv_twoHostHostFitness hb₂ hβ₂]; exact h₂) c₂
+  obtain ⟨δ₃, hδ₃, k₃⟩ := exists_radius_neg_of_deriv_deriv_neg
+    (f := fun y => P.twoHostPathogenFitness y x₁₁ x₁₂ x₂) (twoHostPathogenFitness_self hβ) hg₂
+    (by rw [deriv_deriv_twoHostPathogenFitness hα hβ₁ hβ₂]; exact h₃) c₃
   refine ⟨min δ₁ (min δ₂ δ₃), lt_min hδ₁ (lt_min hδ₂ hδ₃),
     fun y h0 h => k₁ y h0 (h.trans_le (min_le_left _ _)),
     fun y h0 h => k₂ y h0 (h.trans_le ((min_le_right _ _).trans (min_le_left _ _))),

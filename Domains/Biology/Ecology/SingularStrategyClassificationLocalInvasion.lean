@@ -12,6 +12,8 @@ public import Domains.Biology.Ecology.SingularStrategyClassificationBranchingPoi
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Topology.NhdsWithin
 import MathlibExt.Analysis.Calculus.StrictSecondDerivativeTest
@@ -31,12 +33,20 @@ residents when `s_xx(x*, x*) > 0`.
 * `uninvadable_of_syy_neg_and_invadable_of_syy_pos`: ESS-stability / local invadability from the
   sign of `s_yy` at `(x*, x*)`.
 * `invades_nearby_residents`: local invasion of nearby residents from `s_xx > 0` at `(x*, x*)`.
+* `mul_neg_of_fitnessGradient_ne_zero`: away from singular strategies, for `s` differentiable at
+  `(x, x)` and vanishing on the diagonal near `x`, `s(x, y)` and `s(y, x)` have opposite signs for
+  `y ≠ x` near `x`.
+* `exists_radius_neg_of_deriv_deriv_neg`: a function vanishing with its derivative at `x*` and
+  with negative second derivative there is negative near `x*`.
 
 ## References
 
 * S. A. H. Geritz, É. Kisdi, G. Meszéna and J. A. J. Metz, *Evolutionarily singular strategies and
   the adaptive growth and branching of the evolutionary tree*, Evolutionary Ecology **12** (1998),
   35–57, eqs. (5) and (9) and Table 1. https://doi.org/10.1023/a:1006554906681
+* Y. Yang, C. Ma and J. Zu, *Coevolutionary dynamics of host-pathogen interaction with
+  density-dependent mortality*, J. Math. Biol. 85 (2022), article 15, Appendix B.
+  https://doi.org/10.1007/s00285-022-01782-8
 -/
 
 @[expose] public section
@@ -45,7 +55,7 @@ namespace Domains.Biology.Ecology.SingularStrategyClassification
 
 open Filter Topology
 open WantedExt.Biology.Ecology.SingularStrategyClassificationWanted
-  (IsSingular sxx syy)
+  (IsSingular fitnessGradient sxx syy)
 
 private lemma exists_radius_pos_of_deriv_deriv_pos {f : ℝ → ℝ} {xs : ℝ}
     (hf0 : f xs = 0) (hf1 : deriv f xs = 0) (hf2 : 0 < deriv (deriv f) xs)
@@ -59,7 +69,14 @@ private lemma exists_radius_pos_of_deriv_deriv_pos {f : ℝ → ℝ} {xs : ℝ}
   have hlt := hmin (by rwa [Real.dist_eq]) (by simpa using hne)
   simpa [hf0] using hlt
 
-private lemma exists_radius_neg_of_deriv_deriv_neg {f : ℝ → ℝ} {xs : ℝ}
+/-- **Negativity near a zero with vanishing first and negative second derivative.** Let
+`f : ℝ → ℝ` be continuous at `x*`, with `f(x*) = 0`, `f'(x*) = 0` and `f''(x*) < 0` (a derivative
+that does not exist is read as `0`). Then there is `δ > 0` such that `f(z) < 0` for every `z` with
+`0 < |z - x*| < δ`.
+
+Source: derived here from the strict second-derivative test
+`isStrictLocalMax_of_deriv_deriv_neg`. -/
+public lemma exists_radius_neg_of_deriv_deriv_neg {f : ℝ → ℝ} {xs : ℝ}
     (hf0 : f xs = 0) (hf1 : deriv f xs = 0) (hf2 : deriv (deriv f) xs < 0)
     (hc : ContinuousAt f xs) :
     ∃ δ > 0, ∀ z, 0 < |z - xs| → |z - xs| < δ → f z < 0 := by
@@ -130,5 +147,58 @@ public theorem invades_nearby_residents {s : ℝ → ℝ → ℝ} {xs : ℝ}
     ((h.contDiff.comp (contDiff_id.prodMk contDiff_const)).differentiable
       (by simp)).continuous.continuousAt
   exact exists_radius_pos_of_deriv_deriv_pos (h.diag xs) (deriv_resident_eq_zero h) hxx hc
+
+/-- **A nearby mutant that invades cannot be invaded back.** Let `s : ℝ → ℝ → ℝ` be an invasion
+fitness, `s(x, y)` the per-capita growth rate of a rare mutant `y` in a resident population `x`,
+that is differentiable at `(x, x)`, vanishes on the diagonal near `x` (`s(t, t) = 0` for `t` near
+`x`) and has a nonzero selection gradient `∂s/∂y(x, x) ≠ 0`. Then there is `δ > 0` such that
+`s(x, y) s(y, x) < 0` whenever `0 < |y - x| < δ`: a nearby mutant that invades the resident cannot
+be invaded by it.
+
+Source: derived here; Yang, Ma and Zu (2022), Appendix B, eqs. (39)–(40), argue this way for the
+invasion fitnesses of a host–pathogen model. -/
+public theorem mul_neg_of_fitnessGradient_ne_zero {s : ℝ → ℝ → ℝ} {x : ℝ}
+    (hs : DifferentiableAt ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, x))
+    (hdiag : ∀ᶠ t in 𝓝 x, s t t = 0) (hD : fitnessGradient s x ≠ 0) :
+    ∃ δ > 0, ∀ y, 0 < |y - x| → |y - x| < δ → s x y * s y x < 0 := by
+  have hF := hs.hasFDerivAt
+  set L := fderiv ℝ (fun p : ℝ × ℝ => s p.1 p.2) (x, x)
+  have hy : HasDerivAt (fun y => s x y) (L (0, 1)) x :=
+    hF.comp_hasDerivAt (f := fun y : ℝ => (x, y)) x
+      ((hasDerivAt_const x x).prodMk (hasDerivAt_id x))
+  have hr : HasDerivAt (fun t => s t x) (L (1, 0)) x :=
+    hF.comp_hasDerivAt (f := fun t : ℝ => (t, x)) x
+      ((hasDerivAt_id x).prodMk (hasDerivAt_const x x))
+  have hd : HasDerivAt (fun t => s t t) (L (1, 1)) x :=
+    hF.comp_hasDerivAt (f := fun t : ℝ => (t, t)) x ((hasDerivAt_id x).prodMk (hasDerivAt_id x))
+  have hd0 : HasDerivAt (fun t => s t t) 0 x :=
+    (hasDerivAt_const x (0 : ℝ)).congr_of_eventuallyEq (hdiag.mono fun t ht => ht)
+  have h11 : L (1, 1) = 0 := hd.unique hd0
+  have hsplit : L (1, 0) = -L (0, 1) := by
+    have e : ((1 : ℝ), (1 : ℝ)) = (1, 0) + (0, 1) := by ext <;> simp
+    rw [e, map_add] at h11
+    linarith
+  have hD' : L (0, 1) ≠ 0 := by
+    have : fitnessGradient s x = L (0, 1) := hy.deriv
+    rwa [this] at hD
+  have hsx : s x x = 0 := hdiag.self_of_nhds
+  have hneg : L (0, 1) * L (1, 0) < 0 := by
+    rw [hsplit]
+    have := pow_pos (abs_pos.2 hD') 2
+    rw [sq_abs] at this
+    nlinarith
+  have hlim := (hasDerivAt_iff_tendsto_slope.1 hy).mul (hasDerivAt_iff_tendsto_slope.1 hr)
+  have hev := hlim.eventually (gt_mem_nhds hneg)
+  rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
+  obtain ⟨δ, hδ, hδ'⟩ := hev
+  refine ⟨δ, hδ, fun y hy0 hyδ => ?_⟩
+  have hne : y ≠ x := fun h => by simp [h] at hy0
+  have h1 := hδ' (by rwa [Real.dist_eq]) hne
+  simp only [slope_def_field, hsx, sub_zero] at h1
+  have hyx : y - x ≠ 0 := sub_ne_zero.2 hne
+  have e : s x y * s y x = s x y / (y - x) * (s y x / (y - x)) * (y - x) ^ 2 := by
+    field_simp
+  rw [e]
+  exact mul_neg_of_neg_of_pos h1 (by positivity)
 
 end Domains.Biology.Ecology.SingularStrategyClassification

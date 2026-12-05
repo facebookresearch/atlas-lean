@@ -79,7 +79,7 @@ At the mutant-only equilibria the Lyapunov functions are `V = S₁ + g(S*, S₂)
 `V̇ = f̂ I₁ - m₁ (N - N*)²`, where `f̂ < 0` is the invasion fitness of the resident in the
 mutant's community; the resident strain dies out, `N → N*`, `N' → 0`, and a linear identity
 for `N'` gives the rest. A nearby mutant that invades has `f̂ < 0` by
-`Params.mul_neg_of_fitnessGradient_ne_zero`.
+`Domains.Biology.Ecology.SingularStrategyClassification.mul_neg_of_fitnessGradient_ne_zero`.
 
 ## References
 
@@ -1178,6 +1178,8 @@ open Filter Set Real
 open scoped Topology
 
 namespace Domains.Biology.Ecology.HostPathogenCoevolution
+
+open Domains.Biology.Ecology.SingularStrategyClassification (mul_neg_of_fitnessGradient_ne_zero)
 
 namespace Params
 
