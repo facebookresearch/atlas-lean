@@ -44,7 +44,7 @@ example (k : ℕ) : (D true).coeff k 1 = 1 := by
   have ht : (D true).t = 2 := rfl
   have hψ : ∀ x, (D true).ψ x = 1 := one_apply_zmod_one
   have hφ : ∀ x, (D true).φ x = 1 := one_apply_zmod_one
-  simp [EisData.coeff, eisCoeff, he, ht, hψ, hφ]
+  simp [EisData.coeff, EisensteinSeries.sigmaChar, he, ht, hψ, hφ]
 
 -- In weight `2`, the eigenvalue at the good prime `3` is `ψ(3) + φ(3) · 3 = 4`.
 example : (D false).eigenvalue 2 3 = 4 := by
