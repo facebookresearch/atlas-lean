@@ -15,4 +15,4 @@ fibre $F$ and its linear transition maps vary in the operator-norm topology.
 
 ## Sources
 
-- [Pinned native definition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/VectorBundle/Basic.lean#L375), `VectorBundle`, with the surrounding signature guards at lines367–369.
+- [Mathlib's definition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/VectorBundle/Basic.lean#L375), `VectorBundle`, with the surrounding signature guards at lines 367–369.

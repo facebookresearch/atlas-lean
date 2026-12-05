@@ -17,3 +17,9 @@ The statements below develop model structures and fibrations.
 - [Inner-anodyne pushout products in simplicial sets](inner-anodyne-pushout-product.md)
 
 - [The linear simplex spine is inner anodyne](linear-spine-inner-anodyne.md)
+
+## Definitions
+
+- [The simplicial standard simplex](simplicial-standard-simplex.md)
+- [The simplicial horn](simplicial-horn.md)
+- [Inner anodyne extensions of simplicial sets](inner-anodyne-extension.md)
