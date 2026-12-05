@@ -23,7 +23,8 @@ of the formulas for `q > 4 / 9` there; at `q = 1 / 4`, `q = 9 / 20` and `q = 49 
 involve `√2`, `√5` or nothing. The probabilities of two equilibria at `q = 1 / 4` and `q = 1 / 3`,
 the vanishing of `p₁^PD` at `q = 9 / 20`, `p₁^SD = -p₃^SD` at `q = 1 / 4`, the bound
 `p₃^PD ≤ q / (2 (1 - q))`, the counts and roots without mutation for a Snow-Drift and a Prisoner's
-Dilemma game, and a Stag Hunt game with the three equilibria `0`, `1 / 2` and `4 / 5` at
+Dilemma game, the exception `T = 1`, `S = 0` without mutation, where every `x ∈ [0, 1]` is an
+equilibrium, and a Stag Hunt game with the three equilibria `0`, `1 / 2` and `4 / 5` at
 `q = 1 / 10`, whose payoff point lies in `D`.
 -/
 
@@ -204,12 +205,26 @@ example : probEquilibria .snowDrift (1 / 4) 1 = -probEquilibria .snowDrift (1 / 
   rw [hOne .snowDrift (1 / 4) (by norm_num), (hTwo (1 / 4) (by norm_num) (by norm_num)).1]
   ring
 
--- For `q > 0`, `x = 0` is an equilibrium and there are one, two or three.
+-- `x = 0` is an equilibrium, and for `q = 1 / 4` there are one, two or three.
 example : (0 : ℝ) ∈ equilibria (3 / 2) (-1 / 2) (1 / 4) ∧
     (numEquilibria (3 / 2) (-1 / 2) (1 / 4) = 1 ∨ numEquilibria (3 / 2) (-1 / 2) (1 / 4) = 2 ∨
       numEquilibria (3 / 2) (-1 / 2) (1 / 4) = 3) := by
   obtain ⟨hZero, hMem, -⟩ := probEquilibria_randomSocialDilemma
-  exact ⟨hZero _ _ _, hMem _ _ _ (by norm_num)⟩
+  exact ⟨hZero _ _ _, hMem _ _ _ (by norm_num) (Or.inl (by norm_num))⟩
+
+-- The exception: without mutation, `T = 1` and `S = 0` make every `x ∈ [0, 1]` an equilibrium,
+-- so the set is infinite and `numEquilibria 1 0 0 = 0` (`Set.ncard` of an infinite set).
+example : equilibria 1 0 0 = Icc 0 1 := by
+  ext x
+  simp only [mem_equilibria_iff]
+  exact ⟨fun h => h.1, fun h => ⟨h, by ring⟩⟩
+
+example : numEquilibria 1 0 0 = 0 := by
+  have h : equilibria 1 0 0 = Icc 0 1 := by
+    ext x
+    simp only [mem_equilibria_iff]
+    exact ⟨fun h => h.1, fun h => ⟨h, by ring⟩⟩
+  rw [numEquilibria, h, (Set.Icc_infinite zero_lt_one).ncard]
 
 -- A Stag Hunt game with three equilibria: at `q = 1 / 10`, `T = 1 / 2` and `S = -1 / 2` give
 -- `c = -2 / 5`, `X = -1 / 2` and `X² + 4 q c = 9 / 100`, and the quadratic factor is

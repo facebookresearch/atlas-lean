@@ -1901,6 +1901,39 @@ private theorem zero_mem_equilibria (T S q : ℝ) : (0 : ℝ) ∈ equilibria T S
   rw [mem_equilibria_iff]
   exact ⟨⟨le_rfl, zero_le_one⟩, by ring⟩
 
+-- Without mutation and unless `T = 1` and `S = 0` (where `ẋ = 0`), the equilibria lie in
+-- `{0, 1, S / (T + S - 1)}`, so there are one, two or three.
+private theorem numEquilibria_zero_mem {T S : ℝ} (h : T ≠ 1 ∨ S ≠ 0) :
+    numEquilibria T S 0 = 1 ∨ numEquilibria T S 0 = 2 ∨ numEquilibria T S 0 = 3 := by
+  have hsub : equilibria T S 0 ⊆ {0, 1, S / (T + S - 1)} := by
+    intro x hx
+    rw [mem_equilibria_zero_iff] at hx
+    obtain ⟨-, hx⟩ := hx
+    simp only [mem_insert_iff, mem_singleton_iff]
+    rcases mul_eq_zero.mp hx with h1 | h2
+    · rcases mul_eq_zero.mp h1 with h0 | h1
+      · exact Or.inl h0
+      · exact Or.inr (Or.inl (by linarith))
+    · right; right
+      by_cases hd : T + S - 1 = 0
+      · exfalso
+        rw [hd, zero_mul, zero_sub, neg_eq_zero] at h2
+        rcases h with hT | hS
+        · exact hT (by linarith)
+        · exact hS h2
+      · rw [eq_div_iff hd]
+        linear_combination h2
+  have hfin : (equilibria T S 0).Finite := (Set.toFinite _).subset hsub
+  have hle : numEquilibria T S 0 ≤ 3 := by
+    refine (Set.ncard_le_ncard hsub (Set.toFinite _)).trans ?_
+    refine (Set.ncard_insert_le _ _).trans ?_
+    have := Set.ncard_insert_le (1 : ℝ) {S / (T + S - 1)}
+    rw [Set.ncard_singleton] at this
+    omega
+  have hpos : 0 < numEquilibria T S 0 :=
+    (Set.ncard_pos hfin).mpr ⟨0, zero_mem_equilibria T S 0⟩
+  omega
+
 private theorem volume_payoffRectangle (G : SocialDilemma) : volume (payoffRectangle G) = 1 := by
   cases G <;> simp only [payoffRectangle] <;>
     rw [Measure.volume_eq_prod, Measure.prod_prod] <;> simp only [Real.volume_Icc] <;> norm_num
@@ -1995,7 +2028,8 @@ equilibria when $(T, S)$ is uniform on the rectangle of the game $G$: $[1, 2] \t
 the Prisoner's Dilemma (PD), $[0, 1] \times [-1, 0]$ for the Stag Hunt (SH), $[1, 2] \times [0, 1]$
 for the Snow-Drift game (SD) and $[0, 1] \times [0, 1]$ for the Harmony game (H). Then:
 
-1. $x = 0$ is always an equilibrium, and for $q > 0$ there are $1$, $2$ or $3$ equilibria.
+1. $x = 0$ is always an equilibrium, and for $q \ge 0$ there are $1$, $2$ or $3$ equilibria unless
+   $q = 0$, $T = 1$ and $S = 0$ (where $\dot x = 0$ for every $x$).
 2. For $0 < q \le 1/2$: $p_2^{SD} = p_2^{H} = 1$, $p_2^{SH} = \frac{q}{2(1-q)}$, and
    $p_2^{PD} = \frac{3q}{2(1-q)}$ for $q \le 1/3$, $p_2^{PD} = 3 - \frac{1}{2q(1-q)}$ for
    $q \ge 1/3$.
@@ -2030,7 +2064,7 @@ dilemma evolutionary games with mutation", *Eur. Phys. J. B* 94 (2021), 171; arX
 Propositions 2.2 and 2.4 and Lemma 2.5 (item 4), and Box 1 (item 5). -/
 theorem probEquilibria_randomSocialDilemma :
     (∀ T S q : ℝ, 0 ∈ equilibria T S q) ∧
-    (∀ T S q : ℝ, 0 < q →
+    (∀ T S q : ℝ, 0 ≤ q → (q ≠ 0 ∨ T ≠ 1 ∨ S ≠ 0) →
       numEquilibria T S q = 1 ∨ numEquilibria T S q = 2 ∨ numEquilibria T S q = 3) ∧
     (∀ q : ℝ, 0 < q → q ≤ 1 / 2 →
       probEquilibria .snowDrift q 2 = 1 ∧ probEquilibria .harmony q 2 = 1 ∧
@@ -2078,7 +2112,7 @@ theorem probEquilibria_randomSocialDilemma :
         probEquilibria .prisonersDilemma q 3 ≤ q / (2 * (1 - q)))) ∧
     ∀ (G : SocialDilemma) (q : ℝ), 0 < q →
       probEquilibria G q 1 = 1 - probEquilibria G q 2 - probEquilibria G q 3 := by
-  refine ⟨zero_mem_equilibria, fun T S q hq => numEquilibria_mem hq T S,
+  refine ⟨zero_mem_equilibria, fun T S q hq h => ?_,
     fun q hq hq1 => ⟨probTwo_snowdrift hq hq1, probTwo_harmony hq hq1,
       probTwo_stagHunt hq hq1, fun h => probTwo_prisonersDilemma_of_le hq h,
       fun h => probTwo_prisonersDilemma_of_ge h hq1⟩,
@@ -2088,6 +2122,9 @@ theorem probEquilibria_randomSocialDilemma :
     fun x => by rw [replicatorMutatorField_zero]; ring,
     fun q hq hq1 => probThree_eq hq hq1,
     fun G q hq => probOn_one_eq hq (volume_payoffRectangle G)⟩
+  · rcases hq.lt_or_eq with hq | rfl
+    · exact numEquilibria_mem hq T S
+    · exact numEquilibria_zero_mem (h.resolve_left fun h' => h' rfl)
   · simp only [SocialDilemma.Ordering] at h
     rcases h with ⟨h1, -, h3, h4⟩ | ⟨h1, h2, -, h4⟩
     · exact Or.inl ⟨h1, h3, h4⟩
