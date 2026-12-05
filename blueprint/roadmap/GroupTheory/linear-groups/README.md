@@ -12,6 +12,7 @@ Groups of matrices over fields and rings: SL2, PGL2 and SU(2) and their conjugac
 - [Linearity of one-relator groups](linearity-of-one-relator-groups/README.md)
 - [Linearity of Sapir's group](linearity-of-sapir-s-group/README.md)
 - [Orthogonal and unitary groups](orthogonal-and-unitary-groups/README.md)
+- [Stabilized general linear groups and matrix commutators](stabilized-general-linear-groups-and-matrix-comm/README.md)
 - [Stable groups of linear automorphisms](stable-groups-of-linear-automorphisms/README.md)
 - [The special unitary group SU(2)](the-special-unitary-group-su-2/README.md)
 - [Exponent of the general linear group over a prime field](general-linear-group-exponent-eq-lcm-eq.md)

@@ -179,7 +179,8 @@ products `(1 - α T)(1 - β T)`, `α, β ∈ s`, stay distinct modulo `r`, and t
 `1 - a_p T + e_p T²` (for `p ∤ Nℓ` with a Frobenius element) is such a product. Then there is a
 representation `ρ̃ : Gal(ℚ̄/ℚ) → GL₂(𝒪̂_v)` over the completion of `𝒪_K` at `v`, with open
 kernel, unramified outside `Nℓ`, with `det (1 - ρ̃(σ) T) = 1 - a_p T + e_p T²` at the arithmetic
-Frobenius elements at the primes `p ∤ Nℓ`, and reducing to `ρ̄`.
+Frobenius elements at the primes `p ∤ Nℓ`, and reducing to `ρ̄`: for every `g`, the entrywise image
+of `ρ̃(g)` in the residue field, identified with `𝔽_ℓ` by `residueEquivOfKer`, is `ρ̄(g)`.
 
 A step of Deligne–Serre's §8.6, in the proof of the page *Galois representation of a weight-one
 cuspidal eigenform*.
@@ -213,7 +214,10 @@ theorem exists_lift_adicCompletionIntegers (hLift : FiniteGroupRepLift) {K : Typ
         ∀ 𝔭 : Ideal (integralClosure ℤ (AlgebraicClosure ℚ)), 𝔭.IsMaximal →
           𝔭.under ℤ = Ideal.span {(p : ℤ)} → ∀ σ : GQ, IsArithFrobAt ℤ σ 𝔭 →
             (ρ σ : Matrix (Fin 2) (Fin 2) (v.adicCompletionIntegers K)).charpolyRev =
-              (frobPoly (a p) (e p)).map (algebraMap (𝓞 K) (v.adicCompletionIntegers K))) := by
+              (frobPoly (a p) (e p)).map (algebraMap (𝓞 K) (v.adicCompletionIntegers K))) ∧
+      ∀ g : GQ, (ρ g : Matrix (Fin 2) (Fin 2) (v.adicCompletionIntegers K)).map
+          ((residueEquivOfKer (K := K) v r (ZMod.ringHom_surjective r) hker).toRingHom.comp
+            (IsLocalRing.residue _)) = (ρbar g : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) := by
   classical
   have := v.adicCompletionIntegers_isAdicComplete (K := K)
   let eq := residueEquivOfKer (K := K) v r (ZMod.ringHom_surjective r) hker
@@ -244,7 +248,7 @@ theorem exists_lift_adicCompletionIntegers (hLift : FiniteGroupRepLift) {K : Typ
     rw [MonoidHom.mem_ker, map_pow] at h3
     rw [← Units.val_pow_eq_pow_val, hc, pow_mul, h3, one_pow, Units.val_one]
   refine ⟨ρ, Subgroup.isOpen_mono hker' hopen, fun p hp hpN 𝔭 h𝔭 hp𝔭 σ hσ => ?_,
-    fun p hp hpN 𝔭 h𝔭 hp𝔭 σ hσ => ?_⟩
+    fun p hp hpN 𝔭 h𝔭 hp𝔭 σ hσ => ?_, hρ⟩
   · exact hker' (hunr p hp hpN 𝔭 h𝔭 hp𝔭 σ hσ)
   · refine charpolyRev_eq_map_of_reduction _ red r hred A.factorial_pos hs hY
       (hPY p hp hpN 𝔭 h𝔭 hp𝔭 σ hσ) (hpow σ) ?_
