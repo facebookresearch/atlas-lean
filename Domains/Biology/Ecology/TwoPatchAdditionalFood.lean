@@ -110,8 +110,8 @@ and the quantity `ξ ≥ 0` of the additional food supplied in `Ω₁`, the conv
 the predators' drift out of `Ω₁` and the rate `q₂ ≥ 0` at which they arrive in `Ω₂`, with
 `k_p, k_c > 0`.
 
-The source's version: the same parameters with `α > 0` (food quality `1 / α`), `εᵢ > δᵢ`, and
-drift rates with `q₁ > q₂`.
+The source's version: the same parameters, with food quality `1 / α`, `εᵢ > δᵢ`, and drift rates
+with `q₁ > q₂`.
 
 Source: U. Verma, A. Banerjee and R. D. Parshad, "T(w)o patch or not T(w)o patch: a novel
 biocontrol model", Math. Methods Appl. Sci. 49 (2026), no. 13, 14697–14743, Section 2, model (3).
@@ -168,7 +168,7 @@ vector with components `x₁ (1 - x₁ / k_p) - x₁ y₁ / (1 + x₁ + α ξ)`,
 `ε₂ x₂ / (1 + x₂) · y₂ - δ₂ y₂ + q₂ y₁`, for all real `x₁, y₁, x₂, y₂`, with a quotient by `0`
 read as `0`.
 
-The source's version: the right-hand side of model (3), at densities `x₁, y₁, x₂, y₂ ≥ 0`.
+The source's version: the right-hand side of model (3).
 
 Source: Verma, Banerjee and Parshad, Math. Methods Appl. Sci. 49 (2026), Section 2, model (3). -/
 noncomputable def field (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
