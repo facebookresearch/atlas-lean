@@ -20,15 +20,16 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 Two independent bidders. Bidder `0` has the *capped equal-revenue* value
 `min H (1 / (1 - U))` with `U` uniform on `[0, 1)` and cap `H ≥ 1`: it accepts any price
 `p ∈ [1, H]` with probability exactly `1 / p`, and its law has an atom of mass `1 / H` at
-`H`. Bidder `1` has the deterministic value `1`. Both laws are regular.
+`H`. Bidder `1` has the deterministic value `1`. Both laws are regular. The results assume a cap
+`H ≥ 1` unless stated otherwise: the bound on anonymous prices holds for every `H`, and
+`cappedEqualRevenue_ratio_lt_two` needs only `H > 0`.
 
 * Offering `H` to bidder `0` and then `1` to bidder `1` is a DSIC, individually rational,
   deterministic mechanism with expected revenue `2 - 1 / H`
   (`cappedEqualRevenue_offerRevenue`).
 * Every anonymous price earns at most `1`, and the price `1` earns exactly `1`
   (`cappedEqualRevenue_anonymousRevenue_le`, `cappedEqualRevenue_anonymousRevenue_one`), so the
-  best price earns `1`; this is a bound at every price, not the value at every price (a price
-  above `H` sells nothing).
+  best price earns `1`; this is a bound at every price, not the value at every price.
 * Every anonymous reserve `r ≥ 0` earns at most `1` under the actual laws, and the reserve `1`
   earns exactly `1` (`cappedEqualRevenue_reserveRevenue_le`,
   `cappedEqualRevenue_reserveRevenue_one`), so the best reserve earns `1`; again a bound at every
@@ -37,10 +38,10 @@ Two independent bidders. Bidder `0` has the *capped equal-revenue* value
   the sequential posted-price benchmark is at least `2 - 1 / H`
   (`cappedEqualRevenue_exact_benchmarks`).
 
-So the sequential posted-price benchmark, and any optimum over a class of truthful mechanisms
-containing fixed-order offers, is at least `(2 - 1 / H)` times the best anonymous price or
-anonymous reserve revenue. The exhibited offers' ratio `2 - 1 / H` tends to `2` as `H → ∞` and
-is below `2` for every finite `H` (`cappedEqualRevenue_ratio_tendsto`,
+So the sequential posted-price benchmark is at least `(2 - 1 / H)` times the best anonymous
+price or anonymous reserve revenue; no optimal-auction benchmark is defined or computed here. The
+exhibited offers' ratio `2 - 1 / H` tends to `2` as `H → ∞` and is below `2` for every finite
+`H > 0` (`cappedEqualRevenue_ratio_tendsto`,
 `cappedEqualRevenue_ratio_lt_two`, `exists_cappedEqualRevenue_gt`): this is a statement about
 the exhibited family, not an upper bound on what other mechanisms can earn in a finite market.
 
@@ -135,7 +136,7 @@ theorem cappedEqualRevenueLaw_real_Ici {p : ℝ} (hp1 : 1 ≤ p) (hpH : p ≤ H)
     cappedEqualRevenueLaw_real_Iio_of_mem hp1 hpH]
   ring
 
-/-- The top atom: the value equals the cap with probability `1 / H`. -/
+/-- For a cap `H ≥ 1`, the top atom: the value equals the cap with probability `1 / H`. -/
 theorem cappedEqualRevenueLaw_real_singleton (hH : 1 ≤ H) :
     (cappedEqualRevenueLaw H).real {H} = 1 / H := by
   have hIoi : (cappedEqualRevenueLaw H).real (Ioi H) = 0 := by
@@ -162,8 +163,8 @@ theorem ae_cappedEqualRevenueLaw_mem (hH : 1 ≤ H) :
   exact Eventually.of_forall fun u hu =>
     ⟨one_le_cappedEqualRevenueValue hH hu, min_le_left _ _⟩
 
-/-- The revenue curve of the capped equal-revenue law is `q ↦ min (H q) 1`, concave on all of
-`[0, 1]`. -/
+/-- For a cap `H ≥ 1`, the revenue curve of the capped equal-revenue law is concave on `[0, 1]`.
+-/
 theorem concaveOn_revenueCurve_cappedEqualRevenueLaw (hH : 1 ≤ H) :
     ConcaveOn ℝ (Icc 0 1) (revenueCurve (cappedEqualRevenueLaw H)) := by
   have hH0 : 0 < H := by linarith
@@ -212,7 +213,7 @@ theorem concaveOn_revenueCurve_cappedEqualRevenueLaw (hH : 1 ≤ H) :
   exact ((concaveOn_affine (convex_Icc 0 1) H 0).inf
     (concaveOn_affine (convex_Icc 0 1) 0 1)).congr hcurve
 
-/-- **The capped equal-revenue law is regular.** -/
+/-- **For a cap `H ≥ 1`, the capped equal-revenue law is regular.** -/
 theorem isRegular_cappedEqualRevenueLaw (hH : 1 ≤ H) : IsRegular (cappedEqualRevenueLaw H) :=
   (concaveOn_revenueCurve_cappedEqualRevenueLaw hH).subset Ioc_subset_Icc_self (convex_Ioc 0 1)
 
@@ -239,7 +240,8 @@ theorem isRegular_cappedEqualRevenueLaws {H : ℝ} (hH : 1 ≤ H) (i : Fin 2) :
 /-- Prices of the discriminating offers: `H` to bidder `0`, then `1` to bidder `1`. -/
 noncomputable def cappedEqualRevenueOffers (H : ℝ) : Fin 2 → ℝ := ![H, 1]
 
-/-- **Expected revenue of the discriminating offers is `2 - 1 / H`.** -/
+/-- **For a cap `H ≥ 1`, the discriminating offers earn `2 - 1 / H` in expectation**: offering
+`H` to bidder `0` and then `1` to bidder `1` (`sequentialPostedPrice` in index order). -/
 theorem cappedEqualRevenue_offerRevenue {H : ℝ} (hH : 1 ≤ H) :
     sequentialPostedPriceRevenue (cappedEqualRevenueLaws H) 1 (cappedEqualRevenueOffers H) =
       2 - 1 / H := by
@@ -254,7 +256,8 @@ theorem cappedEqualRevenue_offerRevenue {H : ℝ} (hH : 1 ≤ H) :
   field_simp
   ring
 
-/-- Every anonymous price earns at most `1`. -/
+/-- For every cap `H` and every price `p` (of either sign), the anonymous price `p` earns at most
+`1`. -/
 theorem cappedEqualRevenue_anonymousRevenue_le (H p : ℝ) :
     ∫ b, anonymousReceipt p b ∂Measure.pi (cappedEqualRevenueLaws H) ≤ 1 := by
   rw [expectedAnonymousRevenue_eq]
@@ -274,7 +277,7 @@ theorem cappedEqualRevenue_anonymousRevenue_le (H p : ℝ) :
       rw [this]
     · rw [cappedEqualRevenueLaw_real_Iio_of_lt (not_le.mp hpH)]; simp
 
-/-- The anonymous price `1` earns exactly `1`. -/
+/-- For a cap `H ≥ 1`, the anonymous price `1` earns exactly `1`. -/
 theorem cappedEqualRevenue_anonymousRevenue_one {H : ℝ} (hH : 1 ≤ H) :
     ∫ b, anonymousReceipt 1 b ∂Measure.pi (cappedEqualRevenueLaws H) = 1 := by
   rw [expectedAnonymousRevenue_eq]
@@ -295,7 +298,8 @@ theorem ae_cappedEqualRevenueLaws {H : ℝ} (hH : 1 ≤ H) :
   filter_upwards [h] with b hb
   exact ⟨by simpa using hb 0, by simpa using hb 1⟩
 
-/-- The second-highest value is almost surely at most `1`: bidder `1`'s value is `1`. -/
+/-- For a cap `H ≥ 1`, the second-highest value is almost surely at most `1`: bidder `1`'s value
+is `1`. -/
 theorem cappedEqualRevenue_secondHighestBid_le {H : ℝ} (hH : 1 ≤ H) :
     ∀ᵐ b ∂Measure.pi (cappedEqualRevenueLaws H), secondHighestBid b ≤ 1 := by
   filter_upwards [ae_cappedEqualRevenueLaws hH] with b hb
@@ -303,8 +307,8 @@ theorem cappedEqualRevenue_secondHighestBid_le {H : ℝ} (hH : 1 ≤ H) :
   have : j = 1 := by fin_cases j <;> simp_all
   rw [this, hb.2]
 
-/-- **Every anonymous reserve `r ≥ 0` earns at most `1`**, computed under the actual laws
-(competition between the two bidders is included). -/
+/-- **For a cap `H ≥ 1`, every anonymous reserve `r ≥ 0` earns at most `1`**, computed under the
+actual laws (competition between the two bidders is included). -/
 theorem cappedEqualRevenue_reserveRevenue_le {H : ℝ} (hH : 1 ≤ H) {r : ℝ} (hr0 : 0 ≤ r) :
     ∫ b, reserveReceipt r b ∂Measure.pi (cappedEqualRevenueLaws H) ≤ 1 := by
   have hprice := cappedEqualRevenue_secondHighestBid_le hH
@@ -333,7 +337,7 @@ theorem cappedEqualRevenue_reserveRevenue_le {H : ℝ} (hH : 1 ≤ H) {r : ℝ} 
       rw [this]
     · rw [cappedEqualRevenueLaw_real_Iio_of_lt (not_le.mp hrH)]; simp
 
-/-- **The reserve `1` earns exactly `1`.** -/
+/-- **For a cap `H ≥ 1`, the reserve `1` earns exactly `1`.** -/
 theorem cappedEqualRevenue_reserveRevenue_one {H : ℝ} (hH : 1 ≤ H) :
     ∫ b, reserveReceipt 1 b ∂Measure.pi (cappedEqualRevenueLaws H) = 1 := by
   rw [integral_reserveReceipt_of_secondHighestBid_le _
@@ -345,8 +349,8 @@ theorem cappedEqualRevenue_reserveRevenue_one {H : ℝ} (hH : 1 ≤ H) :
 
 /-! ## The factor and its limit -/
 
-/-- **Cross-multiplied gap.** The discriminating offers earn `2 - 1 / H` times the revenue of
-any anonymous price and of any anonymous reserve. -/
+/-- **Cross-multiplied gap.** For a cap `H ≥ 1`, the discriminating offers earn at least
+`2 - 1 / H` times the revenue of every anonymous price and of every anonymous reserve `r ≥ 0`. -/
 theorem cappedEqualRevenue_gap {H : ℝ} (hH : 1 ≤ H) :
     (∀ p, (2 - 1 / H) * ∫ b, anonymousReceipt p b ∂Measure.pi (cappedEqualRevenueLaws H) ≤
       sequentialPostedPriceRevenue (cappedEqualRevenueLaws H) 1 (cappedEqualRevenueOffers H)) ∧
@@ -366,10 +370,10 @@ theorem cappedEqualRevenue_gap {H : ℝ} (hH : 1 ≤ H) :
           mul_le_mul_of_nonneg_left (cappedEqualRevenue_reserveRevenue_le hH hr) hc
       _ = 2 - 1 / H := mul_one _
 
-/-- **The instance for unit 9.** For every cap `H ≥ 1`, both laws are regular probability laws,
-the discriminating offers are a DSIC, individually rational, deterministic single-item
-mechanism with expected revenue `2 - 1 / H`, and the best anonymous price and the best
-anonymous reserve `r ≥ 0` each earn exactly `1`, attained at the price and the reserve `1`. -/
+/-- **The instance.** For every cap `H ≥ 1`, both laws are regular, the discriminating offers
+(`sequentialPostedPrice` in index order) are DSIC and individually rational with expected
+revenue `2 - 1 / H`, and the best anonymous price (over all prices) and the best anonymous
+reserve `r ≥ 0` each earn exactly `1`, attained at the price and the reserve `1`. -/
 theorem cappedEqualRevenue_instance {H : ℝ} (hH : 1 ≤ H) :
     (∀ i, IsRegular (cappedEqualRevenueLaws H i)) ∧
     (sequentialPostedPrice 1 (cappedEqualRevenueOffers H)).IsDSIC ∧
@@ -387,8 +391,8 @@ theorem cappedEqualRevenue_instance {H : ℝ} (hH : 1 ≤ H) :
     ⟨⟨1, mem_Ici.mpr zero_le_one, cappedEqualRevenue_reserveRevenue_one hH⟩, by
       rintro _ ⟨r, hr, rfl⟩; exact cappedEqualRevenue_reserveRevenue_le hH hr⟩⟩
 
-/-- **The instance in the public benchmarks.** The anonymous pricing benchmark is exactly `1`
-and the sequential posted-price benchmark is at least `2 - 1 / H`. -/
+/-- **The instance in the public benchmarks.** For a cap `H ≥ 1`, the anonymous pricing
+benchmark is exactly `1` and the sequential posted-price benchmark is at least `2 - 1 / H`. -/
 theorem cappedEqualRevenue_benchmarks {H : ℝ} (hH : 1 ≤ H) :
     anonymousPricingBenchmark (cappedEqualRevenueLaws H) = 1 ∧
       ENNReal.ofReal (2 - 1 / H) ≤ sequentialPostedPriceBenchmark (cappedEqualRevenueLaws H) := by
@@ -408,9 +412,9 @@ theorem cappedEqualRevenue_benchmarks {H : ℝ} (hH : 1 ≤ H) :
     exact (ofReal_sequentialPostedPriceRevenue_le_benchmarkAt _ 1 hp).trans
       (sequentialPostedPriceBenchmarkAt_le _ 1)
 
-/-- **The exact benchmarks of the instance.** The anonymous pricing benchmark and the anonymous
-reserve benchmark are both exactly `1`, and the sequential posted-price benchmark is at least
-`2 - 1 / H`. -/
+/-- **The exact benchmarks of the instance.** For a cap `H ≥ 1`, the anonymous pricing benchmark
+and the anonymous reserve benchmark are both exactly `1`, and the sequential posted-price
+benchmark is at least `2 - 1 / H`. -/
 theorem cappedEqualRevenue_exact_benchmarks {H : ℝ} (hH : 1 ≤ H) :
     anonymousPricingBenchmark (cappedEqualRevenueLaws H) = 1 ∧
       anonymousReserveBenchmark (cappedEqualRevenueLaws H) = 1 ∧
@@ -421,7 +425,8 @@ theorem cappedEqualRevenue_exact_benchmarks {H : ℝ} (hH : 1 ≤ H) :
   · rw [← ENNReal.ofReal_one]
     exact anonymousReserveBenchmark_le_ofReal _ hprice fun r hr =>
       cappedEqualRevenue_reserveRevenue_le hH hr
-  · have := ofReal_integral_reserveReceipt_le_benchmark _ hprice (r := 1) zero_le_one
+  · have := ofReal_integral_reserveReceipt_le_benchmark (cappedEqualRevenueLaws H) (r := 1)
+      zero_le_one
     rwa [cappedEqualRevenue_reserveRevenue_one hH, ENNReal.ofReal_one] at this
 
 /-- The exhibited offers' factor `2 - 1 / H` is below `2` for every positive cap (this bounds
@@ -430,14 +435,15 @@ theorem cappedEqualRevenue_ratio_lt_two {H : ℝ} (hH : 0 < H) : 2 - 1 / H < 2 :
   have : 0 < 1 / H := by positivity
   linarith
 
-/-- The factor tends to `2` as the cap grows. -/
+/-- The factor `2 - 1 / H` tends to `2` as `H → ∞`; by `cappedEqualRevenue_ratio_lt_two` no
+positive cap attains `2`. -/
 theorem cappedEqualRevenue_ratio_tendsto :
     Tendsto (fun H : ℝ => 2 - 1 / H) atTop (𝓝 2) := by
   have h : Tendsto (fun H : ℝ => 1 / H) atTop (𝓝 0) := by
     simpa only [one_div] using tendsto_inv_atTop_zero
   simpa using (tendsto_const_nhds (x := (2 : ℝ))).sub h
 
-/-- Every factor below `2` is beaten by some member of the family. -/
+/-- For every `c < 2` some cap `H ≥ 1` has factor `2 - 1 / H` above `c`. -/
 theorem exists_cappedEqualRevenue_gt {c : ℝ} (hc : c < 2) :
     ∃ H, 1 ≤ H ∧ c < 2 - 1 / H := by
   refine ⟨max 1 (2 / (2 - c)), le_max_left _ _, ?_⟩
