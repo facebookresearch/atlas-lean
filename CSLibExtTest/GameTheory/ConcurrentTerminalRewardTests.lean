@@ -66,7 +66,7 @@ example : prefixProbability toSink σ true hit 1 = 0 := by
 example : prefixProbability toSink σ false (fun _ => false) 1 = 0 := by
   simp [prefixProbability, nextProbability_eq]
 
-/-- The empty prefix (time `0`) has mass one exactly at the initial state. -/
+/-- The one-state prefix at time `0` has mass one at the initial state. -/
 example : prefixProbability toSink σ false hit 0 = 1 := by
   simp [prefixProbability, hit]
 

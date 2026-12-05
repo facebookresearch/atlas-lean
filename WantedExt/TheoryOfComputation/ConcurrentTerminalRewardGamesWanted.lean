@@ -24,13 +24,14 @@ namespace Cslib.ConcurrentTerminalRewardGamesWanted
 
 open Cslib.GameTheory.ConcurrentTerminalReward
 
-/-- **Probability semantics of concurrent terminal-reward games.** Let `g` be a terminal-reward
+/-- **Probability semantics of concurrent terminal-reward games.** Let g be a terminal-reward
 game on finite types of states, players and actions, with the discrete sigma algebra on states.
-Then every player has a behavioral strategy, and each strategy profile and initial state determine
-a unique probability measure on runs whose probability of every finite state prefix is the
-`prefixProbability` of independent simultaneous randomization. That measure is concentrated on
-realizable runs, and under it each player's terminal reward is measurable and integrable, so the
-expected payoffs of `strategicGame` are well defined.
+Then every player has a behavioral strategy (every set of available actions is nonempty, so a
+player can play a Dirac distribution on an available action), and each strategy profile and
+initial state determine a unique probability measure on runs whose probability of every finite
+state prefix is the prefix probability of independent simultaneous randomization. That measure
+is concentrated on realizable runs, and under it each player's terminal reward is measurable and
+integrable, so the expected payoffs of the strategic game of expected rewards are well defined.
 
 Source: Patricia Bouyer, Nicolas Markey and Daniel Stan, "Stochastic Equilibria under
 Imprecise Deviations in Terminal-Reward Concurrent Games", EPTCS 226 (2016), 61–75,

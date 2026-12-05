@@ -41,7 +41,9 @@ namespace Cslib.GameTheory.ConcurrentTerminalReward
 open MeasureTheory
 open scoped ENNReal
 
-/-- A concurrent arena, allowing stochastic transitions. -/
+/-- A concurrent arena, allowing stochastic transitions, over arbitrary types of states,
+players and actions. Bouyer, Markey and Stan (Definition 1) take finite sets of states, agents
+and actions. -/
 structure Arena (S I A : Type*) where
   allow : I → S → Set A
   allow_nonempty : ∀ i s, (allow i s).Nonempty
@@ -86,7 +88,10 @@ def TerminalRewardGame.HasRationalRewards {S I A : Type*}
     (g : TerminalRewardGame S I A) : Prop :=
   ∀ i f, ∃ q : ℚ, g.reward i f = (q : ℝ)
 
-/-- The first final state supplies the payoff; nontermination pays zero. -/
+/-- The first final state supplies the payoff; nontermination pays zero. This reward is defined
+on every state sequence. Bouyer, Markey and Stan (Section 2) define terminal rewards on runs only:
+`0` if the run never terminates and the reward of `f` if it visits the final state `f`; final
+states are absorbing, so a run visits at most one. -/
 noncomputable def TerminalRewardGame.runReward {S I A : Type*}
     (g : TerminalRewardGame S I A) (i : I) (r : ℕ → S) : ℝ := by
   classical
