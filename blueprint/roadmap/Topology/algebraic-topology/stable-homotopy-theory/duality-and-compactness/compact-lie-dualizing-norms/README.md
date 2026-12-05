@@ -16,3 +16,7 @@ The spectral local-system, dualizing-object and assembly constructions apply to 
 - [Spectra parametrized by a space](../../spectral-structures-and-cohomology/stable-duality-and-transfer/parametrized-spectra.md)
 - [Pushforward of a parametrized spectrum](../../spectral-structures-and-cohomology/stable-duality-and-transfer/parametrized-spectrum-pushforward.md)
 - [Spanier–Whitehead duality for finite spectra](../spanier-whitehead-duality.md)
+
+## Assembly proof inputs
+
+- [Compact-source assembly proofs](assembly-proof-inputs/README.md)
