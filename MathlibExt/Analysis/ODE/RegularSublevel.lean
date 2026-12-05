@@ -56,7 +56,13 @@ private theorem eventually_neg_on_ray {h : E → ℝ} {L : E →L[ℝ] ℝ} {x u
 
 /-- At a regular zero of a differentiable scalar function, every vector with
 nonpositive derivative belongs to the positive tangent cone of its sublevel.
-Only differentiability at this point and a nonzero derivative are required. -/
+Only differentiability at this point and a nonzero derivative are required.
+
+[Ghorbal–Sogokon–Platzer, §5.3](https://logic.kastel.kit.edu/pub/alginv-bench-long.pdf)
+recall the polynomial rule for `x′ = F(x)`: `g ≥ 0` is invariant if
+`L_F g ≥ 0` and `∇g ≠ 0` wherever `g = 0`. Taking `g = -h` gives the
+sublevel convention. This theorem establishes the pointwise tangent-cone step
+in a real normed space with a single Fréchet derivative. -/
 theorem HasFDerivAt.mem_posTangentConeAt_sublevel {h : E → ℝ} {L : E →L[ℝ] ℝ} {x v : E}
     (hd : HasFDerivAt h L x) (hx : h x = 0) (hL : L ≠ 0) (hv : L v ≤ 0) :
     v ∈ posTangentConeAt {y | h y ≤ 0} x := by
@@ -88,7 +94,14 @@ differentiable and let the vector field `f` be locally Lipschitz. Suppose
 `fderiv ℝ h x` is nonzero and `fderiv ℝ h x (f x) ≤ 0` at every zero of `h`.
 A supplied solution with `HasDerivWithinAt u (f (u t)) (Icc a b) t` throughout
 `Icc a b`, initially satisfying `h (u a) ≤ 0`, stays in `{x | h x ≤ 0}`
-on that closed interval. -/
+on that closed interval.
+
+The polynomial rule recalled by
+[Ghorbal–Sogokon–Platzer, §5.3](https://logic.kastel.kit.edu/pub/alginv-bench-long.pdf)
+preserves `g ≥ 0` along `x′ = F(x)` when `L_F g ≥ 0` and `∇g ≠ 0`
+wherever `g = 0`. Taking `g = -h` gives the sublevel convention. The result
+here permits arbitrary differentiable scalar functions and locally Lipschitz
+vector fields in finite dimensions. -/
 theorem Nagumo.mapsTo_sublevel_of_fderiv_nonpos [FiniteDimensional ℝ E]
     {f : E → E} (hf : LocallyLipschitz f) {h : E → ℝ} (hh : Differentiable ℝ h)
     (hreg : ∀ x, h x = 0 → fderiv ℝ h x ≠ 0)
