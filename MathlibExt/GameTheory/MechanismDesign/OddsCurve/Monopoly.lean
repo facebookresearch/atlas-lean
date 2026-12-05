@@ -46,7 +46,10 @@ open RevenueCurveLaw
 
 variable {r : ℝ → ℝ}
 
-/-- Expected revenue of the price `p` against the value law of `r`. -/
+/-- The product `p * sellQuantile r p`. For a curve `r` that is continuous and concave on `[0, 1]`
+with `0 ≤ r 0`, `sellQuantile r p = (valueLaw r).real (Ici p)`, so `revenue r p` equals the
+expected posted-price revenue `p * Pr[value ≥ p]` against `valueLaw r`. Without concavity,
+`p * sellQuantile r p` can differ from `p * (valueLaw r).real (Ici p)` (see the tests). -/
 noncomputable def revenue (r : ℝ → ℝ) (p : ℝ) : ℝ := p * sellQuantile r p
 
 lemma curve_nonneg_of_concave (hr : ConcaveOn ℝ (Icc 0 1) r) (h0 : 0 ≤ r 0) (h1 : 0 ≤ r 1)
@@ -57,13 +60,15 @@ lemma curve_nonneg_of_concave (hr : ConcaveOn ℝ (Icc 0 1) r) (h0 : 0 ≤ r 0) 
   simp only [smul_eq_mul, mul_zero, zero_add, mul_one] at this
   nlinarith [hx.1, hx.2]
 
-/-- `p S(p) ≤ r(S(p))`. -/
+/-- For a curve `r` continuous on `[0, 1]` with `0 ≤ r 0`, `revenue r p ≤ r (sellQuantile r p)`
+for every real price `p`. -/
 lemma revenue_le (hc : ContinuousOn r (Icc 0 1)) (h0 : 0 ≤ r 0) (p : ℝ) :
     revenue r p ≤ r (sellQuantile r p) := (sellQuantile_mem hc h0 p).2
 
-/-- For any positive quantile `q ∈ (0, 1]` with `r(q) ≥ 0`, posting the price `r(q)/q` earns at
-least `r(q)`: `r(q) ≤ revenue r (r(q)/q)`. Strict inequality can occur (e.g., for the point mass at
-`1`, `q = 1/2` posts `1` and earns `1 > 1/2`), and `q = 0` is excluded. -/
+/-- For `q ∈ (0, 1]` with `r(q) ≥ 0`, let `p = r(q)/q`. Then `r(q) ≤ p * sellQuantile r p`.
+This comparison is with the selling-quantile formula, without a concavity assumption. If `r` is
+continuous and concave on `[0, 1]` with `r(0) ≥ 0`, the product is the expected receipt of price
+`p` against `valueLaw r`. For the point mass at `1` and `q = 1/2`, the inequality is strict. -/
 lemma le_revenue {q : ℝ}
     (hq : q ∈ Ioc (0 : ℝ) 1) (hrq : 0 ≤ r q) : r q ≤ revenue r (r q / q) := by
   have hmem : q ∈ sellSet r (r q / q) := ⟨⟨hq.1.le, hq.2⟩, by rw [div_mul_cancel₀ _ hq.1.ne']⟩
@@ -73,10 +78,14 @@ lemma le_revenue {q : ℝ}
         mul_le_mul_of_nonneg_left hle (div_nonneg hrq hq.1.le)
 
 /-- **Monopoly price characterization.** For a continuous concave revenue curve `r` on `[0, 1]`
-with `r(0) ≥ 0` and `r(1) ≥ 0`, a price `v` maximizes `p ↦ revenue r p` over all real prices `p`
-iff its selling quantile `sellQuantile r v` maximizes `r` on `[0, 1]` and
-`r (sellQuantile r v) = v * sellQuantile r v`. Neither right-hand clause alone suffices, and
-maximizing prices need not be unique. -/
+with `0 ≤ r 0` and `0 ≤ r 1`, a real price `v` maximizes `p ↦ revenue r p` over all real prices `p`
+iff `sellQuantile r v` maximizes `r` on `[0, 1]` and `r (sellQuantile r v) = v * sellQuantile r v`.
+
+Not proved by this theorem itself (verified by concrete examples in the tests): neither right-hand
+clause alone suffices — for `r(q) = q` at `v = 1/2`, `sellQuantile r (1/2) = 1` maximizes `r`
+while `r(1) = 1 ≠ 1/2`; for `r(q) = q * (1 - q)` at `v = 3/4`, `sellQuantile r (3/4) = 1/4`
+satisfies `r(1/4) = 3/16 = (3/4) * (1/4)` while `r(1/2) = 1/4 > 3/16` — and maximizing prices need
+not be unique (`r(q) = min (2 * q) 1` earns `1` at every `v ∈ [1, 2]`). -/
 theorem isMonopoly_iff (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1))
     (h0 : 0 ≤ r 0) (h1 : 0 ≤ r 1) (v : ℝ) :
     (∀ p, revenue r p ≤ revenue r v) ↔
@@ -113,9 +122,12 @@ namespace OddsData
 variable {u : ℝ} {Y : ℝ → ℝ} (h : OddsData u Y)
 include h
 
-/-- **Monopoly price in odds coordinates.** If `v ∈ (0, ū]` maximizes `p/(1 + Y(p))` over
-`(0, ū)` (with a left limit `Y(ū)` when `v = ū`), then `q̄ = 1/(1 + Y(v))` maximizes the curve,
-`r(q̄) = v q̄`, and `q̄ ∈ [0, 1]`. -/
+/-- **Monopoly price in odds coordinates.** Under `OddsData u Y` (`0 < u`, `Y` nonnegative,
+nondecreasing and convex on `(0, u)`, with `Y(p) → 0` as `p → 0⁺`), suppose `0 < v ≤ u`,
+`p / (1 + Y p) ≤ v / (1 + Y v)` for every `0 < p < u`, and `Y` tends to `Y u` from the left
+if `v = u`. Then
+`1 / (1 + Y v) ∈ Icc 0 1`, `1 / (1 + Y v)` maximizes `curveOfOdds u Y` on `[0, 1]`, and
+`curveOfOdds u Y (1 / (1 + Y v)) = v * (1 / (1 + Y v))`. -/
 theorem curve_max_of_odds {v : ℝ} (hv : v ∈ Ioc 0 u)
     (hmax : ∀ p ∈ Ioo 0 u, p / (1 + Y p) ≤ v / (1 + Y v))
     (hlim : v = u → Tendsto Y (𝓝[<] u) (𝓝 (Y u))) :
