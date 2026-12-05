@@ -1,7 +1,7 @@
-# Greens R
+# $\mathcal{H}$-class of an element
 
-Green's R-relation on a semigroup `S`: `s` and `t` are R-related when
-each is a right multiple of the other over `S¹` (here `WithOne S`).
+The H-class of `e` in a semigroup `S`: the set of elements H-related
+to `e`.
 
 ## Sources
 

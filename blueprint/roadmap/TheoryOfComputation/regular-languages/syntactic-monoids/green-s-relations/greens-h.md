@@ -1,4 +1,4 @@
-# Greens H
+# Green's relation $\mathcal{H}$
 
 Green's H-relation on a semigroup `S`: `s` and `t` are H-related when
 they are both R-related and L-related.

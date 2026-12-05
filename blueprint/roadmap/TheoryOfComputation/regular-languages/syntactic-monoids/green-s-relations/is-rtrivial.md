@@ -1,6 +1,6 @@
-# Is LTrivial
+# $\mathcal{R}$-trivial semigroup
 
-A semigroup is L-trivial when Green's L-relation is the identity relation.
+A semigroup is R-trivial when Green's R-relation is the identity relation.
 
 ## Sources
 

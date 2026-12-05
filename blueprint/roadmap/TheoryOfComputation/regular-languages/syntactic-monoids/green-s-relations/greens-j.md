@@ -1,4 +1,4 @@
-# Greens J
+# Green's relation $\mathcal{J}$
 
 Green's J-relation on a semigroup `S`: `s` and `t` are J-related when
 each is a two-sided multiple of the other over `S¹` (here `WithOne S`).
