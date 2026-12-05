@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Batteries.Data.List.Basic
+public import Mathlib.Combinatorics.Digraph.Basic
+public import Mathlib.Data.Set.Card
+
+/-!
 # DIRECTED ELIMINATION ORDERING: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DirectedEliminationOrderingWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,13 +29,6 @@ D. J. Rose and R. E. Tarjan, "Algorithmic aspects of vertex elimination on
 directed graphs", SIAM Journal on Applied Mathematics 34 (1978), 176-197,
 doi:10.1137/0134014.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Batteries.Data.List.Basic
-public import Mathlib.Combinatorics.Digraph.Basic
-public import Mathlib.Data.Set.Card
 
 @[expose] public section
 

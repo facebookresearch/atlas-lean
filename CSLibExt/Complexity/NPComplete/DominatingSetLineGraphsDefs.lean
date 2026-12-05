@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.LineGraph
+public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
+
+/-!
 # DOMINATING SET for line graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DominatingSetLineGraphsWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -18,12 +29,6 @@ edition), Journal of Algorithms 6 (1985), 434-451, doi:10.1016/0196-6774(85)9001
 "Edge (or Line)", column "DomSet": "N [GJ]"); M. Yannakakis and F. Gavril, "Edge dominating sets
 in graphs", SIAM Journal on Applied Mathematics 38 (1980), 364-372, doi:10.1137/0138030.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.LineGraph
-public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 
 @[expose] public section
 

@@ -37,12 +37,13 @@ are joined by an edge of `G`?
 This is the restriction of `WantedExt.Complexity.NPComplete.MaximumInducedMatchingWanted` to
 bipartite graphs, the class for which Stockmeyer and Vazirani and Cameron prove NP-completeness
 (that module's docstring records Cameron's bipartite result). The instance type, the parent
-well-formedness condition and the question are that module's
+well-formedness condition and the question are those of
+`CSLibExt.Complexity.NPComplete.MaximumInducedMatchingDefs`
 (`MaximumInducedMatching.MaximumInducedMatchingInstance`, `MaximumInducedMatching.WellFormed`,
-`MaximumInducedMatching.MaximumInducedMatchingFeasible`); the restriction is added to
-`WellFormed`: the graph of the edge list (`Cslib.Complexity.Karp.edgeGraph`) is bipartite in the
-sense of Mathlib's `SimpleGraph.IsBipartite` (2-colorability), and `K` is positive, as in the
-source's instance (the parent's well-formedness does not require it).
+`MaximumInducedMatching.MaximumInducedMatchingFeasible`); the restriction is added to `WellFormed`:
+the graph of the edge list (`Cslib.Complexity.Karp.edgeGraph`) is bipartite in the sense of
+Mathlib's `SimpleGraph.IsBipartite` (2-colorability), and `K` is positive, as in the source's
+instance (the parent's well-formedness does not require it).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

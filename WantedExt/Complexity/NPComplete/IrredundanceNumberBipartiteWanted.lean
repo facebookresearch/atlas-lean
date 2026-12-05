@@ -48,11 +48,11 @@ none of its members is redundant (`IsIrredundant`), and a maximal irredundant se
 DOMINATING SET ([GT2]), since the irredundance number is at most the domination number.
 
 The instance (vertex count `n`, simple edge list, `K`), the graph and the simple-edge-list
-conditions are those of `GraphColoringWanted`, reused unchanged; bipartiteness is Mathlib's
-`SimpleGraph.IsBipartite` (a proper 2-coloring), as in `ConnectedDominatingSetBipartiteWanted`.
-An isolated vertex is never redundant and does not change whether other vertices are, so it
-belongs to every maximal irredundant set; a certificate lists only the members that lie on
-edges, and the binary vertex count does not make the problem succinct.
+conditions are those of `CSLibExt.Complexity.NPComplete.GraphColoringDefs`, reused unchanged;
+bipartiteness is Mathlib's `SimpleGraph.IsBipartite` (a proper 2-coloring), as in
+`ConnectedDominatingSetBipartiteWanted`. An isolated vertex is never redundant and does not change
+whether other vertices are, so it belongs to every maximal irredundant set; a certificate lists only
+the members that lie on edges, and the binary vertex count does not make the problem succinct.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

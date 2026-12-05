@@ -6,18 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# CONNECTED VERTEX COVER on planar graphs of maximum degree 4: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
-NP-Completeness*, W. H. Freeman (1979), problem [GT1] VERTEX COVER, p. 190, comment:
-"Variation in which the subgraph induced by V' is required to be connected is also
-NP-complete, even for planar graphs with no vertex degree exceeding 4 [Garey and Johnson,
-1977a]";
-M. R. Garey and D. S. Johnson, "The rectilinear Steiner tree problem is NP-complete", SIAM
-Journal on Applied Mathematics 32(4) (1977), 826-834, doi:10.1137/0132071.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -28,6 +16,23 @@ public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Combinatorics.SimpleGraph.VertexCover
+
+/-!
+# CONNECTED VERTEX COVER on planar graphs of maximum degree 4: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ConnectedVertexCoverPlanarMaxDegreeFourWanted` use, moved here
+unchanged so that their proofs can import them.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
+NP-Completeness*, W. H. Freeman (1979), problem [GT1] VERTEX COVER, p. 190, comment:
+"Variation in which the subgraph induced by V' is required to be connected is also
+NP-complete, even for planar graphs with no vertex degree exceeding 4 [Garey and Johnson,
+1977a]";
+M. R. Garey and D. S. Johnson, "The rectilinear Steiner tree problem is NP-complete", SIAM
+Journal on Applied Mathematics 32(4) (1977), 826-834, doi:10.1137/0132071.
+-/
 
 @[expose] public section
 

@@ -39,15 +39,14 @@ out-degree exceeding 3, and a positive integer `K ≤ |V|`.
 QUESTION: is there a subset `V' ⊆ V` with `|V'| ≤ K` such that `V'` contains at least one vertex
 from every directed cycle in `G`?
 
-The instance type, the digraph conditions (`SimpleArcs`: no loops or multiple arcs; opposite
-arcs allowed), the degree bound (`DegreeAtMost`) and the question
-(`FeedbackVertexSetDirectedFeasible`, whose directed cycles are MathlibExt's
-`SimpleGraph.IsDirectedCycle`) are those of `FeedbackVertexSetDirectedDegreeTwoWanted`,
-reused unchanged; this module bounds the degrees by 3 instead of 2 and adds planarity. A
-digraph is planar when its underlying undirected graph is, so planarity is the shared
-MathlibExt predicate `SimpleGraph.IsPlanar` applied to `Cslib.Complexity.Karp.edgeGraph n A`,
-the simple graph joining `u` and `v` when either arc is present, as in
-`PlanarDegreeTwoDirectedHamiltonianCircuitWanted`.
+The instance type, the digraph conditions (`SimpleArcs`: no loops or multiple arcs; opposite arcs
+allowed), the degree bound (`DegreeAtMost`) and the question (`FeedbackVertexSetDirectedFeasible`,
+whose directed cycles are MathlibExt's `SimpleGraph.IsDirectedCycle`) are those of
+`CSLibExt.Complexity.NPComplete.FeedbackVertexSetDirectedDegreeTwoDefs`, reused unchanged; this
+module bounds the degrees by 3 instead of 2 and adds planarity. A digraph is planar when its
+underlying undirected graph is, so planarity is the shared MathlibExt predicate
+`SimpleGraph.IsPlanar` applied to `Cslib.Complexity.Karp.edgeGraph n A`, the simple graph joining
+`u` and `v` when either arc is present, as in `PlanarDegreeTwoDirectedHamiltonianCircuitWanted`.
 
 Bai, Cao and Xiao prove NP-completeness already for planar digraphs with in- and out-degree
 at most 2, which are among the instances here.

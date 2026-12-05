@@ -6,16 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# INDUCED MATCHING ON BIPARTITE GRAPHS: definitions
-
-Source:
-K. Cameron, "Induced matchings", Discrete Applied Mathematics 24 (1989), 97-102,
-doi:10.1016/0166-218X(92)90275-F;
-L. J. Stockmeyer and V. V. Vazirani, "NP-completeness of some generalizations of the maximum
-matching problem", Information Processing Letters 15 (1982), 14-19,
-doi:10.1016/0020-0190(82)90077-1.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -24,6 +14,21 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.MaximumInducedMatchingDefs
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+
+/-!
+# INDUCED MATCHING ON BIPARTITE GRAPHS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumInducedMatchingBipartiteWanted` use, moved here unchanged so
+that their proofs can import them.
+
+Source:
+K. Cameron, "Induced matchings", Discrete Applied Mathematics 24 (1989), 97-102,
+doi:10.1016/0166-218X(92)90275-F;
+L. J. Stockmeyer and V. V. Vazirani, "NP-completeness of some generalizations of the maximum
+matching problem", Information Processing Letters 15 (1982), 14-19,
+doi:10.1016/0020-0190(82)90077-1.
+-/
 
 @[expose] public section
 

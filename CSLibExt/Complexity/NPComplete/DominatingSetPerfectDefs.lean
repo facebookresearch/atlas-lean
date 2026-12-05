@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.PerfectGraph
+public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
+
+/-!
 # DOMINATING SET for perfect graphs: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.DominatingSetPerfectWanted`
+use, moved here unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,12 +30,6 @@ C. M. H. de Figueiredo, A. A. de Melo, D. Sasaki and A. Silva, "Revising Johnson
 21st century", Discrete Applied Mathematics 323 (2022), 184-200,
 doi:10.1016/j.dam.2021.05.021, Table 1.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.PerfectGraph
-public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 
 @[expose] public section
 

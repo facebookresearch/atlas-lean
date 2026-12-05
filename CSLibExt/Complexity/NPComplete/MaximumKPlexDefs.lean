@@ -6,19 +6,23 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MAXIMUM K-PLEX: definitions
-
-Source:
-B. Balasundaram, S. Butenko and I. V. Hicks, "Clique relaxations in social network analysis: the
-maximum k-plex problem", Operations Research 59(1) (2011), 133-142, doi:10.1287/opre.1100.0851.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# MAXIMUM K-PLEX: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MaximumKPlexWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+B. Balasundaram, S. Butenko and I. V. Hicks, "Clique relaxations in social network analysis: the
+maximum k-plex problem", Operations Research 59(1) (2011), 133-142, doi:10.1287/opre.1100.0851.
+-/
 
 @[expose] public section
 

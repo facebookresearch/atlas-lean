@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetDirectedDegreeTwoDefs
+
+/-!
 # FEEDBACK VERTEX SET in tournaments: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.FeedbackVertexSetTournamentsWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,11 +29,6 @@ recorded in M. Mnich, V. Vassilevska Williams and L. A. Végh, "A 7/3-approximat
 vertex sets in tournaments", arXiv:1511.01137 (2015), Section 1 ("The Feedback Vertex Set problem
 remains NP-complete and APX-hard in tournaments").
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetDirectedDegreeTwoDefs
 
 @[expose] public section
 

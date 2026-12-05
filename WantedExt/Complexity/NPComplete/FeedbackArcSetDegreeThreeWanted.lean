@@ -40,7 +40,7 @@ QUESTION: is there a subset `A' ⊆ A` with `|A'| ≤ K` such that `A'` contains
 from every directed cycle in `G`?
 
 The instance and the question are those of FEEDBACK ARC SET
-(`WantedExt.Complexity.NPComplete.FeedbackArcSetWanted`: a directed graph on `Fin n` given by a
+(`CSLibExt.Complexity.NPComplete.FeedbackArcSetDefs`: a directed graph on `Fin n` given by a
 list of distinct arcs without loops, and the bound `K`; the question asks for a vertex ordering
 with at most `K` backward arcs, which is the same as `K` arcs meeting every directed cycle,
 since the backward arcs of an ordering meet every directed cycle and a digraph without directed

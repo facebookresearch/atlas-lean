@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# IDENTIFYING CODE: definitions
-
-Source:
-I. Charon, O. Hudry and A. Lobstein, "Minimizing the size of an identifying or locating-dominating
-code in a graph is NP-hard", Theoretical Computer Science 290 (2003), 2109-2120,
-doi:10.1016/S0304-3975(02)00536-4, Theorem 2.1 (with `r = 1`).
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -21,6 +13,18 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+
+/-!
+# IDENTIFYING CODE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.IdentifyingCodeWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+I. Charon, O. Hudry and A. Lobstein, "Minimizing the size of an identifying or locating-dominating
+code in a graph is NP-hard", Theoretical Computer Science 290 (2003), 2109-2120,
+doi:10.1016/S0304-3975(02)00536-4, Theorem 2.1 (with `r = 1`).
+-/
 
 @[expose] public section
 

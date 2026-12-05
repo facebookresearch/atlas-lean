@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Combinatorics.SimpleGraph.Dichromatic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # FEEDBACK VERTEX SET (digraphs with in- and out-degree at most 2): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.FeedbackVertexSetDirectedDegreeTwoWanted` use, moved here unchanged
+so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,11 +27,6 @@ pp. 191-192 (comment: "Remains NP-complete for digraphs having no in- or out-deg
 T. Bai, Y. Cao and M. Xiao, "Feedback set problems on bounded-degree (planar) graphs",
 arXiv:2605.11407 (2026), Corollary 3.
 -/
-module
-
-public import MathlibExt.Combinatorics.SimpleGraph.Dichromatic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

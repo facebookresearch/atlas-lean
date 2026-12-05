@@ -42,10 +42,10 @@ QUESTION: is there a dominating set of size `K` or less for `G`, i.e., a subset 
 
 The instance, its graph, the simple-edge-list well-formedness and the question are those of
 `CSLibExt.Complexity.NPComplete.DominatingSetDefs` ([GT2]). The instance class is that of
-`WantedExt.Complexity.NPComplete.DominatingSetPlanarMaxDegreeThreeWanted` (`0 < K ≤ |V|`,
-planarity as the repository's `SimpleGraph.IsPlanar`, every degree at most `3`), reused
-unchanged, plus Mathlib's `SimpleGraph.IsRegularOfDegree 3`: every vertex has degree exactly
-`3`. The degree bound of the reused class is then implied.
+`CSLibExt.Complexity.NPComplete.DominatingSetPlanarMaxDegreeThreeDefs` (`0 < K ≤ |V|`, planarity as
+the repository's `SimpleGraph.IsPlanar`, every degree at most `3`), reused unchanged, plus Mathlib's
+`SimpleGraph.IsRegularOfDegree 3`: every vertex has degree exactly `3`. The degree bound of the
+reused class is then implied.
 
 Membership in NP: the certificate is `V'`; degrees are checked directly and planarity in linear
 time (Hopcroft and Tarjan, J. ACM 21 (1974), 549-568). Hardness: Johnson records the result,

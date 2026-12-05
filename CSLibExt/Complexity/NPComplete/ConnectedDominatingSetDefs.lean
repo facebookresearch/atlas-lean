@@ -6,18 +6,23 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# CONNECTED DOMINATING SET: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), CONNECTED DOMINATING SET.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
+
+/-!
+# CONNECTED DOMINATING SET: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ConnectedDominatingSetWanted` use, moved here unchanged so that
+their proofs can import them.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), CONNECTED DOMINATING SET.
+-/
 
 @[expose] public section
 
@@ -33,7 +38,6 @@ DOMINATING SET, its graph is the simple graph on the vertex set $\{0, \dots, n -
 distinct vertices $i$ and $j$ are adjacent when $(i, j)$ or $(j, i)$ belongs to $E$. -/
 def Graph (i : ConnectedDominatingSetInstance) : SimpleGraph (Fin i.1) :=
   Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
 
 /-- **Well-formed CONNECTED DOMINATING SET instances.** An instance $(n, E, K)$ of CONNECTED
 DOMINATING SET is well formed when the list $E$ has no repeated entries and every pair $(u, v)$

@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MatrixDominationDefs
+
+/-!
 # MATRIX DOMINATION for upper triangular matrices: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MatrixDominationUpperTriangularWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,11 +27,6 @@ M. Yannakakis and F. Gavril, "Edge dominating sets in graphs", SIAM Journal on A
 Mathematics 38 (1980), 364-372, doi:10.1137/0138030 (the reference Garey and Johnson give for
 [MS12]).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MatrixDominationDefs
 
 @[expose] public section
 

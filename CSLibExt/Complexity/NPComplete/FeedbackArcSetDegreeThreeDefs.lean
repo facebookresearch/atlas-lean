@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.FeedbackArcSetDefs
+
+/-!
 # FEEDBACK ARC SET with total degree at most 3: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.FeedbackArcSetDegreeThreeWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,11 +27,6 @@ more than 3, and for edge digraphs [Gavril, 1977a]");
 F. Gavril, "Some NP-complete problems on graphs", Proc. 11th Conference on Information Sciences
 and Systems, Johns Hopkins University, Baltimore, MD (1977), 91-95.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.FeedbackArcSetDefs
 
 @[expose] public section
 

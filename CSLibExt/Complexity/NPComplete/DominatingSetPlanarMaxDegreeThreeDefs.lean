@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
+
+/-!
 # DOMINATING SET on planar graphs of maximum degree 3: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DominatingSetPlanarMaxDegreeThreeWanted` use, moved here unchanged
+so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -19,13 +31,6 @@ perfect graphs", Journal of Graph Theory 20 (1995), 375-395, doi:10.1002/jgt.319
 (NP-completeness on planar bipartite graphs of maximum degree 3 and girth at least 9, a
 subclass, as recorded by ISGCI for class `gc_1226`).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 
 @[expose] public section
 

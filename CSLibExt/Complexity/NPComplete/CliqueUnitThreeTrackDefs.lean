@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import CSLibExt.Computability.Complexity.Defs
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.UnitMultiTrackIntervalRecognitionDefs
+
+/-!
 # CLIQUE on unit 3-track interval graphs: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.CliqueUnitThreeTrackWanted`
+use, moved here unchanged so that their proofs can import them.
 
 Source:
 M. C. Francis, D. Gonçalves and P. Ochem, "The maximum clique problem in multiple interval
@@ -17,14 +29,6 @@ version in WG 2012, Lecture Notes in Computer Science 7551, 57-68; arXiv:1201.00
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [GT19] CLIQUE.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.UnitMultiTrackIntervalRecognitionDefs
 
 @[expose] public section
 

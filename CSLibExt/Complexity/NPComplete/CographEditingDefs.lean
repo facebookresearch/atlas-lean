@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# COGRAPH EDITING: definitions
-
-Source:
-Y. Liu, J. Wang, J. Guo and J. Chen, "Complexity and parameterized algorithms for Cograph
-Editing", Theoretical Computer Science 461 (2012), 45-54, doi:10.1016/j.tcs.2011.11.040.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -22,6 +15,17 @@ public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Data.Set.Card
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# COGRAPH EDITING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.CographEditingWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+Y. Liu, J. Wang, J. Guo and J. Chen, "Complexity and parameterized algorithms for Cograph
+Editing", Theoretical Computer Science 461 (2012), 45-54, doi:10.1016/j.tcs.2011.11.040.
+-/
 
 @[expose] public section
 

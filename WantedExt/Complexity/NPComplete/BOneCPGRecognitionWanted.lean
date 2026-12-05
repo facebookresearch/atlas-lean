@@ -47,22 +47,22 @@ NP-complete for every `k ≥ 1`; membership in NP is witnessed by the endpoints 
 the paths. This module states the case `k = 1` (ISGCI `gc_1338`).
 
 A path with at most one bend is given by its endpoints `a`, `b` and its corner `c`, as the grid
-paths of `CliqueBOneVPGWanted` (`BendPath`, with grid points `pathPoints`, those of the legs
-`a`-`c` and `c`-`b`); here, as in the CPG model, it is a genuine path from `a` to `b`: the first
-leg is horizontal and the second vertical, or the other way round (a leg may have length `0`, so
-straight paths are included), and `a ≠ b`, so the path has at least one grid edge. Being
-perpendicular, the two legs meet only at `c`, and a bend at `c` exists exactly when both legs have
-positive length. Interiorly disjoint paths have no common interior point (so paths of distinct
-vertices, each with at least one grid edge, are distinct, as the correspondence requires). As in
-`PartitionIntoCliquesBZeroCPGWanted`, interior points are tested on the grid refined by a factor
-of `2` (`double`): the points of the refined grid on the doubled path, other than the doubled
+paths of `CSLibExt.Complexity.NPComplete.CliqueBOneVPGDefs` (`BendPath`, with grid points
+`pathPoints`, those of the legs `a`-`c` and `c`-`b`); here, as in the CPG model, it is a genuine
+path from `a` to `b`: the first leg is horizontal and the second vertical, or the other way round (a
+leg may have length `0`, so straight paths are included), and `a ≠ b`, so the path has at least one
+grid edge. Being perpendicular, the two legs meet only at `c`, and a bend at `c` exists exactly when
+both legs have positive length. Interiorly disjoint paths have no common interior point (so paths of
+distinct vertices, each with at least one grid edge, are distinct, as the correspondence requires).
+As in `PartitionIntoCliquesBZeroCPGWanted`, interior points are tested on the grid refined by a
+factor of `2` (`double`): the points of the refined grid on the doubled path, other than the doubled
 endpoints. Two such paths have a common interior point in the plane exactly when they have one on
-the refined grid: an isolated common point is the crossing of a horizontal and a vertical leg, at
-a grid point, and a common piece of positive length contains the midpoint of a grid edge, which
-is no endpoint. Two such paths have a common point exactly when they have a common grid point
-(corners and endpoints lie on the grid). Every finite representation can be moved to the grid
-`ℕ × ℕ` by replacing coordinates by their ranks, so the class does not depend on these choices.
-The paths are not part of the input.
+the refined grid: an isolated common point is the crossing of a horizontal and a vertical leg, at a
+grid point, and a common piece of positive length contains the midpoint of a grid edge, which is no
+endpoint. Two such paths have a common point exactly when they have a common grid point (corners and
+endpoints lie on the grid). Every finite representation can be moved to the grid `ℕ × ℕ` by
+replacing coordinates by their ranks, so the class does not depend on these choices. The paths are
+not part of the input.
 
 The graph is simple and given by an edge list on `Fin n`. Isolated vertices do not change the
 answer (a short segment away from all other paths), so the binary vertex count does not make the

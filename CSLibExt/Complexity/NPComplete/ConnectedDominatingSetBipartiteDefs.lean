@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import CSLibExt.Complexity.NPComplete.ConnectedDominatingSetDefs
+
+/-!
 # CONNECTED DOMINATING SET on bipartite graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ConnectedDominatingSetBipartiteWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 H. Müller and A. Brandstädt, "The NP-completeness of Steiner tree and dominating set for chordal
@@ -22,12 +33,6 @@ Clemson University (1983) (the bipartite case; the report was not available);
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), CONNECTED DOMINATING SET.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import CSLibExt.Complexity.NPComplete.ConnectedDominatingSetDefs
 
 @[expose] public section
 

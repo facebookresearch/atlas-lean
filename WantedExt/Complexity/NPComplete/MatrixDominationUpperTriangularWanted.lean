@@ -41,9 +41,10 @@ subset `C ⊆ {1, ..., n} × {1, ..., n}` with `|C| ≤ K` such that `M i j = 1`
 
 This is the restriction of MATRIX DOMINATION
 (`WantedExt.Complexity.NPComplete.MatrixDominationWanted`) to upper triangular matrices: the
-instance, `WellFormed`, `Entry` and `MatrixDominationFeasible` are reused unchanged, and the
-restriction `UpperTriangular` (every non-zero entry `(r, c)` has `r ≤ c`) is added to the
-instance class. Rows and columns are indexed from `0`.
+instance, `WellFormed`, `Entry` and `MatrixDominationFeasible` of
+`CSLibExt.Complexity.NPComplete.MatrixDominationDefs` are reused unchanged, and the restriction
+`UpperTriangular` (every non-zero entry `(r, c)` has `r ≤ c`) is added to the instance class. Rows
+and columns are indexed from `0`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

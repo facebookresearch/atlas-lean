@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MATCHING WITH CONFLICT PAIRS: definitions
-
-Source:
-A. Darmann, U. Pferschy, J. Schauer and G. J. Woeginger, "Paths, trees and matchings under
-disjunctive constraints", Discrete Applied Mathematics 159 (2011), 1726-1735,
-doi:10.1016/j.dam.2010.12.016.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -22,6 +14,19 @@ public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Matching
 public import Mathlib.Data.Set.Card
+
+/-!
+# MATCHING WITH CONFLICT PAIRS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MatchingWithConflictPairsWanted` use, moved here unchanged so that
+their proofs can import them.
+
+Source:
+A. Darmann, U. Pferschy, J. Schauer and G. J. Woeginger, "Paths, trees and matchings under
+disjunctive constraints", Discrete Applied Mathematics 159 (2011), 1726-1735,
+doi:10.1016/j.dam.2010.12.016.
+-/
 
 @[expose] public section
 

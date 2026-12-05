@@ -6,18 +6,23 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# k-PATH-FREE DOMINATING SET (directed): definitions
-
-Source:
-R. Bar-Yehuda and U. Vishkin, "Complexity of finding k-path-free dominating sets in graphs",
-Information Processing Letters 14 (1982), 228-232, doi:10.1016/0020-0190(82)90021-7.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.KernelDefs
+
+/-!
+# k-PATH-FREE DOMINATING SET (directed): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.KPathFreeDominatingSetWanted` use, moved here unchanged so that
+their proofs can import them.
+
+Source:
+R. Bar-Yehuda and U. Vishkin, "Complexity of finding k-path-free dominating sets in graphs",
+Information Processing Letters 14 (1982), 228-232, doi:10.1016/0020-0190(82)90021-7.
+-/
 
 @[expose] public section
 

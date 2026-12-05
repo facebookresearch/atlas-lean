@@ -6,17 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# INDEPENDENT SET on cubic Hamiltonian planar graphs: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
-Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT20] INDEPENDENT SET, the problem
-restricted here;
-H. Fleischner, G. Sabidussi and V. I. Sarvanov, "Maximum independent sets in 3- and 4-regular
-Hamiltonian graphs", Discrete Mathematics 310(20) (2010), 2742-2749,
-doi:10.1016/j.disc.2010.05.028.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -27,6 +16,22 @@ public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# INDEPENDENT SET on cubic Hamiltonian planar graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.IndependentSetCubicHamiltonianPlanarWanted` use, moved here
+unchanged so that their proofs can import them.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT20] INDEPENDENT SET, the problem
+restricted here;
+H. Fleischner, G. Sabidussi and V. I. Sarvanov, "Maximum independent sets in 3- and 4-regular
+Hamiltonian graphs", Discrete Mathematics 310(20) (2010), 2742-2749,
+doi:10.1016/j.disc.2010.05.028.
+-/
 
 @[expose] public section
 

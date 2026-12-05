@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Order.Defs.Unbundled
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MINIMUM COMPLETE RESEARCH PROGRAM: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumCompleteResearchProgramWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 4 (1983), 189-203,
@@ -17,12 +28,6 @@ B. J. Lageweg, E. L. Lawler, J. K. Lenstra and A. H. G. Rinnooy Kan, "Computer-a
 classification of combinatorial problems", Comm. ACM 25 (1982), 817-822,
 doi:10.1145/358690.363066.
 -/
-module
-
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Order.Defs.Unbundled
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

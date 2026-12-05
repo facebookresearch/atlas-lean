@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# EFFICIENT EDGE DOMINATION: definitions
-
-Source:
-D. L. Grinstead, P. J. Slater, N. A. Sherwani and N. D. Holmes, "Efficient edge domination
-problems in graphs", Information Processing Letters 48 (1993), 221-228,
-doi:10.1016/0020-0190(93)90084-M.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Karp.Color
@@ -21,6 +13,19 @@ public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.LineGraph
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# EFFICIENT EDGE DOMINATION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.EfficientEdgeDominationWanted` use, moved here unchanged so that
+their proofs can import them.
+
+Source:
+D. L. Grinstead, P. J. Slater, N. A. Sherwani and N. D. Holmes, "Efficient edge domination
+problems in graphs", Information Processing Letters 48 (1993), 221-228,
+doi:10.1016/0020-0190(93)90084-M.
+-/
 
 @[expose] public section
 

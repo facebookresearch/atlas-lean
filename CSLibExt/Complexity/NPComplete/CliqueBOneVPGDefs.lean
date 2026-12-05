@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+
+/-!
 # CLIQUE on B₁-VPG graphs: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.CliqueBOneVPGWanted` use,
+moved here unchanged so that their proofs can import them.
 
 Source:
 M. Middendorf and F. Pfeiffer, "The max clique problem in classes of string-graphs", Discrete
@@ -21,13 +32,6 @@ intersection graphs of paths on a grid", Journal of Graph Algorithms and Applica
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [GT19] CLIQUE.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Clique
 
 @[expose] public section
 

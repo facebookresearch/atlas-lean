@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# ODD CYCLE TRANSVERSAL: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), ODD CYCLE TRANSVERSAL
-(vertex deletion to a bipartite graph).
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -20,6 +13,17 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+
+/-!
+# ODD CYCLE TRANSVERSAL: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.OddCycleTransversalWanted`
+use, moved here unchanged so that their proofs can import them.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), ODD CYCLE TRANSVERSAL
+(vertex deletion to a bipartite graph).
+-/
 
 @[expose] public section
 
@@ -36,7 +40,6 @@ $\{0, \dots, n-1\}$ in which distinct vertices $i$ and $j$ are adjacent when $(i
 belongs to $es$. -/
 def Graph (i : OddCycleTransversalInstance) : SimpleGraph (Fin i.1) :=
   Cslib.Complexity.Karp.edgeGraph i.1 i.2.1
-
 
 /-- **Well-formed odd cycle transversal instances.** An odd cycle transversal instance
 $(n, es, K)$ is well formed when the list $es$ has no repeated entries and every pair $(u, v)$ in

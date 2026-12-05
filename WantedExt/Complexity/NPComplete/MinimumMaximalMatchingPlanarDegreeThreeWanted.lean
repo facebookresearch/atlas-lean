@@ -33,15 +33,14 @@ namespace MetaMathlibExt.Complexity.NPComplete.MinimumMaximalMatchingPlanarDegre
 INSTANCE: a graph `G = (V, E)` that is planar and has maximum degree at most 3, and a positive
 integer `K ≤ |E|`. QUESTION: is there a maximal matching `E'` with `|E'| ≤ K`?
 
-This is the restriction of `WantedExt.Complexity.NPComplete.MinimumMaximalMatchingWanted` to
-planar graphs of maximum degree at most 3. The instance type, the graph, the parent
-well-formedness condition and the question are that module's
+This is the restriction of `WantedExt.Complexity.NPComplete.MinimumMaximalMatchingWanted` to planar
+graphs of maximum degree at most 3. The instance type, the graph, the parent well-formedness
+condition and the question are those of `CSLibExt.Complexity.NPComplete.MinimumMaximalMatchingDefs`
 (`MinimumMaximalMatching.MinimumMaximalMatchingInstance`, `MinimumMaximalMatching.Graph`,
-`MinimumMaximalMatching.WellFormed`, `MinimumMaximalMatching.MinimumMaximalMatchingFeasible`);
-the restriction is added to `WellFormed`. Planarity is `SimpleGraph.IsPlanar` from
-`MathlibExt.Combinatorics.SimpleGraph.Planarity` (a crossing-free straight-line drawing), which
-for finite simple graphs is planarity by Fáry's theorem; degrees are Mathlib's
-`SimpleGraph.degree`.
+`MinimumMaximalMatching.WellFormed`, `MinimumMaximalMatching.MinimumMaximalMatchingFeasible`); the
+restriction is added to `WellFormed`. Planarity is `SimpleGraph.IsPlanar` from
+`MathlibExt.Combinatorics.SimpleGraph.Planarity` (a crossing-free straight-line drawing), which for
+finite simple graphs is planarity by Fáry's theorem; degrees are Mathlib's `SimpleGraph.degree`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

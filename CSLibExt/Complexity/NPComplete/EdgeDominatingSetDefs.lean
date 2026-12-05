@@ -6,17 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # EDGE DOMINATING SET: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.EdgeDominatingSetWanted`
+use, moved here unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), EDGE DOMINATING SET; M.
 Yannakakis and F. Gavril, "Edge dominating sets in graphs" (1980).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
@@ -27,13 +31,11 @@ $(n, E, K)$ of a natural number $n$ (the vertex count), a finite list $E$ of ord
 natural numbers (the edge list) and a natural number $K$ (the bound). -/
 abbrev EdgeDominatingSetInstance := ℕ × List (ℕ × ℕ) × ℕ
 
-
 /-- **Edge-list adjacency for EDGE DOMINATING SET.** For a list $E$ of ordered pairs of natural
 numbers and natural numbers $u$ and $v$, the Boolean adjacency of $u$ and $v$ in $E$ is true
 exactly when $(u, v)$ or $(v, u)$ occurs in $E$. -/
 def Adj (edges : List (ℕ × ℕ)) (u v : ℕ) : Bool :=
   edges.contains (u, v) || edges.contains (v, u)
-
 
 /-- **Well-formed EDGE DOMINATING SET instances.** An instance with vertex count $n$, edge list
 $E$ and bound $K$ is well formed when $E$ has no repeated entries and every pair $(a, b)$ in $E$

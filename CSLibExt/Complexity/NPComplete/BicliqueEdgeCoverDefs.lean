@@ -6,16 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# BICLIQUE EDGE COVER: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), BICLIQUE COVER.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# BICLIQUE EDGE COVER: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.BicliqueEdgeCoverWanted`
+use, moved here unchanged so that their proofs can import them.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), BICLIQUE COVER.
+-/
 
 @[expose] public section
 

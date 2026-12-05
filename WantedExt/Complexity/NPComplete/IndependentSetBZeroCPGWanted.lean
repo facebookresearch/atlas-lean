@@ -34,11 +34,10 @@ INSTANCE: a `B₀-CPG` graph `G = (V, E)`, and a positive integer `K ≤ |V|`.
 QUESTION: does `G` contain an independent set of size `K` or more, that is, a subset `V' ⊆ V`
 with `|V'| ≥ K` such that no two vertices of `V'` are joined by an edge in `E`?
 
-This is INDEPENDENT SET ([GT20]) restricted to the class `B₀-CPG` (ISGCI `gc_1337`): contact
-graphs of pairwise interiorly disjoint horizontal or vertical segments on a grid, two vertices
-being adjacent exactly when their segments touch. The class is
-`PartitionIntoCliquesBZeroCPG.IsBZeroCPG` from
-`WantedExt.Complexity.NPComplete.PartitionIntoCliquesBZeroCPGWanted` (see that module for the
+This is INDEPENDENT SET ([GT20]) restricted to the class `B₀-CPG` (ISGCI `gc_1337`): contact graphs
+of pairwise interiorly disjoint horizontal or vertical segments on a grid, two vertices being
+adjacent exactly when their segments touch. The class is `PartitionIntoCliquesBZeroCPG.IsBZeroCPG`
+from `CSLibExt.Complexity.NPComplete.PartitionIntoCliquesBZeroCPGDefs` (see that module for the
 segment encoding and the test for common interior points); the segment model is not part of the
 input.
 

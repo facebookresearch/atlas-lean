@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# DOMINATING SET on (C_4, C_5, C_6, C_7, C_8, H, X_85, triangle)-free ∩ K_1,4-free graphs: definitions
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Copy
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
+
+/-!
+# DOMINATING SET on (C_4, ..., C_8, H, X_85, triangle)-free ∩ K_1,4-free graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.DominatingSetGirthNineHX85K14FreeWanted` use, moved here unchanged
+so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -21,14 +34,6 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, class `gc_529
 (Zverovich and Zverovich 2006); small graphs `H` and `X_85` as defined at
 https://www.graphclasses.org/smallgraphs.html.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 
 @[expose] public section
 

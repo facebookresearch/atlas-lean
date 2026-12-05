@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import CSLibExt.Complexity.NPComplete.MultipleChoiceMatchingDefs
+
+/-!
 # MULTIPLE CHOICE MATCHING (bipartite, classes of at most 2 edges, K = |V|/2): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MultipleChoiceMatchingBipartiteWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -21,12 +32,6 @@ A. Itai and M. Rodeh, "Some matching problems", Automata, Languages and Programm
 1977), Lecture Notes in Computer Science 52, Springer (1977), 258-268,
 doi:10.1007/3-540-08342-1_20.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
-public import CSLibExt.Complexity.NPComplete.MultipleChoiceMatchingDefs
 
 @[expose] public section
 
