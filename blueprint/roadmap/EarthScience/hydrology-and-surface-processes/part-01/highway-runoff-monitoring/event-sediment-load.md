@@ -2,7 +2,7 @@
 
 A runoff event carries sediment through an outlet. Its load is a mass, not a concentration: an interval of dilute but high flow can carry more sediment than a short, concentrated pulse.
 
-**Definition.** Fix one outlet, one suspended-sediment concentration measure and a bounded event interval $[a,b]$, with $a<b$. Use Lebesgue time measure restricted to $[a,b]$; endpoint values do not alter the integrals. Let discharge $Q(t)$ in m³/s and concentration $C(t)$ in kg/m³ be finite, measurable and nonnegative, with $Q$ and $CQ$ integrable. The **event sediment load** in kilograms is
+**Definition.** Fix one outlet, one suspended-sediment concentration measure and a bounded event interval $[a,b]$, with $a<b$. Use Lebesgue time measure restricted to $[a,b]$. Let discharge $Q(t)$ in m³/s and concentration $C(t)$ in kg/m³ be finite, measurable and nonnegative, with $Q$ and $CQ$ integrable. The **event sediment load** in kilograms is
 
 $$
 M=\int_a^b C(t)Q(t)\,dt.
@@ -10,7 +10,7 @@ $$
 
 ## Accounting over subintervals
 
-**Remark.** Take $n\ge1$ and a strictly increasing sequence $a=t_0<\dots<t_n=b$. For $0\le i<n$ use $I_i=(t_i,t_{i+1}]$; these intervals cover the event except for the null endpoint $a$. Let $V_i$ be the integral of discharge over $I_i$. On each interval with $V_i>0$, let $c_i$ be the interval sediment mass divided by $V_i$. Then $M=\sum_{i:V_i>0} c_i V_i$: write the integrand as the finite sum of its interval restrictions extended by zero and apply integral additivity, and a zero-volume interval carries no mass since its nonnegative discharge vanishes almost everywhere. No concentration reading is needed for a dry interval. If the whole period is dry, its load is zero.
+**Remark.** The two endpoints have Lebesgue measure zero, so changing finite values of $Q$ or $C$ there cannot change the integrals of $Q$ or $CQ$. Take $n\ge1$ and a strictly increasing sequence $a=t_0<\dots<t_n=b$. For $0\le i<n$ use $I_i=(t_i,t_{i+1}]$; these intervals cover the event except for the null endpoint $a$. Let $V_i$ be the integral of discharge over $I_i$. On each interval with $V_i>0$, let $c_i$ be the interval sediment mass divided by $V_i$. Then $M=\sum_{i:V_i>0} c_i V_i$: write the integrand as the finite sum of its interval restrictions extended by zero and apply integral additivity, and a zero-volume interval carries no mass since its nonnegative discharge vanishes almost everywhere. No concentration reading is needed for a dry interval. If the whole period is dry, its load is zero.
 
 ## From samples to a mass estimate
 
