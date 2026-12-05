@@ -8,6 +8,8 @@
 
 The block compatibility graph of a set of reads is such a graph. Reads aligned to a reference are gapless: each covers a contiguous run of SNP columns. Two reads **conflict** if they share a SNP column with different alleles; the conflict graph $G_M$ has the reads as vertices and conflicts as edges, and a proper colouring of $G_M$ with the fewest colours assigns reads to the fewest haplotypes. A read is **redundant** if its SNPs are a subset of another read's and the two do not conflict; after masking redundant reads, the **block compatibility graph** $\vec G$ on the remaining reads (of a connected component) has an arc $x \to y$ when $x$ starts before $y$ and $x$, $y$ do not conflict. It is acyclic and transitive.
 
+O'Neil and Emrich state the theorem as Theorem 1 (Methods, "Minimum coloring") for the block compatibility graph $\vec G$ of a conflict component; in this page's notation it reads: "Computing connected components of a maximum weighted matching of $B^\varepsilon$ followed by contraction of nodes representing the same node in $\vec G$ produces a minimum path cover of $\vec G$, while secondarily maximizing the number of paths consisting of a single node."
+
 **Reduction.** In a transitive DAG, chains are paths, so a minimum path cover of $\vec G$ is a minimum clique cover of the (undirected) compatibility graph, i.e. a minimum colouring of the conflict component; by [Dilworth's theorem](../../../../../Combinatorics/partially-ordered-sets/dilworth-s-theorem/dilworth-decomposition.md) its size is the maximum number of pairwise conflicting reads. The proof of the theorem does not use this reduction.
 
 ## Expansion
@@ -16,4 +18,4 @@ In the unweighted "connects-to" bipartite graph, a matching with $k$ edges corre
 
 ## Sources
 
-- S. T. O'Neil, S. J. Emrich, "Haplotype and minimum-chimerism consensus determination using short sequence data", BMC Genomics 13(Suppl 2) (2012) S4, Related work and Methods (redundant reads; determination of block compatibility graphs), Theorem 1 and the minimum-chimerism dynamic program, <https://doi.org/10.1186/1471-2164-13-S2-S4>, PMCID PMC3394418.
+- S. T. O'Neil, S. J. Emrich, "Haplotype and minimum-chimerism consensus determination using short sequence data", BMC Genomics 13(Suppl 2) (2012) S4, Related work and Methods (redundant reads; determination of block compatibility graphs), Theorem 1 (stated there for the block compatibility graph of a conflict component) and the minimum-chimerism dynamic program, <https://doi.org/10.1186/1471-2164-13-S2-S4>, PMCID PMC3394418.
