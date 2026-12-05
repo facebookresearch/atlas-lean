@@ -44,6 +44,10 @@ models such as `Domains.Biology.Biophysics.FitzHughNagumo`, and relates it to
   center, stable or unstable node, and stable or unstable focus (`linearType_eq_*_iff`);
   `isLinearlyStable_iff_linearType` and `isLinearlyUnstable_of_linearType` relate the classes to
   stability.
+* **Special matrices.** For a triangular `M` (`M 0 1 = 0` or `M 1 0 = 0`),
+  `mem_spectrum_of_triangular` gives the eigenvalues as the diagonal entries and
+  `linearType_of_triangular` the type from their signs; for `M 0 1 * M 1 0 ≥ 0` and `M 1 1 < 0`,
+  `linearType_of_mul_offDiag_nonneg` gives the type from the sign of `det M`.
 
 ## References
 
@@ -320,6 +324,60 @@ theorem isLinearlyUnstable_of_linearType
     linearType_eq_unstableFocus_iff] at h
   rcases h with h | ⟨-, h, -⟩ | ⟨-, h, -⟩
   exacts [Or.inr h, Or.inl h, Or.inl h]
+
+/-- **Planar linearization: eigenvalues of a triangular matrix.** For a real `2 × 2` matrix `M`
+with `M 0 1 = 0` or `M 1 0 = 0`, the complex eigenvalues of `M` (the spectrum of its
+complexification) are its diagonal entries: `z ∈ ℂ` is one iff `z = M 0 0` or `z = M 1 1`.
+
+Source: derived here. -/
+theorem mem_spectrum_of_triangular {M : Matrix (Fin 2) (Fin 2) ℝ} (hM : M 0 1 = 0 ∨ M 1 0 = 0)
+    (z : ℂ) : z ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)) ↔ z = (M 0 0 : ℂ) ∨ z = (M 1 1 : ℂ) := by
+  rw [mem_spectrum_iff_isCharRoot, IsCharRoot, Matrix.trace_fin_two, Matrix.det_fin_two]
+  have hprod : M 0 1 * M 1 0 = 0 := by rcases hM with h | h <;> simp [h]
+  have e : z ^ 2 - ((M 0 0 + M 1 1 : ℝ) : ℂ) * z + ((M 0 0 * M 1 1 - M 0 1 * M 1 0 : ℝ) : ℂ) =
+      (z - M 0 0) * (z - M 1 1) := by
+    rw [hprod]; push_cast; ring
+  rw [e, mul_eq_zero, sub_eq_zero, sub_eq_zero]
+
+/-- **Planar linearization: type of a triangular matrix.** For a real `2 × 2` matrix `M` with
+`M 0 1 = 0` or `M 1 0 = 0`, `linearType (tr M) (det M)` is `stableNode` if `M 0 0 < 0` and
+`M 1 1 < 0`, `unstableNode` if `M 0 0 > 0` and `M 1 1 > 0`, `saddle` if `M 0 0 * M 1 1 < 0`, and
+`degenerate` if `M 0 0 * M 1 1 = 0`.
+
+Source: derived here. -/
+theorem linearType_of_triangular {M : Matrix (Fin 2) (Fin 2) ℝ} (hM : M 0 1 = 0 ∨ M 1 0 = 0) :
+    (M 0 0 < 0 → M 1 1 < 0 → linearType M.trace M.det = .stableNode) ∧
+    (0 < M 0 0 → 0 < M 1 1 → linearType M.trace M.det = .unstableNode) ∧
+    (M 0 0 * M 1 1 < 0 → linearType M.trace M.det = .saddle) ∧
+    (M 0 0 * M 1 1 = 0 → linearType M.trace M.det = .degenerate) := by
+  have hprod : M 0 1 * M 1 0 = 0 := by rcases hM with h | h <;> simp [h]
+  have htr : M.trace = M 0 0 + M 1 1 := Matrix.trace_fin_two M
+  have hdet : M.det = M 0 0 * M 1 1 := by rw [Matrix.det_fin_two, hprod, sub_zero]
+  refine ⟨fun h1 h2 => ?_, fun h1 h2 => ?_, fun h => ?_, fun h => ?_⟩
+  · rw [linearType_eq_stableNode_iff, htr, hdet]
+    exact ⟨mul_pos_of_neg_of_neg h1 h2, by linarith, by nlinarith [sq_nonneg (M 0 0 - M 1 1)]⟩
+  · rw [linearType_eq_unstableNode_iff, htr, hdet]
+    exact ⟨mul_pos h1 h2, by linarith, by nlinarith [sq_nonneg (M 0 0 - M 1 1)]⟩
+  · rwa [linearType_eq_saddle_iff, hdet]
+  · rwa [linearType_eq_degenerate_iff, hdet]
+
+/-- **Planar linearization: type from the off-diagonal product.** For a real `2 × 2` matrix `M`
+with `M 0 1 * M 1 0 ≥ 0` and `M 1 1 < 0`, `linearType (tr M) (det M)` is `saddle` if `det M < 0`
+and `stableNode` if `det M > 0`; if `det M = 0`, it is `degenerate` and `tr M < 0`.
+
+Source: derived here. -/
+theorem linearType_of_mul_offDiag_nonneg (M : Matrix (Fin 2) (Fin 2) ℝ)
+    (h01 : 0 ≤ M 0 1 * M 1 0) (h11 : M 1 1 < 0) :
+    (M.det < 0 → linearType M.trace M.det = .saddle) ∧
+    (0 < M.det → linearType M.trace M.det = .stableNode) ∧
+    (M.det = 0 → linearType M.trace M.det = .degenerate ∧ M.trace < 0) := by
+  rw [Matrix.det_fin_two, Matrix.trace_fin_two]
+  refine ⟨fun h => (linearType_eq_saddle_iff).2 h, fun h => ?_, fun h => ?_⟩
+  · have h00 : M 0 0 < 0 := by nlinarith
+    exact (linearType_eq_stableNode_iff).2
+      ⟨h, by linarith, by nlinarith [sq_nonneg (M 0 0 - M 1 1)]⟩
+  · have h00 : M 0 0 ≤ 0 := by nlinarith
+    exact ⟨(linearType_eq_degenerate_iff).2 h, by linarith⟩
 
 end Classification
 

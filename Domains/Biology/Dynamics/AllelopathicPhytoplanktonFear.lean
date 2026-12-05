@@ -19,6 +19,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import MathlibExt.Analysis.ODE.LocalExponentialStability
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.FDeriv.Add
@@ -26,6 +27,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import MathlibExt.Analysis.Calculus.FoldZeros
 import MathlibExt.Analysis.ODE.BarrierDissipation
 import MathlibExt.Analysis.ODE.ThresholdBarrier
 import MathlibExt.Analysis.ODE.LinearizedStability
@@ -127,6 +129,7 @@ open Set Filter
 open scoped Topology
 
 open MathlibExt.Biology.Dynamics.PlanarStability
+open MathlibExt.Analysis.ODE (IsForwardSolution IsLyapunovStable IsLocallyExponentiallyStable)
 
 namespace Domains.Biology.Dynamics.AllelopathicPhytoplanktonFear
 
@@ -168,19 +171,6 @@ Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (202
 (20). -/
 def cubic (a c k m x : ℝ) : ℝ := (1 + k * x) * (1 - x + a * c * x + m * x * (1 - x)) - c
 
-/-- **Allelopathic phytoplankton model with fear: forward solutions.** For all real `a`, `b`, `c`,
-`k`, `m` and `γ : ℝ → Fin 2 → ℝ`, `IsSolution a b c k m γ` says that at every time `t ≥ 0` the curve
-`γ` has two-sided derivative `field a b c k m (γ t)`.
-
-The source's solutions of system (6) are defined for `t ≥ 0`, with `x(0), y(0) > 0` (7).
-`MathlibExt.Analysis.ODE.BarrierDissipation.hasDerivAt_extend` continues a curve with one-sided
-derivatives on `[0, ∞)` linearly to negative times, with two-sided derivatives at every `t ≥ 0`.
-
-Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
-system (6) and (7). -/
-def IsSolution (a b c k m : ℝ) (γ : ℝ → Fin 2 → ℝ) : Prop :=
-  ∀ t, 0 ≤ t → HasDerivAt γ (field a b c k m (γ t)) t
-
 /-- **Allelopathic phytoplankton model with fear: global asymptotic stability on a set.** For all
 real `a`, `b`, `c`, `k`, `m`, every `S ⊆ ℝ²` and `P ∈ ℝ²`, `IsGloballyAsymptoticallyStableOn
 a b c k m S P` says: for every `ε > 0` there is `δ > 0` such that every forward solution with
@@ -193,8 +183,8 @@ Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (202
 Theorem 7. -/
 def IsGloballyAsymptoticallyStableOn (a b c k m : ℝ) (S : Set (Fin 2 → ℝ))
     (P : Fin 2 → ℝ) : Prop :=
-  (∀ ε > 0, ∃ δ > 0, ∀ γ, IsSolution a b c k m γ → ‖γ 0 - P‖ < δ → ∀ t, 0 ≤ t → ‖γ t - P‖ < ε) ∧
-    ∀ γ, IsSolution a b c k m γ → γ 0 ∈ S → Tendsto γ atTop (𝓝 P)
+  IsLyapunovStable (field a b c k m) P ∧
+    ∀ γ, IsForwardSolution (field a b c k m) γ → γ 0 ∈ S → Tendsto γ atTop (𝓝 P)
 
 /-- **Allelopathic phytoplankton model with fear: permanence.** For all real `a`, `b`, `c`, `k`,
 `m`, `IsPermanent a b c k m` says that there are constants `m₀, M₀ > 0` such that every forward
@@ -207,8 +197,9 @@ The source's Definition 2.1 asks for `m₀ ≤ lim inf ≤ lim sup ≤ M₀` for
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
 Definition 2.1. -/
 def IsPermanent (a b c k m : ℝ) : Prop :=
-  ∃ m₀ M₀ : ℝ, 0 < m₀ ∧ 0 < M₀ ∧ ∀ γ, IsSolution a b c k m γ → 0 < γ 0 0 → 0 < γ 0 1 →
-    ∀ ε > 0, ∀ᶠ t in atTop, ∀ i, m₀ - ε ≤ γ t i ∧ γ t i ≤ M₀ + ε
+  ∃ m₀ M₀ : ℝ, 0 < m₀ ∧ 0 < M₀ ∧
+    ∀ γ, IsForwardSolution (field a b c k m) γ → 0 < γ 0 0 → 0 < γ 0 1 →
+      ∀ ε > 0, ∀ᶠ t in atTop, ∀ i, m₀ - ε ≤ γ t i ∧ γ t i ≤ M₀ + ε
 
 /-- **Allelopathic phytoplankton model with fear: the saddle-node value `m_SN`.** For all real `c`,
 `k`, `E`,
@@ -509,34 +500,6 @@ private theorem hasFDerivAt_field (a b c k m x y : ℝ) (hd : 1 + k * x ≠ 0) :
     field_simp
     ring
 
-/-- The complex eigenvalues of a triangular `2 × 2` real matrix are its diagonal entries. -/
-private theorem mem_spectrum_triangular {M : Matrix (Fin 2) (Fin 2) ℝ}
-    (hM : M 0 1 = 0 ∨ M 1 0 = 0) (z : ℂ) :
-    z ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)) ↔ z = (M 0 0 : ℂ) ∨ z = (M 1 1 : ℂ) := by
-  rw [mem_spectrum_iff_isCharRoot, IsCharRoot, Matrix.trace_fin_two, Matrix.det_fin_two]
-  have hprod : M 0 1 * M 1 0 = 0 := by rcases hM with h | h <;> simp [h]
-  have e : z ^ 2 - ((M 0 0 + M 1 1 : ℝ) : ℂ) * z + ((M 0 0 * M 1 1 - M 0 1 * M 1 0 : ℝ) : ℂ) =
-      (z - M 0 0) * (z - M 1 1) := by
-    rw [hprod]; push_cast; ring
-  rw [e, mul_eq_zero, sub_eq_zero, sub_eq_zero]
-
-/-- The trace–determinant type of a triangular `2 × 2` real matrix with diagonal `α`, `δ`. -/
-private theorem linearType_triangular {M : Matrix (Fin 2) (Fin 2) ℝ}
-    (hM : M 0 1 = 0 ∨ M 1 0 = 0) :
-    (M 0 0 < 0 → M 1 1 < 0 → linearType M.trace M.det = .stableNode) ∧
-    (0 < M 0 0 → 0 < M 1 1 → linearType M.trace M.det = .unstableNode) ∧
-    (M 0 0 * M 1 1 < 0 → linearType M.trace M.det = .saddle) := by
-  have hprod : M 0 1 * M 1 0 = 0 := by rcases hM with h | h <;> simp [h]
-  have htr : M.trace = M 0 0 + M 1 1 := Matrix.trace_fin_two M
-  have hdet : M.det = M 0 0 * M 1 1 := by rw [Matrix.det_fin_two, hprod, sub_zero]
-  refine ⟨fun h1 h2 => ?_, fun h1 h2 => ?_, fun h => ?_⟩
-  · rw [linearType_eq_stableNode_iff, htr, hdet]
-    exact ⟨mul_pos_of_neg_of_neg h1 h2, by linarith, by nlinarith [sq_nonneg (M 0 0 - M 1 1)]⟩
-  · rw [linearType_eq_unstableNode_iff, htr, hdet]
-    exact ⟨mul_pos h1 h2, by linarith, by nlinarith [sq_nonneg (M 0 0 - M 1 1)]⟩
-  · rw [linearType_eq_saddle_iff, hdet]
-    exact h
-
 private theorem jacobian_E₀ (a b c k m : ℝ) : jacobian a b c k m 0 0 = !![b, 0; 0, 1] := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [jacobian]
 
@@ -557,12 +520,13 @@ private theorem jacobian_interior (hc : 0 < c) (hk : 0 ≤ k) {x : ℝ} (hx : 0 
           (1 + k * x)) ∧
       (jacobian a b c k m x ((1 - x) / c)).trace = -(b * x) + a * x - 1 / (1 + k * x) ∧
       jacobian a b c k m x ((1 - x) / c) 0 1 * jacobian a b c k m x ((1 - x) / c) 1 0 =
-        b * c * ((1 - x) / c) * ((1 + 2 * k * x) / (1 + k * x) ^ 2 - (1 - x) / c) := by
+        b * c * ((1 - x) / c) * ((1 + 2 * k * x) / (1 + k * x) ^ 2 - (1 - x) / c) ∧
+      jacobian a b c k m x ((1 - x) / c) 1 1 = a * x - 1 / (1 + k * x) := by
   have hden : 0 < 1 + k * x := by positivity
   rw [Matrix.det_fin_two, Matrix.trace_fin_two]
   simp only [jacobian, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one]
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · rw [← sub_eq_zero]
     have e : b * (1 - 2 * x - c * ((1 - x) / c)) *
           (1 / (1 + k * x) - 2 * ((1 - x) / c) - a * x - 2 * m * x * ((1 - x) / c)) -
@@ -590,6 +554,13 @@ private theorem jacobian_interior (hc : 0 < c) (hk : 0 ≤ k) {x : ℝ} (hx : 0 
       field_simp
       ring
     rw [e, hP, mul_zero]
+  · rw [← sub_eq_zero]
+    have e : 1 / (1 + k * x) - 2 * ((1 - x) / c) - a * x - 2 * m * x * ((1 - x) / c) -
+        (a * x - 1 / (1 + k * x)) = -2 / (c * (1 + k * x)) * cubic a c k m x := by
+      unfold cubic
+      field_simp
+      ring
+    rw [e, hP, mul_zero]
 
 end Linearization
 
@@ -599,20 +570,20 @@ section Solutions
 
 variable {a b c k m : ℝ} {γ : ℝ → Fin 2 → ℝ}
 
-private theorem hasDerivAt_x (h : IsSolution a b c k m γ) {t : ℝ} (ht : 0 ≤ t) :
+private theorem hasDerivAt_x (h : IsForwardSolution (field a b c k m) γ) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (fun s => γ s 0) (xDot b c (γ t 0) (γ t 1)) t :=
   hasDerivAt_pi.1 (h t ht) 0
 
-private theorem hasDerivAt_y (h : IsSolution a b c k m γ) {t : ℝ} (ht : 0 ≤ t) :
+private theorem hasDerivAt_y (h : IsForwardSolution (field a b c k m) γ) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (fun s => γ s 1) (yDot a k m (γ t 0) (γ t 1)) t :=
   hasDerivAt_pi.1 (h t ht) 1
 
-private theorem continuousOn_coord (h : IsSolution a b c k m γ) (i : Fin 2) :
+private theorem continuousOn_coord (h : IsForwardSolution (field a b c k m) γ) (i : Fin 2) :
     ContinuousOn (fun s => γ s i) (Ici 0) := fun t ht =>
   (hasDerivAt_pi.1 (h t ht) i).continuousAt.continuousWithinAt
 
 /-- Solutions with `x(0) > 0` keep `x > 0`. -/
-private theorem x_pos (h : IsSolution a b c k m γ) (hx0 : 0 < γ 0 0) :
+private theorem x_pos (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0) :
     ∀ t, 0 ≤ t → 0 < γ t 0 := by
   intro t ht
   refine MathlibExt.Analysis.ODE.BarrierDissipation.pos_of_hasDerivWithinAt_eq_mul
@@ -624,7 +595,7 @@ private theorem x_pos (h : IsSolution a b c k m γ) (hx0 : 0 < γ 0 0) :
     unfold xDot; ring
 
 /-- Solutions with `x(0) > 0` and `y(0) > 0` keep `y > 0`. -/
-private theorem y_pos (hk : 0 ≤ k) (h : IsSolution a b c k m γ) (hx0 : 0 < γ 0 0)
+private theorem y_pos (hk : 0 ≤ k) (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0)
     (hy0 : 0 < γ 0 1) : ∀ t, 0 ≤ t → 0 < γ t 1 := by
   intro t ht
   have hx := x_pos h hx0
@@ -644,8 +615,9 @@ private theorem y_pos (hk : 0 ≤ k) (h : IsSolution a b c k m γ) (hx0 : 0 < γ
     unfold yDot; ring
 
 /-- Solutions with `x(0), y(0) > 0` satisfy `x ≤ max (x 0) 1`. -/
-private theorem x_le_max (hb : 0 < b) (hc : 0 < c) (hk : 0 ≤ k) (h : IsSolution a b c k m γ)
-    (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1) : ∀ t, 0 ≤ t → γ t 0 ≤ max (γ 0 0) 1 := by
+private theorem x_le_max (hb : 0 < b) (hc : 0 < c) (hk : 0 ≤ k)
+    (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1) :
+    ∀ t, 0 ≤ t → γ t 0 ≤ max (γ 0 0) 1 := by
   have hx := x_pos h hx0
   have hy := y_pos hk h hx0 hy0
   refine MathlibExt.Analysis.ODE.ThresholdBarrier.le_of_deriv_le_mul_sub_Ici (L := 0)
@@ -659,8 +631,9 @@ private theorem x_le_max (hb : 0 < b) (hc : 0 < c) (hk : 0 ≤ k) (h : IsSolutio
   linarith
 
 /-- Solutions with `x(0), y(0) > 0` satisfy `y ≤ max (y 0) 1`. -/
-private theorem y_le_max (ha : 0 ≤ a) (hk : 0 ≤ k) (hm : 0 ≤ m) (h : IsSolution a b c k m γ)
-    (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1) : ∀ t, 0 ≤ t → γ t 1 ≤ max (γ 0 1) 1 := by
+private theorem y_le_max (ha : 0 ≤ a) (hk : 0 ≤ k) (hm : 0 ≤ m)
+    (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1) :
+    ∀ t, 0 ≤ t → γ t 1 ≤ max (γ 0 1) 1 := by
   have hx := x_pos h hx0
   have hy := y_pos hk h hx0 hy0
   refine MathlibExt.Analysis.ODE.ThresholdBarrier.le_of_deriv_le_mul_sub_Ici (L := 0)
@@ -677,8 +650,8 @@ private theorem y_le_max (ha : 0 ≤ a) (hk : 0 ≤ k) (hm : 0 ≤ m) (h : IsSol
 
 /-- Eventually `x ≤ 1 + ε` and `y ≤ 1 + ε`. -/
 private theorem eventually_le_one_add (hb : 0 < b) (hc : 0 < c) (ha : 0 ≤ a) (hk : 0 ≤ k)
-    (hm : 0 ≤ m) (h : IsSolution a b c k m γ) (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1) {ε : ℝ}
-    (hε : 0 < ε) : ∀ᶠ t in atTop, γ t 0 ≤ 1 + ε ∧ γ t 1 ≤ 1 + ε := by
+    (hm : 0 ≤ m) (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1)
+    {ε : ℝ} (hε : 0 < ε) : ∀ᶠ t in atTop, γ t 0 ≤ 1 + ε ∧ γ t 1 ≤ 1 + ε := by
   have hx := x_pos h hx0
   have hy := y_pos hk h hx0 hy0
   have hX : ∀ᶠ t in atTop, γ t 0 ≤ 1 + ε := by
@@ -707,8 +680,8 @@ private theorem eventually_le_one_add (hb : 0 < b) (hc : 0 < c) (ha : 0 ≤ a) (
 
 /-- Eventually `x ≥ 1 - c - ε`. -/
 private theorem eventually_x_ge (hb : 0 < b) (hc : 0 < c) (ha : 0 ≤ a) (hk : 0 ≤ k)
-    (hm : 0 ≤ m) (h : IsSolution a b c k m γ) (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1) {ε : ℝ}
-    (hε : 0 < ε) : ∀ᶠ t in atTop, 1 - c - ε ≤ γ t 0 := by
+    (hm : 0 ≤ m) (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1)
+    {ε : ℝ} (hε : 0 < ε) : ∀ᶠ t in atTop, 1 - c - ε ≤ γ t 0 := by
   have hx := x_pos h hx0
   have hy := y_pos hk h hx0 hy0
   rcases le_or_gt (1 - c - ε) 0 with hL | hL
@@ -741,8 +714,8 @@ private theorem eventually_x_ge (hb : 0 < b) (hc : 0 < c) (ha : 0 ≤ a) (hk : 0
 
 /-- Eventually `y ≥ (1 / (1 + k) - a) / (1 + m) - ε`. -/
 private theorem eventually_y_ge (hb : 0 < b) (hc : 0 < c) (ha : 0 ≤ a) (hk : 0 ≤ k)
-    (hm : 0 ≤ m) (h : IsSolution a b c k m γ) (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1) {ε : ℝ}
-    (hε : 0 < ε) : ∀ᶠ t in atTop, (1 / (1 + k) - a) / (1 + m) - ε ≤ γ t 1 := by
+    (hm : 0 ≤ m) (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1)
+    {ε : ℝ} (hε : 0 < ε) : ∀ᶠ t in atTop, (1 / (1 + k) - a) / (1 + m) - ε ≤ γ t 1 := by
   have hx := x_pos h hx0
   have hy := y_pos hk h hx0 hy0
   set L := (1 / (1 + k) - a) / (1 + m) - ε with hLdef
@@ -822,7 +795,7 @@ private theorem contDiffOn_field (a b c k m : ℝ) :
 /-- From every nonnegative initial state a forward solution exists. -/
 private theorem exists_solution (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hk : 0 ≤ k)
     (hm : 0 ≤ m) {z₀ : Fin 2 → ℝ} (hz₀ : 0 ≤ z₀) :
-    ∃ γ, IsSolution a b c k m γ ∧ γ 0 = z₀ := by
+    ∃ γ, IsForwardSolution (field a b c k m) γ ∧ γ 0 = z₀ := by
   set M : ℝ := max 1 (max (z₀ 0) (z₀ 1)) with hM
   have hM1 : 1 ≤ M := le_max_left _ _
   have hbox : Icc (0 : Fin 2 → ℝ) (fun _ => M) ⊆ {z | 0 < 1 + k * z 0} := fun z hz => by
@@ -906,7 +879,7 @@ private theorem exists_pos_lower_bound {f : ℝ → ℝ} (hf : ContinuousOn f (I
 converges to the positive equilibrium. -/
 private theorem tendsto_E₂ (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hc1 : c < 1) (hk : 0 < k)
     (hm : 0 < m) (hks : k < 1 / a - 1) {xs : ℝ} (hxs : xs ∈ Ioo 0 1)
-    (hP : cubic a c k m xs = 0) (h : IsSolution a b c k m γ) (hx0 : 0 < γ 0 0)
+    (hP : cubic a c k m xs = 0) (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0)
     (hy0 : 0 < γ 0 1) : Tendsto γ atTop (𝓝 ![xs, (1 - xs) / c]) := by
   have hx := x_pos h hx0
   have hy := y_pos hk.le h hx0 hy0
@@ -951,36 +924,13 @@ private theorem tendsto_E₂ (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hc1 : c < 1
   obtain ⟨p, hpK, hp0, hlim⟩ :=
     MathlibExt.Analysis.ODE.PlanarCompetitive.exists_tendsto_of_competitive hU
       ((contDiffOn_field a b c k m).mono hUW) (competitive ha.le hb.le hc.le hk.le hm.le)
-    isCompact_Icc hKU (fun t ht => h t ht) hγK
+    isCompact_Icc hKU (fun t ht => (h t ht).hasDerivWithinAt) hγK
   obtain ⟨hpx, hpy⟩ := hKU hpK
   obtain ⟨hpI, hpyeq, hpP⟩ := (pos_equilibrium_iff hb hc hk.le p).1 ⟨hpx, hpy, hp0⟩
   have hpxs : p 0 = xs := cubic_root_unique hc1 hk hm hpI.1 hxs.1 hpP hP
   have : p = ![xs, (1 - xs) / c] := by
     rw [vec_eq p, hpyeq, hpxs]
   rwa [this] at hlim
-
-/-- An equilibrium with Hurwitz Jacobian is Lyapunov stable. -/
-private theorem isLyapunovStable_of_isHurwitz {x y : ℝ} (hd : 1 + k * x ≠ 0)
-    (hP : field a b c k m ![x, y] = 0) (hJ : (jacobian a b c k m x y).IsHurwitz) :
-    ∀ ε > 0, ∃ δ > 0, ∀ γ, IsSolution a b c k m γ → ‖γ 0 - ![x, y]‖ < δ →
-      ∀ t, 0 ≤ t → ‖γ t - ![x, y]‖ < ε := by
-  obtain ⟨δ, C, α, hδ, hC, hα, hdecay⟩ :=
-    MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt hP
-      (hasFDerivAt_field a b c k m x y hd) hJ
-  intro ε hε
-  refine ⟨min δ (ε / (2 * C)), by positivity, fun γ hγ h0 t ht => ?_⟩
-  have h1 := hdecay γ hγ (lt_of_lt_of_le h0 (min_le_left _ _)) t ht
-  have h2 : Real.exp (-(α * t)) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
-  have h3 : ‖γ 0 - ![x, y]‖ < ε / (2 * C) := lt_of_lt_of_le h0 (min_le_right _ _)
-  have h4 : C * ‖γ 0 - ![x, y]‖ < ε / 2 := by
-    rw [lt_div_iff₀ (by positivity : (0 : ℝ) < 2 * C)] at h3; nlinarith
-  have h5 : C * Real.exp (-(α * t)) * ‖γ 0 - ![x, y]‖ ≤ C * ‖γ 0 - ![x, y]‖ := by
-    have := norm_nonneg (γ 0 - ![x, y])
-    calc C * Real.exp (-(α * t)) * ‖γ 0 - ![x, y]‖
-        = C * ‖γ 0 - ![x, y]‖ * Real.exp (-(α * t)) := by ring
-      _ ≤ C * ‖γ 0 - ![x, y]‖ * 1 := mul_le_mul_of_nonneg_left h2 (by positivity)
-      _ = C * ‖γ 0 - ![x, y]‖ := mul_one _
-  linarith
 
 /-- The Dulac function `1 / (x y)`: the scaled field has negative divergence
 `-b / y - (1 + m x) / x` on the open positive quadrant. -/
@@ -1011,8 +961,8 @@ private theorem dulac (hb : 0 < b) (hm : 0 ≤ m) {x y : ℝ} (hx : 0 < x) (hy :
 
 /-- Solutions in the open positive quadrant are not periodic unless constant. -/
 private theorem eq_of_periodic (ha : 0 ≤ a) (hb : 0 < b) (hc : 0 < c) (hk : 0 ≤ k) (hm : 0 ≤ m)
-    (h : IsSolution a b c k m γ) (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1) {T : ℝ} (hT : 0 < T)
-    (hper : ∀ t, 0 ≤ t → γ (t + T) = γ t) : ∀ t, 0 ≤ t → γ t = γ 0 := by
+    (h : IsForwardSolution (field a b c k m) γ) (hx0 : 0 < γ 0 0) (hy0 : 0 < γ 0 1) {T : ℝ}
+    (hT : 0 < T) (hper : ∀ t, 0 ≤ t → γ (t + T) = γ t) : ∀ t, 0 ≤ t → γ t = γ 0 := by
   have hU : IsOpen {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1} :=
     (isOpen_lt continuous_const (continuous_apply 0)).inter
       (isOpen_lt continuous_const (continuous_apply 1))
@@ -1022,217 +972,10 @@ private theorem eq_of_periodic (ha : 0 ≤ a) (hb : 0 < b) (hc : 0 < c) (hk : 0 
     positivity
   exact MathlibExt.Analysis.ODE.PlanarCompetitive.eq_of_periodic_of_competitive hU
     ((contDiffOn_field a b c k m).mono hUW) (competitive ha hb.le hc.le hk hm)
-    (fun t ht => h t ht) (fun t ht => ⟨x_pos h hx0 t ht, y_pos hk h hx0 hy0 t ht⟩) hT hper
+    (fun t ht => (h t ht).hasDerivWithinAt)
+    (fun t ht => ⟨x_pos h hx0 t ht, y_pos hk h hx0 hy0 t ht⟩) hT hper
 
 end Dynamics
-
-/-! ### Local structure of a fold -/
-
-section Fold
-
--- The divided difference of three roots of a cubic: if `x₁, x₂, x₃` are distinct roots of
--- `A x³ + B x² + C x + D`, then `A (x₁ + x₂ + x₃) + B = 0`.
-private theorem cubic_three_roots {A B C D x₁ x₂ x₃ : ℝ} (h₁₂ : x₁ ≠ x₂) (h₁₃ : x₁ ≠ x₃)
-    (h₂₃ : x₂ ≠ x₃) (r₁ : A * x₁ ^ 3 + B * x₁ ^ 2 + C * x₁ + D = 0)
-    (r₂ : A * x₂ ^ 3 + B * x₂ ^ 2 + C * x₂ + D = 0)
-    (r₃ : A * x₃ ^ 3 + B * x₃ ^ 2 + C * x₃ + D = 0) : A * (x₁ + x₂ + x₃) + B = 0 := by
-  have e₁₂ : (x₁ - x₂) * (A * (x₁ ^ 2 + x₁ * x₂ + x₂ ^ 2) + B * (x₁ + x₂) + C) = 0 := by
-    linear_combination r₁ - r₂
-  have e₁₃ : (x₁ - x₃) * (A * (x₁ ^ 2 + x₁ * x₃ + x₃ ^ 2) + B * (x₁ + x₃) + C) = 0 := by
-    linear_combination r₁ - r₃
-  have s₁₂ := (mul_eq_zero.1 e₁₂).resolve_left (sub_ne_zero.2 h₁₂)
-  have s₁₃ := (mul_eq_zero.1 e₁₃).resolve_left (sub_ne_zero.2 h₁₃)
-  have e : (x₂ - x₃) * (A * (x₁ + x₂ + x₃) + B) = 0 := by linear_combination s₁₂ - s₁₃
-  exact (mul_eq_zero.1 e).resolve_left (sub_ne_zero.2 h₂₃)
-
-/-- **Local fold, convex case.** Let `p μ x = (x - E)² (α + β (x - E)) + μ w(x)` with
-`w(x) = x (1 - x) (1 + k x)`, `α > 0`, and `r`, `ε` small. For `|μ| < ε`, the roots of `p μ` with
-`|x - E| < r` are: only `E` for `μ = 0`; none for `μ > 0`; and exactly two, `x₁ < E < x₂`, for
-`μ < 0`, where the derivative `d μ` of `p μ` is negative at `x₁` and positive at `x₂`. -/
-private theorem local_fold_pos {E r ε α β k : ℝ} (hk : 0 ≤ k) (hE0 : 0 < E) (hE1 : E < 1)
-    (hα : 0 < α) (hr : 0 < r) (hrE : r ≤ E) (hrE1 : r ≤ 1 - E) (hβr : 6 * |β| * r ≤ α)
-    (hε : 0 < ε) (hεk : 4 * (4 * k + 1) * ε ≤ α) (hεr : 16 * (1 + k) * ε ≤ α * r ^ 2)
-    (p d : ℝ → ℝ → ℝ)
-    (hp : ∀ μ x, p μ x = (x - E) ^ 2 * (α + β * (x - E)) + μ * (x * (1 - x) * (1 + k * x)))
-    (hd : ∀ μ x, d μ x = 2 * (x - E) * (α + β * (x - E)) + β * (x - E) ^ 2 +
-      μ * (-3 * k * x ^ 2 + 2 * (k - 1) * x + 1)) (μ : ℝ) (hμ : |μ| < ε) :
-    (μ = 0 → ∀ x, |x - E| < r → (p μ x = 0 ↔ x = E)) ∧
-    (0 < μ → ∀ x, |x - E| < r → p μ x ≠ 0) ∧
-    (μ < 0 → ∃ x₁ x₂, x₁ < x₂ ∧ |x₁ - E| < r ∧ |x₂ - E| < r ∧ p μ x₁ = 0 ∧ p μ x₂ = 0 ∧
-      (∀ x, |x - E| < r → p μ x = 0 → x = x₁ ∨ x = x₂) ∧ d μ x₁ < 0 ∧ 0 < d μ x₂) := by
-  have hβ : ∀ x, |x - E| < r → α / 2 < α + β * (x - E) := by
-    intro x hx
-    have h1 : |β * (x - E)| ≤ |β| * r := by
-      rw [abs_mul]; exact mul_le_mul_of_nonneg_left hx.le (abs_nonneg β)
-    have h2 := neg_abs_le (β * (x - E))
-    nlinarith [abs_nonneg β]
-  have hx01 : ∀ x, |x - E| < r → 0 < x ∧ x < 1 := by
-    intro x hx
-    have := abs_lt.1 hx
-    constructor <;> linarith
-  have hw : ∀ x, |x - E| < r →
-      0 < x * (1 - x) * (1 + k * x) ∧ x * (1 - x) * (1 + k * x) ≤ 1 + k := by
-    intro x hx
-    obtain ⟨h0, h1⟩ := hx01 x hx
-    have h1' : 0 < 1 - x := by linarith
-    refine ⟨by positivity, ?_⟩
-    have : x * (1 - x) ≤ 1 := by nlinarith
-    have : 1 + k * x ≤ 1 + k := by nlinarith
-    calc x * (1 - x) * (1 + k * x) ≤ 1 * (1 + k) := by
-          apply mul_le_mul ‹_› ‹_› (by positivity) zero_le_one
-      _ = 1 + k := one_mul _
-  -- the second-derivative bound: `α (3 A x + B) ≥ α² / 4` on the interval
-  have hsec : ∀ x, |x - E| < r → α / 4 ≤
-      α + 3 * β * (x - E) + μ * (k - 1 - 3 * k * x) := by
-    intro x hx
-    obtain ⟨h0, h1⟩ := hx01 x hx
-    have h2 : |3 * β * (x - E)| ≤ 3 * |β| * r := by
-      rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 3)]
-      exact mul_le_mul_of_nonneg_left hx.le (by positivity)
-    have h3 : |μ * (k - 1 - 3 * k * x)| ≤ ε * (4 * k + 1) := by
-      rw [abs_mul]
-      have : |k - 1 - 3 * k * x| ≤ 4 * k + 1 := by
-        rw [abs_le]; constructor <;> nlinarith
-      exact mul_le_mul hμ.le this (abs_nonneg _) hε.le
-    have := neg_abs_le (3 * β * (x - E))
-    have := neg_abs_le (μ * (k - 1 - 3 * k * x))
-    nlinarith [abs_nonneg β]
-  refine ⟨fun hμ0 x hx => ?_, fun hμ0 x hx => ?_, fun hμ0 => ?_⟩
-  · rw [hp, hμ0, zero_mul, add_zero]
-    constructor
-    · intro h
-      rcases mul_eq_zero.1 h with h | h
-      · exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h)
-      · linarith [hβ x hx]
-    · rintro rfl; simp
-  · rw [hp]
-    have h1 := hβ x hx
-    have h2 := (hw x hx).1
-    have : 0 ≤ (x - E) ^ 2 * (α + β * (x - E)) := mul_nonneg (sq_nonneg _) (by linarith)
-    have : 0 < μ * (x * (1 - x) * (1 + k * x)) := mul_pos hμ0 h2
-    linarith
-  · -- the endpoints `E ± r / 2` have `p > 0`, the centre has `p < 0`
-    have hr2 : |E - r / 2 - E| < r := by rw [abs_lt]; constructor <;> linarith
-    have hr2' : |E + r / 2 - E| < r := by rw [abs_lt]; constructor <;> linarith
-    have hE : |E - E| < r := by simpa using hr
-    have hend : ∀ x, |x - E| = r / 2 → 0 < p μ x := by
-      intro x hx
-      have hx' : |x - E| < r := by rw [hx]; linarith
-      rw [hp]
-      have h1 := hβ x hx'
-      have hsq : (x - E) ^ 2 = r ^ 2 / 4 := by
-        rw [← sq_abs, hx]; ring
-      have h2 := hw x hx'
-      have h3 : |μ * (x * (1 - x) * (1 + k * x))| ≤ ε * (1 + k) := by
-        rw [abs_mul, abs_of_pos h2.1]
-        exact mul_le_mul hμ.le h2.2 h2.1.le hε.le
-      have h4 := neg_abs_le (μ * (x * (1 - x) * (1 + k * x)))
-      rw [hsq]
-      nlinarith
-    have hpE : p μ E < 0 := by
-      rw [hp]
-      simp only [sub_self, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_mul,
-        zero_add]
-      exact mul_neg_of_neg_of_pos hμ0 (hw E hE).1
-    have hcont : Continuous (p μ) := by
-      have : p μ = fun x => (x - E) ^ 2 * (α + β * (x - E)) + μ * (x * (1 - x) * (1 + k * x)) :=
-        funext (hp μ)
-      rw [this]; fun_prop
-    obtain ⟨x₁, hx₁, hx₁0⟩ := intermediate_value_Ioo' (by linarith : E - r / 2 ≤ E)
-      hcont.continuousOn ⟨hpE, hend _ (by rw [abs_of_neg (by linarith)]; ring)⟩
-    obtain ⟨x₂, hx₂, hx₂0⟩ := intermediate_value_Ioo (by linarith : E ≤ E + r / 2)
-      hcont.continuousOn ⟨hpE, hend _ (by rw [abs_of_pos (by linarith)]; ring)⟩
-    have hx₁r : |x₁ - E| < r := by rw [abs_lt]; constructor <;> linarith [hx₁.1, hx₁.2]
-    have hx₂r : |x₂ - E| < r := by rw [abs_lt]; constructor <;> linarith [hx₂.1, hx₂.2]
-    -- coefficients of `p μ` as a cubic in `x`
-    set A := β - k * μ
-    set B := α - 3 * β * E + μ * (k - 1)
-    set C := -2 * E * α + 3 * β * E ^ 2 + μ
-    set D := E ^ 2 * (α - β * E)
-    have hcoef : ∀ x, p μ x = A * x ^ 3 + B * x ^ 2 + C * x + D := fun x => by
-      rw [hp]; ring
-    have hdcoef : ∀ x, d μ x = 3 * A * x ^ 2 + 2 * B * x + C := fun x => by
-      rw [hd]; ring
-    have hAB : ∀ x, |x - E| < r → α / 4 ≤ 3 * A * x + B := fun x hx => by
-      have := hsec x hx
-      simp only [A, B]
-      linarith
-    refine ⟨x₁, x₂, by linarith [hx₁.2, hx₂.1], hx₁r, hx₂r, hx₁0, hx₂0, fun x hx hx0 => ?_,
-      ?_, ?_⟩
-    · by_contra hne
-      push Not at hne
-      have h12 : x₁ ≠ x₂ := by linarith [hx₁.2, hx₂.1]
-      have key := cubic_three_roots hne.1 hne.2 h12 ((hcoef x).symm.trans hx0)
-        ((hcoef x₁).symm.trans hx₁0) ((hcoef x₂).symm.trans hx₂0)
-      have hmean : |(x + x₁ + x₂) / 3 - E| < r := by
-        rw [abs_lt] at hx hx₁r hx₂r ⊢; constructor <;> linarith
-      have := hAB _ hmean
-      have : 3 * A * ((x + x₁ + x₂) / 3) + B = A * (x + x₁ + x₂) + B := by ring
-      linarith
-    · -- `d μ x₁ = p μ E / (E - x₁) - (E - x₁) (A (E + 2 x₁) + B)`
-      have hlt : 0 < E - x₁ := by linarith [hx₁.2]
-      have e : (E - x₁) * d μ x₁ = p μ E - (E - x₁) ^ 2 * (3 * A * ((E + 2 * x₁) / 3) + B) := by
-        have h0 := (hcoef x₁).symm.trans hx₁0
-        rw [hdcoef, hcoef E]
-        linear_combination (-1 : ℝ) * h0
-      have hm : |(E + 2 * x₁) / 3 - E| < r := by
-        rw [abs_lt] at hx₁r ⊢; constructor <;> linarith
-      have h1 := hAB _ hm
-      have h2 : 0 < (E - x₁) ^ 2 * (3 * A * ((E + 2 * x₁) / 3) + B) :=
-        mul_pos (by positivity) (by linarith)
-      have h3 : (E - x₁) * d μ x₁ < 0 := by rw [e]; linarith
-      exact neg_of_mul_neg_right h3 hlt.le
-    · have hlt : 0 < x₂ - E := by linarith [hx₂.1]
-      have e : (x₂ - E) * d μ x₂ = -p μ E + (x₂ - E) ^ 2 * (3 * A * ((E + 2 * x₂) / 3) + B) := by
-        rw [hdcoef, hcoef E]
-        have h0 := (hcoef x₂).symm.trans hx₂0
-        linear_combination h0
-      have hm : |(E + 2 * x₂) / 3 - E| < r := by
-        rw [abs_lt] at hx₂r ⊢; constructor <;> linarith
-      have h1 := hAB _ hm
-      have h2 : 0 < (x₂ - E) ^ 2 * (3 * A * ((E + 2 * x₂) / 3) + B) :=
-        mul_pos (by positivity) (by linarith)
-      have h3 : 0 < (x₂ - E) * d μ x₂ := by rw [e]; linarith
-      exact pos_of_mul_pos_right h3 hlt.le
-
-/-- **Local fold.** The statement of `local_fold_pos` for `α` of either sign. -/
-private theorem local_fold {E r ε α β k : ℝ} (hk : 0 ≤ k) (hE0 : 0 < E) (hE1 : E < 1)
-    (hα : α ≠ 0) (hr : 0 < r) (hrE : r ≤ E) (hrE1 : r ≤ 1 - E) (hβr : 6 * |β| * r ≤ |α|)
-    (hε : 0 < ε) (hεk : 4 * (4 * k + 1) * ε ≤ |α|) (hεr : 16 * (1 + k) * ε ≤ |α| * r ^ 2)
-    (p d : ℝ → ℝ → ℝ)
-    (hp : ∀ μ x, p μ x = (x - E) ^ 2 * (α + β * (x - E)) + μ * (x * (1 - x) * (1 + k * x)))
-    (hd : ∀ μ x, d μ x = 2 * (x - E) * (α + β * (x - E)) + β * (x - E) ^ 2 +
-      μ * (-3 * k * x ^ 2 + 2 * (k - 1) * x + 1)) (μ : ℝ) (hμ : |μ| < ε) :
-    (μ = 0 → ∀ x, |x - E| < r → (p μ x = 0 ↔ x = E)) ∧
-    (0 < μ * α → ∀ x, |x - E| < r → p μ x ≠ 0) ∧
-    (μ * α < 0 → ∃ x₁ x₂, x₁ < x₂ ∧ |x₁ - E| < r ∧ |x₂ - E| < r ∧ p μ x₁ = 0 ∧ p μ x₂ = 0 ∧
-      (∀ x, |x - E| < r → p μ x = 0 → x = x₁ ∨ x = x₂) ∧ α * d μ x₁ < 0 ∧ 0 < α * d μ x₂) := by
-  rcases lt_or_gt_of_ne hα with hneg | hpos
-  · rw [abs_of_neg hneg] at hβr hεk hεr
-    have h := local_fold_pos hk hE0 hE1 (neg_pos.2 hneg) hr hrE hrE1 (by rwa [abs_neg])
-      hε hεk hεr (fun μ x => -p (-μ) x) (fun μ x => -d (-μ) x)
-      (fun μ x => by rw [hp]; ring) (fun μ x => by rw [hd]; ring) (-μ) (by rwa [abs_neg])
-    simp only [neg_neg] at h
-    obtain ⟨h1, h2, h3⟩ := h
-    refine ⟨fun h0 x hx => ?_, fun h0 x hx => ?_, fun h0 => ?_⟩
-    · have := h1 (by rw [h0, neg_zero]) x hx
-      rwa [neg_eq_zero] at this
-    · have := h2 (by nlinarith) x hx
-      intro hz; exact this (by rw [hz, neg_zero])
-    · obtain ⟨x₁, x₂, h12, hx₁, hx₂, hz₁, hz₂, huniq, hd₁, hd₂⟩ := h3 (by nlinarith)
-      refine ⟨x₁, x₂, h12, hx₁, hx₂, neg_eq_zero.1 hz₁, neg_eq_zero.1 hz₂,
-        fun x hx hz => huniq x hx (by rw [hz, neg_zero]), ?_, ?_⟩
-      · nlinarith
-      · nlinarith
-  · rw [abs_of_pos hpos] at hβr hεk hεr
-    obtain ⟨h1, h2, h3⟩ := local_fold_pos hk hE0 hE1 hpos hr hrE hrE1 hβr hε hεk hεr p d hp hd μ hμ
-    refine ⟨h1, fun h0 => h2 (pos_of_mul_pos_left h0 hpos.le), fun h0 => ?_⟩
-    obtain ⟨x₁, x₂, h12, hx₁, hx₂, hz₁, hz₂, huniq, hd₁, hd₂⟩ :=
-      h3 (neg_of_mul_neg_left h0 hpos.le)
-    exact ⟨x₁, x₂, h12, hx₁, hx₂, hz₁, hz₂, huniq, mul_neg_of_pos_of_neg hpos hd₁,
-      mul_pos hpos hd₂⟩
-
-end Fold
 
 /-! ### The saddle-node bifurcation -/
 
@@ -1255,39 +998,16 @@ private theorem hasDerivAt_cubic (a c k m x : ℝ) :
     ((hasDerivAt_id' x).const_mul (a * c - 1 + m + k))).add_const (1 - c)).congr_deriv ?_
   unfold cubicDeriv; push_cast; ring
 
-/-- The types at a positive equilibrium: a saddle where `P' > 0`, a stable node where `P' < 0`,
-if `a (1 + k) < 1` and the off-diagonal entries of the Jacobian have a nonnegative product. -/
-private theorem interior_types (hb : 0 < b) (hc : 0 < c) (hk : 0 ≤ k) (ha : 0 ≤ a)
-    (hak : a * (1 + k) < 1) {x : ℝ} (hx : x ∈ Ioo 0 1) (hP : cubic a c k m x = 0)
-    (hoff : 0 ≤ jacobian a b c k m x ((1 - x) / c) 0 1 * jacobian a b c k m x ((1 - x) / c) 1 0) :
-    (0 < cubicDeriv a c k m x →
-      linearType (jacobian a b c k m x ((1 - x) / c)).trace
-        (jacobian a b c k m x ((1 - x) / c)).det = .saddle) ∧
-    (cubicDeriv a c k m x < 0 →
-      linearType (jacobian a b c k m x ((1 - x) / c)).trace
-        (jacobian a b c k m x ((1 - x) / c)).det = .stableNode) := by
-  obtain ⟨hdet, htr, -⟩ := jacobian_interior (b := b) hc hk hx.1 hP
-  have hden : 0 < 1 + k * x := by have := hx.1; positivity
-  have hy : 0 < (1 - x) / c := div_pos (by linarith [hx.2]) hc
-  have hbxy : 0 < b * x * ((1 - x) / c) := by have := hx.1; positivity
-  -- `a x < 1 / (1 + k x)`
-  have hax : a * x < 1 / (1 + k * x) := by
-    rw [lt_div_iff₀ hden]
-    have h1 : x * (1 + k * x) ≤ 1 + k := by nlinarith [hx.1, hx.2]
-    nlinarith [hx.1, hx.2]
-  have htr' : (jacobian a b c k m x ((1 - x) / c)).trace < 0 := by
-    rw [htr]; nlinarith [hx.1]
-  unfold cubicDeriv
-  refine ⟨fun hd => ?_, fun hd => ?_⟩
-  · rw [linearType_eq_saddle_iff, hdet, neg_neg_iff_pos]
-    exact div_pos (mul_pos hbxy hd) hden
-  · rw [linearType_eq_stableNode_iff]
-    refine ⟨?_, htr', ?_⟩
-    · rw [hdet, neg_pos]
-      exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hbxy hd) hden
-    · rw [Matrix.trace_fin_two, Matrix.det_fin_two]
-      nlinarith [sq_nonneg (jacobian a b c k m x ((1 - x) / c) 0 0 -
-        jacobian a b c k m x ((1 - x) / c) 1 1)]
+private theorem hasDerivAt_cubicDeriv (a c k m x : ℝ) :
+    HasDerivAt (cubicDeriv a c k m) (-6 * k * m * x + 2 * (k * (a * c - 1 + m) - m)) x := by
+  have : cubicDeriv a c k m = fun x => -3 * k * m * x ^ 2 +
+      2 * (k * (a * c - 1 + m) - m) * x + (a * c - 1 + m + k) := by
+    funext x; unfold cubicDeriv; ring
+  rw [this]
+  refine ((((hasDerivAt_pow 2 x).const_mul (-3 * k * m)).fun_add
+    ((hasDerivAt_id' x).const_mul (2 * (k * (a * c - 1 + m) - m)))).add_const
+    (a * c - 1 + m + k)).congr_deriv ?_
+  push_cast; ring
 
 -- `a x < 1 / (1 + k x)` for `0 < x < 1` when `a (1 + k) < 1`.
 private theorem mul_lt_inv (hk : 0 ≤ k) (hak : a * (1 + k) < 1) {x : ℝ} (hx : x ∈ Ioo 0 1) :
@@ -1300,15 +1020,43 @@ private theorem mul_lt_inv (hk : 0 ≤ k) (hak : a * (1 + k) < 1) {x : ℝ} (hx 
     linarith
   · nlinarith [hx.1, hx.2]
 
-/-- **The saddle-node structure.** With `a = a₁` and `m` near `m_SN`, the positive equilibria
-near `E₃ = (E, (1 - E) / c)` are: `E₃` alone at `m = m_SN`, where the Jacobian has determinant `0`
-and negative trace; none on one side of `m_SN`; and a saddle and a stable node on the other side,
-the side where `(m - m_SN) (c - c_E) > 0` with
-`c_E = (E³ k³ + 3 E² k² + 3 E k + 1) / (3 E² k² + 3 E k + 1)`. -/
+/-- For `b, c > 0`, `k ≥ 0` and `a (1 + k) < 1`, the types at a positive equilibrium
+`(x, (1 - x) / c)` with `0 < x < 1`, where the off-diagonal entries of the Jacobian have a
+nonnegative product: a saddle where `P' > 0` and a stable node where `P' < 0`. -/
+private theorem interior_types (hb : 0 < b) (hc : 0 < c) (hk : 0 ≤ k)
+    (hak : a * (1 + k) < 1) {x : ℝ} (hx : x ∈ Ioo 0 1) (hP : cubic a c k m x = 0)
+    (hoff : 0 ≤ jacobian a b c k m x ((1 - x) / c) 0 1 * jacobian a b c k m x ((1 - x) / c) 1 0) :
+    (0 < cubicDeriv a c k m x →
+      linearType (jacobian a b c k m x ((1 - x) / c)).trace
+        (jacobian a b c k m x ((1 - x) / c)).det = .saddle) ∧
+    (cubicDeriv a c k m x < 0 →
+      linearType (jacobian a b c k m x ((1 - x) / c)).trace
+        (jacobian a b c k m x ((1 - x) / c)).det = .stableNode) := by
+  obtain ⟨hdet, -, -, h11⟩ := jacobian_interior (b := b) hc hk hx.1 hP
+  have hden : 0 < 1 + k * x := by have := hx.1; positivity
+  have hbxy : 0 < b * x * ((1 - x) / c) := by
+    have := hx.1; have : 0 < (1 - x) / c := div_pos (by linarith [hx.2]) hc; positivity
+  obtain ⟨hs, hn, -⟩ := linearType_of_mul_offDiag_nonneg _ hoff
+    (by rw [h11]; linarith [mul_lt_inv hk hak hx])
+  unfold cubicDeriv
+  refine ⟨fun hd => hs ?_, fun hd => hn ?_⟩
+  · rw [hdet, neg_neg_iff_pos]
+    exact div_pos (mul_pos hbxy hd) hden
+  · rw [hdet, neg_pos]
+    exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hbxy hd) hden
+
+/-- **The saddle-node structure.** Let `b, c > 0`, `0 < E < 1`, `k > 0` and `k < 1 / a₁ - 1`,
+with `a₁ = aSN c k E`, `m₀ = mSN c k E` and
+`c_E = (E³ k³ + 3 E² k² + 3 E k + 1) / (3 E² k² + 3 E k + 1)`. Then `1 < c`, `c_E < c` and
+`1 - a₁ c - k < m₀`. With `a = a₁` and `m = m₀`, `P(E) = P'(E) = 0` and `E₃ = (E, (1 - E) / c)` is
+an equilibrium whose Jacobian has determinant `0` and negative trace. For every real `m` near
+`m₀`, the positive equilibria near `E₃` are: `E₃` alone at `m = m₀`, none for `m < m₀`, and a saddle
+and a stable node for `m > m₀`. -/
 private theorem saddle_node {E : ℝ} (hb : 0 < b) (hE0 : 0 < E) (hE1 : E < 1) (hc : 0 < c)
-    (hk : 0 < k) (hks : k < 1 / aSN c k E - 1)
-    (hcne : c ≠ (E ^ 3 * k ^ 3 + 3 * E ^ 2 * k ^ 2 + 3 * E * k + 1) /
-      (3 * E ^ 2 * k ^ 2 + 3 * E * k + 1)) :
+    (hk : 0 < k) (hks : k < 1 / aSN c k E - 1) :
+    1 < c ∧ (E ^ 3 * k ^ 3 + 3 * E ^ 2 * k ^ 2 + 3 * E * k + 1) /
+      (3 * E ^ 2 * k ^ 2 + 3 * E * k + 1) < c ∧
+    1 - aSN c k E * c - k < mSN c k E ∧
     cubic (aSN c k E) c k (mSN c k E) E = 0 ∧ cubicDeriv (aSN c k E) c k (mSN c k E) E = 0 ∧
     field (aSN c k E) b c k (mSN c k E) ![E, (1 - E) / c] = 0 ∧
     (jacobian (aSN c k E) b c k (mSN c k E) E ((1 - E) / c)).det = 0 ∧
@@ -1316,19 +1064,15 @@ private theorem saddle_node {E : ℝ} (hb : 0 < b) (hE0 : 0 < E) (hE1 : E < 1) (
     ∃ ε > 0, ∃ r > 0, ∀ m, |m - mSN c k E| < ε →
       (m = mSN c k E → {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1 ∧ field (aSN c k E) b c k m z = 0 ∧
         |z 0 - E| < r} = {![E, (1 - E) / c]}) ∧
-      ((m - mSN c k E) * (c - (E ^ 3 * k ^ 3 + 3 * E ^ 2 * k ^ 2 + 3 * E * k + 1) /
-          (3 * E ^ 2 * k ^ 2 + 3 * E * k + 1)) < 0 →
+      (m < mSN c k E → {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1 ∧ field (aSN c k E) b c k m z = 0 ∧
+        |z 0 - E| < r} = ∅) ∧
+      (mSN c k E < m → ∃ z₁ z₂ : Fin 2 → ℝ, z₁ ≠ z₂ ∧
         {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1 ∧ field (aSN c k E) b c k m z = 0 ∧
-          |z 0 - E| < r} = ∅) ∧
-      (0 < (m - mSN c k E) * (c - (E ^ 3 * k ^ 3 + 3 * E ^ 2 * k ^ 2 + 3 * E * k + 1) /
-          (3 * E ^ 2 * k ^ 2 + 3 * E * k + 1)) →
-        ∃ z₁ z₂ : Fin 2 → ℝ, z₁ ≠ z₂ ∧
-          {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1 ∧ field (aSN c k E) b c k m z = 0 ∧
-            |z 0 - E| < r} = {z₁, z₂} ∧
-          linearType (jacobian (aSN c k E) b c k m (z₁ 0) (z₁ 1)).trace
-            (jacobian (aSN c k E) b c k m (z₁ 0) (z₁ 1)).det = .saddle ∧
-          linearType (jacobian (aSN c k E) b c k m (z₂ 0) (z₂ 1)).trace
-            (jacobian (aSN c k E) b c k m (z₂ 0) (z₂ 1)).det = .stableNode) := by
+          |z 0 - E| < r} = {z₁, z₂} ∧
+        linearType (jacobian (aSN c k E) b c k m (z₁ 0) (z₁ 1)).trace
+          (jacobian (aSN c k E) b c k m (z₁ 0) (z₁ 1)).det = .saddle ∧
+        linearType (jacobian (aSN c k E) b c k m (z₂ 0) (z₂ 1)).trace
+          (jacobian (aSN c k E) b c k m (z₂ 0) (z₂ 1)).det = .stableNode) := by
   set a := aSN c k E with ha_def
   set m₀ := mSN c k E with hm₀_def
   set cx := (E ^ 3 * k ^ 3 + 3 * E ^ 2 * k ^ 2 + 3 * E * k + 1) /
@@ -1355,7 +1099,7 @@ private theorem saddle_node {E : ℝ} (hb : 0 < b) (hE0 : 0 < E) (hE1 : E < 1) (
     simp only [cubicDeriv, ha_def, hm₀_def, aSN, mSN]
     field_simp
     ring
-  -- the second-order coefficient `α = P''(E) / 2` and the cubic coefficient `β`
+  -- `P` at `m₀` is `(x - E)² (α + β (x - E))`, with `α = P''(E) / 2 = -κ (c - c_E)`
   set β := -(k * m₀) with hβ
   set α := 3 * β * E + (k * (a * c - 1 + m₀) - m₀) with hα
   set κ := (3 * E ^ 2 * k ^ 2 + 3 * E * k + 1) / (E ^ 2 * (1 + E * k) ^ 2) with hκ
@@ -1364,24 +1108,77 @@ private theorem saddle_node {E : ℝ} (hb : 0 < b) (hE0 : 0 < E) (hE1 : E < 1) (
     simp only [hα, hβ, hκ, hcx, ha_def, hm₀_def, aSN, mSN]
     field_simp
     ring
-  have hα0 : α ≠ 0 := by
-    rw [hακ]
-    exact mul_ne_zero (neg_ne_zero.2 hκpos.ne') (sub_ne_zero.2 hcne)
-  set p : ℝ → ℝ → ℝ := fun μ x => cubic a c k (m₀ + μ) x with hp_def
-  set d : ℝ → ℝ → ℝ := fun μ x => cubicDeriv a c k (m₀ + μ) x with hd_def
-  have hp : ∀ μ x, p μ x = (x - E) ^ 2 * (α + β * (x - E)) +
-      μ * (x * (1 - x) * (1 + k * x)) := fun μ x => by
-    simp only [hp_def, hα, hβ]
+  have hp0 : ∀ x, cubic a c k m₀ x = (x - E) ^ 2 * (α + β * (x - E)) := fun x => by
+    simp only [hα, hβ]
     unfold cubic
     simp only [cubic, cubicDeriv] at hPE hdPE
     linear_combination hPE + (x - E) * hdPE
-  have hd : ∀ μ x, d μ x = 2 * (x - E) * (α + β * (x - E)) + β * (x - E) ^ 2 +
-      μ * (-3 * k * x ^ 2 + 2 * (k - 1) * x + 1) := fun μ x => by
-    simp only [hd_def, hα, hβ]
-    unfold cubicDeriv
-    simp only [cubicDeriv] at hdPE
-    linear_combination hdPE
-  -- `1 + m_SN E > 0`, so the off-diagonal product is positive near `E`
+  -- `α < 0`: otherwise `P(1) < 0` forces `m₀ > 0`, so `c > 1`, while `P(0) = 1 - c > 0`
+  have hαneg : α < 0 := by
+    by_contra hα'
+    push Not at hα'
+    have h1 : (1 - E) ^ 2 * (α + β * (1 - E)) < 0 := by
+      rw [show (1 - E) ^ 2 * (α + β * (1 - E)) = cubic a c k m₀ 1 by rw [hp0 1]]
+      have : cubic a c k m₀ 1 = c * (a * (1 + k) - 1) := by unfold cubic; ring
+      rw [this]
+      exact mul_neg_of_pos_of_neg hc (by linarith)
+    have h2 : α + β * (1 - E) < 0 := neg_of_mul_neg_right h1 (sq_nonneg _)
+    have hkm : 0 < k * m₀ := by
+      have : 0 < k * m₀ * (1 - E) := by simp only [hβ] at h2; linarith
+      exact pos_of_mul_pos_left this (by linarith)
+    have hm₀ : 0 < m₀ := pos_of_mul_pos_right hkm hk.le
+    have hc1 : c < 1 := by
+      have h0 : cubic a c k m₀ 0 = 1 - c := by unfold cubic; ring
+      have := hp0 0
+      rw [h0] at this
+      have : 0 < E ^ 2 * (α + k * m₀ * E) := by positivity
+      nlinarith
+    have hnum : 0 < -E ^ 2 * k ^ 2 + 2 * E * c * k - 2 * E * k + c - 1 := by
+      have hden : 0 < E ^ 2 * (E ^ 2 * k ^ 2 + 2 * E * k + 1) := by positivity
+      have h := hm₀
+      simp only [hm₀_def, mSN] at h
+      exact (div_pos_iff_of_pos_right hden).1 h
+    nlinarith [mul_pos hE0 hk]
+  have hcx_lt : cx < c := by
+    have : 0 < κ * (c - cx) := by rw [hακ] at hαneg; linarith
+    have := pos_of_mul_pos_right this hκpos.le
+    linarith
+  have hcx1 : 1 < cx := by
+    rw [hcx, lt_div_iff₀ (by positivity)]
+    nlinarith [pow_pos (mul_pos hE0 hk) 3]
+  -- `m₁ < m₀`
+  have hm₁ : 1 - a * c - k < m₀ := by
+    set s := 1 + E * k with hs_def
+    have hs : 1 < s := by simp only [hs_def]; nlinarith [mul_pos hE0 hk]
+    have e : m₀ - (1 - a * c - k) = (c * (3 * s - 1) + s ^ 3 - 3 * s ^ 2) / (E * s ^ 2) := by
+      simp only [hm₀_def, ha_def, hs_def, mSN, aSN]
+      field_simp
+      ring
+    have hcx' : s ^ 3 < c * (3 * s ^ 2 - 3 * s + 1) := by
+      have h := hcx_lt
+      rw [hcx, div_lt_iff₀ (by positivity)] at h
+      have e1 : s ^ 3 = E ^ 3 * k ^ 3 + 3 * E ^ 2 * k ^ 2 + 3 * E * k + 1 := by
+        simp only [hs_def]; ring
+      have e2 : 3 * s ^ 2 - 3 * s + 1 = 3 * E ^ 2 * k ^ 2 + 3 * E * k + 1 := by
+        simp only [hs_def]; ring
+      rw [e1, e2]
+      exact h
+    have h3 : 0 < 3 * s ^ 2 - 3 * s + 1 := by nlinarith
+    have key : (c * (3 * s - 1) + s ^ 3 - 3 * s ^ 2) * (3 * s ^ 2 - 3 * s + 1) =
+        (c * (3 * s ^ 2 - 3 * s + 1) - s ^ 3) * (3 * s - 1) + 3 * s ^ 2 * (s - 1) ^ 3 := by
+      ring
+    have hQ : 0 < c * (3 * s - 1) + s ^ 3 - 3 * s ^ 2 := by
+      have h4 : 0 < (c * (3 * s ^ 2 - 3 * s + 1) - s ^ 3) * (3 * s - 1) :=
+        mul_pos (by linarith) (by linarith)
+      have h5 : 0 < 3 * s ^ 2 * (s - 1) ^ 3 := by
+        have := pow_pos (sub_pos.2 hs) 3
+        positivity
+      have : 0 < (c * (3 * s - 1) + s ^ 3 - 3 * s ^ 2) * (3 * s ^ 2 - 3 * s + 1) := by
+        rw [key]; linarith
+      exact pos_of_mul_pos_left this h3.le
+    rw [← sub_pos, e]
+    exact div_pos hQ (by positivity)
+  -- `1 + m₀ E > 0`, so the off-diagonal product of the Jacobian is positive near `E`
   have hy : 0 < (1 - E) / c := div_pos (by linarith) hc
   have hax := mul_lt_inv hk.le hak hE
   have h1mE : 0 < 1 + m₀ * E := by
@@ -1399,134 +1196,134 @@ private theorem saddle_node {E : ℝ} (hb : 0 < b) (hE0 : 0 < E) (hE1 : E < 1) (
     rw [e]; positivity
   obtain ⟨rd, hrd, hrdg⟩ := Metric.eventually_nhds_iff.1
     ((show Continuous g by simp only [hg]; fun_prop).continuousAt.eventually (lt_mem_nhds hgE))
-  -- the radius and the parameter window
-  set r := min (min (E / 2) ((1 - E) / 2)) (min (|α| / (6 * |β| + 1)) rd) with hr_def
-  have hαabs : 0 < |α| := abs_pos.2 hα0
-  have hr : 0 < r := lt_min (lt_min (by linarith) (by linarith))
-    (lt_min (div_pos hαabs (by positivity)) hrd)
-  have hrE : r ≤ E := (min_le_left _ _).trans ((min_le_left _ _).trans (by linarith))
-  have hrE1 : r ≤ 1 - E := (min_le_left _ _).trans ((min_le_right _ _).trans (by linarith))
-  have hrd' : r ≤ rd := (min_le_right _ _).trans (min_le_right _ _)
-  have hβr : 6 * |β| * r ≤ |α| := by
-    have h1 : r ≤ |α| / (6 * |β| + 1) := (min_le_right _ _).trans (min_le_left _ _)
-    have h2 : 6 * |β| * r ≤ 6 * |β| * (|α| / (6 * |β| + 1)) :=
-      mul_le_mul_of_nonneg_left h1 (by positivity)
-    have h3 : 6 * |β| * (|α| / (6 * |β| + 1)) ≤ |α| := by
-      rw [mul_div_assoc', div_le_iff₀ (by positivity)]
-      nlinarith [abs_nonneg β]
-    linarith
-  set ε := min (|α| / (4 * (4 * k + 1))) (|α| * r ^ 2 / (16 * (1 + k))) with hε_def
-  have hε : 0 < ε := lt_min (by positivity) (by positivity)
-  have hεk : 4 * (4 * k + 1) * ε ≤ |α| := by
-    have := min_le_left (|α| / (4 * (4 * k + 1))) (|α| * r ^ 2 / (16 * (1 + k)))
-    rw [le_div_iff₀ (by positivity)] at this
-    linarith
-  have hεr : 16 * (1 + k) * ε ≤ |α| * r ^ 2 := by
-    have := min_le_right (|α| / (4 * (4 * k + 1))) (|α| * r ^ 2 / (16 * (1 + k)))
-    rw [le_div_iff₀ (by positivity)] at this
-    linarith
+  -- the fold of the zeros of `P` near `E`, as `m` crosses `m₀`
+  set F₀ : ℝ → ℝ := fun x => cubic a c k m₀ x with hF₀_def
+  set B : ℝ → ℝ := fun x => -(x * (1 - x) * (1 + k * x)) with hB_def
+  have hFB : ∀ μ x, F₀ x - μ * B x = cubic a c k (m₀ + μ) x := fun μ x => by
+    simp only [hF₀_def, hB_def]; unfold cubic; ring
+  have hF₀ : ContDiff ℝ 2 F₀ := by simp only [hF₀_def]; unfold cubic; fun_prop
+  have hB : ContDiff ℝ 2 B := by simp only [hB_def]; fun_prop
+  have hderF : deriv F₀ = cubicDeriv a c k m₀ :=
+    funext fun x => (hasDerivAt_cubic a c k m₀ x).deriv
+  have hF₀' : deriv F₀ E = 0 := by rw [hderF]; exact hdPE
+  have hF₀'' : deriv (deriv F₀) E = 2 * α := by
+    rw [hderF, (hasDerivAt_cubicDeriv a c k m₀ E).deriv]
+    simp only [hα, hβ]; ring
+  have hBE : B E < 0 := by
+    simp only [hB_def, neg_neg_iff_pos]
+    have : 0 < 1 - E := by linarith
+    positivity
+  have hK : 0 < deriv (deriv F₀) E * B E := by
+    rw [hF₀'']; exact mul_pos_of_neg_of_neg (by linarith) hBE
+  obtain ⟨r, hr, hrle, ε, hε, hsingle, hfold⟩ :=
+    MathlibExt.Analysis.Calculus.FoldZeros.saddle_node_zeros
+      (δ₀ := min (min E (1 - E)) rd) (lt_min (lt_min hE0 (by linarith)) hrd) hF₀ hB hPE hF₀'
+      (by rw [hF₀'']; linarith) hBE.ne
+  have hrE : r ≤ E := hrle.trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hrE1 : r ≤ 1 - E := hrle.trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hrd' : r ≤ rd := hrle.trans (min_le_right _ _)
   -- the equilibrium `E₃` itself
-  obtain ⟨hdet, htr, -⟩ := jacobian_interior (b := b) hc hk.le hE0 hPE
+  obtain ⟨hdet, htr, -, -⟩ := jacobian_interior (b := b) hc hk.le hE0 hPE
   have hE₃ := (pos_equilibrium_iff (a := a) (m := m₀) hb hc hk.le ![E, (1 - E) / c]).2
     ⟨by simpa using hE, by simp, by simpa using hPE⟩
-  refine ⟨hPE, hdPE, hE₃.2.2, ?_, ?_, ε, hε, r, hr, fun m hm => ?_⟩
+  refine ⟨by linarith, hcx_lt, hm₁, hPE, hdPE, hE₃.2.2, ?_, ?_, ε, hε, r, hr, fun m hm => ?_⟩
   · rw [hdet]; simp only [cubicDeriv] at hdPE; rw [hdPE]; simp
   · rw [htr]; have := mul_pos hb hE0; linarith
-  -- membership in the local set of positive equilibria
+  clear_value g F₀ B α β κ cx m₀ a
+  -- the local equilibria are the zeros of `F₀ - (m - m₀) B` near `E`
   have hmem : ∀ z : Fin 2 → ℝ, (0 < z 0 ∧ 0 < z 1 ∧ field a b c k m z = 0 ∧ |z 0 - E| < r) ↔
-      (|z 0 - E| < r ∧ z 1 = (1 - z 0) / c ∧ p (m - m₀) (z 0) = 0) := by
+      (z 0 ∈ {x ∈ Ioo (E - r) (E + r) | F₀ x - (m - m₀) * B x = 0} ∧ z 1 = (1 - z 0) / c) := by
     intro z
-    have hpm : p (m - m₀) (z 0) = cubic a c k m (z 0) := by
-      simp only [hp_def]; congr 1; ring
-    rw [hpm]
+    have hpm : F₀ (z 0) - (m - m₀) * B (z 0) = cubic a c k m (z 0) := by
+      rw [hFB]; congr 1; ring
+    have hIoo : z 0 ∈ Ioo (E - r) (E + r) ↔ |z 0 - E| < r := by
+      rw [Set.mem_Ioo, abs_sub_lt_iff]
+      constructor <;> intro h <;> constructor <;> linarith [h.1, h.2]
+    rw [Set.mem_sep_iff, hpm, hIoo]
     constructor
     · rintro ⟨h0, h1, h2, h3⟩
       obtain ⟨-, h4, h5⟩ := (pos_equilibrium_iff hb hc hk.le z).1 ⟨h0, h1, h2⟩
-      exact ⟨h3, h4, h5⟩
-    · rintro ⟨h3, h4, h5⟩
+      exact ⟨⟨h3, h5⟩, h4⟩
+    · rintro ⟨⟨h3, h5⟩, h4⟩
       have hz : z 0 ∈ Ioo (0 : ℝ) 1 := by
         rw [abs_lt] at h3; constructor <;> linarith
       obtain ⟨h0, h1, h2⟩ := (pos_equilibrium_iff hb hc hk.le z).2 ⟨hz, h4, h5⟩
       exact ⟨h0, h1, h2, h3⟩
-  obtain ⟨h1, h2, h3⟩ := local_fold hk.le hE0 hE1 hα0 hr hrE hrE1 hβr hε hεk hεr p d hp hd
-    (m - m₀) hm
-  have hμα : (m - m₀) * α = -κ * ((m - m₀) * (c - cx)) := by rw [hακ]; ring
-  refine ⟨fun hm0 => ?_, fun hneg => ?_, fun hpos => ?_⟩
+  have hμ : |m - m₀| < ε := hm
+  refine ⟨fun hm0 => ?_, fun hlt => ?_, fun hgt => ?_⟩
   · ext z
-    rw [Set.mem_ofPred_eq, hmem z, Set.mem_singleton_iff]
+    rw [Set.mem_ofPred_eq, hmem z, Set.mem_singleton_iff, hm0, sub_self]
+    simp only [zero_mul, sub_zero]
+    rw [hsingle, Set.mem_singleton_iff]
     constructor
-    · rintro ⟨hz, hz1, hz0⟩
-      have hzE := (h1 (by rw [hm0, sub_self]) (z 0) hz).1 hz0
-      rw [vec_eq z, hz1, hzE]
+    · rintro ⟨hz0, hz1⟩
+      rw [vec_eq z, hz1, hz0]
     · rintro rfl
-      refine ⟨by simpa using hr, by simp, ?_⟩
-      simp only [Matrix.cons_val_zero]
-      exact (h1 (by rw [hm0, sub_self]) E (by simpa using hr)).2 rfl
-  · ext z
-    rw [Set.mem_ofPred_eq, hmem z]
-    simp only [Set.mem_empty_iff_false, iff_false, not_and]
-    intro hz _ hz0
-    exact h2 (by rw [hμα]; exact mul_pos_of_neg_of_neg (neg_neg_of_pos hκpos) hneg) (z 0) hz hz0
-  · obtain ⟨x₁, x₂, h12, hx₁, hx₂, hz₁, hz₂, huniq, hd₁, hd₂⟩ :=
-      h3 (by rw [hμα]; exact mul_neg_of_neg_of_pos (neg_neg_of_pos hκpos) hpos)
-    have hxI : ∀ x, |x - E| < r → x ∈ Ioo (0 : ℝ) 1 := fun x hx => by
-      rw [abs_lt] at hx; constructor <;> linarith
-    have hcubic : ∀ x, p (m - m₀) x = cubic a c k m x := fun x => by
-      simp only [hp_def]; congr 1; ring
-    have hderiv : ∀ x, d (m - m₀) x = cubicDeriv a c k m x := fun x => by
-      simp only [hd_def]; congr 1; ring
-    -- the types at the two roots
-    have htypes : ∀ x, |x - E| < r → p (m - m₀) x = 0 →
-        (0 < d (m - m₀) x → linearType (jacobian a b c k m x ((1 - x) / c)).trace
+      simp
+  · have hne : m - m₀ ≠ 0 := sub_ne_zero.2 hlt.ne
+    have hempty := (hfold (m - m₀) hμ hne).2 (mul_neg_of_neg_of_pos (by linarith) hK)
+    ext z
+    rw [Set.mem_ofPred_eq, hmem z, hempty]
+    simp
+  · have hne : m - m₀ ≠ 0 := sub_ne_zero.2 hgt.ne'
+    obtain ⟨x₁, hx₁, x₂, hx₂, hS, hd⟩ := (hfold (m - m₀) hμ hne).1 (mul_pos (by linarith) hK)
+    have hderiv : deriv (fun y => F₀ y - (m - m₀) * B y) = cubicDeriv a c k m := by
+      have : (fun y => F₀ y - (m - m₀) * B y) = cubic a c k m := by
+        funext y; rw [hFB]; congr 1; ring
+      rw [this]
+      exact funext fun x => (hasDerivAt_cubic a c k m x).deriv
+    rw [hderiv] at hd
+    have hz : ∀ x, x ∈ ({x₁, x₂} : Set ℝ) → |x - E| < r ∧ cubic a c k m x = 0 := by
+      intro x hx
+      rw [← hS, Set.mem_sep_iff, Set.mem_Ioo] at hx
+      refine ⟨abs_sub_lt_iff.2 ⟨by linarith [hx.1.2], by linarith [hx.1.1]⟩, ?_⟩
+      rw [← hx.2, hFB]; congr 1; ring
+    obtain ⟨hr₁, hz₁⟩ := hz x₁ (Set.mem_insert _ _)
+    obtain ⟨hr₂, hz₂⟩ := hz x₂ (Set.mem_insert_of_mem _ rfl)
+    -- the types at the two zeros
+    have htypes : ∀ x, |x - E| < r → cubic a c k m x = 0 →
+        (0 < cubicDeriv a c k m x → linearType (jacobian a b c k m x ((1 - x) / c)).trace
           (jacobian a b c k m x ((1 - x) / c)).det = .saddle) ∧
-        (d (m - m₀) x < 0 → linearType (jacobian a b c k m x ((1 - x) / c)).trace
+        (cubicDeriv a c k m x < 0 → linearType (jacobian a b c k m x ((1 - x) / c)).trace
           (jacobian a b c k m x ((1 - x) / c)).det = .stableNode) := by
       intro x hx hx0
-      rw [hcubic] at hx0
-      rw [hderiv]
-      have hxI' := hxI x hx
-      obtain ⟨-, -, hoff⟩ := jacobian_interior (b := b) hc hk.le hxI'.1 hx0
+      have hxI : x ∈ Ioo (0 : ℝ) 1 := by rw [abs_lt] at hx; constructor <;> linarith
+      obtain ⟨-, -, hoff, -⟩ := jacobian_interior (b := b) hc hk.le hxI.1 hx0
       have hgx : 0 < g x := hrdg (by rw [Real.dist_eq]; exact lt_of_lt_of_le hx hrd')
-      have hden : 0 < 1 + k * x := by have := hxI'.1; positivity
-      have hy' : 0 < (1 - x) / c := div_pos (by linarith [hxI'.2]) hc
-      refine interior_types hb hc hk.le ha0.le hak hxI' hx0 ?_
+      have hden : 0 < 1 + k * x := by have := hxI.1; positivity
+      have hy' : 0 < (1 - x) / c := div_pos (by linarith [hxI.2]) hc
+      refine interior_types hb hc hk.le hak hxI hx0 ?_
       rw [hoff]
       have : (1 + 2 * k * x) / (1 + k * x) ^ 2 - (1 - x) / c = g x / (c * (1 + k * x) ^ 2) := by
         simp only [hg]; field_simp
       rw [this]
       positivity
-    set X₁ : Fin 2 → ℝ := ![x₁, (1 - x₁) / c]
-    set X₂ : Fin 2 → ℝ := ![x₂, (1 - x₂) / c]
-    have hS : {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1 ∧ field a b c k m z = 0 ∧ |z 0 - E| < r} =
-        {X₁, X₂} := by
+    have hSet : {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1 ∧ field a b c k m z = 0 ∧ |z 0 - E| < r} =
+        {![x₁, (1 - x₁) / c], ![x₂, (1 - x₂) / c]} := by
       ext z
-      rw [Set.mem_ofPred_eq, hmem z, Set.mem_insert_iff, Set.mem_singleton_iff]
+      rw [Set.mem_ofPred_eq, hmem z, hS, Set.mem_insert_iff, Set.mem_singleton_iff,
+        Set.mem_insert_iff, Set.mem_singleton_iff]
       constructor
-      · rintro ⟨hz, hz1, hz0⟩
-        rcases huniq (z 0) hz hz0 with h | h
+      · rintro ⟨h | h, hz1⟩
         · left; rw [vec_eq z, hz1, h]
         · right; rw [vec_eq z, hz1, h]
       · rintro (rfl | rfl)
-        · exact ⟨by simpa [X₁] using hx₁, by simp [X₁], by simpa [X₁] using hz₁⟩
-        · exact ⟨by simpa [X₂] using hx₂, by simp [X₂], by simpa [X₂] using hz₂⟩
-    have hne : X₁ ≠ X₂ := by
+        · exact ⟨Or.inl rfl, rfl⟩
+        · exact ⟨Or.inr rfl, rfl⟩
+    have hne12 : (![x₁, (1 - x₁) / c] : Fin 2 → ℝ) ≠ ![x₂, (1 - x₂) / c] := by
       intro h
-      have := congrFun h 0
-      simp [X₁, X₂] at this
-      linarith
-    rcases lt_or_gt_of_ne hα0 with hαn | hαp
-    · -- `α < 0`: the saddle is at `x₁`, the node at `x₂`
-      have hd₁' : 0 < d (m - m₀) x₁ := pos_of_mul_neg_right hd₁ hαn.le
-      have hd₂' : d (m - m₀) x₂ < 0 := neg_of_mul_pos_right hd₂ hαn.le
-      refine ⟨X₁, X₂, hne, hS, ?_, ?_⟩
-      · simpa [X₁] using (htypes x₁ hx₁ hz₁).1 hd₁'
-      · simpa [X₂] using (htypes x₂ hx₂ hz₂).2 hd₂'
-    · -- `α > 0`: the node is at `x₁`, the saddle at `x₂`
-      have hd₁' : d (m - m₀) x₁ < 0 := neg_of_mul_neg_right hd₁ hαp.le
-      have hd₂' : 0 < d (m - m₀) x₂ := pos_of_mul_pos_right hd₂ hαp.le
-      refine ⟨X₂, X₁, hne.symm, by rw [hS, Set.pair_comm], ?_, ?_⟩
-      · simpa [X₂] using (htypes x₂ hx₂ hz₂).1 hd₂'
-      · simpa [X₁] using (htypes x₁ hx₁ hz₁).2 hd₁'
+      have h0 : x₁ = x₂ := congrFun h 0
+      exact lt_asymm hx₂.1 (h0 ▸ hx₁.2)
+    rcases lt_trichotomy (cubicDeriv a c k m x₁) 0 with h₁ | h₁ | h₁
+    · -- the stable node at `x₁`, the saddle at `x₂`
+      have h₂ : 0 < cubicDeriv a c k m x₂ := pos_of_mul_neg_right hd h₁.le
+      exact ⟨_, _, hne12.symm, by rw [hSet, Set.pair_comm], (htypes x₂ hr₂ hz₂).1 h₂,
+        (htypes x₁ hr₁ hz₁).2 h₁⟩
+    · rw [h₁, zero_mul] at hd
+      exact absurd hd (lt_irrefl 0)
+    · -- the saddle at `x₁`, the stable node at `x₂`
+      have h₂ : cubicDeriv a c k m x₂ < 0 := neg_of_mul_neg_right hd h₁.le
+      exact ⟨_, _, hne12, hSet, (htypes x₁ hr₁ hz₁).1 h₁, (htypes x₂ hr₂ hz₂).2 h₂⟩
 
 /-- `(a₁, m_SN)` is the only pair `(a, m)` with `P(E) = P'(E) = 0`. -/
 private theorem aSN_mSN_unique {E a' m' : ℝ} (hE0 : 0 < E) (hc : 0 < c) (hk : 0 ≤ k)
@@ -1568,7 +1365,7 @@ section Homogeneous
 variable {a b c k m : ℝ} {γ : ℝ → Fin 2 → ℝ}
 
 /-- A solution with positive initial values is `C¹` on `(0, ∞)`. -/
-private theorem contDiffOn_solution (hk : 0 ≤ k) (h : IsSolution a b c k m γ)
+private theorem contDiffOn_solution (hk : 0 ≤ k) (h : IsForwardSolution (field a b c k m) γ)
     (hx0 : 0 < γ 0 0) : ContDiffOn ℝ 1 γ (Ioi 0) := by
   have hW : ∀ t ∈ Ioi (0 : ℝ), γ t ∈ {z : Fin 2 → ℝ | 0 < 1 + k * z 0} := fun t ht => by
     have := x_pos h hx0 t (le_of_lt ht)
@@ -1587,7 +1384,8 @@ private theorem contDiffOn_solution (hk : 0 ≤ k) (h : IsSolution a b c k m γ)
 /-- **Spatially homogeneous solutions.** If `γ` solves the model with positive initial values,
 then the spatially constant pair `(γ t 0, γ t 1)` is a classical solution of the diffusive model
 on every open set, whose values converge in `L¹(Ω)` to the initial values as `t → 0⁺`. -/
-private theorem homogeneous (hk : 0 ≤ k) (h : IsSolution a b c k m γ) (hx0 : 0 < γ 0 0) {n : ℕ}
+private theorem homogeneous (hk : 0 ≤ k) (h : IsForwardSolution (field a b c k m) γ)
+    (hx0 : 0 < γ 0 0) {n : ℕ}
     {Ω : Set (EuclideanSpace ℝ (Fin n))} (ρ : EuclideanSpace ℝ (Fin n) → ℝ) (d₁ d₂ : ℝ) :
     IsClassicalSolution Ω ρ d₁ d₂ a b c k m (fun t _ => γ t 0) (fun t _ => γ t 1) ∧
       Tendsto (fun t => ∫ _ in Ω, |γ t 0 - γ 0 0|) (𝓝[>] 0) (𝓝 0) ∧
@@ -1673,8 +1471,8 @@ initial data `c, d > 0` the dynamics of the diffusive system and of its kinetic 
 equivalent. -/
 theorem dynamics_stability_saddleNode :
     (∀ a b c k m : ℝ, 0 < a → 0 < b → 0 < c → 0 < k → 0 < m →
-      (∀ z₀ : Fin 2 → ℝ, 0 ≤ z₀ → ∃ γ, IsSolution a b c k m γ ∧ γ 0 = z₀) ∧
-      (∀ γ, IsSolution a b c k m γ → 0 < γ 0 0 → 0 < γ 0 1 →
+      (∀ z₀ : Fin 2 → ℝ, 0 ≤ z₀ → ∃ γ, IsForwardSolution (field a b c k m) γ ∧ γ 0 = z₀) ∧
+      (∀ γ, IsForwardSolution (field a b c k m) γ → 0 < γ 0 0 → 0 < γ 0 1 →
         (∀ t, 0 ≤ t → 0 < γ t 0 ∧ 0 < γ t 1 ∧ γ t 0 ≤ max (γ 0 0) 1 ∧
           γ t 1 ≤ max (γ 0 1) 1) ∧
         ∀ ε > 0, ∀ᶠ t in atTop, 1 - c - ε ≤ γ t 0 ∧ γ t 0 ≤ 1 + ε ∧
@@ -1710,7 +1508,7 @@ theorem dynamics_stability_saddleNode :
         HasDerivAt (fun s => s * (1 / (1 + k * x) - s - a * x - m * x * s) / (x * s))
           (-((1 + m * x) / x)) y ∧
         -(b / y) - (1 + m * x) / x < 0) ∧
-      (∀ γ, IsSolution a b c k m γ → 0 < γ 0 0 → 0 < γ 0 1 → ∀ T > 0,
+      (∀ γ, IsForwardSolution (field a b c k m) γ → 0 < γ 0 0 → 0 < γ 0 1 → ∀ T > 0,
         (∀ t, 0 ≤ t → γ (t + T) = γ t) → ∀ t, 0 ≤ t → γ t = γ 0) ∧
       (c < 1 → k < 1 / a - 1 → ∃ x ∈ Ioo 0 1, cubic a c k m x = 0 ∧
         linearType (jacobian a b c k m x ((1 - x) / c)).trace
@@ -1718,8 +1516,9 @@ theorem dynamics_stability_saddleNode :
         IsGloballyAsymptoticallyStableOn a b c k m {z | 0 < z 0 ∧ 0 < z 1}
           ![x, (1 - x) / c])) ∧
     (∀ b c k E : ℝ, 0 < b → 0 < c → 0 < E → E < 1 → 0 < k → k < 1 / aSN c k E - 1 →
-      c ≠ (E ^ 3 * k ^ 3 + 3 * E ^ 2 * k ^ 2 + 3 * E * k + 1) /
-        (3 * E ^ 2 * k ^ 2 + 3 * E * k + 1) →
+      1 < c ∧ (E ^ 3 * k ^ 3 + 3 * E ^ 2 * k ^ 2 + 3 * E * k + 1) /
+        (3 * E ^ 2 * k ^ 2 + 3 * E * k + 1) < c ∧
+      1 - aSN c k E * c - k < mSN c k E ∧
       cubic (aSN c k E) c k (mSN c k E) E = 0 ∧
       deriv (cubic (aSN c k E) c k (mSN c k E)) E = 0 ∧
       (∀ a' m', cubic a' c k m' E = 0 → deriv (cubic a' c k m') E = 0 →
@@ -1730,20 +1529,16 @@ theorem dynamics_stability_saddleNode :
       ∃ ε > 0, ∃ r > 0, ∀ m, |m - mSN c k E| < ε →
         (m = mSN c k E → {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1 ∧
           field (aSN c k E) b c k m z = 0 ∧ |z 0 - E| < r} = {![E, (1 - E) / c]}) ∧
-        ((m - mSN c k E) * (c - (E ^ 3 * k ^ 3 + 3 * E ^ 2 * k ^ 2 + 3 * E * k + 1) /
-            (3 * E ^ 2 * k ^ 2 + 3 * E * k + 1)) < 0 →
+        (m < mSN c k E → {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1 ∧
+          field (aSN c k E) b c k m z = 0 ∧ |z 0 - E| < r} = ∅) ∧
+        (mSN c k E < m → ∃ z₁ z₂ : Fin 2 → ℝ, z₁ ≠ z₂ ∧
           {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1 ∧ field (aSN c k E) b c k m z = 0 ∧
-            |z 0 - E| < r} = ∅) ∧
-        (0 < (m - mSN c k E) * (c - (E ^ 3 * k ^ 3 + 3 * E ^ 2 * k ^ 2 + 3 * E * k + 1) /
-            (3 * E ^ 2 * k ^ 2 + 3 * E * k + 1)) →
-          ∃ z₁ z₂ : Fin 2 → ℝ, z₁ ≠ z₂ ∧
-            {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1 ∧ field (aSN c k E) b c k m z = 0 ∧
-              |z 0 - E| < r} = {z₁, z₂} ∧
-            linearType (jacobian (aSN c k E) b c k m (z₁ 0) (z₁ 1)).trace
-              (jacobian (aSN c k E) b c k m (z₁ 0) (z₁ 1)).det = .saddle ∧
-            linearType (jacobian (aSN c k E) b c k m (z₂ 0) (z₂ 1)).trace
-              (jacobian (aSN c k E) b c k m (z₂ 0) (z₂ 1)).det = .stableNode)) ∧
-    (∀ a b c k m : ℝ, 0 < k → ∀ γ, IsSolution a b c k m γ → 0 < γ 0 0 →
+            |z 0 - E| < r} = {z₁, z₂} ∧
+          linearType (jacobian (aSN c k E) b c k m (z₁ 0) (z₁ 1)).trace
+            (jacobian (aSN c k E) b c k m (z₁ 0) (z₁ 1)).det = .saddle ∧
+          linearType (jacobian (aSN c k E) b c k m (z₂ 0) (z₂ 1)).trace
+            (jacobian (aSN c k E) b c k m (z₂ 0) (z₂ 1)).det = .stableNode)) ∧
+    (∀ a b c k m : ℝ, 0 < k → ∀ γ, IsForwardSolution (field a b c k m) γ → 0 < γ 0 0 →
       ∀ (n : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin n))) (ρ : EuclideanSpace ℝ (Fin n) → ℝ)
         (d₁ d₂ : ℝ),
         IsClassicalSolution Ω ρ d₁ d₂ a b c k m (fun t _ => γ t 0) (fun t _ => γ t 1) ∧
@@ -1753,7 +1548,7 @@ theorem dynamics_stability_saddleNode :
     homogeneous hk.le h hx0 ρ d₁ d₂⟩
   · -- solutions: existence, positivity, bounds, permanence
     intro a b c k m ha hb hc hk hm
-    have hsol : ∀ γ, IsSolution a b c k m γ → 0 < γ 0 0 → 0 < γ 0 1 →
+    have hsol : ∀ γ, IsForwardSolution (field a b c k m) γ → 0 < γ 0 0 → 0 < γ 0 1 →
         ∀ ε > 0, ∀ᶠ t in atTop, 1 - c - ε ≤ γ t 0 ∧ γ t 0 ≤ 1 + ε ∧
           (1 / (1 + k) - a) / (1 + m) - ε ≤ γ t 1 ∧ γ t 1 ≤ 1 + ε := by
       intro γ h hx0 hy0 ε hε
@@ -1778,11 +1573,11 @@ theorem dynamics_stability_saddleNode :
     · linarith [min_le_right (1 - c) ((1 / (1 + k) - a) / (1 + m)), ht.2.2.1]
   · -- boundary equilibria and their linearizations
     intro a b c k m ha hb hc hk hm
-    have hT₀ := linearType_triangular (M := jacobian a b c k m 0 0)
+    have hT₀ := linearType_of_triangular (M := jacobian a b c k m 0 0)
       (by rw [jacobian_E₀]; simp)
-    have hT₁ := linearType_triangular (M := jacobian a b c k m 1 0)
+    have hT₁ := linearType_of_triangular (M := jacobian a b c k m 1 0)
       (by rw [jacobian_E₁]; simp)
-    have hT₂ := linearType_triangular (M := jacobian a b c k m 0 1)
+    have hT₂ := linearType_of_triangular (M := jacobian a b c k m 0 1)
       (by rw [jacobian_E₂]; simp)
     rw [jacobian_E₀] at hT₀
     rw [jacobian_E₁] at hT₁
@@ -1794,24 +1589,24 @@ theorem dynamics_stability_saddleNode :
       fun x y hd => hasFDerivAt_field a b c k m x y hd,
       fun z => ?_, ?_, fun z => ?_, fun h => ?_, fun h => ?_, fun z => ?_, fun h => ?_,
       fun h => ?_⟩
-    · rw [mem_spectrum_triangular (by rw [jacobian_E₀]; simp), jacobian_E₀]; simp
+    · rw [mem_spectrum_of_triangular (by rw [jacobian_E₀]; simp), jacobian_E₀]; simp
     · rw [jacobian_E₀]; exact hT₀.2.1 hb one_pos
-    · rw [mem_spectrum_triangular (by rw [jacobian_E₁]; simp), jacobian_E₁]; simp
+    · rw [mem_spectrum_of_triangular (by rw [jacobian_E₁]; simp), jacobian_E₁]; simp
     · rw [jacobian_E₁]
       refine hT₁.1 (by linarith) ?_
       have : 1 / a < 1 + k := by linarith
       rw [div_lt_iff₀ ha] at this
       rw [sub_neg, div_lt_iff₀ hk1]; linarith
     · rw [jacobian_E₁]
-      refine hT₁.2.2 (mul_neg_of_neg_of_pos (by linarith) ?_)
+      refine hT₁.2.2.1 (mul_neg_of_neg_of_pos (by linarith) ?_)
       have : 1 + k < 1 / a := by linarith
       rw [lt_div_iff₀ ha] at this
       rw [sub_pos, lt_div_iff₀ hk1]; linarith
-    · rw [mem_spectrum_triangular (by rw [jacobian_E₂]; simp), jacobian_E₂]; simp
+    · rw [mem_spectrum_of_triangular (by rw [jacobian_E₂]; simp), jacobian_E₂]; simp
     · rw [jacobian_E₂]
       exact hT₂.1 (mul_neg_of_pos_of_neg hb (by linarith)) (by norm_num)
     · rw [jacobian_E₂]
-      exact hT₂.2.2 (mul_neg_of_pos_of_neg (mul_pos hb (by linarith)) (by norm_num))
+      exact hT₂.2.2.1 (mul_neg_of_pos_of_neg (mul_pos hb (by linarith)) (by norm_num))
   · -- positive equilibria
     intro a b c k m ha hb hc hk hm
     exact ⟨pos_equilibrium_iff hb hc hk.le, fun hc1 hks => cubic_existsUnique ha hc hc1 hk hm hks⟩
@@ -1833,19 +1628,22 @@ theorem dynamics_stability_saddleNode :
       simp only [jacobian, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one]
       nlinarith
-    have hnode := (interior_types hb hc hk.le ha.le hak hxs hP hoff).2
+    have hnode := (interior_types hb hc hk.le hak hxs hP hoff).2
       (cubicDeriv_neg hc1 hk hm hxs.1 hP)
     refine ⟨xs, hxs, hP, hnode, ?_,
       fun γ h hγ => tendsto_E₂ ha hb hc hc1 hk hm hks hxs hP h hγ.1 hγ.2⟩
     obtain ⟨hΔ, hτ, -⟩ := linearType_eq_stableNode_iff.1 hnode
     have hE := (pos_equilibrium_iff (a := a) (m := m) hb hc hk.le ![xs, (1 - xs) / c]).2
       ⟨by simpa using hxs, by simp, by simpa using hP⟩
-    exact isLyapunovStable_of_isHurwitz (by have := hxs.1; positivity) hE.2.2
-      ((isHurwitz_iff_trace_neg_and_det_pos _).2 ⟨hτ, hΔ⟩)
+    exact IsLocallyExponentiallyStable.isLyapunovStable
+      (MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt hE.2.2
+        (hasFDerivAt_field a b c k m _ _ (by have := hxs.1; positivity))
+        ((isHurwitz_iff_trace_neg_and_det_pos _).2 ⟨hτ, hΔ⟩))
   · -- the saddle-node bifurcation
-    intro b c k E hb hc hE0 hE1 hk hks hcne
-    obtain ⟨hPE, hdPE, hfield, hdet, htr, hfold⟩ := saddle_node hb hE0 hE1 hc hk hks hcne
-    refine ⟨hPE, by rw [(hasDerivAt_cubic _ _ _ _ E).deriv]; exact hdPE,
+    intro b c k E hb hc hE0 hE1 hk hks
+    obtain ⟨hc1, hcx, hm₁, hPE, hdPE, hfield, hdet, htr, hfold⟩ :=
+      saddle_node hb hE0 hE1 hc hk hks
+    refine ⟨hc1, hcx, hm₁, hPE, by rw [(hasDerivAt_cubic _ _ _ _ E).deriv]; exact hdPE,
       fun a' m' h₁ h₂ => aSN_mSN_unique hE0 hc hk.le h₁
         (by rwa [(hasDerivAt_cubic _ _ _ _ E).deriv] at h₂), hfield, hdet, htr, hfold⟩
 
