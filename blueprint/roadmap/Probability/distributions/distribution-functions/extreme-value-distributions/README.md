@@ -19,7 +19,7 @@ Use one shape convention to read the support of a limit. In the worked capstone,
 - [Three types of normalized maxima](gev-types.md)
 - [Maximum domain of attraction](maxima-attraction.md)
 - [A moving cutoff for an IID maximum](maxima-tail-criterion.md)
-- [Worked capstone: the finite-sample exponential maximum](maxima-exponential-cdf.md)
+- [Worked capstone: the exponential maximum and its Gumbel limit](maxima-exponential-cdf.md)
 - [Bounded contrast: the uniform endpoint limit](maxima-uniform-limit.md)
 
 ### 3. Choose what to retain

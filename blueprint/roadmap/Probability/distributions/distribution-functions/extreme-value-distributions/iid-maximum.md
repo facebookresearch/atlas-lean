@@ -25,7 +25,7 @@ For a fixed $t$ with $F(t)<1$, the probability $F(t)^n$ tends to zero. To keep s
 ## Depends on
 
 - [Definition of a distribution function](../../../convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
-- [Independent observations and their finite-dimensional product law](../../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [Mutual independence of random variables](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 

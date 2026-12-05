@@ -1,22 +1,21 @@
 # Endpoint scaling of a uniform maximum
 
-Let $X_1,X_2,\ldots$ be mutually independent, each uniform on $[0,1]$. For positive integers $n$, put $M_n=\max_{1\le i\le n}X_i$. At every real $x$ the endpoint-scaled maximum has the limit
+Let $X_1,X_2,\ldots$ be mutually independent, each uniform on $[0,1]$. For positive integers $n$, put $M_n=\max_{1\le i\le n}X_i$. For every fixed $x\le0$ the endpoint-scaled maximum has the limit
 
 $$
-\lim_{n\to\infty}\Pr\bigl(n(M_n-1)\le x\bigr)=
-\begin{cases} e^x,&x<0,\\ 1,&x\ge0.\end{cases}
+\lim_{n\to\infty}\Pr\bigl(n(M_n-1)\le x\bigr)=e^x.
 $$
 
 ## Proof and contrast
 
-The single-observation CDF at $1+x/n$ is zero below 0, equals $1+x/n$ on $[0,1]$, and is one above 1. The exact probability is therefore zero for $x<-n$, $(1+x/n)^n$ for $-n\le x\le0$, and one for $x>0$. At the two joining points it is respectively zero and one. For fixed $x<0$ and all large $n$, the upper-tail probability at $1+x/n$ is $-x/n$; use the [moving-cutoff criterion](maxima-tail-criterion.md) with $\tau=-x$. For $x\ge0$ the event already has probability one.
+The single-observation CDF at $1+x/n$ is zero below 0, equals $1+x/n$ on $[0,1]$, and is one above 1. The exact probability is therefore zero for $x<-n$, $(1+x/n)^n$ for $-n\le x\le0$, and one for $x>0$. At the two joining points it is respectively zero and one. For fixed $x<0$ and all large $n$, the upper-tail probability at $1+x/n$ is $-x/n$; use the [moving-cutoff criterion](maxima-tail-criterion.md) with $\tau=-x$. At $x=0$ both sides equal one. For $x>0$ no limit calculation is needed: $M_n\le1$ almost surely, so the probability is one for every $n$.
 
 The limiting CDF is $G_{-1}(x+1)$ in the [GEV convention](gev-types.md), not $G_{-1}(x)$. Centering by $\log n$ would instead give $M_n-\log n\le1-\log n$ almost surely and a CDF tending to one at every fixed cutoff. Boundedness alone does not prescribe this $1/n$ scale.
 
 ## Depends on
 
 - [Distribution functions](../../../convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
-- [Independent observations and their finite-dimensional product law](../../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [Mutual independence of random variables](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 
