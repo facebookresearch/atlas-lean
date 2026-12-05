@@ -13,11 +13,11 @@ have unique solutions from $p(0) = \frac12$ with $p'(0) > 0$), antisymmetric, $p
 $$p(x) = -\frac12 + \frac32 \tanh^2\Bigl(\sqrt{\frac{s}{2\sigma^2}}\, x + \operatorname{artanh}\sqrt{\tfrac23}\Bigr),$$
 
 with central slope $p'(0) = \sqrt{s/(3\sigma^2)}$. Since $p''(0^-) = s/(2\sigma^2) = -p''(0^+)$, no solution is twice differentiable at $0$. The cline depends
-on $x$ only through $x\sqrt s/\sigma$. This is the continuous-space analogue of [logistic selection](weak-selection-and-the-logistic-approximation.md) balanced by migration.
+on $x$ only through $x\sqrt s/\sigma$. This is the continuous-space analogue of [logistic selection](../../detecting-selection/selective-sweeps/sweep-traj.md) balanced by migration.
 
 ## Related topics
 
-- [Weak haploid selection follows the logistic curve on the time scale 1/s](weak-selection-and-the-logistic-approximation.md)
+- [Logistic trajectory of a selective sweep](../../detecting-selection/selective-sweeps/sweep-traj.md)
 
 ## Sources
 

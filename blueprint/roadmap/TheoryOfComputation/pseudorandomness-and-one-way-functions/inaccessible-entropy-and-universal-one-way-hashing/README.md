@@ -3,6 +3,8 @@
 - [Enhanced target collision resistance](enhanced-target-collision-resistance.md)
 - [Naor–Yung: one-way permutations yield universal one-way hash functions](naor-yung-one-way-permutations-yield-uowhfs.md)
 - [Real sample entropy of a function](real-sample-entropy.md)
+- [Computing real sample entropy from an enumerated fiber](real-sample-entropy-eq-logb-card-of-mem.md)
+- [Expected real sample entropy is conditional entropy](mean-real-sample-entropy-eq-conditional.md)
 - [Shoup's XOR-masking composition of target collision-resistant compression functions](shoup-xor-masking-composition.md)
 - [Collision finders and accessible average max-entropy](accessible-average-max-entropy.md)
 - [Inaccessible average max-entropy from any one-way function](inaccessible-entropy-from-one-way-functions.md)

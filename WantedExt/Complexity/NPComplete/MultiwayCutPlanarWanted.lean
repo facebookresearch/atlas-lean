@@ -22,6 +22,7 @@ Algorithm Theory (SWAT 2024), LIPIcs 294 (2024), 29:1-29:17, doi:10.4230/LIPIcs.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultiwayCutPlanarDefs
 
@@ -53,20 +54,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **MULTIWAY CUT ON PLANAR GRAPHS is NP-complete.** Source: Dahlhaus, Johnson, Papadimitriou,
-Seymour and Yannakakis (1994); Johnson, Martin, Pandey, Paulusma, Smith and van Leeuwen (2024),
-Theorem 1.1. -/
-public theorem_wanted multiwayCutPlanar_npComplete :
-    multiwayCutPlanarDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiwayCutPlanarDec
+/-- **MULTIWAY CUT ON PLANAR GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multiwayCutPlanar_mem_NP :
+    multiwayCutPlanarDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTIWAY CUT ON PLANAR GRAPHS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Dahlhaus, Johnson, Papadimitriou, Seymour and Yannakakis
+(1994); Johnson, Martin, Pandey, Paulusma, Smith and van Leeuwen (2024), Theorem 1.1. -/
+public theorem_wanted satDec_polyManyOneRed_multiwayCutPlanar :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiwayCutPlanarDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiwayCutPlanar

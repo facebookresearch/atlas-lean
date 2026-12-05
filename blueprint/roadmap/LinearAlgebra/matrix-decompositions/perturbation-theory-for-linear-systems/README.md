@@ -6,9 +6,10 @@ $$\frac{\|\delta x\|}{\|x\|} \le \frac{\kappa(A)}{1 - \|E\|\,\|A^{-1}\|} \left(\
 
 Together with backward stability (the computed solution exactly solves a system whose data differ from $A$ and $b$ by a few units of roundoff relative to their size), this bounds the error of a computed solution by about $\kappa(A)$ times the machine precision. In the 2-norm, $1/\kappa(A)$ is exactly the relative distance from $A$ to the nearest singular matrix, and the backward error of an approximate solution $\hat x \ne 0$ is its residual $\|A\hat x - b\|$ divided by $\|\hat x\|$.
 
-The statements follow J. W. Demmel's graduate course (Math 221, UC Berkeley, Lecture 3 notes of 10 September 2024; course text J. W. Demmel, *Applied Numerical Linear Algebra*, SIAM, 1997). They hold for bounded operators on Banach spaces, and the 2-norm results on inner product spaces (the distance to the nearest singular operator on nonzero finite-dimensional ones), which include square matrices with an operator norm.
+The condition number bound and the backward error follow J. W. Demmel's graduate course (Math 221, UC Berkeley, Lecture 3 notes of 10 September 2024; course text J. W. Demmel, *Applied Numerical Linear Algebra*, SIAM, 1997). They hold for bounded operators on Banach spaces, and the 2-norm results on inner product spaces (the distance to the nearest singular operator on nonzero finite-dimensional ones), which include square matrices with an operator norm. The condition number of the normal equations for real $m \times n$ matrices with $m > n$ follows T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, Section 3.2; the square nonsingular case follows Y. Saad, *Iterative Methods for Sparse Linear Systems*, Section 8.1.
 - [Condition number bound for linear systems](condition-number-bound/README.md)
 - [Backward error of an approximate solution](backward-error/README.md)
+- [Condition number of the normal equations](condition-number-of-the-normal-equations.md)
 
 ## Related topics
 
