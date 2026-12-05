@@ -27,27 +27,43 @@ example {X Y : Over (Spec (.of k))} (φ : X ⟶ Y) (x : X.left) :
         (Scheme.Hom.maximalIdeal_le_comap_stalkAlgHom φ x) :=
   rfl
 
--- The differential is `k`-linear, from `T_x X` to `T_{φ x} Y`.
-example {X Y : Over (Spec (.of k))} (φ : X ⟶ Y) (x : X.left) (c : k)
-    (v w : Scheme.tangentSpace X x) :
-    Scheme.Hom.differential φ x (c • v + w) =
-      c • Scheme.Hom.differential φ x v + Scheme.Hom.differential φ x w := by
+-- The differential is `k`-linear, from `T_p X` to `T_{φ ∘ p} Y`.
+example {X Y : Over (Spec (.of k))} (φ : X ⟶ Y) (p : 𝟙_ (Over (Spec (.of k))) ⟶ X) (c : k)
+    (v w : Scheme.tangentSpace X p) :
+    Scheme.Hom.differential φ p (c • v + w) =
+      c • Scheme.Hom.differential φ p v + Scheme.Hom.differential φ p w := by
   simp
 
 -- The chain rule, evaluated at a tangent vector.
-example {X Y Z : Over (Spec (.of k))} (φ : X ⟶ Y) (ψ : Y ⟶ Z) (x : X.left)
-    (v : Scheme.tangentSpace X x) :
-    Scheme.Hom.differential (φ ≫ ψ) x v =
-      Scheme.Hom.differential ψ (φ.left x) (Scheme.Hom.differential φ x v) :=
-  LinearMap.congr_fun (Scheme.Hom.differential_comp φ ψ x) v
+example {X Y Z : Over (Spec (.of k))} (φ : X ⟶ Y) (ψ : Y ⟶ Z) (p : 𝟙_ (Over (Spec (.of k))) ⟶ X)
+    (v : Scheme.tangentSpace X p) :
+    Scheme.Hom.differential (φ ≫ ψ) p v =
+      Scheme.Hom.differential ψ (p ≫ φ) (Scheme.Hom.differential φ p v) :=
+  LinearMap.congr_fun (Scheme.Hom.differential_comp φ ψ p) v
+
+-- The differential is the dual of the cotangent map: `dφ_p v ([m]) = v ([φ^♯ m])`.
+example {X Y : Over (Spec (.of k))} (φ : X ⟶ Y) (p : 𝟙_ (Over (Spec (.of k))) ⟶ X)
+    (v : Scheme.tangentSpace X p)
+    (m : maximalIdeal (Y.left.presheaf.stalk (φ.left (Scheme.pointOfSection p)))) :
+    Scheme.Hom.differential φ p v ((maximalIdeal _).toCotangent m) =
+      v ((maximalIdeal _).toCotangent
+        ⟨Scheme.Hom.stalkAlgHom φ _ m, Scheme.Hom.maximalIdeal_le_comap_stalkAlgHom φ _ m.2⟩) :=
+  rfl
 
 -- The Lie algebra of a group scheme is a `k`-vector space.
 noncomputable example (G : Over (Spec (.of k))) [GrpObj G] : Module k (GrpObj.lie G) :=
   inferInstance
 
+-- At the identity of a group scheme, the residue field is `k`.
+example (G : Over (Spec (.of k))) [GrpObj G] :
+    Function.Surjective
+      (algebraMap k (ResidueField (G.left.presheaf.stalk (Scheme.pointOfSection η[G])))) :=
+  Scheme.surjective_algebraMap_residueField_pointOfSection η[G]
+
 -- A constant morphism to the identity has zero differential.
-example (G : Over (Spec (.of k))) [GrpObj G] (X : Over (Spec (.of k))) (x : X.left) :
-    Scheme.Hom.differential (toUnit X ≫ η[G]) x = 0 :=
-  Scheme.Hom.differential_eq_zero_of_factors η[G] x
+example (G : Over (Spec (.of k))) [GrpObj G] (X : Over (Spec (.of k)))
+    (p : 𝟙_ (Over (Spec (.of k))) ⟶ X) :
+    Scheme.Hom.differential (toUnit X ≫ η[G]) p = 0 :=
+  Scheme.Hom.differential_eq_zero_of_factors η[G] p
 
 end MathlibExtTest.SchemeTangentSpace
