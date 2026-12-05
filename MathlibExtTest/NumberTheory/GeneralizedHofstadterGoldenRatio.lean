@@ -10,7 +10,8 @@ module
 
 import MathlibExt.NumberTheory.GeneralizedHofstadterGoldenRatio
 
-/-! Golden-ratio floors computed from Hofstadter's G-sequence, and where `1 ≤ m` is needed. -/
+/-! Golden-ratio floors computed from Hofstadter's G-sequence, where `1 ≤ m` is needed, and an
+upper Wythoff number that is no lower one. -/
 
 open scoped goldenRatio
 
@@ -35,5 +36,16 @@ example : ⌊((⌊((1 : ℕ) : ℝ) * φ⌋₊ : ℕ) : ℝ) * φ⌋₊ + 1 = �
 -- The first identity needs `1 ≤ m`: for `m = 0` it reads `0 + 1 = 0`.
 example : ⌊((⌊((0 : ℕ) : ℝ) * φ⌋₊ : ℕ) : ℝ) * φ⌋₊ + 1 ≠ ⌊((0 : ℕ) : ℝ) * φ ^ 2⌋₊ := by
   simp
+
+-- `2 = ⌊φ²⌋` is an upper Wythoff number, so by Rayleigh's theorem no `⌊kφ⌋` with `k ≥ 1` is `2`.
+example : ¬ ∃ k : ℕ, 0 < k ∧ ⌊(k : ℝ) * φ⌋₊ = 2 := by
+  have h1 : ⌊((1 : ℕ) : ℝ) * φ⌋₊ = 1 := by
+    have := (floor_mul_goldenRatio_le_iff 1 1).2 (by decide)
+    have := le_floor_mul_goldenRatio 1
+    omega
+  have h2 : ⌊((1 : ℕ) : ℝ) * φ ^ 2⌋₊ = 2 := by
+    rw [floor_mul_goldenRatio_sq, h1]
+  exact fun h => ((xor_iff_or_and_not_and _ _).1
+    (xor_exists_floor_mul_goldenRatio (v := 2) (by decide))).2 ⟨h, 1, by decide, h2⟩
 
 end MetaMathlibExt.GeneralizedHofstadterGoldenRatioTest
