@@ -128,4 +128,13 @@ example (u : ℝ → Fin 2 → ℝ) (x₀ : Fin 2 → ℝ) (t : ℝ) :
   rw [matrix_variationOfConstants]
   simp
 
+/-- The product rule in integral form needs only interval integrability: here both integrands
+are the discontinuous `step`. -/
+example : (1 + ∫ s in (-1 : ℝ)..1, step s) * (2 + ∫ s in (-1 : ℝ)..1, step s) =
+    1 * 2 + ∫ s in (-1 : ℝ)..1,
+      (step s * (2 + ∫ r in (-1 : ℝ)..s, step r) + (1 + ∫ r in (-1 : ℝ)..s, step r) * step s) := by
+  have h := (intervalIntegrable_iff_integrableOn_Icc_of_le (by norm_num : (-1 : ℝ) ≤ 1)).2
+    integrableOn_step
+  exact add_integral_mul_add_integral 1 2 h h
+
 end MathlibExt.Analysis.ODE.Caratheodory

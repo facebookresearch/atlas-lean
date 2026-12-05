@@ -20,6 +20,11 @@ in the recursion and join their tilings. For $n \ge 0$, the codes of $\Lambda_{2
 $\Lambda_{2n+5}$ are the $n$-fold iterates of $3 \mapsto 5$, $4 \mapsto 434$, $5 \mapsto 545$
 applied to the one-letter words $4$ and $5$, respectively.
 
+For $n \ge 2$, the canonical splittings of $\Lambda_{2n-1}$ and $\Lambda_{2n}$ together tile
+$[L_{2n-1}+1, L_{2n+1}]$ with the same three kinds of pieces. For $n \ge 0$, the code of
+$\Lambda_{2n+3} \cup \Lambda_{2n+4}$ is $\delta(h^n(b))$: decorating after a step of $h$ gives
+the same word as applying the Lucas coding substitution to the decorated word.
+
 The first translate of $\Lambda_7$ is $\Lambda_5 + L_6$, as in Theorem 3(A)(a), rather than
 $\Lambda_5 + L_5$ as printed in the example in Section 4.
 
@@ -28,6 +33,9 @@ $\Lambda_5 + L_5$ as printed in the example in Section 4.
 - F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24 (2024), Article A24,
   Theorem 4, pp. 10–11, and Theorem 3 (for the splitting recursion).
   https://math.colgate.edu/~integers/y24/y24.pdf#page=10
+- The same article, Theorem 5, p. 11, for the adjacent pair of Lucas intervals and the
+  commutation of the two word morphisms with the decoration.
+  https://math.colgate.edu/~integers/y24/y24.pdf#page=11
 -/
 
 namespace MetaMathlibExt
@@ -348,6 +356,74 @@ public theorem lucasInterval_canonical_splitting_coding :
             else [5, 4, 5]))^[n] [5] := by
   exact ⟨fun n hn ↦ canonicalLucasSplitting_tiling hn, fun n ↦
     ⟨(canonicalLucasSplitting_code n).2.1, (canonicalLucasSplitting_code n).2.2⟩⟩
+
+private abbrev xiSubstitution : List Char → List Char :=
+  List.flatMap (fun c => if c = 'a' then ['a', 'a', 'b'] else ['a', 'b'])
+
+private abbrev xiDecoration : List Char → List ℕ :=
+  List.flatMap (fun c => if c = 'a' then [5, 4] else [3, 4])
+
+private theorem xiDecoration_semiconj : Function.Semiconj xiDecoration xiSubstitution κ := by
+  intro w
+  induction w with
+  | nil => rfl
+  | cons c w ih =>
+    by_cases hc : c = 'a'
+    · simp only [xiDecoration, xiSubstitution, kappa, List.flatMap_cons, List.flatMap_append,
+        ite_eq_left hc] at ih ⊢
+      rw [ih]
+      rfl
+    · simp only [xiDecoration, xiSubstitution, kappa, List.flatMap_cons, List.flatMap_append,
+        ite_eq_right hc] at ih ⊢
+      rw [ih]
+      rfl
+
+/-- **Canonical splitting and coding of unions of two Lucas intervals.** Let $L_m$ denote the
+$m$-th Lucas number and $\Lambda_m$ the Lucas interval, so $\Lambda_{2k} = [L_{2k}, L_{2k+1}]$
+and $\Lambda_{2k+1} = [L_{2k+1} + 1, L_{2k+2} - 1]$. For $n \ge 2$, let $P_n$ be the canonical
+splitting of $\Lambda_{2n-1}$ followed by the canonical splitting of $\Lambda_{2n}$, a list of
+translations $\Lambda_k + t$. Then every index $k$ occurring in $P_n$ is $3$, $4$ or $5$, and
+the intervals of $P_n$, taken in order, are adjacent with union $[L_{2n-1} + 1, L_{2n+1}]$.
+Moreover, for every $n \ge 0$ the list of indices $k$ of $P_{n+2}$ (the coding $C(\Xi_{n+2})$,
+where $\Xi_n = \Lambda_{2n-1} \cup \Lambda_{2n}$) equals $\delta(h^n(b))$, where $h$ is the
+morphism $a \mapsto aab$, $b \mapsto ab$ on words over $\{a, b\}$ and $\delta$ is the morphism
+$a \mapsto 54$, $b \mapsto 34$.
+
+Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
+(2024), Article A24, Theorem 5 (`integers-2024-A24-thm-5`). -/
+public theorem xi_canonical_splitting_coding :
+    (∀ n : ℕ, 2 ≤ n →
+      (∀ p ∈ canonicalLucasSplitting (2 * n - 1) ++ canonicalLucasSplitting (2 * n),
+          p.1 = 3 ∨ p.1 = 4 ∨ p.1 = 5) ∧
+        IsLucasTiling (lucasNumber (2 * n - 1) + 1) (lucasNumber (2 * n + 1))
+          (canonicalLucasSplitting (2 * n - 1) ++ canonicalLucasSplitting (2 * n))) ∧
+    ∀ n : ℕ,
+      (canonicalLucasSplitting (2 * n + 3) ++ canonicalLucasSplitting (2 * n + 4)).map Prod.fst =
+        ((List.flatMap (fun c : Char => if c = 'a' then ['a', 'a', 'b'] else ['a', 'b']))^[n]
+          ['b']).flatMap (fun c : Char => if c = 'a' then [5, 4] else [3, 4])
+    := by
+  constructor
+  · intro n hn
+    obtain ⟨hodd, htodd⟩ := lucasInterval_canonical_splitting_coding.1 (2 * n - 1) (by omega)
+    obtain ⟨heven, hteven⟩ := lucasInterval_canonical_splitting_coding.1 (2 * n) (by omega)
+    refine ⟨fun p hp => (List.mem_append.mp hp).elim (hodd p) (heven p), ?_⟩
+    have ho : ¬Even (2 * n - 1) := by rw [Nat.even_iff]; omega
+    have he : Even (2 * n) := even_two_mul _
+    have hs : 2 * n - 1 + 1 = 2 * n := by omega
+    have hpos : 0 < lucasNumber (2 * n) := by
+      rw [← hs, lucasNumber_add_one_eq_fib_add_fib]
+      exact Nat.add_pos_right _ (Nat.fib_pos.mpr (by omega))
+    simp only [lucasIntervalLo, lucasIntervalHi, ite_eq_right ho, ite_eq_left he, hs]
+      at htodd hteven
+    exact htodd.append (by simpa only [Nat.sub_add_cancel (by omega : 1 ≤ lucasNumber (2 * n))]
+      using hteven)
+  · intro n
+    have happ : Function.Semiconj₂ κ List.append List.append := fun _ _ => List.flatMap_append
+    have hiter (u v : List ℕ) : κ^[n] (u ++ v) = κ^[n] u ++ κ^[n] v := happ.iterate n u v
+    rw [List.map_append]
+    change code (2 * n + 3) ++ code (2 * n + 4) = xiDecoration (xiSubstitution^[n] ['b'])
+    rw [(canonicalLucasSplitting_code n).1, (canonicalLucasSplitting_code n).2.1, ← hiter]
+    exact (xiDecoration_semiconj.iterate_right n ['b']).symm
 
 end
 

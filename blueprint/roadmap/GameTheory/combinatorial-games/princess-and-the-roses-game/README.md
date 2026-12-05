@@ -32,6 +32,7 @@
 - [Moves of P&R Helper](princess-roses-helper-move-list.md)
 - [Options in P&R Helper](princess-roses-helper-moves.md)
 - [Characterization of P&R Helper options](mem-princess-roses-helper-moves.md)
+- [Options of a sorted P&R Helper position](mem-princess-roses-helper-moves-of-le.md)
 - [P&R Helper moves decrease the coordinate sum](princess-roses-helper-moves-rank-lt.md)
 - [Small P&R Helper positions](princess-roses-helper-moves-small.md)
 - [The P&R Helper game](princess-roses-helper.md)
