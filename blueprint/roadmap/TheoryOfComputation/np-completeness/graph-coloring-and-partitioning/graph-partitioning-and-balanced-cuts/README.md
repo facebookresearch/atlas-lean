@@ -79,4 +79,4 @@
 - [Negative Type](negative-type.md)
 - [Feasible](feasible.md)
 - [Gl Value](gl-value.md)
-- [Goemans–Linial gap for uniform sparsest cut](uniform-sparsest-cut-goemans-linial-gap.md)
+- [Does the Goemans–Linial relaxation of uniform sparsest cut have integrality gap at least $c\sqrt{\log n}/(\log\log n)^3$?](uniform-sparsest-cut-goemans-linial-gap.md)

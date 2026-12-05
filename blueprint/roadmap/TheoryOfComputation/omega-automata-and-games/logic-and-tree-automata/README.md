@@ -12,6 +12,7 @@
 - [The minimal deterministic tree automaton is unique](minimal-deterministic-tree-automaton.md)
 - [Universality of nondeterministic tree automata is EXPTIME-complete](universality-of-tree-automata-is-exptime-complete.md)
 - [Weak monadic second-order logic of $k$ successors](weak-monadic-second-order-logic-of-k-successors.md)
+- [WS$k$S syntax and semantics](wsks-syntax-and-semantics/README.md)
 - [The WS$k$S-definable tree languages are the recognizable ones](wsks-definable-tree-languages-are-the-recognizable-ones.md)
 - [Decidability of WS$k$S](decidability-of-wsks.md)
 - [Separability of regular tree languages by deterministic tree-walking automata is undecidable](separability-of-regular-tree-languages-by-determ.md)
