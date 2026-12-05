@@ -17,6 +17,17 @@ We prove a three-pattern and two four-pattern Wilf-equivalences for signed inver
 The common descending patterns force each barred entry to be a weak record: no earlier entry
 has greater magnitude. The bijection keeps the magnitudes fixed and copies a bar to all earlier
 occurrences of its magnitude. The inverse retains only the last bar of each magnitude.
+
+For Class 87, the common mixed patterns force each barred magnitude to be at most every
+unbarred magnitude. The other two patterns require the unbarred occurrence of any magnitude
+to be first in one class and last in the other. The bijection preserves the unbarred magnitudes
+and moves only the tag of the smallest one if its magnitude occurs more than once.
+
+## References
+
+* Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
+  Signed Patterns*, INTEGERS 26 (2026), Article A74, Theorem 6 (Class 87), pp. 26–27;
+  Theorem 8 and Lemma 10, https://math.colgate.edu/~integers/aa74/aa74.pdf.
 -/
 
 namespace MetaMathlibExt
@@ -65,8 +76,10 @@ private theorem avoids_iff (restriction : ExtraRestriction) (single : Bool) (e :
       omega
   constructor
   · intro h i j hij
-    exact (pair i j).mp fun hm => h _ hm ⟨i, j, hij, rfl, rfl, rfl⟩
-  · rintro h p hm ⟨i, j, hij, ho, hs, ht⟩
+    exact (pair i j).mp fun hm => h _ hm ((signedInvSeqContains_iff _ _).mpr
+      ⟨i, j, hij, rfl, rfl, rfl⟩)
+  · intro h p hm hp
+    obtain ⟨i, j, hij, ho, hs, ht⟩ := (signedInvSeqContains_iff _ _).mp hp
     apply (pair i j).mpr (h i j hij)
     simpa only [ho, hs, ht] using hm
 
@@ -176,6 +189,7 @@ private theorem count_eq (restriction : ExtraRestriction) :
     signedInvAvoidCount (patterns restriction true) =
       signedInvAvoidCount (patterns restriction false) := by
   funext n
+  rw [signedInvAvoidCount_eq_card, signedInvAvoidCount_eq_card]
   apply Nat.card_congr
   exact {
     toFun := fun e => ⟨fill e.val, e.property.1, fill_avoids restriction e.property.2⟩
@@ -219,5 +233,176 @@ public theorem signedInvSeq_wilf_b1b0_b0b0_1b0 :
     signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.eq, true, true⟩, ⟨.gt, false, true⟩} =
       signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.eq, false, true⟩, ⟨.gt, false, true⟩} :=
   count_eq .none
+
+namespace UnbarredEndpointBijection
+
+variable {n : ℕ}
+
+private abbrev patterns : Bool → Finset SignedPattern2
+  | false => {⟨.gt, true, false⟩, ⟨.eq, true, false⟩, ⟨.lt, false, true⟩, ⟨.eq, false, false⟩}
+  | true => {⟨.gt, true, false⟩, ⟨.lt, false, true⟩, ⟨.eq, false, true⟩, ⟨.eq, false, false⟩}
+
+private abbrev Avoids (last : Bool) (e : Fin n → ℕ × Bool) : Prop :=
+  ∀ p ∈ patterns last, ¬ SignedInvSeqContains e p
+
+-- `last = false` selects the first occurrence; `last = true` selects the last.
+private def AtEnd (last : Bool) (e : Fin n → ℕ × Bool) (i : Fin n) : Prop :=
+  ∀ j, (e j).1 = (e i).1 → if last then j ≤ i else i ≤ j
+
+private def BarsLEPlains (e : Fin n → ℕ × Bool) : Prop :=
+  ∀ i j, (e i).2 = true → (e j).2 = false → (e i).1 ≤ (e j).1
+
+private theorem avoids_iff (last : Bool) (e : Fin n → ℕ × Bool) :
+    Avoids last e ↔ BarsLEPlains e ∧ ∀ i, (e i).2 = false → AtEnd last e i := by
+  let pair (i j : Fin n) : SignedPattern2 := ⟨compare (e i).1 (e j).1, (e i).2, (e j).2⟩
+  have onlyPairs : Avoids last e ↔ ∀ i j, i < j → pair i j ∉ patterns last := by
+    constructor
+    · intro h i j hij hm
+      exact h _ hm ((signedInvSeqContains_iff _ _).mpr ⟨i, j, hij, rfl, rfl, rfl⟩)
+    · intro h p hm hp
+      obtain ⟨i, j, hij, ho, hs, ht⟩ := (signedInvSeqContains_iff _ _).mp hp
+      exact h i j hij (by simpa only [pair, ho, hs, ht] using hm)
+  have pair_iff (i j : Fin n) : pair i j ∉ patterns last ↔
+      ((e i).2 = true → (e j).2 = false → (e i).1 ≤ (e j).1) ∧
+      ((e i).2 = false → (e j).2 = true → (e j).1 ≤ (e i).1) ∧
+      ((e i).1 = (e j).1 → (if last then (e i).2 else (e j).2) = true) := by
+    cases last <;> cases hi : (e i).2 <;> cases hj : (e j).2 <;>
+      simp [pair, patterns, hi, hj, SignedPattern2.mk.injEq, compare_lt_iff_lt,
+        compare_gt_iff_gt]
+  simp_rw [onlyPairs, pair_iff]
+  constructor
+  · intro h
+    refine ⟨?_, ?_⟩
+    · intro i j hi hj
+      rcases lt_trichotomy i j with hij | rfl | hji
+      · exact (h i j hij).1 hi hj
+      · simp [hi] at hj
+      · exact (h j i hji).2.1 hj hi
+    · intro i hi j heq
+      cases last
+      · simp only [Bool.false_eq_true, ite_false]
+        by_contra! hji
+        simpa [hi] using (h j i hji).2.2 heq
+      · simp only [ite_true]
+        by_contra! hij
+        simpa [hi] using (h i j hij).2.2 heq.symm
+  · rintro ⟨hle, hend⟩ i j hij
+    refine ⟨hle i j, fun hi hj => hle j i hj hi, fun heq => ?_⟩
+    cases last
+    · simp only [Bool.false_eq_true, ite_false]
+      cases hj : (e j).2
+      · exact (not_le_of_gt hij (hend j hj i heq)).elim
+      · rfl
+    · simp only [ite_true]
+      cases hi : (e i).2
+      · exact (not_le_of_gt hij (hend i hi j heq.symm)).elim
+      · rfl
+
+private def HasPlain (e : Fin n → ℕ × Bool) (a : ℕ) : Prop :=
+  ∃ i, (e i).1 = a ∧ (e i).2 = false
+
+private noncomputable def retag (last : Bool) (e : Fin n → ℕ × Bool) (i : Fin n) : ℕ × Bool := by
+  classical
+  exact ((e i).1, !decide (HasPlain e (e i).1 ∧ AtEnd last e i))
+
+private theorem retag_plain (last : Bool) (e : Fin n → ℕ × Bool) (i : Fin n) :
+    (retag last e i).2 = false ↔ HasPlain e (e i).1 ∧ AtEnd last e i := by
+  simp [retag]
+
+private theorem eq_of_atEnd {last : Bool} {e : Fin n → ℕ × Bool} {i j : Fin n}
+    (hi : AtEnd last e i) (hj : AtEnd last e j) (heq : (e i).1 = (e j).1) : i = j := by
+  have hij := hi j heq.symm
+  have hji := hj i heq
+  cases last
+  · exact le_antisymm hij hji
+  · exact le_antisymm hji hij
+
+private theorem hasPlain_retag (last : Bool) (e : Fin n → ℕ × Bool) (a : ℕ) :
+    HasPlain (retag last e) a ↔ HasPlain e a := by
+  constructor
+  · rintro ⟨i, hi : (e i).1 = a, hp⟩
+    exact hi ▸ ((retag_plain last e i).mp hp).1
+  · rintro ⟨i, hi, hplain⟩
+    let positions := Finset.univ.filter fun j : Fin n => (e j).1 = a
+    have hnonempty : positions.Nonempty := ⟨i, by simp [positions, hi]⟩
+    have mem_positions (j : Fin n) : j ∈ positions ↔ (e j).1 = a := by simp [positions]
+    have finish (j : Fin n) (hj : j ∈ positions) (hEnd : AtEnd last e j) :
+        HasPlain (retag last e) a := by
+      have hval := (mem_positions j).mp hj
+      exact ⟨j, hval, (retag_plain last e j).mpr ⟨⟨i, hi.trans hval.symm, hplain⟩, hEnd⟩⟩
+    cases last
+    · obtain ⟨j, hj, hmin⟩ := Finset.exists_min_image positions id hnonempty
+      exact finish j hj fun k hk =>
+        hmin k ((mem_positions k).mpr (hk.trans ((mem_positions j).mp hj)))
+    · obtain ⟨j, hj, hmax⟩ := Finset.exists_max_image positions id hnonempty
+      exact finish j hj fun k hk =>
+        hmax k ((mem_positions k).mpr (hk.trans ((mem_positions j).mp hj)))
+
+-- If a plain entry becomes barred, another occurrence of its magnitude was already barred:
+-- otherwise its magnitude occurred just once and it would still be at the required endpoint.
+private theorem retag_bar_has_old_bar {first last : Bool} {e : Fin n → ℕ × Bool}
+    (hEnd : ∀ i, (e i).2 = false → AtEnd first e i) (i : Fin n)
+    (hi : (retag last e i).2 = true) : ∃ j, (e j).1 = (e i).1 ∧ (e j).2 = true := by
+  by_contra! h
+  have hi' : (e i).2 = false := by simpa using h i rfl
+  have hplain : (retag last e i).2 = false := (retag_plain last e i).mpr
+    ⟨⟨i, rfl, hi'⟩, fun j hj => by
+      have hj' : (e j).2 = false := by simpa using h j hj
+      rw [eq_of_atEnd (hEnd j hj') (hEnd i hi') hj]
+      cases last <;> exact le_rfl⟩
+  simp [hi] at hplain
+
+private theorem retag_avoids {src dst : Bool} {e : Fin n → ℕ × Bool} (h : Avoids src e) :
+    Avoids dst (retag dst e) := by
+  obtain ⟨hle, hEnd⟩ := (avoids_iff src e).mp h
+  apply (avoids_iff dst (retag dst e)).mpr
+  constructor
+  · intro i j hi hj
+    obtain ⟨k, hk, hbar⟩ := retag_bar_has_old_bar hEnd i hi
+    obtain ⟨l, hl, hplain⟩ := ((retag_plain dst e j).mp hj).1
+    exact hk ▸ hl ▸ hle k l hbar hplain
+  · intro i hi
+    exact ((retag_plain dst e i).mp hi).2
+
+private theorem retag_retag {src dst : Bool} {e : Fin n → ℕ × Bool} (h : Avoids src e) :
+    retag src (retag dst e) = e := by
+  have hEnd := ((avoids_iff src e).mp h).2
+  funext i
+  refine Prod.ext rfl (Bool.eq_iff_iff.mpr ?_)
+  -- Compare the unbarred tags, using invariance of magnitudes and of `HasPlain`.
+  rw [← Bool.not_eq_false, ← Bool.not_eq_false, retag_plain, hasPlain_retag, not_iff_not]
+  change (HasPlain e (e i).1 ∧ AtEnd src e i) ↔ (e i).2 = false
+  constructor
+  · rintro ⟨⟨j, hj, hplain⟩, hi⟩
+    rw [← eq_of_atEnd (hEnd j hplain) hi hj]
+    exact hplain
+  · intro hi
+    exact ⟨⟨i, rfl, hi⟩, hEnd i hi⟩
+
+end UnbarredEndpointBijection
+
+open UnbarredEndpointBijection in
+/-- **Mansour–Safadi Theorem 6.** Write $\bar{I}_n(B)$ for the set of signed inversion
+sequences of length $n$ that avoid every length-2 signed pattern in $B$, where a pattern is
+one of $00$, $01$, $10$ with a bar over each barred letter. Then for every $n \ge 0$,
+$|\bar{I}_n(\{\bar{1}0, \bar{0}0, 0\bar{1}, 00\})| =
+|\bar{I}_n(\{\bar{1}0, 0\bar{1}, 0\bar{0}, 00\})|$.
+
+Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
+Signed Patterns*, INTEGERS 26 (2026), Article A74, Theorem 6 (`integers-2026-A74-thm-6`). -/
+public theorem signedInvSeq_wilf_b10_b00_0b1_00 :
+    signedInvAvoidCount {⟨.gt, true, false⟩, ⟨.eq, true, false⟩, ⟨.lt, false, true⟩,
+        ⟨.eq, false, false⟩} =
+      signedInvAvoidCount {⟨.gt, true, false⟩, ⟨.lt, false, true⟩, ⟨.eq, false, true⟩,
+          ⟨.eq, false, false⟩} := by
+  funext n
+  rw [signedInvAvoidCount_eq_card, signedInvAvoidCount_eq_card]
+  exact Nat.card_congr {
+    toFun := fun e => ⟨retag true e.val, e.property.1, retag_avoids (src := false) (dst := true)
+      e.property.2⟩
+    invFun := fun e => ⟨retag false e.val, e.property.1, retag_avoids (src := true) (dst := false)
+      e.property.2⟩
+    left_inv := fun e => Subtype.ext (retag_retag (src := false) (dst := true) e.property.2)
+    right_inv := fun e => Subtype.ext (retag_retag (src := true) (dst := false) e.property.2) }
 
 end MetaMathlibExt

@@ -25,22 +25,10 @@ namespace MetaMathlibExt.impartialTak_isGreatest_penult_card
 
 private abbrev Cell (n : ℕ) := Fin n × Fin n
 
-private theorem road_of_full_row {n : ℕ} {S : Finset (Cell n)} (r : Fin n)
-    (h : ∀ c, (r, c) ∈ S) : takHasRoad S := by
-  have hn := r.isLt
-  let first : Fin n := ⟨0, by omega⟩
-  let last : Fin n := ⟨n - 1, by omega⟩
-  have walk (j : ℕ) (hj : j < n) : Relation.ReflTransGen
-      (fun x y : Cell n => takAdjacent x y ∧ y ∈ S) (r, first) (r, ⟨j, hj⟩) := by
-    induction j with
-    | zero => exact .refl
-    | succ i ih => exact (ih (by omega)).tail ⟨Or.inl ⟨rfl, Or.inl rfl⟩, h _⟩
-  exact ⟨(r, first), h _, (r, last), walk _ _, Or.inl ⟨rfl, by dsimp [last]; omega⟩⟩
-
 private theorem exists_hole {n : ℕ} {S : Finset (Cell n)} (h : ¬ placementTerminal takHasRoad S)
     (r : Fin n) : ∃ c, (r, c) ∉ S := by
   by_contra! hf
-  exact h (.inl (road_of_full_row r hf))
+  exact h (.inl (takHasRoad_of_full_row r hf))
 
 private def holesInRow {n : ℕ} (S : Finset (Cell n)) (r : Fin n) : Finset (Cell n) :=
   Sᶜ.filter fun p => p.1 = r
@@ -161,7 +149,7 @@ private theorem nonterminal_of_subset {n : ℕ} (hn : 2 ≤ n) (p : Cell n) {S :
   rintro (⟨a, ha, b, path, ends⟩ | rfl)
   · refine ⟨a, hsub ha, b, ?_, ends⟩
     exact Relation.ReflTransGen.mono (fun _ _ step => ⟨step.1, hsub step.2⟩) a b path
-  · exact road_of_full_row p.1 (fun _ => hsub (Finset.mem_univ _))
+  · exact takHasRoad_of_full_row p.1 (fun _ => hsub (Finset.mem_univ _))
 
 private theorem board_penult {n : ℕ} (hn : 2 ≤ n) : placementPenult takHasRoad (board n) := by
   let z : Fin n := ⟨0, by omega⟩
@@ -172,7 +160,7 @@ private theorem board_penult {n : ℕ} (hn : 2 ≤ n) : placementPenult takHasRo
       (holes : ∀ j, (r, j) ∉ board n → j = d ∨ j = c) :
       ∃ q ∉ insert (r, c) (board n), placementTerminal takHasRoad (insert q (insert (r, c)
         (board n))) := by
-    refine ⟨(r, d), by simp [hne, hd], Or.inl (road_of_full_row r ?_)⟩
+    refine ⟨(r, d), by simp [hne, hd], Or.inl (takHasRoad_of_full_row r ?_)⟩
     intro j
     by_cases hj : (r, j) ∈ board n
     · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hj)

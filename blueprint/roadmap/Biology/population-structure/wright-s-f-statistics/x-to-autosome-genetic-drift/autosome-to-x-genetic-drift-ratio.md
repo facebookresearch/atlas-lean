@@ -6,7 +6,13 @@ $$\mathbb{E}\bigl(F_{ST}^{\mathrm{auto}}\bigr) = \frac{1 - e^{-(\tau_A + \tau_B)
 
 independently of size changes in $B$. If the ratio of X-chromosome to autosome effective size is $\rho = N_e^X / N_e^{\mathrm{auto}}$, the X-chromosome drift times are $\tau_A/\rho$ and $\tau_B/\rho$, so
 
-$$\mathbb{E}\bigl(F_{ST}^{X}\bigr) = \frac{1 - e^{-(\tau_A + \tau_B)/\rho}}{2}, \qquad Q := \frac{\ln\bigl(1 - 2\,\mathbb{E}(F_{ST}^{\mathrm{auto}})\bigr)}{\ln\bigl(1 - 2\,\mathbb{E}(F_{ST}^{X})\bigr)} = \rho .$$
+$$\mathbb{E}\bigl(F_{ST}^{X}\bigr) = \frac{1 - e^{-(\tau_A + \tau_B)/\rho}}{2}.$$
+
+Both expectation formulas hold for all $\tau_A, \tau_B \ge 0$, including $\tau_A = \tau_B = 0$, where both equal $0$. If the total drift time is positive, $\tau_A + \tau_B > 0$, then $0 < 1 - 2\,\mathbb{E}(F_{ST}) < 1$ for both chromosome types, both logarithms are strictly negative, and
+
+$$Q := \frac{\ln\bigl(1 - 2\,\mathbb{E}(F_{ST}^{\mathrm{auto}})\bigr)}{\ln\bigl(1 - 2\,\mathbb{E}(F_{ST}^{X})\bigr)} = \frac{-(\tau_A + \tau_B)}{-(\tau_A + \tau_B)/\rho} = \rho .$$
+
+When $\tau_A = \tau_B = 0$ the ratio is $0/0$ and $Q$ is undefined; no differentiation means no information about $\rho$.
 
 With equal numbers of breeding females and males, $\rho = 3/4$, so a neutral population of balanced sex ratio has autosome-to-X drift ratio $Q = 3/4$. A ratio $Q < 3/4$ indicates accelerated drift on the X chromosome (for example a reduced female effective size, or selection acting on the X); $Q > 3/4$ indicates the reverse.
 
