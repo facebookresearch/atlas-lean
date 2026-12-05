@@ -8,7 +8,9 @@
 
 **Timescales.** When absorption is slow relative to the observation window, the relevant object is the quasi-stationary distribution; for the activation/deactivation example the quasi-stationary distribution of $X_A$ converges to a Poisson distribution as $M \to \infty$, recovering the robust deterministic value in the large-copy limit.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Stochastic networks with absolute concentration robustness extinguish non-terminal complexes](../stochastic-acr-networks-extinguish-non-terminal-complexes.md)
 
