@@ -64,3 +64,4 @@ Multilinear and alternating maps, tensor products of modules and of families of 
 - [Quotient tensor injectivity](ker-le-ideal-smul-top-iff-base-change-qu.md)
 - [Naturality of the ordered last-factor splitting](fin-snoc-equiv-naturality.md)
 - [Compatible scalar tensor comparisons](equiv-of-compatible-smul-naturality.md)
+- [Right exactness and quotients of tensor products](right-exactness-and-quotients-of-tensor-products/README.md)
