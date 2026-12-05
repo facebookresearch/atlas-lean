@@ -1319,6 +1319,7 @@
   "MathlibExt/Analysis/StieltjesRSIntegralGeneral": {"to": "Analysis/real-functions/integration", "title": "The Riemann–Stieltjes integral"},
   "MathlibExt/Analysis/StieltjesRSIntegralLeftContinuous": {"to": "Analysis/real-functions/integration", "title": "The left-endpoint Riemann–Stieltjes integral"},
   "MathlibExt/Analysis/WeightedChiSquare": {"to": "Probability/characteristic-functions", "title": "Characteristic function of a weighted chi-square mixture"},
+  "CSLibExt/TheoryOfComputation/CooperNormalization": {"to": "TheoryOfComputation/decision-procedures", "title": "Cooper normalization"},
   "CSLibExt/TheoryOfComputation/FOLHerbrand": {"to": "Logic/first-order-logic", "title": "Automated deduction"},
   "Domains/Biology/Biochemistry/ChromatographicRetention": {"to": "Biology/biochemistry/molecular-foundations", "title": "Laboratory techniques"},
   "Domains/Biology/Biochemistry/CoOrientationalOrder": {"to": "Biology/biochemistry/molecular-foundations", "title": "Co-orientational order of cytoskeletal fibers"},
