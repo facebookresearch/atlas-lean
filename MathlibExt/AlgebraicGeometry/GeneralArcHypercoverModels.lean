@@ -11,7 +11,7 @@ public import MathlibExt.AlgebraicGeometry.GeneralArcTopology
 public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 public import Mathlib.CategoryTheory.WithTerminal.Basic
 public import Mathlib.CategoryTheory.Limits.Shapes.Products
-public import Mathlib.AlgebraicTopology.SimplicialObject.Basic
+public import Mathlib.AlgebraicTopology.CechNerve
 
 /-!
 # Actual relative Čech diagrams and arc matching hypercovers
@@ -56,6 +56,16 @@ structure CechSource {Y : QcqsScheme} (f : Y ⟶ X) [HasFiniteProducts (Over X)]
   maps : ∀ {n m : SimplexCategoryᵒᵖ} (a : n ⟶ m) (i : Fin (m.unop.len + 1)),
     simplicial.map a ≫ (comparison m).hom ≫ Pi.π (cechProduct f m.unop.len) i =
       (comparison n).hom ≫ Pi.π (cechProduct f n.unop.len) (a.unop.toOrderHom i)
+
+/-- The Čech nerve of `f` is the finite-power nerve of its cover object in `Over X`.
+Its comparison maps are identities, so every ordinal map reindexes the original projections. -/
+def native_qcqs_cech {X Y : QcqsScheme} (f : Y ⟶ X) [HasFiniteProducts (Over X)] :
+    CechSource f where
+  simplicial := cechNerveTerminalFrom (coverObject f)
+  comparison _ := Iso.refl _
+  maps a i := by
+    simp only [Iso.refl_hom, Category.id_comp]
+    exact Pi.lift_comp_π _ i
 
 /-- The actual strict lower-degree subcategory used by the relative coskeleton. -/
 def lowerDegree (n : ℕ) : ObjectProperty SimplexCategoryᵒᵖ := fun d => d.unop.len < n
