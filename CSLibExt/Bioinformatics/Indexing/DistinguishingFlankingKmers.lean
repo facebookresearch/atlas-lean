@@ -286,68 +286,52 @@ private theorem eq_empty_of_eq_zero {k : ℕ} (hk : k = 0) (T D : List (List α)
     distinguishingFlankingKmers k T D = ∅ :=
   eq_empty_of_forall_notMem fun _ hx => (length_of_mem hx).2.1.ne' hk
 
+/-- Over a finite alphabet `α` with decidable equality, let `p` be a decidable predicate on words
+and `g` map letters to words such that every nonempty word satisfying `p` is `g c` for some letter
+`c`. Then at most `|α|` distinguishing flanking `k`-mers satisfy `p`, and at most `|α| - 1` when
+some `k`-mer of a sequence of `T` satisfies `p`. -/
+private theorem card_filter_le_of_forall_exists_eq [Fintype α] (k : ℕ) (T D : List (List α))
+    (p : List α → Prop) [DecidablePred p] (g : α → List α)
+    (hg : ∀ x : List α, 0 < x.length → p x → ∃ c, g c = x) :
+    ((distinguishingFlankingKmers k T D).filter p).card ≤ Fintype.card α ∧
+      ((∃ z ∈ kmerSet k T, p z) →
+        ((distinguishingFlankingKmers k T D).filter p).card ≤ Fintype.card α - 1) := by
+  have hcard (a : Finset α) (ha : ∀ c, g c ∈ distinguishingFlankingKmers k T D → c ∈ a) :
+      ((distinguishingFlankingKmers k T D).filter p).card ≤ a.card := by
+    refine card_le_card_of_surjOn g fun x hx => ?_
+    obtain ⟨hx, hpx⟩ := mem_filter.mp hx
+    obtain ⟨hl, hk, -⟩ := length_of_mem hx
+    obtain ⟨c, rfl⟩ := hg x (by omega) hpx
+    exact ⟨c, ha c hx, rfl⟩
+  refine ⟨(hcard univ fun _ _ => mem_univ _).trans card_univ.le, ?_⟩
+  rintro ⟨z, hz, hpz⟩
+  rcases Nat.eq_zero_or_pos k with hk | hk
+  · simp [eq_empty_of_eq_zero hk]
+  obtain ⟨-, -, hzl, -⟩ := mem_kmerSet.mp hz
+  obtain ⟨c₀, rfl⟩ := hg z (by omega) hpz
+  refine (hcard (univ.erase c₀) fun c hc => mem_erase.mpr ⟨?_, mem_univ _⟩).trans
+    (by rw [card_erase_of_mem (mem_univ _), card_univ])
+  rintro rfl
+  exact (length_of_mem hc).2.2 hz
+
 private theorem card_filter_tail_le [Fintype α] (k : ℕ) (T D : List (List α)) (y : List α) :
     ((distinguishingFlankingKmers k T D).filter (·.tail = y.dropLast)).card ≤ Fintype.card α ∧
       ((∃ z ∈ kmerSet k T, z.tail = y.dropLast) →
         ((distinguishingFlankingKmers k T D).filter (·.tail = y.dropLast)).card ≤
           Fintype.card α - 1) := by
-  have hsub (a : Finset α) (ha : ∀ c, c :: y.dropLast ∈ distinguishingFlankingKmers k T D → c ∈ a) :
-      (distinguishingFlankingKmers k T D).filter (·.tail = y.dropLast) ⊆
-        a.image (· :: y.dropLast) := by
-    intro x hx
-    obtain ⟨hx, hxy⟩ := mem_filter.mp hx
-    obtain ⟨hl, hk, -⟩ := length_of_mem hx
-    obtain ⟨c, x', rfl⟩ := List.exists_cons_of_length_pos (l := x) (by omega)
-    simp only [List.tail_cons] at hxy
-    subst hxy
-    exact mem_image.mpr ⟨c, ha c hx, rfl⟩
-  refine ⟨(card_le_card (hsub univ fun _ _ => mem_univ _)).trans
-    (card_image_le.trans card_univ.le), ?_⟩
-  rintro ⟨z, hz, hzy⟩
-  rcases Nat.eq_zero_or_pos k with hk | hk
-  · simp [eq_empty_of_eq_zero hk]
-  obtain ⟨-, -, hzl, -⟩ := mem_kmerSet.mp hz
-  obtain ⟨c₀, z', rfl⟩ := List.exists_cons_of_length_pos (l := z) (by omega)
-  simp only [List.tail_cons] at hzy
-  subst hzy
-  refine (card_le_card (hsub (univ.erase c₀) fun c hc => mem_erase.mpr ⟨?_, mem_univ _⟩)).trans
-    (card_image_le.trans (by rw [card_erase_of_mem (mem_univ _), card_univ]))
-  rintro rfl
-  exact (length_of_mem hc).2.2 hz
+  refine card_filter_le_of_forall_exists_eq k T D _ (· :: y.dropLast) fun x hx hxy => ?_
+  obtain ⟨c, x', rfl⟩ := List.exists_cons_of_length_pos hx
+  simp only [List.tail_cons] at hxy
+  exact ⟨c, by rw [hxy]⟩
 
 private theorem card_filter_dropLast_le [Fintype α] (k : ℕ) (T D : List (List α)) (y : List α) :
     ((distinguishingFlankingKmers k T D).filter (·.dropLast = y.tail)).card ≤ Fintype.card α ∧
       ((∃ z ∈ kmerSet k T, z.dropLast = y.tail) →
         ((distinguishingFlankingKmers k T D).filter (·.dropLast = y.tail)).card ≤
           Fintype.card α - 1) := by
-  have hsub (a : Finset α) (ha : ∀ c, y.tail ++ [c] ∈ distinguishingFlankingKmers k T D → c ∈ a) :
-      (distinguishingFlankingKmers k T D).filter (·.dropLast = y.tail) ⊆
-        a.image (y.tail ++ [·]) := by
-    intro x hx
-    obtain ⟨hx, hxy⟩ := mem_filter.mp hx
-    have hne : x ≠ [] := by
-      obtain ⟨hl, hk, -⟩ := length_of_mem hx
-      rintro rfl
-      simp at hl
-      omega
-    have hx' : y.tail ++ [x.getLast hne] = x := by rw [← hxy, List.dropLast_append_getLast hne]
-    exact mem_image.mpr ⟨x.getLast hne, ha _ (by rw [hx']; exact hx), hx'⟩
-  refine ⟨(card_le_card (hsub univ fun _ _ => mem_univ _)).trans
-    (card_image_le.trans card_univ.le), ?_⟩
-  rintro ⟨z, hz, hzy⟩
-  rcases Nat.eq_zero_or_pos k with hk | hk
-  · simp [eq_empty_of_eq_zero hk]
-  have hne : z ≠ [] := by
-    obtain ⟨-, -, hzl, -⟩ := mem_kmerSet.mp hz
-    rintro rfl
-    simp at hzl
-    omega
-  have hz' : y.tail ++ [z.getLast hne] = z := by rw [← hzy, List.dropLast_append_getLast hne]
-  refine (card_le_card (hsub (univ.erase (z.getLast hne)) fun c hc =>
-    mem_erase.mpr ⟨?_, mem_univ _⟩)).trans
-    (card_image_le.trans (by rw [card_erase_of_mem (mem_univ _), card_univ]))
-  rintro rfl
-  exact (length_of_mem hc).2.2 (by rw [hz']; exact hz)
+  refine card_filter_le_of_forall_exists_eq k T D _ (y.tail ++ [·]) fun x hx hxy => ?_
+  have hne : x ≠ [] := List.ne_nil_of_length_pos hx
+  exact ⟨x.getLast hne, by rw [← hxy, List.dropLast_append_getLast hne]⟩
 
 private theorem card_le_two_mul [Fintype α] (k : ℕ) (T D : List (List α)) :
     (distinguishingFlankingKmers k T D).card ≤ 2 * Fintype.card α * (kmerSet k T).card := by

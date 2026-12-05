@@ -471,13 +471,9 @@ private theorem mem_modified {n : Nat} (adj : Array (List (Fin n)))
     (i : Nat) (a u v : Fin n) (hu : u.val < adj.size) :
     v ∈ (adj.modify i (a :: ·)).getD u.val [] ↔
       v ∈ adj.getD u.val [] ∨ i = u.val ∧ a = v := by
-  simp only [Array.getD_eq_getD_getElem?, Array.getElem?_modify]
-  by_cases h : i = u.val
-  · subst i
-    simp only [ite_true, Array.getElem?_eq_some_getElem adj u.val hu, Option.map_some,
-      Option.getD_some, List.mem_cons, true_and]
-    exact or_comm.trans (or_congr_right eq_comm)
-  · simp [h]
+  have hu' : u.val < (adj.modify i (a :: ·)).size := by rwa [Array.size_modify]
+  rw [← Array.getElem_eq_getD (h := hu') [], Array.getElem_modify]
+  split_ifs with h <;> simp [h, or_comm, eq_comm, Array.getElem_eq_getD ([] : List (Fin n))]
 
 private def ListsEdge {n : Nat} (e : WeightedEdge n) (u v : Fin n) : Prop :=
   (u = e.source ∧ v = e.target) ∨ (u = e.target ∧ v = e.source)
@@ -605,12 +601,10 @@ private theorem neighborEntries_modify {n : Nat} (adj : Array (List (Fin n))) (i
   have expand : ∀ u : Fin n, ((adj.modify i.val (a :: ·)).getD u.val []).length =
       (adj.getD u.val []).length + if i = u then 1 else 0 := by
     intro u
-    simp only [Array.getD_eq_getD_getElem?, Array.getElem?_modify, Fin.val_inj]
-    by_cases h : i = u
-    · subst u
-      have hi := i.isLt.trans_le hsize
-      simp [Array.getElem?_eq_some_getElem adj i.val hi]
-    · simp [h]
+    have hu' : u.val < (adj.modify i.val (a :: ·)).size := by
+      rw [Array.size_modify]; exact u.isLt.trans_le hsize
+    rw [← Array.getElem_eq_getD (h := hu') [], Array.getElem_modify]
+    by_cases h : i = u <;> simp [h, Fin.val_inj, Array.getElem_eq_getD ([] : List (Fin n))]
   simp_rw [expand, Finset.sum_add_distrib, Finset.sum_ite_eq]
   simp
 

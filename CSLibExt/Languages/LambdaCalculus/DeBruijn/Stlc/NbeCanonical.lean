@@ -91,52 +91,44 @@ theorem nbeEval_congr (t : Tm Γ A) {ξ ζ : SemEnv Δ Γ}
       simp only [SemEnv.cons_succ, SemEnv.rename_apply]
       rw [h x]
 
+/-- For every type of base symbols, context $\Gamma$ and type $A$: each neutral term $n$ evaluates,
+in the identity semantic environment of $\Gamma$, to its reflection at $A$; and normalizing the
+underlying term of each normal form $n$ returns $n$. Proved by one mutual induction. -/
+private theorem nbeEval_ne_toTm_and_normalizeNf_toTm :
+    (∀ {Γ : List (Ty Base)} {A} (n : Ne Γ A), nbeEval n.toTm SemEnv.identity = reflect A n) ∧
+      (∀ {Γ : List (Ty Base)} {A} (n : Nf Γ A), normalizeNf n.toTm = n) := by
+  refine ⟨@Ne.rec Base (fun {Γ A} n => nbeEval n.toTm SemEnv.identity = reflect A n)
+      (fun {Γ A} n => normalizeNf n.toTm = n) ?var ?app ?base ?lam,
+    @Nf.rec Base (fun {Γ A} n => nbeEval n.toTm SemEnv.identity = reflect A n)
+      (fun {Γ A} n => normalizeNf n.toTm = n) ?var ?app ?base ?lam⟩
+  case var => exact fun _ => rfl
+  case app =>
+    intro _ _ _ f a ihf iha
+    simp only [Ne.toTm_app, nbeEval_app, ihf, reflect]
+    rw [Ne.rename_id]
+    change reflect _ (.app f (normalizeNf a.toTm)) = _
+    rw [iha]
+  case base =>
+    intro _ _ n ih
+    simp only [Nf.toTm_base, normalizeNf, ih, quote, reflect]
+  case lam =>
+    intro _ _ _ body ih
+    simp only [Nf.toTm_lam, normalizeNf, nbeEval_lam_apply, quote]
+    rw [SemEnv.cons_reflect_rename_identity]
+    exact congrArg Nf.lam ih
+
 /-- **Evaluating a neutral term reflects it.** For every neutral term $n$ of type $A$ in context
 $\Gamma$, evaluating the underlying term of $n$ in the identity semantic environment of $\Gamma$
 gives the reflection of $n$ at type $A$. -/
 theorem nbeEval_ne_toTm (n : Ne Γ A) :
-    nbeEval n.toTm SemEnv.identity = reflect A n := by
-  exact Ne.rec
-    (motive_1 := fun {Γ A} n => nbeEval n.toTm SemEnv.identity = reflect A n)
-    (motive_2 := fun {Γ A} n => normalizeNf n.toTm = n)
-    (fun _ => rfl)
-    (fun f a ihf iha => by
-      simp only [Ne.toTm_app, nbeEval_app, ihf, reflect]
-      rw [Ne.rename_id]
-      change reflect _ (.app f (normalizeNf a.toTm)) = _
-      rw [iha])
-    (fun n ih => by
-      simp only [Nf.toTm_base, normalizeNf, ih, quote, reflect])
-    (fun body ih => by
-      simp only [Nf.toTm_lam, normalizeNf, nbeEval_lam_apply, quote]
-      apply congrArg Nf.lam
-      rw [nbeEval_congr body.toTm (fun {C} x =>
-        congrFun (congrFun SemEnv.cons_reflect_rename_identity C) x)]
-      exact ih)
-    n
+    nbeEval n.toTm SemEnv.identity = reflect A n :=
+  nbeEval_ne_toTm_and_normalizeNf_toTm.1 n
 
 /-- **Normal forms are fixed points of normalization.** For every beta-normal, eta-long normal
 form $n$ of type $A$ in context $\Gamma$, normalizing the underlying term of $n$ by evaluation
 returns the normal form $n$ itself. -/
-@[simp] theorem normalizeNf_toTm (n : Nf Γ A) : normalizeNf n.toTm = n := by
-  exact Nf.rec
-    (motive_1 := fun {Γ A} n => nbeEval n.toTm SemEnv.identity = reflect A n)
-    (motive_2 := fun {Γ A} n => normalizeNf n.toTm = n)
-    (fun _ => rfl)
-    (fun f a ihf iha => by
-      simp only [Ne.toTm_app, nbeEval_app, ihf, reflect]
-      rw [Ne.rename_id]
-      change reflect _ (.app f (normalizeNf a.toTm)) = _
-      rw [iha])
-    (fun n ih => by
-      simp only [Nf.toTm_base, normalizeNf, ih, quote, reflect])
-    (fun body ih => by
-      simp only [Nf.toTm_lam, normalizeNf, nbeEval_lam_apply, quote]
-      apply congrArg Nf.lam
-      rw [nbeEval_congr body.toTm (fun {C} x =>
-        congrFun (congrFun SemEnv.cons_reflect_rename_identity C) x)]
-      exact ih)
-    n
+@[simp] theorem normalizeNf_toTm (n : Nf Γ A) : normalizeNf n.toTm = n :=
+  nbeEval_ne_toTm_and_normalizeNf_toTm.2 n
 
 /-- **Renormalizing a computed normal form.** For every term $t$ of type $A$ in context
 $\Gamma$, normalizing the underlying term of the normal form that normalization by evaluation

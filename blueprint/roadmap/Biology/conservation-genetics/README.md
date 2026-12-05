@@ -20,3 +20,4 @@
 ## Further mathematical reading
 
 - [Census size, effective size and what kin-pair and temporal estimators count](conservation-genetics-reading-guide.md)
+- [Estimating squared linkage disequilibrium](estimating-squared-linkage-disequilibrium/README.md)

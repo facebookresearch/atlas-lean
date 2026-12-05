@@ -194,20 +194,12 @@ private def AllPure (owner : L.Symbols → ι) (ls : List (Tagged L α ι)) : Pr
 
 @[simp] private theorem allPure_append (owner : L.Symbols → ι) (xs ys : List (Tagged L α ι)) :
     AllPure owner (xs ++ ys) ↔ AllPure owner xs ∧ AllPure owner ys := by
-  constructor
-  · intro h
-    exact ⟨fun x hx ↦ h x (List.mem_append_left _ hx), fun x hx ↦ h x (List.mem_append_right _ hx)⟩
-  · rintro ⟨hx, hy⟩ x h
-    exact (List.mem_append.mp h).elim (hx x) (hy x)
+  simp only [AllPure, List.forall_mem_append]
 
 @[simp] private theorem allPure_gather (owner : L.Symbols → ι) {n : ℕ}
     (xs : Fin n → List (Tagged L α ι)) : AllPure owner (gather xs) ↔ ∀ a, AllPure owner (xs a) := by
-  constructor
-  · intro h a x hx
-    exact h x (mem_gather.mpr ⟨a, hx⟩)
-  · intro h x hx
-    obtain ⟨a, ha⟩ := mem_gather.mp hx
-    exact h a x ha
+  simp only [AllPure, mem_gather, forall_exists_index]
+  exact forall_comm
 
 private theorem pure_purifyTerm [DecidableEq ι] (owner : L.Symbols → ι) (i : ι) (p : List ℕ)
     (t : L.Term α) : TermPure owner i (purifyTerm owner i p t).1 ∧
@@ -280,21 +272,13 @@ private def AllRealize [L.Structure M] (v : Fresh α → M) (ls : List (Tagged L
 @[simp] private theorem allRealize_append [L.Structure M] (v : Fresh α → M)
     (xs ys : List (Tagged L α ι)) :
     AllRealize v (xs ++ ys) ↔ AllRealize v xs ∧ AllRealize v ys := by
-  constructor
-  · intro h
-    exact ⟨fun x hx ↦ h x (List.mem_append_left _ hx), fun x hx ↦ h x (List.mem_append_right _ hx)⟩
-  · rintro ⟨hx, hy⟩ x h
-    exact (List.mem_append.mp h).elim (hx x) (hy x)
+  simp only [AllRealize, List.forall_mem_append]
 
 @[simp] private theorem allRealize_gather [L.Structure M] (v : Fresh α → M) {n : ℕ}
     (xs : Fin n → List (Tagged L α ι)) :
     AllRealize v (gather xs) ↔ ∀ a, AllRealize v (xs a) := by
-  constructor
-  · intro h a x hx
-    exact h x (mem_gather.mpr ⟨a, hx⟩)
-  · intro h x hx
-    obtain ⟨a, ha⟩ := mem_gather.mp hx
-    exact h a x ha
+  simp only [AllRealize, mem_gather, forall_exists_index]
+  exact forall_comm
 
 private theorem allRealize_taggedPurify [DecidableEq ι] [L.Structure M] (v : Fresh α → M)
     (owner : L.Symbols → ι) (fallback : ι) (φ : List (Literal L α)) :
@@ -357,6 +341,14 @@ private def literalValueAt [L.Structure M] (ρ : α → M) (l : Literal L α) : 
       if h : a < n then termValueAt ρ (ts ⟨a, h⟩) rest else none
   | [] => none
 
+/-- Suppose `g q = f (a :: q)` for every `q` and `w (p ++ q) = m` whenever `f q = some m`.
+Then `w ((p ++ [a]) ++ q) = m` whenever `g q = some m`. -/
+private theorem shift_address {f g : List ℕ → Option M} {w : List ℕ → M} {p : List ℕ} {a : ℕ}
+    (hg : ∀ q, g q = f (a :: q)) (h : ∀ q m, f q = some m → w (p ++ q) = m) :
+    ∀ q m, g q = some m → w ((p ++ [a]) ++ q) = m := by
+  intro q m hm
+  simpa only [List.append_assoc, List.singleton_append] using h (a :: q) m ((hg q).symm.trans hm)
+
 -- An assignment which gives every term address the value of its source term simultaneously
 -- realizes all the defining equations.
 private theorem realize_purifyTerm_defs [DecidableEq ι] [L.Structure M] (owner : L.Symbols → ι)
@@ -368,11 +360,8 @@ private theorem realize_purifyTerm_defs [DecidableEq ι] [L.Structure M] (owner 
   | @func n f ts ih =>
     let j := funOwner owner f
     let args := fun a : Fin n ↦ purifyTerm owner j (p ++ [a.val]) (ts a)
-    have defs (a : Fin n) : AllRealize (Sum.elim ρ w) (args a).2 := by
-      apply ih a
-      intro q m hm
-      have h' := h (a.val :: q) m (by simpa [termValueAt, a.isLt] using hm)
-      simpa only [List.append_assoc, List.singleton_append] using h'
+    have defs (a : Fin n) : AllRealize (Sum.elim ρ w) (args a).2 :=
+      ih a j (p ++ [a.val]) (shift_address (fun q ↦ by simp [termValueAt, a.isLt]) h)
     by_cases hj : funOwner owner f = i
     · simpa only [purifyTerm, ite_eq_left hj, allRealize_gather] using defs
     · simp only [purifyTerm, ite_eq_right hj, allRealize_cons, allRealize_gather, realize_equal,
@@ -422,22 +411,16 @@ private theorem realize_purifyLiteral_of [DecidableEq ι] [L.Structure M] (owner
   cases l with
   | rel b R ts =>
     have defs (a : Fin _) : AllRealize (Sum.elim ρ w)
-        (purifyTerm owner (relOwner owner R) (p ++ [a.val]) (ts a)).2 := by
-      apply realize_purifyTerm_defs
-      intro q m hm
-      have h' := h (a.val :: q) m (by simpa [literalValueAt, a.isLt] using hm)
-      simpa only [List.append_assoc, List.singleton_append] using h'
+        (purifyTerm owner (relOwner owner R) (p ++ [a.val]) (ts a)).2 :=
+      realize_purifyTerm_defs owner (relOwner owner R) (p ++ [a.val]) (ts a) ρ w
+        (shift_address (fun q ↦ by simp [literalValueAt, a.isLt]) h)
     simp only [purifyLiteral, allRealize_cons, allRealize_gather, realize_rel]
     refine ⟨?_, defs⟩
     simpa only [fun a ↦ (realize_purifyTerm owner (relOwner owner R) (p ++ [a.val])
       (ts a) ρ w (defs a)).symm] using (realize_rel ρ b R ts).mp hl
   | equal b t u =>
-    have atLeft (q : List ℕ) (m : M) (hm : termValueAt ρ t q = some m) :
-        w ((p ++ [0]) ++ q) = m := by
-      simpa only [List.append_assoc, List.singleton_append] using h (0 :: q) m hm
-    have atRight (q : List ℕ) (m : M) (hm : termValueAt ρ u q = some m) :
-        w ((p ++ [1]) ++ q) = m := by
-      simpa only [List.append_assoc, List.singleton_append] using h (1 :: q) m hm
+    have atLeft := shift_address (g := termValueAt ρ t) (a := 0) (fun _ ↦ rfl) h
+    have atRight := shift_address (g := termValueAt ρ u) (a := 1) (fun _ ↦ rfl) h
     have et := realize_purifyTerm_defs owner (topOwner owner fallback t) (p ++ [0]) t ρ w atLeft
     have eu := realize_purifyTerm_defs owner (topOwner owner fallback u) (p ++ [1]) u ρ w atRight
     have ht := realize_purifyTerm owner (topOwner owner fallback t) (p ++ [0]) t ρ w et
