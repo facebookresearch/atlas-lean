@@ -20,6 +20,7 @@ below).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -64,11 +65,9 @@ canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances. Costs, demands and the bound use
 the canonical binary encoding.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: location count `n`, cost matrix `c`, candidate locations with building costs
@@ -108,12 +107,18 @@ noncomputable def metricFacilityLocationDec :
   | some i => decide (WellFormed i ∧ MetricFacilityLocationFeasible i)
   | none => false
 
-/-- **METRIC FACILITY LOCATION is NP-complete.** Source: Guha and Khuller (1999); Crescenzi and
-Kann, MINIMUM FACILITY LOCATION. -/
-public theorem_wanted metricFacilityLocation_npComplete :
-    metricFacilityLocationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L metricFacilityLocationDec
+/-- **METRIC FACILITY LOCATION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted metricFacilityLocation_mem_NP :
+    metricFacilityLocationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to METRIC FACILITY LOCATION.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Guha and Khuller (1999); Crescenzi and Kann, MINIMUM
+FACILITY LOCATION. -/
+public theorem_wanted satDec_polyManyOneRed_metricFacilityLocation :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec metricFacilityLocationDec
 
 end MetaMathlibExt.Complexity.NPComplete.MetricFacilityLocation

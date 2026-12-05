@@ -48,12 +48,14 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.SetTheory.Cardinal.Finite
+public import MathlibExt.Combinatorics.Enumerative.RascalAlternatingSum
 public import MathlibExt.Combinatorics.Enumerative.RascalAscentCount
 public import MathlibExt.Combinatorics.Enumerative.RascalBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.RascalNumberIdentities
 public import MathlibExt.Combinatorics.Enumerative.RascalNumbers
 public import MathlibExt.Combinatorics.Enumerative.RascalWordEnds
 public import MathlibExt.Combinatorics.Enumerative.RascalWords
+public import MathlibExt.Combinatorics.Enumerative.RascalSubsetCount
 
 set_option autoImplicit false
 
@@ -61,35 +63,5 @@ set_option autoImplicit false
 
 namespace MathlibExt.Combinatorics.Enumerative.RascalNumbersWanted
 
-/-- **Alternating row sums of generalized Rascal numbers on even rows.** Write $R^{(j)}_{n,k}$ for
-the number of binary words of length $n$ with exactly $k$ ones and at most $j$ ascents
-(positions where a $0$ is immediately followed by a $1$). For natural numbers $j$ and $m$ with
-$m \ge 1$, $\sum_{k=0}^{2m} (-1)^k R^{(j)}_{2m,k} = (-1)^j \binom{m-1}{j}$, and for $m = 0$ the
-sum equals $1$.
-
-This is the paper's formula with the convention $\binom{-1}{j} = (-1)^j$ at $m = 0$.
-
-Source: Amelia Gibbs and Brian K. Miceli, "Two Combinatorial
-Interpretations of Rascal Numbers", Theorem 23. -/
-theorem_wanted sum_rascalGen_alternating_even (j m : ℕ) :
-    ∑ k ∈ Finset.range (2 * m + 1),
-        (-1 : ℤ) ^ k * (rascalGen j k (2 * m) : ℤ) =
-      (-1 : ℤ) ^ j *
-        (if m = 0 then (-1 : ℤ) ^ j else (Nat.choose (m - 1) j : ℤ))
-
-/-- **Generalized Rascal numbers count subsets with few small elements.** For all natural numbers
-$j$, $n$ and $k$, the generalized Rascal number $R^{(j)}_{n,k}$ equals the number of $k$-element
-subsets of $\{0, 1, \dots, n-1\}$ that have at most $j$ elements smaller than $n - k$.
-
-Shifting by one, these are the $k$-element subsets of $\{1, \dots, n\}$ meeting
-$\{1, \dots, n-k\}$ in at most $j$ elements, which is Gregory et al.'s interpretation of
-$\binom{n}{k}_j$.
-
-Source: Amelia Gibbs and Brian K. Miceli, "Two Combinatorial
-Interpretations of Rascal Numbers", Theorem 24. -/
-theorem_wanted rascalGen_eq_card_subset (j n k : ℕ) :
-    rascalGen j k n =
-      Nat.card { S : Finset (Fin n) // S.card = k ∧
-        (S.filter (fun i => i.val < n - k)).card ≤ j }
 
 end MathlibExt.Combinatorics.Enumerative.RascalNumbersWanted

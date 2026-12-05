@@ -11,4 +11,5 @@ Integral and algebraic elements over commutative rings, integral closure and int
 - [Primes of the generic fibre of an integral extension](minimal-primes-tensor-product-fraction-r.md)
 - [Span descent after adjoining a transcendental constant](mem-span-of-adjoin-simple-constants-tran.md)
 - [Polynomials with nonzero residue avoid height-one primes](aeval-not-mem-of-height-eq-one-of-map-re.md)
+- [Integral closure and integrally closed rings](integral-closure-and-integrally-closed-rings/README.md)
 - [Normality of a flat algebra from a reduced special fibre](is-domain-and-is-integrally-closed-of-is.md)

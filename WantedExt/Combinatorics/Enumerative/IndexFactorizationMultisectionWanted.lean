@@ -14,7 +14,9 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.LSeries.Basic
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
 public import MathlibExt.Analysis.Series.BaseAdicMultiples
+public import MathlibExt.Analysis.Series.LambertSigmaTwoAdic
 public import MathlibExt.Analysis.Series.LambertTwoAdicMultisection
+public import MathlibExt.Analysis.Series.ParametricTwoAdicEulerDissection
 public import MathlibExt.Analysis.Series.ThreeAdicMultiples
 public import MathlibExt.Analysis.Series.ThreeAdicParametricMultisection
 public import MathlibExt.Analysis.Series.TwoAdicDoubleMultisection
@@ -22,6 +24,7 @@ public import MathlibExt.Analysis.Series.TwoAdicEulerDissection
 public import MathlibExt.Analysis.Series.TwoAdicMultiples
 public import MathlibExt.Analysis.Series.TwoAdicNonmultiples
 public import MathlibExt.Analysis.Series.TwoAdicTruncatedRegroup
+public import MathlibExt.Analysis.SpecialFunctions.Gamma.TwoAdicRatioProduct
 public import MathlibExt.Analysis.SpecialFunctions.LambertSeries
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 
@@ -45,37 +48,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **$2$-adic expansion of the weighted Lambert series $f$.** For every complex number $q$ with
-$|q| < 1$, the weighted Lambert series $f(q) = \sum_{n \ge 1} n q^n / (1 - q^n)$ and
-$g(q) = \sum_{n \ge 1} n q^n / (1 + q^n)$ satisfy
-$f(q) = \sum_{j, k \ge 0} 2^{2j+k} \bigl(g(q^{2^{j+k}}) - 4 g(q^{2^{j+k+1}})\bigr)$.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Corollary 16 (`jis-2024-24.5.5-cor-16`). -/
-public theorem_wanted lambert_sigma_eq_tsum_twoAdic (q : ℂ) (hq : ‖q‖ < 1) :
-    lambertF ⟨q, hq⟩
-      = ∑' x : ℕ × ℕ, (2 : ℂ) ^ (2 * x.1 + x.2)
-          * (lambertG ⟨q ^ 2 ^ (x.1 + x.2),
-              (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))⟩
-            - 4 * lambertG ⟨q ^ 2 ^ (x.1 + x.2 + 1),
-              (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))⟩)
-
-/-- **Parametric 2-adic dissection of the Euler function for real q.** Let $q$ and $p$ be real
-numbers with $0 < q < 1$, and write $(a; r)_\infty = \prod_{k \ge 0} (1 - a r^k)$ for real $a$
-and $r$ (an unconditional infinite product). Then, with real exponents $p - 1$ and $p^j$,
-$$\prod_{j \ge 0} \left( \frac{(q^{2^j}; q^{2^{j+1}})_\infty}
-{(q^{2^{j+1}}; q^{2^{j+1}})_\infty^{\,p-1}} \right)^{p^j} = (q; q)_\infty.$$
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 19, second display, real case (`jis-2024-24.5.5-prop-19`). -/
-public theorem_wanted tprod_qPochhammer_twoAdic_parametric (q p : ℝ) (hq₀ : 0 < q)
-    (hq₁ : q < 1) :
-    ∏' j : ℕ, ((∏' k : ℕ, (1 - q ^ 2 ^ j * (q ^ 2 ^ (j + 1)) ^ k))
-        / (∏' k : ℕ, (1 - q ^ 2 ^ (j + 1) * (q ^ 2 ^ (j + 1)) ^ k)) ^ (p - 1)) ^ (p ^ j)
-      = ∏' k : ℕ, (1 - q * q ^ k)
 
 /-- **Parametric $3$-adic dissection of the Euler function.** For real numbers $x$ and $y$ with
 $0 < y < 1$ write $(x; y)_\infty = \prod_{k \ge 0} (1 - x y^k)$. For all real numbers $q$ and $p$
@@ -108,22 +80,6 @@ public theorem_wanted tprod_qPochhammer_shifted_twoAdic (a q : ℂ) (hq : ‖q�
         / QPochhammer.qPochhammerInf (a * q ^ (2 ^ (j + 1) - 1)) (q ^ 2 ^ (j + 1))
           (by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hq (by positivity))) ^ 2 ^ j
       = QPochhammer.qPochhammerInf a q hq
-
-/-- **$2$-adic dissection of a ratio of Gamma functions.** For complex numbers $a$ and $z$ write
-$f(a, z) = \Gamma(a + 1)^2 / \bigl(\Gamma(a + 1 - iz)\, \Gamma(a + 1 + iz)\bigr)$. If $a$ is not a
-negative integer, then for every complex number $z$,
-$f(a, z) = \prod_{j \ge 0} f(a / 2^{j+1} - 1/2,\ z / 2^{j+1})$.
-
-Source: Christophe Vignat and Michael Milgram, *Curious Multisection Identities by
-Index Factorization*, Journal of Integer Sequences 27 (2024), Article 24.5.5,
-Proposition 22 (`jis-2024-24.5.5-prop-22`). -/
-public theorem_wanted gamma_ratio_eq_tprod_twoAdic (a z : ℂ)
-    (ha : ∀ n : ℕ, a ≠ -((n : ℂ) + 1)) :
-    Complex.Gamma (a + 1) ^ 2
-        / (Complex.Gamma (a + 1 - Complex.I * z) * Complex.Gamma (a + 1 + Complex.I * z))
-      = ∏' j : ℕ, Complex.Gamma (a / 2 ^ (j + 1) + 1 / 2) ^ 2
-          / (Complex.Gamma (a / 2 ^ (j + 1) + 1 / 2 - Complex.I * (z / 2 ^ (j + 1)))
-            * Complex.Gamma (a / 2 ^ (j + 1) + 1 / 2 + Complex.I * (z / 2 ^ (j + 1))))
 
 
 /-- **Borwein's eta–Lambert correspondence.** Let $(a_n)$ and $(b_n)$ be sequences of complex

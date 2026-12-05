@@ -56,16 +56,6 @@ public theorem_wanted frobeniusPartitionRepCount_four_two_mul_add_one_mod_two {N
     (hN : 0 < N) (h5 : ¬ 5 ∣ N) :
     frobeniusPartitionRepCount 4 (2 * N + 1) ≡ 0 [MOD 2]
 
-/-- **Parity of $\varphi_4(4n+1)$.** Let $\varphi_4(n)$ be the number of generalized Frobenius
-partitions of $n$ in which each integer appears at most $4$ times in each row. For every natural
-number $n$, $\varphi_4(4n + 1)$ is odd if and only if $2n = 5k(3k + 1)$ for some integer $k$,
-that is, $n = 5k(3k \pm 1)/2$ for some integer $k$.
-
-Source: Bipul Kumar Sarmah and Satyajit Gayan, *Congruences for F-partitions with 4
-Repetitions*, INTEGERS 25 (2025), Article A17, Theorem 4 (`integers-2025-A17-thm-4`). -/
-public theorem_wanted frobeniusPartitionRepCount_four_four_mul_add_one_mod_two (n : ℕ) :
-    frobeniusPartitionRepCount 4 (4 * n + 1) % 2 = 1 ↔
-      ∃ k : ℤ, 2 * (n : ℤ) = 5 * k * (3 * k + 1)
 
 /-- **$\varphi_4(10n+6)$ is divisible by $5$.** Let $\varphi_4(n)$ be the number of generalized
 Frobenius partitions of $n$ in which each integer appears at most $4$ times in each row. For every

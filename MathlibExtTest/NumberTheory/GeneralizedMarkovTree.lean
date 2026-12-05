@@ -81,7 +81,7 @@ private theorem classical_middle_bound (w : List Bool) :
       simpa [add_comm] using And.intro (And.intro hb h) (And.intro hc (hcb.trans h))
 
 -- The root has exactly one path, independently of the theorem under test.
-example : ∃! w, genMarkovTree 0 w = (1, 2, 1) := by
+private theorem classical_root_unique : ∃! w, genMarkovTree 0 w = (1, 2, 1) := by
   refine ⟨[], genMarkovTree_nil 0, ?_⟩
   intro w hw
   induction w using List.reverseRecOn with
@@ -107,5 +107,49 @@ example : ∃! w, genMarkovTree 0 w = (2, 5, 1) := by
     rw [isGenMarkovTriple_iff]
     norm_num
   exact (genMarkovTree_isGenMarkovTriple_and_once 0).2 2 5 1 h (by decide) (by decide)
+
+-- Compute the wide branches directly from the root and the Vieta steps.
+private theorem classical_wide_child (d : Bool) : wideGenMarkovTree 0 [d] = (1, 2, 1) := by
+  rw [show [d] = [] ++ [d] by rfl, wideGenMarkovTree_append_singleton, wideGenMarkovTree_nil]
+  cases d
+  · rw [genMarkovVieta_false]
+    decide
+  · rw [genMarkovVieta_true]
+    decide
+
+private theorem classical_wide_grandchild (d : Bool) :
+    wideGenMarkovTree 0 [d, false] = (1, 5, 2) := by
+  rw [show [d, false] = [d] ++ [false] by rfl, wideGenMarkovTree_append_singleton,
+    classical_wide_child, genMarkovVieta_false]
+  decide
+
+example : IsGenMarkovTriple 0 (wideGenMarkovTree 0 []).1 (wideGenMarkovTree 0 []).2.1
+    (wideGenMarkovTree 0 []).2.2 := by
+  rw [wideGenMarkovTree_nil, isGenMarkovTriple_iff]
+  decide
+
+example (d : Bool) : IsGenMarkovTriple 0 (wideGenMarkovTree 0 [d, false]).1
+    (wideGenMarkovTree 0 [d, false]).2.1 (wideGenMarkovTree 0 [d, false]).2.2 := by
+  rw [classical_wide_grandchild, isGenMarkovTriple_iff]
+  decide
+
+-- The independent narrow-root check also excludes all other paths in either wide branch.
+example (d : Bool) : ∃! w, wideGenMarkovTree 0 (d :: w) = (1, 2, 1) := by
+  refine ⟨[], classical_wide_child d, ?_⟩
+  obtain ⟨v, _, hv⟩ := classical_root_unique
+  intro w hw
+  rw [wideGenMarkovTree_cons] at hw
+  exact (hv w hw).trans (hv [] (genMarkovTree_nil 0)).symm
+
+-- The wide-tree theorem certifies the computed suffix on both sides of the root.
+example (u v : List Bool) (hu : wideGenMarkovTree 0 (false :: u) = (1, 5, 2))
+    (hv : wideGenMarkovTree 0 (true :: v) = (1, 5, 2)) : u = [false] ∧ v = [false] := by
+  have ht : IsGenMarkovTriple 0 1 5 2 := by
+    rw [isGenMarkovTriple_iff]
+    decide
+  obtain ⟨⟨l, _, hl⟩, ⟨r, _, hr⟩⟩ :=
+    (wideGenMarkovTree_isGenMarkovTriple_and_twice 0).2 1 5 2 ht (by decide) (by decide)
+  exact ⟨(hl u hu).trans (hl [false] (classical_wide_grandchild false)).symm,
+    (hr v hv).trans (hr [false] (classical_wide_grandchild true)).symm⟩
 
 end MathlibExtTest.NumberTheory.GeneralizedMarkovTree

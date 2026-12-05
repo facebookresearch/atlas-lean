@@ -1,9 +1,9 @@
 # Weakly Lipschitz function
 
 Let $\ell$ be a [dissimilarity](dissimilarity.md) on a nonempty measurable space $\mathcal X$ and $f$ the mean-payoff
-function of a Markov kernel from $\mathcal X$ to $[0, 1]$ (see [noisy evaluations](noisy-evaluations.md)), with
-$f^* = \sup_{\mathcal X} f$. The function $f$ is *weakly Lipschitz* with respect to $\ell$ if, for all
-$x, y \in \mathcal X$,
+function of a Markov kernel from $\mathcal X$ to $[0, 1]$ (see [mean-payoff function](mean-payoff-function.md)), with
+[best mean payoff](best-mean-payoff.md) $f^* = \sup_{\mathcal X} f$. The function $f$ is *weakly Lipschitz* with respect
+to $\ell$ if, for all $x, y \in \mathcal X$,
 
 $$
 f^* - f(y) \le f^* - f(x) + \max\{f^* - f(x), \ \ell(x, y)\}.
@@ -29,3 +29,5 @@ sudden large drops near near-optimal points, and $f$ may still be discontinuous.
 
 - [Dissimilarity](dissimilarity.md)
 - [Noisy evaluations](noisy-evaluations.md)
+- [Mean-payoff function](mean-payoff-function.md)
+- [Best mean payoff](best-mean-payoff.md)

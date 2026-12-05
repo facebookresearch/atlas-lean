@@ -18,6 +18,7 @@ import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Image
 public import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.ZMod.Defs
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -36,12 +37,14 @@ term `F`, the polynomial in the standard sheared form packs the sheared lattice 
 
 Conversely, for any quadratic packing polynomial on the lattice sector of slope `n / m` with
 positive coprime `m, n` and positive step difference `k`, the staircase blocks force that form.
-Summing the values at the first steps then determines the constant term.
+Summing the values at the first steps then determines the constant term. The congruence for
+`k` also forces the first height of the `k`-th staircase to be `n / l - 1`.
 
 ## References
 
 - Madeline Brandt and Kåre Schou Gjaldbæk, *Classification of Quadratic Packing Polynomials on
   Sectors of R^2*, INTEGERS 25 (2025), Article A81, pp. 1–23, Lemmas 1–5 and Proposition 1.
+  The height formula is Lemma 3 (pp. 12–13), with the slope-$12/7$ instance in Example 6 (p. 13).
 - Caitlin Stanton, *Packing Polynomials on Sectors of R^2*, INTEGERS 14 (2014), Article A67,
   pp. 1–13, Theorem 2 (the initial quadratic form).
 - The proof uses `quadraticPackingPolynomial_rational_sector_form` from
@@ -1141,7 +1144,11 @@ private theorem first_height_zmod {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
   have h := dvd_of_mem hm hn (ybar_mem (i := i) hm hn hl)
   simpa only [Nat.cast_add, Nat.cast_mul] using (ZMod.natCast_eq_zero_iff _ _).mpr h
 
-private theorem first_height_eq_of_zmod {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+/-- **Compute a first staircase height from its congruence.** For positive natural numbers
+$m, n$, write $l = \gcd(m - 1, n)$, $d = n/l$ and $a = (m - 1)/l$. If $d$ divides $l$ and
+$v < d$ satisfies $i + av = 0$ in $\mathbb{Z}/d\mathbb{Z}$, then the first height of $J_i$
+is $v$. -/
+public theorem first_height_eq_of_zmod {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (hl : n / Nat.gcd (m - 1) n ∣ Nat.gcd (m - 1) n) {i v : ℕ}
     (hv : v < n / Nat.gcd (m - 1) n)
     (he : let d := n / Nat.gcd (m - 1) n; let a := (m - 1) / Nat.gcd (m - 1) n
@@ -1334,6 +1341,28 @@ public theorem quadraticPackingPolynomial_necessary_form {m n k : ℕ} (hm : 0 <
   simp only [← show (Nat.gcd (m - 1) n : ℝ) = l from rfl, hnR]
   field_simp
   ring
+
+/-- **Height of the first step of the k-th staircase.** Let $m, n$ be positive coprime integers
+and $l = \gcd(m - 1, n)$, let $P$ be a quadratic packing polynomial on the lattice sector
+$I(n/m)$, and suppose that the step difference of $P$ equals a positive integer $k$. Then the
+first height of the staircase $J_k$ is $\bar y_k = n/l - 1$.
+
+Source: Brandt and Gjaldbæk, *Classification of Quadratic Packing Polynomials on Sectors of
+R^2*, INTEGERS 25 (2025), Article A81, Lemma 3 (`integers-2025-A81-lem-3`). -/
+public theorem quadraticPackingPolynomial_staircaseFirstHeight {m n k : ℕ} (hm : 0 < m)
+    (hn : 0 < n) (hmn : Nat.Coprime m n) {P : ℝ → ℝ → ℝ}
+    (hP : IsQuadraticPackingPolynomial (sectorLatticePoints ((n : ℝ) / m)) P)
+    (hk : 0 < k) (hkP : consecutiveStepDifference m n P = k) :
+    staircaseFirstHeight m n k = n / Nat.gcd (m - 1) n - 1 := by
+  obtain ⟨hl, hkm, _⟩ := quadraticPackingPolynomial_necessary_form hm hn hmn hP hk hkP
+  let d := n / Nat.gcd (m - 1) n
+  let a := (m - 1) / Nat.gcd (m - 1) n
+  have hd : 0 < d := d_pos hn
+  let _ : NeZero d := ⟨hd.ne'⟩
+  have hkZ : (k : ZMod d) = a := (ZMod.natCast_eq_natCast_iff k a d).mpr hkm
+  apply first_height_eq_of_zmod hm hn hl (show d - 1 < d by omega)
+  change (k : ZMod d) + (a : ZMod d) * ((d - 1 : ℕ) : ZMod d) = 0
+  rw [hkZ, Nat.cast_sub hd, ZMod.natCast_self, Nat.cast_one, zero_sub, mul_neg_one, add_neg_cancel]
 
 -- Reflect the nonzero indices below k by i ↦ k - i; their first heights are complementary.
 private theorem sum_first_heights {m n k : ℕ} (hm : 0 < m) (hn : 0 < n)
