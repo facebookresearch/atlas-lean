@@ -49,6 +49,8 @@ By induction on $j - i$, following the source. A one-word span has at most one t
 - [Every derivation tree yields a nonempty word](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/yield-of-ne-nil.md)
 - [A derivation tree is no deeper than its yield is long](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/depth-of-le-length.md)
 - [Membership in the bounded tree set](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/mem-trees-up-to-iff.md)
+- [Binary rule bodies are exactly the binary rules](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/mem-bin-rules-iff.md).
+- [Characterization of branch trees](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/mem-branch-trees-iff.md): the binary rule, split and two subtrees in the induction step.
 - [The bounded tree set at depth d + 1](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/trees-up-to-succ.md)
 - [Leaf trees of a one-letter word](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/leaf-trees-singleton.md)
 - [No leaf tree yields a word of length two or more](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/leaf-trees-cons-cons.md)
