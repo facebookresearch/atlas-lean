@@ -27,6 +27,8 @@
 - [The unit ball in $\mathbb{R}^4$ has nonzero volume](unit-ball-volume4-ne-zero.md)
 - [The unit ball in $\mathbb{R}^4$ has finite volume](unit-ball-volume4-ne-top.md)
 - [Center-density upper bounds as packing-density upper bounds](center-density-upper-iff.md)
+- [Recovering the four-dimensional covered volume](finite-radius-density-mul-volume-ball.md)
+- [Comparison with four-dimensional packed-ball radii](exists-packing-four.md)
 - [Statement that periodic packings approach the optimal density in dimension four](periodic-approximation.md)
 - [Statement of the Rogers upper bound in dimension four](upper-bound-ce2003-rogers.md)
 - [Statement of the Cohn–Elkies upper bound in dimension four](upper-bound-ce2003-new.md)

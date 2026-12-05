@@ -69,11 +69,30 @@ the construction gives one root configuration, the empty one (`rootConfigs` is `
 Disanto and Rosenberg count no configuration at a leaf; and its one labeled history is the empty
 list.
 
+## Objects of the Cartesian product decomposition
+
+The last sections define what Lappo and Rosenberg's decomposition of these lattices (Theorem 6,
+Propositions 7 and 8) and their comparison of a gene tree and a species tree with different
+topologies (Definition 9, Proposition 10, Theorem 11 and Corollary 12) are about; the results are
+in `Domains.Biology.PopulationGenetics.AncestralConfigurationProduct`.
+
+* `SubtreeRootConfig t`: the set `C(S)` with the source's convention for a single leaf, which has
+  no root configuration (`RootConfig` gives it one, the empty configuration).
+* `HatBoxGenerated`: the partial orders whose Hasse diagrams come from the empty and the one-node
+  digraph by repeated use of `D₁ \widehat\square D₂`.
+* `labelsBelow`, `Realization`, `rootConfigsIn`: the labels below a node, the realizations of a
+  gene tree in a species tree with the same labels and possibly another topology (coalescent
+  histories in the sense of Degnan and Salter), and the set `C(G, S)` of their root
+  configurations.
+* `Antipodal`, `antipodalConfig`: antipodal leaves, and the root configuration of `(G, G)` in which
+  exactly the coalescences of non-antipodal lineages have happened.
+
 ## References
 
 * E. Lappo and N. A. Rosenberg, "A lattice structure for ancestral configurations arising from
   the relationship between gene trees and species trees", Discrete Appl. Math. 343 (2024) 65–81;
-  numbering as in arXiv:2111.10456v3, Section 2, Proposition 1, Proposition 2 and Theorem 3.
+  numbering as in arXiv:2111.10456v3, Section 2, Proposition 1, Proposition 2 and Theorem 3, and,
+  for the last sections, Sections 7 and 9.
 * F. Disanto and N. A. Rosenberg, "Enumeration of ancestral configurations for matching gene trees
   and species trees", J. Comput. Biol. 24 (2017) 831–850; Section 2.3.1 (no configuration at a
   leaf), as in arXiv:1610.07549v1.
@@ -620,5 +639,199 @@ theorem rootConfig_lattice_maxChains_labeledHistories (l r : PlaneTree α) :
   ⟨fun _ _ => Iff.rfl, fun _ _ => ⟨isLUB_pair, isGLB_pair⟩, RootConfig.coe_bot_node l r,
     RootConfig.coe_top_node l r, ⟨RootConfig.flagEquivHassePaths _⟩,
     ⟨RootConfig.hassePathsEquivLabeledHistories l r⟩⟩
+
+/-! ### Root configurations of the root subtrees -/
+
+-- A tree with at least two leaves has no empty root configuration: the least one is the set of its
+-- leaves, and a coalescence step leaves a lineage.
+theorem RootConfig.nonempty_node {l r : PlaneTree α} (a : RootConfig (.node l r)) :
+    a.1.Nonempty := by
+  have key : ∀ c, Relation.ReflTransGen (CoalescenceStep (.node l r))
+      (⊥ : RootConfig (.node l r)).1 c → c.Nonempty := by
+    intro c h
+    induction h with
+    | refl =>
+      rw [RootConfig.coe_bot_node]
+      obtain ⟨x, hx, -⟩ := exists_mem_leafNodes_of_mem_nodes (t := .node l r) (p := [])
+        (by simp [nodes])
+      exact ⟨x, hx⟩
+    | tail _ hbc _ =>
+      obtain ⟨p, -, -, -, rfl⟩ := hbc
+      exact Finset.insert_nonempty _ _
+  exact key _ (RootConfig.le_iff_reflTransGen.1 bot_le)
+
+-- The only root configuration of a single leaf is the empty one.
+theorem RootConfig.eq_empty_leaf {b : α} (a : RootConfig (.leaf b)) : a.1 = ∅ := by
+  obtain ⟨D, hD⟩ := a.exists_cutOf_eq
+  rw [← hD]
+  ext x
+  simp only [mem_cutOf, nodes, Finset.mem_singleton, Finset.notMem_empty, iff_false]
+  rintro ⟨h, h', -⟩
+  exact h' h
+
+/-- **Root configurations of a tree, with none for a single leaf.** Let $t$ be a planar rooted
+binary tree, the common labeled topology of a species tree $S$ and a gene tree. These are the
+nonempty root configurations of the matching pair (`RootConfig t`), ordered by coalescence: all
+of them when the root of $t$ is internal, and none when $t$ is a single leaf, whose only root
+configuration is the empty one. This is the set $C(S)$ of Lappo and Rosenberg (Section 7), who,
+after Disanto and Rosenberg (Section 2.3.1), define $C(S)$ to be empty for a tree with one leaf;
+its Hasse diagram is their $D(S)$, the empty digraph for a single leaf. -/
+def SubtreeRootConfig (t : PlaneTree α) : Type :=
+  {a : RootConfig t // a.1.Nonempty}
+
+namespace SubtreeRootConfig
+
+variable {t : PlaneTree α}
+
+instance : PartialOrder (SubtreeRootConfig t) :=
+  Subtype.partialOrder _
+
+instance : Finite (SubtreeRootConfig t) :=
+  Subtype.finite
+
+instance {b : α} : IsEmpty (SubtreeRootConfig (.leaf b)) :=
+  ⟨fun x => by simpa [RootConfig.eq_empty_leaf x.1] using x.2⟩
+
+-- For a tree with at least two leaves, these are all its root configurations, with the same order.
+def orderIsoNode (l r : PlaneTree α) : SubtreeRootConfig (.node l r) ≃o RootConfig (.node l r) where
+  toFun a := a.1
+  invFun a := ⟨a, a.nonempty_node⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_rel_iff' := Iff.rfl
+
+end SubtreeRootConfig
+
+/-! ### Diagrams generated by hat-box products -/
+
+/-- **Diagrams generated by hat-box products.** The finite partial orders whose Hasse diagrams are
+obtained, up to isomorphism, from the empty digraph and the one-node digraph by repeated use of
+Lappo and Rosenberg's operation $D_1 \mathbin{\widehat\square} D_2 = \widehat{D_1} \mathbin\square
+\widehat{D_2}$ (Section 7). Here $\widehat D$ is the digraph $D$ with a new node $m'$ and an edge
+$m \to m'$ from its maximal node $m$ (a single node when $D$ is empty), and $G \mathbin\square H$
+is the Cartesian product of digraphs: its vertices are the pairs $(u, v)$ of vertices of $G$ and
+$H$, with an edge $(u, v) \to (u', v')$ when $u = u'$ and $v \to v'$ in $H$, or $v = v'$ and
+$u \to u'$ in $G$. For partial orders $P$ and $Q$, the Hasse diagram of `WithTop P × WithTop Q`
+is the Cartesian product of those of `WithTop P` and `WithTop Q` (`Prod.covBy_iff`), and that of
+`WithTop P` has the edges of the diagram of $P$ and one from each maximal element of $P$ to the
+new top (`WithTop.coe_covBy_coe`, `WithTop.coe_covBy_top`); so a partial order isomorphic to
+`WithTop P × WithTop Q` has the diagram $D(P) \mathbin{\widehat\square} D(Q)$ when $P$ and $Q$
+have at most one maximal element each, as the empty and one-element orders do, and so does
+`WithTop P × WithTop Q`, whose greatest element is `(⊤, ⊤)`. Partial orders are taken up to order
+isomorphism, which for finite partial orders is isomorphism of their Hasse diagrams: the order of
+a finite partial order is the reflexive transitive closure of its covering relation
+(`le_iff_reflTransGen_covBy`). -/
+inductive HatBoxGenerated : (P : Type) → [PartialOrder P] → Prop
+  /-- The empty digraph, the Hasse diagram of an empty partial order. -/
+  | empty (P : Type) [PartialOrder P] [IsEmpty P] : HatBoxGenerated P
+  /-- The one-node digraph, the Hasse diagram of a one-element partial order. -/
+  | single (P : Type) [PartialOrder P] [Unique P] : HatBoxGenerated P
+  /-- A partial order isomorphic to `WithTop P × WithTop Q`, whose Hasse diagram is
+  $D(P) \mathbin{\widehat\square} D(Q)$, for `P` and `Q` in the class. -/
+  | hatBox (P Q R : Type) [PartialOrder P] [PartialOrder Q] [PartialOrder R] :
+      HatBoxGenerated P → HatBoxGenerated Q → (R ≃o WithTop P × WithTop Q) → HatBoxGenerated R
+
+/-! ### Realizations of a gene tree in a species tree with another topology -/
+
+/-- **Leaf labels below a node.** Let $t$ be a planar rooted binary tree with leaves labeled by
+$\alpha$. This is the multiset of the labels of the leaves of $t$ at or below its node with address
+$p$, and the empty multiset when $t$ has no node with address $p$. -/
+def labelsBelow (t : PlaneTree α) (p : List Bool) : Multiset α :=
+  ((subtreeAt t p).map leaves).getD 0
+
+theorem labelsBelow_nil (t : PlaneTree α) : labelsBelow t [] = t.leaves := by
+  cases t <;> rfl
+
+theorem labelsBelow_node_false (l r : PlaneTree α) (p : List Bool) :
+    labelsBelow (.node l r) (false :: p) = labelsBelow l p :=
+  rfl
+
+theorem labelsBelow_node_true (l r : PlaneTree α) (p : List Bool) :
+    labelsBelow (.node l r) (true :: p) = labelsBelow r p :=
+  rfl
+
+theorem labelsBelow_le_leaves : ∀ (t : PlaneTree α) (p : List Bool), labelsBelow t p ≤ t.leaves
+  | t, [] => (labelsBelow_nil t).le
+  | .leaf _, _ :: _ => Multiset.zero_le _
+  | .node l r, false :: p =>
+    (labelsBelow_le_leaves l p).trans (Multiset.le_add_right l.leaves r.leaves)
+  | .node l r, true :: p =>
+    (labelsBelow_le_leaves r p).trans (Multiset.le_add_left r.leaves l.leaves)
+
+-- The labels below a node are labels below each of its ancestors.
+theorem labelsBelow_le_of_prefix {t : PlaneTree α} {p q : List Bool} (h : p <+: q) :
+    labelsBelow t q ≤ labelsBelow t p := by
+  obtain ⟨s, rfl⟩ := h
+  unfold labelsBelow
+  rw [subtreeAt_append]
+  cases subtreeAt t p with
+  | none => exact le_rfl
+  | some u => exact labelsBelow_le_leaves u s
+
+/-- **Realizations of a gene tree in a species tree.** Let $G$ and $S$ be planar rooted binary
+trees, a gene tree and a species tree whose leaves carry the same labels, one gene copy per
+species. A realization of $G$ in $S$, a coalescent history in the sense of Degnan and Salter,
+places each internal node $u$ of $G$ (a coalescence of gene lineages) on a branch of $S$, named by
+the address $b(u)$ of the species node at its lower end, the empty address naming the root branch
+above the root of $S$, so that (a) the label of every leaf below $u$ in $G$ is the label of a leaf
+below the branch $b(u)$ in $S$, and (b) whenever $v$ descends from $u$ in $G$, the branch $b(v)$
+lies at or below the branch $b(u)$ in $S$: $b(u)$ is a prefix of $b(v)$. -/
+def Realization (G S : PlaneTree α) : Type :=
+  {b : internalNodes G → nodes S //
+    (∀ u, ∀ x ∈ labelsBelow G u.1, x ∈ labelsBelow S (b u).1) ∧
+      ∀ u v : internalNodes G, u.1 <+: v.1 → (b u).1 <+: (b v).1}
+
+open Classical in
+/-- **Root ancestral configurations of a gene tree in a species tree.** Let $G$ and $S$ be planar
+rooted binary trees, a gene tree and a species tree whose leaves carry the same labels. This is
+the set $C(G, S)$ of the root configurations of all realizations of $G$ in $S$ (`Realization`).
+The root configuration of a realization is the set of gene lineages present just below the root
+of $S$, each named by the address of its immediate descendant node of $G$: the nodes $x$ of $G$
+other than its root whose lineage is formed below the root of $S$, because $x$ is a leaf or is
+placed on a branch other than the root branch, while the parent of $x$ is placed on the root
+branch. -/
+noncomputable def rootConfigsIn (G S : PlaneTree α) : Set (Finset (List Bool)) :=
+  Set.range fun R : Realization G S =>
+    let formedBelow : List Bool → Prop := fun x =>
+      x ∈ leafNodes G ∨ ∃ h : x ∈ internalNodes G, (R.1 ⟨x, h⟩).1 ≠ []
+    (nodes G).filter fun x => x ≠ [] ∧ formedBelow x ∧ ¬ formedBelow x.dropLast
+
+/-- **Antipodal leaves.** Let $S$ be a planar rooted binary tree, a species tree, with leaves
+labeled by $\alpha$. Two labels $x$ and $y$ are antipodal in $S$ when one labels a leaf below the
+left child of the root of $S$ and the other a leaf below its right child, that is, when the leaves
+they label lie in different subtrees of the root. For a gene tree $G$ whose leaves carry the same
+labels, two leaves of $G$ are antipodal for the pair $(G, S)$ when their labels are antipodal in
+$S$ (Lappo and Rosenberg, Definition 9). A single leaf has no antipodal pair. -/
+def Antipodal (S : PlaneTree α) (x y : α) : Prop :=
+  x ∈ labelsBelow S [false] ∧ y ∈ labelsBelow S [true] ∨
+    x ∈ labelsBelow S [true] ∧ y ∈ labelsBelow S [false]
+
+-- Antipodality is decidable for labels with decidable equality.
+instance [DecidableEq α] (S : PlaneTree α) : DecidableRel (Antipodal S) :=
+  fun x y => by
+    unfold Antipodal
+    infer_instance
+
+-- The non-root internal nodes of `G` below which no two leaves are antipodal in `S`: those that
+-- have coalesced below the root in `antipodalConfig G S`.
+def nonAntipodalNodes (G S : PlaneTree α) : LowerSet (NonRootNode G) :=
+  ⟨{u | ∀ x ∈ labelsBelow G u.1.1, ∀ y ∈ labelsBelow G u.1.1, ¬ Antipodal S x y},
+    fun _ _ hvu hu x hx y hy =>
+      hu x (Multiset.mem_of_le (labelsBelow_le_of_prefix hvu) hx) y
+        (Multiset.mem_of_le (labelsBelow_le_of_prefix hvu) hy)⟩
+
+/-- **The configuration in which exactly the non-antipodal lineages have coalesced.** Let $G$ and
+$S$ be planar rooted binary trees, a gene tree and a species tree whose leaves carry the same
+labels. This is the root configuration of the matching pair $(G, G)$ (`RootConfig G`) in which a
+non-root internal node $u$ of $G$ has coalesced below the root exactly when no two leaves below
+$u$ are antipodal for $(G, S)$ (`Antipodal`): every coalescence of two non-antipodal lineages, and
+no other, has happened, two lineages being antipodal when some leaf below one and some leaf below
+the other are antipodal (Lappo and Rosenberg, Definition 9). Its lineages are the maximal such
+nodes and the leaves below none of them, as `cutOf` gives them. This is the configuration
+$\mathbf c$ of Lappo and Rosenberg's Theorem 11, whose statement speaks of the coalescence of the
+non-antipodal pairs of leaves; their Definition 9 also defines antipodal lineages, and their proof
+of Theorem 11 reads the statement with lineages, as here. -/
+noncomputable def antipodalConfig (G S : PlaneTree α) : RootConfig G :=
+  (RootConfig.orderIso G).symm (nonAntipodalNodes G S)
 
 end Domains.Biology.PopulationGenetics.AncestralConfiguration

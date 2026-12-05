@@ -20,7 +20,7 @@ The [Biology roadmap](../../../blueprint/roadmap/Biology/README.md#field-reading
 - [Population genetics](../../../blueprint/roadmap/Biology/population-genetics/inbreeding-and-regular-systems-of-mating/population-genetics-reading-guide.md) (100).
 - [Population structure](../../../blueprint/roadmap/Biology/population-structure/eigenanalysis-of-population-structure/population-structure-reading-guide.md) (100).
 - [Quantitative genetics](../../../blueprint/roadmap/Biology/quantitative-genetics/gene-dropping-and-identity-by-descent/quantitative-genetics-reading-guide.md) (100).
-- [Statistical genetics](../../../blueprint/roadmap/Biology/statistical-genetics/combining-p-values/statistical-genetics-reading-guide.md) (100).
+- [Statistical genetics](../../../blueprint/roadmap/Biology/statistical-genetics/multiple-testing/combining-p-values/statistical-genetics-reading-guide.md) (100).
 - [Inference in systems biology](../../../blueprint/roadmap/Biology/systems-biology/systems-biology-reading-guide.md) (100).
 
 ## Biochemistry
