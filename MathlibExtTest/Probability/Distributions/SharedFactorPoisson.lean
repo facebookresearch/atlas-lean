@@ -91,7 +91,7 @@ private lemma gamma_cube {a : ℝ} (ha : 0 < a) :
   rw [h, show a + ((3 : ℕ) : ℝ) = ((a + 1) + 1) + 1 by ring,
     Real.Gamma_add_one (by linarith : (a + 1) + 1 ≠ 0),
     Real.Gamma_add_one (by linarith : a + 1 ≠ 0), Real.Gamma_add_one ha.ne']
-  field_simp [ha.ne', (Real.Gamma_pos_of_pos ha).ne'] <;> ring
+  field_simp [ha.ne', (Real.Gamma_pos_of_pos ha).ne'] ; ring
 
 -- These unit-mean rates both have second moment two, but disagree at the third moment.
 -- Thus replacing two gamma factors by a single gamma with the same dispersion loses information.
