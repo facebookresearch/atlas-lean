@@ -93,7 +93,8 @@ P_m(x,v)=\sum_{t\in T_m}x^{c(t)}v^{r(t)},
 $$
 
 where $c$ counts cherries and $r$ pitchforks. Each shape contributes once, regardless of how
-many labelings give it. For $m\ge 1$ the source's polynomial is $Y_m=z^mP_m/m!$. -/
+many labelings give it. For $m\ge 1$ the source's fixed-size term is $Y_m(x,v,z)=z^mP_m(x,v)/m!$,
+where $z$ marks the $m$ internal ranks. -/
 noncomputable def jointPolynomial (m : ℕ) : MvPolynomial Bool ℚ :=
   ∑ t ∈ Finset.univ.image (markedKey (n := m + 1)),
     MvPolynomial.monomial (markDegrees t.2.1 t.2.2) 1
@@ -120,8 +121,9 @@ theorem jointPolynomial_one : jointPolynomial 1 = MvPolynomial.X false := by
   rw [jointPolynomial, he, Finset.sum_singleton]
   simp [markedKey, (hc h).1, (hc h).2, markDegrees, MvPolynomial.X]
 
-/-- Writing $H_n$ for the set of equiprobable ranked labeled histories on $n$ leaves, the joint
-mass at $k$ cherries and $j$ pitchforks is
+/-- Writing $H_n$ for the set of equiprobable ranked labeled histories on $n$ leaves, and $c(h)$
+and $r(h)$ for the cherry and pitchfork counts of $h$, the joint mass at $k$ cherries and $j$
+pitchforks is
 
 $$
 \frac{|\{h\in H_n:c(h)=k,\ r(h)=j\}|}{|H_n|}.

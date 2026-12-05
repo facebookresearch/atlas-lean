@@ -56,8 +56,8 @@ $$
 
 The coefficient counts shapes and the factor is the mass of each shape with $k$ cherries.
 Unattainable pairs have coefficient zero (in particular, for $k>m$, where natural subtraction
-in the exponent is truncated). Equivalently this is the coefficient of $x^kv^j$ in
-$Y_m(x/2,v,2)$. -/
+in the exponent is truncated). Equivalently, with the source's fixed-size term
+$Y_m(x,v,z)=z^mP_m(x,v)/m!$, this is the coefficient of $x^kv^j$ in $Y_m(x/2,v,2)$. -/
 public theorem_wanted randomJoining_joint_eq_coeff (m k j : ℕ) (hm : 0 < m) :
     ((randomJoining (m + 1)) {h : RankedHistory (m + 1) |
       h.cherries = k ∧ h.pitchforks = j}).toReal =
