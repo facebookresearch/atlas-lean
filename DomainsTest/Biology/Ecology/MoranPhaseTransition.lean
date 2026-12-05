@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.Ecology.MoranDegreePotential
+import Domains.Biology.Ecology.MoranPhaseTransition
 import Mathlib.Combinatorics.SimpleGraph.Star
 import Mathlib.Tactic.NormNum
 
@@ -28,12 +28,15 @@ degree `1`.
   `(2/5 + 1/5 + 2/5) / 3 = 1/3`; from a leaf it dies out with probability `3/5`.
 * A mutant of fitness `2` placed at a uniformly random vertex fixes with probability at least
   `1/3`, and one of fitness `1/2` with probability at most `1/3`.
+* On the clique `K_3`, which is connected and regular of degree `2`, a single mutant of fitness `2`
+  fixes with the probability `(1 - 2⁻¹) / (1 - 2⁻³) = 4/7` of the well-mixed Moran process.
 -/
 
-namespace DomainsTest.Biology.Ecology.MoranDegreePotential
+namespace DomainsTest.Biology.Ecology.MoranPhaseTransition
 
-open Finset Domains.Biology.Ecology.MoranDegreePotential
+open Finset Domains.Biology.Ecology.MoranPhaseTransition
 open Domains.Biology.Ecology.BirthDeathMoran (fixationProb fixationProbFrom transitionMatrix)
+open MathlibExt.Biology.PopulationGenetics.Moran (moranFixation)
 open SimpleGraph (starGraph)
 
 -- The star `S_3` centred at `0`.
@@ -113,4 +116,11 @@ example : fixationProb star3 (fun _ => 1 / 2) (fun _ => 1) ≤ 1 / 3 := by
     (r := 1 / 2) (by norm_num) (by norm_num)
   rwa [Fintype.card_fin, Nat.cast_ofNat] at h
 
-end DomainsTest.Biology.Ecology.MoranDegreePotential
+/-! ### The clique -/
+
+example : fixationProb (⊤ : SimpleGraph (Fin 3)) (fun _ => 2) (fun _ => 1) = 4 / 7 := by
+  rw [fixationProb_of_isRegular SimpleGraph.connected_top SimpleGraph.IsRegularOfDegree.top
+    two_pos, Fintype.card_fin, moranFixation]
+  norm_num
+
+end DomainsTest.Biology.Ecology.MoranPhaseTransition

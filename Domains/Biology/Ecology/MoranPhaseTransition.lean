@@ -9,29 +9,37 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Ecology.BirthDeathMoran
+public import Domains.Biology.PopulationGenetics.Moran
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Domains.Biology.Ecology.BdDbMoran
 import MathlibExt.Combinatorics.SimpleGraph.EdgeBoundary
 import MathlibExt.Probability.MarkovChain.AbsorptionProbability
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# The degree potential of the birth-death Moran process on a graph
+# The degree potential, neutral fixation and regular graphs in the birth-death Moran process
 
 Each vertex of a finite simple graph `G` on `n` vertices holds a mutant, of fitness `r`, or a
 resident, of fitness `1`. In each step of the birth-death Moran process
 (`BirthDeathMoran.transitionMatrix G (fun _ => r) (fun _ => 1)`) an individual is chosen to
 reproduce with probability proportional to its fitness, and its offspring replaces the individual
 at a uniformly random neighbour. The potential of a mutant set `S` is
-`φ(S) = ∑_{v ∈ S} 1 / deg v` (`potential G S`), and the drift between disjoint vertex sets `A` and
-`B` is `Dr(A, B) = ∑ 1 / (deg x · deg y)` over the ordered pairs of adjacent vertices `x ∈ A`,
-`y ∈ B` (`drift G A B`). On a nonempty vertex set with `r > 0`, the expected change of `φ` in one
-step from `S` is `(r - 1) / W(S) · Dr(S, V \ S)`, where `W(S) = n + (r - 1) |S|` is the total
-fitness; it has the sign of `r - 1`. Comparing `φ(S) / φ(V)` with the fixation probability
-`ρ(S) = BirthDeathMoran.fixationProbFrom G (fun _ => r) (fun _ => 1) S` on a connected graph with
-at least two vertices gives the neutral fixation probability and bounds on either side of it.
+`φ(S) = ∑_{v ∈ S} 1 / deg v` (`potential G S`), and the drift between vertex sets `A` and `B` is
+`Dr(A, B) = ∑ 1 / (deg x · deg y)` over the ordered pairs of adjacent vertices `x ∈ A`, `y ∈ B`
+(`drift G A B`). On a nonempty vertex set with `r > 0`, the expected change of `φ` in one step from
+`S` is `(r - 1) / W(S) · Dr(S, V \ S)`, where `W(S) = n + (r - 1) |S|` is the total fitness; it
+is nonnegative for `r ≥ 1` and nonpositive for `r ≤ 1`. Comparing `φ(S) / φ(V)` with the fixation
+probability `ρ(S) = BirthDeathMoran.fixationProbFrom G (fun _ => r) (fun _ => 1) S` on a connected
+graph with at least two vertices gives the neutral fixation probability and bounds on either side
+of it. On a connected regular graph, for `r > 0`, the fixation probability of a single mutant is
+that of the well-mixed Moran process, and the phase transition at `r = 1` of Goldberg, Lapinskas
+and Richerby holds in the form of their Theorems 42, 43 and 2.
 
 ## Main results
 
@@ -47,19 +55,27 @@ at least two vertices gives the neutral fixation probability and bounds on eithe
 * `inv_card_le_fixationProb` and `fixationProb_le_inv_card`: on a connected graph with `n`
   vertices, a single mutant of fitness `r` placed at a uniformly random vertex fixes with
   probability at least `1 / n` if `r ≥ 1`, and at most `1 / n` if `0 < r ≤ 1`.
+* `fixationProb_phase_transition_of_isRegular`: **the phase transition on connected regular
+  graphs**. For every `0 < r' < 1` there is `C > 0` such that, on every connected regular graph
+  with `n` vertices, `n` large enough, at most one initial mutant of fitness `r'` dies out with
+  probability at least `1 - exp (-exp (C (log n)^{1/3}))`; for every `r > 1` there is `C > 0` such
+  that, on every such graph with `n` large enough, a single mutant of fitness `r` placed at a
+  uniformly random vertex fixes with probability `f_{G,r} ≥ exp (C (log n)^{1/3}) / n`; and for all
+  `C, r > 0`, on every such graph with `n` large enough, `f_{G,r} < 1 / n^C` if `r < 1`,
+  `f_{G,r} = 1 / n` if `r = 1`, and `f_{G,r} > (log n)^C / n` if `r > 1`.
 
 ## Implementation notes
 
 `potential`, `drift` and `extinctionProbFrom` are undocumented parts of the model. A vertex with
-no neighbour has potential `0`, by Lean's convention `1 / 0 = 0`; on a connected graph this
-happens only on the graph with one vertex, where the single mutant has fixed already.
+no neighbour contributes `0` to the potential, by Lean's convention `1 / 0 = 0`; on a connected
+graph this happens only on the graph with one vertex, where the single mutant has fixed already.
 
 The expected change of a function of the mutant set is the sum of
 `BirthDeathMoran.sum_mul_sub_eq_sum_cut` over the edges that leave `S`, divided by the total
 fitness (`sum_transitionMatrix_mul_sub`); for `φ` the two moves across an edge `{x, y}` with
-`x ∈ S` contribute `r / (deg x · deg y)` and `-1 / (deg x · deg y)`. For `r = 1` the function
-`S ↦ φ(S) / φ(V)` therefore solves the first-step equations, and on a connected graph with at
-least two vertices it takes the values `0` at `∅` and `1` at `V`, so
+`x ∈ S` and `y ∉ S` contribute `r / (deg x · deg y)` and `-1 / (deg x · deg y)`. For `r = 1` the
+function `S ↦ φ(S) / φ(V)` therefore solves the first-step equations, and on a connected graph
+with at least two vertices it takes the values `0` at `∅` and `1` at `V`, so
 `BirthDeathMoran.fixationProbFrom_eq_of_harmonic` identifies it with the fixation probability
 (`fixationProbFrom_one`). For `r ≥ 1` it is a subsolution and for `0 < r ≤ 1` a supersolution, and
 the maximum principle `Matrix.nonpos_of_subharmonic` compares it with `ρ`
@@ -71,34 +87,46 @@ positive fitness values, as every nonempty state reaches `V` (`exists_pow_pos_un
 `extinctionProbFrom G a b S` is the limit of the entry `Pⁿ(S, ∅)` of the powers of the transition
 matrix `P`. On a nonempty vertex set with positive fitness values, `∅` is absorbing, so `Pⁿ(S, ∅)`
 is the probability that the mutants started from `S` have died out within `n` steps, and it
-increases to `extinctionProbFrom G a b S` (`tendsto_extinctionProbFrom`); on a connected graph
+converges to `extinctionProbFrom G a b S` (`tendsto_extinctionProbFrom`); on a connected graph
 the mutants fix or die out with probability `1` (`extinctionProbFrom_add_fixationProbFrom`, by
 `Matrix.limUnder_pow_apply_eq_of_harmonic`).
 
+On a connected regular graph, for `r > 0`,
+`BdDbMoran.fixationProbFrom_birthDeath_eq_moranFixation` gives the fixation probability
+`moranFixation r n 1` of a single mutant, which is `(1 - r⁻¹) / (1 - r⁻¹ ^ n)` for `r ≠ 1`
+(`fixationProb_of_isRegular`). For `0 < r < 1` it is at most `r ^ (n - 1)`
+(`moranFixation_one_le_pow`), and for `r > 1` at least `1 - r⁻¹`
+(`one_sub_inv_le_moranFixation_one`). With `C = 1/2`, `exp (C (log n)^{1/3}) ≤ √n` once
+`log n ≥ 1`, and the bounds follow for `n` beyond explicit thresholds; the bound `(log n)^C / n`
+tends to `0` by `isLittleO_log_rpow_rpow_atTop`.
+
 Supporting public lemmas: `potential_empty`, `potential_insert`, `potential_erase`,
-`sum_potential_singleton`, `drift_nonneg`, `degree_pos_of_connected`, `potential_univ_pos`,
-`sum_fitness`, `sum_transitionMatrix_mul_sub`, `sum_transitionMatrix_mul_potential_one`,
-`fixationProbFrom_one`, `exists_pow_pos_univ`, `le_fixationProbFrom_of_subharmonic`,
+`sum_potential_singleton`, `drift_nonneg`, `potential_univ_pos`, `sum_fitness`,
+`sum_transitionMatrix_mul_sub`, `sum_transitionMatrix_mul_potential_one`, `fixationProbFrom_one`,
+`exists_pow_pos_univ`, `le_fixationProbFrom_of_subharmonic`,
 `fixationProbFrom_le_of_superharmonic`, `potential_div_le_fixationProbFrom`,
-`fixationProbFrom_le_potential_div`, `tendsto_extinctionProbFrom` and
-`extinctionProbFrom_add_fixationProbFrom`.
+`fixationProbFrom_le_potential_div`, `tendsto_extinctionProbFrom`,
+`extinctionProbFrom_add_fixationProbFrom`, `moranFixation_one_le_pow`,
+`one_sub_inv_le_moranFixation_one` and `fixationProb_of_isRegular`.
 
 ## References
 
 * L. A. Goldberg, J. Lapinskas and D. Richerby, *Phase transitions of the Moran process and
   algorithmic consequences*, Random Structures Algorithms 56 (2020) 597–647,
   <https://doi.org/10.1002/rsa.20890>; arXiv:1804.02293v4, Sections 1.2 and 1.4, Definitions 6
-  and 7 and Lemma 8.
+  and 7, Lemma 8 and Theorems 2, 42 and 43.
 -/
 
 @[expose] public section
 
 open Finset Filter Topology
 
-namespace Domains.Biology.Ecology.MoranDegreePotential
+namespace Domains.Biology.Ecology.MoranPhaseTransition
 
 open BirthDeathMoran (transitionMatrix fixationProbFrom fixationProb fitness dispersal)
 open DeathBirthMoran (replace)
+
+universe u
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
@@ -151,13 +179,9 @@ theorem drift_nonneg (A B : Finset V) : 0 ≤ drift G A B :=
 -- On a connected graph with at least two vertices every vertex has a neighbour, so the potential
 -- of the whole vertex set is positive.
 omit [DecidableEq V] in
-theorem degree_pos_of_connected [Nontrivial V] (hG : G.Connected) (v : V) : 0 < G.degree v := by
-  obtain ⟨w, hvw⟩ := hG.preconnected.exists_adj_of_nontrivial v
-  exact (G.degree_pos_iff_exists_adj v).mpr ⟨w, hvw⟩
-
-omit [DecidableEq V] in
 theorem potential_univ_pos [Nontrivial V] (hG : G.Connected) : 0 < potential G univ :=
-  sum_pos (fun v _ => by have := degree_pos_of_connected hG v; positivity) univ_nonempty
+  sum_pos (fun v _ => by have := hG.preconnected.degree_pos_of_nontrivial v; positivity)
+    univ_nonempty
 
 end Potential
 
@@ -525,4 +549,214 @@ theorem extinctionProbFrom_add_fixationProbFrom (hG : G.Connected) (ha : ∀ v, 
 
 end Extinction
 
-end Domains.Biology.Ecology.MoranDegreePotential
+/-! ### Regular graphs -/
+
+section Regular
+
+open MathlibExt.Biology.PopulationGenetics.Moran (moranFixation moranFixation_zero)
+
+-- For `0 < r < 1` and `n ≥ 1`, a single mutant of the well-mixed Moran process with `n`
+-- individuals fixes with probability at most `r ^ (n - 1)`.
+theorem moranFixation_one_le_pow {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) {n : ℕ} (hn : 1 ≤ n) :
+    moranFixation r n 1 ≤ r ^ (n - 1) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  rw [moranFixation, ite_eq_right hr1.ne, Nat.add_sub_cancel, pow_one]
+  have hq : 1 < r⁻¹ := one_lt_inv₀ hr0 |>.mpr hr1
+  have hqm : r⁻¹ ≤ r⁻¹ ^ (m + 1) := by
+    calc r⁻¹ = r⁻¹ ^ 1 := (pow_one _).symm
+      _ ≤ r⁻¹ ^ (m + 1) := pow_le_pow_right₀ hq.le (by omega)
+  have hden : 1 - r⁻¹ ^ (m + 1) < 0 := by linarith
+  rw [div_le_iff_of_neg hden]
+  have hprod : r ^ m * r⁻¹ ^ (m + 1) = r⁻¹ := by
+    rw [pow_succ, ← mul_assoc, ← mul_pow, mul_inv_cancel₀ hr0.ne', one_pow, one_mul]
+  have hrm : r ^ m ≤ 1 := pow_le_one₀ hr0.le hr1.le
+  nlinarith
+
+-- For `r > 1` and `n ≥ 1`, a single mutant of the well-mixed Moran process with `n` individuals
+-- fixes with probability at least `1 - r⁻¹`.
+theorem one_sub_inv_le_moranFixation_one {r : ℝ} (hr : 1 < r) {n : ℕ} (hn : 1 ≤ n) :
+    1 - r⁻¹ ≤ moranFixation r n 1 := by
+  rw [moranFixation, ite_eq_right hr.ne', pow_one]
+  have hq0 : 0 < r⁻¹ := inv_pos.mpr (by linarith)
+  have hq1 : r⁻¹ < 1 := inv_lt_one_of_one_lt₀ hr
+  have hqn : r⁻¹ ^ n ≤ r⁻¹ := by
+    calc r⁻¹ ^ n ≤ r⁻¹ ^ 1 := pow_le_pow_of_le_one hq0.le hq1.le hn
+      _ = r⁻¹ := pow_one _
+  have hqn0 : 0 < r⁻¹ ^ n := pow_pos hq0 n
+  rw [le_div_iff₀ (by linarith)]
+  nlinarith
+
+-- On a connected regular graph with `n` vertices, for `r > 0`, a single mutant placed at a
+-- uniformly random vertex fixes with the probability `moranFixation r n 1` of the well-mixed
+-- Moran process.
+theorem fixationProb_of_isRegular {G : SimpleGraph V} [DecidableRel G.Adj] (hG : G.Connected)
+    {k : ℕ} (hk : G.IsRegularOfDegree k) {r : ℝ} (hr : 0 < r) :
+    fixationProb G (fun _ => r) (fun _ => 1) = moranFixation r (Fintype.card V) 1 := by
+  have : Nonempty V := hG.nonempty
+  have hn : (Fintype.card V : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  simp only [fixationProb, BdDbMoran.fixationProbFrom_birthDeath_eq_moranFixation hG hk hr,
+    card_singleton, sum_const, card_univ, nsmul_eq_mul]
+  field_simp
+
+-- For `x ≥ 3`, so that `log x ≥ 1`: `exp ((log x) ^ (1 / 3) / 2) ≤ √x`.
+private theorem exp_mul_log_rpow_le_sqrt {x : ℝ} (hx : 3 ≤ x) :
+    Real.exp (1 / 2 * Real.log x ^ (1 / 3 : ℝ)) ≤ √x := by
+  have hlog : 1 ≤ Real.log x := by
+    rw [← Real.log_exp 1]
+    exact Real.log_le_log (Real.exp_pos 1) (by linarith [Real.exp_one_lt_three])
+  have h1 : Real.log x ^ (1 / 3 : ℝ) ≤ Real.log x := by
+    calc Real.log x ^ (1 / 3 : ℝ) ≤ Real.log x ^ (1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le hlog (by norm_num)
+      _ = Real.log x := Real.rpow_one _
+  calc Real.exp (1 / 2 * Real.log x ^ (1 / 3 : ℝ)) ≤ Real.exp (Real.log x / 2) :=
+        Real.exp_le_exp.mpr (by linarith)
+    _ = √x := by rw [Real.exp_half, Real.exp_log (by linarith)]
+
+-- For `x > 0`, `log x < 2 √x`.
+private theorem log_lt_two_mul_sqrt {x : ℝ} (hx : 0 < x) : Real.log x < 2 * √x := by
+  have h := Real.log_le_sub_one_of_pos (Real.sqrt_pos.mpr hx)
+  rw [Real.log_sqrt hx.le] at h
+  linarith
+
+-- If `max 3 ⌈x⌉₊ ≤ n`, then `3 ≤ n` and `x ≤ n`.
+private theorem le_of_max_ceil_le {x : ℝ} {n : ℕ} (h : max 3 ⌈x⌉₊ ≤ n) :
+    (3 : ℝ) ≤ n ∧ x ≤ n :=
+  ⟨by exact_mod_cast (le_max_left _ _).trans h, Nat.le_of_ceil_le ((le_max_right _ _).trans h)⟩
+
+-- If `a > 0`, `b ≥ 0` and `(b / a) ^ 2 ≤ x`, then `b ≤ a √x`.
+private theorem le_mul_sqrt {a b x : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (h : (b / a) ^ 2 ≤ x) :
+    b ≤ a * √x := by
+  have h1 : b / a ≤ √x := (Real.le_sqrt (div_nonneg hb ha.le) ((sq_nonneg _).trans h)).mpr h
+  rw [div_le_iff₀ ha] at h1
+  linarith
+
+/-- **Phase transition of the birth-death Moran process on connected regular graphs.** For a
+finite simple graph `G` on a vertex set `V` of `n` vertices and `r > 0`, write `f_{G,r}` for
+`BirthDeathMoran.fixationProb G (fun _ => r) (fun _ => 1)`, the average over the vertices `v` of
+the probability that a mutant of fitness `r` placed at `v`, among residents of fitness `1`, takes
+over `V`; and, for a mutant set `S`, write `extinctionProbFrom G (fun _ => r) (fun _ => 1) S` for
+the limit as `m → ∞` of the probability that no mutant is left after `m` steps from `S`.
+Logarithms are natural. Then, on the connected graphs `G` that are regular of some degree `k`:
+
+1. for every `0 < r' < 1` there are `C > 0` and `N ∈ ℕ` such that, whenever `n ≥ N`, the mutants
+   of fitness `r'` started from a mutant set `S` with `|S| ≤ 1` die out with probability at least
+   `1 - exp (-exp (C (log n)^{1/3}))`;
+2. for every `r > 1` there are `C > 0` and `N ∈ ℕ` such that
+   `f_{G,r} ≥ exp (C (log n)^{1/3}) / n` whenever `n ≥ N`;
+3. for all `C > 0` and `r > 0` there is `N ∈ ℕ` such that, whenever `n ≥ N`, `f_{G,r} < 1 / n^C`
+   if `r < 1`, `f_{G,r} = 1 / n` if `r = 1`, and `f_{G,r} > (log n)^C / n` if `r > 1`.
+
+Source: L. A. Goldberg, J. Lapinskas and D. Richerby, "Phase transitions of the Moran process
+and algorithmic consequences", Random Structures Algorithms 56 (2020) 597–647, arXiv:1804.02293v4,
+Section 1.2, where the fixation probability `(1 - 1/r) / (1 - 1/r^n)` of a single mutant on a
+connected regular graph gives the three regimes; the bounds in the form of Theorems 42, 43 and 2
+are derived here from `BdDbMoran.fixationProbFrom_birthDeath_eq_moranFixation`. -/
+theorem fixationProb_phase_transition_of_isRegular :
+    (∀ r' : ℝ, 0 < r' → r' < 1 → ∃ C > 0, ∃ N : ℕ, ∀ (V : Type u) [Fintype V] [DecidableEq V]
+      (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ), G.Connected → G.IsRegularOfDegree k →
+      N ≤ Fintype.card V → ∀ S : Finset V, #S ≤ 1 →
+        1 - Real.exp (-Real.exp (C * Real.log (Fintype.card V) ^ (1 / 3 : ℝ))) ≤
+          extinctionProbFrom G (fun _ => r') (fun _ => 1) S) ∧
+    (∀ r : ℝ, 1 < r → ∃ C > 0, ∃ N : ℕ, ∀ (V : Type u) [Fintype V] [DecidableEq V]
+      (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ), G.Connected → G.IsRegularOfDegree k →
+      N ≤ Fintype.card V →
+        Real.exp (C * Real.log (Fintype.card V) ^ (1 / 3 : ℝ)) / Fintype.card V ≤
+          fixationProb G (fun _ => r) (fun _ => 1)) ∧
+    ∀ C : ℝ, 0 < C → ∀ r : ℝ, 0 < r → ∃ N : ℕ, ∀ (V : Type u) [Fintype V] [DecidableEq V]
+      (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ), G.Connected → G.IsRegularOfDegree k →
+      N ≤ Fintype.card V →
+        (r < 1 → fixationProb G (fun _ => r) (fun _ => 1) < 1 / (Fintype.card V : ℝ) ^ C) ∧
+        (r = 1 → fixationProb G (fun _ => r) (fun _ => 1) = 1 / Fintype.card V) ∧
+        (1 < r → Real.log (Fintype.card V) ^ C / Fintype.card V <
+          fixationProb G (fun _ => r) (fun _ => 1)) := by
+  refine ⟨fun r' hr0 hr1 => ?_, fun r hr => ?_, fun C hC r hr => ?_⟩
+  · -- extinction from at most one mutant of fitness `r' < 1`: `ρ({v}) ≤ r' ^ (n - 1)`
+    set l := -Real.log r' with hl
+    have hl0 : 0 < l := by
+      have := Real.log_neg hr0 hr1
+      linarith
+    refine ⟨1 / 2, by norm_num, max 3 ⌈(2 / l) ^ 2⌉₊, fun V _ _ G _ k hG hk hN S hS => ?_⟩
+    obtain ⟨hn3, hnl⟩ := le_of_max_ceil_le hN
+    set n := Fintype.card V with hn
+    have hn0 : (0 : ℝ) < n := by linarith
+    have hsq := Real.mul_self_sqrt hn0.le
+    have hlsq : 2 ≤ l * √(n : ℝ) := le_mul_sqrt hl0 (by norm_num) hnl
+    have hext := extinctionProbFrom_add_fixationProbFrom hG (fun _ => hr0) (fun _ => one_pos) S
+    rw [BdDbMoran.fixationProbFrom_birthDeath_eq_moranFixation hG hk hr0] at hext
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hS with h0 | h1
+    · rw [h0, moranFixation_zero] at hext
+      have := Real.exp_pos (-Real.exp (1 / 2 * Real.log n ^ (1 / 3 : ℝ)))
+      linarith
+    · rw [h1] at hext
+      have hn1 : 1 ≤ n := by exact_mod_cast (show (1 : ℝ) ≤ n by linarith)
+      have hfix := moranFixation_one_le_pow hr0 hr1 hn1
+      rw [← Real.exp_log hr0, ← Real.exp_nat_mul, Nat.cast_sub hn1, Nat.cast_one,
+        Real.exp_log hr0] at hfix
+      have hbound := exp_mul_log_rpow_le_sqrt hn3
+      have hkey : ((n : ℝ) - 1) * Real.log r' ≤ -Real.exp (1 / 2 * Real.log n ^ (1 / 3 : ℝ)) := by
+        have : √(n : ℝ) ≤ ((n : ℝ) - 1) * l := by nlinarith [Real.sqrt_nonneg (n : ℝ)]
+        rw [hl] at this
+        linarith
+      have := Real.exp_le_exp.mpr hkey
+      linarith
+  · -- fixation of a single mutant of fitness `r > 1`: `f_{G,r} ≥ 1 - r⁻¹`
+    set e := 1 - r⁻¹ with he
+    have he0 : 0 < e := by
+      have := inv_lt_one_of_one_lt₀ hr
+      linarith
+    refine ⟨1 / 2, by norm_num, max 3 ⌈(1 / e) ^ 2⌉₊, fun V _ _ G _ k hG hk hN => ?_⟩
+    obtain ⟨hn3, hne⟩ := le_of_max_ceil_le hN
+    set n := Fintype.card V with hn
+    have hn0 : (0 : ℝ) < n := by linarith
+    have hsq := Real.mul_self_sqrt hn0.le
+    have hesq : 1 ≤ e * √(n : ℝ) := le_mul_sqrt he0 (by norm_num) hne
+    have hn1 : 1 ≤ n := by exact_mod_cast (show (1 : ℝ) ≤ n by linarith)
+    rw [fixationProb_of_isRegular hG hk (by linarith)]
+    refine le_trans ?_ (one_sub_inv_le_moranFixation_one hr hn1)
+    rw [div_le_iff₀ hn0]
+    have hbound := exp_mul_log_rpow_le_sqrt hn3
+    nlinarith [Real.sqrt_nonneg (n : ℝ)]
+  · rcases lt_trichotomy r 1 with hr1 | rfl | hr1
+    · -- `r < 1`: `f_{G,r} ≤ r ^ (n - 1)`, smaller than every power of `n`
+      set l := -Real.log r with hl
+      have hl0 : 0 < l := by
+        have := Real.log_neg hr hr1
+        linarith
+      refine ⟨max 3 ⌈(4 * C / l) ^ 2⌉₊, fun V _ _ G _ k hG hk hN =>
+        ⟨fun _ => ?_, fun h => absurd h hr1.ne, fun h => absurd h (not_lt.mpr hr1.le)⟩⟩
+      obtain ⟨hn3, hnl⟩ := le_of_max_ceil_le hN
+      set n := Fintype.card V with hn
+      have hn0 : (0 : ℝ) < n := by linarith
+      have hsq := Real.mul_self_sqrt hn0.le
+      have hlsq : 4 * C ≤ l * √(n : ℝ) := le_mul_sqrt hl0 (by positivity) hnl
+      have hn1 : 1 ≤ n := by exact_mod_cast (show (1 : ℝ) ≤ n by linarith)
+      have hlog := log_lt_two_mul_sqrt hn0
+      rw [fixationProb_of_isRegular hG hk hr]
+      refine lt_of_le_of_lt (moranFixation_one_le_pow hr hr1 hn1) ?_
+      rw [← Real.exp_log hr, ← Real.exp_nat_mul, Nat.cast_sub hn1, Nat.cast_one,
+        Real.rpow_def_of_pos hn0, one_div, ← Real.exp_neg, Real.exp_lt_exp]
+      have : 2 * C * √(n : ℝ) ≤ ((n : ℝ) - 1) * l := by nlinarith [Real.sqrt_nonneg (n : ℝ)]
+      rw [hl] at this
+      nlinarith
+    · -- `r = 1`: the neutral value `1 / n`
+      exact ⟨0, fun V _ _ G _ k hG hk _ => ⟨fun h => absurd h (lt_irrefl 1),
+        fun _ => fixationProb_one hG, fun h => absurd h (lt_irrefl 1)⟩⟩
+    · -- `r > 1`: `f_{G,r} ≥ 1 - r⁻¹`, while `(log n) ^ C / n → 0`
+      set e := 1 - r⁻¹ with he
+      have he0 : 0 < e := by
+        have := inv_lt_one_of_one_lt₀ hr1
+        linarith
+      have hlim := ((isLittleO_log_rpow_rpow_atTop C one_pos).tendsto_div_nhds_zero).comp
+        tendsto_natCast_atTop_atTop
+      obtain ⟨N, hN⟩ := eventually_atTop.mp (hlim.eventually (gt_mem_nhds he0))
+      refine ⟨max 1 N, fun V _ _ G _ k hG hk hVN =>
+        ⟨fun h => absurd h (not_lt.mpr hr1.le), fun h => absurd h hr1.ne', fun _ => ?_⟩⟩
+      have hn1 : 1 ≤ Fintype.card V := (le_max_left _ _).trans hVN
+      have h := hN _ ((le_max_right _ _).trans hVN)
+      simp only [Function.comp_apply, Real.rpow_one] at h
+      rw [fixationProb_of_isRegular hG hk hr]
+      exact lt_of_lt_of_le h (one_sub_inv_le_moranFixation_one hr1 hn1)
+
+end Regular
+
+end Domains.Biology.Ecology.MoranPhaseTransition
