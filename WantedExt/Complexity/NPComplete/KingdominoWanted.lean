@@ -17,6 +17,7 @@ Theoretical Computer Science 822 (2020), 23-35, doi:10.1016/j.tcs.2020.04.007
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -55,11 +56,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- A domino: the color and the number of crowns of its first cell, then of its second cell. -/
@@ -138,12 +137,18 @@ noncomputable def kingdominoDec :
   | some i => decide (WellFormed i ∧ KingdominoFeasible i)
   | none => false
 
-/-- **KINGDOMINO (K-TILING) is NP-complete.** Source: Nguyen, Perrot and Vallet (2020),
-Section 3 and Theorem 1. -/
-public theorem_wanted kingdomino_npComplete :
-    kingdominoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L kingdominoDec
+/-- **KINGDOMINO (K-TILING) belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted kingdomino_mem_NP :
+    kingdominoDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to KINGDOMINO (K-TILING).** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Nguyen, Perrot and Vallet (2020), Section 3 and Theorem 1.
+-/
+public theorem_wanted satDec_polyManyOneRed_kingdomino :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec kingdominoDec
 
 end MetaMathlibExt.Complexity.NPComplete.Kingdomino

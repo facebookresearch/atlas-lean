@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/ExactCoverDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "42f52c163e2935b59ddcace54440a98bc1413199489e471d78010d7501bd523e", "rationale": "Moved `ExactCoverInstance`, `WellFormed`, `ExactCoverFeasible`, `exactCoverDec` from WantedExt/Complexity/NPComplete/ExactCoverWanted.lean, preserving their names and definitions. Also: Include the problem representation and encoding in the production module documentation."}
+  ]
+}

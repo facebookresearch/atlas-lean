@@ -4,4 +4,4 @@ $m_{ZZ} \le 0.25444$, where $m_{ZZ}$ is the essential minimum of the Zhang–Zag
 
 ## Sources
 
-- C. Doche, Zhang–Zagier heights of perturbed polynomials, J. Théor. Nombres Bordeaux 13 (2001), 103–110.
+- C. Doche, Zhang–Zagier heights of perturbed polynomials, J. Théor. Nombres Bordeaux 13 (2001), 103–110, §1, Theorem.
