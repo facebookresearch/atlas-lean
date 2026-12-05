@@ -1,5 +1,6 @@
 # Binomial sums with second-order recurrences
 
+- [Lucas convolution with symmetric weights](sum-mul-lucas-u-mul-lucas-v-of-symm.md)
 - [Alternating squared-binomial sum with Lucas sequences](lucas-u-lucas-v-sum-choose-sq-alternatin.md)
 - [Dixon-type alternating sum with Lucas sequences](lucas-u-lucas-v-sum-choose-cube-alternat.md)
 - [Squared-binomial convolution of the Lucas sequences U and V](lucas-u-lucas-v-sum-choose-sq.md)

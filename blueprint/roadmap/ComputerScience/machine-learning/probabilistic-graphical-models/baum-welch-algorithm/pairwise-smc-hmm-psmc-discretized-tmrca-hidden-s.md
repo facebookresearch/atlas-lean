@@ -58,7 +58,7 @@ The author's implementation uses approximated stationary interval masses and emi
 
 ## Related
 
-- [The number of segregating sites is conditionally Poisson](../../../../Biology/coalescent-theory/poisson-mutation-on-the-kingman-genealogy/has-cond-distrib-seg-sites-of-mutation.md), whose two-lineage constant-size specialization gives total mutation mean $\theta T$.
+- [The number of segregating sites is conditionally Poisson](../../../../Biology/coalescent-theory/site-frequency-spectrum/poisson-mutation-on-the-kingman-genealogy/has-cond-distrib-seg-sites-of-mutation.md), whose two-lineage constant-size specialization gives total mutation mean $\theta T$.
 
 ## Sources
 

@@ -167,28 +167,33 @@ theorem mittag_leffler_of_isDiscrete
       simp [mem_closedBall, dist_eq_norm, sub_zero]
     rw [hset]
     exact hfin.preimage (Subtype.val_injective.injOn)
+  -- A family bounded by `w s` on `ball 0 (‖s‖ / 2)` is summable locally uniformly on any open set.
+  have hSLU_of_bound : ∀ (F : ↥S → ℂ → ℂ) (U : Set ℂ), IsOpen U →
+      (∀ s : ↥S, ∀ z ∈ ball (0 : ℂ) (‖(s : ℂ)‖ / 2), ‖F s z‖ ≤ w s) →
+      SummableLocallyUniformlyOn F U := by
+    intro F U hU hF
+    apply SummableLocallyUniformlyOn.of_locally_bounded_eventually hU
+    intro K hKsub hKcpt
+    obtain ⟨M, hM⟩ := hKcpt.isBounded.subset_closedBall 0
+    refine ⟨w, hw_sum, ?_⟩
+    rw [Filter.eventually_cofinite]
+    refine (hLF (2 * M)).subset ?_
+    intro s hs
+    simp only [Set.mem_ofPred_eq] at hs ⊢
+    by_contra hcon
+    rw [not_le] at hcon
+    apply hs
+    intro k hk
+    have hkM : ‖k‖ ≤ M := by
+      have hkc := hM hk
+      rwa [mem_closedBall, dist_eq_norm, sub_zero] at hkc
+    have hkball : k ∈ ball (0 : ℂ) (‖(s : ℂ)‖ / 2) := by
+      rw [mem_ball, dist_eq_norm, sub_zero]
+      linarith
+    exact hF s k hkball
   have hopen : IsOpen Sᶜ := hS_closed.isOpen_compl
   have hdiffOn : DifferentiableOn ℂ (fun z => ∑' s, g s z) Sᶜ := by
-    have hSLU : SummableLocallyUniformlyOn g Sᶜ := by
-      apply SummableLocallyUniformlyOn.of_locally_bounded_eventually hopen
-      intro K hKsub hKcpt
-      obtain ⟨M, hM⟩ := hKcpt.isBounded.subset_closedBall 0
-      refine ⟨w, hw_sum, ?_⟩
-      rw [Filter.eventually_cofinite]
-      refine (hLF (2 * M)).subset ?_
-      intro s hs
-      simp only [Set.mem_ofPred_eq] at hs ⊢
-      by_contra hcon
-      rw [not_le] at hcon
-      apply hs
-      intro k hk
-      have hkM : ‖k‖ ≤ M := by
-        have hkc := hM hk
-        rwa [mem_closedBall, dist_eq_norm, sub_zero] at hkc
-      have hkball : k ∈ ball (0 : ℂ) (‖(s : ℂ)‖ / 2) := by
-        rw [mem_ball, dist_eq_norm, sub_zero]
-        linarith
-      simpa [hg_def] using hQ_bd s k hkball
+    have hSLU : SummableLocallyUniformlyOn g Sᶜ := hSLU_of_bound g Sᶜ hopen hQ_bd
     have hdiff : ∀ (s : ↥S) (r : ℂ), r ∈ Sᶜ → DifferentiableAt ℂ (g s) r := by
       intro s r hr
       have hrs : r ≠ s.val := fun h => hr (h ▸ s.2)
@@ -211,27 +216,11 @@ theorem mittag_leffler_of_isDiscrete
     have hballopen : IsOpen (ball s₀.val ρ) := isOpen_ball
     have hSLU : SummableLocallyUniformlyOn
         (fun t z => if t = s₀ then (0 : ℂ) else g t z) (ball s₀.val ρ) := by
-      apply SummableLocallyUniformlyOn.of_locally_bounded_eventually hballopen
-      intro K hKsub hKcpt
-      obtain ⟨M, hM⟩ := hKcpt.isBounded.subset_closedBall 0
-      refine ⟨w, hw_sum, ?_⟩
-      rw [Filter.eventually_cofinite]
-      refine (hLF (2 * M)).subset ?_
-      intro t ht
-      simp only [Set.mem_ofPred_eq] at ht ⊢
-      by_contra hcon
-      rw [not_le] at hcon
-      apply ht
-      intro k hk
+      refine hSLU_of_bound _ _ hballopen fun t k hk => ?_
       by_cases htt : t = s₀
       · rw [ite_eq_left htt, norm_zero]; exact (hw_pos t).le
-      · have hkM : ‖k‖ ≤ M := by
-          have hkc := hM hk
-          rwa [mem_closedBall, dist_eq_norm, sub_zero] at hkc
-        have hkball : k ∈ ball (0 : ℂ) (‖(t : ℂ)‖ / 2) := by
-          rw [mem_ball, dist_eq_norm, sub_zero]; linarith
-        simp only [ite_eq_right htt]
-        simpa [hg_def] using hQ_bd t k hkball
+      · simp only [ite_eq_right htt]
+        exact hQ_bd t k hk
     have hdiff : ∀ (t : ↥S) (r : ℂ), r ∈ ball s₀.val ρ →
         DifferentiableAt ℂ (fun z => if t = s₀ then (0 : ℂ) else g t z) r := by
       intro t r hr

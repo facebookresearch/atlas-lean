@@ -1,6 +1,10 @@
 # The Edmonds matrix of a bipartite graph
 
-Let $G$ be a bipartite graph with left and right vertex sets both indexed by $\{1, \dots, n\}$. Its **Edmonds matrix** is the $n \times n$ matrix $E_G$ over the polynomial ring $\mathbb{Z}[x_{ij} : 1 \le i, j \le n]$ with $(E_G)_{ij} = x_{ij}$ if $ij$ is an edge and $0$ otherwise. Its determinant is a polynomial of total degree at most $n$.
+Let $G$ be a bipartite graph with left and right vertex sets both indexed by $\{1, \dots, n\}$. Its **Edmonds matrix** is the $n \times n$ matrix $E_G$ over the polynomial ring $\mathbb{Z}[x_{ij} : 1 \le i, j \le n]$ with $(E_G)_{ij} = x_{ij}$ if $ij$ is an edge and $0$ otherwise.
+
+## Remarks
+
+Its determinant is a polynomial of total degree at most $n$ ([Total degree of the Edmonds determinant](edmonds-matrix-det-total-degree-le.md)).
 
 ## Sources
 
