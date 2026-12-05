@@ -14,15 +14,15 @@ public import MathlibExt.Combinatorics.Enumerative.ExtremalStableMatchings
 # An exponential lower bound for the extremal stable matching count
 
 Split the agents $0, \dots, n - 1$ on each side into the blocks $\{2b, 2b + 1\}$ for
-$b < \lfloor n/2 \rfloor$, plus the leftover agent $n - 1$ when $n$ is odd. In the crossed
-profile every man ranks the woman with his own index first and her block partner second, and
-every woman ranks the block partner of her index first and the man with her own index second;
-the leftover man and woman rank each other first. Every matching that, block by block, either
+$b < \lfloor n/2 \rfloor$, plus a leftover agent on each side when $n$ is odd. Within each
+full block, a man ranks the woman of the same index first and the other woman second; a woman
+ranks the man of the other index first and the man of the same index second.
+The leftover agents rank each other first. Every matching that, block by block, either
 keeps or crosses the pairs is stable, so some complete strict profile has at least
 $2^{\lfloor n/2 \rfloor}$ stable matchings.
 
-The bound is not sharp: the cyclic $3 \times 3$ profile (a Latin square) has three stable
-matchings, more than $2^{\lfloor 3/2 \rfloor} = 2$.
+The bound is not sharp: the cyclic $3 \times 3$ profile (a Latin square) has at least three
+stable matchings, more than $2^{\lfloor 3/2 \rfloor} = 2$.
 
 This is the simple construction behind $f(n) \ge 2^{\lfloor n/2 \rfloor}$, not the
 Irving–Leather power-of-two instances, Thurber's extension, or any asymptotic estimate.
@@ -104,10 +104,10 @@ theorem topTwo_symm_right {a b : Fin n} (hb : b ≠ a) : ((topTwo a b).symm b : 
   simp only [hb, ↓reduceDIte]
   rw [Equiv.trans_apply, Equiv.swap_apply_left, Equiv.swap_apply_self]
 
-/-- **Crossed-block profile.** Man $i$ ranks woman $i$ first and her block partner second; woman
-$j$ ranks the block partner of man $j$ first and man $j$ second. Inside each block
-$\{2b, 2b + 1\}$ this is the crossed $2 \times 2$ market, and a leftover agent $n - 1$ (for odd
-$n$) is the mutual first choice of the leftover agent on the other side. -/
+/-- **Crossed-block profile.** In each full block $\{2b, 2b + 1\}$ a man ranks the woman of the
+same index first and the other woman second. A woman ranks the man of the other index first and
+the man of the same index second. When $n$ is odd, the leftover agents of index $n-1$ rank each
+other first. -/
 def crossedBlockProfile (n : ℕ) : PreferenceProfile n :=
   (fun i => topTwo i (blockPartner i), fun j => topTwo (blockPartner j) j)
 
@@ -180,12 +180,12 @@ theorem blockSwap_injective : Function.Injective (blockSwap (n := n)) := by
   rw [hst, blockSwap_apply_even t b] at h
   cases hs : s b <;> cases ht : t b <;> simp_all
 
-/-- **Every block-wise crossing is stable.** In the crossed-block profile, each matching that keeps
-or crosses each block is stable: a man who is not with his first choice is with his second
-choice, his first choice is then with her own first choice, and every other woman is ranked
-below his partner. -/
+/-- For every choice `s` of full blocks to cross, `blockSwap s` is stable for the crossed-block
+profile on `n` agents per side. -/
 theorem isStableMatching_crossedBlockProfile_blockSwap (s : Fin (n / 2) → Bool) :
     IsStableMatching (crossedBlockProfile n) (blockSwap s) := by
+  -- A man who prefers another partner must be in a crossed block. Only his first choice
+  -- can improve on his second choice, and she already has her first choice.
   rw [isStableMatching_iff]
   rintro i j ⟨hm, hw⟩
   have self : blockSwap s i ≠ i := by
@@ -224,8 +224,8 @@ ranks man $j + 1 + r$ at position $r$ (indices modulo $3$). -/
 def cyclicProfileThree : PreferenceProfile 3 :=
   (fun i => Equiv.addLeft i, fun j => Equiv.addLeft (j + 1))
 
-/-- Each cyclic shift $i \mapsto i + c$ is stable for the cyclic $3 \times 3$ profile: every man
-gets his position-$c$ choice and every woman her position-$(2 - c)$ choice. -/
+/-- For each offset `c : Fin 3`, the cyclic shift $i \mapsto i + c$ is a stable matching of
+`cyclicProfileThree`. -/
 theorem isStableMatching_cyclicProfileThree (c : Fin 3) :
     IsStableMatching cyclicProfileThree (Equiv.addRight c) := by
   rw [isStableMatching_iff]
