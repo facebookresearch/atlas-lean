@@ -1,0 +1,139 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Probability.Paintbox
+
+/-!
+# Tests for paintbox partitions of a finite set
+
+Merging blocks by colour is computed by `decide` on partitions of `Fin 2` and `Fin 3`: a constant
+colouring merges every block, distinct colours merge nothing, and the partition with one block is
+kept. The paintbox with one colour of probability `a` sends the two singletons of `Fin 2` to the
+partition with one block with probability `a ^ 2`; the weighted paintbox with zero total weight is
+the identity matrix and with one positive weight merges everything; the Poisson paintbox with mean
+`0` has no colours and is the identity matrix, and no paintbox splits a block. The row-sum identity
+`∑_Q paintMatrix p P Q = (∑ j, p j) ^ #P.parts` is re-derived from the definition.
+-/
+
+@[expose] public section
+
+open Finset MeasureTheory ProbabilityTheory ProbabilityTheory.Paintbox
+
+namespace MathlibExtTest.Probability.Paintbox
+
+/-- The partition of `Fin 2` into the singletons `{0}` and `{1}`. -/
+abbrev bot2 : Finpartition (univ : Finset (Fin 2)) := ⊥
+
+/-- The partition of `Fin 2` with the single block `{0, 1}`. -/
+abbrev top2 : Finpartition (univ : Finset (Fin 2)) := ⊤
+
+/-! ### Merging by colour -/
+
+-- The colour of a point is the colour of its block.
+example : blockColour bot2 (fun B => if (1 : Fin 2) ∈ B.1 then (7 : ℕ) else 3) 1 = 7 := by
+  decide
+
+example : blockColour bot2 (fun B => if (1 : Fin 2) ∈ B.1 then (7 : ℕ) else 3) 0 = 3 := by
+  decide
+
+-- One colour for every block: the two singletons merge into one block.
+example : mergeByColour bot2 (fun _ => (0 : Fin 1)) = top2 := by decide
+
+-- Distinct colours: nothing merges.
+example : mergeByColour bot2 (fun B => if (0 : Fin 2) ∈ B.1 then (0 : Fin 2) else 1) = bot2 := by
+  decide
+
+-- The partition with one block stays one block, whatever its colour.
+example : mergeByColour top2 (fun _ => (1 : Fin 2)) = top2 := by decide
+
+-- On `Fin 3`, colouring `{0}` and `{2}` alike merges exactly them.
+example : (2 : Fin 3) ∈ (mergeByColour (⊥ : Finpartition (univ : Finset (Fin 3)))
+    (fun B => if (1 : Fin 3) ∈ B.1 then (1 : Fin 2) else 0)).part 0 := by decide
+
+example : (1 : Fin 3) ∉ (mergeByColour (⊥ : Finpartition (univ : Finset (Fin 3)))
+    (fun B => if (1 : Fin 3) ∈ B.1 then (1 : Fin 2) else 0)).part 0 := by decide
+
+/-! ### The paintbox with given colour probabilities -/
+
+private theorem card_parts_bot2 : Fintype.card bot2.parts = 2 := by
+  rw [Fintype.card_coe]
+  decide
+
+-- One colour of probability `a`: both singletons take it and merge, with probability `a ^ 2`.
+example (a : ℝ) : paintMatrix ![a] bot2 top2 = a ^ 2 := by
+  have h : mergeByColour bot2 (default : bot2.parts → Fin 1) = top2 := by decide
+  simp only [paintMatrix, Fintype.sum_unique, h, ite_true, Matrix.cons_val_fin_one, prod_const,
+    card_univ, card_parts_bot2]
+
+-- With one colour the singletons are never kept apart.
+example (a : ℝ) : paintMatrix ![a] bot2 bot2 = 0 := by
+  have h : mergeByColour bot2 (default : bot2.parts → Fin 1) ≠ bot2 := by decide
+  simp only [paintMatrix, Fintype.sum_unique, h, ite_false]
+
+-- The row sums, re-derived from the definition: `∑_Q paintMatrix p P Q = (∑ j, p j) ^ #P.parts`.
+example {α : Type*} [Fintype α] [DecidableEq α] {K : ℕ} (p : Fin K → ℝ)
+    (P : Finpartition (univ : Finset α)) :
+    ∑ Q, paintMatrix p P Q = (∑ j, p j) ^ #P.parts := by
+  simp only [paintMatrix]
+  rw [Finset.sum_comm]
+  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  rw [← Fintype.prod_sum (fun (_ : P.parts) j => p j)]
+  simp [Finset.prod_const]
+
+/-! ### The paintbox with given colour weights -/
+
+-- Zero total weight: nothing merges.
+example : weightPaintMatrix ![(0 : ℝ)] bot2 bot2 = 1 := by
+  simp [weightPaintMatrix]
+
+example : weightPaintMatrix (fun j : Fin 0 => (j : ℝ)) top2 top2 = 1 := by
+  simp [weightPaintMatrix]
+
+-- One positive weight is the colour probability `1`: everything merges.
+example : weightPaintMatrix ![(2 : ℝ)] bot2 top2 = 1 := by
+  have h : mergeByColour bot2 (default : bot2.parts → Fin 1) = top2 := by decide
+  have h2 : (2 : ℝ) ≠ 0 := by norm_num
+  simp only [weightPaintMatrix, Matrix.cons_val_fin_one, h2, ite_false,
+    paintMatrix, Fintype.sum_unique, h, ite_true, prod_const, card_univ, card_parts_bot2]
+  norm_num
+
+example : weightPaintMatrix ![(2 : ℝ)] bot2 bot2 = 0 := by
+  have h : mergeByColour bot2 (default : bot2.parts → Fin 1) ≠ bot2 := by decide
+  have h2 : (2 : ℝ) ≠ 0 := by norm_num
+  simp only [weightPaintMatrix, Matrix.cons_val_fin_one, h2, ite_false,
+    paintMatrix, Fintype.sum_unique, h]
+
+/-! ### The Poisson paintbox -/
+
+private theorem poissonMeasure_zero : poissonMeasure 0 = Measure.dirac 0 := by
+  ext s hs
+  rw [poissonMeasure, Measure.sum_apply _ hs, tsum_eq_single 0]
+  · simp
+  · intro m hm
+    simp [hm]
+
+-- Mean `0`: there are no colours, and the Poisson paintbox is the identity matrix.
+example (ν : Measure ℝ) [IsProbabilityMeasure ν] :
+    (poissonPaintMatrix (α := Fin 2) 0 ν : Matrix _ _ ℝ) = 1 := by
+  funext P Q
+  simp only [poissonPaintMatrix, poissonMeasure_zero]
+  rw [Measure.dirac_prod, integral_map (by fun_prop) (by
+    exact (Measurable.aestronglyMeasurable (by
+      exact measurable_from_prod_countable_right fun K => by
+        exact (measurable_weightPaintMatrix K P Q).comp
+          (measurable_pi_iff.2 fun j => measurable_pi_apply (j : ℕ)))))]
+  simp [weightPaintMatrix]
+
+-- No paintbox splits the block of `top2`.
+example (A : NNReal) (ν : Measure ℝ) : poissonPaintMatrix A ν top2 bot2 = 0 := by
+  have h : ¬top2 ≤ bot2 := fun h => absurd (le_antisymm h bot_le) (by decide)
+  simp [poissonPaintMatrix, weightPaintMatrix_eq_zero_of_not_le _ h]
+
+end MathlibExtTest.Probability.Paintbox
