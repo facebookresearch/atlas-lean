@@ -30,10 +30,10 @@ For the refusal comparison the buyer's curve `r` is continuous and concave on `[
 `r(0) ≥ 0`, nondecreasing on `[0, a]` for `0 < a < 1`, and linear from `(a, r(a))` to `(1, 0)`.
 In the paper `a` is the monopoly quantile `q_i` and Algorithm 4 chooses `z_i`; here `a` and
 `z ∈ [0, a]` are supplied. The shifted curve `shift r a z` is `r(q + z) - r(z)` on
-`[0, a - z]` and the chord to `(1, 0)` after (Algorithm 4, line 13); the mass `r(z)` goes to the
-special buyer. For mass `b ≥ 0` its curve `b(1 - q)` gives refusal probability `p/(p + b)`
-at `p > 0` (`sellQuantile_equalRevenue`). Its expected receipt is `p b/(p + b)`, not the
-constant revenue of a classical equal-revenue Pareto law.
+`[0, a - z]` and the chord to `(1, 0)` after (Algorithm 4, the definition of the transformed curve
+`r̄ᵢ`; Figure 8); the mass `r(z)` goes to the special buyer. For mass `b ≥ 0` its curve `b(1 - q)`
+gives refusal probability `p/(p + b)` at `p > 0` (`sellQuantile_equalRevenue`). Its expected
+receipt is `p b/(p + b)`, not the constant revenue of a classical equal-revenue Pareto law.
 
 * `shift_eq_of_le`, `shift_eq_of_ge`, `shift_zero`, `concaveOn_shift`, `continuousOn_shift`: the
   shifted curve is a continuous concave revenue curve with value `0` at `0`. At `z = 0` it is
@@ -47,7 +47,8 @@ constant revenue of a classical equal-revenue Pareto law.
   the hypotheses of `lemma29`, `p ≥ 1` and `p z ≤ r(z)` also imply that premise.
 * `lemma29`: Lemma 29 of the source, `r(a) - s ≤ a`, from a scalar form of feasibility at the
   price `r(a)/a` and `s ≥ 1/2`.
-* `virtualQuantile_shift_le`: fact (c) of Analysis II, `Pr[Φ ≥ x]` does not increase for `x > 0`.
+* `virtualQuantile_shift_le`: the inclusive upper tail `Pr[Φ ≥ x]` of the virtual value does not
+  increase for `x > 0`; the paper's fact (c) of Analysis II prints the CDF order `D̄ᵢ ≥ Dᵢ`.
 
 Only the two-buyer comparison at one price and these curve facts are proved here. The choice of
 the cuts `z_i` and of `θ` in Algorithm 4, the induction over all buyers, feasibility for all
@@ -69,7 +70,12 @@ rest at `a - z`. When `r` is concave on `[0, 1]` and nondecreasing on `[0, a]`, 
 `0 ≤ z ≤ a`, it is `r(q + z) - r(z)` on `[0, a - z]` and the chord from `(a - z, r(a) - r(z))` to
 `(1, 0)` after (`shift_eq_of_le`, `shift_eq_of_ge`).
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Appendix C.3, Algorithm 4, line 13. -/
+In the paper this curve is buyer `i`'s, `a = qᵢ` is its monopoly quantile and `z = zᵢ` is the
+cut chosen by Algorithm 4 (the definition of the transformed curve `r̄ᵢ`, Figure 8). Here `a` and
+`z` are any numbers meeting the hypotheses, so `a` need not be a monopoly quantile.
+
+Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Appendix C.3, Algorithm 4, the
+definition of the transformed curve `r̄ᵢ` (Figure 8). -/
 noncomputable def shift (r : ℝ → ℝ) (a z : ℝ) : ℝ → ℝ := tailor (shiftFreeze r a z) (a - z)
 
 section Shape
@@ -106,13 +112,26 @@ private lemma shiftFreeze_one_nonneg : 0 ≤ shiftFreeze r a z 1 := by
   linarith [hmono ⟨hz0, hza⟩ ⟨hz0.trans hza, le_rfl⟩ hza]
 
 /-- **The shifted curve is concave.** If `r` is concave on `[0, 1]`, nondecreasing on `[0, a]`,
-`a < 1` and `0 ≤ z ≤ a`, then `shift r a z` is concave on `[0, 1]`. -/
+`a < 1` and `0 ≤ z ≤ a`, then `shift r a z` is concave on `[0, 1]`.
+
+Algorithm 4 uses the buyer's monopoly quantile `a = qᵢ` and chooses `z = zᵢ`. The concavity
+statement here also applies to supplied cutoffs and cuts satisfying the displayed hypotheses.
+
+Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Appendix C.3, Algorithm 4, the
+definition of `r̄ᵢ` (Figure 8). -/
 theorem concaveOn_shift : ConcaveOn ℝ (Icc 0 1) (shift r a z) :=
   concaveOn_tailor (concaveOn_shiftFreeze hr ha1 hz0 hza hmono) _
 
 /-- **Before the kink.** If `r` is concave on `[0, 1]` and
 nondecreasing on `[0, a]`, `a < 1` and `0 ≤ z ≤ a`, then
-`shift r a z q = r(q + z) - r(z)` for `0 ≤ q ≤ a - z`. -/
+`shift r a z q = r(q + z) - r(z)` for `0 ≤ q ≤ a - z`.
+
+For buyer `i`'s monopoly quantile `a = qᵢ` and the cut `z = zᵢ` chosen by Algorithm 4, this is
+the translated branch of `r̄ᵢ` on `[0, q̄ᵢ]`, where `q̄ᵢ = qᵢ - zᵢ`. The formula here applies
+to every supplied pair `a, z` satisfying the hypotheses.
+
+Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Appendix C.3, Algorithm 4, the
+definition of `r̄ᵢ` (Figure 8). -/
 theorem shift_eq_of_le {q : ℝ} (hq0 : 0 ≤ q) (hq : q ≤ a - z) :
     shift r a z q = r (q + z) - r z := by
   unfold shift
@@ -122,7 +141,14 @@ theorem shift_eq_of_le {q : ℝ} (hq0 : 0 ≤ q) (hq : q ≤ a - z) :
 
 /-- **After the kink.** If `r` is concave on `[0, 1]` and
 nondecreasing on `[0, a]`, `a < 1` and `0 ≤ z ≤ a`, then
-`shift r a z q = (r(a) - r(z))(1 - q)/(1 - (a - z))` for `a - z ≤ q ≤ 1`. -/
+`shift r a z q = (r(a) - r(z))(1 - q)/(1 - (a - z))` for `a - z ≤ q ≤ 1`.
+
+For buyer `i`'s monopoly quantile `a = qᵢ` and the cut `z = zᵢ` chosen by Algorithm 4, the
+paper defines the chord on `(q̄ᵢ, 1]`, where `q̄ᵢ = qᵢ - zᵢ`. The formula here includes the
+kink `q = a - z` and applies to every supplied pair `a, z` satisfying the hypotheses.
+
+Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Appendix C.3, Algorithm 4, the
+definition of `r̄ᵢ` (Figure 8). -/
 theorem shift_eq_of_ge {q : ℝ} (hq : a - z ≤ q) (hq1 : q ≤ 1) :
     shift r a z q = (r a - r z) * (1 - q) / (1 - (a - z)) := by
   unfold shift
@@ -132,14 +158,26 @@ theorem shift_eq_of_ge {q : ℝ} (hq : a - z ≤ q) (hq1 : q ≤ 1) :
 
 /-- **The shifted curve starts at `0`.** If `r` is concave on `[0, 1]` and
 nondecreasing on `[0, a]`, `a < 1` and `0 ≤ z ≤ a`, then
-`shift r a z 0 = 0`. -/
+`shift r a z 0 = 0`.
+
+For the monopoly quantile `a = qᵢ` and cut `z = zᵢ` chosen by Algorithm 4, this is the equality
+`r̄ᵢ(0) = 0` in Analysis II(b). Here the zero value holds for every supplied `a, z` satisfying
+the hypotheses.
+
+Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Appendix C.3, fact (b) of Analysis II. -/
 theorem shift_zero : shift r a z 0 = 0 := by
   rw [shift_eq_of_le hr ha1 hz0 hza hmono le_rfl (by linarith)]; simp
 
 end Shape
 
 /-- **The shifted curve is continuous.** If `r` is continuous on `[0, 1]`, `a < 1` and
-`0 ≤ z ≤ a`, then `shift r a z` is continuous on `[0, 1]`. -/
+`0 ≤ z ≤ a`, then `shift r a z` is continuous on `[0, 1]`.
+
+Algorithm 4 uses the buyer's monopoly quantile `a = qᵢ` and chooses `z = zᵢ`. Continuity here
+holds for supplied `a, z` satisfying the displayed inequalities and does not require concavity.
+
+Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Appendix C.3, Algorithm 4, the
+definition of `r̄ᵢ` (Figure 8). -/
 theorem continuousOn_shift (hc : ContinuousOn r (Icc 0 1)) (ha1 : a < 1) (hz0 : 0 ≤ z)
     (hza : z ≤ a) : ContinuousOn (shift r a z) (Icc 0 1) := by
   refine continuousOn_tailor ?_ _
@@ -164,6 +202,11 @@ on `[0, 1]` with `r(0) ≥ 0`, nondecreasing on `[0, a]` for `0 < a < 1`, and
 `p/(p + s) (1 - sellQuantile r p) ≤ p/(p + (s + r(z))) (1 - sellQuantile (shift r a z) p)`.
 For independent buyers each side is the probability that both values are strictly below `p`
 before and after the shift, respectively. Each `sellQuantile` counts sales at equality.
+
+In inequality (21), buyer `k` has curve `rₖ` and monopoly quantile `qₖ`. Algorithm 4 chooses
+its cut `zₖ`; the price satisfies `1 < p ≤ θ`, and the special buyer's accumulated mass is
+`sₖ₋₁ = r₀(0) + ∑_{i<k} rᵢ(zᵢ)`. Here `a, z, p, s` are supplied subject to the stated
+hypotheses instead of being determined by the algorithm.
 
 Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Appendix C.3, inequality (21) in
 Case II of Analysis III; there `p ∈ (1, θ]` and `z` is the cut of Algorithm 4. -/
@@ -329,6 +372,12 @@ nondecreasing on `[0, a]`, `a < 1` and `0 ≤ z ≤ a`, then
 `virtualQuantile (shift r a z) x ≤ virtualQuantile r x` for every `x > 0`. For the virtual law of
 a concave curve this is the upper tail including equality, `Pr[∂₊r(U) ≥ x]`, for a uniform
 quantile `U` (`virtualLaw_real_Ici`).
+
+Analysis II(c) states `1 ≥ D̄ᵢ(x) ≥ Dᵢ(x)` for `x > 0` for buyers transformed using their
+monopoly quantiles `qᵢ` and Algorithm 4's chosen `zᵢ`. Here `a` and `z` are supplied, and the
+inequality compares inclusive upper tails. Their complements are the strict CDFs `Pr[Φ < x]`
+(`virtualLaw_real_Iio`). If one uses the usual right-continuous CDF `G(x) = Pr[Φ ≤ x]`, the
+inclusive upper tail is `1 - G(x⁻)`, not `1 - G(x)` at an atom.
 
 Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Appendix C.3, fact (c) of Analysis II. -/
 theorem virtualQuantile_shift_le (hr : ConcaveOn ℝ (Icc 0 1) r) (ha1 : a < 1)
