@@ -20,6 +20,8 @@ $$
 
 ## Proof depends on
 
+- [Simplicial differential forms are alternating](../combinatorial-differential-forms/simplicial-forms-are-alternating.md)
+
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
