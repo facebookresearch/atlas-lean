@@ -29,3 +29,5 @@ Reconstruction of evolutionary trees from sequence data: substitution models, li
 - [Algorithms on phylogenetic networks](algorithms-on-phylogenetic-networks/README.md)
 - [Principal loci of Fréchet means in tree space](principal-loci-of-frechet-means-in-tree-space/README.md)
 - [Tropical logistic regression on tree space](tropical-logistic-regression-on-tree-space/README.md)
+- [Combinatorial phylogenetics](combinatorial-phylogenetics/README.md)
+- [Tree shape and random phylogenies](tree-shape-and-random-phylogenies/README.md)

@@ -37,7 +37,8 @@ The inversion of `E` itself is Mathlib's `EuclideanGeometry.inversion`, used thr
 adds its conformality (`conformalAt_inversion`), its fixed points (`inversion_eq_self_iff`) and its
 conjugation into the unit inversion (`inversion_eq_addSMulHomeomorph_conj`). The hyperplane
 reflection is written by Ratcliffe's explicit formula and identified with Mathlib's
-`EuclideanGeometry.reflection` (`planeReflection_eq_reflection`).
+`EuclideanGeometry.reflection` (`planeReflection_eq_reflection`); through the origin, it is the
+linear reflection in `(ℝ ∙ a)ᗮ` (`reflection_orthogonal_apply_eq_planeReflection`).
 
 ## Main definitions
 
@@ -65,7 +66,8 @@ reflection is written by Ratcliffe's explicit formula and identified with Mathli
 ## References
 
 * J. G. Ratcliffe, *Foundations of Hyperbolic Manifolds*, GTM 149, §4.1 and §4.3.
-* Adapted from a Lean formalization by Tsutomu Okano (toskua).
+* Adapted from Lean code by co-author Tsutomu Okano (toskua), his original work, which is not
+  publicly available.
 -/
 
 @[expose] public section
@@ -168,7 +170,9 @@ theorem inversion_eq_self_iff {a x : E} {r : ℝ} (hr : 0 < r) (hx : x ≠ a) :
     exact h
   nlinarith
 
-private lemma planeReflection_linearPart {a : E} (ha : ‖a‖ = 1) (x : E) :
+/-- For a unit vector `a`, the linear reflection in the hyperplane `(ℝ ∙ a)ᗮ` is the hyperplane
+reflection `planeReflection a 0`. -/
+theorem reflection_orthogonal_apply_eq_planeReflection {a : E} (ha : ‖a‖ = 1) (x : E) :
     ((ℝ ∙ a)ᗮ.reflection : E → E) x = planeReflection a 0 x := by
   rw [Submodule.reflection_orthogonal_apply, Submodule.reflection_singleton_apply]
   simp only [ha, planeReflection]
@@ -182,7 +186,7 @@ theorem planeReflection_hasFDerivAt {a : E} (ha : ‖a‖ = 1) (t : ℝ) (x : E)
   have heq : planeReflection a t =
       fun y => ((ℝ ∙ a)ᗮ.reflection : E → E) y + (2 * t) • a := by
     funext y
-    rw [planeReflection_linearPart ha]
+    rw [reflection_orthogonal_apply_eq_planeReflection ha]
     simp only [planeReflection]
     module
   rw [heq]
@@ -758,7 +762,7 @@ theorem extendedPlaneReflection_similarity {a : E} (ha : ‖a‖ = 1) (t : ℝ) 
   | coe x =>
     change (↑(planeReflection a t x) : OnePoint E) =
       ↑((2 * t) • a + (1 : ℝ) • ((ℝ ∙ a)ᗮ.reflection x))
-    rw [planeReflection_linearPart ha]
+    rw [reflection_orthogonal_apply_eq_planeReflection ha]
     congr 1
     simp only [planeReflection, one_smul]
     module

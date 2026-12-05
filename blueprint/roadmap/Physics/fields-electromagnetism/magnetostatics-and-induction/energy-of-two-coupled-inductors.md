@@ -12,14 +12,6 @@ $$U = \tfrac12 L_1 \Big(I_1 + \frac{M}{L_1} I_2\Big)^2 + \tfrac12 \Big(L_2 - \fr
 
 In that case $|M| < \sqrt{L_1 L_2}$ and $M = k\sqrt{L_1 L_2}$ with $-1 < k < 1$. Similarly $U \ge 0$ for all currents if and only if $L_1 \ge 0$, $L_2 \ge 0$ and $L_1 L_2 \ge M^2$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 $U$ is the quadratic form of the symmetric matrix $\tfrac12\begin{pmatrix} L_1 & M \\ M & L_2\end{pmatrix}$; apply Sylvester's criterion, or complete the square as displayed. The physical input is that the energy stored in the magnetic field, $\tfrac{\epsilon_0 c^2}{2}\int |B|^2$, cannot be negative, and is positive unless both currents vanish; the source derives $U$ from the work done against the induced electromotive forces.

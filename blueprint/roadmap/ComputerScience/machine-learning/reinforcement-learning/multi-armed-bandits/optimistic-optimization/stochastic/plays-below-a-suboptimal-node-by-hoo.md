@@ -1,16 +1,31 @@
 # Plays below a suboptimal node by HOO
 
-Let $(P_{h,i})$ be a [tree of coverings](trees-of-coverings/tree-of-coverings.md) of a measurable space $\mathcal X$ and $\ell$ a
-[dissimilarity](dissimilarity.md) such that the regions [shrink geometrically](geometrically-shrinking-regions.md) with
-constants $\nu_1$, $\rho$, $\nu_2$, and let the mean-payoff function $f$ of a Markov kernel from $\mathcal X$ to
-$[0, 1]$ be [weakly Lipschitz](weakly-lipschitz-function.md) with respect to $\ell$, with $f^* = \sup_{\mathcal X} f$.
-Consider a run of [HOO](hoo.md) with parameters $\nu_1$ and $\rho$, and let
+Let $\nu_1 > 0$ and $\rho \in (0, 1)$ be real numbers, let $(P_{h,i})$ be a
+[tree of coverings](trees-of-coverings/tree-of-coverings.md) of a measurable space $\mathcal X$ and $\ell$ a
+[dissimilarity](dissimilarity.md) such that, for some $\nu_2 > 0$, the regions
+[shrink geometrically](geometrically-shrinking-regions.md) with constants $\nu_1$, $\rho$, $\nu_2$, and let the
+mean-payoff function $f$ of a Markov kernel from $\mathcal X$ to $[0, 1]$ be
+[weakly Lipschitz](weakly-lipschitz-function.md) with respect to $\ell$, with $f^* = \sup_{\mathcal X} f$. Consider a
+run of [HOO](hierarchical-optimistic-optimization/hoo.md) with parameters $\nu_1$ and $\rho$, and let
 $\Delta_{h,i} = f^* - \sup_{P_{h,i}} f$. For every node $(h, i)$ with $\Delta_{h,i} > \nu_1 \rho^h$ and every
 $n \ge 1$, the expected number of rounds $t \le n$ in which HOO plays a descendant of $(h, i)$ satisfies
 
 $$
 \mathbb E[T_{h,i}(n)] \le \frac{8 \log n}{(\Delta_{h,i} - \nu_1 \rho^h)^2} + 4.
 $$
+
+## Remarks
+
+- *The assumptions.* The source states the lemma "Under Assumptions A1 and A2" (Lemma 17, p. 1681), which read:
+  "Given the parameters of HOO, that is, the real numbers $\nu_1 > 0$ and $\rho \in (0, 1)$ and the tree of coverings
+  $(\mathcal P_{h,i})$, there exists a dissimilarity function $\ell$ such that the following two assumptions are
+  satisfied. A1. There exists $\nu_2 > 0$ such that for all integers $h \ge 0$, (a) $\mathrm{diam}(\mathcal P_{h,i}) \le
+  \nu_1 \rho^h$ for all $i = 1, \dots, 2^h$; (b) for all $i = 1, \dots, 2^h$, there exists $x^\circ_{h,i} \in
+  \mathcal P_{h,i}$ such that $\mathcal B_{h,i} \stackrel{\mathrm{def}}{=} \mathcal B(x^\circ_{h,i}, \nu_2 \rho^h)
+  \subset \mathcal P_{h,i}$; (c) $\mathcal B_{h,i} \cap \mathcal B_{h,j} = \emptyset$ for all
+  $1 \le i < j \le 2^h$. A2. The mean-payoff function $f$ satisfies that for all $x, y \in \mathcal X$,
+  $f^* - f(y) \le f^* - f(x) + \max\{f^* - f(x), \ell(x, y)\}$. (4)" (Section 4.1, pp. 1665–1666). A1 is the
+  geometric shrinking of the regions and A2 the weak Lipschitz property of $f$.
 
 ## Proof
 
@@ -50,10 +65,12 @@ inequality).
 3. *A play below $(h, i)$ needs one of these two events.* If round $t$ plays a descendant of $(h, i)$ and
    $T_{h,i}(t - 1) \ge 1$, the path of round $t$ passes through the child $(k + 1, i')$ of $(k, i^*_k)$ above $(h, i)$
    instead of $(k + 1, i^*_{k+1})$, and the B-values do not decrease along the path, so
-   $B_{k+1, i^*_{k+1}}(t - 1) \le B_{h,i}(t - 1) \le U_{h,i}(t - 1)$. As
-   $B_{s, i^*_s}(t-1) \le f^*$ implies $U_{s, i^*_s}(t - 1) \le f^*$ or $B_{s+1, i^*_{s+1}}(t - 1) \le f^*$, and the
-   node $(t, i^*_t)$ is outside $\mathcal T_{t-1}$, either $U_{h,i}(t-1) > f^*$ or $U_{s, i^*_s}(t - 1) \le f^*$ for
-   some $k + 1 \le s \le t - 1$.
+   $B_{k+1, i^*_{k+1}}(t - 1) \le B_{h,i}(t - 1) \le U_{h,i}(t - 1)$. As $B_{s, i^*_s}(t-1) \le f^*$ implies
+   $U_{s, i^*_s}(t - 1) \le f^*$ or $B_{s+1, i^*_{s+1}}(t - 1) \le f^*$, and the node $(t, i^*_t)$ is outside
+   $\mathcal T_{t-1}$ (a node of depth $t$ in $\mathcal T_{t-1}$ would come with its $t$ ancestors, by
+   [the parents lemma](hierarchical-optimistic-optimization/parents-of-the-nodes-played-by-hoo.md), while
+   $\mathcal T_{t-1}$ has at most $t$ nodes), either $U_{h,i}(t-1) > f^*$ or $U_{s, i^*_s}(t - 1) \le f^*$ for some
+   $k + 1 \le s \le t - 1$.
 
 Let $u$ be the least integer with $u \ge 8\log n/(\Delta_{h,i} - \nu_1\rho^h)^2$; then $u \ge 1$ and
 $u \le 8\log n/(\Delta_{h,i} - \nu_1\rho^h)^2 + 1$. At most $u$ of the rounds playing below $(h, i)$
@@ -70,7 +87,8 @@ most the stated bound. The powers $1/2$ and $\rho^h$ are read as real powers.
 ## Sources
 
 - S. Bubeck, R. Munos, G. Stoltz and Cs. Szepesvári, *X-armed bandits*, Journal of Machine Learning Research 12
-  (2011), 1655–1695, <https://jmlr.org/papers/v12/bubeck11a.html>, Appendix A.1, Lemmas 14–17. The B- and U-values
+  (2011), 1655–1695, <https://jmlr.org/papers/v12/bubeck11a.html>, Section 4.1, Assumptions A1 and A2
+  (pp. 1665–1666), and Appendix A.1, Lemmas 14–17 (pp. 1678–1681). The B- and U-values
   used to choose the node of round $t$ are those at the end of round $t - 1$; the lemmas write them at time $t$.
 
 ## Depends on
@@ -79,18 +97,26 @@ most the stated bound. The powers $1/2$ and $\rho^h$ are read as real powers.
 - [Descendants of a node in a tree of coverings](trees-of-coverings/descendants-of-a-node.md)
 - [Dissimilarity](dissimilarity.md)
 - [Geometrically shrinking regions](geometrically-shrinking-regions.md)
+- [Geometrically shrinking regions are nonempty](geometrically-shrinking-regions-are-nonempty.md)
 - [Weakly Lipschitz function](weakly-lipschitz-function.md)
 - [Noisy evaluations](noisy-evaluations.md)
 - [Mean-payoff function](mean-payoff-function.md)
 - [Best mean payoff](best-mean-payoff.md)
 - [Interaction of a strategy with noisy evaluations](strategies-and-interaction/interaction.md)
-- [Hierarchical optimistic optimization (HOO)](hoo.md)
+- [Hierarchical optimistic optimization (HOO)](hierarchical-optimistic-optimization/hoo.md)
+- [Number of plays below a node](hierarchical-optimistic-optimization/number-of-plays-below-a-node.md)
+- [HOO is a strategy](hierarchical-optimistic-optimization/hoo-is-a-strategy.md)
 - [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Real logarithm](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
 ## Proof depends on
 
 - [Regions of small suboptimality](regions-of-small-suboptimality.md)
+- [U-value of a node](hierarchical-optimistic-optimization/u-value-of-a-node.md)
+- [Average reward below a node](hierarchical-optimistic-optimization/average-reward-below-a-node.md)
+- [B-value of a node](hierarchical-optimistic-optimization/b-value-of-a-node.md)
+- [The B-values do not decrease along the path of HOO](hierarchical-optimistic-optimization/b-values-along-the-path-of-hoo.md)
+- [The tree of HOO contains the parent of each of its nodes](hierarchical-optimistic-optimization/parents-of-the-nodes-played-by-hoo.md)
 - [The region of a descendant lies in the region of the node](trees-of-coverings/regions-of-descendants.md)
 - [Descendants of a node through its children](trees-of-coverings/descendants-through-children.md)
 - [Conditional law of a reward in the interaction](strategies-and-interaction/conditional-law-of-a-reward.md)

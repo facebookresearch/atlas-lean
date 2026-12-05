@@ -5,28 +5,33 @@ branching factor $K$, let $\ell$ be a [semi-metric](../semi-metric.md) on $\math
 $f \colon \mathcal X \to \mathbb{R}$ be [locally smooth around a maximizer](../local-smoothness-around-a-maximizer.md)
 $x^*$ with respect to $\ell$, with maximum $f^* = f(x^*)$. Let $\delta$
 [bound the diameters of the cells](../bounded-diameters.md), let the cells be [well shaped](../well-shaped-cells.md)
-for $\ell$ and $\delta$ with constant $\nu > 0$, and let $d \ge 0$ and $C > 0$ satisfy the
-[$\nu$-near-optimality condition up to $\delta(0)$](../near-optimality-dimension.md) for $f$. For $n \in \mathbb{N}$,
+for $\ell$ and $\delta$ with a real constant $\nu$, and let $d \ge 0$ and $C > 0$ satisfy the
+[$\nu$-near-optimality condition up to $\delta(0)$](../near-optimality-condition.md) for $f$. For $n \in \mathbb{N}$,
 let $h(n)$ be the smallest integer $h \ge 0$ such that
 
 $$
 C \sum_{l=0}^{h} \delta(l)^{-d} \ge n;
 $$
 
-it exists, since $0 < \delta(l) \le \delta(0)$ gives $\delta(l)^{-d} \ge \delta(0)^{-d} > 0$ for every $l$. Then every run
-of [DOO](doo.md) with budget $n$ whose b-values use $\delta$ returns a point $x(n)$ whose
+it exists. Then every run of [DOO](doo.md) with budget $n$ whose b-values use $\delta$ returns a point $x(n)$ whose
 [loss](../loss.md) satisfies
 
 $$
 r_n = f^* - f(x(n)) \le \delta(h(n)).
 $$
 
-The bound is in terms of the number $n$ of expansions; DOO evaluates $f$ at $Kn + 1$ points (the sources count $Kn$,
-leaving out the root).
+## Remarks
+
+The bound is in terms of the number $n$ of expansions.
+
+The statement allows every real $\nu$; the sources take $\nu > 0$. In the formal statement, $h(n)$ is the least element
+of the set of the integers $h$ with $n \le C \sum_{l=0}^{h} \delta(l)^{-d}$, and $x(n)$ is the center of the node that
+the run returns.
 
 ## Proof
 
-For every node $(h, i)$ whose cell contains $x^*$, local smoothness and the bound on the diameters give
+The integer $h(n)$ exists, since $0 < \delta(l) \le \delta(0)$ gives $\delta(l)^{-d} \ge \delta(0)^{-d} > 0$ for every
+$l$. For every node $(h, i)$ whose cell contains $x^*$, local smoothness and the bound on the diameters give
 $f(x_{h,i}) \ge f^* - \ell(x_{h,i}, x^*) \ge f^* - \delta(h)$, that is $b_{h,i} \ge f^*$ and $i \in I_h$, with $I_h$ as
 in [the number of near-optimal cells](../number-of-near-optimal-cells.md). If $n = 0$, then $h(0) = 0$ and
 $x(0) = x_{0,0}$, whose cell $\mathcal X$ contains $x^*$, so $r_0 \le \delta(0)$.
@@ -63,32 +68,3 @@ $$
   and Remark 3.4.
 - R. Munos, *Optimistic optimization of a deterministic function without the knowledge of its smoothness*, Advances
   in Neural Information Processing Systems 24 (NeurIPS 2011), Theorem 1 and Remark 1.
-
-## Depends on
-
-- [Hierarchical partition](../hierarchical-partition.md)
-- [Semi-metric](../semi-metric.md)
-- [Local smoothness around a maximizer](../local-smoothness-around-a-maximizer.md)
-- [Bounded diameters of the cells](../bounded-diameters.md)
-- [Well-shaped cells](../well-shaped-cells.md)
-- [Near-optimality dimension](../near-optimality-dimension.md)
-- [Loss of a returned point](../loss.md)
-- [Loss when the maximum is attained](../loss-when-the-maximum-is-attained.md)
-- [Deterministic optimistic optimization (DOO)](doo.md)
-- [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
-- [Real powers with a nonpositive exponent reverse the order](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-le-rpow-of-nonpos.md)
-- [Real powers of a positive number are positive](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-pos-of-pos.md)
-- [Every nonempty set of natural numbers has a least element](../../../../../../Order/ordered-sets/well-ordering-naturals.md)
-- [Sum over a finite set](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
-
-## Proof depends on
-
-- [Number of near-optimal cells at a given depth](../number-of-near-optimal-cells.md)
-- [An exploration tree is finite](../exploration-trees-are-finite.md)
-- [Number of expanded nodes of an exploration tree](../number-of-expanded-nodes.md)
-- [Counting through a map that is injective on a finite set](../../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card-le-card-of-inj-on.md)
-- [Cardinality of a union of two finite sets](../../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card-union-le.md)
-- [Sum over the empty range](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-range-zero.md)
-- [Last term of a sum over a range](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-range-succ.md)
-- [Termwise comparison of finite sums](../../../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum.md)
-- [Multiplying a finite sum by a constant](../../../../../../Algebra/big-operators/finite-sums-and-products-in-rings/mul-sum.md)

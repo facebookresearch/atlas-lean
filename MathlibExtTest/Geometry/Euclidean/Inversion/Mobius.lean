@@ -152,4 +152,11 @@ example (a : E) :
       simp [OnePoint.coe_injective.mem_set_image]
   rw [h, unitInversion_coefficientSphere_image]
 
+-- Through the origin, the hyperplane reflection is the linear reflection in `(ℝ ∙ a)ᗮ`: here it
+-- sends `a` to `-a`.
+example {a : E} (ha : ‖a‖ = 1) : ((ℝ ∙ a)ᗮ.reflection : E → E) a = -a := by
+  rw [reflection_orthogonal_apply_eq_planeReflection ha]
+  simp [planeReflection, ha]
+  module
+
 end MathlibExtTest.Geometry.Euclidean.Inversion.Mobius

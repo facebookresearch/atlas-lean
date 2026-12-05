@@ -12,3 +12,5 @@
 - [MINIMUM COVER belongs to NP for sets of size at most 3](minimum-cover-set-size-at-most-three-mem.md)
 - [SAT reduces to MINIMUM COVER for sets of size at most 3](sat-dec-poly-many-one-red-minimum-cover.md)
 - [MINIMUM COVER with sets of size at most 3 is NP-complete](minimum-cover-set-size-at-most-three-np.md)
+- [HITTING SET](hitting-set/README.md)
+- [HITTING SET with subsets of size at most 2](hitting-set-with-subsets-of-size-at-most-2/README.md)

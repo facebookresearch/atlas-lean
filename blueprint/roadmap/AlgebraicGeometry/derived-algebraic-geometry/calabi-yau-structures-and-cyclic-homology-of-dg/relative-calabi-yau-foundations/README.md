@@ -21,6 +21,7 @@
 - [Dg module left dual](dg-module-left-dual.md)
 - [Dg bar restriction map](dg-bar-restriction-map.md)
 - [Dg bar counit](dg-bar-counit.md)
+- [Map eq](map-eq.md)
 - [Dg representable restriction](dg-representable-restriction.md)
 - [Smooth dg duality base change](smooth-dg-duality-base-change.md)
 - [Dg dual counit](dg-dual-counit.md)

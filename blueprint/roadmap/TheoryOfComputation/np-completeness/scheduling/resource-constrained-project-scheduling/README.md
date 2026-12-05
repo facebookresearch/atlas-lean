@@ -20,3 +20,5 @@
 - [Feasible instances of PROJECT SCHEDULING WITH RESOURCES AND TIME WINDOWS: FEASIBILITY](rcpsp-time-windows-feasibility-feasible.md)
 - [PROJECT SCHEDULING WITH RESOURCES AND TIME WINDOWS: FEASIBILITY as a decision problem](rcpsp-time-windows-feasibility-dec.md)
 - [PROJECT SCHEDULING WITH RESOURCES AND TIME WINDOWS: FEASIBILITY is NP-complete](rcpsp-time-windows-feasibility-np-comple.md)
+- [DISCRETE TIME-COST TRADEOFF](discrete-time-cost-tradeoff/README.md)
+- [MINIMIZING DUMMY ACTIVITIES IN PERT NETWORKS](minimizing-dummy-activities-in-pert-networks/README.md)

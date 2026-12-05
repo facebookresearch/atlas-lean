@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Bernoulli/BernoulliStirlingSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6c6c7bed30df654f622ff278bcafd418605c651d3df3d48708bb1effe0f379cc", "rationale": "Move the Bernoulli number formula from WantedExt/NumberTheory/BernoulliSecondKindWanted.lean into MathlibExt when proving it, preserving its name, statement and docstring. Also: Move the proved unshifted Stirling convolution without changing its statement or public name. Also: Apply the proved shifted Stirling convolution directly to obtain the Bernoulli term, and credit the earlier sources."}
+  ]
+}
