@@ -16,3 +16,7 @@
 - [Raghavendra–Steurer: small-set expansion hypothesis implies the Unique Games Conjecture](sse-implies-ugc.md)
 - [Raghavendra's theorem: the basic SDP is UGC-optimal for every CSP](raghavendra-optimality.md)
 - [Khot–Tulsiani–Worah characterization of strong approximation resistance](strong-approximation-resistance-characterization.md)
+- [Finite weighted sum for assignment value](value-eq-sum.md)
+- [Characterization of the optimum](is-greatest-optimum.md)
+- [Valued CSP cost is one minus payoff](eval-solution-to-valued-csp.md)
+- [Max-`P` value](value-of-max-p.md)

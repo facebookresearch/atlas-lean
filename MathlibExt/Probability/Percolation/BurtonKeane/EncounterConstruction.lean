@@ -22,8 +22,10 @@ inside the box connects these branches through a single encounter point. Finite-
 continuity then gives positive encounter probability whenever infinitely many clusters have
 positive probability.
 
-The finite tree construction follows `GeneralTrifurcationPattern`, `FiniteTreeTripod`, and
-`TrifurcationPatternMeasure` in the archived ATLAS statistical mechanics development.
+The finite tree construction follows `Code/Percolation/GeneralTrifurcationPattern.lean`,
+`Code/Percolation/FiniteTreeTripod.lean` and `Code/Percolation/TrifurcationPatternMeasure.lean` in
+the ATLAS statistical mechanics development `Atlas/StatisticalMechanics`, archived at revision
+`b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d`.
 -/
 
 namespace MathlibExt.Probability.Percolation.BurtonKeaneWanted

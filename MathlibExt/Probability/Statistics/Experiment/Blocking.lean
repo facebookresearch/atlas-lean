@@ -44,19 +44,22 @@ noncomputable def blockContrast {ι : Type*} [Fintype ι] [DecidableEq ι]
   (∑ b, ((blocks b).card : ℝ) * diffInMeans (y₀ ∘ Subtype.val)
     (y₁ ∘ Subtype.val) (S b)) / Fintype.card ι
 
+/-- Each block law `completeRandomization ↥(blocks b) (n b)` is a probability
+measure when every block's treated count fits, `n b ≤ (blocks b).card`. -/
+private theorem isProbabilityMeasure_completeRandomization_block {ι : Type*} {B : ℕ}
+    (blocks : Fin B → Finset ι) (n : Fin B → ℕ) (h : ∀ b, n b ≤ (blocks b).card)
+    (b : Fin B) : IsProbabilityMeasure (completeRandomization ↥(blocks b) (n b)) :=
+  isProbabilityMeasure_completeRandomization (by
+    rw [Fintype.card_coe]
+    exact h b)
+
 /-- The block product law is a probability measure when every block's treated
 count fits. Mirrors `isProbabilityMeasure_completeRandomization` per block. -/
 theorem isProbabilityMeasure_blockRandomization {ι : Type*} [Fintype ι] [DecidableEq ι]
     {B : ℕ} (blocks : Fin B → Finset ι) (n : Fin B → ℕ)
     (h : ∀ b, n b ≤ (blocks b).card) :
     IsProbabilityMeasure (blockRandomization B blocks n) := by
-  have hprob : ∀ b, IsProbabilityMeasure
-      (completeRandomization ↥(blocks b) (n b)) := fun b =>
-    isProbabilityMeasure_completeRandomization (by
-      rw [Fintype.card_coe]
-      have hb := h b
-      omega)
-  have _hprob := hprob
+  have hprob := isProbabilityMeasure_completeRandomization_block blocks n h
   unfold blockRandomization
   infer_instance
 
@@ -84,17 +87,11 @@ theorem integral_blockContrast {ι : Type*} [Fintype ι] [DecidableEq ι]
     (h₁ : ∀ b, 1 ≤ n b) (h₀ : ∀ b, n b + 1 ≤ (blocks b).card) :
     ∫ S, blockContrast y₀ y₁ blocks S ∂(blockRandomization B blocks n) =
       ate y₀ y₁ := by
-  have hprob : ∀ b, IsProbabilityMeasure
-      (completeRandomization ↥(blocks b) (n b)) := fun b =>
-    isProbabilityMeasure_completeRandomization (by
-      rw [Fintype.card_coe]
-      have h0b := h₀ b
-      omega)
-  have _hprob := hprob
-  have _hprod : IsProbabilityMeasure (blockRandomization B blocks n) :=
-    isProbabilityMeasure_blockRandomization blocks n (fun b => by
-      have h0b := h₀ b
-      omega)
+  have hle : ∀ b, n b ≤ (blocks b).card := fun b => by
+    have h0b := h₀ b
+    omega
+  have hprob := isProbabilityMeasure_completeRandomization_block blocks n hle
+  have := isProbabilityMeasure_blockRandomization blocks n hle
   have hblock : ∀ b, (∫ S, ((blocks b).card : ℝ) * diffInMeans (y₀ ∘ Subtype.val)
       (y₁ ∘ Subtype.val) (S b) ∂(blockRandomization B blocks n)) =
       ∑ i ∈ blocks b, (y₁ i - y₀ i) := fun b => by
@@ -105,15 +102,6 @@ theorem integral_blockContrast {ι : Type*} [Fintype ι] [DecidableEq ι]
         ∂(completeRandomization ↥(blocks b) (n b))) =
         ate (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) :=
       integral_diffInMeans_completeRandomization _ _ (h₁ b) hbound
-    have hcoord : (∫ S, diffInMeans (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) (S b)
-        ∂(blockRandomization B blocks n)) =
-        ∫ T, diffInMeans (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) T
-          ∂(completeRandomization ↥(blocks b) (n b)) := by
-      change (∫ S, diffInMeans (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) (S b)
-        ∂(Measure.pi fun b => completeRandomization ↥(blocks b) (n b))) =
-        ∫ T, diffInMeans (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) T
-          ∂(completeRandomization ↥(blocks b) (n b))
-      exact integral_pi_coordinate _ b (measurable_of_countable _)
     have hcard_ne : ((blocks b).card : ℝ) ≠ 0 := by
       exact_mod_cast (show (blocks b).card ≠ 0 from by
         have h1b := h₁ b
@@ -122,7 +110,8 @@ theorem integral_blockContrast {ι : Type*} [Fintype ι] [DecidableEq ι]
     have hsum : (∑ x : ↥(blocks b), ((y₁ ∘ Subtype.val) x - (y₀ ∘ Subtype.val) x)) =
         ∑ i ∈ blocks b, (y₁ i - y₀ i) :=
       Finset.sum_coe_sort (blocks b) (fun i => y₁ i - y₀ i)
-    rw [integral_const_mul, hcoord, hNey]
+    unfold blockRandomization
+    rw [integral_const_mul, integral_pi_coordinate _ b (measurable_of_countable _), hNey]
     simp only [ate, popMean, Fintype.card_coe, hsum]
     rw [mul_comm _ _, div_mul_cancel₀ _ hcard_ne]
   have hdisj' : Set.PairwiseDisjoint ((Finset.univ : Finset (Fin B)) : Set (Fin B))
@@ -198,15 +187,11 @@ theorem variance_blockContrast {ι : Type*} [Fintype ι] [DecidableEq ι]
             (((blocks b).card : ℝ) - (n b : ℝ)) -
           popVar (fun i : ↥(blocks b) => y₁ i - y₀ i) /
             ((blocks b).card : ℝ)) := by
-  have hprob : ∀ b, IsProbabilityMeasure
-      (completeRandomization ↥(blocks b) (n b)) := fun b =>
-    isProbabilityMeasure_completeRandomization (by
-      rw [Fintype.card_coe]
-      have h0b := h₀ b
-      omega)
-  have : IsProbabilityMeasure (blockRandomization B blocks n) := by
-    unfold blockRandomization
-    infer_instance
+  have hle : ∀ b, n b ≤ (blocks b).card := fun b => by
+    have h0b := h₀ b
+    omega
+  have hprob := isProbabilityMeasure_completeRandomization_block blocks n hle
+  have := isProbabilityMeasure_blockRandomization blocks n hle
   have hindep : ProbabilityTheory.iIndepFun
       (fun (b : Fin B) (S : ∀ b, Finset ↥(blocks b)) =>
         (((blocks b).card : ℝ) / Fintype.card ι) *
@@ -268,17 +253,9 @@ theorem variance_blockContrast {ι : Type*} [Fintype ι] [DecidableEq ι]
       have h := variance_diffInMeans_completeRandomization (y₀ ∘ Subtype.val)
         (y₁ ∘ Subtype.val) (h₁ b) hbound
       rwa [Fintype.card_coe] at h
-    have hcoord : ProbabilityTheory.variance
-        (fun S : ∀ b, Finset ↥(blocks b) =>
-          diffInMeans (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) (S b))
-        (blockRandomization B blocks n) =
-        ProbabilityTheory.variance
-          (diffInMeans (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val))
-          (completeRandomization ↥(blocks b) (n b)) := by
-      change ProbabilityTheory.variance (fun S => diffInMeans _ _ (S b))
-        (Measure.pi fun b => completeRandomization ↥(blocks b) (n b)) = _
-      exact variance_pi_coordinate _ b (measurable_of_countable _)
-    rw [ProbabilityTheory.variance_const_mul, hcoord, hmain]
+    unfold blockRandomization
+    rw [ProbabilityTheory.variance_const_mul,
+      variance_pi_coordinate _ b (measurable_of_countable _), hmain]
   rw [hfun, hvarsum]
   simp only [hvar]
 
@@ -296,15 +273,11 @@ theorem integral_blockNeyman {ι : Type*} [Fintype ι] [DecidableEq ι]
         (popVar ((y₁ ∘ Subtype.val : ↥(blocks b) → ℝ)) / (n b : ℝ) +
           popVar ((y₀ ∘ Subtype.val : ↥(blocks b) → ℝ)) /
             (((blocks b).card : ℝ) - (n b : ℝ))) := by
-  have hprob : ∀ b, IsProbabilityMeasure
-      (completeRandomization ↥(blocks b) (n b)) := fun b =>
-    isProbabilityMeasure_completeRandomization (by
-      rw [Fintype.card_coe]
-      have h0b := h₀ b
-      omega)
-  have : IsProbabilityMeasure (blockRandomization B blocks n) := by
-    unfold blockRandomization
-    infer_instance
+  have hle : ∀ b, n b ≤ (blocks b).card := fun b => by
+    have h0b := h₀ b
+    omega
+  have hprob := isProbabilityMeasure_completeRandomization_block blocks n hle
+  have := isProbabilityMeasure_blockRandomization blocks n hle
   have hblock : ∀ b, (∫ S, (((blocks b).card : ℝ) / Fintype.card ι) ^ 2 *
       neymanVar (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) (S b)
       ∂(blockRandomization B blocks n)) =
@@ -323,17 +296,8 @@ theorem integral_blockNeyman {ι : Type*} [Fintype ι] [DecidableEq ι]
       have h := integral_neymanVar_completeRandomization (y₀ ∘ Subtype.val)
         (y₁ ∘ Subtype.val) (h₁ b) hbound
       rwa [Fintype.card_coe] at h
-    have hcoord : (∫ S, neymanVar (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) (S b)
-        ∂(blockRandomization B blocks n)) =
-        ∫ T, neymanVar (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) T
-          ∂(completeRandomization ↥(blocks b) (n b)) := by
-      change (∫ S, neymanVar (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) (S b)
-        ∂(Measure.pi fun b => completeRandomization ↥(blocks b) (n b))) =
-        ∫ T, neymanVar (y₀ ∘ Subtype.val) (y₁ ∘ Subtype.val) T
-          ∂(completeRandomization ↥(blocks b) (n b))
-      exact MeasureTheory.integral_comp_eval
-        (measurable_of_countable _).aestronglyMeasurable
-    rw [integral_const_mul, hcoord, hNey]
+    unfold blockRandomization
+    rw [integral_const_mul, integral_pi_coordinate _ b (measurable_of_countable _), hNey]
   unfold blockNeyman
   rw [integral_finsetSum Finset.univ (fun b _ => Integrable.of_finite)]
   simp only [hblock]

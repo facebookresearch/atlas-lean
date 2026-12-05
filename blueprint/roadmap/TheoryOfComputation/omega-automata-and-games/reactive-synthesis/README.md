@@ -25,3 +25,11 @@
 - [Run of a deterministic parity specification](run.md)
 - [Realizing a parity specification by a transducer](realizes.md)
 - [The synthesis parity game of a specification](synthesis-game.md)
+
+## Realizability of specifications over infinite words
+
+- [Witness for realizability](of-strategy.md)
+- [Witness for finite-state realizability](of-mealy.md)
+- [Shared first output with earlier inputs only](exists-initial-output.md)
+- [Finite-state realizability implies realizability](omega-realizable-2.md)
+- [Earlier-input realizability implies realizability](omega-realizable-3.md)

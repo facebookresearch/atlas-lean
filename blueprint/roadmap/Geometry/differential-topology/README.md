@@ -30,7 +30,43 @@ For the compact-support topic: Tau Ceti Project, [differential geometry roadmap]
 - [Smooth retraction onto a closed embedded manifold in $\mathbb{R}^n$](tubular-smooth-retraction.md)
 - [Existence of smooth partitions of unity](partition-of-unity-existence.md)
 - [Differential of a smooth map at a point, acting on derivations](differential-smooth-map.md)
+- [Periods of differential forms](periods-of-differential-forms/README.md)
 
 ## Sources
 
 - The smooth-boundary Stokes topic follows the outward-first convention and the half-space proof in [the differential-geometry roadmap, §§5.1–5.3](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L1648-L1752).
+- For periods: Tau Ceti Project, [*Differential geometry*, layer 8, §§8.1–8.5](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#layer-8-the-de-rham-theorem).
+
+- [Stokes theorem on manifolds with boundary](outward-first-boundary-orientation.md)
+
+- [Charts, atlases and structure groupoids](charts-atlases-and-structure-groupoids/README.md)
+
+- [Derivatives and tangent maps on manifolds](derivatives-and-tangent-maps-on-manifolds/README.md)
+
+- [Diffeomorphisms and local diffeomorphisms](diffeomorphisms-and-local-diffeomorphisms/README.md)
+
+- [Integral curves and flows](integral-curves-and-flows/README.md)
+
+- [Integral curves of vector fields](integral-curves-of-vector-fields/README.md)
+
+- [Lie groups as smooth manifolds](lie-groups-as-smooth-manifolds/README.md)
+
+- [Local coordinates of smooth bundle sections](local-coordinates-of-smooth-bundle-sections/README.md)
+
+- [Quotient manifolds](quotient-manifolds/README.md)
+
+- [Real projective space](real-projective-space/README.md)
+
+- [Smooth bump functions and partitions of unity](smooth-bump-functions-and-partitions-of-unity/README.md)
+
+- [Smooth manifolds with boundary and corners](smooth-manifolds-with-boundary-and-corners/README.md)
+
+- [Smooth maps between manifolds](smooth-maps-between-manifolds/README.md)
+
+- [Smooth sections and local frames](smooth-sections-and-local-frames/README.md)
+
+- [Smooth structure on Grassmannians](smooth-structure-on-grassmannians/README.md)
+
+- [Tangent spaces and point derivations](tangent-spaces-and-point-derivations/README.md)
+
+- [Tensoriality of operators on sections](tensoriality-of-operators-on-sections/README.md)

@@ -60,3 +60,40 @@ example : rFibonacciPolynomial 1 (1 : ZMod 2) 0 3 =
     simp [Fin.prod_univ_two, binaryRoots, pow_two, mul_sub]
   simpa [one_add_one_eq_two] using
     rFibonacciPolynomial_eq_sum_roots (by decide : 1 ≤ 1) 1 0 binaryRoots hα hP 2
+
+-- The cubic `X^3 - 3 * X^2 + 4` has double root 2 and simple root -1.
+-- The recurrence gives `U₄ = 3 * 9 - 4 * 1 = 23`.
+example : rFibonacciPolynomial 2 (3 : ℚ) (-4) 4 =
+    (2 : ℚ) ^ 4 / (X - C (-1 : ℚ)).eval 2 *
+      (5 - 2 * (derivative (X - C (-1 : ℚ))).eval 2 / (X - C (-1 : ℚ)).eval 2) +
+      (-1 : ℚ) ^ 4 / (3 * (-1) - 2 * 3) := by
+  have h₁ := rFibonacciPolynomial_succ_of_lt (3 : ℚ) (-4) (by decide : 0 < 2)
+  have h₂ := rFibonacciPolynomial_succ_of_lt (3 : ℚ) (-4) (by decide : 1 < 2)
+  have h₃ := rFibonacciPolynomial_succ_of_le (3 : ℚ) (-4) (by decide : 2 ≤ 2)
+  have h₄ := rFibonacciPolynomial_succ_of_le (3 : ℚ) (-4) (by decide : 2 ≤ 3)
+  norm_num [h₁, h₂, h₃, h₄, rFibonacciPolynomial_zero, derivative_sub, eval_sub]
+
+-- For `X² * (X - 1)`, the double root contributes zero and the simple root contributes one.
+example : rFibonacciPolynomial 2 (1 : ℚ) 0 1 =
+    (0 : ℚ) ^ 1 / (X - C (1 : ℚ)).eval 0 *
+      (2 - 0 * (derivative (X - C (1 : ℚ))).eval 0 / (X - C (1 : ℚ)).eval 0) +
+      (1 : ℚ) ^ 1 / (3 * 1 - 2 * 1) := by
+  rw [rFibonacciPolynomial_succ_of_lt (n := 0) _ _ (by decide)]
+  norm_num [derivative_sub, eval_sub]
+
+-- For `X²` there are no simple roots; the first term uses `0^0 = 1`.
+example : rFibonacciPolynomial 1 (0 : ℚ) 0 1 = (0 : ℚ) ^ 0 / 1 * (1 - 0 * 0 / 1) := by
+  rw [rFibonacciPolynomial_succ_of_lt (n := 0) _ _ (by decide)]
+  norm_num
+
+example : rFibonacciPolynomial 2 (3 : ℚ) (-4) 4 = 23 := by
+  let β : Fin 1 → ℚ := fun _ => -1
+  have hβ : Function.Injective β := fun i j _ => Subsingleton.elim i j
+  have hβα (i : Fin 1) : β i ≠ 2 := by norm_num [β]
+  have hP : (X ^ (2 + 1) - C (3 : ℚ) * X ^ 2 - C (-4 : ℚ)) =
+      (X - C (2 : ℚ)) ^ 2 * ∏ i, (X - C (β i)) := by
+    simp only [Fin.prod_univ_one, β, map_neg, map_ofNat, map_one]
+    ring
+  have h := rFibonacciPolynomial_eq_of_double_root (by decide : 1 ≤ 2) 3 (-4) 2 β hβ hβα hP 3
+  norm_num [Fin.prod_univ_one, Fin.sum_univ_one, β, derivative_sub, eval_sub] at h
+  exact h

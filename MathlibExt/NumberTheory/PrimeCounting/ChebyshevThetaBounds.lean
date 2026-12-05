@@ -91,14 +91,7 @@ private theorem ctb_rescale (N d : ℕ) (hd : 0 < d) :
   intro n hn hnot
   simp only [Finset.mem_Ioc, not_and] at hn hnot
   have hlt : N / d < n := lt_of_not_ge (fun h => hnot hn.1 h)
-  have hNd : N / n < d := by
-    rw [Nat.div_lt_iff_lt_mul hn.1]
-    have hmod : N % d < d := Nat.mod_lt N hd
-    have hle : N / d + 1 ≤ n := hlt
-    calc N = d * (N / d) + N % d := (Nat.div_add_mod N d).symm
-      _ < d * (N / d) + d := by omega
-      _ = d * (N / d + 1) := by ring
-      _ ≤ d * n := by gcongr
+  have hNd : N / n < d := Nat.div_lt_of_lt_mul ((Nat.div_lt_iff_lt_mul hd).mp hlt)
   simp [Nat.div_eq_of_lt hNd]
 
 /-- `U(N)` as a weighted von Mangoldt sum. -/
@@ -156,14 +149,8 @@ private theorem ctb_sandwich_nat (N : ℕ) :
     simp only [Finset.mem_Ioc] at hn
     have hn0 : 0 < n := lt_of_le_of_lt (Nat.zero_le _) hn.1
     have hNn1 : 1 ≤ N / n := (Nat.one_le_div_iff hn0).mpr hn.2
-    have hNn6 : N / n < 6 := by
-      rw [Nat.div_lt_iff_lt_mul hn0]
-      have hmod : N % 6 < 6 := Nat.mod_lt N (by norm_num)
-      have hle : N / 6 + 1 ≤ n := hn.1
-      calc N = 6 * (N / 6) + N % 6 := (Nat.div_add_mod N 6).symm
-        _ < 6 * (N / 6) + 6 := by omega
-        _ = 6 * (N / 6 + 1) := by ring
-        _ ≤ 6 * n := by gcongr
+    have hNn6 : N / n < 6 :=
+      Nat.div_lt_of_lt_mul ((Nat.div_lt_iff_lt_mul (by norm_num)).mp hn.1)
     rw [ctbW_eq_one _ hNn1 hNn6, Int.cast_one, mul_one]
   have h2 : ∑ n ∈ Finset.Ioc (N / 6) N,
       ArithmeticFunction.vonMangoldt n * ((ctbW (N / n) : ℤ) : ℝ) =
@@ -231,6 +218,16 @@ private theorem ctb_log_fact_int_upper (n : ℕ) (hn : 1 ≤ n) :
   rw [e1] at hlog
   linarith [hlog, e2, e4]
 
+/-- For positive reals `a` and `b`, `b - a ≤ b * (log b - log a)`. -/
+private theorem ctb_sub_le_mul_log_sub (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    b - a ≤ b * (Real.log b - Real.log a) := by
+  have hbase := Real.one_sub_inv_le_log_of_pos (div_pos hb ha)
+  rw [Real.log_div (ne_of_gt hb) (ne_of_gt ha), inv_div] at hbase
+  have h := mul_le_mul_of_nonneg_left hbase (le_of_lt hb)
+  have hinv : b * (1 - a / b) = b - a := by
+    rw [mul_sub, mul_one, ← mul_div_assoc, mul_div_cancel_left₀ _ (ne_of_gt hb)]
+  rwa [hinv] at h
+
 /-- Upper Stirling bound at real arguments. -/
 private theorem ctb_log_fact_floor_upper (y : ℝ) (hy : 1 ≤ y) :
     Real.log ((⌊y⌋₊ ! : ℕ) : ℝ) ≤
@@ -246,19 +243,8 @@ private theorem ctb_log_fact_floor_upper (y : ℝ) (hy : 1 ≤ y) :
   have hint := ctb_log_fact_int_upper ⌊y⌋₊ hn1
   have hmul : y - ((⌊y⌋₊ : ℕ) : ℝ) ≤
       y * Real.log y - y * Real.log ((⌊y⌋₊ : ℕ) : ℝ) := by
-    have hdiv : Real.log (y / ((⌊y⌋₊ : ℕ) : ℝ)) =
-        Real.log y - Real.log ((⌊y⌋₊ : ℕ) : ℝ) :=
-      Real.log_div (ne_of_gt hpos_y) (ne_of_gt hpos_n)
-    have hbase := Real.one_sub_inv_le_log_of_pos
-      (div_pos hpos_y hpos_n)
-    rw [hdiv] at hbase
-    have h := mul_le_mul_of_nonneg_left hbase (le_of_lt hpos_y)
-    have hinv : y * (1 - (y / ((⌊y⌋₊ : ℕ) : ℝ))⁻¹) =
-        y - ((⌊y⌋₊ : ℕ) : ℝ) := by
-      have hy0 : y ≠ 0 := ne_of_gt hpos_y
-      rw [inv_div, mul_sub, mul_one, ← mul_div_assoc,
-        mul_div_cancel_left₀ _ hy0]
-    rwa [hinv, mul_sub] at h
+    rw [← mul_sub]
+    exact ctb_sub_le_mul_log_sub ((⌊y⌋₊ : ℕ) : ℝ) y hpos_n hpos_y
   have hgap : (0 : ℝ) ≤ y * Real.log ((⌊y⌋₊ : ℕ) : ℝ) -
       ((⌊y⌋₊ : ℕ) : ℝ) * Real.log ((⌊y⌋₊ : ℕ) : ℝ) := by
     have hnn : (0 : ℝ) ≤ Real.log ((⌊y⌋₊ : ℕ) : ℝ) :=
@@ -280,14 +266,8 @@ private theorem ctb_stirling_lower_mono (a b : ℝ) (ha : 2 ≤ a) (hab : a ≤ 
   have ha0 : a ≠ 0 := ne_of_gt hpos_a
   have hdiv : Real.log (b / a) = Real.log b - Real.log a :=
     Real.log_div (ne_of_gt hpos_b) (ne_of_gt hpos_a)
-  have h1 : b - a ≤ b * (Real.log b - Real.log a) := by
-    have hbase := Real.one_sub_inv_le_log_of_pos (div_pos hpos_b hpos_a)
-    rw [hdiv, inv_div] at hbase
-    have h := mul_le_mul_of_nonneg_left hbase (le_of_lt hpos_b)
-    have hinv : b * (1 - a / b) = b - a := by
-      rw [mul_sub, mul_one, ← mul_div_assoc,
-        mul_div_cancel_left₀ _ (ne_of_gt hpos_b)]
-    rwa [hinv] at h
+  have h1 : b - a ≤ b * (Real.log b - Real.log a) :=
+    ctb_sub_le_mul_log_sub a b hpos_a hpos_b
   have h2 : Real.log b - Real.log a ≤ (b - a) / a := by
     have hbase2 := Real.log_le_sub_one_of_pos (div_pos hpos_b hpos_a)
     rw [hdiv] at hbase2
@@ -514,6 +494,15 @@ private theorem ctb_log150_gt_three : (3 : ℝ) < Real.log 150 := by
   have hnum : (2.7182818286 : ℝ) ^ 3 < 150 := by norm_num
   linarith
 
+/-- For `x ≥ 5`, `3 - log 30 < log x`, since `log (30 * x) ≥ log 150 > 3`. -/
+private theorem ctb_three_sub_log30_lt_log (x : ℝ) (hx : 5 ≤ x) :
+    3 - Real.log 30 < Real.log x := by
+  have hlogle : Real.log 150 ≤ Real.log (30 * x) :=
+    Real.log_le_log (by norm_num) (by linarith)
+  have hmul : Real.log (30 * x) = Real.log 30 + Real.log x :=
+    Real.log_mul (by norm_num) (by linarith)
+  linarith [ctb_log150_gt_three]
+
 /-- Upper bound for `U(⌊x⌋₊)`. -/
 private theorem ctbU_lt_upper (x : ℝ) (hx : 1 ≤ x) :
     ctbU ⌊x⌋₊ < ctbA0 * x + (5 / 2) * Real.log x := by
@@ -592,14 +581,9 @@ private theorem ctbU_lt_upper (x : ℝ) (hx : 1 ≤ x) :
             -((x / 30) * Real.log (x / 30)) := by
           ring
         linarith
-      have h30x : (150 : ℝ) ≤ 30 * x := by linarith
-      have hlogle : Real.log 150 ≤ Real.log (30 * x) :=
-        Real.log_le_log (by norm_num) h30x
-      have hmul : Real.log (30 * x) = Real.log 30 + Real.log x :=
-        Real.log_mul (by norm_num) (by linarith)
       unfold ctbU
       rw [hn30, Nat.factorial_zero, Nat.cast_one, Real.log_one]
-      linarith [ctb_log150_gt_three]
+      linarith [ctb_three_sub_log30_lt_log x hmid]
   · -- Case `x ≥ 30`.
     have u0 := ctb_log_fact_floor_upper x (by linarith)
     have u30 := ctb_log_fact_floor_upper (x / 30) (by linarith)
@@ -705,14 +689,9 @@ private theorem ctb_lower_lt_U (x : ℝ) (hx : 1 < x) :
         have hprod : (x / 30) * Real.log (x / 30) < 0 :=
           mul_neg_of_pos_of_neg ht0 hneg
         linarith
-      have h30x : (150 : ℝ) ≤ 30 * x := by linarith
-      have hlogle : Real.log 150 ≤ Real.log (30 * x) :=
-        Real.log_le_log (by norm_num) h30x
-      have hmul : Real.log (30 * x) = Real.log 30 + Real.log x :=
-        Real.log_mul (by norm_num) (by linarith)
       unfold ctbU
       rw [hn30, Nat.factorial_zero, Nat.cast_one, Real.log_one]
-      linarith [ctb_log150_gt_three]
+      linarith [ctb_three_sub_log30_lt_log x hmid]
   · -- Case `x ≥ 30`.
     have l0 := ctb_le_log_fact_floor x (by linarith)
     have l30 := ctb_le_log_fact_floor (x / 30) (by linarith)

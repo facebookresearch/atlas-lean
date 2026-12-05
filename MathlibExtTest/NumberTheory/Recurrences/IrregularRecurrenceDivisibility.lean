@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceDivisibility
+import Mathlib.Tactic.NormNum.LegendreSymbol
 import Mathlib.Tactic.NormNum.Prime
 
 open MetaMathlibExt
@@ -34,3 +35,20 @@ example : ∀ n : ℕ, (3 : ℤ) ∣ (fun _ : ℕ => (3 : ℤ)) n :=
 
 example : ∀ n : ℕ, ¬ (3 : ℤ) ∣ (fun _ : ℕ => (1 : ℤ)) n :=
   (const_dichotomy 1).resolve_left (fun h => (by norm_num : ¬ (3 : ℤ) ∣ 1) (h 0))
+
+private def evenTerms : ℕ → ℤ
+  | 0 => 1
+  | 1 => 0
+  | n + 2 => 2 * evenTerms n
+
+-- The initial determinant is 1 * 2 − 0², nonzero modulo 3 independently of the theorem.
+example : IsRegularMod evenTerms 3 := by
+  by_contra h
+  have hdet := not_isRegularMod_iff_cast_det_eq_zero.mp h
+  exact (by decide : (1 : ZMod 3) * 2 - 0 ^ 2 ≠ 0) (by simpa [evenTerms] using hdet)
+
+example : IsRegularMod evenTerms 3 := by
+  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
+  exact isRegularMod_of_legendreSym_eq_neg_one (a := 0) (b := 2) (p := 3)
+    (fun n => by simp [evenTerms]) (by decide) (by norm_num) (by norm_num [evenTerms])
+    (by norm_num)
