@@ -49,7 +49,8 @@ private abbrev raw0 : NonUnital.chainLevel ℚ A A 0 :=
 private def evenWord := (unitizationEvenWord ℚ A 1).hom raw1
 private def oddWord := (unitizationOddWord ℚ A 0).hom raw0
 private def entry (i j : Fin 2) : A →ₗ[ℚ] ℚ :=
-  (LinearMap.proj j).comp (LinearMap.proj i)
+  (LinearMap.proj j : (Fin 2 → ℚ) →ₗ[ℚ] ℚ).comp
+    (LinearMap.proj i : A →ₗ[ℚ] (Fin 2 → ℚ))
 private abbrev oneFactor : TensorPower ℚ 1 Q ≃ₗ[ℚ] Q :=
   PiTensorProduct.subsingletonEquiv (R := ℚ) (s := fun _ : Fin 1 => Q) 0
 private def tailEntry (i j : Fin 2) : TensorPower ℚ 1 Q →ₗ[ℚ] ℚ :=
@@ -71,6 +72,8 @@ private theorem tail_value (a : A) (i j : Fin 2) :
   change entry i j (unitizationQuotientToOriginal ℚ A
     ((unitSubmodule ℚ U).mkQ (Unitization.inr a))) = a i j
   rw [unitizationQuotientToOriginal_mkQ]
+  change entry i j (Unitization.inr a).snd = a i j
+  rw [Unitization.snd_inr]
   rfl
 
 private theorem even_value : evenRead evenWord = 1 := by
@@ -84,7 +87,7 @@ private theorem even_value : evenRead evenWord = 1 := by
 private theorem odd_value : oddRead oddWord = 1 := by
   rw [oddWord, unitizationOddWord_tprod]
   have ht : (fun i : Fin 1 => originalToUnitizationQuotient ℚ A
-      ((Fin.cons x (fun i : Fin 0 => Fin.elim0 i)) i)) =
+      ((Fin.cons (x : A) (fun i : Fin 0 => (Fin.elim0 i : A)) : Fin 1 → A) i)) =
       (fun _ : Fin 1 => originalToUnitizationQuotient ℚ A x) := by
     funext i
     have hi : i = 0 := Subsingleton.elim _ _
@@ -125,20 +128,39 @@ example : f 1 ≠ (1 : B) := by
   norm_num [f, Matrix.zeroExtendAlgHom_apply, Matrix.zeroExtend_apply] at hv
 example : (unitizationMap ℚ A f (Unitization.inl (3 : ℚ) + Unitization.inr x)).fst = 3 := by
   rw [map_add, unitizationMap_inl, unitizationMap_inr]
-  rfl
+  simp only [Unitization.fst_add, Unitization.fst_inl, Unitization.fst_inr, add_zero]
 example : (unitizationMap ℚ A f (Unitization.inl (3 : ℚ) + Unitization.inr x)).snd 0 1 = 1 := by
   rw [map_add, unitizationMap_inl, unitizationMap_inr]
   norm_num [f, x, Matrix.zeroExtendAlgHom_apply, Matrix.zeroExtend_apply, Matrix.single_apply]
 
 example : unitizationNormalizedLevelMap f 1 evenWord = (unitizationEvenWord ℚ B 1).hom
     (f x ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ (fun _ : Fin 1 => f y)) := by
-  have h := congrArg (fun g => g raw1) (unitizationEvenWord_naturality f 1)
-  simpa only [LinearMap.comp_apply, TensorPower.consLevelMap, TensorProduct.map_tmul,
-    PiTensorProduct.map_tprod] using h
+  change unitizationNormalizedLevelMap f 1 ((unitizationEvenWord ℚ A 1).hom raw1) = _
+  have hm : TensorPower.consLevelMap (f : A →ₗ[ℚ] B) 1 raw1 =
+      f x ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ (fun _ : Fin 1 => f y) := by
+    change TensorProduct.map (f : A →ₗ[ℚ] B)
+      (PiTensorProduct.map (fun _ : Fin 1 => (f : A →ₗ[ℚ] B)))
+      (x ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ (fun _ : Fin 1 => y)) = _
+    rw [TensorProduct.map_tmul, PiTensorProduct.map_tprod]
+    rfl
+  exact (DFunLike.congr_fun (unitizationEvenWord_naturality f 1) raw1).trans
+    (congrArg (unitizationEvenWord ℚ B 1).hom hm)
 example : unitizationNormalizedLevelMap f 1 oddWord = (unitizationOddWord ℚ B 0).hom
     (f x ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ (fun i : Fin 0 => Fin.elim0 i)) := by
-  have h := congrArg (fun g => g raw0) (unitizationOddWord_naturality f 0)
-  simpa only [LinearMap.comp_apply, TensorPower.consLevelMap, TensorProduct.map_tmul,
-    PiTensorProduct.map_tprod] using h
+  change unitizationNormalizedLevelMap f 1 ((unitizationOddWord ℚ A 0).hom raw0) = _
+  have hm : TensorPower.consLevelMap (f : A →ₗ[ℚ] B) 0 raw0 =
+      f x ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ (fun i : Fin 0 => Fin.elim0 i) := by
+    have he : (fun i : Fin 0 => f (Fin.elim0 i : A)) =
+        (fun i : Fin 0 => (Fin.elim0 i : B)) := by
+      funext i
+      exact Fin.elim0 i
+    change TensorProduct.map (f : A →ₗ[ℚ] B)
+      (PiTensorProduct.map (fun _ : Fin 0 => (f : A →ₗ[ℚ] B)))
+      (x ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ (fun i : Fin 0 => (Fin.elim0 i : A))) = _
+    rw [TensorProduct.map_tmul, PiTensorProduct.map_tprod]
+    change f x ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ (fun i : Fin 0 => f (Fin.elim0 i : A)) = _
+    exact congrArg (fun a : Fin 0 → B => f x ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ a) he
+  exact (DFunLike.congr_fun (unitizationOddWord_naturality f 0) raw0).trans
+    (congrArg (unitizationOddWord ℚ B 0).hom hm)
 
 end MathlibExtTest.HochschildUnitizationMatrixWords
