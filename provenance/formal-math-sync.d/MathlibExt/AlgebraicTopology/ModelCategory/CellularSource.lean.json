@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/AlgebraicTopology/ModelCategory/CellularSource.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "a23907fa25d131ace436b87e90c23d61ccc4e10c86897f39c9e3f1956b82765d", "rationale": "Extract the cellular source record and its effective-cofibration projections from the pinned CellularSource.lean, importing the extracted shared compactness owner. Omit the downstream subcomplex constructions from this foundation cut; the original model hypotheses and actual pushout equalizer are unchanged."}
+    {"path": "MathlibExt/AlgebraicTopology/ModelCategory/CellularSource.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "e0762d0c98a3466e3dc63deccb00edc3698b1de52008965a7ab8c0e16d1ff0f4", "rationale": "Keep the original generating-family compactness and effective-cofibration fields and make the regular-mono and pushout-equalizer API specialize the same shared effective-cofibration construction as the subcomplex API."}
   ]
 }

@@ -11,7 +11,7 @@ module
 
 public import MathlibExt.AlgebraicTopology.ModelCategory.CofibrantlyGenerated
 public import MathlibExt.CategoryTheory.SmallObject.OriginalCellularCompactness
-public import Mathlib.CategoryTheory.Limits.Shapes.RegularMono
+public import MathlibExt.AlgebraicTopology.ModelCategory.EffectiveCofibrations
 
 /-!
 # Cellular source data for specified generating families
@@ -52,36 +52,18 @@ variable [ModelCategory C]
   {d : CofibrantGenerationData C κ} (h : CellularSource d)
 
 /-- The actual regular-mono presentation of any original cofibration. -/
-def effectivePresentation {A B : C} (f : A ⟶ B) (hf : cofibrations C f) : RegularMono f := by
-  letI : IsRegularMono f := h.effectiveCofibrations f hf
-  exact IsRegularMono.getStruct f
+def effectivePresentation {A B : C} (f : A ⟶ B) (hf : cofibrations C f) : RegularMono f :=
+  EffectiveCofibrations.effectivePresentation h.effectiveCofibrations f hf
 
 include h in
 /-- Original cofibrations are actual monomorphisms at arbitrary endpoints. -/
-theorem mono_of_cofibration {A B : C} (f : A ⟶ B) (hf : cofibrations C f) : Mono f := by
-  let _ : IsRegularMono f := h.effectiveCofibrations f hf
-  infer_instance
+theorem mono_of_cofibration {A B : C} (f : A ⟶ B) (hf : cofibrations C f) : Mono f :=
+  EffectiveCofibrations.mono_of_cofibration h.effectiveCofibrations f hf
 
 /-- Effective monomorphism retains the original two pushout inclusions. -/
 def originalPushoutEqualizer {A B : C} (f : A ⟶ B) (hf : cofibrations C f) :
-    IsLimit (Fork.ofι f (pushout.condition (f := f) (g := f))) := by
-  letI : IsRegularMono f := h.effectiveCofibrations f hf
-  let r : RegularMono f := IsRegularMono.getStruct f
-  let k := pushout.desc r.left r.right r.w
-  have hk₀ : pushout.inl f f ≫ k = r.left := pushout.inl_desc _ _ _
-  have hk₁ : pushout.inr f f ≫ k = r.right := pushout.inr_desc _ _ _
-  let g (s : Fork (pushout.inl f f) (pushout.inr f f)) : Fork r.left r.right :=
-    Fork.ofι s.ι (by
-      rw [← hk₀, ← hk₁, ← Category.assoc, ← Category.assoc]
-      exact congrArg (fun a => a ≫ k) s.condition)
-  refine Fork.IsLimit.mk _ (fun s => r.isLimit.lift (g s)) ?_ ?_
-  · intro s
-    exact Fork.IsLimit.lift_ι r.isLimit
-  · intro s m hm
-    apply Fork.IsLimit.hom_ext r.isLimit
-    have hg : r.isLimit.lift (g s) ≫ f = s.ι :=
-      Fork.IsLimit.lift_ι (t := g s) r.isLimit
-    exact hm.trans hg.symm
+    IsLimit (Fork.ofι f (pushout.condition (f := f) (g := f))) :=
+  EffectiveCofibrations.originalPushoutEqualizer h.effectiveCofibrations f hf
 
 end CellularSource
 

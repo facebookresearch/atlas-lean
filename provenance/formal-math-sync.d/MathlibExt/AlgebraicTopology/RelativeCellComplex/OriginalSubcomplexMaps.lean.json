@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/RelativeCellComplex/OriginalSubcomplexMaps.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "17fb264332b1ba4f5b88d79d90662e185e46503132eea5052ba177c815dae502", "rationale": "Extract the original support, occurrence labels, and stage map equations into a separate module over the published compactness definitions, without changing the subcomplex or its chosen maps."}
+  ]
+}
