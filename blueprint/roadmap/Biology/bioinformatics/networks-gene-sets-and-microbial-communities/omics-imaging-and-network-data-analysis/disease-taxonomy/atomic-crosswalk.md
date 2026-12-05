@@ -28,5 +28,6 @@ None.
 
 ## Sources
 
+- Lehman, Leighton and Meyer, [*Mathematics for Computer Science*, Fall 2010, §7.2.1](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/93cad640cf3ed0b23ef70688f452d4d5_MIT6_042JF10_notes.pdf): in the bipartite graph of a relation, totality gives at least one edge at each source and single-valuedness gives at most one. Together they give exactly one target per source.
 - W3C, [*SKOS Reference*, Recommendation of 18 August 2009, §10, especially §10.6.8](https://www.w3.org/TR/2009/REC-skos-reference-20090818/#mapping): mapping relations are not object identity. The unique-target test above is an additional requirement of this counting model, not a SKOS axiom.
 - Lehman, Leighton and Meyer, [*Mathematics for Computer Science*, Fall 2010, §11.2.3, Rule 11.2.2, “The Sum Rule”](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/fd14182dfb1a679eda5cbd38c48c8bb5_MIT6_042JF10_chap11.pdf): counting a disjoint union. The histogram sums apply the rule to fibers of the map.

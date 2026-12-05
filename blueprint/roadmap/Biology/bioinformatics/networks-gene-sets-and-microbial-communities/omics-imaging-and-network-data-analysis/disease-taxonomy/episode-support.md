@@ -1,6 +1,6 @@
 # Episode support of a disease concept
 
-Fix one observation window, a finite set $E$ of eligible episodes, a finite set $C$ of concepts and a single vocabulary release. Let $H\subseteq C\times C$ contain only validated parent-to-child inclusion edges. Write $c\leadsto d$ for a path in $H$ from $c$ to $d$, allowing length zero. Given the set $J\subseteq E\times C$ of direct positive annotations, the **episode support** and reported count of $c\in C$ are
+Fix one observation window, a finite set $E$ of eligible episodes, a finite set $C$ of concepts and a single vocabulary release. Let $(C,H)$ be a DAG (directed acyclic graph) of validated parent-to-child inclusions. A path $c\leadsto d$ may have length zero. Given the set $J\subseteq E\times C$ of direct positive annotations, the **episode support** and reported count of $c\in C$ are
 
 $$
 S_J(c)=\{e\in E:\exists d\in C,\ (e,d)\in J\ \text{and}\ c\leadsto d\},\qquad N_J(c)=|S_J(c)|.
