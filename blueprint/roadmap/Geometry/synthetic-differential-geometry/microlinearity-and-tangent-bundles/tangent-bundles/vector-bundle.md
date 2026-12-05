@@ -17,4 +17,4 @@ $E_x$ is then an $R$-module.
 ## Sources
 
 - A. Kock, *Synthetic Geometry of Manifolds*, Cambridge Tracts in Mathematics 180,
-  Cambridge University Press, 2010, §2.5, bundles whose fibres are vector spaces; §3.8, vector bundles with KL fibres; §4.2, the tangent bundle as a vector bundle. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
+  Cambridge University Press, 2010, §2.5, bundles whose fibres are vector spaces; §3.8, where the fibres are moreover assumed to be KL vector spaces; §4.2, the tangent bundle as a vector bundle. [Author's copy](https://users-math.au.dk/kock/SGM-final.pdf).
