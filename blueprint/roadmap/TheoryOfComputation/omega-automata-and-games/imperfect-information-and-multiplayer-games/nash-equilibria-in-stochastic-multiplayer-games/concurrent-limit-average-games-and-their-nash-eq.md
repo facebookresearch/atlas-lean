@@ -34,14 +34,6 @@ Turn-based games always have a Nash equilibrium, but concurrent games need not: 
 Alfaro, Henzinger and Kupferman has none. The two-player zero-sum turn-based case without randomness is the
 [mean-payoff game](../../quantitative-games/classical-quantitative-objectives.md).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Ummels and D. Wojtczak, "The complexity of Nash equilibria in limit-average games", in *CONCUR 2011 – Concurrency Theory*, Lecture Notes in Computer Science 6901, pp. 482–496, Springer, 2011, doi:10.1007/978-3-642-23217-6_32; Sections 1 to 3 of the version arXiv:1109.6220v1 (concurrent games, limit-average payoffs, terminal-reward games, strategies, the induced measure, Nash equilibria, the problem NE, and the example of a game without Nash equilibrium).
