@@ -6,7 +6,6 @@
 - [Bc Succ](bc-succ.md)
 - [Bc Pred](bc-pred.md)
 - [Bc Cond](bc-cond.md)
-- [Bc Snoc](bc-snoc.md)
 - [Bellantoni Cook Clauses](bellantoni-cook-clauses.md)
 - [Bellantoni Cook Algebra](bellantoni-cook-algebra.md)
 - [Bellantoni–Cook safe-recursion function algebra](safe-recursion-function-algebra.md)
