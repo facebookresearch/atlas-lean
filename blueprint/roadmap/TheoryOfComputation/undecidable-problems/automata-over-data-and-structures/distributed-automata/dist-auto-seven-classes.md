@@ -29,4 +29,4 @@ distinctness cannot hold alphabet by alphabet: over the empty alphabet there are
 
 ## Sources
 
-- F. T. Principato, J. Esparza and P. Czerner, "Undecidability of the emptiness problem for weak models of distributed computing", Theoretical Computer Science 1067 (2026), article 115757, doi:10.1016/j.tcs.2026.115757, read in arXiv:2504.07339v1, Section 2 and the hierarchy diagram; the seven-class collapse is due to J. Esparza and F. Reiter, "A classification of weak asynchronous models of distributed computing", CONCUR 2020, doi:10.4230/LIPIcs.CONCUR.2020.10.
+- F. T. Principato, J. Esparza and P. Czerner, "Undecidability of the emptiness problem for weak models of distributed computing", Theoretical Computer Science 1067 (2026), article 115757, doi:10.1016/j.tcs.2026.115757, read in arXiv:2504.07339v1, Section 2 and the hierarchy diagram; the seven-class collapse is due to J. Esparza and F. Reiter, "A classification of weak asynchronous models of distributed computing", CONCUR 2020, doi:10.4230/LIPIcs.CONCUR.2020.10, Theorems 4, 5, 6, 7 and 11 with Figure 4 for the collapse and Section 6 for the separations.
