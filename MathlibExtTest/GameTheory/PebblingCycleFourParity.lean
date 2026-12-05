@@ -122,3 +122,48 @@ example : C4ModFourABACHat ![2, 0, 1, 0] ∧ ¬ IsP (pebblingGame cycle 1) ![2, 
   apply (isP_iff _ _).1 hp ![0, 1, 1, 0]
   · exact (mem_pebblingMoves _ _ _ _).2 ⟨0, 1, by decide, by decide, by decide⟩
   · exact pebblingGame_isP_of_forall_le _ _ _ (by decide)
+
+-- The opposite piles 1 and 3 differ by two modulo four. The pile at v_0 cannot move, so v_2
+-- sends to v_1, reaching a P-position of Theorem 18.
+example : ¬ IsP (pebblingGame cycle 1) ![1, 0, 3, 0] ∧
+    ![1, 1, 1, 0] ∈ pebblingMoves cycle 1 ![1, 0, 3, 0] ∧
+    IsP (pebblingGame cycle 1) ![1, 1, 1, 0] :=
+  ⟨pebbling_cycleFour_isN_of_modFourABABHatCompl _
+      (Or.inr (Or.inr (by unfold C4PatternAAAB; decide)))
+      (by unfold C4ModFourABABHatCompl C4ModFourABABHat; decide),
+    (mem_pebblingMoves _ _ _ _).2 ⟨2, 1, by decide, by decide, by decide⟩,
+    pebbling_cycleFour_isP_of_modFourABACHat _ (Or.inr (Or.inr (by unfold C4PatternAAAB; decide)))
+      (by unfold C4ModFourABACHat; decide)⟩
+
+-- Both opposite pairs differ by odd amounts. From v_0 the winning receiver is v_3, one less than
+-- its opposite modulo four; after the move 0 → 1 instead, the reply 1 → 0 ends play.
+example : ¬ IsP (pebblingGame cycle 1) ![2, 1, 1, 0] ∧
+    ![0, 1, 1, 1] ∈ pebblingMoves cycle 1 ![2, 1, 1, 0] ∧
+    IsP (pebblingGame cycle 1) ![0, 1, 1, 1] ∧
+    ![0, 2, 1, 0] ∈ pebblingMoves cycle 1 ![2, 1, 1, 0] ∧
+    ¬ IsP (pebblingGame cycle 1) ![0, 2, 1, 0] :=
+  ⟨pebbling_cycleFour_isN_of_modFourABABHatCompl _
+      (Or.inr (Or.inl (by unfold C4PatternAABC; decide)))
+      (by unfold C4ModFourABABHatCompl C4ModFourABABHat; decide),
+    (mem_pebblingMoves _ _ _ _).2 ⟨0, 3, by decide, by decide, by decide⟩,
+    pebblingGame_isP_of_forall_le _ _ _ (by decide),
+    (mem_pebblingMoves _ _ _ _).2 ⟨0, 1, by decide, by decide, by decide⟩,
+    fun hp => (isP_iff _ _).1 hp ![1, 0, 1, 0]
+      ((mem_pebblingMoves _ _ _ _).2 ⟨1, 0, by decide, by decide, by decide⟩)
+      (pebblingGame_isP_of_forall_le _ _ _ (by decide))⟩
+
+-- The three mod-three classes are needed: (0, 0, 1, 1) lies outside them, has even total and is
+-- not in Ŷ_abab, but no move is possible from it.
+example : ¬ (C4PatternABAB ![0, 0, 1, 1] ∨ C4PatternAABC ![0, 0, 1, 1] ∨
+      C4PatternAAAB ![0, 0, 1, 1]) ∧
+    C4ModFourABABHatCompl ![0, 0, 1, 1] ∧ IsP (pebblingGame cycle 1) ![0, 0, 1, 1] :=
+  ⟨by unfold C4PatternABAB C4PatternAABC C4PatternAAAB; decide,
+    by unfold C4ModFourABABHatCompl C4ModFourABABHat; decide,
+    pebblingGame_isP_of_forall_le _ _ _ (by decide)⟩
+
+-- The even total is needed: (0, 0, 0, 1) lies in X_aaab and not in Ŷ_abab, but no move is
+-- possible from it.
+example : C4PatternAAAB ![0, 0, 0, 1] ∧ ¬ C4ModFourABABHat ![0, 0, 0, 1] ∧
+    IsP (pebblingGame cycle 1) ![0, 0, 0, 1] :=
+  ⟨by unfold C4PatternAAAB; decide, by unfold C4ModFourABABHat; decide,
+    pebblingGame_isP_of_forall_le _ _ _ (by decide)⟩
