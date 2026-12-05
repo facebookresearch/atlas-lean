@@ -1,8 +1,8 @@
 # Complete uniform space
 
-Let $X$ be a uniform space. A filter $\mathcal{F}$ on $X$ is a *Cauchy filter* if it is proper ($\emptyset \notin \mathcal{F}$) and for every entourage $V$ of $X$ some $S \in \mathcal{F}$ satisfies $S \times S \subseteq V$. The space $X$ is *complete* if every Cauchy filter converges: for every Cauchy filter $\mathcal{F}$ on $X$ there is a point $x \in X$ such that $\mathcal{F}$ is finer than the neighbourhood filter of $x$, that is, every neighbourhood of $x$ belongs to $\mathcal{F}$. No separation axiom is assumed, so such a limit need not be unique.
+Let $X$ be a uniform space. A filter $\mathcal{F}$ on $X$ is a *Cauchy filter* if it is proper ($\emptyset \notin \mathcal{F}$) and for every entourage $V$ of $X$ some $S \in \mathcal{F}$ satisfies $S \times S \subseteq V$. The space $X$ is *complete* if every Cauchy filter converges: for every Cauchy filter $\mathcal{F}$ on $X$ there is a point $x \in X$ such that $\mathcal{F}$ is finer than the neighbourhood filter of $x$, that is, every neighbourhood of $x$ belongs to $\mathcal{F}$. No separation axiom is assumed.
 
-Completeness belongs to the uniform structure, not to the topology: $\mathbb{R}$ and the open interval $(0, 1)$, with the uniform structures of their usual metrics, are homeomorphic, but $\mathbb{R}$ is complete and $(0, 1)$ is not, as the Cauchy sequence $(1/(n+2))_{n \ge 0}$ has no limit in $(0, 1)$.
+## Remarks
 
 For a pseudometric space $(X, d)$ with the uniform structure of its distance, the space is complete exactly when every Cauchy sequence converges, a sequence $(u_n)$ being Cauchy when for every $\varepsilon > 0$ there is $N$ with $d(u_m, u_n) < \varepsilon$ for all $m, n \ge N$; this is completeness of a metric space in the usual sense. More generally, if the uniformity has a countable basis of entourages, convergence of every Cauchy sequence suffices for completeness. The filter definition itself has no countability hypothesis.
 
