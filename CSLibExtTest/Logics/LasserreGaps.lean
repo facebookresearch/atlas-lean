@@ -59,7 +59,7 @@ example : ConstrainedFeasible 0 noCuts badExtension ∧ cost.shift badExtension 
       have hi : I.val = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp I.property)
       have hj : J.val = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp J.property)
       simp [momentMatrix, hi, hj, vertexMoments, badExtension]
-    exact he ▸ momentMatrix_vertexMoments _ _
+    exact he ▸ momentMatrix_vertexMoments_posSemidef _ _
   · norm_num [cost, Affine.shift, badExtension, Fin.sum_univ_one]
   · intro h
     have hz := h.1 rfl rfl 0
@@ -77,8 +77,8 @@ private theorem midFeasible : ConstrainedFeasible 0 (fun _ : Fin 1 ↦ halfCut) 
     have he : momentMatrix 1 mid = (1/2 : ℝ) •
         (momentMatrix 1 (vertexMoments (∅ : Vertex 1)) + momentMatrix 1 (vertexMoments {0})) := rfl
     rw [he]
-    exact ((momentMatrix_vertexMoments 1 ∅).add (momentMatrix_vertexMoments 1 {0})).smul
-      (by norm_num : (0 : ℝ) ≤ 1/2)
+    exact ((momentMatrix_vertexMoments_posSemidef 1 ∅).add
+      (momentMatrix_vertexMoments_posSemidef 1 {0})).smul (by norm_num : (0 : ℝ) ≤ 1/2)
   · intro j
     have he : momentMatrix 0 (halfCut.shift mid) = 0 := by
       ext I J
@@ -134,3 +134,88 @@ example : ¬ SingleVertexCutting (⟨-1, fun _ ↦ 1⟩ : Affine 1) := by
 example : cut.shift (vertexMoments ({0} : Vertex 1)) {0} = 3/4 := by
   rw [Affine.shift_vertexMoments]
   norm_num [cut, Affine.value, vertexMoments]
+
+-- Positive control for `UnconstrainedGap`, after the source's example at the end of §4.3: the
+-- function equal to 1 at the origin and 0 at every other vertex of the square. Its coefficients
+-- are `f_∅ = 1`, `f_{0} = f_{1} = -1` and `f_{0,1} = 1`. The moments `y_∅ = 1`,
+-- `y_{0} = y_{1} = 4/5` and `y_{0,1} = 12/25` form a Gram matrix, and the relaxed value
+-- `-3/25` is below the least vertex value `0`. The integer tables are scaled by 25 and 5.
+private def originCoeff (I : Vertex 2) : ℤ := if I = ∅ then 1 else if I.card = 1 then -1 else 1
+private def originMoment (I : Vertex 2) : ℤ := if I = ∅ then 25 else if I.card = 1 then 20 else 12
+private def gramTop (I : Vertex 2) : ℤ := if I = ∅ then 5 else 4
+private def gramBottom (I : Vertex 2) : ℤ := if I = {0} then 2 else if I = {1} then -2 else 0
+
+private theorem origin_gram : ∀ I J : Vertex 2, I.card ≤ 1 → J.card ≤ 1 →
+    originMoment (I ∪ J) = gramTop I * gramTop J + gramBottom I * gramBottom J := by
+  decide
+
+private theorem origin_relaxed : (∑ I : Vertex 2, originCoeff I * originMoment I) = -3 := by
+  decide
+
+private theorem origin_vertex_values : ∀ J : Vertex 2, 0 ≤ ∑ I ∈ J.powerset, originCoeff I := by
+  decide
+
+example : UnconstrainedGap 1 (fun I : Vertex 2 ↦ (originCoeff I : ℝ)) ∧
+    (originCoeff Finset.univ : ℝ) ≠ 0 := by
+  let y : Moments 2 := fun I ↦ (originMoment I : ℝ) / 25
+  let u : Row 2 1 → ℝ := fun I ↦ (gramTop I.val : ℝ) / 5
+  let v : Row 2 1 → ℝ := fun I ↦ (gramBottom I.val : ℝ) / 5
+  have hgram : momentMatrix 1 y =
+      Matrix.vecMulVec u (star u) + Matrix.vecMulVec v (star v) := by
+    ext I J
+    have h := origin_gram I.val J.val I.property J.property
+    simp only [momentMatrix, Matrix.add_apply, Matrix.vecMulVec_apply, Pi.star_apply,
+      star_trivial, u, v, y]
+    rw [h]
+    push_cast
+    ring
+  refine ⟨⟨fun I hI ↦ ?_, y, by simp [y, originMoment], ?_, fun J ↦ ?_⟩, ?_⟩
+  · have := I.card_le_univ
+    simp only [Fintype.card_fin] at this
+    omega
+  · rw [hgram]
+    exact (Matrix.posSemidef_vecMulVec_self_star u).add (Matrix.posSemidef_vecMulVec_self_star v)
+  · have hint : ((∑ I : Vertex 2, originCoeff I * originMoment I : ℤ) : ℝ) = -3 := by
+      exact_mod_cast origin_relaxed
+    push_cast at hint
+    have hsum : (∑ I : Vertex 2, (originCoeff I : ℝ) * y I) = -3 / 25 := by
+      calc (∑ I : Vertex 2, (originCoeff I : ℝ) * y I)
+          = (∑ I : Vertex 2, (originCoeff I : ℝ) * (originMoment I : ℝ)) * (1 / 25) := by
+            rw [Finset.sum_mul]
+            refine Finset.sum_congr rfl fun I _ ↦ ?_
+            simp only [y]
+            ring
+        _ = -3 / 25 := by rw [hint]; norm_num
+    have hval : (0 : ℝ) ≤ cubeValue (fun I : Vertex 2 ↦ (originCoeff I : ℝ)) J := by
+      simp only [cubeValue]
+      exact_mod_cast origin_vertex_values J
+    rw [hsum]
+    linarith
+  · have h : originCoeff Finset.univ = 1 := by decide
+    simp [h]
+
+-- Cut-off regression, mirroring `badExtension`: for `f = 1 - x` on one variable, the moments
+-- `y_∅ = 1` and `y_{0} = 2` give a PSD level-zero matrix and relaxed value `-1`, below both
+-- vertex values `1` and `0`. Still there is no gap at level zero, because the coefficient of
+-- `x` has degree `1 > 2 · 0`.
+private noncomputable def slopeObjective (I : Vertex 1) : ℝ := if I = ∅ then 1 else -1
+private noncomputable def farMoments (I : Vertex 1) : ℝ := if I = ∅ then 1 else 2
+
+example : (momentMatrix 0 farMoments).PosSemidef ∧
+    (∀ J, (∑ I, slopeObjective I * farMoments I) < cubeValue slopeObjective J) ∧
+    ¬ UnconstrainedGap 0 slopeObjective := by
+  have hall : (Finset.univ : Finset (Vertex 1)) = {∅, {0}} := by decide
+  refine ⟨?_, fun J ↦ ?_, ?_⟩
+  · have he : momentMatrix 0 farMoments = momentMatrix 0 (vertexMoments (∅ : Vertex 1)) := by
+      ext I J
+      have hi : I.val = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp I.property)
+      have hj : J.val = ∅ := Finset.card_eq_zero.mp (Nat.le_zero.mp J.property)
+      simp [momentMatrix, hi, hj, vertexMoments, farMoments]
+    exact he ▸ momentMatrix_vertexMoments_posSemidef _ _
+  · rcases oneCases J with rfl | rfl
+    · rw [hall]; norm_num [cubeValue, slopeObjective, farMoments]
+    · have hp : ({0} : Vertex 1).powerset = {∅, {0}} := by decide
+      rw [hall]; norm_num [cubeValue, slopeObjective, farMoments, hp]
+  · rintro ⟨hdeg, -⟩
+    have h := hdeg {0} (by decide)
+    norm_num [slopeObjective] at h
