@@ -113,9 +113,10 @@ theorem card_letter : Fintype.card Letter = 4 := rfl
 variable {n : ℕ}
 
 /-- **Generalized $n$-cube of combinatory maps.** The generalized $n$-cube $Q_4^n$ is the graph on
-the sequences $(x_1, \dots, x_n) \in \mathcal A^n$ of letters, here maps from the positions
-`Fin n` to the alphabet, in which two sequences are adjacent when they differ in exactly one
-position, that is, when their Hamming distance is $1$.
+the sequences of $n$ letters, the maps $v$ from the positions $\{0, \dots, n - 1\}$ to the
+alphabet $\mathcal A$, in which two sequences are adjacent when they differ in exactly one
+position, that is, when their Hamming distance is $1$. Jin, Qin and Reidys write a sequence as
+$(x_1, \dots, x_n)$, numbering the positions from $1$.
 
 Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to shape maps*,
 arXiv:0706.0760 (2007), Section 2. -/
@@ -140,8 +141,8 @@ def IsPairingRelation (R : SimpleGraph Letter) : Prop :=
 
 /-- **Shape of a sequence under a combinatory map.** Let $\mathcal R$ be a symmetric irreflexive
 relation on the alphabet, given as a simple graph, and let $H$, the base graph, be a graph on the
-positions. The shape $H_{\mathcal R}(v)$ of a sequence $v = (x_1, \dots, x_n)$ is the graph on the
-positions whose edges are the edges $\{i, k\}$ of $H$ with $(x_i, x_k) \in \mathcal R$.
+positions. The shape $H_{\mathcal R}(v)$ of a sequence $v$ is the graph on the positions whose
+edges are the edges $\{i, k\}$ of $H$ with $(v_i, v_k) \in \mathcal R$.
 
 Jin, Qin and Reidys define shapes for pairing relations $\mathcal R$.
 
@@ -266,9 +267,9 @@ theorem isPairingRelation_pairingDagger : IsPairingRelation pairingDagger := by
 /-! ### Shapes -/
 
 /-- **Shapes of combinatory maps are saturated.** For every symmetric irreflexive relation
-$\mathcal R$ on the alphabet, base graph $H$ and sequence $v = (x_1, \dots, x_n)$, the shape
-$H_{\mathcal R}(v)$ is the largest subgraph $S$ of $H$ compatible with $\mathcal R$, that is,
-with $(x_i, x_k) \in \mathcal R$ for every edge $\{i, k\}$ of $S$.
+$\mathcal R$ on the alphabet, base graph $H$ and sequence $v$, the shape $H_{\mathcal R}(v)$ is
+the largest subgraph $S$ of $H$ compatible with $\mathcal R$, that is, with
+$(v_i, v_k) \in \mathcal R$ for every edge $\{i, k\}$ of $S$.
 
 Jin, Qin and Reidys note this maximality for their pairing relations, there written with
 $\mathcal R^\dagger$.
@@ -348,7 +349,6 @@ theorem exists_shape_adj_iff_of_isBipartite_induce (H : SimpleGraph (Fin n)) (M 
     have hc : C ⟨i, hi⟩ ≠ C ⟨k, hk⟩ := C.valid (by simpa using hik)
     simp only [hv, dite_eq_left hi, dite_eq_left hk]
     exact sideLetter_adj _ _ hc
-
 
 /-! ### Every subgraph of the cycle base graph is a shape -/
 
@@ -489,11 +489,10 @@ private theorem exists_shape_map_cycleGraph_eq {m : ℕ} (hm : Even m) (σ : Fin
   exact inf_eq_left.2 (hS.trans (map_monotone σ le_top))
 
 /-- **Subgraphs of the cycle base graph are shapes of the combinatory map of $\mathcal R^\dagger$.**
-For every
-injection $\sigma$ of $\{0, \dots, 2\lfloor n/2 \rfloor - 1\}$ into the positions, every subgraph
-$S$ of the cycle base graph $\mathcal H = C(\sigma)$ is a shape of the combinatory map
-$\vartheta_{\mathcal H}$ for the pairing relation $\mathcal R^\dagger$: some sequence $v$ has
-$\mathcal H_{\mathcal R^\dagger}(v) = S$.
+Let $m = 2 \lfloor n/2 \rfloor$ and let $\mathcal H = C_m(\sigma)$ be the cycle base graph of an
+injection $\sigma$ of $\{0, \dots, m - 1\}$ into the positions. Every subgraph $S$ of
+$\mathcal H$ is a shape of the combinatory map $\vartheta_{\mathcal H}$ of the pairing relation
+$\mathcal R^\dagger$: some sequence $v$ has $\mathcal H_{\mathcal R^\dagger}(v) = S$.
 
 Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to shape maps*,
 arXiv:0706.0760 (2007), Section 3, Lemma 1 (c). -/
@@ -782,12 +781,12 @@ end LargePreimages
 
 open Real in
 /-- **Many shapes of the combinatory map on the cycle base graph have large preimages.** Let
-$n \ge 1$, let
-$\mu_\pm = (1 \pm \sqrt 5)/2$, and let $\mathcal H$ be the cycle base graph of an injection
-$\sigma$ of $\{0, \dots, 2\lfloor n/2 \rfloor - 1\}$ into the positions. For the combinatory map
-$\vartheta_{\mathcal H}$ of the pairing relation $\mathcal R^\dagger$, the set of shapes $S$ with at
-least $2(\mu_+^n + \mu_-^n)$ sequences in their preimage $\vartheta_{\mathcal H}^{-1}(S)$ has at
-least $(\sqrt 2)^{n-1}$ elements.
+$n \ge 1$, let $\mu_\pm = (1 \pm \sqrt 5)/2$, let $m = 2 \lfloor n/2 \rfloor$ and let
+$\mathcal H = C_m(\sigma)$ be the cycle base graph of an injection $\sigma$ of
+$\{0, \dots, m - 1\}$ into the positions. For the combinatory map $\vartheta_{\mathcal H}$ of the
+pairing relation $\mathcal R^\dagger$, the set of shapes $S$ with at least
+$2(\mu_+^n + \mu_-^n)$ sequences in their preimage $\vartheta_{\mathcal H}^{-1}(S)$ has at least
+$(\sqrt 2)^{n-1}$ elements.
 
 Source: E. Y. Jin, J. Qin and C. M. Reidys, *Neutral networks of sequence to shape maps*,
 arXiv:0706.0760 (2007), Section 3, Lemma 2, with $\mu_\pm$ as in (3.2). -/
@@ -829,7 +828,7 @@ theorem sqrt_two_pow_le_ncard_shapes_large_preimage (hn : 1 ≤ n)
     obtain ⟨v, hv⟩ := exists_shape_eq_of_le_cycleBaseGraph σ le_rfl
     exact ⟨swapAt σ M v, shape_swapAt hm σ M hv⟩
   set f : Finset (Fin (2 * (n / 2) / 2)) → Set.range (shape pairingDagger (cycleBaseGraph σ)) :=
-    fun M => ⟨shapeOf σ M, hshape M⟩ with hf_def
+    fun M => ⟨shapeOf σ M, hshape M⟩
   have hf : Function.Injective f := fun M M' h => shapeOf_injective σ (congrArg Subtype.val h)
   have hsub : Set.range f ⊆ {S | 2 * (goldenRatio ^ n + goldenConj ^ n) ≤
       ((combinatoryMap pairingDagger (cycleBaseGraph σ)) ⁻¹' {S}).ncard} := by
