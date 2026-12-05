@@ -18,6 +18,7 @@ public import MathlibExt.GameTheory.PebblingCompleteThreeEmptyPile
 public import MathlibExt.GameTheory.PebblingCompleteTwo
 public import MathlibExt.GameTheory.PebblingCompleteThreeOneThreshold
 public import MathlibExt.GameTheory.PebblingCompleteFourOneThreshold
+public import MathlibExt.GameTheory.PebblingCompleteOddThreshold
 public import MathlibExt.GameTheory.PebblingCycleFourParity
 
 /-!
@@ -45,16 +46,6 @@ open SpragueGrundy
 
 /-! ### Theorem 1 (Fiorini, Lind, Woldar, and Wong), quoted -/
 
-
-/-- **All-N threshold of $(2:1)$-pebbling on $K_n$ for odd $n$.** For every odd $n \ge 5$, the
-least number $m$ such that every $(2:1)$-pebbling game on the complete graph $K_n$ with $m$
-pebbles in total is an N-game, written $m^{(2:1)}(K_n)$, exists and equals $n + 2$.
-
-Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
-Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
-Article 24.5.8, Theorem 1(d), quoting Fiorini, Lind, Woldar, and Wong (2021). -/
-public theorem_wanted isLeast_pebblingAllNTotals_complete_odd (n : ℕ) (hn : 5 ≤ n)
-    (hodd : Odd n) : IsLeast (pebblingAllNTotals (⊤ : SimpleGraph (Fin n)) 1) (n + 2)
 
 /-- **All-N threshold of $(2:1)$-pebbling on $K_n$ for even $n$.** For every even $n \ge 6$, the
 least number $m$ such that every $(2:1)$-pebbling game on the complete graph $K_n$ with $m$
