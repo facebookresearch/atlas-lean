@@ -5,9 +5,11 @@ separably closed field $k$, and $n \ge 1$ an integer not divisible by the charac
 the group $A_n(k) = \operatorname{Ker}(n \colon A(k) \to A(k))$ of points of order dividing $n$ has
 order $n^{2g}$, and it is a free $\mathbb{Z}/n\mathbb{Z}$-module of rank $2g$.
 
-The kernel $A[n]$ of $n_A$, its fibre over $0$, is finite and étale over $k$, as $n_A$ is
-[finite and flat](multiplication-by-n-is-finite-flat-and-surjective.md) and, for $g \ge 1$,
-[étale](../flatness-and-etaleness-criteria-steps/etale-homomorphisms-of-smooth-groups.md); its rank over $k$ is the
+The kernel $A[n]$ of $n_A$, its fibre over $0$, is finite and étale over $k$: $n_A$ is
+[finite and flat](multiplication-by-n-is-finite-flat-and-surjective.md), and it is
+[étale](../flatness-and-etaleness-criteria-steps/etale-homomorphisms-of-smooth-groups.md) for
+$g \ge 1$; for $g = 0$, $A = \operatorname{Spec} k$ and $A[n] = \operatorname{Spec} k$ is étale over
+$k$. Its rank over $k$ is the
 [degree of n_A](degree-of-multiplication-by-n.md), $n^{2g}$. A scheme étale over $k$ is a disjoint
 union of spectra of finite separable extensions of $k$ (the Stacks project, version of 14 July 2026,
 Étale Cohomology, Proposition 59.26.2 (1), Tag 03PC), which over a separably closed field are all
