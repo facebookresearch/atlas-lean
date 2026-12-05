@@ -97,4 +97,58 @@ example : ¬ SAMDYes binstHigh.toInstance := fun h => by
   revert this
   decide +kernel
 
+/-! ### Rational semantics needs positive denominators -/
+
+/-- The binary rational `1 / 0`, whose value is `0` (division by zero in `ℚ`). -/
+private def oneOverZero : BQ := (([true], []), [])
+
+/-- With a zero denominator, `addQT` does not denote the sum: `1/0 + 1/1` returns a zero
+denominator and denotes `0`, while `qval (1/0) + qval (1/1) = 1`. -/
+example : qval (addQT oneOverZero (enc 1 1)).ret = 0 ∧
+    qval oneOverZero + qval (enc 1 1) = 1 ∧ ¬ Pos (addQT oneOverZero (enc 1 1)).ret := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp [addQT, oneOverZero, enc, nb, nbAux, qval, zval, mulB_val, addC_val]
+  · simp [oneOverZero, enc, nb, nbAux, qval, zval]
+  · rw [Pos, addQT_den]; simp [oneOverZero]
+
+/-- One type, one outcome, zero utility and silent value, unit prior, threshold `1/0`. -/
+private def zeroThreshold : BInstance 1 0 :=
+  ⟨![![enc 0 1]], ![enc 0 1], ![enc 1 1], oneOverZero⟩
+
+/-- The instance is not well formed. Its denoted threshold is `0`, so the denoted rational
+problem is a yes-instance, but the raw cross-multiplied comparison answers `false` (the two
+`#guard`s below). The well-formedness hypothesis of `bitDecideT_ret` and `bitDecideT_eq_true_iff`
+is needed. -/
+example : ¬ zeroThreshold.WellFormed := fun h => by
+  have := h.2.2.2
+  simp [Pos, zeroThreshold, oneOverZero] at this
+
+#guard !(bitDecideT zeroThreshold).ret
+#guard samdDecide zeroThreshold.toInstance
+
+/-! ### Maximum entry length and the explicit bound -/
+
+/-- Every bit list of every entry of `binst` has length at most `3`. -/
+private theorem binst_lenLe_three : binst.LenLe 3 := by
+  unfold BInstance.LenLe; decide +kernel
+
+/-- Some entry of `binst` has a bit list of length `3` (the threshold numerator `5 = 101`). -/
+example : ¬ binst.LenLe 2 := by
+  unfold BInstance.LenLe; decide +kernel
+
+/-- The explicit bound with `n = 2`, `m = 1` and `B = 3`. -/
+example : (bitDecideT binst).time ≤
+    2 * ((1 + 1) * opBound 3 + 1 * opBound (3 * 3 + 1)) +
+      2 * (opBound (3 * 3 + 1) + opBound (1 + 2 * (6 * (3 * 3 + 1) + 3))) +
+        opBound (1 + (2 + 1) * (6 * (3 * 3 + 1) + 3)) :=
+  bitDecideT_time_le binst binst_wellFormed 3 binst_lenLe_three
+
+/-- That bound evaluates to `1186549`; the observed cost is `419` (checked above). -/
+example : 2 * ((1 + 1) * opBound 3 + 1 * opBound (3 * 3 + 1)) +
+      2 * (opBound (3 * 3 + 1) + opBound (1 + 2 * (6 * (3 * 3 + 1) + 3))) +
+        opBound (1 + (2 + 1) * (6 * (3 * 3 + 1) + 3)) = 1186549 := by
+  decide +kernel
+
+#guard (bitMechanismT binst).time ≤ 2 * ((1 + 1) * opBound 3 + 1 * opBound (3 * 3 + 1))
+
 end CSLibExtTest.Algorithms.Lean.MechanismDesign.GeneralizedWelfare.BitCost
