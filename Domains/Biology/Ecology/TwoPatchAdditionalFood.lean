@@ -114,7 +114,9 @@ The source's version: the same parameters, with food quality `1 / α`, `εᵢ > 
 with `q₁ > q₂`.
 
 Source: U. Verma, A. Banerjee and R. D. Parshad, "T(w)o patch or not T(w)o patch: a novel
-biocontrol model", Math. Methods Appl. Sci. 49 (2026), no. 13, 14697–14743, Section 2, model (3).
+biocontrol model", Math. Methods Appl. Sci. 49 (2026), no. 13, 14697–14743, Section 2, model (3);
+numbering of arXiv:2310.17003v2 (the version read): Section 2, pp. 4–5, model (2.1), and
+Section 2.1, Theorem 1.
 -/
 structure Params where
   /-- Pest carrying capacity in the additional-food patch. -/
@@ -170,7 +172,8 @@ read as `0`.
 
 The source's version: the right-hand side of model (3).
 
-Source: Verma, Banerjee and Parshad, Math. Methods Appl. Sci. 49 (2026), Section 2, model (3). -/
+Source: Verma, Banerjee and Parshad, Math. Methods Appl. Sci. 49 (2026), Section 2, model (3);
+numbering of arXiv:2310.17003v2 (the version read): Section 2, model (2.1), p. 5. -/
 noncomputable def field (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![x 0 * (1 - x 0 / p.kp) - x 0 * x 1 / (1 + x 0 + p.α * p.ξ),
     p.ε₁ * (x 0 + p.ξ) / (1 + x 0 + p.α * p.ξ) * x 1 - p.δ₁ * x 1 - p.q₁ * x 1,

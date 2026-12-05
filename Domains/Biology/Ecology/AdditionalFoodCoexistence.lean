@@ -94,8 +94,8 @@ vector fields agree at pest densities above `-(1 + α ξ)`) is an undocumented p
 
 * Urvashi Verma, Aniket Banerjee and Rana D. Parshad, *T(w)o Patch or Not T(w)o Patch: A Novel
   Biocontrol Model*, Mathematical Methods in the Applied Sciences 49 (2026), 14697–14743;
-  numbering as in arXiv:2310.17003v2: system (2.4) with `q₁ = 0`, Lemma 10, Theorem 3,
-  Corollary 1 and Remarks 8–9 (Section 2), and Appendix 5.9.
+  numbering of arXiv:2310.17003v2 (the version read): system (2.4) with `q₁ = 0`, Lemma 10,
+  Theorem 3, Corollary 1 and Remarks 8–9 (Section 2), and Appendix 5.9.
 * K.-S. Cheng, *Uniqueness of a limit cycle for a predator-prey system*, SIAM J. Math. Anal. 12
   (1981) 541–548, the version read, in the open copy at
   <https://ir.lib.nycu.edu.tw/handle/11536/5010>: §1, pp. 541–542, which lists case (ii) among the
@@ -156,7 +156,8 @@ private theorem D_mul_effectiveDeath :
 3. If `δ̂ > 0`, every positive equilibrium is `(x*, y*)` with `y* = (1 - x* / γ) (1 + α ξ + x*)`.
 
 Source: derived here from the two nullclines, as Verma, Banerjee and Parshad do for their
-comparison system (2.6) (arXiv:2310.17003v2, Appendix 5.9, Eqs. (5.20)–(5.22)). -/
+comparison system (2.6) (Math. Methods Appl. Sci. 49 (2026), numbering of arXiv:2310.17003v2 (the
+version read): Appendix 5.9, Eqs. (5.20)–(5.22)). -/
 theorem positiveEquilibrium :
     (∀ x y : ℝ, 0 < x → 0 < y → (p.field (x, y) = 0 ↔
       (p.β - p.δ) * x = (1 + p.α * p.ξ) * effectiveDeath p ∧
@@ -244,9 +245,9 @@ Let `δ̂ = δ - β ξ / (1 + α ξ)`.
 The source's version: Verma, Banerjee and Parshad write that a positive interior equilibrium gives
 `δ̂ > 0` (Remark 9); part 2 shows that it does not.
 
-Source: derived here; compare Verma, Banerjee and Parshad, arXiv:2310.17003v2, Section 2.4,
-Remark 9. The equilibrium of part 2 is the one of
-`AdditionalFoodPredatorPest.infiniteTime_blowUp`, part 3. -/
+Source: derived here; compare Verma, Banerjee and Parshad, Math. Methods Appl. Sci. 49 (2026),
+numbering of arXiv:2310.17003v2 (the version read): Section 2.4, Remark 9. The equilibrium of
+part 2 is the one of `AdditionalFoodPredatorPest.infiniteTime_blowUp`, part 3. -/
 theorem coexistence_forces :
     (∀ p : Params, 0 < effectiveDeath p → (∃ x y : ℝ, 0 < x ∧ 0 < y ∧ p.field (x, y) = 0) →
       p.δ < p.β ∧ effectiveDeath p ≤ p.δ ∧ (effectiveDeath p < p.δ ↔ 0 < p.ξ)) ∧
@@ -282,8 +283,9 @@ theorem coexistence_forces :
 The source's version: Verma, Banerjee and Parshad make this comparison for additional food of
 quality `1 / α`.
 
-Source: Verma, Banerjee and Parshad, arXiv:2310.17003v2, Section 2.4, Remark 9, with the
-classical condition `γ < 1 + α ξ` of Srinivasu, Prasad and Venkatesulu as quoted in Remark 8. -/
+Source: Verma, Banerjee and Parshad, Math. Methods Appl. Sci. 49 (2026), numbering of
+arXiv:2310.17003v2 (the version read): Section 2.4, Remark 9, with the classical condition
+`γ < 1 + α ξ` of Srinivasu, Prasad and Venkatesulu as quoted in Remark 8. -/
 theorem threshold_gt (h₀ : 0 < effectiveDeath p) (h₁ : effectiveDeath p < p.β) :
     1 < (p.β + effectiveDeath p) / (p.β - effectiveDeath p) ∧
       1 + p.α * p.ξ < (1 + p.α * p.ξ) * (p.β + effectiveDeath p) / (p.β - effectiveDeath p) := by
@@ -363,7 +365,8 @@ density `(1 + α ξ) δ̂ / (β - δ̂)` (Lemma 10), and global asymptotic stabi
 under the same condition (Theorem 3, Corollary 1), which fails without `δ̂ > 0`.
 
 Source: derived here by linearization, with the planar Routh–Hurwitz criterion; compare
-Verma, Banerjee and Parshad, arXiv:2310.17003v2, Section 2.3, Lemma 10 and Theorem 3. -/
+Verma, Banerjee and Parshad, Math. Methods Appl. Sci. 49 (2026), numbering of arXiv:2310.17003v2
+(the version read): Section 2.3, Lemma 10 and Theorem 3. -/
 theorem coexistence_isLocallyExponentiallyStable (hδ : 0 < effectiveDeath p) {x y : ℝ}
     (hx : 0 < x) (hy : 0 < y) (hE : p.field (x, y) = 0) :
     (p.γ < 1 + p.α * p.ξ + 2 * x → IsLocallyExponentiallyStable p.field (x, y)) ∧
@@ -508,8 +511,9 @@ The threshold `γ < (1 + α ξ) (β + δ̂) / (β - δ̂)` of Verma, Banerjee an
 `γ ≤ 1 + α ξ + 2 x*` (`coexistence_isLocallyExponentiallyStable`).
 
 Source: derived here. Verma, Banerjee and Parshad compare the model with Rosenzweig–MacArthur
-models that bound its predator equation (arXiv:2310.17003v2, Section 2.3, systems (2.5)–(2.6) and
-(2.10)–(2.11)); case (ii) is listed, among the results of Hsu, Hubbell and Waltman, in K.-S. Cheng,
+models that bound its predator equation (Math. Methods Appl. Sci. 49 (2026), numbering of
+arXiv:2310.17003v2 (the version read): Section 2.3, systems (2.5)–(2.6) and (2.10)–(2.11)); case
+(ii) is listed, among the results of Hsu, Hubbell and Waltman, in K.-S. Cheng,
 "Uniqueness of a limit cycle for a predator-prey system", SIAM J. Math. Anal. 12 (1981) 541–548,
 §1, pp. 541–542. -/
 theorem rosenzweigMacArthur_reduction (hδ : 0 < effectiveDeath p) (hβδ : p.δ < p.β)
