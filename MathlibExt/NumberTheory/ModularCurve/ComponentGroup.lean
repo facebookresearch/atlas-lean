@@ -1,31 +1,23 @@
 /-
-Copyright (c) Meta Platforms, Inc. and affiliates.
-All rights reserved.
-
-This source code is licensed under the license found in the
-LICENSE file in the root directory of this source tree.
+Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+The upstream NOTICE also credits:
+Mathlib — https://github.com/leanprover-community/mathlib4
+Copyright (c) the respective Mathlib authors, as recorded in the headers of the
+Mathlib source files.
+Released under the Apache License, Version 2.0.
 -/
 
 /-
-Portions of this file are adapted from:
-
-`Definitions/Def_ModularCurve_ComponentGroup.lean`
-and
-`Definitions/Def_ModularCurve_CharacterLatticePairings.lean`
-(https://github.com/anthropics/fermats-last-theorem):
-Compared with the source files at commit
-`6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
-Licensed under the Apache License, Version 2.0
-(https://www.apache.org/licenses/LICENSE-2.0).
-The upstream NOTICE also credits:
-Mathlib — https://github.com/leanprover-community/mathlib4
-Copyright (c) the respective Mathlib authors, as recorded in the headers of
-the Mathlib source files.
-Released under the Apache License, Version 2.0.
+Adapted from https://github.com/anthropics/fermats-last-theorem, compared with the
+source files at commit `6e837e75355538c7f80bab5b956861e86c4eacc2`:
+`Definitions/Def_ModularCurve_ComponentGroup.lean` and
+`Definitions/Def_ModularCurve_CharacterLatticePairings.lean`.
 The source is machine-generated proof code built around a proof-extraction
 framework; the statements and proofs are reused here with that machinery
 removed and the names restated in Mathlib style.
+Adaptations copyright (c) Meta Platforms, Inc. and affiliates, under the
+license in the root LICENSE file.
 -/
 
 module
@@ -35,8 +27,10 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.LinearAlgebra.BilinearMap
 public import Mathlib.LinearAlgebra.Dual.Defs
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.LinearAlgebra.Pi
 public import Mathlib.LinearAlgebra.Quotient.Defs
+public import MathlibExt.NumberTheory.ModularCurve.CharacterLattice
 
 import Mathlib.Algebra.Module.BigOperators
 import Mathlib.Tactic.Ring
@@ -47,61 +41,9 @@ namespace ModularCurve
 
 open Finset
 
-section CharacterLattice
-
-variable {ι : Type*} [Fintype ι]
-
-/-- **Degree.** The degree of an integer-valued function on a finite type: the sum of its values. -/
-def degreeOn (ι : Type*) [Fintype ι] : (ι → ℤ) →ₗ[ℤ] ℤ :=
-  ∑ x : ι, LinearMap.proj x
-
-@[simp] theorem degreeOn_apply (D : ι → ℤ) : degreeOn ι D = ∑ x : ι, D x := by
-  simp [degreeOn]
-
-/-- **Character lattice.** The degree-zero character lattice: the kernel of the degree map. -/
-def characterLattice (ι : Type*) [Fintype ι] : Submodule ℤ (ι → ℤ) :=
-  LinearMap.ker (degreeOn ι)
-
-/-- **Membership in the character lattice.** A function lies in the character lattice exactly when
-its values sum to zero. -/
-theorem mem_characterLattice {D : ι → ℤ} :
-    D ∈ characterLattice ι ↔ ∑ x : ι, D x = 0 := by
-  simp [characterLattice, LinearMap.mem_ker]
-
-end CharacterLattice
-
 section Pairing
 
 variable {ι : Type*} [Fintype ι]
-
-/-- **Width pairing.** The pairing `(D, D') ↦ ∑ x, e x * (D x * D' x)` on integer-valued functions,
-weighted by the widths `e`. -/
-def widthPairing (e : ι → ℕ) : (ι → ℤ) →ₗ[ℤ] (ι → ℤ) →ₗ[ℤ] ℤ :=
-  LinearMap.mk₂ ℤ (fun D D' => ∑ x : ι, (e x : ℤ) * (D x * D' x))
-    (fun D₁ D₂ D' => by
-      rw [← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun x _ => by simp only [Pi.add_apply]; ring)
-    (fun c D D' => by
-      rw [smul_eq_mul, Finset.mul_sum]
-      exact Finset.sum_congr rfl fun x _ => by
-        simp only [Pi.smul_apply, smul_eq_mul]; ring)
-    (fun D D'₁ D'₂ => by
-      rw [← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun x _ => by simp only [Pi.add_apply]; ring)
-    (fun c D D' => by
-      rw [smul_eq_mul, Finset.mul_sum]
-      exact Finset.sum_congr rfl fun x _ => by
-        simp only [Pi.smul_apply, smul_eq_mul]; ring)
-
-@[simp] theorem widthPairing_apply (e : ι → ℕ) (D D' : ι → ℤ) :
-    widthPairing e D D' = ∑ x : ι, (e x : ℤ) * (D x * D' x) := by
-  simp only [widthPairing, LinearMap.mk₂_apply]
-
-/-- **Symmetry of the width pairing.** The width pairing is symmetric. -/
-theorem widthPairing_comm (e : ι → ℕ) (D D' : ι → ℤ) :
-    widthPairing e D D' = widthPairing e D' D := by
-  simp only [widthPairing_apply]
-  exact Finset.sum_congr rfl fun x _ => by ring
 
 /-- **Gram map.** The Gram map of the width pairing, restricted to the character lattice. -/
 def gramMap (e : ι → ℕ) :
@@ -113,9 +55,14 @@ def gramMap (e : ι → ℕ) :
   simp only [gramMap, LinearMap.domRestrict₁₂_apply, widthPairing_apply]
 
 /-- **Cokernel of the Gram map.** The quotient of the dual lattice by the range of the Gram map.
-This is the general cokernel, defined for all widths; the component group of a curve with toric
-reduction is the case of positive widths. A zero width can make the cokernel infinite: for two
-indices of width zero the Gram map vanishes and the cokernel is `ℤ`. -/
+This is the general cokernel, defined for all widths. It computes the geometric component group of
+the Jacobian of a curve with toric reduction when the Jacobian's character lattice and monodromy
+pairing are identified with this lattice and the width pairing, as for two vertices joined by
+parallel edges. In general the geometric formula restricts the length pairing to the cycle lattice
+of the reduction graph, which this definition does not see: on a triangle with edge lengths
+`1, 1, 2` the geometric group has order `4`, while this cokernel has order `5`. A zero width can
+make the cokernel infinite: for two indices of width zero the Gram map vanishes and the cokernel
+is `ℤ`. -/
 abbrev componentGroup (e : ι → ℕ) :=
   Module.Dual ℤ (characterLattice ι) ⧸ LinearMap.range (gramMap e)
 
@@ -247,7 +194,7 @@ section AdditivePairing
 variable {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
 
 /-- **Additive pairing.** The `a`-weighted sum `∑ s, a s • v s` of module elements. -/
-def smulSum (a : S → ℤ) (v : S → M) : M := ∑ s, a s • v s
+def smulSum (a : S → ℤ) (v : S → M) : M := Fintype.linearCombination ℤ v a
 
 @[simp]
 theorem smulSum_def (a : S → ℤ) (v : S → M) :
@@ -257,14 +204,14 @@ theorem smulSum_def (a : S → ℤ) (v : S → M) :
 /-- **Additive pairing of a sum of exponents.** The additive pairing is additive in the exponent
 function. -/
 theorem smulSum_add_left (a b : S → ℤ) (v : S → M) :
-    smulSum (a + b) v = smulSum a v + smulSum b v := by
-  simp [smulSum, add_smul, Finset.sum_add_distrib]
+    smulSum (a + b) v = smulSum a v + smulSum b v :=
+  map_add (Fintype.linearCombination ℤ v) a b
 
 /-- **Additive pairing of a sum of values.** The additive pairing is additive in the module-valued
 function. -/
 theorem smulSum_add_right (a : S → ℤ) (v v' : S → M) :
     smulSum a (v + v') = smulSum a v + smulSum a v' := by
-  simp [smulSum, smul_add, Finset.sum_add_distrib]
+  simp [smulSum_def, smul_add, Finset.sum_add_distrib]
 
 /-- **Additive pairing of a scalar multiple.** The additive pairing commutes with scalar
 multiplication. -/
@@ -277,7 +224,7 @@ theorem smulSum_smul_right (a : S → ℤ) (r : R) (v : S → M) :
 multiple. -/
 theorem smulSum_const (a : S → ℤ) (m : M) :
     smulSum a (fun _ => m) = degreeOn S a • m := by
-  simp [smulSum, degreeOn_apply, Finset.sum_smul]
+  simp [smulSum_def, degreeOn_apply, Finset.sum_smul]
 
 /-- **Additive pairing of a character at a constant value.** On the character lattice, the additive
 pairing at a constant value vanishes. -/
@@ -351,10 +298,8 @@ omit [Fintype S'] in
 integer-valued functions given by a correspondence matrix `B`. It is defined for every `B`, and maps
 the character lattice of `S` into that of `S'` when all rows of `B` have the same sum
 (`corrMap`). -/
-def corrMapFun (B : S → S' → ℤ) : (S → ℤ) →ₗ[ℤ] (S' → ℤ) where
-  toFun a s' := ∑ s, a s * B s s'
-  map_add' a b := by ext s'; simp [add_mul, Finset.sum_add_distrib]
-  map_smul' c a := by ext s'; simp [Finset.mul_sum, mul_assoc]
+def corrMapFun (B : S → S' → ℤ) : (S → ℤ) →ₗ[ℤ] (S' → ℤ) :=
+  (Matrix.of B).vecMulLinear
 
 omit [Fintype S'] in
 @[simp]
