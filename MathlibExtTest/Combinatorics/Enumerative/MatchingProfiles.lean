@@ -106,9 +106,13 @@ example : ∀ r : Fin 3, agreesThree .unrestricted r ∧ agreesThree .bipartite 
 
 -- On a singleton the independent bipartite count has one bijection and one component.
 example : ∑ p : Nat.Partition 1, bipartiteCount 0 p = 1 := by
-  rw [sum_bipartiteCount]
-  have h (σ : Equiv.Perm (Fin 1)) : finRotate 1 * σ = 1 := Subsingleton.elim _ _
-  simp [h, Equiv.Perm.parts_partition]
+  have hu : (Finset.univ : Finset (Equiv.Perm (Fin 1))) = {1} :=
+    Finset.ext fun σ => ⟨fun _ => Finset.mem_singleton.mpr (Subsingleton.elim σ 1),
+      fun _ => Finset.mem_univ σ⟩
+  have hrot : finRotate 1 * (1 : Equiv.Perm (Fin 1)) = 1 := Subsingleton.elim _ _
+  have hparts : (1 : Equiv.Perm (Fin 1)).partition.parts.card = 1 := by
+    simp [Equiv.Perm.parts_partition]
+  rw [sum_bipartiteCount, hu, Finset.sum_singleton, hrot, hparts, ite_eq_left rfl]
 
 #print axioms existsUnique_solution
 #print axioms coeff_cyclePolynomial

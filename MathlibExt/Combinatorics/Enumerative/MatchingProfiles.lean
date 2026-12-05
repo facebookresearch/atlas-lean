@@ -130,9 +130,9 @@ theorem coeff_cyclePolynomial {K : Type*} [Semiring K] {n : ℕ} (f : Layer K n)
   refine Finset.sum_congr rfl fun p _ => ?_
   split_ifs with h
   · subst k
-    rw [Polynomial.coeff_monomial, Finsupp.single_apply, if_pos rfl]
+    rw [Polynomial.coeff_monomial, Finsupp.single_apply, ite_eq_left rfl]
   · rw [Polynomial.coeff_monomial, Finsupp.single_apply]
-    apply if_neg
+    apply ite_eq_right
     omega
 
 /-- For a bipartite matching sending black `i` to white `σ i`, following its edge and then
