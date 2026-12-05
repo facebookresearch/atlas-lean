@@ -26,10 +26,9 @@ A game structure in the sense of Bloem, Jobstmann, Piterman, Pnueli and Sa'ar ha
 an input valuation, chosen by the environment, with an output valuation, chosen by the system. In
 each step the environment first chooses an input allowed by its transition constraint `ρe`, and
 the system then chooses an output allowed by its transition constraint `ρs`. A finite play is won
-by the system exactly when the environment has no allowed input at its last state, and an
-infinite play is won by the system when it satisfies the winning condition. This file treats the
-generalized reactivity(1) (GR(1)) winning condition
-`⋀ᵢ GF pᵢ → ⋀ⱼ GF qⱼ`.
+by the system exactly when no input is allowed at its last state, and an infinite play when it
+satisfies the winning condition, here the generalized reactivity(1) (GR(1)) condition
+`⋀ᵢ GF pᵢ → ⋀ⱼ GF qⱼ` given by sets of states `p₁, …, pₘ` and `q₁, …, qₙ`.
 
 Main definitions:
 
@@ -37,15 +36,28 @@ Main definitions:
 * `Cslib.Games.GR1Holds`: the GR(1) condition on an infinite sequence of states.
 * `GameStructure.Cpre`: the controllable predecessor.
 * `GameStructure.Strategy`, `Strategy.IsFinitePlay`, `Strategy.IsInfinitePlay`,
-  `Strategy.WinsFrom` and `GameStructure.winningRegion`: strategies with memory, the maximal
-  plays compliant with them, and the states from which the system wins.
+  `Strategy.WinsFrom` and `GameStructure.winningRegion`: strategies of the system with memory, the
+  maximal plays compliant with them, and the states from which the system wins.
 * `GameStructure.gr1Fixpoint`: the nested fixpoint
-  `νZ. ⋀ⱼ μY. ⋁ᵢ νX. ((qⱼ ∧ Cpre Z) ∨ Cpre Y ∨ (¬pᵢ ∧ Cpre X))`.
+  `νZ. ⋂ⱼ μY. ⋃ᵢ νX. ((qⱼ ∩ Cpre Z) ∪ Cpre Y ∪ (pᵢᶜ ∩ Cpre X))`.
 
 Main result:
 
-* `GameStructure.winningRegion_eq_gr1Fixpoint`: for a finite game structure with at least one
-  assumption and at least one guarantee, the winning region of the system is the nested fixpoint.
+* `GameStructure.winningRegion_eq_gr1Fixpoint`: for a game structure with finitely many input and
+  finitely many output valuations, and with `m, n ≥ 1`, the winning region of the system is the
+  nested fixpoint.
+
+The proof has two halves. Let `Z` be a set of states contained in `⋂ⱼ μY. …` built from `Z`
+(with `m, n ≥ 1` and finitely many states). From every state of `Z` the system wins with a
+counter as memory: the counter modulo `n` names the guarantee `j` pursued, the system moves down
+the approximations of `μY` and inside the sets `νX`, and the counter goes up at the states of
+`qⱼ ∩ Cpre Z`. Along an infinite play, either the counter goes up infinitely often and every
+guarantee holds infinitely often, or the play ends up in one set `νX` for an assumption `pᵢ` and
+stays out of `pᵢ`. Conversely (with `m ≥ 1` and finitely many states), the winning region is
+contained in `⋂ⱼ μY. …` built from itself. At a state outside it, the environment could, against
+a winning strategy, visit every `pᵢ` in turn through the approximations of the sets `νX` and never
+reach `qⱼ`, as a state of `qⱼ` on the way would lie outside `Cpre` of the winning region; that
+play would be lost.
 
 ## References
 
@@ -307,8 +319,10 @@ def outerStep : Set (X × Y) →o Set (X × Y) where
 
 /-- **GR(1) nested fixpoint.** Let $p_1, \dots, p_m$ and $q_1, \dots, q_n$ be sets of states of a
 game structure. The GR(1) nested fixpoint is the set of states
+
 $$\nu Z.\, \bigcap_{j=1}^{n} \mu Y.\, \bigcup_{i=1}^{m} \nu X.\, \bigl((q_j \cap
 \mathrm{Cpre}(Z)) \cup \mathrm{Cpre}(Y) \cup (p_i^{c} \cap \mathrm{Cpre}(X))\bigr),$$
+
 where $\mathrm{Cpre}$ is the controllable predecessor, $\mu$ and $\nu$ are the least and greatest
 fixed points of monotone maps on sets of states, and $p_i^{c}$ is the complement of $p_i$.
 
@@ -945,8 +959,10 @@ with finitely many input valuations and finitely many output valuations, and let
 $p_1, \dots, p_m$ and $q_1, \dots, q_n$ be sets of states with $m, n \ge 1$. The set of states
 from which the system has a winning strategy for the GR(1) condition
 $\bigwedge_{i=1}^{m} \mathbf{GF}\, p_i \to \bigwedge_{j=1}^{n} \mathbf{GF}\, q_j$ equals
+
 $$\nu Z.\, \bigcap_{j=1}^{n} \mu Y.\, \bigcup_{i=1}^{m} \nu X.\, \bigl((q_j \cap
 \mathrm{Cpre}(Z)) \cup \mathrm{Cpre}(Y) \cup (p_i^{c} \cap \mathrm{Cpre}(X))\bigr),$$
+
 where $\mathrm{Cpre}$ is the controllable predecessor. Here, in each step, the environment
 chooses an allowed input and the system then an allowed output; a play is won by the system when
 it is finite and no input is allowed at its last state, or infinite and satisfies the GR(1)
