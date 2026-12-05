@@ -2,6 +2,7 @@
 
 Mathematical models of allele frequencies in populations under random mating, selection, mutation, migration and genetic drift, including the Wright–Fisher and Moran models and their diffusion limits.
 
+- [Reading allele counts: undergraduate and graduate courses](reading-allele-counts/README.md)
 - [Diffusion theory](diffusion-theory/README.md)
 - [Fisher's geometric model of adaptation](fisher-s-geometric-model-of-adaptation/README.md)
 - [Haldane's survival probability of a beneficial mutation](haldane-s-survival-probability-of-a-beneficial-m/README.md)
