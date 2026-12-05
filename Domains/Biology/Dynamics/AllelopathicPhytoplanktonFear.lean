@@ -80,11 +80,12 @@ fear level and `m` the toxin release rate. Let `k* = 1 / a - 1` and
 * the Dulac function `1 / (x y)` gives the field negative divergence on the open positive quadrant;
   no solution there is periodic unless constant; for `0 < c < 1`, `0 < k < k*` the positive
   equilibrium is a stable node and globally asymptotically stable on the open positive quadrant;
-* for `b > 0`, `0 < E < 1`, `k > 0` and `c > 1`, with `a = a₁`, `0 < k < 1 / a₁ - 1`,
-  `c ≠ (E³ k³ + 3 E² k² + 3 E k + 1) / (3 E² k² + 3 E k + 1)` and `m_SN > 1 - a₁ c - k`, the
-  pair `(a₁, m_SN)` is the only one with `P(E) = P'(E) = 0`, and as `m` crosses `m_SN` the positive
-  equilibria near `(E, (1 - E) / c)` go from none to a saddle and a stable node, through the
-  equilibrium `(E, (1 - E) / c)` with a zero and a negative eigenvalue at `m = m_SN`;
+* for `b, c > 0`, `0 < E < 1` and `k > 0`, with `a = a₁`, `k < 1 / a₁ - 1` and
+  `c ≠ (E³ k³ + 3 E² k² + 3 E k + 1) / (3 E² k² + 3 E k + 1)`, the pair `(a₁, m_SN)` is the only one
+  with `P(E) = P'(E) = 0`; at `m = m_SN` the point
+  `(E, (1 - E) / c)` is an equilibrium with eigenvalues `0` and a negative one, and for `m` near
+  `m_SN` the positive equilibria near it are none on one side of `m_SN` and a saddle and a stable
+  node on the other;
 * for `k > 0`, a forward solution with `x(0) > 0`, taken constant in space, is a classical solution
   of the diffusive model with Neumann conditions on any set `Ω`.
 
@@ -171,9 +172,9 @@ def cubic (a c k m x : ℝ) : ℝ := (1 + k * x) * (1 - x + a * c * x + m * x * 
 `k`, `m` and `γ : ℝ → Fin 2 → ℝ`, `IsSolution a b c k m γ` says that at every time `t ≥ 0` the curve
 `γ` has two-sided derivative `field a b c k m (γ t)`.
 
-The source's solutions of system (6) are defined for `t ≥ 0`, with `x(0), y(0) > 0` (7); a solution
-with a one-sided derivative at `0` extends to such a curve
-(`MathlibExt.Analysis.ODE.BarrierDissipation.hasDerivAt_extend`).
+The source's solutions of system (6) are defined for `t ≥ 0`, with `x(0), y(0) > 0` (7).
+`MathlibExt.Analysis.ODE.BarrierDissipation.hasDerivAt_extend` continues a curve with one-sided
+derivatives on `[0, ∞)` linearly to negative times, with two-sided derivatives at every `t ≥ 0`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
 system (6) and (7). -/
@@ -214,7 +215,8 @@ def IsPermanent (a b c k m : ℝ) : Prop :=
 `mSN c k E = (-E² k² + 2 E c k - 2 E k + c - 1) / (E² (E² k² + 2 E k + 1))`, with `x / 0` read as
 `0`.
 
-The source writes `m_SN` for `0 < E < 1`, `0 < k < k*` and `c > 1`.
+The source writes `m_SN` in its Section 6.3, under `m > m₁`, `c > 1` and `0 < k < k*`, for the
+abscissa `E` of a positive equilibrium.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
 Section 6.3. -/
@@ -226,7 +228,8 @@ def mSN (c k E : ℝ) : ℝ :=
 `(E⁴ k² - 2 E³ k² + 2 E³ k + 3 E² c k + E² k² - 4 E² k - 2 E c k + E² + 2 E c + 2 E k - 2 E - c + 1)
 / (c E² (E² k² + 2 E k + 1))`, with `x / 0` read as `0`.
 
-The source writes `a₁` for `0 < E < 1`, `0 < k < k*` and `c > 1`.
+The source writes `a₁` in its Section 6.3, under `m > m₁`, `c > 1` and `0 < k < k*`, for the
+abscissa `E` of a positive equilibrium.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
 Section 6.3. -/
@@ -1639,9 +1642,9 @@ end Homogeneous
    and `k < k*`, the root `x` of 3 gives a positive equilibrium `E₂* = (x, (1 - x) / c)` whose
    Jacobian has type `stableNode` and which is globally asymptotically stable on the open positive
    quadrant (`IsGloballyAsymptoticallyStableOn`).
-5. *Saddle-node bifurcation.* Let `b > 0`, `0 < E < 1`, `k > 0`, `a₁ = aSN c k E`,
-   `m_SN = mSN c k E`, `k < 1 / a₁ - 1`, `c > 1`,
-   `c ≠ c_E = (E³ k³ + 3 E² k² + 3 E k + 1) / (3 E² k² + 3 E k + 1)` and `m_SN > 1 - a₁ c - k`.
+5. *Saddle-node bifurcation.* Let `b, c > 0`, `0 < E < 1`, `k > 0`, `a₁ = aSN c k E`,
+   `m_SN = mSN c k E`, `k < 1 / a₁ - 1` and
+   `c ≠ c_E = (E³ k³ + 3 E² k² + 3 E k + 1) / (3 E² k² + 3 E k + 1)`.
    With `a = a₁` and `m = m_SN`, `P(E) = P'(E) = 0`, and `(a₁, m_SN)` is the only pair `(a, m)` of
    reals for which `P(E) = P'(E) = 0`. With `a = a₁` and `m = m_SN`, `E₃* = (E, (1 - E) / c)` is an
    equilibrium whose Jacobian has determinant `0` and negative trace. There are `ε, r > 0` such
@@ -1656,8 +1659,9 @@ end Homogeneous
    `∫_Ω |x(t) - x(0)| → 0` and `∫_Ω |y(t) - y(0)| → 0` as `t → 0⁺` (an integral over a set of
    infinite measure read as `0`).
 
-Item 5 is stated for every real `m` near `m_SN`, which may be `≤ 0`; the source's Theorem 10 is
-stated for its system (6), whose parameters are positive.
+Item 5 is stated for every real `m` near `m_SN`, which may be `≤ 0`, and for every `c > 0`; the
+source's Theorem 10 is stated for its system (6), whose parameters are positive, under the further
+hypotheses `c > 1` and `m_SN > m₁ = 1 - a₁ c - k`.
 
 Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, arXiv:2309.08383 (2023), version 1,
 Theorems 1–7, 10 and 12. The source's own versions, where they differ: Theorem 2 states
@@ -1713,10 +1717,9 @@ theorem dynamics_stability_saddleNode :
           (jacobian a b c k m x ((1 - x) / c)).det = .stableNode ∧
         IsGloballyAsymptoticallyStableOn a b c k m {z | 0 < z 0 ∧ 0 < z 1}
           ![x, (1 - x) / c])) ∧
-    (∀ b c k E : ℝ, 0 < b → 0 < E → E < 1 → 0 < k → k < 1 / aSN c k E - 1 → 1 < c →
+    (∀ b c k E : ℝ, 0 < b → 0 < c → 0 < E → E < 1 → 0 < k → k < 1 / aSN c k E - 1 →
       c ≠ (E ^ 3 * k ^ 3 + 3 * E ^ 2 * k ^ 2 + 3 * E * k + 1) /
         (3 * E ^ 2 * k ^ 2 + 3 * E * k + 1) →
-      1 - aSN c k E * c - k < mSN c k E →
       cubic (aSN c k E) c k (mSN c k E) E = 0 ∧
       deriv (cubic (aSN c k E) c k (mSN c k E)) E = 0 ∧
       (∀ a' m', cubic a' c k m' E = 0 → deriv (cubic a' c k m') E = 0 →
@@ -1840,11 +1843,10 @@ theorem dynamics_stability_saddleNode :
     exact isLyapunovStable_of_isHurwitz (by have := hxs.1; positivity) hE.2.2
       ((isHurwitz_iff_trace_neg_and_det_pos _).2 ⟨hτ, hΔ⟩)
   · -- the saddle-node bifurcation
-    intro b c k E hb hE0 hE1 hk hks hc1 hcne _
-    obtain ⟨hPE, hdPE, hfield, hdet, htr, hfold⟩ :=
-      saddle_node hb hE0 hE1 (by linarith) hk hks hcne
+    intro b c k E hb hc hE0 hE1 hk hks hcne
+    obtain ⟨hPE, hdPE, hfield, hdet, htr, hfold⟩ := saddle_node hb hE0 hE1 hc hk hks hcne
     refine ⟨hPE, by rw [(hasDerivAt_cubic _ _ _ _ E).deriv]; exact hdPE,
-      fun a' m' h₁ h₂ => aSN_mSN_unique hE0 (by linarith) hk.le h₁
+      fun a' m' h₁ h₂ => aSN_mSN_unique hE0 hc hk.le h₁
         (by rwa [(hasDerivAt_cubic _ _ _ _ E).deriv] at h₂), hfield, hdet, htr, hfold⟩
 
 end Domains.Biology.Dynamics.AllelopathicPhytoplanktonFear
