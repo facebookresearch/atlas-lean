@@ -290,7 +290,8 @@ theorem exists_rat_nonneg_mulVec_eq_abs_le (A : Matrix κ ι ℤ) (b : κ → �
       exact_mod_cast this
     exact h1.trans h2
 
-/-- The magnitude bound is at most `2 ^ (n (n + m + 2B))`. -/
+/-- For natural numbers `n`, `m`, and `B`,
+`n! · (m · 4^B + 1)^n ≤ 2^(n · (n + m + 2B))`. -/
 theorem factorial_mul_pow_le_two_pow (n m B : ℕ) :
     n.factorial * (m * 4 ^ B + 1) ^ n ≤ 2 ^ (n * (n + m + 2 * B)) := by
   have h1 : n.factorial ≤ (2 ^ n) ^ n :=
