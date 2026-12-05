@@ -39,7 +39,7 @@ adjacent exactly when the unions of their intervals intersect, the shape of
 `IntervalNumberAtMostK.IsMultipleIntervalGraph` with the unit lengths and the disjointness
 added. The instance (vertex count and edge list), the graph (`Cslib.Complexity.Karp.edgeGraph`
 on `Fin n`) and `WellFormed` (a simple edge list) are those of
-`WantedExt.Complexity.NPComplete.IntervalNumberAtMostKWanted`.
+`CSLibExt.Complexity.NPComplete.IntervalNumberAtMostKDefs`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

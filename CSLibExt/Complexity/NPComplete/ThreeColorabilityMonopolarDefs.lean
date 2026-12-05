@@ -25,13 +25,13 @@ INSTANCE: a finite simple undirected graph `G = (V, E)` that is monopolar. QUEST
 properly 3-colorable, i.e., is there a map `c : V → {1, 2, 3}` with `c(u) ≠ c(v)` for every edge
 `uv`?
 
-This is GRAPH COLORING (`GraphColoringWanted`, [GT4]) with the bound fixed to `K = 3`, restricted
+This is GRAPH COLORING (`GraphColoringDefs`, [GT4]) with the bound fixed to `K = 3`, restricted
 to monopolar graphs. Barbato and Bezzi: "A graph `G = (V, E)` is monopolar if `V` can be
 partitioned into a stable set and a set inducing the union of vertex-disjoint cliques." The
 stable set is a set `A` with Mathlib's `G.IsIndepSet A`; the rest `B = Aᶜ` induces (Mathlib's
 `G.induce B`) a union of vertex-disjoint cliques, i.e. a cluster graph: every two distinct vertices
 in the same connected component are adjacent, the predicate `ClusterDeletion.IsClusterGraph` of
-`ClusterDeletionWanted`, reused here. Either part may be empty. Barbato and Bezzi prove
+`ClusterDeletionDefs`, reused here. Either part may be empty. Barbato and Bezzi prove
 3-colorability NP-complete on monopolar graphs by adapting the reduction from 3-SAT; membership in
 NP holds for all graphs.
 

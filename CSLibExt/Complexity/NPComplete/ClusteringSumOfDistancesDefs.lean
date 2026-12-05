@@ -23,7 +23,7 @@ INSTANCE: a finite set `X`, a distance `d(x, y) ∈ ℤ₀⁺` for each pair `x,
 positive integers `K` and `B`. QUESTION: is there a partition of `X` into disjoint sets
 `X₁, ..., X_K` such that the sum, over all `Xᵢ`, of `Σ_{x, y ∈ Xᵢ} d(x, y)` is at most `B`?
 
-This is the variant of CLUSTERING ([MS9], `ClusteringWanted`) that bounds the total
+This is the variant of CLUSTERING ([MS9], `ClusteringDefs`) that bounds the total
 within-cluster distance instead of every within-cluster distance. The instance type, the
 distance `Clustering.distance` and `Clustering.WellFormed` (a square symmetric matrix with zero
 diagonal, `0 < K`, `0 < B`) are the parent's, unchanged, and the partition is, as there, a

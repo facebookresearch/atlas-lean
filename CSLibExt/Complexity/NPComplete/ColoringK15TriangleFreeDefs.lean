@@ -25,20 +25,20 @@ the star `K_{1,5}` and no triangle, and a positive integer `K`.
 QUESTION: is `G` properly `K`-colorable, i.e. is there a map `c : V → {1, …, K}` with
 `c(u) ≠ c(v)` for every edge `uv`?
 
-This is GRAPH K-COLORABILITY (`GraphColoringWanted`, Garey and Johnson [GT4]) restricted to the
+This is GRAPH K-COLORABILITY (`GraphColoringDefs`, Garey and Johnson [GT4]) restricted to the
 class of `(K_{1,5}, C₃)`-free graphs (ISGCI class `gc_921`). In a triangle-free graph the
 neighbors of a vertex are pairwise non-adjacent, so the class consists of the triangle-free
 graphs of maximum degree at most `4`; Maffray and Preissmann prove 3-colorability NP-complete
 there, which Golovach, Johnson, Paulusma and Song record as NP-completeness of 3-colorability
 for `(C₃, K_{1,r})`-free graphs, `r ≥ 5`. The instance type, the graph, the parent
-well-formedness condition and the question are those of `GraphColoringWanted`
+well-formedness condition and the question are those of `GraphColoringDefs`
 (`GraphColoring.GraphColoringInstance`: vertex count, edge list on `Fin n`, number of colors;
 `GraphColoring.Graph`, `GraphColoring.WellFormed`, `GraphColoring.GraphColoringFeasible`, i.e.
 `(Graph i).Colorable K`); `WellFormed` adds `0 < K` and the class conditions. Triangle-free is
 Mathlib's `SimpleGraph.CliqueFree 3` (a triangle is a 3-clique, and every triangle is induced);
 `K_{1,5}` is `completeBipartiteGraph (Fin 1) (Fin 5)`, and induced subgraphs are Mathlib's
 `SimpleGraph.IsIndContained` (an embedding preserving adjacency and non-adjacency), as in
-`ChromaticNumberHFreeGraphsWanted`.
+`ChromaticNumberHFreeGraphsDefs`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

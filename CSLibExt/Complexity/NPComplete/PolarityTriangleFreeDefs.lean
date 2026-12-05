@@ -30,8 +30,8 @@ Polarity (Tyshkevich and Chernyak, 1985) generalizes bipartite and split graphs.
 induces (Mathlib's `G.induce A`) a complete multipartite graph, Mathlib's
 `SimpleGraph.IsCompleteMultipartite` (non-adjacency is transitive); the rest `B = Aᶜ` induces a
 disjoint union of cliques, i.e. a cluster graph: every two distinct vertices in the same connected
-component are adjacent, the predicate `ClusterDeletion.IsClusterGraph` of `ClusterDeletionWanted`,
-which is reused here (as in `ThreeColorabilityMonopolarWanted`, whose monopolar graphs are the
+component are adjacent, the predicate `ClusterDeletion.IsClusterGraph` of `ClusterDeletionDefs`,
+which is reused here (as in `ThreeColorabilityMonopolarDefs`, whose monopolar graphs are the
 polar graphs with `A` independent). Either part may be empty. Triangle-freeness belongs to the
 instance class, so it is a conjunct of `WellFormed`: Mathlib's `CliqueFree 3`. Churchley and Huang
 prove that recognizing polar graphs remains NP-complete for triangle-free graphs; membership in NP

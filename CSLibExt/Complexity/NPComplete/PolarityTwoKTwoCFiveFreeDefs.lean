@@ -35,7 +35,7 @@ that recognizing polar graphs is NP-complete already on `{2K₂, C₅}`-free co-
 subclass of the class here. Membership in NP: the partition is a polynomial certificate.
 
 `G[A]` is `G.induce A` and `G[B]` is `G.induce Aᶜ`. Polarity is `PolarityTriangleFree.IsPolar` of
-`PolarityTriangleFreeWanted`, reused here: `G[A]` is complete multipartite (Mathlib's
+`PolarityTriangleFreeDefs`, reused here: `G[A]` is complete multipartite (Mathlib's
 `SimpleGraph.IsCompleteMultipartite`: non-adjacency is transitive) and `G[B]` is a cluster graph
 (`ClusterDeletion.IsClusterGraph`: any two distinct vertices joined by a walk are adjacent). A graph
 is a cluster graph exactly when its complement is complete multipartite, so this is Le and Nevries'

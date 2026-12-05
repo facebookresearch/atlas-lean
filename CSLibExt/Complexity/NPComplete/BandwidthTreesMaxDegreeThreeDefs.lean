@@ -26,7 +26,7 @@ positive integer `K ≤ |V|`. QUESTION: is there a linear ordering of `V` with b
 less, i.e., a one-to-one function `f : V → {1, 2, …, |V|}` such that, for all `{u, v} ∈ E`,
 `|f(u) - f(v)| ≤ K`?
 
-This is the restriction of BANDWIDTH ([GT40], `BandwidthWanted`) to trees of maximum degree at
+This is the restriction of BANDWIDTH ([GT40], `BandwidthDefs`) to trees of maximum degree at
 most `3`, the class of Garey, Graham, Johnson and Knuth: "it is NP-complete to determine whether
 or not there exists an ordering of the vertices such that the adjacency matrix has bandwidth `≤
 k`, even when `G` is restricted to the class of free trees with all vertices of degree `≤ 3`".

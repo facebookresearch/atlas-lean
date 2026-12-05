@@ -24,12 +24,12 @@ QUESTION: is there a partition of `X` into disjoint subsets `C₁, ..., C_k` suc
 `∑_{i=1}^{k} ∑_{v₁, v₂ ∈ Cᵢ} d(v₁, v₂) ≤ B`?
 
 This is CLUSTERING with the sum of within-cluster distances
-(`ClusteringSumOfDistancesWanted`) restricted to metric distances. The instance type,
+(`ClusteringSumOfDistancesDefs`) restricted to metric distances. The instance type,
 `Clustering.WellFormed` (a square symmetric matrix with zero diagonal, `0 < k`, `0 < B`) and
 the feasibility predicate (a surjective block map onto `k` parts, all ordered pairs of a part
 counted) are the parent's, unchanged; the compendium's bound `K` is the parent's `B`, and its
 number of parts `k` is the parent's `K`. The added conditions make the matrix a metric, as in
-`MetricKCenterWanted` and in Fernandez de la Vega and Kenyon: distinct points are at positive
+`MetricKCenterDefs` and in Fernandez de la Vega and Kenyon: distinct points are at positive
 distance, and the triangle inequality holds. (The compendium states only the triangle
 inequality; its semi-metric version contains this one, so it is NP-hard as well.)
 

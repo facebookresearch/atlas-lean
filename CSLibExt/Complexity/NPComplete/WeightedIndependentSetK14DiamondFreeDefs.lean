@@ -40,7 +40,7 @@ a `Finset` of vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`. "Fr
 induced subgraph isomorphic to the forbidden graph: Mathlib's `SimpleGraph.IsIndContained` (an
 induced embedding) with the star `completeBipartiteGraph (Fin 1) (Fin 4)`, as in
 `IndependentSetK14FreeWanted`, and with the diamond `ColoringK4ClawDiamondFree.diamond` from
-`ColoringK4ClawDiamondFreeWanted` (`K_4` on `Fin 4` minus the edge `{0, 1}`), reused unchanged.
+`ColoringK4ClawDiamondFreeDefs` (`K_4` on `Fin 4` minus the edge `{0, 1}`), reused unchanged.
 
 Weights and `k` are natural numbers in the canonical binary encoding. ISGCI states real
 weights; a finite encoding gives rational weights, which scale to integers by a common

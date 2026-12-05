@@ -29,7 +29,7 @@ two vertices are adjacent in `G` if and only if the corresponding paths touch; i
 planar graphs: a graph is rectilinear planar if and only if its line graph is `B_0`-CPG).
 
 The graph is given by an edge list on `Fin n`. The class is the predicate
-`ThreeColorabilityB0CPG.IsB0CPG` of `WantedExt.Complexity.NPComplete.ThreeColorabilityB0CPGWanted`
+`ThreeColorabilityB0CPG.IsB0CPG` of `CSLibExt.Complexity.NPComplete.ThreeColorabilityB0CPGDefs`
 (same source, Deniz et al.), reused unchanged: every vertex `v` is represented by a straight
 horizontal or vertical grid segment from `A v` to `B v` (two distinct points of `ℤ × ℤ` sharing a
 coordinate, the closed real segment between them), distinct segments have disjoint interiors, and

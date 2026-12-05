@@ -43,9 +43,9 @@ three conditions of the definition: straight nondegenerate grid paths, pairwise 
 interiors, and adjacency of distinct vertices exactly when their paths share a grid point that is
 an endpoint of one of them.
 
-This is GRAPH K-COLORABILITY (Garey and Johnson [GT4], `GraphColoringWanted`) with `K = 3`
+This is GRAPH K-COLORABILITY (Garey and Johnson [GT4], `GraphColoringDefs`) with `K = 3`
 restricted to `B_0`-CPG graphs. The instance type, the graph and the question are those of
-`GraphColoringWanted`, reused unchanged: vertex count, edge list on `Fin n` and bound `K`, with
+`GraphColoringDefs`, reused unchanged: vertex count, edge list on `Fin n` and bound `K`, with
 `GraphColoring.WellFormed`, `GraphColoring.Graph` and `GraphColoring.GraphColoringFeasible`
 (`(Graph i).Colorable K`). The restriction adds `K = 3` and the existence of a `B_0`-CPG
 representation to well-formedness. A representation is a certificate of polynomial size after

@@ -28,15 +28,15 @@ vertices are at `ℓ¹` (grid) distance at most `K`?
 This is Miller and Orlin's EDGE LENGTH problem ("Input: Graph G, integer k. Question: Is
 B₂(G) ≤ k?", where `B₂(G)` is the minimum, over one-to-one maps `f : V(G) → ℤ²`, of the maximum
 `L₁` distance between `f(x)` and `f(y)` over the edges `xy`), the two-dimensional analogue of
-BANDWIDTH ([GT40], `BandwidthWanted`). It stays NP-complete for `K = 1` and `G` a tree (Bhatt and
+BANDWIDTH ([GT40], `BandwidthDefs`). It stays NP-complete for `K = 1` and `G` a tree (Bhatt and
 Cosmadakis; `UnitLengthTreeGridEmbeddingWanted`, since an injective map with all edges at `ℓ¹`
 distance at most `1` sends every edge to a grid edge), so it is NP-complete in the strong sense.
 
-The instance and the well-formedness condition are those of BANDWIDTH (`BandwidthWanted`):
+The instance and the well-formedness condition are those of BANDWIDTH (`BandwidthDefs`):
 vertex count `n` (vertices `Fin n`), simple edge list, bound, checked by `Bandwidth.WellFormed`.
 Miller and Orlin's `k` is any integer; `K : ℕ` covers every nonnegative bound (a negative bound is
 a trivial no-instance), and for `K = 0` the answer is yes exactly for edgeless graphs. No upper
-bound on `K` is imposed, as in `BandwidthWanted`; for `K ≥ n - 1` the answer is always yes (place
+bound on `K` is imposed, as in `BandwidthDefs`; for `K ≥ n - 1` the answer is always yes (place
 the vertices on one row). The lattice points are MathlibExt's `StatMech.Lattice.Site 2 =
 Fin 2 → ℤ`, the sites of `hypercubicLattice 2`, and the distance is the `ℓ¹` distance
 `∑ j, |p j - q j|` that defines adjacency there.

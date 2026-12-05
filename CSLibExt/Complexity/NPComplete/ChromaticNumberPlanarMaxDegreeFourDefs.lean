@@ -28,7 +28,7 @@ that `f(u) ≠ f(v)` whenever `{u, v} ∈ E`?
 This is GRAPH K-COLORABILITY ([GT4]) with `K` part of the input, restricted to planar graphs of
 maximum degree 4 (the ISGCI class "planar of maximum degree 4", gc_909). The instance, its graph,
 the simple-edge-list well-formedness and the question (Mathlib's `SimpleGraph.Colorable K`) are
-those of `WantedExt.Complexity.NPComplete.GraphColoringWanted`. The restriction adds [GT4]'s
+those of `CSLibExt.Complexity.NPComplete.GraphColoringDefs`. The restriction adds [GT4]'s
 `0 < K ≤ |V|`, planarity as the repository's `SimpleGraph.IsPlanar` (a crossing-free
 straight-line drawing, which by Fáry's theorem exists exactly for planar graphs) and the degree
 bound as Mathlib's `SimpleGraph.degree`.

@@ -26,7 +26,7 @@ This is the dual of BANDWIDTH ([GT40]): the separation number of `G`, the larges
 `min {|f(u) - f(v)| : uv ∈ E}` over all layouts `f` (Miller and Pritikin), exceeds `K`. The
 instance type (vertex count, edge list, bound), its simple-edge-list well-formedness and the
 layout encoding (a list that is a permutation of `0, …, n - 1`, vertex `v` at position
-`perm.idxOf v`) are those of BANDWIDTH (`BandwidthWanted`); this module reverses the inequality
+`perm.idxOf v`) are those of BANDWIDTH (`BandwidthDefs`); this module reverses the inequality
 to `> K` and adds the source's `0 < K`. For `K = 1` a layout is a Hamiltonian path of the
 complement of `G`. Membership in NP: the positions of the edge-incident vertices are a
 certificate (the remaining vertices fill the free positions).

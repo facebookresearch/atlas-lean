@@ -32,7 +32,7 @@ positive integer `r`, "`cwd_r`-minimization is NP-complete", where `cwd_r`-minim
 of `G` at most `k`?". This module states the case `r = 1`.
 
 The `k`-expressions, the instance, the graph and its well-formedness are those of CLIQUE-WIDTH
-(`WantedExt.Complexity.NPComplete.CliqueWidthWanted`: labels `Fin k`, the operations `i(v)`,
+(`CSLibExt.Complexity.NPComplete.CliqueWidthDefs`: labels `Fin k`, the operations `i(v)`,
 `⊕`, `η_{i,j}` and `ρ_{i→j}` of Courcelle and Olariu, graphs given by an edge list on `Fin n`
 with `0 < n`). `CliqueWidth.Generated` records which labelled graphs some `k`-expression
 defines, but not the sizes of the operands of its unions, so the linear expressions are a

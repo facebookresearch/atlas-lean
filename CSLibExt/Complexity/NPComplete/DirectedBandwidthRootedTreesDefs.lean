@@ -26,7 +26,7 @@ most 2, and a positive integer `K ≤ |V|`. QUESTION: is there a one-to-one func
 `f : V → {1, 2, ..., |V|}` such that, for all `(u, v) ∈ A`, `f(u) < f(v)` and
 `f(v) - f(u) ≤ K`?
 
-This is DIRECTED BANDWIDTH ([GT41], `DirectedBandwidthWanted`) restricted as in the entry's
+This is DIRECTED BANDWIDTH ([GT41], `DirectedBandwidthDefs`) restricted as in the entry's
 comment. The instance type, `DirectedBandwidth.WellFormed` (arcs in range, no self-loops, no
 repeated arcs, acyclic, `0 < K ≤ |V|`) and `DirectedBandwidth.DirectedBandwidthFeasible` are the
 parent's, unchanged; `WellFormed` adds the restriction:

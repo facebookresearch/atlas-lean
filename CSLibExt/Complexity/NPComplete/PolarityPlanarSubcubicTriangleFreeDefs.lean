@@ -24,10 +24,10 @@ maximum degree at most 3.
 QUESTION: is `G` polar, i.e. can `V` be partitioned into sets `A` and `B` such that `A` induces a
 complete multipartite graph and `B` induces a disjoint union of cliques?
 
-This is POLARITY ON TRIANGLE-FREE GRAPHS (`PolarityTriangleFreeWanted`) further restricted to
+This is POLARITY ON TRIANGLE-FREE GRAPHS (`PolarityTriangleFreeDefs`) further restricted to
 planar graphs of maximum degree 3, the ISGCI class `gc_1274`. The question, the polar-graph
 predicate `IsPolar` and the instance type are reused from that module. The instance class is the
-one of `MonopolarityTriangleFreePlanarSubcubicWanted` (MONOPOLARITY on the same class, from the same
+one of `MonopolarityTriangleFreePlanarSubcubicDefs` (MONOPOLARITY on the same class, from the same
 paper), whose well-formedness is reused unchanged: a simple edge list whose graph is planar (the
 repository's `SimpleGraph.IsPlanar`, a crossing-free straight-line drawing; by Fáry's theorem this
 is planarity), triangle-free (`CliqueFree 3`) and has every vertex degree at most 3. Both modules

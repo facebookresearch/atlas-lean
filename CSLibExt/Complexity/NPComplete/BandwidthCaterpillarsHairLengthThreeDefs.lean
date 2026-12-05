@@ -37,10 +37,10 @@ edge, so the degree condition makes it a chain attached at an end, and the dista
 bounds its length by `h`; conversely every hair vertex has degree at most `2` and is within
 distance `h` of its body vertex. Several hairs may hang from one body vertex.
 
-This is the restriction of BANDWIDTH ([GT40], `BandwidthWanted`) to these caterpillars, with
+This is the restriction of BANDWIDTH ([GT40], `BandwidthDefs`) to these caterpillars, with
 `h = 3`. The instance type and the question are the parent's (`Bandwidth.BandwidthInstance`,
 `Bandwidth.BandwidthFeasible`); `WellFormed` is the parent's plus the restriction and GJ's
-`0 < K ≤ |V|`, as in `BandwidthTreesMaxDegreeThreeWanted`. Trees are Mathlib's
+`0 < K ≤ |V|`, as in `BandwidthTreesMaxDegreeThreeDefs`. Trees are Mathlib's
 `SimpleGraph.IsTree`, distances `SimpleGraph.dist`, degrees `SimpleGraph.degree`.
 
 Encoding: the instance is decoded from a bitstring with the repository's

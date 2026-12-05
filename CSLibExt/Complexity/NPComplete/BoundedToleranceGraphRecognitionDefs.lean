@@ -27,7 +27,7 @@ on the real line and positive numbers `t_i` such that `v_i v_j ∈ E` if and onl
 prove that recognizing bounded tolerance graphs is NP-complete.
 
 The instance, the graph, the well-formedness condition and the tolerance representation are
-those of the merged `ToleranceGraphRecognitionWanted`, reused unchanged: an edge list on `Fin n`
+those of the merged `ToleranceGraphRecognitionDefs`, reused unchanged: an edge list on `Fin n`
 (`ToleranceGraphRecognitionInstance`, `ToleranceGraphRecognition.Graph`,
 `ToleranceGraphRecognition.WellFormed`), and `ToleranceGraphRecognition.IsToleranceRepresentation`
 (vertex `v` gets the closed interval `[l v, r v]`, `l v ≤ r v`, and the tolerance `t v > 0`; two

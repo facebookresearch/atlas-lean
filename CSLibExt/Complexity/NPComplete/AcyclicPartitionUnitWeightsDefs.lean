@@ -29,7 +29,7 @@ their endpoints in different sets does not exceed `K` (at most `K` such arcs)?
 
 The instance, `WellFormed` (one positive weight per vertex, an arc list without loops or
 repeated arcs, positive costs, `0 < B`, `0 < K`) and the question are those of
-`AcyclicPartitionWanted` ([ND15]); this module adds the restriction that every vertex weight and
+`AcyclicPartitionDefs` ([ND15]); this module adds the restriction that every vertex weight and
 every arc cost equals `1` to well-formedness.
 
 Encoding: the instance is decoded from a bitstring with the repository's

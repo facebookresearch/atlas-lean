@@ -27,7 +27,7 @@ cliques?
 Churchley and Huang prove that recognizing polarity is NP-complete for claw-free graphs (while
 monopolarity is polynomial there). Membership in NP: the partition is a polynomial certificate.
 
-The instance type, the graph and the question are reused from `PolarityTwoKTwoCFiveFreeWanted`
+The instance type, the graph and the question are reused from `PolarityTwoKTwoCFiveFreeDefs`
 (`PolarityTwoKTwoCFiveFree.PolarityTwoKTwoCFiveFreeInstance`, `PolarityTwoKTwoCFiveFree.Graph`,
 `PolarityTwoKTwoCFiveFree.PolarityTwoKTwoCFiveFreeFeasible`, which says only that the graph is
 polar in the sense of `PolarityTriangleFree.IsPolar`); this module replaces the `(2K₂, C₅)`-freeness

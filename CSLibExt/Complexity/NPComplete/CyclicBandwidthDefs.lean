@@ -26,7 +26,7 @@ The positions `0, …, |V| - 1` lie on a cycle, so the distance between position
 the shorter way around, `min(|a - b|, |V| - |a - b|)`. The instance type (vertex count, edge
 list, bound), its simple-edge-list well-formedness and the layout encoding (a list that is a
 permutation of `0, …, n - 1`, vertex `v` at position `perm.idxOf v`) are those of BANDWIDTH
-(`BandwidthWanted`, Garey and Johnson's [GT40]); this module replaces the linear distance by the
+(`BandwidthDefs`, Garey and Johnson's [GT40]); this module replaces the linear distance by the
 circular one and adds the source's `0 < K ≤ |V|`. Leung, Vornberger and Witthoff prove the problem
 NP-complete even for every fixed `K ≥ 2`. Membership in NP: the positions of the edge-incident
 vertices are a certificate (the remaining vertices fill the free positions).

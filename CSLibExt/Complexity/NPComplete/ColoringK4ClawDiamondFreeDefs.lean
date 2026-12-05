@@ -27,19 +27,19 @@ INSTANCE: a finite simple undirected graph `G = (V, E)` with no induced subgraph
 QUESTION: is `G` properly `K`-colorable, i.e. is there a map `c : V → {1, …, K}` with
 `c(u) ≠ c(v)` for every edge `uv`?
 
-This is GRAPH K-COLORABILITY (`GraphColoringWanted`, Garey and Johnson [GT4]) restricted to the
+This is GRAPH K-COLORABILITY (`GraphColoringDefs`, Garey and Johnson [GT4]) restricted to the
 class of `(K_4, claw, diamond)`-free graphs (ISGCI class `gc_919`). Král', Kratochvíl, Tuza and
 Woeginger prove 3-colorability NP-complete on this class, as recorded by Golovach, Johnson,
 Paulusma and Song ("3-Colouring is NP-complete ... for (K₄, K₁,₃, co-(2P₁ + P₂))-free graphs";
 the complement of `2P₁ + P₂` is the diamond). The instance type, the graph, the parent
-well-formedness condition and the question are those of `GraphColoringWanted`
+well-formedness condition and the question are those of `GraphColoringDefs`
 (`GraphColoring.GraphColoringInstance`: vertex count, edge list on `Fin n`, number of colors;
 `GraphColoring.Graph`, `GraphColoring.WellFormed`, `GraphColoring.GraphColoringFeasible`, i.e.
 `(Graph i).Colorable K`); `WellFormed` adds `0 < K` and the class conditions. `K_4`-free is
 Mathlib's `SimpleGraph.CliqueFree 4` (a copy of `K_4` is always induced); the claw is
 `completeBipartiteGraph (Fin 1) (Fin 3)` and the diamond is `K_4` on `Fin 4` with the edge
 `{0, 1}` deleted; induced subgraphs are Mathlib's `SimpleGraph.IsIndContained` (an embedding
-preserving adjacency and non-adjacency), as in `ChromaticNumberHFreeGraphsWanted`.
+preserving adjacency and non-adjacency), as in `ChromaticNumberHFreeGraphsDefs`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

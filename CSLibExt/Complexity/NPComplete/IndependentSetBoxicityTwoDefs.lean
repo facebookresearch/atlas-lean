@@ -28,7 +28,7 @@ with `|V'| ≥ K` such that no two vertices of `V'` are joined by an edge in `E`
 
 This is INDEPENDENT SET ([GT20]) restricted to the ISGCI class "boxicity 2" (`gc_239`): graphs
 with an intersection model consisting of axis-parallel boxes in the plane. The class is
-`BoxicityTwo.BoxicityTwoFeasible` from `WantedExt.Complexity.NPComplete.BoxicityTwoWanted`, applied
+`BoxicityTwo.BoxicityTwoFeasible` from `CSLibExt.Complexity.NPComplete.BoxicityTwoDefs`, applied
 to the vertex count and edge list (vertex `v` gets a nonempty closed rectangle
 `Set.Icc (lo v) (hi v)` of `ℝ × ℝ`, and two distinct vertices are adjacent exactly when their
 rectangles intersect), and the simple-edge-list condition is `BoxicityTwo.WellFormed`. The

@@ -31,7 +31,7 @@ The subdivided graph is built explicitly (`subdivide`): for subdivision counts `
 edge, in edge-list order), the `k`-th edge `(a, b)` with `s[k] = m` is replaced by the path
 `a, v₁, …, vₘ, b` through `m` fresh vertices, numbered consecutively after the original `n`
 vertices and the fresh vertices of the earlier edges (`m = 0` keeps the edge `(a, b)`). The
-bandwidth of the subdivided graph is the BANDWIDTH predicate of `BandwidthWanted`, reused
+bandwidth of the subdivided graph is the BANDWIDTH predicate of `BandwidthDefs`, reused
 unchanged: a bijective labelling of the vertices by `0, …, n' - 1` in which the endpoints of
 every edge get labels at most `K` apart.
 

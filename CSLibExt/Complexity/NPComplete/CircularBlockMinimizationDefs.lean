@@ -23,7 +23,7 @@ there a permutation of the columns of `A` that yields a matrix `B` with at most 
 `b_ij` such that `b_ij = 1` and either `j < n` and `b_{i, j+1} = 0`, or `j = n` and `b_i1 = 0`?
 
 This is the variant of CONSECUTIVE BLOCK MINIMIZATION
-(`WantedExt.Complexity.NPComplete.ConsecutiveBlockMinimizationWanted`) in Garey and Johnson's
+(`CSLibExt.Complexity.NPComplete.ConsecutiveBlockMinimizationDefs`) in Garey and Johnson's
 comment to [SR17], in which "`j = n`" is replaced by "`j = n` and `b_i1 = 0`": blocks of
 consecutive `1`'s are counted circularly: a block that runs from the last column on into the
 first columns of its row is counted once, at its last `1`. As in that wording, a row of `B`

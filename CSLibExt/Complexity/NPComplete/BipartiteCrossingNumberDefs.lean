@@ -23,7 +23,7 @@ QUESTION: is there a drawing of `G` inside the unit square with all vertices of 
 northern side, all vertices of `V₂` on the southern side, and at most `K` edge crossings?
 
 Both vertex orders are free; fixing the order of one side gives ONE-SIDED CROSSING MINIMIZATION
-(`OneSidedCrossingMinimizationWanted`). Garey and Johnson prove this problem NP-complete for
+(`OneSidedCrossingMinimizationDefs`). Garey and Johnson prove this problem NP-complete for
 multigraphs, as the intermediate step of their proof that CROSSING NUMBER is NP-complete; the
 multigraph their transformation builds has `|E|²` parallel copies of the edges `uᵢwᵢ`.
 

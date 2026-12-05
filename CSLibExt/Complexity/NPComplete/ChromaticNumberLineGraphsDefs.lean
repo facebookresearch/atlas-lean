@@ -23,7 +23,7 @@ INSTANCE: a graph `G = (V, E)` that is a line graph, and a positive integer `K �
 is `G` `K`-colorable, i.e., does there exist a function `f : V → {1, 2, …, K}` such that
 `f(u) ≠ f(v)` whenever `{u, v} ∈ E` (equivalently, is the chromatic number of `G` at most `K`)?
 
-This is the restriction of GRAPH COLORING (`WantedExt.Complexity.NPComplete.GraphColoringWanted`,
+This is the restriction of GRAPH COLORING (`CSLibExt.Complexity.NPComplete.GraphColoringDefs`,
 [GT4]) to line graphs, with `K` part of the input. The instance, the graph, the parent
 well-formedness condition (a simple edge list) and the question (`Colorable K`) are that
 module's; the restriction and the bound `0 < K ≤ |V|` ([GT4]) are added to `WellFormed`. A line

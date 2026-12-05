@@ -23,13 +23,13 @@ can import them.
 INSTANCE: a graph `G = (V, E)` with no subgraph homeomorphic to `K₃,₃`, and a positive integer
 `K`. QUESTION: is the chromatic number of `G` at most `K`, i.e. is `G` `K`-colorable?
 
-This is GRAPH K-COLORABILITY ([GT4], `GraphColoringWanted`) restricted to `K₃,₃`-free graphs,
+This is GRAPH K-COLORABILITY ([GT4], `GraphColoringDefs`) restricted to `K₃,₃`-free graphs,
 the entry of Johnson's Table 1 (sixteenth column) for CHROMATIC NUMBER on that class: planar
 graphs contain no subgraph homeomorphic to `K₃,₃`, and Garey and Johnson record that the problem
 stays NP-complete for planar graphs. The instance type, `GraphColoring.Graph` and
 `GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable K`, Mathlib's `Colorable`) are the
 parent's, unchanged; `WellFormed` keeps the parent's simple-edge-list condition and adds `0 < K`
-(as in `ChromaticNumberHFreeGraphsWanted`) and the restriction.
+(as in `ChromaticNumberHFreeGraphsDefs`) and the restriction.
 
 A subgraph homeomorphic to `K₃,₃` (a subdivision of `K₃,₃` inside `G`) is given by six distinct
 branch vertices `a₀, a₁, a₂, b₀, b₁, b₂` and nine paths, one from each `aᵢ` to each `bⱼ`, such

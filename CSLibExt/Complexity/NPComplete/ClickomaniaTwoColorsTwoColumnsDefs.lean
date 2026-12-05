@@ -23,7 +23,7 @@ colored one of at most two colors.
 QUESTION: can all blocks be removed by Clickomania moves (click a group of at least two blocks;
 the group disappears, blocks above fall, empty columns are removed)?
 
-This is CLICKOMANIA (`ClickomaniaWanted`, the rules of Biedl et al.) restricted to the class
+This is CLICKOMANIA (`ClickomaniaDefs`, the rules of Biedl et al.) restricted to the class
 `Clickomania(2, 2)` of Adler, Demaine, Hesterberg, Liu and Rudoy (Section 2: "a grid of tiles
 with at most `w` columns and `c` different colors"), which they prove NP-complete (Theorem 1);
 their construction is "perfectly rectangular in shape" (Section 4.1), so the parent's

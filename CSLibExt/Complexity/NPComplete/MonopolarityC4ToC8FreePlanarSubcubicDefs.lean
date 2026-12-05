@@ -38,7 +38,7 @@ Monopolarity as NP-complete with the 2014 paper as reference. Triangles are allo
 
 The graph is given by a simple edge list on `Fin n` (`Cslib.Complexity.Karp.edgeGraph`).
 Monopolarity is `PartitionIntoCliquesMonopolar.IsMonopolar` from
-`WantedExt.Complexity.NPComplete.PartitionIntoCliquesMonopolarWanted`: a set `A` with
+`CSLibExt.Complexity.NPComplete.PartitionIntoCliquesMonopolarDefs`: a set `A` with
 `G.IsIndepSet A` whose complement induces a cluster graph
 (`ClusterDeletion.IsClusterGraph`: every connected component complete). The class goes in
 well-formedness: planarity is the shared MathlibExt predicate `SimpleGraph.IsPlanar` (a

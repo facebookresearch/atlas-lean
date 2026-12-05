@@ -36,7 +36,7 @@ both have diameter exactly 2 (a factor of diameter 1 is complete, which leaves t
 without edges), so the case `K = 2` of this problem is Plesník's strict problem with two factors
 of diameter 2.
 
-The instance type and the graph are GRAPH COLORING's (`GraphColoringWanted`): a vertex count `n`,
+The instance type and the graph are GRAPH COLORING's (`GraphColoringDefs`): a vertex count `n`,
 an edge list describing a simple graph on `Fin n`, and the bound `K`. A factor is a
 `SimpleGraph (Fin n)`, a spanning subgraph by construction; `F₁` and `F₂` decompose `G` when
 `F₁ ⊔ F₂ = G` and `F₁`, `F₂` are disjoint (no common edge). The diameter is Mathlib's

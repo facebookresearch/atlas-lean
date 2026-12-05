@@ -30,7 +30,7 @@ subset `Vᵢ` on one side of it. `K` is a natural number: Motwani and Naor's bou
 `k`, and a negative bound has no solution. `K = 0` is allowed (an edgeless graph is covered by
 the empty collection).
 
-The instance type, the graph and the well-formedness are GRAPH COLORING's (`GraphColoringWanted`):
+The instance type, the graph and the well-formedness are GRAPH COLORING's (`GraphColoringDefs`):
 a vertex count `n`, an edge list describing a simple graph on `Fin n`, and the bound `K`. The
 collection is a family `V : Fin m → Finset (Fin n)`.
 

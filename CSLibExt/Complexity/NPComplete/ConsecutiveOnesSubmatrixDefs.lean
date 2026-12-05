@@ -24,7 +24,7 @@ i.e., such that the columns of `B` can be permuted so that in each row all the `
 consecutively?
 
 The instance format and its well-formedness are those of CONSECUTIVE BLOCK MINIMIZATION
-(`ConsecutiveBlockMinimizationWanted`): the number `n` of columns, the `m` rows (each a list of
+(`ConsecutiveBlockMinimizationDefs`): the number `n` of columns, the `m` rows (each a list of
 `n` entries, `true` for `1`), and `K`, with every row of length `n` and `K` positive. Choosing
 the `K` columns of `B` and then a permutation of them is the same as choosing an injective map
 `f : Fin K → Fin n`: column `j` of the permuted `B` is column `f j` of `A`. The `1`'s of a row

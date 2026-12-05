@@ -33,7 +33,7 @@ The paper of Kubicka and Schwenk was not available. Membership in NP: a coloring
 certificate; every color is at most the sum, hence at most `K`.
 
 The instance, the graph and the simple-graph condition are those of
-`WantedExt.Complexity.NPComplete.GraphColoringWanted` (`GraphColoring.GraphColoringInstance`: a
+`CSLibExt.Complexity.NPComplete.GraphColoringDefs` (`GraphColoring.GraphColoringInstance`: a
 vertex count `n`, vertices `Fin n`, an edge list and the bound; `GraphColoring.Graph`;
 `GraphColoring.WellFormed`), here with the bound read as the sum bound `K`. A proper coloring by
 positive integers is Mathlib's `SimpleGraph.Coloring` with color type `ℕ+`.

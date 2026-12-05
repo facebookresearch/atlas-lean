@@ -33,7 +33,7 @@ triangle-free planar graphs of maximum degree three".
 
 The graph is given by a simple edge list on `Fin n` (`Cslib.Complexity.Karp.edgeGraph`).
 Monopolarity is `PartitionIntoCliquesMonopolar.IsMonopolar` from
-`WantedExt.Complexity.NPComplete.PartitionIntoCliquesMonopolarWanted`: a set `A` with
+`CSLibExt.Complexity.NPComplete.PartitionIntoCliquesMonopolarDefs`: a set `A` with
 `G.IsIndepSet A` whose complement induces a cluster graph
 (`ClusterDeletion.IsClusterGraph`: every connected component complete), which is the complement
 of a complete multipartite graph. The class goes in well-formedness: planarity is the shared

@@ -31,11 +31,11 @@ Le and Nevries prove it NP-complete already on small subclasses (for instance
 `{2K₂, C₅}`-free co-planar graphs), which implies the general case. Membership in NP: the
 partition is a certificate checked over all triples of vertices.
 
-Polarity is `PolarityTriangleFree.IsPolar` of `PolarityTriangleFreeWanted`, reused here: it takes
+Polarity is `PolarityTriangleFree.IsPolar` of `PolarityTriangleFreeDefs`, reused here: it takes
 a set `A` and its complement `Aᶜ` (either may be empty). `A` induces (Mathlib's `G.induce A`) a
 complete multipartite graph, Mathlib's `SimpleGraph.IsCompleteMultipartite` (non-adjacency is
 transitive); `Aᶜ` induces a cluster graph (every connected component complete), the predicate
-`ClusterDeletion.IsClusterGraph` of `ClusterDeletionWanted`, which the merged monopolar
+`ClusterDeletion.IsClusterGraph` of `ClusterDeletionDefs`, which the merged monopolar
 statements also use for this part. The graph is given by an edge list on
 `Fin n` as in the other graph statements of this directory (`Cslib.Complexity.Karp.edgeGraph`).
 

@@ -25,7 +25,7 @@ The vertices are `0, ..., n - 1` and the arcs are given as a list of ordered pai
 self-loops and no repeated arcs. Acyclicity is part of the instance class, so it is stated in
 `WellFormed`: no vertex reaches itself along one or more arcs, that is, the transitive closure
 (Mathlib's `Relation.TransGen`) of the arc relation is irreflexive. A one-to-one
-`f : V → {1, ..., |V|}` is a bijection. As in `WantedExt.Complexity.NPComplete.BandwidthWanted`,
+`f : V → {1, ..., |V|}` is a bijection. As in `CSLibExt.Complexity.NPComplete.BandwidthDefs`,
 it is represented by a list `perm` that is a permutation of `0, ..., n - 1`: vertex `v` sits at
 position `perm.idxOf v`, and `f(v) = perm.idxOf v + 1`. The shift by one changes neither
 `f(u) < f(v)` nor `f(v) - f(u)`.

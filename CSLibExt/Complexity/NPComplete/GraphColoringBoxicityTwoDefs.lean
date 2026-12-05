@@ -33,11 +33,11 @@ rectangle representation; whenever a representation exists, one with integer cor
 `0, …, 2n` exists (intersections depend only on the order of the corner coordinates), so the
 certificate has polynomial size.
 
-The instance, the graph and the question are those of `GraphColoringWanted`, reused unchanged:
+The instance, the graph and the question are those of `GraphColoringDefs`, reused unchanged:
 vertex count, edge list on `Fin n` and number of colors `K`, with `GraphColoring.WellFormed`,
 `GraphColoring.Graph` and `GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable i.2.2`). The
 restriction adds `0 < K ≤ |V|` (the bound of Garey and Johnson's [GT4]) and the rectangle
-representation, which is `BoxicityTwo.BoxicityTwoFeasible` of `BoxicityTwoWanted` applied to the
+representation, which is `BoxicityTwo.BoxicityTwoFeasible` of `BoxicityTwoDefs` applied to the
 same vertex count and edge list (its graph is the same `Cslib.Complexity.Karp.edgeGraph`): closed
 axis-parallel rectangles `Set.Icc (lo v) (hi v)` of `ℝ × ℝ`, distinct vertices adjacent exactly when
 their rectangles intersect.

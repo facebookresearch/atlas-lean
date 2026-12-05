@@ -41,7 +41,7 @@ question is the question above. It is in NP: `E'` is a certificate.
 either orientation, so the sublist's length is `|E'|` and the edge list's length is `|E|`.
 `G' = (V, E')` is `edgeGraph n E'` on all `n` vertices, and "bipartite" is Mathlib's
 `SimpleGraph.IsBipartite` (2-colorable), as in
-`WantedExt.Complexity.NPComplete.ConnectedBipartiteSubgraphWanted`. The degree bound is
+`CSLibExt.Complexity.NPComplete.ConnectedBipartiteSubgraphDefs`. The degree bound is
 Mathlib's `SimpleGraph.degree` and "no triangles" is Mathlib's `SimpleGraph.CliqueFree 3`, both
 on the instance graph `edgeGraph n E`.
 

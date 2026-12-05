@@ -26,7 +26,7 @@ disjoint union of cliques?
 
 Churchley and Huang (abstract): "we prove that recognizing polarity or monopolarity remains
 NP-complete for triangle-free graphs". Monopolarity is the repository's existing definition
-`ThreeColorabilityMonopolar.IsMonopolar` (from the merged `ThreeColorabilityMonopolarWanted`):
+`ThreeColorabilityMonopolar.IsMonopolar` (from the merged `ThreeColorabilityMonopolarDefs`):
 some vertex set `A` is independent (Mathlib's `SimpleGraph.IsIndepSet`) and its complement
 induces a cluster graph (`ClusterDeletion.IsClusterGraph`: any two distinct vertices joined by a
 walk are adjacent, so every component is a clique). Triangle-freeness is Mathlib's

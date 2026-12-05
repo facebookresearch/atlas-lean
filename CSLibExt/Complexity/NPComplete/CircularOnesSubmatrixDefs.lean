@@ -23,9 +23,9 @@ such that the columns of `B` can be permuted so that in each row either all the 
 the `0`'s occur consecutively?
 
 This is the variant of [SR14] CONSECUTIVE ONES SUBMATRIX
-(`WantedExt.Complexity.NPComplete.ConsecutiveOnesSubmatrixWanted`) recorded in Garey and
+(`CSLibExt.Complexity.NPComplete.ConsecutiveOnesSubmatrixDefs`) recorded in Garey and
 Johnson's comment. As there, the instance format and its well-formedness are those of
-CONSECUTIVE BLOCK MINIMIZATION (`ConsecutiveBlockMinimizationWanted`): the number `n` of
+CONSECUTIVE BLOCK MINIMIZATION (`ConsecutiveBlockMinimizationDefs`): the number `n` of
 columns, the `m` rows (each a list of `n` entries, `true` for `1`), and `K`, with every row of
 length `n` and `K` positive; and choosing the `K` columns of `B` and then a permutation of them
 is choosing an injective map `f : Fin K → Fin n` (column `j` of the permuted `B` is column

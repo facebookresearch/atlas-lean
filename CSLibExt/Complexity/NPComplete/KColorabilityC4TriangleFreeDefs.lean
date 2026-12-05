@@ -29,7 +29,7 @@ every edge `uv`?
 
 This is GRAPH K-COLORABILITY (Garey and Johnson [GT4]), with `K` part of the instance,
 restricted to the class of `(C_4, triangle)`-free graphs (ISGCI class `gc_911`). It restricts
-CHROMATIC NUMBER OF H-FREE GRAPHS (`ChromaticNumberHFreeGraphsWanted`) for `H = C_4`, whose
+CHROMATIC NUMBER OF H-FREE GRAPHS (`ChromaticNumberHFreeGraphsDefs`) for `H = C_4`, whose
 instance type, graph, well-formedness and question are reused: a vertex count, an edge list on
 `Fin n` and a bound `K` (`GraphColoring.GraphColoringInstance`, `GraphColoring.Graph`), the
 well-formedness `ChromaticNumberHFreeGraphs.WellFormed (SimpleGraph.cycleGraph 4)` (a simple edge

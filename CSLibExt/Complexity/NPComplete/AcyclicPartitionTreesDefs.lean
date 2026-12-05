@@ -25,7 +25,7 @@ partition of `V` into disjoint sets `V₁, ..., Vₘ` such that the quotient dig
 blocks is acyclic, the sum of the weights of the vertices in each `Vᵢ` does not exceed `B`, and
 the sum of the costs of all arcs having their endpoints in different sets does not exceed `K`?
 
-This is ACYCLIC PARTITION (`WantedExt.Complexity.NPComplete.AcyclicPartitionWanted`, Garey and
+This is ACYCLIC PARTITION (`CSLibExt.Complexity.NPComplete.AcyclicPartitionDefs`, Garey and
 Johnson [ND15]) restricted to trees, as recorded in the [ND15] comment: "If G is a tree the
 general problem is NP-complete in the ordinary sense, but can be solved in pseudo-polynomial
 time [Lukes, 1974]." Garey and Johnson give no reference for this NP-completeness result; their

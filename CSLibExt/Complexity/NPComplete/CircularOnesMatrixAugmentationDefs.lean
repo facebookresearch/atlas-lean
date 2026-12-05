@@ -26,7 +26,7 @@ there a matrix `A'`, obtained from `A` by changing `K` or fewer `0` entries to `
 row either all the `1`'s or all the `0`'s occur consecutively?
 
 This is the variant of [SR16] CONSECUTIVE ONES MATRIX AUGMENTATION
-(`WantedExt.Complexity.NPComplete.ConsecutiveOnesMatrixAugmentationWanted`) recorded in Garey
+(`CSLibExt.Complexity.NPComplete.ConsecutiveOnesMatrixAugmentationDefs`) recorded in Garey
 and Johnson's comment; the circular ones property is the one Garey and Johnson define in
 [SR14]. The instance, its well-formedness, the entries `entry i r c` of `A` and the matrix `A'`
 (a function `B : Fin m → Fin n → Bool` that is `1` wherever `A` is `1`, with at most `K`
@@ -34,7 +34,7 @@ changed entries) are those of the parent. A permutation of the columns is
 `σ : Equiv.Perm (Fin n)`: column `j` of the permuted matrix is column `σ j` of `B`. The entries
 equal to `b` of a row occur consecutively when every position between two positions holding
 `b` also holds `b` (`CircularOnesSubmatrix.EntriesConsecutive` of
-`WantedExt.Complexity.NPComplete.CircularOnesSubmatrixWanted`, applied to the row
+`CSLibExt.Complexity.NPComplete.CircularOnesSubmatrixDefs`, applied to the row
 `List.ofFn (B r)`); the question asks this for each row with `b = 1` or with `b = 0`.
 
 Encoding: the instance is decoded from a bitstring with the repository's

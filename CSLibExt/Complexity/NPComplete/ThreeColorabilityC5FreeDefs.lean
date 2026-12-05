@@ -28,7 +28,7 @@ every edge `uv`?
 
 This is GRAPH K-COLORABILITY (Garey and Johnson [GT4]) with `K = 3`, restricted to the class of
 `C_5`-free graphs (ISGCI class `gc_359`). It is the case `H = C_5`, `K = 3` of CHROMATIC NUMBER
-OF H-FREE GRAPHS (`ChromaticNumberHFreeGraphsWanted`), whose instance type, graph,
+OF H-FREE GRAPHS (`ChromaticNumberHFreeGraphsDefs`), whose instance type, graph,
 well-formedness and question are reused: a vertex count, an edge list on `Fin n` and a bound
 `K` (`GraphColoring.GraphColoringInstance`, `GraphColoring.Graph`), the well-formedness
 `ChromaticNumberHFreeGraphs.WellFormed (SimpleGraph.cycleGraph 5)` (a simple edge list,
