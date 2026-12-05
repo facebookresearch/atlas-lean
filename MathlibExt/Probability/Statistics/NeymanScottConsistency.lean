@@ -51,6 +51,56 @@ theorem conditionalVariance_eq_of_sq_sub_eq {n : ℕ} (hn : 0 < n) (y : Fin n �
     nsmul_eq_mul]
   field_simp
 
+private theorem hasLaw_of_map_eq_gaussianReal {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {X : Ω → ℝ} {a : ℝ} {v : ℝ≥0} (hv : 0 < v)
+    (hlaw : μ.map X = gaussianReal a v) : HasLaw X (gaussianReal a v) μ := by
+  refine ⟨?_, hlaw⟩
+  -- For a non-a.e.-measurable function, `Measure.map` would be a Dirac mass.
+  by_contra hmeas
+  have hmap := Measure.map_of_not_aemeasurable_of_ne_zero hmeas (IsProbabilityMeasure.ne_zero μ)
+  rw [hlaw] at hmap
+  have hvar := congrArg (fun ν : Measure ℝ => Var[id; ν]) hmap
+  rw [variance_id_gaussianReal, variance_dirac] at hvar
+  exact hv.ne' (NNReal.coe_eq_zero.mp hvar)
+
+private theorem hasLaw_sub_of_same_gaussianReal {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {X Y : Ω → ℝ} {a : ℝ} {v : ℝ≥0} (hind : IndepFun X Y μ)
+    (hX : HasLaw X (gaussianReal a v) μ) (hY : HasLaw Y (gaussianReal a v) μ) :
+    HasLaw (X - Y) (gaussianReal 0 (v + v)) μ := by
+  have hneg : IndepFun X (-Y) μ := hind.comp measurable_id measurable_neg
+  refine ⟨hX.aemeasurable.sub hY.aemeasurable, ?_⟩
+  rw [sub_eq_add_neg, gaussianReal_add_gaussianReal_of_indepFun hneg hX (gaussianReal_neg hY),
+    add_neg_cancel]
+
+private theorem integrable_sq_and_integral_eq_of_hasLaw {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} {D : Ω → ℝ} {v : ℝ≥0} (hD : HasLaw D (gaussianReal 0 v) μ) :
+    Integrable (fun ω => D ω ^ 2) μ ∧ (∫ ω, D ω ^ 2 ∂μ) = (v : ℝ) := by
+  have hmem : MemLp D 2 μ := hD.memLp (memLp_id_gaussianReal 2)
+  have hmean : μ[D] = 0 := hD.integral_eq.trans integral_id_gaussianReal
+  refine ⟨hmem.integrable_sq, ?_⟩
+  simpa only [variance_eq_integral hD.aemeasurable, hmean, sub_zero]
+    using hD.variance_eq.trans variance_id_gaussianReal
+
+/-- The difference-based variance estimate is unbiased for a nonempty sample of Gaussian pairs
+with common positive variance and an arbitrary mean per pair. Only independence within each pair
+is needed. -/
+theorem integral_conditionalVariance {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] {n : ℕ} (hn : 0 < n) (α : Fin n → ℝ) (σsq : ℝ≥0) (hσ : 0 < σsq)
+    (y : Fin n → Fin 2 → Ω → ℝ) (hind : ∀ i, IndepFun (y i 0) (y i 1) μ)
+    (hlaw : ∀ i t, μ.map (y i t) = gaussianReal (α i) σsq) :
+    ∫ ω, conditionalVariance (fun i t => y i t ω) ∂μ = (σsq : ℝ) := by
+  have hsq (i : Fin n) : Integrable (fun ω => (y i 0 ω - y i 1 ω) ^ 2) μ ∧
+      (∫ ω, (y i 0 ω - y i 1 ω) ^ 2 ∂μ) = (σsq : ℝ) + σsq := by
+    simpa only [NNReal.coe_add, Pi.sub_apply] using integrable_sq_and_integral_eq_of_hasLaw
+      (hasLaw_sub_of_same_gaussianReal (hind i) (hasLaw_of_map_eq_gaussianReal hσ (hlaw i 0))
+        (hasLaw_of_map_eq_gaussianReal hσ (hlaw i 1)))
+  have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
+  simp only [conditionalVariance]
+  rw [integral_div, integral_finsetSum _ (fun i _ => (hsq i).1)]
+  simp only [fun i => (hsq i).2, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  field_simp
+  ring
+
 /-- **Consistency of the conditional estimate.** Let `μ` be a probability
 measure and `y i t`, `i ∈ ℕ`, `t ∈ {0, 1}`, independent real random variables with `y i t`
 Gaussian of mean `α_i` (arbitrary reals) and variance `σ² > 0`. Then the difference-based estimate
@@ -64,24 +114,12 @@ theorem conditionalVariance_consistent {Ω : Type*} [MeasurableSpace Ω]
     (hlaw : ∀ i t, μ.map (y i t) = gaussianReal (α i) σsq) :
     ∀ᵐ ω ∂μ, Tendsto (fun n : ℕ => conditionalVariance (fun (i : Fin n) t => y i t ω)) atTop
       (𝓝 (σsq : ℝ)) := by
-  -- For a non-a.e.-measurable function, `Measure.map` would be a Dirac mass.
-  have hy (i : ℕ) (t : Fin 2) : HasLaw (y i t) (gaussianReal (α i) σsq) μ := by
-    refine ⟨?_, hlaw i t⟩
-    by_contra hmeas
-    have hmap := Measure.map_of_not_aemeasurable_of_ne_zero hmeas (IsProbabilityMeasure.ne_zero μ)
-    rw [hlaw i t] at hmap
-    have hv := congrArg (fun ν : Measure ℝ => Var[id; ν]) hmap
-    rw [variance_id_gaussianReal, variance_dirac] at hv
-    exact hσ.ne' (NNReal.coe_eq_zero.mp hv)
+  have hy (i : ℕ) (t : Fin 2) : HasLaw (y i t) (gaussianReal (α i) σsq) μ :=
+    hasLaw_of_map_eq_gaussianReal hσ (hlaw i t)
   let D (i : ℕ) (ω : Ω) := y i 0 ω - y i 1 ω
-  have hD (i : ℕ) : HasLaw (D i) (gaussianReal 0 (σsq + σsq)) μ := by
-    have hi : IndepFun (y i 0) (y i 1) μ :=
-      hind.indepFun (i := (i, 0)) (j := (i, 1)) (by simp)
-    have hneg : IndepFun (y i 0) (-y i 1) μ := hi.comp measurable_id measurable_neg
-    refine ⟨(hy i 0).aemeasurable.sub (hy i 1).aemeasurable, ?_⟩
-    change μ.map (y i 0 - y i 1) = _
-    rw [sub_eq_add_neg, gaussianReal_add_gaussianReal_of_indepFun hneg (hy i 0)
-      (gaussianReal_neg (hy i 1)), add_neg_cancel]
+  have hD (i : ℕ) : HasLaw (D i) (gaussianReal 0 (σsq + σsq)) μ :=
+    hasLaw_sub_of_same_gaussianReal (hind.indepFun (i := (i, 0)) (j := (i, 1)) (by simp))
+      (hy i 0) (hy i 1)
   let X (i : ℕ) (ω : Ω) := D i ω ^ 2 / 2
   have hindX : Pairwise (fun i j => IndepFun (X i) (X j) μ) := by
     intro i j hij
@@ -92,15 +130,11 @@ theorem conditionalVariance_consistent {Ω : Type*} [MeasurableSpace Ω]
     exact hp.comp hg hg
   have hident (i : ℕ) : IdentDistrib (X i) (X 0) μ μ :=
     ((hD i).identDistrib (hD 0)).comp (show Measurable (fun x : ℝ => x ^ 2 / 2) by fun_prop)
-  have hmem : MemLp (D 0) 2 μ := (hD 0).memLp (memLp_id_gaussianReal 2)
-  have hint : Integrable (X 0) μ := hmem.integrable_sq.div_const 2
-  have hmeanD : μ[D 0] = 0 := (hD 0).integral_eq.trans integral_id_gaussianReal
-  have hsq : (∫ ω, D 0 ω ^ 2 ∂μ) = (σsq : ℝ) + σsq := by
-    simpa only [variance_eq_integral (hD 0).aemeasurable, hmeanD, sub_zero, NNReal.coe_add]
-      using (hD 0).variance_eq.trans variance_id_gaussianReal
+  have hsq := integrable_sq_and_integral_eq_of_hasLaw (hD 0)
+  have hint : Integrable (X 0) μ := hsq.1.div_const 2
   have hmean : μ[X 0] = (σsq : ℝ) := by
     change (∫ ω, D 0 ω ^ 2 / 2 ∂μ) = _
-    rw [integral_div, hsq]
+    rw [integral_div, hsq.2, NNReal.coe_add]
     ring
   have hlimit := strong_law_ae_real X hint hindX hident
   rw [hmean] at hlimit

@@ -1,8 +1,6 @@
 # Temperature of a gray atmosphere in the Eddington approximation
 
-In a plane-parallel gray atmosphere in local thermodynamic and radiative equilibrium, the Eddington closure and the two-stream surface condition $J(0)=2H(0)$ give $T^4 = \tfrac34 T_{\mathrm{eff}}^4(\tau + \tfrac23)$, so the temperature equals the effective temperature at optical depth $2/3$.
-
-Let $\tau \ge 0$ be the gray optical depth measured inward from the surface, and let $J, H, K : [0, \infty) \to \mathbb R$ (the mean intensity and its first and second angular moments) be continuously differentiable and $S : [0, \infty) \to \mathbb R$ (the source function) continuous. Suppose they satisfy the moment equations of the gray transfer equation $\mu\, dI/d\tau = I - S$,
+Let $\tau \ge 0$ be the gray optical depth measured inward from the surface, and let $J, H, K : [0, \infty) \to \mathbb R$ (the mean intensity and its first and second angular moments) be continuously differentiable and $S : [0, \infty) \to \mathbb R$ (the source function) continuous. Suppose they satisfy the moment equations
 
 $$\frac{dH}{d\tau} = J - S, \qquad \frac{dK}{d\tau} = H,$$
 
@@ -10,19 +8,17 @@ together with radiative equilibrium $J = S$, the Eddington closure $K = J/3$ on 
 
 $$J(\tau) = 3H_0\Big(\tau + \frac23\Big) \qquad (\tau \ge 0).$$
 
-If moreover the atmosphere is in local thermodynamic equilibrium, $S = \sigma T^4/\pi$ with $T > 0$, and $T_{\mathrm{eff}} > 0$ is defined by the flux $4\pi H_0 = \sigma T_{\mathrm{eff}}^4$, then
+If moreover the atmosphere is in local thermodynamic equilibrium, $S = \sigma T^4/\pi$ with $\sigma > 0$ the Stefan–Boltzmann constant and $T > 0$, and $T_{\mathrm{eff}} > 0$ is defined by the flux $4\pi H_0 = \sigma T_{\mathrm{eff}}^4$, then
 
 $$T(\tau)^4 = \frac34\, T_{\mathrm{eff}}^4\Big(\tau + \frac23\Big),$$
 
 so $T(2/3) = T_{\mathrm{eff}}$ and the surface temperature is $T(0) = 2^{-1/4}\, T_{\mathrm{eff}}$.
 
-## Depends on
+## Remarks
 
-None.
+In a plane-parallel gray atmosphere in local thermodynamic and radiative equilibrium, the Eddington closure and the two-stream surface condition $J(0)=2H(0)$ give $T^4 = \tfrac34 T_{\mathrm{eff}}^4(\tau + \tfrac23)$, so the temperature equals the effective temperature at optical depth $2/3$.
 
-## Proof depends on
-
-None.
+The two displayed equations are the moment equations of the gray transfer equation $\mu\, dI/d\tau = I - S$.
 
 ## Expansion
 

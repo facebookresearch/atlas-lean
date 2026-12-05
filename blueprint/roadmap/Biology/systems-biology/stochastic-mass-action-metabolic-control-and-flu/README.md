@@ -3,6 +3,8 @@
 - [Stochastic mass-action propensity](propensity.md)
 - [State after one reaction firing](fire.md)
 - [State before one reaction firing](unfire.md)
+- [Propensity nonneg](propensity-nonneg.md)
+- [Propensity eq zero of not le](propensity-eq-zero-of-not-le.md)
 - [Product-form Poisson weight of a state](poisson-weight.md)
 - [Generator of the mass-action chain on a finite state class](class-generator.md)
 - [Global balance of the product-form Poisson weights](poisson-weight-mul-sum-propensity.md)
