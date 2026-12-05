@@ -6,3 +6,5 @@ Tsitsiklis's asynchronous stochastic-approximation iteration with the boundednes
 - [Asynchronous stochastic approximation: convergence by box shrinking](asynchronous-stochastic-approximation-convergence-by-box-shr.md)
 - [Tabular Q-learning and TD(0) converge](tabular-q-learning-and-td-converge.md)
 - [Single-cue error-correction learning and zero-discount TD(0)](td0-with-zero-discount-is-error-correction-learning.md)
+- [Return-based off-policy learning](return-based-off-policy-learning/README.md)
+- [Two forms of the state–action transition operator of a stochastic policy](state-action-kernel-mul-vec-apply.md)

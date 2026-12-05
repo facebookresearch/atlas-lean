@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/SPerfectZeroMulSucc.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d2fd35832b5403965bf7762b9a17dd47a9e8fb8faca69f35da071df17ddddbce", "rationale": "Move and prove `isSPerfect_zero_mul_succ` from WantedExt/NumberTheory/SignedBinarySumWanted.lean, preserving the original statement and docstring. Also: Prove infinitude with the two-factor seed for each positive weight and the existing lifting lemma. Also: State the positive-weight hypothesis in the overview and use the injective-family infinitude lemma."}
+  ]
+}

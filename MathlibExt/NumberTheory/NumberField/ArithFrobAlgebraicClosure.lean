@@ -37,7 +37,7 @@ local notation "ℤ̄" => integralClosure ℤ (AlgebraicClosure ℚ)
 there is `σ ∈ Gal(ℚ̄/ℚ)` with `σ x ≡ x ^ p mod Q` for all `x ∈ ℤ̄`: an arithmetic Frobenius
 element at `Q`.
 
-Source: recomputed. The Frobenius `x ↦ x ^ p` is an automorphism of `ℤ̄ ⧸ Q` over `𝔽_p`, since
+The Frobenius `x ↦ x ^ p` is an automorphism of `ℤ̄ ⧸ Q` over `𝔽_p`, since
 `ℚ̄` has `p`-th roots, and the stabilizer of `Q` in the profinite group `Gal(ℚ̄/ℚ)` surjects
 onto the automorphisms of `ℤ̄ ⧸ Q` over `𝔽_p`. -/
 theorem exists_isArithFrobAt {p : ℕ} (hp : p.Prime) (Q : Ideal ℤ̄) [Q.IsPrime]

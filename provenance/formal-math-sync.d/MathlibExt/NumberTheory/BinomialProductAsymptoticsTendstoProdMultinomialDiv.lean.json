@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/BinomialProductAsymptoticsTendstoProdMultinomialDiv.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "a17417719587ebff173f46ef25d599491c3e75731160a20b1fa58a8993f5d65c", "rationale": "Holds the proved multinomial-product and factorial-product limits, moved from WantedExt/NumberTheory/BinomialProductAsymptoticsWanted.lean with their names, statements and docstrings preserved. Their proofs and the re-export are specific to ATLAS. Also: Correct the citation for the factorial-product limit to equation (2), p. 1, and identify the formula for its limiting constant as Theorem 1, equation (3), p. 2. Also: Expose the logarithmic Stirling remainder and its existing factorial identity and Robbins bounds, and prove the strict finite difference estimate."}
+  ]
+}

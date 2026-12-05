@@ -18,7 +18,6 @@ inequality and Parseval's formula.
 - [Inhomogeneous minimum of a positive definite matrix](inhomogeneous-minimum.md)
 - [Inhomogeneous minimum and the first minimum of the inverse matrix](inhomogeneous-minimum-and-first-minimum-of-the-inverse.md)
 - [Mean square distance to the integer lattice](mean-square-distance-to-the-integer-lattice.md)
-- [The periodized Gaussian of a positive definite matrix](periodized-gaussian.md)
 - [Monotonicity and mean logarithm of the periodized Gaussian](periodized-gaussian-monotonicity-and-mean-logarithm.md)
 - [Bound for the mean logarithm of the periodized Gaussian](mean-logarithm-of-the-periodized-gaussian.md)
 - [First minimum of the imaginary part on Siegel's fundamental domain](first-minimum-on-siegel-s-fundamental-domain.md)
@@ -37,7 +36,7 @@ get dependency links once the pages of these declarations are written.
 ## Sources
 
 - P. Autissier, *Un lemme matriciel effectif*, Math. Z. 273 (2013), 355–361,
-  <https://doi.org/10.1007/s00209-012-1008-x> (the published version was not read); read in the
+  [Un lemme matriciel effectif](https://doi.org/10.1007/s00209-012-1008-x) (the published version was not read); read in the
   version arXiv:1104.5644 (version 1), <https://arxiv.org/abs/1104.5644v1>, pp. 1–6.
 - É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*, Comment. Math.
   Helv. 89 (2014), 343–403, <https://doi.org/10.4171/CMH/322> (the published version was not

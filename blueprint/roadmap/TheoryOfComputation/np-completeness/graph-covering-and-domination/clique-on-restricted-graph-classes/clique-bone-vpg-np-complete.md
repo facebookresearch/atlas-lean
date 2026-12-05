@@ -2,6 +2,22 @@
 
 The CLIQUE on B₁-VPG graphs decision problem belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [CLIQUE on `B₁-VPG` graphs belongs to NP](clique-bone-vpg-mem-np.md), and [SAT reduces to CLIQUE on `B₁-VPG` graphs](sat-dec-poly-many-one-red-clique-bone-vp.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [CLIQUE on B₁-VPG graphs as a decision problem](clique-bone-vpgdec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [CLIQUE on `B₁-VPG` graphs belongs to NP](clique-bone-vpg-mem-np.md)
+- [SAT reduces to CLIQUE on `B₁-VPG` graphs](sat-dec-poly-many-one-red-clique-bone-vp.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - M. Middendorf and F. Pfeiffer, "The max clique problem in classes of string-graphs", Discrete Mathematics 108 (1992), 365-372, doi:10.1016/0012-365X(92)90688-C.
