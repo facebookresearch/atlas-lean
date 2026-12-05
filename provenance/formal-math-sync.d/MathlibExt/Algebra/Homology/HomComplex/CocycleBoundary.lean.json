@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/HomComplex/CocycleBoundary.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "bd88c219ed7dcf7b5a7ebd5e2059df9debbf5a72aa916021ca0c06d5be2bc2ca",
+      "rationale": "Use native ShiftedHom.map, comp and map_comp for one general mapped cocycle-boundary law, then specialize it to the homotopy quotient. Retain degree q+1, shift-add order 1,q, and the sign of the degree-one triangle map. Place the triangle-independent isomorphism transport law at ShiftedHom.comp_iso_transport and give each boundary/shifted-morphism interface its complete mathematical statement. Remove the four backward elaboration directives using explicit native cocycle projections and single-component identities, retaining every mathematical statement, map, sign and independent world.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "aef8f9a7655773e249fece7fa1a81d99963fce301dfa4b4acdd79674db9b6a09"
+    }
+  ]
+}
