@@ -501,7 +501,7 @@ $R$ is monotone in $Y$, so substitutes holds. IRC: the only nontrivial instance 
 
 **Stability with contracts (Hatfield and Milgrom).** An allocation $Y \subseteq X$ is stable if each doctor and each hospital would choose exactly its part of $Y$ from $Y$, and no hospital $h$ and set $Z \ne C_h(Y)$ satisfy $Z = C_h(Y \cup Z)$ with every contract of $Z$ chosen by its doctor from $Y \cup Z$. Blocking is by a hospital and a bundle of contracts, not only by a pair.
 
-**The operator.** For a pair of menus, $F(X_D, X_H) = (X \setminus R_H(X_H),\; X \setminus R_D(X_D))$. Order pairs by $\subseteq$ on doctor menus and $\supseteq$ on hospital menus. Under substitutes $F$ is monotone, so by Tarski's theorem its fixed points form a complete lattice; on a finite $X$ the extreme fixed points are reached by iterating from the extremes. The doctor-offering cumulative-offer process computes one extreme.
+**Two update orders.** Write $U(B)=X\setminus R_H(B)$ and $V(A)=X\setminus R_D(A)$ for the new doctor and hospital menus. The library’s simultaneous operator is $F(A,B)=(U(B),V(A))$. Hatfield and Milgrom (2005), §II.A, equations (8)–(9), use the new doctor menu immediately: $(U(B),V(U(B)))$. The rounds can differ, but both rules have the same fixed-point equations $A=U(B)$ and $B=V(A)$. Order pairs by inclusion of doctor menus and reverse inclusion of hospital menus. With hospital substitutes, the two iterations from $(X,\varnothing)$ reach the same doctor-optimal endpoint, and from $(\varnothing,X)$ the same hospital-optimal endpoint. The $2|X|$ bound for the simultaneous operator counts paired menu updates, not individual offers.
 
 **Guarantees, with their assumptions.**
 
