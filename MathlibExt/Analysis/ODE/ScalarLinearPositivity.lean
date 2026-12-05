@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-import MathlibExt.Analysis.ODE.BarrierDissipation
 import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.ODE.Gronwall
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Tactic.Linarith
@@ -51,13 +51,12 @@ conclusion from one-sided derivatives, for a coefficient continuous on all of `[
 result contains the other.
 
 For the second criterion, a zero of the function at `t > 0` is a local minimum, where the
-derivative vanishes by Fermat's theorem `IsLocalMin.hasDerivAt_eq_zero`. For the third,
-`e^{k t} u(t)` is nondecreasing on `[0, ∞)`, by
-`MathlibExt.Analysis.ODE.BarrierDissipation.le_sub_of_deriv_le`.
-`MathlibExt.Analysis.ODE.LocalExponentialStability.mul_exp_le_of_hasDerivAt` gives the bound
-`u(t) ≥ u(0) e^{k t}` under `u' ≥ k u` where `u > 0`, but asks for two-sided derivatives, including
-at `0`; the third criterion takes derivatives within `[0, ∞)`, as for a solution of an ODE on
-`[0, ∞)`.
+derivative vanishes by Fermat's theorem `IsLocalMin.hasDerivAt_eq_zero`. The third is a corollary
+of Mathlib's Grönwall inequality `le_gronwallBound_of_liminf_deriv_right_le`, applied to `-u`, which
+gives `u(t) ≥ u(0) e^{-k t}`.
+`MathlibExt.Analysis.ODE.LocalExponentialStability.mul_exp_le_of_hasDerivAt` gives such a bound too,
+under `u' ≥ k u` where `u > 0`, but asks for two-sided derivatives, including at `0`; the third
+criterion takes derivatives within `[0, ∞)`, as for a solution of an ODE on `[0, ∞)`.
 -/
 
 @[expose] public section
@@ -128,25 +127,17 @@ theorem pos_of_nonneg_of_hasDerivAt {x : ℝ → ℝ} {d t : ℝ} (hx : ∀ τ, 
 with `u` having derivative `u' t` within `[0, ∞)` at every `t ≥ 0`. If `u' t ≥ -k u t` for every
 `t ≥ 0` and `u 0 > 0`, then `u t > 0` for every `t ≥ 0`.
 
-Source: derived here: `e^{k t} u(t)` is nondecreasing on `[0, ∞)`. -/
+Source: derived here from Mathlib's Grönwall inequality `le_gronwallBound_of_liminf_deriv_right_le`,
+applied to `-u`, which gives `u(t) ≥ u(0) e^{-k t}`. -/
 theorem pos_of_neg_mul_le_hasDerivWithinAt {u u' : ℝ → ℝ} {k : ℝ}
     (hu : ∀ t, 0 ≤ t → HasDerivWithinAt u (u' t) (Ici 0) t)
     (hk : ∀ t, 0 ≤ t → -(k * u t) ≤ u' t) (h0 : 0 < u 0) {t : ℝ} (ht : 0 ≤ t) : 0 < u t := by
-  have hw : ∀ s, 0 ≤ s → HasDerivWithinAt (fun s => -(Real.exp (k * s) * u s))
-      (-(Real.exp (k * s) * (k * u s + u' s))) (Ici 0) s := fun s hs => by
-    have h1 : HasDerivAt (fun s => Real.exp (k * s)) (Real.exp (k * s) * k) s := by
-      simpa using ((hasDerivAt_id s).const_mul k).exp
-    have := (h1.hasDerivWithinAt.mul (hu s hs)).neg
-    convert this using 1
-    ring
-  have hmono := MathlibExt.Analysis.ODE.BarrierDissipation.le_sub_of_deriv_le (c := 0) le_rfl ht hw
-    fun τ hτ => by
-      have := mul_nonneg (Real.exp_pos (k * τ)).le (show 0 ≤ k * u τ + u' τ by linarith [hk τ hτ.1])
-      linarith
-  have he := Real.exp_pos (k * t)
-  simp only [mul_zero, Real.exp_zero, one_mul, zero_mul, sub_zero] at hmono
-  by_contra hcon
-  push Not at hcon
-  nlinarith
+  have hb := le_gronwallBound_of_liminf_deriv_right_le (f := fun s => -u s) (f' := fun s => -u' s)
+    (δ := -u 0) (K := -k) (ε := 0)
+    (fun s hs => ((hu s hs.1).continuousWithinAt.mono Icc_subset_Ici_self).neg)
+    (fun s hs _ hr => ((hu s hs.1).neg.mono (Ici_subset_Ici.2 hs.1)).liminf_right_slope_le hr)
+    le_rfl (fun s hs => by nlinarith [hk s hs.1]) t ⟨ht, le_rfl⟩
+  rw [gronwallBound_ε0, sub_zero] at hb
+  nlinarith [mul_pos h0 (Real.exp_pos (-k * t))]
 
 end MathlibExt.Analysis.ODE.ScalarLinearPositivity
