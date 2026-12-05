@@ -24,8 +24,7 @@ Then, for every $K \ge 0$ and whichever population each substitution occurs in,
 $$\mathbb E\, I_K = \frac{p\,K(K - 1)}{2}, \qquad \mathbb E\, W_K = P(I_K = 0) = (1 - p)^{K(K - 1)/2},$$
 
 with $0^0 = 1$. So the probability that the two populations are reproductively isolated after $K$
-substitutions is $S_K = 1 - (1 - p)^{K(K - 1)/2}$, and the expected hybrid fitness is at most the parental
-fitness $1$, with equality exactly when $p = 0$ or $K \le 1$.
+substitutions is $S_K = 1 - (1 - p)^{K(K - 1)/2}$.
 
 ## Depends on
 
@@ -37,28 +36,34 @@ fitness $1$, with equality exactly when $p = 0$ or $K \le 1$.
 
 ## Proof sketch
 
+This argument is the page's own; Orr obtains (6) as the mean of a state-dependent Poisson process.
 $I_K$ is the sum of the indicators of the $K(K - 1)/2$ events $\{B_{jk} = 1\}$, each of probability $p$, so
 its expectation is $pK(K - 1)/2$, Orr's (6). The event $\{I_K = 0\}$ is the intersection of the events
 $\{B_{jk} = 0\}$, $1 \le j < k \le K$, each of probability $1 - p$, so by independence its probability is
-$(1 - p)^{K(K - 1)/2}$, Orr's (4); this is $\mathbb E\, W_K$, as $W_K$ is the indicator of that event. Since
-$0 \le 1 - p \le 1$, it is at most $1$, and it equals $1$ exactly when $p = 0$ or the exponent $K(K - 1)/2$ is
-$0$, that is $K \le 1$.
+$(1 - p)^{K(K - 1)/2}$, Orr's (4); this is $\mathbb E\, W_K$, as $W_K$ is the indicator of that event.
 
 ## Remarks
 
-Each pair of diverged loci $j < k$ carries exactly one possible incompatibility, whichever populations
-substitutions $j$ and $k$ occurred in, so the count of $K(K - 1)/2$ possible incompatibilities, and with it
-$\mathbb E\, I_K$ and $S_K$, depend neither on the proportion of substitutions in each population nor on their
-order, as Orr notes for (4) and (5) (p. 1808). Orr's (4) multiplies the probabilities $1 - p$ of the pairs,
-which uses their independence; he states that assumption for sets of loci on p. 1810, and the statement above
-assumes it for pairs. The first substitution cannot be incompatible with anything (Orr, p. 1806), which is the
-case $K \le 1$ above.
+The $K$th substitution can be incompatible with $K - 1$ loci of the other population, and the first cannot
+cause any incompatibility (Orr, pp. 1806 and 1808), so $K$ substitutions allow $K(K - 1)/2$ possible
+incompatibilities; Orr notes that (4) and (5) depend neither on the proportion of substitutions that occur in
+each population nor on their order (p. 1808). Orr assumes that the probability that any set of loci is
+incompatible is independent of whether other such sets are incompatible (p. 1810), and his (4) multiplies the
+probabilities $1 - p$ over the pairs.
 
 For small $p$ and large $K$, Orr approximates $S_K \approx 1 - e^{-K^2p/2}$, (5), and
 $\mathbb E\, I_K \approx K^2p/2$, (6), and he concludes that, if $K$ grows roughly linearly in time, $S_K$
 rises with the square of the time since divergence while it is small (p. 1808). These approximations are
 not part of the statement above.
 
+## Expansion
+
+Derived here; no cited source states the following.
+
+- The expected hybrid fitness $(1 - p)^{K(K - 1)/2}$ is at most the parental fitness $1$, since
+  $0 \le 1 - p \le 1$, with equality exactly when $p = 0$ or the exponent $K(K - 1)/2$ is $0$, that is
+  $K \le 1$.
+
 ## Sources
 
-- H. A. Orr, "The population genetics of speciation: the evolution of hybrid incompatibilities", *Genetics* 139 (1995), 1805–1813, <https://doi.org/10.1093/genetics/139.4.1805>: p. 1806, "The basic model" and Figure 1 (incompatibilities between pairs of genes, no second substitution at a locus, no sterility or inviability on a pure-species background, possible incompatibilities only between the derived allele of a later substitution and the allele that the other population carries at an earlier diverged locus, and models that ignore dominance); p. 1808, "Single-incompatibility speciation", (4) and (6); p. 1810, independence of the incompatibilities of distinct sets of loci. Read in the scanned published version at Europe PMC (PMC1206504).
+- H. A. Orr, "The population genetics of speciation: the evolution of hybrid incompatibilities", *Genetics* 139 (1995), 1805–1813, <https://doi.org/10.1093/genetics/139.4.1805>: p. 1806, "The basic model" and Figure 1 (incompatibilities between pairs of genes, no second substitution at a locus, no sterility or inviability on a pure-species background, possible incompatibilities only between the derived allele of a later substitution and the allele that the other population carries at an earlier diverged locus, and models that ignore dominance); p. 1808, "Single-incompatibility speciation", (4)–(6), and the independence of (4) and (5) from the proportion and order of substitutions in the two populations; p. 1810, independence of the incompatibilities of distinct sets of loci. Read in the scanned published version at Europe PMC (PMC1206504).
