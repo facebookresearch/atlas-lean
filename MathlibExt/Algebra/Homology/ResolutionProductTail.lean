@@ -42,7 +42,8 @@ namespace HomologicalComplex
 /-- Relation reflection for this same native opposite embedding is the
 native opposite transport of the existing integer-embedding structure. -/
 instance resolutionTailEmbedding_opIsRelIff (p : ℤ) :
-    (ComplexShape.embeddingUpIntGE p).op.IsRelIff := by
+    (show ((ComplexShape.up ℕ).symm).Embedding (ComplexShape.down ℤ) from
+      (ComplexShape.embeddingUpIntGE p).op).IsRelIff := by
   letI : (ComplexShape.embeddingUpIntGE p).IsRelIff :=
     ComplexShape.instIsRelIffNatIntEmbeddingUpIntGE p
   exact ComplexShape.Embedding.instIsRelIffOp (e := ComplexShape.embeddingUpIntGE p)
@@ -51,7 +52,8 @@ instance resolutionTailEmbedding_opIsRelIff (p : ℤ) :
 native upper-truncation structure. The explicit native transport avoids
 inferring the source embedding through the opposite-shape expression. -/
 instance resolutionTailEmbedding_opIsTruncLE (p : ℤ) :
-    (ComplexShape.embeddingUpIntGE p).op.IsTruncLE := by
+    (show ((ComplexShape.up ℕ).symm).Embedding (ComplexShape.down ℤ) from
+      (ComplexShape.embeddingUpIntGE p).op).IsTruncLE := by
   letI : (ComplexShape.embeddingUpIntGE p).IsTruncGE :=
     ComplexShape.instIsTruncGENatIntEmbeddingUpIntGE p
   exact ComplexShape.Embedding.instIsTruncLEOpOfIsTruncGE
@@ -107,7 +109,7 @@ def resolutionStupidTruncCut {C : Type u} [Category.{v} C] [Abelian C]
           (K.stupidTrunc (ComplexShape.embeddingUpIntGE a).op).d p p') ≫ _ :=
             (Category.assoc _ _ _).symm
       _ = (K.d p p' ≫ (K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).f p') ≫ _ := by
-            rw [← (K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).comm]
+            rw [(K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).comm]
       _ = K.d p p' ≫
           ((K.πStupidTrunc (ComplexShape.embeddingUpIntGE a).op).f p' ≫ _) :=
             Category.assoc _ _ _
@@ -377,9 +379,13 @@ theorem dualResolutionTailMap_inclusion
       total.map (K.resolutionTailMap a b hab) (ComplexShape.down ℤ) =
       total.map (K.resolutionTailProjection b) (ComplexShape.down ℤ) := by
     rw [← total.map_comp, resolutionTailProjection_map]
-  simpa only [dualResolutionTailMap, dualResolutionTailInclusion,
-    CategoryTheory.op_comp, Functor.map_comp] using
-    congrArg (fun f => (HomologicalComplex.unopFunctor D (ComplexShape.down ℤ)).map f.op) h
+  change (HomologicalComplex.unopFunctor D (ComplexShape.down ℤ)).map
+      (total.map (K.resolutionTailMap a b hab) (ComplexShape.down ℤ)).op ≫
+    (HomologicalComplex.unopFunctor D (ComplexShape.down ℤ)).map
+      (total.map (K.resolutionTailProjection a) (ComplexShape.down ℤ)).op =
+    (HomologicalComplex.unopFunctor D (ComplexShape.down ℤ)).map
+      (total.map (K.resolutionTailProjection b) (ComplexShape.down ℤ)).op
+  rw [← Functor.map_comp, ← CategoryTheory.op_comp, h]
 
 instance dualResolutionTailMap_mono
     (K : HomologicalComplex₂ Dᵒᵖ (ComplexShape.down ℤ) (ComplexShape.down ℤ))
@@ -491,8 +497,13 @@ theorem dualResolutionTailDegree_hom_ext
       change Epi (((K.X q).πStupidTrunc (ComplexShape.embeddingUpIntGE p).op).f r)
       infer_instance
     apply (cancel_epi (((K.resolutionTailProjection p).f q).f r)).1
-    simpa only [dualResolutionTailDegreeProjection, CategoryTheory.op_comp, Quiver.Hom.op_unop,
-      Category.assoc] using congrArg Quiver.Hom.op (hfg q r h)
+    have hop := congrArg Quiver.Hom.op (hfg q r h)
+    change
+      (((K.resolutionTailProjection p).f q).f r ≫
+        (K.resolutionTail p).ιTotal (ComplexShape.down ℤ) q r n h) ≫ f.op =
+      (((K.resolutionTailProjection p).f q).f r ≫
+        (K.resolutionTail p).ιTotal (ComplexShape.down ℤ) q r n h) ≫ g.op at hop
+    simpa only [Category.assoc] using hop
   exact congrArg Quiver.Hom.unop hop
 
 /-- The countable diagonal row family of the actual tail in degree `n`. -/
@@ -549,13 +560,23 @@ def dualResolutionTailDegreeFanIsLimit
           ((ComplexShape.embeddingUpIntGE p).op.f m) = 𝟙 _
       rw [HomologicalComplex.πStupidTruncf_eq, HomologicalComplex.ιStupidTruncf_eq] <;>
         exact Iso.inv_hom_id _
-    dsimp only [lift, dualResolutionTailDegreeProjection]
-    rw [← unop_comp, Category.assoc, ι_totalDesc]
-    dsimp only [μ]
-    rw [dif_pos hr]
-    simp only [hm, HomologicalComplex.XIsoOfEq_rfl, Iso.trans_hom,
-      CategoryTheory.Functor.mapIso_refl, Iso.refl_hom, Category.id_comp, Category.comp_id]
-    rw [← Category.assoc, hπι, Category.id_comp] <;> rfl
+    have hqr : q + r = n := by dsimp only [q, r]; omega
+    have hdesc :
+        (((K.resolutionTailProjection p).f q).f r ≫
+          (K.resolutionTail p).ιTotal (ComplexShape.down ℤ) q r n hqr) ≫
+          (K.resolutionTail p).totalDesc (μ s) =
+        (s.π.app (Discrete.mk m)).op := by
+      rw [Category.assoc, ι_totalDesc]
+      dsimp only [μ, q, r]
+      rw [dif_pos hr]
+      simp only [hm, HomologicalComplex.XIsoOfEq_rfl, Iso.trans_hom,
+        CategoryTheory.Functor.mapIso_refl, Iso.refl_hom, Category.id_comp, Category.comp_id]
+      rw [← Category.assoc, hπι, Category.id_comp] <;> rfl
+    change
+      ((((K.resolutionTailProjection p).f q).f r ≫
+        (K.resolutionTail p).ιTotal (ComplexShape.down ℤ) q r n hqr) ≫
+        (K.resolutionTail p).totalDesc (μ s)).unop = _
+    exact congrArg Quiver.Hom.unop hdesc
   refine
     { lift := lift
       fac := ?_
@@ -571,7 +592,7 @@ def dualResolutionTailDegreeFanIsLimit
       obtain rfl : q = n - (p + (m : ℤ)) := by omega
       exact (hf (Discrete.mk m)).trans (hfac s m).symm
     · have hz := K.dualResolutionTailDegreeProjection_eq_zero p q r n h (by omega)
-      rw [hz, comp_zero, comp_zero]
+      simp only [hz, comp_zero]
 
 /-- The actual product-coordinate fan gives a degreewise retraction
 onto any later product tail. It is a morphism in the original target

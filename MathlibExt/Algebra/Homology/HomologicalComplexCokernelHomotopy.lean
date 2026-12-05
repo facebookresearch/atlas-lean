@@ -46,8 +46,10 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   (hc : ∀ a b : ι, i.f a ≫ h₁.hom a b = h₀.hom a b ≫ i'.f b)
 
 include h₀ hc in
+/-- The component of a compatible cokernel homotopy is the actual descent
+of the codomain component through the evaluated source cokernel. -/
 @[expose]
-private def cokernelHomotopyHom (a b : ι) :
+def cokernelHomotopyHom (a b : ι) :
     (cokernel i).X a ⟶ (cokernel i').X b := by
   let F := CokernelCofork.ofπ (cokernel.π i) (cokernel.condition i)
   let hF := CokernelCofork.mapIsColimit F (cokernelIsCokernel i) (eval C c a)
@@ -83,7 +85,7 @@ private theorem cokernelHomotopyHom_dNext (a : ι) :
       ((cokernel i).d a (c.next a) ≫
         cokernelHomotopyHom i i' h₀ h₁ hc (c.next a) a) =
     (B.d a (c.next a) ≫ h₁.hom (c.next a) a) ≫ (cokernel.π i').f a
-  rw [← Category.assoc, ← (cokernel.π i).comm a (c.next a),
+  rw [← Category.assoc, (cokernel.π i).comm a (c.next a),
     Category.assoc, cokernelHomotopyHom_projection, Category.assoc]
 
 private theorem cokernelHomotopyHom_prevD (a : ι) :
@@ -94,7 +96,7 @@ private theorem cokernelHomotopyHom_prevD (a : ι) :
         (cokernel i').d (c.prev a) a) =
     (h₁.hom a (c.prev a) ≫ B'.d (c.prev a) a) ≫ (cokernel.π i').f a
   rw [← Category.assoc, cokernelHomotopyHom_projection, Category.assoc,
-    ← (cokernel.π i').comm (c.prev a) a, ← Category.assoc]
+    (cokernel.π i').comm (c.prev a) a, ← Category.assoc]
 
 /-- Compatible homotopies of the actual arrow maps descend to a homotopy
 of their actual cokernel maps. No quotient model is supplied as an input. -/
