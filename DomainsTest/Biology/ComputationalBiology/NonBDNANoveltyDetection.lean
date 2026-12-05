@@ -26,8 +26,13 @@ and with margin `δ = 2` the population loss `7/10` of the motif rule and `6/5` 
 rule. The theorems then give `7/10` as the minimum, pin down every nonnegative score of loss at
 most `7/10`, compare the rules at the windows where `(1 + c) p(x, 0, 1) < p(x, y = 0) / 2`, and
 the third window shows that without this hypothesis the motif rule can flag a window that the
-structure rule does not. The empirical side is evaluated on real windows: the reconstruction
-score and the loss of Eq. (2) with an asymmetric loss `d`, a non-identity encoder, unequal
+structure rule does not. The loss in `[0, ∞]` of the motif rule is `7/10` too, and the
+minimum over every nonnegative score. A law on the windows `x : ℕ`, with
+`p(x, 0, 0) = (1/2)^(x + 2)` and `p(0, 0, 1) = 1/2`, has the score `K(x) = 2^(x + 1)`, whose loss
+in `[0, ∞]` is `∞` while the loss `J` is `0`, below the `1/2` of the motif rule: the first Bochner
+integral of `J` is `0` as its integrand is not integrable, and the hinge term is `0` as `K ≥ 1`.
+The empirical side is evaluated on real windows: the reconstruction score and the loss of
+Eq. (2) with an asymmetric loss `d`, a non-identity encoder, unequal
 sample sizes and a negative regularization coefficient, the two empirical p-values of a
 non-monotone statistic (with ties), and the Benjamini–Hochberg calls.
 -/
@@ -366,5 +371,173 @@ example : structureCalls (1 / 2) (lowerTailPValue id ![(1 : ℝ), 3, 5, 7]) ![0,
   rw [hp, hidx]
   ext i
   fin_cases i <;> norm_num
+
+/-! ### The loss in `[0, ∞]` -/
+
+/-- The `[0, ∞]` loss of the motif rule is its loss `7/10`. -/
+private theorem extendedPopulationLoss_motifRule_law :
+    law.extendedPopulationLoss (13 / 20) 2 (law.motifRule (13 / 20)) = ENNReal.ofReal (7 / 10) := by
+  unfold WindowLaw.extendedPopulationLoss
+  rw [motifRule_law, bDNADens_law, motifWindowDens_law, law_ref]
+  simp only [lintegral_count, tsum_fintype, Fin.sum_univ_four]
+  norm_num [max_def]
+  rw [← ENNReal.ofReal_add (by norm_num) (by norm_num), ← ENNReal.ofReal_add (by norm_num)
+    (by norm_num), ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_add (by norm_num)
+    (by norm_num)]
+  norm_num
+
+/-- Every nonnegative score has `[0, ∞]` loss at least `7/10`, the loss of the motif rule. -/
+example (K : Fin 4 → ℝ) (hK : ∀ x, 0 ≤ K x) :
+    ENNReal.ofReal (7 / 10) ≤ law.extendedPopulationLoss (13 / 20) 2 K := by
+  have h := (law.likelihoodRatio_optimality (ω := 13 / 20) (δ := 2) (by norm_num) (by norm_num)
+    (by rw [labelProb_zero_zero]; norm_num)).1 K (measurable_of_finite K).aemeasurable
+    (ae_of_all _ hK)
+  rwa [extendedPopulationLoss_motifRule_law] at h
+
+/-- **Weights of a test law on infinitely many windows.** On the window `x : ℕ`,
+`p(x, y = 0, s = 0) = (1/2)^(x + 2)`, `p(x, y = 0, s = 1)` is `1/2` at `x = 0` and `0` elsewhere,
+and `p(x, y = 1, s) = 0`.
+
+Source: a non-vacuity witness for the joint law `p(x, y, s)` of M. Hosseini, A. Palmer,
+W. Manka, P. G. S. Grady, V. Patchigolla, J. Bi, R. J. O'Neill, Z. Chi and D. Aguiar, "Deep
+statistical modelling of nanopore sequencing translocation times reveals latent non-B DNA
+structures", Bioinformatics 39 (Suppl. 1) (2023), i242–i251, doi:10.1093/bioinformatics/btad220,
+Section 3. -/
+noncomputable def natTbl (x : ℕ) : Fin 2 → Fin 2 → ℝ :=
+  ![![(1 / 2) ^ (x + 2), if x = 0 then 1 / 2 else 0], ![0, 0]]
+
+private theorem summable_half_pow_add_two : Summable fun x : ℕ => ((1 : ℝ) / 2) ^ (x + 2) := by
+  simpa only [pow_add] using summable_geometric_two.mul_right (((1 : ℝ) / 2) ^ 2)
+
+private theorem tsum_half_pow_add_two : ∑' x : ℕ, ((1 : ℝ) / 2) ^ (x + 2) = 1 / 2 := by
+  simp only [pow_add]
+  rw [tsum_mul_right, tsum_geometric_two]
+  norm_num
+
+private theorem integrable_natTbl (y s : Fin 2) :
+    Integrable (fun x => natTbl x y s) (Measure.count : Measure ℕ) := by
+  rw [integrable_count_iff]
+  fin_cases y <;> fin_cases s
+  · simpa [natTbl, abs_of_pos] using summable_half_pow_add_two
+  · refine summable_of_ne_finset_zero (s := {0}) fun x hx => ?_
+    simp_all [natTbl]
+  · simp [natTbl, summable_zero]
+  · simp [natTbl, summable_zero]
+
+private theorem integral_natTbl (y s : Fin 2) :
+    ∫ x, natTbl x y s ∂(Measure.count : Measure ℕ) =
+      ![![1 / 2, 1 / 2], ![0, 0]] y s := by
+  rw [integral_countable (integrable_natTbl y s)]
+  simp only [count_real_singleton, one_smul]
+  fin_cases y <;> fin_cases s
+  · simpa [natTbl] using tsum_half_pow_add_two
+  · simp [natTbl, tsum_ite_eq]
+  · simp [natTbl]
+  · simp [natTbl]
+
+/-- **A test law on infinitely many windows.** Counting measure on `ℕ` and the joint density
+`natTbl`, of total mass `1/2 + 1/2`.
+
+Source: a non-vacuity witness for the joint law `p(x, y, s)` of M. Hosseini, A. Palmer,
+W. Manka, P. G. S. Grady, V. Patchigolla, J. Bi, R. J. O'Neill, Z. Chi and D. Aguiar, "Deep
+statistical modelling of nanopore sequencing translocation times reveals latent non-B DNA
+structures", Bioinformatics 39 (Suppl. 1) (2023), i242–i251, doi:10.1093/bioinformatics/btad220,
+Section 3. -/
+private noncomputable def natLaw : WindowLaw ℕ where
+  ref := Measure.count
+  dens := natTbl
+  dens_nonneg x y s := by
+    have h : 0 ≤ (if x = 0 then (2⁻¹ : ℝ) else 0) := by split_ifs <;> norm_num
+    fin_cases y <;> fin_cases s <;> simp [natTbl, h]
+  measurable_dens _ _ := measurable_of_countable _
+  integrable_dens y s := integrable_natTbl y s
+  total := by
+    simp only [Fin.sum_univ_two, integral_natTbl]
+    norm_num
+
+private theorem natLaw_labelProb : natLaw.labelProb 0 0 = 1 / 2 := by
+  change ∫ x, natTbl x 0 0 ∂(Measure.count : Measure ℕ) = 1 / 2
+  rw [integral_natTbl]
+  norm_num
+
+private theorem natLaw_motifProb : natLaw.motifProb = 1 / 2 := by
+  rw [WindowLaw.motifProb_eq_add]
+  have h01 := integral_natTbl 0 1
+  have h11 := integral_natTbl 1 1
+  simp only [WindowLaw.labelProb]
+  change ∫ x, natTbl x 0 1 ∂Measure.count + ∫ x, natTbl x 1 1 ∂Measure.count = 1 / 2
+  rw [h01, h11]
+  norm_num
+
+private theorem natLaw_bDNADens (x : ℕ) : natLaw.bDNADens x = (1 / 2) ^ (x + 1) := by
+  unfold WindowLaw.bDNADens
+  rw [natLaw_labelProb]
+  change (1 / 2 : ℝ) ^ (x + 2) / (1 / 2) = _
+  rw [pow_succ (1 / 2 : ℝ) (x + 1)]
+  field_simp
+
+private theorem natLaw_motifWindowDens (x : ℕ) :
+    natLaw.motifWindowDens x = if x = 0 then 1 else 0 := by
+  unfold WindowLaw.motifWindowDens WindowLaw.motifDens
+  rw [natLaw_motifProb]
+  change ((if x = 0 then 1 / 2 else 0) + 0) / (1 / 2 : ℝ) = _
+  split_ifs <;> norm_num
+
+private theorem natLaw_motifRule : natLaw.motifRule 1 = fun x => if x = 0 then 1 else 0 := by
+  funext x
+  unfold WindowLaw.motifRule WindowLaw.threshold WindowLaw.motifDens
+  rw [natLaw_labelProb, natLaw_motifProb]
+  change (if 1 * (1 / 2) / (1 / 2) * ((if x = 0 then 1 / 2 else 0) + 0) ≤ (1 / 2 : ℝ) ^ (x + 2)
+    then (0 : ℝ) else 1) = _
+  rcases Nat.eq_zero_or_pos x with rfl | hx
+  · norm_num
+  · simp only [Nat.pos_iff_ne_zero.1 hx, ite_false]
+    norm_num
+
+/-- The score `K x = 2^(x + 1)` against `natLaw`: `K x * p(x, y = 0, s = 0) = 1/2` at every window,
+so it is not integrable. Its `[0, ∞]` loss is `∞`, while the loss `J` is `0`, below the loss `1/2`
+of the motif rule: the first Bochner integral of `J` is `0` as its integrand is not integrable, and
+the hinge term is `0` as `K ≥ 1`. The integrability that `populationLoss_motifRule_le` assumes
+cannot be dropped from `J` itself. -/
+example : natLaw.extendedPopulationLoss 1 1 (fun x => 2 ^ (x + 1)) = ⊤ ∧
+    natLaw.populationLoss 1 1 (fun x => 2 ^ (x + 1)) = 0 ∧
+    natLaw.populationLoss 1 1 (natLaw.motifRule 1) = 1 / 2 := by
+  have hKb : ∀ x : ℕ, (1 : ℝ) * 2 ^ (x + 1) * natLaw.bDNADens x = 1 := fun x => by
+    rw [natLaw_bDNADens, one_mul, ← mul_pow]
+    norm_num
+  refine ⟨?_, ?_, ?_⟩
+  · unfold WindowLaw.extendedPopulationLoss
+    simp only [hKb, ENNReal.ofReal_one]
+    change (∫⁻ _, 1 ∂(Measure.count : Measure ℕ)) + _ = ⊤
+    rw [lintegral_const, Measure.count_univ, one_mul]
+    simp
+  · unfold WindowLaw.populationLoss hingeRisk
+    simp only [hKb, integral_const, smul_eq_mul, mul_one]
+    have hmax : ∀ x : ℕ, max 0 ((1 : ℝ) - 1 * 2 ^ (x + 1)) * natLaw.motifWindowDens x = 0 :=
+      fun x => by
+        rw [max_eq_left (by nlinarith [one_le_pow₀ (M₀ := ℝ) (n := x + 1) one_le_two]), zero_mul]
+    simp only [hmax, integral_zero, mul_zero, add_zero]
+    change (Measure.count : Measure ℕ).real Set.univ = 0
+    simp [measureReal_def, Measure.count_univ]
+  · unfold WindowLaw.populationLoss hingeRisk
+    rw [natLaw_motifRule]
+    have h1 : ∀ x : ℕ, (1 : ℝ) * (if x = 0 then 1 else 0) * natLaw.bDNADens x =
+        if x = 0 then 1 / 2 else 0 := fun x => by
+      split_ifs with h
+      · subst h
+        rw [natLaw_bDNADens]
+        norm_num
+      · ring
+    have h2 : ∀ x : ℕ, max 0 ((1 : ℝ) - 1 * (if x = 0 then 1 else 0)) *
+        natLaw.motifWindowDens x = 0 := fun x => by
+      rw [natLaw_motifWindowDens]
+      split_ifs <;> norm_num
+    simp only [h1, h2, integral_zero, mul_zero, add_zero]
+    have hi : Integrable (fun x : ℕ => if x = 0 then (1 / 2 : ℝ) else 0) Measure.count := by
+      rw [integrable_count_iff]
+      exact summable_of_ne_finset_zero (s := {0}) fun x hx => by simp_all
+    change ∫ x, (if x = 0 then (1 / 2 : ℝ) else 0) ∂Measure.count = 1 / 2
+    rw [integral_countable hi]
+    simp [tsum_ite_eq]
 
 end DomainsTest.Biology.ComputationalBiology.NonBDNANoveltyDetection
