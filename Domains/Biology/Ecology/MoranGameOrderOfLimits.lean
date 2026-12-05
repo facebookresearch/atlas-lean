@@ -13,6 +13,9 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import MathlibExt.Analysis.Integration.UniformMeshRiemannSums
+import MathlibExt.Analysis.ScalarCalculus
+import MathlibExt.Analysis.Series.TanneryFiniteSums
+import Mathlib.Analysis.Calculus.DerivativeTest
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -273,8 +276,9 @@ private theorem abs_riemann_log_affine_le {p q : ℝ} (hp : 0 < p) (hq : 0 < q) 
     rw [div_le_one hMpos]
     exact_mod_cast hk
   have hk0 : (0 : ℝ) ≤ k / M := by positivity
+  have hend : (0 : ℝ) + k * (M : ℝ)⁻¹ = k / M := by rw [zero_add, div_eq_mul_inv]
   have hsub : Set.Icc (0 : ℝ) (0 + k * (M : ℝ)⁻¹) ⊆ Set.Icc 0 1 := by
-    rw [zero_add, ← div_eq_mul_inv]
+    rw [hend]
     exact Set.Icc_subset_Icc le_rfl hkM
   have hR : ∑ i ∈ range k, log (p + ((i : ℝ) + 1) / M * (q - p)) =
       ∑ i ∈ range k, g (0 + ((i : ℝ) + 1) * (M : ℝ)⁻¹) := by
@@ -287,49 +291,38 @@ private theorem abs_riemann_log_affine_le {p q : ℝ} (hp : 0 < p) (hq : 0 < q) 
   have hI : ∫ x in (0 : ℝ)..k / M, log (p + x * (q - p)) =
       ∫ x in (0 : ℝ)..0 + k * (M : ℝ)⁻¹, g x := by
     simp only [hg, zero_add, div_eq_mul_inv]
-  have htel : ∑ i ∈ range k, g (0 + ((i : ℝ) + 1) * (M : ℝ)⁻¹) -
-      ∑ i ∈ range k, g (0 + (i : ℝ) * (M : ℝ)⁻¹) = g (k / M) - g 0 := by
-    rw [← sum_sub_distrib]
-    have := sum_range_sub (fun i : ℕ => g ((i : ℝ) * (M : ℝ)⁻¹)) k
-    simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, zero_mul] at this
-    simp only [zero_add]
-    rw [this, div_eq_mul_inv]
   rw [hR, hL, hI]
-  set R := ∑ i ∈ range k, g (0 + ((i : ℝ) + 1) * (M : ℝ)⁻¹)
-  set L := ∑ i ∈ range k, g (0 + (i : ℝ) * (M : ℝ)⁻¹)
   set J := ∫ x in (0 : ℝ)..0 + k * (M : ℝ)⁻¹, g x
+  -- the errors of the sums with step `1 / M`, multiplied by `M`
+  have hscale : ∀ X E : ℝ, |X * (M : ℝ)⁻¹ - J| ≤ E * (M : ℝ)⁻¹ → |X - M * J| ≤ E := by
+    intro X E h
+    have e : X - M * J = M * (X * (M : ℝ)⁻¹ - J) := by field_simp
+    rw [e, abs_mul, abs_of_pos hMpos]
+    calc (M : ℝ) * |X * (M : ℝ)⁻¹ - J| ≤ M * (E * (M : ℝ)⁻¹) :=
+          mul_le_mul_of_nonneg_left h hMpos.le
+      _ = E := by field_simp
   have hg0 : g 0 = log p := by simp [hg]
   have hg1 : g 1 = log q := by simp [hg]
   have hmem0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
   have hmem1 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
-  have hmemk : (k : ℝ) / M ∈ Set.Icc (0 : ℝ) 1 := ⟨hk0, hkM⟩
-  have hscale : ∀ {X Y : ℝ}, X * (M : ℝ)⁻¹ ≤ Y → X ≤ M * Y := fun {X Y} h => by
-    have := mul_le_mul_of_nonneg_left h hMpos.le
-    rwa [mul_comm X, ← mul_assoc, mul_inv_cancel₀ hMpos.ne', one_mul] at this
-  have hscale' : ∀ {X Y : ℝ}, Y ≤ X * (M : ℝ)⁻¹ → M * Y ≤ X := fun {X Y} h => by
-    have := mul_le_mul_of_nonneg_left h hMpos.le
-    rwa [mul_comm X, ← mul_assoc, mul_inv_cancel₀ hMpos.ne', one_mul] at this
+  have hmemk : (0 : ℝ) + k * (M : ℝ)⁻¹ ∈ Set.Icc (0 : ℝ) 1 := by
+    rw [hend]
+    exact ⟨hk0, hkM⟩
   rcases le_total p q with hpq | hqp
   · have hmono := log_affine_monotoneOn hp hq hpq
-    obtain ⟨h1, h2⟩ := sum_mul_le_integral_le_sum_mul_of_monotoneOn (inv_pos.2 hMpos)
+    obtain ⟨h1, h2⟩ := abs_sum_mul_sub_integral_le_of_monotoneOn (inv_pos.2 hMpos)
       (hmono.mono hsub)
-    have h1' := hscale h1
-    have h2' := hscale' h2
-    have hk1 : g (k / M) ≤ g 1 := hmono hmemk hmem1 hkM
-    have hk2 : g 0 ≤ g (k / M) := hmono hmem0 hmemk hk0
-    have hlog : log p ≤ log q := log_le_log hp hpq
-    rw [abs_of_nonneg (sub_nonneg.2 hlog)]
-    constructor <;> rw [abs_le] <;> constructor <;> linarith
+    have hk1 : g (0 + k * (M : ℝ)⁻¹) ≤ g 1 := hmono hmemk hmem1 hmemk.2
+    have hk2 : g 0 ≤ g (0 + k * (M : ℝ)⁻¹) := hmono hmem0 hmemk hmemk.1
+    rw [abs_of_nonneg (sub_nonneg.2 (log_le_log hp hpq))]
+    exact ⟨(hscale _ _ h2).trans (by linarith), (hscale _ _ h1).trans (by linarith)⟩
   · have hanti := log_affine_antitoneOn hp hq hqp
-    obtain ⟨h1, h2⟩ := sum_mul_le_integral_le_sum_mul_of_antitoneOn (inv_pos.2 hMpos)
+    obtain ⟨h1, h2⟩ := abs_sum_mul_sub_integral_le_of_antitoneOn (inv_pos.2 hMpos)
       (hanti.mono hsub)
-    have h1' := hscale h1
-    have h2' := hscale' h2
-    have hk1 : g 1 ≤ g (k / M) := hanti hmemk hmem1 hkM
-    have hk2 : g (k / M) ≤ g 0 := hanti hmem0 hmemk hk0
-    have hlog : log q ≤ log p := log_le_log hq hqp
-    rw [abs_of_nonpos (sub_nonpos.2 hlog)]
-    constructor <;> rw [abs_le] <;> constructor <;> linarith
+    have hk1 : g 1 ≤ g (0 + k * (M : ℝ)⁻¹) := hanti hmemk hmem1 hmemk.2
+    have hk2 : g (0 + k * (M : ℝ)⁻¹) ≤ g 0 := hanti hmem0 hmemk hmemk.1
+    rw [abs_of_nonpos (sub_nonpos.2 (log_le_log hq hqp))]
+    exact ⟨(hscale _ _ h2).trans (by linarith), (hscale _ _ h1).trans (by linarith)⟩
 
 -- The log-ratio profile `ℓ x = log (d + x (c - d)) - log (b + x (a - b))` and its primitive
 -- `G y = ∫_0^y ℓ`.
@@ -640,31 +633,15 @@ private theorem tp_sub_eq {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc
 
 /-! ### Dominated convergence of truncated sums -/
 
--- If `F N k → g k` for every `k`, `|F N k| ≤ C r^k` for all large `N` and all `k < n N` with
--- `0 ≤ r < 1`, and `n N → ∞`, then `∑_{k < n N} F N k → ∑' k, g k`.
+-- Tannery's theorem for sums of growing length (`tendsto_sum_range_of_dominated_convergence`) with
+-- the geometric bound `C r^k`, `0 ≤ r < 1`.
 private theorem tendsto_sum_range_of_le_geometric {F : ℕ → ℕ → ℝ} {g : ℕ → ℝ} {n : ℕ → ℕ}
-    {C r : ℝ} (hC : 0 ≤ C) (hr0 : 0 ≤ r) (hr1 : r < 1) (hn : Tendsto n atTop atTop)
+    {C r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (hn : Tendsto n atTop atTop)
     (hF : ∀ k, Tendsto (fun N => F N k) atTop (𝓝 (g k)))
     (hb : ∀ᶠ N in atTop, ∀ k < n N, |F N k| ≤ C * r ^ k) :
-    Tendsto (fun N => ∑ k ∈ range (n N), F N k) atTop (𝓝 (∑' k, g k)) := by
-  have hsum : Summable fun k : ℕ => C * r ^ k :=
-    (summable_geometric_of_lt_one hr0 hr1).mul_left C
-  have key := tendsto_tsum_of_dominated_convergence (𝓕 := atTop)
-    (f := fun N k => if k < n N then F N k else 0) (g := g) hsum (fun k => by
-      refine (hF k).congr' ?_
-      filter_upwards [hn.eventually_gt_atTop k] with N hN
-      simp [hN]) (by
-      filter_upwards [hb] with N hN k
-      split_ifs with hk
-      · rw [Real.norm_eq_abs]
-        exact hN k hk
-      · simp only [norm_zero]
-        positivity)
-  refine key.congr fun N => ?_
-  rw [tsum_eq_sum (s := range (n N)) (fun k hk => by
-    rw [mem_range] at hk
-    simp [hk])]
-  exact sum_congr rfl fun k hk => by simp [mem_range.1 hk]
+    Tendsto (fun N => ∑ k ∈ range (n N), F N k) atTop (𝓝 (∑' k, g k)) :=
+  MathlibExt.Analysis.Series.tendsto_sum_range_of_dominated_convergence
+    ((summable_geometric_of_lt_one hr0 hr1).mul_left C) hn hF (by simpa only [Real.norm_eq_abs])
 
 /-! ### The large-population limit of `ρ_A` -/
 
@@ -768,7 +745,7 @@ private theorem tendsto_sum_tp_of_neg (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd
     field_simp
   rw [← hg]
   refine tendsto_sum_range_of_le_geometric (C := exp (C₀ a b c d)) (r := exp (-δ))
-    (exp_pos _).le (exp_pos _).le (exp_lt_one_iff.2 (by linarith)) tendsto_id
+    (exp_pos _).le (exp_lt_one_iff.2 (by linarith)) tendsto_id
     (fun k => tendsto_tp hb.ne' k) ?_
   filter_upwards [eventually_ge_atTop 2] with N hN k hk
   have hk' : k ≤ N - 1 := by omega
@@ -963,7 +940,7 @@ private theorem tendsto_sum_tp_of_eq_zero (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
       (𝓝 (b / (b - d))) := by
     rw [← hg1]
     refine tendsto_sum_range_of_le_geometric (C := exp (C₀ a b c d))
-      (r := exp (2 * G a b c d (1 / 2))) (exp_pos _).le (exp_pos _).le hr1
+      (r := exp (2 * G a b c d (1 / 2))) (exp_pos _).le hr1
       (Nat.tendsto_div_const_atTop two_ne_zero) (fun k => tendsto_tp hb.ne' k) ?_
     filter_upwards [eventually_ge_atTop 2] with N hN k hk
     rw [abs_of_pos (tp_pos hN ha hb hc hd (by omega))]
@@ -974,7 +951,7 @@ private theorem tendsto_sum_tp_of_eq_zero (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     have hn : Tendsto (fun N : ℕ => N - N / 2) atTop atTop :=
       tendsto_atTop_mono (fun N => by omega) (Nat.tendsto_div_const_atTop two_ne_zero)
     refine tendsto_sum_range_of_le_geometric (C := exp (2 * C₀ a b c d))
-      (r := exp (2 * G a b c d (1 / 2))) (exp_pos _).le (exp_pos _).le hr1 hn
+      (r := exp (2 * G a b c d (1 / 2))) (exp_pos _).le hr1 hn
       (fun l => tendsto_tailProd hc.ne' l) ?_
     filter_upwards [eventually_ge_atTop 2] with N hN l hl
     have hpos : 0 < tailProd N a b c d l := by
@@ -1695,12 +1672,11 @@ private theorem hasDerivAt_fixation_weak {N : ℕ} (hN : 2 ≤ N) (a b c d : ℝ
 -- A positive (negative) derivative at `0` makes `f` larger (smaller) than `f 0` just right of `0`.
 private theorem eventually_lt_of_hasDerivAt_pos {f : ℝ → ℝ} {f' : ℝ} (hf : HasDerivAt f f' 0)
     (hpos : 0 < f') : ∀ᶠ w in 𝓝[>] (0 : ℝ), f 0 < f w := by
-  filter_upwards [hf.tendsto_slope_zero_right.eventually (lt_mem_nhds hpos),
-    self_mem_nhdsWithin] with w hw hw0
-  simp only [zero_add, smul_eq_mul] at hw
-  have hw0' : (0 : ℝ) < w := hw0
-  have := (mul_pos_iff_of_pos_left (inv_pos.2 hw0')).1 hw
-  linarith
+  have h := eventually_nhdsWithin_sign_eq_of_deriv_pos (f := fun w => f w - f 0) (x₀ := 0)
+    (by rw [(hf.sub_const (f 0)).deriv]; exact hpos) (by simp)
+  filter_upwards [nhdsWithin_le_nhds h, self_mem_nhdsWithin] with w hw hw0
+  rw [sub_zero, sign_pos (show (0 : ℝ) < w from hw0)] at hw
+  linarith [sign_eq_one_iff.1 hw]
 
 private theorem eventually_lt_of_hasDerivAt_neg {f : ℝ → ℝ} {f' : ℝ} (hf : HasDerivAt f f' 0)
     (hneg : f' < 0) : ∀ᶠ w in 𝓝[>] (0 : ℝ), f w < f 0 := by
@@ -2077,17 +2053,6 @@ private theorem holdsWN_rhoB_lt_iff (a b c d : ℝ) :
 
 /-! ### The sign of `I` under weak selection -/
 
-private theorem abs_log_one_add_sub_le {y : ℝ} (hy : |y| ≤ 1 / 2) :
-    |log (1 + y) - y| ≤ 2 * y ^ 2 := by
-  have h := abs_log_sub_add_sum_range_le (x := -y) (by rw [abs_neg]; linarith) 1
-  simp only [sum_range_one, zero_add, pow_one, Nat.cast_zero, div_one, sub_neg_eq_add,
-    abs_neg] at h
-  have h1 : |y| ^ 2 / (1 - |y|) ≤ 2 * y ^ 2 := by
-    rw [div_le_iff₀ (by linarith), sq_abs]
-    nlinarith [sq_nonneg y, abs_nonneg y]
-  calc |log (1 + y) - y| = |-y + log (1 + y)| := by ring_nf
-    _ ≤ _ := h.trans h1
-
 private theorem abs_affine_le {p q x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) :
     |p + x * (q - p)| ≤ |p| + |q| := by
   have e : p + x * (q - p) = (1 - x) * p + x * q := by ring
@@ -2163,8 +2128,8 @@ private theorem abs_G_weak_sub_le (a b c d : ℝ) {w : ℝ} (hw0 : 0 < w)
       have hAw : |w * (b + x * (a - b))| ≤ w * K := by
         rw [abs_mul, abs_of_pos hw0]
         exact mul_le_mul_of_nonneg_left (by linarith [abs_nonneg c, abs_nonneg d]) hw0.le
-      have h1 := abs_log_one_add_sub_le (hBw.trans hw1)
-      have h2 := abs_log_one_add_sub_le (hAw.trans hw1)
+      have h1 := ScalarCalculus.abs_log_one_add_sub_linear_le (hBw.trans hw1)
+      have h2 := ScalarCalculus.abs_log_one_add_sub_linear_le (hAw.trans hw1)
       have hB2 : (w * (d + x * (c - d))) ^ 2 ≤ (w * K) ^ 2 := by
         rw [← sq_abs]
         exact pow_le_pow_left₀ (abs_nonneg _) hBw 2
@@ -2178,7 +2143,7 @@ private theorem abs_G_weak_sub_le (a b c d : ℝ) {w : ℝ} (hw0 : 0 < w)
               (log (1 + w * (b + x * (a - b))) - w * (b + x * (a - b)))| := by ring_nf
         _ ≤ |log (1 + w * (d + x * (c - d))) - w * (d + x * (c - d))| +
               |log (1 + w * (b + x * (a - b))) - w * (b + x * (a - b))| := abs_sub _ _
-        _ ≤ 4 * (w * K) ^ 2 := by linarith)
+        _ ≤ 4 * (w * K) ^ 2 := by linarith [sq_nonneg (w * K)])
   simpa using hbound
 
 -- For `a + b < c + d` (resp. `c + d < a + b`), `I(w) > 0` (resp. `< 0`) for small `w > 0`.
