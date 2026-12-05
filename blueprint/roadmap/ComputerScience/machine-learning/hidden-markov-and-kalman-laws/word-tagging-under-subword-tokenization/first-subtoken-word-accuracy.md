@@ -36,6 +36,8 @@ None (definition).
 
 ## Sources
 
+- T. Brants, [*TnT: A Statistical Part-of-Speech Tagger*, §3, “Evaluation”](https://aclanthology.org/A00-1031.pdf): accuracy counts correctly assigned tags divided by the number of corpus tokens, with exactly one tag assigned per token. Here those evaluation units are gold words, not subword pieces.
+
 - J. Devlin, M.-W. Chang, K. Lee and K. Toutanova, [*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*](https://aclanthology.org/N19-1423.pdf), §5.3 (p. 4179): the first subtoken's representation supplies the word's tag prediction. The reported entity metric is F1; that paper is not the source for the word-accuracy formula.
 - D. Jurafsky and J. H. Martin, [*Speech and Language Processing*, January 2026 draft, §17.2](https://web.stanford.edu/~jurafsky/slp3/old_jan26/17.pdf): percentage of test-word tags matching the human gold labels. [§10.5.3, paragraph “Tokenization and NER”](https://web.stanford.edu/~jurafsky/slp3/old_jan26/10.pdf) distinguishes copying labels for training from taking the first subword's tag for decoding.
 - S. Bird, E. Klein and E. Loper, [*Natural Language Processing with Python*, chapter 5](https://www.nltk.org/book/ch05.html), §§5.2 and 5.7: separating training and testing data and comparing gold and predicted tags.
