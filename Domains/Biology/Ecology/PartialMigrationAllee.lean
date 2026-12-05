@@ -73,12 +73,11 @@ source's eigenvalue `±√(1 + x₁ Q_φ'(x₁))`.
 
 ## References
 
-* Y. Trivedi, R. Singh and A. Mohapatra, *The evolutionary stability of partial migration with
-  Allee effects*, Journal of Difference Equations and Applications 30 (2024) 1172–1193,
-  doi:10.1080/10236198.2024.2339334; read in its arXiv version, arXiv:2203.00321v1, whose
-  numbering is used here (the journal version was not consulted): system (1), (H1)–(H3),
-  Remarks 2.1 and 2.3, Lemmas 2.4 and 2.5, Theorem 2.10, system (13)–(14), Definition 3.2,
-  Theorem 3.3, Definition 4.1 and Theorem 4.2.
+* Y. Trivedi, R. Singh and A. Mohapatra, *The evolutionary stability of partial migration with Allee
+  effects*, Journal of Difference Equations and Applications 30 (2024) 1172–1193,
+  doi:10.1080/10236198.2024.2339334; numbering of arXiv:2203.00321v1, the version read (the journal
+  version was not consulted): system (1), (H1)–(H3), Remarks 2.1 and 2.3, Lemmas 2.4 and 2.5,
+  Theorem 2.10, system (13)–(14), Definition 3.2, Theorem 3.3, Definition 4.1 and Theorem 4.2.
 -/
 
 @[expose] public noncomputable section
@@ -88,16 +87,17 @@ open scoped Topology
 
 namespace Domains.Biology.Ecology.PartialMigrationAllee
 
-/-- **The partial migration model with competition** (Trivedi, Singh and Mohapatra,
-arXiv:2203.00321v1, system (1)). Its data are the fertilities `f_M` of migrant and `f_N` of resident
-adults, the survival factors `s_M`, `s_N` from egg to migrant and to resident adult, and the weights
-`p`, `q` of the other morph in the competition each morph feels.
+/-- **The partial migration model with competition** (Trivedi, Singh and Mohapatra, J. Difference
+Equ. Appl. 30 (2024), numbering of arXiv:2203.00321v1: system (1)). Its data are the fertilities
+`f_M` of migrant and `f_N` of resident adults, the survival factors `s_M`, `s_N` from egg to migrant
+and to resident adult, and the weights `p`, `q` of the other morph in the competition each morph
+feels.
 
 Trivedi, Singh and Mohapatra's version: `s_M, s_N ∈ (0, 1]`, `0 < p, q < 1`,
 `f_M : [0, ∞) → [0, ∞)` and `f_N : [0, ∞) → (0, ∞)`.
 
-Source: Y. Trivedi, R. Singh and A. Mohapatra, arXiv:2203.00321v1, system (1) and Eqs. (2)–(3);
-published in J. Difference Equ. Appl. 30 (2024) 1172–1193 (not consulted). -/
+Source: Y. Trivedi, R. Singh and A. Mohapatra, J. Difference Equ. Appl. 30 (2024) 1172–1193,
+numbering of arXiv:2203.00321v1 (the version read): system (1) and Eqs. (2)–(3). -/
 structure Model where
   /-- The fertility `f_M` of migrant adults, as a function of the competition density `z_M`. -/
   fM : ℝ → ℝ
@@ -122,45 +122,45 @@ def zM (x : Fin 3 → ℝ) : ℝ := x 1 + M.p * x 2
 
 def zN (x : Fin 3 → ℝ) : ℝ := x 2 + M.q * x 1
 
-/-- **The ecological map of the partial migration model** (Trivedi, Singh and Mohapatra,
-arXiv:2203.00321v1, system (1)). For a migrant fraction `φ`, the state `x = (x₁, x_M, x_N)` of eggs,
-migrant adults and resident adults is sent to
+/-- **The ecological map of the partial migration model** (Trivedi, Singh and Mohapatra, J.
+Difference Equ. Appl. 30 (2024), numbering of arXiv:2203.00321v1: system (1)). For a migrant
+fraction `φ`, the state `x = (x₁, x_M, x_N)` of eggs, migrant adults and resident adults is sent to
 `(f_M(z_M) x_M + f_N(z_N) x_N, φ s_M x₁, (1 - φ) s_N x₁)`, where `z_M = x_M + p x_N` and
 `z_N = x_N + q x_M`.
 
 Trivedi, Singh and Mohapatra's version: the same map for `φ ∈ [0, 1]` and states in `ℝ³₊`.
 
-Source: Y. Trivedi, R. Singh and A. Mohapatra, arXiv:2203.00321v1, system (1); published in J.
-Difference Equ. Appl. 30 (2024) 1172–1193 (not consulted). -/
+Source: Y. Trivedi, R. Singh and A. Mohapatra, J. Difference Equ. Appl. 30 (2024) 1172–1193,
+numbering of arXiv:2203.00321v1 (the version read): system (1). -/
 def ecoMap (φ : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![M.fM (M.zM x) * x 1 + M.fN (M.zN x) * x 2, φ * M.sM * x 0, (1 - φ) * M.sN * x 0]
 
 /-- **Inherent net reproductive number of the partial migration model** (Trivedi, Singh and
-Mohapatra, arXiv:2203.00321v1, Eq. (6)). For a state `x` and a migrant fraction `v`,
-`R₀(x, v) = v s_M f_M(z_M) + (1 - v) s_N f_N(z_N)`, with `z_M = x_M + p x_N` and
-`z_N = x_N + q x_M`.
+Mohapatra, J. Difference Equ. Appl. 30 (2024), numbering of arXiv:2203.00321v1: Eq. (6)). For a
+state `x` and a migrant fraction `v`, `R₀(x, v) = v s_M f_M(z_M) + (1 - v) s_N f_N(z_N)`, with
+`z_M = x_M + p x_N` and `z_N = x_N + q x_M`.
 
 Trivedi, Singh and Mohapatra's version: `R₀(X, φ) = ρ(F (I - T)⁻¹)`, the spectral radius for the
 fecundity part `F` and transition part `T` of the matrix of system (1), for
 `(X, φ) ∈ ℝ³₊ × [0, 1]`, where they find it equal to this formula.
 
-Source: Y. Trivedi, R. Singh and A. Mohapatra, arXiv:2203.00321v1, Eq. (6); published in J.
-Difference Equ. Appl. 30 (2024) 1172–1193 (not consulted). -/
+Source: Y. Trivedi, R. Singh and A. Mohapatra, J. Difference Equ. Appl. 30 (2024) 1172–1193,
+numbering of arXiv:2203.00321v1 (the version read): Eq. (6). -/
 def netReproductiveNumber (x : Fin 3 → ℝ) (v : ℝ) : ℝ :=
   v * M.sM * M.fM (M.zM x) + (1 - v) * M.sN * M.fN (M.zN x)
 
-/-- **The eco-evolutionary map of the partial migration model** (Trivedi, Singh and Mohapatra,
-arXiv:2203.00321v1, system (13)–(14)). For a speed of evolution `σ²`, the pair `(x, φ)` of a state
-and the mean migrant fraction is sent to `(F_φ(x), φ + σ² / (2 R₀(x, φ)) ∂_v R₀(x, v)|_{v = φ})`,
-where `F_φ` is the ecological map `ecoMap φ` and `R₀` the net reproductive number, with a quotient
-by `R₀(x, φ) = 0` read as `0`.
+/-- **The eco-evolutionary map of the partial migration model** (Trivedi, Singh and Mohapatra, J.
+Difference Equ. Appl. 30 (2024), numbering of arXiv:2203.00321v1: system (13)–(14)). For a speed of
+evolution `σ²`, the pair `(x, φ)` of a state and the mean migrant fraction is sent to
+`(F_φ(x), φ + σ² / (2 R₀(x, φ)) ∂_v R₀(x, v)|_{v = φ})`, where `F_φ` is the ecological map
+`ecoMap φ` and `R₀` the net reproductive number, with a quotient by `R₀(x, φ) = 0` read as `0`.
 
 Trivedi, Singh and Mohapatra's version: the same map on the points of `ℝ³₊ × [0, 1]` where
 `R₀ ≠ 0`, for `σ² ≥ 0`.
 
-Source: Y. Trivedi, R. Singh and A. Mohapatra, arXiv:2203.00321v1, system (13)–(14), Lande's
-equation with fitness `ln √R₀`; published in J. Difference Equ. Appl. 30 (2024) 1172–1193 (not
-consulted). -/
+Source: Y. Trivedi, R. Singh and A. Mohapatra, J. Difference Equ. Appl. 30 (2024) 1172–1193,
+numbering of arXiv:2203.00321v1 (the version read): system (13)–(14), Lande's equation with fitness
+`ln √R₀`. -/
 def darwinianMap (σsq : ℝ) (y : (Fin 3 → ℝ) × ℝ) : (Fin 3 → ℝ) × ℝ :=
   (M.ecoMap y.2 y.1, y.2 + σsq / (2 * M.netReproductiveNumber y.1 y.2) *
     deriv (fun v => M.netReproductiveNumber y.1 v) y.2)
@@ -195,49 +195,52 @@ def IsStableEquilibrium (φ : ℝ) (x : Fin 3 → ℝ) : Prop :=
     IsLocallyAsymptoticallyStableOn (M.ecoMap φ) (Ici 0) x
 
 /-- **Evolutionarily stable fraction in the partial migration model** (Trivedi, Singh and Mohapatra,
-arXiv:2203.00321v1, Definition 3.2). A fraction `φ ∈ [0, 1]` is evolutionarily stable when some
-nonzero state `x` of the nonnegative orthant is locally asymptotically stable for the ecological map
-`ecoMap φ` (relative to the nonnegative orthant) and, for some `σ₀ > 0`, `(x, φ)` is locally
-asymptotically stable for the eco-evolutionary map `darwinianMap σ²` (relative to the nonnegative
-orthant times `[0, 1]`) for every `σ²` with `0 < σ² < σ₀`.
+J. Difference Equ. Appl. 30 (2024), numbering of arXiv:2203.00321v1: Definition 3.2). A fraction
+`φ ∈ [0, 1]` is evolutionarily stable when some nonzero state `x` of the nonnegative orthant is
+locally asymptotically stable for the ecological map `ecoMap φ` (relative to the nonnegative
+orthant) and, for some `σ₀ > 0`, `(x, φ)` is locally asymptotically stable for the eco-evolutionary
+map `darwinianMap σ²` (relative to the nonnegative orthant times `[0, 1]`) for every `σ²` with
+`0 < σ² < σ₀`.
 
 Trivedi, Singh and Mohapatra's version: `x` is the stable fixed point `x*(φ)` of their
 Theorem 2.10, and `(x, φ)` is a locally asymptotically stable fixed point of system (13)–(14) for
 small positive `σ²`.
 
-Source: Y. Trivedi, R. Singh and A. Mohapatra, arXiv:2203.00321v1, Definition 3.2; published in J.
-Difference Equ. Appl. 30 (2024) 1172–1193 (not consulted). -/
+Source: Y. Trivedi, R. Singh and A. Mohapatra, J. Difference Equ. Appl. 30 (2024) 1172–1193,
+numbering of arXiv:2203.00321v1 (the version read): Definition 3.2. -/
 def IsEvolutionarilyStable (φ : ℝ) : Prop :=
   ∃ x, M.IsStableEquilibrium φ x ∧ ∃ σ₀ > 0, ∀ σsq, 0 < σsq → σsq < σ₀ →
     IsLocallyAsymptoticallyStableOn (M.darwinianMap σsq) (Ici 0 ×ˢ Icc 0 1) (x, φ)
 
-/-- **Ideal free fraction in the partial migration model** (Trivedi, Singh and Mohapatra,
-arXiv:2203.00321v1, Definition 4.1). A fraction `φ ∈ [0, 1]` is ideal free when some nonzero state
-`x` of the nonnegative orthant that is locally asymptotically stable for `ecoMap φ` (relative to the
-nonnegative orthant) gives the two morphs equal payoffs, `s_M f_M(z_M) = s_N f_N(z_N)`, and no such
-state at any fraction `φ'` with equal payoffs has a larger payoff `s_M f_M(z_M)`.
+/-- **Ideal free fraction in the partial migration model** (Trivedi, Singh and Mohapatra, J.
+Difference Equ. Appl. 30 (2024), numbering of arXiv:2203.00321v1: Definition 4.1). A fraction
+`φ ∈ [0, 1]` is ideal free when some nonzero state `x` of the nonnegative orthant that is locally
+asymptotically stable for `ecoMap φ` (relative to the nonnegative orthant) gives the two morphs
+equal payoffs, `s_M f_M(z_M) = s_N f_N(z_N)`, and no such state at any fraction `φ'` with equal
+payoffs has a larger payoff `s_M f_M(z_M)`.
 
 Trivedi, Singh and Mohapatra's version: the state is the stable fixed point `x*(φ)` of their
 Theorem 2.10.
 
-Source: Y. Trivedi, R. Singh and A. Mohapatra, arXiv:2203.00321v1, Definition 4.1; published in J.
-Difference Equ. Appl. 30 (2024) 1172–1193 (not consulted). -/
+Source: Y. Trivedi, R. Singh and A. Mohapatra, J. Difference Equ. Appl. 30 (2024) 1172–1193,
+numbering of arXiv:2203.00321v1 (the version read): Definition 4.1. -/
 def IsIdealFree (φ : ℝ) : Prop :=
   ∃ x, M.IsStableEquilibrium φ x ∧ M.sM * M.fM (M.zM x) = M.sN * M.fN (M.zN x) ∧
     ∀ φ' x', M.IsStableEquilibrium φ' x' → M.sM * M.fM (M.zM x') = M.sN * M.fN (M.zN x') →
       M.sM * M.fM (M.zM x') ≤ M.sM * M.fM (M.zM x)
 
 /-- **Hypotheses (H1)–(H3) of the partial migration model with a migrant Allee effect** (Trivedi,
-Singh and Mohapatra, arXiv:2203.00321v1), with carrying capacities. For a mode `C₀`, an Allee
-threshold `A`, and carrying capacities `KN` of residents and `KM` of migrants: the survival factors
-lie in `[0, 1]` and `0 < p, q < 1`; (H1) `f_M` is continuous on `[0, ∞)` and differentiable on
-`(0, ∞)`, strictly increasing on `[0, C₀]` and strictly decreasing on `[C₀, ∞)` with `C₀ > 0`, its
-derivative vanishes at no `z > 0` other than `C₀`, `f_M < 1` on `(0, A)` with `A > 0`,
-`s_M f_M(C₀) > 1`, and `z ↦ z f_M(z)` is nondecreasing on `[0, ∞)`; (H2) `f_N` is continuous on
-`[0, ∞)`, differentiable on `(0, ∞)` and strictly decreasing on `[0, ∞)`, `z ↦ z f_N(z)` is
-nondecreasing on `[0, ∞)`, and `s_N f_N(0) > 1`; (H3) `C₀ < p KN`; and the carrying capacities
-exist: `s_N f_N(KN) = 1` and `s_M f_M(KM) = 1` with `KM > C₀`. This existence is a hypothesis
-here, correcting the source's Remarks 2.1 and 2.3, which derive it from (H1)–(H2).
+Singh and Mohapatra, J. Difference Equ. Appl. 30 (2024), numbering of arXiv:2203.00321v1), with
+carrying capacities. For a mode `C₀`, an Allee threshold `A`, and carrying capacities `KN` of
+residents and `KM` of migrants: the survival factors lie in `[0, 1]` and `0 < p, q < 1`; (H1) `f_M`
+is continuous on `[0, ∞)` and differentiable on `(0, ∞)`, strictly increasing on `[0, C₀]` and
+strictly decreasing on `[C₀, ∞)` with `C₀ > 0`, its derivative vanishes at no `z > 0` other than
+`C₀`, `f_M < 1` on `(0, A)` with `A > 0`, `s_M f_M(C₀) > 1`, and `z ↦ z f_M(z)` is nondecreasing on
+`[0, ∞)`; (H2) `f_N` is continuous on `[0, ∞)`, differentiable on `(0, ∞)` and strictly decreasing
+on `[0, ∞)`, `z ↦ z f_N(z)` is nondecreasing on `[0, ∞)`, and `s_N f_N(0) > 1`; (H3) `C₀ < p KN`;
+and the carrying capacities exist: `s_N f_N(KN) = 1` and `s_M f_M(KM) = 1` with `KM > C₀`. This
+existence is a hypothesis here, correcting the source's Remarks 2.1 and 2.3, which derive it from
+(H1)–(H2).
 
 Trivedi, Singh and Mohapatra's version: `s_M, s_N ∈ (0, 1]` and `0 < p, q < 1`; (H1)
 `f_M : [0, ∞) → [0, ∞)` is smooth and unimodal, with a unique positive critical point `C₀`, its
@@ -248,8 +251,8 @@ most one root in `(0, C₀ / d₁(φ))`, `C₀ < p x̃_N`, `q s_M < s_N` and `p 
 and 2.3 assert that `s_M f_M(z) = 1` has exactly two solutions `x̃_M < C₀ < x̂_M` and that
 `s_N f_N(z) = 1` has a unique solution `x̃_N > 0`.
 
-Source: Y. Trivedi, R. Singh and A. Mohapatra, arXiv:2203.00321v1, (H1)–(H3) and Remarks 2.1 and
-2.3; published in J. Difference Equ. Appl. 30 (2024) 1172–1193 (not consulted). -/
+Source: Y. Trivedi, R. Singh and A. Mohapatra, J. Difference Equ. Appl. 30 (2024) 1172–1193,
+numbering of arXiv:2203.00321v1 (the version read): (H1)–(H3) and Remarks 2.1 and 2.3. -/
 structure Assumptions (C₀ A KN KM : ℝ) : Prop where
   sM_nonneg : 0 ≤ M.sM
   sM_le_one : M.sM ≤ 1
@@ -1401,11 +1404,11 @@ capacities from their Remarks 2.1 and 2.3, which assert that they exist under (H
 stability off the eigenvalues `0, ±√(1 + x₁ Q_φ'(x₁))` of the Jacobian. Here the carrying
 capacities' existence is a hypothesis, correcting those remarks (see `Assumptions`).
 
-Source: Y. Trivedi, R. Singh and A. Mohapatra, arXiv:2203.00321v1: Lemma 2.4 and Theorem 2.10(1)
-(the threshold), Lemma 2.5 and Theorem 2.10(2)–(3) (the stable nonzero fixed points and the
-unique stable positive one), Theorem 3.3 (the equilibrium, its formula and the uniqueness of the
-evolutionarily stable strategy) and Theorem 4.2 (the ideal free distribution); published in
-J. Difference Equ. Appl. 30 (2024) 1172–1193 (not consulted). -/
+Source: Y. Trivedi, R. Singh and A. Mohapatra, J. Difference Equ. Appl. 30 (2024) 1172–1193,
+numbering of arXiv:2203.00321v1 (the version read): Lemma 2.4 and Theorem 2.10(1) (the threshold),
+Lemma 2.5 and Theorem 2.10(2)–(3) (the stable nonzero fixed points and the unique stable positive
+one), Theorem 3.3 (the equilibrium, its formula and the uniqueness of the evolutionarily stable
+strategy) and Theorem 4.2 (the ideal free distribution). -/
 theorem extinction_threshold_and_evolutionarily_stable_fraction {C₀ A KN KM : ℝ}
     (h : M.Assumptions C₀ A KN KM) :
     (M.extinctionThreshold ∈ Ioo (0 : ℝ) 1 ∧
