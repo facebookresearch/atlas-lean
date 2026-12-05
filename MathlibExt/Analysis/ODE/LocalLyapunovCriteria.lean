@@ -41,8 +41,11 @@ namespace MathlibExt.Analysis.ODE.LocalLyapunov
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- A forward solution from `y` in `D` that extends every finite forward solution segment there.
-Only values at nonnegative times are compared. -/
+/-- The curve $\gamma$ starts at $\gamma(0)=y$ and solves the autonomous equation
+$\gamma'(t)=f(\gamma(t))$ for every $t\geq 0$, with the right derivative at zero. It stays in
+$D$ for all such times. For every $T\geq 0$, any curve $\eta$ with $\eta(0)=y$ that solves the
+same equation on $[0,T]$ (with derivatives taken within the interval) and stays in $D$ throughout
+$[0,T]$ agrees with $\gamma$ at every time in $[0,T]$. -/
 @[expose] def IsForwardExtension (D : Set E) (f : E → E) (y : E) (γ : ℝ → E) : Prop :=
   γ 0 = y ∧ IsIntegralCurveOn γ (fun _ => f) (Ici 0) ∧ MapsTo γ (Ici 0) D ∧
   ∀ T ≥ 0, ∀ η : ℝ → E, η 0 = y → IsIntegralCurveOn η (fun _ => f) (Icc 0 T) →
@@ -216,15 +219,25 @@ private theorem escape_of_growth {D : Set E} {f : E → E} {V : E → ℝ} {z : 
   · obtain ⟨T, hT, γ, h₀, hsol, hdom, hex⟩ := hexit
     exact ⟨T, hT, γ, h₀, hsol, hdom, (lt_of_not_ge hex).le⟩
 
-/-- **Lyapunov's direct method and instability theorem.** At an equilibrium of an autonomous
-locally Lipschitz field on an open domain, let `V` be continuously differentiable on a ball
-about the equilibrium. If `V` vanishes at the equilibrium and is positive elsewhere in the ball,
-a nonpositive orbital derivative implies stability: every sufficiently close initial state has a
-forward extension staying within the given tolerance. A strictly negative orbital derivative away
-from the equilibrium also gives convergence from a neighborhood. Independently, if the orbital
-derivative is at least `c * V` for some positive `c` and the positive set accumulates at the
-equilibrium, arbitrarily close starts have finite solution segments leaving a fixed ball.
-This last criterion does not require `V` to be positive definite. See Sontag, §§5.7–5.8. -/
+/-- **Lyapunov's direct method and instability theorem.** Let $E$ be a finite-dimensional real
+normed space and $D\subseteq E$ a fixed open domain. Let the autonomous field $f$ be locally
+Lipschitz on $D$, and let $z$ be an equilibrium: $f(z)=0$. Suppose that the open ball
+$B=B(z,R)$ has radius $R>0$ and is contained in $D$. The real-valued function $V$ need only be
+$C^1$ on $B$. Write $L_f V(x)=DV(x)[f(x)]$ for its orbital derivative.
+
+* **Stability and attraction.** Suppose $V(z)=0$ and $V(x)>0$ for every other point of $B$.
+  If $L_f V\leq 0$ on $B$, then for every $\varepsilon>0$ there is a $\delta>0$ such that each
+  start in $B(z,\delta)$ has a forward extension in $D$ staying in $B(z,\varepsilon)$ for all
+  nonnegative times. If $L_f V(x)<0$ at every point of $B$ other than $z$, then in addition
+  every start in some ball of positive radius about $z$ has a forward extension converging to $z$.
+* **Instability.** Independently of positive definiteness, suppose that $L_f V\geq cV$ on $B$
+  for some $c>0$, and that $z$ lies in the closure of the points of $B$ where $V>0$. Then there
+  is an $\varepsilon>0$ such that for every $\delta>0$ some start in $B(z,\delta)$ has a
+  solution segment on $[0,T]$, for some $T\geq 0$, that stays in $D$ throughout, including at
+  $T$, and ends at distance at least $\varepsilon$ from $z$. This conclusion requires no solution
+  beyond $T$.
+
+See Sontag, §§5.7–5.8. -/
 theorem lyapunov_criteria {D : Set E} {f : E → E} {z : E} {R : ℝ} {V : E → ℝ}
     (hD : IsOpen D) (hf : LocallyLipschitzOn D f) (heq : f z = 0) (hR : 0 < R)
     (hBD : ball z R ⊆ D) (hV : ContDiffOn ℝ 1 V (ball z R)) :
