@@ -172,4 +172,56 @@ example : IsGraphicalLassoEstimate !![0, 1; 1, 1] !![1, 1 / 2; 1 / 2, 0]
   · ext i j
     fin_cases i <;> fin_cases j <;> norm_num
 
+/-- With an unpenalized diagonal, `P = [[0, 1], [1, 0]]`, the singular `S = [[1, 1], [1, 1]]` has
+the estimate `I`, with certificate `Γ = [[1, -1], [-1, 1]]`; `existsUnique_isGraphicalLassoEstimate`
+does not apply (`P₀₀ = 0`), `existsUnique_isGraphicalLassoEstimate_of_offDiag_pos` does. -/
+theorem isGraphicalLassoEstimate_unpenalized_diag :
+    IsGraphicalLassoEstimate !![0, 1; 1, 0] !![1, 1; 1, 1] (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+  have hS : (!![1, 1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ).IsSymm :=
+    IsSymm.ext fun i j => by fin_cases i <;> fin_cases j <;> rfl
+  have hP : (!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ).IsSymm :=
+    IsSymm.ext fun i j => by fin_cases i <;> fin_cases j <;> rfl
+  rw [isGraphicalLassoEstimate_iff (fun i j => by fin_cases i <;> fin_cases j <;> norm_num) hP hS
+    PosDef.one, inv_one]
+  refine ⟨!![1, -1; -1, 1], fun i j => ?_, fun i j => ?_, ?_⟩
+  · fin_cases i <;> fin_cases j <;> norm_num
+  · fin_cases i <;> fin_cases j <;> norm_num
+  · ext i j
+    fin_cases i <;> fin_cases j <;> norm_num
+
+/-- The unique estimate for the unpenalized diagonal and the singular `S = [[1, 1], [1, 1]]` is
+`I`. -/
+example {Θ : Matrix (Fin 2) (Fin 2) ℝ}
+    (h : IsGraphicalLassoEstimate !![0, 1; 1, 0] !![1, 1; 1, 1] Θ) : Θ = 1 := by
+  have hS : (!![1, 1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ).PosSemidef := by
+    rw [show (!![1, 1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ) = vecMulVec ![1, 1] ![1, 1] by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [vecMulVec]]
+    simpa using posSemidef_vecMulVec_self_star (![1, 1] : Fin 2 → ℝ)
+  exact (existsUnique_isGraphicalLassoEstimate_of_offDiag_pos
+    (fun i j => by fin_cases i <;> fin_cases j <;> norm_num)
+    (fun i j hij => by fin_cases i <;> fin_cases j <;> simp_all) hS
+    (fun i => by fin_cases i <;> norm_num)).unique h isGraphicalLassoEstimate_unpenalized_diag
+
+/-- Without any penalty, the singular `S = [[1, 1], [1, 1]]` has no estimate: a positive definite
+`W` with `|Wᵢⱼ - Sᵢⱼ| ≤ 0` would be `S`. -/
+example : ¬ ∃ Θ, IsGraphicalLassoEstimate 0 !![1, 1; 1, 1] Θ := by
+  have hS : (!![1, 1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ).IsSymm :=
+    IsSymm.ext fun i j => by fin_cases i <;> fin_cases j <;> rfl
+  rw [exists_isGraphicalLassoEstimate_iff (P := 0) (fun _ _ => le_rfl) isSymm_zero hS]
+  rintro ⟨W, hW, hWS⟩
+  have hWeq : W = !![1, 1; 1, 1] := by
+    ext i j
+    have := hWS i j
+    rw [Matrix.zero_apply, abs_nonpos_iff, sub_eq_zero] at this
+    exact this
+  have := hW.det_pos
+  rw [hWeq, det_fin_two_of] at this
+  norm_num at this
+
+/-- An indefinite `S = [[1, 2], [2, 1]]` with `P = [[0, 2], [2, 0]]` has a unique estimate, as
+`W = I` satisfies `|Wᵢⱼ - Sᵢⱼ| ≤ Pᵢⱼ`. -/
+example : ∃! Θ, IsGraphicalLassoEstimate !![0, 2; 2, 0] !![1, 2; 2, 1] Θ :=
+  existsUnique_isGraphicalLassoEstimate_of_abs_sub_le (W := 1) PosDef.one fun i j => by
+    fin_cases i <;> fin_cases j <;> norm_num
+
 end MathlibExtTest.Probability.Statistics.GraphicalLasso
