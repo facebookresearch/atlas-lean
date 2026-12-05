@@ -19,7 +19,7 @@ Lazić and Parys). The corresponding question for separators of the even-cycle a
 ## Proof depends on
 
 - [Separating automata and universal trees have the same size](separating-automata-and-universal-trees-have-the-same.md)
-- [Quasipolynomial lower bound on universal trees](quasipolynomial-lower-bound-on-universal-trees.md)
+- [Quasipolynomial lower bound on universal trees](ordered-and-universal-trees/quasipolynomial-lower-bound-on-universal-trees.md)
 
 ## Sources
 
