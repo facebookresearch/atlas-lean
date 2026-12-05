@@ -227,7 +227,8 @@ public theorem trace_pow_two (M : Matrix (Fin 2) (Fin 2) ℝ)
     refine h.trans (congrArg (_ * ·) (sum_congr rfl fun r _ ↦ ?_))
     rw [show 2 * m + 1 - r - 1 = 2 * m - r by omega]
 
-/-- Expand the sum of the positive `k`-th powers of `x` and `1 - x` in powers of their product.
+/-- For real `x` and every integer `k ≥ 1`,
+`x ^ k + (1 - x) ^ k = k * ∑_{r=0}^{⌊k/2⌋} (-1)^r / (k - r) * C(k - r, r) * (x (1 - x)) ^ r`.
 This is the Girard–Waring identity for two numbers whose sum is one. -/
 public theorem pow_add_one_sub_pow_eq_sum (x : ℝ) (k : ℕ) (hk : 1 ≤ k) :
     x ^ k + (1 - x) ^ k = (k : ℝ) * ∑ r ∈ range (k / 2 + 1),
