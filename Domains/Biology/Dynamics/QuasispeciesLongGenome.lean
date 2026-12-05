@@ -1143,4 +1143,93 @@ private theorem eventually_mutationWeight_le (hκ : 2 ≤ κ) {ℓ : ℕ → ℕ
             (mul_nonneg (Nat.cast_nonneg _) (hq n).1)
       _ ≤ ε := hn
 
+-- The limit of the finite stationary points: a nonnegative `y` with `∑ y ≤ 1` and a number `φ`
+-- with `φ ≥ f(0) e^{-a}`, the limit equations and the mass identity
+-- `φ = ∑ yᵢ f(i) + (1 - ∑ yᵢ)`, is `0` below the threshold and the stationary state with
+-- `y 0 > 0` above it.
+private theorem limit_eq (ha : 0 < a) (hf0 : ∀ k, 0 < f k) (hmax : ∀ k, 0 < k → f k < f 0)
+    (hlim : Tendsto f atTop (𝓝 1)) {y : ℕ → ℝ} {φ : ℝ} (hy0 : ∀ k, 0 ≤ y k)
+    (hys : Summable y) (hφ : f 0 * Real.exp (-a) ≤ φ)
+    (heq : ∀ k, φ * y k = ∑ i ∈ Finset.range (k + 1), y i * f i *
+      (Real.exp (-a) * a ^ (k - i) / (k - i).factorial))
+    (hmass : φ = ∑' i, y i * f i + (1 - ∑' i, y i)) :
+    (f 0 * Real.exp (-a) < 1 → y = 0) ∧
+      (1 < f 0 * Real.exp (-a) → IsStationaryProb f a y ∧ 0 < y 0) := by
+  classical
+  obtain ⟨B, hB⟩ := exists_abs_le_of_tendsto hlim
+  have hyf := summable_norm_mul_of_abs_le hys hy0 hB
+  -- the summed limit equations
+  have hsum : φ * ∑' i, y i = ∑' i, y i * f i := by
+    have h1 := hasSum_conv_poisson hyf a
+    simp only [← heq] at h1
+    exact (hys.hasSum.mul_left φ).unique h1
+  have hprod : (1 - ∑' i, y i) * (φ - 1) = 0 := by
+    rw [← hsum] at hmass
+    linarith
+  -- a nonzero `y` has a leading index `K` with `φ = f(K) e^{-a}`
+  have hlead : ∀ hex : ∃ k, y k ≠ 0, φ = f (Nat.find hex) * Real.exp (-a) := by
+    intro hex
+    have hzero : ∀ k < Nat.find hex, y k = 0 := fun k hk => by
+      by_contra h
+      exact Nat.find_min hex hk h
+    have hpos : 0 < y (Nat.find hex) := lt_of_le_of_ne (hy0 _) (Ne.symm (Nat.find_spec hex))
+    have h := heq (Nat.find hex)
+    rw [Finset.sum_range_succ, Finset.sum_eq_zero fun j hj => by
+      rw [hzero j (Finset.mem_range.1 hj)]; ring] at h
+    simp only [Nat.sub_self, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one,
+      mul_one, zero_add] at h
+    have h' : y (Nat.find hex) * φ = y (Nat.find hex) * (f (Nat.find hex) * Real.exp (-a)) := by
+      linarith
+    exact mul_left_cancel₀ hpos.ne' h'
+  -- with `∑ y = 1`, `y` is a stationary probability vector
+  have hstat : ∑' i, y i = 1 → IsStationaryProb f a y := by
+    intro h1
+    have hmean : ∑' i, y i * f i = φ := by rw [hmass, h1]; ring
+    refine ⟨hy0, h1 ▸ hys.hasSum, fun k => ?_⟩
+    rw [infiniteField, hmean, ← heq k]
+    ring
+  have hle : ∀ k, f k ≤ f 0 := fun k => by
+    rcases Nat.eq_zero_or_pos k with hk | hk
+    · rw [hk]
+    · exact (hmax k hk).le
+  refine ⟨fun hlt => ?_, fun hgt => ?_⟩
+  · by_contra hne
+    have hex : ∃ k, y k ≠ 0 := by
+      by_contra h
+      push Not at h
+      exact hne (funext h)
+    have hφK := hlead hex
+    have hφ1 : φ < 1 := by
+      rw [hφK]
+      exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right (hle _) (Real.exp_pos _).le) hlt
+    have h1 : ∑' i, y i = 1 := by
+      have := hprod
+      rcases mul_eq_zero.1 this with h | h
+      · linarith
+      · linarith
+    obtain ⟨i, -, -, -, hmeani, hgei, -⟩ := isStationaryProb_leading ha hf0 hlim (hstat h1)
+    have hmean : ∑' i, y i * f i = φ := by rw [hmass, h1]; ring
+    linarith
+  · have hex : ∃ k, y k ≠ 0 := by
+      by_contra h
+      push Not at h
+      have hy : y = 0 := funext h
+      simp [hy] at hmass
+      linarith
+    have hφK := hlead hex
+    have hK : Nat.find hex = 0 := by
+      by_contra hK
+      have := hmax _ (Nat.pos_of_ne_zero hK)
+      have : f (Nat.find hex) * Real.exp (-a) < f 0 * Real.exp (-a) :=
+        mul_lt_mul_of_pos_right this (Real.exp_pos _)
+      linarith
+    have h1 : ∑' i, y i = 1 := by
+      rcases mul_eq_zero.1 hprod with h | h
+      · linarith
+      · linarith
+    refine ⟨hstat h1, ?_⟩
+    have := Nat.find_spec hex
+    rw [hK] at this
+    exact lt_of_le_of_ne (hy0 0) (Ne.symm this)
+
 end Domains.Biology.Dynamics.QuasispeciesLongGenome
