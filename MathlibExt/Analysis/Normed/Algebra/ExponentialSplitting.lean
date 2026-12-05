@@ -65,6 +65,7 @@ the bounded operators on a nonzero complex Banach space, with no `ℚ`-algebra s
 * `isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie`: the second-order
   Baker–Campbell–Hausdorff formula.
 -/
+
 @[expose] public section
 
 namespace MathlibExt.Analysis.Normed.Algebra.ExponentialSplitting
@@ -211,9 +212,10 @@ theorem isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie (x y : 𝔸) :
     (fun t : ℝ => exp (t • (x + y))
         - exp (t • x) * exp (t • y) * exp (t ^ 2 • ((-2⁻¹ : ℝ) • ⁅x, y⁆))) =O[𝓝 0]
       (fun t : ℝ => t ^ 3) := by
-  -- With `P t = exp (t • x) * exp (t • y)`, `L = lieCoefficient x y = ½ • ⁅x, y⁆` and
-  -- `Q t = exp (t ^ 2 • -L)`, the error is `t ^ 2 • ((P t - 1) * L) - (P t - exp (t • (x + y))
-  -- - t ^ 2 • L) - P t * (Q t - 1 - t ^ 2 • -L)`, and each term is `O(t ^ 3)`.
+  -- Write `P t = exp (t • x) * exp (t • y)`, `L = lieCoefficient x y = ½ • ⁅x, y⁆` and
+  -- `Q t = exp (t ^ 2 • -L)`. The error is `t ^ 2 • ((P t - 1) * L)`, minus the Lie remainder
+  -- `P t - exp (t • (x + y)) - t ^ 2 • L`, minus `P t * (Q t - 1 - t ^ 2 • -L)`, and each of the
+  -- three is `O(t ^ 3)`.
   set L := OperatorSplittingError.lieCoefficient x y with hL
   have hc : (-2⁻¹ : ℝ) • ⁅x, y⁆ = -L := by
     rw [hL, OperatorSplittingError.lieCoefficient, Ring.lie_def, one_div, neg_smul]
