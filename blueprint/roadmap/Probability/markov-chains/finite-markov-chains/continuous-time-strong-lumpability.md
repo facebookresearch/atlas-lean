@@ -1,14 +1,16 @@
 # Strong lumpability in continuous time
 
 Let $Q$ be a rate matrix on a finite nonempty set $S$, let $X$ be the canonical
-finite-state chain with generator $Q$, and let $\varphi:S\to T$ be onto a finite
-nonempty set. Put $V(x,a)=\mathbf 1_{\{\varphi(x)=a\}}$. If $QV=V\bar Q$
-for a real matrix $\bar Q$ on $T$, then $\bar Q$ is a rate matrix and
+finite-state chain with generator $Q$ and arbitrary initial probability vector
+$\pi$, and let $\varphi:S\to T$ be onto a finite nonempty set. Put
+$V(x,a)=\mathbf 1_{\{\varphi(x)=a\}}$. If $QV=V\bar Q$ for a real matrix
+$\bar Q$ on $T$, then $\bar Q$ is a rate matrix and
 $e^{uQ}V=Ve^{u\bar Q}$ for every $u\ge 0$.
 
-For every initial law of $X$, $Y_t=\varphi(X_t)$ has the canonical finite-state
-chain law with generator $\bar Q$ and the pushed-forward initial law. It is
-Markov with respect to the natural filtration of $X$ and to its own. More
+On $T^{[0,\infty)}$ with its coordinate product σ-algebra, the law of
+$Y=(\varphi(X_t))_{t\ge 0}$ equals the canonical path law with generator
+$\bar Q$ and initial probability vector $\bar\pi=\varphi_*\pi$. The process
+$Y$ is Markov with respect to the natural filtration of $X$ and to its own. More
 precisely, for every bounded $g:T\to\mathbb R$ and $0\le s\le t$, almost surely,
 
 $$\mathbb E[g(Y_t)\mid\mathcal F_s^X]
@@ -22,7 +24,7 @@ was given on a larger set.
 ## Depends on
 
 - [Rate matrix](../finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
-- [Path of a continuous-time Markov chain](../finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md)
+- [Path law of a finite continuous-time Markov chain with a random start](../finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/ctmc-path-measure.md)
 - [Transition semigroup of a continuous-time Markov chain](../finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/ctmc-transition.md)
 - [Natural filtration of a process](../../stochastic-calculus/blumenthal-zero-one-law/natural-filtration.md)
 - [Conditional expectation given a σ-field](../../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
@@ -46,11 +48,14 @@ not suffice. Exponential intertwining makes the result a function of $Y_s$,
 so the tower property gives the formula for
 $\mathcal F_s^Y\subseteq\mathcal F_s^X$.
 
-Applying this identity successively at ordered times gives the
-finite-dimensional product laws of the chain with generator $\bar Q$. A map
-between finite discrete spaces preserves right continuity and left limits, so
-the image has the same law on the càdlàg path space with its coordinate
-σ-field, which is determined by those finite-dimensional laws.
+The map on paths is measurable because each output coordinate is a function
+of the corresponding input coordinate. At time zero $Y$ has law $\bar\pi$.
+Starting at time zero and applying the conditional identity at successive
+ordered times gives the same finite-dimensional product laws as for the
+canonical chain with generator $\bar Q$ and initial law $\bar\pi$, to which
+the canonical conditional-expectation formula also applies. The
+finite-coordinate cylinders generate the coordinate product σ-algebra and
+determine a probability measure there, so the two path laws are equal.
 
 ## Sources
 
