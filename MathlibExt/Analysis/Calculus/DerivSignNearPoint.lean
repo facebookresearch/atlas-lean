@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.LinearAlgebra.AffineSpace.Ordered
 
 /-!
 # The sign of `f x - f x₀` near a point where the derivative does not vanish
@@ -32,30 +33,26 @@ open Filter Topology
 
 namespace MathlibExt.Analysis.Calculus
 
-/-- **A function with a positive derivative at a point increases through it.** If `f : ℝ → ℝ` has
-derivative `f' > 0` at `x₀`, then `f x₀ < f x` for every `x > x₀` close enough to `x₀`, and
-`f x < f x₀` for every `x < x₀` close enough to `x₀`.
+/-- **Positive derivative at a point: `f` is below `f x₀` just left and above it just right.** If
+`f : ℝ → ℝ` has derivative `f' > 0` at `x₀`, then `f x₀ < f x` for every `x > x₀` close enough to
+`x₀`, and `f x < f x₀` for every `x < x₀` close enough to `x₀`. The hypothesis does not imply
+that `f` is monotone on some neighbourhood of `x₀`.
 
-Source: derived here from `hasDerivAt_iff_tendsto_slope`. -/
+Source: derived here from `hasDerivAt_iff_tendsto_slope` and `slope_pos_iff`. -/
 theorem eventually_lt_of_hasDerivAt_pos {f : ℝ → ℝ} {f' x₀ : ℝ} (hf : HasDerivAt f f' x₀)
     (hpos : 0 < f') : (∀ᶠ x in 𝓝[>] x₀, f x₀ < f x) ∧ ∀ᶠ x in 𝓝[<] x₀, f x < f x₀ := by
   have hs : ∀ᶠ x in 𝓝[≠] x₀, 0 < slope f x₀ x :=
     (hasDerivAt_iff_tendsto_slope.1 hf).eventually (lt_mem_nhds hpos)
   constructor
   · filter_upwards [nhdsGT_le_nhdsNE x₀ hs, self_mem_nhdsWithin] with x hx hx0
-    rw [slope_def_field] at hx
-    have := (div_pos_iff_of_pos_right (sub_pos.2 hx0)).1 hx
-    linarith
+    exact (slope_pos_iff hx0).1 hx
   · filter_upwards [nhdsLT_le_nhdsNE x₀ hs, self_mem_nhdsWithin] with x hx hx0
-    rw [slope_def_field] at hx
-    have hx0' : x - x₀ < 0 := sub_neg.2 hx0
-    rcases div_pos_iff.1 hx with ⟨-, h⟩ | ⟨h, -⟩
-    · linarith
-    · linarith
+    exact (slope_pos_iff_gt hx0).1 hx
 
-/-- **A function with a negative derivative at a point decreases through it.** If `f : ℝ → ℝ` has
-derivative `f' < 0` at `x₀`, then `f x < f x₀` for every `x > x₀` close enough to `x₀`, and
-`f x₀ < f x` for every `x < x₀` close enough to `x₀`.
+/-- **Negative derivative at a point: `f` is above `f x₀` just left and below it just right.** If
+`f : ℝ → ℝ` has derivative `f' < 0` at `x₀`, then `f x < f x₀` for every `x > x₀` close enough to
+`x₀`, and `f x₀ < f x` for every `x < x₀` close enough to `x₀`. The hypothesis does not imply
+that `f` is monotone on some neighbourhood of `x₀`.
 
 Source: derived here from `eventually_lt_of_hasDerivAt_pos` applied to `-f`. -/
 theorem eventually_lt_of_hasDerivAt_neg {f : ℝ → ℝ} {f' x₀ : ℝ} (hf : HasDerivAt f f' x₀)

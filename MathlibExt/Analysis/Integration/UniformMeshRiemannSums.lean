@@ -18,8 +18,9 @@ import MathlibExt.Analysis.Numerical.Certified
 For `f : ℝ → ℝ`, a start point `x₀`, a step `h > 0` and `k : ℕ`, the left Riemann sum
 `h ∑_{i<k} f(x₀ + i h)` and the right Riemann sum `h ∑_{i<k} f(x₀ + (i + 1) h)` of `f` on
 `[x₀, x₀ + k h]` bracket the integral `∫_{x₀}^{x₀ + k h} f` when `f` is monotone on that interval,
-so that both differ from it by at most `h |f(x₀ + k h) - f(x₀)|`, and the averages of such an `f`
-over `[x₁, x]` are monotone in `x`.
+and in the reverse order when `f` is antitone there; in both cases each sum differs from the
+integral by at most `h |f(x₀ + k h) - f(x₀)|`. The averages of a monotone, resp. antitone, `f` over
+`[x₁, x]` are monotone, resp. antitone, in `x`.
 For `f` of class `C²` on `[0, 1]`, the right Riemann sums on the mesh `1 / M` satisfy
 `∑_{i<M} f((i + 1)/M) - M ∫₀¹ f → (f(1) - f(0))/2` as `M → ∞`, by the error bound for the
 trapezoidal rule.
@@ -34,7 +35,8 @@ trapezoidal rule.
   monotone, resp. antitone, on `[x₀, x₀ + k h]`, both Riemann sums differ from the integral by at
   most `h |f(x₀ + k h) - f(x₀)|`.
 * `mul_integral_le_mul_integral_of_monotoneOn`, `mul_integral_le_mul_integral_of_antitoneOn`: the
-  average of a monotone function over `[x₁, x]` is monotone in `x`.
+  average of a monotone, resp. antitone, function over `[x₁, x]` is monotone, resp. antitone, in
+  `x`.
 * `tendsto_sum_sub_mul_integral_of_contDiffOn`: for `f` of class `C²` on `[0, 1]`,
   `∑_{i<M} f((i + 1)/M) - M ∫₀¹ f → (f(1) - f(0))/2` as `M → ∞`.
 -/
