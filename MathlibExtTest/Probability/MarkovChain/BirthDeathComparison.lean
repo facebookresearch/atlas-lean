@@ -18,15 +18,16 @@ import Mathlib.Tactic.NormNum
 # Tests for the comparison with a birth–death chain
 
 * The symmetric gambler's ruin on `{0, 1, 2, 3}` (up and down with probability `1 / 2` from the
-  interior states): its fixation probability from `1` is `1 / 3`
-  (`BirthDeathChain.eq_fixationProb_of_up_pos`), and it increases with the initial state
-  (`BirthDeathChain.fixationProb_le_succ_of_down_pos`).
+  interior states): its fixation probability from `1` is `1 / 3`, both as the unique solution of
+  the first-step equations (`BirthDeathChain.eq_fixationProb_of_up_pos`) and from the closed
+  form `S 1 / S 3` (`BirthDeathChain.fixationProb_eq_scale_div`), and it increases with the
+  initial state (`BirthDeathChain.fixationProb_le_succ_of_down_pos`).
 * The comparison bounds (`BirthDeathChain.fixationProb_comp_le_of_comparison`,
   `BirthDeathChain.le_fixationProb_comp_of_comparison`) for the lazy walk on `{0, 1, 2}` that moves
   from `1` up with probability `1 / 2` and down with probability `1 / 4`: its probability of
-  absorption at `2` from `1` (which is `2 / 3`) lies between the fixation probabilities `1 / 2`
-  and `3 / 4` of the birth–death chains with up and down weights `1 / 4, 1 / 4` and `3 / 4, 1 / 4`
-  at `1`.
+  absorption at `2` from `1`, which is `2 / 3` (`Matrix.limUnder_pow_apply_eq_of_harmonic`), lies
+  between the fixation probabilities `1 / 2` and `3 / 4` of the birth–death chains with up and
+  down weights `1 / 4, 1 / 4` and `3 / 4, 1 / 4` at `1`.
 -/
 
 namespace MathlibExtTest.Probability.MarkovChain.BirthDeathComparison
@@ -50,6 +51,16 @@ example : BirthDeathChain.fixationProb half half 3 1 = 1 / 3 := by
   · norm_num at h
     exact h.symm
   · interval_cases i <;> norm_num [half]
+
+-- The closed form `S i / S N` (the source's formula (4)) for the symmetric gambler's ruin:
+-- `S 1 / S 3 = 1 / (1 + 1 + 1)`.
+example : BirthDeathChain.fixationProb half half 3 1 = 1 / 3 := by
+  rw [BirthDeathChain.fixationProb_eq_scale_div (by norm_num) half_le
+    (fun m hm0 hm3 => ⟨by simp [half, hm0, hm3], by simp [half, hm0, hm3]⟩) (by simp [half])
+    (by simp [half]) (by simp [half]) (by simp [half]) (by norm_num)]
+  simp [BirthDeathChain.scale, BirthDeathChain.rho, half, Finset.sum_range_succ,
+    Finset.prod_range_succ]
+  norm_num
 
 -- The fixation probability increases with the initial state.
 example : BirthDeathChain.fixationProb half half 3 1 ≤ BirthDeathChain.fixationProb half half 3 2 :=
@@ -118,6 +129,19 @@ private theorem fixationProb_at1 {p q : ℝ} (hp : 0 < p) (hq : 0 ≤ q) (hpq : 
 
 private theorem eq_one_of_not_mem {x : Fin 3} (hx : x ∉ ({0, 2} : Set (Fin 3))) : x = 1 := by
   fin_cases x <;> simp_all
+
+-- From `1`, the lazy walk is absorbed at `2` with probability `2 / 3`, the unique solution of the
+-- first-step equation `u 1 = u 0 / 4 + u 1 / 4 + u 2 / 2` with `u 0 = 0` and `u 2 = 1`.
+example : u 1 = 2 / 3 := by
+  have h := limUnder_pow_apply_eq_of_harmonic lazy_mem (B := {0, 2})
+    (by rintro b (rfl | rfl) <;> norm_num [lazy]) lazy_reach (z := 2) (by simp)
+    (φ := ![0, 2 / 3, 1]) (fun x hx => ?_) (by simp) (fun b hb hb2 => ?_) 1
+  · simpa [u] using h
+  · obtain rfl := eq_one_of_not_mem hx
+    norm_num [lazy, Fin.sum_univ_three]
+  · rcases hb with rfl | rfl
+    · simp
+    · exact absurd rfl hb2
 
 -- The boundary values of a birth–death chain on `{0, 1, 2}` with weights vanishing at `0` and `2`
 -- agree with those of `u`.

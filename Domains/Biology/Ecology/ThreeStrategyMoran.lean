@@ -52,7 +52,8 @@ proof nor, for the comparison chains of extreme `Z⁺` and `Z⁻`, a large popul
 * `replaceProb`, `transition`: the replacement weights and the transition matrix.
 * `fixationProb`, `upProb`, `downProb`: the fixation probabilities and the up- and down-step
   weights `Z⁺`, `Z⁻`.
-* `PositiveFitness`, `payoffFitness`: positive fitnesses, and the pay-off fitnesses (16).
+* `PositiveFitness`, `payoffFitness`, `constFitness`: positive fitnesses, the pay-off fitnesses
+  (16), and frequency-independent fitnesses.
 * `IsMeshInterior`: the interior points of a set of states.
 * `lowUp`, `lowDown`, `highUp`, `highDown`: the comparison chains `min Z⁺`, `max Z⁻`, `max Z⁺`
   and `min Z⁻` over the states with a given count.
@@ -70,9 +71,9 @@ The results of the first ten items, except `sum_filter_transition_up` and
 * `existsUnique_fixationProb`: for `N ≠ 0`, the first-step equations with the boundary values `1`
   at the monomorphic state of type `t` and `0` where `t` is absent have the unique solution
   `fixationProb φ N t`.
-* `exists_border_le`: the maximum principle: a function that solves the first-step equations at
-  the interior points of a set `R` of states is, at each point of `R`, at most its value at some
-  border point of `R`.
+* `exists_border_le`, `exists_border_ge`: the maximum and minimum principles: a function that
+  solves the first-step equations at the interior points of a set `R` of states is, at each point
+  of `R`, at most (resp. at least) its value at some border point of `R`.
 * `sum_fixationProb`: for `N ≠ 0`, the three fixation probabilities add up to `1`.
 * `fixationProb_eq_of_edge`: for `N ≠ 0`, on an edge of the triangle, `fixationProb` is the
   fixation probability of a two-strategy Moran process.
@@ -217,55 +218,46 @@ variable {φ N}
 
 /-! ### Moves -/
 
-theorem replace_apply (x : Fin 3 → ℕ) (k l m : Fin 3) :
+private theorem replace_apply (x : Fin 3 → ℕ) (k l m : Fin 3) :
     replace x k l m = x m + (if m = k then 1 else 0) - (if m = l then 1 else 0) := by
   simp [replace, Pi.single_apply]
 
-theorem replace_self (x : Fin 3 → ℕ) (k : Fin 3) : replace x k k = x := by
-  funext m
-  rw [replace_apply]
-  split_ifs <;> omega
-
-theorem replace_apply_left (x : Fin 3 → ℕ) {k l : Fin 3} (hkl : k ≠ l) :
+private theorem replace_apply_left (x : Fin 3 → ℕ) {k l : Fin 3} (hkl : k ≠ l) :
     replace x k l k = x k + 1 := by
   rw [replace_apply]
   simp [hkl]
 
-theorem replace_apply_right (x : Fin 3 → ℕ) {k l : Fin 3} (hkl : k ≠ l) :
+private theorem replace_apply_right (x : Fin 3 → ℕ) {k l : Fin 3} (hkl : k ≠ l) :
     replace x k l l = x l - 1 := by
   rw [replace_apply]
   simp [Ne.symm hkl]
 
-theorem replace_apply_of_ne (x : Fin 3 → ℕ) {k l m : Fin 3} (hmk : m ≠ k) (hml : m ≠ l) :
-    replace x k l m = x m := by
-  rw [replace_apply]
-  simp [hmk, hml]
-
-theorem sum_replace (x : Fin 3 → ℕ) {k l : Fin 3} (hl : 0 < x l) :
+private theorem sum_replace (x : Fin 3 → ℕ) {k l : Fin 3} (hl : 0 < x l) :
     ∑ m, replace x k l m = ∑ m, x m := by
   simp only [Fin.sum_univ_three, replace_apply]
   fin_cases k <;> fin_cases l <;> simp at hl ⊢ <;> omega
 
-theorem replace_ne (x : Fin 3 → ℕ) {k l : Fin 3} (hkl : k ≠ l) : replace x k l ≠ x := by
+private theorem replace_ne (x : Fin 3 → ℕ) {k l : Fin 3} (hkl : k ≠ l) : replace x k l ≠ x := by
   intro h
   have := congrFun h k
   rw [replace_apply_left x hkl] at this
   omega
 
-theorem moveTo_val (x : State N) {k l : Fin 3} (hl : 0 < x.1 l) :
+private theorem moveTo_val (x : State N) {k l : Fin 3} (hl : 0 < x.1 l) :
     (moveTo x k l : Fin 3 → ℕ) = replace x k l := by
   have h : ∑ m, replace x k l m = N := (sum_replace x.1 hl).trans x.2
   simp [moveTo, h]
 
-theorem replaceProb_eq_zero_of_right (x : Fin 3 → ℕ) (k : Fin 3) {l : Fin 3} (hl : x l = 0) :
+private theorem replaceProb_eq_zero_of_right (x : Fin 3 → ℕ) (k : Fin 3) {l : Fin 3}
+    (hl : x l = 0) :
     replaceProb φ N x k l = 0 := by
   simp [replaceProb, hl]
 
-theorem replaceProb_eq_zero_of_left (x : Fin 3 → ℕ) {k : Fin 3} (l : Fin 3) (hk : x k = 0) :
+private theorem replaceProb_eq_zero_of_left (x : Fin 3 → ℕ) {k : Fin 3} (l : Fin 3) (hk : x k = 0) :
     replaceProb φ N x k l = 0 := by
   simp [replaceProb, hk]
 
-theorem apply_le (x : State N) (k : Fin 3) : x.1 k ≤ N :=
+private theorem apply_le (x : State N) (k : Fin 3) : x.1 k ≤ N :=
   calc x.1 k ≤ ∑ m, x.1 m := single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ k)
     _ = N := x.2
 
@@ -840,9 +832,14 @@ theorem exists_border_le (hφ : PositiveFitness φ N) (R : Set (State N)) {u : S
       exact Bd.le_sup' u (by simp [Bd, hyR, hyi])
     · simp [hyR]
 
--- Minimum principle for the three-strategy Moran process. Under the hypotheses of
--- `exists_border_le`, for every `x ∈ R` some border point `b` of `R` has `u(b) ≤ u(x)`: the minimum
--- of `u` on a nonempty `R` is attained at a border point.
+/-- **Minimum principle for the three-strategy Moran process.** Let `PositiveFitness φ N` hold and
+let `R` be a set of states. If `u(x) = ∑_y P(x, y) u(y)` at every interior point `x` of `R`
+(`IsMeshInterior`), where `P = transition φ N`, then for every `x ∈ R` some border point `b` of
+`R` has `u(b) ≤ u(x)`: the minimum of `u` on a nonempty `R` is attained at a border point.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Proposition 1, for connected regions and the fixation probabilities; derived here, for any region,
+from `exists_border_le` applied to `-u`. -/
 theorem exists_border_ge (hφ : PositiveFitness φ N) (R : Set (State N)) {u : State N → ℝ}
     (hu : ∀ x ∈ R, IsMeshInterior R x → u x = ∑ y, transition φ N x y * u y) {x : State N}
     (hx : x ∈ R) : ∃ b ∈ R, ¬ IsMeshInterior R b ∧ u b ≤ u x := by
@@ -898,20 +895,20 @@ def edgeState (N : ℕ) (k l : Fin 3) (i : ℕ) : State N :=
     simp only [Pi.add_apply, sum_add_distrib, Finset.sum_pi_single', mem_univ, ite_true]
     omega⟩
 
-theorem edgeState_apply_left {k l : Fin 3} (hkl : k ≠ l) {i : ℕ} (hi : i ≤ N) :
+private theorem edgeState_apply_left {k l : Fin 3} (hkl : k ≠ l) {i : ℕ} (hi : i ≤ N) :
     (edgeState N k l i : Fin 3 → ℕ) k = i := by
   simp [edgeState, hkl, min_eq_left hi]
 
-theorem edgeState_apply_right {k l : Fin 3} (hkl : k ≠ l) {i : ℕ} (hi : i ≤ N) :
+private theorem edgeState_apply_right {k l : Fin 3} (hkl : k ≠ l) {i : ℕ} (hi : i ≤ N) :
     (edgeState N k l i : Fin 3 → ℕ) l = N - i := by
   simp [edgeState, Ne.symm hkl, min_eq_left hi]
 
-theorem edgeState_apply_of_ne {k l m : Fin 3} (hmk : m ≠ k) (hml : m ≠ l) (i : ℕ) :
+private theorem edgeState_apply_of_ne {k l m : Fin 3} (hmk : m ≠ k) (hml : m ≠ l) (i : ℕ) :
     (edgeState N k l i : Fin 3 → ℕ) m = 0 := by
   simp [edgeState, hmk, hml]
 
 -- A state in which the third type `m` is absent lies on the edge of the types `k` and `l`.
-theorem eq_edgeState {k l m : Fin 3} (hkl : k ≠ l) (hmk : m ≠ k) (hml : m ≠ l) {x : State N}
+private theorem eq_edgeState {k l m : Fin 3} (hkl : k ≠ l) (hmk : m ≠ k) (hml : m ≠ l) {x : State N}
     (hx : x.1 m = 0) : x = edgeState N k l (x.1 k) := by
   have hs : x.1 k + x.1 l + x.1 m = N := by
     have h2 := x.2
@@ -1221,7 +1218,7 @@ theorem highDown_le (k : Fin 3) (x : State N) : highDown φ N k (x.1 k) ≤ down
 -- `i ≤ N`, then one state `x` with `x k = i` attains both `lowUp φ N k i` (the minimum of `Z⁺`) and
 -- `lowDown φ N k i` (the maximum of `Z⁻`), and one state `y` with `y k = i` attains both
 -- `highUp φ N k i` (the maximum of `Z⁺`) and `highDown φ N k i` (the minimum of `Z⁻`).
-theorem exists_extremizers (hφ : PositiveFitness φ N) (k : Fin 3) {i : ℕ} (hi : i ≤ N) :
+private theorem exists_extremizers (hφ : PositiveFitness φ N) (k : Fin 3) {i : ℕ} (hi : i ≤ N) :
     (∃ x : State N, x.1 k = i ∧ upProb φ N k x = lowUp φ N k i ∧
       downProb φ N k x = lowDown φ N k i) ∧
     ∃ y : State N, y.1 k = i ∧ upProb φ N k y = highUp φ N k i ∧
@@ -1294,7 +1291,7 @@ theorem comparison_bounds (hφ : PositiveFitness φ N) (hN : N ≠ 0) (k : Fin 3
 
 /-! ### The edges of the triangle -/
 
-theorem totalFitness_edgeState {k l : Fin 3} (hkl : k ≠ l) {i : ℕ} (hi : i ≤ N) :
+private theorem totalFitness_edgeState {k l : Fin 3} (hkl : k ≠ l) {i : ℕ} (hi : i ≤ N) :
     totalFitness φ (edgeState N k l i) =
       i * φ k (edgeState N k l i) + ((N : ℝ) - i) * φ l (edgeState N k l i) := by
   unfold totalFitness
@@ -1308,7 +1305,7 @@ theorem totalFitness_edgeState {k l : Fin 3} (hkl : k ≠ l) {i : ℕ} (hi : i �
 -- `i ≤ N` individuals of type `k` and `N - i` of type `l`, the up-step weight of type `k` is the
 -- two-strategy Moran up-step `i f / (i f + (N - i) g) · (N - i) / N`, with `f` and `g` the
 -- fitnesses of `k` and `l` there.
-theorem upProb_edgeState {k l : Fin 3} (hkl : k ≠ l) {i : ℕ} (hi : i ≤ N) :
+private theorem upProb_edgeState {k l : Fin 3} (hkl : k ≠ l) {i : ℕ} (hi : i ≤ N) :
     upProb φ N k (edgeState N k l i) =
       i * φ k (edgeState N k l i) / (i * φ k (edgeState N k l i) +
         ((N : ℝ) - i) * φ l (edgeState N k l i)) * (((N : ℝ) - i) / N) := by
@@ -1318,7 +1315,7 @@ theorem upProb_edgeState {k l : Fin 3} (hkl : k ≠ l) {i : ℕ} (hi : i ≤ N) 
 -- individuals of type `k` and `N - i` of type `l`, the down-step weight of type `k` is the
 -- two-strategy Moran down-step `(N - i) g / (i f + (N - i) g) · i / N`, with `f` and `g` the
 -- fitnesses of `k` and `l` there.
-theorem downProb_edgeState (hφ : PositiveFitness φ N) {k l : Fin 3} (hkl : k ≠ l) {i : ℕ}
+private theorem downProb_edgeState (hφ : PositiveFitness φ N) {k l : Fin 3} (hkl : k ≠ l) {i : ℕ}
     (hi : i ≤ N) :
     downProb φ N k (edgeState N k l i) =
       ((N : ℝ) - i) * φ l (edgeState N k l i) / (i * φ k (edgeState N k l i) +
@@ -1406,8 +1403,12 @@ theorem fixationProb_eq_of_edge (hφ : PositiveFitness φ N) (hN : N ≠ 0) {k l
 
 /-! ### Frequency-independent fitnesses -/
 
--- Frequency-independent fitnesses. The fitness functions that give each type `k` the
--- constant fitness `c k`.
+/-- **Frequency-independent fitnesses of the three-strategy Moran process.** For constants
+`c : Fin 3 → ℝ`, the fitness functions `constFitness c` that give each type `k` the fitness `c k`
+at every count vector.
+
+Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
+Theorem 4 (frequency-independent fitnesses `f`, `g`, `h`). -/
 def constFitness (c : Fin 3 → ℝ) : Fin 3 → (Fin 3 → ℕ) → ℝ := fun k _ => c k
 
 theorem positiveFitness_const {c : Fin 3 → ℝ} (hc : ∀ k, 0 < c k) :
@@ -1428,7 +1429,7 @@ private theorem moranDown_self (r : ℝ) : Moran.moranDown r N N = 0 := by simp 
 
 -- For `r > 0`, `N ≠ 0` and `i ≤ N`, the fixation probability of the birth–death chain of the
 -- two-strategy Moran process is `moranFixation r N i`.
-theorem bdFixationProb_moran {r : ℝ} (hr : 0 < r) (hN : N ≠ 0) {i : ℕ} (hi : i ≤ N) :
+private theorem bdFixationProb_moran {r : ℝ} (hr : 0 < r) (hN : N ≠ 0) {i : ℕ} (hi : i ≤ N) :
     BirthDeathChain.fixationProb (Moran.moranUp r N) (Moran.moranDown r N) N i =
       Moran.moranFixation r N i :=
   Moran.eq_moranFixation hr hN
@@ -1550,7 +1551,7 @@ theorem fixationProb_le_moranFixation_const {c : Fin 3 → ℝ} (hc : ∀ k, 0 <
   · exact mul_le_mul_of_nonneg_right (by linarith) (div_nonneg hk'.le hNpos.le)
 
 -- `moranFixation` in the form `(1 - r ^ (-i)) / (1 - r ^ (-N))` for `r ≠ 1`.
-theorem moranFixation_eq_zpow {r : ℝ} (hr : r ≠ 1) (N i : ℕ) :
+private theorem moranFixation_eq_zpow {r : ℝ} (hr : r ≠ 1) (N i : ℕ) :
     Moran.moranFixation r N i = (1 - r ^ (-(i : ℤ))) / (1 - r ^ (-(N : ℤ))) := by
   simp [Moran.moranFixation, hr, zpow_neg, zpow_natCast, inv_pow]
 
@@ -1622,7 +1623,7 @@ theorem fixationProb_bounds_const {f g h : ℝ} (hh : 0 < h) (hgh : h < g) (hfg 
 
 -- For `r > 1` and `N ≠ 0`, the two-strategy fixation probability from `i` is at least
 -- `1 - r⁻¹ ^ i`.
-theorem one_sub_pow_le_moranFixation {r : ℝ} (hr : 1 < r) (hN : N ≠ 0) (i : ℕ) :
+private theorem one_sub_pow_le_moranFixation {r : ℝ} (hr : 1 < r) (hN : N ≠ 0) (i : ℕ) :
     1 - r⁻¹ ^ i ≤ Moran.moranFixation r N i := by
   have hρ0 : 0 ≤ r⁻¹ := inv_nonneg.mpr (zero_le_one.trans hr.le)
   have hρ1 : r⁻¹ < 1 := inv_lt_one_of_one_lt₀ hr
@@ -1786,7 +1787,9 @@ that one step raises or lowers the count of type `t`. Then, for every type `t`:
    `π = BirthDeathChain.fixationProb a b N` satisfies `π (x t) ≤ fixationProb φ N t x`; if
    `Z⁺(x) ≤ a (x t)` and `b (x t) ≤ Z⁻(x)` instead, `fixationProb φ N t x ≤ π (x t)`. The chains
    `(lowUp, lowDown)` (`min Z⁺`, `max Z⁻` over the states with `x t = i`) and
-   `(highUp, highDown)` (`max Z⁺`, `min Z⁻`) are such chains, so
+   `(highUp, highDown)` (`max Z⁺`, `min Z⁻`) are such chains: their weights satisfy these
+   conditions, and `lowUp (x t) ≤ Z⁺(x)`, `Z⁻(x) ≤ lowDown (x t)`, `Z⁺(x) ≤ highUp (x t)` and
+   `highDown (x t) ≤ Z⁻(x)` at every state `x`; so
    `π^low (x t) ≤ fixationProb φ N t x ≤ π^up (x t)` for every `N ≥ 1`; and among the states with
    the same count of type `t`, `Z⁺(x) ≤ Z⁺(y)` exactly when `Z⁻(y) ≤ Z⁻(x)`, so the extremizing
    states of `Z⁺` and `Z⁻` coincide.
@@ -1848,6 +1851,10 @@ theorem fixationProb_coupling_bounds {M : Matrix (Fin 3) (Fin 3) ℝ} (hM : ∀ 
       (∀ i, i = 0 ∨ i = N → lowUp (payoffFitness M w N) N t i = 0 ∧
         lowDown (payoffFitness M w N) N t i = 0 ∧ highUp (payoffFitness M w N) N t i = 0 ∧
         highDown (payoffFitness M w N) N t i = 0) ∧
+      (∀ x : State N, lowUp (payoffFitness M w N) N t (x.1 t) ≤ upProb (payoffFitness M w N) N t x ∧
+        downProb (payoffFitness M w N) N t x ≤ lowDown (payoffFitness M w N) N t (x.1 t) ∧
+        upProb (payoffFitness M w N) N t x ≤ highUp (payoffFitness M w N) N t (x.1 t) ∧
+        highDown (payoffFitness M w N) N t (x.1 t) ≤ downProb (payoffFitness M w N) N t x) ∧
       (∀ x : State N, BirthDeathChain.fixationProb (lowUp (payoffFitness M w N) N t)
           (lowDown (payoffFitness M w N) N t) N (x.1 t) ≤ fixationProb (payoffFitness M w N) N t x ∧
         fixationProb (payoffFitness M w N) N t x ≤ BirthDeathChain.fixationProb
@@ -1890,6 +1897,7 @@ theorem fixationProb_coupling_bounds {M : Matrix (Fin 3) (Fin 3) ℝ} (hM : ∀ 
         ⟨fun hc => bdFixationProb_le_fixationProb (hφ N) hN t hle ha0 hb0 haN hbN hc,
           fun hc => fixationProb_le_bdFixationProb (hφ N) hN t hle ha0 hb0 haN hbN hc⟩,
       fun i hi => comparison_le (hφ N) t hi, fun i hi => comparison_endpoints (hφ N) t hi,
+      fun x => ⟨lowUp_le t x, le_lowDown t x, le_highUp t x, highDown_le t x⟩,
       comparison_bounds (hφ N) hN t, fun x y hxy => upProb_le_upProb_iff (hφ N) hxy⟩,
     fun f g h hh hgh hfg => ⟨fun N hN hc x => ?_, fun hc a ha x hx => ?_⟩⟩
   · obtain ⟨u', -, hu'⟩ := existsUnique_fixationProb (hφ N) hN t
