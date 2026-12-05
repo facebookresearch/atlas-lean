@@ -23,27 +23,27 @@ $\theta d$. With zero migration it is instead $\theta$ within a deme.
 
 ## Proof depends on
 
-- [Integrability of a conditionally Poisson count](../poisson-mutation-on-the-kingman-genealogy/integrable-nat-cast-of-has-cond-distrib.md)
-- [Conditional Poisson mean](../poisson-mutation-on-the-kingman-genealogy/cond-exp-nat-cast-of-has-cond-distrib-po.md)
+- [Integrability of a conditionally Poisson count](../site-frequency-spectrum/poisson-mutation-on-the-kingman-genealogy/integrable-nat-cast-of-has-cond-distrib.md)
+- [Conditional Poisson mean](../site-frequency-spectrum/poisson-mutation-on-the-kingman-genealogy/cond-exp-nat-cast-of-has-cond-distrib-po.md)
 
 ## Background
 
-- [Kingman genealogy instance](../pairwise-differences-under-poisson-mutation/integral-pair-diff-of-mutation.md)
+- [Kingman genealogy instance](../site-frequency-spectrum/pairwise-differences-under-poisson-mutation/integral-pair-diff-of-mutation.md)
 - [Symmetric-island within-deme mean](within-time.md)
 
 ## Expansion
 
-Apply the conditional-Poisson results, [integrability of a conditionally Poisson count](../poisson-mutation-on-the-kingman-genealogy/integrable-nat-cast-of-has-cond-distrib.md) and [its conditional mean](../poisson-mutation-on-the-kingman-genealogy/cond-exp-nat-cast-of-has-cond-distrib-po.md), with conditioning
+Apply the conditional-Poisson results, [integrability of a conditionally Poisson count](../site-frequency-spectrum/poisson-mutation-on-the-kingman-genealogy/integrable-nat-cast-of-has-cond-distrib.md) and [its conditional mean](../site-frequency-spectrum/poisson-mutation-on-the-kingman-genealogy/cond-exp-nat-cast-of-has-cond-distrib-po.md), with conditioning
 variable $T$ and measurable rate $\rho(t)=\theta t$.
 Integrability of $\rho(T)$ follows from that of $T$; integrating the
 conditional mean proves the identity.
 Those results do not require Kingman holding times; this page is their
 genealogy application, not a second conditional-Poisson or Kingman result.
 
-A general marked-population construction of the [coalescent model of f-statistics](../../population-structure/coalescence-times-f-statistics-and-pca/coalescent-model.md) is a separate statement.
+A general marked-population construction of the [coalescent model of f-statistics](../../population-structure/f-statistics/coalescence-times-f-statistics-and-pca/coalescent-model.md) is a separate statement.
 The count identity alone supplies neither the population allele-frequency
 fields nor their square integrability, the sampling convention, the
-measure over sites, or the equality of that model's [mean heterozygosity](../../population-structure/coalescence-times-f-statistics-and-pca/mean-het.md) with this
+measure over sites, or the equality of that model's [mean heterozygosity](../../population-structure/f-statistics/coalescence-times-f-statistics-and-pca/mean-het.md) with this
 expected sequence-difference count. These bridges must be constructed
 before claiming its f-statistic assumption has been discharged.
 

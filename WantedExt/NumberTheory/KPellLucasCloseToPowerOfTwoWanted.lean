@@ -14,13 +14,15 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.NumberTheory.Real.GoldenRatio
 public import MathlibExt.NumberTheory.KPellLucasCloseToPowerOfTwo
 public import MathlibExt.NumberTheory.KPellLucasDominantRoot
+public import MathlibExt.NumberTheory.KPellLucasCloseToPowerOfTwoKPellLucasDominantRootBounds
 
 /-!
 # `k`-Pell–Lucas numbers close to a power of 2
 
 Statements from Mohamadou Bachabi, Bakary Kourouma, and Alain Togbé, *On k-Pell-Lucas Numbers
 Close to a Power of 2*, INTEGERS 25 (2025), Article A67. The recurrence and Lemmas 6–8 are in
-`MathlibExt.NumberTheory.KPellLucasCloseToPowerOfTwo`.
+`MathlibExt.NumberTheory.KPellLucasCloseToPowerOfTwo`, and `kPellLucas_dominantRoot_bounds` is
+proved in `MathlibExt.NumberTheory.KPellLucasCloseToPowerOfTwoKPellLucasDominantRootBounds`.
 
 The `k`-generalized Pell–Lucas sequence starts with `k - 2` zeros followed by `Q_0 = Q_1 = 2`,
 and `Q_n = 2 Q_{n-1} + Q_{n-2} + ⋯ + Q_{n-k}` for `n ≥ 2`; here it is `kPellLucas k n` for
@@ -44,24 +46,6 @@ a Power of 2*, INTEGERS 25 (2025), Article A67, Corollary 1 (`integers-2025-A67-
 public theorem_wanted kPellLucas_eq_two_pow_iff (k n m : ℕ) (hk : 2 ≤ k) (hn : 1 ≤ n)
     (hm : 1 ≤ m) :
     kPellLucas k n = 2 ^ m ↔ (n = 1 ∧ m = 1) ∨ (n = 3 ∧ m = 4 ∧ 3 ≤ k)
-
-/-- **Bounds for the dominant root of the $k$-Pell–Lucas polynomial (Lemma 1).** Let $k \ge 2$ be
-a natural number and let $\alpha > 0$ be a real number with
-$\alpha^k = 2\alpha^{k-1} + \sum_{i=0}^{k-2} \alpha^i$, that is, a positive real root of
-$\Phi_k(x) = x^k - 2x^{k-1} - \sum_{i=0}^{k-2} x^i$. Write
-$g_k(z) = (z - 1) / ((k + 1) z^2 - 3kz + k - 1)$ and let $\varphi$ be the golden ratio. Then
-(a) $0.276 < g_k(\alpha) < 0.5$, and $|g_k(\beta)| < 1$ for every complex root $\beta \ne \alpha$
-of $\Phi_k$; and (b) $\varphi^2 (1 - \varphi^{-k}) < \alpha < \varphi^2$.
-
-Source: Mohamadou Bachabi, Bakary Kourouma, and Alain Togbé, *On k-Pell-Lucas Numbers Close to
-a Power of 2*, INTEGERS 25 (2025), Article A67, Lemma 1 (`integers-2025-A67-lem-1`). -/
-public theorem_wanted kPellLucas_dominantRoot_bounds (k : ℕ) (hk : 2 ≤ k) (α : ℝ) (hα : 0 < α)
-    (hroot : α ^ k = 2 * α ^ (k - 1) + ∑ i ∈ Finset.range (k - 1), α ^ i) :
-    (0.276 < (α - 1) / ((k + 1) * α ^ 2 - 3 * k * α + k - 1) ∧
-      (α - 1) / ((k + 1) * α ^ 2 - 3 * k * α + k - 1) < 0.5 ∧
-      ∀ β : ℂ, β ^ k = 2 * β ^ (k - 1) + ∑ i ∈ Finset.range (k - 1), β ^ i → β ≠ α →
-        ‖(β - 1) / ((k + 1) * β ^ 2 - 3 * k * β + k - 1)‖ < 1) ∧
-    goldenRatio ^ 2 * (1 - (goldenRatio ^ k)⁻¹) < α ∧ α < goldenRatio ^ 2
 
 /-- **Absolute bounds for $k$-Pell–Lucas numbers close to a power of two (Lemma 9).** Let $k$, $n$
 and $m$ be natural numbers with $k \ge 2$, $m \ge 1$ and $n \ge k + 1$, and let $Q^{(k)}_n$ be
