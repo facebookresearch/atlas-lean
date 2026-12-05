@@ -28,8 +28,13 @@ pp. 25–27. This module defines the logic; the undecidability statement is sepa
 
 namespace Cslib.Logic.PolyadicCounting
 
-/-- De Bruijn syntax: `ge k φ m ψ` compares the counts of `k`- and `m`-tuples satisfying
-`φ` and `ψ` respectively. A unary predicate is identified by its symbol `p`. -/
+/-- **Formulas of monadic first-order logic with polyadic counting.** De Bruijn syntax over
+countably many unary predicate symbols, with equality. `bot` is falsity, `neg` negation and `conj`
+conjunction. `pred p i` says that variable `i` has unary property `p`, and `equal i j` that
+variables `i` and `j` are equal. `ex φ` binds index 0 of `φ`, and outer index `j` becomes `j + 1`.
+`ge k φ m ψ` says that at least as many `k`-tuples satisfy `φ` as `m`-tuples satisfy `ψ`: in `φ`
+the indices below `k` are the tuple's coordinates and index `k + j` is outer index `j`; likewise
+with `m` in `ψ`. -/
 inductive Formula where
   | bot
   | pred (p i : ℕ)
@@ -40,8 +45,11 @@ inductive Formula where
   | ge (k : ℕ) (φ : Formula) (m : ℕ) (ψ : Formula)
   deriving DecidableEq
 
-/-- A fixed pairing code for the syntax. Distinct leading tags distinguish the constructors,
-and every tuple arity and variable or predicate index is retained. -/
+/-- **Codes of polyadic counting formulas.** The code of a formula is `Nat.pair t c`, where
+`t = 0, …, 6` is the position of its constructor in `bot`, `pred`, `equal`, `neg`, `conj`, `ex`,
+`ge`, and `c` pairs its fields: `0` for `bot`, `Nat.pair p i` for `pred p i`, `Nat.pair i j` for
+`equal i j`, `φ.code` for `neg φ` and `ex φ`, `Nat.pair φ.code ψ.code` for `conj φ ψ`, and
+`Nat.pair (Nat.pair k φ.code) (Nat.pair m ψ.code)` for `ge k φ m ψ`. -/
 def Formula.code : Formula → ℕ
   | .bot => Nat.pair 0 0
   | .pred p i => Nat.pair 1 (Nat.pair p i)
@@ -76,7 +84,14 @@ subsets or of tuples with distinct entries. A true nullary predicate has count o
 def tupleCount (n k : ℕ) (p : (Fin k → Fin n) → Bool) : ℕ :=
   (Finset.univ.filter (fun u ↦ p u = true)).card
 
-/-- Evaluate a formula under a unary-predicate interpretation and an outer assignment. -/
+/-- **Truth of a polyadic counting formula.** Evaluate a formula on the carrier `Fin n`, with
+`P p` interpreting the unary symbol `p` and `ρ` assigning the variable indices. `bot` is false;
+`pred p i` holds when `P p (ρ i)`; `equal i j` holds when `ρ i = ρ j`; `neg` and `conj` are
+negation and conjunction. `ex φ` holds when `φ` holds for some element `x` of the carrier at
+index 0, with outer index `j` at `j + 1`. `ge k φ m ψ` holds when the number of tuples
+`u : Fin k → Fin n` for which `φ` holds under `prepend u ρ` is at least the number of tuples
+`v : Fin m → Fin n` for which `ψ` holds under `prepend v ρ`; both counts range over all ordered
+tuples, repeated entries included (`tupleCount`). -/
 def Formula.eval {n : ℕ} (P : ℕ → Fin n → Bool) (ρ : ℕ → Fin n) : Formula → Bool
   | .bot => false
   | .pred p i => P p (ρ i)
@@ -96,12 +111,8 @@ def FiniteSat (φ : Formula) : Prop :=
 def finiteSatCodes : Set ℕ := Formula.code '' {φ : Formula | FiniteSat φ}
 
 /-- Membership of a well-formed input code is exactly satisfiability of that formula. -/
-theorem code_mem_finiteSatCodes (φ : Formula) : φ.code ∈ finiteSatCodes ↔ FiniteSat φ := by
-  constructor
-  · rintro ⟨ψ, hψ, he⟩
-    exact Formula.code_injective he ▸ hψ
-  · intro h
-    exact ⟨φ, h, rfl⟩
+theorem code_mem_finiteSatCodes (φ : Formula) : φ.code ∈ finiteSatCodes ↔ FiniteSat φ :=
+  Formula.code_injective.mem_set_image
 
 /-- A finitely valid sentence is closed and true on every nonempty finite carrier, for every
 interpretation of the predicates and every assignment. An open tautology is not a sentence. -/
@@ -114,12 +125,8 @@ def finiteValidCodes : Set ℕ := Formula.code '' {φ : Formula | FiniteValidSen
 
 /-- For a code of a formula the finite validity language tests both closure and validity. -/
 theorem code_mem_finiteValidCodes (φ : Formula) :
-    φ.code ∈ finiteValidCodes ↔ FiniteValidSentence φ := by
-  constructor
-  · rintro ⟨ψ, hψ, he⟩
-    exact Formula.code_injective he ▸ hψ
-  · intro h
-    exact ⟨φ, h, rfl⟩
+    φ.code ∈ finiteValidCodes ↔ FiniteValidSentence φ :=
+  Formula.code_injective.mem_set_image
 
 /-- When all tuples qualify, their count is the cardinality of the Cartesian power. -/
 theorem tupleCount_true (n k : ℕ) : tupleCount n k (fun _ ↦ true) = n ^ k := by
