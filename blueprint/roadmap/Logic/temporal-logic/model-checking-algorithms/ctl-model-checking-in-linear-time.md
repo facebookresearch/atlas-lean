@@ -9,7 +9,11 @@ Let $M = (S, R, P)$ be a finite Kripke structure whose transition relation $R$ i
 
 ## Proof depends on
 
-- [Finite-state CTL model checking by structural recursion](../model-checking-for-computation-tree-logic/sat.md)
+None.
+
+## Related algorithm
+
+[Finite-state CTL model checking by structural recursion](../model-checking-for-computation-tree-logic/sat.md) also computes satisfying states, by fixed-point iteration. The linear bound above is for the graph searches, not for that iteration.
 
 ## Sources
 
