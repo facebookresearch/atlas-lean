@@ -146,13 +146,6 @@ def regular (R : C) [RingObj R] : ModuleObj R R where
   smul_add := RingObj.mul_add R
   add_smul := RingObj.add_mul R
 
-variable {A : C} [RingObj A] in
-/-- For the regular action `ModuleObj.regular A` of a ring object on itself, `a • b = a * b` on
-generalized elements. -/
-lemma regular_smul_eq_mul {T : C} (a b : T ⟶ A) :
-    letI := ModuleObj.regular A
-    a • b = a * b := rfl
-
 end ModuleObj
 
 /-- The property that a morphism of module objects preserves addition and scalar
