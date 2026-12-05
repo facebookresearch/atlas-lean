@@ -36,8 +36,8 @@ open Set Cslib.MachineLearning.OptimisticOptimization
 /-! ## The dyadic partition of `[0, 1)` -/
 
 -- The semi-metric, `δ`, the bounded diameters and the well-shaped cells are public, for the tests
--- of near-optimal cells; the value of the semi-metric is public too, for the tests of the loss of
--- StoSOO.
+-- of near-optimal cells; the value of the semi-metric and `two_pow_mul_halfLength` are public too,
+-- for the tests of the loss of StoSOO.
 
 /-- The semi-metric `ℓ(x, y) = |x - y|` on `[0, 1)`. -/
 public noncomputable def absDist : SemiMetric (Ico (0 : ℝ) 1) where
@@ -66,7 +66,7 @@ theorem mem_dyadic_cell_iff (h : ℕ) (i : Fin (2 ^ h)) (x : Ico (0 : ℝ) 1) :
   rw [dyadic_cell, mem_preimage, mem_Ico, div_le_iff₀ (by positivity),
     lt_div_iff₀ (by positivity), mul_comm (x : ℝ)]
 
-theorem two_pow_mul_halfLength (h : ℕ) : (2 : ℝ) ^ h * halfLength h = 1 / 2 := by
+public theorem two_pow_mul_halfLength (h : ℕ) : (2 : ℝ) ^ h * halfLength h = 1 / 2 := by
   rw [halfLength, pow_succ]
   field_simp
 
