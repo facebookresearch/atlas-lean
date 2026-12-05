@@ -1,4 +1,5 @@
 # Selective sweeps
+- [Kim–Nielsen $\omega$ statistic for the LD signature of a selective sweep](kim-nielsen-omega-statistic.md)
 
 ## The deterministic logistic sweep
 

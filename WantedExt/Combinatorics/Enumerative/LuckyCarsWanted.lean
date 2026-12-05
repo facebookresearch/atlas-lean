@@ -103,45 +103,4 @@ theorem_wanted sum_q_second_spot (n : ℕ) (hn : 2 ≤ n) :
       3 / 4 * ((n + 1 : ℚ)) ^ (n - 1) -
         1 / 4 * ((n : ℚ) - 1) ^ (n - 1)
 
-/-- **Decreasing lucky-car counts (Lemma 22).** Number the cars and spots $0, \dots, n-1$, and let
-$q^{\mathrm{dec}}_n(i, j)$ be the number of weakly decreasing parking functions of length $n$ in
-which car $i$ prefers spot $j$ and is lucky. For all $i, j \in \{0, \dots, n-1\}$, if $i + j < n$
-then
-$$q^{\mathrm{dec}}_n(i, j) = \frac{(n-i-j)^2}{(n-i)(n-j)} \binom{n-i+j-1}{j} \binom{n-j+i-1}{i},$$
-and $q^{\mathrm{dec}}_n(i, j) = 0$ otherwise.
-
-In the one-based indexing of the source the condition reads $i + j \le n + 1$.
-
-Source: Steve Butler et al., "Lucky Cars and Lucky Spots in
-Parking Functions", Lemma 22. -/
-theorem_wanted qDec_eq (n : ℕ) (i j : Fin n) :
-    (qDec n i j : ℚ) =
-      if i.val + j.val < n then
-        ((n - i.val - j.val : ℚ)) ^ 2 /
-            ((n - i.val) * (n - j.val)) *
-          Nat.choose (n - i.val + j.val - 1) j.val *
-          Nat.choose (n - j.val + i.val - 1) i.val
-      else 0
-
-/-- **Lucky spots of weakly decreasing parking functions as a sum.** Number the cars and spots
-$0, \dots, n-1$. For cars $i$ and spots $j$, let $q^d_n(i, j)$ be the number of weakly decreasing
-parking functions $f$ of length $n$ (that is, $f(0) \ge f(1) \ge \dots \ge f(n-1)$) with
-$f(i) = j$ in which car $i$ is lucky. Then for every spot $j$,
-$$\sum_{i=0}^{n-1} q^d_n(i, j) = \sum_{i=1}^{n-j} \frac{(n-i-j+1)^2}{(n+1-i)(n-j)}
-\binom{n-i+j}{j} \binom{n-j+i-2}{i-1}.$$
-
-The left side counts the weakly decreasing parking functions in which spot $j$ is lucky, that
-is, taken by a car that prefers it.
-
-Source: Steve Butler et al., "Lucky Cars and Lucky Spots in
-Parking Functions", Corollary 23. -/
-theorem_wanted card_dec_lucky_spot_eq_sum (n : ℕ) (j : Fin n) :
-    (∑ i : Fin n, (qDec n i j : ℚ)) =
-      ∑ i ∈ Finset.Icc 1 (n - j.val),
-        ((n : ℚ) - i - j.val + 1) ^ 2 /
-            ((n + 1 - i) * (n - j.val)) *
-          Nat.choose (n - i + j.val) j.val *
-          Nat.choose (n - j.val + i - 2) (i - 1)
-
-
 end MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted

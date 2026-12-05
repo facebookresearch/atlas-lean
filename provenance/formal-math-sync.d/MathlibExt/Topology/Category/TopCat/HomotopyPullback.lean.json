@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Topology/Category/TopCat/HomotopyPullback.lean",
+      "backport": "not-needed",
+      "disposition": "diverged",
+      "published_sha256": "27b560addcc3e6b364c647b7f236782207793bfa7396c5ab3396bb56f4d40a39",
+      "rationale": "Retain the reviewed compact-open homotopy-pullback module and original clients as additions outside a global sync. Their bodies are unchanged from the verified origin snapshot 290ce6981c6a215c5892666d549a63ed130bd178 and the existing global snapshot ce8c29ddc196a723b04323e66d8ea039cd8a9bbf; this records their introduction without moving the global pin.",
+      "upstream_sha256": "61d82fe402f2154eb27f2b452f8146fbdb0ecc49b41140dbfeb6a5532e986164",
+      "upstream_commit": "290ce6981c6a215c5892666d549a63ed130bd178"
+    }
+  ]
+}

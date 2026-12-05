@@ -32,7 +32,7 @@ Each (B) statement implies each (A) statement. If the positive steady states of 
 - [Weakly reversible reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
 - [Deficiency of a chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/deficiency.md)
 - [Global attractor conjecture for single linkage class networks](../../chemical-reaction-network-theory/persistence-of-mass-action-systems/persistence-and-the-global-attractor-conjecture/global-attractor-conjecture/global-attractor-conjecture-for-single-linkage-class-networks.md)
-- [The global attractor conjecture in dimension three](../../../not-yet-classified/low-dimensional-persistence/tendsto-equilibrium-of-finrank-three.md)
+- [The global attractor conjecture in dimension three](../../chemical-reaction-network-theory/persistence-of-mass-action-systems/low-dimensional-persistence/tendsto-equilibrium-of-finrank-three.md)
 
 ## Proof depends on
 

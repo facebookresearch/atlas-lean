@@ -10,3 +10,5 @@ Rooted binary phylogenetic networks generalize phylogenetic trees by allowing re
 - [Unrooted tree-based networks](unrooted-tree-based-networks/README.md)
 - [Network classes and their characterizations](network-classes-and-their-characterizations/README.md)
 - [Network classes and tree-basedness](network-classes-and-tree-basedness/README.md)
+- [Phylogenetic network generators](phylogenetic-network-generators/README.md)
+- [Universal tree-based networks](universal-tree-based-networks/README.md)

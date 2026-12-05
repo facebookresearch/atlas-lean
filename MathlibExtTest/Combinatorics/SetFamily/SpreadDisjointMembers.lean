@@ -16,8 +16,8 @@ open Finset SetFamily
 
 namespace MathlibExtTest.Combinatorics.SetFamily.SpreadDisjointMembers
 
--- For sets of size at most one the threshold is `64 r`: a relatively `128`-spread family of
--- nonempty such sets has two distinct disjoint members.
+-- For sets of size at most one the threshold is `64 r`: a nonzero relatively `128`-spread multiset
+-- of nonempty sets of size at most one has two distinct disjoint members.
 example {α : Type*} [Finite α] {F : Multiset (Finset α)} {κ : Set.Ioi (1 : ℝ)} (hF : F ≠ 0)
     (hne : ∀ A ∈ F, A.Nonempty) (h1 : ∀ A ∈ F, #A ≤ 1) (hs : IsRelSpread F κ)
     (hκ : (128 : ℝ) ≤ κ) : ∃ A ∈ F, ∃ B ∈ F, A ≠ B ∧ Disjoint A B := by
