@@ -1,10 +1,10 @@
 # Unit action on Milnor–Witt residues
 
-For a valued field, a valuation-ring unit u and a homogeneous class alpha, partial_v^pi([u]alpha)=epsilon[ubar]partial_v^pi(alpha), and partial_v^pi(⟨u⟩alpha)=⟨ubar⟩partial_v^pi(alpha).
+For a valued field, a valuation-ring unit $u$ and a homogeneous class $\alpha$, $\partial_v^\pi([u]\alpha)=\epsilon[\bar u]\partial_v^\pi(\alpha)$ and $\partial_v^\pi(\langle u\rangle\alpha)=\langle\bar u\rangle\partial_v^\pi(\alpha)$.
 
 ## Proof sketch
 
-In the left-T normal form of the residue ring, multiplication by the constant degree-one class[ubar] changes the T coefficient by epsilon[ubar]. A central degree-zero square class gives no epsilon. These formulas also follow on the uniformizer/unit generators and then by additivity.
+In the left-$T$ normal form of the residue ring, left multiplication by the constant degree-one class $[\bar u]$ multiplies the $T$ coefficient by $\epsilon[\bar u]$. A central degree-zero square class gives no factor of $\epsilon$. These formulas also follow on the uniformizer and unit generators and then by additivity.
 
 ## Depends on
 
@@ -17,4 +17,5 @@ In the left-T normal form of the residue ring, multiplication by the constant de
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Proposition3.17; checked author Proposition2.17(2–3), printed p.70.
+- Morel, *A¹-Algebraic Topology over a Field*, Lecture Notes in Mathematics 2052 (2012) — [published book](https://doi.org/10.1007/978-3-642-29514-0), Proposition 3.17.
+- Morel, *A¹-Algebraic Topology over a Field* — [author copy](https://www.math.lmu.de/~morel/Prepublications/A1TopologyLNM.pdf#page=70), Proposition 2.17(2)–(3), p. 70.

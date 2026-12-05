@@ -12,4 +12,4 @@ The two-dimensional axiom exchanges adjacent cuts. Near the generic point of the
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Lemma2.13; checked author Lemma1.13, complete regular-parameter proof, printed pp.26–28.
+- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics 2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Lemma 2.13; author copy: Lemma 1.13, complete regular-parameter proof, printed pp. 26–28.

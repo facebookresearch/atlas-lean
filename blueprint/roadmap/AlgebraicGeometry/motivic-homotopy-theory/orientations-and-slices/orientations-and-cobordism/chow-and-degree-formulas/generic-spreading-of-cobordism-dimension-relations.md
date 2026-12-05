@@ -12,4 +12,4 @@ Spread the smooth map and all line bundles to finite-presentation data over a sm
 
 ## Sources
 
-- Levine–Morel, Algebraic Cobordism, Springer Monographs in Mathematics (2007) — [source edition](https://doi.org/10.1007/3-540-36824-8), Lemma4.4.2, original relation-spreading argument, author printed pp.99–100; Definitions2.4.1/2.4.10, dimension and section relations; the relative-dimension expansion is made explicit here.
+- Levine–Morel, [*Algebraic Cobordism*](https://doi.org/10.1007/3-540-36824-8), Springer Monographs in Mathematics (2007), Lemma 4.4.2, pp. 123–124, for spreading cycles and relations. Definition 2.4.1, p. 36, and Lemmas 2.4.2 and 2.4.4, p. 37, give the dimension quotient and nilpotence; Definition 2.4.5 and Lemma 2.4.7, p. 37, give the section relations; Definition 2.4.10 and Remark 2.4.11, pp. 38–39, give the formal group law quotient.

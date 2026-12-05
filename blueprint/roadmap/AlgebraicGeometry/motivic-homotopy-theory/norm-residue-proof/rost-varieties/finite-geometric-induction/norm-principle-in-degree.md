@@ -13,4 +13,4 @@ Quantify the norm principle with its degree and field class explicit. This predi
 
 ## Sources
 
-- Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [source edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), Theorems10.18/11.1, explicitly degree-indexed for the induction.
+- Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [source edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), Theorems 10.18/11.1, explicitly degree-indexed for the induction.

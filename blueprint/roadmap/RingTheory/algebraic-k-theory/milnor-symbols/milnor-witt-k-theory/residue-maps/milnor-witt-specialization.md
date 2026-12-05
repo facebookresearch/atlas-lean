@@ -1,10 +1,10 @@
 # Milnor–Witt specialization
 
-Define s_v^pi as the constant coefficient of Theta_pi. It is a graded ring homomorphism and satisfies s_v^pi(alpha)=partial_v^pi([pi]alpha)−[−1]partial_v^pi(alpha).
+Define $s_v^\pi$ as the constant coefficient of $\Theta_\pi$. It is a graded ring homomorphism and satisfies $s_v^\pi(\alpha)=\partial_v^\pi([\pi]\alpha)-[-1]\partial_v^\pi(\alpha)$.
 
 ## Construction
 
-The ideal(T) quotient of the auxiliary ring is K_*^MW(kappa), so constant coefficient is a ring map. Multiplying the left-T normal form by T gives the displayed formula.
+The quotient of the auxiliary ring by the ideal $(T)$ is $K_*^{MW}(\kappa)$, so taking the constant coefficient is a ring map. Multiplying the left-$T$ normal form by $T$ gives the specialization formula.
 
 ## Depends on
 
@@ -13,4 +13,4 @@ The ideal(T) quotient of the auxiliary ring is K_*^MW(kappa), so constant coeffi
 
 ## Sources
 
-- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter2 formula7 and the Morel3.16 Serre construction.
+- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter 2, formula (7) and the Serre auxiliary ring from Morel’s Lemma 3.16 in the published book.

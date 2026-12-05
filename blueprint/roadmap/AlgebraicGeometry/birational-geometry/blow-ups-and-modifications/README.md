@@ -1,6 +1,6 @@
-# Blow ups and modifications
+# Blow-ups and modifications
 
-Definitions and results in blow ups and modifications.
+
 
 ## Further constructions and results
 

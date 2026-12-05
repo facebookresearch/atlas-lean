@@ -4,7 +4,7 @@ On ω_*(X), projective pushforward composes the represented map, a smooth quasi-
 
 ## Construction
 
-Perform each operation on the actual smooth projective-map generators of the double-point quotient.
+Apply each operation to the generators represented by projective maps from smooth schemes.
 
 ## Depends on
 
@@ -12,4 +12,4 @@ Perform each operation on the actual smooth projective-map generators of the dou
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), §§5.1–5.2.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [publication DOI](https://doi.org/10.1007/s00222-008-0160-8); [author copy](https://people.math.ethz.ch/~rahul/acrj.pdf), §§ 3.1–3.2 (pp. 17–19), the generator formulas, unit, and Lemma 3.1 on the resulting Borel–Moore functor with product.

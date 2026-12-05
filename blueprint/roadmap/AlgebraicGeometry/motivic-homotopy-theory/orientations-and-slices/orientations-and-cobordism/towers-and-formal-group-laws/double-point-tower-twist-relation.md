@@ -16,4 +16,4 @@ Embed both projective bundles in P(E⊕L⊕L(H)); their divisor classes differ b
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Lemma24 and Lemma25, complete Picard/tower extension proof.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” [*Inventiones mathematicae* 176 (2009), 63–130](https://doi.org/10.1007/s00222-008-0160-8). In the [journal-form author copy](https://people.math.ethz.ch/~rahul/acrj.pdf), § 7.2, pp. 35–37: Lemma 7.1 gives the linear equivalence and the proof of Lemma 7.2 extends the tower by Picard restriction. Applying Lemma 5.2 (pp. 25–26) gives the alternating correction for the twisted class minus the original, as displayed in Lemma 9.2, pp. 37–38, of the [earlier author copy](https://people.math.ethz.ch/~rahul/acr.pdf).

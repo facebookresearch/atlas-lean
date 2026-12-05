@@ -1,6 +1,6 @@
 # The positive Bass law
 
-For a connectively Nisnevich-local connective spectral presheaf F, the canonical map F→tau_ge0 U(F) is an equivalence.
+For a connectively Nisnevich-local connective spectral presheaf $F$, the canonical map $F\to\tau_{\ge0}U(F)$ is an equivalence.
 
 ## Proof sketch
 
@@ -16,4 +16,4 @@ The projective-line semiorthogonal sequence splits its F value into two copies o
 
 ## Sources
 
-- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics269 (2015),399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Definition4.34 and Proposition4.37, full split/retract proof.
+- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics 269 (2015), 399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Definition 4.34 and Proposition 4.37, full split/retract proof.

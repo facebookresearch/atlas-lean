@@ -13,5 +13,5 @@ Proper cycle multiplicities and flat pullback preserve principal divisors and gi
 
 ## Sources
 
-- Fulton, Intersection Theory, second edition, Ergebnisse der Mathematik2 (1998) — [source edition](https://doi.org/10.1007/978-1-4612-1700-8), §§1.4–1.10 and §§2.1–2.3, Chern/divisor intersection and dimension/section rules.
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), §4.3 geometric-type target axioms.
+- Fulton, Intersection Theory, second edition, Ergebnisse der Mathematik 2 (1998) — [source edition](https://doi.org/10.1007/978-1-4612-1700-8), §§ 1.4–1.10 and §§ 2.1–2.3, Chern/divisor intersection and dimension/section rules.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [publication DOI](https://doi.org/10.1007/s00222-008-0160-8); [author copy](https://people.math.ethz.ch/~rahul/acrj.pdf), §§ 2.3–2.4 (pp. 12–14), Definition 2.1 and the geometric-type axioms; this specifies the axioms, rather than verifying them for Chow groups.

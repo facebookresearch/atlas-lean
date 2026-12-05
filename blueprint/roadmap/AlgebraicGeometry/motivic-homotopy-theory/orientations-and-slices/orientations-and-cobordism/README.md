@@ -30,7 +30,7 @@ The statements below develop orientations and cobordism.
 
 - [Chow and degree formulas](chow-and-degree-formulas/README.md)
 
-- [Global chern and translation](global-chern-and-translation/README.md)
+- [Global Chern operators and translation](global-chern-and-translation/README.md)
 
 - [Towers and formal group laws](towers-and-formal-group-laws/README.md)
 

@@ -17,4 +17,4 @@ Unit and symmetry come from the hypersurface coefficients. For three globally ge
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Proposition32, full coefficient proof.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” [*Inventiones mathematicae* 176 (2009), 63–130](https://doi.org/10.1007/s00222-008-0160-8). In the [journal-form author copy](https://people.math.ethz.ch/~rahul/acrj.pdf), § 8, pp. 42–44: the hypersurface coefficients give the unit and symmetry; Proposition 8.2 is the globally generated tensor identity, and Proposition 8.3 uses Proposition 6.4 (pp. 31–32) on triples of projective spaces to prove associativity coefficient by coefficient.

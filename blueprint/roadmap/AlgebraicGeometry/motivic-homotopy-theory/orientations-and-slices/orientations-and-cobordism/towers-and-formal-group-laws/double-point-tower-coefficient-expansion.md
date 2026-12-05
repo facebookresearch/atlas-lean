@@ -17,4 +17,5 @@ Induct on dim Y. Repeatedly twist summands by the chosen Picard generators until
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Lemma26 and Corollaries27–28; the Picard restriction hypothesis is retained.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” [*Inventiones mathematicae* 176 (2009), 63–130](https://doi.org/10.1007/s00222-008-0160-8). In the [journal-form author copy](https://people.math.ethz.ch/~rahul/acrj.pdf), § 7.3, pp. 38–41: Lemma 7.3 gives the induction with the Picard restriction hypothesis, Corollary 7.4 gives the unique projective-product coefficients, and Corollary 7.5 gives the expansion on the bilinear hypersurface itself.
+- Levine–Morel, [*Algebraic Cobordism*](https://doi.org/10.1007/3-540-36824-8), Springer Monographs in Mathematics (2007), Remark 2.5.4, p. 44, for the projective-bundle description of the bilinear hypersurfaces used in the example, not the admissible-tower expansion.

@@ -16,4 +16,4 @@ Blow up the pencil base locus (A∪B)∩C. Near E its singularity is ab=cz. Blow
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Lemma16 and its explicit two-blow-up/local-chart proof.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [publication DOI](https://doi.org/10.1007/s00222-008-0160-8); [author copy](https://people.math.ethz.ch/~rahul/acrj.pdf), § 5.2, Lemma 5.2 (pp. 25–26), the extended relation and its two-blow-up proof, including the local equation $ab=cz$ and the correction towers.

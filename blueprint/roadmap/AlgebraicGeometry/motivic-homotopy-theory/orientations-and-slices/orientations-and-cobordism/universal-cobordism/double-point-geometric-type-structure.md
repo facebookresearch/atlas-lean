@@ -21,4 +21,4 @@ Basic functoriality gives A1/A2/A6/A7; the arbitrary Chern extension gives A3/A4
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Theorem2, §11.2 and Proposition40 final verification.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” [*Inventiones mathematicae* 176 (2009), 63–130](https://doi.org/10.1007/s00222-008-0160-8). In the [journal-form author copy](https://people.math.ethz.ch/~rahul/acrj.pdf), Theorem 2, p. 5; Lemma 3.1, p. 19, for the underlying functor; § 9.2, p. 47, for the assembled oriented structure and the Lazard map from Proposition 8.3; Lemma 9.3 and Proposition 9.4, pp. 46–47, for Dim and FGL; and § 10.2, Proposition 10.4, pp. 50–51, for the final Sect verification.

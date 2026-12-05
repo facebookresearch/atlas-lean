@@ -1,6 +1,6 @@
 # Compact generators of general motivic spectra
 
-For qcqs S, suspension spectra of finitely presented smooth S-schemes are compact in SH_infinity(S). Their shifts by the inverted motivic affine-line sphere generate SH_infinity(S) under colimits.
+For qcqs $S$, suspension spectra of finitely presented smooth $S$-schemes are compact in $\mathrm{SH}_\infty(S)$. Their shifts by the inverted motivic affine-line sphere generate $\mathrm{SH}_\infty(S)$ under colimits.
 
 ## Proof sketch
 
@@ -16,4 +16,4 @@ Nisnevich excision and affine-line invariance are preserved under filtered colim
 
 ## Sources
 
-- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology14 (2014),3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), PropositionsC.7(1) andC.12(1)–(2), with formulaC-11.
+- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology 14 (2014), 3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), Propositions C.7(1) and C.12(1)–(2), with formula C-11.

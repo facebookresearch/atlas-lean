@@ -23,4 +23,4 @@ The statements below develop homotopy and motivic k theory.
 - [The motivic K spectral sequence for smooth complex varieties](smooth-motivic-k-spectral-sequence.md)
 - [The smooth-complex slice filtration on K](smooth-complex-motivic-k-filtration.md)
 
-- [Severi brauer zero cycles](severi-brauer-zero-cycles/README.md)
+- [Severi–Brauer zero-cycles](severi-brauer-zero-cycles/README.md)

@@ -19,4 +19,4 @@ Use the SNC linear equivalence $S_{n,m}+Y_{n,m−1}∼Y_{n−1,m}$ and admissibl
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Lemmas37–39, all finite-stage range and coefficient comparisons.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Lemmas 37–39, all finite-stage range and coefficient comparisons.

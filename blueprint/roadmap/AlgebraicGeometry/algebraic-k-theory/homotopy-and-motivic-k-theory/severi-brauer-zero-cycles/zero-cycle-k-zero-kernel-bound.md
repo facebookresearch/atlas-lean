@@ -1,6 +1,6 @@
 # The zero-cycle K0 kernel bound
 
-For X as above, the kernel of the cycle-class map CH0(X)→K0(X), [x]↦[O_x], is annihilated by (d−1)!.
+Let $X$ be smooth and quasi-projective of pure dimension $d\ge 1$ over a characteristic-zero field. The kernel of $\mathrm{CH}_0(X)\to K_0(X)$, sending $[x]$ to $[\mathcal O_x]$, is annihilated by $(d-1)!$.
 
 ## Proof sketch
 
@@ -8,8 +8,9 @@ The image lies in the codimension-d topological filtration, whose lower Chern cl
 
 ## Depends on
 
+- [The ordinary Chow groups](../../../intersection-theory/chow-groups/ordinary-chow-group.md)
 - [Top Chern class of a closed point](../../chern-characters-and-riemann-roch/chern-classes-and-zero-cycles/top-chern-class-of-a-closed-point.md)
 
 ## Sources
 
-- Fulton, Intersection Theory, second edition, Ergebnisse der Mathematik, third series 2 (1998) — [source edition](https://doi.org/10.1007/978-1-4612-1700-8), Example15.3.6; Theorem15.3/Example15.3.1 and topological filtration of Example15.1.5.
+- Fulton, *Intersection Theory*, 2nd ed. (1998) — [published edition](https://doi.org/10.1007/978-1-4612-1700-8), Examples 15.1.5 and 15.3.6, and the closed-point computation in Example 15.3.1.
