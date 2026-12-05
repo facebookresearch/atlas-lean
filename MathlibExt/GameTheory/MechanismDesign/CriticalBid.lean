@@ -16,9 +16,11 @@ public import MathlibExt.GameTheory.Mechanisms.Myerson
 /-!
 # Critical bids for binary service
 
-Fix the other bids. An upper set `W` of nonnegative winning reports can include or exclude
-its lower endpoint; it can also be empty. The critical-payment rule charges the infimum
-only on a win. In particular, the infimum of the empty set is never used as an offer.
+Fix the other bids and let `W` be the set of winning reports. When `W` is an upper set it can
+include or exclude its lower endpoint, and it can be empty. The critical-payment rule charges
+the infimum only on a win; in particular, the infimum of the empty set is never used as an
+offer. Each result states which of these hypotheses it uses: that every winning report is
+nonnegative (`W ⊆ Ici 0`), that `W` is an upper set, or that some report wins.
 
 Source: T. Roughgarden, *CS364A: Algorithmic Game Theory* (Stanford, Fall 2013),
 Lecture 3, Theorem 4.3, and Lecture 4, §1.3 (critical bids).
@@ -39,22 +41,26 @@ noncomputable def allocation (W : Set ℝ) (b : ℝ) : ℝ := by
 noncomputable def payment (W : Set ℝ) (b : ℝ) : ℝ := by
   classical exact if b ∈ W then cutoff W else 0
 
-/-- A winning report cannot be below the critical bid. -/
+/-- If every winning report is nonnegative, no winning report is below the critical bid. -/
 theorem cutoff_le_of_mem {W : Set ℝ} (hn : W ⊆ Ici 0) {b : ℝ} (hb : b ∈ W) :
     cutoff W ≤ b := csInf_le ⟨0, hn⟩ hb
 
-/-- If winning is possible, every losing report is at most the critical bid. -/
+/-- If the winning reports form a nonempty upper set, every losing report is at most the
+critical bid. -/
 theorem le_cutoff_of_notMem {W : Set ℝ} (hu : IsUpperSet W) (hW : W.Nonempty)
     {b : ℝ} (hb : b ∉ W) : b ≤ cutoff W := by
   apply le_csInf hW
   intro x hx
   exact le_of_not_gt fun h ↦ hb (hu h.le hx)
 
-/-- The infimum price is nonnegative whenever some nonnegative bid wins. -/
+/-- If every winning report is nonnegative and some report wins, the critical bid is
+nonnegative. -/
 theorem cutoff_nonneg {W : Set ℝ} (hn : W ⊆ Ici 0) (hW : W.Nonempty) :
     0 ≤ cutoff W := le_csInf hW hn
 
-/-- The threshold rule is truthful for either endpoint priority and for a never-served bidder. -/
+/-- If the winning reports form an upper set of nonnegative reports, the critical-bid rule is
+truthful: for every value `v` and report `b`, reporting `v` is at least as good. This covers
+either endpoint priority and a never-served bidder (`W = ∅`). -/
 theorem truthful {W : Set ℝ} (hu : IsUpperSet W) (hn : W ⊆ Ici 0) (v b : ℝ) :
     v * allocation W b - payment W b ≤ v * allocation W v - payment W v := by
   classical
@@ -64,7 +70,8 @@ theorem truthful {W : Set ℝ} (hu : IsUpperSet W) (hn : W ⊆ Ici 0) (v b : ℝ
   · simpa [allocation, payment, hv, hb] using le_cutoff_of_notMem hu ⟨b, hb⟩ hv
   · simp [allocation, payment, hv, hb]
 
-/-- A truthful bidder has nonnegative utility and a zero bid pays zero. -/
+/-- If every winning report is nonnegative, a truthful bidder has nonnegative utility and a
+zero bid pays zero. No upper-set hypothesis is used. -/
 theorem individuallyRational_normalized {W : Set ℝ} (hn : W ⊆ Ici 0) (v : ℝ) :
     0 ≤ v * allocation W v - payment W v ∧ payment W 0 = 0 := by
   classical
@@ -76,8 +83,9 @@ theorem individuallyRational_normalized {W : Set ℝ} (hn : W ⊆ Ici 0) (v : �
     · simpa [payment, hz] using le_antisymm (cutoff_le_of_mem hn hz) (cutoff_nonneg hn ⟨0, hz⟩)
     · simp [payment, hz]
 
-/-- The critical payment agrees with the integral payment identity even if the bid exactly
-at the cutoff loses, or no bid can win. -/
+/-- If the winning reports form an upper set of nonnegative reports, then at every nonnegative
+bid the critical payment equals Myerson's integral payment, even if the bid exactly at the
+cutoff loses or no bid can win. -/
 theorem myersonPayment_eq {W : Set ℝ} (hu : IsUpperSet W) (hn : W ⊆ Ici 0)
     {b : ℝ} (hb : 0 ≤ b) : myersonPayment (allocation W) b = payment W b := by
   classical
@@ -114,8 +122,9 @@ def winningReports {n : ℕ} (x : (Fin n → ℝ) → Fin n → Bool) (i : Fin n
   ext t
   simp [winningReports]
 
-/-- The zero-one allocation with its critical payments is DSIC when every own-bid slice
-is monotone on the nonnegative bids. Neither a winning bid nor a tie convention is required. -/
+/-- The zero-one allocation with its critical payments is DSIC if, at every nonnegative
+profile, each bidder's own-bid slice is monotone on the nonnegative bids. Neither a winning bid
+nor a tie convention is required. -/
 theorem dsic {n : ℕ} (x : (Fin n → ℝ) → Fin n → Bool)
     (hm : ∀ (i : Fin n) (b : Fin n → ℝ), (∀ j, 0 ≤ b j) →
       MonotoneOn (fun t ↦ x (Function.update b i t) i) (Ici 0)) :
@@ -145,8 +154,9 @@ theorem allocation_monotone {W : Set ℝ} (hu : IsUpperSet W) : Monotone (alloca
   · simp [allocation, hs, hu hst hs]
   · by_cases ht : t ∈ W <;> simp [allocation, hs, ht]
 
-/-- At a truthful nonnegative profile, each bidder covers its payment; an updated zero bid
-pays zero. Outside the type domain no welfare or feasibility assertion is made. -/
+/-- At a truthful nonnegative profile, each bidder covers its payment, and replacing its bid
+by zero makes it pay zero. No monotonicity hypothesis is used. Outside the type domain no welfare
+or feasibility assertion is made. -/
 theorem profile_individuallyRational_normalized {n : ℕ} (x : (Fin n → ℝ) → Fin n → Bool)
     (b : Fin n → ℝ) (hb : ∀ j, 0 ≤ b j) (i : Fin n) :
     0 ≤ b i * (if x b i then 1 else 0) - payment (winningReports x i b) (b i) ∧
@@ -155,8 +165,9 @@ theorem profile_individuallyRational_normalized {n : ℕ} (x : (Fin n → ℝ) �
   have hx : winningReports x i b ⊆ Ici 0 := fun _ h ↦ h.1
   simpa [allocation, winningReports, hb i] using individuallyRational_normalized hx (b i)
 
-/-- At a nonnegative profile, the winner's critical bid (or zero on a loss) agrees with
-Myerson's payment for the bidder's actual own-report curve. -/
+/-- At a nonnegative profile where the bidder's own-bid slice is monotone on the nonnegative
+bids, the critical payment (the critical bid on a win, zero on a loss) equals Myerson's payment
+for that slice. -/
 theorem profile_myersonPayment_eq {n : ℕ} (x : (Fin n → ℝ) → Fin n → Bool)
     (b : Fin n → ℝ) (hb : ∀ j, 0 ≤ b j) (i : Fin n)
     (hm : MonotoneOn (fun z ↦ x (Function.update b i z) i) (Ici 0)) :
