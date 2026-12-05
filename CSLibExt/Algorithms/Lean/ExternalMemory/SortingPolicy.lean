@@ -11,6 +11,9 @@ module
 public import CSLibExt.Algorithms.Lean.ExternalMemory.BlockTransfer
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Data.Fintype.Perm
 
 /-!
 # Observations and sorting costs for the one-disk I/O model
@@ -28,7 +31,7 @@ the comparison-tree argument for the average case. The cost is per completed com
 
 @[expose] public section
 
-namespace Cslib.Algorithms.ExternalMemory
+namespace Cslib.Algorithms.Lean.ExternalMemory
 
 variable {C : Config} {α : Type*}
 
@@ -47,39 +50,16 @@ def Action.cost : Action C → ℕ
   | .rearrange _ => 0
   | .input _ _ | .output _ _ => 1
 
-/-- Simultaneous writes to selected destinations, leaving all other addresses unchanged. -/
-noncomputable def scatter {ι β γ : Type*} (loc : ι → β) (put : ι → γ)
-    (old : β → γ) (x : β) : γ := by
-  classical
-  exact if h : ∃ i, loc i = x then put h.choose else old x
-
-private theorem scatter_at {ι β γ : Type*} {loc : ι → β} (hl : Function.Injective loc)
-    (put : ι → γ) (old : β → γ) (i : ι) : scatter loc put old (loc i) = put i := by
-  classical
-  let h : ∃ j, loc j = loc i := ⟨i, rfl⟩
-  simp only [scatter, h, ↓reduceDIte]
-  exact congrArg put (hl h.choose_spec)
-
-private theorem scatter_outside {ι β γ : Type*} (loc : ι → β) (put : ι → γ) (old : β → γ)
-    {x : β} (hx : ∀ i, loc i ≠ x) : scatter loc put old x = old x := by
-  classical
-  have hn : ¬ ∃ i, loc i = x := fun ⟨i, hi⟩ => hx i hi
-  simp [scatter, hn]
-
-private theorem address_injective (w : Window C) : Function.Injective w.address := by
-  intro i j h
-  exact w.disk.injective (Fin.ext (Nat.add_left_cancel h))
-
 /-- Perform a single specified action on the two stores. All selected values come from the
 pre-action store, even for an internal rearrangement that permutes several occupied slots. -/
 noncomputable def Action.perform : Action C → Stores C α → Stores C α
   | .rearrange src, s => ⟨fun j => (src j).bind s.ram, s.disk⟩
   | .input w erase, s =>
-    ⟨scatter w.ram (fun i => s.disk (w.address i)) s.ram,
-      scatter w.address (fun i => if erase then none else s.disk (w.address i)) s.disk⟩
+    ⟨Function.extend w.ram (fun i => s.disk (w.address i)) s.ram,
+      Function.extend w.address (fun i => if erase then none else s.disk (w.address i)) s.disk⟩
   | .output w erase, s =>
-    ⟨scatter w.ram (fun i => if erase then none else s.ram (w.ram i)) s.ram,
-      scatter w.address (fun i => s.ram (w.ram i)) s.disk⟩
+    ⟨Function.extend w.ram (fun i => if erase then none else s.ram (w.ram i)) s.ram,
+      Function.extend w.address (fun i => s.ram (w.ram i)) s.disk⟩
 
 /-- Every policy action has a physical trace at exactly its indicated cost. -/
 theorem Action.legal (a : Action C) (s : Stores C α) : Run a.cost s (a.perform s) := by
@@ -94,13 +74,17 @@ theorem Action.legal (a : Action C) (s : Stores C α) : Run a.cost s (a.perform 
   | input w erase =>
     apply Run.input w erase (.nil s)
     simp only [Input, Action.perform]
-    exact ⟨scatter_at w.ram.injective _ _, fun _ h => scatter_outside _ _ _ h,
-      scatter_at (address_injective w) _ _, fun _ h => scatter_outside _ _ _ h⟩
+    exact ⟨w.ram.injective.extend_apply _ _,
+      fun _ h => Function.extend_apply' _ _ _ fun ⟨i, hi⟩ => h i hi,
+      w.address_injective.extend_apply _ _,
+      fun _ h => Function.extend_apply' _ _ _ fun ⟨i, hi⟩ => h i hi⟩
   | output w erase =>
     apply Run.output w erase (.nil s)
     simp only [Output, Action.perform]
-    exact ⟨scatter_at (address_injective w) _ _, fun _ h => scatter_outside _ _ _ h,
-      scatter_at w.ram.injective _ _, fun _ h => scatter_outside _ _ _ h⟩
+    exact ⟨w.address_injective.extend_apply _ _,
+      fun _ h => Function.extend_apply' _ _ _ fun ⟨i, hi⟩ => h i hi,
+      w.ram.injective.extend_apply _ _,
+      fun _ h => Function.extend_apply' _ _ _ fun ⟨i, hi⟩ => h i hi⟩
 
 /-- Comparisons reveal occupied slots and the order of *resident* records, not their numeric
 ranks or any keys on disk. The second observation is false if either operand is absent. -/
@@ -164,4 +148,11 @@ noncomputable def worst (C : Config) (cost : Equiv.Perm (Fin C.records) → ℕ)
 noncomputable def average (C : Config) (cost : Equiv.Perm (Fin C.records) → ℕ) : ℝ :=
   (∑ π, (cost π : ℝ)) / (Fintype.card (Equiv.Perm (Fin C.records)) : ℝ)
 
-end Cslib.Algorithms.ExternalMemory
+/-- **Single-disk sorting scale.** `S = (N / B) · log(1 + N / B) / log(1 + M / B)`, where
+`N = C.records`, `M = C.memory`, `B = C.block` and the division is real; the ratio of logarithms
+does not depend on their base. -/
+noncomputable def sortingScale (C : Config) : ℝ :=
+  ((C.records : ℝ) / C.block) * Real.log (1 + (C.records : ℝ) / C.block) /
+    Real.log (1 + (C.memory : ℝ) / C.block)
+
+end Cslib.Algorithms.Lean.ExternalMemory
