@@ -27,25 +27,29 @@ private theorem onlyLeafSum {V : Type*} [DecidableEq V] (v : V)
   apply sum_eq_single
   · intro b _ hb
     exact (hb (Subtype.ext (mem_singleton.mp b.property))).elim
-  · simp
+  · exact fun h => (h (mem_univ _)).elim
 
 private abbrev rootL : Finset (Fin 1) := {0}
 
 private def noInterior {ι : Type*} : InteriorField rootL ι := fun u =>
   (u.property (mem_singleton.mpr (Subsingleton.elim _ _))).elim
 
-private theorem rootEdges : (⊥ : SimpleGraph (Fin 1)).edgeFinset = ∅ := by
-  apply Finset.ext
+private theorem rootEnergy {V ι : Type*} [Fintype V] [Subsingleton V] [Fintype ι]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (F : V → Matrix ι ι ℝ) : edgeEnergy G F = 0 := by
+  unfold edgeEnergy
+  apply sum_eq_zero
   intro e
   induction e using Sym2.ind with
-  | _ a b => simp [mem_edgeFinset, mem_edgeSet]
+  | _ a b =>
+    intro he
+    have hab : G.Adj a b := (mem_edgeSet (G := G)).mp (mem_edgeFinset.mp he)
+    exact ((G.ne_of_adj hab) (Subsingleton.elim a b)).elim
 
 /-- The single root is itself the sole leaf and contributes no edge, for any coupling. -/
 private theorem root_eq_score {ι : Type*} [Fintype ι] [DecidableEq ι] (D : LeafData ι)
     (κ : {r : ℝ // 0 < r}) (M : {A : Matrix ι ι ℝ // A.PosDef}) :
     objective (L := rootL) ⊥ (fun _ => D) κ (fun _ => M) noInterior = D.score M := by
-  rw [objective, onlyLeafSum (0 : Fin 1), edgeEnergy, rootEdges]
-  simp
+  rw [objective, onlyLeafSum (0 : Fin 1), rootEnergy (V := Fin 1) (ι := ι), mul_zero, sub_zero]
 
 private abbrev twoByTwo : Matrix (Fin 2) (Fin 2) ℝ := !![2, -1; -1, 2]
 
@@ -83,7 +87,7 @@ private theorem scalarScore (t : ℝ) (ht : 0 < t) : zeroData.score (scalarPD t 
 example (A : LeafField rootL (Fin 1)) : (A ⟨0, by decide⟩).val ≠ 0 := by
   intro h
   have hpos := (A ⟨0, by decide⟩).property.det_pos
-  simpa [h] using hpos
+  simp [h] at hpos
 
 /-- For zero scalar covariance even a positive off-diagonal penalty cannot bound the objective. -/
 example (b : ℝ) : ∃ A : LeafField rootL (Fin 1),
@@ -108,7 +112,7 @@ example (x : ℝ) : objective (L := tip) (pathGraph 2) (fun _ => zeroData) ⟨3,
     (fun _ => scalarPD 1 zero_lt_one) (fun _ => ⟨diagonal (fun _ => x), isSymm_diagonal _⟩) =
       -3 * (x - 1) ^ 2 := by
   rw [objective, onlyLeafSum (1 : Fin 2), scalarScore, edgeEnergy_single_edge _ twoEdges]
-  simp [sqDist, assemble, scalarPD, tip, Fin.sum_univ_one, neg_mul]
+  simp [sqDist, assemble, scalarPD, tip, neg_mul]
 
 private abbrev tips : Finset (Fin 3) := {0, 2}
 
