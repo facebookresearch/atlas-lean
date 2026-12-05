@@ -129,7 +129,7 @@ def smallEtaleCohomologyPullbackResolutionCocycle {X Y : Scheme.{u}} (f : X ⟶ 
   let I := injectiveResolution F
   let J := injectiveResolution (G.obj F)
   (((z.map G).precomp ((G.mapCochainComplexSingleFunctor 0).inv.app
-      (integralSheaf.{u, w} Y))).postcomp (G.mapInjectiveResolution I J)).precomp
+      (integralSheaf.{u, w} Y))).postcomp (G.mapInjectiveResolutionTo I J)).precomp
     ((CochainComplex.singleFunctor
       (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}) 0).map
       (smallEtaleIntegralPullbackIso.{u, w} f).inv)
@@ -155,7 +155,7 @@ theorem smallEtaleCohomologyPullback_extEquivCohomologyClass_symm_mk
   let J := injectiveResolution (G.obj F)
   rw [smallEtaleCohomologyPullback_apply,
     I.mapExactFunctor_extEquivCohomologyClass_symm_mk G J
-      (G.mapInjectiveResolution I J) (G.mapInjectiveResolutionHomotopy I J),
+      (G.mapInjectiveResolutionTo I J) (G.mapInjectiveResolutionHomotopy I J),
     J.mk₀_comp_extEquivCohomologyClass_symm_mk]
 
 /-- Ordinary cohomology pullback is natural in the original coefficient sheaf. -/
@@ -295,7 +295,7 @@ def smallEtaleCohomologyPullbackResolutionCocycleOfResolution
         (integralSheaf.{u, w} X)) J.cochainComplex (n : ℤ) :=
   let G := smallEtaleInverseImageAbelian.{u, w} f
   (((z.map G).precomp ((G.mapCochainComplexSingleFunctor 0).inv.app
-      (integralSheaf.{u, w} Y))).postcomp (G.mapInjectiveResolution I J)).precomp
+      (integralSheaf.{u, w} Y))).postcomp (G.mapInjectiveResolutionTo I J)).precomp
     ((CochainComplex.singleFunctor
       (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w}) 0).map
       (smallEtaleIntegralPullbackIso.{u, w} f).inv)
@@ -320,7 +320,7 @@ theorem smallEtaleCohomologyPullback_extEquivCohomologyClass_symm_mk_ofResolutio
   dsimp only [smallEtaleCohomologyPullbackResolutionCocycleOfResolution]
   rw [smallEtaleCohomologyPullback_apply,
     I.mapExactFunctor_extEquivCohomologyClass_symm_mk G J
-      (G.mapInjectiveResolution I J) (G.mapInjectiveResolutionHomotopy I J),
+      (G.mapInjectiveResolutionTo I J) (G.mapInjectiveResolutionHomotopy I J),
     J.mk₀_comp_extEquivCohomologyClass_symm_mk]
 
 /-- The literal mapped cocycle and the actual sections map on the supplied
@@ -333,7 +333,7 @@ theorem smallEtaleCohomologyPullbackResolutionCocycleOfResolution_sections_compo
     (n : ℕ) (a : integralSheaf.{u, w} Y ⟶ I.cochainComplex.X (n : ℤ))
     (ha : a ≫ I.cochainComplex.d (n : ℤ) ((n : ℤ) + 1) = 0) :
     let G := smallEtaleInverseImageAbelian.{u, w} f
-    let q := G.mapInjectiveResolution I J
+    let q := G.mapInjectiveResolutionTo I J
     let r := ((smallEtaleGlobalSectionsPullback.{u, w} f).mapHomologicalComplex
       (ComplexShape.up ℤ)).app I.cochainComplex ≫
       ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max u w}).mapHomologicalComplex
@@ -347,7 +347,7 @@ theorem smallEtaleCohomologyPullbackResolutionCocycleOfResolution_sections_compo
                 (integralSheaf.{u, w} X)) J.cochainComplex (n : ℤ))) =
       r.f (n : ℤ) (integralHomSections.{u, w} Y (I.cochainComplex.X (n : ℤ)) a) := by
   let G := smallEtaleInverseImageAbelian.{u, w} f
-  let q := G.mapInjectiveResolution I J
+  let q := G.mapInjectiveResolutionTo I J
   let z := smallEtaleCohomologyPullbackResolutionCocycleOfResolution.{u, w} f I J n
     (Cocycle.fromSingleMk a (zero_add (n : ℤ)) ((n : ℤ) + 1) rfl ha)
   have hz : Cochain.fromSingleEquiv (zero_add (n : ℤ)) (z : Cochain _ _ (n : ℤ)) =

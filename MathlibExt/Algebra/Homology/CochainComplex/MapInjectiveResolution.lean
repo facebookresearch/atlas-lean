@@ -82,7 +82,7 @@ theorem exists_mapInjectiveResolution {Y : C}
 
 /-- A map from the actual image resolution to the supplied injective
 target resolution, chosen from the native K-injective lifting property. -/
-def mapInjectiveResolution {Y : C}
+def mapInjectiveResolutionTo {Y : C}
     (I : InjectiveResolution Y) (J : InjectiveResolution (F.obj Y)) :
     (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I.cochainComplex ⟶
       J.cochainComplex :=
@@ -91,7 +91,7 @@ def mapInjectiveResolution {Y : C}
 /-- The chosen image-resolution map is a genuine quasi-isomorphism. -/
 theorem mapInjectiveResolution_quasiIso {Y : C}
     (I : InjectiveResolution Y) (J : InjectiveResolution (F.obj Y)) :
-    QuasiIso (F.mapInjectiveResolution I J) :=
+    QuasiIso (F.mapInjectiveResolutionTo I J) :=
   (F.exists_mapInjectiveResolution I J).choose_spec.1
 
 /-- The chosen map retains the actual augmentation up to the homotopy
@@ -100,7 +100,7 @@ def mapInjectiveResolutionHomotopy {Y : C}
     (I : InjectiveResolution Y) (J : InjectiveResolution (F.obj Y)) :
     Homotopy
       ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map I.ι' ≫
-        F.mapInjectiveResolution I J)
+        F.mapInjectiveResolutionTo I J)
       ((F.mapCochainComplexSingleFunctor 0).hom.app Y ≫ J.ι') :=
   (F.exists_mapInjectiveResolution I J).choose_spec.2.some
 
@@ -169,13 +169,13 @@ target augmentation. Every inverse comes from a genuine resolution. -/
 theorem mapInjectiveResolution_augmentation_reader {Y : C}
     (I : InjectiveResolution Y) (J : InjectiveResolution (F.obj Y)) :
     F.mapDerivedCategoryFactors.hom.app I.cochainComplex ≫
-        DerivedCategory.Q.map (F.mapInjectiveResolution I J) =
+        DerivedCategory.Q.map (F.mapInjectiveResolutionTo I J) =
       F.mapDerivedCategory.map (inv (DerivedCategory.Q.map I.ι')) ≫
         (F.mapDerivedCategorySingleFunctor 0).hom.app Y ≫
         DerivedCategory.Q.map J.ι' := by
   apply (cancel_mono (inv (DerivedCategory.Q.map J.ι'))).1
   have h := F.mapInjectiveResolution_inverse_augmentation I J
-    (F.mapInjectiveResolution I J) (F.mapInjectiveResolutionHomotopy I J)
+    (F.mapInjectiveResolutionTo I J) (F.mapInjectiveResolutionHomotopy I J)
   have hreader := congrArg
     (fun k ↦ F.mapDerivedCategoryFactors.hom.app I.cochainComplex ≫ k) h
   simpa only [Category.assoc, Iso.hom_inv_id_app_assoc, IsIso.hom_inv_id,
@@ -192,7 +192,7 @@ theorem mapInjectiveResolution_Qh_reader {Y : C}
         DerivedCategory.Qh.map
           ((F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom.app I.cochainComplex ≫
             (HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
-              (F.mapInjectiveResolution I J)) =
+              (F.mapInjectiveResolutionTo I J)) =
       F.mapDerivedCategory.map
           ((DerivedCategory.quotientCompQhIso C).hom.app I.cochainComplex ≫
             inv (DerivedCategory.Q.map I.ι')) ≫
@@ -208,16 +208,16 @@ theorem mapInjectiveResolution_Qh_reader {Y : C}
   have hfactor := congrArg
     (fun k ↦ k ≫ DerivedCategory.Qh.map
       ((HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
-        (F.mapInjectiveResolution I J)))
+        (F.mapInjectiveResolutionTo I J)))
     (F.mapDerivedCategoryFactorsh_hom_app I.cochainComplex)
   simp only [Category.assoc, hi, Functor.map_id, Category.comp_id] at hfactor
-  have hq := eD.inv.naturality (F.mapInjectiveResolution I J)
-  change DerivedCategory.Q.map (F.mapInjectiveResolution I J) ≫
+  have hq := eD.inv.naturality (F.mapInjectiveResolutionTo I J)
+  change DerivedCategory.Q.map (F.mapInjectiveResolutionTo I J) ≫
       eD.inv.app J.cochainComplex =
     eD.inv.app ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I.cochainComplex) ≫
       DerivedCategory.Qh.map
         ((HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
-          (F.mapInjectiveResolution I J)) at hq
+          (F.mapInjectiveResolutionTo I J)) at hq
   rw [← hq] at hfactor
   have haug := congrArg
     (fun k ↦ F.mapDerivedCategory.map (eC.hom.app I.cochainComplex) ≫ k ≫
