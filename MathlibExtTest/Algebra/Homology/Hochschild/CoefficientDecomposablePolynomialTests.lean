@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Algebra.Homology.Hochschild.CoefficientDecomposableShuffleRelations
 import Mathlib.Algebra.Polynomial.Derivative
+import Mathlib.Algebra.Polynomial.AlgebraMap
 meta import Mathlib.Tactic.FinCases
 meta import Mathlib.Tactic.NormNum
 
@@ -87,8 +88,8 @@ private lemma rational_single (e : Equiv.Perm (Fin 2)) (c : ℚ) :
     TensorPower.coefficientRationalPermutationAction (k := ℚ) (M := ℚ) (V := A) 2
         (MonoidAlgebra.single e c) =
       c • TensorPower.coefficientPermutationRepresentation (k := ℚ) (M := ℚ) (V := A) 2 e := by
-  simpa only [_root_.Algebra.algebraMap_self_apply] using
-    TensorPower.coefficientRationalPermutationAction_single
+  simpa [TensorPower.coefficientRationalPermutationAction] using
+    TensorPower.coefficientPermutationGroupAlgebraAction_single
       (k := ℚ) (M := ℚ) (V := A) 2 e c
 private lemma swap_word (a b : A) :
     TensorPower.coefficientPermutationRepresentation (k := ℚ) (M := ℚ) (V := A) 2 τ
