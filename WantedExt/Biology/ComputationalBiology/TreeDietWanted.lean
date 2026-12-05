@@ -16,14 +16,13 @@ public import Domains.Biology.ComputationalBiology.TreeDiet
 
 Marchand, Ponty and Bulteau solve Tree-Diet by a three-color dynamic program over a rooted
 tree-decomposition. The definitions are in `Domains.Biology.ComputationalBiology.TreeDiet`,
-which also proves the counting bounds of Theorem 7. This file states the four correctness
-results for a rooted tree of bags `T` whose bags containing each vertex are connected:
+which also proves the counting bounds of Theorem 7, and
+`Domains.Biology.ComputationalBiology.TreeDietSeparation` proves the separation lemma (Lemma 1).
+This file states the other three correctness results for a rooted tree of bags `T` whose bags
+containing each vertex are connected:
 
 * Proposition 1: the edge sets lost by `d`-tree-diets are exactly the edge sets left
   unrealizable by `d`-diet-valid colorings;
-* Lemma 1: when the root's bag is empty, every realizable edge lies in exactly one set
-  `count(C|P, C|X)` over the nodes `X ≠ 0` with parent `P`, and every bag in which both ends
-  are green lies in the subtree of that `X`;
 * Theorem 6: for a coloring `f` of the bag of `i` with at most `tw' + 1` green vertices, the
   table cell `c(Xᵢ, f)` equals the right-hand side of the recurrence on the table itself;
 * Theorem 7: when the root's bag is empty, the dynamic program evaluated at the root returns the
@@ -31,8 +30,7 @@ results for a rooted tree of bags `T` whose bags containing each vertex are conn
 
 Source: B. Marchand, Y. Ponty and L. Bulteau, "Tree diet: reducing the treewidth to unlock FPT
 algorithms in RNA bioinformatics", Algorithms for Molecular Biology 17 (2022), article 8,
-doi:10.1186/s13015-022-00213-z, section "FPT algorithm": Proposition 1, Lemma 1, Theorems 6
-and 7.
+doi:10.1186/s13015-022-00213-z, section "FPT algorithm": Proposition 1, Theorems 6 and 7.
 -/
 
 @[expose] public section
@@ -57,25 +55,6 @@ public theorem_wanted exists_isDTreeDiet_iff_exists_isDietValid (T : RootedBagTr
     (L : Finset (Sym2 V)) :
     (∃ b, T.IsDTreeDiet d b ∧ (T.withBags b).lostEdges G = L) ↔
       ∃ col, T.IsDietValid d col ∧ (T.greenTree col).lostEdges G = L
-
-/-- **Separation lemma for realizable edges.** Let `T` be a rooted tree of bags whose bags
-containing each vertex are connected and whose root bag is empty, let `G` be a graph on the
-vertex type, let `col` be a valid coloring of `T` and let `e` be an edge of `G` realizable under
-`col`. Then there is exactly one node `j ≠ 0` such that `e` lies in
-`count G (restrict col (parent j)) (restrict col j)`, and every node whose bag has both ends of
-`e` green lies in the subtree of that `j`.
-
-Source: B. Marchand, Y. Ponty and L. Bulteau, "Tree diet: reducing the treewidth to unlock FPT
-algorithms in RNA bioinformatics", Algorithms for Molecular Biology 17 (2022), article 8,
-doi:10.1186/s13015-022-00213-z, Lemma 1 and its proof. -/
-public theorem_wanted existsUnique_mem_count (T : RootedBagTree V)
-    (hT : T.IsConnectedOccurrences) (h0 : T.bag 0 = ∅) (G : SimpleGraph V) [DecidableRel G.Adj]
-    (col : Fin (T.n + 1) → V → Color) (hcol : T.IsValidColoring col) (e : Sym2 V)
-    (he : e ∈ T.realizableEdges G col) :
-    ∃ j, (j ≠ 0 ∧ e ∈ count G (T.restrict col (T.parent j)) (T.restrict col j)) ∧
-      (∀ j', j' ≠ 0 ∧ e ∈ count G (T.restrict col (T.parent j')) (T.restrict col j') →
-        j' = j) ∧
-      ∀ k, e ∈ (T.greenBag col k).sym2 → k ∈ T.subtree j
 
 /-- **Recurrence for the table cells.** Let `T` be a rooted tree of bags whose bags containing
 each vertex are connected, let `G` be a graph on the vertex type, let `tw'` be a natural number,
