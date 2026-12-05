@@ -13,7 +13,6 @@ import MathlibExt.AlgebraicGeometry.MotivicIntegerTensorUnit
 
 open MathlibExt.AlgebraicGeometry.MotivicTorusClassModels
 open MathlibExt.AlgebraicGeometry.GeneralMotivicBundleThom
-open WantedExt.AlgebraicGeometry.GeneralMotivicBundleThom
 
 private noncomputable abbrev unitMap := native_integer_coefficient_units.map
 

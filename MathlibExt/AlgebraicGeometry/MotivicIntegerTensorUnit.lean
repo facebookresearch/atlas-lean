@@ -19,9 +19,8 @@ through its linear equivalence with `ℤ`, then apply the ordinary tensor right 
 
 public noncomputable section
 
-namespace WantedExt.AlgebraicGeometry.GeneralMotivicBundleThom
+namespace MathlibExt.AlgebraicGeometry.GeneralMotivicBundleThom
 
-open MathlibExt.AlgebraicGeometry.GeneralMotivicBundleThom
 open MathlibExt.AlgebraicGeometry.MotivicTorusClassModels
 
 section
@@ -40,10 +39,11 @@ private theorem lowerUnit_tmul (A : ModuleCat.{1} ℤ) (a : A) (z : ℤ) :
 
 end
 
-/-- Transport the native integer tensor unit to the fixed lifted coefficient module. -/
+/-- For each coefficient module `A : ModuleCat.{1} ℤ`, the integral right-unit map
+`A ⊗[ℤ] ULift ℤ →ₗ[ℤ] A` sends `a ⊗ lift(z)` to `z • a` for every `a` and `z`. -/
 def native_integer_coefficient_units : IntegerCoefficientUnits where
   map A := { lowerUnit A with
     map_smul' := fun z t ↦ ((lowerUnit A).map_zsmul z t).trans (Int.cast_smul_eq_zsmul ℤ z _).symm }
   normalization := lowerUnit_tmul
 
-end WantedExt.AlgebraicGeometry.GeneralMotivicBundleThom
+end MathlibExt.AlgebraicGeometry.GeneralMotivicBundleThom
