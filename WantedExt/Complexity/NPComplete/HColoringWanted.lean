@@ -36,7 +36,7 @@ For a fixed simple graph `H`: INSTANCE: a graph `G = (V, E)`. QUESTION: is there
 `hs`), a parameter of the decision problem `hColoringDec m hs`, and the theorem is stated for
 every pattern satisfying `ValidPattern`: `hs` is a simple edge list and `H` is not bipartite
 (Mathlib's `SimpleGraph.IsBipartite`, that is, not 2-colorable). The question and the
-well-formedness condition are those of `WantedExt.Complexity.NPComplete.GraphHomomorphismWanted`
+well-formedness condition are those of `CSLibExt.Complexity.NPComplete.GraphHomomorphismDefs`
 applied to the instance with that fixed target (`withPattern`).
 
 Encoding: the instance is decoded from a bitstring with the repository's

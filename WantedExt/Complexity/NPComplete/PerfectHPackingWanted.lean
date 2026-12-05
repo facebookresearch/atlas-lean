@@ -40,7 +40,7 @@ problem is solvable in polynomial time via matching).
 `H` is not part of the instance: it is the pattern `(m, hs)` (vertices `Fin m`, simple edge list
 `hs`), a parameter of the decision problem `perfectHPackingDec m hs`, and the theorem is stated
 for every pattern satisfying `ValidPattern`. The question and the well-formedness condition are
-those of `WantedExt.Complexity.NPComplete.PartitionIntoIsomorphicSubgraphsWanted` (the `H`-factor
+those of `CSLibExt.Complexity.NPComplete.PartitionIntoIsomorphicSubgraphsDefs` (the `H`-factor
 form, where each block's induced subgraph has a spanning subgraph isomorphic to `H`), applied to
 the instance with that fixed pattern (`withPattern`); its well-formedness asks `|V| = q|V(H)|`
 for a positive integer `q`.

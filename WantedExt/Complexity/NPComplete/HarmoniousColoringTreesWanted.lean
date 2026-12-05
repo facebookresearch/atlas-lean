@@ -31,7 +31,7 @@ INSTANCE: a tree `T` and a positive integer `K`. QUESTION: does `T` have a harmo
 with at most `K` colors, that is, a proper vertex coloring in which every pair of colors appears
 on at most one edge?
 
-This is HARMONIOUS COLORING (`WantedExt.Complexity.NPComplete.HarmoniousColoringWanted`)
+This is HARMONIOUS COLORING (`CSLibExt.Complexity.NPComplete.HarmoniousColoringDefs`)
 restricted to trees: the instance, the graph, the well-formedness conditions and the question
 are that module's, and the restriction (Mathlib's `SimpleGraph.IsTree`) is an extra conjunct of
 `WellFormed`.
