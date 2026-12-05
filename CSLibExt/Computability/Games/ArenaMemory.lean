@@ -291,7 +291,8 @@ theorem Memory.read_append {M : Type w} (μ : A.Memory M) (h k : A.History)
   subst z
   exact μ.read_comp h k
 
-/-- A local policy reads the current vertex and the current memory state. -/
+/-- A local policy chooses a legal edge at each vertex owned by the player, reading the current
+vertex and the current memory state. -/
 abbrev Policy (A : Arena) (p : Player) (M : Type w) :=
   (v : A.Vertex) → A.owner v = p → M → A.Move v
 
@@ -304,8 +305,9 @@ def IsPositional {p : Player} (σ : A.Strategy p) : Prop :=
   ∀ (h k : A.History) (a : A.owner h.last = p) (b : A.owner k.last = p),
     h.last = k.last → (σ h a).val = (σ k b).val
 
-/-- Any carrier of at most `m` states can be numbered `Fin k` with `k ≤ m`.
-Using this finite normal form prevents infinite carriers from satisfying a size bound. -/
+/-- Some memory machine with at most `m` states, numbered `Fin k` with `k ≤ m`, and some policy
+over it realize exactly the strategy `σ`. Using this finite normal form prevents infinite carriers
+from satisfying a size bound. -/
 def UsesAtMost {p : Player} (σ : A.Strategy p) (m : ℕ) : Prop :=
   ∃ k ≤ m, ∃ (μ : A.Memory (Fin k)) (f : A.Policy p (Fin k)), μ.strategy f = σ
 
@@ -476,7 +478,8 @@ private theorem list_mapPath {x y : A.Vertex} (h : @Quiver.Path A.Vertex A.quive
     simp only [Prefunctor.mapPath_cons, edgeList, ih, List.map_append, List.map_cons, List.map_nil]
     rfl
 
-/-- Memory sees exactly the same chronological word after renaming the alphabet. -/
+/-- Reading a history with the pulled-back memory gives the same state as reading its image
+in `B`: the memory sees the same chronological word after renaming the alphabet. -/
 theorem read_pullMemory {M : Type*} (μ : B.Memory M) (h : A.History) :
     (i.pullMemory μ).read h = μ.read (i.history h) := by
   change _ = μ.mtr μ.initial (edgeList (i.prefunctor.mapPath h.path))
@@ -501,14 +504,17 @@ theorem usesAtMost_pull {p : Player} {σ : B.Strategy p} {m : ℕ} (h : UsesAtMo
 
 variable {C : Type*} {a : A.Edge → C} {b : B.Edge → C} {Ω : Set (ωSequence C)}
 
-/-- Transport a winning witness and an additional property of that same witness. -/
+/-- Transport a winning witness and a property of that same witness along an isomorphism that
+preserves the coloring on every edge (`b (i.edge e) = a e`). The property must transfer too:
+`stable` turns `Q` of a strategy on `B` into `P` of its pullback. -/
 theorem winsWith_pull (color : ∀ e, b (i.edge e) = a e) {p : Player} {v : A.Vertex}
     {P : A.Strategy p → Prop} {Q : B.Strategy p → Prop} (stable : ∀ σ, Q σ → P (i.pull σ))
     (h : winsWith (condition b Ω) p Q (i.vertex v)) : winsWith (condition a Ω) p P v := by
   obtain ⟨σ, hs, hw⟩ := h
   exact ⟨i.pull σ, stable σ hs, i.winsFrom_pull color hw⟩
 
-/-- Corresponding starts belong to the same player's winning region. -/
+/-- Along an isomorphism that preserves the coloring on every edge (`b (i.edge e) = a e`),
+corresponding starts belong to the same player's winning region. -/
 theorem winningRegion_iff (color : ∀ e, b (i.edge e) = a e) (p : Player) (v : A.Vertex) :
     v ∈ winningRegion (condition a Ω) p ↔ i.vertex v ∈ winningRegion (condition b Ω) p := by
   constructor
@@ -562,24 +568,32 @@ def OnFiniteGames {C : Type w} (Ω : Set (ωSequence C))
 def ObjectiveDetermined {C : Type w} (Ω : Set (ωSequence C)) : Prop :=
   OnFiniteGames Ω fun _ W v => v ∈ winningRegion W .even ∨ v ∈ winningRegion W .odd
 
-/-- Conditional positionality, pointwise in the winning start. Use `.even` for Eve. -/
+/-- Conditional positionality on finite colored arenas: on every arena with finitely many vertices
+and finitely many edges, for every coloring and every start that `p` wins, `p` also wins there
+with a positional strategy. Use `.even` for Eve. -/
 def PositionalFor {C : Type w} (p : Player) (Ω : Set (ωSequence C)) : Prop :=
   OnFiniteGames Ω fun _ W v => v ∈ winningRegion W p → winsWith W p IsPositional v
 
-/-- Both conditional upgrades. This does not assert coverage by the winning regions. -/
+/-- Both conditional upgrades on finite colored arenas: on every arena with finitely many vertices
+and finitely many edges and for every coloring, whoever wins at a start also wins there
+positionally. This does not assert coverage by the winning regions. -/
 def BiPositional {C : Type w} (Ω : Set (ωSequence C)) : Prop :=
   PositionalFor .even Ω ∧ PositionalFor .odd Ω
 
-/-- At every start Eve wins positionally or Adam wins without restriction. -/
+/-- On every arena with finitely many vertices and finitely many edges, for every coloring and at
+every start, Eve wins positionally or Adam wins without restriction. -/
 def PositionallyDetermined {C : Type w} (Ω : Set (ωSequence C)) : Prop :=
   OnFiniteGames Ω fun _ W v => winsWith W .even IsPositional v ∨ v ∈ winningRegion W .odd
 
-/-- At every start one player wins positionally (Definition 1.7). Unlike `BiPositional`,
-this includes determinacy. -/
+/-- On every arena with finitely many vertices and finitely many edges, for every coloring and at
+every start, one player wins positionally (Definition 1.7). Unlike `BiPositional`, this includes
+determinacy. -/
 def BiPositionallyDetermined {C : Type w} (Ω : Set (ωSequence C)) : Prop :=
   OnFiniteGames Ω fun _ W v => winsWith W .even IsPositional v ∨ winsWith W .odd IsPositional v
 
-/-- Only Eve's witness is bounded by `m`; Adam may use arbitrary history. -/
+/-- On every arena with finitely many vertices and finitely many edges, for every coloring and at
+every start, Eve wins with at most `m` memory states or Adam wins. Only Eve's witness is bounded
+by `m`; Adam may use arbitrary history. -/
 def DeterminedWithMemory {C : Type w} (Ω : Set (ωSequence C)) (m : ℕ) : Prop :=
   OnFiniteGames Ω fun _ W v => winsWith W .even (UsesAtMost · m) v ∨ v ∈ winningRegion W .odd
 
@@ -597,7 +611,8 @@ theorem OnFiniteGames.ofIso {C : Type*} {Ω : Set (ωSequence C)}
 private theorem color_back {C : Type*} {B : Arena} (i : Iso A B) (c : A.Edge → C) (e : A.Edge) :
     (c ∘ i.edge.symm) (i.edge e) = c e := congrArg c (i.edge.symm_apply_apply e)
 
-/-- Determinacy on the given finite arena, without constraints on its carrier universes. -/
+/-- Assuming `ObjectiveDetermined Ω`, the game on the supplied arena with finitely many vertices
+and edges, colored by `c`, is determined at every start, whatever its carrier universes. -/
 theorem ObjectiveDetermined.onArena {C : Type*} {Ω : Set (ωSequence C)} (h : ObjectiveDetermined Ω)
     (A : Arena) [Finite A.Vertex] [Finite A.Edge] (c : A.Edge → C) :
     Determined (condition c Ω) := by
@@ -607,7 +622,9 @@ theorem ObjectiveDetermined.onArena {C : Type*} {Ω : Set (ωSequence C)} (h : O
   exact win.imp ((i.winningRegion_iff (color_back i c) .even x).mpr)
     ((i.winningRegion_iff (color_back i c) .odd x).mpr)
 
-/-- Upgrade a winner at the actual start, pulling back a positional witness on a numbered game. -/
+/-- Assuming `PositionalFor p Ω`, if `p` wins from `x` on the supplied arena with finitely many
+vertices and edges, colored by `c`, then `p` wins from `x` positionally. The witness is pulled
+back from a numbered copy of the arena. -/
 theorem PositionalFor.onArena {C : Type*} {Ω : Set (ωSequence C)} {p : Player}
     (h : PositionalFor p Ω)
     (A : Arena) [Finite A.Vertex] [Finite A.Edge] (c : A.Edge → C) (x : A.Vertex)
@@ -617,7 +634,8 @@ theorem PositionalFor.onArena {C : Type*} {Ω : Set (ωSequence C)} {p : Player}
   exact i.winsWith_pull (color_back i c) (fun _ => i.positional_pull)
     (upgrade ((i.winningRegion_iff (color_back i c) p x).mp win))
 
-/-- Either player's conditional upgrade on an arbitrary finite arena. -/
+/-- Assuming `BiPositional Ω`, whichever player wins from `x` on the supplied arena with finitely
+many vertices and edges, colored by `c`, also wins from `x` positionally. -/
 theorem BiPositional.onArena {C : Type*} {Ω : Set (ωSequence C)} (h : BiPositional Ω)
     (A : Arena) [Finite A.Vertex] [Finite A.Edge] (c : A.Edge → C) (x : A.Vertex) (p : Player) :
     x ∈ winningRegion (condition c Ω) p → winsWith (condition c Ω) p IsPositional x := by
@@ -625,7 +643,8 @@ theorem BiPositional.onArena {C : Type*} {Ω : Set (ωSequence C)} (h : BiPositi
   | even => exact h.1.onArena A c x
   | odd => exact h.2.onArena A c x
 
-/-- Specialize the one-sided positional winner alternative to an arbitrary finite arena. -/
+/-- Assuming `PositionallyDetermined Ω`, on the supplied arena with finitely many vertices and
+edges, colored by `c`, Eve wins from `x` positionally or Adam wins from `x`. -/
 theorem PositionallyDetermined.onArena {C : Type*} {Ω : Set (ωSequence C)}
     (h : PositionallyDetermined Ω) (A : Arena) [Finite A.Vertex] [Finite A.Edge]
     (c : A.Edge → C) (x : A.Vertex) : winsWith (condition c Ω) .even IsPositional x ∨
@@ -635,7 +654,8 @@ theorem PositionallyDetermined.onArena {C : Type*} {Ω : Set (ωSequence C)}
   exact win.imp (i.winsWith_pull (color_back i c) (fun _ => i.positional_pull))
     ((i.winningRegion_iff (color_back i c) .odd x).mpr)
 
-/-- Specialize the two-sided positional winner alternative to an arbitrary finite arena. -/
+/-- Assuming `BiPositionallyDetermined Ω`, on the supplied arena with finitely many vertices and
+edges, colored by `c`, one of the players wins from `x` positionally. -/
 theorem BiPositionallyDetermined.onArena {C : Type*} {Ω : Set (ωSequence C)}
     (h : BiPositionallyDetermined Ω) (A : Arena) [Finite A.Vertex] [Finite A.Edge]
     (c : A.Edge → C) (x : A.Vertex) : winsWith (condition c Ω) .even IsPositional x ∨
@@ -645,7 +665,9 @@ theorem BiPositionallyDetermined.onArena {C : Type*} {Ω : Set (ωSequence C)}
   exact win.imp (i.winsWith_pull (color_back i c) (fun _ => i.positional_pull))
     (i.winsWith_pull (color_back i c) (fun _ => i.positional_pull))
 
-/-- Return a bounded Eve witness or an unrestricted Adam witness on the given finite arena. -/
+/-- Assuming `DeterminedWithMemory Ω m`, on the supplied arena with finitely many vertices and
+edges, colored by `c`, Eve wins from `x` with at most `m` memory states or Adam wins from `x`
+without restriction. -/
 theorem DeterminedWithMemory.onArena {C : Type*} {Ω : Set (ωSequence C)} {m : ℕ}
     (h : DeterminedWithMemory Ω m) (A : Arena) [Finite A.Vertex] [Finite A.Edge]
     (c : A.Edge → C) (x : A.Vertex) : winsWith (condition c Ω) .even (UsesAtMost · m) x ∨
@@ -733,8 +755,11 @@ theorem winsFrom_odd_iff {W : Set A.Play} {τ : A.Strategy .odd} {v : A.Vertex} 
     subst v
     exact (outcome_unique (π.consistent_follow .even) ht) ▸ h (π.follow .even)
 
-/-- The interface of a colored qualitative game. All specifications refer to the given
-arena, its legal histories and its actual condition; neither regions nor winners are inputs. -/
+/-- The interface of a colored qualitative game. The fields from `playFrom` to `oneState` refer
+to the given arena, its legal histories and its actual condition; neither regions nor winners
+are inputs. The fields `positional`, `biPositional`, `bounded` and `memoryOne` do not mention
+the arena: they characterize the objective `Ω` across all arenas with finitely many vertices
+and edges and all their colorings. -/
 structure MemoryGameSemantics (A : Arena) {C : Type w} (c : A.Edge → C)
     (Ω : Set (ωSequence C)) where
   /-- Construct the unique compatible legal play. -/
