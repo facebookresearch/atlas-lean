@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.MarkovChain.AbsorptionProbability
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+import MathlibExt.Analysis.Matrix.DeterminantDerivative
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -36,8 +37,6 @@ differentiable at `t₀`, and differentiating the first-step equations shows tha
 
 ## Main results
 
-* `Matrix.differentiableAt_det`: the determinant of a square real matrix whose entries are
-  differentiable at a point is differentiable there.
 * `Matrix.hasDerivAt_limUnder_pow_apply`: the differentiability of absorption probabilities and
   the equations their derivatives solve.
 
@@ -54,19 +53,6 @@ open Finset Filter Topology
 
 namespace Matrix
 
-/-- **The determinant of a matrix with differentiable entries is differentiable.** Let `A t` be a
-square real matrix depending on `t : ℝ` whose entries `t ↦ A t i j` are all differentiable at
-`t₀`. Then `t ↦ det (A t)` is differentiable at `t₀`.
-
-Source: derived here from the permutation expansion of the determinant (`Matrix.det_apply`), a
-finite sum of products of entries. -/
-theorem differentiableAt_det {ι : Type*} [Fintype ι] [DecidableEq ι] {A : ℝ → Matrix ι ι ℝ}
-    {t₀ : ℝ} (hA : ∀ i j, DifferentiableAt ℝ (fun t => A t i j) t₀) :
-    DifferentiableAt ℝ (fun t => (A t).det) t₀ := by
-  simp only [det_apply, Units.smul_def, zsmul_eq_mul]
-  exact DifferentiableAt.fun_sum fun σ _ =>
-    (DifferentiableAt.fun_finsetProd fun i _ => hA (σ i) i).const_mul _
-
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
 /-- **Absorption probabilities depend differentiably on the transition matrix.** Let
@@ -81,8 +67,9 @@ every entry `t ↦ P t x y` has derivative `P' x y` at `t₀`. Then there is `h'
 Source: derived here. The absorption probabilities solve a nonsingular linear system
 (D. A. Levin, Y. Peres and E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed. (2017),
 Section 9.2), so the adjugate formula for the inverse (`Matrix.inv_def`) writes them as quotients
-of determinants of matrices with differentiable entries; the equations for `h'` come from
-differentiating the first-step equations. -/
+of determinants of matrices with differentiable entries, which are differentiable
+(`DifferentiableAt.matrix_det`); the equations for `h'` come from differentiating the first-step
+equations. -/
 theorem hasDerivAt_limUnder_pow_apply {P : ℝ → Matrix X X ℝ} {t₀ : ℝ} {B : Set X} {z : X}
     (hz : z ∈ B)
     (hev : ∀ᶠ t in 𝓝 t₀, P t ∈ rowStochastic ℝ X ∧ (∀ b ∈ B, P t b b = 1) ∧
@@ -191,7 +178,7 @@ theorem hasDerivAt_limUnder_pow_apply {P : ℝ → Matrix X X ℝ} {t₀ : ℝ} 
   have hadj : ∀ x y, DifferentiableAt ℝ (fun t => (A t).adjugate x y) t₀ := by
     intro x y
     simp only [adjugate_apply]
-    refine differentiableAt_det fun i j => ?_
+    refine DifferentiableAt.matrix_det fun i j => ?_
     simp only [updateRow_apply]
     by_cases hi : i = y
     · simp only [hi, ite_true]
@@ -208,7 +195,7 @@ theorem hasDerivAt_limUnder_pow_apply {P : ℝ → Matrix X X ℝ} {t₀ : ℝ} 
   have hdet₀ : (A t₀).det ≠ 0 := (hgood t₀ hev.self_of_nhds).1
   have hFd : ∀ x, DifferentiableAt ℝ (fun t => F t x) t₀ := fun x =>
     DifferentiableAt.fun_sum fun y _ =>
-      (((differentiableAt_det hAd).inv hdet₀).mul (hadj x y)).mul (hrd y)
+      (((DifferentiableAt.matrix_det hAd).inv hdet₀).mul (hadj x y)).mul (hrd y)
   -- the derivatives and the equations they solve
   refine ⟨fun x => deriv (fun t => F t x) t₀, fun x => ?_, fun b hb => ?_, fun x hx => ?_⟩
   · exact (hFd x).hasDerivAt.congr_of_eventuallyEq (hevF x)

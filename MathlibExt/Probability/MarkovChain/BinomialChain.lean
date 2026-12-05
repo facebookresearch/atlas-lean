@@ -11,9 +11,8 @@ module
 public import MathlibExt.Probability.Distributions.BinomialExpectation
 public import MathlibExt.Probability.MarkovChain.AbsorptionComparison
 public import MathlibExt.Probability.MarkovChain.AbsorptionDerivative
-public import Mathlib.Analysis.Convex.Function
+import MathlibExt.Analysis.SpecialFunctions.Exp.ExpNeg
 public import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -22,51 +21,67 @@ import Mathlib.Tactic.Positivity
 /-!
 # Binomial chains: Moran's bounds, monotonicity and smooth dependence on the parameters
 
-A *binomial chain* on the states `{0, 1, …, N}` (`Fin (N + 1)`) with success probabilities
-`ξ : Fin (N + 1) → ℝ` moves from state `i` to a state drawn from the binomial law `Bin(N, ξ i)`
-(`MathlibExt.Probability.BinomialChain.matrix`): the next generation of a Wright–Fisher population
-of `N` individuals in which each offspring independently has the first type with probability
-`ξ i`. When `ξ 0 = 0`, `ξ N = 1` and `0 < ξ i < 1` at the interior states
+A *binomial chain* on the states `{0, 1, …, N}` (`Fin (N + 1)`) has parameters
+`ξ : Fin (N + 1) → ℝ` and transition weights `C(N, j) (ξ i)^j (1 - ξ i)^(N - j)`
+(`MathlibExt.Probability.BinomialChain.matrix`). When `0 ≤ ξ i ≤ 1` it moves from state `i` to a
+state drawn from the binomial law `Bin(N, ξ i)`
+(`MathlibExt.Probability.BinomialChain.matrix_mem_rowStochastic`): the next generation of a
+Wright–Fisher population of `N` individuals in which each offspring independently has the first
+type with probability `ξ i`. When `ξ 0 = 0`, `ξ N = 1` and `0 < ξ i < 1` at the interior states
 (`MathlibExt.Probability.BinomialChain.IsAbsorbing`), the states `0` and `N` absorb, every
-interior state reaches `N` in one step, and `fixationProb N ξ i` is the probability that the chain
-started at `i` is absorbed at `N`.
+interior state reaches `N` in one step, and the fixation weight `fixationProb N ξ i` is the
+probability that the chain started at `i` is absorbed at `N`
+(`MathlibExt.Probability.BinomialChain.tendsto_pow_apply_last`).
 
-*Comparison with constant selection.* If `i / (i + (N - i) γ) ≤ ξ i` at the interior states, for
-some `0 < γ < 1` (the success probabilities of a Wright–Fisher chain whose second type has
-constant relative fitness `γ`), the generating-function bound
+*Comparison with constant selection.* Let the chain be absorbing. If `i / (i + (N - i) γ) ≤ ξ i`
+at the interior states, for some `0 < γ < 1` (the success probabilities of a Wright–Fisher chain
+whose second type has constant relative fitness `γ`), the generating-function bound
 `E[ρ^{X'} | X = i] = (1 - ξ i + ξ i ρ)^N ≤ ρ^i` holds with `ρ = e^{-2(1-γ)}`, so
 `(1 - ρ^j) / (1 - ρ^N)` is subharmonic and lies below the fixation probability; symmetrically
-`ξ i ≤ i / (i + (N - i) α)`, `0 < α < 1`, gives the upper bound `(1 - θ^i) / (1 - θ^N)` with
-`θ = e^{-2(1-α)/α}`. The one-step bounds come from the concavity of `t ↦ t e^{-2t}` on
-`(-∞, 1]` and the convexity of `t ↦ t e^{-2t/α}` on `[α, ∞)`. No optional stopping is used: the
-comparison of sub- and superharmonic functions with harmonic extensions
+`ξ i ≤ i / (i + (N - i) α)` at the interior states, `0 < α < 1`, gives the upper bound
+`(1 - θ^i) / (1 - θ^N)` with `θ = e^{-2(1-α)/α}`. The one-step bounds come from the concavity of
+`t ↦ t e^{-2t}` on `(-∞, 1]` and the convexity of `t ↦ t e^{-2t/α}` on `[α, ∞)`
+(`Real.concaveOn_mul_exp_neg_mul`, `Real.convexOn_mul_exp_neg_mul`). No optional stopping is
+used: the comparison of sub- and superharmonic functions with harmonic extensions
 (`Matrix.le_sum_limUnder_pow_apply_mul_of_subharmonic`,
 `Matrix.sum_limUnder_pow_apply_mul_le_of_superharmonic`) replaces it.
 
-*Monotonicity.* The binomial laws increase stochastically with their success probability, so a
-monotone `ξ` gives a fixation probability that increases with the initial state, strictly when
-`ξ` is strictly increasing.
+*Monotonicity.* The binomial laws increase stochastically with their success probability, so for
+an absorbing chain a monotone `ξ` gives a fixation probability that increases with the initial
+state, strictly when `ξ` is strictly increasing.
 
-*Smooth dependence.* Along a differentiable family `t ↦ ξ t` of absorbing chains, the fixation
-probabilities are differentiable; their derivatives `D` vanish at `0` and `N` and solve
-`D i = ξ' i Φ'(ξ i) + ∑_j P(i, j) D j`, where `Φ` is the binomial expectation of the fixation
-probability, increasing when `ξ t₀` is monotone. So, when `ξ t₀` is monotone, raising (lowering)
-the success probabilities at some interior state, and nowhere lowering (raising) them, gives a
-positive (negative) derivative at every interior state.
+*Smooth dependence.* Along a family `t ↦ ξ t` that is differentiable at `t₀` and absorbing near
+`t₀`, the fixation probabilities are differentiable at `t₀`; their derivatives `D` vanish at `0`
+and `N` and solve `D i = ξ' i Φ'(ξ i) + ∑_j P(i, j) D j` at the interior states, where `Φ` is the
+binomial expectation of the fixation probability at `t₀`, increasing when `ξ t₀` is monotone. So,
+when `ξ t₀` is monotone, raising (lowering) the success probabilities at some interior state, and
+nowhere lowering (raising) them, gives a positive (negative) derivative at every interior state.
 
 ## Main results
 
 * `MathlibExt.Probability.BinomialChain.matrix`,
   `MathlibExt.Probability.BinomialChain.fixationProb`,
-  `MathlibExt.Probability.BinomialChain.IsAbsorbing`: the chain, its fixation probability and the
-  conditions under which `0` and `N` absorb.
-* `MathlibExt.Probability.BinomialChain.sum_matrix_mul_pow`: the generating function of a row;
-  `MathlibExt.Probability.BinomialChain.matrix_mem_rowStochastic`: the chain is stochastic.
+  `MathlibExt.Probability.BinomialChain.IsAbsorbing`: the transition weights, the fixation weight
+  and the conditions under which `0` and `N` absorb.
+* The rows: `MathlibExt.Probability.BinomialChain.matrix_apply`,
+  `MathlibExt.Probability.BinomialChain.sum_matrix`,
+  `MathlibExt.Probability.BinomialChain.sum_matrix_mul_pow` (the generating function),
+  `MathlibExt.Probability.BinomialChain.matrix_mem_rowStochastic` (for `0 ≤ ξ ≤ 1` the chain is
+  stochastic), `MathlibExt.Probability.BinomialChain.matrix_zero_zero`,
+  `MathlibExt.Probability.BinomialChain.matrix_last_last`,
+  `MathlibExt.Probability.BinomialChain.matrix_apply_last`,
+  `MathlibExt.Probability.BinomialChain.matrix_pos` and
+  `MathlibExt.Probability.BinomialChain.IsAbsorbing.mem_Icc`.
+* The fixation weight of an absorbing chain:
+  `MathlibExt.Probability.BinomialChain.tendsto_pow_apply_last` (it is the absorption
+  probability at `N`), `MathlibExt.Probability.BinomialChain.fixationProb_zero`,
+  `MathlibExt.Probability.BinomialChain.fixationProb_last`,
+  `MathlibExt.Probability.BinomialChain.fixationProb_nonneg`,
+  `MathlibExt.Probability.BinomialChain.fixationProb_le_one` and
+  `MathlibExt.Probability.BinomialChain.fixationProb_eq_sum` (the first-step equations).
 * `MathlibExt.Probability.BinomialChain.le_fixationProb_of_subharmonic`,
   `MathlibExt.Probability.BinomialChain.fixationProb_le_of_superharmonic`: comparison with sub- and
   superharmonic functions.
-* `Real.concaveOn_mul_exp_neg_mul`, `Real.convexOn_mul_exp_neg_mul`: `t ↦ t e^{-k t}` is concave
-  on `(-∞, 2 / k]` and convex on `[2 / k, ∞)` for `k > 0`.
 * `MathlibExt.Probability.BinomialChain.moran_lower_ineq`,
   `MathlibExt.Probability.BinomialChain.moran_upper_ineq`: Moran's inequalities in the frequency
   `u = i / N`; `MathlibExt.Probability.BinomialChain.sum_matrix_mul_pow_le`,
@@ -97,66 +112,11 @@ positive (negative) derivative at every interior state.
 
 open Finset Filter Topology Real
 
-namespace Real
-
-/-- **`t e^{-k t}` is concave left of its inflection point.** For `k > 0`, the function
-`t ↦ t e^{-k t}` is concave on `(-∞, 2 / k]`.
-
-Source: derived here; its second derivative `k e^{-k t} (k t - 2)` is nonpositive there. -/
-theorem concaveOn_mul_exp_neg_mul {k : ℝ} (hk : 0 < k) :
-    ConcaveOn ℝ (Set.Iic (2 / k)) fun t => t * exp (-(k * t)) := by
-  have hlin : ∀ t, HasDerivAt (fun t : ℝ => -(k * t)) (-k) t := fun t => by
-    simpa using ((hasDerivAt_id' t).const_mul k).fun_neg
-  have hd1 : ∀ t, HasDerivAt (fun t => t * exp (-(k * t))) (exp (-(k * t)) * (1 - k * t)) t := by
-    intro t
-    convert (hasDerivAt_id' t).fun_mul (hlin t).exp using 1
-    ring
-  have hd2 : ∀ t, HasDerivAt (fun t => exp (-(k * t)) * (1 - k * t))
-      (k * exp (-(k * t)) * (k * t - 2)) t := by
-    intro t
-    convert (hlin t).exp.fun_mul (((hasDerivAt_id' t).const_mul k).const_sub 1) using 1
-    ring
-  refine concaveOn_of_hasDerivWithinAt2_nonpos (convex_Iic _)
-    (fun t _ => (hd1 t).continuousAt.continuousWithinAt) (fun t _ => (hd1 t).hasDerivWithinAt)
-    (fun t _ => (hd2 t).hasDerivWithinAt) fun t ht => ?_
-  rw [interior_Iic, Set.mem_Iio, lt_div_iff₀ hk] at ht
-  have := exp_pos (-(k * t))
-  have : 0 < k * exp (-(k * t)) := mul_pos hk this
-  nlinarith
-
-/-- **`t e^{-k t}` is convex right of its inflection point.** For `k > 0`, the function
-`t ↦ t e^{-k t}` is convex on `[2 / k, ∞)`.
-
-Source: derived here; its second derivative `k e^{-k t} (k t - 2)` is nonnegative there. -/
-theorem convexOn_mul_exp_neg_mul {k : ℝ} (hk : 0 < k) :
-    ConvexOn ℝ (Set.Ici (2 / k)) fun t => t * exp (-(k * t)) := by
-  have hlin : ∀ t, HasDerivAt (fun t : ℝ => -(k * t)) (-k) t := fun t => by
-    simpa using ((hasDerivAt_id' t).const_mul k).fun_neg
-  have hd1 : ∀ t, HasDerivAt (fun t => t * exp (-(k * t))) (exp (-(k * t)) * (1 - k * t)) t := by
-    intro t
-    convert (hasDerivAt_id' t).fun_mul (hlin t).exp using 1
-    ring
-  have hd2 : ∀ t, HasDerivAt (fun t => exp (-(k * t)) * (1 - k * t))
-      (k * exp (-(k * t)) * (k * t - 2)) t := by
-    intro t
-    convert (hlin t).exp.fun_mul (((hasDerivAt_id' t).const_mul k).const_sub 1) using 1
-    ring
-  refine convexOn_of_hasDerivWithinAt2_nonneg (convex_Ici _)
-    (fun t _ => (hd1 t).continuousAt.continuousWithinAt) (fun t _ => (hd1 t).hasDerivWithinAt)
-    (fun t _ => (hd2 t).hasDerivWithinAt) fun t ht => ?_
-  rw [interior_Ici, Set.mem_Ioi, div_lt_iff₀ hk] at ht
-  have := exp_pos (-(k * t))
-  have : 0 < k * exp (-(k * t)) := mul_pos hk this
-  nlinarith
-
-end Real
-
 namespace MathlibExt.Probability.BinomialChain
 
-/-- **Transition matrix of a binomial chain.** On the states `{0, …, N}` (`Fin (N + 1)`), with
-success probabilities `ξ : Fin (N + 1) → ℝ`, the entry from `i` to `j` is
-`C(N, j) (ξ i)^j (1 - ξ i)^(N - j)`, the weight that the binomial law `Bin(N, ξ i)` gives to `j`.
-It is defined for every real `ξ`.
+/-- **Transition weights of a binomial chain.** On the states `{0, …, N}` (`Fin (N + 1)`), with
+parameters `ξ : Fin (N + 1) → ℝ`, the entry from `i` to `j` is
+`C(N, j) (ξ i)^j (1 - ξ i)^(N - j)`, for every real `ξ`.
 
 Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
 Section 2 (the Wright–Fisher transition kernel) and Section 3.3 (the `(N, ξ)`-binomial
@@ -164,13 +124,10 @@ processes). -/
 noncomputable def matrix (N : ℕ) (ξ : Fin (N + 1) → ℝ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   fun i j => (N.choose j : ℝ) * ξ i ^ (j : ℕ) * (1 - ξ i) ^ (N - j)
 
-/-- **Fixation probability of a binomial chain.** For a binomial chain on `{0, …, N}` with
-success probabilities `ξ`, the limit `limUnder atTop fun n => Pⁿ(i, N)` of the `n`-step
-transition weights from `i` to `N`, where `P = matrix N ξ`; Lean's `limUnder` gives a junk value
-when the limit does not exist. When `ξ` satisfies
-`MathlibExt.Probability.BinomialChain.IsAbsorbing`, the limit exists and is the probability that
-the chain started at `i` is absorbed at `N`
-(`MathlibExt.Probability.BinomialChain.tendsto_pow_apply_last`).
+/-- **Fixation weight of a binomial chain.** For parameters `ξ : Fin (N + 1) → ℝ` and
+`P = matrix N ξ`, the limit `limUnder atTop fun n => Pⁿ(i, N)` of the `n`-step transition weights
+from `i` to `N`, for every real `ξ`; Lean's `limUnder` takes a junk value when the limit does not
+exist.
 
 Source: D. A. Levin, Y. Peres and E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed. (2017),
 Section 9.2 (absorption probabilities); T. Chumley, O. Aydogmus, A. Matzavinos and
@@ -178,13 +135,13 @@ A. Roitershtein, arXiv:1609.00838 (2016), Section 2 (the fixation probability `p
 noncomputable def fixationProb (N : ℕ) (ξ : Fin (N + 1) → ℝ) (i : Fin (N + 1)) : ℝ :=
   limUnder atTop fun n => (matrix N ξ ^ n) i (Fin.last N)
 
-/-- **Absorbing binomial chain.** The conditions on the success probabilities
-`ξ : Fin (N + 1) → ℝ` of a binomial chain on `{0, …, N}`: `ξ 0 = 0`, `ξ N = 1`, and
-`0 < ξ i < 1` at every interior state `0 < i < N`.
+/-- **Absorbing binomial chain.** The conditions on the parameters `ξ : Fin (N + 1) → ℝ` of a
+binomial chain on `{0, …, N}`: `ξ 0 = 0`, `ξ N = 1`, and `0 < ξ i < 1` at every interior state
+`0 < i < N`.
 
 Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
 Section 5.3, condition (i) of the comparison proposition in the proof of Corollary 3.7
-(`ξ_0 = 0`, `ξ_N = 1`, interior success probabilities in `(0, 1)`). -/
+(`ξ_0 = 0`, `ξ_N = 1`, interior values in `(0, 1)`). -/
 structure IsAbsorbing (N : ℕ) (ξ : Fin (N + 1) → ℝ) : Prop where
   zero : ξ 0 = 0
   last : ξ (Fin.last N) = 1
@@ -192,11 +149,15 @@ structure IsAbsorbing (N : ℕ) (ξ : Fin (N + 1) → ℝ) : Prop where
 
 variable {N : ℕ} {ξ : Fin (N + 1) → ℝ}
 
+/-- **Entries of a binomial chain.** For every real `ξ`, the entry of `matrix N ξ` from `i` to
+`j` is `C(N, j) (ξ i)^j (1 - ξ i)^(N - j)`.
+
+Source: the definition (`MathlibExt.Probability.BinomialChain.matrix`). -/
 theorem matrix_apply (i j : Fin (N + 1)) :
     matrix N ξ i j = (N.choose j : ℝ) * ξ i ^ (j : ℕ) * (1 - ξ i) ^ (N - j) := rfl
 
 -- An absorbing binomial chain has at least two states.
-theorem IsAbsorbing.one_le (hξ : IsAbsorbing N ξ) : 1 ≤ N := by
+private theorem IsAbsorbing.one_le (hξ : IsAbsorbing N ξ) : 1 ≤ N := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · have h0 := hξ.zero
     have h1 := hξ.last
@@ -204,7 +165,10 @@ theorem IsAbsorbing.one_le (hξ : IsAbsorbing N ξ) : 1 ≤ N := by
     exact absurd h1 zero_ne_one
   · exact hN
 
--- The success probabilities of an absorbing binomial chain lie in `[0, 1]`.
+/-- **The parameters of an absorbing binomial chain lie in `[0, 1]`.** If `ξ` satisfies
+`MathlibExt.Probability.BinomialChain.IsAbsorbing`, then `0 ≤ ξ i ≤ 1` at every state `i`.
+
+Source: derived here from the three conditions. -/
 theorem IsAbsorbing.mem_Icc (hξ : IsAbsorbing N ξ) (i : Fin (N + 1)) : ξ i ∈ Set.Icc 0 1 := by
   by_cases h0 : (i : ℕ) = 0
   · rw [show i = 0 from Fin.ext h0, hξ.zero]
@@ -216,13 +180,13 @@ theorem IsAbsorbing.mem_Icc (hξ : IsAbsorbing N ξ) (i : Fin (N + 1)) : ξ i �
   exact ⟨this.1.le, this.2.le⟩
 
 -- The interior states are those other than `0` and `N`.
-theorem lt_of_not_mem_pair {i : Fin (N + 1)} (hi : i ∉ ({0, Fin.last N} : Finset (Fin (N + 1)))) :
-    0 < (i : ℕ) ∧ (i : ℕ) < N := by
+private theorem lt_of_not_mem_pair {i : Fin (N + 1)}
+    (hi : i ∉ ({0, Fin.last N} : Finset (Fin (N + 1)))) : 0 < (i : ℕ) ∧ (i : ℕ) < N := by
   simp only [mem_insert, mem_singleton, not_or] at hi
   refine ⟨Nat.pos_of_ne_zero fun h => hi.1 (Fin.ext h), lt_of_le_of_ne (Nat.lt_succ_iff.mp i.2)
     fun h => hi.2 (Fin.ext (by simp [h]))⟩
 
-/-- **Generating function of a row of a binomial chain.** For every real `x`,
+/-- **Generating function of a row of a binomial chain.** For every real `ξ` and `x`,
 `∑_j P(i, j) x^j = (1 - ξ i + ξ i x)^N` for `P = matrix N ξ`; for `0 ≤ ξ i ≤ 1` this is
 `E[x^{X'}]` for `X' ∼ Bin(N, ξ i)`.
 
@@ -234,7 +198,7 @@ theorem sum_matrix_mul_pow (i : Fin (N + 1)) (x : ℝ) :
   rfl
 
 -- A row of a binomial chain against a function of the states, as a sum over `0, …, N`.
-theorem sum_matrix_mul (i : Fin (N + 1)) (v : Fin (N + 1) → ℝ) :
+private theorem sum_matrix_mul (i : Fin (N + 1)) (v : Fin (N + 1) → ℝ) :
     ∑ j, matrix N ξ i j * v j =
       ∑ k ∈ range (N + 1),
         (N.choose k : ℝ) * ξ i ^ k * (1 - ξ i) ^ (N - k) * v (Fin.ofNat (N + 1) k) := by
@@ -242,14 +206,18 @@ theorem sum_matrix_mul (i : Fin (N + 1)) (v : Fin (N + 1) → ℝ) :
     (fun k => (N.choose k : ℝ) * ξ i ^ k * (1 - ξ i) ^ (N - k) * v (Fin.ofNat (N + 1) k))]
   exact sum_congr rfl fun j _ => by rw [Fin.ofNat_val_eq_self]; rfl
 
--- The rows of a binomial chain sum to one, for every real `ξ`.
+/-- **The rows of a binomial chain sum to one.** For every real `ξ` and every state `i`,
+`∑_j P(i, j) = 1` for `P = matrix N ξ`.
+
+Source: the binomial theorem (`MathlibExt.Probability.BinomialChain.sum_matrix_mul_pow` at
+`x = 1`). -/
 theorem sum_matrix (i : Fin (N + 1)) : ∑ j, matrix N ξ i j = 1 := by
   have h := sum_matrix_mul_pow (ξ := ξ) i 1
   simp only [one_pow, mul_one, sub_add_cancel] at h
   exact h
 
 /-- **A binomial chain is stochastic.** If `0 ≤ ξ i ≤ 1` for every state `i`, then `matrix N ξ`
-is a stochastic matrix.
+is a stochastic matrix, whose row `i` is the binomial law `Bin(N, ξ i)` on `{0, …, N}`.
 
 Source: the binomial theorem; derived here. -/
 theorem matrix_mem_rowStochastic (hξ : ∀ i, ξ i ∈ Set.Icc 0 1) :
@@ -260,16 +228,32 @@ theorem matrix_mem_rowStochastic (hξ : ∀ i, ξ i ∈ Set.Icc 0 1) :
   rw [matrix_apply]
   positivity
 
+/-- **`0` absorbs when `ξ 0 = 0`.** If `ξ 0 = 0`, the entry of `matrix N ξ` from `0` to `0` is
+`1`.
+
+Source: derived here from `MathlibExt.Probability.BinomialChain.matrix_apply`. -/
 theorem matrix_zero_zero (h0 : ξ 0 = 0) : matrix N ξ 0 0 = 1 := by
   simp [matrix_apply, h0]
 
+/-- **`N` absorbs when `ξ N = 1`.** If `ξ N = 1`, the entry of `matrix N ξ` from `N` to `N` is
+`1`.
+
+Source: derived here from `MathlibExt.Probability.BinomialChain.matrix_apply`. -/
 theorem matrix_last_last (h1 : ξ (Fin.last N) = 1) : matrix N ξ (Fin.last N) (Fin.last N) = 1 := by
   simp [matrix_apply, h1]
 
+/-- **The one-step weight of reaching `N`.** For every real `ξ` and every state `i`, the entry of
+`matrix N ξ` from `i` to `N` is `(ξ i)^N`.
+
+Source: derived here from `MathlibExt.Probability.BinomialChain.matrix_apply`. -/
 theorem matrix_apply_last (i : Fin (N + 1)) : matrix N ξ i (Fin.last N) = ξ i ^ N := by
   simp [matrix_apply]
 
--- From an interior state, an absorbing binomial chain moves to every state with positive weight.
+/-- **An absorbing binomial chain moves from an interior state to every state.** If `ξ`
+satisfies `MathlibExt.Probability.BinomialChain.IsAbsorbing` and `0 < i < N`, every entry of row
+`i` of `matrix N ξ` is positive.
+
+Source: derived here; `0 < ξ i < 1` at interior states. -/
 theorem matrix_pos (hξ : IsAbsorbing N ξ) {i : Fin (N + 1)} (hi0 : 0 < (i : ℕ)) (hiN : (i : ℕ) < N)
     (j : Fin (N + 1)) : 0 < matrix N ξ i j := by
   obtain ⟨h0, h1⟩ := hξ.interior i hi0 hiN
@@ -280,7 +264,7 @@ theorem matrix_pos (hξ : IsAbsorbing N ξ) {i : Fin (N + 1)} (hi0 : 0 < (i : �
 
 -- For an absorbing binomial chain, `{0, N}` is a set of absorbing states that every other state
 -- reaches.
-theorem absorbing_pair (hξ : IsAbsorbing N ξ) :
+private theorem absorbing_pair (hξ : IsAbsorbing N ξ) :
     ∀ b ∈ ({0, Fin.last N} : Finset (Fin (N + 1))), matrix N ξ b b = 1 := by
   intro b hb
   simp only [mem_insert, mem_singleton] at hb
@@ -288,7 +272,7 @@ theorem absorbing_pair (hξ : IsAbsorbing N ξ) :
   · exact matrix_zero_zero hξ.zero
   · exact matrix_last_last hξ.last
 
-theorem reaches_pair (hξ : IsAbsorbing N ξ) :
+private theorem reaches_pair (hξ : IsAbsorbing N ξ) :
     ∀ x ∉ ({0, Fin.last N} : Finset (Fin (N + 1))),
       ∃ n, ∃ b ∈ ({0, Fin.last N} : Finset (Fin (N + 1))), 0 < (matrix N ξ ^ n) x b := by
   intro x hx
@@ -296,7 +280,8 @@ theorem reaches_pair (hξ : IsAbsorbing N ξ) :
   exact ⟨1, Fin.last N, by simp, by rw [pow_one]; exact matrix_pos hξ hx0 hxN _⟩
 
 -- `0` and `N` are distinct states of an absorbing binomial chain.
-theorem IsAbsorbing.zero_ne_last (hξ : IsAbsorbing N ξ) : (0 : Fin (N + 1)) ≠ Fin.last N := by
+private theorem IsAbsorbing.zero_ne_last (hξ : IsAbsorbing N ξ) :
+    (0 : Fin (N + 1)) ≠ Fin.last N := by
   intro h
   have := congrArg Fin.val h
   simp only [Fin.val_zero, Fin.val_last] at this
@@ -304,31 +289,58 @@ theorem IsAbsorbing.zero_ne_last (hξ : IsAbsorbing N ξ) : (0 : Fin (N + 1)) �
 
 /-! ### Fixation probabilities -/
 
+/-- **An absorbing binomial chain started at `N` fixes.** If `ξ` satisfies
+`MathlibExt.Probability.BinomialChain.IsAbsorbing`, then `fixationProb N ξ N = 1`.
+
+Source: derived here; `N` absorbs (`Matrix.limUnder_pow_apply_self_of_absorbing`). -/
 theorem fixationProb_last (hξ : IsAbsorbing N ξ) : fixationProb N ξ (Fin.last N) = 1 :=
   Matrix.limUnder_pow_apply_self_of_absorbing (matrix_mem_rowStochastic hξ.mem_Icc)
     (matrix_last_last hξ.last)
 
+/-- **An absorbing binomial chain started at `0` never reaches `N`.** If `ξ` satisfies
+`MathlibExt.Probability.BinomialChain.IsAbsorbing`, then `fixationProb N ξ 0 = 0`.
+
+Source: derived here; `0` absorbs (`Matrix.limUnder_pow_apply_eq_zero_of_absorbing`). -/
 theorem fixationProb_zero (hξ : IsAbsorbing N ξ) : fixationProb N ξ 0 = 0 :=
   Matrix.limUnder_pow_apply_eq_zero_of_absorbing (matrix_mem_rowStochastic hξ.mem_Icc)
     (matrix_zero_zero hξ.zero) hξ.zero_ne_last
 
+/-- **The fixation weight of an absorbing binomial chain is nonnegative.** If `ξ` satisfies
+`MathlibExt.Probability.BinomialChain.IsAbsorbing`, then `0 ≤ fixationProb N ξ i` for every
+state `i`.
+
+Source: derived here (`Matrix.limUnder_pow_apply_nonneg`). -/
 theorem fixationProb_nonneg (hξ : IsAbsorbing N ξ) (i : Fin (N + 1)) : 0 ≤ fixationProb N ξ i :=
   Matrix.limUnder_pow_apply_nonneg (matrix_mem_rowStochastic hξ.mem_Icc) (matrix_last_last hξ.last)
     i
 
+/-- **The fixation weight of an absorbing binomial chain is at most one.** If `ξ` satisfies
+`MathlibExt.Probability.BinomialChain.IsAbsorbing`, then `fixationProb N ξ i ≤ 1` for every
+state `i`.
+
+Source: derived here (`Matrix.limUnder_pow_apply_le_one`). -/
 theorem fixationProb_le_one (hξ : IsAbsorbing N ξ) (i : Fin (N + 1)) : fixationProb N ξ i ≤ 1 :=
   Matrix.limUnder_pow_apply_le_one (matrix_mem_rowStochastic hξ.mem_Icc)
     (matrix_last_last hξ.last) i
 
--- For an absorbing binomial chain, the `n`-step transition weights to `N` converge to the
--- fixation probability.
+/-- **The fixation weight of an absorbing binomial chain is its absorption probability.** If `ξ`
+satisfies `MathlibExt.Probability.BinomialChain.IsAbsorbing`, then `P = matrix N ξ` is stochastic
+and `N` absorbs, and the `n`-step transition weights `Pⁿ(i, N)` converge to
+`fixationProb N ξ i`: it is the probability that the chain started at `i` is absorbed at `N`.
+
+Source: D. A. Levin, Y. Peres and E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed. (2017),
+Section 9.2; derived here from `Matrix.tendsto_pow_apply_of_absorbing`. -/
 theorem tendsto_pow_apply_last (hξ : IsAbsorbing N ξ) (i : Fin (N + 1)) :
     Tendsto (fun n => (matrix N ξ ^ n) i (Fin.last N)) atTop (𝓝 (fixationProb N ξ i)) :=
   Matrix.tendsto_pow_apply_of_absorbing (matrix_mem_rowStochastic hξ.mem_Icc)
     (matrix_last_last hξ.last) i
 
--- For an absorbing binomial chain, the fixation probability solves the first-step equations at
--- every state.
+/-- **First-step equations of the fixation weight.** If `ξ` satisfies
+`MathlibExt.Probability.BinomialChain.IsAbsorbing`, then at every state `i`,
+`fixationProb N ξ i = ∑_j P(i, j) fixationProb N ξ j` for `P = matrix N ξ`.
+
+Source: D. A. Levin, Y. Peres and E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed. (2017),
+Section 9.2; derived here from `Matrix.limUnder_pow_apply_eq_sum_of_absorbing`. -/
 theorem fixationProb_eq_sum (hξ : IsAbsorbing N ξ) (i : Fin (N + 1)) :
     fixationProb N ξ i = ∑ j, matrix N ξ i j * fixationProb N ξ j :=
   Matrix.limUnder_pow_apply_eq_sum_of_absorbing (matrix_mem_rowStochastic hξ.mem_Icc)
@@ -383,7 +395,8 @@ theorem fixationProb_le_of_superharmonic (hξ : IsAbsorbing N ξ) {v : Fin (N + 
 /-! ### Moran's bounds -/
 
 /-- **Moran's lower inequality.** For `γ ≤ 1` and `0 ≤ u ≤ 1`,
-`γ + (e^{-2(1-γ)} - γ) u ≤ (γ + (1 - γ) u) e^{-2(1-γ) u}`. Dividing by `γ + (1 - γ) u`, it says
+`γ + (e^{-2(1-γ)} - γ) u ≤ (γ + (1 - γ) u) e^{-2(1-γ) u}`. When moreover `γ > 0`, the factor
+`γ + (1 - γ) u = u + γ (1 - u)` is positive, and dividing by it gives
 `1 - (1 - ρ) u / (u + γ (1 - u)) ≤ ρ^u` for `ρ = e^{-2(1-γ)}`.
 
 Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
@@ -419,8 +432,9 @@ theorem moran_lower_ineq {γ u : ℝ} (hγ1 : γ ≤ 1) (hu0 : 0 ≤ u) (hu1 : u
   linarith
 
 /-- **Moran's upper inequality.** For `0 < α ≤ 1` and `0 ≤ u ≤ 1`,
-`(α + (1 - α) u) e^{-2(1-α) u / α} ≤ α + (e^{-2(1-α)/α} - α) u`. Dividing by `α + (1 - α) u`, it
-says `θ^u ≤ 1 - (1 - θ) u / (u + α (1 - u))` for `θ = e^{-2(1-α)/α}`.
+`(α + (1 - α) u) e^{-2(1-α) u / α} ≤ α + (e^{-2(1-α)/α} - α) u`. Dividing by the positive factor
+`α + (1 - α) u = u + α (1 - u)`, it says `θ^u ≤ 1 - (1 - θ) u / (u + α (1 - u))` for
+`θ = e^{-2(1-α)/α}`.
 
 Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
 proof of Lemma 3.3 (Section 5.1), which takes the inequality and the constant `θ` from
@@ -802,7 +816,7 @@ Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.0
 Corollary 3.7(i) and its proof, through a coupling result after G. L. O'Brien, Ann. Probab. 3
 (1975), 80–88; derived here without a coupling: the derivatives vanish at `0` and `N` and satisfy
 `D i = ξ' i Φ'(ξ i) + ∑_j P(i, j) D j` with `Φ' > 0`
-(`ProbabilityTheory.deriv_sum_binomial_mul_pos`), so they are superharmonic and lie above `0`
+(`ProbabilityTheory.sum_sub_mul_binomial_pos`), so they are superharmonic and lie above `0`
 (`Matrix.sum_limUnder_pow_apply_mul_le_of_superharmonic`), and every interior state moves to `k₀`
 in one step. -/
 theorem exists_hasDerivAt_fixationProb_pos {ξ : ℝ → Fin (N + 1) → ℝ} {t₀ : ℝ}
@@ -821,7 +835,7 @@ theorem exists_hasDerivAt_fixationProb_pos {ξ : ℝ → Fin (N + 1) → ℝ} {t
       0 < ∑ m ∈ range N, (fixationProb N (ξ t₀) (Fin.ofNat (N + 1) (m + 1)) -
         fixationProb N (ξ t₀) (Fin.ofNat (N + 1) m)) *
         (N * ((N - 1).choose m : ℝ) * ξ t₀ k ^ m * (1 - ξ t₀ k) ^ (N - 1 - m)) := fun k hk0 hkN =>
-    ProbabilityTheory.deriv_sum_binomial_mul_pos (fixationProb_ofNat_mono hξ₀ hmono)
+    ProbabilityTheory.sum_sub_mul_binomial_pos (fixationProb_ofNat_mono hξ₀ hmono)
       (fixationProb_ofNat_lt hξ₀) (hξ₀.interior k hk0 hkN).1 (hξ₀.interior k hk0 hkN).2
   have hS0 : ∀ k : Fin (N + 1), 0 < (k : ℕ) → (k : ℕ) < N → 0 ≤ S k := fun k hk0 hkN =>
     mul_nonneg (hΦ k hk0 hkN).le (hnonneg k hk0 hkN)
@@ -859,9 +873,9 @@ family of success probabilities of binomial chains on `{0, …, N}` that are abs
 at every interior state `i`, `t ↦ fixationProb N (ξ t) i` has a negative derivative at `t₀`.
 
 Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-Corollary 3.7(i); derived here as
-`MathlibExt.Probability.BinomialChain.exists_hasDerivAt_fixationProb_pos`, with the subharmonic
-comparison (`Matrix.le_sum_limUnder_pow_apply_mul_of_subharmonic`). -/
+Corollary 3.7(i); derived here from
+`MathlibExt.Probability.BinomialChain.exists_hasDerivAt_fixationProb_pos`, applied to the
+reflected family `t ↦ ξ (2 t₀ - t)`. -/
 theorem exists_hasDerivAt_fixationProb_neg {ξ : ℝ → Fin (N + 1) → ℝ} {t₀ : ℝ}
     {ξ' : Fin (N + 1) → ℝ} (hev : ∀ᶠ t in 𝓝 t₀, IsAbsorbing N (ξ t))
     (hξ' : ∀ i, HasDerivAt (fun t => ξ t i) (ξ' i) t₀) (hmono : Monotone (ξ t₀))
@@ -869,46 +883,23 @@ theorem exists_hasDerivAt_fixationProb_neg {ξ : ℝ → Fin (N + 1) → ℝ} {t
     {k₀ : Fin (N + 1)} (hk₀0 : 0 < (k₀ : ℕ)) (hk₀N : (k₀ : ℕ) < N) (hk₀ : ξ' k₀ < 0)
     {i : Fin (N + 1)} (hi0 : 0 < (i : ℕ)) (hiN : (i : ℕ) < N) :
     ∃ D, HasDerivAt (fun t => fixationProb N (ξ t) i) D t₀ ∧ D < 0 := by
-  have hξ₀ : IsAbsorbing N (ξ t₀) := hev.self_of_nhds
-  obtain ⟨D, hD, hD0, hDN, hDeq⟩ := exists_hasDerivAt_fixationProb_eq hev hξ'
-  set S : Fin (N + 1) → ℝ := fun k => (∑ m ∈ range N, (fixationProb N (ξ t₀)
-      (Fin.ofNat (N + 1) (m + 1)) - fixationProb N (ξ t₀) (Fin.ofNat (N + 1) m)) *
-      (N * ((N - 1).choose m : ℝ) * ξ t₀ k ^ m * (1 - ξ t₀ k) ^ (N - 1 - m))) * ξ' k with hS
-  have hΦ : ∀ k : Fin (N + 1), 0 < (k : ℕ) → (k : ℕ) < N →
-      0 < ∑ m ∈ range N, (fixationProb N (ξ t₀) (Fin.ofNat (N + 1) (m + 1)) -
-        fixationProb N (ξ t₀) (Fin.ofNat (N + 1) m)) *
-        (N * ((N - 1).choose m : ℝ) * ξ t₀ k ^ m * (1 - ξ t₀ k) ^ (N - 1 - m)) := fun k hk0 hkN =>
-    ProbabilityTheory.deriv_sum_binomial_mul_pos (fixationProb_ofNat_mono hξ₀ hmono)
-      (fixationProb_ofNat_lt hξ₀) (hξ₀.interior k hk0 hkN).1 (hξ₀.interior k hk0 hkN).2
-  have hS0 : ∀ k : Fin (N + 1), 0 < (k : ℕ) → (k : ℕ) < N → S k ≤ 0 := fun k hk0 hkN =>
-    mul_nonpos_of_nonneg_of_nonpos (hΦ k hk0 hkN).le (hnonpos k hk0 hkN)
-  have hSk₀ : S k₀ < 0 := mul_neg_of_pos_of_neg (hΦ k₀ hk₀0 hk₀N) hk₀
-  -- the derivatives are nonpositive: they are subharmonic and vanish at `0` and `N`
-  have hDnonpos : ∀ x, D x ≤ 0 := by
-    intro x
-    have key := Matrix.le_sum_limUnder_pow_apply_mul_of_subharmonic
-      (matrix_mem_rowStochastic hξ₀.mem_Icc) (absorbing_pair hξ₀) (reaches_pair hξ₀) (u := D)
-      (fun y hy => by
-        obtain ⟨hy0, hyN⟩ := lt_of_not_mem_pair hy
-        have := hDeq y hy0 hyN
-        linarith [hS0 y hy0 hyN]) x
-    rw [sum_pair hξ₀.zero_ne_last, hD0, hDN, mul_zero, mul_zero, add_zero] at key
-    exact key
-  have hDk₀ : D k₀ ≤ S k₀ := by
-    rw [hDeq k₀ hk₀0 hk₀N]
-    have := sum_nonpos fun j (_ : j ∈ univ) => mul_nonpos_of_nonneg_of_nonpos
-      ((matrix_mem_rowStochastic hξ₀.mem_Icc).1 k₀ j) (hDnonpos j)
-    linarith
-  refine ⟨D i, hD i, ?_⟩
-  rw [hDeq i hi0 hiN]
-  have hsingle : ∑ j, matrix N (ξ t₀) i j * D j ≤ matrix N (ξ t₀) i k₀ * D k₀ := by
-    have := sum_le_sum_of_subset_of_nonneg (f := fun j => -(matrix N (ξ t₀) i j * D j))
-      (subset_univ {k₀}) fun j _ _ => neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos
-        ((matrix_mem_rowStochastic hξ₀.mem_Icc).1 i j) (hDnonpos j))
-    simp only [sum_singleton, sum_neg_distrib] at this
-    linarith
-  have hneg : matrix N (ξ t₀) i k₀ * D k₀ < 0 :=
-    mul_neg_of_pos_of_neg (matrix_pos hξ₀ hi0 hiN k₀) (hDk₀.trans_lt hSk₀)
-  linarith [hS0 i hi0 hiN]
+  -- the reflected family `t ↦ ξ (2 t₀ - t)` raises the success probabilities where `ξ` lowers them
+  have hr : HasDerivAt (fun t : ℝ => 2 * t₀ - t) (-1) t₀ := by
+    simpa using (hasDerivAt_id t₀).const_sub (2 * t₀)
+  have hr₀ : 2 * t₀ - t₀ = t₀ := by ring
+  have hc : Tendsto (fun t : ℝ => 2 * t₀ - t) (𝓝 t₀) (𝓝 t₀) := by
+    simpa [hr₀] using hr.continuousAt.tendsto
+  have hη' : ∀ k, HasDerivAt (fun t => ξ (2 * t₀ - t) k) (-ξ' k) t₀ := fun k => by
+    have h := (hξ' k).comp_of_eq t₀ hr hr₀.symm
+    rw [mul_neg_one] at h
+    exact h
+  obtain ⟨D, hD, hDpos⟩ := exists_hasDerivAt_fixationProb_pos (ξ := fun t => ξ (2 * t₀ - t))
+    (hc.eventually hev) hη' (by simpa only [hr₀] using hmono)
+    (fun k hk0 hkN => neg_nonneg.mpr (hnonpos k hk0 hkN)) hk₀0 hk₀N (neg_pos.mpr hk₀) hi0 hiN
+  refine ⟨-D, ?_, neg_neg_of_pos hDpos⟩
+  have h := hD.comp_of_eq t₀ hr hr₀.symm
+  rw [mul_neg_one] at h
+  convert h using 2 with t
+  simp only [Function.comp_apply, sub_sub_cancel]
 
 end MathlibExt.Probability.BinomialChain

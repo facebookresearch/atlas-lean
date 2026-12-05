@@ -22,17 +22,21 @@ import Mathlib.Tactic.NormNum
   `liminf_N p_N(1) > 0`.
 * At `w = 0` both fitnesses are `1` and the standing assumption fails.
 * For two individuals, `p_2(1) = ξ² / (ξ² + (1 - ξ)²)` with `ξ = ξ_2(1)`.
+* The derivative clause at a fixed `N`, with no standing assumption: for `N = 2` and
+  `(a, b, c, d, w) = (4, 2, 3, 1, 1 / 4)`, `∂p_2(1)/∂b > 0` and `∂p_2(1)/∂c < 0`.
 * A boundary probe for the derivative in `w`: for `N = 2` and `(a, b, c, d) = (4, 2, 3, 1)`, a
   point of the domain `a > c > 0`, `b > d > 0` where `c > b`, so that `g_2(1) > f_2(1)`, the
-  success probability is `ξ_2(1) = 5 / 11` at `w = 1 / 4` and `3 / 7` at `w = 1 / 2`, and the
-  fixation probability falls from `25 / 61` to `9 / 25`: on that domain `∂p_N(i)/∂w` is positive
-  only where the standing assumption covers `N`.
+  parameter is `ξ_2(1) = 5 / 11` at `w = 1 / 4` and `3 / 7` at `w = 1 / 2`, and the fixation
+  probability falls from `25 / 61` to `9 / 25`. So on that domain the sign of `∂p_N(i)/∂w` needs
+  a condition such as `g_N < f_N` at the interior states, which the theorem shows to be
+  sufficient; it is not necessary.
 -/
 
 namespace DomainsTest.Biology.Ecology.FrequencyDependentWrightFisher
 
 open Filter Real
 open Domains.Biology.Ecology.FrequencyDependentWrightFisher
+open Domains.Biology.Ecology.MoranGameGraphShapes (fitA fitB)
 open MathlibExt.Probability
 
 -- Non-vacuity of the standing assumption.
@@ -47,9 +51,9 @@ example : 0 < liminf (fun N => fixationProb N 3 3 1 1 (1 / 2) (Fin.ofNat (N + 1)
   obtain ⟨N₀, α, γ, h⟩ := moranTypeBounds_frequencyDependentWrightFisher.2.2.2.1 3 3 1 1 (1 / 2)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num)
-  exact (moranTypeBounds_frequencyDependentWrightFisher.2.2.2.2 3 3 1 1 (1 / 2) N₀ α γ
+  exact (moranTypeBounds_frequencyDependentWrightFisher.2.2.2.2.2 3 3 1 1 (1 / 2) N₀ α γ
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    h).2.2.1 1 le_rfl
+    h).2.1 1 le_rfl
 
 -- At `w = 0`.
 example (N : ℕ) (a b c d : ℝ) (i : ℕ) : fitA N a b 0 i = 1 ∧ fitB N c d 0 i = 1 :=
@@ -101,8 +105,16 @@ private theorem fixationProb_two_one {a b c d w : ℝ}
 
 private theorem absorbing_4231 {w : ℝ} (hw0 : 0 ≤ w) (hw1 : w ≤ 1) :
     BinomialChain.IsAbsorbing 2 fun j => xi 2 4 2 3 1 w j :=
-  moranTypeBounds_frequencyDependentWrightFisher.1 2 4 2 3 1 w le_rfl (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) hw0 hw1
+  (moranTypeBounds_frequencyDependentWrightFisher.1 2 4 2 3 1 w le_rfl (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) hw0 hw1).1
+
+-- The derivative clause at `N = 2`, without the standing assumption: the signs in `b` and `c`.
+example : (∃ D, HasDerivAt (fun x => fixationProb 2 4 x 3 1 (1 / 4) 1) D 2 ∧ 0 < D) ∧
+    ∃ D, HasDerivAt (fun x => fixationProb 2 4 2 x 1 (1 / 4) 1) D 3 ∧ D < 0 := by
+  obtain ⟨-, hb, hc, -, -⟩ := moranTypeBounds_frequencyDependentWrightFisher.2.2.2.2.1 2 4 2 3 1
+    (1 / 4) le_rfl (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) 1 (by simp) (by simp)
+  exact ⟨hb, hc⟩
 
 example : xi 2 4 2 3 1 (1 / 4) 1 = 5 / 11 := by norm_num [xi, fitA, fitB]
 

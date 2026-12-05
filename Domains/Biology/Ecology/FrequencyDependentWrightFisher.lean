@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.MarkovChain.BinomialChain
+public import Domains.Biology.Ecology.MoranGameGraphShapes
 public import Domains.Biology.PopulationGenetics.Moran
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -19,52 +20,58 @@ import Mathlib.Tactic.Positivity
 
 Two strategies `A` and `B` play a symmetric `2 × 2` game with payoffs `a` (`A` against `A`), `b`
 (`A` against `B`), `c` (`B` against `A`) and `d` (`B` against `B`). In a population of `N`
-individuals of which `i` play `A`, the fitnesses with selection parameter `w` are
+individuals of which `i` play `A`, the fitnesses with selection parameter `w` are those of the
+two-strategy Moran game,
 
-* `f_N(i) = 1 - w + w (a (i - 1) + b (N - i)) / (N - 1)` (`fitA`),
-* `g_N(i) = 1 - w + w (c i + d (N - i - 1)) / (N - 1)` (`fitB`),
+* `f_N(i) = 1 - w + w (a (i - 1) + b (N - i)) / (N - 1)`
+  (`Domains.Biology.Ecology.MoranGameGraphShapes.fitA`),
+* `g_N(i) = 1 - w + w (c i + d (N - i - 1)) / (N - 1)`
+  (`Domains.Biology.Ecology.MoranGameGraphShapes.fitB`),
 
-and the frequency-dependent Wright–Fisher chain of Imhof and Nowak moves from `i` to a state drawn
-from `Bin(N, ξ_N(i))`, `ξ_N(i) = i f_N(i) / (i f_N(i) + (N - i) g_N(i))` (`xi`): the binomial
-chain `MathlibExt.Probability.BinomialChain.matrix` with these success probabilities. For
-positive payoffs, `w ∈ [0, 1]` and `N ≥ 2` it is absorbing at `0` and `N`, and `fixationProb`
-is the probability `p_N(i)` that strategy `A` fixes from `i` individuals.
+and the frequency-dependent Wright–Fisher chain of Imhof and Nowak is the binomial chain
+`MathlibExt.Probability.BinomialChain.matrix` with parameters
+`ξ_N(i) = i f_N(i) / (i f_N(i) + (N - i) g_N(i))` (`xi`). For `N ≥ 2`, positive payoffs and
+`0 ≤ w ≤ 1` it moves from `i` to a state drawn from `Bin(N, ξ_N(i))`, its states `0` and `N`
+absorb, and its fixation weight `fixationProb N a b c d w i` is the probability `p_N(i)` that
+strategy `A` fixes from `i` individuals (the first clause of the main theorem).
 
 Under the standing assumption of strong selection for `A` (`StrongSelection`): there are
-`N₀ ≥ 2` and `0 < α ≤ γ < 1` with `α ≤ g_N(i) / f_N(i) ≤ γ` for all `N ≥ N₀` and `1 ≤ i ≤ N - 1`,
-and for positive payoffs and `0 ≤ w ≤ 1`, at every `N ≥ N₀` the success probabilities lie between
+`N₀ ≥ 2` and `0 < α ≤ γ < 1` with `α ≤ g_N(i) / f_N(i) ≤ γ` for all `N ≥ N₀` and `1 ≤ i ≤ N - 1`.
+For positive payoffs and `0 ≤ w ≤ 1`, at every `N ≥ N₀` the parameters `ξ_N(i)` then lie between
 those of the Wright–Fisher chains whose second type has constant relative fitness `γ` and `α`,
-and Moran's bounds for binomial chains give the sandwich
-`(1 - ρ^i) / (1 - ρ^N) ≤ p_N(i) ≤ (1 - θ^i) / (1 - θ^N)`, `ρ = e^{-2(1-γ)}`,
-`θ = e^{-2(1-α)/α}`, between two fixation probabilities of the Moran process with constant
-fitness (`MathlibExt.Biology.PopulationGenetics.Moran.moranFixation`).
+and Moran's bounds for binomial chains give, at every state `0 ≤ i ≤ N`, the sandwich
+`(1 - ρ^i) / (1 - ρ^N) ≤ p_N(i) ≤ (1 - θ^i) / (1 - θ^N)` with `ρ = e^{-2(1-γ)}` and
+`θ = e^{-2(1-α)/α}`. The two bounds are the fixation probabilities `moranFixation ρ⁻¹ N i` and
+`moranFixation θ⁻¹ N i` of the Moran process with constant fitness ratios `ρ⁻¹` and `θ⁻¹`
+(`MathlibExt.Biology.PopulationGenetics.Moran.moranFixation`).
 
 ## Main results
 
-* `fitA`, `fitB`, `xi`, `fixationProb`: the model.
+* `xi`, `fixationProb`: the model, with the fitnesses of
+  `Domains.Biology.Ecology.MoranGameGraphShapes`.
 * `StrongSelection`: the standing assumption.
-* `moranTypeBounds_frequencyDependentWrightFisher`: for `N ≥ 2`, positive payoffs and
-  `0 ≤ w ≤ 1` the chain is absorbing; at `w = 0` the standing assumption fails; for positive
-  payoffs and `0 < w ≤ 1` strict dominance of `A` (`a > c`, `b > d`) gives it; and for positive
-  payoffs, `0 ≤ w ≤ 1` and the standing assumption: the Moran-type sandwich for `N ≥ N₀`, its
-  form as Moran fixation probabilities, its large-population consequences, strict monotonicity in
-  the initial state for `N ≥ N₀`, and, at points with `w < 1`, `c < a` and `d < b`, the signs of
-  the partial derivatives in the payoffs and the selection parameter for `N ≥ N₀`.
-
-Supporting results, for `N ≥ 2`, positive payoffs and `0 ≤ w ≤ 1` (and `w > 0` for the
-derivatives): `isAbsorbing`, `strictMono_xi` and `strictMono_fixationProb`, which needs no
-standing assumption; `fixationProb_mem_bounds`, the sandwich at a single `N` whose interior
-fitness ratios lie in `[α, γ]`; and `exists_hasDerivAt_fixationProb_a`, `_b`, `_c`, `_d`, the
-partial derivatives in the payoffs with their signs at every such point and every `N ≥ 2`
-(`N ≥ 3` for `a` and `d`), and `exists_hasDerivAt_fixationProb_w`, the partial derivative in `w`
-for `0 < w < 1`, positive when `g_N < f_N` at every interior state.
+* `moranTypeBounds_frequencyDependentWrightFisher`:
+  * for `N ≥ 2`, positive payoffs and `0 ≤ w ≤ 1`: the chain is absorbing and stochastic,
+    `p_N(i)` is the limit of the `n`-step probabilities of reaching `N`, and `p_N` is strictly
+    increasing on `{0, …, N}`;
+  * at `w = 0` the standing assumption fails, and for positive payoffs and `0 < w ≤ 1` strict
+    dominance of `A` (`a > c`, `b > d`) gives it;
+  * for `N ≥ 2`, positive payoffs, `0 < w < 1` and every interior state `1 ≤ i ≤ N - 1`: the
+    partial derivatives of `p_N(i)` in `a`, `b`, `c`, `d` and `w` exist, `∂/∂b > 0` and
+    `∂/∂c < 0`, `∂/∂a > 0` and `∂/∂d < 0` when `N ≥ 3`, and `∂/∂w > 0` when `g_N < f_N` at
+    every interior state;
+  * for positive payoffs, `0 ≤ w ≤ 1` and the standing assumption: the sandwich for `N ≥ N₀` and
+    every state `0 ≤ i ≤ N`; `liminf_N p_N(i) > 0` for every `i ≥ 1`; `p_N(i_N) → 1` whenever
+    `i_N → ∞`; strict monotonicity for `N ≥ N₀`; and, when `w < 1`, for `N ≥ N₀` and every
+    interior state `1 ≤ i ≤ N - 1`, the partial derivatives with the signs above, `∂/∂w > 0`
+    included.
 
 ## References
 
 * T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, *Moran-type bounds for the fixation
   probability in a frequency-dependent Wright–Fisher model*, arXiv:1609.00838 (2016), Section 2
-  (the model and Assumption 2.1), Lemma 3.3, Theorem 3.4 and Corollary 3.7; published in
-  J. Math. Biol. 76 (2018), 1–35.
+  (the model and Assumption 2.1), Lemma 3.3, Theorem 3.4 and Corollaries 3.7 and 3.8; published
+  in J. Math. Biol. 76 (2018), 1–35.
 * L. A. Imhof and M. A. Nowak, *Evolutionary game dynamics in a Wright–Fisher process*, J. Math.
   Biol. 52 (2006), 667–681 (the model).
 -/
@@ -76,48 +83,26 @@ open MathlibExt.Probability
 
 namespace Domains.Biology.Ecology.FrequencyDependentWrightFisher
 
-/-- **Fitness of strategy `A` in the frequency-dependent Wright–Fisher game.** For a population of
-`N` individuals of which `i` play `A`, payoffs `a` (`A` against `A`) and `b` (`A` against `B`) and
-selection parameter `w`, `f_N(i) = 1 - w + w π_A(i)` with
-`π_A(i) = (a (i - 1) + b (N - i)) / (N - 1)`, the mean payoff of an `A` individual in a game with
-one of the `N - 1` other individuals chosen uniformly. It is defined for all real inputs, with
-Lean's convention `x / 0 = 0` at `N = 1`; the model uses `N ≥ 2` and `w ∈ [0, 1]`.
+open Domains.Biology.Ecology.MoranGameGraphShapes (fitA fitB fitA_pos fitB_pos denom_pos)
 
-Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-Section 2; L. A. Imhof and M. A. Nowak, J. Math. Biol. 52 (2006), 667–681. -/
-noncomputable def fitA (N : ℕ) (a b w : ℝ) (i : ℕ) : ℝ :=
-  1 - w + w * ((a * ((i : ℝ) - 1) + b * ((N : ℝ) - i)) / ((N : ℝ) - 1))
-
-/-- **Fitness of strategy `B` in the frequency-dependent Wright–Fisher game.** For a population of
-`N` individuals of which `i` play `A`, payoffs `c` (`B` against `A`) and `d` (`B` against `B`) and
-selection parameter `w`, `g_N(i) = 1 - w + w π_B(i)` with
-`π_B(i) = (c i + d (N - i - 1)) / (N - 1)`, the mean payoff of a `B` individual in a game with one
-of the `N - 1` other individuals chosen uniformly. It is defined for all real inputs, with Lean's
-convention `x / 0 = 0` at `N = 1`; the model uses `N ≥ 2` and `w ∈ [0, 1]`.
-
-Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-Section 2; L. A. Imhof and M. A. Nowak, J. Math. Biol. 52 (2006), 667–681. -/
-noncomputable def fitB (N : ℕ) (c d w : ℝ) (i : ℕ) : ℝ :=
-  1 - w + w * ((c * (i : ℝ) + d * ((N : ℝ) - i - 1)) / ((N : ℝ) - 1))
-
-/-- **Success probability of the frequency-dependent Wright–Fisher chain.** For a population of
-`N` individuals of which `i` play `A`, `ξ_N(i) = i f_N(i) / (i f_N(i) + (N - i) g_N(i))`, where
-`f_N = fitA` and `g_N = fitB`. It is defined for all real inputs, with Lean's convention
-`x / 0 = 0`. In the model the next generation is drawn from `Bin(N, ξ_N(i))`: each of its `N`
-individuals plays `A` independently with probability `ξ_N(i)`.
+/-- **Selection-weighted share of strategy `A` in the frequency-dependent Wright–Fisher game.** For
+a population of `N` individuals of which `i` play `A`,
+`ξ_N(i) = i f_N(i) / (i f_N(i) + (N - i) g_N(i))`, where `f_N` and `g_N` are the fitnesses
+`Domains.Biology.Ecology.MoranGameGraphShapes.fitA` and
+`Domains.Biology.Ecology.MoranGameGraphShapes.fitB`. It is defined for all real inputs, with
+Lean's convention `x / 0 = 0`.
 
 Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
 Section 2; L. A. Imhof and M. A. Nowak, J. Math. Biol. 52 (2006), 667–681. -/
 noncomputable def xi (N : ℕ) (a b c d w : ℝ) (i : ℕ) : ℝ :=
   (i : ℝ) * fitA N a b w i / ((i : ℝ) * fitA N a b w i + ((N : ℝ) - i) * fitB N c d w i)
 
-/-- **Fixation probability of strategy `A` in the frequency-dependent Wright–Fisher game.** For
-`i : Fin (N + 1)`, `p_N(i) = MathlibExt.Probability.BinomialChain.fixationProb N ξ i` for the
-success probabilities `ξ j = ξ_N(j)` (`xi`): the limit as `n → ∞` of the `n`-step transition
-weight from `i` to `N` of the binomial chain that moves from `j` to `Bin(N, ξ_N(j))`, the
-frequency-dependent Wright–Fisher chain. When this chain is absorbing
-(`MathlibExt.Probability.BinomialChain.IsAbsorbing`), it is the probability that strategy `A`
-fixes, starting from `i` individuals playing `A`.
+/-- **Fixation weight of strategy `A` in the frequency-dependent Wright–Fisher game.** For
+`i : Fin (N + 1)`, `MathlibExt.Probability.BinomialChain.fixationProb N ξ i` with the parameters
+`ξ j = ξ_N(j)` (`xi`): the limit `limUnder atTop fun n => Pⁿ(i, N)` of the `n`-step transition
+weights from `i` to `N` of the binomial chain `P = MathlibExt.Probability.BinomialChain.matrix N ξ`.
+It is defined for all real inputs; Lean's `limUnder` takes a junk value when the limit does not
+exist.
 
 Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
 Section 2 (the fixation probability `p_N(i)`). -/
@@ -127,7 +112,10 @@ noncomputable def fixationProb (N : ℕ) (a b c d w : ℝ) (i : Fin (N + 1)) : �
 /-- **Strong selection for strategy `A` in the frequency-dependent Wright–Fisher game.** The
 standing assumption on the payoffs `a, b, c, d`, the selection parameter `w` and constants `N₀`,
 `α`, `γ`: `N₀ ≥ 2`, `0 < α ≤ γ < 1`, and `α ≤ g_N(i) / f_N(i) ≤ γ` for every `N ≥ N₀` and every
-`1 ≤ i ≤ N - 1`, where `f_N = fitA` and `g_N = fitB`.
+`1 ≤ i ≤ N - 1`, where `f_N` and `g_N` are the fitnesses
+`Domains.Biology.Ecology.MoranGameGraphShapes.fitA` and
+`Domains.Biology.Ecology.MoranGameGraphShapes.fitB`; the ratio uses Lean's convention
+`x / 0 = 0`.
 
 Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
 Assumption 2.1. -/
@@ -147,43 +135,9 @@ private theorem one_sub_add_mul_pos {w p : ℝ} (hw0 : 0 ≤ w) (hw1 : w ≤ 1) 
 
 variable {N : ℕ} {a b c d w : ℝ}
 
--- For `N ≥ 2`, `a, b > 0` and `0 ≤ w ≤ 1`, the fitness of `A` is positive at the states
--- `1 ≤ i ≤ N`.
-theorem fitA_pos (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ}
-    (hi1 : 1 ≤ i) (hiN : i ≤ N) : 0 < fitA N a b w i := by
-  have hM : (0 : ℝ) < (N : ℝ) - 1 := by
-    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
-    linarith
-  have hi1' : (0 : ℝ) ≤ (i : ℝ) - 1 := by
-    have : (1 : ℝ) ≤ i := by exact_mod_cast hi1
-    linarith
-  have hiN' : (0 : ℝ) ≤ (N : ℝ) - i := by
-    have : (i : ℝ) ≤ N := by exact_mod_cast hiN
-    linarith
-  have hnum : 0 < a * ((i : ℝ) - 1) + b * ((N : ℝ) - i) := by
-    nlinarith [mul_le_mul_of_nonneg_right (min_le_left a b) hi1',
-      mul_le_mul_of_nonneg_right (min_le_right a b) hiN', lt_min ha hb]
-  exact one_sub_add_mul_pos hw0 hw1 (div_pos hnum hM)
+private theorem xi_zero : xi N a b c d w 0 = 0 := by simp [xi]
 
--- For `N ≥ 2`, `c, d > 0` and `0 ≤ w ≤ 1`, the fitness of `B` is positive at the states
--- `0 ≤ i ≤ N - 1`.
-theorem fitB_pos (hN : 2 ≤ N) (hc : 0 < c) (hd : 0 < d) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ}
-    (hiN : i < N) : 0 < fitB N c d w i := by
-  have hM : (0 : ℝ) < (N : ℝ) - 1 := by
-    have : (2 : ℝ) ≤ N := by exact_mod_cast hN
-    linarith
-  have hi0 : (0 : ℝ) ≤ (i : ℝ) := Nat.cast_nonneg i
-  have hiN' : (0 : ℝ) ≤ (N : ℝ) - i - 1 := by
-    have : (i : ℝ) + 1 ≤ N := by exact_mod_cast hiN
-    linarith
-  have hnum : 0 < c * (i : ℝ) + d * ((N : ℝ) - i - 1) := by
-    nlinarith [mul_le_mul_of_nonneg_right (min_le_left c d) hi0,
-      mul_le_mul_of_nonneg_right (min_le_right c d) hiN', lt_min hc hd]
-  exact one_sub_add_mul_pos hw0 hw1 (div_pos hnum hM)
-
-theorem xi_zero : xi N a b c d w 0 = 0 := by simp [xi]
-
-theorem xi_self (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) :
+private theorem xi_self (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) :
     xi N a b c d w N = 1 := by
   have hf := fitA_pos hN ha hb hw0 hw1 (by omega : 1 ≤ N) le_rfl (a := a)
   have hN0 : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
@@ -192,7 +146,7 @@ theorem xi_self (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hw0 : 0 ≤ w) (hw1 : 
 
 -- For `N ≥ 2`, positive payoffs and `0 ≤ w ≤ 1`, the success probability at an interior state
 -- `1 ≤ i ≤ N - 1` lies in `(0, 1)`.
-theorem xi_mem_Ioo (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+private theorem xi_mem_Ioo (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ} (hi0 : 0 < i) (hiN : i < N) :
     0 < xi N a b c d w i ∧ xi N a b c d w i < 1 := by
   have hf := fitA_pos hN ha hb hw0 hw1 hi0 hiN.le
@@ -207,7 +161,7 @@ theorem xi_mem_Ioo (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0
 
 -- For positive payoffs, `w ∈ [0, 1]` and `N ≥ 2` the binomial chain with success probabilities
 -- `ξ_N` is absorbing.
-theorem isAbsorbing (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+private theorem isAbsorbing (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hw0 : 0 ≤ w) (hw1 : w ≤ 1) : BinomialChain.IsAbsorbing N fun j => xi N a b c d w j where
   zero := by simp [xi_zero]
   last := by simp [xi_self hN ha hb hw0 hw1]
@@ -216,7 +170,7 @@ theorem isAbsorbing (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 
 /-! ### Comparison with constant selection -/
 
 -- The success probability in terms of the fitness ratio `g_N(i) / f_N(i)`, when `f_N(i) ≠ 0`.
-theorem xi_eq_ratio {i : ℕ} (hf : fitA N a b w i ≠ 0) :
+private theorem xi_eq_ratio {i : ℕ} (hf : fitA N a b w i ≠ 0) :
     xi N a b c d w i = (i : ℝ) / (i + ((N : ℝ) - i) * (fitB N c d w i / fitA N a b w i)) := by
   have hden : (i : ℝ) + ((N : ℝ) - i) * (fitB N c d w i / fitA N a b w i) =
       ((i : ℝ) * fitA N a b w i + ((N : ℝ) - i) * fitB N c d w i) / fitA N a b w i := by
@@ -226,7 +180,7 @@ theorem xi_eq_ratio {i : ℕ} (hf : fitA N a b w i ≠ 0) :
 -- For `N ≥ 2`, positive payoffs, `0 ≤ w ≤ 1` and an interior state `1 ≤ i ≤ N - 1`, a fitness
 -- ratio `g_N(i) / f_N(i) ≤ γ` bounds the success probability from below by that of the
 -- Wright–Fisher chain with constant fitness ratio `γ`.
-theorem le_xi_of_ratio_le (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+private theorem le_xi_of_ratio_le (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ} (hi0 : 0 < i) (hiN : i < N) {γ : ℝ}
     (hγ : fitB N c d w i / fitA N a b w i ≤ γ) :
     (i : ℝ) / (i + ((N : ℝ) - i) * γ) ≤ xi N a b c d w i := by
@@ -243,7 +197,7 @@ theorem le_xi_of_ratio_le (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) 
 -- For `N ≥ 2`, `a, b > 0`, `0 ≤ w ≤ 1`, an interior state `1 ≤ i ≤ N - 1` and `α > 0`, a fitness
 -- ratio `α ≤ g_N(i) / f_N(i)` bounds the success probability from above by that of the
 -- Wright–Fisher chain with constant fitness ratio `α`.
-theorem xi_le_of_le_ratio (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hw0 : 0 ≤ w) (hw1 : w ≤ 1)
+private theorem xi_le_of_le_ratio (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hw0 : 0 ≤ w) (hw1 : w ≤ 1)
     {i : ℕ} (hi0 : 0 < i) (hiN : i < N) {α : ℝ} (hα : 0 < α)
     (hαr : α ≤ fitB N c d w i / fitA N a b w i) :
     xi N a b c d w i ≤ (i : ℝ) / (i + ((N : ℝ) - i) * α) := by
@@ -279,39 +233,16 @@ private theorem fitB_affine (hN : 2 ≤ N) (k : ℕ) :
   field_simp
   ring
 
--- For `N ≥ 2`, positive payoffs and `0 ≤ w ≤ 1`, the denominator of `ξ_N(i)` is positive at every
--- state `0 ≤ i ≤ N`.
-theorem xi_den_pos (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
-    (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {i : ℕ} (hiN : i ≤ N) :
-    0 < (i : ℝ) * fitA N a b w i + ((N : ℝ) - i) * fitB N c d w i := by
-  rcases Nat.eq_zero_or_pos i with rfl | hi0
-  · have := fitB_pos hN hc hd hw0 hw1 (i := 0) (by omega)
-    have hN0 : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
-    simp only [Nat.cast_zero, zero_mul, zero_add, sub_zero]
-    positivity
-  rcases eq_or_lt_of_le hiN with rfl | hiN'
-  · have := fitA_pos hN ha hb hw0 hw1 hi0 le_rfl
-    have hN0 : (0 : ℝ) < i := by exact_mod_cast hi0
-    simp only [sub_self, zero_mul, add_zero]
-    positivity
-  · have hf := fitA_pos hN ha hb hw0 hw1 hi0 hiN
-    have hg := fitB_pos hN hc hd hw0 hw1 hiN'
-    have hi : (0 : ℝ) < i := by exact_mod_cast hi0
-    have hNi : (0 : ℝ) < (N : ℝ) - i := by
-      have : (i : ℝ) < N := by exact_mod_cast hiN'
-      linarith
-    positivity
-
 -- For `N ≥ 2`, positive payoffs and `0 ≤ w ≤ 1`, the success probability increases strictly
 -- from each state `k < N` to `k + 1`.
-theorem xi_lt_xi_succ (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+private theorem xi_lt_xi_succ (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {k : ℕ} (hk : k < N) :
     xi N a b c d w k < xi N a b c d w (k + 1) := by
   rcases Nat.eq_zero_or_pos k with rfl | hk0
   · rw [xi_zero]
     exact (xi_mem_Ioo hN ha hb hc hd hw0 hw1 (i := 0 + 1) (by omega) (by omega)).1
-  have hD1 := xi_den_pos hN ha hb hc hd hw0 hw1 (a := a) (b := b) (c := c) (d := d) hk.le
-  have hD2 := xi_den_pos hN ha hb hc hd hw0 hw1 (a := a) (b := b) (c := c) (d := d)
+  have hD1 := denom_pos hN ha hb hc hd hw0 hw1 (a := a) (b := b) (c := c) (d := d) hk.le
+  have hD2 := denom_pos hN ha hb hc hd hw0 hw1 (a := a) (b := b) (c := c) (d := d)
     (i := k + 1) hk
   have hfk := fitA_pos hN ha hb hw0 hw1 (a := a) (b := b) hk0 hk.le
   have hfk1 := fitA_pos hN ha hb hw0 hw1 (a := a) (b := b) (i := k + 1) (by omega) hk
@@ -349,7 +280,7 @@ theorem xi_lt_xi_succ (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd 
 
 -- For `N ≥ 2`, positive payoffs and `0 ≤ w ≤ 1`, the success probabilities form a strictly
 -- increasing function of the state.
-theorem strictMono_xi (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+private theorem strictMono_xi (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hw0 : 0 ≤ w) (hw1 : w ≤ 1) : StrictMono fun j : Fin (N + 1) => xi N a b c d w j := by
   refine Fin.strictMono_iff_lt_succ.mpr fun k => ?_
   simp only [Fin.val_castSucc, Fin.val_succ]
@@ -359,7 +290,7 @@ theorem strictMono_xi (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd 
 
 -- For `N ≥ 2`, positive payoffs, `0 ≤ w ≤ 1` and `0 < α ≤ γ < 1` with fitness ratios in `[α, γ]`
 -- at the interior states, the fixation probability lies between the two Moran-type bounds.
-theorem fixationProb_mem_bounds (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+private theorem fixationProb_mem_bounds (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) {α γ : ℝ} (hα : 0 < α) (hαγ : α ≤ γ) (hγ : γ < 1)
     (hratio : ∀ i, 1 ≤ i → i < N →
       α ≤ fitB N c d w i / fitA N a b w i ∧ fitB N c d w i / fitA N a b w i ≤ γ)
@@ -376,7 +307,7 @@ theorem fixationProb_mem_bounds (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0
 
 -- For `N ≥ 2`, positive payoffs and `0 ≤ w ≤ 1`, the fixation probability increases strictly with
 -- the initial number of `A` individuals.
-theorem strictMono_fixationProb (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+private theorem strictMono_fixationProb (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) (hw0 : 0 ≤ w) (hw1 : w ≤ 1) : StrictMono (fixationProb N a b c d w) :=
   BinomialChain.strictMono_fixationProb (isAbsorbing hN ha hb hc hd hw0 hw1)
     (strictMono_xi hN ha hb hc hd hw0 hw1)
@@ -495,7 +426,7 @@ private theorem xi_deriv_factor {N i : ℕ} (hi0 : 0 < i) (hiN : i < N) (X : ℝ
 
 -- For `N ≥ 2`, positive payoffs, `0 < w ≤ 1` and an interior state, the partial derivative in `a`
 -- exists, and it is positive when `N ≥ 3`.
-theorem exists_hasDerivAt_fixationProb_a (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+private theorem exists_hasDerivAt_fixationProb_a (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) (hw0 : 0 < w) (hw1 : w ≤ 1) {i : Fin (N + 1)} (hi0 : 0 < (i : ℕ))
     (hiN : (i : ℕ) < N) :
     ∃ D, HasDerivAt (fun x => fixationProb N x b c d w i) D a ∧ (3 ≤ N → 0 < D) := by
@@ -506,7 +437,7 @@ theorem exists_hasDerivAt_fixationProb_a (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
         fitA N a b w j * 0) / ((j : ℝ) * fitA N a b w j + ((N : ℝ) - j) * fitB N c d w j) ^ 2)
         a := fun j =>
     hasDerivAt_xi_of N j (hasDerivAt_fitA_a N b w j a) (hasDerivAt_const a _)
-      (xi_den_pos hN ha hb hc hd hw0.le hw1 (Nat.lt_succ_iff.mp j.2)).ne'
+      (denom_pos hN ha hb hc hd hw0.le hw1 (Nat.lt_succ_iff.mp j.2)).ne'
   by_cases h3 : 3 ≤ N
   · have hM : (0 : ℝ) < (N : ℝ) - 1 := by
       have : (2 : ℝ) ≤ N := by exact_mod_cast hN
@@ -521,7 +452,7 @@ theorem exists_hasDerivAt_fixationProb_a (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
         have : (1 : ℝ) ≤ k := by exact_mod_cast hk0
         linarith
       refine ((xi_deriv_pos_iff hk0 hkN
-        (xi_den_pos hN ha hb hc hd hw0.le hw1 hkN.le)).2).mpr ?_
+        (denom_pos hN ha hb hc hd hw0.le hw1 hkN.le)).2).mpr ?_
       rw [mul_zero, sub_zero]
       positivity
     have hk₀ : 0 < ((2 : ℕ) : ℝ) * ((N : ℝ) - (2 : ℕ)) *
@@ -529,7 +460,7 @@ theorem exists_hasDerivAt_fixationProb_a (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
         (((2 : ℕ) : ℝ) * fitA N a b w 2 + ((N : ℝ) - (2 : ℕ)) * fitB N c d w 2) ^ 2 := by
       have hg := fitB_pos hN hc hd hw0.le hw1 (i := 2) (by omega)
       refine ((xi_deriv_pos_iff (i := 2) (by omega) (by omega)
-        (xi_den_pos hN ha hb hc hd hw0.le hw1 (i := 2) (by omega))).1).mpr ?_
+        (denom_pos hN ha hb hc hd hw0.le hw1 (i := 2) (by omega))).1).mpr ?_
       rw [mul_zero, sub_zero]
       norm_num
       positivity
@@ -542,7 +473,7 @@ theorem exists_hasDerivAt_fixationProb_a (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
 
 -- For `N ≥ 2`, positive payoffs, `0 < w ≤ 1` and an interior state, the partial derivative in `b`
 -- exists and is positive.
-theorem exists_hasDerivAt_fixationProb_b (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+private theorem exists_hasDerivAt_fixationProb_b (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) (hw0 : 0 < w) (hw1 : w ≤ 1) {i : Fin (N + 1)} (hi0 : 0 < (i : ℕ))
     (hiN : (i : ℕ) < N) :
     ∃ D, HasDerivAt (fun x => fixationProb N a x c d w i) D b ∧ 0 < D := by
@@ -553,7 +484,7 @@ theorem exists_hasDerivAt_fixationProb_b (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
         fitA N a b w j * 0) / ((j : ℝ) * fitA N a b w j + ((N : ℝ) - j) * fitB N c d w j) ^ 2)
         b := fun j =>
     hasDerivAt_xi_of N j (hasDerivAt_fitA_b N a w j b) (hasDerivAt_const b _)
-      (xi_den_pos hN ha hb hc hd hw0.le hw1 (Nat.lt_succ_iff.mp j.2)).ne'
+      (denom_pos hN ha hb hc hd hw0.le hw1 (Nat.lt_succ_iff.mp j.2)).ne'
   have hM : (0 : ℝ) < (N : ℝ) - 1 := by
     have : (2 : ℝ) ≤ N := by exact_mod_cast hN
     linarith
@@ -563,7 +494,7 @@ theorem exists_hasDerivAt_fixationProb_b (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
         ((k : ℝ) * fitA N a b w k + ((N : ℝ) - k) * fitB N c d w k) ^ 2 := by
     intro k hk0 hkN
     obtain ⟨hK, he⟩ := xi_deriv_factor hk0 hkN (w * (((N : ℝ) - k) / ((N : ℝ) - 1)) *
-      fitB N c d w k - fitA N a b w k * 0) (xi_den_pos hN ha hb hc hd hw0.le hw1 hkN.le)
+      fitB N c d w k - fitA N a b w k * 0) (denom_pos hN ha hb hc hd hw0.le hw1 hkN.le)
     rw [he]
     have hg := fitB_pos hN hc hd hw0.le hw1 hkN
     have hNk : (0 : ℝ) < (N : ℝ) - k := by
@@ -580,7 +511,7 @@ theorem exists_hasDerivAt_fixationProb_b (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
 
 -- For `N ≥ 2`, positive payoffs, `0 < w ≤ 1` and an interior state, the partial derivative in `c`
 -- exists and is negative.
-theorem exists_hasDerivAt_fixationProb_c (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+private theorem exists_hasDerivAt_fixationProb_c (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) (hw0 : 0 < w) (hw1 : w ≤ 1) {i : Fin (N + 1)} (hi0 : 0 < (i : ℕ))
     (hiN : (i : ℕ) < N) :
     ∃ D, HasDerivAt (fun x => fixationProb N a b x d w i) D c ∧ D < 0 := by
@@ -591,7 +522,7 @@ theorem exists_hasDerivAt_fixationProb_c (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
         fitA N a b w j * (w * ((j : ℝ) / ((N : ℝ) - 1)))) /
         ((j : ℝ) * fitA N a b w j + ((N : ℝ) - j) * fitB N c d w j) ^ 2) c := fun j =>
     hasDerivAt_xi_of N j (hasDerivAt_const c _) (hasDerivAt_fitB_c N d w j c)
-      (xi_den_pos hN ha hb hc hd hw0.le hw1 (Nat.lt_succ_iff.mp j.2)).ne'
+      (denom_pos hN ha hb hc hd hw0.le hw1 (Nat.lt_succ_iff.mp j.2)).ne'
   have hM : (0 : ℝ) < (N : ℝ) - 1 := by
     have : (2 : ℝ) ≤ N := by exact_mod_cast hN
     linarith
@@ -602,7 +533,7 @@ theorem exists_hasDerivAt_fixationProb_c (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
     intro k hk0 hkN
     obtain ⟨hK, he⟩ := xi_deriv_factor hk0 hkN (0 * fitB N c d w k -
       fitA N a b w k * (w * ((k : ℝ) / ((N : ℝ) - 1))))
-      (xi_den_pos hN ha hb hc hd hw0.le hw1 hkN.le)
+      (denom_pos hN ha hb hc hd hw0.le hw1 hkN.le)
     rw [he]
     have hf := fitA_pos hN ha hb hw0.le hw1 hk0 hkN.le
     have hk : (0 : ℝ) < k := by exact_mod_cast hk0
@@ -617,7 +548,7 @@ theorem exists_hasDerivAt_fixationProb_c (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
 
 -- For `N ≥ 2`, positive payoffs, `0 < w ≤ 1` and an interior state, the partial derivative in `d`
 -- exists, and it is negative when `N ≥ 3`.
-theorem exists_hasDerivAt_fixationProb_d (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+private theorem exists_hasDerivAt_fixationProb_d (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) (hw0 : 0 < w) (hw1 : w ≤ 1) {i : Fin (N + 1)} (hi0 : 0 < (i : ℕ))
     (hiN : (i : ℕ) < N) :
     ∃ D, HasDerivAt (fun x => fixationProb N a b c x w i) D d ∧ (3 ≤ N → D < 0) := by
@@ -628,7 +559,7 @@ theorem exists_hasDerivAt_fixationProb_d (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
         fitA N a b w j * (w * (((N : ℝ) - j - 1) / ((N : ℝ) - 1)))) /
         ((j : ℝ) * fitA N a b w j + ((N : ℝ) - j) * fitB N c d w j) ^ 2) d := fun j =>
     hasDerivAt_xi_of N j (hasDerivAt_const d _) (hasDerivAt_fitB_d N c w j d)
-      (xi_den_pos hN ha hb hc hd hw0.le hw1 (Nat.lt_succ_iff.mp j.2)).ne'
+      (denom_pos hN ha hb hc hd hw0.le hw1 (Nat.lt_succ_iff.mp j.2)).ne'
   by_cases h3 : 3 ≤ N
   · have hM : (0 : ℝ) < (N : ℝ) - 1 := by
       have : (2 : ℝ) ≤ N := by exact_mod_cast hN
@@ -640,7 +571,7 @@ theorem exists_hasDerivAt_fixationProb_d (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
       intro k hk0 hkN
       obtain ⟨hK, he⟩ := xi_deriv_factor hk0 hkN (0 * fitB N c d w k -
         fitA N a b w k * (w * (((N : ℝ) - k - 1) / ((N : ℝ) - 1))))
-        (xi_den_pos hN ha hb hc hd hw0.le hw1 hkN.le)
+        (denom_pos hN ha hb hc hd hw0.le hw1 hkN.le)
       rw [he]
       have hf := fitA_pos hN ha hb hw0.le hw1 hk0 hkN.le
       have hNk : (0 : ℝ) ≤ (N : ℝ) - k - 1 := by
@@ -654,7 +585,7 @@ theorem exists_hasDerivAt_fixationProb_d (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
         (((1 : ℕ) : ℝ) * fitA N a b w 1 + ((N : ℝ) - (1 : ℕ)) * fitB N c d w 1) ^ 2 < 0 := by
       obtain ⟨hK, he⟩ := xi_deriv_factor (i := 1) (N := N) (by omega) (by omega)
         (0 * fitB N c d w 1 - fitA N a b w 1 * (w * (((N : ℝ) - (1 : ℕ) - 1) / ((N : ℝ) - 1))))
-        (xi_den_pos hN ha hb hc hd hw0.le hw1 (i := 1) (by omega))
+        (denom_pos hN ha hb hc hd hw0.le hw1 (i := 1) (by omega))
       rw [he]
       have hf := fitA_pos hN ha hb hw0.le hw1 (a := a) (b := b) (i := 1) le_rfl (by omega)
       have hN3 : (0 : ℝ) < (N : ℝ) - (1 : ℕ) - 1 := by
@@ -674,7 +605,7 @@ theorem exists_hasDerivAt_fixationProb_d (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
 
 -- For `N ≥ 2`, positive payoffs, `0 < w < 1` and an interior state, the partial derivative in `w`
 -- exists, and it is positive when `g_N < f_N` at every interior state.
-theorem exists_hasDerivAt_fixationProb_w (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+private theorem exists_hasDerivAt_fixationProb_w (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) (hw0 : 0 < w) (hw1 : w < 1) {i : Fin (N + 1)} (hi0 : 0 < (i : ℕ))
     (hiN : (i : ℕ) < N) :
     ∃ D, HasDerivAt (fun x => fixationProb N a b c d x i) D w ∧
@@ -688,7 +619,7 @@ theorem exists_hasDerivAt_fixationProb_w (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
           fitA N a b w j * ((c * (j : ℝ) + d * ((N : ℝ) - j - 1)) / ((N : ℝ) - 1) - 1)) /
         ((j : ℝ) * fitA N a b w j + ((N : ℝ) - j) * fitB N c d w j) ^ 2) w := fun j =>
     hasDerivAt_xi_of N j (hasDerivAt_fitA_w N a b j w) (hasDerivAt_fitB_w N c d j w)
-      (xi_den_pos hN ha hb hc hd hw0.le hw1.le (Nat.lt_succ_iff.mp j.2)).ne'
+      (denom_pos hN ha hb hc hd hw0.le hw1.le (Nat.lt_succ_iff.mp j.2)).ne'
   by_cases hdom : ∀ j, 1 ≤ j → j < N → fitB N c d w j < fitA N a b w j
   · -- `F' g - f G'` is the difference of the expected payoffs, `(f - g) / w`
     have hpos : ∀ k : Fin (N + 1), 0 < (k : ℕ) → (k : ℕ) < N →
@@ -700,7 +631,7 @@ theorem exists_hasDerivAt_fixationProb_w (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
       obtain ⟨hK, he⟩ := xi_deriv_factor hk0 hkN
         (((a * ((k : ℝ) - 1) + b * ((N : ℝ) - k)) / ((N : ℝ) - 1) - 1) * fitB N c d w k -
           fitA N a b w k * ((c * (k : ℝ) + d * ((N : ℝ) - k - 1)) / ((N : ℝ) - 1) - 1))
-        (xi_den_pos hN ha hb hc hd hw0.le hw1.le hkN.le)
+        (denom_pos hN ha hb hc hd hw0.le hw1.le hkN.le)
       rw [he]
       refine mul_pos hK ?_
       have hfg := hdom k hk0 hkN
@@ -735,12 +666,12 @@ theorem exists_hasDerivAt_fixationProb_w (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
 /-! ### The standing assumption -/
 
 -- At `w = 0` both fitnesses are `1`.
-theorem fitA_zero (N : ℕ) (a b : ℝ) (i : ℕ) : fitA N a b 0 i = 1 := by simp [fitA]
+private theorem fitA_zero (N : ℕ) (a b : ℝ) (i : ℕ) : fitA N a b 0 i = 1 := by simp [fitA]
 
-theorem fitB_zero (N : ℕ) (c d : ℝ) (i : ℕ) : fitB N c d 0 i = 1 := by simp [fitB]
+private theorem fitB_zero (N : ℕ) (c d : ℝ) (i : ℕ) : fitB N c d 0 i = 1 := by simp [fitB]
 
 -- The standing assumption fails at `w = 0`.
-theorem not_strongSelection_zero (a b c d : ℝ) (N₀ : ℕ) (α γ : ℝ) :
+private theorem not_strongSelection_zero (a b c d : ℝ) (N₀ : ℕ) (α γ : ℝ) :
     ¬ StrongSelection a b c d 0 N₀ α γ := by
   rintro ⟨hN₀, -, -, hγ, hr⟩
   have h := (hr N₀ le_rfl 1 le_rfl (by omega)).2
@@ -751,7 +682,7 @@ theorem not_strongSelection_zero (a b c d : ℝ) (N₀ : ℕ) (α γ : ℝ) :
 -- standing assumption, with
 -- `N₀ = max 3 ⌈3 + 2c / m⌉`, `m = min (a - c) (b - d)`, `α = (1 - w + w min(c, d)) / F` and
 -- `γ = 1 - w m / (4 F)`, `F = 1 - w + w max(a, b)`.
-theorem exists_strongSelection (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
+private theorem exists_strongSelection (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hw0 : 0 < w) (hw1 : w ≤ 1) (hca : c < a) (hdb : d < b) :
     ∃ N₀ α γ, StrongSelection a b c d w N₀ α γ := by
   have hm0 : 0 < min (a - c) (b - d) := lt_min (sub_pos.mpr hca) (sub_pos.mpr hdb)
@@ -778,9 +709,11 @@ theorem exists_strongSelection (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < 
     have hf := fitA_pos (by omega) ha hb hw0.le hw1 hi1 hiN.le (a := a) (b := b) (N := N)
     have hg := fitB_pos (by omega) hc hd hw0.le hw1 hiN (c := c) (d := d) (N := N)
     have hfA : fitA N a b w i =
-        1 - w + w * ((a * ((i : ℝ) - 1) + b * ((N : ℝ) - i)) / ((N : ℝ) - 1)) := rfl
+        1 - w + w * ((a * ((i : ℝ) - 1) + b * ((N : ℝ) - i)) / ((N : ℝ) - 1)) := by
+      simp only [fitA, add_div]
     have hfB : fitB N c d w i =
-        1 - w + w * ((c * (i : ℝ) + d * ((N : ℝ) - i - 1)) / ((N : ℝ) - 1)) := rfl
+        1 - w + w * ((c * (i : ℝ) + d * ((N : ℝ) - i - 1)) / ((N : ℝ) - 1)) := by
+      simp only [fitB, add_div]
     -- the expected payoffs lie between the payoffs
     have hpA : (a * ((i : ℝ) - 1) + b * ((N : ℝ) - i)) / ((N : ℝ) - 1) ≤ max a b := by
       rw [div_le_iff₀ hM]
@@ -830,7 +763,7 @@ theorem exists_strongSelection (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < 
 
 -- For `ρ < 1`, the bounds are fixation probabilities of the Moran process with constant fitness
 -- `ρ⁻¹`.
-theorem moranFixation_inv {ρ : ℝ} (hρ1 : ρ < 1) (N i : ℕ) :
+private theorem moranFixation_inv {ρ : ℝ} (hρ1 : ρ < 1) (N i : ℕ) :
     MathlibExt.Biology.PopulationGenetics.Moran.moranFixation ρ⁻¹ N i =
       (1 - ρ ^ i) / (1 - ρ ^ N) := by
   unfold MathlibExt.Biology.PopulationGenetics.Moran.moranFixation
@@ -857,84 +790,121 @@ private theorem one_sub_pow_le_fixationProb (ha : 0 < a) (hb : 0 < b) (hc : 0 < 
     (fixationProb_mem_bounds (by omega) ha hb hc hd hw0 hw1 hα hαγ hγ (hr N hN) i).1
 
 /-- **Moran-type sandwich for fixation in the frequency-dependent Wright–Fisher game.** Let
-`f_N = fitA` and `g_N = fitB` be the fitnesses, `ξ_N = xi` the success probabilities and
-`p_N(i) = fixationProb N a b c d w i` the fixation probability of strategy `A` from `i`
-individuals in the frequency-dependent Wright–Fisher chain on `{0, …, N}`, which moves from `j` to
-`Bin(N, ξ_N(j))`. Then:
+`f_N = fitA` and `g_N = fitB` be the fitnesses of the two-strategy game, `ξ_N = xi` the parameters
+of the frequency-dependent Wright–Fisher chain on `{0, …, N}`, the binomial chain
+`P_N = MathlibExt.Probability.BinomialChain.matrix N ξ_N`, and `p_N(i) = fixationProb N a b c d w i`
+its fixation weight at the state `i`. Then:
 
-1. For `N ≥ 2`, positive payoffs `a, b, c, d` and `0 ≤ w ≤ 1`, the chain is absorbing
-   (`MathlibExt.Probability.BinomialChain.IsAbsorbing`): `ξ_N(0) = 0`, `ξ_N(N) = 1` and
-   `0 < ξ_N(i) < 1` for `1 ≤ i ≤ N - 1`.
+1. For `N ≥ 2`, positive payoffs `a, b, c, d` and `0 ≤ w ≤ 1`: the chain is absorbing
+   (`MathlibExt.Probability.BinomialChain.IsAbsorbing`: `ξ_N(0) = 0`, `ξ_N(N) = 1` and
+   `0 < ξ_N(i) < 1` for `1 ≤ i ≤ N - 1`) and stochastic, its row `i` being `Bin(N, ξ_N(i))`; for
+   every state `i` the `n`-step probabilities `P_Nⁿ(i, N)` of reaching `N` converge to `p_N(i)`,
+   which is therefore the probability that `A` fixes from `i` individuals; and `p_N` is strictly
+   increasing on `{0, …, N}`.
 2. At `w = 0`, `f_N(i) = g_N(i) = 1` for all `N` and `i`, and the standing assumption
    `StrongSelection a b c d 0 N₀ α γ` fails for all `a, b, c, d, N₀, α, γ`.
 3. If `a, b, c, d > 0`, `0 < w ≤ 1`, `a > c` and `b > d`, then
    `StrongSelection a b c d w N₀ α γ` holds for some `N₀`, `α` and `γ`.
-4. Let `a, b, c, d > 0`, `0 ≤ w ≤ 1` and `StrongSelection a b c d w N₀ α γ`: `N₀ ≥ 2`,
+4. For every `N ≥ 2`, positive payoffs `a, b, c, d` (in particular on the domain `a > c > 0`,
+   `b > d > 0`), `0 < w < 1` and every state `1 ≤ i ≤ N - 1`, `p_N(i)` has partial derivatives in
+   each of `a`, `b`, `c`, `d` and `w` at `(a, b, c, d, w)`, with `∂p_N(i)/∂b > 0` and
+   `∂p_N(i)/∂c < 0`; when `N ≥ 3` also `∂p_N(i)/∂a > 0` and `∂p_N(i)/∂d < 0`; and
+   `∂p_N(i)/∂w > 0` when `g_N(j) < f_N(j)` for every `1 ≤ j ≤ N - 1`.
+5. Let `a, b, c, d > 0`, `0 ≤ w ≤ 1` and `StrongSelection a b c d w N₀ α γ`: `N₀ ≥ 2`,
    `0 < α ≤ γ < 1`, and `α ≤ g_N(i) / f_N(i) ≤ γ` for all `N ≥ N₀` and `1 ≤ i ≤ N - 1`. Let
    `ρ = e^{-2(1-γ)}` and `θ = e^{-2(1-α)/α}`. Then:
-   * for every `N ≥ N₀` and every state `i` of `{0, …, N}`,
-     `(1 - ρ^i) / (1 - ρ^N) ≤ p_N(i) ≤ (1 - θ^i) / (1 - θ^N)`;
-   * for all natural numbers `N` and `i`, these bounds are `moranFixation ρ⁻¹ N i` and
-     `moranFixation θ⁻¹ N i`, the fixation probabilities `(1 - r^{-i}) / (1 - r^{-N})` of the
-     Moran process with constant fitness ratios `r = ρ⁻¹` and `r = θ⁻¹`
-     (`MathlibExt.Biology.PopulationGenetics.Moran.moranFixation`);
+   * for every `N ≥ N₀` and every state `0 ≤ i ≤ N`,
+     `moranFixation ρ⁻¹ N i ≤ p_N(i) ≤ moranFixation θ⁻¹ N i`, where
+     `MathlibExt.Biology.PopulationGenetics.Moran.moranFixation r N i` is the fixation
+     probability of the Moran process with constant fitness ratio `r`, here
+     `(1 - ρ^i) / (1 - ρ^N)` and `(1 - θ^i) / (1 - θ^N)` as `ρ, θ < 1`;
    * for every natural number `i ≥ 1`, `liminf_{N → ∞} p_N(i) > 0`, where `p_N(i)` is taken at
      the state `i mod (N + 1)` of `{0, …, N}` (`Fin.ofNat`), which is `i` once `N ≥ i`;
    * for every choice of states `i_N` of `{0, …, N}` with `i_N → ∞`, `p_N(i_N) → 1`;
    * for every `N ≥ N₀`, `p_N` is strictly increasing on `{0, …, N}`;
-   * if moreover `w < 1`, `c < a` and `d < b`, then for every `N ≥ N₀` and every
-     `1 ≤ i ≤ N - 1`, `p_N(i)` has partial derivatives in each of `a`, `b`, `c`, `d` and `w` at
-     `(a, b, c, d, w)`, with `∂p_N(i)/∂b > 0`, `∂p_N(i)/∂c < 0` and `∂p_N(i)/∂w > 0`, and, when
-     `N ≥ 3`, `∂p_N(i)/∂a > 0` and `∂p_N(i)/∂d < 0`.
+   * if moreover `w < 1`, then for every `N ≥ N₀` and every `1 ≤ i ≤ N - 1` the partial
+     derivatives of item 4 exist with the signs of item 4, and `∂p_N(i)/∂w > 0`.
 
 Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, *Moran-type bounds for the
 fixation probability in a frequency-dependent Wright–Fisher model*, arXiv:1609.00838 (2016):
 Section 2 (the model, Assumption 2.1, and Assumption 1′ with the dominance read as `a > c` and
 `b > d`), Lemma 3.3 and Theorem 3.4 (the bounds), Corollary 3.7 (strict monotonicity in `i`, and
-the partial derivatives at the points of `w ∈ (0, 1)`, `a > c > 0`, `b > d > 0` where the standing
-assumption covers the given `N`) and Corollary 3.8 (the large-population consequences); published
-in J. Math. Biol. 76 (2018), 1–35. The proofs here use neither optional stopping nor a coupling:
-they compare sub- and superharmonic functions with the fixation probability
+the partial derivatives) and Corollary 3.8 (the large-population consequences); published in
+J. Math. Biol. 76 (2018), 1–35. Corollary 3.7(i) states the signs at a fixed `N ≥ N₀` anywhere on
+the domain `w ∈ (0, 1)`, `a > c > 0`, `b > d > 0`. Read that way, the sign in `w` fails: for
+`N = 2` and `(a, b, c, d) = (4, 2, 3, 1)`, `p_2(1)` falls from `25 / 61` at `w = 1 / 4` to `9 / 25`
+at `w = 1 / 2`. Its proof derives the signs from the monotonicity of `ξ_N(i)` in each parameter,
+and for `w > 0` the derivative of `ξ_N(i)` in `w` is positive exactly where `g_N(i) < f_N(i)`: this
+gives the sign in `w` at each point where `g_N < f_N` at the interior states, the form proved in
+item 4, while the monotonicity in `a`, `b`, `c` and `d`, and the existence of the derivatives (by
+the implicit function theorem there), hold at every point and every `N ≥ 2`. The proofs here use
+neither optional stopping nor a coupling: they compare sub- and superharmonic functions with the
+fixation probability
 (`MathlibExt.Probability.BinomialChain.one_sub_pow_div_le_fixationProb`,
 `MathlibExt.Probability.BinomialChain.fixationProb_le_one_sub_pow_div`) and differentiate the
 first-step equations (`MathlibExt.Probability.BinomialChain.exists_hasDerivAt_fixationProb_pos`,
 `MathlibExt.Probability.BinomialChain.exists_hasDerivAt_fixationProb_neg`). -/
 theorem moranTypeBounds_frequencyDependentWrightFisher :
     (∀ (N : ℕ) (a b c d w : ℝ), 2 ≤ N → 0 < a → 0 < b → 0 < c → 0 < d → 0 ≤ w → w ≤ 1 →
-      BinomialChain.IsAbsorbing N fun j => xi N a b c d w j) ∧
+      BinomialChain.IsAbsorbing N (fun j => xi N a b c d w j) ∧
+      BinomialChain.matrix N (fun j => xi N a b c d w j) ∈ Matrix.rowStochastic ℝ (Fin (N + 1)) ∧
+      (∀ i : Fin (N + 1), Tendsto
+        (fun n => (BinomialChain.matrix N (fun j => xi N a b c d w j) ^ n) i (Fin.last N)) atTop
+        (𝓝 (fixationProb N a b c d w i))) ∧
+      StrictMono (fixationProb N a b c d w)) ∧
     (∀ (N : ℕ) (a b c d : ℝ) (i : ℕ), fitA N a b 0 i = 1 ∧ fitB N c d 0 i = 1) ∧
     (∀ (a b c d : ℝ) (N₀ : ℕ) (α γ : ℝ), ¬ StrongSelection a b c d 0 N₀ α γ) ∧
     (∀ a b c d w : ℝ, 0 < a → 0 < b → 0 < c → 0 < d → 0 < w → w ≤ 1 → c < a → d < b →
       ∃ N₀ α γ, StrongSelection a b c d w N₀ α γ) ∧
+    (∀ (N : ℕ) (a b c d w : ℝ), 2 ≤ N → 0 < a → 0 < b → 0 < c → 0 < d → 0 < w → w < 1 →
+      ∀ i : Fin (N + 1), 0 < (i : ℕ) → (i : ℕ) < N →
+        (∃ D, HasDerivAt (fun x => fixationProb N x b c d w i) D a ∧ (3 ≤ N → 0 < D)) ∧
+        (∃ D, HasDerivAt (fun x => fixationProb N a x c d w i) D b ∧ 0 < D) ∧
+        (∃ D, HasDerivAt (fun x => fixationProb N a b x d w i) D c ∧ D < 0) ∧
+        (∃ D, HasDerivAt (fun x => fixationProb N a b c x w i) D d ∧ (3 ≤ N → D < 0)) ∧
+        (∃ D, HasDerivAt (fun x => fixationProb N a b c d x i) D w ∧
+          ((∀ j, 1 ≤ j → j < N → fitB N c d w j < fitA N a b w j) → 0 < D))) ∧
     ∀ (a b c d w : ℝ) (N₀ : ℕ) (α γ : ℝ), 0 < a → 0 < b → 0 < c → 0 < d → 0 ≤ w → w ≤ 1 →
       StrongSelection a b c d w N₀ α γ →
       (∀ N, N₀ ≤ N → ∀ i : Fin (N + 1),
-        (1 - exp (-2 * (1 - γ)) ^ (i : ℕ)) / (1 - exp (-2 * (1 - γ)) ^ N) ≤
+        MathlibExt.Biology.PopulationGenetics.Moran.moranFixation (exp (-2 * (1 - γ)))⁻¹ N i ≤
             fixationProb N a b c d w i ∧
           fixationProb N a b c d w i ≤
-            (1 - exp (-2 * (1 - α) / α) ^ (i : ℕ)) / (1 - exp (-2 * (1 - α) / α) ^ N)) ∧
-      (∀ N i : ℕ,
-        MathlibExt.Biology.PopulationGenetics.Moran.moranFixation (exp (-2 * (1 - γ)))⁻¹ N i =
-            (1 - exp (-2 * (1 - γ)) ^ i) / (1 - exp (-2 * (1 - γ)) ^ N) ∧
-          MathlibExt.Biology.PopulationGenetics.Moran.moranFixation
-              (exp (-2 * (1 - α) / α))⁻¹ N i =
-            (1 - exp (-2 * (1 - α) / α) ^ i) / (1 - exp (-2 * (1 - α) / α) ^ N)) ∧
+            MathlibExt.Biology.PopulationGenetics.Moran.moranFixation
+              (exp (-2 * (1 - α) / α))⁻¹ N i) ∧
       (∀ i : ℕ, 1 ≤ i →
         0 < liminf (fun N => fixationProb N a b c d w (Fin.ofNat (N + 1) i)) atTop) ∧
       (∀ iN : (N : ℕ) → Fin (N + 1), Tendsto (fun N => (iN N : ℕ)) atTop atTop →
         Tendsto (fun N => fixationProb N a b c d w (iN N)) atTop (𝓝 1)) ∧
       (∀ N, N₀ ≤ N → StrictMono (fixationProb N a b c d w)) ∧
-      (w < 1 → c < a → d < b → ∀ N, N₀ ≤ N → ∀ i : Fin (N + 1), 0 < (i : ℕ) → (i : ℕ) < N →
+      (w < 1 → ∀ N, N₀ ≤ N → ∀ i : Fin (N + 1), 0 < (i : ℕ) → (i : ℕ) < N →
         (∃ D, HasDerivAt (fun x => fixationProb N x b c d w i) D a ∧ (3 ≤ N → 0 < D)) ∧
         (∃ D, HasDerivAt (fun x => fixationProb N a x c d w i) D b ∧ 0 < D) ∧
         (∃ D, HasDerivAt (fun x => fixationProb N a b x d w i) D c ∧ D < 0) ∧
         (∃ D, HasDerivAt (fun x => fixationProb N a b c x w i) D d ∧ (3 ≤ N → D < 0)) ∧
         (∃ D, HasDerivAt (fun x => fixationProb N a b c d x i) D w ∧ 0 < D)) := by
-  refine ⟨fun N a b c d w hN ha hb hc hd hw0 hw1 => isAbsorbing hN ha hb hc hd hw0 hw1,
+  have hderiv : ∀ (N : ℕ) (a b c d w : ℝ), 2 ≤ N → 0 < a → 0 < b → 0 < c → 0 < d → 0 < w →
+      w < 1 → ∀ i : Fin (N + 1), 0 < (i : ℕ) → (i : ℕ) < N →
+        (∃ D, HasDerivAt (fun x => fixationProb N x b c d w i) D a ∧ (3 ≤ N → 0 < D)) ∧
+        (∃ D, HasDerivAt (fun x => fixationProb N a x c d w i) D b ∧ 0 < D) ∧
+        (∃ D, HasDerivAt (fun x => fixationProb N a b x d w i) D c ∧ D < 0) ∧
+        (∃ D, HasDerivAt (fun x => fixationProb N a b c x w i) D d ∧ (3 ≤ N → D < 0)) ∧
+        (∃ D, HasDerivAt (fun x => fixationProb N a b c d x i) D w ∧
+          ((∀ j, 1 ≤ j → j < N → fitB N c d w j < fitA N a b w j) → 0 < D)) :=
+    fun N a b c d w hN ha hb hc hd hw0 hw1 i hi0 hiN =>
+      ⟨exists_hasDerivAt_fixationProb_a hN ha hb hc hd hw0 hw1.le hi0 hiN,
+        exists_hasDerivAt_fixationProb_b hN ha hb hc hd hw0 hw1.le hi0 hiN,
+        exists_hasDerivAt_fixationProb_c hN ha hb hc hd hw0 hw1.le hi0 hiN,
+        exists_hasDerivAt_fixationProb_d hN ha hb hc hd hw0 hw1.le hi0 hiN,
+        exists_hasDerivAt_fixationProb_w hN ha hb hc hd hw0 hw1 hi0 hiN⟩
+  refine ⟨fun N a b c d w hN ha hb hc hd hw0 hw1 => ?_,
     fun N a b c d i => ⟨fitA_zero N a b i, fitB_zero N c d i⟩, not_strongSelection_zero,
     fun a b c d w ha hb hc hd hw0 hw1 hca hdb =>
-      exists_strongSelection ha hb hc hd hw0 hw1 hca hdb,
+      exists_strongSelection ha hb hc hd hw0 hw1 hca hdb, hderiv,
     fun a b c d w N₀ α γ ha hb hc hd hw0 hw1 h => ?_⟩
+  · have habs := isAbsorbing hN ha hb hc hd hw0 hw1 (a := a) (b := b) (c := c) (d := d)
+    exact ⟨habs, BinomialChain.matrix_mem_rowStochastic habs.mem_Icc,
+      BinomialChain.tendsto_pow_apply_last habs, strictMono_fixationProb hN ha hb hc hd hw0 hw1⟩
   have h' := h
   obtain ⟨hN₀, hα, hαγ, hγ, hr⟩ := h'
   have hw : 0 < w := by
@@ -949,14 +919,11 @@ theorem moranTypeBounds_frequencyDependentWrightFisher :
       have : 0 < 1 - α := by linarith
       positivity
     linarith [show -2 * (1 - α) / α = -(2 * (1 - α) / α) by ring]
-  refine ⟨fun N hN i => fixationProb_mem_bounds (by omega) ha hb hc hd hw0 hw1 hα hαγ hγ
-      (hr N hN) i,
-    fun N i => ⟨moranFixation_inv hρ1 N i, moranFixation_inv hθ1 N i⟩, fun i hi => ?_,
-    fun iN hiN => ?_, fun N hN => strictMono_fixationProb (by omega) ha hb hc hd hw0 hw1,
-    fun hw1' hca hdb N hN i hi0 hiN => ⟨exists_hasDerivAt_fixationProb_a (by omega) ha hb hc hd
-      hw hw1 hi0 hiN, exists_hasDerivAt_fixationProb_b (by omega) ha hb hc hd hw hw1 hi0 hiN,
-      exists_hasDerivAt_fixationProb_c (by omega) ha hb hc hd hw hw1 hi0 hiN,
-      exists_hasDerivAt_fixationProb_d (by omega) ha hb hc hd hw hw1 hi0 hiN, ?_⟩⟩
+  refine ⟨fun N hN i => ?_, fun i hi => ?_, fun iN hiN => ?_,
+    fun N hN => strictMono_fixationProb (by omega) ha hb hc hd hw0 hw1,
+    fun hw1' N hN i hi0 hiN => ?_⟩
+  · rw [moranFixation_inv hρ1, moranFixation_inv hθ1]
+    exact fixationProb_mem_bounds (by omega) ha hb hc hd hw0 hw1 hα hαγ hγ (hr N hN) i
   · -- `liminf_N p_N(i) ≥ 1 - ρ^i > 0`
     have hpos : 0 < 1 - exp (-2 * (1 - γ)) ^ i :=
       sub_pos.mpr (pow_lt_one₀ hρ0.le hρ1 (by omega))
@@ -985,9 +952,10 @@ theorem moranTypeBounds_frequencyDependentWrightFisher :
     · filter_upwards [eventually_ge_atTop (max N₀ 2)] with N hN
       exact BinomialChain.fixationProb_le_one
         (isAbsorbing (le_of_max_le_right hN) ha hb hc hd hw0 hw1) _
-  · -- `∂p_N(i)/∂w > 0`: the standing assumption at `N` gives `g_N < f_N` at the interior states
-    obtain ⟨D, hD, hDpos⟩ := exists_hasDerivAt_fixationProb_w (by omega) ha hb hc hd hw hw1' hi0 hiN
-    refine ⟨D, hD, hDpos fun j hj1 hjN => ?_⟩
+  · -- the standing assumption at `N` gives `g_N < f_N` at the interior states
+    obtain ⟨hda, hdb, hdc, hdd, D, hD, hDpos⟩ :=
+      hderiv N a b c d w (by omega) ha hb hc hd hw hw1' i hi0 hiN
+    refine ⟨hda, hdb, hdc, hdd, D, hD, hDpos fun j hj1 hjN => ?_⟩
     have hf := fitA_pos (by omega) ha hb hw0 hw1 hj1 hjN.le (a := a) (b := b) (N := N)
     have := (hr N hN j hj1 hjN).2
     rw [div_le_iff₀ hf] at this
