@@ -435,20 +435,27 @@ private def coefficientProjection : doublingFunctor ⟶ doublingFunctor where
 example :
     (biprod.inl : V ⟶ V ⊞ V) ≫ coefficientProjection.app V ≫
       (biprod.fst : V ⊞ V ⟶ V) = 𝟙 V := by
-  simp only [coefficientProjection, Category.assoc, biprod.inl_fst_assoc,
-    biprod.inl_fst, Category.id_comp, Category.comp_id]
+  change (biprod.inl : V ⟶ V ⊞ V) ≫
+    ((biprod.fst : V ⊞ V ⟶ V) ≫ (biprod.inl : V ⟶ V ⊞ V)) ≫
+      (biprod.fst : V ⊞ V ⟶ V) = 𝟙 V
+  simp only [Category.assoc, biprod.inl_fst_assoc (X := V) (Y := V),
+    biprod.inl_fst (X := V) (Y := V), Category.id_comp, Category.comp_id]
 
 example : (biprod.inr : V ⟶ V ⊞ V) ≫ coefficientProjection.app V = 0 := by
-  simp only [coefficientProjection, Category.assoc, biprod.inr_fst_assoc,
-    biprod.inr_fst, zero_comp]
+  change (biprod.inr : V ⟶ V ⊞ V) ≫
+    (biprod.fst : V ⊞ V ⟶ V) ≫ (biprod.inl : V ⟶ V ⊞ V) = 0
+  rw [← Category.assoc, biprod.inr_fst (X := V) (Y := V), zero_comp]
 
 example : ¬ IsIso (coefficientProjection.app V) := by
   intro h
   letI := h
   have hi : (biprod.inr : V ⟶ V ⊞ V) = 0 := by
     apply (cancel_mono (coefficientProjection.app V)).1
-    simp only [coefficientProjection, Category.assoc, biprod.inr_fst_assoc,
-      biprod.inr_fst, zero_comp]
+    change (biprod.inr : V ⟶ V ⊞ V) ≫
+      (biprod.fst : V ⊞ V ⟶ V) ≫ (biprod.inl : V ⟶ V ⊞ V) =
+      (0 : V ⟶ V ⊞ V) ≫ (biprod.fst : V ⊞ V ⟶ V) ≫
+        (biprod.inl : V ⟶ V ⊞ V)
+    simp only [← Category.assoc, biprod.inr_fst (X := V) (Y := V), zero_comp]
   have hV : (𝟙 V) = 0 := by
     calc
       (𝟙 V) = (biprod.inr : V ⟶ V ⊞ V) ≫ (biprod.snd : V ⊞ V ⟶ V) := by simp
