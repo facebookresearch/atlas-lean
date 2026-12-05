@@ -196,12 +196,18 @@ theorem marginal_mass (m : ι → ℝ≥0) (θ : ℝ≥0) (δ : ι → ℝ≥0) 
   congr 1
   apply lintegral_congr_ae
   filter_upwards [coe_rate_ae m δ θ i] with z hz
-  have he := congrArg (fun μ : Measure ℕ => μ {k})
-    (measurePreserving_eval (fun j => poissonMeasure (rates m z j)) i).map_eq
-  change ((Measure.pi _).map (Function.eval i)) {k} = _ at he
-  rw [Measure.map_apply (measurable_pi_apply i) (measurableSet_singleton k)] at he
-  change (Measure.pi fun j => poissonMeasure (rates m z j)) ((Function.eval i) ⁻¹' {k}) = _
-  rw [he, poissonMeasure_singleton, hz]
+  let ν : ι → Measure ℕ := fun j => poissonMeasure (rates m z j)
+  let ev : (ι → ℕ) → ℕ := fun n => n i
+  have hev : Measurable ev := measurable_pi_apply i
+  have hmap : (Measure.pi ν).map ev = ν i := (measurePreserving_eval ν i).map_eq
+  change (Measure.pi ν) (ev ⁻¹' ({k} : Set ℕ)) = ENNReal.ofReal (w (raw m z i))
+  calc
+    _ = ((Measure.pi ν).map ev) ({k} : Set ℕ) :=
+      (Measure.map_apply hev (measurableSet_singleton k)).symm
+    _ = (poissonMeasure (rates m z i)) ({k} : Set ℕ) :=
+      congrArg (fun μ : Measure ℕ => μ ({k} : Set ℕ)) hmap
+    _ = ENNReal.ofReal (w (rates m z i : ℝ)) := by simp only [poissonMeasure_singleton, w]
+    _ = _ := congrArg (fun r : ℝ => ENNReal.ofReal (w r)) hz
 
 /-- The mean of coordinate `i` is `m i`, including at zero mean. -/
 theorem marginal_mean (m : ι → ℝ≥0) (θ : ℝ≥0) (δ : ι → ℝ≥0) (i : ι) :
