@@ -18,15 +18,15 @@ In particular $\bar H_X > H_A$ iff $s_f > s_m$: X-chromosomal ancestry exceeding
 
 Applied to genotyped individuals across the Americas, comparing X and autosomal ancestry under a single pulse $1$ to $15$ generations ago gave African female-to-male contribution ratios $s_f/s_m > 1$ in every region, ranging from about $1.5$–$2$ in British-colonized regions to $4$–$17$ in Latin America, and European male bias in most regions.
 
-## Proof depends on
+## Expansion
+
+Ancestry from $S$ at a locus behaves as an allele frequency that is transmitted Mendelianly. An autosome of a generation-$1$ child comes from its mother or father with probability $\tfrac12$ each, giving $(s_f + s_m)/2$, and random mating keeps this mean thereafter. For the X chromosome, daughters inherit one X from each parent and sons inherit their X from the mother, so $(H_X^f, H_X^m) \mapsto ((H_X^f + H_X^m)/2,\ H_X^f)$ each generation, which is exactly X-linked transmission of an allele frequency. Its invariant is the weighted mean $(2H_X^f + H_X^m)/3$, equal to $\bar H_X$ at the founders, and the deviation of the female value is multiplied by $-\tfrac12$ each generation. Solving $H_A = (s_f + s_m)/2$ and $\bar H_X = (2s_f + s_m)/3$ gives part 3. With several sources the same relations hold for each source separately; more general models (continuing sex-biased migration, variable numbers of founders) give signatures outside the classical $2/3$ and $1/3$ weights.
+
+Proof prerequisites:
 
 - [One generation of X-linked transmission](../../../population-genetics/unequal-allele-frequencies-in-the-sexes-and-x-li/step.md)
 - [Closed form for the female frequency at an X-linked locus](../../../population-genetics/unequal-allele-frequencies-in-the-sexes-and-x-li/fst-iterate-sub-pbar.md)
 - [Weighted mean allele frequency at an X-linked locus](../../../population-genetics/unequal-allele-frequencies-in-the-sexes-and-x-li/pbar.md)
-
-## Expansion
-
-Ancestry from $S$ at a locus behaves as an allele frequency that is transmitted Mendelianly. An autosome of a generation-$1$ child comes from its mother or father with probability $\tfrac12$ each, giving $(s_f + s_m)/2$, and random mating keeps this mean thereafter. For the X chromosome, daughters inherit one X from each parent and sons inherit their X from the mother, so $(H_X^f, H_X^m) \mapsto ((H_X^f + H_X^m)/2,\ H_X^f)$ each generation, which is exactly X-linked transmission of an allele frequency. Its invariant is the weighted mean $(2H_X^f + H_X^m)/3$, equal to $\bar H_X$ at the founders, and the deviation of the female value is multiplied by $-\tfrac12$ each generation. Solving $H_A = (s_f + s_m)/2$ and $\bar H_X = (2s_f + s_m)/3$ gives part 3. With several sources the same relations hold for each source separately; more general models (continuing sex-biased migration, variable numbers of founders) give signatures outside the classical $2/3$ and $1/3$ weights.
 
 ## Sources
 
