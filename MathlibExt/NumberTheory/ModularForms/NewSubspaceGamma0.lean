@@ -86,7 +86,7 @@ theorem mem_newSubmoduleGamma0 {f : CuspForm (Gamma0 N) k} :
     f ∈ newSubmoduleGamma0 N k ↔ ∀ h ∈ oldSubmoduleGamma0 N k, petersson h f = 0 :=
   Iff.rfl
 
--- The forms `g ∣[k] diag(d, 1)` from a proper level `R` are old.
+-- The forms `g ∣[k] diag(d, 1)` from a proper level `R ≠ N` with `d R ∣ N` are old.
 theorem rescaleLin_mem_oldSubmoduleGamma0 {R d : ℕ} (h : d * R ∣ N) (hR : R ≠ N)
     (g : CuspForm (Gamma0 R) k) : rescaleLin h k g ∈ oldSubmoduleGamma0 N k :=
   Submodule.mem_iSup_of_mem R <| Submodule.mem_iSup_of_mem d <| Submodule.mem_iSup_of_mem h <|
