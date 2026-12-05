@@ -1,8 +1,8 @@
 # Weisfeiler–Leman complexity
 
-- [EXPTIME-completeness of variable-dimension WL equivalence on connected subcubic graphs](subcubic-wl-equivalence-exptime-complete.md)
-- [EXPTIME-completeness of unrestricted variable-dimension WL equivalence](variable-dimension-wl-equivalence-exptime-complete.md)
-- [EXPTIME-completeness of Weisfeiler–Leman identification dimension](wl-graph-identification-exptime-complete.md)
+- [Is variable-dimension WL equivalence on connected subcubic graphs EXPTIME-complete?](subcubic-wl-equivalence-exptime-complete.md)
+- [Is unrestricted variable-dimension WL equivalence EXPTIME-complete?](variable-dimension-wl-equivalence-exptime-complete.md)
+- [Is the Weisfeiler–Leman identification dimension EXPTIME-complete?](wl-graph-identification-exptime-complete.md)
 - [Finite simple graphs on `Fin n`](graph.md)
 - [Tuple colors of `k`-dimensional Weisfeiler–Leman refinement](tuple-color.md)
 - [`k`-dimensional Weisfeiler–Leman tuple coloring](tuple-color-2.md)
