@@ -1,4 +1,4 @@
-# Euler product and functional equation of a weight-two newform
+# Euler product, Hecke eigenvalues and Fricke sign of a weight-two newform
 
 Let $f = \sum_{n \ge 1} a_n q^n$, $q = e^{2\pi i \tau}$, be a [normalized newform](../oldforms-and-level-raising/is-gamma0-newform.md) of weight $2$ and level $N$: a newform of
 weight $2$ for $\Gamma_0(N)$ that is an eigenfunction of the [Hecke operators](../hecke-operators/hecke-operator.md) $T_p$
