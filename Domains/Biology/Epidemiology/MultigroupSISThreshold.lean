@@ -11,8 +11,6 @@ module
 public import Domains.Biology.Ecology.LevinsNetwork
 public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 import MathlibExt.Analysis.ODE.LaSalle
-import MathlibExt.Analysis.ODE.RectangularInvariant
-import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.ODE.ExistUnique
@@ -45,11 +43,12 @@ wanted theorem `exists_endemic_of_one_lt_persistenceNumber` of
 
 ## Implementation notes
 
-Existence applies `MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc` to the box `[0, 1]ⁿ`:
-the field is polynomial, hence Lipschitz on the box, and points into it on its faces
-(`I_i' = (C I)_i ≥ 0` where `I_i = 0`, and `I_i' = -e_i ≤ 0` where `I_i = 1`). Uniqueness is
-Mathlib's `ODE_solution_unique_of_mem_Icc_right` on each interval `[0, T]`, since every solution
-starting in the box stays there (`LevinsNetwork.IsSolution.mem_Icc`).
+Existence is `LevinsNetwork.exists_isSolution_and_lipschitzOnWith`, which applies
+`MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc` to the box `[0, 1]ⁿ`: the field is
+polynomial, hence Lipschitz on the box, and points into it on its faces (`I_i' = (C I)_i ≥ 0` where
+`I_i = 0`, and `I_i' = -e_i ≤ 0` where `I_i = 1`). Uniqueness is Mathlib's
+`ODE_solution_unique_of_mem_Icc_right` on each interval `[0, T]`, with that Lipschitz constant,
+since every solution starting in the box stays there (`LevinsNetwork.IsSolution.mem_Icc`).
 
 For `R₀ < 1` the die-out is `LevinsNetwork.tendsto_zero_of_lt_one`. For `R₀ = 1` there is a
 vector `w > 0` with `∑_j w_j C_ji ≤ e_i w_i` for every group `i`. Take `w > 0` and `r ≥ 0` with
@@ -81,39 +80,7 @@ open Matrix
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-! ### The field on the box `[0, 1]ⁿ` -/
-
-omit [DecidableEq ι] in
--- The field is polynomial, hence `C¹`.
-private theorem contDiff_field (C : Matrix ι ι ℝ) (e : ι → ℝ) :
-    ContDiff ℝ 1 (LevinsNetwork.field C e) := by
-  refine contDiff_pi.2 fun i => ?_
-  simp only [LevinsNetwork.field, mulVec, dotProduct]
-  fun_prop
-
-omit [DecidableEq ι] in
--- The field is Lipschitz on the box `[0, 1]ⁿ`.
-private theorem exists_lipschitzOnWith_field (C : Matrix ι ι ℝ) (e : ι → ℝ) :
-    ∃ K, LipschitzOnWith K (LevinsNetwork.field C e) (Set.Icc (0 : ι → ℝ) 1) :=
-  (contDiff_field C e).contDiffOn.exists_lipschitzOnWith one_ne_zero (convex_Icc 0 1)
-    isCompact_Icc
-
-omit [DecidableEq ι] in
--- For `C ≥ 0` and `e ≥ 0`, there is a solution on `[0, ∞)` from every point of the box, with
--- values in the box: the field points into the box on its faces.
-private theorem exists_solution {C : Matrix ι ι ℝ} {e : ι → ℝ} (hC : ∀ i j, 0 ≤ C i j)
-    (he : ∀ i, 0 ≤ e i) {I₀ : ι → ℝ} (hI₀ : I₀ ∈ Set.Icc (0 : ι → ℝ) 1) :
-    ∃ I : ℝ → ι → ℝ, I 0 = I₀ ∧ (∀ t ∈ Set.Ici (0 : ℝ), I t ∈ Set.Icc (0 : ι → ℝ) 1) ∧
-      ∀ t ∈ Set.Ici (0 : ℝ), HasDerivAt I (LevinsNetwork.field C e (I t)) t := by
-  obtain ⟨K, hK⟩ := exists_lipschitzOnWith_field C e
-  refine MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc zero_le_one hK
-    (fun y hy i => ⟨fun h0 => ?_, fun h1 => ?_⟩) 0 hI₀
-  · rw [Pi.zero_apply] at h0
-    simp only [LevinsNetwork.field, h0, sub_zero, one_mul, mul_zero]
-    exact Finset.sum_nonneg fun j _ => mul_nonneg (hC i j) (hy.1 j)
-  · rw [Pi.one_apply] at h1
-    simp only [LevinsNetwork.field, h1, sub_self, zero_mul, zero_sub, mul_one, neg_nonpos]
-    exact he i
+/-! ### Uniqueness on the box `[0, 1]ⁿ` -/
 
 omit [DecidableEq ι] in
 -- For `C ≥ 0` and `e ≥ 0`, two solutions from the same point of the box agree at every `t ≥ 0`.
@@ -121,7 +88,7 @@ private theorem eq_of_isSolution {C : Matrix ι ι ℝ} {e : ι → ℝ} (hC : �
     (he : ∀ i, 0 ≤ e i) {I J : ℝ → ι → ℝ} (hI : LevinsNetwork.IsSolution C e I)
     (hJ : LevinsNetwork.IsSolution C e J) (h0 : J 0 = I 0)
     (hI₀ : ∀ i, I 0 i ∈ Set.Icc (0 : ℝ) 1) {t : ℝ} (ht : 0 ≤ t) : J t = I t := by
-  obtain ⟨K, hK⟩ := exists_lipschitzOnWith_field C e
+  obtain ⟨-, K, hK⟩ := LevinsNetwork.exists_isSolution_and_lipschitzOnWith hC he
   have hbox : ∀ {X : ℝ → ι → ℝ}, LevinsNetwork.IsSolution C e X →
       (∀ i, X 0 i ∈ Set.Icc (0 : ℝ) 1) → ∀ s, 0 ≤ s → X s ∈ Set.Icc (0 : ι → ℝ) 1 :=
     fun hX hX0 s hs => ⟨fun i => (hX.mem_Icc hC he hX0 hs i).1,
@@ -153,12 +120,10 @@ theorem exists_unique_solution (C : Matrix ι ι ℝ) (e : ι → ℝ)
       (∀ t, 0 ≤ t → ∀ i, I t i ∈ Set.Icc (0 : ℝ) 1) ∧
       ∀ J : ℝ → ι → ℝ, J 0 = I₀ → LevinsNetwork.IsSolution C e J → ∀ t, 0 ≤ t → J t = I t := by
   have he' : ∀ i, 0 ≤ e i := fun i => (he i).le
-  obtain ⟨I, hI0, hIbox, hId⟩ :=
-    exists_solution hC he' (I₀ := I₀) ⟨fun i => (hI₀ i).1, fun i => (hI₀ i).2⟩
-  have hI : LevinsNetwork.IsSolution C e I := ⟨fun t ht => hId t ht⟩
-  refine ⟨I, hI0, hI, fun t ht i => ⟨(hIbox t ht).1 i, (hIbox t ht).2 i⟩,
-    fun J hJ0 hJ t ht => ?_⟩
-  exact eq_of_isSolution hC he' hI hJ (hJ0.trans hI0.symm) (hI0 ▸ hI₀) ht
+  obtain ⟨I, hI, hI0⟩ := (LevinsNetwork.exists_isSolution_and_lipschitzOnWith hC he').1 I₀ hI₀
+  have hI0' : ∀ i, I 0 i ∈ Set.Icc (0 : ℝ) 1 := hI0 ▸ hI₀
+  refine ⟨I, hI0, hI, fun t ht i => hI.mem_Icc hC he' hI0' ht i, fun J hJ0 hJ t ht => ?_⟩
+  exact eq_of_isSolution hC he' hI hJ (hJ0.trans hI0.symm) hI0' ht
 
 /-! ### Die-out at `R₀ ≤ 1` -/
 
@@ -218,7 +183,7 @@ private theorem tendsto_zero_of_subinvariant {C : Matrix ι ι ℝ} {e : ι → 
     (hI : LevinsNetwork.IsSolution C e I) (hI₀ : ∀ i, I 0 i ∈ Set.Icc (0 : ℝ) 1) :
     Tendsto I atTop (𝓝 0) := by
   have he' : ∀ i, 0 ≤ e i := fun i => (he i).le
-  obtain ⟨K, hK⟩ := exists_lipschitzOnWith_field C e
+  obtain ⟨hex, K, hK⟩ := LevinsNetwork.exists_isSolution_and_lipschitzOnWith hC he'
   -- the linear function `L(x) = ∑_j w_j x_j`
   set V : (ι → ℝ) →L[ℝ] ℝ := ∑ j, w j • ContinuousLinearMap.proj j with hV_def
   have hV : ∀ x, V x = w ⬝ᵥ x := fun x => by
@@ -284,8 +249,10 @@ private theorem tendsto_zero_of_subinvariant {C : Matrix ι ι ℝ} {e : ι → 
     (fun t ht => ⟨fun i => (hI.mem_Icc hC he' hI₀ ht i).1, fun i => (hI.mem_Icc hC he' hI₀ ht i).2⟩)
     (fun x _ => V.hasFDerivAt) (fun x hx => ?_) hM
   · intro x hx
-    obtain ⟨φ, hφ0, hφK, hφd⟩ := exists_solution hC he' hx
-    exact ⟨φ, fun t ht => (hφd t ht).hasDerivWithinAt, hφ0, fun t ht => hφK t ht⟩
+    obtain ⟨φ, hφ, hφ0⟩ := hex x fun i => ⟨hx.1 i, hx.2 i⟩
+    have hφ0' : ∀ i, φ 0 i ∈ Set.Icc (0 : ℝ) 1 := fun i => hφ0 ▸ ⟨hx.1 i, hx.2 i⟩
+    exact ⟨φ, fun t ht => (hφ.hasDerivAt t ht).hasDerivWithinAt, hφ0, fun t ht =>
+      ⟨fun i => (hφ.mem_Icc hC he' hφ0' ht i).1, fun i => (hφ.mem_Icc hC he' hφ0' ht i).2⟩⟩
   · have h1 := dotProduct_field_add_le hwC hx
     have h2 := dotProduct_crowding_nonneg hC (fun i => (hw i).le) hx
     change V (LevinsNetwork.field C e x) ≤ 0
