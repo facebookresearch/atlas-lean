@@ -121,8 +121,8 @@ the model. Supporting public lemmas: `field_fst`, `field_snd`, `eval_cubic`, `cu
 
 * R. D. Parshad, S. Wickramasooriya, K. Antwi-Fordjour and A. Banerjee, *Additional food causes
   predators to explode — unless the predators compete*, Internat. J. Bifur. Chaos 33 (2023)
-  2350034, <https://doi.org/10.1142/s0218127423500347>; numbering as in arXiv:2208.00153,
-  Sections 3.1, 4.1 and 5.1.
+  2350034, <https://doi.org/10.1142/s0218127423500347>; numbering of arXiv:2208.00153v1 (the
+  version read), Sections 3.1, 4.1 and 5.1.
 -/
 
 @[expose] public section
@@ -145,7 +145,7 @@ The source's version: the same parameters with `α > 0`.
 
 Source: R. D. Parshad, S. Wickramasooriya, K. Antwi-Fordjour and A. Banerjee, "Additional food
 causes predators to explode — unless the predators compete", Internat. J. Bifur. Chaos 33 (2023)
-2350034, arXiv:2208.00153, Section 3.1, system (4). -/
+2350034, numbering of arXiv:2208.00153v1 (the version read): Section 3.1, system (4). -/
 structure Params extends AdditionalFoodPredatorPest.Params where
   /-- Competition coefficient of the predators. -/
   c : ℝ
@@ -163,8 +163,8 @@ the model without competition minus `(0, c ξ y²)`.
 
 The source's version: the same field at densities `x, y ≥ 0`, where `1 + α ξ + x > 0`.
 
-Source: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee (2023), arXiv:2208.00153,
-Section 3.1, system (4). -/
+Source: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee, Internat. J. Bifur. Chaos 33 (2023)
+2350034, numbering of arXiv:2208.00153v1 (the version read): Section 3.1, system (4). -/
 noncomputable def field (z : ℝ × ℝ) : ℝ × ℝ :=
   p.toParams.field z - (0, p.c * p.ξ * z.2 ^ 2)
 
@@ -388,8 +388,8 @@ theorem field_pestFree (hξ : 0 < p.ξ) : p.field (0, p.pestFreeDensity) = 0 := 
     field_simp
     ring
 
--- The derivative of the field at the pest-free state `(0, y*)` is the lower-triangular map
--- `(u, v) ↦ ((1 - y*/(1 + α ξ)) u, β (1 + α ξ - ξ) y*/(1 + α ξ)² u - c ξ y* v)`.
+-- For `ξ > 0`, the derivative of the field at the pest-free state `(0, y*)` is the lower-triangular
+-- map `(u, v) ↦ ((1 - y*/(1 + α ξ)) u, β (1 + α ξ - ξ) y*/(1 + α ξ)² u - c ξ y* v)`.
 theorem hasFDerivAt_field_pestFree (hξ : 0 < p.ξ) :
     HasFDerivAt p.field
       (((1 - p.pestFreeDensity / (1 + p.α * p.ξ)) • ContinuousLinearMap.fst ℝ ℝ ℝ).prod
@@ -464,7 +464,7 @@ theorem hasFDerivAt_field_pestFree (hξ : 0 < p.ξ) :
 
 /-! ### Linearization at the pest-free state -/
 
--- At the pest-free state, the derivative of the field is
+-- For `ξ > 0`, the derivative of the field at the pest-free state is
 -- `(u, v) ↦ ((1 - y*/(1 + α ξ)) u, β (1 + α ξ - ξ) y*/(1 + α ξ)² u - c ξ y* v)`, with eigenvalues
 -- `1 - y*/(1 + α ξ)` and `-c ξ y*`.
 theorem pestFree_linearization (hξ : 0 < p.ξ) :
@@ -633,7 +633,8 @@ theorem ncard_interiorEquilibria_eq_two (hξ : 0 < p.ξ) (hv : 0 < (p.β - p.δ 
     Set.ncard_image_of_injective _ (fun x y h => (Prod.mk.inj h).1), hset,
     Set.ncard_pair hlt.ne]
 
--- If `c > c₃*`, the cubic has one or three roots in `(0, γ)`, counted with multiplicity.
+-- If `ξ > 0`, `(β - δ α) ξ - δ > 0`, `δ < β` and `c > c₃*`, the cubic has one or three roots in
+-- `(0, γ)`, counted with multiplicity.
 theorem card_roots_cubic (hξ : 0 < p.ξ) (hv : 0 < (p.β - p.δ * p.α) * p.ξ - p.δ)
     (hβδ : p.δ < p.β) (hc : p.c₃ < p.c) :
     (p.cubic.roots.filter (fun x => 0 < x ∧ x < p.γ)).card = 1 ∨
@@ -856,9 +857,10 @@ The source's version: Lemma 3.1 states that every solution from a positive initi
 stays bounded, under `β - δ α > 0` and `ξ > δ / (β - δ α)`, for `α > 0`; it does not state the
 `limsup` bound.
 
-Source: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee (2023), arXiv:2208.00153,
-Section 3.1, Lemma 3.1 (boundedness, by comparison with logistic equations); the explicit bounds
-and the eventual bound `(β - δ) / (c ξ) + ε` are derived here. -/
+Source: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee, Internat. J. Bifur. Chaos 33 (2023)
+2350034, numbering of arXiv:2208.00153v1 (the version read): Section 3.1, Lemma 3.1 (boundedness, by
+comparison with logistic equations); the explicit bounds and the eventual bound
+`(β - δ) / (c ξ) + ε` are derived here. -/
 theorem solution_bounds (p : Params) (hξ : 0 < p.ξ) (z : ℝ → ℝ × ℝ)
     (hz : IsForwardSolution p.field z) (h₀₁ : 0 < (z 0).1) (h₀₂ : 0 < (z 0).2) :
     (∀ t, 0 ≤ t → 0 < (z t).1 ∧ 0 < (z t).2 ∧ (z t).1 ≤ max (z 0).1 p.γ ∧
@@ -897,8 +899,9 @@ hypotheses `α < 1`, `β > δ α` and `δ / (β - δ α) < ξ < 1 / (1 - α)`. T
    * for `γ = 1/2` and `c = 36/25`, `c₂* = 45/32 < c < c₃*` and there is no interior
      equilibrium.
 
-Local exponential stability is relative to forward solutions on `[0, ∞)`
-(`MathlibExt.Analysis.ODE.IsLocallyExponentiallyStable`).
+Local exponential stability means that there are `r, K, λ > 0` such that every solution on
+`[0, ∞)` starting within distance `r` of the state stays within `K e^{-λ t}` times its initial
+distance from it, for all `t ≥ 0`.
 
 The source's version: Theorem 5.5 states item 2's count under `c₂* < c < c₃*` alone, and item
 1's count as "one or three interior equilibria"; Theorem 5.6 states, for `c > 1 / (2 ξ D)`
@@ -908,12 +911,14 @@ stable with no interior equilibrium; all for `α > 0` under the standing hypothe
 states that `(0, y*)` is a stable node for `c < c₃*` and a saddle for `c > c₃*`. The first and
 third parameter sets of item 4 contradict the printed Theorems 5.7 and 5.5; in the second, the
 pest-free state is a stable node although `c > 1 / (2 ξ D)`, against the printed Theorem 5.6.
+Theorem 5.5's count of distinct interior equilibria in item 1 fails where two of them merge: at a
+saddle-node there are exactly two (the source's own Section 6.1.1 reports one at `c = 0.01507`).
 
-Source: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee (2023), arXiv:2208.00153,
-Section 4.1 (the Jacobian (5) and Lemma 4.2), Section 4.1.4 (the cubic), Section 5.1
-(Theorems 5.5, 5.6 and 5.7); the count with
-multiplicity, the hypothesis `γ > D` in items 2 and 3, the square in the third bound of `c₁*`,
-the parameter sets of item 4 and the proofs are derived here. -/
+Source: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee, Internat. J. Bifur. Chaos 33 (2023)
+2350034, numbering of arXiv:2208.00153v1 (the version read): Section 4.1 (the Jacobian (5) and Lemma
+4.2), Section 4.1.4 (the cubic), Section 5.1 (Theorems 5.5, 5.6 and 5.7); the count with
+multiplicity, the hypothesis `γ > D` in items 2 and 3, the square in the third bound of `c₁*`, the
+parameter sets of item 4 and the proofs are derived here. -/
 theorem competition_thresholds :
     (∀ p : Params, p.α < 1 → p.δ * p.α < p.β → p.δ / (p.β - p.δ * p.α) < p.ξ →
       p.ξ < 1 / (1 - p.α) →
