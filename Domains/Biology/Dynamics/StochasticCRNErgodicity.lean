@@ -133,14 +133,14 @@ theorem fire_eq_iff {r : ρ} {w x : S → ℕ} (hw : N.src r ≤ w) :
     fire N r w = x ↔ N.prod r ≤ x ∧ w = unfire N r x := by
   constructor
   · rintro rfl
-    refine ⟨fun s => by simp [fire], funext fun s => ?_⟩
+    refine ⟨fun s => by simp [fire, ReactionNetwork.fire], funext fun s => ?_⟩
     have : N.src r s ≤ w s := hw s
-    simp only [fire, unfire]
+    simp only [fire, unfire, ReactionNetwork.fire, ReactionNetwork.unfire]
     omega
   · rintro ⟨hx, rfl⟩
     funext s
     have : N.prod r s ≤ x s := hx s
-    simp only [fire, unfire]
+    simp only [fire, unfire, ReactionNetwork.fire, ReactionNetwork.unfire]
     omega
 
 /-- `p` solves the **stationary chemical master equation** (the stationary Kolmogorov forward
@@ -779,7 +779,7 @@ theorem countLaw_singleton [Finite S] (p : (S → ℕ) → ℝ) (x : S → ℕ) 
     countLaw p {x} = ENNReal.ofReal (p x) := by
   classical
   rw [countLaw, Measure.sum_apply _ (measurableSet_singleton x)]
-  simp only [Measure.smul_apply, Measure.dirac_apply' _ (measurableSet_singleton x),
+  simp only [smul_apply, Measure.dirac_apply' _ (measurableSet_singleton x),
     Set.indicator, Set.mem_singleton_iff, Pi.one_apply, smul_eq_mul, mul_ite, mul_one,
     mul_zero]
   exact tsum_ite_eq x _
@@ -788,7 +788,7 @@ theorem isProbabilityMeasure_countLaw {p : (S → ℕ) → ℝ} (hp : ∀ x, 0 �
     IsProbabilityMeasure (countLaw p) := by
   constructor
   rw [countLaw, Measure.sum_apply _ MeasurableSet.univ]
-  simp only [Measure.smul_apply, measure_univ, smul_eq_mul, mul_one]
+  simp only [smul_apply, measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_tsum_of_nonneg hp h1.summable, h1.tsum_eq, ENNReal.ofReal_one]
 
 /-- Integrals against `countLaw p` are the weighted sums `∑ₓ p x f x`. -/

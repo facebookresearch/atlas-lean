@@ -20,7 +20,6 @@ These classes partition the state space. The nonfunctionalized and subfunctional
 
 ## Proof depends on
 
-- [Mutation transition on allele frequencies](mutation-transition-on-allele-frequencies.md)
 - [Backward equations for the mean hitting time](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-hitting-time-backward.md)
 
 ## Expansion

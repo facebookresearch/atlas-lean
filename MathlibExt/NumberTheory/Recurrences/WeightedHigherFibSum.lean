@@ -45,6 +45,24 @@ def weightedHigherFibSum (F : ℤ → ℚ) (_m : ℕ) (N l : ℤ) (q : ℚ) : �
   else
     ∑ k ∈ Finset.range (N.toNat + 1), q ^ (k : ℤ) * F ((k : ℤ) + l)
 
+/-- **Order-two Fibonacci recurrence.** At order two, the finite recurrence sum has just the
+terms at `n - 1` and `n - 2`, for every integer `n`. -/
+theorem isHigherFibRecurrence_two_iff (F : ℤ → ℚ) :
+    IsHigherFibRecurrence 2 F ↔ ∀ n : ℤ, F n = F (n - 1) + F (n - 2) := by
+  have h (n : ℤ) : n - 1 - 1 = n - 2 := by omega
+  simp [IsHigherFibRecurrence, Finset.sum_range_succ, h]
+
+/-- **Weighted sum with `n` terms.** At integer upper limit `n - 1`, the weighted sum is a sum
+over `Finset.range n` with natural powers of `q`, including the empty case `n = 0`. -/
+theorem weightedHigherFibSum_range (F : ℤ → ℚ) (m n : ℕ) (l : ℤ) (q : ℚ) :
+    weightedHigherFibSum F m ((n : ℤ) - 1) l q =
+      ∑ k ∈ Finset.range n, q ^ k * F ((k : ℤ) + l) := by
+  cases n with
+  | zero => simp [weightedHigherFibSum]
+  | succ k =>
+    rw [show (↑(k + 1) : ℤ) - 1 = (k : ℤ) by omega]
+    simp [weightedHigherFibSum, zpow_natCast]
+
 /-- Shifting the summation window by one leaves only its two endpoints. -/
 private lemma weightedSum_shift (F : ℤ → ℚ) (m n : ℕ) (l : ℤ) (q : ℚ) :
     q ^ (n + 1) * F ((n : ℤ) + l + 1) - F l =

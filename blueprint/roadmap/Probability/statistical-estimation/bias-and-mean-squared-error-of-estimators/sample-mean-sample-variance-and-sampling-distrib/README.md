@@ -17,7 +17,6 @@
 - [When the pooled mean is the average of the group means](sample-mean-sum-elim-eq-average-iff.md)
 - [Unbiasedness of the sample variance under pairwise independence](integral-sample-variance-of-pairwise-iid.md)
 - [Unbiasedness of the sample variance of an i.i.d. sample](integral-sample-variance-of-iid-fin.md)
-- [Unbiasedness of the sample variance of the first n observations](integral-sample-variance-of-iid.md)
 - [Mean squared error of the sample variance is its variance](family-mean-squared-error-sample-varianc.md)
 - [The sample mean is unbiased under a common mean](is-unbiased-sample-mean-of-common-mean.md)
 - [The sample mean of identically distributed observations is unbiased](is-unbiased-sample-mean-family.md)

@@ -165,6 +165,19 @@ theorem bind_annealStep [Nonempty S] (hR : ∀ x y, R x y = R y x) {T : ℝ}
   rw [h]
   exact bind_mhStep _ _
 
+/-- On a finite type, a real function that is positive at every `i` satisfying `p` has a
+uniform positive lower bound `g` on all such `i`. -/
+private lemma exists_pos_le_of_pos {ι : Type*} [Finite ι] (f : ι → ℝ) (p : ι → Prop)
+    (h : ∀ i, p i → 0 < f i) : ∃ g : ℝ, 0 < g ∧ ∀ i, p i → g ≤ f i := by
+  classical
+  have := Fintype.ofFinite ι
+  by_cases hne : (Finset.univ.filter p).Nonempty
+  · obtain ⟨i0, hi0, hmin⟩ := Finset.exists_min_image _ f hne
+    exact ⟨f i0, h i0 (Finset.mem_filter.mp hi0).2,
+      fun i hi => hmin i (Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩)⟩
+  · exact ⟨1, one_pos,
+      fun i hi => absurd ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hi⟩⟩ hne⟩
+
 /-- As `T → 0+`, the Gibbs law concentrates on the global minima. -/
 theorem tendsto_gibbs_globalMinSet [Nonempty S] :
     Tendsto (fun T => (gibbs V T).toOuterMeasure (globalMinSet V)) (𝓝[>] 0) (𝓝 1) := by
@@ -199,133 +212,107 @@ theorem tendsto_gibbs_globalMinSet [Nonempty S] :
       = ENNReal.ofReal (Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T)) := by
     intro T x
     simp only [gibbs, PMF.ofFintype_apply, Real.softmax]
-  by_cases hB : B.Nonempty
-  · set Img : Finset ℝ := B.image (fun x => V x - V sstar) with hImgdef
-    have hImgne : Img.Nonempty := hB.image _
-    set gap : ℝ := Img.min' hImgne with hgapdef
-    have hgap_mem : gap ∈ Img := Finset.min'_mem _ _
-    obtain ⟨u0, hu0B, hu0eq⟩ := Finset.mem_image.mp hgap_mem
-    have hu0bad : u0 ∉ globalMinSet V := (Finset.mem_filter.mp hu0B).2
-    have hu0lt : V sstar < V u0 := by
-      by_contra hcon
-      have hcon' : V u0 ≤ V sstar := le_of_not_gt hcon
-      exact hu0bad (fun t => le_trans hcon' (hstar' t))
-    have hgap_pos : 0 < gap := by
-      rw [← hu0eq]
+  obtain ⟨gap, hgap_pos, hgap_le⟩ := exists_pos_le_of_pos (fun x => V x - V sstar)
+    (fun x => x ∉ globalMinSet V) fun x hx => by
+      have hlt : V sstar < V x := by
+        by_contra hcon
+        have hcon' : V x ≤ V sstar := le_of_not_gt hcon
+        exact hx (fun t => le_trans hcon' (hstar' t))
+      exact sub_pos.mpr hlt
+  have hterm : ∀ (T : ℝ) (hT : 0 < T) (x : S), x ∉ globalMinSet V →
+      Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T)
+        ≤ Real.exp (-(gap * T⁻¹)) := by
+    intro T hT x hx
+    have hZ : 0 < ∑ j, Real.exp (-V j / T) := Real.sum_exp_pos _
+    have hnonneg : ∀ j ∈ (Finset.univ : Finset S), 0 ≤ Real.exp (-V j / T) :=
+      fun j _ => (Real.exp_pos _).le
+    have hsingle : Real.exp (-V sstar / T) ≤ ∑ j, Real.exp (-V j / T) :=
+      Finset.single_le_sum hnonneg (Finset.mem_univ sstar)
+    have hV : gap + V sstar ≤ V x := by
+      have h := hgap_le x hx
       linarith
-    have hgap_le : ∀ x : S, x ∉ globalMinSet V → gap ≤ V x - V sstar := by
-      intro x hx
-      have hxB : x ∈ B := Finset.mem_filter.mpr ⟨Finset.mem_univ x, hx⟩
-      have hmem : V x - V sstar ∈ Img := Finset.mem_image.mpr ⟨x, hxB, rfl⟩
-      exact Finset.min'_le _ _ hmem
-    have hterm : ∀ (T : ℝ) (hT : 0 < T) (x : S), x ∉ globalMinSet V →
-        Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T)
-          ≤ Real.exp (-(gap * T⁻¹)) := by
-      intro T hT x hx
-      have hZ : 0 < ∑ j, Real.exp (-V j / T) := Real.sum_exp_pos _
-      have hnonneg : ∀ j ∈ (Finset.univ : Finset S), 0 ≤ Real.exp (-V j / T) :=
-        fun j _ => (Real.exp_pos _).le
-      have hsingle : Real.exp (-V sstar / T) ≤ ∑ j, Real.exp (-V j / T) :=
-        Finset.single_le_sum hnonneg (Finset.mem_univ sstar)
-      have hV : gap + V sstar ≤ V x := by
-        have h := hgap_le x hx
-        linarith
-      have hTinv : 0 < T⁻¹ := inv_pos.mpr hT
-      have hmul : (gap + V sstar) * T⁻¹ ≤ V x * T⁻¹ :=
-        mul_le_mul_of_nonneg_right hV hTinv.le
-      have hexp2 : Real.exp (-V x / T)
-          ≤ Real.exp (-(gap * T⁻¹)) * Real.exp (-V sstar / T) := by
-        rw [← Real.exp_add]
-        apply Real.exp_le_exp.mpr
-        have e : -(gap * T⁻¹) + -V sstar / T = -((gap + V sstar) * T⁻¹) := by
-          rw [div_eq_mul_inv]; ring
-        have e' : -V x / T = -(V x * T⁻¹) := by rw [div_eq_mul_inv, neg_mul]
-        rw [e, e']
-        exact neg_le_neg hmul
-      rw [div_le_iff₀ hZ]
-      calc Real.exp (-V x / T)
-          ≤ Real.exp (-(gap * T⁻¹)) * Real.exp (-V sstar / T) := hexp2
-        _ ≤ Real.exp (-(gap * T⁻¹)) * ∑ j, Real.exp (-V j / T) :=
-            mul_le_mul_of_nonneg_left hsingle (Real.exp_pos _).le
-    have hsumB : ∀ T : ℝ, 0 < T →
-        ∑ x ∈ B, (Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T))
-          ≤ B.card * Real.exp (-(gap * T⁻¹)) := by
-      intro T hT
-      calc ∑ x ∈ B, (Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T))
-          ≤ ∑ x ∈ B, Real.exp (-(gap * T⁻¹)) :=
-            Finset.sum_le_sum fun x hx => hterm T hT x (Finset.mem_filter.mp hx).2
-        _ = B.card * Real.exp (-(gap * T⁻¹)) := by
-            rw [Finset.sum_const, nsmul_eq_mul]
-    have hgood : ∀ T : ℝ, 0 < T →
-        1 - B.card * Real.exp (-(gap * T⁻¹))
-          ≤ ∑ x ∈ Finset.univ.filter (fun x => x ∈ globalMinSet V),
-            (Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T)) := by
-      intro T hT
-      have hsplit : (∑ x ∈ Finset.univ.filter (fun x => x ∈ globalMinSet V),
-            (Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T)))
-          + (∑ x ∈ B, (Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T)))
-          = ∑ x ∈ (Finset.univ : Finset S),
-            (Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T)) :=
-        Finset.sum_filter_add_sum_filter_not _ _ _
-      have htot : ∑ x ∈ (Finset.univ : Finset S),
-          (Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T)) = 1 := by
-        have h := Real.sum_softmax (fun y => -V y / T)
-        simpa [Real.softmax] using h
-      rw [htot] at hsplit
-      have hle := hsumB T hT
-      linarith
-    have hlow : ∀ T : ℝ, 0 < T →
-        ENNReal.ofReal (1 - B.card * Real.exp (-(gap * T⁻¹)))
-          ≤ (gibbs V T).toOuterMeasure (globalMinSet V) := by
-      intro T hT
-      rw [hmeas]
-      have hnn : ∀ x ∈ Finset.univ.filter (fun x => x ∈ globalMinSet V),
-          0 ≤ Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T) := by
-        intro x _
-        exact div_nonneg (Real.exp_pos _).le (Real.sum_exp_pos _).le
-      simp only [hgibbs T]
-      rw [← ENNReal.ofReal_sum_of_nonneg hnn]
-      exact ENNReal.ofReal_le_ofReal (hgood T hT)
-    have hlim : Tendsto (fun T : ℝ => ENNReal.ofReal (1 - B.card * Real.exp (-(gap * T⁻¹))))
+    have hTinv : 0 < T⁻¹ := inv_pos.mpr hT
+    have hmul : (gap + V sstar) * T⁻¹ ≤ V x * T⁻¹ :=
+      mul_le_mul_of_nonneg_right hV hTinv.le
+    have hexp2 : Real.exp (-V x / T)
+        ≤ Real.exp (-(gap * T⁻¹)) * Real.exp (-V sstar / T) := by
+      rw [← Real.exp_add]
+      apply Real.exp_le_exp.mpr
+      have e : -(gap * T⁻¹) + -V sstar / T = -((gap + V sstar) * T⁻¹) := by
+        rw [div_eq_mul_inv]; ring
+      have e' : -V x / T = -(V x * T⁻¹) := by rw [div_eq_mul_inv, neg_mul]
+      rw [e, e']
+      exact neg_le_neg hmul
+    rw [div_le_iff₀ hZ]
+    calc Real.exp (-V x / T)
+        ≤ Real.exp (-(gap * T⁻¹)) * Real.exp (-V sstar / T) := hexp2
+      _ ≤ Real.exp (-(gap * T⁻¹)) * ∑ j, Real.exp (-V j / T) :=
+          mul_le_mul_of_nonneg_left hsingle (Real.exp_pos _).le
+  have hsumB : ∀ T : ℝ, 0 < T →
+      ∑ x ∈ B, (Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T))
+        ≤ B.card * Real.exp (-(gap * T⁻¹)) := by
+    intro T hT
+    calc ∑ x ∈ B, (Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T))
+        ≤ ∑ x ∈ B, Real.exp (-(gap * T⁻¹)) :=
+          Finset.sum_le_sum fun x hx => hterm T hT x (Finset.mem_filter.mp hx).2
+      _ = B.card * Real.exp (-(gap * T⁻¹)) := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+  have hgood : ∀ T : ℝ, 0 < T →
+      1 - B.card * Real.exp (-(gap * T⁻¹))
+        ≤ ∑ x ∈ Finset.univ.filter (fun x => x ∈ globalMinSet V),
+          (Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T)) := by
+    intro T hT
+    have hsplit : (∑ x ∈ Finset.univ.filter (fun x => x ∈ globalMinSet V),
+          (Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T)))
+        + (∑ x ∈ B, (Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T)))
+        = ∑ x ∈ (Finset.univ : Finset S),
+          (Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T)) :=
+      Finset.sum_filter_add_sum_filter_not _ _ _
+    have htot : ∑ x ∈ (Finset.univ : Finset S),
+        (Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T)) = 1 := by
+      have h := Real.sum_softmax (fun y => -V y / T)
+      simpa [Real.softmax] using h
+    rw [htot] at hsplit
+    have hle := hsumB T hT
+    linarith
+  have hlow : ∀ T : ℝ, 0 < T →
+      ENNReal.ofReal (1 - B.card * Real.exp (-(gap * T⁻¹)))
+        ≤ (gibbs V T).toOuterMeasure (globalMinSet V) := by
+    intro T hT
+    rw [hmeas]
+    have hnn : ∀ x ∈ Finset.univ.filter (fun x => x ∈ globalMinSet V),
+        0 ≤ Real.exp (-V x / T) / ∑ j, Real.exp (-V j / T) := by
+      intro x _
+      exact div_nonneg (Real.exp_pos _).le (Real.sum_exp_pos _).le
+    simp only [hgibbs T]
+    rw [← ENNReal.ofReal_sum_of_nonneg hnn]
+    exact ENNReal.ofReal_le_ofReal (hgood T hT)
+  have hlim : Tendsto (fun T : ℝ => ENNReal.ofReal (1 - B.card * Real.exp (-(gap * T⁻¹))))
+      (𝓝[>] 0) (𝓝 1) := by
+    have htop : Tendsto (fun T : ℝ => gap * T⁻¹) (𝓝[>] 0) atTop :=
+      Filter.Tendsto.const_mul_atTop hgap_pos tendsto_inv_nhdsGT_zero
+    have hbot : Tendsto (fun T : ℝ => -(gap * T⁻¹)) (𝓝[>] 0) atBot :=
+      Filter.tendsto_neg_atTop_atBot.comp htop
+    have hexp : Tendsto (fun T : ℝ => Real.exp (-(gap * T⁻¹))) (𝓝[>] 0) (𝓝 0) :=
+      Real.tendsto_exp_atBot.comp hbot
+    have hmul : Tendsto (fun T : ℝ => (B.card : ℝ) * Real.exp (-(gap * T⁻¹)))
+        (𝓝[>] 0) (𝓝 0) := by
+      have h := hexp.const_mul (B.card : ℝ)
+      simpa using h
+    have hsub : Tendsto (fun T : ℝ => 1 - (B.card : ℝ) * Real.exp (-(gap * T⁻¹)))
         (𝓝[>] 0) (𝓝 1) := by
-      have htop : Tendsto (fun T : ℝ => gap * T⁻¹) (𝓝[>] 0) atTop :=
-        Filter.Tendsto.const_mul_atTop hgap_pos tendsto_inv_nhdsGT_zero
-      have hbot : Tendsto (fun T : ℝ => -(gap * T⁻¹)) (𝓝[>] 0) atBot :=
-        Filter.tendsto_neg_atTop_atBot.comp htop
-      have hexp : Tendsto (fun T : ℝ => Real.exp (-(gap * T⁻¹))) (𝓝[>] 0) (𝓝 0) :=
-        Real.tendsto_exp_atBot.comp hbot
-      have hmul : Tendsto (fun T : ℝ => (B.card : ℝ) * Real.exp (-(gap * T⁻¹)))
-          (𝓝[>] 0) (𝓝 0) := by
-        have h := hexp.const_mul (B.card : ℝ)
-        simpa using h
-      have hsub : Tendsto (fun T : ℝ => 1 - (B.card : ℝ) * Real.exp (-(gap * T⁻¹)))
-          (𝓝[>] 0) (𝓝 1) := by
-        have h := Filter.Tendsto.sub (tendsto_const_nhds (x := (1 : ℝ))) hmul
-        simpa using h
-      have hof : Tendsto
-          (fun T : ℝ => ENNReal.ofReal (1 - (B.card : ℝ) * Real.exp (-(gap * T⁻¹))))
-          (𝓝[>] 0) (𝓝 (ENNReal.ofReal 1)) :=
-        (ENNReal.continuous_ofReal.tendsto 1).comp hsub
-      simpa using hof
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlim tendsto_const_nhds ?_ ?_
-    · filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with T hT
-      exact hlow T hT
-    · filter_upwards with T
-      exact hle1 T
-  · have hall : ∀ x : S, x ∈ globalMinSet V := by
-      intro x
-      by_contra hx
-      exact hB ⟨x, Finset.mem_filter.mpr ⟨Finset.mem_univ x, hx⟩⟩
-    have heq : (fun T => (gibbs V T).toOuterMeasure (globalMinSet V)) = fun _ => 1 := by
-      funext T
-      rw [PMF.toOuterMeasure_apply_fintype]
-      calc ∑ x : S, (globalMinSet V).indicator (⇑(gibbs V T)) x
-          = ∑ x : S, (gibbs V T) x := by
-            refine Finset.sum_congr rfl fun x _ => ?_
-            rw [Set.indicator_of_mem (hall x)]
-        _ = 1 := hsum1 T
-    rw [heq]
-    exact tendsto_const_nhds
+      have h := Filter.Tendsto.sub (tendsto_const_nhds (x := (1 : ℝ))) hmul
+      simpa using h
+    have hof : Tendsto
+        (fun T : ℝ => ENNReal.ofReal (1 - (B.card : ℝ) * Real.exp (-(gap * T⁻¹))))
+        (𝓝[>] 0) (𝓝 (ENNReal.ofReal 1)) :=
+      (ENNReal.continuous_ofReal.tendsto 1).comp hsub
+    simpa using hof
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlim tendsto_const_nhds ?_ ?_
+  · filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Set.Ioi 0)] with T hT
+    exact hlow T hT
+  · filter_upwards with T
+    exact hle1 T
 
 /-- Global minima have infinite depth. -/
 theorem depth_eq_top_of_globalMin {s : S} (hs : s ∈ globalMinSet V) :
@@ -342,89 +329,41 @@ theorem depth_eq_top_of_globalMin {s : S} (hs : s ∈ globalMinSet V) :
   simp_rw [htop]
   exact iInf_const
 
+omit [Fintype S] [DecidableEq S] in
+/-- If every state of height `≤ E` has height `≤ E'`, then reachability at height `E`
+implies reachability at height `E'`. -/
+private theorem ReachableAt.mono {E E' : ℝ} {j i : S} (h : ∀ b, V b ≤ E → V b ≤ E')
+    (hr : ReachableAt R V E j i) : ReachableAt R V E' j i :=
+  ⟨h j hr.1, Relation.ReflTransGen.mono (fun _ b hab => ⟨hab.1, h b hab.2⟩) _ _ hr.2⟩
+
 /-- Non-global local minima have positive depth. -/
 theorem depth_pos_of_localMin {s : S} (hs : IsHajekLocalMin R V s)
     (hg : s ∉ globalMinSet V) :
     0 < depth R V s := by
   have _ : s ∉ globalMinSet V := hg
-  classical
-  set T : Finset S := Finset.univ.filter (fun u => V s < V u) with hTdef
-  by_cases hne : T.Nonempty
-  · set Img : Finset ℝ := T.image (fun u => V u - V s) with hImgdef
-    have hImgne : Img.Nonempty := hne.image _
-    set gap : ℝ := Img.min' hImgne with hgapdef
-    have hgap_mem : gap ∈ Img := Finset.min'_mem _ _
-    obtain ⟨u0, hu0T, hu0eq⟩ := Finset.mem_image.mp hgap_mem
-    have hu0lt : V s < V u0 := (Finset.mem_filter.mp hu0T).2
-    have hgap_pos : 0 < gap := by
-      rw [← hu0eq]
-      linarith
-    have hgap_le : ∀ u : S, V s < V u → gap ≤ V u - V s := by
-      intro u hu
-      have huT : u ∈ T := Finset.mem_filter.mpr ⟨Finset.mem_univ u, hu⟩
-      have hmem : V u - V s ∈ Img := Finset.mem_image.mpr ⟨u, huT, rfl⟩
-      exact Finset.min'_le _ _ hmem
-    have hle : ENNReal.ofReal gap ≤ depth R V s := by
-      rw [depth]
-      apply le_iInf
-      intro E
-      apply le_iInf
-      intro hP
-      obtain ⟨-, t, hlt, hreach⟩ := hP
-      have hgapE : gap ≤ E := by
-        by_contra hcon
-        have hltE : E < gap := lt_of_not_ge hcon
-        simp only [ReachableAt] at hreach
-        obtain ⟨-, hrtc⟩ := hreach
-        have hfall : ∀ b : S, V b ≤ V s + E → V b ≤ V s := by
-          intro b hb
-          by_contra hnb
-          have hltb : V s < V b := lt_of_not_ge hnb
-          have hle_gap : gap ≤ V b - V s := hgap_le b hltb
-          linarith
-        have hmono : ∀ a b : S, (Arc R a b ∧ V b ≤ V s + E) →
-            (Arc R a b ∧ V b ≤ V s) := by
-          intro a b hab
-          exact ⟨hab.1, hfall b hab.2⟩
-        have hrtc' : Relation.ReflTransGen
-            (fun a b => Arc R a b ∧ V b ≤ V s) s t :=
-          Relation.ReflTransGen.mono (fun a b => hmono a b) s t hrtc
-        have hreach' : ReachableAt R V (V s) s t := ⟨le_rfl, hrtc'⟩
-        exact hs t hlt hreach'
-      exact ENNReal.ofReal_le_ofReal hgapE
-    have hpos : (0 : ℝ≥0∞) < ENNReal.ofReal gap :=
-      ENNReal.ofReal_pos.mpr hgap_pos
-    exact lt_of_lt_of_le hpos hle
-  · have hall : ∀ u, V u ≤ V s := by
-      intro u
+  obtain ⟨gap, hgap_pos, hgap_le⟩ := exists_pos_le_of_pos (fun u => V u - V s)
+    (fun u => V s < V u) fun u hu => sub_pos.mpr hu
+  have hle : ENNReal.ofReal gap ≤ depth R V s := by
+    rw [depth]
+    apply le_iInf
+    intro E
+    apply le_iInf
+    intro hP
+    obtain ⟨-, t, hlt, hreach⟩ := hP
+    have hgapE : gap ≤ E := by
       by_contra hcon
-      have hlt : V s < V u := lt_of_not_ge hcon
-      have huT : u ∈ T := Finset.mem_filter.mpr ⟨Finset.mem_univ u, hlt⟩
-      exact hne ⟨u, huT⟩
-    have hempty : ∀ E : ℝ, ¬ (0 < E ∧ ∃ t, V t < V s ∧
-        ReachableAt R V (V s + E) s t) := by
-      intro E hE
-      obtain ⟨-, t, hlt, hreach⟩ := hE
-      simp only [ReachableAt] at hreach
-      obtain ⟨-, hrtc⟩ := hreach
-      have hmono : ∀ a b : S, (Arc R a b ∧ V b ≤ V s + E) →
-          (Arc R a b ∧ V b ≤ V s) := by
-        intro a b hab
-        exact ⟨hab.1, hall b⟩
-      have hrtc' : Relation.ReflTransGen
-          (fun a b => Arc R a b ∧ V b ≤ V s) s t :=
-        Relation.ReflTransGen.mono (fun a b => hmono a b) s t hrtc
-      have hreach' : ReachableAt R V (V s) s t := ⟨le_rfl, hrtc'⟩
-      exact hs t hlt hreach'
-    have htop : depth R V s = ⊤ := by
-      rw [depth]
-      have htop' : ∀ E : ℝ, (⨅ _ : (0 < E ∧ ∃ t, V t < V s ∧
-        ReachableAt R V (V s + E) s t), ENNReal.ofReal E) = ⊤ :=
-        fun E => iInf_neg (hempty E)
-      simp_rw [htop']
-      exact iInf_const
-    rw [htop]
-    exact ENNReal.zero_lt_top
+      have hltE : E < gap := lt_of_not_ge hcon
+      have hfall : ∀ b : S, V b ≤ V s + E → V b ≤ V s := by
+        intro b hb
+        by_contra hnb
+        have hltb : V s < V b := lt_of_not_ge hnb
+        have hle_gap : gap ≤ V b - V s := hgap_le b hltb
+        linarith
+      exact hs t hlt (hreach.mono R V hfall)
+    exact ENNReal.ofReal_le_ofReal hgapE
+  have hpos : (0 : ℝ≥0∞) < ENNReal.ofReal gap :=
+    ENNReal.ofReal_pos.mpr hgap_pos
+  exact lt_of_lt_of_le hpos hle
 
 /-- Under SI, local minima have finite depth. -/
 theorem depth_lt_top_of_localMin (hSI : StronglyIrreducible R V) {s : S}
@@ -439,22 +378,13 @@ theorem depth_lt_top_of_localMin (hSI : StronglyIrreducible R V) {s : S}
     exact le_of_not_gt (fun hlt => hcon ⟨t, hlt⟩)
   obtain ⟨t, hlt⟩ := hex
   obtain ⟨E0, hreach0⟩ := hSI t s
-  simp only [ReachableAt] at hreach0
-  obtain ⟨-, hrtc0⟩ := hreach0
   set E' : ℝ := |E0 - V s| + 1 with hE'def
   have hEpos : 0 < E' := by positivity
   have hEge : E0 ≤ V s + E' := by
     have h : E0 - V s ≤ |E0 - V s| := le_abs_self _
     linarith
-  have hle' : V s ≤ V s + E' := by linarith
-  have hmono : ∀ a b : S, (Arc R a b ∧ V b ≤ E0) → (Arc R a b ∧ V b ≤ V s + E') := by
-    intro a b hab
-    exact ⟨hab.1, le_trans hab.2 hEge⟩
-  have hrtc' : Relation.ReflTransGen (fun a b => Arc R a b ∧ V b ≤ V s + E') s t :=
-    Relation.ReflTransGen.mono (fun a b => hmono a b) s t hrtc0
-  have hP : 0 < E' ∧ ∃ u, V u < V s ∧ (V s ≤ V s + E' ∧
-      Relation.ReflTransGen (fun a b => Arc R a b ∧ V b ≤ V s + E') s u) :=
-    ⟨hEpos, t, hlt, hle', hrtc'⟩
+  have hP : 0 < E' ∧ ∃ u, V u < V s ∧ ReachableAt R V (V s + E') s u :=
+    ⟨hEpos, t, hlt, hreach0.mono R V fun b hb => le_trans hb hEge⟩
   have hle : depth R V s ≤ ENNReal.ofReal E' := by
     calc depth R V s
         = ⨅ (E : ℝ) (_ : 0 < E ∧ ∃ t, V t < V s ∧ ReachableAt R V (V s + E) s t),
