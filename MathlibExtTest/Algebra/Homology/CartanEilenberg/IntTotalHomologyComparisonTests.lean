@@ -234,13 +234,15 @@ normalized stored augmentations over the identity original map. -/
 private theorem reciprocal_augmentation_square (b : ℤ) :
     colZeroMap (scalarBicomplexMap three⁻¹ b) ≫ (model three b).aug =
       (model 1 b).aug := by
-  change (three⁻¹ • 𝟙 ((bicomplex b).flip.X 0)) ≫
-      ((HomologicalComplex.singleObjXSelf (ComplexShape.down ℤ) 0 (original b)).hom ≫
-        (three • 𝟙 (original b))) =
-    (HomologicalComplex.singleObjXSelf (ComplexShape.down ℤ) 0 (original b)).hom ≫
-      ((1 : ℚˣ) • 𝟙 (original b))
-  simp only [Category.assoc, Linear.units_smul_comp, Linear.comp_units_smul,
-    Category.id_comp, Category.comp_id, smul_smul, inv_mul_cancel, one_smul]
+  rw [scalar_augmentation_square]
+  let A := original b
+  let e : (bicomplex b).flip.X 0 ≅ A :=
+    HomologicalComplex.singleObjXSelf (ComplexShape.down ℤ) 0 (original b)
+  let q : A ≅ A := coefficientIso three A
+  change (e.hom ≫ q.hom) ≫ q.inv = e.hom ≫ ((1 : ℚˣ) • 𝟙 A)
+  rw [one_smul]
+  exact (Category.assoc _ _ _).trans
+    (congrArg (fun f : A ⟶ A => e.hom ≫ f) q.hom_inv_id)
 
 private theorem original_zero_below_minus_four (p : ℤ) (hp : p < -4) :
     IsZero ((original (-3)).X p) :=
@@ -415,33 +417,35 @@ private def doublingFunctor : C ⥤ C where
     apply biprod.hom_ext <;> simp [Category.assoc]
 
 private instance doublingFunctor_additive : doublingFunctor.Additive where
-  map_add f g := by
+  map_add {X Y f g} := by
     apply biprod.hom_ext <;>
       simp [doublingFunctor, Preadditive.add_comp, Preadditive.comp_add]
 
 /-- Projection to the first coordinate followed by its injection is a genuine
 noninvertible coefficient natural transformation. -/
 private def coefficientProjection : doublingFunctor ⟶ doublingFunctor where
-  app X := biprod.fst X X ≫ biprod.inl X X
+  app X := (biprod.fst : X ⊞ X ⟶ X) ≫ (biprod.inl : X ⟶ X ⊞ X)
   naturality {X Y} f := by
     dsimp [doublingFunctor]
     simp [Category.assoc]
 
-example : biprod.inl V V ≫ coefficientProjection.app V ≫ biprod.fst V V = 𝟙 V := by
+example :
+    (biprod.inl : V ⟶ V ⊞ V) ≫ coefficientProjection.app V ≫
+      (biprod.fst : V ⊞ V ⟶ V) = 𝟙 V := by
   simp [coefficientProjection, Category.assoc]
 
-example : biprod.inr V V ≫ coefficientProjection.app V = 0 := by
+example : (biprod.inr : V ⟶ V ⊞ V) ≫ coefficientProjection.app V = 0 := by
   simp [coefficientProjection, Category.assoc]
 
 example : ¬ IsIso (coefficientProjection.app V) := by
   intro h
   letI := h
-  have hi : (biprod.inr V V : V ⟶ V ⊞ V) = 0 := by
+  have hi : (biprod.inr : V ⟶ V ⊞ V) = 0 := by
     apply (cancel_mono (coefficientProjection.app V)).1
     simp [coefficientProjection, Category.assoc]
   have hV : (𝟙 V) = 0 := by
     calc
-      (𝟙 V) = biprod.inr V V ≫ biprod.snd V V := by simp
+      (𝟙 V) = (biprod.inr : V ⟶ V ⊞ V) ≫ (biprod.snd : V ⊞ V ⟶ V) := by simp
       _ = 0 := by rw [hi, zero_comp]
   have hv := congrArg (fun f : V ⟶ V => f.hom (1 : ℚ)) hV
   norm_num at hv
@@ -482,33 +486,35 @@ example [HasDerivedCategory C] [EnoughProjectives C] :
 /-- The first coefficient projection kills the second inner coordinate in
 the first outer block after composition with the actual doubling functor. -/
 example :
-    (biprod.inr V V ≫ biprod.inl (V ⊞ V) (V ⊞ V)) ≫
+    ((biprod.inr : V ⟶ V ⊞ V) ≫ (biprod.inl : V ⊞ V ⟶ (V ⊞ V) ⊞ (V ⊞ V))) ≫
         (Functor.whiskerRight coefficientProjection doublingFunctor).app V = 0 := by
-  change (biprod.inr V V ≫ biprod.inl (V ⊞ V) (V ⊞ V)) ≫
-    biprod.map (biprod.fst V V ≫ biprod.inl V V)
-      (biprod.fst V V ≫ biprod.inl V V) = 0
+  change ((biprod.inr : V ⟶ V ⊞ V) ≫ (biprod.inl : V ⊞ V ⟶ (V ⊞ V) ⊞ (V ⊞ V))) ≫
+    biprod.map ((biprod.fst : V ⊞ V ⟶ V) ≫ (biprod.inl : V ⟶ V ⊞ V))
+      ((biprod.fst : V ⊞ V ⟶ V) ≫ (biprod.inl : V ⟶ V ⊞ V)) = 0
   simp [Category.assoc]
 
 /-- The target coefficient projection retains that same actual coordinate.
 The two whiskered transformations therefore test different composite maps. -/
 example :
-    (biprod.inr V V ≫ biprod.inl (V ⊞ V) (V ⊞ V)) ≫
+    ((biprod.inr : V ⟶ V ⊞ V) ≫ (biprod.inl : V ⊞ V ⟶ (V ⊞ V) ⊞ (V ⊞ V))) ≫
         (Functor.whiskerLeft doublingFunctor coefficientProjection).app V =
-      biprod.inr V V ≫ biprod.inl (V ⊞ V) (V ⊞ V) := by
-  change (biprod.inr V V ≫ biprod.inl (V ⊞ V) (V ⊞ V)) ≫
-    (biprod.fst (V ⊞ V) (V ⊞ V) ≫ biprod.inl (V ⊞ V) (V ⊞ V)) = _
+      (biprod.inr : V ⟶ V ⊞ V) ≫ (biprod.inl : V ⊞ V ⟶ (V ⊞ V) ⊞ (V ⊞ V)) := by
+  change ((biprod.inr : V ⟶ V ⊞ V) ≫ (biprod.inl : V ⊞ V ⟶ (V ⊞ V) ⊞ (V ⊞ V))) ≫
+    ((biprod.fst : (V ⊞ V) ⊞ (V ⊞ V) ⟶ V ⊞ V) ≫ (biprod.inl : V ⊞ V ⟶ (V ⊞ V) ⊞ (V ⊞ V))) = _
   simp [Category.assoc]
 
 /-- The retained coordinate is nonzero over the actual rational module, so
 the two composite projection tests distinguish nonzero maps. -/
 example :
-    (biprod.inr V V ≫ biprod.inl (V ⊞ V) (V ⊞ V) :
+    ((biprod.inr : V ⟶ V ⊞ V) ≫ (biprod.inl : V ⊞ V ⟶ (V ⊞ V) ⊞ (V ⊞ V)) :
       V ⟶ (V ⊞ V) ⊞ (V ⊞ V)) ≠ 0 := by
   intro h
   have hV : (𝟙 V) = 0 := by
     calc
-      (𝟙 V) = (biprod.inr V V ≫ biprod.inl (V ⊞ V) (V ⊞ V)) ≫
-          biprod.fst (V ⊞ V) (V ⊞ V) ≫ biprod.snd V V := by simp [Category.assoc]
+      (𝟙 V) = ((biprod.inr : V ⟶ V ⊞ V) ≫ (biprod.inl : V ⊞ V ⟶ (V ⊞ V) ⊞ (V ⊞ V))) ≫
+          (biprod.fst : (V ⊞ V) ⊞ (V ⊞ V) ⟶ V ⊞ V) ≫
+            (biprod.snd : V ⊞ V ⟶ V) := by
+            simp [Category.assoc]
       _ = 0 := by rw [h]; simp
   have hv := congrArg (fun f : V ⟶ V => f.hom (1 : ℚ)) hV
   norm_num at hv
