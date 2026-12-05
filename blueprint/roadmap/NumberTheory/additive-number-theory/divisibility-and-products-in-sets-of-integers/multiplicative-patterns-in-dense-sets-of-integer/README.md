@@ -8,6 +8,8 @@
 - [Erdős Problem 121, first question](five-product-free-almost-full.md)
 - [Erdős Problem 121, general question](odd-product-free-almost-full.md)
 - [Tao's bound for sets with no square product of an odd number of elements, as a statement](odd-product-free-bounded-away-from-full.md)
+- [Greatest attainable size for avoiding five-factor squares](max-square-product-free-five-attained.md)
 - [Sets with no square product of five distinct elements are not almost full](five-product-free-almost-full-refuted.md)
+- [The size-five specialization](five.md)
 - [Sets with no square product of an odd number of elements are not almost full](odd-product-free-almost-full-refuted.md)
 - [Sets with no square product of 2k + 1 distinct elements have density below one](odd-product-free-bounded-away-from-full-2.md)

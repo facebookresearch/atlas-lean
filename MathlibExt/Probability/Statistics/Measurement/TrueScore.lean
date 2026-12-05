@@ -209,6 +209,44 @@ private theorem cov_X_of_oneFactor {Ω : Type*} [MeasurableSpace Ω]
     covariance_add_right hSi hSj (hE j), covariance_add_right (hE i) hSj (hE j),
     hSS, hSE, hES, add_zero, zero_add]
 
+/-- Spread of the composite under a one-factor congeneric model: for a probability measure `μ`
+and items `X i = ν i + lam i * F + E i` (`hX`) with a square-integrable factor `F` (`hF`) and
+errors `E i` (`hE`), each error uncorrelated with `F` (`hFE`), the composite spread splits into
+`(∑ lam) ^ 2 * Var[F]` plus the summed error (co)spreads. -/
+theorem variance_sum_of_oneFactor {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {k : ℕ} {X : Fin k → Ω → ℝ}
+    {ν : Fin k → ℝ} {lam : Fin k → ℝ} {F : Ω → ℝ} {E : Fin k → Ω → ℝ}
+    (hX : ∀ i, X i = fun ω => ν i + lam i * F ω + E i ω)
+    (hF : MemLp F 2 μ) (hE : ∀ i, MemLp (E i) 2 μ)
+    (hFE : ∀ i, cov[F, E i; μ] = 0) :
+    Var[fun ω => ∑ i, X i ω; μ]
+      = (∑ i, lam i) ^ 2 * Var[F; μ] + ∑ i, ∑ j, cov[E i, E j; μ] := by
+  have hmem : ∀ i, MemLp (X i) 2 μ :=
+    fun i => memLp_X_of_oneFactor μ hX hF hE i
+  have hcov : ∀ i j, cov[X i, X j; μ]
+      = lam i * lam j * Var[F; μ] + cov[E i, E j; μ] :=
+    fun i j => cov_X_of_oneFactor μ hX hF hE hFE i j
+  have hV : (∑ i, ∑ j, lam i * lam j * Var[F; μ])
+      = (∑ i, lam i) ^ 2 * Var[F; μ] := by
+    have e : ∀ i j, lam i * lam j * Var[F; μ] = lam i * (lam j * Var[F; μ]) := by
+      intros
+      ring
+    simp_rw [e, ← Finset.sum_mul_sum, ← Finset.sum_mul]
+    ring
+  rw [variance_fun_sum hmem]
+  simp_rw [hcov, Finset.sum_add_distrib, hV]
+
+/-- A tau-equivalent item `X i = T + c i + E i` is a one-factor item with intercept `c i`,
+loading `1` and factor `T`. -/
+private theorem eq_oneFactor_of_tauEquivalent {Ω : Type*} {k : ℕ} {X : Fin k → Ω → ℝ}
+    {T : Ω → ℝ} {c : Fin k → ℝ} {E : Fin k → Ω → ℝ}
+    (hX : ∀ i, X i = fun ω => T ω + c i + E i ω) :
+    ∀ i, X i = fun ω => c i + 1 * T ω + E i ω := by
+  intro i
+  rw [hX i]
+  funext ω
+  ring
+
 /-- Tau-equivalence plumbing, derived from the one-factor case: each item is
 square-integrable. -/
 private theorem memLp_X_of_tauEquivalent {Ω : Type*} [MeasurableSpace Ω]
@@ -217,12 +255,7 @@ private theorem memLp_X_of_tauEquivalent {Ω : Type*} [MeasurableSpace Ω]
     (hX : ∀ i, X i = fun ω => T ω + c i + E i ω)
     (hT : MemLp T 2 μ) (hE : ∀ i, MemLp (E i) 2 μ) (i : Fin k) :
     MemLp (X i) 2 μ := by
-  have hX' : ∀ i, X i = fun ω => c i + 1 * T ω + E i ω := by
-    intro i
-    rw [hX i]
-    funext ω
-    ring
-  exact memLp_X_of_oneFactor μ hX' hT hE i
+  exact memLp_X_of_oneFactor μ (eq_oneFactor_of_tauEquivalent hX) hT hE i
 
 /-- Tau-equivalence plumbing, derived from the one-factor case: item
 covariance splits into true plus error part. -/
@@ -234,12 +267,7 @@ private theorem cov_X_of_tauEquivalent {Ω : Type*} [MeasurableSpace Ω]
     (hTE : ∀ i, cov[T, E i; μ] = 0)
     (i j : Fin k) :
     cov[X i, X j; μ] = Var[T; μ] + cov[E i, E j; μ] := by
-  have hX' : ∀ i, X i = fun ω => c i + 1 * T ω + E i ω := by
-    intro i
-    rw [hX i]
-    funext ω
-    ring
-  have h := cov_X_of_oneFactor μ hX' hT hE hTE i j
+  have h := cov_X_of_oneFactor μ (eq_oneFactor_of_tauEquivalent hX) hT hE hTE i j
   simpa using h
 
 /-- The raw totalized algebraic expression of Cronbach's coefficient alpha,
@@ -260,6 +288,12 @@ noncomputable def coefficientAlpha {Ω : Type*} [MeasurableSpace Ω]
     (k : ℝ) / ((k : ℝ) - 1) * (1 - (∑ i, Var[X i; μ]) / Var[fun ω => ∑ i, X i ω; μ])
   else 0
 
+/-- A real double sum `∑ i, ∑ j, f i j` over `i j : Fin k` whose off-diagonal terms
+(`i ≠ j`) vanish equals the diagonal sum `∑ i, f i i`. -/
+private theorem sum_sum_eq_sum_diag {k : ℕ} (f : Fin k → Fin k → ℝ)
+    (h : ∀ i j, i ≠ j → f i j = 0) : ∑ i, ∑ j, f i j = ∑ i, f i i :=
+  Finset.sum_congr rfl (fun i _ => Fintype.sum_eq_single i (fun j hji => h i j hji.symm))
+
 /-- Spread of the composite under tau-equivalence: for a probability measure `μ` and items
 `X i = T + c i + E i` (`hX`) with a square-integrable true score `T` (`hT`) and errors `E i`
 (`hE`), the errors uncorrelated with `T` (`hTE`) and with each other (`hEE`), the composite
@@ -272,25 +306,11 @@ theorem variance_sum_of_tauEquivalent {Ω : Type*} [MeasurableSpace Ω]
     (hTE : ∀ i, cov[T, E i; μ] = 0)
     (hEE : ∀ i j, i ≠ j → cov[E i, E j; μ] = 0) :
     Var[fun ω => ∑ i, X i ω; μ] = (k : ℝ) ^ 2 * Var[T; μ] + ∑ i, Var[E i; μ] := by
-  have hmem : ∀ i, MemLp (X i) 2 μ :=
-    fun i => memLp_X_of_tauEquivalent μ hX hT hE i
-  have hcov : ∀ i j, cov[X i, X j; μ]
-      = Var[T; μ] + cov[E i, E j; μ] :=
-    fun i j => cov_X_of_tauEquivalent μ hX hT hE hTE i j
-  have hV : (∑ _ : Fin k, Var[T; μ]) = (k : ℝ) * Var[T; μ] := by
-    simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  have hcoll : ∀ i, (∑ j, cov[E i, E j; μ]) = Var[E i; μ] := by
-    intro i
-    rw [Finset.sum_eq_single i (fun j _ hji => hEE i j hji.symm)
-      (fun h => absurd (Finset.mem_univ i) h)]
-    exact covariance_self (hE i).aemeasurable
-  have hkk : (∑ _ : Fin k, (k : ℝ) * Var[T; μ])
-      = (k : ℝ) ^ 2 * Var[T; μ] := by
-    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    ring
-  rw [variance_fun_sum hmem]
-  simp_rw [hcov, Finset.sum_add_distrib, hcoll, hV]
-  rw [hkk]
+  have hdiag : ∀ i, cov[E i, E i; μ] = Var[E i; μ] :=
+    fun i => covariance_self (hE i).aemeasurable
+  rw [variance_sum_of_oneFactor μ (eq_oneFactor_of_tauEquivalent hX) hT hE hTE,
+    sum_sum_eq_sum_diag (fun i j => cov[E i, E j; μ]) hEE]
+  simp [hdiag]
 
 /-- Under tau-equivalence, coefficient alpha equals the composite reliability
 ratio `Var[k * T] / Var[∑ Xᵢ]`. -/
@@ -385,33 +405,6 @@ theorem omega_invariant_under_rescaling {k : ℕ} (lam : Fin k → ℝ) (φ : �
   unfold coefficientOmega
   simp only [← Finset.mul_sum, hnum]
 
-/-- Spread of the composite under a one-factor congeneric model: for a probability measure `μ`
-and items `X i = ν i + lam i * F + E i` (`hX`) with a square-integrable factor `F` (`hF`) and
-errors `E i` (`hE`), each error uncorrelated with `F` (`hFE`), the composite spread splits into
-`(∑ lam) ^ 2 * Var[F]` plus the summed error (co)spreads. -/
-theorem variance_sum_of_oneFactor {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] {k : ℕ} {X : Fin k → Ω → ℝ}
-    {ν : Fin k → ℝ} {lam : Fin k → ℝ} {F : Ω → ℝ} {E : Fin k → Ω → ℝ}
-    (hX : ∀ i, X i = fun ω => ν i + lam i * F ω + E i ω)
-    (hF : MemLp F 2 μ) (hE : ∀ i, MemLp (E i) 2 μ)
-    (hFE : ∀ i, cov[F, E i; μ] = 0) :
-    Var[fun ω => ∑ i, X i ω; μ]
-      = (∑ i, lam i) ^ 2 * Var[F; μ] + ∑ i, ∑ j, cov[E i, E j; μ] := by
-  have hmem : ∀ i, MemLp (X i) 2 μ :=
-    fun i => memLp_X_of_oneFactor μ hX hF hE i
-  have hcov : ∀ i j, cov[X i, X j; μ]
-      = lam i * lam j * Var[F; μ] + cov[E i, E j; μ] :=
-    fun i j => cov_X_of_oneFactor μ hX hF hE hFE i j
-  have hV : (∑ i, ∑ j, lam i * lam j * Var[F; μ])
-      = (∑ i, lam i) ^ 2 * Var[F; μ] := by
-    have e : ∀ i j, lam i * lam j * Var[F; μ] = lam i * (lam j * Var[F; μ]) := by
-      intros
-      ring
-    simp_rw [e, ← Finset.sum_mul_sum, ← Finset.sum_mul]
-    ring
-  rw [variance_fun_sum hmem]
-  simp_rw [hcov, Finset.sum_add_distrib, hV]
-
 /-- Totalized algebraic form of the omega spread ratio, without the
 positive-denominator domain hypothesis. -/
 private theorem coefficientOmega_eq_variance_div_totalized {Ω : Type*}
@@ -467,11 +460,8 @@ theorem coefficientOmega_eq_of_diagonal {k : ℕ} (lam : Fin k → ℝ) (φ : �
     (Θ : Fin k → Fin k → ℝ) (hΘ : ∀ i j, i ≠ j → Θ i j = 0) :
     coefficientOmega lam φ Θ
       = (∑ i, lam i) ^ 2 * φ / ((∑ i, lam i) ^ 2 * φ + ∑ i, Θ i i) := by
-  have hS : (∑ i, ∑ j, Θ i j) = ∑ i, Θ i i :=
-    Finset.sum_congr rfl (fun i _ => Finset.sum_eq_single i
-      (fun j _ hji => hΘ i j hji.symm) (fun h => absurd (Finset.mem_univ i) h))
   unfold coefficientOmega
-  rw [hS]
+  rw [sum_sum_eq_sum_diag Θ hΘ]
 
 /-- Under a one-factor congeneric model `X i = ν i + lam i * F + E i` (`hX`) for a probability
 measure `μ`, with a square-integrable factor `F` (`hF`) and errors `E i` (`hE`), each error

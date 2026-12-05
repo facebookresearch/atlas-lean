@@ -44,14 +44,17 @@ private lemma fibStepGF_sub_two (m : ℕ) :
   have h := fibStepGF_sub_scaled m 2
   linear_combination h
 
-/-- The coefficient of a product of two Fibonacci step generating functions. -/
-private lemma coeff_fibStepGF_mul (m q t : ℕ) :
+/-- **Coefficients of the Fibonacci step generating function.** The coefficient of degree
+$n$ in the $m$-step generating function is the $n$-th Fibonacci $m$-step number. -/
+public lemma coeff_fibStepGF (m n : ℕ) : coeff n (fibStepGF m) = (fibStep m n : ℚ) := by
+  simpa only [pow_zero, one_mul, Nat.sub_zero] using coeff_X_pow_mul_fibStepGF m 0 n
+
+/-- **Coefficients of a product of Fibonacci step generating functions.** The degree-`t`
+coefficient of the product for orders `m` and `q` is their convolution at `t`. -/
+public lemma coeff_fibStepGF_mul (m q t : ℕ) :
     coeff t (fibStepGF m * fibStepGF q) =
       ∑ j ∈ Finset.range (t + 1), (fibStep m j : ℚ) * (fibStep q (t - j) : ℚ) := by
-  simp only [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, fibStepGF, coeff_mk]
-
-private lemma coeff_fibStepGF (m n : ℕ) : coeff n (fibStepGF m) = (fibStep m n : ℚ) :=
-  coeff_mk ..
+  simp only [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, coeff_fibStepGF]
 
 /-- **Convolution of the $m$-step Fibonacci numbers with consecutive sums of the
 $(m+2)$-step ones.** Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$,

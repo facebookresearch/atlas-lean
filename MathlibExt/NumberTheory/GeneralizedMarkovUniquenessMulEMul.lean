@@ -63,6 +63,11 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Definition 3.1. -/
 public def IsGenCohnMatrix (k : ℕ) (P : Matrix (Fin 2) (Fin 2) ℤ) : Prop :=
   P.det = 1 ∧ ∃ n : ℕ, P 0 1 = n ∧ IsGenMarkovNumber k n ∧ P.trace = (3 + 3 * k) * n - k
 
+/-- **Determinant of a generalized Cohn matrix.** For every natural number $k$,
+a $k$-generalized Cohn matrix has determinant one. -/
+public theorem IsGenCohnMatrix.det_eq_one {k : ℕ} {M : Matrix (Fin 2) (Fin 2) ℤ}
+    (h : IsGenCohnMatrix k M) : M.det = 1 := h.1
+
 /-- **A product identity for generalized Cohn matrices.** Let $k$ be a natural number, let $M$
 be a $k$-generalized Cohn matrix, and let $E$ be the $2 \times 2$ integer matrix whose only
 nonzero entry is $3 + 3k$, in row $2$ and column $1$. Then $MEM = (\operatorname{tr} M + k)M + E$

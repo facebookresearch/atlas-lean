@@ -73,6 +73,9 @@ class TitleLead(unittest.TestCase):
                      "**Hasse bound**\nThe bound holds.\n", "**hasse  bound:** The bound holds.\n"):
             self.assertEqual(sync.without_title_lead("Hasse bound", body), "The bound holds.\n", body)
         self.assertEqual(sync.without_title_lead("The map ℤ(∞)", "**The map ℤ[∞].** For a set.\n"), "For a set.\n")
+        # A docstring the generator escaped (generate_wiki.plain_prose) still restates its raw title.
+        body = wiki.escaped_markdown("**Sumset of {0, 1, 2}.** It equals {1, 2, 3}.\n")
+        self.assertEqual(sync.without_title_lead("Sumset of {0, 1, 2}", body), "It equals \\{1, 2, 3\\}.\n")
         for body in ("**Hasse bound**: the bound holds.\n", "**Hasse bound:** the bound holds.\n"):
             self.assertEqual(sync.without_title_lead("Hasse bound", body), "The bound holds.\n", body)
 
@@ -94,6 +97,7 @@ class Vault(unittest.TestCase):
             patch.object(wiki, "VAULT", vault),
             patch.object(wiki, "ROADMAP", vault / "roadmap"),
             patch.object(wiki, "PAGE_MAP", vault / "pages.json"),
+            patch.object(wiki, "TAXONOMY", self.tmp / "scripts" / "taxonomy.json"),
             patch.object(sync, "LINKS", vault / "links"),
             patch.object(sync, "STATE", self.tmp / "wiki-sync.json"),
             patch.object(sync, "checkout_problem", lambda: None),
@@ -1990,6 +1994,29 @@ class Declarations(Vault):
             SimpleNamespace(declarations={"Ext.g": None, "Ext.old": None, "Ext.orders": None, "Ext.gone": None}))
         self.assertEqual(sorted(report["added"]), ["Ext.gone -> Algebra/groups/gone-2.md",
                                                    "Ext.orders -> Algebra/groups/orders-2.md"])
+
+    def test_a_placement_names_only_a_folder_that_exists(self) -> None:
+        self.page("Algebra/groups/README.md", "# Groups\n\n- [Old](old.md)\n")
+        self.page("Algebra/groups/old.md", "# Old\n\nText.\n")
+        self.annotate([self.about("Algebra/groups/old.md", id="af_000000000000000000000001",
+                                  object=[{"location": {"declaration": "Ext.old"}}])])
+        taxonomy = self.tmp / "taxonomy.json"
+        taxonomy.write_text(json.dumps({"placements": {
+            "MathlibExt/Other": {"to": "Algebra/groups", "title": "Alpha", "folder": "alpha-entry"}}}))
+        targets = [declaration("Ext.old", "old", "Old", "Text.")]
+        index = SimpleNamespace(declarations={"Ext.old": None})
+        with patch.object(wiki, "TAXONOMY", taxonomy):
+            # No such folder yet: the run stops before it writes.
+            with self.assertRaises(SystemExit):
+                sync.apply_declarations(targets, index)
+            self.page("Algebra/groups/alpha-entry/README.md", "# Alpha\n")
+            sync.apply_declarations(targets, index)
+            # Nor one that is a card, which holds only the statements its editors place in it.
+            self.annotate([*sync.read_annotations()[sync.LINKS / "Algebra.jsonl"],
+                           self.about("Algebra/groups/alpha-entry/README.md", id="af_000000000000000000000002",
+                                      extensions={sync.OWN: {"card": {"main": "af_000000000000000000000001"}}})])
+            with self.assertRaises(SystemExit):
+                sync.apply_declarations(targets, index)
 
     def test_a_new_page_takes_no_address_a_retired_statement_had(self) -> None:
         # An expansion retired the statement page Algebra/groups/gone, whose address keeps leading to what replaced it

@@ -19,12 +19,15 @@ powers of the fundamental negative Pell solution have alternating norm. The seco
 is strictly increasing from index zero; the first is strictly increasing from index one.
 Evaluating the same recurrence at both real square roots of `d` gives closed forms for both
 coordinates. The proof does not require the square-free hypothesis of the source.
+For natural indices $m > n$, the sum and difference formulas use only solvability of
+$x^2 - d y^2 = -1$ over the integers; they also hold at $d = 1$.
 
 ## References
 
 - Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
   Rational Slopes*, INTEGERS 24 (2024), Article A111, pp. 1–26, Proposition 5,
-  equations (23)–(26), p. 18.
+  equations (23)–(26), p. 18, and Proposition 7, equations (33)–(36), pp. 21–22.
+  https://math.colgate.edu/~integers/y111/y111.pdf
 - Thomas Koshy, *Pell and Pell–Lucas Numbers with Applications*, Springer, 2014, §2.4,
   cited by Hirotsu for Proposition 5.
 - The proof of growth via the recurrence follows `negPellG_strictMono` in
@@ -135,5 +138,64 @@ public theorem negPell_sequences_basic (d : ℕ) (hd : 1 < d)
     linear_combination hp + hm
   · apply (eq_div_iff (mul_ne_zero two_ne_zero hspos.ne')).2
     linear_combination hp - hm
+
+/-- **Sum and difference formulas for the negative Pell sequences.** Let $d$ be a natural number
+such that $x^2 - d y^2 = -1$ has an integral solution, let $(X, Y)$ be its solution in natural
+numbers with least positive $Y$, and define integers $f_n, g_n$ by
+$(X + Y\sqrt{d})^n = f_n + g_n\sqrt{d}$, computed formally with $(\sqrt{d})^2 = d$. Let $m > n$
+be natural numbers. If $n$ is even, then
+$$f_{m+n} + f_{m-n} = 2 f_m f_n, \qquad f_{m+n} - f_{m-n} = 2 d g_m g_n,$$
+$$g_{m+n} + g_{m-n} = 2 g_m f_n, \qquad g_{m+n} - g_{m-n} = 2 f_m g_n;$$
+if $n$ is odd, then
+$$f_{m+n} + f_{m-n} = 2 d g_m g_n, \qquad f_{m+n} - f_{m-n} = 2 f_m f_n,$$
+$$g_{m+n} + g_{m-n} = 2 f_m g_n, \qquad g_{m+n} - g_{m-n} = 2 g_m f_n.$$
+
+The source also assumes $d > 1$, which is not needed.
+
+Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 7 (`integers-2024-A111-prop-7`). -/
+public theorem negPell_sum_difference_formulas (d : ℕ)
+    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (m n : ℕ) (hnm : n < m) :
+    negPellF d (m + n) + negPellF d (m - n) =
+        (if n % 2 = 0 then 2 * negPellF d m * negPellF d n
+          else 2 * d * negPellG d m * negPellG d n) ∧
+      negPellF d (m + n) - negPellF d (m - n) =
+        (if n % 2 = 0 then 2 * d * negPellG d m * negPellG d n
+          else 2 * negPellF d m * negPellF d n) ∧
+      negPellG d (m + n) + negPellG d (m - n) =
+        (if n % 2 = 0 then 2 * negPellG d m * negPellF d n
+          else 2 * negPellF d m * negPellG d n) ∧
+      negPellG d (m + n) - negPellG d (m - n) =
+        (if n % 2 = 0 then 2 * negPellF d m * negPellG d n
+          else 2 * negPellG d m * negPellF d n) := by
+  obtain ⟨hFadd, hGadd⟩ := negPell_add d m n
+  obtain ⟨hFm, hGm⟩ := negPell_add d (m - n) n
+  rw [Nat.sub_add_cancel hnm.le] at hFm hGm
+  have hnorm := negPell_norm_of_solvable d hneg n
+  -- Multiplying the coordinates at m by the conjugate of the power at n
+  -- leaves the coordinates at m - n times the signed norm at n.
+  have hFdiff : negPellF d m * negPellF d n - d * negPellG d m * negPellG d n =
+      (-1 : ℤ) ^ n * negPellF d (m - n) := by
+    rw [hFm, hGm]
+    linear_combination negPellF d (m - n) * hnorm
+  have hGdiff : negPellG d m * negPellF d n - negPellF d m * negPellG d n =
+      (-1 : ℤ) ^ n * negPellG d (m - n) := by
+    rw [hFm, hGm]
+    linear_combination negPellG d (m - n) * hnorm
+  simp only [neg_one_pow_eq_ite, Nat.even_iff] at hFdiff hGdiff
+  rw [hFadd, hGadd]
+  by_cases heven : n % 2 = 0
+  · simp only [ite_eq_left heven, one_mul] at hFdiff hGdiff ⊢
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · linear_combination -hFdiff
+    · linear_combination hFdiff
+    · linear_combination -hGdiff
+    · linear_combination hGdiff
+  · simp only [ite_eq_right heven, neg_one_mul] at hFdiff hGdiff ⊢
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · linear_combination hFdiff
+    · linear_combination -hFdiff
+    · linear_combination hGdiff
+    · linear_combination -hGdiff
 
 end MetaMathlibExt

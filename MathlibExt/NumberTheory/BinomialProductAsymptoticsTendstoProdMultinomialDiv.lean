@@ -34,6 +34,9 @@ and bounds its constant ratio between zero and one.
 * Bernd C. Kellner, *On Asymptotic Constants Related to Products of Bernoulli Numbers and
   Factorials*, INTEGERS 9 (2009), Article A08, pp. 83–106, p. 88, Theorems 12 and 13.
   https://math.colgate.edu/~integers/j8/j8.pdf
+* Herbert Robbins, *A Remark on Stirling's Formula*, American Mathematical Monthly 62
+  (1955), pp. 26–29. The step estimate refines Mathlib's `Stirling.log_stirlingSeq_sdiff_le`
+  by keeping a strict term in the geometric comparison.
 -/
 
 namespace MetaMathlibExt
@@ -402,7 +405,9 @@ private theorem multinomial_log_limit (r : ℕ) (hr : 2 ≤ r) (b : Fin r → �
   simp_rw [Finset.sum_sub_distrib, ← Finset.sum_mul, ← Nat.cast_sum]
   ring
 
-private noncomputable def stirlingRemainder (n : ℕ) : ℝ :=
+/-- **Logarithmic Stirling remainder.** The logarithm of the Stirling sequence at `n` minus
+`log (√π)`. -/
+public noncomputable def stirlingRemainder (n : ℕ) : ℝ :=
   Real.log (Stirling.stirlingSeq n) - Real.log (Real.sqrt Real.pi)
 
 private theorem stirlingRemainder_limit : Tendsto stirlingRemainder atTop (𝓝 0) := by
@@ -430,7 +435,9 @@ private theorem stirlingRemainder_lower_step (n : ℕ) (hn : 0 < n) :
       field_simp at h ⊢
       linarith
 
-private theorem stirlingRemainder_bounds (n : ℕ) (hn : 0 < n) :
+/-- **Robbins bounds for the Stirling remainder.** At a positive natural number `n`, the
+logarithmic remainder lies between `1 / (12 * n + 1)` and `1 / (12 * n)`, inclusively. -/
+public theorem stirlingRemainder_bounds (n : ℕ) (hn : 0 < n) :
     1 / (12 * n + 1 : ℝ) ≤ stirlingRemainder n ∧
       stirlingRemainder n ≤ 1 / (12 * n : ℝ) := by
   have ht : Tendsto (fun n : ℕ => (12 * (n + 1) : ℝ)) atTop atTop :=
@@ -475,7 +482,68 @@ private theorem stirlingRemainder_bounds (n : ℕ) (hn : 0 < n) :
     simp only [Nat.succ_eq_add_one, Nat.cast_add, Nat.cast_one]
     linarith
 
-private theorem log_factorial_stirlingRemainder (n : ℕ) (hn : 0 < n) :
+-- The second term of the series is strictly below the geometric majorant.
+private theorem stirlingRemainder_step_lt (n : ℕ) (hn : 0 < n) :
+    stirlingRemainder n - stirlingRemainder (n + 1) < 1 / (12 * n * (n + 1) : ℝ) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  let q : ℝ := (1 / (2 * ((m + 1 : ℕ) : ℝ) + 1)) ^ 2
+  have hq : 0 < q := by dsimp [q]; positivity
+  have hq₁ : q < 1 := by
+    dsimp [q]
+    apply pow_lt_one₀ (by positivity) ?_ (by decide)
+    apply (div_lt_one (by positivity)).2
+    norm_num
+    positivity
+  have hgeo : HasSum (fun j : ℕ => q ^ (j + 1) / 3) ((1 - q)⁻¹ * q / 3) := by
+    simpa only [pow_succ] using ((hasSum_geometric_of_lt_one hq.le hq₁).mul_right q).div_const 3
+  have hlt := hasSum_lt (i := 1)
+    (f := fun j : ℕ => 1 / (2 * ((j + 1 : ℕ) : ℝ) + 1) * q ^ (j + 1))
+    (g := fun j : ℕ => q ^ (j + 1) / 3)
+    (fun j => by
+      change _ * q ^ (j + 1) ≤ q ^ (j + 1) / 3
+      rw [div_eq_mul_inv (q ^ (j + 1)), mul_comm (q ^ (j + 1)), ← one_div]
+      apply mul_le_mul_of_nonneg_right _ (by positivity)
+      apply one_div_le_one_div_of_le (by norm_num)
+      push_cast
+      have hj : (0 : ℝ) ≤ j := Nat.cast_nonneg j
+      linarith)
+    (by
+      rw [div_eq_mul_inv (q ^ (1 + 1)), mul_comm (q ^ (1 + 1))]
+      apply mul_lt_mul_of_pos_right (by norm_num) (by positivity))
+    (Stirling.log_stirlingSeq_sdiff_hasSum m) hgeo
+  have he : (1 - q)⁻¹ * q / 3 = 1 / (12 * (m + 1 : ℕ) * ((m + 1 : ℕ) + 1) : ℝ) := by
+    have hd : 1 - q ≠ 0 := sub_ne_zero.mpr hq₁.ne'
+    have hm : (0 : ℝ) < (m + 1 : ℕ) := by positivity
+    field_simp [hd]
+    dsimp [q]
+    push_cast
+    field_simp
+    ring
+  rw [he] at hlt
+  unfold stirlingRemainder
+  linarith only [hlt]
+
+/-- **Difference of Stirling remainders.** For positive natural numbers `a < b`, the difference
+of their logarithmic Stirling remainders is strictly less than `1 / (12 * a) - 1 / (12 * b)`. -/
+public theorem stirlingRemainder_sub_lt {a b : ℕ} (ha : 0 < a) (hab : a < b) :
+    stirlingRemainder a - stirlingRemainder b < 1 / (12 * a : ℝ) - 1 / (12 * b : ℝ) := by
+  have hstep (n : ℕ) (hn : 0 < n) :
+      stirlingRemainder n - stirlingRemainder (n + 1) <
+        1 / (12 * n : ℝ) - 1 / (12 * (↑(n + 1) : ℝ)) := by
+    have h := stirlingRemainder_step_lt n hn
+    convert h using 1
+    have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+    push_cast
+    field_simp
+    ring
+  refine Nat.le_induction ?_ (fun n hn ih => ?_) b (show a + 1 ≤ b by omega)
+  · exact hstep a ha
+  · have h := hstep n (by omega)
+    linarith only [ih, h]
+
+/-- **Log-factorial with Stirling remainder.** For a positive natural number `n`, this identity
+expresses the log-factorial as its Stirling main term plus the logarithmic remainder. -/
+public theorem log_factorial_stirlingRemainder (n : ℕ) (hn : 0 < n) :
     Real.log (n.factorial : ℝ) =
       (n : ℝ) * Real.log n - n + Real.log (2 * Real.pi * n) / 2 +
         stirlingRemainder n := by

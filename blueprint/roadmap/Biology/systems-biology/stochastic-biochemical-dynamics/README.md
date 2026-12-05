@@ -1,11 +1,12 @@
 # Stochastic biochemical dynamics
 
-Biochemical systems as Markov processes and their approximations: linear noise approximation, laws of large numbers for enzyme kinetics, compartmentalized networks, copolymerization and parameter sensitivities.
+Biochemical systems as Markov processes and their approximations: linear noise approximation, laws of large numbers for enzyme kinetics, compartmentalized networks, copolymerization, parameter sensitivities and the energy cost of sensory adaptation.
 
 - [Exactness of the SSA path law](exactness-of-the-ssa-path-law.md)
 - [Gillespie direct method (stochastic simulation algorithm)](gillespie-direct-method.md)
 - [Gillespie propensities and the mass-action Markov chain of a reaction network](remaining-clauses-of-stochastic-chemical-reaction-networks.md)
 - [Intrinsic and extrinsic gene expression noise](intrinsic-and-extrinsic-gene-expression-noise/README.md)
+- [Stochastic simulation algorithms](stochastic-simulation-algorithms/README.md)
 - [Linear noise approximation](linear-noise-approximation/README.md)
 - [Multistage Michaelis–Menten kinetics](multistage-michaelis-menten-kinetics/README.md)
 - [Reaction networks in interacting compartments](reaction-networks-in-interacting-compartments/README.md)
@@ -26,3 +27,4 @@ Biochemical systems as Markov processes and their approximations: linear noise a
 - [Cell-cycle-coupled two-state transcription](cell-cycle-coupled-two-state-transcription/README.md)
 - [First passage under signal inactivation](first-passage-under-signal-inactivation/README.md)
 - [Probability flow inference from cross-sectional snapshots](probability-flow-inference-from-cross-sectional-snapshots/README.md)
+- [Energy cost of sensory adaptation](energy-cost-of-sensory-adaptation/README.md)
