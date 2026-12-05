@@ -4,7 +4,7 @@ Let $X$ be a compact connected Hausdorff second-countable smooth real four-manif
 
 ## Depends on
 
-- [Exterior derivative model](weinstein-conjecture/is-exterior-derivative.md)
+- [Exterior derivative model](../weinstein-conjecture/is-exterior-derivative.md)
 - Smooth alternating tangent forms, pullback closure, fibrewise nondegeneracy, smooth almost-complex structures.
 
 ## Proof depends on
