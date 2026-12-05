@@ -105,23 +105,17 @@ noncomputable def rhoAbRed (x : ℕ → Bool) (n : ℕ) : ℕ :=
       (redWord (List.ofFn v)).count false)) ''
     InfiniteWord.factorSet x n)
 
-/-- **Reduced abelian complexity as a count over starting positions.** For a right-infinite
-binary word `x` and a fixed natural length `n`, `rhoAbRed x n` is the number of distinct pairs
-`(length of the reduction, number of zeros in that reduction)` obtained as the starting position
-of a length-`n` factor ranges over all natural numbers. -/
-theorem rhoAbRed_eq_ncard_range (x : ℕ → Bool) (n : ℕ) :
-    rhoAbRed x n = (Set.range fun i =>
-      ((redWord (InfiniteWord.factorList x n i)).length,
-        (redWord (InfiniteWord.factorList x n i)).count false)).ncard := by
-  rw [rhoAbRed]
-  congr 1
+private theorem image_factorSet_eq_range_factorList {β : Type*} (f : List Bool → β)
+    (x : ℕ → Bool) (n : ℕ) :
+    (fun v => f (List.ofFn v)) '' InfiniteWord.factorSet x n =
+      Set.range (fun i => f (InfiniteWord.factorList x n i)) := by
   ext p
   constructor
   · rintro ⟨v, hv, rfl⟩
     obtain ⟨i, hi⟩ := (InfiniteWord.isFactor_iff_exists_factorList _ _).mp
       ((InfiniteWord.isFactor_ofFn_iff_mem_factorSet v x).mpr hv)
     rw [List.length_ofFn] at hi
-    exact ⟨i, congrArg (fun w => ((redWord w).length, (redWord w).count false)) hi⟩
+    exact ⟨i, congrArg f hi⟩
   · rintro ⟨i, rfl⟩
     let w := InfiniteWord.factorList x n i
     have hl : w.length = n := InfiniteWord.factorList_length x n i
@@ -134,8 +128,26 @@ theorem rhoAbRed_eq_ncard_range (x : ℕ → Bool) (n : ℕ) :
     have hfactor : InfiniteWord.IsFactor (List.ofFn v) x := by
       rw [hv, InfiniteWord.isFactor_iff_exists_factorList, hl]
       exact ⟨i, rfl⟩
-    exact ⟨v, (InfiniteWord.isFactor_ofFn_iff_mem_factorSet v x).mp hfactor,
-      congrArg (fun u => ((redWord u).length, (redWord u).count false)) hv⟩
+    exact ⟨v, (InfiniteWord.isFactor_ofFn_iff_mem_factorSet v x).mp hfactor, congrArg f hv⟩
+
+/-- **Reduced factor complexity as a count over starting positions.** For a binary word `x` and
+length `n`, `rhoRed x n` counts the distinct reduced words obtained from the length-`n` blocks
+starting at each natural number. -/
+theorem rhoRed_eq_ncard_range (x : ℕ → Bool) (n : ℕ) :
+    rhoRed x n = (Set.range fun i => redWord (InfiniteWord.factorList x n i)).ncard := by
+  rw [rhoRed, image_factorSet_eq_range_factorList]
+
+/-- **Reduced abelian complexity as a count over starting positions.** For a right-infinite
+binary word `x` and a fixed natural length `n`, `rhoAbRed x n` is the number of distinct pairs
+`(length of the reduction, number of zeros in that reduction)` obtained as the starting position
+of a length-`n` factor ranges over all natural numbers. -/
+theorem rhoAbRed_eq_ncard_range (x : ℕ → Bool) (n : ℕ) :
+    rhoAbRed x n = (Set.range fun i =>
+      ((redWord (InfiniteWord.factorList x n i)).length,
+        (redWord (InfiniteWord.factorList x n i)).count false)).ncard := by
+  unfold rhoAbRed
+  exact congrArg Set.ncard (image_factorSet_eq_range_factorList
+    (fun w => ((redWord w).length, (redWord w).count false)) x n)
 
 /-- **Minimum number of alternations in Thue–Morse factors.** For a natural number $n$, $m_n$ is
 the least number of alternations (positions where two adjacent letters differ) among the

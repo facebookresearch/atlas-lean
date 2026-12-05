@@ -57,7 +57,8 @@ at the unique zero.
   unique maximum; Proposition 37 (pp. 24–25) proves the bijection using the reverse
   flick at the unique minimum. The preceding results use Proposition 6, Corollary 15,
   Theorems 16 and 18 (the descent-set recursion, pp. 15–16), and Lemmas 17, 34, and 42
-  of the same paper.
+  of the same paper. Theorem 48 (p. 29) realizes every comparison word of length $n-1$ by
+extending its prefix at the last preference; we also allow the empty parking function at $n = 0$.
 -/
 
 namespace MetaMathlibExt
@@ -1045,5 +1046,98 @@ public theorem valleyless_tieless_flick_bijOn (n : ℕ) :
         hv0, hvlast⟩, ?_⟩
       rw [φ_eq (peak_of_shape (f := v) hshape.1 hshape.2)]
       exact flick_cancel p g
+
+set_option quotPrecheck false in
+/-- Statistic encoding of `f : Fin n → Fin n`: `compare a_i a_{i+1}` for `i ∈ [n-1]`. -/
+local notation "statEnc" n:max f:max => fun i : Fin (n - 1) =>
+  compare (f ⟨i.val, by have := i.isLt; omega⟩) (f ⟨i.val + 1, by have := i.isLt; omega⟩)
+
+-- An order embedding preserves the prefix comparisons; the new letter compares the last two cars.
+private lemma statEnc_snoc {n : ℕ} (f : Fin (n + 1) → Fin (n + 1))
+    (e : Fin (n + 1) ↪o Fin (n + 2)) (a : Fin (n + 2)) :
+    statEnc (n + 2) (Fin.snoc (α := fun _ => Fin (n + 2)) (e ∘ f) a) =
+      Fin.snoc (n := n) (α := fun _ => Ordering) (statEnc (n + 1) f)
+        (compare (e (f (Fin.last n))) a) := by
+  let g : Fin (n + 2) → Fin (n + 2) := Fin.snoc (e ∘ f) a
+  funext i
+  refine Fin.lastCases ?_ (fun j => ?_) i
+  · change compare (g (Fin.last n).castSucc) (g (Fin.last (n + 1))) = _
+    simp only [g, Fin.snoc_castSucc, Fin.snoc_last, Function.comp_apply]
+  · let j₀ : Fin (n + 1) := j.castSucc
+    let j₁ : Fin (n + 1) := j.succ
+    change compare (g j₀.castSucc) (g j₁.castSucc) = _
+    simp only [g, Fin.snoc_castSucc, Function.comp_apply]
+    change compare (e (f j₀)) (e (f j₁)) = compare (f j₀) (f j₁)
+    cases h : compare (f j₀) (f j₁) with
+    | lt => exact compare_lt_iff_lt.2 (e.lt_iff_lt.2 (compare_lt_iff_lt.1 h))
+    | eq => exact compare_eq_iff_eq.2 (e.eq_iff_eq.2 (compare_eq_iff_eq.1 h))
+    | gt => exact compare_gt_iff_gt.2 (e.lt_iff_lt.2 (compare_gt_iff_gt.1 h))
+
+-- Below the new largest spot the old cars already suffice, regardless of the new preference.
+private lemma parking_snoc_castSucc {n : ℕ} {f : Fin n → Fin n} (hf : IsParkingFunction n f)
+    (a : Fin (n + 1)) : IsParkingFunction (n + 1) (Fin.snoc (Fin.castSucc ∘ f) a) := by
+  apply (isParkingFunction_iff_card_filter_le _ _).2
+  intro k
+  refine Fin.lastCases ?_ (fun j => ?_) k
+  · simp [Fin.le_last]
+  · refine ((isParkingFunction_iff_card_filter_le _ _).1 hf j).trans ?_
+    refine Finset.card_le_card_of_injOn Fin.castSucc ?_ Fin.castSuccEmb.injective.injOn
+    intro i hi
+    simpa [Fin.snoc_castSucc] using hi
+
+open parkingFunction_descentSet_card_eq_ascentSet valleyless_tieless_prepend_one_bijOn in
+-- Reverse the cars to reuse the criterion for prepending zero to shifted preferences.
+private lemma parking_snoc_succ_zero {n : ℕ} {f : Fin n → Fin n} (hf : IsParkingFunction n f) :
+    IsParkingFunction (n + 1) (Fin.snoc (Fin.succ ∘ f) 0) := by
+  apply (parking_comp_perm Fin.revPerm _).2
+  change IsParkingFunction _ (Fin.snoc (Fin.succ ∘ f) 0 ∘ Fin.rev)
+  rw [Fin.snoc_comp_rev]
+  exact (parking_prepend_iff (f ∘ Fin.rev)).2 ((parking_comp_perm Fin.revPerm f).1 hf)
+
+/-- **Every statistic encoding comes from a parking function.** Write a parking function $f$ of
+length $n$ as the sequence $(a_1, \dots, a_n)$ with $a_j = f(j-1) + 1$. Its statistic encoding is
+the word $w_1 \cdots w_{n-1}$ over the letters $A$, $D$, $T$ with $w_j = A$ if $a_j < a_{j+1}$
+(an ascent), $w_j = D$ if $a_j > a_{j+1}$ (a descent) and $w_j = T$ if $a_j = a_{j+1}$ (a tie).
+For every natural number $n$, every word of length $n - 1$ over $A$, $D$, $T$ (the empty word
+when $n = 0$) is the statistic encoding of some parking function of length $n$.
+
+Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
+Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
+Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 48
+(`jis-2024-24.8.6-thm-48`). -/
+public theorem exists_parkingFunction_statEnc (n : ℕ) (w : Fin (n - 1) → Ordering) :
+    ∃ f : Fin n → Fin n, IsParkingFunction n f ∧ statEnc n f = w := by
+  induction n with
+  | zero =>
+    refine ⟨id, (isParkingFunction_iff_card_filter_le _ _).2 ?_, ?_⟩
+    · intro k
+      exact k.elim0
+    · funext i
+      exact i.elim0
+  | succ n ih =>
+    cases n with
+    | zero =>
+      refine ⟨id, (isParkingFunction_iff_card_filter_le _ _).2 (by decide), ?_⟩
+      funext i
+      exact i.elim0
+    | succ n =>
+      obtain ⟨f, hf, henc⟩ := ih (Fin.init w)
+      have extend (e : Fin (n + 1) ↪o Fin (n + 2)) (a : Fin (n + 2))
+          (hpark : IsParkingFunction (n + 2) (Fin.snoc (e ∘ f) a))
+          (hlast : compare (e (f (Fin.last n))) a = w (Fin.last n)) :
+          ∃ g : Fin (n + 2) → Fin (n + 2), IsParkingFunction (n + 2) g ∧ statEnc (n + 2) g = w := by
+        refine ⟨Fin.snoc (e ∘ f) a, hpark, ?_⟩
+        rw [statEnc_snoc, henc, hlast]
+        exact Fin.snoc_init_self (q := w)
+      cases h : w (Fin.last n) with
+      | lt =>
+        exact extend Fin.castSuccOrderEmb (Fin.last (n + 1)) (parking_snoc_castSucc hf _)
+          (h.symm ▸ compare_lt_iff_lt.mpr (Fin.castSucc_lt_last _))
+      | eq =>
+        exact extend Fin.castSuccOrderEmb (f (Fin.last n)).castSucc (parking_snoc_castSucc hf _)
+          (h.symm ▸ compare_eq_iff_eq.mpr rfl)
+      | gt =>
+        exact extend (Fin.succOrderEmb _) 0 (parking_snoc_succ_zero hf)
+          (h.symm ▸ compare_gt_iff_gt.mpr (Fin.succ_pos _))
 
 end MetaMathlibExt

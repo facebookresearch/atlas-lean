@@ -199,6 +199,16 @@ private theorem sum_affine_fib_rec (A : ℕ → ℤ) (c : ℤ)
   simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hrow] at h
   linear_combination h
 
+/-- If `A (m + 2) + c = (A (m + 1) + c) + (A m + c)` for all `m`, then for `1 ≤ n` the
+alternating binomial sum of `A` with step two equals `A (n + r) + c`. -/
+private theorem alt_sum_affine_fib_rec (A : ℕ → ℤ) (c : ℤ)
+    (hA : ∀ m, A (m + 2) + c = (A (m + 1) + c) + (A m + c)) (n r : ℕ) (hn : 1 ≤ n) :
+    ∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * (-1) ^ (n - i) * A (2 * i + r) =
+      A (n + r) + c := by
+  have h := alt_sum_fib_rec (fun m => A m + c) hA n r
+  simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, alt_choose_sum_zero n hn] at h
+  linear_combination h
+
 @[expose] public section
 
 /-- **Binomial convolution identities for generalized Leonardo numbers.** Let $k$ be an integer,
@@ -237,51 +247,10 @@ public theorem genLeonardo_binomial_alternating (k : ℤ) (n r : ℕ)
       = genLeonardo k (n + r) + k) ∧
     (∑ i ∈ Finset.range (n + 1),
         (Nat.choose n i : ℤ) * (-1) ^ (n - i) * genLeonardoCompanion k (2 * i + r)
-      = genLeonardoCompanion k (n + r) + 2 * k) := by
-  have hzero := alt_choose_sum_zero n hn
-  constructor
-  · have hmain : (∑ i ∈ Finset.range (n + 1),
-          (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i) * (genLeonardo k (2 * i + r) + k))
-        = genLeonardo k (n + r) + k :=
-      alt_sum_fib_rec (fun m => genLeonardo k m + k) (genLeonardo_add_rec k) n r
-    have hterm : ∀ i : ℕ, (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)
-          * genLeonardo k (2 * i + r)
-        = (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i) * (genLeonardo k (2 * i + r) + k)
-          - k * ((Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)) := by
-      intro i
-      ring
-    have hsplit : (∑ i ∈ Finset.range (n + 1),
-          (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i) * genLeonardo k (2 * i + r))
-        = (∑ i ∈ Finset.range (n + 1),
-            (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i) * (genLeonardo k (2 * i + r) + k))
-          - k * (∑ i ∈ Finset.range (n + 1),
-            (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)) := by
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl (fun i _ => hterm i)
-    rw [hsplit, hmain, hzero, mul_zero, sub_zero]
-  · have hmain : (∑ i ∈ Finset.range (n + 1),
-          (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)
-            * (genLeonardoCompanion k (2 * i + r) + 2 * k))
-        = genLeonardoCompanion k (n + r) + 2 * k :=
-      alt_sum_fib_rec (fun m => genLeonardoCompanion k m + 2 * k)
-        (genLeonardoCompanion_add_rec k) n r
-    have hterm : ∀ i : ℕ, (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)
-          * genLeonardoCompanion k (2 * i + r)
-        = (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)
-            * (genLeonardoCompanion k (2 * i + r) + 2 * k)
-          - (2 * k) * ((Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)) := by
-      intro i
-      ring
-    have hsplit : (∑ i ∈ Finset.range (n + 1),
-          (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i) * genLeonardoCompanion k (2 * i + r))
-        = (∑ i ∈ Finset.range (n + 1),
-            (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)
-              * (genLeonardoCompanion k (2 * i + r) + 2 * k))
-          - (2 * k) * (∑ i ∈ Finset.range (n + 1),
-            (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)) := by
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl (fun i _ => hterm i)
-    rw [hsplit, hmain, hzero, mul_zero, sub_zero]
+      = genLeonardoCompanion k (n + r) + 2 * k) :=
+  ⟨alt_sum_affine_fib_rec (genLeonardo k) k (genLeonardo_add_rec k) n r hn,
+    alt_sum_affine_fib_rec (genLeonardoCompanion k) (2 * k) (genLeonardoCompanion_add_rec k) n r
+      hn⟩
 
 end
 

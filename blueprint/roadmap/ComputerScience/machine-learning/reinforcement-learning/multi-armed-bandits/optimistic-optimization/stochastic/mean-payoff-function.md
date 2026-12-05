@@ -19,4 +19,4 @@ $$
 ## Depends on
 
 - [Noisy evaluations](noisy-evaluations.md)
-- [Lebesgue integral](../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
+- [Bochner integral](../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)

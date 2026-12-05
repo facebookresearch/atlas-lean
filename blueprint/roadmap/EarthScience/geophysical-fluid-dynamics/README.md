@@ -17,3 +17,5 @@ Rotating and stratified flows of the ocean and atmosphere: geostrophic and therm
 - [Sverdrup balance](sverdrup-balance/README.md)
 - [Thermal wind balance](thermal-wind-balance/README.md)
 - [Two-box ocean tracer budgets](two-box-ocean-tracer-budgets/README.md)
+
+For a field application, follow [Oceanography and marine biogeochemistry](../geochemistry-and-biogeochemical-cycles/oceanographic-sections/README.md) from a bottle record to a test of two-source mixing.

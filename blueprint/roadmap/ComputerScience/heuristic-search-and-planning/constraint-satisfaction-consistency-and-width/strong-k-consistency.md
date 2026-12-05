@@ -10,6 +10,10 @@ which every domain is nonempty and node consistency holds (every domain value sa
 constraints), arc consistency coincides with strong $2$-consistency; without the node-consistency and nonempty-domain conditions they differ (an isolated
 variable with empty domain is vacuously arc consistent but not $1$-consistent).
 
+## Remarks
+
+For binary constraint networks, [strong k-consistency of a binary CSP](strongly-kconsistent.md) states the notion with domains given explicitly.
+
 ## Expansion
 
 This node states a precise definition. A good expansion adds a page for the pending prerequisite below and links it under the dependency sections.
