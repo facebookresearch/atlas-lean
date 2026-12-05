@@ -1,0 +1,16 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/ModelCategory/OriginalAttachmentCofanPointTransport.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/OriginalAttachmentCellChart.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/OriginalAttachmentCellEqualityReadback.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularOriginalClosedPrefixCellChart.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/OriginalAttachmentCellSquareTransport.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CellularNestedPrependedPrefixAttachmentSquares.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/NestedPrependedPrefixAttachmentSquaresClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/20699",
+  "source_credit": "Uses the original cellular attachment records and completed stage charts.",
+  "validation": "Focused Lean 4.36 producers, semantic importer, and seven standard-only declaration readbacks."
+}
