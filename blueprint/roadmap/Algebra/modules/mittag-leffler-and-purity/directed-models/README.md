@@ -8,3 +8,4 @@ Concrete colimits, their exactness and tensor comparison, and finite-presentatio
 - [Exact directed colimits of module sequences](exact-directed-colimits-of-module-sequences.md)
 - [Tensoring a directed module colimit](tensoring-a-directed-module-colimit.md)
 - [Every module as a directed limit of finite presentations](every-module-as-a-directed-limit-of-finite-presentations.md)
+- [Finitely presented maps through a directed stage](finitely-presented-maps-through-a-directed-stage.md)
