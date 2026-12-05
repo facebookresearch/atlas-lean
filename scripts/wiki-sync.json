@@ -30429,7 +30429,7 @@
 "Cslib.Complexity.Classes.QuantumGates.singleQubitGate": "86bf812a54b176c1",
 "Cslib.Complexity.Classes.QuantumGates.singleQubitGate_mem_unitaryGroup": "2e55f44510c022ff",
 "Cslib.Complexity.Classes.QuantumGates.star_mul_self_matrixOfEntries_swapConjEntries": "9a2978b17b4edc12",
-"Cslib.Complexity.Classes.QuantumGates.stateCircuitDepth": "2268830b9fe9e617",
+"Cslib.Complexity.Classes.QuantumGates.stateCircuitDepth": "45895bdcac04b45f",
 "Cslib.Complexity.Classes.QuantumGates.swapConjEntries": "25cd799f621cf63a",
 "Cslib.Complexity.Classes.QuantumGates.swapConjEntries_entriesOf": "e09ef2f8a68a122f",
 "Cslib.Complexity.Classes.QuantumGates.swapEntries": "6c8127feba040ce6",
