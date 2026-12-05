@@ -119,6 +119,14 @@ public theorem tribonacciCanonizationRun_example :
 
 namespace tribonacciCanonizationRun_append_zeros
 
+/-- If the digits $a, b, c$ are not all positive and leftmost carrying is undefined on the word
+$abcr$, then it is also undefined on $dabcr$. -/
+private theorem carry_cons_none (d a b c : ℕ) (r : List ℕ) (h : ¬ (0 < a ∧ 0 < b ∧ 0 < c))
+    (hnone : tribonacciLeftmostCarry (a :: b :: c :: r) = none) :
+    tribonacciLeftmostCarry (d :: a :: b :: c :: r) = none := by
+  rw [tribonacciLeftmostCarry]
+  simp [h, hnone]
+
 private theorem carry_all_zero (w : List ℕ) (hw : ∀ a ∈ w, a = 0) :
     tribonacciLeftmostCarry w = none := by
   induction w with
@@ -129,9 +137,8 @@ private theorem carry_all_zero (w : List ℕ) (hw : ∀ a ∈ w, a = 0) :
     · rfl
     · rfl
     · have ha : a = 0 := hw _ (by simp)
-      have htail := ih (fun x hx => hw x (List.mem_cons_of_mem d hx))
-      rw [tribonacciLeftmostCarry]
-      simp [ha, show tribonacciLeftmostCarry (0 :: b :: c :: t) = none from ha ▸ htail]
+      exact carry_cons_none d a b c t (by simp [ha])
+        (ih (fun x hx => hw x (List.mem_cons_of_mem d hx)))
 
 private theorem carry_append (w : List ℕ) (k : ℕ) :
     tribonacciLeftmostCarry (w ++ List.replicate k 0) =
@@ -148,27 +155,18 @@ private theorem carry_append (w : List ℕ) (k : ℕ) :
       · rfl
       · rfl
       · rfl
-      · change tribonacciLeftmostCarry (d :: 0 :: 0 :: 0 :: List.replicate k 0) = none
-        change tribonacciLeftmostCarry (0 :: 0 :: 0 :: List.replicate k 0) = none at ih
-        rw [tribonacciLeftmostCarry]
-        simp only [Nat.lt_irrefl, false_and, ite_false, ih, Option.map_none]
+      · exact carry_cons_none d 0 0 0 (List.replicate k 0) (by simp) ih
     · rcases k with _ | ⟨_ | k⟩
       all_goals simp only [List.cons_append, List.nil_append, List.replicate_succ,
         List.replicate_zero] at ih ⊢
       · rfl
       · rfl
-      · change tribonacciLeftmostCarry (d :: a :: 0 :: 0 :: List.replicate k 0) = none
-        change tribonacciLeftmostCarry (a :: 0 :: 0 :: List.replicate k 0) = none at ih
-        rw [tribonacciLeftmostCarry]
-        simp only [Nat.lt_irrefl, and_false, ite_false, ih, Option.map_none]
+      · exact carry_cons_none d a 0 0 (List.replicate k 0) (by simp) ih
     · cases k with
       | zero => rfl
       | succ k =>
         simp only [List.cons_append, List.nil_append, List.replicate_succ] at ih ⊢
-        change tribonacciLeftmostCarry (d :: a :: b :: 0 :: List.replicate k 0) = none
-        change tribonacciLeftmostCarry (a :: b :: 0 :: List.replicate k 0) = none at ih
-        rw [tribonacciLeftmostCarry]
-        simp only [Nat.lt_irrefl, and_false, ite_false, ih, Option.map_none]
+        exact carry_cons_none d a b 0 (List.replicate k 0) (by simp) ih
     · simp only [List.cons_append] at ih ⊢
       rw [tribonacciLeftmostCarry, tribonacciLeftmostCarry]
       split
@@ -205,31 +203,15 @@ private theorem step_append (w v : List ℕ) (k : ℕ)
       split at h
       · rename_i hz
         rw [ite_eq_left hz, List.getD_append s t 0 p hp', List.getD_append s t 0 (p + 3) hp]
-        let u := s.set (p - 1) 1
-        let z := u.set p (s.getD p 0 - 2)
-        have hu : p < u.length := by simpa only [u, List.length_set] using hp'
-        have hz' : p + 3 < z.length := by simpa only [z, u, List.length_set] using hp
-        rw [List.set_append_left (s := s) (t := t) (p - 1) 1 hp₁,
-          List.set_append_left (s := u) (t := t) p (s.getD p 0 - 2) hu,
-          List.set_append_left (s := z) (t := t) (p + 3) (s.getD (p + 3) 0 + 1) hz',
-          Option.some.inj h]
+        rw [List.set_append_left (s := s) (t := t) (p - 1) 1 hp₁]
+        simp only [List.set_append_left, List.length_set, hp', hp]
+        rw [Option.some.inj h]
       · rename_i hz
         rw [ite_eq_right hz, List.getD_append s t 0 p hp', List.getD_append s t 0 (p + 2) hpadd,
           List.getD_append s t 0 (p + 3) hp]
-        let u := s.set (p - 2) 1
-        let y := u.set (p - 1) 0
-        let z := y.set p (s.getD p 0 - 2)
-        let a := z.set (p + 2) (s.getD (p + 2) 0 + 1)
-        have hu : p - 1 < u.length := by simpa only [u, List.length_set] using hp₁
-        have hy : p < y.length := by simpa only [y, u, List.length_set] using hp'
-        have hz' : p + 2 < z.length := by simpa only [z, y, u, List.length_set] using hpadd
-        have ha : p + 3 < a.length := by simpa only [a, z, y, u, List.length_set] using hp
-        rw [List.set_append_left (s := s) (t := t) (p - 2) 1 hp₂,
-          List.set_append_left (s := u) (t := t) (p - 1) 0 hu,
-          List.set_append_left (s := y) (t := t) p (s.getD p 0 - 2) hy,
-          List.set_append_left (s := z) (t := t) (p + 2) (s.getD (p + 2) 0 + 1) hz',
-          List.set_append_left (s := a) (t := t) (p + 3) (s.getD (p + 3) 0 + 1) ha,
-          Option.some.inj h]
+        rw [List.set_append_left (s := s) (t := t) (p - 2) 1 hp₂]
+        simp only [List.set_append_left, List.length_set, hp₁, hp', hpadd, hp]
+        rw [Option.some.inj h]
     · simp [hp] at h
 
 private theorem canonical_append_iff (w : List ℕ) (k : ℕ) :

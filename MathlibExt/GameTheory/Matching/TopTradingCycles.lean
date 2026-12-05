@@ -161,46 +161,37 @@ private theorem exists_best {A H : Type*} [Finite A] [Nonempty A] (M : HousingMa
   obtain ⟨j, hj, hbest⟩ := key R.toFinset hne
   exact ⟨j, Set.mem_toFinset.mp hj, fun k hk hkj => hbest k (Set.mem_toFinset.mpr hk) hkj⟩
 
+/-- If some agent `j ∈ R` has a house that agent `i` strictly prefers to the house of every
+other agent of `R`, then the top owner of `i` in `R` lies in `R`, and `i` strictly prefers its
+house to the house of every other agent of `R`. -/
+private theorem topOwner_spec (i : A) {R : Set A}
+    (hex : ∃ j ∈ R, ∀ k ∈ R, k ≠ j → (M.pref i).lt (M.endowment j) (M.endowment k)) :
+    M.topOwner R i ∈ R ∧ ∀ k ∈ R, k ≠ M.topOwner R i →
+      (M.pref i).lt (M.endowment (M.topOwner R i)) (M.endowment k) := by
+  unfold topOwner
+  rw [dite_eq_left hex]
+  exact Classical.choose_spec hex
+
 /-- If `R` is nonempty, every agent points to an agent of `R`. -/
-theorem topOwner_mem {R : Set A} (hR : R.Nonempty) (i : A) : M.topOwner R i ∈ R := by
-  have hex : ∃ j ∈ R, ∀ k ∈ R, k ≠ j → (M.pref i).lt (M.endowment j) (M.endowment k) :=
-    M.exists_best i hR
-  have hchoose : M.topOwner R i = Classical.choose hex := by
-    unfold topOwner
-    rw [dite_eq_left hex]
-  rw [hchoose]
-  obtain ⟨hmem, -⟩ := Classical.choose_spec hex
-  exact hmem
+theorem topOwner_mem {R : Set A} (hR : R.Nonempty) (i : A) : M.topOwner R i ∈ R :=
+  (M.topOwner_spec i (M.exists_best i hR)).1
 
 /-- Agent `i` strictly prefers the house of its top owner in `R` to the house of every other
 agent of `R`. -/
 theorem topOwner_best {R : Set A} (i : A) {j : A} (hj : j ∈ R) (hne : j ≠ M.topOwner R i) :
-    (M.pref i).lt (M.endowment (M.topOwner R i)) (M.endowment j) := by
-  have hex : ∃ j ∈ R, ∀ k ∈ R, k ≠ j → (M.pref i).lt (M.endowment j) (M.endowment k) :=
-    M.exists_best i ⟨j, hj⟩
-  have hchoose : M.topOwner R i = Classical.choose hex := by
-    unfold topOwner
-    rw [dite_eq_left hex]
-  rw [hchoose]
-  obtain ⟨-, hbest⟩ := Classical.choose_spec hex
-  exact hbest j hj (fun heq => hne (heq.trans hchoose.symm))
+    (M.pref i).lt (M.endowment (M.topOwner R i)) (M.endowment j) :=
+  (M.topOwner_spec i (M.exists_best i ⟨j, hj⟩)).2 j hj hne
 
 /-- If `j ∈ R` and agent `i` prefers the house of `j` to the house of every other agent of
 `R`, then `i` points to `j`. -/
 theorem topOwner_eq {R : Set A} (i : A) {j : A} (hj : j ∈ R)
     (h : ∀ k ∈ R, k ≠ j → (M.pref i).lt (M.endowment j) (M.endowment k)) :
     M.topOwner R i = j := by
-  have hex : ∃ j ∈ R, ∀ k ∈ R, k ≠ j → (M.pref i).lt (M.endowment j) (M.endowment k) :=
-    ⟨j, hj, h⟩
-  have hchoose : M.topOwner R i = Classical.choose hex := by
-    unfold topOwner
-    rw [dite_eq_left hex]
-  rw [hchoose]
+  obtain ⟨hmem, hbest⟩ := M.topOwner_spec i ⟨j, hj, h⟩
   by_contra hne
-  obtain ⟨hmem, hbest⟩ := Classical.choose_spec hex
-  have h1 : (M.pref i).lt (M.endowment (Classical.choose hex)) (M.endowment j) :=
+  have h1 : (M.pref i).lt (M.endowment (M.topOwner R i)) (M.endowment j) :=
     hbest j hj (fun heq => hne heq.symm)
-  have h2 : (M.pref i).lt (M.endowment j) (M.endowment (Classical.choose hex)) :=
+  have h2 : (M.pref i).lt (M.endowment j) (M.endowment (M.topOwner R i)) :=
     h _ hmem hne
   exact (M.pref i).irrefl _ ((M.pref i).trans h1 h2)
 
@@ -421,12 +412,15 @@ theorem ttcRound_lt_ttcRounds (i : A) : M.ttcRound i < M.ttcRounds := by
   rw [M.ttcRemaining_ttcRounds] at hsub
   exact (Set.mem_empty_iff_false i).mp (hsub hiR)
 
+/-- The agent whose house agent `i` receives is on a top trading cycle in the round of `i`. -/
+private theorem ttcTrade_mem_topCycleAgents (i : A) :
+    M.ttcTrade i ∈ M.topCycleAgents (M.ttcRemaining (M.ttcRound i)) :=
+  (M.bijOn_topOwner_topCycleAgents (M.ttcRemaining (M.ttcRound i))).mapsTo
+    (M.mem_topCycleAgents_ttcRound i)
+
 /-- An agent and the agent whose house it receives leave in the same round. -/
-theorem ttcRound_ttcTrade (i : A) : M.ttcRound (M.ttcTrade i) = M.ttcRound i := by
-  have hi := M.mem_topCycleAgents_ttcRound i
-  have hmaps := (M.bijOn_topOwner_topCycleAgents (M.ttcRemaining (M.ttcRound i))).mapsTo
-  have hmem : M.ttcTrade i ∈ M.topCycleAgents (M.ttcRemaining (M.ttcRound i)) := hmaps hi
-  exact M.ttcRound_of_mem_topCycleAgents hmem
+theorem ttcRound_ttcTrade (i : A) : M.ttcRound (M.ttcTrade i) = M.ttcRound i :=
+  M.ttcRound_of_mem_topCycleAgents (M.ttcTrade_mem_topCycleAgents i)
 
 /-- Every agent receives its favorite house among the houses of the agents present in its
 round: for every other agent `j` present in the round, `i` strictly prefers the house it
@@ -438,10 +432,7 @@ theorem ttcAssign_best (i : A) {j : A} (hj : j ∈ M.ttcRemaining (M.ttcRound i)
       M.ttcTrade i ∈ M.ttcRemaining (M.ttcRound i) := by
   refine ⟨M.topOwner_best i hj
     (show j ≠ M.topOwner (M.ttcRemaining (M.ttcRound i)) i from hne), ?_⟩
-  have hi := M.mem_topCycleAgents_ttcRound i
-  have hmaps := (M.bijOn_topOwner_topCycleAgents (M.ttcRemaining (M.ttcRound i))).mapsTo
-  have hmem : M.ttcTrade i ∈ M.topCycleAgents (M.ttcRemaining (M.ttcRound i)) := hmaps hi
-  exact (M.mem_topCycleAgents_iff.mp hmem).1
+  exact (M.mem_topCycleAgents_iff.mp (M.ttcTrade_mem_topCycleAgents i)).1
 
 /-- **The trades form a permutation of the agents.** -/
 theorem ttcTrade_bijective : Bijective M.ttcTrade := by

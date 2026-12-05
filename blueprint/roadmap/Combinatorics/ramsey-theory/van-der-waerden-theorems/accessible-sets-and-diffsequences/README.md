@@ -2,6 +2,7 @@
 
 - [Monochromatic sequences of positive integers](is-monochromatic.md)
 - [Equal colors in a monochromatic sequence](color-eq.md)
+- [A common color makes a sequence monochromatic](of-color-eq.md)
 - [Arithmetic progressions with gap in $D$](is-dap.md)
 - [Characterization of arithmetic progressions with gap in $D$](is-dap-iff.md)
 - [$r$-large sets](is-rlarge.md)
