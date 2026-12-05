@@ -1,6 +1,6 @@
 # Chen–Stein Poisson approximation
 
-The Chen–Stein method in the form of Arratia, Goldstein and Gordon: for a sum of dependent Bernoulli indicators with chosen neighbourhoods of dependence, the total-variation distance to the Poisson law of the same mean, and of the indicator process to independent Poisson variables, is bounded by the quantities b₁, b₂ and b₃, through bounds on the solution of the Stein equation.
+Arratia, Goldstein and Gordon's Chen–Stein method approximates a count of dependent Bernoulli occurrences by a Poisson law of the same mean, and the whole indicator process by independent Poisson coordinates. The scalar and zero-event bounds use `b₃'`, which conditions on the outside count, while the process bound uses `b₃`, which conditions on the entire outside configuration. The tower property and conditional Jensen give `b₃' ≤ b₃`, with strict inequality possible. The scalar bound in the source's norm (twice total variation) is at most `2(b₁ + b₂ + b₃')`; the zero-event bound also gives the coarser factor `min(1, 1/λ)` in place of `(1 − exp(−λ))/λ`. The process bound has the coefficient `2(2b₁ + 2b₂ + b₃)` in that norm; its finite-dimensional form compares block counts. Independent Bernoulli trials also give the usual binomial-to-Poisson limit. The original results are in Two moments suffice for Poisson approximations: the Chen–Stein method, Ann. Probab. 17 (1989), 9–25 ([DOI](https://doi.org/10.1214/aop/1176991491)).
 
 - [Poisson probability](poisson-prob.md)
 - [Poisson expectation](poisson-mean.md)
@@ -23,3 +23,6 @@ The Chen–Stein method in the form of Arratia, Goldstein and Gordon: for a sum 
 - [Probability of no occurrence](abs-prob-w-eq-zero-sub-exp-le.md)
 - [Finite-dimensional process bound](tv-dist-block-sums-le.md)
 - [Poisson process approximation](tv-dist-process-le.md)
+- [Approximation by an independent Bernoulli process](independent-bernoulli-process-approximation.md)
+- [Poisson approximation for local sequence matches](poisson-approximation-for-local-sequence-matches.md)
+- [Poisson approximation for uniform k-way coincidences](poisson-approximation-for-uniform-k-way-coincidences.md)
