@@ -11,6 +11,7 @@ module
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
+import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
 import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductCongruence
 import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 import Mathlib.RingTheory.PowerSeries.Expand
@@ -28,6 +29,23 @@ At $\ell=4$ the quotient is the generating function of cubic partitions with odd
 and no part divisible by four, multiplied by $f_{16}/f_8=\prod_{m\ge1}(1+q^{8m})$, where
 $f_k=\prod_{m\ge1}(1-q^{km})$. For example, $a_4(9)=130$, while $128$ cubic partitions of $9$
 with odd parts overlined have no part divisible by four.
+
+At $\ell=9$, the coefficient $a_9(4n+3)$ is divisible by eight for every $n\ge0$.
+The signed square theta product reduces the Euler quotient to a quotient whose factors
+split by degree modulo four. The odd-degree pieces contribute only in residue one and
+are even, so any contribution to residue three vanishes modulo eight.
+
+## References
+
+* Pujashree Buragohain and Nipen Saikia, *Some New Congruences for ℓ-Regular Cubic
+  Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, pp. 1–21,
+  Section 1, Eq. (2), Theorem 8, and Corollary 4, Eq. (118) (p. 19).
+  <https://math.colgate.edu/~integers/y101/y101.pdf#page=19>
+* George E. Andrews, *Two theorems of Gauss and allied identities proved arithmetically*,
+  Pacific Journal of Mathematics 41 (1972), pp. 563–578, Eq. (1.4) (p. 563).
+  <https://msp.org/pjm/1972/41-3/pjm-v41-n3-p01-p.pdf>
+  The proof uses this formula of Gauss via `phiFiveCoreAnalog_five_pow_mul.theta_euler_product`
+  in `MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence`.
 -/
 
 open PowerSeries
@@ -101,24 +119,9 @@ public theorem regularCubicOverlinedCount_zero {l : ℕ} (hl : 1 ≤ l) :
 
 namespace regularCubicOverlinedCount_four_prime_mod_four
 
-open scoped PowerSeries.WithPiTopology
-
-private lemma product_expand (k : ℕ) (hk : k ≠ 0) :
-    𝔣 k = expand k hk (pentagonalSeries ℤ) := by
-  have cont : Continuous (expand k hk : ℤ⟦X⟧ → ℤ⟦X⟧) := by
-    rw [continuous_iff_continuousAt]
-    intro F
-    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-    intro n
-    by_cases hd : k ∣ n
-    · simpa [coeff_expand, hd] using (WithPiTopology.continuous_coeff ℤ (n / k)).tendsto F
-    · simp [coeff_expand, hd]
-  have prod := (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk) cont
-  simpa [qEulerProduct, Function.comp_def, pow_mul] using prod.tprod_eq
-
 private lemma twist_even (k : ℕ) (hk : k ≠ 0) :
     rescale (-1 : ℤ) (𝔣 (2 * k)) = 𝔣 (2 * k) := by
-  rw [product_expand _ (by positivity)]
+  rw [qEulerProduct_eq_expand _ (by positivity)]
   ext n
   rw [coeff_rescale, coeff_expand]
   split_ifs with h
@@ -233,8 +236,9 @@ private lemma base_coeff (n : ℕ) :
     apply mul_left_cancel₀ (pow_ne_zero 88 hnz)
     linear_combination hh
   have hex : expand 4 (by decide) (𝔣 1 * 𝔣 8) = 𝔣 4 * 𝔣 32 := by
-    rw [map_mul, qEulerProduct_one, product_expand 4 (by decide), product_expand 8 (by decide),
-      product_expand 32 (by decide), expand_mul 4 (by decide) 8 (by decide)]
+    rw [map_mul, qEulerProduct_one, qEulerProduct_eq_expand 4 (by decide),
+      qEulerProduct_eq_expand 8 (by decide), qEulerProduct_eq_expand 32 (by decide),
+      expand_mul 4 (by decide) 8 (by decide)]
   have hcoeff := congrArg (coeff (4 * n + 1)) rH
   simp only [reduce, coeff_map, Int.coe_castRingHom, ZMod.intCast_eq_intCast_iff,
     ← hex, X_mul, coeff_succ_mul_X, coeff_expand_mul] at hcoeff
@@ -301,7 +305,7 @@ private lemma square_coeff (j : ℕ) :
 private lemma norm_coeff (n : ℕ) :
     coeff (24 * n + 9) (theta * theta₈) = ((coeff n (𝔣 1 * 𝔣 8) : ℤ) : ZMod 2) := by
   have hs : theta * theta₈ = expand 24 (by decide) (reduce (𝔣 1 * 𝔣 8)) * X ^ 9 := by
-    rw [theta₈, theta, map_mul, expand_X, map_mul, map_mul, product_expand 8 (by decide),
+    rw [theta₈, theta, map_mul, expand_X, map_mul, map_mul, qEulerProduct_eq_expand 8 (by decide),
       map_expand, ← qEulerProduct_one]
     have hc (f : (ZMod 2)⟦X⟧) :
         expand 8 (by decide) (expand 24 (by decide) f) =
@@ -516,6 +520,191 @@ public theorem regularCubicOverlinedCount_four_prime_mod_four (p : ℕ) [Fact p.
           (3 * p ^ (2 * δ + 2) - 1) / 2) ≡ 0 [ZMOD 4] := by
   exact ⟨regularCubicOverlinedCount_four_prime_mod_four.prime_progression p hp hleg δ,
     regularCubicOverlinedCount_four_prime_mod_four.vanishing_progression p hp hleg δ⟩
+
+private theorem signed_theta_euler_quotient (S : ℤ⟦X⟧) (hS : S * 𝔣 2 = 𝔣 1 ^ 2) :
+    S * 𝔣 4 * mk (regularCubicOverlinedCount 9) = expand 9 (by decide) S * 𝔣 36 := by
+  have hS9 : expand 9 (by decide) S * 𝔣 18 = 𝔣 9 ^ 2 := by
+    simpa only [map_mul, map_pow, expand_qEulerProduct 9 2 (by decide) (by decide),
+      expand_qEulerProduct 9 1 (by decide) (by decide)] using
+      congrArg (expand 9 (by decide)) hS
+  have hunit : IsUnit (𝔣 2 * 𝔣 18) := by
+    rw [PowerSeries.isUnit_iff_constantCoeff]
+    simp [constantCoeff_qEulerProduct (by decide : 1 ≤ 2),
+      constantCoeff_qEulerProduct (by decide : 1 ≤ 18)]
+  apply mul_left_cancel₀ hunit.ne_zero
+  calc
+    _ = (S * 𝔣 2) * 𝔣 4 * 𝔣 18 * mk (regularCubicOverlinedCount 9) := by ring
+    _ = 𝔣 2 * 𝔣 9 ^ 2 * 𝔣 36 := by
+      rw [hS]
+      exact regularCubicOverlinedCount_generatingFunction (l := 9) (by decide)
+    _ = _ := by rw [← hS9]; ring
+
+private theorem signed_theta_reduce_two (S : ℤ⟦X⟧) (hS : S * 𝔣 2 = 𝔣 1 ^ 2) :
+    PowerSeries.map (Int.castRingHom (ZMod 2)) S = 1 := by
+  let red := PowerSeries.map (Int.castRingHom (ZMod 2))
+  have h2 : red (𝔣 2) = red (𝔣 1) ^ 2 :=
+    regularCubicOverlinedCount_four_prime_mod_four.reduce_double 1 (by decide)
+  have hne : red (𝔣 2) ≠ 0 := by
+    intro h
+    have h0 := congrArg (coeff 0) h
+    simp only [red, coeff_map, coeff_zero_eq_constantCoeff_apply,
+      constantCoeff_qEulerProduct (by decide : 1 ≤ 2), map_one, map_zero, one_ne_zero] at h0
+  apply mul_right_cancel₀ hne
+  have h := congrArg red hS
+  simpa only [map_mul, map_pow, ← h2, one_mul] using h
+
+private abbrev reduceEight := PowerSeries.map (Int.castRingHom (ZMod 8))
+
+-- Say that a series vanishes off one residue class of exponents.
+private def supportedModFour (r : ℕ) (F : (ZMod 8)⟦X⟧) : Prop :=
+  ∀ n, n % 4 ≠ r → coeff n F = 0
+
+private theorem supportedModFour.mul {r s : ℕ} {F G : (ZMod 8)⟦X⟧}
+    (hF : supportedModFour r F) (hG : supportedModFour s G) :
+    supportedModFour ((r + s) % 4) (F * G) := by
+  intro n hn
+  rw [coeff_mul]
+  apply Finset.sum_eq_zero
+  rintro ⟨i, j⟩ hij
+  by_cases hi : i % 4 = r
+  · by_cases hj : j % 4 = s
+    · exact (hn (by rw [← Finset.mem_antidiagonal.mp hij, Nat.add_mod, hi, hj])).elim
+    · rw [hG j hj, mul_zero]
+  · rw [hF i hi, zero_mul]
+
+private theorem supportedModFour_expand_four (F : (ZMod 8)⟦X⟧) :
+    supportedModFour 0 (expand 4 (by decide) F) :=
+  fun _ hn => coeff_expand_of_not_dvd _ _ _ (fun hd => hn (Nat.mod_eq_zero_of_dvd hd))
+
+private theorem supportedModFour_expand_nine {r : ℕ} {F : (ZMod 8)⟦X⟧}
+    (hF : supportedModFour r F) : supportedModFour r (expand 9 (by decide) F) := by
+  intro n hn
+  by_cases hd : 9 ∣ n
+  · obtain ⟨j, rfl⟩ := hd
+    rw [coeff_expand_mul]
+    exact hF j (fun h => hn (by simpa [Nat.mul_mod] using h))
+  · exact coeff_expand_of_not_dvd _ _ _ hd
+
+-- In characteristic eight the terms involving three odd pieces are zero.
+private theorem coeff_three_mod_four_eq_zero {A N D E B : (ZMod 8)⟦X⟧}
+    (hE : constantCoeff E = 1) (hD : constantCoeff D = 1) (hB : supportedModFour 1 B)
+    (h : (expand 4 (by decide) E + 2 * B) * expand 4 (by decide) D * A =
+      expand 9 (by decide) (expand 4 (by decide) E + 2 * B) * expand 4 (by decide) N)
+    (n : ℕ) (hn : n % 4 = 3) : coeff n A = 0 := by
+  let V := expand 4 (by decide) E
+  let W := 2 * B
+  let P := V ^ 2 - V * W + W ^ 2
+  let I := invOfUnit (E ^ 3 * D) (1 : (ZMod 8)ˣ)
+  let K := expand 4 (by decide) (I * N)
+  have h2 : (2 : (ZMod 8)⟦X⟧) ^ 3 = 0 := by
+    simpa only [map_pow, map_ofNat, map_zero] using
+      congrArg (C (R := ZMod 8)) (show (2 : ZMod 8) ^ 3 = 0 by decide)
+  have hW : W ^ 3 = 0 := by simp [W, mul_pow, h2]
+  have hgeom : P * (V + W) = V ^ 3 := by
+    calc
+      _ = V ^ 3 + W ^ 3 := by dsimp only [P]; ring
+      _ = _ := by rw [hW, add_zero]
+  have hcancel : expand 4 (by decide) I * (V ^ 3 * expand 4 (by decide) D) = 1 := by
+    rw [show V ^ 3 * expand 4 (by decide) D = expand 4 (by decide) (E ^ 3 * D) by simp [V],
+      ← map_mul, show I * (E ^ 3 * D) = 1 from
+        invOfUnit_mul _ _ (by simp [hD, hE]), map_one]
+  have hA : A = K * ((expand 9 (by decide) V + expand 9 (by decide) W) * P) := by
+    calc
+      _ = expand 4 (by decide) I * (P * ((V + W) * expand 4 (by decide) D * A)) := by
+        rw [← mul_assoc P, ← mul_assoc P, hgeom, ← mul_assoc, hcancel, one_mul]
+      _ = _ := by
+        rw [h, map_add, show K = expand 4 (by decide) I * expand 4 (by decide) N by simp [K]]
+        ring
+  have htriple : expand 9 (by decide) W * W ^ 2 = 0 := by
+    calc
+      _ = (2 : (ZMod 8)⟦X⟧) ^ 3 * (expand 9 (by decide) B * B ^ 2) := by
+        simp only [W, map_mul, map_ofNat]
+        ring
+      _ = _ := by rw [h2, zero_mul]
+  have hpoly : A = K * (expand 9 (by decide) V * (V * V)) -
+      K * (expand 9 (by decide) V * (V * W)) + K * (expand 9 (by decide) V * (W * W)) +
+      K * (expand 9 (by decide) W * (V * V)) - K * (expand 9 (by decide) W * (V * W)) := by
+    rw [hA]
+    dsimp only [P] at *
+    linear_combination K * htriple
+  have hv : supportedModFour 0 V := supportedModFour_expand_four _
+  have hw : supportedModFour 1 W := by
+    intro j hj
+    simp only [W, coeff_ofNat_mul, hB j hj, mul_zero]
+  have hv9 := supportedModFour_expand_nine hv
+  have hw9 := supportedModFour_expand_nine hw
+  have hk : supportedModFour 0 K := supportedModFour_expand_four _
+  have hz {r : ℕ} {F : (ZMod 8)⟦X⟧} (hf : supportedModFour r F) (hr : r ≠ 3) :
+      coeff n F = 0 := hf n (hn ▸ Ne.symm hr)
+  rw [hpoly]
+  simp only [map_add, map_sub,
+    hz (hk.mul (hv9.mul (hv.mul hv))) (by decide),
+    hz (hk.mul (hv9.mul (hv.mul hw))) (by decide),
+    hz (hk.mul (hv9.mul (hw.mul hw))) (by decide),
+    hz (hk.mul (hw9.mul (hv.mul hv))) (by decide),
+    hz (hk.mul (hw9.mul (hv.mul hw))) (by decide),
+    sub_zero, zero_add]
+
+/-- **Congruence modulo 8 for 9-regular cubic partitions with odd parts overlined.** For every
+$n \ge 0$, the number $a_9(4n + 3)$ of $9$-regular cubic partitions of $4n + 3$ with odd parts
+overlined is divisible by $8$.
+
+Source: Pujashree Buragohain and Nipen Saikia, *Some New Congruences for l-Regular Cubic
+Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, Corollary 4,
+eq. (118) (`integers-2024-A101-cor-4`). -/
+public theorem regularCubicOverlinedCount_nine_four_mul_add_three (n : ℕ) :
+    (8 : ℤ) ∣ regularCubicOverlinedCount 9 (4 * n + 3) := by
+  let T : ℤ⟦X⟧ := mk fun m => (Nat.card {x : ℤ // x.natAbs ^ 2 = m} : ℤ)
+  let S := rescale (-1 : ℤ) T
+  have hS : S * 𝔣 2 = 𝔣 1 ^ 2 := by
+    rw [qEulerProduct_one, qEulerProduct_eq_expand 2 two_ne_zero]
+    exact phiFiveCoreAnalog_five_pow_mul.theta_euler_product T (fun m => coeff_mk m _)
+  have hS0 : constantCoeff S = 1 := by
+    have h := congrArg constantCoeff hS
+    simpa only [map_pow, map_mul, constantCoeff_qEulerProduct (by decide : 1 ≤ 2),
+      constantCoeff_qEulerProduct (by decide : 1 ≤ 1), mul_one, one_pow] using h
+  have hS2 := signed_theta_reduce_two S hS
+  let E : (ZMod 8)⟦X⟧ := mk fun j => ((coeff (4 * j) S : ℤ) : ZMod 8)
+  let B : (ZMod 8)⟦X⟧ := mk fun j => if j % 4 = 1 then ((coeff j S / 2 : ℤ) : ZMod 8) else 0
+  have hB : supportedModFour 1 B := fun j hj => by simp [B, hj]
+  have hsplit : reduceEight S = expand 4 (by decide) E + 2 * B := by
+    ext j
+    simp only [reduceEight, coeff_map, Int.coe_castRingHom, map_add, coeff_ofNat_mul]
+    by_cases hd : 4 ∣ j
+    · obtain ⟨i, rfl⟩ := hd
+      simp [E, B]
+    · rw [coeff_expand_of_not_dvd _ _ _ hd, zero_add]
+      by_cases hj : j % 4 = 1
+      · have hc := congrArg (coeff j) hS2
+        simp only [coeff_map, Int.coe_castRingHom, coeff_one,
+          ite_eq_right (show j ≠ 0 by omega)] at hc
+        obtain ⟨c, hc⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd (coeff j S) 2).mp hc
+        simp only [B, coeff_mk, ite_eq_left hj]
+        have he : coeff j S / 2 = c := by omega
+        rw [he, hc, Int.cast_mul]
+        norm_num
+      · have hz : IsEmpty {x : ℤ // x.natAbs ^ 2 = j} := ⟨fun ⟨x, hx⟩ => by
+          rw [← hx, Nat.pow_mod] at hj
+          have ho := Nat.mod_lt x.natAbs (by decide : 0 < 4)
+          have hn : j % 4 ≠ 0 := fun h => hd (Nat.dvd_of_mod_eq_zero h)
+          rw [← hx, Nat.pow_mod] at hn
+          interval_cases (x.natAbs % 4) <;> norm_num at *⟩
+        simp [B, hj, S, T, coeff_rescale]
+  have he : constantCoeff E = 1 := by
+    rw [← coeff_zero_eq_constantCoeff_apply]
+    simp only [E, coeff_mk, mul_zero, coeff_zero_eq_constantCoeff_apply, hS0, Int.cast_one]
+  have hd : constantCoeff (reduceEight (𝔣 1)) = 1 := by
+    rw [← coeff_zero_eq_constantCoeff_apply, coeff_map, coeff_zero_eq_constantCoeff_apply,
+      constantCoeff_qEulerProduct (by decide : 1 ≤ 1), map_one]
+  have hf4 : reduceEight (𝔣 4) = expand 4 (by decide) (reduceEight (𝔣 1)) := by
+    rw [← map_expand, expand_qEulerProduct 4 1 (by decide) (by decide), mul_one]
+  have hf36 : reduceEight (𝔣 36) = expand 4 (by decide) (reduceEight (𝔣 9)) := by
+    rw [← map_expand, expand_qEulerProduct 4 9 (by decide) (by decide)]
+  have h := congrArg reduceEight (signed_theta_euler_quotient S hS)
+  simp only [map_mul, map_expand, hf4, hf36, hsplit] at h
+  have hv := coeff_three_mod_four_eq_zero he hd hB h (4 * n + 3) (by omega)
+  exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ 8).mp (by
+    simpa only [reduceEight, coeff_map, Int.coe_castRingHom, coeff_mk] using hv)
 
 end
 

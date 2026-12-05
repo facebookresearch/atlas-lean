@@ -426,26 +426,6 @@ public theorem_wanted zeckAdicVariation_count_le (μ : Measure (ℕ → Bool))
         ((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length = d}.card : ℕ) : ℝ) /
           N ≤ r * Real.goldenRatio ^ 3 * (μ {x | zeckAdicVariation r x = d}).toReal)
 
-/-- **The variation $\Delta^{(1)}$ on the cylinder $C_{00(10)^d}$.** Let $d \ge 0$ and let $x$ be a
-Zeckendorf-adic integer in the cylinder $C_{00(10)^d}$, that is, one whose digits satisfy
-$x_{2d+3} = x_{2d+2} = 0$ and $x_{2i+1} = 1$, $x_{2i} = 0$ for $1 \le i \le d$. Write
-$\Delta_k^{(1)}(x)$ for the truncated variation of order $k$ and $\Delta^{(1)}(x)$ for the
-variation, both for $r = 1$. Then $\Delta^{(1)}(x) = 1 - d$, and for every $k \ge 2$:
-$\Delta_k^{(1)}(x) = (2 - k)/2$ if $k$ is even and $k \le 2d$; $\Delta_k^{(1)}(x) = (1 - k)/2$ if
-$k$ is odd and $k \le 2d + 1$; and $\Delta_k^{(1)}(x) = 1 - d$ if $k \ge 2d + 2$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Lemma 27 (`jis-2024-24.3.2-lem-27`), first cylinder. -/
-public theorem_wanted zeckAdicVariation_one_of_mem_cylinder_even {x : ℕ → Bool}
-    (hx : x ∈ zeckAdic) {d : ℕ} (h3 : x (2 * d + 3) = false) (h2 : x (2 * d + 2) = false)
-    (hb : ∀ i, 1 ≤ i → i ≤ d → x (2 * i + 1) = true ∧ x (2 * i) = false) :
-    zeckAdicVariation 1 x = 1 - d ∧ ∀ k, 2 ≤ k →
-      (k % 2 = 0 → k ≤ 2 * d → 2 * zeckAdicTruncVariation 1 k x = 2 - k) ∧
-      (k % 2 = 1 → k ≤ 2 * d + 1 → 2 * zeckAdicTruncVariation 1 k x = 1 - k) ∧
-      (2 * d + 2 ≤ k → zeckAdicTruncVariation 1 k x = 1 - d)
-
-
 /-- **Ergodic theorem for the Zeckendorf digit-sum variation.** Let $\mu$ be a probability
 measure on the digit sequences $x : \mathbb{N} \to \{0, 1\}$ that gives the complement of the
 Zeckendorf-adic integers $\mathbb{X}$ measure zero and is preserved by the odometer $T$. Let
@@ -530,29 +510,6 @@ public theorem_wanted zeckNIZ_variation_shift {r ℓ k : ℕ} (hℓ : 2 ≤ ℓ)
     ∀ x ∈ zeckAdic ∩ {x | x (k + 3) = false ∧ x (k + 2) = false ∧ x (k + 1) = true ∧
       x k = false ∧ ∀ i, 2 ≤ i → i ≤ k - 1 → x i = y i}, zeckAdicVariation r x = d - 1
 
-/-- **Values of the variation on $\mathrm{NIZ}_{k+2}$ are shifted by $-1$.** Let $\ell \ge 2$,
-let $r$ satisfy $F_\ell \le r < F_{\ell+1}$, where $F_1 = F_2 = 1, F_3 = 2, \dots$ are the
-Fibonacci numbers, and let $k \ge \ell + 4$. Write $\Delta^{(r)}$ for the variation of the
-Zeckendorf sum of digits under adding $r$ on the Zeckendorf-adic integers, $\mathrm{NIZ}_m$ for
-the new-information zone of order $m$ for $r$, and $i(v)$ for the Zeckendorf-adic integer whose
-digits are the Zeckendorf digits of $v \in \mathbb{N}$. Then for every integer $d$, the number
-of $v < F_{k+4}$ with $i(v) \in \mathrm{NIZ}_{k+2}$ and $\Delta^{(r)}(i(v)) = d - 1$ equals
-the number of $v < F_{k+2}$ with $i(v) \in \mathrm{NIZ}_k$ and $\Delta^{(r)}(i(v)) = d$.
-
-Each $v < F_{m+2}$ stands for the cylinder of order $m$ whose name is its digits, so the values
-of $\Delta^{(r)}$ on the cylinders in $\mathrm{NIZ}_{k+2}$ are those on the cylinders in
-$\mathrm{NIZ}_k$ shifted by $-1$, with multiplicity.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Corollary 36 (`jis-2024-24.3.2-cor-36`). -/
-public theorem_wanted zeckNIZ_values_shift {r ℓ k : ℕ} (hℓ : 2 ≤ ℓ) (hr : Nat.fib ℓ ≤ r)
-    (hr' : r < Nat.fib (ℓ + 1)) (hk : ℓ + 4 ≤ k) (d : ℤ) :
-    {v | v < Nat.fib (k + 4) ∧ zeckAdicOfNat v ∈ zeckNIZ r (k + 2) ∧
-        zeckAdicVariation r (zeckAdicOfNat v) = d - 1}.ncard =
-      {v | v < Nat.fib (k + 2) ∧ zeckAdicOfNat v ∈ zeckNIZ r k ∧
-        zeckAdicVariation r (zeckAdicOfNat v) = d}.ncard
-
 /-- **Exactly $2r$ new-information cylinders carry each small value.** Let $r \ge 1$, and let
 $F_n$ denote the $n$-th Fibonacci number ($F_1 = F_2 = 1$). There is an integer $D$ such that for
 every integer $d \le D$ there are exactly $2r$ pairs $(k, v)$ of natural numbers with
@@ -570,18 +527,6 @@ public theorem_wanted zeckNIZ_count_small_values {r : ℕ} (hr : 1 ≤ r) :
     ∃ D : ℤ, ∀ d ≤ D,
       {p : ℕ × ℕ | p.2 < Nat.fib (p.1 + 2) ∧ zeckAdicOfNat p.2 ∈ zeckNIZ r p.1 ∧
         zeckAdicVariation r (zeckAdicOfNat p.2) = d}.encard = 2 * r
-
-/-- **The variation by $F_\ell$ on $\mathrm{NIZ}_\ell$ is $1$.** Let $\ell \ge 3$, let
-$F_1 = F_2 = 1, F_3 = 2, \dots$ be the Fibonacci numbers, and let $\Delta^{(F_\ell)}$ be the
-variation of the Zeckendorf sum of digits under adding $F_\ell$ on the Zeckendorf-adic integers
-$\mathbb{X}$. Then $\Delta^{(F_\ell)}(x) = 1$ for every $x \in \mathbb{X}$ in the
-new-information zone $\mathrm{NIZ}_\ell$ of order $\ell$ for $r = F_\ell$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Lemma 40 (`jis-2024-24.3.2-lem-40`). -/
-public theorem_wanted zeckNIZ_fib_variation_order {ℓ : ℕ} (hℓ : 3 ≤ ℓ) :
-    ∀ x ∈ zeckAdic ∩ zeckNIZ (Nat.fib ℓ) ℓ, zeckAdicVariation (Nat.fib ℓ) x = 1
 
 /-! ### Mixing of the block actions -/
 

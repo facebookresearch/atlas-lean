@@ -16,33 +16,34 @@ open scoped PowerSeries.WithPiTopology
 
 namespace MetaMathlibExt.oddDesignatedSummandsCount_odd_args_mod_four
 
--- Only f₁ contributes to the linear term of the Euler quotient.
-private lemma linear_coeff_zero {k : ℕ} (hk : 1 < k) : coeff 1 (qEulerProduct k) = 0 := by
-  have hk' : k ≠ 0 := by omega
-  have hc : Continuous (expand k hk' : ℤ⟦X⟧ → ℤ⟦X⟧) := by
-    rw [continuous_iff_continuousAt]
-    intro f
-    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-    intro n
-    by_cases hd : k ∣ n
-    · simpa [coeff_expand, hd] using (WithPiTopology.continuous_coeff ℤ (n / k)).tendsto f
-    · simp [coeff_expand, hd]
-  have h := (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk') hc
-  have he : qEulerProduct k = expand k hk' (pentagonalSeries ℤ) := by
-    simpa [qEulerProduct, Function.comp_def, pow_mul] using h.tprod_eq
-  rw [he, coeff_expand_of_not_dvd _ _ _ (by simpa using hk.ne')]
+local notation "𝔣" => qEulerProduct
 
--- The two initial counts are one, including the first odd index outside the progressions.
-example : oddDesignatedSummandsCount 0 = 1 ∧ oddDesignatedSummandsCount 1 = 1 := by
-  refine ⟨oddDesignatedSummandsCount_zero, ?_⟩
-  have h1 : coeff 1 (qEulerProduct 1) = -1 := by
-    rw [qEulerProduct_one, show 1 = pentagonal 1 by norm_num [pentagonal_def],
-      coeff_pentagonalSeries_pentagonal]
-    simp
-  have h := congrArg (coeff 1) oddDesignatedSummandsCount_generatingFunction
-  simp (disch := decide) [coeff_one_mul, coeff_one_pow, constantCoeff_qEulerProduct,
-    linear_coeff_zero, h1, constantCoeff_mk, oddDesignatedSummandsCount_zero] at h
-  omega
+-- The initial counts are one, including the first odd index outside the progressions.
+example : oddDesignatedSummandsCount 0 = 1 ∧ oddDesignatedSummandsCount 1 = 1 :=
+  ⟨oddDesignatedSummandsCount_zero, oddDesignatedSummandsCount_one⟩
+
+-- Independently check the first nonconstant coefficient in both cleared identities.
+example :
+    coeff 1 (𝔣 1 ^ 2 * 𝔣 3 ^ 2 * 𝔣 12 ^ 2 *
+        PowerSeries.mk (fun n => oddDesignatedSummandsCount (2 * n))) =
+      coeff 1 (𝔣 4 ^ 2 * 𝔣 6 ^ 4) ∧
+    coeff 1 (𝔣 1 ^ 4 * 𝔣 4 ^ 2 * 𝔣 6 ^ 2 *
+        PowerSeries.mk (fun n => oddDesignatedSummandsCount (2 * n + 1))) =
+      coeff 1 (𝔣 2 ^ 6 * 𝔣 12 ^ 2) := by
+  have hc : constantCoeff (pentagonalSeries ℤ) = 1 := by
+    rw [← qEulerProduct_one, constantCoeff_qEulerProduct (by decide)]
+  norm_num [coeff_one_mul, coeff_one_pow, constantCoeff_mk,
+    qEulerProduct_eq_expand, coeff_expand, hc, coeff_pentagonalSeries_one,
+    oddDesignatedSummandsCount_zero, oddDesignatedSummandsCount_one,
+    oddDesignatedSummandsCount_two, oddDesignatedSummandsCount_three]
+
+-- A client can read off the constant term of the cleared odd series.
+example :
+    coeff 0 (𝔣 1 ^ 4 * 𝔣 4 ^ 2 * 𝔣 6 ^ 2 *
+      PowerSeries.mk (fun n => oddDesignatedSummandsCount (2 * n + 1))) = 1 := by
+  have h := congrArg (coeff 0) oddDesignatedSummandsCount_two_dissection.2
+  rw [h]
+  simp (disch := decide) [coeff_zero_eq_constantCoeff, constantCoeff_qEulerProduct]
 
 -- Each of these three indices lies on just one of the progressions.
 example : (4 : ℤ) ∣ oddDesignatedSummandsCount 7 ∧ (4 : ℤ) ∣ oddDesignatedSummandsCount 9 ∧

@@ -198,9 +198,7 @@ def Expands (c : α → α) (table : List (Dart α)) (p : List α × List α) : 
 private theorem expand_normal [LinearOrder α] (c : α → α) (d : Dart α) (p : List α × List α) :
     (directed c (normal d) = p ∨ directed c (flip (normal d)) = p) ↔
       directed c d = p ∨ directed c (flip d) = p := by
-  rcases le_total d (flip d) with h | h
-  · simp [normal, min_eq_left h]
-  · simp [normal, min_eq_right h, or_comm]
+  rcases min_choice d (flip d) with h | h <;> simp [normal, h, or_comm]
 
 /-- **Exact directed expansion.** For positive odd vertex order on an ordered alphabet with a
 fixed-point-free complement involution, expanding the stored darts gives precisely the directed
@@ -244,10 +242,10 @@ theorem reconstruct_normal [LinearOrder α] {c : α → α} (hc : Function.Invol
     let z := reconstruct c (normal (windowDart c w))
     z = w ∨ z = rc c w := by
   dsimp only
-  rcases le_total (windowDart c w) (flip (windowDart c w)) with h | h
-  · exact Or.inl (by rw [normal, min_eq_left h, reconstruct_window hc (by omega)])
+  rcases min_choice (windowDart c w) (flip (windowDart c w)) with h | h
+  · exact Or.inl (by rw [normal, h, reconstruct_window hc (by omega)])
   · right
-    rw [normal, min_eq_right h, ← windowDart_rc hc hf hw, reconstruct_window hc]
+    rw [normal, h, ← windowDart_rc hc hf hw, reconstruct_window hc]
     simpa [rc] using (show 2 ≤ w.length by omega)
 
 /-- Watson–Crick complementation under the encoding A=0, C=1, G=2, T=3. -/
@@ -274,11 +272,9 @@ theorem records_width [LinearOrder α] (c : α → α) (k : ℕ) (rs : List (Lis
   have hs (s : List α) : (ofLex (signed c s)).1.length = s.length := by
     unfold signed
     split <;> simp [rc]
-  rcases le_total (windowDart c w) (flip (windowDart c w)) with he | he
-  · rw [normal, min_eq_left he]
-    simp [HasWidth, windowDart, kmerEdge, hs, hl]
-  · rw [normal, min_eq_right he]
-    simp [HasWidth, flip, toggle, windowDart, kmerEdge, hs, hl]
+  rcases min_choice (windowDart c w) (flip (windowDart c w)) with he | he <;> rw [normal, he]
+  · simp [HasWidth, windowDart, kmerEdge, hs, hl]
+  · simp [HasWidth, flip, toggle, windowDart, kmerEdge, hs, hl]
 
 /-- Fixed alphabet digits for a single endpoint, including its trailing strand digit. -/
 def endDigits (p : Endpt (Fin 4)) : List (Fin 4) :=
@@ -389,10 +385,8 @@ theorem endpoints_mem_vertices [LinearOrder α] {c : α → α} {k : ℕ} {rs : 
     ⟨by simp [hl], (List.tail_suffix w).isInfix.trans hi⟩
   have vp := mem_vertices.mpr ⟨r, hr, _, hp, rfl (a := (ofLex (signed c w.dropLast)).1)⟩
   have vs := mem_vertices.mpr ⟨r, hr, _, hs, rfl (a := (ofLex (signed c w.tail)).1)⟩
-  rcases le_total (windowDart c w) (flip (windowDart c w)) with h | h
-  · rw [normal, min_eq_left h]
-    exact ⟨vp, vs⟩
-  · rw [normal, min_eq_right h]
-    exact ⟨vs, vp⟩
+  rcases min_choice (windowDart c w) (flip (windowDart c w)) with h | h <;> rw [normal, h]
+  · exact ⟨vp, vs⟩
+  · exact ⟨vs, vp⟩
 
 end Cslib.Bioinformatics.Assembly.BidirectedDeBruijn
