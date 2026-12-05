@@ -38,6 +38,8 @@ into detail.
 ## Records and guides
 
 - [Natural language processing](teaching/natural-language-processing.md): an upper-division course on predicting words, decoding tags, parsing spans and scoring held-out text.
+- [Digital computer design](teaching/digital-computer-design.md): two undergraduate courses connecting truth tables and finite-width arithmetic to a worked clocked accumulator.
+
 - [Undergraduate biological engineering](teaching/biological-engineering-undergraduate.md): eight semesters from molecular balances to a bead-image measurement and a passive tracer design project.
 - [Upper-division seismology and inverse geophysics](teaching/seismology-and-inverse-geophysics.md): follow an elastic wave to an arrival pick and test what two travel times can resolve.
 - [provenance/](provenance/): where moved or reused code came from.
@@ -49,3 +51,4 @@ into detail.
 - [Automated reasoning](teaching/automated-reasoning.md): undergraduate and graduate courses on proof search, type checking, constraint solving and optimization, with certificate-based labs.
 - [Extreme-value distributions](../blueprint/roadmap/Probability/distributions/distribution-functions/extreme-value-distributions/README.md): three undergraduate lessons from an exact sample maximum to a Gumbel limit and threshold exceedances.
 - Stochastic processes and applications: [undergraduate modeling](teaching/stochastic-processes-undergraduate.md) covers random walks, branching, renewals and queues; [graduate theory and applications](teaching/stochastic-processes-graduate.md) covers path-space limits, martingales, stochastic integration and diffusions.
+- [Bayesian data analysis](teaching/bayesian-data-analysis.md): an upper-division course on predicting two trials, checking their observation model, and sharing information across groups.

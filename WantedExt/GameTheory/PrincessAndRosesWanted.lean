@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.GameTheory.PrincessRosesTwoPiles
 public import MathlibExt.GameTheory.PrincessRosesHelper
+public import MathlibExt.GameTheory.PrincessRosesHelperValueOne
 public import MathlibExt.GameTheory.SpragueGrundyZero
 public import WantedExt.Combinatorics.SlowANimWanted
 public import Mathlib.Algebra.Ring.Parity
@@ -130,26 +131,6 @@ public theorem princessRosesHelperMoves_small :
 
 The regions of `[x, y, z]` with `x ≤ y ≤ z` are `U = {z < x + y, y ≤ 2x + 1}`,
 `R = {z < x + y, y > 2x + 1}`, `L = {z ≥ x + y, y ≤ 2x}` and `D = {z ≥ x + y, y > 2x}`. -/
-
-/-- **P&R Helper positions of Sprague–Grundy value 1 on regions U and R.** For natural numbers
-$x \le y \le z$ with $z < x + y$ (the union of the regions $U$ and $R$), the P&R Helper game
-started at $[x, y, z]$ is equivalent to the Nim heap of size $1$ (that is, has Sprague–Grundy
-value $1$) if and only if one of the following holds: $(x, y, z) = (1, 1, 1)$; or $y = x$,
-$z = x$ and $x \equiv 3 \pmod 4$; or $y = x$, $z = x + 1$, $x \equiv 1 \pmod 4$ and $x \ne 1$;
-or $y = x + 1$, $z = x + 1$, $x \equiv 0 \pmod 4$ and $x \ne 0$; or $y + z - x \equiv 1 \pmod 4$
-and $z > x + 1$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Theorem 13 (`integers-2026-G4-thm-13`), value `1` on
-`U ∪ R`. -/
-public theorem_wanted princessRosesHelper_equiv_nimHeap_one_iff_of_lt_add (x y z : ℕ)
-    (hxy : x ≤ y) (hyz : y ≤ z) (hUR : z < x + y) :
-    Equiv (princessRosesHelper (x, y, z)) (nimHeap 1) ↔
-      (x, y, z) = (1, 1, 1) ∨
-        (y = x ∧ z = x ∧ x % 4 = 3) ∨
-        (y = x ∧ z = x + 1 ∧ x % 4 = 1 ∧ x ≠ 1) ∨
-        (y = x + 1 ∧ z = x + 1 ∧ x % 4 = 0 ∧ x ≠ 0) ∨
-        ((y + z - x) % 4 = 1 ∧ x + 1 < z)
 
 /-- **P&R Helper positions of Sprague–Grundy value 2 on region U.** For natural numbers
 $x \le y \le z$ with $z < x + y$ and $y \le 2x + 1$ (the region $U$), write $s = y + z - x$. The
