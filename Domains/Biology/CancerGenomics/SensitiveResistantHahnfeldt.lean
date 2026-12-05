@@ -59,11 +59,13 @@ with chemotherapeutic dose `u(t)` and anti-angiogenic dose `v(t)`. For constant 
 * `Params.field_eq_zero_iff`, `Params.existsUnique_steadyState_iff`: the positive steady states
   under constant doses; there is exactly one if and only if `b e^α - μ - β u - γ v > 0`.
 * `Params.hasFDerivAt_field`, `Params.isHurwitz_jacobian`,
-  `Params.charpoly_jacobian_steadyState`: the Jacobian at every positive steady state is
-  Hurwitz, by the Routh–Hurwitz criterion with an explicit positive constant coefficient.
-* `Params.steadyState_locallyExponentiallyStable`: the steady state is locally exponentially
-  stable whenever it exists.
-* `Params.steadyState_of_d_lt_margin`: the sufficient condition `b e^α - μ - β u - γ v > d`.
+  `Params.charpoly_jacobian_steadyState`: for constant doses `u, v ≥ 0`, the Jacobian at every
+  positive steady state is Hurwitz, by the Routh–Hurwitz criterion with an explicit positive
+  constant coefficient.
+* `Params.steadyState_locallyExponentiallyStable`: for constant doses `u, v ≥ 0`, the steady
+  state is locally exponentially stable whenever it exists.
+* `Params.steadyState_of_d_lt_margin`: for constant doses `u, v ≥ 0`, the sufficient condition
+  `b e^α - μ - β u - γ v > d` for existence and stability.
 * `Params.logRatio_eq`, `Params.ratio_antitone`: `α = -β₁ u R / (λ₁ R + λ₂)`, and `R` decreases
   with the chemotherapeutic dose.
 
@@ -182,42 +184,46 @@ def quadB (u : ℝ) : ℝ := p.lam₂ * p.τ₁ - p.lam₁ * p.τ₂ + p.β₁ *
 Source: M. Bodzioch, P. Bajger, U. Foryś, J. Cancer Res. Clin. Oncol. 147 (2021), equation (4). -/
 def quadC : ℝ := -(p.lam₂ * p.τ₂)
 
-/-- **Discriminant of the steady-state quadratic.** `Δ = B² - 4 A C` at the dose `u`.
+/-- **Discriminant of the steady-state quadratic.** `Δ = B² - 4 A C` at the dose `u`, with
+`A = Params.quadA`, `B = Params.quadB u` and `C = Params.quadC`.
 
 Source: M. Bodzioch, P. Bajger, U. Foryś, J. Cancer Res. Clin. Oncol. 147 (2021), equation (4). -/
 def disc (u : ℝ) : ℝ := p.quadB u ^ 2 - 4 * p.quadA * p.quadC
 
-/-- **Steady-state composition ratio.** `R = (√Δ - B) / (2 A)` at the dose `u`; at a positive
-steady state, `R = N₁ / N₂` (`Params.field_eq_zero_iff`).
+/-- **Steady-state composition ratio.** `R = (√Δ - B) / (2 A)` at the dose `u`, with
+`A = Params.quadA`, `B = Params.quadB u` and `Δ = Params.disc u`; at a positive steady state
+`(N₁, N₂, K)` for the doses `u` and any `v`, `R = N₁ / N₂` (`Params.field_eq_zero_iff`).
 
 Source: M. Bodzioch, P. Bajger, U. Foryś, J. Cancer Res. Clin. Oncol. 147 (2021), equation (5). -/
 noncomputable def ratio (u : ℝ) : ℝ := (√(p.disc u) - p.quadB u) / (2 * p.quadA)
 
-/-- **Steady-state log-density.** `α = (τ₁ R - τ₂) / λ₂` at the dose `u`; at a positive steady
-state, `log ((N₁ + N₂) / K) = α` (`Params.field_eq_zero_iff`).
+/-- **Steady-state log-density.** `α = (τ₁ R - τ₂) / λ₂` at the dose `u`, with
+`R = Params.ratio u`; at a positive steady state `(N₁, N₂, K)` for the doses `u` and any `v`,
+`log ((N₁ + N₂) / K) = α` (`Params.field_eq_zero_iff`).
 
 Source: M. Bodzioch, P. Bajger, U. Foryś, J. Cancer Res. Clin. Oncol. 147 (2021), equation (4). -/
 noncomputable def logRatio (u : ℝ) : ℝ := (p.τ₁ * p.ratio u - p.τ₂) / p.lam₂
 
-/-- **Existence margin of the steady state.** `b e^α - μ - β u - γ v` at the doses `u, v`; a
-positive steady state exists exactly when it is positive (`Params.existsUnique_steadyState_iff`).
+/-- **Existence margin of the steady state.** `b e^α - μ - β u - γ v` at the doses `u, v`, with
+`α = Params.logRatio u`; a positive steady state exists exactly when it is positive
+(`Params.existsUnique_steadyState_iff`).
 
 Source: M. Bodzioch, P. Bajger, U. Foryś, J. Cancer Res. Clin. Oncol. 147 (2021), condition (3). -/
 noncomputable def margin (u v : ℝ) : ℝ :=
   p.b * Real.exp (p.logRatio u) - p.μ - p.β * u - p.γ * v
 
 /-- **Steady-state carrying capacity.** `K̄ = (b e^α - μ - β u - γ v) ^ (3 / 2) / (d ^ (3 / 2) e^α)`
-at the doses `u, v`, with `Real.rpow`.
+at the doses `u, v`, with `α = Params.logRatio u` and `Real.rpow`.
 
 Source: M. Bodzioch, P. Bajger, U. Foryś, J. Cancer Res. Clin. Oncol. 147 (2021), equation (2). -/
 noncomputable def capacity (u v : ℝ) : ℝ :=
   p.margin u v ^ ((3 : ℝ) / 2) / (p.d ^ ((3 : ℝ) / 2) * Real.exp (p.logRatio u))
 
 /-- **The positive steady state.** `(N̄₁, N̄₂, K̄) = (K̄ e^α R / (1 + R), K̄ e^α / (1 + R), K̄)` at
-the doses `u, v`, so that `N̄₁ = R N̄₂` (`Params.steadyState_zero_eq`) and `N̄₁ + N̄₂ = K̄ e^α`
-(`Params.steadyState_add`). The source's equation (2) prints
-the two tumour coordinates interchanged; this order is the one its equations (5) and (6) give
-(a derived correction).
+the doses `u, v`, with `K̄ = Params.capacity u v`, `α = Params.logRatio u` and `R = Params.ratio u`,
+so that `N̄₁ = R N̄₂` (`Params.steadyState_zero_eq`) and `N̄₁ + N̄₂ = K̄ e^α`
+(`Params.steadyState_add`). The source's equation (2) prints the two tumour coordinates
+interchanged; this order is the one its equations (5) and (6) give (a derived correction).
 
 Source: M. Bodzioch, P. Bajger, U. Foryś, J. Cancer Res. Clin. Oncol. 147 (2021), equations
 (2), (5) and (6). -/
@@ -1149,7 +1155,8 @@ theorem isHurwitz_jacobian {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) {x : Fin 3 
 
 /-- **Characteristic polynomial at the positive steady state.** For constant doses `u, v ≥ 0`
 with `b e^α - μ - β u - γ v > 0`, the characteristic polynomial of the Jacobian at the steady
-state `(N̄₁, N̄₂, K̄)` is `X³ + a₂ X² + a₁ X + a₀` with `a₂ > 0`, `a₀ > 0`, `a₀ < a₂ a₁` and
+state `(N̄₁, N̄₂, K̄) = Params.steadyState u v` is `X³ + a₂ X² + a₁ X + a₀` with `a₂ > 0`, `a₀ > 0`,
+`a₀ < a₂ a₁` and
 `a₀ = 2 d K̄ ^ (2 / 3) e^{2α/3} (λ₁ τ₁ R² + λ₂ τ₂) / (3 R)`, where `K̄ = Params.capacity u v`,
 `α = Params.logRatio u` and `R = Params.ratio u`.
 
@@ -1230,8 +1237,9 @@ theorem steadyState_locallyExponentiallyStable {u v : ℝ} (hu : 0 ≤ u) (hv : 
 
 /-- **A sufficient condition for existence and stability.** For constant doses `u, v ≥ 0` with
 `b e^α - μ - β u - γ v > d` (`α = Params.logRatio u`), the margin `b e^α - μ - β u - γ v` is
-positive, so the positive steady state exists, its tumour volume satisfies
-`N̄₁ + N̄₂ = K̄ e^α > 1` (`K̄ = Params.capacity u v`), and its Jacobian is Hurwitz.
+positive, so the positive steady state `(N̄₁, N̄₂, K̄) = Params.steadyState u v` exists, its tumour
+volume satisfies `N̄₁ + N̄₂ = K̄ e^α > 1` (`K̄ = Params.capacity u v`, `Params.steadyState_add`),
+and its Jacobian is Hurwitz.
 
 Source: M. Bodzioch, P. Bajger, U. Foryś, J. Cancer Res. Clin. Oncol. 147 (2021), Appendix,
 Proposition 5 and condition (8). -/
@@ -1247,7 +1255,9 @@ theorem steadyState_of_d_lt_margin {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)
     exact p.isHurwitz_jacobian hu hv hx ((p.field_eq_zero_iff hx).2 ⟨hm, rfl⟩)
 
 /-- **Chemotherapy shifts the steady state toward resistance.** The composition ratio
-`R(u) = N̄₁ / N̄₂` is antitone in the chemotherapeutic dose `u` (over all real `u`). -/
+`R(u) = Params.ratio u` is antitone in the chemotherapeutic dose `u` over all real `u`: if
+`u ≤ u'`, then `R(u') ≤ R(u)`. At a positive steady state `(N₁, N₂, K)` for the doses `u` and any
+`v`, `R(u) = N₁ / N₂` (`Params.field_eq_zero_iff`). -/
 theorem ratio_antitone : Antitone p.ratio := by
   intro u u' huu'
   by_contra hlt
