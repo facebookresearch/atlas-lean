@@ -76,15 +76,19 @@ noncomputable def logRatioFlow (m u s v : ℝ) : ℝ :=
 
 /-- **Stationary log-ratio law of the two-patch model with random switching times.** For a
 real `m` and a measure `μ` on `ℝ`, a measure `ν` on `ℝ` is stationary when it is a probability
-measure equal to the image of `(ν ⊗ μ) ⊗ μ` under `((v, s), s') ↦ φ⁻_{s'}(φ⁺_s(v))`, where
-`φ⁺ = logRatioFlow m 1` and `φ⁻ = logRatioFlow m (-1)`.
+measure, gives measure `0` to the complement of the interval
+`[-(1/2) arsinh (1/m), (1/2) arsinh (1/m)]`, and equals the image of `(ν ⊗ μ) ⊗ μ` under
+`((v, s), s') ↦ φ⁻_{s'}(φ⁺_s(v))`, where `φ⁺ = logRatioFlow m 1` and `φ⁻ = logRatioFlow m (-1)`,
+with `1 / 0` read as `0`.
 
-Benaïm, Lobry, Sari and Strickler obtain such a law as the limit law `V∞⁻` of the log-ratio
-after an even number of switches, for durations of law `μ` (their Lemma 2.11).
+Benaïm, Lobry, Sari and Strickler obtain such a law, for `m > 0` and durations of law `μ`, as the
+limit law `V∞⁻` of the log-ratio after an even number of switches, which lies in
+`[V_m⁻, V_m⁺]` with `V_m^± = ±(1/2) arsinh (1/m)` (their Lemma 2.11 and equation (20)).
 
 Source: Benaïm, Lobry, Sari and Strickler (2023), Lemma 2.11 and Appendix H. -/
 def IsStationaryLogRatioLaw (m : ℝ) (μ ν : Measure ℝ) : Prop :=
   IsProbabilityMeasure ν ∧
+    ν (Icc (-(Real.arsinh (1 / m) / 2)) (Real.arsinh (1 / m) / 2))ᶜ = 0 ∧
     ν = ((ν.prod μ).prod μ).map fun p => logRatioFlow m (-1) p.2 (logRatioFlow m 1 p.1.2 p.1.1)
 
 /-- **Growth rate of the two-patch model with random switching times.** For reals `ε`, `m` and
@@ -108,7 +112,8 @@ noncomputable def randomSwitchingRate (ε m : ℝ) (μ ν : Measure ℝ) : ℝ :
 `0 < ε < 1` and `m > 0`, and let the durations `S n` be independent and identically
 distributed under a probability measure `P`, with `S 0 ≥ 0` almost surely, `S 0` integrable and
 `P (S 0 = 0) = 0`; let `μ` be the law of `S 0`. Then there is exactly one stationary log-ratio law
-`ν` (`IsStationaryLogRatioLaw m μ ν`), and for every initial value `x₀` with `x₀.1 > 0` and
+`ν` (`IsStationaryLogRatioLaw m μ ν`, which includes concentration on
+`[-(1/2) arsinh (1/m), (1/2) arsinh (1/m)]`), and for every initial value `x₀` with `x₀.1 > 0` and
 `x₀.2 > 0`, almost surely every solution `x` of the two-patch model with growth rates
 `u(t) - ε` and `-u(t) - ε`, where `u = durationSignal S`, with `x 0 = x₀` has
 `(1/t) log x₁(t) → randomSwitchingRate ε m μ ν` and `(1/t) log x₂(t) → randomSwitchingRate ε m μ ν`
@@ -162,7 +167,7 @@ as `t → ∞`. With `χ = p₁ (1 - p₂) + p₂ (1 - p₁) + p₁ + p₂ - 1 -
 `m ∈ (0, m*)` there is `T*` with `Λ(m, T) > 0` for all `T ≥ T*`.
 
 Benaïm, Lobry, Sari and Strickler state the limit of `U(t) / t` with
-`U = (1/2) log (x₁ x₂)` (their Proposition 2.15) and leave the case `χ = 0` open.
+`U = (1/2) log (x₁ x₂)` (their Proposition 2.15) and do not treat the case `χ = 0`.
 
 Source: Benaïm, Lobry, Sari and Strickler (2023), Lemma 2.14 and Propositions 2.15 and 2.16. -/
 public theorem_wanted randomChoice_growthRate {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}

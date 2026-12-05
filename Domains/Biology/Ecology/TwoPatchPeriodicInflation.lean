@@ -29,8 +29,8 @@ out of phase with the other. Since `u` jumps, a solution is a continuous path wh
 derivative satisfies the equations (`IsTwoPatchSolution`).
 
 For `m ≥ 0` and `T > 0`, both densities of every solution with positive initial densities
-grow at the explicit exponential rate `Δ(ε, m, T)` of Benaïm, Lobry, Sari and Strickler
-(`growthRate`); inflation means `Δ(ε, m, T) > 0`. For `0 < ε < 1` the module proves their
+have the exponential growth rate `Δ(ε, m, T)` of Benaïm, Lobry, Sari and Strickler, which has a
+closed form (`growthRate`); inflation means `Δ(ε, m, T) > 0`. The module also proves their
 limits of `Δ` as `T → ∞` (for `m > 0`), as `T → 0` (for `m ≥ 0`), and as `m → 0` and
 `m → ∞` (for `T > 0`); the threshold `T*(ε, m)` in the period for
 `0 < m < (1 - ε²) / (2ε)`, with a positive lower bound independent of `m`; and the asymptotic
@@ -38,29 +38,33 @@ limits of `Δ` as `T → ∞` (for `m > 0`), as `T → 0` (for `m ≥ 0`), and a
 
 ## Main definitions
 
-* `switchingSignal T t`: the square wave `u`.
+* `switchingSignal T t`: the square wave `u` of half-period `T` (for `T > 0`).
 * `IsTwoPatchSolution r₁ r₂ m x`: solutions of the two-patch model with growth rates `r₁`, `r₂`.
-* `phaseFlow ε m u s x`: the explicit flow of one phase, with constant `u`.
+* `phaseFlow ε m u s x`: the explicit formula for one phase with constant signal value `u`, which
+  solves that phase when `u² = 1` (`hasDerivAt_phaseFlow`).
 * `growthRate ε m T`: the closed form `Δ(ε, m, T)`.
 * `leastInflatingDispersal ε T`: the least inflating dispersal rate `m*(ε, T)`.
 
 ## Main results
 
 * `growthRate_and_inflation_thresholds`: for `0 < ε < 1`, the existence of solutions and their
-  common growth rate `Δ(ε, m, T)` for `m ≥ 0` and `T > 0`, the limits of `Δ`, the threshold in
-  the period, and `m*(ε, T) ∼ exp (-(1 - ε) T)`.
+  common growth rate `Δ(ε, m, T)` for `m ≥ 0` and `T > 0`; the limits of `Δ` (as `T → ∞` for
+  `m > 0`, as `T → 0` for `m ≥ 0`, as `m → 0` and `m → ∞` for `T > 0`); a `T₀ > 0` below which
+  `Δ < 0` for all `m > 0`, and the threshold `T* ≥ T₀` for `0 < m < (1 - ε²) / (2ε)`; and
+  `m*(ε, T) ∼ exp (-(1 - ε) T)` as `T → ∞`.
 * `hasDerivAt_phaseFlow`: for `u² = 1`, the explicit phase flow solves the system with
   constant growth rates `u - ε` and `-u - ε`.
 
 ## Implementation notes
 
 The closed form equals `arsinh μ / T - (m + ε)` with `μ = m sinh (T √(1 + m²)) / √(1 + m²)`,
-whatever the signs. A solution follows `phaseFlow` on each phase, by
-`ODE_solution_unique_of_mem_Icc_right`; the monodromy `phaseFlow (-1) T ∘ phaseFlow 1 T` has an
-explicit positive eigenvector with eigenvalue `exp (2 T Δ(ε, m, T))`, and the densities are
-squeezed between multiples of the solution through it. For `m > 0`, `T ↦ T Δ(ε, m, T)` is
-strictly convex on `T ≥ 0`, which gives the threshold in the period; the asymptotic of
-`m*(ε, T)` comes from explicit bounds on `arsinh`.
+for all real `ε`, `m` and `T` (both sides are `-(m + ε)` at `T = 0`). For `T > 0`, a solution
+follows `phaseFlow` on each phase, by `ODE_solution_unique_of_mem_Icc_right`, and the monodromy
+`phaseFlow (-1) T ∘ phaseFlow 1 T` has an explicit eigenvector with positive entries and the
+eigenvalue `exp (2 T Δ(ε, m, T))`; for `m ≥ 0` the phase flows preserve the componentwise order,
+so the densities are squeezed between multiples of the solution through that eigenvector. For
+`m > 0`, `T ↦ T Δ(ε, m, T)` is strictly convex on `T ≥ 0`, which gives the threshold in the
+period; the asymptotic of `m*(ε, T)` comes from explicit bounds on `arsinh`.
 
 ## References
 
@@ -104,7 +108,7 @@ def IsTwoPatchSolution (r₁ r₂ : ℝ → ℝ) (m : ℝ) (x : ℝ → ℝ × �
       (r₁ t * (x t).1 + m * ((x t).2 - (x t).1), r₂ t * (x t).2 + m * ((x t).1 - (x t).2))
       (Ici t) t
 
-/-- **Explicit flow of one phase of the two-patch model.** With `ω = √(1 + m²)` and
+/-- **Explicit formula for one phase of the two-patch model.** With `ω = √(1 + m²)` and
 `x = (x₁, x₂)`, `phaseFlow ε m u s x` is
 `e^{-(m + ε) s} (cosh (ω s) x₁ + (sinh (ω s) / ω) (u x₁ + m x₂),
 cosh (ω s) x₂ + (sinh (ω s) / ω) (m x₁ - u x₂))`.
@@ -267,7 +271,8 @@ private lemma lipschitzWith_field (ε m u : ℝ) : ∃ K, LipschitzWith K (field
     ext <;> simp [field, L] <;> ring
   exact ⟨‖L‖₊, hL ▸ L.lipschitzWith⟩
 
--- A solution of one phase's equation on `[a, b]` is the explicit flow from its value at `a`.
+-- For `u² = 1`, a solution of one phase's equation on `[a, b]` is the explicit flow from its
+-- value at `a`.
 private lemma eqOn_phaseFlow {ε m u a b : ℝ} (hu : u ^ 2 = 1) {x : ℝ → ℝ × ℝ}
     (hcont : ContinuousOn x (Icc a b))
     (hderiv : ∀ t ∈ Ico a b, HasDerivWithinAt x (field ε m u (x t)) (Ici t) t) :
@@ -316,7 +321,8 @@ private lemma switchingSignal_eq_pow {T : ℝ} (hT : 0 < T) (k : ℕ) {t : ℝ}
 private lemma sq_neg_one_pow (k : ℕ) : ((-1 : ℝ) ^ k) ^ 2 = 1 := by
   rw [← pow_mul, mul_comm, pow_mul]; norm_num
 
--- On the `k`-th phase `[k T, (k + 1) T]`, a solution follows the explicit flow of that phase.
+-- For `T > 0`, on the `k`-th phase `[k T, (k + 1) T]` a solution follows the explicit flow of
+-- that phase.
 private lemma solution_eq_phaseFlow {ε m T : ℝ} (hT : 0 < T) {x : ℝ → ℝ × ℝ}
     (hx : IsTwoPatchSolution (fun t => switchingSignal T t - ε)
       (fun t => -switchingSignal T t - ε) m x)
@@ -389,7 +395,8 @@ private lemma phaseFlow_mono {ε m u s : ℝ} (hm : 0 ≤ m) (hu : u ^ 2 = 1) (h
 
 /-! ### The monodromy and its positive eigenvector -/
 
--- A positive eigenvector of the monodromy `phaseFlow (-1) T ∘ phaseFlow 1 T`.
+-- An eigenvector of the monodromy `phaseFlow (-1) T ∘ phaseFlow 1 T`, with positive entries for
+-- `T ≥ 0`.
 private noncomputable def eigVec (m T : ℝ) : ℝ × ℝ :=
   (Real.cosh (√(1 + m ^ 2) * T) - Real.sinh (√(1 + m ^ 2) * T) / √(1 + m ^ 2),
     √(1 + mu m T ^ 2))
@@ -471,8 +478,8 @@ section Solutions
 
 variable {ε m T : ℝ} {x : ℝ → ℝ × ℝ}
 
--- One phase of a solution with nonnegative densities loses at most the factor
--- `exp (-|m + ε + √(1 + m²)| s)` in each density over a time `s`.
+-- For `m ≥ 0` and `T > 0`, over a time `s` within one phase, each density of a solution with
+-- nonnegative densities loses at most the factor `exp (-|m + ε + √(1 + m²)| s)`.
 private lemma solution_step (hm : 0 ≤ m) (hT : 0 < T)
     (hx : IsTwoPatchSolution (fun t => switchingSignal T t - ε)
       (fun t => -switchingSignal T t - ε) m x)
@@ -517,8 +524,8 @@ private lemma solution_pos (hm : 0 ≤ m) (hT : 0 < T)
   exact ⟨lt_of_lt_of_le (mul_pos (Real.exp_pos _) hpos.1) h.1,
     lt_of_lt_of_le (mul_pos (Real.exp_pos _) hpos.2) h.2⟩
 
--- Over any time interval of length `s`, each density loses at most the factor
--- `exp (-|m + ε + √(1 + m²)| s)`.
+-- For `m ≥ 0`, `T > 0` and a solution with nonnegative densities, over any time interval of
+-- length `s` each density loses at most the factor `exp (-|m + ε + √(1 + m²)| s)`.
 private lemma solution_lower (hm : 0 ≤ m) (hT : 0 < T)
     (hx : IsTwoPatchSolution (fun t => switchingSignal T t - ε)
       (fun t => -switchingSignal T t - ε) m x)
@@ -611,7 +618,8 @@ private lemma tendsto_div_of_abs_sub_le {f : ℝ → ℝ} {L C : ℝ}
   field_simp
   ring
 
--- From the two-sided bounds on one density, its logarithm stays within a constant of `L t`.
+-- For `T, lam, α, β, w > 0`, two-sided bounds on one density keep its logarithm within a
+-- constant of `L t`, with `L = log lam / (2T)`.
 private lemma abs_log_sub_le_of_bounds {T lam K α β w : ℝ} (hT : 0 < T) (hlam : 0 < lam)
     (hα : 0 < α) (hβ : 0 < β) (hw : 0 < w) {g : ℝ → ℝ}
     (hlow : ∀ t, 0 ≤ t → Real.exp (-(K * (2 * T))) * (α * lam ^ ⌊t / (2 * T)⌋₊) * w ≤ g t)
@@ -735,7 +743,7 @@ private noncomputable def switchValues (ε m T : ℝ) (x₀ : ℝ × ℝ) : ℕ 
   | 0 => x₀
   | k + 1 => phaseFlow ε m ((-1) ^ k) T (switchValues ε m T x₀ k)
 
--- The solution from `x₀`, glued from the explicit flows of the phases.
+-- The path from `x₀` glued from the explicit flows of the phases (a solution for `T > 0`).
 private noncomputable def explicitSolution (ε m T : ℝ) (x₀ : ℝ × ℝ) (t : ℝ) : ℝ × ℝ :=
   phaseFlow ε m ((-1) ^ ⌊t / T⌋₊) (t - ⌊t / T⌋₊ * T) (switchValues ε m T x₀ ⌊t / T⌋₊)
 
@@ -1113,7 +1121,7 @@ private lemma strictConvexOn_scaledRate (ε : ℝ) {m : ℝ} (hm : 0 < m) :
   have := slope_strictMonoOn hm (mem_Ici.2 (le_of_lt ha)) (mem_Ici.2 (le_of_lt hb)) hab
   linarith
 
--- A period below which there is no inflation, for every dispersal rate.
+-- For `0 < ε < 1`, a period below which there is no inflation, for every `m > 0`.
 private noncomputable def periodBound (ε : ℝ) : ℝ :=
   Real.log (1 + ε / ((1 - ε ^ 2) / (2 * ε))) / √(1 + ((1 - ε ^ 2) / (2 * ε)) ^ 2)
 
@@ -1458,6 +1466,7 @@ private lemma isEquivalent_leastInflatingDispersal {ε : ℝ} (hε : 0 < ε) (h�
 For `T > 0`, let `u` be the switching signal of half-period `T` (`switchingSignal`), and consider
 the two-patch model with growth rates `u(t) - ε` and `-u(t) - ε` and dispersal rate `m`
 (`IsTwoPatchSolution`). Let `Δ(ε, m, T)` be the closed form `growthRate`.
+
 1. For `m ≥ 0` and `T > 0`, every initial value `x₀ ∈ ℝ²` has a solution, and every solution
    with `x₁(0) > 0` and `x₂(0) > 0` has `(1/t) log x₁(t) → Δ(ε, m, T)` and
    `(1/t) log x₂(t) → Δ(ε, m, T)` as `t → ∞`. Moreover `Δ(ε, 0, T) = -ε` for `T > 0`.
@@ -1470,9 +1479,9 @@ the two-patch model with growth rates `u(t) - ε` and `-u(t) - ε` and dispersal
 4. The least inflating dispersal rate `m*(ε, T)` (`leastInflatingDispersal`) satisfies
    `m*(ε, T) ∼ exp (-(1 - ε) T)` as `T → ∞`.
 
-Benaïm, Lobry, Sari and Strickler define `Δ(ε, m, T)` as the limit of
-`(1/(2t)) log (x₁(t) x₂(t))` (their Proposition 2.4) and prove the closed form as their
-Proposition 2.7.
+Benaïm, Lobry, Sari and Strickler define `Δ(ε, m, T)` as a time average along the periodic
+solution of their equation (17), show that it is the limit of `(1/(2t)) log (x₁(t) x₂(t))`
+(their Proposition 2.4), and prove the closed form as their Proposition 2.7.
 
 Source: Benaïm, Lobry, Sari and Strickler (2023), Propositions 2.4, 2.6, 2.7, 2.8, 2.9 and
 2.10, and Appendices D–G. -/
