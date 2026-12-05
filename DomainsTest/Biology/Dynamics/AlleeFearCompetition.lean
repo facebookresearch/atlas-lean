@@ -113,6 +113,6 @@ example (b : ℝ) (hb : 0 < b) : ∃ δ > (0 : ℝ), ∃ E : ℝ → ℝ × ℝ,
   obtain ⟨δ, hδ, r, -, E, hE1, -, hE⟩ := h5 (3 / 5) (by norm_num) (by norm_num)
   refine ⟨δ, hδ, E, hE1, fun c hc1 hc2 => ?_⟩
   have hc : |c - 1| < δ := by rw [abs_lt]; constructor <;> linarith
-  exact (hE c hc).2.2.1.2 (mul_neg_of_neg_of_pos (by linarith) (by norm_num))
+  exact (hE c hc).2.2.2.1.2 (mul_neg_of_neg_of_pos (by linarith) (by norm_num))
 
 end DomainsTest.Biology.Dynamics.AlleeFearCompetition

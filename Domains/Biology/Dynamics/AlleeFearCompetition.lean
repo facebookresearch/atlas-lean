@@ -77,8 +77,9 @@ A forward solution is a pair of functions with derivatives within `[0, ∞)` at 
 bound on `y` compares it with the explicit logistic solution
 (`Domains.Biology.Dynamics.LogisticComparison.le_logistic_of_hasDerivWithinAt`). Linear types are
 `MathlibExt.Biology.Dynamics.PlanarStability.linearType` of the trace and determinant of the
-Jacobian; at a root `x` of the quadratic on `y = 1 - c x` the determinant is
-`b x y (2 A₁ x + A₂) / (1 + q y)`, whose sign is that of `2 A₁ x + A₂ = ∓√Δ`.
+Jacobian. At a root `x` of the quadratic, with `y = 1 - c x` and `1 + q y ≠ 0`, the determinant is
+`b x y (2 A₁ x + A₂) / (1 + q y)`; at an interior equilibrium (with `b, q > 0`) its sign is that
+of `2 A₁ x + A₂`, which is `-√Δ` at `rootLow` and `√Δ` at `rootHigh`.
 
 The source classifies the nonhyperbolic equilibria (`(1, 0)` at `c = 1`, `(p, 0)` at `p = 1 / c`
 and the double interior equilibrium) as saddle-nodes or a nonhyperbolic saddle by center-manifold
@@ -102,27 +103,34 @@ namespace Domains.Biology.Dynamics.AlleeFearCompetition
 
 /-- **Allee–fear competition model: right-hand side for `x`.** For all real `a`, `p`, `q`, `x`,
 `y`, `xDot a p q x y = x ((1 - x) (x - p) / (1 + q y) - a y)`, with a quotient by zero read as `0`.
-The source's system (2.2) (Chen, Chen, Srivastava and Parshad, 2023) has `a, q > 0`,
-`0 < p < 1` and `x, y > 0`. -/
+
+Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
+17 (2023), 2350077 (arXiv:2303.04919), system (2.2), which has `a, q > 0`, `0 < p < 1` and
+`x, y > 0`. -/
 def xDot (a p q x y : ℝ) : ℝ := x * ((1 - x) * (x - p) / (1 + q * y) - a * y)
 
 /-- **Allee–fear competition model: right-hand side for `y`.** For all real `b`, `c`, `x`, `y`,
-`yDot b c x y = b y (1 - y - c x)`. The source's system (2.2) (Chen, Chen, Srivastava and
-Parshad, 2023) has `b, c > 0` and `x, y > 0`. -/
+`yDot b c x y = b y (1 - y - c x)`.
+
+Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
+17 (2023), 2350077 (arXiv:2303.04919), system (2.2), which has `b, c > 0` and `x, y > 0`. -/
 def yDot (b c x y : ℝ) : ℝ := b * y * (1 - y - c * x)
 
 /-- **Allee–fear competition model: planar vector field.** For all real `a`, `b`, `c`, `p`, `q`
-and `z : Fin 2 → ℝ`, `field a b c p q z = (xDot a p q (z 0) (z 1), yDot b c (z 0) (z 1))`. The
-source's system (2.2) (Chen, Chen, Srivastava and Parshad, 2023) has `a, b, c, q > 0` and
-`0 < p < 1`. -/
+and `z : Fin 2 → ℝ`, `field a b c p q z = (xDot a p q (z 0) (z 1), yDot b c (z 0) (z 1))`.
+
+Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
+17 (2023), 2350077 (arXiv:2303.04919), system (2.2), which has `a, b, c, q > 0` and `0 < p < 1`. -/
 def field (a b c p q : ℝ) (z : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![xDot a p q (z 0) (z 1), yDot b c (z 0) (z 1)]
 
 /-- **Allee–fear competition model: the matrix `J(x, y)`.** For all real `a`, `b`, `c`, `p`, `q`,
 `x`, `y`, with `d = 1 + q y`, `jacobian a b c p q x y` is the matrix with rows
 `((1 - x) (x - p) / d - a y + x (1 + p - 2 x) / d, x (-(1 - x) (x - p) q / d² - a))` and
-`(-b c y, b (1 - y - c x) - b y)`, with a quotient by zero read as `0`. The source's Jacobian
-matrix (4.1) (Chen, Chen, Srivastava and Parshad, 2023) is this matrix, for `a, b, c, q > 0` and
+`(-b c y, b (1 - y - c x) - b y)`, with a quotient by zero read as `0`.
+
+Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
+17 (2023), 2350077 (arXiv:2303.04919), the Jacobian matrix (4.1), for `a, b, c, q > 0` and
 `0 < p < 1`. -/
 def jacobian (a b c p q x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![(1 - x) * (x - p) / (1 + q * y) - a * y + x * ((1 + p - 2 * x) / (1 + q * y)),
@@ -130,60 +138,83 @@ def jacobian (a b c p q x y : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
     -(b * c * y), b * (1 - y - c * x) - b * y]
 
 /-- **Allee–fear competition model: coefficient `A₁`.** For all real `a`, `c`, `q`,
-`quadA a c q = a c² q + 1`. The source (Chen, Chen, Srivastava and Parshad, 2023, (3.1)) defines
-`A₁` for `a, c, q > 0`. -/
+`quadA a c q = a c² q + 1`.
+
+Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
+17 (2023), 2350077 (arXiv:2303.04919), equation (3.1), which defines `A₁` for `a, c, q > 0`. -/
 def quadA (a c q : ℝ) : ℝ := a * c ^ 2 * q + 1
 
 /-- **Allee–fear competition model: coefficient `A₂`.** For all real `a`, `c`, `p`, `q`,
-`quadB a c p q = -(2 a c q + a c + p + 1)`. The source (Chen, Chen, Srivastava and Parshad, 2023,
-(3.1)) defines `A₂` for `a, c, q > 0` and `0 < p < 1`. -/
+`quadB a c p q = -(2 a c q + a c + p + 1)`.
+
+Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
+17 (2023), 2350077 (arXiv:2303.04919), equation (3.1), which defines `A₂` for `a, c, q > 0` and
+`0 < p < 1`. -/
 def quadB (a c p q : ℝ) : ℝ := -(2 * a * c * q + a * c + p + 1)
 
 /-- **Allee–fear competition model: coefficient `A₃`.** For all real `a`, `p`, `q`,
-`quadC a p q = a + a q + p`. The source (Chen, Chen, Srivastava and Parshad, 2023, (3.1)) defines
-`A₃` for `a, q > 0` and `0 < p < 1`. -/
+`quadC a p q = a + a q + p`.
+
+Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
+17 (2023), 2350077 (arXiv:2303.04919), equation (3.1), which defines `A₃` for `a, q > 0` and
+`0 < p < 1`. -/
 def quadC (a p q : ℝ) : ℝ := a + a * q + p
 
 /-- **Allee–fear competition model: discriminant `Δ`.** For all real `a`, `c`, `p`, `q`,
 `disc a c p q = A₂² - 4 A₁ A₃` with `A₁ = quadA a c q`, `A₂ = quadB a c p q`, `A₃ = quadC a p q`
-(Mathlib's `discrim`). The source (Chen, Chen, Srivastava and Parshad, 2023, Section 3) defines
-`Δ(q)` for `a, c, q > 0` and `0 < p < 1`. -/
+(Mathlib's `discrim`).
+
+Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
+17 (2023), 2350077 (arXiv:2303.04919), Section 3, which defines `Δ(q)` for `a, c, q > 0` and
+`0 < p < 1`. -/
 def disc (a c p q : ℝ) : ℝ := discrim (quadA a c q) (quadB a c p q) (quadC a p q)
 
 /-- **Allee–fear competition model: the value `x₁`.** For all real `a`, `c`, `p`, `q`,
 `rootLow a c p q = (-A₂ - √Δ) / (2 A₁)` with `A₁ = quadA a c q`, `A₂ = quadB a c p q` and
-`Δ = disc a c p q`, with `√Δ` read as `0` for `Δ < 0` and a quotient by zero read as `0`. The
-source (Chen, Chen, Srivastava and Parshad, 2023, Section 3) writes this root `x₁` of (3.1) for
-`Δ > 0`, `a, c, q > 0` and `0 < p < 1`. -/
+`Δ = disc a c p q`, with `√Δ` read as `0` for `Δ < 0` and a quotient by zero read as `0`.
+
+Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
+17 (2023), 2350077 (arXiv:2303.04919), Section 3, which writes this root `x₁` of (3.1) for `Δ > 0`,
+`a, c, q > 0` and `0 < p < 1`. -/
 def rootLow (a c p q : ℝ) : ℝ := (-quadB a c p q - √(disc a c p q)) / (2 * quadA a c q)
 
 /-- **Allee–fear competition model: the value `x₂`.** For all real `a`, `c`, `p`, `q`,
 `rootHigh a c p q = (-A₂ + √Δ) / (2 A₁)` with `A₁ = quadA a c q`, `A₂ = quadB a c p q` and
-`Δ = disc a c p q`, with `√Δ` read as `0` for `Δ < 0` and a quotient by zero read as `0`. The
-source (Chen, Chen, Srivastava and Parshad, 2023, Section 3) writes this root `x₂` of (3.1) for
-`Δ > 0`, `a, c, q > 0` and `0 < p < 1`. -/
+`Δ = disc a c p q`, with `√Δ` read as `0` for `Δ < 0` and a quotient by zero read as `0`.
+
+Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
+17 (2023), 2350077 (arXiv:2303.04919), Section 3, which writes this root `x₂` of (3.1) for `Δ > 0`,
+`a, c, q > 0` and `0 < p < 1`. -/
 def rootHigh (a c p q : ℝ) : ℝ := (-quadB a c p q + √(disc a c p q)) / (2 * quadA a c q)
 
 /-- **Allee–fear competition model: the value `q⋆`.** For all real `a`, `c`, `p`,
 `qStar a c p = (a² c² + 2 a c p + 2 a c + p² - 4 a - 2 p + 1) / (4 a (c² p - c p - c + 1))`, with
-a quotient by zero read as `0`. The source (Chen, Chen, Srivastava and Parshad, 2023, Section 4.2
-and Theorem 5.2) defines `q*` for `a, c > 0` and `0 < p < 1`. -/
+a quotient by zero read as `0`.
+
+Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
+17 (2023), 2350077 (arXiv:2303.04919), Section 4.2 and Theorem 5.2, which define `q*` for `a, c > 0`
+and `0 < p < 1`. -/
 def qStar (a c p : ℝ) : ℝ :=
   (a ^ 2 * c ^ 2 + 2 * a * c * p + 2 * a * c + p ^ 2 - 4 * a - 2 * p + 1) /
     (4 * a * (c ^ 2 * p - c * p - c + 1))
 
 /-- **Allee–fear competition model: interior equilibria.** For all real `a`, `b`, `c`, `p`, `q`,
-the set of points `(x, y)` with `0 < x`, `0 < y`, `xDot a p q x y = 0` and `yDot b c x y = 0`. The
-source (Chen, Chen, Srivastava and Parshad, 2023, Section 3) calls these the positive equilibria,
-for `a, b, c, q > 0` and `0 < p < 1`. -/
+the set of points `(x, y)` with `0 < x`, `0 < y`, `xDot a p q x y = 0` and `yDot b c x y = 0`.
+
+Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
+17 (2023), 2350077 (arXiv:2303.04919), Section 3, whose positive equilibria these are, for
+`a, b, c, q > 0` and `0 < p < 1`. -/
 def interiorEquilibria (a b c p q : ℝ) : Set (ℝ × ℝ) :=
   {e | 0 < e.1 ∧ 0 < e.2 ∧ xDot a p q e.1 e.2 = 0 ∧ yDot b c e.1 e.2 = 0}
 
 /-- **Allee–fear competition model: forward solutions.** For all real `a`, `b`, `c`, `p`, `q` and
 `x y : ℝ → ℝ`, `IsForwardSolution a b c p q x y` says that at every `t ≥ 0` the function `x` has
 derivative `xDot a p q (x t) (y t)` and `y` has derivative `yDot b c (x t) (y t)`, both within
-`[0, ∞)` (one-sided at `t = 0`). The source (Chen, Chen, Srivastava and Parshad, 2023, (2.2) and
-(2.3)) considers solutions with `x(0) > 0`, `y(0) > 0`, for `a, b, c, q > 0` and `0 < p < 1`. -/
+`[0, ∞)` (one-sided at `t = 0`).
+
+Source: S. Chen, F. Chen, V. Srivastava and R. D. Parshad, International Journal of Biomathematics
+17 (2023), 2350077 (arXiv:2303.04919), system (2.2) with the initial condition (2.3), `x(0) > 0` and
+`y(0) > 0`, for `a, b, c, q > 0` and `0 < p < 1`. -/
 def IsForwardSolution (a b c p q : ℝ) (x y : ℝ → ℝ) : Prop :=
   ∀ t, 0 ≤ t → HasDerivWithinAt x (xDot a p q (x t) (y t)) (Ici 0) t ∧
     HasDerivWithinAt y (yDot b c (x t) (y t)) (Ici 0) t
@@ -212,7 +243,7 @@ private theorem xDot_nullcline (a c p q x : ℝ) (hd : 1 + q * (1 - c * x) ≠ 0
 private theorem quadA_pos (ha : 0 < a) (hq : 0 < q) (c : ℝ) : 0 < quadA a c q := by
   unfold quadA; positivity
 
--- Mathlib's quadratic formula, in the form of `rootLow` and `rootHigh`.
+-- Mathlib's quadratic formula, in the form of `rootLow` and `rootHigh`, for `a, q > 0`, `Δ ≥ 0`.
 private theorem quad_eq_zero_iff (ha : 0 < a) (hq : 0 < q) (hΔ : 0 ≤ disc a c p q) (x : ℝ) :
     quadA a c q * x ^ 2 + quadB a c p q * x + quadC a p q = 0 ↔
       x = rootLow a c p q ∨ x = rootHigh a c p q := by
@@ -225,7 +256,7 @@ private theorem quad_eq_zero_iff (ha : 0 < a) (hq : 0 < q) (hΔ : 0 ≤ disc a c
   unfold rootLow rootHigh
   ring_nf
 
--- The factorization through the two roots.
+-- The factorization through the two roots, for `a, q > 0` and `Δ ≥ 0`.
 private theorem quad_eq_mul (ha : 0 < a) (hq : 0 < q) (hΔ : 0 ≤ disc a c p q) (x : ℝ) :
     quadA a c q * x ^ 2 + quadB a c p q * x + quadC a p q =
       quadA a c q * (x - rootLow a c p q) * (x - rootHigh a c p q) := by
@@ -280,7 +311,7 @@ private theorem rootHigh_eq_of_disc_eq_zero (hΔ : disc a c p q = 0) :
     rootHigh a c p q = -quadB a c p q / (2 * quadA a c q) := by
   unfold rootHigh; rw [hΔ, Real.sqrt_zero, add_zero]
 
--- `Δ` is affine in `q`, vanishing at `q⋆`.
+-- For `a > 0` and `c² p - c p - c + 1 ≠ 0`, `Δ` is affine in `q` and vanishes at `q⋆`.
 private theorem disc_eq_qStar (ha : 0 < a) (hden : c ^ 2 * p - c * p - c + 1 ≠ 0) (q : ℝ) :
     disc a c p q = 4 * a * (c ^ 2 * p - c * p - c + 1) * (qStar a c p - q) := by
   have h4 : 4 * a * (c ^ 2 * p - c * p - c + 1) ≠ 0 := mul_ne_zero (by positivity) hden
@@ -289,7 +320,8 @@ private theorem disc_eq_qStar (ha : 0 < a) (hden : c ^ 2 * p - c * p - c + 1 ≠
   unfold disc discrim quadA quadB quadC
   ring
 
-/-- Interior equilibria are the points `(x, 1 - c x)` with `x` a root of the quadratic. -/
+-- For `b, q > 0`, interior equilibria are the points `(x, 1 - c x)` with `x > 0`, `1 - c x > 0`
+-- and `x` a root of the quadratic.
 private theorem mem_interiorEquilibria_iff (hb : 0 < b) (hq : 0 < q) (x y : ℝ) :
     (x, y) ∈ interiorEquilibria a b c p q ↔
       0 < x ∧ 0 < 1 - c * x ∧ y = 1 - c * x ∧
@@ -320,7 +352,7 @@ private theorem mem_interiorEquilibria_iff (hb : 0 < b) (hq : 0 < q) (x y : ℝ)
     · unfold yDot; ring
 
 
--- Values of the quadratic at `x = 1`, `x = p` and `x = 1 / c`.
+-- Values of the quadratic at `x = 1`, `x = p` and (for `c ≠ 0`) `x = 1 / c`.
 private theorem quad_one (a c p q : ℝ) :
     quadA a c q * 1 ^ 2 + quadB a c p q * 1 + quadC a p q = a * (1 - c) * (1 + q * (1 - c)) := by
   rw [quad_eq]; ring
@@ -335,14 +367,14 @@ private theorem quad_inv (a c p q : ℝ) (hc : c ≠ 0) :
       -((1 - 1 / c) * (1 / c - p)) := by
   rw [quad_eq, mul_one_div_cancel hc]; ring
 
--- Sum of the roots: `A₁ (x₁ + x₂) = -A₂`.
+-- Sum of the roots: `A₁ (x₁ + x₂) = -A₂`, for `a, q > 0`.
 private theorem rootLow_add_rootHigh (ha : 0 < a) (hq : 0 < q) :
     quadA a c q * (rootLow a c p q + rootHigh a c p q) = -quadB a c p q := by
   have h1 := two_mul_rootLow (c := c) (p := p) ha hq
   have h2 := two_mul_rootHigh (c := c) (p := p) ha hq
   linarith
 
--- For `c p < 1` the vertex `-A₂ / (2 A₁)` of the quadratic lies to the right of `p`.
+-- For `a, c, q > 0`, `p < 1` and `c p < 1`, the vertex `-A₂ / (2 A₁)` lies to the right of `p`.
 private theorem two_mul_p_lt (ha : 0 < a) (hc : 0 < c) (hq : 0 < q) (hp1 : p < 1)
     (hcp : c * p < 1) : 2 * quadA a c q * p < -quadB a c p q := by
   unfold quadA quadB
@@ -351,7 +383,7 @@ private theorem two_mul_p_lt (ha : 0 < a) (hc : 0 < c) (hq : 0 < q) (hp1 : p < 1
     positivity
   nlinarith
 
-/-- Two interior equilibria for `0 < c < 1`, `Δ > 0`, `2 A₁ + A₂ > 0`. -/
+-- Two interior equilibria for `a, b, p, q > 0`, `p < 1`, `0 < c < 1`, `Δ > 0`, `2 A₁ + A₂ > 0`.
 private theorem interiorEquilibria_eq_pair (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hp : 0 < p)
     (hp1 : p < 1) (hq : 0 < q) (hc1 : c < 1) (hΔ : 0 < disc a c p q)
     (hv : 0 < 2 * quadA a c q + quadB a c p q) :
@@ -407,7 +439,8 @@ private theorem interiorEquilibria_eq_pair (ha : 0 < a) (hb : 0 < b) (hc : 0 < c
     · refine ⟨by linarith, ?_, rfl, Or.inr rfl⟩
       nlinarith
 
-/-- One interior equilibrium (the double root) for `0 < c < 1`, `Δ = 0`, `2 A₁ + A₂ > 0`. -/
+-- One interior equilibrium (the double root) for `a, b, p, q > 0`, `p < 1`, `0 < c < 1`, `Δ = 0`
+-- and `2 A₁ + A₂ > 0`.
 private theorem interiorEquilibria_eq_double (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hp : 0 < p)
     (hp1 : p < 1) (hq : 0 < q) (hc1 : c < 1) (hΔ : disc a c p q = 0)
     (hv : 0 < 2 * quadA a c q + quadB a c p q) :
@@ -445,8 +478,8 @@ private theorem two_quadA_add_quadB_c_one (a p q : ℝ) :
     2 * quadA a 1 q + quadB a 1 p q = 1 - a - p := by
   unfold quadA quadB; ring
 
-/-- At `c = 1`: the roots are `1` and `(a + a q + p) / (a q + 1)`; for `a + p < 1` there is one
-interior equilibrium, the smaller root; for `a + p ≥ 1` there is none. -/
+-- At `c = 1`, for `a, b, p, q > 0`: the roots are `1` and `(a + a q + p) / (a q + 1)`; for
+-- `a + p < 1` there is one interior equilibrium, the smaller root; for `a + p ≥ 1` there is none.
 private theorem interiorEquilibria_c_one (ha : 0 < a) (hb : 0 < b) (hp : 0 < p) (hq : 0 < q) :
     (∀ x, quadA a 1 q * x ^ 2 + quadB a 1 p q * x + quadC a p q = 0 ↔
       x = 1 ∨ x = (a + a * q + p) / (a * q + 1)) ∧
@@ -490,7 +523,8 @@ private theorem interiorEquilibria_c_one (ha : 0 < a) (hb : 0 < b) (hp : 0 < p) 
     · simp at h1
     · rw [one_mul, sub_pos, div_lt_one hden] at h1; linarith
 
-/-- For `c > 1` and `p < 1 / c` the smaller root gives the only interior equilibrium. -/
+-- For `a, b, p, q > 0`, `c > 1` and `p < 1 / c`, the smaller root gives the only interior
+-- equilibrium.
 private theorem interiorEquilibria_eq_low (ha : 0 < a) (hb : 0 < b) (hc : 1 < c) (hp : 0 < p)
     (hq : 0 < q) (hpc : p < 1 / c) :
     0 < disc a c p q ∧ p < rootLow a c p q ∧ rootLow a c p q < 1 / c ∧ 1 / c < rootHigh a c p q ∧
@@ -542,7 +576,7 @@ private theorem interiorEquilibria_eq_low (ha : 0 < a) (hb : 0 < b) (hc : 1 < c)
     linarith
 
 
--- The equilibria on the boundary of the closed quadrant.
+-- For `b, p > 0`, the equilibria on the axes `x = 0` and `y = 0`.
 private theorem boundary_equilibria (hb : 0 < b) (hp : 0 < p) {x y : ℝ} (h0 : x = 0 ∨ y = 0) :
     xDot a p q x y = 0 ∧ yDot b c x y = 0 ↔
       (x, y) = (0, 0) ∨ (x, y) = (1, 0) ∨ (x, y) = (p, 0) ∨ (x, y) = (0, 1) := by
@@ -675,8 +709,8 @@ private theorem linearType_triangular (α β γ : ℝ) :
   · rwa [linearType_eq_saddle_iff]
   · rw [linearType_eq_degenerate_iff, h, mul_zero]
 
--- At an interior equilibrium the off-diagonal product is positive, the `(1, 1)` entry is
--- negative, and the determinant is `b x y (2 A₁ x + A₂) / (1 + q y)`.
+-- For `a, b, c, q > 0`, at an interior equilibrium the off-diagonal product is positive, the
+-- `(1, 1)` entry is negative, and the determinant is `b x y (2 A₁ x + A₂) / (1 + q y)`.
 private theorem interior_jacobian (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hq : 0 < q) {x : ℝ}
     (hmem : (x, 1 - c * x) ∈ interiorEquilibria a b c p q) :
     0 < jacobian a b c p q x (1 - c * x) 0 1 * jacobian a b c p q x (1 - c * x) 1 0 ∧
@@ -733,7 +767,8 @@ section Stability
 
 variable {a b c p q : ℝ}
 
--- The linear type of the interior equilibria: `E₁*` saddle, `E₂*` stable node, `E₃*` degenerate.
+-- For `a, b, c, q > 0`, the linear type of the interior equilibria: `E₁*` saddle, `E₂*` stable
+-- node, `E₃*` degenerate.
 private theorem interior_stability (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hq : 0 < q) {x : ℝ}
     (hmem : (x, 1 - c * x) ∈ interiorEquilibria a b c p q) :
     (x = rootLow a c p q → 0 < disc a c p q →
@@ -770,7 +805,7 @@ private theorem interior_stability (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hq : 
 
 /-! ### The saddle-node bifurcation in the fear coefficient -/
 
--- For `0 < c < 1` and `0 < p < 1`, the denominator of `q⋆` is positive.
+-- For `0 < c < 1` and `p < 1`, the denominator of `q⋆` is positive.
 private theorem qStar_den_pos (hc : 0 < c) (hc1 : c < 1) (hp1 : p < 1) :
     0 < c ^ 2 * p - c * p - c + 1 := by
   have : c ^ 2 * p - c * p - c + 1 = (1 - c) * (1 - c * p) := by ring
@@ -779,7 +814,7 @@ private theorem qStar_den_pos (hc : 0 < c) (hc1 : c < 1) (hp1 : p < 1) :
   have : 0 < 1 - c := by linarith
   positivity
 
--- No interior equilibrium when the discriminant is negative.
+-- For `b, q > 0`, no interior equilibrium when the discriminant is negative.
 private theorem interiorEquilibria_eq_empty (hb : 0 < b) (hq : 0 < q) (hΔ : disc a c p q < 0) :
     interiorEquilibria a b c p q = ∅ := by
   ext ⟨x, y⟩
@@ -807,7 +842,7 @@ private theorem continuousAt_rootHigh_q (a c p q₀ : ℝ) (hA : quadA a c q₀ 
   have h2 : ContinuousAt (fun q => 2 * quadA a c q) q₀ := by unfold quadA; fun_prop
   exact h1.div h2 (mul_ne_zero two_ne_zero hA)
 
-/-- The saddle-node bifurcation at `q = q⋆` for `0 < c < 1`. -/
+-- The saddle-node bifurcation at `q = q⋆`, for `a, b > 0`, `0 < c < 1` and `0 < p < 1`.
 private theorem saddleNode (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hc1 : c < 1) (hp : 0 < p)
     (hp1 : p < 1) :
     (∀ q, disc a c p q = 0 ↔ q = qStar a c p) ∧
@@ -860,7 +895,8 @@ section Transcritical
 
 variable {a b p q : ℝ}
 
--- The determinant identity at any root `x` of the quadratic on the nullcline `y = 1 - c x`.
+-- The determinant identity at any root `x` of the quadratic on the nullcline `y = 1 - c x`, where
+-- `1 + q y ≠ 0`.
 private theorem det_jacobian_root {c x : ℝ} (hd : 1 + q * (1 - c * x) ≠ 0)
     (hquad : quadA a c q * x ^ 2 + quadB a c p q * x + quadC a p q = 0) :
     (jacobian a b c p q x (1 - c * x)).det =
@@ -901,7 +937,7 @@ private theorem continuousAt_rootHigh_c (a p q c₀ : ℝ) (hA : quadA a c₀ q 
   have h2 : ContinuousAt (fun c => 2 * quadA a c q) c₀ := by unfold quadA; fun_prop
   exact h1.div h2 (mul_ne_zero two_ne_zero hA)
 
--- The roots at `c = 1`.
+-- The roots at `c = 1`, for `a, q > 0`, according as `a + p < 1` or `a + p > 1`.
 private theorem roots_c_one (ha : 0 < a) (hq : 0 < q) :
     (a + p < 1 → rootHigh a 1 p q = 1 ∧ rootLow a 1 p q = (a + a * q + p) / (a * q + 1)) ∧
     (1 < a + p → rootLow a 1 p q = 1 ∧ rootHigh a 1 p q = (a + a * q + p) / (a * q + 1)) := by
@@ -921,8 +957,8 @@ private theorem roots_c_one (ha : 0 < a) (hq : 0 < q) :
     unfold quadA quadB
     constructor <;> field_simp <;> ring
 
--- Near `E₁ = (1, 0)` the equilibria are `E₁` and the root `X` of the quadratic on the nullcline,
--- when the other root `Z` stays away from `1`.
+-- For `b, p, q > 0`, near `E₁ = (1, 0)` the equilibria are `E₁` and the root `X` of the
+-- quadratic on the nullcline, when the other root `Z` stays away from `1`.
 private theorem equilibria_near_one {c X Z r : ℝ} (hb : 0 < b) (hp : 0 < p) (hq : 0 < q)
     (hA : 0 < quadA a c q)
     (hfac : ∀ t, quadA a c q * t ^ 2 + quadB a c p q * t + quadC a p q =
@@ -1001,8 +1037,8 @@ private theorem equilibria_near_one {c X Z r : ℝ} (hb : 0 < b) (hp : 0 < p) (h
       · rw [xDot_nullcline a c p q zx hd, hroot]; ring
       · unfold yDot; ring
 
--- The sign identities along the branch: with `Y = 1 - c X`,
--- `Y A (1/c - Z) = (1 - c) (1/c - p)`.
+-- For `c ≠ 0` and roots `X`, `Z` of the quadratic, with `Y = 1 - c X`:
+-- `Y A₁ (1/c - Z) = (1 - c) (1/c - p)`.
 private theorem branch_identity {c X Z : ℝ} (hc : c ≠ 0)
     (hfac : ∀ t, quadA a c q * t ^ 2 + quadB a c p q * t + quadC a p q =
       quadA a c q * (t - X) * (t - Z)) :
@@ -1012,11 +1048,13 @@ private theorem branch_identity {c X Z : ℝ} (hc : c ≠ 0)
   have hc1 : c * (1 / c) = 1 := mul_one_div_cancel hc
   linear_combination c * hinv - (quadA a c q * (1 / c - Z) - (1 / c - p)) * hc1
 
-/-- The transcritical bifurcation at `E₁` as `c` crosses `1`, for `a + p ≠ 1`. -/
+-- The transcritical bifurcation at `E₁` as `c` crosses `1`, for `a, b, q > 0`, `0 < p < 1` and
+-- `a + p ≠ 1`.
 private theorem transcritical (ha : 0 < a) (hb : 0 < b) (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
     (hap : a + p ≠ 1) :
     ∃ δ > 0, ∃ r > 0, ∃ E : ℝ → ℝ × ℝ, E 1 = (1, 0) ∧ ContinuousAt E 1 ∧
       ∀ c, |c - 1| < δ →
+        dist (E c) (1, 0) < r ∧
         (∀ z : ℝ × ℝ, dist z (1, 0) < r →
           (xDot a p q z.1 z.2 = 0 ∧ yDot b c z.1 z.2 = 0 ↔ z = (1, 0) ∨ z = E c)) ∧
         (0 < (E c).2 ↔ 0 < (1 - c) * (1 - a - p)) ∧
@@ -1120,8 +1158,6 @@ private theorem transcritical (ha : 0 < a) (hb : 0 < b) (hp : 0 < p) (hp1 : p < 
     have h1 : 0 < T 1 ^ 2 - 4 * D 1 := by rw [hT1, hD1]; nlinarith
     filter_upwards [hc.eventually (lt_mem_nhds h1)] with c hc'
     linarith
-  obtain ⟨δ, hδ, hδP⟩ := Metric.eventually_nhds_iff.1
-    (ev1.and (ev2.and (ev3.and (ev4.and (ev5.and (ev6.and (ev7.and (ev8.and (ev9.and ev10)))))))))
   -- the radius around `E₁`
   set r := min (min ((1 - p) / 2) (1 / 2)) (min (|1 - r₀| / 4) (1 / (2 * q))) with hr_def
   have hr : 0 < r := by
@@ -1130,10 +1166,19 @@ private theorem transcritical (ha : 0 < a) (hb : 0 < b) (hp : 0 < p) (hp1 : p < 
   have hr1 : r ≤ (1 - p) / 2 := le_trans (min_le_left _ _) (min_le_left _ _)
   have hr3 : r ≤ |1 - r₀| / 4 := le_trans (min_le_right _ _) (min_le_left _ _)
   have hr4 : r ≤ 1 / (2 * q) := le_trans (min_le_right _ _) (min_le_right _ _)
-  refine ⟨δ, hδ, r, hr, fun c => (X c, 1 - c * X c), by simp [hX1],
-    hXc.prodMk (continuousAt_const.sub (continuousAt_id.mul hXc)), ?_⟩
+  have hEc : ContinuousAt (fun c => (X c, 1 - c * X c)) 1 :=
+    hXc.prodMk (continuousAt_const.sub (continuousAt_id.mul hXc))
+  have ev11 : ∀ᶠ c in 𝓝 (1 : ℝ), dist (X c, 1 - c * X c) (1, 0) < r := by
+    have h1 : (X 1, 1 - 1 * X 1) = ((1 : ℝ), (0 : ℝ)) := by simp [hX1]
+    have := hEc.tendsto
+    rw [h1] at this
+    exact this.eventually (Metric.ball_mem_nhds _ hr)
+  obtain ⟨δ, hδ, hδP⟩ := Metric.eventually_nhds_iff.1 (ev1.and (ev2.and (ev3.and (ev4.and
+    (ev5.and (ev6.and (ev7.and (ev8.and (ev9.and (ev10.and ev11))))))))))
+  refine ⟨δ, hδ, r, hr, fun c => (X c, 1 - c * X c), by simp [hX1], hEc, ?_⟩
   intro c hc
-  obtain ⟨hP1, hP2, hP3, hP4, hP5, hP6, hP7, hP8, hP9, hP10⟩ := hδP (by rwa [Real.dist_eq])
+  obtain ⟨hP1, hP2, hP3, hP4, hP5, hP6, hP7, hP8, hP9, hP10, hP11⟩ :=
+    hδP (by rwa [Real.dist_eq])
   have hA := quadA_pos ha hq c
   have hYid := branch_identity hP2.ne' (hfac c hP1.le)
   have hpos : 0 < quadA a c q * (s * (1 / c - Z c)) := mul_pos hA hP4
@@ -1156,8 +1201,8 @@ private theorem transcritical (ha : 0 < a) (hb : 0 < b) (hp : 0 < p) (hp1 : p < 
   have hbXA : 0 < b * X c * quadA a c q := by positivity
   have hE1 := linearType_triangular (p - 1) (-a) (b * (1 - c))
   rw [← jacobian_one_zero a b c p q] at hE1
-  refine ⟨equilibria_near_one hb hp hq hA (hfac c hP1.le) hr1 hr4 hP8.ne' (fun t ht hZt => ?_),
-    ?_, ?_, fun hc1 => ?_, fun hc1 => ?_⟩
+  refine ⟨hP11, equilibria_near_one hb hp hq hA (hfac c hP1.le) hr1 hr4 hP8.ne'
+    (fun t ht hZt => ?_), ?_, ?_, fun hc1 => ?_, fun hc1 => ?_⟩
   · -- the other root is far from `1`
     rw [hZt] at ht
     have h1 := abs_sub_le (1 : ℝ) (Z c) r₀
@@ -1253,13 +1298,13 @@ private theorem IsForwardSolution.continuousOn_rate_y (h : IsForwardSolution a b
   continuousOn_const.mul ((continuousOn_const.sub h.continuousOn_y).sub
     (continuousOn_const.mul h.continuousOn_x))
 
--- Positivity of `y`.
+-- Positivity of `y` for `y 0 > 0`.
 private theorem y_pos_of_pos (h : IsForwardSolution a b c p q x y) (hy0 : 0 < y 0) :
     ∀ t, 0 ≤ t → 0 < y t := fun t ht =>
   pos_of_hasDerivWithinAt_eq_mul (g := fun s => b * (1 - y s - c * x s)) h.continuousOn_rate_y
     (fun s hs => (h s hs).2.congr_deriv (by unfold yDot; ring)) hy0 ht
 
--- The axis `y = 0` is invariant.
+-- The axis `y = 0` is invariant: `y 0 = 0` gives `y = 0` on `[0, ∞)`.
 private theorem y_eq_zero_of_eq_zero (h : IsForwardSolution a b c p q x y) (hy0 : y 0 = 0) :
     ∀ t, 0 ≤ t → y t = 0 := by
   have hext := fun t (ht : 0 ≤ t) => h.hasDerivAt_extend_y ht
@@ -1273,7 +1318,7 @@ private theorem y_eq_zero_of_eq_zero (h : IsForwardSolution a b c p q x y) (hy0 
   rw [← hYeq t ht]
   exact hz t ht
 
--- Positivity of `x` while `y ≥ 0`.
+-- Positivity of `x` for `x 0 > 0`, while `y ≥ 0`, for `q ≥ 0`.
 private theorem x_pos_of_pos (hq : 0 ≤ q) (h : IsForwardSolution a b c p q x y) (hx0 : 0 < x 0)
     (hy : ∀ t, 0 ≤ t → 0 ≤ y t) : ∀ t, 0 ≤ t → 0 < x t := fun t ht =>
   pos_of_hasDerivWithinAt_eq_mul (g := fun s => (1 - x s) * (x s - p) / (1 + q * y s) - a * y s)
@@ -1289,7 +1334,7 @@ private theorem x_pos_of_pos (hq : 0 ≤ q) (h : IsForwardSolution a b c p q x y
       · exact continuousOn_const.mul h.continuousOn_y)
     (fun s hs => (h s hs).1.congr_deriv (by unfold xDot; ring)) hx0 ht
 
--- `x(t) ≤ max (x 0) 1` while `y ≥ 0`.
+-- `x(t) ≤ max (x 0) 1` while `y ≥ 0`, for `a, q ≥ 0` and `p < 1`.
 private theorem x_le_max (ha : 0 ≤ a) (hp1 : p < 1) (hq : 0 ≤ q)
     (h : IsForwardSolution a b c p q x y) (hy : ∀ t, 0 ≤ t → 0 ≤ y t) :
     ∀ t, 0 ≤ t → x t ≤ max (x 0) 1 := by
@@ -1309,7 +1354,7 @@ private theorem x_le_max (ha : 0 ≤ a) (hp1 : p < 1) (hq : 0 ≤ q)
   intro t ht
   simpa [ht] using key t ht
 
--- `y(t) ≤ max (y 0) 1` while `x, y ≥ 0`.
+-- `y(t) ≤ max (y 0) 1` while `x, y ≥ 0`, for `b, c ≥ 0`.
 private theorem y_le_max (hb : 0 ≤ b) (hc : 0 ≤ c) (h : IsForwardSolution a b c p q x y)
     (hx : ∀ t, 0 ≤ t → 0 ≤ x t) (hy : ∀ t, 0 ≤ t → 0 ≤ y t) :
     ∀ t, 0 ≤ t → y t ≤ max (y 0) 1 := by
@@ -1327,7 +1372,7 @@ private theorem y_le_max (hb : 0 ≤ b) (hc : 0 ≤ c) (h : IsForwardSolution a 
   intro t ht
   simpa [ht] using key t ht
 
--- Comparison with the logistic solution, while `x, y ≥ 0`.
+-- Comparison with the logistic solution, for `b, c ≥ 0` and `y 0 > 0`, while `x, y ≥ 0`.
 private theorem y_le_logistic (hb : 0 ≤ b) (hc : 0 ≤ c) (h : IsForwardSolution a b c p q x y)
     (hy0 : 0 < y 0) (hx : ∀ t, 0 ≤ t → 0 ≤ x t) (hy : ∀ t, 0 ≤ t → 0 ≤ y t) :
     ∀ t, 0 ≤ t → y t ≤ logistic b 1 (y 0) t :=
@@ -1338,7 +1383,8 @@ private theorem y_le_logistic (hb : 0 ≤ b) (hc : 0 ≤ c) (h : IsForwardSoluti
       rw [div_one]
       nlinarith) rfl
 
--- `lim sup y ≤ 1`, in the form `y ≤ 1 + ε` eventually.
+-- `lim sup y ≤ 1`, in the form `y ≤ 1 + ε` eventually, for `b > 0` and `y 0 > 0` with `y` below
+-- the logistic solution.
 private theorem eventually_y_le (hb : 0 < b) (hy0 : 0 < y 0)
     (hle : ∀ t, 0 ≤ t → y t ≤ logistic b 1 (y 0) t) :
     ∀ ε > 0, ∀ᶠ t in atTop, y t ≤ 1 + ε := by
@@ -1349,7 +1395,8 @@ private theorem eventually_y_le (hb : 0 < b) (hy0 : 0 < y 0)
   filter_upwards [h1, eventually_ge_atTop 0] with t ht ht0
   linarith [hle t ht0]
 
--- Below the Allee threshold `x` tends to `0`.
+-- Below the Allee threshold `x` tends to `0`: for `a > 0`, `p < 1`, `q ≥ 0`, `0 < x 0 ≤ p`,
+-- `0 ≤ y ≤ Y` on `[0, ∞)`, and `x 0 < p` or `y 0 > 0`.
 private theorem tendsto_x_zero (ha : 0 < a) (hp1 : p < 1) (hq : 0 ≤ q)
     (h : IsForwardSolution a b c p q x y) (hx0 : 0 < x 0) (hxp : x 0 ≤ p)
     (hy : ∀ t, 0 ≤ t → 0 ≤ y t) {Y : ℝ} (hY : ∀ t, 0 ≤ t → y t ≤ Y)
@@ -1464,7 +1511,7 @@ private theorem tendsto_x_zero (ha : 0 < a) (hp1 : p < 1) (hq : 0 ≤ q)
   filter_upwards [eventually_ge_atTop 0] with t ht
   simp [Real.exp_log (hxpos t ht)]
 
--- With `x → 0` and `lim sup y ≤ 1`, a positive `y` tends to `1`.
+-- For `b > 0`, with `x → 0` and `lim sup y ≤ 1`, a positive `y` tends to `1`.
 private theorem tendsto_y_one (hb : 0 < b) (h : IsForwardSolution a b c p q x y)
     (hypos : ∀ t, 0 ≤ t → 0 < y t) (hx0 : Tendsto x atTop (𝓝 0))
     (hupper : ∀ ε > 0, ∀ᶠ t in atTop, y t ≤ 1 + ε) : Tendsto y atTop (𝓝 1) := by
@@ -1548,8 +1595,9 @@ Write `A₁ = quadA a c q`, `A₂ = quadB a c p q`, `A₃ = quadC a p q`, `Δ = 
    `stableNode` if `x = x₂` and `Δ > 0`, and `degenerate` with negative trace if `Δ = 0`.
 5. *Transcritical bifurcation at `c = 1`.* For `q > 0` and `a + p ≠ 1` there are `δ, r > 0` and
    `E : ℝ → ℝ × ℝ` with `E 1 = (1, 0)`, continuous at `1`, such that for every `c` with
-   `|c - 1| < δ`: the points within distance `r` of `(1, 0)` where both right-hand sides vanish
-   are exactly `(1, 0)` and `E c`; the second coordinate of `E c` is positive iff
+   `|c - 1| < δ`: `E c` lies within distance `r` of `(1, 0)`, and the points within distance `r`
+   of `(1, 0)` where both right-hand sides vanish are exactly `(1, 0)` and `E c`; the second
+   coordinate of `E c` is positive iff
    `(1 - c) (1 - a - p) > 0` and negative iff `(1 - c) (1 - a - p) < 0`; for `c < 1` the type of
    `J 1 0` is `saddle` and that of `J` at `E c` is `stableNode`; for `c > 1` they are
    `stableNode` and `saddle`.
@@ -1634,6 +1682,7 @@ theorem dynamics_equilibria_bifurcations {a b p : ℝ} (ha : 0 < a) (hb : 0 < b)
     (∀ q, 0 < q → a + p ≠ 1 →
       ∃ δ > 0, ∃ r > 0, ∃ E : ℝ → ℝ × ℝ, E 1 = (1, 0) ∧ ContinuousAt E 1 ∧
         ∀ c, |c - 1| < δ →
+          dist (E c) (1, 0) < r ∧
           (∀ z : ℝ × ℝ, dist z (1, 0) < r →
             (xDot a p q z.1 z.2 = 0 ∧ yDot b c z.1 z.2 = 0 ↔ z = (1, 0) ∨ z = E c)) ∧
           (0 < (E c).2 ↔ 0 < (1 - c) * (1 - a - p)) ∧
