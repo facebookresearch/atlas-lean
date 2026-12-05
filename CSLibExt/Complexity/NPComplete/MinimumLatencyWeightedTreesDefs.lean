@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MINIMUM LATENCY ON WEIGHTED TREES: definitions
-
-Source:
-R. Sitters, "The minimum latency problem is NP-hard for weighted trees", Integer Programming
-and Combinatorial Optimization (IPCO 2002), LNCS 2337, 230-239,
-doi:10.1007/3-540-47867-1_17, Corollary 2 (ii).
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -22,6 +14,19 @@ public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
+
+/-!
+# MINIMUM LATENCY ON WEIGHTED TREES: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumLatencyWeightedTreesWanted` use, moved here unchanged so
+that their proofs can import them.
+
+Source:
+R. Sitters, "The minimum latency problem is NP-hard for weighted trees", Integer Programming
+and Combinatorial Optimization (IPCO 2002), LNCS 2337, 230-239,
+doi:10.1007/3-540-47867-1_17, Corollary 2 (ii).
+-/
 
 @[expose] public section
 

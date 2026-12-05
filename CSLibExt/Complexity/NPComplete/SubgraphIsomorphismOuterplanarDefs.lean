@@ -6,16 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# SUBGRAPH ISOMORPHISM for connected outerplanar graphs: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
-Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT48] SUBGRAPH ISOMORPHISM (the
-unrestricted problem);
-M. M. Sysło, "The subgraph isomorphism problem for outerplanar graphs", Theoretical Computer
-Science 17 (1982), 91-97, doi:10.1016/0304-3975(82)90133-5.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -24,6 +14,21 @@ public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.SubgraphIsomorphismDefs
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import MathlibExt.GraphTheory.BookThicknessOfSubdivisionsDefs
+
+/-!
+# SUBGRAPH ISOMORPHISM for connected outerplanar graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.SubgraphIsomorphismOuterplanarWanted` use, moved here unchanged so
+that their proofs can import them.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT48] SUBGRAPH ISOMORPHISM (the
+unrestricted problem);
+M. M. Sysło, "The subgraph isomorphism problem for outerplanar graphs", Theoretical Computer
+Science 17 (1982), 91-97, doi:10.1016/0304-3975(82)90133-5.
+-/
 
 @[expose] public section
 

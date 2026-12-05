@@ -6,19 +6,24 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# PURE NASH EQUILIBRIUM in graphical games (3-bounded neighbourhood): definitions
-
-Source:
-G. Gottlob, G. Greco and F. Scarcello, "Pure Nash equilibria: hard and easy games", Journal of
-Artificial Intelligence Research 24 (2005), 357-406, doi:10.1613/jair.1683, Theorem 3.1.
--/
 module
 
 public import Batteries.Data.List.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.GameTheory.StrategicGame
+
+/-!
+# PURE NASH EQUILIBRIUM in graphical games (3-bounded neighbourhood): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PureNashGraphicalGamesWanted` use, moved here unchanged so that
+their proofs can import them.
+
+Source:
+G. Gottlob, G. Greco and F. Scarcello, "Pure Nash equilibria: hard and easy games", Journal of
+Artificial Intelligence Research 24 (2005), 357-406, doi:10.1613/jair.1683, Theorem 3.1.
+-/
 
 @[expose] public section
 

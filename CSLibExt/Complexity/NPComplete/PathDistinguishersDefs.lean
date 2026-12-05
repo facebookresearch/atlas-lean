@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Combinatorics.Digraph.Basic
+public import Mathlib.Data.Finset.Card
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # PATH DISTINGUISHERS: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PathDistinguishersWanted`
+use, moved here unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -15,12 +25,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT60] PATH DISTINGUIS
 S. N. Maheshwari, "Traversal marker placement problems are NP-complete", Report CU-CS-092-76,
 Department of Computer Science, University of Colorado, Boulder (1976).
 -/
-module
-
-public import Mathlib.Combinatorics.Digraph.Basic
-public import Mathlib.Data.Finset.Card
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

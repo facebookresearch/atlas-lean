@@ -41,7 +41,8 @@ NP-complete in the strong sense (Theorem 4.6, by a pseudo-polynomial transformat
 3-PARTITION). This is the restriction of SUBGRAPH ISOMORPHISM
 (`WantedExt.Complexity.NPComplete.SubgraphIsomorphismWanted`) to such instances. The instance
 type, the host graph `G` (`SubgraphIsomorphism.GraphHost`), the parent well-formedness condition
-(both edge lists simple) and the question are that module's; the restriction is added to
+(both edge lists simple) and the question are those of
+`CSLibExt.Complexity.NPComplete.SubgraphIsomorphismDefs`; the restriction is added to
 `WellFormed`. The pattern `H` is the same construction, `Cslib.Complexity.Karp.edgeGraph`, on
 the pattern's vertex count and edge list. A tree is Mathlib's `SimpleGraph.IsTree` (connected,
 which needs at least one vertex, and acyclic); a forest is an acyclic graph, Mathlib's

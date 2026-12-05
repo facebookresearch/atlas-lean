@@ -6,20 +6,25 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MULTI-ROBOT PATH PLANNING with bounded makespan: definitions
-
-Source:
-P. Surynek, "An optimization variant of multi-robot path planning is intractable",
-Proceedings of the Twenty-Fourth AAAI Conference on Artificial Intelligence (AAAI 2010),
-1261-1263, doi:10.1609/aaai.v24i1.7767.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# MULTI-ROBOT PATH PLANNING with bounded makespan: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MultiRobotPathPlanningMakespanWanted` use, moved here unchanged so
+that their proofs can import them.
+
+Source:
+P. Surynek, "An optimization variant of multi-robot path planning is intractable",
+Proceedings of the Twenty-Fourth AAAI Conference on Artificial Intelligence (AAAI 2010),
+1261-1263, doi:10.1609/aaai.v24i1.7767.
+-/
 
 @[expose] public section
 

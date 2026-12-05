@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MINIMUM EQUIVALENT DIGRAPH: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumEquivalentDigraphWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), MINIMUM EQUIVALENT
@@ -17,10 +26,6 @@ the minimum equivalent subgraph and the hardness connection); D. M. Moyles and G
 "An algorithm for finding a minimum equivalent graph of a digraph", Journal of the ACM 16
 (1969), 455-460.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
@@ -31,7 +36,6 @@ triple $(n, E, K)$ consisting of a natural number $n$ (the number of vertices), 
 of ordered pairs of natural numbers (the arcs) and a natural number $K$ (the bound on the number
 of arcs). -/
 abbrev MinimumEquivalentDigraphInstance := ℕ × List (ℕ × ℕ) × ℕ
-
 
 /-- **Directed adjacency for MINIMUM EQUIVALENT DIGRAPH.** For a finite list $E$ of ordered pairs
 of natural numbers and natural numbers $u$ and $v$, the directed adjacency test of $E$ at $(u, v)$
@@ -48,7 +52,6 @@ def Reachable (n : ℕ) (E : List (ℕ × ℕ)) (u v : ℕ) : Prop :=
   ∃ path : List ℕ, path.length ≤ n + 1 ∧ path ≠ [] ∧
     path.getD 0 0 = u ∧ path.getD (path.length - 1) 0 = v ∧
     ∀ j, j + 1 < path.length → DAdj E (path.getD j 0) (path.getD (j + 1) 0)
-
 
 /-- **Well-formed MINIMUM EQUIVALENT DIGRAPH instances.** An instance $(n, E, K)$ of MINIMUM
 EQUIVALENT DIGRAPH is well formed when the list $E$ has no repeated entries and every pair

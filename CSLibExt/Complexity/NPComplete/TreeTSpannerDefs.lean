@@ -6,16 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# TREE t-SPANNER (fixed t ≥ 4): definitions
-
-Source:
-L. Cai and D. G. Corneil, "Tree spanners", SIAM Journal on Discrete Mathematics 8 (1995),
-359-387, doi:10.1137/S0895480192237403;
-I. Papoutsakis, "Tree spanners of bounded degree graphs", arXiv:1503.06822 (Section 1: the
-attribution of NP-completeness for each `t ≥ 4` to Cai and Corneil, and Definition 1 of a tree
-`t`-spanner used below).
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -24,6 +14,20 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+
+/-!
+# TREE t-SPANNER (fixed t ≥ 4): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.TreeTSpannerWanted` use,
+moved here unchanged so that their proofs can import them.
+
+Source:
+L. Cai and D. G. Corneil, "Tree spanners", SIAM Journal on Discrete Mathematics 8 (1995),
+359-387, doi:10.1137/S0895480192237403;
+I. Papoutsakis, "Tree spanners of bounded degree graphs", arXiv:1503.06822 (Section 1: the
+attribution of NP-completeness for each `t ≥ 4` to Cai and Corneil, and Definition 1 of a tree
+`t`-spanner used below).
+-/
 
 @[expose] public section
 

@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.CycleCover
+
+/-!
 # VERTEX DISJOINT CYCLE COVER: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.VertexDisjointCycleCoverWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, web edition
@@ -19,13 +31,6 @@ R. M. Karp, "Reducibility among combinatorial problems", in *Complexity of Compu
 Computations*, Plenum Press (1972), 85-103, doi:10.1007/978-1-4684-2001-2_9 (HAMILTONIAN
 CIRCUIT, the case `K = 1`).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.CycleCover
 
 @[expose] public section
 

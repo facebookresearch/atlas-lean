@@ -6,17 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# ROOTED TREE ARRANGEMENT: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
-Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT45] ROOTED TREE
-ARRANGEMENT (transformation from OPTIMAL LINEAR ARRANGEMENT);
-F. Gavril, "Some NP-complete problems on graphs", Proceedings of the 11th
-Conference on Information Sciences and Systems, Johns Hopkins University,
-Baltimore (1977), 91-95.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -26,6 +15,21 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+
+/-!
+# ROOTED TREE ARRANGEMENT: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.RootedTreeArrangementWanted`
+use, moved here unchanged so that their proofs can import them.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT45] ROOTED TREE
+ARRANGEMENT (transformation from OPTIMAL LINEAR ARRANGEMENT);
+F. Gavril, "Some NP-complete problems on graphs", Proceedings of the 11th
+Conference on Information Sciences and Systems, Johns Hopkins University,
+Baltimore (1977), 91-95.
+-/
 
 @[expose] public section
 

@@ -38,7 +38,7 @@ so that no two edges on the same page cross?
 This is Chung, Leighton and Rosenberg's 2-page embeddability, in their Formulation 3 (vertices
 in order on a line or circle, edges as chords assigned to pages, chords on one page must not
 cross). It reuses `HasBookEmbedding G 2` from
-`WantedExt/GraphTheory/BookThicknessOfSubdivisionsWanted`: an injective spine position
+`MathlibExt.GraphTheory.BookThicknessOfSubdivisionsDefs`: an injective spine position
 `pos : V → ℕ` and a colouring of the edge set with `Fin 2` (the pages) such that crossing edges
 get different pages, where two edges cross (`IsCrossing`) when their endpoints interleave along
 the spine, `v ≺ x ≺ w ≺ y` for `e₁ = {v, w}` and

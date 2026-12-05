@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MinimumKConnectedSubgraphDefs
+
+/-!
 # MINIMUM K-CONNECTED SUBGRAPH for fixed K ≥ 2: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumKConnectedSubgraphFixedKWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -15,11 +25,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT31] MINIMUM K-CONNE
 SUBGRAPH, p. 198 (comment: "Both problems remain NP-complete for any fixed K ≥ 2 and can be
 solved trivially in polynomial time for K = 1"; reference: Chung and Graham, 1977).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MinimumKConnectedSubgraphDefs
 
 @[expose] public section
 

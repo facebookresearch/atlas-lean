@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # PATH WITH FORBIDDEN PAIRS OF ARCS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PathWithForbiddenPairsOfArcsWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,10 +27,6 @@ H. N. Gabow, S. N. Maheshwari and L. J. Osterweil, "On two problems in the gener
 program test paths", IEEE Transactions on Software Engineering SE-2 (1976), 227-231,
 doi:10.1109/TSE.1976.233819.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

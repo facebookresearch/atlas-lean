@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Fin
+
+/-!
 # SINGLE-SINK EDGE INSTALLATION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.SingleSinkEdgeInstallationWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 F. S. Salman, J. Cheriyan, R. Ravi and S. Subramanian, "Approximating the single-sink
@@ -19,11 +29,6 @@ P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
 Theory of NP-Completeness*, W. H. Freeman (1979), problem [ND12] STEINER TREE IN GRAPHS.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Fin
 
 @[expose] public section
 

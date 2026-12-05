@@ -6,19 +6,24 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Complexity.BooleanFunctions.OSSS
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MINIMUM SUFFICIENT REASON for decision trees: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumSufficientReasonDecisionTreesWanted` use, moved here
+unchanged so that their proofs can import them.
 
 Source:
 P. Barceló, M. Monet, J. Pérez and B. Subercaseaux, "Model interpretability through the lens
 of computational complexity", Advances in Neural Information Processing Systems 33
 (NeurIPS 2020), Proposition 6 (1) and Lemma 18; arXiv:2010.12265.
 -/
-module
-
-public import CSLibExt.Complexity.BooleanFunctions.OSSS
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

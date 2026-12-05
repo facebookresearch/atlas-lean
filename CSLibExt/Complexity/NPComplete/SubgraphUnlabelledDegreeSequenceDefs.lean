@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+
+/-!
 # SUBGRAPH WITH GIVEN UNLABELLED DEGREE SEQUENCE: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.SubgraphUnlabelledDegreeSequenceWanted` use, moved here unchanged
+so that their proofs can import them.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 6 (1985),
@@ -19,13 +31,6 @@ P. M. Camerini and F. Maffioli, "Unlabelled partition systems: optimization and 
 SIAM Journal on Algebraic and Discrete Methods 5 (1984), 426-441, doi:10.1137/0605041 (cited by
 Johnson as Report LCE83-1, Politecnico di Milano, 1983; full text not available here).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
 
 @[expose] public section
 

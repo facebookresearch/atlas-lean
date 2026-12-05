@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# SPANNING TREE WITH AT MOST K BRANCH VERTICES: definitions
-
-Source:
-L. Gargano, M. Hammar, P. Hell, L. Stacho and U. Vaccaro, "Spanning spiders and
-light-splitting switches", Discrete Mathematics 285 (2004), 83-95,
-doi:10.1016/j.disc.2004.04.005 (Section 2).
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -22,6 +14,19 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# SPANNING TREE WITH AT MOST K BRANCH VERTICES: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.SpanningTreeFewBranchVerticesWanted` use, moved here unchanged so
+that their proofs can import them.
+
+Source:
+L. Gargano, M. Hammar, P. Hell, L. Stacho and U. Vaccaro, "Spanning spiders and
+light-splitting switches", Discrete Mathematics 285 (2004), 83-95,
+doi:10.1016/j.disc.2004.04.005 (Section 2).
+-/
 
 @[expose] public section
 

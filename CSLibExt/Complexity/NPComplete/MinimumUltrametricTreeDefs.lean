@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+
+/-!
 # MINIMUM ULTRAMETRIC TREE: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumUltrametricTreeWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 B. Y. Wu, K.-M. Chao and C. Y. Tang, "Approximation and exact algorithms for constructing
@@ -17,11 +27,6 @@ also when the distance matrix is a metric);
 M. Křivánek and J. Morávek, "NP-hard problems in hierarchical-tree clustering", Acta
 Informatica 23 (1986), 311-323, doi:10.1007/BF00289116.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 
 @[expose] public section
 
