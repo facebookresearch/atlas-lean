@@ -19,7 +19,9 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 For a rate function `r : ℝ → ℝ` and `θ` with `r(θ) > 0`, `x ↦ r(θ) e^{-r(θ) x}` is the density,
 with respect to Lebesgue measure on `(0, ∞)`, of the exponential law of rate `r(θ)`. This file
 shows that, for every value of `r(θ)`, the measure with density `x ↦ r(θ) e^{-r(θ) x}` on
-`(0, ∞)` is Mathlib's `ProbabilityTheory.expMeasure (r θ)`, and that when `r(θ) > 0` and `r` has
+`(0, ∞)` is Mathlib's `ProbabilityTheory.expMeasure (r θ)` (`lawOf`, like Mathlib's `gammaPDF`,
+reads a negative density value as `0`, so for `r(θ) ≤ 0` both are the zero measure), and that
+when `r(θ) > 0` and `r` has
 derivative `r'(θ)` at `θ`, the family `θ' ↦ (x ↦ r(θ') e^{-r(θ') x})` has Fisher information
 `(r'(θ) / r(θ))²` at `θ`.
 
@@ -27,7 +29,8 @@ derivative `r'(θ)` at `θ`, the family `θ' ↦ (x ↦ r(θ') e^{-r(θ') x})` h
 
 * `lawOf_exponential_eq_expMeasure`: for every rate function `r` and every `θ`, the measure with
   density `x ↦ r(θ) e^{-r(θ) x}` with respect to Lebesgue measure on `(0, ∞)` is
-  `ProbabilityTheory.expMeasure (r θ)`.
+  `ProbabilityTheory.expMeasure (r θ)`; for `r(θ) ≤ 0` both are the zero measure, since negative
+  density values are read as `0`.
 * `fisherInformation_exponential`: for `r(θ) > 0` and `r` with derivative `r'` at `θ`, the
   family of functions `x ↦ r(θ') e^{-r(θ') x}` on `(0, ∞)` has Fisher information
   `(r' / r(θ))²` at `θ`.
@@ -44,10 +47,12 @@ namespace MathlibExt.Probability.Statistics.FisherInformation
 
 open MeasureTheory Set Real
 
-/-- **The law with an exponential density is Mathlib's exponential law.** For every rate
+/-- **The measure with density `r e^{-r x}` on `(0, ∞)` is `expMeasure r`.** For every rate
 function `r : ℝ → ℝ` and every `θ`, with no condition on the sign of `r θ`, the measure with
 density `x ↦ r θ e^{-r θ x}` with respect to Lebesgue measure on `(0, ∞)` (`lawOf`) is
-`ProbabilityTheory.expMeasure (r θ)`, Mathlib's exponential law of rate `r θ` when `r θ > 0`.
+`ProbabilityTheory.expMeasure (r θ)`. Both `lawOf` and Mathlib's `gammaPDF` read a negative
+density value as `0` (through `ENNReal.ofReal`), so for `r θ ≤ 0` both sides are the zero measure;
+for `r θ > 0` both are the exponential law of rate `r θ`.
 
 Source: derived here. -/
 theorem lawOf_exponential_eq_expMeasure (r : ℝ → ℝ) (θ : ℝ) :
