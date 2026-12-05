@@ -23,6 +23,11 @@ Use one shape convention to read the support of a limit. In the worked capstone,
 Return to the exponential example: above a fixed threshold its excess law is exact, but its finite block maximum is not Gumbel. Interpret a return level in units of blocks, not observations.
 
 - [Block maxima or threshold excesses?](threshold-excesses.md)
+- [Extracting maxima and excesses from an ordered record](threshold-scan.md)
+- [Generalized Pareto distribution function](threshold-gpd.md)
+- [Exact threshold stability for a GPD parent](threshold-stability.md)
+- [From an excess CDF to an exact block tail](threshold-to-block.md)
+- [Computing a return level under a GEV block model](gev-return-level.md)
 
 ## Scope and further reading
 
