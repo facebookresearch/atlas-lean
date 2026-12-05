@@ -1,4 +1,5 @@
-# Is Maximal Adjoint
+# Maximal adjoint of a dense partial operator
 
-`S` is the maximal adjoint of `T`: its domain is exactly the vectors
-admitting an adjoint witness, and its action is that unique witness.
+For a complex-linear partial map `T` with
+dense norm-domain, `S` is its maximal adjoint when `y ∈ dom S` is equivalent to existence of a
+unique `z : E` with `⟨T x, y⟩_B = ⟨x, z⟩_B` for every `x ∈ dom T`, and `S y` is that witness.

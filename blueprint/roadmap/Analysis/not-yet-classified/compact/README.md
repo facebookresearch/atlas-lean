@@ -25,3 +25,10 @@
 - [Left Regular surjective](left-regular-surjective.md)
 - [Left Regular bijective](left-regular-bijective.md)
 - [Compact](prod-map-mem-compact.md)
+
+## Additional APIs
+
+- [Compact finite-matrix representation](right-matrix-compact-hom.md)
+- [Hilbert-space form of a module rank-one operator](to-continuous-linear-map-rank-one.md)
+- [Module form of a Hilbert rank-one operator](of-continuous-linear-map-rank-one.md)
+- [Rank-one images in the module finite-rank span](of-continuous-linear-map-rank-one-mem-fi.md)

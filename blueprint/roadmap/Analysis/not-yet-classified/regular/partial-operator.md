@@ -1,4 +1,4 @@
-# Complex-linear partial endomorphism
+# Complex-linear partial operator
 
-A complex-linear partial endomorphism of E whose domain is a complex submodule.
-No density assumption is imposed on this carrier.
+A map `E →ₗ.[ℂ] E` is complex-linear on a complex
+submodule of `E`; this carrier imposes no density or regularity condition on that domain.

@@ -32,3 +32,12 @@
 - [Contravariant composition of cocompact maps](zero-at-infty-precomp-comp.md)
 - [Evaluation commutes with graded precomposition](zero-at-infty-eval-precomp.md)
 - [Coefficient postcomposition commutes with cocompact precomposition](zero-at-infty-postcomp-precomp.md)
+
+## Additional APIs
+
+- [Zero normalization preserves uniformity](normalize.md)
+- [Continuous bounded-orbit map on C₀ functions](uniform-c0-orbit.md)
+- [Value of the uniform C₀ orbit map](uniform-c0-orbit-apply.md)
+- [Asymptotic morphism induced on C₀ functions](uniform-c0-morphism.md)
+- [Value of the induced C₀ asymptotic family](uniform-c0-morphism-apply.md)
+- [Uniformity of the induced C₀ asymptotic morphism](is-uniform-uniform-c0-morphism.md)
