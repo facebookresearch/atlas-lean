@@ -24,5 +24,5 @@ Suppose $r_{00}=r_{01}=1/4$ and $r_{10}=r_{11}=3/4$. Then both stratum differenc
 
 ## Sources
 
-- Hernán and Robins, [*Causal Inference: What If*, January 2, 2025 text, §2.3 “Standardization”](https://miguelhernan.org/s/hernanrobins_WhatIf_2jan25.pdf), for averaging conditional risks with common target weights. Subtracting its two-stratum formula at two weights gives the displayed identity; no causal identification theorem is needed for the subtraction.
+- Hernán and Robins, [*Causal Inference: What If*, January 2, 2025 text, §2.3 “Standardization”, §4.3 and Fine Point 4.3 “Collapsibility and the odds ratio”](https://miguelhernan.org/s/hernanrobins_WhatIf_2jan25.pdf). Standardization averages conditional risks with common weights; the population risk difference averages the stratum risk differences. Subtracting that two-stratum formula at two weights gives the displayed identity. No causal identification theorem is needed for the subtraction.
 - VanderWeele and Knol (2014), [*A Tutorial on Interaction*, §1.2, Eq. (2)](https://hsph.harvard.edu/wp-content/uploads/2024/10/InteractionTutorial_EM-1.pdf), for the absolute interaction contrast used as the coefficient.

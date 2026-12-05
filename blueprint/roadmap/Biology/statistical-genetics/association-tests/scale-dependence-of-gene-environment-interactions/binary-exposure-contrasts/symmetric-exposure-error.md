@@ -17,12 +17,14 @@ In one marker stratum let the reference exposure prevalence be $1/4$, let $s=3/4
 ## Depends on
 
 - [Additive interaction of four conditional risks](four-cell-additive-contrast.md)
+- [Conditional independence given a discrete variable](../../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/cond-indep-discrete.md), with event $E^*=1$, outcome $Y$ and conditioning variable $(G,E)$.
 
 ## Proof depends on
 
 - [Risk conditional on a supported stratum](../../../../epidemiology/sensitivity-specificity-and-predictive-values/case-control-studies/odds-ratio-collapsibility/stratum-risk.md)
+- [Conditional independence given a discrete variable](../../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/cond-indep-discrete.md)
 - [Additive interaction of four conditional risks](four-cell-additive-contrast.md)
 
 ## Source
 
-Keogh et al. (2020), [STRATOS guidance on measurement error and misclassification, Part 1, §2.2, Eq. (4)](https://shawstat.org/wp-content/uploads/2021/03/STRATOS-ME-GuideancePart1-SIM2020.pdf), specifies the nondifferential binary classification model by sensitivity and specificity. The equal-prevalence, equal-accuracy formula is a specialization derived by conditioning on the reference exposure, not a universal bias correction.
+Keogh et al. (2020), [STRATOS guidance on measurement error and misclassification, Part 1, §2.2, Eq. (4), and §3.2.1, Eq. (14)](https://shawstat.org/wp-content/uploads/2021/03/STRATOS-ME-GuideancePart1-SIM2020.pdf). Equation (4) specifies the nondifferential binary classification model by sensitivity and specificity. Equation (14) gives the attenuation factor as positive predictive value plus negative predictive value minus one. Here both predictive values equal $s$. The source discusses a continuous response there, but the calculation is a difference of conditional means; for a binary indicator its mean is its risk. This is a specialization, not a universal bias correction.
