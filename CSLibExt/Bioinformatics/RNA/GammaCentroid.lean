@@ -21,29 +21,30 @@ import Mathlib.Tactic.NormNum
 The γ-centroid estimator of Hamada, Kiryu, Iwasaki and Asai (`Cslib.Bioinformatics.GammaCentroid`)
 for RNA secondary structure. A structure ensemble `E` of a sequence `s`
 (`SparseSankoff.Ensemble pair m s ℝ`) puts nonnegative weights `E.weight P` on finitely many
-secondary structures `P` of `s` (`Nussinov.IsStructure pair m s`): with total weight
-`Z = ∑_P E.weight P`, the structure `P` has probability `E.weight P / Z` and the pair `(i, j)` has
-the base-pair probability `E.pairProb (i, j)`, the probability of the structures containing it.
-Representing a set of pairs by its binary vector over the ordered pairs of positions of `s` makes
-`E` a posterior on binary vectors, whose marginals are the base-pair probabilities. For `Z > 0`
-and `0 ≤ γ ≤ 1`, the pairs of base-pair probability greater than `1 / (γ + 1)` form a secondary
-structure whose vector is a γ-centroid estimator over the vectors of all secondary structures of
-`s`, and the only one when no base-pair probability equals `1 / (γ + 1)`: the γ-centroid structure
-is found by thresholding the base-pair probabilities.
+secondary structures `P` of `s` (`Nussinov.IsStructure pair m s`): when the total weight
+`Z = ∑_P E.weight P` is positive, the structure `P` has probability `E.weight P / Z` and the pair
+`(i, j)` has the base-pair probability `E.pairProb (i, j)`, the probability of the structures
+containing it. Representing a set of pairs by its binary vector over the ordered pairs of positions
+of `s` turns `E` into weights on binary vectors (a posterior when `Z > 0`) whose marginals are the
+base-pair probabilities. For `Z > 0` and `0 ≤ γ ≤ 1`, the pairs of base-pair probability greater
+than `1 / (γ + 1)` form a secondary structure whose vector is a γ-centroid estimator over the
+vectors of all secondary structures of `s`, and the only one when no base-pair probability equals
+`1 / (γ + 1)`: the γ-centroid structure is found by thresholding the base-pair probabilities.
 
-McCaskill's ensemble of nonnegative additive base-pair weights (`SparseSankoff.ofWeight`, whose
-base-pair probabilities are `PartitionFunction.pairProb` by `SparseSankoff.pairProb_ofWeight`) and
-the Boltzmann ensemble of a loop energy model (`SparseSankoff.boltzmann`) have `Z > 0`
+McCaskill's product-weight ensemble (`SparseSankoff.ofWeight`: each secondary structure weighted
+by the product of nonnegative base-pair weights, the additive energy model of the McCaskill module;
+its base-pair probabilities are `PartitionFunction.pairProb` by `SparseSankoff.pairProb_ofWeight`)
+and the Boltzmann ensemble of a loop energy model (`SparseSankoff.boltzmann`) have `Z > 0`
 (`sum_weight_ofWeight_pos`, `sum_weight_boltzmann_pos`);
 `thresholdStructure_ofWeight_isGammaCentroidEstimator` states the thresholding for McCaskill's
-ensemble with `PartitionFunction.pairProb`.
+product-weight ensemble with `PartitionFunction.pairProb`.
 
 * `toVector s P`: the binary vector of a set `P` of pairs, over the ordered pairs of positions of
   `s`; `structureVectors pair m s`: the vectors of the secondary structures of `s`.
-* `structurePosterior E`: a binary vector gets the probability `E.prob` of the structures of `E` it
-  represents; this is nonnegative, vanishes off `structureVectors pair m s`, and has total weight
-  `1` when `Z > 0` (`structurePosterior_nonneg`, `structurePosterior_eq_zero`,
-  `sum_structurePosterior`).
+* `structurePosterior E`: a binary vector gets `E.prob` of the structures of `E` it represents
+  (their weight divided by `Z`, and `0` when `Z = 0`); this is nonnegative, vanishes off
+  `structureVectors pair m s`, and has total weight `1` when `Z > 0` (`structurePosterior_nonneg`,
+  `structurePosterior_eq_zero`, `sum_structurePosterior`).
 * `thresholdStructure E t`: the ordered pairs of positions of base-pair probability greater than
   `t`; for `t ≥ 1/2` it is a secondary structure (`isStructure_thresholdStructure`).
 
@@ -147,9 +148,9 @@ structure ensemble of a sequence `s` (`SparseSankoff.Ensemble pair m s ℝ`), wi
 pairs of `P`. Then for every ordered pair `(i, j)` of positions of `s`, the marginal weight
 `∑_{y : y (i, j) = 1} π(y)` equals the base-pair probability
 `E.pairProb (i, j) = (∑_{P ∋ (i, j)} E.weight P) / Z`. Both sides use Lean's convention
-`x / 0 = 0` when `Z = 0`. For McCaskill's ensemble of additive base-pair weights
-(`SparseSankoff.ofWeight`) the base-pair probabilities are `PartitionFunction.pairProb`
-(`SparseSankoff.pairProb_ofWeight`).
+`x / 0 = 0` when `Z = 0`. For McCaskill's product-weight ensemble (`SparseSankoff.ofWeight`), whose
+structures are weighted by products of nonnegative base-pair weights, the base-pair probabilities
+are `PartitionFunction.pairProb` (`SparseSankoff.pairProb_ofWeight`).
 
 Source: M. Hamada, H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in
 bioinformatics*, PLoS ONE 6 (2011), e16450, Eq. (7) and Appendix, "Secondary structure
@@ -233,9 +234,9 @@ represents (`structurePosterior`). Let `0 ≤ γ ≤ 1` and let `T` be the set o
 secondary structure; its vector is a γ-centroid estimator (`IsGammaCentroidEstimator`) over the
 vectors of all secondary structures of `s`; and if no ordered pair of positions has base-pair
 probability exactly `1 / (γ + 1)`, every secondary structure whose vector is a γ-centroid estimator
-equals `T`. McCaskill's ensemble of nonnegative additive base-pair weights
-(`SparseSankoff.ofWeight`) and the Boltzmann ensemble of a loop energy model
-(`SparseSankoff.boltzmann`) have positive total weight (`sum_weight_ofWeight_pos`,
+equals `T`. McCaskill's product-weight ensemble (`SparseSankoff.ofWeight`, whose structures are
+weighted by products of nonnegative base-pair weights) and the Boltzmann ensemble of a loop energy
+model (`SparseSankoff.boltzmann`) have positive total weight (`sum_weight_ofWeight_pos`,
 `sum_weight_boltzmann_pos`).
 
 Source: M. Hamada, H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in
@@ -271,8 +272,8 @@ theorem thresholdStructure_isGammaCentroidEstimator (E : Ensemble pair m s ℝ)
 
 /-! ### McCaskill's ensemble and the Boltzmann ensemble -/
 
--- McCaskill's ensemble of nonnegative additive base-pair weights has total weight at least `1`,
--- the weight of the empty structure, so positive total weight.
+-- McCaskill's product-weight ensemble of nonnegative base-pair weights has total weight at least
+-- `1`, the weight of the empty structure, so positive total weight.
 theorem sum_weight_ofWeight_pos {w : ℕ → ℕ → ℝ} (hw : ∀ i j, 0 ≤ w i j) :
     0 < ∑ P ∈ (ofWeight pair m s w hw).support, (ofWeight pair m s w hw).weight P :=
   lt_of_lt_of_le one_pos (one_le_sum_weight pair m s w hw)
@@ -285,11 +286,11 @@ theorem sum_weight_boltzmann_pos (L : Zuker.LoopEnergy) (RT : ℝ) :
     (mem_structures pair m s ∅).mpr ⟨by simp, by simp, by simp, by simp⟩
   exact sum_pos (fun _ _ => Real.exp_pos _) ⟨_, he⟩
 
--- The thresholding for McCaskill's ensemble of nonnegative additive base-pair weights `w`, with
--- its base-pair probabilities `PartitionFunction.pairProb`: for `0 ≤ γ ≤ 1`, the ordered pairs of
--- positions with `pairProb pair m s w i j > 1 / (γ + 1)` form a secondary structure whose vector is
--- a γ-centroid estimator, the only secondary structure with that property when no ordered pair of
--- positions has `pairProb pair m s w i j = 1 / (γ + 1)`.
+-- The thresholding for McCaskill's product-weight ensemble of nonnegative base-pair weights `w`,
+-- with its base-pair probabilities `PartitionFunction.pairProb`: for `0 ≤ γ ≤ 1`, the ordered
+-- pairs of positions with `pairProb pair m s w i j > 1 / (γ + 1)` form a secondary structure whose
+-- vector is a γ-centroid estimator, the only secondary structure with that property when no
+-- ordered pair of positions has `pairProb pair m s w i j = 1 / (γ + 1)`.
 theorem thresholdStructure_ofWeight_isGammaCentroidEstimator {w : ℕ → ℕ → ℝ}
     (hw : ∀ i j, 0 ≤ w i j) {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) :
     thresholdStructure (ofWeight pair m s w hw) (1 / (γ + 1)) =

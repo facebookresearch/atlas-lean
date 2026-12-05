@@ -17,9 +17,10 @@ import Mathlib.Tactic.NormNum
 
 The sequence `(1, 0, 1)` over the alphabet `Bool`, with `a` pairing `b` exactly when `a ≠ b` and
 minimum hairpin `m = 0`, has the candidate pairs `(0, 1)` and `(1, 2)`, which share position `1`:
-its secondary structures are `∅`, `{(0, 1)}` and `{(1, 2)}`. McCaskill's ensemble
-`E = SparseSankoff.ofWeight pairB 0 s₃ w` with the weights `w 0 1 = 3` and `w i j = 1` otherwise
-has total weight `Z = 1 + 3 + 1 = 5` and base-pair probabilities `3/5` for `(0, 1)`, `1/5` for
+its secondary structures are `∅`, `{(0, 1)}` and `{(1, 2)}`. McCaskill's product-weight ensemble
+`E = SparseSankoff.ofWeight pairB 0 s₃ w`, with the base-pair weights `w 0 1 = 3` and `w i j = 1`
+otherwise, weights them `1`, `3` and `1` (products over their pairs), so it has total weight
+`Z = 1 + 3 + 1 = 5` and base-pair probabilities `3/5` for `(0, 1)`, `1/5` for
 `(1, 2)` and `0` for every other pair; the two conflicting pairs have probabilities of sum
 `4/5 ≤ 1`.
 
@@ -128,7 +129,7 @@ example : pairProb pairB 0 s₃ w 0 1 + pairProb pairB 0 s₃ w 1 2 = 4 / 5 := b
   rw [pairProb_s₃, pairProb_s₃]
   norm_num
 
-/-- McCaskill's ensemble of the weights `w`. -/
+/-- McCaskill's product-weight ensemble of the base-pair weights `w`. -/
 noncomputable abbrev E : Ensemble pairB 0 s₃ ℝ := ofWeight pairB 0 s₃ w w_nonneg
 
 -- Its base-pair probabilities are those of the McCaskill module.
