@@ -43,7 +43,7 @@ algebra.
 
 The checker rejects full extraction with every dual vector and gap budget, although full
 extraction is individually rational; rejects the feasible posted price `1` at zero gap with every
-dual vector, and accepts it with the same dual exactly when the gap budget is at least `1 / 2`;
+dual vector, and accepts it with `dualThree` exactly when the gap budget is at least `1 / 2`;
 rejects the optimal primal with a corrupted dual, a negative dual, the wrong objective sign and a
 malformed primal. Under the prior with high-type probability `1 / 4`, it rejects the posted price
 `3` at zero gap with every dual, accepts the posted price `1` with its own certificate, and accepts
@@ -53,12 +53,13 @@ the posted price `3` with that certificate exactly when the gap budget is at lea
 
 * `TwoValueBuyerCertificate.isFeasibleRule_menu_iff`: the compiled rule of a menu is feasible iff
   the menu is a probability menu, individually rational and incentive compatible.
-* `TwoValueBuyerCertificate.certificate_accepted`: the checker accepts the posted price `3`.
-* `TwoValueBuyerCertificate.revenue_le_of_certificate`: the certified bound `3 / 2` on every
-  individually rational, incentive-compatible menu with sale probabilities in `[0, 1]`.
+* `TwoValueBuyerCertificate.certificate_accepted`: at equal probabilities, price `3` passes with
+  `dualThree` at zero gap.
+* `TwoValueBuyerCertificate.revenue_le_of_certificate`: at equal probabilities for values `1` and
+  `3`, every individually rational, incentive-compatible probability menu earns at most `3/2`.
 * `TwoValueBuyerCertificate.fullExtraction_rejected`: full extraction is rejected with every
   dual vector and gap budget.
-* `TwoValueBuyerCertificate.quarter_revenueAt_le_of_certificate`: under the switched prior, every
+* `TwoValueBuyerCertificate.quarter_revenueAt_le_of_certificate`: at high-type mass `1/4`, every
   individually rational, incentive-compatible menu with sale probabilities in `[0, 1]` earns at
   most `1`.
 
@@ -84,10 +85,10 @@ abbrev T1 : Fin 1 → Type := fun _ => Fin 2
 /-- The low value `1` and the high value `3`, indexed by `0` and `1`. -/
 def values : Fin 2 → ℚ := ![1, 3]
 
-/-- Equally likely types. -/
+/-- The buyer has values `1` and `3`, each with probability `1/2`. -/
 def prior : Fin 2 → ℚ := ![1 / 2, 1 / 2]
 
-/-- The switched prior: the high type has probability `1 / 4`. -/
+/-- The low value `1` has probability `3/4`, the high value `3` probability `1/4`. -/
 def quarterPrior : Fin 2 → ℚ := ![3 / 4, 1 / 4]
 
 /-- **The two-value buyer as a compiler instance.** Outcome `1` sells the item, worth `values θ`
@@ -119,15 +120,16 @@ def checks (p : Fin 2 → ℚ) (x : Fin (FinEnum.card (Col T1 (Fin 2))) → ℚ)
 
 /-! ### Rules of two-entry menus -/
 
-/-- Outcome weights of the rule that sells with probability `q θ` to the report `θ`. -/
+/-- The sale and keep weights at report `θ` are `q θ` and `1 - q θ`. Over the reals these are
+probabilities when `0 ≤ q θ ≤ 1`. -/
 def ruleQ {K : Type*} [Ring K] (q : Fin 2 → K) : Profile T1 → Fin 2 → K :=
   fun r o => if o = 1 then q (r 0) else 1 - q (r 0)
 
 /-- Charges of the rule that charges `t θ` to the report `θ`. -/
 def ruleT {K : Type*} (t : Fin 2 → K) : Profile T1 → Fin 1 → K := fun r _ => t (r 0)
 
-/-- The checker vector of the rule with sale probabilities `q` and charges `t`, each charge split
-into its positive and negative parts. -/
+/-- Encode the sale weights `q` and charges `t`, splitting each charge into its positive and
+negative parts. The weights need not be feasible to form this vector. -/
 def primal (q t : Fin 2 → ℚ) : Fin (FinEnum.card (Col T1 (Fin 2))) → ℚ :=
   encode (ruleQ q) (ruleT t) ∘ eC.symm
 
@@ -245,7 +247,7 @@ theorem objective_rule (p : Fin 2 → ℚ) (q t : Fin 2 → ℝ) :
       (p 0 : ℝ) * t 0 + (p 1 : ℝ) * t 1 := by
   simp [objective, sum_profile, ruleT, buyerInstance]
 
-/-- The compiled objective of a menu's rule under `prior` is `TwoValueBuyer.revenue`. -/
+/-- For equally likely values `1` and `3`, the menu objective is its expected charge. -/
 theorem objective_menu (m : Menu) :
     objective ((buyerInstance prior).map (Rat.castHom ℝ)) (ruleQ ![m.qL, m.qH])
       (ruleT ![m.tL, m.tH]) = revenue m := by
@@ -286,7 +288,7 @@ participation row, `1 / 2` on the high type's row against reporting low. -/
 def dualThree : Fin (FinEnum.card (Row T1 (Fin 2))) → ℚ :=
   dual ![0, 3 / 2] 0 ![1, 0] ![![0, 0], ![1 / 2, 0]]
 
-/-- **The checker accepts the posted price `3` with its dual at zero gap.** -/
+/-- With equally likely values `1` and `3`, price `3` passes the zero-gap check with `dualThree`. -/
 theorem certificate_accepted : checks prior primalThree dualThree 0 = true := by
   decide +kernel
 
@@ -299,10 +301,10 @@ theorem decode_primalThree :
   refine ⟨hQ.trans (congrArg ruleQ ?_), hT.trans (congrArg ruleT ?_)⟩ <;>
     funext θ <;> fin_cases θ <;> simp [postedThree]
 
-/-- **Certified optimality.** From the accepted certificate alone: the posted price `3` is
-individually rational and incentive compatible, the dual value is `3 / 2`, and every individually
-rational, incentive-compatible menu with probabilities in `[0, 1]` and arbitrary real charges
-earns at most `revenue postedThree = 3 / 2`. -/
+/-- For equally likely values `1` and `3`, the accepted certificate proves that price `3` is
+individually rational and incentive compatible and earns the dual value `3/2`. Every individually
+rational, incentive-compatible menu with sale probabilities in `[0, 1]` and arbitrary real
+charges earns at most `3/2`. -/
 theorem revenue_le_of_certificate :
     IndividuallyRational 1 3 postedThree ∧ IncentiveCompatible 1 3 postedThree ∧
       ((finRhs dsicReq (buyerInstance prior) eR ⬝ᵥ dualThree : ℚ) : ℝ) = 3 / 2 ∧
@@ -334,8 +336,8 @@ theorem decode_primalFull :
   refine ⟨hQ.trans (congrArg ruleQ ?_), hT.trans (congrArg ruleT ?_)⟩ <;>
     funext θ <;> fin_cases θ <;> simp [fullExtraction]
 
-/-- **Full extraction is rejected with every dual vector and every gap budget**, because it is
-not incentive compatible: acceptance would make its decoded rule feasible. -/
+/-- For equally likely values `1` and `3`, full extraction is rejected for every dual and every
+gap budget: high-to-low misreporting is profitable, whereas acceptance would imply feasibility. -/
 theorem fullExtraction_rejected (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℚ) (ε : ℚ) :
     checks prior primalFull y ε = false := by
   by_contra h
@@ -381,8 +383,8 @@ theorem primalOne_feasible :
     IsLPFeasible dsicReq (buyerInstance prior) (encode (ruleQ ![1, 1]) (ruleT ![1, 1])) := by
   decide +kernel
 
-/-- **The feasible posted price `1` is rejected at zero gap with every dual vector**: acceptance
-would make its expected charge `1` at least the `3 / 2` of the feasible posted price `3`. -/
+/-- For equally likely values `1` and `3`, feasible price `1` fails at zero gap with every dual:
+its expected charge is `1`, strictly below the `3/2` attained by feasible price `3`. -/
 theorem primalOne_rejected (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℚ) :
     checks prior primalOne y 0 = false := by
   by_contra h
@@ -398,7 +400,8 @@ theorem primalOne_rejected (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℚ) :
   simp only [revenue, revenueAt, postedOne] at this
   norm_num at this
 
-/-- The gap of the posted price `1` against `dualThree` is `1 / 2`, and every other check passes. -/
+/-- For equally likely values `1` and `3`, price `1` has gap `1/2` against `dualThree`, and all
+other checks pass. -/
 private theorem primalOne_dualThree_parts :
     (∀ i, 0 ≤ primalOne i) ∧
       (∀ j, (finMatrix dsicReq (buyerInstance prior) eR eC *ᵥ primalOne) j ≤
@@ -410,8 +413,8 @@ private theorem primalOne_dualThree_parts :
         finObjective (buyerInstance prior) eC ⬝ᵥ primalOne = 1 / 2 := by
   decide +kernel
 
-/-- **Gap threshold.** With the same dual, the posted price `1` is accepted exactly when the gap
-budget is at least `1 / 2`. -/
+/-- For equally likely values `1` and `3`, the checker accepts price `1` with `dualThree`
+exactly when the gap budget is at least `1/2`. -/
 theorem primalOne_accepted_iff (ε : ℚ) :
     checks prior primalOne dualThree ε = true ↔ 1 / 2 ≤ ε := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := primalOne_dualThree_parts
@@ -420,7 +423,7 @@ theorem primalOne_accepted_iff (ε : ℚ) :
   · exact fun h => h.2.2.2.2.2
   · exact fun h => ⟨h1, h2, h3, h4, by norm_num, h⟩
 
-/-- With the same dual, the posted price `1` is accepted at gap budget `1 / 2`. -/
+/-- For equally likely values `1` and `3`, price `1` with `dualThree` passes at budget `1/2`. -/
 theorem primalOne_accepted_half : checks prior primalOne dualThree (1 / 2) = true :=
   (primalOne_accepted_iff _).2 le_rfl
 
@@ -428,8 +431,8 @@ theorem primalOne_accepted_half : checks prior primalOne dualThree (1 / 2) = tru
 def dualNoParticipation : Fin (FinEnum.card (Row T1 (Fin 2))) → ℚ :=
   dual ![0, 3 / 2] 0 0 ![![0, 0], ![1 / 2, 0]]
 
-/-- **Corrupted dual.** The optimal primal with a dual that drops the participation weight is
-rejected. -/
+/-- For equally likely values `1` and `3`, removing the low participation weight from `dualThree`
+makes the zero-gap check reject the price-`3` primal. -/
 theorem dualNoParticipation_rejected :
     checks prior primalThree dualNoParticipation 0 = false := by
   decide +kernel
@@ -440,8 +443,8 @@ low type's profile. The two rows have opposite coefficients, so the shift change
 def dualNegative : Fin (FinEnum.card (Row T1 (Fin 2))) → ℚ :=
   dual ![-1 / 2, 3 / 2] ![-1 / 2, 0] ![1, 0] ![![0, 0], ![1 / 2, 0]]
 
-/-- The negative dual covers the objective in every column of the compiled program and closes
-the gap: only its sign is wrong. -/
+/-- For equally likely values `1` and `3`, `dualNegative` covers every objective column and
+matches the price-`3` primal objective. Only the dual sign check fails. -/
 theorem dualNegative_covers :
     (∀ i, finObjective (buyerInstance prior) eC i ≤
         ((finMatrix dsicReq (buyerInstance prior) eR eC)ᵀ *ᵥ dualNegative) i) ∧
@@ -449,16 +452,16 @@ theorem dualNegative_covers :
         finObjective (buyerInstance prior) eC ⬝ᵥ primalThree := by
   decide +kernel
 
-/-- **Negative dual weight.** The checker rejects the negative dual. -/
+/-- For equally likely values `1` and `3`, price `3` with `dualNegative` fails at zero gap. -/
 theorem dualNegative_rejected : checks prior primalThree dualNegative 0 = false := by
   decide +kernel
 
-/-- **Wrong objective sign.** Negating the prior, which negates the objective, makes the checker
-reject the certificate. -/
+/-- Negating both equal weights `1/2` negates the objective of the values-`1,3` instance. The
+checker then rejects the price-`3` primal with `dualThree` at zero gap. -/
 theorem wrongSign_rejected : checks (-prior) primalThree dualThree 0 = false := by
   decide +kernel
 
-/-- A malformed primal vector with sale probability `-1` for the low report. -/
+/-- A malformed primal with sale weight `-1` and keep weight `2` at the low report. -/
 def primalMalformed : Fin (FinEnum.card (Col T1 (Fin 2))) → ℚ := primal ![-1, 1] ![0, 3]
 
 /-- **Malformed primal.** The checker rejects a primal vector with a negative entry. -/
@@ -474,21 +477,21 @@ normalization rows of the low and high profiles, `1` on the low type's participa
 def dualQuarter : Fin (FinEnum.card (Row T1 (Fin 2))) → ℚ :=
   dual ![1 / 4, 3 / 4] 0 ![1, 0] ![![0, 0], ![1 / 4, 0]]
 
-/-- **Switched prior, old certificate.** Under `quarterPrior` the checker rejects the posted
-price `3` with its old dual. -/
+/-- With values `1` and `3` of probabilities `3/4` and `1/4`, price `3` with `dualThree` fails
+the zero-gap check. -/
 theorem quarter_certificate_rejected :
     checks quarterPrior primalThree dualThree 0 = false := by
   decide +kernel
 
-/-- **Switched prior, new certificate.** Under `quarterPrior` the checker accepts the posted
-price `1` with its own dual. -/
+/-- With values `1` and `3` of probabilities `3/4` and `1/4`, price `1` with `dualQuarter`
+passes the zero-gap check. -/
 theorem quarter_certificate_accepted :
     checks quarterPrior primalOne dualQuarter 0 = true := by
   decide +kernel
 
-/-- Under the switched prior every individually rational, incentive-compatible menu with
-probabilities in `[0, 1]` and arbitrary real charges earns at most `1`, the revenue of the
-posted price `1`. -/
+/-- With values `1` and `3` of probabilities `3/4` and `1/4`, every individually rational,
+incentive-compatible menu with sale probabilities in `[0, 1]` and arbitrary real charges earns
+at most `1`, the expected charge of price `1`. -/
 theorem quarter_revenueAt_le_of_certificate (m : Menu) (hm : ProbabilityMenu m)
     (hir : IndividuallyRational 1 3 m) (hic : IncentiveCompatible 1 3 m) :
     revenueAt (3 / 4) (1 / 4) m ≤ 1 := by
@@ -500,8 +503,8 @@ theorem quarter_revenueAt_le_of_certificate (m : Menu) (hm : ProbabilityMenu m)
   have := hopt _ _ ((isFeasibleRule_menu_iff quarterPrior m).2 ⟨hm, hir, hic⟩)
   rwa [quarter_objective_menu, quarter_objective_menu, revenueAt_quarter.1] at this
 
-/-- **Switched prior.** Under `quarterPrior` the posted price `3` is rejected at zero gap with
-every dual vector, since the posted price `1` earns more. -/
+/-- With values `1` and `3` of probabilities `3/4` and `1/4`, price `3` is rejected at zero gap
+for every dual, since price `1` earns more. -/
 theorem quarter_primalThree_rejected (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℚ) :
     checks quarterPrior primalThree y 0 = false := by
   by_contra h
@@ -529,8 +532,8 @@ private theorem quarter_primalThree_parts :
         finObjective (buyerInstance quarterPrior) eC ⬝ᵥ primalThree = 1 / 4 := by
   decide +kernel
 
-/-- **Switched prior, gap threshold.** With the certificate of the posted price `1`, the posted
-price `3` is accepted exactly when the gap budget is at least `1 / 4`. -/
+/-- With values `1` and `3` of probabilities `3/4` and `1/4`, price `3` with `dualQuarter`
+is accepted exactly when the gap budget is at least `1/4`. -/
 theorem quarter_primalThree_accepted_iff (ε : ℚ) :
     checks quarterPrior primalThree dualQuarter ε = true ↔ 1 / 4 ≤ ε := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := quarter_primalThree_parts

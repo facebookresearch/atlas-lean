@@ -30,9 +30,9 @@ differ.
   question answers yes (`veto_23_weak_yes`).
 * Exercise 12.1. The reduction `partitionToVeto` on `[1, 1, 2]` and `[1, 3]` has the same
   sincere part, with scores `2, 5, 5` (`honest_same`). On `[1, 1, 2]` the coalition of weights
-  `2, 2, 4` succeeds with scores `10, 9, 9` (`reduction_112_yes`); on `[1, 3]` the reachable
-  weights vetoing `C` are `0, 2, 6, 8`, never `4`, and the image instance is a no-instance
-  (`reduction_13_no`), matching PARTITION on both inputs.
+  `2, 2, 4` succeeds with scores `10, 9, 9` (`reduction_112_yes`). On `[1, 3]` the coalition can
+  add `0, 2, 6, 8` veto weight to `C`, never the required `4`, so the instance is a no-instance
+  (`reduction_13_no`). The sincere `ABC` ballot adds `1`, giving final veto counts `1, 3, 7, 9`.
 * Exercise 12.2. On `[1]`, the single coalition member of weight `2` vetoing `B` makes `A` a
   co-winner with scores `4, 2, 4`, although `[1]` has no partition and the strict instance is a
   no-instance (`reduction_weak_reading_wrong`).
@@ -71,8 +71,8 @@ def WeakVetoManipulable (S : List (List ℕ × ℕ)) (ws : List ℕ) (p : ℕ) :
   ∃ T : List (List ℕ), T.length = ws.length ∧ (∀ v ∈ T, v.Perm [0, 1, 2]) ∧
     WeakVetoWinner (S ++ T.zip ws) p
 
-/-- A concrete PARTITION-free decision of strict veto manipulation, through the finite list of
-sublists of the coalition weights. -/
+/-- A finite sublist criterion for strict veto manipulation: some sublist of the coalition
+weights must satisfy both strict veto-count inequalities. -/
 theorem exists_ballots_iff_sublists (S : List (List ℕ × ℕ)) (ws : List ℕ) {p : ℕ} (hp : p < 3) :
     (∃ T : List (List ℕ), T.length = ws.length ∧ (∀ v ∈ T, v.Perm [0, 1, 2]) ∧
         ∀ c < 3, c ≠ p → vetoCount (S ++ T.zip ws) p < vetoCount (S ++ T.zip ws) c) ↔
@@ -141,8 +141,9 @@ theorem reduction_112_yes :
       PartitionFeasible [1, 1, 2] :=
   ⟨rfl, by decide, by decide, (VetoPartitionTests.partitionFeasible_iff_sublists _).mpr (by decide)⟩
 
-/-- **`[1, 3]`: no.** The coalition weights are `2, 6`; the weight vetoing `C` is one of
-`0, 2, 6, 8`, never `4`; the image instance is a no-instance, and `[1, 3]` has no partition. -/
+/-- **`[1, 3]`: no.** The coalition weights are `2, 6`, so its contribution to the veto weight
+against `C` can be `0, 2, 6, 8`, never `4`. The image is a no-instance, and `[1, 3]` has no
+partition. -/
 theorem reduction_13_no :
     (partitionToVeto [1, 3]).2.1 = [2, 6] ∧ [2, 6].sublists.map List.sum = [0, 2, 6, 8] ∧
       (¬ ∃ T : List (List ℕ), T.length = [2, 6].length ∧ (∀ v ∈ T, v.Perm [0, 1, 2]) ∧
@@ -155,7 +156,12 @@ theorem reduction_13_no :
   · rw [VetoPartitionTests.partitionFeasible_iff_sublists]
     decide
 
-/-- The direct decision agrees with the library PARTITION gadget on `[1, 3]`. -/
+/-- Including the sincere `ABC` ballot of weight `1`, the possible total weights vetoing `C`
+are `1, 3, 7, 9`, not the coalition contributions `0, 2, 6, 8`. -/
+example : [2, 6].sublists.map (fun s => vetoCount (partitionToVeto [1, 3]).1 2 + s.sum) =
+    [1, 3, 7, 9] := by decide
+
+/-- The sublist criterion rules out a strict win in the veto instance for `[1, 3]`. -/
 example : ¬ ∃ T : List (List ℕ), T.length = (partitionToVeto [1, 3]).2.1.length ∧
     (∀ v ∈ T, v.Perm [0, 1, 2]) ∧ ∀ c < 3, c ≠ 0 →
       vetoCount ((partitionToVeto [1, 3]).1 ++ T.zip (partitionToVeto [1, 3]).2.1) 0 <
