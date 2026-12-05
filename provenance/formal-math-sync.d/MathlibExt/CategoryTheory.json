@@ -46,6 +46,24 @@
       "upstream_sha256": "33efe01b06f23b084995075c8b7290a11f11cdae0fdcdc16978f09d348382255"
     },
     {
+      "path": "MathlibExt/CategoryTheory/Abelian/DeltaFunctor/ChangeIso.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "dc332b374bbf52ba16d4967d081e08779ab51918fb3a6c82a0ae32db4f876470",
+      "rationale": "Use the Atlas header and standalone mathematics for exact-source changes of cohomological delta-functors. Preserve independent category universes and the original short-exact-preserving hypotheses. Remove procedural comments and unnecessary input-type or evaluated-component aliases; use canonical precomposition functors, their composition isomorphisms and ShortComplex.mapFunctor. Preserve the source-functor isomorphism and its degree/connecting laws.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "ab58b97c50b9032d3227b5726dec3358f2f3397f0d848a9baaf1e2bc1449e9dc"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/DeltaFunctor/CoefficientReindex.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "0fbea6e7ee87c5a9f57d73d2e112643328b9b2308e35adee1bc26c71ed58b948",
+      "rationale": "Use the Atlas header and standalone mathematics for exact-source changes of cohomological delta-functors. Preserve independent category universes and the original short-exact-preserving hypotheses. Remove procedural comments and unnecessary input-type or evaluated-component aliases; use canonical precomposition functors, their composition isomorphisms and ShortComplex.mapFunctor. Replace coordinate wrappers by the actual pulled-back comparison isomorphism constructed through precomposeFunctor.mapIso and the two source-composition comparisons, with genuine component, object-naturality and connecting equations. No auxiliary exactInputSequence type or outcome certificate is used. Replace the two failed definitional-equality proof steps by explicit canonical delta-morphism/component/associator projections and literal precompose/functor-map normalization. The pulled-back isomorphism and every source/target map, hypothesis and universe remain unchanged. Use typed public Iso.trans_hom and Functor.mapIso_hom equalities for the full morphism before projecting its degree component with congrArg; reduce the public composition and precomposition projections afterward. All comparison maps, hypotheses, worlds and naturality statements are unchanged. Specialize the public Hom.comp_app law at the explicit three precomposition objects before evaluating at X, preventing inference through opaque exact-source object aliases; public component formulas and all universes remain unchanged. Reduce the degree-component projections first, then evaluate the resulting NatTrans composition, functor associator and whisker at the literal source object in a second simplification pass. All statements, exact-source hypotheses, maps and universes remain unchanged. Re-ascribe the whole component equality at literal functor compositions before implicit-transparency simplification, so the composition dictionary contains no partially unfolded precompose.T object aliases. Preserve every generic preadditive/exact-source hypothesis, map, statement and universe. Evaluate the full comparison directly as component morphisms in D before simplifying associator and whisker components; preserve the general preadditive/exact-source hypotheses, coefficient worlds and all maps. Close the actual comparison component by typed native Category.comp_id, retaining the complete comparison maps and independent worlds.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "03f938dda5d8ba9831057472f67dd60ed0199e3e6bf2f26ac66c770dfc0278b0"
+    },
+    {
       "path": "MathlibExt/CategoryTheory/Abelian/DeltaFunctor/DimensionShift.lean",
       "backport": "not-needed",
       "disposition": "diverged",
@@ -100,6 +118,15 @@
       "upstream_sha256": "c736eacb84551a5dda00b7004b96f8645d221504b50517db35f6efa22b87c513"
     },
     {
+      "path": "MathlibExt/CategoryTheory/Abelian/DeltaFunctor/MappedConnecting.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "1be555c8ac6ad45bb25e523fb1ae5feb9ab398e15e357eb7fded62cbd8f29cdb",
+      "rationale": "Use the Atlas header and standalone mathematics for exact-source changes of cohomological delta-functors. Preserve independent category universes and the original short-exact-preserving hypotheses. Remove procedural comments and unnecessary input-type or evaluated-component aliases; use canonical precomposition functors, their composition isomorphisms and ShortComplex.mapFunctor. Remove the mappedConnecting definition alias and state its meaningful isomorphism-component equation directly on the canonical precomposed connecting maps.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "d298395430e7c08570607cc0aa492f71633da2933a8eba6ee44542bcbff17146"
+    },
+    {
       "path": "MathlibExt/CategoryTheory/Abelian/DeltaFunctor/Postcomposition.lean",
       "backport": "not-needed",
       "disposition": "diverged",
@@ -107,6 +134,15 @@
       "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "3fceda00589aa53cdd5103e355372455645f62b18af58b0d5d96a6e069382f7a"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/DeltaFunctor/PrecompositionCoherence.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "4207adaaa9a1354d89054f83eb7ba4ec1481927b141f69e1f2a09d70f0db04e1",
+      "rationale": "Use the Atlas header and standalone mathematics for exact-source changes of cohomological delta-functors. Preserve independent category universes and the original short-exact-preserving hypotheses. Remove procedural comments and unnecessary input-type or evaluated-component aliases; use canonical precomposition functors, their composition isomorphisms and ShortComplex.mapFunctor. Add identity/composition laws for source-change morphisms and their natural transformation on all delta-functor morphisms; these use the underlying degree-functor laws and naturality. Add the required inverse degree-component projection for the composition isomorphism, so clients use the canonical functor associator without assuming imported definitions unfold.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "7bdbb9d0b0d5bf8e612a83810d562fde755752b7bfb0a10c3b3a2a636e40e69d"
     },
     {
       "path": "MathlibExt/CategoryTheory/Abelian/DeltaFunctor/Transport.lean",
@@ -170,6 +206,42 @@
       "rationale": "Import the reusable general homological algebra API with Atlas copyright and mathematical documentation, preserving its public hypotheses and eliminating source-campaign commentary. Expand declaration and module docstrings into self-contained mathematical statements with their exact hypotheses, objects, maps, signs and conventions; move implementation prose to ordinary comments. All noncomment Lean tokens, declaration names/privacy and proofs are unchanged.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "10f380592eb42a0eba5ad84cf75f8d1d39717a897c785c9d1fe5b2908b8f07aa"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/DerivedCoyonedaConnecting.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "1d7e02ff3d09f2bfbae96d98ca0607585daa0fc4b6a018ad8dfee075288840f4",
+      "rationale": "Use the Atlas header and standalone declaration documentation for the resolution-Coyoneda and Ext connecting comparisons. Preserve the supplied-horseshoe cohomology representative calculation and its omission of a global injective-resolution hypothesis; state that setting accurately. Remove all four compatibility options. Identify the canonical functor comparison by forward morphism/function extensionality, and derive its connecting equation from the public endpoint-boundary and RDdelta-ofEndpoints formulas instead of an opaque chosen-data change. Retain the original additive functors, Ext universe, resolutions, coaugmentation and connecting maps, signs and all public names. The proof and documentation changes are recorded rather than claimed token-identical. Import the public endpoint comparison explicitly and use typed native inverse cancellation and literal C-valued representative equations; retain supplied injective horseshoes and the covariant Ext composition order. Explicitly import the existing public DerivedCoyoneda comparison module after canonical cocycle and homology providers no longer supply it incidentally. All comparison and connecting declarations, proof bodies, hypotheses, independent universes and Ext composition order remain unchanged. Correct current proof elaboration by rewriting the earned representative equality in place and explicitly typing the local Ext postcomposition morphism. All statements, models, coefficients, universes and options are unchanged. Normalize the two current proof-goal associations before applying the earned representative and native inverse-cancellation equalities. Preserve all declarations, imports, coefficient models, independent universes and covariant Ext composition order.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "0595d43e92c8bc96936e77e8e3800dd4a71eed1afdb7d2032f06195cb2b9b704"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/DerivedFirstVariable.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "c301b2313ca11d21b82c0b36d00edc754382e624808fdaf316ce189cf23c6a4e",
+      "rationale": "Use the Atlas header and standalone documentation for the bridge from right-derived linear Coyoneda to the projective first-variable Ext functor. The comparison is the native-linear-Ext comparison followed by the inverse projective comparison, and hom_comp identifies this composite at each X,Y,n. No connecting representative is defined in this file. Preserve original additive/linear/projective/injective-resolution and HasExt premises, all public maps and noncomment proof tokens; only comments and whitespace change.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "f19aea1825f3ed32352f80d6866a43082959761e029347f9f327eecb29a07db6"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/DerivedLinearCoyoneda.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "ae2fd406201e85c1256962f997392bf1f43a9bed0ba39a0821ebddc371bbaac3",
+      "rationale": "Use the Atlas header and standalone documentation for the module-valued linear-Coyoneda right-derived comparison with native linear Ext. The file constructs the forgotten additive comparison, its objectwise R-linear equivalence from scalar endomorphism naturality, the second-variable coefficient naturality law, and the fixed-first-object natural isomorphism. Preserve original hypotheses, ring/category universes, public maps and noncomment proof tokens; only comments and whitespace change. Import the canonical Main injective-resolution comparison module explicitly while retaining the genuine right-derived cohomology comparison dependency.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "d0310b890ad9c002cc400a5af5062c0dc92e7a8aba15f11293573a9f950761bd"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/FirstVariableNaturality.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "999f1600130cc3320ec81412ecdfe8af80f2bb5b40d7eec13415d0064306bbe0",
+      "rationale": "Use the Atlas header and standalone documentation for first-variable naturality of the linear right-derived-Coyoneda/native-Ext and projective first-variable comparisons. Preserve the original chosen-resolution comparison calculations, contravariant first-object maps, forward/inverse naturality laws, and the resulting natural isomorphism of functor families. No connecting representative is added here. Public maps, hypotheses, independent universes and all noncomment proof tokens are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "82bc1086120fdf1c40eb6ece962627394f265db4a85946b2a988f5122db4c120"
     },
     {
       "path": "MathlibExt/CategoryTheory/Abelian/Ext/FullyFaithfulDegreeOne.lean",
@@ -724,8 +796,8 @@
       "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/HorseshoeExtBoundary.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "74e28c699676dd5683d2fbbdac7a93b9c3980fc109bc71716595aba76b6b86db",
-      "rationale": "Retain the general derived realization, zero-extended horseshoe and split connecting representative API with exact mathematical documentation and 100-column layout. All original hypotheses, independent universes, maps, signs, authors and resource options are preserved. Receive the exact already-public205e source version needed by the supplied injective-horseshoe connecting comparison; preserve all maps, signs, hypotheses and worlds. This is copied-source version identity, not a claim that its foreign supplier commit is an ancestor.",
+      "published_sha256": "e01aeeed094268b6b5c7d0e33174b9aa4ee4396bb1769aca5f37578592c38a50",
+      "rationale": "Retain the general derived realization, zero-extended horseshoe and split connecting representative API with exact mathematical documentation and 100-column layout. All original hypotheses, independent universes, maps, signs, authors and resource options are preserved. Receive the exact already-public205e source version needed by the supplied injective-horseshoe connecting comparison; preserve all maps, signs, hypotheses and worlds. This is copied-source version identity, not a claim that its foreign supplier commit is an ancestor. Correct only the two integer-extension splitting evaluation proof terms through the native diagram.mapNatIso(ComplexShape.embeddingUpNat.extendFunctorCompEvalIso C he).symm. The actual augmentation, section and retraction maps, all theorem statements, data, hypotheses, independent universes, signs and resource options remain unchanged.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "6a3e09f51fa006075537f4c10f9f495a32484f2f59aecf660a4ce1351b6a15b6"
     },
@@ -1280,7 +1352,7 @@
       "backport": "not-needed",
       "disposition": "diverged",
       "published_sha256": "7d8ce688ce133051b279f9656728c3f5de41d91956ccfa6b82767a98675c6d98",
-      "rationale": "Reuse the canonical primary coefficientBarSimplicial and alternating-face coefficientBarComplex under the same sized-coproduct and preadditive hypotheses. Retain the low-level Data API, old map_\u03b4/map_\u03c3 characterizations and the Abelian normalized-complex and category-homology extensions, with independent worlds unchanged. Reuse the canonical simplicial and coproduct laws at the existing mathematical interface and state the exact defining formulas, indices, endpoint actions and signs in its docstrings. Retain the original callable roles, transported-endpoint equalities, independent universes and all existing client models; add one general-semiring caller of the exported scalar-linearity instance. The original differential/projection statement, arbitrary coefficient category and independent universe/sized-product hypotheses remain unchanged.",
+      "rationale": "Reuse the canonical primary coefficientBarSimplicial and alternating-face coefficientBarComplex under the same sized-coproduct and preadditive hypotheses. Retain the low-level Data API, old map_δ/map_σ characterizations and the Abelian normalized-complex and category-homology extensions, with independent worlds unchanged. Reuse the canonical simplicial and coproduct laws at the existing mathematical interface and state the exact defining formulas, indices, endpoint actions and signs in its docstrings. Retain the original callable roles, transported-endpoint equalities, independent universes and all existing client models; add one general-semiring caller of the exported scalar-linearity instance. The original differential/projection statement, arbitrary coefficient category and independent universe/sized-product hypotheses remain unchanged.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "a01b5a402b9c59a7e2ec6ca2cdbc3b496aaed04c065e7a296d60d372082fb6e9"
     },
@@ -1748,7 +1820,7 @@
       "backport": "not-needed",
       "disposition": "diverged",
       "published_sha256": "cf555f8b13998fb5e6206df88daf7c278a6d5fd783841ed2069b9e400289732c",
-      "rationale": "Reuse the inverse laws of Mathlib\u2019s enriched Hom congruence isomorphism while keeping the original whiskering maps as definitional projections.",
+      "rationale": "Reuse the inverse laws of Mathlib’s enriched Hom congruence isomorphism while keeping the original whiskering maps as definitional projections.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "1cd41cc6628780e2b12c1b103cff7d58e402836a0d7bb4be2aa256cce508285f"
     },
@@ -2301,7 +2373,7 @@
       "backport": "not-needed",
       "disposition": "diverged",
       "published_sha256": "9628d0959a8329042b774f95f34570d98c256987f2d6f7b598fd993997d984e7",
-      "rationale": "Use Mathlib\u2019s map of left arrow arguments and IsPullback.of_bot for the base-change claim on the actual chosen corners.",
+      "rationale": "Use Mathlib’s map of left arrow arguments and IsPullback.of_bot for the base-change claim on the actual chosen corners.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "e89dded54f9f5477594b7f847436205c1dd8ac779bb176cf00d268a206559f9d"
     },
@@ -3312,7 +3384,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "d2b734a520e9188e93f89bc77b7b75815c5f3055f8501193b3bf5586b9f1cd2e",
-      "rationale": "Atlas documentation identifies the classifying and universal two-sided bars of an internal monoid and the simplicial map induced by a compatible right-module map aug: M \u2192 Pt. Its target is the classifying bar in each simplicial degree. All noncomment Lean tokens, right actions, structure laws and category universes are unchanged from the recorded upstream body; original source fields and legal credits are retained.",
+      "rationale": "Atlas documentation identifies the classifying and universal two-sided bars of an internal monoid and the simplicial map induced by a compatible right-module map aug: M → Pt. Its target is the classifying bar in each simplicial degree. All noncomment Lean tokens, right actions, structure laws and category universes are unchanged from the recorded upstream body; original source fields and legal credits are retained.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "ac8ac48e684be006443f990b1744e8291a35ba89328726b24dddce6556020581"
     },
@@ -3366,7 +3438,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "cc957ba02b07a2279d3d355afc3f19361c232b77415377b1e407c6e8b3e7b927",
-      "rationale": "Atlas mathematical documentation for the tensor-monad morphism induced by an internal monoid morphism f: M \u2192 N, with component f.hom \u25b7 X, identity/composition laws, and the induced restricted regular-right-module map. All noncomment Lean tokens, monoid hypotheses, maps and independent category worlds are unchanged from the recorded upstream body; original source fields and legal credits are retained.",
+      "rationale": "Atlas mathematical documentation for the tensor-monad morphism induced by an internal monoid morphism f: M → N, with component f.hom ▷ X, identity/composition laws, and the induced restricted regular-right-module map. All noncomment Lean tokens, monoid hypotheses, maps and independent category worlds are unchanged from the recorded upstream body; original source fields and legal credits are retained.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "a7518b5071becf2fa23dee99a0398591321f7c9c217f92e7229a1dc199520f13"
     },
@@ -3420,7 +3492,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "d775a818972cc7550015f60203bc157c7c8879a02d18ec12edc792b39d1747d1",
-      "rationale": "Retain the genuinely weaker two-preservation-hypothesis tensor extensionality and epimorphism laws. Reuse native CokernelCofork.isColimitTensor and IsColimit descent/comparison APIs, removing parallel generic desc and iso names. Keep chosen-cokernel forms as undocumented conveniences and preserve naturality through the standard colimit. Correct the omitted-hypothesis epi docstring and include the primed relation coproduct in the naturality docstring; add module documentation and nonzero torsion-relation clients. Supply the explicit canonical cofork-point preservation instance through a private native-colimit bridge, and unfold the bridge for chosen-cokernel naturality; hypotheses and public maps are unchanged. Keep the concrete chosen-cokernel colimit bridge undocumented and public so public data definitions can reference it under the module system; explicitly unfold the convenience definitions in both projection proofs. The native colimit construction and all mathematical hypotheses and maps are preserved. Use the native Cofork.IsColimit projection lemma and an explicitly typed relation cofork/colimit in the canonical comparison, avoiding opaque chosen-cocone type inference. All mathematical hypotheses, universe parameters, native maps and sign tests remain unchanged. Supply explicit implicit cofork and source/target cocone arguments to the native projection/comparison API, preventing opaque chosen-cocone inference; all mathematical statements and hypotheses are preserved. Normalize the native CokernelCofork.of\u03c0 wrapper using its underlying Cofork projection accessor, preserving exact point types and all universal-property maps. Normalize the native Cofork.of\u03c0 point projection as well as its leg in the two factorization proof equations. The quotient maps, public statements, universes, preservation hypotheses and all settings remain unchanged. Unfold the native Cofork.of\u03c0 constructor and Cofork.\u03c0 accessor in those proof normal forms so the remaining leg matches its displayed projection; no source statements, coefficient objects, maps or settings are changed.",
+      "rationale": "Retain the genuinely weaker two-preservation-hypothesis tensor extensionality and epimorphism laws. Reuse native CokernelCofork.isColimitTensor and IsColimit descent/comparison APIs, removing parallel generic desc and iso names. Keep chosen-cokernel forms as undocumented conveniences and preserve naturality through the standard colimit. Correct the omitted-hypothesis epi docstring and include the primed relation coproduct in the naturality docstring; add module documentation and nonzero torsion-relation clients. Supply the explicit canonical cofork-point preservation instance through a private native-colimit bridge, and unfold the bridge for chosen-cokernel naturality; hypotheses and public maps are unchanged. Keep the concrete chosen-cokernel colimit bridge undocumented and public so public data definitions can reference it under the module system; explicitly unfold the convenience definitions in both projection proofs. The native colimit construction and all mathematical hypotheses and maps are preserved. Use the native Cofork.IsColimit projection lemma and an explicitly typed relation cofork/colimit in the canonical comparison, avoiding opaque chosen-cocone type inference. All mathematical hypotheses, universe parameters, native maps and sign tests remain unchanged. Supply explicit implicit cofork and source/target cocone arguments to the native projection/comparison API, preventing opaque chosen-cocone inference; all mathematical statements and hypotheses are preserved. Normalize the native CokernelCofork.ofπ wrapper using its underlying Cofork projection accessor, preserving exact point types and all universal-property maps. Normalize the native Cofork.ofπ point projection as well as its leg in the two factorization proof equations. The quotient maps, public statements, universes, preservation hypotheses and all settings remain unchanged. Unfold the native Cofork.ofπ constructor and Cofork.π accessor in those proof normal forms so the remaining leg matches its displayed projection; no source statements, coefficient objects, maps or settings are changed.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "52f11c42f23a582b4d6b5a71dd27488a6a4f468fd4a4e73fb096d432ecb64858"
     },
@@ -3666,7 +3738,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "d3f10b242e75c8f7fe3050653915832dd576b2afb4b279d7caa6082526fa4830",
-      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D \u224c S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. The module documentation names the small category S instead of the removed essential index data, and exists_profile_of_eligible is described as the same profile under the stronger eligibility hypothesis. Documentation-only repair: Clarify the independent LP, generation and output cardinals, regularity and bottom hypotheses, the same original endpoint families, strict small-model Arrow bounds, and the fixed \u03baLP cofree/Hom-power choices; do not assert eligibility transfers to the output rank. All Lean types, proofs, imports, author notices and historical upstream hashes are unchanged.",
+      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D ≌ S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. The module documentation names the small category S instead of the removed essential index data, and exists_profile_of_eligible is described as the same profile under the stronger eligibility hypothesis. Documentation-only repair: Clarify the independent LP, generation and output cardinals, regularity and bottom hypotheses, the same original endpoint families, strict small-model Arrow bounds, and the fixed κLP cofree/Hom-power choices; do not assert eligibility transfers to the output rank. All Lean types, proofs, imports, author notices and historical upstream hashes are unchanged.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "c856093d300d15a4700b42518c4140479bd3d41624a296870249545ddb666ca9"
     },
@@ -3681,7 +3753,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "4ce8f8fdd31b536ee6433b3937adfae20dec2e4cb29b0e2d30f1ca9f05416de7",
-      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D \u224c S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. The SmallIndex import is replaced by the Mathlib modules it re-exported.",
+      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D ≌ S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. The SmallIndex import is replaced by the Mathlib modules it re-exported.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "7716c111bc3d3e3857d37636221dd616d74f4068ea8320f5d41ba1839d9c7552"
     },
@@ -3699,7 +3771,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "f9cef3b94d663d79d90120bae4bc8c9d58cc5590bbdcd847a392a38d45d12cb3",
-      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D \u224c S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. The SmallIndex import is replaced by the Mathlib modules it re-exported. Documentation-only repair: State the chosen small model, strict Arrow bound and coefficient local-presentability hypotheses; distinguish the direction requiring \u03baLP \u2264 \u03c7 from the direction which does not. All Lean types, proofs, imports, author notices and historical upstream hashes are unchanged.",
+      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D ≌ S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. The SmallIndex import is replaced by the Mathlib modules it re-exported. Documentation-only repair: State the chosen small model, strict Arrow bound and coefficient local-presentability hypotheses; distinguish the direction requiring κLP ≤ χ from the direction which does not. All Lean types, proofs, imports, author notices and historical upstream hashes are unchanged.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "8ee05813747915a52b6f6a064c909fd11f6d56db59013873d8587ea363b21f38"
     },
@@ -3708,7 +3780,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "0405f3eecbf7fd3e446308294919e4809383ee433e5518c85a7454e792764f03",
-      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D \u224c S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. The diagram category's local presentability uses Mathlib's instance Presheaf.instIsCardinalLocallyPresentableFunctorOfHasPullbacksOfEssentiallySmall instead of the removed FunctorCategory module, and hom_bound_of_representative_arrows no longer takes the unused coefficient category. Documentation-only repair: State the coefficient LP rank and chosen small-category equivalence, and distinguish preservation of \u03bc-filtered colimits at bounded regular \u03bc from preservation of all ordinary filtered colimits. All Lean types, proofs, imports, author notices and historical upstream hashes are unchanged.",
+      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D ≌ S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. The diagram category's local presentability uses Mathlib's instance Presheaf.instIsCardinalLocallyPresentableFunctorOfHasPullbacksOfEssentiallySmall instead of the removed FunctorCategory module, and hom_bound_of_representative_arrows no longer takes the unused coefficient category. Documentation-only repair: State the coefficient LP rank and chosen small-category equivalence, and distinguish preservation of μ-filtered colimits at bounded regular μ from preservation of all ordinary filtered colimits. All Lean types, proofs, imports, author notices and historical upstream hashes are unchanged.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "11e565176668ed9eb4d84e7a19720eb06934d739e64cb9743956ff9951dde2ef"
     },
@@ -3909,7 +3981,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "47f0817bfb806ce8acaf5c44738e098c1ad7586e783493107ee16c29ac29744f",
-      "rationale": "Ported to Lean and Mathlib 4.36: two `all_goals rfl` that act on a single goal become `rfl`, as the 4.36 unused-tactic linter reports. For the module system, the section variable and one statement write \u27e8gamma, le_rfl\u27e9 instead of \u27e8gamma, by simp\u27e9: that proof became a private auxiliary constant, which modules importing this file cannot see. The statements are otherwise unchanged.",
+      "rationale": "Ported to Lean and Mathlib 4.36: two `all_goals rfl` that act on a single goal become `rfl`, as the 4.36 unused-tactic linter reports. For the module system, the section variable and one statement write ⟨gamma, le_rfl⟩ instead of ⟨gamma, by simp⟩: that proof became a private auxiliary constant, which modules importing this file cannot see. The statements are otherwise unchanged.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "461819db7fed7e27ec946f2988ca57721767f83071189265cdacdca5a9f08a64"
     },
@@ -4087,7 +4159,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "24d2bf386b45f3dc9fc986d5cb8bb7f9d8abeaec181db0426939d239e88e7907",
-      "rationale": "The inclusion of the chosen coequalizer of the idempotent and the identity is the section of Mathlib's splitEpiOfIdempotentOfIsColimitCofork, applied to that coequalizer read as a cofork of the identity and the idempotent (new cofork, isColimitCofork and split); inclusion_projection is its id law. The other statements are unchanged. Documentation-only repair: State the two actual idempotents and chosen coequalizers, the equation e \u226b m = m \u226b d, and the correct induced-map/inclusion orientation. All Lean types, proofs, imports, author notices and historical upstream hashes are unchanged.",
+      "rationale": "The inclusion of the chosen coequalizer of the idempotent and the identity is the section of Mathlib's splitEpiOfIdempotentOfIsColimitCofork, applied to that coequalizer read as a cofork of the identity and the idempotent (new cofork, isColimitCofork and split); inclusion_projection is its id law. The other statements are unchanged. Documentation-only repair: State the two actual idempotents and chosen coequalizers, the equation e ≫ m = m ≫ d, and the correct induced-map/inclusion orientation. All Lean types, proofs, imports, author notices and historical upstream hashes are unchanged.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "813bf339e34238c123aecf433dfe2a760792b7e55ff834117f59b153a92dfc7f"
     },
@@ -4112,7 +4184,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "f52cd4abb09e14ecc075e0059923d00e0299666f7f4a76c9d41d34d7aac631c3",
-      "rationale": "The original retract makes r a split coequalizer (new isSplitCoequalizer) of r \u226b i and the identity, so iso is IsColimit.coconePointUniqueUpToIso between the chosen coequalizer and it. This replaces the hand-built toOriginal, fromOriginal, from_to and to_from (its hom, inv and inverse laws); projection_toOriginal becomes projection_iso_hom and iso_inv records the inverse. Documentation-only repair: State the original inclusion/retraction equation and the ordered parallel pair (r \u226b i, identity), with right section i and left section identity. All Lean types, proofs, imports, author notices and historical upstream hashes are unchanged.",
+      "rationale": "The original retract makes r a split coequalizer (new isSplitCoequalizer) of r ≫ i and the identity, so iso is IsColimit.coconePointUniqueUpToIso between the chosen coequalizer and it. This replaces the hand-built toOriginal, fromOriginal, from_to and to_from (its hom, inv and inverse laws); projection_toOriginal becomes projection_iso_hom and iso_inv records the inverse. Documentation-only repair: State the original inclusion/retraction equation and the ordered parallel pair (r ≫ i, identity), with right section i and left section identity. All Lean types, proofs, imports, author notices and historical upstream hashes are unchanged.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "f443960ebffa779a90bf5ad40eb807fb1f0af9064f6fccf474cf791e3ce66eaf"
     },
@@ -4442,7 +4514,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "dcc5581df1038621b65d8c7c168c4856bcb38ecfc3667e4ecd68528dc25dbc81",
-      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D \u224c S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent.",
+      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D ≌ S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "024c1460f525923c0eab8c18e59ae938cae2a8b17d095d6042005ee4424c89bd"
     },
@@ -4451,7 +4523,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "2abf6f43540396533b2723b9826727bb2d0f7d7d84eadc0213aabb907c79bf47",
-      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D \u224c S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. Also remove transportOriginalRetract and its three lemmas: transportOriginalRetract R e is R.trans (Retract.ofIso e.symm), which the construction now uses.",
+      "rationale": "The A02 interface Functor.EssentialIndexData is replaced by Mathlib's small models: an index datum becomes a small category `S : Type w` with an equivalence `s : D ≌ S` (`s.index` is `S`, `s.equivalence` is `s`, the local smallness of D is `locallySmall_of_faithful s.functor`); the unused coefficient-size field is dropped and universes stay independent. Also remove transportOriginalRetract and its three lemmas: transportOriginalRetract R e is R.trans (Retract.ofIso e.symm), which the construction now uses.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "32a4852b6e286ce19a525e1db64509b06c53d6d2767d2b1c58f04509359a3f36"
     },
@@ -4657,7 +4729,7 @@
       "backport": "pending",
       "disposition": "diverged",
       "published_sha256": "ec6ef959828818dd62822a2f0442e203a9eef15339bd349722305575036673e5",
-      "rationale": "Remove endpointFunctor, rootTransformation, rightTransformation and factorizationData with their four _eq lemmas: they are SmallObject.functorialFactorizationData I \u03ba and its Z, i and p, definitionally. Also remove nativeTree_factor, which is SmallObject.\u03b9Obj_\u03c0Obj.",
+      "rationale": "Remove endpointFunctor, rootTransformation, rightTransformation and factorizationData with their four _eq lemmas: they are SmallObject.functorialFactorizationData I κ and its Z, i and p, definitionally. Also remove nativeTree_factor, which is SmallObject.ιObj_πObj.",
       "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07",
       "upstream_sha256": "e6d99ccd44027c8440437ef3e81fb5e8368b54239952f15fa33c97a0982c6afc"
     },

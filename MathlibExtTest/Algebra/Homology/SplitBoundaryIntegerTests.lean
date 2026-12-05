@@ -85,8 +85,10 @@ private def projection : M ⟶ Z where
 
 private abbrev S : ShortComplex (CochainComplex C ℤ) :=
   ShortComplex.mk inclusion projection (by
-    ext n
-    exact (biprod.inl_snd (X := N) (Y := N)))
+    apply HomologicalComplex.Hom.ext
+    funext n
+    change (biprod.inl : N ⟶ N ⊞ N) ≫ (biprod.snd : N ⊞ N ⟶ N) = (0 : N ⟶ N)
+    exact biprod.inl_snd)
 
 private def splitting (n : ℤ) : (S.map (eval C (.up ℤ) n)).Splitting :=
   ShortComplex.Splitting.ofHasBinaryBiproduct N N
@@ -195,12 +197,20 @@ private theorem coneFirst_eq : coneFirstMap = -five := by
       representative := by
     dsimp only [representativeUnit, HomologicalComplex.SplitBoundary.representativeCocycle,
       Cocycle.fromSingleMk]
-    change Cochain.fromSingleEquiv (p := 0) (q := 1) rfl
-      (Cochain.fromSingleMk representative (zero_add 1)) = representative
-    exact Cochain.fromSingleEquiv_fromSingleMk representative (zero_add 1)
-  have h := congrArg (Cochain.fromSingleEquiv (p := 0) (q := 1) rfl) hc
-  exact h.trans (((Cochain.fromSingleEquiv (p := 0) (q := 1) rfl).map_neg _).trans
-    ((congrArg (fun f : N ⟶ N => -f) hr).trans (congrArg Neg.neg representative_eq)))
+    change Cochain.fromSingleEquiv (X := N) (K := Z) (p := 0) (q := 1) rfl
+      (Cochain.fromSingleMk (X := N) (K := Z) representative (zero_add (1 : ℤ))) = representative
+    exact Cochain.fromSingleEquiv_fromSingleMk (X := N) (K := Z) representative (zero_add (1 : ℤ))
+  let e : Cochain singleN Z 1 ≃+ (N ⟶ N) :=
+    Cochain.fromSingleEquiv (X := N) (K := Z) (p := 0) (q := 1) rfl
+  have hrep : e representativeUnit.val = representative := hr
+  have hneg : e (-representativeUnit.val) = -e representativeUnit.val :=
+    e.map_neg representativeUnit.val
+  calc
+    coneFirstMap = e coneFirst := rfl
+    _ = e (-representativeUnit.val) := congrArg e hc
+    _ = -e representativeUnit.val := hneg
+    _ = -representative := congrArg (fun f : N ⟶ N => -f) hrep
+    _ = -five := congrArg (fun f : N ⟶ N => -f) representative_eq
 
 example : coneFirstMap.hom 1 = (-5 : ℤ) := by
   rw [coneFirst_eq]

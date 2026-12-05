@@ -1,0 +1,53 @@
+{
+  "kind": "authored-repair-source-binding",
+  "license": "Repository LICENSE; original file legal headers unchanged",
+  "public_source_head": "205e396e6a3ba18f4283abacee624a3dffa6fc10",
+  "own_changed_sources": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/DeltaFunctor/CoefficientReindex.lean",
+      "published_source_sha256": "30843976c7f88f8bc6df85cd14c3ebecbf4e821de9caa7a12692b6b7af639a2e",
+      "repaired_sha256": "0fbea6e7ee87c5a9f57d73d2e112643328b9b2308e35adee1bc26c71ed58b948",
+      "changes": "Native typed proof/component or explicit canonical-provider import only; original statements/worlds preserved."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/DerivedCoyonedaConnecting.lean",
+      "published_source_sha256": "29d2924885bb317773528f108b467025df49e0a6a8a79d15a6b32403722fadba",
+      "repaired_sha256": "1d7e02ff3d09f2bfbae96d98ca0607585daa0fc4b6a018ad8dfee075288840f4",
+      "changes": "Native typed proof/component or explicit canonical-provider import only; original statements/worlds preserved. Add only the direct public DerivedCoyoneda import; statements and proof bodies remain exact. Current native joins use in-place representative rewriting and a typed Extq-to-Ext(q+1) local postcomposition morphism only. Current e1c repair changes only two association-normalization proof joins."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/Ext/DerivedLinearCoyoneda.lean",
+      "published_source_sha256": "ea4bca1d11e3a79d4cb410c7823871d25970c7bbfbd598e92c2887c27aac0776",
+      "repaired_sha256": "ae2fd406201e85c1256962f997392bf1f43a9bed0ba39a0821ebddc371bbaac3",
+      "changes": "Native typed proof/component or explicit canonical-provider import only; original statements/worlds preserved."
+    }
+  ],
+  "inherited_client": {
+    "path": "MathlibExtTest/Algebra/Homology/SplitBoundaryIntegerTests.lean",
+    "public_source_blob": "0fe02cc8306ac83eaee4bfa08abca3ccd0cb4a33",
+    "published_source_sha256": "da2b0895ffce7810654e7c515273819ff62f96ee5833f0a5d52d5c8763d90d8f",
+    "repaired_sha256": "4f1f963313d0942534b68f1bd2a688d8b0c050418179856d27d0feec0b8621a8",
+    "original_author_notice": "Author: @toskua, retained in source",
+    "changes": "Five native proof joins; all five full assertions and raw integer models retained. Three current proof joins use typed complex Hom.ext, literal native singleton target K=Z, and a structured typed AddEquiv negation calculation; all five complete assertions, raw definitions, maps, signs and options remain exact.",
+    "source_identity": "Published205e copy is byte-identical to public12386/4a128; the supplier commit is not claimed as an ancestor."
+  },
+  "private46c8_or4f9d71_as_public": false,
+  "no_copied_upstream_attribution_invented": true,
+  "Native_acceptance": "PENDING",
+  "current_native_repair_public_head": "b7243e5484041118eb0e1a48d6a7d4eaa1598b49",
+  "actual_public_provider": "f38bd5ca32e6c04b3c53394053622e021dea1e9e",
+  "additional_owned_native_proof_repairs": [
+    {
+      "path": "MathlibExtTest/CategoryTheory/Abelian/DeltaFunctor/RestrictionComparisonTorsionTests.lean",
+      "old_public_sha256": "c9ff7bc4f508367a66a74038757cc0ead84c3cbffdab931e546ec2831943eaf1",
+      "new_sha256": "a7692ba19a52df1f9c91b865e0bc4c6e0b8fb1de33cb59327a166ff347799375",
+      "changes": "Actual native typed proof joins only; every original assertion/header/definition/model/world/option retained."
+    },
+    {
+      "path": "MathlibExtTest/CategoryTheory/Abelian/Ext/TwoVariableDerivedTorsionTests.lean",
+      "old_public_sha256": "dbdbe35445c242798860cd053d52ab0ab590b35f18d90e35603ca63ffe24c9fd",
+      "new_sha256": "401eab6b0708366e64892632efb26c7b2a90b542f668b977bce94a68f2cc2fc5",
+      "changes": "Actual native typed proof joins only; every original assertion/header/definition/model/world/option retained. Supply the earned Epi instance of the existing coefficientSequence.g by its literal native cokernel projection before exactness; all 24 original assertions and every data/model/world/option remain unchanged."
+    }
+  ]
+}
