@@ -89,10 +89,12 @@ approximation at zero tilt. -/
 example : secondOrderTilt (cgf (Prod.fst + Prod.snd) (model 0 1 1)) 0 1 =
     densityApprox 0 1 1 1 := by
   have hα : (0 : ℝ) < 1 := zero_lt_one
-  letI := isProbabilityMeasure_model (μ := 0) (σ := 1) hα
+  have := isProbabilityMeasure_model (μ := 0) (σ := 1) hα
   have h := (normexp_saddlepoint (μ := 0) (σ := 1) hα hα measurable_fst measurable_snd
     (hasLaw_fst (μ := 0) (σ := 1) hα) (hasLaw_snd hα) (indepFun_fst_snd hα) 1).2
-  have ht : saddlepoint 0 1 1 1 = 0 := by norm_num [saddlepoint]
+  have ht : saddlepoint 0 1 1 1 = 0 := by
+    norm_num [saddlepoint]
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2), sub_self]
   simpa only [one_pow, ht] using h
 
 end DomainsTest.NormexpBackgroundCorrection

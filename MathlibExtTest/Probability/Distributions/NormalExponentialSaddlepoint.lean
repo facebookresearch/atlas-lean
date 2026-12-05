@@ -43,11 +43,14 @@ example : saddlepoint 2 3 (1 / 2) (-15 / 4) = -2 := by
 /-- At a nonzero tilt the fifth derivative retains its factorial and the pole denominator. -/
 example : iteratedDeriv 5 (cumulant 7 3 1) (1 / 2) = 768 := by
   convert iteratedDeriv_add_three 2 7 3 (α := 1) (t := 1 / 2) (by norm_num) (by norm_num)
-    using 1 <;> norm_num [Nat.factorial, tiltedScale]
+    using 1
+  norm_num [Nat.factorial, tiltedScale]
 
 /-- At the mean with unit variance and scale the log correction is `+1/12`. Omitting it or using
 only the fourth derivative gives a different answer. -/
 example : Real.log (densityApprox 0 1 1 1) = 1 / 12 - Real.log (4 * Real.pi) / 2 := by
-  have ht : saddlepoint 0 1 1 1 = 0 := by norm_num [saddlepoint]
+  have ht : saddlepoint 0 1 1 1 = 0 := by
+    norm_num [saddlepoint]
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2), sub_self]
   simp only [log_densityApprox 0 1 (v := 1) (α := 1) (by norm_num) (by norm_num), ht]
   norm_num [tiltedScale, show 2 * Real.pi * 2 = 4 * Real.pi by ring] <;> ring
