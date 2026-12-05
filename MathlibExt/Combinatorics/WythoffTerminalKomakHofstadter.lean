@@ -16,9 +16,11 @@ public import MathlibExt.NumberTheory.GeneralizedHofstadterGoldenRatio
 
 The Komak sequence `g = komakG` sets `g(n) = 1 - g(m)` for the least `m < n` with
 `⌊nφ⌋ = ⌊mφ²⌋ + 1`, if there is one, and `g(n) = 1` otherwise. For `n ≥ 2` a natural number `m`
-satisfies `⌊nφ⌋ = ⌊mφ²⌋ + 1` exactly when `m ≥ 1` and `n - 1 = ⌊mφ⌋`; then `m < n` and
-`m = G(n - 1)`, where `G = hofstadterF 2` is Hofstadter's G-sequence. Since `G(N)` counts the
-lower Wythoff numbers up to `N` (`floor_mul_goldenRatio_le_iff`), `n - 1` is one exactly when
+satisfies `⌊nφ⌋ = ⌊mφ²⌋ + 1` exactly when `m ≥ 1` and `n - 1 = ⌊mφ⌋`, since
+`⌊(⌊mφ⌋ + 1)φ⌋ = ⌊mφ²⌋ + 1` for `m ≥ 1` (`floor_floor_mul_goldenRatio_mul_goldenRatio`, in
+`MathlibExt.NumberTheory.GeneralizedHofstadterGoldenRatio`); then `m < n` and `m = G(n - 1)`,
+where `G = hofstadterF 2` is Hofstadter's G-sequence. Since `G(N)` counts the lower Wythoff
+numbers up to `N` (`floor_mul_goldenRatio_le_iff`), `n - 1` is one exactly when
 `G(n - 2) < G(n - 1)`. This gives the recursion `komakG_hofstadter` of the Komak sequence
 through `G`.
 
@@ -27,9 +29,6 @@ through `G`.
 * Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions or Blocking
   Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6, Definition 1 and
   Proposition 4.
-* The lower Wythoff numbers enter through `floor_mul_goldenRatio_le_iff` and
-  `floor_floor_mul_goldenRatio_mul_goldenRatio` from
-  `MathlibExt.NumberTheory.GeneralizedHofstadterGoldenRatio`.
 -/
 
 open scoped goldenRatio

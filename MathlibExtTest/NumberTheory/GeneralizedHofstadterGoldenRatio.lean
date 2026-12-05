@@ -10,7 +10,7 @@ module
 
 import MathlibExt.NumberTheory.GeneralizedHofstadterGoldenRatio
 
-/-! Golden-ratio floors computed from Hofstadter's G-sequence, and the hypothesis `1 ≤ m`. -/
+/-! Golden-ratio floors computed from Hofstadter's G-sequence, and where `1 ≤ m` is needed. -/
 
 open scoped goldenRatio
 
@@ -32,7 +32,7 @@ example : ⌊((6 : ℕ) : ℝ) * φ⌋₊ ≤ 10 ∧ ¬ ⌊((7 : ℕ) : ℝ) * �
 example : ⌊((⌊((1 : ℕ) : ℝ) * φ⌋₊ : ℕ) : ℝ) * φ⌋₊ + 1 = ⌊((1 : ℕ) : ℝ) * φ ^ 2⌋₊ :=
   (floor_floor_mul_goldenRatio_mul_goldenRatio le_rfl).1
 
--- The identities need `1 ≤ m`: for `m = 0` the first one reads `0 + 1 = 0`.
+-- The first identity needs `1 ≤ m`: for `m = 0` it reads `0 + 1 = 0`.
 example : ⌊((⌊((0 : ℕ) : ℝ) * φ⌋₊ : ℕ) : ℝ) * φ⌋₊ + 1 ≠ ⌊((0 : ℕ) : ℝ) * φ ^ 2⌋₊ := by
   simp
 
