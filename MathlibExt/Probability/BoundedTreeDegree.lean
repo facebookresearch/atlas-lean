@@ -10,7 +10,8 @@ module
 public import MathlibExt.Combinatorics.SimpleGraph.TreeTripod
 public import Mathlib.Combinatorics.SimpleGraph.Star
 public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -32,10 +33,10 @@ normalization and projection statements do not apply.
 @[expose] public section
 noncomputable section
 open Finset SimpleGraph
-open scoped Classical
 
 namespace MathlibExt.Probability.BoundedTreeDegree
 
+open Classical in
 /-- All simple undirected trees on the fixed label set `Fin N` with maximum degree at most `D`.
 No quotient by relabeling and no choice of root or child order is taken. The probability model
 uses `N,D ≥ 2`. -/
@@ -44,15 +45,19 @@ abbrev Tree (N D : ℕ) :=
 
 variable {N D : ℕ}
 
-private lemma path_degree_le_two (v : Fin N) [Fintype ((pathGraph N).neighborSet v)] :
-    (pathGraph N).degree v ≤ 2 := by
+private lemma path_neighbor_card_le_two (v : Fin N) :
+    Nat.card ((pathGraph N).neighborSet v) ≤ 2 := by
+  rw [Nat.card_eq_fintype_card, card_neighborSet_eq_degree]
   let e : Fin N ↪ ℕ := ⟨Fin.val, Fin.val_injective⟩
   have hsub : ((pathGraph N).neighborFinset v).map e ⊆ {v.val - 1, v.val + 1} := by
     intro x hx
     obtain ⟨w, hw, rfl⟩ := mem_map.mp hx
     change w.val ∈ ({v.val - 1, v.val + 1} : Finset ℕ)
     simp only [mem_insert, mem_singleton]
-    rcases pathGraph_adj.mp (mem_neighborFinset.mp hw) with h | h <;> omega
+    rw [mem_neighborFinset, pathGraph_adj] at hw
+    rcases hw with h | h
+    · right; omega
+    · left; omega
   have hcard := card_le_card hsub
   rw [card_map, card_neighborFinset_eq_degree] at hcard
   exact hcard.trans ((card_insert_le _ _).trans (by simp))
@@ -61,9 +66,12 @@ private lemma path_degree_le_two (v : Fin N) [Fintype ((pathGraph N).neighborSet
 theorem tree_nonempty (hN : 2 ≤ N) (hD : 2 ≤ D) : Nonempty (Tree N D) := by
   cases N with
   | zero => omega
-  | succ n => exact ⟨⟨pathGraph (n + 1), isTree_pathGraph_add_one n,
-      fun v => (path_degree_le_two v).trans hD⟩⟩
+  | succ n =>
+    refine ⟨⟨pathGraph (n + 1), isTree_pathGraph_add_one n, fun v => ?_⟩⟩
+    rw [← card_neighborSet_eq_degree, ← Nat.card_eq_fintype_card]
+    exact (path_neighbor_card_le_two v).trans hD
 
+open Classical in
 /-- Number of vertices in degree class `i.val + 1`. -/
 def degreeCount (T : Tree N D) (i : Fin D) : ℕ :=
   (univ.filter fun v => T.val.degree v = i.val + 1).card
@@ -72,9 +80,11 @@ def degreeCount (T : Tree N D) (i : Fin D) : ℕ :=
 `N ≥ 2`; for a singleton the degree-zero vertex belongs to none of the bins. -/
 def frequency (T : Tree N D) (i : Fin D) : ℝ := (degreeCount T i : ℝ) / N
 
+open Classical in
 private lemma count_moment (T : Tree N D) (hN : 2 ≤ N) (w : ℕ → ℝ) :
     ∑ i : Fin D, w (i.val + 1) * degreeCount T i = ∑ v, w (T.val.degree v) := by
-  letI : Nontrivial (Fin N) := Fintype.one_lt_card_iff_nontrivial.mp (by simpa using hN)
+  have : Nontrivial (Fin N) := Fintype.one_lt_card_iff_nontrivial.mp (by
+    rw [Fintype.card_fin]; omega)
   have hpos (v : Fin N) : 0 < T.val.degree v :=
     lt_of_lt_of_le (T.property.1.connected.preconnected.minDegree_pos_of_nontrivial (G := T.val))
       (T.val.minDegree_le_degree v)
@@ -106,22 +116,24 @@ lemma frequency_nonneg (T : Tree N D) (i : Fin D) : 0 ≤ frequency T i := by
 theorem sum_frequency (T : Tree N D) (hN : 2 ≤ N) : ∑ i, frequency T i = 1 := by
   have h : (∑ i, (degreeCount T i : ℝ)) = N := by
     simpa using count_moment T hN (fun _ => 1)
-  simp only [frequency, ← sum_div, h]
-  exact div_self (by exact_mod_cast (show N ≠ 0 by omega))
+  have hn : (N : ℝ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
+  simp only [frequency, ← Finset.sum_div, h]
+  exact div_self hn
 
 /-- For `N ≥ 2` the handshaking identity leaves a deficit of exactly `2/N` in the empirical
 mean. -/
 theorem mean_frequency (T : Tree N D) (hN : 2 ≤ N) :
     ∑ i, ((i.val : ℝ) + 1) * frequency T i = 2 - 2 / (N : ℝ) := by
+  classical
   have he : T.val.edgeFinset.card + 1 = N := by simpa using T.property.1.card_edgeFinset
   have hs : (∑ v, T.val.degree v) + 2 = 2 * N := by
     rw [T.val.sum_degrees_eq_twice_card_edges]; omega
   have hr : (∑ v, (T.val.degree v : ℝ)) + 2 = 2 * (N : ℝ) := by exact_mod_cast hs
   have hw := count_moment T hN (fun k => (k : ℝ))
   push_cast at hw
-  simp only [frequency, ← mul_div_assoc, ← sum_div, hw]
   have hn : (N : ℝ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
-  field_simp [hn] <;> linarith
+  simp only [frequency, ← mul_div_assoc, ← Finset.sum_div, hw]
+  field_simp [hn] <;> linarith only [hr]
 
 /-- Nonnegative probability vectors on degrees `1,…,D` with mean exactly two.
 The unit upper bound on each coordinate follows from nonnegativity and total mass one. -/
@@ -137,6 +149,7 @@ def moveFromLeaf (hD : 2 ≤ D) (x : Fin D → ℝ) (b : Fin D) (t : ℝ) (i : F
 
 private lemma leaf_mass (T : Tree N D) (hN : 2 ≤ N) (hD : 2 ≤ D) :
     2 / (N : ℝ) ≤ frequency T ⟨0, by omega⟩ := by
+  classical
   obtain ⟨a, b, hab, ha, hb⟩ := StatMech.Percolation.ftt_tree_two_leaves T.val
     T.property.1 (by simpa using hN)
   have hsub : ({a, b} : Finset (Fin N)) ⊆ univ.filter (fun v => T.val.degree v = 1) := by
@@ -165,7 +178,7 @@ private lemma move_spec (T : Tree N D) (hN : 2 ≤ N) (hD : 2 ≤ D) (b : Fin D)
     by_cases hi : i = a
     · subst i
       simpa [hab] using sub_nonneg.mpr (ht'.trans (leaf_mass T hN hD))
-    · rw [if_neg hi, sub_zero]
+    · rw [ite_eq_right hi, sub_zero]
       split
       · exact add_nonneg (frequency_nonneg T i) ht
       · simpa using frequency_nonneg T i
@@ -182,7 +195,10 @@ private lemma move_spec (T : Tree N D) (hN : 2 ≤ N) (hD : 2 ≤ D) (b : Fin D)
           (if i = a then t else 0) - (if i = b then t else 0) by ring]
         by_cases hi : i = a
         · subst i; simp [hab, abs_of_nonneg ht]
-        · by_cases hj : i = b <;> simp [hi, hj, abs_of_nonneg ht]
+        · by_cases hj : i = b
+          · subst i
+            simp [Ne.symm hab, abs_of_nonneg ht]
+          · simp [hi, hj]
       _ = _ := by simp [sum_add_distrib, two_mul]
 
 /-- For `N ≥ 2` and `D ≥ 2`, moving `2/N` from degree one to two repairs the mean at ℓ¹ cost
@@ -190,7 +206,7 @@ private lemma move_spec (T : Tree N D) (hN : 2 ≤ N) (hD : 2 ≤ D) (b : Fin D)
 theorem move_to_two (T : Tree N D) (hN : 2 ≤ N) (hD : 2 ≤ D) :
     let y := moveFromLeaf hD (frequency T) ⟨1, by omega⟩ (2 / N)
     y ∈ meanTwo D ∧ l1 (frequency T) y = 4 / N := by
-  have h := move_spec T hN hD ⟨1, by omega⟩ (by decide) (2 / N) (by positivity)
+  have h := move_spec T hN hD ⟨1, by omega⟩ Nat.zero_lt_one (2 / N) (by positivity)
     le_rfl (by simp)
   exact ⟨h.1, h.2.trans (by ring)⟩
 
@@ -198,8 +214,8 @@ theorem move_to_two (T : Tree N D) (hN : 2 ≤ N) (hD : 2 ≤ D) :
 theorem move_to_three (T : Tree N D) (hN : 2 ≤ N) (hD : 3 ≤ D) :
     let y := moveFromLeaf (by omega) (frequency T) ⟨2, by omega⟩ (1 / N)
     y ∈ meanTwo D ∧ l1 (frequency T) y = 2 / N := by
-  have h := move_spec T hN (by omega) ⟨2, by omega⟩ (by decide) (1 / N) (by positivity)
-    (div_le_div_of_nonneg_right (by norm_num) (Nat.cast_nonneg _))
+  have h := move_spec T hN (by omega) ⟨2, by omega⟩ (show 0 < (2 : ℕ) by decide)
+    (1 / N) (by positivity) (div_le_div_of_nonneg_right (by norm_num) (Nat.cast_nonneg _))
     (by change (2 : ℝ) * (1 / (N : ℝ)) = 2 / (N : ℝ); ring)
   exact ⟨h.1, h.2.trans (by ring)⟩
 

@@ -11,6 +11,7 @@ public import MathlibExt.Probability.BoundedTreeDegree
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.Data.Nat.Factorial.Basic
+import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # The Gibbs law for degree-weighted labeled trees
@@ -32,7 +33,7 @@ Statistical Physics 132 (2008), 551–560, doi:10.1007/s10955-008-9540-0 (labele
 @[expose] public section
 noncomputable section
 open Finset
-open scoped Classical ENNReal
+open scoped ENNReal
 
 namespace MathlibExt.Probability.BoundedTreeDegree
 
@@ -41,6 +42,7 @@ variable {N D : ℕ}
 /-- Degree-additive energy of a labeled tree: each vertex of degree `i.val + 1` costs `c i`. -/
 def energy (c : Fin D → ℝ) (T : Tree N D) : ℝ := ∑ i, c i * degreeCount T i
 
+open Classical in
 /-- Sum of the exponential weights over all admissible labeled trees. -/
 def partition (N : ℕ) (β : ℝ) (c : Fin D → ℝ) : ℝ :=
   ∑ T : Tree N D, Real.exp (-β * energy c T)
@@ -48,16 +50,20 @@ def partition (N : ℕ) (β : ℝ) (c : Fin D → ℝ) : ℝ :=
 /-- For `N,D ≥ 2` the partition sum is positive, since it includes a path of positive weight. -/
 theorem partition_pos (hN : 2 ≤ N) (hD : 2 ≤ D) (β : ℝ) (c : Fin D → ℝ) :
     0 < partition N β c := by
+  classical
   obtain ⟨T⟩ := tree_nonempty hN hD
   exact sum_pos (fun _ _ => Real.exp_pos _) ⟨T, mem_univ _⟩
 
+open Classical in
 /-- For `N,D ≥ 2`, probability mass proportional to `exp (-β H(T))`, with counting measure on
 labeled trees. -/
 def gibbs (hN : 2 ≤ N) (hD : 2 ≤ D) (β : ℝ) (c : Fin D → ℝ) : PMF (Tree N D) :=
   PMF.ofFintype (fun T => ENNReal.ofReal (Real.exp (-β * energy c T) / partition N β c)) (by
     have hZ := partition_pos hN hD β c
-    rw [← ENNReal.ofReal_sum_of_nonneg (fun T _ => div_nonneg (Real.exp_pos _).le hZ.le),
-      ← sum_div]
+    have hnn (T : Tree N D) (_ : T ∈ (univ : Finset (Tree N D))) :
+        0 ≤ Real.exp (-β * energy c T) / partition N β c :=
+      div_nonneg (Real.exp_pos _).le hZ.le
+    rw [← ENNReal.ofReal_sum_of_nonneg hnn, ← Finset.sum_div]
     change ENNReal.ofReal (partition N β c / partition N β c) = 1
     rw [div_self hZ.ne', ENNReal.ofReal_one])
 

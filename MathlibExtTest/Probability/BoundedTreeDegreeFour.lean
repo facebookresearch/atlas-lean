@@ -42,7 +42,7 @@ private def graph (m : Mask) : SimpleGraph (Fin 4) where
   loopless := ⟨by
     intro i
     rcases m with ⟨a, b, c, d, e, f⟩
-    fin_cases i <;> decide⟩
+    fin_cases i <;> change ¬ false = true <;> decide⟩
 
 private noncomputable def encode (G : SimpleGraph (Fin 4)) : Mask := by
   classical
@@ -127,7 +127,10 @@ private theorem count_trees (m : Code) : degreeCount (trees m) = bins m := by
   classical
   have hd (v : Fin 4) : (trees m).val.degree v = deg m.val v := degree_graph _ _
   funext i
-  simp only [degreeCount, hd, bins]
+  unfold degreeCount bins
+  apply congrArg Finset.card
+  ext v
+  simp only [mem_filter, mem_univ, true_and, hd]
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1200000 in
@@ -140,7 +143,7 @@ private theorem census : (univ.filter (fun m : Code => bins m 2 = 1)).card = 4 �
     (univ.filter (fun m : Code => ¬bins m 2 = 1)).card = 12 := by decide
 
 -- This identity works for any profile observable, including real weights and PMF atoms.
-open scoped Classical in
+open Classical in
 private theorem sum_profiles {A : Type*} [AddCommMonoid A] (f : (Fin 3 → ℕ) → A) :
     ∑ T : Tree 4 3, f (degreeCount T) = 4 • f starBins + 12 • f pathBins := by
   calc
@@ -149,9 +152,9 @@ private theorem sum_profiles {A : Type*} [AddCommMonoid A] (f : (Fin 3 → ℕ) 
       apply sum_congr rfl; intro m _
       have hp := funext (profiles m)
       by_cases h : bins m 2 = 1
-      · simp only [if_pos h] at hp ⊢
+      · simp only [ite_eq_left h] at hp ⊢
         exact congrArg f ((count_trees m).trans hp)
-      · simp only [if_neg h] at hp ⊢
+      · simp only [ite_eq_right h] at hp ⊢
         exact congrArg f ((count_trees m).trans hp)
     _ = (∑ _m ∈ univ.filter (fun m : Code => bins m 2 = 1), f starBins) +
         ∑ _m ∈ univ.filter (fun m : Code => ¬bins m 2 = 1), f pathBins := by
@@ -191,7 +194,7 @@ example : partition 4 (Real.log 2) cost = 14 ∧
     intro heq
     have := congrFun heq 2
     norm_num [starBins, pathBins] at this
-  simp only [atom, if_pos rfl, if_neg h, nsmul_zero, add_zero]
+  simp only [atom, ite_eq_left rfl, ite_eq_right h, nsmul_zero, add_zero]
   norm_num [starBins, nsmul_eq_mul, ENNReal.toReal_mul, Real.exp_neg, Real.exp_log]
 
 -- At zero energy the entropy is −log 2, but the degree-three coordinate adds log(2!)/2.

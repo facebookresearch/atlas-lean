@@ -15,13 +15,15 @@ import Mathlib.Tactic.NormNum
 /-! Boundary tests on the actual path graph with two labels. -/
 
 open MathlibExt.Probability.BoundedTreeDegree SimpleGraph
-open scoped Classical
 
 namespace BoundedTreeDegreeTest
 
 private def edge {D : ℕ} (hD : 2 ≤ D) : Tree 2 D :=
   ⟨pathGraph 2, isTree_pathGraph_add_one 1, fun v => by
-    have h : (pathGraph 2).degree v < 2 := by simpa using (pathGraph 2).degree_lt_card_verts v
+    rw [← card_neighborSet_eq_degree, ← Nat.card_eq_fintype_card]
+    have h : Nat.card ((pathGraph 2).neighborSet v) < 2 := by
+      rw [Nat.card_eq_fintype_card, card_neighborSet_eq_degree]
+      simpa only [Fintype.card_fin] using (pathGraph 2).degree_lt_card_verts v
     omega⟩
 
 -- With N = 2 the empirical mean is one: the missing 2/N is not a rounding error.
