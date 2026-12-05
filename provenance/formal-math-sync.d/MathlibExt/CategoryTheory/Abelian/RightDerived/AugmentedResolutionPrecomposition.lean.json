@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionPrecomposition.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "13c184020334322bd6769ebb6a1338e3402292da9757bddf62d0363ef4d35dbb",
+      "rationale": "Retain the complete general augmented-resolution comparison API, original names, hypotheses, category universes and proof tokens; wrap comments and long executable lines to 100 columns without changing noncomment Lean tokens. Native compilation is pending.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "155a1085c34eeb255490a1d4e2e122cf8968f856801ce77568836f400236e022"
+    }
+  ]
+}
