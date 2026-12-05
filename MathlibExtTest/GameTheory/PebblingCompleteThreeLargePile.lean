@@ -46,3 +46,34 @@ example : ¬ IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) 3) ![0, 13, 4] := by
 -- The excluded position at the same total and largest-pile bound really is a P-position.
 example : IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) 3) ![13, 2, 2] :=
   pebbling_completeThree_isP_fourKAddOne 3 (by decide) (Equiv.refl _)
+
+-- At k = 2, each predecessor of the exceptional (7, 4, 1) at twelve has an
+-- alternative move to a position with no pile below two. Check the actual
+-- destinations, not just the number of pebbles removed.
+example :
+    ![7, 2, 3] ∈ pebblingMoves (⊤ : SimpleGraph (Fin 3)) 2 ![10, 2, 1] ∧
+    ![7, 2, 3] ∈ pebblingMoves (⊤ : SimpleGraph (Fin 3)) 2 ![7, 5, 1] ∧
+    ![2, 6, 4] ∈ pebblingMoves (⊤ : SimpleGraph (Fin 3)) 2 ![5, 4, 4] ∧
+    ![4, 4, 4] ∈ pebblingMoves (⊤ : SimpleGraph (Fin 3)) 2 ![7, 4, 2] := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  all_goals
+    apply (mem_pebblingMoves _ _ _ _).mpr
+  · refine ⟨0, 2, by decide, by decide, ?_⟩
+    funext v
+    fin_cases v <;> simp [pebblingStep_apply]
+  · refine ⟨1, 2, by decide, by decide, ?_⟩
+    funext v
+    fin_cases v <;> simp [pebblingStep_apply]
+  · refine ⟨0, 1, by decide, by decide, ?_⟩
+    funext v
+    fin_cases v <;> simp [pebblingStep_apply]
+  · refine ⟨0, 2, by decide, by decide, ?_⟩
+    funext v
+    fin_cases v <;> simp [pebblingStep_apply]
+
+-- Twelve is not all-N: (4, 4, 4) is P by the independent half-total criterion.
+example := pebbling_completeThree_isP_of_le 2 0 (by decide) (by decide) ![4, 4, 4]
+  (by decide) (by decide)
+
+example : IsLeast (pebblingAllNTotals (⊤ : SimpleGraph (Fin 3)) 2) 13 :=
+  isLeast_pebblingAllNTotals_completeThree 2 (by decide)

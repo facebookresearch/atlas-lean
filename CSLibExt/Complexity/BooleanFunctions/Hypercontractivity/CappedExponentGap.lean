@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.BooleanFunctions.Hypercontractivity.ConvexGapHC
+import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # The capped estimate in the hypercontractive range with a gap condition
@@ -279,14 +280,9 @@ theorem hcq_dominated_nonempty {p δ : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (_hδ0 :
 theorem hcq_threshold_of_gap_small {s δ g : ℝ} (hs0 : 0 < s)
     (hδ0 : 0 < δ) (hδ1 : δ < 1) (hgle : g ≤ Real.log (1 / s) / Real.log (1 / δ)) :
     s ≤ δ ^ g := by
-  have hlδ : 0 < Real.log (1 / δ) := by
-    rw [Real.log_pos_iff (by positivity)]; rw [lt_div_iff₀ hδ0]; linarith
-  rw [Real.rpow_def_of_pos hδ0, show s = Real.exp (Real.log s) from (Real.exp_log hs0).symm]
-  apply Real.exp_le_exp.mpr
-  rw [Real.log_div (by norm_num) (ne_of_gt hδ0), Real.log_one, zero_sub] at hgle hlδ
-  rw [Real.log_div (by norm_num) (ne_of_gt hs0), Real.log_one, zero_sub] at hgle
-  rw [le_div_iff₀ hlδ] at hgle
-  nlinarith [hgle, mul_comm g (Real.log δ)]
+  -- `log (1 / s) / log (1 / δ)` is `logb δ s`.
+  rw [one_div, one_div, Real.log_inv, Real.log_inv, neg_div_neg_eq] at hgle
+  exact (Real.le_logb_iff_rpow_le_of_base_lt_one hδ0 hδ1 hs0).mp hgle
 
 /-- For `p > 1/2` and `0 < δ < 1`, some `u ∈ (0, 1)` lies in the hypercontractive range and
   satisfies the gap condition. -/

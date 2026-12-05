@@ -214,6 +214,14 @@ private lemma prod_fact_cons {m : ℕ} (x : ℕ) (t : Fin m → ℕ) :
   rw [Fin.prod_univ_succ]
   simp [Fin.cons_zero, Fin.cons_succ]
 
+/-- For `x : ℕ` and `t : Fin m → ℕ`, the multinomial coefficient of `Fin.cons x t` over
+`Finset.univ` equals `(x + ∑ i, t i).choose x` times the multinomial coefficient of `t`. -/
+private lemma multinomial_fin_cons {m : ℕ} (x : ℕ) (t : Fin m → ℕ) :
+    Nat.multinomial Finset.univ (Fin.cons x t : Fin (m + 1) → ℕ) =
+      (x + ∑ i : Fin m, t i).choose x * Nat.multinomial Finset.univ t := by
+  rw [Fin.univ_succ, Nat.multinomial_cons]
+  simp [Nat.multinomial]
+
 private lemma nest_eq_multinomial : ∀ (m : ℕ) (s : Fin m → ℕ) (n : ℕ),
     ∑ i : Fin m, s i ≤ n →
     nestProd n s =
@@ -234,91 +242,17 @@ private lemma nest_eq_multinomial : ∀ (m : ℕ) (s : Fin m → ℕ) (n : ℕ),
     have hS : s 0 + ∑ i : Fin m, Fin.tail s i = ∑ i : Fin (m + 1), s i :=
       sum_head_add_tail s
     have h0 : suffixSum s 0 = ∑ i : Fin m, Fin.tail s i := suffix_zero_eq s
-    have hx_le : s 0 ≤ n - ∑ i : Fin m, Fin.tail s i := by omega
-    have hsub : (n - ∑ i : Fin m, Fin.tail s i) - s 0
-        = n - ∑ i : Fin (m + 1), s i := by omega
-    have hsum_u : (n - ∑ i : Fin m, Fin.tail s i)
-        + ∑ i : Fin m, Fin.tail s i = n := by omega
-    have hsum_v : (n - ∑ i : Fin (m + 1), s i)
-        + ∑ i : Fin (m + 1), s i = n := by omega
-    have hC := Nat.choose_mul_factorial_mul_factorial hx_le
-    rw [hsub] at hC
-    have hU := Nat.multinomial_spec (Finset.univ : Finset (Fin (m + 1)))
-      ((Fin.cons (n - ∑ i : Fin m, Fin.tail s i) (Fin.tail s) : Fin (m + 1) → ℕ))
-    have hV := Nat.multinomial_spec (Finset.univ : Finset (Fin (m + 2)))
-      ((Fin.cons (n - ∑ i : Fin (m + 1), s i) s : Fin (m + 2) → ℕ))
-    have prodU : ∏ i ∈ (Finset.univ : Finset (Fin (m + 1))),
-        Nat.factorial (((Fin.cons (n - ∑ i : Fin m, Fin.tail s i) (Fin.tail s) :
-          Fin (m + 1) → ℕ)) i) =
-        (n - ∑ i : Fin m, Fin.tail s i).factorial *
-          ∏ i : Fin m, Nat.factorial ((Fin.tail s) i) := by
-      have hh := prod_fact_cons (n - ∑ i : Fin m, Fin.tail s i) (Fin.tail s)
-      simpa using hh
-    have sumU : ∑ i ∈ (Finset.univ : Finset (Fin (m + 1))),
-        ((Fin.cons (n - ∑ i : Fin m, Fin.tail s i) (Fin.tail s) :
-          Fin (m + 1) → ℕ)) i = n := by
-      have hh := Fin.sum_cons (n - ∑ i : Fin m, Fin.tail s i) (Fin.tail s)
-      have hh2 : (∑ i : Fin (m + 1),
-          ((Fin.cons (n - ∑ i : Fin m, Fin.tail s i) (Fin.tail s) :
-            Fin (m + 1) → ℕ)) i) = n := by
-        rw [hh]; omega
-      simpa using hh2
-    have htail_prod : (∏ i : Fin m, Nat.factorial (s i.succ)) =
-        (∏ i : Fin m, Nat.factorial ((Fin.tail s) i)) := by
-      apply Finset.prod_congr rfl
-      intro i _
-      rfl
-    have prodS : ∏ i : Fin (m + 1), Nat.factorial (s i) =
-        (s 0).factorial * ∏ i : Fin m, Nat.factorial ((Fin.tail s) i) := by
-      rw [Fin.prod_univ_succ (fun i => Nat.factorial (s i)), htail_prod]
-    have prodV : ∏ i ∈ (Finset.univ : Finset (Fin (m + 2))),
-        Nat.factorial (((Fin.cons (n - ∑ i : Fin (m + 1), s i) s :
-          Fin (m + 2) → ℕ)) i) =
-        (n - ∑ i : Fin (m + 1), s i).factorial *
-          ((s 0).factorial * ∏ i : Fin m, Nat.factorial ((Fin.tail s) i)) := by
-      have hh := prod_fact_cons (n - ∑ i : Fin (m + 1), s i) s
-      rw [prodS] at hh
-      simpa using hh
-    have sumV : ∑ i ∈ (Finset.univ : Finset (Fin (m + 2))),
-        ((Fin.cons (n - ∑ i : Fin (m + 1), s i) s : Fin (m + 2) → ℕ)) i = n := by
-      have hh := Fin.sum_cons (n - ∑ i : Fin (m + 1), s i) s
-      have hh2 : (∑ i : Fin (m + 2),
-          ((Fin.cons (n - ∑ i : Fin (m + 1), s i) s : Fin (m + 2) → ℕ)) i) = n := by
-        rw [hh]; omega
-      simpa using hh2
-    rw [prodU, sumU] at hU
-    rw [prodV, sumV] at hV
-    rw [h0]
-    set D : ℕ := ∏ i : Fin m, Nat.factorial ((Fin.tail s) i) with hD
-    set c : ℕ := Nat.choose (n - ∑ i : Fin m, Fin.tail s i) (s 0) with hc
-    set mu : ℕ := Nat.multinomial Finset.univ
-      ((Fin.cons (n - ∑ i : Fin m, Fin.tail s i) (Fin.tail s) : Fin (m + 1) → ℕ)) with hmu
-    set mv : ℕ := Nat.multinomial Finset.univ
-      ((Fin.cons (n - ∑ i : Fin (m + 1), s i) s : Fin (m + 2) → ℕ)) with hmv
-    set A : ℕ := (n - ∑ i : Fin m, Fin.tail s i).factorial with hA
-    set B : ℕ := (s 0).factorial with hB
-    set C0 : ℕ := (n - ∑ i : Fin (m + 1), s i).factorial with hC0
-    set E : ℕ := n.factorial with hE
-    have hC' : c * B * C0 = A := hC
-    have hU' : (A * D) * mu = E := hU
-    have hV' : (C0 * (B * D)) * mv = E := hV
-    have hKpos : 0 < C0 * (B * D) := by
-      apply Nat.mul_pos
-      · exact Nat.factorial_pos _
-      · apply Nat.mul_pos
-        · exact Nat.factorial_pos _
-        · apply Finset.prod_pos
-          intro i _
-          exact Nat.factorial_pos _
-    have e4 : mu * (A * D) = E := by rw [mul_comm]; exact hU'
-    have e5 : mv * (C0 * (B * D)) = E := by rw [mul_comm]; exact hV'
-    have hEq : (c * mu) * (C0 * (B * D)) = mv * (C0 * (B * D)) := by
-      have e1 : (c * mu) * (C0 * (B * D)) = (c * B * C0) * (mu * D) := by ring
-      rw [e1, hC']
-      have e3 : A * (mu * D) = mu * (A * D) := by ring
-      rw [e3, e4]
-      exact e5.symm
-    exact Nat.eq_of_mul_eq_mul_right hKpos hEq
+    have hs := multinomial_fin_cons (s 0) (Fin.tail s)
+    rw [Fin.cons_self_tail, Nat.choose_symm_add, hS] at hs
+    set T : ℕ := ∑ i : Fin m, Fin.tail s i
+    set S : ℕ := ∑ i : Fin (m + 1), s i
+    have hsum_u : (n - T) + T = n := by omega
+    have hsum_v : (n - S) + S = n := by omega
+    have hTS : T ≤ S := by omega
+    have hST : S - T = s 0 := by omega
+    rw [h0, multinomial_fin_cons, multinomial_fin_cons, hs, hsum_u, hsum_v,
+      Nat.choose_symm hSt, Nat.choose_symm h, ← mul_assoc, ← mul_assoc,
+      Nat.choose_mul hTS, hST, mul_comm ((n - T).choose (s 0)) (n.choose T)]
 
 -- Part C: bijection between multinomial indices and target partitions
 
@@ -432,22 +366,18 @@ private lemma bwd_wgt {n m l : ℕ} (s : tgt m l) (hp : tgtPred m l s) :
   rw [htail]
   exact hp
 
+/-- If `k : Fin (m + 1) → ℕ` lies in `Finset.univ.piAntidiag n`, i.e. its values sum to `n`,
+then its head `k 0` plus the sum of its tail values `k j.succ` (for `j : Fin m`) equals `n`. -/
+private lemma head_add_tail_of_mem {n m : ℕ} {k : Fin (m + 1) → ℕ}
+    (hmem : k ∈ (Finset.univ : Finset (Fin (m + 1))).piAntidiag n) :
+    k 0 + ∑ j : Fin m, k j.succ = n := by
+  rw [← Fin.sum_univ_succ k]
+  simpa using (Finset.mem_piAntidiag.mp hmem).1
+
 private lemma roundtrip_bwd_fwd {n m l : ℕ} (k : Fin (m + 1) → ℕ)
     (hmem : k ∈ (Finset.univ : Finset (Fin (m + 1))).piAntidiag n)
     (hw : wgt m k = l) : bwd n m l (fwd m l k) = k := by
-  have hsum : ∑ i : Fin (m + 1), k i = n := by
-    have h := (Finset.mem_piAntidiag.mp hmem).1
-    simpa using h
-  have hk0_le : k 0 ≤ n := by
-    have h1 : k 0 ≤ ∑ i : Fin (m + 1), k i := by
-      apply Finset.single_le_sum (s := (Finset.univ : Finset (Fin (m + 1))))
-      · intro i _
-        exact Nat.zero_le _
-      · exact Finset.mem_univ _
-    omega
-  have htail_sum : ∑ j : Fin m, k j.succ = n - k 0 := by
-    have hks := Fin.sum_univ_succ k
-    omega
+  have hsum := head_add_tail_of_mem hmem
   have hvals_sum : ∑ j : Fin m, (((fwd m l k j : Fin (l + 1))) : ℕ) = n - k 0 := by
     have hcongr : (∑ j : Fin m, (((fwd m l k j : Fin (l + 1))) : ℕ)) =
         (∑ j : Fin m, k j.succ) := by
@@ -501,17 +431,7 @@ private lemma fwd_sum_le {n m l : ℕ} (k : Fin (m + 1) → ℕ)
     (hmem : k ∈ (Finset.univ : Finset (Fin (m + 1))).piAntidiag n)
     (hw : wgt m k = l) :
     tgtValSum m l (fwd m l k) ≤ n := by
-  have hsum : ∑ i : Fin (m + 1), k i = n := by
-    have h := (Finset.mem_piAntidiag.mp hmem).1
-    simpa using h
-  have hk0_le : k 0 ≤ n := by
-    have h1 : k 0 ≤ ∑ i : Fin (m + 1), k i := by
-      apply Finset.single_le_sum (s := (Finset.univ : Finset (Fin (m + 1))))
-      · intro i _
-        exact Nat.zero_le _
-      · exact Finset.mem_univ _
-    omega
-  have hks := Fin.sum_univ_succ k
+  have hsum := head_add_tail_of_mem hmem
   have hcongr : tgtValSum m l (fwd m l k) = ∑ j : Fin m, k j.succ := by
     exact fwd_sum_eq k hw
   omega

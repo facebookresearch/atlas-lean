@@ -8,7 +8,7 @@ For $n = 1000$, $L = 100$ and $p = 0.99$ this requires $N \ge 2302$ reads for $\
 
 ## Depends on
 
-- [Lander–Waterman limit for the uncovered fraction](../../../lander-waterman-coverage-model/tendsto-normalized-count-uncovered.md)
+- [Lander–Waterman limit for the uncovered fraction](../../../../coverage-error-and-sampling-models-of-sequencing/lander-waterman-coverage-model/tendsto-normalized-count-uncovered.md)
 - [Read graph and minimal path cover of explaining haplotypes](read-graph-and-minimal-path-cover-of-haplotypes.md)
 
 ## Expansion

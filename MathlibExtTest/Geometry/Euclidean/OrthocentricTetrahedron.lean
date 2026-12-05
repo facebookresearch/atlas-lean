@@ -13,6 +13,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.NormNum
 
 open scoped RealInnerProductSpace
+open MathlibExt.Geometry.Euclidean
 
 namespace MathlibExtTest.OrthocentricTetrahedron
 
@@ -44,8 +45,8 @@ private theorem inner_e_of_ne {i j : Fin 3} (h : i ≠ j) : ⟪e i, e j⟫ = 0 :
   rw [e, EuclideanSpace.basisFun_inner, e, EuclideanSpace.basisFun_apply]
   simp [h]
 
-private theorem isOrthocentric : tetrahedron.IsOrthocentricTetrahedron := by
-  apply (Affine.Simplex.isOrthocentricTetrahedron_iff_two_pairs tetrahedron).2
+private theorem isOrthocentric : IsOrthocentricTetrahedron tetrahedron := by
+  apply (isOrthocentricTetrahedron_iff_two_pairs tetrahedron).2
   change ⟪e 0 - 0, e 2 - e 1⟫ = 0 ∧ ⟪e 1 - 0, e 2 - e 0⟫ = 0
   simp only [sub_zero, inner_sub_right, inner_e_of_ne (by decide : (0 : Fin 3) ≠ 2),
     inner_e_of_ne (by decide : (0 : Fin 3) ≠ 1), inner_e_of_ne (by decide : (1 : Fin 3) ≠ 2),
@@ -61,7 +62,7 @@ example : ⟪tetrahedron.points 0 -ᵥ tetrahedron.points 3,
       dist (tetrahedron.points 1) (tetrahedron.points 3) ^ 2) := by
   refine ⟨isOrthocentric.inner_opposite_eq_zero (by decide) (by decide) (by decide)
     (by decide) (by decide) (by decide), ?_⟩
-  exact ((Affine.Simplex.isOrthocentricTetrahedron_iff_sq_dist tetrahedron).1 isOrthocentric).1
+  exact ((isOrthocentricTetrahedron_iff_sq_dist tetrahedron).1 isOrthocentric).1
 
 /-- The concrete tetrahedron has a unique common point of its four altitudes, and the
 reflection of its circumcenter in its centroid lies on the altitude from vertex `3`. -/

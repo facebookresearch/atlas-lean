@@ -4,6 +4,7 @@ Euler numbers and polynomials, Genocchi numbers, poly-Bernoulli, Bernoulli of th
 
 - [Bernoulli numbers of the second kind](bernoulli-numbers-of-the-second-kind/README.md)
 - [Degenerate Bernoulli polynomials](degenerate-bernoulli-polynomials/README.md)
+- [Depth-one generalized multiple polylogarithms](depth-one-generalized-multiple-polylogarithms/README.md)
 - [Euler numbers](euler-numbers/README.md)
 - [Genocchi numbers](genocchi-numbers/README.md)
 - [Higher-order Euler polynomials](higher-order-euler-polynomials/README.md)

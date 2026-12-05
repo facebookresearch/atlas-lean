@@ -14,9 +14,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import MathlibExt.Probability.MarkovChain.AbsoluteSpectralGap
 
-/-! Weighted Rayleigh quotients on two-state chains. -/
+/-! Weighted Rayleigh quotients and extremal eigenvalues on two-state chains. -/
 
-open Matrix MathlibExt.Probability.AbsoluteSpectralGap
+open Matrix MathlibExt.Probability.AbsoluteSpectralGap ProbabilityTheory
 
 private noncomputable def uniformWeight : Fin 2 → ℝ := ![1 / 2, 1 / 2]
 private def signVector : Fin 2 → ℝ := ![1, -1]
@@ -108,6 +108,36 @@ private theorem alternating_abs : contractionFactor uniformWeight alternatingKer
   rw [absRayleigh_eq, centered_signed, abs_neg, abs_of_pos (centered_self_pos f),
     div_self (centered_self_pos f).ne']
 
+/-- Lazifying the two-state alternating chain gives the uniform transition matrix. -/
+example :
+    lazyTransition alternatingKernel =
+      !![(1 / 2 : ℝ), 1 / 2; 1 / 2, 1 / 2] := by
+  rw [lazyTransition_eq]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [alternatingKernel]
+
+private theorem lazy_alternating_mulVec (f : MeanZeroVector uniformWeight) :
+    lazyTransition alternatingKernel *ᵥ f.val = 0 := by
+  rw [lazyTransition_eq]
+  have hf := oppositeCoordinates f
+  funext i
+  fin_cases i <;>
+    norm_num [alternatingKernel, Matrix.smul_mulVec,
+      Matrix.add_mulVec, Matrix.one_mulVec, mulVec, dotProduct,
+      Fin.sum_univ_two, hf]
+
+/-- The lazy version of the alternating chain has absolute spectral gap one. -/
+example : absoluteGap uniformWeight (lazyTransition alternatingKernel) = 1 := by
+  have hcontract :
+      contractionFactor uniformWeight (lazyTransition alternatingKernel) = 0 := by
+    rw [contractionFactor_eq_sSup,
+      range_eq_singleton_of_centered _ 0, csSup_singleton]
+    intro f
+    rw [absRayleigh_eq, lazy_alternating_mulVec, weightedPairing_eq_sum]
+    simp
+  rw [absoluteGap_eq_one_sub, hcontract, sub_zero]
+
 /-- The alternating chain has signed supremum minus one. -/
 example : signedRayleighSup uniformWeight alternatingKernel = -1 := by
   rw [signedRayleighSup_eq_sSup, range_eq_singleton_of_centered _ (-1), csSup_singleton]
@@ -126,3 +156,57 @@ example : contractionFactor uniformWeight alternatingKernel = 1 ∧
   have hgap : absoluteGap uniformWeight alternatingKernel = 0 := by
     rw [absoluteGap_eq_one_sub, alternating_abs, sub_self]
   exact ⟨alternating_abs, hnorm, hgap, relaxationTime_eq_top_of_gap_eq_zero hgap⟩
+
+private theorem alternating_stochastic : alternatingKernel ∈ rowStochastic ℝ (Fin 2) := by
+  apply mem_rowStochastic_iff_sum.mpr
+  constructor
+  · intro i j
+    fin_cases i <;> fin_cases j <;> norm_num [alternatingKernel]
+  · intro i
+    fin_cases i <;> norm_num [alternatingKernel, Fin.sum_univ_two]
+
+private theorem alternating_reversible : IsDetailedBalance uniformWeight alternatingKernel := by
+  intro i j
+  fin_cases i <;> fin_cases j <;> norm_num [uniformWeight, alternatingKernel]
+
+/-- The alternating chain, which is not lazy, has nonnegative absolute spectral gap. -/
+example : 0 ≤ absoluteGap uniformWeight alternatingKernel :=
+  absoluteGap_nonneg (fun i => by fin_cases i <;> norm_num [uniformWeight])
+    alternating_stochastic alternating_reversible
+
+/-- The alternating chain attains the maximum modulus at its negative eigenvalue. -/
+example : l2ContractionFactor uniformWeight alternatingKernel = 1 ∧
+    IsGreatest {a : ℝ | ∃ r : ℝ, a = |r| ∧
+      ∃ f : MeanZeroVector uniformWeight, alternatingKernel *ᵥ f.val = r • f.val} 1 ∧
+    absoluteGap uniformWeight alternatingKernel ∈ Set.Icc 0 1 := by
+  have hpos (i : Fin 2) : 0 < uniformWeight i := by
+    fin_cases i <;> norm_num [uniformWeight]
+  have hsum : ∑ i, uniformWeight i = 1 := by norm_num [uniformWeight, Fin.sum_univ_two]
+  have h := contractionFactor_spec uniformWeight alternatingKernel hpos hsum
+    alternating_stochastic alternating_reversible
+  rw [alternating_abs] at h
+  exact ⟨h.1.symm, h.2⟩
+
+private noncomputable def nonuniformWeight : Fin 2 → ℝ := ![1 / 3, 2 / 3]
+private noncomputable def resamplingKernel : Matrix (Fin 2) (Fin 2) ℝ :=
+  Matrix.of fun _ j => nonuniformWeight j
+
+/-- Resampling from nonuniform stationary weights kills every centered vector. The maximum
+modulus is then zero (still attained), and the absolute gap is one. -/
+example : l2ContractionFactor nonuniformWeight resamplingKernel = 0 ∧
+    absoluteGap nonuniformWeight resamplingKernel = 1 := by
+  have hpos (i : Fin 2) : 0 < nonuniformWeight i := by
+    fin_cases i <;> norm_num [nonuniformWeight]
+  have hsum : ∑ i, nonuniformWeight i = 1 := by norm_num [nonuniformWeight, Fin.sum_univ_two]
+  have hP : resamplingKernel ∈ rowStochastic ℝ (Fin 2) :=
+    mem_rowStochastic_iff_sum.mpr ⟨fun _ j => (hpos j).le, fun _ => hsum⟩
+  have hrev : IsDetailedBalance nonuniformWeight resamplingKernel := fun i j => mul_comm _ _
+  obtain ⟨heq, hgreatest, -⟩ :=
+    contractionFactor_spec nonuniformWeight resamplingKernel hpos hsum hP hrev
+  obtain ⟨r, hr, f, hf⟩ := hgreatest.1
+  have hPf : resamplingKernel *ᵥ f.val = 0 := by
+    funext i
+    exact f.property.2
+  have hr₀ : r = 0 := (smul_eq_zero.mp (hf.symm.trans hPf)).resolve_right f.property.1
+  simp only [hr₀, abs_zero] at hr
+  exact ⟨heq.symm.trans hr, by rw [absoluteGap_eq_one_sub, hr, sub_zero]⟩

@@ -13,12 +13,23 @@ public import Mathlib.Data.Set.Finite.Basic
 public import MathlibExt.Combinatorics.Enumerative.TotienomialCoefficient
 public import MathlibExt.NumberTheory.BinomidPartialSum
 import Mathlib.Order.Preorder.Finite
+import MathlibExt.NumberTheory.LexMinimalExtensionMonoid
 
 /-!
-# Prime divisibility of nomid coefficients
+# Nomid coefficients of prime-power sequences
 
-A binomid index that is not a lex-minimal extension gives infinitely many rows whose inner
-nomid coefficients are all divisible by the prime used to form the sequence of prime powers.
+For a prime `p`, use the sequence `p ^ η (i - 1)` associated with a binomid index `η`.
+If `η` is the lex-minimal extension of a nonempty prefix, each subsequent row has an inner
+nomid coefficient equal to one. An index that is not a lex-minimal extension has infinitely
+many rows in which every inner coefficient is an integer multiple of `p`.
+
+## References
+
+* Jonathan Caalim and Yu-ichi Tanaka, *Lexicographically Minimal Extension of a Finite
+  Binomid Index*, INTEGERS 24 (2024), Article A53, Corollary 2 (p. 10) and Lemma 1 (p. 5).
+* Jonathan Caalim and Yu-ichi Tanaka, *Generalized Binomial Coefficients and the Monoid of
+  Lexicographically Minimal Extensions*, INTEGERS 26 (2026), Article A113, pp. 1–14,
+  Proposition 1(2) (p. 3). Its converse partial-sum criterion is used in the divisibility proof.
 -/
 
 namespace MetaMathlibExt
@@ -30,35 +41,23 @@ private theorem exists_strict_split_row {μ : ℕ → ℕ} (hμ : IsBinomidIndex
     ∃ n, m < n ∧ ∀ k, 1 ≤ k → k < n →
       (∑ i ∈ Finset.range (n - k), μ i) + (∑ i ∈ Finset.range k, μ i) <
         ∑ i ∈ Finset.range n, μ i := by
-  classical
+  have hsuper (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) :
+      (∑ i ∈ Finset.range a, μ i) + (∑ i ∈ Finset.range b, μ i) ≤
+        ∑ i ∈ Finset.range (a + b), μ i := by
+    have h := (isBinomidIndex_iff_partialSum μ).1.mp hμ b (a + b) hb (by omega)
+    rwa [Nat.add_sub_cancel] at h
   by_contra! h
   apply hlex
-  refine ⟨m, hμ, fun γ hγ hagree => ?_⟩
-  by_cases heq : μ = γ
-  · exact Or.inl heq
-  have hdiff := Function.ne_iff.mp heq
-  let j := Nat.find hdiff
-  have hj : μ j ≠ γ j := Nat.find_spec hdiff
-  have hbefore (i : ℕ) (hi : i < j) : μ i = γ i := by
-    by_contra hne
-    exact Nat.find_min hdiff hi hne
-  have hmj : m < j + 1 := by
-    by_contra! hle
-    exact hj (hagree j (by omega)).symm
-  -- Both parts of the split use only entries before the first difference.
-  obtain ⟨k, hk, hkn, hle⟩ := h (j + 1) hmj
-  have hsum (l : ℕ) (hl : l ≤ j) :
-      (∑ i ∈ Finset.range l, μ i) = ∑ i ∈ Finset.range l, γ i :=
-    Finset.sum_congr rfl fun i hi => hbefore i ((Finset.mem_range.mp hi).trans_le hl)
-  have hbound := (isBinomidIndex_iff_partialSum γ).1.mp hγ k (j + 1) hk hkn
-  rw [← hsum _ (by omega), ← hsum k (by omega), Finset.sum_range_succ, ← hsum j le_rfl] at hbound
-  rw [Finset.sum_range_succ] at hle
-  exact Or.inr ⟨j, hbefore, by omega⟩
-
-private theorem factorial_pow (μ : ℕ → ℕ) (p n : ℕ) :
-    generalizedFactorial (fun i => p ^ μ (i - 1)) n = p ^ (∑ i ∈ Finset.range n, μ i) := by
-  rw [generalizedFactorial, ← Finset.Ico_add_one_right_eq_Icc, Finset.prod_Ico_eq_prod_range]
-  simp [Nat.add_comm 1, Finset.prod_pow_eq_pow_sum]
+  refine isLexMinimalExtension_iff_exists_pos.mpr ⟨m + 1, by omega, ?_⟩
+  apply (isLexMinimalExtensionOf_iff_forall_lt (by omega)
+    (fun a b ha hb _ => hsuper a b ha hb)).mpr
+  intro r hr
+  refine ⟨fun a b ha hb hab => hab ▸ hsuper a b ha hb, ?_⟩
+  obtain ⟨k, hk, hkr, hle⟩ := h r (by omega)
+  have hsplit : r - k + k = r := Nat.sub_add_cancel hkr.le
+  have hbound := hsuper (r - k) k (by omega) hk
+  rw [hsplit] at hbound
+  exact ⟨r - k, k, by omega, hk, hsplit, le_antisymm hbound hle⟩
 
 end infinite_setOf_prime_dvd_nomid_of_not_isLexMinimalExtension
 
@@ -89,13 +88,39 @@ public theorem infinite_setOf_prime_dvd_nomid_of_not_isLexMinimalExtension
   let a := (∑ i ∈ Finset.range k, μ i) + (∑ i ∈ Finset.range (n - k), μ i)
   let b := ∑ i ∈ Finset.range n, μ i
   have hab : a < b := by simpa only [a, b, add_comm] using hstrict k hk hkn
-  have hpq : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
   refine ⟨(p : ℤ) ^ (b - a - 1), ?_⟩
-  rw [generalizedBinomialCoefficient, Nat.add_sub_of_le hkn.le]
-  simp only [factorial_pow, Nat.cast_pow, Int.cast_pow, Int.cast_natCast, ← pow_add]
-  change (p : ℚ) ^ b / (p : ℚ) ^ a = (p : ℚ) * (p : ℚ) ^ (b - a - 1)
-  rw [← pow_succ']
-  apply (div_eq_iff (pow_ne_zero _ hpq)).2
-  rw [← pow_add, show b - a - 1 + 1 + a = b by omega]
+  rw [generalizedBinomialCoefficient_prime_pow hp.ne_zero, Nat.add_sub_of_le hkn.le,
+    sub_sub, ← Nat.cast_add]
+  change (p : ℚ) ^ ((b : ℤ) - (a : ℤ)) = (p : ℚ) * ((p : ℤ) ^ (b - a - 1) : ℤ)
+  have hexp : (b : ℤ) - (a : ℤ) = ((b - a - 1 + 1 : ℕ) : ℤ) := by omega
+  rw [hexp, zpow_natCast, pow_succ', Int.cast_pow, Int.cast_natCast]
+
+/-- **Lex-minimal extensions have a nomid coefficient equal to one.** Let $m \ge 1$, let
+$\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $m$ entries, and let $p$ be a
+prime. Write $f_i = p^{e_i}$ for $i \ge 1$ and, for $1 \le k \le n$, let
+$[n, k]_f = \frac{f_n f_{n-1} \cdots f_{n-k+1}}{f_k f_{k-1} \cdots f_1}$ be the $f$-nomid
+coefficient, the generalized binomial coefficient of $f$. Then for every $n > m$ there is some $k$
+with $1 \le k < n$ and $[n, k]_f = 1$.
+
+Source: Caalim and Tanaka, *Lexicographically Minimal Extension of a Finite
+Binomid Index*, INTEGERS 24 (2024), Article A53, Corollary 2
+(`integers-2024-A53-cor-2`). -/
+public theorem IsLexMinimalExtensionOf.exists_nomid_eq_one {η : ℕ → ℕ} {m : ℕ}
+    (hm : 0 < m) (hη : IsLexMinimalExtensionOf η m) {p : ℕ} (hp : p.Prime) {n : ℕ}
+    (hn : m < n) :
+    ∃ k, 1 ≤ k ∧ k < n ∧
+      generalizedBinomialCoefficient (fun i => p ^ η (i - 1)) k (n - k) = 1 := by
+  let s (j : ℕ) := ∑ i ∈ Finset.range j, η i
+  have hsup : s n = (Finset.Ico 1 n).sup (fun k => s (n - k) + s k) :=
+    (isBinomidIndex_iff_partialSum η).2 m hη n hn
+  have hne : (Finset.Ico 1 n).Nonempty := ⟨1, Finset.mem_Ico.mpr ⟨le_rfl, by omega⟩⟩
+  obtain ⟨k, hk, hkeq⟩ := Finset.exists_mem_eq_sup _ hne (fun k => s (n - k) + s k)
+  obtain ⟨hklo, hkhi⟩ := Finset.mem_Ico.mp hk
+  have hsplit : s n = s k + s (n - k) := (hsup.trans hkeq).trans (Nat.add_comm ..)
+  refine ⟨k, hklo, hkhi, ?_⟩
+  rw [generalizedBinomialCoefficient_prime_pow hp.ne_zero, Nat.add_sub_of_le hkhi.le,
+    sub_sub, ← Nat.cast_add]
+  change (p : ℚ) ^ ((s n : ℤ) - ((s k + s (n - k) : ℕ) : ℤ)) = 1
+  rw [hsplit, sub_self, zpow_zero]
 
 end MetaMathlibExt

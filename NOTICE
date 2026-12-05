@@ -6,6 +6,7 @@ source headers for the listed ATLAS modules. It does not replace or extend
 any applicable license terms.
 
 Files:
+  MathlibExt/CategoryTheory/Limits/Shapes/IteratedProducts.lean
   MathlibExt/CategoryTheory/Waldhausen/Basic.lean
   MathlibExt/CategoryTheory/Waldhausen/ExactFunctor.lean
   MathlibExt/CategoryTheory/Waldhausen/SConstruction/FiniteStage.lean
@@ -25,6 +26,17 @@ Additional source notices
   Mathlib's `Mathlib/CategoryTheory/MorphismProperty/TrivialBundles.lean`,
   copyright (c) 2026 Joël Riou, released under Apache 2.0. Author: Joël Riou.
   See `BACKPORTS.md` for the immutable source and removal condition.
+- `scripts/pipeline_health.py`: adapts code of TauCetiTools
+  (https://github.com/TauCetiProject/TauCetiTools, commit
+  79da710195758fad12dfe815cc2c3b5a8e455b3c), copyright (c) 2026 its authors,
+  released under Apache 2.0:
+  - `tauceti_tools/assets/scripts/pipeline_health.py`: the per-stage arithmetic
+    (the Kaplan-Meier median dwell, survival at a stall horizon, the filling and
+    stall tests and the cause of a fall in merges). Author: Kim Morrison.
+  - `tauceti_tools/assets/scripts/pr_lifecycle.py`: the grouping of waiting
+    spells. Author: Kim Morrison.
+  - `tauceti_tools/assets/scripts/pr_stats_graphs.py`: `percentile`. Authors:
+    Kim Morrison and David Roe.
 
 A02: enriched categories, functors, and Reedy structures
 
@@ -445,6 +457,21 @@ Files:
 
   MathlibExt/LinearAlgebra/Matrix/Stable.lean
   MathlibExtTest/LinearAlgebra/Matrix/Stable.lean
+
+/-
+Author: @toskua
+-/
+
+
+Nonunital commutator Lie source attribution
+-----------------------------------------
+
+The original source authorship notice is retained for this contributed module.
+Its source revision and original fingerprint remain in the module's source record.
+This attribution does not change applicable license terms.
+
+Files:
+  MathlibExt/Algebra/Lie/OfNonUnitalAssociative.lean
 
 /-
 Author: @toskua

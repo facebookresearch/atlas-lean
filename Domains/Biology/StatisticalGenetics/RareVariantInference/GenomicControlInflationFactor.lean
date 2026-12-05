@@ -127,24 +127,11 @@ theorem midpointMedian_div_medianRatio (s : Finset ι) {T : ι → ℝ} (h : med
     (s.val.map fun k => T k / medianRatio s T).midpointMedian =
         cdfQuantile (gaussianReal 0 1) (3 / 4) ^ 2 ∧
       medianRatio s (fun k => T k / medianRatio s T) = 1 := by
-  set m := cdfQuantile (gaussianReal 0 1) (3 / 4) ^ 2 with hm_def
-  have hm : 0 < m := chiSqOneMedian_pos
-  set M := (s.val.map T).midpointMedian with hM
-  have hL : medianRatio s T = M / m := rfl
-  have hM0 : M ≠ 0 := by
-    rw [hL] at h
-    exact left_ne_zero_of_mul (by rwa [div_eq_mul_inv] at h)
-  have hmap : (s.val.map fun k => T k / medianRatio s T) = (s.val.map T).map ((M / m)⁻¹ * ·) := by
-    rw [Multiset.map_map, hL]
-    congr 1
-    funext k
-    simp only [Function.comp_apply, div_eq_inv_mul]
-  have hmed : (s.val.map fun k => T k / medianRatio s T).midpointMedian = m := by
-    rw [hmap, Multiset.midpointMedian_map_mul, ← hM]
-    field_simp
-  refine ⟨hmed, ?_⟩
-  change (s.val.map fun k => T k / medianRatio s T).midpointMedian / m = 1
-  rw [hmed, div_self hm.ne']
+  have hratio : medianRatio s (fun k => T k / medianRatio s T) = 1 := by
+    simp_rw [div_eq_inv_mul]
+    rw [medianRatio_const_mul s T (medianRatio s T)⁻¹, inv_mul_cancel₀ h]
+  refine ⟨?_, hratio⟩
+  rwa [medianRatio, div_eq_one_iff_eq chiSqOneMedian_pos.ne'] at hratio
 
 /-- **Inflating the variances is dividing the statistics.** Let effect estimates `β̂_j` with
 variances `V_j` give the 1-df statistics `T_j = β̂_j² / V_j`, and let
@@ -171,26 +158,20 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 space `(Ω, P)`: each marker `k` has a null score `Z_k` (`G.score k`) with law `𝒩(0, λ)` under
 `P`, for one factor `λ > 0` (`G.lam`). A genome-wide association scan observes at the markers `k`
 of a finite set `s` the 1-df statistics `T_k = (Z_k + μ_k)²`, the squared z-scores, where `μ_k`
-is the association signal of marker `k`, a real function on `Ω`; at a null marker `μ_k = 0`, and
-its statistic `Z_k²` has law `λ · χ²₁`. At a sample point `ω`, the genomic control inflation
-factor is the median ratio
+is the association signal of marker `k`, a real function on `Ω` (`μ_k = 0` at a null marker).
+At a sample point `ω`, the genomic control inflation factor is the median ratio
 
 $$\hat\lambda(\omega) = \frac{\operatorname{median}(T_k(\omega) : k \in s)}{m_1},
 \qquad m_1 = \bigl(\Phi^{-1}(3/4)\bigr)^2,$$
 
-where `Φ⁻¹` is the standard normal quantile function (`cdfQuantile (gaussianReal 0 1)`), `m₁` is
-the median of `χ²₁` (`ProbabilityTheory.isMedian_chiSquareMeasure_one_iff`), with
-`0.4549 < m₁ < 0.4550` (`ProbabilityTheory.cdfQuantile_three_quarters_sq_mem_Ioo`), and the
+where `Φ⁻¹` is the standard normal quantile function (`cdfQuantile (gaussianReal 0 1)`) and the
 median is the midpoint median (`Multiset.midpointMedian`): the middle statistic for an odd number
 of markers, the average of the two middle statistics for an even number, counting repeated
 values, and `0` when `s` is empty, so that then `λ̂ = 0`.
 
-Genomic control divides each statistic by `λ̂`, which is the same as inflating each
-effect-estimate variance by `λ̂` (`div_medianRatio_eq`). Mägi and Morris (2010), Implementation,
-"Correcting for population structure", divide the median of the statistics by `0.456`, the value
-they give for it under the null hypothesis, and apply the factor to each study, separately for
-directly genotyped and imputed markers (`midpointMedian_classwise`), and to the meta-analysis
-statistics (`ivwStat_mul_medianRatio`). -/
+This median-based estimate of the inflation factor, and genomic control, which divides each
+statistic by it, are due to Devlin and Roeder (1999), *Genomic control for association studies*,
+Biometrics 55. -/
 noncomputable def gcInflationFactor (G : CommonInflationModel P ι) (μ : ι → Ω → ℝ)
     (s : Finset ι) (ω : Ω) : ℝ :=
   medianRatio s fun k => (G.score k ω + μ k ω) ^ 2
@@ -276,11 +257,8 @@ theorem ae_gcInflationFactor_pos (G : CommonInflationModel P ι)
       simp only [hμ k hk.1 hkA, Pi.zero_apply, add_zero]
       exact lt_of_le_of_ne (sq_nonneg _) (pow_ne_zero 2 (hω k hk.1)).symm
     exact absurd hk.2 (not_le.2 hpos)
-  have hfilter : ((s.val.map T).filter (· ≤ 0)).card = (s.filter fun k => T k ≤ 0).card := by
-    rw [Multiset.filter_map, Multiset.card_map]
-    rfl
   refine div_pos (Multiset.midpointMedian_pos ?_) chiSqOneMedian_pos
-  rw [hfilter, Multiset.card_map]
+  rw [← Multiset.countP_eq_card_filter, Multiset.countP_map, Multiset.card_map]
   have := Finset.card_le_card hsub
   change 2 * (s.filter fun k => T k ≤ 0).card < s.card
   omega
@@ -429,10 +407,6 @@ theorem ae_tendsto_gcInflationFactor (G : CommonInflationModel P ℕ)
       eventually_ge_atTop 1] with n hna hnb hn1
     set T : ℕ → ℝ := fun k => (G.score k ω + μ k ω) ^ 2 with hT
     have hn : (0 : ℝ) < n := by exact_mod_cast hn1
-    have hfilter (c : ℝ) : (((Finset.range n).val.map T).filter (· ≤ c)).card =
-        ((Finset.range n).filter fun k => T k ≤ c).card := by
-      rw [Multiset.filter_map, Multiset.card_map]
-      rfl
     have hcard : Multiset.card ((Finset.range n).val.map T) = n := by simp
     have h2a : 2 * ((Finset.range n).filter fun k => T k ≤ a).card < n := by
       have := (div_lt_iff₀ hn).1 hna
@@ -445,7 +419,8 @@ theorem ae_tendsto_gcInflationFactor (G : CommonInflationModel P ℕ)
         linarith
       exact_mod_cast this
     have hmem := Multiset.midpointMedian_mem_Ioc (s := (Finset.range n).val.map T) (a := a)
-      (b := b) (by rw [hfilter, hcard]; exact h2a) (by rw [hfilter, hcard]; exact h2b)
+      (b := b) (by rw [← Multiset.countP_eq_card_filter, Multiset.countP_map, hcard]; exact h2a)
+      (by rw [← Multiset.countP_eq_card_filter, Multiset.countP_map, hcard]; exact h2b)
     have hval : gcInflationFactor G μ (Finset.range n) ω =
         ((Finset.range n).val.map T).midpointMedian / m₁ := rfl
     have hlow : a / m₁ = G.lam - 1 / (j + 1) := by
