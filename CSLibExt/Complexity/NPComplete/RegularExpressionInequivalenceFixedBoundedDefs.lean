@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Languages.KleeneConverse
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Computability.RegularExpressions
+
+/-!
 # REGULAR EXPRESSION INEQUIVALENCE to a fixed infinite bounded language: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.RegularExpressionInequivalenceFixedBoundedWanted` use, moved here
+unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.RegularExpressionInequivalenceFixedBoundedWanted` states the
+problem and the encoding conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,12 +32,6 @@ containment, and covering problems for the regular and context-free languages",
 Journal of Computer and System Sciences 12 (1976), 222-268,
 doi:10.1016/S0022-0000(76)80038-4.
 -/
-module
-
-public import CSLibExt.Computability.Languages.KleeneConverse
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Computability.RegularExpressions
 
 @[expose] public section
 

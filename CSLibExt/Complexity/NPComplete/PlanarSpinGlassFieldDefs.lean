@@ -6,16 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# GROUND STATE OF A PLANAR SPIN GLASS IN A MAGNETIC FIELD: definitions
-
-Source:
-F. Barahona, "On the computational complexity of Ising spin glass models", Journal of
-Physics A: Mathematical and General 15 (1982), 3241-3253,
-doi:10.1088/0305-4470/15/10/028;
-D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 4
-(1983), 87-100, doi:10.1016/0196-6774(83)90038-X (comment on GROUND STATE OF A SPIN GLASS).
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -26,11 +16,25 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import CSLibExt.Complexity.NPComplete.ThreeDimensionalIsingSpinGlassDefs
 
+/-!
+# GROUND STATE OF A PLANAR SPIN GLASS IN A MAGNETIC FIELD: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PlanarSpinGlassFieldWanted`
+use, moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PlanarSpinGlassFieldWanted` states the problem and the encoding
+conventions that these definitions follow.
+
+Source:
+F. Barahona, "On the computational complexity of Ising spin glass models", Journal of
+Physics A: Mathematical and General 15 (1982), 3241-3253,
+doi:10.1088/0305-4470/15/10/028;
+D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 4
+(1983), 87-100, doi:10.1016/0196-6774(83)90038-X (comment on GROUND STATE OF A SPIN GLASS).
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.PlanarSpinGlassField
-
-
 
 open MetaMathlibExt.Complexity.NPComplete.ThreeDimensionalIsingSpinGlass (intOf spin)
 

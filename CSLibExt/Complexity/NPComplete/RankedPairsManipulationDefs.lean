@@ -6,8 +6,22 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Logic.Relation
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.GameTheory.SocialChoice.CondorcetCycle
+public import CSLibExt.Complexity.NPComplete.SecondOrderCopelandManipulationDefs
+
+/-!
 # RANKED PAIRS MANIPULATION (single manipulator, co-winner): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.RankedPairsManipulationWanted` use, moved here unchanged so that
+their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.RankedPairsManipulationWanted` states the problem and the encoding
+conventions that these definitions follow.
 
 Source:
 L. Xia, M. Zuckerman, A. D. Procaccia, V. Conitzer and J. S. Rosenschein, "Complexity of unweighted
@@ -20,13 +34,6 @@ Choice (COMSOC 2008), Theorem 2 and its proof ("The UCMU and UCMC problems under
 NP-complete, even when there is only one manipulator"),
 https://research.illc.uva.nl/COMSOC/2008/papers/PDF/35-xia.pdf.
 -/
-module
-
-public import Mathlib.Logic.Relation
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.GameTheory.SocialChoice.CondorcetCycle
-public import CSLibExt.Complexity.NPComplete.SecondOrderCopelandManipulationDefs
 
 @[expose] public section
 

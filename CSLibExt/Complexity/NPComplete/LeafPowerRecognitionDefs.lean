@@ -6,8 +6,22 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+
+/-!
 # LEAF POWER RECOGNITION: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.LeafPowerRecognitionWanted`
+use, moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.LeafPowerRecognitionWanted` states the problem and the encoding
+conventions that these definitions follow.
 
 Source:
 M. Dupré la Tour, M. Lafond and N. Ndiaye, "Recognizing leaf powers and pairwise compatibility
@@ -18,14 +32,6 @@ is NP-complete);
 ISGCI (https://www.graphclasses.org/classes/gc_649.html), class leaf power, problem
 "Recognition": NP-complete.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Metric
 
 @[expose] public section
 

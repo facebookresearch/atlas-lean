@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Finset.Card
+
+/-!
 # OPTIMUM INDEX SELECTION: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.OptimumIndexSelectionWanted`
+use, moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.OptimumIndexSelectionWanted` states the problem and the encoding
+conventions that these definitions follow.
 
 Source:
 D. Comer, "The difficulty of optimum index selection", ACM Transactions on Database Systems 3
@@ -16,11 +27,6 @@ Computer Sciences Department, CSD-TR 248, September 1977), Section 2 (the Optimu
 Selection Problem, OISP) and Theorem 1 (OISP is NP-complete, by a reduction from 3-SAT that
 builds a file with attribute values `0` and `1`).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Card
 
 @[expose] public section
 

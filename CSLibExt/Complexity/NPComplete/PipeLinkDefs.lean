@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# PIPE LINK: definitions
-
-Source:
-A. Uejima, H. Suzuki and A. Okada, "The Complexity of Generalized Pipe Link Puzzles",
-Journal of Information Processing 25 (2017), 724-729, doi:10.2197/ipsjjip.25.724
-(Section 1, rules (1)-(4), the Pipe Link Decision Problem and Theorem 1).
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -21,6 +13,20 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Paths
 public import Mathlib.Combinatorics.SimpleGraph.Prod
+
+/-!
+# PIPE LINK: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PipeLinkWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PipeLinkWanted` states the problem and the encoding conventions
+that these definitions follow.
+
+Source:
+A. Uejima, H. Suzuki and A. Okada, "The Complexity of Generalized Pipe Link Puzzles",
+Journal of Information Processing 25 (2017), 724-729, doi:10.2197/ipsjjip.25.724
+(Section 1, rules (1)-(4), the Pipe Link Decision Problem and Theorem 1).
+-/
 
 @[expose] public section
 

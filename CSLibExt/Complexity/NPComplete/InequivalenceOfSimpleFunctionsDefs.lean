@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # INEQUIVALENCE OF SIMPLE FUNCTIONS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.InequivalenceOfSimpleFunctionsWanted` use, moved here unchanged so
+that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.InequivalenceOfSimpleFunctionsWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,13 +29,10 @@ D. Tsichritzis, "The equivalence problem of simple programs", Journal of the ACM
 729-738, doi:10.1145/321607.321621 (the simple functions are the functions of the loop
 programs without nesting, `L₁`);
 R. L. Constable, H. B. Hunt III and S. Sahni, "On the computational complexity of program
-scheme equivalence", SIAM Journal on Computing 9 (1980), 396-416, doi:10.1137/0209031 (the
-equivalence problem for `L₁` programs is NP-complete).
+scheme equivalence", SIAM Journal on Computing 9 (1980), 396-416, doi:10.1137/0209031
+(inequivalence, not equivalence, of `L₁` programs is NP-complete; the transformation from
+INEQUIVALENCE OF LOOP PROGRAMS WITHOUT NESTING preserves inequivalence).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
@@ -61,7 +69,8 @@ def SimpleExpr.eval (a : ℕ → ℕ) : SimpleExpr → ℕ
   | .w e e' => if e'.eval a = 0 then e.eval a else 0
   | .select i es => (es.map fun e => e.eval a).getD (i - 1) 0
 
-/-- The prefix token list of an expression (see the module docstring). -/
+/-- The prefix token list of an expression (see the module docstring of
+`WantedExt.Complexity.NPComplete.InequivalenceOfSimpleFunctionsWanted`). -/
 def SimpleExpr.tokens : SimpleExpr → List (ℕ × ℕ × ℕ)
   | .var k => [(0, k, 0)]
   | .succ e => (1, 0, 0) :: e.tokens

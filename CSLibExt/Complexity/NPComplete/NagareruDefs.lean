@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+public import Mathlib.Combinatorics.SimpleGraph.Prod
+
+/-!
 # NAGARERU: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.NagareruWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.NagareruWanted` states the problem and the encoding conventions
+that these definitions follow.
 
 Source:
 C. Iwamoto and T. Ide, "Moon-or-Sun, Nagareru, and Nurimeizu are NP-complete",
@@ -16,13 +29,6 @@ E105-A(9) (2022), 1187-1194, doi:10.1587/transfun.2021DMP0006;
 puzzle rules: Nikoli Co., Ltd., "Nagareru" (流れるループ),
 https://www.nikoli.co.jp/en/puzzles/nagareru/ and https://www.nikoli.co.jp/ja/puzzles/nagareru/.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Paths
-public import Mathlib.Combinatorics.SimpleGraph.Prod
 
 @[expose] public section
 

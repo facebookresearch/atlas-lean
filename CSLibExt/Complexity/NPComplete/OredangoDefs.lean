@@ -6,19 +6,25 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Batteries.Data.List.Basic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # OREDANGO: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.OredangoWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.OredangoWanted` states the problem and the encoding conventions
+that these definitions follow.
 
 Source:
 T. Takahata, N. Minamikawa and T. Okuno, "Computational complexity and integer programming
 formulation of the Oredango puzzle", arXiv:2503.10393 (2025) (Section 1, rules (a)-(d) and
 Theorem 1.1).
 -/
-module
-
-public import Batteries.Data.List.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

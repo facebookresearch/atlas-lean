@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Logics.Propositional.CNF.Semantics
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MAXIMUM DISTINGUISHED ONES: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumDistinguishedOnesWanted` use, moved here unchanged so that
+their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.MaximumDistinguishedOnesWanted` states the problem and the encoding
+conventions that these definitions follow.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000),
@@ -21,11 +33,6 @@ NP-Completeness*, W. H. Freeman (1979), problem [LO2] 3-SATISFIABILITY (the spec
 below), from S. A. Cook, "The complexity of theorem-proving procedures", Proc. 3rd Annual ACM
 Symposium on Theory of Computing (1971), 151-158, doi:10.1145/800157.805047.
 -/
-module
-
-public import CSLibExt.Logics.Propositional.CNF.Semantics
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

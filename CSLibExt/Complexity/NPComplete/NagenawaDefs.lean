@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# NAGENAWA: definitions
-
-Source:
-L. T. Bordin, A. de A. S. Braga, B. A. de Mello and S. da S. Feitosa, "Nagenawa is
-NP-complete", Journal of Information Processing 34 (2026), 112-120,
-doi:10.2197/ipsjjip.34.112.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -22,6 +14,20 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import Mathlib.Data.Set.Card
+
+/-!
+# NAGENAWA: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.NagenawaWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.NagenawaWanted` states the problem and the encoding conventions
+that these definitions follow.
+
+Source:
+L. T. Bordin, A. de A. S. Braga, B. A. de Mello and S. da S. Feitosa, "Nagenawa is
+NP-complete", Journal of Information Processing 34 (2026), 112-120,
+doi:10.2197/ipsjjip.34.112.
+-/
 
 @[expose] public section
 

@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Algorithms.SAT.Horn.Basic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # RENAMABLE HORN SUBFORMULA: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.RenamableHornSubformulaWanted` use, moved here unchanged so that
+their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.RenamableHornSubformulaWanted` states the problem and the encoding
+conventions that these definitions follow.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, problem
@@ -16,11 +28,6 @@ E. Boros, "Maximum renamable Horn sub-CNFs", Discrete Appl. Math. 96-97 (1999), 
 doi:10.1016/S0166-218X(99)00031-1, Sections 1-2 (definitions; NP-hard because on CNFs whose
 clauses all have two literals the problem is equivalent to MAX-2-SAT).
 -/
-module
-
-public import CSLibExt.Algorithms.SAT.Horn.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

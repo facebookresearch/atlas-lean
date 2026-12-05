@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.Combinatorics.SimpleGraph.Prod
+
+/-!
 # NURIMISAKI: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.NurimisakiWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.NurimisakiWanted` states the problem and the encoding conventions
+that these definitions follow.
 
 Source:
 C. Iwamoto and T. Ide, "Computational Complexity of Nurimisaki and Sashigane", IEICE
@@ -16,13 +29,6 @@ Transactions on Fundamentals of Electronics, Communications and Computer Science
 puzzle rules: Nikoli Co., Ltd., "Nurimisaki",
 https://www.nikoli.co.jp/en/puzzles/nurimisaki/.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Prod
 
 @[expose] public section
 

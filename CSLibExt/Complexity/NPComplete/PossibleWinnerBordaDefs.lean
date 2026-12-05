@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Order.Defs.Unbundled
+
+/-!
 # POSSIBLE WINNER for Borda: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PossibleWinnerBordaWanted`
+use, moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PossibleWinnerBordaWanted` states the problem and the encoding
+conventions that these definitions follow.
 
 Source:
 L. Xia and V. Conitzer, "Determining possible and necessary winners given partial orders",
@@ -18,13 +31,6 @@ N. Betzler and B. Dorn, "Towards a dichotomy for the possible winner problem in 
 on scoring rules", Journal of Computer and System Sciences 76 (2010), 812-836,
 doi:10.1016/j.jcss.2010.04.002.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Data.Fintype.Basic
-public import Mathlib.Order.Defs.Unbundled
 
 @[expose] public section
 

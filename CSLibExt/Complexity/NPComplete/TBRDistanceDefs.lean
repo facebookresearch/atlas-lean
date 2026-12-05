@@ -6,15 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# TBR DISTANCE: definitions
-
-Source:
-B. L. Allen and M. Steel, "Subtree transfer operations and their induced metrics on
-evolutionary trees", Annals of Combinatorics 5 (2001), 1-15, doi:10.1007/s00026-001-8006-8;
-J. Hein, T. Jiang, L. Wang and K. Zhang, "On the complexity of comparing evolutionary trees",
-Discrete Applied Mathematics 71 (1996), 153-169, doi:10.1016/S0166-218X(96)00062-5.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -23,6 +14,21 @@ public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 public import Mathlib.Order.Partition.Finpartition
+
+/-!
+# TBR DISTANCE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.TBRDistanceWanted` use,
+moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.TBRDistanceWanted` states the problem and the encoding conventions
+that these definitions follow.
+
+Source:
+B. L. Allen and M. Steel, "Subtree transfer operations and their induced metrics on
+evolutionary trees", Annals of Combinatorics 5 (2001), 1-15, doi:10.1007/s00026-001-8006-8;
+J. Hein, T. Jiang, L. Wang and K. Zhang, "On the complexity of comparing evolutionary trees",
+Discrete Applied Mathematics 71 (1996), 153-169, doi:10.1016/S0166-218X(96)00062-5.
+-/
 
 @[expose] public section
 

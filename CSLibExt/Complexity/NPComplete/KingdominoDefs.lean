@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# KINGDOMINO (K-TILING): definitions
-
-Source:
-V.-H. Nguyen, K. Perrot and M. Vallet, "NP-completeness of the game Kingdomino",
-Theoretical Computer Science 822 (2020), 23-35, doi:10.1016/j.tcs.2020.04.007
-(arXiv:1909.02849), Section 3 (K-tiling problem) and Theorem 1.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -23,6 +15,20 @@ public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import Mathlib.Data.Set.Card
+
+/-!
+# KINGDOMINO (K-TILING): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.KingdominoWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.KingdominoWanted` states the problem and the encoding conventions
+that these definitions follow.
+
+Source:
+V.-H. Nguyen, K. Perrot and M. Vallet, "NP-completeness of the game Kingdomino",
+Theoretical Computer Science 822 (2020), 23-35, doi:10.1016/j.tcs.2020.04.007
+(arXiv:1909.02849), Section 3 (K-tiling problem) and Theorem 1.
+-/
 
 @[expose] public section
 

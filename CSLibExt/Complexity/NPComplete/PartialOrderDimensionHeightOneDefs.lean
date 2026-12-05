@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.PartialOrderDimensionFixedDefs
+
+/-!
 # PARTIAL ORDER DIMENSION for height-one orders (fixed K >= 4): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PartialOrderDimensionHeightOneWanted` use, moved here unchanged so
+that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PartialOrderDimensionHeightOneWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 M. Yannakakis, "The complexity of the partial order dimension problem", SIAM Journal on
@@ -21,11 +33,6 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the The
 NP-Completeness*, W. H. Freeman (1979), open problem [OPEN7] PARTIAL ORDER DIMENSION (parent
 problem).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PartialOrderDimensionFixedDefs
 
 @[expose] public section
 

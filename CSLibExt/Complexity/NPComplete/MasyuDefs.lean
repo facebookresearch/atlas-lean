@@ -6,15 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MASYU: definitions
-
-Source:
-E. Friedman, "Pearl puzzles are NP-complete", manuscript, Stetson University (2002),
-https://erich-friedman.github.io/papers/pearl/pearl.html;
-H. Tang, "A framework for loop and path puzzle satisfiability NP-hardness results",
-arXiv:2202.02046 (2022), Section 3.2.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -22,6 +13,21 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Paths
 public import Mathlib.Combinatorics.SimpleGraph.Prod
+
+/-!
+# MASYU: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MasyuWanted` use, moved here
+unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.MasyuWanted` states the problem and the encoding conventions that
+these definitions follow.
+
+Source:
+E. Friedman, "Pearl puzzles are NP-complete", manuscript, Stetson University (2002),
+https://erich-friedman.github.io/papers/pearl/pearl.html;
+H. Tang, "A framework for loop and path puzzle satisfiability NP-hardness results",
+arXiv:2202.02046 (2022), Section 3.2.
+-/
 
 @[expose] public section
 

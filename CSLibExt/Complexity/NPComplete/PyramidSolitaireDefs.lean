@@ -6,19 +6,25 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# GENERALIZED PYRAMID SOLITAIRE: definitions
-
-Source:
-C. Iwamoto and Y. Matsui, "Generalized Pyramid is NP-complete", IEICE Transactions on
-Information and Systems E96-D(11) (2013), 2462-2465, doi:10.1587/transinf.E96.D.2462.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Logic.Relation
+
+/-!
+# GENERALIZED PYRAMID SOLITAIRE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PyramidSolitaireWanted` use,
+moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PyramidSolitaireWanted` states the problem and the encoding
+conventions that these definitions follow.
+
+Source:
+C. Iwamoto and Y. Matsui, "Generalized Pyramid is NP-complete", IEICE Transactions on
+Information and Systems E96-D(11) (2013), 2462-2465, doi:10.1587/transinf.E96.D.2462.
+-/
 
 @[expose] public section
 

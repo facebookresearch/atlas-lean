@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.GameTheory.MixedNashExistence
+
+/-!
 # NASH EQUILIBRIUM WITH LARGE SUPPORTS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.NashEquilibriumLargeSupportWanted` use, moved here unchanged so
+that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.NashEquilibriumLargeSupportWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 V. Bilò and M. Mavronicolas, "The complexity of computational problems about Nash equilibria
@@ -19,11 +31,6 @@ Games and Economic Behavior 1 (1989), 80-93, doi:10.1016/0899-8256(89)90006-7;
 V. Conitzer and T. Sandholm, "New complexity results about Nash equilibria", Games and
 Economic Behavior 63 (2008), 621-641, doi:10.1016/j.geb.2008.02.015.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.GameTheory.MixedNashExistence
 
 @[expose] public section
 

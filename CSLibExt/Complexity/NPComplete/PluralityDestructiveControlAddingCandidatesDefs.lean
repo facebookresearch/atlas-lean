@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.PluralityConstructiveControlAddingCandidatesDefs
+
+/-!
 # PLURALITY DESTRUCTIVE CONTROL BY ADDING CANDIDATES: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PluralityDestructiveControlAddingCandidatesWanted` use, moved here
+unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PluralityDestructiveControlAddingCandidatesWanted` states the
+problem and the encoding conventions that these definitions follow.
 
 Source:
 E. Hemaspaandra, L. A. Hemaspaandra and J. Rothe, "Anyone but him: The complexity of
@@ -20,11 +32,6 @@ Research 35 (2009), 275-341, doi:10.1613/jair.2697 (arXiv:0809.4484), Section 2.
 E-DCAC, adding a limited number of candidates) and Table 1 (plurality resists DCAC; this follows
 from the result for adding an unlimited number of candidates).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PluralityConstructiveControlAddingCandidatesDefs
 
 @[expose] public section
 

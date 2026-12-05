@@ -6,8 +6,22 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.Combinatorics.SimpleGraph.Prod
+public import Mathlib.Data.Set.Card
+
+/-!
 # NURIKABE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.NurikabeWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.NurikabeWanted` states the problem and the encoding conventions
+that these definitions follow.
 
 Source:
 M. Holzer, A. Klein and M. Kutrib, "On the NP-completeness of the NURIKABE pencil puzzle and
@@ -18,14 +32,6 @@ Fundamenta Informaticae 110(1-4) (2011), 159-174, doi:10.3233/FI-2011-534;
 first proved by B. McPhail, "The complexity of puzzles: NP-completeness results for Nurikabe
 and Minesweeper", BA thesis, Reed College (2003).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Prod
-public import Mathlib.Data.Set.Card
 
 @[expose] public section
 

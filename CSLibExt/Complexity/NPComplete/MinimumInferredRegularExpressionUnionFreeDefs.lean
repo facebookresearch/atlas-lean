@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Languages.KleeneConverse
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MinimumInferredRegularExpressionDefs
+
+/-!
 # MINIMUM INFERRED UNION-FREE REGULAR EXPRESSION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumInferredRegularExpressionUnionFreeWanted` use, moved here
+unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.MinimumInferredRegularExpressionUnionFreeWanted` states the problem
+and the encoding conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -19,12 +32,6 @@ D. Angluin, "On the complexity of minimum inference of regular sets", Informatio
 D. Angluin, *An Application of the Theory of Computational Complexity to the Study of Inductive
 Inference*, Ph.D. thesis, University of California, Berkeley (1976).
 -/
-module
-
-public import CSLibExt.Computability.Languages.KleeneConverse
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MinimumInferredRegularExpressionDefs
 
 @[expose] public section
 

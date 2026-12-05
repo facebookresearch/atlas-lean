@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Order.Interval.Finset.Nat
+
+/-!
 # PRUNED TRIE SPACE MINIMIZATION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PrunedTrieSpaceMinimizationWanted` use, moved here unchanged so
+that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PrunedTrieSpaceMinimizationWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -16,12 +29,6 @@ NP-Completeness*, W. H. Freeman (1979), problem [SR3] PRUNED TRIE SPACE MINIMIZA
 D. Comer and R. Sethi, "The complexity of trie index construction", Journal of the ACM 24
 (1977), 428-440, doi:10.1145/322017.322023 (Theorem 3(a)).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Order.Interval.Finset.Nat
 
 @[expose] public section
 

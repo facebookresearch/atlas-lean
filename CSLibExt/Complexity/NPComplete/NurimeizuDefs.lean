@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.Combinatorics.SimpleGraph.Prod
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # NURIMEIZU: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.NurimeizuWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.NurimeizuWanted` states the problem and the encoding conventions
+that these definitions follow.
 
 Source:
 C. Iwamoto and T. Ide, "Moon-or-Sun, Nagareru, and Nurimeizu are NP-complete", IEICE
@@ -17,13 +30,6 @@ rules as restated by D. Miyahara, P. Lafourcade and M. Puys, "Card-based ZKP pro
 connectivity-based puzzles: extending to tree structures with application to Nurimeizu",
 FUN 2026, LIPIcs 366, 35, doi:10.4230/LIPIcs.FUN.2026.35, Section 2.1.
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Prod
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

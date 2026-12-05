@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.Digraph.Basic
+public import Mathlib.Logic.Relation
+
+/-!
 # MINIMIZING DUMMY ACTIVITIES IN PERT NETWORKS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimizingDummyActivitiesPertWanted` use, moved here unchanged so
+that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.MinimizingDummyActivitiesPertWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,12 +29,6 @@ PERT NETWORKS, p. 218;
 M. S. Krishnamoorthy and N. Deo, "Complexity of the minimum-dummy-activities problem in a PERT
 network", Networks 9 (1979), 189-194, doi:10.1002/net.3230090302.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.Digraph.Basic
-public import Mathlib.Logic.Relation
 
 @[expose] public section
 

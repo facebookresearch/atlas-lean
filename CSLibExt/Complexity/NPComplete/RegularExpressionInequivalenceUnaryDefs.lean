@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Languages.KleeneConverse
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Computability.RegularExpressions
+
+/-!
 # REGULAR EXPRESSION INEQUIVALENCE over a one-letter alphabet: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.RegularExpressionInequivalenceUnaryWanted` use, moved here
+unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.RegularExpressionInequivalenceUnaryWanted` states the problem and
+the encoding conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,12 +30,6 @@ L. J. Stockmeyer and A. R. Meyer, "Word problems requiring exponential time
 (preliminary report)", Proceedings of the 5th Annual ACM Symposium on Theory of
 Computing (1973), 1-9, doi:10.1145/800125.804029.
 -/
-module
-
-public import CSLibExt.Computability.Languages.KleeneConverse
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Computability.RegularExpressions
 
 @[expose] public section
 

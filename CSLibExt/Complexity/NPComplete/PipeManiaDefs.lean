@@ -6,17 +6,23 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # PIPE MANIA: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PipeManiaWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PipeManiaWanted` states the problem and the encoding conventions
+that these definitions follow.
 
 Source:
 G. Viglietta, "Gaming is a hard job, but someone has to do it!", Theory of Computing Systems
 54(4) (2014), 595-621, doi:10.1007/s00224-013-9497-5, Section 3.7.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

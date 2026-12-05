@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# RAINBOW CONNECTION NUMBER AT MOST 2: definitions
-
-Source:
-S. Chakraborty, E. Fischer, A. Matsliah, and R. Yuster, "Hardness and algorithms for rainbow
-connection", Journal of Combinatorial Optimization 21(3) (2011), 330-347,
-doi:10.1007/s10878-009-9250-9.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -23,6 +15,20 @@ public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.EdgeLabeling
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Paths
+
+/-!
+# RAINBOW CONNECTION NUMBER AT MOST 2: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.RainbowConnectionTwoWanted`
+use, moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.RainbowConnectionTwoWanted` states the problem and the encoding
+conventions that these definitions follow.
+
+Source:
+S. Chakraborty, E. Fischer, A. Matsliah, and R. Yuster, "Hardness and algorithms for rainbow
+connection", Journal of Combinatorial Optimization 21(3) (2011), 330-347,
+doi:10.1007/s10878-009-9250-9.
+-/
 
 @[expose] public section
 

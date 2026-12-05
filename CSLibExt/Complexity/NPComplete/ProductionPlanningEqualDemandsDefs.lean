@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ProductionPlanningDefs
+
+/-!
 # PRODUCTION PLANNING with equal demands, equal set-up costs and no inventory costs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ProductionPlanningEqualDemandsWanted` use, moved here unchanged so
+that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.ProductionPlanningEqualDemandsWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,11 +31,6 @@ planning: algorithms and complexity", Management Science 26 (1980), 669-679,
 doi:10.1287/mnsc.26.7.669 (cited by Garey and Johnson as [Lenstra, Rinnooy Kan, and Florian,
 1978]).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ProductionPlanningDefs
 
 @[expose] public section
 

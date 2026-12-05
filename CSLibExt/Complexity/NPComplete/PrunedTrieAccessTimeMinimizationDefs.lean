@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.PrunedTrieSpaceMinimizationDefs
+public import Mathlib.Order.Bounds.Defs
+
+/-!
 # PRUNED TRIE ACCESS TIME MINIMIZATION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PrunedTrieAccessTimeMinimizationWanted` use, moved here unchanged
+so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PrunedTrieAccessTimeMinimizationWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -18,12 +31,6 @@ D. Comer and R. Sethi, "The complexity of trie index construction", Journal of t
 (1977), 428-440, doi:10.1145/322017.322023 (Problem 3, least access time pruned trie;
 Theorem 1 and Appendix C).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PrunedTrieSpaceMinimizationDefs
-public import Mathlib.Order.Bounds.Defs
 
 @[expose] public section
 

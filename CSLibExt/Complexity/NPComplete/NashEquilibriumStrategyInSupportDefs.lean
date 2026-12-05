@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.GameTheory.MixedNashExistence
+
+/-!
 # NASH EQUILIBRIUM WITH A GIVEN STRATEGY IN THE SUPPORT: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.NashEquilibriumStrategyInSupportWanted` use, moved here unchanged
+so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.NashEquilibriumStrategyInSupportWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 V. Conitzer and T. Sandholm, "New complexity results about Nash equilibria", Games and
@@ -20,11 +32,6 @@ V. Bilò and M. Mavronicolas, "The complexity of computational problems about Na
 in symmetric win-lose games", Algorithmica 83 (2021), 447-530, doi:10.1007/s00453-020-00763-6,
 arXiv:1907.10468, §2.3 (membership in NP of these decision problems for bimatrix games).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.GameTheory.MixedNashExistence
 
 @[expose] public section
 

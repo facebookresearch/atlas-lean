@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.GameTheory.MixedNashExistence
+
+/-!
 # NASH EQUILIBRIUM WITH SOCIAL WELFARE AT LEAST k: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.NashEquilibriumLargeSocialWelfareWanted` use, moved here unchanged
+so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.NashEquilibriumLargeSocialWelfareWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 V. Conitzer and T. Sandholm, "New complexity results about Nash equilibria", Games and
@@ -19,11 +31,6 @@ in symmetric win-lose games", Algorithmica 83 (2021), 447-530, doi:10.1007/s0045
 arXiv:1907.10468 (§2.3: ∃ NASH WITH LARGE TOTAL UTILITY; Theorem 7.1: NP-complete already for
 symmetric win-lose bimatrix games; §2.3: membership in NP for bimatrix games).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.GameTheory.MixedNashExistence
 
 @[expose] public section
 

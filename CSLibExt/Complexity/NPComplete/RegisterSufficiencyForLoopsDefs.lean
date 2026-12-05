@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # REGISTER SUFFICIENCY FOR LOOPS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.RegisterSufficiencyForLoopsWanted` use, moved here unchanged so
+that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.RegisterSufficiencyForLoopsWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,10 +28,6 @@ M. R. Garey, D. S. Johnson, G. L. Miller, and C. H. Papadimitriou, "The
 complexity of coloring circular arcs and chords", SIAM Journal on Algebraic and
 Discrete Methods 1 (1980), 216-227, doi:10.1137/0601025.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

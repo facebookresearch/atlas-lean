@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # RING LOADING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.RingLoadingWanted` use,
+moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.RingLoadingWanted` states the problem and the encoding conventions
+that these definitions follow.
 
 Source:
 A. Schrijver, P. Seymour and P. Winkler, "The ring loading problem", SIAM J. Discrete Math. 11
@@ -19,11 +30,6 @@ proof, for a formulation that allows several demands per node pair);
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, problem
 MINIMUM RING LOADING.
 -/
-module
-
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

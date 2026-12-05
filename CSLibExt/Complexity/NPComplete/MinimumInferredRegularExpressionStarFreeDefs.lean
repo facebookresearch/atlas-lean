@@ -6,8 +6,22 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Languages.GeneralizedRegularExpression
+public import CSLibExt.Computability.Languages.KleeneConverse
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MinimumInferredRegularExpressionDefs
+
+/-!
 # MINIMUM INFERRED STAR-FREE REGULAR EXPRESSION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumInferredRegularExpressionStarFreeWanted` use, moved here
+unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.MinimumInferredRegularExpressionStarFreeWanted` states the problem
+and the encoding conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -19,13 +33,6 @@ Inference*, Ph.D. thesis, University of California, Berkeley (1976);
 D. Angluin, "On the complexity of minimum inference of regular sets", Information and Control
 39 (1978), 337-350, doi:10.1016/S0019-9958(78)90683-6, Section 4 (records the star-free case).
 -/
-module
-
-public import CSLibExt.Computability.Languages.GeneralizedRegularExpression
-public import CSLibExt.Computability.Languages.KleeneConverse
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MinimumInferredRegularExpressionDefs
 
 @[expose] public section
 
