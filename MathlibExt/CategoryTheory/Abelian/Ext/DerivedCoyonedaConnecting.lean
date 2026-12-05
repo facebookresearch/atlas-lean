@@ -128,9 +128,7 @@ theorem original_coyoneda_horseshoe_delta (Z : C)
   have hv₃ : (H.mapped (preadditiveCoyoneda.obj (op Z))).X₃.iCycles q
       (E₃.cyclesIso.inv c) = c.val := h₃
   dsimp only [c₁, Functor.RightDerived.HorseshoeData.originalConnectingRepresentative]
-  simpa only [Category.assoc] using congrArg
-    (fun t => ((t ≫ (H.split q).s) ≫ H.res₂.cocomplex.d q (q + 1)) ≫
-    (H.split (q + 1)).r) hv₃
+  rw [hv₃]
 
 end CategoryTheory.DerivedCoyoneda
 
@@ -169,7 +167,9 @@ theorem chosenCoyonedaExtIso_delta (Z : C)
   let k₁ := (homologyDataExt Z H.res₁ (q + 1)).homologyIso
   let k₃ := (homologyDataExt Z H.res₃ q).homologyIso
   let d := (H.mapped_shortExact F).δ q (q + 1) rfl
-  let p := AddCommGrpCat.ofHom (hS.extClass.postcomp Z (by omega))
+  let p : AddCommGrpCat.of (Abelian.Ext.{v} Z S.X₃ q) ⟶
+      AddCommGrpCat.of (Abelian.Ext.{v} Z S.X₁ (q + 1)) :=
+    AddCommGrpCat.ofHom (hS.extClass.postcomp Z (by omega))
   have hd : d ≫ k₁.hom = k₃.hom ≫ p :=
     original_coyoneda_horseshoe_delta Z H q
   have hc : e₁.inv ≫ e₁.hom ≫ k₁.hom = k₁.hom :=
