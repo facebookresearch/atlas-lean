@@ -28,9 +28,11 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import MathlibExt.Combinatorics.Enumerative.Partition.RookParityFive
+public import MathlibExt.Combinatorics.Enumerative.Partition.RookParityFour
 public import MathlibExt.Combinatorics.Enumerative.Partition.RookParityThree
 public import MathlibExt.Combinatorics.Enumerative.Partition.RookPeriodicity
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
+public import MathlibExt.Combinatorics.Enumerative.Partition.RookThreeFormula
 
 namespace MetaMathlibExt
 
@@ -102,29 +104,6 @@ public theorem_wanted maxRookPartitionCount_five_genFun :
         6 * X ^ 14 + 7 * X ^ 15 + 2 * X ^ 17 - 4 * X ^ 18 - X ^ 19 - X ^ 20 - X ^ 21 +
         X ^ 22 - X ^ 23 + X ^ 24)
 
-/-- **Quasi-polynomial formula for partitions with max-rook number 3.** Let $R_3(n)$ be the number
-of partitions of $n$ with max-rook number $3$. For every natural number $m$ and every
-$a \in \{0, 1, 2\}$ with $3m + a > 9$, $R_3(3m + a)$ equals $6m^2 - 15m + 7$, $6m^2 - 11m + 2$
-or $6m^2 - 7m - 1$ according as $a = 0$, $a = 1$ or $a = 2$.
-
-Source: N. Guru Sharan, *Rook Decomposition of the Partition Function*,
-Journal of Integer Sequences 29 (2026), Article 26.2.6, Theorem 6, first part
-(`jis-2026-26.2.6-thm-6`). -/
-public theorem_wanted maxRookPartitionCount_three_formula (m : ℕ) (a : Fin 3)
-    (h : 9 < 3 * m + (a : ℕ)) :
-    (maxRookPartitionCount 3 (3 * m + (a : ℕ)) : ℤ) =
-      6 * (m : ℤ) ^ 2 + ![-15, -11, -7] a * m + ![7, 2, -1] a
-
-/-- **Asymptotic growth of $R_3(n)$.** Let $R_3(n)$ be the number of partitions of $n$ with
-max-rook number $3$. Then $R_3(n) \sim \frac{2}{3} n^2$ as $n \to \infty$.
-
-Source: N. Guru Sharan, *Rook Decomposition of the Partition Function*,
-Journal of Integer Sequences 29 (2026), Article 26.2.6, Corollary 7
-(`jis-2026-26.2.6-cor-7`). -/
-public theorem_wanted maxRookPartitionCount_three_isEquivalent :
-    Asymptotics.IsEquivalent Filter.atTop (fun n : ℕ => (maxRookPartitionCount 3 n : ℝ))
-      (fun n => 2 / 3 * (n : ℝ) ^ 2)
-
 /-- **Quasi-polynomial formula for partitions with max-rook number 4.** Let $R_4(n)$ be the number
 of partitions of $n$ with max-rook number $4$. For all natural numbers $m$ and $a$ with
 $0 \le a \le 11$ and $12m + a > 16$,
@@ -164,15 +143,5 @@ Journal of Integer Sequences 29 (2026), Article 26.2.6, Corollary 9
 public theorem_wanted maxRookPartitionCount_four_isEquivalent :
     Asymptotics.IsEquivalent Filter.atTop (fun n : ℕ => (maxRookPartitionCount 4 n : ℝ))
       (fun n => (n : ℝ) ^ 3 / 9)
-
-/-- **Parity of the number of partitions with max-rook number 4.** Let $R_4(n)$ be the number of
-partitions of $n$ with max-rook number $4$. For every natural number $n > 16$, $R_4(n)$ is even if
-$n \equiv 4 \pmod 8$ or $n \equiv 6 \pmod 8$, and odd otherwise.
-
-Source: N. Guru Sharan, *Rook Decomposition of the Partition Function*,
-Journal of Integer Sequences 29 (2026), Article 26.2.6, Theorem 11
-(`jis-2026-26.2.6-thm-11`). -/
-public theorem_wanted maxRookPartitionCount_four_mod_two (n : ℕ) (hn : 16 < n) :
-    maxRookPartitionCount 4 n % 2 = if n % 8 = 4 ∨ n % 8 = 6 then 0 else 1
 
 end MetaMathlibExt

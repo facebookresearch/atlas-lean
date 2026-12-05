@@ -9,6 +9,11 @@ Hermite–Lindemann, Lindemann–Weierstrass, Gelfond–Schneider, Mahler functi
 - [Transcendence of lacunary series](transcendence-of-lacunary-series/README.md)
 - [Calegari–Dimitrov–Tang linear independence theorems](cdt-linear-independent.md)
 - [Hermite–Lindemann theorem](hermite-lindemann.md)
+- [Transcendence of π](transcendental-pi.md)
 - [The square root of 2 is irrational](sqrt-two-irrational.md)
-- [Eventual lower bounds for rational approximations to pi](pi-rational-approximation-eventual-lower-bound.md)
-- [The irrationality exponent of pi is two](pi-irrationality-exponent-two.md)
+- [Do rational approximations to pi have eventual lower bounds for every exponent above two?](pi-rational-approximation-eventual-lower-bound.md)
+- [Is the irrationality exponent of pi two?](pi-irrationality-exponent-two.md)
+
+## Related topics
+
+- [Irrationality and transcendence of zeta values](../../zeta-l-functions/riemann-zeta/irrationality-of-zeta-values/README.md)

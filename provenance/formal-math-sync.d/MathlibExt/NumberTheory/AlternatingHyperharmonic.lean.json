@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/AlternatingHyperharmonic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5432387f4bae0c2223c68a6109fcc50ff0e4b3f53dcc8e918010b2a84c5c4f56", "rationale": "Moved the type II asymptotic for alternating hyperharmonic numbers and its prerequisites from WantedExt/NumberTheory/HyperharmonicPrimeSumsWanted.lean when the asymptotic was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/HyperharmonicPrimeSumsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Use the shared shifted-binomial asymptotic from MathlibExt/NumberTheory/Harmonic/ShiftedChoose.lean. Also: Move the generalized hyperharmonic asymptotic here from WantedExt/NumberTheory/HyperharmonicPrimeSumsWanted.lean without changing its statement or docstring, and prove it using the shared iterated-limit argument. Also: Import the extracted generalized harmonic API without the Gamma distribution. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

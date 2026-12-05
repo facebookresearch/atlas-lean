@@ -17,14 +17,9 @@ doi:10.1007/978-3-642-45278-9_13 (arXiv:1305.6669), Definition 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Maps
-public import Mathlib.Combinatorics.SimpleGraph.Prod
-public import Mathlib.Data.List.Perm.Basic
+public import CSLibExt.Complexity.NPComplete.DominoTatamiCoveringDefs
 
 @[expose] public section
 
@@ -60,58 +55,25 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `dominoTatamiCoveringDec` in `Cslib.Complexity.NP`,
+and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to
+`dominoTatamiCoveringDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
-/-- An instance: a list of cells `(x, y)` of the region, possibly with repeats; distinct cells
-forming a polyomino are checked by `WellFormed`. -/
-abbrev DominoTatamiCoveringInstance := List (ℕ × ℕ)
+/-- **DOMINO TATAMI COVERING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted dominoTatamiCovering_mem_NP :
+    dominoTatamiCoveringDec ∈ Cslib.Complexity.NP
 
-/-- The grid graph on `ℕ × ℕ`: cells are adjacent when they share a side. -/
-abbrev latticeGraph : SimpleGraph (ℕ × ℕ) :=
-  SimpleGraph.hasse ℕ □ SimpleGraph.hasse ℕ
+/-- **SAT reduces to DOMINO TATAMI COVERING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-/-- Well-formedness of an instance: the cells are distinct and form a polyomino, i.e. the grid
-graph pulled back to the listed cells is connected (in particular there is at least one cell).
--/
-def WellFormed (i : DominoTatamiCoveringInstance) : Prop :=
-  i.Nodup ∧ (latticeGraph.comap i.get).Connected
-
-/-- The two cells of the domino with lower left cell `d.1`: horizontal when `d.2 = true`,
-vertical when `d.2 = false`. -/
-def dominoCells (d : (ℕ × ℕ) × Bool) : List (ℕ × ℕ) :=
-  if d.2 then [d.1, (d.1.1 + 1, d.1.2)] else [d.1, (d.1.1, d.1.2 + 1)]
-
-/-- The four cells of the `2 × 2` block whose lower left cell is `p`. -/
-def blockCells (p : ℕ × ℕ) : List (ℕ × ℕ) :=
-  [p, (p.1 + 1, p.2), (p.1, p.2 + 1), (p.1 + 1, p.2 + 1)]
-
-/-- The region has a domino tatami covering: the flattened cells of some list of dominoes are a
-permutation of the instance list, and every `2 × 2` block of cells of the region contains a
-whole domino of the covering, so no four dominoes meet at a point. -/
-def DominoTatamiCoveringFeasible (i : DominoTatamiCoveringInstance) : Prop :=
-  ∃ dominoes : List ((ℕ × ℕ) × Bool), (dominoes.flatMap dominoCells).Perm i ∧
-    ∀ p : ℕ × ℕ, (∀ c ∈ blockCells p, c ∈ i) →
-      ∃ d ∈ dominoes, ∀ c ∈ dominoCells d, c ∈ blockCells p
-
-open Classical in
-/-- DOMINO TATAMI COVERING as a decision problem over bitstrings. -/
-noncomputable def dominoTatamiCoveringDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DominoTatamiCoveringInstance) x with
-  | some i => decide (WellFormed i ∧ DominoTatamiCoveringFeasible i)
-  | none => false
-
-/-- **DOMINO TATAMI COVERING is NP-complete.** Source: Erickson and Ruskey (2013). -/
-public theorem_wanted dominoTatamiCovering_npComplete :
-    dominoTatamiCoveringDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominoTatamiCoveringDec
+For the underlying NP-hardness result: Erickson and Ruskey (2013). -/
+public theorem_wanted satDec_polyManyOneRed_dominoTatamiCovering :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dominoTatamiCoveringDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominoTatamiCovering

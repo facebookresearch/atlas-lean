@@ -194,8 +194,13 @@ theorem ka_criticalProbability_eq_half_of_selfDualAssembly
   criticalProbability_eq_half_of_selfDualAssembly (ρ := 2) (R := R) (boxFam := boxFam)
     (ka_bxp_half_of_rsw hseed htinv) hCorLowerBound hHm hRmeas hRpres hdich hSharpThreshold
 
-/-- Abstract self-dual assembly lemma with `θ(1/2) = 0`; the second conjunct comes from
-`hCorLowerBound`. -/
+/-- Abstract self-dual assembly lemma with `θ(1/2) = 0`. From the RSW seed `hseed` at `p = 1/2`,
+translation invariance `htinv`, Harris's theorem in its conditional form `hCorLowerBound` (the
+box-crossing property `BoxCrossingProperty halfMeasure 2` implies `θ(1/2) = 0`), and a family
+`boxFam` of measurable events with subcritical decay `hSharpThreshold` and the self-duality
+identity `hdich` for a measurable map `R` that preserves `halfMeasure` (for every `n`,
+`R ∘ dualConfig` exchanges `boxFam n` with its complement,
+`(boxFam n)ᶜ = (R ∘ dualConfig)⁻¹' (boxFam n)`), it gives `p_c(ℤ²) = 1/2` and `θ(1/2) = 0`. -/
 theorem ka_no_percolation_at_pc_of_selfDualAssembly
     {R : ConfigSpace (Sym2 (Site 2)) → ConfigSpace (Sym2 (Site 2))}
     {boxFam : ℕ → Set (ConfigSpace (Sym2 (Site 2)))}
@@ -215,9 +220,12 @@ theorem ka_no_percolation_at_pc_of_selfDualAssembly
     hCorLowerBound (ka_bxp_half_of_rsw hseed htinv)⟩
 
 /-- Abstract self-dual assembly lemma: `p_c(ℤ²) = 1/2` (the conclusion of Kesten's theorem, Kesten
-1980) with translation invariance discharged. Remaining hypotheses: the RSW seed `hseed` at
-`p = 1/2`, Harris's theorem `hCorLowerBound`, subcritical decay `hSharpThreshold` of a self-dual
-family `boxFam`, and the self-duality identity `hdich` for that family. -/
+1980), from the RSW seed `hseed` at `p = 1/2`, Harris's theorem in its conditional form
+`hCorLowerBound` (the box-crossing property `BoxCrossingProperty halfMeasure 2` implies
+`θ(1/2) = 0`), subcritical decay `hSharpThreshold` of a self-dual family `boxFam` of measurable
+events, the self-duality identity `hdich` for that family, and a measurable map `R` that
+preserves `halfMeasure`; `hdich` says that for every `n`, `R ∘ dualConfig` exchanges `boxFam n`
+with its complement, `(boxFam n)ᶜ = (R ∘ dualConfig)⁻¹' (boxFam n)`. -/
 theorem ka_criticalProbability_eq_half_of_selfDualAssembly_of_seed
     {R : ConfigSpace (Sym2 (Site 2)) → ConfigSpace (Sym2 (Site 2))}
     {boxFam : ℕ → Set (ConfigSpace (Sym2 (Site 2)))}
