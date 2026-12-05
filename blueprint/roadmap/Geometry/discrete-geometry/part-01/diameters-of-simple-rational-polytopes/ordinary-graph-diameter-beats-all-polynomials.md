@@ -15,7 +15,6 @@ Santos, who lets "$H(n,d)$ denote the maximum possible diameter of the graph of 
 
 A plan for a statement that no refereed source proves.
 
-- [Eventual power and polynomial domination](eventual-power-and-polynomial-domination.md)
 - [Face-move distance family](superpolynomial-distance-with-face-moves.md)
 - Pass from face moves to ordinary graph distance with the constant choice $m(n)=1$, and compare positive real powers and polynomials.
 
@@ -24,6 +23,20 @@ A plan for a statement that no refereed source proves.
 A plan for a statement that no refereed source proves.
 
 Prove the two growth formulations equivalent by dominating each fixed polynomial by a strictly larger power and choosing an integer exponent above a given real exponent for the converse. Do not replace eventual domination by an infinite subsequence.
+
+### Growth reformulation for a fixed sequence
+
+Let $a_n$ be a fixed real sequence indexed by the positive integers. In these two formulations, each threshold may depend on the exponent or the [polynomial](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) being tested, but the sequence may not change.
+
+Suppose $n^q\le a_n$ eventually for every real $q$. Fix a real polynomial $p$ and choose a natural number $k$ strictly greater than its degree (take any positive $k$ if $p=0$). By [Mathlib, `Polynomial.isLittleO_atTop_of_degree_lt`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Polynomial/Basic.lean#L79-L85), the polynomial is little-o of $X^k$ at $+\infty$. In particular, for all sufficiently large positive integers $n$,
+
+$$
+p(n)\le |p(n)|\le \tfrac12 n^k < n^k.
+$$
+
+The first hypothesis at exponent $k$ gives $n^k\le a_n$ eventually. Taking the larger of the two thresholds yields $p(n)<a_n$ for all sufficiently large $n$.
+
+Conversely, suppose $p(n)<a_n$ eventually for every real polynomial $p$. Given a real $q$, choose a natural number $k\ge q$ and apply that hypothesis to $p=X^k$. For $n\ge1$, [monotonicity in the real exponent](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Pow/Real.lean#L617-L619) and [agreement with natural powers](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Pow/Real.lean#L61) give $n^q\le n^k$. Thus $n^q\le n^k<a_n$ eventually. This compares the two growth conditions; it does not establish either condition for polytope diameters.
 
 ## Sources
 
