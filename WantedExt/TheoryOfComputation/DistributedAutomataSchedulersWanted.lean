@@ -246,9 +246,9 @@ public def classPower {Λ : Type} (P : ParamQuad) : Set (Set (LabeledGraph Λ)) 
   {L | ∃ A : DistAuto Λ, InClass P A ∧ acceptedLanguage A = L}
 
 /-- Expressive-power equivalence of parameter classes: `P` and `Q` decide the same graph languages
-over every labeling alphabet. -/
+over every finite labeling alphabet. -/
 public def SamePower (P Q : ParamQuad) : Prop :=
-  ∀ Λ : Type, classPower (Λ := Λ) P = classPower (Λ := Λ) Q
+  ∀ Λ : Type, Finite Λ → classPower (Λ := Λ) P = classPower (Λ := Λ) Q
 
 /-- The seven liberal-selection classes of distinct expressive power: `daf`, `Daf`, `dAf`, `DAf`,
 `DaF`, `dAF`, `DAF` (the eighth liberal combination, `daF`, has trivial power like `daf`). -/
@@ -280,13 +280,13 @@ selections) or strong `F` (exactly the strongly fair schedules). Three letters `
 selection. This is the Esparza-Reiter framework on undirected graphs with adversarial scheduling,
 distinct from the synchronous Kuusisto-Reiter model on directed graphs. Vertices, states and
 labels are formalized in `Type`, which suffices for the finite structures involved. Labeling
-alphabets in the source are finite. Expressive power is compared as the family of decidable graph
-languages across alphabets: every parameter combination has the same power as one of the seven
-liberal-selection classes `daf`, `Daf`, `dAf`, `DAf`, `DaF`, `dAF`, `DAF`, uniformly in the
-alphabet (a single representative class for all alphabets), while any two distinct representatives
-are separated by some finite alphabet on which their powers differ. Pairwise distinctness cannot
-hold alphabet by alphabet: over the empty alphabet there are no labeled graphs (graphs are
-nonempty), so every class has the same trivial power there.
+alphabets are finite, as in the source. Expressive power is compared as the family of decidable
+graph languages across finite alphabets: every parameter combination has the same power as one of
+the seven liberal-selection classes `daf`, `Daf`, `dAf`, `DAf`, `DaF`, `dAF`, `DAF`, uniformly in
+the alphabet (a single representative class for all finite alphabets), while any two distinct
+representatives are separated by some finite alphabet on which their powers differ. Pairwise
+distinctness cannot hold alphabet by alphabet: over the empty alphabet there are no labeled graphs
+(graphs are nonempty), so every class has the same trivial power there.
 
 Sources: F. T. Principato, J. Esparza and P. Czerner, "Undecidability of the emptiness problem for
 weak models of distributed computing", Theoretical Computer Science 1067 (2026), article 115757,
