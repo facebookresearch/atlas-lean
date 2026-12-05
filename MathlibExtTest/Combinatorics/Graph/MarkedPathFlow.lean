@@ -72,7 +72,8 @@ example : (5 / 2 : ℝ) ∈ attainableMarkedWeights tail head 0 2 (fun _ => 3 / 
       attainableMarkedWeights tail head 0 2 (fun _ => 3 / 2) marks :=
     convex_attainableMarkedWeights _ _ _ _ _ _ (attained false) (attained true)
       (by norm_num) (by norm_num) (by norm_num)
-  convert h using 1 <;> norm_num [smul_eq_mul]
+  convert h using 1
+  norm_num [smul_eq_mul]
 
 -- Unequal coefficients distinguish the weight of a marked path from the number of such paths.
 example : markedPathWeight marks (routes false) (fun i => if i = 0 then 2 / 5 else 7) = 2 / 5 := by
@@ -91,7 +92,8 @@ example :
 -- No paths are needed for zero loads, even on a graph with no arcs at all.
 example {V E : Type*} [DecidableEq E] (a b : E → V) (s t : V) (M : Finset E) :
     0 ∈ attainableMarkedWeights a b s t (fun _ => 0) M := by
-  refine ⟨Fin 0, inferInstance, Fin.elim0, Fin.elim0, Fin.elim0, Fin.elim0, ?_, ?_⟩
+  refine ⟨Fin 0, inferInstance, Fin.elim0, Fin.elim0, fun i => Fin.elim0 i,
+    fun i => Fin.elim0 i, ?_, ?_⟩
   · funext e
     simp [edgeVolume]
   · simp [markedPathWeight]
@@ -112,8 +114,9 @@ private theorem parallel_max {V E : Type*} [Fintype V] [DecidableEq V] [Fintype 
   have h := isGreatest_maximumArcFlowValue (fun _ => s) (fun _ => t) cap hc s t hst
   obtain ⟨g, hg, he⟩ := h.1
   apply le_antisymm
-  · rw [← he, val]
-    exact Finset.sum_le_sum fun e _ => hg.2.1 e
+  · calc
+      _ = ∑ e, g e := he.symm.trans (val g)
+      _ ≤ ∑ e, cap e := Finset.sum_le_sum fun e _ => hg.2.1 e
   · rw [← val cap]
     exact h.2 ⟨cap, hf, rfl⟩
 
@@ -136,9 +139,8 @@ example : maximumAvoidingFlow (fun _ => false) (fun _ => true) cap false true {0
   rw [parallel_max false true (by decide)
     (fun e : {i : Fin 2 // i ∉ ({0} : Finset (Fin 2))} => cap e.1) (fun e => cap_nonneg e.1)]
   have unique (i : {i : Fin 2 // i ∉ ({0} : Finset (Fin 2))}) : i = j := by
-    rcases i with ⟨i, hi⟩
-    apply Subtype.ext
-    fin_cases i <;> simp_all [j]
+    have only_one : ∀ k : Fin 2, k ∉ ({0} : Finset (Fin 2)) → k = 1 := by decide
+    exact Subtype.ext (only_one i.val i.property)
   calc
     (∑ i : {i : Fin 2 // i ∉ ({0} : Finset (Fin 2))}, cap i.1) = cap j.1 :=
       Finset.sum_eq_single j (fun i _ hij => (hij (unique i)).elim) (by simp)
