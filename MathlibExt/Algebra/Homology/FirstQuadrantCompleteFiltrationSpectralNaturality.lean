@@ -50,10 +50,6 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 variable {K L : HomologicalComplex₂ C (ComplexShape.down ℕ)
   (ComplexShape.down ℕ)}
 
-private noncomputable abbrev canonicalCompleteConeFunctor
-    (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)) :=
-  (horizontalCompleteFiltrationCochainDiagram K).mapComposableArrows 1 ⋙
-    HomotopyCategory.composableArrowsFunctor C
 
 /-- For a preadditive category C with a zero object and finite
 coproducts, a map f : K → L of nonnegative homological bicomplexes
@@ -118,35 +114,6 @@ theorem horizontalCompleteFiltrationMappingConeNatTrans_app
           (D.map' 0 1)) :=
   rfl
 
-private noncomputable def nativeConeCompTriangleMap
-    {F G : EInt ⥤ CochainComplex C ℤ} (η : F ⟶ G)
-    {i j k : EInt} (a : i ⟶ j) (b : j ⟶ k) :
-    CochainComplex.mappingConeCompTriangle (F.map a) (F.map b) ⟶
-      CochainComplex.mappingConeCompTriangle (G.map a) (G.map b) := by
-  have hm : (F.map a ≫ F.map b) ≫ η.app k =
-      η.app i ≫ (G.map a ≫ G.map b) := by
-    rw [Category.assoc, η.naturality b, ← Category.assoc, η.naturality a, Category.assoc]
-  refine Triangle.homMk _ _
-    (CochainComplex.mappingCone.map (F.map a) (G.map a)
-      (η.app i) (η.app j) (η.naturality a))
-    (CochainComplex.mappingCone.map (F.map a ≫ F.map b) (G.map a ≫ G.map b)
-      (η.app i) (η.app k) hm)
-    (CochainComplex.mappingCone.map (F.map b) (G.map b)
-      (η.app j) (η.app k) (η.naturality b)) ?_ ?_ ?_
-  · dsimp [CochainComplex.mappingConeCompTriangle]
-    rw [← CochainComplex.mappingCone.map_comp, ← CochainComplex.mappingCone.map_comp]
-    congr 1
-    · simp only [Category.id_comp, Category.comp_id]
-    · exact η.naturality b
-  · dsimp [CochainComplex.mappingConeCompTriangle]
-    rw [← CochainComplex.mappingCone.map_comp, ← CochainComplex.mappingCone.map_comp]
-    congr 1
-    · exact η.naturality a
-    · simp only [Category.id_comp, Category.comp_id]
-  · have h := CochainComplex.mappingConeCompTriangle_mor₃_naturality
-      (F.map a) (F.map b) (G.map a) (G.map b)
-        (homMk₂ (η.app i) (η.app j) (η.app k) (η.naturality a) (η.naturality b))
-    exact h.symm
 
 /-- For a bicomplex map f : K → L in a preadditive category
 with a zero object and finite coproducts, the complete filtration

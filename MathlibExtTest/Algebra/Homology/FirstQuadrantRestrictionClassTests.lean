@@ -337,7 +337,7 @@ private lemma cone_cycle : coneInput ≫ (cone.sc 0).g = 0 := by
 private lemma cone_boundary_zero : (cone.sc 0).f = 0 := by
   have h : cone.d (-1) 0 = 0 := by
     apply CochainComplex.mappingCone.ext_from alpha 0 (-1) (by decide)
-    · have hA := horizontalCompleteFiltrationCochainDiagram_obj_isZero_of_neg
+    · have hA := isZero_partialTotalCochainFiltration_obj_of_neg
         K (-1) (by decide)
       exact ((HomologicalComplex.eval C (ComplexShape.up ℤ) 0).map_isZero hA).eq_of_src _ _
     · rw [CochainComplex.mappingCone.inr_f_d, cochain_dneg, zero_comp, comp_zero]

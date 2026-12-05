@@ -102,12 +102,14 @@ example : (partialTotalSpectralObject square).HasSpectralSequence
   inferInstance
 
 example (q : ℕ) :
-    ((horizontalFirstQuadrantSpectralSequence square).page 1).X (0, q) ≅
+    (((partialTotalSpectralObject square).spectralSequence
+      CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat).page 1).X (0, q) ≅
       horizontalFirstPageRelativeHomology square 0 q :=
   horizontalFirstPageXIso square 0 q
 
 example :
-    ((horizontalFirstQuadrantSpectralSequence square).page 1).X (1, 1) ≅
+    (((partialTotalSpectralObject square).spectralSequence
+      CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat).page 1).X (1, 1) ≅
       horizontalFirstPageRelativeHomology square 1 1 :=
   horizontalFirstPageXIso square 1 1
 
@@ -116,7 +118,7 @@ example : horizontalFirstPageLowerIndex 0 = ((-1 : ℤ) : EInt) := rfl
 example : IsZero ((horizontalCompleteFiltrationCochainDiagram square).obj
     (horizontalFirstPageLowerIndex 0)) := by
   rw [show horizontalFirstPageLowerIndex 0 = ((-1 : ℤ) : EInt) from rfl]
-  exact horizontalCompleteFiltrationCochainDiagram_obj_isZero_of_neg
+  exact isZero_partialTotalCochainFiltration_obj_of_neg
     square (-1) (by decide)
 
 example : IsIso ((partialTotalEIntFiltrationι square ((1 : ℤ) : EInt)).f 1) :=
@@ -126,7 +128,7 @@ example : IsZero (((partialTotalSpectralObject square).H 1).obj
     (ComposableArrows.mk₁ (homOfLE
       (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.i₀_le
         1 2 (0, 0) rfl (by decide))))) := by
-  apply horizontalCompleteFiltrationSpectralObject_isZero_i₀_le square
+  apply partialTotalSpectralObject_isZero_i₀_le square
     1 2 (0, 0) _ 1 rfl rfl (by decide)
   intro pq h
   simp only [ComplexShape.spectralSequenceNat_rel_iff] at h
@@ -136,7 +138,7 @@ example : IsZero (((partialTotalSpectralObject square).H (-1)).obj
     (ComposableArrows.mk₁ (homOfLE
       (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.i₃_le
         2 3 (0, 0) rfl (by decide))))) := by
-  apply horizontalCompleteFiltrationSpectralObject_isZero_i₃_le square
+  apply partialTotalSpectralObject_isZero_i₃_le square
     2 3 (0, 0) _ (-1) rfl rfl (by decide)
   intro pq h
   simp only [ComplexShape.spectralSequenceNat_rel_iff] at h

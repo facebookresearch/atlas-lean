@@ -37,11 +37,6 @@ universe v u
 
 namespace HomologicalComplex₂
 
-private abbrev canonicalCompletedMap {D : Type*} [Category* D] [Preadditive D] [HasZeroObject D]
-  [HasFiniteCoproducts D]
-    (K : HomologicalComplex₂ D (ComplexShape.down ℕ) (ComplexShape.down ℕ)) {i j : EInt} (h : i ≤
-      j) :=
-  K.partialTotalEIntFiltration.map (homOfLE h)
 
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
