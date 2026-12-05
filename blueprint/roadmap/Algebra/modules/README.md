@@ -27,3 +27,5 @@ Modules over rings and semirings: linear maps and equivalences, submodules and t
 - [Finite presentations and tensor products](finite-presentations-and-tensor-products/README.md)
 - [Finitely presented modules](finitely-presented-modules/README.md)
 - [Coherence and products of modules](coherence-and-products/README.md)
+
+- [Mittag–Leffler modules and purity](mittag-leffler-and-purity/README.md)
