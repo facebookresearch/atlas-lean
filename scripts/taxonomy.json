@@ -1724,6 +1724,7 @@
   "WantedExt/Analysis/ErdosProblem1048Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
   "WantedExt/Analysis/HybridExecutionGluingWanted": {"to": "Analysis/control-theory", "title": "Hybrid systems"},
   "WantedExt/Analysis/IntegrableKernelBoundedSignalConvolutionWanted": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Convolution of an integrable kernel with a bounded signal"},
+  "WantedExt/Analysis/NaturalCubicSplineWanted": {"to": "Analysis/numerical-analysis", "title": "Polynomial and spline interpolation"},
   "WantedExt/Analysis/RudinHInfinityArcLimitsWanted": {"to": "Analysis/complex-analysis/analytic-function-spaces", "title": "Limits of bounded analytic functions along rotated arcs"},
   "WantedExt/Analysis/ScalarAdaptiveTrackingWanted": {"to": "Analysis/control-theory", "title": "Optimal, robust and adaptive control"},
   "MathlibExt/RingTheory/DedekindDomain/PrimeAvoidingGenerator": {"to": "RingTheory/dedekind-domains", "title": "Fractional ideals"},
