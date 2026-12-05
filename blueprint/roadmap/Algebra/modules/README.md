@@ -20,3 +20,7 @@ Modules over rings and semirings: linear maps and equivalences, submodules and t
 - [Simultaneous eventual vanishing of a finite family](zero-exact-finite-family.md)
 
 - [Graded modules](graded-modules/README.md)
+
+## Further constructions and comparisons
+
+- [Tensor products](tensor-products/README.md)
