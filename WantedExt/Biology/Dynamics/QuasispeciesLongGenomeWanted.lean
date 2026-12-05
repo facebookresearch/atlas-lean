@@ -78,7 +78,8 @@ theorem_wanted eigen_infinite_basins {f : ℕ → ℝ} {a : ℝ} (ha : 0 < a) (h
 /-- **Basins of attraction of the infinite deterministic Moran quasispecies model.** Under the
 hypotheses of `eigen_infinite_basins` on `a`, `f` and the vectors `ρⁱ`, let `y : ℕ → ℕ → ℝ` have
 `y(0)` with nonnegative entries summing to one and
-`yₖ(n + 1) = ∑_{i=0}^{k} yᵢ(n) f(i) e^{-a} a^{k-i} / (k-i)! / ∑_{i ≥ 0} yᵢ(n) f(i)` for all `n`, `k`.
+`yₖ(n + 1) = ∑_{i=0}^{k} yᵢ(n) f(i) e^{-a} a^{k-i} / (k-i)! / ∑_{i ≥ 0} yᵢ(n) f(i)` for all `n`
+and `k`.
 Then, for every `i ∈ I(f)`, `yₖ(n) → ρⁱₖ` for every `k` iff `InBasin f a y(0) i`, and in that case
 `∑ₖ |yₖ(n) - ρⁱₖ| → 0`; if `y(0)` satisfies the basin condition for no `i ∈ I(f)`, then
 `yₖ(n) → 0` for every `k`.

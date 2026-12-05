@@ -424,7 +424,8 @@ private theorem weight_rec {i k : ℕ} (hik : i < k) (hf : f k < f i) :
     weight f a i k * (f i - f k) =
       ∑ j ∈ Finset.range k, weight f a i j * f j * (a ^ (k - j) / (k - j).factorial) := by
   rw [weight, ite_eq_right (by omega), ite_eq_right (by omega),
-    div_mul_cancel₀ _ (sub_ne_zero.2 hf.ne'), Fin.sum_univ_eq_sum_range (fun j => weight f a i j * f j * (a ^ (k - j) / (k - j).factorial))]
+    div_mul_cancel₀ _ (sub_ne_zero.2 hf.ne'),
+    Fin.sum_univ_eq_sum_range (fun j => weight f a i j * f j * (a ^ (k - j) / (k - j).factorial))]
 
 -- The weights solve `∑_{j ≤ k} w j f(j) a^{k-j}/(k-j)! = f(i) w k` for every `k`.
 private theorem weight_conv {i : ℕ} (hrec : ∀ j, i < j → f j < f i) (k : ℕ) :
