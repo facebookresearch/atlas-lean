@@ -276,9 +276,9 @@ within `[0, ∞)` at every `t ≥ 0`, with `f > 0`, `|f'| ≤ M`, `W ≥ 0` and
 `W' ≤ -k (f - a) (1 - φ(a) / φ(f))` on `[0, ∞)`. Then `f(t) → a` and `W(t) → L` as `t → ∞`, for
 some `L ≥ 0`.
 
-The source's version: the asymptotic stability theorem (Barbashin, 1970; La Salle and Lefschetz,
-1961), applied to the Lyapunov function (4.4), whose derivative along the solutions is
-nonpositive, gives global asymptotic stability.
+The source's version: the asymptotic stability theorem, which the source attributes to Barbashin
+(1970) and to La Salle and Lefschetz (1961), applied to the Lyapunov function (4.4), whose
+derivative along the solutions is nonpositive, gives global asymptotic stability.
 
 Source: Korobeinikov and Maini (2005), proof of Theorem 4.1; this convergence step, for any `φ`
 positive and strictly increasing on `(0, ∞)`, is derived here, from
