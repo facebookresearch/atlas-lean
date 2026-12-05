@@ -22,7 +22,11 @@ is not a statement about any particular model of set theory.
 
 ## Proof depends on
 
-The stage equations are the definition. Existence and uniqueness of the hierarchy satisfying them require transfinite recursion in the specified theory (Miquel, Exercise 1.11(2)–(3)).
+Existence and uniqueness of the stages use transfinite recursion on ordinals in ZF without Foundation (Miquel, Exercise 1.11(2)–(3)).
+
+## Expansion
+
+State the object-theory recursion principle for a set ordinal $\alpha$ in ZF without Foundation. Apply it to the displayed power-set recursion to obtain the unique function on $\alpha$. An ambient recursion on type-theoretic ordinals is not this prerequisite.
 
 ## Sources
 
