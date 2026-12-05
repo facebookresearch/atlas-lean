@@ -37,6 +37,12 @@ semiring, which includes counting in `ℕ`.
   `f : Fin n → α` with `r (f j) (f (j + 1))` for every `j` is the trace of the `n`-th power of
   the zero-one matrix of `r`.
 
+## Implementation notes
+
+The proofs follow private lemmas of the module
+`MathlibExt.Combinatorics.SimpleGraph.TorusDominationTransfer`, which state the first two results
+with the matrix indices transposed.
+
 ## References
 
 * R. P. Stanley, *Enumerative Combinatorics, Volume 1*, 2nd ed., Cambridge University Press,
