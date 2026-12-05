@@ -1,3 +1,4 @@
-# Formula Code
+# Formula codes
 
-A structural natural-number encoding of formulas, with distinct constructor tags.
+A structural natural-number encoding of formulas, with distinct constructor
+tags.
