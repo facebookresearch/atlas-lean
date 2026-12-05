@@ -23,4 +23,4 @@ For a free N compare N and L0N modulo m^k, where k is the continuity bound for e
 
 ## Sources
 
-- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Theorem3.19 p.2082 = Theorem4.3 and full proof p.2086; completed-category reflexive coequalizers pp.2120–2121.
+- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Theorem 3.19 p. 2082 = Theorem 4.3 and full proof p. 2086; completed-category reflexive coequalizers pp. 2120–2121.

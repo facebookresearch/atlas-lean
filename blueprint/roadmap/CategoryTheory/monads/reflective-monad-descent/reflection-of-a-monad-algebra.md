@@ -13,4 +13,4 @@ Since T preserves L-equivalences, L T(η_X) is invertible. The displayed action 
 
 ## Sources
 
-- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology15(2015)2065–2131, DOI10.2140/agt.2015.15.2065. — [publisher edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Theorem5.1(7) and full diagram/factorization proof, pp.2091–2092.
+- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [publisher edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Theorem 5.1(7) and full diagram/factorization proof, pp. 2091–2092.

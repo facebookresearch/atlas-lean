@@ -17,3 +17,5 @@
 - [The adic completion of a Noetherian ring is flat over the ring](completion-flat.md)
 - [Cohen ring](cohen-ring.md)
 - [Cohen structure theorem](cohen-structure-theorem.md)
+- [Derived maximal-ideal completion of modules](derived-completion-of-regular-local-modules.md)
+- [The derived-complete module reflector over a regular local ring](regular-local-derived-completion-reflector.md)

@@ -19,4 +19,4 @@ For a filtered diagram D of complete modules, the completed-category colimit is 
 
 ## Sources
 
-- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology15(2015)2065–2131, DOI10.2140/agt.2015.15.2065. — [publisher edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Corollary3.22 and proof, pp.2082–2083; Remark3.21 warns that finite-free Hom is not filtered-colimit preserving in the complete category.
+- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [publisher edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Corollary 3.22 and proof, pp. 2082–2083; Remark 3.21 warns that finite-free Hom is not filtered-colimit preserving in the complete category.

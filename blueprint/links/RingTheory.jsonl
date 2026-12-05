@@ -2812,3 +2812,5 @@
 {"id": "af_faf2c04e8e96f7df79f550ff", "subject": [{"type": "generic", "uri": "../roadmap/RingTheory/formal-power-series/formal-group-cocycles/two-cocycle-coboundary-faithful-flatness.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"id": "af_28ca932c3bd718103ee6d19c", "subject": [{"type": "generic", "uri": "../roadmap/RingTheory/local-rings/adic-completion-scalars-inverse-limits-and-local/regular-completion-localization-pullback.md"}], "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/RingTheory/algebraic-k-theory/milnor-symbols/README.md"}], "id": "af_59d02c93514108d9b6a69c39"}
+{"subject": [{"type": "generic", "uri": "../roadmap/RingTheory/local-rings/adic-completion/derived-completion-of-regular-local-modules.md"}], "id": "af_d778372f607090f728d03148", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/RingTheory/local-rings/adic-completion/regular-local-derived-completion-reflector.md"}], "id": "af_bfbfc13e0c750711bc83d6eb", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}

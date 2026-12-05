@@ -13,4 +13,4 @@ The ν-inverted E-module property is preserved by homotopy colimits and finite r
 
 ## Sources
 
-- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Lemma 4.4 and proof, p.2087; Honda/Z-graded conventions p.2068.
+- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Lemma 4.4 and proof, p. 2087; Honda/Z-graded conventions p. 2068.

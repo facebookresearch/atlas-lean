@@ -1,6 +1,6 @@
 # The complete-module inclusion preserves reflexive coequalizers
 
-For the regular local coefficient ring, the inclusion of L0-complete modules into ordinary modules preserves reflexive coequalizers. It generally does not preserve infinite coproducts or filtered colimits.
+Let $(R,\mathfrak m)$ be a complete regular Noetherian local ring. The inclusion of the full category of $L_0$-complete modules into $R$-modules preserves reflexive coequalizers. This inclusion need not preserve infinite coproducts or filtered colimits.
 
 ## Proof sketch
 
@@ -8,8 +8,10 @@ In an abelian category a parallel pair has coequalizer the cokernel of its diffe
 
 ## Depends on
 
-- [l zero complete module reflection](../module-completion-and-freeness/l-zero-complete-module-reflection.md)
+- [Regular local ring](../../../../../../RingTheory/local-rings/regular-local-rings/regular-local-ring.md)
+- [Derived maximal-ideal completion of modules](../../../../../../RingTheory/local-rings/adic-completion/derived-completion-of-regular-local-modules.md)
+- [The derived-complete module reflector over a regular local ring](../../../../../../RingTheory/local-rings/adic-completion/regular-local-derived-completion-reflector.md)
 
 ## Sources
 
-- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), AppendixA.2, p.2121, explicit cokernel/reflexive-pair argument.
+- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Appendix A.2, p. 2121, explicit cokernel/reflexive-pair argument.

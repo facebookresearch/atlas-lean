@@ -12,4 +12,4 @@ The left adjoint L preserves colimits. After applying L, the given diagram map i
 
 ## Sources
 
-- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology15(2015)2065–2131, DOI10.2140/agt.2015.15.2065. — [publisher edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Theorem5.1(1)–(4), pp.2090–2091.
+- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [publisher edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Theorem 5.1(1)–(4), pp. 2090–2091.

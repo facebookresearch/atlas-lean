@@ -1,6 +1,6 @@
 # Completion of a flat module is pro-free and flat
 
-If N is flat over complete regular Noetherian local R, then L0N is pro-free and flat as an ordinary R-module. The same conclusion holds degreewise for graded Morava coefficient modules.
+Let $(R,\mathfrak m)$ be a complete regular Noetherian local ring. If $N$ is flat over $R$, then $L_0N$ is pro-free and flat as an ordinary $R$-module. For graded Morava coefficient modules the same conclusion holds degreewise.
 
 ## Proof sketch
 
@@ -8,7 +8,8 @@ Use a finite free residue-field resolution. The finite-free tensor comparison id
 
 ## Depends on
 
-- [derived maximal ideal completion](../module-completion-and-freeness/derived-maximal-ideal-completion.md)
+- [Regular local ring](../../../../../../RingTheory/local-rings/regular-local-rings/regular-local-ring.md)
+- [Derived maximal-ideal completion of modules](../../../../../../RingTheory/local-rings/adic-completion/derived-completion-of-regular-local-modules.md)
 - [pro free complete module](pro-free-complete-module.md)
 - [module](../../../../../../Algebra/modules/module.md)
 
@@ -21,4 +22,4 @@ Use a finite free residue-field resolution. The finite-free tensor comparison id
 
 ## Sources
 
-- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Proposition A.15, final assertion and complete printed argument, pp.2122–2123.
+- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Proposition A.15, final assertion and complete printed argument, pp. 2122–2123.

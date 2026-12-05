@@ -22,3 +22,4 @@ Residue comparisons, pro-free modules, and bounded-weight continuity in the publ
 - [Bounded-weight residue continuity holds for every coefficient module](all-module-residue-continuity.md)
 - [Power approximation preserves derived-completion equivalences](power-approximation-preserves-l-zero-equivalences.md)
 - [The complete-module inclusion preserves reflexive coequalizers](complete-module-reflexive-coequalizers.md)
+- [A reflexive coequalizer presentation by free graded modules](graded-module-reflexive-free-presentation.md)

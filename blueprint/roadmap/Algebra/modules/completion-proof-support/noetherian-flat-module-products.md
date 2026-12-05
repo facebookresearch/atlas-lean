@@ -12,13 +12,11 @@ A finitely generated ideal J of Noetherian R is finitely presented. The finite-p
 
 ## Proof depends on
 
+- [Ideal criterion for flatness of a module over a commutative ring](../../../RingTheory/modules/flatness-ideal-criterion.md)
+- [Ideals of a Noetherian ring are finitely presented modules](noetherian-ideals-finitely-presented.md)
 - [finite presentation tensor products](finite-presentation-tensor-products.md)
-
-## Expansion
-
-Flatness tested by finitely generated ideal tensors; Noetherian ideals are finitely presented. Exact source route retained; these generic algebraic inputs must be linked or represented on adoption.
 
 ## Sources
 
 - The Stacks Project, Coherent rings. — [checked edition](https://stacks.math.columbia.edu/tag/05CZ), Proposition 10.90.6, (1)⇒(2), exact ideal-tensor proof. Noetherian rings are coherent; the source proves the stronger coherent-ring version.
-- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Proposition A.15 proof, p.2122, Noetherian flat-product input.
+- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Proposition A.15 proof, p. 2122, Noetherian flat-product input.

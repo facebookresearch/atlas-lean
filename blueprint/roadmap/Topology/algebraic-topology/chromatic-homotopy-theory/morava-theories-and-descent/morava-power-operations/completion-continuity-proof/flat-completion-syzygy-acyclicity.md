@@ -1,25 +1,25 @@
 # Flat completion preserves the residue resolution homology
 
-Let N be an ordinary flat R-module under the same regular local hypotheses. Choose a finite free resolution F_•→R/m and its syzygies K_0=R/m and 0→K_i→F_(i-1)→K_(i-1)→0. Then L_s(K_i⊗N)=0 for every s>0 and i≥0, and the completed complex L0(F_•⊗N) has no homology in positive degrees.
+Let $(R,\mathfrak m)$ be a complete regular Noetherian local ring. Let $N$ be a flat $R$-module. Choose a finite free resolution $F_\bullet\to R/\mathfrak m$ and write its syzygies as $K_0=R/\mathfrak m$ and $0\to K_i\to F_{i-1}\to K_{i-1}\to0$. Then $L_s(K_i\otimes_R N)=0$ for $s>0$ and $i\ge0$, and $L_0(F_\bullet\otimes_R N)$ has no homology in positive degrees.
 
 ## Proof sketch
 
-Tensor each syzygy sequence with flat N. Every F_i⊗N is flat, so its higher derived completion vanishes by the existing flat-completion theorem. The base K_0⊗N is annihilated by m and already complete, hence acyclic for higher derived completion. In the long exact derived-completion sequence, L_(s+1)(K_(i-1)⊗N)≅L_s(K_i⊗N) for s>0 and the L1 term controls injectivity of L0(K_i⊗N)→L0(F_(i-1)⊗N). Induction gives exact completed syzygy sequences and the homology assertion.
+Tensor each syzygy sequence with flat N. Every $F_i\otimes_R N$ is flat, so its positive Tor with each $R/\mathfrak m^a$ vanishes, and the derived-completion Tor-limit sequence gives higher acyclicity. The base $K_0\otimes_R N$ is annihilated by $\mathfrak m$, hence adically complete, and higher derived completion vanishes on ordinary adic completions. In the long exact derived-completion sequence, L_(s+1)(K_(i-1)⊗N)≅L_s(K_i⊗N) for s>0 and the L1 term controls injectivity of L0(K_i⊗N)→L0(F_(i-1)⊗N). Induction gives exact completed syzygy sequences and the homology assertion.
 
 ## Depends on
 
-- [derived maximal ideal completion](../module-completion-and-freeness/derived-maximal-ideal-completion.md)
+- [Regular local ring](../../../../../../RingTheory/local-rings/regular-local-rings/regular-local-ring.md)
+- [Derived maximal-ideal completion of modules](../../../../../../RingTheory/local-rings/adic-completion/derived-completion-of-regular-local-modules.md)
 - [module](../../../../../../Algebra/modules/module.md)
 
 ## Proof depends on
 
-- [derived completion flat and finite](../module-completion-and-freeness/derived-completion-flat-and-finite.md)
-- [l zero complete module reflection](../module-completion-and-freeness/l-zero-complete-module-reflection.md)
+- [The derived-complete module reflector over a regular local ring](../../../../../../RingTheory/local-rings/adic-completion/regular-local-derived-completion-reflector.md)
 
 ## Expansion
 
-Finite free residue resolution and long exact derived-completion sequence in the stated regular local model. The source gives the dimension-shifting proof. Reuse actual regular-sequence/Koszul and derived-functor exact-sequence constructors; do not infer a finite-rank resolution for arbitrary modules.
+Separate the finite free Koszul resolution of the residue field, the long exact sequence of the left derived completion functors, and the dimension-shifting maps on the tensored syzygy sequences.
 
 ## Sources
 
-- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Proposition A.15 proof, p.2123, printed finite-free resolution and dimension-shifting argument.
+- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Proposition A.15 proof, p. 2123, printed finite-free resolution and dimension-shifting argument.

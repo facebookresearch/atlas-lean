@@ -16,4 +16,4 @@ On the finite-free zero input the positive spectral extended power is zero, wher
 
 ## Sources
 
-- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Proposition4.1 proof, p.2089, identity versus zero weight summands; Definition2.2 p.2070 and Proposition3.6 p.2077.
+- Tobias Barthel and Martin Frankland, Completed power operations for Morava E-theory, Algebraic & Geometric Topology 15 (2015), 2065–2131, DOI 10.2140/agt.2015.15.2065. — [checked edition](https://msp.org/agt/2015/15-4/agt-v15-n4-p06-s.pdf), Proposition 4.1 proof, p. 2089, identity versus zero weight summands; Definition2.2 p. 2070 and Proposition 3.6 p. 2077.
