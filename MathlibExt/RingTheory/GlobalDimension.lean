@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.CategoryTheory.Abelian.Projective.Dimension
 
@@ -26,7 +25,7 @@ with enough projectives); the zero module has projective dimension `⊥`, below 
 
 `globalDimension R` is the infimum in `ℕ∞` of the bounds `n` with
 `HasGlobalDimensionLE R n`; the empty infimum is `⊤ = ∞`, so this is the least finite
-bound when one exists and `∞` otherwise. `globalDimension_le_iff` records this
+bound when one exists and `∞` otherwise. `globalDimension_le_iff` proves this
 characterization: `globalDimension R ≤ n` exactly when `n` is such a bound.
 
 For nonzero `R`, the global dimension is equivalently the supremum of the projective
@@ -35,34 +34,51 @@ modules `R ⧸ I` (Stacks Lemma 10.109.12).
 
 ## References
 
-* The Stacks Project, Section 10.109 (Rings of finite global dimension),
+* The Stacks Project, Section 10.109 (Rings of finite global dimension, Tag 00O2),
   Definition 10.109.10 and Lemma 10.109.12.
   https://stacks.math.columbia.edu/tag/00O2
 -/
 
 @[expose] public noncomputable section
 
-namespace WantedExt.RingTheory.GlobalDimension
+namespace MathlibExt.RingTheory.GlobalDimension
 
 universe u
 
-/-- A commutative ring has global dimension at most `n` when every module over it
-has projective dimension at most `n`. -/
+/-- **Global dimension at most `n`.** A commutative ring has global dimension at most `n`
+when every module over it has projective dimension at most `n`. -/
 public def HasGlobalDimensionLE (R : Type u) [CommRing R] (n : ℕ) : Prop :=
   ∀ M : ModuleCat.{u} R, CategoryTheory.projectiveDimension M ≤ n
 
-/-- The global dimension of a commutative ring `R`: the least natural number `n` with
-`HasGlobalDimensionLE R n`, or `∞` if there is no such `n` (the empty infimum in `ℕ∞`
-is `⊤`).
-Source: The Stacks Project, Tag 00O2, Definition 10.109.10. -/
+/-- **Global dimension of a ring.** The global dimension of a commutative ring `R`: the
+least natural number `n` with `HasGlobalDimensionLE R n`, or `∞` if there is no such `n`
+(the empty infimum in `ℕ∞` is `⊤`).
+Source: The Stacks Project, Section 10.109 (Tag 00O2), Definition 10.109.10. -/
 public def globalDimension (R : Type u) [CommRing R] : ℕ∞ :=
   ⨅ (n : ℕ) (_ : HasGlobalDimensionLE R n), (n : ℕ∞)
 
-/-- The global dimension of `R` is at most `n` exactly when every `R`-module has
-projective dimension at most `n`; hence it is the least such bound when one exists,
-and `∞` otherwise.
-Source: The Stacks Project, Tag 00O2, Definition 10.109.10. -/
-public theorem_wanted globalDimension_le_iff (R : Type u) [CommRing R] (n : ℕ) :
-    globalDimension R ≤ (n : ℕ∞) ↔ HasGlobalDimensionLE R n
+/-- **Monotonicity of global dimension bounds.** If a commutative ring has global dimension
+at most `m` and `m ≤ n`, then it has global dimension at most `n`. -/
+public theorem HasGlobalDimensionLE.mono {R : Type u} [CommRing R] {m n : ℕ} (hmn : m ≤ n)
+    (h : HasGlobalDimensionLE R m) : HasGlobalDimensionLE R n := fun M =>
+  (h M).trans (by exact_mod_cast hmn)
 
-end WantedExt.RingTheory.GlobalDimension
+/-- **Global dimension bounds.** The global dimension of `R` is at most `n` exactly when
+every `R`-module has projective dimension at most `n`; hence it is the least such bound
+when one exists, and `∞` otherwise.
+Source: The Stacks Project, Section 10.109 (Tag 00O2), Definition 10.109.10. -/
+public theorem globalDimension_le_iff (R : Type u) [CommRing R] (n : ℕ) :
+    globalDimension R ≤ (n : ℕ∞) ↔ HasGlobalDimensionLE R n := by
+  refine ⟨fun h => ?_, fun h => iInf₂_le n h⟩
+  by_contra hn
+  have hlower : ((n + 1 : ℕ) : ℕ∞) ≤ globalDimension R := by
+    refine le_iInf₂ fun m hm => ?_
+    have hnm : n < m := by
+      by_contra hle
+      exact hn (hm.mono (Nat.le_of_not_lt hle))
+    exact_mod_cast hnm
+  have := hlower.trans h
+  norm_cast at this
+  omega
+
+end MathlibExt.RingTheory.GlobalDimension
