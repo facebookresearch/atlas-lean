@@ -1,6 +1,6 @@
 # CTL* model checking is PSPACE-complete
 
-Deciding whether a CTL* state formula is true in a given state of a finite Kripke structure with a total transition relation is PSPACE-complete, in the combined input size. Encode the states by indices, list the successors of each state and the atomic labels at each state, give the initial state index, and write the formula as a finite syntax tree (not as a succinct circuit). For the upper bound, each state subformula $\mathbf{E}\, g$ whose path formula $g$ contains no path quantifier is replaced by a fresh atomic proposition labelling the states where it holds, computed by LTL model checking in polynomial space; the formula holds at the state in the original structure exactly when the rewritten formula holds there in the extended one, and the procedure is repeated, until no path quantifier remains. PSPACE-hardness already holds for formulas of the form $\mathbf{E}\, g$ with $g$ an LTL formula, by the hardness of LTL model checking.
+Deciding whether a CTL* state formula is true in a given state of a finite Kripke structure with a total transition relation is PSPACE-complete, in the combined input size. Encode the states by indices, list the successors of each state and the atomic labels at each state, give the initial state index, and write the formula as a finite syntax tree. For the upper bound, first read $\mathbf{A}\,g$ as $\neg\mathbf{E}\,\neg g$. Then each state subformula $\mathbf{E}\, g$ whose path formula $g$ contains no path quantifier is replaced by a fresh atomic proposition labelling the states where it holds, computed by testing whether every path satisfies $\neg g$ and complementing the answer, in polynomial space; the formula holds at the state in the original structure exactly when the rewritten formula holds there in the extended one, and the procedure is repeated, until no path quantifier remains. PSPACE-hardness already holds for formulas of the form $\mathbf{E}\, g$ with $g$ an LTL formula, by the hardness of LTL model checking.
 
 ## Depends on
 
@@ -15,4 +15,4 @@ Deciding whether a CTL* state formula is true in a given state of a finite Kripk
 
 ## Sources
 
-- E. M. Clarke, E. A. Emerson and A. P. Sistla, "Automatic verification of finite-state concurrent systems using temporal logic specifications", *ACM Transactions on Programming Languages and Systems* 8(2):244–263, 1986, Section 6, Theorem 6.1 and its proof sketch.
+- E. M. Clarke, E. A. Emerson and A. P. Sistla, "Automatic verification of finite-state concurrent systems using temporal logic specifications", *ACM Transactions on Programming Languages and Systems* 8(2):244–263, 1986, Section 6, CTL* syntax on p. 256 and Theorem 6.1 with its proof sketch on p. 257.
