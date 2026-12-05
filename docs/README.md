@@ -53,6 +53,7 @@ into detail.
   courses, books and papers to the graph.
 - [Civilian naval architecture and marine engineering](../blueprint/roadmap/Physics/fluid-mechanics/buoyancy-and-flotation-of-a-prism/toy-vessel-loading/README.md): draw a toy hull, read its hydrostatic curve and compare two loading records.
 - [Mechanical engineering](teaching/mechanical-engineering-undergraduate.md): an eight-semester undergraduate route from load paths and energy balances to a worked cylindrical-insulation design.
+- Biomedical prediction across sites: [undergraduate audit](teaching/biomedical-prediction/undergraduate.md) and [graduate transfer and validation](teaching/biomedical-prediction/graduate.md) share an invented two-institution table. See the [reuse and gap ledger](teaching/biomedical-prediction/README.md).
 - [Statistical pattern recognition](teaching/statistical-pattern-recognition.md): fit two classifiers for artificial tiles, choose a bin under unequal costs, and evaluate both rules on held-out labels.
 - [Multi-parameter revenue-optimal auctions](teaching/multi-parameter-revenue-optimal-auctions.md): fourteen graduate lessons from joint lotteries to a certified two-item auction.
 - [Automated reasoning](teaching/automated-reasoning.md): undergraduate and graduate courses on proof search, type checking, constraint solving and optimization, with certificate-based labs.
