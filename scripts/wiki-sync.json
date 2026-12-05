@@ -42789,6 +42789,7 @@
 "Cslib.MachineLearning.Bandit.StochasticBandit.mean": "71732f567b757d66",
 "Cslib.MachineLearning.Bandit.StochasticBandit.rewardKernel": "1ab4eb77838a77af",
 "Cslib.MachineLearning.Bandit.canonicalLaw": "34590bad469b1fa6",
+"Cslib.MachineLearning.Bandit.klDiv_canonicalLaw_eq_sum": "a1f2c8584001eba4",
 "Cslib.MachineLearning.Bandit.map_eq_canonicalLaw_iff": "17c00e106e18e200",
 "Cslib.MachineLearning.Bandit.map_rewardStackLaw_eq_map_canonicalLaw": "8dc6f17e91020b9d",
 "Cslib.MachineLearning.Bandit.map_snd_rewardStackLaw": "f8fc152cc178e4ba",
