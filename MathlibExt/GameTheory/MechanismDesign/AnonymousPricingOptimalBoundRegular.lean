@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingOptimalBound
 
-/-! # OPT ≤ 4 AP with the revenue curve built from the law (compact density case)
+/-! # Revenue at most four times anonymous pricing, curve built from the law (compact densities)
 
 `integral_sum_payment_le_four_mul_anonymousPricing` takes a curve `R i` with the defining
 identity of a density revenue curve. Here no curve is supplied. For a value law
@@ -23,8 +23,10 @@ regularity notions agree (`isRegular_valueLaw_iff`):
   instance the generalized-inverse curve `densityRevenueCurve`, is concave on `[0, 1]`.
 
 The law's own curve is itself a density revenue curve, equal to `densityRevenueCurve` on
-`[0, 1]`. The corollaries are then quantified over laws and mechanisms only. Atoms and
-unbounded support are covered by `AnonymousPricingOptimalBoundGeneral` instead.
+`[0, 1]`. The corollaries assume one of these equivalent regularity properties and are then
+quantified over laws and mechanisms only; each bounds the expected revenue of one mechanism.
+Atoms and unbounded support are covered by `AnonymousPricingOptimalBoundGeneral` instead, under
+incentive compatibility on all of `[0, ∞)`.
 
 Integrability conventions are those of `AnonymousPricingOptimalBound`: joint integrability of
 payments (`hx`) for the main statements, and in addition integrability of every payment slice
@@ -48,7 +50,15 @@ section Regularity
 
 variable (f : ι → ℝ → ℝ) (a b : ι → ℝ) (i : ι)
 
-/-- The law's own revenue curve agrees on `(0, 1]` with every density revenue curve. -/
+/-- **The law's own curve agrees with every density revenue curve.** For a value law with a
+continuous positive density `f i` on `[a i, b i]`, `a i < b i` and `∫ f i = 1`, the law's own
+price-posting curve `revenueCurve (valueLaw f a b i)` equals every density revenue curve `R` of
+`f i` at each quantile `q ∈ (0, 1]`.
+
+Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous pricing”
+(arXiv:1507.02615v1), §2: the revenue curve `R(q) = q · F⁻¹(1 - q)` of a bidder (revenue of selling
+with probability exactly `q`) and regularity as concavity of that curve. The identification of the
+two curves for compact positive densities is proved here; the paper does not state it. -/
 theorem revenueCurve_valueLaw_eq (hab : a i < b i) (hfc : ContinuousOn (f i) (Icc (a i) (b i)))
     (hfpos : ∀ t ∈ Icc (a i) (b i), 0 < f i t) (hf1 : ∫ t in a i..b i, f i t = 1)
     {R : ℝ → ℝ} (hR : IsDensityRevenueCurve (f i) (a i) (b i) R) {q : ℝ}
@@ -58,7 +68,14 @@ theorem revenueCurve_valueLaw_eq (hab : a i < b i) (hfc : ContinuousOn (f i) (Ic
     exists_acceptProb_eq_of_isDensityRevenueCurve f a b i hab hfc hfpos hf1 hR hq
   exact revenueCurve_eq_of_acceptProb_eq hv hlt hRv
 
-/-- The law's own revenue curve is a density revenue curve. -/
+/-- **The law's own curve is a density revenue curve.** For a value law with a continuous positive
+density `f i` on `[a i, b i]`, `a i < b i` and `∫ f i = 1`, the law's own price-posting curve takes
+the value `v * S v` at the sale probability `S v` of every price `v ∈ [a i, b i]`.
+
+Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous pricing”
+(arXiv:1507.02615v1), §2: the revenue curve `R(q) = q · F⁻¹(1 - q)` of a bidder (revenue of selling
+with probability exactly `q`) and regularity as concavity of that curve. The identification of the
+two curves for compact positive densities is proved here; the paper does not state it. -/
 theorem isDensityRevenueCurve_revenueCurve_valueLaw (hab : a i < b i)
     (hfc : ContinuousOn (f i) (Icc (a i) (b i))) (hfpos : ∀ t ∈ Icc (a i) (b i), 0 < f i t)
     (hf1 : ∫ t in a i..b i, f i t = 1) :
@@ -71,9 +88,15 @@ theorem isDensityRevenueCurve_revenueCurve_valueLaw (hab : a i < b i)
   · rw [revenueCurve_valueLaw_eq f a b i hab hfc hfpos hf1 hR ⟨h0, hmem.2⟩]
     exact hR v hv
 
-/-- **The two regularity notions agree** for a continuous positive density on `[a i, b i]`
-with `0 ≤ a i`: concavity of the law's own price-posting curve on `(0, 1]`, and concavity on
-`[0, 1]` of a density revenue curve. -/
+/-- **The two regularity notions agree** for a value law with a continuous positive density `f i` on
+`[a i, b i]`, `0 ≤ a i < b i` and `∫ f i = 1`: concavity of the law's own price-posting curve on
+`(0, 1]` (`IsRegular`) holds exactly when some density revenue curve of `f i` is concave on `[0, 1]`
+(`IsRegularDensity`).
+
+Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous pricing”
+(arXiv:1507.02615v1), §2: the revenue curve `R(q) = q · F⁻¹(1 - q)` of a bidder (revenue of selling
+with probability exactly `q`) and regularity as concavity of that curve. The equivalence of the two
+regularity notions for compact positive densities is proved here; the paper does not state it. -/
 theorem isRegular_valueLaw_iff (ha : 0 ≤ a i) (hab : a i < b i)
     (hfc : ContinuousOn (f i) (Icc (a i) (b i))) (hfpos : ∀ t ∈ Icc (a i) (b i), 0 < f i t)
     (hf1 : ∫ t in a i..b i, f i t = 1) :
@@ -93,10 +116,26 @@ end Regularity
 
 variable [Fintype ι] [DecidableEq ι]
 
-/-- **OPT ≤ 4 AP for regular compact-density laws, no curve supplied.** For independent
-values with continuous positive densities on `[a i, b i]`, `0 ≤ a i`, whose own
-price-posting revenue curves are concave (`IsRegular`), every ex post feasible, BIC, interim
-IR mechanism has expected revenue at most four times the anonymous-pricing benchmark. -/
+/-- **Revenue at most four times the anonymous-pricing benchmark, regular densities.** For finitely
+many independent values, bidder `i`'s value having a continuous positive density `f i` on
+`[a i, b i]` with `0 ≤ a i < b i` and `∫ f i = 1`, whose own price-posting curves are concave on
+`(0, 1]` (`IsRegular`), consider a mechanism with a measurable allocation rule `p` that is ex post
+feasible at every profile (`p t i ∈ [0, 1]`, `∑ i, p t i ≤ 1`), payments `x` that are jointly
+integrable under the product law, interim rules that are incentive compatible for all types and
+reports in `[a i, b i]`, and nonnegative interim utility at the lowest type `a i`. The interim
+payment at a report is the Bochner integral of its payment slice, `0` by convention where that slice
+is not integrable, so `hIC` and `hIR` constrain that value at such reports. Then the expected
+revenue of the mechanism is at most four times the anonymous-pricing benchmark, the real supremum of
+the expected receipts of the nonnegative common prices under the product law. No revenue curve is
+supplied.
+
+Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous pricing”
+(arXiv:1507.02615v1), Theorem 1.1, as background: for independent regular values, the worst-case
+ratio of ex ante relaxation revenue to optimal anonymous-pricing revenue is `1 + V(Q⁻¹(1))`, which
+the authors evaluate numerically as `e ≈ 2.718`; their introduction derives that optimal auction
+revenue is at most that factor times optimal anonymous-pricing revenue and does not claim the factor
+is sharp there. The result here is a coarser factor four for compact positive densities; neither `e`
+nor any sharpness is formalized. -/
 theorem integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular (f : ι → ℝ → ℝ)
     (a b : ι → ℝ) (ha : ∀ i, 0 ≤ a i) (hab : ∀ i, a i < b i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
@@ -117,7 +156,26 @@ theorem integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular (f : ι �
   exact integral_sum_payment_le_four_mul_anonymousPricing f a b ha hab hfc hfpos hf1 hpm hp
     hfeas hx hIC hIR hRc hR
 
-/-- The same with the density regularity notion, `IsRegularDensity`. -/
+/-- **Revenue at most four times the anonymous-pricing benchmark, density regularity.** For finitely
+many independent values, bidder `i`'s value having a continuous positive density `f i` on
+`[a i, b i]` with `0 ≤ a i < b i` and `∫ f i = 1`, each with some density revenue curve concave on
+`[0, 1]` (`IsRegularDensity`), consider a mechanism with a measurable allocation rule `p` that is ex
+post feasible at every profile (`p t i ∈ [0, 1]`, `∑ i, p t i ≤ 1`), payments `x` that are jointly
+integrable under the product law, interim rules that are incentive compatible for all types and
+reports in `[a i, b i]`, and nonnegative interim utility at the lowest type `a i`. The interim
+payment at a report is the Bochner integral of its payment slice, `0` by convention where that slice
+is not integrable, so `hIC` and `hIR` constrain that value at such reports. Then the expected
+revenue of the mechanism is at most four times the anonymous-pricing benchmark, the real supremum of
+the expected receipts of the nonnegative common prices under the product law. No revenue curve is
+supplied.
+
+Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous pricing”
+(arXiv:1507.02615v1), Theorem 1.1, as background: for independent regular values, the worst-case
+ratio of ex ante relaxation revenue to optimal anonymous-pricing revenue is `1 + V(Q⁻¹(1))`, which
+the authors evaluate numerically as `e ≈ 2.718`; their introduction derives that optimal auction
+revenue is at most that factor times optimal anonymous-pricing revenue and does not claim the factor
+is sharp there. The result here is a coarser factor four for compact positive densities; neither `e`
+nor any sharpness is formalized. -/
 theorem integral_sum_payment_le_four_mul_anonymousPricing_of_isRegularDensity (f : ι → ℝ → ℝ)
     (a b : ι → ℝ) (ha : ∀ i, 0 ≤ a i) (hab : ∀ i, a i < b i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
@@ -136,9 +194,26 @@ theorem integral_sum_payment_le_four_mul_anonymousPricing_of_isRegularDensity (f
   exact integral_sum_payment_le_four_mul_anonymousPricing f a b ha hab hfc hfpos hf1 hpm hp
     hfeas hx hIC hIR hRc hR
 
-/-- **Faithful reading, no curve supplied.** The curve-free bound when every payment slice at
-every legal report `s ∈ [a i, b i]` is integrable, so that the interim rules in `hIC` and `hIR`
-are genuine expectations. -/
+/-- **Revenue at most four times anonymous pricing, regular densities, integrable slices.** For
+finitely many independent values, bidder `i`'s value having a continuous positive density `f i` on
+`[a i, b i]` with `0 ≤ a i < b i` and `∫ f i = 1`, whose own price-posting curves are concave on
+`(0, 1]` (`IsRegular`), consider a mechanism with a measurable allocation rule `p` that is ex post
+feasible at every profile (`p t i ∈ [0, 1]`, `∑ i, p t i ≤ 1`), payments `x` that are jointly
+integrable under the product law, interim rules that are incentive compatible for all types and
+reports in `[a i, b i]`, and nonnegative interim utility at the lowest type `a i`. In addition, the
+payment slice `t ↦ x (update t i s) i` is integrable at every report `s ∈ [a i, b i]`, so the
+interim payment at every legal report is the expected payment and `hIC`, `hIR` are the Bayesian
+incentive and participation constraints. Then the expected revenue of the mechanism is at most four
+times the anonymous-pricing benchmark, the real supremum of the expected receipts of the nonnegative
+common prices under the product law. No revenue curve is supplied.
+
+Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous pricing”
+(arXiv:1507.02615v1), Theorem 1.1, as background: for independent regular values, the worst-case
+ratio of ex ante relaxation revenue to optimal anonymous-pricing revenue is `1 + V(Q⁻¹(1))`, which
+the authors evaluate numerically as `e ≈ 2.718`; their introduction derives that optimal auction
+revenue is at most that factor times optimal anonymous-pricing revenue and does not claim the factor
+is sharp there. The result here is a coarser factor four for compact positive densities; neither `e`
+nor any sharpness is formalized. -/
 theorem integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_of_slices
     (f : ι → ℝ → ℝ) (a b : ι → ℝ) (ha : ∀ i, 0 ≤ a i) (hab : ∀ i, a i < b i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))

@@ -16,6 +16,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Analysis.SpecialFunctions.NonIntegrable
 
 /-! Client for `OPT ≤ 4 AP` with two independent uniform bidders on `[0, 1]`.
 
@@ -36,6 +37,7 @@ open MathlibExt.GameTheory.MechanismDesign.SingleParameter
 open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 open MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation (IsDensityRevenueCurve survival
   valueLaw_real_Ici valueLaw_real_Ici_of_lt)
+open Filter
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.AnonymousPricingOptimalBound
 
@@ -183,6 +185,174 @@ example : (1 : ℝ) / 4 ≤ 4 * (2 / (3 * Real.sqrt 3)) := by
   have h := revenue_le_four_mul_AP_of_slices
   rw [revenue_eq, AP_sup] at h
   exact h
+
+/-! ### Density formulation: a wrong curve is rejected -/
+
+-- `q ↦ q` is not a density revenue curve of the uniform law: at the price `1/2` the sale
+-- probability is `1/2` and the receipt `1/4`, not `1/2`.
+example : ¬ IsDensityRevenueCurve (dens 0) (lo 0) (hi 0) (fun q => q) := by
+  intro h
+  have := h (1 / 2) ⟨by norm_num, by norm_num⟩
+  rw [survival_unif] at this
+  norm_num at this
+
+-- Wrong-value controls for the client above.
+example : ∫ t, ∑ i, pay t i ∂μ ≠ 1 / 2 := by rw [revenue_eq]; norm_num
+
+example : sSup ((fun r => ∫ v, anonymousReceipt r v ∂μ) '' Ici 0) ≠ 1 / 4 := by
+  rw [AP_sup]
+  intro h
+  have hs : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
+  have hpos : 0 < 3 * Real.sqrt 3 := by positivity
+  rw [div_eq_iff hpos.ne'] at h
+  nlinarith
+
+/-! ### Incentives only on the support `[1, 2]`, and the lowest-type participation constraint
+
+One bidder with value uniform on `[1, 2]`. Selling the item at price `1` to every report is
+incentive compatible on `[1, 2]` with utility `0` at the lowest type `1`, and earns `1`; every
+nonnegative common price earns at most `1`. The theorem applies. The all-reports theorem of
+`AnonymousPricingOptimalBoundGeneral` does not: at the report-and-type `0` the utility is
+`-1`. Selling at price `5` instead keeps incentive compatibility on `[1, 2]` and every other
+hypothesis except participation at the lowest type, and earns `5 > 4 · 1`: the participation
+constraint cannot be dropped. -/
+
+noncomputable abbrev dens₁ : Fin 1 → ℝ → ℝ := fun _ _ => 1
+abbrev lo₁ : Fin 1 → ℝ := fun _ => 1
+abbrev hi₁ : Fin 1 → ℝ := fun _ => 2
+
+theorem hab₁ : ∀ i : Fin 1, lo₁ i < hi₁ i := fun _ => one_lt_two
+theorem hfc₁ : ∀ i, ContinuousOn (dens₁ i) (Icc (lo₁ i) (hi₁ i)) := fun _ => continuousOn_const
+theorem hfpos₁ : ∀ i, ∀ t ∈ Icc (lo₁ i) (hi₁ i), 0 < dens₁ i t := fun _ _ _ => one_pos
+theorem hf1₁ : ∀ i, ∫ t in lo₁ i..hi₁ i, dens₁ i t = 1 := fun _ => by norm_num
+
+instance (i : Fin 1) : IsProbabilityMeasure (valueLaw dens₁ lo₁ hi₁ i) :=
+  isProbabilityMeasure_valueLaw (hab₁ i) (hfc₁ i) (hfpos₁ i) (hf1₁ i)
+
+noncomputable abbrev μ₁ : Measure (Fin 1 → ℝ) := Measure.pi (valueLaw dens₁ lo₁ hi₁)
+
+theorem survival₁ (v : ℝ) : survival (dens₁ 0) (lo₁ 0) v = 2 - v := by
+  simp [survival]; ring
+
+/-- The revenue curve `q (2 - q)` of the uniform law on `[1, 2]`. -/
+noncomputable abbrev curve₁ : Fin 1 → ℝ → ℝ := fun _ q => q * (2 - q)
+
+theorem hRc₁ : ∀ i, IsDensityRevenueCurve (dens₁ i) (lo₁ i) (hi₁ i) (curve₁ i) :=
+    fun i v _ => by
+  change survival (dens₁ 0) (lo₁ 0) v * (2 - survival (dens₁ 0) (lo₁ 0) v) =
+    v * survival (dens₁ 0) (lo₁ 0) v
+  rw [survival₁]
+  ring
+
+theorem hR₁ : ∀ i, ConcaveOn ℝ (Icc 0 1) (curve₁ i) := fun _ => by
+  refine ⟨convex_Icc 0 1, fun x _ y _ s t hs ht hst => ?_⟩
+  simp only [smul_eq_mul]
+  have ht' : t = 1 - s := by linarith
+  subst ht'
+  nlinarith [mul_nonneg (mul_nonneg hs ht) (sq_nonneg (x - y))]
+
+/-- Every nonnegative common price earns at most `1` against the uniform law on `[1, 2]`. -/
+theorem receipt_le_one₁ (r : ℝ) (hr : 0 ≤ r) : ∫ v, anonymousReceipt r v ∂μ₁ ≤ 1 := by
+  rw [expectedAnonymousRevenue_eq, Fin.prod_univ_one, real_Iio_eq_one_sub_acceptProb,
+    sub_sub_cancel]
+  have hacc1 : acceptProb (valueLaw dens₁ lo₁ hi₁ 0) r ≤ 1 := measureReal_le_one
+  have hacc0 : 0 ≤ acceptProb (valueLaw dens₁ lo₁ hi₁ 0) r := measureReal_nonneg
+  rcases le_or_gt r 1 with h1 | h1
+  · nlinarith
+  rcases le_or_gt r 2 with h2 | h2
+  · rw [acceptProb, valueLaw_real_Ici dens₁ lo₁ hi₁ 0 ⟨h1.le, h2⟩ (hfc₁ 0) (hfpos₁ 0) (hf1₁ 0),
+      survival₁]
+    nlinarith [sq_nonneg (r - 1)]
+  · rw [acceptProb, valueLaw_real_Ici_of_lt dens₁ lo₁ hi₁ 0 h2, mul_zero]
+    norm_num
+
+/-- Allocate the item to every report and charge `c`. -/
+noncomputable def allocC (_ : Fin 1 → ℝ) (_ : Fin 1) : ℝ := 1
+noncomputable def payC (c : ℝ) (_ : Fin 1 → ℝ) (_ : Fin 1) : ℝ := c
+
+theorem interimAllocC (i : Fin 1) (s : ℝ) : interimAlloc μ₁ allocC i s = 1 := by
+  simp [interimAlloc, allocC]
+
+theorem interimPaymentC (c : ℝ) (i : Fin 1) (s : ℝ) : interimPayment μ₁ (payC c) i s = c := by
+  simp [interimPayment, payC]
+
+theorem hICC (c : ℝ) : ∀ i, IsIncentiveCompatibleOn (interimAlloc μ₁ allocC i)
+    (interimPayment μ₁ (payC c) i) (lo₁ i) (hi₁ i) := fun i s _ t _ => by
+  simp only [truthfulUtility, interimAllocC, interimPaymentC, le_refl]
+
+theorem revenueC (c : ℝ) : ∫ t, ∑ i, payC c t i ∂μ₁ = c := by simp [payC]
+
+theorem hxC (c : ℝ) : ∀ i, Integrable (fun t => payC c t i) μ₁ := fun _ => integrable_const c
+
+-- The theorem on the price-`1` mechanism: revenue `1 ≤ 4 · 1`.
+example : ∫ t, ∑ i, payC 1 t i ∂μ₁ ≤ 4 * 1 :=
+  integral_sum_payment_le_four_mul_of_anonymous_le dens₁ lo₁ hi₁ (fun _ => zero_le_one) hab₁
+    hfc₁ hfpos₁ hf1₁ (p := allocC) (x := payC 1) (fun _ => measurable_const)
+    (fun _ _ => ⟨zero_le_one, le_rfl⟩)
+    (fun _ => by simp [allocC]) (hxC 1) (hICC 1)
+    (fun i => by rw [truthfulUtility, interimAllocC, interimPaymentC]; norm_num) hRc₁ hR₁
+    receipt_le_one₁
+
+-- The all-reports participation hypothesis at type `0` fails for the same mechanism.
+example : ¬ 0 ≤ truthfulUtility (interimAlloc μ₁ allocC 0) (interimPayment μ₁ (payC 1) 0) 0 := by
+  simp [truthfulUtility, interimAllocC, interimPaymentC]
+
+-- Participation at the lowest type cannot be dropped: price `5` keeps every other hypothesis,
+-- violates it, and earns `5 > 4 · 1`.
+example :
+    IsIncentiveCompatibleOn (interimAlloc μ₁ allocC 0) (interimPayment μ₁ (payC 5) 0) 1 2 ∧
+    ¬ 0 ≤ truthfulUtility (interimAlloc μ₁ allocC 0) (interimPayment μ₁ (payC 5) 0) 1 ∧
+    (∀ r, 0 ≤ r → ∫ v, anonymousReceipt r v ∂μ₁ ≤ 1) ∧
+    4 * 1 < ∫ t, ∑ i, payC 5 t i ∂μ₁ := by
+  refine ⟨hICC 5 0, ?_, receipt_le_one₁, ?_⟩
+  · simp only [truthfulUtility, interimAllocC, interimPaymentC]; norm_num
+  · rw [revenueC]; norm_num
+
+/-! ### Joint versus slice integrability
+
+Two uniform bidders on `[0, 1]`. The payment `(t 1)⁻¹` charged only when the first report is
+exactly `1/2` vanishes off a null event, so it is jointly integrable, but its slice at the legal
+report `1/2` is `t ↦ (t 1)⁻¹`, which is not integrable on `[0, 1]`. Its interim payment at that
+report is therefore the conventional `0`, and `HasIntegrableReportSlices` fails. So this
+payment rule meets the joint-integrability hypothesis `hx` of the unsuffixed theorems but not the
+slice hypothesis of the `…_of_slices` corollaries; its other hypotheses are not checked here. -/
+
+noncomputable def payInv (t : Fin 2 → ℝ) (_ : Fin 2) : ℝ := if t 0 = 1 / 2 then (t 1)⁻¹ else 0
+
+theorem measurable_payInv (i : Fin 2) : Measurable fun t => payInv t i :=
+  Measurable.ite ((measurableSet_singleton _).preimage (measurable_pi_apply 0))
+    (measurable_pi_apply 1).inv measurable_const
+
+theorem integrable_payInv (i : Fin 2) : Integrable (fun t => payInv t i) μ := by
+  refine (integrable_zero _ _ μ).congr ?_
+  have hnull : μ {t | t 0 = 1 / 2} = 0 := by
+    have hmp := measurePreserving_eval (valueLaw dens lo hi) 0
+    have : {t : Fin 2 → ℝ | t 0 = 1 / 2} = Function.eval 0 ⁻¹' {1 / 2} := rfl
+    rw [this, hmp.measure_preimage (measurableSet_singleton _).nullMeasurableSet, valueLaw_eq,
+      Measure.restrict_apply (measurableSet_singleton _)]
+    exact measure_mono_null inter_subset_left Real.volume_singleton
+  filter_upwards [measure_eq_zero_iff_ae_notMem.1 hnull] with t ht
+  have ht' : ¬ t 0 = 1 / 2 := ht
+  change (0 : ℝ) = payInv t i
+  simp only [payInv, ht', ↓reduceIte]
+
+theorem not_integrable_slice_payInv :
+    ¬ Integrable (fun t => payInv (Function.update t 0 (1 / 2)) 0) μ := by
+  have hslice : (fun t : Fin 2 → ℝ => payInv (Function.update t 0 (1 / 2)) 0) =
+      (fun y : ℝ => y⁻¹) ∘ Function.eval 1 := by
+    funext t; simp [payInv]
+  rw [hslice, (measurePreserving_eval (valueLaw dens lo hi) 1).integrable_comp
+    measurable_inv.aestronglyMeasurable, valueLaw_eq]
+  intro h
+  have := (intervalIntegrable_iff_integrableOn_Icc_of_le zero_le_one).2 h
+  rw [intervalIntegrable_inv_iff] at this
+  simp at this
+
+example : (∀ i, Integrable (fun t => payInv t i) μ) ∧
+    ¬ HasIntegrableReportSlices μ payInv (fun i => Icc (lo i) (hi i)) ∧
+    interimPayment μ payInv 0 (1 / 2) = 0 := by
+  refine ⟨integrable_payInv, fun h => not_integrable_slice_payInv
+    (h 0 (1 / 2) ⟨by norm_num, by norm_num⟩), integral_undef not_integrable_slice_payInv⟩
 
 /-! ### Axioms -/
 
