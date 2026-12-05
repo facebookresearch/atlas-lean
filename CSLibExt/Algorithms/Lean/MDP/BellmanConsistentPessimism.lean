@@ -42,11 +42,11 @@ minimizers `f_{π,min}` and maximizers `f_{π,max}` of `f ↦ f(s₀, π)` over 
 * `exists_isBellmanConsistentPessimism_iff`: for any `γ`, `s₀`, `ε` and dataset, the rule has an
   output, with minimizers and maximizers, if and only if `pols` is nonempty and every version
   space `F_{π,ε}`, `π ∈ pols`, is nonempty.
-* `IsBellmanConsistentPessimism.sub_le_width`: for a Markov decision process with finitely many
-  states, transition probabilities and the rule's discount `γ`, with `0 ≤ γ < 1`, if the action
-  value `Q^π` lies in `F_{π,ε}` for every `π ∈ pols`, then for every `π ∈ pols` the pessimistic
-  value `f_{π,min}(s₀, π)` is at most the value `J(π) = V^π(s₀)`, and the regret `J(π) - J(π̂)` of
-  an output `π̂` is at most the width `Δf_π(s₀, π)`.
+* `IsBellmanConsistentPessimism.expect_fmin_le_and_sub_le_width`: for a Markov decision process
+  with finitely many states, transition probabilities and the rule's discount `γ`, with
+  `0 ≤ γ < 1`, if the action value `Q^π` lies in `F_{π,ε}` for every `π ∈ pols`, then for every
+  `π ∈ pols` the pessimistic value `f_{π,min}(s₀, π)` is at most the value `J(π) = V^π(s₀)`, and
+  the regret `J(π) - J(π̂)` of an output `π̂` is at most the width `Δf_π(s₀, π)`.
 
 ## Other results
 
@@ -79,8 +79,9 @@ output involved.
 
 * T. Xie, C.-A. Cheng, N. Jiang, P. Mineiro and A. Agarwal, *Bellman-consistent Pessimism for
   Offline Reinforcement Learning*, Advances in Neural Information Processing Systems 34
-  (NeurIPS 2021), arXiv:2106.06926v6: Section 2 (the setting) and Section 3 (Eqs. (3.1) and
-  (3.2), the definitions of `f_{π,min}`, `f_{π,max}` and `Δf_π`, and the remark after them).
+  (NeurIPS 2021), arXiv:2106.06926v6: Section 2 (the setting), Section 3 (Eqs. (3.1) and (3.2),
+  the definitions of `f_{π,min}`, `f_{π,max}` and `Δf_π`, and the remark after them) and
+  Appendix B.1 (Lemmas B.2 and B.3 and the end of the proof of Theorem 3.1).
 -/
 
 @[expose] public section
@@ -119,9 +120,6 @@ variable {γ ε : ℝ} {D : Fin n → S × A × ℝ × S} {F : Finset (S × A �
 theorem mem_versionSpace {π : StochasticPolicy S A} {f : S × A → ℝ} :
     f ∈ versionSpace γ D F hF ε π ↔ f ∈ F ∧ bellmanError γ D F hF f π ≤ ε :=
   Finset.mem_filter
-
-theorem versionSpace_subset (π : StochasticPolicy S A) : versionSpace γ D F hF ε π ⊆ F :=
-  Finset.filter_subset _ _
 
 theorem loss_nonneg (f' f : S × A → ℝ) (π : StochasticPolicy S A) : 0 ≤ loss γ D f' f π :=
   mul_nonneg (inv_nonneg.2 n.cast_nonneg) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
@@ -341,13 +339,27 @@ $\Delta f_\pi = f_{\pi,\max} - f_{\pi,\min}$ is the width of $\mathcal{F}_{\pi,\
 
 Source: T. Xie, C.-A. Cheng, N. Jiang, P. Mineiro and A. Agarwal, *Bellman-consistent Pessimism
 for Offline Reinforcement Learning*, Advances in Neural Information Processing Systems 34
-(NeurIPS 2021), arXiv:2106.06926v6, Section 3, the paragraph after the definitions of
-$f_{\pi,\min}$, $f_{\pi,\max}$ and $\Delta f_\pi$, which states that if $Q^\pi$ lies in
+(NeurIPS 2021), arXiv:2106.06926v6. Section 3 states both clauses: its opening describes the rule
+as computing a lower bound on the value of each policy, and the paragraph after the definitions of
+$f_{\pi,\min}$, $f_{\pi,\max}$ and $\Delta f_\pi$ states that if $Q^\pi$ lies in
 $\mathcal{F}_{\pi,\varepsilon}$ for all $\pi \in \Pi$, then $\Delta f_\pi(s_0, \pi)$ bounds the
-regret $J(\pi) - J(\hat\pi)$ against every $\pi$, by an argument it calls easy and does not write
-out; the source's $J(\pi)$ is the expected discounted return of $\pi$ from $s_0$. -/
-theorem IsBellmanConsistentPessimism.sub_le_width (hM : M.Stochastic) (hγ0 : 0 ≤ γ)
-    (hγ1 : γ < 1) (h : IsBellmanConsistentPessimism γ s₀ pols F hF D ε πhat fmin fmax)
+regret $J(\pi) - J(\hat\pi)$ against every $\pi$, by an easy argument of its analysis.
+Appendix B.1 writes that argument out at the threshold $\varepsilon_r$, with the best
+approximation $f_\pi$ of $Q^\pi$ in $\mathcal{F}$ in each version space and the realizability
+error $\varepsilon_{\mathcal{F}}$ of its Assumption 1: Lemma B.2 bounds
+$\min_{f \in \mathcal{F}_{\pi,\varepsilon_r}} f(s_0, \pi)$ by
+$J(\pi) + \sqrt{\varepsilon_{\mathcal{F}}}/(1 - \gamma)$, after which the source calls the
+optimization objective a valid lower bound of $J(\pi)$; Lemma B.3 is the matching bound
+$\max_{f \in \mathcal{F}_{\pi,\varepsilon_r}} f(s_0, \pi) \ge
+J(\pi) - \sqrt{\varepsilon_{\mathcal{F}}}/(1 - \gamma)$; and the end of the proof of
+Theorem 3.1 gives
+$J(\pi) - J(\hat\pi) \le f_{\pi,\max}(s_0, \pi) - f_{\pi,\min}(s_0, \pi)
++ 2\sqrt{\varepsilon_{\mathcal{F}}}/(1 - \gamma)$. This theorem is that argument with $Q^\pi$
+itself in every version space, so that no term in $\varepsilon_{\mathcal{F}}$ remains. The
+source's $J(\pi)$ is the expected discounted return of $\pi$ from $s_0$. -/
+theorem IsBellmanConsistentPessimism.expect_fmin_le_and_sub_le_width (hM : M.Stochastic)
+    (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
+    (h : IsBellmanConsistentPessimism γ s₀ pols F hF D ε πhat fmin fmax)
     (hQ : ∀ π ∈ pols, Function.uncurry (stochQValue hM hγ0 hγ1 π) ∈ versionSpace γ D F hF ε π)
     {π : StochasticPolicy S A} (hπ : π ∈ pols) :
     π.expect (fmin π) s₀ ≤ stochValue M γ hM hγ0 hγ1 π s₀ ∧
