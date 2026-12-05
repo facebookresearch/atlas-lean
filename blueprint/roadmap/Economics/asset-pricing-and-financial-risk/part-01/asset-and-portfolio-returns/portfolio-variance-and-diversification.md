@@ -6,7 +6,7 @@ Proof. Expand the variance of the linear combination as the double sum of covari
 
 ## Proof depends on
 
-- [Variance of a linear combination as a double sum of covariances](../../../../Biology/coalescent-theory/covariances-of-the-site-frequency-spectrum/variance-sum-eq-sum-covariance.md): variance of a linear combination as a double sum of covariances.
+- [Variance of a linear combination as a double sum of covariances](../../../../Biology/coalescent-theory/site-frequency-spectrum/covariances-of-the-site-frequency-spectrum/variance-sum-eq-sum-covariance.md): variance of a linear combination as a double sum of covariances.
 
 ## Sources
 
