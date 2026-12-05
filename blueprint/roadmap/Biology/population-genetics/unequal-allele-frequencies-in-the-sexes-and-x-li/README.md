@@ -20,8 +20,6 @@
 - [Closed form for the female frequency at an X-linked locus](fst-iterate-sub-pbar.md)
 - [Closed form for the male frequency at an X-linked locus](snd-iterate-sub-pbar.md)
 
-- [X-linked selection and the inheritance-weighted frequency change](x-linked-selection-and-the-1-3-2-3-weighting.md)
-
 - [Stability of the monomorphic states under differential viability selection in the two sexes](stability-of-the-monomorphic-states-under-differential-viability-in-the-two-sexes.md)
 - [Protected polymorphism under opposing additive selection in the two sexes](protected-polymorphism-under-opposing-additive-selection-in-the-two-sexes.md)
 
