@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Data.Finset.Sym
 public import Mathlib.Data.Finset.Union
+import Mathlib.Data.Sym.Card
 
 /-!
 # Well-separated pair decompositions
@@ -27,9 +28,10 @@ namespace Cslib.Algorithms.Lean.Geometry
 
 variable {d : ℕ}
 
-/-- Two disjoint finite point sets admit enclosing closed balls of the same nonnegative radius
-whose gap is at least `s` times that radius. The bound applies to every pair of points of the
-balls, not only to their centers. -/
+/-- For a positive separation factor `s`, two disjoint finite point sets admit enclosing closed
+balls of the same nonnegative radius whose gap is at least `s` times that radius. The bound applies
+to every pair of points of the balls, not only to their centers. The predicate is false when
+`s ≤ 0`. -/
 @[expose] public def IsWellSeparatedPair (s : ℝ) (A B : Finset (EuclideanSpace ℝ (Fin d))) : Prop :=
   0 < s ∧ Disjoint A B ∧ ∃ (a b : EuclideanSpace ℝ (Fin d)) (r : ℝ), 0 ≤ r ∧
     (A : Set _) ⊆ Metric.closedBall a r ∧ (B : Set _) ⊆ Metric.closedBall b r ∧
@@ -82,10 +84,16 @@ public noncomputable def blockPairs : Sym2 (Finset (EuclideanSpace ℝ (Fin d)))
     Finset (Sym2 (EuclideanSpace ℝ (Fin d))) :=
   Sym2.lift ⟨crossPairs, crossPairs_comm⟩
 
-/-- An `s`-well-separated pair decomposition of `P` is a finite collection of unordered blocks.
-The two sides of every block are disjoint, well separated subsets of `P`. The union of their
-cross-pairs equals the distinct unordered pairs of `P`; this is a cover, not necessarily a
-partition. The size of the decomposition is the number of blocks, `F.card`. -/
+/-- An unordered block represents the cross-pairs of its two sides. -/
+@[simp] public theorem blockPairs_mk (A B : Finset (EuclideanSpace ℝ (Fin d))) :
+    blockPairs s(A, B) = crossPairs A B := by
+  rfl
+
+/-- For a positive separation factor `s`, an `s`-well-separated pair decomposition of `P` is a
+finite collection of unordered blocks. The two sides of every block are disjoint, well separated
+subsets of `P`. The union of their cross-pairs equals the distinct unordered pairs of `P`; this is
+a cover, not necessarily a partition. The size of the decomposition is the number of blocks,
+`F.card`. The predicate is false when `s ≤ 0`, even when `F` is empty. -/
 @[expose] public def IsWellSeparatedPairDecomposition (s : ℝ)
     (P : Finset (EuclideanSpace ℝ (Fin d)))
     (F : Finset (Sym2 (Finset (EuclideanSpace ℝ (Fin d))))) : Prop :=
@@ -94,8 +102,10 @@ partition. The size of the decomposition is the number of blocks, `F.card`. -/
 
 variable {F : Finset (Sym2 (Finset (EuclideanSpace ℝ (Fin d))))}
 
-/-- A pointwise criterion: it suffices to exhibit a block with the requested orientation for
-each pair of distinct points. The opposite inclusion follows from the subset conditions. -/
+/-- A pointwise criterion: `F` is an `s`-well-separated pair decomposition of `P` if and only if
+`0 < s`, every block has two `s`-well-separated sides contained in `P`, and every two distinct
+points `x` and `y` of `P` have a block whose first side contains `x` and whose second side contains
+`y`. Only the union equality is replaced by the last condition. -/
 public theorem isWellSeparatedPairDecomposition_iff :
     IsWellSeparatedPairDecomposition s P F ↔ 0 < s ∧
       (∀ A B, s(A, B) ∈ F → A ⊆ P ∧ B ⊆ P ∧ IsWellSeparatedPair s A B) ∧
@@ -129,7 +139,9 @@ public theorem isWellSeparatedPairDecomposition_iff :
         obtain ⟨A, B, hb, hA, hB⟩ := hcover x hx y hy hne
         exact ⟨s(A, B), hb, mk_mem_crossPairs.mpr ⟨hne, Or.inl ⟨hA, hB⟩⟩⟩
 
-/-- Obtain a covering block and its separation certificate, without assuming uniqueness. -/
+/-- Given a decomposition of `P` and distinct `x, y ∈ P`, there is a block whose first side
+contains `x` and whose second side contains `y`, with a separation certificate; uniqueness is not
+required. -/
 public theorem IsWellSeparatedPairDecomposition.exists_covering_pair
     (h : IsWellSeparatedPairDecomposition s P F) {x y} (hx : x ∈ P) (hy : y ∈ P)
     (hne : x ≠ y) :
@@ -198,22 +210,11 @@ public theorem isWellSeparatedPairDecomposition_singletonPairCover
   · exact ⟨{x}, {y}, mk_mem_singletonPairCover.mpr ⟨x, hx, y, hy, hne, rfl, rfl⟩,
       Finset.mem_singleton_self _, Finset.mem_singleton_self _⟩
 
-/-- The canonical cover has exactly one block for each two-element subset of `P`. -/
+/-- The canonical cover has `P.card.choose 2` blocks, one for each two-element subset of `P`. -/
 public theorem card_singletonPairCover (P : Finset (EuclideanSpace ℝ (Fin d))) :
     (singletonPairCover P).card = P.card.choose 2 := by
-  rw [singletonPairCover, Finset.card_map]
-  have hd : P.sym2.filter Sym2.IsDiag = P.image Sym2.diag := by
-    ext q
-    induction q using Sym2.inductionOn with
-    | _ x y =>
-      simp only [Finset.mem_filter, Finset.mk_mem_sym2_iff, Sym2.mk_isDiag_iff, Finset.mem_image]
-      change (x ∈ P ∧ y ∈ P) ∧ x = y ↔ ∃ a ∈ P, s(a, a) = s(x, y)
-      simp only [Sym2.eq_iff]
-      grind
-  have h := Finset.card_filter_add_card_filter_not (s := P.sym2) Sym2.IsDiag
-  rw [hd, Finset.card_image_of_injective _ Sym2.diag_injective, Finset.card_sym2,
-    Nat.choose_succ_succ, Nat.choose_one_right] at h
-  exact Nat.add_left_cancel h
+  rw [singletonPairCover, Finset.card_map, Finset.sym2_eq_image, Sym2.filter_image_mk_not_isDiag,
+    Sym2.card_image_offDiag]
 
 /-- With fewer than two input points the canonical cover has no blocks. -/
 public theorem singletonPairCover_eq_empty (h : P.card < 2) : singletonPairCover P = ∅ :=

@@ -87,6 +87,11 @@ private noncomputable abbrev points : Finset Line := {pt 0, pt 1, pt 10}
 private noncomputable abbrev cluster : Finset Line := {pt 0, pt 1}
 private noncomputable abbrev redundant := insert s(cluster, {pt 10}) (singletonPairCover points)
 
+-- A block's pairs unfold to the cross-pairs of its sides outside the defining module.
+private theorem blockPairs_cluster :
+    blockPairs s(cluster, {pt 10}) = crossPairs cluster {pt 10} := by
+  simp
+
 private theorem redundant_valid : IsWellSeparatedPairDecomposition 1 points redundant := by
   apply (isWellSeparatedPairDecomposition_singletonPairCover points (by norm_num : (0 : ℝ) < 7)).insert
     (A := cluster) (B := {pt 10}) (by simp [cluster, points]) (by simp [points]) separated_cluster
