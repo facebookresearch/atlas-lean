@@ -46,9 +46,11 @@ variable {σ : A₁ ≃ₐ[R] A₂}
 
 instance : CoeFun (Equiv σ L₁ L₂) (fun _ ↦ L₁ → L₂) := ⟨fun E ↦ E.toLieEquiv⟩
 
+/-- The Lie carrier map is semilinear over `σ`: it sends `a • x` to `σ a • E x`. -/
 lemma map_coeff_smul (E : Equiv σ L₁ L₂) (a : A₁) (x : L₁) : E (a • x) = σ a • E x :=
   E.map_coeff_smul' a x
 
+/-- Applying `σ` to the anchor action of `x` on `a` gives the action of `E x` on `σ a`. -/
 lemma map_anchor (E : Equiv σ L₁ L₂) (x : L₁) (a : A₁) : σ ⁅x, a⁆ = ⁅E x, σ a⁆ :=
   E.map_anchor' x a
 
@@ -57,6 +59,9 @@ def toHom (E : Equiv σ L₁ L₂) : Hom σ.toAlgHom L₁ L₂ where
   toLieHom := E.toLieEquiv.toLieHom
   map_smul_apply' := E.map_coeff_smul
   apply_lie' a x := E.map_anchor x a
+
+/-- The native Lie–Rinehart morphism acts by the underlying forward equivalence on Lie inputs. -/
+@[simp] lemma toHom_apply (E : Equiv σ L₁ L₂) (x : L₁) : E.toHom x = E x := by rfl
 
 /-- The inverse Lie–Rinehart equivalence over the inverse coefficient equivalence. -/
 def inverse (E : Equiv σ L₁ L₂) : Equiv σ.symm L₂ L₁ where
@@ -72,12 +77,16 @@ def inverse (E : Equiv σ L₁ L₂) : Equiv σ.symm L₂ L₁ where
     rw [E.map_anchor, AlgEquiv.apply_symm_apply, AlgEquiv.apply_symm_apply]
     exact congrArg (fun x ↦ ⁅x, b⁆) (E.toLieEquiv.apply_symm_apply y).symm
 
+/-- Applying the inverse Lie–Rinehart equivalence after the forward map recovers the source input.
+-/
 @[simp] lemma inverse_apply_apply (E : Equiv σ L₁ L₂) (x : L₁) : E.inverse (E x) = x :=
   E.toLieEquiv.symm_apply_apply x
 
+/-- Applying the forward Lie–Rinehart equivalence after the inverse recovers the target input. -/
 @[simp] lemma apply_inverse_apply (E : Equiv σ L₁ L₂) (y : L₂) : E (E.inverse y) = y :=
   E.toLieEquiv.apply_symm_apply y
 
+/-- Inverting the Lie–Rinehart equivalence twice gives the original map on Lie algebra inputs. -/
 @[simp] lemma inverse_inverse_apply (E : Equiv σ L₁ L₂) (x : L₁) : E.inverse.inverse x = E x :=
   by rfl
 
@@ -107,9 +116,11 @@ def oneCochainLinearEquiv (E : Equiv σ L₁ L₂) : OneCochain A₁ L₁ ≃ₗ
     intro y
     exact σ.toLinearEquiv.map_smul r (α (E.inverse y))
 
+/-- The transported one-cochain at `y` is `σ (α (E.inverse y))`. -/
 @[simp] lemma oneCochainLinearEquiv_apply (E : Equiv σ L₁ L₂) (α : OneCochain A₁ L₁) (y : L₂) :
     E.oneCochainLinearEquiv α y = σ (α (E.inverse y)) := by rfl
 
+/-- Inverse transport of a one-cochain `β` evaluates it at `E x` and applies `σ.symm`. -/
 @[simp] lemma oneCochainLinearEquiv_symm_apply (E : Equiv σ L₁ L₂)
     (β : OneCochain A₂ L₂) (x : L₁) : E.oneCochainLinearEquiv.symm β x = σ.symm (β (E x)) := by rfl
 
@@ -153,6 +164,7 @@ def twoCochainLinearEquiv (E : Equiv σ L₁ L₂) : TwoCochain A₁ L₁ ≃ₗ
     intro tuple
     exact σ.toLinearEquiv.map_smul r (ω (E.inverse ∘ tuple))
 
+/-- Forward transport of a two-cochain applies `E.inverse` to both inputs, then `σ` to its value. -/
 @[simp] lemma twoCochainLinearEquiv_apply (E : Equiv σ L₁ L₂) (ω : TwoCochain A₁ L₁) (y z : L₂) :
     E.twoCochainLinearEquiv ω ![y, z] = σ (ω ![E.inverse y, E.inverse z]) := by
   change σ (ω (E.inverse ∘ ![y, z])) = _
@@ -160,6 +172,7 @@ def twoCochainLinearEquiv (E : Equiv σ L₁ L₂) : TwoCochain A₁ L₁ ≃ₗ
   funext i
   fin_cases i <;> rfl
 
+/-- Inverse transport of a two-cochain applies `E` to both inputs, then `σ.symm` to its value. -/
 @[simp] lemma twoCochainLinearEquiv_symm_apply (E : Equiv σ L₁ L₂)
     (ω : TwoCochain A₂ L₂) (x y : L₁) :
     E.twoCochainLinearEquiv.symm ω ![x, y] = σ.symm (ω ![E x, E y]) := by

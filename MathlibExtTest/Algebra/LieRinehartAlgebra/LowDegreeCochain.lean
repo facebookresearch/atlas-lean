@@ -58,9 +58,30 @@ example : d₀₁ ℚ (L := VectorField) (X 0 : P) ≠ (X 0 : P) • d₀₁ ℚ
 
 private def weightedDY : OneCochain P VectorField := (X 0 : P) • coordForm 1
 
-example : d₁₂ ℚ weightedDY ![dx, dy] = 1 := by
+private lemma dWeightedDY : d₁₂ ℚ weightedDY ![dx, dy] = 1 := by
   rw [d₁₂_apply, commute_dx_dy]
   simp [weightedDY, dx, dy]
+
+private abbrev polynomialComplex := lowDegreeShortComplex ℚ (A := P) (L := VectorField)
+
+example : (fun α : OneCochain P VectorField ↦ α dx)
+    (polynomialComplex.f (ULift.up (X 0 : P))) = 1 := by
+  rw [lowDegreeShortComplex_f]
+  simp [dx]
+
+example : (fun ω : TwoCochain P VectorField ↦ ω ![dx, dy])
+    (polynomialComplex.g weightedDY) = 1 := by
+  rw [lowDegreeShortComplex_g]
+  exact dWeightedDY
+
+example : wedge₁₁ (d₀₁ ℚ (X 0 : P)) (coordForm 1) ![dx, dy] = 1 := by
+  simp [dx, dy]
+
+example : (X 0 : P) • d₁₂ ℚ (coordForm 1) ≠ d₁₂ ℚ weightedDY := by
+  rw [weightedDY, d₁₂_smul]
+  intro h
+  have hv := DFunLike.congr_fun h ![dx, dy]
+  simp [dx, dy] at hv
 
 example : d₁₂ ℚ (d₀₁ ℚ (X 0 * X 1 : P)) ![dx, dy] = 0 := by
   rw [d₁₂_apply, commute_dx_dy]
@@ -154,6 +175,10 @@ private lemma swapCoordinates_inverse_dx : swapCoordinates.inverse dx = dy := by
 private lemma swapCoordinates_inverse_dy : swapCoordinates.inverse dy = dx := by
   rw [← swapCoordinates_dx, LieRinehartAlgebra.Equiv.inverse_apply_apply]
 
+example : swapCoordinates.toHom dx (X 1) = 1 := by
+  rw [LieRinehartAlgebra.Equiv.toHom_apply, swapCoordinates_dx]
+  simp [dy]
+
 example : swapCoordinates.oneCochainLinearEquiv weightedDY dx = X 1 := by
   rw [LieRinehartAlgebra.Equiv.oneCochainLinearEquiv_apply, swapCoordinates_inverse_dx]
   simp [weightedDY, dy]
@@ -210,3 +235,84 @@ example : (∀ a b : ZMod 2, a * b = -(b * a)) ∧
   · rintro ⟨ω, hw⟩
     have h := hw 1 1
     simp at h
+
+section RankOne
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+@[simp] private lemma commutativeBracket {C : Type*} [CommRing C] (x y : C) : ⁅x, y⁆ = 0 := by
+  rw [LieRing.of_associative_ring_bracket, mul_comm x y, sub_self]
+
+local instance : LieRinehartRing ℚ ℚ where
+  lie_smul_eq_mul' := by intros; simp
+  leibniz_mul_right' := by intros; simp
+  leibniz_smul_right' := by intros; simp
+
+local instance : LieRinehartAlgebra ℚ ℚ ℚ where
+
+private abbrev rankOneForm : OneCochain ℚ ℚ := LinearMap.id
+
+private lemma rankOneForm_closed : d₁₂ ℚ rankOneForm = 0 := by
+  apply twoCochain_ext
+  intro x y
+  simp
+
+private lemma rankOneForm_not_exact (coefficient : ℚ) :
+    d₀₁ ℚ (L := ℚ) coefficient ≠ rankOneForm := by
+  intro heq
+  have h := DFunLike.congr_fun heq (1 : ℚ)
+  simp at h
+
+private lemma rankOneH1_ne_zero :
+    ¬ CategoryTheory.Limits.IsZero (lowDegreeH1 ℚ (A := ℚ) (L := ℚ)) := by
+  intro h
+  obtain ⟨value, hvalue⟩ := (isZero_lowDegreeH1_iff ℚ).1 h rankOneForm rankOneForm_closed
+  exact rankOneForm_not_exact value hvalue
+
+example : ¬ (lowDegreeShortComplex ℚ (A := ℚ) (L := ℚ)).Exact :=
+  fun hexact ↦ rankOneH1_ne_zero ((lowDegreeShortComplex_exact_iff_isZero_H1 ℚ).1 hexact)
+
+-- The same rank-one example with a Lie carrier in a larger universe.
+private abbrev LiftedLine := ULift.{1} ℚ
+
+local instance : LieAlgebra ℚ LiftedLine where
+  toModule := inferInstance
+  lie_smul := by intros; simp
+
+local instance : LieRingModule LiftedLine ℚ where
+  bracket _ _ := 0
+  add_lie := by simp
+  lie_add := by simp
+  leibniz_lie := by simp
+
+@[simp] private lemma liftedAnchor_zero (x : LiftedLine) (a : ℚ) : ⁅x, a⁆ = 0 := rfl
+
+local instance : LieRinehartRing ℚ LiftedLine where
+  lie_smul_eq_mul' := by intros; simp
+  leibniz_mul_right' := by intros; simp
+  leibniz_smul_right' := by intros; simp
+
+local instance : LieRinehartAlgebra ℚ ℚ LiftedLine where
+  smul_lie := by intros; simp
+  lie_smul := by intros; simp
+
+private def liftLine : LieRinehartAlgebra.Equiv (AlgEquiv.refl : ℚ ≃ₐ[ℚ] ℚ) ℚ LiftedLine where
+  toLieEquiv :=
+    { (ULift.moduleEquiv (R := ℚ) (M := ℚ)).symm with
+      map_lie' := by
+        intros
+        simp
+        rfl }
+  map_coeff_smul' a x := (ULift.moduleEquiv (R := ℚ) (M := ℚ)).symm.map_smul a x
+  map_anchor' := by intros; simp
+
+example : liftLine.oneCochainLinearEquiv rankOneForm (ULift.up 1) = 1 := by
+  change liftLine.oneCochainLinearEquiv rankOneForm (liftLine (1 : ℚ)) = 1
+  simp [rankOneForm]
+
+example : ¬ (lowDegreeShortComplex ℚ (A := ℚ) (L := LiftedLine)).Exact := by
+  intro hexact
+  have htarget := (lowDegreeShortComplex_exact_iff_isZero_H1 ℚ).1 hexact
+  exact rankOneH1_ne_zero (liftLine.isZero_h1_iff.mpr htarget)
+
+end RankOne

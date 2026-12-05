@@ -53,6 +53,7 @@ lemma twoCochain_ext {ω η : TwoCochain A L} (h : ∀ x y, ω ![x, y] = η ![x,
     fin_cases i <;> rfl
   simpa only [ht] using h (tuple 0) (tuple 1)
 
+/-- An alternating two-cochain vanishes on two copies of the same Lie algebra element. -/
 @[simp] lemma twoCochain_apply_diag (ω : TwoCochain A L) (x : L) : ω ![x, x] = 0 :=
   ω.map_eq_zero_of_eq _ (i := 0) (j := 1) rfl (by decide)
 
@@ -123,15 +124,18 @@ def wedge₁₁ : OneCochain A L →ₗ[A] OneCochain A L →ₗ[A] TwoCochain A
     simp only [LinearMap.smul_apply, smul_eq_mul]
     ring
 
+/-- The wedge evaluated on `(x, y)` is `α(x) β(y) − α(y) β(x)`. -/
 @[simp] lemma wedge₁₁_apply (α β : OneCochain A L) (x y : L) :
     wedge₁₁ α β ![x, y] = α x * β y - α y * β x := by rfl
 
+/-- Exchanging the two one-cochains negates their wedge. -/
 lemma wedge₁₁_skew (α β : OneCochain A L) : wedge₁₁ α β = -wedge₁₁ β α := by
   apply twoCochain_ext
   intro x y
   change α x * β y - α y * β x = -(β x * α y - β y * α x)
   ring
 
+/-- A one-cochain wedged with itself is zero, also in characteristic two. -/
 @[simp] lemma wedge₁₁_self (α : OneCochain A L) : wedge₁₁ α α = 0 := by
   apply twoCochain_ext
   intro x y
@@ -152,8 +156,10 @@ def d₀₁ : A →ₗ[R] OneCochain A L where
   map_add' f g := LinearMap.ext fun x ↦ lie_add x f g
   map_smul' r f := LinearMap.ext fun x ↦ lie_smul r x f
 
+/-- The degree-zero coboundary of `f` evaluated at `x` is the anchor action `⁅x, f⁆`. -/
 @[simp] lemma d₀₁_apply (f : A) (x : L) : d₀₁ R f x = ⁅x, f⁆ := by rfl
 
+/-- The degree-zero coboundary obeys the product rule on the coefficient algebra. -/
 lemma d₀₁_mul (f g : A) :
     d₀₁ R (f * g) = f • d₀₁ R (L := L) g + g • d₀₁ R f := by
   apply LinearMap.ext
@@ -165,9 +171,11 @@ lemma d₀₁_mul (f g : A) :
 def d₀₁Derivation : Derivation R A (OneCochain A L) :=
   Derivation.mk' (d₀₁ R) (d₀₁_mul R)
 
+/-- The degree-zero derivation has the same values as the degree-zero coboundary. -/
 @[simp] lemma d₀₁Derivation_apply (f : A) :
     d₀₁Derivation R (L := L) f = d₀₁ R f := by rfl
 
+/-- The degree-zero coboundary of the coefficient-algebra unit is zero. -/
 @[simp] lemma d₀₁_one : d₀₁ R (A := A) (L := L) 1 = 0 :=
   (d₀₁Derivation R).map_one_eq_zero
 
@@ -210,6 +218,8 @@ def d₁₂ : OneCochain A L →ₗ[R] TwoCochain A L where
     change dValue (r • α) x y = r • dValue α x y
     simp only [dValue, LinearMap.smul_apply, lie_smul, smul_sub]
 
+/-- The degree-one coboundary evaluated on `(x, y)` is the difference of the anchor
+derivatives `⁅x, α y⁆ − ⁅y, α x⁆`, minus `α` evaluated on the Lie bracket `⁅x, y⁆`. -/
 @[simp] lemma d₁₂_apply (α : OneCochain A L) (x y : L) :
     d₁₂ R α ![x, y] = ⁅x, α y⁆ - ⁅y, α x⁆ - α ⁅x, y⁆ := by rfl
 
@@ -240,9 +250,11 @@ common carrier universe of the forms. -/
     ((d₀₁ R (A := A) (L := L)).comp (ULift.moduleEquiv (R := R) (M := A)).toLinearMap)
     (d₁₂ R) (by rw [← LinearMap.comp_assoc, d₁₂_comp_d₀₁, LinearMap.zero_comp])
 
+/-- On a lifted coefficient `ULift.up f`, the first arrow gives the coboundary of `f`. -/
 @[simp] lemma lowDegreeShortComplex_f (f : A) :
     (lowDegreeShortComplex R (A := A) (L := L)).f (ULift.up f) = d₀₁ R f := rfl
 
+/-- On a one-cochain `α`, the second arrow gives its alternating two-cochain coboundary. -/
 @[simp] lemma lowDegreeShortComplex_g (α : OneCochain A L) :
     (lowDegreeShortComplex R (A := A) (L := L)).g α = d₁₂ R α := rfl
 
