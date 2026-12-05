@@ -6,7 +6,8 @@ The definition abstracts the proof of Ramsey's theorem: choose $a_0$ arbitrarily
 
 ## Depends on
 
-- [Search problems: FNP, FP and TFNP](../../total-search-problems/search-problems-fnp-fp-and-tfnp.md)
+- [The class TFNP](../../total-search-problems/tfnp.md)
+- [Search reductions](../../total-search-problems/search-red.md)
 - [Finite Ramsey theorem for pairs](../../../../Combinatorics/ramsey-theory/structural-ramsey/ramsey-two-uniform.md)
 
 ## Sources

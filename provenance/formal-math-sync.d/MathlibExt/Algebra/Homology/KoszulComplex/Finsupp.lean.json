@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Algebra/Homology/KoszulComplex/Finsupp.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9453dc313f2c00c0007b0689fe7e608e94823fa49b97fabe211e8a09275570cd", "rationale": "Atlas copyright header and standalone mathematical documentation for the arbitrary-index Koszul complex, finite distinct-index regularity hypothesis, genuine quotient augmentation and projective resolution in independent universes. Use a theorem-local let binder for the auxiliary well-order instance.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "9d64459fa2a1c6601153fbe5f6486e2dfdbd000ffab7d484cdcafe4068432feb"}
+  ]
+}
