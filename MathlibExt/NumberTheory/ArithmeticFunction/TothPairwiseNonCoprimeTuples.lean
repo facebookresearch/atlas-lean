@@ -110,6 +110,14 @@ public noncomputable def coprimalityDensity {k : ℕ} (E : Finset (Fin k × Fin 
     (-1 : ℝ) ^ F.card /
       ((p : ℕ) : ℝ) ^ (univ.filter fun i : Fin k => ∃ e ∈ F, e.1 = i ∨ e.2 = i).card
 
+-- The defining Euler product, for use without unfolding `coprimalityDensity`.
+public theorem coprimalityDensity_eq_edge_subset_product {k : ℕ}
+    (E : Finset (Fin k × Fin k)) :
+    coprimalityDensity E =
+      ∏' p : Nat.Primes, ∑ F ∈ E.powerset,
+        (-1 : ℝ) ^ F.card /
+          ((p : ℕ) : ℝ) ^ (univ.filter fun i : Fin k => ∃ e ∈ F, e.1 = i ∨ e.2 = i).card := rfl
+
 /-- **The coprimality density of the empty graph is $1$.** For every natural number $k$, the
 coprimality density of the graph on $\{1, \dots, k\}$ with no edges equals $1$.
 
@@ -118,7 +126,8 @@ Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
 (2024), Article 24.8.5, Theorem 1, display (A_G_version). -/
 public theorem coprimalityDensity_empty (k : ℕ) :
     coprimalityDensity (∅ : Finset (Fin k × Fin k)) = 1 := by
-  simp [coprimalityDensity]
+  rw [coprimalityDensity_eq_edge_subset_product]
+  simp
 
 namespace CoprimePairs
 

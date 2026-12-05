@@ -10,4 +10,4 @@ by one step, pushes $\mathbb{P}_P$ forward to the product measure $\mu_P \otimes
 
 So under the input law the first step and the shifted sequence are independent, the first step has
 the step law $\mu_P$, and the shifted sequence has the input law again. This is the special case
-$\mu = \mu_P$ of the [head–tail decomposition of an i.i.d. sequence with marginal $\mu$](../../../Biology/epidemiology/stochastic-sir-epidemic-and-its-law-of-large-num/infinite-pi-map-head-tail.md).
+$\mu = \mu_P$ of the [head–tail decomposition of an i.i.d. sequence with marginal $\mu$](../../../Biology/epidemiology/stochastic-epidemic-models/stochastic-sir-epidemic-and-its-law-of-large-num/infinite-pi-map-head-tail.md).
