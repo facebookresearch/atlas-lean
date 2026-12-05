@@ -17,9 +17,22 @@ public import Mathlib.GroupTheory.Subgroup.Center
 public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.GroupTheory.IsPerfect
 
-/-! # Central group extensions
+/-!
+# Central and universal group extensions
 
-Centrality and universality predicates, with uniqueness of lifts from perfect groups.
+An extension `1 → N → E → G → 1` is central when the kernel of its
+projection is contained in `Z(E)`. Universality also requires that every
+central extension of the same base group receive a unique homomorphism
+from `E` commuting with the two projections. Target kernel and total-group
+universes are specified explicitly.
+
+For a perfect group `P`, two homomorphisms `f,g : P → E` with `q ∘ f = q ∘ g`
+are equal whenever `ker(q) ⊆ Z(E)`. The lifting uniqueness lemma does not
+require `q` to be surjective.
+## References
+
+J. S. Milne, *Group Theory*, version 4.01 (2025), Chapter 3.
+C. A. Weibel, *The K-book*, Chapter III.
 -/
 
 @[expose] public section
@@ -34,7 +47,11 @@ variable {N : Type u} {E : Type v} {G : Type w} [Group N] [Group E] [Group G]
 def IsCentral (S : GroupExtension N E G) : Prop :=
   S.rightHom.ker ≤ Subgroup.center E
 
-/-- Universality among central extensions with explicitly chosen kernel and total universes. -/
+/-- **Universal central extension in chosen target universes.** The extension `S` is central, and
+for every central extension `S'` of the same group `G`, with kernel in `Type u'` and total group
+in `Type v'`, there is a unique homomorphism `f : E → E'` satisfying
+`S'.rightHom.comp f = S.rightHom`.
+-/
 def IsUniversalFor (S : GroupExtension N E G) : Prop :=
   S.IsCentral ∧ ∀ {N' : Type u'} {E' : Type v'} [Group N'] [Group E'] (S' : GroupExtension N' E' G),
     S'.IsCentral → ∃! f : E →* E', S'.rightHom.comp f = S.rightHom
@@ -43,10 +60,6 @@ def IsUniversalFor (S : GroupExtension N E G) : Prop :=
 in the fixed universes `u` and `v` receives a unique homomorphism commuting with the projections. -/
 def IsUniversal (S : GroupExtension N E G) : Prop :=
   IsUniversalFor.{u, v, w, u, v} S
-
-/-- The original universality predicate is the fixed-universe specialization. -/
-theorem isUniversalFor_self_iff (S : GroupExtension N E G) :
-    IsUniversalFor.{u, v, w, u, v} S ↔ S.IsUniversal := Iff.rfl
 
 end GroupExtension
 

@@ -16,10 +16,24 @@ public import Mathlib.GroupTheory.GroupExtension.Defs
 public import Mathlib.GroupTheory.Subgroup.Center
 public import Mathlib.Algebra.Group.Subgroup.Ker
 
-/-! # Normalized central 2-cocycle extensions
+/-!
+# Central group extensions from normalized 2-cocycles
 
-Central extension constructed from a normalized multiplicative 2-cocycle
-with trivial action.
+Let `G` be a group and `A` an abelian group. A normalized multiplicative
+2-cocycle with trivial action satisfies `c(1,g)=c(g,1)=1` and
+`c(g,h)c(gh,k)=c(g,hk)c(h,k)`. On the carrier `G × A`, it defines
+`(g,a)(h,b)=(gh,ab c(g,h))` and
+`(g,a)⁻¹=(g⁻¹,a⁻¹ c(g⁻¹,g)⁻¹)`, with central kernel identified with `A`.
+
+For two such cocycles, compatible data `(f,ψ,q)` satisfy `q(1)=1` and
+`ψ(c(g,h))q(gh)=q(g)q(h)d(f(g),f(h))`. They induce the homomorphism
+`(g,a) ↦ (f(g),ψ(a)q(g))`. Identity and composition use these same cocycle
+data.
+
+## References
+
+J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+second edition, Chapter I (factor-set construction background).
 -/
 
 @[expose] public section
@@ -399,7 +413,9 @@ theorem CompatibleMap.inl_comp {c : NormalizedCocycle G A}
   intro a
   exact CompatibleMap.toHom_inl h a
 
-/-- The identity map of the specified compatible cocycle or bicharacter data. -/
+/-- **Identity compatible cocycle map.** Both group homomorphisms are identities and the
+correction is `q(g)=1`, giving the identity homomorphism on the cocycle extension.
+-/
 def CompatibleMap.id {G : Type u} {A : Type v} [Group G] [CommGroup A]
     (c : NormalizedCocycle G A) : CompatibleMap c c where
   f := MonoidHom.id G
@@ -421,7 +437,10 @@ theorem CompatibleMap.id_q (c : NormalizedCocycle G A) (x : G) :
     (CompatibleMap.id c).q x = 1 := by
   rfl
 
-/-- Composition of the specified compatible cocycle or bicharacter maps. -/
+/-- **Composition of compatible cocycle maps.** For `h₁=(f₁,g₁,q₁)` and `h₂=(f₂,g₂,q₂)`, the
+composite has base map `f₂ ∘ f₁`, coefficient map `g₂ ∘ g₁`, and correction
+`q(x)=g₂(q₁(x))q₂(f₁(x))`.
+-/
 def CompatibleMap.comp {G₁ : Type u} {A₁ : Type v} [Group G₁] [CommGroup A₁]
     {G₂ : Type w} {A₂ : Type t} [Group G₂] [CommGroup A₂]
     {G₃ : Type u3} {A₃ : Type v3} [Group G₃] [CommGroup A₃]
