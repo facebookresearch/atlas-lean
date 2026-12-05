@@ -616,6 +616,56 @@ class ParallelAuditTests(unittest.TestCase):
                     audit.worker_count(18)
 
 
+class InventoryTraversalTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for library in audit.ROOTS:
+            (self.root / library).mkdir()
+        self.library = self.root / audit.ROOTS[0]
+
+    def test_inventory_traversal_preserves_path_order_and_candidates(self):
+        (self.library / 'A').mkdir()
+        (self.library / 'marker.lean').mkdir()
+        for name in ('A-b.lean', 'A/b.lean', '.hidden.lean'):
+            (self.library / name).touch()
+        other = self.root / 'outside'
+        other.mkdir()
+        (other / 'ignored.lean').touch()
+        (self.library / 'linked').symlink_to(other, target_is_directory=True)
+        expected = [f'{self.library.name}.{name}' for name in ('.hidden', 'A.b', 'A-b', 'marker')]
+        self.assertEqual(audit.inventory(self.root), expected)
+
+    def test_inventory_traversal_rejects_scan_errors(self):
+        import errno
+
+        nested = self.library / 'Blocked'
+        nested.mkdir()
+        (nested / 'Hidden.lean').touch()
+        (self.library / 'Visible.lean').touch()
+        scandir = os.scandir
+        for denied in (self.library, nested):
+            with self.subTest(denied=denied.name):
+                def scan(path):
+                    if Path(path) == denied:
+                        raise PermissionError(errno.EACCES, 'Permission denied', str(denied))
+                    return scandir(path)
+
+                with mock.patch.object(os, 'scandir', side_effect=scan):
+                    with self.assertRaisesRegex(audit.AuditFailure, 'cannot enumerate audited sources') as caught:
+                        audit.inventory(self.root)
+                self.assertIsInstance(caught.exception.__cause__, PermissionError)
+                self.assertEqual(caught.exception.__cause__.filename, str(denied))
+
+    def test_inventory_traversal_preserves_empty_and_symlink_errors(self):
+        with self.assertRaisesRegex(audit.AuditFailure, 'inventory is empty'):
+            audit.inventory(self.root)
+        target = self.root / 'outside'
+        target.mkdir()
+        (self.library / 'linked.lean').symlink_to(target, target_is_directory=True)
+        with self.assertRaisesRegex(audit.AuditFailure, 'audited source is symlinked'):
+            audit.inventory(self.root)
+
+
 class CgroupTests(unittest.TestCase):
     gib = 2**30
 
