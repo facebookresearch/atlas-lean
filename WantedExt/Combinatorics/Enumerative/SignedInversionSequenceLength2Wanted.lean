@@ -16,12 +16,15 @@ public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2ClassC3
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2ClassC38
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2ClassC45
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2FactorialSuccessor
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2FirstBarCount
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2FirstBars
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2Harmonic
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2LastBars
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2MarkingWilf
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SuffixBars
 public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2TwoFactorial
+public import MathlibExt.Combinatorics.Enumerative.SignedInversionSequenceLength2SignedInvSeqWilfAndCountB0b0B000b1
 
 /-!
 # Signed inversion sequences avoiding sets of length-2 signed patterns
@@ -65,25 +68,6 @@ public theorem_wanted signedInvSeq_wilf_and_gf_b0b1_b00_01 :
     (1 - 3 * X + X ^ 2) * signedInvAvoidGF {⟨.lt, true, true⟩, ⟨.eq, true, false⟩,
         ⟨.lt, false, false⟩} = 1 - X
 
-/-- **Wilf-equivalence and count for {0̄0̄, 0̄0, 01̄} (Lemma 2).** Write a length-2 signed pattern
-as $\tau_1\tau_2$, where $00$, $01$ and $10$ record whether $|\tau_1|$ is equal to, smaller than
-or larger than $|\tau_2|$ and a bar marks a barred letter, and write $|\bar I_n(B)|$ for the
-number of signed inversion sequences of length $n$ avoiding every pattern of a set $B$ of such
-patterns. Let $B = \lbrace \bar 0\bar 0, \bar 0 0, 0\bar 1 \rbrace$ and
-$C = \lbrace \bar 0 0, \bar 0 1, 0\bar 1 \rbrace$. Then $B$ and $C$ are Wilf-equivalent, that is,
-$|\bar I_n(B)| = |\bar I_n(C)|$ for every $n \ge 0$, and for every $n \ge 0$,
-$$
-|\bar I_n(B)| = 1 + \sum_{j=0}^{n-1} (2j + 1)\, j!.
-$$
-
-Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
-Signed Patterns*, INTEGERS 26 (2026), Article A74, Lemma 2 (`integers-2026-A74-lem-2`). -/
-public theorem_wanted signedInvSeq_wilf_and_count_b0b0_b00_0b1 :
-    signedInvAvoidCount {⟨.eq, true, true⟩, ⟨.eq, true, false⟩, ⟨.lt, false, true⟩} =
-      signedInvAvoidCount {⟨.eq, true, false⟩, ⟨.lt, true, false⟩, ⟨.lt, false, true⟩} ∧
-    ∀ n, signedInvAvoidCount {⟨.eq, true, true⟩, ⟨.eq, true, false⟩, ⟨.lt, false, true⟩} n =
-        1 + ∑ j ∈ Finset.range n, (2 * j + 1) * j !
-
 /-- **Signed inversion sequences avoiding $\{\bar1\bar0, \bar0\bar1, 01\}$.** For a set $B$ of
 length-2 signed patterns (a bar marks a barred letter), let $|\bar I_n(B)|$ be the number of signed
 inversion sequences of length $n$ avoiding every pattern of $B$, and let
@@ -118,47 +102,6 @@ Signed Patterns*, INTEGERS 26 (2026), Article A74, Lemma 6 (`integers-2026-A74-l
 public theorem_wanted signedInvSeq_wilf_b1b0_b0b0_b01 :
     signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.eq, true, true⟩, ⟨.lt, true, false⟩} =
       signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.eq, true, false⟩, ⟨.lt, true, false⟩}
-
-/-- **Mansour–Safadi Lemma 7.** Write $\bar{I}_n(B)$ for the set of signed inversion
-sequences of length $n$ that avoid every length-2 signed pattern in $B$, where a pattern is
-one of $00$, $01$, $10$ with a bar over each barred letter. Then for every $n \ge 0$,
-$|\bar{I}_n(\{\bar{1}0, \bar{0}\bar{1}, \bar{0}\bar{0}\})| =
-|\bar{I}_n(\{\bar{1}0, \bar{0}\bar{1}, \bar{0}0\})|$.
-
-Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
-Signed Patterns*, INTEGERS 26 (2026), Article A74, Lemma 7 (`integers-2026-A74-lem-7`). -/
-public theorem_wanted signedInvSeq_wilf_b10_b0b1_b0b0 :
-    signedInvAvoidCount {⟨.gt, true, false⟩, ⟨.lt, true, true⟩, ⟨.eq, true, true⟩} =
-      signedInvAvoidCount {⟨.gt, true, false⟩, ⟨.lt, true, true⟩, ⟨.eq, true, false⟩}
-
-/-- **Eight signed-pattern triples with (n + 1)! avoiders (Lemma 8).** Write a length-2 signed
-pattern as $\tau_1\tau_2$, where $00$, $01$ and $10$ record whether $|\tau_1|$ is equal to, smaller
-than or larger than $|\tau_2|$ and a bar marks a barred letter, and write $|\bar I_n(B)|$ for the
-number of signed inversion sequences of length $n$ avoiding every pattern of a set $B$ of such
-patterns. For every $n \ge 0$ and each of the eight sets
-$B = \lbrace \bar 1\bar 0, \bar 0\bar 1, \bar 0\bar 0 \rbrace$,
-$\lbrace \bar 1\bar 0, \bar 0\bar 1, \bar 0 0 \rbrace$,
-$\lbrace \bar 1\bar 0, \bar 0\bar 1, 0\bar 1 \rbrace$,
-$\lbrace \bar 1 0, \bar 0\bar 1, 0\bar 1 \rbrace$,
-$\lbrace \bar 1 0, \bar 0 0, \bar 0 1 \rbrace$,
-$\lbrace \bar 1\bar 0, \bar 0\bar 1, 0\bar 0 \rbrace$,
-$\lbrace \bar 1 0, \bar 0 0, 0\bar 1 \rbrace$ and
-$\lbrace \bar 1 0, 0\bar 0, 0\bar 1 \rbrace$, we have $|\bar I_n(B)| = (n+1)!$.
-
-The source prints an unbarred $I_n$ in parts (iii) and (iv); it is read as $\bar I_n$.
-
-Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
-Signed Patterns*, INTEGERS 26 (2026), Article A74, Lemma 8 (`integers-2026-A74-lem-8`). -/
-public theorem_wanted signedInvAvoidCount_eq_factorial_succ :
-    ∀ n,
-    signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.eq, true, true⟩} n = (n + 1)! ∧
-    signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.eq, true, false⟩} n = (n + 1)! ∧
-    signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.lt, false, true⟩} n = (n + 1)! ∧
-    signedInvAvoidCount {⟨.gt, true, false⟩, ⟨.lt, true, true⟩, ⟨.lt, false, true⟩} n = (n + 1)! ∧
-    signedInvAvoidCount {⟨.gt, true, false⟩, ⟨.eq, true, false⟩, ⟨.lt, true, false⟩} n = (n + 1)! ∧
-    signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.eq, false, true⟩} n = (n + 1)! ∧
-    signedInvAvoidCount {⟨.gt, true, false⟩, ⟨.eq, true, false⟩, ⟨.lt, false, true⟩} n = (n + 1)! ∧
-    signedInvAvoidCount {⟨.gt, true, false⟩, ⟨.eq, false, true⟩, ⟨.lt, false, true⟩} n = (n + 1)!
 
 /-- **Signed Wilf classes of sets of three to twelve patterns.** Let $\mathrm{sw}_k$ be the number
 of Wilf-equivalence classes among the sets of $k$ length-2 signed patterns. Then
@@ -641,20 +584,6 @@ public theorem_wanted signedInvSeq_wilf_b1b0_b0b0_b01_0b0 :
         ⟨.gt, false, true⟩} =
       signedInvAvoidCount {⟨.gt, true, true⟩, ⟨.eq, true, false⟩, ⟨.lt, true, false⟩,
           ⟨.gt, false, true⟩}
-
-/-- **Mansour–Safadi Theorem 6.** Write $\bar{I}_n(B)$ for the set of signed inversion
-sequences of length $n$ that avoid every length-2 signed pattern in $B$, where a pattern is
-one of $00$, $01$, $10$ with a bar over each barred letter. Then for every $n \ge 0$,
-$|\bar{I}_n(\{\bar{1}0, \bar{0}0, 0\bar{1}, 00\})| =
-|\bar{I}_n(\{\bar{1}0, 0\bar{1}, 0\bar{0}, 00\})|$.
-
-Source: Toufik Mansour and Amir Safadi, *Signed Inversion Sequences Avoiding a Set of Length-2
-Signed Patterns*, INTEGERS 26 (2026), Article A74, Theorem 6 (`integers-2026-A74-thm-6`). -/
-public theorem_wanted signedInvSeq_wilf_b10_b00_0b1_00 :
-    signedInvAvoidCount {⟨.gt, true, false⟩, ⟨.eq, true, false⟩, ⟨.lt, false, true⟩,
-        ⟨.eq, false, false⟩} =
-      signedInvAvoidCount {⟨.gt, true, false⟩, ⟨.lt, false, true⟩, ⟨.eq, false, true⟩,
-          ⟨.eq, false, false⟩}
 
 /-- **Mansour–Safadi Theorem 7: four Wilf-equivalent four-pattern sets.** Length-2 signed
 patterns are written as in the paper, a bar marking a barred letter, and $B \sim C$ means that

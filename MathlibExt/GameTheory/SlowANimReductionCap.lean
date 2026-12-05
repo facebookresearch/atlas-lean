@@ -20,11 +20,14 @@ import MathlibExt.GameTheory.SlowANimReducedMin
 A play on a reduced truncation lifts to the original position. Conversely, a play that
 removes `h` tokens from one stack forces the truncation at `h` to satisfy the reducedness
 criterion. The terminal positions used to minimize different stack heights may differ.
+For $A \subseteq \{1, \dots, n\}$, reduction also preserves each finite legal sequence
+of moves on the labelled stacks, not just the existence of a play of a given length.
 
 ## References
 
 * Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
-  Slow A-Nim*, INTEGERS 26 (2026), G3, Definition 2 and Lemmas 2–3.
+  Slow A-Nim*, INTEGERS 26 (2026), Article G3, pp. 1–25, Definition 2 and Lemmas 1–3.
+  Lemma 1 (p. 8) compares stack usage with the minimum reachable terminal height.
 -/
 
 namespace MetaMathlibExt
@@ -152,5 +155,29 @@ public theorem slowANimReduction_eq_min (n : ℕ) (A : Finset ℕ) (hA : A ⊆ F
     exact le_of_not_gt fun hgt => hmax _ hgt ((Nat.sub_le ..).trans hM)
       (reduced_cap_of_play hA ht i)
   · exact hpi.trans hM
+
+/-- **Legal move sequences depend only on the reduction.** Let $A \subseteq \{1, \dots, n\}$ and
+let $p$ be a position of Slow$A$-Nim on $n$ stacks, with reduction $r(p)$. A finite sequence of
+moves, each given by its set of stacks, is legal from $r(p)$ if and only if it is legal from $p$.
+
+Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
+Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Lemma 1. -/
+public theorem slowANimLegalSeq_reduction_iff (n : ℕ) (A : Finset ℕ)
+    (hA : A ⊆ Finset.Icc 1 n) (p : Fin n → ℕ) (ss : List (Finset (Fin n))) :
+    SlowANimLegalSeq A (slowANimReduction A p) ss ↔ SlowANimLegalSeq A p ss := by
+  have hAz : 0 ∉ A := fun h => (by decide : ¬ 1 ≤ (0 : ℕ)) (Finset.mem_Icc.mp (hA h)).1
+  constructor
+  · intro h
+    obtain ⟨hsizes, hcount⟩ := (slowANimLegalSeq_iff_countP_le hAz _ _).mp h
+    exact (slowANimLegalSeq_iff_countP_le hAz _ _).mpr
+      ⟨hsizes, fun i => (hcount i).trans (slowANimReduction_le A p i)⟩
+  · intro h
+    refine (slowANimLegalSeq_iff_countP_le hAz _ _).mpr
+      ⟨((slowANimLegalSeq_iff_countP_le hAz _ _).mp h).1, fun i => ?_⟩
+    obtain ⟨q, hq, hcount⟩ := h.exists_reachable
+    have hreserve := sub_slowANimReduction_le_of_reflTransGen hq i
+    have hle := slowANimReduction_le A p i
+    have hspent := hcount i
+    omega
 
 end MetaMathlibExt

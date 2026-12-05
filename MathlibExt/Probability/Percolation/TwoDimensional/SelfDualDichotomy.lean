@@ -75,9 +75,8 @@ theorem kdi_rotConfig_measurePreserving :
     MeasurePreserving kdi_rotConfig halfMeasure halfMeasure :=
   ⟨kdi_measurable_rotConfig, kdi_map_rotConfig⟩
 
-/-- Family version of `StatMech.Universality.half_crossingProb_of_selfDual_dichotomy`: if each
-`boxFam n` is exchanged with its complement by `R ∘ dualConfig` for a measure-preserving `R`,
-then every `boxFam n` has `halfMeasure`-probability `1/2`. -/
+/-- If each `boxFam n` is measurable and is exchanged with its complement by `R ∘ dualConfig` for
+a measure-preserving `R`, then every `boxFam n` has `halfMeasure`-probability `1/2`. -/
 theorem kdi_crossing_balance_family
     {boxFam : ℕ → Set (ConfigSpace (Sym2 (Site 2)))}
     {R : ConfigSpace (Sym2 (Site 2)) → ConfigSpace (Sym2 (Site 2))}
