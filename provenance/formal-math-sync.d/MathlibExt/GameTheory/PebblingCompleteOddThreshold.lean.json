@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/PebblingCompleteOddThreshold.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "be49500398787e536f1ba267d5deb9dedea426175c8568846a651179a2bdfc22", "rationale": "Move the odd K_n all-N threshold from WantedExt/Combinatorics/ImpartialPebblingGameWanted.lean with its name, statement, and docstring intact, and prove it by classifying the P-positions of (2:1)-pebbling on K_n for odd n by strong induction on the total number of pebbles."}
+  ]
+}
