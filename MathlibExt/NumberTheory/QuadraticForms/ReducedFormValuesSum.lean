@@ -19,8 +19,12 @@ import MathlibExt.NumberTheory.QuadraticForms.ReducedFormValuesNearMinimum
 /-!
 # The values of a reduced form below `x`, summed
 
-For `q(m, n) = a m² + b m n + c n²` with integers `|b| ≤ a ≤ c` and `d = 4ac - b²`,
+For `q(m, n) = a m² + b m n + c n²` with integers `|b| ≤ a ≤ c`, `a > 0` and `d = 4ac - b²`,
 `∑_{n ≥ 1} ∑_m (x - q(m, n))_+ ≤ π (x² - d/4)_+/(2√d)` for every `x ≥ 0`.
+
+With `N_q(t)` the number of `(m, n)`, `n ≥ 1`, with `q(m, n) ≤ t`, the left side is
+`∫_0^x N_q(t) dt`, and for `x ≥ √d/2` the right side is `∫_{√d/2}^x πt/√d dt`. These two
+identities are an interpretation; the theorem below does not state them.
 
 ## Proof
 
@@ -140,9 +144,7 @@ integers `|b| ≤ a ≤ c` (for instance a Gauss-reduced form) and `a > 0`, and 
 Then for every `x ≥ 0`
 $$\sum_{n \ge 1} \sum_{m \in \mathbb{Z}} \bigl(x - q(m, n)\bigr)_+ \le
   \frac{\pi}{2\sqrt d} \Bigl(x^2 - \frac d4\Bigr)_+,$$
-where `x_+ = max x 0`. Here `n ≥ 1` is written `k + 1` for `k : ℕ`. The left side is
-`∫_0^x N_q(t) dt` with `N_q(t)` the number of `(m, n)`, `n ≥ 1`, with `q(m, n) ≤ t`, and the right
-side is `∫_{√d/2}^x πt/√d dt` for `x ≥ √d/2`.
+where `x_+ = max x 0`. Here `n ≥ 1` is written `k + 1` for `k : ℕ`.
 
 Source: recomputed; Oesterlé states the inequality and refers to the announced article [Oe] for it:
 J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
