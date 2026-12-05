@@ -23,17 +23,17 @@ $$\mathrm{BF}_{\mathrm{av}} = \sum_{\gamma \ne \gamma_0} w_\gamma\, \mathrm{BF}_
 
 and the posterior on $\gamma$ gives marginal probabilities that each trait lies in $U$, $D$ or $I$.
 
-## Depends on
-
-Its statement uses only the notions recalled above.
-
-## Proof depends on
-
-Its proof consists of the steps listed under Expansion.
-
 ## Expansion
 
 The factors $p(Y_U)$ and $p(Y_I \mid Y_U, Y_D)$ are common to the alternative and the null and cancel in the ratio, leaving the conditional likelihood ratio. A threshold test on $\mathrm{BF}_\gamma$ is most powerful for $\gamma$ against $H_0$ by Neyman–Pearson. Two consequences: if only one trait is associated, conditioning on the others (not the univariate test) is most powerful; if all traits are associated but only one directly, the univariate test of that trait is most powerful. Averaging makes the evidence coherent: the posterior probability that any single trait is associated never exceeds the posterior probability that some trait is, a property that does not hold for $p$-values from separate univariate and multivariate tests.
+
+Statement prerequisites:
+
+Its statement uses only the notions recalled above.
+
+Proof prerequisites:
+
+Its proof consists of the steps listed under Expansion.
 
 ## Sources
 
