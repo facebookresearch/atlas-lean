@@ -20,6 +20,7 @@ public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import CSLibExt.Logics.Propositional.CNF.Basic
 public import CSLibExt.Logics.Propositional.CNF.Semantics
+public import WantedExt.Complexity.KeyTheorems.MaxThreeSATMAXSNPCompleteWanted
 
 @[expose] public section
 
@@ -73,12 +74,7 @@ def xorSysCNF (S : List XorConstraint) : Cslib.Logic.LegacyPL.CNF :=
 bitstring `a`, read `a` as the assignment giving variable `v` the value `a[v]`
 if `v < |a|` and false otherwise. The satisfied count is the number of clauses
 of `φ`, counted with multiplicity, that contain a literal `(v, b)` whose
-variable gets the value `b`.
-
-This is the counting convention of the MAX-3SAT objective
-`MetaMathlibExt.Complexity.KeyTheorems.MaxThreeSATMAXSNPComplete.max3SATVal`:
-on an instance whose clauses all pass that definition's side conditions, the
-two counts agree. -/
+variable gets the value `b`. -/
 def satisfiedCount (φ : Cslib.Logic.LegacyPL.CNF) (a : List Bool) : ℕ :=
   (φ.filter (fun C => C.any (fun l => a.getD l.1 false = l.2))).length
 
@@ -117,7 +113,11 @@ three literals over its constraint's triple; an assignment satisfies a
 constraint's equation iff it satisfies all four gadget clauses; a satisfying
 assignment satisfies all four while a violating one satisfies exactly three
 (falsifies exactly one); every length-`n` bitstring assignment satisfies
-`3 * |S|` plus its satisfied-equation clauses of `Φ`; and the optima satisfy
+`3 * |S|` plus its satisfied-equation clauses of `Φ`; on every MAX-3SAT instance
+`x` that decodes to a pair `(u, Φ)` with `|u| = n`, the MAX-3SAT objective
+`MetaMathlibExt.Complexity.KeyTheorems.MaxThreeSATMAXSNPComplete.max3SATVal x a`
+of every assignment `a` with `|a| ≤ |x|` equals `satisfiedCount Φ a`; and the
+optima satisfy
 `opt(Φ) = 3 * |S| + opt(S)`, i.e. the optimum fractions satisfy
 `opt(Φ) / 4m = 1 - (1 - opt(S) / m) / 4` with `m = |S|`.
 
@@ -147,6 +147,11 @@ public theorem_wanted three_xor_to_exact_three_cnf_gadget :
       (∀ a : List Bool, a.length = n →
         (satisfiedCount (xorSysCNF S) a : ℚ) =
           3 * (S.length : ℚ) + (xorSysSatCount S a : ℚ)) ∧
+      (∀ x u a : List Bool,
+        MetaMathlibExt.BitstringEncoding.bitDecode
+            (α := List Bool × Cslib.Logic.LegacyPL.CNF) x = some (u, xorSysCNF S) →
+          u.length = n → a.length ≤ x.length →
+          MaxThreeSATMAXSNPComplete.max3SATVal x a = (satisfiedCount (xorSysCNF S) a : ℚ)) ∧
       cnfOptVal (xorSysCNF S) n = 3 * (S.length : ℚ) + xorSysOpt S n ∧
       cnfOptVal (xorSysCNF S) n / (4 * (S.length : ℚ)) =
         1 - (1 - xorSysOpt S n / (S.length : ℚ)) / 4
