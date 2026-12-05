@@ -31,7 +31,7 @@ undirected graph is, so planarity is the shared MathlibExt predicate `SimpleGrap
 applied to `Cslib.Complexity.Karp.edgeGraph n A`, the simple graph joining `u` and `v` when
 either arc is present. The instance type, the base well-formedness (at least one vertex,
 distinct loop-free arcs in range) and the directed Hamiltonian circuit are those of
-`HamiltonianCycleDirectedWanted`, reused unchanged: a circuit is a list of all vertices in which
+`HamiltonianCycleDirectedDefs`, reused unchanged: a circuit is a list of all vertices in which
 consecutive vertices, including the last and the first, are joined by an arc in the forward
 direction. This module adds only planarity and the degree bounds.
 
@@ -53,7 +53,7 @@ doi:10.1016/0020-0190(79)90023-1.
 namespace MetaMathlibExt.Complexity.NPComplete.PlanarDegreeTwoDirectedHamiltonianCircuit
 
 /-- An instance: vertex count `n` (vertices `0, …, n - 1`) and arc list, as in
-`HamiltonianCycleDirectedWanted`. -/
+`HamiltonianCycleDirectedDefs`. -/
 abbrev PlanarDegreeTwoDirectedHamiltonianCircuitInstance :=
   HamiltonianCycleDirected.HamiltonianCycleDirectedInstance
 
@@ -71,7 +71,7 @@ def WellFormed (i : PlanarDegreeTwoDirectedHamiltonianCircuitInstance) : Prop :=
     ∀ v < i.1, (i.2.filter fun a => a.2 = v).length ≤ 2 ∧
       (i.2.filter fun a => a.1 = v).length ≤ 2
 
-/-- A directed Hamiltonian circuit, exactly as in `HamiltonianCycleDirectedWanted`. -/
+/-- A directed Hamiltonian circuit, exactly as in `HamiltonianCycleDirectedDefs`. -/
 def PlanarDegreeTwoDirectedHamiltonianCircuitFeasible
     (i : PlanarDegreeTwoDirectedHamiltonianCircuitInstance) : Prop :=
   HamiltonianCycleDirected.HamiltonianCycleDirectedFeasible i

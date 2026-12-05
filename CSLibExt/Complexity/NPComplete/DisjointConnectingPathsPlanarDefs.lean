@@ -28,7 +28,7 @@ NP-complete for planar graphs", citing Lynch (1974, 1975); Lynch's 1975 paper re
 proving (satisfiability) to the wire-routing "interconnection problem". The paths are a
 polynomial certificate and planarity is decidable in polynomial time, so the problem is in NP.
 
-This is DISJOINT CONNECTING PATHS (`DisjointConnectingPathsWanted`) restricted to planar graphs.
+This is DISJOINT CONNECTING PATHS (`DisjointConnectingPathsDefs`) restricted to planar graphs.
 The instance, the graph, the parent well-formedness (`DisjointConnectingPaths.WellFormed`: a
 simple edge list on the vertices `0, ..., n - 1`, every `sᵢ` and `tᵢ` a vertex, and the `2k`
 vertices `s₁, t₁, ..., sₖ, tₖ` pairwise distinct) and the question

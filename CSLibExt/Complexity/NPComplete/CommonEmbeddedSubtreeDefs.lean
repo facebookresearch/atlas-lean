@@ -24,7 +24,7 @@ is an injective function from the nodes of `T'` to the nodes of `T` that preserv
 ancestorship. Since fathership need not be preserved, `T'` need not be an ordinary subtree.
 
 Trees are unordered and given as in
-`WantedExt.Complexity.NPComplete.UnorderedTreeEditDistanceWanted`: a list of
+`CSLibExt.Complexity.NPComplete.UnorderedTreeEditDistanceDefs`: a list of
 `(parent code, label)` pairs, code `0` for the root and `k + 1` for parent `k`. Preserving
 ancestorship means that `x` is a proper ancestor of `y` in `T'` exactly when `f x` is a proper
 ancestor of `f y` in `T`, as in the tree-inclusion embeddings of Kilpeläinen and Mannila.

@@ -23,7 +23,7 @@ For a fixed constant `d ≥ 2`: INSTANCE: a graph `G = (V, E)` and a positive in
 `G' = (V, E')` is connected and has no vertex with degree exceeding `d`?
 
 This is the restriction of DEGREE-BOUNDED CONNECTED SUBGRAPH ([GT26],
-`DegreeBoundedConnectedSubgraphWanted`) to instances whose degree bound is `d`, for a constant
+`DegreeBoundedConnectedSubgraphDefs`) to instances whose degree bound is `d`, for a constant
 `d` that is not part of the input. The instance type,
 `DegreeBoundedConnectedSubgraph.WellFormed` and
 `DegreeBoundedConnectedSubgraph.DegreeBoundedConnectedSubgraphFeasible` are the parent's,

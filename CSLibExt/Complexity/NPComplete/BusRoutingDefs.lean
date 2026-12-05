@@ -27,7 +27,7 @@ QUESTION: is there a path `P` in `G` from `s` to `t` such that, if `P*` is the t
 closure of the arcs in `P`, `∑_{a ∈ P*} w(a) ≥ B`?
 
 The column's next problem, ROUTING WITH "MUST PAIRS"
-(`WantedExt.Complexity.NPComplete.RoutingWithMustPairsWanted`), has the same acyclic digraph,
+(`CSLibExt.Complexity.NPComplete.RoutingWithMustPairsDefs`), has the same acyclic digraph,
 `s`, `t`, and a list of pairs from `A*`; its encoding is reused. The instance is the vertex
 count `n` (vertices `0, ..., n - 1`), the arc list `A`, `s`, `t`, the weights as a list of
 entries `((u, v), w(u, v))`, and `B`. `WellFormed` asks `RoutingWithMustPairs.WellFormed` of

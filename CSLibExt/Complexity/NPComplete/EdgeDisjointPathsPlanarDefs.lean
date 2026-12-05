@@ -24,8 +24,8 @@ INSTANCE: a planar graph `G = (V, E)` and terminal pairs `(s₁, t₁), ..., (s�
 QUESTION: does `G` contain `k` pairwise edge-disjoint paths, the `i`-th connecting `sᵢ` and `tᵢ`?
 
 This is the edge-disjoint variant of DISJOINT CONNECTING PATHS ([ND40],
-`DisjointConnectingPathsWanted`), restricted to planar graphs. The instance type and the graph
-are those of `DisjointConnectingPathsWanted`
+`DisjointConnectingPathsDefs`), restricted to planar graphs. The instance type and the graph
+are those of `DisjointConnectingPathsDefs`
 (`DisjointConnectingPaths.DisjointConnectingPathsInstance`: vertex count `n`, edge list, list of
 pairs; `DisjointConnectingPaths.Graph`: the simple graph `Cslib.Complexity.Karp.edgeGraph` on
 `Fin n`). Unlike [ND40], whose pairs are disjoint, terminal

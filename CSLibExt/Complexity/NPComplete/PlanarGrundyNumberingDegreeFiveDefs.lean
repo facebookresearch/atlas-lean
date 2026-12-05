@@ -25,16 +25,16 @@ QUESTION: does `G` have a Grundy numbering, i.e., a function `f : V → ℤ₀�
 `v ∈ V`, `f(v)` is the least nonnegative integer not contained in the set
 `{f(u) : u ∈ V, (v, u) ∈ A}`?
 
-This is the restriction of GRAPH GRUNDY NUMBERING ([GT56], `GraphGrundyNumberingWanted`) printed
+This is the restriction of GRAPH GRUNDY NUMBERING ([GT56], `GraphGrundyNumberingDefs`) printed
 in Garey and Johnson's comment, with the attribution to Fraenkel and Yesha. Fraenkel (1981)
 later proved the problem NP-complete for the smaller class of planar digraphs with total degree
-at most `3` and in- and out-degree at most `2` (`PlanarGrundyNumberingDegreeBoundedWanted`);
+at most `3` and in- and out-degree at most `2` (`PlanarGrundyNumberingDegreeBoundedDefs`);
 those instances belong to this class, so hardness also follows from that published proof by a
 reduction that keeps such instances and sends every other input to a fixed no-instance.
 
 The instance type, the digraph and the question are the parent's; `WellFormed` is the parent's
 plus the restriction, stated with the planarity predicate and the degree functions of
-`PlanarGrundyNumberingDegreeBoundedWanted`: MathlibExt's `SimpleGraph.IsPlanar` of the
+`PlanarGrundyNumberingDegreeBoundedDefs`: MathlibExt's `SimpleGraph.IsPlanar` of the
 underlying undirected graph `SimpleGraph.fromRel (GraphGrundyNumbering.Graph i).Adj`, and
 `PlanarGrundyNumberingDegreeBounded.inDegree`/`outDegree` (the numbers of arcs into and out of
 `v`).

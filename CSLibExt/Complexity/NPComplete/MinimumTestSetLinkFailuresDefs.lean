@@ -30,7 +30,7 @@ failed tests determines the failure: every link fails some test (distinguishing 
 failure), and for every two distinct links some test fails for exactly one of them.
 
 The instance, its well-formedness and the digraph are those of [MS18] FAULT DETECTION IN
-DIRECTED GRAPHS (`WantedExt.Complexity.NPComplete.FaultDetectionDirectedGraphsWanted`): vertex
+DIRECTED GRAPHS (`CSLibExt.Complexity.NPComplete.FaultDetectionDirectedGraphsDefs`): vertex
 count `n`, a list of distinct arcs between vertices below `n`, the digraph acyclic, and `K`
 positive. Unlike [MS18], a test may join any two distinct vertices and the objects that fail are
 the arcs. The link `(a, b)` lies on a directed path from `u` to `v` exactly when `u` reaches `a`

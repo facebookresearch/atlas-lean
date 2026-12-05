@@ -26,7 +26,7 @@ INSTANCE: a graph `G = (V, E)` with no vertex of degree exceeding 3, and a posit
 `K ≤ |E|`. QUESTION: is there a subset `E' ⊆ E` with `|E'| ≥ K` such that the subgraph
 `G' = (V, E')` is connected and is an edge graph (line graph) of some graph?
 
-This is the variant of EDGE-SUBGRAPH (`WantedExt.Complexity.NPComplete.EdgeSubgraphWanted`,
+This is the variant of EDGE-SUBGRAPH (`CSLibExt.Complexity.NPComplete.EdgeSubgraphDefs`,
 Garey and Johnson [GT28]) recorded in the [GT28] comment: "If we require that the subgraph be
 connected, the degree bound for NP-completeness can be reduced to 3." Yannakakis (1978),
 Theorem 12, proves EDGE-SUBGRAPH NP-complete on graphs of maximum degree 4, and his Remark (2)

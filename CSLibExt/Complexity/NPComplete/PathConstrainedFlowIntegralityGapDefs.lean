@@ -27,7 +27,7 @@ largest net flow into `t` of a rational flow at most the largest net flow into `
 flow?
 
 This is Garey and Johnson's integrality question for PATH CONSTRAINED NETWORK FLOW ([ND34],
-`PathConstrainedNetworkFlowWanted`). The instance is the parent's without the requirement `R`,
+`PathConstrainedNetworkFlowDefs`). The instance is the parent's without the requirement `R`,
 which the question does not use; `toParent` restores it as `R = 1` so that
 `PathConstrainedNetworkFlow.WellFormed` applies (a directed graph on `0, ..., n - 1` with positive
 capacities, distinct vertices `s` and `t`, every member of `P` a directed path in `G`). Flows are

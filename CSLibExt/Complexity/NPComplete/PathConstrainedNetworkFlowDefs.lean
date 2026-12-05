@@ -33,7 +33,7 @@ is a list of vertices, a directed path in `G` in the sense of
 to the next); its arcs are its consecutive vertex pairs. The paths need not start at `s` or end at
 `t`. `g` is indexed by position in `P`, and `pathFlow i g u v` is the induced flow on `(u, v)`.
 Conditions (1) and (2) are MathlibExt's `IsFeasibleFlow` for the capacity `capacity i u v` (`0`
-off the arcs), as in `DirectedTwoCommodityIntegralFlowWanted`. Numbers use the binary encoding.
+off the arcs), as in `DirectedTwoCommodityIntegralFlowDefs`. Numbers use the binary encoding.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

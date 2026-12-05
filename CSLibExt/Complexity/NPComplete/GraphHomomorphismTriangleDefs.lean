@@ -24,7 +24,7 @@ non-adjacent vertices `u, v` by a single vertex `w` adjacent to exactly those ve
 previously adjacent to at least one of `u` and `v`?
 
 This is [GT52] GRAPH HOMOMORPHISM
-(`WantedExt.Complexity.NPComplete.GraphHomomorphismIdentificationWanted`) with `H` fixed to be
+(`CSLibExt.Complexity.NPComplete.GraphHomomorphismIdentificationDefs`) with `H` fixed to be
 the triangle, as in Garey and Johnson's comment. The instance is `G` alone (vertex count and
 edge list); `withTriangle` pairs it with the triangle on `Fin 3` given by the edge list
 `[(0, 1), (0, 2), (1, 2)]`, and well-formedness and the question are those of the parent for

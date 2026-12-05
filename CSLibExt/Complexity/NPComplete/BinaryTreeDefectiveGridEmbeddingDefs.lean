@@ -39,7 +39,7 @@ degree 1 or 3)", citing Varman and Fussell (1982), whose paper was not available
 records the result and its attribution. Membership in NP: the embedding (a grid point per vertex
 and a simple grid path per edge, each of at most `h · w` points) is a certificate.
 
-The tree is an instance of `UnitLengthTreeGridEmbeddingWanted` (vertex count `m`, vertices
+The tree is an instance of `UnitLengthTreeGridEmbeddingDefs` (vertex count `m`, vertices
 `Fin m`, a simple edge list whose graph `UnitLengthTreeGridEmbedding.Graph` is a Mathlib
 `SimpleGraph.IsTree`, `UnitLengthTreeGridEmbedding.WellFormed`), and every vertex has exactly `1`
 or `3` neighbors. The grid is finite and given explicitly: a list of `h ≥ 1` rows of equal length
@@ -107,7 +107,7 @@ def UsableStep (i : BinaryTreeDefectiveGridEmbeddingInstance)
     ¬ FaultyPoint i p ∧ ¬ FaultyPoint i q ∧ ¬ FaultySegment i p q
 
 /-- Well-formedness of an instance: the tree is a well-formed instance of
-`UnitLengthTreeGridEmbeddingWanted` (a simple edge list whose graph is a tree) in which every
+`UnitLengthTreeGridEmbeddingDefs` (a simple edge list whose graph is a tree) in which every
 vertex has exactly `1` or `3` neighbors; the grid has `h ≥ 1` rows, all of the same length
 `w ≥ 1`; and the faulty segments are distinct, each a pair `(p, q)` of grid points with `q` the
 right or lower neighbor of `p`. -/

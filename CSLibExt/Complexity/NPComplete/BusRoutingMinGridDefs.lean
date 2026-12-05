@@ -33,7 +33,7 @@ a certificate, as for BUS ROUTING.
 
 The instance, its well-formedness (`BusRouting.WellFormed`: an acyclic digraph, one weight for
 each arc of `A*`, `0 < B`), paths (`DirectedTwoDisjointConnectingPaths.IsDirectedPath`) and the
-weight `BusRouting.closureWeight` of `P*` are those of `BusRoutingWanted`. The grid has `h ≥ 1`
+weight `BusRouting.closureWeight` of `P*` are those of `BusRoutingDefs`. The grid has `h ≥ 1`
 rows and `w ≥ 1` columns; the vertex in row `r` and column `c` (row `0` north, column `0` west)
 is `r * w + c`, so `n = h * w`, `s = 0` and `t = h * w - 1`. The arcs are exactly the eastward
 arcs `r * w + c → r * w + c + 1` (`c + 1 < w`) and the southward arcs

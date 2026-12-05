@@ -27,7 +27,7 @@ This is MAXIMUM LENGTH-BOUNDED DISJOINT PATHS ([ND41],
 and directed paths. The vertices are `0, ..., n - 1` and the arcs are a list of ordered pairs
 without repetitions or self-loops; `s` and `t` are distinct, as in Itai, Perl, and Shiloach
 ("a graph G with two distinct vertices s and t"). A directed path from `s` to `t` is
-`IsDirectedPath` from `WantedExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsWanted`:
+`IsDirectedPath` from `CSLibExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsDefs`:
 a list of pairwise distinct vertices that starts at `s`, ends at `t`, and has an arc from each
 vertex to the next. Its number of arcs is one less than the length of the list. Mutually
 vertex-disjoint paths from `s` to `t` share no vertex other than `s` and `t`. The family is

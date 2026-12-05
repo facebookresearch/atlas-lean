@@ -24,7 +24,7 @@ INSTANCE: a graph `G = (V, E)` with no vertex of degree exceeding 4, and a posit
 `G' = (V, E')` is an edge graph (line graph)?
 
 This is the restriction of EDGE-SUBGRAPH
-(`WantedExt.Complexity.NPComplete.EdgeSubgraphWanted`, Garey and Johnson [GT28]) recorded in the
+(`CSLibExt.Complexity.NPComplete.EdgeSubgraphDefs`, Garey and Johnson [GT28]) recorded in the
 [GT28] comment. Yannakakis (1978), Theorem 12: "The edge-deletion 'line invertible' graph problem
 on graphs with maximum degree 4 is NP-complete"; he remarks that the bound 4 is best possible
 (maximum degree 3 is polynomial). The instance, the graph, `EdgeSubgraph.WellFormed` (a simple

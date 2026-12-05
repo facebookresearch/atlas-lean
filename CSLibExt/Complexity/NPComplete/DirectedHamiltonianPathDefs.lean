@@ -32,7 +32,7 @@ Hamiltonian circuit problems NP-complete. Neither endpoint is specified: the var
 endpoints given is the proved HAMPATH of `CSLibExt.Computability.Complexity.Karp.HamPath`.
 
 The instance and its well-formedness are those of DIRECTED HAMILTONIAN CIRCUIT ([GT38],
-`HamiltonianCycleDirectedWanted`), reused unchanged: a vertex count `n` with an arc list on the
+`HamiltonianCycleDirectedDefs`), reused unchanged: a vertex count `n` with an arc list on the
 vertices `0, ..., n - 1` (`HamiltonianCycleDirected.WellFormed`: `0 < n`, no duplicate arcs, no
 loops, endpoints in range). The question reuses the Hamiltonian path predicate of the proved
 HAMPATH, `Cslib.Complexity.Karp.IsHamPath n A s t p` (the list `p` contains each vertex below

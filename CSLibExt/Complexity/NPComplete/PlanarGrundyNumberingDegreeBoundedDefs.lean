@@ -26,7 +26,7 @@ QUESTION: does `G` have a Grundy numbering, i.e., a function `f : V → ℤ₀�
 `v ∈ V`, `f(v)` is the least nonnegative integer not contained in the set
 `{f(u) : u ∈ V, (v, u) ∈ A}`?
 
-This is the restriction of GRAPH GRUNDY NUMBERING ([GT56], `GraphGrundyNumberingWanted`) to
+This is the restriction of GRAPH GRUNDY NUMBERING ([GT56], `GraphGrundyNumberingDefs`) to
 Fraenkel's class: planar digraphs with `d ≤ 3`, `d_out ≤ 2`, `d_in ≤ 2`. The instance type,
 digraph and question are the parent's; `WellFormed` is the parent's plus the restriction.
 Planarity is MathlibExt's `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing,

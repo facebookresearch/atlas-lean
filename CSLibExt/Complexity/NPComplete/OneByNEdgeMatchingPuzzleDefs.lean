@@ -23,7 +23,7 @@ tiles be assembled into the `1 × n` rectangular grid so that any two adjacent p
 same color on the shared edge? Tiles may be rotated but not reflected (Bosboom et al.,
 Definition 3; without rotations the `1 × n` problem is polynomial).
 
-This is `EdgeMatchingPuzzleWanted` (Demaine and Demaine's edge-matching puzzle on an `h × w`
+This is `EdgeMatchingPuzzleDefs` (Demaine and Demaine's edge-matching puzzle on an `h × w`
 rectangle) with `h = 1` and `w = n`: its tiles `(top, right, bottom, left)`, quarter-turn
 rotations, bijective placement and matching condition are reused, and as in Definition 3 only
 shared edges are constrained (the outer boundary is free).

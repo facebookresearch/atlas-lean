@@ -28,7 +28,7 @@ there a directed path from `s` to `t` in `G` that contains at most one vertex fr
 in `C`?
 
 This is the restriction of PATH WITH FORBIDDEN PAIRS ([GT54],
-`PathWithForbiddenPairsWanted`) named in the entry's comment: the vertex-pair problem with all
+`PathWithForbiddenPairsDefs`) named in the entry's comment: the vertex-pair problem with all
 three restrictions together (Garey and Johnson state disjointness as holding in addition to
 acyclicity and the degree bound, "Both problems remain NP-complete even if ..."). The instance
 type, `PathWithForbiddenPairs.WellFormed` and

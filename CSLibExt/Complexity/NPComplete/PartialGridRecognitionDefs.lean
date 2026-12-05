@@ -27,11 +27,11 @@ ISGCI: "A graph is a partial grid iff it is an arbitrary subgraph (not necessari
 grid." De Sá, da Fonseca, Machado and de Figueiredo (2011), abstract: "Deciding whether a graph
 can be embedded in a grid using only unit-length edges is NP-complete, even when restricted to
 binary trees." The tree case goes back to Bhatt and Cosmadakis (1987); the restriction to trees
-is `UnitLengthTreeGridEmbeddingWanted`. Membership in NP: an embedding of an `n`-vertex
+is `UnitLengthTreeGridEmbeddingDefs`. Membership in NP: an embedding of an `n`-vertex
 graph can be translated so that every connected component lies in an `n × n` box and the
 components in disjoint boxes, so it is a polynomial-size certificate.
 
-This is `UnitLengthTreeGridEmbeddingWanted` without the restriction to trees: the same instance
+This is `UnitLengthTreeGridEmbeddingDefs` without the restriction to trees: the same instance
 type and graph (`Cslib.Complexity.Karp.edgeGraph`), the simple-edge-list part of its
 well-formedness, and its question `UnitLengthTreeGridEmbeddingFeasible`, reused unchanged:
 Mathlib's `SimpleGraph.IsContained` (an injective placement of the vertices on grid points

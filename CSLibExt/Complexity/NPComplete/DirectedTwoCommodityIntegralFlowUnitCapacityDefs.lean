@@ -25,7 +25,7 @@ is conserved at every vertex other than `sᵢ` and `tᵢ`, and the net flow of `
 least `Rᵢ`, for `i = 1, 2`?
 
 This is the restriction of DIRECTED TWO-COMMODITY INTEGRAL FLOW
-(`WantedExt.Complexity.NPComplete.DirectedTwoCommodityIntegralFlowWanted`) to instances in
+(`CSLibExt.Complexity.NPComplete.DirectedTwoCommodityIntegralFlowDefs`) to instances in
 which every arc has capacity `1` and the first requirement is `R₁ = 1`. The instance type, its
 `WellFormed` and `DirectedTwoCommodityIntegralFlowFeasible` are reused unchanged; the restriction
 is added to well-formedness.
