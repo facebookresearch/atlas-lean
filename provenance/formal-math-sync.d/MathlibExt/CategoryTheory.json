@@ -622,6 +622,15 @@
       "upstream_sha256": "8bc9fd7e523cfc6c02ab9e8a82094506328f100cc07c0ab90856e63782414452"
     },
     {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedCoefficientConnecting.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "9444cb591cdd366d2f0a9b920721cbb845e05dffd5d5043430b2e2df4a5c97fa",
+      "rationale": "Use the Atlas header and standalone mathematical statements for the reusable augmented right-derived API. Preserve the public maps, quasi-isomorphism and exactness hypotheses, nonnegative cochain degrees, and independent category object/morphism universes. Remove redundant procedural comments and reflow documentation. Reuse the current general ShortComplex.flip and ShortComplex.unflipHom names in place of the removed cochain-specific aliases. Their actual nonnegative-shape operations and the strict three-coaugmentation/connecting equations are unchanged. Establish the three full coaugmentation squares through native CochainComplex.fromSingle₀Equiv injectivity, subtype equality and the public unflipHom degree-zero component laws, instead of an unavailable single-coaugmentation helper. All mapped short-exact premises, comparison maps, signs and independent worlds remain unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "94f7096bea93cbd591b6b6454caa57e9238c0118cdf0d04d1c100ead9f659063"
+    },
+    {
       "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/AugmentedResolutionComparison.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -701,6 +710,42 @@
       "rationale": "Retain the general right-derived precomposition and connecting-map API with precise ATLAS mathematical documentation and 100-column layout. Original injective-resolution, additivity, exactness, homology-preservation and independent-universe assumptions and mathematical contracts are preserved.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "9f152f445899d7dd7fab0b5d5750b33f4a1a94c06b771cae19271ab8c8f42608"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/ExactPrecomposition.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "ede97d9e2874675e3a6932b2d71d15132e51c7c6c21191346cc15d7217393cd7",
+      "rationale": "Use the Atlas header and standalone mathematical statements for the reusable augmented right-derived API. Preserve the public maps, quasi-isomorphism and exactness hypotheses, nonnegative cochain degrees, and independent category object/morphism universes. Remove redundant procedural comments and reflow documentation. Move that generic coefficient-naturality proof to AugmentedResolutionNaturality, remove its private duplicate and migrate the actual coefficient-change caller to the maintained public name. Keep the directional comparison under homology-preserving source changes; injective-object preservation is required only for its isomorphism specialization.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "a418188c8f944e28dd57e9ebfc5585241de6ad6e117e1544db1b82f90c07c4a2"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/ExactPrecompositionCoherence.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "d46a2fc1ded89c8fdf7b54b6a4b19022e75fd4bcf8c06c937ebe055710f62329",
+      "rationale": "Use the Atlas header and standalone mathematical statements for the reusable augmented right-derived API. Preserve the public maps, quasi-isomorphism and exactness hypotheses, nonnegative cochain degrees, and independent category object/morphism universes. Remove redundant procedural comments and reflow documentation. The native coaugmentation-composition proof now uses HomologicalComplex.from_single_hom_ext from a direct Single import, followed by the native complex-composition and degree-zero map formulas. Public maps, statements, hypotheses, signs, independent object/morphism universes and all other proof bodies remain unchanged; no retired helper, stronger assumption or resource option is introduced.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "ff2e926b2eea3534f9b3c0e65e35d3dbf3df5a9218a35dca3b07f230f0f8da5b"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/ExactPrecompositionConnecting.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "e2f37f2f8edb5bd1efc3ac0e3a647e8659c2ded79dd7d7a61dbd8548122edeb9",
+      "rationale": "Use the inherited canonical RightDerived.precompShortExact with its direct DeltaPrecomposition module import and fully qualified namespace, together with native hS.map_of_exact and locally earned finite-limit/colimit preservation. Preserve the directional connecting equation and delta-functor morphism, without adding injective preservation of the source or exactness of the coefficient, changing any original mathematical condition, or restoring the deleted duplicate alias.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "ac831f5d0cce715f762adb2f3c23a5834a2b7120b102e3336bbf6972f3d1dd8d"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/ExactPrecompositionZero.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "7cbc76c132d532726954e912acce5a2682beff8b13289cab30cd3f07623a89fd",
+      "rationale": "Use the Atlas header and standalone mathematical statements for the reusable augmented right-derived API. Preserve the public maps, quasi-isomorphism and exactness hypotheses, nonnegative cochain degrees, and independent category object/morphism universes. Remove redundant procedural comments and reflow documentation. Noncomment Lean tokens and proof bodies are unchanged.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "6187887879ad8df763a80a9d50af94b137fc4e750ff558b6330ca80c54ac964b"
     },
     {
       "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/FilteredColimits.lean",
