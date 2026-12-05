@@ -34,10 +34,9 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 @[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory Real
-open MathlibExt.Probability.Statistics.RankProduct
 open scoped ENNReal
 
-namespace MathlibExt.Probability.Statistics.RankProduct.Test
+namespace ProbabilityTheory.RankProduct.Test
 
 /-! ### Counts -/
 
@@ -121,7 +120,7 @@ example : (Measure.pi fun _ : Fin 2 => uniformOn (Set.Icc 1 3 : Set ℕ))
   have hc : count 3 2 4 = 6 := by
     rw [count_of_nonneg 3 2 (by norm_num), Nat.floor_ofNat]
     decide
-  rw [measure_prod_le_of_iIndepFun _ (by norm_num) _
+  rw [measure_prod_le_of_iIndepFun (by norm_num)
     (coordinates_independent_uniform 3 2 (by norm_num)).1
     (coordinates_independent_uniform 3 2 (by norm_num)).2 4, hc]
   norm_num
@@ -351,4 +350,4 @@ example : (count 2 2 3 : ℝ) < sourceLower 2 2 3 := by
 example : lowerBound 2 2 3 ≤ (count 2 2 3 : ℝ) :=
   ((count_null_recursion_integral_bounds 2 (by norm_num)).2.2.2.2.2.2 2 3 (by norm_num)).1
 
-end MathlibExt.Probability.Statistics.RankProduct.Test
+end ProbabilityTheory.RankProduct.Test
