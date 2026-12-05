@@ -5,7 +5,8 @@ For each natural number $n$, let $u(n)$ be the supremum of the numbers of unorde
 ## Depends on
 
 - [Number of unit distances](unit-dist-num.md)
-- Equivalence of the symmetric-pair count and the existing unordered count (half of the off-diagonal ordered count), and its size-indexed supremum.
+- [Ordered and unordered unit-distance counts](ordered-and-unordered-unit-distance-counts.md)
+- The size-indexed supremum of the unordered count.
 
 ## Proof depends on
 
@@ -13,7 +14,7 @@ For each natural number $n$, let $u(n)$ be the supremum of the numbers of unorde
 
 ## Expansion
 
-Bridge the source’s symmetric-square filter to the existing count using the two orientations per pair. Then isolate the power-saving estimate that supplies an exponent strictly below $4/3$. This is neither the existing classical upper bound nor the negation of a subpower conjecture.
+Use the counting bridge to convert the source’s symmetric-square filter to the unordered count. Isolate the estimate that supplies an exponent strictly below $4/3$. This is neither the existing classical upper bound nor the negation of a subpower conjecture.
 
 ## Sources
 
