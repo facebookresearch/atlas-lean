@@ -175,8 +175,9 @@ state of the Hawk–Dove matrix game (`Replicator.IsESS` for `payoffMatrix V C`)
 `0 < V / C < 1`, the ESS is the mixed strategy that plays Hawk with probability `V / C`; for `p`
 outside `0 ≤ p ≤ 1` both sides are false, since `Replicator.IsESS` requires a mixed strategy.
 
-Source: Maynard Smith (1982), Ch. 2; stated for this payoff matrix in Laruelle, Rocha, Manini,
-López and Inarra (2023), Sect. 3. -/
+Source: Maynard Smith (1982), Ch. 2, for the Hawk–Dove game. The statement is in Laruelle, Rocha,
+Manini, López and Inarra (2023), Sect. 3, for this payoff matrix, attributed there to Maynard Smith
+(1982). -/
 theorem isESS_iff_of_lt (V C : ℝ) (hV : 0 < V) (hVC : V < C) (p : ℝ) :
     IsESS (payoffMatrix V C) ![p, 1 - p] ↔ p = V / C := by
   have hC : 0 < C := hV.trans hVC
