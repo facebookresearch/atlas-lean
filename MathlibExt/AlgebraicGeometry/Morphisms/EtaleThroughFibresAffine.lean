@@ -47,12 +47,13 @@ section Over
 
 variable {S : Scheme.{u}} {X Y : Over S}
 
--- The fibre map `f_s : X_s ⟶ Y_s` of a morphism `f : X ⟶ Y` of schemes over `S` at a point `s`,
--- between Mathlib's fibres `Scheme.Hom.fiber` (whose points are the points over `s`, by
--- `Scheme.Hom.fiberHomeo`). It is the map of fibres of `fiberMap_comp_fiberToSpecResidueField`
--- and `fiberι_fiberMap_comp_apply` (`MathlibExt/AlgebraicGeometry/Morphisms/FiberAffine.lean`),
--- written for `X.hom` rather than `f.left ≫ Y.hom`; its two lemmas below are the same one-line
--- `pullback.lift` facts.
+-- The map of fibres of `fiberMap_comp_fiberToSpecResidueField` and `fiberι_fiberMap_comp_apply`
+-- (`MathlibExt/AlgebraicGeometry/Morphisms/FiberAffine.lean`), written for `X.hom` rather than
+-- `f.left ≫ Y.hom`; its two lemmas below are the same one-line `pullback.lift` facts.
+/-- The fibre map of a morphism of schemes over a base: for schemes `X` and `Y` over a scheme `S`,
+a morphism `f : X ⟶ Y` over `S` and a point `s` of `S`, the morphism `f_s : X_s ⟶ Y_s` induced by
+`f` between the fibres `X.hom.fiber s` and `Y.hom.fiber s` of `X` and `Y` over `s` (whose points
+are the points of `X` and `Y` over `s`, by `Scheme.Hom.fiberHomeo`). -/
 def Over.fiberHom (f : X ⟶ Y) (s : S) : X.hom.fiber s ⟶ Y.hom.fiber s :=
   pullback.map X.hom (S.fromSpecResidueField s) Y.hom (S.fromSpecResidueField s) f.left (𝟙 _)
     (𝟙 _) (by simp) (by simp)
@@ -67,7 +68,10 @@ private lemma fiberHom_fst (f : X ⟶ Y) (s : S) :
       pullback.fst X.hom (S.fromSpecResidueField s) ≫ f.left := by
   exact pullback.lift_fst _ _ _
 
--- The fibre `X_s` is the base change of `f` along `Y_s ⟶ Y`.
+/-- The fibre over a point is the base change along the fibre of the target: for schemes `X` and
+`Y` over a scheme `S`, a morphism `f : X ⟶ Y` over `S` and a point `s` of `S`, the square formed by
+the fibre map `f_s : X_s ⟶ Y_s`, the inclusions `X_s ⟶ X` and `Y_s ⟶ Y` of the fibres and `f` is a
+pullback square, so `X_s` is the base change of `f` along `Y_s ⟶ Y`. -/
 theorem Over.isPullback_fiberHom (f : X ⟶ Y) (s : S) :
     IsPullback (Over.fiberHom f s) (X.hom.fiberι s) (Y.hom.fiberι s) f.left := by
   refine IsPullback.of_right ?_ (fiberHom_fst f s)
@@ -105,9 +109,10 @@ private abbrev fiberRingHom (r : PrimeSpectrum R) :
   (Algebra.TensorProduct.map (AlgHom.id R r.asIdeal.ResidueField)
     (IsScalarTower.toAlgHom R A B)).toRingHom
 
--- The affine fibre map: for `Spec B ⟶ Spec A` over `Spec R` and a prime `r` of `R`, Mathlib's
--- `Spec.fiberToSpecResidueFieldIso` identifies the fibre map at `r` with `Spec` of the ring map
--- `κ(r) ⊗[R] A → κ(r) ⊗[R] B`.
+/-- The affine fibre map: for ring maps `R → A → B` (with `IsScalarTower R A B`) and a prime `r` of
+`R`, Mathlib's identifications `Spec.fiberToSpecResidueFieldIso` of the fibres of `Spec A` and
+`Spec B` over `r` with `Spec (κ(r) ⊗[R] A)` and `Spec (κ(r) ⊗[R] B)` turn the fibre map at `r` of
+`Spec B ⟶ Spec A` over `Spec R` into `Spec` of the ring map `κ(r) ⊗[R] A → κ(r) ⊗[R] B`. -/
 theorem Spec.fiberToSpecResidueFieldIso_hom_left_fiberHom (r : PrimeSpectrum R) :
     Over.fiberHom (Over.homMk (U := Over.mk (Spec.map (CommRingCat.ofHom (algebraMap R B))))
         (V := Over.mk (Spec.map (CommRingCat.ofHom (algebraMap R A))))
@@ -201,9 +206,11 @@ private lemma etaleLocus_congr {X Y : Scheme.{u}} {g h : X ⟶ Y} (hgh : g = h)
   subst hgh
   rfl
 
--- The affine case of étaleness through the fibres: for `R → A → B` with `B` flat and of finite
--- presentation over `A`, the morphism `Spec B ⟶ Spec A` over `Spec R` is étale at a point `x`
--- exactly when its fibre map over the image `s` of `x` in `Spec R` is étale at `x`.
+/-- **Étaleness through the fibres, affine case.** Let `R → A → B` be ring maps (with
+`IsScalarTower R A B`) such that `B` is flat and of finite presentation over `A`, and let `x` be a
+point of `Spec B` with image `s` in `Spec R`. Then `Spec B ⟶ Spec A` is étale at `x` if and only if
+its fibre map `(Spec B)_s ⟶ (Spec A)_s` over `s` is étale at the point corresponding to `x`
+(`asFiber x`). -/
 theorem Spec.mem_etaleLocus_iff_mem_etaleLocus_fiberHom [Module.Flat A B]
     [Algebra.FinitePresentation A B]
     [hAB : LocallyOfFinitePresentation (Spec.map (CommRingCat.ofHom (algebraMap A B)))]
