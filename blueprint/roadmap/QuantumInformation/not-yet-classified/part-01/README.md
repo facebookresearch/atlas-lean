@@ -1,6 +1,10 @@
 # Part 1 of 2
 
-- [Block Encoding](block-encoding/README.md)
-- [Rational Snapping](rational-snapping/README.md)
+- [Chapter11](chapter11/README.md)
+- [Chapter4](chapter4/README.md)
+- [Chapter5](chapter5/README.md)
+- [Mutually Unbiased Bases Six](mutually-unbiased-bases-six/README.md)
 - [Shor Factoring](shor-factoring/README.md)
-- [Unitary Error Budget](unitary-error-budget/README.md)
+- [Random-sampling error bound for the full BB84 test event](card-powerset-card-filter-inter-lt-and-l.md)
+- [Simultaneous diagonalization theorem](commute-iff-exists-orthonormal-basis-for.md)
+- [N&C Problem 7.1 (Efficient temporal labeling), affirmative answer with the efficiency bound](exists-linear-is-cycle-perm-transvec-cou.md)

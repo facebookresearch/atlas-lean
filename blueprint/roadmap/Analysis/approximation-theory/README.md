@@ -4,7 +4,6 @@ Approximation and interpolation of functions: Chebyshev equioscillation, best ap
 
 - [Bernstein coefficient bounds on boxes](bernstein-coefficient-bounds-on-boxes/README.md)
 - [Bernstein bounds for polynomial matrices](bernstein-bounds-for-polynomial-matrices/README.md)
-- [Bernstein degree elevation](bernstein-degree-elevation/README.md)
 - [Bernstein polynomials](bernstein-polynomials/README.md)
 - [Bernstein subdivision](bernstein-subdivision/README.md)
 - [Best approximation in normed spaces](best-approximation-in-normed-spaces/README.md)
@@ -17,7 +16,6 @@ Approximation and interpolation of functions: Chebyshev equioscillation, best ap
 - [Lagrange interpolation](lagrange-interpolation/README.md)
 - [Low-rank matrix recovery](low-rank-matrix-recovery/README.md)
 - [Matching pursuit](matching-pursuit/README.md)
-- [Matrix Bernstein refinement](matrix-bernstein-refinement/README.md)
 - [Multivariate Bernstein conversion](multivariate-bernstein-conversion/README.md)
 - [Polynomial approximation with derivatives in several variables](polynomial-approximation-with-derivatives-in-sev/README.md)
 - [Sparse recovery by orthogonal matching pursuit](sparse-recovery-by-orthogonal-matching-pursuit/README.md)
@@ -26,8 +24,13 @@ Approximation and interpolation of functions: Chebyshev equioscillation, best ap
 - [Müntz–Szász theorem for integer exponents](muntz-szasz-nat.md)
 - [Runge's theorem](runge.md)
 - [Universal approximation theorem](universal-approximation.md)
+- [Vanishing of all Chebyshev U moments forces a function to vanish](eq-zero-on-ioo-of-forall-interval-integr.md)
 
 ## Related topics
 
 - [Two-layer neural networks and Barron space](../../ComputerScience/machine-learning/supervised-learning/two-layer-neural-networks-and-barron-space/README.md): the quantitative counterpart of the [universal approximation theorem](universal-approximation.md); on the Barron space two-layer ReLU networks of width $m$ approximate at the dimension-free rate $m^{-1/2}$ in $L^2$, with controlled path norm.
 - [Müntz–Szász theorem in $L^1[0,1]$: non-density for a convergent reciprocal series](muntz-szasz-non-density-in-l1.md)
+
+- [Bernstein coefficient convergence and positivity](bernstein-coefficient-convergence-and-positivity/README.md)
+
+- [Bernstein degree elevation](bernstein-degree-elevation/README.md)
