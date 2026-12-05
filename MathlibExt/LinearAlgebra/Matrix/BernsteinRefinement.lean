@@ -22,9 +22,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Matrix Bernstein refinement preserves fixed matrix bounds
 
-Degree elevation and de Casteljau subdivision combine coefficient matrices
-with nonnegative weights summing to one, preserving every fixed matrix lower
-bound expressed by a positive-semidefinite difference. The scalar identities
+Degree elevation from coordinate degrees bounding every entry, and de Casteljau
+subdivision at cuts in `[0, 1]`, combine coefficient matrices with nonnegative
+weights summing to one. They preserve any fixed matrix lower bound expressed
+by a positive-semidefinite difference. Algebraic child reconstruction allows
+arbitrary real cuts. The scalar identities
 are formalized in the imported elevation and subdivision modules; their source
 is A. P. Smith, *Enclosure Methods for Systems of Polynomial Equations and
 Inequalities* (2012), §3.3, https://d-nb.info/1028327854/34.
@@ -111,7 +113,14 @@ omit [DecidableEq ι] in
 bounded by `n`, and let `d i ≥ n i` in every coordinate. If all valid degree-`n`
 coefficient matrices exceed a fixed matrix `L` by a positive-semidefinite
 difference, the same holds for all valid degree-`d` coefficients. Degrees
-may be heterogeneous or zero, and the variable type may be empty. -/
+may be heterogeneous or zero, and the variable type may be empty.
+
+[Smith, §3.3.3, (3.28)](https://d-nb.info/1028327854/34) raises scalar degree
+`k` to `k + 1` by replacing coefficient `i` with
+`(i * bᵢ₋₁ + (k + 1 - i) * bᵢ) / (k + 1)`, with out-of-range terms zero.
+Applied entrywise, the weights sum to one, so the PSD-cone property of
+[Boyd and Vandenberghe, §2.2.5](https://stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf)
+preserves the same offset `L` at each step. -/
 theorem posSemidef_bernsteinCoeff_sub_of_le {n d : ι → ℕ}
     {P : Matrix m m (MvPolynomial ι ℝ)} {L : Matrix m m ℝ}
     (hp : ∀ a b i, (P a b).degreeOf i ≤ n i) (hnd : ∀ i, n i ≤ d i)
@@ -154,21 +163,29 @@ theorem posSemidef_bernsteinCoeff_sub_of_le {n d : ι → ℕ}
         (fun l hl => ih (∑ i, d' i) hsum hn' l hl rfl) k (by simpa [hrecover] using hk)
 
 /-- The matrix polynomial reconstructed entrywise from a finite tensor
-Bernstein control net. Values outside `k i ≤ n i` have no effect. -/
+Bernstein control net. Values outside `k i ≤ n i` have no effect.
+The scalar tensor expansion is the sum of coefficients times basis polynomials
+in [Smith, §3.1.2, (3.7)](https://d-nb.info/1028327854/34), applied here to each entry. -/
 noncomputable def bernsteinExpansion (n : ι → ℕ) (c : (ι → ℕ) → Matrix m r ℝ) :
     Matrix m r (MvPolynomial ι ℝ) :=
   fun a b => MvPolynomial.bernsteinExpansion n (fun k => c k a b)
 
 /-- Left child of a matrix control net under a de Casteljau cut in coordinate
 `r`. It is computed entrywise and is not asserted to be a canonical
-coefficient map of a child polynomial. -/
+coefficient map of a child polynomial.
+[Smith, §3.3.2, (3.25)–(3.27)](https://d-nb.info/1028327854/34) takes the
+left edge of the scalar de Casteljau triangle for an interior cut.
+Here the same recurrence is applied entrywise and accepts any real cut. -/
 noncomputable def bernsteinSubdivideLeft (r : ι) (t : ℝ)
     (c : (ι → ℕ) → Matrix m m ℝ) (k : ι → ℕ) : Matrix m m ℝ :=
   fun a b => MvPolynomial.bernsteinSubdivideLeft r t (fun j => c j a b) k
 
 /-- Right child of a degree-`n` matrix control net under a de Casteljau cut
 in coordinate `r`. It is computed entrywise, with depth `n r - k r` at a
-valid index; no canonical-coefficient identification is asserted. -/
+valid index; no canonical-coefficient identification is asserted.
+[Smith, §3.3.2, (3.25)–(3.27)](https://d-nb.info/1028327854/34) takes the
+right edge of the scalar de Casteljau triangle for an interior cut.
+Here the same recurrence is applied entrywise and accepts any real cut. -/
 noncomputable def bernsteinSubdivideRight (n : ι → ℕ) (r : ι) (t : ℝ)
     (c : (ι → ℕ) → Matrix m m ℝ) (k : ι → ℕ) : Matrix m m ℝ :=
   fun a b => MvPolynomial.bernsteinSubdivideRight n r t (fun j => c j a b) k
@@ -194,7 +211,13 @@ private theorem posSemidef_deCasteljau_sub {t : ℝ} (ht : t ∈ Set.Icc 0 1)
 omit [Fintype ι] in
 /-- At a cut parameter in `[0,1]`, every valid left-child matrix coefficient
 preserves any fixed subtraction-PSD lower bound on the valid parent net.
-Endpoint cuts and zero coordinate degrees are included. -/
+Endpoint cuts and zero coordinate degrees are included.
+[Smith, §3.3.2, (3.27)](https://d-nb.info/1028327854/34) obtains scalar left
+child coefficients by blending neighbors with weights `1 - t` and `t` along
+the left edge at an interior cut. On the closed unit interval these
+nonnegative weights sum to one. The PSD-cone property of
+[Boyd and Vandenberghe, §2.2.5](https://stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf)
+therefore preserves the same offset through each blend. -/
 theorem posSemidef_bernsteinSubdivideLeft_sub {n : ι → ℕ} {r : ι} {t : ℝ}
     {c : (ι → ℕ) → Matrix m m ℝ} {L : Matrix m m ℝ} (ht : t ∈ Set.Icc 0 1)
     (hc : ∀ k, (∀ i, k i ≤ n i) → (c k - L).PosSemidef)
@@ -213,7 +236,13 @@ theorem posSemidef_bernsteinSubdivideLeft_sub {n : ι → ℕ} {r : ι} {t : ℝ
 omit [Fintype ι] in
 /-- At a cut parameter in `[0,1]`, every valid right-child matrix coefficient
 preserves any fixed subtraction-PSD lower bound on the valid parent net.
-Endpoint cuts and zero coordinate degrees are included. -/
+Endpoint cuts and zero coordinate degrees are included.
+[Smith, §3.3.2, (3.27)](https://d-nb.info/1028327854/34) obtains scalar right
+child coefficients from the right edge of the triangle, using weights
+`1 - t` and `t` at an interior cut. On the closed unit interval these
+nonnegative weights sum to one. The PSD-cone property of
+[Boyd and Vandenberghe, §2.2.5](https://stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf)
+therefore preserves the same offset through each blend. -/
 theorem posSemidef_bernsteinSubdivideRight_sub {n : ι → ℕ} {r : ι} {t : ℝ}
     {c : (ι → ℕ) → Matrix m m ℝ} {L : Matrix m m ℝ} (ht : t ∈ Set.Icc 0 1)
     (hc : ∀ k, (∀ i, k i ≤ n i) → (c k - L).PosSemidef)
@@ -231,7 +260,10 @@ theorem posSemidef_bernsteinSubdivideRight_sub {n : ι → ℕ} {r : ι} {t : �
   · simpa [Function.update_of_ne hi] using hk i
 
 /-- Evaluating a matrix Bernstein control-net expansion is its weighted
-sum of coefficient matrices, for every real evaluation point. -/
+sum of coefficient matrices, for every real evaluation point.
+[Smith, §3.1.2, (3.7)](https://d-nb.info/1028327854/34) writes scalar
+evaluation as the sum of scalar coefficients times the Bernstein basis values.
+The identity here uses that polynomial sum entrywise. -/
 theorem map_eval_bernsteinExpansion (n : ι → ℕ) (c : (ι → ℕ) → Matrix m r ℝ)
     (x : ι → ℝ) :
     (bernsteinExpansion n c).map (eval x) =
@@ -243,7 +275,12 @@ theorem map_eval_bernsteinExpansion (n : ι → ℕ) (c : (ι → ℕ) → Matri
 
 /-- A fixed subtraction-PSD lower bound on a matrix control net is a lower
 bound for its tensor Bernstein expansion throughout the closed unit cube.
-The net need not be the canonical coefficients of a polynomial. -/
+The net need not be the canonical coefficients of a polynomial.
+[Smith, §3.2.4, (3.17)](https://d-nb.info/1028327854/34) gives the scalar
+enclosure between the minimum and maximum Bernstein coefficients. The cube
+weights are nonnegative and sum to one. Applying the PSD-cone property in
+[Boyd and Vandenberghe, §2.2.5](https://stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf)
+to the weighted differences preserves the same matrix offset. -/
 theorem posSemidef_map_eval_bernsteinExpansion_sub {n : ι → ℕ}
     {c : (ι → ℕ) → Matrix m m ℝ} {L : Matrix m m ℝ} {x : ι → ℝ}
     (hx : ∀ i, x i ∈ Set.Icc 0 1)
@@ -257,7 +294,13 @@ theorem posSemidef_map_eval_bernsteinExpansion_sub {n : ι → ℕ}
 /-- If a matrix control net reconstructs the affine pullback of a polynomial
 matrix to a closed box, any fixed subtraction-PSD bound on its valid entries
 holds at every point in that box. The net need not be canonical. Membership
-supplies ordered endpoints, including collapsed coordinates. -/
+supplies ordered endpoints, including collapsed coordinates.
+[Smith, §3.1.4 and (3.17)](https://d-nb.info/1028327854/34) uses an affine
+pullback to the cube to enclose a scalar polynomial between its box
+coefficients. The cube weights are nonnegative and sum to one, so the
+PSD-cone property of
+[Boyd and Vandenberghe, §2.2.5](https://stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf)
+gives the same matrix offset after the affine substitution. -/
 theorem posSemidef_map_eval_sub_of_bernsteinExpansion_box {n : ι → ℕ}
     {c : (ι → ℕ) → Matrix m m ℝ} {P : Matrix m m (MvPolynomial ι ℝ)}
     {a b x : ι → ℝ} {L : Matrix m m ℝ}
@@ -283,7 +326,11 @@ theorem posSemidef_map_eval_sub_of_bernsteinExpansion_box {n : ι → ℕ}
 pullback reconstructs exactly the left child box pullback of the matrix
 polynomial. Every entry satisfies the common coordinate-degree bound.
 The algebraic identity allows arbitrary real endpoints and cut parameters,
-including zero widths; no canonical-child-coefficient equality is claimed. -/
+including zero widths; no canonical-child-coefficient equality is claimed.
+[Smith, §3.3.2, (3.25)–(3.27)](https://d-nb.info/1028327854/34) uses
+the left edge of the scalar triangle to reconstruct the left sub-box
+`[aᵣ, (1 - t) aᵣ + t bᵣ]` at an interior cut of a nondegenerate box.
+Here the pullback identity is applied entrywise. -/
 theorem bernsteinExpansion_subdivideLeft_box {n : ι → ℕ}
     {P : Matrix m m (MvPolynomial ι ℝ)} (hp : ∀ a b i, (P a b).degreeOf i ≤ n i)
     (a b : ι → ℝ) (r : ι) (t : ℝ) :
@@ -297,7 +344,11 @@ theorem bernsteinExpansion_subdivideLeft_box {n : ι → ℕ}
 pullback reconstructs exactly the right child box pullback of the matrix
 polynomial. Every entry satisfies the common coordinate-degree bound.
 Arbitrary real endpoints and cuts, including zero widths, are allowed;
-no canonical-child-coefficient equality is claimed. -/
+no canonical-child-coefficient equality is claimed.
+[Smith, §3.3.2, (3.25)–(3.27)](https://d-nb.info/1028327854/34) uses
+the right edge of the scalar triangle to reconstruct the right sub-box
+`[(1 - t) aᵣ + t bᵣ, bᵣ]` at an interior cut of a nondegenerate box.
+Here the pullback identity is applied entrywise. -/
 theorem bernsteinExpansion_subdivideRight_box {n : ι → ℕ}
     {P : Matrix m m (MvPolynomial ι ℝ)} (hp : ∀ a b i, (P a b).degreeOf i ≤ n i)
     (a b : ι → ℝ) (r : ι) (t : ℝ) :
