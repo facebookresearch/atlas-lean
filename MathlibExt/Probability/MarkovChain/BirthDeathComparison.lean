@@ -132,14 +132,15 @@ theorem fixationProb_coe (i : Fin (N + 1)) :
   simp only [fixationProb, this]
 
 /-- **Fixation probabilities of a birth–death chain are limits.** Let `0 ≤ a i`, `0 ≤ b i` and
-`a i + b i ≤ 1` for `i ≤ N`, and `a 0 = b 0 = a N = b N = 0`. Then `P = Matrix.of (prob a b N)`
-is a stochastic matrix whose endpoints `0` and `N` absorb, and for every state `i` the entry
-`Pⁿ(i, N)` converges to `BirthDeathChain.fixationProb a b N i` as `n → ∞`. As `N` absorbs,
-`Pⁿ(i, N)` is the probability that the chain started at `i` has been absorbed at `N` by step `n`,
-so `BirthDeathChain.fixationProb a b N i` is the probability that it is absorbed at `N`.
+`a i + b i ≤ 1` for `i ≤ N`, and `a 0 = b 0 = a N = b N = 0`. Then for every state `i`, the entry
+`Pⁿ(i, N)` of the `n`-th power of `P = Matrix.of (prob a b N)` converges to
+`BirthDeathChain.fixationProb a b N i` as `n → ∞`. Under these conditions `P` is a stochastic
+matrix whose endpoint `N` absorbs (`BirthDeathChain.of_prob_mem_rowStochastic`,
+`BirthDeathChain.of_prob_last_last`), so `Pⁿ(i, N)` is the probability that the chain started at
+`i` has been absorbed at `N` by step `n`, and `BirthDeathChain.fixationProb a b N i` is the
+probability that it is absorbed at `N`.
 
-Source: derived here, from `Matrix.tendsto_pow_apply_of_absorbing` and
-`BirthDeathChain.of_prob_mem_rowStochastic`. -/
+Source: derived here, from `Matrix.tendsto_pow_apply_of_absorbing`. -/
 theorem tendsto_fixationProb (hle : ∀ i ≤ N, 0 ≤ a i ∧ 0 ≤ b i ∧ a i + b i ≤ 1)
     (ha0 : a 0 = 0) (hb0 : b 0 = 0) (haN : a N = 0) (hbN : b N = 0) (i : Fin (N + 1)) :
     Tendsto (fun n => (Matrix.of (prob a b N) ^ n) i (Fin.last N)) atTop
