@@ -118,4 +118,28 @@ example (I : Instance ℝ 3 2) :
   (isNonmanipulable_iff_isDominantStrategyIncentiveCompatible I.u (mechanism I)).mp
     (mechanism_isNonmanipulable I)
 
+/-- Off the welfare promise the constant rule selecting `A` is still truthful and reaches the
+threshold. Thus the table yes-predicate need not agree with the promise-checking algorithm. -/
+example : gBad.SAMDYes := by
+  refine ⟨⟨fun _ => 0, fun _ => 0⟩, ?_, ?_⟩
+  · intro θ θ'; exact le_rfl
+  · decide +kernel
+
+/-- One negative type weight reverses the ranking of outcomes scored `0` and `1`. -/
+private def signedInput : GInstance ℚ 1 1 := ⟨![![0, 1]], ![![0, 1]], ![-1], 0⟩
+
+example : IsGeneralizedWelfare signedInput.u signedInput.g ∧
+    samdDecideG signedInput 0 = false ∧ signedInput.SAMDYes := by
+  refine ⟨(checkGeneralizedWelfare_iff _ _ 0).mp (by decide +kernel), by decide +kernel,
+    ⟨fun _ => 0, fun _ => 0⟩, ?_, ?_⟩
+  · intro θ θ'; exact le_rfl
+  · decide +kernel
+
+/-- The weighted score of a constant one is two at weight two, but one under the normalized
+single-type prior. The threshold two distinguishes the two calculations. -/
+example :
+    let j : GInstance ℚ 1 0 := ⟨![![0]], ![![1]], ![2], 2⟩
+    samdDecideG j 0 = true ∧ samdDecideG { j with prior := ![1] } 0 = false := by
+  decide +kernel
+
 end CSLibExtTest.Algorithms.Lean.MechanismDesign.GeneralizedWelfare
