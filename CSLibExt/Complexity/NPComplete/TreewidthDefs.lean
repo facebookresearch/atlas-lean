@@ -12,6 +12,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Data.Fintype.Basic
+public import MathlibExt.Combinatorics.SimpleGraph.TreeDecomposition
 
 /-!
 # TREEWIDTH: definitions
@@ -88,6 +89,92 @@ def TreewidthAtMost {V : Type*} [Finite V] (G : SimpleGraph V) (K : ℕ) : Prop 
 /-- The graph of the instance has treewidth at most `K`. -/
 def TreewidthFeasible (i : TreewidthInstance) : Prop :=
   TreewidthAtMost (Graph i) i.2.2
+
+/-- A tree decomposition in the sense of `IsTreeDecomposition` is a tree decomposition in the
+sense of `SimpleGraph.TreeDecomposition`, with the same bags: connected occurrence subtrees give
+the coherence condition (T3), since a tree has one path between two nodes. -/
+theorem hasTreewidthAtMost_of_treewidthAtMost {V : Type} [Finite V] {G : SimpleGraph V}
+    {K : ℕ} (h : TreewidthAtMost G K) : G.HasTreewidthAtMost K := by
+  obtain ⟨N, T, β, ⟨hT, hcov, hedge, hconn⟩, hcard⟩ := h
+  refine ⟨{
+      ι := Fin N
+      T := T
+      isTree := hT
+      bag := fun x => (β x : Set V)
+      cover := hcov
+      edge_mem := hedge
+      coherent := ?_ }, ?_⟩
+  · intro t₁ t₃ t₂ p hp ht₂ v hv
+    obtain ⟨h₁, h₃⟩ := hv
+    obtain ⟨q⟩ := (hconn v).preconnected ⟨t₁, h₁⟩ ⟨t₃, h₃⟩
+    let q' := q.map (SimpleGraph.Embedding.induce {x | v ∈ β x}).toHom
+    have hsub : ∀ x ∈ q'.support, v ∈ β x := by
+      intro x hx
+      simp only [q', SimpleGraph.Walk.support_map, List.mem_map] at hx
+      obtain ⟨y, -, rfl⟩ := hx
+      exact y.2
+    have hpq : (⟨p, hp⟩ : T.Path t₁ t₃) = ⟨q'.bypass, q'.bypass_isPath⟩ :=
+      Subsingleton.elim (h := hT.isAcyclic.subsingleton_path _ _) _ _
+    have ht₂' : t₂ ∈ q'.bypass.support := by
+      have := congrArg (fun r : T.Path t₁ t₃ => t₂ ∈ (r : T.Walk t₁ t₃).support) hpq
+      simpa [ht₂] using this
+    exact hsub t₂ (q'.support_bypass_subset_support ht₂')
+  · intro x
+    simp only [Set.encard_coe_eq_coe_finsetCard]
+    exact_mod_cast hcard x
+
+/-- A `SimpleGraph.TreeDecomposition` of a finite graph gives an `IsTreeDecomposition` of the
+same width: number its finitely many nodes by `Fin N` and turn its bags into finsets; (T3) makes
+the nodes whose bags contain a vertex a connected subtree. -/
+theorem treewidthAtMost_of_hasTreewidthAtMost {V : Type} [Finite V] {G : SimpleGraph V}
+    {K : ℕ} (h : G.HasTreewidthAtMost K) : TreewidthAtMost G K := by
+  classical
+  obtain ⟨D, hD⟩ := h
+  have := D.finite
+  let e : D.ι ≃ Fin (Nat.card D.ι) := Finite.equivFin D.ι
+  let φ : D.T ≃g D.T.map e.toEmbedding := SimpleGraph.Iso.map e D.T
+  let β : Fin (Nat.card D.ι) → Finset V := fun x => (D.bag (e.symm x)).toFinite.toFinset
+  have hβ : ∀ x v, v ∈ β x ↔ v ∈ D.bag (e.symm x) := fun x v => Set.Finite.mem_toFinset _
+  refine ⟨Nat.card D.ι, D.T.map e.toEmbedding, β, ⟨φ.isTree_iff.1 D.isTree, ?_, ?_, ?_⟩, ?_⟩
+  · intro v
+    obtain ⟨t, ht⟩ := D.cover v
+    exact ⟨e t, (hβ _ _).2 (by simpa using ht)⟩
+  · intro u v huv
+    obtain ⟨t, hu, hv⟩ := D.edge_mem u v huv
+    exact ⟨e t, (hβ _ _).2 (by simpa using hu), (hβ _ _).2 (by simpa using hv)⟩
+  · intro v
+    obtain ⟨t₀, ht₀⟩ := D.cover v
+    have hφ : ∀ t, e.symm (φ t) = t := fun t => by simp [φ]
+    refine SimpleGraph.induce_connected_of_patches (φ t₀) ((hβ _ _).2 (by rw [hφ]; exact ht₀)) ?_
+    intro x hx
+    obtain ⟨y, rfl⟩ := φ.surjective x
+    have hy : v ∈ D.bag y := by simpa [hβ, hφ] using hx
+    obtain ⟨q, hq⟩ := (D.isTree.existsUnique_path t₀ y).exists
+    let q' := q.map φ.toHom
+    have hsupp : ∀ z ∈ q'.support, v ∈ β z := by
+      intro z hz
+      simp only [q', SimpleGraph.Walk.support_map, List.mem_map] at hz
+      obtain ⟨w, hw, rfl⟩ := hz
+      have hw' : v ∈ D.bag w := D.coherent t₀ y w q hq hw ⟨ht₀, hy⟩
+      exact (hβ _ _).2 (by rw [show e.symm (φ.toHom w) = w from hφ w]; exact hw')
+    exact ⟨{z | z ∈ q'.support}, fun z hz => hsupp z hz, q'.start_mem_support,
+      q'.end_mem_support, (q'.connected_induce_support).preconnected _ _⟩
+  · intro x
+    have h := hD (e.symm x)
+    rw [← (D.bag (e.symm x)).toFinite.coe_toFinset, Set.encard_coe_eq_coe_finsetCard] at h
+    exact_mod_cast h
+
+/-- `TreewidthAtMost` is `SimpleGraph.HasTreewidthAtMost` for graphs on a finite vertex type, so
+results about either transfer to the other. -/
+theorem treewidthAtMost_iff {V : Type} [Finite V] (G : SimpleGraph V) (K : ℕ) :
+    TreewidthAtMost G K ↔ G.HasTreewidthAtMost K :=
+  ⟨hasTreewidthAtMost_of_treewidthAtMost, treewidthAtMost_of_hasTreewidthAtMost⟩
+
+/-- The graph of the instance has treewidth at most `K` in the sense of
+`SimpleGraph.HasTreewidthAtMost`. -/
+theorem treewidthFeasible_iff (i : TreewidthInstance) :
+    TreewidthFeasible i ↔ (Graph i).HasTreewidthAtMost i.2.2 :=
+  treewidthAtMost_iff _ _
 
 open Classical in
 /-- TREEWIDTH as a decision problem over bitstrings. -/

@@ -11,6 +11,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.PathwidthChordalGraphsDefs
+public import CSLibExt.Complexity.NPComplete.PathwidthBipartiteDistanceHereditaryDefs
 
 /-!
 # PATHWIDTH OF DISTANCE-HEREDITARY GRAPHS: definitions
@@ -62,9 +63,10 @@ namespace MetaMathlibExt.Complexity.NPComplete.PathwidthDistanceHereditaryGraphs
 open MetaMathlibExt.Complexity.NPComplete.PathwidthChordalGraphs
   (PathwidthChordalGraphsInstance Graph PathwidthChordalGraphsFeasible)
 
-/-- `G` is distance-hereditary: every connected induced subgraph `G[S]` preserves distances. -/
-def IsDistanceHereditary {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∀ S : Set (Fin n), (G.induce S).Connected → ∀ u v : S, (G.induce S).dist u v = G.dist u v
+/-- `G` is distance-hereditary: every connected induced subgraph `G[S]` preserves distances. This
+is `PathwidthBipartiteDistanceHereditary.IsDistanceHereditary` on `Fin n`. -/
+abbrev IsDistanceHereditary {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
+  PathwidthBipartiteDistanceHereditary.IsDistanceHereditary G
 
 /-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
 duplicate edges in either orientation, no self-loops, endpoints in range), the graph is

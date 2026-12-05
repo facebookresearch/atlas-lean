@@ -11,6 +11,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Combinatorics.SimpleGraph.Connectivity
 public import CSLibExt.Complexity.NPComplete.TriangleFreeIndependentSetDefs
+public import CSLibExt.Complexity.NPComplete.DominatingSetK33FreeDefs
 
 /-!
 # INDEPENDENT SET on K_3,3-free graphs: definitions
@@ -71,16 +72,11 @@ namespace MetaMathlibExt.Complexity.NPComplete.IndependentSetK33Free
 open TriangleFreeIndependentSet (TriangleFreeIndependentSetInstance Graph
   TriangleFreeIndependentSetFeasible)
 
-/-- `G` has a subgraph homeomorphic to `K_3,3`: injective branch vertices `f (inl i)` and
-`f (inr j)` (`i, j : Fin 3`) and paths `p i j` from `f (inl i)` to `f (inr j)` such that no inner
-vertex of a path (its support without the two ends) is a branch vertex and two different paths
-are internally disjoint. -/
-def HasK33Subdivision {V : Type*} (G : SimpleGraph V) : Prop :=
-  ∃ f : Fin 3 ⊕ Fin 3 → V, Function.Injective f ∧
-    ∃ p : ∀ i j : Fin 3, G.Walk (f (Sum.inl i)) (f (Sum.inr j)),
-      (∀ i j, (p i j).IsPath) ∧
-      (∀ i j, ∀ v ∈ (p i j).support.tail.dropLast, ∀ x, v ≠ f x) ∧
-      ∀ i j i' j', (i, j) ≠ (i', j') → SimpleGraph.InternallyDisjoint (p i j) (p i' j')
+/-- `G` has a subgraph homeomorphic to `K_3,3`: this is `DominatingSetK33Free.HasK33Subdivision`,
+distinct branch vertices `a₀, a₁, a₂, b₀, b₁, b₂` and paths from each `aᵢ` to each `bⱼ` such that
+a vertex on two different paths is an endpoint of both. -/
+abbrev HasK33Subdivision {V : Type*} (G : SimpleGraph V) : Prop :=
+  DominatingSetK33Free.HasK33Subdivision G
 
 /-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
 duplicate edges in either orientation, no self-loops, endpoints in range) with no subgraph

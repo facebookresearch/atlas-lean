@@ -11,6 +11,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.SteinerTreeDefs
 public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import CSLibExt.Complexity.NPComplete.DominatingSetSplitGraphsDefs
 
 /-!
 # STEINER TREE IN SPLIT GRAPHS: definitions
@@ -63,6 +64,17 @@ open MetaMathlibExt.Complexity.NPComplete.SteinerTree (SteinerTreeInstance Stein
 set. -/
 def IsSplitGraph {V : Type*} (G : SimpleGraph V) : Prop :=
   ∃ S : Set V, G.IsClique S ∧ G.IsIndepSet Sᶜ
+
+/-- On `Fin n` the split graphs of `DominatingSetSplitGraphs`, given by a `Finset` clique, are
+exactly these: every set of vertices of `Fin n` is finite. -/
+theorem isSplitGraph_iff_dominatingSetSplitGraphs {n : ℕ} (G : SimpleGraph (Fin n)) :
+    IsSplitGraph G ↔ DominatingSetSplitGraphs.IsSplitGraph G := by
+  classical
+  constructor
+  · rintro ⟨S, hc, hi⟩
+    exact ⟨S.toFinset, by simpa using hc, by simpa using hi⟩
+  · rintro ⟨C, hc, hi⟩
+    exact ⟨C, hc, by simpa using hi⟩
 
 /-- Well-formedness of an instance: it is a well-formed STEINER TREE IN GRAPHS instance, every
 edge has weight `1`, and its graph is a connected split graph. -/

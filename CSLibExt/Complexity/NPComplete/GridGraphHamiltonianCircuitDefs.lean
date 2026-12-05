@@ -75,8 +75,9 @@ abbrev GridGraphHamiltonianCircuitInstance := List ((ℕ × ℕ) × (ℕ × ℕ)
 def site (p : (ℕ × ℕ) × (ℕ × ℕ)) : StatMech.Lattice.Site 2 :=
   ![(p.1.1 : ℤ) - p.1.2, (p.2.1 : ℤ) - p.2.2]
 
-/-- Adjacency in `hypercubicLattice 2` is decidable: it is an equation between naturals. -/
-instance (x y : StatMech.Lattice.Site 2) :
+/-- Adjacency in `hypercubicLattice 2` is decidable: it is an equation between naturals. Local to
+`gridEdges`, so that it does not compete with `StatMech.Lattice.instDecidableRelAdj`. -/
+local instance (x y : StatMech.Lattice.Site 2) :
     Decidable ((StatMech.Lattice.hypercubicLattice 2).Adj x y) :=
   inferInstanceAs (Decidable ((∑ j, (x j - y j).natAbs) = 1))
 
