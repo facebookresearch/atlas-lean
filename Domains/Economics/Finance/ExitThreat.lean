@@ -70,12 +70,14 @@ without the large shareholder.
 ## Conventions
 
 The manager's choice must be optimal at every real `δ`; Admati and Pfleiderer require it for
-every realization of `δ̃`. Two conventions settle the events of probability zero, and they are a
-correction of the source (see `ExitModel.IsEquilibrium`). After an observation of probability
-zero the large shareholder sells: her rule compares `E(V; ã = d)` with the price after a sale
-times `Pr(ã = d)`, so that such an observation is a tie, which goes to selling. When no sale has
-probability zero, the price after no sale is `ν`: the market's expectation of `ã δ̃` after no sale
-is read as `0`. `ExitModel.isEquilibrium_unique_disciplining` holds under these conventions.
+every realization of `δ̃`. Two conventions settle the cases `p_d = 0` and `Pr(no sale) = 0`, in
+the notation of `ExitModel.IsEquilibrium` (events of probability zero when `act` is measurable),
+and they are a correction of the source (see `ExitModel.IsEquilibrium`). After an observation
+`ã = d` with `p_d = 0` the large shareholder sells: her rule compares `ν p_d + s G_d` with
+`(ν + s E_s) p_d` (for a measurable `act`, `E(V; ã = d)` with the price after a sale times
+`Pr(ã = d)`), so that such an observation is a tie, which goes to selling. When
+`Pr(no sale) = 0`, the price after no sale is `ν`, as `E_ns` is read as `0`.
+`ExitModel.isEquilibrium_unique_disciplining` holds under these conventions.
 
 ## References
 
@@ -234,9 +236,10 @@ manager acted. Let `q_d = 1` if `sell d` and `q_d = θ` otherwise, `p₁ = μ(ac
 `Pr(no sale) = (1 - q₁) p₁ + (1 - q₀) p₀`, `E_s = q₁ G₁ / Pr(sale)` and
 `E_ns = (1 - q₁) G₁ / Pr(no sale)`, with `E_ns` read as `0` when `Pr(no sale) = 0`. When `act`
 is measurable, `p_d = Pr(ã = d)`, `G₁ = E(ã δ̃)`, `Pr(sale)` and `Pr(no sale)` are the
-probabilities of a sale and of no sale, `E_s` and `E_ns` are the market's expectations of `ã δ̃`
-after a sale and after no sale, and `ν p_d + s G_d = E(V; ã = d)`. The period-1 price is
-`ν + s E_s` after a sale and `ν + s E_ns` after no sale. The profile is an equilibrium when
+probabilities of a sale and of no sale, `E_s` is the market's expectation of `ã δ̃` after a sale,
+`E_ns` is that after no sale when `Pr(no sale) > 0`, and `ν p_d + s G_d = E(V; ã = d)`. The
+period-1 price is `ν + s E_s` after a sale and `ν + s E_ns` after no sale. The profile is an
+equilibrium when
 * for every real `δ`, `δ ∈ act` exactly when `U(δ, 0) ≤ U(δ, 1)`, where
   `U(δ, d) = ω₁ π_d + ω₂ (ν + s d δ) - s d β` and
   `π_d = q_d (ν + s E_s) + (1 - q_d) (ν + s E_ns)`, so that ties go to acting;
@@ -255,12 +258,12 @@ which she never sells or sells only some of her shares: "Eliminating these equil
 require restrictions on out-of-equilibrium beliefs. This is not necessary when θ > 0 since in
 this case exit always occurs with positive probability."
 
-Correction: two conventions settle the events of probability zero. (1) After an observation
-`ã = d` with `p_d = 0` she sells, as the second clause is then `0 ≤ 0`. (2) When
-`Pr(no sale) = 0`, the price after no sale is `ν`, as `E_ns` is read as `0`. They fix her trade
-and the price after events of probability zero, restrictions of the kind footnote 9 calls
-unnecessary when `θ > 0`; they are a correction, since no sale can have probability zero
-(`Pr(no sale) = 0` when `q₁ = 1` and `p₀ = 0`).
+Correction: two conventions settle the cases `p_d = 0` and `Pr(no sale) = 0`, events of
+probability zero when `act` is measurable. (1) After an observation `ã = d` with `p_d = 0` she
+sells, as the second clause is then `0 ≤ 0`. (2) When `Pr(no sale) = 0`, the price after no sale
+is `ν`, as `E_ns` is read as `0`. They fix her trade and the price in these cases, restrictions
+of the kind footnote 9 calls unnecessary when `θ > 0`; they are a correction, since no sale can
+have probability zero (`Pr(no sale) = 0` when `q₁ = 1` and `p₀ = 0`).
 
 Source: A. R. Admati and P. Pfleiderer, *Rev. Financ. Stud.* 22(7) (2009) 2645–2685, numbering
 of the July 2007 Stanford GSB Research Paper No. 1918(R2) (the version read): Section 1 and
@@ -429,8 +432,8 @@ theorem valueOn_le_iff (P : AgencyProblem) (act : Set ℝ) (sell : Bool → Bool
     ring
   rw [← sub_nonneg, h, sub_nonneg]
 
--- `P₁(sale) Pr(sale) = q₁ (ν p₁ + s G₁) + q₀ (ν p₀ + s G₀)`: when `act` is measurable, the price
--- after a sale is the expected firm value given a sale.
+-- `P₁(sale) Pr(sale) = q₁ (ν p₁ + s G₁) + q₀ (ν p₀ + s G₀)` when `Pr(sale) ≠ 0`: when `act` is
+-- measurable, the price after a sale is the expected firm value given a sale.
 theorem priceSale_mul_saleMass (P : AgencyProblem) (act : Set ℝ) (sell : Bool → Bool)
     (h : m.saleMass act sell ≠ 0) :
     m.priceSale P act sell * m.saleMass act sell =
