@@ -36,22 +36,13 @@ noncomputable def alleleLaw (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : PMF Bool
     rw [← ENNReal.ofReal_add hp0 (sub_nonneg.mpr hp1)]
     simp)
 
-/-- The four independent population alleles. Random union of gametes from homozygous parents
-with allele law `alleleLaw p` gives the Hardy–Weinberg law in each individual. -/
-noncomputable def referencePrior (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : PMF Genotype := by
-  let G := (alleleLaw p hp0 hp1).map fun a => (a, a)
-  let H := MathlibExt.Biology.PopulationGenetics.HardyWeinberg.offspring G
-  refine PMF.ofFintype (fun g =>
-    (MathlibExt.Biology.PopulationGenetics.HardyWeinberg.gamete G g.1.1 *
-      MathlibExt.Biology.PopulationGenetics.HardyWeinberg.gamete G g.1.2) *
-    (MathlibExt.Biology.PopulationGenetics.HardyWeinberg.gamete G g.2.1 *
-      MathlibExt.Biology.PopulationGenetics.HardyWeinberg.gamete G g.2.2)) ?_
-  simp_rw [← MathlibExt.Biology.PopulationGenetics.HardyWeinberg.offspring_apply G]
-  rw [Fintype.sum_prod_type]
-  have hsum : ∑ a, H a = 1 := by simpa only [tsum_fintype] using H.tsum_coe
-  change ∑ a, ∑ b, H a * H b = 1
-  simp_rw [← Finset.mul_sum, hsum, mul_one]
-  exact hsum
+/-- The four population alleles: the two individuals are independent, and each has the
+Hardy–Weinberg law `offspring G` of random union of gametes from homozygous parents `G` with
+allele law `alleleLaw p`. -/
+noncomputable def referencePrior (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : PMF Genotype :=
+  MathlibExt.Biology.PopulationGenetics.HardyWeinberg.iidGenotype
+    (MathlibExt.Biology.PopulationGenetics.HardyWeinberg.offspring
+      ((alleleLaw p hp0 hp1).map fun a => (a, a)))
 
 /-- Place the shared allele in haplotype A when `isA` is true, and in B otherwise. -/
 def phasedPair (isA shared unshared : Bool) : Bool × Bool :=
@@ -97,7 +88,7 @@ These scores are also the likelihood ratios against non-IBD. In particular, stat
 
 Source: H. Ringbauer, Y. Huang, A. Akbari, S. Mallick, I. Olalde, N. Patterson and D. Reich,
 "Accurate detection of identity-by-descent segments in human ancient DNA", Nature Genetics 56
-(2024), Methods, "Emission probabilities", Equations 2–8,
+(2024), Methods, "Emission probabilities", Equations 4–8,
 https://doi.org/10.1038/s41588-023-01582-w, PMCID: PMC10786714. -/
 public theorem_wanted likelihood_eq_bayesScore (p : ℝ) (hp0 : 0 < p) (hp1 : p < 1)
     (x : Dosages) (hx1A : x.1.1 ∈ Set.Icc 0 1) (hx1B : x.1.2 ∈ Set.Icc 0 1)

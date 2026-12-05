@@ -1,4 +1,5 @@
 # Reference Prior
 
-The four independent population alleles. Random union of gametes from homozygous parents
-with allele law `alleleLaw p` gives the Hardy–Weinberg law in each individual.
+The four population alleles: the two individuals are independent, and each has the
+Hardy–Weinberg law `offspring G` of random union of gametes from homozygous parents `G` with
+allele law `alleleLaw p`.
