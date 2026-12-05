@@ -18,8 +18,8 @@ import Mathlib.Logic.Equiv.Set
 For a real or complex square matrix, irreducibility in the sense of its nonzero support means
 that its directed support is strongly connected. This is equivalent to having an edge out of
 every nonempty proper set of indices, or to not being block upper triangular after a simultaneous
-relabeling into two nonempty blocks. It holds when every off-diagonal entry is nonzero, and it
-passes to the transpose. Only zero is needed on the entries.
+relabeling into two nonempty blocks. It holds when every off-diagonal entry is nonzero, and a
+matrix has it iff its transpose does. Only zero is needed on the entries.
 
 ## References
 
@@ -83,6 +83,14 @@ theorem IsSupportIrreducible.transpose {A : Matrix ι ι R} (hA : IsSupportIrred
   refine ReflTransGen.mono ?_ i j (reflTransGen_swap.2 (hA j i))
   intro k l hkl
   exact ⟨Ne.symm hkl.1, hkl.2⟩
+
+/-- **Support irreducibility of the transpose.** A square matrix `A`, with entries in any type
+with a zero, is support-irreducible iff its transpose `Aᵀ` is.
+
+Source: derived here from `IsSupportIrreducible.transpose`, applied to `A` and to `Aᵀ`. -/
+theorem isSupportIrreducible_transpose_iff {A : Matrix ι ι R} :
+    IsSupportIrreducible A.transpose ↔ IsSupportIrreducible A :=
+  ⟨fun h => h.transpose, fun h => h.transpose⟩
 
 /-- Every cut with nonempty top `s` and nonempty bottom `sᶜ` has a nonzero entry whose row is
 in the bottom and whose column is in the top, exactly when the matrix is support-irreducible. -/

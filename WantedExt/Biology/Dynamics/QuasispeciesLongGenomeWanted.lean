@@ -55,8 +55,8 @@ open scoped lp
 `k ≤ i⁻` and `y₀ₘ > 0` for some `m` with `i⁻ < m ≤ i`.
 
 Dalmau (2017), Theorem 3.1, uses this condition for `i = i_h ∈ I(f) = {i₁ < ⋯ < i_N}`, where
-`i⁻ = i_{h-1}` and `i₀ = -1`, for `a > 0` and fitnesses satisfying Assumption (B):
-`f(0) > f(k) > 0` for `k ≥ 1` and `f(k) → 1`.
+`i⁻ = i_{h-1}` with the convention `i₀ = -1`, for `a > 0` and fitnesses satisfying
+Assumption (B): `f(0) > f(k) > 0` for `k ≥ 1` and `f(k) → 1`.
 
 Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
 (2017), Theorem 3.1. -/
@@ -75,7 +75,8 @@ every `i ∈ I(f)`, `yₖ(t) → ρⁱₖ` as `t → ∞` for every `k` iff `y�
 `f(i) e^{-a} ≠ 1` for every `i` with `f(j) < f(i)` for all `j > i`, and `y(0)` satisfies that
 condition for no `i ∈ I(f)`, then `yₖ(t) → 0` for every `k`.
 
-Dalmau (2017), Theorem 3.1, states the last clause without the condition on `f(i) e^{-a}`.
+Dalmau (2017), Theorem 3.1, states the last clause without the condition on `f(i) e^{-a}`; the
+condition corrects it.
 
 Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
 (2017), Theorem 3.1. -/
@@ -104,7 +105,7 @@ every `k ≤ i⁻` and `yₘ(0) > 0` for some `m` with `i⁻ < m ≤ i`; in that
 `j > i`, and `y(0)` satisfies that condition for no `i ∈ I(f)`, then `yₖ(n) → 0` for every `k`.
 
 Dalmau (2017) states this, by analogy with Theorem 3.1, with the last clause without the
-condition on `f(i) e^{-a}`.
+condition on `f(i) e^{-a}`; the condition corrects it.
 
 Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
 (2017), Section 2 (the model (DM∞)) and the sentence after Theorem 3.3. -/

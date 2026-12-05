@@ -135,8 +135,9 @@ private theorem dotProduct_pos_of_pos [Nonempty ι] {u v : ι → ℝ} (hu : ∀
     (hv : ∀ i, 0 < v i) : 0 < u ⬝ᵥ v :=
   Finset.sum_pos (fun i _ => mul_pos (hu i) (hv i)) Finset.univ_nonempty
 
-/-- **Left and right eigenvalues agree.** Let `W` be a real square matrix on a finite index type,
-and let `u`, `v` be real vectors with `u ⬝ᵥ v ≠ 0`, `W v = s v` and `uᵀ W = r uᵀ`. Then `s = r`.
+/-- **A left and a right eigenvector with nonzero dot product share their eigenvalue.** Let `W`
+be a real square matrix on a finite index type, and let `u`, `v` be real vectors with
+`u ⬝ᵥ v ≠ 0`, `W v = s v` and `uᵀ W = r uᵀ`. Then `s = r`.
 
 Source: derived here (both eigenvalues are `uᵀ W v / u ⬝ᵥ v`). -/
 theorem eigenvalue_eq_of_dotProduct_ne_zero {r s : ℝ} {u v : ι → ℝ} (huv : u ⬝ᵥ v ≠ 0)
