@@ -6,7 +6,7 @@ $$
 \forall i,j\in I,\quad f(i)=f(j)\ \Longrightarrow\ w(i)=w(j).
 $$
 
-Here “can be answered” means there exists a function $h$ on the attainable coarse histograms with $Q_w(n)=h(T_fn)$ for every $n$. The recovering function is unique on those histograms. Under the stated condition it can be chosen additive on the whole coarse space.
+Here “can be answered” means there exists a function $h$ on the attainable coarse histograms with $Q_w(n)=h(T_fn)$ for every $n$. The recovering function is unique on those histograms. Under the stated condition it extends to an additive function from all coarse histograms $\mathbb N^K$ to $\mathbb Z$.
 
 ## Proof idea
 
