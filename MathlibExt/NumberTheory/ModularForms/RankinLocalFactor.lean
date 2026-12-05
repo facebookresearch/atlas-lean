@@ -159,7 +159,7 @@ For the eigenvalue `a_p = α + β` of a Hecke eigenform, `αβ = ε(p) p^{k-1}` 
 is the local factor at `p` of `∑_n |Λ(n)|² n^{-s}`. By the local identity
 `S · D = 1 - |αβ|² t²` with `D = (1 - |α|² t)(1 - |β|² t)|1 - α conj(β) t|²` (`tsum_norm_sq_mul`,
 from `PowerSeries.mk_completeHomogeneousTwo_mul`), `log S - log (1 - |αβ|² t²) = -log D`, and
-`-log D ≥ |α + β|² t` by main's `MetaMathlibExt.RankinLocal.exists_inv_four_factors_eq_exp`.
+`-log D ≥ |α + β|² t` by `MetaMathlibExt.RankinLocal.exists_inv_four_factors_eq_exp`.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, Démonstration 5.2, pp. 518–519 (the coefficients `|Tr(φ_p^m)|²/m` of
@@ -187,7 +187,7 @@ theorem le_log_tsum (α β : ℂ) {t : ℝ} (ht : 0 ≤ t) (hb : ‖α * β‖ *
   have hS : ∑' r, ‖h r α β‖ ^ 2 * t ^ r = (1 - ‖α * β‖ ^ 2 * t ^ 2) / localDen α β t := by
     rw [← key, mul_div_cancel_right₀ _ hD.ne']
   rw [hS, Real.log_div hN.ne' hD.ne']
-  -- `D⁻¹ = exp T` with `T ≥ |α + β|² t`, by main's `RankinLocal.exists_inv_four_factors_eq_exp`
+  -- `D⁻¹ = exp T` with `T ≥ |α + β|² t`, by `RankinLocal.exists_inv_four_factors_eq_exp`
   obtain ⟨T, hT, hP⟩ := MetaMathlibExt.RankinLocal.exists_inv_four_factors_eq_exp ht hx hy
   have hc : starRingEnd ℂ (1 - α * starRingEnd ℂ β * t) = 1 - β * starRingEnd ℂ α * t := by
     simp only [map_sub, map_one, map_mul, Complex.conj_ofReal, Complex.conj_conj]
