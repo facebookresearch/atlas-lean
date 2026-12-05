@@ -5,4 +5,4 @@ Let $X$ and $Y$ be topological spaces, $K\subseteq X$ compact, and $f:X\to Y$ a 
 ## Sources
 
 - James R. Munkres, *Topology*, 2nd ed. (2000), §26, Theorem 26.5 applied to the restriction to $K$. See also [Gardner, §26, p. 6](https://faculty.etsu.edu/gardnerr/5357/notes/Munkres-26.pdf#page=6).
-- [`IsCompact.image_of_continuousOn`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Compactness/Compact.lean#L110), the restriction version.
+- [`IsCompact.image_of_continuousOn`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Compactness/Compact.lean#L110 "IsCompact.image_of_continuousOn"), the restriction version.
