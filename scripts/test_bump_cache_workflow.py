@@ -15,9 +15,12 @@ Run with: python3 -m unittest discover -s scripts -p test_bump_cache_workflow.py
 
 from __future__ import annotations
 
+import functools
 import os
 import re
+import shlex
 import subprocess
+import sys
 import tempfile
 import textwrap
 import time
@@ -28,6 +31,26 @@ ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = ROOT / ".github" / "workflows"
 CI = WORKFLOWS / "ci.yml"
 WARM = WORKFLOWS / "bump-cache.yml"
+
+
+@functools.cache
+def gnu_realpath_m() -> bool:
+    """Whether the `realpath` on PATH takes GNU's `-m`, as the workflows' Ubuntu runners' does."""
+    try:
+        return subprocess.run(["realpath", "-m", "/"], capture_output=True).returncode == 0
+    except OSError:
+        return False
+
+
+# A stand-in for GNU `realpath -m` where `realpath` lacks `-m` (the BSD one, as on macOS). As GNU's
+# does, it resolves the symlinks of the part of each path that exists, `..` included, and lets the
+# rest be missing.
+REALPATH_STAND_IN = f"""#!/bin/sh
+[ "$1" = -m ] || {{ echo "realpath stand-in: only -m is supported" >&2; exit 2; }}
+shift
+exec {shlex.quote(sys.executable)} -c \\
+  'import os, sys; print("\\n".join(os.path.realpath(p) for p in sys.argv[1:]))' "$@"
+"""
 
 HASH = "${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}"
 CI_PREFIX = "lake-build-${{ runner.os }}-" + HASH + "-"
@@ -341,9 +364,18 @@ class GuardInputTest(unittest.TestCase):
         start = script.index("put() {")
         self.put = script[start:script.index("\n}\n", start) + 3]
         self.tmp = tempfile.TemporaryDirectory()
-        self.repo = Path(self.tmp.name) / "repo"
-        self.guard = Path(self.tmp.name) / "guard"
+        # Resolved, as the runners' /tmp is: `realpath -m` resolves the guard tree's own path too, and a
+        # symlinked temporary directory (macOS's /var) would put every destination outside the tree.
+        root = Path(self.tmp.name).resolve()
+        self.repo = root / "repo"
+        self.guard = root / "guard"
         (self.guard / "pr").mkdir(parents=True)
+        self.env = dict(os.environ)
+        if not gnu_realpath_m():
+            (root / "bin").mkdir()
+            (root / "bin" / "realpath").write_text(REALPATH_STAND_IN)
+            (root / "bin" / "realpath").chmod(0o755)
+            self.env["PATH"] = f"{root / 'bin'}{os.pathsep}{self.env.get('PATH', '')}"
         subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
         (self.repo / "docs").mkdir()
         (self.repo / "docs" / "README.md").write_text("readme\n")
@@ -357,7 +389,8 @@ class GuardInputTest(unittest.TestCase):
 
     def call(self, file: str, required: str) -> subprocess.CompletedProcess:
         script = f'set -euo pipefail\nguard="{self.guard}"\n{self.put}\nput pr HEAD "{file}" {required}\n'
-        return subprocess.run(["bash", "-e", "-c", script], cwd=self.repo, capture_output=True, text=True)
+        return subprocess.run(["bash", "-e", "-c", script], cwd=self.repo, capture_output=True, text=True,
+                              env=self.env)
 
     def test_present_file_is_copied(self) -> None:
         self.assertEqual(self.call("docs/README.md", "true").returncode, 0)
@@ -384,6 +417,38 @@ class GuardInputTest(unittest.TestCase):
         finally:
             (self.guard / "pr" / "docs").chmod(0o700)
         self.assertNotEqual(proc.returncode, 0, "a present file that cannot be copied must stop the run")
+
+    def test_a_destination_through_a_symlink_out_of_the_tree_fails(self) -> None:
+        # `realpath -m` resolves a symlinked directory of the destination, so a link out of the guard
+        # tree is refused before anything is written through it.
+        outside = self.guard.parent / "outside"
+        outside.mkdir()
+        os.symlink(outside, self.guard / "pr" / "docs")
+        proc = self.call("docs/README.md", "false")
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("refusing to copy docs/README.md", proc.stdout)
+        self.assertEqual(list(outside.iterdir()), [])
+
+    def test_the_realpath_stand_in_resolves_as_gnu_realpath_m(self) -> None:
+        root = self.guard.parent
+        # The link's target lies under another parent, so resolving `link/..` physically (as GNU's
+        # `-m` does) and lexically (dropping `link/..` before resolving) give different paths.
+        (root / "a" / "b" / "real").mkdir(parents=True)
+        os.symlink(root / "a" / "b" / "real", root / "link")
+        stand_in = root / "stand-in"
+        stand_in.write_text(REALPATH_STAND_IN)
+        stand_in.chmod(0o755)
+        cases = {f"{root}/link/missing/file": f"{root}/a/b/real/missing/file",
+                 f"{root}/link/../escape": f"{root}/a/b/escape",
+                 f"{root}/a/b/real/./missing/../file": f"{root}/a/b/real/file"}
+        for path, expected in cases.items():
+            with self.subTest(path=path):
+                out = subprocess.run([str(stand_in), "-m", path], capture_output=True, text=True, check=True)
+                self.assertEqual(out.stdout, expected + "\n")
+                if gnu_realpath_m():
+                    gnu = subprocess.run(["realpath", "-m", path], capture_output=True, text=True, check=True)
+                    self.assertEqual(gnu.stdout, out.stdout)
+        self.assertNotEqual(subprocess.run([str(stand_in), path], capture_output=True).returncode, 0)
 
 if __name__ == "__main__":
     unittest.main()
