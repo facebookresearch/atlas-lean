@@ -1,6 +1,6 @@
 # PLS-completeness persists for network congestion games with linear delays
 
-Computing a pure Nash equilibrium is PLS-complete already for asymmetric network congestion games, with directed or with undirected edges, in which every edge has a linear delay function $d_e(x) = a_e x$ with $a_e \ge 0$. The reductions are tight, so such games have initial states from which every best-response sequence is exponentially long; by adding a common source and a common sink, the same holds for symmetric network congestion games with linear delays, even though a pure equilibrium of a symmetric network game can be computed in polynomial time.
+Computing a pure Nash equilibrium is PLS-complete already for asymmetric network congestion games, with directed or with undirected edges, in which every edge has a non-decreasing linear delay function $d_e(x) = a_e x + b_e$ with $a_e, b_e \ge 0$; in the directed asymmetric case the delays can moreover be taken offset-free, $d_e(x) = a_e x$. The reductions are tight, so such games have initial states from which every best-response sequence is exponentially long; by adding a common source and a common sink, the same holds for symmetric network congestion games with linear delays, even though a pure equilibrium of a symmetric network game can be computed in polynomial time.
 
 ## Proof sketch
 

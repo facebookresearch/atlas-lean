@@ -15,6 +15,7 @@ The distinct substrings of length $k$ correspond to the suffixes of length at le
 - [Suffix array](../../data-structures/tries-and-integer-dictionaries/suffix-array/suffix-array.md)
 - [The LCP array](../../data-structures/tries-and-integer-dictionaries/suffix-array/lcp-array.md)
 - [Kasai's algorithm runs in linear time](../../data-structures/tries-and-integer-dictionaries/suffix-array/construction-time-of-suffix-arrays-lcp-arrays-and-suffix-trees.md)
+- [Suffix-array construction by the DC3 algorithm](../../data-structures/tries-and-integer-dictionaries/suffix-array/dc3-suffix-array-construction.md)
 
 ## Sources
 

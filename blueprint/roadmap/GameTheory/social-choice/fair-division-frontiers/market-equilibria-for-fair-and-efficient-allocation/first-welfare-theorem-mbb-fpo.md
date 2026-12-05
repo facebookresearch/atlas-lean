@@ -1,6 +1,6 @@
 # First welfare theorem: price-supported allocations are fractionally Pareto optimal
 
-Throughout, $N = \{1, \dots, n\}$ is a finite set of agents and $M$ a finite set of indivisible goods; agent $i$ has an additive valuation $v_i(S) = \sum_{g \in S} v_i(g)$ with $v_i(g) \ge 0$. Assume every agent values some good positively and every good is valued positively by some agent. If an integral allocation $X$ is supported by a price vector $p > 0$ in the maximum bang-per-buck sense, then $X$ is fractionally Pareto optimal. Conversely, every fPO allocation is supported by some positive price vector.
+Throughout, $N = \{1, \dots, n\}$ is a finite set of agents and $M$ a finite set of indivisible goods; agent $i$ has an additive valuation $v_i(S) = \sum_{g \in S} v_i(g)$ with every $v_i(g)$ a nonnegative integer (equivalently, by scaling, a nonnegative rational). Assume every agent values some good positively and every good is valued positively by some agent. If an integral allocation $X$ in which every bundle $X_i$ is nonempty is supported by a price vector $p > 0$ in the maximum bang-per-buck sense, then $X$ is fractionally Pareto optimal. Conversely, every fPO allocation is supported by some positive price vector.
 
 ## Proof sketch
 
@@ -13,4 +13,4 @@ Suppose a fractional $y$ Pareto-dominates $X$. For each agent, $v_i(y_i) \le \al
 
 ## Sources
 
-- S. Barman, S. K. Krishnamurthy, R. Vaish, "Finding Fair and Efficient Allocations", EC 2018, arXiv:1707.04731.
+- S. Barman, S. K. Krishnamurthy, R. Vaish, "Finding Fair and Efficient Allocations", EC 2018, arXiv:1707.04731, Section 2, Section 4.1, Proposition 1 and Theorem 4 (Appendix B.3).

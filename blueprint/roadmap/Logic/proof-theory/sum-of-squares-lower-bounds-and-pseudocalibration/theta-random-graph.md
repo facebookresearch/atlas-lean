@@ -1,6 +1,6 @@
-# Juhász / Feige–Krauthgamer: degree-2 SoS fails for cliques of size o(sqrt n)
+# Juhász / Feige–Krauthgamer: the Lovász theta function of G(n, 1/2) is of order sqrt n
 
-For $G \sim G(n, 1/2)$, with high probability the Lovász theta function of the complement satisfies $\vartheta(\overline{G}) = \Theta(\sqrt{n})$; equivalently the degree-$2$ SoS clique relaxation has value $\Theta(\sqrt{n})$. Hence degree-$2$ SoS distinguishes planted cliques of size $k \ge C\sqrt{n}$ but not of size $o(\sqrt{n})$; the same $\Theta(\sqrt{n})$ behaviour persists for a constant number of rounds of the semidefinite Lovász-Schrijver hierarchy $\mathrm{LS}_+$, whose $r$-th round has value $\sqrt{n}/2^{\Theta(r)}$ with high probability.
+For $G \sim G(n, 1/2)$, with high probability the Lovász theta function of the complement satisfies $\vartheta(\overline{G}) = \Theta(\sqrt{n})$; equivalently the degree-$2$ SoS clique relaxation has value $\Theta(\sqrt{n})$; Lovász gives $\frac13\sqrt{n} < \vartheta(G(n,1/2)) < 3\sqrt{n}$ with high probability (Theorem 6.2.1). Hence degree-$2$ SoS distinguishes planted cliques of size $k \ge C\sqrt{n}$ for a large enough constant $C$. For the semidefinite Lovász–Schrijver hierarchy $\mathrm{LS}_+$, Feige and Krauthgamer state that the value of the $r$-th relaxation is roughly $\sqrt{n/2^r}$, almost surely.
 
 ## Proof sketch
 

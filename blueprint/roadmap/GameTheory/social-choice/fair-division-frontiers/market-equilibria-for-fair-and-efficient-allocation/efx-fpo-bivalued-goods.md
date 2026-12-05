@@ -1,6 +1,6 @@
 # EFX and fractionally Pareto optimal allocations for bivalued instances
 
-Throughout, $N = \{1, \dots, n\}$ is a finite set of agents and $M$ a finite set of indivisible goods; agent $i$ has an additive valuation $v_i(S) = \sum_{g \in S} v_i(g)$ with $v_i(g) \ge 0$. Assume there are $0 < a < b$ with $v_i(g) \in \{a, b\}$ for all $i, g$. Then an allocation that is simultaneously EFX and fractionally Pareto optimal exists and can be computed in polynomial time.
+Throughout, $N = \{1, \dots, n\}$ is a finite set of agents and $M$ a finite set of indivisible goods; agent $i$ has an additive valuation $v_i(S) = \sum_{g \in S} v_i(g)$ with $v_i(g) \ge 0$. Assume there are positive integers $a < b$ (equivalently positive rationals, since EFX and fPO are invariant under scaling all valuations) with $v_i(g) \in \{a, b\}$ for all $i, g$. Then an allocation that is simultaneously EFX and fractionally Pareto optimal exists and can be computed in polynomial time.
 
 ## Proof sketch
 
@@ -18,4 +18,4 @@ Run a market-based algorithm that keeps an MBB-supported allocation, where by sc
 
 ## Sources
 
-- J. Garg, A. Murhekar, "Computing fair and efficient allocations with few utility values", SAGT 2021; Theoretical Computer Science 962 (2023).
+- J. Garg, A. Murhekar, "Computing fair and efficient allocations with few utility values", SAGT 2021; Theoretical Computer Science 962 (2023), Section 2 and Theorem 3.

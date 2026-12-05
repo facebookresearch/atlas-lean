@@ -1,6 +1,6 @@
 # MBB-supported price envy-freeness up to one good implies EF1
 
-Throughout, $N = \{1, \dots, n\}$ is a finite set of agents and $M$ a finite set of indivisible goods; agent $i$ has an additive valuation $v_i(S) = \sum_{g \in S} v_i(g)$ with $v_i(g) \ge 0$. Assume every agent values some good positively and every good is valued positively by some agent. If $X$ is supported by prices $p > 0$ in the maximum bang-per-buck sense and $(X, p)$ is pEF1, then $X$ is EF1 and fractionally Pareto optimal.
+Throughout, $N = \{1, \dots, n\}$ is a finite set of agents and $M$ a finite set of indivisible goods; agent $i$ has an additive valuation $v_i(S) = \sum_{g \in S} v_i(g)$ with every $v_i(g)$ a nonnegative integer (equivalently, by scaling, a nonnegative rational). Assume every agent values some good positively and every good is valued positively by some agent. If $X$ is supported by prices $p > 0$ in the maximum bang-per-buck sense and $(X, p)$ is pEF1, then $X$ is EF1, and if moreover every bundle $X_i$ is nonempty, $X$ is fractionally Pareto optimal.
 
 ## Proof sketch
 
@@ -19,4 +19,4 @@ For agents $i, j$ choose $g$ as in pEF1. Then $v_i(X_i) = \alpha_i\, p(X_i) \ge 
 
 ## Sources
 
-- S. Barman, S. K. Krishnamurthy, R. Vaish, "Finding Fair and Efficient Allocations", EC 2018, arXiv:1707.04731.
+- S. Barman, S. K. Krishnamurthy, R. Vaish, "Finding Fair and Efficient Allocations", EC 2018, arXiv:1707.04731, Section 2, Proposition 1 and Lemma 2 (with $\varepsilon = 0$).
