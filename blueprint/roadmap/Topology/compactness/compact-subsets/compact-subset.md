@@ -2,7 +2,9 @@
 
 Let $K$ be a subset of a topological space $X$. The set $K$ is *compact* if every proper filter on $X$ containing $K$ has a cluster point in $K$: for some $x\in K$, every neighborhood of $x$ meets every member of the filter.
 
-Equivalently, every [open cover of $K$](finite-subcover.md) has a finite subcover. This uses the subspace topology on $K$ and does not require $K$ to be closed or $X$ to be compact or Hausdorff. A [compact space](../../topological-spaces/compact-space.md) is the case $K=X$.
+## Remarks
+
+For the open-cover characterization, see [Compactness by finite subcovers](finite-subcover.md). Compactness of $K$ refers to its subspace topology: $K$ need not be closed, and $X$ need not be compact or Hausdorff. A [compact space](../../topological-spaces/compact-space.md) is the case $K=X$.
 
 ## Sources
 
