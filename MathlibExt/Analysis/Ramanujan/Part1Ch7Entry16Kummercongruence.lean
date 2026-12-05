@@ -141,6 +141,15 @@ private theorem entry16Tele (x : ℝ) (N : ℕ) :
     rw [e3]
     ring
 
+/-- Since `entry16Coeff x 0 = 0`, the sum of `entry16Coeff x k` over `0 ≤ k ≤ N` equals the
+one-based partial sum `abelPartialSum (entry16Coeff x) N` over `1 ≤ k ≤ N`. -/
+private theorem entry16Coeff_sum_Icc_zero (x : ℝ) (N : ℕ) :
+    ∑ k ∈ Finset.Icc 0 N, entry16Coeff x k = abelPartialSum (entry16Coeff x) N := by
+  unfold abelPartialSum
+  rw [← Finset.add_sum_Ioc_eq_sum_Icc (f := entry16Coeff x) (Nat.zero_le N),
+    entry16Coeff_zero, zero_add]
+  rfl
+
 /-- Uniform bound on the coefficient partial sums. -/
 private theorem entry16SumBound {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) (N : ℕ) :
     ‖∑ k ∈ Finset.Icc 0 N, entry16Coeff x k‖ ≤ 1 / Real.sin (Real.pi * x) := by
@@ -150,23 +159,13 @@ private theorem entry16SumBound {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) (N : ℕ) 
       rwa [mul_one] at h)
   have hA : ∑ k ∈ Finset.Icc 0 N, entry16Coeff x k
       = ((∑ k ∈ Finset.Icc 1 N, Real.cos (2 * Real.pi * (k : ℝ) * x) : ℝ) : ℂ) := by
-    by_cases hN : N = 0
-    · subst hN
-      rw [show Finset.Icc 0 0 = ({0} : Finset ℕ) from by decide]
-      rw [show Finset.Icc 1 0 = (∅ : Finset ℕ) from by decide]
-      simp [entry16Coeff_zero]
-    · have hsplit : Finset.Icc 0 N = insert 0 (Finset.Icc 1 N) := by
-        ext k
-        simp only [Finset.mem_Icc, Finset.mem_insert]
-        omega
-      rw [hsplit, Finset.sum_insert (by simp), entry16Coeff_zero, zero_add,
-        Complex.ofReal_sum]
-      apply Finset.sum_congr rfl
-      intro k hk
-      have hk0 : k ≠ 0 := by
-        have := Finset.mem_Icc.mp hk
-        omega
-      exact entry16Coeff_of_ne (x := x) hk0
+    rw [entry16Coeff_sum_Icc_zero, abelPartialSum, Complex.ofReal_sum]
+    apply Finset.sum_congr rfl
+    intro k hk
+    have hk0 : k ≠ 0 := by
+      have := Finset.mem_Icc.mp hk
+      omega
+    exact entry16Coeff_of_ne (x := x) hk0
   have hT := entry16Tele x N
   have hDlo : -2 ≤ Real.sin ((2 * (N : ℝ) + 1) * Real.pi * x) - Real.sin (Real.pi * x) := by
     have h1 := Real.neg_one_le_sin ((2 * (N : ℝ) + 1) * Real.pi * x)
@@ -202,20 +201,7 @@ private theorem entry16IsBigO {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
       fun n => (((n : ℝ) ^ (0 : ℝ) : ℝ)) := by
   apply Asymptotics.IsBigO.of_bound (1 / Real.sin (Real.pi * x))
   filter_upwards with n
-  have hEq : abelPartialSum (entry16Coeff x) n
-      = ∑ k ∈ Finset.Icc 0 n, entry16Coeff x k := by
-    unfold abelPartialSum
-    by_cases hN : n = 0
-    · subst hN
-      rw [show Finset.Icc 1 0 = (∅ : Finset ℕ) from by decide,
-        show Finset.Icc 0 0 = ({0} : Finset ℕ) from by decide]
-      simp [entry16Coeff_zero]
-    · have hsplit : Finset.Icc 0 n = insert 0 (Finset.Icc 1 n) := by
-        ext k
-        simp only [Finset.mem_Icc, Finset.mem_insert]
-        omega
-      rw [hsplit, Finset.sum_insert (by simp), entry16Coeff_zero, zero_add]
-  rw [hEq]
+  rw [← entry16Coeff_sum_Icc_zero]
   have hB := entry16SumBound hx0 hx1 n
   have hrw : (((n : ℝ) ^ (0 : ℝ) : ℝ)) = 1 := Real.rpow_zero _
   rw [hrw, norm_one, mul_one]

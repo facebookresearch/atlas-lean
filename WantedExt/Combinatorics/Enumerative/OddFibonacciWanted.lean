@@ -57,6 +57,7 @@ public import MathlibExt.Combinatorics.Enumerative.Avoid2313124
 public import MathlibExt.Combinatorics.NoncrossingPartition.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Algebra.Polynomial.Basic
+public import MathlibExt.Combinatorics.Enumerative.Avoid3214123PositionZero
 
 set_option autoImplicit false
 
@@ -76,27 +77,6 @@ theorem_wanted card_avoid_321_3412 (n : ℕ) (hn : 1 ≤ n) :
     Nat.card {σ : Equiv.Perm (Fin n) //
       ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat3412} =
       Nat.fib (2 * n - 1)
-
-/-- **Position of the smallest entry in $(321, 4123)$-avoiding permutations.** For a natural
-number $m$, write $S_m(321, 4123)$ for the set of permutations of $\{0, 1, \dots, m-1\}$ that
-avoid both patterns $321$ and $4123$, that is, contain neither of them. Let $n \ge 1$ and let
-$j$ be a position with $j + 1 < n$. Then the number of permutations $\sigma \in S_n(321, 4123)$
-with $\sigma(j) = 0$ equals $(j + 1) \cdot |S_{n-j-1}(321, 4123)|$.
-
-In the source, positions and values start at $1$: with $k = j + 1$, the number of such
-permutations with $\sigma(k) = 1$ is $k \cdot |S_{n-k}(321, 4123)|$ for $1 \le k < n$.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", Proposition 2. -/
-theorem_wanted card_avoid_321_4123_pos_zero (n : ℕ)
-    (hn : 1 ≤ n) (j : Fin n) (hj : j.val + 1 < n) :
-    Nat.card {σ : Equiv.Perm (Fin n) //
-      ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat4123 ∧
-        σ j = ⟨0, hn⟩} =
-      (j.val + 1) * Nat.card
-        {σ : Equiv.Perm (Fin (n - j.val - 1)) //
-          ¬ HasPattern σ pat321 ∧ ¬ HasPattern σ pat4123}
 
 /-- **Smallest entry in the first two positions of $(321, 3412)$-avoiding permutations.** Let
 $n \ge 2$. Among the permutations $\sigma$ of $\{0, 1, \dots, n-1\}$ that avoid both patterns

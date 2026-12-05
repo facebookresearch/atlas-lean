@@ -7,7 +7,6 @@
 - [Hamiltonian four-species Lotka–Volterra chain](hamiltonian-four-species-lotka-volterra-chain/README.md)
 - [Nonstandard finite difference schemes](nonstandard-finite-difference-schemes/README.md)
 - [Robustness of bipartite ecological networks to extinctions](robustness-of-bipartite-ecological-networks-to-extinctions/README.md)
-- [Species co-occurrence affinity](species-co-occurrence-affinity/README.md)
 - [Species richness estimation from abundance counts](species-richness-estimation-from-abundance-counts/README.md)
 - [Stochastic Holt–Lawton apparent competition](stochastic-holt-lawton-apparent-competition/README.md)
 - [Stochastic logistic harvesting with Allee effect](stochastic-logistic-harvesting-with-allee-effect/README.md)
