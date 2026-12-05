@@ -20,8 +20,8 @@ import Mathlib.Tactic.Ring
 # A truncated gamma component with an atom at the right endpoint
 
 The continuous component is obtained by truncating the Euler gamma integral at `b` and
-rescaling by `b`. The endpoint mass makes the first moment `a / b`. The boundary term in
-the partial gamma recurrence then produces the same correction in all higher moments.
+rescaling by `b`. For `0 < a` and `a < b`, the first moment is `a / b` and the recurrence
+for the moment of order `m + 1` subtracts `(m / b) * endpointMass a b`.
 
 See Rempala and Pawlikowska, *Limit Theorems for Hybridization Reactions on Oligonucleotide
 Microarrays* (arXiv:0802.1192), Definition 3.1 and the moment identity. We use only the
@@ -50,7 +50,8 @@ public theorem lowerGamma_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : 0 < lowerG
   intro x hx
   exact mul_pos (Real.exp_pos _) (Real.rpow_pos_of_pos hx.1 _)
 
-/-- Integration by parts for the truncated gamma integral, including its endpoint term. -/
+/-- For `0 < a` and `0 ≤ b`, integration by parts gives
+`lowerGamma (a + 1) b = a * lowerGamma a b - Real.exp (-b) * b ^ a`. -/
 public theorem lowerGamma_add_one {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b) :
     lowerGamma (a + 1) b = a * lowerGamma a b - Real.exp (-b) * b ^ a := by
   have hi := kernel_integrable ha hb
@@ -75,7 +76,8 @@ public theorem lowerGamma_add_one {a b : ℝ} (ha : 0 < a) (hb : 0 ≤ b) :
   rw [add_sub_cancel_right]
   linarith
 
-/-- Weight of the atom at `1` for `0 < a < b`. -/
+/-- For `0 < a` and `a < b`, the atom at `1` has weight
+`b ^ a / (b ^ a + lowerGamma a b * (b - a) * Real.exp b)`. -/
 @[expose] public noncomputable def endpointMass (a b : ℝ) : ℝ :=
   b ^ a / (b ^ a + lowerGamma a b * (b - a) * Real.exp b)
 
@@ -85,7 +87,8 @@ private theorem massDenominator_pos {a b : ℝ} (ha : 0 < a) (hab : a < b) :
   exact add_pos (Real.rpow_pos_of_pos hb _)
     (mul_pos (mul_pos (lowerGamma_pos ha hb) (sub_pos.mpr hab)) (Real.exp_pos _))
 
-/-- The endpoint has strictly positive weight, and the continuous component has positive weight. -/
+/-- For `0 < a` and `a < b`, the endpoint mass lies strictly between `0` and `1`, so both
+components have positive weight. -/
 public theorem endpointMass_mem_Ioo {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     endpointMass a b ∈ Ioo (0 : ℝ) 1 := by
   have hb := ha.trans hab
@@ -105,11 +108,13 @@ private theorem endpointMass_balance {a b : ℝ} (ha : 0 < a) (hab : a < b) :
   field_simp [hg, hD, Real.exp_ne_zero]
   ring
 
-/-- Moment of order `m` of the continuous component on `(0, 1)`. -/
+/-- For positive shape `a` and endpoint `b`, the continuous component has moment of order `m`
+given by `lowerGamma (a + m) b / (lowerGamma a b * b ^ m)`. -/
 @[expose] public noncomputable def continuousMoment (a b : ℝ) (m : ℕ) : ℝ :=
   lowerGamma (a + m) b / (lowerGamma a b * b ^ m)
 
-/-- Moment of order `m` of the mixture of the continuous component and the unit atom. -/
+/-- For `0 < a` and `a < b`, the mixture moment of order `m` is
+`(1 - endpointMass a b) * continuousMoment a b m + endpointMass a b`. -/
 @[expose] public noncomputable def moment (a b : ℝ) (m : ℕ) : ℝ :=
   (1 - endpointMass a b) * continuousMoment a b m + endpointMass a b
 
@@ -131,19 +136,23 @@ private theorem rawComponent_univ {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 public noncomputable def continuousLaw (a b : ℝ) : Measure ℝ :=
   (ENNReal.ofReal (lowerGamma a b))⁻¹ • Measure.map (fun x : ℝ => x / b) (rawComponent a b)
 
-/-- The mixture law: a scaled truncated gamma component and an atom at `1`. -/
+/-- For `0 < a` and `a < b`, the mixture law combines the normalized continuous component
+with weight `1 - endpointMass a b` and an atom at `1` with weight `endpointMass a b`. -/
 public noncomputable def law (a b : ℝ) : Measure ℝ :=
   ENNReal.ofReal (1 - endpointMass a b) • continuousLaw a b +
     ENNReal.ofReal (endpointMass a b) • Measure.dirac 1
 
-/-- The continuous component is the pushforward of the normalized truncated gamma kernel. -/
+/-- The continuous component maps the measure with unnormalized density
+`Real.exp (-x) * x ^ (a - 1)` on `Ioc 0 b` by `fun x => x / b` and scales it by
+`(ENNReal.ofReal (lowerGamma a b))⁻¹`. -/
 public theorem continuousLaw_def (a b : ℝ) : continuousLaw a b =
     (ENNReal.ofReal (lowerGamma a b))⁻¹ • Measure.map (fun x : ℝ => x / b)
       ((volume.restrict (Ioc 0 b)).withDensity
         (fun x => ENNReal.ofReal (Real.exp (-x) * x ^ (a - 1)))) := by
   rw [continuousLaw, rawComponent]
 
-/-- The law is the continuous component with weight `1 - endpointMass` plus the unit atom. -/
+/-- The law adds the continuous component scaled by `ENNReal.ofReal (1 - endpointMass a b)`
+and the point mass at `1` scaled by `ENNReal.ofReal (endpointMass a b)`. -/
 public theorem law_def (a b : ℝ) : law a b =
     ENNReal.ofReal (1 - endpointMass a b) • continuousLaw a b +
       ENNReal.ofReal (endpointMass a b) • Measure.dirac 1 := by
@@ -178,20 +187,22 @@ private theorem continuousLaw_one {a b : ℝ} (hb : 0 < b) :
     (withDensity_absolutelyContinuous _ _) (by simp)
   rw [hz, smul_zero]
 
-/-- The law's mass at the right endpoint is precisely the weight of its atom. -/
+/-- For `0 < b`, the law gives the singleton `{1}` mass `ENNReal.ofReal (endpointMass a b)`. -/
 public theorem law_one {a b : ℝ} (hb : 0 < b) :
     law a b ({1} : Set ℝ) = ENNReal.ofReal (endpointMass a b) := by
   rw [law, add_apply, smul_apply, smul_apply, continuousLaw_one hb,
     Measure.dirac_apply_of_mem (mem_singleton 1)]
   simp [smul_eq_mul]
 
-/-- Integrate an observable against the two components in the original integral coordinates. -/
+/-- The weighted integral expression for an observable in the original coordinates,
+with the atom contributing `endpointMass a b * f 1`. -/
 @[expose] public noncomputable def expectation (a b : ℝ) (f : ℝ → ℝ) : ℝ :=
   (1 - endpointMass a b) *
       ((∫ x in (0 : ℝ)..b, Real.exp (-x) * x ^ (a - 1) * f (x / b)) / lowerGamma a b) +
     endpointMass a b * f 1
 
-/-- Evaluating the integral formula on powers gives the mixture moments. -/
+/-- For `0 < a` and `0 < b` and any natural `m`,
+`expectation a b (fun x => x ^ m) = moment a b m`. -/
 public theorem expectation_pow {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (m : ℕ) :
     expectation a b (fun x : ℝ => x ^ m) = moment a b m := by
   have hI : (∫ x in (0 : ℝ)..b, Real.exp (-x) * x ^ (a - 1) * (x / b) ^ m) =
@@ -249,7 +260,8 @@ private theorem integral_continuousLaw_pow {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     ENNReal.toReal_inv, ENNReal.toReal_ofReal (lowerGamma_pos ha hb).le, smul_eq_mul,
     div_eq_inv_mul]
 
-/-- The mathematical moments equal the integrals of powers under the mixture law. -/
+/-- For `0 < a` and `a < b` and any natural `m`, the integral of `x ^ m` against `law a b`
+is `moment a b m`. -/
 public theorem integral_pow_law {a b : ℝ} (ha : 0 < a) (hab : a < b) (m : ℕ) :
     (∫ x, x ^ m ∂law a b) = moment a b m := by
   have hb := ha.trans hab
@@ -271,11 +283,12 @@ private theorem continuousMoment_succ {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (m :
   rw [lowerGamma_add_one (by positivity) hb.le, Real.rpow_add hb, Real.rpow_natCast]
   field_simp [hg, hb.ne']
 
-/-- The zeroth moment is one. -/
+/-- For `0 < a` and `0 < b`, the zeroth moment is `1`. -/
 public theorem moment_zero {a b : ℝ} (ha : 0 < a) (hb : 0 < b) : moment a b 0 = 1 := by
   simp [moment, continuousMoment, (lowerGamma_pos ha hb).ne']
 
-/-- The moments of the mixture satisfy the recurrence with the endpoint-mass correction. -/
+/-- For `0 < a` and `a < b` and any natural `m`, the moments satisfy
+`moment a b (m + 1) = (m + a) / b * moment a b m - (m : ℝ) / b * endpointMass a b`. -/
 public theorem moment_succ {a b : ℝ} (ha : 0 < a) (hab : a < b) (m : ℕ) :
     moment a b (m + 1) = (m + a) / b * moment a b m - (m : ℝ) / b * endpointMass a b := by
   have hb := ha.trans hab
@@ -289,7 +302,7 @@ public theorem moment_succ {a b : ℝ} (ha : 0 < a) (hab : a < b) (m : ℕ) :
       field_simp [hb.ne']
       ring
 
-/-- The mean is the ratio of the shape and upper-endpoint parameters. -/
+/-- For `0 < a` and `a < b`, the mean `moment a b 1` is `a / b`. -/
 public theorem moment_one {a b : ℝ} (ha : 0 < a) (hab : a < b) : moment a b 1 = a / b := by
   simpa [moment_zero ha (ha.trans hab)] using moment_succ ha hab 0
 
