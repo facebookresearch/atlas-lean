@@ -4,7 +4,7 @@ This page covers a research target for the neutral $K$-allele Wright–Fisher di
 
 - each face of the simplex, on which a given set of alleles is absent, is invariant;
 - the process restricted to a face is the diffusion with the remaining alleles;
-- alleles are lost one at a time until one remains, with the [fixation probabilities and mean time to monomorphism](neutral-k-allele-fixation-probabilities-and-mean.md) of the neutral $K$-allele model.
+- alleles are lost one at a time until one remains, with the [fixation probabilities](k-allele-fixation-probabilities.md) and [mean time to monomorphism](k-allele-mean-time-to-monomorphism.md) of the neutral $K$-allele model.
 
 ## Expansion
 
@@ -12,7 +12,8 @@ State the invariance and the restriction as process statements, with hypotheses 
 
 Prerequisites:
 
-- [Neutral K-allele fixation probabilities and mean time to monomorphism](neutral-k-allele-fixation-probabilities-and-mean.md)
+- [Fixation probabilities in the neutral K-allele diffusion](k-allele-fixation-probabilities.md)
+- [Mean time to monomorphism in the neutral K-allele diffusion](k-allele-mean-time-to-monomorphism.md)
 
 ## Sources
 
