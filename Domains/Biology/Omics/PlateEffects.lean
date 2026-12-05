@@ -70,8 +70,8 @@ the plate blocks of values as an extra hypothesis.
   plate sums, normalized by cell numbers or divided by the latent bias sums, equals that of the
   expected cell counts). These are logarithms of ratios of means, not expectations of logarithms.
 * Conditional versus unconditional variability: `condVar_sum_count` (conditional variances of
-  cells add), `condVar_sum_count_of_negBinomial` (cells of plate `k` with the negative binomial
-  mean–variance relation of dispersion `φ` have a sum of conditional variance
+  cells add), `condVar_sum_count_of_negBinomial` (a finite set of cells of plate `k` with the
+  negative binomial mean–variance relation of dispersion `φ` has a sum of conditional variance
   `c δ_k ∑ θ_j + φ (c δ_k)² ∑ θ_j²`) and `condCV2_sum_count_of_negBinomial` (for `n ≥ 1` such cells
   with biases `θ_j = 1`, mean `a = c δ_k` and `c ≠ 0`, the sum has conditional variance
   `n a + n φ a²` and conditional squared coefficient of variation `1 / (n a) + φ / n`),
@@ -137,10 +137,7 @@ all cell biases together. The fields say:
 * every count is square integrable, with `E (Y j | m) = δ (plate j) θ j c`;
 * for distinct cells `j ≠ j'`, the conditional moments factor,
   `E (Y j Y j' | m) = E (Y j | m) E (Y j' | m)`. The source assumes conditional independence of the
-  counts given the effects; this structure assumes only the factorization.
-
-Nothing is assumed about the conditional law beyond these moments, and no independence across
-plates of the counts is assumed or derived. -/
+  counts given the effects; this structure assumes only the factorization. -/
 structure IsPlateEffectModel {Ω ι κ : Type*} (m : MeasurableSpace Ω) {mΩ : MeasurableSpace Ω}
     (μ : Measure Ω) (plate : ι → κ)
     (δ : κ → Ω → ℝ) (θ : ι → Ω → ℝ) (Y : ι → Ω → ℝ) (c v : ℝ) : Prop where
@@ -179,10 +176,8 @@ the plate's count sum, for the latent cell biases the plate's latent bias sum. -
 def plateSum (plate : ι → κ) (X : ι → Ω → ℝ) (k : κ) : Ω → ℝ :=
   fun ω ↦ ∑ j ∈ plateCells plate k, X j ω
 
-/-- **Independent plate blocks give independent plate sums.** Generic: if the blocks of cell
-values of the different plates are independent, so are the plate sums. Block independence is a
-hypothesis of this lemma, not a consequence of `IsPlateEffectModel`, whose moment hypotheses give
-only uncorrelated plate sums (`IsPlateEffectModel.covariance_plateSum_of_ne`). -/
+/-- **Independent plate blocks give independent plate sums.** Generic: if the blocks of cell values
+of the different plates are independent, so are the plate sums. -/
 theorem iIndepFun_plateSum {plate : ι → κ} {X : ι → Ω → ℝ}
     (hblock : iIndepFun (fun k ω (j : plateCells plate k) ↦ X j ω) μ) :
     iIndepFun (plateSum plate X) μ := by
@@ -247,7 +242,7 @@ theorem integral_plateEffect_mul_cellBias (h : IsPlateEffectModel m μ plate δ 
     (h.measurable_cellBias j).aestronglyMeasurable, h.integral_plateEffect, h.integral_cellBias,
     one_mul]
 
-/-- Every cell has expected count `c`: `E Y_j = E (E (Y_j | m)) = c E δ E θ = c`. -/
+/-- Every cell has expected count `E Y_j = c`. -/
 theorem integral_count (h : IsPlateEffectModel m μ plate δ θ Y c v) (j : ι) :
     ∫ ω, Y j ω ∂μ = c := by
   rw [← integral_condExp h.le, integral_congr_ae (h.condExp_count j)]
@@ -268,9 +263,7 @@ private theorem integral_count_mul (h : IsPlateEffectModel m μ plate δ θ Y c 
 
 /-! ### Within-plate correlation -/
 
-/-- **Within-plate covariance.** Two distinct cells on the same plate have covariance `c² v`: the
-conditional covariance given the full effects vanishes by the assumed factorization of conditional
-moments, and the covariance of the conditional means is `c² (E δ² E θ_j E θ_j' - 1) = c² v`. -/
+/-- **Within-plate covariance.** Two distinct cells on the same plate have covariance `c² v`. -/
 theorem covariance_count_samePlate (h : IsPlateEffectModel m μ plate δ θ Y c v) {j j' : ι}
     (hj : j ≠ j') (hp : plate j = plate j') : cov[Y j, Y j'; μ] = c ^ 2 * v := by
   rw [covariance_eq_sub (h.memLp_count j) (h.memLp_count j'), h.integral_count,
@@ -295,8 +288,7 @@ theorem covariance_count_samePlate (h : IsPlateEffectModel m μ plate δ θ Y c 
     h.integral_cellBias, h.integral_cellBias]
   ring
 
-/-- **Different plates are uncorrelated.** Cells on different plates have covariance `0`, by the
-mutual independence of the effects and the assumed factorization of conditional moments. -/
+/-- **Different plates are uncorrelated.** Cells on different plates have covariance `0`. -/
 theorem covariance_count_otherPlate (h : IsPlateEffectModel m μ plate δ θ Y c v) {j j' : ι}
     (hp : plate j ≠ plate j') : cov[Y j, Y j'; μ] = 0 := by
   have hj : j ≠ j' := fun e ↦ hp (congrArg plate e)
@@ -316,8 +308,7 @@ theorem covariance_count_otherPlate (h : IsPlateEffectModel m μ plate δ θ Y c
 /-- **Treating cells as independent replicates understates the variance.** For any finite set of
 cells, in any design, with `c ≠ 0`, `v > 0` and two distinct cells of the set on one plate, the
 variance of their total count is strictly larger than the sum of the cell variances, the value for
-uncorrelated cells. The proof expands the variance of the total into the covariances of
-`covariance_count_samePlate` and `covariance_count_otherPlate`. -/
+uncorrelated cells. -/
 theorem sum_variance_lt_variance_sum_count (h : IsPlateEffectModel m μ plate δ θ Y c v)
     (hc : c ≠ 0) (hv : 0 < v) {s : Finset ι} {j₀ j₁ : ι} (h₀ : j₀ ∈ s) (h₁ : j₁ ∈ s)
     (hj : j₀ ≠ j₁) (hp : plate j₀ = plate j₁) :
@@ -386,7 +377,8 @@ theorem condExp_sum_count (h : IsPlateEffectModel m μ plate δ θ Y c v) {s : F
   ring
 
 omit [IsProbabilityMeasure μ] in
-/-- The plate effect of plate `k` is independent of the total bias of any cells of plate `k`. -/
+/-- The plate effect `δ_k` of plate `k` is independent of the total bias `∑_{j∈s} θ_j` of any finite
+set `s` of cells. -/
 theorem indepFun_plateEffect_sum_cellBias (h : IsPlateEffectModel m μ plate δ θ Y c v)
     {s : Finset ι} (k : κ) : IndepFun (δ k) (fun ω ↦ ∑ j ∈ s, θ j ω) μ := by
   let t : Finset (κ ⊕ ι) := s.map ⟨Sum.inr, Sum.inr_injective⟩
@@ -415,9 +407,7 @@ theorem variance_sum_cellBias (h : IsPlateEffectModel m μ plate δ θ Y c v) (s
     (fun e ↦ hj (Sum.inr_injective e) : (Sum.inr j : κ ⊕ ι) ≠ Sum.inr j')
 
 /-- **Law of total variance for a sum of cells of one plate.** For `n` cells of plate `k`,
-`Var (∑ Y_j) = E (Var (∑ Y_j | m)) + c² (v n² + (1 + v) ∑ Var θ_j)`. The second term is the
-variance of the conditional mean `c δ_k ∑ θ_j`; it contains `c² v n²`, which comes from the shared
-plate effect and does not average out over the cells. -/
+`Var (∑ Y_j) = E (Var (∑ Y_j | m)) + c² (v n² + (1 + v) ∑ Var θ_j)`. -/
 theorem variance_sum_count (h : IsPlateEffectModel m μ plate δ θ Y c v) {s : Finset ι} {k : κ}
     (hs : ∀ j ∈ s, plate j = k) :
     Var[fun ω ↦ ∑ j ∈ s, Y j ω; μ]
@@ -489,9 +479,8 @@ end CellSums
 
 section CondVar
 
-/-- **Conditional variances add.** By the assumed factorization of conditional moments, distinct
-cells are conditionally uncorrelated given the full effects, so the conditional variance of a sum
-of cells is the sum of their conditional variances. -/
+/-- **Conditional variances add.** Almost surely, the conditional variance given the full effects of
+a sum of cells is the sum of their conditional variances. -/
 theorem condVar_sum_count (h : IsPlateEffectModel m μ plate δ θ Y c v) (s : Finset ι) :
     Var[fun ω ↦ ∑ j ∈ s, Y j ω; μ | m] =ᵐ[μ] fun ω ↦ ∑ j ∈ s, Var[Y j; μ | m] ω := by
   classical
@@ -535,9 +524,10 @@ theorem condVar_sum_count (h : IsPlateEffectModel m μ plate δ θ Y c v) (s : F
   rw [sq, Finset.sum_mul_sum, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl key
 
-/-- **Negative binomial cells.** If, given the full effects, each cell of plate `k` has the negative
-binomial mean–variance relation `Var (Y_j | m) = λ_j + φ λ_j²` with `λ_j = c δ_k θ_j`, then the sum
-of the cells has conditional variance `c δ_k ∑ θ_j + φ (c δ_k)² ∑ θ_j²`. -/
+/-- **Negative binomial cells.** If, given the full effects, each cell of a finite set of cells of
+plate `k` has the negative binomial mean–variance relation `Var (Y_j | m) = λ_j + φ λ_j²` with
+`λ_j = c δ_k θ_j`, then the sum of these cells has conditional variance
+`c δ_k ∑ θ_j + φ (c δ_k)² ∑ θ_j²`. -/
 theorem condVar_sum_count_of_negBinomial (h : IsPlateEffectModel m μ plate δ θ Y c v)
     {s : Finset ι} {k : κ} (hs : ∀ j ∈ s, plate j = k) {φ : ℝ}
     (hnb : ∀ j ∈ s, Var[Y j; μ | m] =ᵐ[μ]
@@ -553,12 +543,11 @@ theorem condVar_sum_count_of_negBinomial (h : IsPlateEffectModel m μ plate δ �
   rw [h2 ⟨j, hj⟩, hs j hj]
   ring
 
-/-- **Conditional coefficient of variation of a plate sum.** If, given the full effects, the `n ≥ 1`
-cells of plate `k` have biases `θ_j = 1` and the negative binomial mean–variance relation with mean
-`a = c δ_k` and dispersion `φ`, with `c ≠ 0`, then almost surely the sum of the cells has
-conditional variance `n a + n φ a²`, conditional mean `n a` and conditional squared coefficient of
-variation `1 / (n a) + φ / n`. This concerns conditional moments; the unconditional variance of
-the sum is at least `v` times its squared mean `(n c)²` (`mul_sq_le_variance_sum_count`). -/
+/-- **Conditional coefficient of variation of a sum of cells of one plate.** If, given the full
+effects, a finite set of `n ≥ 1` cells of plate `k` have biases `θ_j = 1` and the negative binomial
+mean–variance relation with mean `a = c δ_k` and dispersion `φ`, with `c ≠ 0`, then almost surely
+the sum of these cells has conditional variance `n a + n φ a²`, conditional mean `n a` and
+conditional squared coefficient of variation `1 / (n a) + φ / n`. -/
 theorem condCV2_sum_count_of_negBinomial (h : IsPlateEffectModel m μ plate δ θ Y c v)
     {s : Finset ι} {k : κ} (hs : ∀ j ∈ s, plate j = k) (hne : s.Nonempty) (hc : c ≠ 0) {φ : ℝ}
     (hθ : ∀ j ∈ s, ∀ᵐ ω ∂μ, θ j ω = 1)
@@ -619,10 +608,10 @@ theorem mul_sq_integral_le_variance_plateSum (h : IsPlateEffectModel m μ plate 
   linarith [show v * ((plateCells plate k).card * c) ^ 2
     = c ^ 2 * v * (plateCells plate k).card ^ 2 by ring]
 
-/-- **Dividing a plate sum by its latent bias sum.** With the convention `x / 0 = 0`, for a
-nonempty plate whose ratio of count sum to the sum `∑_{plate j = k} θ_j` of the latent cell biases
-is integrable, `E (Z_k / ∑ θ_j) = c`. The divisor is positive almost surely, as every cell bias is;
-it is the latent bias sum of the model, not an observed library-size estimate. -/
+/-- **Dividing a plate sum by its latent bias sum.** With the convention `x / 0 = 0`, for a nonempty
+plate whose ratio of count sum to the sum `∑_{plate j = k} θ_j` of the latent cell biases is
+integrable, `E (Z_k / ∑ θ_j) = c`. The divisor is the latent bias sum of the model, not an observed
+library-size estimate. -/
 theorem integral_plateSum_div (h : IsPlateEffectModel m μ plate δ θ Y c v) {k : κ}
     (hne : (plateCells plate k).Nonempty)
     (hint : Integrable (fun ω ↦ plateSum plate Y k ω / plateSum plate θ k ω) μ) :
