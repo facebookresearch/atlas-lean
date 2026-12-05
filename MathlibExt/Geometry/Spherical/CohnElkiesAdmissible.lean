@@ -47,26 +47,44 @@ Fourier inversion bounds every feasible quotient below.
 open MeasureTheory Metric Set
 open scoped ENNReal FourierTransform SchwartzMap
 
+namespace MathlibExt.Geometry
+
 namespace CohnElkies
 
-/-- The ambient real Euclidean space for the sphere-packing program. -/
+/-- The real Euclidean space `ℝ^d`, as `EuclideanSpace ℝ (Fin d)`. -/
 abbrev Euclidean (d : ℕ) := EuclideanSpace ℝ (Fin d)
 
 /-- Complex Schwartz test functions on the full Euclidean space. -/
 abbrev TestFunction (d : ℕ) := 𝓢(Euclidean d, ℂ)
 
-/-- The volume of the unit ball in dimension `d`, including the value one in dimension zero. -/
+/-- The number `π ^ (d / 2) / Γ(d / 2 + 1)`, the volume of the unit ball of `ℝ^d`
+(`volume_real_ball_eq_unitBallVolume`); it is `1` for `d = 0`. -/
 def unitBallVolume (d : ℕ) : ℝ :=
   Real.pi ^ ((d : ℝ) / 2) / Real.Gamma ((d : ℝ) / 2 + 1)
+
+/-- The unit ball of `ℝ^d` has volume `unitBallVolume d`, in every dimension including zero. -/
+theorem volume_real_ball_eq_unitBallVolume (d : ℕ) :
+    volume.real (ball (0 : Euclidean d) 1) = unitBallVolume d := by
+  cases d with
+  | zero =>
+    rw [Measure.real, volume_euclideanSpace_eq_dirac]
+    simp [unitBallVolume]
+  | succ n =>
+    rw [Measure.real, EuclideanSpace.volume_ball, unitBallVolume]
+    simp only [ENNReal.ofReal_one, one_pow, one_mul, Fintype.card_fin]
+    rw [ENNReal.toReal_ofReal (by positivity), Real.rpow_div_two_eq_sqrt _ Real.pi_pos.le,
+      Real.rpow_natCast]
 
 end CohnElkies
 
 namespace PackingBounds
 
-/-- An admissible function for the full program in dimension `d`. The Fourier transform uses
-Lebesgue measure and the character with exponent `-2πi⟪x, ξ⟫`. -/
+/-- An admissible function for the full Cohn–Elkies program in dimension `d`: a complex Schwartz
+function `f` on `ℝ^d` such that `f` and its Fourier transform `f̂` are real-valued, `f̂ ≥ 0`
+everywhere, `f̂(0) > 0`, and `f(x) ≤ 0` whenever `‖x‖ ≥ 1`. The Fourier transform uses Lebesgue
+measure and the character with exponent `-2πi⟪x, ξ⟫`. -/
 structure FullAdmissible (d : ℕ) where
-  /-- No restriction to radial functions or to a finite-dimensional family. -/
+  /-- The underlying complex Schwartz function on `ℝ^d`. -/
   function : CohnElkies.TestFunction d
   /-- The spatial values are real. -/
   real : ∀ x : CohnElkies.Euclidean d, (function x).im = 0
@@ -162,7 +180,8 @@ private lemma norm_eq_re {z : ℂ} (hi : z.im = 0) (hp : 0 ≤ z.re) : ‖z‖ =
 
 /-- Every admissible function is bounded in absolute value by its spatial value at zero,
 by Fourier inversion and nonnegativity of the Fourier transform. -/
-theorem FullAdmissible.norm_le_zeroValue {d : ℕ} (f : FullAdmissible d) (x : Euclidean d) :
+theorem FullAdmissible.norm_function_le_re_function_zero {d : ℕ} (f : FullAdmissible d)
+    (x : Euclidean d) :
     ‖f.function x‖ ≤ (f.function 0).re := by
   let g := 𝓕 f.function
   have hinv (y : Euclidean d) : f.function y = 𝓕 (g : Euclidean d → ℂ) (-y) := by
@@ -175,27 +194,15 @@ theorem FullAdmissible.norm_le_zeroValue {d : ℕ} (f : FullAdmissible d) (x : E
       norm_eq_re (f.fourier_real v) (f.fourier_nonneg v))
     _ = (f.function 0).re := by rw [hzero]; exact integral_re g.integrable
 
-private lemma volume_ball_real (d : ℕ) :
-    volume.real (ball (0 : Euclidean d) 1) = unitBallVolume d := by
-  cases d with
-  | zero =>
-    rw [Measure.real, volume_euclideanSpace_eq_dirac]
-    simp [unitBallVolume]
-  | succ n =>
-    rw [Measure.real, EuclideanSpace.volume_ball, unitBallVolume]
-    simp only [ENNReal.ofReal_one, one_pow, one_mul, Fintype.card_fin]
-    rw [ENNReal.toReal_ofReal (by positivity), Real.rpow_div_two_eq_sqrt _ Real.pi_pos.le,
-      Real.rpow_natCast]
-
 /-- Every admissible quotient is at least the reciprocal unit-ball volume. This lower bound
 is independent of the choice of test function, not just positive for each individual function. -/
-theorem FullAdmissible.inv_unitBallVolume_le_quotient {d : ℕ} (f : FullAdmissible d) :
+theorem FullAdmissible.inv_unitBallVolume_le_fullQuotient {d : ℕ} (f : FullAdmissible d) :
     (unitBallVolume d)⁻¹ ≤ fullQuotient f := by
   let B := ball (0 : Euclidean d) 1
   let a := (f.function 0).re
   have hv : 0 < unitBallVolume d := by unfold unitBallVolume; positivity
   have ha : ∀ x, (f.function x).re ≤ a := fun x ↦
-    (Complex.re_le_norm _).trans (f.norm_le_zeroValue x)
+    (Complex.re_le_norm _).trans (f.norm_function_le_re_function_zero x)
   have hf : Integrable (fun x ↦ (f.function x).re) := f.function.integrable.re
   have hle : (𝓕 f.function 0).re ≤ unitBallVolume d * a := calc
     (𝓕 f.function 0).re = ∫ x, (f.function x).re := by
@@ -211,7 +218,8 @@ theorem FullAdmissible.inv_unitBallVolume_le_quotient {d : ℕ} (f : FullAdmissi
         apply f.outside_nonpos
         simpa only [B, mem_ball, dist_zero_right, not_lt] using hx
     _ = unitBallVolume d * a := by
-      rw [integral_indicator measurableSet_ball, setIntegral_const, smul_eq_mul, volume_ball_real]
+      rw [integral_indicator measurableSet_ball, setIntegral_const, smul_eq_mul,
+        volume_real_ball_eq_unitBallVolume]
   rw [fullQuotient, le_div_iff₀ f.fourier_zero_pos, inv_mul_eq_div, div_le_iff₀ hv]
   simpa only [mul_comm] using hle
 
@@ -224,18 +232,18 @@ theorem fullQuotientSet_nonempty (d : ℕ) : (fullQuotientSet d).Nonempty := by
 theorem fullQuotientSet_bddBelow (d : ℕ) : BddBelow (fullQuotientSet d) := by
   refine ⟨(CohnElkies.unitBallVolume d)⁻¹, ?_⟩
   rintro _ ⟨f, rfl⟩
-  exact f.inv_unitBallVolume_le_quotient
+  exact f.inv_unitBallVolume_le_fullQuotient
 
 /-- The reciprocal ball volume is a lower bound even after taking the full infimum. -/
-theorem inv_unitBallVolume_le_sInf (d : ℕ) :
+theorem inv_unitBallVolume_le_sInf_fullQuotientSet (d : ℕ) :
     (CohnElkies.unitBallVolume d)⁻¹ ≤ sInf (fullQuotientSet d) := by
   apply le_csInf (fullQuotientSet_nonempty d)
   rintro _ ⟨f, rfl⟩
-  exact f.inv_unitBallVolume_le_quotient
+  exact f.inv_unitBallVolume_le_fullQuotient
 
 /-- The infimum is strictly positive without assuming the existence of a minimizer. -/
 theorem sInf_fullQuotientSet_pos (d : ℕ) : 0 < sInf (fullQuotientSet d) := by
-  apply lt_of_lt_of_le _ (inv_unitBallVolume_le_sInf d)
+  apply lt_of_lt_of_le _ (inv_unitBallVolume_le_sInf_fullQuotientSet d)
   unfold CohnElkies.unitBallVolume
   positivity
 
@@ -255,3 +263,5 @@ theorem fullQuotientSet_zero : fullQuotientSet 0 = {1} := by
     exact h f
 
 end PackingBounds
+
+end MathlibExt.Geometry

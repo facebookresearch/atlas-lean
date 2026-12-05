@@ -12,7 +12,7 @@ import MathlibExt.Geometry.Spherical.CohnElkiesLinearProgram
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.Tactic.NormNum
 
-open MeasureTheory CohnElkies PackingBounds
+open MeasureTheory MathlibExt.Geometry.CohnElkies MathlibExt.Geometry.PackingBounds
 open scoped FourierTransform SchwartzMap
 
 -- A concrete unnormalized test function: on the one-point space the Fourier transform is the
@@ -33,7 +33,7 @@ example : ∃ f : FullAdmissible 0, 𝓕 f.function 0 = 2 ∧ fullQuotient f = 1
 
 -- In dimension two the quotient lower bound has the unit disk's area in the denominator.
 example (f : FullAdmissible 2) : Real.pi⁻¹ ≤ fullQuotient f := by
-  simpa [unitBallVolume, Real.Gamma_add_one] using f.inv_unitBallVolume_le_quotient
+  simpa [unitBallVolume, Real.Gamma_add_one] using f.inv_unitBallVolume_le_fullQuotient
 
 -- In particular, the infimum over all feasible functions gives the indicated dimension-two bound.
 example : (1 / 4 : ℝ) ≤ fullLinearProgram 2 := by
