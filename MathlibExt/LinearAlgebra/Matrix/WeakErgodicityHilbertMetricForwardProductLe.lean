@@ -30,8 +30,12 @@ Sources: A. López, *Problems in Stable Population Theory*, Office of Population
 Princeton (1961), chs. III–IV; J. E. Cohen, "Ergodicity of age structure in populations with
 Markovian vital rates, II", Adv. Appl. Probab. 9 (1977) 18–37, p. 19; J. E. Cohen,
 "Multiregional age-structured populations with changing rates: weak and stochastic ergodic
-theorems" (1982), §3, pp. 481–484, citing J. Hajnal (1976) for ergodic sets and
-Golubitsky, Keeler and Rothschild (1975) for the uniform contraction.
+theorems", ch. 9 of K. C. Land and A. Rogers (eds.), *Multidimensional Mathematical
+Demography*, Academic Press, New York (1982), pp. 477–503, §3, pp. 480–484; J. Hajnal, "On
+products of non-negative matrices", Math. Proc. Cambridge Philos. Soc. 79 (1976) 521–530, for
+ergodic sets; M. Golubitsky, E. B. Keeler and M. Rothschild, "Convergence of the age-structure:
+applications of the projective metric", Theor. Popul. Biol. 7 (1975) 84–93, for the uniform
+contraction.
 -/
 
 @[expose] public section
