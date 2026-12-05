@@ -16,36 +16,48 @@ public import MathlibExt.GameTheory.MechanismDesign.SingleItemLowerBounds.JinFou
 /-! # The best anonymous reserve in Jin et al.'s four-buyer instance
 
 The four buyers of Jin, Lu, Tang and Xiao's instance (`jinFourLaws`) are an equal-revenue buyer
-`TRI(∞)`, two triangular buyers with top values `v₁ = 1.8512` and `v₂ = 0.9700`, and a buyer with
-the fixed value `v₃ = 0.7231`. By the location theorem for triangular, point-mass and
-equal-revenue buyers (`anonymousReserveBenchmark_eq_tops_max_one`), the anonymous reserve
-benchmark is the larger of the revenues at the three finite tops and the supremum `1` over
-reserves above all tops. With the exact revenues at the tops, this gives:
+`TRI(∞)`, the triangular buyers `TRI(1.8512, 0.2918)` and `TRI(0.9700, 0.6138)`, and a buyer
+with the fixed value `v₃ = 0.7231` (`TRI(0.7231, 1)`). The paper prints these parameters to four
+decimals; the instance takes the printed decimals as exact. Lemma 9 of the paper is stated for
+finite triangular instances with tops `v₁ ≥ ⋯ ≥ vₙ > 0`, and its proof of Theorem 3 also applies
+it with the limiting buyer `TRI(∞)` as a top `v₀ = ∞`. The location theorem used here
+(`anonymousReserveBenchmark_eq_tops_max_one`) proves that extension for triangular, point-mass
+and one equal-revenue buyer: the anonymous reserve benchmark, the supremum over every reserve
+`r ≥ 0`, is the larger of the revenues at the three finite tops and the supremum `1` over
+reserves strictly above all finite tops. A reserve equal to a top sells to that top's atom (ties
+buy). With the exact revenues at the tops, this gives:
 
 * `jinFour_anonymousReserveBenchmark_eq`: the benchmark is exactly the revenue of the reserve
   `v₃`, so it is attained there;
 * `jinFour_anonymousReserveBenchmark_mem`: it lies in `(1.0000063, 1.0000064)`;
 * `jinFour_anonymousReserveRevenue_lt_of_gt`: every reserve above `v₃` earns strictly less.
 
-For any such instance with exactly one equal-revenue buyer, a reserve above every top earns
-strictly less than `1` (`anonymousReserveRevenue_lt_one_of_lt_tops`), and the benchmark is `1`
-when no top earns more (`anonymousReserveBenchmark_eq_one_of_tops_le_one`). For the shape of Jin
-et al.'s three-buyer instance, an equal-revenue buyer, a triangular buyer and a point mass below
-its top (`threeBuyerLaws`), `threeBuyer_anonymousReserveBenchmark_eq_one` is conditional: it
-assumes that both tops earn exactly `1` and concludes that the benchmark is `1` and that every
-reserve above the tops earns less. Those two revenues hold for Jin et al.'s instance but are not
-proved in this file, and they fail for most instances of this shape.
+For any such instance with exactly one equal-revenue buyer, a reserve strictly above every
+finite top earns strictly less than `1` (`anonymousReserveRevenue_lt_one_of_lt_tops`), and the
+benchmark is `1` when no top earns more (`anonymousReserveBenchmark_eq_one_of_tops_le_one`).
+For the shape of Jin et al.'s three-buyer
+instance, an equal-revenue buyer, a triangular buyer and a point mass below its top
+(`threeBuyerLaws`), `threeBuyer_anonymousReserveBenchmark_eq_one` is conditional. Its hypotheses
+are two fixed-reserve equalities, that the reserves at the two tops each earn exactly `1`; from
+them it concludes the global statement that the benchmark, the supremum over every reserve, is
+`1`, and that every reserve strictly above the tops earns less.
 
-Above every top two different quantities must be kept apart. The second-highest value never
-exceeds a level above `v₁` (`jinFour_secondTail_high`), so the competition part of the revenue
-vanishes there; but the equal-revenue buyer still buys alone, and the reserve `r > v₁` earns
-`r / (r + 1)` (`jinFour_anonymousReserveRevenue_of_gt_top`). These revenues increase to `1`
-without attaining it, and stay below the benchmark.
+Strictly above every finite top two different quantities must be kept apart. For a reserve
+`r > v₁` the three finite buyers almost surely have values below `r`, and the second-highest
+value almost surely does not exceed `r` (`jinFour_secondTail_high`), so the competition part of
+the revenue vanishes. The equal-revenue buyer is then almost surely the only possible winner. It
+accepts `r` with probability `1 / (r + 1)`: its law is the shifted equal-revenue law with CDF
+`t / (t + 1)`, not the classical Pareto law with tail `1 / t`, under which the price `r` would
+earn `1`. So the expected receipt is `r / (r + 1)`
+(`jinFour_anonymousReserveRevenue_of_gt_top`); almost surely the receipt is `r` or `0`. These
+revenues increase to `1` as `r → ∞`, no reserve strictly above `v₁` attains `1`, and all of them
+stay below the benchmark.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
 *SIAM Journal on Computing*, doi:10.1137/19M126178X; §5, Theorem 3, the four-buyer instance, and
-Lemma 9 of the author version arXiv:1804.00480v2 (2020). The paper reports `AR ≈ 1.0000`; this
-file identifies the best reserve.
+Lemma 9 (proof in Appendix E) of the author version arXiv:1804.00480v2 (2020). The paper reports
+`AR(vᵢ) ≈ 1.0000` for each `i ∈ {0, 1, 2, 3}` and `AR ≈ 1.0000`; this file identifies the best
+reserve and brackets its revenue.
 -/
 
 open MeasureTheory Set
@@ -60,8 +72,9 @@ section OneEqualRevenue
 variable {n : ℕ} [Nonempty (Fin n)] {μ : Fin n → Measure ℝ} [∀ i, IsProbabilityMeasure (μ i)]
   {kind : Fin n → ReserveBuyer} {i₀ : Fin n}
 
-/-- With exactly one equal-revenue buyer, a reserve above every top earns strictly less than
-`1`. -/
+/-- In a nonempty finite independent market of finite triangular laws, nonnegative point masses
+and exactly one limiting law `TRI(∞)`, a nonnegative reserve strictly above every finite top has
+expected receipt less than `1`. -/
 theorem anonymousReserveRevenue_lt_one_of_lt_tops (hlaw : ∀ i, (kind i).IsLaw (μ i))
     (hi₀ : kind i₀ = equalRevenue) (hone : ∀ j, kind j = equalRevenue → j = i₀) {r : ℝ}
     (hr : 0 ≤ r) (htop : ∀ v ∈ reserveTops kind, v < r) : anonymousReserveRevenue μ r < 1 := by
@@ -69,8 +82,9 @@ theorem anonymousReserveRevenue_lt_one_of_lt_tops (hlaw : ∀ i, (kind i).IsLaw 
     ENNReal.ofReal_lt_ofReal_iff one_pos, div_lt_one (by linarith)]
   linarith
 
-/-- With exactly one equal-revenue buyer and every top earning at most `1`, the anonymous reserve
-benchmark is exactly `1`. -/
+/-- For a nonempty finite independent market of the stated buyer kinds, all finite tops
+nonnegative, with exactly one limiting buyer (`TRI(∞)`), if every finite top earns at most `1`,
+then the anonymous reserve benchmark equals `1`. This equality does not assert attainment. -/
 theorem anonymousReserveBenchmark_eq_one_of_tops_le_one (hlaw : ∀ i, (kind i).IsLaw (μ i))
     (hnn : ∀ v ∈ reserveTops kind, 0 ≤ v) (hi₀ : kind i₀ = equalRevenue)
     (hone : ∀ j, kind j = equalRevenue → j = i₀)
@@ -116,8 +130,12 @@ theorem jinFour_anonymousReserveRevenue_eq {r : ℝ} (hr : 0 ≤ r) :
       ENNReal.ofReal (∫ b, reserveReceipt r b ∂Measure.pi jinFourLaws) :=
   anonymousReserveRevenue_eq_ofReal_integral jinFourLaws jinFour_price_le hr
 
-/-- **The best anonymous reserve is `v₃`**: the benchmark is the revenue of the reserve
-`7231 / 10000`. -/
+/-- **A best anonymous reserve for the four-buyer instance is `7231/10000`.** The supremum of
+expected second-price receipts over all reserves `r ≥ 0` equals the expected receipt at this
+reserve. This identifies a maximizing reserve, not a unique maximizer.
+
+Source: Jin, Lu, Tang and Xiao, arXiv:1804.00480v2, §5, proof of Theorem 3. The paper reports
+`AR ≈ 1.0000`; the exact conclusion here uses its four-decimal parameters as rational values. -/
 theorem jinFour_anonymousReserveBenchmark_eq :
     anonymousReserveBenchmark jinFourLaws =
       ENNReal.ofReal (∫ b, reserveReceipt (7231 / 10000) b ∂Measure.pi jinFourLaws) := by
@@ -152,8 +170,9 @@ theorem jinFour_anonymousReserveBenchmark_mem :
   exact ⟨(ENNReal.ofReal_lt_ofReal_iff h0).2 h3.1,
     (ENNReal.ofReal_lt_ofReal_iff (by norm_num)).2 h3.2⟩
 
-/-- Above every top the reserve `r` earns `r / (r + 1)`: the second-highest value never exceeds
-`r`, but the equal-revenue buyer still buys alone. -/
+/-- Strictly above every finite top (`r > v₁`) the expected receipt of the reserve `r` is
+`r / (r + 1)`: almost surely the equal-revenue buyer is the only possible winner, and it accepts
+`r` with probability `1 / (r + 1)`. -/
 theorem jinFour_anonymousReserveRevenue_of_gt_top {r : ℝ} (hr : 1157 / 625 < r) :
     anonymousReserveRevenue jinFourLaws r = ENNReal.ofReal (r / (r + 1)) := by
   refine anonymousReserveRevenue_eq_of_lt_tops_of_unique jinFour_isLaw (i₀ := 0) rfl
@@ -193,8 +212,8 @@ section ThreeBuyers
 
 variable (ν : Measure ℝ) [IsProbabilityMeasure ν] (θ : TriParam) (c : ℝ)
 
-/-- An equal-revenue buyer, the triangular buyer `θ` and a buyer with fixed value `c`, the shape
-of Jin et al.'s three-buyer instance. -/
+/-- The ordered triple of value laws `ν`, the finite triangular law with parameters `θ`, and the
+point mass at `c`. This definition does not require `ν` to be the limiting law `TRI(∞)`. -/
 noncomputable def threeBuyerLaws : Fin 3 → Measure ℝ := ![ν, triLaw θ, Measure.dirac c]
 
 instance (i : Fin 3) : IsProbabilityMeasure (threeBuyerLaws ν θ c i) := by
@@ -203,7 +222,8 @@ instance (i : Fin 3) : IsProbabilityMeasure (threeBuyerLaws ν θ c i) := by
   · change IsProbabilityMeasure (triLaw θ); infer_instance
   · change IsProbabilityMeasure (Measure.dirac c); infer_instance
 
-/-- Their kinds. -/
+/-- The three buyer kinds in order: the limiting buyer `TRI(∞)`, the finite triangular buyer `θ`,
+and the point mass at `c`. -/
 noncomputable def threeBuyerKinds : Fin 3 → ReserveBuyer := ![equalRevenue, tri θ, point c]
 
 variable {ν θ c}
@@ -228,10 +248,14 @@ theorem threeBuyer_equalRevenue_unique :
   intro j hj
   fin_cases j <;> simp_all [threeBuyerKinds]
 
-/-- **Conditional: both finite tops earning `1` makes `1` the best anonymous revenue.** If the
-reserves `θ.v` and `c` both earn `1` (hypotheses `h₁`, `h₂`, which a given instance must prove),
-the anonymous reserve benchmark is `1`, attained at both tops, and every reserve above `θ.v` earns
-strictly less (`r / (r + 1)`, the equal-revenue buyer alone). -/
+/-- **Two fixed-reserve equalities imply a global benchmark of `1`.** The buyers are independent:
+`ν` has the limiting law `TRI(∞)`, the triangular buyer has parameters `θ`, and the fixed value
+satisfies `0 ≤ c < θ.v`. Assume the reserves `θ.v` and `c` each have expected receipt `1`.
+Then the supremum of receipts over all nonnegative reserves equals `1`, and every reserve above
+`θ.v` has expected receipt strictly below `1`.
+
+Source: Jin, Lu, Tang and Xiao, arXiv:1804.00480v2, §5, proof of Theorem 3. This statement takes
+the two fixed-reserve identities as hypotheses; the paper uses them in its three-buyer instance. -/
 theorem threeBuyer_anonymousReserveBenchmark_eq_one (hν : equalRevenue.IsLaw ν) (hc : 0 ≤ c)
     (hcv : c < θ.v) (h₁ : anonymousReserveRevenue (threeBuyerLaws ν θ c) θ.v = 1)
     (h₂ : anonymousReserveRevenue (threeBuyerLaws ν θ c) c = 1) :
