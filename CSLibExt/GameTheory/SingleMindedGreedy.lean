@@ -417,33 +417,6 @@ theorem mem_of_mem_scanFrom {used : Finset G} {l : List ι} {i : ι}
     (h : i ∈ scanFrom req used l) : i ∈ l :=
   (scanFrom_sublist req used l).subset h
 
-/-- Every accepted request is disjoint from the goods used before the scan. -/
-theorem disjoint_used_of_mem_scanFrom {used : Finset G} {l : List ι} {w : ι}
-    (h : w ∈ scanFrom req used l) : Disjoint (req w) used := by
-  induction l generalizing used with
-  | nil => simp at h
-  | cons i is ih =>
-    by_cases hi : Disjoint (req i) used
-    · rw [scanFrom_cons_of_disjoint req _ hi] at h
-      rcases List.mem_cons.mp h with rfl | h
-      · exact hi
-      · exact (ih h).mono_right subset_union_left
-    · rw [scanFrom_cons_of_not_disjoint req _ hi] at h
-      exact ih h
-
-/-- **Feasibility of the scan.** Accepted requests are pairwise disjoint. -/
-theorem scanFrom_pairwise_disjoint (used : Finset G) (l : List ι) :
-    (scanFrom req used l).Pairwise fun a b => Disjoint (req a) (req b) := by
-  induction l generalizing used with
-  | nil => simp
-  | cons i is ih =>
-    by_cases hi : Disjoint (req i) used
-    · rw [scanFrom_cons_of_disjoint req _ hi, List.pairwise_cons]
-      refine ⟨fun w hw => ?_, ih _⟩
-      exact ((disjoint_used_of_mem_scanFrom req hw).mono_right subset_union_right).symm
-    · rw [scanFrom_cons_of_not_disjoint req _ hi]
-      exact ih _
-
 /-- **Prefix decisions.** If `i` occurs just once in `l₁ ++ i :: l₂`, it is accepted exactly
 when its request is disjoint from both `used` and the goods of the winners of `l₁` scanned
 starting from `used`. -/
