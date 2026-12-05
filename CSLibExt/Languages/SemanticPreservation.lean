@@ -82,24 +82,30 @@ private theorem reverse_subset {a b : Set Obs} (ha : a.Nonempty) (hb : b.Subsing
   intro y hy
   exact hb (h hx) hy ▸ hx
 
-/-- In a deterministic target, one transported source witness accounts for every target behavior. -/
-theorem backward_of_forward (hs : (S s).Nonempty) (ht : (T t).Subsingleton)
-    (h : (Q).forward) : (Q).backward := reverse_subset hs ht h
+/-- If the source has a behavior and the target has at most one, forward inclusion `S s ⊆ T t`
+gives backward inclusion `T t ⊆ S s`: a transported source behavior is the only target behavior. -/
+theorem backward_of_forward_of_source_nonempty_of_target_subsingleton (hs : (S s).Nonempty)
+    (ht : (T t).Subsingleton) (h : (Q).forward) : (Q).backward := reverse_subset hs ht h
 
-/-- Dually, backward inclusion gives forward inclusion for a deterministic source and an
-inhabited target. -/
-theorem forward_of_backward (ht : (T t).Nonempty) (hs : (S s).Subsingleton)
-    (h : (Q).backward) : (Q).forward := reverse_subset ht hs h
+/-- If the target has a behavior and the source has at most one, backward inclusion `T t ⊆ S s`
+gives forward inclusion `S s ⊆ T t`: a target behavior is the only source behavior. -/
+theorem forward_of_backward_of_target_nonempty_of_source_subsingleton (ht : (T t).Nonempty)
+    (hs : (S s).Subsingleton) (h : (Q).backward) : (Q).forward := reverse_subset ht hs h
 
-/-- When the source is safe, the restricted forward inclusion transports every source witness. -/
-theorem safeBackward_of_safeForward (hs : (S s).Nonempty) (ht : (T t).Subsingleton)
+/-- If the source has a behavior and the target has at most one, safe forward inclusion gives safe
+backward inclusion: when the source avoids `wrong`, `T t ⊆ S s`, because a transported source
+behavior is the only target behavior. -/
+theorem safeBackward_of_safeForward_of_source_nonempty_of_target_subsingleton
+    (hs : (S s).Nonempty) (ht : (T t).Subsingleton)
     (h : (Q).safeForward) : (Q).safeBackward := by
   intro safe
   exact reverse_subset hs ht fun _ hx => h ⟨hx, safe hx⟩
 
-/-- A non-wrong observation in a deterministic source certifies safety of the whole source.
-An inhabited target is still needed to transport that observation. -/
-theorem safeForward_of_safeBackward (ht : (T t).Nonempty) (hs : (S s).Subsingleton)
+/-- If the target has a behavior and the source has at most one, safe backward inclusion gives
+safe forward inclusion `S s \ wrong ⊆ T t`: a non-wrong source behavior shows that the whole source
+avoids `wrong`, and a target behavior is then the only source behavior. -/
+theorem safeForward_of_safeBackward_of_target_nonempty_of_source_subsingleton
+    (ht : (T t).Nonempty) (hs : (S s).Subsingleton)
     (h : (Q).safeBackward) : (Q).safeForward := by
   rintro x ⟨hx, good⟩
   have safe : S s ⊆ wrongᶜ := fun _ hy => hs hx hy ▸ good
