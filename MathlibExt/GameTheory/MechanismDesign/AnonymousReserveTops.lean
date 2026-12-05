@@ -16,37 +16,62 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 
 @[expose] public section
 
-/-! # Where the best anonymous reserve is: triangular buyers, point masses, equal revenue
+/-! # Where the best anonymous reserve is: triangular buyers, point masses, one shifted law
 
-Lemma 9 of Jin, Lu, Tang and Xiao: for finitely many independent buyers whose values are
-triangular `TRI(v, q)` (`triLaw`), the best anonymous reserve is one of the top values `v`. Here
-the buyers may also be point masses `δ_c` with `c ≥ 0` and buyers with the equal-revenue law
-`TRI(∞)`, whose CDF is `t / (t + 1)` on `[0, ∞)` (`ReserveBuyer`, `IsReserveBuyerLaw`; any
-probability law with that CDF qualifies). The finite tops are the `v` and the `c`
-(`reserveTops`).
+Lemma 9 of Jin, Lu, Tang and Xiao: for finitely many independent buyers with triangular laws
+`TRI(v, q)` whose top values are positive, the best anonymous-reserve revenue is attained at a
+reserve equal to one of the top values. The source prints the parameters as `v ≥ 0` and `q ∈ [0, 1]`
+and states the lemma with every `v > 0`. Here `TRI(v, q)` with `0 < q < 1` is `triLaw θ`
+(`v = θ.v > 0`, `q = θ.r / (θ.v + θ.r)`), and the point masses `δ_c`, `c ≥ 0`, cover `q = 1`
+together with the degenerate laws at `0`, including a top at `0` that the lemma excludes.
+
+Besides these finite-top buyers the kind `equalRevenue` allows the source's limit law `TRI(∞)`: any
+probability law with `P(V ≤ t) = P(V < t) = t / (t + 1)` for `t ≥ 0`, which is `0` below `0`
+(`triangularInfLaw` is one). Despite the constructor name it is a shifted law: `V + 1` has the
+classical equal-revenue law with `P(V + 1 ≥ w) = 1 / w` for `w ≥ 1`. A single such buyer offered a
+finite price `t > 0` accepts with probability `1 / (t + 1)` and pays `t` upon acceptance. The
+expected receipt `t / (t + 1)` tends to `1` but is less than `1` at every finite price. This
+buyer has no finite top; `reserveTops` contains the finite tops of the other buyers.
+
+Ties buy: the auction with reserve `r` sells when the highest bid is at least `r`, so the revenue at
+`r` uses `P(V < r)`, the left limit of the CDF. A triangular bidder qualifies at its top `v`
+with probability `q`, and a bidder with fixed value `c` qualifies at reserve `c` with probability
+one. Qualifying does not imply winning against another bidder. Above its finite top a bidder
+falls below the reserve almost surely. The benchmark is the supremum of `anonymousReserveRevenue`
+in `ℝ≥0∞` over reserves `r ≥ 0`, for a nonempty finite set of buyers.
+
+Without `TRI(∞)` buyers (Lemma 9, extended to point masses):
 
 * `anonymousReserveRevenue_le_of_no_top`: on `[r, s]` with no top in `[r, s)` the revenue does not
-  decrease: every buyer's CDF there is `1`, `0`, or `t / (t + a)` with `a > 0`, whose posted-price
-  revenue `t a / (t + a)` increases. A top at `r` itself breaks this: just above a top `v` the
-  buyer has left the market, while a reserve equal to `v` still sells to it (ties buy).
-* `exists_top_anonymousReserveRevenue_le`: every reserve at or below some top earns at most the
-  reserve at the least top at or above it.
-* `anonymousReserveRevenue_eq_zero_of_lt_tops`: without equal-revenue buyers a reserve above all
-  tops earns `0`.
-* `anonymousReserveBenchmark_eq_iSup_tops`, `exists_top_eq_anonymousReserveBenchmark`: **Lemma 9**:
-  without equal-revenue buyers the anonymous reserve benchmark is the largest revenue at a top,
-  and it is attained there.
-* `anonymousReserveBenchmark_eq_tops_sup_tail`: in general the benchmark is the largest of the
-  revenues at the tops and the supremum over reserves above every top, where the revenue is
-  nondecreasing; `exists_top_eq_benchmark_of_tail_le` gives attainment at a top when the tail
-  supremum is no larger.
-* `anonymousReserveRevenue_eq_of_lt_tops_of_unique`: with exactly one equal-revenue buyer, a
-  reserve `r` above all tops earns `r / (r + 1) < 1`, so the tail supremum `1` is approached but
-  never attained (`anonymousReserveBenchmark_eq_tops_max_one`).
+  decrease. There every buyer's CDF is `1`, `0` or `t / (t + a)` with `a > 0`, whose posted-price
+  revenue `t a / (t + a)` increases. A top at `s` is allowed; a top at `r` is not, since the revenue
+  can drop just above a top. This step allows `TRI(∞)` buyers too.
+* `exists_top_anonymousReserveRevenue_le`: a reserve at or below some top earns at most the reserve
+  at the least top at or above it.
+* `anonymousReserveRevenue_eq_zero_of_lt_tops`: a reserve above every top earns `0`.
+* `anonymousReserveBenchmark_eq_iSup_tops`, `exists_top_eq_anonymousReserveBenchmark`: the benchmark
+  is the largest revenue at a top and is attained there. The best reserve need not be unique.
 
-Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
-*SIAM Journal on Computing*, doi:10.1137/19M126178X; Lemma 9 and its proof in Appendix E of the
-author version arXiv:1804.00480v2 (2020), and §2.1 for `TRI(∞)`.
+With `TRI(∞)` buyers the best reserve need not be a top:
+
+* `anonymousReserveBenchmark_eq_tops_sup_tail`: for any number of `TRI(∞)` buyers the benchmark is
+  the larger of the best revenue at a top and the supremum over the reserves above every top, where
+  the revenue is nondecreasing (`monotoneOn_anonymousReserveRevenue_aboveTops`);
+  `exists_top_eq_benchmark_of_tail_le` gives attainment at a top when there is a top and the tail
+  supremum is no larger.
+* `anonymousReserveRevenue_eq_of_lt_tops_of_unique`, `anonymousReserveBenchmark_eq_tops_max_one`:
+  with exactly one `TRI(∞)` buyer a reserve `r ≥ 0` above every top earns `r / (r + 1) < 1`, and the
+  benchmark is the larger of `1` and the best revenue at a top. No reserve above every top attains
+  `1`; whether a top attains the benchmark depends on the instance.
+
+The source proves the monotonicity between consecutive tops by differentiating the revenue; here it
+comes from `anonymousReserveRevenue_le_of_revenue_monotone`, since every buyer's posted-price
+revenue increases there. The point masses and the `TRI(∞)` buyer are extensions: the source uses
+`TRI(∞)` in its worst-case and lower-bound instances (§3 and §5), not in Lemma 9.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
+arXiv:1804.00480v2 (2020), §2.1 (triangular laws, `TRI(∞)`) and Lemma 9, proved in Appendix E; *SIAM
+J. Comput.* 49(5) (2020).
 -/
 
 open MeasureTheory Finset Set Filter Topology
@@ -54,7 +79,9 @@ open scoped ENNReal
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
-/-- The kinds of buyers in Lemma 9: triangular, point mass, equal revenue `TRI(∞)`. -/
+/-- **The kinds of buyers.** A triangular law `triLaw θ`, a point mass `δ_c`, or the shifted limit
+law `TRI(∞)` with CDF `t / (t + 1)` on `[0, ∞)`. The name `equalRevenue` refers to that limit law;
+its posted-price revenue `t / (t + 1)` is not constant. -/
 inductive ReserveBuyer
   | tri (θ : TriParam)
   | point (c : ℝ)
@@ -62,26 +89,31 @@ inductive ReserveBuyer
 
 namespace ReserveBuyer
 
-/-- The law of a buyer of the given kind. For `equalRevenue` any law with CDF `t / (t + 1)` on
-`[0, ∞)` qualifies. -/
+/-- **The law of a buyer of the given kind.** `triLaw θ` for `tri θ`; `δ_c` with `c ≥ 0` for
+`point c`; for `equalRevenue` any law with `P(V ≤ t) = P(V < t) = t / (t + 1)` for every `t ≥ 0`,
+for instance `triangularInfLaw`. The `t = 0` case makes such a law vanish on `(-∞, 0)`. -/
 def IsLaw : ReserveBuyer → Measure ℝ → Prop
   | tri θ, ν => ν = triLaw θ
   | point c, ν => 0 ≤ c ∧ ν = Measure.dirac c
   | equalRevenue, ν => ∀ t, 0 ≤ t → ν.real (Iic t) = t / (t + 1) ∧ ν.real (Iio t) = t / (t + 1)
 
-/-- The finite top of a buyer: its top value or its point mass; none for `TRI(∞)`. -/
+/-- **The finite top of a buyer.** The top value `θ.v` of `triLaw θ` or the point `c` of `δ_c`;
+`TRI(∞)` has none. -/
 def tops : ReserveBuyer → Finset ℝ
   | tri θ => {θ.v}
   | point c => {c}
   | equalRevenue => ∅
 
-/-- The CDF used on an interval `[r, s]` with no top in `[r, s)`. -/
+/-- **The CDF on an interval without a top.** On `[r, s]` with no top of the buyer in `[r, s)`: `1`
+for a finite-top buyer whose top is below `r`, `t / (t + θ.r)` for a triangular buyer whose top is
+at least `s`, `0` for a point mass at or above `s`, and `t / (t + 1)` for `TRI(∞)`. -/
 noncomputable def cdfOn (r : ℝ) : ReserveBuyer → ℝ → ℝ
   | tri θ => if θ.v < r then fun _ => 1 else fun x => x / (x + θ.r)
   | point c => if c < r then fun _ => 1 else fun _ => 0
   | equalRevenue => fun x => x / (x + 1)
 
-/-- Its derivative. -/
+/-- **The derivative of `cdfOn`.** Used with `cdfOn` in
+`anonymousReserveRevenue_le_of_revenue_monotone`. -/
 noncomputable def cdfOn' (r : ℝ) : ReserveBuyer → ℝ → ℝ
   | tri θ => if θ.v < r then fun _ => 0 else fun x => θ.r / (x + θ.r) ^ 2
   | point _ => fun _ => 0
@@ -91,14 +123,14 @@ end ReserveBuyer
 
 open ReserveBuyer
 
-lemma hasDerivAt_div_self_add {a x : ℝ} (hx : x + a ≠ 0) :
+private lemma hasDerivAt_div_self_add {a x : ℝ} (hx : x + a ≠ 0) :
     HasDerivAt (fun y => y / (y + a)) (a / (x + a) ^ 2) x := by
   have := (hasDerivAt_id' x).div ((hasDerivAt_id' x).add_const a) hx
   refine this.congr_deriv ?_
   field_simp
   ring
 
-lemma mul_deriv_div_self_add_le {a x : ℝ} (ha : 0 < a) (hx : 0 ≤ x) :
+private lemma mul_deriv_div_self_add_le {a x : ℝ} (ha : 0 < a) (hx : 0 ≤ x) :
     x * (a / (x + a) ^ 2) ≤ 1 - x / (x + a) := by
   have hxa : 0 < x + a := by linarith
   rw [show 1 - x / (x + a) = a / (x + a) by field_simp; ring, ← mul_div_assoc,
@@ -183,7 +215,14 @@ noncomputable def reserveTops : Finset ℝ := Finset.univ.biUnion fun i => (kind
 
 variable {μ kind}
 
-/-- **No top in `[r, s)`: the reserve `s` earns at least as much as the reserve `r`.** -/
+/-- **No top in `[r, s)`: the revenue does not decrease.** For a nonempty finite set of independent
+buyers whose laws are of the given kinds, with any number of `TRI(∞)` buyers, and reserves
+`0 ≤ r ≤ s` such that every finite top is below `r` or at least `s`, the reserve `s` earns at least
+as much as the reserve `r`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
+arXiv:1804.00480v2 (2020), the monotonicity step of Lemma 9, proved in Appendix E; *SIAM J. Comput.*
+49(5) (2020). -/
 theorem anonymousReserveRevenue_le_of_no_top (hlaw : ∀ i, (kind i).IsLaw (μ i)) {r s : ℝ}
     (hr : 0 ≤ r) (hrs : r ≤ s) (htop : ∀ v ∈ reserveTops kind, v < r ∨ s ≤ v) :
     anonymousReserveRevenue μ r ≤ anonymousReserveRevenue μ s := by
@@ -196,7 +235,12 @@ theorem anonymousReserveRevenue_le_of_no_top (hlaw : ∀ i, (kind i).IsLaw (μ i
       (fun i => (hspec i).2.2.2.2.1) (fun i => (hspec i).2.2.2.2.2)
   · exact le_rfl
 
-/-- A reserve at or below some top earns at most the reserve at the least top at or above it. -/
+/-- **The least top at or above a reserve earns at least as much.** For a nonempty finite set of
+independent buyers whose laws are of the given kinds, and a reserve `r ≥ 0` at or below some finite
+top, the least top `b ≥ r` earns at least as much as `r`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
+arXiv:1804.00480v2 (2020), Lemma 9, proved in Appendix E; *SIAM J. Comput.* 49(5) (2020). -/
 theorem exists_top_anonymousReserveRevenue_le (hlaw : ∀ i, (kind i).IsLaw (μ i)) {r : ℝ}
     (hr : 0 ≤ r) (hex : ∃ v ∈ reserveTops kind, r ≤ v) :
     ∃ b ∈ reserveTops kind, r ≤ b ∧ anonymousReserveRevenue μ r ≤ anonymousReserveRevenue μ b := by
@@ -214,7 +258,9 @@ theorem exists_top_anonymousReserveRevenue_le (hlaw : ∀ i, (kind i).IsLaw (μ 
   · exact Or.inl (lt_of_not_ge hrv)
 
 omit [Nonempty (Fin n)] [∀ i, IsProbabilityMeasure (μ i)] in
-/-- Above every top, a buyer that is not an equal-revenue buyer has CDF `1`. -/
+/-- **Above every top, a finite-top buyer bids below the reserve.** If every finite top is below `r`
+and buyer `i` is not a `TRI(∞)` buyer, then `P(V_i < r) = 1` and `P(V_i ≤ x) = 1` for every `x ≥ r`.
+-/
 lemma toReal_Iio_eq_one_of_lt_tops (hlaw : ∀ i, (kind i).IsLaw (μ i)) {r : ℝ}
     (htop : ∀ v ∈ reserveTops kind, v < r) {i : Fin n} (hi : kind i ≠ equalRevenue) :
     (μ i (Iio r)).toReal = 1 ∧ ∀ x, r ≤ x → (μ i (Iic x)).toReal = 1 := by
@@ -271,7 +317,9 @@ lemma pi_lt_secondHighestBid_eq_zero_of_lt_tops (hlaw : ∀ i, (kind i).IsLaw (�
   rw [hD, sub_self] at h0
   exact (ENNReal.toReal_eq_zero_iff _).1 h0 |>.resolve_right (measure_ne_top _ _)
 
-/-- Without equal-revenue buyers a reserve above all tops sells nothing. -/
+/-- **Without `TRI(∞)` buyers, above every top nothing sells.** For a nonempty finite set of
+independent buyers whose laws are triangular laws or point masses, a reserve `r ≥ 0` above every top
+earns `0`: with probability one every bid is below `r`. -/
 theorem anonymousReserveRevenue_eq_zero_of_lt_tops (hlaw : ∀ i, (kind i).IsLaw (μ i))
     (hno : ∀ i, kind i ≠ equalRevenue) {r : ℝ} (hr : 0 ≤ r)
     (htop : ∀ v ∈ reserveTops kind, v < r) : anonymousReserveRevenue μ r = 0 := by
@@ -283,7 +331,10 @@ theorem anonymousReserveRevenue_eq_zero_of_lt_tops (hlaw : ∀ i, (kind i).IsLaw
       (hr.trans ht.le) fun v hv => (htop v hv).trans ht).trans ?_
   simp
 
-/-- With exactly one equal-revenue buyer, a reserve `r` above all tops earns `r / (r + 1)`. -/
+/-- **One `TRI(∞)` buyer: above every top the revenue is `r / (r + 1)`.** For a nonempty finite set
+of independent buyers whose laws are of the given kinds, exactly one of them `TRI(∞)`, a reserve
+`r ≥ 0` above every finite top earns `r / (r + 1)`: only the `TRI(∞)` buyer can buy, with
+probability `1 / (r + 1)`, at the price `r`. -/
 theorem anonymousReserveRevenue_eq_of_lt_tops_of_unique (hlaw : ∀ i, (kind i).IsLaw (μ i))
     {i₀ : Fin n} (hi₀ : kind i₀ = equalRevenue) (hone : ∀ j, kind j = equalRevenue → j = i₀)
     {r : ℝ} (hr : 0 ≤ r) (htop : ∀ v ∈ reserveTops kind, v < r) :
@@ -306,8 +357,12 @@ theorem anonymousReserveRevenue_eq_of_lt_tops_of_unique (hlaw : ∀ i, (kind i).
   field_simp
   ring
 
-/-- **Lemma 9 of Jin–Lu–Tang–Xiao** (with point masses). Without equal-revenue buyers, the
-anonymous reserve benchmark is the largest revenue among reserves at the tops. -/
+/-- **Lemma 9: the benchmark is the best revenue at a top.** For a nonempty finite set of
+independent buyers whose laws are triangular laws or point masses (no `TRI(∞)` buyer), the
+anonymous-reserve benchmark is the largest revenue among the reserves at the finite tops.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
+arXiv:1804.00480v2 (2020), Lemma 9, proved in Appendix E; *SIAM J. Comput.* 49(5) (2020). -/
 theorem anonymousReserveBenchmark_eq_iSup_tops (hlaw : ∀ i, (kind i).IsLaw (μ i))
     (hno : ∀ i, kind i ≠ equalRevenue) (hnn : ∀ v ∈ reserveTops kind, 0 ≤ v) :
     anonymousReserveBenchmark μ = ⨆ v ∈ reserveTops kind, anonymousReserveRevenue μ v := by
@@ -321,7 +376,8 @@ theorem anonymousReserveBenchmark_eq_iSup_tops (hlaw : ∀ i, (kind i).IsLaw (μ
     rw [anonymousReserveRevenue_eq_zero_of_lt_tops hlaw hno hr hex]
     exact bot_le
 
-/-- The tops are nonempty when no buyer has the equal-revenue law. -/
+/-- **Without `TRI(∞)` buyers there is a top.** Each buyer contributes one finite top, and there is
+at least one buyer. -/
 lemma reserveTops_nonempty (hno : ∀ i, kind i ≠ equalRevenue) : (reserveTops kind).Nonempty := by
   obtain i := Classical.arbitrary (Fin n)
   cases hk : kind i with
@@ -329,7 +385,12 @@ lemma reserveTops_nonempty (hno : ∀ i, kind i ≠ equalRevenue) : (reserveTops
   | point c => exact ⟨c, Finset.mem_biUnion.2 ⟨i, Finset.mem_univ i, by simp [hk, tops]⟩⟩
   | equalRevenue => exact absurd hk (hno i)
 
-/-- **Lemma 9, attainment**: without equal-revenue buyers some top is a best anonymous reserve. -/
+/-- **Lemma 9, attainment: some top is a best reserve.** For a nonempty finite set of independent
+buyers whose laws are triangular laws or point masses (no `TRI(∞)` buyer), some finite top earns the
+anonymous-reserve benchmark. Several tops can attain it.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
+arXiv:1804.00480v2 (2020), Lemma 9, proved in Appendix E; *SIAM J. Comput.* 49(5) (2020). -/
 theorem exists_top_eq_anonymousReserveBenchmark (hlaw : ∀ i, (kind i).IsLaw (μ i))
     (hno : ∀ i, kind i ≠ equalRevenue) (hnn : ∀ v ∈ reserveTops kind, 0 ≤ v) :
     ∃ v ∈ reserveTops kind, anonymousReserveRevenue μ v = anonymousReserveBenchmark μ := by
@@ -340,11 +401,17 @@ theorem exists_top_eq_anonymousReserveBenchmark (hlaw : ∀ i, (kind i).IsLaw (�
   exact le_antisymm (le_iSup₂ (f := fun v (_ : v ∈ reserveTops kind) =>
     anonymousReserveRevenue μ v) v hv) (iSup₂_le fun w hw => hmax w hw)
 
-/-- The reserves above every top. -/
+/-- **The reserves above every top.** The reserves `r ≥ 0` above every finite top; with no finite
+top, all `r ≥ 0`. -/
 def aboveTops (kind : Fin n → ReserveBuyer) : Set ℝ := {r | 0 ≤ r ∧ ∀ v ∈ reserveTops kind, v < r}
 
-/-- **General form**: the benchmark is the larger of the best revenue at a top and the supremum
-over reserves above every top. -/
+/-- **The benchmark with `TRI(∞)` buyers.** For a nonempty finite set of independent buyers whose
+laws are of the given kinds, with any number of `TRI(∞)` buyers, the anonymous-reserve benchmark is
+the larger of the best revenue at a finite top and the supremum over the reserves above every top.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, “Tight revenue gaps among simple mechanisms”,
+arXiv:1804.00480v2 (2020), the method of Lemma 9, proved in Appendix E; *SIAM J. Comput.* 49(5)
+(2020). -/
 theorem anonymousReserveBenchmark_eq_tops_sup_tail (hlaw : ∀ i, (kind i).IsLaw (μ i))
     (hnn : ∀ v ∈ reserveTops kind, 0 ≤ v) :
     anonymousReserveBenchmark μ = (⨆ v ∈ reserveTops kind, anonymousReserveRevenue μ v) ⊔
@@ -360,13 +427,17 @@ theorem anonymousReserveBenchmark_eq_tops_sup_tail (hlaw : ∀ i, (kind i).IsLaw
     exact le_sup_of_le_right (le_iSup₂ (f := fun r (_ : r ∈ aboveTops kind) =>
       anonymousReserveRevenue μ r) r ⟨hr, hex⟩)
 
-/-- Above every top the revenue is nondecreasing, so the tail supremum is a limit. -/
+/-- **Above every top the revenue is nondecreasing.** For a nonempty finite set of independent
+buyers with finite triangular laws, nonnegative point masses, or `TRI(∞)` laws, compare two
+nonnegative reserves above all finite tops. The larger reserve earns at least as much. This does
+not specify a numerical upper bound when there is more than one `TRI(∞)` buyer. -/
 theorem monotoneOn_anonymousReserveRevenue_aboveTops (hlaw : ∀ i, (kind i).IsLaw (μ i)) :
     MonotoneOn (anonymousReserveRevenue μ) (aboveTops kind) := fun _ hr _ _ hrs =>
   anonymousReserveRevenue_le_of_no_top hlaw hr.1 hrs fun v hv => Or.inl (hr.2 v hv)
 
-/-- When the tail supremum is no larger than the best revenue at a top, a top is a best
-reserve. -/
+/-- **A top is a best reserve when the tail is no larger.** For a nonempty finite set of independent
+buyers whose laws are of the given kinds, if there is a finite top and the supremum over the
+reserves above every top is at most the best revenue at a top, some top earns the benchmark. -/
 theorem exists_top_eq_benchmark_of_tail_le (hlaw : ∀ i, (kind i).IsLaw (μ i))
     (hnn : ∀ v ∈ reserveTops kind, 0 ≤ v) (hne : (reserveTops kind).Nonempty)
     (htail : ⨆ r ∈ aboveTops kind, anonymousReserveRevenue μ r ≤
@@ -380,8 +451,11 @@ theorem exists_top_eq_benchmark_of_tail_le (hlaw : ∀ i, (kind i).IsLaw (μ i))
   refine ⟨v, hv, ?_⟩
   rw [anonymousReserveBenchmark_eq_tops_sup_tail hlaw hnn, sup_eq_left.2 htail, hsup]
 
-/-- **One equal-revenue buyer**: the tail supremum is `1`, approached but not attained, so the
-benchmark is the larger of `1` and the best revenue at a top. -/
+/-- **One `TRI(∞)` buyer: the benchmark is the best top or `1`.** For a nonempty finite set of
+independent buyers whose laws are of the given kinds, exactly one of them `TRI(∞)`, the
+anonymous-reserve benchmark is the larger of `1` and the best revenue at a finite top. The value `1`
+is the supremum of `r / (r + 1)` over the reserves above every top and is attained by none of them.
+-/
 theorem anonymousReserveBenchmark_eq_tops_max_one (hlaw : ∀ i, (kind i).IsLaw (μ i))
     (hnn : ∀ v ∈ reserveTops kind, 0 ≤ v) {i₀ : Fin n} (hi₀ : kind i₀ = equalRevenue)
     (hone : ∀ j, kind j = equalRevenue → j = i₀) :
