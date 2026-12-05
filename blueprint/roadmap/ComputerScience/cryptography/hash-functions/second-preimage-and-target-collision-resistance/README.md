@@ -6,3 +6,6 @@
 - [At bounded compression, second-preimage resistance does not imply one-wayness](second-preimage-resistance-without-one-wayness.md)
 - [Masking the input with the key turns second-preimage resistance into target collision resistance](xor-masked-target-collision-resistance.md)
 - [A strongly compressing second-preimage-resistant function is one-way](second-preimage-resistance-implies-one-wayness.md)
+- [Uniform-target collision advantage](coll-advantage-uniform-target-eq.md)
+- [Collision resistance implies second-preimage resistance](of-collision-resistant.md)
+- [Second-preimage success is negligible for a polynomial-time finder](negligible.md)

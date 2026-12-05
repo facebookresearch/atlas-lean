@@ -308,21 +308,11 @@ theorem measureMutualInformation_gaussianInput_fin_one (h k r : ℝ) (hk : 0 ≤
           inferInstance⟩ :
           ProbabilityMeasure (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1))) =
       ENNReal.ofReal (Real.log (1 + h ^ 2 * k / r) / (2 * Real.log 2)) := by
-  have hKd : (!![k] : Matrix (Fin 1) (Fin 1) ℝ) = diagonal fun _ => k := by
-    ext i j
-    fin_cases i
-    fin_cases j
-    rfl
-  have hRd : (!![r] : Matrix (Fin 1) (Fin 1) ℝ) = diagonal fun _ => r := by
-    ext i j
-    fin_cases i
-    fin_cases j
-    rfl
   have hK : (!![k] : Matrix (Fin 1) (Fin 1) ℝ).PosSemidef := by
-    rw [hKd]
+    rw [← diagonal_fin_one fun _ => k]
     exact posSemidef_diagonal_iff.2 fun _ => hk
   have hR : (!![r] : Matrix (Fin 1) (Fin 1) ℝ).PosDef := by
-    rw [hRd]
+    rw [← diagonal_fin_one fun _ => r]
     exact posDef_diagonal_iff.2 fun _ => hr
   rw [measureMutualInformation_gaussianInput_compProd_noiseKernel _ hK hR]
   have hd : ((!![r] : Matrix (Fin 1) (Fin 1) ℝ) +

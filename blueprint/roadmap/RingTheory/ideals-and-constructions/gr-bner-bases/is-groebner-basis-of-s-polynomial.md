@@ -28,5 +28,7 @@ differs from the textbook S-polynomial by the nonzero factor $\mathrm{lc}(f)\, \
 ## Sources
 
 - D. Cox, J. Little, D. O'Shea, *Ideals, Varieties, and Algorithms*, Ch. 2 §6, Theorem 6 (Buchberger's criterion, remainder-zero form), and §7 (Buchberger's algorithm, section only).
-- B. Hassett, *Math 465 Lecture Notes*, Brown University, 2002, Lecture 5, Theorem 5.2 and Corollary 5.3 (https://www.math.brown.edu/bhassett/teaching/465spring02/). Its proof of `⇐` uses exactly the standard representations assumed here and the same double minimality.
+- B. Hassett, *Math 465 Lecture Notes*, spring 2002, Lecture 5 (25 January 2002), Theorem 5.2 and Corollary 5.3; the course takes $k$ of characteristic zero unless stated otherwise (Lecture 1, Section 1.2)
+  (<https://www.math.brown.edu/bhassett/teaching/465spring02/465lec5.pdf>). Its proof of `⇐` uses exactly the standard representations assumed here and the same double minimality.
+- Hassett states the criterion in its remainder-zero form, for finitely many variables and a finite $G$.
 - B. Buchberger, *Ein Algorithmus zum Auffinden der Basiselemente des Restklassenringes nach einem nulldimensionalen Polynomideal*, PhD thesis, Innsbruck, 1965.

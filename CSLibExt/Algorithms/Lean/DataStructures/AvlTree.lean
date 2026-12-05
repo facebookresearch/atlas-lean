@@ -436,96 +436,143 @@ public theorem balance_right_double {key rightKey rightLeftKey : α}
   simp only [height_node, show ¬(cached + 1 < height left) by omega, ite_false,
     hTall, ite_true, show ¬(cachedLeft ≤ height rightRight) by omega]
 
+/-- **Case analysis of `balance`.** To prove a property of `balance left key right`, it suffices to
+prove it for each of the four rotations (`leftSingle`, `leftDouble`, `rightSingle`, `rightDouble`),
+given the shape of the rotated child and the height conditions selecting that rotation, and for
+the plain node (`noRotation`) when the children's heights differ by at most one. -/
+private theorem balance_cases {motive : Tree α → Prop} {key : α} {left right : Tree α}
+    (leftSingle : ∀ cached leftLeft leftKey leftRight,
+      left = .node cached leftLeft leftKey leftRight → height right + 1 < cached →
+      height leftRight ≤ height leftLeft →
+      motive (mkNode leftLeft leftKey (mkNode leftRight key right)))
+    (leftDouble : ∀ cached leftLeft leftKey cachedRight leftRightLeft leftRightKey leftRightRight,
+      left = .node cached leftLeft leftKey
+        (.node cachedRight leftRightLeft leftRightKey leftRightRight) →
+      height right + 1 < cached → height leftLeft < cachedRight →
+      motive (mkNode (mkNode leftLeft leftKey leftRightLeft) leftRightKey
+        (mkNode leftRightRight key right)))
+    (rightSingle : ∀ cached rightLeft rightKey rightRight,
+      right = .node cached rightLeft rightKey rightRight → height left + 1 < cached →
+      height rightLeft ≤ height rightRight →
+      motive (mkNode (mkNode left key rightLeft) rightKey rightRight))
+    (rightDouble : ∀ cached cachedLeft rightLeftLeft rightLeftKey rightLeftRight rightKey
+        rightRight,
+      right = .node cached (.node cachedLeft rightLeftLeft rightLeftKey rightLeftRight)
+        rightKey rightRight →
+      height left + 1 < cached → height rightRight < cachedLeft →
+      motive (mkNode (mkNode left key rightLeftLeft) rightLeftKey
+        (mkNode rightLeftRight rightKey rightRight)))
+    (noRotation : height left ≤ height right + 1 → height right ≤ height left + 1 →
+      motive (mkNode left key right)) :
+    motive (balance left key right) := by
+  by_cases hTallLeft : height right + 1 < height left
+  · cases left with
+    | empty => simp at hTallLeft
+    | node cached leftLeft leftKey leftRight =>
+      simp only [height_node] at hTallLeft
+      by_cases hSingle : height leftRight ≤ height leftLeft
+      · rw [balance_left_single hTallLeft hSingle]
+        exact leftSingle _ _ _ _ rfl hTallLeft hSingle
+      · cases leftRight with
+        | empty => simp at hSingle
+        | node cachedRight leftRightLeft leftRightKey leftRightRight =>
+          simp only [height_node] at hSingle
+          have hDouble : height leftLeft < cachedRight := by omega
+          rw [balance_left_double hTallLeft hDouble]
+          exact leftDouble _ _ _ _ _ _ _ rfl hTallLeft hDouble
+  · by_cases hTallRight : height left + 1 < height right
+    · cases right with
+      | empty => simp at hTallRight
+      | node cached rightLeft rightKey rightRight =>
+        simp only [height_node] at hTallRight
+        by_cases hSingle : height rightLeft ≤ height rightRight
+        · rw [balance_right_single hTallRight hSingle]
+          exact rightSingle _ _ _ _ rfl hTallRight hSingle
+        · cases rightLeft with
+          | empty => simp at hSingle
+          | node cachedLeft rightLeftLeft rightLeftKey rightLeftRight =>
+            simp only [height_node] at hSingle
+            have hDouble : height rightRight < cachedLeft := by omega
+            rw [balance_right_double hTallRight hDouble]
+            exact rightDouble _ _ _ _ _ _ _ rfl hTallRight hDouble
+    · rw [balance_eq_mkNode_of_le (by omega) (by omega)]
+      exact noRotation (by omega) (by omega)
+
 /-- **AVL rebalancing preserves cached heights.** If two AVL trees $\ell$ and $r$ have correct
 cached heights, then for every key $k$ the tree produced by the rebalancing function from
 $\ell$, $k$ and $r$ also has correct cached heights. -/
 public theorem cacheCorrect_balance {key : α} {left right : Tree α}
     (hLeft : CacheCorrect left) (hRight : CacheCorrect right) :
     CacheCorrect (balance left key right) := by
-  by_cases hTallLeft : height right + 1 < height left
-  · cases left with
-    | empty => simp at hTallLeft
-    | node cached leftLeft leftKey leftRight =>
-      rcases hLeft with ⟨hLeftLeft, hLeftRight, -⟩
-      simp only [height_node] at hTallLeft
-      by_cases hSingle : height leftRight ≤ height leftLeft
-      · rw [balance_left_single hTallLeft hSingle]
-        exact cacheCorrect_mkNode hLeftLeft (cacheCorrect_mkNode hLeftRight hRight)
-      · cases leftRight with
-        | empty => simp at hSingle
-        | node cachedRight leftRightLeft leftRightKey leftRightRight =>
-          rcases hLeftRight with ⟨hLeftRightLeft, hLeftRightRight, -⟩
-          simp only [height_node] at hSingle
-          rw [balance_left_double hTallLeft (by omega : height leftLeft < cachedRight)]
-          exact cacheCorrect_mkNode (cacheCorrect_mkNode hLeftLeft hLeftRightLeft)
-            (cacheCorrect_mkNode hLeftRightRight hRight)
-  · by_cases hTallRight : height left + 1 < height right
-    · cases right with
-      | empty => simp at hTallRight
-      | node cached rightLeft rightKey rightRight =>
-        rcases hRight with ⟨hRightLeft, hRightRight, -⟩
-        simp only [height_node] at hTallRight
-        by_cases hSingle : height rightLeft ≤ height rightRight
-        · rw [balance_right_single hTallRight hSingle]
-          exact cacheCorrect_mkNode (cacheCorrect_mkNode hLeft hRightLeft) hRightRight
-        · cases rightLeft with
-          | empty => simp at hSingle
-          | node cachedLeft rightLeftLeft rightLeftKey rightLeftRight =>
-            rcases hRightLeft with ⟨hRightLeftLeft, hRightLeftRight, -⟩
-            simp only [height_node] at hSingle
-            rw [balance_right_double hTallRight
-              (by omega : height rightRight < cachedLeft)]
-            exact cacheCorrect_mkNode (cacheCorrect_mkNode hLeft hRightLeftLeft)
-              (cacheCorrect_mkNode hRightLeftRight hRightRight)
-    · rw [balance_eq_mkNode_of_le (by omega) (by omega)]
-      exact cacheCorrect_mkNode hLeft hRight
+  refine balance_cases ?leftSingle ?leftDouble ?rightSingle ?rightDouble ?noRotation
+  case leftSingle =>
+    rintro cached leftLeft leftKey leftRight rfl - -
+    obtain ⟨hLeftLeft, hLeftRight, -⟩ := hLeft
+    exact cacheCorrect_mkNode hLeftLeft (cacheCorrect_mkNode hLeftRight hRight)
+  case leftDouble =>
+    rintro cached leftLeft leftKey cachedRight leftRightLeft leftRightKey leftRightRight rfl - -
+    obtain ⟨hLeftLeft, hLeftRight, -⟩ := hLeft
+    obtain ⟨hLeftRightLeft, hLeftRightRight, -⟩ := hLeftRight
+    exact cacheCorrect_mkNode (cacheCorrect_mkNode hLeftLeft hLeftRightLeft)
+      (cacheCorrect_mkNode hLeftRightRight hRight)
+  case rightSingle =>
+    rintro cached rightLeft rightKey rightRight rfl - -
+    obtain ⟨hRightLeft, hRightRight, -⟩ := hRight
+    exact cacheCorrect_mkNode (cacheCorrect_mkNode hLeft hRightLeft) hRightRight
+  case rightDouble =>
+    rintro cached cachedLeft rightLeftLeft rightLeftKey rightLeftRight rightKey rightRight rfl - -
+    obtain ⟨hRightLeft, hRightRight, -⟩ := hRight
+    obtain ⟨hRightLeftLeft, hRightLeftRight, -⟩ := hRightLeft
+    exact cacheCorrect_mkNode (cacheCorrect_mkNode hLeft hRightLeftLeft)
+      (cacheCorrect_mkNode hRightLeftRight hRightRight)
+  case noRotation => exact fun _ _ => cacheCorrect_mkNode hLeft hRight
+
+/-- **Height bounds after AVL rebalancing.** For trees $l$ and $r$ with correct cached heights and
+every key $k$, the cached height of the rebalanced node built from $l$, $k$ and $r$ is at least
+$\max(h(l), h(r))$ and at most $\max(h(l), h(r)) + 1$. -/
+private theorem height_balance_bounds {key : α} {left right : Tree α}
+    (hLeft : CacheCorrect left) (hRight : CacheCorrect right) :
+    max (height left) (height right) ≤ height (balance left key right) ∧
+      height (balance left key right) ≤ max (height left) (height right) + 1 := by
+  refine balance_cases (motive := fun tree => max (height left) (height right) ≤ height tree ∧
+      height tree ≤ max (height left) (height right) + 1)
+    ?leftSingle ?leftDouble ?rightSingle ?rightDouble ?noRotation
+  case leftSingle =>
+    rintro cached leftLeft leftKey leftRight rfl hTall hSingle
+    obtain ⟨-, -, hCached⟩ := hLeft
+    simp only [height_node, height_mkNode]
+    omega
+  case leftDouble =>
+    rintro cached leftLeft leftKey cachedRight leftRightLeft leftRightKey leftRightRight rfl
+      hTall hDouble
+    obtain ⟨-, hLeftRight, hCached⟩ := hLeft
+    obtain ⟨-, -, hCachedRight⟩ := hLeftRight
+    simp only [height_node, height_mkNode] at hCached ⊢
+    omega
+  case rightSingle =>
+    rintro cached rightLeft rightKey rightRight rfl hTall hSingle
+    obtain ⟨-, -, hCached⟩ := hRight
+    simp only [height_node, height_mkNode]
+    omega
+  case rightDouble =>
+    rintro cached cachedLeft rightLeftLeft rightLeftKey rightLeftRight rightKey rightRight rfl
+      hTall hDouble
+    obtain ⟨hRightLeft, -, hCached⟩ := hRight
+    obtain ⟨-, -, hCachedLeft⟩ := hRightLeft
+    simp only [height_node, height_mkNode] at hCached ⊢
+    omega
+  case noRotation =>
+    intro _ _
+    simp only [height_mkNode]
+    omega
 
 /-- **Upper bound on height after AVL rebalancing.** Let $l$ and $r$ be trees whose cached
 heights are correct at every node, and write $h$ for the cached height. Then for every key $k$,
 the rebalanced node $b$ built from $l$, $k$ and $r$ satisfies $h(b) \le \max(h(l), h(r)) + 1$. -/
 public theorem height_balance_le {key : α} {left right : Tree α}
     (hLeft : CacheCorrect left) (hRight : CacheCorrect right) :
-    height (balance left key right) ≤ max (height left) (height right) + 1 := by
-  by_cases hTallLeft : height right + 1 < height left
-  · cases left with
-    | empty => simp at hTallLeft
-    | node cached leftLeft leftKey leftRight =>
-      obtain ⟨hCacheLeftLeft, hCacheLeftRight, hCached⟩ := hLeft
-      simp only [height_node] at hTallLeft hCached
-      by_cases hSingle : height leftRight ≤ height leftLeft
-      · rw [balance_left_single hTallLeft hSingle]
-        simp only [height_node, height_mkNode]
-        omega
-      · cases leftRight with
-        | empty => simp at hSingle
-        | node cachedRight leftRightLeft leftRightKey leftRightRight =>
-          obtain ⟨-, -, hCachedRight⟩ := hCacheLeftRight
-          simp only [height_node] at hSingle hCached
-          rw [balance_left_double hTallLeft (by omega : height leftLeft < cachedRight)]
-          simp only [height_node, height_mkNode]
-          omega
-  · by_cases hTallRight : height left + 1 < height right
-    · cases right with
-      | empty => simp at hTallRight
-      | node cached rightLeft rightKey rightRight =>
-        obtain ⟨hCacheRightLeft, hCacheRightRight, hCached⟩ := hRight
-        simp only [height_node] at hTallRight hCached
-        by_cases hSingle : height rightLeft ≤ height rightRight
-        · rw [balance_right_single hTallRight hSingle]
-          simp only [height_node, height_mkNode]
-          omega
-        · cases rightLeft with
-          | empty => simp at hSingle
-          | node cachedLeft rightLeftLeft rightLeftKey rightLeftRight =>
-            obtain ⟨-, -, hCachedLeft⟩ := hCacheRightLeft
-            simp only [height_node] at hSingle hCached
-            rw [balance_right_double hTallRight
-              (by omega : height rightRight < cachedLeft)]
-            simp only [height_node, height_mkNode]
-            omega
-    · rw [balance_eq_mkNode_of_le (by omega) (by omega)]
-      simp only [height_mkNode]
-      omega
+    height (balance left key right) ≤ max (height left) (height right) + 1 :=
+  (height_balance_bounds hLeft hRight).2
 
 /-- **Rebalancing does not drop below the taller child.** Write $h(T)$ for the cached height at the
 root of a tree $T$, with $h$ of the empty tree equal to $0$, and write $\mathrm{balance}(L, k, R)$
@@ -534,47 +581,8 @@ and $R$ are trees whose cached heights are correct at every node, then for every
 $\max(h(L), h(R)) \le h(\mathrm{balance}(L, k, R))$. -/
 public theorem le_height_balance {key : α} {left right : Tree α}
     (hLeft : CacheCorrect left) (hRight : CacheCorrect right) :
-    max (height left) (height right) ≤ height (balance left key right) := by
-  by_cases hTallLeft : height right + 1 < height left
-  · cases left with
-    | empty => simp at hTallLeft
-    | node cached leftLeft leftKey leftRight =>
-      obtain ⟨hCacheLeftLeft, hCacheLeftRight, hCached⟩ := hLeft
-      simp only [height_node] at hTallLeft hCached
-      by_cases hSingle : height leftRight ≤ height leftLeft
-      · rw [balance_left_single hTallLeft hSingle]
-        simp only [height_node, height_mkNode]
-        omega
-      · cases leftRight with
-        | empty => simp at hSingle
-        | node cachedRight leftRightLeft leftRightKey leftRightRight =>
-          obtain ⟨-, -, hCachedRight⟩ := hCacheLeftRight
-          simp only [height_node] at hSingle hCached
-          rw [balance_left_double hTallLeft (by omega : height leftLeft < cachedRight)]
-          simp only [height_node, height_mkNode]
-          omega
-  · by_cases hTallRight : height left + 1 < height right
-    · cases right with
-      | empty => simp at hTallRight
-      | node cached rightLeft rightKey rightRight =>
-        obtain ⟨hCacheRightLeft, hCacheRightRight, hCached⟩ := hRight
-        simp only [height_node] at hTallRight hCached
-        by_cases hSingle : height rightLeft ≤ height rightRight
-        · rw [balance_right_single hTallRight hSingle]
-          simp only [height_node, height_mkNode]
-          omega
-        · cases rightLeft with
-          | empty => simp at hSingle
-          | node cachedLeft rightLeftLeft rightLeftKey rightLeftRight =>
-            obtain ⟨-, -, hCachedLeft⟩ := hCacheRightLeft
-            simp only [height_node] at hSingle hCached
-            rw [balance_right_double hTallRight
-              (by omega : height rightRight < cachedLeft)]
-            simp only [height_node, height_mkNode]
-            omega
-    · rw [balance_eq_mkNode_of_le (by omega) (by omega)]
-      simp only [height_mkNode]
-      omega
+    max (height left) (height right) ≤ height (balance left key right) :=
+  (height_balance_bounds hLeft hRight).1
 
 /-- **AVL rebalancing yields a balanced tree.** Let $l$ and $r$ be trees whose cached heights are
 correct at every node and which are balanced (at every node the cached heights of the two
@@ -589,89 +597,59 @@ public theorem balanced_balance {key : α} {left right : Tree α}
     (hDiffLeft : height left ≤ height right + 2)
     (hDiffRight : height right ≤ height left + 2) :
     Balanced (balance left key right) := by
-  by_cases hTallLeft : height right + 1 < height left
-  · cases left with
-    | empty => simp at hTallLeft
-    | node cached leftLeft leftKey leftRight =>
-      obtain ⟨hCacheLeftLeft, hCacheLeftRight, hCached⟩ := hCacheLeft
-      obtain ⟨hBalLeftLeft, hBalLeftRight, hBalLeftA, hBalLeftB⟩ := hBalLeft
-      simp only [height_node] at hTallLeft hDiffLeft hCached
-      by_cases hSingle : height leftRight ≤ height leftLeft
-      · rw [balance_left_single hTallLeft hSingle]
-        refine balanced_mkNode hBalLeftLeft
-          (balanced_mkNode hBalLeftRight hBalRight ?_ ?_) ?_ ?_ <;>
-          (try simp only [height_mkNode]) <;> omega
-      · cases leftRight with
-        | empty => simp at hSingle
-        | node cachedRight leftRightLeft leftRightKey leftRightRight =>
-          obtain ⟨hCacheLRL, hCacheLRR, hCachedRight⟩ := hCacheLeftRight
-          obtain ⟨hBalLRL, hBalLRR, hBalLRA, hBalLRB⟩ := hBalLeftRight
-          simp only [height_node] at hSingle hCached hBalLeftA hBalLeftB
-          rw [balance_left_double hTallLeft (by omega : height leftLeft < cachedRight)]
-          refine balanced_mkNode (balanced_mkNode hBalLeftLeft hBalLRL ?_ ?_)
-            (balanced_mkNode hBalLRR hBalRight ?_ ?_) ?_ ?_ <;>
-            (try simp only [height_mkNode]) <;> omega
-  · by_cases hTallRight : height left + 1 < height right
-    · cases right with
-      | empty => simp at hTallRight
-      | node cached rightLeft rightKey rightRight =>
-        obtain ⟨hCacheRightLeft, hCacheRightRight, hCached⟩ := hCacheRight
-        obtain ⟨hBalRightLeft, hBalRightRight, hBalRightA, hBalRightB⟩ := hBalRight
-        simp only [height_node] at hTallRight hDiffRight hCached
-        by_cases hSingle : height rightLeft ≤ height rightRight
-        · rw [balance_right_single hTallRight hSingle]
-          refine balanced_mkNode (balanced_mkNode hBalLeft hBalRightLeft ?_ ?_)
-            hBalRightRight ?_ ?_ <;> (try simp only [height_mkNode]) <;> omega
-        · cases rightLeft with
-          | empty => simp at hSingle
-          | node cachedLeft rightLeftLeft rightLeftKey rightLeftRight =>
-            obtain ⟨hCacheRLL, hCacheRLR, hCachedLeft⟩ := hCacheRightLeft
-            obtain ⟨hBalRLL, hBalRLR, hBalRLA, hBalRLB⟩ := hBalRightLeft
-            simp only [height_node] at hSingle hCached hBalRightA hBalRightB
-            rw [balance_right_double hTallRight
-              (by omega : height rightRight < cachedLeft)]
-            refine balanced_mkNode (balanced_mkNode hBalLeft hBalRLL ?_ ?_)
-              (balanced_mkNode hBalRLR hBalRightRight ?_ ?_) ?_ ?_ <;>
-              (try simp only [height_mkNode]) <;> omega
-    · rw [balance_eq_mkNode_of_le (by omega) (by omega)]
-      exact balanced_mkNode hBalLeft hBalRight (by omega) (by omega)
+  refine balance_cases ?leftSingle ?leftDouble ?rightSingle ?rightDouble ?noRotation
+  case leftSingle =>
+    rintro cached leftLeft leftKey leftRight rfl hTall hSingle
+    obtain ⟨-, -, hCached⟩ := hCacheLeft
+    obtain ⟨hBalLeftLeft, hBalLeftRight, hBalLeftA, hBalLeftB⟩ := hBalLeft
+    simp only [height_node] at hDiffLeft
+    refine balanced_mkNode hBalLeftLeft
+      (balanced_mkNode hBalLeftRight hBalRight ?_ ?_) ?_ ?_ <;>
+      (try simp only [height_mkNode]) <;> omega
+  case leftDouble =>
+    rintro cached leftLeft leftKey cachedRight leftRightLeft leftRightKey leftRightRight rfl
+      hTall hDouble
+    obtain ⟨-, hCacheLeftRight, hCached⟩ := hCacheLeft
+    obtain ⟨-, -, hCachedRight⟩ := hCacheLeftRight
+    obtain ⟨hBalLeftLeft, hBalLeftRight, hBalLeftA, hBalLeftB⟩ := hBalLeft
+    obtain ⟨hBalLRL, hBalLRR, hBalLRA, hBalLRB⟩ := hBalLeftRight
+    simp only [height_node] at hDiffLeft hCached hBalLeftA hBalLeftB
+    refine balanced_mkNode (balanced_mkNode hBalLeftLeft hBalLRL ?_ ?_)
+      (balanced_mkNode hBalLRR hBalRight ?_ ?_) ?_ ?_ <;>
+      (try simp only [height_mkNode]) <;> omega
+  case rightSingle =>
+    rintro cached rightLeft rightKey rightRight rfl hTall hSingle
+    obtain ⟨-, -, hCached⟩ := hCacheRight
+    obtain ⟨hBalRightLeft, hBalRightRight, hBalRightA, hBalRightB⟩ := hBalRight
+    simp only [height_node] at hDiffRight
+    refine balanced_mkNode (balanced_mkNode hBalLeft hBalRightLeft ?_ ?_)
+      hBalRightRight ?_ ?_ <;> (try simp only [height_mkNode]) <;> omega
+  case rightDouble =>
+    rintro cached cachedLeft rightLeftLeft rightLeftKey rightLeftRight rightKey rightRight rfl
+      hTall hDouble
+    obtain ⟨hCacheRightLeft, -, hCached⟩ := hCacheRight
+    obtain ⟨-, -, hCachedLeft⟩ := hCacheRightLeft
+    obtain ⟨hBalRightLeft, hBalRightRight, hBalRightA, hBalRightB⟩ := hBalRight
+    obtain ⟨hBalRLL, hBalRLR, hBalRLA, hBalRLB⟩ := hBalRightLeft
+    simp only [height_node] at hDiffRight hCached hBalRightA hBalRightB
+    refine balanced_mkNode (balanced_mkNode hBalLeft hBalRLL ?_ ?_)
+      (balanced_mkNode hBalRLR hBalRightRight ?_ ?_) ?_ ?_ <;>
+      (try simp only [height_mkNode]) <;> omega
+  case noRotation => exact balanced_mkNode hBalLeft hBalRight
 
 /-- **AVL rebalancing preserves the inorder traversal.** For all trees $l$ and $r$ and every
 key $k$, the inorder traversal of the rebalanced node built from $l$, $k$ and $r$ is the
 inorder traversal of $l$, followed by $k$, followed by the inorder traversal of $r$. -/
 public theorem inorder_balance {key : α} {left right : Tree α} :
     inorder (balance left key right) = inorder left ++ key :: inorder right := by
-  by_cases hTallLeft : height right + 1 < height left
-  · cases left with
-    | empty => simp at hTallLeft
-    | node cached leftLeft leftKey leftRight =>
-      simp only [height_node] at hTallLeft
-      by_cases hSingle : height leftRight ≤ height leftLeft
-      · rw [balance_left_single hTallLeft hSingle]
-        simp [List.append_assoc]
-      · cases leftRight with
-        | empty => simp at hSingle
-        | node cachedRight leftRightLeft leftRightKey leftRightRight =>
-          simp only [height_node] at hSingle
-          rw [balance_left_double hTallLeft (by omega : height leftLeft < cachedRight)]
-          simp [List.append_assoc]
-  · by_cases hTallRight : height left + 1 < height right
-    · cases right with
-      | empty => simp at hTallRight
-      | node cached rightLeft rightKey rightRight =>
-        simp only [height_node] at hTallRight
-        by_cases hSingle : height rightLeft ≤ height rightRight
-        · rw [balance_right_single hTallRight hSingle]
-          simp [List.append_assoc]
-        · cases rightLeft with
-          | empty => simp at hSingle
-          | node cachedLeft rightLeftLeft rightLeftKey rightLeftRight =>
-            simp only [height_node] at hSingle
-            rw [balance_right_double hTallRight
-              (by omega : height rightRight < cachedLeft)]
-            simp [List.append_assoc]
-    · rw [balance_eq_mkNode_of_le (by omega) (by omega)]
-      simp
+  refine balance_cases (motive := fun tree => inorder tree = inorder left ++ key :: inorder right)
+    ?leftSingle ?leftDouble ?rightSingle ?rightDouble ?noRotation
+  -- Each case rearranges the same subtrees and keys in the same inorder sequence, so after
+  -- substituting the shape of the rotated child they are all closed by reassociating.
+  all_goals
+    intros
+    subst_vars
+    simp [List.append_assoc]
 
 /-- **Membership after AVL rebalancing.** Write $\mathrm{balance}(L, k, R)$ for the AVL rebalancing
 of the node with left subtree $L$, key $k$ and right subtree $R$. For trees $L$ and $R$ and keys
@@ -691,69 +669,63 @@ public theorem ordered_balance [LinearOrder α] {key : α} {left right : Tree α
     (hOrdLeft : Ordered left) (hOrdRight : Ordered right)
     (hAllLeft : All (· < key) left) (hAllRight : All (key < ·) right) :
     Ordered (balance left key right) := by
-  by_cases hTallLeft : height right + 1 < height left
-  · cases left with
-    | empty => simp at hTallLeft
-    | node cached leftLeft leftKey leftRight =>
-      obtain ⟨hOrdLeftLeft, hOrdLeftRight, hAllLeftLeft, hAllLeftRight⟩ := hOrdLeft
-      obtain ⟨hAllLeftLeftKey, hLeftKeyKey, hAllLeftRightKey⟩ := hAllLeft
-      simp only [height_node] at hTallLeft
-      by_cases hSingle : height leftRight ≤ height leftLeft
-      · rw [balance_left_single hTallLeft hSingle]
-        refine ordered_mkNode hOrdLeftLeft
-          (ordered_mkNode hOrdLeftRight hOrdRight hAllLeftRightKey hAllRight)
-          hAllLeftLeft ⟨hAllLeftRight, hLeftKeyKey, ?_⟩
-        exact All_mono (p := (key < ·)) (q := (leftKey < ·))
-          (fun _ ha => lt_trans hLeftKeyKey ha) right hAllRight
-      · cases leftRight with
-        | empty => simp at hSingle
-        | node cachedRight leftRightLeft leftRightKey leftRightRight =>
-          obtain ⟨hOrdLRL, hOrdLRR, hAllLRL, hAllLRR⟩ := hOrdLeftRight
-          obtain ⟨hAllLRLKey, hLeftRightKeyKey, hAllLRRKey⟩ := hAllLeftRightKey
-          obtain ⟨hAllLRLLeft, hLeftKeyLeftRightKey, hAllLRRLeft⟩ := hAllLeftRight
-          simp only [height_node] at hSingle
-          rw [balance_left_double hTallLeft (by omega : height leftLeft < cachedRight)]
-          refine ordered_mkNode
-            (ordered_mkNode hOrdLeftLeft hOrdLRL hAllLeftLeft hAllLRLLeft)
-            (ordered_mkNode hOrdLRR hOrdRight hAllLRRKey hAllRight) ⟨?_, hLeftKeyLeftRightKey,
-              hAllLRL⟩ ⟨hAllLRR, hLeftRightKeyKey, ?_⟩
-          · exact All_mono (p := (· < leftKey)) (q := (· < leftRightKey))
-              (fun _ ha => lt_trans ha hLeftKeyLeftRightKey) leftLeft hAllLeftLeft
-          · exact All_mono (p := (key < ·)) (q := (leftRightKey < ·))
-              (fun _ ha => lt_trans hLeftRightKeyKey ha) right hAllRight
-  · by_cases hTallRight : height left + 1 < height right
-    · cases right with
-      | empty => simp at hTallRight
-      | node cached rightLeft rightKey rightRight =>
-        obtain ⟨hOrdRightLeft, hOrdRightRight, hAllRightLeft, hAllRightRight⟩ := hOrdRight
-        obtain ⟨hAllRightLeftKey, hKeyRightKey, hAllRightRightKey⟩ := hAllRight
-        simp only [height_node] at hTallRight
-        by_cases hSingle : height rightLeft ≤ height rightRight
-        · rw [balance_right_single hTallRight hSingle]
-          refine ordered_mkNode
-            (ordered_mkNode hOrdLeft hOrdRightLeft hAllLeft hAllRightLeftKey)
-            hOrdRightRight ⟨?_, hKeyRightKey, hAllRightLeft⟩ hAllRightRight
-          exact All_mono (p := (· < key)) (q := (· < rightKey))
-            (fun _ ha => lt_trans ha hKeyRightKey) left hAllLeft
-        · cases rightLeft with
-          | empty => simp at hSingle
-          | node cachedLeft rightLeftLeft rightLeftKey rightLeftRight =>
-            obtain ⟨hOrdRLL, hOrdRLR, hAllRLL, hAllRLR⟩ := hOrdRightLeft
-            obtain ⟨hAllRLLKey, hKeyRightLeftKey, hAllRLRKey⟩ := hAllRightLeftKey
-            obtain ⟨hAllRLLRight, hRightLeftKeyRightKey, hAllRLRRight⟩ := hAllRightLeft
-            simp only [height_node] at hSingle
-            rw [balance_right_double hTallRight
-              (by omega : height rightRight < cachedLeft)]
-            refine ordered_mkNode
-              (ordered_mkNode hOrdLeft hOrdRLL hAllLeft hAllRLLKey)
-              (ordered_mkNode hOrdRLR hOrdRightRight hAllRLRRight hAllRightRight)
-              ⟨?_, hKeyRightLeftKey, hAllRLL⟩ ⟨hAllRLR, hRightLeftKeyRightKey, ?_⟩
-            · exact All_mono (p := (· < key)) (q := (· < rightLeftKey))
-                (fun _ ha => lt_trans ha hKeyRightLeftKey) left hAllLeft
-            · exact All_mono (p := (rightKey < ·)) (q := (rightLeftKey < ·))
-                (fun _ ha => lt_trans hRightLeftKeyRightKey ha) rightRight hAllRightRight
-    · rw [balance_eq_mkNode_of_le (by omega) (by omega)]
-      exact ordered_mkNode hOrdLeft hOrdRight hAllLeft hAllRight
+  refine balance_cases ?leftSingle ?leftDouble ?rightSingle ?rightDouble ?noRotation
+  case leftSingle =>
+    rintro cached leftLeft leftKey leftRight rfl - -
+    obtain ⟨hOrdLeftLeft, hOrdLeftRight, hAllLeftLeft, hAllLeftRight⟩ := hOrdLeft
+    obtain ⟨hAllLeftLeftKey, hLeftKeyKey, hAllLeftRightKey⟩ := hAllLeft
+    refine ordered_mkNode hOrdLeftLeft
+      (ordered_mkNode hOrdLeftRight hOrdRight hAllLeftRightKey hAllRight)
+      hAllLeftLeft ⟨hAllLeftRight, hLeftKeyKey, ?_⟩
+    exact All_mono (p := (key < ·)) (q := (leftKey < ·))
+      (fun _ ha => lt_trans hLeftKeyKey ha) right hAllRight
+  case leftDouble =>
+    rintro cached leftLeft leftKey cachedRight leftRightLeft leftRightKey leftRightRight rfl - -
+    obtain ⟨hOrdLeftLeft, hOrdLeftRight, hAllLeftLeft, hAllLeftRight⟩ := hOrdLeft
+    obtain ⟨hAllLeftLeftKey, hLeftKeyKey, hAllLeftRightKey⟩ := hAllLeft
+    obtain ⟨hOrdLRL, hOrdLRR, hAllLRL, hAllLRR⟩ := hOrdLeftRight
+    obtain ⟨hAllLRLKey, hLeftRightKeyKey, hAllLRRKey⟩ := hAllLeftRightKey
+    obtain ⟨hAllLRLLeft, hLeftKeyLeftRightKey, hAllLRRLeft⟩ := hAllLeftRight
+    refine ordered_mkNode
+      (ordered_mkNode hOrdLeftLeft hOrdLRL hAllLeftLeft hAllLRLLeft)
+      (ordered_mkNode hOrdLRR hOrdRight hAllLRRKey hAllRight) ⟨?_, hLeftKeyLeftRightKey,
+        hAllLRL⟩ ⟨hAllLRR, hLeftRightKeyKey, ?_⟩
+    · exact All_mono (p := (· < leftKey)) (q := (· < leftRightKey))
+        (fun _ ha => lt_trans ha hLeftKeyLeftRightKey) leftLeft hAllLeftLeft
+    · exact All_mono (p := (key < ·)) (q := (leftRightKey < ·))
+        (fun _ ha => lt_trans hLeftRightKeyKey ha) right hAllRight
+  case rightSingle =>
+    rintro cached rightLeft rightKey rightRight rfl - -
+    obtain ⟨hOrdRightLeft, hOrdRightRight, hAllRightLeft, hAllRightRight⟩ := hOrdRight
+    obtain ⟨hAllRightLeftKey, hKeyRightKey, hAllRightRightKey⟩ := hAllRight
+    refine ordered_mkNode
+      (ordered_mkNode hOrdLeft hOrdRightLeft hAllLeft hAllRightLeftKey)
+      hOrdRightRight ⟨?_, hKeyRightKey, hAllRightLeft⟩ hAllRightRight
+    exact All_mono (p := (· < key)) (q := (· < rightKey))
+      (fun _ ha => lt_trans ha hKeyRightKey) left hAllLeft
+  case rightDouble =>
+    rintro cached cachedLeft rightLeftLeft rightLeftKey rightLeftRight rightKey rightRight rfl - -
+    obtain ⟨hOrdRightLeft, hOrdRightRight, hAllRightLeft, hAllRightRight⟩ := hOrdRight
+    obtain ⟨hAllRightLeftKey, hKeyRightKey, hAllRightRightKey⟩ := hAllRight
+    obtain ⟨hOrdRLL, hOrdRLR, hAllRLL, hAllRLR⟩ := hOrdRightLeft
+    obtain ⟨hAllRLLKey, hKeyRightLeftKey, hAllRLRKey⟩ := hAllRightLeftKey
+    obtain ⟨hAllRLLRight, hRightLeftKeyRightKey, hAllRLRRight⟩ := hAllRightLeft
+    refine ordered_mkNode
+      (ordered_mkNode hOrdLeft hOrdRLL hAllLeft hAllRLLKey)
+      (ordered_mkNode hOrdRLR hOrdRightRight hAllRLRRight hAllRightRight)
+      ⟨?_, hKeyRightLeftKey, hAllRLL⟩ ⟨hAllRLR, hRightLeftKeyRightKey, ?_⟩
+    · exact All_mono (p := (· < key)) (q := (· < rightLeftKey))
+        (fun _ ha => lt_trans ha hKeyRightLeftKey) left hAllLeft
+    · exact All_mono (p := (rightKey < ·)) (q := (rightLeftKey < ·))
+        (fun _ ha => lt_trans hRightLeftKeyRightKey ha) rightRight hAllRightRight
+  case noRotation => exact fun _ _ => ordered_mkNode hOrdLeft hOrdRight hAllLeft hAllRight
+
+/-- Inserting a key that is neither less than nor greater than the root key returns the node
+unchanged. -/
+private theorem insert_node_eq_self [LinearOrder α] {x key : α} {cached : Nat}
+    {left right : Tree α} (hXLeft : ¬x < key) (hXRight : ¬key < x) :
+    insert x (.node cached left key right) = .node cached left key right := by
+  simp [insert, hXLeft, hXRight]
 
 /-- **AVL insertion preserves cached heights.** Let $\alpha$ be a linearly ordered type. If an
 AVL tree $t$ over $\alpha$ has correct cached heights, then for every $x \in \alpha$ the tree
@@ -770,9 +742,7 @@ public theorem cacheCorrect_insert [LinearOrder α] {x : α} {tree : Tree α}
     · by_cases hXRight : key < x
       · simp only [insert, hXLeft, ite_false, hXRight, ite_true]
         exact cacheCorrect_balance hLeft (ihRight hRight)
-      · have hEq : insert x (.node cached left key right) = .node cached left key right := by
-          simp [insert, hXLeft, hXRight]
-        rw [hEq]
+      · rw [insert_node_eq_self hXLeft hXRight]
         exact ⟨hLeft, hRight, hCached⟩
 
 /-- **Upper bound on height after AVL insertion.** For a linearly ordered type $\alpha$, if a tree
@@ -798,9 +768,7 @@ public theorem height_insert_le [LinearOrder α] {x : α} {tree : Tree α}
         have hIH := ihRight hRight
         simp only [insert, hXLeft, ite_false, hXRight, ite_true, height_node]
         omega
-      · have hEq : insert x (.node cached left key right) = .node cached left key right := by
-          simp [insert, hXLeft, hXRight]
-        rw [hEq]
+      · rw [insert_node_eq_self hXLeft hXRight]
         omega
 
 /-- **Insertion does not lower the height.** Write $h(T)$ for the cached height at the root of a
@@ -841,9 +809,7 @@ public theorem le_height_insert [LinearOrder α] {x : α} {tree : Tree α}
           simp only [insert, hXLeft, ite_false, hXRight, ite_true, height_node, hMk,
             height_mkNode]
           omega
-      · have hEq : insert x (.node cached left key right) = .node cached left key right := by
-          simp [insert, hXLeft, hXRight]
-        rw [hEq]
+      · rw [insert_node_eq_self hXLeft hXRight]
         omega
 
 /-- **AVL insertion preserves balance.** Let $\alpha$ be a linearly ordered type, let $t$ be an
@@ -878,9 +844,7 @@ public theorem balanced_insert [LinearOrder α] {x : α} {tree : Tree α}
         · have hBound : height (insert x right) ≤ height right + 1 :=
             height_insert_le hCacheR
           omega
-      · have hEq : insert x (.node cached left key right) = .node cached left key right := by
-          simp [insert, hXLeft, hXRight]
-        rw [hEq]
+      · rw [insert_node_eq_self hXLeft hXRight]
         exact ⟨hBalL, hBalR, hBalA, hBalB⟩
 
 /-- **Membership after insertion into an AVL tree.** Let the keys be linearly ordered. A key $y$
@@ -897,11 +861,9 @@ public theorem mem_insert [LinearOrder α] {x y : α} {tree : Tree α} :
     · by_cases hXRight : key < x
       · simp only [insert, hXLeft, ite_false, hXRight, ite_true]
         simp [mem_balance, ihRight, or_left_comm]
-      · have hEq : insert x (.node cached left key right) = .node cached left key right := by
-          simp [insert, hXLeft, hXRight]
+      · rw [insert_node_eq_self hXLeft hXRight]
         have hxEq : x = key := le_antisymm (le_of_not_gt hXRight) (le_of_not_gt hXLeft)
         subst x
-        rw [hEq]
         constructor
         · exact Or.inr
         · rintro (rfl | hy)
@@ -935,9 +897,7 @@ public theorem ordered_insert [LinearOrder α] {x : α} {tree : Tree α}
     · by_cases hXRight : key < x
       · simp only [insert, hXLeft, ite_false, hXRight, ite_true]
         exact ordered_balance hLeft (ihRight hRight) hAllLeft (all_insert hXRight hAllRight)
-      · have hEq : insert x (.node cached left key right) = .node cached left key right := by
-          simp [insert, hXLeft, hXRight]
-        rw [hEq]
+      · rw [insert_node_eq_self hXLeft hXRight]
         exact ⟨hLeft, hRight, hAllLeft, hAllRight⟩
 
 private theorem contains_eq_bstContains [LinearOrder α] (x : α) (tree : Tree α) :

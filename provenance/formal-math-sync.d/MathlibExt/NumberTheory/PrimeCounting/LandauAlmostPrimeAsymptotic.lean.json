@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PrimeCounting/LandauAlmostPrimeAsymptotic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "85e4bdee6a370daf65db0dd6d53c73cbaf0567b33cf2b534d79cea6613f5a072", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: Expose the finite interval filter characterization of almostPrimeCounting for proofs and tests. Also: Replace eight deprecated aliases with their pinned Mathlib names without changing any statements. Also: Move the counting definition and characterization verbatim to the small counting module, keep a public re-export, and rewrite the internal callers through the characterization. Also: The re-export points to MathlibExt/NumberTheory/PrimeCounting/AlmostPrimeCounting.lean, which now has its own provenance row. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "21fb939e7f259daec7840d5771cf2468aab015856c64efec94799622e4564168"}
+  ]
+}
