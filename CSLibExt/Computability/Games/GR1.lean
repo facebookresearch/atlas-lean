@@ -68,12 +68,15 @@ consists of an initial constraint $\theta_e \subseteq X$ on inputs, an initial c
 $\theta_s \subseteq X \times Y$ on states, a transition constraint $\rho_e$ of the environment,
 where $\rho_e(s, x)$ says that the input $x$ is allowed at the state $s$, and a transition
 constraint $\rho_s$ of the system, where $\rho_s(s, x, y)$ says that the output $y$ is allowed at
-the state $s$ after the input $x$. From a state $s$, the environment chooses an allowed input $x$
-and the system then an allowed output $y$, and the next state is $(x, y)$.
+the state $s$ after the input $x$. In each step from a state $s$, the environment chooses an
+allowed input $x$, the system then chooses an allowed output $y$, and the next state is $(x, y)$.
+
+The source takes $X$ and $Y$ to be the sets of valuations of finitely many input variables and of
+finitely many output variables over finite domains, and includes the winning condition in the
+game structure; here $X$ and $Y$ are any types, and the winning condition is given separately.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
-designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3, where $X$
-and $Y$ are the sets of valuations of the input variables and of the output variables. -/
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3. -/
 structure GameStructure (X Y : Type u) where
   /-- The initial constraint `θe` on inputs. -/
   θe : Set X
@@ -150,8 +153,8 @@ theorem GR1Holds.of_add {σ : Type*} {m n : ℕ} {p : Fin m → Set σ} {q : Fin
 
 /-! ## Counters -/
 
-/-- A counter that stays or goes up by one and is unbounded leaves each value from its value at
-time `K` on by an increment at some time `k ≥ K`. -/
+-- A counter that stays or goes up by one and is unbounded leaves each value from its value at
+-- time `K` on by an increment at some time `k ≥ K`.
 private theorem exists_increment {c : ℕ → ℕ} (hc : ∀ k, c (k + 1) = c k ∨ c (k + 1) = c k + 1)
     (hunb : ∀ N, ∃ k, N < c k) {K v : ℕ} (hv : c K ≤ v) :
     ∃ k, K ≤ k ∧ c k = v ∧ c (k + 1) = v + 1 := by
@@ -212,9 +215,9 @@ variable {G} {M : Type u} (f : G.Strategy M)
 
 namespace Strategy
 
-/-- Step `i` of the states `π` with memory values `μ` follows `f`: the input of `π (i + 1)` is
-allowed at `π i`, and `f` answers it at memory `μ i` with the memory `μ (i + 1)` and the output
-of `π (i + 1)`. -/
+-- Step `i` of the states `π` with memory values `μ` follows `f`: the input of `π (i + 1)` is
+-- allowed at `π i`, and `f` answers it at memory `μ i` with the memory `μ (i + 1)` and the output
+-- of `π (i + 1)`.
 def Moves (μ : ℕ → M) (π : ℕ → X × Y) (i : ℕ) : Prop :=
   G.ρe (π i) (π (i + 1)).1 ∧ f.move (μ i) (π i) (π (i + 1)).1 = some (μ (i + 1), (π (i + 1)).2)
 
@@ -223,7 +226,8 @@ memory value $m_0$ in a game structure. An infinite sequence of states $s_0, s_1
 infinite $f$-compliant play from a state $s$ if $s_0 = s$ and there are memory values
 $m_0, m_1, \dots$, starting with the initial one, such that for every $k$ the input of $s_{k+1}$
 is allowed at $s_k$ and $f(m_k, s_k, x_{k+1}) = (m_{k+1}, y_{k+1})$, where
-$s_{k+1} = (x_{k+1}, y_{k+1})$.
+$s_{k+1} = (x_{k+1}, y_{k+1})$. As for the source's $s$-plays, a play from $s$ starts at $s$,
+and the initial constraints play no role.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
 designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3. -/
@@ -239,9 +243,12 @@ $f(m_l, s_l, x_{l+1}) = (m_{l+1}, y_{l+1})$, where $s_{l+1} = (x_{l+1}, y_{l+1})
 cannot go on at $s_k$: either no input is allowed at $s_k$, or the environment chooses an input
 allowed at $s_k$ that $f$ does not answer at $(m_k, s_k)$.
 
+The source defines plays as maximal sequences of states, each a successor of the one before;
+since the environment moves first in each step, a play compliant with a partial strategy also
+ends when the environment chooses an allowed input that the strategy leaves unanswered.
+
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
-designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3 (plays are
-maximal sequences). -/
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3. -/
 def IsFinitePlay (s : X × Y) (k : ℕ) (π : ℕ → X × Y) : Prop :=
   π 0 = s ∧ ∃ μ : ℕ → M, μ 0 = f.init ∧ (∀ i < k, f.Moves μ π i) ∧
     ((∀ x, ¬ G.ρe (π k) x) ∨ ∃ x, G.ρe (π k) x ∧ f.move (μ k) (π k) x = none)
@@ -267,7 +274,8 @@ variable (G) {m n : ℕ} (p : Fin m → Set (X × Y)) (q : Fin n → Set (X × Y
 /-- **Winning region of the system in a GR(1) game.** Let $p_1, \dots, p_m$ and
 $q_1, \dots, q_n$ be sets of states of a game structure. The winning region of the system for the
 GR(1) condition $\bigwedge_{i} \mathbf{GF}\, p_i \to \bigwedge_{j} \mathbf{GF}\, q_j$ is the set of
-states $s$ from which some strategy of the system, with some memory domain, wins.
+states $s$ from which some strategy of the system, with some memory domain, wins. The initial
+constraints $\theta_e$ and $\theta_s$ play no role here.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
 designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 2.3 (the set
@@ -305,8 +313,11 @@ where $\mathrm{Cpre}$ is the controllable predecessor, $\mu$ and $\nu$ are the l
 fixed points of monotone maps on sets of states, and $p_i^{c}$ is the complement of $p_i$.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
-designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.2 (Equation
-(3), with a single variable $Z$ as in its Figure 1). -/
+designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.2. Its
+Equation (3) is the vector form, with variables $Z_1, \dots, Z_n$ and
+$q_j \cap \mathrm{Cpre}(Z_{j \oplus 1})$ in place of $q_j \cap \mathrm{Cpre}(Z)$; the form with a
+single variable $Z$ is the translation that its footnote 5 gives and that its Figure 1
+computes. -/
 def gr1Fixpoint : Set (X × Y) :=
   OrderHom.gfp (G.outerStep p q)
 
@@ -316,11 +327,11 @@ namespace Strategy
 
 variable {G} {M : Type u} (f : G.Strategy M)
 
-/-- A finite history of `k` moves compliant with `f` from `s`, with memory values `μ`. -/
+-- A finite history of `k` moves compliant with `f` from `s`, with memory values `μ`.
 def Reaches (s : X × Y) (k : ℕ) (π : ℕ → X × Y) (μ : ℕ → M) : Prop :=
   π 0 = s ∧ μ 0 = f.init ∧ ∀ i < k, f.Moves μ π i
 
-/-- The strategy `f` started with memory value `m`. -/
+-- The strategy `f` started with memory value `m`.
 def withInit (m : M) : G.Strategy M where
   init := m
   move := f.move
@@ -347,7 +358,7 @@ theorem Reaches.snoc {s : X × Y} {k : ℕ} {π : ℕ → X × Y} {μ : ℕ → 
 
 variable {m n : ℕ} {p : Fin m → Set (X × Y)} {q : Fin n → Set (X × Y)}
 
-/-- A winning strategy answers every allowed input along its histories. -/
+-- A winning strategy answers every allowed input along its histories.
 theorem WinsFrom.exists_move {s : X × Y} (hf : f.WinsFrom p q s) {k : ℕ} {π : ℕ → X × Y}
     {μ : ℕ → M} (h : f.Reaches s k π μ) {x : X} (hx : G.ρe (π k) x) :
     ∃ m' y, f.move (μ k) (π k) x = some (m', y) := by
@@ -355,7 +366,7 @@ theorem WinsFrom.exists_move {s : X × Y} (hf : f.WinsFrom p q s) {k : ℕ} {π 
   | none => exact absurd hx (hf.1 k π ⟨h.1, μ, h.2.1, h.2.2, Or.inr ⟨x, hx, hm⟩⟩ x)
   | some r => exact ⟨r.1, r.2, rfl⟩
 
-/-- Gluing a history of `k` moves with a continuation from its last configuration. -/
+-- Gluing a history of `k` moves with a continuation from its last configuration.
 private def glue {β : Type*} (a b : ℕ → β) (k : ℕ) (l : ℕ) : β :=
   if l < k then a l else b (l - k)
 
@@ -382,8 +393,8 @@ private theorem moves_glue {s : X × Y} {k : ℕ} {π : ℕ → X × Y} {μ : �
     simp only [Moves, glue, e1, e2, ite_false, e3]
     exact hm
 
-/-- A strategy that wins from `s` wins, from the last configuration of each of its histories, when
-started there. -/
+-- A strategy that wins from `s` wins, from the last configuration of each of its histories, when
+-- started there.
 theorem WinsFrom.withInit {s : X × Y} (hf : f.WinsFrom p q s) {k : ℕ} {π : ℕ → X × Y}
     {μ : ℕ → M} (h : f.Reaches s k π μ) : (f.withInit (μ k)).WinsFrom p q (π k) := by
   refine ⟨fun k' π' ⟨h0, μ', h0', hmoves, hstop⟩ => ?_, fun π' ⟨h0, μ', h0', hmoves⟩ => ?_⟩
@@ -416,8 +427,8 @@ theorem WinsFrom.withInit {s : X × Y} (hf : f.WinsFrom p q s) {k : ℕ} {π : �
     have := (hf.2 _ hplay).of_add k
     simpa [Nat.add_comm, glue_add] using this
 
-/-- Each state along a history of a winning strategy lies in the controllable predecessor of
-the winning region. -/
+-- Each state along a history of a winning strategy lies in the controllable predecessor of the
+-- winning region.
 theorem WinsFrom.mem_cpre_winningRegion {s : X × Y} (hf : f.WinsFrom p q s) {k : ℕ}
     {π : ℕ → X × Y} {μ : ℕ → M} (h : f.Reaches s k π μ) :
     π k ∈ G.Cpre (G.winningRegion p q) := by
@@ -597,7 +608,8 @@ private theorem mem_cpre_target [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 < n)
       rw [ht]
       exact ⟨hB, G.ystage_subset_lfp p q _ _ _⟩
     · have ht : G.target p q hm hn Z c s = G.xset p q Z (gIdx hn c)
-          (G.idx p q hm Z (gIdx hn c) s / m) ⟨G.idx p q hm Z (gIdx hn c) s % m, Nat.mod_lt _ hm⟩ := by
+          (G.idx p q hm Z (gIdx hn c) s / m)
+          ⟨G.idx p q hm Z (gIdx hn c) s % m, Nat.mod_lt _ hm⟩ := by
         rw [target, ite_eq_right hA, ite_eq_right hB]
       rw [ht]
       refine ⟨?_, (G.xset_subset_ystage p q _ _ _ _).trans (G.ystage_subset_lfp p q _ _ _)⟩
@@ -786,9 +798,9 @@ private theorem erank_step [Finite X] [Finite Y] {B P : Set (X × Y)} {t : X × 
     rw [erank, dite_eq_left hk, hk1]
   omega
 
-/-- The winning region is a post-fixed point of the outer operator: from each state of the
-winning region and for each guarantee `j`, the state lies in the least fixed point `μY` built
-from the winning region. -/
+-- The winning region is a post-fixed point of the outer operator (with at least one assumption):
+-- for each guarantee `j`, each state of the winning region lies in the least fixed point `μY`
+-- built from the winning region.
 theorem winningRegion_subset_outerStep [Finite X] [Finite Y] (hm : 0 < m) :
     G.winningRegion p q ⊆ G.outerStep p q (G.winningRegion p q) := by
   classical
@@ -928,19 +940,23 @@ end Completeness
 
 /-! ## The winning region -/
 
-/-- **The GR(1) winning region is the nested fixpoint.** Let $G$ be a game structure with finitely
-many input valuations and finitely many output valuations, and let $p_1, \dots, p_m$ and
-$q_1, \dots, q_n$ be sets of states with $m, n \ge 1$. The set of states from which the system has
-a winning strategy for the GR(1) condition
+/-- **Winning region of a GR(1) game equals its nested fixpoint.** Let $G$ be a game structure
+with finitely many input valuations and finitely many output valuations, and let
+$p_1, \dots, p_m$ and $q_1, \dots, q_n$ be sets of states with $m, n \ge 1$. The set of states
+from which the system has a winning strategy for the GR(1) condition
 $\bigwedge_{i=1}^{m} \mathbf{GF}\, p_i \to \bigwedge_{j=1}^{n} \mathbf{GF}\, q_j$ equals
 $$\nu Z.\, \bigcap_{j=1}^{n} \mu Y.\, \bigcup_{i=1}^{m} \nu X.\, \bigl((q_j \cap
 \mathrm{Cpre}(Z)) \cup \mathrm{Cpre}(Y) \cup (p_i^{c} \cap \mathrm{Cpre}(X))\bigr),$$
-where $\mathrm{Cpre}$ is the controllable predecessor. Here a play is won by the system when it is
-finite and no input is allowed at its last state, or infinite and satisfies the GR(1) condition.
+where $\mathrm{Cpre}$ is the controllable predecessor. Here, in each step, the environment
+chooses an allowed input and the system then an allowed output; a play is won by the system when
+it is finite and no input is allowed at its last state, or infinite and satisfies the GR(1)
+condition.
 
 Source: R. Bloem, B. Jobstmann, N. Piterman, A. Pnueli and Y. Sa'ar, "Synthesis of Reactive(1)
 designs", *Journal of Computer and System Sciences* 78(3):911–938, 2012, Section 3.2, Lemma 2
-(stated there for Equation (3); its Figure 1 iterates a single set variable $Z$). -/
+(cited there from N. Piterman, A. Pnueli and Y. Sa'ar, VMCAI 2006), stated there for the vector
+form of Equation (3); the form with a single variable $Z$ is the translation that its footnote 5
+gives and that its Figure 1 computes. -/
 theorem winningRegion_eq_gr1Fixpoint [Finite X] [Finite Y] (hm : 0 < m) (hn : 0 < n) :
     G.winningRegion p q = G.gr1Fixpoint p q := by
   refine (OrderHom.le_gfp _ (G.winningRegion_subset_outerStep p q hm)).antisymm ?_
