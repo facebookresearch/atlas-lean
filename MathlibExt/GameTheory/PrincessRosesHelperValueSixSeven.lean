@@ -233,8 +233,8 @@ private theorem not_lt_six_of_six_of_mem_U {x y z : ℕ} (hxy : x ≤ y) (hyz : 
     simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at he
     omega
 
--- No triple of value six in `D` has any of the values zero to five there: its parity `[O, O, E]`
--- is none of the parities of those values in `D`.
+-- A triple of `D` with `x` and `y` odd has none of the values zero to five there: its parity,
+-- `[O, O, E]` or `[O, O, O]`, is none of the parities of those values in `D`.
 private theorem not_lt_six_of_mem_D {x y z : ℕ} (hxy : x ≤ y) (hyz : y ≤ z)
     (hD : x + y ≤ z ∧ 2 * x < y) (hx : x % 2 = 1) (hy : y % 2 = 1) {m : ℕ} (hm : m < 6) :
     ¬ Equiv (princessRosesHelper (x, y, z)) (nimHeap m) := by
