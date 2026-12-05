@@ -566,7 +566,8 @@ theorem tendsto_totalRate :
   have hB : 0 ≤ B := (hbd 0 le_rfl).1.1.le.trans (hbd 0 le_rfl).1.2
   set L := P.b x₁ * K + P.α x₂ * K + (P.m₀ + P.m₁ * (4 * B)) * (K + K) with hL
   have hL0 : 0 ≤ L := by positivity
-  refine MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitz (h.tendsto_total hb hα hβ hR hS0 hI0) hNd hL0
+  refine MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitz
+    (h.tendsto_total hb hα hβ hR hS0 hI0) hNd hL0
     fun s t hs ht => ?_
   have e : P.b x₁ * S t - P.α x₂ * I t - P.mortality (S t + I t) * (S t + I t) -
       (P.b x₁ * S s - P.α x₂ * I s - P.mortality (S s + I s) * (S s + I s)) =
@@ -595,11 +596,11 @@ theorem tendsto_totalRate :
       (P.m₀ + P.m₁ * (4 * B)) * ((K + K) * |t - s|) := by rw [hL]; ring
   linarith
 
-/-- **Convergence to the endemic equilibrium.** Let `m₀, m₁ > 0`, let `b(x₁)`, `α(x₂)` and
-`β(x₁ - x₂)` be positive and `R₀ > 1`. Every solution of the host–pathogen model with
-`S(0) > 0` and `I(0) > 0` converges to `(S*, I*)`.
-
-Source: Yang, Ma and Zu (2022), Proposition 1. -/
+-- Convergence to the endemic equilibrium. Let `m₀, m₁ > 0`, let `b(x₁)`, `α(x₂)` and
+-- `β(x₁ - x₂)` be positive and `R₀ > 1`. Every solution of the host–pathogen model with
+-- `S(0) > 0` and `I(0) > 0` converges to `(S*, I*)`.
+--
+-- Source: Yang, Ma and Zu (2022), Proposition 1.
 theorem tendsto_endemic :
     Tendsto (fun t => (S t, I t)) atTop (𝓝 (P.endemicS x₁ x₂, P.endemicI x₁ x₂)) := by
   have hN := h.tendsto_total hb hα hβ hR hS0 hI0
@@ -641,12 +642,12 @@ private theorem continuousAt_volterra {a : ℝ} (ha : 0 < a) : ContinuousAt (vol
 private theorem volterra_self {a : ℝ} (ha : 0 < a) : volterra a a = 0 := by
   simp [volterra, div_self ha.ne']
 
-/-- **Lyapunov stability of the endemic equilibrium.** Let `m₀, m₁ > 0`, let `b(x₁)`, `α(x₂)`
-and `β(x₁ - x₂)` be positive and `R₀ > 1`. For every `ε > 0` there is `δ > 0` such that every
-solution of the host–pathogen model with `S(0), I(0) > 0` within distance `δ` of `(S*, I*)`
-stays within distance `ε` of it for all `t ≥ 0` (distance in the maximum norm of `ℝ × ℝ`).
-
-Source: Yang, Ma and Zu (2022), Proposition 1. -/
+-- Lyapunov stability of the endemic equilibrium. Let `m₀, m₁ > 0`, let `b(x₁)`, `α(x₂)`
+-- and `β(x₁ - x₂)` be positive and `R₀ > 1`. For every `ε > 0` there is `δ > 0` such that every
+-- solution of the host–pathogen model with `S(0), I(0) > 0` within distance `δ` of `(S*, I*)`
+-- stays within distance `ε` of it for all `t ≥ 0` (distance in the maximum norm of `ℝ × ℝ`).
+--
+-- Source: Yang, Ma and Zu (2022), Proposition 1.
 theorem endemic_lyapunovStable (hb : 0 < P.b x₁) (hα : 0 < P.α x₂) (hβ : 0 < P.β (x₁ - x₂))
     (hR : 1 < P.R0 x₁ x₂) :
     ∀ ε > 0, ∃ δ > 0, ∀ S I : ℝ → ℝ, P.IsSolution x₁ x₂ S I → 0 < S 0 → 0 < I 0 →
