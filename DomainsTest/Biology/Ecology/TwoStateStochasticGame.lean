@@ -29,7 +29,8 @@ import Mathlib.Tactic.Ring
   is the fraction of the two players who cooperate.
 * The error map `AlternatingDonationGame.withErrors`, on vectors indexed by the eight outcomes,
   turns a deterministic strategy into one with entries `1/10` and `9/10`, and with error rate
-  `1/10` every strategy with entries in `[0, 1]` meets the hypotheses of the uniqueness clause.
+  `1/10` every strategy with entries in `[0, 1]` meets the strategy hypotheses of the uniqueness
+  clause (entries in `(0, 1)`); the condition on `q` is separate.
 * With `q = (1, 1, 1; 0, 0, 0)` both states are absorbing, and with uniformly random play the
   matrix has two different stationary distributions, so the excluded transition vector cannot be
   allowed.
