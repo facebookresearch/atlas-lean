@@ -53,4 +53,34 @@ example : (D false).eigenvalue 2 3 = 4 := by
   simp only [EisData.eigenvalue, hψ, hφ]
   norm_num
 
+section Hypothesis
+
+open CongruenceSubgroup ModularFormClass
+
+variable {k N : ℕ} [NeZero N] {ε : DirichletCharacter ℂ N}
+
+-- The first clause of the hypothesis: a form of type `(k, ε)` is, on its positive coefficients, a
+-- cusp form of type `(k, ε)` plus a finite combination of the sequences `EisData.coeff`.
+example (h : EisensteinBasis k N ε) (f : ModularForm (Gamma1 N) k)
+    (hf : ModularForm.HasNebentypus ε f) :
+    ∃ (g : CuspForm (Gamma1 N) k) (m : ℕ) (D : Fin m → EisData N ε) (y : Fin m → ℂ),
+      CuspForm.HasNebentypus ε g ∧
+        ∀ n, n ≠ 0 → qCoeff f n = qCoeff g n + ∑ i, y i * (D i).coeff k n :=
+  h.1 f hf
+
+-- The second clause: a cusp form of type `(k, ε)` whose positive coefficients are a finite
+-- combination of the sequences `EisData.coeff` is `0`.
+example (h : EisensteinBasis k N ε) (g : CuspForm (Gamma1 N) k) (m : ℕ)
+    (D : Fin m → EisData N ε) (y : Fin m → ℂ) (hg : CuspForm.HasNebentypus ε g)
+    (hc : ∀ n, n ≠ 0 → qCoeff g n = ∑ i, y i * (D i).coeff k n) : ⇑g = 0 :=
+  h.2 g m D y hg hc
+
+-- With the empty combination, the second clause says that a cusp form of type `(k, ε)` whose
+-- positive coefficients all vanish is `0`.
+example (h : EisensteinBasis k N ε) (g : CuspForm (Gamma1 N) k)
+    (hg : CuspForm.HasNebentypus ε g) (h0 : ∀ n, n ≠ 0 → qCoeff g n = 0) : ⇑g = 0 :=
+  h.2 g 0 Fin.elim0 Fin.elim0 hg fun n hn => by simpa using h0 n hn
+
+end Hypothesis
+
 end EisensteinBasisTest
