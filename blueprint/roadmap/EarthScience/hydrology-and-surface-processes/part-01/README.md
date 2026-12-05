@@ -8,6 +8,7 @@
 - [Reservoir storage capacity by the sequent-peak method](reservoir-storage-capacity-by-the-sequent-peak-m/README.md)
 - [Green–Ampt infiltration](green-ampt-infiltration/README.md)
 - [Latent heat flux and evaporation](latent-heat-flux-and-evaporation/README.md)
+- [Glaciology: from snow layers to glacier-wide surface balance](glaciology/README.md)
 - [Manning's equation](manning-s-equation/README.md)
 - [Specific energy and critical depth in open channels](specific-energy-and-critical-depth-in-open-chann/README.md)
 - [Gradually varied flow profiles](gradually-varied-flow-profiles/README.md)
@@ -15,3 +16,4 @@
 - [Streeter–Phelps oxygen deficit](streeter-phelps-oxygen-deficit/README.md)
 - [Steady diffusive hillslope](steady-diffusive-hillslope/README.md)
 - [Agricultural water and nutrient budgets](agricultural-water-and-nutrient-budgets/README.md)
+- [Highway runoff monitoring](highway-runoff-monitoring/README.md)
