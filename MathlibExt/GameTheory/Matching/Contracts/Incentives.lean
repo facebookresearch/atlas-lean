@@ -25,18 +25,17 @@ contract of `d` in the doctor-optimal stable set of the resulting market.
   first report stays stable after the change, and the doctor-optimal set of `[x]` gives every
   doctor at least as much.
 * Theorem 11 (`exists_idxOf_le_of_mem_doctorOptimal_withPref`, `doctorChoice_doctorOptimal_union`):
-  with substitutes and the law of aggregate demand, truthful reporting gives `d` a contract that
-  `d` ranks, in its true list, weakly above anything `d` obtains with any report. The proof
-  truncates the true list just after `x`. If `d` were unmatched at the doctor-optimal set of the
-  truncated report, that set would be stable for the report `[x]`, contradicting the rural
-  hospitals theorem (Theorem 8) because `d` is matched at the doctor-optimal set of `[x]`. So
-  `d` is matched there with a contract ranked weakly above `x`; that set is stable for the
-  truthful report, and the truthful doctor-optimal set is weakly better for `d`.
+  Suppose hospitals satisfy substitutes and aggregate demand, and a report gives `d` a contract `x`
+  on its true list. Truthful reporting then gives `d` a contract it ranks weakly above `x`.
+  To see why, truncate the true list at `x`. If the truncated outcome left `d` unmatched, it would
+  be stable for the singleton report `[x]`, contrary to Theorems 8 and 10. Thus `d` gets a contract
+  weakly above `x` at the truncated report. This outcome is stable for the true report, so the
+  truthful doctor-optimal outcome is weakly better for `d`.
 
-Both preferences are compared through the true list `dpref d`: `List.idxOf` gives the rank (lower
-is better) and `doctorChoice d (Y ∪ Y') = doctorChoice d Y` says `d` chooses its truthful outcome
-`Y` when both outcomes are available. No hypothesis on the report is assumed beyond naming only
-`d`'s own contracts.
+Under those hypotheses, let `Y` and `Y'` be the doctor-optimal outcomes for the true and reported
+lists. From `Y ∪ Y'` the doctor makes the same true choice as from `Y`, which can be `none`.
+This comparison does not require the contract obtained by the report to be truly acceptable.
+The rank version uses `List.idxOf` on the true list, with smaller rank better.
 -/
 
 @[expose] public section
@@ -244,7 +243,8 @@ theorem mem_doctorOptimal_withPref_singleton (hs : m.Substitutes) {d : D} {l : L
 
 /-! ### Theorem 11: truthful reporting -/
 
-/-- The true list of `d` truncated just after `x`. -/
+/-- Keep entries whose first position on `d`'s list is at most that of `x`, retaining repetitions.
+On a list without repeats this is the prefix through `x` if present, or the full list otherwise. -/
 def truncate (d : D) (x : X) : List X :=
   (m.dpref d).filter fun y => decide ((m.dpref d).idxOf y ≤ (m.dpref d).idxOf x)
 

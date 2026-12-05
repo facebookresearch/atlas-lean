@@ -17,8 +17,8 @@ public import MathlibExt.GameTheory.Matching.TradingCycleStrategyproof
 namespace MathlibExt.GameTheory.Matching.HousingMarket
 open Function
 
-/-- **9.3(a), any market and any endowment.** An agent on a cycle in the first round receives its
-overall favorite house: it strictly prefers its TTC house to every other house. -/
+/-- With strict housing preferences, an agent on a first-round top trading cycle strictly prefers
+its TTC house to every other house. -/
 theorem ttcAllocation_best_of_mem_topCycleAgents_zero
     {A H : Type*} [Finite A] [Nonempty A] (N : HousingMarket A H) {i : A}
     (hi : i ∈ N.topCycleAgents (N.ttcRemaining 0)) (h : H) (hne : h ≠ N.ttcAllocation i) :
@@ -37,8 +37,8 @@ theorem ttcAllocation_best_of_mem_topCycleAgents_zero
   exact hbest
 
 
-/-- In any housing market a singleton cannot even weakly block the endowment allocation, so the
-blocking coalition of the two-agent market is the pair. -/
+/-- No singleton coalition weakly blocks the endowment allocation: its only available house is the
+agent's own, so it cannot achieve the required strict improvement. -/
 theorem not_weaklyBlocks_endowment_singleton
     {A H : Type*} [Finite A] [Nonempty A] (N : HousingMarket A H) (i : A) :
     ¬ N.WeaklyBlocks N.endowment {i} := by

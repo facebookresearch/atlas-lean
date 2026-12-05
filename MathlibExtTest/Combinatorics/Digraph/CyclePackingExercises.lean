@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Digraph.CyclePacking
-public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Data.Fin.VecNotation
 
 import Mathlib.Tactic.FinCases
@@ -17,14 +16,12 @@ import Mathlib.Tactic.IntervalCases
 /-!
 # Week 13 exercises: length-constrained cycle packings
 
-Checked companions to the Week 13 worked examples and exercises 13.2 and 13.3, stated about the
+Checked companions to the Week 13 worked examples and exercises 13.1–13.3, stated about the
 production API `MathlibExt.Combinatorics.CyclePacking` (`IsCyclePacking`, `IsPackable`,
 `maxCovered`).
 
-* `maxCovered_ne_one`: the optimum is never `1` (exercise 13.2).
-* `isPackable_iff_bounded`: a decidable form of packability for a finite selection, with cycle
-  lengths checked by bounded iterates; it is proved equivalent to `IsPackable` before any
-  `decide` uses it on a concrete witness.
+* Exercise 13.2 uses the production theorem `maxCovered_ne_one`. Concrete packing witnesses
+  below use the production criterion `isPackable_iff_bounded` to check bounded iterates.
 * Six-vertex graph `sixArcs` (arcs `01,10,12,23,31,34,43,42,25,54`): optimum `4` for cap `2`
   (unique selection `{0,1,3,4}`), optimum `5` for every cap `L ≥ 3` (so for caps `3` and `4`).
   Both `{0,1,2,4,5}` and `{0,1,2,3,4}` are cap-`3` optima, and the cap-`2` selection is contained
@@ -47,20 +44,7 @@ namespace MathlibExtTest.CyclePackingExercises
 
 variable {V : Type*}
 
-/-! ### General facts -/
-
-/-- In a cap-`2` packing every selected vertex lies on a 2-cycle of arcs of `G`. -/
-theorem IsCyclePacking.two_cycle {G : Digraph V} {S : Set V} {σ : Equiv.Perm S}
-    (h : IsCyclePacking G 2 S σ) (x : S) :
-    σ (σ x) = x ∧ G.Adj x (σ x) ∧ G.Adj (σ x) x := by
-  have hp : minimalPeriod σ x = 2 := le_antisymm (h x).2.2 (h x).2.1
-  have hit : σ (σ x) = x := by
-    have := iterate_minimalPeriod (f := ⇑σ) (x := x)
-    rw [hp] at this
-    exact this
-  refine ⟨hit, (h x).1, ?_⟩
-  have := (h (σ x)).1
-  rwa [hit] at this
+/-! ### Helpers for the finite examples -/
 
 /-- A packing permutation maps a selected vertex to a selected vertex. -/
 theorem mem_of_apply {S : Set V} (σ : Equiv.Perm S) (x : S) {w : V} (e : (σ x : V) = w) :
@@ -71,47 +55,6 @@ theorem mem_of_apply {S : Set V} (σ : Equiv.Perm S) (x : S) {w : V} (e : (σ x 
 theorem perm_collision {S : Set V} (σ : Equiv.Perm S) {a b w : V} (ha : a ∈ S) (hb : b ∈ S)
     (hab : a ≠ b) (hx : (σ ⟨a, ha⟩ : V) = w) (hy : (σ ⟨b, hb⟩ : V) = w) : False :=
   hab (congrArg Subtype.val (σ.injective (Subtype.ext (hx.trans hy.symm))))
-
-/-- If the whole vertex set is not packable, the optimum is below `|V|`. -/
-theorem maxCovered_lt_card_of_not_isPackable_univ [Fintype V] {G : Digraph V} {L : ℕ}
-    (h : ¬ IsPackable G L Set.univ) : maxCovered G L < Fintype.card V := by
-  obtain ⟨S, hS, hc⟩ := exists_isPackable_card_eq_maxCovered G L
-  rw [← hc]
-  refine lt_of_le_of_ne (Finset.card_le_univ S) fun h6 => h ?_
-  rw [Finset.eq_univ_of_card S h6, Finset.coe_univ] at hS
-  exact hS
-
-/-- Cycle-length bounds via bounded iterates: `2 ≤ minimalPeriod f x ≤ L` iff `x` is moved and
-returns to itself after some `k` steps with `1 ≤ k ≤ L`. -/
-theorem period_bounds_iff {α : Type*} {f : α → α} {x : α} {L : ℕ} :
-    (2 ≤ minimalPeriod f x ∧ minimalPeriod f x ≤ L) ↔
-      f x ≠ x ∧ ∃ k ∈ Finset.Icc 1 L, f^[k] x = x := by
-  constructor
-  · rintro ⟨h2, hL⟩
-    refine ⟨fun hfix => ?_, minimalPeriod f x, Finset.mem_Icc.mpr ⟨by omega, hL⟩,
-      iterate_minimalPeriod⟩
-    have := minimalPeriod_eq_one_iff_isFixedPt.mpr hfix
-    omega
-  · rintro ⟨hne, k, hk, hit⟩
-    obtain ⟨hk1, hkL⟩ := Finset.mem_Icc.mp hk
-    have hper : IsPeriodicPt f k x := hit
-    have hpos := hper.minimalPeriod_pos (by omega)
-    have hle := hper.minimalPeriod_le (by omega)
-    have hne1 : minimalPeriod f x ≠ 1 := fun h1 => hne (minimalPeriod_eq_one_iff_isFixedPt.mp h1)
-    omega
-
-/-- Decidable form of packability for a finite selection: a global permutation fixing every
-unselected vertex, following arcs, moving every selected vertex, and returning within `L`
-steps. Proved equivalent to the production `IsPackable` through `isPackable_iff_exists_perm`. -/
-theorem isPackable_iff_bounded (G : Digraph V) (L : ℕ) (S : Finset V) :
-    IsPackable G L (S : Set V) ↔ ∃ τ : Equiv.Perm V, (∀ v, v ∉ S → τ v = v) ∧
-      ∀ v ∈ S, G.Adj v (τ v) ∧ τ v ≠ v ∧ ∃ k ∈ Finset.Icc 1 L, τ^[k] v = v := by
-  rw [isPackable_iff_exists_perm]
-  constructor
-  · rintro ⟨τ, hfix, hτ⟩
-    exact ⟨τ, hfix, fun v hv => ⟨(hτ v hv).1, period_bounds_iff.mp (hτ v hv).2⟩⟩
-  · rintro ⟨τ, hfix, hτ⟩
-    exact ⟨τ, hfix, fun v hv => ⟨(hτ v hv).1, period_bounds_iff.mpr (hτ v hv).2⟩⟩
 
 /-! ### The six-vertex worked example -/
 
@@ -176,7 +119,7 @@ theorem six_subset_of_isPackable_two {S : Finset (Fin 6)}
     (h : IsPackable sixArcs 2 (S : Set (Fin 6))) : S ⊆ {0, 1, 3, 4} := by
   obtain ⟨σ, hσ⟩ := h
   intro v hv
-  obtain ⟨-, h1, h2⟩ := IsCyclePacking.two_cycle hσ ⟨v, hv⟩
+  obtain ⟨-, h1, h2⟩ := hσ.two_cycle ⟨v, hv⟩
   exact six_two_cycle_vertices v _ h1 h2
 
 /-- Cap `2`: optimum `4`. -/
@@ -237,7 +180,7 @@ theorem six_cap2_uses_trade34 {S : Finset (Fin 6)} {σ : Equiv.Perm (S : Set (Fi
     (h : IsCyclePacking sixArcs 2 S σ) (h3 : (3 : Fin 6) ∈ (S : Set (Fin 6)))
     (h4 : (4 : Fin 6) ∈ (S : Set (Fin 6))) :
     σ ⟨3, h3⟩ = ⟨4, h4⟩ ∧ σ ⟨4, h4⟩ = ⟨3, h3⟩ := by
-  obtain ⟨hit, -, hback⟩ := IsCyclePacking.two_cycle h ⟨3, h3⟩
+  obtain ⟨hit, -, hback⟩ := h.two_cycle ⟨3, h3⟩
   rcases six_out3 _ (h ⟨3, h3⟩).1 with a3 | a3
   · rw [a3] at hback
     exact absurd hback six_not_adj_one_three
@@ -270,8 +213,7 @@ theorem six_card_five_not_trade34 {L : ℕ} {S : Finset (Fin 6)} (hS : S.card = 
     · exact perm_collision σ h2 h4 (by decide) a2 v4
     · exact h5 (mem_of_apply σ _ a2)
 
-/-- Trades are replaced: every cap-`3` or cap-`4` optimal packing drops the trade `3 ↔ 4` that
-every cap-`2` optimal packing uses. -/
+/-- For every cap `L ≥ 3`, no optimal packing uses the trade `3 ↔ 4` required at cap `2`. -/
 theorem six_optimal_not_trade34 {L : ℕ} (hL : 3 ≤ L) {S : Finset (Fin 6)}
     (hc : S.card = maxCovered sixArcs L) {σ : Equiv.Perm (S : Set (Fin 6))}
     (h : IsCyclePacking sixArcs L S σ) (h3 : (3 : Fin 6) ∈ (S : Set (Fin 6)))
@@ -446,8 +388,7 @@ def sixPerm5 : Equiv.Perm (Fin 6) where
   left_inv x := by fin_cases x <;> rfl
   right_inv x := by fin_cases x <;> rfl
 
-/-- With `L ≥ 5` the 5-cycle covers five vertices, no better than the cap-`3` optimum
-(`six_maxCovered_of_three_le`). -/
+/-- At cap `5`, the cycle `1 → 2 → 5 → 4 → 3 → 1` packs the five vertices `{1, 2, 3, 4, 5}`. -/
 theorem six_isPackable_five_12345 :
     IsPackable sixArcs 5 (({1, 2, 3, 4, 5} : Finset (Fin 6)) : Set (Fin 6)) :=
   (isPackable_iff_bounded _ _ _).mpr ⟨sixPerm5, by decide, by decide⟩
@@ -498,7 +439,7 @@ theorem four_subset_of_isPackable_two {S : Finset (Fin 4)}
     (h : IsPackable fourArcs 2 (S : Set (Fin 4))) : S ⊆ {0, 1} := by
   obtain ⟨σ, hσ⟩ := h
   intro v hv
-  obtain ⟨-, h1, h2⟩ := IsCyclePacking.two_cycle hσ ⟨v, hv⟩
+  obtain ⟨-, h1, h2⟩ := hσ.two_cycle ⟨v, hv⟩
   exact four_two_cycle_vertices v _ h1 h2
 
 theorem four_maxCovered_two : maxCovered fourArcs 2 = 2 := by
@@ -577,7 +518,7 @@ end MathlibExtTest.CyclePackingExercises
 
 /-! Axiom audit (no `sorryAx`, no native reduction, no custom axioms expected). -/
 #print axioms MathlibExt.Combinatorics.CyclePacking.maxCovered_ne_one
-#print axioms MathlibExtTest.CyclePackingExercises.isPackable_iff_bounded
+#print axioms MathlibExt.Combinatorics.CyclePacking.isPackable_iff_bounded
 #print axioms MathlibExtTest.CyclePackingExercises.six_maxCovered_two
 #print axioms MathlibExtTest.CyclePackingExercises.six_cap2_optimum_unique
 #print axioms MathlibExtTest.CyclePackingExercises.six_maxCovered_three

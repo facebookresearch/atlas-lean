@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.GameTheory.Matching.Contracts.Choice
 import MathlibExt.GameTheory.Matching.Contracts.Incentives
 import Mathlib.Data.Fin.VecNotation
 
@@ -20,8 +21,9 @@ to x only after A and B. Choices are substitutes and satisfy the law of aggregat
 two stable sets `{Ax, By}` (doctor-optimal) and `{Ay, Bx}` (hospital-optimal) match the same
 doctors (C is unmatched in both) and fill each hospital once. Doctor A's misreports do not help.
 
-`hm` and `hm'`: Hatfield and Milgrom's examples in §III (the market before Theorem 8 and the one
-after Theorem 11). Doctors 0, 1, 2 and hospitals h₁ = 0, h₂ = 1, contract `2 * d + h`. Hospital
+`hm` is Hatfield and Milgrom's market before Theorem 8 (p. 924); `hm'` is display (12), between
+Theorems 10 and 11 (p. 925). With doctors and hospitals numbered from `0`, contract `2 * d + h`
+names doctor `d` and hospital `h`. In the paper's notation, hospital
 h₁ ranks `{d₃} ≻ {d₁, d₂} ≻ {d₁} ≻ {d₂}`, so its choices are substitutes but violate the law of
 aggregate demand; h₂ has one position and ranks `d₁ ≻ d₂ ≻ d₃`. In `hm` two stable sets give h₁
 one and two contracts and differ in matched doctors, so Theorem 8 needs the law of aggregate
@@ -59,9 +61,16 @@ private theorem cross_stable₁ : cross.IsStable {0, 3} := by unfold Market.IsSt
 
 private theorem cross_stable₂ : cross.IsStable {1, 2} := by unfold Market.IsStable; decide +kernel
 
-/-- Assigning C to x is not stable: x and B block. -/
-private theorem cross_not_stable_C : ¬ cross.IsStable {1, 3, 4} := by
-  unfold Market.IsStable; decide +kernel
+/-- At `{Ay, Cx}` both sides accept their assignments. B is unmatched and x prefers B to C,
+so the single contract `Bx` blocks. -/
+private theorem cross_C_block :
+    cross.IsIndividuallyRational {1, 4} ∧ cross.Blocks {1, 4} 0 {2} := by decide +kernel
+
+private theorem cross_not_stable_C : ¬ cross.IsStable {1, 4} :=
+  fun hY => (isStable_iff_not_blocks.mp hY).2 0 {2} cross_C_block.2
+
+/-- If B instead holds `By` as well, hospital y rejects it and B will not join x. -/
+example : cross.chooseH {1, 3, 4} = {1, 4} ∧ ¬ cross.Blocks {1, 3, 4} 0 {2} := by decide +kernel
 
 /-- Theorem 8 applied to the two different stable sets. -/
 private theorem cross_card_choose :
@@ -103,9 +112,15 @@ private theorem cross_rank : ∃ w ∈ cross.doctorOptimal, cross.doctor w = 0 �
     (show 1 ∈ (cross.withPref 0 [1, 0] (by decide)).doctorOptimal by decide +kernel) rfl
     (by decide)
 
-/-- Truncating A's list to `[Ax]` changes nothing here. -/
-private theorem cross_truncate : (cross.withPref 0 [0] (by decide)).doctorOptimal = {0, 3} := by
+/-- Truncating A's true list `[Ax, Ay]` at `Ax` yields `[Ax]`; running DA with that report
+still assigns `Ax` and `By`. -/
+private theorem cross_truncate :
+    cross.truncate 0 0 = [0] ∧
+      (cross.withPref 0 (cross.truncate 0 0) truncate_doctor).doctorOptimal = {0, 3} := by
   decide +kernel
+
+/-- A cutoff uses first-occurrence ranks, not a prefix of list entries when entries repeat. -/
+example : (cross.withPref 0 [0, 1, 0] (by decide)).truncate 0 0 = [0, 0] := by decide +kernel
 
 /-! ### Hatfield and Milgrom's examples without the law of aggregate demand -/
 
@@ -157,5 +172,28 @@ private theorem hm'_manipulation :
     hm'.doctorChoice 1 (hm'.doctorOptimal ∪ (hm'.withPref 1 [2, 3] (by decide)).doctorOptimal) ≠
       hm'.doctorChoice 1 hm'.doctorOptimal := by
   decide +kernel
+
+/-! ### A reported contract outside the true acceptable list -/
+
+private abbrev emptyTrue : Market Unit Unit (Fin 1) :=
+  ofRanked (fun _ => ()) (fun _ => ()) (fun _ => []) (by decide)
+    (fun _ => [{0}]) (by decide) (by decide)
+
+private abbrev onlyReport := emptyTrue.withPref () [0] (by decide)
+
+private theorem emptyTrue_substitutes : emptyTrue.Substitutes := by
+  unfold Substitutes; decide +kernel
+private theorem emptyTrue_lad : emptyTrue.LawOfAggregateDemand := by
+  unfold LawOfAggregateDemand; decide +kernel
+
+/-- Listing a truly unacceptable contract obtains it, whereas truthful reporting leaves the doctor
+unmatched. Evaluating the two outcomes with the true list still selects no contract. -/
+example : emptyTrue.doctorOptimal = ∅ ∧ onlyReport.doctorOptimal = {0} ∧
+    emptyTrue.doctorChoice () (emptyTrue.doctorOptimal ∪ onlyReport.doctorOptimal) = none ∧
+    onlyReport.doctorChoice () onlyReport.doctorOptimal = some 0 := by decide +kernel
+
+example : emptyTrue.doctorChoice () (emptyTrue.doctorOptimal ∪ onlyReport.doctorOptimal) =
+    emptyTrue.doctorChoice () emptyTrue.doctorOptimal :=
+  doctorChoice_doctorOptimal_union emptyTrue_substitutes emptyTrue_lad () [0] (by decide)
 
 end MathlibExtTest.GameTheory.Matching.Contracts

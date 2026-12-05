@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.SocialChoiceMonotonicity
 public import MathlibExt.GameTheory.MechanismDesign.TaxationPrinciple
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.Linarith
@@ -41,7 +41,10 @@ namespace MathlibExt.GameTheory.MechanismDesign.SocialChoiceMonotonicity
 open scoped BigOperators
 open Taxation
 
-private def pathCosts {T : Type*} (w : T → T → ℝ) (a b : T) : Set ℝ :=
+/-- The costs of the finite paths from `a` to `b` when the edge from `x` to `y` costs `w x y`:
+the sums `∑ⱼ w (c j) (c (j + 1))` over sequences `c 0 = a, …, c n = b`. Vertices may repeat, and
+the path with no edges from `a` to itself costs `0`. -/
+def pathCosts {T : Type*} (w : T → T → ℝ) (a b : T) : Set ℝ :=
   {d | ∃ (n : ℕ) (c : Fin (n + 1) → T), c 0 = a ∧ c (Fin.last n) = b ∧
     d = ∑ j : Fin n, w (c j.castSucc) (c j.succ)}
 
@@ -53,32 +56,56 @@ private theorem sum_snoc_cost {T : Type*} (w : T → T → ℝ) {n : ℕ}
   rw [Fin.sum_univ_castSucc]
   simp only [Fin.snoc_castSucc, Fin.succ_castSucc, Fin.succ_last, Fin.snoc_last]
 
-private theorem pathCosts_snoc {T : Type*} {w : T → T → ℝ} {a b c : T} {d : ℝ}
+/-- If `d` is the cost of a path from `a` to `b`, then `d + w b c` is the cost of a path from
+`a` to `c`. -/
+theorem pathCosts_snoc {T : Type*} {w : T → T → ℝ} {a b c : T} {d : ℝ}
     (hd : d ∈ pathCosts w a b) : d + w b c ∈ pathCosts w a c := by
   obtain ⟨n, p, hp₀, hp₁, rfl⟩ := hd
   refine ⟨n + 1, Fin.snoc p c, ?_, Fin.snoc_last .., ?_⟩
   · simpa only [Fin.snoc_apply_zero] using hp₀
   · rw [sum_snoc_cost, hp₁]
 
-private theorem pathCosts_nonempty {T : Type*} (w : T → T → ℝ) (a b : T) :
+/-- The path costs from `a` to `b` are never empty. -/
+theorem pathCosts_nonempty {T : Type*} (w : T → T → ℝ) (a b : T) :
     (pathCosts w a b).Nonempty := by
   have hzero : 0 ∈ pathCosts w a a := ⟨0, fun _ ↦ a, rfl, rfl, by simp⟩
   exact ⟨0 + w a b, pathCosts_snoc hzero⟩
 
+/-- **Return-edge bound.** If every closed path costs at least `0`, every path from `a` to `b`
+costs at least `-w b a`, the negative of the cost of the edge from `b` back to `a`. -/
+theorem neg_le_of_mem_pathCosts {T : Type*} {w : T → T → ℝ}
+    (h : ∀ (n : ℕ) (c : Fin (n + 1) → T), c (Fin.last n) = c 0 →
+      0 ≤ ∑ j : Fin n, w (c j.castSucc) (c j.succ)) {a b : T} {d : ℝ}
+    (hd : d ∈ pathCosts w a b) : -w b a ≤ d := by
+  obtain ⟨n, c, hc₀, hc₁, hd'⟩ := pathCosts_snoc (c := a) hd
+  have hw := h n c (hc₁.trans hc₀.symm)
+  linarith only [hd', hw]
+
+/-- If every closed path costs at least `0`, the path costs from `a` to `b` are bounded below. -/
+theorem pathCosts_bddBelow {T : Type*} {w : T → T → ℝ}
+    (h : ∀ (n : ℕ) (c : Fin (n + 1) → T), c (Fin.last n) = c 0 →
+      0 ≤ ∑ j : Fin n, w (c j.castSucc) (c j.succ)) (a b : T) :
+    BddBelow (pathCosts w a b) :=
+  ⟨-w b a, fun _ hd ↦ neg_le_of_mem_pathCosts h hd⟩
+
+/-- If every closed path costs at least `0`, the infimum of the path costs from `a` to `c` is at
+most the infimum of the path costs from `a` to `b` plus `w b c`. Neither infimum need be
+attained. -/
+theorem sInf_pathCosts_le_add {T : Type*} {w : T → T → ℝ}
+    (h : ∀ (n : ℕ) (c : Fin (n + 1) → T), c (Fin.last n) = c 0 →
+      0 ≤ ∑ j : Fin n, w (c j.castSucc) (c j.succ)) (a b c : T) :
+    sInf (pathCosts w a c) ≤ sInf (pathCosts w a b) + w b c := by
+  rw [← sub_le_iff_le_add]
+  refine le_csInf (pathCosts_nonempty w a b) fun d hd ↦ ?_
+  rw [sub_le_iff_le_add]
+  exact csInf_le (pathCosts_bddBelow h a c) (pathCosts_snoc hd)
+
 private theorem pathPotential {T : Type*} (w : T → T → ℝ) (anchor : T)
     (h : ∀ (n : ℕ) (c : Fin (n + 1) → T), c (Fin.last n) = c 0 →
       0 ≤ ∑ j : Fin n, w (c j.castSucc) (c j.succ)) :
-    ∃ p : T → ℝ, ∀ a b, p b - p a ≤ w a b := by
-  have hb (b : T) : BddBelow (pathCosts w anchor b) := by
-    refine ⟨-w b anchor, fun d hd ↦ ?_⟩
-    obtain ⟨n, c, hc₀, hc₁, hd'⟩ := pathCosts_snoc (c := anchor) hd
-    have hw := h n c (hc₁.trans hc₀.symm)
-    linarith only [hd', hw]
-  refine ⟨fun b ↦ sInf (pathCosts w anchor b), fun a b ↦ ?_⟩
-  rw [sub_le_iff_le_add, ← sub_le_iff_le_add']
-  refine le_csInf (pathCosts_nonempty w anchor a) fun d hd ↦ ?_
-  rw [sub_le_iff_le_add]
-  exact csInf_le (hb b) (pathCosts_snoc hd)
+    ∃ p : T → ℝ, ∀ a b, p b - p a ≤ w a b :=
+  ⟨fun b ↦ sInf (pathCosts w anchor b), fun a b ↦
+    sub_le_iff_le_add'.2 (sInf_pathCosts_le_add h anchor a b)⟩
 
 variable {ι A : Type*} [DecidableEq ι] {V : ι → Set (A → ℝ)}
 variable {f : (∀ i, V i) → A}

@@ -21,9 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.SetPackingWanted
+public import CSLibExt.Complexity.NPComplete.SetPackingSetSizeAtMostThreeDefs
 
 @[expose] public section
 
@@ -52,21 +50,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: it is a well-formed SET PACKING instance (every set is a
-duplicate-free list of elements of the universe), every set has at most three elements, and
-`0 < K ≤ |C|`. -/
-def WellFormed (i : SetPacking.SetPackingInstance) : Prop :=
-  SetPacking.WellFormed i ∧ (∀ c ∈ i.2.1, c.length ≤ 3) ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.2.1.length
-
-open Classical in
-/-- SET PACKING with sets of size at most 3 as a decision problem over bitstrings. -/
-noncomputable def setPackingSetSizeAtMostThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SetPacking.SetPackingInstance) x with
-  | some i => decide (WellFormed i ∧ SetPacking.SetPackingFeasible i)
-  | none => false
 
 /-- **SET PACKING belongs to NP for sets of size at most 3.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
