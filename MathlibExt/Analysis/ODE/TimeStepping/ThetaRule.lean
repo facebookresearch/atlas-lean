@@ -241,6 +241,18 @@ private lemma one_add_mul_exp_neg_le_one (p : ℝ) :
   calc (1 + p) * Real.exp (-p) ≤ Real.exp p * Real.exp (-p) := by gcongr
     _ = 1 := by rw [← Real.exp_add]; simp
 
+/-- If `0 ≤ p` and `f` has a nonnegative derivative `f' x` at every point `x` of `[0, p]`,
+then `f 0 ≤ f p`. -/
+private lemma le_of_hasDerivAt_nonneg_Icc {f f' : ℝ → ℝ} {p : ℝ} (hp : 0 ≤ p)
+    (hderiv : ∀ x ∈ Set.Icc 0 p, HasDerivAt f (f' x) x)
+    (hnn : ∀ x ∈ Set.Icc 0 p, 0 ≤ f' x) : f 0 ≤ f p := by
+  have hmono : MonotoneOn f (Set.Icc 0 p) :=
+    monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 p)
+      (fun x hx ↦ (hderiv x hx).continuousAt.continuousWithinAt)
+      (fun x hx ↦ (hderiv x (interior_subset hx)).hasDerivWithinAt)
+      (fun x hx ↦ hnn x (interior_subset hx))
+  exact hmono ⟨le_rfl, hp⟩ ⟨hp, le_rfl⟩ hp
+
 private lemma one_sub_one_add_mul_exp_neg_le {p : ℝ} (hp : 0 ≤ p) :
     1 - (1 + p) * Real.exp (-p) ≤ p ^ 2 / 2 := by
   have hderiv : ∀ x ∈ Set.Icc 0 p,
@@ -254,16 +266,10 @@ private lemma one_sub_one_add_mul_exp_neg_le {p : ℝ} (hp : 0 ≤ p) :
       have := ((hasDerivAt_pow 2 x).div_const 2).const_sub 1
       convert this using 1; ring
     convert (h1.mul h2).sub h3 using 1; ring
-  have hmono : MonotoneOn (fun t ↦ (1 + t) * Real.exp (-t) - (1 - t ^ 2 / 2)) (Set.Icc 0 p) := by
-    apply monotoneOn_of_deriv_nonneg (convex_Icc 0 p)
-    · exact fun x hx ↦ (hderiv x hx).continuousAt.continuousWithinAt
-    · exact fun x hx ↦ (hderiv x (interior_subset hx)).differentiableAt.differentiableWithinAt
-    · intro x hx
-      have hx0 : 0 ≤ x := (interior_subset hx).1
-      rw [(hderiv x (interior_subset hx)).deriv]
-      have : Real.exp (-x) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
-      nlinarith
-  have := hmono ⟨le_rfl, hp⟩ ⟨hp, le_rfl⟩ hp
+  have := le_of_hasDerivAt_nonneg_Icc hp hderiv fun x hx ↦ by
+    have hx0 : 0 ≤ x := hx.1
+    have : Real.exp (-x) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+    nlinarith
   simp at this
   linarith
 
@@ -344,14 +350,8 @@ theorem abs_amplificationFactor_half_sub_exp_le {a Δt : ℝ} (ha : 0 ≤ a) (h�
       ((hasDerivAt_id x).div_const 2).const_sub 1
     convert (h1.mul h2).sub h3 using 1; ring
   have hnonneg : 0 ≤ (1 + p / 2) * Real.exp (-p) - (1 - p / 2) := by
-    have hmono : MonotoneOn (fun t ↦ (1 + t / 2) * Real.exp (-t) - (1 - t / 2)) (Set.Icc 0 p) := by
-      apply monotoneOn_of_deriv_nonneg (convex_Icc 0 p)
-      · exact fun x hx ↦ (hderiv x hx).continuousAt.continuousWithinAt
-      · exact fun x hx ↦ (hderiv x (interior_subset hx)).differentiableAt.differentiableWithinAt
-      · intro x hx
-        rw [(hderiv x (interior_subset hx)).deriv]
-        linarith [one_add_mul_exp_neg_le_one x]
-    have := hmono ⟨le_rfl, hp⟩ ⟨hp, le_rfl⟩ hp
+    have := le_of_hasDerivAt_nonneg_Icc hp hderiv fun x _ ↦ by
+      linarith [one_add_mul_exp_neg_le_one x]
     simp at this
     linarith
   have hupper : (1 + p / 2) * Real.exp (-p) - (1 - p / 2) ≤ p ^ 3 / 12 := by
@@ -362,16 +362,8 @@ theorem abs_amplificationFactor_half_sub_exp_le {a Δt : ℝ} (ha : 0 ≤ a) (h�
       have hcube : HasDerivAt (fun t : ℝ ↦ t ^ 3 / 12) (x ^ 2 / 4) x := by
         convert (hasDerivAt_pow 3 x).div_const 12 using 1; ring
       exact hcube.sub (hderiv x hx)
-    have hmono : MonotoneOn (fun t ↦ t ^ 3 / 12 - ((1 + t / 2) * Real.exp (-t) - (1 - t / 2)))
-        (Set.Icc 0 p) := by
-      apply monotoneOn_of_deriv_nonneg (convex_Icc 0 p)
-      · exact fun x hx ↦ (hd2 x hx).continuousAt.continuousWithinAt
-      · exact fun x hx ↦ (hd2 x (interior_subset hx)).differentiableAt.differentiableWithinAt
-      · intro x hx
-        have hx0 : 0 ≤ x := (interior_subset hx).1
-        rw [(hd2 x (interior_subset hx)).deriv]
-        linarith [one_sub_one_add_mul_exp_neg_le hx0]
-    have := hmono ⟨le_rfl, hp⟩ ⟨hp, le_rfl⟩ hp
+    have := le_of_hasDerivAt_nonneg_Icc hp hd2 fun x hx ↦ by
+      linarith [one_sub_one_add_mul_exp_neg_le hx.1]
     simp at this
     linarith
   have hdiff : Real.exp (-p) - (1 - (1 - 1 / 2) * p) / (1 + 1 / 2 * p) =

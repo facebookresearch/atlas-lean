@@ -127,52 +127,47 @@ private theorem pair_run (p r left right : List Bool) (v : Bool) :
     | right => exact hf K.right (by intro k; simp [pairEmb])
   exact ⟨v', he ▸ ht⟩
 
+/-- From label `.norm second (.read none)` with any Boolean state `v` and
+empty scratch and buffer, the normalizer for the field `input` (if `second`) or
+`first` (otherwise) reaches `normLabel second .done` within `2 * length + 3`
+steps, where `length` is that field's length. It empties the field, prepends
+its canonical payload to `right` (if `second`) or `left` (otherwise), and
+leaves the other stacks unchanged. -/
+private theorem norm_run (second : Bool) (input first left right : List Bool)
+    (v : Bool) :
+    ∃ v', RunLe prog (2 * (if second then input else first).length + 3)
+      ⟨some (.norm second (.read none)), v, st input first [] [] left right⟩
+      ⟨some (normLabel second .done), v',
+        if second then st [] first [] [] left (normalizeNat input ++ right)
+        else st input [] [] [] (normalizeNat first ++ left) right⟩ := by
+  obtain ⟨v', hr⟩ := normalizeNat_run_frame (if second then input else first)
+    (if second then right else left) v
+  obtain ⟨T, ht, ha, hf⟩ := runLe_embed (normLabel second)
+    (embeds_norm second) hr (S' := st input first [] [] left right)
+    (by intro k; cases second <;> cases k <;> simp [normEmb, st, NormalizeMachine.st])
+  have hi := ha .input
+  have hb := ha .buffer
+  have ho := ha .output
+  refine ⟨v', ?_⟩
+  convert! ← ht using 2
+  funext k
+  cases second <;> rcases k with (_ | _ | _) | _ | _ | _
+  all_goals first
+    | (apply hf; decide)
+    | simp_all [normEmb, st, NormalizeMachine.st]
+
 private theorem first_run (p r left right : List Bool) (v : Bool) :
     ∃ v', RunLe prog (2 * p.length + 3)
       ⟨some (.norm false (.read none)), v, st r p [] [] left right⟩
       ⟨some (.norm true (.read none)), v',
         st r [] [] [] (normalizeNat p ++ left) right⟩ := by
-  obtain ⟨v', hr⟩ := normalizeNat_run_frame p left v
-  obtain ⟨T, ht, ha, hf⟩ := runLe_embed (normLabel false)
-    (embeds_norm false) hr (S' := st r p [] [] left right)
-    (by intro k; cases k <;> simp [normEmb, st, NormalizeMachine.st])
-  have he : T = st r [] [] [] (normalizeNat p ++ left) right := by
-    funext k
-    cases k with
-    | buffer => simpa [normEmb, st, NormalizeMachine.st] using ha .buffer
-    | left => simpa [normEmb, st, NormalizeMachine.st] using ha .output
-    | right => exact hf K.right (by intro k; cases k <;> simp [normEmb])
-    | pair k =>
-      cases k with
-      | input =>
-        exact hf (.pair .input) (by intro k; cases k <;> simp [normEmb])
-      | left => simpa [normEmb, st, NormalizeMachine.st] using ha .input
-      | scratch =>
-        exact hf (.pair .scratch) (by intro k; cases k <;> simp [normEmb])
-  exact ⟨v', he ▸ ht⟩
+  simpa [normLabel] using norm_run false r p left right v
 
 private theorem second_run (r left right : List Bool) (v : Bool) :
     ∃ v', RunLe prog (2 * r.length + 3)
       ⟨some (.norm true (.read none)), v, st r [] [] [] left right⟩
       ⟨some .good, v', st [] [] [] [] left (normalizeNat r ++ right)⟩ := by
-  obtain ⟨v', hr⟩ := normalizeNat_run_frame r right v
-  obtain ⟨T, ht, ha, hf⟩ := runLe_embed (normLabel true)
-    (embeds_norm true) hr (S' := st r [] [] [] left right)
-    (by intro k; cases k <;> simp [normEmb, st, NormalizeMachine.st])
-  have he : T = st [] [] [] [] left (normalizeNat r ++ right) := by
-    funext k
-    cases k with
-    | buffer => simpa [normEmb, st, NormalizeMachine.st] using ha .buffer
-    | right => simpa [normEmb, st, NormalizeMachine.st] using ha .output
-    | left => exact hf K.left (by intro k; cases k <;> simp [normEmb])
-    | pair k =>
-      cases k with
-      | input => simpa [normEmb, st, NormalizeMachine.st] using ha .input
-      | left =>
-        exact hf (.pair .left) (by intro k; cases k <;> simp [normEmb])
-      | scratch =>
-        exact hf (.pair .scratch) (by intro k; cases k <;> simp [normEmb])
-  exact ⟨v', he ▸ ht⟩
+  simpa [normLabel] using norm_run true r [] left right v
 
 /-- Every raw pair frame is projected and normalized without changing
 the total Nat decoding semantics. Previous output suffixes survive. -/
