@@ -21,7 +21,8 @@ flat pattern. It swaps ascents with descents and left-to-right with right-to-lef
 ## References
 
 * Dan Li and Sergey Kitaev, *King Permutations and Partially Ordered Patterns*,
-  INTEGERS 26 (2026), Article A59, pp. 1–18, Corollary 4 (p. 15).
+  INTEGERS 26 (2026), Article A59, pp. 1–18, Corollary 1 (p. 10) and Corollary 4 (p. 15).
+  https://math.colgate.edu/~integers/aa59/aa59.pdf
 * John Riordan, *A Recurrence for Permutations without Rising or Falling Successions*,
   The Annals of Mathematical Statistics 36 (1965), no. 2, pp. 708–710. This is the
   original study of king permutations credited by Li and Kitaev in Section 1.3.
@@ -86,6 +87,42 @@ private theorem permRightToLeftMaxCount_positionReverse {n : ℕ} (σ : Equiv.Pe
     permRightToLeftMaxCount (positionReverse σ) = permLeftToRightMaxCount σ := by
   rw [← permLeftToRightMaxCount_positionReverse (positionReverse σ), positionReverse_involutive σ]
 
+-- Reversal transports the coefficient sum for any bottom label to the sum for its reflection.
+private theorem kingFlatPOPBelowGF_eq_rename_rev (j : Fin 4) :
+    kingFlatPOPBelowGF j =
+      PowerSeries.map (MvPolynomial.rename
+          ⇑(Equiv.swap 0 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4))).toRingHom
+        (kingFlatPOPBelowGF j.rev) := by
+  classical
+  apply PowerSeries.ext
+  intro n
+  simp only [coeff_kingFlatPOPBelowGF, PowerSeries.coeff_map, map_sum]
+  symm
+  refine sum_bij (fun σ _ => positionReverse σ) ?_ ?_ ?_ ?_
+  · intro σ hσ
+    simpa only [mem_filter, mem_univ, true_and, isKingPerm_positionReverse,
+      containsFlatPOPBelow_positionReverse] using hσ
+  · intro σ _ τ _ h
+    exact positionReverse_involutive.injective h
+  · intro τ hτ
+    refine ⟨positionReverse τ, ?_, positionReverse_involutive τ⟩
+    simp only [mem_filter, mem_univ, true_and, isKingPerm_positionReverse,
+      containsFlatPOPBelow_positionReverse, Fin.rev_rev] at hτ ⊢
+    exact hτ
+  · intro σ _
+    set e : Equiv.Perm (Fin 4) := Equiv.swap 0 1 * Equiv.swap 2 3
+    have h₀ : e 0 = 1 := by decide
+    have h₁ : e 1 = 0 := by decide
+    have h₂ : e 2 = 3 := by decide
+    have h₃ : e 3 = 2 := by decide
+    have rename_X (i : Fin 4) :
+        (MvPolynomial.rename ⇑e).toRingHom (MvPolynomial.X i) =
+          (MvPolynomial.X (e i) : MvPolynomial (Fin 4) ℤ) := MvPolynomial.rename_X _ _
+    simp only [map_mul, map_pow, rename_X, h₀, h₁, h₂, h₃,
+      permAscentCount_positionReverse, permDescentCount_positionReverse,
+      permLeftToRightMaxCount_positionReverse, permRightToLeftMaxCount_positionReverse]
+    ac_rfl
+
 /-- **The generating functions for $P_3$ and $P_2$ differ by a change of variables.** For $k = 2$
 and $k = 3$ let $P_k$ be the flat partially ordered pattern of length $4$ whose $k$-th element lies
 below each of the other three, and let $A_{P_k}(x; p, q, u, v)$ be the generating function of king
@@ -101,36 +138,23 @@ public theorem kingFlatPOPBelowGF_two_eq_rename :
       PowerSeries.map (MvPolynomial.rename
           ⇑(Equiv.swap 0 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4))).toRingHom
         (kingFlatPOPBelowGF 1) := by
-  classical
-  apply PowerSeries.ext
-  intro n
-  simp only [coeff_kingFlatPOPBelowGF, PowerSeries.coeff_map, map_sum]
-  symm
-  have hrev : (2 : Fin 4).rev = 1 := by decide
-  refine sum_bij (fun σ _ => positionReverse σ) ?_ ?_ ?_ ?_
-  · intro σ hσ
-    simpa only [mem_filter, mem_univ, true_and, isKingPerm_positionReverse,
-      containsFlatPOPBelow_positionReverse, hrev] using hσ
-  · intro σ _ τ _ h
-    exact positionReverse_involutive.injective h
-  · intro τ hτ
-    refine ⟨positionReverse τ, ?_, positionReverse_involutive τ⟩
-    simp only [mem_filter, mem_univ, true_and] at hτ ⊢
-    rw [← isKingPerm_positionReverse (positionReverse τ), ← hrev,
-      ← containsFlatPOPBelow_positionReverse, positionReverse_involutive τ]
-    exact hτ
-  · intro σ _
-    set e : Equiv.Perm (Fin 4) := Equiv.swap 0 1 * Equiv.swap 2 3
-    have h₀ : e 0 = 1 := by decide
-    have h₁ : e 1 = 0 := by decide
-    have h₂ : e 2 = 3 := by decide
-    have h₃ : e 3 = 2 := by decide
-    have rename_X (i : Fin 4) :
-        (MvPolynomial.rename ⇑e).toRingHom (MvPolynomial.X i) =
-          (MvPolynomial.X (e i) : MvPolynomial (Fin 4) ℤ) := MvPolynomial.rename_X _ _
-    simp only [map_mul, map_pow, rename_X, h₀, h₁, h₂, h₃,
-      permAscentCount_positionReverse, permDescentCount_positionReverse,
-      permLeftToRightMaxCount_positionReverse, permRightToLeftMaxCount_positionReverse]
-    ac_rfl
+  simpa only [show (2 : Fin 4).rev = 1 by decide] using kingFlatPOPBelowGF_eq_rename_rev 2
+
+/-- **The generating functions for $P_4$ and $P_1$ differ by a change of variables.** For $k = 1$
+and $k = 4$ let $P_k$ be the flat partially ordered pattern of length $4$ whose $k$-th element lies
+below each of the other three, and let $A_{P_k}(x; p, q, u, v)$ be the generating function of king
+permutations avoiding $P_k$, in which $x$ marks length and $p$, $q$, $u$, $v$ mark ascents,
+descents, left-to-right maxima and right-to-left maxima. Then
+$A_{P_4}(x; p, q, u, v) = A_{P_1}(x; q, p, v, u)$: the series $A_{P_4}$ is obtained from
+$A_{P_1}$ by exchanging $p$ with $q$ and $u$ with $v$ in every coefficient.
+
+Source: Dan Li and Sergey Kitaev, *King Permutations and Partially Ordered Patterns*,
+INTEGERS 26 (2026), Article A59, Corollary 1. -/
+public theorem kingFlatPOPBelowGF_three_eq_rename :
+    kingFlatPOPBelowGF 3 =
+      PowerSeries.map (MvPolynomial.rename
+          ⇑(Equiv.swap 0 1 * Equiv.swap 2 3 : Equiv.Perm (Fin 4))).toRingHom
+        (kingFlatPOPBelowGF 0) := by
+  simpa only [show (3 : Fin 4).rev = 0 by decide] using kingFlatPOPBelowGF_eq_rename_rev 3
 
 end MetaMathlibExt

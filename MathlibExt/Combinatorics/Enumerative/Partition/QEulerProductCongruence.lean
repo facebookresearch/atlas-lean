@@ -9,10 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Int.ModEq
+public import Mathlib.Data.ZMod.Basic
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Algebra.CharP.Lemmas
-import Mathlib.Data.ZMod.Basic
 import Mathlib.NumberTheory.Basic
 import Mathlib.Topology.Instances.ZMod
 
@@ -89,5 +89,18 @@ public theorem qEulerProduct_iterated_primePower_congruence (p k l s m : ℕ)
   refine ⟨coeff n f, ?_⟩
   simpa only [← pow_mul, hexp, map_sub, ← Nat.cast_pow, coeff_natCast_mul] using
     congrArg (coeff n) hf
+
+/-- **Fourth powers of Euler products modulo four.** For $k \ge 1$ and any natural $m$,
+the reductions of $f_k^{4m}$ and $f_{2k}^{2m}$ to power series over $\mathbb Z/4\mathbb Z$ agree. -/
+public theorem map_qEulerProduct_pow_mul_four_zmod_four (k m : ℕ) (hk : 0 < k) :
+    map (Int.castRingHom (ZMod 4)) (qEulerProduct k) ^ (4 * m) =
+      map (Int.castRingHom (ZMod 4)) (qEulerProduct (2 * k)) ^ (2 * m) := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · simp
+  ext n
+  simp only [← map_pow, coeff_map, Int.coe_castRingHom]
+  apply (ZMod.intCast_eq_intCast_iff _ _ 4).mpr
+  simpa [mul_comm k] using qEulerProduct_iterated_primePower_congruence 2 2 k 1 m
+    Nat.prime_two hk (by decide) hm (by decide) n
 
 end MetaMathlibExt

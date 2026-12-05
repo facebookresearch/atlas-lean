@@ -12,13 +12,13 @@ in the neutral case $\alpha = 0$, $u_0(x) = x$ and the conditioned drift is $1 -
 
 $$\mathbb E_p[\tau \mid \text{fixation}] = \int_0^1 G_D(p, x)\, \frac{u_\alpha(x)}{u_\alpha(p)}\, dx,$$
 
-where $G_D(p, x) = G(p, x)\, m(x)$ is the Lebesgue occupation density of the [occupation-time formula](../sojourn-times-of-the-wright-fisher-diffusion/occupation-time-formula-and-mean-absorption-time.md): the scale Green kernel $G$ times the speed density $m$.
+where $G_D(p, x) = G(p, x)\, m(x)$ is the Lebesgue occupation density of the [occupation-time formula](../sojourn-times-of-the-wright-fisher-diffusion/occupation-time-formula-under-selection.md): the scale Green kernel $G$ times the speed density $m$.
 
 ## Depends on
 
 - [Martingale problem for the Wright–Fisher diffusion](is-wright-fisher-solution.md)
 - [Kimura's fixation probability, process form](measure-real-fixation.md)
-- [Occupation-time formula and mean absorption time with selection](../sojourn-times-of-the-wright-fisher-diffusion/occupation-time-formula-and-mean-absorption-time.md)
+- [Occupation-time formula for the Wright–Fisher diffusion with selection](../sojourn-times-of-the-wright-fisher-diffusion/occupation-time-formula-under-selection.md)
 
 ## Proof depends on
 

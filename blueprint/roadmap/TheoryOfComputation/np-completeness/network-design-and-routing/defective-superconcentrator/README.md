@@ -5,4 +5,6 @@
 - [Superconcentrators](is-superconcentrator.md)
 - [Feasible DEFECTIVE SUPERCONCENTRATOR instances](defective-superconcentrator-feasible.md)
 - [DEFECTIVE SUPERCONCENTRATOR as a decision problem](defective-superconcentrator-dec.md)
+- [DEFECTIVE SUPERCONCENTRATOR belongs to NP](defective-superconcentrator-mem-np.md)
+- [SAT reduces to DEFECTIVE SUPERCONCENTRATOR](sat-dec-poly-many-one-red-defective-supe.md)
 - [DEFECTIVE SUPERCONCENTRATOR is NP-complete](defective-superconcentrator-np-complete.md)

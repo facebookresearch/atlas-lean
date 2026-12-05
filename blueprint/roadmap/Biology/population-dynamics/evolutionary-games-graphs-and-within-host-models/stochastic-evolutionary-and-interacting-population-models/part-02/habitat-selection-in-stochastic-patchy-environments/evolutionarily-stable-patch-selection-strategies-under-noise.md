@@ -3,9 +3,7 @@
 In the stochastic patch model with growth rates $\mu \in \mathbb{R}^n$, intraspecific competition strengths $\kappa_i > 0$, noise covariance $\Sigma = (\sigma_{ij})$, and invasion rate
 
 $$
-
 \mathcal I(\alpha,\beta) = \beta\cdot\Big(\mu - \frac{\Sigma\beta}{2}\Big) - \frac{\langle\alpha,\beta\rangle_\kappa}{\langle\alpha,\alpha\rangle_\kappa}\;\alpha\cdot\Big(\mu - \frac{\Sigma\alpha}{2}\Big), \qquad \langle\alpha,\beta\rangle_\kappa = \sum_i \kappa_i\alpha_i\beta_i,
-
 $$
 
 a strategy $\alpha \in \Delta_n$ is an **evolutionarily stable strategy (ESS)** if it persists ($\alpha\cdot(\mu - \Sigma\alpha/2) > 0$) and $\mathcal I(\alpha,\beta) < 0$ for every $\beta \ne \alpha$.
@@ -15,9 +13,7 @@ a strategy $\alpha \in \Delta_n$ is an **evolutionarily stable strategy (ESS)** 
 1. (Mixed ESS.) An ESS $\alpha$ with support $I \subseteq \{1,\dots,n\}$, $|I| \ge 2$, satisfies for all $i \in I$
 
 $$
-
 -\frac{\alpha\cdot\Sigma\alpha}{2} = \mu_i - \kappa_i\,\alpha_i\,\frac{\alpha\cdot(2\mu - \Sigma\alpha)}{2\langle\alpha,\alpha\rangle_\kappa} - \sum_{j=1}^n \sigma_{ij}\alpha_j .
-
 $$
 
 Conversely, if $I = \{1,\dots,n\}$, every strategy satisfying these equations is an ESS.
@@ -25,9 +21,7 @@ Conversely, if $I = \{1,\dots,n\}$, every strategy satisfying these equations is
 2. (Pure ESS.) Using only patch $i$ is an ESS iff, for every $j \ne i$,
 
 $$
-
 \mu_j - \frac{\sigma_{jj}}{2} < -\frac{\sigma_{jj}}{2} + \sigma_{ij} - \frac{\sigma_{ii}}{2}.
-
 $$
 
 3. (Two patches.) For $n = 2$, a mixed ESS exists whenever the reverse strict inequalities hold for both $i = 1,2$ ($j \ne i$).
