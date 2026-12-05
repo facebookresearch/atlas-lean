@@ -29,14 +29,14 @@ private theorem half_scale : (3 / 2 : ℝ) = Real.log (1 / 8) / Real.log (1 / 4)
     show (1 / 4 : ℝ) = ((2 : ℝ) ^ 2)⁻¹ by norm_num,
     Real.log_inv, Real.log_inv, Real.log_pow, Real.log_pow]
   push_cast
-  field_simp [h2.ne'] <;> ring
+  field_simp [h2.ne']
 
 private theorem geometric_profile (x : ℝ) :
     (fun n : ℕ => x ^ n) ~[atTop] profile 1 0 (1 / x) := by
   have h : profile 1 0 (1 / x) = (fun n : ℕ => x ^ n) := by
     funext n
     simp [profile, one_div, inv_pow]
-  rw [h] <;> apply IsEquivalent.refl
+  rw [h]
 
 private noncomputable def raw (n : ℕ) : ℝ := (8 : ℝ) ^ n / (4 : ℝ) ^ ⌊(3 / 2 : ℝ) * n⌋₊
 
@@ -52,7 +52,7 @@ private theorem raw_even (k : ℕ) : raw (2 * k) = 1 := by
     rw [show (3 / 2 : ℝ) * ((2 * k : ℕ) : ℝ) = ((3 * k : ℕ) : ℝ) by push_cast; ring,
       Nat.floor_natCast]
   rw [raw, hm, pow_mul, pow_mul]
-  norm_num <;> field_simp
+  norm_num
 
 private theorem raw_odd (k : ℕ) : raw (2 * k + 1) = 2 := by
   have hm : ⌊(3 / 2 : ℝ) * ((2 * k + 1 : ℕ) : ℝ)⌋₊ = 3 * k + 1 := by
@@ -62,7 +62,8 @@ private theorem raw_odd (k : ℕ) : raw (2 * k + 1) = 2 := by
   rw [raw, hm]
   apply (div_eq_iff (by positivity : (4 : ℝ) ^ (3 * k + 1) ≠ 0)).2
   simp only [pow_succ, pow_mul]
-  norm_num <;> ring
+  norm_num
+  ring
 
 example : ¬ ∃ L : ℝ, Tendsto raw atTop (𝓝 L) := by
   rintro ⟨L, hL⟩
@@ -87,10 +88,11 @@ example {f g : ℕ → ℝ} (hf : f ~[atTop] profile 6 2 (1 / 16))
   have hk : ((2 : ℕ) : ℝ) = Real.log (1 / 16) / Real.log (1 / 4) := by
     have h4 := Real.log_neg (by norm_num : (0 : ℝ) < 1 / 4) (by norm_num)
     rw [show (1 / 16 : ℝ) = (1 / 4 : ℝ) ^ 2 by norm_num, Real.log_pow]
-    field_simp [h4.ne] <;> ring
+    field_simp [h4.ne]
   have H := tendsto_integer_ratio (by norm_num : (0 : ℝ) < 1 / 16) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) hk hf hg
-  convert H using 1 <;> norm_num
+  convert H using 1
+  norm_num
 
 -- The sampled root uses the original index, not the floor.
 example : (∀ᶠ n : ℕ in atTop, (1 / 2 : ℝ) < raw n ∧ raw n < 8) ∧
@@ -100,10 +102,12 @@ example : (∀ᶠ n : ℕ in atTop, (1 / 2 : ℝ) < raw n ∧ raw n < 8) ∧
       (by norm_num) zero_lt_one zero_lt_one half_scale (geometric_profile 8) (geometric_profile 4)
     filter_upwards [H] with n hn
     have hp := hn.2
-    norm_num [raw] at hp ⊢ <;> exact hp
+    norm_num [raw] at hp ⊢
+    exact hp
   · have H := (tendsto_roots (by norm_num : (0 : ℝ) < 1 / 8) (by norm_num) (by norm_num)
       zero_lt_one zero_lt_one half_scale (geometric_profile 8) (geometric_profile 4)).2
-    convert H using 1 <;> norm_num
+    convert H using 1
+    norm_num
 
 -- A zero initial denominator is allowed; eventual positivity comes from equivalence.
 example : ∀ᶠ n : ℕ in atTop,
