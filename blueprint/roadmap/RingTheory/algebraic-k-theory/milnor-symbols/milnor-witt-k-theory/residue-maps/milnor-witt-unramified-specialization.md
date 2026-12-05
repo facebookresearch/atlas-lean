@@ -16,4 +16,4 @@ The residue-change factor is a unit, so kernels agree. For an unramified alpha, 
 
 ## Sources
 
-- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter2 Lemma1.1.3, complete proof.
+- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter 2 Lemma 1.1.3, complete proof.

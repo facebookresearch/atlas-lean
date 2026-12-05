@@ -19,4 +19,4 @@ The finite presentation of symbols and relations gives field continuity. Ramific
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published §§2.3/3.2; checked author Theorem1.46 and §2.2 through Theorem2.30, printed pp.56–83; exact epsilon normalization checked in Proposition2.17.
+- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics 2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published §§ 2.3/3.2; checked author Theorem 1.46 and § 2.2 through Theorem 2.30, printed pp. 56–83; exact epsilon normalization checked in Proposition 2.17.

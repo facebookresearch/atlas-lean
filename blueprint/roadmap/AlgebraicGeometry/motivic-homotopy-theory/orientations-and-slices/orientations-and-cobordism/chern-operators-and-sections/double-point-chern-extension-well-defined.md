@@ -1,6 +1,6 @@
 # Well-defined arbitrary Chern extension
 
-The arbitrary Chern operator is independent of its ample twist, descends to ω_*(X), and satisfies LP’s Chern functorial/product identities.
+The first Chern operator of an arbitrary line bundle on $X$ is independent of the ample twist and descends to $\omega_*(X)$. It satisfies the projective projection formula and smooth quasi-projective pullback compatibility; the operators commute and depend only on the line-bundle isomorphism class. Taking external products commutes with the Chern operator on the first factor, using the pullback of its line bundle to the product.
 
 ## Proof sketch
 
@@ -17,4 +17,4 @@ For globally generated L,M and a common twist N, formal group cancellation gives
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Lemma33, Lemma34 and the following A3/A4/A5/A8 verification.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” *Inventiones mathematicae* 176 (2009), 63–130 — [author copy](https://people.math.ethz.ch/~rahul/acrj.pdf), § 9.1, Lemmas 9.1–9.2, and the four Chern compatibilities on p. 46; the formulas are in Definition 2.1, author-copy pp. 13–14. [Published article](https://doi.org/10.1007/s00222-008-0160-8).

@@ -14,8 +14,8 @@ Reduce a generator by the Chern projection formula to its smooth source. The two
 ## Proof depends on
 
 - [Global double-point Chern nilpotence](../global-chern-and-translation/double-point-global-chern-nilpotence.md)
-- [Descent of translated transverse pullback](../global-chern-and-translation/double-point-transverse-pullback-well-defined.md)
+- [Translated pullback on products of projective spaces and their line bundles](../global-chern-and-translation/projective-space-translated-pullback.md)
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Proposition31, complete universal-projective-space proof.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” [*Inventiones mathematicae* 176 (2009), 63–130](https://doi.org/10.1007/s00222-008-0160-8). In the [journal-form author copy](https://people.math.ethz.ch/~rahul/acrj.pdf), Proposition 8.2, p. 43, for the universal product-of-projective-spaces proof.

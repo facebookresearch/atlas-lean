@@ -13,4 +13,4 @@ The ideal(T) quotient of the auxiliary ring is K_*^MW(kappa), so constant coeffi
 
 ## Sources
 
-- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter2 formula7 and the Morel3.16 Serre construction.
+- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter 2 formula7 and the Morel3.16 Serre construction.

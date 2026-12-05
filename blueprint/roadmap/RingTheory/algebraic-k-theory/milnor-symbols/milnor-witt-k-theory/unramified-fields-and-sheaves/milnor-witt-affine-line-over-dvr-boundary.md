@@ -17,4 +17,5 @@ The last boundary is the horizontal residue of the vertical component minus the 
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Checked author Lemma1.39/Corollary1.40/Corollary1.42, equations1.3–1.5, printed pp.50–54.
+- Morel, *A¹-Algebraic Topology over a Field* — [author edition](https://www.math.lmu.de/~morel/Prepublications/A1TopologyLNM.pdf), Lemma 1.39, pp. 51–52, and Corollaries 1.40 and 1.42, pp. 52–54; equations (1.3)–(1.5).
+  [Published book](https://doi.org/10.1007/978-3-642-29514-0): Lecture Notes in Mathematics 2052 (2012).

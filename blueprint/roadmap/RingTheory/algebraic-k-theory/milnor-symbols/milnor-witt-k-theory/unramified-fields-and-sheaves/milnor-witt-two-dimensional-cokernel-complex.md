@@ -17,4 +17,5 @@ This is the actual quotient complex, defined before constructing transfers or ar
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Checked author §1.2 Definition1.18 and §1.3 equation1.5, printed pp.31/51; original quotient construction.
+- Morel, *A¹-Algebraic Topology over a Field* — [author edition](https://www.math.lmu.de/~morel/Prepublications/A1TopologyLNM.pdf), Definition 1.18, p. 31, and § 1.3, equation (1.5).
+  [Published book](https://doi.org/10.1007/978-3-642-29514-0): Lecture Notes in Mathematics 2052 (2012).

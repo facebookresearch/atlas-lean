@@ -12,6 +12,6 @@ MW2 in both orders gives centrality and multiplicativity of ⟨u⟩. Multiply et
 
 ## Sources
 
-- Morel, “A¹-algebraic topology,” ICM 2006, Volume II, 1035–1059 — [source edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), §4 Definition4.1 and the unit-class identities before Remark4.2.
-- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter2 §1, degree-zero class/epsilon definitions.
-- Carlier, Milnor-Witt K-theory and Witt K-theory of a field, arXiv:2306.16985v1 (2023) — [source edition](https://arxiv.org/abs/2306.16985v1), Lemmas2.3 and2.5(a)–(c); actual algebraic proofs, not the typo in Lemma2.2.
+- Morel, “A¹-algebraic topology,” ICM 2006, Volume II, 1035–1059 — [source edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), § 4 Definition 4.1 and the unit-class identities before Remark 4.2.
+- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter 2 § 1, degree-zero class/epsilon definitions.
+- Carlier, Milnor-Witt K-theory and Witt K-theory of a field, arXiv:2306.16985v1 (2023) — [source edition](https://arxiv.org/abs/2306.16985v1), Lemmas 2.3 and2.5(a)–(c); actual algebraic proofs, not the typo in Lemma 2.2.

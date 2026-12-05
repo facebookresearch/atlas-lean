@@ -1,6 +1,6 @@
 # Mapping continuity for motivic coefficients
 
-In such an affine inverse system, let E0 be any motivic spectrum at a stage i0 and let X0 be a finitely presented smooth scheme there, with a fixed bigraded source shift. Write E_i,X_i and E,X for their pullbacks. Then $colim_{i≥i0}Map_SH(S_i)(Sigma^{a,b}Sigma_infinity X_i+,E_i)≃Map_SH(S)(Sigma^{a,b}Sigma_infinity X+,E)$.
+Let $(S_i)$ be a cofiltered inverse system of quasi-compact quasi-separated schemes with affine transition maps and limit $S$. Fix a stage $i_0$, a motivic spectrum $E_0$ over $S_{i_0}$, a finitely presented smooth $S_{i_0}$-scheme $X_0$, and integers $a,b$. With $X_i,E_i$ and $X,E$ the pullbacks to later stages and to the limit, the canonical map $\operatorname{colim}_{i\to i_0}\operatorname{Map}_{\mathrm{SH}(S_i)}(\Sigma^{a,b}\Sigma^\infty (X_i)_+,E_i)\to\operatorname{Map}_{\mathrm{SH}(S)}(\Sigma^{a,b}\Sigma^\infty (X)_+,E)$ is an equivalence.
 
 ## Proof sketch
 
@@ -13,4 +13,4 @@ Affine-limit continuity and the right-adjoint presentation give $f_{i0*}f_{i0}*E
 
 ## Sources
 
-- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology14 (2014),3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), FormulaC-9 and PropositionC.12(2)–(4); the same stable push-pull/compactness argument is explicit here.
+- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology 14 (2014), 3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), FormulaC-9 and PropositionC.12(2)–(4); the same stable push-pull/compactness argument is explicit here.

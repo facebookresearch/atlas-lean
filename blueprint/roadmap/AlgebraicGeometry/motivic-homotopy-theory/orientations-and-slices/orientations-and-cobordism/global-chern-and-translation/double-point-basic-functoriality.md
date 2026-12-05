@@ -1,6 +1,6 @@
 # Double-point Borel–Moore functoriality
 
-The basic operations descend to the double-point quotient and make it a Borel–Moore functor with product, satisfying LP A1,A2,A6,A7.
+Projective pushforward, pure-relative-dimension smooth quasi-projective pullback and external products descend to double-point cobordism. Pullbacks preserve composition and identities. The projective pushforward satisfies base change along such smooth pullbacks, and external products commute with both projective pushforwards and smooth quasi-projective pullbacks.
 
 ## Proof sketch
 
@@ -12,4 +12,4 @@ Projective composition pushes every degeneration relation to one of the same typ
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Lemma7 and its proof in §5.3.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” *Inventiones mathematicae* 176 (2009), 63–130 — [author copy](https://people.math.ethz.ch/~rahul/acrj.pdf), § 2.3, Definition 2.1, and §§ 3.1–3.2, Lemma 3.1, author-copy pp. 12–13 and 18–19. [Published article](https://doi.org/10.1007/s00222-008-0160-8).

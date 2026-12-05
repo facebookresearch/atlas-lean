@@ -16,5 +16,5 @@ Expand $F_A(u,v)=u+v+uvF_A^{11}$; the section and Chern projection formulas turn
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Lemma8, Lemma9 and their formal-group/deformation argument; the same displayed proof uses only the named geometric-type axioms.
-- Levine–Morel, Algebraic Cobordism, Springer Monographs in Mathematics (2007) — [source edition](https://doi.org/10.1007/3-540-36824-8), §2.5.1 deformation diagram, Propositions2.5.1–2; §2.5 explicitly assumes only an oriented Borel–Moore functor of geometric type, not the later PB/EH axioms.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Lemma 8, Lemma 9 and their formal-group/deformation argument; the same displayed proof uses only the named geometric-type axioms.
+- Levine–Morel, Algebraic Cobordism, Springer Monographs in Mathematics (2007) — [source edition](https://doi.org/10.1007/3-540-36824-8), § 2.5.1 deformation diagram, Propositions 2.5.1–2; § 2.5 explicitly assumes only an oriented Borel–Moore functor of geometric type, not the later PB/EH axioms.

@@ -1,6 +1,6 @@
 # Quillen and classical K2 comparison
 
-For a unital ring A, pi2(BGL(A)^+) is canonically H2(E(A);Z), hence classical K2(A).
+For an associative unital ring $A$, the Quillen group $\pi_2(BGL(A)^+)$ is canonically $H_2(E(A);\mathbb Z)$ and hence canonically the kernel of $\operatorname{St}(A)\to E(A)$.
 
 ## Proof sketch
 
@@ -17,4 +17,4 @@ The plus-construction homotopy fiber has fundamental group a central extension o
 
 ## Sources
 
-- Weibel, The K-book: An Introduction to Algebraic K-theory, Graduate Studies in Mathematics 145 (2013) — [source edition](https://bookstore.ams.org/gsm-145/), IV Proposition1.7 and Corollary1.7.1, with III Recognition Theorem5.4.
+- Weibel, *The K-book: An Introduction to Algebraic K-theory*, Graduate Studies in Mathematics 145 (2013) — [author-hosted edition](https://sites.math.rutgers.edu/~weibel/Kbook/Kbook.pdf), IV Proposition 1.7 and Corollary 1.7.1, with III Theorem 5.5.

@@ -12,5 +12,5 @@ The zero linear category is both initial and terminal, so its Yoneda presheaf is
 
 ## Sources
 
-- Robalo, Erratum to the 2014 thesis and the 2015 Advances article — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/robalo15a.pdf), Before Proposition0.1 and conditions(i)–(iii) in its proof.
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), §15.2, F(0) contractible.
+- Robalo, Erratum to the 2014 thesis and the 2015 Advances article — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/robalo15a.pdf), Before Proposition 0.1 and conditions(i)–(iii) in its proof.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), § 15.2, F(0) contractible.

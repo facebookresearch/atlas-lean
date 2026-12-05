@@ -12,4 +12,4 @@ The charts with a denominator s2∈I2 cover the strict transform of V(I1) above 
 
 ## Sources
 
-- Conrad, Deligne’s notes on Nagata compactifications, Journal of the Ramanujan Mathematical Society22(3) (2007),205–257 — [source edition](https://math.stanford.edu/~conrad/papers/nagatafinal.pdf), Lemma1.4 and Lemma1.5, complete chart/separating-function proof, author printed pp.9–11.
+- Conrad, Deligne’s notes on Nagata compactifications, Journal of the Ramanujan Mathematical Society22(3) (2007), 205–257 — [source edition](https://math.stanford.edu/~conrad/papers/nagatafinal.pdf), Lemma 1.4 and Lemma 1.5, complete chart/separating-function proof, author printed pp. 9–11.

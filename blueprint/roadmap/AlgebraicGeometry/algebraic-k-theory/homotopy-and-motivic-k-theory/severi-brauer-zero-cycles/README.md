@@ -1,9 +1,10 @@
-# Severi brauer zero cycles
+# Severi–Brauer zero-cycles
 
-Definitions and results in severi brauer zero cycles.
+Zero-cycles and algebraic K-theory of Severi–Brauer varieties.
 
 ## Further constructions and results
 
+- [The Severi–Brauer variety of a central simple algebra](severi-brauer-variety.md)
 - [K0 restriction to a splitting field](severi-brauer-k-zero-restriction-injectivity.md)
 - [K1 zero-cycles](k-one-zero-cycle-group.md)
 - [K1 zero-cycles and motivic norm homology](k-one-zero-cycle-motivic-comparison.md)

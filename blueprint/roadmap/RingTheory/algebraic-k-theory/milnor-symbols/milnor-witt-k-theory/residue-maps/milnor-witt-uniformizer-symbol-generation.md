@@ -18,5 +18,5 @@ Write every field unit a as pi^m u and use[a]=[u]+⟨u⟩m_epsilon[pi]. Expand a
 
 ## Sources
 
-- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter2 Theorem1.1.1 uniqueness, original Morel3.15.
-- Carlier, Milnor-Witt K-theory and Witt K-theory of a field, arXiv:2306.16985v1 (2023) — [source edition](https://arxiv.org/abs/2306.16985v1), Lemmas2.3–2.5; monomial reductions checked directly.
+- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter 2 Theorem 1.1.1 uniqueness, original Morel3.15.
+- Carlier, Milnor-Witt K-theory and Witt K-theory of a field, arXiv:2306.16985v1 (2023) — [source edition](https://arxiv.org/abs/2306.16985v1), Lemmas 2.3–2.5; monomial reductions checked directly.

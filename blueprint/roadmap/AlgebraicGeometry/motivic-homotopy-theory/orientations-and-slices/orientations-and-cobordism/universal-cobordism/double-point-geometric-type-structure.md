@@ -21,4 +21,4 @@ Basic functoriality gives A1/A2/A6/A7; the arbitrary Chern extension gives A3/A4
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Theorem2, §11.2 and Proposition40 final verification.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Theorem 2, § 11.2 and Proposition 40 final verification.

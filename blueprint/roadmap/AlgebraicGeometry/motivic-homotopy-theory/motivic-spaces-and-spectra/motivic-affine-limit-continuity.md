@@ -17,4 +17,4 @@ Finitely presented smooth S-schemes and their morphisms descend to finite stages
 
 ## Sources
 
-- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology14 (2014),3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), PropositionC.7(3) proof and PropositionC.12(4), with the coherent/qcqs convention at the start of AppendixC.
+- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology 14 (2014), 3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), PropositionC.7(3) proof and PropositionC.12(4), with the coherent/qcqs convention at the start of AppendixC.

@@ -4,7 +4,7 @@ For every separated finite-type X over characteristic-zero k, the generator-pres
 
 ## Proof sketch
 
-The constructed double-point theory and decorated-cycle quotient are both initial geometric-type functors, by their explicit evaluation maps. Their unique unit/structure-preserving maps are inverse by uniqueness. The map on a smooth represented generator is its actual Ω fundamental class. The unique structure-preserving maps are the generator-preserving comparison and its inverse.
+The constructed double-point theory and decorated-cycle quotient are both initial geometric-type functors, by their explicit evaluation maps. Their unique unit/structure-preserving maps are inverse by uniqueness. The map on a smooth represented generator is its fundamental class in $\Omega_*$. The unique structure-preserving maps are the generator-preserving comparison and its inverse.
 
 ## Depends on
 
@@ -18,4 +18,4 @@ The constructed double-point theory and decorated-cycle quotient are both initia
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Theorem1 and §13 inverse comparison; the full §6–12 operator/FGL/Sect construction is expanded above.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Theorem 1 and § 13 inverse comparison; the operator and formal-group-law constructions are in §§ 6–12.

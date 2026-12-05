@@ -19,4 +19,4 @@ The universal SNC formula respects every double-point relation. Sect gives compa
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), §§4–12 explicit construction and identities; §13 generator-preserving comparison; direct universal evaluation is verified here from those identities.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), §§ 4–12 explicit construction and identities; § 13 generator-preserving comparison; direct universal evaluation is verified here from those identities.

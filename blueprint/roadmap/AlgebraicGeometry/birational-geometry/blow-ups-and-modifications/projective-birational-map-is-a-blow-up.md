@@ -16,6 +16,6 @@ Extend the restriction of a relatively very ample line bundle from X−F to X an
 
 ## Sources
 
-- Grothendieck–Dieudonné, Éléments de géométrie algébrique III, Première partie, Publications Mathématiques de l’IHÉS11 (1961),5–167 — [source edition](https://www.numdam.org/item/PMIHES_1961__11__5_0.pdf), Proposition2.3.4.1/Proposition2.3.5/Corollary2.3.6, original projective presentation/fractional-ideal proof, printed pp.104–107; not the stale2.3.8 forward reference in EGAII.
-- Grothendieck–Dieudonné, Éléments de géométrie algébrique II, Publications Mathématiques de l’IHÉS8 (1961),5–222 — [source edition](https://www.numdam.org/item/PMIHES_1961__8__5_0.pdf), §8.1.3: invertible fractional-ideal twists leave the blow-up unchanged.
-- Levine–Morel, Algebraic Cobordism, Springer Monographs in Mathematics (2007) — [source edition](https://doi.org/10.1007/3-540-36824-8), Proposition3.2.4, blow-up presentation used in the original deformation proof.
+- Grothendieck–Dieudonné, Éléments de géométrie algébrique III, Première partie, Publications Mathématiques de l’IHÉS 11 (1961), 5–167 — [source edition](https://www.numdam.org/item/PMIHES_1961__11__5_0.pdf), Proposition 2.3.4.1/Proposition 2.3.5/Corollary2.3.6, original projective presentation/fractional-ideal proof, printed pp. 104–107.
+- Grothendieck–Dieudonné, Éléments de géométrie algébrique II, Publications Mathématiques de l’IHÉS 8 (1961), 5–222 — [source edition](https://www.numdam.org/item/PMIHES_1961__8__5_0.pdf), § 8.1.3: invertible fractional-ideal twists leave the blow-up unchanged.
+- Levine–Morel, Algebraic Cobordism, Springer Monographs in Mathematics (2007) — [source edition](https://doi.org/10.1007/3-540-36824-8), Proposition 3.2.4, blow-up presentation used in the original deformation proof.

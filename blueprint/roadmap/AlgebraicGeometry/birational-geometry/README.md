@@ -27,4 +27,4 @@ Resolution of singularities and principalization of ideals in characteristic zer
 - [Logarithmic Kodaira additivity for negative fibers](negative-fiber-log-kodaira-additivity.md)
 - [Eventual maximal multipoint Seshadri constants on surfaces](eventual-maximal-seshadri-constants.md)
 
-- [Blow ups and modifications](blow-ups-and-modifications/README.md)
+- [Blow-ups and modifications](blow-ups-and-modifications/README.md)

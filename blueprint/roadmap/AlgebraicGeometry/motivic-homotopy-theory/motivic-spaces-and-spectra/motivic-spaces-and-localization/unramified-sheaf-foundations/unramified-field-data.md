@@ -12,4 +12,4 @@ These are Morel’s(A1)–(A4), keeping the specialization data that are needed 
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Definitions2.6/2.9; checked author Definitions1.6/1.9,(A1)–(A4), printed pp.22–25.
+- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics 2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Definitions 2.6/2.9; checked author Definitions 1.6/1.9,(A1)–(A4), printed pp. 22–25.

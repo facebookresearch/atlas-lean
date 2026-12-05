@@ -1,6 +1,6 @@
-# Milnor witt k theory
+# Milnor–Witt K-theory
 
-Definitions and results in milnor witt k theory.
+
 
 ## Further constructions and results
 

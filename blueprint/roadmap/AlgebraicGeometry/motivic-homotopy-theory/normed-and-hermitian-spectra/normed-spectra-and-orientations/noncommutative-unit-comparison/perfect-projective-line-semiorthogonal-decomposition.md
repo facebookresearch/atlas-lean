@@ -13,5 +13,5 @@ The relative diagonal resolution0→O(−1,−1)→O→O_Delta→0 gives generat
 
 ## Sources
 
-- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics269 (2015),399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), §4.3.1 projective-line exceptional collection and subsequent split exact diagram.
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), Lemma15.11 proof, exact sequence Mod_R→QCoh(P1_R)→Mod_R.
+- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics 269 (2015), 399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), § 4.3.1 projective-line exceptional collection and subsequent split exact diagram.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), Lemma 15.11 proof, exact sequence Mod_R→QCoh(P1_R)→Mod_R.

@@ -4,7 +4,7 @@ For spectral F define F_T(A)=F(T tensor_R A), Lambda(F)=cofib(F→F_QCoh(A1) dir
 
 ## Construction
 
-The projective-line maps and the difference of its two section classes give exactly source diagram4.95 and its canonical alpha. Finite fiber/cofiber constructions are performed in the spectral presheaf category. This is the actual TT Bass construction, not a definition of Nisnevich localization by the desired result.
+The projective-line maps and the difference of its two section classes define $\alpha_F$ in the cofiber diagram. Finite fiber/cofiber constructions are performed in the spectral presheaf category. Iterating this map and taking its sequential colimit gives the Bass construction.
 
 ## Depends on
 
@@ -16,5 +16,5 @@ The projective-line maps and the difference of its two section classes give exac
 
 ## Sources
 
-- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics269 (2015),399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Construction4.27, diagrams4.95–4.97.
-- Robalo, Théorie homotopique motivique des espaces noncommutatifs, PhD thesis (2014) — [source edition](https://marco-robalo.perso.math.cnrs.fr/these.pdf), Construction7.2.9, original construction.
+- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics 269 (2015), 399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Construction 4.27, diagrams4.95–4.97.
+- Robalo, Théorie homotopique motivique des espaces noncommutatifs, PhD thesis (2014) — [source edition](https://marco-robalo.perso.math.cnrs.fr/these.pdf), Construction 7.2.9, original construction.

@@ -17,4 +17,5 @@ The omitted-residue exact sequence supplies the first cokernel identification. S
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Checked author Lemma1.45(1–2), printed pp.55–56; the quotient identification used before arbitrary pullbacks.
+- Morel, *A¹-Algebraic Topology over a Field* — [author edition](https://www.math.lmu.de/~morel/Prepublications/A1TopologyLNM.pdf), Lemma 1.45(1)–(2), p. 56.
+  [Published book](https://doi.org/10.1007/978-3-642-29514-0): Lecture Notes in Mathematics 2052 (2012).

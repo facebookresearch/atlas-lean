@@ -1,6 +1,6 @@
-# Zariski main theorem
+# Zariski’s main theorem
 
-Definitions and results in zariski main theorem.
+
 
 ## Further constructions and results
 

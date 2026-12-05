@@ -16,4 +16,4 @@ Embed both projective bundles in P(E⊕L⊕L(H)); their divisor classes differ b
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Lemma24 and Lemma25, complete Picard/tower extension proof.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Lemma 24 and Lemma 25, complete Picard/tower extension proof.

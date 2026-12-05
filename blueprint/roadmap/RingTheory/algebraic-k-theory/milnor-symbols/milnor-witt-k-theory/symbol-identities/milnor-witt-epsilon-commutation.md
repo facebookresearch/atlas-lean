@@ -1,6 +1,6 @@
 # Epsilon commutation in Milnor–Witt K-theory
 
-For homogeneous alpha of degree n and beta of degree m, alpha $beta=epsilon^{nm}$ beta alpha.
+For homogeneous classes $\alpha,\beta$ of degrees $n,m$, respectively, $\alpha\beta=\epsilon^{nm}\beta\alpha$.
 
 ## Proof sketch
 
@@ -13,5 +13,5 @@ For unit symbols expand[ab][−ab]=0 as([a]+⟨a⟩[b])([−a]+⟨−a⟩[b]). T
 
 ## Sources
 
-- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter2 §1, the published epsilon-graded commutation, citing Morel3.7.
-- Carlier, Milnor-Witt K-theory and Witt K-theory of a field, arXiv:2306.16985v1 (2023) — [source edition](https://arxiv.org/abs/2306.16985v1), Lemma2.5(e) and Corollary2.6, full expansion proof.
+- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter 2 § 1, the published epsilon-graded commutation, citing Morel3.7.
+- Carlier, Milnor-Witt K-theory and Witt K-theory of a field, arXiv:2306.16985v1 (2023) — [source edition](https://arxiv.org/abs/2306.16985v1), Lemma 2.5(e) and Corollary2.6, full expansion proof.

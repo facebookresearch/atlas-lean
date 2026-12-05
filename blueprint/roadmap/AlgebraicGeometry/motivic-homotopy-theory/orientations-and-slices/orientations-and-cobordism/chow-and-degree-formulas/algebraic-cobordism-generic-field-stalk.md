@@ -1,6 +1,6 @@
 # The generic field stalk of algebraic cobordism
 
-For integral X of dimension d over characteristic-zero k with F=k(X), the natural generic-fiber map $colim_{U⊂X dense open} Ω_{d+n}(U)→Ω_n(F)$ is an isomorphism.
+For integral X of dimension d over characteristic-zero k with F=k(X), the natural generic-fiber map $\operatorname{colim}_{U\subset X\text{ dense open}}\Omega_{d+n}(U)\to\Omega_n(F)$ is an isomorphism.
 
 ## Proof sketch
 
@@ -16,4 +16,4 @@ On a dense smooth open model, the generic fiber of each dominating smooth k-sour
 
 ## Sources
 
-- Levine–Morel, Algebraic Cobordism, Springer Monographs in Mathematics (2007) — [source edition](https://doi.org/10.1007/3-540-36824-8), Lemma4.4.2, complete generic-fiber/spreading proof, author printed pp.99–100; it is Lemma4.4.2, not Theorem4.4.2.
+- Levine–Morel, [*Algebraic Cobordism*](https://doi.org/10.1007/3-540-36824-8), Springer Monographs in Mathematics (2007), § 4.4.1, pp. 122–123, for the model colimit and grading; Lemma 4.4.2, pp. 123–124, for the generic-fibre isomorphism.

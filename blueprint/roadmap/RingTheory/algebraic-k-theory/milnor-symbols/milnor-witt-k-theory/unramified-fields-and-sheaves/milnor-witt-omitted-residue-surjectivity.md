@@ -19,4 +19,5 @@ Over an affine line over a local DVR this follows from the polynomial residue di
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Checked author Lemma1.43 and its full Gabber diagram chase, printed pp.54–55.
+- Morel, *A¹-Algebraic Topology over a Field* — [author edition](https://www.math.lmu.de/~morel/Prepublications/A1TopologyLNM.pdf), Lemma 1.43 and its proof, pp. 54–55.
+  [Published book](https://doi.org/10.1007/978-3-642-29514-0): Lecture Notes in Mathematics 2052 (2012).

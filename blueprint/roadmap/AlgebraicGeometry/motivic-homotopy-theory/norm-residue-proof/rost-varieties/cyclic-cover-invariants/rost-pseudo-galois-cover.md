@@ -6,8 +6,6 @@ For odd ell and characteristic-zero k with a chosen primitive ell-th root, a pse
 
 Use the actual finite cover, extending Galois action and the character line of its étale torsor. This numeric-cover construction is distinct from the motivic Hopf eta class.
 
-## Depends on
-
 ## Sources
 
-- Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [source edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), Definition8.19, Examples8.20 and the associated line used before Definition8.22.
+- Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [source edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), Definition 8.19, Examples 8.20 and the associated line used before Definition 8.22.

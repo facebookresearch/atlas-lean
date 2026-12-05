@@ -17,4 +17,4 @@ For each P define the smaller-polynomial unit action on the subgroup generated b
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Theorem3.24 proof; checked author Theorem2.24 after Lemma2.25, printed pp.75–76.
+- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics 2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Theorem 3.24 proof; checked author Theorem 2.24 after Lemma 2.25, printed pp. 75–76.

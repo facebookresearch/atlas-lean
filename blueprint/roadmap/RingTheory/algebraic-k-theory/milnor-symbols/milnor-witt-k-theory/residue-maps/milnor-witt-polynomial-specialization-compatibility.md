@@ -18,4 +18,4 @@ Induct on the degree of P. Euclidean degree reduction shows that residue-field s
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Theorem3.27/Lemma3.28; checked author Theorem2.27 and Lemma2.28, complete induction, printed pp.76–80; use the proof’s Pbar=Q R coefficient.
+- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics 2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Theorem 3.27/Lemma 3.28; checked author Theorem 2.27 and Lemma 2.28, complete induction, printed pp. 76–80; use the proof’s Pbar=Q R coefficient.

@@ -16,4 +16,4 @@ Bass exactness gives Sigma^n F^B as a retract of its n-fold torus evaluation. It
 
 ## Sources
 
-- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics269 (2015),399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Remark4.30, Proposition4.38, Lemma4.39 and their complete proofs.
+- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics 269 (2015), 399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Remark 4.30, Proposition 4.38, Lemma 4.39 and their complete proofs.

@@ -16,4 +16,4 @@ The quotient $L′L^{-1}$ is represented by a Cartier divisor supported on Z; se
 
 ## Sources
 
-- Levine–Morel, Algebraic Cobordism, Springer Monographs in Mathematics (2007) — [source edition](https://doi.org/10.1007/3-540-36824-8), Lemma3.2.5, complete Picard-kernel/FGL proof, author printed pp.49–50.
+- Levine–Morel, [*Algebraic Cobordism*](https://doi.org/10.1007/3-540-36824-8), Springer Monographs in Mathematics (2007), Lemma 3.2.5, pp. 61–62, for the decorated-cycle difference supported on the boundary; Proposition 3.1.9 for the divisor class.

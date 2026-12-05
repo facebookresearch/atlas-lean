@@ -16,4 +16,4 @@ Nisnevich excision and affine-line invariance are preserved under filtered colim
 
 ## Sources
 
-- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology14 (2014),3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), PropositionsC.7(1) andC.12(1)–(2), with formulaC-11.
+- Hoyois, “A quadratic refinement of the Grothendieck–Lefschetz–Verdier trace formula,” Algebraic & Geometric Topology 14 (2014), 3603–3659 — [source edition](https://doi.org/10.2140/agt.2014.14.3603), PropositionsC.7(1) andC.12(1)–(2), with formulaC-11.

@@ -13,5 +13,5 @@ Use the finite-presentation linear categories and the actual excision/zero relat
 
 ## Sources
 
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), §15.2 P_exc and H_nc; zero and excision conditions.
-- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics269 (2015),399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), §3 noncommutative Nisnevich localization, before the corrected stability claim.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), § 15.2 P_exc and H_nc; zero and excision conditions.
+- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics 269 (2015), 399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), § 3 noncommutative Nisnevich localization, before the corrected stability claim.

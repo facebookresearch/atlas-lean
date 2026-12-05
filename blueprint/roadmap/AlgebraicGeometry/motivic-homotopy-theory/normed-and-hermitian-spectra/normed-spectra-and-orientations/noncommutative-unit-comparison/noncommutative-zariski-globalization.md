@@ -13,5 +13,5 @@ Both affine motivic and noncommutative assignments are Zariski sheaves in the so
 
 ## Sources
 
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), §15.2, paragraph immediately before Lemma15.10; extension to all schemes and relative right adjoint in Theorem15.22.
-- Robalo, Théorie homotopique motivique des espaces noncommutatifs, PhD thesis (2014) — [source edition](https://marco-robalo.perso.math.cnrs.fr/these.pdf), Proposition9.2.1, source Zariski descent construction.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), § 15.2, paragraph immediately before Lemma 15.10; extension to all schemes and relative right adjoint in Theorem 15.22.
+- Robalo, Théorie homotopique motivique des espaces noncommutatifs, PhD thesis (2014) — [source edition](https://marco-robalo.perso.math.cnrs.fr/these.pdf), Proposition 9.2.1, source Zariski descent construction.

@@ -1,6 +1,6 @@
-# Milnor and quillen k two
+# Milnor and Quillen K₂
 
-Definitions and results in milnor and quillen k two.
+
 
 ## Further constructions and results
 

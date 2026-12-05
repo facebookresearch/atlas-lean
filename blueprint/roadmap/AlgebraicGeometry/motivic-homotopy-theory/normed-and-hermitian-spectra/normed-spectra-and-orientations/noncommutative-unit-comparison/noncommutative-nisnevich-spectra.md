@@ -17,4 +17,4 @@ The spectral local conditions are closed under shifts and finite limits, giving 
 ## Sources
 
 - Robalo, Erratum to the 2014 thesis and the 2015 Advances article — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/robalo15a.pdf), Corollary0.2 and its actual spectral localization setup.
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), Lemma15.11(1), spectral excision/weak-excision presentation.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), Lemma 15.11(1), spectral excision/weak-excision presentation.

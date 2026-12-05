@@ -14,5 +14,5 @@ Use the actual small compact stable category and the independently constructed S
 
 ## Sources
 
-- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics269 (2015),399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), §4.2 constructions4.13–4.14 and the canonical Kc→KS map.
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), §15.3 nonconnective K in the linear-category presentation.
+- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics 269 (2015), 399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), § 4.2 constructions4.13–4.14 and the canonical Kc→KS map.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), § 15.3 nonconnective K in the linear-category presentation.

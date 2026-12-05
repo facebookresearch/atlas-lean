@@ -12,5 +12,5 @@ Colimit preservation and the commuting unit give TU≃UT≃T by cofinal shift. C
 
 ## Sources
 
-- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics269 (2015),399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Lemma4.32, exact presentable-category statement.
-- Robalo, Théorie homotopique motivique des espaces noncommutatifs, PhD thesis (2014) — [source edition](https://marco-robalo.perso.math.cnrs.fr/these.pdf), Lemma7.2.17, complete unit/colimit proof, printed pp.182–184.
+- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics 269 (2015), 399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Lemma 4.32, exact presentable-category statement.
+- Robalo, Théorie homotopique motivique des espaces noncommutatifs, PhD thesis (2014) — [source edition](https://marco-robalo.perso.math.cnrs.fr/these.pdf), Lemma 7.2.17, complete unit/colimit proof, printed pp. 182–184.

@@ -12,4 +12,4 @@ Blow up X×P1 along F×0. Its regular fiber is X, its special components are X_F
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Lemma15, complete deformation-to-the-normal-cone proof.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Lemma 15, complete deformation-to-the-normal-cone proof.

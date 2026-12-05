@@ -18,4 +18,5 @@ Multiply the unramified class by a cut parameter pi0. Its residues away from tha
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Checked author Theorem1.46 proof of(A4) and Lemma1.47, full parameter-exchange argument, printed pp.56–59.
+- Morel, *A¹-Algebraic Topology over a Field* — [author edition](https://www.math.lmu.de/~morel/Prepublications/A1TopologyLNM.pdf), Theorem 1.46, proof of Axiom (A4), pp. 57–59, and Lemma 1.47, p. 59.
+  [Published book](https://doi.org/10.1007/978-3-642-29514-0): Lecture Notes in Mathematics 2052 (2012).

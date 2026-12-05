@@ -18,5 +18,5 @@ Construct the actual graded Serre auxiliary ring and verify all four Milnor–Wi
 
 ## Sources
 
-- Morel, “A¹-algebraic topology,” ICM 2006, Volume II, 1035–1059 — [source edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), Printed p.1047, exact cotangent target and normalized formula.
-- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter2 Theorem1.1.1, formula7 and Lemma1.1.3; original Morel3.15/3.16.
+- Morel, “A¹-algebraic topology,” ICM 2006, Volume II, 1035–1059 — [source edition](https://hoyois.app.uni-regensburg.de/WS23/motivic/morel-icm.pdf), Printed p. 1047, exact cotangent target and normalized formula.
+- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter 2 Theorem 1.1.1, formula7 and Lemma 1.1.3; original Morel3.15/3.16.

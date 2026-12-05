@@ -18,5 +18,5 @@ Reduce to a section over X. For an affine-space target, clear the finitely many 
 
 ## Sources
 
-- Conrad, Deligne’s notes on Nagata compactifications, Journal of the Ramanujan Mathematical Society22(3) (2007),205–257 — [source edition](https://math.stanford.edu/~conrad/papers/nagatafinal.pdf), Theorem2.4, Cases1–3 and GeneralCase, full original proof, author printed pp.13–19.
+- Conrad, Deligne’s notes on Nagata compactifications, Journal of the Ramanujan Mathematical Society22(3) (2007), 205–257 — [source edition](https://math.stanford.edu/~conrad/papers/nagatafinal.pdf), Theorem 2.4, Cases1–3 and GeneralCase, full original proof, author printed pp. 13–19.
 - Conrad, Erratum for Deligne’s notes on Nagata compactifications (25August2009) — [source edition](https://math.stanford.edu/~conrad/papers/nagataerratum.pdf), Correction1: replace the generator ideal by all products u_i^N u_i′^N and b_(i,i′,j); corrected chart formulas.

@@ -18,4 +18,4 @@ Both local regular rings are factorial. Factor each symbol entry into local unit
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Lemma3.31; checked author Lemma2.31, complete factorization/unit-lifting proof, printed pp.81–83.
+- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics 2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Lemma 3.31; checked author Lemma 2.31, complete factorization/unit-lifting proof, printed pp. 81–83.

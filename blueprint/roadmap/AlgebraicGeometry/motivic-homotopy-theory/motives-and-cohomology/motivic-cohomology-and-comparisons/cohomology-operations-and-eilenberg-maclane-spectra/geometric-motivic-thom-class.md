@@ -13,5 +13,5 @@ The complement of P_lines(E) in P_lines(E⊕O) is E. Open excision identifies Th
 
 ## Sources
 
-- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Paragraph before Proposition4.3, the actual construction of t_E; Lemma4.2 gives the sign; Corollary4.4 gives the generic-point normalization. The projectivization is by lines, as its complement is E.
-- Mazza–Voevodsky–Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2 (2006) — [source edition](https://www.claymath.org/library/monographs/cmim02c.pdf), Theorem15.12 and the relative top summand.
+- Voevodsky, “Reduced power operations in motivic cohomology,” Publications Mathématiques de l’IHÉS 98 (2003), 1–57 — [source edition](https://www.numdam.org/item/PMIHES_2003__98__1_0.pdf), Paragraph before Proposition 4.3, the actual construction of t_E; Lemma 4.2 gives the sign; Corollary4.4 gives the generic-point normalization. The projectivization is by lines, as its complement is E.
+- Mazza–Voevodsky–Weibel, Lecture Notes on Motivic Cohomology, Clay Mathematics Monographs 2 (2006) — [source edition](https://www.claymath.org/library/monographs/cmim02c.pdf), Theorem 15.12 and the relative top summand.

@@ -13,4 +13,4 @@ First quotient by dimension and section relations. Dimension makes every Chern p
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), §§2.2–2.3, including the relative Dim condition and Lazard FGL quotient; §4.3.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), §§ 2.2–2.3, including the relative Dim condition and Lazard FGL quotient; § 4.3.

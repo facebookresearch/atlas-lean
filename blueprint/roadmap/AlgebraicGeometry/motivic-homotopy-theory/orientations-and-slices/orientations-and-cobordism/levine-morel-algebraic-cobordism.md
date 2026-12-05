@@ -1,6 +1,6 @@
 # Levine–Morel algebraic cobordism
 
-For a characteristic-zero field $k$, define $\Omega_*$ as the decorated-cycle quotient of geometric type on separated finite-type $k$-schemes. It is the universal oriented Borel–Moore functor of geometric type. It has projective pushforward, smooth quasi-projective pullback, line-bundle Chern operators, external products and the Lazard coefficient map with the precise geometric-type axioms. For smooth quasi-projective pure-dimensional X, $Ω^n(X)=Ω_{dim X−n}(X)$.
+For a characteristic-zero field $k$, define $\Omega_*$ as the decorated-cycle quotient of geometric type on separated finite-type $k$-schemes. It is the universal oriented Borel–Moore functor of geometric type. It has projective pushforward, smooth quasi-projective pullback, line-bundle Chern operators, external products and the Lazard coefficient map with the precise geometric-type axioms. For smooth quasi-projective pure-dimensional X, $\Omega^n(X)=\Omega_{\dim X-n}(X)$.
 
 ## Construction
 
@@ -16,6 +16,5 @@ The free decorated-cycle construction and its closed Dim/Sect/FGL relation syste
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), §§2.2–2.3 and §§4.2–4.3/Theorem6; all quasi-projective conventions retained.
-
-- Levine–Morel, Algebraic Cobordism, Springer Monographs in Mathematics (2007), <https://doi.org/10.1007/3-540-36824-8>: Definition2.4.10, Remark2.4.11 and Theorem2.4.13; the full author copy’s quotient and universal-property argument, printed pp.29–30.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” *Inventiones mathematicae* 176 (2009), 63–130 — [author copy](https://people.math.ethz.ch/~rahul/acrj.pdf), §§ 1.2–1.3, pp. 9–11 (cycles, relations and operations); §§ 2.3–2.4, Theorem 2.2, and the regrading on p. 15. [Published article](https://doi.org/10.1007/s00222-008-0160-8).
+- Levine–Morel, *Algebraic Cobordism*, Springer Monographs in Mathematics (2007) — [published book](https://doi.org/10.1007/3-540-36824-8), Theorem 2.4.13 (universality), as identified in Levine–Pandharipande, Theorem 2.2 and reference [22].

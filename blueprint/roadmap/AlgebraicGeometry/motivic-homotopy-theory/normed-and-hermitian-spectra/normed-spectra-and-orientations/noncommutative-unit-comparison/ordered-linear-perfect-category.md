@@ -12,5 +12,5 @@ The ordered category is the finite path category of the $A_{n+1}$ quiver. Its pe
 
 ## Sources
 
-- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics269 (2015),399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Remark4.44, finite ordered dg-category S-construction presentation.
-- Robalo, Erratum to the 2014 thesis and the 2015 Advances article — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/robalo15a.pdf), Proposition0.1 proof, the categories [n]_R with perfect closure.
+- Robalo, “K-theory and the bridge from motives to noncommutative motives,” Advances in Mathematics 269 (2015), 399–550 — [source edition](https://doi.org/10.1016/j.aim.2014.10.011), Remark 4.44, finite ordered dg-category S-construction presentation.
+- Robalo, Erratum to the 2014 thesis and the 2015 Advances article — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/robalo15a.pdf), Proposition 0.1 proof, the categories [n]_R with perfect closure.

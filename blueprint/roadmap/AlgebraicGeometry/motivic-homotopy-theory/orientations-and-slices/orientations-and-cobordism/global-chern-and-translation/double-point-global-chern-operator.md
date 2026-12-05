@@ -12,4 +12,4 @@ Bertini gives a nonempty good-section open. A generic pencil between two choices
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), §6 Lemma12 and its full pencil proof.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), § 6 Lemma 12 and its full pencil proof.

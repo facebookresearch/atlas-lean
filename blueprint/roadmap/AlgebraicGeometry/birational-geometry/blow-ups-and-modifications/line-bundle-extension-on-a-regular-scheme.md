@@ -1,13 +1,12 @@
 # Line bundles extend across a regular boundary
 
-For a smooth integral quasi-projective variety X over characteristic-zero k and a dense open U⊂X, every line bundle on U extends to a line bundle on X.
+Let $X$ be a smooth integral quasi-projective variety over a characteristic-zero field and let $U\subset X$ be a dense open subscheme. Every line bundle on $U$ extends to a line bundle on $X$.
 
 ## Proof sketch
 
-A meromorphic section expresses the line bundle as the Cartier divisor of a rational section on U. Close its finite codimension-one divisor components in X. Regular local rings are factorial, so this Weil divisor is Cartier; its associated line bundle restricts to the given bundle. No extension of a chosen trivialization is asserted.
-
-## Depends on
+The regular local rings on $X$ and $U$ are UFDs, so on each scheme the map from the Picard group to the Weil divisor class group is an isomorphism. Represent the line bundle on $U$ by a finite Weil divisor, and take the closure in $X$ of each of its prime divisors with the same coefficient. Each closure still has codimension one, since its generic point lies in the open $U$. This gives a Weil divisor on $X$ restricting to the chosen divisor on $U$. The invertible sheaf of that divisor restricts to the given line bundle.
 
 ## Sources
 
-- Levine–Morel, Algebraic Cobordism, Springer Monographs in Mathematics (2007) — [source edition](https://doi.org/10.1007/3-540-36824-8), Theorem3.2.7 StepI, Picard restriction surjectivity on the smooth resolved source, author printed p.52; the Cartier-closure argument is explicit here.
+- The Stacks Project, [More Algebra, pinned regular local UFD lemma](https://github.com/stacks/stacks-project/blob/a04446e57ec1fbc252a871afcec7752fb2807b14/more-algebra.tex#L36800-L36803), Tag 0AG0.
+- The Stacks Project, [Divisors, pinned Picard-to-class-group isomorphism](https://github.com/stacks/stacks-project/blob/a04446e57ec1fbc252a871afcec7752fb2807b14/divisors.tex#L6907-L6931), Tag 0BE9; [Weil divisor class of a rational section](https://github.com/stacks/stacks-project/blob/a04446e57ec1fbc252a871afcec7752fb2807b14/divisors.tex#L6807-L6825).

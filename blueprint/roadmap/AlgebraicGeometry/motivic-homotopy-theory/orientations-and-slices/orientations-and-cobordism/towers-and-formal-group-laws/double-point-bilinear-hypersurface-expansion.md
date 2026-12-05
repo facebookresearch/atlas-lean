@@ -17,4 +17,4 @@ Apply the extended degeneration relation to $H_{n,m}∼P^{n−1}×P^m+P^n×P^{m�
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Proposition29 and its complete induction.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), Proposition 29 and its complete induction.

@@ -17,4 +17,4 @@ In the left-T normal form of the residue ring, multiplication by the constant de
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Proposition3.17; checked author Proposition2.17(2–3), printed p.70.
+- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics 2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Proposition 3.17; checked author Proposition 2.17(2–3), printed p. 70.

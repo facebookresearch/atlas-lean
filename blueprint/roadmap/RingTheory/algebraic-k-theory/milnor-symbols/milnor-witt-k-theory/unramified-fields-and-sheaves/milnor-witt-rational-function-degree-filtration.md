@@ -16,4 +16,4 @@ Factor rational functions into polynomial units and inverses and expand the twis
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Theorem3.24 proof; checked author Theorem2.24, printed pp.72–74.
+- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics 2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Theorem 3.24 proof; checked author Theorem 2.24, printed pp. 72–74.

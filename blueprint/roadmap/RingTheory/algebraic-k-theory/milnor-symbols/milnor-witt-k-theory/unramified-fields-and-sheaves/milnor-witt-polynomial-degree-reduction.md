@@ -16,4 +16,4 @@ For two degree-d entries write f_2=−a f_1+g with deg g<d and expand the Steinb
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Lemma3.25; checked author Lemma2.25(1–2), complete proof, printed pp.74–75.
+- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics 2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Lemma 3.25; checked author Lemma 2.25(1–2), complete proof, printed pp. 74–75.

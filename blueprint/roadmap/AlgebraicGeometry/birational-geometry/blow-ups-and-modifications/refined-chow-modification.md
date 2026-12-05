@@ -17,6 +17,6 @@ Embed U as a dense open in its projective schematic closure. Extend U→X to a c
 
 ## Sources
 
-- Conrad, Deligne’s notes on Nagata compactifications, Journal of the Ramanujan Mathematical Society22(3) (2007),205–257 — [source edition](https://math.stanford.edu/~conrad/papers/nagatafinal.pdf), Corollary2.6 and Lemma2.7, full graph/universal-property proof, author printed pp.19–21.
-- Conrad, Erratum for Deligne’s notes on Nagata compactifications (25August2009) — [source edition](https://math.stanford.edu/~conrad/papers/nagataerratum.pdf), Correction1 in the Theorem2.4 input.
-- Grothendieck–Dieudonné, Éléments de géométrie algébrique II, Publications Mathématiques de l’IHÉS8 (1961),5–222 — [source edition](https://www.numdam.org/item/PMIHES_1961__8__5_0.pdf), Theorem5.6.1/Corollary5.6.2, original printed pp.106–109, ordinary Chow lemma; the chosen-open refinement is Conrad2.6.
+- Conrad, Deligne’s notes on Nagata compactifications, Journal of the Ramanujan Mathematical Society22(3) (2007), 205–257 — [source edition](https://math.stanford.edu/~conrad/papers/nagatafinal.pdf), Corollary2.6 and Lemma 2.7, full graph/universal-property proof, author printed pp. 19–21.
+- Conrad, Erratum for Deligne’s notes on Nagata compactifications (25August2009) — [source edition](https://math.stanford.edu/~conrad/papers/nagataerratum.pdf), Correction1 in the Theorem 2.4 input.
+- Grothendieck–Dieudonné, Éléments de géométrie algébrique II, Publications Mathématiques de l’IHÉS 8 (1961), 5–222 — [source edition](https://www.numdam.org/item/PMIHES_1961__8__5_0.pdf), Theorem 5.6.1/Corollary5.6.2, original printed pp. 106–109, ordinary Chow lemma; the chosen-open refinement is Conrad2.6.

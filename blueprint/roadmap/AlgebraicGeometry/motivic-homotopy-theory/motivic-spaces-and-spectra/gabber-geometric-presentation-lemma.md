@@ -12,5 +12,6 @@ Reduce the marked points to closed specializations and enlarge Z to a principal 
 
 ## Sources
 
-- Colliot-Thélène–Hoobler–Kahn, The Bloch-Ogus–Gabber theorem, Fields Institute Communications16 (1997),31–94 — [source edition](https://webusers.imj-prg.fr/~bruno.kahn/preprints/bo.pdf), Theorem3.1.1, Corollary3.1.2, Theorem3.2.2, Lemmas3.3.1/3.4.1–3/3.5.1/3.6.1; full proof, author printed pp.12–19.
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Checked author Lemma15, printed p.10; infinite-field version used, not its unpublished finite-field extension.
+- Colliot-Thélène–Hoobler–Kahn, The Bloch-Ogus–Gabber theorem, Fields Institute Communications 16 (1997), 31–94 — [source edition](https://webusers.imj-prg.fr/~bruno.kahn/preprints/bo.pdf), Theorems 3.1.1 and 3.2.2, Corollary 3.1.2 and Lemmas 3.3.1, 3.4.1–3, 3.5.1 and 3.6.1.
+- Morel, *A¹-Algebraic Topology over a Field* — [author edition](https://www.math.lmu.de/~morel/Prepublications/A1TopologyLNM.pdf), Lemma 15, p. 11.
+  [Published book](https://doi.org/10.1007/978-3-642-29514-0): Lecture Notes in Mathematics 2052 (2012).

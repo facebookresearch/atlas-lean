@@ -14,4 +14,4 @@ Use idempotent matrices to give an actual filtered diagram of finite-projective 
 ## Sources
 
 - Weibel, The K-book, Graduate Studies in Mathematics145 (2013) — [source edition](https://bookstore.ams.org/gsm-145/), IV6.4, full idempotent-matrix filtered-colimit proof; IV12.1 actual Bass KH construction.
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), Remark16.11, explicit continuity of K and Omega_infinity KH on all qcqs affine limits.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), Remark 16.11, explicit continuity of K and Omega_infinity KH on all qcqs affine limits.

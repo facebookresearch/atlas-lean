@@ -15,4 +15,4 @@
 - [Formal unramifiedness from the special fibre](of-residue-field-base-change-of-finite.md)
 - [Galois descent for algebras over rings](bijective-tensor-product-lift-of-forall.md)
 
-- [Zariski main theorem](zariski-main-theorem/README.md)
+- [Zariski’s main theorem](zariski-main-theorem/README.md)

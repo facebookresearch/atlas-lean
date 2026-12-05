@@ -17,4 +17,5 @@ Compare the two residue ring realizations. The map on the auxiliary parameter is
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Lemma3.19; checked author Lemma2.19 and its auxiliary-ring square, printed p.70; author Lemma1.38 for the trivial restriction case.
+- Morel, *A¹-Algebraic Topology over a Field* — [author edition](https://www.math.lmu.de/~morel/Prepublications/A1TopologyLNM.pdf#page=70), Lemma 2.19, pp. 70–71: the compatible comparison of the two auxiliary rings and the ramification factor.
+- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics 2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Lemma 3.19; checked author Lemma 2.19 and its auxiliary-ring square, printed p. 70; author Lemma 1.38 for the trivial restriction case.

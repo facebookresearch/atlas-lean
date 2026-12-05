@@ -13,4 +13,4 @@ Projective/smooth/Chern/product identities make evaluation commute with the free
 
 ## Sources
 
-- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae176 (2009),63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), §§2.2–2.3 and Theorem6; explicit generator evaluation of the source universal geometric-type functor.
+- Levine–Pandharipande, “Algebraic cobordism revisited,” Inventiones mathematicae 176 (2009), 63–130 — [source edition](https://doi.org/10.1007/s00222-008-0160-8), §§ 2.2–2.3 and Theorem 6; explicit generator evaluation of the source universal geometric-type functor.

@@ -18,6 +18,6 @@ The field groups, residue kernels and specialization maps satisfy all four unram
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Proposition2.8/Lemma2.12, §§2.3/3.2; checked full author transfer-free extension route Proposition1.8/Lemma1.12/Theorem1.46/Theorems2.24/2.27/2.30.
-- Colliot-Thélène–Hoobler–Kahn, The Bloch-Ogus–Gabber theorem, Fields Institute Communications16 (1997),31–94 — [source edition](https://webusers.imj-prg.fr/~bruno.kahn/preprints/bo.pdf), Theorem3.1.1 and complete §§3.2–3.6 geometric presentation proof.
-- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter2 Introduction, printed p.1: Sm_k is smooth separated finite type; §1.1 pp.4–5 gives the objectwise residue kernel and the Nisnevich sheaf.
+- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics 2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Proposition 2.8/Lemma 2.12, §§ 2.3/3.2; checked full author transfer-free extension route Proposition 1.8/Lemma 1.12/Theorem 1.46/Theorems 2.24/2.27/2.30.
+- Colliot-Thélène–Hoobler–Kahn, The Bloch-Ogus–Gabber theorem, Fields Institute Communications16 (1997), 31–94 — [source edition](https://webusers.imj-prg.fr/~bruno.kahn/preprints/bo.pdf), Theorem 3.1.1 and complete §§ 3.2–3.6 geometric presentation proof.
+- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter 2 Introduction, printed p. 1: Sm_k is smooth separated finite type; § 1.1 pp. 4–5 gives the objectwise residue kernel and the Nisnevich sheaf.

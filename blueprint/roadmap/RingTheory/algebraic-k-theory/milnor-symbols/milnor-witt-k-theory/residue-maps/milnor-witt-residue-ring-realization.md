@@ -17,5 +17,6 @@ MW2 has the usual unit-product constant term; its T coefficient is the quadratic
 
 ## Sources
 
-- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter2 Theorem1.1.1 and the cited original Morel3.15/3.16 Serre construction.
-- Déglise, Notes on Milnor–Witt K-theory, arXiv:2305.18609v3 — [source edition](https://arxiv.org/abs/2305.18609v3), Theorem2.5.2 proof route; all four relations and the negative-valuation case verified explicitly here.
+- Morel, *A¹-Algebraic Topology over a Field* — [author edition](https://www.math.lmu.de/~morel/Prepublications/A1TopologyLNM.pdf#page=69), Lemma 2.16, pp. 69–70: the Serre auxiliary ring and the checks of the defining relations, including negative valuations.
+- Bachmann–Calmès–Déglise–Fasel–Østvær, Milnor–Witt Motives, Memoirs of the AMS (2025) — [source edition](https://doi.org/10.1090/memo/1572), Chapter 2 Theorem 1.1.1 and the cited original Morel3.15/3.16 Serre construction.
+- Déglise, Notes on Milnor–Witt K-theory, arXiv:2305.18609v3 — [source edition](https://arxiv.org/abs/2305.18609v3), Theorem 2.5.2 proof route; all four relations and the negative-valuation case verified explicitly here.

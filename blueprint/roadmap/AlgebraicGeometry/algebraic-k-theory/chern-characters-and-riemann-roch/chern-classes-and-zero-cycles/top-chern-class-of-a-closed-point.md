@@ -8,8 +8,10 @@ Apply Riemann–Roch without denominators to the regular closed immersion Spec k
 
 ## Depends on
 
+- [Algebraic Chern classes on perfect K0](algebraic-chern-classes-perfect-k-zero.md)
+- [The ordinary Chow groups](../../../intersection-theory/chow-groups/ordinary-chow-group.md)
 - [Nonconnective K-theory of perfect complexes on a scheme](../../perfect-complexes-and-descent/perfect-complex-k-theory.md)
 
 ## Sources
 
-- Fulton, Intersection Theory, second edition, Ergebnisse der Mathematik, third series 2 (1998) — [source edition](https://doi.org/10.1007/978-1-4612-1700-8), Theorem15.3, Lemma15.3 and Example15.3.1; the closed-point source is smooth in char0.
+- Fulton, Intersection Theory, second edition, Ergebnisse der Mathematik, third series 2 (1998) — [source edition](https://doi.org/10.1007/978-1-4612-1700-8), Theorem 15.3, Lemma 15.3 and Example 15.3.1; the closed-point source is smooth in char0.

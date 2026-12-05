@@ -17,4 +17,4 @@ The constant-field inclusion has the retraction alpha↦partial_T([T]alpha). The
 
 ## Sources
 
-- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Theorem3.24; checked author Theorem2.24, entire degree-filtration proof, printed pp.72–76.
+- Morel, A¹-Algebraic Topology over a Field, Lecture Notes in Mathematics 2052 (2012) — [source edition](https://doi.org/10.1007/978-3-642-29514-0), Published Theorem 3.24; checked author Theorem 2.24, entire degree-filtration proof, printed pp. 72–76.
