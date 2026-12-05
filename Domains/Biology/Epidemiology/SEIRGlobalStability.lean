@@ -127,7 +127,7 @@ asymptotic stability on the nonnegative orthant.
 @[expose] public section
 
 open Real Filter Set
-open scoped Topology
+open scoped NNReal Topology
 
 namespace MathlibExt.Biology.Epidemiology.SEIRVital
 
@@ -582,24 +582,18 @@ private theorem le_of_hasDerivAt_nonpos_Icc {f f' : ℝ → ℝ} {t : ℝ} (ht :
     (fun x hx => (hf x (interior_subset hx)).hasDerivWithinAt)
     (fun x hx => hf' x (interior_subset hx)) ⟨le_rfl, ht⟩ ⟨ht, le_rfl⟩ ht
 
-/-- A derivative bounded by `L` on `[0, ∞)` makes the function `L`-Lipschitz there. -/
-private theorem abs_sub_le_of_hasDerivAt {u u' : ℝ → ℝ} {L : ℝ}
-    (hd : ∀ t, 0 ≤ t → HasDerivAt u (u' t) t) (hb : ∀ t, 0 ≤ t → |u' t| ≤ L) :
-    ∀ s t, 0 ≤ s → 0 ≤ t → |u t - u s| ≤ L * |t - s| := by
-  intro s t hs ht
-  have := (convex_Ici (0 : ℝ)).norm_image_sub_le_of_norm_hasDerivWithin_le (f := u) (f' := u')
-    (fun x hx => (hd x hx).hasDerivWithinAt)
-    (fun x hx => by simpa [Real.norm_eq_abs] using hb x hx) (mem_Ici.2 hs) (mem_Ici.2 ht)
-  simpa [Real.norm_eq_abs] using this
-
 /-- **One-sided Barbalat lemma.** If `F` converges, `F' = g ≥ h` on `[0, ∞)` and `h` is
 Lipschitz there, then `h < ε` eventually, for every `ε > 0`. (If `h(t) ≥ ε` at a late time,
 then `h ≥ ε / 2` on `[t, t + δ]`, so `F` rises by at least `ε δ / 2` there, against the Cauchy
 property of `F`.) -/
-private theorem eventually_lt_of_tendsto_of_hasDerivAt {F g h : ℝ → ℝ} {c L : ℝ}
-    (hF : Tendsto F atTop (𝓝 c)) (hd : ∀ t, 0 ≤ t → HasDerivAt F (g t) t) (hL : 0 ≤ L)
-    (hh : ∀ s t, 0 ≤ s → 0 ≤ t → |h t - h s| ≤ L * |t - s|) (hgh : ∀ t, 0 ≤ t → h t ≤ g t)
+private theorem eventually_lt_of_tendsto_of_hasDerivAt {F g h : ℝ → ℝ} {c : ℝ} {K : ℝ≥0}
+    (hF : Tendsto F atTop (𝓝 c)) (hd : ∀ t, 0 ≤ t → HasDerivAt F (g t) t)
+    (hK : LipschitzOnWith K h (Ici 0)) (hgh : ∀ t, 0 ≤ t → h t ≤ g t)
     {ε : ℝ} (hε : 0 < ε) : ∀ᶠ t in atTop, h t < ε := by
+  have hh : ∀ s t, 0 ≤ s → 0 ≤ t → |h t - h s| ≤ (K : ℝ) * |t - s| := fun s t hs ht => by
+    simpa only [Real.dist_eq] using hK.dist_le_mul t (mem_Ici.2 ht) s (mem_Ici.2 hs)
+  have hL : 0 ≤ (K : ℝ) := K.2
+  generalize (K : ℝ) = L at hh hL
   set δ := ε / (2 * (L + 1)) with hδ
   have hδpos : 0 < δ := by positivity
   have hLδ : L * δ ≤ ε / 2 := by
@@ -686,10 +680,12 @@ private theorem exists_lipschitz_of_box {S E I : ℝ → ℝ} {m M : ℝ}
     (hb : ∀ t, 0 ≤ t → (m ≤ S t ∧ S t ≤ M) ∧ (m ≤ E t ∧ E t ≤ M) ∧ (m ≤ I t ∧ I t ≤ M))
     {φ : ℝ × ℝ × ℝ → ℝ} (hφ : Continuous φ) {u : ℝ → ℝ}
     (hd : ∀ t, 0 ≤ t → HasDerivAt u (φ (S t, E t, I t)) t) :
-    ∃ L, 0 ≤ L ∧ ∀ s t, 0 ≤ s → 0 ≤ t → |u t - u s| ≤ L * |t - s| := by
+    ∃ K, LipschitzOnWith K u (Ici 0) := by
   obtain ⟨C, hC⟩ := exists_bound_of_box hb hφ
-  exact ⟨max C 0, le_max_right _ _,
-    abs_sub_le_of_hasDerivAt hd fun t ht => (hC t ht).trans (le_max_left _ _)⟩
+  exact ⟨Real.toNNReal C, (convex_Ici 0).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
+    (fun t ht => (hd t ht).hasDerivWithinAt) fun t ht => by
+      rw [← NNReal.coe_le_coe, coe_nnNorm, Real.norm_eq_abs]
+      exact (hC t ht).trans (Real.le_coe_toNNReal C)⟩
 
 section Invariance
 
@@ -838,9 +834,9 @@ theorem tendsto_endemic :
         |>.congr_deriv ?_
       dsimp only
       ring
-    obtain ⟨L, hL, hLip⟩ := exists_lipschitz_of_box hb hφ hd
+    obtain ⟨K, hLip⟩ := exists_lipschitz_of_box hb hφ hd
     have hev : ∀ ε > 0, ∀ᶠ t in atTop, μ * (S t - a) ^ 2 / M < ε := fun ε hε =>
-      eventually_lt_of_tendsto_of_hasDerivAt hW.neg (fun t ht => (hWd t ht).neg) hL hLip
+      eventually_lt_of_tendsto_of_hasDerivAt hW.neg (fun t ht => (hWd t ht).neg) hLip
         (fun t ht => by
           have hp := hpos t ht
           have h1 := lyapunovDeriv_le hσ hγ hμ hN hR hp.1 hp.2.1 hp.2.2
@@ -876,11 +872,9 @@ theorem tendsto_endemic :
         ((h.hasDerivAt_susceptible t ht).const_mul μ)).congr_deriv ?_
       dsimp only
       ring
-    obtain ⟨L, -, hLip⟩ := exists_lipschitz_of_box hb hφ hd
+    obtain ⟨K, hLip⟩ := exists_lipschitz_of_box hb hφ hd
     have hp0 := MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hSa
-      h.hasDerivAt_susceptible <|
-        LipschitzOnWith.of_dist_le' fun x hx y hy => by
-          simpa only [Real.dist_eq] using hLip y x hy hx
+      h.hasDerivAt_susceptible hLip
     have hlim := (((tendsto_const_nhds (x := μ * N)).sub (hSa.const_mul μ)).sub hp0).mul_const N
       |>.div (hSa.const_mul β) (by positivity)
     have heq : (μ * N - μ * a - 0) * N / (β * a) = i := by
@@ -903,11 +897,9 @@ theorem tendsto_endemic :
         ((fun p : ℝ × ℝ × ℝ => σ * (β * p.1 * p.2.2 / N - (μ + σ) * p.2.1) -
           (μ + γ) * (σ * p.2.1 - (μ + γ) * p.2.2)) (S t, E t, I t)) t := fun t ht =>
       ((h.hasDerivAt_exposed t ht).const_mul σ).sub ((h.hasDerivAt_infected t ht).const_mul _)
-    obtain ⟨L, -, hLip⟩ := exists_lipschitz_of_box hb hφ hd
+    obtain ⟨K, hLip⟩ := exists_lipschitz_of_box hb hφ hd
     have hq0 := MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hIi
-      h.hasDerivAt_infected <|
-        LipschitzOnWith.of_dist_le' fun x hx y hy => by
-          simpa only [Real.dist_eq] using hLip y x hy hx
+      h.hasDerivAt_infected hLip
     have hlim := (hq0.add (hIi.const_mul (μ + γ))).div_const σ
     have heq : (0 + (μ + γ) * i) / σ = e := by
       rw [zero_add, ← endemic_eq_infected (by positivity)]
@@ -1332,9 +1324,9 @@ theorem tendsto_diseaseFree :
         |>.congr_deriv ?_
       dsimp only
       ring
-    obtain ⟨L, hL, hLip⟩ := exists_lipschitz_of_box hb hφ hd
+    obtain ⟨K, hLip⟩ := exists_lipschitz_of_box hb hφ hd
     have hev : ∀ ε > 0, ∀ᶠ t in atTop, μ * (S t - N) ^ 2 / M < ε := fun ε hε =>
-      eventually_lt_of_tendsto_of_hasDerivAt hW.neg (fun t ht => (hWd t ht).neg) hL hLip
+      eventually_lt_of_tendsto_of_hasDerivAt hW.neg (fun t ht => (hWd t ht).neg) hLip
         (fun t ht => by
           have hp := hpos t ht
           have h1 := dfeLyapunovDeriv_le (N := N) (S := S t) hσ hγ hμ hR hp.2.2.le
@@ -1370,11 +1362,9 @@ theorem tendsto_diseaseFree :
         ((h.hasDerivAt_susceptible t ht).const_mul μ)).congr_deriv ?_
       dsimp only
       ring
-    obtain ⟨L, -, hLip⟩ := exists_lipschitz_of_box hb hφ hd
+    obtain ⟨K, hLip⟩ := exists_lipschitz_of_box hb hφ hd
     have hp0 := MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hSN
-      h.hasDerivAt_susceptible <|
-        LipschitzOnWith.of_dist_le' fun x hx y hy => by
-          simpa only [Real.dist_eq] using hLip y x hy hx
+      h.hasDerivAt_susceptible hLip
     have hlim := ((tendsto_const_nhds (x := μ * N)).sub (hSN.const_mul μ)).sub hp0
     rw [show μ * N - μ * N - 0 = (0 : ℝ) by ring] at hlim
     exact hlim.congr fun t => by ring
@@ -1417,10 +1407,8 @@ theorem tendsto_diseaseFree :
         σ |>.add (((dE.const_mul σ).sub (dI.const_mul (μ + γ))).const_mul (μ + σ))).congr_deriv ?_
       dsimp only
       ring
-    obtain ⟨L, -, hLip⟩ := exists_lipschitz_of_box hb hφ hd2
-    have hl0 := MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hL hd <|
-      LipschitzOnWith.of_dist_le' fun x hx y hy => by
-        simpa only [Real.dist_eq] using hLip y x hy hx
+    obtain ⟨K, hLip⟩ := exists_lipschitz_of_box hb hφ hd2
+    have hl0 := MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hL hd hLip
     have hlim := ((hq.const_mul σ).sub hl0).div_const ((μ + σ) * (μ + γ))
     rw [show (σ * 0 - 0) / ((μ + σ) * (μ + γ)) = (0 : ℝ) by ring] at hlim
     refine hlim.congr fun t => ?_
@@ -1436,11 +1424,9 @@ theorem tendsto_diseaseFree :
         ((fun p : ℝ × ℝ × ℝ => σ * (β * p.1 * p.2.2 / N - (μ + σ) * p.2.1) -
           (μ + γ) * (σ * p.2.1 - (μ + γ) * p.2.2)) (S t, E t, I t)) t := fun t ht =>
       ((h.hasDerivAt_exposed t ht).const_mul σ).sub ((h.hasDerivAt_infected t ht).const_mul _)
-    obtain ⟨L, -, hLip⟩ := exists_lipschitz_of_box hb hφ hd
+    obtain ⟨K, hLip⟩ := exists_lipschitz_of_box hb hφ hd
     have hq0 := MetaMathlibExt.tendsto_zero_of_hasDerivAt_of_lipschitzOnWith hI0'
-      h.hasDerivAt_infected <|
-        LipschitzOnWith.of_dist_le' fun x hx y hy => by
-          simpa only [Real.dist_eq] using hLip y x hy hx
+      h.hasDerivAt_infected hLip
     have hlim := (hq0.add (hI0'.const_mul (μ + γ))).div_const σ
     rw [show (0 + (μ + γ) * 0) / σ = (0 : ℝ) by ring] at hlim
     refine hlim.congr fun t => ?_
