@@ -2,13 +2,14 @@
 
 No algorithm decides, given a realtime alternating one-counter automaton over a one-letter input alphabet, whether it accepts some input.
 
-**Theorem.** The emptiness problem for unary [realtime alternating one-counter automata](realtime-alternating-one-counter-automata.md) is undecidable: there is no algorithm that, given an A1CA $A$ with input alphabet $\{u\}$, decides whether $A$ accepts some word $u^m$, $m\ge 0$.
+**Theorem.** The emptiness problem for unary [realtime alternating one-counter automata](realtime-alternating-one-counter-automata.md) is undecidable: there is no algorithm that, given an A1CA $A$ with input alphabet $\{u\}$, decides whether $A$ [accepts](a1ca-accepts.md) some word $u^m$, $m\ge 0$.
 
 For comparison, the source recalls that for one-way pushdown automata emptiness is decidable while universality is undecidable, so emptiness is undecidable for pushdown automata with only universal branching; the theorem shows that alternation with a single counter already gives undecidability over a one-letter alphabet.
 
 ## Depends on
 
 - [Realtime alternating one-counter automata](realtime-alternating-one-counter-automata.md)
+- [Acceptance by a realtime A1CA](a1ca-accepts.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

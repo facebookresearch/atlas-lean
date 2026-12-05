@@ -20,3 +20,7 @@ Valuation of firms and their securities: dividend discount and Gordon growth mod
 - [Real options](real-options/README.md)
 - [Retained earnings and the value of growth](retained-earnings-and-the-value-of-growth/README.md)
 - [Bibliography: corporate finance, banking and financial contracts, 2001–2026](bibliography-2001-2026-corporate.md)
+- [Founder's choice between family and professional management](founder-succession-outcome.md)
+- [Feasible family outcomes](founder-succession-outcome-none-iff.md)
+- [Feasible professional outcomes](founder-succession-outcome-some-iff.md)
+- [Optimal date-2 monitoring](is-max-on-monitoring.md)

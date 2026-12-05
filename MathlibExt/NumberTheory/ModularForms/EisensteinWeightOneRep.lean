@@ -81,7 +81,9 @@ nonzero vector is an eigenvector of every `ρ(σ)`.
 The proof chooses `ρ = diagRep χ₁ χ₂`, the sum of the characters of `Gal(ℚ̄/ℚ)` given by the
 Dirichlet characters `χ₁`, `χ₂` of `EisensteinEigenvaluesWeightOne` through the action on the
 `N`-th roots of unity (`DirichletGalois.dirichletCharacter_comp_kappa`); the conclusion records only
-the properties of `ρ` above, not this identification.
+the properties of `ρ` above, not this identification. For an Eisenstein series, Deligne–Serre §8.1
+(p. 525) takes `ρ = χ₁ ⊕ χ₂`, for characters `χ₁`, `χ₂` of `(ℤ/Nℤ)*` with `χ₁χ₂ = ε` and
+`a_p = χ₁(p) + χ₂(p)` for `p ∤ N`.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, §8.1, p. 525, and Remarque 4.4, p. 514. -/

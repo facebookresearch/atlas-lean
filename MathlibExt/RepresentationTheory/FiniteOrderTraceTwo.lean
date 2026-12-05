@@ -18,8 +18,9 @@ public import Mathlib.Analysis.Complex.Polynomial.Basic
 Two roots of unity with sum `2` in a field of characteristic zero are both `1`
 (`MetaMathlibExt.eq_one_and_eq_one_of_pow_eq_one_of_add_eq_two`, through an embedding into `ℂ` of
 the field they generate). Hence a `2 × 2` matrix of finite order with trace `2` over such a field is
-the identity (`Matrix.eq_one_of_pow_eq_one_of_trace_eq_two`): Deligne–Serre §8.6, for the
-unramifiedness at `ℓ`.
+the identity (`Matrix.eq_one_of_pow_eq_one_of_trace_eq_two`). This gives another way to finish the
+argument of Deligne–Serre §8.6 that the lift is unramified at `ℓ ∤ N`, where the paper uses
+Lemme 3.2.
 -/
 
 @[expose] public section
@@ -85,12 +86,17 @@ a field of characteristic zero and `M` a `2 × 2` matrix over `F` with `M ^ n = 
 `2`, hence both `1` (as for complex roots of unity), so `(M - 1)² = 0` by the Cayley–Hamilton
 theorem, and `1 = M ^ n = 1 + n (M - 1)` forces `M = 1`.
 
-In Deligne–Serre's §8.6 this shows that the representation is unramified at `ℓ`: an element of
-inertia at `ℓ` has finite image and character value `2`, the value of the trivial action.
+This gives another way to finish the inertia argument of Deligne–Serre's §8.6. There, the lifts
+`ρ` and `ρ'` from two primes `ℓ ≠ ℓ'` have the same Frobenius polynomials at the primes
+`p ∤ Nℓℓ'`, Lemme 3.2 makes them isomorphic, and so `ρ` is unramified outside `N`. Instead, once the
+two lifts have the same characteristic polynomials everywhere (by the Chebotarev density theorem),
+an element of inertia at a prime `ℓ ∤ N` acts trivially under `ρ'`, so its image under `ρ` has
+trace `2` and finite order, and this lemma shows that it is `1`.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.6, p. 526 ("Il en résulte que ρ est non ramifiée en dehors de N"); worked
-out here. -/
+7 (1974), 507–530, §8.6, p. 526, for the context ("D'après le lemme 3.2, ceci entraîne que ρ et ρ'
+sont isomorphes"; "Il en résulte que ρ est non ramifiée en dehors de N"); the matrix argument is
+not from the paper. -/
 theorem eq_one_of_pow_eq_one_of_trace_eq_two {F : Type*} [Field F] [CharZero F]
     {M : Matrix (Fin 2) (Fin 2) F} {n : ℕ} (hn : 0 < n) (hM : M ^ n = 1)
     (htr : M.trace = 2) : M = 1 := by

@@ -77,6 +77,18 @@ namespace Polynomial
 
 variable {R : Type*} [CommRing R] [IsDedekindDomain R]
 
+/-- **A polynomial congruent modulo infinitely many primes to reversed characteristic polynomials of
+matrices of finite order factors over roots of unity.** Let `R` be a Dedekind domain, `m > 0`, and
+`s` the roots of `X ^ m - 1` in `R`, counted with multiplicity, so that
+`X ^ m - 1 = ∏_{ζ ∈ s} (X - ζ)`. Let `P ∈ R[X]` and let `L` be an infinite set of primes with ring
+maps `r ℓ : R → 𝔽_ℓ`. Suppose that for every `ℓ ∈ L`, `P` reduces modulo `r ℓ` to `det (1 - M T)`
+for some `M ∈ M₂(𝔽_ℓ)` with `M ^ m = 1`. Then `P = (1 - α T)(1 - β T)` with `α, β ∈ s`.
+
+`Polynomial.exists_roots_of_unity_of_forall_charpolyRev_mem` is the case `m = A!`, with `M` an
+element of a subgroup of `GL₂(𝔽_ℓ)` of order at most `A`.
+
+Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
+7 (1974), 507–530, §8.5, pp. 525–526. -/
 theorem exists_mem_eq_mul_of_forall_charpolyRev {m : ℕ} (hm : 0 < m) {s : Multiset R}
     (hs : (X ^ m - 1 : R[X]) = (s.map fun ζ => X - C ζ).prod) {P : R[X]} {L : Set ℕ}
     (hL : L.Infinite) (hLp : ∀ ℓ ∈ L, ℓ.Prime) (r : ∀ ℓ ∈ L, R →+* ZMod ℓ)

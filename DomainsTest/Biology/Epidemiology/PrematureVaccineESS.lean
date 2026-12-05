@@ -13,8 +13,9 @@ import Domains.Biology.Epidemiology.PrematureVaccineESS
 /-!
 # Tests for evolutionarily stable responses to a premature vaccine
 
-Witnesses for `essas_classification` and `isESSAS_of_one_lt`, with the follow-the-crowd shape
-`s = ψ` (`q̃ = β ψ`):
+Witnesses for `essas_classification`, `isESSAS_of_one_lt`, `endemic_susceptible_eq` and
+`endemic_susceptible_ne_inv_rho`, with the follow-the-crowd shape `s = ψ` (`q̃ = β ψ`) unless
+stated:
 
 * the rates `λ = 6`, `r = b = ν = 1`, `d = d_e = 0` give `ρ = 3`, `μ = 1`, `μ ρ = 3 > μ + 1` and
   `(θ_E, ψ_E) = (1/3, 1/3)`, an equilibrium of the full-vaccination response with `η = 3/7`;
@@ -25,9 +26,11 @@ Witnesses for `essas_classification` and `isESSAS_of_one_lt`, with the follow-th
 * the rates `λ = r = b = ν = 1`, `d = d_e = 0` give `ρ = 1/2 < 1`, and the non-vaccinating policy
   is an ESS-AS;
 * the rates `λ = 3`, `r = b = ν = 1`, `d = d_e = 0` give `μ ρ = 3/2 < μ + 1`: the policy `β = 3`
-  has an attractor at which the disease is eradicated, and with the costs above (`h_m = -1 < 0`)
-  no policy `π(β)` with `β ≥ 0` is an ESS-AS;
-* with `d_e = 1`, the zero of the `θ`-equation at `θ = 1/2` is `φ = 5/12`, not `1 / ρ = 1/2`.
+  has an attractor at `(0, 1/2)`, at which the disease is eradicated, and so has the policy
+  `β = 5` of the free-riding shape `s = ψ (1 - ψ)` (`5 > (μ + 1)² / μ = 4`); with the costs
+  above (`h_m = -1 < 0`) no policy `π(β)` with `β ≥ 0` is an ESS-AS;
+* with `d_e = 1`, the zero of the `θ`-equation at `θ = 1/2` is `φ = 5/12`, not `1 / ρ = 1/2`;
+  with `d_e = 0`, the zero at `θ = 1/3` is `φ = 1/3 = 1 / ρ`.
 -/
 
 open Set
@@ -157,9 +160,9 @@ example : ∃ β, 0 < β ∧ ∃ x, IsAttractor P₂ (response fc β) x ∧ x 0 
     mu P₂ + 1 < mu P₂ * rho P₂ ∧ incentive P₂ C₂ (thetaE P₂) (psiE P₂) < 0 := by
   have hC := essas_classification P₂ C₂ (by norm_num [P₂]) (by norm_num [P₂]) (by norm_num [P₂])
     (by norm_num [P₂]) (by norm_num [P₂]) (by norm_num [C₂]) (by norm_num [C₂])
-    (by norm_num [C₂]) fc fc_continuous fc_zero
+    (by norm_num [C₂]) fc fc_continuous fc_zero rfl
   obtain ⟨x, hx, -, -⟩ := essas_P₂
-  exact ((hC.1 rfl).2.2.1 (by rw [rho_P₂]; norm_num) (by rw [hm_P₂]; norm_num)).1.1
+  exact (hC.2.2.1 (by rw [rho_P₂]; norm_num) (by rw [hm_P₂]; norm_num)).1.1
     ⟨6, by norm_num, x, hx⟩
 
 /-- With `ρ = 3 > 1` and `h_m < 0`, the non-vaccinating policy is no ESS-AS. -/
@@ -167,8 +170,8 @@ example : ¬ ∃ x, IsESSAS P₂ C₂ (response fc 0) x := by
   rintro ⟨x, hx⟩
   have hC := essas_classification P₂ C₂ (by norm_num [P₂]) (by norm_num [P₂]) (by norm_num [P₂])
     (by norm_num [P₂]) (by norm_num [P₂]) (by norm_num [C₂]) (by norm_num [C₂])
-    (by norm_num [C₂]) fc fc_continuous fc_zero
-  have h := ((hC.1 rfl).2.2.1 (by rw [rho_P₂]; norm_num) (by rw [hm_P₂]; norm_num)).2 0 le_rfl x hx
+    (by norm_num [C₂]) fc fc_continuous fc_zero rfl
+  have h := (hC.2.2.1 (by rw [rho_P₂]; norm_num) (by rw [hm_P₂]; norm_num)).2 0 le_rfl x hx
   norm_num [response] at h
 
 -- The costs of `C₂` with `c_{I_1} = 1`.
@@ -182,7 +185,7 @@ example : ∃ x, IsESSAS P₂ C₃ (response fc 0) x := by
     norm_num [incentive, sideEffectCost, infectionCost, infectionRisk, P₂, C₃]
   exact (essas_classification P₂ C₃ (by norm_num [P₂]) (by norm_num [P₂]) (by norm_num [P₂])
     (by norm_num [P₂]) (by norm_num [P₂]) (by norm_num [C₃]) (by norm_num [C₃])
-    (by norm_num [C₃]) fc fc_continuous fc_zero).1 rfl |>.2.1
+    (by norm_num [C₃]) fc fc_continuous fc_zero rfl).2.1
     (Or.inr ⟨by rw [rho_P₂]; norm_num, hm3⟩)
 
 -- The rates `λ = r = b = ν = 1`, `d = d_e = 0`.
@@ -192,18 +195,38 @@ noncomputable def P₁ : Params := ⟨1, 1, 1, 0, 0, 1⟩
 example : ∃ x, IsESSAS P₁ C₂ (response fc 0) x :=
   (essas_classification P₁ C₂ (by norm_num [P₁]) (by norm_num [P₁]) (by norm_num [P₁])
     (by norm_num [P₁]) (by norm_num [P₁]) (by norm_num [C₂]) (by norm_num [C₂])
-    (by norm_num [C₂]) fc fc_continuous fc_zero).1 rfl |>.2.1 (Or.inl (by norm_num [rho, P₁]))
+    (by norm_num [C₂]) fc fc_continuous fc_zero rfl).2.1 (Or.inl (by norm_num [rho, P₁]))
 
 -- The rates `λ = 3`, `r = b = ν = 1`, `d = d_e = 0`.
 noncomputable def P₄ : Params := ⟨3, 1, 1, 0, 0, 1⟩
 
 /-- With `μ ρ = 3/2 < μ + 1 = 2`, the policy `π(3)` (`q̃(0, 1/2) = 3/2 > 1`) has an attractor at
-which the disease is eradicated. -/
-example : ∃ x, IsAttractor P₄ (response fc 3) x ∧ x 0 = 0 :=
-  (essas_classification P₄ C₂ (by norm_num [P₄]) (by norm_num [P₄]) (by norm_num [P₄])
-    (by norm_num [P₄]) (by norm_num [P₄]) (by norm_num [C₂]) (by norm_num [C₂])
-    (by norm_num [C₂]) fc fc_continuous fc_zero).1 rfl |>.2.2.2
-    (by norm_num [mu, rho, P₄]) 3 (by norm_num [mu, P₄, fc])
+`(0, 1/(1 + μ)) = (0, 1/2)`, at which the disease is eradicated. -/
+example : ∃ x, IsAttractor P₄ (response fc 3) x ∧ x 0 = 0 ∧ x 1 = 1 / 2 := by
+  obtain ⟨x, hx, hx0, hx1⟩ := (essas_classification P₄ C₂ (by norm_num [P₄]) (by norm_num [P₄])
+    (by norm_num [P₄]) (by norm_num [P₄]) (by norm_num [P₄]) (by norm_num [C₂]) (by norm_num [C₂])
+    (by norm_num [C₂]) fc fc_continuous fc_zero rfl).2.2.2 (by norm_num [mu, rho, P₄]) 3
+    (by norm_num [mu, P₄, fc])
+  exact ⟨x, hx, hx0, by rw [hx1]; norm_num [mu, P₄]⟩
+
+-- The free-riding shape `s = ψ (1 - ψ)`.
+def fr : ℝ → ℝ → ℝ := fun _ ψ => ψ * (1 - ψ)
+
+-- The free-riding shape is continuous.
+theorem fr_continuous : Continuous (Function.uncurry fr) :=
+  continuous_snd.mul (continuous_const.sub continuous_snd)
+
+-- The free-riding shape vanishes at `ψ = 0`.
+theorem fr_zero (θ : ℝ) : fr θ 0 = 0 := by simp [fr]
+
+/-- With `μ ρ = 3/2 < μ + 1 = 2`, the policy `π(5)` of the free-riding shape
+(`q̃(0, 1/2) = 5/4 > 1`, as `5 > (μ + 1)² / μ = 4`) has an attractor at `(0, 1/2)`. -/
+example : ∃ x, IsAttractor P₄ (response fr 5) x ∧ x 0 = 0 ∧ x 1 = 1 / 2 := by
+  obtain ⟨x, hx, hx0, hx1⟩ := (essas_classification P₄ C₂ (by norm_num [P₄]) (by norm_num [P₄])
+    (by norm_num [P₄]) (by norm_num [P₄]) (by norm_num [P₄]) (by norm_num [C₂]) (by norm_num [C₂])
+    (by norm_num [C₂]) fr fr_continuous fr_zero rfl).2.2.2 (by norm_num [mu, rho, P₄]) 5
+    (by norm_num [mu, P₄, fr])
+  exact ⟨x, hx, hx0, by rw [hx1]; norm_num [mu, P₄]⟩
 
 -- `ρ = 3/2` for the rates of `P₄`.
 theorem rho_P₄ : rho P₄ = 3 / 2 := by norm_num [rho, P₄]
@@ -215,11 +238,11 @@ example : ¬ ∃ β, 0 ≤ β ∧ ∃ x, IsESSAS P₄ C₂ (response fc β) x :=
   rintro ⟨β, hβ, x, hx⟩
   have hC := essas_classification P₄ C₂ (by norm_num [P₄]) (by norm_num [P₄]) (by norm_num [P₄])
     (by norm_num [P₄]) (by norm_num [P₄]) (by norm_num [C₂]) (by norm_num [C₂])
-    (by norm_num [C₂]) fc fc_continuous fc_zero
+    (by norm_num [C₂]) fc fc_continuous fc_zero rfl
   have hm4 : hm P₄ C₂ < 0 := by
     rw [hm, rho_P₄]
     norm_num [incentive, sideEffectCost, infectionCost, infectionRisk, P₄, C₂]
-  have h := ((hC.1 rfl).2.2.1 (by rw [rho_P₄]; norm_num) hm4).2 β hβ x hx
+  have h := (hC.2.2.1 (by rw [rho_P₄]; norm_num) hm4).2 β hβ x hx
   have hθ : thetaE P₄ = -1 / 3 := by
     rw [thetaE, rho_P₄]
     norm_num [mu, P₄]
@@ -232,10 +255,23 @@ noncomputable def P₅ : Params := ⟨6, 1, 1, 0, 1, 1⟩
 `φ = (1 + 1 + 1 - 1/2) / 6 = 5/12`, which is not `1 / ρ = 3/6`. -/
 example : (1 / 2 : ℝ) * ((1 - 1 / 2 - 1 / 12) * P₅.lam - P₅.r - P₅.de - (P₅.b - P₅.de * (1 / 2))) =
       0 ∧ (P₅.r + P₅.b + P₅.de - P₅.de * (1 / 2)) / P₅.lam ≠ 1 / rho P₅ := by
-  have h := (essas_classification P₅ C₂ (by norm_num [P₅]) (by norm_num [P₅]) (by norm_num [P₅])
-    (by norm_num [P₅]) (by norm_num [P₅]) (by norm_num [C₂]) (by norm_num [C₂])
-    (by norm_num [C₂]) fc fc_continuous fc_zero).2 (by norm_num [P₅]) (1 / 2) (1 / 12)
-    (by norm_num)
+  have h := endemic_susceptible_ne_inv_rho P₅ (by norm_num [P₅]) (by norm_num [P₅])
+    (θ := 1 / 2) (ψ := 1 / 12) (by norm_num)
   refine ⟨h.1.2 (by norm_num [P₅]), h.2⟩
+
+/-- With `d_e = 1`, the `θ`-equation vanishes at `(θ, ψ) = (1/2, 1/12)`, so by
+`endemic_susceptible_eq` the susceptible fraction there is `(1 + 1 + 1 - 1/2) / 6 = 5/12`. -/
+example : 1 - 1 / 2 - 1 / 12 = (P₅.r + P₅.b + P₅.de - P₅.de * (1 / 2)) / P₅.lam :=
+  endemic_susceptible_eq P₅ (by norm_num [P₅]) (by norm_num)
+    (by norm_num [P₅])
+
+/-- Without excess deaths (`d_e = 0`, `ρ = 3`), the `θ`-equation vanishes at
+`(θ, ψ) = (1/3, 1/3)`, and `endemic_susceptible_eq` gives the susceptible fraction
+`1/3 = 1 / ρ`. -/
+example : 1 - 1 / 3 - 1 / 3 = 1 / rho P₂ := by
+  have h := endemic_susceptible_eq P₂ (θ := 1 / 3) (ψ := 1 / 3) (by norm_num [P₂]) (by norm_num)
+    (by norm_num [P₂])
+  rw [h, rho_P₂]
+  norm_num [P₂]
 
 end DomainsTest.Biology.Epidemiology.PrematureVaccineESS

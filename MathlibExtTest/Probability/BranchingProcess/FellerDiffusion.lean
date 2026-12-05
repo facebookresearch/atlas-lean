@@ -16,7 +16,9 @@ public import MathlibExt.Probability.BranchingProcess.FellerDiffusion
 The growth function in the critical and supercritical cases, the Laplace transform of the
 kernel of the branching mechanism `(c / 2) u² - u` used for the self-similar solutions of the
 nested Kingman coalescent, absorption at `0`, the pointwise generator on constants and on
-exponentials, and the membership of `e^{-u ·}` in the class `𝓔_A` of Lambert and Schertzer.
+exponentials, the membership of `e^{-u ·}` in the class `𝓔_A` of Lambert and Schertzer, the
+derivatives of the Laplace exponent, the extinction probability in the critical case, and the
+first moment against `e^{-u y}`.
 -/
 
 @[expose] public section
@@ -96,5 +98,46 @@ example (b r : ℝ) (hb : 0 < b) (u : ℝ) (hu : 0 < u) :
     calc (x : ℝ) * |b * u ^ 2 - r * u| * exp (-(u * x))
         = |b * u ^ 2 - r * u| * ((x : ℝ) * exp (-(u * x))) := by ring
       _ ≤ |b * u ^ 2 - r * u| * (1 / u) := mul_le_mul_of_nonneg_left hxe (abs_nonneg _)
+
+/-- For every `b`, `r` and `u`, at `t = 0` the derivative in `t` of the Laplace exponent is
+`r u - b u²`, as both `hasDerivAt_laplaceExponent_left` and `hasDerivAt_laplaceExponent_zero`
+give. -/
+example (b r u : ℝ) :
+    u * exp (r * 0) * (r - b * u) / (1 + b * u * growth r 0) ^ 2 = r * u - b * u ^ 2 :=
+  (hasDerivAt_laplaceExponent_left b r 0 u (by simp)).unique
+    (hasDerivAt_laplaceExponent_zero b r u)
+
+/-- For every `b`, `r` and `u`, at `t = 0` the derivative in `u` of the Laplace exponent that
+`hasDerivAt_laplaceExponent_right` gives is `1`, the derivative of `v_0(u) = u`
+(`laplaceExponent_zero`). -/
+example (b r u : ℝ) : exp (r * 0) / (1 + b * u * growth r 0) ^ 2 = 1 := by
+  have h : HasDerivAt (fun u => laplaceExponent b r 0 u) 1 u := by
+    simpa using hasDerivAt_id' u
+  exact (hasDerivAt_laplaceExponent_right b r 0 u (by simp)).unique h
+
+/-- Critical case `r = 0`, with `b = 1/2`: for every `t > 0` and `x ≥ 0`, the extinction probability
+by time `t` from `x` is `e^{-2 x / t}`. -/
+example (t : ℝ) (ht : 0 < t) (x : ℝ≥0) :
+    transitionKernel (1 / 2) 0 t x {0} = ENNReal.ofReal (exp (-(2 / t * x))) := by
+  rw [transitionKernel_singleton_zero (by norm_num) ht x]
+  congr 4
+  simp only [clusterMean, growth, ↓reduceIte, zero_mul, exp_zero]
+  field_simp
+
+/-- For `b > 0`, every `r`, `t ≥ 0` and `u > 0`, the first moment against `e^{-u y}` from `x = 0`
+is `0`. -/
+example (b r t u : ℝ) (hb : 0 < b) (ht : 0 ≤ t) (hu : 0 < u) :
+    ∫ y, (y : ℝ) * exp (-(u * y)) ∂(transitionKernel b r t 0) = 0 := by
+  rw [integral_mul_exp_neg_mul_transitionKernel hb ht 0 hu]
+  simp
+
+/-- Critical case `r = 0`: for `b > 0`, `t ≥ 0`, `u > 0` and `x ≥ 0`,
+`∫ y e^{-u y} κ_t(x)(dy) = x e^{-x u / (1 + b u t)} / (1 + b u t)²`. -/
+example (b t u : ℝ) (hb : 0 < b) (ht : 0 ≤ t) (hu : 0 < u) (x : ℝ≥0) :
+    ∫ y, (y : ℝ) * exp (-(u * y)) ∂(transitionKernel b 0 t x) =
+      x / (1 + b * u * t) ^ 2 * exp (-(x * (u / (1 + b * u * t)))) := by
+  rw [integral_mul_exp_neg_mul_transitionKernel hb ht x hu]
+  simp only [laplaceExponent, growth, ↓reduceIte, zero_mul, exp_zero, mul_one]
+  ring
 
 end MathlibExtTest.Probability.FellerBranchingDiffusion
