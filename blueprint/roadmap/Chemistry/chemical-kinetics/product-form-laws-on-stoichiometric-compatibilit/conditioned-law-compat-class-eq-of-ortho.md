@@ -1,8 +1,8 @@
 # Positive means with log-ratio orthogonal to 𝒮 give the same class laws
 
-Let `N` be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with
+Let `N` be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with
 finite species set `S` and any reaction set `ρ`, let `𝒮` be its
-[stoichiometric subspace](../../../Dynamics/smooth-dynamics/stoichiometric-subspace.md), and let
+[stoichiometric subspace](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md), and let
 `c, d ∈ ℝ^S` with `c_s > 0` and `d_s > 0` for every `s`. If the vector `(log d_s - log c_s)_s` is
 orthogonal to `𝒮` for the dot product, then `c` and `d` give the same
 [conditioned law](conditioned-law.md) on every [compatibility class](compat-class.md): for every

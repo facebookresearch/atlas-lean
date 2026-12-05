@@ -1,0 +1,27 @@
+# Plays, strategies and qualitative winning
+
+The special cases, plays, strategies, objectives and winning conditions of [partial-observation stochastic games](../partial-observation-stochastic-games-and-qualita.md).
+
+- [Complete observation for player 1](complete-observation.md)
+- [Complete observation for player 2](complete-observation-2.md)
+- [One-sided complete observation](one-sided-complete-observation.md)
+- [Player-1 states](player-state.md)
+- [Player-2 states](player-state-2.md)
+- [Turn-based games](turn-based.md)
+- [Deterministic games](deterministic.md)
+- [Partially observable Markov decision processes](pomdp.md)
+- [Plays](play.md)
+- [Finite play prefixes](history.md)
+- [Randomized strategies](strategy.md)
+- [Pure strategies](pure-strategy.md)
+- [Observation-based strategies of player 1](observation-based.md)
+- [Observation-based strategies of player 2](observation-based-2.md)
+- [Parity objectives](parity.md)
+- [Büchi objectives](buchi.md)
+- [coBüchi objectives](co-buchi.md)
+- [Objectives visible to player 1](visible.md)
+- [Objectives visible to player 2](visible-2.md)
+- [Play laws](play-law.md)
+- [Almost-sure winning](almost-sure-winning.md)
+- [Positive winning](positive-winning.md)
+- [Probability laws of plays](play-law-2.md)

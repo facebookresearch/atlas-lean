@@ -1,6 +1,6 @@
 # Homomorphisms of abelian schemes and commutativity
 
-Let $S$ be a scheme and $A$ and $B$ [abelian schemes](abelian-scheme.md) over $S$, with zero sections
+Let $S$ be a scheme and $A$ and $B$ [abelian schemes](abelian-schemes/abelian-scheme.md) over $S$, with zero sections
 $e_A$ and $e_B$.
 
 1. Every morphism $\alpha \colon A \to B$ of $S$-schemes with $\alpha \circ e_A = e_B$ is a
@@ -44,7 +44,7 @@ first applied to the inverse $x \mapsto x^{-1}$, which is then a homomorphism.
 
 ## Depends on
 
-- [Abelian scheme](abelian-scheme.md)
+- [Abelian scheme](abelian-schemes/abelian-scheme.md)
 
 ## Proof depends on
 

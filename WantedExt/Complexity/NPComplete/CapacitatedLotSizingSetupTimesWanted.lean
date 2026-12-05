@@ -19,12 +19,9 @@ capacitated lot-sizing problem with setup times", INFORMS Journal on Computing 2
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Fintype.Basic
+public import CSLibExt.Complexity.NPComplete.CapacitatedLotSizingSetupTimesDefs
 
 @[expose] public section
 
@@ -59,51 +56,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the number `T` of periods, the items as triples
-`(a_i, s_i, [d_{i0}, …, d_{i(T-1)}])` of unit processing time, setup time and demands, and
-the capacities `[C_0, …, C_{T-1}]`. -/
-abbrev CapacitatedLotSizingSetupTimesInstance := ℕ × List (ℕ × ℕ × List ℕ) × List ℕ
+/-- **MULTI-ITEM CAPACITATED LOT SIZING WITH SETUP TIMES: FEASIBILITY belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted capacitatedLotSizingSetupTimes_mem_NP :
+    capacitatedLotSizingSetupTimesDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: there are `T` capacities and every item has `T`
-demands. -/
-def WellFormed (i : CapacitatedLotSizingSetupTimesInstance) : Prop :=
-  i.2.2.length = i.1 ∧ ∀ it ∈ i.2.1, it.2.2.length = i.1
+/-- **SAT reduces to MULTI-ITEM CAPACITATED LOT SIZING WITH SETUP TIMES: FEASIBILITY.** The
+reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- There are production quantities `x j t ≥ 0` and setup indicators `y j t`, with
-`y j t = true` whenever `x j t > 0`, such that cumulative production covers cumulative
-demand and every period's processing and setup times fit its capacity. -/
-def CapacitatedLotSizingSetupTimesFeasible (i : CapacitatedLotSizingSetupTimesInstance) :
-    Prop :=
-  ∃ (x : Fin i.2.1.length → Fin i.1 → ℝ) (y : Fin i.2.1.length → Fin i.1 → Bool),
-    (∀ j t, 0 ≤ x j t) ∧ (∀ j t, 0 < x j t → y j t = true) ∧
-    (∀ j t, ∑ u ∈ Finset.univ.filter (· ≤ t), (((i.2.1.get j).2.2.getD u.val 0 : ℕ) : ℝ) ≤
-      ∑ u ∈ Finset.univ.filter (· ≤ t), x j u) ∧
-    ∀ t, ∑ j, (((i.2.1.get j).1 : ℝ) * x j t +
-      if y j t then ((i.2.1.get j).2.1 : ℝ) else 0) ≤ ((i.2.2.getD t.val 0 : ℕ) : ℝ)
-
-open Classical in
-/-- MULTI-ITEM CAPACITATED LOT SIZING WITH SETUP TIMES: FEASIBILITY as a decision problem over
-bitstrings. -/
-noncomputable def capacitatedLotSizingSetupTimesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CapacitatedLotSizingSetupTimesInstance) x with
-  | some i => decide (WellFormed i ∧ CapacitatedLotSizingSetupTimesFeasible i)
-  | none => false
-
-/-- **MULTI-ITEM CAPACITATED LOT SIZING WITH SETUP TIMES: FEASIBILITY is NP-complete.**
-Source: Trigeiro, Thomas and McClain (1989); Fragkos, Degraeve and De Reyck (2016). -/
-public theorem_wanted capacitatedLotSizingSetupTimes_npComplete :
-    capacitatedLotSizingSetupTimesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L capacitatedLotSizingSetupTimesDec
+For the underlying NP-hardness result: Trigeiro, Thomas and McClain (1989); Fragkos, Degraeve and
+De Reyck (2016). -/
+public theorem_wanted satDec_polyManyOneRed_capacitatedLotSizingSetupTimes :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec capacitatedLotSizingSetupTimesDec
 
 end MetaMathlibExt.Complexity.NPComplete.CapacitatedLotSizingSetupTimes
