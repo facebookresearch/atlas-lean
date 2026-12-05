@@ -10,6 +10,7 @@ Probability.
 
 - [Cochran–Armitage trend test](cochran-armitage-trend-test/README.md)
 - [Genomic control](genomic-control/README.md)
+- [Joint maternal and fetal genotype law](joint-maternal-and-fetal-genotype-law/README.md)
 - [SKAT variance-component test](skat-variance-component-test/README.md)
 - [Testing Hardy–Weinberg equilibrium](testing-hardy-weinberg-equilibrium/README.md)
 - [Phenome-wide association scans](phenome-wide-association-scans/README.md)

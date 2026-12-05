@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Perm/CyclicHeadFixing.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5bf35e5dd5ebc6e786e1a22fb767c46d1868f100504ddc9b6980c408e7e15ffc", "rationale": "Replace the original header with the canonical Atlas Meta header and rewrite self-contained mathematical documentation for rotation powers, fixed-head embeddings, closing-cut coordinates and the rotation/head permutation equivalence. Reuse pinned Mathlib finCycle_eq_finRotate_iterate through a private bounded-coordinate helper instead of duplicating it as a public theorem. Preserve the general rotation-power, inverse, fixed-head, decomposition and sum APIs, their statements, hypotheses and independent carrier universes, and every other proof body; wrap comments and continuation lines to 100 columns where needed.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "8c5ec6976c58567de94569607a704ad0bfce1ee39814705764789305a59d45c8"}
+  ]
+}
