@@ -18,9 +18,9 @@ import Mathlib.Data.Finset.Max
 /-!
 # A common-random-seed sampler for finite distributional menus
 
-`MaximalInDistributionalRange.isTruthfulInExpectation_of_payments` concludes truthfulness in
-expectation for a randomized mechanism that samples the MIDR law at every report profile. This
-file builds such a mechanism for a finite menu, with no realizing mechanism assumed.
+This file constructs a common-seed implementation of an MIDR rule on a finite menu, rather than
+assuming a mechanism that realizes the rule. For the incentive guarantee, the sampled outcomes
+must have the selected marginals and each bidder's Groves pivot must ignore its own report.
 
 The menu is a finite family `μ : K → PMF A` of laws on a finite outcome set, and the
 distributional range is `Set.range μ`. Before any report is read, the seed draws one outcome
@@ -30,25 +30,29 @@ probability `∏ k, μ k (s k)`. At the report profile `r`, the mechanism finds 
 payments. The `k`-th coordinate of the seed has law `μ k` (`seedLaw_map_eval`), so the sampled
 outcome at `r` has law `L r`, and the bridge applies.
 
-For a nonempty finite menu, an MIDR rule exists (`exists_isMaximalInDistributionalRange`), so
-`argmaxMechanism` is a fully constructed randomized mechanism, truthful in expectation for
-every finite nonempty menu.
+For a nonempty finite menu, an MIDR rule exists (`exists_isMaximalInDistributionalRange`).
+The sampler `argmaxMechanism μ h` uses such a rule with realized Groves payments. For every pivot
+`h` independent of the payer's own report, this sampler is truthful in expectation for
+quasilinear utility. This is a mathematical construction, not an efficient sampling algorithm.
 
 ## Main results
 
 * `seedLaw`, `seedLaw_apply`, `seedLaw_map_eval`: the independent product of the menu laws and
   its coordinate marginals.
-* `realizedMechanism_law`, `realizedMechanism_isTruthfulInExpectation`: the common-seed sampler
-  with realized Groves payments samples the MIDR law and is truthful in expectation.
-* `expectedMechanism_law`, `expectedMechanism_isTruthfulInExpectation`: the same with expected
-  Groves payments charged at every realization.
-* `exists_isMaximalInDistributionalRange`, `argmaxMechanism_isTruthfulInExpectation`: every finite
-  nonempty menu has an MIDR rule and a truthful-in-expectation sampler.
+* `realizedMechanism_law`, `expectedMechanism_law`: both samplers have the selected outcome law.
+* `realizedMechanism_isTruthfulInExpectation`, `expectedMechanism_isTruthfulInExpectation`:
+  for an MIDR rule and an own-report-independent pivot, either payment scheme is truthful in
+  expectation for quasilinear agents.
+* `exists_isMaximalInDistributionalRange`, `argmaxMechanism_isTruthfulInExpectation`: an MIDR rule
+  exists on every finite nonempty menu; its argmax sampler has the same incentive guarantee when
+  the realized Groves charges use an own-report-independent pivot.
 
 ## References
 
 * S. Dughmi, "A truthful randomized mechanism for combinatorial public projects via convex
-  optimization", *Proc. ACM EC* 2011, extended version arXiv:1103.0041, §2.2.
+  optimization", *Proc. ACM EC* 2011, extended version arXiv:1103.0041, §2.2, for the MIDR rule
+  and truthfulness in expectation. The independent-coordinate seed, the seeded payment rules,
+  and the finite-menu argmax sampler are derived here.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.MaximalInDistributionalRange.CommonSeed
@@ -61,7 +65,7 @@ variable {K A : Type*} [Fintype K] [DecidableEq K] [Fintype A]
 
 omit [Fintype K] [DecidableEq K] in
 /-- The masses of a law on a finite set sum to `1`. -/
-theorem sum_coe (μ : PMF A) : ∑ a, μ a = 1 := by
+private theorem sum_coe (μ : PMF A) : ∑ a, μ a = 1 := by
   have h := μ.tsum_coe
   rwa [tsum_fintype] at h
 
@@ -166,6 +170,9 @@ theorem expectedMechanism_law (μ : K → PMF A) (L : (ι → A → ℝ) → Set
   change (seedLaw μ).map (fun s ↦ s (choiceIndex μ L r)) = _
   rw [seedLaw_map_eval, menu_choiceIndex μ L r]
 
+/-- For an MIDR choice rule `L` and a pivot `h` that ignores each payer's own report, the sampler
+charging the expected Groves payment at every realization is truthful in expectation for
+quasilinear utility. -/
 theorem expectedMechanism_isTruthfulInExpectation {μ : K → PMF A}
     {L : (ι → A → ℝ) → Set.range μ} (hL : IsMaximalInDistributionalRange (Set.range μ) L)
     {h : ι → (ι → A → ℝ) → ℝ} (hh : VCG.IndependentOfOwn h) :
@@ -177,8 +184,8 @@ theorem expectedMechanism_isTruthfulInExpectation {μ : K → PMF A}
     rfl)
 
 omit [DecidableEq ι] [Fintype K] [DecidableEq K] in
-/-- **Every finite nonempty menu has an MIDR rule.** At each profile choose a menu entry of
-largest expected reported welfare. -/
+/-- On a finite nonempty menu there exists a rule whose selected law maximizes expected reported
+welfare over the menu at every report profile. -/
 theorem exists_isMaximalInDistributionalRange [Finite K] [Nonempty K] (μ : K → PMF A) :
     ∃ L : (ι → A → ℝ) → Set.range μ, IsMaximalInDistributionalRange (Set.range μ) L := by
   have := Fintype.ofFinite K
@@ -207,7 +214,9 @@ noncomputable def argmaxMechanism [Nonempty K] (μ : K → PMF A) (h : ι → (�
     RandomizedMechanism (fun _ : ι ↦ A → ℝ) (A × (ι → ℝ)) :=
   realizedMechanism μ (argmaxRule μ) h
 
-/-- **Every finite nonempty menu has a truthful-in-expectation MIDR sampler.** -/
+/-- For a finite nonempty menu `μ`, `argmaxMechanism μ h` with realized Groves payments is
+truthful in expectation for quasilinear agents if each bidder's pivot is independent of that
+bidder's own report. -/
 theorem argmaxMechanism_isTruthfulInExpectation [Nonempty K] (μ : K → PMF A)
     {h : ι → (ι → A → ℝ) → ℝ} (hh : VCG.IndependentOfOwn h) :
     (argmaxMechanism μ h).IsTruthfulInExpectation (Taxation.quasilinearUtility (fun _ θ ↦ θ)) :=
