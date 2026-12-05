@@ -35,13 +35,20 @@ variable {σ : Type*}
 /-- A term of a static certificate. `positive` contributes a factor `X i` per occurrence;
 `negative` contributes `1 - X i`. The scalar is nonnegative. -/
 structure Term (σ : Type*) where
+  /-- The premise polynomial, read as `premise ≥ 0`. -/
   premise : MvPolynomial σ ℝ
+  /-- The scalar multiplier. -/
   coefficient : ℝ
+  /-- The scalar multiplier is nonnegative. -/
   nonneg : 0 ≤ coefficient
+  /-- Positive literals, one factor `X i` per occurrence. -/
   positive : Multiset σ
+  /-- Negative literals, one factor `1 - X i` per occurrence. -/
   negative : Multiset σ
 
-/-- The expanded polynomial before summing over different terms. -/
+/-- For a term with premise `P`, coefficient `c`, and positive and negative literal multisets `S`
+and `T`, its polynomial is `P · c · ∏_{i∈S} Xᵢ · ∏_{j∈T} (1 − Xⱼ)`, taking one factor per
+occurrence. -/
 noncomputable def Term.polynomial (t : Term σ) : MvPolynomial σ ℝ :=
   t.premise * C t.coefficient * (t.positive.map X).prod * (t.negative.map (fun i ↦ 1 - X i)).prod
 
