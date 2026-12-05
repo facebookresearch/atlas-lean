@@ -39,9 +39,10 @@ transition at `r = 1`: for every `C > 0`, once `n` is large enough, `f_{G,r} < 1
   `f_{G,r} = 1 / n` if `r = 1`, and `f_{G,r} > (log n)^C / n` if `r > 1`.
 
 The value `f_{G,1} = 1 / n` holds on every connected graph
-(`MoranPhaseTransition.fixationProb_one`), the three parts hold on the connected regular graphs
-(`MoranPhaseTransition.fixationProb_phase_transition_of_isRegular`), and on a connected graph the
-mutants fix or die out with probability `1`
+(`MoranPhaseTransition.fixationProb_one`), parts 1 and 2 imply part 3
+(`MoranPhaseTransition.fixationProb_trichotomy_of_bounds`), the three parts hold on the connected
+regular graphs (`MoranPhaseTransition.fixationProb_phase_transition_of_isRegular`), and on a
+connected graph the mutants fix or die out with probability `1`
 (`MoranPhaseTransition.extinctionProbFrom_add_fixationProbFrom`).
 
 ## References

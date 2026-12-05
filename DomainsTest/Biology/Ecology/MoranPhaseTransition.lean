@@ -28,8 +28,12 @@ degree `1`.
   `(2/5 + 1/5 + 2/5) / 3 = 1/3`; from a leaf it dies out with probability `3/5`.
 * A mutant of fitness `2` placed at a uniformly random vertex fixes with probability at least
   `1/3`, and one of fitness `1/2` with probability at most `1/3`.
+* The extinction probability is `1` from `∅` and `0` from the whole vertex set.
 * On the clique `K_3`, which is connected and regular of degree `2`, a single mutant of fitness `2`
   fixes with the probability `(1 - 2⁻¹) / (1 - 2⁻³) = 4/7` of the well-mixed Moran process.
+* On the cliques `K_n`, for some `C > 0` and all large `n`, a single mutant of fitness `2` fixes
+  with probability at least `exp (C (log n)^{1/3}) / n`, and one of fitness `1/2` with
+  probability less than `1 / n^2`.
 -/
 
 namespace DomainsTest.Biology.Ecology.MoranPhaseTransition
@@ -105,6 +109,12 @@ example : extinctionProbFrom star3 (fun _ => 1) (fun _ => 1) {1} = 3 / 5 := by
   norm_num at h
   linarith
 
+example : extinctionProbFrom star3 (fun _ => 2) (fun _ => 1) ∅ = 1 :=
+  extinctionProbFrom_empty (fun _ => two_pos) (fun _ => one_pos)
+
+example : extinctionProbFrom star3 (fun _ => 2) (fun _ => 1) univ = 0 :=
+  extinctionProbFrom_univ (fun _ => two_pos) (fun _ => one_pos)
+
 /-! ### Advantageous and disadvantageous mutants -/
 
 example : 1 / 3 ≤ fixationProb star3 (fun _ => 2) (fun _ => 1) := by
@@ -122,5 +132,27 @@ example : fixationProb (⊤ : SimpleGraph (Fin 3)) (fun _ => 2) (fun _ => 1) = 4
   rw [fixationProb_of_isRegular SimpleGraph.connected_top SimpleGraph.IsRegularOfDegree.top
     two_pos, Fintype.card_fin, moranFixation]
   norm_num
+
+-- The cliques `K_n` with `n ≥ 1` are connected and regular of degree `n - 1`.
+example : ∃ C > 0, ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+    Real.exp (C * Real.log n ^ (1 / 3 : ℝ)) / n ≤
+      fixationProb (⊤ : SimpleGraph (Fin n)) (fun _ => 2) (fun _ => 1) := by
+  obtain ⟨C, hC, N, hN⟩ := (fixationProb_phase_transition_of_isRegular.{0}).2.1 2 one_lt_two
+  refine ⟨C, hC, max N 1, fun n hn => ?_⟩
+  have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
+  have h := hN (Fin n) ⊤ _ SimpleGraph.connected_top SimpleGraph.IsRegularOfDegree.top
+    (by rw [Fintype.card_fin]; omega)
+  rwa [Fintype.card_fin] at h
+
+example : ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+    fixationProb (⊤ : SimpleGraph (Fin n)) (fun _ => 1 / 2) (fun _ => 1) <
+      1 / (n : ℝ) ^ (2 : ℝ) := by
+  obtain ⟨N, hN⟩ := (fixationProb_phase_transition_of_isRegular.{0}).2.2 2 two_pos (1 / 2)
+    (by norm_num)
+  refine ⟨max N 1, fun n hn => ?_⟩
+  have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
+  have h := (hN (Fin n) ⊤ _ SimpleGraph.connected_top SimpleGraph.IsRegularOfDegree.top
+    (by rw [Fintype.card_fin]; omega)).1 (by norm_num)
+  rwa [Fintype.card_fin] at h
 
 end DomainsTest.Biology.Ecology.MoranPhaseTransition
