@@ -1,10 +1,10 @@
 # Optimal dual solutions are supergradients of the LP value function
 
-For $V(b) = \max\{c^{\mathsf T}x : Ax \le b,\ x \ge 0\}$, let $V(b)$ be finite and let $y$ be an optimal dual solution at $b$. Then $V(b') \le V(b) + y^{\mathsf T}(b' - b)$ for every $b'$, where $V(b') = -\infty$ when the perturbed problem is infeasible. So $y$ is a supergradient of the concave function $V$ at $b$. Differentiability of $V$ is treated separately.
+Let $A$ be a real $m \times n$ matrix and $c \in \mathbb{R}^n$, and for $d \in \mathbb{R}^m$ let $V(d)$ be the extended-real supremum of $c^{\mathsf T}x$ over $x \ge 0$ with $Ax \le d$, so that $V(d) = -\infty$ when the problem is infeasible. Suppose that at $d = b$ the problem is feasible and its objective is bounded above. If $y \ge 0$, $A^{\mathsf T}y \ge c$, and $y$ minimizes $b^{\mathsf T}y$ over the dual-feasible vectors, then $V(b') \le V(b) + y^{\mathsf T}(b' - b)$ for every $b' \in \mathbb{R}^m$. Vector inequalities are componentwise.
 
-## Proof depends on
+## Remarks
 
-- [Strong linear programming duality](strong-linear-programming-duality.md): an optimal dual solution exists and has value $V(b)$; weak duality at $b'$ gives the inequality.
+Boyd and Vandenberghe (§5.6.2, inequality (5.57), p. 250, applied to the minimization of $-c^{\mathsf T}x$) state it for $V(b) = \max\{c^{\mathsf T}x : Ax \le b,\ x \ge 0\}$ finite and $y$ an optimal dual solution at $b$, which is what the hypotheses say. So $y$ is a supergradient of the concave function $V$ at $b$. Differentiability of $V$ is treated separately.
 
 ## Background
 

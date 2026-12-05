@@ -23,6 +23,19 @@ and put $b_0 = (33 - 2n_f)/(12\pi)$.
 
 The equation in item 1 is a truncation: the coefficient $b_0$ is the one-loop term of the QCD beta function, a perturbative result about the renormalized coupling, and the page asserts nothing about a nonperturbative construction of QCD. As a historical application, Feynman, Field and Fox used $n_f=4$ and a process-dependent correction $\pm C$ in the logarithmic denominator (their Eq. (3.1), p. 3323). With $C=0$ they reported a range of 0.3 to 0.7 GeV/$c$ for $\Lambda$ from the scale-breaking data they considered (p. 3324). That fitted range is not a consequence of the one-loop equation. The Review of Particle Physics states the renormalization-group equation $d\alpha_s/d\ln\mu_R^2 = -(b_0\alpha_s^2 + b_1\alpha_s^3 + \cdots)$ with $b_0 = (33 - 2n_f)/(12\pi)$ (Eq. (9.3)) and, keeping only the $b_0$ term at fixed $n_f$, the solution $\alpha_s(\mu_R^2) = (b_0\ln(\mu_R^2/\Lambda^2))^{-1}$ with $\Lambda$ a constant of integration (Sec. 9.1.1).
 
+## Worked comparison: one fixed-flavor theory
+
+Take three massless quark flavors, no heavier ones, and one fixed $\Lambda>0$. Set the renormalization scale $\mu_R=Q>\Lambda$ in both evaluations. Then $33-2n_f=27$ and $b_0=9/(4\pi)$. The running variable is $L=\ln(Q^2/\Lambda^2)=2\ln(Q/\Lambda)$, so $d\alpha_s/dL=-b_0\alpha_s^2$. If one differentiates with respect to $\ln(Q/\Lambda)$ instead, the right-hand side acquires a factor of two.
+
+$$
+\alpha_s((10\Lambda)^2)=\frac{4\pi}{9\ln 100}\simeq 0.3032,\qquad
+\alpha_s((100\Lambda)^2)=\frac{4\pi}{9\ln 10000}\simeq 0.1516.
+$$
+
+The second denominator is exactly twice the first: $10000=100^2$, hence $\ln 10000=2\ln 100$. The coupling therefore halves **in this one-loop model**. The reason is that the logarithm doubles, not that every tenfold increase of $Q$ halves the coupling. No flavor threshold is crossed: this is one theory with the same three flavors at both scales, not a run through the physical charm or bottom masses. In physical QCD a heavy-flavor threshold calls for matching between effective theories ([Particle Data Group, §9.1.1, Eqs. (9.3)–(9.4)](https://pdg.lbl.gov/2024/reviews/rpp2024-rev-qcd.pdf)).
+
+**Limiting case.** As $Q\downarrow\Lambda$ from above, $L\downarrow0$ and the expression diverges. Calculating $b_0$ and neglecting higher powers of $\alpha_s$ are perturbative steps; integrating the truncated equation and comparing its two values are exact algebra and calculus. Near the pole there is no small coupling to control the truncation. Confinement concerns physical states: isolated colored quarks and gluons are not observed, whereas hadrons are color singlets. The pole establishes neither that fact nor a Yang–Mills mass gap. See [Tong, *The Standard Model*, §3.1.1, Eqs. (3.11)–(3.15), and §3.1.5, “A Long Distance Confining Force”](https://www.damtp.cam.ac.uk/user/tong/sm/standardmodel.pdf).
+
 ## Depends on
 
 None.
