@@ -19,3 +19,11 @@ Group actions enrich spaces and spectra with fixed-point data. Representation sp
 
 
 - [Freed hopkins teleman](freed-hopkins-teleman/README.md)
+
+- [Compact-Lie spaces and spectrum foundations](compact-lie-foundations/README.md)
+- [Genuine spectrum model support](genuine-spectrum-model-support/README.md)
+- [Hhr kervaire route](hhr-kervaire-route/README.md)
+- [Isotropy and tom dieck support](isotropy-and-tom-dieck-support/README.md)
+- [Quotient fixed points and inflation](quotient-fixed-points-and-inflation/README.md)
+- [Segal carlsson completion support](segal-carlsson-completion-support/README.md)
+- [Tate constructions](tate-constructions/README.md)

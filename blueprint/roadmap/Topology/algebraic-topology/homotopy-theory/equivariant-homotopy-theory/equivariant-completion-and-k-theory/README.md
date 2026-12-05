@@ -26,3 +26,5 @@ The statements below develop equivariant completion and k theory.
 - [The equivariant projective bundle formula](equivariant-projective-bundle-formula.md)
 - [The unitary-to-torus K-module comparison](unitary-torus-k-module-finiteness.md)
 - [Twisted topological equivariant K-theory](twisted-equivariant-k-theory.md)
+
+- [Equivariant vector bundle support](equivariant-vector-bundle-support/README.md)
