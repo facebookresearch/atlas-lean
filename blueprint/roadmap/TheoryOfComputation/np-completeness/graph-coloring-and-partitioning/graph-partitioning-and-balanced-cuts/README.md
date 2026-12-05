@@ -72,4 +72,4 @@
 - [UNIFORM SPARSEST CUT belongs to NP](uniform-sparsest-cut-mem-np.md)
 - [SAT reduces to UNIFORM SPARSEST CUT](sat-dec-poly-many-one-red-uniform-sparse.md)
 - [UNIFORM SPARSEST CUT is NP-complete](uniform-sparsest-cut-np-complete.md)
-- [Goemans–Linial gap for uniform sparsest cut](uniform-sparsest-cut-goemans-linial-gap.md)
+- [Does the Goemans–Linial relaxation of uniform sparsest cut have integrality gap at least $c\sqrt{\log n}/(\log\log n)^3$?](uniform-sparsest-cut-goemans-linial-gap.md)
