@@ -6,6 +6,7 @@ The statements below develop spectral algebra.
 
 - [Realization obstruction theory](realization-obstruction-theory/README.md)
 - [Structured ring spectra](structured-ring-spectra/README.md)
+- [Eilenberg–MacLane coefficient models](eilenberg-maclane-coefficient-models/README.md)
 
 ## Further constructions and comparisons
 
