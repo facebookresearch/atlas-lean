@@ -6,20 +6,25 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-import CSLibExt.MachineLearning.LatentVariable.ICluster
+module
+
+public import CSLibExt.MachineLearning.LatentVariable.ICluster
+public import CSLibExt.MachineLearning.KMeans
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-! Tests on centered real arrays; no data or fitted parameters are imported. -/
 
+public section
+
 open Cslib.MachineLearning.LatentVariable.SharedGaussianScores
 open Cslib.MachineLearning Matrix MeasureTheory ProbabilityTheory
 
 namespace SharedGaussianScoresTest
 
-private def both : Model 2 2 1 := ⟨id, Matrix.of fun _ _ => 1, fun _ => 1, fun _ => zero_lt_one⟩
-private def alone : Model 1 1 1 := ⟨id, Matrix.of fun _ _ => 1, fun _ => 1, fun _ => zero_lt_one⟩
+def both : Model 2 2 1 := ⟨id, Matrix.of fun _ _ => 1, fun _ => 1, fun _ => zero_lt_one⟩
+def alone : Model 1 1 1 := ⟨id, Matrix.of fun _ _ => 1, fun _ => 1, fun _ => zero_lt_one⟩
 
 private theorem shared_signal (i j : Fin 2) : (both.W * both.Wᵀ) i j = 1 := by
   rw [Matrix.mul_apply, Fin.sum_univ_one, Matrix.transpose_apply]
@@ -168,7 +173,7 @@ example : let m : Model 2 3 1 := ⟨![0, 1, 1], !![1; -2; 0], ![1, 4, 9],
   norm_num [m, Model.covariance, Matrix.add_apply, Matrix.mul_apply, transpose_apply, diagonal,
     Function.swap, vecHead]
 
-private def centeredPair : Matrix (Fin 1) (Fin 2) ℝ := !![-2, 2]
+def centeredPair : Matrix (Fin 1) (Fin 2) ℝ := !![-2, 2]
 
 private theorem example_gain : alone.Wᵀ * alone.covariance⁻¹ = !![1 / 2] := by
   have h := separate 1
@@ -196,6 +201,98 @@ example : let Z := alone.fittedScores centeredPair
   simp only [Model.fittedScores, example_gain]
   norm_num [alone, centeredPair, Matrix.mul_apply, Fin.sum_univ_two, transpose_apply,
     Function.swap, vecHead, vecTail]
+
+private theorem example_fitted : alone.fittedScores centeredPair = !![-1, 1] := by
+  rw [Model.fittedScores, example_gain]
+  ext i j
+  fin_cases i; fin_cases j <;> norm_num [centeredPair, Matrix.mul_apply]
+
+private theorem example_posterior :
+    (1 : Matrix (Fin 1) (Fin 1) ℝ) - alone.Wᵀ * alone.covariance⁻¹ * alone.W = !![1 / 2] := by
+  rw [example_gain]
+  ext i j
+  fin_cases i; fin_cases j
+  norm_num [alone, Matrix.mul_apply]
+
+/-- The objective at the centered pair, for any one-feature candidate with loading `w` and
+variance `s`: `−½ (2 log s + ((w − 2)² + w²/2 + (2 − w)² + w²/2)/s + 3) − λ|w|`. -/
+private theorem example_objective (p : Model 1 1 1) (lam : NNReal) :
+    alone.emObjective p lam centeredPair =
+      (-1 / 2 : ℝ) * (2 * Real.log (p.ψ 0) +
+        (((-2 + p.W 0 0) ^ 2 + p.W 0 0 ^ 2 / 2) + ((2 - p.W 0 0) ^ 2 + p.W 0 0 ^ 2 / 2)) / p.ψ 0 +
+          3) - (lam : ℝ) * |p.W 0 0| := by
+  rw [Model.emObjective_eq, example_fitted, example_posterior]
+  simp [Fin.sum_univ_two, Matrix.mul_apply, centeredPair]
+  ring
+
+/-- **The EM objective charges the posterior variance once per column.** With unit loading and
+unit noise variance as both the current and the candidate parameters, the posterior means at the
+centered pair are `∓1` with variance `1/2`, so each column contributes `−3/2`. Without the
+posterior variance the value would be `−2`. -/
+example : alone.emObjective alone 0 centeredPair = -3 := by
+  rw [example_objective]
+  norm_num [alone]
+
+/-- At threshold one the single unit loading is charged once for the whole fit, giving `−4`;
+charging it once per column would give `−5`. -/
+example : alone.emObjective alone 1 centeredPair = -4 := by
+  rw [example_objective]
+  norm_num [alone]
+
+noncomputable def nextStep : Model 1 1 1 :=
+  ⟨id, Matrix.of fun _ _ => 1, fun _ => 3 / 2, fun _ => by norm_num⟩
+
+private theorem norm_col (p : Model 1 1 1) :
+    ‖WithLp.toLp 2 (p.W.col 0)‖ = |p.W 0 0| := by
+  rw [EuclideanSpace.norm_eq, Fin.sum_univ_one, Real.norm_eq_abs, sq_abs, Real.sqrt_sq_eq_abs]
+  rfl
+
+/-- **An exact M-step on nonempty data.** From unit loading and unit noise variance at the
+centered pair, with no penalty, the M-step keeps the unit loading and raises the noise variance
+to `3/2`: among unit loadings `w = ±1` and variances `s > 0`, the objective
+`−½ (2 log s + (11 − 8w)/s + 3)` is largest at `w = 1`, `s = 3/2`. -/
+example : alone.IsMStep 0 centeredPair nextStep := by
+  refine ⟨?_, rfl, fun k => ?_⟩
+  · intro p hp
+    have hw : |p.W 0 0| = 1 := (norm_col p).symm.trans (hp.2 0)
+    have hs := p.positive 0
+    change alone.emObjective p 0 centeredPair ≤ alone.emObjective nextStep 0 centeredPair
+    rw [example_objective, example_objective]
+    have hsq : p.W 0 0 ^ 2 = 1 := by rw [← sq_abs, hw, one_pow]
+    have hle : p.W 0 0 ≤ 1 := (le_abs_self _).trans hw.le
+    have hlog : 1 - (2 * p.ψ 0 / 3)⁻¹ ≤ Real.log (2 * p.ψ 0 / 3) :=
+      Real.one_sub_inv_le_log_of_pos (by positivity)
+    rw [Real.log_div (by positivity) (by norm_num), Real.log_mul (by norm_num) hs.ne'] at hlog
+    have h32 : Real.log (3 / 2) = Real.log 3 - Real.log 2 :=
+      Real.log_div (by norm_num) (by norm_num)
+    have hfrac : 3 / p.ψ 0 ≤ ((-2 + p.W 0 0) ^ 2 + p.W 0 0 ^ 2 / 2 +
+        ((2 - p.W 0 0) ^ 2 + p.W 0 0 ^ 2 / 2)) / p.ψ 0 := by
+      apply div_le_div_of_nonneg_right _ hs.le
+      nlinarith
+    have hinv : (2 * p.ψ 0 / 3)⁻¹ = 3 / 2 / p.ψ 0 := by field_simp
+    rw [hinv] at hlog
+    simp only [nextStep, Matrix.of_apply, NNReal.coe_zero, zero_mul, sub_zero]
+    have : 3 / 2 / p.ψ 0 * 2 = 3 / p.ψ 0 := by ring
+    nlinarith
+  · rw [Subsingleton.elim k 0, norm_col]
+    simp [nextStep]
+
+/-- The starting parameters are not an M-step: raising the noise variance to `3/2` increases the
+objective from `−3` to `−log(3/2) − 5/2`. -/
+example : ¬ alone.IsMStep 0 centeredPair alone := by
+  intro h
+  have hn : nextStep ∈ {p : Model 1 1 1 | p.view = alone.view ∧
+      ∀ k, ‖WithLp.toLp 2 (p.W.col k)‖ = 1} := by
+    refine ⟨rfl, fun k => ?_⟩
+    rw [Subsingleton.elim k 0, norm_col]
+    simp [nextStep]
+  have h1 := h.1 hn
+  change alone.emObjective nextStep 0 centeredPair ≤ alone.emObjective alone 0 centeredPair at h1
+  rw [example_objective, example_objective] at h1
+  have hlog : Real.log (3 / 2) < 3 / 2 - 1 :=
+    Real.log_lt_sub_one_of_pos (by norm_num) (by norm_num)
+  norm_num [nextStep, alone] at h1
+  linarith
 
 /-- Even for nonempty score space, an empty sample has zero conditional scatter. -/
 example : (both.sampleLaw 0)[fun u => ∑ j, (u j).1 0 * (u j).1 0 |
