@@ -1,0 +1,117 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Domains.Biology.Ecology.FrequencyDependentWrightFisher
+import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+
+/-!
+# Tests for the Moran-type bounds in the frequency-dependent Wright–Fisher game
+
+* Non-vacuity: the game with payoffs `a = b = 3`, `c = d = 1` and `w = 1 / 2`, where `A` strictly
+  dominates, satisfies the standing assumption, so the conclusions of
+  `moranTypeBounds_frequencyDependentWrightFisher` apply to it; for example
+  `liminf_N p_N(1) > 0`.
+* At `w = 0` both fitnesses are `1` and the standing assumption fails.
+* For two individuals, `p_2(1) = ξ² / (ξ² + (1 - ξ)²)` with `ξ = ξ_2(1)`.
+* A boundary probe for the derivative in `w`: for `N = 2` and `(a, b, c, d) = (4, 2, 3, 1)`, a
+  point of the domain `a > c > 0`, `b > d > 0` where `c > b`, so that `g_2(1) > f_2(1)`, the
+  success probability is `ξ_2(1) = 5 / 11` at `w = 1 / 4` and `3 / 7` at `w = 1 / 2`, and the
+  fixation probability falls from `25 / 61` to `9 / 25`: on that domain `∂p_N(i)/∂w` is positive
+  only where the standing assumption covers `N`.
+-/
+
+namespace DomainsTest.Biology.Ecology.FrequencyDependentWrightFisher
+
+open Filter Real
+open Domains.Biology.Ecology.FrequencyDependentWrightFisher
+open MathlibExt.Probability
+
+-- Non-vacuity of the standing assumption.
+example : ∃ N₀ α γ, StrongSelection 3 3 1 1 (1 / 2) N₀ α γ :=
+  moranTypeBounds_frequencyDependentWrightFisher.2.2.2.1 3 3 1 1 (1 / 2) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num)
+
+-- A conclusion for that game: a single `A` individual invades with positive probability in large
+-- populations.
+example : 0 < liminf (fun N => fixationProb N 3 3 1 1 (1 / 2) (Fin.ofNat (N + 1) 1)) atTop := by
+  obtain ⟨N₀, α, γ, h⟩ := moranTypeBounds_frequencyDependentWrightFisher.2.2.2.1 3 3 1 1 (1 / 2)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+  exact (moranTypeBounds_frequencyDependentWrightFisher.2.2.2.2 3 3 1 1 (1 / 2) N₀ α γ
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    h).2.2.1 1 le_rfl
+
+-- At `w = 0`.
+example (N : ℕ) (a b c d : ℝ) (i : ℕ) : fitA N a b 0 i = 1 ∧ fitB N c d 0 i = 1 :=
+  moranTypeBounds_frequencyDependentWrightFisher.2.1 N a b c d i
+
+example (N₀ : ℕ) (α γ : ℝ) : ¬ StrongSelection 3 3 1 1 0 N₀ α γ :=
+  moranTypeBounds_frequencyDependentWrightFisher.2.2.1 3 3 1 1 N₀ α γ
+
+-- For two individuals the fixation probability from `1` solves
+-- `p = (1 - ξ)² · 0 + 2 ξ (1 - ξ) p + ξ² · 1`.
+private theorem fixationProb_two_one {a b c d w : ℝ}
+    (habs : BinomialChain.IsAbsorbing 2 fun j => xi 2 a b c d w j) :
+    fixationProb 2 a b c d w 1 =
+      xi 2 a b c d w 1 ^ 2 / (xi 2 a b c d w 1 ^ 2 + (1 - xi 2 a b c d w 1) ^ 2) := by
+  have hx := habs.interior 1 (by simp) (by simp)
+  set x := xi 2 a b c d w 1 with hxdef
+  have hden : 0 < x ^ 2 + (1 - x) ^ 2 := by nlinarith [hx.1, hx.2]
+  have hP := BinomialChain.matrix_mem_rowStochastic habs.mem_Icc
+  have habsB : ∀ s ∈ ({0, 2} : Set (Fin 3)),
+      BinomialChain.matrix 2 (fun j => xi 2 a b c d w j) s s = 1 := by
+    rintro s (rfl | rfl)
+    · exact BinomialChain.matrix_zero_zero habs.zero
+    · exact BinomialChain.matrix_last_last habs.last
+  have hreach : ∀ y ∉ ({0, 2} : Set (Fin 3)), ∃ n, ∃ s ∈ ({0, 2} : Set (Fin 3)),
+      0 < (BinomialChain.matrix 2 (fun j => xi 2 a b c d w j) ^ n) y s := by
+    intro y hy
+    have hy1 : y = 1 := by
+      fin_cases y <;> simp_all
+    subst hy1
+    exact ⟨1, 2, by simp, by
+      rw [pow_one]
+      exact BinomialChain.matrix_pos habs (by simp) (by simp) 2⟩
+  have key := Matrix.limUnder_pow_apply_eq_of_harmonic hP habsB hreach (z := 2) (by simp)
+    (φ := ![0, x ^ 2 / (x ^ 2 + (1 - x) ^ 2), 1]) (fun y hy => ?_) (by simp)
+    (fun s hs hs2 => ?_) 1
+  · simpa [fixationProb, BinomialChain.fixationProb] using key
+  · have hy1 : y = 1 := by
+      fin_cases y <;> simp_all
+    subst hy1
+    rw [Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_one]
+    simp only [BinomialChain.matrix_apply]
+    norm_num
+    rw [← hxdef]
+    field_simp
+    ring
+  · rcases hs with rfl | rfl
+    · simp
+    · exact absurd rfl hs2
+
+private theorem absorbing_4231 {w : ℝ} (hw0 : 0 ≤ w) (hw1 : w ≤ 1) :
+    BinomialChain.IsAbsorbing 2 fun j => xi 2 4 2 3 1 w j :=
+  moranTypeBounds_frequencyDependentWrightFisher.1 2 4 2 3 1 w le_rfl (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) hw0 hw1
+
+example : xi 2 4 2 3 1 (1 / 4) 1 = 5 / 11 := by norm_num [xi, fitA, fitB]
+
+example : xi 2 4 2 3 1 (1 / 2) 1 = 3 / 7 := by norm_num [xi, fitA, fitB]
+
+-- The fixation probability falls as `w` rises from `1 / 4` to `1 / 2`.
+example : fixationProb 2 4 2 3 1 (1 / 2) 1 < fixationProb 2 4 2 3 1 (1 / 4) 1 := by
+  rw [fixationProb_two_one (absorbing_4231 (by norm_num) (by norm_num)),
+    fixationProb_two_one (absorbing_4231 (by norm_num) (by norm_num))]
+  norm_num [xi, fitA, fitB]
+
+end DomainsTest.Biology.Ecology.FrequencyDependentWrightFisher
