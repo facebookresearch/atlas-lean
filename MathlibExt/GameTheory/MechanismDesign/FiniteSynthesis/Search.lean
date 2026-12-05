@@ -221,8 +221,10 @@ section Exists
 
 variable [Fintype (Reports T)] [Fintype I] [DecidableEq I] [Fintype O]
 
-/-- Feasible binary payment-free rules meeting a threshold are exactly the payment-free Dirac
-rules of feasible outcome maps meeting it. -/
+/-- A feasible binary payment-free rule with real objective at least `k` exists iff some outcome
+map's zero-charge Dirac rule is feasible and has real objective at least the same `k`, under the
+same normalized prior `p`, score `g`, and arbitrary charge weights `w`. This is equivalence of
+existence statements, not a classification or equality statement about a specified witness. -/
 theorem exists_binary_paymentFree_iff (allow : Reports T → O → Prop) (v : ∀ i, T i → O → ℝ)
     (out : Option (∀ i, T i → ℝ)) (p : StdSimplex ℝ (Reports T)) (g : Reports T → O → ℝ)
     (w : Reports T → I → ℝ) (k : ℝ) :
@@ -258,9 +260,10 @@ end Exists
 
 /-! ### The exact rational search -/
 
-/-- Exact rational input data for the payment-free search: prior weights, allowed outcomes,
-private values, an optional outside option and the designer's outcome score. The prior is
-linked to a normalized real prior (`priorR`) in the correctness theorems. -/
+/-- Rational input data: unrestricted profile weights, allowed outcomes, private values, an
+optional outside option and the outcome score. A probability interpretation requires
+nonnegative weights summing to one. The real correctness results require a normalized real
+prior matching every table weight; `priorR` embeds weights given proofs of those premises. -/
 structure RationalTable (T : I → Type*) (O : Type*) where
   /-- Prior weight of each type profile. -/
   prior : Reports T → ℚ
@@ -277,19 +280,25 @@ namespace RationalTable
 
 variable (D : RationalTable T O)
 
-/-- The allowed-outcome relation. -/
+/-- Outcome `o` is allowed at report `r` exactly when the Boolean entry `D.allow r o` is `true`:
+`allowR r o` is the proposition `D.allow r o = true`. -/
 def allowR : Reports T → O → Prop := fun r o ↦ D.allow r o = true
 
-/-- Real values. -/
+/-- Entrywise rational-to-real valuation cast: `valueR i s o = (D.value i s o : ℝ)`, keeping the
+agent, true type and outcome indices unchanged. -/
 def valueR : ∀ i, T i → O → ℝ := fun i s o ↦ D.value i s o
 
-/-- Real outside option. -/
+/-- Preserve the absence of participation: `none` stays `none`. A supplied `some out` becomes
+`some (fun i s => (out i s : ℝ))`, casting each outside utility without changing its indices. -/
 def outsideR : Option (∀ i, T i → ℝ) := D.outside.map fun out i s ↦ (out i s : ℝ)
 
-/-- Real scores. -/
+/-- Entrywise rational-to-real designer-score cast: `scoreR r o = (D.score r o : ℝ)`. No prior
+weighting or normalization is performed by this cast. -/
 def scoreR : Reports T → O → ℝ := fun r o ↦ D.score r o
 
-/-- The normalized real prior with the table's weights. -/
+/-- Given proofs `h0 : ∀ r, 0 ≤ D.prior r` and `h1 : ∑ r, D.prior r = 1`, embed those rational
+weights unchanged into the real simplex: every coordinate is `(D.prior r : ℝ)`. This does not
+normalize arbitrary weights or divide by their total; nonnegativity and sum one are premises. -/
 def priorR [Fintype (Reports T)] (h0 : ∀ r, 0 ≤ D.prior r) (h1 : ∑ r, D.prior r = 1) :
     StdSimplex ℝ (Reports T) :=
   StdSimplex.ofWeights (fun r ↦ (D.prior r : ℝ)) (fun r ↦ by exact_mod_cast h0 r)
@@ -301,13 +310,23 @@ def priorR [Fintype (Reports T)] (h0 : ∀ r, 0 ≤ D.prior r) (h1 : ∑ r, D.pr
 
 variable [DecidableEq I]
 
-/-- The rational feasibility test of a payment-free outcome map. -/
+/-- The three rational checks for a zero-charge outcome map `a`:
+1. At every report `r`, the selected outcome is allowed: `D.allow r (a r) = true`.
+2. For every agent `i`, true profile `r` and unilateral false report `s`, its true-type value
+   after misreporting is at most its truthful value:
+   `D.value i (r i) (a (Function.update r i s)) ≤ D.value i (r i) (a r)`.
+3. If `D.outside = some out`, then at every true profile and agent,
+   `out i (r i) ≤ D.value i (r i) (a r)`; with `none` this clause is vacuous.
+No prior weight is used in these checks, including at reports of weight zero. -/
 def IsFeasibleMap (a : Reports T → O) : Prop :=
   (∀ r, D.allow r (a r) = true) ∧
     (∀ i (r : Reports T) (s : T i),
       D.value i (r i) (a (Function.update r i s)) ≤ D.value i (r i) (a r)) ∧
       ∀ out ∈ D.outside, ∀ i (r : Reports T), out i (r i) ≤ D.value i (r i) (a r)
 
+/-- The exact rational allowed-outcome, true-type incentive and optional participation checks
+for `a` hold iff its zero-charge Dirac rule is feasible after the table's entrywise real casts.
+No normalization or nonnegativity hypothesis on the table weights is needed for feasibility. -/
 theorem isFeasibleMap_iff [Fintype O] (a : Reports T → O) :
     D.IsFeasibleMap a ↔ Feasible D.allowR D.valueR D.outsideR (diracRule a 0) := by
   rw [feasible_diracRule_zero_iff]
@@ -320,10 +339,14 @@ instance : DecidablePred D.IsFeasibleMap := fun a ↦ by
   unfold IsFeasibleMap
   infer_instance
 
-/-- The exact rational designer value of a payment-free outcome map. -/
+/-- Raw rational weighted sum over all reports: `∑ r, D.prior r * D.score r (a r)`.
+It is computed even for signed or unnormalized table weights, and is an expected designer score
+only when those weights are nonnegative and sum to one. The map has zero charges. -/
 def mapValue (a : Reports T → O) : ℚ :=
   ∑ r, D.prior r * D.score r (a r)
 
+/-- Under a normalized real prior `p` matching `D.prior` at every report, the real cast of the
+raw `mapValue a` equals `objective p D.scoreR w (diracRule a 0)` for any charge weights `w`. -/
 theorem mapValue_cast [Fintype O] (p : StdSimplex ℝ (Reports T))
     (hp : ∀ r, p.weights r = D.prior r) (w : Reports T → I → ℝ) (a : Reports T → O) :
     (D.mapValue a : ℝ) = objective p D.scoreR w (diracRule a 0) := by
@@ -340,8 +363,12 @@ def searchPaymentFree (k : ℚ) : Bool :=
 def optPaymentFree : WithBot ℚ :=
   ((univ.filter D.IsFeasibleMap).image D.mapValue).max
 
-/-- **Exact correctness of the payment-free search** for any normalized real prior with the
-table's weights. -/
+/-- **Exact Dirac-witness correctness.** For a normalized real prior `p` whose weights agree
+pointwise with the table (`∀ r, p.weights r = (D.prior r : ℝ)`) and any charge weights `w`,
+`D.searchPaymentFree k = true` iff there exists an outcome map `a` such that its zero-charge
+Dirac rule is feasible for `D.allowR`, `D.valueR` and `D.outsideR`, and its real objective is at
+least the threshold: `(k : ℝ) ≤ objective p D.scoreR w (diracRule a 0)`. Normalization of `p`
+alone does not replace the pointwise matching hypothesis. -/
 theorem searchPaymentFree_eq_true_iff (k : ℚ) (p : StdSimplex ℝ (Reports T))
     (hp : ∀ r, p.weights r = D.prior r) (w : Reports T → I → ℝ) :
     D.searchPaymentFree k = true ↔
@@ -350,7 +377,12 @@ theorem searchPaymentFree_eq_true_iff (k : ℚ) (p : StdSimplex ℝ (Reports T))
   simp only [searchPaymentFree, decide_eq_true_eq, isFeasibleMap_iff, ← D.mapValue_cast p hp w,
     Rat.cast_le]
 
-/-- The search decides existence of a feasible binary payment-free rule meeting the threshold. -/
+/-- **Exact binary-witness correctness.** For a normalized real prior `p` with
+`∀ r, p.weights r = (D.prior r : ℝ)` at every report, and any charge weights `w`,
+`D.searchPaymentFree k = true` iff there exists a rule `f` that is binary, payment-free and
+feasible for `D.allowR`, `D.valueR` and `D.outsideR`, with real objective at least the threshold:
+`(k : ℝ) ≤ objective p D.scoreR w f`. Both zero charges and pointwise prior agreement are part
+of this equivalence; normalization alone is not enough. -/
 theorem searchPaymentFree_eq_true_iff_binary (k : ℚ) (p : StdSimplex ℝ (Reports T))
     (hp : ∀ r, p.weights r = D.prior r) (w : Reports T → I → ℝ) :
     D.searchPaymentFree k = true ↔
@@ -363,9 +395,11 @@ theorem le_optPaymentFree {a : Reports T → O}
     (D.mapValue a : WithBot ℚ) ≤ D.optPaymentFree :=
   Finset.le_max (mem_image_of_mem _ (mem_filter.2 ⟨mem_univ _, (D.isFeasibleMap_iff a).2 ha⟩))
 
-/-- **The computed optimum.** `optPaymentFree = v` iff some feasible payment-free Dirac rule has
-objective `v` and none has a larger one, under any normalized real prior with the table's
-weights. -/
+/-- **Computed optimum under a matching prior.** For any normalized real prior `p` with
+`∀ r, p.weights r = (D.prior r : ℝ)` and any charge weights `w`, the computed rational optimum
+is `(v : WithBot ℚ)` iff some feasible zero-charge Dirac rule has real objective `(v : ℝ)` and
+every feasible zero-charge Dirac rule has real objective at most `(v : ℝ)`. Both existence of
+an attainer and the universal upper bound use this same pointwise matching prior. -/
 theorem optPaymentFree_eq_coe_iff (v : ℚ) (p : StdSimplex ℝ (Reports T))
     (hp : ∀ r, p.weights r = D.prior r) (w : Reports T → I → ℝ) :
     D.optPaymentFree = v ↔
