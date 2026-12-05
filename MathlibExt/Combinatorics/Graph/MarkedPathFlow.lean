@@ -7,10 +7,12 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Combinatorics.Graph.ArcNetworkDAGDecomposition
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Data.Fintype.Option
+public import MathlibExt.Combinatorics.Graph.ArcNetworkDAGDecomposition
 import Mathlib.Data.Fintype.Sum
+import Mathlib.Order.ConditionallyCompleteLattice.Basic
 
 /-!
 # Marked paths in decompositions of an arc flow
@@ -65,7 +67,7 @@ theorem load_le_of_mem_attainableMarkedWeights {tail head : E → V} {s t : V} {
     {M : Finset E} {z : ℝ} (hz : z ∈ attainableMarkedWeights tail head s t x M)
     (rank : V → ℕ) (hr : ∀ e, rank (tail e) < rank (head e)) {e : E} (he : e ∈ M) : x e ≤ z := by
   obtain ⟨I, inst, p, w, hp, hw, hx, rfl⟩ := hz
-  letI : Fintype I := inst
+  let _ : Fintype I := inst
   rw [← hx, edgeVolume_eq_sum_mem_of_rank hp rank hr]
   unfold markedPathWeight
   apply Finset.sum_le_sum
@@ -74,7 +76,7 @@ theorem load_le_of_mem_attainableMarkedWeights {tail head : E → V} {s t : V} {
   · have hh : (p i).any (fun j => decide (j ∈ M)) = true :=
       List.any_eq_true.mpr ⟨e, hmem, by simp [he]⟩
     simp [hmem, hh]
-  · rw [ite_neg hmem]
+  · rw [ite_eq_right hmem]
     split_ifs
     · simpa only [mul_one] using hw i
     · simp
@@ -90,8 +92,8 @@ the weights attained by nonnegative finite walk decompositions form a convex sub
 theorem convex_attainableMarkedWeights (tail head : E → V) (s t : V) (x : E → ℝ) (M : Finset E) :
     Convex ℝ (attainableMarkedWeights tail head s t x M) := by
   rintro u ⟨I, fI, p, w, hp, hw, hxp, hu⟩ v ⟨J, fJ, r, y, hr, hy, hxr, hv⟩ a b ha hb hab
-  letI : Fintype I := fI
-  letI : Fintype J := fJ
+  let _ : Fintype I := fI
+  let _ : Fintype J := fJ
   let z : I ⊕ J → ℝ := Sum.elim (fun i => a * w i) (fun j => b * y j)
   refine ⟨I ⊕ J, inferInstance, Sum.elim p r, z, ?_, ?_, ?_, ?_⟩
   · rintro (i | j)
@@ -123,7 +125,7 @@ theorem le_outflow_of_mem_attainableMarkedWeights {tail head : E → V} {s t : V
     {M : Finset E} {z : ℝ} (hz : z ∈ attainableMarkedWeights tail head s t x M) (hst : s ≠ t) :
     z ≤ -((incidenceMatrix tail head).mulVec x s) := by
   obtain ⟨I, inst, p, w, hp, hw, hx, rfl⟩ := hz
-  letI : Fintype I := inst
+  let _ : Fintype I := inst
   have hb := incidenceMatrix_mulVec_edgeVolume (orig := fun _ : I => s)
     (dest := fun _ : I => t) hp w s
   have hs : (incidenceMatrix tail head).mulVec x s = -(∑ i, w i) := by
@@ -155,7 +157,9 @@ theorem isGreatest_maximumArcFlowValue (tail head : E → V) (cap : E → ℝ) (
     refine ⟨⟨g, hg, rfl⟩, ?_⟩
     rintro _ ⟨k, hk, rfl⟩
     exact hm k hk
-  simpa only [maximumArcFlowValue, h.csSup_eq] using h
+  have heq : maximumArcFlowValue tail head cap s t = -((incidenceMatrix tail head).mulVec g s) :=
+    IsGreatest.csSup_eq (a := -((incidenceMatrix tail head).mulVec g s)) h
+  simpa only [heq] using h
 
 /-- **Maximum flow avoiding marked arcs.** Restrict the arc type, both endpoint maps and the
 capacity function to the unmarked labels, keeping the original source and sink. -/
