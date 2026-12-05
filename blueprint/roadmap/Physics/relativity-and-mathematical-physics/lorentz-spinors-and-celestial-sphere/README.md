@@ -6,3 +6,4 @@ Two-spinors, the action of the Lorentz group on the sphere of light rays, the st
 - [Apparent circular outline of a moving sphere](apparent-shape-of-moving-sphere.md)
 - [Majorana stellar representation of spin states](majorana-stellar-representation.md)
 - [Two-spinor form of the Dirac equation](two-spinor-dirac-equation.md)
+- [Time-one generators of a restricted Lorentz transformation](time-one-generators-of-a-restricted-lorentz-transformation.md)
