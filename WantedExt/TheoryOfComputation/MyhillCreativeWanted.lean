@@ -20,25 +20,24 @@ set_option autoImplicit false
 namespace Cslib.MyhillCreativeWanted
 
 /-- **m-complete for the recursively enumerable sets.** A set `C` of natural
-numbers is m-complete when every recursively enumerable `B : ℕ → Prop`
-many-one reduces to `C`. The hypothesis that `C` itself is recursively
-enumerable is supplied by the theorem below. -/
+numbers is m-complete when `C` is recursively enumerable and every
+recursively enumerable `B : ℕ → Prop` many-one reduces to `C`. -/
 def ManyOneComplete (C : ℕ → Prop) : Prop :=
-  ∀ B : ℕ → Prop, REPred B → ManyOneReducible B C
+  REPred C ∧ ∀ B : ℕ → Prop, REPred B → ManyOneReducible B C
 
 /-- **1-complete for the recursively enumerable sets.** A set `C` of natural
-numbers is 1-complete when every recursively enumerable `B : ℕ → Prop`
-one-one reduces to `C`. The hypothesis that `C` itself is recursively
-enumerable is supplied by the theorem below. -/
+numbers is 1-complete when `C` is recursively enumerable and every
+recursively enumerable `B : ℕ → Prop` one-one reduces to `C`. -/
 def OneOneComplete (C : ℕ → Prop) : Prop :=
-  ∀ B : ℕ → Prop, REPred B → OneOneReducible B C
+  REPred C ∧ ∀ B : ℕ → Prop, REPred B → OneOneReducible B C
 
 /-- **Myhill's characterization of creative sets.** For a recursively
-enumerable set `C ⊆ ℕ`, the following are equivalent: (a) `C` is creative;
-(b) `C` is one-one equivalent to the halting set `K`; (c) `C` is 1-complete;
-(d) `C` is m-complete. Creativity is the library's
-`Cslib.Decidability.Creative`, and `K` is the library's
-`Cslib.Decidability.haltingSet` (codes halting on `0`).
+enumerable set `C ⊆ ℕ`, the following are equivalent: (a) `C` is creative:
+there is a total computable `q : ℕ → ℕ` such that for every `e`, if `W_e`
+and `C` are disjoint then `q e ∉ C` and `q e ∉ W_e`, where `W_e` is
+`Cslib.Decidability.enumRE e`; (b) `C` is one-one equivalent to the halting
+set `K`, the library's `Cslib.Decidability.haltingSet` (codes halting on
+`0`); (c) `C` is 1-complete; (d) `C` is m-complete.
 
 Source: A. Miller, *Lecture notes in Recursion Theory*, University of
 Wisconsin, 2008,
@@ -47,7 +46,9 @@ Definitions 14.1 and 14.2 and Theorem 14.3 (Myhill), and Section 11,
 Theorem 11.1 (Myhill's isomorphism theorem). -/
 theorem_wanted myhill_creative :
   ∀ {C : ℕ → Prop}, REPred C →
-    (Cslib.Decidability.Creative C ↔
+    ((∃ q : ℕ → ℕ, Computable q ∧
+        ∀ e, (∀ n, Cslib.Decidability.enumRE e n → ¬ C n) →
+          ¬ C (q e) ∧ ¬ Cslib.Decidability.enumRE e (q e)) ↔
         OneOneEquiv C Cslib.Decidability.haltingSet) ∧
       (OneOneEquiv C Cslib.Decidability.haltingSet ↔ OneOneComplete C) ∧
       (OneOneComplete C ↔ ManyOneComplete C)
