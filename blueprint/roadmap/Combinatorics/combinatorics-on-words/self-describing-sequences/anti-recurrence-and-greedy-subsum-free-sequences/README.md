@@ -31,6 +31,7 @@
 - [Digit sums between markers are two less than Fibonacci numbers](upper-wythoff-unsum-word-sum-add-two-is.md)
 - [Digit sums of the words between markers](upper-wythoff-unsum-word-sum-add-two.md)
 - [The gap words are palindromes](upper-wythoff-unsum-palindrome-reverse.md)
+- [The central Fibonacci word of each gap palindrome](upper-wythoff-unsum-palindrome-eq-fib-wo.md)
 - [The palindromes begin and end with the digit 3](upper-wythoff-unsum-palindrome-head-get.md)
 - [A word $3V3$ between markers is followed by a word starting with $3V$](upper-wythoff-unsum-word-prefix-next.md)
 - [When one palindrome is a prefix of the next](upper-wythoff-unsum-palindrome-is-prefix.md)

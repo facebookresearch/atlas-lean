@@ -6,7 +6,7 @@ Let $n_0 > 0$ (the number density of ions of each sign far from the plane), $q_e
 
 $$\phi''(x) = -\frac{q_e n_0}{\epsilon} \big(e^{-q_e\phi/kT} - e^{q_e\phi/kT}\big) = \frac{2 q_e n_0}{\epsilon} \sinh\frac{q_e \phi}{kT} .$$
 
-Its right side is $\phi/D^2 + O(\phi^3)$ as $\phi \to 0$, where $D = \lambda_D$ is the [Debye length](../../../Biology/not-yet-classified/gouy-chapman/debye.md) of this electrolyte, with charge $q_e$, permittivity $\epsilon$ and concentration $n_0$:
+Its right side is $\phi/D^2 + O(\phi^3)$ as $\phi \to 0$, where $D = \lambda_D$ is the [Debye length](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/debye.md) of this electrolyte, with charge $q_e$, permittivity $\epsilon$ and concentration $n_0$:
 
 $$D^2 = \frac{\epsilon k T}{2 n_0 q_e^2} .$$
 
@@ -14,15 +14,15 @@ For the linearized equation $\phi'' = \phi/D^2$ on $[0, \infty)$: every $C^2$ so
 
 $$\phi(x) = \frac{\sigma D}{\epsilon}\, e^{-x/D}, \qquad E_x(x) = \frac{\sigma}{\epsilon}\, e^{-x/D} .$$
 
-This is the small-potential linearization of the problem whose exact decaying solution, for a [prescribed surface charge](../../../Biology/not-yet-classified/gouy-chapman/exists-unique-charge.md), is the Gouy–Chapman profile; the linearization is accurate where $|q_e \phi| \ll kT$.
+This is the small-potential linearization of the problem whose exact decaying solution, for a [prescribed surface charge](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/exists-unique-charge.md), is the Gouy–Chapman profile; the linearization is accurate where $|q_e \phi| \ll kT$.
 
 ## Depends on
 
-- [Debye length](../../../Biology/not-yet-classified/gouy-chapman/debye.md)
+- [Debye length](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/debye.md)
 
 ## Proof depends on
 
-- [Debye length](../../../Biology/not-yet-classified/gouy-chapman/debye.md)
+- [Debye length](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/debye.md)
 
 ## Expansion
 
