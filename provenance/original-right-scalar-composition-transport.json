@@ -1,0 +1,15 @@
+{
+  "production_paths": [
+    "MathlibExt/CategoryTheory/Monoidal/Mod/RightScalarComposition.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/CategoryTheory/Monoidal/Mod/RightScalarCompositionReceivingClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19851",
+  "providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/15956"
+  ],
+  "source_credit": "The original right-module adjunction and canonical scalar compositors.",
+  "scope": "Transport the literal two-map induction and restriction compositors and their mate equation, retaining the original quotient generators and counit.",
+  "validation": "Focused Lean 4.36 producer and nine importing examples; eight standard-only axiom readbacks."
+}
