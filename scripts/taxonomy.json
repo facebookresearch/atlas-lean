@@ -2301,6 +2301,7 @@
   "WantedExt/TheoryOfComputation/SahlqvistCorrespondenceWanted": {"to": "Logic/modal-logic", "title": "Sahlqvist formulas"},
   "WantedExt/TheoryOfComputation/SetCoverSmallPartitionGadgetWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Approximation hardness of classical problems"},
   "WantedExt/TheoryOfComputation/SimpleSetExistence": {"to": "TheoryOfComputation/computability", "title": "Halting problem and Rice's theorem"},
+  "WantedExt/TheoryOfComputation/SmallSetExpansionWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "SDP Optimality and Approximation Resistance"},
   "WantedExt/TheoryOfComputation/StrassenAsymptoticSpectrumWanted": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Laser Method and Tensor Barriers"},
   "WantedExt/TheoryOfComputation/SubshiftForbiddenPatternsWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
   "WantedExt/TheoryOfComputation/TreeAutomataWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Automata on infinite trees"},
