@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/ModelCategory/CellularUnion.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "4ece5d8d761dc43a732cc9e45c4536d4fceeca64dc30d8161d37567a797c1602", "rationale": "Extract the original CellularSource union and inclusion adapters into the same-ordinal effective union module boundary, retaining the actual original union, supports, inclusions and cardinality estimates."}
+  ]
+}
