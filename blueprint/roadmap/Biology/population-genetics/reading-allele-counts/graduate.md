@@ -54,7 +54,7 @@ Finally observe four independent copies **with replacement** from the new genera
 
 ## Frontier and reading
 
-**Frontier exercise, not an open theorem.** Compose the transition row and the observation row for all positive $M,n$ and every initial count, including endpoints. The [finite-sum argument](observation-after-drift.md) shows exactly what a formal proof must certify: the $M$ term is variation in the population; the $n$ term remains only because of how that population was observed. More allele counts would not prove the identity, and the identity would not show that any particular population obeys the model. See Coop (August 2020), §4.1 and Appendix A.2.
+**Frontier exercise, not an open theorem.** Compose the transition row for $M=2N$ gene copies in a diploid population with the observation row for $n$ draws, for all positive integers $N,n$ and every initial count, including endpoints. The [finite-sum argument](observation-after-drift.md) shows exactly what a formal proof must certify: the $M$ term is variation in the population; the $n$ term remains only because of how that population was observed. More allele counts would not prove the identity, and the identity would not show that any particular population obeys the model. See Coop (August 2020), §4.1 and Appendix A.2.
 
 - [Graham Coop, *Population and Quantitative Genetics*](https://www.zoology.ubc.ca/~whitlock/bio434/popgen_notes.pdf), August 2020, chapters 2–4, §6.2 and Appendix A.2.
 - [Matthias Birkner, *Stochastic models from population biology*](https://www.staff.uni-mainz.de/birkner/lehre_archiv/smpb-30.6.05.pdf), TU Berlin, June 2005, §1.1, pp. 1–2.
