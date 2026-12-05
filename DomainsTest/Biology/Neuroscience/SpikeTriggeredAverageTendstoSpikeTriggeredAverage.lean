@@ -17,8 +17,9 @@ import Mathlib.Probability.ProductMeasure
 # Tests for the consistency of the spike-triggered average
 
 * `spikeTriggeredAverage` computed from the definition: it is `0` with no pairs and whenever
-  the first `N` responses sum to `0` (the convention `0⁻¹ = 0`), it reads only the first `N`
-  pairs, and two pairs with responses `1` and `3` give `(1/4) • (x₀ + 3 • x₁)`;
+  the first `N` responses sum to `0` (the convention `0⁻¹ = 0`), including responses `1` and `-1`
+  that cancel while the weighted stimulus sum does not, it reads only the first `N` pairs, and two
+  pairs with responses `1` and `3` give `(1/4) • (x₀ + 3 • x₁)`;
 * `covMatrix` is the uncentered second-moment matrix: for a point mass at `v` it is `v vᵀ`, so a
   point mass at `1` in `ℝ¹` has `covMatrix = 1` while its covariance
   `Σ₀₀ - (∫ x₀)²` is `0`;
@@ -54,6 +55,27 @@ example {n : ℕ} {Ω : Type*} (Z : ℕ → Ω → (Fin n → ℝ) × ℝ) (N : 
     (h : ∀ i < N, (Z i ω).2 = 0) : spikeTriggeredAverage Z N ω = 0 := by
   have h0 : ∑ i ∈ range N, (Z i ω).2 = 0 := sum_eq_zero fun i hi => h i (mem_range.1 hi)
   simp [spikeTriggeredAverage, h0]
+
+/-- Whenever the first `N` responses sum to `0`, the spike-triggered average is `0`, whatever
+the stimuli and even when individual responses are nonzero (the convention `0⁻¹ = 0`). -/
+example {n : ℕ} {Ω : Type*} (Z : ℕ → Ω → (Fin n → ℝ) × ℝ) (N : ℕ) (ω : Ω)
+    (h : ∑ i ∈ range N, (Z i ω).2 = 0) : spikeTriggeredAverage Z N ω = 0 := by
+  simp [spikeTriggeredAverage, h]
+
+/-- Cancelling responses: stimulus `x₀` with response `1`, then `x₁` with response `-1`. -/
+def cancellingPairs {n : ℕ} (x₀ x₁ : Fin n → ℝ) : ℕ → Unit → (Fin n → ℝ) × ℝ :=
+  fun i _ => if i = 0 then (x₀, 1) else (x₁, -1)
+
+/-- Responses `1` and `-1` cancel, so `STA_2 = 0` although the weighted sum `x₀ - x₁` need not
+be `0`: here `x₀ = (1, 0)` and `x₁ = (0, 2)`. -/
+example : spikeTriggeredAverage (cancellingPairs ![1, 0] ![0, 2]) 2 () = 0 ∧
+    ∑ i ∈ range 2, (cancellingPairs ![(1 : ℝ), 0] ![0, 2] i ()).2 •
+      (cancellingPairs ![(1 : ℝ), 0] ![0, 2] i ()).1 ≠ 0 := by
+  refine ⟨?_, ?_⟩
+  · simp [spikeTriggeredAverage, cancellingPairs, sum_range_succ]
+  · intro h
+    have h0 := congrFun h 0
+    simp [cancellingPairs, sum_range_succ] at h0
 
 /-- Two stimulus–response pairs: stimulus `x₀` with response `1`, then `x₁` with response `3`. -/
 def twoPairs {n : ℕ} (x₀ x₁ : Fin n → ℝ) : ℕ → Unit → (Fin n → ℝ) × ℝ :=
