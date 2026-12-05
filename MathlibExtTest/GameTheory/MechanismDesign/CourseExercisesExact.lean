@@ -307,4 +307,76 @@ theorem ex6_indep_lp (x : Col T1 (Fin 1) → ℚ) (hx : IsLPFeasible irReq negI 
 theorem ex6_indep_subsidy : IsLPFeasible irReq negI (encode (fun _ _ => 1) (fun _ _ => -1)) := by
   decide +kernel
 
+/-! ### Exercise 6.2: completeness on the posted-price-3 table -/
+
+/-- The lesson's coordinate order `(z_Ls, z_Lk, z_Hs, z_Hk, t_L⁺, t_L⁻, t_H⁺, t_H⁻)` of the
+compiler's columns (outcome `1` is a sale, `0` keeps the item). -/
+def lessonCol : Fin 8 → Col T1 (Fin 2)
+  | 0 => .inl (rL, 1)
+  | 1 => .inl (rL, 0)
+  | 2 => .inl (rH, 1)
+  | 3 => .inl (rH, 0)
+  | 4 => .inr (.inl (rL, 0))
+  | 5 => .inr (.inr (rL, 0))
+  | 6 => .inr (.inl (rH, 0))
+  | 7 => .inr (.inr (rH, 0))
+
+/-- **Exercise 6.2.** For `m = (0, 0; 1, 3)` (no sale at `L`; sale at price `3` at `H`, the posted
+price `3`), `encode m` is `(0, 1, 1, 0, 0, 0, 3, 0)` in the lesson's coordinate order, which lists
+every column once; the lesson's rows 1–8 (`compilerRow`, see `ex5_1`) evaluate to
+`1, −1, 1, −1, 0, 0, 0, −2` against right-hand sides `1, −1, 1, −1, 0, 0, 0, 0`, so the vector is
+feasible for DSIC and ex-post IR; and its objective `c·x` is `3/2 = S(m)`. -/
+theorem ex6_2 :
+    encode (postedQ 3) (postedT 3) = rows (1, 0) (0, 1) 0 3 ∧
+      Function.Bijective lessonCol ∧
+      (∀ k, rows (1, 0) (0, 1) 0 3 (lessonCol k) = ![0, 1, 1, 0, 0, 0, 3, 0] k) ∧
+      (∀ k, Matrix.mulVec (matrix dsicIR revenueI) (rows (1, 0) (0, 1) 0 3) (compilerRow k) =
+        ![1, -1, 1, -1, 0, 0, 0, -2] k) ∧
+      (∀ k, rhs dsicIR revenueI (compilerRow k) = ![1, -1, 1, -1, 0, 0, 0, 0] k) ∧
+      IsLPFeasible dsicIR revenueI (rows (1, 0) (0, 1) 0 3) ∧
+      objectiveCoeff revenueI ⬝ᵥ rows (1, 0) (0, 1) 0 3 = 3 / 2 ∧
+      objective revenueI (postedQ 3) (postedT 3) = 3 / 2 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · funext c; revert c; decide +kernel
+  · rw [Fintype.bijective_iff_injective_and_card]
+    exact ⟨by decide +kernel, by decide +kernel⟩
+  all_goals decide +kernel
+
+/-! ### Exercise 1.1: which of the three checker conditions fails -/
+
+/-- The low report's row of `x` sums to one. -/
+abbrev SumOneAtL (x : Col T1 (Fin 2) → ℚ) : Prop := ∑ o, decodeQ x rL o = 1
+/-- The low report's row of `x` is nonnegative. -/
+abbrev NonnegAtL (x : Col T1 (Fin 2) → ℚ) : Prop := ∀ o, 0 ≤ decodeQ x rL o
+/-- The low report's row of `x` puts no mass on an outcome that `I` forbids there. -/
+abbrev SupportAtL (I : Instance (Fin 1) T1 (Fin 2) ℚ) (x : Col T1 (Fin 2) → ℚ) : Prop :=
+  ∀ o, I.allowed rL o = false → decodeQ x rL o = 0
+
+/-- **Exercise 1.1 (the conditions).** With every outcome allowed, row (a) `(keep 1, sell 1)`
+fails only the sum and row (b) `(keep 3/2, sell −1/2)` fails only nonnegativity; with only `sell`
+allowed, row (c) `(1/2, 1/2)` fails only the support condition. -/
+theorem ex1_1_conditions :
+    (¬ SumOneAtL (rows (1, 1) (1, 0) 0 0) ∧ NonnegAtL (rows (1, 1) (1, 0) 0 0) ∧
+        SupportAtL revenueI (rows (1, 1) (1, 0) 0 0)) ∧
+      (SumOneAtL (rows (3 / 2, -1 / 2) (1, 0) 0 0) ∧
+        ¬ NonnegAtL (rows (3 / 2, -1 / 2) (1, 0) 0 0) ∧
+        SupportAtL revenueI (rows (3 / 2, -1 / 2) (1, 0) 0 0)) ∧
+      (SumOneAtL (rows (1 / 2, 1 / 2) (1, 0) 0 0) ∧ NonnegAtL (rows (1 / 2, 1 / 2) (1, 0) 0 0) ∧
+        ¬ SupportAtL sellOnlyAtL (rows (1 / 2, 1 / 2) (1, 0) 0 0)) := by
+  decide +kernel
+
+/-- **Exercise 1.1 (only `sell` allowed).** The checker rejects rows (a) and (b) also when only
+`sell` is allowed at `L`: (a) fails the sum and the support condition (mass `1` on `keep`) but is
+nonnegative; (b) sums to one but fails nonnegativity and the support condition (mass `3/2` on
+`keep`). -/
+theorem ex1_1_sell_only :
+    (¬ IsLPFeasible noReq sellOnlyAtL (rows (1, 1) (1, 0) 0 0) ∧
+        ¬ SumOneAtL (rows (1, 1) (1, 0) 0 0) ∧ NonnegAtL (rows (1, 1) (1, 0) 0 0) ∧
+        ¬ SupportAtL sellOnlyAtL (rows (1, 1) (1, 0) 0 0)) ∧
+      (¬ IsLPFeasible noReq sellOnlyAtL (rows (3 / 2, -1 / 2) (1, 0) 0 0) ∧
+        SumOneAtL (rows (3 / 2, -1 / 2) (1, 0) 0 0) ∧
+        ¬ NonnegAtL (rows (3 / 2, -1 / 2) (1, 0) 0 0) ∧
+        ¬ SupportAtL sellOnlyAtL (rows (3 / 2, -1 / 2) (1, 0) 0 0)) := by
+  decide +kernel
+
 end MathlibExtTest.GameTheory.MechanismDesign.CourseExercisesExact
