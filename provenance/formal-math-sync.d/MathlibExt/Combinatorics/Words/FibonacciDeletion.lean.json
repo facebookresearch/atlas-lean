@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Words/FibonacciDeletion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "16e97ab7adc962bd154aedf5764c72c66ec44070e41d5409c9ac912ca7ecca82", "rationale": "Move and prove the relative position formula for the deleted Fibonacci word (Coons, Ramsey and Strungaru, Theorem 43), preserving the declaration name, statement and docstring. Also: Prove Theorem 44 on iterated Fibonacci deletion and use the public binary-word and Fibonacci prefix API for the single-deletion proof."}
+  ]
+}

@@ -52,3 +52,4 @@
 - [Hypotheses of the linear-gap log-odds correspondence](linear-gap-log-odds.md)
 - [Log-odds of one alignment](log-align-prob-div-background.md)
 - [Log-odds Viterbi is linear-gap Needleman–Wunsch](log-viterbi-div-background.md)
+- [Context-dependent pair hidden Markov models](context-dependent-pair-hidden-markov-models/README.md)

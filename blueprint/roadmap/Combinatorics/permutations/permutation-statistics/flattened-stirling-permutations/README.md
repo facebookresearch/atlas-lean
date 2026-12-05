@@ -36,3 +36,41 @@
 - [The word of a type $B$ set partition is a flattened Stirling permutation](type-bflattened-word-mem-flattened-stirl.md)
 - [The map $\varphi$ is a bijection from type $B$ set partitions onto flattened Stirling permutations](bij-on-type-bflattened-word.md)
 - [Number of runs of the word of a type $B$ set partition](word-run-count-type-bflattened-word.md)
+
+- [The first letter of a nonempty flattened word is minimal](first-le.md)
+
+- [Comparison of descent targets in a flattened word](le-of-descents.md)
+
+- [Adler-labelled blocks represent every nonzero block pair](exists-mem-adler-block-labels.md)
+
+- [Length of the word list of a type $B$ partition](length-type-bflattened-word-list.md)
+
+- [The zero block is closed under negation](neg-mem-part-zero.md)
+
+- [Negation of a block in a type $B$ partition](part-neg.md)
+
+- [Adler-labelled blocks exclude zero](zero-not-mem-part-of-mem-adler-block-lab.md)
+
+- [Letter multiplicities in a doubled word](count-doubled-word.md)
+
+- [An Adler label is unique in its block](eq-of-part-eq-of-mem-adler-block-labels.md)
+
+- [Type $B$ partitions by negation and zero](is-type-bset-partition-iff-neg-closed-an.md)
+
+- [Adler labels lie in the signed interval](mem-icc-of-mem-adler-block-labels.md)
+
+- [Membership in the Adler block labels](mem-adler-block-labels.md)
+
+- [Membership in the shifted set](mem-type-bshift.md)
+
+- [Agreement of the indexed word and its list](of-fn-type-bflattened-word-of-length-eq.md)
+
+- [Adler-labelled blocks are not negatives of each other](part-ne-neg-part-of-mem-adler-block-labe.md)
+
+- [Right-to-left word of a signed partition](reverse-type-bflattened-word-list.md)
+
+- [Order of a doubled word](sorted-le-doubled-word.md)
+
+- [Wrapped word from its sorted enumeration](wrapped-word-eq-of-sort-eq.md)
+
+- [Wrapping an inserted minimum](wrapped-word-insert-of-lt.md)
