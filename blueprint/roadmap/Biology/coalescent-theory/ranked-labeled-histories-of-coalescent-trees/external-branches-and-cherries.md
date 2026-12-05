@@ -8,11 +8,11 @@ with solutions $\mu_n = n/3$ for $n \ge 3$ and $\sigma^2_n = 2n/45$ for $n \ge 5
 
 ## Depends on
 
-- [Expected block counts weighted by coalescence times sum to $2/i$](../expected-site-frequency-spectrum/sum-block-count-mul-inv-choose-two.md)
+- [Expected block counts weighted by coalescence times sum to $2/i$](../site-frequency-spectrum/expected-site-frequency-spectrum/sum-block-count-mul-inv-choose-two.md)
 
 ## Proof depends on
 
-- [Random-joining law on block-size lists](../expected-site-frequency-spectrum/random-joining.md)
+- [Random-joining law on block-size lists](../site-frequency-spectrum/expected-site-frequency-spectrum/random-joining.md)
 
 ## Expansion
 

@@ -17,7 +17,7 @@ unordered genotypes only; genotypes ordered by parental origin can deviate by $O
 
 ## Depends on
 
-- [One generation of haploid selection](../natural-selection-fisher-s-theorem-and-the-price/select.md)
+- [One generation of haploid selection](../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
 
 ## Proof depends on
 
