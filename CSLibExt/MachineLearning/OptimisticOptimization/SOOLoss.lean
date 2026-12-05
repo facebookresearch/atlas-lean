@@ -61,14 +61,15 @@ variable {P : HierarchicalPartition X K}
 /-- **Loss of SOO.** Let `P` be a hierarchical partition of `X` with branching factor `K`, `ℓ` a
 semi-metric on `X`, and `f : X → ℝ` locally smooth around a maximizer `x*` with respect to `ℓ`
 (`IsLocallySmoothAroundMax ℓ f`), with maximum `f* = f x*`. Let `δ` bound the diameters of the
-cells (`P.BoundsDiameters ℓ δ`), let the cells be well shaped for `ℓ` and `δ` with constant `ν`
-(`P.WellShaped ℓ δ ν`), and let `d ≥ 0` and `C > 0` satisfy the `ν`-near-optimality condition up
-to `δ 0` for `f` (`NearOptimalityCondition ℓ f ν (δ 0) d C`). Let `H ≥ 1` and `n` be integers, and
-let `h(n)` be the smallest integer `h ≥ 0` such that `n ≤ C * H * ∑_{l=0}^{h} δ l ^ (-d)`, the sum
-over `Finset.range (h + 1)` of real powers (`Real.rpow`); it exists. Then every run of SOO with
-budget `n` and the constant depth function `h_max(t) = H` (`P.IsSOORun f (fun _ ↦ H) n e r`)
-returns the point `x(n) = P.center r.1 r.2`, whose loss `r_n = loss f (x(n))`, which is
-`f* - f (x(n))` (`loss_eq_max_sub`), satisfies `r_n ≤ δ (min (h(n)) (H + 1))`.
+cells (`P.BoundsDiameters ℓ δ`), let the cells be well shaped for `ℓ` and `δ` with a real constant
+`ν` (`P.WellShaped ℓ δ ν`), and let `d ≥ 0` and `C > 0` satisfy the `ν`-near-optimality condition
+up to `δ 0` for `f` (`NearOptimalityCondition ℓ f ν (δ 0) d C`). Let `H ≥ 1` and `n ≥ 0` be
+integers, and let `h(n)` be the smallest integer `h ≥ 0` such that
+`n ≤ C * H * ∑_{l=0}^{h} δ l ^ (-d)`, the sum over `Finset.range (h + 1)` of real powers
+(`Real.rpow`); it exists. Then every run of SOO with budget `n` and the constant depth function
+`h_max(t) = H` (`P.IsSOORun f (fun _ ↦ H) n e r`) returns the point `x(n) = P.center r.1 r.2`,
+whose loss `r_n = loss f (x(n))`, which is `f* - f (x(n))` (`loss_eq_max_sub`), satisfies
+`r_n ≤ δ (min (h(n)) (H + 1))`.
 
 The conclusion reads: some `hn` is the least element (`IsLeast`) of the set of the integers `h`
 with `n ≤ C * H * ∑_{l=0}^{h} δ l ^ (-d)`, and `loss f (x(n)) ≤ δ (min hn (H + 1))`. A least
@@ -86,8 +87,8 @@ hypotheses), the depth function with `h_max(t) = 1` for `t < 49` and `h_max(t) =
 and the budget `n = 49` give `r_49 ≥ δ(2)`, whereas the bound with `h_max(49) = 5` in place of `H`
 gives `δ(4)`.
 
-The page takes `ν > 0` and `n ≥ 1`; the theorem holds for every real `ν` and every integer `n ≥ 0`
-(for `n = 0`, `h(0) = 0` and the run returns the root). -/
+The statement allows every real `ν` and every integer `n ≥ 0`; for `n = 0`, `h(0) = 0` and the run
+returns the root, whose loss is at most `δ 0`. -/
 theorem IsSOORun.exists_isLeast_and_loss_le {ℓ : SemiMetric X} {f : X → ℝ}
     (hf : IsLocallySmoothAroundMax ℓ f) {δ : ℕ → ℝ} (hδ : P.BoundsDiameters ℓ δ) {ν d C : ℝ}
     (hshape : P.WellShaped ℓ δ ν) (hcond : NearOptimalityCondition ℓ f ν (δ 0) d C)

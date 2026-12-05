@@ -37,6 +37,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasFibonacciTelescoping
 public import MathlibExt.NumberTheory.MelhamGibonacci
 public import MathlibExt.NumberTheory.Recurrences.LucasDoublingReciprocalSeries
 public import MathlibExt.NumberTheory.Recurrences.WeightedBinomialEvenStep
+public import MathlibExt.NumberTheory.Recurrences.GeneralizedFibonacciIdentities
 
 /-!
 # Fibonacci identities via Fibonacci functions
@@ -143,109 +144,6 @@ public theorem_wanted gibonacci_seed_lucas_like_identity
     (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j) (k r : ℤ) :
     G 0 * (H (r + k) + H (r + k - 2)) + G 1 * (H (r + k + 1) + H (r + k - 1)) =
       G r * (H k + H (k - 2)) + G (r + 1) * (H (k + 1) + H (k - 1))
-
-/-- **Hoggatt–Bicknell-type binomial sum with Fibonacci cubes.** Let $F_m$ denote the Fibonacci
-numbers, extended to all integers $m$ by $F_{-m} = (-1)^{m+1} F_m$. If
-$G : \mathbb{Z} \to \mathbb{R}$ satisfies $G_{j+2} = G_{j+1} + G_j$ for every integer $j$, then
-for every natural number $n$ and all integers $k$ and $r$,
-$$
-\sum_{j=0}^{4n+1} (-1)^{j+1} \binom{4n+1}{j} F_{j+k}^3 G_{j+r}
-= 25^n \left(F_{2n+k+1}^3 G_{2n+r+1} - F_{2n+k}^3 G_{2n+r}\right).
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 31
-(`jis-2024-24.6.2-prop-31`). -/
-public theorem_wanted alternating_binomial_sum_fib_cube_mul_gibonacci
-    (G : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j) (n : ℕ) (k r : ℤ) :
-    ∑ j ∈ Finset.range (4 * n + 2), -(-1 : ℝ) ^ j * ((4 * n + 1).choose j : ℝ) *
-        (Int.fib (j + k) : ℝ) ^ 3 * G (j + r) =
-      (25 : ℝ) ^ n * ((Int.fib (2 * n + k + 1) : ℝ) ^ 3 * G (2 * n + r + 1) -
-        (Int.fib (2 * n + k) : ℝ) ^ 3 * G (2 * n + r))
-
-/-- **Hoggatt–Bicknell-type binomial sum of four gibonacci sequences.** Let
-$E, G, H, I : \mathbb{Z} \to \mathbb{R}$ satisfy $E_{j+2} = E_{j+1} + E_j$ for every integer $j$,
-and likewise $G$, $H$ and $I$. Then for every natural number $n$ and all integers $k$, $r$, $s$
-and $t$,
-$$
-\sum_{j=0}^{4n+1} (-1)^{j+1} \binom{4n+1}{j} E_{j+k} G_{j+r} H_{j+s} I_{j+t}
-= 25^n \left(E_{2n+k+1} G_{2n+r+1} H_{2n+s+1} I_{2n+t+1} -
-E_{2n+k} G_{2n+r} H_{2n+s} I_{2n+t}\right).
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 32
-(`jis-2024-24.6.2-prop-32`). -/
-public theorem_wanted alternating_binomial_sum_four_gibonacci_product
-    (E G H I : ℤ → ℝ) (hE : ∀ j : ℤ, E (j + 2) = E (j + 1) + E j)
-    (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
-    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j)
-    (hI : ∀ j : ℤ, I (j + 2) = I (j + 1) + I j) (n : ℕ) (k r s t : ℤ) :
-    ∑ j ∈ Finset.range (4 * n + 2), -(-1 : ℝ) ^ j * ((4 * n + 1).choose j : ℝ) *
-        E (j + k) * G (j + r) * H (j + s) * I (j + t) =
-      (25 : ℝ) ^ n *
-        (E (2 * n + k + 1) * G (2 * n + r + 1) * H (2 * n + s + 1) * I (2 * n + t + 1) -
-          E (2 * n + k) * G (2 * n + r) * H (2 * n + s) * I (2 * n + t))
-
-
-/-- **Two-sequence Gelin–Cesàro derivative identity for gibonacci sequences.** Let
-$G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
-$G_{j+2} = G_{j+1} + G_j$ and $H_{j+2} = H_{j+1} + H_j$ for every integer $j$, and put
-$e_G = G_0^2 - G_1^2 + G_0 G_1$. Then for all integers $k$ and $r$,
-$$
-H_{k+r-2} G_{k-1} G_{k+1} G_{k+2} + G_{k-2} H_{k+r-1} G_{k+1} G_{k+2} +
-G_{k-2} G_{k-1} H_{k+r+1} G_{k+2} + G_{k-2} G_{k-1} G_{k+1} H_{k+r+2} =
-4 H_{k+r} G_k^3 - 2 e_G G_0 (H_{r+2} + H_r) + 2 e_G G_1 (H_{r+1} + H_{r-1}).
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 42
-(`jis-2024-24.6.2-prop-42`). -/
-public theorem_wanted gibonacci_gelin_cesaro_two_sequence
-    (G H : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
-    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j) (k r : ℤ) :
-    H (k + r - 2) * G (k - 1) * G (k + 1) * G (k + 2) +
-        G (k - 2) * H (k + r - 1) * G (k + 1) * G (k + 2) +
-        G (k - 2) * G (k - 1) * H (k + r + 1) * G (k + 2) +
-        G (k - 2) * G (k - 1) * G (k + 1) * H (k + r + 2) =
-      4 * H (k + r) * G k ^ 3 -
-        2 * (G 0 ^ 2 - G 1 ^ 2 + G 0 * G 1) * G 0 * (H (r + 2) + H r) +
-        2 * (G 0 ^ 2 - G 1 ^ 2 + G 0 * G 1) * G 1 * (H (r + 1) + H (r - 1))
-
-
-/-- **Companion Lucas sequence identity for Horadam sequences.** Let $P$, $Q$ be real numbers
-with $Q \neq 0$. Let $W \colon \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = P W_{j+1} - Q W_j$
-for every integer $j$, and let $V \colon \mathbb{Z} \to \mathbb{R}$ (the companion Lucas sequence)
-satisfy the same recurrence with $V_0 = 2$ and $V_1 = P$. Then for all integers $k$, $r$,
-$$V_r W_{k+1} - Q V_{r-1} W_k = W_{k+r+1} - Q W_{k+r-1}.$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 49
-(`jis-2024-24.6.2-prop-49`). -/
-public theorem_wanted horadam_companion_lucas_mul_identity
-    (V W : ℤ → ℝ) (P Q : ℝ) (hQ : Q ≠ 0)
-    (hV : ∀ j : ℤ, V (j + 2) = P * V (j + 1) - Q * V j) (hV0 : V 0 = 2) (hV1 : V 1 = P)
-    (hW : ∀ j : ℤ, W (j + 2) = P * W (j + 1) - Q * W j) (k r : ℤ) :
-    V r * W (k + 1) - Q * V (r - 1) * W k = W (k + r + 1) - Q * W (k + r - 1)
-
-/-- **Companion Binet formula for generalized Fibonacci sequences.** Let $p$ be a real number and
-let $W : \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = p W_{j+1} + W_j$ for every integer $j$. Put
-$\sigma = (p + \sqrt{p^2 + 4})/2$ and $\tau = (p - \sqrt{p^2 + 4})/2$. Then for every integer
-$j$,
-$$
-(W_1 - W_0 \tau) \sigma^j + (W_1 - W_0 \sigma) \tau^j = W_{j+1} + W_{j-1}.
-$$
-
-Here $A = W_1 - W_0 \tau$ and $B = W_1 - W_0 \sigma$ are the Binet constants of $W$, so that
-$W_j = (A \sigma^j - B \tau^j)/(\sigma - \tau)$.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Lemma 13
-(`jis-2024-24.6.2-lem-13`). -/
-public theorem_wanted generalizedFibonacci_binet_add_eq_add
-    (W : ℤ → ℝ) (p : ℝ) (hW : ∀ j : ℤ, W (j + 2) = p * W (j + 1) + W j) (σ τ : ℝ)
-    (hσ : σ = (p + √(p ^ 2 + 4)) / 2) (hτ : τ = (p - √(p ^ 2 + 4)) / 2) (j : ℤ) :
-    (W 1 - W 0 * τ) * σ ^ j + (W 1 - W 0 * σ) * τ ^ j = W (j + 1) + W (j - 1)
 
 /-- **Real part of the derivative of the generalized Fibonacci function at integers.** Let $p$
 be a real number and let $W : \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = p W_{j+1} + W_j$ for

@@ -25,7 +25,8 @@ is exact: every $y \in B_{\mathrm{cris}}$ is $\varphi(x) - x$ for some $x \in B_
 
 ## Proof depends on
 
-- [Structure of the rings of periods](structure-of-the-period-rings.md), for Theorem 7.26 (3), the exact sequences $0 \to \mathbb{Q}_p(r) \to \operatorname{Fil}^r B_{\mathrm{cris}} \to B_{\mathrm{cris}} \to 0$ given by $p^{-r}\varphi - 1$, and Theorem 7.28 (1)–(3), from which Theorem 7.28 (4) follows (its items 3 and 4)
+- [The exact sequences 0 → Q_p(r) → Fil^r B_cris → B_cris → 0](period-rings/a-cris-and-b-cris/exact-sequences-for-fil-r-b-cris.md), for Theorem 7.26 (3), the exact sequences $0 \to \mathbb{Q}_p(r) \to \operatorname{Fil}^r B_{\mathrm{cris}} \to B_{\mathrm{cris}} \to 0$ given by $p^{-r}\varphi - 1$
+- [Frobenius eigenspaces of B_cris^+ and the ring B_e](period-rings/frobenius-eigenspaces-of-b-cris-plus.md), for Theorem 7.28 (1)–(3), from which Theorem 7.28 (4) follows
 
 ## Sources
 

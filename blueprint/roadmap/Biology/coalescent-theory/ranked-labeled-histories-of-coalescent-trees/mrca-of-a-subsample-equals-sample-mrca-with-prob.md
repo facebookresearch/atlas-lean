@@ -6,7 +6,7 @@ common ancestor of the $m$ genes is the most recent common ancestor of all $n$ w
 $$\frac{(n + 1)(m - 1)}{(n - 1)(m + 1)} ;$$
 
 this equals $1$ when $m = n$, equals $(n + 1)/(3(n - 1))$ when $m = 2$, and for every $m$ it equals the
-[probability $p_{n,m}$ that a pair is still in separate lineages](../segregating-sites-and-pairwise-differences/pair-separate-prob.md) while $m$ lineages remain, and tends to $(m - 1)/(m + 1)$ as
+[probability $p_{n,m}$ that a pair is still in separate lineages](../site-frequency-spectrum/segregating-sites-and-pairwise-differences/pair-separate-prob.md) while $m$ lineages remain, and tends to $(m - 1)/(m + 1)$ as
 $n \to \infty$.
 
 The two subtrees below the root contain $K$ and $n - K$ of the genes, where $K$ is uniform on $\{1, \dots, n - 1\}$
@@ -21,7 +21,7 @@ $$1 - \frac{2}{n - 1} \sum_{k=m}^{n-1} \frac{\binom km}{\binom nm} = 1 - \frac{2
 ## Depends on
 
 - [Random joining](random-joining.md)
-- [Probability that a pair lies in separate lineages](../segregating-sites-and-pairwise-differences/pair-separate-prob.md)
+- [Probability that a pair lies in separate lineages](../site-frequency-spectrum/segregating-sites-and-pairwise-differences/pair-separate-prob.md)
 
 ## Sources
 

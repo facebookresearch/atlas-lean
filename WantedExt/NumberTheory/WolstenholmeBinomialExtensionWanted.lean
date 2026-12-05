@@ -127,28 +127,6 @@ public theorem_wanted ringChoose_mul_prime_sub_congr_cprime (p m k : ℕ) (n : �
 
 /-! ### Explicit congruences modulo `p^3`, ..., `p^7` -/
 
-/-- **The congruence for $\binom{np}{kp}$ modulo $p^3$.** Let $p \ge 5$ be a prime, let $k$ be a
-natural number and let $n$ be an integer. For an integer $x$ and a natural number $r$ write
-$\binom{x}{r} = x(x-1)\cdots(x-r+1)/r!$, and let $v_p$ be the $p$-adic valuation on
-$\mathbb{Q}$. Let
-$$
-X = \binom{np}{kp} - \binom{n}{k} - \frac{k(n-k)}{2} \binom{n}{k} \left(\binom{2p}{p} - 2\right).
-$$
-Then either $X = 0$, or $\binom{n}{3} \ne 0$ and $v_p(X) \ge 3 + v_p\big(\binom{n}{3}\big)$; that
-is, $X \equiv 0 \pmod{p^{3+v_p(\binom{n}{3})}}$, and $X = 0$ when $\binom{n}{3} = 0$.
-
-The paper allows $n \in \mathbb{Z}_p$; only integers $n$ are covered here.
-
-Source: Walid Kehila, *An Extension of Wolstenholme's Theorem by Binomial
-Coefficients*, INTEGERS 26 (2026), Article A32, Proposition 2
-(`integers-2026-A32-prop-2`). -/
-public theorem_wanted ringChoose_mul_prime_sub_congr_pow_three (p k : ℕ) (n : ℤ) (hp : p.Prime)
-    (hp5 : 5 ≤ p) :
-    let C : ℤ → ℕ → ℚ := fun x r => ((Ring.choose x r : ℤ) : ℚ)
-    let X : ℚ := C (n * p) (k * p) - C n k -
-      (k : ℚ) * (n - k) / 2 * C n k * (((2 * p).choose p : ℚ) - 2)
-    X = 0 ∨ (C n 3 ≠ 0 ∧ 3 + padicValRat p (C n 3) ≤ padicValRat p X)
-
 /-- **The congruence for $\binom{np}{kp}$ modulo $p^4$ via $\binom{2p}{p}$ alone.** Let
 $p \ge 7$ be a prime, let $k$ be a natural number and let $n$ be an integer. For an integer $x$
 and a natural number $r$ write $\binom{x}{r} = x(x-1)\cdots(x-r+1)/r!$, and let $v_p$ be the
@@ -173,37 +151,6 @@ public theorem_wanted ringChoose_mul_prime_sub_congr_pow_four_two_mul (p k : ℕ
     let X : ℚ := C (n * p) (k * p) - C n k -
       (n : ℚ) * k * (n - k) / 4 * C n k * (((2 * p).choose p : ℚ) - 2)
     X = 0 ∨ 4 + padicValRat p (C n 4) ≤ padicValRat p X
-
-/-- **The congruence for $\binom{np}{kp}$ modulo $p^5$.** Let $p \ge 11$ be a prime, let $k$ be a
-natural number and let $n$ be an integer. For an integer $x$ and a natural number $r$ write
-$\binom{x}{r} = x(x-1)\cdots(x-r+1)/r!$, and let $v_p$ be the $p$-adic valuation on
-$\mathbb{Q}$. Put $C_{00} = -(k^2 - kn + 2n^2 - 15n + 35)/6$, $C_{21} = (n-4)(n-3)/2$,
-$C_{31} = (n-2)(4-n)/3$, $C_{41} = (2k^2 - 2kn + n^2 - 3n + 4)/12$ and
-$C_{42} = (n-k-1)(k-1)/12$, and let
-$$
-X = \binom{np}{kp} - \binom{n}{k} - \frac{k(n-k)}{2} \binom{n}{k} \Big(C_{00} +
-C_{21} \binom{2p}{p} + C_{31} \binom{3p}{p} + C_{41} \binom{4p}{p} + C_{42} \binom{4p}{2p}\Big).
-$$
-Then either $X = 0$, or $\binom{n}{5} \ne 0$ and $v_p(X) \ge 5 + v_p\big(\binom{n}{5}\big)$; that
-is, $X \equiv 0 \pmod{p^{5+v_p(\binom{n}{5})}}$, and $X = 0$ when $\binom{n}{5} = 0$.
-
-The paper allows $n \in \mathbb{Z}_p$; only integers $n$ are covered here.
-
-Source: Walid Kehila, *An Extension of Wolstenholme's Theorem by Binomial
-Coefficients*, INTEGERS 26 (2026), Article A32, Proposition 4
-(`integers-2026-A32-prop-4`). -/
-public theorem_wanted ringChoose_mul_prime_sub_congr_pow_five (p k : ℕ) (n : ℤ) (hp : p.Prime)
-    (hp11 : 11 ≤ p) :
-    let C : ℤ → ℕ → ℚ := fun x r => ((Ring.choose x r : ℤ) : ℚ)
-    let b : ℕ → ℕ → ℚ := fun j i => ((j * p).choose (i * p) : ℚ)
-    let N : ℚ := n
-    let K : ℚ := k
-    let X : ℚ := C (n * p) (k * p) - C n k -
-      K * (N - K) / 2 * C n k *
-        (-(K ^ 2 - K * N + 2 * N ^ 2 - 15 * N + 35) / 6 + (N - 4) * (N - 3) / 2 * b 2 1 +
-          (N - 2) * (4 - N) / 3 * b 3 1 + (2 * K ^ 2 - 2 * K * N + N ^ 2 - 3 * N + 4) / 12 * b 4 1 +
-          (N - K - 1) * (K - 1) / 12 * b 4 2)
-    X = 0 ∨ (C n 5 ≠ 0 ∧ 5 + padicValRat p (C n 5) ≤ padicValRat p X)
 
 /-- **The congruence for $\binom{np}{kp}$ modulo $p^6$.** Let $p \ge 11$ be a prime, let $k$ be a
 natural number and let $n$ be an integer. For an integer $x$ and a natural number $r$ write
