@@ -1,3 +1,18 @@
 # Epidemic outbreaks on multi-type random graphs
 
+- [Vertex](vertex.md)
+- [Community](community.md)
+- [Total Pop](total-pop.md)
+- [Vertex Index](vertex-index.md)
+- [Edge Prob](edge-prob.md)
+- [Mean Matrix](mean-matrix.md)
+- [Spectral Radius Mat](spectral-radius-mat.md)
+- [Edge Slots](edge-slots.md)
+- [Edge Set Weight](edge-set-weight.md)
+- [Adj](adj.md)
+- [Component Set](component-set.md)
+- [Graph Prob](graph-prob.md)
+- [Offspring PGF](offspring-pgf.md)
+- [Is Survival Prob](is-survival-prob.md)
+- [Is Connected Pattern](is-connected-pattern.md)
 - [Giant component of multi-community random contact graphs](giant-component-of-multi-community-random-contact-graphs.md)
