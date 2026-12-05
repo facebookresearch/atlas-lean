@@ -12,7 +12,9 @@ $\| F \|^2 \le \operatorname{tr}(F^2) \le \operatorname{tr}(H^2) \le d \| H \|^2
 rescaling $F \mapsto \lambda F$, $G \mapsto G / \lambda$ with $\lambda = \sqrt{\| G \| / \| F \|}$ makes both norms equal to
 $\sqrt{\| F \| \| G \|}$ and keeps both traces zero.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Spectral theorem for normal matrices](../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): an eigenbasis of $H$
 
