@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.Approximation.KnapsackDensity
+public import Mathlib.Data.List.MinMax
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -35,8 +36,9 @@ On a tie the prefix is returned. Main results:
   `CSLibExt.Algorithms.Lean.Approximation.KnapsackDensity` by the value of the prefix plus the
   value of one retained item (`fracValue_fracFill_le_add`), and the fractional value bounds every
   feasible set (`totalValue_le_fracValue_fracGreedy`).
-* `solve_value_le_two_mul_densityHalf` and `densityHalf_value_le_solve`: in terms of the
-  optimum computed by the verified dynamic program `solve`, `OPT ≤ 2 · returned ≤ 2 · OPT`.
+* `solve_value_le_two_mul_densityHalf`: if every item has positive weight, the optimum computed
+  by `solve` is at most twice the returned value. Conversely, `densityHalf_value_le_solve` bounds
+  the returned value by the optimum without any positivity hypothesis.
 * `greedyPrefix_loss`: the prefix alone has no constant guarantee: for `W > 2` and the items
   `(1, 2), (W, W)` the prefix is worth `2` while the second item alone is feasible and worth `W`.
 
@@ -71,73 +73,12 @@ of weight at most $W$. -/
 def greedyPrefix (capacity : Nat) : Finset (Fin items.length) :=
   densityPrefix items (densityOrder items capacity) capacity
 
-/-- **Most valuable position of a list.** The first position of largest value in a list, or
-`none` for the empty list. -/
-def bestOf : List (Fin items.length) → Option (Fin items.length)
-  | [] => none
-  | j :: l =>
-      match bestOf l with
-      | none => some j
-      | some b => if (items.get b).value ≤ (items.get j).value then some j else some b
-
 /-- **Best feasible singleton.** The set $\{j\}$ for the first position $j$ of largest value among
 the items of weight at most $W$, or the empty set if there is no such item. -/
 def bestSingleton (capacity : Nat) : Finset (Fin items.length) :=
-  match bestOf items (fittingPositions items capacity) with
+  match (fittingPositions items capacity).argmax (fun j => (items.get j).value) with
   | none => ∅
   | some j => {j}
-
-/-- **The most valuable position lies in the list.** -/
-theorem mem_of_bestOf_eq_some {l : List (Fin items.length)} {m : Fin items.length}
-    (h : bestOf items l = some m) : m ∈ l := by
-  induction l generalizing m with
-  | nil => simp [bestOf] at h
-  | cons j l ih =>
-      simp only [bestOf] at h
-      split at h
-      · cases h
-        exact List.mem_cons_self
-      · rename_i b hb
-        split_ifs at h
-        · cases h
-          exact List.mem_cons_self
-        · cases h
-          exact List.mem_cons_of_mem j (ih hb)
-
-/-- **Lists with a position have a most valuable position.** -/
-theorem bestOf_ne_none {l : List (Fin items.length)} (h : l ≠ []) : bestOf items l ≠ none := by
-  cases l with
-  | nil => exact absurd rfl h
-  | cons j l =>
-      simp only [bestOf]
-      split
-      · simp
-      · split_ifs <;> simp
-
-/-- **The most valuable position dominates the list.** -/
-theorem le_of_bestOf_eq_some {l : List (Fin items.length)} {m : Fin items.length}
-    (h : bestOf items l = some m) {j : Fin items.length} (hj : j ∈ l) :
-    (items.get j).value ≤ (items.get m).value := by
-  induction l generalizing m with
-  | nil => simp at hj
-  | cons a l ih =>
-      simp only [bestOf] at h
-      split at h
-      · rename_i hnone
-        cases h
-        rcases List.mem_cons.mp hj with rfl | hj
-        · exact le_rfl
-        · exact absurd hnone (bestOf_ne_none items (List.ne_nil_of_mem hj))
-      · rename_i b hb
-        split_ifs at h with hba
-        · cases h
-          rcases List.mem_cons.mp hj with rfl | hj
-          · exact le_rfl
-          · exact (ih hb hj).trans hba
-        · cases h
-          rcases List.mem_cons.mp hj with rfl | hj
-          · exact (Nat.lt_of_not_le hba).le
-          · exact ih hb hj
 
 /-- **Density half-approximation.** For knapsack items and a capacity $W$, return the greedy
 density prefix if its total value is at least that of the best feasible singleton, and the best
@@ -169,7 +110,8 @@ private theorem totalValue_insert' {i : Fin items.length} {s : Finset (Fin items
     (hi : i ∉ s) : totalValue items (insert i s) = (items.get i).value + totalValue items s :=
   Finset.sum_insert hi
 
-/-- **The prefix respects the capacity.** -/
+/-- **The prefix respects the capacity.** For a list of distinct positions, the total weight of
+its density prefix is at most the capacity. -/
 theorem densityPrefix_feasible (ord : List (Fin items.length)) (hnd : ord.Nodup) (c : Nat) :
     Feasible items c (densityPrefix items ord c) := by
   induction ord generalizing c with
@@ -235,7 +177,7 @@ theorem bestSingleton_feasible (capacity : Nat) :
   split
   · simp [Feasible, totalWeight]
   · rename_i j hj
-    have hmem := mem_of_bestOf_eq_some items hj
+    have hmem := List.argmax_mem hj
     simp only [fittingPositions, List.mem_filter, decide_eq_true_eq] at hmem
     simpa [Feasible, totalWeight] using hmem.2
 
@@ -250,9 +192,9 @@ theorem value_le_bestSingleton (capacity : Nat) {j : Fin items.length}
   unfold bestSingleton
   split
   · rename_i hnone
-    exact absurd hnone (bestOf_ne_none items (List.ne_nil_of_mem hjr))
+    exact (List.ne_nil_of_mem hjr (List.argmax_eq_none.mp hnone)).elim
   · rename_i m hm
-    simpa [totalValue] using le_of_bestOf_eq_some items hm hjr
+    simpa [totalValue] using List.le_of_mem_argmax hjr hm
 
 /-- **The greedy prefix is feasible.** -/
 theorem greedyPrefix_feasible (capacity : Nat) :
@@ -305,8 +247,8 @@ theorem densityHalf_approx (hpos : ∀ x ∈ items, 0 < x.weight) (capacity : Na
   rw [densityHalf_value_eq_max]
   omega
 
-/-- **Comparison with the exact optimum.** The optimum value computed by the verified dynamic
-program `solve` is at most twice the value returned by `densityHalf`. -/
+/-- **Comparison with the exact optimum.** If every item has positive weight, the optimum value
+computed by `solve` is at most twice the value returned by `densityHalf`. -/
 theorem solve_value_le_two_mul_densityHalf (hpos : ∀ x ∈ items, 0 < x.weight) (capacity : Nat) :
     (solve items capacity).ret.value ≤ 2 * (densityHalf items capacity).value := by
   obtain ⟨hfeas, hval, -⟩ := solve_correct items capacity
