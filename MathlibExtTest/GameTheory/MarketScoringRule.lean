@@ -25,7 +25,8 @@ rule:
   two traders, and one trader making the whole move is paid the same total;
 * the one-shot best response at belief `(3/4, 1/4)` against the uniform market report, with the
   value of the gain, and zero gain from not trading;
-* the log rule: the genuine best response with positive old, target and alternative reports, the
+* the log rule: the genuine best response with positive old, target and alternative reports
+  (alternative different from the belief), a tie when all three reports coincide, the
   totalized real comparison with an arbitrary old report, and a zero entry of the old report at
   which the totalized increment is a finite real number although the log-score gain is
   unbounded.
@@ -158,8 +159,8 @@ theorem logRule_totalized_increment :
   simp [increment, logRule]
 
 /-- Genuine log market scoring rule with positive old report `(1/2, 1/2)`, belief `(3/4, 1/4)`
-and alternative `(1/3, 2/3)`: payments are log ratios of positive numbers, and the belief is the
-strictly better target. -/
+and alternative `(1/3, 2/3) ≠ (3/4, 1/4)`: the compared expected log ratios are logs of positive
+numbers, and the belief is the strictly better target. -/
 theorem logRatio_best_response :
     ∑ i, ![3 / 4, 1 / 4] i * Real.log (![1 / 3, 2 / 3] i / ![1 / 2, 1 / 2] i) <
       ∑ i, ![3 / 4, 1 / 4] i * Real.log (![3 / 4, 1 / 4] i / ![1 / 2, 1 / 2] i) :=
@@ -173,8 +174,8 @@ theorem logRatio_best_response :
       have := congrFun h 0
       norm_num at this)
 
-/-- Genuine form, not trading: the old report `(1/2, 1/2)` as the alternative earns exactly `0`,
-so moving to the belief `(3/4, 1/4)` earns the positive amount
+/-- Genuine form, not trading: with the old report `(1/2, 1/2)` as the alternative, its expected
+log ratio is exactly `0`, and the belief `(3/4, 1/4)` has the positive expected log ratio
 `(3/4) log (3/2) + (1/4) log (1/2)`. -/
 theorem logRatio_gain_over_no_trade :
     ∑ i, ![3 / 4, 1 / 4] i * Real.log (![1 / 2, 1 / 2] i / ![1 / 2, 1 / 2] i) = 0 ∧
@@ -200,5 +201,13 @@ theorem logRatio_gain_over_no_trade :
   refine ⟨h0, h1, ?_⟩
   rw [← h1]
   linarith
+
+/-- When the old report, the belief and the alternative are all `(1/2, 1/2)`, the two expected log
+ratios are both `0`: they tie, so `expectedLogRatio_lt` needs `q' ≠ p`. -/
+theorem logRatio_tie_all_equal :
+    ∑ i, ![1 / 2, 1 / 2] i * Real.log (![1 / 2, 1 / 2] i / ![1 / 2, 1 / 2] i) = 0 ∧
+      ¬ (∑ i, ![1 / 2, 1 / 2] i * Real.log (![1 / 2, 1 / 2] i / ![1 / 2, 1 / 2] i) <
+        ∑ i, ![1 / 2, 1 / 2] i * Real.log (![1 / 2, 1 / 2] i / ![1 / 2, 1 / 2] i)) :=
+  ⟨by simp, lt_irrefl _⟩
 
 end MathlibExtTest.GameTheory.MarketScoringRule
