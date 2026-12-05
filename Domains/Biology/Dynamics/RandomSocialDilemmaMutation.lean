@@ -23,13 +23,13 @@ import MathlibExt.MeasureTheory.Measure.Lebesgue.AreaBySections
 # Three equilibria of random replicator–mutator social dilemmas
 
 In the replicator–mutator social dilemma (`ReplicatorMutatorSocialDilemma`) with temptation `T`,
-sucker's payoff `S` and mutation probability `q`, the equilibria are the roots in `[0, 1]` of the
-cubic `(T + S - 1) x³ + (1 - T - 2 S + q (S - 1 - T)) x² + (S + q (T - S)) x`, and there are
-`numEquilibria T S q` of them. A random social dilemma draws `(T, S)` uniformly from the rectangle
-of its game (`payoffRectangle`): `[1, 2] × [-1, 0]` for the Prisoner's Dilemma (PD),
-`[1, 2] × [0, 1]` for the Snow-Drift game (SD), `[0, 1] × [-1, 0]` for the Stag Hunt (SH) and
-`[0, 1] × [0, 1]` for the Harmony game (H); `probEquilibria G q k` is the probability of exactly
-`k` equilibria.
+sucker's payoff `S` and the mutation matrix of a real `q`, the equilibria are the roots in `[0, 1]`
+of the cubic `(T + S - 1) x³ + (1 - T - 2 S + q (S - 1 - T)) x² + (S + q (T - S)) x`, and
+`numEquilibria T S q` counts them, with infinitely many counted as `0`. A random social dilemma
+draws `(T, S)` uniformly from the rectangle of its game (`payoffRectangle`): `[1, 2] × [-1, 0]` for
+the Prisoner's Dilemma (PD), `[1, 2] × [0, 1]` for the Snow-Drift game (SD), `[0, 1] × [-1, 0]` for
+the Stag Hunt (SH) and `[0, 1] × [0, 1]` for the Harmony game (H); `probEquilibria G q k` is the
+probability of exactly `k` equilibria.
 
 For `q > 0`, three equilibria means `c < 0`, `X < 0` and `X² + 4 q c > 0`, where
 `c = S + q (T - S)` and `X = (1 - q) (T - 1) + q S` (`numEquilibria_eq`). In the coordinates `X`
@@ -93,18 +93,24 @@ def payoffRectangle : SocialDilemma → Set (ℝ × ℝ)
   | .stagHunt => Icc 0 1 ×ˢ Icc (-1) 0
   | .harmony => Icc 0 1 ×ˢ Icc 0 1
 
-/-- **Probability of `k` equilibria in a random replicator–mutator social dilemma.** For a social
-dilemma `G`, a mutation probability `q` and `k : ℕ`, the probability that the replicator–mutator
-social dilemma with temptation `T`, sucker's payoff `S` and mutation probability `q` has
-`numEquilibria T S q = k` equilibria, when `(T, S)` is uniform on the payoff rectangle of `G`
-(`payoffRectangle G`): `[1, 2] × [-1, 0]` for the Prisoner's Dilemma, `[1, 2] × [0, 1]` for the
-Snow-Drift game, `[0, 1] × [-1, 0]` for the Stag Hunt and `[0, 1] × [0, 1]` for the Harmony game.
-The uniform law is Lebesgue measure restricted to the rectangle and divided by its area,
-`volume[|payoffRectangle G]`, under which `T` and `S` are independent and uniform on the two sides.
+/-- **Probability of `k` equilibria in a random replicator–mutator social dilemma.** For one of the
+four games `G`, a real `q` and `k : ℕ`, the probability that the replicator–mutator social dilemma
+with temptation `T`, sucker's payoff `S` and the matrix `mutation q` has exactly `k` equilibria
+(`numEquilibria T S q = k`, with infinitely many equilibria counted as `0`), when `(T, S)` is
+uniform on the payoff rectangle of `G` (`payoffRectangle G`): `[1, 2] × [-1, 0]` for the Prisoner's
+Dilemma, `[1, 2] × [0, 1]` for the Snow-Drift game, `[0, 1] × [-1, 0]` for the Stag Hunt and
+`[0, 1] × [0, 1]` for the Harmony game. The uniform law is Lebesgue measure restricted to the
+rectangle and divided by its area, `volume[|payoffRectangle G]`, under which `T` and `S` are
+independent and uniform on the two sides.
+
+Duong and Han's version: `T` and `S` independent and uniform on the intervals of each game
+(`T ∼ U(1, 2)` and `S ∼ U(-1, 0)` for the Prisoner's Dilemma, and so on), for a mutation probability
+`q` with `0 < q ≤ 1/2` in their results.
 
 Source: M. H. Duong and T. A. Han, "Statistics of the number of equilibria in random social
-dilemma evolutionary games with mutation", *Eur. Phys. J. B* 94 (2021), 171, §1.2 (random social
-dilemmas, with `T` and `S` uniform on the intervals of each game). -/
+dilemma evolutionary games with mutation", *Eur. Phys. J. B* 94 (2021), 171; arXiv:2107.06025,
+§1.2 (random social dilemmas, with `T` and `S` uniform on the intervals of each game) and
+Theorem 1.1. -/
 def probEquilibria (G : SocialDilemma) (q : ℝ) (k : ℕ) : ℝ :=
   (volume[|payoffRectangle G]).real {p : ℝ × ℝ | numEquilibria p.1 p.2 q = k}
 
@@ -1926,6 +1932,15 @@ private theorem probOn_one_eq {R : Set (ℝ × ℝ)} (hq : 0 < q) (hR1 : volume 
     simp only [mem_ofPred_eq] at hp hp'
     omega
 
+-- When `p₂ = 1`, also `p₁ = p₃ = 0`, as `p₁ = 1 - p₂ - p₃` and both are nonnegative.
+private theorem probEquilibria_one_three_eq_zero {G : SocialDilemma} (hq : 0 < q)
+    (h2 : probEquilibria G q 2 = 1) : probEquilibria G q 1 = 0 ∧ probEquilibria G q 3 = 0 := by
+  have h : probEquilibria G q 1 = 1 - probEquilibria G q 2 - probEquilibria G q 3 :=
+    probOn_one_eq hq (volume_payoffRectangle G)
+  have h1 : 0 ≤ probEquilibria G q 1 := measureReal_nonneg
+  have h3 : 0 ≤ probEquilibria G q 3 := measureReal_nonneg
+  constructor <;> linarith
+
 end TwoEquilibria
 
 private theorem probThree_eq {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1 / 2) :
@@ -1987,17 +2002,19 @@ private theorem probThree_eq {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1 / 2) :
       _ = q / (2 * (1 - q)) := by field_simp
 
 /-- **Equilibrium counts of replicator–mutator dynamics in uniformly random social dilemmas.**
-For the replicator–mutator social dilemma with temptation $T$, sucker's payoff $S$ and mutation
-probability $q$ (payoffs $a_{11} = 1$, $a_{12} = S$, $a_{21} = T$, $a_{22} = 0$), whose equilibria
-are the roots in $[0, 1]$ of the right-hand side $\dot x$ of the dynamics (`equilibria`,
-`numEquilibria`), write $p_k^G$ for `probEquilibria G q k`, the probability of exactly $k$
-equilibria when $(T, S)$ is uniform on the rectangle of the game $G$: $[1, 2] \times [-1, 0]$ for
-the Prisoner's Dilemma (PD), $[0, 1] \times [-1, 0]$ for the Stag Hunt (SH), $[1, 2] \times [0, 1]$
-for the Snow-Drift game (SD) and $[0, 1] \times [0, 1]$ for the Harmony game (H). Then:
+For the replicator–mutator social dilemma with temptation $T$, sucker's payoff $S$ and a real
+$q$ (payoffs $a_{11} = 1$, $a_{12} = S$, $a_{21} = T$, $a_{22} = 0$, mutation matrix
+`mutation q`), whose equilibria are the roots in $[0, 1]$ of the right-hand side $\dot x$ of the
+dynamics (`equilibria`), counted by `numEquilibria` with infinitely many counted as $0$, write
+$p_k^G$ for `probEquilibria G q k`, the probability of exactly $k$ equilibria when $(T, S)$ is
+uniform on the rectangle of the game $G$: $[1, 2] \times [-1, 0]$ for the Prisoner's Dilemma (PD),
+$[0, 1] \times [-1, 0]$ for the Stag Hunt (SH), $[1, 2] \times [0, 1]$ for the Snow-Drift game
+(SD) and $[0, 1] \times [0, 1]$ for the Harmony game (H). Then:
 
 1. $x = 0$ is always an equilibrium, and for $q \ge 0$ there are $1$, $2$ or $3$ equilibria unless
    $q = 0$, $T = 1$ and $S = 0$ (where $\dot x = 0$ for every $x$).
-2. For $0 < q \le 1/2$: $p_2^{SD} = p_2^{H} = 1$, $p_2^{SH} = \frac{q}{2(1-q)}$, and
+2. For $0 < q \le 1/2$: $p_2^{SD} = p_2^{H} = 1$ and $p_1^{SD} = p_3^{SD} = p_1^{H} = p_3^{H} = 0$,
+   $p_2^{SH} = \frac{q}{2(1-q)}$, and
    $p_2^{PD} = \frac{3q}{2(1-q)}$ for $q \le 1/3$, $p_2^{PD} = 3 - \frac{1}{2q(1-q)}$ for
    $q \ge 1/3$.
 3. Without mutation, $\dot x$ (the first component of `replicatorMutatorField` in the state
@@ -2025,6 +2042,12 @@ for the Snow-Drift game (SD) and $[0, 1] \times [0, 1]$ for the Harmony game (H)
      $p_3^{PD} \le \frac{q}{2(1-q)}$.
 5. In each of the four games, $p_1 = 1 - p_2 - p_3$ for $q > 0$.
 
+Duong and Han's version: items 2 and 4 for the same ranges of $q$, except that they write the
+last formula for $p_3^{PD}$ for $0 \le q \le (3-\sqrt5)/2$; the equilibrium $x = 0$ of item 1 and
+the factorization of item 3, whose roots they name $0$, $1$ and $S/(T+S-1)$ without the condition
+$T + S \ne 1$; and item 5 for SH and PD with $0 < q < 1/2$; they take $q$ to be a mutation
+probability.
+
 Source: M. H. Duong and T. A. Han, "Statistics of the number of equilibria in random social
 dilemma evolutionary games with mutation", *Eur. Phys. J. B* 94 (2021), 171; arXiv:2107.06025,
 §1.2 (the random games), §2.2 (items 1 and 3), Theorem 1.1 (item 2), Theorems 1.2, 2.3 and 2.6,
@@ -2035,6 +2058,8 @@ theorem probEquilibria_randomSocialDilemma :
       numEquilibria T S q = 1 ∨ numEquilibria T S q = 2 ∨ numEquilibria T S q = 3) ∧
     (∀ q : ℝ, 0 < q → q ≤ 1 / 2 →
       probEquilibria .snowDrift q 2 = 1 ∧ probEquilibria .harmony q 2 = 1 ∧
+      probEquilibria .snowDrift q 1 = 0 ∧ probEquilibria .snowDrift q 3 = 0 ∧
+      probEquilibria .harmony q 1 = 0 ∧ probEquilibria .harmony q 3 = 0 ∧
       probEquilibria .stagHunt q 2 = q / (2 * (1 - q)) ∧
       (q ≤ 1 / 3 → probEquilibria .prisonersDilemma q 2 = 3 * q / (2 * (1 - q))) ∧
       (1 / 3 ≤ q → probEquilibria .prisonersDilemma q 2 = 3 - 1 / (2 * q * (1 - q)))) ∧
@@ -2080,9 +2105,7 @@ theorem probEquilibria_randomSocialDilemma :
     ∀ (G : SocialDilemma) (q : ℝ), 0 < q →
       probEquilibria G q 1 = 1 - probEquilibria G q 2 - probEquilibria G q 3 := by
   refine ⟨zero_mem_equilibria, fun T S q hq h => ?_,
-    fun q hq hq1 => ⟨probTwo_snowdrift hq hq1, probTwo_harmony hq hq1,
-      probTwo_stagHunt hq hq1, fun h => probTwo_prisonersDilemma_of_le hq h,
-      fun h => probTwo_prisonersDilemma_of_ge h hq1⟩,
+    fun q hq hq1 => ?_,
     fun T S x => ⟨by rw [replicatorMutatorField_zero]; ring, field_zero T S x⟩,
     fun T S x h => roots_zero h,
     fun T S h => numEquilibria_zero_eq_three ?_, fun T S h => numEquilibria_zero_eq_two ?_,
@@ -2092,6 +2115,12 @@ theorem probEquilibria_randomSocialDilemma :
   · rcases hq.lt_or_eq with hq | rfl
     · exact numEquilibria_mem hq T S
     · exact numEquilibria_zero_mem (h.resolve_left fun h' => h' rfl)
+  · have hSD : probEquilibria .snowDrift q 2 = 1 := probTwo_snowdrift hq hq1
+    have hH : probEquilibria .harmony q 2 = 1 := probTwo_harmony hq hq1
+    exact ⟨hSD, hH, (probEquilibria_one_three_eq_zero hq hSD).1,
+      (probEquilibria_one_three_eq_zero hq hSD).2, (probEquilibria_one_three_eq_zero hq hH).1,
+      (probEquilibria_one_three_eq_zero hq hH).2, probTwo_stagHunt hq hq1,
+      fun h => probTwo_prisonersDilemma_of_le hq h, fun h => probTwo_prisonersDilemma_of_ge h hq1⟩
   · simp only [SocialDilemma.Ordering] at h
     rcases h with ⟨h1, -, h3, h4⟩ | ⟨h1, h2, -, h4⟩
     · exact Or.inl ⟨h1, h3, h4⟩

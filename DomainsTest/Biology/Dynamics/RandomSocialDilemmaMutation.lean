@@ -21,7 +21,8 @@ roots are explicit: at `q = 4 / 9` (`√q = 2 / 3`, `√(1 - 2 q) = 1 / 3`) the 
 `q ≤ 4 / 9` give the rationals `p₃^SH = 59 / 125` and `p₃^PD = 1 / 40`, which are also the values
 of the formulas for `q > 4 / 9` there; at `q = 1 / 4`, `q = 9 / 20` and `q = 49 / 100` the values
 involve `√2`, `√5` or nothing. The probabilities of two equilibria at `q = 1 / 4` and `q = 1 / 3`,
-the vanishing of `p₁^PD` at `q = 9 / 20`, `p₁^SD = -p₃^SD` at `q = 1 / 4`, the bound
+the vanishing of `p₁^PD` at `q = 9 / 20` and of `p₁` and `p₃` in the Snow-Drift and Harmony games
+at `q = 1 / 4`, the bound
 `p₃^PD ≤ q / (2 (1 - q))`, the counts and roots without mutation for a Snow-Drift and a Prisoner's
 Dilemma game, the exception `T = 1`, `S = 0` without mutation, where every `x ∈ [0, 1]` is an
 equilibrium, and a Stag Hunt game with the three equilibria `0`, `1 / 2` and `4 / 5` at
@@ -126,8 +127,8 @@ example : probEquilibria .prisonersDilemma (9 / 20) 3 = 2 / 99 := by
 example : probEquilibria .prisonersDilemma (9 / 20) 1 = 0 := by
   obtain ⟨-, -, hTwo, -, -, -, -, -, hThree, hOne⟩ := probEquilibria_randomSocialDilemma
   obtain ⟨-, hPD⟩ := hThree (9 / 20) (by norm_num) (by norm_num)
-  rw [hOne .prisonersDilemma (9 / 20) (by norm_num),
-    (hTwo (9 / 20) (by norm_num) (by norm_num)).2.2.2.2 (by norm_num), hPD.2.1 (by norm_num)]
+  obtain ⟨-, -, -, -, -, -, -, -, hPD2⟩ := hTwo (9 / 20) (by norm_num) (by norm_num)
+  rw [hOne .prisonersDilemma (9 / 20) (by norm_num), hPD2 (by norm_num), hPD.2.1 (by norm_num)]
   norm_num
 
 -- `Area(D ∩ D₂) = (1 - 2 q) p₃^PD = 1 / 495` at `q = 9 / 20`.
@@ -159,14 +160,14 @@ example : probEquilibria .snowDrift (1 / 4) 2 = 1 ∧ probEquilibria .harmony (1
     probEquilibria .stagHunt (1 / 4) 2 = 1 / 6 ∧
     probEquilibria .prisonersDilemma (1 / 4) 2 = 1 / 2 := by
   obtain ⟨-, -, hTwo, -⟩ := probEquilibria_randomSocialDilemma
-  obtain ⟨h1, h2, h3, h4, -⟩ := hTwo (1 / 4) (by norm_num) (by norm_num)
+  obtain ⟨h1, h2, -, -, -, -, h3, h4, -⟩ := hTwo (1 / 4) (by norm_num) (by norm_num)
   refine ⟨h1, h2, ?_, ?_⟩
   · rw [h3]; norm_num
   · rw [h4 (by norm_num)]; norm_num
 
 example : probEquilibria .prisonersDilemma (1 / 3) 2 = 3 / 4 := by
   obtain ⟨-, -, hTwo, -⟩ := probEquilibria_randomSocialDilemma
-  obtain ⟨-, -, -, h4, h5⟩ := hTwo (1 / 3) (by norm_num) (by norm_num)
+  obtain ⟨-, -, -, -, -, -, -, h4, h5⟩ := hTwo (1 / 3) (by norm_num) (by norm_num)
   have e1 := h4 le_rfl
   have e2 := h5 le_rfl
   norm_num at e1 e2
@@ -198,12 +199,18 @@ example (x : ℝ) :
   rw [hRoots _ _ x (by norm_num)]
   norm_num
 
--- `p₁^SD = 1 - p₂^SD - p₃^SD = -p₃^SD` at `q = 1 / 4`, so `p₁^SD = p₃^SD = 0` since both are
--- probabilities.
-example : probEquilibria .snowDrift (1 / 4) 1 = -probEquilibria .snowDrift (1 / 4) 3 := by
-  obtain ⟨-, -, hTwo, -, -, -, -, -, -, hOne⟩ := probEquilibria_randomSocialDilemma
-  rw [hOne .snowDrift (1 / 4) (by norm_num), (hTwo (1 / 4) (by norm_num) (by norm_num)).1]
-  ring
+-- One and three equilibria have probability `0` in the Snow-Drift and Harmony games, here at
+-- `q = 1 / 4`, and `p₁ = 1 - p₂ - p₃` holds there with `1 - 1 - 0 = 0`.
+example : probEquilibria .snowDrift (1 / 4) 1 = 0 ∧ probEquilibria .snowDrift (1 / 4) 3 = 0 ∧
+    probEquilibria .harmony (1 / 4) 1 = 0 ∧ probEquilibria .harmony (1 / 4) 3 = 0 := by
+  obtain ⟨-, -, hTwo, -⟩ := probEquilibria_randomSocialDilemma
+  obtain ⟨-, -, h1, h2, h3, h4, -⟩ := hTwo (1 / 4) (by norm_num) (by norm_num)
+  exact ⟨h1, h2, h3, h4⟩
+
+example : probEquilibria .snowDrift (1 / 4) 1 =
+    1 - probEquilibria .snowDrift (1 / 4) 2 - probEquilibria .snowDrift (1 / 4) 3 := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, hOne⟩ := probEquilibria_randomSocialDilemma
+  exact hOne .snowDrift (1 / 4) (by norm_num)
 
 -- `x = 0` is an equilibrium, and for `q = 1 / 4` there are one, two or three.
 example : (0 : ℝ) ∈ equilibria (3 / 2) (-1 / 2) (1 / 4) ∧
