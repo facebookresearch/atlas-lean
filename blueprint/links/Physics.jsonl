@@ -1808,6 +1808,9 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/dirac-monopole-charge-quantization.md"}], "id": "af_2b25843b5bc4b292e2044162", "extensions": {"org.atlas-wiki": {"kind": "theorem"}, "org.autoform": {"not_ready": true}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/free-scalar-field/README.md"}], "id": "af_ef18f6a182ec86485744e05d"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/free-scalar-field/energy-of-field-quanta.md"}], "id": "af_70edc18e28285ea789284fd5", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/free-scalar-field/expansion-in-the-coupling/README.md"}], "id": "af_8aa4f466a479695b75e8501e"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/free-scalar-field/expansion-in-the-coupling/dyson-coefficients.md"}], "id": "af_c7ea0bcae4654a0b3dc6d6b2", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/free-scalar-field/expansion-in-the-coupling/interaction-picture-entries.md"}], "id": "af_64e5bc8baf6b979863efd330", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/free-scalar-field/finite-mode-scalar-field.md"}], "id": "af_80ac73d109aa16a780955454", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/free-scalar-field/projected-equal-time-commutator.md"}], "id": "af_48f138b4286cedebdf8952e7", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-field-theory/partons-and-quantum-chromodynamics/README.md"}], "id": "af_d6c87b927d360bc2646cfe03"}
