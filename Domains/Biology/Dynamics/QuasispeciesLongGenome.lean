@@ -671,4 +671,161 @@ theorem existsUnique_isStationaryProb (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
     funext k
     rw [hprop k, eq_div_iff hS.ne', mul_comm, ← mul_assoc, mul_comm S, h1, one_mul]
 
+-- Tail inequality: if `y ≥ 0` is summable, solves `∑_{j ≤ k} yⱼ f(j) e^{-a} a^{k-j}/(k-j)! =
+-- lam yₖ` for every `k`, has `y K > 0`, and `f ≥ c` from `K` on, then `c ≤ lam`.
+private theorem le_of_tail (ha : 0 ≤ a) (hf0 : ∀ k, 0 ≤ f k) {B : ℝ} (hB : ∀ k, |f k| ≤ B)
+    {y : ℕ → ℝ} (hy0 : ∀ k, 0 ≤ y k) (hys : Summable y) {lam : ℝ}
+    (hy : ∀ k, ∑ j ∈ Finset.range (k + 1), y j * f j *
+      (Real.exp (-a) * a ^ (k - j) / (k - j).factorial) = lam * y k)
+    {K : ℕ} (hK : 0 < y K) {c : ℝ} (hc : ∀ j, K ≤ j → c ≤ f j) : c ≤ lam := by
+  classical
+  set g : ℕ → ℝ := fun j => if K ≤ j then y j * f j else 0 with hg
+  set yK : ℕ → ℝ := fun j => if K ≤ j then y j else 0 with hyK
+  have hpw : ∀ m : ℕ, 0 ≤ Real.exp (-a) * a ^ m / m.factorial := fun m => by positivity
+  have hyKs : Summable yK := hys.of_nonneg_of_le (fun j => by
+    simp only [hyK]; split_ifs <;> simp [hy0 j]) fun j => by
+      simp only [hyK]; split_ifs <;> simp [hy0 j]
+  have hgs : Summable fun j => ‖g j‖ :=
+    (summable_norm_mul_of_abs_le hys hy0 hB).of_nonneg_of_le (fun _ => norm_nonneg _)
+      fun j => by
+        simp only [hg]
+        split_ifs
+        · simp
+        · simp only [norm_zero]
+          positivity
+  have h1 := hasSum_conv_poisson hgs a
+  have h2 : HasSum (fun k => lam * yK k) (lam * ∑' j, yK j) := hyKs.hasSum.mul_left lam
+  have hle : ∑' j, g j ≤ lam * ∑' j, yK j := by
+    refine hasSum_le (fun k => ?_) h1 h2
+    by_cases hk : K ≤ k
+    · simp only [hyK, hk, ↓reduceIte, ← hy k]
+      refine Finset.sum_le_sum fun j _ => ?_
+      refine mul_le_mul_of_nonneg_right ?_ (hpw _)
+      simp only [hg]
+      split_ifs
+      · exact le_rfl
+      · exact mul_nonneg (hy0 j) (hf0 j)
+    · simp only [hyK, hk, ↓reduceIte, mul_zero]
+      refine le_of_eq (Finset.sum_eq_zero fun j hj => ?_)
+      have : ¬ K ≤ j := by
+        have := Finset.mem_range.1 hj
+        omega
+      simp [hg, this]
+  have hge : c * ∑' j, yK j ≤ ∑' j, g j := by
+    refine hasSum_le (fun j => ?_) (hyKs.hasSum.mul_left c) (hgs.of_norm.hasSum)
+    simp only [hyK, hg]
+    split_ifs with hj
+    · rw [mul_comm]
+      exact mul_le_mul_of_nonneg_left (hc j hj) (hy0 j)
+    · simp
+  have hT : 0 < ∑' j, yK j := by
+    have h := hyKs.sum_le_tsum {K} fun j _ => by
+      simp only [hyK]; split_ifs <;> simp [hy0 j]
+    simp only [Finset.sum_singleton, hyK, le_rfl, ↓reduceIte] at h
+    linarith
+  exact le_of_mul_le_mul_right (hge.trans hle) hT
+
+/-- **Leading index of a stationary state of the infinite quasispecies system.** Let `a > 0` and
+let `f : ℕ → ℝ` be positive fitnesses with `f(k) → 1`. Every stationary probability vector `ρ` of
+the infinite class system has an index `i` with `ρ₀ = ⋯ = ρ_{i-1} = 0 < ρᵢ` such that, for every
+`j > i`, `f(j) < f(i)` and `ρⱼ > 0`; its mean fitness `∑ₖ ρₖ f(k)` is `f(i) e^{-a}`, and
+`f(i) e^{-a} ≥ 1`. In particular `i ∈ I(f)` whenever `f(i) e^{-a} ≠ 1`.
+
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
+(2018) 1689–1712, Section 2 (the stationary solutions of Proposition 2.2) and Section 6 (the
+mean-fitness argument); derived here in this form. -/
+theorem isStationaryProb_leading (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
+    (hlim : Tendsto f atTop (𝓝 1)) {ρ : ℕ → ℝ} (hρ : IsStationaryProb f a ρ) :
+    ∃ i, (∀ k < i, ρ k = 0) ∧ 0 < ρ i ∧ (∀ j, i < j → f j < f i ∧ 0 < ρ j) ∧
+      ∑' k, ρ k * f k = f i * Real.exp (-a) ∧ 1 ≤ f i * Real.exp (-a) ∧
+      (f i * Real.exp (-a) ≠ 1 → i ∈ recordSet f a) := by
+  classical
+  obtain ⟨hρ0, hρ1, hρf⟩ := hρ
+  obtain ⟨B, hB⟩ := exists_abs_le_of_tendsto hlim
+  have hex : ∃ k, ρ k ≠ 0 := by
+    by_contra h
+    push Not at h
+    have : HasSum ρ 0 := by
+      rw [show ρ = 0 from funext h]
+      exact hasSum_zero
+    exact one_ne_zero (hρ1.unique this)
+  set i := Nat.find hex with hi_def
+  have hzero : ∀ k < i, ρ k = 0 := fun k hk => by
+    by_contra h
+    exact Nat.find_min hex hk h
+  have hi : 0 < ρ i := lt_of_le_of_ne (hρ0 i) (Ne.symm (Nat.find_spec hex))
+  have hlam := mean_eq_of_field hzero hi (hρf i)
+  have hpw : ∀ m : ℕ, 0 ≤ Real.exp (-a) * a ^ m / m.factorial := fun m => by positivity
+  have hpos : ∀ j, i < j → f j < f i ∧ 0 < ρ j := by
+    intro j hj
+    have h := sub_eq_zero.1 (hρf j)
+    rw [hlam, Finset.sum_range_succ] at h
+    simp only [Nat.sub_self, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one,
+      mul_one] at h
+    have hsum : 0 < ∑ l ∈ Finset.range j, ρ l * f l *
+        (Real.exp (-a) * a ^ (j - l) / (j - l).factorial) := by
+      refine lt_of_lt_of_le ?_ (Finset.single_le_sum (fun l _ => mul_nonneg (mul_nonneg
+        (hρ0 l) (hf0 l).le) (hpw _)) (Finset.mem_range.2 hj))
+      exact mul_pos (mul_pos hi (hf0 i)) (by positivity)
+    have hkey : 0 < ρ j * (f i - f j) * Real.exp (-a) := by nlinarith
+    have hρj : 0 < ρ j := by
+      rcases (hρ0 j).lt_or_eq with h' | h'
+      · exact h'
+      · rw [← h'] at hkey
+        simp at hkey
+    refine ⟨?_, hρj⟩
+    have h4 := (mul_pos_iff_of_pos_left hρj).1 ((mul_pos_iff_of_pos_right (Real.exp_pos _)).1 hkey)
+    linarith
+  have hge : 1 ≤ f i * Real.exp (-a) := by
+    refine le_of_forall_pos_lt_add fun ε hε => ?_
+    obtain ⟨K0, hK0⟩ := eventually_atTop.1 (hlim.eventually (lt_mem_nhds (show 1 - ε / 2 < 1
+      by linarith)))
+    have hstat : ∀ k, ∑ j ∈ Finset.range (k + 1), ρ j * f j *
+        (Real.exp (-a) * a ^ (k - j) / (k - j).factorial) = (f i * Real.exp (-a)) * ρ k := by
+      intro k
+      rw [← hlam, mul_comm]
+      exact sub_eq_zero.1 (hρf k)
+    have h := le_of_tail ha.le (fun k => (hf0 k).le) hB hρ0 hρ1.summable hstat
+      (K := max K0 (i + 1)) (hpos _ (by omega)).2 (c := 1 - ε / 2)
+      fun j hj => (hK0 j (le_of_max_le_left hj)).le
+    linarith
+  refine ⟨i, hzero, hi, hpos, hlam, hge, fun hne => ⟨lt_of_le_of_ne hge (Ne.symm hne),
+    fun j hj => (hpos j hj).1⟩⟩
+
+/-- **Deterministic Moran version of the infinite quasispecies system: fixed points.** Let
+`f : ℕ → ℝ` be positive fitnesses with `f(k) → 1`, let `a` be real, and let `ρ : ℕ → ℝ` have
+nonnegative entries with `∑ₖ ρₖ = 1`. Then
+`ρₖ = ∑_{i=0}^{k} ρᵢ f(i) e^{-a} a^{k-i} / (k-i)! / ∑_{i ≥ 0} ρᵢ f(i)` for every `k` iff `ρ` is a
+stationary probability vector of the infinite class system.
+
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
+(2018) 1689–1712, Section 2 (the stationary solutions of (Eig∞) coincide with the fixed points
+of (DM∞)). -/
+theorem moran_fixed_iff_isStationaryProb (hf0 : ∀ k, 0 < f k) (hlim : Tendsto f atTop (𝓝 1))
+    {ρ : ℕ → ℝ} (hρ0 : ∀ k, 0 ≤ ρ k) (hρ1 : HasSum ρ 1) :
+    (∀ k, ρ k = (∑ i ∈ Finset.range (k + 1), ρ i * f i *
+      (Real.exp (-a) * a ^ (k - i) / (k - i).factorial)) / ∑' i, ρ i * f i) ↔
+      IsStationaryProb f a ρ := by
+  obtain ⟨B, hB⟩ := exists_abs_le_of_tendsto hlim
+  have hs : Summable fun i => ρ i * f i :=
+    (summable_norm_mul_of_abs_le hρ1.summable hρ0 hB).of_norm
+  have hmean : 0 < ∑' i, ρ i * f i := by
+    obtain ⟨k, hk⟩ : ∃ k, ρ k ≠ 0 := by
+      by_contra h
+      push Not at h
+      have : HasSum ρ 0 := by
+        rw [show ρ = 0 from funext h]
+        exact hasSum_zero
+      exact one_ne_zero (hρ1.unique this)
+    exact hs.tsum_pos (fun i => mul_nonneg (hρ0 i) (hf0 i).le) k
+      (mul_pos (lt_of_le_of_ne (hρ0 k) (Ne.symm hk)) (hf0 k))
+  constructor
+  · intro h
+    refine ⟨hρ0, hρ1, fun k => ?_⟩
+    have hk := h k
+    rw [eq_div_iff hmean.ne'] at hk
+    rw [infiniteField, ← hk, sub_self]
+  · rintro ⟨-, -, hf⟩ k
+    rw [eq_div_iff hmean.ne', ← sub_eq_zero.1 (hf k)]
+
 end Domains.Biology.Dynamics.QuasispeciesLongGenome
