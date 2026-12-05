@@ -111,8 +111,8 @@ theorem DynkinTest.balance {F : Config E → ℝ} (h : DynkinTest P ℱ X A b d 
   have hH : Integrable H (P.prod ν) := h.integrable
   have hi : Integrable (fun ω => ∫ s, H (ω,s) ∂ν) P := hH.integral_prod_left
   have ht : Integrable (fun ω => F (X T ω)) P := by
-    simpa only [min_self, compensated, H, ν, Pi.add_apply, sub_add_cancel] using
-      (h.martingale.integrable T).add hi
+    refine ((h.martingale.integrable T).add hi).congr (ae_of_all _ fun ω => ?_)
+    simp only [Pi.add_apply, min_self, compensated, H, ν, sub_add_cancel]
   have h0 : compensated X A b d F 0 = fun ω => F (X 0 ω) := by funext ω; simp [compensated]
   have he' : (∫ ω, compensated X A b d F T ω ∂P) = ∫ ω, F (X 0 ω) ∂P := by
     have he := integral_congr_ae (h.martingale.condExp_ae_eq hT)
