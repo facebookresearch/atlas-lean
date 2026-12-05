@@ -88,4 +88,19 @@ theorem slack_copy_status (v : Assignment (Fin 3) (Fin 3) q) (hv : IsStable sp c
   | none => rfl
   | some s => exact False.elim ((by decide : ¬ z₁.val < 1) ((cut z₁).mp (by rw [h]; rfl)))
 
+/-- Resident DA chooses `a`: each resident gets their first choice rather than the other stable
+assignment `b`, which swaps the first two residents' colleges. -/
+theorem residentDA_eq_a : residentDA q sp cp = a := by
+  have top : ∀ (s : Fin 3) (v : Option (Fin 3)), v ≠ a.assign s → (sp s).lt (a.assign s) v := by
+    decide +kernel
+  apply Assignment.ext
+  funext s
+  by_contra h
+  exact residentDA_optimal q sp cp a a_stable s (top s _ h)
+
+example : residentDA q sp cp ≠ b := by
+  rw [residentDA_eq_a]
+  intro h
+  exact full_rosters_differ (congrArg (fun u : Assignment (Fin 3) (Fin 3) q => roster u.assign 0) h)
+
 end MatchingMarketsSlack

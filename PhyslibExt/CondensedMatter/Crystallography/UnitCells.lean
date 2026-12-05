@@ -130,14 +130,20 @@ namespace Crystallography
 
 namespace BravaisLattice
 
+/-- If the lattice of `Λ'` is contained in the lattice of `Λ`, then the `j`-th primitive vector
+of `Λ'` is the lattice vector of `Λ` with some integer coordinate vector `m`. -/
+private lemma exists_latticeVector_eq_primitiveVector {Λ Λ' : BravaisLattice}
+    (h : Λ'.lattice ≤ Λ.lattice) (j : Fin 3) :
+    ∃ m : Fin 3 → ℤ, Λ.latticeVector m = Λ'.primitiveVector j :=
+  (Λ.mem_lattice_iff (Λ'.primitiveVector j)).mp (h (Λ'.primitiveVector_mem_lattice j))
+
 /-- From a sublattice inclusion, extract the integer change-of-basis matrix: each coarse
 primitive vector is a fine-lattice vector, hence an integer combination of the fine primitive
 vectors, and these combinations are the columns of `M` with `B_c = B_f * M`. -/
 lemma exists_intMatrix_of_lattice_le (Λc Λf : BravaisLattice) (h : Λc.lattice ≤ Λf.lattice) :
     ∃ M : Matrix (Fin 3) (Fin 3) ℤ,
       Λc.basisMatrix = Λf.basisMatrix * M.map (Int.cast : ℤ → ℝ) := by
-  choose c hc using fun j : Fin 3 =>
-    (Λf.mem_lattice_iff (Λc.primitiveVector j)).mp (h (Λc.primitiveVector_mem_lattice j))
+  choose c hc using fun j : Fin 3 => exists_latticeVector_eq_primitiveVector h j
   refine ⟨Matrix.of fun i j => c j i, ?_⟩
   have key : ∀ j : Fin 3,
       Λf.basisMatrix *ᵥ (fun i => ((c j i : ℤ) : ℝ)) = Λc.basisMatrix.col j := by
@@ -463,6 +469,30 @@ lemma simpleCubic_lattice_le_bcc (a : ℝ) (ha : 0 < a) :
     fin_cases i <;> simp [bodyCenteredCubic, simpleCubic, Matrix.mulVec, dotProduct,
       Fin.sum_univ_three, Matrix.col_apply, Matrix.one_apply]
 
+/-- Let `a > 0`, let the simple cubic lattice of side `a` be contained in the lattice of `Λf`,
+and let `a ^ 3 = n * |det B_f|` for a natural number `n`. Then the quotient count
+`pointsPerCell` of the cubic lattice in `Λf` is `n`, the cubic determinant volume equals `n`
+times the determinant volume `|det B_f|` of `Λf`, and their ratio equals `n`. -/
+private lemma pointsPerCell_simpleCubic_of_cube_volume (a : ℝ) (ha : 0 < a)
+    (Λf : BravaisLattice) (h : (simpleCubic a ha).lattice ≤ Λf.lattice) (n : ℕ)
+    (hn : a ^ 3 = n * |Λf.basisMatrix.det|) :
+    pointsPerCell (simpleCubic a ha) Λf = n ∧
+      |(simpleCubic a ha).basisMatrix.det| = n * |Λf.basisMatrix.det| ∧
+      |(simpleCubic a ha).basisMatrix.det| / |Λf.basisMatrix.det| = n := by
+  obtain ⟨k, hcard, hvol, hratio⟩ := pointsPerCell_eq_volume_ratio (simpleCubic a ha) Λf h
+  have vSC : |(simpleCubic a ha).basisMatrix.det| = a ^ 3 := by
+    change |((a • 1 : Matrix (Fin 3) (Fin 3) ℝ)).det| = a ^ 3
+    rw [Matrix.det_smul, Matrix.det_one, Fintype.card_fin, mul_one,
+      abs_of_pos (pow_pos ha 3)]
+  have hk : (k : ℝ) = n := by
+    have hBf : |Λf.basisMatrix.det| ≠ 0 := abs_ne_zero.mpr Λf.det_ne_zero
+    have hkn : (k : ℝ) * |Λf.basisMatrix.det| = n * |Λf.basisMatrix.det| := by
+      rw [← hvol, vSC, hn]
+    exact mul_right_cancel₀ hBf hkn
+  rw [Nat.cast_injective hk] at hcard
+  rw [hk] at hvol hratio
+  exact ⟨hcard, hvol, hratio⟩
+
 /-- **FCC has 4 lattice points per conventional cubic cell**, as a quotient count, by the general
 theorem. The conventional cell is the cube (basis matrix `a • 1`); the FCC primitive vectors are
 `(a/2) (0,1,1)`, `(a/2) (1,0,1)` and `(a/2) (1,1,0)`. The count 4 is the index of the cubic
@@ -473,33 +503,16 @@ theorem pointsPerCell_faceCenteredCubic (a : ℝ) (ha : 0 < a) :
       |(simpleCubic a ha).basisMatrix.det|
         = 4 * |(faceCenteredCubic a ha).basisMatrix.det| ∧
       |(simpleCubic a ha).basisMatrix.det| / |(faceCenteredCubic a ha).basisMatrix.det| = 4 := by
-  obtain ⟨k, hcard, hvol, hratio⟩ :=
-    pointsPerCell_eq_volume_ratio (simpleCubic a ha) (faceCenteredCubic a ha)
-      (simpleCubic_lattice_le_fcc a ha)
-  have vSC : |(simpleCubic a ha).basisMatrix.det| = a ^ 3 := by
-    change |((a • 1 : Matrix (Fin 3) (Fin 3) ℝ)).det| = a ^ 3
-    rw [Matrix.det_smul, Matrix.det_one, Fintype.card_fin, mul_one,
-      abs_of_pos (pow_pos ha 3)]
-  have vFCC : |(faceCenteredCubic a ha).basisMatrix.det| = a ^ 3 / 4 := by
-    change |((a / 2) • !![0, 1, 1; 1, 0, 1; 1, 1, 0]).det| = a ^ 3 / 4
+  have vFCC : a ^ 3 = 4 * |(faceCenteredCubic a ha).basisMatrix.det| := by
+    change a ^ 3 = 4 * |((a / 2) • !![0, 1, 1; 1, 0, 1; 1, 1, 0]).det|
     have dM : (!![0, 1, 1; 1, 0, 1; 1, 1, 0] : Matrix (Fin 3) (Fin 3) ℝ).det = 2 := by
       simp [Matrix.det_fin_three]
       norm_num
     rw [Matrix.det_smul, Fintype.card_fin, dM,
       abs_of_pos (by positivity : (0 : ℝ) < (a / 2) ^ 3 * 2)]
     ring
-  have hk : k = 4 := by
-    have hvol' := hvol
-    rw [vSC, vFCC] at hvol'
-    have ha3 : (0 : ℝ) < a ^ 3 / 4 := by positivity
-    have h4 : (k : ℝ) * (a ^ 3 / 4) = 4 * (a ^ 3 / 4) := by
-      rw [← hvol']
-      ring
-    have hk4 : (k : ℝ) = 4 := mul_right_cancel₀ (ne_of_gt ha3) h4
-    exact Nat.cast_injective hk4
-  subst hk
-  simp only [Nat.cast_ofNat] at hvol hratio
-  exact ⟨hcard, hvol, hratio⟩
+  exact_mod_cast pointsPerCell_simpleCubic_of_cube_volume a ha (faceCenteredCubic a ha)
+    (simpleCubic_lattice_le_fcc a ha) 4 (by exact_mod_cast vFCC)
 
 /-- **BCC has 2 lattice points per conventional cubic cell**, as a quotient count, by the general
 theorem. The conventional cell is the cube (basis matrix `a • 1`); the BCC primitive vectors are
@@ -511,33 +524,16 @@ theorem pointsPerCell_bodyCenteredCubic (a : ℝ) (ha : 0 < a) :
       |(simpleCubic a ha).basisMatrix.det|
         = 2 * |(bodyCenteredCubic a ha).basisMatrix.det| ∧
       |(simpleCubic a ha).basisMatrix.det| / |(bodyCenteredCubic a ha).basisMatrix.det| = 2 := by
-  obtain ⟨k, hcard, hvol, hratio⟩ :=
-    pointsPerCell_eq_volume_ratio (simpleCubic a ha) (bodyCenteredCubic a ha)
-      (simpleCubic_lattice_le_bcc a ha)
-  have vSC : |(simpleCubic a ha).basisMatrix.det| = a ^ 3 := by
-    change |((a • 1 : Matrix (Fin 3) (Fin 3) ℝ)).det| = a ^ 3
-    rw [Matrix.det_smul, Matrix.det_one, Fintype.card_fin, mul_one,
-      abs_of_pos (pow_pos ha 3)]
-  have vBCC : |(bodyCenteredCubic a ha).basisMatrix.det| = a ^ 3 / 2 := by
-    change |((a / 2) • !![-1, 1, 1; 1, -1, 1; 1, 1, -1]).det| = a ^ 3 / 2
+  have vBCC : a ^ 3 = 2 * |(bodyCenteredCubic a ha).basisMatrix.det| := by
+    change a ^ 3 = 2 * |((a / 2) • !![-1, 1, 1; 1, -1, 1; 1, 1, -1]).det|
     have dM : (!![-1, 1, 1; 1, -1, 1; 1, 1, -1] : Matrix (Fin 3) (Fin 3) ℝ).det = 4 := by
       simp [Matrix.det_fin_three]
       norm_num
     rw [Matrix.det_smul, Fintype.card_fin, dM,
       abs_of_pos (by positivity : (0 : ℝ) < (a / 2) ^ 3 * 4)]
     ring
-  have hk : k = 2 := by
-    have hvol' := hvol
-    rw [vSC, vBCC] at hvol'
-    have ha3 : (0 : ℝ) < a ^ 3 / 2 := by positivity
-    have h2 : (k : ℝ) * (a ^ 3 / 2) = 2 * (a ^ 3 / 2) := by
-      rw [← hvol']
-      ring
-    have hk2 : (k : ℝ) = 2 := mul_right_cancel₀ (ne_of_gt ha3) h2
-    exact Nat.cast_injective hk2
-  subst hk
-  simp only [Nat.cast_ofNat] at hvol hratio
-  exact ⟨hcard, hvol, hratio⟩
+  exact_mod_cast pointsPerCell_simpleCubic_of_cube_volume a ha (bodyCenteredCubic a ha)
+    (simpleCubic_lattice_le_bcc a ha) 2 (by exact_mod_cast vBCC)
 
 /-! ## E. Wigner-Seitz covering and disjoint interiors -/
 
@@ -998,11 +994,7 @@ private lemma int_mul_ne_div_two (a : ℝ) (ha : a ≠ 0) (n : ℤ)
 lemma lattice_ne_cP_cF (a : ℝ) (ha : 0 < a) :
     (simpleCubic a ha).lattice ≠ (faceCenteredCubic a ha).lattice := by
   intro heq
-  have hmem : (faceCenteredCubic a ha).primitiveVector 2
-      ∈ (simpleCubic a ha).lattice := by
-    rw [heq]
-    exact primitiveVector_mem_lattice _ _
-  obtain ⟨m, hm⟩ := ((simpleCubic a ha).mem_lattice_iff _).mp hmem
+  obtain ⟨m, hm⟩ := exists_latticeVector_eq_primitiveVector heq.symm.le 2
   have h0 := congrArg (fun x => x.ofLp 0) hm
   simp [latticeVector_apply, primitiveVector, WithLp.ofLp_toLp, simpleCubic,
     faceCenteredCubic, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
@@ -1014,11 +1006,7 @@ lemma lattice_ne_cP_cF (a : ℝ) (ha : 0 < a) :
 lemma lattice_ne_cP_cI (a : ℝ) (ha : 0 < a) :
     (simpleCubic a ha).lattice ≠ (bodyCenteredCubic a ha).lattice := by
   intro heq
-  have hmem : (bodyCenteredCubic a ha).primitiveVector 2
-      ∈ (simpleCubic a ha).lattice := by
-    rw [heq]
-    exact primitiveVector_mem_lattice _ _
-  obtain ⟨m, hm⟩ := ((simpleCubic a ha).mem_lattice_iff _).mp hmem
+  obtain ⟨m, hm⟩ := exists_latticeVector_eq_primitiveVector heq.symm.le 2
   have h0 := congrArg (fun x => x.ofLp 0) hm
   simp [latticeVector_apply, primitiveVector, WithLp.ofLp_toLp, simpleCubic,
     bodyCenteredCubic, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
@@ -1030,11 +1018,7 @@ lemma lattice_ne_cP_cI (a : ℝ) (ha : 0 < a) :
 lemma lattice_ne_tP_tI (a c : ℝ) (ha : 0 < a) (hc : 0 < c) :
     (tetragonalP a c ha hc).lattice ≠ (tetragonalI a c ha hc).lattice := by
   intro heq
-  have hmem : (tetragonalI a c ha hc).primitiveVector 2
-      ∈ (tetragonalP a c ha hc).lattice := by
-    rw [heq]
-    exact primitiveVector_mem_lattice _ _
-  obtain ⟨m, hm⟩ := ((tetragonalP a c ha hc).mem_lattice_iff _).mp hmem
+  obtain ⟨m, hm⟩ := exists_latticeVector_eq_primitiveVector heq.symm.le 2
   have h0 := congrArg (fun x => x.ofLp 0) hm
   simp [latticeVector_apply, primitiveVector, WithLp.ofLp_toLp, tetragonalP, tetragonalI,
     Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.col_apply] at h0
@@ -1045,11 +1029,7 @@ lemma lattice_ne_tP_tI (a c : ℝ) (ha : 0 < a) (hc : 0 < c) :
 lemma lattice_ne_oP_oC (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
     (orthorhombicP a b c ha hb hc).lattice ≠ (orthorhombicC a b c ha hb hc).lattice := by
   intro heq
-  have hmem : (orthorhombicC a b c ha hb hc).primitiveVector 1
-      ∈ (orthorhombicP a b c ha hb hc).lattice := by
-    rw [heq]
-    exact primitiveVector_mem_lattice _ _
-  obtain ⟨m, hm⟩ := ((orthorhombicP a b c ha hb hc).mem_lattice_iff _).mp hmem
+  obtain ⟨m, hm⟩ := exists_latticeVector_eq_primitiveVector heq.symm.le 1
   have h0 := congrArg (fun x => x.ofLp 0) hm
   simp [latticeVector_apply, primitiveVector, WithLp.ofLp_toLp, orthorhombicP, orthorhombicC,
     Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.col_apply] at h0
@@ -1060,11 +1040,7 @@ lemma lattice_ne_oP_oC (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
 lemma lattice_ne_oP_oI (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
     (orthorhombicP a b c ha hb hc).lattice ≠ (orthorhombicI a b c ha hb hc).lattice := by
   intro heq
-  have hmem : (orthorhombicI a b c ha hb hc).primitiveVector 2
-      ∈ (orthorhombicP a b c ha hb hc).lattice := by
-    rw [heq]
-    exact primitiveVector_mem_lattice _ _
-  obtain ⟨m, hm⟩ := ((orthorhombicP a b c ha hb hc).mem_lattice_iff _).mp hmem
+  obtain ⟨m, hm⟩ := exists_latticeVector_eq_primitiveVector heq.symm.le 2
   have h0 := congrArg (fun x => x.ofLp 0) hm
   simp [latticeVector_apply, primitiveVector, WithLp.ofLp_toLp, orthorhombicP, orthorhombicI,
     Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.col_apply] at h0
@@ -1075,11 +1051,7 @@ lemma lattice_ne_oP_oI (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
 lemma lattice_ne_oP_oF (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
     (orthorhombicP a b c ha hb hc).lattice ≠ (orthorhombicF a b c ha hb hc).lattice := by
   intro heq
-  have hmem : (orthorhombicF a b c ha hb hc).primitiveVector 2
-      ∈ (orthorhombicP a b c ha hb hc).lattice := by
-    rw [heq]
-    exact primitiveVector_mem_lattice _ _
-  obtain ⟨m, hm⟩ := ((orthorhombicP a b c ha hb hc).mem_lattice_iff _).mp hmem
+  obtain ⟨m, hm⟩ := exists_latticeVector_eq_primitiveVector heq.symm.le 2
   have h0 := congrArg (fun x => x.ofLp 0) hm
   simp [latticeVector_apply, primitiveVector, WithLp.ofLp_toLp, orthorhombicP, orthorhombicF,
     Matrix.mulVec, dotProduct, Fin.sum_univ_three, Matrix.col_apply] at h0
@@ -1090,11 +1062,7 @@ lemma lattice_ne_oP_oF (a b c : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
 lemma lattice_ne_cI_cF (a : ℝ) (ha : 0 < a) :
     (bodyCenteredCubic a ha).lattice ≠ (faceCenteredCubic a ha).lattice := by
   intro heq
-  have hmem : (faceCenteredCubic a ha).primitiveVector 2
-      ∈ (bodyCenteredCubic a ha).lattice := by
-    rw [heq]
-    exact primitiveVector_mem_lattice _ _
-  obtain ⟨m, hm⟩ := ((bodyCenteredCubic a ha).mem_lattice_iff _).mp hmem
+  obtain ⟨m, hm⟩ := exists_latticeVector_eq_primitiveVector heq.symm.le 2
   have h0 := congrArg (fun x => x.ofLp 0) hm
   have h1 := congrArg (fun x => x.ofLp 1) hm
   have h2 := congrArg (fun x => x.ofLp 2) hm
@@ -1145,11 +1113,7 @@ lemma lattice_ne_mP_mC (a b c β : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (monoclinicP a b c β ha hb hc hsin).lattice
       ≠ (monoclinicC a b c β ha hb hc hsin).lattice := by
   intro heq
-  have hmem : (monoclinicC a b c β ha hb hc hsin).primitiveVector 1
-      ∈ (monoclinicP a b c β ha hb hc hsin).lattice := by
-    rw [heq]
-    exact primitiveVector_mem_lattice _ _
-  obtain ⟨m, hm⟩ := ((monoclinicP a b c β ha hb hc hsin).mem_lattice_iff _).mp hmem
+  obtain ⟨m, hm⟩ := exists_latticeVector_eq_primitiveVector heq.symm.le 1
   have h2 := congrArg (fun x => x.ofLp 2) hm
   have h0 := congrArg (fun x => x.ofLp 0) hm
   simp [latticeVector_apply, primitiveVector, WithLp.ofLp_toLp, monoclinicP, monoclinicC,
