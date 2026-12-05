@@ -31,7 +31,7 @@ Discrete Applied Mathematics 113 (2001), 319-327, doi:10.1016/S0166-218X(01)0018
 it NP-complete);
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, problem
 MAXIMUM MINIMUM SPANNING TREE DELETING K
-EDGES. 
+EDGES.
 -/
 
 @[expose] public section
