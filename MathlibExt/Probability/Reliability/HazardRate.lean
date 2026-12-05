@@ -117,9 +117,11 @@ theorem measureReal_lt_eq_exp_of_hazard {Ω : Type*} [MeasurableSpace Ω] {μ : 
     exact measureReal_le_one
   exact eq_exp_of_volterra (S := S) hbT hint hg fun t ht => by rw [hcompl t, hhaz t ht]
 
--- `∫ u in b..t, hazard u * exp (-∫ v in b..u, hazard v) = 1 - exp (-∫ v in b..t, hazard v)`:
--- the density of a lifetime with hazard rate `hazard` integrates to its distribution function.
-private theorem integral_mul_exp_neg_integral {b t : ℝ}
+/-- For any real `hazard` interval-integrable between `b` and `t`, the oriented integral
+of `hazard u * exp (-∫ v in b..u, hazard v)` from `b` to `t` equals
+`1 - exp (-∫ v in b..t, hazard v)`. This calculus identity needs neither a sign assumption
+nor an ordering of the endpoints. -/
+theorem integral_mul_exp_neg_integral {b t : ℝ}
     (hHi : IntervalIntegrable hazard volume b t) :
     ∫ u in b..t, hazard u * Real.exp (-∫ v in b..u, hazard v) =
       1 - Real.exp (-∫ v in b..t, hazard v) := by

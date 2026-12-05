@@ -27,8 +27,8 @@ Sources: J. Hofbauer and K. Sigmund, "Evolutionary game dynamics", Bull. Amer. M
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Ecology.BoundaryESSStabilityTendstoOfPos
 public import Domains.Biology.Ecology.EvolutionaryFolkTheoremLyapunovStable
-public import WantedExt.Biology.Ecology.BoundaryESSStabilityWanted
 
 @[expose] public section
 

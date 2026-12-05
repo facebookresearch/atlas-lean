@@ -91,3 +91,33 @@
 - [Max Num Matching Histories](max-num-matching-histories.md)
 - [Min Num Matching Histories](min-num-matching-histories.md)
 - [Histories Ratio](histories-ratio.md)
+
+## The shapes of Kingman and white-noise trees
+
+- [Merge Pair](merge-pair.md)
+- [Join History](join-history.md)
+- [Kingman Shape](kingman-shape.md)
+- [Sum leaf Count merge Pair](sum-leaf-count-merge-pair.md)
+- [Leaf Count join History](leaf-count-join-history.md)
+- [Leaf Count kingman Shape](leaf-count-kingman-shape.md)
+- [Complete Valleys](complete-valleys.md)
+- [Reduce Sample](reduce-sample.md)
+- [Extended Shape](extended-shape.md)
+- [Noise Shape](noise-shape.md)
+- [Prune extended Shape](prune-extended-shape.md)
+- [Leaf Count extended Shape](leaf-count-extended-shape.md)
+- [Same Shape Law](same-shape-law.md)
+- [Pruned law of same Shape Law](pruned-law-of-same-shape-law.md)
+- [Kingman Fraction](kingman-fraction.md)
+- [Noise Fraction](noise-fraction.md)
+- [Concentrates](concentrates.md)
+- [Div](div.md)
+- [Root Law](root-law.md)
+- [Noise Fraction concentrates](noise-fraction-concentrates.md)
+- [Pruned](pruned.md)
+- [White Noise root Horton of kingman](white-noise-root-horton-of-kingman.md)
+
+## The root-Horton law for Kingman trees
+
+- [Finite shape law](kingman-white-noise-shape-law.md)
+- [Root-Horton law for Kingman's coalescent](kingman-root-horton.md)
