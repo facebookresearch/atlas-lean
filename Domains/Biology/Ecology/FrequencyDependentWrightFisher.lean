@@ -784,36 +784,6 @@ private theorem one_sub_pow_le_fixationProb (ha : 0 < a) (hb : 0 < b) (hc : 0 < 
   exact (one_sub_pow_le_div (exp_pos _).le hρ1 (by omega) i).trans
     (fixationProb_mem_bounds (by omega) ha hb hc hd hw0 hw1 hα hαγ hγ (hr N hN) i).1
 
--- The `n`-step weight of reaching `N` from `0` is `0`, and from `N` it is `1`, for an absorbing
--- binomial chain.
-private theorem pow_apply_zero_last_and_last_last {N : ℕ} {ξ : Fin (N + 1) → ℝ}
-    (hξ : BinomialChain.IsAbsorbing N ξ) (hN : 1 ≤ N) (n : ℕ) :
-    (BinomialChain.matrix N ξ ^ n) 0 (Fin.last N) = 0 ∧
-      (BinomialChain.matrix N ξ ^ n) (Fin.last N) (Fin.last N) = 1 := by
-  have h0 : ∀ j : Fin (N + 1), j ≠ 0 → BinomialChain.matrix N ξ 0 j = 0 := by
-    intro j hj
-    have hj' : (j : ℕ) ≠ 0 := fun h => hj (Fin.ext h)
-    rw [BinomialChain.matrix_apply, hξ.zero, zero_pow hj', mul_zero, zero_mul]
-  have hl : ∀ j : Fin (N + 1), j ≠ Fin.last N → BinomialChain.matrix N ξ (Fin.last N) j = 0 := by
-    intro j hj
-    have hjN : (j : ℕ) < N := lt_of_le_of_ne (Nat.lt_succ_iff.mp j.2) fun h => hj (Fin.ext h)
-    rw [BinomialChain.matrix_apply, hξ.last, sub_self, zero_pow (by omega), mul_zero]
-  induction n with
-  | zero =>
-    refine ⟨?_, by simp⟩
-    rw [pow_zero, Matrix.one_apply_ne]
-    intro h
-    have := congrArg Fin.val h
-    simp at this
-    omega
-  | succ n ih =>
-    rw [pow_succ', Matrix.mul_apply, Matrix.mul_apply,
-      Finset.sum_eq_single (0 : Fin (N + 1)) (fun j _ hj => by rw [h0 j hj, zero_mul])
-        (by simp),
-      Finset.sum_eq_single (Fin.last N) (fun j _ hj => by rw [hl j hj, zero_mul]) (by simp),
-      BinomialChain.matrix_zero_zero hξ.zero, BinomialChain.matrix_last_last hξ.last, ih.1, ih.2]
-    simp
-
 /-- **Absorption in the frequency-dependent Wright–Fisher game.** Let `N ≥ 2`, `a, b, c, d > 0`
 and `0 ≤ w ≤ 1`, let `ξ_N` be the parameters of the chain and `P_N` its transition matrix on
 `{0, …, N}`, whose row `i` is the law `Bin(N, ξ_N(i))`. Then `ξ_N(0) = 0`, `ξ_N(N) = 1` and
@@ -838,16 +808,16 @@ theorem absorption_frequencyDependentWrightFisher {N : ℕ} {a b c d w : ℝ} (h
       fixationProb N a b c d w 0 = 0 ∧ fixationProb N a b c d w (Fin.last N) = 1 ∧
       StrictMono (fixationProb N a b c d w) := by
   have habs := isAbsorbing hN ha hb hc hd hw0 hw1 (a := a) (b := b) (c := c) (d := d)
-  have hlim := BinomialChain.tendsto_pow_apply_last habs
-  have hpow := pow_apply_zero_last_and_last_last habs (by omega)
-  refine ⟨habs, BinomialChain.matrix_mem_rowStochastic habs.mem_Icc, hlim, ?_, ?_,
+  have hP := BinomialChain.matrix_mem_rowStochastic habs.mem_Icc
+  have h0N : (0 : Fin (N + 1)) ≠ Fin.last N := fun h => by
+    have := congrArg Fin.val h
+    simp at this
+    omega
+  exact ⟨habs, hP, BinomialChain.tendsto_pow_apply_last habs,
+    Matrix.limUnder_pow_apply_eq_zero_of_absorbing hP (BinomialChain.matrix_zero_zero habs.zero)
+      h0N,
+    Matrix.limUnder_pow_apply_self_of_absorbing hP (BinomialChain.matrix_last_last habs.last),
     strictMono_fixationProb hN ha hb hc hd hw0 hw1⟩
-  · have h := hlim 0
-    simp only [fun n => (hpow n).1] at h
-    exact tendsto_nhds_unique h tendsto_const_nhds
-  · have h := hlim (Fin.last N)
-    simp only [fun n => (hpow n).2] at h
-    exact tendsto_nhds_unique h tendsto_const_nhds
 
 /-- **Partial derivatives of the fixation probability in the frequency-dependent Wright–Fisher
 game.** For every `N ≥ 2`, `a, b, c, d > 0`, `0 < w < 1` and `1 ≤ i ≤ N - 1`, the fixation
@@ -926,8 +896,7 @@ states the existence and the signs at a fixed `N ≥ N₀` anywhere on its domai
 `a, b, c, d > 0`, the signs in `a` and `d` "unless N = 2"; item 4 states them at every `N ≥ 2` and
 the sign in `w` where the standing assumption holds with `N₀ ≤ N`
 (`parameterDerivatives_frequencyDependentWrightFisher` has the sign in `w` under `g_N < f_N` at the
-interior states, and its failure elsewhere). Item 3 also allows `w = 0`, where the standing
-assumption fails by item 1. -/
+interior states). Item 3 also allows `w = 0`, where the standing assumption fails by item 1. -/
 theorem moranTypeBounds_frequencyDependentWrightFisher :
     (∀ (N : ℕ) (a b c d : ℝ) (i : ℕ), fitA N a b 0 i = 1 ∧ fitB N c d 0 i = 1) ∧
     (∀ (a b c d : ℝ) (N₀ : ℕ) (α γ : ℝ), ¬ StrongSelection a b c d 0 N₀ α γ) ∧
