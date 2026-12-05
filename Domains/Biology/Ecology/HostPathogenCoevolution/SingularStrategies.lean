@@ -17,13 +17,20 @@ public import Domains.Biology.Ecology.HostPathogenCoevolution.TwoStrains
 
 This module collects, in `Params.coevolution_singularStrategies`, what the modules of
 `Domains.Biology.Ecology.HostPathogenCoevolution` prove about the host–pathogen model with
-density-dependent mortality `m(N) = m₀ + m₁ N` (`m₀, m₁ > 0`): the infection threshold and the
-global stability of the endemic equilibrium, invasion and trait substitution away from singular
-strategies, the classification of singular strategies of the canonical equation (continuously
-stable strategies and evolutionary branching of either trait), the loss of convergence
-stability through a complex-conjugate pair of eigenvalues, and, after the branching of host
-resistance, global stability of the two-host equilibrium and continuously stable strategies of
-the two-host community.
+density-dependent mortality `m(N) = m₀ + m₁ N` (`m₀, m₁ > 0`):
+
+* the infection threshold, and global stability of the endemic equilibrium for positive rates
+  and `R₀ > 1`;
+* invasion implies trait substitution: for positive rates, `R₀ > 1` and a resident that is not a
+  singular strategy, every nearby mutant that invades replaces the resident;
+* the classification of singular strategies of the canonical equation (continuously stable
+  strategies and evolutionary branching of either trait);
+* the loss of convergence stability through a complex-conjugate pair of eigenvalues of the
+  Jacobian crossing the imaginary axis (Yang, Ma and Zu add that the canonical equation may
+  then undergo a Hopf bifurcation, which they show numerically; that is not proved here);
+* after the branching of host resistance, for unequal transmission rates `β(x₁₁ - x₂)` and
+  `β(x₁₂ - x₂)`: global stability of every two-host equilibrium with positive components, and
+  continuously stable strategies of the two-host community.
 
 ## Main results
 
@@ -33,13 +40,13 @@ the two-host community.
   `Params.continuouslyStable`, `Params.hostBranching`, `Params.pathogenBranching`,
   `MathlibExt.Biology.Dynamics.PlanarStability.eigenvalues_cross_imaginaryAxis` for the
   Jacobian of the canonical equation, `Params.twoHost_globallyAsymptoticallyStable` and
-  `Params.twoHost_continuouslyStable`.
+  `Params.twoHost_continuouslyStable`, under the hypotheses of each.
 
 ## References
 
 * Y. Yang, C. Ma and J. Zu, *Coevolutionary dynamics of host-pathogen interaction with
-  density-dependent mortality*, J. Math. Biol. 85 (2022), article 15.
-  <https://doi.org/10.1007/s00285-022-01782-8>
+  density-dependent mortality*, J. Math. Biol. 85 (2022), article 15; §3.2 for evolutionary
+  cycling. <https://doi.org/10.1007/s00285-022-01782-8>
 -/
 
 @[expose] public section
@@ -65,16 +72,17 @@ transmission rate `β`:
    exists iff `R₀ > 1`, and every such equilibrium is `(S*, I*)`; and if `R₀ > 1`, `(S*, I*)` is
    Lyapunov stable relative to the open positive quadrant and attracts every solution starting
    there (`Params.infection_threshold`, `Params.endemic_globallyAsymptoticallyStable`).
-2. *Invasion implies substitution.* If moreover `b`, `α`, `β` are continuously differentiable
-   near `x₁`, `x₂`, `x₁ - x₂` and `R₀(x₁, x₂) > 1`, then:
-   * if `g₁(x₁, x₂) ≠ 0`, there is `δ > 0` such that every mutant host `y₁` with
-     `0 < |y₁ - x₁| < δ` and `f₁(y₁; x₁, x₂) > 0` has `R₀(y₁, x₂) > 1` and
+2. *Invasion implies substitution.* Let `b(x₁), α(x₂), β(x₁ - x₂) > 0` and `R₀(x₁, x₂) > 1`.
+   * If `b` and `β` are continuously differentiable near `x₁` and `x₁ - x₂` and the resident host
+     resistance is not singular, `g₁(x₁, x₂) ≠ 0`, there is `δ > 0` such that every mutant host
+     `y₁` with `0 < |y₁ - x₁| < δ` and `f₁(y₁; x₁, x₂) > 0` has `R₀(y₁, x₂) > 1` and
      `f₁(x₁; y₁, x₂) < 0`, and in the two-host model with strains `x₁` and `y₁` the equilibrium
      `(0, S*(y₁, x₂), I*(y₁, x₂))` is Lyapunov stable relative to `{S₁ ≥ 0, S₂ > 0, I > 0}` and
-     attracts every solution starting there (`Params.hostInvasion_substitution`);
-   * if `g₂(x₁, x₂) ≠ 0`, there is `δ > 0` such that every mutant pathogen `y₂` with
-     `0 < |y₂ - x₂| < δ` and `f₂(y₂; x₁, x₂) > 0` has `R₀(x₁, y₂) > 1` and
-     `f₂(x₂; x₁, y₂) < 0`, and in the two-pathogen model with strains `x₂` and `y₂` the
+     attracts every solution starting there (`Params.hostInvasion_substitution`).
+   * If `α` and `β` are continuously differentiable near `x₂` and `x₁ - x₂` and the resident
+     pathogen virulence is not singular, `g₂(x₁, x₂) ≠ 0`, there is `δ > 0` such that every
+     mutant pathogen `y₂` with `0 < |y₂ - x₂| < δ` and `f₂(y₂; x₁, x₂) > 0` has `R₀(x₁, y₂) > 1`
+     and `f₂(x₂; x₁, y₂) < 0`, and in the two-pathogen model with strains `x₂` and `y₂` the
      equilibrium `(S*(x₁, y₂), 0, I*(x₁, y₂))` is Lyapunov stable relative to
      `{S > 0, I₁ ≥ 0, I₂ > 0}` and attracts every solution starting there
      (`Params.pathogenInvasion_substitution`).
@@ -88,13 +96,15 @@ transmission rate `β`:
    * if `b''(x₁) - β''(x₁ - x₂) I* < 0` and `β''(x₁ - x₂) S* - α''(x₂) < 0`, there is `δ > 0`
      such that no mutant host with `0 < |y₁ - x₁| < δ` and no mutant pathogen with
      `0 < |y₂ - x₂| < δ` invades (`Params.continuouslyStable`);
-   * if `b''(x₁) - β''(x₁ - x₂) I* > 0`, `sxx > -syy` for the second derivatives of
-     `(x, y) ↦ f₁(y; x, x₂)` at `(x₁, x₁)`, and `β''(x₁ - x₂) S* - α''(x₂) < 0`, there is `δ > 0`
+   * if `b''(x₁) - β''(x₁ - x₂) I* > 0`, `∂²f₁/∂x₁² > -∂²f₁/∂y₁²` for the second derivatives of
+     `(x, y) ↦ f₁(y; x, x₂)` at `(x₁, x₁)` in the resident trait `x` and in the mutant trait `y`,
+     and `β''(x₁ - x₂) S* - α''(x₂) < 0`, there is `δ > 0`
      such that every mutant host with `0 < |y₁ - x₁| < δ` invades, the host strategies `x₁ - e`
      and `x₁ + e` invade each other for `0 < e < δ`, and no mutant pathogen with
      `0 < |y₂ - x₂| < δ` invades (`Params.hostBranching`);
-   * symmetrically, if `β''(x₁ - x₂) S* - α''(x₂) > 0`, `sxx > -syy` for
-     `(x, y) ↦ f₂(y; x₁, x)` at `(x₂, x₂)`, and `b''(x₁) - β''(x₁ - x₂) I* < 0`, there is `δ > 0`
+   * symmetrically, if `β''(x₁ - x₂) S* - α''(x₂) > 0`, `∂²f₂/∂x₂² > -∂²f₂/∂y₂²` for the second
+     derivatives of `(x, y) ↦ f₂(y; x₁, x)` at `(x₂, x₂)` in the resident and in the mutant trait,
+     and `b''(x₁) - β''(x₁ - x₂) I* < 0`, there is `δ > 0`
      such that every mutant pathogen with `0 < |y₂ - x₂| < δ` invades, the pathogen strategies
      `x₂ - e` and `x₂ + e` invade each other for `0 < e < δ`, and no mutant host with
      `0 < |y₁ - x₁| < δ` invades (`Params.pathogenBranching`).
@@ -118,13 +128,17 @@ transmission rate `β`:
    within `δ` of `x₁₁` or of `x₁₂` (other than these) and no mutant pathogen with
    `0 < |y₂ - x₂| < δ` invades (`Params.twoHost_continuouslyStable`).
 
-Yang, Ma and Zu's version: Proposition 1 (threshold and global stability, for positive rates),
-Proposition 2 (a successful invasion causes a trait substitution, for small mutations away
-from singular strategies), Theorems 1 and 2 (for positive rates and `R₀ > 1`), the discussion
-of evolutionary cycling in §3.1.2, Proposition 3 (global stability under condition (20)) and
-Theorem 3 (under condition (20)).
+Yang, Ma and Zu's version: condition (3) and equation (4) (threshold and endemic equilibrium),
+Proposition 1 (global stability, for positive rates), Proposition 2 (a successful invasion causes
+a trait substitution, for small mutations away from singular strategies), Theorems 1 and 2 (for
+positive rates and `R₀ > 1`, with the source's `J₃` read as the Jacobian of the canonical
+equation, not as its displayed entries), §3.2 (if convergence stability is lost, the canonical
+equation may undergo a Hopf bifurcation, shown numerically), Proposition 3 (global stability
+under condition (20); its region `{S₁ ≥ 0, S₂ > 0, I > 0}` is corrected here to the open
+orthant) and Theorem 3 (under condition (20)).
 
-Source: Yang, Ma and Zu (2022), Propositions 1–3 and Theorems 1–3. -/
+Source: Yang, Ma and Zu (2022), condition (3), equation (4), Propositions 1–3, Theorems 1–3 and
+§3.2. -/
 theorem coevolution_singularStrategies :
     -- 1. threshold and global stability
     (∀ (P : Params) (x₁ x₂ : ℝ), 0 < P.b x₁ → 0 < P.α x₂ → 0 < P.β (x₁ - x₂) →
@@ -147,10 +161,9 @@ theorem coevolution_singularStrategies :
         ∀ S I : ℝ → ℝ, P.IsSolution x₁ x₂ S I → 0 < S 0 → 0 < I 0 →
           Tendsto (fun t => (S t, I t)) atTop (𝓝 (P.endemicS x₁ x₂, P.endemicI x₁ x₂)))) ∧
     -- 2. invasion implies substitution
-    (∀ (P : Params) (x₁ x₂ : ℝ), ContDiffAt ℝ 1 P.b x₁ → ContDiffAt ℝ 1 P.α x₂ →
-      ContDiffAt ℝ 1 P.β (x₁ - x₂) → 0 < P.b x₁ → 0 < P.α x₂ → 0 < P.β (x₁ - x₂) →
+    (∀ (P : Params) (x₁ x₂ : ℝ), 0 < P.b x₁ → 0 < P.α x₂ → 0 < P.β (x₁ - x₂) →
       1 < P.R0 x₁ x₂ →
-      (P.hostGradient x₁ x₂ ≠ 0 →
+      (ContDiffAt ℝ 1 P.b x₁ → ContDiffAt ℝ 1 P.β (x₁ - x₂) → P.hostGradient x₁ x₂ ≠ 0 →
         ∃ δ > 0, ∀ y₁, 0 < |y₁ - x₁| → |y₁ - x₁| < δ → 0 < P.hostFitness y₁ x₁ x₂ →
           1 < P.R0 y₁ x₂ ∧ P.hostFitness x₁ y₁ x₂ < 0 ∧
           (∀ ε > 0, ∃ δ' > 0, ∀ S₁ S₂ I : ℝ → ℝ, P.IsSolutionTwoHosts x₁ y₁ x₂ S₁ S₂ I →
@@ -161,7 +174,7 @@ theorem coevolution_singularStrategies :
             0 ≤ S₁ 0 → 0 < S₂ 0 → 0 < I 0 →
             Tendsto (fun t => (S₁ t, S₂ t, I t)) atTop
               (𝓝 (0, P.endemicS y₁ x₂, P.endemicI y₁ x₂))) ∧
-      (P.pathogenGradient x₁ x₂ ≠ 0 →
+      (ContDiffAt ℝ 1 P.α x₂ → ContDiffAt ℝ 1 P.β (x₁ - x₂) → P.pathogenGradient x₁ x₂ ≠ 0 →
         ∃ δ > 0, ∀ y₂, 0 < |y₂ - x₂| → |y₂ - x₂| < δ → 0 < P.pathogenFitness y₂ x₁ x₂ →
           1 < P.R0 x₁ y₂ ∧ P.pathogenFitness x₂ x₁ y₂ < 0 ∧
           (∀ ε > 0, ∃ δ' > 0, ∀ S I₁ I₂ : ℝ → ℝ, P.IsSolutionTwoPathogens x₁ x₂ y₂ S I₁ I₂ →
@@ -253,8 +266,8 @@ theorem coevolution_singularStrategies :
         ∀ y, 0 < |y - x₂| → |y - x₂| < δ → P.twoHostPathogenFitness y x₁₁ x₁₂ x₂ < 0) := by
   refine ⟨fun P x₁ x₂ hb hα hβ => ⟨infection_threshold hb hα hβ,
       endemic_globallyAsymptoticallyStable hb hα hβ⟩,
-    fun P x₁ x₂ hb hα hβ hb0 hα0 hβ0 hR => ⟨hostInvasion_substitution hb hα hβ hb0 hα0 hβ0 hR,
-      pathogenInvasion_substitution hb hα hβ hb0 hα0 hβ0 hR⟩,
+    fun P x₁ x₂ hb0 hα0 hβ0 hR => ⟨fun hb hβ => hostInvasion_substitution hb hβ hb0 hα0 hβ0 hR,
+      fun hα hβ => pathogenInvasion_substitution hα hβ hb0 hα0 hβ0 hR⟩,
     fun P x₁ x₂ μ₁ σ₁ μ₂ σ₂ hb hα hβ hβ0 hg₁ hg₂ hdet htr => ?_,
     fun Pf x₁ x₂ μ₁ σ₁ μ₂ σ₂ p₀ J _ hJ hdet htr hneg hpos =>
       MathlibExt.Biology.Dynamics.PlanarStability.eigenvalues_cross_imaginaryAxis hJ hdet htr

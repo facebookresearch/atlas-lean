@@ -117,6 +117,8 @@ noncomputable def twoHostI (x₁₁ x₁₂ x₂ : ℝ) : ℝ :=
 `h₁(y₁; x₁₁, x₁₂, x₂) = b(y₁) - β(y₁ - x₂) I* - m(S₁* + S₂* + I*)` of a rare mutant host with
 resistance `y₁` in the resident two-host community at `(S₁*, S₂*, I*)`, with `m(N) = m₀ + m₁ N`.
 
+Yang, Ma and Zu's version: the same formula, under condition (20), for positive rates.
+
 Source: Yang, Ma and Zu (2022), equation (22). -/
 noncomputable def twoHostHostFitness (y₁ x₁₁ x₁₂ x₂ : ℝ) : ℝ :=
   P.b y₁ - P.β (y₁ - x₂) * P.twoHostI x₁₁ x₁₂ x₂ -
@@ -126,6 +128,8 @@ noncomputable def twoHostHostFitness (y₁ x₁₁ x₁₂ x₂ : ℝ) : ℝ :=
 `h₂(y₂; x₁₁, x₁₂, x₂) = β(x₁₁ - y₂) S₁* + β(x₁₂ - y₂) S₂* - α(y₂) - m(S₁* + S₂* + I*)` of a rare
 mutant pathogen with virulence `y₂` in the resident two-host community at `(S₁*, S₂*, I*)`, with
 `m(N) = m₀ + m₁ N`.
+
+Yang, Ma and Zu's version: the same formula, under condition (20), for positive rates.
 
 Source: Yang, Ma and Zu (2022), equation (23). -/
 noncomputable def twoHostPathogenFitness (y₂ x₁₁ x₁₂ x₂ : ℝ) : ℝ :=
@@ -139,7 +143,9 @@ at `y₁ = x₁ᵢ` and `g₂ = ∂h₂/∂y₂` at `y₂ = x₂` (a derivative 
 
 Yang, Ma and Zu's version: `μ₀, μ₁, μ₂` are the probabilities `μ₁₁, μ₁₂, μ₂` that a birth is a
 mutant and `σ₀², σ₁², σ₂²` the variances `σ₁₁², σ₁₂², σ₂²` of the mutational effects, for the
-two host strains and the pathogen.
+two host strains and the pathogen, and the selection gradients are, for differentiable rates,
+`g₁ᵢ = b'(x₁ᵢ) - β'(x₁ᵢ - x₂) I*` and `g₂ = -β'(x₁₁ - x₂) S₁* - β'(x₁₂ - x₂) S₂* - α'(x₂)`
+(equation (24)).
 
 Source: Yang, Ma and Zu (2022), equations (24)–(25). -/
 noncomputable def twoHostCanonicalField (μ σ : Fin 3 → ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
@@ -154,7 +160,8 @@ noncomputable def twoHostCanonicalField (μ σ : Fin 3 → ℝ) (x : Fin 3 → �
 derivative of `Params.twoHostCanonicalField` at the traits `x` (the zero matrix where the field is
 not differentiable).
 
-Source: Yang, Ma and Zu (2022), §3.4. -/
+Source: derived here; Yang, Ma and Zu (2022), §3.4, write no Jacobian of the canonical equation
+(25) and study its convergence stability by numerical simulation. -/
 noncomputable def twoHostCanonicalJacobian (μ σ : Fin 3 → ℝ) (x : Fin 3 → ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   LinearMap.toMatrix' (fderiv ℝ (P.twoHostCanonicalField μ σ) x).toLinearMap

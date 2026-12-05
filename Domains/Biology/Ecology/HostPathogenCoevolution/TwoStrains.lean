@@ -55,13 +55,15 @@ With `m₀, m₁ > 0`:
 * `Params.twoHost_globallyAsymptoticallyStable`: if `β(x₁₁ - x₂), β(x₁₂ - x₂) > 0` differ and
   `(S₁*, S₂*, I*)` is an equilibrium of the two-host model with positive components, it is
   Lyapunov stable and attracts every solution starting in the open positive orthant.
-* `Params.hostInvasion_substitution`: if `b`, `α`, `β` are continuously differentiable near the
-  resident traits, the rates are positive, `R₀(x₁, x₂) > 1` and `g₁(x₁, x₂) ≠ 0`, then every
-  nearby mutant host `y₁` that can invade the resident replaces it: in the two-host model with
-  strains `x₁` and `y₁`, the mutant-only equilibrium `(0, S*(y₁, x₂), I*(y₁, x₂))` is Lyapunov
-  stable and attracts every solution with `S₁(0) ≥ 0`, `S₂(0) > 0` and `I(0) > 0`.
-* `Params.pathogenInvasion_substitution`: likewise for a nearby mutant pathogen `y₂`, when
-  `g₂(x₁, x₂) ≠ 0`, in the two-pathogen model with strains `x₂` and `y₂`.
+* `Params.hostInvasion_substitution`: if `b` and `β` are continuously differentiable near `x₁`
+  and `x₁ - x₂`, `b(x₁), α(x₂), β(x₁ - x₂) > 0`, `R₀(x₁, x₂) > 1` and `g₁(x₁, x₂) ≠ 0`, then
+  every nearby mutant host `y₁` that can invade the resident replaces it: in the two-host model
+  with strains `x₁` and `y₁`, the mutant-only equilibrium `(0, S*(y₁, x₂), I*(y₁, x₂))` is
+  Lyapunov stable relative to `{S₁ ≥ 0, S₂ > 0, I > 0}` and attracts every solution with
+  `S₁(0) ≥ 0`, `S₂(0) > 0` and `I(0) > 0`.
+* `Params.pathogenInvasion_substitution`: likewise for a nearby mutant pathogen `y₂`, when `α`
+  and `β` are continuously differentiable near `x₂` and `x₁ - x₂` and `g₂(x₁, x₂) ≠ 0`, in the
+  two-pathogen model with strains `x₂` and `y₂`, relative to `{S > 0, I₁ ≥ 0, I₂ > 0}`.
 
 ## Implementation notes
 
@@ -1222,7 +1224,9 @@ of it stays within distance `ε` of it for all `t ≥ 0`, in the maximum norm), 
 `S₁(0), S₂(0), I(0) > 0` converges to it.
 
 Yang, Ma and Zu's version (Proposition 3): under condition (20), which makes the equilibrium
-(21) positive, it is globally asymptotically stable, for positive rates.
+(21) positive, it is globally asymptotically stable in `{S₁ ≥ 0, S₂ > 0, I > 0}`, for positive
+rates. That region is too large: `S₁ = 0` is invariant, so solutions starting there do not
+converge to an equilibrium with `S₁* > 0`; the open orthant here is the correction.
 
 Source: Yang, Ma and Zu (2022), Proposition 3. -/
 theorem twoHost_globallyAsymptoticallyStable {x₁₁ x₁₂ x₂ a₁ a₂ c : ℝ}
@@ -1296,7 +1300,7 @@ theorem mutantHost_globallyAsymptoticallyStable {x₁ y₁ x₂ : ℝ} (hb : 0 <
       boundary_tendsto h.isSol hm₁ ha hc e₂ e₃ hf' hS₁0 hS₂0 hI0 hβ.ne'⟩
 
 /-- **Invasion implies substitution for host mutants in the host–pathogen model.** Let `m₀, m₁ > 0`,
-let `b`, `α` and `β` be continuously differentiable near `x₁`, `x₂` and `x₁ - x₂`, with
+let `b` and `β` be continuously differentiable near `x₁` and `x₁ - x₂`, with
 `b(x₁), α(x₂), β(x₁ - x₂) > 0` and `R₀(x₁, x₂) > 1`, and let the resident host resistance `x₁` not
 be singular, `g₁(x₁, x₂) ≠ 0`. Then there is `δ > 0` such that every mutant host with
 `0 < |y₁ - x₁| < δ` that can invade, `f₁(y₁; x₁, x₂) > 0`, replaces the resident: `R₀(y₁, x₂) > 1`,
@@ -1311,7 +1315,7 @@ trait substitution.
 
 Source: Yang, Ma and Zu (2022), Proposition 2. -/
 theorem hostInvasion_substitution {x₁ x₂ : ℝ} (hb : ContDiffAt ℝ 1 P.b x₁)
-    (hα : ContDiffAt ℝ 1 P.α x₂) (hβ : ContDiffAt ℝ 1 P.β (x₁ - x₂)) (hb0 : 0 < P.b x₁)
+    (hβ : ContDiffAt ℝ 1 P.β (x₁ - x₂)) (hb0 : 0 < P.b x₁)
     (hα0 : 0 < P.α x₂) (hβ0 : 0 < P.β (x₁ - x₂)) (hR : 1 < P.R0 x₁ x₂)
     (hg : P.hostGradient x₁ x₂ ≠ 0) :
     ∃ δ > 0, ∀ y₁, 0 < |y₁ - x₁| → |y₁ - x₁| < δ → 0 < P.hostFitness y₁ x₁ x₂ →
@@ -1344,7 +1348,7 @@ theorem hostInvasion_substitution {x₁ x₂ : ℝ} (hb : ContDiffAt ℝ 1 P.b x
     exact hostFitness_self ht.ne'
   obtain ⟨δ₂, hδ₂, hδ₂'⟩ := mul_neg_of_fitnessGradient_ne_zero
     (s := fun x y => P.hostFitness y x x₂)
-    ((contDiffAt_hostFitness hb hα hβ hβ0.ne').differentiableAt one_ne_zero) hdiag hg
+    ((contDiffAt_hostFitness hb hβ hβ0.ne').differentiableAt one_ne_zero) hdiag hg
   refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun y₁ hy0 hyδ hinv => ?_⟩
   obtain ⟨hby, hβy, hRy⟩ := hδ₁' (by rw [Real.dist_eq]; exact hyδ.trans_le (min_le_left _ _))
   have hprod := hδ₂' y₁ hy0 (hyδ.trans_le (min_le_right _ _))
@@ -1418,8 +1422,8 @@ theorem mutantPathogen_globallyAsymptoticallyStable {x₁ x₂ y₂ : ℝ} (hb :
       boundaryP_tendsto h.isSolP hm₁ ha hc eS e₂ hf' hS0 hI₁0 hI₂0 hβ.ne'⟩
 
 /-- **Invasion implies substitution for pathogen mutants in the host–pathogen model.** Let
-`m₀, m₁ > 0`, let `b`, `α` and `β` be continuously differentiable near `x₁`, `x₂` and `x₁ - x₂`,
-with `b(x₁), α(x₂), β(x₁ - x₂) > 0` and `R₀(x₁, x₂) > 1`, and let the resident pathogen virulence
+`m₀, m₁ > 0`, let `α` and `β` be continuously differentiable near `x₂` and `x₁ - x₂`, with
+`b(x₁), α(x₂), β(x₁ - x₂) > 0` and `R₀(x₁, x₂) > 1`, and let the resident pathogen virulence
 `x₂` not be singular, `g₂(x₁, x₂) ≠ 0`. Then there is `δ > 0` such that every mutant pathogen with
 `0 < |y₂ - x₂| < δ` that can invade, `f₂(y₂; x₁, x₂) > 0`, replaces the resident: `R₀(x₁, y₂) > 1`,
 the resident cannot invade the mutant's community, `f₂(x₂; x₁, y₂) < 0`, and in the two-pathogen
@@ -1431,8 +1435,8 @@ Yang, Ma and Zu's version (the remark after Proposition 2): the successful invas
 pathogen results in a trait substitution, as for host mutants.
 
 Source: Yang, Ma and Zu (2022), Proposition 2 and the remark after it. -/
-theorem pathogenInvasion_substitution {x₁ x₂ : ℝ} (hb : ContDiffAt ℝ 1 P.b x₁)
-    (hα : ContDiffAt ℝ 1 P.α x₂) (hβ : ContDiffAt ℝ 1 P.β (x₁ - x₂)) (hb0 : 0 < P.b x₁)
+theorem pathogenInvasion_substitution {x₁ x₂ : ℝ} (hα : ContDiffAt ℝ 1 P.α x₂)
+    (hβ : ContDiffAt ℝ 1 P.β (x₁ - x₂)) (hb0 : 0 < P.b x₁)
     (hα0 : 0 < P.α x₂) (hβ0 : 0 < P.β (x₁ - x₂)) (hR : 1 < P.R0 x₁ x₂)
     (hg : P.pathogenGradient x₁ x₂ ≠ 0) :
     ∃ δ > 0, ∀ y₂, 0 < |y₂ - x₂| → |y₂ - x₂| < δ → 0 < P.pathogenFitness y₂ x₁ x₂ →
@@ -1463,7 +1467,7 @@ theorem pathogenInvasion_substitution {x₁ x₂ : ℝ} (hb : ContDiffAt ℝ 1 P
     exact pathogenFitness_self ht.ne'
   obtain ⟨δ₂, hδ₂, hδ₂'⟩ := mul_neg_of_fitnessGradient_ne_zero
     (s := fun x y => P.pathogenFitness y x₁ x)
-    ((contDiffAt_pathogenFitness hb hα hβ hβ0.ne').differentiableAt one_ne_zero) hdiag hg
+    ((contDiffAt_pathogenFitness hα hβ hβ0.ne').differentiableAt one_ne_zero) hdiag hg
   refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun y₂ hy0 hyδ hinv => ?_⟩
   obtain ⟨hαy, hβy, hRy⟩ := hδ₁' (by rw [Real.dist_eq]; exact hyδ.trans_le (min_le_left _ _))
   have hprod := hδ₂' y₂ hy0 (hyδ.trans_le (min_le_right _ _))
