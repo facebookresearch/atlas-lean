@@ -541,4 +541,134 @@ private theorem summable_weight (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
       exact htail
     linarith
 
+-- The Poisson weights are absolutely summable with sum one.
+private theorem summable_norm_poisson (a : ℝ) :
+    Summable fun m : ℕ => ‖Real.exp (-a) * a ^ m / m.factorial‖ := by
+  have h := (Real.summable_pow_div_factorial |a|).mul_left (Real.exp (-a))
+  refine h.congr fun m => ?_
+  rw [Real.norm_eq_abs, abs_div, abs_mul, abs_pow, abs_of_pos (Real.exp_pos _),
+    Nat.abs_cast]
+  ring
+
+private theorem tsum_poisson (a : ℝ) :
+    ∑' m : ℕ, Real.exp (-a) * a ^ m / m.factorial = 1 := by
+  have h := (hasSum_pow_div_factorial a).mul_left (Real.exp (-a))
+  rw [← Real.exp_add, neg_add_cancel, Real.exp_zero] at h
+  simpa only [mul_div_assoc] using h.tsum_eq
+
+-- Cauchy product with the Poisson weights: `∑ₖ ∑_{j ≤ k} g j e^{-a} a^{k-j}/(k-j)! = ∑ⱼ g j`.
+private theorem hasSum_conv_poisson {g : ℕ → ℝ} (hg : Summable fun j => ‖g j‖) (a : ℝ) :
+    HasSum (fun k => ∑ j ∈ Finset.range (k + 1),
+      g j * (Real.exp (-a) * a ^ (k - j) / (k - j).factorial)) (∑' j, g j) := by
+  have h := hasSum_sum_range_mul_of_summable_norm hg (summable_norm_poisson a)
+  rwa [tsum_poisson, mul_one] at h
+
+-- A convergent sequence of reals is bounded.
+private theorem exists_abs_le_of_tendsto (hlim : Tendsto f atTop (𝓝 1)) :
+    ∃ B, ∀ k, |f k| ≤ B := by
+  obtain ⟨B, hB⟩ := (Metric.isBounded_range_of_tendsto f hlim).exists_norm_le
+  exact ⟨B, fun k => hB _ ⟨k, rfl⟩⟩
+
+private theorem summable_norm_mul_of_abs_le {y : ℕ → ℝ} (hy : Summable y) (hy0 : ∀ k, 0 ≤ y k)
+    {B : ℝ} (hB : ∀ k, |f k| ≤ B) : Summable fun j => ‖y j * f j‖ :=
+  (hy.mul_right B).of_nonneg_of_le (fun _ => norm_nonneg _) fun j => by
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hy0 j)]
+    exact mul_le_mul_of_nonneg_left (hB j) (hy0 j)
+
+-- The `i`-th equation of a stationary vector vanishing below `i` fixes its mean fitness.
+private theorem mean_eq_of_field {y : ℕ → ℝ} {i : ℕ} (hzero : ∀ k < i, y k = 0) (hi : 0 < y i)
+    (hfield : infiniteField f a y i = 0) : ∑' j, y j * f j = f i * Real.exp (-a) := by
+  have h : ∑ j ∈ Finset.range (i + 1), y j * f j *
+      (Real.exp (-a) * a ^ (i - j) / (i - j).factorial) = y i * (f i * Real.exp (-a)) := by
+    rw [Finset.sum_range_succ, Finset.sum_eq_zero fun j hj => by
+      rw [hzero j (Finset.mem_range.1 hj)]; ring]
+    simp only [Nat.sub_self, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one]
+    ring
+  have h2 := sub_eq_zero.1 hfield
+  rw [h] at h2
+  exact (mul_left_cancel₀ hi.ne' h2).symm
+
+/-- **Stationary states of the infinite quasispecies system.** Let `a ≥ 0` and let `f : ℕ → ℝ`
+be positive fitnesses with `f(k) → 1`. For every `i ∈ I(f)`, that is every `i` with
+`f(i) e^{-a} > 1` and `f(j) < f(i)` for all `j > i`, there is exactly one stationary probability
+vector `ρ` of the infinite class system with `ρ₀ = ⋯ = ρ_{i-1} = 0 < ρᵢ`.
+
+Dalmau (2018), Proposition 2.2, states this for `a > 0` and fitnesses with a strict maximum at
+`0` (Assumption (B)).
+
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
+(2018) 1689–1712, Section 2, Proposition 2.2. -/
+theorem existsUnique_isStationaryProb (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
+    (hlim : Tendsto f atTop (𝓝 1)) {i : ℕ} (hi : i ∈ recordSet f a) :
+    ∃! ρ : ℕ → ℝ, IsStationaryProb f a ρ ∧ (∀ k < i, ρ k = 0) ∧ 0 < ρ i := by
+  obtain ⟨hi1, hrec⟩ := hi
+  have hw0 := weight_nonneg ha (fun k => (hf0 k).le) hrec
+  have hws := summable_weight ha hf0 hlim ⟨hi1, hrec⟩
+  obtain ⟨B, hB⟩ := exists_abs_le_of_tendsto hlim
+  set S := ∑' k, weight f a i k with hS_def
+  have hS : 0 < S := by
+    have h := hws.sum_le_tsum {i} fun k _ => hw0 k
+    rw [Finset.sum_singleton, weight_self] at h
+    linarith
+  -- the convolution identity in Poisson form
+  have hterm : ∀ k, ∑ j ∈ Finset.range (k + 1), weight f a i j * f j *
+      (Real.exp (-a) * a ^ (k - j) / (k - j).factorial) =
+        Real.exp (-a) * (f i * weight f a i k) := by
+    intro k
+    rw [← weight_conv hrec k, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => by ring
+  have hmean : ∑' j, weight f a i j * f j = Real.exp (-a) * (f i * S) := by
+    have h1 := hasSum_conv_poisson (summable_norm_mul_of_abs_le hws hw0 hB) a
+    simp only [hterm] at h1
+    exact h1.unique ((hws.hasSum.mul_left (f i)).mul_left _)
+  refine ⟨fun k => weight f a i k / S, ⟨⟨fun k => div_nonneg (hw0 k) hS.le, ?_, fun k => ?_⟩,
+    fun k hk => by simp [weight_of_lt hk], by simpa [weight_self] using hS⟩, ?_⟩
+  · convert hws.hasSum.div_const S using 1
+    exact (div_self hS.ne').symm
+  · have hmean' : ∑' j, weight f a i j / S * f j = Real.exp (-a) * f i := by
+      simp only [div_mul_eq_mul_div, tsum_div_const, hmean]
+      field_simp
+    rw [infiniteField, hmean', sub_eq_zero]
+    calc ∑ j ∈ Finset.range (k + 1), weight f a i j / S * f j *
+          (Real.exp (-a) * a ^ (k - j) / (k - j).factorial)
+        = (∑ j ∈ Finset.range (k + 1), weight f a i j * f j *
+            (Real.exp (-a) * a ^ (k - j) / (k - j).factorial)) / S := by
+          rw [Finset.sum_div]
+          exact Finset.sum_congr rfl fun j _ => by ring
+      _ = Real.exp (-a) * (f i * weight f a i k) / S := by rw [hterm k]
+      _ = weight f a i k / S * (Real.exp (-a) * f i) := by ring
+  · rintro σ ⟨⟨hσ0, hσ1, hσf⟩, hσz, hσi⟩
+    have hlam := mean_eq_of_field hσz hσi (hσf i)
+    have hprop : ∀ k, σ k = σ i * weight f a i k := by
+      intro k
+      induction k using Nat.strong_induction_on with
+      | _ k ih =>
+        rcases lt_trichotomy k i with hk | hk | hk
+        · rw [hσz k hk, weight_of_lt hk, mul_zero]
+        · subst hk
+          rw [weight_self, mul_one]
+        · have hfk := hrec k hk
+          have h := sub_eq_zero.1 (hσf k)
+          rw [hlam, Finset.sum_range_succ] at h
+          have hsum : ∑ j ∈ Finset.range k, σ j * f j *
+              (Real.exp (-a) * a ^ (k - j) / (k - j).factorial) =
+                Real.exp (-a) * (σ i * (weight f a i k * (f i - f k))) := by
+            rw [weight_rec hk hfk, Finset.mul_sum, Finset.mul_sum]
+            exact Finset.sum_congr rfl fun j hj => by
+              rw [ih j (Finset.mem_range.1 hj)]; ring
+          rw [hsum] at h
+          simp only [Nat.sub_self, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one] at h
+          have hne : Real.exp (-a) * (f i - f k) ≠ 0 :=
+            mul_ne_zero (Real.exp_pos _).ne' (sub_ne_zero.2 hfk.ne')
+          have h3 : σ k * (Real.exp (-a) * (f i - f k)) =
+              σ i * weight f a i k * (Real.exp (-a) * (f i - f k)) := by linarith
+          exact mul_right_cancel₀ hne h3
+    have hσfun : σ = fun k => σ i * weight f a i k := funext hprop
+    have h1 : σ i * S = 1 := by
+      have := hws.hasSum.mul_left (σ i)
+      rw [← hσfun] at this
+      exact this.unique hσ1
+    funext k
+    rw [hprop k, eq_div_iff hS.ne', mul_comm, ← mul_assoc, mul_comm S, h1, one_mul]
+
 end Domains.Biology.Dynamics.QuasispeciesLongGenome
