@@ -56,17 +56,27 @@ variable {Ω P E : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [Fintype E]
 def contrastMatrix {n : ℕ} (L : Fin (n + 1) → P) : Matrix (Fin n) E ℝ :=
   Matrix.of fun i e => M.weight (L i.succ) e - M.weight (L 0) e
 
+/-- For a drift model `M` over a measure `μ` with a finite edge type `E` (`[Fintype E]`),
+take left and right population families `L : Fin (n + 1) → P` and `R : Fin (r + 1) → P`,
+with references `L 0` and `R 0`. For `i : Fin n` and `j : Fin r`, the qpWave f4 matrix
+entry at `(i, j)` is the sum over `E` of the left contrast times the edge length times the
+right contrast. -/
+private theorem f4Matrix_apply_eq_sum_contrast {n r : ℕ} (L : Fin (n + 1) → P)
+    (R : Fin (r + 1) → P) (i : Fin n) (j : Fin r) :
+    ADMIXTOOLS.f4Matrix μ M.freq L R i j =
+      ∑ e, M.contrastMatrix L i e * M.len e * M.contrastMatrix R j e := by
+  simp only [ADMIXTOOLS.f4Matrix, Matrix.of_apply, contrastMatrix, M.f4_freq]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  ring
+
 /-- Drift-model factorization: `F = (W_L - 1 w_L0^T) diag(len) (W_R - 1 w_R0^T)^T`. -/
 theorem f4Matrix_eq_contrast_mul_diagonal_mul_transpose [DecidableEq E] {n r : ℕ}
     (L : Fin (n + 1) → P) (R : Fin (r + 1) → P) :
     ADMIXTOOLS.f4Matrix μ M.freq L R =
       M.contrastMatrix L * Matrix.diagonal M.len * (M.contrastMatrix R)ᵀ := by
   ext i j
-  rw [Matrix.mul_apply]
-  simp only [ADMIXTOOLS.f4Matrix, Matrix.of_apply, Matrix.mul_diagonal,
-    Matrix.transpose_apply, contrastMatrix, M.f4_freq]
-  refine Finset.sum_congr rfl fun e _ => ?_
-  ring
+  rw [M.f4Matrix_apply_eq_sum_contrast L R i j, Matrix.mul_apply]
+  simp only [Matrix.mul_diagonal, Matrix.transpose_apply]
 
 /-- Support form of the bound: if outside a finset `S` of edges every left contrast or every right contrast vanishes, then `rank F ≤ S.card`. -/
 theorem rank_f4Matrix_le_card_of_forall_not_mem {n r : ℕ} (L : Fin (n + 1) → P)
@@ -75,33 +85,17 @@ theorem rank_f4Matrix_le_card_of_forall_not_mem {n r : ℕ} (L : Fin (n + 1) →
       ∀ j, M.contrastMatrix R j e = 0) :
     (ADMIXTOOLS.f4Matrix μ M.freq L R).rank ≤ S.card := by
   classical
-  let A : Matrix (Fin n) S ℝ :=
-    Matrix.of fun i e => (M.weight (L i.succ) e.val - M.weight (L 0) e.val) * M.len e.val
-  let B : Matrix S (Fin r) ℝ :=
-    Matrix.of fun e j => M.weight (R j.succ) e.val - M.weight (R 0) e.val
+  let A : Matrix (Fin n) S ℝ := Matrix.of fun i e => M.contrastMatrix L i e * M.len e
+  let B : Matrix S (Fin r) ℝ := Matrix.of fun e j => M.contrastMatrix R j e
   have hF : ADMIXTOOLS.f4Matrix μ M.freq L R = A * B := by
     ext i j
-    set D : E → ℝ := fun e => (M.weight (L i.succ) e - M.weight (L 0) e) * M.len e *
-      (M.weight (R j.succ) e - M.weight (R 0) e) with hD
-    have hvanish : ∀ e ∉ S, D e = 0 := by
-      intro e he
-      rcases hS e he with hL | hR
-      · have h0 := hL i
-        simp only [contrastMatrix, Matrix.of_apply] at h0
-        rw [hD]; simp only [h0]; ring
-      · have h0 := hR j
-        simp only [contrastMatrix, Matrix.of_apply] at h0
-        rw [hD]; simp only [h0]; ring
-    have hsum : (∑ e, D e) = ∑ e : S, D e.val := by
-      rw [Finset.sum_coe_sort]
-      exact (Finset.sum_subset (Finset.subset_univ S) (fun e _ he => hvanish e he)).symm
-    calc ADMIXTOOLS.f4Matrix μ M.freq L R i j = ∑ e, D e := by
-          simp only [ADMIXTOOLS.f4Matrix, Matrix.of_apply, M.f4_freq]
-          refine Finset.sum_congr rfl fun e _ => ?_
-          rw [hD]; ring
-      _ = ∑ e : S, D e.val := hsum
-      _ = (A * B) i j := by
-          simp [Matrix.mul_apply, A, B, hD]
+    rw [M.f4Matrix_apply_eq_sum_contrast L R i j,
+      ← Finset.sum_subset (Finset.subset_univ S) fun e _ he => ?_]
+    · rw [Matrix.mul_apply, ← Finset.sum_coe_sort S]
+      simp [A, B]
+    · rcases hS e he with h | h
+      · simp [h i]
+      · simp [h j]
   rw [hF]
   refine (Matrix.rank_mul_le_left A B).trans ?_
   exact (Matrix.rank_le_card_width A).trans_eq (Fintype.card_coe S)
