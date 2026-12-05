@@ -10,12 +10,12 @@ Let $\alpha \in \mathbb{R}$ and $\theta = 0$. If $Y$ solves the [martingale prob
 
 ## Proof depends on
 
-- [Exponential martingale for positive test functions in a martingale problem](../../../../Probability/markov-chains/martingale-problems/exponential-martingale-for-positive-test-functio.md)
+- [Exponential martingale for positive test functions in a martingale problem](../../../../Probability/markov-chains/martingale-problems/normalized-exponential-martingale-from-a-positive-test.md)
 - [Martingale problem under exponential tilt (generic)](../../../../Probability/markov-chains/martingale-problems/martingale-problem-under-exponential-tilt-generi.md)
 
 ## Expansion
 
-1. The density process $1/Z^\alpha$ as a positive martingale, from [the exponential martingale for positive test functions](../../../../Probability/markov-chains/martingale-problems/exponential-martingale-for-positive-test-functio.md), and the tilt by it.
+1. The density process $1/Z^\alpha$ as a positive martingale, from [the exponential martingale for positive test functions](../../../../Probability/markov-chains/martingale-problems/normalized-exponential-martingale-from-a-positive-test.md), and the tilt by it.
 2. The identification of the law.
 3. A check: $\alpha = 0$ is [the neutral uniqueness in law](../neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-neutral-martingale-pro.md).
 

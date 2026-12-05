@@ -4,11 +4,11 @@ Let $X$ be the [continuous neutral Wright–Fisher process](continuous-realizati
 
 $$Z^\alpha_t = \exp\Bigl(\alpha (X_t - X_0) - \frac{\alpha^2}{2} \int_0^t X_s (1 - X_s)\, ds\Bigr), \qquad t \ge 0,$$
 
-is a positive martingale with $\mathbb E\, Z^\alpha_t = 1$ for all $t$. It is the [exponential martingale of a positive test function](../../../../Probability/markov-chains/martingale-problems/exponential-martingale-for-positive-test-functio.md) $g(x) = e^{\alpha x}$, since $L_0 g = \frac{\alpha^2}{2} x(1 - x)\, g$, so that $g(X_t)/g(X_0)\, \exp\bigl(-\int_0^t (L_0 g/g)(X_s)\, ds\bigr) = Z^\alpha_t$. No stochastic integral is used. For $\alpha = 0$, $Z^0 \equiv 1$, and $0 < Z^\alpha_t \le e^{|\alpha|}$ for all $t$.
+is a positive martingale with $\mathbb E\, Z^\alpha_t = 1$ for all $t$. It is the [exponential martingale of a positive test function](../../../../Probability/markov-chains/martingale-problems/normalized-exponential-martingale-from-a-positive-test.md) $g(x) = e^{\alpha x}$, since $L_0 g = \frac{\alpha^2}{2} x(1 - x)\, g$, so that $g(X_t)/g(X_0)\, \exp\bigl(-\int_0^t (L_0 g/g)(X_s)\, ds\bigr) = Z^\alpha_t$. No stochastic integral is used. For $\alpha = 0$, $Z^0 \equiv 1$, and $0 < Z^\alpha_t \le e^{|\alpha|}$ for all $t$.
 
 ## Depends on
 
-- [Exponential martingale for positive test functions in a martingale problem](../../../../Probability/markov-chains/martingale-problems/exponential-martingale-for-positive-test-functio.md)
+- [Exponential martingale for positive test functions in a martingale problem](../../../../Probability/markov-chains/martingale-problems/normalized-exponential-martingale-from-a-positive-test.md)
 - [Continuous modification selected by Kolmogorov's theorem](continuous-realization-2.md)
 
 ## Expansion
