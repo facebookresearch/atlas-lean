@@ -21,13 +21,13 @@ $$\begin{aligned}
 
 with $\bar\lambda=\mathbb{E}\lambda$, $\bar\lambda_0=\mathbb{E}\lambda_0$. With constant susceptibility $\gamma\equiv0$ after infection and $\gamma_0\equiv1$ for initially susceptible individuals this reduces to the varying-infectivity SIR model.
 
-## Proof depends on
-
-- [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
-
 ## Expansion
 
 The rate $\bar{\mathfrak{S}}(s)\bar{\mathfrak{F}}(s)$ is the density of new infections at time $s$. Each such infection starts a fresh infectivity curve, whose mean contribution at time $t$ is $\bar\lambda(t-s)$, giving the renewal equation for $\bar{\mathfrak{F}}$; and a fresh susceptibility curve, which contributes to $\bar{\mathfrak{S}}(t)$ only if the individual has not been reinfected in between, an event of conditional probability $\exp(-\int_s^t\gamma(r-s)\bar{\mathfrak{F}}(r)dr)$. The proof compares the $N$-system with i.i.d. copies driven by the limiting force of infection, constructed on the same Poisson random measures. With unbounded infectivity curves, the error terms are controlled by truncating at a level $M$ and using $\mathbb{E}[\lambda^*\mathbf{1}_{\lambda^*>M}]\to0$, which is where the first-moment assumption enters, together with uniqueness for the limiting system proved by a Gronwall argument.
+
+Proof prerequisites:
+
+- [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Sources
 
