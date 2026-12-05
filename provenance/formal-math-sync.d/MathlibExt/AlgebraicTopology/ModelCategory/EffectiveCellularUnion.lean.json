@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/ModelCategory/EffectiveCellularUnion.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "1d6d3309f6232528feb985a96b84b70b220560273beb72d508f81e1feef6590f", "rationale": "Extract the original effective same-ordinal union as a separate module over the published original subcomplex containment API. Keep the actual root, shared occurrences, strict-prefix and full endpoint cocones, attachments and original inclusion maps."}
+  ]
+}
