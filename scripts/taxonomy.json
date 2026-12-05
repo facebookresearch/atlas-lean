@@ -16334,6 +16334,7 @@
   "MathlibExt/Computability/CommunicationComplexity/RectangleDAG": {"to": "TheoryOfComputation/communication-complexity", "title": "Randomized and DAG-like Lifting"},
   "MathlibExt/Computability/Complexity": {"to": "TheoryOfComputation/complexity-classes", "title": "The classes P, NP and coNP"},
   "MathlibExt/Computability/ComputableSubfield": {"to": "Algebra/polynomials", "title": "Difference equations in sequences"},
+  "MathlibExt/Computability/EndOfMeteredLine": {"to": "TheoryOfComputation/complexity-classes", "title": "TFNP hierarchies and range avoidance"},
   "MathlibExt/Computability/EndOfTheLine": {"to": "TheoryOfComputation/completeness-other-classes", "title": "PPAD and the END-OF-THE-LINE problem"},
   "MathlibExt/Computability/PartrecCode": {"to": "TheoryOfComputation/computability", "title": "S-m-n theorem"},
   "MathlibExt/Computability/RE": {"to": "TheoryOfComputation/computability", "title": "Decidable and recognizable predicates"},
