@@ -158,7 +158,8 @@ variable {k m : ℕ}
 /-- At any observed site with the specified raw block law, the probability of an occurring
 exact core *and* at least `n` extensions is its occurrence probability times the exact tail.
 `Z` may, in particular, be the observation `readSite u` of a whole random directed graph. -/
-theorem observedJointTail (Z : Ω → Core k × (Fin m → Profile k)) (ν : Measure (Core k))
+theorem observedJointTail {μ : Measure Ω} [IsProbabilityMeasure μ] {k m : ℕ}
+    (Z : Ω → Core k × (Fin m → Profile k)) (ν : Measure (Core k))
     [IsProbabilityMeasure ν] (ρ : Fin m → Measure (Profile k)) [∀ j, IsProbabilityMeasure (ρ j)]
     (hZ : HasLaw Z (ν.prod (Measure.pi ρ)) μ) (c : Core k) (B : Finset (Profile k)) (n : ℕ) :
     μ.real {ω | (Z ω).1 = c ∧ n ≤ extensionCount B (Z ω).2} =
@@ -209,14 +210,17 @@ theorem exactScan (Z : ι → Ω → Core k × (Fin m → Profile k)) (hm : ∀ 
     μ.real {ω | ∃ i, (Z i ω).1 = c i ∧ poissonBinomialTail
       (fun j => (ρ i j).real (B i : Set _)) (extensionCount (B i) (Z i ω).2) ≤ a} ≤
       (∫ ω, count (fun i => {z | (Z i z).1 = c i}) ω ∂μ) * a := by
-  apply scan_le_expected (N := fun i ω => extensionCount (B i) (Z i ω).2)
-    (pass := fun i n => poissonBinomialTail (fun j => (ρ i j).real (B i : Set _)) n ≤ a)
-  · exact fun i => (hm i).fst (measurableSet_singleton _)
-  · exact ha
-  · intro i n hn
-    change μ.real {ω | (Z i ω).1 = c i ∧ n ≤ extensionCount (B i) (Z i ω).2} ≤ _
-    rw [observedJointTail (Z i) (ν i) (ρ i) (hZ i)]
-    exact mul_le_mul_of_nonneg_left hn measureReal_nonneg
+  let A (i : ι) : Set Ω := {ω | (Z i ω).1 = c i}
+  let N (i : ι) (ω : Ω) : ℕ := extensionCount (B i) (Z i ω).2
+  let tail (i : ι) (n : ℕ) : ℝ := poissonBinomialTail (fun j => (ρ i j).real (B i : Set _)) n
+  have hA (i : ι) : MeasurableSet (A i) :=
+    (hm i).fst (measurableSet_singleton (c i))
+  have hj (i : ι) (n : ℕ) : μ.real (A i ∩ {ω | n ≤ N i ω}) = μ.real (A i) * tail i n :=
+    observedJointTail (μ := μ) (Z i) (ν i) (ρ i) (hZ i) (c i) (B i) n
+  change μ.real {ω | ∃ i, ω ∈ A i ∧ tail i (N i ω) ≤ a} ≤ (∫ ω, count A ω ∂μ) * a
+  refine scan_le_expected (μ := μ) A hA N (fun i n => tail i n ≤ a) (a := a) ha ?_
+  intro i n hn
+  exact (hj i n).le.trans (mul_le_mul_of_nonneg_left hn measureReal_nonneg)
 
 /-- A positive-excess score exceedance. Zero-mean sites and counts not strictly exceeding their
 mean do not contribute, regardless of Lean's values for division and logarithm off domain. -/
@@ -281,10 +285,12 @@ theorem graphScoreScan_of_largeTail {V : Type*} (G : Ω → V → V → Bool)
              split <;> decide
       _ = m := by simp
   have hcut : (1 + d) * l i = n := by
-    dsimp only [d, excess]; field_simp [hl.ne'] <;> ring
+    dsimp only [d, excess]
+    field_simp [hl.ne']
+    ring
   have htail : poissonBinomialTail (p i) n ≤ prefactor (l i) d * exp (-rate (l i) d) := by
     by_cases h : d ≤ switchPoint (l i)
-    · rw [prefactor, if_pos h, one_mul]
+    · rw [prefactor, ite_eq_left h, one_mul]
       exact chernoffTail (p i) (fun _ => ⟨measureReal_nonneg, measureReal_le_one⟩) hd.le n hcut.le
     · exact hlarge i n hn hl (lt_of_not_ge h)
   calc _ ≤ _ := htail
