@@ -32,6 +32,14 @@ namespace CSLibExtTest.Algorithms.Lean.Approximation.KnapsackDensityHalf
 
 open Cslib.Algorithms.Lean.TimeM.Knapsack
 
+/-- With a zero-weight, zero-value item, the cross-product density comparison can leave a
+low-density item first. At capacity `3` both candidates are worth `1`, below half the optimum. -/
+example : let xs : List Item := [⟨3, 1⟩, ⟨0, 0⟩, ⟨1, 1⟩, ⟨1, 1⟩, ⟨1, 1⟩]
+    (densityOrder xs 3).map Fin.val = [0, 1, 2, 3, 4] ∧
+    totalValue xs (greedyPrefix xs 3) = 1 ∧ totalValue xs (bestSingleton xs 3) = 1 ∧
+    (densityHalf xs 3).value = 1 ∧ (solve xs 3).ret.value = 3 := by
+  decide +kernel
+
 /-- Items `(3, 5), (2, 3), (2, 3)`. -/
 def items₄ : List Item := [⟨3, 5⟩, ⟨2, 3⟩, ⟨2, 3⟩]
 
@@ -146,7 +154,7 @@ optimal. -/
 example : (List.finRange heavy.length).insertionSort (DensityGE heavy) =
       [⟨0, by decide⟩, ⟨1, by decide⟩] ∧
     densityPrefix heavy ((List.finRange heavy.length).insertionSort (DensityGE heavy)) 4 = ∅ ∧
-    bestOf heavy (List.finRange heavy.length) = some ⟨0, by decide⟩ ∧
+    (List.finRange heavy.length).argmax (fun j => (heavy.get j).value) = some ⟨0, by decide⟩ ∧
     ¬ Feasible heavy 4 {⟨0, by decide⟩} ∧
     (densityHalf heavy 4).chosen = {⟨1, by decide⟩} ∧ (solve heavy 4).ret.value = 1 := by
   unfold Feasible
