@@ -19,7 +19,6 @@ and evaluates the coordinate on the affine line at the chosen rational point.
 
 open CategoryTheory Opposite TopologicalSpace AlgebraicGeometry Polynomial
 open MathlibExt.AlgebraicGeometry.CriticalFunctionSheafModels
-open WantedExt.AlgebraicGeometry.CriticalFunctionSheafModelsWanted
 
 noncomputable section
 
