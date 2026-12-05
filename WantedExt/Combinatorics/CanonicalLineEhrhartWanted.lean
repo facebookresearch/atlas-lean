@@ -16,6 +16,7 @@ public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import MathlibExt.Combinatorics.CanonicalLineInterlacing
+public import MathlibExt.Combinatorics.CanonicalLineModelRootAsymptotic
 public import MathlibExt.Combinatorics.Enumerative.OrdinaryEhrhartCount
 public import WantedExt.Combinatorics.WeightedProjectiveSimplexIDPWanted
 import Mathlib
@@ -46,7 +47,10 @@ Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Ca
 INTEGERS 25 (2025), Article A68, characteristic case of the `pᵈⱼ` definition.
 -/
 public theorem pBasis_two_zero : pBasis 2 0 = 2 * (X ^ 2 + X + 1) := by
-  simp [pBasis, bBasis, Finset.prod_range_succ]
+  simp only [pBasis, mul_zero, OfNat.zero_ne_ofNat, ↓reduceIte, bBasis, Nat.cast_ofNat,
+    CharP.cast_eq_zero, sub_zero, Int.cast_sub, Int.cast_ofNat, Int.cast_natCast, map_sub,
+    map_natCast, Finset.prod_range_succ, Finset.range_one, Finset.prod_singleton, Nat.cast_one,
+    tsub_zero, sub_self, zero_sub, Int.cast_neg, map_neg, neg_zero, add_zero]
   have hC2 : (C (2 : ℂ) : Polynomial ℂ) = 2 := by
     rw [show (2 : ℂ) = 1 + 1 by ring, map_add, C_1]
     ring
@@ -164,30 +168,6 @@ public def EhrhartCounts {d : ℕ} (vertices : Finset (Fin d → ℤ)) (E : Poly
     (ordinaryEhrhartCount d
       {x : Fin d → ℚ | (fun i => (x i : ℝ)) ∈ latticePolytope vertices} k : ℂ)
 
-/-- **Complex binomial polynomial.** For an integer $n$ and a natural number $d$, the complex
-binomial polynomial $\binom{X+n}{d} \in \mathbb{C}[X]$ is
-$$\binom{X+n}{d} = \frac{1}{d!} \prod_{i=0}^{d-1} (X + n - i).$$
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Theorem 3 (quoting Braun and Develin, Theorem 2.3).
--/
-public def complexBinomialPolynomial (n : ℤ) (d : ℕ) : Polynomial ℂ :=
-  ((d.factorial : ℂ)⁻¹) •
-    ∏ i ∈ Finset.range d, (X + C ((n - (i : ℤ) : ℤ) : ℂ))
-
-/-- **Model polynomial.** For a natural number $d$, the model polynomial is the complex
-polynomial $M_d = \binom{X+d}{d} + \binom{X}{d}$, where for an integer $n$ the binomial
-polynomial $\binom{X+n}{d}$ is $\frac{1}{d!}\prod_{i=0}^{d-1} (X + n - i)$.
-
-For $d \ge 1$, $d!\,M_d$ is the symmetric basis polynomial $p^d_0$; the paper emphasizes that
-$M_d$ need not be an Ehrhart polynomial.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Theorem 3 (quoting Braun and Develin, Theorem 2.3).
--/
-public def modelPolynomial (d : ℕ) : Polynomial ℂ :=
-  complexBinomialPolynomial d d + complexBinomialPolynomial 0 d
-
 /-- **Property (♢).** For a complex polynomial $f$ of degree $d$ and a natural number $i$, let
 $h^*_i(f)$ be the coefficient of $t^i$ in $(1 - t)^{d+1} \sum_{k \ge 0} f(k)\, t^k$. Then $f$ has
 property (♢) when $f \ne 0$ and its $h^*$-coefficients $h^*_0(f), \dots, h^*_d(f)$ are real,
@@ -214,15 +194,6 @@ INTEGERS 25 (2025), Article A68, definition of `Ω_d`.
 public def canonicalLineRootSet (d : ℕ) : Set ℂ :=
   {z | z ∈ canonicalLine ∧
     ∃ f : Polynomial ℂ, f.natDegree = d ∧ IsCL f ∧ HasDiamond f ∧ f.IsRoot z}
-
-/-- **$p^d_0$ CL-interlaces $p^{d+1}_0$.** For every natural number $d \ge 1$, the symmetric
-basis polynomial $p^d_0$ CL-interlaces $p^{d+1}_0$.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Lemma 4.
--/
-public theorem_wanted pBasis_zero_interlaces_succ (d : ℕ) (hd : 0 < d) :
-    CLInterlaces (pBasis d 0) (pBasis (d + 1) 0)
 
 /-- **Fisk's Leibniz rule for interlacing.** Let $f, f_1, g, g_1$ be real polynomials with
 positive leading coefficients, each having only real roots, such that $f$ and $g$ have no common
@@ -332,27 +303,6 @@ public theorem_wanted ehrhart_roots_in_braun_disc {d : ℕ}
     (α : ℂ) (hroot : E.IsRoot α) :
     ‖α + (1 / 2 : ℝ)‖ ≤ (d : ℝ) * ((d : ℝ) - 1 / 2)
 
-/-- **Asymptotics of the largest root of the model polynomial.** For $d \ge 0$ let
-$M_d = \binom{X+d}{d} + \binom{X}{d}$ be the model polynomial. Let $(\beta_d)_{d \ge 0}$ be a
-sequence of complex numbers such that for every $d \ge 1$, $\beta_d$ is a root of $M_d$ and
-$|\gamma| \le |\beta_d|$ for every root $\gamma$ of $M_d$. Then
-$|\beta_d + \tfrac12| - d^2/\pi = O(1)$ as $d \to \infty$.
-
-No condition is placed on $\beta_0$ because $M_0$ is constant; this does not affect the
-asymptotic statement.
-
-Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
-INTEGERS 25 (2025), Article A68, Theorem 3 (quoting Braun and Develin, Theorem 2.3).
--/
-public theorem_wanted maximal_model_root_asymptotic :
-    ∀ β : ℕ → ℂ,
-      (∀ d, 0 < d →
-        (modelPolynomial d).IsRoot (β d) ∧
-          ∀ γ : ℂ, (modelPolynomial d).IsRoot γ →
-            ‖γ‖ ≤ ‖β d‖) →
-      (fun d => ‖β d + (1 / 2 : ℝ)‖ - (d : ℝ) ^ 2 / Real.pi)
-        =O[atTop] (fun _ : ℕ => (1 : ℝ))
-
 /-- **Hibi's lower bound.** Let $P \subseteq \mathbb{R}^d$ be the lattice polytope spanned by a
 finite set of points of $\mathbb{Z}^d$, and suppose that $P$ is full-dimensional. Let $E$ be a
 complex polynomial with $E(k) = |kP \cap \mathbb{Z}^d|$ for every natural number $k$, and write
@@ -378,7 +328,8 @@ $(\diamondsuit)$ is a nonempty connected subset of $\mathbb{C}$.
 Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Canonical Line*,
 INTEGERS 25 (2025), Article A68, Theorem 6.
 -/
-public theorem_wanted canonicalLineRootSet_isConnected (d : ℕ) (hd : 0 < d) : IsConnected (canonicalLineRootSet d)
+public theorem_wanted canonicalLineRootSet_isConnected (d : ℕ) (hd : 0 < d) :
+    IsConnected (canonicalLineRootSet d)
 
 /-- **Parameter bound for SNN CL-polynomials.** Let $f$ be a complex polynomial of degree $d$
 that is a CL-polynomial with real scale $a$ and list of real parameters $c_1, \dots, c_m$, and
@@ -491,7 +442,8 @@ Source: Max Kölbl, *Properties of Ehrhart Polynomials Whose Roots Lie on the Ca
 INTEGERS 25 (2025), Article A68, Proposition 4.
 -/
 public theorem_wanted clspan_ehrhart_subset_standardReflexiveSimplex {d : ℕ} (hd : d ≤ 9)
-    (vertices : Finset (Fin d → ℤ)) (hP : IsReflexive (latticePolytope vertices)) (E E' : Polynomial ℂ)
+    (vertices : Finset (Fin d → ℤ)) (hP : IsReflexive (latticePolytope vertices))
+    (E E' : Polynomial ℂ)
     (hE : EhrhartCounts vertices E) (hE' : EhrhartCounts (standardReflexiveSimplexVertices d) E') :
     clspan E ⊆ clspan E'
 
