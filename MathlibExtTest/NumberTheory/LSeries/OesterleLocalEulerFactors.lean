@@ -19,7 +19,19 @@ namespace OesterleLocalEulerFactorsTest
 
 #check @eulerFactor_shape_of_kroneckerSym
 
-/-- At a ramified prime the polynomial factor has `|a|, |b| ≤ √p`, as the page states. -/
+/-- At an inert prime the local factor is `1`. -/
+example {D : ℤ} (hD : IsFundamentalDiscriminant D) {g α β α' β' : ℕ → ℂ} {b : ℕ → ℝ}
+    (hg : ∀ s : ℂ, 3 / 2 < s.re → LSeriesSummable g s)
+    (hprod : ∀ s : ℂ, 3 / 2 < s.re →
+      HasProd (fun p : Nat.Primes => eulerFactor α β α' β' p s) (LSeries g s))
+    (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
+    (hC1 : ∀ n ≠ 0, ‖g n * (n : ℂ) ^ (-(1 / 2 : ℂ))‖ ≤ (b ⍟ b) n)
+    {p : ℕ} (hp : p.Prime) (hb : ∀ i, b (p ^ i) = (nu D (p ^ i) : ℝ))
+    (hinert : kroneckerSym D p = -1) {s : ℂ} (hs : 1 / 2 < s.re) :
+    eulerFactor α β α' β' p s = 1 :=
+  (eulerFactor_shape_of_kroneckerSym hD hg hprod hC2 hC1 hp hb).1 hinert s hs
+
+/-- At a ramified prime the polynomial factor has `|u|, |v| ≤ √p`, as the page states. -/
 example {D : ℤ} (hD : IsFundamentalDiscriminant D) {g α β α' β' : ℕ → ℂ} {b : ℕ → ℝ}
     (hg : ∀ s : ℂ, 3 / 2 < s.re → LSeriesSummable g s)
     (hprod : ∀ s : ℂ, 3 / 2 < s.re →
