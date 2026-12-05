@@ -13,11 +13,6 @@ public import MathlibExt.AlgebraicGeometry.GaloisTorsionPoints
 /-!
 # The kernel of multiplication by `n` on an abelian scheme
 
-* `CategoryTheory.GrpObj.pullbackShearIso`: for a homomorphism `f : G ⟶ H` of group objects in a
-  cartesian monoidal category with pullbacks, the shear isomorphism
-  `G ⊗ ker f ≅ G ×_{f, H, f} G`, `(g, x) ↦ (g, g x)`, where `ker f` is the pullback of `f` along
-  the unit of `H`.
-
 Let `A` be an abelian scheme over a field `k`, `K/k` an extension, `A_K` the base change and
 `n_{A_K}` multiplication by `n` on it.
 
@@ -30,10 +25,11 @@ Let `A` be an abelian scheme over a field `k`, `K/k` an extension, `A_K` the bas
 
 Multiplication by `n` is the `n`-th power of the identity in the commutative group of
 endomorphisms (`AbelianScheme.multiplication`); the instance that it is a homomorphism of group
-objects is proved here.
-
-The shear isomorphism of the kernel is used towards item 1 of the page "Multiplication by n as a
-Galois covering"; this file does not state that item.
+objects is proved here. So `A[n]`, the pullback of `n_{A_K}` along the unit section, is the
+identity fibre `CategoryTheory.Grp.homKernel` of `n_{A_K}` as a homomorphism of group objects, and
+`CategoryTheory.Grp.kernelPairIso` gives the isomorphism `A_K ⊗ A[n] ≅ A_K ×_{n, A_K, n} A_K`,
+`(g, x) ↦ (g x, g)`, used towards item 1 of the page "Multiplication by n as a Galois covering";
+this file does not state that item.
 -/
 
 @[expose] public noncomputable section
@@ -52,43 +48,6 @@ lemma kernel_fst_comp {T : C} (x : T ⟶ pullback f (MonObj.one : 𝟙_ C ⟶ H)
     (x ≫ pullback.fst _ _) ≫ f = 1 := by
   rw [Category.assoc, pullback.condition, ← Category.assoc, Hom.one_def,
     toUnit_unique (x ≫ pullback.snd _ _) (toUnit T)]
-
-/-- **The shear isomorphism of the kernel.** For a homomorphism `f : G ⟶ H` of group objects in a
-cartesian monoidal category with pullbacks, `G ⊗ ker f ≅ G ×_{f, H, f} G`, `(g, x) ↦ (g, g x)`,
-where `ker f` is the pullback of `f` along the unit of `H`. -/
-def pullbackShearIso :
-    G ⊗ pullback f (MonObj.one : 𝟙_ C ⟶ H) ≅ pullback f f where
-  hom := pullback.lift (fst _ _) (fst _ _ * (snd _ _ ≫ pullback.fst _ _)) (by
-    rw [mul_comp, kernel_fst_comp, _root_.mul_one])
-  inv := lift (pullback.fst f f) (pullback.lift ((pullback.fst f f)⁻¹ * pullback.snd f f)
-    (toUnit _) (by
-      rw [mul_comp, GrpObj.inv_comp, ← pullback.condition, inv_mul_cancel, Hom.one_def]))
-  hom_inv_id := by
-    ext1
-    · simp
-    · apply pullback.hom_ext
-      · simp only [Category.assoc, lift_snd, pullback.lift_fst, comp_mul, comp_inv,
-          pullback.lift_snd, Category.id_comp]
-        rw [inv_mul_cancel_left]
-      · exact toUnit_unique _ _
-  inv_hom_id := by
-    apply pullback.hom_ext
-    · simp
-    · simp only [Category.assoc, pullback.lift_snd, comp_mul, lift_fst, lift_snd_assoc,
-        pullback.lift_fst, Category.id_comp]
-      rw [mul_inv_cancel_left]
-
--- The first component of the shear is the first projection.
-@[reassoc (attr := simp)]
-lemma pullbackShearIso_hom_fst :
-    (pullbackShearIso f).hom ≫ pullback.fst f f = fst _ _ :=
-  pullback.lift_fst _ _ _
-
--- The second component of the shear is the product.
-@[reassoc]
-lemma pullbackShearIso_hom_snd :
-    (pullbackShearIso f).hom ≫ pullback.snd f f = fst _ _ * (snd _ _ ≫ pullback.fst _ _) :=
-  pullback.lift_snd _ _ _
 
 end CategoryTheory.GrpObj
 
