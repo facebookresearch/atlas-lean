@@ -1,3 +1,4 @@
-# Counter Test
+# Counter zero test
 
-Whether the counter is zero (`0`) or nonzero (`±`).
+The outcome of testing the counter: zero (`0`) or
+nonzero (`±`).

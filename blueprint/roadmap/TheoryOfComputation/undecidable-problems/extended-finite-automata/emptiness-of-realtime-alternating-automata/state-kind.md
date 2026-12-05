@@ -1,3 +1,4 @@
-# State Kind
+# Existential or universal state
 
-A state is existential or universal.
+The kind of a state of an alternating
+automaton.
