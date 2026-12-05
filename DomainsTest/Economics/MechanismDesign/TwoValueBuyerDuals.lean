@@ -23,7 +23,8 @@ and the canonical 20-row compiled `FiniteSynthesisLP` two-value buyer LP. Advers
 parameters outside `[1 / 4, 1 / 2]`, nonzero slack weight `IC(L→H)`, paired `N⁻` shifts,
 free nonnegative weights on every inactive zero-row family (diagonal DSIC, always-allowed
 forbidden outcome, disabled BIC, disabled interim IR), negative weights on zero rows and
-normalization rows (including keep-column failure), corrupted duals, and full extraction.
+normalization rows (including keep-column failure), the separation of the column conditions from
+the sign condition, corrupted duals, and full extraction.
 -/
 
 namespace DomainsTest.Economics.MechanismDesign.TwoValueBuyerDuals
@@ -109,8 +110,8 @@ example :
     simp [canonicalDualAt, extendToCanonical, displayDualAt, activeRowIdx_activeRow] at this
     norm_num at this
 
-/-- The exact rational checker accepts every rational `s ∈ [1 / 4, 1 / 2]` and rejects every
-rational outside `[1 / 4, 1 / 2]` on the canonical compiled LP. -/
+/-- Three instances of `canonical_checks_dualAtQ_iff` on the canonical compiled LP: the exact
+rational checker accepts `s = 7 / 20` and rejects `s = 24 / 100` and `s = 51 / 100`. -/
 example :
     checks prior primalThree (canonicalDualAtQ (7 / 20)) 0 = true ∧
       checks prior primalThree (canonicalDualAtQ (24 / 100)) 0 = false ∧
@@ -164,8 +165,9 @@ example : ¬ IsDisplayOptimalDual ![0, 0, 7 / 4, 0, 7 / 8, 1 / 8, 1 / 2, 1 / 8] 
     norm_num at h7
   exact ⟨hd, fun hc => hd ((extendToCanonical_isCanonicalOptimalDual_iff _).1 hc)⟩
 
-/-- Shifting both `(y 0, y 1)` by `1` and `(y 2, y 3)` by `2` gives an optimal dual in both the
-8-row displayed LP and the canonical 20-row LP outside the zero-`N⁻` segments. -/
+/-- Starting from `displayDualAt (1 / 3)`, shifting `(y 0, y 1)` by `1` and `(y 2, y 3)` by `2`
+gives an optimal dual in both the 8-row displayed LP and the canonical 20-row LP outside the
+zero-`N⁻` segments. -/
 example :
     IsDisplayOptimalDual ![1, 1, 7 / 2, 2, 5 / 6, 1 / 6, 1 / 3, 0] ∧
       IsCanonicalOptimalDual (extendToCanonical ![1, 1, 7 / 2, 2, 5 / 6, 1 / 6, 1 / 3, 0]) ∧
@@ -193,10 +195,11 @@ example : ¬ IsCanonicalOptimalDual (extendToCanonical ![1, 0, 3 / 2, 0, 1, 0, 1
   rintro ⟨-, hUL, -, -, -, -, -, -⟩
   norm_num at hUL
 
-/-- Negative control on paired negative normalization shift
-(`TwoValueBuyerCertificate.dualNegative`): shifting both `(N⁺(L), N⁻(L))` by `-1 / 2` leaves
-`U_L = 0`, so every column (including `z_Lk`) still covers and `b ⬝ y = 3 / 2`, yet `y ≥ 0` fails
-so `¬ IsCanonicalDualFeasible` and the checker rejects. -/
+/-- Negative control on a paired negative normalization shift
+(`TwoValueBuyerCertificate.dualNegative`): shifting both `(N⁺(L), N⁻(L))` of `dualThree` by
+`-1 / 2` leaves `U_L = 0`, so every column still covers and `b ⬝ y = 3 / 2`
+(`dualNegative_covers`). The sign condition fails on a coordinate, so the vector is not
+dual-feasible and the checker rejects it; both facts are checked here. -/
 example :
     checks prior primalThree dualNegative 0 = false ∧
       ¬ IsCanonicalDualFeasible (fun r => (dualNegative r : ℝ)) := by
@@ -210,7 +213,8 @@ example :
 
 /-- Negative control on keep columns: an unpaired negative upper-normalization weight (`-1 / 2` on
 `N⁺(L)`, `2` on `N⁺(H)`) violates the keep-column dual inequality `z_Lk` (`-1 / 2 < 0`) in
-addition to failing `y ≥ 0`, and is rejected by the canonical checker. -/
+addition to failing `y ≥ 0`, and is rejected by the canonical checker. The next two examples
+separate the two conditions. -/
 private def negUpperQ : Fin (FinEnum.card (Row T1 (Fin 2))) → ℚ :=
   dual ![-1 / 2, 2] 0 ![1, 0] ![![0, 0], ![1 / 2, 0]]
 
@@ -227,6 +231,42 @@ example :
       Matrix.cons_val_zero, Pi.zero_apply]
     norm_num
   exact ⟨hlt, by decide +kernel, fun hf => not_le_of_gt hlt (hf.2 (eC (colPerm 1)))⟩
+
+/-- The column inequalities and the objective see only the normalization differences: replacing
+the first pair `(0, 0)` of `displayDualAtQ (1 / 2)` by `(-1 / 2, -1 / 2)` leaves every column sum
+and the objective unchanged, but the sign condition fails and the checker rejects. -/
+example :
+    let y : Fin 8 → ℚ := ![-1 / 2, -1 / 2, 3 / 2, 0, 1, 0, 1 / 2, 0]
+    Matrix.mulVec displayMatrix.transpose y =
+        Matrix.mulVec displayMatrix.transpose (displayDualAtQ (1 / 2)) ∧
+      dotProduct displayRhs y = dotProduct displayRhs (displayDualAtQ (1 / 2)) ∧
+      y 0 < 0 ∧
+      RationalLPCertificate.checksLPGap 8 8 displayMatrix displayRhs displayObj
+        displayPrimalThree y 0 = false ∧
+      RationalLPCertificate.checksLPGap 8 8 displayMatrix displayRhs displayObj
+        displayPrimalThree (displayDualAtQ (1 / 2)) 0 = true := by decide +kernel
+
+/-- Conversely, a vector with every coordinate nonnegative can still have a negative net low
+normalization weight: `(y 0, y 1) = (0, 1)` gives `U_L = -1`, which fails the low keep column, in
+the displayed LP and, through `canonical_neg_upper_fails_keep`, in the canonical LP. -/
+example :
+    let y : Fin 8 → ℚ := ![0, 1, 3 / 2, 0, 1, 0, 1 / 2, 0]
+    (∀ i, 0 ≤ y i) ∧ Matrix.mulVec displayMatrix.transpose y 1 = -1 ∧ displayObj 1 = 0 ∧
+      RationalLPCertificate.checksLPGap 8 8 displayMatrix displayRhs displayObj
+        displayPrimalThree y 0 = false := by decide +kernel
+
+example :
+    (∀ r, 0 ≤ extendToCanonical ![0, 1, 3 / 2, 0, 1, 0, 1 / 2, 0] r) ∧
+      Matrix.mulVec (Matrix.transpose (Matrix.map buyerFinMatrix (fun q : ℚ => (q : ℝ))))
+          (extendToCanonical ![0, 1, 3 / 2, 0, 1, 0, 1 / 2, 0]) (eC (colPerm 1)) <
+        (buyerFinObj (eC (colPerm 1)) : ℝ) := by
+  refine ⟨fun r => ?_, canonical_neg_upper_fails_keep _ ?_⟩
+  · simp only [extendToCanonical]
+    split
+    · rename_i i _
+      fin_cases i <;> norm_num
+    · exact le_rfl
+  · simp [extendToCanonical, activeRowIdx_activeRow]
 
 /-- Helper: perturb a canonical rational dual by adding `w` on one specific `Row T1 (Fin 2)`. -/
 private def addRowQ (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℚ) (j : Row T1 (Fin 2)) (w : ℚ) :
