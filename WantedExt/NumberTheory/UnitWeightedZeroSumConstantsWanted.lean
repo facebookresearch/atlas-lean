@@ -18,6 +18,7 @@ public import MathlibExt.NumberTheory.UnitWeightedZeroSumOfDivPrime
 public import MathlibExt.NumberTheory.UnitWeightedZeroSumOfEvenUnits
 public import MathlibExt.NumberTheory.UnitWeightedZeroSumPrimePowerParity
 public import MathlibExt.NumberTheory.WeightedZeroSumCosets
+public import MathlibExt.NumberTheory.PowerWeightedZeroSumPairs
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.Coset.Defs
@@ -176,22 +177,6 @@ of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Corollary 7.7 (`integers-2024-A38-
 public theorem_wanted davenport_proper_subgroup_ge_three {F : Type*} [Field F]
     (A : Subgroup Fˣ) (hA : A ≠ ⊤) :
     2 ∉ davenportSet F F (((↑) : Fˣ → F) '' A)
-
-/-- **Weighted zero-sum free pairs for $k$-th power weights modulo a prime.** Let $k \ge 2$, let
-$p$ be a prime with $p \equiv 1 \pmod k$, and let $U(p)^k = \{u^k : u \in \mathbb{Z}_p^\times\}$.
-Then some sequence $x_1, x_2$ in $\mathbb{Z}_p$ has no $U(p)^k$-weighted zero-sum subsequence:
-there is no nonempty $I \subseteq \{1, 2\}$ with weights $a_i \in U(p)^k$ for $i \in I$ such that
-$\sum_{i \in I} a_i x_i = 0$.
-
-Hence the weighted Davenport constant $D_{U(p)^k}(p)$, the least positive $k'$ such that every
-sequence of length $k'$ in $\mathbb{Z}_p$ has a $U(p)^k$-weighted zero-sum subsequence, is at
-least $3$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Corollary 7.8 (`integers-2024-A38-cor-7-8`). -/
-public theorem_wanted davenport_unit_pow_ge_three {k p : ℕ} (hk : 2 ≤ k) (hp : p.Prime)
-    (hpk : p % k = 1) :
-    2 ∉ davenportSet (ZMod p) (ZMod p) {x : ZMod p | ∃ u : ZMod p, IsUnit u ∧ x = u ^ k}
 
 end
 

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PowerWeightedZeroSumPairs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8ea703f278d1b5b1d7ef22dbbefd0449b07967d8dce64bbbe410612f095719b6", "rationale": "Move and prove davenport_unit_pow_ge_three from WantedExt/NumberTheory/UnitWeightedZeroSumConstantsWanted.lean, preserving its name, statement and cited docstring."}
+  ]
+}
