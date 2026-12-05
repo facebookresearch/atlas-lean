@@ -97,6 +97,13 @@ gives `w > 0` and `r ≥ R₀` with `wᵀ C = r (w ⊙ e)ᵀ`; while every `p_j 
 `L' ≥ r δ ∑ e_j w_j p_j ≥ r δ (min e) L`, so `L` would grow exponentially past its bound
 `∑ w_j`.
 
+`ofReal_le_spectralRadius_of_le_sum`, an undocumented public lemma, is the Collatz–Wielandt lower
+bound for the persistence number: for a nonzero `w ≥ 0` and `r ≥ 0` with
+`r e_i w_i ≤ ∑_j w_j C_ji` for every patch `i`, the spectral radius `ρ(C diag(e)⁻¹)` is at least
+`r`. When `R₀ = 1` that spectral radius is `1`, so the eigenvalue `r` of the Perron–Frobenius
+left vector of `exists_perron_left` is at most `1`; the die-out theorem of
+`Domains.Biology.Epidemiology.MultigroupSISThreshold` uses this.
+
 ## References
 
 * R. Levins, *Some demographic and genetic consequences of environmental heterogeneity for
@@ -459,6 +466,34 @@ theorem exists_perron_left [Nonempty ι] (hC : C.IsIrreducible) (he : ∀ i, 0 <
     rw [h2, div_eq_iff (he i).ne'] at h1
     rw [h1]
     ring
+
+-- The Collatz–Wielandt lower bound for the persistence number: for `C ≥ 0`, `e > 0`, a nonzero
+-- `w ≥ 0` and `r ≥ 0` with `r e_i w_i ≤ ∑_j w_j C_ji` for every patch `i`, the spectral radius
+-- `ρ(C diag(e)⁻¹)`, whose real value is `R₀`, is at least `r`. The matrix `K_ij = C_ji / e_i` is
+-- the transpose of `C diag(e)⁻¹` and satisfies `K w ≥ r w`, so this is
+-- `le_spectralRadius_of_smul_le_mulVec` for `K`.
+theorem ofReal_le_spectralRadius_of_le_sum (hC : ∀ i j, 0 ≤ C i j) (he : ∀ i, 0 < e i)
+    {w : ι → ℝ} (hw : 0 ≤ w) (hw0 : w ≠ 0) {r : ℝ} (hr : 0 ≤ r)
+    (h : ∀ i, r * e i * w i ≤ ∑ j, w j * C j i) :
+    ENNReal.ofReal r ≤ spectralRadius ℂ ((C * (diagonal e)⁻¹).map (algebraMap ℝ ℂ)) := by
+  set K : Matrix ι ι ℝ := Matrix.of fun i j => C j i / e i with hK_def
+  have hKT : C * (diagonal e)⁻¹ = Kᵀ := by
+    rw [inv_diagonal_of_pos he]
+    ext i j
+    simp [K, mul_diagonal, div_eq_mul_inv]
+  have hKw : r • w ≤ K *ᵥ w := by
+    intro i
+    have h2 : (K *ᵥ w) i = (∑ j, w j * C j i) / e i := by
+      simp only [mulVec, dotProduct, hK_def, of_apply, Finset.sum_div]
+      exact Finset.sum_congr rfl fun j _ => by ring
+    rw [Pi.smul_apply, smul_eq_mul, h2, le_div_iff₀ (he i)]
+    linarith [h i]
+  have hK0 : ∀ i j, 0 ≤ K i j := fun i j => div_nonneg (hC j i) (he i).le
+  have hT : spectralRadius ℂ ((K.map (algebraMap ℝ ℂ))ᵀ) =
+      spectralRadius ℂ (K.map (algebraMap ℝ ℂ)) := by
+    simp only [spectralRadius, quasispectrum_eq_spectrum_union_zero, spectrum_transpose]
+  rw [hKT, transpose_map, hT]
+  exact le_spectralRadius_of_smul_le_mulVec hK0 hw hw0 hr hKw
 
 /-- **Uniform weak persistence above the threshold.** Let there be at least one patch, `C`
 irreducible (nonnegative, and for all patches `i`, `j`, `i = j` included, a chain
