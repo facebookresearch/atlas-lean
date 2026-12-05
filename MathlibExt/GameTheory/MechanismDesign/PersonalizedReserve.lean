@@ -9,28 +9,43 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.QuasilinearMechanism
+public import MathlibExt.GameTheory.MechanismDesign.VickreyWinner
 import Mathlib.Tactic.Linarith
 
 @[expose] public section
 
 /-! # Second-price auctions with personalized reserves
 
-Bidder `i` of `Fin n` has its own reserve `r i ≥ 0`. Two second-price auctions use these
-reserves, and they are different mechanisms.
+Bidder `i` of `Fin n` has its own reserve `r i`. Two second-price auctions use these reserves,
+and they are different mechanisms.
 
-* **Eager reserves** (`eagerReserve`), the *VCG with monopoly reserves* of Hartline and
-  Roughgarden: first discard every bidder whose bid is below its own reserve, then run the
-  Vickrey auction among the survivors. The winner pays the larger of its reserve and the highest
-  surviving rival bid. Discarding is implemented by replacing a discarded bid with `-1`
-  (`filteredBid`) and running the existing `vickreyWinner` / `vickreyPrice` on the result.
+* **Eager reserves** (`eagerReserve`): first discard every bidder whose bid is below its own
+  reserve, then run the Vickrey auction among the survivors; the winner pays the larger of its
+  reserve and the highest surviving rival bid (its reserve alone if no rival survives). This is
+  the single-item case of the VCG mechanism with bidder-specific reserve prices `VCG_r` of
+  Hartline and Roughgarden (2009, §2), and the VCG mechanism with eager reserves of
+  Dhangwatnotai, Roughgarden and Yan (2015, §2.2). Discarding is implemented by replacing a
+  discarded bid with `-1` (`filteredBid`) and running the existing `vickreyWinner` /
+  `vickreyPrice` on the result; `-1` is below every surviving bid only when the reserves are
+  nonnegative, so the theorems below that rely on filtering (including `eagerWinner_survives`,
+  `price_le_bid`, DSIC, IR, normalization, eager-lazy coincidence, and `revenue_nonneg`) assume
+  `0 ≤ r` (or `0 ≤ ρ`), whereas the structural and definitional lemmas (`eagerReserve_alloc`,
+  `eagerReserve_pay`, `eagerReserve_utility`, `reserve_le_price`, `bid_le_price`,
+  `filteredBid_update_of_ne`, `price_eq_of_wins`, `wins_of_price_lt`, `revenue_eq`,
+  `hasSurvivor_const_iff`, and `anonymousReserve_revenue_ge`) need no sign hypothesis.
 * **Lazy reserves** (`lazyReserve`): run the Vickrey auction on all bids, then sell to the
   Vickrey winner only if it clears its own reserve, at the larger of that reserve and the
-  Vickrey price.
+  Vickrey price. This is the single-item VCG mechanism with lazy reserves of Dhangwatnotai,
+  Roughgarden and Yan (2015, §2.2).
 
-With one common reserve the two coincide (`eagerReserve_const_alloc_eq_lazy`,
-`eagerReserve_const_pay_eq_lazy`); this common mechanism is the second-price auction with an
-anonymous reserve (`anonymousReserve`). With personalized reserves they differ
-(see the tests: bids `(5, 8)`, reserves `(2, 10)`).
+With one common nonnegative reserve the two coincide (`eagerReserve_const_alloc_eq_lazy`,
+`eagerReserve_const_pay_eq_lazy`; Dhangwatnotai, Roughgarden and Yan 2015, proof of
+Corollary 3.4); this common mechanism is the second-price auction with an anonymous reserve
+(`anonymousReserve`). With personalized reserves they differ (see the tests: bids `(5, 8)`,
+reserves `(2, 10)`).
+
+Only the mechanisms and their incentive properties are formalized here; revenue guarantees for
+monopoly reserves (Hartline and Roughgarden 2009, Theorem 3.7) are not.
 
 ## Main results
 
@@ -50,8 +65,12 @@ anonymous reserve (`anonymousReserve`). With personalized reserves they differ
 ## References
 
 * J. D. Hartline and T. Roughgarden, "Simple versus optimal mechanisms", *Proceedings of the
-  10th ACM Conference on Electronic Commerce (EC 2009)*, pp. 225–234, §3.2 (VCG with monopoly
-  reserves; Theorem 3.7).
+  10th ACM Conference on Electronic Commerce (EC 2009)*, pp. 225–234, §2 (the VCG mechanism with
+  reserve prices `VCG_r`, truthful and individually rational for every reserve vector).
+* P. Dhangwatnotai, T. Roughgarden and Q. Yan, "Revenue maximization with a single sample",
+  *Games and Economic Behavior* 91 (2015), 318–333, §2.2 (eager and lazy reserves) and the proof
+  of Corollary 3.4 (they agree for a common reserve in matroid environments); extended abstract
+  in *Proceedings of the 11th ACM Conference on Electronic Commerce (EC 2010)*.
 * W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders", *J. Finance* 16
   (1961), 8–37.
 -/
@@ -60,44 +79,11 @@ namespace MathlibExt.GameTheory.MechanismDesign.PersonalizedReserve
 
 open Finset
 
-/-! ### Facts about `vickreyWinner` and `vickreyPrice` -/
+/-! ### Facts about `vickreyPrice` -/
 
 section Vickrey
 
 variable {n : ℕ} [Nonempty (Fin n)]
-
-/-- **Characterization of the Vickrey winner.** `vickreyWinner b = i` iff bidder `i` has a
-highest bid and every lower index bids strictly less (least-index tie-break). -/
-theorem vickreyWinner_eq_iff (b : Fin n → ℝ) (i : Fin n) :
-    vickreyWinner b = i ↔ (∀ j, b j ≤ b i) ∧ ∀ j, j < i → b j < b i := by
-  constructor
-  · rintro rfl
-    refine ⟨vickreyWinner_max b, fun j hj => ?_⟩
-    by_contra hle
-    push Not at hle
-    have hjS : j ∈ Finset.univ.filter (fun k => ∀ l, b l ≤ b k) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ j, fun l => (vickreyWinner_max b l).trans hle⟩
-    have := Finset.min'_le _ _ hjS
-    exact absurd hj (not_lt_of_ge this)
-  · rintro ⟨hmax, hlt⟩
-    have hiS : i ∈ Finset.univ.filter (fun k => ∀ l, b l ≤ b k) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ i, hmax⟩
-    have hle : vickreyWinner b ≤ i := Finset.min'_le _ _ hiS
-    rcases lt_or_eq_of_le hle with h | h
-    · have h1 := hlt _ h
-      have h2 := vickreyWinner_max b i
-      exact absurd h2 (not_le_of_gt h1)
-    · exact h
-
-/-- **A strict maximum wins.** If bidder `i` bids strictly more than every other bidder,
-`i` is the Vickrey winner. -/
-theorem vickreyWinner_eq_of_forall_lt {b : Fin n → ℝ} {i : Fin n}
-    (h : ∀ j, j ≠ i → b j < b i) : vickreyWinner b = i := by
-  rw [vickreyWinner_eq_iff]
-  refine ⟨fun j => ?_, fun j hj => h j (ne_of_lt hj)⟩
-  by_cases hj : j = i
-  · rw [hj]
-  · exact (h j hj).le
 
 /-- Every bid other than the winner's is at most the Vickrey price. -/
 theorem le_vickreyPrice (b : Fin n → ℝ) {j : Fin n} (hj : j ≠ vickreyWinner b) :
@@ -158,13 +144,16 @@ noncomputable instance (r b : Fin n → ℝ) : Decidable (HasSurvivor r b) := by
 
 variable [Nonempty (Fin n)]
 
-/-- **Eager winner.** The Vickrey winner of the filtered bids: the least index among the highest
-bids that clear their reserves (when there is such a bid). -/
+/-- **Eager winner.** The least-index Vickrey winner of the filtered bids, where a bid below its
+reserve is replaced by `-1`. With nonnegative reserves and at least one qualifying bid, this
+picks a highest qualifying bid. -/
 noncomputable def eagerWinner (r b : Fin n → ℝ) : Fin n :=
   vickreyWinner (filteredBid r b)
 
 /-- **Eager price.** The larger of the winner's reserve and the Vickrey price of the filtered
-bids, i.e. of the highest surviving rival bid. -/
+bids (the highest other filtered bid, a discarded rival counting as `-1`, or `0` with no rival).
+For nonnegative reserves this is the larger of the winner's reserve and the highest surviving
+rival bid, and the reserve alone when no rival survives. -/
 noncomputable def eagerPrice (r b : Fin n → ℝ) : ℝ :=
   max (r (eagerWinner r b)) (vickreyPrice (filteredBid r b))
 
@@ -176,10 +165,11 @@ def Wins (r b : Fin n → ℝ) (i : Fin n) : Prop :=
 noncomputable instance (r b : Fin n → ℝ) (i : Fin n) : Decidable (Wins r b i) := by
   unfold Wins; infer_instance
 
-/-- **The second-price auction with eager personalized reserves** (Hartline and Roughgarden
-2009, §3.2, single item). Bidders below their reserves are discarded first; the highest
-remaining bidder (least index on ties) gets the item and pays `eagerPrice`; if every bidder is
-discarded, nobody gets the item and nobody pays. Allocations are unit vectors or `0`. -/
+/-- **The second-price auction with eager personalized reserves.** The filtered-bid rule: if some
+bidder clears its reserve, allocate to the Vickrey winner of the filtered bids and charge that
+winner the eager price; otherwise allocate and charge nothing. With nonnegative reserves this
+implements the single-item eager reserve auction of Hartline and Roughgarden (2009, §2) and
+Dhangwatnotai, Roughgarden and Yan (2015, §2.2). -/
 noncomputable def eagerReserve (n : ℕ) [Nonempty (Fin n)] (r : Fin n → ℝ) :
     QuasilinearMechanism (Fin n) (insert 0 (unitVectors (Fin n))) where
   alloc b := if HasSurvivor r b then Pi.single (eagerWinner r b) 1 else 0
@@ -230,7 +220,7 @@ theorem eagerWinner_survives {r b : Fin n → ℝ} (hr : 0 ≤ r) (h : HasSurviv
   simp only [Pi.zero_apply] at *
   linarith
 
-/-- A winner clears its own reserve. -/
+/-- With nonnegative reserves, a bidder who wins clears its own reserve. -/
 theorem Wins.reserve_le_bid {r b : Fin n → ℝ} {i : Fin n} (hr : 0 ≤ r) (h : Wins r b i) :
     r i ≤ b i := by
   have := eagerWinner_survives hr h.1
@@ -340,7 +330,7 @@ theorem eagerReserve_isIndividuallyRational {r : Fin n → ℝ} (hr : 0 ≤ r) :
   fun i v b _ _ => utility_update_self_nonneg hr i v b
 
 /-- **The eager auction is DSIC** for nonnegative reserves: bidding one's value is a dominant
-strategy against every profile of rival bids (Hartline and Roughgarden 2009, §3.2). -/
+strategy against every profile of rival bids (Hartline and Roughgarden 2009, §2). -/
 theorem eagerReserve_isDSIC {r : Fin n → ℝ} (hr : 0 ≤ r) : (eagerReserve n r).IsDSIC :=
   fun i v b' b _ _ _ => utility_update_le hr i v b' b
 
@@ -370,9 +360,10 @@ theorem revenue_eq (r b : Fin n → ℝ) :
 
 /-! ### Lazy reserves and the anonymous reserve -/
 
-/-- **The second-price auction with lazy personalized reserves.** The Vickrey winner of all bids
-gets the item only if its bid clears its own reserve, and then pays the larger of that reserve
-and the Vickrey price; otherwise nobody gets the item. -/
+/-- **The second-price auction with lazy personalized reserves** (single-item VCG with lazy
+reserves of Dhangwatnotai, Roughgarden and Yan 2015, §2.2). The Vickrey winner of all bids gets
+the item only if its bid clears its own reserve, and then pays the larger of that reserve and
+the Vickrey price; otherwise nobody gets the item. -/
 noncomputable def lazyReserve (n : ℕ) [Nonempty (Fin n)] (r : Fin n → ℝ) :
     QuasilinearMechanism (Fin n) (insert 0 (unitVectors (Fin n))) where
   alloc b := if r (vickreyWinner b) ≤ b (vickreyWinner b) then Pi.single (vickreyWinner b) 1
@@ -443,7 +434,9 @@ theorem max_vickreyPrice_filteredBid_const {ρ : ℝ} (hρ : 0 ≤ ρ) {b : Fin 
     · push Not at hjρ
       linarith [le_max_left ρ (vickreyPrice (filteredBid (fun _ => ρ) b))]
 
-/-- **Common reserve: eager and lazy allocate alike.** -/
+/-- **Allocation at a common nonnegative reserve.** With a common nonnegative reserve, eager and
+lazy second-price auctions give the same allocation at every bid profile (Dhangwatnotai,
+Roughgarden and Yan, proof of Corollary 3.4). -/
 theorem eagerReserve_const_alloc_eq_lazy {ρ : ℝ} (hρ : 0 ≤ ρ) (b : Fin n → ℝ) :
     (eagerReserve n (fun _ => ρ)).alloc b = (lazyReserve n (fun _ => ρ)).alloc b := by
   change (if HasSurvivor (fun _ => ρ) b then
@@ -453,7 +446,9 @@ theorem eagerReserve_const_alloc_eq_lazy {ρ : ℝ} (hρ : 0 ≤ ρ) (b : Fin n 
   · rw [ite_eq_left h, ite_eq_left ((hasSurvivor_const_iff ρ b).mp h), eagerWinner_const hρ h]
   · rw [ite_eq_right h, ite_eq_right (fun h' => h ((hasSurvivor_const_iff ρ b).mpr h'))]
 
-/-- **Common reserve: eager and lazy charge alike.** -/
+/-- **Payments at a common nonnegative reserve.** With a common nonnegative reserve, eager and
+lazy second-price auctions charge the same payment to each bidder at every bid profile
+(Dhangwatnotai, Roughgarden and Yan, proof of Corollary 3.4). -/
 theorem eagerReserve_const_pay_eq_lazy {ρ : ℝ} (hρ : 0 ≤ ρ) (b : Fin n → ℝ) :
     (eagerReserve n (fun _ => ρ)).pay b = (lazyReserve n (fun _ => ρ)).pay b := by
   change (if HasSurvivor (fun _ => ρ) b then
@@ -479,9 +474,9 @@ theorem lazyReserve_const_isDSIC {ρ : ℝ} (hρ : 0 ≤ ρ) :
   rw [e, e]
   exact h i v b' b hv hb' hb
 
-/-- **Eager thresholds are below lazy ones.** If bidder `i` wins both auctions at the profile
-`b`, the eager price is at most the lazy price `max (r i) (vickreyPrice b)`: discarded rivals
-do not raise the eager price. -/
+/-- **Eager and lazy winning prices.** With nonnegative reserves, if the same bidder wins the
+eager auction and is the Vickrey winner on the unfiltered profile, its eager price is at most the
+larger of its reserve and the unfiltered Vickrey price. -/
 theorem eagerPrice_le_lazyPrice {r b : Fin n → ℝ} (hr : 0 ≤ r) {i : Fin n} (h : Wins r b i)
     (hlazy : vickreyWinner b = i) : eagerPrice r b ≤ max (r i) (vickreyPrice b) := by
   unfold eagerPrice
@@ -497,10 +492,10 @@ theorem eagerPrice_le_lazyPrice {r b : Fin n → ℝ} (hr : 0 ≤ r) {i : Fin n}
     simp only [Pi.zero_apply] at this
     linarith [le_max_left (r i) (vickreyPrice b)]
 
-/-- **Anonymous reserve versus anonymous price, profile by profile.** For a common price
-`ρ ≥ 0`, the second-price auction with anonymous reserve `ρ` collects at least `ρ` whenever some
-bid reaches `ρ`, i.e. at least the receipt of posting the common price `ρ`. The two rules need
-not have the same winner or payments. -/
+/-- **Anonymous reserve versus anonymous price, profile by profile.** For every common price
+`ρ`, the second-price auction with anonymous reserve `ρ` collects at least `ρ` whenever some bid
+reaches `ρ`, i.e. at least the receipt of posting the common price `ρ`. The two rules need not
+have the same winner or payments. -/
 theorem anonymousReserve_revenue_ge {ρ : ℝ} (b : Fin n → ℝ) :
     (if ∃ i, ρ ≤ b i then ρ else 0) ≤ ∑ i, (anonymousReserve n ρ).pay b i := by
   rw [revenue_eq]
@@ -513,8 +508,7 @@ theorem anonymousReserve_revenue_ge {ρ : ℝ} (b : Fin n → ℝ) :
   · have h' : ¬ HasSurvivor (fun _ => ρ) b := h
     rw [ite_eq_right h, ite_eq_right h']
 
-/-- **Eager revenue is at least the winning reserve**, and nonnegative for nonnegative
-reserves. -/
+/-- **Eager revenue is nonnegative** when all reserves are nonnegative. -/
 theorem revenue_nonneg {r : Fin n → ℝ} (hr : 0 ≤ r) (b : Fin n → ℝ) :
     0 ≤ ∑ i, (eagerReserve n r).pay b i := by
   rw [revenue_eq]
