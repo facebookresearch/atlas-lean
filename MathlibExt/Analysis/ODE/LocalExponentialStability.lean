@@ -46,8 +46,8 @@ they agree with Khalil's definitions.
 * `not_isLyapunovStable_of_growth`: on `ℝ^ι`, a point is unstable when, near it, one coordinate
   grows at least at a fixed positive rate wherever it is positive, and forward solutions start
   arbitrarily close to the point with that coordinate positive.
-* `IsLocallyExponentiallyStable.of_continuousLinearEquiv`: local exponential stability is
-  invariant under a linear change of coordinates.
+* `IsLocallyExponentiallyStable.of_continuousLinearEquiv`: local exponential stability transfers
+  along a continuous linear change of coordinates.
 
 Lyapunov's indirect method in this form is
 `MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt`: for

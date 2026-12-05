@@ -31,11 +31,13 @@ In the additional-food predator–pest model (`Domains.Biology.Ecology.Additiona
 let `δ̂ = δ - β ξ / (1 + α ξ)` (`effectiveDeath`), the predator's per-capita death rate net of the
 additional food at zero pest density. Verma, Banerjee and Parshad state that, when
 `γ < (1 + α ξ) (β + δ̂) / (β - δ̂)`, the coexistence state is globally asymptotically stable for
-positive initial data (their Corollary 1). The wanted theorem
+positive initial data (their Corollary 1); without `δ̂ > 0` this fails, since for `δ̂ < 0` and
+`δ < β` the predator density tends to infinity (`AdditionalFoodPredatorPest.infiniteTime_blowUp`,
+part 1). The wanted theorem
 `coexistence_globallyAsymptoticallyStable` of
 `WantedExt.Biology.Ecology.AdditionalFoodCoexistenceWanted` states this when moreover `δ̂ > 0` and a
 positive coexistence equilibrium exists. This module proves the parts around it, and reduces the
-global attraction to case (ii) of Cheng's theorem for the Rosenzweig–MacArthur model.
+global attraction to case (ii), as listed by Cheng, for the Rosenzweig–MacArthur model.
 
 ## Main results
 
@@ -74,7 +76,7 @@ The global attraction is not proved here. The Poincaré–Bendixson theorem is a
 `C¹` on the whole plane), but the nonexistence of periodic orbits up to the threshold is not. By
 `rosenzweigMacArthur_reduction`, when `δ̂ > 0` and a positive equilibrium exists, the model is, for
 every `ξ`, a Rosenzweig–MacArthur model at positive densities, and for `γ ≤ 1 + α ξ + 2 x*` its
-global attraction follows from case (ii) of Cheng's theorem, the wanted theorem
+global attraction follows from case (ii) as listed by Cheng, the wanted theorem
 `WantedExt.Biology.Ecology.RosenzweigMacArthurWanted.Params.tendsto_coexistenceEq`. The threshold
 `(1 + α ξ) (β + δ̂) / (β - δ̂)` is at most the Hopf threshold `1 + α ξ + 2 x*` of that
 Rosenzweig–MacArthur model.
@@ -268,6 +270,9 @@ theorem coexistence_forces :
 `1 + α ξ < (1 + α ξ) (β + δ̂) / (β - δ̂)`: every carrying capacity `γ < 1 + α ξ` satisfies
 `γ < (1 + α ξ) (β + δ̂) / (β - δ̂)`, and so does every `γ` between the two bounds.
 
+The source's version: Verma, Banerjee and Parshad make this comparison for `α > 0` (additional
+food of quality `1 / α`).
+
 Source: Verma, Banerjee and Parshad, arXiv:2310.17003v2, Section 2.4, Remark 9, with the
 classical condition `γ < 1 + α ξ` of Srinivasu, Prasad and Venkatesulu as quoted in Remark 8. -/
 theorem threshold_gt (h₀ : 0 < effectiveDeath p) (h₁ : effectiveDeath p < p.β) :
@@ -346,7 +351,7 @@ private theorem hasFDerivAt_coordField {x y : ℝ} (hD : 1 + p.α * p.ξ + x ≠
 The source's version: Verma, Banerjee and Parshad state the local stability condition
 `γ < (1 + α ξ) (β + δ̂) / (β - δ̂)` for their comparison system (2.6), whose equilibrium has pest
 density `(1 + α ξ) δ̂ / (β - δ̂)` (Lemma 10), and global asymptotic stability for system (2.4)
-under the same condition (Theorem 3, Corollary 1).
+under the same condition (Theorem 3, Corollary 1), which fails without `δ̂ > 0`.
 
 Source: derived here by linearization, with the planar Routh–Hurwitz criterion; compare
 Verma, Banerjee and Parshad, arXiv:2310.17003v2, Section 2.3, Lemma 10 and Theorem 3. -/
@@ -486,7 +491,7 @@ half-saturation constant `a = 1 + α ξ` and death rate `D₀ = δ̂`, all posit
 2. `m > D₀` and `λ < K ≤ a + 2 λ`, where `λ = a / (m / D₀ - 1) = x*`;
 3. its coexistence equilibrium `(λ, (r Y / m) (1 - λ / K) (a + λ))` is `(x*, y*)`;
 4. if every solution of this Rosenzweig–MacArthur model with positive initial densities converges
-   to its coexistence equilibrium, as case (ii) of Cheng's theorem states under the conditions of
+   to its coexistence equilibrium, as case (ii) listed by Cheng states under the conditions of
    part 2, then every solution of the additional-food model on `[0, ∞)` with positive initial
    densities converges to `(x*, y*)`.
 
@@ -495,8 +500,9 @@ The threshold `γ < (1 + α ξ) (β + δ̂) / (β - δ̂)` of Verma, Banerjee an
 
 Source: derived here. Verma, Banerjee and Parshad compare the model with Rosenzweig–MacArthur
 models that bound its predator equation (arXiv:2310.17003v2, Section 2.3, systems (2.5)–(2.6) and
-(2.10)–(2.11)); case (ii) is from K.-S. Cheng, "Uniqueness of a limit cycle for a predator-prey
-system", SIAM J. Math. Anal. 12 (1981) 541–548, §1. -/
+(2.10)–(2.11)); case (ii) is listed, among the results of Hsu, Hubbell and Waltman, in K.-S. Cheng,
+"Uniqueness of a limit cycle for a predator-prey system", SIAM J. Math. Anal. 12 (1981) 541–548,
+§1. -/
 theorem rosenzweigMacArthur_reduction (hδ : 0 < effectiveDeath p) (hβδ : p.δ < p.β)
     (hlt : coexistencePest p < p.γ) (hγ : p.γ ≤ 1 + p.α * p.ξ + 2 * coexistencePest p) :
     let q := rmParams p hβδ hδ
