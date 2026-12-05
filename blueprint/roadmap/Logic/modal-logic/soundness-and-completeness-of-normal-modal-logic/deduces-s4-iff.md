@@ -1,6 +1,6 @@
 # Strong soundness and completeness of S4
 
-For any set $\Gamma$ of [modal formulas](../kripke-semantics/formula.md) over an atom set $A$ (with no finiteness condition on $\Gamma$), and any such formula $\varphi$, derivability from $\Gamma$ in S4 agrees with local semantic consequence over nonempty reflexive transitive frames.
+For any set $\Gamma$ of [modal formulas](../kripke-semantics/formula.md) over an atom set $A$ (with no finiteness condition on $\Gamma$), and any such formula $\varphi$, derivability from $\Gamma$ in S4 agrees with [local semantic consequence](locally-entails.md) over nonempty reflexive transitive frames.
 
 Write $\Gamma\vdash_{\mathrm{S4}}\varphi$ for [derivability from hypotheses](../normal-modal-logics/deduces.md). The calculus [S4](../normal-modal-logics/s4.md) adds all instances of $\Box\psi\to\psi$ and $\Box\psi\to\Box\Box\psi$ over normal modal logic K. A derivation from $\Gamma$ uses hypotheses, theorems proved without hypotheses, and modus ponens. Necessitation applies to theorems, not to an undischarged hypothesis.
 
@@ -18,4 +18,4 @@ Here $(W,R)$ ranges over nonempty reflexive transitive frames with $W$ in the sa
 
 ## Sources
 
-- [`Cslib.Modal.deduces_S4_iff`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Logics/Modal/Canonical.lean#L491-L497) and the defining clauses of [`Cslib.Modal.Deduces`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Logics/Modal/Hilbert.lean#L86-L97) and [`Cslib.Modal.LocallyEntails`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Logics/Modal/Canonical.lean#L329-L332).
+- [`Cslib.Modal.deduces_S4_iff`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Logics/Modal/Canonical.lean#L491-L497) and the defining clauses of [`Cslib.Modal.Deduces`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Logics/Modal/Hilbert.lean#L86-L96) and [`Cslib.Modal.LocallyEntails`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Logics/Modal/Canonical.lean#L329-L332).
