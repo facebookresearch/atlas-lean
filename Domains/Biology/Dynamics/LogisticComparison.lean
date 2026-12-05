@@ -30,10 +30,10 @@ population models derive by comparison with the logistic equation.
 
 ## Implementation notes
 
-The difference `w = y - logistic r K y₀` satisfies `w' ≤ r w (1 - (y + L) / K) ≤ r w` wherever
-`w > 0`, because there `y > L > 0`; the threshold barrier
-`MathlibExt.Analysis.ODE.ThresholdBarrier.le_of_deriv_le_mul_sub_Ici` then keeps `w ≤ 0`, after the
-one-sided derivatives are extended to two-sided ones with
+With `L = logistic r K y₀`, the difference `w = y - L` satisfies
+`w' ≤ r w (1 - (y + L) / K) ≤ r w` wherever `w > 0`, because there `y > L > 0`; the threshold
+barrier `MathlibExt.Analysis.ODE.ThresholdBarrier.le_of_deriv_le_mul_sub_Ici` then keeps `w ≤ 0`,
+after the one-sided derivatives are extended to two-sided ones with
 `MathlibExt.Analysis.ODE.BarrierDissipation.hasDerivAt_extend`.
 
 ## References
