@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/SquareTorusHalfTurnOdd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0b43a09efc732f5a33fb737b94304db4f2651fa9c27285ec97b399b9661347d7", "rationale": "Move and prove `squareTorus_r2_odd` from WantedExt/Combinatorics/Enumerative/GridCylinderTorusTilingsWanted.lean with its original statement and docstring. Also: Give the result its own module and specialize rectangularTorus_r2_odd_odd to equal side lengths."}
+  ]
+}
