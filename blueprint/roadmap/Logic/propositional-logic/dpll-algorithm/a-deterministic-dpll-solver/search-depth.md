@@ -1,16 +1,17 @@
-# Termination of deterministic DPLL search
+# Fuel suffices for deterministic DPLL search
 
-For every finite CNF formula $F$, every branch of the [deterministic DPLL procedure](dpll.md) reaches a return after at most $n$ recursive edges, where $n$ is the number of distinct variables occurring in $F$. The root is at depth zero.
+Let $F$ be a finite CNF formula with $n$ distinct variables. When the [deterministic DPLL procedure](dpll.md) runs on $F$, every call of [DPLL with a fuel budget](decide-with-fuel.md) at depth $d$, the root at depth zero, has fuel $n-d$ and is made on a formula with at most $n-d$ distinct variables. So every branch has at most $n$ recursive edges, and a call with fuel $0$ is made on a formula whose clauses are all empty, where the fuel-$0$ answer (true exactly when there are no clauses) agrees with the tests for the empty formula and an empty clause.
 
-The input is an ordered list of clauses, each an ordered list of signed propositional variables. There are no binders. After the tests for the empty formula and an empty clause, the procedure restricts by the first unit literal if one exists; otherwise it splits on the first occurring variable. On either kind of recursive edge the chosen variable occurs in the current formula, and [restriction strictly decreases its variable count](../../conjunctive-normal-form/card-vars-restrict-lt.md). Equivalently, the [fuelled procedure](decide-with-fuel.md) starts with $n$ and each call uses one less. There are at most two children per call, so bounded depth gives a finite evaluation. This is a termination statement, independent of which Boolean is returned.
+The procedure takes an ordered list of clauses, each an ordered list of signed variables. With positive fuel, after those two tests it restricts by the first unit literal if one exists, and otherwise splits on the first occurring variable. On either kind of recursive edge the chosen variable occurs in the current formula, so [restriction strictly lowers the number of distinct variables](../../conjunctive-normal-form/card-vars-restrict-lt.md) while the fuel drops by one. This is the termination argument for the same recursion without fuel: the fuel never runs out while a variable remains.
 
 ## Depends on
 
 - [The DPLL procedure](dpll.md)
+- [DPLL with a fuel budget](decide-with-fuel.md)
+- [Variables of a CNF formula](../../conjunctive-normal-form/vars-2.md)
 
 ## Proof depends on
 
-- [DPLL with a fuel budget](decide-with-fuel.md)
 - [Restriction reduces the number of variables](../../conjunctive-normal-form/card-vars-restrict-lt.md)
 
 ## Sources
