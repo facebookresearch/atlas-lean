@@ -19,16 +19,19 @@ public import Mathlib.LinearAlgebra.Dual.Lemmas
 # The tangent space of a smooth scheme at a rational point
 
 For a scheme `X` smooth of relative dimension `d` over a field `k` and a `k`-point `p` of `X`, the
-tangent space of `X` at `p` has dimension `d` over `k`.
+tangent space of `X` at `p` has dimension `d` over `k`, as a cardinal (`Module.rank`).
 
 Near `p`, `X` is `Spec A` for a standard smooth `k`-algebra `A` of relative dimension `d`, whose
 Kähler differentials are free of rank `d`; the stalk at `p` is a localization of `A`, so its
 differentials are those of `A` base-changed, and the cotangent space at the `k`-point is their
-fibre (`IsLocalRing.finrank_cotangentSpace_eq_finrank_tensorKaehler`).
+fibre (`IsLocalRing.rank_cotangentSpace_eq_rank_tensorKaehler`).
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.finrank_tangentSpace_of_smoothOfRelativeDimension`.
+* `AlgebraicGeometry.Scheme.rank_tangentSpace_of_smoothOfRelativeDimension`.
+
+Reference: the Stacks project, version of 14 July 2026 (commit `4ac4815`), Morphisms, Tag 02G1
+and Varieties, Tag 0B2E.
 -/
 
 set_option autoImplicit false
@@ -45,51 +48,18 @@ attribute [local instance] Scheme.stalkAlgebra
 
 variable {k : Type u} [Field k]
 
--- At a `k`-point of a `k`-scheme, the residue field of the stalk is `k`.
-theorem Scheme.surjective_algebraMap_residueField_pointOfSection {X : Over (Spec (.of k))}
-    (p : 𝟙_ (Over (Spec (.of k))) ⟶ X) :
-    Function.Surjective
-      (algebraMap k (ResidueField (X.left.presheaf.stalk (Scheme.pointOfSection p)))) := by
-  let pt : PrimeSpectrum k := IsLocalRing.closedPoint k
-  have hsurj : Function.Surjective (Scheme.stalkAlgebraMap (𝟙_ (Over (Spec (.of k)))) pt) := by
-    have hb : Function.Bijective (algebraMap k (Localization.AtPrime pt.asIdeal)) :=
-      IsField.localization_map_bijective (M := pt.asIdeal.primeCompl)
-        (fun h => h pt.asIdeal.zero_mem) (Field.toIsField k)
-    have heq : Scheme.stalkAlgebraMap (𝟙_ (Over (Spec (.of k)))) pt =
-        (Spec.stalkIso (.of k) pt).inv.hom.comp (algebraMap k _) := by
-      have := Spec.algebraMap_stalkIso_inv (R := .of k) pt
-      unfold Scheme.stalkAlgebraMap
-      rw [Over.tensorUnit_hom, Scheme.Hom.id_appTop, Category.id_comp]
-      change ((Scheme.ΓSpecIso (.of k)).inv ≫ (Spec (.of k)).presheaf.germ ⊤ pt trivial).hom = _
-      rw [← this]
-      rfl
-    rw [heq]
-    exact (Spec.stalkIso (.of k) pt).commRingCatIsoToRingEquiv.symm.surjective.comp hb.2
-  intro u
-  obtain ⟨r, rfl⟩ := IsLocalRing.residue_surjective u
-  obtain ⟨c, hc⟩ := hsurj ((p.left.stalkMap pt).hom r)
-  refine ⟨c, ?_⟩
-  have hcomp : (p.left.stalkMap pt).hom (algebraMap k _ c) =
-      Scheme.stalkAlgebraMap (𝟙_ (Over (Spec (.of k)))) pt c :=
-    DFunLike.congr_fun (Scheme.stalkMap_comp_stalkAlgebraMap p pt) c
-  rw [IsScalarTower.algebraMap_apply k (X.left.presheaf.stalk (Scheme.pointOfSection p))
-    (ResidueField _), eq_comm, ← sub_eq_zero]
-  change IsLocalRing.residue _ r - IsLocalRing.residue _ (algebraMap k _ c) = 0
-  rw [← map_sub, IsLocalRing.residue_eq_zero_iff, mem_maximalIdeal, mem_nonunits_iff]
-  intro hu
-  have := hu.map (p.left.stalkMap pt).hom
-  erw [map_sub, hcomp, ← hc, sub_self] at this
-  have h0 := this.map (Spec.stalkIso (.of k) pt).hom.hom
-  rw [map_zero] at h0
-  exact not_isUnit_zero h0
-
--- The tangent space of a `k`-scheme smooth of relative dimension `d` at a `k`-point has
--- dimension `d`.
-theorem Scheme.finrank_tangentSpace_of_smoothOfRelativeDimension {X : Over (Spec (.of k))}
+/-- The tangent space of a scheme `X` smooth of relative dimension `d` over a field `k`, at a
+`k`-rational point `p`, has dimension `d` over `k`: `Module.rank k (T_p X) = d`. In particular it
+is finite-dimensional, and it is zero when `X` is étale over `k` (`d = 0`). -/
+theorem Scheme.rank_tangentSpace_of_smoothOfRelativeDimension {X : Over (Spec (.of k))}
     (d : ℕ) [SmoothOfRelativeDimension d X.hom] (p : 𝟙_ (Over (Spec (.of k))) ⟶ X) :
-    Module.finrank k (Scheme.tangentSpace X (Scheme.pointOfSection p)) = d := by
+    Module.rank k (Scheme.tangentSpace X p) = d := by
   set x := Scheme.pointOfSection p
-  rw [Subspace.dual_finrank_eq, IsLocalRing.finrank_cotangentSpace_eq_finrank_tensorKaehler
+  suffices hcot : Module.rank k (CotangentSpace (X.left.presheaf.stalk x)) = d by
+    have _ : Module.Finite k (CotangentSpace (X.left.presheaf.stalk x)) :=
+      Module.finite_of_rank_eq_nat hcot
+    rw [← Module.finrank_eq_rank, Subspace.dual_finrank_eq, Module.finrank_eq_of_rank_eq hcot]
+  rw [IsLocalRing.rank_cotangentSpace_eq_rank_tensorKaehler
     (Scheme.surjective_algebraMap_residueField_pointOfSection p)]
   obtain ⟨U, hU, V, hV, hxV, e, hsm⟩ :=
     SmoothOfRelativeDimension.exists_isStandardSmoothOfRelativeDimension (n := d) (f := X.hom) x
@@ -133,8 +103,7 @@ theorem Scheme.finrank_tangentSpace_of_smoothOfRelativeDimension {X : Over (Spec
     (LinearEquiv.baseChange S (ResidueField S) _ _ e1.symm).trans
       (TensorProduct.AlgebraTensorModule.cancelBaseChange A S (ResidueField S) (ResidueField S)
         Ω[A⁄k])
-  rw [e2.finrank_eq, Module.finrank_baseChange,
-    Module.finrank_eq_of_rank_eq
-      (Algebra.IsStandardSmoothOfRelativeDimension.rank_kaehlerDifferential d)]
+  rw [e2.rank_eq, Module.rank_baseChange,
+    Algebra.IsStandardSmoothOfRelativeDimension.rank_kaehlerDifferential d, Cardinal.lift_natCast]
 
 end AlgebraicGeometry
