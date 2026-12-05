@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Traversal
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.PlanarInterconnectionGridDefs
+
+/-!
 # PLANAR INTERCONNECTION ON A GRID with horizontally monotone paths: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MonotonePlanarInterconnectionGridWanted` use, moved here unchanged
+so that their proofs can import them.
 
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide" (tenth edition), Journal of
@@ -19,12 +30,6 @@ D. S. Johnson, "The NP-completeness column: an ongoing guide" (fifth edition), J
 Algorithms 3 (1982), 381-395, doi:10.1016/0196-6774(82)90032-3, problem [6] PLANAR
 INTERCONNECTION ON A GRID (the parent problem).
 -/
-module
-
-public import Mathlib.Combinatorics.SimpleGraph.Walk.Traversal
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PlanarInterconnectionGridDefs
 
 @[expose] public section
 

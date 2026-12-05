@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MinimumEdgeCostFlowDefs
+
+/-!
 # MINIMUM EDGE-COST FLOW with capacities 2 and prices 0/1: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumEdgeCostFlowTwoZeroOneWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -15,11 +25,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [ND32] MINIMUM EDGE-CO
 comment "Remains NP-complete if c(a) = 2 and p(a) ∈ {0,1} for all a ∈ A" (credited there to
 S. Even and D. S. Johnson, 1977, unpublished).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MinimumEdgeCostFlowDefs
 
 @[expose] public section
 

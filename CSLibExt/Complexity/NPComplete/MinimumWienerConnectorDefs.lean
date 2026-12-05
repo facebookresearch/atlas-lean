@@ -6,15 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MINIMUM WIENER CONNECTOR: definitions
-
-Source:
-N. Ruchansky, F. Bonchi, D. García-Soriano, F. Gullo and N. Kourtellis, "The minimum Wiener
-connector problem", in *Proceedings of the 2015 ACM SIGMOD International Conference on
-Management of Data* (2015), 1587-1602, doi:10.1145/2723372.2749449 (Problem 1 and Theorem 2;
-arXiv:1504.00513).
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
@@ -23,6 +14,20 @@ public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+
+/-!
+# MINIMUM WIENER CONNECTOR: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumWienerConnectorWanted` use, moved here unchanged so that
+their proofs can import them.
+
+Source:
+N. Ruchansky, F. Bonchi, D. García-Soriano, F. Gullo and N. Kourtellis, "The minimum Wiener
+connector problem", in *Proceedings of the 2015 ACM SIGMOD International Conference on
+Management of Data* (2015), 1587-1602, doi:10.1145/2723372.2749449 (Problem 1 and Theorem 2;
+arXiv:1504.00513).
+-/
 
 @[expose] public section
 

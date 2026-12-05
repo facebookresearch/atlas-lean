@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# PATH PUZZLE (complete row and column information): definitions
-
-Source:
-J. Bosboom, E. D. Demaine, M. L. Demaine, A. Hesterberg, R. Kimball and J. Kopinsky, "Path
-puzzles: discrete tomography with a path constraint is hard", Graphs and Combinatorics 36
-(2020), 251-267, doi:10.1007/s00373-019-02092-5.
--/
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
@@ -21,6 +13,18 @@ public import Mathlib.Combinatorics.SimpleGraph.Paths
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# PATH PUZZLE (complete row and column information): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PathPuzzleWanted` use, moved
+here unchanged so that their proofs can import them.
+
+Source:
+J. Bosboom, E. D. Demaine, M. L. Demaine, A. Hesterberg, R. Kimball and J. Kopinsky, "Path
+puzzles: discrete tomography with a path constraint is hard", Graphs and Combinatorics 36
+(2020), 251-267, doi:10.1007/s00373-019-02092-5.
+-/
 
 @[expose] public section
 

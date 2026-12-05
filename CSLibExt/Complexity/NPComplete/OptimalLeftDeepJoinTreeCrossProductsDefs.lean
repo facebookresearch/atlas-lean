@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Logic.Equiv.Defs
+
+/-!
 # OPTIMAL LEFT-DEEP JOIN TREE WITH CROSS PRODUCTS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.OptimalLeftDeepJoinTreeCrossProductsWanted` use, moved here
+unchanged so that their proofs can import them.
 
 Source:
 S. Cluet and G. Moerkotte, "On the complexity of generating optimal left-deep processing trees
@@ -18,14 +31,6 @@ G. Moerkotte, *Building Query Compilers*, Section 3.1 (cardinalities, selectivit
 and Section 3.1.6 (the complexity table, "general/tree/star, left-deep, cross products: yes,
 ASI: NP-hard", credited to Cluet and Moerkotte).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.Order.Field.Rat
-public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Logic.Equiv.Defs
 
 @[expose] public section
 

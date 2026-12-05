@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+/-!
 # MINIMUM WEIGHT AND/OR GRAPH SOLUTION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumWeightAndOrGraphSolutionWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,11 +26,6 @@ AND/OR GRAPH SOLUTION;
 S. Sahni, "Computationally related problems", SIAM Journal on Computing 3 (1974),
 262-279, doi:10.1137/0203021.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 @[expose] public section
 

@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+
+/-!
 # WEIGHTED DIAMETER: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.WeightedDiameterWanted` use,
+moved here unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,13 +27,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT65] WEIGHTED DIAMET
 Y. Perl and S. Zaks, "On the complexity of edge labelings for trees", Theoretical Computer
 Science 19 (1982), 1-16, doi:10.1016/0304-3975(82)90011-1.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Paths
 
 @[expose] public section
 

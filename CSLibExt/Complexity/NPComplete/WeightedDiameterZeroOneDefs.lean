@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.WeightedDiameterDefs
+
+/-!
 # WEIGHTED DIAMETER with 0/1 lengths and K = 2: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.WeightedDiameterZeroOneWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,11 +28,6 @@ at 2 (diameter) or 1 (radius)" (credited there to Perl and Zaks, 1978);
 Y. Perl and S. Zaks, "On the complexity of edge labelings for trees", Theoretical Computer
 Science 19 (1982), 1-16, doi:10.1016/0304-3975(82)90011-1.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.WeightedDiameterDefs
 
 @[expose] public section
 

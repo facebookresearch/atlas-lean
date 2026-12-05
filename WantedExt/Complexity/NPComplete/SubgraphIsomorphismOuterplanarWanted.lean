@@ -40,7 +40,8 @@ every edge of `H` to an edge of `G`?
 This is the restriction of SUBGRAPH ISOMORPHISM
 (`WantedExt.Complexity.NPComplete.SubgraphIsomorphismWanted`) to instances in which both graphs
 are connected and outerplanar. The instance type, the host graph `G`, the parent
-well-formedness condition (both edge lists simple) and the question are that module's; the
+well-formedness condition (both edge lists simple) and the question are those of
+`CSLibExt.Complexity.NPComplete.SubgraphIsomorphismDefs`; the
 restriction is added to `WellFormed`. Connectivity is Mathlib's `SimpleGraph.Connected` (which
 requires at least one vertex).
 
@@ -49,7 +50,7 @@ outer face. Outerplanarity is stated as book thickness at most `1`, which Bernha
 ("The book thickness of a graph", J. Combin. Theory Ser. B 27 (1979), 320-331,
 doi:10.1016/0095-8956(79)90021-2) prove equivalent to it: the repository's book-embedding
 predicate `HasBookEmbedding G 1` (from
-`WantedExt.GraphTheory.BookThicknessOfSubdivisionsWanted`, also used by
+`MathlibExt.GraphTheory.BookThicknessOfSubdivisionsDefs`, also used by
 `BookThicknessTwoWanted`) asks for an injective placement of the vertices on a line (the spine)
 such that no two edges with alternating endpoints `v ≺ x ≺ w ≺ y` exist, since with one page all
 edges share a page. Drawing the spine as a circle, the edges become non-crossing chords and every

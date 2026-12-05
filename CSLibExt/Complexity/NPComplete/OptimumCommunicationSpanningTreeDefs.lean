@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Data.Finset.Filter
+
+/-!
 # OPTIMUM COMMUNICATION SPANNING TREE: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.OptimumCommunicationSpanningTreeWanted` use, moved here unchanged
+so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,13 +30,6 @@ problem", Networks 8(4) (1978), 279-285, doi:10.1002/net.3230080402;
 T. C. Hu, "Optimum communication spanning trees", SIAM Journal on Computing 3(3) (1974),
 188-195, doi:10.1137/0203015 (the problem).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Data.Finset.Filter
 
 @[expose] public section
 

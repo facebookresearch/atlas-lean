@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Data.Set.Card
+
+/-!
 # MINIMUM K-CONNECTED SUBGRAPH: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumKConnectedSubgraphWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,14 +31,6 @@ doi:10.1007/978-1-4684-2001-2_9 (HAMILTONIAN CIRCUIT, the case `K = 2`, `B = |V|
 S. Khuller and U. Vishkin, "Biconnectivity approximations and graph carvings", Journal of
 the ACM 41 (1994), 214-235, doi:10.1145/174652.174654.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Data.Set.Card
 
 @[expose] public section
 

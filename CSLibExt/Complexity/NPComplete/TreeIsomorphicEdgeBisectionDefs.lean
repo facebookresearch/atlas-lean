@@ -6,15 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# ISOMORPHIC EDGE BISECTION OF TREES: definitions
-
-Source:
-D. S. Johnson, "The NP-completeness column: an ongoing guide" (fourth edition), Journal of
-Algorithms 3 (1982), 288-300, doi:10.1016/0196-6774(82)90026-8, comment to problem [2]
-PARTITIONED GRAPH ISOMORPHISM (attribution: R. L. Graham and R. W. Robinson, private
-communication (1982); no published proof was available to us).
--/
 module
 
 public import CSLibExt.Computability.Complexity.Karp.Color
@@ -23,6 +14,20 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# ISOMORPHIC EDGE BISECTION OF TREES: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.TreeIsomorphicEdgeBisectionWanted` use, moved here unchanged so
+that their proofs can import them.
+
+Source:
+D. S. Johnson, "The NP-completeness column: an ongoing guide" (fourth edition), Journal of
+Algorithms 3 (1982), 288-300, doi:10.1016/0196-6774(82)90026-8, comment to problem [2]
+PARTITIONED GRAPH ISOMORPHISM (attribution: R. L. Graham and R. W. Robinson, private
+communication (1982); no published proof was available to us).
+-/
 
 @[expose] public section
 

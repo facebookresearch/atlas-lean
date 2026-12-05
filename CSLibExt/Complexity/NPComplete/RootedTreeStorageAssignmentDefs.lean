@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+
+/-!
 # ROOTED TREE STORAGE ASSIGNMENT: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.RootedTreeStorageAssignmentWanted` use, moved here unchanged so
+that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,12 +28,6 @@ F. Gavril, "Some NP-complete problems on graphs", Proceedings of the 11th
 Conference on Information Sciences and Systems, Johns Hopkins University,
 Baltimore (1977), 91-95.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Metric
 
 @[expose] public section
 

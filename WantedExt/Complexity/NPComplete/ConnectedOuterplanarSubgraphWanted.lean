@@ -53,7 +53,7 @@ neighbour), as in `EdgeSubgraphWanted`. "Connected" is Mathlib's `SimpleGraph.Co
 Outerplanarity is book thickness at most `1`, which Bernhart and Kainen ("The book thickness of
 a graph", J. Combin. Theory Ser. B 27 (1979), 320-331, doi:10.1016/0095-8956(79)90021-2) prove
 equivalent to it, stated with the repository's predicate `HasBookEmbedding G 1` (from
-`WantedExt.GraphTheory.BookThicknessOfSubdivisionsWanted`), as in
+`MathlibExt.GraphTheory.BookThicknessOfSubdivisionsDefs`), as in
 `SubgraphIsomorphismOuterplanarWanted`: an injective placement of the vertices on a spine with
 no two edges whose endpoints alternate `v ≺ x ≺ w ≺ y`.
 

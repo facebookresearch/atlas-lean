@@ -6,8 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Bioinformatics.Phylogenetics.NeighborJoining
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # ROUTING TREE CONGESTION: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.RoutingTreeCongestionWanted`
+use, moved here unchanged so that their proofs can import them.
 
 Source:
 P. D. Seymour and R. Thomas, "Call routing and the ratcatcher", Combinatorica 14 (1994),
@@ -16,11 +25,6 @@ tree of congestion `< k` is NP-hard for general graphs, even if every weight is 
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, problem
 MINIMUM ROUTING TREE CONGESTION.
 -/
-module
-
-public import CSLibExt.Bioinformatics.Phylogenetics.NeighborJoining
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# SOLVABILITY OF PEG SOLITAIRE ON GRAPHS: definitions
-
-Source:
-K. Ito and Y. Takenaga, "Solvability of peg solitaire on graphs is NP-complete", IEICE
-Transactions on Information and Systems E106-D (2023), 1111-1116,
-doi:10.1587/transinf.2022EDP7092.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Karp.Color
@@ -22,6 +14,18 @@ public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Logic.Relation
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# SOLVABILITY OF PEG SOLITAIRE ON GRAPHS: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PegSolitaireOnGraphsWanted`
+use, moved here unchanged so that their proofs can import them.
+
+Source:
+K. Ito and Y. Takenaga, "Solvability of peg solitaire on graphs is NP-complete", IEICE
+Transactions on Information and Systems E106-D (2023), 1111-1116,
+doi:10.1587/transinf.2022EDP7092.
+-/
 
 @[expose] public section
 

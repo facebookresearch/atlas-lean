@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.Lattice.HypercubicLattice
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+public import Mathlib.Data.Fin.VecNotation
+
+/-!
 # PLANAR INTERCONNECTION ON A GRID: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PlanarInterconnectionGridWanted` use, moved here unchanged so that
+their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -22,13 +34,6 @@ D. Richards, "Complexity of single-layer routing", IEEE Transactions on Computer
 M. R. Kramer and J. van Leeuwen, "Wire-routing is NP-complete", Report RUU-CS-82-4,
 Department of Computer Science, University of Utrecht (1982).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Lattice.HypercubicLattice
-public import Mathlib.Combinatorics.SimpleGraph.Paths
-public import Mathlib.Data.Fin.VecNotation
 
 @[expose] public section
 

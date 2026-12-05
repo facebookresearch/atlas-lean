@@ -6,19 +6,24 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MINIMUM MANHATTAN NETWORK: definitions
-
-Source:
-F. Y. L. Chin, Z. Guo and H. Sun, "Minimum Manhattan network is NP-complete", Discrete and
-Computational Geometry 45(4) (2011), 701-722, doi:10.1007/s00454-011-9342-z.
--/
 module
 
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Basic.Real.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# MINIMUM MANHATTAN NETWORK: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumManhattanNetworkWanted` use, moved here unchanged so that
+their proofs can import them.
+
+Source:
+F. Y. L. Chin, Z. Guo and H. Sun, "Minimum Manhattan network is NP-complete", Discrete and
+Computational Geometry 45(4) (2011), 701-722, doi:10.1007/s00454-011-9342-z.
+-/
 
 @[expose] public section
 

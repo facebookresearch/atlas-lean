@@ -6,15 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# WITNESS PUZZLES WITH EDGE HEXAGONS: definitions
-
-Source:
-Z. Abel, J. Bosboom, M. Coulombe, E. D. Demaine, L. Hamilton, A. Hesterberg, J. Kopinsky,
-J. Lynch, M. Rudoy and C. Thielen, "Who witnesses The Witness? Finding witnesses in The Witness
-is hard and sometimes impossible", Theoretical Computer Science 839 (2020), 41-102,
-doi:10.1016/j.tcs.2020.05.031, Theorem 3.4.
--/
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
@@ -22,6 +13,19 @@ public import Mathlib.Combinatorics.SimpleGraph.Paths
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# WITNESS PUZZLES WITH EDGE HEXAGONS: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.WitnessEdgeHexagonsWanted`
+use, moved here unchanged so that their proofs can import them.
+
+Source:
+Z. Abel, J. Bosboom, M. Coulombe, E. D. Demaine, L. Hamilton, A. Hesterberg, J. Kopinsky,
+J. Lynch, M. Rudoy and C. Thielen, "Who witnesses The Witness? Finding witnesses in The Witness
+is hard and sometimes impossible", Theoretical Computer Science 839 (2020), 41-102,
+doi:10.1016/j.tcs.2020.05.031, Theorem 3.4.
+-/
 
 @[expose] public section
 

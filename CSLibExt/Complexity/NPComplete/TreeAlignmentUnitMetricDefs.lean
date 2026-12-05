@@ -6,18 +6,23 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# TREE ALIGNMENT (given phylogeny, unit metric): definitions
-
-Source:
-I. Elias, "Settling the intractability of multiple alignment", Journal of Computational Biology
-13(7) (2006), 1323-1339, doi:10.1089/cmb.2006.13.1323.
--/
 module
 
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Algorithm
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# TREE ALIGNMENT (given phylogeny, unit metric): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.TreeAlignmentUnitMetricWanted` use, moved here unchanged so that
+their proofs can import them.
+
+Source:
+I. Elias, "Settling the intractability of multiple alignment", Journal of Computational Biology
+13(7) (2006), 1323-1339, doi:10.1089/cmb.2006.13.1323.
+-/
 
 @[expose] public section
 

@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.OptimumCommunicationSpanningTreeDefs
+
+/-!
 # OPTIMUM COMMUNICATION SPANNING TREE with equal requirements: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.OptimumCommunicationSpanningTreeEqualRequirementsWanted` use, moved
+here unchanged so that their proofs can import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,11 +26,6 @@ SPANNING TREE (p. 207), comment "Remains NP-complete even if all requirements ar
 D. S. Johnson, J. K. Lenstra and A. H. G. Rinnooy Kan, "The complexity of the network design
 problem", Networks 8(4) (1978), 279-285, doi:10.1002/net.3230080402.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.OptimumCommunicationSpanningTreeDefs
 
 @[expose] public section
 
