@@ -11,13 +11,6 @@ module
 public import MathlibExt.NumberTheory.DiophantineApproximation.LegendreSharp
 public import Mathlib.Algebra.ContinuedFractions.Computation.ApproximationCorollaries
 
-@[expose] public section
-
-namespace MathlibExtTest.NumberTheory.DiophantineApproximation.LegendreSharp
-
-open GenContFract
-open MathlibExt.NumberTheory.DiophantineApproximation.LegendreSharp
-
 /-!
 # Tests for the sharpness of Legendre's theorem
 
@@ -27,6 +20,13 @@ fraction of `3 / 2` is `[1; 2]`, read off `GenContFract.of` here, and its conver
 `3 / 2 = [1; 1, 1]`, built by hand. For `ξ = 8 / 5 = [1; 1, 1, 2]` the bound for `q = 2` is
 strict, so Legendre's theorem makes `2` a convergent of `8 / 5`; it is the first.
 -/
+
+@[expose] public section
+
+namespace MathlibExtTest.NumberTheory.DiophantineApproximation.LegendreSharp
+
+open GenContFract
+open MathlibExt.NumberTheory.DiophantineApproximation.LegendreSharp
 
 private theorem floor_three_halves : ⌊(3 / 2 : ℝ)⌋ = 1 := by norm_num [Int.floor_eq_iff]
 

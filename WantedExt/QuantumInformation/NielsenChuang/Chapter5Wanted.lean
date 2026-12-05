@@ -21,20 +21,19 @@ information, Copyright (c) 2026 Axiomatic AI", whose source files carry the head
 the file LICENSE. Authors: Winston Yin, Frank Koppens." Files:
 `AxQM/ToMathlib/Analysis/Fourier/FiniteAbelian/SubgroupCharacterSum.lean`,
 `AxQM/ToMathlib/RingTheory/ZMod/OrderFinding.lean`. (The statement taken from
-`AxQM/ToMathlib/NumberTheory/DiophantineApproximation/LegendreSharp.lean`, Theorem 5.1 read with
-its non-strict hypothesis, is proved as `not_forall_exists_convs_eq_of_abs_sub_le` in
-`MathlibExt/NumberTheory/DiophantineApproximation/LegendreSharp.lean`.)
-AxQM's NOTICE file states that each task is
-a Lean 4 statement of a result or exercise from *Quantum Computation and Quantum Information* by
-Michael A. Nielsen and Isaac L. Chuang (Cambridge University Press), cited by item number, that
-the book is not reproduced and no passage of it is quoted, and that rights in the book remain
-with its rights holders; the attribution notices of that NOTICE file that pertain to this file
-are reproduced in `WantedExt/Sources/AxQM.md`. Changes made: each `theorem … := sorry` became a
+`AxQM/ToMathlib/NumberTheory/DiophantineApproximation/LegendreSharp.lean`, that Theorem 5.1 fails
+when read with its non-strict hypothesis, is proved as `not_forall_exists_convs_eq_of_abs_sub_le` in
+`MathlibExt/NumberTheory/DiophantineApproximation/LegendreSharp.lean`.) AxQM's NOTICE file states
+that each task is a Lean 4 statement of a result or exercise from *Quantum Computation and Quantum
+Information* by Michael A. Nielsen and Isaac L. Chuang (Cambridge University Press), cited by item
+number, that the book is not reproduced and no passage of it is quoted, and that rights in the book
+remain with its rights holders; the attribution notices of that NOTICE file that pertain to this
+file are reproduced in `WantedExt/Sources/AxQM.md`. Changes made: each `theorem … := sorry` became a
 Batteries `theorem_wanted`, renamed to the unqualified name shown and placed in namespace
-`MathlibExt.QuantumInformation.NielsenChuang.Chapter5Wanted` (the source namespace is opened
-instead of entered); each statement keeps its source context in its own section; `import`s are
-replaced by `public import Mathlib`; the source's `DecidablePred` instance on `AddSubgroup.pi`
-is declared file-locally. Mathematical statements are unchanged.
+`MathlibExt.QuantumInformation.NielsenChuang.Chapter5Wanted` (the source namespace is opened instead
+of entered); each statement keeps its source context in its own section; `import`s are replaced by
+`public import Mathlib`; the source's `DecidablePred` instance on `AddSubgroup.pi` is declared
+file-locally. Mathematical statements are unchanged.
 -/
 module
 
