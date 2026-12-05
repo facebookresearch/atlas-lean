@@ -11,20 +11,20 @@ module
 public import MathlibExt.GameTheory.Matching.CollegeAdmissions
 public import Mathlib.Data.Finset.Max
 
-/-! Top-quota choice on applicants, when there is one contract per student-program pair.
-A program chooses an acceptable offered applicant exactly when fewer than q better acceptable
-offers are available. This is not an arbitrary monotone set map. -/
+/-! Top-quota choice with one contract per student-program pair. Expanding the offer menu can
+replace a chosen student with one of higher priority; choice need not preserve set inclusion. -/
 @[expose] public section
 
 namespace MathlibExt.GameTheory.Matching.CollegeAdmissions
 open MathlibExt.Order
 variable {S : Type*}
 open Classical in
+/-- Choose up to `q` of the offered students, in priority order, skipping unacceptable students. -/
 noncomputable def responsiveChoice (p : StrictTotalOrder (Option S)) (q : ℕ) (t : Finset S)
     : Finset S :=
   t.filter (fun s => p.lt (some s) none ∧ (t.filter (fun a => p.lt (some a) (some s))).card < q)
-
 open Classical in
+/-- A student is chosen iff offered, acceptable, and outranked by fewer than `q` offers. -/
 theorem mem_responsiveChoice (p : StrictTotalOrder (Option S)) (q : ℕ) (t : Finset S) (s : S) :
     s ∈ responsiveChoice p q t ↔ s ∈ t ∧ p.lt (some s) none ∧
       (t.filter (fun a => p.lt (some a) (some s))).card < q := by

@@ -11,8 +11,8 @@ module
 public import MathlibExt.GameTheory.Matching.TwoSidedMatching
 
 /-! # Individual rationality of partial assignments
-An outside option must be acceptable on both sides: each matched partner is ranked above being
-unmatched. Pairwise blocking and individual rationality together are library stability. -/
+A partial matching is stable exactly when both members of each matched pair prefer their partner
+to being single and no pair blocks the matching. -/
 
 @[expose] public section
 namespace MathlibExt.GameTheory.Matching.PartialAssignment
@@ -27,8 +27,8 @@ the first two conjuncts of `IsStableSingle`. -/
 def IsIR (mp : MPrefsSingle M W) (wp : WPrefsSingle M W) (μ : M ≃. W) : Prop :=
   (∀ m, ¬ (mp m).lt none (μ m)) ∧ ∀ w, ¬ (wp w).lt none (μ.symm w)
 
-/-- The pair `(m, w)` blocks `μ`: each prefers the other to the assigned partner (the third
-conjunct of `IsStableSingle`; the partner may be the outside option). -/
+/-- The pair `(m, w)` blocks `μ` when each prefers the other to their assigned partner or outside
+option. Stability rules out this predicate for every pair. -/
 def Blocks (mp : MPrefsSingle M W) (wp : WPrefsSingle M W) (μ : M ≃. W) (m : M) (w : W) :
     Prop :=
   (mp m).lt (some w) (μ m) ∧ (wp w).lt (some m) (μ.symm w)
