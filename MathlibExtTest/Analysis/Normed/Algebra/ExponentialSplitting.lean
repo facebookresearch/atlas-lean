@@ -21,15 +21,16 @@ open MathlibExt.Analysis.Normed.Algebra.ExponentialSplitting
 /-!
 # Tests for the Lie product formula over the reals
 
-For commuting real numbers the approximants are exactly `exp (a + b)` for every `n ≠ 0`, which
-pins the statement's scaling `(n : ℝ)⁻¹`; the theorem then gives the limit `Real.exp 5` for `2`
-and `3`. The operator case applies the theorem, with no `ℚ`-algebra instance, to two
-noncommuting coordinate shifts on `ℂ × ℂ`, whose operator algebra is a real Banach algebra by
-restriction of scalars from `ℂ`.
+For commuting real numbers, a direct computation that does not use the theorem shows that the
+approximants, scaled by `(n : ℝ)⁻¹` as in the statement, are exactly `exp (a + b)` for every
+`n ≠ 0`. The theorem gives the limit `Real.exp 5` for `2` and `3`. The operator case applies the
+theorem, with no `ℚ`-algebra instance, to two noncommuting coordinate shifts on `ℂ × ℂ`, whose
+operator algebra is a real Banach algebra by restriction of scalars from `ℂ`.
 
-For the splitting errors, the commuting real case makes each of the three errors vanish for every
-`t`, the commutator correction included; the three estimates are then applied to the same two
-shifts, whose commutator is not `0`, so that the correction factor is not `1`.
+For the splitting errors, a direct computation that does not use the theorems shows that each of
+the three errors vanishes for every `t` when `x` and `y` are commuting real numbers, the commutator
+correction included. The three estimates are then applied to the same two shifts, whose commutator
+is not `0`, so that the correction factor is not `1`.
 -/
 
 /-- Commuting case: for real numbers the `n`-th approximant is `exp (a + b)` for every `n ≠ 0`. -/
@@ -40,7 +41,8 @@ theorem approximant_eq_of_real (a b : ℝ) {n : ℕ} (hn : n ≠ 0) :
   congr 1
   field_simp
 
-/-- The commuting case agrees with the theorem: the approximants are eventually `exp (a + b)`. -/
+/-- Commuting case, computed directly without the theorem: the approximants are eventually
+`exp (a + b)`. -/
 example (a b : ℝ) :
     ∀ᶠ n : ℕ in atTop, (exp ((n : ℝ)⁻¹ • a) * exp ((n : ℝ)⁻¹ • b)) ^ n = exp (a + b) :=
   eventually_atTop.mpr ⟨1, fun _ hn => approximant_eq_of_real a b (Nat.one_le_iff_ne_zero.mp hn)⟩
@@ -135,8 +137,8 @@ end Operators
 #print axioms isBigO_lie_shifts
 #print axioms isBigO_strang_shifts
 #print axioms isBigO_bch_shifts
-#print axioms MathlibExt.Analysis.Normed.Algebra.ExponentialSplitting.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul
-#print axioms MathlibExt.Analysis.Normed.Algebra.ExponentialSplitting.isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul
-#print axioms MathlibExt.Analysis.Normed.Algebra.ExponentialSplitting.isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie
+#print axioms isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul
+#print axioms isBigO_exp_smul_add_sub_exp_half_smul_mul_exp_smul_mul_exp_half_smul
+#print axioms isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie
 
 end MathlibExtTest.Analysis.Normed.Algebra.ExponentialSplitting
