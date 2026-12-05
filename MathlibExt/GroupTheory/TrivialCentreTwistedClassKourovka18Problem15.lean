@@ -44,7 +44,7 @@ namespace MathlibExt.GroupTheory.TrivialCentreTwistedClassKourovka18Problem15Wan
 /-- **Twisted conjugacy class of the identity (Kourovka 18.15).** For a group $G$ and an
 automorphism $\varphi$ of $G$, the $\varphi$-twisted conjugacy class of the identity is the set
 $[e]_\varphi = \{g^{-1}\varphi(g) : g \in G\} \subseteq G$. -/
-def twistedUnitClass {G : Type} [Group G] (φ : G ≃* G) : Set G :=
+def twistedUnitClass {G : Type*} [Group G] (φ : G ≃* G) : Set G :=
   Set.range fun g : G => g⁻¹ * φ g
 
 /-- **Kourovka Problem 18.15: an inner twisted class that is not a subgroup.** Every nontrivial

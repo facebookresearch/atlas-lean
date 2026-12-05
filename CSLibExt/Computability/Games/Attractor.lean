@@ -40,6 +40,12 @@ Main results:
 * `attractorStrategy_reaches`, `forcesReach_attractorStrategy`: from the `n`-th stage the
   attractor strategy reaches `T` within `n` moves; on a finite arena it forces a visit to `T`
   from every position of the attractor.
+* `attractorStrategy_reaches_of_conformsOn` and
+  `attractorStrategy_reaches_of_mem_attractor_of_conformsOn`: a play that follows the attractor
+  strategy only at the positions of `p` in the attractor outside `T`, as one following a strategy
+  glued from the attractor strategy and other strategies does, also visits `T`: from the `n`-th
+  stage at one of its first `n` positions, and, on a finite arena, from every position of the
+  attractor.
 * `isTrap_compl_attractor`: the complement of an attractor is a trap for the attracting player,
   and `IsTrap.trapStrategy_stays` keeps the opponent in a trap forever, so from outside the
   attractor no strategy of `p` forces a visit to `T` (`not_forcesReach_of_notMem_attractor`).
@@ -49,7 +55,8 @@ Main results:
   the complement of the attractor is the largest such trap; `isTrap_winningRegion`: a winning
   region of `p` is a trap for the opponent.
 
-These are the ingredients of Zielonka's proof of positional determinacy, which is not done here.
+These are the ingredients of Zielonka's proof of positional determinacy for games with finitely
+many positions, in `CSLibExt.Computability.Games.ParityDeterminacy`.
 
 ## References
 
@@ -228,28 +235,48 @@ theorem attractorStrategy_next_mem {n : ℕ} {v : Pos}
   rw [hnext]
   exact G.attractorStage_mono p T (Nat.find_min' h ⟨w, hw, hwX⟩) (Nat.find_spec h).choose_spec.2
 
+/-- **The attractor strategy reaches the target when followed inside the attractor.** Let $G$ be a
+parity game, $p$ a player, $T$ a set of positions and $n$ a natural number. Let $\pi$ be a play of
+$G$ whose initial position $\pi_0$ lies in the $n$-th attractor stage of $T$ for $p$, and which, at
+every position $\pi_i$ of $p$ that lies in the attractor of $T$ for $p$ but not in $T$, moves to
+the successor $\pi_{i+1}$ chosen by the attractor strategy of $p$ for $T$. Then $\pi_i \in T$ for
+some $i < n$.
+
+Elsewhere the play may move as it likes, for instance as a strategy that agrees with the attractor
+strategy only inside the attractor.
+
+Source: W. Zielonka, "Infinite games on finitely coloured graphs with applications to automata on
+infinite trees", *Theoretical Computer Science* 200 (1998), 135-183, Section 2.3 (pp. 145-146). -/
+theorem attractorStrategy_reaches_of_conformsOn (n : ℕ) {π : ωSequence Pos} (hπ : G.IsPlay π)
+    (hconf : ∀ i, π i ∈ G.attractor p T → π i ∉ T → G.owner (π i) = p →
+      π (i + 1) = (G.attractorStrategy p T).next (π i))
+    (h0 : π 0 ∈ G.attractorStage p T n) : ∃ i < n, π i ∈ T := by
+  induction n generalizing π with
+  | zero => exact absurd h0 (Set.notMem_empty _)
+  | succ n ih =>
+    by_cases hT : π 0 ∈ T
+    · exact ⟨0, Nat.succ_pos n, hT⟩
+    have hc : π 0 ∈ G.cpre p (G.attractorStage p T n) := by
+      rw [attractorStage_succ] at h0
+      exact h0.resolve_left hT
+    have h1 : π 1 ∈ G.attractorStage p T n := by
+      by_cases hown : G.owner (π 0) = p
+      · rw [hconf 0 (G.attractorStage_subset_attractor p T (n + 1) h0) hT hown]
+        exact attractorStrategy_next_mem hc hown
+      · rcases hc with ⟨h', _⟩ | ⟨_, hall⟩
+        · exact absurd h' hown
+        · exact hall _ (hπ 0)
+    obtain ⟨i, hi, hiT⟩ := ih (hπ.drop 1) (fun i => hconf (i + 1)) h1
+    exact ⟨i + 1, by omega, hiT⟩
+
 /-- **The attractor strategy reaches the target from an attractor stage.** Let $G$ be a parity
 game, $p$ a player, $T$ a set of positions and $n$ a natural number. If $\pi$ is a play of $G$
 that conforms to the attractor strategy of $p$ for $T$ and whose initial position $\pi_0$ lies in
 the $n$-th attractor stage of $T$ for $p$, then $\pi_i \in T$ for some $i < n$. -/
 theorem attractorStrategy_reaches (n : ℕ) {π : ωSequence Pos} (hπ : G.IsPlay π)
     (hconf : Conforms (G.attractorStrategy p T) π) (h0 : π 0 ∈ G.attractorStage p T n) :
-    ∃ i < n, π i ∈ T := by
-  induction n generalizing π with
-  | zero => exact absurd h0 (Set.notMem_empty _)
-  | succ n ih =>
-    rw [attractorStage_succ] at h0
-    rcases h0 with hT | hc
-    · exact ⟨0, Nat.succ_pos n, hT⟩
-    · have h1 : π 1 ∈ G.attractorStage p T n := by
-        by_cases hown : G.owner (π 0) = p
-        · rw [hconf 0 hown]
-          exact attractorStrategy_next_mem hc hown
-        · rcases hc with ⟨h', _⟩ | ⟨_, hall⟩
-          · exact absurd h' hown
-          · exact hall _ (hπ 0)
-      obtain ⟨i, hi, hiT⟩ := ih (hπ.drop 1) (hconf.drop 1) (by simpa [get_drop] using h1)
-      exact ⟨1 + i, by omega, by simpa [get_drop] using hiT⟩
+    ∃ i < n, π i ∈ T :=
+  attractorStrategy_reaches_of_conformsOn n hπ (fun i _ _ hown => hconf i hown) h0
 
 variable (G) in
 /-- **Forcing a visit to a set.** Let $G$ be a parity game, $p$ a player, $\sigma$ a positional
@@ -259,15 +286,31 @@ $T$, that is, $\pi_i \in T$ for some $i \in \mathbb{N}$. -/
 def ForcesReach {p : Player} (σ : G.PositionalStrategy p) (T : Set Pos) (v : Pos) : Prop :=
   ∀ π, G.IsPlay π → π 0 = v → Conforms σ π → ∃ i, π i ∈ T
 
+/-- **The attractor strategy reaches the target from the attractor when followed inside it.** Let
+$G$ be a parity game with finitely many positions, $N$ of them, let $p$ be a player and $T$ a set of
+positions. Let $\pi$ be a play of $G$ whose initial position $\pi_0$ lies in the attractor of $T$
+for $p$, and which, at every position $\pi_i$ of $p$ that lies in the attractor of $T$ for $p$ but
+not in $T$, moves to the successor $\pi_{i+1}$ chosen by the attractor strategy of $p$ for $T$.
+Then $\pi_i \in T$ for some $i < N$.
+
+Source: W. Zielonka, "Infinite games on finitely coloured graphs with applications to automata on
+infinite trees", *Theoretical Computer Science* 200 (1998), 135-183, Section 2.3 (pp. 145-146). -/
+theorem attractorStrategy_reaches_of_mem_attractor_of_conformsOn [Finite Pos] {π : ωSequence Pos}
+    (hπ : G.IsPlay π)
+    (hconf : ∀ i, π i ∈ G.attractor p T → π i ∉ T → G.owner (π i) = p →
+      π (i + 1) = (G.attractorStrategy p T).next (π i))
+    (h0 : π 0 ∈ G.attractor p T) : ∃ i < Nat.card Pos, π i ∈ T := by
+  rw [attractor_eq_attractorStage_card] at h0
+  exact attractorStrategy_reaches_of_conformsOn _ hπ hconf h0
+
 /-- **The attractor strategy reaches the target from the attractor.** Let $G$ be a parity game
 with finitely many positions, $N$ of them, let $p$ be a player and $T$ a set of positions. If
 $\pi$ is a play of $G$ that conforms to the attractor strategy of $p$ for $T$ and whose initial
 position $\pi_0$ lies in the attractor of $T$ for $p$, then $\pi_i \in T$ for some $i < N$. -/
 theorem attractorStrategy_reaches_of_mem_attractor [Finite Pos] {π : ωSequence Pos}
     (hπ : G.IsPlay π) (hconf : Conforms (G.attractorStrategy p T) π)
-    (h0 : π 0 ∈ G.attractor p T) : ∃ i < Nat.card Pos, π i ∈ T := by
-  rw [attractor_eq_attractorStage_card] at h0
-  exact attractorStrategy_reaches _ hπ hconf h0
+    (h0 : π 0 ∈ G.attractor p T) : ∃ i < Nat.card Pos, π i ∈ T :=
+  attractorStrategy_reaches_of_mem_attractor_of_conformsOn hπ (fun i _ _ hown => hconf i hown) h0
 
 /-- **The attractor strategy forces a visit.** Let $G$ be a parity game with finitely many
 positions, $p$ a player and $T$ a set of positions. From every position $v$ of the attractor of

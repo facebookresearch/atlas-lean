@@ -15,7 +15,7 @@ indices are inbreeding coefficients of individuals relative to their subpopulati
 relative to the total population, and of individuals relative to the total population. The identity is
 an algebraic relation between the ratios and does not require a probabilistic sampling model. For
 subpopulation allele frequencies, the
-[Wahlund identity](../patterson-s-f-statistics/wahlund.md) gives $H_T - H_S$ as twice the variance of the
+[Wahlund identity](../f-statistics/patterson-s-f-statistics/wahlund.md) gives $H_T - H_S$ as twice the variance of the
 allele frequencies among subpopulations.
 
 ## Sources

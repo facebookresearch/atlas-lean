@@ -389,6 +389,51 @@ theorem arndtLastPart_atMost_atLeast.count_by_terminal_block {n m : ℕ}
       | succ d => simp [card_excess, show n ≠ 2 * m + 1 by omega]
     · simp [h, show n ≠ 2 * m + 1 by omega, show n - 2 * m - 1 = 0 by omega]
 
+/-- **Closed formula for Arndt compositions by last part.** Let $F_r$ be the $r$-th Fibonacci
+number ($F_0 = 0$, $F_1 = 1$) and $b(n, m)$ the number of Arndt compositions of $n$ with last
+part $m$. Define $t_1, t_2 : \mathbb{N} \to \mathbb{N}$ by $t_1(0) = 1$, $t_1(1) = 0$,
+$t_1(r) = F_{r-2}$ and $t_2(0) = 0$, $t_2(1) = 1$, $t_2(r) = F_{r-1}$ for $r \ge 2$. Then for all
+integers $n \ge 1$ and $m \ge 1$: $b(n, m) = 0$ if $n < m$, $b(n, m) = t_1(n - m)$ if
+$m \le n < 2m$, and $b(n, m) = t_1(n - m) + t_2(n - 2m)$ if $n \ge 2m$.
+
+The paper leaves the range of $m$ implicit; at $m = 0$ the printed formula fails ($b(1, 0) = 0$,
+while the formula gives $t_1(1) + t_2(1) = 1$), so $m \ge 1$ is assumed.
+
+Source: Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions
+Approach*, INTEGERS 24 (2024), Article A35, Theorem 9 (`integers-2024-A35-thm-9`). -/
+theorem arndtLastPartCount_eq (n m : ℕ) (hn : 1 ≤ n) (hm : 1 ≤ m) :
+    let t₁ : ℕ → ℕ := fun r => if r = 0 then 1 else if r = 1 then 0 else Nat.fib (r - 2)
+    let t₂ : ℕ → ℕ := fun r => if r = 0 then 0 else if r = 1 then 1 else Nat.fib (r - 1)
+    arndtLastPartCount n m =
+      if n < m then 0 else if n < 2 * m then t₁ (n - m) else t₁ (n - m) + t₂ (n - 2 * m) := by
+  dsimp only
+  by_cases hlt : n < m
+  · rw [ite_eq_left hlt, arndtLastPartCount, ite_eq_right (by omega : n ≠ 0)]
+    apply Finset.sum_eq_zero
+    intro k _
+    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro c hc hparts
+    have hcoord : c (Fin.last k) ≤ n := by
+      rw [← Finset.Nat.mem_antidiagonalTuple.mp hc]
+      exact Finset.single_le_sum (fun i _ => Nat.zero_le (c i)) (Finset.mem_univ _)
+    exact (Nat.not_le_of_lt hlt) (hparts.2.2 ▸ hcoord)
+  · rw [ite_eq_right hlt, arndtLastPart_atMost_atLeast.count_by_terminal_block hm (by omega)]
+    -- Match the two terminal-block contributions to the paper's indexing.
+    have h₁ : (if n = m then 1 else Nat.fib (n - m - 2)) =
+        (if n - m = 0 then 1 else if n - m = 1 then 0 else Nat.fib (n - m - 2)) := by
+      by_cases heq : n = m
+      · simp [heq]
+      · by_cases hsub : n - m = 1 <;> simp [heq, hsub, show n - m ≠ 0 by omega]
+    rw [h₁]
+    by_cases htwo : n < 2 * m
+    · simp [htwo, show n ≠ 2 * m + 1 by omega, show n - 2 * m - 1 = 0 by omega]
+    · rw [ite_eq_right htwo]
+      congr 1
+      by_cases hpair : n = 2 * m + 1
+      · simp [hpair]
+      · by_cases hzero : n - 2 * m = 0 <;>
+          simp [hpair, hzero, show n - 2 * m ≠ 1 by omega]
+
 namespace arndtLastPartCount_isEquivalent
 
 private lemma count_large {n m : ℕ} (hm : 0 < m) (hn : 2 * m + 3 ≤ n) :
