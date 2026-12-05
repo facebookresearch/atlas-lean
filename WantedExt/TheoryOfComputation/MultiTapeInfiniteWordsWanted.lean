@@ -16,6 +16,7 @@ public import Mathlib.Basic.Finite.Defs
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.Set.Defs
+public import Mathlib.Data.Set.Finite.Basic
 
 @[expose] public section
 
@@ -94,24 +95,29 @@ def IsUniversalPrefix {d : ℕ} {A : Fin d → Type*} {Q : Type*}
     (x : List ((k : Fin d) → A k)) : Prop :=
   ∀ y, IsAccepted M q (appendStream x y)
 
-/-- **A universal prefix without a universal state.** The `1`-tape, `1`-state
-automaton over `{0, 1}` with transitions labelled `1`, `10` and `00` has
-the universal prefix `1`, yet every configuration starting with `01` is
-rejected, so its state is not universal.
+/-- **The automaton of Example 2.4.** The `1`-tape, `1`-state automaton over
+`{0, 1}` (`false` and `true`) whose transitions are labelled `1`, `10` and `00`. -/
+def separatingAutomaton : MultiTapeAutomaton 1 (fun _ => Bool) Unit where
+  trans := {((), (), fun _ => [true]), ((), (), fun _ => [true, false]),
+    ((), (), fun _ => [false, false])}
+  trans_finite := ((Set.finite_singleton _).insert _).insert _
+  trans_nonempty := by
+    rintro t (rfl | rfl | rfl) k <;> simp
+
+/-- **A universal prefix without a universal state.** In the automaton of
+Example 2.4, the word `1` is a universal prefix for its state, every
+configuration starting with `01` is rejected, and so its state is not universal.
 
 Source: T. Jolivet and J. Kari, "Undecidable properties of self-affine sets
 and multi-tape automata", in *Mathematical Foundations of Computer Science
 2014*, Lecture Notes in Computer Science 8634, pp. 352–364, Springer, 2014,
-doi:10.1007/978-3-662-44522-8_30 (numbering of arXiv:1401.0705v2: Section 2.1,
-Remark 2.2, Section 2.3 and Example 2.4). -/
-public def_wanted separatingAutomaton :
-    { M : MultiTapeAutomaton 1 (fun _ => Bool) Unit //
-      M.trans =
-          {((), (), fun _ => [true]), ((), (), fun _ => [true, false]),
-            ((), (), fun _ => [false, false])} ∧
-        IsUniversalPrefix M () [fun _ => true] ∧
-        ∀ c : ℕ → (Fin 1 → Bool),
-          c 0 = (fun _ => false) → c 1 = (fun _ => true) →
-            ¬IsAccepted M () c }
+doi:10.1007/978-3-662-44522-8_30 (numbering of arXiv:1401.0705v2: Section 2.3
+and Example 2.4). -/
+theorem_wanted universalPrefix_and_not_isUniversal_separatingAutomaton :
+    IsUniversalPrefix separatingAutomaton () [fun _ => true] ∧
+      (∀ c : ℕ → (Fin 1 → Bool),
+        c 0 = (fun _ => false) → c 1 = (fun _ => true) →
+          ¬IsAccepted separatingAutomaton () c) ∧
+      ¬IsUniversal separatingAutomaton ()
 
 end Cslib.MultiTapeInfiniteWordsWanted
