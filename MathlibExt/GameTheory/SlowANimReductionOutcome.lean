@@ -29,7 +29,14 @@ no-move cases of an empty `A` or zero stacks, in which both positions are P-posi
 
 namespace MetaMathlibExt
 
-private theorem isP_iff_reduction {n : ℕ} (A : Finset ℕ) (p : Fin n → ℕ) :
+/-- **Reduction preserves the outcome in Slow $A$-Nim.** For every finite set $A$ of natural
+numbers and every position on $n$ labelled stacks, the original and reduced positions are
+P-positions simultaneously.
+
+Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
+Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Section 3.3: the remark before Theorem 5 (p. 10)
+and Corollary 1 (p. 11). -/
+public theorem slowANim_isP_iff_reduction {n : ℕ} (A : Finset ℕ) (p : Fin n → ℕ) :
     SpragueGrundy.IsP (slowANimGame n A) p ↔
       SpragueGrundy.IsP (slowANimGame n A) (slowANimReduction A p) := by
   let G := slowANimGame n A
@@ -97,7 +104,7 @@ public theorem slowANim_isP_iff_of_reduction_eq (n : ℕ) (A : Finset ℕ)
     rw [SpragueGrundy.isP_iff (slowANimGame n A) p,
       SpragueGrundy.isP_iff (slowANimGame n A) q]
     simp [hempty, slowANimGame, slowANimMoves]
-  · rw [isP_iff_reduction A p, isP_iff_reduction A q, h]
+  · rw [slowANim_isP_iff_reduction A p, slowANim_isP_iff_reduction A q, h]
 
 end
 
