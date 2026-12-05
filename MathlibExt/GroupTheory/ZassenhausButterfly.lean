@@ -158,8 +158,9 @@ public theorem zassenhaus_butterfly {A' A B' B : Subgroup G} (ha : A' ≤ A) (hb
   rw [quotientMulEquivOfEq_mk, quotientMulEquivOfEq_mk]
   exact (onF c).trans (onG c).symm
 
-/-- The butterfly isomorphism as a `MulEquiv`, ready to apply without supplying either
-wing's normality instance. It identifies the two classes of each common representative. -/
+/-- The isomorphism given by `zassenhaus_butterfly`, as a `MulEquiv` ready to apply without
+supplying either wing's normality instance. `zassenhausButterflyEquiv_mk` states its value on
+the class of each element of `A ⊓ B`. -/
 @[expose] public noncomputable def zassenhausButterflyEquiv {A' A B' B : Subgroup G}
     (ha : A' ≤ A) (hb : B' ≤ B) [(A'.subgroupOf A).Normal] [(B'.subgroupOf B).Normal] :
     let C := A ⊓ B
@@ -171,5 +172,14 @@ wing's normality instance. It identifies the two classes of each common represen
     letI := (zassenhaus_butterfly ha hb).choose_spec.choose
     L ⧸ L₀ ≃* R ⧸ R₀ :=
   (zassenhaus_butterfly ha hb).choose_spec.choose_spec.choose
+
+/-- The butterfly isomorphism sends the class of each element `c` of `A ⊓ B` in the left
+quotient to the class of `c` in the right quotient. -/
+@[simp] public theorem zassenhausButterflyEquiv_mk {A' A B' B : Subgroup G}
+    (ha : A' ≤ A) (hb : B' ≤ B) [(A'.subgroupOf A).Normal] [(B'.subgroupOf B).Normal]
+    (c : ↥(A ⊓ B)) :
+    zassenhausButterflyEquiv ha hb (QuotientGroup.mk (inclusion le_sup_right c)) =
+      QuotientGroup.mk (inclusion le_sup_right c) :=
+  (zassenhaus_butterfly ha hb).choose_spec.choose_spec.choose_spec c
 
 end Subgroup
