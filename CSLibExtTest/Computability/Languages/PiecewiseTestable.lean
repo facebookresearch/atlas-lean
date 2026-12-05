@@ -14,24 +14,25 @@ import CSLibExt.Computability.Languages.PiecewiseTestable
 # Tests for piecewise testability
 -/
 
-open Language Language.StraubingTherien
+open Language Cslib.Language Cslib.Language.StraubingTherien
 
 -- Both occurrences of the mark matter. There are letters before, between, and after them.
 example : [true, false, true, false, true] ∈ subwordProduct [false, false] ∧
     ¬ ([false, false] : List Bool).IsInfix [true, false, true, false, true] := by
-  rw [← subword_test_eq_product]
+  rw [← subwordTest_eq_subwordProduct]
   change List.Sublist _ _ ∧ ¬ List.IsInfix _ _
   decide
 
 -- Reversing two different marks, or losing a repeated mark, cannot pass the test.
 example : [true, false] ∉ subwordProduct [false, true] ∧ [true] ∉ subwordTest [true, true] := by
-  rw [← subword_test_eq_product]
+  rw [← subwordTest_eq_subwordProduct]
   change ¬ List.Sublist _ _ ∧ ¬ List.Sublist _ _
   decide
 
 -- A zero-mark product may have an empty final factor. An internal empty factor annihilates
 -- the whole marked product, even with nonempty factors on both ends.
-example : LevelZeroProduct ((⊤ : Language Bool) * ({[true]} * (0 * ({[false]} * ⊤)))) ∧
+example : MarkedProduct (levelZero Bool : Set (Language Bool))
+      ((⊤ : Language Bool) * ({[true]} * (0 * ({[false]} * ⊤)))) ∧
     [] ∉ ((⊤ : Language Bool) * ({[true]} * (0 * ({[false]} * ⊤)))) := by
   constructor
   · exact .mark true BooleanSubalgebra.top_mem
@@ -46,17 +47,16 @@ example : subwordTest ([] : List Empty) = 1 ∧
   refine ⟨Language.ext (fun w => ?_), BooleanSubalgebra.bot_mem, ?_, ?_⟩
   · obtain rfl := List.eq_nil_ofIsEmpty w
     exact iff_of_true (List.Sublist.refl _) Language.nil_mem_one
-  · rw [level_one_eq_subword_closure]
-    exact singleton_mem_subword_closure []
+  · rw [levelOne_eq_closure_range_subwordTest]
+    exact singleton_mem_closure_range_subwordTest []
   · intro h
     exact Language.notMem_zero [] (h ▸ Language.nil_mem_one)
 
 -- Finite unions may mix ε and nonempty words; here the resulting language is not a
 -- subword test, since it rejects an extension of a word that it accepts.
 example : let K : Language Bool := {[], [false, true]}
-    K ∈ (piecewiseTestableLanguages Bool).val ∧ [false, true] ∈ K ∧ [false, true, true] ∉ K := by
-  refine ⟨(piecewiseTestableLanguages Bool).property.2.2.2
-    ((Set.finite_singleton [false, true]).insert []), ?_, ?_⟩
+    K ∈ piecewiseTestable Bool ∧ [false, true] ∈ K ∧ [false, true, true] ∉ K := by
+  refine ⟨mem_piecewiseTestable_of_finite ((Set.finite_singleton [false, true]).insert []), ?_, ?_⟩
   · exact Or.inr rfl
   · change ¬ ([false, true, true] = [] ∨ [false, true, true] = [false, true])
     decide
@@ -66,10 +66,10 @@ example : let K : Language Bool := {[], [false, true]}
 example : let K := subwordProduct [false] ⊔ subwordProduct [true]
     K ∈ levelHalf Bool ∧ ∀ w : List Bool, w ∈ K ↔ w ≠ [] := by
   refine ⟨sup_mem_supClosure ?_ ?_, ?_⟩
-  · exact LevelZeroProduct.mark false BooleanSubalgebra.top_mem (.gap BooleanSubalgebra.top_mem)
-  · exact LevelZeroProduct.mark true BooleanSubalgebra.top_mem (.gap BooleanSubalgebra.top_mem)
+  · exact MarkedProduct.mark false BooleanSubalgebra.top_mem (.gap BooleanSubalgebra.top_mem)
+  · exact MarkedProduct.mark true BooleanSubalgebra.top_mem (.gap BooleanSubalgebra.top_mem)
   · intro w
-    simp only [← subword_test_eq_product]
+    simp only [← subwordTest_eq_subwordProduct]
     change ([false].Sublist w ∨ [true].Sublist w) ↔ w ≠ []
     cases w with
     | nil => decide
@@ -77,7 +77,7 @@ example : let K := subwordProduct [false] ⊔ subwordProduct [true]
 
 -- Over an infinite alphabet a finite Boolean expression cannot isolate ε: outside finitely
 -- many letters, its answers on [a] and [] agree. Thus the finite-alphabet premise matters.
-example : (1 : Language ℕ) ∉ BooleanSubalgebra.closure (Set.range subwordTest) := by
+example : (1 : Language ℕ) ∉ piecewiseTestable ℕ := by
   classical
   intro h
   have agree {L : Language ℕ} (hL : L ∈ BooleanSubalgebra.closure (Set.range subwordTest)) :
