@@ -1800,4 +1800,234 @@ private theorem hasDerivAt_coord {y : ℝ → ℓ¹(ℕ, ℝ)} (hy : IsInfiniteS
   rw [← congrFun hvf k]
   exact h
 
+-- The field estimate at a fixed time: for a finite state `X` of total mass one on `{0, …, ℓ}`
+-- and a probability vector `y`, the first `N + 1` coordinates of the difference of Eigen's field
+-- (with any nonnegative matrix `M`) and the infinite field are bounded by `(3B + 1)` times those
+-- of `X - y`, plus the entry errors of `M`, the back-mutation bound `δ` and the tail bound `η`.
+private theorem sum_abs_field_sub_le (ha : 0 ≤ a) (hf0 : ∀ k, 0 ≤ f k) {B : ℝ}
+    (hB : ∀ k, |f k| ≤ B) {N : ℕ} {η : ℝ} (hη : ∀ i, N < i → |f i - 1| ≤ η)
+    {ℓ : ℕ} (hNℓ : N ≤ ℓ) {M : ℕ → ℕ → ℝ} (hM0 : ∀ i j, 0 ≤ M i j) {δ : ℝ} (hδ0 : 0 ≤ δ)
+    (hδ : ∀ j ≤ N, ∀ i, j < i → i ≤ ℓ → M i j ≤ δ)
+    {X : ℕ → ℝ} (hX0 : ∀ i, 0 ≤ X i) (hX1 : ∑ i ∈ Finset.range (ℓ + 1), X i = 1)
+    {y : ℕ → ℝ} (hy0 : ∀ i, 0 ≤ y i) (hy1 : HasSum y 1) :
+    ∑ j ∈ Finset.range (N + 1),
+      |(∑ i ∈ Finset.range (ℓ + 1), X i * f i * M i j -
+          X j * ∑ i ∈ Finset.range (ℓ + 1), X i * f i) - infiniteField f a y j| ≤
+      (3 * B + 1) * ∑ j ∈ Finset.range (N + 1), |X j - y j| +
+        (B * ∑ j ∈ Finset.range (N + 1), ∑ i ∈ Finset.range (j + 1),
+          |M i j - Real.exp (-a) * a ^ (j - i) / (j - i).factorial| +
+          B * (N + 1) * δ + 2 * η) := by
+  set P : ℕ → ℝ := fun m => Real.exp (-a) * a ^ m / m.factorial with hP
+  have hP0 : ∀ m, 0 ≤ P m := fun m => by positivity
+  have hPsum : ∀ K, ∑ m ∈ Finset.range K, P m ≤ 1 := fun K => by
+    have h := Real.sum_le_exp_of_nonneg ha K
+    simp only [hP, mul_div_assoc, ← Finset.mul_sum]
+    calc Real.exp (-a) * ∑ m ∈ Finset.range K, a ^ m / m.factorial
+        ≤ Real.exp (-a) * Real.exp a := mul_le_mul_of_nonneg_left h (Real.exp_pos _).le
+      _ = 1 := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
+  have hfB : ∀ i, f i ≤ B := fun i => (le_abs_self _).trans (hB i)
+  have hf1 : ∀ i, |f i - 1| ≤ B + 1 := fun i => by
+    calc |f i - 1| ≤ |f i| + |(1 : ℝ)| := abs_sub _ _
+      _ ≤ B + 1 := by rw [abs_one]; linarith [hB i]
+  have hXle : ∀ i ∈ Finset.range (ℓ + 1), X i ≤ 1 := fun i hi =>
+    hX1 ▸ Finset.single_le_sum (fun j _ => hX0 j) hi
+  set S := ∑ j ∈ Finset.range (N + 1), |X j - y j| with hS
+  set φX := ∑ i ∈ Finset.range (ℓ + 1), X i * f i with hφX
+  set φy := ∑' i, y i * f i with hφy
+  have hyf : Summable fun i => y i * f i :=
+    (summable_norm_mul_of_abs_le hy1.summable hy0 hB).of_norm
+  have hφX0 : 0 ≤ φX := Finset.sum_nonneg fun i _ => mul_nonneg (hX0 i) (hf0 i)
+  have hφXB : φX ≤ B := by
+    calc φX ≤ ∑ i ∈ Finset.range (ℓ + 1), X i * B :=
+          Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hfB i) (hX0 i)
+      _ = B := by rw [← Finset.sum_mul, hX1, one_mul]
+  -- the mean fitnesses differ by at most `(B + 1) S + 2η`
+  have hφ : |φX - φy| ≤ (B + 1) * S + 2 * η := by
+    have hη0 : 0 ≤ η := (abs_nonneg _).trans (hη (N + 1) (Nat.lt_succ_self N))
+    have hyf1 : Summable fun i => y i * (f i - 1) :=
+      Summable.of_norm <| ((summable_norm_mul_of_abs_le hy1.summable hy0 hf1).congr fun i => rfl)
+    have h1 : φX - φy = ∑ i ∈ Finset.range (ℓ + 1), X i * (f i - 1) -
+        ∑' i, y i * (f i - 1) := by
+      have e1 : ∑ i ∈ Finset.range (ℓ + 1), X i * (f i - 1) = φX - 1 := by
+        simp only [mul_sub, mul_one, Finset.sum_sub_distrib, hX1, hφX]
+      have e2 : ∑' i, y i * (f i - 1) = φy - 1 := by
+        simp only [mul_sub, mul_one]
+        rw [hyf.tsum_sub hy1.summable, hy1.tsum_eq]
+      rw [e1, e2]
+      ring
+    rw [h1, ← Finset.sum_range_add_sum_Ico _ (by omega : N + 1 ≤ ℓ + 1),
+      ← hyf1.sum_add_tsum_nat_add (N + 1)]
+    have hT1 : |∑ i ∈ Finset.Ico (N + 1) (ℓ + 1), X i * (f i - 1)| ≤ η := by
+      calc |∑ i ∈ Finset.Ico (N + 1) (ℓ + 1), X i * (f i - 1)|
+          ≤ ∑ i ∈ Finset.Ico (N + 1) (ℓ + 1), X i * η :=
+            (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i hi => by
+              rw [abs_mul, abs_of_nonneg (hX0 i)]
+              exact mul_le_mul_of_nonneg_left (hη i (by
+                have := (Finset.mem_Ico.1 hi).1; omega)) (hX0 i))
+        _ = (∑ i ∈ Finset.Ico (N + 1) (ℓ + 1), X i) * η := by rw [Finset.sum_mul]
+        _ ≤ 1 * η := by
+            refine mul_le_mul_of_nonneg_right ?_ hη0
+            rw [← hX1]
+            exact Finset.sum_le_sum_of_subset_of_nonneg
+              (fun i hi => Finset.mem_range.2 (Finset.mem_Ico.1 hi).2) fun i _ _ => hX0 i
+        _ = η := one_mul η
+    have hT2 : |∑' j, y (j + (N + 1)) * (f (j + (N + 1)) - 1)| ≤ η := by
+      have hs : Summable fun j => y (j + (N + 1)) :=
+        (summable_nat_add_iff (N + 1)).2 hy1.summable
+      have hs' : Summable fun j => ‖y (j + (N + 1)) * (f (j + (N + 1)) - 1)‖ :=
+        ((summable_nat_add_iff (N + 1)).2
+          (summable_norm_mul_of_abs_le hy1.summable hy0 hf1))
+      rw [← Real.norm_eq_abs]
+      refine (norm_tsum_le_tsum_norm hs').trans ?_
+      calc ∑' j, ‖y (j + (N + 1)) * (f (j + (N + 1)) - 1)‖ ≤ ∑' j, η * y (j + (N + 1)) :=
+            hs'.tsum_le_tsum (fun j => by
+              rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (hy0 _), Real.norm_eq_abs,
+                mul_comm]
+              exact mul_le_mul_of_nonneg_right (hη _ (by omega)) (hy0 _)) (hs.mul_left η)
+        _ = η * ∑' j, y (j + (N + 1)) := tsum_mul_left
+        _ ≤ η * 1 := by
+            refine mul_le_mul_of_nonneg_left ?_ hη0
+            have := hy1.summable.sum_add_tsum_nat_add (N + 1)
+            rw [hy1.tsum_eq] at this
+            have h0 : 0 ≤ ∑ i ∈ Finset.range (N + 1), y i := Finset.sum_nonneg fun i _ => hy0 i
+            linarith
+        _ = η := mul_one η
+    have hT3 : |∑ i ∈ Finset.range (N + 1), X i * (f i - 1) -
+        ∑ i ∈ Finset.range (N + 1), y i * (f i - 1)| ≤ (B + 1) * S := by
+      rw [← Finset.sum_sub_distrib, hS, Finset.mul_sum]
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+      rw [← sub_mul, abs_mul, mul_comm]
+      exact mul_le_mul_of_nonneg_right (hf1 i) (abs_nonneg _)
+    calc |∑ i ∈ Finset.range (N + 1), X i * (f i - 1) +
+          ∑ i ∈ Finset.Ico (N + 1) (ℓ + 1), X i * (f i - 1) -
+          (∑ i ∈ Finset.range (N + 1), y i * (f i - 1) +
+            ∑' j, y (j + (N + 1)) * (f (j + (N + 1)) - 1))|
+        ≤ |∑ i ∈ Finset.range (N + 1), X i * (f i - 1) -
+            ∑ i ∈ Finset.range (N + 1), y i * (f i - 1)| +
+          |∑ i ∈ Finset.Ico (N + 1) (ℓ + 1), X i * (f i - 1)| +
+          |∑' j, y (j + (N + 1)) * (f (j + (N + 1)) - 1)| := by
+          have := abs_add_three (∑ i ∈ Finset.range (N + 1), X i * (f i - 1) -
+            ∑ i ∈ Finset.range (N + 1), y i * (f i - 1))
+            (∑ i ∈ Finset.Ico (N + 1) (ℓ + 1), X i * (f i - 1))
+            (-∑' j, y (j + (N + 1)) * (f (j + (N + 1)) - 1))
+          rw [abs_neg] at this
+          convert this using 2
+          ring
+      _ ≤ (B + 1) * S + η + η := by linarith
+      _ = (B + 1) * S + 2 * η := by ring
+  -- the coordinatewise bound
+  have hj : ∀ j ∈ Finset.range (N + 1),
+      |(∑ i ∈ Finset.range (ℓ + 1), X i * f i * M i j - X j * φX) - infiniteField f a y j| ≤
+        B * ∑ i ∈ Finset.range (j + 1), |X i - y i| * P (j - i) +
+        B * ∑ i ∈ Finset.range (j + 1), |M i j - P (j - i)| + B * δ + B * |X j - y j| +
+        y j * |φX - φy| := by
+    intro j hj
+    have hjN : j ≤ N := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
+    have hsplit := Finset.sum_range_add_sum_Ico (fun i => X i * f i * M i j)
+      (by omega : j + 1 ≤ ℓ + 1)
+    have hIF : infiniteField f a y j =
+        ∑ i ∈ Finset.range (j + 1), y i * f i * P (j - i) - y j * φy := rfl
+    have hdecomp : (∑ i ∈ Finset.range (ℓ + 1), X i * f i * M i j - X j * φX) -
+        infiniteField f a y j =
+        ∑ i ∈ Finset.range (j + 1), (X i - y i) * f i * P (j - i) +
+          ∑ i ∈ Finset.range (j + 1), X i * f i * (M i j - P (j - i)) +
+          ∑ i ∈ Finset.Ico (j + 1) (ℓ + 1), X i * f i * M i j -
+          (X j - y j) * φX - y j * (φX - φy) := by
+      rw [hIF, ← hsplit]
+      simp only [sub_mul, mul_sub, Finset.sum_sub_distrib]
+      ring
+    rw [hdecomp]
+    have hA : |∑ i ∈ Finset.range (j + 1), (X i - y i) * f i * P (j - i)| ≤
+        B * ∑ i ∈ Finset.range (j + 1), |X i - y i| * P (j - i) := by
+      rw [Finset.mul_sum]
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+      rw [abs_mul, abs_mul, abs_of_nonneg (hP0 _)]
+      have := mul_le_mul_of_nonneg_left (hB i) (abs_nonneg (X i - y i))
+      nlinarith [hP0 (j - i), abs_nonneg (X i - y i)]
+    have hC : |∑ i ∈ Finset.range (j + 1), X i * f i * (M i j - P (j - i))| ≤
+        B * ∑ i ∈ Finset.range (j + 1), |M i j - P (j - i)| := by
+      rw [Finset.mul_sum]
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i hi => ?_)
+      have hXi : X i ≤ 1 := hXle i (Finset.mem_range.2 (by
+        have := Finset.mem_range.1 hi; omega))
+      rw [abs_mul, abs_mul, abs_of_nonneg (hX0 i)]
+      have h1 : X i * |f i| ≤ B := by
+        calc X i * |f i| ≤ 1 * B := mul_le_mul hXi (hB i) (abs_nonneg _) zero_le_one
+          _ = B := one_mul B
+      exact mul_le_mul_of_nonneg_right h1 (abs_nonneg _)
+    have hR : |∑ i ∈ Finset.Ico (j + 1) (ℓ + 1), X i * f i * M i j| ≤ B * δ := by
+      rw [abs_of_nonneg (Finset.sum_nonneg fun i _ =>
+        mul_nonneg (mul_nonneg (hX0 i) (hf0 i)) (hM0 i j))]
+      calc ∑ i ∈ Finset.Ico (j + 1) (ℓ + 1), X i * f i * M i j
+          ≤ ∑ i ∈ Finset.Ico (j + 1) (ℓ + 1), X i * (B * δ) :=
+            Finset.sum_le_sum fun i hi => by
+              have hi' := Finset.mem_Ico.1 hi
+              rw [mul_assoc]
+              exact mul_le_mul_of_nonneg_left (mul_le_mul (hfB i)
+                (hδ j hjN i (by omega) (by omega)) (hM0 i j) hB0) (hX0 i)
+        _ = (∑ i ∈ Finset.Ico (j + 1) (ℓ + 1), X i) * (B * δ) := by rw [Finset.sum_mul]
+        _ ≤ 1 * (B * δ) := by
+            refine mul_le_mul_of_nonneg_right ?_ (mul_nonneg hB0 hδ0)
+            rw [← hX1]
+            exact Finset.sum_le_sum_of_subset_of_nonneg
+              (fun i hi => Finset.mem_range.2 (Finset.mem_Ico.1 hi).2) fun i _ _ => hX0 i
+        _ = B * δ := one_mul _
+    have hD : |(X j - y j) * φX| ≤ B * |X j - y j| := by
+      rw [abs_mul, abs_of_nonneg hφX0, mul_comm]
+      exact mul_le_mul_of_nonneg_right hφXB (abs_nonneg _)
+    have hE : |y j * (φX - φy)| = y j * |φX - φy| := by
+      rw [abs_mul, abs_of_nonneg (hy0 j)]
+    calc |∑ i ∈ Finset.range (j + 1), (X i - y i) * f i * P (j - i) +
+          ∑ i ∈ Finset.range (j + 1), X i * f i * (M i j - P (j - i)) +
+          ∑ i ∈ Finset.Ico (j + 1) (ℓ + 1), X i * f i * M i j -
+          (X j - y j) * φX - y j * (φX - φy)|
+        ≤ |∑ i ∈ Finset.range (j + 1), (X i - y i) * f i * P (j - i)| +
+          |∑ i ∈ Finset.range (j + 1), X i * f i * (M i j - P (j - i))| +
+          |∑ i ∈ Finset.Ico (j + 1) (ℓ + 1), X i * f i * M i j| +
+          |(X j - y j) * φX| + |y j * (φX - φy)| := by
+          have h1 := abs_sub (∑ i ∈ Finset.range (j + 1), (X i - y i) * f i * P (j - i) +
+            ∑ i ∈ Finset.range (j + 1), X i * f i * (M i j - P (j - i)) +
+            ∑ i ∈ Finset.Ico (j + 1) (ℓ + 1), X i * f i * M i j - (X j - y j) * φX)
+            (y j * (φX - φy))
+          have h2 := abs_sub (∑ i ∈ Finset.range (j + 1), (X i - y i) * f i * P (j - i) +
+            ∑ i ∈ Finset.range (j + 1), X i * f i * (M i j - P (j - i)) +
+            ∑ i ∈ Finset.Ico (j + 1) (ℓ + 1), X i * f i * M i j) ((X j - y j) * φX)
+          have h3 := abs_add_three (∑ i ∈ Finset.range (j + 1), (X i - y i) * f i * P (j - i))
+            (∑ i ∈ Finset.range (j + 1), X i * f i * (M i j - P (j - i)))
+            (∑ i ∈ Finset.Ico (j + 1) (ℓ + 1), X i * f i * M i j)
+          linarith
+      _ ≤ _ := by rw [hE]; linarith
+  -- sum over `j ≤ N`
+  have hswap : ∑ j ∈ Finset.range (N + 1), ∑ i ∈ Finset.range (j + 1), |X i - y i| * P (j - i)
+      ≤ S := by
+    rw [Finset.sum_range_diag_flip (N + 1) (fun i m => |X i - y i| * P m), hS]
+    refine Finset.sum_le_sum fun i _ => ?_
+    rw [← Finset.mul_sum]
+    calc |X i - y i| * ∑ m ∈ Finset.range (N + 1 - i), P m ≤ |X i - y i| * 1 :=
+          mul_le_mul_of_nonneg_left (hPsum _) (abs_nonneg _)
+      _ = |X i - y i| := mul_one _
+  have hysum : ∑ j ∈ Finset.range (N + 1), y j ≤ 1 :=
+    sum_le_hasSum _ (fun i _ => hy0 i) hy1
+  calc ∑ j ∈ Finset.range (N + 1),
+        |(∑ i ∈ Finset.range (ℓ + 1), X i * f i * M i j - X j * φX) - infiniteField f a y j|
+      ≤ ∑ j ∈ Finset.range (N + 1),
+          (B * ∑ i ∈ Finset.range (j + 1), |X i - y i| * P (j - i) +
+            B * ∑ i ∈ Finset.range (j + 1), |M i j - P (j - i)| + B * δ + B * |X j - y j| +
+            y j * |φX - φy|) := Finset.sum_le_sum hj
+    _ = B * ∑ j ∈ Finset.range (N + 1), ∑ i ∈ Finset.range (j + 1), |X i - y i| * P (j - i) +
+          B * ∑ j ∈ Finset.range (N + 1), ∑ i ∈ Finset.range (j + 1), |M i j - P (j - i)| +
+          (N + 1) * (B * δ) + B * S + (∑ j ∈ Finset.range (N + 1), y j) * |φX - φy| := by
+        simp only [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul,
+          Finset.sum_const, Finset.card_range, nsmul_eq_mul, hS]
+        push_cast
+        ring
+    _ ≤ B * S + B * ∑ j ∈ Finset.range (N + 1), ∑ i ∈ Finset.range (j + 1), |M i j - P (j - i)| +
+          (N + 1) * (B * δ) + B * S + 1 * ((B + 1) * S + 2 * η) := by
+        have h1 := mul_le_mul_of_nonneg_left hswap hB0
+        have h2 : (∑ j ∈ Finset.range (N + 1), y j) * |φX - φy| ≤ 1 * ((B + 1) * S + 2 * η) :=
+          mul_le_mul hysum hφ (abs_nonneg _) zero_le_one
+        linarith
+    _ = _ := by simp only [hP]; ring
+
 end Domains.Biology.Dynamics.QuasispeciesLongGenome
