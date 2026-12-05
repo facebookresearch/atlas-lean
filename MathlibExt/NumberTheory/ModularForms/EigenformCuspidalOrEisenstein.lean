@@ -92,7 +92,7 @@ The cuspidal and Eisenstein parts of `f` both satisfy the eigen-equations with t
 (`CuspForm.hasNebentypus_heckeT_and_qCoeff`) and the decomposition direct; so each nonzero part is
 an eigenvector. If the Eisenstein part vanishes, `f` is its cuspidal part. Otherwise the Eisenstein
 part, a nonzero combination of sequences satisfying the eigen-equations with eigenvalues
-`ψ(p) + φ(p) p^{k-1}` (`EisensteinHecke.isHeckeRec_eisCoeff`), has the eigenvalues of one of them
+`ψ(p) + φ(p) p^{k-1}` (`EisensteinHecke.isHeckeRec_sigmaChar`), has the eigenvalues of one of them
 (`JointEigenvectors.exists_eq_of_sum`).
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
