@@ -10,7 +10,7 @@ An improving move of a job with positive weight (or positive processing times) s
 
 - [Load balancing on uniformly related and unrelated machines](load-balancing-on-uniformly-related-and-unrelated-machines.md)
 - [Finite improvement property](../../potential-games/well-founded-improving-move.md)
-- [Price of anarchy and price of stability](../../no-regret-dynamics/remaining-clauses-of-social-cost-price-of-anarchy-and-stabil.md)
+- [Price of stability](../../price-of-anarchy/is-price-of-stability.md)
 
 ## Proof depends on
 
