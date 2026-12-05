@@ -22,8 +22,9 @@ import Mathlib.Tactic.NormNum
 * **Decay.** For `x' = -x` on `ℝ` with `V(x) = x²` and `c = 1`, so `K = [-1, 1]`, the theorem
   applies with `t₀ = 0`: it gives a solution from `1/2` that stays in `[-1, 1]` with `V`
   nonincreasing, and a continuous semiflow on `[-1, 1]` with `V` nonincreasing along its orbits.
-* **The sign condition is needed.** For `x' = x`, where `DV(x)[x] = 2 x² ≥ 0`, the solution
-  `e^t / 2` from `1/2` leaves `[-1, 1]`: `(e / 2)² > 1`.
+* **The sign condition is needed.** For `x' = x` the orbital derivative `DV(x)[x] = 2 x²` is
+  positive at `x = 1`, so the sign hypothesis fails, and the solution `e^t / 2` from `1/2` leaves
+  `[-1, 1]`: `(e / 2)² > 1`.
 -/
 
 open Set Filter
@@ -82,12 +83,18 @@ example : ∃ ϕ : Flow ℝ≥0 ↥{x ∈ (univ : Set ℝ) | x ^ 2 ≤ 1},
     (LipschitzWith.neg (LipschitzWith.id)).lipschitzOnWith rfl
   exact ⟨ϕ, hanti⟩
 
-/-- For `x' = x` the orbital derivative `DV(x)[x] = 2 x²` is not `≤ 0`, and the solution `e^t / 2`
-from `1/2` leaves the sublevel set `[-1, 1]` by time `1`. -/
-example : HasDerivAt (fun t => Real.exp t / 2) (Real.exp 1 / 2) 1 ∧
+/-- For `x' = x` the sign hypothesis fails: the orbital derivative `DV(x)[x] = 2 x²` is `2 > 0`
+at `x = 1`. The solution `e^t / 2` of `x' = x` from `1/2` leaves the sublevel set `[-1, 1]` by
+time `1`. -/
+example : ¬ (∀ t ∈ Ici (0 : ℝ), ∀ x ∈ (univ : Set ℝ),
+      (fderiv ℝ (fun x : ℝ => x ^ 2) x) ((fun p : ℝ × ℝ => p.2) (t, x)) ≤ 0) ∧
+    (∀ t, HasDerivAt (fun t => Real.exp t / 2) (Real.exp t / 2) t) ∧
     Real.exp 0 / 2 = 1 / 2 ∧ 1 < (Real.exp 1 / 2) ^ 2 := by
-  refine ⟨(Real.hasDerivAt_exp 1).div_const 2, by norm_num, ?_⟩
-  have h := Real.add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)
-  nlinarith
+  refine ⟨fun h => ?_, fun t => (Real.hasDerivAt_exp t).div_const 2, by norm_num, ?_⟩
+  · have h1 := h 0 le_rfl 1 (mem_univ _)
+    rw [(hasDerivAt_pow 2 (1 : ℝ)).hasFDerivAt.fderiv] at h1
+    norm_num at h1
+  · have h := Real.add_one_lt_exp (one_ne_zero : (1 : ℝ) ≠ 0)
+    nlinarith
 
 end MathlibExtTest.Analysis.ODE.CompactSublevelLaSalle

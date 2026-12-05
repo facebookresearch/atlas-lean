@@ -61,15 +61,16 @@ which with `‖ϕ s x - ϕ t x‖ ≤ B |s - t|`, where `B` bounds `‖g‖` on 
 joint continuity. The LaSalle conclusions are `Flow.lasalle` on the compact space `↥K`.
 
 The theorem was stated in the former wanted module
-`MathlibExt.Analysis.ODE.CompactSublevelLaSalleWanted`; it keeps its short name, statement and
-docstring here. The helper `exists_forward_solution` (part 1) is private.
+`MathlibExt.Analysis.ODE.CompactSublevelLaSalleWanted`; it keeps its short name and statement
+here. The helper `exists_forward_solution` (part 1) is private.
 
 ## References
 
 * E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*, 2nd ed.,
-  Texts in Applied Mathematics 6, Springer, 1998, Appendix C.3, Proposition C.3.6 (p. 481), and
-  Section 5.7, Lemma 5.7.8 (p. 226). The nonautonomous invariance argument, the Banach-space form
-  and the construction of the semiflow are derived here.
+  Texts in Applied Mathematics 6, Springer, New York, 1998: Proposition C.3.6 (p. 481), for
+  maximal solutions in `ℝⁿ` that stay in a compact set, and Lemma 5.7.8 (p. 226), a weak form of
+  LaSalle's invariance principle. The non-autonomous invariance argument, the Banach-space form,
+  the semiflow and the ω-limit conclusions are derived here.
 -/
 
 open Filter Set
@@ -146,11 +147,9 @@ private theorem exists_forward_solution [CompleteSpace E] {D : Set E} (hD : IsOp
   exact ⟨x, hx0, fun t ht => hsol t (hIci ht), hanti.mono fun t ht => hJ t ht,
     fun t ht => hmemK t (hJ t ht)⟩
 
-/-- **Forward invariance of compact sublevel sets and LaSalle's principle** (E. D. Sontag,
-*Mathematical Control Theory*, 2nd ed., Springer, 1998, Appendix C.3, Proposition C.3.6
-(p. 481) and Section 5.7, Lemma 5.7.8 (p. 226)). Let `E` be a real Banach space, `D ⊆ E`
-open, and `f : ℝ × E → E` continuous on `ℝ × D` and locally Lipschitz in the state,
-uniformly in time.
+/-- **Forward invariance of compact sublevel sets and LaSalle's principle.** Let `E` be a real
+Banach space, `D ⊆ E` open, and `f : ℝ × E → E` continuous on `ℝ × D` and locally Lipschitz in
+the state, uniformly in time.
 Let `V : D → ℝ` be `C¹` (encoded as `V : E → ℝ` with `ContDiffOn ℝ 1 V D`), `c ∈ ℝ`, and
 suppose the sublevel set `K = {x ∈ D : V x ≤ c}` is compact. Fix `t₀ ∈ ℝ` with
 `DV(x)[f(t, x)] ≤ 0` for all `t ≥ t₀` and `x ∈ D`. Then (1) for every `x₀ ∈ K` the maximal
@@ -160,7 +159,21 @@ is autonomous and Lipschitz on `K`, then for `t₀ = 0` the time-`t` maps form a
 semiflow `ϕ` on `K` with `V` nonincreasing along orbits, and for every `x₀ ∈ K` the ω-limit
 set of `x₀` is nonempty and contained in `M` (the largest forward-invariant subset of
 `Z`, the set of `y ∈ K` with `V` constant along the orbit of `y`), with the orbit eventually
-entering every open neighbourhood of `M` in `K`. -/
+entering every open neighbourhood of `M` in `K`.
+
+The source's version: Sontag works in finite dimension. His Proposition C.3.6 states, for a
+vector field on an open subset of `ℝⁿ`, that a maximal solution that stays in a compact subset of
+the state space is defined for all later times. His Lemma 5.7.8 states that, for a system without
+controls and a `C¹` function `V` meeting the first two conditions of his definition of a Lyapunov
+function, `∇V · f ≤ 0` together with the condition that only the equilibrium keeps
+`∇V · f ≡ 0` along a trajectory on `[0, ∞)` makes `V` a Lyapunov function; he calls this a weak
+version of LaSalle's invariance principle.
+
+Source: E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*,
+2nd ed., Texts in Applied Mathematics 6, Springer, New York, 1998, numbering of the author's
+online copy of this edition (the version read): Proposition C.3.6 (p. 481) and Lemma 5.7.8
+(p. 226). The non-autonomous invariance argument, the Banach-space form, the semiflow and the
+ω-limit conclusions are derived here. -/
 theorem compact_sublevel_forward_invariance_lasalle
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     {D : Set E} (hD : IsOpen D)
