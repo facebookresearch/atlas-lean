@@ -1,6 +1,6 @@
 # Covariances for a block prediction target
 
-Predicting a block average changes both the observation-to-target covariances and the target variance. Leaving the observations fixed leaves their covariance matrix unchanged.
+Predicting a block average can change both the observation-to-target covariances and the target variance. Leaving the observations fixed leaves their covariance matrix unchanged.
 
 Let $X_1,\ldots,X_n$ be real square-integrable observations and $Z(t_1),\ldots,Z(t_m)$ square-integrable values of the same property on a probability space. Fix $b_k\geq0$, $\sum_k b_k=1$, and set $T_B=\sum_k b_k Z(t_k)$. The covariance inputs for prediction of this finite block average are
 
