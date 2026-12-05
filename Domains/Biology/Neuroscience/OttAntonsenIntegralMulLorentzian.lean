@@ -466,7 +466,7 @@ private theorem rect_eq (ω₀ : ℝ) (Δ : ℝ≥0) (hΔ : 0 < Δ) (β : ℂ �
     rw [hzre, hzim, hwre, hwim, min_eq_left h1, max_eq_right h1, min_eq_right h2,
       max_eq_left h2] at hx
     rw [Set.mem_sdiff, Complex.mem_reProdIm, Set.mem_singleton_iff] at hx
-    obtain ⟨⟨hre, him⟩, hne⟩ := hx
+    obtain ⟨⟨-, him⟩, hne⟩ := hx
     rw [Set.mem_Ioo] at him
     exact lorentzDiff_differentiableAt ω₀ Δ hΔ β hβd x him.2 hne
   have key := Complex.integral_boundary_rect_eq_zero_of_differentiable_on_off_countable
