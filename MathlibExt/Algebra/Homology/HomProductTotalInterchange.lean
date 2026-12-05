@@ -54,7 +54,8 @@ lemma physicalRowArrow_comp (r s t : ℤ) :
 
 private lemma homMap_id_zero (M N : CochainComplex C ℤ) :
     CochainComplex.HomComplex.map (𝟙 L) (0 : M ⟶ N) = 0 := by
-  ext n
+  apply HomologicalComplex.Hom.ext
+  intro n
   apply AddCommGrpCat.hom_ext
   apply AddMonoidHom.ext
   intro z
@@ -91,12 +92,14 @@ def rowHomDual : HomologicalComplex₂ AddCommGrpCat.{v}ᵒᵖ
         exact (CochainComplex.HomComplex.map (𝟙 L) (physicalRowArrow K r s)).comm β' β }
   shape := by
     intro β β' h
-    ext r
+    apply HomologicalComplex.Hom.ext
+    intro r
     apply Quiver.Hom.unop_inj
     exact (CochainComplex.HomComplex L (physicalRow K r)).shape β' β h
   d_comp_d' := by
     intro β β' β'' _ _
-    ext r
+    apply HomologicalComplex.Hom.ext
+    intro r
     apply Quiver.Hom.unop_inj
     exact (CochainComplex.HomComplex L (physicalRow K r)).d_comp_d β'' β' β
 
@@ -143,9 +146,10 @@ lemma rowHomTotalLift_π (n : ℤ) (s : Fan (fun r : ℤ =>
       (HomologicalComplex.XIsoOfEq (CochainComplex.HomComplex L (physicalRow K r))
         (show n - r = β by change β + r = n at hβ; omega)).hom).op)
     (n - r) r (by change n - r + r = n; omega)
-  simpa only [rowHomTotalLift, rowHomTotalπ, physicalProductTotalπ, unop_comp,
-    Quiver.Hom.unop_op, HomologicalComplex.XIsoOfEq, eqToIso_refl,
-    Iso.refl_hom, Category.comp_id] using congrArg Quiver.Hom.unop h
+  have hu := congrArg Quiver.Hom.unop h
+  simp only [unop_comp, Quiver.Hom.unop_op, HomologicalComplex.XIsoOfEq,
+    eqToIso_refl, Iso.refl_hom, Category.comp_id] at hu
+  exact hu
 
 /-- This is an earned limit fan, not a supplied product comparison. -/
 def rowHomTotalFanIsLimit (n : ℤ) : IsLimit (rowHomTotalFan K L n) where
@@ -160,9 +164,7 @@ def rowHomTotalFanIsLimit (n : ℤ) : IsLimit (rowHomTotalFan K L n) where
     have heq : β = n - r := by change β + r = n at hβ; omega
     subst β
     apply Quiver.Hom.unop_inj
-    simpa only [rowHomTotalFan, rowHomTotalπ, physicalProductTotalπ,
-      unop_comp, Quiver.Hom.unop_op] using
-      (h ⟨r⟩).trans (rowHomTotalLift_π K L n s r).symm
+    exact (h ⟨r⟩).trans (rowHomTotalLift_π K L n s r).symm
 
 def rowFamilyEval (n r : ℤ) : AddCommGrpCat.of (rowCochainFamily K L n) ⟶
     AddCommGrpCat.of (Cochain L (physicalRow K r) (n - r)) :=
@@ -218,6 +220,17 @@ lemma homProductTotalIsoX_π (n r : ℤ)
   rw [homProductTotalIsoX, Iso.trans_hom, Iso.symm_hom, Category.assoc, rowHomFubiniIso_inv_π]
   rfl
 
+private lemma hom_unit_smul_apply {A B : AddCommGrpCat.{v}}
+    (u : ℤˣ) (f : A ⟶ B) (x : A) : (u • f).hom x = u • f.hom x := rfl
+
+private lemma rowHomTotalπ_v_of_add_eq (n r β : ℤ) (hβ : β + r = n)
+    (z : (rowHomProductTotal K L).X n) (i q : ℤ) (hiq : i + β = q) :
+    (((physicalProductTotalπ (rowHomDual K L) β r n hβ).hom z).v i q hiq) =
+      ((rowHomTotalπ K L n r).hom z).v i q (by omega) := by
+  have heq : β = n - r := by omega
+  subst β
+  rfl
+
 /-- The native target differential has the exact unsigned previous-row component. -/
 lemma rowHomProductTotal_d_coordinate (n : ℤ)
     (z : (rowHomProductTotal K L).X n) (r : ℤ) :
@@ -228,15 +241,30 @@ lemma rowHomProductTotal_d_coordinate (n : ℤ)
             (Cochain.ofHom (physicalRowStep K r)) (by omega)) := by
   have h := physicalProductTotal_d_π (rowHomDual K L) n (n + 1) rfl
     ((n + 1) - r) r (by omega)
-  have hβ : ((n + 1) - r) - 1 = n - r := by omega
-  have hprev : n - (r - 1) = (n + 1) - r := by omega
+  have hm : n - r + 1 = (n + 1) - r := by omega
   apply Cochain.ext
   intro i q hiq
   have hx := congrArg (fun f => (f.hom z).v i q hiq) h
-  simpa only [rowHomTotalπ, rowHomProductTotal, rowHomDual_physicalRow,
-    rowHomDual_step_f, hβ, hprev, Cochain.add_v, Cochain.units_smul_v,
-    Cochain.comp_zero_cochain_v, Cochain.ofHom_v, CochainComplex.HomComplex.map_f,
-    mapLinear_v, HomologicalComplex.id_f, Category.id_comp] using hx
+  simp only [rowHomDual_physicalRow, rowHomDual_step_f,
+    AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply, AddCommGrpCat.hom_add,
+    AddMonoidHom.add_apply, hom_unit_smul_apply, AddCommGrpCat.hom_ofHom,
+    CochainComplex.HomComplex_d_hom_apply, CochainComplex.HomComplex.map_f,
+    Cochain.add_v, Cochain.units_smul_v, mapLinear_v,
+    HomologicalComplex.id_f, Category.id_comp] at hx
+  rw [δ_v (((n + 1) - r) - 1) ((n + 1) - r) (by omega)
+    ((physicalProductTotalπ (rowHomDual K L) (((n + 1) - r) - 1) r n (by omega)).hom z)
+    i q hiq (q - 1) (i + 1) rfl rfl] at hx
+  simp only [rowHomTotalπ_v_of_add_eq] at hx
+  simp only [Cochain.add_v, Cochain.units_smul_v]
+  rw [δ_v (n - r) ((n + 1) - r) (by omega)
+    ((rowHomTotalπ K L n r).hom z) i q hiq (q - 1) (i + 1) rfl rfl]
+  have hc := Cochain.comp_v ((rowHomTotalπ K L n (r - 1)).hom z)
+    (Cochain.ofHom (physicalRowStep K r))
+    (show (n - (r - 1)) + 0 = (n + 1) - r by omega)
+    i q q (by omega) (add_zero q)
+  simp only [Cochain.ofHom_v] at hc
+  rw [hc, hm]
+  exact hx
 
 /-- The signed maps commute with native differentials, using the exact coordinate theorem. -/
 lemma homProductTotalIsoX_comm (n m : ℤ) (hnm : (ComplexShape.up ℤ).Rel n m) :
@@ -250,7 +278,6 @@ lemma homProductTotalIsoX_comm (n m : ℤ) (hnm : (ComplexShape.up ℤ).Rel n m)
   apply AddCommGrpCat.hom_ext
   apply AddMonoidHom.ext
   intro z
-  rw [Category.assoc]
   change (rowHomTotalπ K L (n + 1) r).hom
       ((rowHomProductTotal K L).d n (n + 1) ((homProductTotalIsoX K L n).hom z)) = _
   rw [rowHomProductTotal_d_coordinate]
@@ -268,7 +295,7 @@ lemma homProductTotalIsoX_comm (n m : ℤ) (hnm : (ComplexShape.up ℤ).Rel n m)
 Its inverse chain law and inverse identities are supplied by isoOfComponents. -/
 def homProductTotalIso :
     CochainComplex.HomComplex L (physicalProductTotal K) ≅ rowHomProductTotal K L :=
-  HomologicalComplex.isoOfComponents (homProductTotalIsoX K L) (homProductTotalIsoX_comm K L)
+  HomologicalComplex.Hom.isoOfComponents (homProductTotalIsoX K L) (homProductTotalIsoX_comm K L)
 
 @[simp]
 lemma homProductTotalIso_hom_f (n : ℤ) :
@@ -301,9 +328,9 @@ lemma physicalRowMap_f (ψ : K₂ ⟶ K₁) (r q : ℤ) :
 lemma physicalRowArrow_naturality (ψ : K₂ ⟶ K₁) (r s : ℤ) :
     physicalRowArrow K₁ r s ≫ physicalRowMap ψ r =
       physicalRowMap ψ s ≫ physicalRowArrow K₂ r s := by
-  ext q
-  simpa only [HomologicalComplex.comp_f, physicalRowArrow_f, physicalRowMap_f, unop_comp] using
-    congrArg Quiver.Hom.unop ((ψ.f q).comm r s)
+  apply HomologicalComplex.Hom.ext
+  intro q
+  exact congrArg Quiver.Hom.unop ((ψ.f q).comm r s)
 
 /-- The simultaneous source/target Hom map acts on the actual row-Hom bicomplex. -/
 def rowHomDualMap (α : L₂ ⟶ L₁) (ψ : K₂ ⟶ K₁) :
@@ -319,10 +346,11 @@ def rowHomDualMap (α : L₂ ⟶ L₁) (ψ : K₂ ⟶ K₁) :
             CochainComplex.HomComplex.map (𝟙 L₂) (physicalRowArrow K₂ r s) := by
           rw [CochainComplex.HomComplex.map_comp, CochainComplex.HomComplex.map_comp,
             Category.comp_id, Category.id_comp, physicalRowArrow_naturality]
-        simpa only [HomologicalComplex.comp_f] using congrArg (fun f => f.f β) h }
+        exact congrArg (fun f => f.f β) h }
   comm' := by
     intro β β' _
-    ext r
+    apply HomologicalComplex.Hom.ext
+    intro r
     apply Quiver.Hom.unop_inj
     exact (CochainComplex.HomComplex.map α (physicalRowMap ψ r)).comm β' β |>.symm
 
@@ -336,10 +364,9 @@ lemma rowHomProductMap_π (α : L₂ ⟶ L₁) (ψ : K₂ ⟶ K₁) (n r : ℤ) 
     (rowHomProductMap α ψ).f n ≫ rowHomTotalπ K₂ L₂ n r =
       rowHomTotalπ K₁ L₁ n r ≫
         (CochainComplex.HomComplex.map α (physicalRowMap ψ r)).f (n - r) := by
-  have h := HomologicalComplex₂.total.ιTotal_map (rowHomDualMap α ψ)
-    (ComplexShape.down ℤ) (n - r) r n (by change n - r + r = n; omega)
-  simpa only [rowHomProductMap, rowHomTotalπ, physicalProductTotalπ,
-    unop_comp, Quiver.Hom.unop_op] using congrArg Quiver.Hom.unop h
+  have h := HomologicalComplex₂.ιTotal_map (rowHomDual K₂ L₂) (rowHomDual K₁ L₁)
+    (rowHomDualMap α ψ) (ComplexShape.down ℤ) (n - r) r n (by change n - r + r = n; omega)
+  exact congrArg Quiver.Hom.unop h
 
 /-- The map of the original physical product totals. -/
 def physicalProductTotalMap (ψ : K₂ ⟶ K₁) :
@@ -350,10 +377,9 @@ def physicalProductTotalMap (ψ : K₂ ⟶ K₁) :
 lemma physicalProductTotalMap_π (ψ : K₂ ⟶ K₁) (q r t : ℤ) (hqr : q + r = t) :
     (physicalProductTotalMap ψ).f t ≫ physicalProductTotalπ K₂ q r t hqr =
       physicalProductTotalπ K₁ q r t hqr ≫ (physicalRowMap ψ r).f q := by
-  have h := HomologicalComplex₂.total.ιTotal_map ψ (ComplexShape.down ℤ) q r t
+  have h := HomologicalComplex₂.ιTotal_map K₂ K₁ ψ (ComplexShape.down ℤ) q r t
     (by change q + r = t; exact hqr)
-  simpa only [physicalProductTotalMap, physicalProductTotalπ, physicalRowMap_f,
-    unop_comp, Quiver.Hom.unop_op] using congrArg Quiver.Hom.unop h
+  exact congrArg Quiver.Hom.unop h
 
 /-- The complex isomorphism is natural contravariantly in L and covariantly in I.
 Every component equality comes from the actual total projection square. -/
@@ -361,14 +387,15 @@ theorem homProductTotalIso_naturality (α : L₂ ⟶ L₁) (ψ : K₂ ⟶ K₁) 
     CochainComplex.HomComplex.map α (physicalProductTotalMap ψ) ≫
         (homProductTotalIso K₂ L₂).hom =
       (homProductTotalIso K₁ L₁).hom ≫ rowHomProductMap α ψ := by
-  ext n
+  apply HomologicalComplex.Hom.ext
+  intro n
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+    homProductTotalIso_hom_f, homProductTotalIso_hom_f]
   apply (rowHomTotalFanIsLimit K₂ L₂ n).hom_ext
   rintro ⟨r⟩
   apply AddCommGrpCat.hom_ext
   apply AddMonoidHom.ext
   intro z
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
-    homProductTotalIso_hom_f, homProductTotalIso_hom_f]
   rw [Category.assoc, Category.assoc, rowHomProductMap_π]
   change (((homProductTotalIsoX K₂ L₂ n).hom ≫ rowHomTotalπ K₂ L₂ n r).hom
       (mapLinear α (physicalProductTotalMap ψ) n z)) =
