@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2399ffbb663319a68872a7fa300280473d36c339e199669e0ed4ca36f3d176b4", "rationale": "Moved `IsConeLatticePoint`, `IsHilbertBasisElement`, `hilbertBasis`, `homogenizedWeightedVertices`, `exceptionalHilbertColumn` from WantedExt/Combinatorics/WeightedProjectiveSimplexIDPWanted.lean when `almostIDP_hilbertBasis` was proved, preserving their names, definitions and statements."}
+  ]
+}
