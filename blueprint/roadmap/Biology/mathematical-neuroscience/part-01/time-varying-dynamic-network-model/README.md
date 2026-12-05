@@ -4,3 +4,7 @@ A linear dynamical model of regional brain activity, $X'(t) = A(t) X(t)$, in whi
 
 - [Piecewise-constant spectral dynamics of the time-varying dynamic network](piecewise-constant-spectral-dynamics-of-the-time-varying-dynamic-network.md)
 - [Kernel estimation of spatial modes and MBIC detection of brain-state switches](kernel-estimation-of-spatial-modes-and-mbic-detection-of-brain-state-switches.md)
+- [Seg Matrix](seg-matrix.md)
+- [Mode Coords](mode-coords.md)
+- [Growth Rate](growth-rate.md)
+- [Osc Freq](osc-freq.md)
