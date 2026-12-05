@@ -1052,8 +1052,8 @@ set_option quotPrecheck false in
 local notation "statEnc" n:max f:max => fun i : Fin (n - 1) =>
   compare (f ⟨i.val, by have := i.isLt; omega⟩) (f ⟨i.val + 1, by have := i.isLt; omega⟩)
 
--- An order embedding preserves the prefix comparisons; the new letter compares the last two cars.
-private lemma statEnc_snoc {n : ℕ} (f : Fin (n + 1) → Fin (n + 1))
+/-- Appending one preference preserves the old comparisons and adds the last comparison. -/
+public theorem statEnc_snoc {n : ℕ} (f : Fin (n + 1) → Fin (n + 1))
     (e : Fin (n + 1) ↪o Fin (n + 2)) (a : Fin (n + 2)) :
     statEnc (n + 2) (Fin.snoc (α := fun _ => Fin (n + 2)) (e ∘ f) a) =
       Fin.snoc (n := n) (α := fun _ => Ordering) (statEnc (n + 1) f)
@@ -1073,8 +1073,8 @@ private lemma statEnc_snoc {n : ℕ} (f : Fin (n + 1) → Fin (n + 1))
     | eq => exact compare_eq_iff_eq.2 (e.eq_iff_eq.2 (compare_eq_iff_eq.1 h))
     | gt => exact compare_gt_iff_gt.2 (e.lt_iff_lt.2 (compare_gt_iff_gt.1 h))
 
--- Below the new largest spot the old cars already suffice, regardless of the new preference.
-private lemma parking_snoc_castSucc {n : ℕ} {f : Fin n → Fin n} (hf : IsParkingFunction n f)
+/-- A parking function remains one after including its spots and appending any preference. -/
+public theorem parking_snoc_castSucc {n : ℕ} {f : Fin n → Fin n} (hf : IsParkingFunction n f)
     (a : Fin (n + 1)) : IsParkingFunction (n + 1) (Fin.snoc (Fin.castSucc ∘ f) a) := by
   apply (isParkingFunction_iff_card_filter_le _ _).2
   intro k
@@ -1086,8 +1086,8 @@ private lemma parking_snoc_castSucc {n : ℕ} {f : Fin n → Fin n} (hf : IsPark
     simpa [Fin.snoc_castSucc] using hi
 
 open parkingFunction_descentSet_card_eq_ascentSet valleyless_tieless_prepend_one_bijOn in
--- Reverse the cars to reuse the criterion for prepending zero to shifted preferences.
-private lemma parking_snoc_succ_zero {n : ℕ} {f : Fin n → Fin n} (hf : IsParkingFunction n f) :
+/-- A parking function remains one after shifting all its spots and appending zero. -/
+public theorem parking_snoc_succ_zero {n : ℕ} {f : Fin n → Fin n} (hf : IsParkingFunction n f) :
     IsParkingFunction (n + 1) (Fin.snoc (Fin.succ ∘ f) 0) := by
   apply (parking_comp_perm Fin.revPerm _).2
   change IsParkingFunction _ (Fin.snoc (Fin.succ ∘ f) 0 ∘ Fin.rev)

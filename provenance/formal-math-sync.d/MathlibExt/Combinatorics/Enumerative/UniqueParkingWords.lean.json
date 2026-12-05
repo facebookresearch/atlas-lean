@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/UniqueParkingWords.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8edd75c2ccc4c2fa9ff6df147e9cb3ef6999644472be9dddadece7b5d87f1a3f", "rationale": "Characterize the comparison words that determine exactly one parking function."}
+  ]
+}
