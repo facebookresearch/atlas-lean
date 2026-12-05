@@ -45,3 +45,15 @@ example (h : oddProductFreeAlmostFull) : False :=
   fiveProductFreeAlmostFull_refuted h.five
 
 example : ¬ oddProductFreeAlmostFull := oddProductFreeAlmostFull_refuted
+
+-- This seven-element subset of [1,10] has square product, already at a size
+-- not covered by the earlier five-factor example.
+example : let S : Finset ℕ := {1, 2, 3, 5, 6, 8, 10}
+    S.card = 7 ∧ S ⊆ Finset.Icc 1 10 ∧ ∏ n ∈ S, n = 120 ^ 2 := by decide +kernel
+
+-- In particular the theorem supplies one positive deficit that works at *every*
+-- interval length beyond the threshold, not merely at arbitrarily large lengths.
+example : ∃ c : ℝ, 0 < c ∧ ∃ M : ℕ, ∀ N ≥ M,
+    (maxSquareProductFree 7 N : ℝ) ≤ (1 - c) * N := by
+  obtain ⟨c, hc, h⟩ := oddProductFreeBoundedAwayFromFull_holds 3 (by decide)
+  exact ⟨c, hc, Filter.eventually_atTop.mp h⟩

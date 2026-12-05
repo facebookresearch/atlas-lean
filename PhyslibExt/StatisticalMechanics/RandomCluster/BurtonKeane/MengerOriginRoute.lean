@@ -105,12 +105,8 @@ lemma bc20_boxWalk_support_mem_box (d m : ℕ) (ω : ConfigSpace (Sym2 (Site d))
 
 lemma bc20_edge_removeSite (ω : ConfigSpace (Sym2 (Site d))) {x y : Site d}
     (hadj : (openSubgraph d ω).Adj x y) (hx : x ≠ 0) (hy : y ≠ 0) :
-    (openSubgraph d (removeSite 0 ω)).Adj x y := by
-  obtain ⟨hadj', hval⟩ := hadj
-  refine ⟨hadj', ?_⟩
-  have h0 : (0 : Site d) ∉ s(x, y) := by
-    rw [Sym2.mem_iff]; push Not; exact ⟨fun h => hx h.symm, fun h => hy h.symm⟩
-  rw [removeSite_apply_of_notMem h0]; exact hval
+    (openSubgraph d (removeSite 0 ω)).Adj x y :=
+  bc4_adj_survives_origin_cut ω hx hy hadj
 
 /-- A walk avoiding the origin, viewed as a walk after the origin is removed. -/
 noncomputable def bc20_walk_removeSite (ω : ConfigSpace (Sym2 (Site d))) {a x : Site d}
@@ -183,10 +179,8 @@ lemma bc20_shellReach_at (d m R : ℕ) (ω : ConfigSpace (Sym2 (Site d)))
       (bc20_shellV d m R) (bc20_boundaryV d m) C → 2 ≤ C.ncard) :
     ∃ (u z : Site d), u ∈ vertexBoundary d R ∧ z ∈ vertexBoundary d m ∧
       Connected d (removeSite 0 ω) u z := by
-  obtain ⟨u, v, p, hu, hv, hp0⟩ := bc20_origin_avoiding_boxPath_of_min2 d m ω hmin
-  exact ⟨(u : Site d), (v : Site d), hu, hv,
-    bc4_avoiding_walk_survives_origin_cut ω (bc20_mapWalk d m ω p)
-      (bc20_origin_avoid_of_boxAvoid d m ω p hp0)⟩
+  obtain ⟨u, v, hu, hv, hc⟩ := bc20_connected_removeSite_of_min2 d m ω hmin
+  exact ⟨(u : Site d), (v : Site d), hu, hv, hc⟩
 
 lemma bc20_exists_shellVertex_infinite (d R : ℕ) (ω : ConfigSpace (Sym2 (Site d)))
     (hmin : ∀ m : ℕ, ∀ C, bc16_IsSeparator (bc20_boxGraph d m ω)
