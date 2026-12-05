@@ -15,7 +15,85 @@ public import Cslib.Foundations.Data.PFunctor.Basic
 /-!
 # Packages and composition in state-separating proofs
 
-Draft.
+Brzuska, Delignat-Lavaud, Fournet, Kohbrok and Kohlweiss decompose a security game into
+*packages*: stateful probabilistic programs that export oracles, call the oracles of other
+packages and keep their state to themselves. Packages compose sequentially, in parallel and into
+many independent sessions, and the composition laws, which hold up to a renaming of the states,
+turn a reduction into a rewriting of the game.
+
+## The model
+
+* An *interface* is a polynomial functor `E : PFunctor`: a query `a : E.A` is the name of an
+  oracle together with its argument, and `E.B a` is the type of its answers. CSLib's sum
+  `E₁ + E₂` offers the oracles of `E₁` and those of `E₂`, its zero `0` offers none, and
+  `Sessions m E` offers `m` copies of the oracles of `E`, indexed by `Fin m`.
+* A package `P : Package Smp E I` exports `E` and imports `I`. It has a type of states, an
+  initial distribution of the state and, for every query `a` of `E` and state `s`, a program
+  `P.code a s` in CSLib's free monad over `WithSample Smp I` (`CSLibExt.Crypto.Framework.Monadic`):
+  the program draws from the sampling family `Smp`, calls the oracles of `I`, and returns the
+  answer to `a` and the next state. All the packages of one composition share `Smp`.
+* `Package.inlineCalls` answers the calls of such a program with the code of a package that
+  exports `I`, threading that package's state: Brzuska et al.'s inlining of function calls.
+
+## Main definitions
+
+* `Package`: a package; `Game`: a game, a package with no imports; `Adversary`: an adversary,
+  a package that calls the oracles of a game and exports one oracle, `run`, returning a bit.
+* `Package.comp`, written `P ◦ Q`: sequential composition, the calls of `P` answered by `Q`.
+* `Package.par`, written `P ∥ Q`: parallel composition, the oracles of `P` and of `Q` side by side
+  on separate states, with shared imports.
+* `Package.sessions m P`: `m` independent sessions of `P` with shared imports, and
+  `Package.sessionsIndexed m P`: the same sessions, each calling its own copy of the imports.
+* `Package.identity E`: the identity package of the interface `E`.
+* `Package.CodeEquiv`, written `P ≡ᶜ Q`: code equivalence, the same code up to a bijection of the
+  states.
+* `Package.outcome`: the distribution of the bit that a game with the single oracle `run`
+  returns; `advantage A G₀ G₁`: the distinguishing advantage of the adversary `A` between the
+  games `G₀` and `G₁`.
+* `Adversary.ofOracleComp`: an adaptive oracle algorithm as an adversary.
+
+## Main results
+
+* `Package.comp_assoc`: associativity of sequential composition (Lemma 6).
+* `Package.par_comm`, `Package.par_assoc`: commutativity and associativity of parallel
+  composition, up to the renaming of the exported oracles (Lemma 8).
+* `Package.interchange`: sequential composition distributes over parallel composition
+  (Lemma 9).
+* `Package.identity_comp`, `Package.comp_identity`: the identity rules (Lemma 11).
+* `Package.sessionsIndexed_comp`, `Package.identity_sessions`, `Package.sessionsIndexed_par` and
+  `Package.sessions_one`: the multi-instance interchange laws (Lemma 27).
+* `Package.CodeEquiv.outcome_eq`: code-equivalent games are perfectly indistinguishable.
+
+## Implementation notes
+
+* Brzuska et al. name oracles by strings, so that their laws hold up to the bijection of the
+  states. Typed interfaces add a renaming of the oracles where two sides of a law export
+  different interfaces: commutativity and associativity of parallel composition, and the
+  parallel law for sessions, compose one side with an identity package that renames the
+  oracles (`Package.idSwap`, `Package.idAssoc`, `Package.idSplit`, `Package.idForget`).
+* `Package.CodeEquiv` is an equivalence relation (`CodeEquiv.refl`, `CodeEquiv.symm`,
+  `CodeEquiv.trans`) and a congruence for sequential and parallel composition and for sessions
+  (`CodeEquiv.comp`, `CodeEquiv.par`, `CodeEquiv.sessions`, `CodeEquiv.sessionsIndexed`), so the
+  laws can be chained; code-equivalent adversaries and games have the same advantages
+  (`CodeEquiv.advantage_eq`). With `Package.comp_assoc`, this gives Brzuska et al.'s reduction
+  lemma (their Lemma 15), $\Pr[1 \leftarrow A \circ (M \circ G)] = \Pr[1 \leftarrow (A \circ M)
+  \circ G]$.
+* The oracle of a game, `Package.oracle`, is a stateful randomized oracle, as
+  `runProbabilisticOracle` runs it. Running a program against the game `P ◦ G` is running the
+  code of `P` against the oracle of `G` (`Package.oracle_comp`), and the outcome of `A ◦ G` is
+  the run of the code of `A` against `G` (`Package.outcome_comp`). An adversary given by a
+  program (`Adversary.ofProgram`) or by an adaptive oracle algorithm (`Adversary.ofOracleComp`)
+  has as outcome the run of that program (`Package.outcome_ofProgram`,
+  `Package.outcome_ofOracleComp`).
+* The laws for `Package.sessions`, whose sessions share the imports, are
+  `Package.sessions_comp`, `Package.sessions_par` and `Package.sessions_codeEquiv_sessionsIndexed`.
+
+## References
+
+* C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, *State Separation for
+  Code-Based Game-Playing Proofs*, Advances in Cryptology – ASIACRYPT 2018, Lecture Notes in
+  Computer Science, Springer, 2018, pp. 222–249; definitions and lemmas are numbered as in the
+  full version, Cryptology ePrint Archive, Paper 2018/306.
 -/
 
 @[expose] public section
@@ -28,9 +106,32 @@ universe u
 
 variable {Smp : SampleFam.{u}}
 
-/-! ### Packages -/
+/-! ### Interfaces -/
 
-/-- **Package of a state-separating proof.** -/
+-- The interface of `m` sessions of `E`: a query is a session index `i : Fin m` and a query of
+-- `E`, answered as in `E`.
+abbrev Sessions (m : ℕ) (E : PFunctor.{u, u}) : PFunctor.{u, u} := ⟨Fin m × E.A, fun p => E.B p.2⟩
+
+-- The interface of an adversary: one oracle `run`, without argument, which returns a bit.
+abbrev RunSig : PFunctor.{u, u} := ⟨PUnit, fun _ => ULift Bool⟩
+
+/-! ### Packages, games and adversaries -/
+
+/-- **Package of a state-separating proof.** A package with exported interface `E` and imported
+interface `I`, over the sampling family `Smp`, has a type `State` of states, an initial
+distribution `init` of the state and, for every query `a` of `E` and every state `s`, a program
+`code a s` that may draw from the distributions of `Smp` and call the oracles of `I`, and that
+returns an answer to `a` and the next state. An interface is a polynomial functor, whose queries
+are the oracle names with their arguments and whose type `E.B a` holds the answers to the query
+`a`. Programs are finite trees, so every call of an oracle terminates.
+
+Brzuska et al. define a package as a set of oracle definitions in pseudo-code, taken up to
+injective renamings of its state variables, which start from fixed default values: their initial
+distribution is a point mass.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Definitions 2, 3 and 4 (full
+version, Cryptology ePrint Archive, Paper 2018/306). -/
 structure Package (Smp : SampleFam.{u}) (E I : PFunctor.{u, u}) where
   /-- The state of the package. -/
   State : Type u
@@ -40,16 +141,36 @@ structure Package (Smp : SampleFam.{u}) (E I : PFunctor.{u, u}) where
   sample and call the imports, and returns the answer and the new state. -/
   code : (a : E.A) → State → (WithSample Smp I).FreeM (E.B a × State)
 
+/-- **Game of a state-separating proof.** A game with exported interface `E` is a closed package:
+a package that exports `E` and imports the empty interface `0`, so that its code calls no oracle
+and only draws from the sampling family.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Definition 12 (full version,
+Cryptology ePrint Archive, Paper 2018/306). -/
+abbrev Game (Smp : SampleFam.{u}) (E : PFunctor.{u, u}) : Type (u + 1) := Package Smp E 0
+
+/-- **Adversary of a state-separating proof.** An adversary against games with exported interface
+`E` is a package that imports `E` and exports a single oracle, `run`, which takes no argument and
+returns a bit.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Definition 12 (full version,
+Cryptology ePrint Archive, Paper 2018/306). -/
+abbrev Adversary (Smp : SampleFam.{u}) (E : PFunctor.{u, u}) : Type (u + 1) :=
+  Package Smp RunSig E
+
 namespace Package
 
 variable {E I J K : PFunctor.{u, u}}
 
-/-! ### Inlining -/
+/-! ### Inlining calls -/
 
--- Run `c` with each import query `q` answered by the code `h q t` from the current state `t` of
--- the package that exports `I`, keeping the sampling steps: Brzuska et al.'s inlining of function
--- calls (Definition 3).
-def inlineCalls {τ : Type u} {α : Type*} (h : (q : I.A) → τ → (WithSample Smp J).FreeM (I.B q × τ)) :
+-- Run `c` with each call `q` answered by the code `h q t` from the current state `t` of the
+-- package that exports `I`, keeping the draws: Brzuska et al.'s inlining of function calls
+-- (their Definition 3).
+def inlineCalls {τ : Type u} {α : Type*}
+    (h : (q : I.A) → τ → (WithSample Smp J).FreeM (I.B q × τ)) :
     (WithSample Smp I).FreeM α → τ → (WithSample Smp J).FreeM (α × τ)
   | .pure x, t => .pure (x, t)
   | .liftBind (.inl i) k, t => .liftBind (.inl i) fun b => inlineCalls h (k b) t
@@ -93,7 +214,7 @@ private theorem freeM_map_bind' {P : PFunctor.{u, u}} {α β γ : Type*} (x : P.
   rw [← FreeM.bind_pure_comp, FreeM.bind_assoc]
   rfl
 
-/-- Inlining twice is inlining once with the composite handler. -/
+-- Inlining twice is inlining once with the composite handler.
 theorem inlineCalls_inlineCalls {τ ρ : Type u} {α : Type*}
     (h₁ : (q : I.A) → τ → (WithSample Smp J).FreeM (I.B q × τ))
     (h₂ : (q : J.A) → ρ → (WithSample Smp K).FreeM (J.B q × ρ)) :
@@ -118,48 +239,6 @@ theorem inlineCalls_inlineCalls {τ ρ : Type u} {α : Type*}
     congr 1
     funext p
     exact inlineCalls_inlineCalls h₁ h₂ (k p.1.1) p.1.2 p.2
-
-/-! ### Sequential composition -/
-
-/-- **Sequential composition of packages.** -/
-@[implicit_reducible] noncomputable def comp (P : Package Smp E I) (Q : Package Smp I J) : Package Smp E J where
-  State := P.State × Q.State
-  init := P.init.bind fun s => Q.init.map fun t => (s, t)
-  code a st := (inlineCalls Q.code (P.code a st.1) st.2).map fun p => (p.1.1, p.1.2, p.2)
-
-/-! ### Code equivalence -/
-
-/-- **Code equivalence of packages.** -/
-def CodeEquiv (P Q : Package Smp E I) : Prop :=
-  ∃ e : P.State ≃ Q.State, P.init.map e = Q.init ∧
-    ∀ a s, (P.code a s).map (fun p => (p.1, e p.2)) = Q.code a (e s)
-
-namespace CodeEquiv
-
-theorem refl (P : Package Smp E I) : CodeEquiv P P :=
-  ⟨Equiv.refl _, PMF.map_id _, fun _ _ => FreeM.id_map _⟩
-
-theorem symm {P Q : Package Smp E I} (h : CodeEquiv P Q) : CodeEquiv Q P := by
-  obtain ⟨e, hi, hc⟩ := h
-  refine ⟨e.symm, ?_, fun a t => ?_⟩
-  · rw [← hi, PMF.map_comp, Equiv.symm_comp_self, PMF.map_id]
-  · rw [← e.apply_symm_apply t, ← hc, ← FreeM.comp_map, e.apply_symm_apply]
-    simp only [Function.comp_def, Equiv.symm_apply_apply]
-    exact FreeM.id_map _
-
-theorem trans {P Q R : Package Smp E I} (h₁ : CodeEquiv P Q) (h₂ : CodeEquiv Q R) :
-    CodeEquiv P R := by
-  obtain ⟨e₁, hi₁, hc₁⟩ := h₁
-  obtain ⟨e₂, hi₂, hc₂⟩ := h₂
-  refine ⟨e₁.trans e₂, ?_, fun a s => ?_⟩
-  · rw [← hi₂, ← hi₁, PMF.map_comp]
-    rfl
-  · rw [Equiv.trans_apply, ← hc₂, ← hc₁, ← FreeM.comp_map]
-    rfl
-
-end CodeEquiv
-
-/-! ### Relabelling the imports -/
 
 section Simulate
 
@@ -191,7 +270,7 @@ theorem simulate_map (f : (q : I.A) → (WithSample Smp J).FreeM (I.B q)) (g : �
   rw [← FreeM.bind_pure_comp, simulate_bind, ← FreeM.bind_pure_comp]
   rfl
 
-/-- Relabelling every import query by itself changes nothing. -/
+-- Relabelling every call by itself changes nothing.
 theorem simulate_queryThen_pure :
     ∀ c : (WithSample Smp I).FreeM α, simulate (fun q => queryThen q pure) c = c
   | .pure _ => rfl
@@ -268,7 +347,7 @@ theorem simulate_inlineCalls {τ : Type u} (h : (q : I.A) → τ → (WithSample
     funext p
     exact simulate_inlineCalls h f (k p.1) p.2
 
-/-- Inlining a stateless handler is relabelling the imports. -/
+-- Inlining a stateless handler is relabelling the calls.
 theorem inlineCalls_stateless {τ : Type u} (f : (q : I.A) → (WithSample Smp J).FreeM (I.B q)) :
     ∀ (c : (WithSample Smp I).FreeM α) (t : τ),
       inlineCalls (fun q t => (f q).map fun b => (b, t)) c t = (simulate f c).map fun x => (x, t)
@@ -288,14 +367,14 @@ theorem inlineCalls_stateless {τ : Type u} (f : (q : I.A) → (WithSample Smp J
     funext b
     exact inlineCalls_stateless f (k b) t
 
-/-- A single forwarded query is answered by the handler. -/
+-- A single forwarded call is answered by the handler.
 theorem inlineCalls_queryThen_pure {τ : Type u}
     (h : (q : I.A) → τ → (WithSample Smp J).FreeM (I.B q × τ)) (q : I.A) (t : τ) :
     inlineCalls h (queryThen q pure) t = h q t := by
   change ((h q t).bind fun p => FreeM.pure (p.1, p.2)) = h q t
   exact FreeM.bind_pure _
 
-/-- Inlining a handler that acts on one component of a larger state. -/
+-- Inlining a handler that acts on one component of a larger state.
 theorem inlineCalls_lens {τ τ' : Type u} (get : τ' → τ) (set : τ' → τ → τ')
     (get_set : ∀ s x, get (set s x) = x) (set_get : ∀ s, set s (get s) = s)
     (set_set : ∀ s x y, set (set s x) y = set s y)
@@ -326,23 +405,111 @@ theorem inlineCalls_lens {τ τ' : Type u} (get : τ' → τ) (set : τ' → τ 
 
 end Simulate
 
-/-- `P` with each import query `q` replaced by the stateless code `f q`. -/
-@[implicit_reducible] def mapImports (P : Package Smp E I) (f : (q : I.A) → (WithSample Smp J).FreeM (I.B q)) :
+/-! ### Sequential composition and code equivalence -/
+
+/-- **Sequential composition of SSP packages.** For a package `P` with exports `E` and imports `I`
+and a package `Q` with exports `I` and imports `J`, the package `P ◦ Q` exports `E` and imports
+`J`. Its state is a pair of a state of `P` and a state of `Q`, initially drawn from the initial
+distributions of `P` and `Q` independently, and its code for a query `a` runs the code of `P`
+for `a`, answering each call of `P` with the code of `Q` for that call from the current state of
+`Q`.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Definition 5 (full version,
+Cryptology ePrint Archive, Paper 2018/306). -/
+@[implicit_reducible] noncomputable def comp (P : Package Smp E I) (Q : Package Smp I J) :
+    Package Smp E J where
+  State := P.State × Q.State
+  init := P.init.bind fun s => Q.init.map fun t => (s, t)
+  code a st := (inlineCalls Q.code (P.code a st.1) st.2).map fun p => (p.1.1, p.1.2, p.2)
+
+@[inherit_doc] scoped[Cslib.Crypto.Framework.SSP] infixr:90 " ◦ " => Package.comp
+
+/-- **Code equivalence of SSP packages.** Two packages `P` and `Q` with the same exports and the
+same imports are code equivalent, written `P ≡ᶜ Q`, when a bijection `e` from the states of `P`
+to those of `Q` maps the initial distribution of `P` to that of `Q`, and maps the code of `P` for
+every query `a` from every state `s` to the code of `Q` for `a` from `e s`: the two programs make
+the same draws and calls and return the same answers, and their next states correspond by `e`.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, the code equivalence defined after
+Definition 13: the same oracle definitions, after inlining, up to injective renamings of the state
+variables (full version, Cryptology ePrint Archive, Paper 2018/306). -/
+def CodeEquiv (P Q : Package Smp E I) : Prop :=
+  ∃ e : P.State ≃ Q.State, P.init.map e = Q.init ∧
+    ∀ a s, (P.code a s).map (fun p => (p.1, e p.2)) = Q.code a (e s)
+
+@[inherit_doc] scoped[Cslib.Crypto.Framework.SSP] infix:50 " ≡ᶜ " => Package.CodeEquiv
+
+namespace CodeEquiv
+
+theorem refl (P : Package Smp E I) : CodeEquiv P P :=
+  ⟨Equiv.refl _, PMF.map_id _, fun _ _ => FreeM.id_map _⟩
+
+theorem symm {P Q : Package Smp E I} (h : CodeEquiv P Q) : CodeEquiv Q P := by
+  obtain ⟨e, hi, hc⟩ := h
+  refine ⟨e.symm, ?_, fun a t => ?_⟩
+  · rw [← hi, PMF.map_comp, Equiv.symm_comp_self, PMF.map_id]
+  · rw [← e.apply_symm_apply t, ← hc, ← FreeM.comp_map, e.apply_symm_apply]
+    simp only [Function.comp_def, Equiv.symm_apply_apply]
+    exact FreeM.id_map _
+
+theorem trans {P Q R : Package Smp E I} (h₁ : CodeEquiv P Q) (h₂ : CodeEquiv Q R) :
+    CodeEquiv P R := by
+  obtain ⟨e₁, hi₁, hc₁⟩ := h₁
+  obtain ⟨e₂, hi₂, hc₂⟩ := h₂
+  refine ⟨e₁.trans e₂, ?_, fun a s => ?_⟩
+  · rw [← hi₂, ← hi₁, PMF.map_comp]
+    rfl
+  · rw [Equiv.trans_apply, ← hc₂, ← hc₁, ← FreeM.comp_map]
+    rfl
+
+end CodeEquiv
+
+/-- **Associativity of SSP sequential composition.** For packages `P` with exports `E` and imports
+`I`, `Q` with exports `I` and imports `J`, and `R` with exports `J` and imports `K`,
+$(P \circ Q) \circ R$ and $P \circ (Q \circ R)$ are code equivalent, through the bijection
+$((s, t), r) \mapsto (s, (t, r))$ of their states.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Lemma 6 (full version,
+Cryptology ePrint Archive, Paper 2018/306). -/
+theorem comp_assoc (P : Package Smp E I) (Q : Package Smp I J) (R : Package Smp J K) :
+    (P ◦ Q) ◦ R ≡ᶜ P ◦ (Q ◦ R) := by
+  refine ⟨Equiv.prodAssoc _ _ _, ?_, ?_⟩
+  · simp only [comp, PMF.map_bind, PMF.bind_bind, PMF.bind_map, PMF.map_comp, Function.comp_def]
+    rfl
+  · rintro a ⟨⟨s, t⟩, r⟩
+    simp only [comp]
+    rw [inlineCalls_map, inlineCalls_inlineCalls]
+    simp only [← FreeM.comp_map]
+    rfl
+
+/-! ### Identity packages -/
+
+-- `P` with each call `q` replaced by the stateless program `f q`.
+@[implicit_reducible] def mapImports (P : Package Smp E I)
+    (f : (q : I.A) → (WithSample Smp J).FreeM (I.B q)) :
     Package Smp E J where
   State := P.State
   init := P.init
   code a s := simulate f (P.code a s)
 
-/-! ### Stateless packages and identity packages -/
-
-/-- A stateless package whose oracle `a` runs the code `f a`. -/
-@[implicit_reducible] noncomputable def stateless (f : (a : E.A) → (WithSample Smp I).FreeM (E.B a)) :
+-- The stateless package whose code for the query `a` is the program `f a`.
+@[implicit_reducible] noncomputable def stateless
+    (f : (a : E.A) → (WithSample Smp I).FreeM (E.B a)) :
     Package Smp E I where
   State := PUnit
   init := PMF.pure PUnit.unit
   code a s := (f a).map fun b => (b, s)
 
-/-- **Identity package.** -/
+/-- **Identity SSP package.** For an interface `E`, the identity package `identity E` exports and
+imports `E`, has a single state, and answers each query by making the same call and returning its
+answer.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Definition 10 (full version,
+Cryptology ePrint Archive, Paper 2018/306). -/
 @[implicit_reducible] noncomputable def identity (E : PFunctor.{u, u}) : Package Smp E E :=
   stateless fun a => queryThen a pure
 
@@ -357,8 +524,13 @@ theorem comp_stateless (P : Package Smp E I) (f : (q : I.A) → (WithSample Smp 
     rw [inlineCalls_stateless, ← FreeM.comp_map, ← FreeM.comp_map]
     exact FreeM.id_map _
 
-/-- **Identity rule** on the left. -/
-theorem identity_comp (P : Package Smp E I) : CodeEquiv ((identity E).comp P) P := by
+/-- **Left identity rule for SSP packages.** For every package `P` with exports `E`, the package
+$\mathrm{ID}_E \circ P$ is code equivalent to `P`.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Lemma 11 (full version,
+Cryptology ePrint Archive, Paper 2018/306). -/
+theorem identity_comp (P : Package Smp E I) : identity E ◦ P ≡ᶜ P := by
   refine ⟨Equiv.punitProd _, ?_, ?_⟩
   · simp only [comp, identity, stateless, PMF.pure_bind, PMF.map_comp]
     exact PMF.map_id _
@@ -367,8 +539,13 @@ theorem identity_comp (P : Package Smp E I) : CodeEquiv ((identity E).comp P) P 
     rw [inlineCalls_map, inlineCalls_queryThen_pure, ← FreeM.comp_map, ← FreeM.comp_map]
     exact FreeM.id_map _
 
-/-- **Identity rule** on the right. -/
-theorem comp_identity (P : Package Smp E I) : CodeEquiv (P.comp (identity I)) P := by
+/-- **Right identity rule for SSP packages.** For every package `P` with imports `I`, the package
+$P \circ \mathrm{ID}_I$ is code equivalent to `P`.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Lemma 11 (full version,
+Cryptology ePrint Archive, Paper 2018/306). -/
+theorem comp_identity (P : Package Smp E I) : P ◦ identity I ≡ᶜ P := by
   refine (comp_stateless P _).trans ⟨Equiv.refl _, PMF.map_id _, fun a s => ?_⟩
   simp only [mapImports, simulate_queryThen_pure]
   exact FreeM.id_map _
@@ -385,66 +562,118 @@ private theorem pmf_bind_map_comm {α β γ : Type*} (p : PMF α) (q : PMF β) (
   simp only [← PMF.bind_pure_comp]
   exact PMF.bind_comm p q _
 
-/-- **Parallel composition of packages.** -/
-@[implicit_reducible] noncomputable def par (P : Package Smp E₁ I) (Q : Package Smp E₂ I) : Package Smp (E₁ + E₂) I where
+/-- **Parallel composition of SSP packages.** For packages `P` with exports `E₁` and `Q` with
+exports `E₂`, both with imports `I`, the package `P ∥ Q` exports the oracles of `E₁` and those of
+`E₂`, the interface `E₁ + E₂`, and imports `I`. Its state is a pair of a state of `P` and a state
+of `Q`, initially drawn independently, and it answers a query of `E₁` with the code of `P` on the
+state of `P` and a query of `E₂` with the code of `Q` on the state of `Q`; both call the same
+oracles of `I`.
+
+Brzuska et al. compose packages whose oracle names and state variables are disjoint, and whose
+calls may go to different oracles: the composite then calls the union of the two, which here
+both packages import.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Definition 7 (full version,
+Cryptology ePrint Archive, Paper 2018/306). -/
+@[implicit_reducible] noncomputable def par (P : Package Smp E₁ I) (Q : Package Smp E₂ I) :
+    Package Smp (E₁ + E₂) I where
   State := P.State × Q.State
   init := P.init.bind fun s => Q.init.map fun t => (s, t)
   code
     | .inl a, st => (P.code a st.1).map fun p => (p.1, p.2, st.2)
     | .inr a, st => (Q.code a st.2).map fun p => (p.1, st.1, p.2)
 
+@[inherit_doc] scoped[Cslib.Crypto.Framework.SSP] infixl:65 " ∥ " => Package.par
+
 -- The identity package that renames the oracles of `E₁ + E₂` into those of `E₂ + E₁`.
-@[implicit_reducible] noncomputable def swapWire : Package Smp (E₁ + E₂) (E₂ + E₁) :=
+@[implicit_reducible] noncomputable def idSwap : Package Smp (E₁ + E₂) (E₂ + E₁) :=
   stateless fun
     | .inl a => queryThen (.inr a) pure
     | .inr a => queryThen (.inl a) pure
 
 -- The identity package that renames the oracles of `(E₁ + E₂) + E₃` into those of
 -- `E₁ + (E₂ + E₃)`.
-@[implicit_reducible] noncomputable def assocWire : Package Smp ((E₁ + E₂) + E₃) (E₁ + (E₂ + E₃)) :=
+@[implicit_reducible] noncomputable def idAssoc : Package Smp ((E₁ + E₂) + E₃) (E₁ + (E₂ + E₃)) :=
   stateless fun
     | .inl (.inl a) => queryThen (.inl a) pure
     | .inl (.inr a) => queryThen (.inr (.inl a)) pure
     | .inr a => queryThen (.inr (.inr a)) pure
 
-/-- **Commutativity of parallel composition.** -/
+/-- **Commutativity of SSP parallel composition.** For packages `P` with exports `E₁` and `Q` with
+exports `E₂`, both with imports `I`, the package `P ∥ Q` is code equivalent to `W ◦ (Q ∥ P)`, where
+`W` is the identity package that answers each query of `E₁ + E₂` with the same query of
+`E₂ + E₁`.
+
+Brzuska et al. state that $P \mid Q$ and $Q \mid P$ are the same package, their oracles being
+named by strings.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Lemma 8 (full version,
+Cryptology ePrint Archive, Paper 2018/306). -/
 theorem par_comm (P : Package Smp E₁ I) (Q : Package Smp E₂ I) :
-    CodeEquiv (P.par Q) (swapWire.comp (Q.par P)) := by
+    P ∥ Q ≡ᶜ idSwap ◦ (Q ∥ P) := by
   refine ⟨Equiv.mk (fun st => (PUnit.unit, st.2, st.1)) (fun x => (x.2.2, x.2.1))
     (fun _ => rfl) (fun _ => rfl), ?_, ?_⟩
-  · simp only [par, comp, swapWire, stateless, PMF.pure_bind, PMF.map_bind, PMF.map_comp,
+  · simp only [par, comp, idSwap, stateless, PMF.pure_bind, PMF.map_bind, PMF.map_comp,
       Function.comp_def]
     exact pmf_bind_map_comm _ _ _
   · rintro (a | a) ⟨s, t⟩ <;>
-    · simp only [par, comp, swapWire, stateless]
+    · simp only [par, comp, idSwap, stateless]
       rw [inlineCalls_map, inlineCalls_queryThen_pure]
       simp only [← FreeM.comp_map]
       rfl
 
-/-- **Associativity of parallel composition.** -/
+/-- **Associativity of SSP parallel composition.** For packages `P`, `Q` and `R` with exports `E₁`,
+`E₂` and `E₃`, all with imports `I`, the package `(P ∥ Q) ∥ R` is code equivalent to
+`W ◦ (P ∥ (Q ∥ R))`, where `W` is the identity package that answers each query of
+`(E₁ + E₂) + E₃` with the same query of `E₁ + (E₂ + E₃)`.
+
+Brzuska et al. state that $(P \mid Q) \mid R$ and $P \mid (Q \mid R)$ are the same package, their
+oracles being named by strings.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Lemma 8 (full version,
+Cryptology ePrint Archive, Paper 2018/306). -/
 theorem par_assoc (P : Package Smp E₁ I) (Q : Package Smp E₂ I) (R : Package Smp E₃ I) :
-    CodeEquiv ((P.par Q).par R) (assocWire.comp (P.par (Q.par R))) := by
+    (P ∥ Q) ∥ R ≡ᶜ idAssoc ◦ (P ∥ (Q ∥ R)) := by
   refine ⟨Equiv.mk (fun x => (PUnit.unit, x.1.1, x.1.2, x.2))
     (fun y => ((y.2.1, y.2.2.1), y.2.2.2)) (fun _ => rfl) (fun _ => rfl), ?_, ?_⟩
-  · simp only [par, comp, assocWire, stateless, PMF.pure_bind, PMF.map_bind, PMF.bind_bind,
+  · simp only [par, comp, idAssoc, stateless, PMF.pure_bind, PMF.map_bind, PMF.bind_bind,
       PMF.bind_map, PMF.map_comp, Function.comp_def]
     rfl
   · rintro ((a | a) | a) ⟨⟨s, t⟩, r⟩ <;>
-    · simp only [par, comp, assocWire, stateless]
+    · simp only [par, comp, idAssoc, stateless]
       rw [inlineCalls_map, inlineCalls_queryThen_pure]
       simp only [← FreeM.comp_map]
       rfl
 
-/-- **Parallel composition with disjoint imports.** -/
-noncomputable abbrev tensor (P : Package Smp E₁ I₁) (R : Package Smp E₂ I₂) :
+-- The parallel composition of `P` and `R` whose imports are side by side: `P` calls the oracles
+-- of `I₁` and `R` those of `I₂`, in `I₁ + I₂`.
+noncomputable abbrev parSum (P : Package Smp E₁ I₁) (R : Package Smp E₂ I₂) :
     Package Smp (E₁ + E₂) (I₁ + I₂) :=
   (P.mapImports (J := I₁ + I₂) fun q => queryThen (Sum.inl q) pure).par
     (R.mapImports (J := I₁ + I₂) fun q => queryThen (Sum.inr q) pure)
 
-/-- **Interchange law.** -/
+/-- **Interchange law for SSP packages.** For packages `P` with exports `E₁` and imports `I₁`, `R`
+with exports `E₂` and imports `I₂`, `Q` with exports `I₁` and imports `J`, and `S` with exports `I₂`
+and imports `J`, the package `(P ◦ Q) ∥ (R ◦ S)` is code equivalent to `P.parSum R ◦ (Q ∥ S)`, where
+`P.parSum R` is the parallel composition of `P` and `R` that imports `I₁ + I₂`, `P` calling the
+oracles of `I₁` and `R` those of `I₂`.
+
+Brzuska et al. state the law for packages $M_0, M_1, M_0', M_1'$ with disjoint output interfaces
+$\mathrm{out}(M_0)$, $\mathrm{out}(M_1)$ and $\mathrm{out}(M_0')$, $\mathrm{out}(M_1')$ under the
+conditions $\mathrm{out}(M_0) \subseteq \mathrm{in}(M_0')$ and
+$\mathrm{out}(M_1) \subseteq \mathrm{in}(M_1')$, a misprint for
+$\mathrm{in}(M_0) \subseteq \mathrm{out}(M_0')$ and $\mathrm{in}(M_1) \subseteq \mathrm{out}(M_1')$,
+which the compositions $M_0 \circ M_0'$ and $M_1 \circ M_1'$ need and which hold here.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Lemma 9 (full version,
+Cryptology ePrint Archive, Paper 2018/306). -/
 theorem interchange (P : Package Smp E₁ I₁) (Q : Package Smp I₁ J) (R : Package Smp E₂ I₂)
     (S : Package Smp I₂ J) :
-    CodeEquiv ((P.comp Q).par (R.comp S)) ((P.tensor R).comp (Q.par S)) := by
+    (P ◦ Q) ∥ (R ◦ S) ≡ᶜ P.parSum R ◦ (Q ∥ S) := by
   refine ⟨Equiv.prodProdProdComm P.State Q.State R.State S.State, ?_, ?_⟩
   · simp only [par, comp, mapImports, PMF.map_bind, PMF.bind_bind, PMF.bind_map,
       PMF.map_comp, Function.comp_def]
@@ -474,10 +703,6 @@ end Parallel
 section Sessions
 
 variable {m : ℕ} {E₁ E₂ : PFunctor.{u, u}}
-
-/-- The interface of `m` sessions of `E`: a query is a session index `i : Fin m` and a query of
-`E`, answered as in `E`. -/
-abbrev Sessions (m : ℕ) (E : PFunctor.{u, u}) : PFunctor.{u, u} := ⟨Fin m × E.A, fun p => E.B p.2⟩
 
 -- The law of `m` independent draws from `p`, as a tuple.
 noncomputable def iidInit {α : Type*} (p : PMF α) : (m : ℕ) → PMF (Fin m → α)
@@ -556,14 +781,33 @@ private theorem update_snd {α β : Type*} (s : Fin m → α × β) (i : Fin m) 
     simp
   · simp [h]
 
-/-- **Multi-instance package.** -/
+/-- **Multi-instance SSP package.** For a package `P` with exports `E` and imports `I` and a number
+`m`, the package `sessions m P` runs `m` independent sessions of `P`, numbered by `Fin m`: its state
+is a tuple of `m` states of `P`, drawn independently from the initial distribution of `P`, and it
+answers the query `(i, a)` with the code of `P` for `a` on the `i`-th state, which it updates. All
+sessions call the same oracles of `I`. This is Brzuska et al.'s
+$\prod_{i=1}^m P_{i-}$, the parallel composition of the copies $P_{i-}$ of `P` whose exported
+oracle names carry the index `i`.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Definitions 25 and 26 (full
+version, Cryptology ePrint Archive, Paper 2018/306). -/
 @[implicit_reducible] noncomputable def sessions (m : ℕ) (P : Package Smp E I) :
     Package Smp (Sessions m E) I where
   State := Fin m → P.State
   init := iidInit P.init m
   code p s := (P.code p.2 (s p.1)).map fun r => (r.1, Function.update s p.1 r.2)
 
-/-- **Multi-instance package with indexed imports.** -/
+/-- **Multi-instance SSP package with indexed imports.** For a package `P` with exports `E` and
+imports `I` and a number `m`, the package `sessionsIndexed m P` runs `m` independent sessions of
+`P` as `sessions m P` does, except that session `i` calls its own copy of the imports: its call
+`q` becomes the query `(i, q)` of `m` sessions of `I`. This is Brzuska et al.'s
+$\prod_{i=1}^m P_i$, the parallel composition of the copies $P_i$ of `P` whose exported oracle
+names and called oracle names carry the index `i`.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Definitions 25 and 26 (full
+version, Cryptology ePrint Archive, Paper 2018/306). -/
 @[implicit_reducible] noncomputable def sessionsIndexed (m : ℕ) (P : Package Smp E I) :
     Package Smp (Sessions m E) (Sessions m I) where
   State := Fin m → P.State
@@ -597,9 +841,16 @@ private def unzipEquiv (σ τ : Type u) : (Fin m → σ × τ) ≃ (Fin m → σ
   Equiv.mk (fun s => (fun i => (s i).1, fun i => (s i).2)) (fun st i => (st.1 i, st.2 i))
     (fun _ => rfl) (fun _ => rfl)
 
-/-- **Multi-instance interchange for sequential composition.** -/
+/-- **Multi-instance interchange law for SSP sequential composition.** For a package `M` with
+exports `E` and imports `I`, a package `N` with exports `I` and imports `J`, and a number `m`,
+$\prod_{i} (M \circ N)_i$ is code equivalent to $\prod_{i} M_i \circ \prod_{i} N_i$:
+`sessionsIndexed m (M ◦ N) ≡ᶜ sessionsIndexed m M ◦ sessionsIndexed m N`.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Lemma 27, first law (full
+version, Cryptology ePrint Archive, Paper 2018/306). -/
 theorem sessionsIndexed_comp (M : Package Smp E I) (N : Package Smp I J) :
-    CodeEquiv (sessionsIndexed m (M.comp N)) ((sessionsIndexed m M).comp (sessionsIndexed m N)) := by
+    sessionsIndexed m (M ◦ N) ≡ᶜ sessionsIndexed m M ◦ sessionsIndexed m N := by
   refine ⟨unzipEquiv M.State N.State, ?_, ?_⟩
   · change (iidInit (M.init.bind fun s => N.init.map fun t => (s, t)) m).map _ =
       (iidInit M.init m).bind fun xs => (iidInit N.init m).map fun ys => (xs, ys)
@@ -619,9 +870,9 @@ theorem sessionsIndexed_comp (M : Package Smp E I) (N : Package Smp I J) :
     simp only [Function.comp_apply, Prod.map_fst, Prod.map_snd, unzipEquiv, Equiv.coe_fn_mk,
       update_fst, update_snd, id_eq]
 
-/-- **Multi-instance interchange for sequential composition, shared imports.** -/
+-- The interchange law for the sessions of `M ◦ N` that share the imports of `N`.
 theorem sessions_comp (M : Package Smp E I) (N : Package Smp I J) :
-    CodeEquiv (sessions m (M.comp N)) ((sessionsIndexed m M).comp (sessions m N)) := by
+    sessions m (M ◦ N) ≡ᶜ sessionsIndexed m M ◦ sessions m N := by
   refine ⟨unzipEquiv M.State N.State, ?_, ?_⟩
   · change (iidInit (M.init.bind fun s => N.init.map fun t => (s, t)) m).map _ =
       (iidInit M.init m).bind fun xs => (iidInit N.init m).map fun ys => (xs, ys)
@@ -641,9 +892,16 @@ theorem sessions_comp (M : Package Smp E I) (N : Package Smp I J) :
     simp only [Function.comp_apply, Prod.map_fst, Prod.map_snd, unzipEquiv, Equiv.coe_fn_mk,
       update_fst, update_snd, id_eq]
 
-/-- **Multi-instance identity.** -/
-theorem identity_sessions : CodeEquiv (identity (Smp := Smp) (Sessions m E))
-    (sessionsIndexed m (identity E)) := by
+/-- **Multi-instance identity law for SSP packages.** For an interface `E` and a number `m`, the
+identity package of `m` sessions of `E` is code equivalent to `m` sessions of the identity package
+of `E` with indexed imports: $\mathrm{ID}_{\mathrm{out}(\prod_i M_i)} \equiv \prod_i
+(\mathrm{ID}_{\mathrm{out}(M)})_i$.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Lemma 27, second law (full
+version, Cryptology ePrint Archive, Paper 2018/306). -/
+theorem identity_sessions :
+    identity (Smp := Smp) (Sessions m E) ≡ᶜ sessionsIndexed m (identity E) := by
   refine ⟨Equiv.mk (fun _ _ => PUnit.unit) (fun _ => PUnit.unit) (fun _ => rfl) (fun _ => rfl),
     ?_, ?_⟩
   · change (PMF.pure PUnit.unit).map _ = iidInit (PMF.pure PUnit.unit) m
@@ -654,15 +912,27 @@ theorem identity_sessions : CodeEquiv (identity (Smp := Smp) (Sessions m E))
 
 -- The identity package that splits the oracles of `m` sessions of `E₁ + E₂` into those of `m`
 -- sessions of `E₁` and `m` sessions of `E₂`.
-@[implicit_reducible] noncomputable def splitWire : Package Smp (Sessions m (E₁ + E₂)) (Sessions m E₁ + Sessions m E₂) :=
+@[implicit_reducible] noncomputable def idSplit :
+    Package Smp (Sessions m (E₁ + E₂)) (Sessions m E₁ + Sessions m E₂) :=
   stateless fun
     | (i, .inl a) => queryThen (.inl (i, a)) pure
     | (i, .inr a) => queryThen (.inr (i, a)) pure
 
-/-- **Multi-instance interchange for parallel composition.** -/
+/-- **Multi-instance interchange law for SSP parallel composition.** For packages `M` with exports
+`E₁` and `P` with exports `E₂`, both with imports `I`, and a number `m`, the package
+`sessionsIndexed m (M ∥ P)` is code equivalent to
+`W ◦ (sessionsIndexed m M ∥ sessionsIndexed m P)`, where `W` is the identity package that answers
+the query `(i, a)` of `m` sessions of `E₁ + E₂` with the query `(i, a)` of `m` sessions of `E₁`
+or of `E₂`, as `a` is a query of `E₁` or of `E₂`.
+
+Brzuska et al. state $\prod_i (M \mid P)_i \equiv \prod_i M_i \mid \prod_i P_i$, their oracles
+being named by strings.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Lemma 27, third law (full
+version, Cryptology ePrint Archive, Paper 2018/306). -/
 theorem sessionsIndexed_par (M : Package Smp E₁ I) (P : Package Smp E₂ I) :
-    CodeEquiv (sessionsIndexed m (M.par P))
-      (splitWire.comp ((sessionsIndexed m M).par (sessionsIndexed m P))) := by
+    sessionsIndexed m (M ∥ P) ≡ᶜ idSplit ◦ (sessionsIndexed m M ∥ sessionsIndexed m P) := by
   refine ⟨Equiv.mk (fun s => (PUnit.unit, fun i => (s i).1, fun i => (s i).2))
     (fun x i => (x.2.1 i, x.2.2 i)) (fun _ => rfl) (fun _ => rfl), ?_, ?_⟩
   · change (iidInit (M.init.bind fun s => P.init.map fun t => (s, t)) m).map _ =
@@ -696,9 +966,9 @@ theorem sessionsIndexed_par (M : Package Smp E₁ I) (P : Package Smp E₂ I) :
       simp only [Function.comp_apply, Equiv.coe_fn_mk, Prod.map_fst, Prod.map_snd, update_fst,
         update_snd, id_eq, Function.update_eq_self]
 
-/-- **Multi-instance interchange for parallel composition, shared imports.** -/
+-- The interchange law for the sessions of `M ∥ P` that share the imports.
 theorem sessions_par (M : Package Smp E₁ I) (P : Package Smp E₂ I) :
-    CodeEquiv (sessions m (M.par P)) (splitWire.comp ((sessions m M).par (sessions m P))) := by
+    sessions m (M ∥ P) ≡ᶜ idSplit ◦ (sessions m M ∥ sessions m P) := by
   refine ⟨Equiv.mk (fun s => (PUnit.unit, fun i => (s i).1, fun i => (s i).2))
     (fun x i => (x.2.1 i, x.2.2 i)) (fun _ => rfl) (fun _ => rfl), ?_, ?_⟩
   · change (iidInit (M.init.bind fun s => P.init.map fun t => (s, t)) m).map _ =
@@ -733,12 +1003,19 @@ theorem sessions_par (M : Package Smp E₁ I) (P : Package Smp E₂ I) :
         update_snd, id_eq, Function.update_eq_self]
 
 -- The identity package that forgets the session index of `m` sessions of `E`.
-@[implicit_reducible] noncomputable def forgetWire : Package Smp (Sessions m E) E :=
+@[implicit_reducible] noncomputable def idForget : Package Smp (Sessions m E) E :=
   stateless fun p => queryThen p.2 pure
 
-/-- **One session.** -/
+/-- **A single SSP session is a renamed package.** For a package `P` with exports `E`, the package
+`sessions 1 P`, whose oracles are those of `P` with the index `0`, is code equivalent to `W ◦ P`,
+where `W` is the identity package that answers the query `(0, a)` with the query `a`:
+$P_{i-} \equiv \mathrm{ID}_{\mathrm{out}(P), i-} \circ P$.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Lemma 27, fourth law (full
+version, Cryptology ePrint Archive, Paper 2018/306). -/
 theorem sessions_one (P : Package Smp E I) :
-    CodeEquiv (sessions 1 P) ((forgetWire (m := 1)).comp P) := by
+    sessions 1 P ≡ᶜ idForget (m := 1) ◦ P := by
   refine ⟨Equiv.mk (fun s => (PUnit.unit, s 0)) (fun x _ => x.2) (fun s => ?_) (fun _ => rfl),
     ?_, ?_⟩
   · funext i
@@ -758,9 +1035,10 @@ theorem sessions_one (P : Package Smp E I) :
     simp only [← FreeM.comp_map]
     congr 1
 
-/-- **Shared imports from indexed imports.** -/
-theorem sessions_codeEquiv_sessionsIndexed_comp (P : Package Smp E I) :
-    CodeEquiv (sessions m P) ((sessionsIndexed m P).comp forgetWire) := by
+-- Sessions that share the imports are sessions with indexed imports that forget the index:
+-- Brzuska et al.'s two multi-instance operators of their Definition 26.
+theorem sessions_codeEquiv_sessionsIndexed (P : Package Smp E I) :
+    sessions m P ≡ᶜ sessionsIndexed m P ◦ idForget := by
   refine CodeEquiv.symm ((comp_stateless _ _).trans ⟨Equiv.refl _, PMF.map_id _, ?_⟩)
   rintro ⟨i, a⟩ s
   change FreeM.map _ (simulate _ ((simulate _ (P.code a (s i))).map _)) =
@@ -775,11 +1053,11 @@ theorem sessions_codeEquiv_sessionsIndexed_comp (P : Package Smp E I) :
 
 end Sessions
 
-/-! ### Congruence -/
+/-! ### Code equivalence is a congruence -/
 
 namespace CodeEquiv
 
-/-- Inlining a code-equivalent handler. -/
+-- Inlining a code-equivalent handler.
 theorem inlineCalls_congr {τ τ' : Type u} {α : Type*}
     {h : (q : I.A) → τ → (WithSample Smp J).FreeM (I.B q × τ)}
     {h' : (q : I.A) → τ' → (WithSample Smp J).FreeM (I.B q × τ')} (e : τ ≃ τ')
@@ -893,25 +1171,24 @@ theorem mapImports {P P' : Package Smp E I} (hP : CodeEquiv P P')
   rw [← hc, simulate_map]
   rfl
 
-theorem tensor {E₁ E₂ I₁ I₂ : PFunctor.{u, u}} {P P' : Package Smp E₁ I₁}
+theorem parSum {E₁ E₂ I₁ I₂ : PFunctor.{u, u}} {P P' : Package Smp E₁ I₁}
     {R R' : Package Smp E₂ I₂} (hP : CodeEquiv P P') (hR : CodeEquiv R R') :
-    CodeEquiv (P.tensor R) (P'.tensor R') :=
+    CodeEquiv (P.parSum R) (P'.parSum R') :=
   (hP.mapImports _).par (hR.mapImports _)
 
 end CodeEquiv
 
-/-! ### Games, adversaries and advantages -/
+/-! ### Games, their oracles and their outcomes -/
 
-/-- **Game of a state-separating proof.** -/
-abbrev Game (Smp : SampleFam.{u}) (E : PFunctor.{u, u}) : Type (u + 1) := Package Smp E 0
-
--- `FreeM.evalPMF` commutes with `FreeM.map` (universe-polymorphic form of `FreeM.evalPMF_map`).
+-- `FreeM.evalPMF` commutes with `FreeM.map` (the universe-polymorphic form of
+-- `FreeM.evalPMF_map`).
 private theorem evalPMF_freeMMap {P : PFunctor.{u, u}} {α β : Type*} (O : (a : P.A) → PMF (P.B a))
     (f : α → β) (c : P.FreeM α) : FreeM.evalPMF O (c.map f) = (FreeM.evalPMF O c).map f := by
   rw [← PFunctor.FreeM.bind_pure_comp, FreeM.evalPMF_freeMBind]
   rfl
 
-/-- **Oracle of a game.** -/
+-- The oracle of a game: from the state `s`, the query `a` returns a random answer and a random
+-- next state, with the law of the code of the game for `a` from `s`.
 noncomputable def oracle (G : Game Smp E) (s : G.State) (a : E.A) : PMF (E.B a × G.State) :=
   FreeM.evalPMF (withSampleOracle Smp fun q => PEmpty.elim q) (G.code a s)
 
@@ -934,36 +1211,24 @@ theorem evalPMF_inlineCalls {α : Type*} (G : Game Smp I) :
     funext p
     exact evalPMF_inlineCalls G (k p.1) p.2
 
-/-- **Oracle of a composed game.** -/
+-- The oracle of `P ◦ G` runs the code of `P` against the oracle of the game `G`.
 theorem oracle_comp (P : Package Smp E I) (G : Game Smp I) (s : P.State) (t : G.State)
     (a : E.A) : (P.comp G).oracle (s, t) a =
       (runProbabilisticOracle G.oracle (P.code a s) t).map fun p => (p.1.1, p.1.2, p.2) := by
   simp only [oracle, comp]
   rw [evalPMF_freeMMap, evalPMF_inlineCalls]
 
-/-- The interface of an adversary: one oracle `run`, which returns a bit. -/
-abbrev RunSig : PFunctor.{u, u} := ⟨PUnit, fun _ => ULift Bool⟩
+/-- **Outcome of an SSP game with one bit-valued oracle.** For a game `R` whose only oracle is
+`run`, its outcome is the distribution of the bit that one call of `run` returns from an initial
+state of `R`; its probability of `true` is Brzuska et al.'s $\Pr[1 \leftarrow R]$.
 
-/-- **Outcome of a run game.** -/
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Section 2.3 (full version,
+Cryptology ePrint Archive, Paper 2018/306). -/
 noncomputable def outcome (R : Game Smp RunSig) : PMF Bool :=
   R.init.bind fun s => (R.oracle s PUnit.unit).map fun p => p.1.down
 
-end Package
-
-open Package
-
-/-- **Adversary of a state-separating proof.** -/
-abbrev Adversary (Smp : SampleFam.{u}) (E : PFunctor.{u, u}) : Type (u + 1) :=
-  Package Smp RunSig E
-
-/-- **Advantage of an adversary against two games.** -/
-noncomputable def advantage {E : PFunctor.{u, u}} (A : Adversary Smp E) (G₀ G₁ : Game Smp E) : ℝ :=
-  Cslib.Crypto.Framework.advantage (A.comp G₀).outcome (A.comp G₁).outcome
-
-namespace Package
-
-variable {E I J K : PFunctor.{u, u}}
-
+-- The outcome of `A ◦ G` is the run of the code of `A` against the oracle of `G`.
 theorem outcome_comp (A : Adversary Smp E) (G : Game Smp E) :
     (A.comp G).outcome = A.init.bind fun s => G.init.bind fun t =>
       (runProbabilisticOracle G.oracle (A.code PUnit.unit s) t).map fun p => p.1.1.down := by
@@ -985,19 +1250,60 @@ theorem oracle_eq {G G' : Game Smp E} (h : CodeEquiv G G') :
   obtain ⟨e, hi, hc⟩ := h
   exact ⟨e, hi, fun s a => by rw [oracle, oracle, ← hc, evalPMF_freeMMap]⟩
 
-/-- **Code-equivalent games are perfectly indistinguishable.** -/
-theorem outcome_eq {R R' : Game Smp RunSig} (h : CodeEquiv R R') : R.outcome = R'.outcome := by
+/-- **Code-equivalent SSP games have the same outcome.** For games `R` and `R'` whose only oracle
+is `run`, if `R ≡ᶜ R'` then `R` and `R'` have the same outcome; so code-equivalent games are
+perfectly indistinguishable.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, the remark after Definition 13
+(full version, Cryptology ePrint Archive, Paper 2018/306). -/
+theorem outcome_eq {R R' : Game Smp RunSig} (h : R ≡ᶜ R') : R.outcome = R'.outcome := by
   obtain ⟨e, hi, ho⟩ := h.oracle_eq
   simp only [outcome, ← hi, PMF.bind_map, Function.comp_def, ← ho, PMF.map_comp]
 
-theorem advantage_eq {A A' : Adversary Smp E} {G₀ G₀' G₁ G₁' : Game Smp E} (hA : CodeEquiv A A')
-    (h₀ : CodeEquiv G₀ G₀') (h₁ : CodeEquiv G₁ G₁') :
-    advantage A G₀ G₁ = advantage A' G₀' G₁' := by
-  rw [advantage, advantage, (hA.comp h₀).outcome_eq, (hA.comp h₁).outcome_eq]
-
 end CodeEquiv
 
+end Package
+
+/-! ### Advantage -/
+
+/-- **Advantage of an SSP adversary.** For an adversary `A` against games with exported interface
+`E`, and games `G₀` and `G₁` with exported interface `E`, the advantage of `A` in distinguishing
+`G₀` from `G₁` is $|\Pr[1 \leftarrow A \circ G_0] - \Pr[1 \leftarrow A \circ G_1]|$: the
+distinguishing advantage between the outcomes of `A ◦ G₀` and `A ◦ G₁`.
+
+Source: C. Brzuska, A. Delignat-Lavaud, C. Fournet, K. Kohbrok and M. Kohlweiss, "State
+Separation for Code-Based Game-Playing Proofs", ASIACRYPT 2018, Definition 13 (full version,
+Cryptology ePrint Archive, Paper 2018/306). -/
+noncomputable def advantage {E : PFunctor.{u, u}} (A : Adversary Smp E) (G₀ G₁ : Game Smp E) : ℝ :=
+  Cslib.Crypto.Framework.advantage (A.comp G₀).outcome (A.comp G₁).outcome
+
+-- Code-equivalent adversaries and games have the same advantage.
+theorem Package.CodeEquiv.advantage_eq {E : PFunctor.{u, u}} {A A' : Adversary Smp E}
+    {G₀ G₀' G₁ G₁' : Game Smp E} (hA : CodeEquiv A A') (h₀ : CodeEquiv G₀ G₀')
+    (h₁ : CodeEquiv G₁ G₁') : advantage A G₀ G₁ = advantage A' G₀' G₁' := by
+  rw [advantage, advantage, (hA.comp h₀).outcome_eq, (hA.comp h₁).outcome_eq]
+
 /-! ### Adversaries given by programs -/
+
+-- The adversary whose `run` runs the program `c`; it has a single state.
+noncomputable def Adversary.ofProgram {E : PFunctor.{u, u}} (c : (WithSample Smp E).FreeM Bool) :
+    Adversary Smp E :=
+  Package.stateless fun _ => c.map ULift.up
+
+/-- **SSP adversary of an adaptive oracle algorithm.** For types `X` and `Y`, an adaptive oracle
+algorithm `c` with one oracle, queries in `X`, answers in `Y` and a bit as output is the adversary
+against games with that oracle whose `run` runs `c`, each query of `c` becoming a call of the
+game; the adversary has a single state and draws nothing.
+
+Source: derived here. -/
+noncomputable def Adversary.ofOracleComp {X Y : Type u} (c : OracleComp X Y Bool) :
+    Adversary Smp (OracleSig X Y) :=
+  Adversary.ofProgram (embed c)
+
+namespace Package
+
+variable {E : PFunctor.{u, u}}
 
 theorem runProbabilisticOracle_freeMMap {σ : Type*} {α β : Type*}
     (h : (s : σ) → (q : E.A) → PMF (E.B q × σ)) (f : α → β) (c : (WithSample Smp E).FreeM α)
@@ -1006,12 +1312,7 @@ theorem runProbabilisticOracle_freeMMap {σ : Type*} {α β : Type*}
   rw [← PFunctor.FreeM.bind_pure_comp, runProbabilisticOracle_bind, ← PMF.bind_pure_comp]
   rfl
 
-/-- **Adversary given by a program.** -/
-noncomputable def _root_.Cslib.Crypto.Framework.SSP.Adversary.ofProgram
-    (c : (WithSample Smp E).FreeM Bool) : Adversary Smp E :=
-  stateless fun _ => c.map ULift.up
-
-/-- **Outcome of an adversary given by a program.** -/
+-- The outcome of an adversary given by a program is the run of the program.
 theorem outcome_ofProgram (c : (WithSample Smp E).FreeM Bool) (G : Game Smp E) :
     ((Adversary.ofProgram c).comp G).outcome =
       G.init.bind fun t => (runProbabilisticOracle G.oracle c t).map Prod.fst := by
@@ -1026,30 +1327,13 @@ theorem outcome_ofProgram (c : (WithSample Smp E).FreeM Bool) (G : Game Smp E) :
     PMF.map_comp]
   rfl
 
-/-- **Adversary given by an adaptive oracle algorithm.** -/
-noncomputable def _root_.Cslib.Crypto.Framework.SSP.Adversary.ofOracleComp {X Y : Type u}
-    (c : OracleComp X Y Bool) : Adversary Smp (OracleSig X Y) :=
-  Adversary.ofProgram (embed c)
-
-/-- **Outcome of an adversary given by an adaptive oracle algorithm.** -/
+-- The outcome of an adversary given by an adaptive oracle algorithm is its lazy run.
 theorem outcome_ofOracleComp {X Y : Type u} (c : OracleComp X Y Bool)
     (G : Game Smp (OracleSig X Y)) :
     ((Adversary.ofOracleComp c).comp G).outcome =
       G.init.bind fun t => (LazySampling.runState G.oracle c t).map Prod.fst := by
   rw [Adversary.ofOracleComp, outcome_ofProgram]
   simp only [runProbabilisticOracle_embed]
-
-/-- **Associativity of sequential composition.** -/
-theorem comp_assoc (P : Package Smp E I) (Q : Package Smp I J) (R : Package Smp J K) :
-    CodeEquiv ((P.comp Q).comp R) (P.comp (Q.comp R)) := by
-  refine ⟨Equiv.prodAssoc _ _ _, ?_, ?_⟩
-  · simp only [comp, PMF.map_bind, PMF.bind_bind, PMF.bind_map, PMF.map_comp, Function.comp_def]
-    rfl
-  · rintro a ⟨⟨s, t⟩, r⟩
-    simp only [comp]
-    rw [inlineCalls_map, inlineCalls_inlineCalls]
-    simp only [← FreeM.comp_map]
-    rfl
 
 end Package
 
