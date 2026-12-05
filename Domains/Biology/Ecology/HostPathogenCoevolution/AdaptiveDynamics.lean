@@ -106,6 +106,8 @@ variable (P : Params)
 the resident community with traits `(x₁, x₂)` at `(S*(x₁, x₂), I*(x₁, x₂))`, with
 `m(N) = m₀ + m₁ N`.
 
+Yang, Ma and Zu's version: the same formula, for positive rates and `R₀ > 1`.
+
 Source: Yang, Ma and Zu (2022), equation (5). -/
 noncomputable def hostFitness (y₁ x₁ x₂ : ℝ) : ℝ :=
   P.b y₁ - P.β (y₁ - x₂) * P.endemicI x₁ x₂ - P.mortality (P.endemicS x₁ x₂ + P.endemicI x₁ x₂)
@@ -115,6 +117,8 @@ noncomputable def hostFitness (y₁ x₁ x₂ : ℝ) : ℝ :=
 in the resident community with traits `(x₁, x₂)` at `(S*(x₁, x₂), I*(x₁, x₂))`, with
 `m(N) = m₀ + m₁ N`.
 
+Yang, Ma and Zu's version: the same formula, for positive rates and `R₀ > 1`.
+
 Source: Yang, Ma and Zu (2022), equation (6). -/
 noncomputable def pathogenFitness (y₂ x₁ x₂ : ℝ) : ℝ :=
   P.β (x₁ - y₂) * P.endemicS x₁ x₂ - P.α y₂ - P.mortality (P.endemicS x₁ x₂ + P.endemicI x₁ x₂)
@@ -123,6 +127,9 @@ noncomputable def pathogenFitness (y₂ x₁ x₂ : ℝ) : ℝ :=
 `y₁ = x₁`: the `fitnessGradient` of the host invasion fitness, the pathogen trait `x₂` held fixed (a
 derivative that does not exist is read as `0`).
 
+Yang, Ma and Zu's version (equation (7)): `g₁(x₁, x₂) = b'(x₁) - β'(x₁ - x₂) I*(x₁, x₂)`, for
+differentiable rates.
+
 Source: Yang, Ma and Zu (2022), equation (7). -/
 noncomputable def hostGradient (x₁ x₂ : ℝ) : ℝ :=
   fitnessGradient (fun x y => P.hostFitness y x x₂) x₁
@@ -130,6 +137,9 @@ noncomputable def hostGradient (x₁ x₂ : ℝ) : ℝ :=
 /-- **Selection gradient on pathogen virulence in the host–pathogen model.** `g₂(x₁, x₂) = ∂f₂/∂y₂`
 at `y₂ = x₂`: the `fitnessGradient` of the pathogen invasion fitness, the host trait `x₁` held fixed
 (a derivative that does not exist is read as `0`).
+
+Yang, Ma and Zu's version (equation (7)): `g₂(x₁, x₂) = -β'(x₁ - x₂) S*(x₁, x₂) - α'(x₂)`, for
+differentiable rates.
 
 Source: Yang, Ma and Zu (2022), equation (7). -/
 noncomputable def pathogenGradient (x₁ x₂ : ℝ) : ℝ :=
@@ -150,6 +160,12 @@ noncomputable def canonicalField (μ₁ σ₁ μ₂ σ₂ : ℝ) (x : Fin 2 → 
 /-- **Jacobian of the canonical equation of host–pathogen coevolution.** The matrix of the Fréchet
 derivative of `Params.canonicalField` at the traits `x` (the zero matrix where the field is not
 differentiable).
+
+Yang, Ma and Zu's version (§3.1.1): the matrix `J₃ = (nᵢ ∂gᵢ/∂xⱼ)` at a singular strategy, with
+`n₁ = ½ μ₁ σ₁² S*` and `n₂ = ½ μ₂ σ₂² I*`, which there equals the Jacobian of the canonical
+equation. Its displayed entries `n₁ (b'' - β'' I*)`, `n₁ β'' I*`, `-n₂ β'' S*` and
+`n₂ (β'' S* - α'')` leave out the terms `-β' ∂I*/∂xⱼ` of `∂g₁/∂xⱼ` and `-β' ∂S*/∂xⱼ` of
+`∂g₂/∂xⱼ`; this definition is the Jacobian itself, a correction of those entries.
 
 Source: Yang, Ma and Zu (2022), §3.1.1. -/
 noncomputable def canonicalJacobian (μ₁ σ₁ μ₂ σ₂ : ℝ) (x : Fin 2 → ℝ) :
@@ -273,35 +289,41 @@ theorem contDiffAt_endemicI (hb : ContDiffAt ℝ n P.b x₁) (hα : ContDiffAt �
     (c'.pow 2) (pow_ne_zero 2 hβ0))
 
 -- The host invasion fitness, as a function of the resident and mutant host traits with the
--- pathogen trait fixed, is `C²` near `(x₁, x₁)`.
-theorem contDiffAt_hostFitness (hb : ContDiffAt ℝ n P.b x₁) (hα : ContDiffAt ℝ n P.α x₂)
+-- pathogen trait fixed, is `Cⁿ` near `(x₁, x₁)`.
+theorem contDiffAt_hostFitness (hb : ContDiffAt ℝ n P.b x₁)
     (hβ : ContDiffAt ℝ n P.β (x₁ - x₂)) (hβ0 : P.β (x₁ - x₂) ≠ 0) :
     ContDiffAt ℝ n (fun p : ℝ × ℝ => P.hostFitness p.2 p.1 x₂) (x₁, x₁) := by
-  have hS := (contDiffAt_endemicS hb hα hβ hβ0).comp (x₁, x₁)
-    (contDiffAt_fst.prodMk contDiffAt_const : ContDiffAt ℝ n (fun p : ℝ × ℝ => (p.1, x₂))
-      (x₁, x₁))
-  have hI := (contDiffAt_endemicI hb hα hβ hβ0).comp (x₁, x₁)
-    (contDiffAt_fst.prodMk contDiffAt_const : ContDiffAt ℝ n (fun p : ℝ × ℝ => (p.1, x₂))
-      (x₁, x₁))
-  have b' : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.b p.2) (x₁, x₁) := hb.comp _ contDiffAt_snd
-  have c' : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.β (p.2 - x₂)) (x₁, x₁) :=
+  have b₁ : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.b p.1) (x₁, x₁) := hb.comp _ contDiffAt_fst
+  have b₂ : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.b p.2) (x₁, x₁) := hb.comp _ contDiffAt_snd
+  have c₁ : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.β (p.1 - x₂)) (x₁, x₁) :=
+    hβ.comp (x₁, x₁) (contDiffAt_fst.sub contDiffAt_const)
+  have c₂ : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.β (p.2 - x₂)) (x₁, x₁) :=
     hβ.comp (x₁, x₁) (contDiffAt_snd.sub contDiffAt_const)
-  exact (b'.sub (c'.mul hI)).sub (contDiffAt_const.add (contDiffAt_const.mul (hS.add hI)))
+  have hS : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.endemicS p.1 x₂) (x₁, x₁) :=
+    (((b₁.add contDiffAt_const).mul contDiffAt_const).add (contDiffAt_const.mul c₁)).div
+      (c₁.pow 2) (pow_ne_zero 2 hβ0)
+  have hI : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.endemicI p.1 x₂) (x₁, x₁) :=
+    ((c₁.mul (b₁.sub contDiffAt_const)).sub ((b₁.add contDiffAt_const).mul contDiffAt_const)).div
+      (c₁.pow 2) (pow_ne_zero 2 hβ0)
+  exact (b₂.sub (c₂.mul hI)).sub (contDiffAt_const.add (contDiffAt_const.mul (hS.add hI)))
 
 -- Likewise for the pathogen invasion fitness, with the host trait fixed, near `(x₂, x₂)`.
-theorem contDiffAt_pathogenFitness (hb : ContDiffAt ℝ n P.b x₁) (hα : ContDiffAt ℝ n P.α x₂)
+theorem contDiffAt_pathogenFitness (hα : ContDiffAt ℝ n P.α x₂)
     (hβ : ContDiffAt ℝ n P.β (x₁ - x₂)) (hβ0 : P.β (x₁ - x₂) ≠ 0) :
     ContDiffAt ℝ n (fun p : ℝ × ℝ => P.pathogenFitness p.2 x₁ p.1) (x₂, x₂) := by
-  have hS := (contDiffAt_endemicS hb hα hβ hβ0).comp (x₂, x₂)
-    (contDiffAt_const.prodMk contDiffAt_fst : ContDiffAt ℝ n (fun p : ℝ × ℝ => (x₁, p.1))
-      (x₂, x₂))
-  have hI := (contDiffAt_endemicI hb hα hβ hβ0).comp (x₂, x₂)
-    (contDiffAt_const.prodMk contDiffAt_fst : ContDiffAt ℝ n (fun p : ℝ × ℝ => (x₁, p.1))
-      (x₂, x₂))
-  have a' : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.α p.2) (x₂, x₂) := hα.comp _ contDiffAt_snd
-  have c' : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.β (x₁ - p.2)) (x₂, x₂) :=
+  have a₁ : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.α p.1) (x₂, x₂) := hα.comp _ contDiffAt_fst
+  have a₂ : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.α p.2) (x₂, x₂) := hα.comp _ contDiffAt_snd
+  have c₁ : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.β (x₁ - p.1)) (x₂, x₂) :=
+    hβ.comp (x₂, x₂) (contDiffAt_const.sub contDiffAt_fst)
+  have c₂ : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.β (x₁ - p.2)) (x₂, x₂) :=
     hβ.comp (x₂, x₂) (contDiffAt_const.sub contDiffAt_snd)
-  exact ((c'.mul hS).sub a').sub (contDiffAt_const.add (contDiffAt_const.mul (hS.add hI)))
+  have hS : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.endemicS x₁ p.1) (x₂, x₂) :=
+    (((contDiffAt_const.add a₁).mul contDiffAt_const).add ((contDiffAt_const.add a₁).mul c₁)).div
+      (c₁.pow 2) (pow_ne_zero 2 hβ0)
+  have hI : ContDiffAt ℝ n (fun p : ℝ × ℝ => P.endemicI x₁ p.1) (x₂, x₂) :=
+    ((c₁.mul contDiffAt_const).sub ((contDiffAt_const.add a₁).mul contDiffAt_const)).div
+      (c₁.pow 2) (pow_ne_zero 2 hβ0)
+  exact ((c₂.mul hS).sub a₂).sub (contDiffAt_const.add (contDiffAt_const.mul (hS.add hI)))
 
 end Regularity
 
@@ -536,7 +558,7 @@ variable {P} {x₁ x₂ μ₁ σ₁ μ₂ σ₂ : ℝ}
 
 -- The host fitness, as a function of resident and mutant host traits, satisfies the local
 -- hypotheses of the one-dimensional invasion analysis at a singular strategy.
-private theorem host_local_invasion (hb : ContDiffAt ℝ 2 P.b x₁) (hα : ContDiffAt ℝ 2 P.α x₂)
+private theorem host_local_invasion (hb : ContDiffAt ℝ 2 P.b x₁)
     (hβ : ContDiffAt ℝ 2 P.β (x₁ - x₂)) (hβ0 : 0 < P.β (x₁ - x₂))
     (hg₁ : P.hostGradient x₁ x₂ = 0) :
     let s := fun x y => P.hostFitness y x x₂
@@ -545,7 +567,7 @@ private theorem host_local_invasion (hb : ContDiffAt ℝ 2 P.b x₁) (hα : Cont
     (0 < sxx s x₁ x₁ + syy s x₁ x₁ → ∃ δ > 0, ∀ e, 0 < e → e < δ →
         0 < s (x₁ - e) (x₁ + e) ∧ 0 < s (x₁ + e) (x₁ - e)) :=
   local_invasion (s := fun x y => P.hostFitness y x x₂) (xs := x₁)
-    (contDiffAt_hostFitness hb hα hβ hβ0.ne')
+    (contDiffAt_hostFitness hb hβ hβ0.ne')
     (by
       have hc : ∀ᶠ x in 𝓝 x₁, 0 < P.β (x - x₂) :=
         ((continuous_sub_right x₂).tendsto x₁).eventually
@@ -554,7 +576,7 @@ private theorem host_local_invasion (hb : ContDiffAt ℝ 2 P.b x₁) (hα : Cont
       exact hostFitness_self hx.ne')
     hg₁
 
-private theorem pathogen_local_invasion (hb : ContDiffAt ℝ 2 P.b x₁)
+private theorem pathogen_local_invasion
     (hα : ContDiffAt ℝ 2 P.α x₂) (hβ : ContDiffAt ℝ 2 P.β (x₁ - x₂))
     (hβ0 : 0 < P.β (x₁ - x₂)) (hg₂ : P.pathogenGradient x₁ x₂ = 0) :
     let s := fun x y => P.pathogenFitness y x₁ x
@@ -563,7 +585,7 @@ private theorem pathogen_local_invasion (hb : ContDiffAt ℝ 2 P.b x₁)
     (0 < sxx s x₂ x₂ + syy s x₂ x₂ → ∃ δ > 0, ∀ e, 0 < e → e < δ →
         0 < s (x₂ - e) (x₂ + e) ∧ 0 < s (x₂ + e) (x₂ - e)) :=
   local_invasion (s := fun x y => P.pathogenFitness y x₁ x) (xs := x₂)
-    (contDiffAt_pathogenFitness hb hα hβ hβ0.ne')
+    (contDiffAt_pathogenFitness hα hβ hβ0.ne')
     (by
       have hc : ∀ᶠ x in 𝓝 x₂, 0 < P.β (x₁ - x) :=
         ((continuous_sub_left x₁).tendsto x₂).eventually
@@ -586,8 +608,10 @@ then:
   `f₁(y₁; x₁, x₂) < 0`, and every mutant pathogen with `0 < |y₂ - x₂| < δ` has
   `f₂(y₂; x₁, x₂) < 0` (the singular strategy is evolutionarily stable).
 
-Yang, Ma and Zu's version (Theorem 1): the same conclusion, convergence stability and
-evolutionary stability, for positive rates and `R₀ > 1`.
+Yang, Ma and Zu's version (Theorem 1): if `det J₃ > 0`, `tr J₃ < 0` and condition (11) holds, the
+singular strategy is convergence stable and evolutionarily stable, for positive rates and
+`R₀ > 1`. Here the source's `J₃` is read as the Jacobian of the canonical equation, not as its
+displayed entries (see `Params.canonicalJacobian`).
 
 Source: Yang, Ma and Zu (2022), Theorem 1. -/
 theorem continuouslyStable (hb : ContDiffAt ℝ 2 P.b x₁) (hα : ContDiffAt ℝ 2 P.α x₂)
@@ -608,9 +632,9 @@ theorem continuouslyStable (hb : ContDiffAt ℝ 2 P.b x₁) (hα : ContDiffAt �
   have hJ := (MathlibExt.Biology.Dynamics.PlanarStability.isHurwitz_iff_trace_neg_and_det_pos
     _).2 ⟨htr, hdet⟩
   refine ⟨hJ, canonical_decay hb hα hβ hβ0.ne' hg₁ hg₂ hJ, ?_⟩
-  obtain ⟨δ₁, hδ₁, k₁⟩ := (host_local_invasion hb hα hβ hβ0 hg₁).1
+  obtain ⟨δ₁, hδ₁, k₁⟩ := (host_local_invasion hb hβ hβ0 hg₁).1
     (by rw [syy_hostFitness hb hβ]; exact h₁)
-  obtain ⟨δ₂, hδ₂, k₂⟩ := (pathogen_local_invasion hb hα hβ hβ0 hg₂).1
+  obtain ⟨δ₂, hδ₂, k₂⟩ := (pathogen_local_invasion hα hβ hβ0 hg₂).1
     (by rw [syy_pathogenFitness hα hβ]; exact h₂)
   exact ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun y h0 h => k₁ y h0 (h.trans_le (min_le_left _ _)),
     fun y h0 h => k₂ y h0 (h.trans_le (min_le_right _ _))⟩
@@ -629,8 +653,9 @@ from nearby as in `Params.continuouslyStable`, and there is `δ > 0` such that e
 mutant pathogen with `0 < |y₂ - x₂| < δ` invades, `f₂(y₂; x₁, x₂) < 0`.
 
 Yang, Ma and Zu's version (Theorem 2 (I)): under conditions (15), (16) and the second
-condition of (11), with `det J > 0`, `tr J < 0`, positive rates and `R₀ > 1`, evolutionary
-branching of host resistance occurs.
+condition of (11), with `det J₃ > 0`, `tr J₃ < 0`, positive rates and `R₀ > 1`, evolutionary
+branching of host resistance occurs. Here the source's `J₃` is read as the Jacobian of the
+canonical equation, not as its displayed entries (see `Params.canonicalJacobian`).
 
 Source: Yang, Ma and Zu (2022), Theorem 2 (I) and conditions (15)–(16). -/
 theorem hostBranching (hb : ContDiffAt ℝ 2 P.b x₁) (hα : ContDiffAt ℝ 2 P.α x₂)
@@ -655,10 +680,10 @@ theorem hostBranching (hb : ContDiffAt ℝ 2 P.b x₁) (hα : ContDiffAt ℝ 2 P
   have hJ := (MathlibExt.Biology.Dynamics.PlanarStability.isHurwitz_iff_trace_neg_and_det_pos
     _).2 ⟨htr, hdet⟩
   refine ⟨hJ, canonical_decay hb hα hβ hβ0.ne' hg₁ hg₂ hJ, ?_⟩
-  have H := host_local_invasion hb hα hβ hβ0 hg₁
+  have H := host_local_invasion hb hβ hβ0 hg₁
   obtain ⟨δ₁, hδ₁, k₁⟩ := H.2.1 (by rw [syy_hostFitness hb hβ]; exact h₁)
   obtain ⟨δ₃, hδ₃, k₃⟩ := H.2.2 (by linarith)
-  obtain ⟨δ₂, hδ₂, k₂⟩ := (pathogen_local_invasion hb hα hβ hβ0 hg₂).1
+  obtain ⟨δ₂, hδ₂, k₂⟩ := (pathogen_local_invasion hα hβ hβ0 hg₂).1
     (by rw [syy_pathogenFitness hα hβ]; exact h₂)
   refine ⟨min δ₁ (min δ₂ δ₃), lt_min hδ₁ (lt_min hδ₂ hδ₃),
     fun y h0 h => k₁ y h0 (h.trans_le (min_le_left _ _)), fun e he h => ?_,
@@ -680,8 +705,9 @@ with `0 < |y₂ - x₂| < δ` invades, `f₂(y₂; x₁, x₂) > 0`; for `0 < e 
 `f₁(y₁; x₁, x₂) < 0`.
 
 Yang, Ma and Zu's version (Theorem 2 (II)): under conditions (17), (18) and the first
-condition of (11), with `det J > 0`, `tr J < 0`, positive rates and `R₀ > 1`, evolutionary
-branching of pathogen virulence occurs.
+condition of (11), with `det J₃ > 0`, `tr J₃ < 0`, positive rates and `R₀ > 1`, evolutionary
+branching of pathogen virulence occurs. Here the source's `J₃` is read as the Jacobian of the
+canonical equation, not as its displayed entries (see `Params.canonicalJacobian`).
 
 Source: Yang, Ma and Zu (2022), Theorem 2 (II) and conditions (17)–(18). -/
 theorem pathogenBranching (hb : ContDiffAt ℝ 2 P.b x₁) (hα : ContDiffAt ℝ 2 P.α x₂)
@@ -707,10 +733,10 @@ theorem pathogenBranching (hb : ContDiffAt ℝ 2 P.b x₁) (hα : ContDiffAt ℝ
   have hJ := (MathlibExt.Biology.Dynamics.PlanarStability.isHurwitz_iff_trace_neg_and_det_pos
     _).2 ⟨htr, hdet⟩
   refine ⟨hJ, canonical_decay hb hα hβ hβ0.ne' hg₁ hg₂ hJ, ?_⟩
-  have H := pathogen_local_invasion hb hα hβ hβ0 hg₂
+  have H := pathogen_local_invasion hα hβ hβ0 hg₂
   obtain ⟨δ₁, hδ₁, k₁⟩ := H.2.1 (by rw [syy_pathogenFitness hα hβ]; exact h₂)
   obtain ⟨δ₃, hδ₃, k₃⟩ := H.2.2 (by linarith)
-  obtain ⟨δ₂, hδ₂, k₂⟩ := (host_local_invasion hb hα hβ hβ0 hg₁).1
+  obtain ⟨δ₂, hδ₂, k₂⟩ := (host_local_invasion hb hβ hβ0 hg₁).1
     (by rw [syy_hostFitness hb hβ]; exact h₁)
   refine ⟨min δ₁ (min δ₂ δ₃), lt_min hδ₁ (lt_min hδ₂ hδ₃),
     fun y h0 h => k₁ y h0 (h.trans_le (min_le_left _ _)), fun e he h => ?_,

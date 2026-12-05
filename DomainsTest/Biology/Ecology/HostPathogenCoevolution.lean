@@ -108,11 +108,10 @@ example : ∃ y₁ > 0, p₃.hostFitness 0 y₁ 0 < 0 ∧ 0 < p₃.hostFitness y
       0 ≤ S₁ 0 → 0 < S₂ 0 → 0 < I 0 →
       Tendsto (fun t => (S₁ t, S₂ t, I t)) atTop
         (𝓝 (0, p₃.endemicS y₁ 0, p₃.endemicI y₁ 0)) := by
-  obtain ⟨δ, hδ, h⟩ := (Params.coevolution_singularStrategies.2.1 p₃ 0 0
-    (show ContDiffAt ℝ 1 (fun x : ℝ => 3 + x) 0 from ContDiffAt.add contDiffAt_const contDiffAt_id)
-    (show ContDiffAt ℝ 1 (fun _ : ℝ => (1 : ℝ)) 0 from contDiffAt_const)
-    (show ContDiffAt ℝ 1 (fun _ : ℝ => (4 : ℝ)) (0 - 0) from contDiffAt_const) (by norm_num [p₃])
+  obtain ⟨δ, hδ, h⟩ := (Params.coevolution_singularStrategies.2.1 p₃ 0 0 (by norm_num [p₃])
     (by norm_num [p₃]) (by norm_num [p₃]) (by norm_num [Params.R0, p₃])).1
+    (show ContDiffAt ℝ 1 (fun x : ℝ => 3 + x) 0 from ContDiffAt.add contDiffAt_const contDiffAt_id)
+    (show ContDiffAt ℝ 1 (fun _ : ℝ => (4 : ℝ)) (0 - 0) from contDiffAt_const)
     (by rw [p₃_hostGradient]; norm_num)
   have hy : 0 < p₃.hostFitness (δ / 2) 0 0 := by rw [p₃_hostFitness]; positivity
   obtain ⟨-, hf, -, hconv⟩ := h (δ / 2) (by rw [sub_zero, abs_of_pos (by positivity)]; positivity)
