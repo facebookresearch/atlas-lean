@@ -92,7 +92,8 @@ theorem exists_surjective_of_frob {K : Type*} [Field K] [Algebra ℚ K]
 /-- **Infinitely many primes have a place of degree one in a number field**, assuming the
 Chebotarev density theorem in the form `UniformBoundModL.ChebotarevDensity`: for every
 `φ : Gal(ℚ̄/ℚ) →* G` with open kernel, every subset `C ⊆ G` stable under conjugation and every
-finite set `S` of natural numbers, `primeRatio (frobPrimes φ C S) s` tends to
+finite set `S` of natural numbers, the ratio `(∑_{p ∈ X} p^{-s}) / (∑_p p^{-s})` of sums over
+primes, for `X = frobPrimes φ C S`, tends to
 `|C ∩ φ(Gal(ℚ̄/ℚ))| / |φ(Gal(ℚ̄/ℚ))|` as `s → 1⁺`, where `frobPrimes φ C S` is the set of `p ∉ S`
 having an arithmetic Frobenius element `σ` at a maximal ideal of `ℤ̄` over `p` with `φ σ ∈ C`.
 Under this hypothesis, for every number field `K` there are infinitely many primes `p` with a
