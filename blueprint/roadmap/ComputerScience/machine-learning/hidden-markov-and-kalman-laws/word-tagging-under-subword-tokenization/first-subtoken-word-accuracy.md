@@ -1,45 +1,34 @@
 # First-subtoken word accuracy
 
-A tagger that reads subword tokens still has to be scored against one gold tag per word. The first-subtoken rule reads exactly one predicted tag for each word, at its first subtoken, and divides by the number of gold words.
+A subword tagger can make several predictions for one gold word. First-subtoken word accuracy compares one prediction per scored word with its gold tag, regardless of how many subtokens it contains.
 
-Fix a [word alignment](word-alignment-of-subtokens.md) $B_1,\dots,B_n$ of $n\ge 1$ scored words into token positions $1,\dots,m$, with first subtokens $f_k=\min B_k$. Fix a finite tag set $T$, a gold tag $g_k\in T$ for each scored word, and a predicted tag $p_i\in T$ at every position $i$. A tagger that outputs scores rather than tags has $p_i$ its highest-scoring tag, with ties broken by a rule fixed before scoring. The **first-subtoken readout** is $\hat y_k=p_{f_k}$ for $k=1,\dots,n$, and the **first-subtoken word accuracy** is
+Fix a [word alignment](word-alignment-of-subtokens.md) of $n\ge1$ scored words. Let $f_k$ be the first subtoken position of word $k$. Fix a finite nonempty tag set $T$, one gold tag $g_k\in T$ for each scored word, and predicted tags $p_i\in T$ at the token positions. If the input consists of score vectors, first choose a highest-scoring tag using a fixed tie rule. The first-subtoken readout is $\hat y_k=p_{f_k}$. Its **word accuracy** is
 
 $$
 \operatorname{Acc}=\frac{\#\{k\in\{1,\dots,n\}:\hat y_k=g_k\}}{n}.
 $$
 
-So $1-\operatorname{Acc}$ is the [empirical risk](../../generalization-bounds-and-concentration/empirical-risk.md) for [the 0-1 loss](../../pac-learning/risk-of-the-0-1-loss/zero-one-loss.md) of the predictor $k\mapsto\hat y_k$ on the $n$ examples $(k,g_k)$, that is, the [miscount over the sample size](../../pac-learning/risk-of-the-0-1-loss/empirical-risk-zero-one-loss-eq-miscount.md). Viewing $\hat y$ and $g$ as functions on $\{1,\dots,n\}$, $n(1-\operatorname{Acc})$ is their Hamming distance, Mathlib's `hammingDist`.
+A word with no gold tag is not included among the $n$ scored words. When there are none, the per-word score is undefined.
 
-## What the readout ignores
+## Expansion
 
-Only the $n$ predictions $p_{f_1},\dots,p_{f_n}$ enter $\operatorname{Acc}$. With the alignment and these predictions held fixed, changing the prediction at a continuation subtoken, at a special or padding position, or at any other unscored position leaves $\operatorname{Acc}$ unchanged. Two alignments of the same words that read the same tags $p_{f_1},\dots,p_{f_n}$ give the same $\operatorname{Acc}$, whatever the sizes of their blocks. When every block is a single position, $\operatorname{Acc}$ is ordinary per-word tagging accuracy; the held-out sentence of the [two-word tagging trellis](../two-word-tagging-trellis.md#turn-the-words-around-a-held-out-prediction) scores $1/2$.
+**Matches and errors.** Each scored word contributes either a match or an error, never both. If $c$ words match, $n-c$ do not. Thus the [empirical risk](../../generalization-bounds-and-concentration/empirical-risk.md) for [0–1 loss](../../pac-learning/risk-of-the-0-1-loss/zero-one-loss.md) is $(n-c)/n=1-\operatorname{Acc}$, by the [miscount formula](../../pac-learning/risk-of-the-0-1-loss/empirical-risk-zero-one-loss-eq-miscount.md). On the two aligned tag sequences, the Hamming distance counts those $n-c$ mismatches. It is not itself the accuracy.
 
-## Not the subtoken count
-
-Copying each gold tag to every subtoken of its word and scoring every such subtoken gives a different number,
+**Comparing scoring rules.** For comparison only, suppose we copy each gold tag to every subtoken in its block and score all those positions. This is an alternative evaluation, not the first-subtoken rule or a claim about the training procedure. Writing $M=\sum_k |B_k|$, it gives
 
 $$
-S=\frac{\sum_{k=1}^n\#\{i\in B_k:p_i=g_k\}}{M},\qquad M=\sum_{k=1}^n|B_k|.
+S=\frac{\sum_{k=1}^n\#\{i\in B_k:p_i=g_k\}}{M}.
 $$
 
-Since every block is nonempty, $M\ge n$, with equality exactly when every block is a single position; then $S=\operatorname{Acc}$. Otherwise $S$ gives word $k$ a weight $|B_k|$ and reads predictions that the first-subtoken readout ignores.
+Every block is nonempty, so $M\ge n$. If every block is a singleton then $M=n$ and the scores coincide. With longer blocks they **can** differ, but need not: a single two-piece word tagged $A$ with predictions $(A,A)$ scores $1$ under both rules. The alternative weights each word's within-block accuracy by $|B_k|/M$; the word score always gives each word weight $1/n$.
 
-## Boundary checks
+**Boundary checks.** One three-piece word with gold tag $A$ and predictions $(B,A,A)$ has $\operatorname{Acc}=0$ and $S=2/3$. Replacing its predictions by $(A,B,B)$ gives $1$ and $1/3$. In the [paired-input example](word-alignment-of-subtokens.md#example), the prediction at `##ing` can change without changing word accuracy. The held-out imperative in the [two-word tagging trellis](../two-word-tagging-trellis.md#turn-the-words-around-a-held-out-prediction) has singleton blocks and scores $1/2$.
 
-- One word with three subtokens, gold tag $A$. Predictions $(B,A,A)$ give $\operatorname{Acc}=0$ and $S=2/3$; predictions $(A,B,B)$ give $\operatorname{Acc}=1$ and $S=1/3$.
-- Two words, the first with three subtokens and the second with one, gold tags $(A,B)$ and predictions $(B,A,A\mid B)$. The readout is $(B,B)$, so $\operatorname{Acc}=1/2$, while $S=3/4$.
-- In the [alignment example](word-alignment-of-subtokens.md#example), correct tags at all seven first subtokens give $\operatorname{Acc}=7/7$ whatever is predicted at `##ing` or at the special positions; $S$ is $8/8$ or $7/8$ according to the prediction at `##ing`.
-- With no scored word there is no score: $n=0$ is excluded, and a word without a gold tag is not among the $n$.
-
-## Changing the tokenizer
-
-Everything above holds the alignment and the predictions fixed. Retokenizing the same words gives other blocks, and a model run or retrained on the new tokens gives other predictions. $\operatorname{Acc}$ still divides by the same $n$ gold words, so two tokenizations are scored on one denominator; which of them yields the better tagger is an empirical question that this definition does not answer.
+For fixed first-subtoken predictions and fixed gold tags, changing only predictions at ignored positions cannot affect the word score. Retokenizing or retraining **can** change the readout, but a constant tagger is a counterexample to the claim that it must. Whether a change improves accuracy is an empirical question.
 
 ## Depends on
 
-- [Word alignment of a subtoken sequence](word-alignment-of-subtokens.md)
-- [The 0-1 loss as an abstract loss](../../pac-learning/risk-of-the-0-1-loss/zero-one-loss.md)
-- [Empirical risk](../../generalization-bounds-and-concentration/empirical-risk.md)
+- [Word alignment of a subtoken sequence](word-alignment-of-subtokens.md).
 
 ## Proof depends on
 
@@ -47,6 +36,6 @@ None (definition).
 
 ## Sources
 
-- J. Devlin, M.-W. Chang, K. Lee and K. Toutanova, [*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*, NAACL-HLT 2019](https://aclanthology.org/N19-1423.pdf), §5.3 (p. 4179): CoNLL-2003 named entity recognition formulated as a tagging task, using the representation of the first sub-token as the input to the token-level classifier. The paper reports entity F1 there, not accuracy; only the readout is taken from it.
-- S. Bird, E. Klein and E. Loper, [*Natural Language Processing with Python*, chapter 5, online edition updated for NLTK 3.0](https://www.nltk.org/book/ch05.html), §4.4 “Evaluation”: a tagger is correct on a word when its tag equals the gold standard tag; §5.2 “Separating the Training and Testing Data”: accuracy on held-out test sentences; §5.7 “Performance Limitations”: gold and predicted tags compared word by word in a confusion matrix.
-- D. Jurafsky and J. H. Martin, [*Speech and Language Processing*, January 2026 draft, chapter 17, §17.2 (p. 5)](https://web.stanford.edu/~jurafsky/slp3/old_jan26/17.pdf): accuracy as the percentage of test-set tags that match the gold labels; [chapter 10, §10.5.3, paragraph “Tokenization and NER” (p. 18)](https://web.stanford.edu/~jurafsky/slp3/old_jan26/10.pdf): training copies each word's gold tag to all of its subword tokens, and decoding takes the argmax tag of the first subword token, ignoring the tags of the others.
+- J. Devlin, M.-W. Chang, K. Lee and K. Toutanova, [*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*](https://aclanthology.org/N19-1423.pdf), §5.3 (p. 4179): the first subtoken's representation supplies the word's tag prediction. The reported entity metric is F1; that paper is not the source for the word-accuracy formula.
+- D. Jurafsky and J. H. Martin, [*Speech and Language Processing*, January 2026 draft, §17.2](https://web.stanford.edu/~jurafsky/slp3/old_jan26/17.pdf): percentage of test-word tags matching the human gold labels. [§10.5.3, paragraph “Tokenization and NER”](https://web.stanford.edu/~jurafsky/slp3/old_jan26/10.pdf) distinguishes copying labels for training from taking the first subword's tag for decoding.
+- S. Bird, E. Klein and E. Loper, [*Natural Language Processing with Python*, chapter 5](https://www.nltk.org/book/ch05.html), §§5.2 and 5.7: separating training and testing data and comparing gold and predicted tags.

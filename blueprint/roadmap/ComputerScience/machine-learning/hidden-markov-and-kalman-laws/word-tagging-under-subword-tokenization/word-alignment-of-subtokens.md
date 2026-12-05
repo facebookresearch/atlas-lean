@@ -1,20 +1,24 @@
 # Word alignment of a subtoken sequence
 
-A subword tokenizer can split one word into several tokens and can add tokens that belong to no word. A word alignment records, for each scored word, which token positions came from it.
+A tokenizer can split one input word into several subtokens. To read one prediction per gold word, keep the tokenizer's correspondence with word **occurrences**, not just the text of the word.
 
-Fix $n\ge 1$ scored words $w_1,\dots,w_n$ in reading order and a tokenization of the same text into positions $1,\dots,m$. Some positions hold special tokens that the tokenizer adds, such as a classification token, a separator or padding. A **word alignment** is a sequence of sets $B_1,\dots,B_n\subseteq\{1,\dots,m\}$ such that
+Fix a tokenization with positions $1,\dots,m$ and a correspondence from input word occurrences to gold words (supply pre-tokenized gold words or verify this correspondence). Let $u(i)$ be the tokenizer's word identity for position $i$, or $\bot$ for a special or padding position. For an input pair use the key `(sequence_id, word_id)`: local word indices start at zero in each sequence. Let $a_1,\ldots,a_n$, with $n\ge1$, be the distinct identities of the scored gold words in reading order. None is $\bot$.
 
-1. every $B_k$ is nonempty;
-2. $\max B_k<\min B_{k+1}$ for $1\le k<n$;
-3. no $B_k$ contains a special or padding position.
+The **word alignment** consists of the complete blocks
 
-$B_k$ is the **block** of $w_k$, the set of positions of the subword tokens derived from it. Its **first subtoken** is $f_k=\min B_k$; the other positions of $B_k$ are its continuation subtokens. A position in no block is unscored: it holds a special token or a token of a word left out of scoring.
+$$
+B_k=\{i\in\{1,\ldots,m\}:u(i)=a_k\},\qquad k=1,\ldots,n.
+$$
 
-Condition 2 orders the blocks: it makes them pairwise disjoint and gives $f_1<f_2<\dots<f_n$. To construct these sets from tokenizer output, first ensure that the tokenizer’s words are the gold words: supply pre-tokenized gold words (the `is_split_into_words` option), or verify an explicit alignment to them. For a single sequence, the zero-based index $k-1$ identifies the $k$th input word when all words are scored. For a **pair** of sequences, a word index is local to its sequence. Use the pair `(sequence_id, word_id)` to identify a word, omit special or padding positions, and enumerate the scored words first by sequence, then by their local word index. Thus positions reporting word index zero in two different sequences do not belong to the same block.
+Require every block to be nonempty and the tokenization to preserve their order: $\max B_k<\min B_{k+1}$ for $1\le k<n$. Its first subtoken for word $k$ is $f_k=\min B_k$. No position whose identity is $a_k$ may be dropped, even if it is a continuation rather than the first piece. A position with no scored identity is not evaluated.
+
+## Expansion
+
+The blocks are disjoint because one position has only one word identity and the scored identities are distinct. The ordering requirement then gives $f_1<\dots<f_n$. On a single sequence with all words scored, $a_k$ uses local word index $k-1$. On paired input, the first word of either sequence has local index zero; the sequence component distinguishes them.
 
 ## Example
 
-The input *my dog is cute* / *he likes playing*, tokenized as `[CLS] my dog is cute [SEP] he likes play ##ing [SEP]`, has $m=11$ positions and $n=7$ words. Positions $1$, $6$ and $11$ are special. The blocks are $\{2\},\{3\},\{4\},\{5\},\{7\},\{8\}$ and $\{9,10\}$; the first subtoken of *playing* is position $9$. Only the block of *playing* has a continuation subtoken.
+The input *my dog is cute* / *he likes playing*, tokenized as `[CLS] my dog is cute [SEP] he likes play ##ing [SEP]`, has eleven positions and seven words. Positions 1, 6 and 11 are special. The blocks are $\{2\},\{3\},\{4\},\{5\},\{7\},\{8\},\{9,10\}$. Both `play` and `##ing` carry the identity of *playing*. Taking only $\{10\}$ would therefore not be an alignment of this tokenizer output: its first subtoken is `play` at 9, not `##ing` at 10.
 
 ## Depends on
 
@@ -26,6 +30,5 @@ None (definition).
 
 ## Sources
 
-- J. Devlin, M.-W. Chang, K. Lee and K. Toutanova, [*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*, NAACL-HLT 2019](https://aclanthology.org/N19-1423.pdf), §3, “Input/Output Representations” (p. 4174): WordPiece tokens and the special `[CLS]` and `[SEP]` tokens; Figure 2 (p. 4175): the input tokenized above, with *playing* split into `play` and `##ing`; §5.3 (p. 4179): sub-tokens of the words of a tagging task.
-- Hugging Face Transformers v4.46.0, [Tokenizer reference](https://huggingface.co/docs/transformers/v4.46.0/en/main_classes/tokenizer): `word_ids` gives a word index or `None`; `sequence_ids` distinguishes the input sequences in a pair, and `word_to_tokens` takes both a word index and a `sequence_index`. See also `is_split_into_words` for pre-tokenized input and `pad_token` for padding.
-- D. Jurafsky and J. H. Martin, [*Speech and Language Processing*, January 2026 draft, chapter 10, §10.5.3, paragraph “Tokenization and NER” (p. 18)](https://web.stanford.edu/~jurafsky/slp3/old_jan26/10.pdf): word-level tags do not align with WordPiece tokens, and each word owns the subword tokens derived from it.
+- Hugging Face Transformers v4.46.0, [Tokenizer reference](https://huggingface.co/docs/transformers/v4.46.0/en/main_classes/tokenizer): `BatchEncoding.word_ids`, `sequence_ids`, and `word_to_tokens` identify all tokens of a word and distinguish word indices in paired inputs. See `is_split_into_words` for pre-tokenized input and `pad_token` for padding.
+- J. Devlin, M.-W. Chang, K. Lee and K. Toutanova, [*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*](https://aclanthology.org/N19-1423.pdf), §3, “Input/Output Representations”, and Figure 2: special tokens and the split of *playing* in the paired-input example.
