@@ -36,6 +36,14 @@ distributions agree. The hypotheses $k \ge 2$ and $n \ge 1$ make the two learnin
 rounds the regret is $0$. The proof gives $R_n \le \log(k)/\eta + \eta n k$ and $R_n \le \log(k)/\eta + \eta n k / 2$
 for every $\eta > 0$; the two learning rates minimize these bounds.
 
+*The textbook statements.* Lattimore and Szepesvári fix the number of arms: "Let $k > 1$ be the number of arms. A
+$k$-armed adversarial bandit is an arbitrary sequence of reward vectors $(x_t)_{t=1}^n$, where $x_t \in [0, 1]^k$"
+(Section 11.1, p. 148). Their Theorem 11.1 (p. 153) reads: "Let $x \in [0, 1]^{n \times k}$ and $\pi$ be the policy of
+Exp3 (Algorithm 9) with learning rate $\eta = \sqrt{\log(k)/(nk)}$. Then, $R_n(\pi, x) \le 2\sqrt{nk \log(k)}$." Their
+Theorem 11.2 (p. 156) reads: "Let $x \in [0, 1]^{n \times k}$ be an adversarial bandit and $\pi$ be the policy of Exp3
+with learning rate $\eta = \sqrt{2 \log(k)/(nk)}$. Then, $R_n(\pi, x) \le \sqrt{2nk \log(k)}$." The statement above
+gives both bounds, for the same $k \ge 2$, and states $n \ge 1$, which the two theorems leave implicit.
+
 ## Proof
 
 Let $y = 1 - x \in [0,1]^{n \times k}$ be the loss table. For a sequence of arms $a = (a_1, \dots, a_n)$, the history of
@@ -84,38 +92,6 @@ $y \in [0,1]^{n \times k}$. Both depend only on $a_1, \dots, a_t$.
    step 1 gives in the same way $R_n \le \log(k)/\eta + \eta n k / 2$, which is $\sqrt{2nk\log k}$ for
    $\eta = \sqrt{2\log(k)/(nk)}$.
 
-## Depends on
-
-- [Oblivious adversarial bandits](oblivious-adversarial-bandits.md)
-- [Policy for an oblivious adversarial bandit](oblivious-adversarial-bandit-model/policy.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
-- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
-
-## Proof depends on
-
-- [The second-order Hedge bound](../../online-learning-and-boosting/hedge-algorithm/alg-loss-le-sq.md)
-- [The second-order Hedge bound with coefficient $\eta/2$](../../online-learning-and-boosting/hedge-algorithm/alg-loss-le-half-sq.md)
-- [Closed form of the Hedge weights](../../online-learning-and-boosting/hedge-algorithm/weights-apply.md)
-- [Hedge weights after a sequence of rounds](../../online-learning-and-boosting/hedge-algorithm/weights.md)
-- [Loss of the Hedge algorithm](../../online-learning-and-boosting/hedge-algorithm/alg-loss.md)
-- [Summed second moments of the Hedge losses](../../online-learning-and-boosting/hedge-algorithm/alg-sq.md)
-- [Total loss of an expert](../../online-learning-and-boosting/hedge-algorithm/expert-loss.md)
-- [Nonnegative losses](../../online-learning-and-boosting/hedge-algorithm/nonneg.md)
-- [Action law of a policy on a reward table](oblivious-adversarial-bandit-model/action-law.md)
-- [Product formula for the action law of a bandit policy](action-law-of-a-bandit-policy-on-a-fixed-reward-table.md)
-- [EXP3 importance-weighted loss estimate](../../../../Probability/moments/exp3-loss-estimator/loss-est.md)
-- [Loss Est expectation](../../../../Probability/moments/exp3-loss-estimator/loss-est-expectation.md)
-- [Regret in reward form as expected loss minus the smallest loss](regret-eq-expect-sub-inf.md)
-- [Expectation under a probability mass function](../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect.md)
-- [Expectation on a finite type](../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect-eq-sum.md)
-- [Additivity of expectation on a finite type](../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect-add.md)
-- [Homogeneity of expectation on a finite type](../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect-const-mul.md)
-- [Expectation of a constant on a finite type](../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect-const.md)
-- [Expectation of a finite sum](../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect-sum.md)
-- [Monotonicity of expectation](../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect-le-expect.md)
-- [Termwise comparison of finite sums](../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum.md)
-
 ## Related topics
 
 - [Exp3 with uniform mixing](../../online-learning-and-boosting/regret-in-the-experts-setting/exp3-gamma-weak-regret.md):
@@ -124,6 +100,7 @@ $y \in [0,1]^{n \times k}$. Both depend only on $a_1, \dots, a_t$.
 
 ## Sources
 
-- T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020 (author copy): Section 11.3
-  (Exp3, Eq. (11.7), p. 152), Algorithm 9 and Theorem 11.1 (p. 153) with its proof (pp. 153–155), and Theorem 11.2
-  (p. 156) with its proof (pp. 156–157). <https://tor-lattimore.com/downloads/book/book.pdf>
+- T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020 (author copy): Section 11.1
+  (p. 148), Section 11.3 (Exp3, Eq. (11.7), p. 152), Algorithm 9 and Theorem 11.1 (p. 153) with its proof
+  (pp. 153–155), and Theorem 11.2 (p. 156) with its proof (pp. 156–157).
+  <https://tor-lattimore.com/downloads/book/book.pdf>

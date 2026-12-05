@@ -47,27 +47,6 @@ same hypotheses: the quadratic bound $e^{-y} \le 1 - y + y^2/2$ for $y \ge 0$ re
 This is the argument of [the second-order Hedge bound](alg-loss-le-sq.md), with step 1 in place of
 $e^{-y} \le 1 - y + y^2$.
 
-## Depends on
-
-- [Hedge weight update](update.md)
-- [Hedge weights after a sequence of rounds](weights.md)
-- [Total weight of the Hedge experts](total.md)
-- [Loss of a Hedge round](round-loss.md)
-- [Weighted second moment of a Hedge round](round-sq.md)
-- [Loss of the Hedge algorithm](alg-loss.md)
-- [Summed second moments of the Hedge losses](alg-sq.md)
-- [Total loss of an expert](expert-loss.md)
-- [Nonnegative losses](nonneg.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
-
-## Proof depends on
-
-- [Closed form of the Hedge weights](weights-apply.md)
-- [Termwise comparison of finite sums](../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum.md)
-- [Multiplying a finite sum by a constant](../../../../Algebra/big-operators/finite-sums-and-products-in-rings/mul-sum.md)
-- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
-
 ## Sources
 
 - T. Lattimore and Cs. Szepesvári, *Bandit Algorithms*, Cambridge University Press, 2020 (author copy), Eq. (11.14)
