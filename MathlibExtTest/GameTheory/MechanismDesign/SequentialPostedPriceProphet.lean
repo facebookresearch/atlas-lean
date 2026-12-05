@@ -85,6 +85,14 @@ example :
     half_integral_sum_optimalPay_le_sequentialPostedPriceRevenue hH_pos fH_cont fH_pos fH_reg
       (Equiv.swap 0 1)⟩
 
+-- The prophet prices do not depend on the order: the same prices earn half of every admissible
+-- mechanism's revenue in every order at once.
+example {p x : (Fin 2 → ℝ) → Fin 2 → ℝ} (hadm : IsFeasibleBICIR fH hH p x) :
+    ∀ σ : Equiv.Perm (Fin 2),
+      (∫ t, ∑ i, x t i ∂(Measure.pi (valueLaw fH (fun _ => 0) hH))) / 2 ≤
+        sequentialPostedPriceRevenue (valueLaw fH (fun _ => 0) hH) σ (prophetPrice fH hH fH_one) :=
+  fun σ => half_integral_sum_pay_le_sequentialPostedPriceRevenue hH_pos fH_cont fH_pos fH_reg σ hadm
+
 -- The existence form: nonnegative prices whose mechanism is admissible, DSIC, individually
 -- rational and normalized, with half of every admissible mechanism's revenue.
 example (σ : Equiv.Perm (Fin 2)) :
@@ -206,6 +214,22 @@ example (i : Fin 2) : prophetPrice fH hH fH_one i =
   have h1 : 1 ≤ hH i := by fin_cases i <;> norm_num [hH]
   rw [prophetPrice_eq_thresholdPrice hH_pos fH_cont fH_pos fH_reg]
   exact thresholdPrice_fH i (by linarith [hτ.1]) (by linarith [hτ.2])
+
+-- **Why the cutoff must be positive.** At the cutoff `0` the threshold price on `[0, 1]` is the
+-- monopoly price `1/2`, so the value `1/4` does not buy; its virtual prize is `0`, which lies in
+-- the accept set `[0, ∞)` of the single-threshold rule at cutoff `0`.
+example : thresholdPrice fH hH fH_one 0 0 = 1 / 2 ∧ ¬ thresholdPrice fH hH fH_one 0 0 ≤ 1 / 4 ∧
+    virtualPrize fH hH fH_one 0 ![1 / 4, 0] = 0 ∧
+    virtualPrize fH hH fH_one 0 ![1 / 4, 0] ∈ Ici (0 : ℝ) := by
+  have hp : thresholdPrice fH hH fH_one 0 0 = 1 / 2 := by
+    rw [thresholdPrice_fH 0 (by norm_num [hH]) (by norm_num [hH])]
+    norm_num [hH]
+  have hz : (1 / 4 : ℝ) ∈ Icc 0 (hH 0) := by norm_num [hH]
+  have h0 : virtualPrize fH hH fH_one 0 ![1 / 4, 0] = 0 := by
+    simp only [virtualPrize, Matrix.cons_val_zero]
+    rw [score_fH 0 hz]
+    norm_num [hH]
+  exact ⟨hp, by rw [hp]; norm_num, h0, by rw [h0]; exact mem_Ici.2 le_rfl⟩
 
 /-! ### Ties: a value equal to the price buys, and its prize equals the cutoff -/
 

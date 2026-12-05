@@ -25,8 +25,9 @@ Fix any order `σ` of the bidders. Let `OPT` be the optimal expected revenue ove
 Bayesian incentive-compatible, interim individually rational mechanisms with integrable payments
 (`SingleItemOptimalAuction.IsFeasibleBICIR`), attained by Myerson's virtual-score auction. Offer
 the item to the bidders in the order `σ` at the personal prices `prophetPrice`: bidder `i`'s price
-is the least value in `[0, h i]` whose virtual value is at least `τ = OPT / 2`, and bidders whose
-virtual values never reach `τ` are skipped (they get the unattainable price `h i + 1`). The
+is the infimum of the values in `[0, h i]` whose virtual value is at least `τ = OPT / 2`, attained
+because `φᵢ` is continuous, and bidders whose virtual values never reach `τ` are skipped (they get
+the unattainable price `h i + 1`). The prices do not depend on the order. The
 expected actual payments of this sequential posted-price mechanism are at least `OPT / 2`
 (`half_integral_sum_pay_le_sequentialPostedPriceRevenue`).
 
@@ -81,7 +82,7 @@ open MathlibExt.GameTheory.MechanismDesign.SingleItemOptimalAuction
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemOptimalAuction
 
-/-- The score winner collects the largest positive part of the scores:
+/-- With at least one bidder, the score winner collects the largest positive part of the scores:
 `∑ⱼ sⱼ xⱼ(s) = maxⱼ sⱼ⁺`. -/
 theorem sum_mul_scoreWinAlloc_eq_sup' {n : ℕ} [Nonempty (Fin n)] (s : Fin n → ℝ) :
     ∑ j, s j * scoreWinAlloc s j =
@@ -114,16 +115,17 @@ variable {n : ℕ} {f : Fin n → ℝ → ℝ} {h : Fin n → ℝ}
   {hf1 : ∀ i, ∫ t in (0 : ℝ)..h i, f i t = 1}
 
 variable (f h hf1) in
-/-- **Threshold price** for the virtual-value cutoff `τ`: the least value `v ∈ [0, h i]` whose
-virtual score `score f h hf1 i v` (Myerson's virtual value on the support) is at least `τ`, if
-some value in `[0, h i]` reaches `τ`; otherwise the unattainable price `h i + 1`, which no value
-in the support accepts, so bidder `i` is skipped. -/
+/-- **Threshold price** for the virtual-value cutoff `τ`: if some value `v ∈ [0, h i]` has virtual
+score `score f h hf1 i v` (Myerson's virtual value on the support) at least `τ`, the infimum of
+those values; otherwise `h i + 1`, which exceeds every value in the support, so bidder `i` is
+skipped. For continuous positive densities with nondecreasing virtual values the infimum is the
+least such value (`thresholdPrice_le_iff`). -/
 noncomputable def thresholdPrice (τ : ℝ) (i : Fin n) : ℝ := by
   classical
   exact if ∃ v ∈ Icc 0 (h i), τ ≤ score f h hf1 i v then
     sInf {v | v ∈ Icc 0 (h i) ∧ τ ≤ score f h hf1 i v} else h i + 1
 
-/-- Threshold prices are nonnegative. -/
+/-- When every `h i > 0`, threshold prices are nonnegative. -/
 theorem thresholdPrice_nonneg (hh : ∀ i, 0 < h i) (τ : ℝ) (i : Fin n) :
     0 ≤ thresholdPrice f h hf1 τ i := by
   classical
@@ -133,10 +135,12 @@ theorem thresholdPrice_nonneg (hh : ∀ i, 0 < h i) (τ : ℝ) (i : Fin n) :
     exact le_csInf ⟨v, hv, hτ⟩ fun w hw => hw.1.1
   · linarith [hh i]
 
-/-- **The cutoff bridge.** On the support, bidder `i` accepts its threshold price exactly when
-its virtual value reaches the cutoff: `thresholdPrice τ i ≤ z ↔ τ ≤ φᵢ(z)` for `z ∈ [0, h i]`.
-Under regularity the values reaching `τ` form a closed final segment of `[0, h i]`, possibly
-containing a flat part of `φᵢ`, so its least element is accepted (ties accept). -/
+/-- **The cutoff bridge.** For densities `f i` continuous and strictly positive on `[0, h i]`,
+`h i > 0`, normalized by `hf1`, with nondecreasing virtual values on `[0, h i]` (regularity), a
+value `z ∈ [0, h i]` is at least bidder `i`'s threshold price exactly when its virtual value reaches
+the cutoff: `thresholdPrice τ i ≤ z ↔ τ ≤ φᵢ(z)`, for every real `τ`. In particular the values
+reaching `τ` form a closed final segment of `[0, h i]`, possibly containing a flat part of `φᵢ`, and
+when that segment is nonempty the price is its least element (ties accept). -/
 theorem thresholdPrice_le_iff (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
     (hreg : ∀ i, MonotoneOn (virtualValue (f i) 0 (h i) (hf1 i)) (Icc 0 (h i)))
@@ -169,8 +173,8 @@ theorem thresholdPrice_le_iff (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn (
     · intro hzτ
       exact absurd ⟨z, hz, hzτ⟩ hne
 
-/-- **Skipped bidders.** If no value in the support reaches the cutoff, the threshold price is
-the unattainable price `h i + 1`. -/
+/-- **Skipped bidders.** If no value in `[0, h i]` reaches the cutoff, the threshold price is
+`h i + 1`, which exceeds every value in the support. -/
 theorem thresholdPrice_of_forall_lt {τ : ℝ} {i : Fin n}
     (hlt : ∀ v ∈ Icc 0 (h i), score f h hf1 i v < τ) : thresholdPrice f h hf1 τ i = h i + 1 := by
   classical
@@ -192,13 +196,15 @@ virtual score of its value (Myerson's virtual value on the support). -/
 noncomputable def virtualPrize (i : Fin n) (t : Fin n → ℝ) : ℝ :=
   max (score f h hf1 i (t i)) 0
 
-/-- The virtual prizes are measurable. -/
+/-- For densities continuous and strictly positive on `[0, h i]`, `h i > 0`, the virtual prizes
+are measurable. -/
 theorem measurable_virtualPrize (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t) (i : Fin n) :
     Measurable (virtualPrize f h hf1 i) :=
   ((continuous_score hh hfc hfpos i).measurable.comp (measurable_pi_apply i)).max measurable_const
 
-/-- The virtual prizes are bounded, hence integrable under the product law. -/
+/-- For densities continuous and strictly positive on `[0, h i]`, `h i > 0`, normalized by `hf1`,
+the virtual prizes are integrable under the product of the value laws. -/
 theorem integrable_virtualPrize (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t) (i : Fin n) :
     Integrable (virtualPrize f h hf1 i) (Measure.pi (valueLaw f (fun _ => 0) h)) := by
@@ -210,7 +216,8 @@ theorem integrable_virtualPrize (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn
   rw [Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _)]
   exact max_le ((le_abs_self _).trans (hC _)) ((abs_nonneg _).trans (hC 0))
 
-/-- The virtual prizes of different bidders are independent under the product law. -/
+/-- For densities continuous and strictly positive on `[0, h i]`, `h i > 0`, normalized by `hf1`,
+the virtual prizes of different bidders are independent under the product of the value laws. -/
 theorem iIndepFun_virtualPrize (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i))) (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t) :
     iIndepFun (virtualPrize f h hf1) (Measure.pi (valueLaw f (fun _ => 0) h)) := by
@@ -219,8 +226,13 @@ theorem iIndepFun_virtualPrize (hh : ∀ i, 0 < h i)
   exact iIndepFun_pi (X := fun i z => max (score f h hf1 i z) 0) fun i =>
     ((continuous_score hh hfc hfpos i).measurable.max measurable_const).aemeasurable
 
-/-- **The optimal revenue is the prophet's expected prize**: Myerson's optimal expected revenue
-equals `E[maxᵢ φᵢ(vᵢ)⁺]` (Roughgarden, CS364A, Lecture 6, §3). -/
+/-- **The optimal revenue is the prophet's expected prize.** With at least one bidder, under
+independent values with continuous, strictly positive densities `f i` of mass one on `[0, h i]`,
+`h i > 0`, and nondecreasing virtual values on the supports (regularity), the expected revenue of
+Myerson's virtual-score auction, which is the optimal expected revenue
+(`integral_sum_pay_le_optimal`), equals `E[maxᵢ φᵢ(vᵢ)⁺]` (Roughgarden, CS364A, Lecture 6, §3).
+Without regularity the optimal auction irons the virtual values, and `E[maxᵢ φᵢ(vᵢ)⁺]` can exceed
+the optimal revenue. -/
 theorem integral_sum_optimalPay_eq_integral_sup' [Nonempty (Fin n)] (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
@@ -306,7 +318,9 @@ theorem sequentialPostedPrice_truthfulUtility_zero (σ : Equiv.Perm (Fin n)) {p 
 
 variable {f : Fin n → ℝ → ℝ} {h : Fin n → ℝ}
 
-/-- Each allocation is integrable in every own-report slice. -/
+/-- For densities continuous and strictly positive on `[0, h i]`, `h i > 0`, of mass one, each
+allocation of a sequential posted-price mechanism is integrable under the product of the value
+laws in every own-report slice `t ↦ alloc (update t i s) i`, for every real `s`. -/
 theorem integrable_sequentialPostedPrice_alloc_update (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i))) (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
     (hf1 : ∀ i, ∫ t in (0 : ℝ)..h i, f i t = 1) (σ : Equiv.Perm (Fin n)) (p : Fin n → ℝ)
@@ -322,7 +336,9 @@ theorem integrable_sequentialPostedPrice_alloc_update (hh : ∀ i, 0 < h i)
   rw [Real.norm_eq_abs]
   exact abs_le.2 ⟨by linarith [hz.1], hz.2⟩
 
-/-- Each payment is integrable in every own-report slice. -/
+/-- For densities continuous and strictly positive on `[0, h i]`, `h i > 0`, of mass one, each
+payment of a sequential posted-price mechanism is integrable under the product of the value laws
+in every own-report slice `t ↦ pay (update t i s) i`, for every real `s`. -/
 theorem integrable_sequentialPostedPrice_pay_update (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i))) (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
     (hf1 : ∀ i, ∫ t in (0 : ℝ)..h i, f i t = 1) (σ : Equiv.Perm (Fin n)) (p : Fin n → ℝ)
@@ -337,15 +353,17 @@ theorem integrable_sequentialPostedPrice_pay_update (hh : ∀ i, 0 < h i)
   rw [Real.norm_eq_abs]
   exact abs_sequentialPostedPrice_pay_le σ p (update t i s) i
 
-/-- Almost every value profile is nonnegative. -/
+/-- For densities continuous and strictly positive on `[0, h i]`, `h i > 0`, of mass one, almost
+every value profile under the product of the value laws is nonnegative. -/
 theorem ae_forall_nonneg_valueLaw (hh : ∀ i, 0 < h i) (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t) (hf1 : ∀ i, ∫ t in (0 : ℝ)..h i, f i t = 1) :
     ∀ᵐ t ∂(Measure.pi (valueLaw f (fun _ => 0) h)), ∀ j, 0 ≤ t j := by
   filter_upwards [ae_all_iff.2 (ae_mem_Icc hh hfc hfpos hf1)] with t ht j using (ht j).1
 
-/-- **Bayesian incentive compatibility** of every sequential posted-price mechanism on
-`[0, h i]`, from dominant-strategy incentive compatibility at the almost surely nonnegative
-profiles of the other bidders. -/
+/-- **Bayesian incentive compatibility.** Under independent values with continuous, strictly
+positive densities of mass one on `[0, h i]`, `h i > 0`, every sequential posted-price mechanism, in
+every order and at all real prices, is Bayesian incentive compatible on `[0, h i]`: its interim
+rules satisfy `IsIncentiveCompatibleOn` there. -/
 theorem sequentialPostedPrice_bic (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i))) (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
     (hf1 : ∀ i, ∫ t in (0 : ℝ)..h i, f i t = 1) (σ : Equiv.Perm (Fin n)) (p : Fin n → ℝ)
@@ -371,7 +389,9 @@ theorem sequentialPostedPrice_bic (hh : ∀ i, 0 < h i)
     integral_const_mul, integral_const_mul] at key
   exact key
 
-/-- **Interim individual rationality** of every sequential posted-price mechanism. -/
+/-- **Interim individual rationality.** Under independent values with continuous, strictly positive
+densities of mass one on `[0, h i]`, `h i > 0`, every sequential posted-price mechanism, in every
+order and at all real prices, gives every type `s ≥ 0` nonnegative interim utility. -/
 theorem sequentialPostedPrice_interimIR (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i))) (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
     (hf1 : ∀ i, ∫ t in (0 : ℝ)..h i, f i t = 1) (σ : Equiv.Perm (Fin n)) (p : Fin n → ℝ)
@@ -392,9 +412,10 @@ theorem sequentialPostedPrice_interimIR (hh : ∀ i, 0 < h i)
   rw [integral_sub (hA.const_mul s) hP, integral_const_mul] at key
   exact key
 
-/-- **Admissibility**: every sequential posted-price mechanism, in every order and at all real
-prices, belongs to the benchmark class of feasible Bayesian incentive-compatible, interim
-individually rational mechanisms with integrable payments. -/
+/-- **Admissibility.** Under independent values with continuous, strictly positive densities of mass
+one on `[0, h i]`, `h i > 0`, every sequential posted-price mechanism, in every order and at all
+real prices, belongs to the benchmark class `IsFeasibleBICIR f h` of feasible Bayesian
+incentive-compatible, interim individually rational mechanisms with integrable payments. -/
 theorem isFeasibleBICIR_sequentialPostedPrice (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i))) (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
     (hf1 : ∀ i, ∫ t in (0 : ℝ)..h i, f i t = 1) (σ : Equiv.Perm (Fin n)) (p : Fin n → ℝ) :
@@ -411,9 +432,10 @@ theorem isFeasibleBICIR_sequentialPostedPrice (hh : ∀ i, 0 < h i)
   bic := sequentialPostedPrice_bic hh hfc hfpos hf1 σ p
   interimIR i _ hs := sequentialPostedPrice_interimIR hh hfc hfpos hf1 σ p i hs.1
 
-/-- **Revenue is virtual surplus.** With nonnegative prices, the expected actual payments of a
-sequential posted-price mechanism equal its expected virtual surplus (Myerson's identity (4.12)
-with zero lowest-type utility). -/
+/-- **Revenue is virtual surplus.** Under independent values with continuous, strictly positive
+densities of mass one on `[0, h i]`, `h i > 0`, the expected actual payments of a sequential
+posted-price mechanism with nonnegative prices, in any order, equal its expected virtual surplus
+`E[∑ᵢ φᵢ(vᵢ) xᵢ(v)]`: Myerson's revenue identity, in which every lowest type has zero utility. -/
 theorem sequentialPostedPriceRevenue_eq_integral_virtualValue (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i))) (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
     (hf1 : ∀ i, ∫ t in (0 : ℝ)..h i, f i t = 1) (σ : Equiv.Perm (Fin n)) {p : Fin n → ℝ}
@@ -437,11 +459,14 @@ section Prophet
 variable {n : ℕ} {f : Fin n → ℝ → ℝ} {h : Fin n → ℝ}
   {hf1 : ∀ i, ∫ t in (0 : ℝ)..h i, f i t = 1}
 
-/-- **The first acceptor is the first prize above the cutoff.** On the support, with a positive
-cutoff `τ` and the threshold prices, the single-threshold rule that accepts the first virtual
-prize in `[τ, ∞)` in the order `σ` collects exactly the virtual value of the first acceptor of
-the sequential posted-price mechanism: ties are accepted by both, and a bidder with a flat
-virtual value at `τ` is accepted from the start of the flat part. -/
+/-- **The first acceptor is the first prize above the cutoff.** For densities continuous and
+strictly positive on `[0, h i]`, `h i > 0`, normalized by `hf1`, with nondecreasing virtual values
+on the supports, a positive cutoff `τ` and a value profile `t` in the supports, the single-threshold
+rule that accepts the first virtual prize in `[τ, ∞)` in the order `σ` collects exactly
+`∑ᵢ φᵢ(tᵢ) xᵢ(t)` for the sequential posted-price mechanism at the threshold prices. Ties are
+accepted by both, and a bidder with a flat virtual value at `τ` is accepted from the start of the
+flat part. The cutoff must be positive: at `τ = 0` the prize `φᵢ⁺ = 0` of a bidder with negative
+virtual value would be accepted. -/
 theorem singleThresholdReward_virtualPrize_eq (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i))) (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
     (hreg : ∀ i, MonotoneOn (virtualValue (f i) 0 (h i) (hf1 i)) (Icc 0 (h i)))
@@ -481,19 +506,22 @@ theorem singleThresholdReward_virtualPrize_eq (hh : ∀ i, 0 < h i)
     exact Set.indicator_of_notMem hnot _
 
 variable (f h hf1) in
-/-- **Prophet prices**: the threshold prices at the cutoff `τ = OPT / 2`, half of Myerson's
-optimal expected revenue, which equals half the expected maximal virtual prize
-(`prophetPrice_eq_thresholdPrice`). -/
+/-- **Prophet prices**: the threshold prices at the cutoff `τ = R / 2`, where `R` is the expected
+revenue of Myerson's virtual-score auction `optimalPay` under the product of the value laws. They do
+not depend on any order. Under regularity, `R` is the optimal expected revenue
+(`integral_sum_pay_le_optimal`) and, with at least one bidder, equals the expected maximal virtual
+prize (`prophetPrice_eq_thresholdPrice`). -/
 noncomputable def prophetPrice (i : Fin n) : ℝ :=
   thresholdPrice f h hf1
     ((∫ t, ∑ j, optimalPay f h hf1 t j ∂(Measure.pi (valueLaw f (fun _ => 0) h))) / 2) i
 
-/-- Prophet prices are nonnegative. -/
+/-- When every `h i > 0`, prophet prices are nonnegative. -/
 theorem prophetPrice_nonneg (hh : ∀ i, 0 < h i) (i : Fin n) : 0 ≤ prophetPrice f h hf1 i :=
   thresholdPrice_nonneg hh _ i
 
-/-- The prophet prices are the threshold prices at half the expected maximal virtual prize
-`E[maxᵢ φᵢ(vᵢ)⁺] / 2`. -/
+/-- With at least one bidder, under independent values with continuous, strictly positive densities
+of mass one on `[0, h i]`, `h i > 0`, and nondecreasing virtual values (regularity), the prophet
+prices are the threshold prices at half the expected maximal virtual prize `E[maxᵢ φᵢ(vᵢ)⁺] / 2`. -/
 theorem prophetPrice_eq_thresholdPrice [Nonempty (Fin n)] (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i)))
     (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
@@ -505,10 +533,15 @@ theorem prophetPrice_eq_thresholdPrice [Nonempty (Fin n)] (hh : ∀ i, 0 < h i)
   unfold prophetPrice
   rw [integral_sum_optimalPay_eq_integral_sup' hh hfc hfpos hreg]
 
-/-- **Sequential posted prices earn half of the optimal revenue**, in every order: the expected
-actual payments of the sequential posted-price mechanism at the prophet prices are at least half
-of Myerson's optimal expected revenue (Roughgarden, CS364A, Lecture 6, Theorem 2.1 and §3; Chawla,
-Hartline, Malec and Sivan, §5.2, Theorem 10). The prices are the same for every order. -/
+/-- **Sequential posted prices earn half of the optimal revenue.** For any number of bidders, under
+independent values with continuous, strictly positive densities `f i` of mass one on `[0, h i]`,
+`h i > 0`, and nondecreasing virtual values on the supports (regularity), in every order `σ` the
+expected actual payments of the sequential posted-price mechanism at the prophet prices are at least
+half the expected revenue of Myerson's virtual-score auction, which is the optimal expected revenue.
+The prices are the same for every order; their cutoff is half that revenue, which, with at least one
+bidder, equals half the expected maximal virtual prize; it is not the median cutoff of Roughgarden's
+proof (Chawla, Hartline, Malec and Sivan, §5.2, Theorem 10; Roughgarden, CS364A, Lecture 6,
+Theorem 2.1 and §3). -/
 theorem half_integral_sum_optimalPay_le_sequentialPostedPriceRevenue (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i))) (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
     (hreg : ∀ i, MonotoneOn (virtualValue (f i) 0 (h i) (hf1 i)) (Icc 0 (h i)))
@@ -577,10 +610,12 @@ theorem half_integral_sum_optimalPay_le_sequentialPostedPriceRevenue (hh : ∀ i
         exact (sequentialPostedPriceRevenue_eq_integral_virtualValue hh hfc hfpos hf1 σ
           fun i => thresholdPrice_nonneg hh τ i).symm
 
-/-- **Half of every admissible mechanism's revenue.** In every order, the sequential
-posted-price mechanism at the prophet prices earns at least half the expected revenue of every
-feasible Bayesian incentive-compatible, interim individually rational mechanism with integrable
-payments under the same product law. -/
+/-- **Half of every admissible mechanism's revenue.** For any number of bidders, under independent
+values with continuous, strictly positive densities `f i` of mass one on `[0, h i]`, `h i > 0`, and
+nondecreasing virtual values on the supports (regularity), in every order `σ` the sequential
+posted-price mechanism at the prophet prices (the same prices for every order) earns at least half
+the expected revenue of every feasible Bayesian incentive-compatible, interim individually rational
+mechanism with integrable payments (`IsFeasibleBICIR f h`) under the same product of value laws. -/
 theorem half_integral_sum_pay_le_sequentialPostedPriceRevenue (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i))) (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
     (hreg : ∀ i, MonotoneOn (virtualValue (f i) 0 (h i) (hf1 i)) (Icc 0 (h i)))
@@ -591,11 +626,13 @@ theorem half_integral_sum_pay_le_sequentialPostedPriceRevenue (hh : ∀ i, 0 < h
   have h2 := half_integral_sum_optimalPay_le_sequentialPostedPriceRevenue hh hfc hfpos hreg σ
   linarith
 
-/-- **A fixed-order sequential posted-price mechanism with half of the optimal revenue.** For
-independent regular values with continuous positive normalized densities on `[0, h i]`, in
-every order `σ` there are nonnegative prices whose sequential posted-price mechanism is
-admissible, DSIC, individually rational and normalized, and whose expected actual payments are
-at least half the expected revenue of every admissible mechanism. -/
+/-- **A fixed-order sequential posted-price mechanism with half of the optimal revenue.** Under
+independent values with continuous, strictly positive densities `f i` of mass one on `[0, h i]`,
+`h i > 0`, and nondecreasing virtual values on the supports (regularity), in every order `σ` there
+are nonnegative prices whose sequential posted-price mechanism is admissible, DSIC, individually
+rational and normalized, and whose expected actual payments are at least half the expected revenue
+of every admissible mechanism. The witness is `prophetPrice f h hf1`, which does not depend on `σ`.
+-/
 theorem exists_sequentialPostedPrice_half_optimalRevenue (hh : ∀ i, 0 < h i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc 0 (h i))) (hfpos : ∀ i, ∀ t ∈ Icc 0 (h i), 0 < f i t)
     (hreg : ∀ i, MonotoneOn (virtualValue (f i) 0 (h i) (hf1 i)) (Icc 0 (h i)))
