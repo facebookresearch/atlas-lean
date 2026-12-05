@@ -25,12 +25,14 @@ instance, without conflating the reduced 1D dual segment with unreduced certific
 carry paired normalization rows or identically-zero rows:
 
 1. **The 8-row displayed LP** with columns `(z_Ls, z_Lk, z_Hs, z_Hk, t_L⁺, t_L⁻, t_H⁺, t_H⁻)` and
-   rows `N⁺(L), N⁻(L), N⁺(H), N⁻(H), IR(L), IR(H), IC(H→L), IC(L→H)`. Because `N⁻ = -N⁺`, dual
-   feasibility and objective depend on `(y 0, y 1)` and `(y 2, y 3)` only through the net
-   normalization multipliers `U_L = y 0 - y 1` and `U_H = y 2 - y 3`. Every real optimal dual
-   satisfies `y ≥ 0`, `U_L = 0`, `U_H = 3 / 2`, `y 6 ∈ [1 / 4, 1 / 2]`, `y 4 = 1 / 2 + y 6`,
-   `y 5 = 1 / 2 - y 6`, and `y 7 = 0` (`isDisplayOptimalDual_iff`). Under the zero-negative-row
-   choice `y 1 = 0` and `y 3 = 0`, the optimal duals form the exact line segment
+   rows `N⁺(L), N⁻(L), N⁺(H), N⁻(H), IR(L), IR(H), IC(H→L), IC(L→H)`. Because `N⁻ = -N⁺`, the
+   column inequalities `Aᵀ y ≥ c` and the objective `b ⬝ y` see `(y 0, y 1)` and `(y 2, y 3)` only
+   through the net normalization multipliers `U_L = y 0 - y 1` and `U_H = y 2 - y 3`. The sign
+   constraint `y ≥ 0` is separate and is checked on each coordinate: replacing `(y 0, y 1) = (0, 0)`
+   by `(-1/2, -1/2)` keeps every column sum and the objective but violates `y ≥ 0`. A real vector
+   is an optimal dual if and only if `y ≥ 0`, `U_L = 0`, `U_H = 3 / 2`, `y 6 ∈ [1 / 4, 1 / 2]`,
+   `y 4 = 1 / 2 + y 6`, `y 5 = 1 / 2 - y 6`, and `y 7 = 0` (`isDisplayOptimalDual_iff`). Under the
+   zero-negative-row choice `y 1 = 0` and `y 3 = 0`, the optimal duals form the exact line segment
    `displayDualAt s` for `s ∈ [1 / 4, 1 / 2]` (`isDisplayOptimalDual_zeroNegNorm_iff`).
 2. **The canonical compiled `FiniteSynthesisLP` formulation** (`TwoValueBuyerCertificate`:
    `Fin 1` agent, types `T1 = fun _ => Fin 2`, outcomes `Fin 2` with `0 = keep` and `1 = sell`,
@@ -51,14 +53,19 @@ carry paired normalization rows or identically-zero rows:
    normalization rows and all 12 inactive zero rows to `0` recovers the exact 1D segment
    `canonicalDualAt s` for `s ∈ [1 / 4, 1 / 2]` (`isCanonicalOptimalDual_canonical_iff`).
    Moreover, because the canonical model retains keep columns (`z_Lk`, `z_Hk`), any negative net
-   upper-normalization weight (`U_L < 0`) violates the keep-column inequality directly, not just
-   nonnegativity (`canonical_neg_upper_fails_keep`).
+   low normalization weight `U_L < 0` violates the low keep-column inequality
+   (`canonical_neg_upper_fails_keep`). This is a column condition, independent of the sign
+   condition: a negative net need not come from a negative entry, and the pair
+   `(y(N⁺(L)), y(N⁻(L))) = (0, 1)` fails the keep column although both entries are nonnegative.
 
-For both formulations, the exact rational checker accepts `displayDualAtQ s` (respectively
-`canonicalDualAtQ s`) at gap `0` if and only if `1 / 4 ≤ s ∧ s ≤ 1 / 2`, at `s = 1 / 2` the
-canonical dual equals `TwoValueBuyerCertificate.dualThree`, and every accepted `canonicalDualAtQ s`
-certifies price `3` against all real rules feasible for `dsicReq`, hence against every individually
-rational, incentive-compatible `Screening.Menu` with sale probabilities in `[0, 1]`.
+The families `displayDualAt s` and `canonicalDualAt s` (and their rational versions) are
+candidates defined for every `s`; this file proves they are optimal duals exactly for
+`1 / 4 ≤ s ≤ 1 / 2`. For both formulations, the exact rational checker accepts `displayDualAtQ s`
+(respectively `canonicalDualAtQ s`) at gap `0` if and only if `1 / 4 ≤ s ∧ s ≤ 1 / 2`. At
+`s = 1 / 2` the canonical dual equals `TwoValueBuyerCertificate.dualThree`, and every accepted
+`canonicalDualAtQ s` certifies price `3` against all real rules feasible for `dsicReq`; by
+`TwoValueBuyerCertificate.isFeasibleRule_menu_iff` these include every individually rational,
+incentive-compatible `Screening.Menu` with sale probabilities in `[0, 1]`.
 
 ## Main results
 
@@ -82,8 +89,9 @@ rational, incentive-compatible `Screening.Menu` with sale probabilities in `[0, 
   when `N⁻(L)`, `N⁻(H)`, and all 12 inactive zero rows carry weight `0`.
 * `TwoValueBuyerDuals.canonical_checks_dualAtQ_iff`: exact rational checker characterization across
   all `s : ℚ` for `TwoValueBuyerCertificate.checks prior primalThree`.
-* `TwoValueBuyerDuals.canonical_neg_upper_fails_keep`: a negative net upper-normalization weight
-  violates the keep-column dual inequality in the canonical full-simplex LP.
+* `TwoValueBuyerDuals.canonical_neg_upper_fails_keep`: a negative net low normalization weight
+  violates the low keep-column dual inequality in the canonical full-simplex LP, whatever the
+  signs of the two entries.
 * `TwoValueBuyerDuals.canonical_optimalRule_of_dualAtQ`: real mechanism optimality of posted
   price `3` certified by `canonicalDualAtQ s` for any `s ∈ [1 / 4, 1 / 2]`.
 -/
@@ -128,11 +136,16 @@ def displayObj : Fin 8 → ℚ := ![0, 0, 0, 0, 1 / 2, -1 / 2, 1 / 2, -1 / 2]
 /-- Primal candidate for posted price `3`: `(0, 1, 1, 0, 0, 0, 3, 0)`. -/
 def displayPrimalThree : Fin 8 → ℚ := ![0, 1, 1, 0, 0, 0, 3, 0]
 
-/-- Real dual on the zero-`N⁻` segment parameterized by `s = y(IC(H→L))`. -/
+/-- Real candidate dual `(0, 0, 3/2, 0, 1/2 + s, 1/2 - s, s, 0)` with `s = y(IC(H→L))` and zero
+`N⁻` weights, defined for every real `s`. It is an optimal dual exactly when
+`1 / 4 ≤ s ≤ 1 / 2` (`isDisplayOptimalDual_zeroNegNorm_iff`). For `s < 1 / 4` the low sell column
+misses by `1 / 2 - 2 s` (by `1 / 2` at `s = 0`); for `s > 1 / 2` the high participation weight
+`1 / 2 - s` is negative. -/
 noncomputable def displayDualAt (s : ℝ) : Fin 8 → ℝ :=
   ![0, 0, 3 / 2, 0, 1 / 2 + s, 1 / 2 - s, s, 0]
 
-/-- Rational dual on the zero-`N⁻` segment parameterized by `s = y(IC(H→L))`. -/
+/-- Rational version of the candidate `displayDualAt`, defined for every rational `s`; the exact
+checker accepts it at gap `0` if and only if `1 / 4 ≤ s ≤ 1 / 2` (`display_checks_dualAtQ_iff`). -/
 def displayDualAtQ (s : ℚ) : Fin 8 → ℚ :=
   ![0, 0, 3 / 2, 0, 1 / 2 + s, 1 / 2 - s, s, 0]
 
@@ -142,7 +155,8 @@ def IsDisplayDualFeasible (y : Fin 8 → ℝ) : Prop :=
     ∀ c, (displayObj c : ℝ) ≤
       Matrix.mulVec (Matrix.transpose (Matrix.map displayMatrix (fun q : ℚ => (q : ℝ)))) y c
 
-/-- Dual optimality for the real cast of the 8-row displayed LP. -/
+/-- Dual optimality for the real cast of the 8-row displayed LP: `y` is dual-feasible, with
+`b ⬝ y ≤ b ⬝ y'` for every dual-feasible `y'`. -/
 def IsDisplayOptimalDual (y : Fin 8 → ℝ) : Prop :=
   IsDisplayDualFeasible y ∧
     ∀ y', IsDisplayDualFeasible y' →
@@ -183,7 +197,12 @@ private theorem display_mulVec_transpose (y : Fin 8 → ℝ) :
     (simp [Matrix.mulVec, dotProduct, Fin.sum_univ_eight, Matrix.transpose, Matrix.map,
       Matrix.of_apply, displayMatrix]; ring)
 
-/-- Column-by-column characterization of dual feasibility for the 8-row displayed LP. -/
+/-- **Dual feasibility of the 8-row displayed LP, column by column.** With `U_L = y 0 - y 1` and
+`U_H = y 2 - y 3`, a real vector `y` is dual-feasible if and only if `y ≥ 0` (every coordinate),
+`U_L ≥ 0` and `U_H ≥ 0` (keep columns), `U_L - y 4 + 3 y 6 - y 7 ≥ 0` (low sell column),
+`U_H - 3 y 5 - 3 y 6 + y 7 ≥ 0` (high sell column), and the two charge equalities
+`y 4 - y 6 + y 7 = 1 / 2` and `y 5 + y 6 - y 7 = 1 / 2`. Each equality combines the inequalities
+of the positive and negative part of one charge. -/
 theorem isDisplayDualFeasible_iff (y : Fin 8 → ℝ) :
     IsDisplayDualFeasible y ↔
       (∀ r, 0 ≤ y r) ∧
@@ -319,9 +338,10 @@ theorem isDisplayOptimalDual_iff_shift (y : Fin 8 → ℝ) :
       by simp, by simp, by simp⟩
     fin_cases r <;> simp <;> linarith
 
-/-- Shifting paired normalization rows `(y 0, y 1)` by `tL ≥ 0` and `(y 2, y 3)` by `tH ≥ 0`
-yields further optimal duals in the 8-row displayed LP, showing that the `y 1 = y 3 = 0`
-condition is needed to reduce the optimal dual set to the 1D segment `displayDualAt`. -/
+/-- Starting from `displayDualAt s` with `s ∈ [1 / 4, 1 / 2]`, shifting the paired normalization
+rows `(y 0, y 1)` by `tL ≥ 0` and `(y 2, y 3)` by `tH ≥ 0` yields further optimal duals in the
+8-row displayed LP, showing that the `y 1 = y 3 = 0` condition is needed to reduce the optimal
+dual set to the 1D segment `displayDualAt`. -/
 theorem display_negNorm_shift_optimal {s tL tH : ℝ} (hlo : 1 / 4 ≤ s) (hhi : s ≤ 1 / 2)
     (htL : 0 ≤ tL) (htH : 0 ≤ tH) :
     IsDisplayOptimalDual ![tL, tL, 3 / 2 + tH, tH, 1 / 2 + s, 1 / 2 - s, s, 0] :=
@@ -467,7 +487,9 @@ def activeRowIdx : Row T1 (Fin 2) → Option (Fin 8)
   | .inr (.inr (.inr (.inr (.inr (.inl _))))) => none
   | .inr (.inr (.inr (.inr (.inr (.inr _))))) => none
 
-/-- `activeRowIdx` is a left inverse to `activeRowFun`. -/
+/-- `activeRowIdx` is a left inverse to `activeRowFun`. This is the same identity as
+`activeRowIdx_activeRow`, stated for the raw function; both are kept as simp lemmas because simp
+does not rewrite the bundled embedding `activeRow i` to `activeRowFun i`. -/
 @[simp] theorem activeRowIdx_activeRowFun (i : Fin 8) :
     activeRowIdx (activeRowFun i) = some i := by
   fin_cases i <;> decide
@@ -479,7 +501,8 @@ def activeRow : Fin 8 ↪ Row T1 (Fin 2) where
     have h' := congrArg activeRowIdx h
     simpa [activeRowIdx_activeRowFun] using h'
 
-/-- `activeRowIdx` is a left inverse to `activeRow`. -/
+/-- `activeRowIdx` is a left inverse to `activeRow` (the bundled form of
+`activeRowIdx_activeRowFun`). -/
 @[simp] theorem activeRowIdx_activeRow (i : Fin 8) :
     activeRowIdx (activeRow i) = some i :=
   activeRowIdx_activeRowFun i
@@ -596,7 +619,7 @@ def IsCanonicalDualFeasible (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ) : 
       Matrix.mulVec (Matrix.transpose (Matrix.map buyerFinMatrix (fun q : ℚ => (q : ℝ)))) y c
 
 /-- Dual optimality for the real cast of the canonical enumerated `FiniteSynthesisLP` two-value
-buyer program. -/
+buyer program: `y` is dual-feasible, with `b ⬝ y ≤ b ⬝ y'` for every dual-feasible `y'`. -/
 def IsCanonicalOptimalDual (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ) : Prop :=
   IsCanonicalDualFeasible y ∧
     ∀ y', IsCanonicalDualFeasible y' →
@@ -620,11 +643,14 @@ def extendToCanonicalQ (y : Fin 8 → ℚ) : Fin (FinEnum.card (Row T1 (Fin 2)))
     | some i => y i
     | none => 0
 
-/-- Real canonical dual on the zero-`N⁻`, zero-inactive-row segment parameterized by `s`. -/
+/-- Real canonical candidate dual: the zero-extension of the candidate `displayDualAt s`, defined
+for every real `s`. It is an optimal dual exactly when `1 / 4 ≤ s ≤ 1 / 2`
+(`isCanonicalOptimalDual_canonical_iff`). -/
 noncomputable def canonicalDualAt (s : ℝ) : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ :=
   extendToCanonical (displayDualAt s)
 
-/-- Rational canonical dual on the zero-`N⁻`, zero-inactive-row segment parameterized by `s`. -/
+/-- Rational canonical candidate dual, defined for every rational `s`; the checker accepts it at
+gap `0` if and only if `1 / 4 ≤ s ≤ 1 / 2` (`canonical_checks_dualAtQ_iff`). -/
 def canonicalDualAtQ (s : ℚ) : Fin (FinEnum.card (Row T1 (Fin 2))) → ℚ :=
   extendToCanonicalQ (displayDualAtQ s)
 
@@ -720,10 +746,12 @@ theorem canonical_mulVec_transpose (y : Fin (FinEnum.card (Row T1 (Fin 2))) → 
   simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Matrix.map_apply,
     restrictCanonical, rowCoeff_activeRow]
 
-/-- **Keep-column obstruction to negative upper-normalization weights.** In the canonical
-full-simplex LP, any dual with `y(N⁺(L)) - y(N⁻(L)) < 0` (in particular, a negative
-upper-normalization weight `y(N⁺(L)) < 0` with `y(N⁻(L)) = 0`) violates the keep-column dual
-inequality `z_Lk` (`colPerm 1`), not just nonnegativity `y ≥ 0`. -/
+/-- **Keep-column obstruction to a negative net low normalization weight.** In the canonical
+full-simplex LP, any vector with `y(N⁺(L)) - y(N⁻(L)) < 0` violates the low keep-column dual
+inequality `z_Lk` (`colPerm 1`). This holds whatever the signs of the entries: both a negative
+upper weight `y(N⁺(L)) < 0` with `y(N⁻(L)) = 0` and the nonnegative pair
+`(y(N⁺(L)), y(N⁻(L))) = (0, 1)` fail this column. The sign condition `y ≥ 0` is a separate
+requirement. -/
 theorem canonical_neg_upper_fails_keep (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ)
     (hneg : y (eR (activeRow 0)) - y (eR (activeRow 1)) < 0) :
     Matrix.mulVec (Matrix.transpose (Matrix.map buyerFinMatrix (fun q : ℚ => (q : ℝ)))) y
@@ -848,11 +876,16 @@ theorem isCanonicalOptimalDual_iff (y : Fin (FinEnum.card (Row T1 (Fin 2))) → 
     exact ⟨⟨fun i => hy0 _, hUL, hUH, hlo, hhi, h4, h5, h7⟩, fun j _ => hy0 _⟩
 
 /-- **Complete parametric decomposition (canonical `FiniteSynthesisLP` two-value buyer LP).**
-Every real optimal dual of the canonical 20-row LP is uniquely determined by:
+A real vector is an optimal dual of the canonical 20-row LP if and only if it has the displayed
+form for some
 * `s ∈ [1 / 4, 1 / 2]` on `IC(H→L)`,
 * nonnegative paired normalization shifts `tL, tH ≥ 0` on `(N⁺(L), N⁻(L))` and `(N⁺(H), N⁻(H))`,
-* an arbitrary nonnegative free weight function `z : Row T1 (Fin 2) → ℝ` on the 12 inactive zero
-  rows (diagonal DSIC, always-allowed forbidden, disabled BIC, disabled interim IR). -/
+* weight function `z : Row T1 (Fin 2) → ℝ`, nonnegative on the 12 inactive zero rows (diagonal
+  DSIC, always-allowed forbidden, disabled BIC, disabled interim IR).
+
+The vector determines `s`, `tL`, `tH` and the twelve inactive values of `z`, which are its own
+coordinates on those rows. The values of `z` on the eight active rows are not used, so the witness
+`z` itself is not unique. -/
 theorem isCanonicalOptimalDual_iff_decomp (y : Fin (FinEnum.card (Row T1 (Fin 2))) → ℝ) :
     IsCanonicalOptimalDual y ↔
       ∃ (s tL tH : ℝ) (z : Row T1 (Fin 2) → ℝ),
