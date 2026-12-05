@@ -45,13 +45,14 @@ variable {A : Type uA} [Category.{vA} A] [Abelian A]
 
 /-- For a bounded cochain complex K in a preadditive category, the selected
 upper cutoff t is the upper endpoint of its finite term-support witness. -/
-def topCutoff (K : Bounded E) : ℤ := K.property.choose_spec.choose
+def topCutoff (K : Bounded E) : ℤ :=
+  ((CochainComplex.bounded_iff E K.obj).mp K.property).choose_spec.choose
 
 /-- For a bounded complex K with selected upper cutoff t, K^j is zero
 whenever t<j, by its finite-support witness. -/
 theorem isZero_X_of_topCutoff_lt (K : Bounded E) (j : ℤ) (hj : topCutoff K < j) :
     IsZero (K.obj.X j) :=
-  K.property.choose_spec.choose_spec j (Or.inr hj)
+  ((CochainComplex.bounded_iff E K.obj).mp K.property).choose_spec.choose_spec j (Or.inr hj)
 
 /-- For a bounded complex K with selected upper cutoff t, the term K^{t+1}
 is zero. -/
