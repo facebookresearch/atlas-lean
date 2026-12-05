@@ -11,7 +11,9 @@ Lessons 1–5 turn an auction rule into a game, separate what agents know when t
 **Builds on.** The prerequisites only. Reading: AGT §§9.3.1–9.3.3 and 9.4.1–9.4.2.
 
 **Model.** A finite set $I$ of agents; for each $i$, a type set $\Theta_i$ and an action set $X_i$; a set $A$ of feasible alternatives. An *indirect mechanism* is an outcome function
+
 $$g : \textstyle\prod_i X_i \to A \times \mathbb{R}^I, \qquad g(x) = (a(x), p(x)),$$
+
 where $p_i(x)$ is the payment agent $i$ makes to the seller. Agent $i$ of type $\theta_i$ values the alternative $a$ at $v_i(\theta_i, a)$ and has utility $u_i(\theta_i, (a,p)) = v_i(\theta_i,a) - p_i$. A *strategy* is a map $s_i : \Theta_i \to X_i$. At the true type profile $\theta$, the profile $s$ produces the outcome $g(s(\theta))$, where $s(\theta) = (s_j(\theta_j))_j$. A *direct* mechanism has $X_i = \Theta_i$: actions are reports.
 
 The single-parameter case has its own record in the library, [`QuasilinearMechanism`](https://github.com/facebookresearch/atlas-lean/blob/a936e371532d4bdc94018e04e87989ad23ee0e13/MathlibExt/GameTheory/MechanismDesign/QuasilinearMechanism.lean#L90): an allocation rule and a payment rule on bid vectors in $\mathbb{R}^\iota$, with the allocation required to lie in a feasible set $X$ at every **nonnegative** bid profile; the utility of bidder $i$ with value $v$ is $v\,x_i(b) - p_i(b)$. Its direct form on nonnegative types is [`QuasilinearMechanism.toDirect`](https://github.com/facebookresearch/atlas-lean/blob/a936e371532d4bdc94018e04e87989ad23ee0e13/MathlibExt/GameTheory/MechanismDesign/QuasilinearMechanism.lean#L123).
@@ -48,7 +50,9 @@ For quasilinear single-parameter mechanisms the library constructs $f$ as [`Quas
 **Builds on.** Lesson 1, with [`IsDominantStrategyIncentiveCompatible`](../../../blueprint/roadmap/GameTheory/mechanism-design/revelation-principle/is-dominant-strategy-incentive-compatibl.md) and [`QuasilinearMechanism`](https://github.com/facebookresearch/atlas-lean/blob/a936e371532d4bdc94018e04e87989ad23ee0e13/MathlibExt/GameTheory/MechanismDesign/QuasilinearMechanism.lean#L90). Reading: AGT §§9.4.2 and 9.6.1; Myerson (1979) §2, equations (5)–(6).
 
 **Model.** Finite type sets and a prior $\pi$ on $\Theta=\prod_i\Theta_i$ with $\pi(\theta)\ge0$ and $\sum_\theta \pi(\theta)=1$. Write $\pi_i(\theta_i)$ for the marginal. For an outcome map $h:\Theta\to O$, the library's interim utility is the **unnormalized** sum
+
 $$\mathrm{IU}_i(\theta_i; h) = \sum_{\theta:\,\theta_i \text{ fixed}} \pi(\theta)\, u_i(\theta, h(\theta)),$$
+
 [`interimUtility`](../../../blueprint/roadmap/GameTheory/mechanism-design/revelation-principle/interim-utility.md). When $\pi_i(\theta_i)>0$, dividing by $\pi_i(\theta_i)$ gives the conditional expected utility of Myerson's (5). When $\pi_i(\theta_i)=0$ the sum is $0$, every interim constraint at $\theta_i$ reads $0\le0$, and there is no conditional-utility interpretation at all. Note that [`interimUtility`](../../../blueprint/roadmap/GameTheory/mechanism-design/revelation-principle/interim-utility.md) allows the utility to depend on the whole type profile; the private-values results below specialize it to $u_i(\theta_i,\cdot)$.
 
 A pure profile $s$ is a *Bayes–Nash equilibrium* ([`IsBayesNash`](../../../blueprint/roadmap/GameTheory/mechanism-design/revelation-principle/is-bayes-nash.md)) if no type gains in interim utility by a unilateral change of action; a direct mechanism is *Bayesian incentive compatible* ([`IsBayesIncentiveCompatible`](../../../blueprint/roadmap/GameTheory/mechanism-design/revelation-principle/is-bayes-incentive-compatible.md)) if truthful reporting is one. Both predicates take the proofs that $\pi\ge0$ and $\sum\pi=1$ as arguments: with the zero prior every profile would qualify.
@@ -116,11 +120,15 @@ Each implies the next by summing with nonnegative weights. Neither converse hold
 **Builds on.** Lesson 1, with [`IsDominantStrategyIncentiveCompatible`](../../../blueprint/roadmap/GameTheory/mechanism-design/revelation-principle/is-dominant-strategy-incentive-compatibl.md). Reading: AGT Definitions 9.16 and 9.19, Theorem 9.17, Lemma 9.20.
 
 **Model.** Finitely many agents; a set $A$ of alternatives that does **not** depend on reports; valuations $v_i:A\to\mathbb{R}$ (any real function is a legal report). Welfare is $W(v,a)=\sum_i v_i(a)$ ([`VCG.welfare`](../../../blueprint/roadmap/GameTheory/mechanism-design/vickrey-clarke-groves-mechanisms/welfare.md)). An *efficient* choice rule satisfies $W(v,f(v))\ge W(v,a)$ for every reported profile $v$ and every $a$. A *Groves payment* is
+
 $$p_i(v) = h_i(v_{-i}) - \sum_{j\ne i} v_j(f(v)),$$
+
 [`VCG.grovesPayment`](../../../blueprint/roadmap/GameTheory/mechanism-design/vickrey-clarke-groves-mechanisms/groves-payment.md), where $h_i$ does not depend on $i$'s own report ([`VCG.IndependentOfOwn`](../../../blueprint/roadmap/GameTheory/mechanism-design/vickrey-clarke-groves-mechanisms/independent-of-own.md)).
 
 **The payoff identity.** For the truthful profile $v$ and any report $w$ of agent $i$, with $v' = v[i\mapsto w]$,
+
 $$v_i(f(v')) - p_i(v') = \underbrace{v_i(f(v')) + \textstyle\sum_{j\neq i} v_j(f(v'))}_{W(v,\,f(v'))} - h_i(v_{-i}).$$
+
 The others' welfare does not see $i$'s report ([`VCG.othersWelfare_update`](../../../blueprint/roadmap/GameTheory/mechanism-design/vickrey-clarke-groves-mechanisms/others-welfare-update.md)) and neither does $h_i$.
 
 **Theorem 4.1** (Vickrey–Clarke–Groves). *An efficient choice rule with Groves payments is dominant-strategy incentive compatible.*
