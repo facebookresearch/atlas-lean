@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.ModularForms.EisensteinWeightTwoIndependence
 public import MathlibExt.NumberTheory.ModularForms.HeckeMultiplicative
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.NumberTheory.LSeries.Dirichlet
@@ -15,12 +16,19 @@ public import Mathlib.NumberTheory.LSeries.Dirichlet
 /-!
 # The Hecke recurrence for the twisted divisor sums of Eisenstein series
 
-* `MetaMathlibExt.EisensteinHecke.isHeckeRec_eisCoeff`: the twisted divisor sums
-  `∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}` satisfy the Hecke recurrence with eigenvalue
-  `ψ(p) + φ(p) p^{k-1}` at primes `p ∤ uv`. For primitive characters and positive weight they are,
-  for `n ≥ 1`, the `q`-coefficients of the Eisenstein series `E_k^{ψ,φ}` of Stein, §5.3; for
-  arbitrary data the divisor sum is used as an arithmetic function. That the series is a modular
-  form and an eigenform of `T_p` is a separate result (Stein, §5.3), not proved here.
+The twisted divisor sums are `EisensteinSeries.sigmaChar`: in weight `k`,
+`EisensteinSeries.sigmaChar (k - 1) ψ φ n = ∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}`, with `k - 1` the
+truncated subtraction of natural numbers. For primitive characters and positive weight they are,
+for `n ≥ 1`, the `q`-coefficients of the Eisenstein series `E_k^{ψ,φ}` of Stein, §5.3; for
+arbitrary data the divisor sum is used as an arithmetic function. That the series is a modular
+form and an eigenform of `T_p` is a separate result (Stein, §5.3), not proved here.
+
+* `MetaMathlibExt.EisensteinHecke.eisFun`: the twisted divisor sum as a multiplicative arithmetic
+  function, with the multiplicativity `sigmaChar_mul` and the prime-power formula
+  `sigmaChar_prime_pow`.
+* `MetaMathlibExt.EisensteinHecke.isHeckeRec_sigmaChar`: the twisted divisor sums satisfy the Hecke
+  recurrence with eigenvalue `ψ(p) + φ(p) p^{k-1}` at every prime `p`, in the form `IsHeckeRec`;
+  it is derived from `EisensteinSeries.isEigensystem_sigmaChar`.
 * `MetaMathlibExt.EisensteinHecke.isHeckeRec_raise`: the recurrence passes to `f(q^t)`, `t ∣ N`.
 -/
 
@@ -31,27 +39,21 @@ namespace MetaMathlibExt.EisensteinHecke
 
 variable (k : ℕ) {u v : ℕ} (ψ : DirichletCharacter ℂ u) (φ : DirichletCharacter ℂ v)
 
-/-- The twisted divisor sum `σ^{ψ,φ}_{k-1}(n) = ∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}`, with `k - 1` the
-truncated subtraction of natural numbers (so the exponent is `0` when `k = 0`). It is `0` at
-`n = 0`, where the sum is empty. For primitive characters `ψ`, `φ` and positive weight `k`, its
-values at `n ≥ 1` are the `q`-coefficients of the Eisenstein series `E_k^{ψ,φ}` of Stein, §5.3; for
-arbitrary characters and weights it is used here as an arithmetic function. -/
-noncomputable def eisCoeff (n : ℕ) : ℂ :=
-  ∑ d ∈ n.divisors, ψ ((n / d : ℕ) : ZMod u) * φ (d : ZMod v) * (d : ℂ) ^ (k - 1)
-
 /-- The arithmetic function `(n ↦ ψ(n)) * (n ↦ φ(n) n^{k-1})`, the Dirichlet convolution of the
 characters `ψ` and `φ` (as arithmetic functions, `0` at `0`), the second multiplied pointwise by
-`n ↦ n^{k-1}` with truncated `k - 1`. It agrees with `eisCoeff` at every `n` (`eisFun_apply`). -/
+`n ↦ n^{k-1}` with truncated `k - 1`. -/
 noncomputable def eisFun : ArithmeticFunction ℂ :=
   (toArithmeticFunction fun x => ψ (x : ZMod u)) *
     ((toArithmeticFunction fun x => φ (x : ZMod v)).pmul (ArithmeticFunction.pow (k - 1) :
       ArithmeticFunction ℂ))
 
-theorem eisFun_apply (n : ℕ) : eisFun k ψ φ n = eisCoeff k ψ φ n := by
+/-- `eisFun k ψ φ` is the twisted divisor sum `EisensteinSeries.sigmaChar (k - 1) ψ φ`: at every
+`n`, both are `∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}`, with truncated `k - 1`. -/
+theorem eisFun_apply (n : ℕ) : eisFun k ψ φ n = EisensteinSeries.sigmaChar (k - 1) ψ φ n := by
   rw [eisFun, ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal' (f := fun a b =>
     (toArithmeticFunction fun x => ψ (x : ZMod u)) a *
     ((toArithmeticFunction fun x => φ (x : ZMod v)).pmul (ArithmeticFunction.pow (k - 1) :
-      ArithmeticFunction ℂ)) b), eisCoeff]
+      ArithmeticFunction ℂ)) b), EisensteinSeries.sigmaChar]
   refine Finset.sum_congr rfl fun d hd => ?_
   have hd0 : d ≠ 0 := Nat.ne_of_gt (Nat.pos_of_mem_divisors hd)
   have hnd : n / d ≠ 0 := by
@@ -69,17 +71,23 @@ theorem isMultiplicative_eisFun : (eisFun k ψ φ).IsMultiplicative :=
 
 variable {k ψ φ}
 
-theorem eisCoeff_mul {m n : ℕ} (h : m.Coprime n) :
-    eisCoeff k ψ φ (m * n) = eisCoeff k ψ φ m * eisCoeff k ψ φ n := by
+/-- **Multiplicativity of the twisted divisor sums.** For coprime `m` and `n`,
+`σ(mn) = σ(m) σ(n)`, where `σ = EisensteinSeries.sigmaChar (k - 1) ψ φ`. -/
+theorem sigmaChar_mul {m n : ℕ} (h : m.Coprime n) :
+    EisensteinSeries.sigmaChar (k - 1) ψ φ (m * n) =
+      EisensteinSeries.sigmaChar (k - 1) ψ φ m * EisensteinSeries.sigmaChar (k - 1) ψ φ n := by
   rw [← eisFun_apply, ← eisFun_apply, ← eisFun_apply]
   exact (isMultiplicative_eisFun k ψ φ).map_mul_of_coprime h
 
--- At a prime power, `σ^{ψ,φ}_{k-1}(p^r)` is the complete homogeneous sum in `ψ(p)` and
--- `φ(p) p^{k-1}`.
-theorem eisCoeff_prime_pow {p : ℕ} (hp : p.Prime) (r : ℕ) :
-    eisCoeff k ψ φ (p ^ r) = heckeSeq (ψ (p : ZMod u) + φ (p : ZMod v) * (p : ℂ) ^ (k - 1))
-      (ψ (p : ZMod u) * (φ (p : ZMod v) * (p : ℂ) ^ (k - 1))) r := by
-  rw [heckeSeq_add_mul, eisCoeff, Nat.divisors_prime_pow hp, Finset.sum_map,
+/-- **The twisted divisor sums at prime powers.** For a prime `p` and `r : ℕ`,
+`σ(p^r) = heckeSeq (ψ(p) + φ(p) p^{k-1}) (ψ(p) φ(p) p^{k-1}) r`, the complete homogeneous sum of
+degree `r` in `ψ(p)` and `φ(p) p^{k-1}`, where `σ = EisensteinSeries.sigmaChar (k - 1) ψ φ` and
+`k - 1` is truncated. -/
+theorem sigmaChar_prime_pow {p : ℕ} (hp : p.Prime) (r : ℕ) :
+    EisensteinSeries.sigmaChar (k - 1) ψ φ (p ^ r) =
+      heckeSeq (ψ (p : ZMod u) + φ (p : ZMod v) * (p : ℂ) ^ (k - 1))
+        (ψ (p : ZMod u) * (φ (p : ZMod v) * (p : ℂ) ^ (k - 1))) r := by
+  rw [heckeSeq_add_mul, EisensteinSeries.sigmaChar, Nat.divisors_prime_pow hp, Finset.sum_map,
     ← Finset.sum_range_reflect]
   refine Finset.sum_congr rfl fun j hj => ?_
   rw [Finset.mem_range] at hj
@@ -90,12 +98,14 @@ theorem eisCoeff_prime_pow {p : ℕ} (hp : p.Prime) (r : ℕ) :
   ring
 
 /-- **Twisted divisor sums satisfy the Hecke recurrence.** For Dirichlet
-characters `ψ` mod `u` and `φ` mod `v` and a prime `p ∤ uv`, the twisted divisor sums
-`σ(n) = ∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}` satisfy
+characters `ψ` mod `u` and `φ` mod `v`, every `N` and every prime `p` (the hypothesis `p ∤ N` of
+`IsHeckeRec` is not used), the twisted divisor sums
+`σ(n) = EisensteinSeries.sigmaChar (k - 1) ψ φ n = ∑_{d ∣ n} ψ(n/d) φ(d) d^{k-1}` satisfy
 $$\sigma(pn) + \psi(p)\varphi(p)p^{k-1}\,\sigma(n/p)
   = \bigl(\psi(p) + \varphi(p)p^{k-1}\bigr)\,\sigma(n),$$
 with `σ(n/p) = 0` when `p ∤ n`. Here `k - 1` is the truncated subtraction of natural numbers and
-`σ(0) = 0`.
+`σ(0) = 0`. This is the form `IsHeckeRec` of `EisensteinSeries.isEigensystem_sigmaChar`, with
+`σ(p) = ψ(p) + φ(p) p^{k-1}` (`EisensteinSeries.sigmaChar_prime`).
 
 For primitive characters `ψ`, `φ` and positive weight `k`, `σ(n)`, `n ≥ 1`, is the coefficient of
 `q^n` in the Eisenstein series `E_k^{ψ,φ}` of Stein, §5.3; for arbitrary data `σ` is used as an
@@ -103,35 +113,18 @@ arithmetic function. The recurrence is the one satisfied by the coefficients of 
 with eigenvalue `ψ(p) + φ(p) p^{k-1}`. That `E_k^{ψ,φ}` is a modular form and such an eigenform is
 Stein's separate result (Theorem 5.10, under its hypotheses on `ψ`, `φ` and `k`), not proved here.
 
-The proof uses the multiplicativity of `σ` (a Dirichlet convolution of multiplicative functions)
-and, at a prime power, the recurrence of the complete homogeneous sums in `ψ(p)` and
-`φ(p) p^{k-1}` (`HeckeMultiplicative.heckeSeq_add_mul`).
-
 Source: W. Stein, *Modular Forms, a Computational Approach*, Graduate Studies in Mathematics 79,
 AMS (2007), §5.3, Theorem 5.10 and the remark after it, p. 88 (the eigenvalue of `T_m` is the
 coefficient of `q^m`). -/
-theorem isHeckeRec_eisCoeff :
+theorem isHeckeRec_sigmaChar (N : ℕ) :
     IsHeckeRec (fun p => ψ (p : ZMod u) + φ (p : ZMod v) * (p : ℂ) ^ (k - 1))
-      (fun p => ψ (p : ZMod u) * (φ (p : ZMod v) * (p : ℂ) ^ (k - 1))) (u * v)
-      (eisCoeff k ψ φ) := by
+      (fun p => ψ (p : ZMod u) * (φ (p : ZMod v) * (p : ℂ) ^ (k - 1))) N
+      (EisensteinSeries.sigmaChar (k - 1) ψ φ) := by
   intro p hp _ n
-  rcases eq_or_ne n 0 with rfl | hn
-  · simp [eisCoeff]
-  obtain ⟨e, m, hpm, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn p hp.ne_one
-  have hcop : ∀ r, (p ^ r).Coprime m := fun r =>
-    Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd hp).2 hpm)
-  rw [← mul_assoc, ← pow_succ', eisCoeff_mul (hcop _), eisCoeff_mul (hcop _),
-    eisCoeff_prime_pow hp, eisCoeff_prime_pow hp]
-  rcases e with _ | e
-  · have : ¬p ∣ p ^ 0 * m := by rwa [pow_zero, one_mul]
-    rw [ite_eq_right_of_eq_false _ _ (eq_false this)]
-    simp [heckeSeq]
-  · have hd : p ∣ p ^ (e + 1) * m := Dvd.dvd.mul_right (dvd_pow_self p (Nat.succ_ne_zero e)) _
-    rw [ite_eq_left_of_eq_true _ _ (eq_true hd), show p ^ (e + 1) * m / p = p ^ e * m by
-      rw [pow_succ', mul_assoc, Nat.mul_div_cancel_left _ hp.pos], eisCoeff_mul (hcop _),
-      eisCoeff_prime_pow hp]
-    simp only [heckeSeq]
-    ring
+  have h := (EisensteinSeries.isEigensystem_sigmaChar (k - 1) ψ φ).2 p hp n
+  rw [EisensteinSeries.sigmaChar_prime (k - 1) ψ φ hp] at h
+  dsimp only
+  linear_combination h
 
 section Rec
 
