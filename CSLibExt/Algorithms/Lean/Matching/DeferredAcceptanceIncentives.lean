@@ -42,12 +42,4 @@ theorem orderDAMechanism_truthful {n : ℕ} (m : Fin n)
     : IsTruthfulDominantForMan (orderDAMechanism n) m :=
   isTruthfulDominantForMan_of_isManOptimalStable _ orderDAMechanism_optimal m
 
-/-- There is no size-indexed family that always produces a stable matching on every strict
-profile and is dominant-strategy truthful for both sides at every size. -/
-theorem not_exists_all_sizes_stable_strategyproof :
-    ¬ ∃ f : (n : ℕ) → MatchingMechanism (Fin n) (Fin n),
-      ∀ n, IsStableMechanism (f n) ∧ IsStrategyProof (f n) := by
-  rintro ⟨f,h⟩
-  exact not_exists_stable_strategyProof ⟨f 3, h 3⟩
-
 end Cslib.Algorithms.Lean.Matching.GaleShapley
