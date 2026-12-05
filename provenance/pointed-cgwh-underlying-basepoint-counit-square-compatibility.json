@@ -1,0 +1,26 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHUnderlyingBasepointCounitSquareCompatibility.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHUnderlyingBasepointCounitSquareCompatibilityClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/20886",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593",
+    "https://github.com/facebookresearch/atlas-lean/pull/19505",
+    "https://github.com/facebookresearch/atlas-lean/pull/19564",
+    "https://github.com/facebookresearch/atlas-lean/pull/19606",
+    "https://github.com/facebookresearch/atlas-lean/pull/19779",
+    "https://github.com/facebookresearch/atlas-lean/pull/20645",
+    "https://github.com/facebookresearch/atlas-lean/pull/20761",
+    "https://github.com/facebookresearch/atlas-lean/pull/20859",
+    "https://github.com/facebookresearch/atlas-lean/pull/20886"
+  ],
+  "public_sources": [
+    "M. Hovey, Model Categories, Lemma 1.3.10."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. Combines the counit factorization through the localized inverse of the chosen right comparison, the round-trip source maps and the naturality of the original counit word.",
+  "proof_scope": "For pointed CGWH spaces, the original Under.costar ⊣ Under.forget adjunction and an original pointed map g: functoriality of actual points and compared iterated/horn points; the original counit naturality square in those points through the localized inverse; the ordinary counit squares of the actual and iterated/horn underlying adjunctions on the image of π g, with source the localized inverse followed by the respective round-trip source map, derived from those records. No enriched invariance is asserted.",
+  "validation": "The two Lean files pass focused Lean 4.36 checks on the receiving imports. Thirteen axiom readbacks use only standard Lean axioms."
+}
