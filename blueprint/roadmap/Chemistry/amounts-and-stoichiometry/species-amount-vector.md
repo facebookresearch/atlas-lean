@@ -2,13 +2,13 @@
 
 The species amount vector records how much of each specified species is present, in moles. Its entries are amounts, not concentrations or fractions; they need not sum to one.
 
-Let $A$ be a finite index set of species and let $\Omega\subseteq\mathbb R^3$ be a measurable sample region of finite volume. For each $i\in A$, let $c_i$ be its nonnegative, measurable, integrable amount concentration on $\Omega$, expressed in mol/m³. With $dV$ the volume measure in m³, define $n\in\mathbb R_{\geq 0}^{A}$ by
+Let $A$ be a finite index set of species and let $\Omega\subseteq\mathbb R^3$ be a measurable sample region of finite, positive volume $V$ (m³). For each $i\in A$, let $c_i$ be its nonnegative, measurable, integrable amount concentration on $\Omega$, expressed in mol/m³. With $dV$ the volume measure in m³, define $n\in\mathbb R_{\geq 0}^{A}$ by
 
 $$
 n_i=\int_{\Omega} c_i(x)\,dV(x)\qquad(i\in A).
 $$
 
-An absent species has amount zero. In a homogeneous sample of positive volume $V$, the constant concentration $c_i$ gives $n_i=V c_i$; recovering concentration from amount requires dividing by that positive volume. The integral itself is defined even for a region of zero volume. Specifying the species matters: an amount of molecules and an amount of their constituent atoms count different entities.
+An absent species has amount zero. In a homogeneous sample the constant concentration $c_i$ gives $n_i=V c_i$; recovering concentration from amount requires dividing by that positive volume. A null region is outside the physical inventory defined here. Specifying the species matters: an amount of molecules and an amount of their constituent atoms count different entities.
 
 ## Depends on
 

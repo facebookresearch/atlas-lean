@@ -24,7 +24,7 @@ $$
 \frac{d}{dt}\bigl(w^{\mathsf T}n(t)\bigr)=w^{\mathsf T}n'(t)=(w^{\mathsf T}S)v(t)=0.
 $$
 
-The first equality differentiates a finite sum with constant weights. The [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md) gives equal weighted amounts at any two times in $I$, including endpoints that belong to $I$, by continuity. For an empty or one-point interval there is no pair of distinct times to check. The conclusion does not require $v(t)=0$ or even $n'(t)=0$. Where $n$ is differentiable on all of $I$, this is the closed case, with no inflow or outflow, of the [open elemental balance](../../amounts-and-stoichiometry/process-material-balances/open-elemental-balance.md).
+The first equality differentiates a finite sum with constant weights. The [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md) gives equal weighted amounts at any two times in $I$, including endpoints that belong to $I$, by continuity. For an empty or one-point interval there is no pair of distinct times to check. The conclusion does not require $v(t)=0$ or even $n'(t)=0$. If, at every endpoint that belongs to $I$, $n$ also has a one-sided derivative and the closed balance holds, this is the no-flow case of the [open elemental balance](../../amounts-and-stoichiometry/process-material-balances/open-elemental-balance.md).
 
 ## What changes with external flow?
 
