@@ -4,8 +4,8 @@
       "path": "MathlibExt/Algebra/Homology/FirstQuadrantCompleteFiltrationHomotopy.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "8b94e7a5c1012e94d168fe95b3571ab8ce2d653bd29d9662c4b5afaa6f5ebfdd",
-      "rationale": "Retains the signed vertical total homotopy and its finite/completed-stage restrictions, strict transition and total-inclusion compatibility, and the generic cone homotopy with both endpoint map squares and all component compatibility equations. The current proof-only repair removes two already-solved rfl tails, states native identity cancellation in a single well-formed term and normalizes (n-1)+1=n in the shifted lower-cone coordinate. All mathematical statements, maps, signs, category worlds, original option values and legal notices are preserved; the zero object remains derived from the existing finite coproducts without a new premise.",
+      "published_sha256": "f8882b3e00259a09c99d590ecb4fba3371c5a3b729240619f263751350cd9d61",
+      "rationale": "Retains the signed vertical total homotopy and its finite/completed-stage restrictions, strict transition and total-inclusion compatibility, and the generic cone homotopy with both endpoint map squares and all component compatibility equations. The two current proof joins now expose the typed native identity object and use categorical identity equations directly, then apply the existing reassociated lower-cone law with an explicit local (n-1)+1=n rewrite. All statements, maps, shifted signs, object/morphism worlds, original option values, notices and clients are preserved; no output or zero-object premise is added.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "c094d2025f82bca88478e7b7b2e645051850007130dbac5ba1263d41ce35f085"
     }

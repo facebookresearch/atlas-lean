@@ -499,7 +499,10 @@ instance partialTotalEIntFiltrationι_f_mono (i : EInt) (n : ℕ) :
       dsimp only [partialTotalEIntFiltrationι]
       erw [hid, CategoryTheory.Functor.map_id, htop, Category.id_comp]
     rw [hi, HomologicalComplex.id_f]
-    exact ⟨fun a b h => by simpa only [Category.comp_id] using h⟩
+    change Mono (𝟙 ((K.total c).X n))
+    refine { right_cancellation := ?_ }
+    intro _ a b hab
+    exact (Category.comp_id a).symm.trans (hab.trans (Category.comp_id b))
 
 /-- Let C be preadditive with a zero object and finite coproducts, K,L bicomplexes of shape (down
 ℕ,down ℕ), f,g:K→L and h a homotopy from flip f to flip g. For i≤j in ℤ∪{⊥,⊤} and n,m∈ℕ, write
@@ -671,9 +674,10 @@ def mapHomotopyOfCompatible
             mapCompatibleHomotopyHom uK uL h₀ h₁ n (n - 1) ≫ a =
           -(h₀.hom (n + 1) n) ≫ (inl uL).v n (n - 1) (by omega) ≫ a := by
         intro R a
-        have hh := mapCompatibleHomotopyHom_inl uK uL h₀ h₁ n (n - 1)
+        have hh := mapCompatibleHomotopyHom_inl_assoc uK uL h₀ h₁ n (n - 1) a
         have hIndex : n - 1 + 1 = n := by omega
-        simpa only [hIndex, Category.assoc] using congrArg (fun z => z ≫ a) hh
+        erw [hIndex] at hh
+        exact hh
       simp only [Preadditive.comp_add]
       rw [hInlF, hInlG,
         inl_v_d_assoc uK (n + 1) n ((n + 1) + 1) (by omega) (by omega)]
