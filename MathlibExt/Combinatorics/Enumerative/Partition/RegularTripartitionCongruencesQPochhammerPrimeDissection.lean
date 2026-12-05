@@ -11,7 +11,6 @@ module
 public import Mathlib.Data.Nat.Prime.Defs
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.Ramanujan
-import MathlibExt.Analysis.SpecialFunctions.AndrewsJacobiTripleProduct
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanSummability
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -22,6 +21,7 @@ import Mathlib.Algebra.Ring.Int.Parity
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.Constructions
@@ -319,186 +319,20 @@ private theorem fiber_term_eq (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (k n : �
   simp only [pow_add]
   ring
 
-private theorem andrews_pent_exp_eq (n : ℤ) :
-    3 * n * (n + 1) / 2 - n = n * (3 * n + 1) / 2 := by
-  have h1 : 2 ∣ 3 * n * (n + 1) := by
-    have hev : Even (n * (n + 1)) := Int.even_mul_succ_self n
-    have h3 : 3 * n * (n + 1) = 3 * (n * (n + 1)) := by ring
-    rw [h3]
-    exact Even.two_dvd (hev.mul_left 3)
-  have h2 : 2 ∣ n * (3 * n + 1) := two_dvd_pent n
-  have e1 : 2 * (3 * n * (n + 1) / 2) = 3 * n * (n + 1) := by
-    rw [mul_comm]
-    exact Int.ediv_mul_cancel h1
-  have e2 : 2 * (n * (3 * n + 1) / 2) = n * (3 * n + 1) := by
-    rw [mul_comm]
-    exact Int.ediv_mul_cancel h2
-  have h2eq : 2 * (3 * n * (n + 1) / 2 - n) = 2 * (n * (3 * n + 1) / 2) := by
-    calc 2 * (3 * n * (n + 1) / 2 - n)
-        = 2 * (3 * n * (n + 1) / 2) - 2 * n := by ring
-      _ = 3 * n * (n + 1) - 2 * n := by rw [e1]
-      _ = n * (3 * n + 1) := by ring
-      _ = 2 * (n * (3 * n + 1) / 2) := by rw [e2]
-  omega
-
-private theorem andrews_pent_term_eq (q : ℂ) (n : ℤ) :
-    (-1 : ℂ) ^ n * q ^ ((2 * (1 : ℤ) + 1) * n * (n + 1) / 2 - (1 : ℤ) * n)
-      = (-1 : ℂ) ^ n * q ^ (n * (3 * n + 1) / 2).toNat := by
-  congr 1
-  have hexp : (2 * (1 : ℤ) + 1) * n * (n + 1) / 2 - (1 : ℤ) * n
-      = n * (3 * n + 1) / 2 := by
-    have h3 : (2 * (1 : ℤ) + 1) * n * (n + 1) = 3 * n * (n + 1) := by ring
-    rw [h3]
-    have h1n : (1 : ℤ) * n = n := by ring
-    rw [h1n]
-    exact andrews_pent_exp_eq n
-  have hnn : 0 ≤ n * (3 * n + 1) / 2 :=
-    Int.ediv_nonneg (nonneg_pent n) (by omega)
-  rw [hexp]
-  rw [← zpow_natCast]
-  rw [Int.toNat_of_nonneg hnn]
-
-private theorem pent_series_eq (q : ℂ) :
-    (∑' n : ℤ, (-1 : ℂ) ^ n * q ^ (n * (3 * n + 1) / 2).toNat)
-      = ∑' n : ℤ, (-1 : ℂ) ^ n
-        * q ^ ((2 * ((1 : ℕ) : ℤ) + 1) * n * (n + 1) / 2 - ((1 : ℕ) : ℤ) * n) := by
-  apply tsum_congr
-  intro n
-  simp only [Nat.cast_one]
-  exact (andrews_pent_term_eq q n).symm
-
-private def fin3_prod_equiv : (Σ _: Fin 3, ℕ) ≃ ℕ where
-  toFun := fun p => 3 * p.2 + p.1.val
-  invFun := fun m => ⟨⟨m % 3, by omega⟩, m / 3⟩
-  left_inv := by
-    rintro ⟨i, n⟩
-    simp only
-    have hi : i.val < 3 := i.isLt
-    have hmod : (3 * n + i.val) % 3 = i.val := by omega
-    have hdiv : (3 * n + i.val) / 3 = n := by omega
-    simp [hmod, hdiv]
-  right_inv := by
-    intro m
-    simp only
-    omega
-
-private theorem fiber_multipliable (q : ℂ) (hq : ‖q‖ < 1) (c : ℕ) :
-    Multipliable (fun n : ℕ => (1 : ℂ) - q ^ (3 * n + c)) := by
-  have hq3 : ‖q ^ 3‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) hq three_ne_zero
-  have hgeom : Summable (fun n : ℕ => (q ^ 3) ^ n) :=
-    summable_geometric_of_norm_lt_one hq3
-  have hmul : Summable (fun n : ℕ => (-q ^ c) * (q ^ 3) ^ n) := hgeom.mul_left _
-  have hmult : Multipliable (fun n : ℕ => 1 + (-q ^ c) * (q ^ 3) ^ n) :=
-    Complex.multipliable_one_add_of_summable hmul
-  apply hmult.congr
-  intro n
-  have hexp : (q : ℂ) ^ (3 * n + c) = q ^ c * (q ^ 3) ^ n := by
-    rw [pow_add, pow_mul]
-    ring
-  rw [hexp]
-  ring
-
-private theorem andrews_prod_factor_eq (q : ℂ) (n : ℕ) :
-    (1 - q ^ ((2 * ((1 : ℕ) : ℤ) + 1) * (((n : ℕ) : ℤ) + 1)))
-        * (1 - q ^ ((2 * ((1 : ℕ) : ℤ) + 1) * ((n : ℕ) : ℤ) + ((1 : ℕ) : ℤ)))
-        * (1 - q ^ ((2 * ((1 : ℕ) : ℤ) + 1) * (((n : ℕ) : ℤ) + 1) - ((1 : ℕ) : ℤ)))
-      = ((1 : ℂ) - q ^ (3 * n + 3)) * ((1 : ℂ) - q ^ (3 * n + 1))
-        * ((1 : ℂ) - q ^ (3 * n + 2)) := by
-  have e1 : (2 * ((1 : ℕ) : ℤ) + 1) * (((n : ℕ) : ℤ) + 1) = ((3 * n + 3 : ℕ) : ℤ) := by
-    push_cast
-    ring
-  have e2 : (2 * ((1 : ℕ) : ℤ) + 1) * ((n : ℕ) : ℤ) + ((1 : ℕ) : ℤ)
-      = ((3 * n + 1 : ℕ) : ℤ) := by
-    push_cast
-    ring
-  have e3 : (2 * ((1 : ℕ) : ℤ) + 1) * (((n : ℕ) : ℤ) + 1) - ((1 : ℕ) : ℤ)
-      = ((3 * n + 2 : ℕ) : ℤ) := by
-    push_cast
-    ring
-  rw [e3, e1, e2, zpow_natCast, zpow_natCast, zpow_natCast]
-
-private theorem qpoch_eq_tprod_succ (q : ℂ) :
-    QPochhammer.qPochhammerInfRaw q q = ∏' m : ℕ, ((1 : ℂ) - q ^ (m + 1)) := by
-  unfold QPochhammer.qPochhammerInfRaw
-  apply tprod_congr
-  intro n
-  congr 1
-  rw [pow_succ']
-
-private theorem pent_theorem (q : ℂ) (hq : ‖q‖ < 1) :
-    QPochhammer.qPochhammerInfRaw q q
-      = ∑' n : ℤ, (-1 : ℂ) ^ n * q ^ (n * (3 * n + 1) / 2).toNat := by
-  have handrews := andrews_jacobi_triple_product q 1 1 (by omega) (by omega) hq
-  have hseries := pent_series_eq q
-  have hprod_norm : (∏' n : ℕ, (1 - q ^ ((2 * ((1 : ℕ) : ℤ) + 1) * (((n : ℕ) : ℤ) + 1)))
-        * (1 - q ^ ((2 * ((1 : ℕ) : ℤ) + 1) * ((n : ℕ) : ℤ) + ((1 : ℕ) : ℤ)))
-        * (1 - q ^ ((2 * ((1 : ℕ) : ℤ) + 1) * (((n : ℕ) : ℤ) + 1) - ((1 : ℕ) : ℤ))))
-      = ∏' n : ℕ, ((1 : ℂ) - q ^ (3 * n + 1)) * ((1 : ℂ) - q ^ (3 * n + 2))
-        * ((1 : ℂ) - q ^ (3 * n + 3)) := by
-    apply tprod_congr
-    intro n
-    rw [andrews_prod_factor_eq]
-    ring
-  have hm0 := fiber_multipliable q hq 1
-  have hm1 := fiber_multipliable q hq 2
-  have hm2 := fiber_multipliable q hq 3
-  have hsplit : (∏' n : ℕ, ((1 : ℂ) - q ^ (3 * n + 1)) * ((1 : ℂ) - q ^ (3 * n + 2))
-        * ((1 : ℂ) - q ^ (3 * n + 3)))
-      = (∏' n : ℕ, ((1 : ℂ) - q ^ (3 * n + 1)))
-        * (∏' n : ℕ, ((1 : ℂ) - q ^ (3 * n + 2)))
-        * (∏' n : ℕ, ((1 : ℂ) - q ^ (3 * n + 3))) := by
-    have h01 := hm0.mul hm1
-    rw [← Multipliable.tprod_mul hm0 hm1, ← Multipliable.tprod_mul h01 hm2]
-  have hqhas : HasProd (fun m : ℕ => (1 : ℂ) - q ^ (m + 1))
+/-- **Euler's pentagonal number theorem** in the form used below: for `‖q‖ < 1`,
+`(q; q)_∞ = ∑_{n ∈ ℤ} (-1)^n q^{n(3n+1)/2}`. This is Mathlib's
+`hasSum_eulerFunction_pentagonal` and `eulerFunction_eq_tprod`, reindexed by `n ↦ -n`. -/
+private theorem hasSum_pent (q : ℂ) (hq : ‖q‖ < 1) :
+    HasSum (fun n : ℤ => (-1 : ℂ) ^ n * q ^ (n * (3 * n + 1) / 2).toNat)
       (QPochhammer.qPochhammerInfRaw q q) := by
-    have h0 := QPochhammer.hasProd_qPochhammerInf q q hq
-    apply h0.congr_fun
-    intro m
-    congr 1
-    rw [pow_succ']
-  have hHasProd : HasProd ((fun m : ℕ => (1 : ℂ) - q ^ (m + 1)) ∘ fin3_prod_equiv)
-      (QPochhammer.qPochhammerInfRaw q q) :=
-    (fin3_prod_equiv.hasProd_iff).mpr hqhas
-  have hfib : ∀ i : Fin 3, HasProd (fun n : ℕ => ((fun m : ℕ => (1 : ℂ) - q ^ (m + 1))
-      ∘ fin3_prod_equiv) ⟨i, n⟩)
-      (∏' n : ℕ, ((fun m : ℕ => (1 : ℂ) - q ^ (m + 1)) ∘ fin3_prod_equiv) ⟨i, n⟩) := by
-    intro i
-    apply Multipliable.hasProd
-    have hm : Multipliable (fun n : ℕ => (1 : ℂ) - q ^ (3 * n + i.val + 1)) :=
-      fiber_multipliable q hq (i.val + 1)
-    apply hm.congr
-    intro n
-    rfl
-  have hsigma := HasProd.sigma hHasProd hfib
-  have htprod_eq := hsigma.tprod_eq
-  rw [tprod_fintype] at htprod_eq
-  rw [Fin.prod_univ_three] at htprod_eq
-  have hmatch : (∏' n : ℕ, ((fun m : ℕ => (1 : ℂ) - q ^ (m + 1)) ∘ fin3_prod_equiv) ⟨0, n⟩)
-        * (∏' n : ℕ, ((fun m : ℕ => (1 : ℂ) - q ^ (m + 1)) ∘ fin3_prod_equiv) ⟨1, n⟩)
-        * (∏' n : ℕ, ((fun m : ℕ => (1 : ℂ) - q ^ (m + 1)) ∘ fin3_prod_equiv) ⟨2, n⟩)
-      = (∏' n : ℕ, ((1 : ℂ) - q ^ (3 * n + 1)))
-        * (∏' n : ℕ, ((1 : ℂ) - q ^ (3 * n + 2)))
-        * (∏' n : ℕ, ((1 : ℂ) - q ^ (3 * n + 3))) := rfl
-  calc QPochhammer.qPochhammerInfRaw q q
-      = (∏' n : ℕ, ((fun m : ℕ => (1 : ℂ) - q ^ (m + 1)) ∘ fin3_prod_equiv) ⟨0, n⟩)
-        * (∏' n : ℕ, ((fun m : ℕ => (1 : ℂ) - q ^ (m + 1)) ∘ fin3_prod_equiv) ⟨1, n⟩)
-        * (∏' n : ℕ, ((fun m : ℕ => (1 : ℂ) - q ^ (m + 1)) ∘ fin3_prod_equiv) ⟨2, n⟩) :=
-        htprod_eq.symm
-    _ = (∏' n : ℕ, ((1 : ℂ) - q ^ (3 * n + 1)))
-        * (∏' n : ℕ, ((1 : ℂ) - q ^ (3 * n + 2)))
-        * (∏' n : ℕ, ((1 : ℂ) - q ^ (3 * n + 3))) := hmatch
-    _ = ∏' n : ℕ, ((1 : ℂ) - q ^ (3 * n + 1)) * ((1 : ℂ) - q ^ (3 * n + 2))
-        * ((1 : ℂ) - q ^ (3 * n + 3)) := hsplit.symm
-    _ = (∏' n : ℕ, (1 - q ^ ((2 * ((1 : ℕ) : ℤ) + 1) * (((n : ℕ) : ℤ) + 1)))
-        * (1 - q ^ ((2 * ((1 : ℕ) : ℤ) + 1) * ((n : ℕ) : ℤ) + ((1 : ℕ) : ℤ)))
-        * (1 - q ^ ((2 * ((1 : ℕ) : ℤ) + 1) * (((n : ℕ) : ℤ) + 1) - ((1 : ℕ) : ℤ)))) :=
-        hprod_norm.symm
-    _ = ∑' n : ℤ, (-1 : ℂ) ^ n
-        * q ^ ((2 * ((1 : ℕ) : ℤ) + 1) * n * (n + 1) / 2 - ((1 : ℕ) : ℤ) * n) :=
-        handrews.symm
-    _ = ∑' n : ℤ, (-1 : ℂ) ^ n * q ^ (n * (3 * n + 1) / 2).toNat := hseries.symm
+  have h := (Equiv.neg ℤ).hasSum_iff.mpr (hasSum_eulerFunction_pentagonal hq)
+  have hprod : eulerFunction q = QPochhammer.qPochhammerInfRaw q q := by
+    rw [eulerFunction_eq_tprod hq, QPochhammer.qPochhammerInfRaw_eq_tprod]
+    exact tprod_congr fun n => by rw [pow_succ']
+  rw [hprod] at h
+  refine h.congr_fun fun n => ?_
+  simp only [Function.comp_apply, Equiv.neg_apply, pentagonal_neg]
+  rw [Int.negOnePow_neg, Int.cast_negOnePow]
 
 private def residue_rep (p : ℕ) (n : ℤ) : ℤ :=
   let r := n % (p : ℤ)
@@ -600,21 +434,13 @@ private def symm_equiv (p : ℕ) (hp5 : 5 ≤ p) :
     rw [hdiv]
     linear_combination -ht
 
-private theorem pent_summable (q : ℂ) (hq : ‖q‖ < 1) :
-    Summable (fun n : ℤ => (-1 : ℂ) ^ n * q ^ (n * (3 * n + 1) / 2).toNat) := by
-  have handr := andrews_jacobi_triple_product_summable q 1 1 (by omega) hq
-  apply handr.congr
-  intro n
-  simp only [Nat.cast_one]
-  exact andrews_pent_term_eq q n
-
 private theorem fiber_summable (p : ℕ) (hp5 : 5 ≤ p) (k : ℤ) (q : ℂ) (hq : ‖q‖ < 1) :
     Summable (fun m : ℤ => (-1 : ℂ) ^ ((p : ℤ) * m + k)
       * q ^ (((p : ℤ) * m + k) * (3 * ((p : ℤ) * m + k) + 1) / 2).toNat) := by
   have hPne : (p : ℤ) ≠ 0 := by
     have h5 : (5 : ℤ) ≤ (p : ℤ) := by exact_mod_cast hp5
     omega
-  have hsum := pent_summable q hq
+  have hsum := (hasSum_pent q hq).summable
   have hinj : Function.Injective (fun m : ℤ => (p : ℤ) * m + k) := by
     intro a b hab
     simp only at hab
@@ -634,7 +460,7 @@ private theorem dissection_split (p : ℕ) (hp5 : 5 ≤ p) (q : ℂ) (hq : ‖q�
         ∑' m : ℤ, (-1 : ℂ) ^ ((p : ℤ) * m + k)
           * q ^ (((p : ℤ) * m + k) * (3 * ((p : ℤ) * m + k) + 1) / 2).toNat := by
   classical
-  have hsum := pent_summable q hq
+  have hsum := (hasSum_pent q hq).summable
   have hHas : HasSum (fun n : ℤ => (-1 : ℂ) ^ n * q ^ (n * (3 * n + 1) / 2).toNat)
       (∑' n : ℤ, (-1 : ℂ) ^ n * q ^ (n * (3 * n + 1) / 2).toNat) := hsum.hasSum
   have hHasSig : HasSum ((fun n : ℤ => (-1 : ℂ) ^ n * q ^ (n * (3 * n + 1) / 2).toNat)
@@ -698,48 +524,6 @@ private theorem theta_exp_sum_int (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (k : 
           + (3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) := by rw [hEA, hEB]
       _ = 2 * (3 * (p : ℤ) ^ 2) := by ring
   omega
-
-private theorem theta_summable (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (k : ℤ)
-    (hk : k ∈ Finset.Icc ((1 - (p : ℤ)) / 2) (((p : ℤ) - 1) / 2))
-    (q : ℂ) (hq : ‖q‖ < 1) :
-    Summable (ramanujanThetaTerm
-      (-q ^ ((3 * (p : ℤ) ^ 2 + (6 * k + 1) * p) / 2).toNat)
-      (-q ^ ((3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) / 2).toNat)) := by
-  have hEAnn : 0 ≤ (3 * (p : ℤ) ^ 2 + (6 * k + 1) * p) / 2 :=
-    Int.ediv_nonneg (nonneg_theta_add p hp5 k hk) (by omega)
-  have hEBnn : 0 ≤ (3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) / 2 :=
-    Int.ediv_nonneg (nonneg_theta_sub p hp5 k hk) (by omega)
-  have hsum := theta_exp_sum_int p hp hp5 k
-  have hprod : (-q ^ ((3 * (p : ℤ) ^ 2 + (6 * k + 1) * p) / 2).toNat)
-      * (-q ^ ((3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) / 2).toNat)
-      = q ^ (3 * p ^ 2) := by
-    have hexp : ((3 * (p : ℤ) ^ 2 + (6 * k + 1) * p) / 2).toNat
-          + ((3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) / 2).toNat = 3 * p ^ 2 := by
-      apply Nat.cast_injective (R := ℤ)
-      rw [Nat.cast_add, Int.toNat_of_nonneg hEAnn, Int.toNat_of_nonneg hEBnn]
-      rw [hsum]
-      push_cast
-      ring
-    calc (-q ^ ((3 * (p : ℤ) ^ 2 + (6 * k + 1) * p) / 2).toNat)
-            * (-q ^ ((3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) / 2).toNat)
-        = q ^ (((3 * (p : ℤ) ^ 2 + (6 * k + 1) * p) / 2).toNat
-          + ((3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) / 2).toNat) := by
-          have hneg : (-q ^ ((3 * (p : ℤ) ^ 2 + (6 * k + 1) * p) / 2).toNat : ℂ)
-              * (-q ^ ((3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) / 2).toNat)
-              = q ^ ((3 * (p : ℤ) ^ 2 + (6 * k + 1) * p) / 2).toNat
-              * q ^ ((3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) / 2).toNat := by ring
-          rw [hneg, ← pow_add]
-      _ = q ^ (3 * p ^ 2) := by rw [hexp]
-  have hnorm : ‖(-q ^ ((3 * (p : ℤ) ^ 2 + (6 * k + 1) * p) / 2).toNat)
-      * (-q ^ ((3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) / 2).toNat)‖ < 1 := by
-    rw [hprod, norm_pow]
-    have hppos : 0 < p := by omega
-    have hsq : 0 < p ^ 2 := pow_pos hppos 2
-    have hpos : 0 < 3 * p ^ 2 := mul_pos (by omega) hsq
-    have hne : 3 * p ^ 2 ≠ 0 := ne_of_gt hpos
-    exact pow_lt_one₀ (norm_nonneg _) hq hne
-  have hsumm := ramanujanTheta_summable _ _ hnorm
-  exact Summable.of_norm hsumm
 
 private theorem fiber_eq_theta (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (k : ℤ)
     (hk : k ∈ Finset.Icc ((1 - (p : ℤ)) / 2) (((p : ℤ) - 1) / 2))
@@ -831,7 +615,7 @@ private theorem theta_pent_eq (Q : ℂ) (hQ : ‖Q‖ < 1) :
     intro n
     exact theta_term_pent_eq Q n
   rw [htsum]
-  exact (pent_theorem Q hQ).symm
+  exact (hasSum_pent Q hQ).tsum_eq
 
 private theorem s_exp_pos (p : ℕ) (hp5 : 5 ≤ p) (s : ℤ)
     (hs : s = if p % 6 = 1 then ((p : ℤ) - 1) / 6 else (-(p : ℤ) - 1) / 6)
@@ -1021,7 +805,7 @@ public theorem qPochhammer_prime_dissection (p : ℕ) (hp : p.Prime) (hp5 : 5 �
         (-1 : ℂ) ^ s * q ^ ((p ^ 2 - 1) / 24) *
           QPochhammer.qPochhammerInfRaw (q ^ (p ^ 2)) (q ^ (p ^ 2)) := by
   classical
-  have hpent := pent_theorem q hq
+  have hpent := (hasSum_pent q hq).tsum_eq.symm
   have hsplit := dissection_split p hp5 q hq
   have hsK := mem_Icc_s p hp5 s hs
   have hfib_eq : ∀ k ∈ Finset.Icc ((1 - (p : ℤ)) / 2) (((p : ℤ) - 1) / 2),
