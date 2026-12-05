@@ -6,6 +6,7 @@ Chain homotopies, mapping cones and cylinders, the homotopy category of complexe
 
 - [Coherent derived comparisons](coherent-derived-comparisons.md)
 - [The derived category of an abelian category](derived-category-of-an-abelian-category/README.md)
+- [Acyclic complexes in exact categories](acyclic-complexes-in-exact-categories/README.md)
 
 - [Conilpotent coaugmented dg coalgebras](conilpotent-dg-coalgebra.md)
 - [Tensor coalgebra of a graded module](tensor-coalgebra.md)
