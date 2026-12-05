@@ -4,4 +4,5 @@
 - [Stationary workload for stationary ergodic increments](loynes-stationary-workload-for-ergodic-increments.md)
 - [The supremum of the random walk is a stationary law of Lindley's recursion](stationary-law-of-the-lindley-recursion.md)
 - [Pollaczek–Khinchine mean waiting time](pollaczek-khinchine-mean-value-formula.md)
-- [Kingman's bound for the GI/G/1 queue](kingman-s-bound-for-the-gi-g-1-queue.md)
+- [Kingman's mean waiting-time bound](kingman-mean-waiting-time-bound.md)
+- [Sharpness and limits of Kingman's waiting-time bound](sharpness-and-limits-of-kingman-s-waiting-time-bound.md)
