@@ -1344,7 +1344,8 @@ type `m` is absent, the fixation probability of type `k` is that
 (`BirthDeathChain.fixationProb`) of the birth–death chain with up-step weights
 `a i = upProb φ N k (edgeState N k l i)` and down-step weights
 `b i = downProb φ N k (edgeState N k l i)`, the two-strategy Moran process of the types `k` and `l`
-(`upProb_edgeState`, `downProb_edgeState`), started from the number of individuals of type `k`.
+(`fixationProb_coupling_bounds` writes these weights out), started from the number of individuals
+of type `k`.
 
 Source: E. M. Ferreira and A. G. M. Neves, J. Math. Biol. 81 (2020), 277–314 (arXiv:1811.09552),
 (25) and (26); derived here from `BirthDeathChain.eq_fixationProb_of_up_pos`. -/
