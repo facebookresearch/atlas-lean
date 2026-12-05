@@ -68,12 +68,15 @@ include hz0 hz1
 
 theorem sum_range_le_neg_log :
     ∑ k ∈ range N, z ^ (k + 1) / ((k : ℝ) + 1) ≤ -Real.log (1 - z) :=
-  sum_le_hasSum (range N) (fun _ _ => by positivity) (hasSum_log_series hz0 hz1)
+  sum_le_hasSum (range N) (fun _ _ => by positivity)
+    (Real.hasSum_pow_div_log_of_abs_lt_one (by rw [abs_of_nonneg hz0]; exact hz1))
 
 theorem neg_log_le_sum_range_add :
     -Real.log (1 - z) ≤
       ∑ k ∈ range N, z ^ (k + 1) / ((k : ℝ) + 1) + 1 / ((N : ℝ) + 1) * z ^ (N + 1) / (1 - z) := by
-  refine hasSum_le_sum_range_add (hasSum_log_series hz0 hz1) N hz0 hz1 fun k hk => ?_
+  refine hasSum_le_sum_range_add
+    (Real.hasSum_pow_div_log_of_abs_lt_one (by rw [abs_of_nonneg hz0]; exact hz1)) N hz0 hz1
+    fun k hk => ?_
   have hk' : (N : ℝ) + 1 ≤ (k : ℝ) + 1 := by exact_mod_cast Nat.add_le_add_right hk 1
   rw [div_eq_mul_one_div, mul_comm]
   exact mul_le_mul_of_nonneg_right (one_div_le_one_div_of_le (by positivity) hk')
