@@ -13,14 +13,6 @@ Further conventions fixed by this page:
 1. $\partial_t$ and $\partial_\phi$ are Killing fields; $a > 0$ means rotation in the direction of increasing $\phi$, and $a \mapsto -a$ together with $\phi \mapsto -\phi$ leaves $g$ unchanged.
 2. For $a \neq 0$, $\Sigma = 0$ exactly at $r = 0$, $\theta = \pi/2$ (the ring singularity); for $a = 0$, $\Sigma = r^2$ vanishes at $r = 0$ for every $\theta$. For $a \neq 0$ the zeros of $\Delta$ ($r = M \pm \sqrt{M^2 - a^2}$ when $|a| \le M$; none when $|a| > M$) are coordinate singularities of this chart, treated on [horizons and extremality](kerr-horizons-and-extremality.md); for $a = 0$, $\Delta = r(r - 2M)$, its zero $r = 2M$ is a coordinate singularity and its zero $r = 0$ is the Schwarzschild curvature singularity, where the Kretschmann scalar $48M^2/r^6$ diverges.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Direct computation gives the identities used by the other pages of this topic: $g(dr, dr) = g^{rr} = \Delta/\Sigma$, $g_{\phi\phi} = \big((r^2 + a^2)^2 - a^2 \Delta \sin^2\theta\big)\sin^2\theta / \Sigma$, and $g_{t\phi}^2 - g_{tt}\, g_{\phi\phi} = \Delta \sin^2\theta$. Kerr found the metric as a vacuum solution, $\mathrm{Ric} = 0$ (the Einstein equation with zero stress-energy and $\Lambda = 0$), and Boyer and Lindquist introduced these coordinates; that the metric is Ricci-flat is a separate theorem, whose proof needs the curvature of a Lorentzian metric. For $a = 0$ the formula reduces to the [Schwarzschild metric](../black-holes/schwarzschild-metric.md) of mass $M$, and for $M = 0$ (excluded here) to flat space in oblate spheroidal coordinates; these comparisons are not part of the definition. Model assumptions: an isolated, uncharged, stationary rotating body in vacuum with zero cosmological constant. Using Kerr for astrophysical black holes rests on the black-hole uniqueness theorems and their hypotheses (connected horizon, analyticity or non-degeneracy, vacuum), which are research inputs, not claims of this page.
