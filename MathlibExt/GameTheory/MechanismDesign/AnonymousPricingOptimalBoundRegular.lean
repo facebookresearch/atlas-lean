@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingOptimalBound
+import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingOptimalBoundSupport
+import MathlibExt.GameTheory.MechanismDesign.UnitDemandPricing
 
 /-! # Revenue at most four times anonymous pricing, curve built from the law (compact densities)
 
@@ -25,8 +27,13 @@ regularity notions agree (`isRegular_valueLaw_iff`):
 The law's own curve is itself a density revenue curve, equal to `densityRevenueCurve` on
 `[0, 1]`. The corollaries assume one of these equivalent regularity properties and are then
 quantified over laws and mechanisms only; each bounds the expected revenue of one mechanism.
-Atoms and unbounded support are covered by `AnonymousPricingOptimalBoundGeneral` instead, under
-incentive compatibility on all of `[0, ∞)`.
+They are compact-density instances, through `AnonymousPricingOptimalBound`, of the carrier
+theorems of `AnonymousPricingOptimalBoundSupport`, which assume raw regularity `IsRegular` of the
+law, incentive compatibility on a full-measure carrier and participation on all of it; here the
+carrier is `[a i, b i]` and participation is required only at the lowest type `a i`. Laws with
+atoms or unbounded support are covered by those carrier theorems directly. The bridges
+`revenueCurve_valueLaw_eq`, `isDensityRevenueCurve_revenueCurve_valueLaw` and
+`isRegular_valueLaw_iff` are what this file adds.
 
 Integrability conventions are those of `AnonymousPricingOptimalBound`: joint integrability of
 payments (`hx`) for the main statements, and in addition integrability of every payment slice
@@ -127,7 +134,9 @@ payment at a report is the Bochner integral of its payment slice, `0` by convent
 is not integrable, so `hIC` and `hIR` constrain that value at such reports. Then the expected
 revenue of the mechanism is at most four times the anonymous-pricing benchmark, the real supremum of
 the expected receipts of the nonnegative common prices under the product law. No revenue curve is
-supplied.
+supplied. It is the compact-density instance of
+`integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_law_support`, with carriers
+`[a i, b i]`.
 
 Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous pricing”
 (arXiv:1507.02615v1), Theorem 1.1, as background: for independent regular values, the worst-case
@@ -150,11 +159,15 @@ theorem integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular (f : ι �
       (interimPayment (Measure.pi (valueLaw f a b)) x i) (a i)) :
     ∫ t, ∑ i, x t i ∂(Measure.pi (valueLaw f a b)) ≤
       4 * sSup ((fun r => ∫ v, anonymousReceipt r v ∂Measure.pi (valueLaw f a b)) '' Ici 0) := by
-  have hd : ∀ i, IsRegularDensity (f i) (a i) (b i) := fun i =>
-    (isRegular_valueLaw_iff f a b i (ha i) (hab i) (hfc i) (hfpos i) (hf1 i)).1 (hreg i)
-  choose R hRc hR using hd
-  exact integral_sum_payment_le_four_mul_anonymousPricing f a b ha hab hfc hfpos hf1 hpm hp
-    hfeas hx hIC hIR hRc hR
+  have : ∀ i, IsProbabilityMeasure (valueLaw f a b i) := fun i =>
+    isProbabilityMeasure_valueLaw (hab i) (hfc i) (hfpos i) (hf1 i)
+  exact integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_law_support (valueLaw f a b)
+    (fun i => valueLaw_Iio_zero f a b i (ha i)) hreg (S := fun i => Icc (a i) (b i))
+    (fun i => UnitDemandPricing.RegularValues.valueLaw_compl_Icc i) hpm hp hfeas hx
+    (fun i => hIC i)
+    (fun i _ ht => (hIC i).utility_nonneg_of_lowest
+      (fun s _ => (ExAnteRelaxation.interimAlloc_mem_Icc (valueLaw f a b) hpm hp i s).1)
+      (hIR i) ht)
 
 /-- **Revenue at most four times the anonymous-pricing benchmark, density regularity.** For finitely
 many independent values, bidder `i`'s value having a continuous positive density `f i` on
@@ -167,7 +180,9 @@ payment at a report is the Bochner integral of its payment slice, `0` by convent
 is not integrable, so `hIC` and `hIR` constrain that value at such reports. Then the expected
 revenue of the mechanism is at most four times the anonymous-pricing benchmark, the real supremum of
 the expected receipts of the nonnegative common prices under the product law. No revenue curve is
-supplied.
+supplied. It is the compact-density instance of
+`integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_law_support`, with carriers
+`[a i, b i]`.
 
 Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous pricing”
 (arXiv:1507.02615v1), Theorem 1.1, as background: for independent regular values, the worst-case
@@ -189,10 +204,10 @@ theorem integral_sum_payment_le_four_mul_anonymousPricing_of_isRegularDensity (f
     (hIR : ∀ i, 0 ≤ truthfulUtility (interimAlloc (Measure.pi (valueLaw f a b)) p i)
       (interimPayment (Measure.pi (valueLaw f a b)) x i) (a i)) :
     ∫ t, ∑ i, x t i ∂(Measure.pi (valueLaw f a b)) ≤
-      4 * sSup ((fun r => ∫ v, anonymousReceipt r v ∂Measure.pi (valueLaw f a b)) '' Ici 0) := by
-  choose R hRc hR using hreg
-  exact integral_sum_payment_le_four_mul_anonymousPricing f a b ha hab hfc hfpos hf1 hpm hp
-    hfeas hx hIC hIR hRc hR
+      4 * sSup ((fun r => ∫ v, anonymousReceipt r v ∂Measure.pi (valueLaw f a b)) '' Ici 0) :=
+  integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular f a b ha hab hfc hfpos hf1
+    (fun i => (isRegular_valueLaw_iff f a b i (ha i) (hab i) (hfc i) (hfpos i) (hf1 i)).2 (hreg i))
+    hpm hp hfeas hx hIC hIR
 
 /-- **Revenue at most four times anonymous pricing, regular densities, integrable slices.** For
 finitely many independent values, bidder `i`'s value having a continuous positive density `f i` on
@@ -205,7 +220,9 @@ payment slice `t ↦ x (update t i s) i` is integrable at every report `s ∈ [a
 interim payment at every legal report is the expected payment and `hIC`, `hIR` are the Bayesian
 incentive and participation constraints. Then the expected revenue of the mechanism is at most four
 times the anonymous-pricing benchmark, the real supremum of the expected receipts of the nonnegative
-common prices under the product law. No revenue curve is supplied.
+common prices under the product law. No revenue curve is supplied. It is the compact-density
+instance of `integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_law_support_of_slices`,
+with carriers `[a i, b i]`.
 
 Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous pricing”
 (arXiv:1507.02615v1), Theorem 1.1, as background: for independent regular values, the worst-case
@@ -229,8 +246,16 @@ theorem integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_of_slices
     (hIR : ∀ i, 0 ≤ truthfulUtility (interimAlloc (Measure.pi (valueLaw f a b)) p i)
       (interimPayment (Measure.pi (valueLaw f a b)) x i) (a i)) :
     ∫ t, ∑ i, x t i ∂(Measure.pi (valueLaw f a b)) ≤
-      4 * sSup ((fun r => ∫ v, anonymousReceipt r v ∂Measure.pi (valueLaw f a b)) '' Ici 0) :=
-  integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular f a b ha hab hfc hfpos hf1 hreg
-    hpm hp hfeas hx hIC hIR
+      4 * sSup ((fun r => ∫ v, anonymousReceipt r v ∂Measure.pi (valueLaw f a b)) '' Ici 0) := by
+  have : ∀ i, IsProbabilityMeasure (valueLaw f a b i) := fun i =>
+    isProbabilityMeasure_valueLaw (hab i) (hfc i) (hfpos i) (hf1 i)
+  exact integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_law_support_of_slices
+    (valueLaw f a b) (fun i => valueLaw_Iio_zero f a b i (ha i)) hreg
+    (S := fun i => Icc (a i) (b i))
+    (fun i => UnitDemandPricing.RegularValues.valueLaw_compl_Icc i) hpm hp hfeas hx _hslice
+    (fun i => hIC i)
+    (fun i _ ht => (hIC i).utility_nonneg_of_lowest
+      (fun s _ => (ExAnteRelaxation.interimAlloc_mem_Icc (valueLaw f a b) hpm hp i s).1)
+      (hIR i) ht)
 
 end MathlibExt.GameTheory.MechanismDesign.SingleItemPricing

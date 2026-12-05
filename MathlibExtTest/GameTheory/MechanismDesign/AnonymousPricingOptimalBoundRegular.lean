@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingOptimalBoundRegular
+import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingOptimalBoundSupport
+import MathlibExt.GameTheory.MechanismDesign.UnitDemandPricing
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -24,6 +26,8 @@ corollary applies too. -/
 open Set MeasureTheory
 open MathlibExt.GameTheory.MechanismDesign.SingleParameter
 open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
+open MathlibExt.GameTheory.MechanismDesign (ExAnteRelaxation.interimAlloc_mem_Icc
+  ExAnteRelaxation.valueLaw_Iio_zero UnitDemandPricing.RegularValues.valueLaw_compl_Icc)
 open MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation (uniform_isRegularDensity
   uniform_isDensityRevenueCurve uniformRevenueCurve)
 
@@ -114,6 +118,44 @@ theorem revenue_le_four_mul_AP_of_slices :
     ∫ t, ∑ i, pay t i ∂μ ≤ 4 * sSup ((fun r => ∫ v, anonymousReceipt r v ∂μ) '' Ici 0) :=
   integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_of_slices dens lo hi
     (fun _ => le_rfl) hab hfc hfpos hf1 hreg hpm hp hfeas hx hslice hIC hIR
+
+/-! ### The same client through the carrier theorem
+
+`integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_law_support` takes raw
+regularity of the law, a full-measure carrier and participation on all of it. With the carrier
+`[0, 1]`, participation at every type follows from participation at the lowest type `0` and
+incentive compatibility. A larger carrier is legal too, but `[0, 2]` would ask incentive
+compatibility at types the law never draws; a smaller one, `[1/2, 1]`, is not of full measure. -/
+
+/-- Participation on the whole carrier, from the lowest type. -/
+theorem hIR_Icc : ∀ i, ∀ t ∈ Icc (lo i) (hi i), 0 ≤
+    truthfulUtility (interimAlloc μ alloc i) (interimPayment μ pay i) t := fun i _ ht =>
+  (hIC i).utility_nonneg_of_lowest
+    (fun s _ => (ExAnteRelaxation.interimAlloc_mem_Icc (valueLaw dens lo hi) hpm hp i s).1)
+    (hIR i) ht
+
+/-- The carrier theorem on the same mechanism, carriers `[0, 1]`. -/
+theorem revenue_le_four_mul_AP_support :
+    ∫ t, ∑ i, pay t i ∂μ ≤ 4 * sSup ((fun r => ∫ v, anonymousReceipt r v ∂μ) '' Ici 0) :=
+  integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_law_support (valueLaw dens lo hi)
+    (fun i => ExAnteRelaxation.valueLaw_Iio_zero dens lo hi i le_rfl) hreg
+    (S := fun i => Icc (lo i) (hi i))
+    (fun i => UnitDemandPricing.RegularValues.valueLaw_compl_Icc i) hpm hp hfeas hx
+    (fun i => hIC i) hIR_Icc
+
+-- Carrier control: `[1/2, 1]` misses probability `1/2` of the uniform law, so the carrier
+-- hypothesis fails.
+example : valueLaw dens lo hi 0 (Icc (1 / 2 : ℝ) 1)ᶜ ≠ 0 := by
+  intro h
+  have hle : valueLaw dens lo hi 0 (Ico 0 (1 / 2)) ≤ valueLaw dens lo hi 0 (Icc (1 / 2 : ℝ) 1)ᶜ :=
+    measure_mono fun t ht => fun h' => absurd h'.1 (not_le.2 ht.2)
+  rw [h, nonpos_iff_eq_zero] at hle
+  refine absurd hle ?_
+  simp only [valueLaw, dens, lo, hi]
+  have hsub : Ico (0 : ℝ) (1 / 2) ∩ Icc 0 1 = Ico 0 (1 / 2) :=
+    inter_eq_left.2 fun t ht => ⟨ht.1, by linarith [ht.2]⟩
+  rw [withDensity_apply _ measurableSet_Ico, Measure.restrict_restrict measurableSet_Ico, hsub]
+  simp
 
 /-- The density-regularity corollary on the same mechanism. -/
 theorem revenue_le_four_mul_AP_of_isRegularDensity :
