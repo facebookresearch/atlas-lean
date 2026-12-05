@@ -17,7 +17,15 @@ namespace CotangentSpaceKaehlerTest
 open IsLocalRing KaehlerDifferential TensorProduct
 
 #check @cotangentSpaceEquivTensorKaehler
+#check @rank_cotangentSpace_eq_rank_tensorKaehler
 #check @finrank_cotangentSpace_eq_finrank_tensorKaehler
+
+/-- If `κ ⊗ Ω` is free of rank `d` over `κ`, the cotangent space has dimension `d` over `k`. -/
+example {k R : Type*} [Field k] [CommRing R] [IsLocalRing R] [Algebra k R]
+    (hres : Function.Surjective (algebraMap k (ResidueField R))) (d : ℕ)
+    (h : Module.rank (ResidueField R) (ResidueField R ⊗[R] Ω[R⁄k]) = d) :
+    Module.rank k (CotangentSpace R) = d :=
+  (rank_cotangentSpace_eq_rank_tensorKaehler hres).trans h
 
 /-- The equivalence sends the class of `m ∈ 𝔪` to `1 ⊗ dm`. -/
 example {k R : Type*} [Field k] [CommRing R] [IsLocalRing R] [Algebra k R]
@@ -33,8 +41,8 @@ variable {k R : Type*} [Field k] [CommRing R] [IsLocalRing R] [Algebra k R]
 
 /-- The lift of `c + m`, for `c ∈ k` and `m ∈ 𝔪`, is `c`. -/
 example : CotangentSpaceKaehler.lift hres (algebraMap k R c + (m : R)) = c := by
-  rw [CotangentSpaceKaehler.lift_add, CotangentSpaceKaehler.lift_algebraMap,
-    CotangentSpaceKaehler.lift_of_mem hres m.2, add_zero]
+  rw [map_add, AlgHom.commutes, CotangentSpaceKaehler.lift_of_mem hres m.2, add_zero,
+    Algebra.algebraMap_self_apply]
 
 /-- `toFun` sends `c + m` to the class of `m`. -/
 example : CotangentSpaceKaehler.toFun hres (algebraMap k R c + (m : R)) =
