@@ -39,7 +39,8 @@ existence and uniqueness of the endemic equilibrium are part of the statement.
 `Domains.Biology.Epidemiology.NonlinearIncidenceGlobalStability` defines the incidence hypotheses,
 the slope `g'(0)`, the two vector fields, the two reproduction numbers and the notion of global
 stability used below, and proves both cases of the SIR model (`sir_diseaseFree_globallyStable`,
-`sir_endemic_globallyStable`). Recorded here: both cases of the SEIR model.
+`sir_endemic_globallyStable`) and the disease-free case of the SEIR model
+(`seir_diseaseFree_globallyStable`). Recorded here: the endemic case of the SEIR model.
 
 The bilinear SEIR model with vital dynamics, `h(S) = β S / N` and `g(I) = I`, is proved in
 `Domains.Biology.Epidemiology.SEIRGlobalStability`.
@@ -75,19 +76,5 @@ theorem_wanted seir_endemic_globallyStable (h g : ℝ → ℝ) (μ δ θ : ℝ) 
         e' = e) ∧
       GloballyStable (seirField h g μ δ θ) {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2}
         {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2 ∧ 0 < x.2.1 + x.2.2} e
-
-/-- **Korobeinikov–Maini theorem, disease-free case, SEIR.** Theorem 4.1(ii) of Korobeinikov and
-Maini (2005), under the adapted incidence hypotheses `Incidence` in place of (2.1)–(2.3). With
-`μ > 0`, `δ ≥ 0`, `θ > 0` and `R₀ ≤ 1` (the case `R₀ = 1` included), the disease-free
-equilibrium `(1, 0, 0)` is the only equilibrium in the closed nonnegative orthant, and it is
-Lyapunov stable for and attracts every solution in the closed nonnegative orthant.
-
-Source: Korobeinikov and Maini (2005), Theorem 4.1. -/
-theorem_wanted seir_diseaseFree_globallyStable (h g : ℝ → ℝ) (μ δ θ : ℝ) (hinc : Incidence h g)
-    (hμ : 0 < μ) (hδ : 0 ≤ δ) (hθ : 0 < θ) (hR0 : seirR0 h g μ δ θ ≤ 1) :
-    (∀ e : ℝ × ℝ × ℝ, 0 ≤ e.1 → 0 ≤ e.2.1 → 0 ≤ e.2.2 → seirField h g μ δ θ e = 0 →
-        e = (1, 0, 0)) ∧
-      GloballyStable (seirField h g μ δ θ) {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2}
-        {x | 0 ≤ x.1 ∧ 0 ≤ x.2.1 ∧ 0 ≤ x.2.2} (1, 0, 0)
 
 end WantedExt.Biology.Epidemiology.NonlinearIncidenceGlobalStabilityWanted
