@@ -16,6 +16,12 @@ public import MathlibExt.Combinatorics.Digraph.ParentChildConsensus
 Single-tree and clusterwise existence statements in Aguse, Qi and El-Kebir,
 *Summarizing the solution space in tumor phylogeny inference by multiple consensus trees*,
 §3.1, Lemma 2 and Corollary 2, <https://doi.org/10.1093/bioinformatics/btz312>.
+
+The main result `ParentChildConsensus.retainsCommon_of_forall_cost_le` is stronger than Lemma 2
+in the source: *every* unrestricted single-tree optimum retains all unanimous arcs of a nonempty
+indexed family, with no distinctness assumption on the input trees. The source-faithful theorems
+`exists_unanimous_single` and `exists_unanimous_multiple` retain the distinct-input hypothesis
+only for fidelity to the paper.
 -/
 
 @[expose] public section
@@ -256,7 +262,7 @@ private def swapNonRootAncestor {V : Type*} [DecidableEq V] (R : Tree V) {r u v 
 
 /-- Every unrestricted single-tree optimum retains every arc shared by all observations in a
 nonempty fiber. -/
-theorem retainsCommon_of_isMin {V I : Type*} [DecidableEq V] [Finite V]
+theorem retainsCommon_of_forall_cost_le {V I : Type*} [DecidableEq V] [Finite V]
     (T : I → Tree V) (A : Finset I) (hne : A.Nonempty) {R : Tree V}
     (hopt : ∀ Q, cost T A R ≤ cost T A Q) :
     RetainsCommon T A R := by
@@ -348,7 +354,7 @@ theorem exists_unanimous_single {V I : Type*} [DecidableEq V] [Finite V]
   obtain ⟨R, hR⟩ := Nat.find_spec hex
   have hopt : ∀ Q, cost T A R ≤ cost T A Q := fun Q ↦
     hR.trans_le (Nat.find_min' hex (show P _ from ⟨Q, rfl⟩))
-  exact ⟨R, hopt, retainsCommon_of_isMin T A hne hopt⟩
+  exact ⟨R, hopt, retainsCommon_of_forall_cost_le T A hne hopt⟩
 
 /-- Some optimum has the edges shared by the observations in each nonempty cluster
 (Corollary 2); the quantifier concerns the assigned fiber only. -/
@@ -362,6 +368,6 @@ theorem exists_unanimous_multiple {V : Type*} [DecidableEq V] [Finite V]
   refine ⟨σ, R, hopt, fun s ↦ ?_⟩
   obtain ⟨i, hi⟩ := σ.2 s
   have hne : (univ.filter (σ.1 · = s)).Nonempty := ⟨i, mem_filter.mpr ⟨mem_univ i, hi⟩⟩
-  exact retainsCommon_of_isMin T _ hne (hfixed s)
+  exact retainsCommon_of_forall_cost_le T _ hne (hfixed s)
 
 end ParentChildConsensus
