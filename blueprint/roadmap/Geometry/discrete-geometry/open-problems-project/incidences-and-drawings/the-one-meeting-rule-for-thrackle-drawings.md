@@ -6,7 +6,7 @@ For edges sharing a vertex, their one meeting is already accounted for: they can
 
 ## Depends on
 
-- A finite [simple graph](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/SimpleGraph/Basic.lean#L93 "SimpleGraph") specifies which pairs of vertices are joined. Its edge arcs belong to the drawing, not to the abstract graph.
+A finite simple graph specifies which pairs of vertices are joined. Its edge arcs belong to the drawing, not to the abstract graph.
 
 ## Proof depends on
 
@@ -14,5 +14,6 @@ This is a condition on a given drawing. The distinction between incident and non
 
 ## Sources
 
+- [Simple graph](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/SimpleGraph/Basic.lean#L93 "SimpleGraph"), for the underlying undirected graph, not its drawing.
 - [The Open Problems Project, problem 30](https://topp.openproblem.net/p30), “Thrackles,” for the smooth-arc and distinct-tangent convention.
 - R. Fulek and J. Pach, [*Thrackles: An Improved Upper Bound*](https://doi.org/10.1007/978-3-319-73915-1_14), introduction, for the topological drawing convention and the distinction from generalized thrackles.
