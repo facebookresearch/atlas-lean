@@ -15,6 +15,7 @@ Fourier analysis on finite abelian groups and the Boolean cube: DFT and FFT, Pla
 - [Young's convolution inequality on finite groups](young-s-convolution-inequality-on-finite-groups/README.md)
 - [Convolution theorem for the discrete Fourier transform](inv-dft-mul-dft.md)
 - [Spectral structure of Boolean functions](spectral-structure-of-boolean-functions/README.md)
+- [Fourier entropy–influence conjecture](fourier-entropy-influence-conjecture/README.md)
 - [Symmetrization and the approximate degree of parity](symmetrization-and-the-approximate-degree-of-par/README.md)
 - [Structure factors of finite crystals](structure-factors-of-finite-crystals/README.md)
 - [Normalization of the discrete Fourier transform](normalization-of-the-discrete-fourier-transform/README.md)

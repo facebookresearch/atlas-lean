@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Probability.CDF
 public import MathlibExt.GameTheory.MechanismDesign.ThresholdChordPricing
 
 @[expose] public section
@@ -17,20 +16,29 @@ public import MathlibExt.GameTheory.MechanismDesign.ThresholdChordPricing
 # Sequential posted pricing versus anonymous pricing: basic objects
 
 Single item, independent buyers with nonnegative values. A buyer with value law `μ`
-accepts a price `p` iff its value is at least `p` (buying at equality).
+accepts a price `p` iff its value is at least `p` (buying at equality). Jin, Lu, Tang and Xiao
+(§2.1–2.2) take independent value laws, triangular parameters `v ≥ 0`, `0 ≤ q ≤ 1` and
+nonnegative posted prices. The formulas below are defined for all measures, lists and real
+inputs; they are probabilities and expected revenues only on that domain.
 
-* `acceptProb μ p = μ.real (Ici p)` and `refuseProb μ p = μ.real (Iio p)`.
-* `anonymousRevenue μ p = p * (1 - ∏ i, refuseProb (μ i) p)`: revenue of the common price `p`.
+* `acceptProb μ p = μ.real (Ici p)` and `refuseProb μ p = μ.real (Iio p)`: the real values
+  (`ENNReal.toReal`) of the masses of the upper tail and of the strict lower tail; an infinite
+  mass gives `0`, not its size. For a probability law they are the probabilities of accepting
+  and refusing `p`; refusal is the strict lower tail because a tie accepts.
+* `anonymousRevenue μ p = p * (1 - ∏ i, refuseProb (μ i) p)`: for independent probability laws,
+  the expected revenue of the common price `p`.
 * `seqRevenue`: the revenue formula of a sequential posted-price mechanism that visits the
   buyers of a duplicate-free list in order, each with a personal price; the first buyer who
   accepts pays its price. The formula is `∑ₖ pₖ sₖ ∏_{j<k} (1 - sⱼ)` with `sₖ` the acceptance
   probability. That it equals the expected receipt of the library mechanism
-  `sequentialPostedPrice` under independent laws is derived later, in `Canonical.lean`
-  (`sequentialPostedPriceRevenue_eq_seqRevenue`); this file only uses the formula.
+  `sequentialPostedPrice` under independent probability laws is a separate theorem,
+  `sequentialPostedPriceRevenue_eq_seqRevenue`, of a later companion module on the library
+  benchmarks; this file only uses the formula.
 * `IsRegularLaw`: the revenue curve `u ↦ u * quantilePrice μ u` is concave on `(0, 1]`, where
   `quantilePrice μ u` is the largest price that sells with probability at least `u`.
   This is raw concavity of the pricing curve, with no ironing.
-* `triRefuse v q p`: the probability that a triangular law `TRI(v, q)` refuses the price `p`.
+* `triRefuse v q p`: for `v ≥ 0` and `0 ≤ q ≤ 1`, the probability that a buyer with the
+  triangular law `TRI(v, q)` refuses the price `p`.
 
 The main result of this file is the triangular dominance behind the reduction of
 Jin, Lu, Tang and Xiao (Lemma 2 of *Tight revenue gaps among simple mechanisms*):
@@ -45,20 +53,30 @@ namespace MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
 export MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
   (acceptProb quantilePrice revenueCurve IsRegular)
 
-/-- Probability that a value drawn from `μ` is below `p`. -/
+/-- The real number `μ.real (Iio p) = (μ (Iio p)).toReal`. For a probability law it is the
+probability of refusing the price `p` (a tie accepts). For a general measure it is the real value
+of the mass of values strictly below `p`, not necessarily a probability (twice the point mass at
+`0` gives `2` at `p = 1`), and it is `0` when that mass is infinite, since `toReal ∞ = 0`. -/
 noncomputable def refuseProb (μ : Measure ℝ) (p : ℝ) : ℝ := μ.real (Iio p)
 
-/-- Expected revenue of the common price `p` offered to independent buyers with laws `μ`. -/
+/-- The anonymous revenue formula `p (1 - ∏ᵢ μᵢ(Iio p))`. When the values are independent with
+probability laws `μ` it is the expected revenue of offering the common price `p` (a tie buys);
+for general measures it is only this formula. -/
 noncomputable def anonymousRevenue {ι : Type*} [Fintype ι] (μ : ι → Measure ℝ) (p : ℝ) : ℝ :=
   p * (1 - ∏ i, refuseProb (μ i) p)
 
-/-- Revenue of offering, in order, the prices `pᵢ` that are accepted with probabilities `sᵢ`.
-Entries are pairs `(pᵢ, sᵢ)`. -/
+/-- On a list of pairs `(pᵢ, sᵢ)`, sum each `pᵢ sᵢ` times the product of earlier `1 - sⱼ`.
+This is the expected first payment when each `sᵢ` is the probability of accepting conditional
+on reaching that offer, as for distinct independent buyers at fixed prices. A general list of
+real pairs need not describe a pricing mechanism. -/
 noncomputable def seqRevenueList : List (ℝ × ℝ) → ℝ
   | [] => 0
   | a :: l => a.1 * a.2 + (1 - a.2) * seqRevenueList l
 
-/-- Expected revenue of a sequential posted-price mechanism visiting `order` with prices `price`. -/
+/-- Apply `seqRevenueList` to `order` using the prices `price` and the real values
+`acceptProb (μ i) (price i)` of the upper-tail masses, which are acceptance probabilities for
+probability laws. A repeated entry contributes again to this formula; the independent-buyer
+interpretation uses each buyer at most once. -/
 noncomputable def seqRevenue {ι : Type*} (μ : ι → Measure ℝ) (order : List ι) (price : ι → ℝ) :
     ℝ :=
   seqRevenueList (order.map fun i => (price i, acceptProb (μ i) (price i)))
@@ -72,8 +90,14 @@ structure IsValueLaw (μ : Measure ℝ) : Prop where
 structure IsRegularLaw (μ : Measure ℝ) : Prop extends IsValueLaw μ where
   concave : ConcaveOn ℝ (Ioc 0 1) (revenueCurve μ)
 
-/-- Refusal probability of the triangular law `TRI(v, q)` at price `p`: zero at nonpositive
-prices, one above `v`, and `(1-q)p / ((1-q)p + vq)` on `(0, v]`. -/
+/-- The triangular refusal formula: `0` for `p ≤ 0`, `1` for `p > v`, and
+`(1-q)p / ((1-q)p + vq)` on `(0, v]`. For `v ≥ 0` and `0 ≤ q ≤ 1`, the parameters of Jin, Lu,
+Tang and Xiao (§2.1–2.2), it is the probability `Pr[b < p]` that a buyer with the triangular law
+`TRI(v, q)` refuses the price `p`. Refusal is the strict lower tail because a tie accepts, so for
+`v > 0` the value at `p = v` is `1 - q` (`triRefuse_self`); at `v = 0` the price `0` gives `0`
+for every `q`, as for the point mass at `0`. The source posts nonnegative prices; the value `0`
+at negative prices is an extension. For other parameters it need not be a probability:
+`triRefuse 1 2 1` is `-1`. -/
 noncomputable def triRefuse (v q p : ℝ) : ℝ :=
   if p ≤ 0 then 0 else if v < p then 1 else (1 - q) * p / ((1 - q) * p + v * q)
 
@@ -81,18 +105,10 @@ section Laws
 
 variable {μ : Measure ℝ}
 
-lemma acceptProb_nonneg (μ : Measure ℝ) (p : ℝ) : 0 ≤ acceptProb μ p := measureReal_nonneg
-
 lemma refuseProb_nonneg (μ : Measure ℝ) (p : ℝ) : 0 ≤ refuseProb μ p := measureReal_nonneg
-
-lemma acceptProb_le_one [IsProbabilityMeasure μ] (p : ℝ) : acceptProb μ p ≤ 1 :=
-  measureReal_le_one
 
 lemma refuseProb_le_one [IsProbabilityMeasure μ] (p : ℝ) : refuseProb μ p ≤ 1 :=
   measureReal_le_one
-
-lemma refuseProb_eq [IsProbabilityMeasure μ] (p : ℝ) : refuseProb μ p = 1 - acceptProb μ p := by
-  rw [refuseProb, acceptProb, ← compl_Ici, probReal_compl_eq_one_sub measurableSet_Ici]
 
 lemma acceptProb_antitone [IsFiniteMeasure μ] : Antitone (acceptProb μ) :=
   fun _ _ h => measureReal_mono (Ici_subset_Ici.2 h)
@@ -100,62 +116,32 @@ lemma acceptProb_antitone [IsFiniteMeasure μ] : Antitone (acceptProb μ) :=
 lemma IsValueLaw.acceptProb_of_nonpos (h : IsValueLaw μ) {p : ℝ} (hp : p ≤ 0) :
     acceptProb μ p = 1 := by
   have := h.isProb
-  have h0 : refuseProb μ p = 0 := by
-    rw [refuseProb, measureReal_def, measure_mono_null (Iio_subset_Iio hp) h.nonneg]; rfl
-  linarith [refuseProb_eq (μ := μ) p]
+  have h0 : μ.real (Iio p) = 0 := by
+    rw [measureReal_def, measure_mono_null (Iio_subset_Iio hp) h.nonneg]; rfl
+  linarith [SingleItemPricing.real_Iio_eq_one_sub_acceptProb (μ := μ) p]
 
 lemma IsValueLaw.refuseProb_of_nonpos (h : IsValueLaw μ) {p : ℝ} (hp : p ≤ 0) :
     refuseProb μ p = 0 := by
   have := h.isProb
-  rw [refuseProb_eq, h.acceptProb_of_nonpos hp]; ring
-
-/-- For a probability law the acceptance probability eventually drops below any positive level. -/
-lemma exists_acceptProb_lt [IsProbabilityMeasure μ] {u : ℝ} (hu : 0 < u) :
-    ∃ M, acceptProb μ M < u := by
-  have ht := ProbabilityTheory.tendsto_cdf_atTop μ
-  obtain ⟨x, hx⟩ := (ht.eventually (lt_mem_nhds (show 1 - u < 1 by linarith))).exists
-  refine ⟨x + 1, ?_⟩
-  have h1 : acceptProb μ (x + 1) ≤ μ.real (Iic x)ᶜ := by
-    refine measureReal_mono ?_ (measure_ne_top _ _)
-    intro y hy; simp only [mem_Ici] at hy; simp only [mem_compl_iff, mem_Iic, not_le]; linarith
-  rw [probReal_compl_eq_one_sub measurableSet_Iic, ← ProbabilityTheory.cdf_eq_real] at h1
-  linarith
-
-lemma bddAbove_quantile_set [IsProbabilityMeasure μ] {u : ℝ} (hu : 0 < u) :
-    BddAbove {x | u ≤ acceptProb μ x} := by
-  obtain ⟨M, hM⟩ := exists_acceptProb_lt (μ := μ) hu
-  refine ⟨M, fun x hx => ?_⟩
-  by_contra hlt
-  push Not at hlt
-  have := acceptProb_antitone (μ := μ) hlt.le
-  change u ≤ acceptProb μ x at hx
-  linarith
+  rw [refuseProb, SingleItemPricing.real_Iio_eq_one_sub_acceptProb, h.acceptProb_of_nonpos hp]
+  ring
 
 lemma le_quantilePrice [IsProbabilityMeasure μ] {u x : ℝ} (hu : 0 < u)
     (hx : u ≤ acceptProb μ x) : x ≤ quantilePrice μ u :=
-  le_csSup (bddAbove_quantile_set hu) hx
-
-lemma IsValueLaw.quantilePrice_le (h : IsValueLaw μ) {u p : ℝ} (hu : u ≤ 1)
-    (hp : acceptProb μ p < u) : quantilePrice μ u ≤ p := by
-  have := h.isProb
-  refine csSup_le ⟨0, ?_⟩ fun x hx => ?_
-  · change u ≤ acceptProb μ 0; rw [h.acceptProb_of_nonpos le_rfl]; exact hu
-  · by_contra hlt
-    push Not at hlt
-    have := acceptProb_antitone (μ := μ) hlt.le
-    change u ≤ acceptProb μ x at hx
-    linarith
+  le_csSup (SingleItemPricing.bddAbove_setOf_le_acceptProb hu) hx
 
 end Laws
 
-/-- **Triangular dominance.** If `μ` is regular and `q` is its acceptance probability at a
-price `v ≥ 0`, then at every price `μ` refuses at most as often as `TRI(v, q)`. -/
+/-- **Triangular dominance.** If `μ` is regular and `q = Pr[b ≥ v]` is its acceptance
+probability at a price `v ≥ 0`, then at every real price `p` the refusal probability
+`Pr[b < p]` is at most `triRefuse v q p`, the refusal probability of `TRI(v, q)` (here
+`0 ≤ q ≤ 1`). -/
 theorem IsRegularLaw.refuseProb_le_triRefuse {μ : Measure ℝ} (h : IsRegularLaw μ) {v : ℝ}
     (hv : 0 ≤ v) (p : ℝ) : refuseProb μ p ≤ triRefuse v (acceptProb μ v) p := by
   have := h.isProb
   set q := acceptProb μ v with hq
-  have hq0 : 0 ≤ q := acceptProb_nonneg _ _
-  have hq1 : q ≤ 1 := acceptProb_le_one _
+  have hq0 : 0 ≤ q := SingleItemPricing.acceptProb_nonneg _
+  have hq1 : q ≤ 1 := SingleItemPricing.acceptProb_le_one _
   unfold triRefuse
   split_ifs with hp hvp
   · exact (h.refuseProb_of_nonpos hp).le
@@ -167,14 +153,14 @@ theorem IsRegularLaw.refuseProb_le_triRefuse {μ : Measure ℝ} (h : IsRegularLa
     rcases eq_or_lt_of_le hq1 with h1 | h1
     · rw [h1]; nlinarith
     · nlinarith
-  rw [refuseProb_eq, ← hs, le_div_iff₀ hD]
+  rw [refuseProb, SingleItemPricing.real_Iio_eq_one_sub_acceptProb, ← hs, le_div_iff₀ hD]
   -- it suffices to show `s * D ≥ v * q`
   by_contra hcon
   push Not at hcon
   have hlt : s * ((1 - q) * p + v * q) < v * q := by nlinarith
   have hq0' : 0 < q := by
     rcases eq_or_lt_of_le hq0 with h0 | h0
-    · rw [← h0] at hlt; nlinarith [acceptProb_nonneg μ p]
+    · rw [← h0] at hlt; nlinarith [SingleItemPricing.acceptProb_nonneg (μ := μ) p]
     · exact h0
   have hq1' : q < 1 := by
     rcases eq_or_lt_of_le hq1 with h1 | h1
@@ -191,7 +177,8 @@ theorem IsRegularLaw.refuseProb_le_triRefuse {μ : Measure ℝ} (h : IsRegularLa
   -- the revenue curve at `u` is at most `u * p`
   have hup : revenueCurve μ u ≤ u * p := by
     unfold revenueCurve
-    exact mul_le_mul_of_nonneg_left (h.quantilePrice_le hu1 hsu) hu0.le
+    exact mul_le_mul_of_nonneg_left
+      (SingleItemPricing.quantilePrice_le_of_acceptProb_lt h.nonneg hu1 hsu) hu0.le
   -- the revenue curve at `q` is at least `q * v` and at `1` it is nonnegative
   have hqv : q * v ≤ revenueCurve μ q :=
     mul_le_mul_of_nonneg_left (le_quantilePrice hq0' le_rfl) hq0
