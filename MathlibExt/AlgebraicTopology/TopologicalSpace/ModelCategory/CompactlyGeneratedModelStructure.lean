@@ -88,11 +88,11 @@ noncomputable def modelCategory :
       CompactlyGenerated.{u, v} :=
     CategoryTheory.hasLimits_of_coreflective
       compactlyGeneratedToTop.{u, v}
-  let d : HomotopicalAlgebra.SmithModelStructureData.{v}
+  let d : HomotopicalAlgebra.OriginalGeneratedModel.RecognitionData
       (C := CompactlyGenerated.{u, v})
       realizedBoundaryInclusions.{u, v}
       weakHomotopyEquivalences.{u, v} :=
-    HomotopicalAlgebra.SmithModelStructureData.ofGenerators
+    HomotopicalAlgebra.GeneratedRecognition.ofGenerators
       realizedBoundaryInclusions.{u, v}
       realizedHornInclusions.{u, v}
       weakHomotopyEquivalences.{u, v}
@@ -101,7 +101,7 @@ noncomputable def modelCategory :
         infer_instance)
       generatedTrivialFibrationEq
       generatedHornAcyclic
-  exact d.modelCategory
+  exact HomotopicalAlgebra.GeneratedRecognition.modelCategoryOnClasses d
     (by
       unfold weakHomotopyEquivalences
       infer_instance)
