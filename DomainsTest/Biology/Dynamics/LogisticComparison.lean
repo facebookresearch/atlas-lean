@@ -10,7 +10,7 @@ module
 
 import Domains.Biology.Dynamics.LogisticComparison
 
-/-! Tests for `MathlibExt.Biology.Dynamics.Logistic.le_logistic_of_hasDerivWithinAt`.
+/-! Tests for `Domains.Biology.Dynamics.LogisticComparison.le_logistic_of_hasDerivWithinAt`.
 
 * The constant `1/2` and the decaying exponential `t ↦ e^{-t} / 2` are subsolutions of
   `y' = y (1 - y)` with initial value `1/2`, so they stay below the logistic solution from `1/2`.
@@ -19,6 +19,7 @@ import Domains.Biology.Dynamics.LogisticComparison
 -/
 
 open Set Filter Topology MathlibExt.Biology.Dynamics.Logistic
+open Domains.Biology.Dynamics.LogisticComparison
 
 namespace DomainsTest.Biology.Dynamics.LogisticComparison
 

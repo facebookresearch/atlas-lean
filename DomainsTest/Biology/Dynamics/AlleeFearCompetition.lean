@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.Ecology.AlleeFearCompetition
+import Domains.Biology.Dynamics.AlleeFearCompetition
 
-/-! Tests for `Domains.Biology.Ecology.AlleeFearCompetition`, through
+/-! Tests for `Domains.Biology.Dynamics.AlleeFearCompetition`, through
 `dynamics_equilibria_bifurcations`.
 
 * The source's parameters `a = 1/10`, `b = 3/10`, `p = 1/5`, `q = 3/5`, `c = 3/10` (its Fig. 3(a)):
@@ -27,9 +27,9 @@ import Domains.Biology.Ecology.AlleeFearCompetition
 -/
 
 open Set Filter Topology
-open Domains.Biology.Ecology.AlleeFearCompetition MathlibExt.Biology.Dynamics.PlanarStability
+open Domains.Biology.Dynamics.AlleeFearCompetition MathlibExt.Biology.Dynamics.PlanarStability
 
-namespace DomainsTest.Biology.Ecology.AlleeFearCompetition
+namespace DomainsTest.Biology.Dynamics.AlleeFearCompetition
 
 /-- Two interior equilibria at the source's parameters of Fig. 3(a). -/
 example : (interiorEquilibria (1 / 10) (3 / 10) (3 / 10) (1 / 5) (3 / 5)).ncard = 2 := by
@@ -115,4 +115,4 @@ example (b : ℝ) (hb : 0 < b) : ∃ δ > (0 : ℝ), ∃ E : ℝ → ℝ × ℝ,
   have hc : |c - 1| < δ := by rw [abs_lt]; constructor <;> linarith
   exact (hE c hc).2.2.1.2 (mul_neg_of_neg_of_pos (by linarith) (by norm_num))
 
-end DomainsTest.Biology.Ecology.AlleeFearCompetition
+end DomainsTest.Biology.Dynamics.AlleeFearCompetition
