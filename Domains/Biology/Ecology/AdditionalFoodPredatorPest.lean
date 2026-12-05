@@ -498,13 +498,13 @@ a curve whose derivative at every `t ≥ 0` is the field, two-sided at `t = 0`
 (`Params.IsSolution`), with `x(0) > 0` and `y(0) > 0` has `(x(t), y(t)) → (0, ∞)` as `t → ∞`:
 `x(t) → 0` and `y(t) → ∞`.
 
-The source's version: Parshad, Wickramsooriya, Antwi-Fordjour and Banerjee state this for
+The source's version: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee state this for
 `α > 0` under `β - δ α > 0` and `ξ > δ / (β - δ α)` alone, and their proof begins "WLOG β > δ".
 Without `β > δ` the conclusion fails: part 3 of `infiniteTime_blowUp` gives parameters satisfying
 the other two hypotheses for which a solution with positive initial densities has a bounded
 predator density.
 
-Source: R. D. Parshad, S. Wickramsooriya, K. Antwi-Fordjour and A. Banerjee, "Additional food
+Source: R. D. Parshad, S. Wickramasooriya, K. Antwi-Fordjour and A. Banerjee, "Additional food
 causes predators to explode — unless the predators compete", Internat. J. Bifur. Chaos 33 (2023)
 2350034, arXiv:2208.00153, Section 2.4, Theorem 2.2, with the hypothesis `β > δ` of its proof. -/
 theorem infiniteTime_blowUp_of_lt (p : Params) (h₁ : 0 < p.β - p.δ * p.α)
