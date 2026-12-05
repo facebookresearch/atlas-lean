@@ -12,7 +12,7 @@ public import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionMatching
 public import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionGrandBundle
 public import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionHierarchy
 public import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionVCG
-public import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionWelfare
+public import MathlibExt.GameTheory.MechanismDesign.WalrasianWelfare
 public import MathlibExt.GameTheory.MechanismDesign.CombinatorialAuctionSeparationsNoWalrasian
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
@@ -250,7 +250,8 @@ private theorem conflict_allocate :
   rw [conflict_maxWelfare, Fin.sum_univ_two] at h
   exact (conflict_cases _ (allocate _).disjoint).2 h
 
-/-- With a single bidder and a monotone valuation, the optimum gives it every good. -/
+/-- With at most one bidder and monotone valuations, assigning every good to that bidder when
+present attains maximum welfare. -/
 private theorem maxWelfare_subsingleton {ι M : Type*} [Fintype ι] [Fintype M] [Subsingleton ι]
     {b : ι → Finset M → ℝ} (hmono : ∀ i, Monotone (b i)) : maxWelfare b = ∑ i, b i univ := by
   apply le_antisymm
