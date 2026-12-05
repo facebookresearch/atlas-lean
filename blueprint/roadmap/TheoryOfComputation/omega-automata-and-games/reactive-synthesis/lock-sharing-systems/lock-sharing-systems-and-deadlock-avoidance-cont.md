@@ -12,7 +12,7 @@ $B' = B \cup \{t\}$ if $op = \mathrm{acq}(t)$; $t \in B$ and $B' = B \setminus \
 finite sequences of such steps from the initial configuration.
 
 **Systems.** A *lock-sharing system* $\mathcal{S} = ((\mathcal{A}_p)_{p \in P}, \Sigma^s, \Sigma^e, T)$ consists of processes with pairwise
-disjoint states and actions, a partition of all actions into *controllable* actions $\Sigma^s$ and *uncontrollable* actions
+disjoint states and actions (two processes may share the same state and action sets, which are told apart by the process index), a partition of all actions into *controllable* actions $\Sigma^s$ and *uncontrollable* actions
 $\Sigma^e$ (the environment's), and the set $T = \bigcup_p T_p$ of locks, which processes may share. A global configuration is a tuple
 of local configurations whose lock sets are pairwise disjoint, so each lock is held by at most one process; a global step is a
 step of one process, and a global run is a sequence of global steps from the initial configuration.
@@ -22,7 +22,7 @@ contains every possible uncontrollable action. A *control strategy* is a tuple $
 only from its own local run. A global run *respects* $\sigma$ if every action of each process was allowed by its strategy at that
 point. A $\sigma$-run *leads to a deadlock* if it cannot be prolonged to a longer $\sigma$-run, and $\sigma$ is *winning* if no
 $\sigma$-run leads to a deadlock. The *deadlock avoidance control problem* asks whether a given system has a winning control
-strategy; an instance is a system with finitely many processes, each with finite sets $S_p$, $\Sigma_p$ and $T_p$, given by the tables of the $\delta_p$ and the partition of the actions. A process that tries to acquire a lock it owns, or to release one it does not own, blocks.
+strategy; an instance is a finite system, with finitely many processes, each with finite sets $S_p$, $\Sigma_p$ and $T_p$, together with the transition functions $\delta_p$ and the partition of the actions; the problem's input presents them by tables. A process that tries to acquire a lock it owns, or to release one it does not own, blocks.
 
 The dining philosophers form such a system: forks are locks, becoming hungry is uncontrollable, and the order in which a
 philosopher takes the two forks is controllable.
