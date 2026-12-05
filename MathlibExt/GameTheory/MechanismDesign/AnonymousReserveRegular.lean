@@ -359,7 +359,8 @@ theorem anonymousPricingBenchmark_lawFin_le_one : anonymousPricingBenchmark (g.l
 /-- The grid instance has positive anonymous pricing benchmark. -/
 theorem anonymousPricingBenchmark_lawFin_pos : 0 < anonymousPricingBenchmark (g.lawFin n) := by
   have ha0 : (0 : ℝ) < g.a := zero_lt_one.trans g.one_lt_a
-  refine lt_of_lt_of_le ?_ (ofReal_integral_anonymousReceipt_le _ ha0.le)
+  refine lt_of_lt_of_le ?_
+    (ofReal_mul_measure_le_highestBid_le_anonymousPricingBenchmark _ ha0.le)
   rw [pi_le_highestBid _ ha0]
   refine ENNReal.mul_pos (by simpa using ha0) (tsub_pos_of_lt ?_).ne'
   set i0 : Fin (gridIndexBound n + 1) := (gridIndexEquiv n).symm (0, 0)
