@@ -378,8 +378,10 @@ any constants (in the application, `c₁`, `c₂`, `c₃` are the constants of t
 `α₆ = closingAlphaSix α β α' β' P V d c₁ c₂ c₃`:
 `V ≥ e²`, `α₆ > 0`, `α₅/α₆ ≤ 1 + c₇(λ)`, and even
 `α₅ ∏_{p ∈ P(d), p ≥ U} (1 + 1/p) ≤ (1 + c₇(λ)) α₆`, which absorbs the primes of `P(d)` at least
-`U`. The statement is existential; the proof gives `λ₀` and `c₇` explicitly (Oesterlé calls them
-effectively computable), and they depend only on `M`, `c₁`, `c₂`, `c₃`, not on `G`, `d` or `h`.
+`U`. The statement is existential and does not record Oesterlé's claim that `λ₀` and `c₇` are
+effectively computable: in the proof, `c₇(λ)` is the least admissible constant, bounded above
+by an explicit `F(ε)` for `λ` beyond a threshold depending on `ε`. `λ₀` and `c₇` depend only on
+`M`, `c₁`, `c₂`, `c₃`, not on `G`, `d` or `h`.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, `λ₀` and `c₇(λ)` (p. 319, "on vérifie
