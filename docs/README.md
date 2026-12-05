@@ -37,6 +37,8 @@ into detail.
 
 ## Records and guides
 
+- Clinical decision making: [undergraduate decisions from a two-way table](../blueprint/roadmap/Probability/bayesian-statistics/decision-theory/clinical-decision-making/undergraduate.md), [graduate policies and information value](../blueprint/roadmap/Probability/bayesian-statistics/decision-theory/clinical-decision-making/graduate.md), and the [formalization guide](teaching/clinical-decision-making.md).
+
 - [EconCS foundations: players, preferences, profiles, and utility](teaching/econcs-foundations.md): a semester on what utility numbers preserve, from finite menus to random allocations.
 - [Simple versus optimal mechanisms](teaching/simple-versus-optimal-mechanisms/README.md): a graduate semester on the revenue lost to simpler single-item auctions, with worked bounds, counterexamples, and a two-bidder uniform capstone.
 - [Fair division](teaching/fair-division/README.md): a fourteen-week course on indivisible goods, cake and rent, with worked examples and a runnable Lean capstone.
