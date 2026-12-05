@@ -46,33 +46,42 @@ runs on the word RAM of `ProfitDP`:
 
 ## Results
 
-* `scaledProfit_error`: with $\mu = \varepsilon M / n$, $\mu p'_i \le v_i < \mu (p'_i + 1)$.
+* `scaledProfit_error`: for $\varepsilon > 0$, $n > 0$, $M > 0$ and an item that fits alone
+  ($w_i \le W$), with $\mu = \varepsilon M / n$, $\mu p'_i \le v_i < \mu (p'_i + 1)$. An item
+  that does not fit has $p'_i = 0$, and the upper bound can fail for it.
 * `fitMax_le_optVal`: $M \le \mathrm{OPT}$.
-* `approx_correct`: the output is feasible, its reported value is its true value, and
-  $(1 - \varepsilon) v(T) \le v(S)$ for every feasible $T$; `approx_optVal` states it as
-  $(1 - \varepsilon)\,\mathrm{OPT} \le v(S)$. The additive step is
+* `approx_correct`: for $\varepsilon > 0$, the output is feasible, its reported value is its
+  true value, and $(1 - \varepsilon) v(T) \le v(S)$ for every feasible $T$; `approx_optVal`
+  states it as $(1 - \varepsilon)\,\mathrm{OPT} \le v(S)$. The additive step is
   `optVal_le_add_of_scaledOpt` of `KnapsackScaling`, applied to the values scaled by $n b$ with
   the integer divisor $a M$.
-* `sum_scaledProfit_le`: $P' = \sum_i p'_i \le n \lfloor n b / a \rfloor \le n^2 / \varepsilon$.
-* `approx_time_le`: at most $14 (n + 1)(P' + 1) + 41 n + 9$ word-RAM instructions, hence at most
-  $14 (n + 1)(n^2 / \varepsilon + 1) + 41 n + 9$, and `approx_time_le_cubic`: at most
+* `sum_scaledProfit_le`: for $\varepsilon > 0$ and $M > 0$, the rounded profit sum
+  $P' = \sum_i p'_i$ satisfies the two bounds $P' \le n \lfloor n b / a \rfloor$ and
+  $P' \le n^2 / \varepsilon$.
+* `approx_time_le_profit`: for every $\varepsilon$, at most $14 (n + 1)(P' + 1) + 41 n + 9$
+  word-RAM instructions; `approx_time_le`: for $\varepsilon > 0$, hence at most
+  $14 (n + 1)(n^2 / \varepsilon + 1) + 41 n + 9$; and `approx_time_le_cubic`: at most
   $106 n^3 / \varepsilon + 1$ for $0 < \varepsilon \le 1$, that is $O(n^3 / \varepsilon)$.
-* `encodeInput` is the self-delimiting binary encoding of the input with the codecs of
-  `MathlibExt.Computability.BinaryNatEncoding`: the pair $(a, b)$, then the capacity, then the
-  list of (weight, value) pairs; `decode_encodeInput` reads it back. The capacity-and-items
-  component is the encoding `bitEncode (W, items.map fun i => (i.weight, i.value))` of the
-  instance alone. `length_encodeInput` gives its length $L$.
-* `approx_operands_lt`: the item weights and values, the capacity, $a$, $b$, $M$, $c$, $d$ and
-  every rounding product $v_i c$ are below $2^L$, and so is `ProfitDP.wordBound` of the rounded
-  profits.
-* `approx_run_width_lt`: every intermediate maximum of `maxFit` is below $2^L$, and the run of
-  `ProfitDP.solveCore` on the loaded arrays and the rounded profit array is `RunWithin`
-  $2^L - 1$ (from `ProfitDP.solveCore_run_bounds`): every index into an array and every value it
-  stores, reads, compares or computes is below $2^L$. With the rounding products and quotients
-  of `approx_operands_lt`, words of $L$ bits suffice for the whole run of `approx`, in the
-  memory model of separately indexed arrays of `ProfitDP`. `approx_time_le_length` bounds the
-  number of instructions by $106 L^3 / \varepsilon + 1$: polynomial in the input length and in
-  $1 / \varepsilon$.
+* `encodeInput` is a binary encoding of the input with individually framed items, decoded given
+  the end of the input, with the codecs of `MathlibExt.Computability.BinaryNatEncoding`: the pair
+  $(|a|, b)$ of the absolute value of the numerator and the denominator (for $\varepsilon > 0$
+  this is $(a, b)$), then the capacity, then the list of (weight, value) pairs, each framed, with
+  neither a count nor a terminator. `decode_encodeInput` reads a complete encoding back. The
+  encoding is not self-delimiting: for the same $\varepsilon$ and $W$, the encoding with no items
+  is a strict prefix of the encoding with one item. The capacity-and-items component is the
+  encoding `bitEncode (W, items.map fun i => (i.weight, i.value))` of the instance alone.
+  `length_encodeInput` gives its length $L$.
+* `approx_operands_lt`: for $\varepsilon > 0$, the item weights and values, the capacity, $a$,
+  $b$, $M$, $c$, $d$ and every rounding product $v_i c$ are below $2^L$, and so is
+  `ProfitDP.wordBound` of the rounded profits.
+* `approx_run_width_lt`: for $\varepsilon > 0$, every intermediate maximum of `maxFit` is below
+  $2^L$, and the run of `ProfitDP.solveCore` on the loaded arrays and the rounded profit array is
+  `RunWithin` $2^L - 1$ (from `ProfitDP.solveCore_run_bounds`): every index into an array and
+  every value it stores, reads, compares or computes is below $2^L$. With the rounding products
+  and quotients of `approx_operands_lt`, words of $L$ bits suffice for the whole run of `approx`,
+  in the memory model of separately indexed arrays of `ProfitDP`. For $0 < \varepsilon \le 1$,
+  `approx_time_le_length` bounds the number of instructions by $106 L^3 / \varepsilon + 1$:
+  polynomial in the input length and in $1 / \varepsilon$.
 
 The cost unit is the word-RAM instruction of `ProfitDP`; no bit-level machine is modelled.
 Rounding scales the profits only; the weights and the capacity are unchanged, so the
@@ -106,9 +115,9 @@ def fitMaxN (W : Nat) (items : List Item) : Nat → Nat
 $w_i \le W$, and $0$ if there is none. -/
 def fitMax (W : Nat) (items : List Item) : Nat := fitMaxN W items items.length
 
-/-- **Rounded profit.** For an accuracy $\varepsilon = a / b$ in lowest terms, $n$ items, a
-capacity $W$ and the largest fitting value $M$, an item that fits alone gets profit
-$\lfloor v \cdot n b / (a M) \rfloor$, and every other item gets profit $0$. -/
+/-- **Rounded profit.** An item of weight greater than $W$ gets zero. For a fitting item of value
+$v$, divide `v * (n * ε.den)` by `ε.num.toNat * M` in the naturals; division by zero returns zero.
+For $\varepsilon = a/b > 0$ and $M > 0$, the result is $\lfloor v n b/(a M)\rfloor$. -/
 def scaledProfit (ε : ℚ) (n W M : Nat) (x : Item) : Nat :=
   if x.weight ≤ W then x.value * (n * ε.den) / (ε.num.toNat * M) else 0
 
@@ -298,8 +307,10 @@ theorem scaledProfit_eq_floor {ε : ℚ} (hε : 0 < ε) (n W : Nat) {M : Nat} (h
   rw [← Nat.floor_div_eq_div (K := ℚ), cast_scaled_eq _ _ _ _ _ (num_toNat_pos hε) ε.den_pos hM,
     num_toNat_div_den hε]
 
-/-- **Rounding error.** With $\mu = \varepsilon M / n$, every item that fits alone satisfies
-$\mu p'_i \le v_i < \mu (p'_i + 1)$. -/
+/-- **Rounding error.** For $\varepsilon > 0$, $n > 0$ and $M > 0$, with
+$\mu = \varepsilon M / n$, every item that fits alone ($w \le W$) satisfies
+$\mu p'_i \le v_i < \mu (p'_i + 1)$. An item that does not fit gets $p'_i = 0$, for which the
+upper bound can fail. -/
 theorem scaledProfit_error {ε : ℚ} (hε : 0 < ε) {n : Nat} (hn : 0 < n) (W : Nat) {M : Nat}
     (hM : 0 < M) {x : Item} (hx : x.weight ≤ W) :
     ε * M / n * scaledProfit ε n W M x ≤ x.value ∧
@@ -321,7 +332,11 @@ theorem scaledProfit_error {ε : ℚ} (hε : 0 < ε) {n : Nat} (hn : 0 < n) (W :
       _ < ε * M / n * ((⌊((n * x.value : ℕ) : ℚ) / (ε * M)⌋₊ : ℚ) + 1) :=
           mul_lt_mul_of_pos_left hlt hμ
 
-/-- Each rounded profit is at most $\lfloor n b / a \rfloor$. -/
+/-- **Bound on a rounded profit.** Let $M > 0$ and let $x$ be an item whose value is at most $M$ if
+it fits alone (as for $M = $ `fitMax`). Then its rounded profit is at most
+$\lfloor n b / a \rfloor$, with $a$ = `ε.num.toNat` and $b$ = `ε.den` (natural-number division;
+for $\varepsilon \le 0$, $a = 0$ and both sides are $0$). The hypothesis on the value is needed:
+a fitting item of value $2$ with $M = 1$ has rounded profit $2$ when $n = W = \varepsilon = 1$. -/
 theorem scaledProfit_le {ε : ℚ} (n W : Nat) {M : Nat} (hM : 0 < M) (x : Item)
     (hxM : x.weight ≤ W → x.value ≤ M) :
     scaledProfit ε n W M x ≤ n * ε.den / ε.num.toNat := by
@@ -345,8 +360,9 @@ theorem roundedAt_le {ε : ℚ} (items : List Item) (W : Nat) (hM : 0 < fitMax W
     simpa [itemValue, fitMax] using this
   · simp [List.getD_eq_getElem?_getD, List.getElem?_eq_none hk]
 
-/-- **Bound on the rounded profit sum.** For $0 < \varepsilon$ and $M = $ `fitMax` $> 0$,
-$P' = \sum_i p'_i \le n \lfloor n b / a \rfloor \le n^2 / \varepsilon$. -/
+/-- **Bound on the rounded profit sum.** For $0 < \varepsilon$ and $M = $ `fitMax` $> 0$, the
+rounded profit sum $P' = \sum_i p'_i$ satisfies two bounds: $P' \le n \lfloor n b / a \rfloor$,
+in natural numbers, and $P' \le n^2 / \varepsilon$, in rationals. -/
 theorem sum_scaledProfit_le {ε : ℚ} (hε : 0 < ε) (items : List Item) (W : Nat)
     (hM : 0 < fitMax W items) :
     profitTotal (roundedAt ε items W) items.length ≤
@@ -687,13 +703,18 @@ theorem approx_time_le_cubic {ε : ℚ} (hε : 0 < ε) (hε1 : ε ≤ 1) (items 
 
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding
 
-/-- **Binary encoding of an FPTAS input.** The self-delimiting binary encoding, with the codecs of
-`MathlibExt.Computability.BinaryNatEncoding`, of the numerator and denominator of the accuracy,
-followed by the capacity and the list of (weight, value) pairs. -/
+/-- **Binary encoding of an FPTAS input.** A binary encoding with individually framed items,
+decoded given the end of the input, with the codecs of
+`MathlibExt.Computability.BinaryNatEncoding`: the absolute value of the numerator and the
+denominator of the accuracy (for $\varepsilon > 0$ the numerator itself), then the capacity, then
+the list of (weight, value) pairs. The list has neither a count nor a terminator, so the encoding
+is not self-delimiting: for the same accuracy and capacity, the encoding with no items is a strict
+prefix of the encoding with one item. -/
 def encodeInput (ε : ℚ) (items : List Item) (W : Nat) : List Bool :=
   bitEncode ((ε.num.natAbs, ε.den), (W, items.map fun i => (i.weight, i.value)))
 
-/-- The encoding is decodable: reading it back recovers the accuracy's numerator and denominator,
+/-- **Decoding a complete encoding.** Reading back the whole of `encodeInput` recovers the absolute
+value of the accuracy's numerator (the numerator itself for $\varepsilon > 0$), its denominator,
 the capacity and the ordered item data. -/
 theorem decode_encodeInput (ε : ℚ) (items : List Item) (W : Nat) :
     bitDecode (encodeInput ε items W) =
@@ -718,8 +739,9 @@ private theorem length_bitEncode_items : ∀ items : List Item,
         delimit).flatten.length
       omega
 
-/-- **Length of the input encoding.** With $|x|$ the number of binary digits of $x$, the encoding
-has length $4 |a| + 2 |b| + 4 + 2 |W| + \sum_i (4 |w_i| + 2 |v_i| + 3)$. -/
+/-- **Length of the input encoding.** With $\ell(x)$ the number of binary digits of $x$ and $a$ the
+absolute value of the numerator of $\varepsilon$, the encoding has length
+$4 \ell(a) + 2 \ell(b) + 4 + 2 \ell(W) + \sum_i (4 \ell(w_i) + 2 \ell(v_i) + 3)$. -/
 theorem length_encodeInput (ε : ℚ) (items : List Item) (W : Nat) :
     (encodeInput ε items W).length =
       4 * Nat.size ε.num.natAbs + 2 * Nat.size ε.den + 4 + 2 * Nat.size W +
@@ -815,10 +837,10 @@ private theorem profitTotal_le_sq {ε : ℚ} (items : List Item) (W : Nat) :
             (roundedAt_le items W (Nat.pos_of_ne_zero hM) k).trans (Nat.div_le_self _ _)
       _ = items.length * (items.length * ε.den) := by simp
 
-/-- **Operand widths of the FPTAS.** Let $L$ be the length of `encodeInput`. Then the following
-are below $2^L$: (1) every item weight and value (the contents of the arrays read in every run,
-also when $M = 0$); (2) the capacity; (3) the numerator $a$ and the denominator $b$ (for
-$\varepsilon > 0$); (4) the largest fitting value $M$; (5) the products $c = n b$ and $d = a M$;
+/-- **Operand widths of the FPTAS.** Let $0 < \varepsilon$ and let $L$ be the length of
+`encodeInput`. Then the following are below $2^L$: (1) every item weight and value (the contents
+of the arrays read in every run, also when $M = 0$); (2) the capacity; (3) the numerator $a$ and
+the denominator $b$; (4) the largest fitting value $M$; (5) the products $c = n b$ and $d = a M$;
 (6) every rounding product $v_i c$ (each quotient $\lfloor v_i c / d \rfloor$ is at most its
 product); (7) `ProfitDP.wordBound` of the rounded profits, which is at least $n + 1$ and so
 bounds every loop counter of `loadItems`, `maxFit` and `roundAll`. `approx_run_width_lt`
