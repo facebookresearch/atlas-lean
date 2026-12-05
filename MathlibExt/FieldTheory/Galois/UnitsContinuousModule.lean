@@ -763,22 +763,6 @@ end GaloisUnits
 
 namespace GaloisUnits
 
-section ClosureSpecialization
-variable (k Ω : Type u) [Field k] [Field Ω] [Algebra k Ω] [IsSepClosure k Ω]
-/-- The unit module of a specified separable closure.
-
-For a separable closure Ω/k with both fields in universe u, this is the discrete
-Gal(Ω/k)-module of lifted units of Ω at coefficient height max(u,w). -/
-def separableClosureModule : DiscreteAbelianAction.{u, max u w} Gal(Ω/k) :=
-  moduleObj.{u, u, w} k Ω
-/-- Identification of the separable-closure unit module.
-
-The unit module assigned to a specified separable closure Ω/k is moduleObj k Ω at the stated
-coefficient height. -/
-@[simp] theorem separableClosureModule_eq :
-    separableClosureModule.{u, w} k Ω = moduleObj.{u, u, w} k Ω := rfl
-end ClosureSpecialization
-
 namespace FieldMap
 variable {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L]
 variable {K' : Type a} {L' : Type b} [Field K'] [Field L'] [Algebra K' L']
@@ -912,19 +896,15 @@ end FieldMap
 
 For a Galois extension L/K, this collection states the lifted unit coordinates, Galois action
 and continuity, finite intermediate-field properties, functorial restriction and coefficient
-maps, and coefficient-height equivalences. It also includes the specialization to any
-specified separable closure. -/
+maps, and coefficient-height equivalences. -/
 structure OriginalGaloisUnitsContinuousModuleLaws (K : Type u) (L : Type v)
     [Field K] [Field L] [Algebra K L] [IsGalois K L] : Prop where
 /-- The underlying carrier in the unit module laws.
 
-The discrete module of units has the native discrete wrapper of lifted additive units at the specified height. -/
+The discrete module of units has the native discrete wrapper of lifted additive units
+at the specified height. -/
   original_carrier : DiscreteAbelianAction.underlying (moduleObj.{u, v, w} K L) =
     Carrier.{u, v, w} K L
-/-- The profinite group carrier in the unit module laws.
-
-The underlying type of the profinite Krull-topological group is Gal(L/K). -/
-  original_profinite_group : (InfiniteGalois.profiniteGalGrp K L : Type v) = Gal(L/K)
 /-- The unit lifting inverse law.
 
 For x ∈ Lˣ, removing the lift of up(x) returns x. -/
@@ -1077,13 +1057,6 @@ The ℤ-linear coefficient-height equivalence and its inverse are continuous on 
 carriers. -/
   universe_continuity_both : Continuous (universeContinuousEquiv.{u, v, w, r} K L) ∧
     Continuous (universeContinuousEquiv.{u, v, w, r} K L).symm
-/-- The specified separable closure in the unit module laws.
-
-For any specified separable closure Ω/k in the stated universe, its unit module is moduleObj k
-Ω at coefficient height max(u,w). -/
-  chosen_separable_closure : ∀ (k Ω : Type u)
-    [Field k] [Field Ω] [Algebra k Ω] [IsSepClosure k Ω],
-    separableClosureModule.{u, w} k Ω = moduleObj.{u, u, w} k Ω
 
 /-- The unit module laws for every Galois extension.
 
@@ -1095,7 +1068,6 @@ theorem original_galois_units_continuous_module
     (K : Type u) (L : Type v) [Field K] [Field L] [Algebra K L] [IsGalois K L] :
     OriginalGaloisUnitsContinuousModuleLaws.{u, v, w, a, b, c, d, r} K L where
   original_carrier := module_carrier K L
-  original_profinite_group := rfl
   inverse_down_up := down_up K L
   inverse_up_down := up_down K L
   original_one := up_one K L
@@ -1126,6 +1098,5 @@ theorem original_galois_units_continuous_module
   universe_action_square := universeEquiv_action K L
   universe_continuity_both := ⟨(universeContinuousEquiv K L).continuous,
     (universeContinuousEquiv K L).symm.continuous⟩
-  chosen_separable_closure := separableClosureModule_eq
 
 end GaloisUnits

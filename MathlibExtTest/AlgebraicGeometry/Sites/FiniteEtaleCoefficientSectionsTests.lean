@@ -27,6 +27,7 @@ open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 open AlgebraicGeometry.Scheme.DerivedSections
 noncomputable section
 set_option autoImplicit false
+universe u
 
 namespace FiniteEtaleCoefficientSectionsTests
 
@@ -46,18 +47,6 @@ private theorem twiceSheaf_value {C : Type*} [Category* C]
 
 namespace IndependentWorlds
 variable (X : Scheme.{2})
-
-/- Apply the public canonical constructions at the independent universes of this fixture. -/
-private instance clientSheafify : HasSheafify X.smallEtaleTopology AddCommGrpCat.{4} :=
-  Scheme.hasSheafify_smallEtaleTopology_addCommGrpCat.{2, 4} X
-
-private instance clientGrothendieck :
-    IsGrothendieckAbelian.{4} (Sheaf X.smallEtaleTopology AddCommGrpCat.{4}) :=
-  Scheme.isGrothendieckAbelian_sheaf_smallEtaleTopology_addCommGrpCat.{2, 4} X
-
-private instance clientAdditive :
-    (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{4}).Additive :=
-  Scheme.additive_Γ_smallEtaleTopology_addCommGrpCat.{2, 4} X
 
 private abbrev Q : Sheaf X.smallEtaleTopology AddCommGrpCat.{4} :=
   integralSheaf.{2, 4} X
@@ -111,6 +100,15 @@ example :
     ((L X).map (twice X))
 
 end IndependentWorlds
+
+namespace SuccessorWorld
+
+example (X : Scheme.{u}) :
+    IsGrothendieckAbelian.{u + 1} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) ∧
+      (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{u + 1}).Additive :=
+  ⟨inferInstance, inferInstance⟩
+
+end SuccessorWorld
 
 namespace FiniteSpectrum
 
