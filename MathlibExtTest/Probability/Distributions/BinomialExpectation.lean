@@ -20,6 +20,9 @@ import Mathlib.Tactic.NormNum
 * Abel summation for one trial: `E[h(X)] = h 0 + (h 1 - h 0) p`.
 * The mean `E[X] = 3 p` of `Bin(3, p)` increases strictly in `p ∈ [0, 1]`, and so does the
   probability `P(X ≥ 1)` of at least one success.
+* The probability `P(X ≥ 2)` of at least two successes among three trials is monotone in
+  `p ∈ [0, 1]`.
+* For one trial, the derivative of `p ↦ E[h(X)] = (1 - p) h 0 + p h 1` is `h 1 - h 0`.
 * The derivative of `p ↦ P(X ≥ 1)` for two trials is positive at `p = 1 / 2`.
 * A boundary probe: for a constant `h` the expectation is constant, so the hypothesis `h 0 < h n`
   of the strict statements cannot be dropped.
@@ -59,12 +62,26 @@ example : StrictMonoOn
   strictMonoOn_sum_binomial_mul (n := 3) (h := fun j => if 1 ≤ j then (1 : ℝ) else 0)
     (fun k _ => by split_ifs <;> norm_num; omega) (by norm_num)
 
+-- The probability of at least two successes among three trials is monotone in `p`.
+example : MonotoneOn
+    (fun q : ℝ => ∑ j ∈ range 4, ((3 : ℕ).choose j : ℝ) * q ^ j * (1 - q) ^ (3 - j) *
+      (if 2 ≤ j then 1 else 0))
+    (Set.Icc 0 1) :=
+  monotoneOn_sum_binomial_mul (n := 3) (h := fun j => if 2 ≤ j then (1 : ℝ) else 0)
+    (fun k _ => by split_ifs <;> norm_num; omega)
+
+-- For one trial, the derivative of `E[h(X)]` in `p` is `h 1 - h 0`.
+example (h : ℕ → ℝ) (p : ℝ) :
+    HasDerivAt (fun q => ∑ j ∈ range 2, ((1 : ℕ).choose j : ℝ) * q ^ j * (1 - q) ^ (1 - j) * h j)
+      (h 1 - h 0) p := by
+  simpa using hasDerivAt_sum_binomial_mul 1 h p
+
 -- The derivative of `p ↦ P(X ≥ 1)`, two trials, at `p = 1 / 2`.
 example : 0 < ∑ k ∈ range 2,
     ((if 1 ≤ k + 1 then (1 : ℝ) else 0) - (if 1 ≤ k then (1 : ℝ) else 0)) *
       ((2 : ℕ) * (((2 : ℕ) - 1).choose k : ℝ) * (1 / 2 : ℝ) ^ k *
         (1 - 1 / 2) ^ ((2 : ℕ) - 1 - k)) :=
-  deriv_sum_binomial_mul_pos (n := 2) (h := fun j => if 1 ≤ j then (1 : ℝ) else 0)
+  sum_sub_mul_binomial_pos (n := 2) (h := fun j => if 1 ≤ j then (1 : ℝ) else 0)
     (fun k _ => by split_ifs <;> norm_num; omega) (by norm_num) (by norm_num) (by norm_num)
 
 -- A constant function has a constant expectation (the binomial weights sum to one), so it is not

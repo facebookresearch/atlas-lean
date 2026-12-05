@@ -34,9 +34,8 @@ stopping: the iterates `Pⁿ u` of a superharmonic function decrease, and they c
   `Matrix.le_sum_limUnder_pow_apply_mul_of_subharmonic`: under that reachability hypothesis, a
   function that is superharmonic (resp. subharmonic) outside `B` lies above (resp. below) the
   harmonic extension `∑_{b ∈ B} h_b(x) u(b)` of its values on `B`.
-
-Supporting result: `Matrix.sum_pow_apply_mul_le_of_superharmonic` (the iterates of a function that
-is superharmonic at every state decrease).
+* `Matrix.sum_pow_apply_mul_le_of_superharmonic`: for a stochastic matrix, the iterates
+  `∑_y Pⁿ(x, y) u(y)` of a function that is superharmonic at every state lie below it.
 
 ## References
 
@@ -54,8 +53,11 @@ namespace Matrix
 
 variable {X : Type*} [Fintype X] [DecidableEq X] {P : Matrix X X ℝ}
 
--- The iterates of a function that is superharmonic at every state decrease: for a stochastic
--- matrix, `∑_y P(x, y) u(y) ≤ u(x)` for every `x` gives `∑_y Pⁿ(x, y) u(y) ≤ u(x)` for every `n`.
+/-- **The iterates of a superharmonic function lie below it.** Let `P` be a stochastic matrix on a
+finite state space and `u` a function with `∑_y P(x, y) u(y) ≤ u(x)` at every state `x`. Then
+`∑_y Pⁿ(x, y) u(y) ≤ u(x)` for every `n` and every state `x`.
+
+Source: derived here, by induction on `n`, from the nonnegativity of the entries of `Pⁿ`. -/
 theorem sum_pow_apply_mul_le_of_superharmonic (hP : P ∈ rowStochastic ℝ X) {u : X → ℝ}
     (hu : ∀ x, ∑ y, P x y * u y ≤ u x) (n : ℕ) (x : X) :
     ∑ y, (P ^ n) x y * u y ≤ u x := by

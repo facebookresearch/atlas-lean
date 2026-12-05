@@ -33,7 +33,7 @@ stochastic monotonicity of the binomial family in its success probability.
   `∑_{k < n} (h (k + 1) - h k) n C(n - 1, k) p^k (1 - p)^(n - 1 - k)`.
 * `ProbabilityTheory.monotoneOn_sum_binomial_mul`,
   `ProbabilityTheory.strictMonoOn_sum_binomial_mul`,
-  `ProbabilityTheory.deriv_sum_binomial_mul_pos`: monotonicity in `p` for nondecreasing `h`,
+  `ProbabilityTheory.sum_sub_mul_binomial_pos`: monotonicity in `p` for nondecreasing `h`,
   strict monotonicity and a positive derivative on `(0, 1)` when also `h 0 < h n`.
 
 ## References
@@ -185,7 +185,7 @@ for every `k < n` and `h 0 < h n`, then for `0 < p < 1` the derivative
 
 Source: derived here; each term is nonnegative and the term of an increment `h k < h (k + 1)` is
 positive. -/
-theorem deriv_sum_binomial_mul_pos {n : ℕ} {h : ℕ → ℝ} (hmono : ∀ k < n, h k ≤ h (k + 1))
+theorem sum_sub_mul_binomial_pos {n : ℕ} {h : ℕ → ℝ} (hmono : ∀ k < n, h k ≤ h (k + 1))
     (hlt : h 0 < h n) {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
     0 < ∑ k ∈ range n, (h (k + 1) - h k) *
       (n * ((n - 1).choose k : ℝ) * p ^ k * (1 - p) ^ (n - 1 - k)) := by

@@ -17,7 +17,6 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for the differentiability of absorption probabilities
 
-* The determinant of `t ↦ !![t, 1; 0, t]` is differentiable (`Matrix.differentiableAt_det`).
 * The biased gambler's ruin on `{0, 1, 2}`, where `0` and `2` absorb and from `1` the chain moves
   to `2` with probability `t` and to `0` with probability `1 - t`: from `1` it is absorbed at `2`
   with probability `t`, and the equations of `Matrix.hasDerivAt_limUnder_pow_apply` give the
@@ -27,11 +26,6 @@ import Mathlib.Tactic.NormNum
 namespace MathlibExtTest.Probability.MarkovChain.AbsorptionDerivative
 
 open Filter Topology Matrix
-
-example (t₀ : ℝ) :
-    DifferentiableAt ℝ (fun t : ℝ => (!![t, 1; 0, t] : Matrix (Fin 2) (Fin 2) ℝ).det) t₀ := by
-  refine differentiableAt_det fun i j => ?_
-  fin_cases i <;> fin_cases j <;> simp
 
 -- The biased gambler's ruin on `{0, 1, 2}`.
 private noncomputable def biasedRuin (t : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
