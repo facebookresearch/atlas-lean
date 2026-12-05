@@ -1,8 +1,8 @@
 # Pseudo-first-order sorption kinetics
 
-The pseudo-first-order (Lagergren) uptake is $q_t = q_e(1 - e^{-k_1t})$, the curve from $q_0 = 0$ that grows at the imposed rate $k_1(q_e - q_t)$.
+The pseudo-first-order uptake is $q_t = q_e(1 - e^{-k_1t})$, the curve from $q_0 = 0$ that grows at the imposed rate $k_1(q_e - q_t)$.
 
-The Lagergren uptake is the function
+The pseudo-first-order uptake is the function
 
 $$
 q_t = q_e\left(1 - e^{-k_1t}\right),
