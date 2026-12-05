@@ -30,13 +30,14 @@ namespace MathlibExt.GroupTheory.InducedClassFunctionWanted
 open MathlibExt.GroupTheory.ClassFunctionWanted
 
 open scoped Classical in
-/-- **Induced class function by right coset representatives.** Let `G` be a finite group, `H` a
-subgroup, `k` a field in which the order of `H` is invertible (the instance argument
-`[NeZero (Nat.card H : k)]`), and `ψ : H → k` a class function on `H`. Extend `ψ` by zero
-to `φ : G → k`. For every choice of representatives `s σ ∈ σ` of the right cosets `σ = H x` of
-`H` in `G` and every `g ∈ G`, the induced function `ClassFunction.induced H φ` takes at `g` the
-value `∑ σ, ψ (s σ * g * (s σ)⁻¹)`, the sum over the cosets `σ` with
-`s σ * g * (s σ)⁻¹ ∈ H`.
+/-- **Induced class function by right coset representatives.** Let $G$ be a finite group, $H$ a
+subgroup, $k$ a field in which the order of $H$ is invertible, and $\psi : H \to k$ a class
+function on $H$. Extend $\psi$ by zero to $\varphi : G \to k$. For every choice of
+representatives $s_\sigma \in \sigma$ of the right cosets $\sigma = Hx$ of $H$ in $G$ and every
+$g \in G$, the induced class function, the normalized sum
+$\mathrm{Ind}_H^G \varphi(g) = |H|^{-1} \sum_{x \in G} \varphi(x^{-1} g x)$, takes at $g$ the
+value $\sum_\sigma \psi(s_\sigma g s_\sigma^{-1})$, the sum over the cosets $\sigma$ with
+$s_\sigma g s_\sigma^{-1} \in H$.
 
 Sources: P. Etingof et al., Introduction to representation theory, January 10, 2011,
 https://math.mit.edu/~etingof/replect.pdf, Theorem 4.32 and the Remark after it, p. 55, for
