@@ -1,16 +1,20 @@
 # Target prediction loss from source covariate weights
 
-Changing how often a feature occurs is different from changing what its label means. Only the former can be corrected by weighting feature frequencies alone.
+To transport the loss of a fixed predictor, a change in the frequency of inputs can be corrected by an input-density ratio. That ratio cannot correct a change in what the label means at the same input.
 
-**Theorem.** Let $P,Q$ be source and target laws on a finite feature set times $\{0,1\}$. Write $p_x=P(X=x)$ and $q_x=Q(X=x)$. Fix a common predictor $f$ and a bounded real loss $L(f(x),y)$. Suppose $q_x>0$ implies $p_x>0$ and, for every such $x$, the conditional label distributions agree. Put $w(x)=q_x/p_x$ if $p_x>0$, and zero otherwise. Then
+**Theorem (importance-weighted risk under covariate shift).** Under source law $P$ and target law $Q$, let $X\in\mathbb R^d$ have respective densities $p_X,q_X$ with respect to Lebesgue measure and let $Y\in\{0,1\}$. Assume $Q_X\ll P_X$ and choose a common version of the conditional label law on the target support (the two conditional laws agree $Q_X$-almost everywhere). Fix a measurable predictor $f$ and a measurable **nonnegative** loss $L=\ell(X,Y,f(X))$ with finite target mean. Let the finite importance ratio be $w(x)=q_X(x)/p_X(x)$ where $p_X(x)>0$, set to zero on source-null exceptions. With these almost-everywhere conventions,
 
 $$
-\mathbb E_Q[L(f(X),Y)]=\mathbb E_P[w(X)L(f(X),Y)].
+\mathbb E_Q[L]=\mathbb E_P[w(X)L].
 $$
 
 ## Proof
 
-Let $m(x)$ be the source conditional mean loss on source-positive cells, and zero elsewhere. Split the target sum by feature: on its support the target conditional mean is $m(x)$, so target risk is $\sum_x q_x m(x)$. Apply change of measure to the feature marginals: since $q_x=p_xw(x)$, this is $\sum_x p_xw(x)m(x)$. Expanding $m(x)$ gives the weighted source risk. Source-only cells contribute zero. The identity uses population weights, not estimated ones; it does not promise a precise finite-sample estimate when a target-common cell is rare in the source.
+Integrate the conditional mean loss at $x$ against $q_X(x)$. On the target support that conditional mean is the same under $P$. Substitute $q_X=w p_X$ and integrate under the source feature law. Where $q_X=0$ there is no contribution; absolute continuity ensures no target mass is lost where $p_X=0$. This is a population identity, not a guarantee that large weights can be estimated precisely.
+
+## Expansion: the finite-table version
+
+For the course exercise, replace the continuous feature law by masses on a finite alphabet. This is a derived calculation. For any bounded real loss, let $m(x)$ be its source conditional mean where $p_x=P(X=x)>0$ and zero elsewhere. With the same support and conditional-law assumptions and $q_x=Q(X=x)$, the target mean is $\sum_x q_xm(x)=\sum_{x:p_x>0}p_x(q_x/p_x)m(x)$. The last expression is the weighted source mean, for signed as well as nonnegative loss because all the sums are finite.
 
 ## Two failure tests
 
@@ -22,10 +26,9 @@ None.
 
 ## Proof depends on
 
-- [Total expectation over a finite-valued variable](../../../Probability/moments/law-of-total-expectation-for-a-finite-partition/integral-eq-sum-measure-real-mul-integra.md) (split by feature).
-- [Change of measure for importance weights](../bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/integral-weight-mul.md) (the weight identity here is its finite-sum form).
+- [Change of measure for importance weights](../bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/integral-weight-mul.md), applied to the source conditional mean loss on the feature space.
 
 ## Sources
 
-- Sugiyama, Krauledat and Müller, [“Covariate Shift Adaptation by Importance Weighted Cross Validation”](https://www.jmlr.org/papers/volume8/sugiyama07a/sugiyama07a.pdf), JMLR (2007), §2.1, eqs. (1)–(3), and §3, proof of Lemma 1. This is the fixed-predictor, finite-alphabet change of measure in that argument, not its cross-validation theorem.
-- H. Pishro-Nik, [§5.1.5, Conditional Expectation](https://www.probabilitycourse.com/chapter5/5_1_5_conditional_expectation.php), law of iterated expectations for the split by feature.
+- [Berkeley STAT 260, Lecture 20, Assumption 1.1 and §1.1](https://www.stat.berkeley.edu/~jsteinhardt/stat260/notes/lect20.pdf), eq. (3) for the fixed-predictor risk identity and eqs. (5)–(7) for cancellation of the common conditional law. The discussion before §1.1 identifies the support problem.
+- Sugiyama, Krauledat and Müller, [“Covariate Shift Adaptation by Importance Weighted Cross Validation”](https://www.jmlr.org/papers/volume8/sugiyama07a/sugiyama07a.pdf), JMLR (2007), §2.1, eqs. (1)–(3), and §3, proof of Lemma 1, for the nonnegative loss, real feature densities and importance ratio. The display above concerns the risk identity, not the paper's leave-one-out estimator.

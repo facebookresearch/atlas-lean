@@ -9,6 +9,6 @@ Robustness of learned predictors to input perturbations and to shifts between th
 ## Validating a score across sites
 
 - [Site reliability at an attained forecast value](site-reliability-table.md): which encounters go in the denominator?
-- [Conditional Brier risk at the available information](conditional-brier-risk.md): which report minimizes the expected loss?
-- [Calibration under a change of site mixture](calibration-under-site-mixtures.md): when does pooled agreement persist?
+- [Reading conditional Brier risk through least squares](conditional-brier-risk.md): which report minimizes the expected loss?
+- [Event probability within a score bin as a mixture over sites](calibration-under-site-mixtures.md): when does pooled agreement persist?
 - [Target prediction loss from source covariate weights](target-loss-from-covariate-weights.md): which changes of population can weighting correct?
