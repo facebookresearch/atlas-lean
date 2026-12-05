@@ -26,4 +26,4 @@ The locally star-free languages, generated from the empty language and the one-l
 
 ## Planned results
 
-- [Generalized star height at most three over a finite alphabet](generalized-star-height-at-most-three.md)
+- [Generalized star-height problem](generalized-star-height-problem.md)

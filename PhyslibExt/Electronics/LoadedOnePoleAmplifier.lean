@@ -324,28 +324,8 @@ theorem denominator_ne_zero_of_re_nonneg (A0 wp beta b : ℝ) (hA0 : 0 < A0)
     (hs : 0 ≤ s.re) :
     1 + s / (wp : ℂ) + ((beta * b * A0 : ℝ) : ℂ) ≠ 0 := by
   intro h
-  have hwp' : (wp : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt hwp
-  have h1 : s / (wp : ℂ) = -(1 + ((beta * b * A0 : ℝ) : ℂ)) := by
-    rw [eq_neg_iff_add_eq_zero]
-    have h2 : s / (wp : ℂ) + (1 + ((beta * b * A0 : ℝ) : ℂ))
-        = 1 + s / (wp : ℂ) + ((beta * b * A0 : ℝ) : ℂ) := by ring
-    rw [h2, h]
-  rw [div_eq_iff hwp'] at h1
-  have hcast : (-(1 + ((beta * b * A0 : ℝ) : ℂ)) * (wp : ℂ))
-      = (((-(1 + beta * b * A0) * wp : ℝ)) : ℂ) := by
-    push_cast
-    ring
-  have hre : s.re = (-(1 + beta * b * A0) * wp : ℝ) := by
-    rw [h1, hcast, Complex.ofReal_re]
-  have hpos : (0 : ℝ) < (1 + beta * b * A0) * wp :=
-    mul_pos (add_pos zero_lt_one (mul_pos (mul_pos hbeta hb) hA0)) hwp
-  have hneg : (-(1 + beta * b * A0) * wp : ℝ) < 0 := by
-    have h3 : (-(1 + beta * b * A0) * wp : ℝ) = -((1 + beta * b * A0) * wp) := by
-      ring
-    rw [h3]
-    exact neg_lt_zero.mpr hpos
-  rw [hre] at hs
-  exact not_le_of_gt hneg hs
+  rw [(denominator_eq_zero_iff wp beta b A0 hwp s).mp h, Complex.ofReal_re] at hs
+  exact not_le_of_gt (closedLoopPole_neg wp beta b A0 hwp hbeta hb hA0) hs
 
 /-! ## E. Lossless dividers and a concrete example -/
 
