@@ -324,7 +324,7 @@ theorem integral_sum_payment_le_equalRevenue_add_descendingSPM_support {n : ℕ}
   have : ∀ j, IsProbabilityMeasure ((Fin.cons μ₀ ν : Fin (n + 1) → Measure ℝ) j) :=
     isProbabilityMeasure_finCons μ₀ ν
   have hbuyer0 : ∫ t, x t 0 ∂(Measure.pi (Fin.cons μ₀ ν)) ≤ c := by
-    rw [ExAnteRelaxation.integral_eq_integral_integral_update' (Fin.cons μ₀ ν) 0
+    rw [SingleParameter.integral_eq_integral_integral_update (Fin.cons μ₀ ν) 0
       (hM.integrable_pay 0)]
     exact h₀.integral_payment_le_support (hM.carrier 0) (hM.bic_support 0)
       (fun s _ => ExAnteRelaxation.interimAlloc_mem_Icc (Fin.cons μ₀ ν)
@@ -339,7 +339,7 @@ theorem integral_sum_payment_le_equalRevenue_add_descendingSPM_support {n : ℕ}
       simpa using h i
     rw [← top_mul_interimAlloc_eq_integral (Fin.cons μ₀ ν) hi (hM.measurable_alloc i.succ)
       (fun t => hM.alloc_mem_Icc t i.succ)]
-    rw [ExAnteRelaxation.integral_eq_integral_integral_update' (Fin.cons μ₀ ν) i.succ
+    rw [SingleParameter.integral_eq_integral_integral_update (Fin.cons μ₀ ν) i.succ
       (hM.integrable_pay i.succ)]
     exact integral_payment_le_top_of_isFiniteTriangularLawWith_support hi (hM.carrier i.succ)
       (hM.bic_support i.succ)
