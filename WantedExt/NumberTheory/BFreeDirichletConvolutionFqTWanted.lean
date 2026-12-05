@@ -64,25 +64,6 @@ public theorem_wanted monic_perron_formula {F : Type*} [Field F] [Finite F]
           (∑' f : {f : F[X] // f.Monic}, a f * u ^ (f : F[X]).natDegree) /
             (u ^ n * (1 - u)) * u⁻¹
 
-/-- **Möbius sum over the monic divisors of a polynomial over a finite field.** Let $F$ be a finite
-field with $q$ elements and let $\mu$ be the Möbius function of $F[T]$. For every monic
-$f \in F[T]$,
-
-$$\sum_{g \text{ monic},\ g \mid f} \frac{\mu(g)}{q^{\deg g}} =
-\prod_{P \text{ monic irreducible},\ P \mid f} \left(1 - \frac{1}{q^{\deg P}}\right).$$
-
-The right side is $\Phi(f) / q^{\deg f}$, where $\Phi$ is Euler's totient function on $F[T]$.
-
-Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
-Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 6
-(`integers-2026-A80-lem-6`); `Φ` as defined after Theorem 3. -/
-public theorem_wanted monic_sum_moebius_div_norm {F : Type*} [Field F] [Fintype F] {f : F[X]}
-    (hf : f.Monic) :
-    ∑ᶠ g ∈ {g : F[X] | g.Monic ∧ g ∣ f},
-        (moebius g : ℝ) / (Fintype.card F : ℝ) ^ g.natDegree =
-      ∏ᶠ P ∈ {P : F[X] | P.Monic ∧ Irreducible P ∧ P ∣ f},
-        (1 - 1 / (Fintype.card F : ℝ) ^ P.natDegree)
-
 /-- **Summatory divisor function for monic polynomials over a finite field.** Let $F$ be a finite
 field with $q$ elements. For monic $f \in F[T]$, the Dirichlet convolution $(1 * 1)(f)$ of the
 constant function $1$ with itself is the number of monic divisors of $f$. Then for every natural

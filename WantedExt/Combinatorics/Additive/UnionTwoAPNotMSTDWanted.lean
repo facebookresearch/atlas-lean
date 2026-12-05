@@ -49,23 +49,6 @@ open Pointwise
 
 @[expose] public section
 
-/-- **An interval and a later progression with non-integer start and small step are not MSTD.**
-Let $n \ge 3$ and $m$ be natural numbers, let $x > n - 1$ be a real number that is not a natural
-number, and let $d = s + p/q$, where $s, p, q$ are natural numbers with $0 < p < q$ and
-$\gcd(p, q) = 1$. Suppose that $m \ge q$ and $qd \le n - 1$. Write
-$I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$. Then
-$I_n \cup J(x, m, d)$ is not an MSTD set.
-
-Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
-with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 13
-(`integers-2026-A58-lem-13`). -/
-public theorem_wanted not_isMSTDSet_intervalAP_real_rat_diff_of_le (n m : ℕ) (x d : ℝ) (hn : 3 ≤ n)
-    (hxN : x ∉ Set.range ((↑) : ℕ → ℝ))
-    (s p q : ℕ) (hp : 0 < p) (hpq : p < q) (hcop : Nat.Coprime p q)
-    (hd : d = s + (p : ℝ) / q)
-    (hqd : q * d ≤ (n : ℝ) - 1) (hx : (n : ℝ) - 1 < x) (hm : q ≤ m) :
-    ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m d)
-
 /-- **Interval plus integer progression starting inside the interval is not MSTD.** Let
 $I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$, as finite
 sets of reals. For natural numbers $n \ge 3$, $m \ge 2$, $d \ge 2$ and $x \le n - 1$, the set
