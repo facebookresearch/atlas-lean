@@ -11,9 +11,16 @@ module
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import MathlibExt.Combinatorics.Enumerative.LuckyCars
-import all MathlibExt.Combinatorics.Enumerative.MeteredParkingShuffleCount
-import all MathlibExt.Combinatorics.Enumerative.PollakPartialParkingFunctions
-import all MathlibExt.Combinatorics.Enumerative.LuckyCars
+import MathlibExt.Combinatorics.Enumerative.MeteredParkingShuffleCount
+import MathlibExt.Combinatorics.Enumerative.PollakPartialParkingFunctions
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.List.GetD
+import Mathlib.Data.List.Nodup
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Positivity
+import MathlibExt.Probability.BertrandBallot
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.Sort
@@ -29,7 +36,8 @@ import Mathlib.Tactic.Linarith
 /-!
 # The four boundary counts for lucky cars
 
-A last car is lucky exactly when its preference is the hole in the prefix of length `n - 1`.
+For a parking function of positive length, the last car is lucky exactly when its preference is
+the hole in the prefix of length `n - 1`.
 The first car is always lucky; at the last spot it suffices to count lists with the specified
 preference. For spot zero, group by the zero requests after its first requester and count
 partial parking functions on the remaining spots (Butler et al., Lemma 9, pp. 6–7).
@@ -38,6 +46,36 @@ partial parking functions on the remaining spots (Butler et al., Lemma 9, pp. 6�
 namespace MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted
 
 open MetaMathlibExt MetaMathlibExt.PollakPartialParking Finset
+
+/-- Counting a filter through an enumeration of a set that contains it. -/
+private theorem card_filter_restrict {a b : ℕ} (s : Finset (Fin b)) (e : Fin a ≃ ↥s)
+    (p : Fin b → Prop) [DecidablePred p] (hp : ∀ i, p i → i ∈ s) :
+    (univ.filter fun i => p (e i)).card = (univ.filter p).card := by
+  refine card_nbij (fun i => (e i).val) ?_ ?_ ?_
+  · intro i hi
+    simpa only [mem_coe, mem_filter, mem_univ, true_and] using hi
+  · intro i _ j _ h
+    exact e.injective (Subtype.ext h)
+  · intro i hi
+    have hpi : p i := by simpa only [mem_coe, mem_filter, mem_univ, true_and] using hi
+    obtain ⟨j, hj⟩ := e.surjective ⟨i, hp i hpi⟩
+    have hv : (e j).val = i := congrArg Subtype.val hj
+    exact ⟨j, mem_filter.mpr ⟨mem_univ _, hv.symm ▸ hpi⟩, hv⟩
+
+/-- Pollak's count of partial parking functions, with the empty map for zero cars. -/
+private theorem card_partial (s t : ℕ) (hst : s ≤ t) :
+    Fintype.card {f : Fin s → Fin t // IsPartialParkingFunction s t f} =
+      if s = 0 then 1 else (t + 1 - s) * (t + 1) ^ (s - 1) := by
+  by_cases hs : s = 0
+  · subst s
+    have h : IsPartialParkingFunction 0 t Fin.elim0 := by intro j; simp
+    let : Unique {f : Fin 0 → Fin t // IsPartialParkingFunction 0 t f} :=
+      ⟨⟨⟨Fin.elim0, h⟩⟩, fun f => Subtype.ext (funext fun i => i.elim0)⟩
+    exact (Fintype.card_unique
+      (α := {f : Fin 0 → Fin t // IsPartialParkingFunction 0 t f})).trans
+        (ite_eq_left (show (0 : ℕ) = 0 from rfl)).symm
+  · rw [ite_eq_right hs, ← Nat.card_eq_fintype_card]
+    exact pollak_partial_parking_functions_card s t (Nat.pos_of_ne_zero hs) hst
 
 namespace Boundary
 
@@ -334,7 +372,7 @@ private theorem zero_fiber_card {m : ℕ} (Z : Finset (Fin (m + 1))) :
     have counts (k : Fin m) : (univ.filter fun j => k.succ ≤ put a j).card =
         (univ.filter fun j => k ≤ a j).card := by
       symm
-      have hh := MetaMathlibExt.card_filter_restrict Zᶜ e.toEquiv (fun j => k.succ ≤ put a j) (by
+      have hh := card_filter_restrict Zᶜ e.toEquiv (fun j => k.succ ≤ put a j) (by
         intro j hj
         apply mem_compl.mpr; intro h
         simp [put, h] at hj)
@@ -374,7 +412,7 @@ private theorem zero_fiber_card {m : ℕ} (Z : Finset (Fin (m + 1))) :
 private theorem partial_rat (a m : ℕ) (ham : a ≤ m) :
     (Nat.card {f : Fin a → Fin m // IsPartialParkingFunction a m f} : ℚ) =
       ((m + 1 : ℚ) - a) * (m + 1 : ℚ) ^ ((a : ℤ) - 1) := by
-  rw [Nat.card_eq_fintype_card, MetaMathlibExt.card_partial a m ham]
+  rw [Nat.card_eq_fintype_card, card_partial a m ham]
   cases a with
   | zero => simp [show (m : ℚ) + 1 ≠ 0 by positivity]
   | succ a =>
