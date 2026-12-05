@@ -20,6 +20,7 @@ counts cover only the decomposed rows below; they are not repository-wide covera
 | v2 / PhyslibExt | DECOMPOSED | [12283 documented public non-instance declarations](../roadmap/README.md) across 11 subjects; 255 instances and 12020 undocumented public non-instance declarations are not articles. |
 | v2 / Domains | DECOMPOSED | [10928 documented public non-instance declarations](../roadmap/README.md) across 11 subjects; 124 instances and 2192 undocumented public non-instance declarations are not articles. |
 | v2 / WantedExt | DECOMPOSED | [21376 documented public non-instance declarations](../roadmap/README.md) across 27 subjects; 86 instances and 1151 undocumented public non-instance declarations are not articles. |
+| Szankowski B(H) main proof and explicit field/corner reductions | DECOMPOSED | [50 source-qualified articles](../roadmap/Analysis/banach-spaces/geometry-of-banach-spaces/approximation-property/szankowski-counterexample/README.md), including the [source boundary](../sources/szankowski-hilbert-operators.md) and native ultrafilter helpers. |
 | v2 tests (MathlibExtTest, CSLibExtTest, PhyslibExtTest, DomainsTest) | OUT | Tests and diagnostics rather than mathematical results. |
 | Atlas/CDISProbability | OUT | Standalone Lake project with its own course roadmap in Atlas/CDISProbability/roadmap. |
 
