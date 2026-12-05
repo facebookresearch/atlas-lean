@@ -10,12 +10,6 @@ module
 
 public import MathlibExt.Probability.Sampling.RandomSamplingErrorBound
 
-@[expose] public section
-
-namespace MathlibExtTest.Probability.Sampling.RandomSamplingErrorBound
-
-open Finset MathlibExt.Probability.Sampling.RandomSamplingErrorBound
-
 /-!
 # Tests for the random-sampling bound
 
@@ -27,6 +21,12 @@ open Finset MathlibExt.Probability.Sampling.RandomSamplingErrorBound
 * Nor can `0 ≤ ε`: on `2` bits, one in error, with `s = 1`, `t = 0` and `ε = -4`, the separation
   holds and half the choices of the check bit have the event, while the bound is `3 / 16`.
 -/
+
+@[expose] public section
+
+namespace MathlibExtTest.Probability.Sampling.RandomSamplingErrorBound
+
+open Finset MathlibExt.Probability.Sampling.RandomSamplingErrorBound
 
 /-- Six bits, of which the first three are in error. -/
 private def errors6 : Finset (Fin 6) := {0, 1, 2}

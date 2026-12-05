@@ -54,7 +54,7 @@ open Finset
 
 variable {α : Type*} [DecidableEq α]
 
--- The proof does not use `hs`; it is kept so that the statement stays the one its page states.
+-- The proof does not need `hs`; the theorem keeps the wanted statement's signature.
 set_option linter.unusedVariables false in
 /-- **Random-sampling error bound for the full BB84 test event** (Nielsen & Chuang, Exercise
 12.27). The exponential bound `p ≤ (2 n + 1) * 2 ^ (-ε² n / 4)` holds for the full test event —
@@ -73,7 +73,7 @@ thresholds. AxQM's hypothesis rules out cases that the bound covers: with `t = s
 
 Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
 University Press, 2000, Exercise 12.27 (*Random sampling tests*), p. 589, the exercise that
-Axiomatic AI's formalization cites; it states the bound, with the hypothesis
+Axiomatic AI's formalization cites. That formalization states the bound, with the hypothesis
 `ε * n ≤ E.card - 2 * (s - 1)` and without proof, as
 `Finset.card_powersetCard_filter_inter_lt_and_lt_div_choose_le_two_pow` in
 `AxQM/ToMathlib/InformationTheory/RandomSamplingErrorBound.lean` (Axiomatic-AI/AxQM, branch
