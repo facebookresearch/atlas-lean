@@ -17,7 +17,9 @@ import MathlibExt.GameTheory.MechanismDesign.SingleItemLowerBounds.TriangularInf
 End to end: any regular environment, duplicate-free order and nonnegative prices yield a
 triangular list with the same value of the revenue formula `seqRevenue` and, at every
 nonnegative common price, anonymous revenue no larger; ordering, the split of Lemma 11 and the
-reduction of the deterministic unit act on such lists. -/
+reduction of the deterministic unit act on such lists. The formulas also take signed prices,
+outside the source's model: there a nonempty list earns the negative price, the empty list
+earns `0`, and the first case of `triRefuse` takes precedence. -/
 
 open MeasureTheory Set
 open MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
@@ -134,6 +136,32 @@ example : triRefuse 1 (1 / 2) 1 = 1 / 2 ∧
   refine ⟨by rw [triRefuse_self one_pos]; norm_num, ?_⟩
   rw [triRefuse_self one_pos]
   simp [refuseProb]
+
+-- The first case of `triRefuse` takes precedence: at `v = -2`, `p = -1` both `p ≤ 0` and
+-- `p > v` hold, and the value is `0` for every `q`.
+example (q : ℝ) : triRefuse (-2) q (-1) = 0 := by
+  norm_num [triRefuse]
+
+-- Control: the case `p > v` alone would give `1`; this fails if the cases are reordered.
+example : (-2 : ℝ) < -1 ∧ ∀ q : ℝ, triRefuse (-2) q (-1) ≠ 1 := by
+  refine ⟨by norm_num, fun q => ?_⟩
+  norm_num [triRefuse]
+
+-- Signed common prices, which the source does not post: at `-1` a nonempty list earns `-1`
+-- (the offered buyer accepts), while the empty list earns `0` (no buyer pays).
+example : triAP [((1 : ℝ), 1 / 2)] (-1) = -1 ∧ triAP [] (-1) = 0 := by
+  norm_num [triAP, triProd, triRefuse]
+
+-- A negative price need not sell for an arbitrary probability law. The buyer of value `-2`
+-- rejects `-1`: the actual expected receipt is then `0`, not the price.
+example : (∫ b, anonymousReceipt (-1) b ∂Measure.pi (fun _ : Fin 1 =>
+    Measure.dirac (-2 : ℝ))) = 0 := by
+  rw [expectedAnonymousRevenue_eq]
+  norm_num [Fin.prod_univ_one, measureReal_def, Measure.dirac_apply' _ measurableSet_Iio]
+
+-- At the lower endpoint, refusal is the strict CDF even for a point mass at zero.
+example : triRefuse 1 0 0 = 0 ∧ (Measure.dirac (0 : ℝ)).real (Iic 0) = 1 := by
+  simp [triRefuse, measureReal_def, Measure.dirac_apply' _ measurableSet_Iic]
 
 -- `refuseProb` is the real value of a mass: for the infinite measure `volume` the mass below `0`
 -- is `∞`, and its real value is `0`.
