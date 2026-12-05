@@ -9,7 +9,7 @@ Consider a loop-free language over integer-valued variables. Expressions are tot
 - `C; D` relates $s$ to $o$ when, for some store $m$, $C$ relates $s$ to $\mathsf{ok}(m)$ and $D$ relates $m$ to $o$; it also relates $s$ to $\mathsf{fail}$, or to $\mathsf{magic}$, when $C$ does.
 - `C [] D`, a nondeterministic choice, relates $s$ to every outcome to which $C$ or $D$ relates $s$.
 
-A command is safe from a given store if it does **not** relate that store to $\mathsf{fail}$. Safety does not require a successful execution: `assume false` is safe from every store, but `assert false` is safe from none. Order matters: `assert false; assume false` relates every store only to $\mathsf{fail}$, and `assume false; assert false` only to $\mathsf{magic}$. One successful choice does not make a command safe: `havoc x; assert x > 0` relates every store to successes and, through the choice $0$, to $\mathsf{fail}$. A postcondition constrains only successful final stores, the $t$ with $\mathsf{ok}(t)$ among the outcomes, in addition to this separate requirement of safety.
+A command is safe from a given store if it does **not** relate that store to $\mathsf{fail}$. It need not have any successful execution. A postcondition constrains only successful final stores, the $t$ with $\mathsf{ok}(t)$ among the outcomes, in addition to this separate requirement of safety.
 
 ## Depends on
 
