@@ -8,3 +8,19 @@ The statements below develop morava power operations.
 - [Algebraic approximation to Morava E power operations](morava-e-power-operation-monad.md)
 - [Completed algebraic power operations on flat modules](morava-e-power-operation-flat-completion.md)
 - [Rezk's congruence criterion](morava-e-power-operation-congruence-criterion.md)
+
+- [Morava E-modules and completion](e-modules-and-completion/README.md)
+
+- [Module completion and finite freeness](module-completion-and-freeness/README.md)
+
+- [Localized extended powers](localized-extended-powers/README.md)
+
+- [Algebraic approximation to power operations](algebraic-approximation/README.md)
+
+- [Construction of additive power operations](additive-operation-construction/README.md)
+
+- [Graded operation algebras](graded-operation-algebras/README.md)
+
+- [Critical weights and Frobenius congruences](critical-weights-and-congruences/README.md)
+
+- [Deformation sheaves and power operations](deformation-sheaf-comparison/README.md)
