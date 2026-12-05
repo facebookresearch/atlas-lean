@@ -41,13 +41,9 @@ private theorem mul_mem_endpoints_left {x a₁ a₂ y : ℝ}
 private theorem mul_mem_endpoints_right {y b₁ b₂ x : ℝ}
     (hb : b₁ ≤ y ∧ y ≤ b₂) :
     min (x * b₁) (x * b₂) ≤ x * y ∧ x * y ≤ max (x * b₁) (x * b₂) := by
-  rcases le_total 0 x with hx | hx
-  · have h1 : x * b₁ ≤ x * y := mul_le_mul_of_nonneg_left hb.1 hx
-    have h2 : x * y ≤ x * b₂ := mul_le_mul_of_nonneg_left hb.2 hx
-    exact ⟨(min_le_left _ _).trans h1, h2.trans (le_max_right _ _)⟩
-  · have h1 : x * b₂ ≤ x * y := mul_le_mul_of_nonpos_left hb.2 hx
-    have h2 : x * y ≤ x * b₁ := mul_le_mul_of_nonpos_left hb.1 hx
-    exact ⟨(min_le_right _ _).trans h1, h2.trans (le_max_left _ _)⟩
+  have h := mul_mem_endpoints_left (y := x) hb
+  rw [mul_comm b₁ x, mul_comm b₂ x, mul_comm y x] at h
+  exact h
 
 /-- Lower corner bound: `x * y` is at least the min of the four corner products. -/
 private theorem mul_lower_bound {x y a₁ a₂ b₁ b₂ : ℝ}
