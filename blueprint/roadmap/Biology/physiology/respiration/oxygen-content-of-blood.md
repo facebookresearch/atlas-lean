@@ -17,10 +17,6 @@ term is $20.85$ mL/dL, which the cited review rounds to about $20$, and the diss
 [dissociation curve](oxygen-hemoglobin-dissociation-curve.md), which this definition takes as an input rather than
 assumes.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - S. Arora and P. Tantia, "Physiology of oxygen transport and its determinants in intensive care unit", *Indian Journal of Critical Care Medicine* 23(Suppl 3) (2019), S172–S177, <https://doi.org/10.5005/jp-journals-10071-23246>; open-access text read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC6785823/>, section "Arterial oxygen content" (content equation with Hüfner's constant $K = 1.39$ mL O₂/g Hb and solubility $\alpha = 0.00314$ mL/dL/mmHg at 37 °C; about $20$ mL/dL bound against $0.3$ mL/dL dissolved at $15$ g/dL, full saturation and $100$ mmHg).

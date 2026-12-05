@@ -164728,6 +164728,8 @@
 "WantedExt.Biology.Biophysics.ToricSteadyStatesWanted.sigmaMap_apply": "8a6f4460544f1782",
 "WantedExt.Biology.Biophysics.ToricSteadyStatesWanted.sigmaMatrix": "36f8a5414cebd143",
 "WantedExt.Biology.Biophysics.WeaklyReversiblePositiveSteadyStateWanted.exists_pos_steadyState_mem_class": "d7f26e76e6d76ea1",
+"WantedExt.Biology.BloodOxygenContentWanted.bloodOxygenContent": "68e0b73ad8848c46",
+"WantedExt.Biology.BloodOxygenContentWanted.blood_oxygen_content": "d173c7ad40d82be7",
 "WantedExt.Biology.CancerGenomics.BiasedVoterStackedLatticeWanted.radius_asymptotics": "15b31f78772d8efd",
 "WantedExt.Biology.CancerGenomics.BiasedVoterStackedLatticeWanted.survival_and_shape": "55b4924f3df44957",
 "WantedExt.Biology.CancerGenomics.BiomarkerSheddingSDEWanted.meanDetectionTime_minimal": "033fa86168ea329f",
