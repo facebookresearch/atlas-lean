@@ -248,8 +248,8 @@ private theorem sum_vecMul_diagonal_mul {f : Fin (ℓ + 1) → ℝ}
   rw [← mul_one (x i * f i), ← hM i, Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ => by ring
 
--- When the rows of `M` sum to one, Eigen's field is the normalized linear flow of
--- `W = diag(f) M`.
+-- When the rows of `M` sum to one, the replicator–mutator field with the constant fitnesses `f`
+-- (Eigen's field) is the normalized linear flow of `W = diag(f) M`.
 private theorem replicatorMutatorField_eq_vecMul_sub {f : Fin (ℓ + 1) → ℝ}
     {M : Matrix (Fin (ℓ + 1)) (Fin (ℓ + 1)) ℝ} (hM : ∀ i, ∑ k, M i k = 1)
     (x : Fin (ℓ + 1) → ℝ) :
@@ -257,7 +257,8 @@ private theorem replicatorMutatorField_eq_vecMul_sub {f : Fin (ℓ + 1) → ℝ}
       (∑ k, (x ᵥ* (Matrix.diagonal f * M)) k) • x := by
   rw [sum_vecMul_diagonal_mul hM]
   funext k
-  simp only [replicatorMutatorField, meanFitness, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Matrix.vecMul, dotProduct,
+  simp only [replicatorMutatorField, meanFitness, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
+    Matrix.vecMul, dotProduct,
     Matrix.diagonal_mul]
   ring_nf
 
@@ -298,7 +299,8 @@ theorem eigen_finite_model (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 : q < 1) {f : Fin
     (hf : ∀ i, 0 < f i) :
     (∀ i k, 0 < (Matrix.diagonal f * mutationMatrix κ ℓ q) i k) ∧
     ∃ xs : Fin (ℓ + 1) → ℝ,
-      ((∀ i, 0 ≤ xs i) ∧ ∑ i, xs i = 1 ∧ replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ q) xs = 0) ∧
+      ((∀ i, 0 ≤ xs i) ∧ ∑ i, xs i = 1 ∧
+        replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ q) xs = 0) ∧
       (∀ y : Fin (ℓ + 1) → ℝ, (∀ i, 0 ≤ y i) → ∑ i, y i = 1 →
         replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ q) y = 0 → y = xs) ∧
       (∀ i, 0 < xs i) ∧
@@ -308,7 +310,8 @@ theorem eigen_finite_model (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 : q < 1) {f : Fin
       (∀ μ ∈ spectrum ℂ ((Matrix.diagonal f * mutationMatrix κ ℓ q).map (algebraMap ℝ ℂ)),
         ‖μ‖ ≤ ∑ i, xs i * f i) ∧
       ∀ x : ℝ → Fin (ℓ + 1) → ℝ,
-        (∀ t, 0 ≤ t → HasDerivAt x (replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ q) (x t)) t) →
+        (∀ t, 0 ≤ t →
+          HasDerivAt x (replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ q) (x t)) t) →
         (∀ i, 0 ≤ x 0 i) → ∑ i, x 0 i = 1 → Tendsto x atTop (𝓝 xs) := by
   classical
   set W := Matrix.diagonal f * mutationMatrix κ ℓ q with hW_def
@@ -364,11 +367,13 @@ theorem eigen_q_zero (κ ℓ : ℕ) (f : Fin (ℓ + 1) → ℝ) :
     (1 ≤ ℓ → ¬ ∃! x : Fin (ℓ + 1) → ℝ, (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1 ∧
       replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ 0) x = 0) ∧
     (1 ≤ ℓ → ¬ ∃ xs : Fin (ℓ + 1) → ℝ, ∀ x : ℝ → Fin (ℓ + 1) → ℝ,
-      (∀ t, 0 ≤ t → HasDerivAt x (replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ 0) (x t)) t) →
+      (∀ t, 0 ≤ t →
+        HasDerivAt x (replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ 0) (x t)) t) →
       (∀ i, 0 ≤ x 0 i) → ∑ i, x 0 i = 1 → Tendsto x atTop (𝓝 xs)) := by
   classical
   have hM := mutationMatrix_zero κ ℓ
-  have hvert : ∀ j, replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ 0) (Pi.single j 1) = 0 := by
+  have hvert : ∀ j,
+      replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ 0) (Pi.single j 1) = 0 := by
     intro j
     funext k
     rw [hM]
@@ -526,7 +531,8 @@ private theorem weight_rec {i k : ℕ} (hik : i < k) (hf : f k < f i) :
     div_mul_cancel₀ _ (sub_ne_zero.2 hf.ne'),
     Fin.sum_univ_eq_sum_range (fun j => weight f a i j * f j * (a ^ (k - j) / (k - j).factorial))]
 
--- The weights solve `∑_{j ≤ k} w j f(j) a^{k-j}/(k-j)! = f(i) w k` for every `k`.
+-- If `f(j) < f(i)` for every `j > i`, the weights solve
+-- `∑_{j ≤ k} w j f(j) a^{k-j}/(k-j)! = f(i) w k` for every `k`.
 private theorem weight_conv {i : ℕ} (hrec : ∀ j, i < j → f j < f i) (k : ℕ) :
     ∑ j ∈ Finset.range (k + 1), weight f a i j * f j * (a ^ (k - j) / (k - j).factorial) =
       f i * weight f a i k := by
@@ -560,7 +566,7 @@ private theorem weight_nonneg (ha : 0 ≤ a) (hf0 : ∀ k, 0 ≤ f k) {i : ℕ}
       rw [← h] at hsum
       exact nonneg_of_mul_nonneg_left hsum hpos
 
--- Partial sums of a convolution with the exponential weights.
+-- For `a ≥ 0` and `g ≥ 0`: `∑_{k < n} ∑_{j ≤ k} gⱼ a^{k-j}/(k-j)! ≤ eᵃ ∑_{j < n} gⱼ`.
 private theorem sum_conv_le (ha : 0 ≤ a) {g : ℕ → ℝ} (hg : ∀ j, 0 ≤ g j) (n : ℕ) :
     ∑ k ∈ Finset.range n, ∑ j ∈ Finset.range (k + 1), g j * (a ^ (k - j) / (k - j).factorial) ≤
       Real.exp a * ∑ j ∈ Finset.range n, g j := by
@@ -663,7 +669,7 @@ private theorem hasSum_conv_poisson (ha : 0 ≤ a) {g : ℕ → ℝ} (hg : Summa
   have h := hasSum_sum_range_mul_of_summable_norm hg hpn
   rwa [hp.tsum_eq, mul_one] at h
 
--- A convergent sequence of reals is bounded.
+-- A real sequence converging to `1` is bounded.
 private theorem exists_abs_le_of_tendsto (hlim : Tendsto f atTop (𝓝 1)) :
     ∃ B, ∀ k, |f k| ≤ B := by
   obtain ⟨B, hB⟩ := (Metric.isBounded_range_of_tendsto f hlim).exists_norm_le
@@ -675,7 +681,8 @@ private theorem summable_norm_mul_of_abs_le {y : ℕ → ℝ} (hy : Summable y) 
     rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hy0 j)]
     exact mul_le_mul_of_nonneg_left (hB j) (hy0 j)
 
--- The `i`-th equation of a stationary vector vanishing below `i` fixes its mean fitness.
+-- If `yₖ = 0` for `k < i`, `yᵢ > 0` and the `i`-th coordinate of the infinite field vanishes at
+-- `y`, then `∑ⱼ yⱼ f(j) = f(i) e^{-a}`.
 private theorem mean_eq_of_field {y : ℕ → ℝ} {i : ℕ} (hzero : ∀ k < i, y k = 0) (hi : 0 < y i)
     (hfield : infiniteField f a y i = 0) : ∑' j, y j * f j = f i * Real.exp (-a) := by
   have h : ∑ j ∈ Finset.range (i + 1), y j * f j *
@@ -774,8 +781,9 @@ theorem existsUnique_isStationaryProb (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
     funext k
     rw [hprop k, eq_div_iff hS.ne', mul_comm, ← mul_assoc, mul_comm S, h1, one_mul]
 
--- Tail inequality: if `y ≥ 0` is summable, solves `∑_{j ≤ k} yⱼ f(j) e^{-a} a^{k-j}/(k-j)! =
--- lam yₖ` for every `k`, has `y K > 0`, and `f ≥ c` from `K` on, then `c ≤ lam`.
+-- Tail inequality: let `a ≥ 0`, `f ≥ 0` and `|f| ≤ B`. If `y ≥ 0` is summable, solves
+-- `∑_{j ≤ k} yⱼ f(j) e^{-a} a^{k-j}/(k-j)! = lam yₖ` for every `k`, has `y K > 0`, and `f ≥ c`
+-- from `K` on, then `c ≤ lam`.
 private theorem le_of_tail (ha : 0 ≤ a) (hf0 : ∀ k, 0 ≤ f k) {B : ℝ} (hB : ∀ k, |f k| ≤ B)
     {y : ℕ → ℝ} (hy0 : ∀ k, 0 ≤ y k) (hys : Summable y) {lam : ℝ}
     (hy : ∀ k, ∑ j ∈ Finset.range (k + 1), y j * f j *
@@ -994,7 +1002,8 @@ Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:17
 def IsInfiniteSolution (f : ℕ → ℝ) (a : ℝ) (y : ℝ → ℓ¹(ℕ, ℝ)) : Prop :=
   ∀ t, 0 ≤ t → ∃ v : ℓ¹(ℕ, ℝ), HasDerivAt y v t ∧ ⇑v = infiniteField f a ⇑(y t)
 
--- Elements of `ℓ¹` are absolutely summable, with norm the sum of the absolute values.
+-- Elements of `ℓ¹` are absolutely summable, with norm the sum of the absolute values, and their
+-- products with a bounded `f` (`|f| ≤ B`) are absolutely summable.
 private theorem summable_norm_lp (z : ℓ¹(ℕ, ℝ)) : Summable fun i => ‖z i‖ := by
   simpa using (lp.memℓp z).summable (by norm_num : 0 < (1 : ENNReal).toReal)
 
@@ -1012,7 +1021,7 @@ private theorem summable_mul_lp {B : ℝ} (hB : ∀ k, |f k| ≤ B) (z : ℓ¹(�
     Summable fun i => z i * f i :=
   (summable_norm_mul_lp hB z).of_norm
 
--- The pairing `z ↦ ∑ zᵢ f(i)` of `ℓ¹` with a bounded `f`, as a continuous linear functional.
+-- For `|f| ≤ B`, the pairing `z ↦ ∑ zᵢ f(i)` of `ℓ¹` with `f`, as a continuous linear functional.
 private noncomputable def pairing (f : ℕ → ℝ) (B : ℝ) (hB : ∀ k, |f k| ≤ B) :
     ℓ¹(ℕ, ℝ) →L[ℝ] ℝ :=
   LinearMap.mkContinuous
@@ -1138,7 +1147,8 @@ private theorem mutationWeight_of_le {i k : ℕ} (hik : i ≤ k) (hℓ : k + i �
   · intro h
     exact absurd (Finset.mem_range.2 (by omega)) h
 
--- In the long-genome regime, `M(i, k) → e^{-a} a^{k-i} / (k-i)!` for `i ≤ k`.
+-- For `a ≥ 0`, `ℓₙ → ∞` and `qₙ ∈ [0, 1]` with `qₙ → 0` and `ℓₙ qₙ → a`:
+-- `M(i, k) → e^{-a} a^{k-i} / (k-i)!` for `i ≤ k`.
 private theorem tendsto_mutationWeight {a : ℝ} (ha : 0 ≤ a) {ℓ : ℕ → ℕ} {q : ℕ → ℝ}
     (hq : ∀ n, 0 ≤ q n ∧ q n ≤ 1) (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
     (hℓq : Tendsto (fun n => (ℓ n : ℝ) * q n) atTop (𝓝 a)) {i k : ℕ} (hik : i ≤ k) :
@@ -1181,7 +1191,8 @@ private theorem tendsto_mutationWeight {a : ℝ} (ha : 0 ≤ a) {ℓ : ℕ → �
   filter_upwards [hℓ.eventually_ge_atTop (k + i)] with n hn
   rw [mutationWeight_of_le hik hn]
 
--- For `k < i ≤ ℓ`, `M(i, k) ≤ ∑_{i - k ≤ b ≤ i} (i p)^b / b!` with `p = q / (κ - 1)`.
+-- For `κ ≥ 2`, `0 ≤ q ≤ 1` and `k < i`: `M(i, k) ≤ ∑_{i - k ≤ b ≤ i} (i p)^b / b!` with
+-- `p = q / (κ - 1)`.
 private theorem mutationWeight_le_of_lt (hκ : 2 ≤ κ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) {i k : ℕ}
     (hki : k < i) :
     mutationWeight κ ℓ q i k ≤ ∑ b ∈ Finset.range (i + 1),
@@ -1219,7 +1230,8 @@ private theorem mutationWeight_le_of_lt (hκ : 2 ≤ κ) (hq0 : 0 ≤ q) (hq1 : 
   · refine le_of_eq (Finset.sum_eq_zero fun c _ => ?_)
     rw [ite_eq_right (by omega)]
 
--- In the long-genome regime the back-mutation weights `M(i, k)`, `k < i ≤ ℓ`, vanish uniformly.
+-- For `κ ≥ 2` and `qₙ ∈ [0, 1]` with `qₙ → 0` and `ℓₙ qₙ ≤ A`, the back-mutation weights
+-- `M(i, k)`, `k < i ≤ ℓₙ`, vanish uniformly in `i`.
 private theorem eventually_mutationWeight_le (hκ : 2 ≤ κ) {ℓ : ℕ → ℕ} {q : ℕ → ℝ}
     (hq : ∀ n, 0 ≤ q n ∧ q n ≤ 1) (hq0 : Tendsto q atTop (𝓝 0)) {A : ℝ}
     (hA : ∀ n, (ℓ n : ℝ) * q n ≤ A) (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
@@ -1330,10 +1342,10 @@ theorem tendsto_mutationMatrix (hκ : 2 ≤ κ) (ha : 0 ≤ a) {ℓ : ℕ → �
     rw [mutationMatrix_eq_weight]
     exact hn i hki (by omega)
 
--- The limit of the finite stationary points: a nonnegative `y` with `∑ y ≤ 1` and a number `φ`
--- with `φ ≥ f(0) e^{-a}`, the limit equations and the mass identity
--- `φ = ∑ yᵢ f(i) + (1 - ∑ yᵢ)`, is `0` below the threshold and the stationary state with
--- `y 0 > 0` above it.
+-- The limit of the finite stationary points: let `a > 0` and let `f` be positive with
+-- `f(k) < f(0)` for `k ≥ 1` and `f(k) → 1`. A summable `y ≥ 0` and a number `φ ≥ f(0) e^{-a}`
+-- satisfying the limit equations and the mass identity `φ = ∑ yᵢ f(i) + (1 - ∑ yᵢ)` give `y = 0`
+-- below the threshold, and a stationary probability vector with `y 0 > 0` above it.
 private theorem limit_eq (ha : 0 < a) (hf0 : ∀ k, 0 < f k) (hmax : ∀ k, 0 < k → f k < f 0)
     (hlim : Tendsto f atTop (𝓝 1)) {y : ℕ → ℝ} {φ : ℝ} (hy0 : ∀ k, 0 ≤ y k)
     (hys : Summable y) (hφ : f 0 * Real.exp (-a) ≤ φ)
@@ -1426,8 +1438,9 @@ private theorem mutationWeight_nonneg (hκ : 2 ≤ κ) (hq0 : 0 ≤ q) (hq1 : q 
     · exact mutation_term_nonneg hκ hq0 hq1 i b c
     · exact le_rfl
 
--- In the long-genome regime, for nonnegative `Xₙ` of total mass at most one converging
--- coordinatewise to `y`, `∑_{i ≤ ℓₙ} Xₙ,ᵢ f(i) M(i, k) → ∑_{i ≤ k} yᵢ f(i) e^{-a} a^{k-i}/(k-i)!`.
+-- Let `κ ≥ 2`, `a ≥ 0`, `|f| ≤ B`, `ℓₙ → ∞` and `qₙ ∈ [0, 1]` with `qₙ → 0` and `ℓₙ qₙ → a`.
+-- For `Xₙ ≥ 0` with `∑_{i ≤ ℓₙ} Xₙ,ᵢ ≤ 1` converging coordinatewise to `y`:
+-- `∑_{i ≤ ℓₙ} Xₙ,ᵢ f(i) M(i, k) → ∑_{i ≤ k} yᵢ f(i) e^{-a} a^{k-i}/(k-i)!`.
 private theorem tendsto_sum_mutationWeight (hκ : 2 ≤ κ) (ha : 0 ≤ a) {B : ℝ}
     (hB : ∀ k, |f k| ≤ B) {ℓ : ℕ → ℕ} {q : ℕ → ℝ} (hq : ∀ n, 0 ≤ q n ∧ q n ≤ 1)
     (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
@@ -1488,14 +1501,16 @@ private theorem tendsto_sum_mutationWeight (hκ : 2 ≤ κ) (ha : 0 ≤ a) {B : 
   filter_upwards [hℓ.eventually_ge_atTop k] with n hn
   rw [← Finset.sum_range_add_sum_Ico _ (by omega : k + 1 ≤ ℓ n + 1)]
 
--- Properties of a coordinatewise limit `(y, φ)` of the finite stationary points (extended by
--- zero) and their mean fitnesses, in the long-genome regime.
+-- Let `κ ≥ 2`, `a ≥ 0`, `f` positive with `f(k) < f(0)` for `k ≥ 1` and `f(k) → 1`, `ℓₙ → ∞`
+-- and `qₙ ∈ (0, 1)` with `qₙ → 0` and `ℓₙ qₙ → a`. Properties of a coordinatewise limit `(y, φ)`
+-- of the finite stationary points (extended by zero) and of their mean fitnesses.
 private theorem limit_props (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
     (hmax : ∀ k, 0 < k → f k < f 0) (hlim : Tendsto f atTop (𝓝 1)) {ℓ : ℕ → ℕ} {q : ℕ → ℝ}
     (hq : ∀ n, 0 < q n ∧ q n < 1) (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
     (hℓq : Tendsto (fun n => (ℓ n : ℝ) * q n) atTop (𝓝 a))
     {xs : ∀ n, Fin (ℓ n + 1) → ℝ} (hxs0 : ∀ n i, 0 ≤ xs n i) (hxs1 : ∀ n, ∑ i, xs n i = 1)
-    (hxs : ∀ n, replicatorMutatorField (fun _ (i : Fin _) => f i) (mutationMatrix κ (ℓ n) (q n)) (xs n) = 0)
+    (hxs : ∀ n, replicatorMutatorField (fun _ (i : Fin _) => f i)
+      (mutationMatrix κ (ℓ n) (q n)) (xs n) = 0)
     {y : ℕ → ℝ} {φ : ℝ}
     (hy : ∀ k, Tendsto (fun n => if h : k < ℓ n + 1 then xs n ⟨k, h⟩ else 0) atTop (𝓝 (y k)))
     (hφ : Tendsto (fun n => ∑ i, xs n i * f i) atTop (𝓝 φ)) :
@@ -1677,7 +1692,8 @@ theorem tendsto_eigen_stationary (hκ : 2 ≤ κ) (ha : 0 < a) (hf0 : ∀ k, 0 <
     (hq : ∀ n, 0 < q n ∧ q n < 1) (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
     (hℓq : Tendsto (fun n => (ℓ n : ℝ) * q n) atTop (𝓝 a))
     {xs : ∀ n, Fin (ℓ n + 1) → ℝ} (hxs0 : ∀ n i, 0 ≤ xs n i) (hxs1 : ∀ n, ∑ i, xs n i = 1)
-    (hxs : ∀ n, replicatorMutatorField (fun _ (i : Fin _) => f i) (mutationMatrix κ (ℓ n) (q n)) (xs n) = 0) :
+    (hxs : ∀ n, replicatorMutatorField (fun _ (i : Fin _) => f i)
+      (mutationMatrix κ (ℓ n) (q n)) (xs n) = 0) :
     (f 0 * Real.exp (-a) < 1 → ∀ k,
       Tendsto (fun n => if h : k < ℓ n + 1 then xs n ⟨k, h⟩ else 0) atTop (𝓝 0)) ∧
     (1 < f 0 * Real.exp (-a) → ∃ ρ : ℕ → ℝ, IsStationaryProb f a ρ ∧ 0 < ρ 0 ∧ ∀ k,
@@ -1939,10 +1955,12 @@ theorem tendsto_moran_trajectory (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0
 
 /-! ### Convergence of the trajectories of Eigen's model -/
 
--- Solutions of Eigen's finite system started in the simplex stay in it.
+-- For `κ ≥ 2`, `0 ≤ q ≤ 1` and `f ≥ 0`, solutions of Eigen's finite system started in the
+-- simplex stay in it.
 private theorem eigen_mem_simplex (hκ : 2 ≤ κ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
     {f : Fin (ℓ + 1) → ℝ} (hf : ∀ i, 0 ≤ f i) {x : ℝ → Fin (ℓ + 1) → ℝ}
-    (hx : ∀ t, 0 ≤ t → HasDerivAt x (replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ q) (x t)) t)
+    (hx : ∀ t, 0 ≤ t →
+      HasDerivAt x (replicatorMutatorField (fun _ => f) (mutationMatrix κ ℓ q) (x t)) t)
     (hx0 : ∀ i, 0 ≤ x 0 i) (hx1 : ∑ i, x 0 i = 1) {t : ℝ} (ht : 0 ≤ t) :
     (∀ i, 0 ≤ x t i) ∧ ∑ i, x t i = 1 := by
   have hM1 := sum_mutationMatrix κ ℓ q
@@ -1960,7 +1978,8 @@ private theorem eigen_mem_simplex (hκ : 2 ≤ κ) (hq0 : 0 ≤ q) (hq1 : q ≤ 
   exact Finset.sum_nonneg fun j _ => mul_nonneg (mul_nonneg (hy j) (hf j))
     (mutationWeight_nonneg hκ hq0 hq1 j k)
 
--- The coordinates of a solution of the infinite system solve the coordinate equations.
+-- The coordinates of a solution of the infinite system solve the coordinate equations at every
+-- `t ≥ 0`.
 private theorem hasDerivAt_coord {y : ℝ → ℓ¹(ℕ, ℝ)} (hy : IsInfiniteSolution f a y) (k : ℕ)
     {s : ℝ} (hs : 0 ≤ s) : HasDerivAt (fun s => y s k) (infiniteField f a (y s) k) s := by
   obtain ⟨v, hv, hvf⟩ := hy s hs
@@ -1968,10 +1987,11 @@ private theorem hasDerivAt_coord {y : ℝ → ℓ¹(ℕ, ℝ)} (hy : IsInfiniteS
   rw [← congrFun hvf k]
   exact h
 
--- The field estimate at a fixed time: for a finite state `X` of total mass one on `{0, …, ℓ}`
--- and a probability vector `y`, the first `N + 1` coordinates of the difference of Eigen's field
--- (with any nonnegative matrix `M`) and the infinite field are bounded by `(3B + 1)` times those
--- of `X - y`, plus the entry errors of `M`, the back-mutation bound `δ` and the tail bound `η`.
+-- The field estimate at a fixed time: let `a ≥ 0`, `f ≥ 0`, `|f| ≤ B`, `|f(i) - 1| ≤ η` for
+-- `i > N`, `N ≤ ℓ`, `M ≥ 0` and `δ ≥ 0` with `M(i, j) ≤ δ` for `j ≤ N` and `j < i ≤ ℓ`; let
+-- `X ≥ 0` with `∑_{i ≤ ℓ} Xᵢ = 1` and `y ≥ 0` with `∑ yᵢ = 1`. Then the first `N + 1`
+-- coordinates of the difference of Eigen's field (with the matrix `M`) and the infinite field are
+-- bounded by `(3B + 1)` times those of `X - y`, plus the entry errors of `M`, `δ` and `η`.
 private theorem sum_abs_field_sub_le (ha : 0 ≤ a) (hf0 : ∀ k, 0 ≤ f k) {B : ℝ}
     (hB : ∀ k, |f k| ≤ B) {N : ℕ} {η : ℝ} (hη : ∀ i, N < i → |f i - 1| ≤ η)
     {ℓ : ℕ} (hNℓ : N ≤ ℓ) {M : ℕ → ℕ → ℝ} (hM0 : ∀ i j, 0 ≤ M i j) {δ : ℝ} (hδ0 : 0 ≤ δ)
@@ -2198,15 +2218,18 @@ private theorem sum_abs_field_sub_le (ha : 0 ≤ a) (hf0 : ∀ k, 0 ≤ f k) {B 
         linarith
     _ = _ := by simp only [hP]; ring
 
--- Grönwall comparison of one finite trajectory with the infinite one on the first `N + 1`
--- classes, in the `ℓ¹` norm.
+-- Grönwall comparison, in the `ℓ¹` norm on the first `N + 1` classes, of a solution of Eigen's
+-- system started in the simplex with a solution of the infinite system started in `E`, for
+-- `κ ≥ 2`, `a ≥ 0`, `f` positive with `f(k) → 1`, `|f| ≤ B`, `|f(i) - 1| ≤ η` for `i > N`,
+-- `0 ≤ q ≤ 1`, `N ≤ ℓ` and back-mutation weights at most `δ ≥ 0` into the first `N + 1` classes.
 private theorem trajectory_bound (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
     (hlim : Tendsto f atTop (𝓝 1)) {B : ℝ} (hB : ∀ k, |f k| ≤ B) {N : ℕ} {η : ℝ}
     (hη : ∀ i, N < i → |f i - 1| ≤ η) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hNℓ : N ≤ ℓ) {δ : ℝ}
     (hδ0 : 0 ≤ δ) (hδ : ∀ j ≤ N, ∀ i, j < i → i ≤ ℓ → mutationWeight κ ℓ q i j ≤ δ)
     {x : ℝ → Fin (ℓ + 1) → ℝ}
     (hx : ∀ t, 0 ≤ t →
-      HasDerivAt x (replicatorMutatorField (fun _ (i : Fin _) => f i) (mutationMatrix κ ℓ q) (x t)) t)
+      HasDerivAt x
+        (replicatorMutatorField (fun _ (i : Fin _) => f i) (mutationMatrix κ ℓ q) (x t)) t)
     (hx0 : ∀ i, 0 ≤ x 0 i) (hx1 : ∑ i, x 0 i = 1) {y : ℝ → ℓ¹(ℕ, ℝ)}
     (hy : IsInfiniteSolution f a y) (hy0 : ∀ k, 0 ≤ y 0 k) (hy1 : ∑' k, y 0 k = 1) (T : ℝ) :
     ∀ t ∈ Set.Icc 0 T, ∑ j ∈ Finset.range (N + 1),
@@ -2243,14 +2266,17 @@ private theorem trajectory_bound (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0
       funext s
       simp only [hX, dite_eq_left (hjℓ j)]
     have hXjt : X t j = x t ⟨j, hjℓ j⟩ := by simp only [hX, dite_eq_left (hjℓ j)]
-    have hEFj : EF t j = replicatorMutatorField (fun _ (i : Fin _) => f i) (mutationMatrix κ ℓ q) (x t) ⟨j, hjℓ j⟩ := by
+    have hEFj : EF t j = replicatorMutatorField (fun _ (i : Fin _) => f i)
+        (mutationMatrix κ ℓ q) (x t) ⟨j, hjℓ j⟩ := by
       have h3 : ∑ i : Fin (ℓ + 1), x t i * f i * mutationWeight κ ℓ q i j =
           ∑ i ∈ Finset.range (ℓ + 1), X t i * f i * mutationWeight κ ℓ q i j := by
         simp only [mul_assoc]
         exact hfin t (fun i => f i * mutationWeight κ ℓ q i j)
-      simp only [hEF, replicatorMutatorField, meanFitness, mutationMatrix_eq_weight, h3, hfin t f, hXjt]
+      simp only [hEF, replicatorMutatorField, meanFitness, mutationMatrix_eq_weight, h3, hfin t f,
+        hXjt]
     have h3 : HasDerivAt (fun s => X s j)
-        (replicatorMutatorField (fun _ (i : Fin _) => f i) (mutationMatrix κ ℓ q) (x t) ⟨j, hjℓ j⟩) t := by
+        (replicatorMutatorField (fun _ (i : Fin _) => f i) (mutationMatrix κ ℓ q) (x t)
+          ⟨j, hjℓ j⟩) t := by
       rw [hXj]
       exact h1
     change HasDerivAt (fun s => X s j - y s j) (EF t j - infiniteField f a (y t) j) t
@@ -2318,7 +2344,8 @@ theorem tendstoUniformlyOn_eigen_trajectory (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0
     (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
     (hℓq : Tendsto (fun n => (ℓ n : ℝ) * q n) atTop (𝓝 a)) {x : ∀ n, ℝ → Fin (ℓ n + 1) → ℝ}
     (hx : ∀ n t, 0 ≤ t →
-      HasDerivAt (x n) (replicatorMutatorField (fun _ (i : Fin _) => f i) (mutationMatrix κ (ℓ n) (q n)) (x n t)) t)
+      HasDerivAt (x n) (replicatorMutatorField (fun _ (i : Fin _) => f i)
+        (mutationMatrix κ (ℓ n) (q n)) (x n t)) t)
     (hx0 : ∀ n i, 0 ≤ x n 0 i) (hx1 : ∀ n, ∑ i, x n 0 i = 1) {y : ℝ → ℓ¹(ℕ, ℝ)}
     (hy : IsInfiniteSolution f a y) (hy0 : ∀ k, 0 ≤ y 0 k) (hy1 : ∑' k, y 0 k = 1)
     (hinit : ∀ k, Tendsto (fun n => if h : k < ℓ n + 1 then x n 0 ⟨k, h⟩ else 0) atTop
