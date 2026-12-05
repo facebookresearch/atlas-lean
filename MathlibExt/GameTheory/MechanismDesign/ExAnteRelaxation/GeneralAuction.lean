@@ -93,8 +93,8 @@ theorem integral_payment_le_revenueBound_general (ν : ι → Measure ℝ)
     refine Integrable.of_bound (C := 1) (hpm i).aestronglyMeasurable (ae_of_all _ fun t => ?_)
     rw [Real.norm_eq_abs, abs_le]
     constructor <;> linarith [(hp t i).1, (hp t i).2]
-  rw [integral_eq_integral_integral_update' ν i (hx i),
-    integral_eq_integral_integral_update' ν i hpi]
+  rw [SingleParameter.integral_eq_integral_integral_update ν i (hx i),
+    SingleParameter.integral_eq_integral_integral_update ν i hpi]
   exact integral_payment_le_of_concave_general (h0 i) (hIC i)
     (fun s _ => interimAlloc_mem_Icc ν hpm hp i s) (hIR i)
     (integrable_integral_update ν i (hx i)) (hR i) (hRmaj i)
