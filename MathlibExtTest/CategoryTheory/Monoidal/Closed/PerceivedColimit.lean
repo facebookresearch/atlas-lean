@@ -16,6 +16,11 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 A chosen coequalizer in `Type` identifies `(false, b)` and `(true, b)` while retaining `b`.
 The tests use a nonconstant Bool-parameter family, change the parameter by negation, and project
 from an independently chosen limit of two different target types.
+
+## Transport of chosen data
+
+The target encoding cycles three numerals, the cocone encoding changes its apex and legs, and
+an alternative closed structure uses lifted function objects.
 -/
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed Opposite
@@ -152,5 +157,77 @@ example : PerceivesColimit (PUnit : Type) nonColimitCocone := by
   · apply Subtype.ext
     funext j
     ext x
+
+private def cycleNumerals : ℕ ≃ ℕ := (Equiv.swap 3 17).trans (Equiv.swap 3 29)
+
+private def targetEncoding : (ℕ : Type) ≅ ULift.{0} ℕ where
+  hom := ↾fun n ↦ ULift.up (cycleNumerals n)
+  inv := ↾fun n ↦ cycleNumerals.symm n.down
+  hom_inv_id := by
+    ext n
+    exact cycleNumerals.symm_apply_apply n
+  inv_hom_id := by
+    ext n
+    exact cycleNumerals.apply_symm_apply n.down
+
+example : targetEncoding.hom 17 = ULift.up 29 := by decide
+example : targetEncoding.inv (ULift.up 17) = 3 := by decide
+
+example : ((naturalNumbersPerceive.ofIso targetEncoding).extend
+    (family.postcomp targetEncoding.hom) (true, false)).down = 29 := by
+  have fac := (naturalNumbersPerceive.ofIso targetEncoding).extend_fac
+    (family.postcomp targetEncoding.hom) WalkingParallelPair.one
+  exact congrArg (fun f : ((Bool × Bool) × Bool : Type) ⟶ ULift.{0} ℕ ↦
+    (f ((true, true), false)).down) fac
+
+private def apexEncoding : chosenCocone.pt ≅ ULift.{0} Bool where
+  hom := ↾fun b ↦ ULift.up (!b)
+  inv := ↾fun b ↦ !b.down
+  hom_inv_id := by
+    ext b
+    exact Bool.not_not b
+  inv_hom_id := by
+    ext b
+    exact Bool.not_not b.down
+
+private def reencodedCocone := chosenCocone.extend apexEncoding.hom
+private def reencodedPerceives : PerceivesColimit (ℕ : Type) reencodedCocone :=
+  naturalNumbersPerceive.ofCoconeIso (chosenCocone.extendIso apexEncoding)
+
+example : reencodedCocone.ι.app WalkingParallelPair.one (false, true) = ULift.up false := rfl
+
+example : reencodedPerceives.extend family (ULift.up false, false) = 17 := by
+  have fac := reencodedPerceives.extend_fac family WalkingParallelPair.one
+  exact congrArg (fun f : ((Bool × Bool) × Bool : Type) ⟶ (ℕ : Type) ↦
+    f ((false, true), false)) fac
+
+example : reencodedPerceives.extend family (ULift.up true, false) = 3 := by
+  have fac := reencodedPerceives.extend_fac family WalkingParallelPair.one
+  exact congrArg (fun f : ((Bool × Bool) × Bool : Type) ⟶ (ℕ : Type) ↦
+    f ((true, false), false)) fac
+
+@[instance_reducible]
+private def liftedClosed : MonoidalClosed (Type) :=
+  ⟨fun D ↦ ⟨ihom D ⋙ uliftFunctor.{0, 0},
+    (ihom.adjunction D).ofNatIsoRight ((Functor.rightUnitor (ihom D)).symm ≪≫
+      Functor.isoWhiskerLeft (ihom D) uliftFunctorTrivial.symm)⟩⟩
+
+example : (@exponentInto (Type) _ _ liftedClosed ℕ).obj (op Bool) =
+    ULift.{0} ((Bool : Type) ⟶ (ℕ : Type)) := rfl
+
+private def liftedPerceives :
+    @PerceivesColimit (Type) _ _ liftedClosed _ _ _ ℕ chosenCocone :=
+  (PerceivesColimit.equivOfMonoidalClosed inferInstance liftedClosed ℕ chosenCocone)
+    naturalNumbersPerceive
+
+private def liftedExtension : (Bool × Bool : Type) ⟶ (ℕ : Type) :=
+  letI := liftedClosed
+  liftedPerceives.extend family
+
+example : liftedExtension = naturalNumbersPerceive.extend family := by
+  apply naturalNumbersPerceive.extend_unique family
+  intro j
+  let _ := liftedClosed
+  exact liftedPerceives.extend_fac family j
 
 end PerceivedColimitTest
