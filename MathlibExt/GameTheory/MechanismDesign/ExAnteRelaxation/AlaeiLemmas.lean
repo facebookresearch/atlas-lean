@@ -174,9 +174,10 @@ theorem mul_exp_alaeiV_sub_le {p p' : ℝ} (hp : 1 < p) (hpp : p ≤ p') :
 `alaeiW p x = R p - alaeiQ p - R x + alaeiQ x - (p - 1)/p · (exp (R p - R x) - 1)`, with the
 canonical `R` (the source's `V`), the capacity `alaeiQ` and these conventions: the logarithm in `R`
 of a nonzero real `y` is `log |y|`, `log 0 = 0`, and `x / 0 = 0`, so at `p = 0` the coefficient
-`(p - 1)/p` is `0`. The source's `W(p, p′)` is used only for ordered prices `p′ > p > 1`; it
-vanishes on the diagonal `x = p` (by the formula), and `alaeiW_nonneg` shows `alaeiW p x ≥ 0` for
-`x ≥ p > 1`. For an arbitrary real pair the formula need not be nonnegative.
+`(p - 1)/p` is `0`. Lemma 3.6 of the source assumes `p′ > p > 1`, and its proof uses the
+diagonal value `W(p, p) = 0` as the starting point. `alaeiW` vanishes on the diagonal `x = p`
+(by the formula), and `alaeiW_nonneg` shows `alaeiW p x ≥ 0` for `x ≥ p > 1`. For an arbitrary
+real pair the formula need not be nonnegative.
 
 **Remarks.** The proof of Lemma 3.6 defines
 `W(p,p′) ≜ V(p) − Q(p) − V(p′) + Q(p′) + q − pq`,
@@ -188,7 +189,9 @@ noncomputable def alaeiW (p x : ℝ) : ℝ :=
   R p - alaeiQ p - R x + alaeiQ x - (p - 1) / p * (exp (R p - R x) - 1)
 
 /-- **The derivative of `W` in its second price.** For `x > 1` and every real `p`, `alaeiW p` has
-derivative `-RDeriv x * ((x - 1)/x - (p - 1)/p * exp (R p - R x))` at `x`.
+derivative `-RDeriv x * ((x - 1)/x - (p - 1)/p * exp (R p - R x))` at `x`. Division by zero is
+zero; in particular the exponential term has coefficient zero at `p = 0`, where the derivative is
+`-RDeriv x * (x - 1)/x` (at `x = 2`, `-RDeriv 2 / 2`).
 
 **Remarks.** The proof of Lemma 3.6 computes this derivative for `p′ > p > 1` (there `x = p′`)
 and uses it to show that `W(p, ·)` increases. Here the first price `p` is any real number; only
