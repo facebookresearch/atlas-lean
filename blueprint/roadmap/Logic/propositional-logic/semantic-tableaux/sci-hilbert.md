@@ -9,7 +9,7 @@ A Hilbert proof is a finite list of formulas; validity quantifies over interpret
 3. $I(A,B)\to(A\to B)$.
 4. $(I(A,B)\land I(E,F))\to I(A\mathbin{\#}E,B\mathbin{\#}F)$ for $\#\in\{\land,\lor,\to,\leftrightarrow,\equiv\}$.
 
-The 2019 calculus allows primitive $\land,\lor,\leftrightarrow$ as well as $\neg,\to,\equiv$. For the smaller language in this route, [the 2021 presentation, §2](https://arxiv.org/abs/2104.14697) gives three classical schemes and schemes (4)–(8) for identity, with the two binary congruences curried. To apply the 2019 semantic theorem on the common language, forget the extra functions in one direction; in the other, expand any smaller model by choosing a designated and a non-designated representative and using them as the outputs of the extra classical truth tables. This preserves the denotations of primitive-fragment formulas. Our written abbreviations always mean their expansions, never a tacit identification with primitive connectives in an identity context.
+The 2019 calculus allows primitive $\land,\lor,\leftrightarrow$ as well as $\neg,\to,\equiv$. For the smaller language in this route, [the 2021 presentation, §2](https://arxiv.org/abs/2104.14697) gives three classical schemes and schemes (4)–(8) for identity, with the two binary congruences curried.
 
 **A Hilbert derivation, with classical steps grouped.** Work under the temporary assumption $I(p,q)$. In the following steps, using an implication means modus ponens; conjunction introduction and discharge abbreviate ordinary classical Hilbert derivations.
 
@@ -18,6 +18,10 @@ The 2019 calculus allows primitive $\land,\lor,\leftrightarrow$ as well as $\neg
 3. Apply scheme 3 to $I(p,q)$ and to $I(q,p)$ to get $p\to q$ and $q\to p$. Conjoin them and discharge the assumption: $\vdash (p\equiv q)\to(p\leftrightarrow q)$.
 
 Soundness takes a derivation to validity: each axiom instance designates and modus ponens preserves designation. Completeness is the converse existence theorem about a finite derivation, not a truth-table algorithm for computing denotations. Uniformly instantiating an axiom is not the [replacement of co-denoting subformulas](sci-replacement.md), and neither operation asserts that two formula trees are literally equal.
+
+## Expansion
+
+**Derived comparison of the signatures.** To apply the 2019 semantic theorem on the common language, forget the extra functions in one direction; in the other, expand any smaller model by choosing a designated and a non-designated representative and using them as the outputs of the extra classical truth tables. This preserves the denotations of primitive-fragment formulas. Our written abbreviations always mean their expansions, never a tacit identification with primitive connectives in an identity context.
 
 ## Depends on
 
