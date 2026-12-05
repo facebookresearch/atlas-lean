@@ -82,7 +82,6 @@ theorem map_injective_of_cofinal
 variable {M : Type u} [AddCommMonoid M]
 
 /-- **Difference of generators.** For every `x:Groth(M)`, there exist `a,b:M` with `x=of a-of b`.
-
 -/
 theorem exists_eq_of_sub_of (x : GrothendieckAddGroup M) :
     ∃ a b : M, x = GrothendieckAddGroup.of a - GrothendieckAddGroup.of b := by
@@ -94,7 +93,6 @@ theorem exists_eq_of_sub_of (x : GrothendieckAddGroup M) :
   exact f.sec_spec x
 
 /-- **Equality of generators.** `of a=of b` if and only if there exists `c:M` such that `a+c=b+c`.
-
 -/
 theorem of_eq_of_iff (a b : M) :
     GrothendieckAddGroup.of a = GrothendieckAddGroup.of b ↔

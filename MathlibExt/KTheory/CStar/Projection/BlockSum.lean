@@ -31,7 +31,7 @@ coefficient rings are included.
 ## References
 
 M. Rørdam, F. Larsen and N. Laustsen,
-*An Introduction to K-Theory for C*-Algebras*.
+*An Introduction to K-Theory for C\*-Algebras*, Chapters 2–3.
 -/
 
 @[expose] public section

@@ -35,7 +35,7 @@ definition.
 ## References
 
 M. Rørdam, F. Larsen and N. Laustsen,
-*An Introduction to K-Theory for C*-Algebras*.
+*An Introduction to K-Theory for C\*-Algebras*, Chapters 3–4.
 -/
 
 @[expose] public section
@@ -57,7 +57,6 @@ namespace ProjectionK00
 variable {A : Type u} [NonUnitalRing A] [StarRing A]
 
 /-- **The canonical positive map from stable projection classes to projection Grothendieck group.**
-
 -/
 abbrev of : ProjectionV A →+ ProjectionK00 A :=
   Algebra.GrothendieckAddGroup.of
@@ -78,7 +77,6 @@ theorem of_add (x y : ProjectionV A) :
   map_add of x y
 
 /-- **A zero matrix projection of any finite size has zero projection Grothendieck group class.**
-
 -/
 @[simp]
 theorem mk_zero (n : ℕ) :
