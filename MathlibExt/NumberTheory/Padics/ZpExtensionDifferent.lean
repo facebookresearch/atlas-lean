@@ -47,6 +47,9 @@ the ramification index `e_{L/K} = (𝔪_B).ramificationIdx A`.
 * J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft: §1.4.2,
   p. 37, formula (1.68), and p. 38, Proposition 1.98, formula (1.70), and its proof; §1.3.5,
   Proposition 1.82, formula (1.54).
+* J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, earlier version
+  (https://www.imo.universite-paris-saclay.fr/~fontaine/galoisrep.pdf): Appendix A, §A.4.2,
+  formula (A.34), and p. 202, Proposition A.91, and its proof.
 -/
 
 @[expose] public section
@@ -122,9 +125,13 @@ private theorem sum_jumps_eq {p e : ℝ} (hp : 1 < p) {v : ℕ → ℝ} (hv0 : v
   push_cast
   ring
 
-/-- **The integral of (1.70)** (Fontaine–Ouyang, proof of Proposition 1.98). Let `p > 1` and `e`
-be real numbers, and `v : ℕ → ℝ` a monotone sequence with `v 0 = -1` and `v (i + 1) = v i + e` for
-`i ≥ n₁`. For each `n : ℕ` let `g n : ℝ → ℝ` take the value `p ^ (n - i)` on `(v i, v (i + 1)]` for
+/-- **The integral of (1.70)** (Fontaine–Ouyang, proof of Proposition 1.98; Proposition A.91 in an
+earlier version). For the layers `K_n / K` of a totally ramified ℤ_p-extension of a `p`-adic field
+`K`, Fontaine–Ouyang obtain `v_K(𝔇_{K_n/K}) = e n + c + p⁻ⁿ a_n` with `(a_n)` bounded, using
+`g n u = |Gal(K_n/K)^u|` in the integral below. This theorem is that computation for arbitrary real
+jump data. Let `p > 1` and `e` be real numbers, and `v : ℕ → ℝ` a monotone sequence with
+`v 0 = -1` and `v (i + 1) = v i + e` for `i ≥ n₁`. For each `n : ℕ` let `g n : ℝ → ℝ` take the
+value `p ^ (n - i)` on `(v i, v (i + 1)]` for
 `i < n`, and the value `1` on `(v n, ∞)`. Then there are a constant `c` and a bounded sequence
 `(a n)` with
 
@@ -167,8 +174,13 @@ end Computation
 namespace IsDiscreteValuationRing
 
 /-- **Different of the layers of a totally ramified ℤ_p-extension, from the upper ramification
-jumps** (Fontaine–Ouyang, Proposition 1.98, (1.70), from (1.54) and (1.68)). Let `A` be a discrete
-valuation ring with fraction field `K`, and for each `n : ℕ` let `L n / K` be a finite Galois
+jumps** (Fontaine–Ouyang, Proposition 1.98, (1.70), from (1.54) and (1.68); Proposition A.91 in an
+earlier version). For the layers `K_n / K` of a totally ramified ℤ_p-extension of a `p`-adic field
+`K`, Fontaine–Ouyang obtain `v_K(𝔇_{K_n/K}) = e n + c + p⁻ⁿ a_n` with `(a_n)` bounded, using
+`g n u = |Gal(K_n/K)^u|` in the integral of (1.54). This theorem gives the same conclusion for any
+family of finite Galois extensions `L n / K`, which need not form a tower, whose upper ramification
+groups have the orders that (1.68) gives for the layers. Let `A` be a discrete valuation ring with
+fraction field `K`, and for each `n : ℕ` let `L n / K` be a finite Galois
 extension in the setting of `different_ramification_properties_of_separable_residueField`: `B n`
 the integral closure of `A` in `L n`, a discrete valuation ring and a finite flat `A`-module with
 separable residue field extension and local structure map, and `G n` a finite Galois group of
