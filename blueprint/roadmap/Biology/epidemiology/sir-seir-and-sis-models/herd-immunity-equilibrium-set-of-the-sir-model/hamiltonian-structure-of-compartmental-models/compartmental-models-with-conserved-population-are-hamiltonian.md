@@ -22,7 +22,7 @@ For the generalized SIR model $\dot S = -\beta S I + \varphi_1(S, I)$, $\dot I =
 
 Hamilton's equations read $\dot x^\mu = \{x^\mu, H\} = \sum_\nu \{x^\mu, x^\nu\} = \{x^\mu, x^M\} = f^\mu$ for $\mu \le M-1$, and $\dot x^M = \sum_{\nu < M} \{x^M, x^\nu\} = -\sum_{\nu < M} f^\nu$, recovering the system. Every bracket is a function of $x^1, \dots, x^{M-1}$ only, and these coordinates Poisson-commute, so $\{g(x^1, \dots, x^{M-1}), x^\nu\} = 0$ for $\nu < M$; in each Jacobi expression every double bracket then vanishes. The Hamiltonian is conserved, and the dynamics lies on the level set $H = 1$ when compartments are fractions, which is how dependence on $x^M$ (for example on $R$) is absorbed by substituting $x^M = 1 - \sum_{\mu < M} x^\mu$. Models with exponentially growing total population and linear transfer terms reduce to this case after rescaling by the total population. The [conservation of the population in the Kermack-McKendrick model](../../kermack-mckendrick-sir-model/total-eq.md) is the special case $M = 3$, $\varphi_1 = \varphi_2 = 0$.
 
-## Depends on
+Statement prerequisites:
 
 - [Conservation of the population](../../kermack-mckendrick-sir-model/total-eq.md)
 
