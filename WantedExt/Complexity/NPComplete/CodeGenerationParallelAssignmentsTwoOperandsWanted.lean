@@ -27,9 +27,6 @@ public import CSLibExt.Complexity.NPComplete.CodeGenerationParallelAssignmentsTw
 
 namespace MetaMathlibExt.Complexity.NPComplete.CodeGenerationParallelAssignmentsTwoOperands
 
-open MetaMathlibExt.Complexity.NPComplete.CodeGenerationParallelAssignments
-  (CodeGenerationParallelAssignmentsInstance CodeGenerationParallelAssignmentsFeasible)
-
 /-!
 # CODE GENERATION FOR PARALLEL ASSIGNMENTS with at most two operands is NP-complete
 

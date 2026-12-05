@@ -6,8 +6,32 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MultipleCopyFileAllocationDefs
+
+/-!
 # MULTIPLE COPY FILE ALLOCATION with uniform usages and storage costs: definitions
+
+The problem MULTIPLE COPY FILE ALLOCATION
+(`MetaMathlibExt.Complexity.NPComplete.MultipleCopyFileAllocation`), restricted to instances in
+which all `v ∈ V` have the same value of `u(v)` and the same value of `s(v)`. INSTANCE: a graph
+`G = (V, E)`, for each `v ∈ V` a usage `u(v) ∈ ℤ⁺` and a storage cost `s(v) ∈ ℤ⁺`, all usages
+equal and all storage costs equal, and a positive integer `K`. QUESTION: is there a subset
+`V' ⊆ V` such that, if for each `v ∈ V` we let `d(v)` denote the number of edges in the shortest
+path in `G` from `v` to a member of `V'`, we have `∑_{v ∈ V'} s(v) + ∑_{v ∈ V} d(v) · u(v) ≤ K`?
+
+The instance encoding (the vertex count, the edge list, the list of `(u(v), s(v))` indexed by
+vertex, and `K`), the well-formedness conditions of MULTIPLE COPY FILE ALLOCATION and the
+question are those of `MultipleCopyFileAllocation`; here additionally any two vertices have the
+same usage and the same storage cost. The problem is NP-complete in the strong sense; numbers
+use the binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,11 +41,6 @@ u(v) and the same value of s(v)", credited there to [Van Sickle and Chandy, 1977
 complexity of computer network design problems", listed in the book's bibliography as an
 unpublished manuscript.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MultipleCopyFileAllocationDefs
 
 @[expose] public section
 

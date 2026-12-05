@@ -31,8 +31,6 @@ public import CSLibExt.Complexity.NPComplete.CommutativeCodeGenerationUnlimitedR
 
 namespace MetaMathlibExt.Complexity.NPComplete.CommutativeCodeGenerationUnlimitedRegisters
 
-open CodeGenerationWithUnlimitedRegisters (Graph IsLeaf Instruction Registers Step)
-
 /-!
 # COMMUTATIVE CODE GENERATION WITH UNLIMITED REGISTERS is NP-complete
 
@@ -52,9 +50,10 @@ an OP instruction may replace either operand. The instance type, `WellFormed`, t
 the leaves, the parent's instructions `rᵢ ← rⱼ` and `rᵢ ← rᵢ op rⱼ` with their semantics
 `Step`, and the reading of the machine (unboundedly many registers, each leaf in exactly one
 register at the start and nothing else stored, each root held by some register at some point
-of the run) are those of the parent, reused unchanged. This module adds the instruction
-`rᵢ ← rⱼ op rᵢ` (`CommInstruction.opRev`, semantics `CommStep`) and states the question for
-programs over both kinds of instructions.
+of the run) are those of the parent, reused unchanged. The definition module
+`CommutativeCodeGenerationUnlimitedRegistersDefs` adds the instruction `rᵢ ← rⱼ op rᵢ`
+(`CommInstruction.opRev`, semantics `CommStep`) and states the question for programs over both
+kinds of instructions.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

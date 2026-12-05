@@ -6,8 +6,32 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.CodeGenerationWithAddressExpressionsDefs
+
+/-!
 # CODE GENERATION WITH ADDRESS EXPRESSIONS with B = 128 and C = 127: definitions
+
+INSTANCE: a sequence `I = (I₁, I₂, …, Iₙ)` of instructions, for each `Iᵢ ∈ I` an expression
+`g(Iᵢ)` of the form `Iⱼ`, `Iⱼ + k`, `Iⱼ - k`, or `k`, where `Iⱼ ∈ I` and `k ∈ Z⁺`, and a
+positive integer `M`; the bounds are fixed at `B = 128` and `C = 127`.
+QUESTION: is there a one-to-one function `f : I → {1, 2, …, M}` such that `f(Iᵢ) < f(Iⱼ)`
+whenever `i < j` and such that, if `h(Iᵢ)` is `f(Iⱼ)`, `f(Iⱼ) ± k`, or `k` according to
+`g(Iᵢ)`, then for each `i` either `-127 < f(Iᵢ) - h(Iᵢ) < 128` or `f(Iᵢ) + 1` is not in the
+range of `f`?
+
+This is [PO7] (`WantedExt.Complexity.NPComplete.CodeGenerationWithAddressExpressionsWanted`)
+with `B` and `C` no longer part of the instance but fixed at the values the [PO7] comment
+names, `B = 128` and `C = 127`. The expression encoding, its well-formedness and the question
+(including the requirement that a two-byte instruction's second byte also lies in
+`{1, …, M}`) are those of that module, applied to `(g, 128, 127, M)`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding` (numbers in binary). Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,11 +41,6 @@ EXPRESSIONS, p. 274, comment: "Remains NP-complete for certain fixed values of B
 T. G. Szymanski, "Assembling code for machines with span-dependent instructions",
 Communications of the ACM 21 (1978), 300-308, doi:10.1145/359460.359474.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.CodeGenerationWithAddressExpressionsDefs
 
 @[expose] public section
 

@@ -28,9 +28,6 @@ public import CSLibExt.Complexity.NPComplete.CodeGenerationWithAddressExpression
 
 namespace MetaMathlibExt.Complexity.NPComplete.CodeGenerationWithAddressExpressionsFixedBounds
 
-open MetaMathlibExt.Complexity.NPComplete.CodeGenerationWithAddressExpressions
-  (CodeGenerationWithAddressExpressionsFeasible)
-
 /-!
 # CODE GENERATION WITH ADDRESS EXPRESSIONS with B = 128 and C = 127 is NP-complete
 

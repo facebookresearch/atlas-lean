@@ -6,8 +6,30 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLocationsDefs
+
+/-!
 # CODE GENERATION WITH UNFIXED VARIABLE LOCATIONS with B = 31: definitions
+
+INSTANCE: a sequence `I = (I₁, I₂, …, Iₙ)` of instructions, a finite set `V` of variables, an
+assignment `g : I → I ∪ V`, and a positive integer `M`; the bound is fixed at `B = 31`.
+QUESTION: is there a one-to-one function `f : I ∪ V → {1, 2, …, M}` such that
+`f(Iᵢ) < f(Iⱼ)` whenever `i < j` and such that, for `1 ≤ i ≤ n`, either
+`|f(Iᵢ) - f(g(Iᵢ))| < 31` or `f(Iᵢ) + 1` is not in the range of `f`?
+
+This is [PO8] (`WantedExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLocationsWanted`)
+with `B` no longer part of the instance but fixed at the value the [PO8] comment names,
+`B = 31`. The encoding of `V` and `g`, its well-formedness and the question (including the
+requirement that a two-byte instruction's second byte also lies in `{1, …, M}`) are those of
+that module, applied to `(m, g, 31, M)`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,11 +42,6 @@ journal version: E. L. Robertson, "Code generation and storage allocation for ma
 span-dependent instructions", ACM Transactions on Programming Languages and Systems 1 (1979),
 71-83, doi:10.1145/357062.357067.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLocationsDefs
 
 @[expose] public section
 

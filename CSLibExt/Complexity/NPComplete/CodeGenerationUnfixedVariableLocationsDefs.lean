@@ -6,8 +6,34 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Set.Basic
+
+/-!
 # CODE GENERATION WITH UNFIXED VARIABLE LOCATIONS: definitions
+
+INSTANCE: a sequence `I = (I₁, I₂, …, Iₙ)` of instructions, a finite set `V` of variables, an
+assignment `g : I → I ∪ V`, and positive integers `B` and `M`.
+QUESTION: can the instructions in `I` be stored as one- and two-byte instructions and the
+variables stored among them so that the total memory required is at most `M`, i.e., is there a
+one-to-one function `f : I ∪ V → {1, 2, …, M}` such that `f(Iᵢ) < f(Iⱼ)` whenever `i < j` and
+such that, for `1 ≤ i ≤ n`, either `|f(Iᵢ) - f(g(Iᵢ))| < B` or `f(Iᵢ) + 1` is not in the range
+of `f`?
+
+The instructions are indexed by `Fin n`, `0`-based (index `j` is `I_{j+1}`), and the variables
+by `Fin m`; `f` is a function on `Fin n ⊕ Fin m`. The instance lists `g(I₁), …, g(Iₙ)`, so
+its length is `n`: `(0, j)` is the instruction `I_{j+1}` and `(1, j)` the variable `j`. As in
+`CodeGenerationWithAddressExpressionsWanted` ([PO7]), the second byte of a two-byte instruction
+must also lie in `{1, …, M}` (`f(Iᵢ) + 1 ≤ M`), so that the total memory required is at most
+`M` as the question demands; the source's "i.e." condition leaves this implicit for the
+instruction stored last.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,11 +44,6 @@ journal version: E. L. Robertson, "Code generation and storage allocation for ma
 span-dependent instructions", ACM Transactions on Programming Languages and Systems 1 (1979),
 71-83, doi:10.1145/357062.357067.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Set.Basic
 
 @[expose] public section
 
