@@ -1345,4 +1345,49 @@ private lemma isEquivalent_leastInflatingDispersal {ε : ℝ} (hε : 0 < ε) (h�
       _ < b * Real.exp (-((1 - ε) * T)) :=
           mul_lt_mul_of_pos_right (by linarith) (Real.exp_pos _)
 
+/-! ### The page statement -/
+
+theorem growthRate_and_inflation_thresholds {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) :
+    (∀ m T, 0 ≤ m → 0 < T →
+      (∀ x₀ : ℝ × ℝ, ∃ x, IsTwoPatchSolution (fun t => switchingSignal T t - ε)
+        (fun t => -switchingSignal T t - ε) m x ∧ x 0 = x₀) ∧
+      ∀ x, IsTwoPatchSolution (fun t => switchingSignal T t - ε)
+          (fun t => -switchingSignal T t - ε) m x → 0 < (x 0).1 → 0 < (x 0).2 →
+        Tendsto (fun t => Real.log (x t).1 / t) atTop (𝓝 (growthRate ε m T)) ∧
+          Tendsto (fun t => Real.log (x t).2 / t) atTop (𝓝 (growthRate ε m T))) ∧
+    (∀ T, 0 < T → growthRate ε 0 T = -ε) ∧
+    (∀ m, 0 < m → Tendsto (growthRate ε m) atTop (𝓝 (√(1 + m ^ 2) - (m + ε)))) ∧
+    (∀ m, 0 ≤ m → Tendsto (growthRate ε m) (𝓝[>] 0) (𝓝 (-ε))) ∧
+    (∀ T, 0 < T → Tendsto (fun m => growthRate ε m T) (𝓝[>] 0) (𝓝 (-ε))) ∧
+    (∀ T, 0 < T → Tendsto (fun m => growthRate ε m T) atTop (𝓝 (-ε))) ∧
+    (∀ T, 0 < T → ∃ m₁ m₂, 0 < m₁ ∧
+      ∀ m, 0 < m → (m < m₁ ∨ m₂ < m) → growthRate ε m T < 0) ∧
+    (∃ T₀, 0 < T₀ ∧ (∀ m T, 0 < m → 0 < T → T < T₀ → growthRate ε m T < 0) ∧
+      ∀ m, 0 < m → m < (1 - ε ^ 2) / (2 * ε) → ∃ Tstar, T₀ ≤ Tstar ∧
+        (∀ T, 0 < T → T < Tstar → growthRate ε m T < 0) ∧
+        ∀ T, Tstar < T → 0 < growthRate ε m T) ∧
+    Asymptotics.IsEquivalent atTop (leastInflatingDispersal ε)
+      (fun T => Real.exp (-((1 - ε) * T))) := by
+  refine ⟨fun m T hm hT => ⟨fun x₀ => ⟨explicitSolution ε m T x₀,
+      isTwoPatchSolution_explicitSolution hT x₀, explicitSolution_zero hT x₀⟩,
+      fun x hx h1 h2 => tendsto_log_solution hm hT hx h1 h2⟩,
+    fun T _ => ?_, fun m hm => tendsto_growthRate_atTop ε hm,
+    fun m _ => tendsto_growthRate_zero ε m, fun T _ => tendsto_growthRate_dispersal_zero ε T,
+    fun T hT => tendsto_growthRate_dispersal_atTop ε hT, fun T hT => ?_,
+    ⟨periodBound ε, periodBound_pos hε hε1,
+      fun m T hm hT hT0 => growthRate_neg_of_lt_periodBound hε hε1 hm hT hT0,
+      fun m hm hmo => exists_threshold hε hε1 hm hmo⟩,
+    isEquivalent_leastInflatingDispersal hε hε1⟩
+  · rw [growthRate_eq_arsinh]
+    simp [mu]
+  · have hneg : -ε < 0 := by linarith
+    obtain ⟨m₁, hm₁, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1
+      ((tendsto_growthRate_dispersal_zero ε T).eventually (gt_mem_nhds hneg))
+    obtain ⟨m₂, hm₂⟩ := eventually_atTop.1
+      ((tendsto_growthRate_dispersal_atTop ε hT).eventually (gt_mem_nhds hneg))
+    refine ⟨m₁, m₂, hm₁, fun m hm hm' => ?_⟩
+    rcases hm' with h | h
+    · exact hsub ⟨hm, h⟩
+    · exact hm₂ m h.le
+
 end Domains.Biology.Ecology.TwoPatchPeriodicInflation
