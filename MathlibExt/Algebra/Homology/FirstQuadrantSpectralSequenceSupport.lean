@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Homology.Embedding.HomEquiv
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
 public import Mathlib.CategoryTheory.Abelian.Exact
 public import MathlibExt.Algebra.Homology.SpectralSequence.IncreasingHomologicalCore
@@ -112,28 +113,16 @@ theorem horizontalCompleteFiltrationCochainDiagram_map_f_isIso
 noncomputable instance horizontalCompleteFiltrationCochainDiagram_map_mono
     {i j : EInt} (h : i ≤ j) :
     Mono ((horizontalCompleteFiltrationCochainDiagram K).map (homOfLE h)) := by
-  apply HomologicalComplex.mono_of_mono_f
-  intro z
-  by_cases hz : z ≤ 0
-  · obtain ⟨t, rfl⟩ : ∃ t : ℕ, z = -(t : ℤ) := by
-      refine ⟨(-z).toNat, ?_⟩
-      rw [Int.toNat_of_nonneg (by lia)]
-      lia
-    change Mono ((HomologicalComplex.extendMap
-      (K.partialTotalEIntFiltration.map (homOfLE h))
-        ComplexShape.embeddingDownNat).f (-(t : ℤ)))
-    rw [HomologicalComplex.extendMap_f _ _
-      (i := t) (i' := -(t : ℤ)) (by simp)]
-    infer_instance
-  · have hzpos : 0 < z := by lia
-    have hsource : IsZero
-        (((K.partialTotalEIntFiltration.obj i).extend
-          ComplexShape.embeddingDownNat).X z) :=
-      (K.partialTotalEIntFiltration.obj i).isZero_extend_X
-        ComplexShape.embeddingDownNat z (fun t ht => by
-          simp only [ComplexShape.embeddingDownNat_f] at ht
-          lia)
-    exact { right_cancellation := fun g k _ => hsource.eq_of_tgt g k }
+  change Mono (HomologicalComplex.extendMap
+    (K.partialTotalEIntFiltration.map (homOfLE h)) ComplexShape.embeddingDownNat)
+  refine { right_cancellation := ?_ }
+  intro X g k hEq
+  apply (ComplexShape.embeddingDownNat.homEquiv X
+    (K.partialTotalEIntFiltration.obj i)).injective
+  apply Subtype.ext
+  apply (cancel_mono (K.partialTotalEIntFiltration.map (homOfLE h))).1
+  simpa only [ComplexShape.Embedding.homRestrict_comp_extendMap] using
+    congrArg (fun φ => ComplexShape.embeddingDownNat.homRestrict φ) hEq
 
 end PreadditiveStages
 
