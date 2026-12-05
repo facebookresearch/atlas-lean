@@ -236,28 +236,16 @@ private theorem dNext_homotopyHom_ne {k B : Type} [Field k] [CommRing B] [Algebr
     (R : PolynomialResolution k B) (Q : Algebra.Extension.{0} k B)
     (L L' : PolynomialLift R Q) (i : ℤ) (hi : i ≠ -1) :
     dNext i (homotopyHom R Q L L') = 0 := by
-  have hnext : (ComplexShape.up ℤ).next i = i + 1 :=
-    ComplexShape.next_eq' _ (ComplexShape.up_mk i (i + 1) rfl)
-  have hw : (ComplexShape.up ℤ).Rel i ((ComplexShape.up ℤ).next i) := by
-    rw [hnext]
-    exact ComplexShape.up_mk _ _ rfl
-  rw [dNext_eq _ hw,
-    homotopyHom_ne R Q L L' ((ComplexShape.up ℤ).next i) i (fun h => hi h.2),
-    Limits.comp_zero]
+  rw [dNext_eq _ (ComplexShape.up_mk i (i + 1) rfl),
+    homotopyHom_ne R Q L L' (i + 1) i (fun h => hi h.2), Limits.comp_zero]
 
 /-- Away from degree zero, the `prevD` part of the homotopy vanishes. -/
 private theorem prevD_homotopyHom_ne {k B : Type} [Field k] [CommRing B] [Algebra k B]
     (R : PolynomialResolution k B) (Q : Algebra.Extension.{0} k B)
     (L L' : PolynomialLift R Q) (i : ℤ) (hi : i ≠ 0) :
     prevD i (homotopyHom R Q L L') = 0 := by
-  have hprev : (ComplexShape.up ℤ).prev i = i - 1 :=
-    ComplexShape.prev_eq' _ (ComplexShape.up_mk (i - 1) i (sub_add_cancel i 1))
-  have hw : (ComplexShape.up ℤ).Rel ((ComplexShape.up ℤ).prev i) i := by
-    rw [hprev]
-    exact ComplexShape.up_mk _ _ (sub_add_cancel _ _)
-  rw [prevD_eq _ hw,
-    homotopyHom_ne R Q L L' i ((ComplexShape.up ℤ).prev i) (fun h => hi h.1),
-    Limits.zero_comp]
+  rw [prevD_eq _ (ComplexShape.up_mk (i - 1) i (sub_add_cancel i 1)),
+    homotopyHom_ne R Q L L' i (i - 1) (fun h => hi h.1), Limits.zero_comp]
 
 /-- In degree minus one, the `dNext` part is the differential followed by the homotopy
 map. -/
@@ -274,28 +262,15 @@ private theorem dNext_homotopyHom_neg_one {k B : Type} [Field k] [CommRing B] [A
 private theorem prevD_homotopyHom_neg_one {k B : Type} [Field k] [CommRing B] [Algebra k B]
     (R : PolynomialResolution k B) (Q : Algebra.Extension.{0} k B)
     (L L' : PolynomialLift R Q) :
-    prevD (-1) (homotopyHom R Q L L') = 0 := by
-  have hprev : (ComplexShape.up ℤ).prev (-1) = -1 - 1 :=
-    ComplexShape.prev_eq' _ (ComplexShape.up_mk (-1 - 1) (-1) (sub_add_cancel _ _))
-  have hw : (ComplexShape.up ℤ).Rel ((ComplexShape.up ℤ).prev (-1)) (-1) := by
-    rw [hprev]
-    exact ComplexShape.up_mk _ _ (sub_add_cancel _ _)
-  rw [prevD_eq _ hw,
-    homotopyHom_ne R Q L L' (-1) ((ComplexShape.up ℤ).prev (-1))
-      (fun h => absurd h.1 (by norm_num)),
-    Limits.zero_comp]
+    prevD (-1) (homotopyHom R Q L L') = 0 :=
+  prevD_homotopyHom_ne R Q L L' (-1) (by norm_num)
 
 /-- In degree zero, the `prevD` part vanishes since the target differential is zero. -/
 private theorem prevD_homotopyHom_zero {k B : Type} [Field k] [CommRing B] [Algebra k B]
     (R : PolynomialResolution k B) (Q : Algebra.Extension.{0} k B)
     (L L' : PolynomialLift R Q) :
     prevD 0 (homotopyHom R Q L L') = 0 := by
-  have hprev : (ComplexShape.up ℤ).prev 0 = -1 :=
-    ComplexShape.prev_eq' _ (ComplexShape.up_mk _ _ (by norm_num))
-  have hw : (ComplexShape.up ℤ).Rel ((ComplexShape.up ℤ).prev 0) 0 := by
-    rw [hprev]
-    exact ComplexShape.up_mk _ _ (by norm_num)
-  rw [prevD_eq _ hw, hprev, homotopyHom_zero R Q L L',
+  rw [prevD_eq _ (ComplexShape.up_mk (-1) 0 (by norm_num)), homotopyHom_zero R Q L L',
     CochainComplex.singleFunctor_obj_d, Limits.comp_zero]
 
 /-- The lift difference on faces recovers the difference of lift errors. -/
