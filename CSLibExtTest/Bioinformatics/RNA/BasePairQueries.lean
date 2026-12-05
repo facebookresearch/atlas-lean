@@ -20,7 +20,8 @@ The sequence `(1, 0, 1)` over `Bool`, with `a` pairing `b` exactly when `a ≠ b
 hairpin `m = 0`, has the candidate pairs `(0, 1)` and `(1, 2)`, which share position `1`: its
 secondary structures are `∅`, `{(0, 1)}` and `{(1, 2)}`. The weights `wt a b` give the pair
 `(0, 1)` the weight `a`, the pair `(1, 2)` the weight `b` and every other pair the weight `1`, so
-the product-weight law gives the three structures the probabilities `(1, a, b) / (1 + a + b)`.
+the law of McCaskill's product-weight ensemble (`SparseSankoff.ofWeight`) gives the three
+structures the probabilities `(1, a, b) / (1 + a + b)`.
 
 * `a = 2`, `b = 1`: the law `(1/4, 1/2, 1/4)`, of structural entropy `3/2` bits. The base-pair
   probabilities are `1/2` for `(0, 1)` and `1/4` for `(1, 2)`. The query of `(0, 1)` splits the
@@ -36,6 +37,14 @@ the product-weight law gives the three structures the probabilities `(1, a, b) /
 * `a = 14`, `b = 1`: the law `(1/16, 7/8, 1/16)`, of entropy `25/8 - (7/8) log₂ 7 ≤ 1`, since
   `2^17 ≤ 7^7`; its distinguished structure, of probability at least `f(H(Ω)) ≥ 1/2`, is
   `{(0, 1)}`.
+* The ensemble whose only structure is `{(0, 1)}`, of weight `1`, the boundary case `p₀₁ = 1`:
+  its law is the point mass at `{(0, 1)}`, of entropy `0`; the base-pair probability of `(0, 1)`
+  is `1`, its query reduces the entropy by `0`, its block `{X₀₁ = 0}` has probability `0` and
+  entropy `0`, and `f(0) = 1` is attained.
+* The Boltzmann ensemble (`SparseSankoff.boltzmann`) of the loop energy model `L₁` with hairpin
+  energy `-log 2` for `(0, 1)` and every other loop energy `0`: at `RT = 1` its law is the law
+  `(1/4, 1/2, 1/4)` above, and at `RT = 0`, where `x / 0` is read as `0`, the law of the
+  Boltzmann ensemble of any loop energy model is uniform, `1/3` for each structure.
 -/
 
 open Cslib.Bioinformatics.RNA.Nussinov Cslib.Bioinformatics.RNA.PartitionFunction
@@ -120,11 +129,12 @@ theorem total_wt (a b : ℝ) : ∑ Q ∈ structures pairB 0 s₃, weight (wt a b
   rw [structures_s₃, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
     Finset.sum_singleton, h0, h1, h2, add_assoc]
 
--- The product-weight law of `wt a b`, as a function of the structure.
+-- The law of McCaskill's ensemble of `wt a b`, as a function of the structure.
 theorem law_wt {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (P : structures pairB 0 s₃) :
-    (productWeightLaw pairB 0 s₃ (wt a b) (wt_nonneg ha hb) P).toReal =
+    (ensembleLaw pairB 0 s₃ (SparseSankoff.ofWeight pairB 0 s₃ (wt a b) (wt_nonneg ha hb))
+        (sum_weight_ofWeight_pos pairB 0 s₃ (wt a b) (wt_nonneg ha hb)) P).toReal =
       weight (wt a b) (P : Finset (ℕ × ℕ)) / (1 + a + b) := by
-  rw [productWeightLaw_apply, total_wt]
+  rw [ensembleLaw_ofWeight_apply, total_wt]
 
 -- The base-pair probabilities: `a / (1 + a + b)` for `(0, 1)` and `b / (1 + a + b)` for `(1, 2)`.
 theorem pairProb_wt (a b : ℝ) :
@@ -140,9 +150,12 @@ theorem pairProb_wt (a b : ℝ) :
 
 /-! ### The law `(1/4, 1/2, 1/4)` -/
 
-/-- The product-weight law of the weights `2` for `(0, 1)` and `1` otherwise. -/
+theorem wt21_nonneg : ∀ i j, 0 ≤ wt 2 1 i j := wt_nonneg (by norm_num) (by norm_num)
+
+/-- The law of McCaskill's ensemble of the weights `2` for `(0, 1)` and `1` otherwise. -/
 noncomputable def Ω₁ : PMF (structures pairB 0 s₃) :=
-  productWeightLaw pairB 0 s₃ (wt 2 1) (wt_nonneg (by norm_num) (by norm_num))
+  ensembleLaw pairB 0 s₃ (SparseSankoff.ofWeight pairB 0 s₃ (wt 2 1) wt21_nonneg)
+    (sum_weight_ofWeight_pos pairB 0 s₃ (wt 2 1) wt21_nonneg)
 
 theorem Ω₁_apply (P : structures pairB 0 s₃) :
     (Ω₁ P).toReal = weight (wt 2 1) (P : Finset (ℕ × ℕ)) / (1 + 2 + 1) :=
@@ -150,18 +163,23 @@ theorem Ω₁_apply (P : structures pairB 0 s₃) :
 
 /-- The query of `(0, 1)` answers `1` with probability `1/2`, McCaskill's `pairProb`. -/
 theorem query01_Ω₁ : ((Ω₁.map (basePairQuery pairB 0 s₃ 0 1)) true).toReal = 1 / 2 := by
-  rw [Ω₁, (maxEntropy_basePairQueries pairB 0 s₃).1, (pairProb_wt 2 1).1]
+  rw [Ω₁, (maxEntropy_basePairQueries pairB 0 s₃).2.1, (pairProb_wt 2 1).1]
   norm_num
+
+/-- The same probability is the ensemble's own base-pair probability `Ensemble.pairProb`. -/
+example : ((Ω₁.map (basePairQuery pairB 0 s₃ 0 1)) true).toReal =
+    (SparseSankoff.ofWeight pairB 0 s₃ (wt 2 1) wt21_nonneg).pairProb (0, 1) := by
+  rw [Ω₁, (maxEntropy_basePairQueries pairB 0 s₃).1]
 
 /-- The query of `(1, 2)` answers `1` with probability `1/4`. -/
 theorem query12_Ω₁ : ((Ω₁.map (basePairQuery pairB 0 s₃ 1 2)) true).toReal = 1 / 4 := by
-  rw [Ω₁, (maxEntropy_basePairQueries pairB 0 s₃).1, (pairProb_wt 2 1).2]
+  rw [Ω₁, (maxEntropy_basePairQueries pairB 0 s₃).2.1, (pairProb_wt 2 1).2]
   norm_num
 
 /-- The same probability as the total probability of the structures containing `(0, 1)`: only
 `{(0, 1)}`, of probability `2/4`. -/
 example : ((Ω₁.map (basePairQuery pairB 0 s₃ 0 1)) true).toReal = 1 / 2 := by
-  rw [((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2 Ω₁).1 0 1, Finset.sum_filter]
+  rw [((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2.2 Ω₁).1 0 1, Finset.sum_filter]
   simp only [Ω₁_apply]
   rw [sum_structures_s₃ fun Q ↦ if (0, 1) ∈ Q then weight (wt 2 1) Q / (1 + 2 + 1) else 0]
   obtain ⟨-, h1, -⟩ := weight_wt (2 : ℝ) 1
@@ -224,7 +242,7 @@ theorem entropyReduction_01_Ω₁ :
 /-- The stating theorem gives the same value: `R(Ω, X₀₁) = h₂(1/2) = 1`. -/
 example : entropyReduction Ω₁ (basePairQuery pairB 0 s₃ 0 1) =
     -(1 / 2) * logb 2 (1 / 2) - (1 - 1 / 2) * logb 2 (1 - 1 / 2) := by
-  obtain ⟨-, h2, h3⟩ := ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2 Ω₁).2.2.1 0 1
+  obtain ⟨-, h2, h3⟩ := ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2.2 Ω₁).2.2.1 0 1
   rw [h2, h3, query01_Ω₁]
 
 -- Every base-pair query has entropy at most one bit, the entropy of the query of `(0, 1)`.
@@ -243,19 +261,23 @@ example : |((Ω₁.map (basePairQuery pairB 0 s₃ 0 1)) false).toReal -
         ((Ω₁.map (basePairQuery pairB 0 s₃ 1 2)) true).toReal| ∧
     entropyReduction Ω₁ (basePairQuery pairB 0 s₃ 1 2) ≤
       entropyReduction Ω₁ (basePairQuery pairB 0 s₃ 0 1) :=
-  ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2 Ω₁).2.2.2 0 1 query01_max 1 2
+  ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2.2 Ω₁).2.2.2 0 1 query01_max 1 2
 
 /-- The query of `(1, 2)` is not a maximum-entropy query: `R(Ω, X₁₂) = h₂(1/4) < 1`. -/
 example : entropyReduction Ω₁ (basePairQuery pairB 0 s₃ 1 2) < 1 := by
-  obtain ⟨-, h2, -⟩ := ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2 Ω₁).2.2.1 1 2
+  obtain ⟨-, h2, -⟩ := ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2.2 Ω₁).2.2.1 1 2
   rw [h2, shannonEntropy_eq_binEntropy_div_log_two, query12_Ω₁, div_lt_one (log_pos one_lt_two)]
   exact binEntropy_lt_log_two.mpr (by norm_num)
 
 /-! ### The law `(1/2, 1/2, 0)`: the boundary cases -/
 
-/-- The product-weight law of the weights `1` for `(0, 1)`, `0` for `(1, 2)` and `1` otherwise. -/
+theorem wt10_nonneg : ∀ i j, 0 ≤ wt 1 0 i j := wt_nonneg (by norm_num) le_rfl
+
+/-- The law of McCaskill's ensemble of the weights `1` for `(0, 1)`, `0` for `(1, 2)` and `1`
+otherwise. -/
 noncomputable def Ω₂ : PMF (structures pairB 0 s₃) :=
-  productWeightLaw pairB 0 s₃ (wt 1 0) (wt_nonneg (by norm_num) le_rfl)
+  ensembleLaw pairB 0 s₃ (SparseSankoff.ofWeight pairB 0 s₃ (wt 1 0) wt10_nonneg)
+    (sum_weight_ofWeight_pos pairB 0 s₃ (wt 1 0) wt10_nonneg)
 
 theorem Ω₂_apply (P : structures pairB 0 s₃) :
     (Ω₂ P).toReal = weight (wt 1 0) (P : Finset (ℕ × ℕ)) / (1 + 1 + 0) :=
@@ -276,7 +298,7 @@ theorem shannonEntropy_Ω₂ : shannonEntropy Ω₂ = 1 := by
 `{(0, 1)}` have exactly that probability. -/
 example : (∃ P, (1 / 2 : ℝ) ≤ (Ω₂ P).toReal) ∧
     ∀ P : structures pairB 0 s₃, (Ω₂ P).toReal ≤ 1 / 2 := by
-  obtain ⟨-, -, -, hone, -, -, hlaw⟩ := maxEntropy_basePairQueries pairB 0 s₃
+  obtain ⟨-, -, -, -, hone, -, -, hlaw⟩ := maxEntropy_basePairQueries pairB 0 s₃
   obtain ⟨P, hP⟩ := (hlaw Ω₂).2.1 shannonEntropy_Ω₂.le
   rw [shannonEntropy_Ω₂, hone] at hP
   refine ⟨⟨P, by linarith⟩, fun Q ↦ ?_⟩
@@ -294,18 +316,21 @@ example : ((Ω₂.map (basePairQuery pairB 0 s₃ 1 2)) true).toReal = 0 ∧
     entropyReduction Ω₂ (basePairQuery pairB 0 s₃ 1 2) = 0 ∧
     blockEntropy Ω₂ (basePairQuery pairB 0 s₃ 1 2) true = 0 := by
   have hp : ((Ω₂.map (basePairQuery pairB 0 s₃ 1 2)) true).toReal = 0 := by
-    rw [Ω₂, (maxEntropy_basePairQueries pairB 0 s₃).1, (pairProb_wt 1 0).2]
+    rw [Ω₂, (maxEntropy_basePairQueries pairB 0 s₃).2.1, (pairProb_wt 1 0).2]
     norm_num
-  obtain ⟨-, h2, h3⟩ := ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2 Ω₂).2.2.1 1 2
+  obtain ⟨-, h2, h3⟩ := ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2.2 Ω₂).2.2.1 1 2
   refine ⟨hp, by rw [h2, h3, hp]; simp, ?_⟩
   rw [blockEntropy, hp]
   simp
 
 /-! ### The law `(1/16, 7/8, 1/16)`: a distinguished structure -/
 
-/-- The product-weight law of the weights `14` for `(0, 1)` and `1` otherwise. -/
+theorem wt141_nonneg : ∀ i j, 0 ≤ wt 14 1 i j := wt_nonneg (by norm_num) (by norm_num)
+
+/-- The law of McCaskill's ensemble of the weights `14` for `(0, 1)` and `1` otherwise. -/
 noncomputable def Ω₃ : PMF (structures pairB 0 s₃) :=
-  productWeightLaw pairB 0 s₃ (wt 14 1) (wt_nonneg (by norm_num) (by norm_num))
+  ensembleLaw pairB 0 s₃ (SparseSankoff.ofWeight pairB 0 s₃ (wt 14 1) wt141_nonneg)
+    (sum_weight_ofWeight_pos pairB 0 s₃ (wt 14 1) wt141_nonneg)
 
 theorem Ω₃_apply (P : structures pairB 0 s₃) :
     (Ω₃ P).toReal = weight (wt 14 1) (P : Finset (ℕ × ℕ)) / (1 + 14 + 1) :=
@@ -340,7 +365,7 @@ only `{(0, 1)}`, of probability `7/8`, has probability `1/2` or more. -/
 example : ∃ P : structures pairB 0 s₃,
     distinguishedBound (shannonEntropy Ω₃) ≤ (Ω₃ P).toReal ∧
       (P : Finset (ℕ × ℕ)) = {(0, 1)} ∧ (Ω₃ P).toReal = 7 / 8 := by
-  obtain ⟨-, -, hspec, -, -, -, hlaw⟩ := maxEntropy_basePairQueries pairB 0 s₃
+  obtain ⟨-, -, -, hspec, -, -, -, hlaw⟩ := maxEntropy_basePairQueries pairB 0 s₃
   obtain ⟨P, hP⟩ := (hlaw Ω₃).2.1 shannonEntropy_Ω₃_le
   have hhalf : 1 / 2 ≤ (Ω₃ P).toReal :=
     ((hspec _ (shannonEntropy_nonneg _) shannonEntropy_Ω₃_le).1.1).trans hP
@@ -358,5 +383,132 @@ example : ∃ P : structures pairB 0 s₃,
     norm_num
   · rw [Ω₃_apply, hQ, h2] at hhalf
     norm_num at hhalf
+
+/-! ### A one-structure ensemble: the boundary case `p₀₁ = 1` -/
+
+theorem isStructure_01 : IsStructure pairB 0 s₃ {(0, 1)} :=
+  (mem_structures pairB 0 s₃ _).mp (by rw [structures_s₃]; simp)
+
+/-- The ensemble whose only structure is `{(0, 1)}`, of weight `1`. -/
+noncomputable def E₀₁ : SparseSankoff.Ensemble pairB 0 s₃ ℝ where
+  support := {{(0, 1)}}
+  weight _ := 1
+  isStructure P hP := by
+    rw [Finset.mem_singleton.mp hP]
+    exact isStructure_01
+  weight_nonneg _ _ := zero_le_one
+
+theorem E₀₁_pos : 0 < ∑ Q ∈ E₀₁.support, E₀₁.weight Q := by
+  simp [E₀₁]
+
+/-- The law of `E₀₁`, the point mass at `{(0, 1)}`. -/
+noncomputable def Ω₀₁ : PMF (structures pairB 0 s₃) := ensembleLaw pairB 0 s₃ E₀₁ E₀₁_pos
+
+theorem Ω₀₁_apply (P : structures pairB 0 s₃) :
+    (Ω₀₁ P).toReal = if (P : Finset (ℕ × ℕ)) = {(0, 1)} then 1 else 0 := by
+  rw [Ω₀₁, ensembleLaw_apply_eq_ite]
+  simp [E₀₁]
+
+/-- The base-pair probability of `(0, 1)` is `1`, the ensemble's own `pairProb`. -/
+theorem query01_Ω₀₁ : ((Ω₀₁.map (basePairQuery pairB 0 s₃ 0 1)) true).toReal = 1 := by
+  rw [Ω₀₁, (maxEntropy_basePairQueries pairB 0 s₃).1]
+  simp [SparseSankoff.Ensemble.pairProb, SparseSankoff.Ensemble.prob, E₀₁, Finset.filter_singleton]
+
+/-- The point mass has entropy `0`. -/
+theorem shannonEntropy_Ω₀₁ : shannonEntropy Ω₀₁ = 0 := by
+  rw [shannonEntropy]
+  simp only [Ω₀₁_apply]
+  rw [sum_structures_s₃ fun Q ↦ negMulLog (if Q = {(0, 1)} then 1 else 0)]
+  simp
+
+/-- `p₀₁ = 1`: the query of `(0, 1)` reduces the entropy by `0`, and its block `{X₀₁ = 0}` has
+probability `0` and entropy `0`. -/
+example : entropyReduction Ω₀₁ (basePairQuery pairB 0 s₃ 0 1) = 0 ∧
+    ((Ω₀₁.map (basePairQuery pairB 0 s₃ 0 1)) false).toReal = 0 ∧
+    blockEntropy Ω₀₁ (basePairQuery pairB 0 s₃ 0 1) false = 0 := by
+  obtain ⟨-, h2, h3⟩ := ((maxEntropy_basePairQueries pairB 0 s₃).2.2.2.2.2.2.2 Ω₀₁).2.2.1 0 1
+  have htot : ((Ω₀₁.map (basePairQuery pairB 0 s₃ 0 1)) false).toReal +
+      ((Ω₀₁.map (basePairQuery pairB 0 s₃ 0 1)) true).toReal = 1 := by
+    have hs := PMF.tsum_coe (Ω₀₁.map (basePairQuery pairB 0 s₃ 0 1))
+    rw [tsum_fintype, Fintype.sum_bool] at hs
+    rw [← ENNReal.toReal_add (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _), add_comm, hs,
+      ENNReal.toReal_one]
+  have hfalse : ((Ω₀₁.map (basePairQuery pairB 0 s₃ 0 1)) false).toReal = 0 := by
+    rw [query01_Ω₀₁] at htot
+    linarith
+  refine ⟨by rw [h2, h3, query01_Ω₀₁]; simp, hfalse,
+    blockEntropy_eq_zero_of_toReal_map_eq_zero _ _ hfalse⟩
+
+/-- Boundary case `E = 0`: `f(0) = 1`, attained by `{(0, 1)}`. -/
+example : distinguishedBound 0 = 1 ∧ ∃ P : structures pairB 0 s₃,
+    distinguishedBound (shannonEntropy Ω₀₁) ≤ (Ω₀₁ P).toReal := by
+  obtain ⟨-, -, -, hspec, -, -, -, hlaw⟩ := maxEntropy_basePairQueries pairB 0 s₃
+  obtain ⟨-, -, huniq⟩ := hspec 0 le_rfl zero_le_one
+  have hf : distinguishedBound 0 = 1 := (huniq 1 ⟨by norm_num, le_rfl⟩ (by simp)).symm
+  exact ⟨hf, (hlaw Ω₀₁).2.1 (by rw [shannonEntropy_Ω₀₁]; exact zero_le_one)⟩
+
+/-! ### The Boltzmann ensemble of a loop energy model -/
+
+/-- The loop energy model with hairpin energy `-log 2` for `(0, 1)` and every other loop energy
+`0`. -/
+noncomputable def L₁ : Zuker.LoopEnergy where
+  hairpin i j := if (i, j) = (0, 1) then -log 2 else 0
+  interior _ _ _ _ := 0
+  multiA := 0
+  multiB := 0
+  multiC := 0
+
+-- The free energies of the three structures: `0`, `-log 2` and `0`.
+theorem freeEnergy_L₁ : Zuker.freeEnergy L₁ ∅ = 0 ∧ Zuker.freeEnergy L₁ {(0, 1)} = -log 2 ∧
+    Zuker.freeEnergy L₁ {(1, 2)} = 0 := by
+  have hb01 : Zuker.branches ({(0, 1)} : Finset (ℕ × ℕ)) (0, 1) = ∅ := by decide
+  have hb12 : Zuker.branches ({(1, 2)} : Finset (ℕ × ℕ)) (1, 2) = ∅ := by decide
+  refine ⟨by simp [Zuker.freeEnergy], ?_, ?_⟩
+  · simp [Zuker.freeEnergy, Zuker.loopEnergy, hb01, L₁]
+  · simp [Zuker.freeEnergy, Zuker.loopEnergy, hb12, L₁]
+
+/-- At `RT = 1` the law of the Boltzmann ensemble of `L₁` is the law `(1/4, 1/2, 1/4)` of
+McCaskill's ensemble `Ω₁`. -/
+theorem boltzmann_L₁ (P : structures pairB 0 s₃) :
+    (ensembleLaw pairB 0 s₃ (SparseSankoff.boltzmann pairB 0 s₃ L₁ 1)
+      (sum_weight_boltzmann_pos pairB 0 s₃ L₁ 1) P).toReal = (Ω₁ P).toReal := by
+  obtain ⟨f0, f1, f2⟩ := freeEnergy_L₁
+  obtain ⟨h0, h1, h2⟩ := weight_wt (2 : ℝ) 1
+  have hZ : ∑ Q ∈ structures pairB 0 s₃, exp (-Zuker.freeEnergy L₁ Q / 1) = 4 := by
+    rw [structures_s₃, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+      Finset.sum_singleton, f0, f1, f2]
+    simp only [neg_zero, exp_zero, neg_neg, div_one, exp_log two_pos]
+    norm_num
+  rw [(maxEntropy_basePairQueries pairB 0 s₃).2.2.1, hZ, Ω₁_apply]
+  have hP : (P : Finset (ℕ × ℕ)) ∈ ({∅, {(0, 1)}, {(1, 2)}} : Finset (Finset (ℕ × ℕ))) := by
+    rw [← structures_s₃]
+    exact P.2
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hP
+  rcases hP with hQ | hQ | hQ <;> rw [hQ]
+  · rw [f0, h0]
+    norm_num
+  · rw [f1, h1, neg_neg, div_one, exp_log two_pos]
+    norm_num
+  · rw [f2, h2]
+    norm_num
+
+/-- So the query of `(0, 1)` answers `1` with probability `1/2` under it too. -/
+example : (((ensembleLaw pairB 0 s₃ (SparseSankoff.boltzmann pairB 0 s₃ L₁ 1)
+      (sum_weight_boltzmann_pos pairB 0 s₃ L₁ 1)).map (basePairQuery pairB 0 s₃ 0 1))
+        true).toReal = 1 / 2 := by
+  rw [toReal_map_basePairQuery]
+  simp only [boltzmann_L₁]
+  rw [← toReal_map_basePairQuery, query01_Ω₁]
+
+/-- At `RT = 0`, where `x / 0` is read as `0`, the law of the Boltzmann ensemble of any loop
+energy model is uniform. -/
+example (L : Zuker.LoopEnergy) (P : structures pairB 0 s₃) :
+    (ensembleLaw pairB 0 s₃ (SparseSankoff.boltzmann pairB 0 s₃ L 0)
+      (sum_weight_boltzmann_pos pairB 0 s₃ L 0) P).toReal = 1 / 3 := by
+  rw [(maxEntropy_basePairQueries pairB 0 s₃).2.2.1]
+  simp only [div_zero, exp_zero]
+  rw [structures_s₃, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+    Finset.sum_singleton]
+  norm_num
 
 end Cslib.Bioinformatics.RNA.BasePairQueries.Test
