@@ -8,7 +8,7 @@ $$
 \Delta_r G=0\quad\Longleftrightarrow\quad Q=\exp\!\left(-\frac{\Delta_r G^\circ}{RT}\right).
 $$
 
-At an interior reaction equilibrium the affinity $-\Delta_r G$ vanishes. Thus the equilibrium value $K$ of $Q$ satisfies
+Consider a closed system containing at least one mixture phase, at fixed temperature and pressure with expansion work only. Suppose the equilibrium can be approached by both positive and negative changes of the reaction extent $\xi$ (mol). The Gibbs energy $G$ (J) has a smooth minimum there, so $(\partial G/\partial\xi)_{T,p}=\Delta_rG=0$ and the affinity $-\Delta_rG$ vanishes. Thus the equilibrium value $K$ of $Q$ satisfies
 
 $$
 K=\exp\!\left(-\frac{\Delta_r G^\circ}{RT}\right),\qquad \Delta_r G^\circ=-RT\ln K.
@@ -16,9 +16,9 @@ $$
 
 With fixed standard states $K$ depends only on $T$; $Q$ need not. Since $RT>0$, $K>1$, $K=1$, and $K<1$ correspond respectively to negative, zero, and positive $\Delta_r G^\circ$.
 
-## Equilibrium is a constrained condition
+## Constraint on the minimization
 
-For a closed system at fixed temperature and pressure with expansion work only, let $\xi$ be the extent of this reaction in mol and $G$ the Gibbs energy in J. At a smooth minimum admitting changes of $\xi$ in both directions, $(\partial G/\partial\xi)_{T,p}=\Delta_rG=0$. A zero derivative by itself does not establish a minimum, and the two-sided derivative argument does not apply at a one-sided boundary. At fixed temperature and volume the potential minimized at equilibrium is the Helmholtz energy; the Gibbs energy need not be minimal there. The displayed equivalence is thermodynamic, not an assertion that a trajectory with a stationary observed amount is at equilibrium.
+At fixed temperature and volume the potential minimized at equilibrium is the Helmholtz energy. DeVoe’s Fig. 11.17 gives a case where the Gibbs energy is not minimal there. A stationary observed quantity, without the thermodynamic equilibrium hypotheses, is not evidence for the displayed value of the reaction quotient.
 
 ## Depends on
 
@@ -29,8 +29,11 @@ For a closed system at fixed temperature and pressure with expansion work only, 
 
 - [Reaction Gibbs energy from the reaction quotient](reaction-gibbs-energy-from-the-reaction-quotient.md): set the reaction Gibbs energy equal to zero and exponentiate.
 
-## Sources
+## Expansion
 
+The scope of the two-sided argument follows from elementary calculus. At a differentiable local minimum in the interior, the left and right difference quotients of $G$ have opposite weak signs, so their common limit is zero. A one-sided boundary provides only one of these inequalities. The converse does not follow: the smooth function $u\mapsto -u^2$ has zero derivative at $u=0$ but a maximum there. These calculus facts do not by themselves establish thermodynamic equilibrium.
+
+## Sources
 
 - H. DeVoe, *Thermodynamics and Chemistry*, 2nd edition, Chemistry LibreTexts edition, Section 11.8.1, Eqs. 11.8.8, 11.8.10 and 11.8.11 and the following discussion. [Section 11.8.1](https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/DeVoes_Thermodynamics_and_Chemistry/11%3A_Reactions_and_Other_Chemical_Processes/11.08%3A_The_Thermodynamic_Equilibrium_Constant)
 - H. DeVoe, *Thermodynamics and Chemistry*, 2nd edition, Chemistry LibreTexts edition, Section 11.7, Eq. 11.7.4 (reaction equilibrium: $\Delta_rG=0$, with the preceding paragraph on a closed system containing a mixture phase), the affinity of reaction, and the discussion of Fig. 11.17 (constant $T$ and $V$). [Section 11.7](https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/DeVoes_Thermodynamics_and_Chemistry/11%3A_Reactions_and_Other_Chemical_Processes/11.07%3A_Gibbs_Energy_and_Reaction_Equilibrium)
