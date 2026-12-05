@@ -74,8 +74,15 @@ example : projectedParent? gap.2.1 (fun i ↦ (gap.2.2 i).1) 2 = some 1 ∧
 example {M : Type 1} [Monoid M] (x y z : M) (s : Scoring M ℤ) :
     score s (fun i ↦ if i = 0 then x else y) (fun _ ↦ z) joined =
       s.similarity (some (x * y)) (some z) + s.penalty := by
-  dsimp only [score, joined]
-  rw [Fin.sum_univ_two] <;> exact zero_add (s.similarity (some (x * y)) (some z) + s.penalty)
+  -- State the two-row sum at the code's actual index type. Its size is definitionally two,
+  -- but the unfolded score need not print or syntactically match `Fin 2`.
+  have sumRows (f : Fin (joined.1.val + 1) → ℤ) : (Finset.univ.sum f) = f 0 + f 1 :=
+    Fin.sum_univ_two (f : Fin 2 → ℤ)
+  calc
+    _ = 0 + (s.similarity (some (x * y)) (some z) + s.penalty) := by
+      dsimp only [score]
+      exact sumRows _
+    _ = _ := zero_add _
 
 -- This cannot join on the fork: vertices 1 and 2 are siblings, not successive arc ends.
 example : admissible false fork edge joined = false := by decide
@@ -102,15 +109,20 @@ private def twoRoots : Code 0 0 := ⟨1, edge, fun i ↦
 example : admissible true (fun i ↦ i.elim0) (fun i ↦ i.elim0) twoRoots = true ∧
     score weights (fun i ↦ i.elim0) (fun i ↦ i.elim0) twoRoots = 0 := by decide
 
+-- Apply the maximum specification before specializing the tree sizes. Only the two small
+-- certificates below are evaluated, never the finite set of all codes of these shapes.
+private theorem witness_le_local {n m : ℕ} (t : Shape n) (u : Shape m)
+    (left : Fin n → ℕ) (right : Fin m → ℕ) (c : Code n m) (v : ℤ)
+    (ha : admissible false t u c = true) (hv : score weights left right c = v) :
+    v ≤ optimum false t u weights left right (feasible_local_nonempty t u) := by
+  classical
+  have hc : c ∈ feasible false t u := by
+    simpa only [feasible, Finset.mem_filter, Finset.mem_univ, true_and] using ha
+  rw [← hv]
+  exact (optimum_spec false t u weights left right (feasible_local_nonempty t u)).2 c hc
+
 -- The joined alignment witnesses a lower bound on the maximum over all admissible codes.
 example : 8 ≤ optimum false path edge weights labels (fun _ ↦ 6) (feasible_local_nonempty _ _) := by
-  have hc : joined ∈ feasible false path edge := by
-    classical
-    simp only [feasible, Finset.mem_filter, Finset.mem_univ, true_and]
-    decide
-  have h := (optimum_spec false path edge weights labels (fun _ ↦ 6)
-    (feasible_local_nonempty _ _)).2 joined hc
-  have hv : score weights labels (fun _ ↦ 6) joined = 8 := by decide
-  simpa only [hv] using h
+  exact witness_le_local path edge labels (fun _ ↦ 6) joined 8 (by decide) (by decide)
 
 end UnorderedTreeAlignment.Tests

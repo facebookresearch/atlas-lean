@@ -30,9 +30,10 @@ example : Fintype.card (Finset (Fin 3) × Finset (Fin 0)) = 8 := by decide
 private def directTrials (a b : ℕ) : ℕ × ℕ :=
   let xs := (List.range a).sublists
   let ys := (List.range b).sublists
+  -- Enumerate each outer subset and its own sublists. Each nested pair has one completion
+  -- for every opposite subset and marked child; count these without concatenating copies.
   let dir (outer inner : List (List ℕ)) (opposite : List ℕ) :=
-    (outer.flatMap fun A ↦ (A.sublists.flatMap fun _ ↦
-      inner.flatMap fun _ ↦ opposite)).length
+    outer.foldl (fun acc A ↦ acc + A.sublists.length * inner.length * opposite.length) 0
   (dir xs ys (List.range b), dir ys xs (List.range a))
 
 example : directTrials 1 4 = (192, 162) ∧ directTrials 4 1 = (162, 192) := by decide

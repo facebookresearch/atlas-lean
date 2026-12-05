@@ -168,8 +168,7 @@ theorem feasible_local_nonempty {n m : ℕ} (t : Shape n) (u : Shape m) :
   let c : Code n m := ⟨⟨0, Nat.zero_lt_succ _⟩, fun i ↦ i.elim0,
     fun _ ↦ (some (none, root n), some (none, root m))⟩
   -- There is just one row. Neither coverage test nor either input parent function is needed.
-  have hc : admissible false t u c = true := by
-    first | rfl | simp [c, root, admissible, projectedParent?, parent?, List.ofFn_succ]
+  have hc : admissible false t u c = true := by rfl
   exact ⟨c, by simpa only [feasible, Finset.mem_filter, Finset.mem_univ, true_and] using hc⟩
 
 end UnorderedTreeAlignment
