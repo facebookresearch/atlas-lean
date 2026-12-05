@@ -403,6 +403,9 @@ and `M = b₀ K / (4 min (a₀, a₁, a₂))`. Every solution `(S, I, P)` on `[0
 The source's version: for `d₂ < d₀` and `d₃ < d₁`, the solutions with positive initial densities
 are uniformly bounded, with `lim sup (S + I + P) ≤ W / ξ` for constants `W, ξ > 0`.
 
+The proof of Theorem 3.2 replaces `b₀ S / (1 + k₁ P) · (1 - (S + I) / K)` by `b₀ S (1 - S / K)`,
+which fails at the states with `S > K`, `I = 0` and `P > 0`.
+
 Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772, Theorem 3.2; the
 bound `b₀ S / (1 + k₁ P) · (1 - (S + I) / K) ≤ b₀ K / 4`, which holds also when `S + I > K`,
 and the constant `M` are derived here. -/
@@ -559,8 +562,9 @@ The source's version: `E₁` is feasible for `b₀ > a₀` and locally asymptoti
 `a₀ < b₀`, `a₁ > e₀ K (1 - a₀ / b₀)` and `a₂ > d₂ (K - a₀ K / b₀)ʳ`.
 
 Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772, Section 4.1 (ii) and
-Theorem 4.1; the stability statement is obtained here from Lyapunov's indirect method
-(`MathlibExt.Analysis.ODE.LinearizedStability.exists_solution_and_decay_of_contDiffAt`). -/
+Theorem 4.1; the stability statement is obtained here from Lyapunov's indirect method for a
+vector field that is `C¹` near the equilibrium, whose Jacobian matrix at `E₁` is upper triangular
+with diagonal entries `a₀ - b₀`, `e₀ S₁ - a₁` and `d₂ S₁ʳ - a₂`. -/
 theorem susceptibleOnly (hb : p.a₀ < p.b₀) :
     0 < p.K * (1 - p.a₀ / p.b₀) ∧ p.field ![p.K * (1 - p.a₀ / p.b₀), 0, 0] = 0 ∧
       (p.e₀ * p.K * (1 - p.a₀ / p.b₀) < p.a₁ → p.d₂ * (p.K - p.a₀ * p.K / p.b₀) ^ p.r < p.a₂ →
@@ -603,13 +607,16 @@ characteristic polynomial of the Jacobian matrix `J(E)` as `λ³ + Ψ₁ λ² + 
 Lyapunov stable and attracting the solutions that start near it), and every state near `E` is the
 initial state of a solution on `[0, ∞)`.
 
-The source's version: `E₂`, `E₃` and `E₄` are locally asymptotically stable under the
-Routh–Hurwitz conditions on their Jacobian matrices, written for `E₂` and `E₃` through the
-block-triangular form of those matrices.
+The source's version: `E₂` is locally asymptotically stable when `A₃₃ < 0`, `A₁₁ < 0` and
+`A₁₂ A₂₁ < 0`, `E₃` when `B₂₂ < 0`, `B₁₁ + B₃₃ < 0` and `B₁₁ B₃₃ - B₁₃ B₃₁ > 0`, where `Aᵢⱼ` and
+`Bᵢⱼ` are the entries of the Jacobian matrices at `E₂` and `E₃`, and `E₄` when `Ψ₁ > 0`, `Ψ₃ > 0`
+and `Ψ₁ Ψ₂ > Ψ₃`. Through the factorizations `(λ - A₃₃)(λ² - A₁₁ λ - A₁₂ A₂₁)` and
+`(λ - B₂₂)(λ² - (B₁₁ + B₃₃) λ + B₁₁ B₃₃ - B₁₃ B₃₁)` of the characteristic polynomials at `E₂` and
+`E₃`, the first two sets of conditions are equivalent to the Routh–Hurwitz conditions there.
 
 Source: Antwi-Fordjour, Westmoreland and Bearden (2024), arXiv:2308.06772, Theorems 4.2, 4.3 and
-4.4; obtained here for every such equilibrium from the Routh–Hurwitz test
-`Matrix.isHurwitz_iff_charpoly_coeff_fin_three` and Lyapunov's indirect method. -/
+4.4; obtained here for every such equilibrium from the Routh–Hurwitz test for real `3 × 3`
+matrices and Lyapunov's indirect method for vector fields that are `C¹` near the equilibrium. -/
 theorem stable_of_routhHurwitz {E : Fin 3 → ℝ} (hE0 : 0 < E 0) (hE2 : 0 ≤ E 2)
     (heq : p.field E = 0) (hΨ₁ : 0 < (p.jacobian E).charpoly.coeff 2)
     (hΨ₃ : 0 < (p.jacobian E).charpoly.coeff 0)

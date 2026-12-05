@@ -23,7 +23,8 @@ coexistence equilibrium `E₄`, where the characteristic polynomial of the Jacob
 
 * `saddleNode_bifurcation`: a zero eigenvalue (`det J(E₄) = 0`) that is simple, with Sotomayor's
   two nondegeneracy conditions, gives a saddle-node bifurcation as `k₁` or `k₂` crosses its
-  critical value: on one side no equilibrium near `E₄`, on the other side exactly two.
+  critical value: on one side no equilibrium near `E₄`, on the other side exactly two, which tend
+  to `E₄` as the fear level tends to the critical value.
 * `hopf_bifurcation`: `Ψ₁ > 0`, `Ψ₃ > 0`, `Ψ₁ Ψ₂ = Ψ₃` and a nonzero derivative of `Ψ₁ Ψ₂ - Ψ₃`
   along the branch of equilibria give nonconstant periodic solutions near `E₄` for fear levels
   arbitrarily close to the critical value.
@@ -31,8 +32,12 @@ coexistence equilibrium `E₄`, where the characteristic polynomial of the Jacob
 Both are applications of classical bifurcation theorems (Sotomayor 1973; Hopf 1942), whose proofs
 need the implicit function theorem, a center manifold or Lyapunov–Schmidt reduction and, for the
 Hopf bifurcation, the eigenvalue curves of `MathlibExt.CubicHopf`; neither theorem is in the
-library. The rest of the source's statements on the model (nonnegativity, boundedness and the
-local stability of the equilibria) are proved in `Domains.Biology.Ecology.DualFearSIP`.
+library. The source's other statements formalized here (nonnegativity, boundedness, the
+existence and local stability of the susceptible-only equilibrium, the local stability of the
+equilibria under the Routh–Hurwitz conditions, and the failure of `C¹` at the extinction state)
+are proved in `Domains.Biology.Ecology.DualFearSIP`. Its Theorems 5.5 and 5.6 (transcritical
+bifurcations at the infection-free equilibrium `E₃` in `k₁` and in `k₂`) and Theorem 7.2
+(extinction of the infected prey for large `d₁`) are not formalized here.
 
 The fear level varied is `k₁` when `κ k = (k, k₂)` and `k₂` when `κ k = (k₁, k)`.
 
@@ -62,7 +67,9 @@ equilibrium with positive densities at a critical fear level `k* > 0`, where the
 `J v = 0` and `wᵀ J = 0`, Sotomayor's conditions `w · ∂ₖF(E, k*) ≠ 0` and `w · D²F(E)(v, v) ≠ 0`
 hold, `F` being the vector field. Then there are a neighbourhood `U` of `E`, `ε > 0` and a side
 `σ = ±1` such that for every fear level `k` with `0 < σ (k - k*) < ε` the field has no zero in
-`U`, and for every `k` with `0 < σ (k* - k) < ε` it has exactly two zeros in `U`: two equilibria
+`U`, for every `k` with `0 < σ (k* - k) < ε` it has exactly two zeros in `U`, and these zeros tend
+to `E` as `k` tends to `k*`: for every neighbourhood `V` of `E` there is `η > 0` such that for
+every `k` with `0 < σ (k* - k) < η` every zero of the field in `U` lies in `V`. So two equilibria
 collide at `E` and disappear as `k` crosses `k*`.
 
 The source's version: a saddle-node bifurcation occurs near the coexistence equilibrium `E₄` as
@@ -73,9 +80,10 @@ eigenvalue to be simple.
 
 Source: K. Antwi-Fordjour, S. P. Westmoreland and K. H. Bearden, "Dual fear phenomenon in an
 eco-epidemiological model with prey aggregation", Eur. Phys. J. Plus 139 (2024) 518,
-arXiv:2308.06772, Theorems 5.1 and 5.2; the hypotheses are those of Sotomayor's theorem
-(L. Perko, *Differential Equations and Dynamical Systems*, 3rd ed., Springer (2001), §4.2,
-Theorem 1). -/
+arXiv:2308.06772, Theorems 5.1 and 5.2; the zero eigenvalue and the two nondegeneracy conditions
+are those of the proof of Theorem 5.1, and the simplicity of the zero eigenvalue is a hypothesis
+of Sotomayor's theorem (L. Perko, *Differential Equations and Dynamical Systems*, 3rd ed.,
+Springer (2001), §4.2, Theorem 1). -/
 theorem_wanted saddleNode_bifurcation (p : Params) (κ : ℝ → ℝ × ℝ)
     (hκ : κ = (fun k => (k, p.k₂)) ∨ κ = (fun k => (p.k₁, k))) (kstar : ℝ) (hk : 0 < kstar)
     (E : Fin 3 → ℝ) (hE : ∀ i, 0 < E i) (heq : p.fieldAt (κ kstar).1 (κ kstar).2 E = 0)
@@ -90,8 +98,10 @@ theorem_wanted saddleNode_bifurcation (p : Params) (κ : ℝ → ℝ × ℝ)
     ∃ U ∈ 𝓝 E, ∃ ε > 0, ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧
       (∀ k, 0 < σ * (k - kstar) → σ * (k - kstar) < ε →
         ∀ x ∈ U, p.fieldAt (κ k).1 (κ k).2 x ≠ 0) ∧
-      ∀ k, 0 < σ * (kstar - k) → σ * (kstar - k) < ε →
-        {x | x ∈ U ∧ p.fieldAt (κ k).1 (κ k).2 x = 0}.ncard = 2
+      (∀ k, 0 < σ * (kstar - k) → σ * (kstar - k) < ε →
+        {x | x ∈ U ∧ p.fieldAt (κ k).1 (κ k).2 x = 0}.ncard = 2) ∧
+      ∀ V ∈ 𝓝 E, ∃ η > 0, ∀ k, 0 < σ * (kstar - k) → σ * (kstar - k) < η →
+        ∀ x ∈ U, p.fieldAt (κ k).1 (κ k).2 x = 0 → x ∈ V
 
 /-- **Hopf bifurcation driven by fear.** In the dual-fear SIP model, vary one fear level, `k₁`
 (`κ k = (k, k₂)`) or `k₂` (`κ k = (k₁, k)`), the other parameters being fixed, and let `e(k)` be a
