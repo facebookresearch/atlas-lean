@@ -31,7 +31,13 @@ import Mathlib.Analysis.Calculus.FDeriv.Measurable
 * **The endpoint atom at `1`.** The curve `min(u, 1 - u)` has right slope exactly `1` on
   `(0, 1/2)`, so the virtual value has an atom at `1` of mass `1/2`. The theorem gives
   `D(1) = 1 - q = 1/2`, while `D(x) = 1` for every `x > 1`: the right limit `D(1⁺)` is not `1 - q`,
-  and the assertion `D(3/2) = 1 - q` is rejected.
+  and the assertion `D(3/2) = 1 - q` is rejected. This curve meets the slope hypothesis used here
+  but not the paper's constraint (C1), which also asks for a monopoly price above `1`: here
+  `r(q) / q = 1`.
+* **The quantile `q = 0`.** The zero curve has maximizer `q = 0`, the slope hypothesis is vacuous
+  and every `v` satisfies `r(0) = v · 0`; the theorem gives `∫₁² D = 1 = γ - 1` for any `v`, and
+  the virtual law, a point mass at `0`, gives `D = 1` on `(0, ∞)` directly. The other maximizer
+  `q = 1/2` fails the slope hypothesis, and the value `3/2` its formula would give is rejected.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -259,6 +265,46 @@ theorem tent_endpoint :
     norm_num
   · rw [habove _ (by norm_num)]; norm_num
 
+/-! ### The quantile `q = 0` -/
+
+/-- The zero curve: every quantile maximizes it, and every right slope is `0`. -/
+noncomputable def zeroCurve (_ : ℝ) : ℝ := 0
+
+lemma rightSlope_zeroCurve (u : ℝ) : rightSlope zeroCurve u = 0 := by
+  change derivWithin (fun _ : ℝ => (0 : ℝ)) (Ioi u) u = 0
+  simp
+
+/-- **`q = 0` with an arbitrary `v`.** `∫₁² Pr[Φ < x] dx = 1 = γ - 1`, whatever `v` is. -/
+theorem integral_zeroCurve (v : ℝ) :
+    ∫ x in (1 : ℝ)..2, (virtualLaw zeroCurve).real (Iio x) = 1 := by
+  have h := (integral_virtualLaw_real_Iio_eq (r := zeroCurve) (q := 0) (v := v) (γ := 2)
+    (concaveOn_const _ (convex_Icc 0 1)) continuousOn_const rfl ⟨le_rfl, zero_le_one⟩
+    (fun _ _ => le_rfl) (by simp [zeroCurve]) (fun u hu => absurd hu.1 (not_lt.2 hu.2.le))
+    (by norm_num) (fun u _ => by rw [rightSlope_zeroCurve]; norm_num)).2
+  rw [h]; ring
+
+/-- Independently: the virtual law of the zero curve is the point mass at `0`, so `D = 1` on
+`(0, ∞)`, as the lower-cutoff result gives at `q = 0`. -/
+example : (virtualLaw zeroCurve).real (Iio (1 / 2)) = 1 ∧
+    (virtualLaw zeroCurve).real (Iio (3 / 2)) = 1 ∧
+    (virtualLaw zeroCurve).real (Iio (1 / 2)) = 1 - 0 := by
+  have hmap : virtualLaw zeroCurve = Measure.dirac 0 := by
+    rw [virtualLaw, show rightSlope zeroCurve = fun _ => 0 from funext rightSlope_zeroCurve,
+      Measure.map_const]
+    simp
+  have key : ∀ x : ℝ, 0 < x → (virtualLaw zeroCurve).real (Iio x) = 1 := fun x hx => by
+    rw [hmap]; simp [measureReal_def, Measure.dirac_apply' _ measurableSet_Iio, hx]
+  exact ⟨key _ (by norm_num), key _ (by norm_num), by rw [key _ (by norm_num)]; ring⟩
+
+/-- **Rejected at the other maximizer.** With `q = 1/2`, `v = 0` the slope hypothesis fails and the
+formula's value `2 - 1 + 1/2 = 3/2` is not the integral. -/
+example : ¬ (∀ u ∈ Ioo 0 (1 / 2 : ℝ), 1 ≤ rightSlope zeroCurve u) ∧
+    (∫ x in (1 : ℝ)..2, (virtualLaw zeroCurve).real (Iio x)) ≠ 2 - 1 + 1 / 2 - 0 * (1 / 2) := by
+  refine ⟨fun h => ?_, ?_⟩
+  · have := h (1 / 4) ⟨by norm_num, by norm_num⟩
+    rw [rightSlope_zeroCurve] at this; norm_num at this
+  · rw [integral_zeroCurve 0]; norm_num
+
 /-! ### Axioms -/
 
 /--
@@ -300,5 +346,13 @@ info: '_private.MathlibExtTest.GameTheory.MechanismDesign.RevenueCurveVirtualCut
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms tent_endpoint
+
+/--
+info: '_private.MathlibExtTest.GameTheory.MechanismDesign.RevenueCurveVirtualCutoff.0.MathlibExtTest.GameTheory.MechanismDesign.RevenueCurveVirtualCutoff.integral_zeroCurve' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms integral_zeroCurve
 
 end MathlibExtTest.GameTheory.MechanismDesign.RevenueCurveVirtualCutoff
