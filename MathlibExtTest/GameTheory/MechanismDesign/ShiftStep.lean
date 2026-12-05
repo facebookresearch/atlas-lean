@@ -32,6 +32,10 @@ the source's Lemma 2 with `a = 1/2`.
 * **Lemma 29.** `a = 1/2`, `R = 3/4`, `s = 1/2` satisfies the premise; with `s = 0` instead of
   `s ≥ 1/2`, `R = 1` satisfies the premise but `R - s = 1 > a`.
 * **The special buyer.** `p/(p + b)` is the refusal probability of the curve `b (1 - q)`.
+* **A supplied `a` that is no monopoly quantile.** For `r(q) = q`, `a = 1/2` and the cut `1/4`, the
+  shape results apply: the shifted curve is concave, equals `q` on `[0, 1/4]` and `(1 - q)/3`
+  after. Yet `r(1) = 1 > r(1/2)`, so the maximum of `r` is at `1`, not at `a`. The refusal
+  comparison does not apply: `r` is not linear from `(1/2, r(1/2))` to `(1, 0)`.
 -/
 
 open Real Set
@@ -261,6 +265,48 @@ example : 2 * (1 - neitherAtTwo (1 / 2) r₁) = 6 / 5 ∧
 
 example : virtualQuantile (shift r₁ (1 / 2) (1 / 4)) 1 ≤ virtualQuantile r₁ 1 :=
   virtualQuantile_shift_le hr ha1 (by norm_num) (by norm_num) hmono one_pos
+
+/-! ### A supplied `a` that is not a monopoly quantile -/
+
+/-- The identity curve. -/
+noncomputable abbrev rId (q : ℝ) : ℝ := q
+
+theorem rId_concave : ConcaveOn ℝ (Icc 0 1) rId :=
+  (concaveOn_affine 0 1).congr fun q _ => by simp
+
+theorem rId_mono : MonotoneOn rId (Icc 0 (1 / 2)) := fun _ _ _ _ h => h
+
+/-- The shape results hold for `r(q) = q`, `a = 1/2` and the cut `1/4`, although `r(1) > r(a)`. -/
+theorem shift_rId :
+    ConcaveOn ℝ (Icc 0 1) (shift rId (1 / 2) (1 / 4)) ∧
+      shift rId (1 / 2) (1 / 4) (1 / 8) = 1 / 8 ∧
+      shift rId (1 / 2) (1 / 4) (5 / 8) = 1 / 8 ∧ rId 1 > rId (1 / 2) := by
+  have hz0 : (0 : ℝ) ≤ 1 / 4 := by norm_num
+  have hza : (1 / 4 : ℝ) ≤ 1 / 2 := by norm_num
+  refine ⟨concaveOn_shift rId_concave ha1 hz0 hza rId_mono, ?_, ?_, by norm_num⟩
+  · rw [shift_eq_of_le rId_concave ha1 hz0 hza rId_mono (by norm_num) (by norm_num)]; norm_num
+  · rw [shift_eq_of_ge rId_concave ha1 hz0 hza rId_mono (by norm_num) (by norm_num)]; norm_num
+
+/-- The tail hypothesis of `shift_feasible` fails for `r(q) = q` and `a = 1/2`: at `q = 1` the
+curve is `1`, the line through `(1/2, 1/2)` and `(1, 0)` is `0`. -/
+theorem rId_not_linear :
+    ¬ ∀ q ∈ Icc (1 / 2 : ℝ) 1, rId q = rId (1 / 2) * (1 - q) / (1 - 1 / 2) := by
+  intro h
+  have := h 1 ⟨by norm_num, le_rfl⟩
+  norm_num at this
+
+-- The identity curve has virtual value exactly `1`. An inclusive upper tail at its atom
+-- cannot be obtained by subtracting the usual right-continuous CDF from `1` at that point.
+example : (virtualLaw rId).real (Ici 1) = 1 ∧ (virtualLaw rId).real (Iio 1) = 0 ∧
+    (virtualLaw rId).real (Iic 1) = 1 := by
+  have hs : rightSlope rId = fun _ => 1 := by
+    funext u
+    exact derivWithin_id u (Ioi u) (uniqueDiffWithinAt_Ioi u)
+  have hd : virtualLaw rId = MeasureTheory.Measure.dirac (1 : ℝ) := by
+    rw [virtualLaw, hs, MeasureTheory.Measure.map_const]
+    simp
+  rw [hd]
+  simp [MeasureTheory.measureReal_def, Set.indicator]
 
 /-! ### Axioms -/
 
