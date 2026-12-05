@@ -164,8 +164,7 @@ example : UnconstrainedGap 1 (fun I : Vertex 2 ↦ (originCoeff I : ℝ)) ∧
       Matrix.vecMulVec u (star u) + Matrix.vecMulVec v (star v) := by
     ext I J
     have h := origin_gram I.val J.val I.property J.property
-    simp only [momentMatrix, Matrix.add_apply, Matrix.vecMulVec_apply, Pi.star_apply,
-      star_trivial, u, v, y]
+    simp only [momentMatrix, Matrix.add_apply, Matrix.vecMulVec_apply, star_trivial, u, v, y]
     rw [h]
     push_cast
     ring
