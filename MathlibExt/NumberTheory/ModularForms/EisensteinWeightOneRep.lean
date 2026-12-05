@@ -15,8 +15,9 @@ public import MathlibExt.NumberTheory.DirichletCharacter.GaloisCharacter
 # The Galois representation of a weight-one form that is not a cusp form
 
 * `MetaMathlibExt.DeligneSerre41.exists_galoisRep_of_not_cuspForm`: a weight-one eigenform that is
-  not a cusp form has the reducible representation `χ₁ ⊕ χ₂`, assuming Hecke's description of its
-  eigenvalues (`EisensteinEigenvaluesWeightOne`).
+  not a cusp form has a reducible Galois representation with Frobenius traces `a_p` and
+  determinants `ε(p)`, assuming Hecke's description of its eigenvalues
+  (`EisensteinEigenvaluesWeightOne`). The proof chooses `ρ = diagRep χ₁ χ₂`.
 -/
 
 @[expose] public section
@@ -61,7 +62,8 @@ noncomputable def diagRep (χ₁ χ₂ : DirichletCharacter ℂ N) : GQ →* GL 
     (MulEquiv.piUnits.symm.toMonoidHom.comp
       (MonoidHom.pi ![χ₁.toUnitHom.comp κ, χ₂.toUnitHom.comp κ]))
 
-/-- The matrix of `diagRep χ₁ χ₂ σ`. -/
+/-- The matrix of `diagRep χ₁ χ₂ σ` is diagonal, with entries `χ₁(κ_N(σ))` and `χ₂(κ_N(σ))`, where
+`κ_N(σ)` describes the action of `σ` on the `N`-th roots of unity. -/
 theorem coe_diagRep (χ₁ χ₂ : DirichletCharacter ℂ N) (σ : GQ) :
     (diagRep χ₁ χ₂ σ : Matrix (Fin 2) (Fin 2) ℂ) =
       Matrix.diagonal ![(χ₁.toUnitHom.comp κ σ : ℂ), (χ₂.toUnitHom.comp κ σ : ℂ)] := by
@@ -76,9 +78,10 @@ trivial on the inertia groups at the primes `p ∤ N`, with `Tr ρ(σ) = a p` an
 every arithmetic Frobenius element `σ` at a maximal ideal of `Z̄` over `p ∤ N`, and reducible: some
 nonzero vector is an eigenvector of every `ρ(σ)`.
 
-The representation is `χ₁ ⊕ χ₂`, the characters of `Gal(ℚ̄/ℚ)` given by the Dirichlet characters
-`χ₁`, `χ₂` through the action on the `N`-th roots of unity
-(`DirichletGalois.dirichletCharacter_comp_kappa`).
+The proof chooses `ρ = diagRep χ₁ χ₂`, the sum of the characters of `Gal(ℚ̄/ℚ)` given by the
+Dirichlet characters `χ₁`, `χ₂` of `EisensteinEigenvaluesWeightOne` through the action on the
+`N`-th roots of unity (`DirichletGalois.dirichletCharacter_comp_kappa`); the conclusion records only
+the properties of `ρ` above, not this identification.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, §8.1, p. 525, and Remarque 4.4, p. 514. -/
