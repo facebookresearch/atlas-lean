@@ -2,7 +2,7 @@
 
 Adding to the description logic ALC number restrictions on role compositions is harmless, but also allowing inverse roles both in number and in value restrictions makes concept satisfiability undecidable.
 
-**Logics.** Concepts of [ALC](../alc-syntax-semantics-and-reasoning-tasks.md) are built from concept names with $\top$, $\bot$, $\neg$, $\sqcap$, $\sqcup$ and the value restrictions $\forall R.C$ and $\exists R.C$. *Number restrictions* ${\ge}n\,R$ and ${\le}n\,R$, for $n\in\mathbb N$, hold at an individual $i$ when $i$ has at least, respectively at most, $n$ distinct $R$-successors; *qualified* number restrictions ${\ge}n\,R.C$ and ${\le}n\,R.C$ count only successors in $C$. Complex roles are built from role names $P$ by the inverse $R^-$, interpreted as $\{(i,j):(j,i)\in R^{\mathcal I}\}$, and the composition $R\circ S$, interpreted as $\{(i,j):\exists k\,(i,k)\in R^{\mathcal I},(k,j)\in S^{\mathcal I}\}$. For a set $M$ of role constructors:
+**Logics.** Concepts of [ALC](../alc-description-logic/concept.md) are built from concept names with $\top$, $\bot$, $\neg$, $\sqcap$, $\sqcup$ and the value restrictions $\forall R.C$ and $\exists R.C$. *Number restrictions* ${\ge}n\,R$ and ${\le}n\,R$, for $n\in\mathbb N$, hold at an individual $i$ when $i$ has at least, respectively at most, $n$ distinct $R$-successors; *qualified* number restrictions ${\ge}n\,R.C$ and ${\le}n\,R.C$ count only successors in $C$. Complex roles are built from role names $P$ by the inverse $R^-$, interpreted as $\{(i,j):(j,i)\in R^{\mathcal I}\}$, and the composition $R\circ S$, interpreted as $\{(i,j):\exists k\,(i,k)\in R^{\mathcal I},(k,j)\in S^{\mathcal I}\}$. For a set $M$ of role constructors:
 
 - $\mathcal{ALCN}(M)$ allows complex roles built with $M$ in number restrictions only, value restrictions using role names;
 - $\mathcal{ALC\bar N}(M)$ allows such complex roles both in value restrictions and in number restrictions;
@@ -16,7 +16,8 @@ On the other side of the boundary, concept satisfiability is decidable for $\mat
 
 ## Depends on
 
-- [ALC syntax, semantics and reasoning tasks](../alc-syntax-semantics-and-reasoning-tasks.md)
+- [Concept](../alc-description-logic/concept.md)
+- [Interpretation](../alc-description-logic/interpretation.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

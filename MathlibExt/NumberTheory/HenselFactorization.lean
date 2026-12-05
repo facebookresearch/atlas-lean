@@ -93,9 +93,17 @@ theorem exists_monic_coprime_factorization_of_isAdicComplete
       g_bar.natDegree h_bar.natDegree hdeg pf ψ (Ideal.Quotient.mkₐ A I)
     have nat2 := UniversalCoprimeFactorizationRing.homEquiv_comp_snd A
       g_bar.natDegree h_bar.natDegree hdeg pf ψ (Ideal.Quotient.mkₐ A I)
-    rw [← hE] at nat1 nat2
+    have hQuotientFactorization :
+        UniversalCoprimeFactorizationRing.homEquiv (A ⧸ I) g_bar.natDegree
+          h_bar.natDegree hdeg pf ((Ideal.Quotient.mkₐ A I).comp ψ) =
+          ⟨(pg, ph), h1, h2⟩ := by
+      rw [hψ, Equiv.apply_symm_apply]
+    -- Turn `nat1` into `g_bar = (E.1.1 : A[X]).map (Ideal.Quotient.mk I)`; `nat2` likewise.
+    rw [← hE, hQuotientFactorization] at nat1 nat2
+    simp only [Subtype.ext_iff, MonicDegreeEq.map_coe, ← AlgHom.toRingHom_eq_coe,
+      Ideal.Quotient.mkₐ_toRingHom] at nat1 nat2
     refine ⟨(E.1.1 : A[X]), (E.1.2 : A[X]), E.1.1.monic, E.1.2.monic, ?_,
-      ?_, ?_⟩
+      nat1.symm, nat2.symm⟩
     · have hprod : (E.1.1 : A[X]) * (E.1.2 : A[X]) =
           (pf : A[X]).map (algebraMap A A) := hgh.1
       have hmap : (pf : A[X]).map (algebraMap A A) = f := by
@@ -103,36 +111,6 @@ theorem exists_monic_coprime_factorization_of_isAdicComplete
         rw [c, Algebra.algebraMap_self, Polynomial.map_id]
       rw [hprod]
       exact hmap.symm
-    · have cg : (pg : (A ⧸ I)[X]) = g_bar := rfl
-      have e1 : ((UniversalCoprimeFactorizationRing.homEquiv (A ⧸ I)
-            g_bar.natDegree h_bar.natDegree hdeg pf
-            ((Ideal.Quotient.mkₐ A I).comp ψ)).1.1 : (A ⧸ I)[X]) = g_bar := by
-        rw [hψ, Equiv.apply_symm_apply]
-        exact cg
-      have nat1c := congrArg
-        (fun x : MonicDegreeEq (A ⧸ I) g_bar.natDegree => (x : (A ⧸ I)[X]))
-        nat1
-      simp only [MonicDegreeEq.map_coe, ← AlgHom.toRingHom_eq_coe,
-        Ideal.Quotient.mkₐ_toRingHom] at nat1c
-      have red1 : (E.1.1 : A[X]).map (Ideal.Quotient.mk I) = g_bar := by
-        rw [e1] at nat1c
-        exact nat1c.symm
-      exact red1
-    · have ch : (ph : (A ⧸ I)[X]) = h_bar := rfl
-      have e2 : ((UniversalCoprimeFactorizationRing.homEquiv (A ⧸ I)
-            g_bar.natDegree h_bar.natDegree hdeg pf
-            ((Ideal.Quotient.mkₐ A I).comp ψ)).1.2 : (A ⧸ I)[X]) = h_bar := by
-        rw [hψ, Equiv.apply_symm_apply]
-        exact ch
-      have nat2c := congrArg
-        (fun x : MonicDegreeEq (A ⧸ I) h_bar.natDegree => (x : (A ⧸ I)[X]))
-        nat2
-      simp only [MonicDegreeEq.map_coe, ← AlgHom.toRingHom_eq_coe,
-        Ideal.Quotient.mkₐ_toRingHom] at nat2c
-      have red2 : (E.1.2 : A[X]).map (Ideal.Quotient.mk I) = h_bar := by
-        rw [e2] at nat2c
-        exact nat2c.symm
-      exact red2
   · -- Trivial quotient: every reduction equality holds vacuously.
     have : Subsingleton (A ⧸ I) := not_nontrivial_iff_subsingleton.mp hnt
     exact ⟨f, 1, hf, monic_one, by simp, Subsingleton.elim _ _,
