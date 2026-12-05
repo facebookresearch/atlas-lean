@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/DiagonalMaxPartitionSpec.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "93c1e268275127e65c8f0c2abe1c8cac1533195ab02262ab59428ba669890f15", "rationale": "Move and prove the maximal partition specification from WantedExt/Combinatorics/Enumerative/Partition/DiagonalSequencesWanted.lean, preserving its name, statement and docstring. Also: Reuse the factored positivity and strict-order lemmas."}
+  ]
+}

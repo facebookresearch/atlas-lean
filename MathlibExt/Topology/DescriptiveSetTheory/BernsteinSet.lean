@@ -52,46 +52,17 @@ private theorem card_closed_uncountable_le :
   let B := TopologicalSpace.countableBasis ℝ
   have hBasis := TopologicalSpace.isBasis_countableBasis ℝ
   have hBcount := TopologicalSpace.countable_countableBasis ℝ
-  have hdecode : ∀ (U : Set ℝ), IsOpen U → U = ⋃₀ {v ∈ B | v ⊆ U} := by
-    intro U hU
-    apply Set.Subset.antisymm
-    · intro x hx
-      obtain ⟨v, hvB, hxv, hvU⟩ := hBasis.exists_subset_of_mem_open hx hU
-      exact mem_sUnion.mpr ⟨v, ⟨hvB, hvU⟩, hxv⟩
-    · rw [sUnion_subset_iff]
-      intro t ht
-      exact ht.2
   let code : ↥{F : Set ℝ | IsClosed F ∧ ¬F.Countable} → Set ↥B :=
     fun F => {b : ↥B | (b.val : Set ℝ) ⊆ (F.val)ᶜ}
   have hcode_inj : Function.Injective code := by
     intro F G hFG
-    have hFcompl : (F.val)ᶜ = ⋃₀ ((fun b : ↥B => (b.val : Set ℝ)) '' code F) := by
-      have hU := hdecode (F.val)ᶜ (by have h := F.property.1; exact IsClosed.isOpen_compl)
-      rw [hU]
-      congr 1
-      ext v
-      constructor
-      · rintro ⟨hvB, hvU⟩
-        exact ⟨⟨v, hvB⟩, hvU, rfl⟩
-      · rintro ⟨⟨w, hwB⟩, hwU, rfl⟩
-        exact ⟨hwB, hwU⟩
-    have hGcompl : (G.val)ᶜ = ⋃₀ ((fun b : ↥B => (b.val : Set ℝ)) '' code G) := by
-      have hU := hdecode (G.val)ᶜ (by have h := G.property.1; exact IsClosed.isOpen_compl)
-      rw [hU]
-      congr 1
-      ext v
-      constructor
-      · rintro ⟨hvB, hvU⟩
-        exact ⟨⟨v, hvB⟩, hvU, rfl⟩
-      · rintro ⟨⟨w, hwB⟩, hwU, rfl⟩
-        exact ⟨hwB, hwU⟩
-    rw [hFG] at hFcompl
-    have hval : F.val = G.val := by
-      have this : (F.val)ᶜ = (G.val)ᶜ := hFcompl.trans hGcompl.symm
-      have e1 : F.val = (F.val)ᶜᶜ := (compl_compl _).symm
-      have e2 : G.val = (G.val)ᶜᶜ := (compl_compl _).symm
-      rw [e1, e2, this]
-    exact Subtype.ext hval
+    have hval : (F.val)ᶜ = (G.val)ᶜ := by
+      refine hBasis.eq_of_forall_subset_iff
+        F.property.1.isOpen_compl G.property.1.isOpen_compl ?_
+      intro U hUB
+      change (⟨U, hUB⟩ : ↥B) ∈ code F ↔ (⟨U, hUB⟩ : ↥B) ∈ code G
+      rw [hFG]
+    exact Subtype.ext (compl_injective hval)
   have hle : #(↥{F : Set ℝ | IsClosed F ∧ ¬F.Countable}) ≤ #(Set ↥B) :=
     mk_le_of_injective hcode_inj
   have hbase : #(↥B) ≤ ℵ₀ :=

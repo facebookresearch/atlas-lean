@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/ContinuousTuranPlanarIncrement.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "88d77454f69ba6c41927b5d3fd303ffc3d57ee5af95ccb5fe3278ef8b92fe8af", "rationale": "Move and prove opx_add_lt from WantedExt/Combinatorics/ContinuousTuranWanted.lean, preserving its public name, statement, and docstring. Also: Preserve the original line break in the declaration signature. Also: Prove planar continuity and express the increment argument using public bounds and containment lemmas."}
+  ]
+}

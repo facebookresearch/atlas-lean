@@ -202,20 +202,8 @@ private theorem add_eq_zero_iff_eq (x y : Fin n → ZMod 2) : x + y = 0 ↔ y = 
     exact h2 _
 
 private theorem add3_eq_zero_iff_eq (x y z : Fin n → ZMod 2) :
-    x + y + z = 0 ↔ z = x + y := by
-  have h : ∀ u v w : ZMod 2, u + v + w = 0 ↔ w = u + v := by decide
-  constructor
-  · intro hxyz
-    funext i
-    have hi := congrFun hxyz i
-    simp only [Pi.add_apply, Pi.zero_apply] at hi
-    exact (h _ _ _).mp hi
-  · intro hzyx
-    subst hzyx
-    have h2 : ∀ u v : ZMod 2, u + v + (u + v) = 0 := by decide
-    funext i
-    simp only [Pi.add_apply, Pi.zero_apply]
-    exact h2 _ _
+    x + y + z = 0 ↔ z = x + y :=
+  add_eq_zero_iff_eq (x + y) z
 
 private theorem collapse2 (G H : (Fin n → ZMod 2) → ℝ) :
     ∑ x, ∑ y, G x * H y * (if x + y = 0 then (Fintype.card (Fin n → ZMod 2) : ℝ) else 0)
@@ -368,51 +356,37 @@ private theorem sum_avg {ι : Type*} (s : Finset ι) (h : ι → ℝ) (c : ℝ) 
   rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, e1, e2]
   ring
 
+/-- If `s : ι → ℝ` equals `1` at the points of a finite type `ι` where a decidable predicate `P`
+holds and `-1` at the others, then the number of points satisfying `P` is
+`(Fintype.card ι + ∑ i, s i) / 2`. -/
+private theorem card_filter_eq_of_pm_one {ι : Type*} [Fintype ι] (P : ι → Prop)
+    [DecidablePred P] (s : ι → ℝ) (hs : ∀ i, s i = if P i then 1 else -1) :
+    ((Finset.univ.filter P).card : ℝ) = ((Fintype.card ι : ℝ) + ∑ i, s i) / 2 := by
+  have hind : ∀ i, (if P i then (1 : ℝ) else 0) = (s i + 1) / 2 := by
+    intro i
+    rw [hs i]
+    split_ifs <;> norm_num
+  rw [Finset.natCast_card_filter P (Finset.univ : Finset ι),
+    Finset.sum_congr rfl (fun i _ => hind i), sum_avg, Finset.card_univ]
+  ring
+
+/-- The sign of `u + v` in `ZMod 2` is `1` if `v = u` and `-1` otherwise. -/
+private theorem sgn_add_eq_ite (u v : ZMod 2) : sgn (u + v) = if v = u then 1 else -1 := by
+  by_cases h : v = u
+  · rw [ite_eq_left h, h, ZModModule.add_self u, sgn_zero]
+  · have hne1 : ∀ u v : ZMod 2, v ≠ u → u + v = 1 := by decide
+    rw [ite_eq_right h, hne1 u v h, sgn_one]
+
 private theorem count_disagree (f : (Fin n → ZMod 2) → ZMod 2) (a : Fin n → ZMod 2) :
     ((Finset.univ.filter (fun x => f x ≠ linFun a x)).card : ℝ)
       = ((Fintype.card (Fin n → ZMod 2) : ℝ) - ∑ x, pm1 f x * chi a x) / 2 := by
-  have hper : ∀ x : Fin n → ZMod 2, pm1 f x * chi a x
-      = (if f x = linFun a x then (1:ℝ) else -1) := by
+  have hs : ∀ x, -(pm1 f x * chi a x) = if f x ≠ linFun a x then 1 else -1 := by
     intro x
-    have hsgn : pm1 f x * chi a x = sgn (f x + linFun a x) := by
-      unfold pm1 chi
-      exact (sgn_add _ _).symm
-    rw [hsgn]
-    by_cases hx : f x = linFun a x
-    · rw [hx]
-      simp only [↓reduceIte]
-      have h2 : ∀ t : ZMod 2, t + t = 0 := by decide
-      rw [h2 (linFun a x)]
-      exact sgn_zero
-    · simp only [hx, ↓reduceIte]
-      have hne1 : ∀ u v : ZMod 2, u ≠ v → u + v = 1 := by decide
-      rw [hne1 _ _ hx]
-      exact sgn_one
-  have hcard : ((Finset.univ.filter (fun x : Fin n → ZMod 2 => f x ≠ linFun a x)).card : ℝ)
-      = ∑ x : Fin n → ZMod 2, (if f x ≠ linFun a x then (1:ℝ) else 0) := by
-    rw [Finset.card_filter]
-    rw [Nat.cast_sum]
-    apply Finset.sum_congr rfl
-    intro x _
-    split_ifs with h <;> simp
-  have hper2 : ∀ x : Fin n → ZMod 2, (if f x ≠ linFun a x then (1:ℝ) else 0)
-      = (1 - (pm1 f x * chi a x))/2 := by
-    intro x
-    by_cases hx : f x = linFun a x
-    · have h1 : (if f x ≠ linFun a x then (1:ℝ) else 0) = 0 := by simp [hx]
-      have h2 : (if f x = linFun a x then (1:ℝ) else -1) = 1 := by simp [hx]
-      rw [hper x, h1, h2]
-      norm_num
-    · have h1 : (if f x ≠ linFun a x then (1:ℝ) else 0) = 1 := ite_eq_left hx
-      have h2 : (if f x = linFun a x then (1:ℝ) else -1) = -1 := ite_eq_right hx
-      rw [hper x, h1, h2]
-      norm_num
-  rw [hcard, Finset.sum_congr rfl (fun x _ => hper2 x)]
-  have hterm : ∀ x ∈ (Finset.univ : Finset (Fin n → ZMod 2)),
-      (1 - pm1 f x * chi a x)/2 = ((-(pm1 f x * chi a x)) + 1)/2 := by intros; ring
-  rw [Finset.sum_congr rfl hterm]
-  rw [sum_avg]
-  rw [Finset.sum_neg_distrib, Finset.card_univ]
+    unfold pm1 chi
+    rw [mul_comm (sgn (f x)), ← sgn_add (linFun a x) (f x), sgn_add_eq_ite, ite_not]
+    split_ifs <;> norm_num
+  rw [card_filter_eq_of_pm_one (fun x => f x ≠ linFun a x) (fun x => -(pm1 f x * chi a x)) hs,
+    Finset.sum_neg_distrib]
   ring
 
 private theorem count_accept (f : (Fin n → ZMod 2) → ZMod 2) :
@@ -420,67 +394,14 @@ private theorem count_accept (f : (Fin n → ZMod 2) → ZMod 2) :
       f (p.1 + p.2) = f p.1 + f p.2)).card : ℝ)
       = ((Fintype.card ((Fin n → ZMod 2) × (Fin n → ZMod 2)) : ℝ)
         + ∑ x, ∑ y, pm1 f x * pm1 f y * pm1 f (x + y)) / 2 := by
-  have hper : ∀ x y : Fin n → ZMod 2, pm1 f x * pm1 f y * pm1 f (x + y)
-      = (if f (x + y) = f x + f y then (1:ℝ) else -1) := by
-    intro x y
-    have hsgn : pm1 f x * pm1 f y * pm1 f (x + y) = sgn (f x + f y + f (x + y)) := by
-      unfold pm1
-      rw [← sgn_add (f x) (f y), ← sgn_add (f x + f y) (f (x + y))]
-    rw [hsgn]
-    by_cases hxy : f (x + y) = f x + f y
-    · rw [hxy]
-      simp only [↓reduceIte]
-      have h2 : ∀ u v : ZMod 2, u + v + (u + v) = 0 := by decide
-      rw [h2]
-      exact sgn_zero
-    · simp only [hxy, ↓reduceIte]
-      have hne : f x + f y + f (x + y) ≠ 0 := by
-        intro hz
-        apply hxy
-        have hiff : ∀ u v w : ZMod 2, u + v + w = 0 → w = u + v := by decide
-        exact hiff _ _ _ hz
-      have h1 : ∀ t : ZMod 2, t ≠ 0 → t = 1 := by decide
-      rw [h1 _ hne]
-      exact sgn_one
-  have hcard : ((Finset.univ.filter (fun p : (Fin n → ZMod 2) × (Fin n → ZMod 2) =>
-      f (p.1 + p.2) = f p.1 + f p.2)).card : ℝ)
-      = ∑ p : (Fin n → ZMod 2) × (Fin n → ZMod 2),
-        (if f (p.1 + p.2) = f p.1 + f p.2 then (1:ℝ) else 0) := by
-    rw [Finset.card_filter]
-    rw [Nat.cast_sum]
-    apply Finset.sum_congr rfl
-    intro p _
-    split_ifs with h <;> simp
-  have hper2 : ∀ x y : Fin n → ZMod 2,
-      (if f (x + y) = f x + f y then (1:ℝ) else 0)
-        = (pm1 f x * pm1 f y * pm1 f (x + y) + 1)/2 := by
-    intro x y
-    rw [hper x y]
-    by_cases hxy : f (x + y) = f x + f y
-    · have h1 : (if f (x + y) = f x + f y then (1:ℝ) else 0) = 1 := by simp [hxy]
-      have h2 : (if f (x + y) = f x + f y then (1:ℝ) else -1) = 1 := by simp [hxy]
-      rw [h1, h2]
-      norm_num
-    · have h1 : (if f (x + y) = f x + f y then (1:ℝ) else 0) = 0 := by simp [hxy]
-      have h2 : (if f (x + y) = f x + f y then (1:ℝ) else -1) = -1 := by simp [hxy]
-      rw [h1, h2]
-      norm_num
-  have hpair : (∑ p : (Fin n → ZMod 2) × (Fin n → ZMod 2),
-      (if f (p.1 + p.2) = f p.1 + f p.2 then (1:ℝ) else 0))
-      = ∑ x, ∑ y, (pm1 f x * pm1 f y * pm1 f (x + y) + 1)/2 := by
-    rw [Fintype.sum_prod_type]
-    apply Finset.sum_congr rfl
-    intro x _
-    apply Finset.sum_congr rfl
-    intro y _
-    exact hper2 x y
-  rw [hcard, hpair]
-  rw [Finset.sum_congr rfl (fun x _ =>
-    sum_avg Finset.univ (fun y => pm1 f x * pm1 f y * pm1 f (x + y)) 1)]
-  simp only [Finset.card_univ, mul_one]
-  rw [sum_avg]
-  rw [Finset.card_univ, Fintype.card_prod, Nat.cast_mul]
-  ring
+  have hs : ∀ p : (Fin n → ZMod 2) × (Fin n → ZMod 2), pm1 f p.1 * pm1 f p.2 * pm1 f (p.1 + p.2)
+      = if f (p.1 + p.2) = f p.1 + f p.2 then 1 else -1 := by
+    intro p
+    unfold pm1
+    rw [← sgn_add (f p.1) (f p.2), ← sgn_add (f p.1 + f p.2) (f (p.1 + p.2)), sgn_add_eq_ite]
+  rw [card_filter_eq_of_pm_one
+    (fun p : (Fin n → ZMod 2) × (Fin n → ZMod 2) => f (p.1 + p.2) = f p.1 + f p.2)
+    (fun p => pm1 f p.1 * pm1 f p.2 * pm1 f (p.1 + p.2)) hs, Fintype.sum_prod_type]
 
 private theorem linFun_add (a x y : Fin n → ZMod 2) :
     linFun a (x + y) = linFun a x + linFun a y := by

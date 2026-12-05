@@ -46,18 +46,21 @@ stations of its predecessors?
 This is the decision version of SALBP-1 (minimize the number of stations for a given cycle
 time). An arc `(i, j)` says that task `i` precedes task `j`; the assignment condition on the
 arcs implies it for the partial order they generate. Acyclicity is stated with Mathlib's
-`Relation.TransGen`: no task precedes itself. Without arcs the problem is BIN PACKING ([SR1];
-`BinPackingWanted`), so it is NP-complete in the strong sense.
+`Relation.TransGen`: no task precedes itself. Without arcs the problem is BIN PACKING ([SR1]),
+which `MetaMathlibExt.Complexity.NPComplete.BinPacking.binPacking_npComplete` proves NP-complete
+under binary encoding by a reduction from PARTITION. NP-hardness in the strong sense, by a
+reduction from 3-PARTITION, is not yet proved here.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP` (`simpleAssemblyLineBalancing_mem_NP`) and a polynomial-time many-one
+reduction `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
+`satDec_polyManyOneRed_simpleAssemblyLineBalancing`. `Cslib.Complexity.NPHard.of_polyManyOneRed`,
+applied to `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
 
 /-- An instance: the task times, the precedence arcs `(i, j)` (task `i` precedes task `j`),

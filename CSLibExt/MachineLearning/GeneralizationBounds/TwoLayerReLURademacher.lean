@@ -145,6 +145,22 @@ lemma rademacherComplexity_l1NeuronValues_le {x : Fin n → Fin d → ℝ}
   rw [l1NeuronValues_eq_image]
   simpa using h
 
+/-- A linear combination `∑ k ∈ s, a k • v k` of vectors whose correlations with the sign
+vector `ε` satisfy `|signCorr ε (v k)| ≤ B k` for every `k ∈ s` has correlation with `ε` at most
+`∑ k ∈ s, |a k| * B k`. -/
+private lemma signCorr_sum_mul_le {ι : Type*} (s : Finset ι) (ε : Fin n → Bool) (a : ι → ℝ)
+    (v : ι → Fin n → ℝ) {B : ι → ℝ} (h : ∀ k ∈ s, |signCorr ε (v k)| ≤ B k) :
+    signCorr ε (fun i => ∑ k ∈ s, a k * v k i) ≤ ∑ k ∈ s, |a k| * B k := by
+  have hexp : signCorr ε (fun i => ∑ k ∈ s, a k * v k i) = ∑ k ∈ s, a k * signCorr ε (v k) := by
+    simp only [signCorr, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun i _ => by ring
+  rw [hexp]
+  refine Finset.sum_le_sum fun k hk => ?_
+  calc a k * signCorr ε (v k) ≤ |a k * signCorr ε (v k)| := le_abs_self _
+    _ = |a k| * |signCorr ε (v k)| := abs_mul _ _
+    _ ≤ |a k| * B k := mul_le_mul_of_nonneg_left (h k hk) (abs_nonneg _)
+
 lemma supCorr_l1LinearValues_le (hd : 0 < d) (x : Fin n → Fin d → ℝ) (ε : Fin n → Bool) :
     supCorr (l1LinearValues x) ε ≤ supCorr (signedColumns x) ε := by
   have hfin : (signedColumns x).Finite := Set.finite_range _
@@ -163,17 +179,8 @@ lemma supCorr_l1LinearValues_le (hd : 0 < d) (x : Fin n → Fin d → ℝ) (ε :
   have hM : 0 ≤ supCorr (signedColumns x) ε := (abs_nonneg _).trans (hcol ⟨0, hd⟩)
   refine csSup_le (Set.Nonempty.image _ ⟨_, ⟨0, by simp, rfl⟩⟩) ?_
   rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
-  have hexp : signCorr ε (fun i => ∑ j, u j * x i j) = ∑ j, u j * c j := by
-    simp only [hc, signCorr, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring
-  rw [hexp]
-  calc ∑ j, u j * c j ≤ ∑ j, |u j| * supCorr (signedColumns x) ε := by
-        refine Finset.sum_le_sum fun j _ => ?_
-        calc u j * c j ≤ |u j * c j| := le_abs_self _
-          _ = |u j| * |c j| := abs_mul _ _
-          _ ≤ |u j| * supCorr (signedColumns x) ε :=
-              mul_le_mul_of_nonneg_left (hcol j) (abs_nonneg _)
+  calc signCorr ε (fun i => ∑ j, u j * x i j) ≤ ∑ j, |u j| * supCorr (signedColumns x) ε :=
+        signCorr_sum_mul_le univ ε u (fun j i => x i j) fun j _ => hcol j
     _ = (∑ j, |u j|) * supCorr (signedColumns x) ε := by rw [Finset.sum_mul]
     _ ≤ 1 * supCorr (signedColumns x) ε := mul_le_mul_of_nonneg_right hu hM
     _ = supCorr (signedColumns x) ε := one_mul _
@@ -290,20 +297,9 @@ lemma supCorr_pathNormBallValues_le {x : Fin n → Fin d → ℝ} (hx : ∀ i j,
   refine csSup_le (Set.Nonempty.image _
     ⟨_, 0, Fin.elim0, Fin.elim0, by simp [pathNorm, hQ], rfl⟩) ?_
   rintro _ ⟨_, ⟨m, a, w, hpath, rfl⟩, rfl⟩
-  have hexp : signCorr ε (fun i => twoLayerReLU a w (x i)) =
-      ∑ k, a k * signCorr ε (fun i => max (∑ j, w k j * x i j) 0) := by
-    simp only [signCorr, twoLayerReLU, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun i _ => by ring
-  rw [hexp]
-  calc ∑ k, a k * signCorr ε (fun i => max (∑ j, w k j * x i j) 0)
-        ≤ ∑ k, |a k| * ((∑ j, |w k j|) * S) := by
-        refine Finset.sum_le_sum fun k _ => ?_
-        calc a k * signCorr ε (fun i => max (∑ j, w k j * x i j) 0)
-              ≤ |a k * signCorr ε (fun i => max (∑ j, w k j * x i j) 0)| := le_abs_self _
-          _ = |a k| * |signCorr ε (fun i => max (∑ j, w k j * x i j) 0)| := abs_mul _ _
-          _ ≤ |a k| * ((∑ j, |w k j|) * S) :=
-              mul_le_mul_of_nonneg_left (abs_signCorr_neuron_le hx ε (w k)) (abs_nonneg _)
+  calc signCorr ε (fun i => twoLayerReLU a w (x i)) ≤ ∑ k, |a k| * ((∑ j, |w k j|) * S) :=
+        signCorr_sum_mul_le univ ε a (fun k i => max (∑ j, w k j * x i j) 0)
+          fun k _ => abs_signCorr_neuron_le hx ε (w k)
     _ = pathNorm a w * S := by
         rw [pathNorm, Finset.sum_mul]
         exact Finset.sum_congr rfl fun k _ => by ring

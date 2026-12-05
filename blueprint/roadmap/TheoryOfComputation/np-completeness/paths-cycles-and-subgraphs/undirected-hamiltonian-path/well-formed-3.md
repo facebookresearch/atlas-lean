@@ -1,3 +1,3 @@
-# Well-formed instances of HAMILTONIAN PATH on strongly chordal split graphs
+# Well-formed instances of HAMILTONIAN PATH on k-regular graphs (fixed k)
 
-An instance of HAMILTONIAN PATH on strongly chordal split graphs is well formed when it is a well-formed HAMILTONIAN PATH instance whose graph is a split graph and strongly chordal.
+Well-formedness of an instance of HAMILTONIAN PATH on `k`-regular graphs, for a fixed degree `k` (any natural number): a well-formed HAMILTONIAN PATH instance whose graph is `k`-regular (every vertex has degree exactly `k`).
