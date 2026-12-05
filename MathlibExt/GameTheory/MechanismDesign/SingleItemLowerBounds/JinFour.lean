@@ -15,29 +15,38 @@ public import MathlibExt.GameTheory.MechanismDesign.SingleSamplePricing
 
 /-! # Jin et al.'s four buyers: sequential pricing beats 2.15 times anonymous reserves
 
-Jin, Lu, Tang and Xiao (Theorem 3) give four independent regular buyers, `TRI(∞)`,
-`TRI(1.8512, 0.2918)`, `TRI(0.9700, 0.6138)` and the point mass at `0.7231`, and report
-`AR ≈ 1.0000` and `OPT ≈ 2.1596`. Here the printed parameters are read as exact rationals; the
-finite triangular laws are `triLaw` with `r = v q / (1 - q)`.
+Jin, Lu, Tang and Xiao (proof of Theorem 3, the four-buyer table) give four independent buyers
+`TRI(∞)`, `TRI(1.8512, 0.2918)`, `TRI(0.9700, 0.6138)` and `TRI(0.7231, 1.0000)`, the point mass
+at `0.7231`, and report "`AR(vᵢ) ≈ 1.0000` for each `i ∈ {0, 1, 2, 3}`, and thus `AR ≈ 1.0000`"
+and "`OPT = 1 + Σ_{i=1}^{3} vᵢ qᵢ ∏_{j=1}^{i-1} (1 - qⱼ) ≈ 2.1596`", by their Lemmas 1 and 9.
+Here the printed parameters are read as exact rationals. For `v > 0` and `0 < q < 1`, `TRI(v, q)` is
+`triLaw` with top value `v` and scale `r = v q / (1 - q)`, as for the two middle buyers; for
+`q = 1` it is the point mass at `v` (`Measure.dirac`), which no finite scale gives, as for the last
+buyer. All four laws are regular.
 
 * Offers in index order at the finite prices `N, v₁, v₂, v₃` earn exactly
   `N / (N + 1) · jinFourSPM` (`jinFour_offerRevenue`), where
-  `jinFourSPM = 1 + Σ vᵢ qᵢ ∏_{j<i} (1 - qⱼ)` is the `N → ∞` limit of this fixed-order family's
-  revenues. No finite offer earns `jinFourSPM` (`jinFour_offerRevenue_lt`); the limit is a lower
-  bound on the sequential posted-price benchmark (`ofReal_jinFourSPM_le_benchmark`).
+  `jinFourSPM = 1 + Σ_{i=1}^{3} vᵢ qᵢ ∏_{j=1}^{i-1} (1 - qⱼ)` is the `N → ∞` limit of this family's
+  revenues. No member of this exhibited family, the offers `N, v₁, v₂, v₃` with `N ≥ 0` in index
+  order, earns `jinFourSPM` (`jinFour_offerRevenue_lt`); this says nothing about other prices,
+  other orders, the sequential posted-price benchmark or any optimum. The limit is a lower bound
+  on the sequential posted-price benchmark (`ofReal_jinFourSPM_le_benchmark`).
   `jinFourSPM` equals the expression in Jin et al., Lemma 1, but optimality of that expression
   is not proved here. `jinFourSPM_mem` brackets it in `(2.15955, 2.15965)`.
-* The reserve at the candidate `v₁` earns a rational in `(0.99995, 1.00005)`
-  (`jinFour_reserveRevenue_v₁`), and every reserve `r ≥ 0` earns at most `1.002`
-  (`jinFour_reserveRevenue_le`, by the kernel-checked certificate `gridCheck` on the grid
-  `m / 240`), so the anonymous reserve benchmark lies in `[0.99999, 1.002]`.
+* The reserve at the candidate `v₁` earns exactly `5568713891 / 5568750000`, in
+  `(0.99995, 1.00005)` (`jinFour_reserveRevenue_v₁`). Every reserve `r ≥ 0` earns at most `1.002`
+  (`jinFour_reserveRevenue_le`): on `[0, 445 / 240]` by the kernel-checked certificate
+  `gridCheck` on the grid `m / 240`, and above `445 / 240`, which exceeds every finite top, only
+  the unbounded `TRI(∞)` buyer can reach the reserve, so the reserve `r` earns `r / (r + 1)`. So
+  the anonymous reserve benchmark lies in `[0.99999, 1.002]`; this file computes no other
+  reserve.
 * `jinFour_benchmark_gap`: `2.155` times the anonymous reserve benchmark, and also times the
   anonymous pricing benchmark, is strictly below the sequential posted-price benchmark.
 
-The optimal auction is not defined here: the sequential posted-price benchmark is a lower bound
-for any optimum over a class of mechanisms containing offers in a fixed order. That the optimum
-equals `jinFourSPM` (Jin et al., Lemma 1) and that the best reserve is one of the `vᵢ` (Jin et
-al., Lemma 9) are not proved here.
+No optimal-auction benchmark is defined or computed here: that the optimum equals `jinFourSPM`
+(Jin et al., Lemma 1) and that the best reserve is one of the `vᵢ` (Jin et al., Lemma 9) are not
+proved here. The proved factor `2.155` exceeds the published strict `2.15`; it is not the
+rounded ratio `2.1596`, which needs both lemmas.
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
 *SIAM Journal on Computing*, doi:10.1137/19M126178X; §5, Theorem 3 of the author version,
@@ -51,10 +60,12 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 /-! ## The laws -/
 
-/-- `TRI(1.8512, 0.2918)`: `r = v q / (1 - q)`. -/
+/-- `TRI(1.8512, 0.2918)`: top value `v = 1157 / 625` and scale `r = v q / (1 - q)` with
+`q = 1459 / 5000` (valid since `v > 0` and `0 < q < 1`). -/
 noncomputable def jinFourθ₁ : TriParam := ⟨1157 / 625, 1688063 / 2213125, by norm_num, by norm_num⟩
 
-/-- `TRI(0.9700, 0.6138)`: `r = v q / (1 - q)`. -/
+/-- `TRI(0.9700, 0.6138)`: top value `v = 97 / 100` and scale `r = v q / (1 - q)` with
+`q = 3069 / 5000` (valid since `v > 0` and `0 < q < 1`). -/
 noncomputable def jinFourθ₂ : TriParam := ⟨97 / 100, 297693 / 193100, by norm_num, by norm_num⟩
 
 /-- The four buyers' value laws. -/
@@ -187,7 +198,7 @@ theorem jinFour_reserveRevenue_v₁_mem :
 
 /-! ## The limit of the fixed-order offers -/
 
-/-- `1 + Σ vᵢ qᵢ ∏_{j<i} (1 - qⱼ)`: the `N → ∞` limit of the revenues of the offers
+/-- `1 + Σ_{i=1}^{3} vᵢ qᵢ ∏_{j=1}^{i-1} (1 - qⱼ)`: the `N → ∞` limit of the revenues of the offers
 `jinFourOffers N`, a lower bound on the sequential posted-price benchmark. It equals the
 expression in Jin et al., Lemma 1, but optimality of that expression is not proved here. -/
 noncomputable def jinFourSPM : ℝ := 539901330301 / 250000000000
@@ -198,7 +209,8 @@ theorem jinFourSPM_mem : jinFourSPM ∈ Ioo (215955 / 100000) (215965 / 100000) 
 /-- Offers in index order at prices `N, v₁, v₂, v₃`. -/
 noncomputable def jinFourOffers (N : ℝ) : Fin 4 → ℝ := ![N, 1157 / 625, 97 / 100, 7231 / 10000]
 
-/-- **Expected revenue of the finite offers** `N, v₁, v₂, v₃`, for every first price `N ≥ 0`. -/
+/-- **Expected revenue of the offer vector** `(N, v₁, v₂, v₃)` in index order, for every first
+price `N ≥ 0`: the revenue of the whole sequence, not of its first offer alone. -/
 theorem jinFour_offerRevenue {N : ℝ} (hN : 0 ≤ N) :
     sequentialPostedPriceRevenue jinFourLaws 1 (jinFourOffers N) = N / (N + 1) * jinFourSPM := by
   rw [sequentialPostedPriceRevenue_one_eq]
@@ -222,8 +234,10 @@ theorem jinFour_offerRevenue {N : ℝ} (hN : 0 ≤ N) :
   field_simp
   ring
 
-/-- **No finite offer attains `jinFourSPM`**: every first price `N ≥ 0` loses the fraction
-`1 / (N + 1)`. -/
+/-- **No member of the exhibited family attains `jinFourSPM`**: the offer vector
+`(N, v₁, v₂, v₃)` in index order earns `N / (N + 1) · jinFourSPM < jinFourSPM` for every `N ≥ 0`.
+This concerns this family only, not other prices, other orders, the sequential posted-price
+benchmark or any optimum. -/
 theorem jinFour_offerRevenue_lt {N : ℝ} (hN : 0 ≤ N) :
     sequentialPostedPriceRevenue jinFourLaws 1 (jinFourOffers N) < jinFourSPM := by
   rw [jinFour_offerRevenue hN]
@@ -232,7 +246,9 @@ theorem jinFour_offerRevenue_lt {N : ℝ} (hN : 0 ≤ N) :
   nlinarith
 
 /-- **The sequential posted-price benchmark is at least `jinFourSPM`**, the limit as `N → ∞`
-of the finite offers' revenue (`jinFour_offerRevenue_lt`: no finite offer reaches it). -/
+of the revenues of the offer vectors `(N, v₁, v₂, v₃)`. Whether the benchmark exceeds
+`jinFourSPM` or is attained is not addressed; no member of this family reaches `jinFourSPM`
+(`jinFour_offerRevenue_lt`). -/
 theorem ofReal_jinFourSPM_le_benchmark :
     ENNReal.ofReal jinFourSPM ≤ sequentialPostedPriceBenchmark jinFourLaws := by
   have hle : ∀ N : ℝ, 0 ≤ N →
@@ -259,21 +275,20 @@ theorem ofReal_jinFourSPM_le_benchmark :
 
 /-! ## The proved bound: sequential posted prices versus anonymous reserves -/
 
-/-- The best anonymous reserve earns between the candidate reserve `v₁` and `1.002`. -/
+/-- The anonymous reserve benchmark lies between the revenue `5568713891 / 5568750000` of the
+candidate reserve `v₁` and `1.002`. -/
 theorem jinFour_reserveBenchmark_mem :
     ENNReal.ofReal (5568713891 / 5568750000) ≤ anonymousReserveBenchmark jinFourLaws ∧
       anonymousReserveBenchmark jinFourLaws ≤ ENNReal.ofReal (501 / 500) := by
   constructor
   · rw [← jinFour_reserveRevenue_v₁]
-    exact ofReal_integral_reserveReceipt_le_benchmark jinFourLaws jinFour_price_le
-      (by norm_num)
+    exact ofReal_integral_reserveReceipt_le_benchmark jinFourLaws (by norm_num)
   · exact anonymousReserveBenchmark_le_ofReal jinFourLaws jinFour_price_le
       fun r hr => jinFour_reserveRevenue_le hr
 
 /-- **Jin et al., Theorem 3, four buyers, as a benchmark gap.** The buyers' laws are regular,
 and `2.155` times the anonymous reserve benchmark, and also times the anonymous pricing
-benchmark, is strictly below the sequential posted-price benchmark, hence below any optimum over
-a class of mechanisms that contains offers in a fixed order. -/
+benchmark, is strictly below the sequential posted-price benchmark. -/
 theorem jinFour_benchmark_gap :
     (∀ i, IsRegular (jinFourLaws i)) ∧
     ENNReal.ofReal (431 / 200) * anonymousReserveBenchmark jinFourLaws <

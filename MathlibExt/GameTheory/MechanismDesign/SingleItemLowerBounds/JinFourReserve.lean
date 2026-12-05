@@ -16,8 +16,9 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-! # The reserves `v₂` and `v₃` in Jin et al.'s four-buyer instance
 
-Jin, Lu, Tang and Xiao report `AR ≈ 1.0000` for their four-buyer instance, the best of the
-three candidate reserves `v₁ = 1.8512`, `v₂ = 0.9700`, `v₃ = 0.7231`. The candidate `v₁` earns
+Jin, Lu, Tang and Xiao report "`AR(vᵢ) ≈ 1.0000` for each `i ∈ {0, 1, 2, 3}`, and thus
+`AR ≈ 1.0000`" for their four-buyer instance (proof of Theorem 3), at the tops `v₀ = ∞`,
+`v₁ = 1.8512`, `v₂ = 0.9700` and `v₃ = 0.7231`. The candidate `v₁` earns
 the rational `5568713891 / 5568750000 ≈ 0.9999935` (`jinFour_reserveRevenue_v₁`). This file
 computes the other two exactly, as closed forms with logarithms of rationals, by the layer-cake
 formula of Jin et al., Lemma 7 (`anonymousReserveRevenue_eq`), and brackets them:
@@ -25,15 +26,20 @@ formula of Jin et al., Lemma 7 (`anonymousReserveRevenue_eq`), and brackets them
 * `jinFour_reserveRevenue_v₂_eq`, `jinFour_reserveRevenue_v₂_mem`: the reserve `v₂` earns
   `v₂ (1 - v₂³ / ((v₂ + 1)(v₂ + r₁)(v₂ + r₂))) + c log z`, in `(0.9999901, 0.9999902)`;
 * `jinFour_reserveRevenue_v₃_eq`, `jinFour_reserveRevenue_v₃_mem`: the reserve `v₃` earns
-  `v₃ - Σ Aᵢ log zᵢ + c log z`, in `(1.0000063, 1.0000064)`.
+  `v₃ - Σ_{i=0}^{2} Aᵢ log zᵢ + c log z`, in `(1.0000063, 1.0000064)`.
 
-So all three candidate reserves round to the published `1.0000`, the best of them is `v₃`, and
-the anonymous reserve benchmark is strictly above `1` (`jinFour_one_lt_reserveBenchmark`). That
-no reserve outside the three candidates earns more (Jin et al., Lemma 9) is not proved here; the
-grid certificate bounds every reserve `r ≥ 0` by `1.002` (`jinFour_reserveRevenue_le`).
+Here `r₀ = 1` (the scale of `TRI(∞)`), `r₁` and `r₂` are the scales of the two triangular buyers,
+`c = r₁ / (r₁ - 1)`, `z = ((v₁ + 1)(v₂ + r₁)) / ((v₁ + r₁)(v₂ + 1))`, `zᵢ = (v₃ + rᵢ) / (v₂ + rᵢ)`,
+and `Aᵢ` are the partial-fraction coefficients of the tail below `v₂` (`jinFourLow`).
 
-The logarithms are bracketed by their Taylor series at `1` with ten terms and an explicit
-remainder (`log_mem_taylor_ten`).
+So the three finite candidate reserves round to the published `1.0000`, the best of them is
+`v₃`, and the anonymous reserve benchmark is at least `1.0000063`, strictly above `1`
+(`jinFour_one_lt_reserveBenchmark`). That no reserve outside the three candidates earns more
+(Jin et al., Lemma 9) is not proved here, so the benchmark is bracketed, not computed; the grid
+certificate bounds every reserve `r ≥ 0` by `1.002` (`jinFour_reserveRevenue_le`).
+
+The logarithms are bracketed by their Taylor polynomials at `1` with ten terms and a bound on
+the absolute error (`log_mem_taylor_ten`).
 
 Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
 *SIAM Journal on Computing*, doi:10.1137/19M126178X; §5, proof of Theorem 3 and Lemma 7 of the
@@ -92,7 +98,8 @@ theorem setLIntegral_Ioi_split (g : ℝ → ℝ≥0∞) {a c : ℝ} (hac : a ≤
   rw [← Ioc_union_Ioi_eq_Ioi hac, lintegral_union measurableSet_Ioi Ioc_disjoint_Ioi_same,
     setLIntegral_congr Ioo_ae_eq_Ioc.symm]
 
-/-- The logarithm of `y ∈ (0, 1]` within the ten-term Taylor remainder `(1 - y)¹¹ / y`. -/
+/-- For `0 < y ≤ 1`, put `P = -Σ_{i=1}^{10} (1 - y)ⁱ / i`. Then `P - (1 - y)¹¹ / y ≤ log y` and
+`log y ≤ P + (1 - y)¹¹ / y`; the term `(1 - y)¹¹ / y` bounds the absolute error `|log y - P|`. -/
 theorem log_mem_taylor_ten {y : ℝ} (h0 : 0 < y) (h1 : y ≤ 1) :
     -(∑ i ∈ Finset.range 10, (1 - y) ^ (i + 1) / (i + 1)) - (1 - y) ^ 11 / y ≤ Real.log y ∧
       Real.log y ≤ -(∑ i ∈ Finset.range 10, (1 - y) ^ (i + 1) / (i + 1)) + (1 - y) ^ 11 / y := by
@@ -104,7 +111,9 @@ theorem log_mem_taylor_ten {y : ℝ} (h0 : 0 < y) (h1 : y ≤ 1) :
 
 /-! ## The four-buyer tails -/
 
-/-- Partial fractions of the tail below `v₂`: `(e₂ t + e₃) / ((t + 1)(t + r₁)(t + r₂))`. -/
+/-- The tail of the second-highest value below `v₂`, `Σ_{i=0}^{2} Aᵢ / (t + rᵢ)` with `r₀ = 1`,
+in partial fractions of `(e₂ t + e₃) / ((t + 1)(t + r₁)(t + r₂))`, where `e₂ = r₁ + r₂ + r₁ r₂` and
+`e₃ = r₁ r₂` (`jinFourLow_eq`). -/
 noncomputable def jinFourLow (t : ℝ) : ℝ :=
   984796785925 / 54917809766 / (t + 1) +
     -1398542477521541417 / 174775736790655150 / (t + 1688063 / 2213125) +
@@ -204,7 +213,8 @@ theorem jinFour_secondTail_mid {t : ℝ} (h2 : 97 / 100 ≤ t) (h1 : t < 1157 / 
   field_simp
   ring
 
-/-- Above `v₁` the second-highest value never exceeds `t`. -/
+/-- For `t ≥ v₁`, the second-highest value almost surely does not exceed `t`: only the unbounded
+`TRI(∞)` buyer can, and a second value above every finite top would need two such buyers. -/
 theorem jinFour_secondTail_high {t : ℝ} (h1 : 1157 / 625 ≤ t) :
     Measure.pi jinFourLaws {b | t < secondHighestBid b} = 0 := by
   refine measure_mono_null (fun b hb => ?_) (ae_iff.mp jinFour_price_le)
@@ -343,8 +353,9 @@ theorem jinFour_reserveRevenue_v₂_eq :
     (by norm_num) hI (intervalIntegral.integral_nonneg (by norm_num) fun t ht =>
       (jinFourMid_pos (lt_of_lt_of_le (by norm_num) ht.1)).le), jinFour_mid_integral]
 
-/-- **The reserve `v₃` earns** `v₃ - Σ Aᵢ log zᵢ + c log z`: it always sells, and the
-second-highest tail has partial fractions `Σ Aᵢ / (t + rᵢ)` below `v₂`. -/
+/-- **The reserve `v₃` earns** `v₃ - Σ_{i=0}^{2} Aᵢ log zᵢ + c log z`, with
+`zᵢ = (v₃ + rᵢ) / (v₂ + rᵢ)` and `c`, `z` as for `v₂`: it always sells, and the second-highest
+tail below `v₂` is `jinFourLow = Σ Aᵢ / (t + rᵢ)`. -/
 theorem jinFour_reserveRevenue_v₃_eq :
     ∫ b, reserveReceipt (7231 / 10000) b ∂Measure.pi jinFourLaws =
       7231 / 10000 -
@@ -448,7 +459,7 @@ at most `1.002`. -/
 theorem jinFour_one_lt_reserveBenchmark :
     ENNReal.ofReal (10000063 / 10000000) ≤ anonymousReserveBenchmark jinFourLaws ∧
       anonymousReserveBenchmark jinFourLaws ≤ ENNReal.ofReal (501 / 500) := by
-  refine ⟨le_trans ?_ (ofReal_integral_reserveReceipt_le_benchmark jinFourLaws jinFour_price_le
+  refine ⟨le_trans ?_ (ofReal_integral_reserveReceipt_le_benchmark jinFourLaws
     (by norm_num : (0 : ℝ) ≤ 7231 / 10000)), (jinFour_reserveBenchmark_mem).2⟩
   exact ENNReal.ofReal_le_ofReal jinFour_reserveRevenue_v₃_mem.1.le
 
