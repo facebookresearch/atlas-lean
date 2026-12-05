@@ -21,7 +21,7 @@ In each case $x_* = \ln b(\theta_*)/c_u(\theta_*) = \theta_*\big/\big(\kappa w^2
 
 $$I(\theta) = \frac{1}{w^2} + \kappa^2\,\Gamma_u(\theta), \qquad \Gamma_u(\theta) = \frac{b(\theta)}{c_u(\theta)} = \frac{b_0}{c_0}\exp\Big(-\frac{\theta^2}{2w^2} + \kappa(\theta - u)\Big).$$
 
-This is the expression $1/w^2 + \kappa^2c_u(\theta)\int_0^\infty xG(x,\theta)\,dx$ that the source calls the Fisher information of $G$; it is not the Fisher information of the normalized density $c_u(\theta)e^{-c_u(\theta)x}$, which is $\kappa^2$. Since $\int_0^\infty G(x,\theta)\,dx = \Gamma_u(\theta)$, $G(\cdot,\theta)$ is a density only where $\Gamma_u(\theta) = 1$, and $-\int_0^\infty \partial_\theta^2\ln G\cdot G\,dx = (1/w^2 + \kappa^2)\Gamma_u(\theta)$. The index $I$ is maximal at $\theta_{\max} = w^2\kappa$, with
+This is the expression $1/w^2 + \kappa^2c_u(\theta)\int_0^\infty xG(x,\theta)\,dx$ that the source calls the Fisher information of $G$; it is not the Fisher information of the normalized density $c_u(\theta)e^{-c_u(\theta)x}$, which is $\kappa^2$ at every $\theta$. Since $\int_0^\infty G(x,\theta)\,dx = \Gamma_u(\theta)$, $G(\cdot,\theta)$ is a density only where $\Gamma_u(\theta) = 1$, and $-\int_0^\infty \partial_\theta^2\ln G\cdot G\,dx = (1/w^2 + \kappa^2)\Gamma_u(\theta)$. The index $I$ is maximal at $\theta_{\max} = w^2\kappa$, with
 
 $$I_{\max} = \frac{1}{w^2} + \kappa^2\,\frac{b_0}{c_0}\,e^{\frac12(w\kappa)^2 - \kappa u}.$$
 
@@ -33,7 +33,7 @@ which is positive definite at every $\Theta$.
 
 ## Remarks
 
-For several traits the source assumes: "We assume that $b(\Theta)=b_0\exp\big(-\sum_{i=1}^n \frac{\theta_i^2}{2w_i^2}\big)$ is the joint distribution of the independent traits $\theta_i$, each with mean $0$ and variance $w_i^2$" (H1) and that $c_{\mathbf U}(\Theta) = c_0\exp(-\sum_i \kappa_i(\theta_i - u_i))$ (H2), and states the index matrix "under assumptions H1, H2, and H3" (Section 3.2, Theorem 3.6); for one trait it takes "positive constants σ (speed of evolution), $b_0$ (initial birth rate), $c_0$ (competition constant), κ, and w" (Section 3.1). Its Section 3.2 gives no signs for $b_0$, $c_0$ and $w_i$, which its H1 and its one-trait model presuppose positive.
+For several traits the source assumes: "We assume that $b(\Theta)=b_0\exp\big(-\sum_{i=1}^n \frac{\theta_i^2}{2w_i^2}\big)$ is the joint distribution of the independent traits $\theta_i$, each with mean $0$ and variance $w_i^2$" (H1), that $c_{\mathbf U}(\Theta) = c_0\exp(-\sum_i \kappa_i(\theta_i - u_i))$ (H2) and "We assume that density of $x_t$ is given as $G(x,\Theta,\mathbf U)=b(\Theta)\exp(-c_{\mathbf U}(\Theta)x)$ at $t=1$" (H3), and states the index matrix "under assumptions H1, H2, and H3" (Section 3.2, Theorem 3.6); for one trait it takes "positive constants σ (speed of evolution), $b_0$ (initial birth rate), $c_0$ (competition constant), κ, and w" (Section 3.1). Its H1–H3 and Theorem 3.6 give no signs for $b_0$, $c_0$ and $w_i$. Just after Theorem 3.6 it recalls, from Cushing (2019), that the extinction equilibrium is unstable "if $\rho(\mathbf I+\Sigma h(0,\mathbf 0))>1$ for all $b_0>0$" (Section 3.2), and its H1 and its one-trait model presuppose $c_0$ and $w_i$ positive.
 
 ## Proof sketch
 
@@ -45,4 +45,5 @@ Derived here, not stated in the source: the Fisher information $\kappa^2$ of the
 
 ## Sources
 
-- Eddy Kwessi, "Information Theory in a Darwinian Evolution Population Dynamics Model", *Symmetry* 16 (2024), 1522, <https://doi.org/10.3390/sym16111522>. Preprint version: arXiv:2403.05044 (2024), Section 3 (one-trait model, Theorem 3.1, Corollary 3.2, Proposition 3.3; multi-trait model, Theorem 3.6), <https://doi.org/10.48550/arXiv.2403.05044>.
+- Eddy Kwessi, "Information Theory in a Darwinian Evolution Population Dynamics Model", *Symmetry* 16 (2024), 1522, <https://doi.org/10.3390/sym16111522>. The refereed version of the preprint cited next. Locators and quotations are those of arXiv:2403.05044v1.
+- Eddy Kwessi, "Information Theory in a Darwinian Evolution Population Dynamics Model", preprint arXiv:2403.05044v1 (2024), Section 3 (one-trait model, Theorem 3.1, Corollary 3.2, Proposition 3.3; multi-trait model, Theorem 3.6), <https://doi.org/10.48550/arXiv.2403.05044>.
