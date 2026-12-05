@@ -52,7 +52,9 @@ example (F : Config ℕ → ℝ) : generator still (fun _ => 3) (fun _ => 1) F 0
 example : intensity (Measure.dirac ()) (fun _ => pair) 0 univ = 2 := by
   have h := lintegral_intensity (Measure.dirac ()) (fun _ => pair) 0 aemeasurable_const
     (show Measurable (fun _ : ℕ => (1 : ℝ≥0∞)) from measurable_const)
-  simpa [pair, atGen] using h
+  calc
+    _ = (1 : ℝ≥0∞) + 1 := by simpa [pair, atGen] using h
+    _ = 2 := by norm_num
 
 -- Random initial mark; only its own law is paired, with no generation-one mass.
 example {Ω E : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Y : Ω → E) (θ : E → ℝ) :
@@ -88,10 +90,15 @@ private noncomputable def deathPath {E : Type*} (x : E) (t u : ℝ) : Config E :
 
 private theorem death_mean {E : Type*} (x : E) (f : ℕ × E → ℝ) {r t : ℝ} (hr : 0 < r) (ht : 0 ≤ t) :
     moment (expMeasure r) (deathPath x t) f = Real.exp (-(r*t)) * f (0,x) := by
-  letI := isProbabilityMeasure_expMeasure hr
+  let _ := isProbabilityMeasure_expMeasure hr
   have e : (fun u => sumAtoms f (deathPath x t u)) = (Ioi t).indicator (fun _ => f (0,x)) := by
     funext u
-    by_cases h : t < u <;> simp [deathPath, h, Set.indicator, mem_Ioi]
+    by_cases h : t < u
+    · rw [Set.indicator_of_mem (Set.mem_Ioi.mpr h)]
+      simp [deathPath, h]
+    · have hu : u ∉ Set.Ioi t := fun hu => h (Set.mem_Ioi.mp hu)
+      rw [Set.indicator_of_notMem hu]
+      simp [deathPath, h]
   rw [moment, e, integral_indicator measurableSet_Ioi, setIntegral_const, smul_eq_mul,
     expMeasure_real_Ioi_of_nonneg hr ht]
 
@@ -111,7 +118,8 @@ example {E : Type*} (x : E) (f : ℕ × E → ℝ) (r : ℝ≥0) (hr : 0 < (r : 
   rw [he]
   have hd : HasDerivAt (fun s : ℝ => Real.exp (-((r : ℝ)*s)) * f (0,x))
       (Real.exp (-((r : ℝ)*t)) * (-((r : ℝ) * f (0,x)))) t := by
-    convert (((hasDerivAt_id t).const_mul (r : ℝ)).neg.exp.mul_const (f (0,x))) using 1 <;> simp <;> ring
+    convert (((hasDerivAt_id t).const_mul (r : ℝ)).neg.exp.mul_const (f (0,x))) using 1 <;> simp
+    ring
   exact hd.hasDerivWithinAt.congr (fun s hs => death_mean x f hr hs) (death_mean x f hr ht)
 
 -- A single split clock, stopped at its first jump (not the unstopped binary process).
@@ -119,14 +127,14 @@ example {E : Type*} (x : E) (f : ℕ × E → ℝ) (r : ℝ≥0) (hr : 0 < (r : 
 example {r t : ℝ} (hr : 0 < r) (ht : 0 ≤ t) :
     moment (expMeasure r) (fun u => if t < u then (0,7) ::ₘ (0 : Config ℕ)
       else (1,7) ::ₘ (1,7) ::ₘ 0) (atGen 1 (fun _ => 1)) = 2 * (1 - Real.exp (-(r*t))) := by
-  letI := isProbabilityMeasure_expMeasure hr
+  let _ := isProbabilityMeasure_expMeasure hr
   have e : (fun u => sumAtoms (atGen 1 (fun _ => (1 : ℝ)))
       (if t < u then (0,7) ::ₘ (0 : Config ℕ) else (1,7) ::ₘ (1,7) ::ₘ 0)) =
       (Iic t).indicator (fun _ => (2 : ℝ)) := by
     funext u
     by_cases h : t < u
     · simp [h, atGen, Set.indicator, not_le.mpr h]
-    · simp [h, atGen, Set.indicator, le_of_not_gt h] <;> norm_num
+    · norm_num [h, atGen, Set.indicator, le_of_not_gt h]
   rw [moment, e, integral_indicator measurableSet_Iic, setIntegral_const, smul_eq_mul,
     ← compl_Ioi, measureReal_compl measurableSet_Ioi, probReal_univ, expMeasure_real_Ioi_of_nonneg hr ht]
   ring
