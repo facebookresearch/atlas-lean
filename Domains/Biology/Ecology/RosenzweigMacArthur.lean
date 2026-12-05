@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.Epidemiology.SEIRGlobalStability
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Order.Filter.AtTopBot.Basic
 import MathlibExt.Analysis.ODE.BarrierDissipation
 import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
@@ -53,17 +53,20 @@ predator-free equilibrium `(K, 0)`.
 
 ## Implementation notes
 
-`preyOnlyLyapunov` is the function `V(S, x) = a / (a + K) · (S - K - K log (S / K)) + x / y`, which
-is nonnegative at positive densities. Along a solution, at a time with a positive prey density,
-its derivative is `-γ a (S - K)² / (K (a + K)) + (x / y) (m K / (a + K) - D₀)`
-(`IsSolution.hasDerivAt_preyOnlyLyapunov`). Under the hypothesis of case (i),
-`m K / (a + K) ≤ D₀` (`rate_le_of_preyOnly`), so along a solution with positive initial
-densities, which keeps them positive (`IsSolution.fst_pos`, `IsSolution.snd_pos`), `V` is
-nonincreasing and its derivative is at most `-γ a (S - K)² / (K (a + K))`. Such a solution is
-bounded: `S ≤ max (S(0), K)` (`IsSolution.fst_le_max`) and `x ≤ y V(S(0), x(0))`; so `S'` is
-bounded, and `S → K` by `MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation`
-applied to `V` and `|S - K|`. Then `V` converges to some `L ≥ 0` and `x → y L`. If `L > 0`, then
-`S'` would tend to `-m L K / (a + K) < 0` and drive `S` below `0`; so `L = 0`.
+`preyOnlyLyapunov` is the function `V(S, x) = a / (a + K) · g(K, S) + x / y`, built on the
+Volterra function `g(K, S) = S - K - K log (S / K)`
+(`MathlibExt.Biology.Epidemiology.SEIRVital.volterra`); `V` is nonnegative at positive densities
+(`SEIRVital.volterra_nonneg`). Along a solution, at a time with a positive prey density, its
+derivative is `-γ a (S - K)² / (K (a + K)) + (x / y) (m K / (a + K) - D₀)`
+(`IsSolution.hasDerivAt_preyOnlyLyapunov`, from `SEIRVital.hasDerivAt_volterra`). Under the
+hypothesis of case (i), `m K / (a + K) ≤ D₀` (`rate_le_of_preyOnly`), so along a solution with
+positive initial densities, which keeps them positive (`IsSolution.fst_pos`,
+`IsSolution.snd_pos`), `V` is nonincreasing and its derivative is at most
+`-γ a (S - K)² / (K (a + K))`. Such a solution is bounded: `S ≤ max (S(0), K)`
+(`IsSolution.fst_le_max`) and `x ≤ y V(S(0), x(0))`; so `S'` is bounded, and `S → K` by
+`MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation` applied to `V` and
+`|S - K|`. Then `V` converges to some `L ≥ 0` and `x → y L`. If `L > 0`, then `S'` would tend to
+`-m L K / (a + K) < 0` and drive `S` below `0`; so `L = 0`.
 
 `preyOnlyLyapunov` is an undocumented part of the proof. Supporting public lemmas:
 `IsSolution.hasDerivAt_fst`, `IsSolution.hasDerivAt_snd`, `IsSolution.continuousOn_fst`,
@@ -100,7 +103,7 @@ structure Params where
   m : ℝ
   /-- Half-saturation constant. -/
   a : ℝ
-  /-- Yield (prey converted per predator). -/
+  /-- Yield: predator biomass produced per unit of prey consumed. -/
   y : ℝ
   /-- Predator death rate. -/
   D₀ : ℝ
@@ -123,8 +126,9 @@ variable (p : Params)
 
 /-- **Rosenzweig–MacArthur vector field.** The vector field
 `(γ S (1 - S/K) - (m/y) x S/(a + S), x (m S/(a + S) - D₀))` at `(S, x)`, for all real `S` and
-`x`, with a quotient by `a + S = 0` read as `0`; the model uses it at densities `S, x ≥ 0`, where
-`a + S > 0`.
+`x`, with a quotient by `a + S = 0` read as `0`.
+
+Cheng's version: the same field at densities `S, x ≥ 0`, where `a + S > 0`.
 
 Source: Cheng (1981), §1. -/
 noncomputable def field (z : ℝ × ℝ) : ℝ × ℝ :=
@@ -132,27 +136,35 @@ noncomputable def field (z : ℝ × ℝ) : ℝ × ℝ :=
     z.2 * (p.m * z.1 / (p.a + z.1) - p.D₀))
 
 /-- **Solution of the model.** `z` solves the model on `[0, ∞)`: `z'(t) = field (z t)` for every
-`t ≥ 0`.
+`t ≥ 0`, the derivative at `t = 0` being two-sided, from any initial point `z(0)`.
 
-Source: derived here, for the system of Cheng (1981), §1. -/
+Cheng's version: the solutions of the same system for `t ≥ 0`, at densities `S, x ≥ 0`.
+
+Source: Cheng (1981), §1. -/
 def IsSolution (z : ℝ → ℝ × ℝ) : Prop := ∀ t : ℝ, 0 ≤ t → HasDerivAt z (p.field (z t)) t
 
-/-- **Break-even prey density.** The break-even prey density `λ = a / (m / D₀ - 1)`, meaningful
-when `m > D₀`, with `a / 0` read as `0` when `m = D₀`.
+/-- **Break-even prey density.** The break-even prey density `λ = a / (m / D₀ - 1)`, for all
+parameters, with `a / 0` read as `0` when `m = D₀`.
+
+Cheng's version: `λ = a / (b - 1)` with `b = m / D₀ > 1`.
 
 Source: Cheng (1981), §1. -/
 noncomputable def lam : ℝ := p.a / (p.m / p.D₀ - 1)
 
-/-- **Coexistence equilibrium.** The point `(λ, x*)` with `x* = (γ y / m) (1 - λ / K) (a + λ)`.
+/-- **Coexistence equilibrium.** The point `(λ, x*)` with `x* = (γ y / m) (1 - λ / K) (a + λ)`, for
+all parameters.
+
+Cheng's version: the coexistence equilibrium `(λ, x*)`, for `m > D₀` and `λ < K`.
 
 Source: Cheng (1981), §1. -/
 noncomputable def coexistenceEq : ℝ × ℝ :=
   (p.lam, p.γ * p.y / p.m * (1 - p.lam / p.K) * (p.a + p.lam))
 
 -- The Lyapunov function of the predator-free equilibrium `(K, 0)`, used at positive prey
--- densities `S`: `V(S, x) = a / (a + K) · (S - K - K log (S / K)) + x / y`.
+-- densities `S`: `V(S, x) = a / (a + K) · g(K, S) + x / y`, with the Volterra function
+-- `g(K, S) = S - K - K log (S / K)` of `SEIRVital.volterra`.
 noncomputable def preyOnlyLyapunov (w : ℝ × ℝ) : ℝ :=
-  p.a / (p.a + p.K) * (w.1 - p.K - p.K * Real.log (w.1 / p.K)) + w.2 / p.y
+  p.a / (p.a + p.K) * MathlibExt.Biology.Epidemiology.SEIRVital.volterra p.K w.1 + w.2 / p.y
 
 /-! ### Solutions: derivatives, positivity and bounds -/
 
@@ -327,17 +339,10 @@ end Solution
 
 section Lyapunov
 
--- `S - K - K log (S / K) ≥ 0` for `S > 0`.
-private theorem sub_sub_mul_log_nonneg {S : ℝ} (hS : 0 < S) :
-    0 ≤ S - p.K - p.K * Real.log (S / p.K) := by
-  have hK := p.K_pos
-  have h := mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (div_pos hS hK)) hK.le
-  rw [mul_sub, mul_div_cancel₀ _ hK.ne', mul_one] at h
-  linarith
-
 -- For `S > 0`, `x / y ≤ V(S, x)`; if also `x ≥ 0`, then `V(S, x) ≥ 0`.
 theorem div_le_preyOnlyLyapunov {w : ℝ × ℝ} (h1 : 0 < w.1) : w.2 / p.y ≤ p.preyOnlyLyapunov w := by
-  have := mul_nonneg (div_pos p.a_pos (add_pos p.a_pos p.K_pos)).le (p.sub_sub_mul_log_nonneg h1)
+  have := mul_nonneg (div_pos p.a_pos (add_pos p.a_pos p.K_pos)).le
+    (MathlibExt.Biology.Epidemiology.SEIRVital.volterra_nonneg p.K_pos h1)
   unfold preyOnlyLyapunov
   linarith
 
@@ -361,12 +366,12 @@ theorem IsSolution.hasDerivAt_preyOnlyLyapunov (hz : p.IsSolution z) {t : ℝ} (
   have haK : p.a + p.K ≠ 0 := (add_pos ha hK).ne'
   have h1 := hz.hasDerivAt_fst ht
   have h2 := hz.hasDerivAt_snd ht
-  have hlog := (h1.div_const p.K).log (div_pos hS hK).ne'
-  have := (((h1.sub_const p.K).sub (hlog.const_mul p.K)).const_mul (p.a / (p.a + p.K))).add
-    (h2.div_const p.y)
+  have hg := (MathlibExt.Biology.Epidemiology.SEIRVital.hasDerivAt_volterra hK.ne'
+    hS.ne').comp t h1
+  have := (hg.const_mul (p.a / (p.a + p.K))).add (h2.div_const p.y)
   convert this using 1
   · funext s
-    simp only [preyOnlyLyapunov, Pi.add_apply, Pi.sub_apply]
+    simp only [preyOnlyLyapunov, Pi.add_apply, Function.comp_apply]
   · field_simp
     ring
 
@@ -515,10 +520,12 @@ theorem tendsto_preyOnly (h : p.m ≤ p.D₀ ∨ (p.D₀ < p.m ∧ p.K ≤ p.lam
     simp only [hW₁, max_eq_left ht]
   have hL0 : 0 ≤ L := ge_of_tendsto hWL (eventually_atTop.2 ⟨0, fun t ht => hW0 t ht⟩)
   -- the predator density tends to `y L`
-  have hlogK : Tendsto (fun t => (z t).1 - p.K - p.K * Real.log ((z t).1 / p.K)) atTop (𝓝 0) := by
-    have := (hSK.sub_const p.K).sub
-      (((hSK.div_const p.K).log (by rw [div_self hK.ne']; exact one_ne_zero)).const_mul p.K)
-    simpa [div_self hK.ne'] using this
+  have hlogK : Tendsto (fun t => MathlibExt.Biology.Epidemiology.SEIRVital.volterra p.K (z t).1)
+      atTop (𝓝 0) := by
+    have := ((MathlibExt.Biology.Epidemiology.SEIRVital.hasDerivAt_volterra hK.ne'
+      hK.ne').continuousAt.tendsto).comp hSK
+    simpa [Function.comp_def, MathlibExt.Biology.Epidemiology.SEIRVital.volterra,
+      div_self hK.ne'] using this
   have hxL : Tendsto (fun t => (z t).2) atTop (𝓝 (p.y * L)) := by
     have := (hWL.sub (hlogK.const_mul (p.a / (p.a + p.K)))).const_mul p.y
     rw [mul_zero, sub_zero] at this

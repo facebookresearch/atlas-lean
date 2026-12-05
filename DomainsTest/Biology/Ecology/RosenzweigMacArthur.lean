@@ -23,7 +23,9 @@ import Mathlib.Tactic.NormNum
   is `(1, 1/2)`, a zero of the field; the constant solution there has positive densities and does
   not converge to `(K, 0) = (2, 0)`, so the hypothesis `K ≤ λ` of case (i) cannot be dropped.
 * Along that constant solution the total biomass `S + x / y = 3/2` stays below the bound
-  `max (3/2, K (γ + D₀)² / (4 γ D₀)) = 2` of `fst_add_snd_div_le`.
+  `max (3/2, K (γ + D₀)² / (4 γ D₀)) = 2` of `fst_add_snd_div_le`, and the prey density `1` is
+  eventually at most `K + ε` for every `ε > 0`, as `eventually_fst_le` gives; with `ε = 1/2`,
+  `1 ≤ 5/2`.
 -/
 
 namespace DomainsTest.Biology.Ecology.RosenzweigMacArthur
@@ -122,6 +124,13 @@ example : (1 : ℝ) + 1 / 2 / p₃.y ≤
   isSolution_p₃.fst_add_snd_div_le (t := 0) le_rfl
 
 example : max ((1 : ℝ) + 1 / 2 / p₃.y) (p₃.K * (p₃.γ + p₃.D₀) ^ 2 / (4 * p₃.γ * p₃.D₀)) = 2 := by
+  norm_num [p₃]
+
+-- The eventual bound on the prey density along the constant solution.
+example : ∀ᶠ _t : ℝ in atTop, (1 : ℝ) ≤ p₃.K + 1 / 2 :=
+  isSolution_p₃.eventually_fst_le (by norm_num) (by norm_num) (by norm_num)
+
+example : p₃.K + 1 / 2 = 5 / 2 := by
   norm_num [p₃]
 
 end DomainsTest.Biology.Ecology.RosenzweigMacArthur
