@@ -27,9 +27,11 @@ by continuity. Write `Φ = ∂₊r(U)` for `U` uniform on `(0, 1]`, so `Φ` has 
 * `add_integral_virtualLaw_real_Ici_eq`: `r(0) + ∫_{(0, ∞)} Pr[Φ ≥ x] dx = r(q*)`.
 * `integrableOn_virtualLaw_real_Ici`: `x ↦ Pr[Φ ≥ x]` is integrable on `(0, ∞)`.
 
-The value `r(0)` is the limiting revenue at high prices, which no virtual value carries; when
-`q* = 0` the positive virtual tail is empty. No density, support or atom assumption is made: an
-atom of `Φ` changes `Pr[Φ ≥ x]` against `Pr[Φ > x]` at one point only.
+The endpoint `r(0)` enters the integral identity with either sign. When `0 ≤ r(0)`, the revenue
+from posting a price tends to `r(0)` as the price grows (`tendsto_mul_valueLaw_real_Ici`).
+This price-limit interpretation need not hold for a negative endpoint. If `q* = 0`, the integral
+of the positive virtual tail is zero. The identity requires no density or atomlessness: an atom
+changes `Pr[Φ ≥ x]` relative to `Pr[Φ > x]` only at its own value.
 
 Source: Main Lemma 4 (Virtual Value) of Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, "Tight
 approximation ratio of anonymous pricing", STOC 2019, arXiv:1811.00763 (Appendix A), in the case
