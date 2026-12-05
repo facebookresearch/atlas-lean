@@ -21,14 +21,17 @@ public import MathlibExt.NumberTheory.FunctionField.MonicConvolution
 
 This file proves the Möbius convolution formula for the $B_\kappa$-free indicator at a monic
 polynomial over a field, assuming $\kappa(P) \ne 0$ for every monic irreducible $P$. Over a finite
-field, it also proves the degree-weighted Möbius sum over monic divisors by marking one factor
-in each subset of the distinct monic irreducible factors.
+field, it also proves an Euler product for the Möbius sum over monic divisors of a monic
+polynomial. The degree-weighted formula marks one factor in each subset of distinct monic
+irreducible divisors.
 
 ## References
 
 * Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
   Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 5 (pp. 11–12) and
-  Lemma 7 (p. 13).
+  Lemmas 6 and 7 (p. 13), https://math.colgate.edu/~integers/aa80/aa80.pdf.
+* The unweighted formula shares the squarefree-divisor reindexing with
+  `monic_sum_moebius_mul_natDegree_div_norm` in this module.
 -/
 
 open Polynomial UniqueFactorizationMonoid
@@ -353,7 +356,115 @@ private theorem sum_powerset_mul_prod {ι : Type*} [DecidableEq ι] (s : Finset 
     simp only [Finset.mem_filter, Finset.mem_powerset]
     exact ⟨fun ⟨ht, hp⟩ => ⟨⟨ht, hp⟩, ht hp⟩, fun ⟨ht, _⟩ => ht⟩
 
+open scoped Classical in
+private theorem coe_normalizedFactors_toFinset {F : Type*} [Field F] {f : F[X]} (hf : f ≠ 0) :
+    ((normalizedFactors f).toFinset : Set F[X]) = {p | p.Monic ∧ Irreducible p ∧ p ∣ f} := by
+  ext p
+  simp only [Finset.mem_coe, Multiset.mem_toFinset, Polynomial.mem_normalizedFactors_iff hf,
+    Set.mem_ofPred_eq]
+  tauto
+
+open scoped Classical in
 open monicDirichletConv_bFreeIndicator_moebius in
+private theorem sum_moebius_mul_weight_div_norm_eq_sum_powerset {F : Type*} [Field F] [Fintype F]
+    {f : F[X]} (hf : f.Monic) (weight : ℕ → ℝ) :
+    ∑ᶠ g ∈ {g : F[X] | g.Monic ∧ g ∣ f},
+        (moebius g : ℝ) * weight g.natDegree / (Fintype.card F : ℝ) ^ g.natDegree =
+      ∑ t ∈ (normalizedFactors f).toFinset.powerset,
+        weight (∑ p ∈ t, p.natDegree) * ∏ p ∈ t, -(1 / (Fintype.card F : ℝ) ^ p.natDegree) := by
+  classical
+  let s := (normalizedFactors f).toFinset
+  have hs (p : F[X]) : p ∈ s ↔ p.Monic ∧ Irreducible p ∧ p ∣ f := by
+    change p ∈ (s : Set F[X]) ↔ _
+    rw [coe_normalizedFactors_toFinset hf.ne_zero]
+    rfl
+  have hprod (t : Finset F[X]) (ht : t ⊆ s) :
+      normalizedFactors (∏ p ∈ t, p) = t.val :=
+    normalizedFactors_finset_prod t fun p hp => ⟨(hs p |>.mp (ht hp)).1, (hs p |>.mp (ht hp)).2.1⟩
+  let q : ℝ := Fintype.card F
+  let w : F[X] → ℝ := fun p => -(1 / q ^ p.natDegree)
+  rw [finsum_mem_eq_finite_toFinset_sum _ (finite_divisors hf.ne_zero)]
+  change (∑ g ∈ divisors hf, (moebius g : ℝ) * weight g.natDegree / q ^ g.natDegree) =
+    ∑ t ∈ s.powerset, weight (∑ p ∈ t, p.natDegree) * ∏ p ∈ t, w p
+  have hfilter :
+      ∑ g ∈ (divisors hf).filter Squarefree,
+          (moebius g : ℝ) * weight g.natDegree / q ^ g.natDegree =
+        ∑ g ∈ divisors hf, (moebius g : ℝ) * weight g.natDegree / q ^ g.natDegree := by
+    refine Finset.sum_filter_of_ne fun g _ hg => ?_
+    by_contra hn
+    exact hg (by simp [moebius_of_not_squarefree hn])
+  rw [← hfilter]
+  symm
+  refine Finset.sum_nbij' (fun t => ∏ p ∈ t, p) (fun g => (normalizedFactors g).toFinset)
+    ?_ ?_ ?_ ?_ ?_
+  · intro t ht
+    have ht' := Finset.mem_powerset.mp ht
+    have hm : (∏ p ∈ t, p).Monic :=
+      monic_prod_of_monic t (fun p => p) fun p hp => (hs p |>.mp (ht' hp)).1
+    refine Finset.mem_filter.mpr ⟨mem_divisors.mpr ⟨hm, ?_⟩, ?_⟩
+    · rw [dvd_iff_normalizedFactors_le_normalizedFactors hm.ne_zero hf.ne_zero, hprod t ht']
+      exact (Multiset.le_iff_subset t.nodup).mpr fun p hp => Multiset.mem_toFinset.mp (ht' hp)
+    · rw [squarefree_iff_nodup_normalizedFactors hm.ne_zero, hprod t ht']
+      exact t.nodup
+  · intro g hg
+    have h := mem_divisors.mp (Finset.mem_filter.mp hg).1
+    refine Finset.mem_powerset.mpr ?_
+    intro p hp
+    exact Multiset.mem_toFinset.mpr (Multiset.mem_of_le
+      ((dvd_iff_normalizedFactors_le_normalizedFactors h.1.ne_zero hf.ne_zero).mp h.2)
+      (Multiset.mem_toFinset.mp hp))
+  · intro t ht
+    rw [hprod t (Finset.mem_powerset.mp ht), Finset.val_toFinset]
+  · intro g hg
+    obtain ⟨hg', hsq⟩ := Finset.mem_filter.mp hg
+    have hm := (mem_divisors.mp hg').1
+    have hd := (squarefree_iff_nodup_normalizedFactors hm.ne_zero).mp hsq
+    change (normalizedFactors g).toFinset.prod id = g
+    rw [← Finset.prod_val, Multiset.toFinset_val, Multiset.dedup_eq_self.mpr hd,
+      prod_normalizedFactors_eq hm.ne_zero, hm.normalize_eq_self]
+  · intro t ht
+    have ht' := Finset.mem_powerset.mp ht
+    have hm : (∏ p ∈ t, p).Monic :=
+      monic_prod_of_monic t (fun p => p) fun p hp => (hs p |>.mp (ht' hp)).1
+    have hsq : Squarefree (∏ p ∈ t, p) :=
+      (squarefree_iff_nodup_normalizedFactors hm.ne_zero).mpr (hprod t ht' ▸ t.nodup)
+    have hcard : (factors (∏ p ∈ t, p)).card = t.card := by
+      change _ = t.val.card
+      rw [← hprod t ht', normalizedFactors, Multiset.card_map]
+    have hdeg := natDegree_prod t (fun p => p) fun p hp => (hs p |>.mp (ht' hp)).1.ne_zero
+    have hw : (∏ p ∈ t, w p) =
+        (∏ _p ∈ t, (-1 : ℝ)) / ∏ p ∈ t, q ^ p.natDegree := by
+      rw [← Finset.prod_div_distrib]
+      exact Finset.prod_congr rfl fun p _ => by simp only [w, neg_div]
+    change _ = (moebius (∏ p ∈ t, p) : ℝ) * weight (∏ p ∈ t, p).natDegree /
+      q ^ (∏ p ∈ t, p).natDegree
+    rw [hw, hsq.moebius_eq, Int.cast_pow, Int.cast_neg, Int.cast_one, hcard, hdeg,
+      Finset.prod_const, Finset.prod_pow_eq_pow_sum]
+    ring
+
+/-- **Möbius sum over the monic divisors of a polynomial over a finite field.** Let $F$ be a finite
+field with $q$ elements and let $\mu$ be the Möbius function of $F[T]$. For every monic
+$f \in F[T]$,
+
+$$\sum_{g \text{ monic},\ g \mid f} \frac{\mu(g)}{q^{\deg g}} =
+\prod_{P \text{ monic irreducible},\ P \mid f} \left(1 - \frac{1}{q^{\deg P}}\right).$$
+
+The right side is $\Phi(f) / q^{\deg f}$, where $\Phi$ is Euler's totient function on $F[T]$.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 6
+(`integers-2026-A80-lem-6`); `Φ` as defined after Theorem 3. -/
+public theorem monic_sum_moebius_div_norm {F : Type*} [Field F] [Fintype F] {f : F[X]}
+    (hf : f.Monic) :
+    ∑ᶠ g ∈ {g : F[X] | g.Monic ∧ g ∣ f},
+        (moebius g : ℝ) / (Fintype.card F : ℝ) ^ g.natDegree =
+      ∏ᶠ P ∈ {P : F[X] | P.Monic ∧ Irreducible P ∧ P ∣ f},
+        (1 - 1 / (Fintype.card F : ℝ) ^ P.natDegree) := by
+  classical
+  rw [← coe_normalizedFactors_toFinset hf.ne_zero, finprod_mem_coe_finset]
+  simpa only [mul_one, one_mul, sub_eq_add_neg, Finset.prod_one_add] using
+    sum_moebius_mul_weight_div_norm_eq_sum_powerset hf (fun _ => 1)
+
 /-- **Degree-weighted Möbius sum over the monic divisors of a polynomial over a finite field.** Let
 $F$ be a finite field with $q$ elements and let $\mu$ be the Möbius function of $F[T]$. For every
 monic $f \in F[T]$,
@@ -378,77 +489,18 @@ public theorem monic_sum_moebius_mul_natDegree_div_norm {F : Type*} [Field F] [F
         ∑ᶠ P ∈ {P : F[X] | P.Monic ∧ Irreducible P ∧ P ∣ f},
           (P.natDegree : ℝ) / (1 - (Fintype.card F : ℝ) ^ P.natDegree) := by
   classical
+  rw [sum_moebius_mul_weight_div_norm_eq_sum_powerset hf (fun n => n),
+    ← coe_normalizedFactors_toFinset hf.ne_zero, finprod_mem_coe_finset, finsum_mem_coe_finset]
   let s := (normalizedFactors f).toFinset
-  have hs (p : F[X]) : p ∈ s ↔ p.Monic ∧ Irreducible p ∧ p ∣ f := by
-    simp only [s, Multiset.mem_toFinset, Polynomial.mem_normalizedFactors_iff hf.ne_zero]
-    tauto
-  have hsSet : (s : Set F[X]) = {p : F[X] | p.Monic ∧ Irreducible p ∧ p ∣ f} :=
-    Set.ext hs
-  have hprod (t : Finset F[X]) (ht : t ⊆ s) :
-      normalizedFactors (∏ p ∈ t, p) = t.val :=
-    normalizedFactors_finset_prod t fun p hp => ⟨(hs p |>.mp (ht hp)).1, (hs p |>.mp (ht hp)).2.1⟩
   let q : ℝ := Fintype.card F
-  let w : F[X] → ℝ := fun p => -(1 / q ^ p.natDegree)
-  rw [← hsSet, finprod_mem_coe_finset, finsum_mem_coe_finset,
-    finsum_mem_eq_finite_toFinset_sum _ (finite_divisors hf.ne_zero)]
-  change (∑ g ∈ divisors hf, (moebius g : ℝ) * g.natDegree / q ^ g.natDegree) =
+  let w (p : F[X]) : ℝ := -(1 / q ^ p.natDegree)
+  simp only [Nat.cast_sum]
+  change (∑ t ∈ s.powerset, (∑ p ∈ t, (p.natDegree : ℝ)) * ∏ p ∈ t, w p) =
     (∏ p ∈ s, (1 + w p)) * ∑ p ∈ s, (p.natDegree : ℝ) / (1 - q ^ p.natDegree)
-  have hfilter :
-      ∑ g ∈ (divisors hf).filter Squarefree, (moebius g : ℝ) * g.natDegree / q ^ g.natDegree =
-        ∑ g ∈ divisors hf, (moebius g : ℝ) * g.natDegree / q ^ g.natDegree := by
-    refine Finset.sum_filter_of_ne fun g _ hg => ?_
-    by_contra hn
-    exact hg (by simp [moebius_of_not_squarefree hn])
-  rw [← hfilter]
+  have hs (p : F[X]) (hp : p ∈ s) : p.Monic ∧ Irreducible p ∧ p ∣ f := by
+    have hp' : p ∈ (s : Set F[X]) := hp
+    rwa [coe_normalizedFactors_toFinset hf.ne_zero] at hp'
   calc
-    _ = ∑ t ∈ s.powerset, (∑ p ∈ t, (p.natDegree : ℝ)) * ∏ p ∈ t, w p := by
-      symm
-      refine Finset.sum_nbij' (fun t => ∏ p ∈ t, p) (fun g => (normalizedFactors g).toFinset)
-        ?_ ?_ ?_ ?_ ?_
-      · intro t ht
-        have ht' := Finset.mem_powerset.mp ht
-        have hm : (∏ p ∈ t, p).Monic :=
-          monic_prod_of_monic t (fun p => p) fun p hp => (hs p |>.mp (ht' hp)).1
-        refine Finset.mem_filter.mpr ⟨mem_divisors.mpr ⟨hm, ?_⟩, ?_⟩
-        · rw [dvd_iff_normalizedFactors_le_normalizedFactors hm.ne_zero hf.ne_zero, hprod t ht']
-          exact (Multiset.le_iff_subset t.nodup).mpr fun p hp => Multiset.mem_toFinset.mp (ht' hp)
-        · rw [squarefree_iff_nodup_normalizedFactors hm.ne_zero, hprod t ht']
-          exact t.nodup
-      · intro g hg
-        have h := mem_divisors.mp (Finset.mem_filter.mp hg).1
-        refine Finset.mem_powerset.mpr ?_
-        intro p hp
-        exact Multiset.mem_toFinset.mpr (Multiset.mem_of_le
-          ((dvd_iff_normalizedFactors_le_normalizedFactors h.1.ne_zero hf.ne_zero).mp h.2)
-          (Multiset.mem_toFinset.mp hp))
-      · intro t ht
-        rw [hprod t (Finset.mem_powerset.mp ht), Finset.val_toFinset]
-      · intro g hg
-        obtain ⟨hg', hsq⟩ := Finset.mem_filter.mp hg
-        have hm := (mem_divisors.mp hg').1
-        have hd := (squarefree_iff_nodup_normalizedFactors hm.ne_zero).mp hsq
-        change (normalizedFactors g).toFinset.prod id = g
-        rw [← Finset.prod_val, Multiset.toFinset_val, Multiset.dedup_eq_self.mpr hd,
-          prod_normalizedFactors_eq hm.ne_zero, hm.normalize_eq_self]
-      · intro t ht
-        have ht' := Finset.mem_powerset.mp ht
-        have hm : (∏ p ∈ t, p).Monic :=
-          monic_prod_of_monic t (fun p => p) fun p hp => (hs p |>.mp (ht' hp)).1
-        have hsq : Squarefree (∏ p ∈ t, p) :=
-          (squarefree_iff_nodup_normalizedFactors hm.ne_zero).mpr (hprod t ht' ▸ t.nodup)
-        have hcard : (factors (∏ p ∈ t, p)).card = t.card := by
-          change _ = t.val.card
-          rw [← hprod t ht', normalizedFactors, Multiset.card_map]
-        have hdeg := natDegree_prod t (fun p => p) fun p hp => (hs p |>.mp (ht' hp)).1.ne_zero
-        have hw : (∏ p ∈ t, w p) =
-            (∏ _p ∈ t, (-1 : ℝ)) / ∏ p ∈ t, q ^ p.natDegree := by
-          rw [← Finset.prod_div_distrib]
-          exact Finset.prod_congr rfl fun p _ => by simp only [w, neg_div]
-        change _ = (moebius (∏ p ∈ t, p) : ℝ) * (∏ p ∈ t, p).natDegree /
-          q ^ (∏ p ∈ t, p).natDegree
-        rw [hw, hsq.moebius_eq, Int.cast_pow, Int.cast_neg, Int.cast_one, hcard, hdeg,
-          Nat.cast_sum, Finset.prod_const, Finset.prod_pow_eq_pow_sum]
-        ring
     _ = ∑ p ∈ s, (p.natDegree : ℝ) * w p * ∏ a ∈ s.erase p, (1 + w a) :=
       sum_powerset_mul_prod s _ _
     _ = _ := by
@@ -458,7 +510,7 @@ public theorem monic_sum_moebius_mul_natDegree_div_norm {F : Type*} [Field F] [F
       have hq : (1 : ℝ) < (Fintype.card F : ℝ) := by
         exact_mod_cast (Fintype.one_lt_card (α := F))
       have hd : p.natDegree ≠ 0 := fun h =>
-        (hs p |>.mp hp).2.1.ne_one (eq_one_of_monic_natDegree_zero (hs p |>.mp hp).1 h)
+        (hs p hp).2.1.ne_one (eq_one_of_monic_natDegree_zero (hs p hp).1 h)
       have hpow : 1 < q ^ p.natDegree := one_lt_pow₀ hq hd
       dsimp only [w]
       field_simp [show q ^ p.natDegree ≠ 0 by linarith, show 1 - q ^ p.natDegree ≠ 0 by linarith]

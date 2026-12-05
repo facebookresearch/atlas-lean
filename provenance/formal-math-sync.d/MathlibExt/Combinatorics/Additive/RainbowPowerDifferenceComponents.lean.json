@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/RainbowPowerDifferenceComponents.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b663bc78679d4e26c3a86fa20f4279ab312ca7d1def5b5ef5bd5f46d0341a713", "rationale": "Prove the two-component criterion from RainbowPowerDifferenceWanted.lean, preserving its declaration and docstring. Use the unit orders and the common-orbit quotient. Also: Prove the three-component criterion with the original statement and docstring, including the prime 2 case. Also: Prove the odd-exponent rainbow number here using the common-orbit classification and the singleton-zero and negation theorems. Also: Use the Mathlib power-iterate and least-element infimum lemmas in the rainbow-number proof. Also: Qualify the negation argument in the module overview by the rainbow-free assumption. Also: State the rainbow-free three-coloring hypotheses in the module overview and retitle it."}
+  ]
+}
