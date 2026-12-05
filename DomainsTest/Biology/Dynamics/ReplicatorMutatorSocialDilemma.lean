@@ -27,7 +27,9 @@ except the monotonicity tests, which compare `q = 1 / 4` with `q = 1 / 3` and wi
   `S₂ = -1`, `S₃ = -2 / 3` at `T₀ = 2`; `S₁ = -17 / 2`, `S₂ = -1 / 2`, `S₃ = -1 / 6` at
   `T₀ = 1 / 2`. The counts from the four regimes match the direct computations, and at
   `S = -11 / 32` there are three equilibria at `T = 41 / 40 ∈ (T₂, T₃)` and one at
-  `T = 9 / 10 ∈ (T₁, T₂)`.
+  `T = 9 / 10 ∈ (T₁, T₂)`. The orderings `T₁_lt_T₂`, `T₂_lt_T₃` and `S₂_le_S₃` apply at these
+  values, and the two-equilibria criteria give two equilibria at `T = 2`, `S = -1 / 2` and not
+  two at `T₀ = 2`, `S = -5 / 6`.
 * Probabilities with `σ = 1`: `p₂ = 1 / 2 + 1 / 2 erf (3 / √2)`, `p₃ = 1 / 2 - 1 / 2 erf (3 / √2)`
   and `p₁ = 0` for the Snow-Drift game `T₀ = 3 / 2`, `S = 1 / 2`; `p₃ = 1 / 2`,
   `p₂ = 1 / 2 - 1 / 2 erf (1 / √2)` and `p₁ = 1 / 2 erf (1 / √2)` for the Stag Hunt `T₀ = 1 / 2`,
@@ -59,45 +61,45 @@ theorem s₂_quarter : s₂ (1 / 4) = -1 / 3 := by norm_num [s₂]
 private theorem sqrt_sq_of_eq {a r : ℝ} (hr : 0 ≤ r) (h : a = r ^ 2) : √a = r := by
   rw [h, Real.sqrt_sq hr]
 
-theorem T₁_quarter_neg_half : T₁ (1 / 4) (-1 / 2) = 1 / 2 := by
+theorem T₁_quarter_neg_half : T₁ (-1 / 2) (1 / 4) = 1 / 2 := by
   rw [T₁, sqrt_sq_of_eq (r := 1 / 8) (by norm_num) (by norm_num)]
   norm_num
 
-theorem T₂_quarter_neg_half : T₂ (1 / 4) (-1 / 2) = 25 / 18 := by
+theorem T₂_quarter_neg_half : T₂ (-1 / 2) (1 / 4) = 25 / 18 := by
   rw [T₂, sqrt_sq_of_eq (r := 1 / 8) (by norm_num) (by norm_num)]
   norm_num
 
-theorem T₃_quarter_neg_half : T₃ (1 / 4) (-1 / 2) = 3 / 2 := by norm_num [T₃]
+theorem T₃_quarter_neg_half : T₃ (-1 / 2) (1 / 4) = 3 / 2 := by norm_num [T₃]
 
-theorem T₁_quarter : T₁ (1 / 4) (-11 / 32) = 25 / 32 := by
+theorem T₁_quarter : T₁ (-11 / 32) (1 / 4) = 25 / 32 := by
   rw [T₁, sqrt_sq_of_eq (r := 1 / 32) (by norm_num) (by norm_num)]
   norm_num
 
-theorem T₂_quarter : T₂ (1 / 4) (-11 / 32) = 289 / 288 := by
+theorem T₂_quarter : T₂ (-11 / 32) (1 / 4) = 289 / 288 := by
   rw [T₂, sqrt_sq_of_eq (r := 1 / 32) (by norm_num) (by norm_num)]
   norm_num
 
-theorem T₃_quarter : T₃ (1 / 4) (-11 / 32) = 33 / 32 := by norm_num [T₃]
+theorem T₃_quarter : T₃ (-11 / 32) (1 / 4) = 33 / 32 := by norm_num [T₃]
 
-theorem S₁_quarter_two : S₁ (1 / 4) 2 = -17 := by
+theorem S₁_quarter_two : S₁ 2 (1 / 4) = -17 := by
   rw [S₁, sqrt_sq_of_eq (r := 1) (by norm_num) (by norm_num)]
   norm_num
 
-theorem S₂_quarter_two : S₂ (1 / 4) 2 = -1 := by
+theorem S₂_quarter_two : S₂ 2 (1 / 4) = -1 := by
   rw [S₂, sqrt_sq_of_eq (r := 1) (by norm_num) (by norm_num)]
   norm_num
 
-theorem S₃_quarter_two : S₃ (1 / 4) 2 = -2 / 3 := by norm_num [S₃]
+theorem S₃_quarter_two : S₃ 2 (1 / 4) = -2 / 3 := by norm_num [S₃]
 
-theorem S₁_quarter_half : S₁ (1 / 4) (1 / 2) = -17 / 2 := by
+theorem S₁_quarter_half : S₁ (1 / 2) (1 / 4) = -17 / 2 := by
   rw [S₁, sqrt_sq_of_eq (r := 1 / 2) (by norm_num) (by norm_num)]
   norm_num
 
-theorem S₂_quarter_half : S₂ (1 / 4) (1 / 2) = -1 / 2 := by
+theorem S₂_quarter_half : S₂ (1 / 2) (1 / 4) = -1 / 2 := by
   rw [S₂, sqrt_sq_of_eq (r := 1 / 2) (by norm_num) (by norm_num)]
   norm_num
 
-theorem S₃_quarter_half : S₃ (1 / 4) (1 / 2) = -1 / 6 := by norm_num [S₃]
+theorem S₃_quarter_half : S₃ (1 / 2) (1 / 4) = -1 / 6 := by norm_num [S₃]
 
 /-! ### Equilibria from the cubic -/
 
@@ -277,7 +279,7 @@ example : numEquilibria (33 / 32) (-11 / 32) (1 / 4) = 2 := by
 
 -- `S = s₂ = -1 / 3`, where `T₁ = T₂ = 8 / 9` and `T₃ = 1`: three equilibria at `T = 1 / 2`
 -- (as computed above), two at `T = T₁`.
-theorem T₁_quarter_s₂ : T₁ (1 / 4) (-1 / 3) = 8 / 9 := by
+theorem T₁_quarter_s₂ : T₁ (-1 / 3) (1 / 4) = 8 / 9 := by
   rw [T₁, sqrt_sq_of_eq (r := 0) le_rfl (by norm_num)]
   norm_num
 
@@ -306,43 +308,66 @@ example : numEquilibria (1 / 2) (-1 / 3) (1 / 4) = 3 := by
     S₁_quarter_half, S₂_quarter_half, S₃_quarter_half]
   norm_num
 
+-- The public threshold orderings and the two-equilibria criteria, at the values above.
+example : T₁ (-11 / 32) (1 / 4) < T₂ (-11 / 32) (1 / 4) :=
+  T₁_lt_T₂ quarter_pos quarter_lt mid_regime.2
+
+example : T₂ (-11 / 32) (1 / 4) < T₃ (-11 / 32) (1 / 4) :=
+  T₂_lt_T₃ quarter_pos quarter_lt mid_regime.1 mid_regime.2.le
+
+example : S₂ 2 (1 / 4) ≤ S₃ 2 (1 / 4) := S₂_le_S₃ quarter_pos quarter_lt (by norm_num)
+
+-- `T = 2` avoids `T₁ = 1 / 2`, `T₂ = 25 / 18` and `T₃ = 3 / 2` at `S = -1 / 2`, and `2 > T₃`.
+example : numEquilibria 2 (-1 / 2) (1 / 4) = 2 := by
+  rw [numEquilibria_eq_two_iff_T₃_lt quarter_pos quarter_lt
+    (by rw [T₁_quarter_neg_half]; norm_num) (by rw [T₂_quarter_neg_half]; norm_num)
+    (by rw [T₃_quarter_neg_half]; norm_num), T₃_quarter_neg_half]
+  norm_num
+
+-- `S = -5 / 6` avoids `S₁ = -17`, `S₂ = -1` and `S₃ = -2 / 3` at `T₀ = 2`, and `S < S₃`.
+example : numEquilibria 2 (-5 / 6) (1 / 4) ≠ 2 := by
+  rw [Ne, numEquilibria_eq_two_iff_S₃_lt quarter_pos quarter_lt
+    (by rw [S₁_quarter_two]; norm_num) (by rw [S₂_quarter_two]; norm_num)
+    (by rw [S₃_quarter_two]; norm_num), S₃_quarter_two]
+  norm_num
+
 /-! ### Gaussian probabilities, `σ = 1` -/
 
 private theorem one_mul_sqrt_two : (1 : ℝ) * √2 = √2 := one_mul _
 
 -- Snow-Drift game `T₀ = 3 / 2`, `S = 1 / 2`: `T₃ = -3 / 2`.
-example : probRandomTemptation (3 / 2) 1 (1 / 2) (1 / 4) 2 = 1 / 2 + 1 / 2 * erf (3 / √2) := by
+example : probRandomTemptation (3 / 2) (1 / 2) 1 (1 / 4) 2 = 1 / 2 + 1 / 2 * erf (3 / √2) := by
   rw [probRandomTemptation_two quarter_pos quarter_lt one_pos, one_mul_sqrt_two,
-    show T₃ (1 / 4) (1 / 2) - 3 / 2 = -3 by norm_num [T₃], neg_div, erf_neg]
+    show T₃ (1 / 2) (1 / 4) - 3 / 2 = -3 by norm_num [T₃], neg_div, erf_neg]
   ring
 
-example : probRandomTemptation (3 / 2) 1 (1 / 2) (1 / 4) 3 = 1 / 2 - 1 / 2 * erf (3 / √2) := by
+example : probRandomTemptation (3 / 2) (1 / 2) 1 (1 / 4) 3 = 1 / 2 - 1 / 2 * erf (3 / √2) := by
   rw [probRandomTemptation_three_of_s₂_le quarter_pos quarter_lt one_pos _
       (by rw [s₂_quarter]; norm_num), one_mul_sqrt_two,
-    show T₃ (1 / 4) (1 / 2) - 3 / 2 = -3 by norm_num [T₃], neg_div, erf_neg]
+    show T₃ (1 / 2) (1 / 4) - 3 / 2 = -3 by norm_num [T₃], neg_div, erf_neg]
   ring
 
-example : probRandomTemptation (3 / 2) 1 (1 / 2) (1 / 4) 1 = 0 :=
+example : probRandomTemptation (3 / 2) (1 / 2) 1 (1 / 4) 1 = 0 :=
   (probRandomTemptation_of_pos quarter_pos quarter_lt one_pos _ (by norm_num)).2.1
 
 -- Stag Hunt `T₀ = 1 / 2 = T₁`, `S = -1 / 2 ≤ s₁`, `T₃ = 3 / 2`.
-theorem p₃_stagHunt : probRandomTemptation (1 / 2) 1 (-1 / 2) (1 / 4) 3 = 1 / 2 := by
+theorem p₃_stagHunt : probRandomTemptation (1 / 2) (-1 / 2) 1 (1 / 4) 3 = 1 / 2 := by
   rw [probRandomTemptation_three_of_le_s₁ quarter_pos quarter_lt one_pos _
     (by rw [s₁_quarter]; norm_num), T₁_quarter_neg_half, sub_self, zero_div, erf_zero]
   norm_num
 
 theorem p₂_stagHunt :
-    probRandomTemptation (1 / 2) 1 (-1 / 2) (1 / 4) 2 = 1 / 2 - 1 / 2 * erf (1 / √2) := by
+    probRandomTemptation (1 / 2) (-1 / 2) 1 (1 / 4) 2 = 1 / 2 - 1 / 2 * erf (1 / √2) := by
   rw [probRandomTemptation_two quarter_pos quarter_lt one_pos, T₃_quarter_neg_half,
     one_mul_sqrt_two]
   norm_num
 
-example : probRandomTemptation (1 / 2) 1 (-1 / 2) (1 / 4) 1 = 1 / 2 * erf (1 / √2) := by
+example : probRandomTemptation (1 / 2) (-1 / 2) 1 (1 / 4) 1 = 1 / 2 * erf (1 / √2) := by
   rw [probRandomTemptation_one quarter_pos, p₂_stagHunt, p₃_stagHunt]
   ring
 
 -- `T₀ = T₁ = 25 / 32`, `S = -11 / 32 ∈ (s₁, s₂)`: `T₃ - T₀ = 1 / 4` and `T₂ - T₀ = 2 / 9`.
-example : probRandomTemptation (25 / 32) 1 (-11 / 32) (1 / 4) 3 =
+example : probRandomTemptation (25 / 32) (-11 / 32) 1 (1 / 4) 3 =
     1 / 2 * (1 + erf (1 / 4 / √2) - erf (2 / 9 / √2)) := by
   rw [probRandomTemptation_three_of_s₁_lt_of_lt_s₂ quarter_pos quarter_lt one_pos _
     mid_regime.1 mid_regime.2, T₁_quarter, T₂_quarter, T₃_quarter, one_mul_sqrt_two]
@@ -351,7 +376,7 @@ example : probRandomTemptation (25 / 32) 1 (-11 / 32) (1 / 4) 3 =
 -- Gaussian sucker's payoff, `T₀ = 3 / 2`, `S₀ = S₃ = -1 / 2`.
 example : probRandomSucker (3 / 2) (-1 / 2) 1 (1 / 4) 2 = 1 / 2 := by
   rw [probRandomSucker_two quarter_pos quarter_lt one_pos,
-    show S₃ (1 / 4) (3 / 2) - -1 / 2 = 0 by norm_num [S₃], zero_div, erf_zero]
+    show S₃ (3 / 2) (1 / 4) - -1 / 2 = 0 by norm_num [S₃], zero_div, erf_zero]
   norm_num
 
 -- `T₀ = 2 ≥ 9 / 8`, `S₀ = S₁ = -17`.
@@ -369,8 +394,8 @@ example : probRandomSucker (1 / 2) (-1 / 2) 1 (1 / 4) 3 =
 
 /-! ### Monotonicity in `q` -/
 
-example : probRandomTemptation (3 / 2) 1 (1 / 2) (1 / 3) 2 <
-    probRandomTemptation (3 / 2) 1 (1 / 2) (1 / 4) 2 :=
+example : probRandomTemptation (3 / 2) (1 / 2) 1 (1 / 3) 2 <
+    probRandomTemptation (3 / 2) (1 / 2) 1 (1 / 4) 2 :=
   strictAntiOn_probRandomTemptation_two one_pos _ (by norm_num) ⟨by norm_num, by norm_num⟩
     ⟨by norm_num, by norm_num⟩ (by norm_num)
 
@@ -386,7 +411,7 @@ example {q : ℝ} (hq : q ∈ Ioo (0 : ℝ) (1 / 2)) :
   rw [probRandomSucker_two hq.1 hq.2 one_pos, probRandomSucker_two quarter_pos quarter_lt one_pos]
   norm_num [S₃]
 
-example : Tendsto (fun q => probRandomTemptation (3 / 2) 1 (1 / 2) q 2) (𝓝[>] 0) (𝓝 1) :=
+example : Tendsto (fun q => probRandomTemptation (3 / 2) (1 / 2) 1 q 2) (𝓝[>] 0) (𝓝 1) :=
   tendsto_probRandomTemptation_two_of_pos one_pos _ (by norm_num)
 
 /-! ### The four games and the stating theorem -/
@@ -406,7 +431,7 @@ example : SocialDilemma.harmony.Ordering 0 (1 / 2) := by
 example : ¬ SocialDilemma.harmony.Ordering 1 (1 / 2) := by
   norm_num [SocialDilemma.Ordering]
 
-example : probRandomTemptation (3 / 2) 1 (1 / 2) (1 / 4) 1 = 0 :=
+example : probRandomTemptation (3 / 2) (1 / 2) 1 (1 / 4) 1 = 0 :=
   (((numEquilibria_gaussian_laws.2.2.2 1 one_pos).2.1 .snowDrift (3 / 2) (1 / 2) (Or.inl rfl)
     (by norm_num [SocialDilemma.Ordering])).1 (1 / 4) quarter_pos quarter_lt).2.1
 
