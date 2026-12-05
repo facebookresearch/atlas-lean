@@ -163,7 +163,7 @@ def essFraction (KM KN : ℝ) : ℝ :=
   (KM - M.p * KN) / (KN - M.q * KM) / ((KM - M.p * KN) / (KN - M.q * KM) + M.sM / M.sN)
 
 -- The state `x*(φ*) = (x_M*/s_M + x_N*/s_N, x_M*, x_N*)` with
--- `x_M* = (KM - p KN)/(1 - p q)` and `x_N* = (KN - q KM)/(1 - p q)`, Eqs. (17)–(18).
+-- `x_M* = (KM - p KN)/(1 - p q)` and `x_N* = (KN - q KM)/(1 - p q)`, Eqs. (18)–(19).
 def essState (KM KN : ℝ) : Fin 3 → ℝ :=
   ![(KM - M.p * KN) / (1 - M.p * M.q) / M.sM + (KN - M.q * KM) / (1 - M.p * M.q) / M.sN,
     (KM - M.p * KN) / (1 - M.p * M.q), (KN - M.q * KM) / (1 - M.p * M.q)]
@@ -174,12 +174,12 @@ def IsStableEquilibrium (φ : ℝ) (x : Fin 3 → ℝ) : Prop :=
   φ ∈ Icc (0 : ℝ) 1 ∧ x ∈ Ici 0 ∧ x ≠ 0 ∧
     IsLocallyAsymptoticallyStableOn (M.ecoMap φ) (Ici 0) x
 
-/-- **Evolutionarily stable migrant fraction** (Trivedi, Singh and Mohapatra 2024,
-Definition 3.2). A fraction `φ ∈ [0, 1]` is evolutionarily stable when some nonzero state `x` of
-the nonnegative orthant is locally asymptotically stable for the ecological map `ecoMap φ`
-(relative to the nonnegative orthant) and, for some `σ₀ > 0`, `(x, φ)` is locally asymptotically
-stable for the eco-evolutionary map `darwinianMap σ²` (relative to the nonnegative orthant times
-`[0, 1]`) for every `σ²` with `0 < σ² < σ₀`.
+/-- **Evolutionarily stable fraction in the partial migration model** (Trivedi, Singh and
+Mohapatra 2024, Definition 3.2). A fraction `φ ∈ [0, 1]` is evolutionarily stable when some
+nonzero state `x` of the nonnegative orthant is locally asymptotically stable for the ecological
+map `ecoMap φ` (relative to the nonnegative orthant) and, for some `σ₀ > 0`, `(x, φ)` is locally
+asymptotically stable for the eco-evolutionary map `darwinianMap σ²` (relative to the
+nonnegative orthant times `[0, 1]`) for every `σ²` with `0 < σ² < σ₀`.
 
 Source: Y. Trivedi, R. Singh and A. Mohapatra, J. Difference Equ. Appl. 30 (2024) 1172–1193,
 arXiv:2203.00321v1, Definition 3.2, where `x` is the stable fixed point `x*(φ)` of
@@ -188,11 +188,11 @@ def IsEvolutionarilyStable (φ : ℝ) : Prop :=
   ∃ x, M.IsStableEquilibrium φ x ∧ ∃ σ₀ > 0, ∀ σsq, 0 < σsq → σsq < σ₀ →
     IsLocallyAsymptoticallyStableOn (M.darwinianMap σsq) (Ici 0 ×ˢ Icc 0 1) (x, φ)
 
-/-- **Ideal free migrant fraction** (Trivedi, Singh and Mohapatra 2024, Definition 4.1). A
-fraction `φ ∈ [0, 1]` is ideal free when some nonzero state `x` of the nonnegative orthant that is
-locally asymptotically stable for `ecoMap φ` (relative to the nonnegative orthant) gives the two
-morphs equal payoffs, `s_M f_M(z_M) = s_N f_N(z_N)`, and no such state at any fraction `φ'` with
-equal payoffs has a larger payoff `s_M f_M(z_M)`.
+/-- **Ideal free fraction in the partial migration model** (Trivedi, Singh and Mohapatra 2024,
+Definition 4.1). A fraction `φ ∈ [0, 1]` is ideal free when some nonzero state `x` of the
+nonnegative orthant that is locally asymptotically stable for `ecoMap φ` (relative to the
+nonnegative orthant) gives the two morphs equal payoffs, `s_M f_M(z_M) = s_N f_N(z_N)`, and no
+such state at any fraction `φ'` with equal payoffs has a larger payoff `s_M f_M(z_M)`.
 
 Source: Y. Trivedi, R. Singh and A. Mohapatra, J. Difference Equ. Appl. 30 (2024) 1172–1193,
 arXiv:2203.00321v1, Definition 4.1, where the state is the stable fixed point `x*(φ)` of
@@ -1349,10 +1349,10 @@ end Assumptions
 
 /-! ### The main theorem -/
 
-/-- **Extinction threshold and evolutionarily stable migrant fraction of the partial migration
-model.** Let `f_M`, `f_N`, `s_M`, `s_N`, `p`, `q`, with a mode `C₀`, an Allee threshold `A` and
-carrying capacities `x̃_N` (`KN`) and `x̂_M` (`KM`), satisfy (H1)–(H3) as in `Assumptions`. Write
-`F_φ` for the ecological map `ecoMap φ`, with stability relative to the nonnegative orthant, and
+/-- **Extinction threshold and evolutionarily stable fraction of partial migration.** Let
+`f_M`, `f_N`, `s_M`, `s_N`, `p`, `q`, with a mode `C₀`, an Allee threshold `A` and carrying
+capacities `x̃_N` (`KN`) and `x̂_M` (`KM`), satisfy (H1)–(H3) as in `Assumptions`. Write `F_φ`
+for the ecological map `ecoMap φ`, with stability relative to the nonnegative orthant, and
 `φ₁ = (1 - s_N f_N(0)) / (s_M f_M(0) - s_N f_N(0))`. Then:
 
 1. `0 < φ₁ < 1`; the extinction state `0` is unstable (not Lyapunov stable) for `F_φ` when
