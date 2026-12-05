@@ -100,8 +100,9 @@ Locators in J (arXiv v2 pagination):
 ## Lean cross-references
 
 Baseline cross-references use ATLAS `main` at `94ece870a2df1888045955a872d11be5df4d69f3`.
-Each unit’s **Companion proofs** section links additional declarations at exact revisions of pull
-requests; see [Companion link status](#companion-link-status). Abbreviations:
+Each unit’s **Companion proofs** section links additional declarations at exact revisions: a
+dated snapshot of `main` for merged pull requests, the checked pull-request commit otherwise; see
+[Companion link status](#companion-link-status). Abbreviations:
 `MD` = `MathlibExt.GameTheory.MechanismDesign`, `S` = `MD.SingleParameter`. A cross-reference says
 how the declaration's hypotheses compare with the unit's statement; a mismatch (compact support,
 continuous density, a strict acceptance rule) is part of the reference.
@@ -111,19 +112,23 @@ Mathlib revision pinned by that commit.
 
 ### Companion link status
 
-Checked on 2026-12-04 against `main` at `44c09f89f015`. Of the 28 linked pull requests, #19089,
-#19092, #19117, and #19198 had merged into `main`, and their items link the file at the merge commit
-(`7d148ee7`, `767a6c1a`, `8e1289d5`, and `ec774c5f`). The other 24 were open, 17 of them stacked on
-other pull-request branches rather than on `main`, so their declarations were not on `main`. Each
-open item links the exact revision checked for this course; an item says when its pull request has
-later commits. Merging this guide does not put the declarations of an open pull request on `main`,
-and the Unit 14 exercise needs an open pull request (#19203).
+Checked on 2026-12-05 against the course snapshot of `main`, commit
+[`dba72242`](https://github.com/facebookresearch/atlas-lean/commit/dba722428ed5e446c35b5882e245a6f97d03cb72)
+(2026-12-05, 03:58 UTC). Of the 28 linked pull requests, 12 had merged into `main`: #19089, #19091, #19092, #19110, #19117, #19176, #19188, #19192, #19196, #19198,
+#19203 and #19225. Their items link the file at the snapshot commit and name the merge commit; a
+client that imports each of their modules and `#check`s every name the items list compiles at the
+snapshot. #19091 merged its mechanism as the module `PersonalizedSequentialPostedPrice`, which
+Unit 2 links. The other 16 were open, 11 of them stacked on other pull-request branches rather than
+on `main`. An open pull request is not evidence that its results have landed. Each open item links the exact revision checked
+for this course; an item says when its pull request has later commits. Merging this guide does not
+put the declarations of an open pull request on `main`. The Unit 14 exercise uses only declarations
+on `main`.
 
 To refresh an item, read the pull request's state and latest commit. If it merged, link the same
-path at the merge commit, compile a client that imports the module and `#check`s every name the
-item lists, and mark the item merged with the date. If it is still open, keep the link, or move it
-to the latest commit after the same compile check, and update the date. If it closed without
-merging, remove the item and every statement that relies on it.
+path at a dated snapshot commit of `main`, compile a client that imports the module and `#check`s
+every name the item lists, and mark the item merged with the date and merge commit. If it is still
+open, keep the link, or move it to the latest commit after the same compile check, and update the
+date. If it closed without merging, remove the item and every statement that relies on it.
 
 ## Unit map
 

@@ -18,11 +18,14 @@ import CSLibExtTest.MachineLearning.OptimisticOptimization.NoisyEvaluationsTests
 * On `X = [0, 1]`, the mean-payoff function `x ↦ x` of the reward `x` is weakly Lipschitz with
   respect to `|x - y|`, and not with respect to the zero dissimilarity: at `x = 1` and `y = 0`, the
   left side is `1` and the right side is `0`.
+* Families of reward laws on two arms with no σ-algebra: the arms of `twoArmLaws`, both of mean
+  `1/2`, give a weakly Lipschitz mean-payoff function for every dissimilarity; arms paying `1` and
+  `0` do not, for the zero dissimilarity.
 -/
 
 namespace CSLibExtTest.MachineLearning.OptimisticOptimization
 
-open unitInterval Cslib.MachineLearning.OptimisticOptimization
+open MeasureTheory unitInterval Cslib.MachineLearning.OptimisticOptimization
 
 /-- A constant mean-payoff function is weakly Lipschitz with respect to every dissimilarity. -/
 example {X : Type*} [MeasurableSpace X] [Nonempty X] (ℓ : Dissimilarity X) :
@@ -51,5 +54,36 @@ example : ¬ IsWeaklyLipschitz identityRewards zeroDissimilarity := by
     le_antisymm (bestMeanPayoff_mem_Icc identityRewards).2
       (by simpa [meanPayoff_identityRewards] using meanPayoff_le_bestMeanPayoff identityRewards 1)
   norm_num [hstar, meanPayoff_identityRewards, zeroDissimilarity] at h1
+
+/-- The two arms of `twoArmLaws`, of mean `1/2`, which are no Markov kernel, give a weakly Lipschitz
+mean-payoff function for every dissimilarity. -/
+example (ℓ : Dissimilarity TwoArms) : IsWeaklyLipschitz twoArmLaws ℓ := by
+  intro x y
+  simp [bestMeanPayoff, meanPayoff_twoArmLaws, ℓ.nonneg]
+
+/-- The zero dissimilarity on two arms. -/
+def zeroDissimilarityTwoArms : Dissimilarity TwoArms := ⟨fun _ _ ↦ 0, fun _ _ ↦ le_rfl, fun _ ↦ rfl⟩
+
+/-- Two arms paying `1` and `0`. -/
+noncomputable def oneZeroLaws : TwoArms → Measure I
+  | .first => Measure.dirac 1
+  | .second => Measure.dirac 0
+
+/-- Arms paying `1` and `0` do not give a weakly Lipschitz mean-payoff function for the zero
+dissimilarity: at `x` the first arm and `y` the second, the left side is `1` and the right side
+is `0`. -/
+example : ¬ IsWeaklyLipschitz oneZeroLaws zeroDissimilarityTwoArms := by
+  intro h
+  have h₁ : meanPayoff oneZeroLaws .first = 1 := by simp [meanPayoff, oneZeroLaws]
+  have h₀ : meanPayoff oneZeroLaws .second = 0 := by simp [meanPayoff, oneZeroLaws]
+  have hle : ∀ a, meanPayoff oneZeroLaws a ≤ 1 := by
+    intro a
+    cases a
+    · rw [h₁]
+    · rw [h₀]; norm_num
+  have hstar : bestMeanPayoff oneZeroLaws = 1 :=
+    le_antisymm (ciSup_le hle) (h₁ ▸ le_ciSup ⟨1, by rintro _ ⟨a, rfl⟩; exact hle a⟩ TwoArms.first)
+  have h1 := h .first .second
+  norm_num [hstar, h₁, h₀, zeroDissimilarityTwoArms] at h1
 
 end CSLibExtTest.MachineLearning.OptimisticOptimization
