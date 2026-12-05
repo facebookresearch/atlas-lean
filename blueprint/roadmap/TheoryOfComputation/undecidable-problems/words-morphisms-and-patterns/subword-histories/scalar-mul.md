@@ -1,9 +1,9 @@
-# Scalar Mul
+# Scalar multiple of a subword history
 
-Scalar multiple `c(SH)` of a history by an integer, again a history:
-for `c > 0` the sum of `c` copies of `SH` and the zero history `λ + (-λ)`,
-for `c = 0` that zero history, and for `c < 0` the negation of the sum for
-`|c|`.
+The scalar multiple `c(SH)` of
+a history by an integer, again a history: for `c > 0` the sum of `c` copies of
+`SH` and the zero history `λ + (-λ)`, for `c = 0` that zero history, and for
+`c < 0` the negation of the sum for `|c|`.
 
 ## Sources
 

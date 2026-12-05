@@ -1,8 +1,9 @@
 # Values of scalar multiples and powers of subword histories
 
-Scalar multiples and powers of subword histories evaluate as
-expected: for a history `SH` with value `α` in `w`, an integer `c` and
-`e ≥ 0`, `c(SH)` has value `c * α` and `∏^e SH` has value `α ^ e`.
+Scalar
+multiples and powers of subword histories evaluate as expected: for a history
+`SH` with value `α` in `w`, an integer `c` and `e ≥ 0`, `c(SH)` has value
+`c * α` and `∏^e SH` has value `α ^ e`.
 
 ## Sources
 

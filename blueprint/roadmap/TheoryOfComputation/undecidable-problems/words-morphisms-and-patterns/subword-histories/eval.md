@@ -1,9 +1,9 @@
-# Eval
+# Value of a subword history in a word
 
-Value `|w|_SH` of a subword history in a word: a monomial `u` evaluates
-to the scattered count `|w|_u`, and `-(SH₁)`, `(SH₁) + (SH₂)`,
-`(SH₁) × (SH₂)` evaluate to `-α₁`, `α₁ + α₂`, `α₁ * α₂`. The value is an
-integer.
+The value `|w|_SH` of a subword
+history in a word: a monomial `u` evaluates to the scattered count `|w|_u`,
+and `-(SH₁)`, `(SH₁) + (SH₂)`, `(SH₁) × (SH₂)` evaluate to `-α₁`, `α₁ + α₂`,
+`α₁ * α₂`. The value is an integer.
 
 ## Sources
 

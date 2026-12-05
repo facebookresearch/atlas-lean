@@ -1,9 +1,10 @@
-# Scattered Count
+# Scattered subword count
 
-Number of occurrences of `u` as a scattered subword of `w`: the number
-of index sequences `1 ≤ i₁ < ⋯ < iₖ ≤ n` with `w_{iⱼ} = uⱼ` for all `j`,
-where `w = w₁ ⋯ wₙ` and `u = u₁ ⋯ uₖ`. By convention the empty word has
-count `1` in every word. For example `|aab|_{ab} = 2`.
+Number of occurrences of `u` as a scattered
+subword of `w`: the number of index sequences `1 ≤ i₁ < ⋯ < iₖ ≤ n` with
+`w_{iⱼ} = uⱼ` for all `j`, where `w = w₁ ⋯ wₙ` and `u = u₁ ⋯ uₖ`. By
+convention the empty word has count `1` in every word. For example
+`|aab|_{ab} = 2`.
 
 ## Sources
 

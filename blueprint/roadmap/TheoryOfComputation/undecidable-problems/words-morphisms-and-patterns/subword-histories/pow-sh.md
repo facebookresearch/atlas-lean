@@ -1,7 +1,8 @@
-# Pow SH
+# Power of a subword history
 
-Power `∏^e SH`: the `e`-fold product of a history with itself, with
-`∏^0 SH = λ`, again a history: `∏^(e+1) SH = SH × ∏^e SH`.
+The power `∏^e SH`: the `e`-fold product
+of a history with itself, with `∏^0 SH = λ`, again a history:
+`∏^(e+1) SH = SH × ∏^e SH`.
 
 ## Sources
 

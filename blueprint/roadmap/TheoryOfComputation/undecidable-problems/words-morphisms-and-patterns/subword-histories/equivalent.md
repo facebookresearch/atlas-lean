@@ -1,8 +1,8 @@
-# Equivalent
+# Equivalent subword histories
 
-Two subword histories are equivalent if they take the same value in
-every word of `T*`. For instance, for distinct letters `a ≠ b`, `a × b`
-and `ab + ba` are equivalent.
+Two subword histories are equivalent if
+they take the same value in every word of `T*`. For instance, for distinct
+letters `a ≠ b`, `a × b` and `ab + ba` are equivalent.
 
 ## Sources
 
