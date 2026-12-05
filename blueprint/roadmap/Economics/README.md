@@ -18,4 +18,5 @@ Mathematical economics studies accounting identities, markets, decisions and the
 - [Corporate finance](corporate-finance/README.md)
 - [Inventory, transport and spatial models](inventory-transport-and-spatial-models/README.md)
 - [Actuarial mathematics](actuarial-mathematics/README.md)
+- [Econometric theory](econometric-theory/README.md)
 - [Not yet classified](not-yet-classified/README.md)
