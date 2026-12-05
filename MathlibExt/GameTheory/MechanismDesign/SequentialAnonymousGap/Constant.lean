@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
+public import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingBudgetInverse
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 @[expose] public section
@@ -18,11 +18,25 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 Jin, Lu, Tang and Xiao, *Tight revenue gaps among simple mechanisms*, Theorem 1 and Fact 1:
 
-* `Rgap x = -x log(1 - x⁻²)`,
-* `Q x = -log(1 - x⁻²) - ½ ∑_{k ≥ 1} k⁻² x⁻²ᵏ` (the published series),
-* `cStar = 2 + ∫_{(1, ∞)} (1 - exp(-Q x)) dx`, the constant `C*`.
+* `Rgap x = -x log(1 - x⁻²)`, the paper's `R`;
+* `Q x = -log(1 - x⁻²) - ½ ∑_{k ≥ 1} k⁻² x⁻²ᵏ` and `cStar = 2 + ∫_{(1, ∞)} (1 - exp(-Q x)) dx`,
+  the paper's `Q` and `C*`, re-exported from `AnonymousPricingConstant`.
 
-We prove `R' = x Q' < 0` on `(1, ∞)`, the limits of Fact 1, and elementary bounds.
+The analysis of `R` and `Q` is already on `main` in `AnonymousPricingConstant` and
+`AnonymousPricingBudgetInverse`, under the name `R` (written `p log(p²/(p² - 1))`) with derivative
+`RDeriv`. This file keeps the paper's form `Rgap` and the explicit expression `dRgap`, proves that
+they are the same functions as `R` and `RDeriv` at every real number (`Rgap_eq_R`,
+`dRgap_eq_RDeriv`), and derives every fact below from the library statements: Fact 1
+(`R' = x Q' < 0` on `(1, ∞)`, the limits at `1⁺` and at `∞`), positivity, strict monotonicity and
+the attainment of every positive level.
+
+Facts about `Q` and `integrand` alone are not restated here: use `AnonymousPricingConstant.Q_pos`,
+`half_neg_log_le_Q`, `continuousOn_Q`, `strictAntiOn_Q`, `tendsto_Q_atTop`, `tendsto_Q_one`,
+`continuousOn_integrand`, `integrableOn_integrand` and `neg_log_le_inv` directly.
+
+The formulas are total functions on `ℝ`. Only the interval `(1, ∞)` carries the paper's meaning:
+at `x = 1` the convention `log 0 = 0` gives `Rgap 1 = 0` although `Rgap x → ∞` as `x → 1⁺`, and
+`Rgap` is not differentiable there.
 -/
 
 open MeasureTheory Set Filter Real Topology
@@ -32,27 +46,74 @@ namespace MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
 export MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
   (Q cStar integrand)
 
-open MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
-  (Q_lt_neg_log half_neg_log_le_Q hasDerivAt_Q QDeriv)
+/-- The function `R(x) = -x log(1 - x⁻²)` of Jin, Lu, Tang and Xiao. For `x > 1` it is positive,
+strictly decreasing, tends to `∞` at `1⁺` and to `0` at `∞` (`Rgap_pos`, `strictAntiOn_Rgap`,
+`tendsto_Rgap_nhdsGT_one`, `tendsto_Rgap_atTop`). It is the library's `R` at every real number
+(`Rgap_eq_R`).
 
-/-- `R(x) = -x log(1 - x⁻²)`. -/
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Section 3.2 (the relaxed constraint (C3.2)) and Fact 1. -/
 noncomputable def Rgap (x : ℝ) : ℝ := -x * log (1 - (x ^ 2)⁻¹)
 
-/-- The derivative of `R`. -/
+/-- The expression `-log(1 - x⁻²) - 2/(x² - 1)`. For `x > 1` it is the derivative of `Rgap`
+(`hasDerivAt_Rgap`) and is negative (`dRgap_neg`); `dRgap x / x` is then the derivative of `Q`
+(`hasDerivAt_Qgap`). It is a total function and is not a derivative everywhere: at `x = 1`, where
+`Rgap` is not continuous, the formula gives `0`. It is the library's `RDeriv` at every real number
+(`dRgap_eq_RDeriv`).
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Fact 1, part 1 (Appendix A.1). -/
 noncomputable def dRgap (x : ℝ) : ℝ := -log (1 - (x ^ 2)⁻¹) - 2 / (x ^ 2 - 1)
 
+section Bridge
+
+/-- **`Rgap` is the library's `R`.** `-x log(1 - x⁻²) = x log(x²/(x² - 1))` at every real `x`,
+including `x = 0` and `x² = 1`, where both sides are `0` under `log 0 = 0` and `1/0 = 0`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Fact 1, writes `R(p) = -p ln(1 - p⁻²)`; Y. Jin, P. Lu, Q. Qi,
+Z. G. Tang and T. Xiao, "Tight approximation ratio of anonymous pricing", arXiv:1811.00763,
+Program (P1), writes the same function as `p ln(p²/(p² - 1))`. -/
+theorem Rgap_eq_R : Rgap = AnonymousPricingConstant.R := by
+  funext x
+  by_cases hx : x = 0
+  · simp [Rgap, AnonymousPricingConstant.R, hx]
+  · have h : 1 - (x ^ 2)⁻¹ = (x ^ 2 / (x ^ 2 - 1))⁻¹ := by
+      rw [inv_div]; field_simp
+    simp only [Rgap, AnonymousPricingConstant.R, h, Real.log_inv]; ring
+
+/-- **`dRgap` is the library's `RDeriv`.** `-log(1 - x⁻²) - 2/(x² - 1) =
+log(x²/(x² - 1)) - 2/(x² - 1)` at every real `x`, including `x = 0`, where both are `2`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Fact 1, part 1 (Appendix A.1). -/
+theorem dRgap_eq_RDeriv : dRgap = AnonymousPricingConstant.RDeriv := by
+  funext x
+  by_cases hx : x = 0
+  · simp [dRgap, AnonymousPricingConstant.RDeriv, hx]
+  · have h : 1 - (x ^ 2)⁻¹ = (x ^ 2 / (x ^ 2 - 1))⁻¹ := by
+      rw [inv_div]; field_simp
+    simp only [dRgap, AnonymousPricingConstant.RDeriv, h, Real.log_inv]; ring
+
+end Bridge
 
 section Elementary
 
-lemma inv_sq_pos {x : ℝ} (hx : 1 < x) : 0 < (x ^ 2)⁻¹ := by positivity
+lemma inv_sq_pos {x : ℝ} (hx : 1 < x) : 0 < (x ^ 2)⁻¹ :=
+  (AnonymousPricingConstant.inv_sq_mem hx).1
 
-lemma inv_sq_lt_one {x : ℝ} (hx : 1 < x) : (x ^ 2)⁻¹ < 1 := by
-  rw [inv_lt_one₀ (by positivity)]; nlinarith
+lemma inv_sq_lt_one {x : ℝ} (hx : 1 < x) : (x ^ 2)⁻¹ < 1 :=
+  (AnonymousPricingConstant.inv_sq_mem hx).2
 
 lemma one_sub_inv_sq_pos {x : ℝ} (hx : 1 < x) : 0 < 1 - (x ^ 2)⁻¹ := by
   linarith [inv_sq_lt_one hx]
 
-/-- `-log(1 - u) ≤ u / (1 - u)`. -/
+/-- **Upper bound for `-log(1 - u)`.** `-log(1 - u) ≤ u / (1 - u)` for every `u < 1`, from
+`log t ≤ t - 1` at `t = 1/(1 - u)`; with `u = x⁻²` it is the bound `-log(1 - x⁻²) ≤ 1/(x² - 1)`
+used for the limit of `R` at `∞`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Fact 1, part 2 (Appendix A.1, claim (c): `ln(1 + x) ≤ x`). -/
 lemma neg_log_one_sub_le {u : ℝ} (hu1 : u < 1) : -log (1 - u) ≤ u / (1 - u) := by
   have h := Real.log_le_sub_one_of_pos (show 0 < 1 / (1 - u) by
     apply div_pos one_pos; linarith)
@@ -60,7 +121,11 @@ lemma neg_log_one_sub_le {u : ℝ} (hu1 : u < 1) : -log (1 - u) ≤ u / (1 - u) 
   have : (1 - u)⁻¹ - 1 = u / (1 - u) := by field_simp; ring
   linarith
 
-/-- `u ≤ -log(1 - u)`. -/
+/-- **Lower bound for `-log(1 - u)`.** `u ≤ -log(1 - u)` for every `u < 1`, from `log t ≤ t - 1`
+at `t = 1 - u`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Appendix A.2 (`ln(1 - z) ≤ -z` for `z ∈ (0, 1)`). -/
 lemma le_neg_log_one_sub {u : ℝ} (hu1 : u < 1) : u ≤ -log (1 - u) := by
   have h := Real.log_le_sub_one_of_pos (show 0 < 1 - u by linarith)
   linarith
@@ -68,168 +133,72 @@ lemma le_neg_log_one_sub {u : ℝ} (hu1 : u < 1) : u ≤ -log (1 - u) := by
 lemma neg_log_one_sub_inv_sq_pos {x : ℝ} (hx : 1 < x) : 0 < -log (1 - (x ^ 2)⁻¹) := by
   linarith [le_neg_log_one_sub (inv_sq_lt_one hx), inv_sq_pos hx]
 
-lemma neg_log_one_sub_inv_sq_le {x : ℝ} (hx : 1 < x) :
-    -log (1 - (x ^ 2)⁻¹) ≤ 1 / (x ^ 2 - 1) := by
-  have h := neg_log_one_sub_le (inv_sq_lt_one hx)
-  have hx2 : 0 < x ^ 2 - 1 := by nlinarith
-  have : (x ^ 2)⁻¹ / (1 - (x ^ 2)⁻¹) = 1 / (x ^ 2 - 1) := by
-    field_simp
-  linarith
-
 lemma Rgap_pos {x : ℝ} (hx : 1 < x) : 0 < Rgap x := by
-  unfold Rgap
-  have := neg_log_one_sub_inv_sq_pos hx
-  nlinarith
+  rw [Rgap_eq_R]; exact AnonymousPricingConstant.R_pos hx
 
-lemma Qgap_le {x : ℝ} (hx : 1 < x) : Q x ≤ -log (1 - (x ^ 2)⁻¹) := (Q_lt_neg_log hx).le
+lemma Qgap_le {x : ℝ} (hx : 1 < x) : Q x ≤ -log (1 - (x ^ 2)⁻¹) :=
+  (AnonymousPricingConstant.Q_lt_neg_log hx).le
 
-lemma half_le_Qgap {x : ℝ} (hx : 1 < x) : -log (1 - (x ^ 2)⁻¹) / 2 ≤ Q x := half_neg_log_le_Q hx
-
-lemma Qgap_pos {x : ℝ} (hx : 1 < x) : 0 < Q x := by
-  linarith [half_le_Qgap hx, neg_log_one_sub_inv_sq_pos hx]
+-- `dRgap x / x` is the library's `QDeriv x` for `x > 1`.
+lemma dRgap_div_eq_QDeriv {x : ℝ} (hx : 1 < x) :
+    dRgap x / x = AnonymousPricingConstant.QDeriv x := by
+  rw [AnonymousPricingConstant.QDeriv_eq_RDeriv_div hx, dRgap_eq_RDeriv]
 
 lemma dRgap_neg {x : ℝ} (hx : 1 < x) : dRgap x < 0 := by
-  unfold dRgap
-  have h := neg_log_one_sub_inv_sq_le hx
-  have hx2 : 0 < x ^ 2 - 1 := by nlinarith
-  have : 1 / (x ^ 2 - 1) < 2 / (x ^ 2 - 1) := div_lt_div_of_pos_right (by norm_num) hx2
-  linarith
+  have h := (AnonymousPricingConstant.R_deriv_lt_Q_deriv hx)
+  have hx0 : x ≠ 0 := by positivity
+  have e : dRgap x = x * AnonymousPricingConstant.QDeriv x := by
+    rw [← dRgap_div_eq_QDeriv hx, mul_div_cancel₀ _ hx0]
+  rw [e]; linarith [h.1, h.2]
 
 end Elementary
 
 section Derivatives
 
-lemma hasDerivAt_inv_sq {x : ℝ} (hx : x ≠ 0) :
-    HasDerivAt (fun y : ℝ => (y ^ 2)⁻¹) (-(2 * x) / (x ^ 2) ^ 2) x := by
-  have := (hasDerivAt_pow 2 x).inv (pow_ne_zero 2 hx)
-  convert this using 1
-  push_cast; ring
+/-- **Fact 1, part 1: `R' = dRgap`.** For `x > 1`, `Rgap` has derivative `dRgap x` at `x`; it is
+negative there (`dRgap_neg`). At `x = 1` `Rgap` is not differentiable.
 
-lemma hasDerivAt_log_one_sub_inv_sq {x : ℝ} (hx : 1 < x) :
-    HasDerivAt (fun y : ℝ => log (1 - (y ^ 2)⁻¹))
-      ((2 * x) / (x ^ 2) ^ 2 / (1 - (x ^ 2)⁻¹)) x := by
-  have h := ((hasDerivAt_inv_sq (by linarith : x ≠ 0)).const_sub 1).log
-    (one_sub_inv_sq_pos hx).ne'
-  convert h using 1
-  ring
-
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Fact 1, part 1 (Appendix A.1). -/
 theorem hasDerivAt_Rgap {x : ℝ} (hx : 1 < x) : HasDerivAt Rgap (dRgap x) x := by
-  have h := ((hasDerivAt_id x).neg).mul (hasDerivAt_log_one_sub_inv_sq hx)
-  unfold Rgap dRgap
-  convert h using 1
-  · funext y; simp only [Pi.mul_apply, Pi.neg_apply, id]
-  have hx0 : x ≠ 0 := by linarith
-  have hx2 : x ^ 2 - 1 ≠ 0 := by nlinarith
-  have h1 : 1 - (x ^ 2)⁻¹ ≠ 0 := (one_sub_inv_sq_pos hx).ne'
-  have hs : 1 - (x ^ 2)⁻¹ = (x ^ 2 - 1) / x ^ 2 := by field_simp
-  simp only [Pi.neg_apply, id]
-  generalize log (1 - (x ^ 2)⁻¹) = L
-  rw [hs]
-  field_simp
-  ring
+  rw [Rgap_eq_R, dRgap_eq_RDeriv]; exact AnonymousPricingConstant.hasDerivAt_R' hx
 
+/-- **Fact 1, part 1: `Q' = R'/x`.** For `x > 1`, `Q` has derivative `dRgap x / x` at `x`, so
+`R'(x) = x Q'(x) < 0` on `(1, ∞)`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Fact 1, part 1 (Appendix A.1). -/
 theorem hasDerivAt_Qgap {x : ℝ} (hx : 1 < x) : HasDerivAt Q (dRgap x / x) x := by
-  refine (hasDerivAt_Q hx).congr_deriv ?_
-  have hx0 : x ≠ 0 := by linarith
-  have hx2 : x ^ 2 - 1 ≠ 0 := by nlinarith
-  unfold QDeriv dRgap
-  field_simp
-  ring
+  rw [dRgap_div_eq_QDeriv hx]; exact AnonymousPricingConstant.hasDerivAt_Q hx
 
 theorem dRgap_div_neg {x : ℝ} (hx : 1 < x) : dRgap x / x < 0 :=
   div_neg_of_neg_of_pos (dRgap_neg hx) (by linarith)
 
-lemma continuousOn_Rgap : ContinuousOn Rgap (Ioi 1) :=
-  fun _ hx => (hasDerivAt_Rgap hx).continuousAt.continuousWithinAt
-
-lemma continuousOn_Qgap : ContinuousOn Q (Ioi 1) :=
-  fun _ hx => (hasDerivAt_Qgap hx).continuousAt.continuousWithinAt
+lemma continuousOn_Rgap : ContinuousOn Rgap (Ioi 1) := by
+  rw [Rgap_eq_R]; exact AnonymousPricingConstant.continuousOn_R
 
 theorem strictAntiOn_Rgap : StrictAntiOn Rgap (Ioi 1) := by
-  apply strictAntiOn_of_deriv_neg (convex_Ioi 1) continuousOn_Rgap
-  intro x hx
-  rw [interior_Ioi] at hx
-  rw [(hasDerivAt_Rgap hx).deriv]; exact dRgap_neg hx
-
-theorem strictAntiOn_Qgap : StrictAntiOn Q (Ioi 1) := by
-  apply strictAntiOn_of_deriv_neg (convex_Ioi 1) continuousOn_Qgap
-  intro x hx
-  rw [interior_Ioi] at hx
-  rw [(hasDerivAt_Qgap hx).deriv]; exact dRgap_div_neg hx
+  rw [Rgap_eq_R]; exact AnonymousPricingConstant.strictAntiOn_R
 
 end Derivatives
 
 section Limits
 
-lemma tendsto_neg_log_one_sub_inv_sq_atTop :
-    Tendsto (fun x : ℝ => -log (1 - (x ^ 2)⁻¹)) atTop (𝓝 0) := by
-  have h : Tendsto (fun x : ℝ => 1 - (x ^ 2)⁻¹) atTop (𝓝 1) := by
-    have := (tendsto_pow_atTop (α := ℝ) (two_ne_zero)).inv_tendsto_atTop
-    simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub this
-  have := ((Real.continuousAt_log (by norm_num : (1 : ℝ) ≠ 0)).tendsto.comp h).neg
-  simpa using this
-
 lemma tendsto_Rgap_atTop : Tendsto Rgap atTop (𝓝 0) := by
-  have hb : Tendsto (fun x : ℝ => 2 / x) atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop tendsto_id
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hb ?_ ?_
-  · filter_upwards [eventually_gt_atTop 1] with x hx using (Rgap_pos hx).le
-  · filter_upwards [eventually_gt_atTop 2] with x hx
-    have h := neg_log_one_sub_inv_sq_le (by linarith : (1 : ℝ) < x)
-    unfold Rgap
-    have hx2 : 0 < x ^ 2 - 1 := by nlinarith
-    calc -x * log (1 - (x ^ 2)⁻¹) = x * -log (1 - (x ^ 2)⁻¹) := by ring
-      _ ≤ x * (1 / (x ^ 2 - 1)) := mul_le_mul_of_nonneg_left h (by linarith)
-      _ ≤ 2 / x := by
-        rw [mul_one_div, div_le_div_iff₀ hx2 (by linarith)]; nlinarith
-
-lemma tendsto_Qgap_atTop : Tendsto Q atTop (𝓝 0) := by
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-    tendsto_neg_log_one_sub_inv_sq_atTop ?_ ?_
-  · filter_upwards [eventually_gt_atTop 1] with x hx using (Qgap_pos hx).le
-  · filter_upwards [eventually_gt_atTop 1] with x hx using Qgap_le hx
-
-lemma tendsto_neg_log_one_sub_inv_sq_nhdsGT_one :
-    Tendsto (fun x : ℝ => -log (1 - (x ^ 2)⁻¹)) (𝓝[>] 1) atTop := by
-  have hc : ContinuousAt (fun x : ℝ => 1 - (x ^ 2)⁻¹) 1 :=
-    continuousAt_const.sub (((continuous_pow 2).continuousAt (x := (1 : ℝ))).inv₀
-      (pow_ne_zero 2 one_ne_zero))
-  have h1 : Tendsto (fun x : ℝ => 1 - (x ^ 2)⁻¹) (𝓝 1) (𝓝 0) := by
-    have h := hc.tendsto
-    have e : (1 : ℝ) - ((1 : ℝ) ^ 2)⁻¹ = 0 := by norm_num
-    rw [e] at h
-    exact h
-  have h0 : Tendsto (fun x : ℝ => 1 - (x ^ 2)⁻¹) (𝓝[>] 1) (𝓝[>] 0) :=
-    tendsto_nhdsWithin_iff.2 ⟨h1.mono_left nhdsWithin_le_nhds,
-      eventually_nhdsWithin_of_forall fun x hx => one_sub_inv_sq_pos hx⟩
-  exact tendsto_neg_atBot_atTop.comp (Real.tendsto_log_nhdsGT_zero.comp h0)
+  rw [Rgap_eq_R]; exact AnonymousPricingConstant.tendsto_R_atTop
 
 lemma tendsto_Rgap_nhdsGT_one : Tendsto Rgap (𝓝[>] 1) atTop := by
-  refine tendsto_atTop_mono' _ ?_ tendsto_neg_log_one_sub_inv_sq_nhdsGT_one
-  filter_upwards [self_mem_nhdsWithin] with x hx
-  have hx : 1 < x := hx
-  have := neg_log_one_sub_inv_sq_pos hx
-  unfold Rgap; nlinarith
+  rw [Rgap_eq_R]; exact AnonymousPricingConstant.tendsto_R_one
 
-lemma tendsto_Qgap_nhdsGT_one : Tendsto Q (𝓝[>] 1) atTop := by
-  have h := tendsto_neg_log_one_sub_inv_sq_nhdsGT_one.atTop_div_const (r := 2) two_pos
-  refine tendsto_atTop_mono' _ ?_ h
-  filter_upwards [self_mem_nhdsWithin] with x hx using half_le_Qgap hx
+/-- **Every positive level of `R` is attained on `(1, ∞)`.** For every `w > 0` there is `y > 1`
+with `Rgap y = w`; by `strictAntiOn_Rgap` it is unique. This is the step `R(vₖ) = R(vₖ₋₁) + Δ` of
+the worst-case construction, an analytic fact about `R`, not a pricing statement.
 
-/-- Every positive level is a value of `R` on `(1, ∞)`. -/
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Fact 1, part 2, with the intermediate value theorem. -/
 theorem exists_Rgap_eq {w : ℝ} (hw : 0 < w) : ∃ y, 1 < y ∧ Rgap y = w := by
-  obtain ⟨a, ha1, haw⟩ : ∃ a, 1 < a ∧ w < Rgap a := by
-    have h1 := (tendsto_Rgap_nhdsGT_one.eventually (eventually_gt_atTop w))
-    obtain ⟨a, ha⟩ := (h1.and self_mem_nhdsWithin).exists
-    exact ⟨a, ha.2, ha.1⟩
-  obtain ⟨b, hab, hbw⟩ : ∃ b, a ≤ b ∧ Rgap b < w := by
-    obtain ⟨b, hb⟩ := ((tendsto_Rgap_atTop.eventually (gt_mem_nhds hw)).and
-      (eventually_ge_atTop a)).exists
-    exact ⟨b, hb.2, hb.1⟩
-  have hc : ContinuousOn Rgap (Icc a b) :=
-    continuousOn_Rgap.mono fun t ht => lt_of_lt_of_le ha1 ht.1
-  obtain ⟨y, hy, hyw⟩ := intermediate_value_Icc' hab hc ⟨hbw.le, haw.le⟩
-  exact ⟨y, lt_of_lt_of_le ha1 hy.1, hyw⟩
+  obtain ⟨y, hy, hyw⟩ := AnonymousPricingConstant.exists_R_eq hw
+  exact ⟨y, hy, by rw [Rgap_eq_R]; exact hyw⟩
 
 end Limits
 
