@@ -15,8 +15,8 @@ The limiting CDF is $G_{-1}(x+1)$ in the [GEV convention](gev-types.md), not $G_
 
 ## Depends on
 
-- [Distribution functions](../properties-of-distribution-functions/distribution-function-properties.md)
-- [Mutual independence of real random variables](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Distribution functions](../../../convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
+- [Independent observations and their finite-dimensional product law](../../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
 
 ## Proof depends on
 

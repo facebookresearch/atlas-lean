@@ -8,12 +8,11 @@ $$
 
 ## How to use the definition
 
-Choose the two sequences once for the parent law, **before** choosing $x$. The power is an ordinary real power with natural exponent, not CDF composition. For IID observations with CDF $F$, it is the probability that $(M_n-b_n)/a_n\le x$. A GEV limit is continuous, so in that case the test is pointwise on all of $\mathbb R$. This definition is not an assertion that the sequences exist for every $F$.
+Choose the two sequences once for the parent law, **before** choosing $x$. The power is an ordinary real power with natural exponent, not CDF composition. For IID observations with CDF $F$, it is the probability that $(M_n-b_n)/a_n\le x$. This is the [continuity-point formulation of convergence in distribution](../../../convergence-of-measures/convergence-in-distribution-and-bounded-continuous-functions/weak-convergence-bounded-continuous.md). A GEV limit is continuous, so in that case the test is pointwise on all of $\mathbb R$. This definition is not an assertion that the sequences exist for every $F$.
 
 ## Depends on
 
-- [Distribution functions](../properties-of-distribution-functions/distribution-function-properties.md)
-- [Convergence in distribution at continuity points](../../../convergence-of-measures/convergence-in-distribution-and-bounded-continuous-functions/weak-convergence-bounded-continuous.md)
+- [Distribution functions](../../../convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
 
 ## Proof depends on
 

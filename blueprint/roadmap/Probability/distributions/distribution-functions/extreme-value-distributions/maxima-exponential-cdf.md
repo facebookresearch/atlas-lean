@@ -18,7 +18,7 @@ Fix $x$. Eventually $n>e^{-x}$ and the expected number of exceedances at this cu
 
 ## Depends on
 
-- [Mutual independence of real random variables](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independent observations and their finite-dimensional product law](../../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
 - [Exponential CDF for a positive rate](../../continuous/measure-real-le-of-has-law-exp-measure.md)
 
 ## Proof depends on
