@@ -58,13 +58,13 @@ theorem tendsto_erf_atBot : Tendsto erf atBot (𝓝 (-1)) := by
 /-- **Gaussian probability of an open lower half-line.** Let `μ` and `a` be real numbers and
 `v ≠ 0` a variance. The Gaussian law `N(μ, v)` gives the half-line `(-∞, a)` the probability
 `(1 + erf ((a - μ) / √(2v))) / 2`. Chen et al. compute it for `T ~ N(T₀, σ²)` at their thresholds
-`a = T₁` and `a = T₃`.
+`a = T₁` and `a = T₃`, and for `S ~ N(S₀, η²)` at `a = S₁`.
 
 Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
 replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
-114565 (preprint arXiv:2303.16558), Section 3.3 (the probabilities `P(T < T₁)` and `P(T < T₃)`).
-The proof here uses the closed half-line `(-∞, a]`, which has the same probability, as the law
-has no atoms. -/
+114565 (preprint arXiv:2303.16558), Sections 3.3 and 4.2 (the probabilities `P(T < T₁)`,
+`P(T < T₃)` and `P(S < S₁)`). The proof here uses the closed half-line `(-∞, a]`, which has the
+same probability, as the law has no atoms. -/
 theorem gaussianReal_real_Iio_eq_erf (μ a : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     (gaussianReal μ v).real (Iio a) = (1 + erf ((a - μ) / √(2 * (v : ℝ)))) / 2 := by
   have := nullSingletonClass_gaussianReal (μ := μ) hv
@@ -75,12 +75,13 @@ theorem gaussianReal_real_Iio_eq_erf (μ a : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
 /-- **Gaussian probability of an open upper half-line.** Let `μ` and `a` be real numbers and
 `v ≠ 0` a variance. The Gaussian law `N(μ, v)` gives the half-line `(a, ∞)` the probability
 `(1 - erf ((a - μ) / √(2v))) / 2`. Chen et al. compute it for `T ~ N(T₀, σ²)` at their threshold
-`a = T₃`.
+`a = T₃`, and for `S ~ N(S₀, η²)` at `a = -q T₀ / (1 - q)`.
 
 Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
 replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
-114565 (preprint arXiv:2303.16558), Section 3.2 (the probability `P(T > T₃)`). The proof here
-uses the closed half-line `[a, ∞)`, which has the same probability, as the law has no atoms. -/
+114565 (preprint arXiv:2303.16558), Sections 3.2 and 4.1 (the probabilities `P(T > T₃)` and
+`P(S > -q T₀ / (1 - q))`). The proof here uses the closed half-line `[a, ∞)`, which has the same
+probability, as the law has no atoms. -/
 theorem gaussianReal_real_Ioi_eq_erf (μ a : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
     (gaussianReal μ v).real (Ioi a) = (1 - erf ((a - μ) / √(2 * (v : ℝ)))) / 2 := by
   have := nullSingletonClass_gaussianReal (μ := μ) hv
@@ -92,12 +93,14 @@ theorem gaussianReal_real_Ioi_eq_erf (μ a : ℝ) {v : ℝ≥0} (hv : v ≠ 0) :
 /-- **Gaussian probability of an open interval.** Let `μ` be a real number, `v ≠ 0` a variance
 and `a ≤ b`. The Gaussian law `N(μ, v)` gives the interval `(a, b)` the probability
 `(erf ((b - μ) / √(2v)) - erf ((a - μ) / √(2v))) / 2`. Chen et al. compute it for `T ~ N(T₀, σ²)`
-on the interval `(T₂, T₃)` between their thresholds.
+on the interval `(T₂, T₃)` between their thresholds, and for `S ~ N(S₀, η²)` on
+`(S₂, -q T₀ / (1 - q))`.
 
 Source: L. Chen, C. Deng, M. H. Duong and T. A. Han, *On the number of equilibria of the
 replicator-mutator dynamics for noisy social dilemmas*, Chaos Solitons Fractals 180 (2024),
-114565 (preprint arXiv:2303.16558), Section 3.3, case (C3) (the probability `P(T₂ < T < T₃)`). The
-proof here subtracts the half-line probabilities. -/
+114565 (preprint arXiv:2303.16558), Section 3.3, case (C3), and Section 4.2 (the probabilities
+`P(T₂ < T < T₃)` and `P(S₂ < S < -q T₀ / (1 - q))`). The proof here subtracts the half-line
+probabilities. -/
 theorem gaussianReal_real_Ioo_eq_erf (μ : ℝ) {v : ℝ≥0} (hv : v ≠ 0) {a b : ℝ} (hab : a ≤ b) :
     (gaussianReal μ v).real (Ioo a b) =
       (erf ((b - μ) / √(2 * (v : ℝ))) - erf ((a - μ) / √(2 * (v : ℝ)))) / 2 := by
