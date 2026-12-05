@@ -24,7 +24,8 @@ import Mathlib.Data.Finset.Max
 
 One agent chooses a bundle of elementary actions. Each action adds to both success probability
 and cost; failure pays zero and success pays the contractual share. This is not a game among
-separate agents. A favorable tie includes each action whose incremental utility is zero.
+separate agents. The threshold bundle includes all actions with zero incremental utility. For
+shares in `[0,1]` it is a principal-favorable best response, not necessarily the only one.
 
 The input consists of `n` pairs of singleton weights and strictly positive costs, given as exact
 rationals rather than a table of `2^n` bundle values or a demand oracle. The search is over linear
@@ -49,7 +50,7 @@ structure Model (n : ℕ) (K : Type*) [Field K] [LinearOrder K] where
   weight_nonneg : ∀ i, 0 ≤ weight i
   /-- Even the full bundle has success probability at most one. -/
   weight_sum_le_one : ∑ i, weight i ≤ 1
-  /-- Every elementary action is costly; the empty bundle is free. -/
+  /-- Every elementary action has strictly positive cost. -/
   itemCost_pos : ∀ i, 0 < itemCost i
 
 namespace Model
@@ -104,12 +105,12 @@ variable [IsStrictOrderedRing K]
 theorem success_nonneg (S : Finset (Fin n)) : 0 ≤ M.success S :=
   Finset.sum_nonneg fun i _ => M.weight_nonneg i
 
-/-- Normalization of the full bundle bounds the success probability of every bundle. -/
+/-- Every bundle has success probability at most one. -/
 theorem success_le_one (S : Finset (Fin n)) : M.success S ≤ 1 :=
   (Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ S)
     fun i _ _ => M.weight_nonneg i).trans M.weight_sum_le_one
 
-/-- Comparing the common part of the two bundles proves agent optimality of the threshold rule. -/
+/-- At every share, the threshold bundle maximizes the agent's utility over all bundles. -/
 theorem thresholdReply_bestResponse (a : K) : M.BestResponse a (M.thresholdReply a) := by
   intro S
   rw [M.agentUtility_eq_sum, M.agentUtility_eq_sum]
@@ -123,8 +124,8 @@ theorem thresholdReply_bestResponse (a : K) : M.BestResponse a (M.thresholdReply
   · apply Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right
     exact fun _ hi _ => sub_nonneg.mpr ((M.mem_thresholdReply).mp hi)
 
-/-- Every best response omits negative-margin actions. Its other actions lie in the threshold
-bundle, which also contains every zero-margin action. -/
+/-- Every best response is a subset of the threshold bundle: none of its actions has negative
+incremental utility. -/
 theorem BestResponse.subset_thresholdReply {a : K} {S : Finset (Fin n)}
     (hS : M.BestResponse a S) : S ⊆ M.thresholdReply a := by
   intro i hi
@@ -134,16 +135,16 @@ theorem BestResponse.subset_thresholdReply {a : K} {S : Finset (Fin n)}
   apply sub_nonneg.mp
   exact le_of_add_le_add_left (by simpa only [add_zero] using h)
 
-/-- With a share at most one, taking the entire threshold bundle favors the principal among the
-agent's best responses. At share one all such bundles have the same principal profit. -/
+/-- At a share at most one, the threshold bundle is a best response that earns the principal at
+least as much as any other best response. -/
 theorem thresholdReply_selected {a : K} (ha : a ≤ 1) : M.Selected a (M.thresholdReply a) := by
   refine ⟨M.thresholdReply_bestResponse a, fun S hS => ?_⟩
   apply mul_le_mul_of_nonneg_left _ (sub_nonneg.mpr ha)
   exact Finset.sum_le_sum_of_subset_of_nonneg (hS.subset_thresholdReply M)
     fun i _ _ => M.weight_nonneg i
 
-/-- An action at its threshold can be omitted without hurting the agent. This gives a second
-best response, not generally a second principal-favorable response. -/
+/-- If an item's cost equals its share of the success reward, removing it from the threshold
+bundle gives a distinct best response. No claim of favorable selection is made for that response. -/
 theorem thresholdReply_erase_bestResponse {a : K} {i : Fin n}
     (hi : M.itemCost i = a * M.weight i) :
     M.BestResponse a ((M.thresholdReply a).erase i) ∧
@@ -157,7 +158,7 @@ theorem thresholdReply_erase_bestResponse {a : K} {i : Fin n}
   intro h
   exact Finset.notMem_erase i _ (h ▸ him)
 
-/-- Every best response participates at outside utility zero by comparison with the empty bundle. -/
+/-- The agent's utility at any best response is nonnegative, so it meets outside utility zero. -/
 theorem BestResponse.agentUtility_nonneg {a : K} {S : Finset (Fin n)}
     (hS : M.BestResponse a S) : 0 ≤ M.agentUtility a S := by
   simpa [agentUtility] using hS ∅
@@ -212,7 +213,7 @@ private theorem threshold_candidate_of_mem {a : K} {i : Fin n} (ha : a ≤ 1)
   exact ⟨hw, M.mem_candidates.mpr (Or.inr ⟨i, hw, hfeasible, rfl⟩),
     (div_le_iff₀ hw).mpr hcost⟩
 
-/-- The greatest candidate not exceeding the share induces exactly the same threshold bundle. -/
+/-- For `a` in `[0,1]`, some candidate `b ≤ a` induces the same threshold bundle as `a`. -/
 theorem exists_candidate_same_reply {a : K} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) :
     ∃ b ∈ M.candidates, b ≤ a ∧ M.thresholdReply b = M.thresholdReply a := by
   let C := M.candidates.toFinset.filter (· ≤ a)
@@ -228,8 +229,8 @@ theorem exists_candidate_same_reply {a : K} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) :
     obtain ⟨hw, hc, hca⟩ := M.threshold_candidate_of_mem ha1 hi
     exact M.mem_thresholdReply.mpr ((div_le_iff₀ hw).mp (hmax _ ((mem _).mpr ⟨hc, hca⟩)))
 
-/-- Between thresholds the chosen bundle is unchanged, so rounding the share down to a
-candidate can only increase principal profit. -/
+/-- For any share `a` in `[0,1]`, some candidate earns at least as much for the principal as
+`a`, evaluating each share at its own threshold bundle. -/
 theorem exists_candidate_profit_ge {a : K} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) :
     ∃ b ∈ M.candidates, M.profit a (M.thresholdReply a) ≤ M.profit b (M.thresholdReply b) := by
   obtain ⟨b, hb, hba, heq⟩ := M.exists_candidate_same_reply ha0 ha1
@@ -243,7 +244,8 @@ end Ordered
 def scoreItems (a : K) : List K :=
   (List.finRange n).map fun i => if M.itemCost i ≤ a * M.weight i then M.weight i else 0
 
-/-- Direct scoring of a share using the input list of singleton actions, not a bundle oracle. -/
+/-- The score at share `a` is `(1 - a)` times the sum of weights of items satisfying
+`itemCost i ≤ a * weight i`. It is computed directly from singleton data. -/
 def shareProfit (a : K) : K := (1 - a) * (scoreItems M a).sum
 
 /-- The executable score agrees with the principal's profit at the threshold bundle. -/
@@ -285,7 +287,8 @@ private theorem exists_candidate_argmax :
     obtain ⟨a, ha, rfl⟩ := List.mem_map.mp (List.argmax_mem h : p ∈ M.candidateScores)
     exact ⟨a, ha, rfl⟩
 
-/-- The score scan returns a listed linear share and beats every other listed linear share. -/
+/-- The returned share belongs to the candidate list and scores at least as much as every
+listed share. Distinct candidates may tie. -/
 theorem optimalShare_best_candidate : M.optimalShare ∈ M.candidates ∧
     ∀ b ∈ M.candidates, M.shareProfit b ≤ M.shareProfit M.optimalShare := by
   obtain ⟨a, ha, h⟩ := exists_candidate_argmax M
@@ -305,7 +308,8 @@ private theorem idxOf_scorePair (a : K) (l : List K) :
       simp
     · simp [Ne.symm h, ih]
 
-/-- Among the profit-maximizing candidate shares, the search returns the first in list order. -/
+/-- For any candidate with the same score as the returned share, the returned share occurs no
+later in the list. Its score is maximal by `optimalShare_best_candidate`. -/
 theorem optimalShare_earliest_maximizer {b : K} (hb : b ∈ M.candidates)
     (ht : M.shareProfit b = M.shareProfit M.optimalShare) :
     M.candidates.idxOf M.optimalShare ≤ M.candidates.idxOf b := by
@@ -327,7 +331,8 @@ theorem optimalShare_selected :
   have hf := M.candidate_feasible M.optimalShare_best_candidate.1
   exact ⟨hf, M.thresholdReply_selected hf.2⟩
 
-/-- The returned contract beats every linear share in `[0,1]` with every agent best response. -/
+/-- At its threshold bundle, the returned share earns the principal at least as much as any
+linear share in `[0,1]` evaluated at any agent best response. -/
 theorem optimalShare_maximizes {a : K} (ha0 : 0 ≤ a) (ha1 : a ≤ 1)
     {S : Finset (Fin n)} (hS : M.BestResponse a S) :
     M.profit a S ≤ M.profit M.optimalShare (M.thresholdReply M.optimalShare) := by
@@ -359,7 +364,8 @@ theorem success_ratCast (S : Finset (Fin n)) :
     (Q.ratCast K).success S = (Q.success S : K) :=
   (map_sum (Rat.castHom K) Q.weight S).symm
 
-/-- The same argument applies to the bundle's cost. -/
+/-- Casting the rational item costs into the ordered field preserves each bundle's cost:
+`(Q.ratCast K).cost S = (Q.cost S : K)`. -/
 theorem cost_ratCast (S : Finset (Fin n)) :
     (Q.ratCast K).cost S = (Q.cost S : K) :=
   (map_sum (Rat.castHom K) Q.itemCost S).symm
@@ -469,8 +475,9 @@ theorem toHiddenAction_selected_share_iff (a : ℝ) (S : Finset (Fin n)) :
   simp only [HiddenAction.Model.Selected, Selected, N.toHiddenAction_bestResponse_share_iff,
     N.toHiddenAction_profit_share]
 
-/-- In the hidden-action model, the computed rational share beats every real linear share in
-`[0,1]` with an agent best response. Its own bundle is principal-favorable for its wage. -/
+/-- In the binary hidden-action model, the computed rational share lies in `[0,1]` and its
+threshold bundle is a principal-favorable response. This pair earns at least as much for the
+principal as any real linear share in `[0,1]` paired with any weak best response. -/
 theorem ratCast_optimalShare_hiddenAction (Q : Model n ℚ) :
     let H := (Q.ratCast ℝ).toHiddenAction
     let w := fun o : Fin 2 => if o = 1 then (Q.optimalShare : ℝ) else 0
