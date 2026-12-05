@@ -707,9 +707,9 @@ If `(u₁, m₁)` and `(u₂, m₂)` are classical solutions of the mean field g
 `0 < t < T`, then `u₁(x, t) = u₂(x, t)` and `m₁(x, t) = m₂(x, t)` for all `x` and `0 ≤ t ≤ T`.
 Norms on `ℝᵈ` are the sup norm `‖x‖ = maxᵢ |xᵢ|`.
 
-Cardaliaguet's Theorem 3.6: under assumptions 1–3 and conditions (17)–(18), the system (8)
-has a unique classical solution. The bounds on `u_k` and `Du_k` are an extra hypothesis, not in
-his statement, so this statement is weaker than his uniqueness part.
+Cardaliaguet's Theorem 3.6: under assumptions 1–3 and conditions (17)–(18), the mean field game
+system (8) has a unique classical solution. The bounds on `u_k` and `Du_k` are a hypothesis that
+his statement does not make.
 
 Source: the duality argument of Cardaliaguet's proof of Theorem 3.6, with the integrations by
 parts over `ℝᵈ` carried out against cutoffs, and the final step `u₁ = u₂` by a maximum
