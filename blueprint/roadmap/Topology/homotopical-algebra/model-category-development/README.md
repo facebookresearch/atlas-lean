@@ -6,6 +6,7 @@ Start with [Starting points for model-category theory](foundations.md). The scop
 
 ## Generating sources, diagrams and localization
 
+- [Kan complexes and minimal fibrations](kan-quillen-model-construction/README.md)
 - [Weak preservation, replacement choices and accessibility](functorial-replacements.md)
 - [Diagram model structures and realization](diagram-models-realization.md)
 - [Enriched and monoidal left Bousfield localization](left-bousfield-localization.md)
