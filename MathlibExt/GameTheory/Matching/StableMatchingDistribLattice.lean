@@ -89,7 +89,7 @@ theorem prefRank_lt {α : Type*} [Fintype α]
   · have := hsub (Finset.mem_filter.2 ⟨Finset.mem_univ a, h⟩)
     exact T.irrefl a (Finset.mem_filter.1 this).2
 
-/-- **Weak preference in ranks.** -/
+/-- In a finite strict total order, `¬ T.lt a b` implies `prefRank T b ≤ prefRank T a`. -/
 theorem prefRank_le_of_not_lt {α : Type*} [Fintype α]
     {T : MathlibExt.Combinatorics.Matching.GaleShapley.StrictTotalOrder α} [DecidableRel T.lt]
     {a b : α} (h : ¬ T.lt a b) : prefRank T b ≤ prefRank T a := by
@@ -98,7 +98,7 @@ theorem prefRank_le_of_not_lt {α : Type*} [Fintype α]
     exact le_refl _
   · exact (prefRank_lt ((T.total e).resolve_left h)).le
 
-/-- **Ranks decide weak preference.** -/
+/-- In a finite strict total order, `prefRank T b ≤ prefRank T a` implies `¬ T.lt a b`. -/
 theorem not_lt_of_prefRank_le {α : Type*} [Fintype α]
     {T : MathlibExt.Combinatorics.Matching.GaleShapley.StrictTotalOrder α} [DecidableRel T.lt]
     {a b : α} (h : prefRank T b ≤ prefRank T a) : ¬ T.lt a b :=
@@ -159,7 +159,7 @@ theorem menWeaklyPrefer_of_womenWeaklyPrefer {μ ν : PerfectMatching M W}
   have hm := key m
   simpa only [Equiv.symm_symm] using hm
 
-/-- **Opposition of interests between stable matchings.** -/
+/-- For stable μ and ν, all men weakly prefer ν to μ iff all women weakly prefer μ to ν. -/
 theorem menWeaklyPrefer_iff_womenWeaklyPrefer {μ ν : PerfectMatching M W}
     (hμ : IsStable mp wp μ) (hν : IsStable mp wp ν) :
     MenWeaklyPrefer mp μ ν ↔ WomenWeaklyPrefer wp ν μ :=
@@ -331,8 +331,8 @@ theorem le_stableMeet {μ ν ρ : StableMatching mp wp} (h₁ : ρ ≤ μ) (h₂
   · rw [e]
     exact le_iff_womenWeaklyPrefer.1 h₂ w
 
-/-- **Distributivity**, checked man by man: each man's partners in the join and the meet are the
-better and the worse of his two partners, so ranks compute them as `min` and `max`. -/
+/-- For stable matchings `x`, `y`, and `z` in a finite strict market, the men's order satisfies
+`(x ⊔ y) ⊓ (x ⊔ z) ≤ x ⊔ (y ⊓ z)`, with `stableJoin` and `stableMeet` as the two operations. -/
 theorem stableMeet_stableJoin_le (x y z : StableMatching mp wp) :
     stableMeet (stableJoin x y) (stableJoin x z) ≤ stableJoin x (stableMeet y z) := by
   rw [le_iff_menWeaklyPrefer]
@@ -446,6 +446,15 @@ theorem not_lt_inf_apply_left (μ ν : StableMatching mp wp) (m : M) :
 theorem not_lt_inf_apply_right (μ ν : StableMatching mp wp) (m : M) :
     ¬ (mp m).lt ((μ ⊓ ν).matching m) (ν.matching m) :=
   le_iff_menWeaklyPrefer.1 (stableMeet_le_right μ ν) m
+
+/-- Conway's distributive laws for stable matchings: in a finite marriage market with strict
+complete preferences, meet distributes over join and join distributes over meet in the men's order.
+See Gusfield and Irving (1989), §1.3.1. -/
+theorem stableMatching_distributive (x y z : StableMatching mp wp) :
+    x ⊓ (y ⊔ z) = (x ⊓ y) ⊔ (x ⊓ z) ∧ x ⊔ (y ⊓ z) = (x ⊔ y) ⊓ (x ⊔ z) := by
+  constructor
+  · rw [inf_sup_left]
+  · rw [sup_inf_left]
 
 end Lattice
 
