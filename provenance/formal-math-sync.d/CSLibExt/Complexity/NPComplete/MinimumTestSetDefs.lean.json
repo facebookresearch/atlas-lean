@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/MinimumTestSetDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3e69f708c8554df9616caee7f842cbf4b501d48a1dfa1972086be1c0ea21b4dc", "rationale": "Moved `MinimumTestSetInstance`, `WellFormed`, `MinimumTestSetFeasible`, `minimumTestSetDec` from WantedExt/Complexity/NPComplete/MinimumTestSetWanted.lean, preserving their names and definitions. Also: Include the problem representation and encoding in the production module documentation."}
+  ]
+}
