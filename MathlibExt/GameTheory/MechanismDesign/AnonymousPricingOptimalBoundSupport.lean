@@ -11,43 +11,33 @@ module
 public import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingOptimalBoundGeneral
 public import MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation.SupportEnvelope
 
-/-! # Optimal revenue is at most four times anonymous pricing, incentives on supports only
+/-! # A factor-four payment bound under carrier-restricted incentives
 
-`AnonymousPricingOptimalBoundGeneral` bounds by `4 · AP` the revenue of mechanisms that are
-Bayesian incentive compatible at every type and report in `[0, ∞)`. Here each bidder `i` is
-given a set `S i` carrying its law (`ν i (S i)ᶜ = 0`), and the interim rules need only be
-incentive compatible and individually rational among the reports in `S i`. The bound is the same
-(`integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular_support`,
-`integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_law_support`).
+For independent nonnegative value laws with raw revenue curves concave on `(0, 1]`, each
+feasible mechanism's expected total payment is at most four times the best common-price
+revenue. Here the interim incentive inequalities compare reports and true types only when both
+lie in a bidder's full-measure set `S i`; interim individual rationality is required there.
+The result bounds each mechanism. It does not define optimal revenue as a virtual surplus or
+assume a maximizing mechanism or price. A zero anonymous-pricing benchmark is allowed.
 
-The proof composes the support-restricted ex ante bound
-`ExAnteRelaxation.integral_sum_payment_le_exAnteRevenue_support` (built on the menu-utility
-envelope of `SupportEnvelope`) with the raw revenue curve, which majorizes feasible posted prices
-(`ExAnteRelaxation.raw_revenueCurve_majorizes`), is concave for regular laws, and has an ex ante
-program bounded by four times any bound on anonymous pricing
-(`exAnteRevenue_le_four_mul_of_expectedAnonymousRevenue_le`).
+`S i` need not be the topological support. It may omit even an interior point of the support
+if that point has probability zero. For a uniform value on `[0, 1]`, for example, deleting
+`1/2` leaves a full-measure set. Reports outside the carrier are not ruled out by the mechanism;
+the carrier hypotheses impose no incentive comparisons involving them. Ex post feasibility and
+allocation bounds still apply at every profile. The proof extends interim rules, not the actual
+ex post allocation or payment rule.
 
-## Carriers and the support
+The interim payment is a Bochner integral, which equals zero by convention on a nonintegrable
+report slice. Integrability of the payment under the product law alone need not give slice
+integrability at every specified report. The `_of_slices` corollaries impose it for all reports
+in `S i`, so each interim payment used in the incentive constraints is an expectation.
 
-`S i` is any carrier of `ν i`: it need not be closed, measurable or minimal. The topological
-support is one choice; a smaller carrier (for an atomic law, its atoms) weakens the incentive
-hypothesis further, and `S i = Ici 0` recovers the hypotheses of the global theorem, since
-`ν i (Iio 0) = 0`. Types and reports outside `S i` are unconstrained: the mechanism's interim
-rules there may violate incentive compatibility. The ex post rules are never modified, so
-feasibility and payments are those of the actual mechanism.
-
-## Report slices
-
-Only reports in `S i` enter `hIC` and `hIR`, so `HasIntegrableReportSlices (Measure.pi ν) x S`
-(payment slices integrable at the reports in `S i` only) makes every interim payment used a
-genuine expected payment (`…_of_slices`). Revenue itself is the expected interim payment over
-the carrier (`integral_payment_eq_setIntegral_interimPayment`), so reports outside `S i` do not
-contribute.
-
-Regular laws have interval supports (a gap below the top of the support makes the raw revenue
-curve jump down), so for them the restriction concerns types below and above the support; a
-point mass at `3` already gives a mechanism that is incentive compatible on the support but not
-on `[0, 3]` (see the test file).
+`ExAnteRelaxation.integral_sum_payment_le_exAnteRevenue_support` first bounds each mechanism
+by the ex ante program. `exAnteObjective_le_four_mul_of_expectedAnonymousRevenue_le` bounds the
+objective at each feasible quantile vector; taking the supremum gives the program bound.
+Alaei, Hartline, Niazadeh, Pountourakis and Yuan, *Optimal Auctions vs. Anonymous Pricing*
+(arXiv:1507.02615v1, Theorem 1.1), study the sharp ex ante comparison. The coarser factor four
+here, with incentives restricted to arbitrary carriers, is not their sharp constant.
 -/
 
 @[expose] public section
@@ -59,20 +49,30 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- **Revenue is the expected interim payment over a carrier.** For a carrier `S i` of `ν i`
-and an integrable payment, bidder `i`'s expected payment is the integral over the reports in
-`S i` of its interim payment. -/
+/-- **Expected payment over a full-measure carrier.** Let the bidders' joint law be the product of
+finitely many probability laws `ν i`. For a fixed bidder `i`, suppose the complement of `S i`
+has `ν i`-measure zero and its payment is integrable under the product law. Its expected payment
+then equals the integral over `s ∈ S i`, with respect to `ν i`, of its interim payment at `s`.
+The interim rule sets coordinate `i` to `s` and averages over the other bids; it is not a
+conditional-expectation formula for arbitrary correlated values. -/
 theorem integral_payment_eq_setIntegral_interimPayment (ν : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (ν i)] {S : ι → Set ℝ} (i : ι) (hS : ν i (S i)ᶜ = 0)
     {x : (ι → ℝ) → ι → ℝ} (hx : Integrable (fun t => x t i) (Measure.pi ν)) :
     ∫ t, x t i ∂(Measure.pi ν) = ∫ s in S i, interimPayment (Measure.pi ν) x i s ∂(ν i) := by
   rw [Measure.restrict_eq_self_of_ae_mem (ae_iff.2 hS)]
-  exact ExAnteRelaxation.integral_eq_integral_integral_update' ν i hx
+  exact SingleParameter.integral_eq_integral_integral_update ν i hx
 
-/-- **OPT ≤ 4 · A for regular laws, incentives on supports.** Let each `S i` carry `ν i`. Any
-bound `A` on the expected receipt of every nonnegative common price bounds by `4 * A` the
-expected revenue of every ex post feasible mechanism whose interim rules are incentive
-compatible and individually rational among the reports in each `S i`. -/
+/-- **A common-price cap under carrier incentives.**
+Let finitely many independent bidders have nonnegative values with probability laws `ν i`
+whose raw revenue curves are concave on `(0, 1]`. For each `i`, let `S i` have complement of
+`ν i`-measure zero. Let each allocation probability be measurable and in `[0, 1]`, with the sum
+at most one at every profile, and let each bidder's payment be integrable under the joint law.
+Assume interim incentive compatibility for every true type and every report in `S i` and
+interim individual rationality for every type in `S i`.
+If `A` bounds the expected receipt from each common price `r ≥ 0`, expected total payment is
+at most `4 * A`.
+The interim-payment terms here use the Bochner integral, with value zero on a nonintegrable
+slice; this statement does not require integrability at every report in `S i`. -/
 theorem integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular_support (ν : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) {S : ι → Set ℝ} (hS : ∀ i, ν i (S i)ᶜ = 0)
@@ -89,16 +89,25 @@ theorem integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular_support (�
   have hle : ∀ y ∈ ExAnteRelaxation.exAnteValues
       (fun i q => q * sSup {v | q ≤ (ν i).real (Ici v)}), y ≤ 4 * A := by
     rintro _ ⟨q, ⟨hq0, hq⟩, rfl⟩
-    exact exAnteRevenue_le_four_mul_of_expectedAnonymousRevenue_le ν h0 hreg hq0 hq hA
+    exact exAnteObjective_le_four_mul_of_expectedAnonymousRevenue_le ν h0 hreg hq0 hq hA
   exact (ExAnteRelaxation.integral_sum_payment_le_exAnteRevenue_support ν h0 hS hpm hp hfeas hx
     hIC hIR (R := fun i q => q * sSup {v | q ≤ (ν i).real (Ici v)})
     (fun i => (hreg i).concaveOn_Icc (h0 i))
     (fun i _ _ _ hq hcq => ExAnteRelaxation.raw_revenueCurve_majorizes (ν i) hq hcq)
     ⟨4 * A, hle⟩).trans (csSup_le (ExAnteRelaxation.exAnteValues_nonempty _) hle)
 
-/-- **OPT ≤ 4 AP for regular laws, incentives on supports.** The bound against the
-anonymous-pricing benchmark, the supremum over nonnegative common prices of the expected receipt
-under the product law. -/
+/-- **The anonymous-pricing benchmark under carrier incentives.**
+Let finitely many independent bidders have nonnegative values with probability laws `ν i`
+whose raw revenue curves are concave on `(0, 1]`. For each `i`, let `S i` have complement of
+`ν i`-measure zero. Let each allocation probability be measurable and in `[0, 1]`, with the sum
+at most one at every profile, and let each bidder's payment be integrable under the joint law.
+Assume interim incentive compatibility for every true type and every report in `S i` and
+interim individual rationality for every type in `S i`.
+Expected total payment is at most four times the supremum, over common prices `r ≥ 0`, of the
+expected common-price receipts under the product law. No positive lower bound on that supremum
+is required.
+The interim-payment terms here use the Bochner integral, with value zero on a nonintegrable
+slice; this statement does not require integrability at every report in `S i`. -/
 theorem integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_law_support
     (ν : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) {S : ι → Set ℝ} (hS : ∀ i, ν i (S i)ᶜ = 0)
@@ -116,10 +125,18 @@ theorem integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_law_suppo
     hx hIC hIR (fun r hr => le_csSup (bddAbove_expectedAnonymousRevenue_of_isRegular ν h0 hreg)
       ⟨r, hr, rfl⟩)
 
-/-- **Faithful reading, any bound `A`.** The same inequality when every payment slice at every
-report in `S i` is integrable. Allocation slices are always integrable
-(`integrable_allocSlice`), so every interim rule entering `hIC` and `hIR` is then a genuine
-expectation; reports outside `S i` are not used. -/
+/-- **A common-price cap with integrable legal-report slices.**
+Let finitely many independent bidders have nonnegative values with probability laws `ν i`
+whose raw revenue curves are concave on `(0, 1]`. For each `i`, let `S i` have complement of
+`ν i`-measure zero. Let each allocation probability be measurable and in `[0, 1]`, with the sum
+at most one at every profile, and let each bidder's payment be integrable under the joint law.
+Assume interim incentive compatibility for every true type and every report in `S i` and
+interim individual rationality for every type in `S i`.
+Assume also that each payment slice obtained by fixing bidder `i`'s report to `s` is integrable
+for every `s ∈ S i`. Thus the interim payments at all reports in the incentive hypotheses are
+genuine expectations.
+If `A` bounds the expected receipt from each common price `r ≥ 0`, expected total payment is
+at most `4 * A`. -/
 theorem integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular_support_of_slices
     (ν : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) {S : ι → Set ℝ} (hS : ∀ i, ν i (S i)ᶜ = 0)
@@ -137,8 +154,19 @@ theorem integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular_support_of
   integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular_support ν h0 hreg hS hpm hp hfeas
     hx hIC hIR hA
 
-/-- **Faithful reading, OPT ≤ 4 AP, incentives on supports.** The benchmark form with every
-payment slice at every report in `S i` integrable. -/
+/-- **The anonymous-pricing benchmark with integrable legal-report slices.**
+Let finitely many independent bidders have nonnegative values with probability laws `ν i`
+whose raw revenue curves are concave on `(0, 1]`. For each `i`, let `S i` have complement of
+`ν i`-measure zero. Let each allocation probability be measurable and in `[0, 1]`, with the sum
+at most one at every profile, and let each bidder's payment be integrable under the joint law.
+Assume interim incentive compatibility for every true type and every report in `S i` and
+interim individual rationality for every type in `S i`.
+Assume also that each payment slice obtained by fixing bidder `i`'s report to `s` is integrable
+for every `s ∈ S i`. Thus the interim payments at all reports in the incentive hypotheses are
+genuine expectations.
+Expected total payment is at most four times the supremum, over common prices `r ≥ 0`, of the
+expected common-price receipts under the product law. No positive lower bound on that supremum
+is required. -/
 theorem integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_law_support_of_slices
     (ν : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) {S : ι → Set ℝ} (hS : ∀ i, ν i (S i)ᶜ = 0)

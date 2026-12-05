@@ -67,7 +67,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Proof depends on
 
 - [Flatness and étaleness criteria for homomorphisms of group
-  schemes](../../flatness-and-etaleness-criteria-for-group-schemes.md), for item 2
+  schemes](../../flatness-and-etaleness-criteria-steps/flatness-and-etaleness-criteria-for-group-schemes.md), for item 2
 
 ## Sources
 

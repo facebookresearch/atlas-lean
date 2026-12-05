@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Logics/Propositional/NaturalDeduction/Interpolation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d3b65bcc86bcb027e3d69cde58b9b3e28a06748fc885cb33599b9463ac9ae733", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #989). Also: ATLAS-side edit for the v4.36.0 toolchain bump: its declarations move from the namespace `Cslib.Logic.PL` to `Cslib.Logic.LegacyPL`, because CSLib v4.36.0 declares its new `Proposition` as `Cslib.Logic.PL.Proposition`; formal-math needs the same move when it moves to v4.36.0. Its prose now attributes the propositional logic it works with to CSLib v4.35, as restored in `Cslib.Logic.LegacyPL`, instead of to current CSLib. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "0826d35f58a11107cfd050728e31cb072e3ad258c9fc1a1fb1c92a3d0fe04e72"}
+  ]
+}

@@ -21,10 +21,11 @@ mean are allowed. No curve, density or majorant is supplied.
 
 Regularity is `IsRegular (ν i)`: the *raw* price-posting curve
 `q ↦ q * quantilePrice (ν i) q`, where `quantilePrice` is the largest price accepted with
-probability at least `q` (ties accepting), is concave on `(0, 1]`. For a law with finitely many
-atoms the raw curve is linear on each quantile interval between consecutive atoms and drops at
-the knots in general. It is not the piecewise-linear interpolation of the knot revenues that is
-used to call a discrete law regular (compare `FiniteValuePrior.IsRevenueCurve` in
+probability at least `q` (ties accepting), is concave on `(0, 1]`. For a law supported on
+finitely many points the raw curve is linear on each quantile interval between consecutive
+points and drops at the knots in general (a law with finitely many atoms and a continuous part
+need not have linear pieces). It is not the piecewise-linear interpolation of the knot revenues
+that is used to call a discrete law regular (compare `FiniteValuePrior.IsRevenueCurve` in
 `IronedVirtualValuation`). A discrete law can be regular in the interpolated sense without being
 `IsRegular`: two equally likely values `1` and `2` have knot revenues `1` at `q = 1/2` and `1` at
 `q = 1`, so the interpolation `min (2 q) 1` is concave, but the raw curve is `q` on `(1/2, 1]`,
@@ -60,18 +61,25 @@ reading.
 ## Result
 
 Expected revenue is at most `4 * A` for every bound `A` on the expected receipt of every
-nonnegative common price, and at most four times the anonymous-pricing benchmark
-`sSup {∫ anonymousReceipt r ∂(Measure.pi ν) | 0 ≤ r}`, the supremum over actual posted prices,
-which is proved finite for regular laws (`bddAbove_expectedAnonymousRevenue_of_isRegular`).
+nonnegative common price, and at most four times the anonymous-pricing benchmark, the real
+supremum `sSup {∫ anonymousReceipt r ∂(Measure.pi ν) | 0 ≤ r}` over actual posted prices. That
+set is nonempty and bounded above for these laws
+(`bddAbove_expectedAnonymousRevenue_of_isRegular`), so the supremum is its least upper bound, not
+the `0` that `sSup` returns for an unbounded set; it need not be attained.
 
 The ex ante step is `ExAnteRelaxation.integral_sum_payment_le_exAnteRevenue_raw`. Its two side
 conditions are discharged here: concavity of the raw curve on `[0, 1]`
 (`concaveOn_Icc_of_concaveOn_Ioc`, no right limit at `0` is needed) and boundedness of the ex
 ante program (from the threshold/chord bound).
 
-Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous
-pricing”, *Games and Economic Behavior* 118 (2019), §§2–4. The constant four comes from a
-coarse threshold/chord argument, not from their sharp Thm 3.1.
+Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis and Y. Yuan, “Optimal auctions vs.
+anonymous pricing”, arXiv:1507.02615v1 (2015); *Games and Economic Behavior* 118 (2019).
+Their Theorem 1.1 shows that for independent regular values the worst-case ratio of ex ante
+relaxation revenue to optimal anonymous-pricing revenue is `1 + V(Q⁻¹(1))`, evaluated
+numerically as `e ≈ 2.718`, and the introduction derives the same factor for the optimal auction
+against anonymous pricing. Their worst cases are triangular distributions with a top atom, and
+they do not claim that factor is sharp for the optimal auction itself. The constant four here
+comes from a coarse threshold/chord argument.
 -/
 
 @[expose] public section
@@ -85,9 +93,10 @@ section ReportSlices
 
 variable {ι : Type*} [DecidableEq ι]
 
-/-- **Report-slice integrability.** For every bidder `i` and every legal report `s ∈ S i`, the
-slice `t ↦ y (update t i s) i` is Bochner integrable under `μ`. For a payment rule `y` this makes
-`interimPayment μ y i s` the genuine expected payment at report `s`. -/
+/-- **Report-slice integrability.** For every bidder `i` and every report `s ∈ S i`, the slice
+`t ↦ y (update t i s) i` is Bochner integrable under the measure `μ`, which need not be finite or
+normalized. When `μ` is a probability law and `y` is a payment rule, `interimPayment μ y i s` is
+then the expected payment of bidder `i` with report `s`, the others' types drawn from `μ`. -/
 def HasIntegrableReportSlices (μ : Measure (ι → ℝ)) (y : (ι → ℝ) → ι → ℝ) (S : ι → Set ℝ) :
     Prop :=
   ∀ i, ∀ s ∈ S i, Integrable (fun t => y (Function.update t i s) i) μ
@@ -253,13 +262,15 @@ theorem revenueCurve_nonneg (h0 : μ (Iio 0) = 0) {q : ℝ} (hq : q ∈ Icc (0 :
   · rw [← h, revenueCurve, zero_mul]
   · exact mul_nonneg hq.1 (quantilePrice_nonneg h0 h hq.2)
 
-/-- A regular law's revenue curve is concave on the closed interval `[0, 1]`. -/
+/-- For a probability law on `[0, ∞)` that is `IsRegular`, the raw revenue curve is concave on
+the closed interval `[0, 1]`. -/
 theorem IsRegular.concaveOn_Icc (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) :
     ConcaveOn ℝ (Icc (0 : ℝ) 1) (revenueCurve μ) :=
   concaveOn_Icc_of_concaveOn_Ioc hreg (by simp [revenueCurve])
     (fun q hq => revenueCurve_nonneg h0 (Ioc_subset_Icc_self hq))
 
-/-- A posted price earns at most the revenue curve at its acceptance probability. -/
+/-- For a probability law `μ` and any price `r`, the receipt `r * acceptProb μ r` of posting `r`
+to one buyer is at most the raw revenue curve at the acceptance probability of `r`. -/
 theorem mul_acceptProb_le_revenueCurve {r : ℝ} :
     r * acceptProb μ r ≤ revenueCurve μ (acceptProb μ r) := by
   rcases eq_or_lt_of_le (acceptProb_nonneg (μ := μ) r) with h | h
@@ -273,8 +284,10 @@ end Curve
 
 variable {ι : Type*} [Fintype ι]
 
-/-- The anonymous-pricing benchmark of regular laws is finite: by the union bound, a price
-`r` earns at most `∑ i, R i (acceptProb (ν i) r) ≤ ∑ i, 2 * R i (1/2)`. -/
+/-- **The anonymous-pricing receipts are bounded above.** For finitely many independent value
+laws `ν i`, probability laws on `[0, ∞)` with concave raw quantile-revenue curves on `(0, 1]`
+(`IsRegular`), the expected receipts `∫ anonymousReceipt r ∂(Measure.pi ν)` of the nonnegative
+common prices `r` form a set that is bounded above. -/
 theorem bddAbove_expectedAnonymousRevenue_of_isRegular (ν : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) :
@@ -299,14 +312,23 @@ theorem bddAbove_expectedAnonymousRevenue_of_isRegular (ν : ι → Measure ℝ)
 
 variable [DecidableEq ι]
 
-/-- **OPT ≤ 4 · A for arbitrary regular laws.** Any bound `A` on the expected receipt of every
-nonnegative common price bounds by `4 * A` the expected revenue of every ex post feasible
-mechanism that is BIC for all types and reports in `[0, ∞)` and interim IR at type `0`.
+/-- **Revenue at most four times any bound on anonymous-pricing receipts.** For finitely many
+independent value laws `ν i`, probability laws on `[0, ∞)` with concave raw quantile-revenue curves
+on `(0, 1]` (`IsRegular`), consider a mechanism with a measurable allocation rule `p` that is ex
+post feasible at every profile (`p t i ∈ [0, 1]`, `∑ i, p t i ≤ 1`), payments `x` that are jointly
+integrable under `Measure.pi ν`, interim rules that are incentive compatible for all types and
+reports in `[0, ∞)`, and nonnegative interim utility at type `0`. The interim payment at a report is
+the Bochner integral of its payment slice, `0` by convention where that slice is not integrable, so
+`hIC` and `hIR` constrain that value at such reports. If `A` bounds the expected receipt of every
+nonnegative common price, the expected revenue of the mechanism is at most `4 * A`.
 
-Integrability: `hx` is joint Bochner integrability of each payment under `Measure.pi ν`. The
-interim rules in `hIC` and `hIR` are Bochner integrals of report slices; at a report whose
-payment slice is not integrable the interim payment is `0` by convention. See the module
-note and `integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular_of_slices`. -/
+Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous pricing”
+(arXiv:1507.02615v1), Theorem 1.1: for independent regular values, the worst-case ratio of ex ante
+relaxation revenue to optimal anonymous-pricing revenue is `1 + V(Q⁻¹(1))`, which the authors
+evaluate numerically as `e ≈ 2.718`; their introduction derives that optimal auction revenue is at
+most that factor times optimal anonymous-pricing revenue. Their worst cases are triangular
+distributions with an atom at the top value, and they do not claim the factor is sharp for the
+optimal auction against anonymous pricing. The result here is a coarser factor four. -/
 theorem integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular (ν : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i))
@@ -322,17 +344,30 @@ theorem integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular (ν : ι �
   have hle : ∀ y ∈ ExAnteRelaxation.exAnteValues
       (fun i q => q * sSup {v | q ≤ (ν i).real (Ici v)}), y ≤ 4 * A := by
     rintro _ ⟨q, ⟨hq0, hq⟩, rfl⟩
-    exact exAnteRevenue_le_four_mul_of_expectedAnonymousRevenue_le ν h0 hreg hq0 hq hA
+    exact exAnteObjective_le_four_mul_of_expectedAnonymousRevenue_le ν h0 hreg hq0 hq hA
   exact (ExAnteRelaxation.integral_sum_payment_le_exAnteRevenue_raw ν h0 hpm hp hfeas hx hIC hIR
     (fun i => (hreg i).concaveOn_Icc (h0 i)) ⟨4 * A, hle⟩).trans
     (csSup_le (ExAnteRelaxation.exAnteValues_nonempty _) hle)
 
-/-- **OPT ≤ 4 AP for arbitrary regular laws.** The bound against the anonymous-pricing
-benchmark, the supremum over nonnegative common prices of the expected receipt under the
-product law. Integrability conventions as in
-`integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular`; the version with genuine
-report-slice expectations is
-`integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_law_of_slices`. -/
+/-- **Revenue at most four times the anonymous-pricing benchmark.** For finitely many independent
+value laws `ν i`, probability laws on `[0, ∞)` with concave raw quantile-revenue curves on `(0, 1]`
+(`IsRegular`), consider a mechanism with a measurable allocation rule `p` that is ex post feasible
+at every profile (`p t i ∈ [0, 1]`, `∑ i, p t i ≤ 1`), payments `x` that are jointly integrable
+under `Measure.pi ν`, interim rules that are incentive compatible for all types and reports in `[0,
+∞)`, and nonnegative interim utility at type `0`. The interim payment at a report is the Bochner
+integral of its payment slice, `0` by convention where that slice is not integrable, so `hIC` and
+`hIR` constrain that value at such reports. Then the expected revenue of the mechanism is at most
+four times the anonymous-pricing benchmark, the real supremum of the expected receipts of the
+nonnegative common prices (a least upper bound, since that set is bounded above; it need not be
+attained).
+
+Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous pricing”
+(arXiv:1507.02615v1), Theorem 1.1: for independent regular values, the worst-case ratio of ex ante
+relaxation revenue to optimal anonymous-pricing revenue is `1 + V(Q⁻¹(1))`, which the authors
+evaluate numerically as `e ≈ 2.718`; their introduction derives that optimal auction revenue is at
+most that factor times optimal anonymous-pricing revenue. Their worst cases are triangular
+distributions with an atom at the top value, and they do not claim the factor is sharp for the
+optimal auction against anonymous pricing. The result here is a coarser factor four. -/
 theorem integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_law (ν : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i))
@@ -349,11 +384,26 @@ theorem integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_law (ν :
     hIR (fun r hr => le_csSup (bddAbove_expectedAnonymousRevenue_of_isRegular ν h0 hreg)
       ⟨r, hr, rfl⟩)
 
-/-- **Faithful reading, any bound `A`.** The same inequality when every payment slice at every
-legal report `s ≥ 0` is integrable (`HasIntegrableReportSlices … (fun _ => Ici 0)`). Then
-`interimPayment (Measure.pi ν) x i s` is the genuine expected payment of bidder `i` reporting
-`s` (allocation slices are always integrable, `integrable_allocSlice`), so `hIC` and `hIR`
-are the Bayesian incentive and participation constraints on `[0, ∞)`. -/
+/-- **Revenue at most four times any bound on anonymous-pricing receipts, with integrable
+payment slices.** For finitely many independent value laws `ν i`,
+probability laws on `[0, ∞)` with concave raw quantile-revenue curves on `(0, 1]`
+(`IsRegular`), consider a mechanism with a measurable allocation rule `p` that is ex post
+feasible at every profile (`p t i ∈ [0, 1]`, `∑ i, p t i ≤ 1`), payments `x` that are jointly
+integrable under `Measure.pi ν`, interim rules that are incentive compatible for all types and
+reports in `[0, ∞)`, and nonnegative interim utility at type `0`. In addition, the payment slice
+`t ↦ x (update t i s) i` is integrable at every report `s ≥ 0`, so the interim payment at every
+legal report is the expected payment and `hIC`, `hIR` are the Bayesian incentive and
+participation constraints. If `A` bounds the expected receipt of every nonnegative common
+price, the expected revenue of the mechanism is at most `4 * A`.
+
+Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous pricing”
+(arXiv:1507.02615v1), Theorem 1.1: for independent regular values, the worst-case ratio of
+ex ante relaxation revenue to optimal anonymous-pricing revenue is `1 + V(Q⁻¹(1))`, which the
+authors evaluate numerically as `e ≈ 2.718`; their introduction derives that optimal auction
+revenue is at most that factor times optimal anonymous-pricing revenue. Their worst cases are
+triangular distributions with an atom at the top value, and they do not claim the factor is
+sharp for the optimal auction against anonymous pricing. The result here is a coarser factor
+four. -/
 theorem integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular_of_slices
     (ν : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i))
@@ -370,9 +420,25 @@ theorem integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular_of_slices
   integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular ν h0 hreg hpm hp hfeas hx hIC
     hIR hA
 
-/-- **Faithful reading, OPT ≤ 4 AP for arbitrary regular laws.** The benchmark form with every
-payment slice at every legal report `s ≥ 0` integrable, so that the interim rules in `hIC` and
-`hIR` are genuine expectations at every report. -/
+/-- **Revenue at most four times the anonymous-pricing benchmark, with integrable payment slices.**
+For finitely many independent value laws `ν i`, probability laws on `[0, ∞)` with concave raw
+quantile-revenue curves on `(0, 1]` (`IsRegular`), consider a mechanism with a measurable allocation
+rule `p` that is ex post feasible at every profile (`p t i ∈ [0, 1]`, `∑ i, p t i ≤ 1`), payments
+`x` that are jointly integrable under `Measure.pi ν`, interim rules that are incentive compatible
+for all types and reports in `[0, ∞)`, and nonnegative interim utility at type `0`. In addition, the
+payment slice `t ↦ x (update t i s) i` is integrable at every report `s ≥ 0`, so the interim payment
+at every legal report is the expected payment and `hIC`, `hIR` are the Bayesian incentive and
+participation constraints. Then the expected revenue of the mechanism is at most four times the
+anonymous-pricing benchmark, the real supremum of the expected receipts of the nonnegative common
+prices (a least upper bound, since that set is bounded above; it need not be attained).
+
+Source: Alaei, Hartline, Niazadeh, Pountourakis and Yuan, “Optimal auctions vs. anonymous pricing”
+(arXiv:1507.02615v1), Theorem 1.1: for independent regular values, the worst-case ratio of ex ante
+relaxation revenue to optimal anonymous-pricing revenue is `1 + V(Q⁻¹(1))`, which the authors
+evaluate numerically as `e ≈ 2.718`; their introduction derives that optimal auction revenue is at
+most that factor times optimal anonymous-pricing revenue. Their worst cases are triangular
+distributions with an atom at the top value, and they do not claim the factor is sharp for the
+optimal auction against anonymous pricing. The result here is a coarser factor four. -/
 theorem integral_sum_payment_le_four_mul_anonymousPricing_of_isRegular_law_of_slices
     (ν : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i))
