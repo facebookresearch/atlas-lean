@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/RepresentationTheory/Rep/ZModRestrictRes.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "95a42d1cb73b99e6bfceee5a40ea5a73bd6da35888037c4fda10430d7ea67924", "rationale": "The acting-group/scalar restriction comparison now lives in Rep, uses the native reflexive isomorphism, and permits independent group/carrier universes. This generalizes the original universe-zero comparison without changing its objects, maps or equations; mathematical documentation and source credits remain. Also: Add a bold title lead to the docstring of `zmodRestrictIntResIso`.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "3a40179a115aeddf7caf2aa061034db539d64080915562485602e7abc6c180c7"}
+  ]
+}

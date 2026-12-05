@@ -40,6 +40,11 @@ strict for `k ≥ 2`; the test file checks a strict instance).
 * `mayContain_insertAll_empty_iff`: after inserting a list into an empty filter, `y` is reported
   present iff every bit `y` selects is selected by some stored element: the event analysed
   below.
+* `insert_insert_comm`: two insertions commute, so `insert` is right-commutative.
+* `storeSet_eq_insertAll` and `mayContain_storeSet_iff`: the filter `storeSet hashes S` that
+  stores a finite set `S` is the empty filter after inserting the elements of `S` once each, in
+  any order, and it reports `y` present iff every bit `y` selects is selected by some element of
+  `S`; it reports every element of `S` present (`mayContain_storeSet_of_mem`).
 * `card_unset`: exactly `(m - 1) ^ (n * k)` outcomes leave a given bit unset, so a bit is unset
   with probability `(1 - 1/m) ^ (n * k)` (`prob_unset`).
 * `expected_fraction_set`: the expected fraction of set bits is `1 - (1 - 1/m) ^ (n * k)`.
@@ -60,6 +65,8 @@ Not covered: the exact closed form of the rate via Stirling numbers of the secon
   (1970), 422–426.
 * P. Bose, H. Guo, E. Kranakis, A. Maheshwari, P. Morin, J. Morrison, M. Smid and Y. Tang,
   *On the false-positive rate of Bloom filters*, Inform. Process. Lett. 108 (2008), 210–213.
+* K. Salikhov, G. Sacomoto and G. Kucherov, *Using cascading Bloom filters to improve the memory
+  usage for de Brujin graphs*, Algorithms Mol. Biol. 9 (2014), 2.
 -/
 
 @[expose] public section
@@ -111,6 +118,76 @@ theorem mayContain_insertAll_empty_iff (hashes : List (α → Fin m)) (xs : List
   refine forall₂_congr fun h _ => ?_
   rw [bit_insertAll_iff]
   simp [empty]
+
+-- Insertion keeps the hash functions.
+private theorem hashes_insert (F : BloomFilter α m) (x : α) : (F.insert x).hashes = F.hashes :=
+  rfl
+
+-- Two Bloom filters with the same hash functions and the same bits are equal.
+private theorem bloomFilter_ext {F G : BloomFilter α m} (hh : F.hashes = G.hashes)
+    (hb : F.bits = G.bits) : F = G := by
+  cases F
+  cases G
+  cases hh
+  cases hb
+  rfl
+
+/-- **Bloom filter insertions commute.** For a Bloom filter `F` and elements `x` and `y`,
+inserting `x` and then `y` gives the same filter as inserting `y` and then `x`. -/
+theorem insert_insert_comm (F : BloomFilter α m) (x y : α) :
+    (F.insert x).insert y = (F.insert y).insert x := by
+  refine bloomFilter_ext rfl (Vector.ext fun i hi => Bool.eq_iff_iff.mpr ?_)
+  have h1 := BloomFilter.bit_insert_iff (F.insert x) y ⟨i, hi⟩
+  have h2 := BloomFilter.bit_insert_iff (F.insert y) x ⟨i, hi⟩
+  have h3 := BloomFilter.bit_insert_iff F x ⟨i, hi⟩
+  have h4 := BloomFilter.bit_insert_iff F y ⟨i, hi⟩
+  simp only [Fin.getElem_fin, hashes_insert] at h1 h2 h3 h4
+  rw [h1, h2, h3, h4]
+  exact or_right_comm
+
+instance : RightCommutative (BloomFilter.insert (α := α) (m := m)) := ⟨insert_insert_comm⟩
+
+/-- **Bloom filter storing a finite set.** For a list `hashes` of hash functions
+`α → {0, …, m - 1}` and a finite set `S ⊆ α`, `storeSet hashes S` is the Bloom filter with these
+hash functions obtained from the empty filter by inserting every element of `S`. Insertions
+commute (`insert_insert_comm`), so the order of the insertions does not matter.
+
+Source: K. Salikhov, G. Sacomoto and G. Kucherov, "Using cascading Bloom filters to improve the
+memory usage for de Brujin graphs", *Algorithms for Molecular Biology* 9 (2014) 2, section
+"Preliminaries".
+https://doi.org/10.1186/1748-7188-9-2 -/
+def storeSet (hashes : List (α → Fin m)) (S : Finset α) : BloomFilter α m :=
+  S.val.foldl BloomFilter.insert (BloomFilter.empty hashes)
+
+/-- **A stored set is inserted element by element.** For every list `l` whose elements are exactly
+those of a finite set `S`, each once, in any order, the Bloom filter with hash functions `hashes`
+that stores `S` is the empty filter with the same hash functions after inserting the elements of
+`l` one after another. -/
+theorem storeSet_eq_insertAll (hashes : List (α → Fin m)) {S : Finset α} {l : List α}
+    (hl : (l : Multiset α) = S.val) :
+    storeSet hashes S = (BloomFilter.empty hashes).insertAll l := by
+  rw [storeSet, ← hl, Multiset.coe_foldl]
+  rfl
+
+/-- **Membership query of a stored set.** The Bloom filter with hash functions `hashes` that
+stores `S` accepts `y` if and only if, for every hash function `h`, some element `x ∈ S` and some
+hash function `h'` satisfy `h' x = h y`. -/
+theorem mayContain_storeSet_iff (hashes : List (α → Fin m)) (S : Finset α) (y : α) :
+    (storeSet hashes S).mayContain y = true ↔ ∀ h ∈ hashes, ∃ x ∈ S, ∃ h' ∈ hashes, h' x = h y := by
+  rw [storeSet_eq_insertAll hashes (Finset.coe_toList S),
+    BloomFilter.mayContain_insertAll_empty_iff]
+  simp only [Finset.mem_toList]
+
+/-- **A Bloom filter has no false negatives.** The Bloom filter that stores a finite set `S`
+accepts every element of `S`.
+
+Source: K. Salikhov, G. Sacomoto and G. Kucherov, "Using cascading Bloom filters to improve the
+memory usage for de Brujin graphs", *Algorithms for Molecular Biology* 9 (2014) 2, section
+"Preliminaries".
+https://doi.org/10.1186/1748-7188-9-2 -/
+theorem mayContain_storeSet_of_mem (hashes : List (α → Fin m)) {S : Finset α} {x : α}
+    (hx : x ∈ S) : (storeSet hashes S).mayContain x = true :=
+  (mayContain_storeSet_iff hashes S x).2 fun h hh => ⟨x, hx, h, hh, rfl⟩
 
 end Insert
 
@@ -378,6 +455,25 @@ theorem log_mul_log_one_sub_eq_iff {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1) :
 function of a real number `κ` of hash functions. -/
 noncomputable def expApprox (m n : ℕ) (κ : ℝ) : ℝ := (1 - Real.exp (-κ * n / m)) ^ κ
 
+-- For a nonnegative real number `κ` of hash functions, the approximation lies in `[0, 1]` (the
+-- quotient by `m` is `0` when `m = 0`).
+theorem expApprox_nonneg_le_one {κ : ℝ} (hκ : 0 ≤ κ) (m n : ℕ) :
+    0 ≤ expApprox m n κ ∧ expApprox m n κ ≤ 1 := by
+  unfold expApprox
+  have hκn : 0 ≤ κ * n := mul_nonneg hκ (Nat.cast_nonneg n)
+  have hx : -κ * n / m ≤ 0 :=
+    div_nonpos_of_nonpos_of_nonneg (by linarith [neg_mul κ (n : ℝ)]) (Nat.cast_nonneg m)
+  have h1 := Real.exp_le_one_iff.mpr hx
+  have h2 := Real.exp_pos (-κ * n / m)
+  exact ⟨Real.rpow_nonneg (by linarith) _, Real.rpow_le_one (by linarith) (by linarith) hκ⟩
+
+-- For a natural number `h` of hash functions, the approximation is the natural power
+-- `(1 - exp (-(h n / m))) ^ h`.
+theorem expApprox_natCast_eq (m n h : ℕ) :
+    expApprox m n h = (1 - Real.exp (-(h * n / m))) ^ h := by
+  unfold expApprox
+  rw [Real.rpow_natCast, neg_mul, neg_div]
+
 /-- At `κ = (m / n) log 2` half of the bits are expected to be set and the approximation is
 `(1 / 2) ^ κ`. -/
 theorem expApprox_at_optimum {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
@@ -420,6 +516,38 @@ theorem expApprox_optimal {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {κ : ℝ} (hκ 
     ring
   rw [this]
   exact div_le_div_of_nonneg_right (by linarith) hr0.le
+
+-- The minimiser of `expApprox_optimal` is the only one: on real `κ > 0`, the approximation takes
+-- its minimum value only at `κ = (m / n) log 2`.
+theorem eq_of_expApprox_eq {m n : ℕ} (hm : 0 < m) (hn : 0 < n) {κ : ℝ} (hκ : 0 < κ)
+    (heq : expApprox m n κ = expApprox m n (m / n * Real.log 2)) :
+    κ = m / n * Real.log 2 := by
+  have hmR : (0 : ℝ) < m := by exact_mod_cast hm
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  set t : ℝ := Real.exp (-κ * n / m) with ht
+  have ht0 : 0 < t := Real.exp_pos _
+  have ht1 : t < 1 := by
+    rw [ht, Real.exp_lt_one_iff]
+    have : 0 < κ * n / m := by positivity
+    linarith [show -κ * n / m = -(κ * n / m) by ring]
+  have hlogt : Real.log t = -κ * n / m := by rw [ht, Real.log_exp]
+  rw [expApprox_at_optimum hm hn, Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 1 / 2), one_div,
+    Real.log_inv, expApprox, ← ht, Real.rpow_def_of_pos (by linarith), Real.exp_eq_exp] at heq
+  have hprod : Real.log t * Real.log (1 - t) = Real.log 2 ^ 2 := by
+    have hκ' : κ = -Real.log t * m / n := by
+      rw [hlogt]
+      field_simp
+    rw [hκ'] at heq
+    have h2 : Real.log (1 - t) * (-Real.log t * m / n) * (n / m) =
+        -Real.log 2 * (m / n * Real.log 2) * (n / m) := by rw [heq]
+    field_simp at h2
+    linarith
+  have hhalf : t = 1 / 2 := (log_mul_log_one_sub_eq_iff ht0 ht1).1 hprod
+  have hlog : -κ * n / m = -Real.log 2 := by
+    rw [← hlogt, hhalf, one_div, Real.log_inv]
+  field_simp at hlog
+  field_simp
+  linarith
 
 end OptimalK
 
