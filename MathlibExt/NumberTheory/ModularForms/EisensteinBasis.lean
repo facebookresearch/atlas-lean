@@ -86,8 +86,7 @@ Eisenstein type**, as an explicit hypothesis, stated on `q`-coefficients. For `N
 The proposition is stated for every `k : ℕ`. It asks for spanning by this family on the positive
 coefficients and for a trivial intersection with the cusp forms; it does not ask that the sequences
 be coefficients of modular forms, nor that they form a basis. As background: Stein's Theorems 5.8
-and 5.9 give a basis of `E_k(N, ε)` by such series with primitive characters and `u v t ∣ N`; the
-hypothesis asserts only that the wider family above spans the Eisenstein part, and directness. That
+and 5.9 give a basis of `E_k(N, ε)` by such series with primitive characters and `u v t ∣ N`. That
 the cusp forms of type `(k, ε)` are stable under the `T_p`, `p ∤ N`, is not part of the hypothesis:
 it is `CuspForm.hasNebentypus_heckeT_and_qCoeff`.
 
