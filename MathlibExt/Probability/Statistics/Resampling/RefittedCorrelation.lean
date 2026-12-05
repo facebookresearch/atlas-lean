@@ -44,7 +44,7 @@ private theorem sxy_pos_iff_varies (x : ι → ℝ) :
     by_contra! hc
     have hv := (sampleVar_eq_zero_iff (x := x)).2 hc
     have hz := sub_sampleMean_eq_zero_of_sampleVar_eq_zero hv
-    simpa [sxy_self_eq, hz] using hp
+    simp [sxy_self_eq, hz] at hp
   · rintro ⟨i, j, hij⟩
     by_contra! hn
     have hz := le_antisymm hn (sxy_self_nonneg x)
@@ -68,7 +68,7 @@ noncomputable def signedPearson? (x y : ι → ℝ) : Option ℝ :=
 theorem signedPearson_mem_Icc {x y : ι → ℝ} {r : ℝ} (hr : signedPearson? x y = some r) :
     r ∈ Set.Icc (-1) 1 := by
   by_cases hp : 0 < Real.sqrt (sxy x x * sxy y y)
-  · simp only [signedPearson?, if_pos hp, Option.some.injEq] at hr
+  · simp only [signedPearson?, ite_eq_left hp, Option.some.injEq] at hr
     rw [← hr]
     apply abs_le.mp
     rw [abs_div, abs_of_pos hp, div_le_iff₀ hp, one_mul]
@@ -91,7 +91,10 @@ theorem refittedScore_isSome_iff (fit : (ι → ℝ) → Option (ι → ℝ)) (x
   cases hf : fit x with
   | none => simp [refittedScore?, hf]
   | some y =>
-    by_cases hp : 0 < Real.sqrt (sxy x x * sxy y y) <;> simp [refittedScore?, hf, signedPearson?, hp]
+    by_cases hp : 0 < Real.sqrt (sxy x x * sxy y y) <;>
+      simp [refittedScore?, hf, signedPearson?, hp]
+    · exact Real.sqrt_pos.mp hp
+    · exact le_of_not_gt fun h => hp (Real.sqrt_pos.mpr h)
 
 variable {I : ℕ}
 
@@ -129,13 +132,15 @@ theorem range_rawUpperTail (hI : 0 < I) (t : ℝ) :
     have hc : (Finset.univ : Finset (Fin k)).card = (Finset.univ.filter fun j => t ≤ d j).card := by
       refine Finset.card_bij (fun j _ => (⟨j.val, lt_of_lt_of_le j.isLt hk⟩ : Fin I))
         (fun j _ => Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp [d, j.isLt]⟩)
-        (fun _ _ _ _ he => Fin.ext (congrArg Fin.val he)) ?_
+        (fun _ _ _ _ he => by
+          have hv := congrArg (fun z : Fin I => z.val) he
+          exact Fin.ext hv) ?_
       intro j hj
       have hlt : j.val < k := by
         by_contra h
         have hv := (Finset.mem_filter.mp hj).2
         change t ≤ (if j.val < k then t else t - 1) at hv
-        rw [if_neg h] at hv
+        rw [ite_eq_right h] at hv
         linarith
       exact ⟨⟨j.val, hlt⟩, Finset.mem_univ _, Fin.ext rfl⟩
     rw [rawUpperTail_eq_count, ← hc, Finset.card_univ, Fintype.card_fin]
@@ -147,7 +152,8 @@ theorem empiricalPValue_sub_rawUpperTail (hI : 0 < I) (t : ℝ) (d : Fin I → �
   have hi : (I : ℝ) ≠ 0 := (Nat.cast_pos.mpr hI).ne'
   have hi' : (I : ℝ) + 1 ≠ 0 := by positivity
   simp only [empiricalPValue, Fintype.card_fin, rawUpperTail_eq_count]
-  field_simp [hi, hi'] <;> ring
+  field_simp [hi, hi']
+  ring
 
 theorem empiricalPValue_eq_rawUpperTail_iff (hI : 0 < I) (t : ℝ) (d : Fin I → ℝ) :
     empiricalPValue t d = rawUpperTail hI t d ↔ rawUpperTail hI t d = 1 := by
@@ -205,13 +211,14 @@ theorem refittedUpperTail_of_scores (hI : 0 < I) {fit : (ι → ℝ) → Option 
   simp [completeUpperTail?]
 
 /-- For a fixed threshold and independent draws with replacement from a finite mass function,
-the expected raw fraction is the one-draw upper-tail probability, including atoms at the threshold. -/
+the expected raw fraction is the one-draw upper-tail probability, including atoms at the
+threshold. -/
 theorem expectation_rawUpperTail {α : Type*} [Fintype α] (hI : 0 < I) (p : PMF α)
     (s : α → ℝ) (t : ℝ) :
     expectation (fun ω : Fin I → α => ∏ i, (p (ω i)).toReal)
         (fun ω => rawUpperTail hI t fun i => s (ω i)) =
       prob (fun a => (p a).toReal) (Finset.univ.filter fun a => t ≤ s a) := by
-  letI : Nonempty (Fin I) := ⟨⟨0, hI⟩⟩
+  let : Nonempty (Fin I) := ⟨⟨0, hI⟩⟩
   have hm (v : Fin I → ℝ) : rawUpperTail hI t v =
       sampleMean (fun i => if t ≤ v i then (1 : ℝ) else 0) := by
     simp [rawUpperTail, empCDF_eq_sum_div, sampleMean_eq_sum_div]
