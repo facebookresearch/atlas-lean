@@ -30,8 +30,9 @@ import Mathlib.Tactic.NormNum
   point of the domain `a > c > 0`, `b > d > 0` where `c > b`, so that `g_2(1) > f_2(1)`, the
   parameter is `ξ_2(1) = 5 / 11` at `w = 1 / 4` and `3 / 7` at `w = 1 / 2`, and the fixation
   probability falls from `25 / 61` to `9 / 25`. So on that domain the sign of `∂p_N(i)/∂w` needs
-  a condition such as `g_N < f_N` at the interior states, which the theorem shows to be
-  sufficient; it is not necessary.
+  a condition such as `g_N < f_N` at the interior states, which
+  `parameterDerivatives_frequencyDependentWrightFisher` shows to be sufficient; it is not
+  necessary.
 -/
 
 namespace DomainsTest.Biology.Ecology.FrequencyDependentWrightFisher

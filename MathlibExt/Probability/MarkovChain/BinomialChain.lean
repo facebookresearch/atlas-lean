@@ -93,8 +93,9 @@ nowhere lowering (raising) them, gives a positive (negative) derivative at every
 
 * T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, *Moran-type bounds for the fixation
   probability in a frequency-dependent Wright–Fisher model*, J. Math. Biol. 76 (2018), 1–35,
-  <https://doi.org/10.1007/s00285-017-1137-2>: Lemma 1, Theorem 4 and Proposition 2, with their
-  proofs in Section 5 (Proposition 3 in Section 5.3).
+  <https://doi.org/10.1007/s00285-017-1137-2>: Lemma 1 (proved in Section 5.1), Theorem 4
+  (derived from it in Section 3.3) and Proposition 2 (proved in Section 5.3, through
+  Proposition 3).
 * P. A. P. Moran, *The survival of a mutant gene under selection. II*, J. Austral. Math. Soc. 1
   (1960), 485–491, from which Chumley et al. take the inequalities and the constants `ρ`, `θ`.
 -/
