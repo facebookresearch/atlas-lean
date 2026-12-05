@@ -25,14 +25,6 @@ Inclusion of pattern languages, $L_E(\alpha) \subseteq L_E(\beta)$ or $L_{NE}(\a
 et al. for unbounded alphabets; Freydenberger and Reidenbach, and later work, for fixed alphabets), and so is inclusion with
 regular constraints.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. Nowotka and M. Wiedenhöft, "The equivalence problem of E-pattern languages with regular constraints is undecidable", *Theoretical Computer Science* 1083, article 116126, 2026, doi:10.1016/j.tcs.2026.116126; conference version in *Implementation and Application of Automata (CIAA 2024)*, Lecture Notes in Computer Science, pp. 276–288, Springer, 2024, doi:10.1007/978-3-031-71112-1_20. Read in arXiv:2411.07275v1: Section 2 (patterns, substitutions, erasing and non-erasing pattern languages, regular constraints) and the known results of Section 2.2 (Theorem 2 on inclusion and Corollary 3 for regular constraints), with the numbering of that version.
