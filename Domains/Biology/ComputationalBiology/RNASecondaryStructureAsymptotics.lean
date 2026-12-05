@@ -38,8 +38,8 @@ of `(U_n / S_n) / n`.
 * `structs m n`: the secondary structures on `n` points with minimum hairpin `m`.
 * `S m n`: their number `S_n`.
 * `total m n f`: the sum `∑_P f(P)` of a statistic `f` over them.
-* `unpaired n P`: `n - 2 |P|`, which for a structure `P` on `n` points is its number of unpaired
-  points.
+* `unpaired n P`: `n - 2 |P|`, read as `0` when `2 |P| > n`, which for a structure `P` on `n`
+  points is its number of unpaired points.
 
 ## Main results
 
@@ -75,14 +75,18 @@ Source: Hofacker, Schuster and Stadler (1998), equation (1). -/
 noncomputable def S (m n : ℕ) : ℝ :=
   (structs m n).card
 
-/-- The **sum over structures** of a statistic `f`: `∑_{P} f(P)`.
+/-- The **sum over structures** of a statistic `f`: `∑_{P} f(P)`. The source forms these sums for
+particular statistics, among them the numbers `U_n` of unpaired points and `P_n` of base pairs
+summed over all structures on `n` points.
 
-Source: Hofacker, Schuster and Stadler (1998), Remark 4.18 (the sums `U_n` and `P_n`). -/
+Source: Hofacker, Schuster and Stadler (1998), Section 3.2 and Remark 4.18. -/
 noncomputable def total (m n : ℕ) (f : Finset (ℕ × ℕ) → ℕ) : ℝ :=
   ∑ P ∈ structs m n, (f P : ℝ)
 
 /-- `n - 2 |P|`: the number of **unpaired points** of `P` when `P` is a structure on `n` points,
-in which every point lies in at most one pair.
+in which every point lies in at most one pair (`unpaired_eq_card_filter`); for other sets of pairs
+`n - 2 |P|` is read as `0` when `2 |P| > n`. In the source a point of a structure is unpaired when
+it lies in no base pair.
 
 Source: Hofacker, Schuster and Stadler (1998), Section 2.1 (unpaired points) and Remark 4.18. -/
 def unpaired (n : ℕ) (P : Finset (ℕ × ℕ)) : ℕ :=
