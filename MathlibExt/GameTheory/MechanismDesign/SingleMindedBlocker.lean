@@ -151,7 +151,7 @@ theorem mem_thresholdSet_of_price_lt (hk : 0 < k) (hb : price s R k < b) :
   rw [price, ← lt_div_sqrt_iff hk] at hb
   exact (le_blockerScore hj).trans_lt hb
 
-/-- When `k > 0`, every bid strictly below `price s R k` lies outside `thresholdSet s before R k`. -/
+/-- When `k > 0`, a bid strictly below `price s R k` is not in `thresholdSet s before R k`. -/
 theorem notMem_thresholdSet_of_lt_price (hk : 0 < k) (hb : b < price s R k) :
     b ∉ thresholdSet s before R k :=
   fun hm ↦ (price_le_of_mem hk hm).not_gt hb
