@@ -40,7 +40,7 @@ These assumptions hold throughout unless a lesson varies one explicitly.
 
 ## Reading the formal anchors
 
-Every lesson ends with **Formal anchors**: the Atlas statement pages it relies on and any Lean declarations not already linked in its text, from the repository at revision [`6692a81`](https://github.com/facebookresearch/atlas-lean/tree/6692a8189dd4321c31d539210ae24d59bc65f5b8) (December 5, 2026, UTC). Declaration names are relative to the namespace `MathlibExt.GameTheory.MechanismDesign` unless they begin with `ProbabilityTheory` or are global (`vickreyPrice`, `vickreyWinner`, `vickreyUtility`, `myersonPayment`, `myerson_payment_dsic`, `myerson_payment_zero`).
+Every lesson ends with **Formal anchors**: the Atlas statement pages it relies on and any Lean declarations not already linked in its text, from the repository at revision [`a936e37`](https://github.com/facebookresearch/atlas-lean/tree/a936e371532d4bdc94018e04e87989ad23ee0e13) (December 5, 2026, UTC). Declaration names are relative to the namespace `MathlibExt.GameTheory.MechanismDesign` unless they begin with `ProbabilityTheory` or are global (`vickreyPrice`, `vickreyWinner`, `vickreyUtility`, `myersonPayment`, `myerson_payment_dsic`, `myerson_payment_zero`).
 
 - A declaration name links to its roadmap page when one is linked to it, and otherwise to its line in the Lean source.
 - A **statement page** is a roadmap page that states a result; the site shows whether a Lean declaration is linked to it. A statement page is not a proof.
@@ -50,11 +50,11 @@ Read each declaration's hypotheses before using it. Several differ from the text
 
 ## Checking the Lean exercises
 
-Each worked solution ends with **Checked in Lean**, which links the exact checks of that exercise: a line of a Lean file in this directory, a library test or library file, or a file in a pull request (pinned to a commit and marked as not merged at the snapshot). Library links pin `main` at revision [`6692a81`](https://github.com/facebookresearch/atlas-lean/tree/6692a8189dd4321c31d539210ae24d59bc65f5b8) (December 5, 2026, UTC), which is also the **snapshot** for merge status; pull requests may have merged since. These files are not modules of the library, and the repository's continuous integration does not build them.
+Each worked solution ends with **Checked in Lean**, which links the exact checks of that exercise: a line of a Lean file in this directory, a library test, or a library file. Library links pin `main` at revision [`a936e37`](https://github.com/facebookresearch/atlas-lean/tree/a936e371532d4bdc94018e04e87989ad23ee0e13) (December 5, 2026, UTC). These files are not modules of the library, and the repository's continuous integration does not build them.
 
-**Status.** At revision [`6692a81`](https://github.com/facebookresearch/atlas-lean/tree/6692a8189dd4321c31d539210ae24d59bc65f5b8) (December 5, 2026, UTC) of `main`, all fifteen of these files compile with `main` alone:
+**Status.** At revision [`a936e37`](https://github.com/facebookresearch/atlas-lean/tree/a936e371532d4bdc94018e04e87989ad23ee0e13) (December 5, 2026, UTC) of `main`, all fifteen of these files compile with `main` alone:
 
-| Lean file | With `main` at `6692a81` |
+| Lean file | With `main` at `a936e37` |
 | --- | --- |
 | [Capstone.lean](Capstone.lean) | compiles |
 | [CapstoneDerivations.lean](CapstoneDerivations.lean) | compiles |
@@ -74,7 +74,7 @@ Each worked solution ends with **Checked in Lean**, which links the exact checks
 
 Each recipe checks the course files (the sources in this directory) with `lake env lean` and first builds, with `lake build`, only the library modules they import; the library code comes from the checkout the recipe runs in. Both recipes run in a child `bash` (version 3.2 or later, so the stock macOS shell works), so a failure stops the recipe without closing your shell, and both stop if a course file or the list of imported modules is missing. Both recipes fetch Mathlib's prebuilt build with `lake exe cache get` before building; the package versions are the checkout's own.
 
-**All the files.** In a checkout that contains this course and revision [`6692a81`](https://github.com/facebookresearch/atlas-lean/tree/6692a8189dd4321c31d539210ae24d59bc65f5b8) (December 5, 2026, UTC) of `main` or a later one, run from the repository root:
+**All the files.** In a checkout that contains this course and revision [`a936e37`](https://github.com/facebookresearch/atlas-lean/tree/a936e371532d4bdc94018e04e87989ad23ee0e13) (December 5, 2026, UTC) of `main` or a later one, run from the repository root:
 
 ```sh
 bash <<'EOF'
