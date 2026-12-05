@@ -1,10 +1,10 @@
 # Positive spanning sets and first-order form closure
 
-For vectors $a_1, \dots, a_j \in \mathbb{R}^n$ let $F = [a_1 \cdots a_j] \in \mathbb{R}^{n \times j}$ and let $\operatorname{pos}(a_1, \dots, a_j) = \{\sum_i k_i a_i : k_i \ge 0\}$ be their positive span. Then:
+For nonnegative integers $n,j$ and vectors $a_1, \dots, a_j \in \mathbb{R}^n$ let $F = [a_1 \cdots a_j] \in \mathbb{R}^{n \times j}$ and let $\operatorname{pos}(a_1, \dots, a_j) = \{\sum_i k_i a_i : k_i \ge 0\}$ be their positive span. Then:
 
 1. **Linear test.** $\operatorname{pos}(a_1, \dots, a_j) = \mathbb{R}^n$ if and only if $\operatorname{rank} F = n$ and $Fk = 0$ for some $k$ with every $k_i > 0$.
 2. **Dual test.** $\operatorname{pos}(a_1, \dots, a_j) = \mathbb{R}^n$ if and only if the only $c \in \mathbb{R}^n$ with $a_i^\top c \ge 0$ for every $i$ is $c = 0$.
-3. **Counting.** If $\operatorname{pos}(a_1, \dots, a_j) = \mathbb{R}^n$ then $j \ge n + 1$, and $n + 1$ vectors suffice: $e_1, \dots, e_n, -(e_1 + \dots + e_n)$.
+3. **Counting in positive dimension.** Let $n>0$. If $\operatorname{pos}(a_1, \dots, a_j) = \mathbb{R}^n$ then $j \ge n + 1$, and $n + 1$ vectors suffice: $e_1, \dots, e_n, -(e_1 + \dots + e_n)$.
 
 In grasping, a body touched at stationary frictionless point contacts with contact wrenches $\mathcal{F}_1, \dots, \mathcal{F}_j$ admits only the twists $\mathcal{V}$ with $\mathcal{F}_i^\top\mathcal{V} \ge 0$ to first order, and it is in **first-order form closure** when only $\mathcal{V} = 0$ is admitted. By part 2 this means $\operatorname{pos}(\mathcal{F}_1, \dots, \mathcal{F}_j)$ is the whole wrench space, $\mathbb{R}^3$ for planar and $\mathbb{R}^6$ for spatial bodies, and by part 3 at least $4$ contacts are needed for a planar body and $7$ for a spatial one.
 
