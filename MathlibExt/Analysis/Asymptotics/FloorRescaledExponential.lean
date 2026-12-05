@@ -88,7 +88,6 @@ private theorem floor_div_index (hs : 0 < s) :
   have h' := h.mul_const s
   rw [one_mul] at h'
   refine h'.congr fun n => ?_
-  change (⌊s * n⌋₊ : ℝ) / (s * n) * s = (⌊s * n⌋₊ : ℝ) / n
   rw [mul_comm s (n : ℝ), ← div_div, div_mul_cancel₀ _ hs.ne']
 
 private theorem model_cancellation (ha : 0 < a) (hb : 0 < b) (hd : 0 < d)
@@ -138,8 +137,6 @@ public theorem tendsto_corrected_ratio (ha : 0 < a) (hab : a < b) (hb : b < 1)
   rw [one_mul] at hlim
   refine hlim.congr' ?_
   filter_upwards [eventually_gt_atTop (0 : ℕ), hm.eventually_gt_atTop 0, hne] with n hn hmn hQ
-  change (f n / g (m n)) / (profile c μ a n / profile d μ b (m n)) *
-    (c / d * ((m n : ℝ) / n) ^ μ) = _
   rw [← model_cancellation ha (ha.trans hab) hd hlog hn hmn, ← mul_assoc, div_mul_cancel₀ _ hQ]
 
 /-- **Uncorrected comparison.** Eventually the sampled denominator is positive and the
@@ -215,7 +212,8 @@ private theorem log_rate (hc : 0 < c) (ha : 0 < a) (hf : f ~[atTop] profile c μ
   change Real.log (f n / profile c μ a n) * (1 / (n : ℝ)) + Real.log c / n +
     (-μ) * (Real.log n / n) - Real.log a = Real.log (f n) / n
   rw [Real.log_div hfn.ne' (profile_pos hc ha hn).ne', hval]
-  field_simp [hn'.ne'] <;> ring
+  field_simp [hn'.ne']
+  ring
 
 private theorem root_of_log_rate {u : ℕ → ℝ} (ha : 0 < a) (hu : ∀ᶠ n in atTop, 0 < u n)
     (h : Tendsto (fun n : ℕ => Real.log (u n) / n) atTop (𝓝 (-Real.log a))) :
