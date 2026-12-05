@@ -227,8 +227,8 @@ private theorem yC'_solves : SolvesCrosstalkSystem wC (1 / 2) pC qC yC' :=
     (((crosstalk_stationary_cooperation (1 / 2) pC qC wC_nonneg wC_symm wC_diag).1 yC).1
       yC_steady)
 
-/- By item 2, the recursion never changes the state of player 0 towards player 2, whatever the
-states and previous co-player states; directly, `crosstalkStep` at `(0, 2)` returns `y 0 2`. -/
+/- By item 2, the recursion never changes the entry `y 0 2`, whatever the states and previous
+co-player states; directly, `crosstalkStep` at `(0, 2)` returns `y 0 2`. -/
 private theorem crosstalkStep_wC_zero_two (γ : ℝ) (p q : Fin 4 → ℝ) (y : Fin 4 → Fin 4 → ℝ)
     (z : Fin 4 → ℝ) : crosstalkStep wC γ p q y z 0 2 = y 0 2 :=
   (crosstalk_stationary_cooperation γ p q wC_nonneg wC_symm wC_diag).2.1 0 2 (by simp [wC]) y z
