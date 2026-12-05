@@ -64,11 +64,12 @@ def IntegralModelWeightOne : Prop :=
         ∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ n, qCoeff gτ (p * n) + ετ (p : ZMod N) *
           (if p ∣ n then qCoeff gτ (n / p) else 0) = τ (a' p) * qCoeff gτ n
 
-/-- **The sets `X_η`** of Deligne–Serre §5, as an explicit hypothesis: for a nonzero weight-one
-cuspidal eigenform with eigenvalues `a p`, for every `η > 0` there are a set `X` of primes of upper
-Dirichlet density at most `η` and a finite set `Y ⊂ ℂ` with `a p ∈ Y` for every prime `p ∤ N`,
-`p ∉ X`. Deligne and Serre deduce this from Rankin's bound (5.1.1); `xEta_of_rankin` proves it
-from `IrreducibilityWeightOne.Rankin511` and `IntegralModelWeightOne`.
+/-- **The sets `X_η`** of Deligne–Serre §5, as an explicit hypothesis: for a nonzero cusp form of
+type `(1, ε)` on `Γ₀(N)`, for a Dirichlet character `ε` modulo `N`, with `T_p`-eigenvalues `a p`
+for primes `p ∤ N`, for every `η > 0` there are a set `X` of primes of upper Dirichlet density at
+most `η` and a finite set `Y ⊂ ℂ` with `a p ∈ Y` for every prime `p ∤ N`, `p ∉ X`. Deligne and
+Serre deduce this from Rankin's bound (5.1.1); `xEta_of_rankin` proves it from
+`IrreducibilityWeightOne.Rankin511` and `IntegralModelWeightOne`.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
 7 (1974), 507–530, Proposition 5.5 and its proof, pp. 519–520. -/
@@ -82,9 +83,10 @@ def XEta : Prop :=
 
 /-- **Proposition 5.5 of Deligne–Serre from Rankin's bound.** Rankin's bound (5.1.1) in weight one
 (`IrreducibilityWeightOne.Rankin511`) and an integral model of the eigenform with its Galois
-conjugates (`IntegralModelWeightOne`) give the sets `X_η` (`XEta`): for a nonzero weight-one
-cuspidal eigenform with eigenvalues `a p` and every `η > 0`, the `a p`, `p ∤ N`, lie in a finite
-set outside a set of primes of upper density at most `η`.
+conjugates (`IntegralModelWeightOne`) give the sets `X_η` (`XEta`): for a nonzero cusp form of type
+`(1, ε)` on `Γ₀(N)`, for a Dirichlet character `ε` modulo `N`, with `T_p`-eigenvalues `a p` for
+primes `p ∤ N`, and every `η > 0`, the `a p`, `p ∤ N`, lie in a finite set outside a set of primes
+of upper density at most `η`.
 
 The proof is that of Deligne and Serre, worked out here. Let `K` be the field of the integral model,
 `r = [K : ℚ]` its number of embeddings and `c = r / η`. Rankin's bound for each conjugate form `gτ`
