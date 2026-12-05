@@ -16,6 +16,7 @@ public import MathlibExt.GameTheory.PrincessRosesHelperValueTwo
 public import MathlibExt.GameTheory.PrincessRosesHelperValueThree
 public import MathlibExt.GameTheory.PrincessRosesHelperValueFour
 public import MathlibExt.GameTheory.PrincessRosesHelperValueFive
+public import MathlibExt.GameTheory.PrincessRosesHelperValueSixSeven
 public import MathlibExt.GameTheory.SpragueGrundyZero
 public import WantedExt.Combinatorics.SlowANimWanted
 public import Mathlib.Algebra.Ring.Parity
@@ -135,21 +136,6 @@ public theorem princessRosesHelperMoves_small :
 
 The regions of `[x, y, z]` with `x ≤ y ≤ z` are `U = {z < x + y, y ≤ 2x + 1}`,
 `R = {z < x + y, y > 2x + 1}`, `L = {z ≥ x + y, y ≤ 2x}` and `D = {z ≥ x + y, y > 2x}`. -/
-
-/-- **P&R Helper positions of Sprague–Grundy value 6 or 7 on region U.** For natural numbers
-$x \le y \le z$ with $z < x + y$ and $y \le 2x + 1$ (the region $U$), the P&R Helper game started
-at $[x, y, z]$ is equivalent to the Nim heap of size $6$ (that is, has Sprague–Grundy value $6$)
-if and only if $y = x + 2$, $z = x + 5$ and $x \equiv 1 \pmod 8$; and it is never equivalent to
-the Nim heap of size $7$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Theorem 13 (`integers-2026-G4-thm-13`), values `6` and `7`
-on `U`. -/
-public theorem_wanted princessRosesHelper_equiv_nimHeap_six_iff_of_mem_U (x y z : ℕ)
-    (hxy : x ≤ y) (hyz : y ≤ z) (hU : z < x + y ∧ y ≤ 2 * x + 1) :
-    (Equiv (princessRosesHelper (x, y, z)) (nimHeap 6) ↔
-        y = x + 2 ∧ z = x + 5 ∧ x % 8 = 1) ∧
-      ¬ Equiv (princessRosesHelper (x, y, z)) (nimHeap 7)
 
 /-- **Sprague–Grundy values of P&R Helper on region R.** Let $x \le y \le z$ be natural numbers
 with $z < x + y$ and $y > 2x + 1$ (the region $R$), and write $s = y + z - x$. For every natural
