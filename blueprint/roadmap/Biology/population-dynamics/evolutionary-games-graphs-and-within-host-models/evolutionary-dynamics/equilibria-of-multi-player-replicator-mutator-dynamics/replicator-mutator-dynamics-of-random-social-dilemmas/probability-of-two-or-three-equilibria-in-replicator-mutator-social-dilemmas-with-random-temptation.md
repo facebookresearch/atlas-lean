@@ -23,19 +23,25 @@ $$S_{1,2} = \frac{(q-1)(T_0+1) \mp 2\sqrt{T_0 - 2qT_0}}{q}, \qquad S_3 = \frac{-
 
 Then in every game $p_1 = 1 - p_2 - p_3$ and $p_2 = \frac12 - \frac12\,\mathrm{erf}\!\Big(\frac{S_3 - S_0}{\sigma\sqrt2}\Big)$, with
 
-$$p_3 = \begin{cases}\frac12\Big[1 + \mathrm{erf}\Big(\frac{S_1 - S_0}{\sigma\sqrt2}\Big)\Big], & T_0 \ge \frac{(1-q)^2}{1-2q},\\[4pt] \frac12\Big[1 + \mathrm{erf}\Big(\frac{S_1 - S_0}{\sigma\sqrt2}\Big) + \mathrm{erf}\Big(\frac{S_3 - S_0}{\sigma\sqrt2}\Big) - \mathrm{erf}\Big(\frac{S_2 - S_0}{\sigma\sqrt2}\Big)\Big], & T_0 \le \frac{(1-q)^2}{1-2q},\end{cases}$$
+$$p_3 = \begin{cases}\frac12\Big[1 + \mathrm{erf}\Big(\frac{S_1 - S_0}{\sigma\sqrt2}\Big)\Big], & T_0 > \frac{(1-q)^2}{1-2q},\\[4pt] \frac12\Big[1 + \mathrm{erf}\Big(\frac{S_1 - S_0}{\sigma\sqrt2}\Big) + \mathrm{erf}\Big(\frac{S_3 - S_0}{\sigma\sqrt2}\Big) - \mathrm{erf}\Big(\frac{S_2 - S_0}{\sigma\sqrt2}\Big)\Big], & T_0 < \frac{(1-q)^2}{1-2q}.\end{cases}$$
 
-both formulas holding at $T_0 = \frac{(1-q)^2}{1-2q}$, where $S_2 = S_3$. As a function of $q$, this $p_2$ is nondecreasing in all four games, and strictly increasing when $T_0 > 0$, that is, in every game except the Harmony game with $T_0 = 0$, where it does not depend on $q$.
+As a function of $q$, this $p_2$ is nondecreasing in all four games, and strictly increasing when $T_0 > 0$, that is, in every game except the Harmony game with $T_0 = 0$, where it does not depend on $q$.
 
 ## Proof sketch
 
 Writing $t = x/(1-x)$ turns the interior equilibrium condition into a quadratic in $t \in (0,\infty)$, so the number of equilibria is one more than the number of positive roots, decided by the sign of the discriminant $\Delta$ and of the root sum and product. As functions of $T$ these signs change exactly at $T_1, T_2$ (where $\Delta = 0$) and $T_3$ (where $c = 0$, so a root crosses $x = 0$), which partitions the $T$-axis into intervals with $1$, $2$ or $3$ equilibria; integrating the Gaussian density over them gives the error-function formulas. For a random $S$ with $T = T_0$ fixed, the number of equilibria likewise changes only at $S_1$ and $S_2$, where $\Delta = 0$, and at $S_3$, where $c = 0$, and integrating the Gaussian density in $S$ gives the second set of formulas. Without mutation, SH and SD always have an interior equilibrium $S/(S+T-1)$; mutation shifts and can destroy it, which is how uncertainty in payoffs and mutation together control behavioural diversity.
 
+## Expansion
+
+The following is derived here, not stated in the source: the boundary $T_0 = \frac{(1-q)^2}{1-2q}$, which the two cases above leave out. There $(1-2q)T_0 = (1-q)^2$, so $2\sqrt{T_0 - 2qT_0} = 2(1-q)$, and $qS_2 + (1-q)(T_0+1) = 2(1-q) = qS_3 + (1-q)(T_0+1)$; hence $S_2 = S_3 = -\frac{q(1-q)}{1-2q}$. Three equilibria then occur exactly when $S < S_1$, and both formulas for $p_3$ give $p_3 = \frac12\big[1 + \mathrm{erf}\big(\frac{S_1 - S_0}{\sigma\sqrt2}\big)\big]$. For example, $q = \frac14$ gives the boundary $T_0 = \frac98$, a Prisoner's Dilemma or Snow-Drift value, with $S_2 = S_3 = -\frac38$.
+
 ## Remarks
 
-For a random $S$, the source's Lemma 2 states that $p_2$ increases with $q$ in all four games. Its proof computes $\frac{dp_2}{dq} = \frac{1}{\sqrt\pi}e^{-z^2}\frac{T_0}{\sigma\sqrt2\,(1-q)^2}$, where $z = \frac{S_3 - S_0}{\sigma\sqrt2}$, and uses $T_0 > 0$. The Harmony game allows $T_0 = 0$, and then $S_3 = 0$ for every $q$, so $p_2$ does not depend on $q$.
+For a random $S$, the source's Lemma 2 reads: "As a function of $q$, the probability $p_2$ is increasing in all games." This fails in the Harmony game at $T_0 = 0$, which the source's Section 2.2, item (iv), allows ($1 > T \ge 0$): there $S_3 = 0$ for every $q$, so $p_2$ does not depend on $q$. The statement above rests on the proof of Lemma 2, which computes $\frac{dp_2}{dq} = \frac{1}{\sqrt\pi}e^{-z^2}\frac{T_0}{\sigma\sqrt2\,(1-q)^2}$, where $z = \frac{S_3 - S_0}{\sigma\sqrt2}$, "since $T_0 > 0$": this is positive for $T_0 > 0$ and zero for $T_0 = 0$.
 
-The statement of the source's Theorem 2 writes this $p_2$ as $\frac12 - \frac12\,\mathrm{erf}\big(-\frac{qT_0/(1-q) - S_0}{\sigma\sqrt2}\big)$, with the sign of $S_0$ reversed; the preprint's Section 4.1 derives $\frac12 - \frac12\,\mathrm{erf}\big(\frac{-qT_0/(1-q) - S_0}{\sigma\sqrt2}\big)$ (Eq. (20)), the formula above. The source's formulas write $\eta$ for this $\sigma$, and its Theorem 2 states the two cases of $p_3$ for $T_0 > \frac{(1-q)^2}{1-2q}$ and $T_0 < \frac{(1-q)^2}{1-2q}$; at equality $S_2 = S_3$, so the two formulas agree.
+The statement of the source's Theorem 2 writes this $p_2$ as $\frac12 - \frac12\,\mathrm{erf}\big(-\frac{qT_0/(1-q) - S_0}{\sigma\sqrt2}\big)$, with the sign of $S_0$ reversed; the preprint's Section 4.1 derives $\frac12 - \frac12\,\mathrm{erf}\big(\frac{-qT_0/(1-q) - S_0}{\sigma\sqrt2}\big)$ (Eq. (20)), the formula above. The source's formulas write $\eta$ for this $\sigma$.
+
+The source's Theorem 2 asks that $T_0$ and $S$ satisfy the ordering of the game; for a Gaussian $S$ this is read for its mean $S_0$, as in the source's simulations (Section 4.3), which take $S_0$ at the midpoint of the game's interval for $S$.
 
 ## Sources
 
