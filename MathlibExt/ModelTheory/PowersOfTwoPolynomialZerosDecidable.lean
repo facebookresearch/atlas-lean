@@ -729,14 +729,14 @@ private theorem smallRoot (P : IntPolynomial) (h : HasZeroAtPowersOfTwo P) :
     (fun i _ j _ hij hnear ↦ hdiff i j ⟨hij, hnear⟩) ((heval n).symm.trans hn)
 
 /--
-Resolved true: the workshop's problem list answers Pheidas's question: it is decidable whether an
-integer polynomial vanishes at some point `(2^{n₁}, …, 2^{n_m})`, a fact related to the Mordell-Lang
-conjecture for tori. Source: AIM workshop Extensions of Hilbert's tenth problem, problem list
-moderated by B. Poonen and T. Scanlon, notes by J. Demeyer, Question 8 (T. Pheidas),
-https://aimath.org/WWN/hilberts10th/hilberts10th.pdf; resolution: AIM workshop Extensions of
-Hilbert's tenth problem, problem list (B. Poonen, T. Scanlon, J. Demeyer), answer recorded under
-Question 8, Question 8: 'The answer is YES: this is related to the Mordell-Lang conjecture for
-tori.', https://aimath.org/WWN/hilberts10th/hilberts10th.pdf.
+The set of list encodings of integer polynomials `P` in finitely many variables that vanish at
+some tuple `(2^{n₁}, …, 2^{nₘ})` with all `nᵢ : ℕ` is computable. Each encoded monomial
+records an integer coefficient and a list of natural exponents, with missing exponents
+treated as zero.
+
+Context: The motivating question is Question 8 (T. Pheidas) in the problem list for the AIM
+workshop *Extensions of Hilbert's tenth problem*, moderated by B. Poonen and T. Scanlon
+(notes by J. Demeyer), https://aimath.org/WWN/hilberts10th/hilberts10th.pdf.
 -/
 public theorem powersOfTwoZerosDecidable_holds : powersOfTwoZerosDecidable := by
   let check (P : IntPolynomial) := hasZeroAtPowersOfTwoBelow P (exponentBound P)
