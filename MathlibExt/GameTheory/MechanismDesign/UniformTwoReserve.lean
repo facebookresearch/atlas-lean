@@ -60,9 +60,10 @@ section Rules
 
 variable {n : ℕ} [Nonempty (Fin n)]
 
-/-- **Allocation of the second-price auction with reserve `r`.** The highest bidder
-`vickreyWinner b` (least index among ties) gets the item when the bid is at least `r`;
-otherwise the item is not sold. -/
+/-- **Allocation of the second-price auction with reserve `r`.** At the bid profile `b` of the
+bidders `Fin n`, the highest bidder `vickreyWinner b` (the least index among equal highest bids)
+gets the item, allocation `1`, when its bid is at least `r` (a bid equal to `r` buys); every
+other bidder gets `0`. If the highest bid is below `r`, nobody gets the item. -/
 noncomputable def reserveAllocation (r : ℝ) (b : Fin n → ℝ) : Fin n → ℝ :=
   if r ≤ b (vickreyWinner b) then Pi.single (vickreyWinner b) 1 else 0
 
@@ -73,23 +74,28 @@ nobody else pays. When it is not sold, nobody pays. -/
 noncomputable def reservePayment (r : ℝ) (b : Fin n → ℝ) : Fin n → ℝ :=
   if r ≤ b (vickreyWinner b) then Pi.single (vickreyWinner b) (max r (vickreyPrice b)) else 0
 
-/-- **Seller's receipt** at the bid profile `b`: the sum of the payments. -/
+/-- **Seller's receipt** of the second-price auction with reserve `r` at the bid profile `b`:
+the sum over the bidders of `reservePayment r b`. -/
 noncomputable def reserveReceipt (r : ℝ) (b : Fin n → ℝ) : ℝ :=
   ∑ i, reservePayment r b i
 
-/-- The receipt is `max r (vickreyPrice b)` when the highest bid is at least `r`, else `0`. -/
+/-- The receipt of the second-price auction with reserve `r` is `max r (vickreyPrice b)` when
+the highest bid `b (vickreyWinner b)` is at least `r`, and `0` otherwise; `vickreyPrice b` is the
+highest other bid, or `0` for a lone bidder. -/
 theorem reserveReceipt_eq (r : ℝ) (b : Fin n → ℝ) :
     reserveReceipt r b = if r ≤ b (vickreyWinner b) then max r (vickreyPrice b) else 0 := by
   unfold reserveReceipt reservePayment
   split_ifs <;> simp
 
-/-- The item is sold, to exactly one bidder, exactly when the highest bid is at least `r`. -/
+/-- The total allocation of the second-price auction with reserve `r` is `1` exactly when the
+highest bid is at least `r`, and `0` otherwise. -/
 theorem sum_reserveAllocation (r : ℝ) (b : Fin n → ℝ) :
     ∑ i, reserveAllocation r b i = if r ≤ b (vickreyWinner b) then 1 else 0 := by
   unfold reserveAllocation
   split_ifs <;> simp
 
-/-- The second-highest bid is nonnegative when all bids are. -/
+/-- The Vickrey price `vickreyPrice b` (the highest bid of the bidders other than
+`vickreyWinner b`, or `0` for a lone bidder) is nonnegative when all bids are. -/
 theorem vickreyPrice_nonneg {b : Fin n → ℝ} (hb : ∀ i, 0 ≤ b i) : 0 ≤ vickreyPrice b := by
   unfold vickreyPrice
   split_ifs with h
@@ -98,8 +104,9 @@ theorem vickreyPrice_nonneg {b : Fin n → ℝ} (hb : ∀ i, 0 ≤ b i) : 0 ≤ 
     exact (hb j).trans (Finset.le_max' _ _ hy)
   · exact le_rfl
 
-/-- **A nonpositive reserve is no reserve.** For nonnegative bids and `r ≤ 0` the receipt is the
-Vickrey price `vickreyPrice b`. -/
+/-- **A nonpositive reserve is no reserve.** For nonnegative bids and a reserve `r ≤ 0`, the
+receipt of the second-price auction with reserve `r` is the Vickrey price `vickreyPrice b` (the
+highest other bid, or `0` for a lone bidder). -/
 theorem reserveReceipt_of_nonpos {r : ℝ} (hr : r ≤ 0) {b : Fin n → ℝ} (hb : ∀ i, 0 ≤ b i) :
     reserveReceipt r b = vickreyPrice b := by
   rw [reserveReceipt_eq, ite_eq_left (hr.trans (hb _)),
@@ -109,8 +116,8 @@ end Rules
 
 section FinTwo
 
-/-- With two bidders the winner is bidder `0` exactly when `b 1 ≤ b 0` (ties go to the least
-index). -/
+/-- With two bidders the Vickrey winner is bidder `0` exactly when `b 1 ≤ b 0`, so a tie goes to
+bidder `0`, the least index; otherwise it is bidder `1`. -/
 theorem vickreyWinner_finTwo (b : Fin 2 → ℝ) :
     vickreyWinner b = if b 1 ≤ b 0 then 0 else 1 := by
   have h0 := vickreyWinner_max b 0
@@ -129,7 +136,8 @@ theorem vickreyWinner_finTwo (b : Fin 2 → ℝ) :
       exact absurd h1 h
     · exact hw
 
-/-- With two bidders the winning bid is the larger bid. -/
+/-- With two bidders the winning bid `b (vickreyWinner b)` is the larger bid
+`max (b 0) (b 1)`. -/
 theorem vickreyWinner_bid_finTwo (b : Fin 2 → ℝ) : b (vickreyWinner b) = max (b 0) (b 1) := by
   have h0 := vickreyWinner_max b 0
   have h1 := vickreyWinner_max b 1
@@ -137,7 +145,7 @@ theorem vickreyWinner_bid_finTwo (b : Fin 2 → ℝ) : b (vickreyWinner b) = max
   · exact (max_eq_left h1).symm
   · exact (max_eq_right h0).symm
 
-/-- With two bidders the Vickrey price is the smaller bid. -/
+/-- With two bidders the Vickrey price `vickreyPrice b` is the smaller bid `min (b 0) (b 1)`. -/
 theorem vickreyPrice_finTwo (b : Fin 2 → ℝ) : vickreyPrice b = min (b 0) (b 1) := by
   have h0 := vickreyWinner_max b 0
   have h1 := vickreyWinner_max b 1
@@ -152,7 +160,9 @@ theorem vickreyPrice_finTwo (b : Fin 2 → ℝ) : vickreyPrice b = min (b 0) (b 
       Finset.max'_singleton]
     exact (min_eq_left h0).symm
 
-/-- With two bidders the receipt is `max r (min b₀ b₁)` when `r ≤ max b₀ b₁`, else `0`. -/
+/-- With two bidders the receipt of the second-price auction with reserve `r` is
+`max r (min (b 0) (b 1))` when `r ≤ max (b 0) (b 1)` (a tie with `r` sells), and `0`
+otherwise. -/
 theorem reserveReceipt_finTwo (r : ℝ) (b : Fin 2 → ℝ) :
     reserveReceipt r b = if r ≤ max (b 0) (b 1) then max r (min (b 0) (b 1)) else 0 := by
   rw [reserveReceipt_eq, vickreyWinner_bid_finTwo b, vickreyPrice_finTwo b]
@@ -378,22 +388,28 @@ private theorem uniformTwoReserveRevenue_eq_setIntegral (r : ℝ) :
   rw [reserveReceipt_finTwo]
   rfl
 
-/-- With reserve `0` the revenue is `1 / 3`. -/
+/-- For two bidders with independent values uniform on `[0, 1]`, the second-price auction with
+reserve `0` has expected revenue `1 / 3`. -/
 theorem uniformTwoReserveRevenue_zero : uniformTwoReserveRevenue 0 = 1 / 3 := by
   rw [uniformTwoReserveRevenue, uniformTwo_reserveRevenue le_rfl zero_le_one]
   norm_num
 
-/-- With reserve `1 / 2` the revenue is `5 / 12`. -/
+/-- For two bidders with independent values uniform on `[0, 1]`, the second-price auction with
+reserve `1 / 2` has expected revenue `5 / 12`. -/
 theorem uniformTwoReserveRevenue_half : uniformTwoReserveRevenue (1 / 2) = 5 / 12 := by
   rw [uniformTwoReserveRevenue, uniformTwo_reserveRevenue (by norm_num) (by norm_num)]
   norm_num
 
-/-- With reserve `1`, the top of the support, the revenue is `0`. -/
+/-- For two bidders with independent values uniform on `[0, 1]`, the second-price auction with
+reserve `1`, the top of the support, has expected revenue `0`: a sale needs a value of exactly `1`,
+an event of probability `0`. -/
 theorem uniformTwoReserveRevenue_one : uniformTwoReserveRevenue 1 = 0 := by
   rw [uniformTwoReserveRevenue, uniformTwo_reserveRevenue zero_le_one le_rfl]
   norm_num
 
-/-- **Below the support.** A reserve `r ≤ 0` earns the no-reserve revenue `1 / 3`. -/
+/-- **Below the support.** For two bidders with independent values uniform on `[0, 1]`, the
+second-price auction with a reserve `r ≤ 0` has expected revenue `1 / 3`, the revenue without a
+reserve. -/
 theorem uniformTwoReserveRevenue_of_nonpos {r : ℝ} (hr : r ≤ 0) :
     uniformTwoReserveRevenue r = 1 / 3 := by
   rw [← uniformTwoReserveRevenue_zero, uniformTwoReserveRevenue_eq_setIntegral,
@@ -404,7 +420,8 @@ theorem uniformTwoReserveRevenue_of_nonpos {r : ℝ} (hr : r ≤ 0) :
   have hM : 0 ≤ max p.1 p.2 := le_max_of_le_left h1
   simp only [receiptTwo, hM, hr.trans hM, ite_true, max_eq_right hm, max_eq_right (hr.trans hm)]
 
-/-- **Above the support.** A reserve `r ≥ 1` earns nothing. -/
+/-- **Above the support.** For two bidders with independent values uniform on `[0, 1]`, the
+second-price auction with a reserve `r ≥ 1` has expected revenue `0`. -/
 theorem uniformTwoReserveRevenue_of_one_le {r : ℝ} (hr : 1 ≤ r) :
     uniformTwoReserveRevenue r = 0 := by
   rcases hr.eq_or_lt with rfl | hr
@@ -417,7 +434,9 @@ theorem uniformTwoReserveRevenue_of_one_le {r : ℝ} (hr : 1 ≤ r) :
   have : ¬ r ≤ max p.1 p.2 := not_le.mpr ((max_le h1 h2).trans_lt hr)
   simp only [receiptTwo, this, ite_false]
 
-/-- **The full reserve revenue curve** on all real reserves. -/
+/-- **The full reserve revenue curve.** For two bidders with independent values uniform on `[0, 1]`,
+the expected revenue of the second-price auction with reserve `r` is `1 / 3` for `r ≤ 0`,
+`(1 + 3 r ^ 2 - 4 r ^ 3) / 3` for `0 < r ≤ 1`, and `0` for `r > 1`, for every real `r`. -/
 theorem uniformTwoReserveRevenue_eq (r : ℝ) :
     uniformTwoReserveRevenue r =
       if r ≤ 0 then 1 / 3 else if r ≤ 1 then (1 + 3 * r ^ 2 - 4 * r ^ 3) / 3 else 0 := by
@@ -426,7 +445,9 @@ theorem uniformTwoReserveRevenue_eq (r : ℝ) :
   · exact uniformTwo_reserveRevenue (not_le.mp h0).le h1
   · exact uniformTwoReserveRevenue_of_one_le (not_le.mp h1).le
 
-/-- **No reserve.** The expected Vickrey price, the expected smaller value, is `1 / 3`. -/
+/-- **No reserve.** For two bidders with independent values uniform on `[0, 1]` (the integral is
+against the product of two copies of Lebesgue measure on `[0, 1]`), the expected Vickrey price, the
+expected smaller value, is `1 / 3`. -/
 theorem integral_vickreyPrice_uniformTwo :
     ∫ b, vickreyPrice b ∂Measure.pi (fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)) =
       1 / 3 := by
@@ -438,7 +459,9 @@ theorem integral_vickreyPrice_uniformTwo :
   have hM : 0 ≤ max p.1 p.2 := le_max_of_le_left h1
   simp [receiptTwo, hM, max_eq_right hm]
 
-/-- **Optimal reserve.** Every real reserve earns at most `5 / 12`. -/
+/-- **Optimal reserve.** For two bidders with independent values uniform on `[0, 1]`, the
+second-price auction with any real reserve has expected revenue at most `5 / 12`. This is optimality
+within the family of second-price auctions with a reserve, not among all mechanisms. -/
 theorem uniformTwoReserveRevenue_le (r : ℝ) : uniformTwoReserveRevenue r ≤ 5 / 12 := by
   rw [uniformTwoReserveRevenue_eq]
   split_ifs with h0 h1
@@ -446,7 +469,9 @@ theorem uniformTwoReserveRevenue_le (r : ℝ) : uniformTwoReserveRevenue r ≤ 5
   · nlinarith [sq_nonneg (2 * r - 1), (not_le.mp h0).le]
   · norm_num
 
-/-- **The optimal reserve is unique:** revenue `5 / 12` is attained exactly at `r = 1 / 2`. -/
+/-- **The optimal reserve is unique.** For two bidders with independent values uniform on `[0, 1]`,
+the expected revenue `5 / 12` of the second-price auction with reserve `r`, the maximum over all
+real reserves (`uniformTwoReserveRevenue_le`), is attained exactly at `r = 1 / 2`. -/
 theorem uniformTwoReserveRevenue_eq_max_iff (r : ℝ) :
     uniformTwoReserveRevenue r = 5 / 12 ↔ r = 1 / 2 := by
   refine ⟨fun h => ?_, fun h => h ▸ uniformTwoReserveRevenue_half⟩
