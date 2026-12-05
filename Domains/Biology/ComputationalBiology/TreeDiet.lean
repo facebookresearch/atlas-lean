@@ -58,8 +58,10 @@ Proved here:
   vertices and at most `Δ ≥ 1` children per node;
 * `dpWork_le_of_binary`: with at most two children per node this is `24 * 12 ^ tw * (n + 1)`.
 
-The equivalence of tree-diets and colorings (Proposition 1), the separation lemma (Lemma 1),
-the recurrence for the cells (Theorem 6) and the correctness of the algorithm (Theorem 7) are
+The separation lemma (Lemma 1) is proved in
+`Domains.Biology.ComputationalBiology.TreeDietSeparation`, and the recurrence for the cells
+(Theorem 6) in `Domains.Biology.ComputationalBiology.TreeDietRecurrence`. The equivalence of
+tree-diets and colorings (Proposition 1) and the correctness of the algorithm (Theorem 7) are
 stated in `WantedExt.Biology.ComputationalBiology.TreeDietWanted`.
 
 Source: B. Marchand, Y. Ponty and L. Bulteau, "Tree diet: reducing the treewidth to unlock FPT
@@ -636,7 +638,7 @@ theorem card_visibleEdges_add_card_lostEdges [DecidableEq V] [Fintype V] (G : Si
 
 /-! ### The dynamic program -/
 
-private theorem lt_of_mem_children {i j : Fin (T.n + 1)} (hj : j ∈ T.children i) : i < j := by
+theorem lt_of_mem_children {i j : Fin (T.n + 1)} (hj : j ∈ T.children i) : i < j := by
   simp only [children, mem_filter, mem_univ, true_and] at hj
   obtain ⟨hj0, rfl⟩ := hj
   exact T.parent_lt j hj0
