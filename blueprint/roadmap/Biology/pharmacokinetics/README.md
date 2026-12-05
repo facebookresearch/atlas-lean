@@ -26,7 +26,6 @@ models of concentration measurements. Enzyme kinetics as such is under Systems b
 - [Blood–brain barrier transport kinetics](blood-brain-barrier-transport-kinetics/README.md)
 - [MIRD internal dosimetry](mird-internal-dosimetry/README.md)
 - [Three-compartment pharmacokinetics](three-compartment-pharmacokinetics/README.md)
-- [Threshold pharmacodynamics under periodic bolus dosing](threshold-pharmacodynamics-under-periodic-bolus/README.md)
 - [Tracer kinetics and the central volume principle](tracer-kinetics-and-the-central-volume-principle/README.md)
 
 ## Further mathematical reading

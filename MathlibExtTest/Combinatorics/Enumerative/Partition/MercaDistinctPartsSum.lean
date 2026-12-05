@@ -52,6 +52,48 @@ example {m n : ℕ} (h : n < m) : sumDistinctPartsMultAtLeast m n = 0 := by
   · have hmj := Nat.le_mul_of_pos_right m hjpos
     exact (h.not_ge (hmj.trans (Finset.mem_filter.mp hj).2)).elim
 
+namespace MercaPositiveRankTests
+
+private def signed (m r n : ℕ) : ℤ :=
+  ∑ j ∈ (Finset.Icc 1 n).filter (fun j => j * (3 * j + 1) / 2 ≤ n),
+    (-1 : ℤ) ^ (j + 1) * (sumDistinctPartsModEq m r (n - j * (3 * j + 1) / 2) : ℤ)
+
+private def weighted (m r n : ℕ) : ℤ :=
+  ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j + r ≤ n),
+    ((m * j + r : ℕ) : ℤ) * ((Finset.univ.filter fun p : Nat.Partition (n - (m * j + r)) =>
+      0 < dysonRank p).card : ℤ)
+
+private lemma signed_eq_weighted (m r n : ℕ) (h : r < m) : signed m r n = weighted m r n :=
+  sumDistinctPartsModEq_pentagonal_eq_posRank m r n h
+
+-- The empty partition is rank zero, and the weight-zero summand does not contribute.
+example : dysonRank (Nat.Partition.indiscrete 0) = 0 := by decide +kernel
+example : signed 1 0 0 = 0 ∧ weighted 1 0 0 = 0 := by decide +kernel
+
+-- Of the two partitions of 2, only the singleton partition has positive rank.
+example : dysonRank (Nat.Partition.indiscrete 2) = 1 := by decide +kernel
+example : dysonRank (Nat.Partition.ofSums 2 ({1, 1} : Multiset ℕ) (by decide)) = -1 := by
+  decide +kernel
+example : signed 1 0 3 = 1 ∧ weighted 1 0 3 = 1 := by
+  have hindices : (Finset.Icc 1 3).filter (fun j => j * (3 * j + 1) / 2 ≤ 3) = {1} := by
+    decide +kernel
+  have hs : signed 1 0 3 = 1 := by
+    rw [signed, hindices, Finset.sum_singleton]
+    rw [show 3 - 1 * (3 * 1 + 1) / 2 = 1 from rfl, (sumDistinctParts_small_values 1 0).2.2.1]
+    decide +kernel
+  exact ⟨hs, (signed_eq_weighted 1 0 3 (by decide)).symm.trans hs⟩
+
+-- No size in the residue class fits, even though the pentagonal sum has an index.
+example : signed 8 7 4 = 0 ∧ weighted 8 7 4 = 0 := by
+  have hw : weighted 8 7 4 = 0 := by decide +kernel
+  exact ⟨(signed_eq_weighted 8 7 4 (by decide)).trans hw, hw⟩
+
+-- The offset at j = 8 is exactly 100; the next offset must be excluded.
+example : (Finset.Icc 1 100).filter (fun j => j * (3 * j + 1) / 2 ≤ 100) =
+    {1, 2, 3, 4, 5, 6, 7, 8} := by decide +kernel
+
+end MercaPositiveRankTests
+
 namespace MercaGardenOfEdenTests
 
 -- This enumeration depends only on positive, descending lists, not on the production proof.
