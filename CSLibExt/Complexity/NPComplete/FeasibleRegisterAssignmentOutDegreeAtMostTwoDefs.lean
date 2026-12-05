@@ -26,10 +26,10 @@ there a computation for `G` using the given register assignment, i.e., an orderi
 the properties given in REGISTER SUFFICIENCY and that in addition satisfies, for `1 ≤ j ≤ K`
 and `1 ≤ i ≤ n`, there is at most one vertex `u ∈ Sᵢ` for which `f(u) = R_j`?
 
-This is the restriction of `WantedExt.Complexity.NPComplete.FeasibleRegisterAssignmentWanted`
+This is the restriction of `CSLibExt.Complexity.NPComplete.FeasibleRegisterAssignmentDefs`
 to digraphs of out-degree at most 2. The instance type, the digraph, the parent
 well-formedness condition and the question are those of that module and of
-`WantedExt.Complexity.NPComplete.RegisterSufficiencyWanted`
+`CSLibExt.Complexity.NPComplete.RegisterSufficiencyDefs`
 (`FeasibleRegisterAssignment.FeasibleRegisterAssignmentInstance`,
 `FeasibleRegisterAssignment.toRegisterSufficiency`, `RegisterSufficiency.Graph`,
 `FeasibleRegisterAssignment.WellFormed`,

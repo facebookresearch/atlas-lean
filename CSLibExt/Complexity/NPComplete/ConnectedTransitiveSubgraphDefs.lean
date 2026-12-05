@@ -27,7 +27,7 @@ INSTANCE: a directed graph `G = (V, A)` (no loops, no multiple arcs) and a posit
 transitive, i.e., `(u, w), (w, v) ∈ A'` imply `(u, v) ∈ A'`, and connected?
 
 This is the variant of TRANSITIVE SUBGRAPH
-(`WantedExt.Complexity.NPComplete.TransitiveSubgraphWanted`, Garey and Johnson [GT29]) recorded
+(`CSLibExt.Complexity.NPComplete.TransitiveSubgraphDefs`, Garey and Johnson [GT29]) recorded
 in the [GT29] comment: "For both problems, the variant in
 which we require the subgraph to be connected is also NP-complete." Yannakakis (1978),
 Theorem 15: "The edge-deletion 'transitive-digraph' problem is NP-complete", and at the end of

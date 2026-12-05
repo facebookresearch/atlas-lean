@@ -32,7 +32,7 @@ for the standard `(n, m)`-concentrator, the instance has at least as many inputs
 `|O|`.
 
 The instance and the representation are those of DEFECTIVE SUPERCONCENTRATOR
-(`WantedExt.Complexity.NPComplete.DefectiveSuperconcentratorWanted`): vertices `0, …, n - 1`,
+(`CSLibExt.Complexity.NPComplete.DefectiveSuperconcentratorDefs`): vertices `0, …, n - 1`,
 the arcs a list of ordered pairs without repetitions or loops, `I` and `O` lists without
 repetitions, and acyclicity as "no vertex reaches itself by a nonempty directed path"
 (`Relation.TransGen` of the arc relation). `WellFormed` is that problem's well-formedness with

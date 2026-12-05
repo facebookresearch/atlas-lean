@@ -23,7 +23,7 @@ For a fixed integer `K ≥ 2`:
 INSTANCE: a graph `G = (V, E)`.
 QUESTION: is there a spanning tree for `G` in which no vertex has degree larger than `K`?
 
-This is DEGREE CONSTRAINED SPANNING TREE ([ND1], `DegreeConstrainedSpanningTreeWanted`) with the
+This is DEGREE CONSTRAINED SPANNING TREE ([ND1], `DegreeConstrainedSpanningTreeDefs`) with the
 degree bound `K` fixed instead of part of the instance. An instance is a graph `(n, E)`; it is
 decided as the [ND1] instance `(n, E, K)` (`withBound K`), whose
 `DegreeConstrainedSpanningTree.WellFormed` (`0 < n`, simple edge list) and

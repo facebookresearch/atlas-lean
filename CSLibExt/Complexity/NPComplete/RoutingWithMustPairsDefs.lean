@@ -25,14 +25,14 @@ QUESTION: is there a path `P` in `G` from `s` to `t` such that for each must-pai
 `(u, v) ∈ M`, if `P` passes through `u` then it also passes through `v`?
 
 The instance has the shape of PATH WITH FORBIDDEN PAIRS ([GT54],
-`PathWithForbiddenPairsWanted`), which the column names as the related problem: vertex count
+`PathWithForbiddenPairsDefs`), which the column names as the related problem: vertex count
 `n` (vertices `0, ..., n - 1`), arc list `A`, `s`, `t`, and a list of vertex pairs, here the
 must-pairs. The instance type and `PathWithForbiddenPairs.WellFormed` (arcs, `s`, `t` and
 pairs use vertices below `n`) are reused; `WellFormed` adds the two conditions the column puts
 in the instance:
 
 * acyclic: no vertex reaches itself along one or more arcs (`Relation.TransGen`, as in
-  `PathWithDisjointForbiddenPairsWanted`);
+  `PathWithDisjointForbiddenPairsDefs`);
 * every must-pair `(u, v)` lies in the transitive closure: `v` is reachable from `u` along one
   or more arcs.
 

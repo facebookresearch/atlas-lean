@@ -28,7 +28,7 @@ induced) of a grid" (gc_440). Gregori proved that deciding whether a binary tree
 grid (has a unit-length embedding in the square grid) is NP-complete; de Sá et al. record the
 result and call these trees `{1,2,3}`-trees.
 
-This is the restriction of the merged `UnitLengthTreeGridEmbeddingWanted` (UNIT-LENGTH TREE
+This is the restriction of the merged `UnitLengthTreeGridEmbeddingDefs` (UNIT-LENGTH TREE
 EMBEDDING IN THE GRID, for all trees) to binary trees. The instance, the graph and the question
 are reused unchanged: an edge list on `Fin n` (`UnitLengthTreeGridEmbeddingInstance`,
 `UnitLengthTreeGridEmbedding.Graph`), and
@@ -64,7 +64,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.BinaryTreePartialGridRecognition
 open MetaMathlibExt.Complexity.NPComplete.UnitLengthTreeGridEmbedding
   (UnitLengthTreeGridEmbeddingInstance Graph)
 
-/-- Well-formedness of an instance: a well-formed instance of `UnitLengthTreeGridEmbeddingWanted`
+/-- Well-formedness of an instance: a well-formed instance of `UnitLengthTreeGridEmbeddingDefs`
 (a simple edge list whose graph is a tree) in which every vertex has degree at most `3`. -/
 def WellFormed (i : UnitLengthTreeGridEmbeddingInstance) : Prop :=
   UnitLengthTreeGridEmbedding.WellFormed i ∧ ∀ v : Fin i.1, ((Graph i).neighborSet v).ncard ≤ 3

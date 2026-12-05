@@ -28,7 +28,7 @@ and Kann, whose measure is the maximum length of the `k` cycles.
 The vertices are `0, …, n - 1` and the edges are a list of triples `(u, v, l)` (joining `u` and
 `v`, length `l`); repeated triples are parallel edges and `(v, v, l)` is a loop. As in postman
 problems, a cycle is a closed walk from `s`, which may repeat vertices and edges, and its length
-counts every traversal. Walks reuse the steps of `ChinesePostmanMixedGraphsWanted`, reading the
+counts every traversal. Walks reuse the steps of `ChinesePostmanMixedGraphsDefs`, reading the
 multigraph as a mixed graph without directed edges: the step `(false, j, true)` traverses edge
 `j = (u, v, l)` from `u` to `v`, and `(false, j, false)` from `v` to `u`. Consecutive steps
 meet, the first step starts at `s` and the last ends at `s`; the empty walk (staying at `s`, of

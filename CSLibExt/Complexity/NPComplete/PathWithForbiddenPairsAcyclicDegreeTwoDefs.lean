@@ -25,11 +25,11 @@ out-degree exceeding 2, specified vertices `s, t ∈ V`, and a collection
 `C = {(a₁, b₁), ..., (aₙ, bₙ)}` of pairs of vertices from `V`. QUESTION: is there a directed
 path from `s` to `t` in `G` that contains at most one vertex from each pair in `C`?
 
-This is the restriction of PATH WITH FORBIDDEN PAIRS ([GT54], `PathWithForbiddenPairsWanted`)
+This is the restriction of PATH WITH FORBIDDEN PAIRS ([GT54], `PathWithForbiddenPairsDefs`)
 named in the first sentence of the entry's comment. The instance type,
 `PathWithForbiddenPairs.WellFormed` and `PathWithForbiddenPairs.PathWithForbiddenPairsFeasible`
 are the parent's, unchanged; `WellFormed` adds the two restrictions, stated as in
-`PathWithDisjointForbiddenPairsWanted` (which also requires the pairs to be disjoint, the
+`PathWithDisjointForbiddenPairsDefs` (which also requires the pairs to be disjoint, the
 comment's last sentence, and is a different problem):
 
 * acyclic: no vertex reaches itself along one or more arcs (`Relation.TransGen`);

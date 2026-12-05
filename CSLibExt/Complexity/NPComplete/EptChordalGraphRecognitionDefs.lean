@@ -32,7 +32,7 @@ outputs chordal graphs, and on those the question here is the EPT question. ISGC
 recognition problem as NP-complete with the reference Sysło (1985).
 
 The instance (vertex count and edge list on `Fin n`), the graph, the well-formedness (a simple
-edge list) and the EPT condition are those of `EptGraphRecognitionWanted`; chordality is added to
+edge list) and the EPT condition are those of `EptGraphRecognitionDefs`; chordality is added to
 the question. Chordality is stated as in
 `PathwidthChordalGraphsWanted`: no cycle graph `Cₖ` with `k ≥ 4` is an induced subgraph
 (Mathlib's `SimpleGraph.cycleGraph` and `SimpleGraph.IsIndContained`; a cycle has a chord exactly

@@ -26,7 +26,7 @@ at every vertex other than `sᵢ` and `tᵢ`, the net flow of `fᵢ` into `tᵢ`
 `i = 1, 2`, and every restricted arc carries no flow of the other commodity?
 
 This is the variant of DIRECTED TWO-COMMODITY INTEGRAL FLOW
-(`WantedExt.Complexity.NPComplete.DirectedTwoCommodityIntegralFlowWanted`) recorded in Garey
+(`CSLibExt.Complexity.NPComplete.DirectedTwoCommodityIntegralFlowDefs`) recorded in Garey
 and Johnson's comment on [ND38]. An instance is an instance of that problem, whose
 `WellFormed` (simple directed graph on `0, ..., n - 1`, positive capacities, terminals in
 range, positive requirements) is reused, with the two commodities sharing their source and

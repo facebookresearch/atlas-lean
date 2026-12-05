@@ -34,7 +34,7 @@ unused grid points, so the check runs on the non-isolated vertices and the binar
 does not make the problem succinct.
 
 This is the three-dimensional version of
-`WantedExt.Complexity.NPComplete.PartialGridRecognitionWanted`: the same instance type and graph
+`CSLibExt.Complexity.NPComplete.PartialGridRecognitionDefs`: the same instance type and graph
 (`Cslib.Complexity.Karp.edgeGraph`) and the same well-formedness
 (`PartialGridRecognition.WellFormed`, a simple edge list), with the question asking for
 Mathlib's `SimpleGraph.IsContained` (an injective placement of the vertices on grid points

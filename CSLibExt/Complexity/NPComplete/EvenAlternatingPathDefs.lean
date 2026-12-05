@@ -29,10 +29,10 @@ problem", citing Vornberger's 1980 thesis (not available); the comment adds that
 is solvable in polynomial time for undirected graphs, or if either color class is a matching.
 Membership in NP: the path is a certificate.
 
-The digraph, `s` and `t` form an instance of `EvenLengthPathWanted` (vertices `Fin n`, a list
+The digraph, `s` and `t` form an instance of `EvenLengthPathDefs` (vertices `Fin n`, a list
 of distinct arcs without loops, `s, t < n`), whose `EvenLengthPath.Graph` and
 `EvenLengthPath.WellFormed` are reused; the coloring is the list of red arcs, a set of listed
-arcs, and every other arc is blue. As in `EvenLengthPathWanted`, a path is a vertex list that is
+arcs, and every other arc is blue. As in `EvenLengthPathDefs`, a path is a vertex list that is
 a `List.IsChainFromTo` chain of arcs from `s` to `t`, simple when its vertices are distinct, with
 `p.length - 1` arcs; its arcs are the consecutive pairs `p.zip p.tail`, and they alternate in
 color when every two consecutive arcs have different colors. For `s = t` the one-vertex path has

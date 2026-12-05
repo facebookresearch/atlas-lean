@@ -30,7 +30,7 @@ list of `k` pairs of vertices; "disjoint vertex pairs" means that the `2k` verti
 their vertex lists (`Walk.support`) are disjoint.
 
 The directed version, with arbitrary source-target pairs, is
-`WantedExt.Complexity.NPComplete.DirectedDisjointPathsWanted`; this module states the
+`CSLibExt.Complexity.NPComplete.DirectedDisjointPathsDefs`; this module states the
 undirected problem.
 
 Encoding: the instance is decoded from a bitstring with the repository's

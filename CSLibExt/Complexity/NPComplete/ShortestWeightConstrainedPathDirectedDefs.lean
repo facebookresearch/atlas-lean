@@ -24,7 +24,7 @@ INSTANCE: a directed graph `G = (V, A)`, a length `l(a) ∈ ℤ⁺` and a weight
 QUESTION: is there a simple directed path in `G` from `s` to `t` with total weight `W` or less
 and total length `K` or less?
 
-This is SHORTEST WEIGHT-CONSTRAINED PATH ([ND30], `ShortestWeightConstrainedPathWanted`) for
+This is SHORTEST WEIGHT-CONSTRAINED PATH ([ND30], `ShortestWeightConstrainedPathDefs`) for
 directed graphs. The instance type is the parent's, read as arcs: `(u, v, l, w)` is the arc from
 `u` to `v`. Since `(u, v)` and `(v, u)` are different arcs, the parent's `WellFormed` (which
 forbids a reversed pair) and its orientation-free edge lookup do not apply; `WellFormed` and

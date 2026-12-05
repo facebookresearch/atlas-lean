@@ -38,7 +38,7 @@ Pilz's: the points are pairwise distinct and no three are collinear (Mathlib's `
 The points are the vertices `Fin n`, with integer coordinates. A straight-line graph on the
 point set is a `SimpleGraph (Fin n)`, an edge `{v, w}` standing for the closed segment between
 the points of `v` and `w`. Crossing-free (segments meet only at common endpoints) and the
-triangulation as a maximal such graph are reused from `ConstrainedTriangulationWanted`
+triangulation as a maximal such graph are reused from `ConstrainedTriangulationDefs`
 (`SegmentsMeetAtEndpoints`, Mathlib's `Maximal`), which states Lloyd's definition of a
 triangulation of a point set. `T₁` and `T₂` are given as edge lists. The flip graph is a
 `SimpleGraph` on the graphs over `Fin n` (`SimpleGraph.fromRel`, the flip relation is

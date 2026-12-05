@@ -28,7 +28,7 @@ traversing directed edges only in the specified direction, and that has total le
 than `B`?
 
 The instance and the question are those of CHINESE POSTMAN FOR MIXED GRAPHS
-(`WantedExt.Complexity.NPComplete.ChinesePostmanMixedGraphsWanted`: vertices `0, ..., n - 1`,
+(`CSLibExt.Complexity.NPComplete.ChinesePostmanMixedGraphsDefs`: vertices `0, ..., n - 1`,
 directed and undirected edges as triples `(u, v, l)` without loops or repeated edges, `B > 0`;
 the question asks for a closed walk through every edge, directed edges forward only, of total
 length at most `B`). The restriction adds three conditions on the instance:

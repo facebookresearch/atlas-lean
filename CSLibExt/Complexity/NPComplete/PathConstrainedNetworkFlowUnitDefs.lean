@@ -25,7 +25,7 @@ within the capacities, conserved at every `v ∈ V - {s, t}`, and has net flow i
 `R`?
 
 This is the restriction of PATH CONSTRAINED NETWORK FLOW ([ND34],
-`PathConstrainedNetworkFlowWanted`) to instances in which every capacity is `1`. The instance
+`PathConstrainedNetworkFlowDefs`) to instances in which every capacity is `1`. The instance
 type, `PathConstrainedNetworkFlow.WellFormed` and
 `PathConstrainedNetworkFlow.PathConstrainedNetworkFlowFeasible` are the parent's, unchanged;
 `WellFormed` adds that every arc has capacity `1`.
