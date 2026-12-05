@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SumIntegralComparisons
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.TrapezoidalRule
+import MathlibExt.Analysis.Numerical.Certified
 
 /-!
 # Riemann sums on a uniform mesh
@@ -20,8 +21,8 @@ For `f : ℝ → ℝ`, a start point `x₀`, a step `h > 0` and `k : ℕ`, the l
 so that both differ from it by at most `h |f(x₀ + k h) - f(x₀)|`, and the averages of such an `f`
 over `[x₁, x]` are monotone in `x`.
 For `f` of class `C²` on `[0, 1]`, the right Riemann sums on the mesh `1 / M` satisfy
-`∑_{i<M} f((i + 1)/M) = M ∫₀¹ f + (f(1) - f(0))/2 + O(1/M)`, by Mathlib's error bound for the
-trapezoidal rule (`trapezoidal_error_le_of_c2`).
+`∑_{i<M} f((i + 1)/M) - M ∫₀¹ f → (f(1) - f(0))/2` as `M → ∞`, by the error bound for the
+trapezoidal rule.
 
 ## Main results
 
@@ -199,19 +200,6 @@ theorem mul_integral_le_mul_integral_of_antitoneOn {x₁ x x₂ : ℝ}
   simp only [intervalIntegral.integral_neg, mul_neg, neg_le_neg_iff] at this
   exact this
 
--- For `f` of class `C²` on `[0, 1]`, the second derivative within `[0, 1]` is bounded on all
--- of `ℝ` (it vanishes off `[0, 1]`).
-private theorem exists_bound_iteratedDerivWithin_two (hf : ContDiffOn ℝ 2 f (Icc 0 1)) :
-    ∃ ζ, ∀ x, |iteratedDerivWithin 2 f (uIcc 0 1) x| ≤ ζ := by
-  obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).exists_bound_of_continuousOn
-    (hf.continuousOn_iteratedDerivWithin (m := 2) le_rfl (uniqueDiffOn_Icc zero_lt_one))
-  refine ⟨max C 0, fun x => ?_⟩
-  rw [Set.uIcc_of_le zero_le_one]
-  by_cases hx : x ∈ Icc (0 : ℝ) 1
-  · exact (Real.norm_eq_abs _ ▸ hC x hx).trans (le_max_left _ _)
-  · rw [iteratedDerivWithin_succ, derivWithin_zero_of_notMem_closure (by rwa [closure_Icc])]
-    simp
-
 -- The right Riemann sum on the mesh `1 / M` through the trapezoidal error, for `M ≥ 1`.
 private theorem sum_sub_mul_integral_eq (f : ℝ → ℝ) {M : ℕ} (hM : 0 < M) :
     ∑ i ∈ range M, f ((i + 1) / M) - M * ∫ x in (0 : ℝ)..1, f x =
@@ -234,14 +222,19 @@ then as `M → ∞` through the natural numbers,
 
 $$\sum_{i<M} f\Big(\frac{i + 1}{M}\Big) - M \int_0^1 f \longrightarrow \frac{f(1) - f(0)}{2}.$$
 
-Source: derived here from Mathlib's error bound for the trapezoidal rule
-(`trapezoidal_error_le_of_c2`): the difference equals `M` times the trapezoidal error, which is
+Source: derived here from the error bound for the trapezoidal rule,
+`MathlibExt.Analysis.Numerical.Certified.abs_trapezoidal_error_le` (from Mathlib's
+`trapezoidal_error_le_of_c2`): the difference equals `M` times the trapezoidal error, which is
 `O(1/M)`, plus `(f(1) - f(0))/2`. -/
 theorem tendsto_sum_sub_mul_integral_of_contDiffOn (hf : ContDiffOn ℝ 2 f (Icc 0 1)) :
     Tendsto (fun M : ℕ => ∑ i ∈ range M, f ((i + 1) / M) - M * ∫ x in (0 : ℝ)..1, f x) atTop
       (𝓝 ((f 1 - f 0) / 2)) := by
-  obtain ⟨ζ, hζ⟩ := exists_bound_iteratedDerivWithin_two hf
   have hf' : ContDiffOn ℝ 2 f (uIcc 0 1) := by rwa [Set.uIcc_of_le zero_le_one]
+  obtain ⟨ζ, hζ⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).exists_bound_of_continuousOn
+    (hf.continuousOn_iteratedDerivWithin (m := 2) le_rfl (uniqueDiffOn_Icc zero_lt_one))
+  have hζ' : ∀ x ∈ uIcc (0 : ℝ) 1, |iteratedDerivWithin 2 f (uIcc 0 1) x| ≤ ζ := by
+    rw [Set.uIcc_of_le zero_le_one]
+    exact fun x hx => Real.norm_eq_abs _ ▸ hζ x hx
   have hlim : Tendsto (fun M : ℕ => (M : ℝ) * trapezoidal_error f M 0 1) atTop (𝓝 0) := by
     have hζ0 : Tendsto (fun M : ℕ => ζ / (12 * (M : ℝ))) atTop (𝓝 0) := by
       have := (tendsto_const_div_atTop_nhds_zero_nat (ζ / 12))
@@ -249,7 +242,7 @@ theorem tendsto_sum_sub_mul_integral_of_contDiffOn (hf : ContDiffOn ℝ 2 f (Icc
       rw [div_div]
     refine squeeze_zero_norm' ?_ hζ0
     filter_upwards [eventually_gt_atTop 0] with M hM
-    have hb := trapezoidal_error_le_of_c2 hf' hζ hM
+    have hb := MathlibExt.Analysis.Numerical.Certified.abs_trapezoidal_error_le hf' hζ' hM
     have hMpos : (0 : ℝ) < M := by exact_mod_cast hM
     rw [Real.norm_eq_abs, abs_mul, abs_of_pos hMpos]
     simp only [sub_zero, abs_one, one_pow, one_mul] at hb
