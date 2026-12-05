@@ -12,3 +12,5 @@
 - [Vector fields subordinate to a pre-distribution](subordinate-vector-field.md)
 - [The horizontal pre-distribution of a bundle connection](horizontal-pre-distribution.md)
 - [The pointwise wedge of two one-cotangents](pointwise-cotangent-wedge.md)
+
+Ambient conventions are on [the topic page](../README.md#conventions).
