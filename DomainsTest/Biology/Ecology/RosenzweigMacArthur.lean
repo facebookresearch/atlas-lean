@@ -27,7 +27,8 @@ import Mathlib.Tactic.NormNum
   `γ λ (1 - λ / K) = D₀ x* / y = 1/2`. With `K = 3 = a + 2λ`, the Hopf threshold, every such
   solution converges to `(1, 2/3)`.
 * Along that constant solution the total biomass `S + x / y = 3/2` stays below the bound
-  `max (3/2, K (γ + D₀)² / (4 γ D₀)) = 2` of `fst_add_snd_div_le`, and the prey density `1` is
+  `max (3/2, K (γ + D₀)² / (4 γ D₀)) = 2` of `fst_add_snd_div_le`, the predator density `1/2` below
+  `y max (3/2, 2) = 2` (`snd_le_mul_max`), and the prey density `1` is
   eventually at most `K + ε` for every `ε > 0`, as `eventually_fst_le` gives; with `ε = 1/2`,
   `1 ≤ 5/2`.
 -/
@@ -129,6 +130,11 @@ example : (1 : ℝ) + 1 / 2 / p₃.y ≤
 
 example : max ((1 : ℝ) + 1 / 2 / p₃.y) (p₃.K * (p₃.γ + p₃.D₀) ^ 2 / (4 * p₃.γ * p₃.D₀)) = 2 := by
   norm_num [p₃]
+
+-- The predator bound `x ≤ y max (S(0) + x(0) / y, K (γ + D₀)² / (4 γ D₀))`, here `1/2 ≤ 2`.
+example : (1 / 2 : ℝ) ≤
+    p₃.y * max ((1 : ℝ) + 1 / 2 / p₃.y) (p₃.K * (p₃.γ + p₃.D₀) ^ 2 / (4 * p₃.γ * p₃.D₀)) :=
+  isSolution_p₃.snd_le_mul_max (by norm_num) (t := 0) le_rfl
 
 -- The eventual bound on the prey density along the constant solution.
 example : ∀ᶠ _t : ℝ in atTop, (1 : ℝ) ≤ p₃.K + 1 / 2 :=

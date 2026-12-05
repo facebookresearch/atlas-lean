@@ -14,7 +14,6 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 import MathlibExt.Analysis.ODE.BarrierDissipation
 import MathlibExt.Analysis.ODE.ScalarLinearUniqueness
 import MathlibExt.Analysis.ODE.ThresholdBarrier
-import MathlibExt.Analysis.SpecialFunctions.Log.PadeBounds
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -26,7 +25,7 @@ import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
 
 /-!
-# The Rosenzweig–MacArthur predator–prey model: predator extinction and stable coexistence
+# The Rosenzweig–MacArthur predator–prey model: predator extinction and convergence to coexistence
 
 Prey `S` with logistic growth rate `γ` and carrying capacity `K`, and predators `x` with a Holling
 type II (Monod) functional response of maximal rate `m` and half-saturation constant `a`, yield `y`
@@ -38,10 +37,11 @@ and death rate `D₀`, all positive (`Params`), evolve by
 `λ = a / (m / D₀ - 1)` (`Params.lam`), the prey density at which the predator's per-capita growth
 rate `m S / (a + S) - D₀` vanishes, and for `m > D₀` and `λ < K` the point `(λ, x*)` with
 `x* = (γ y / m) (1 - λ / K) (a + λ)` is the coexistence equilibrium (`Params.coexistenceEq`).
-This module proves cases (i) and (ii) of the global behaviour described by Cheng (1981): if
-`m ≤ D₀`, or `m > D₀` and `K ≤ λ`, every solution on `[0, ∞)` with positive initial densities
-converges to the predator-free equilibrium `(K, 0)`; if `m > D₀` and `λ < K ≤ a + 2λ`, every such
-solution converges to the coexistence equilibrium `(λ, x*)`.
+This module proves the convergence statements of cases (i) and (ii) of the global behaviour that
+Cheng (1981, §1) lists among the results of Hsu, Hubbell and Waltman (1978): if `m ≤ D₀`, or
+`m > D₀` and `K ≤ λ`, every solution on `[0, ∞)` with positive initial densities converges to the
+predator-free equilibrium `(K, 0)`; if `m > D₀` and `λ < K ≤ a + 2λ`, every such solution converges
+to the coexistence equilibrium `(λ, x*)`.
 
 ## Main definitions
 
@@ -53,7 +53,8 @@ solution converges to the coexistence equilibrium `(λ, x*)`.
 
 * `Params.tendsto_preyOnly`: **case (i), predator extinction**. If `m ≤ D₀`, or `m > D₀` and
   `K ≤ λ`, every solution on `[0, ∞)` with `S(0) > 0` and `x(0) > 0` converges to `(K, 0)`.
-* `Params.tendsto_coexistenceEq`: **case (ii), stable coexistence below the Hopf threshold**. If
+* `Params.tendsto_coexistenceEq`: **case (ii), convergence to the coexistence equilibrium below
+  the Hopf threshold**. If
   `m > D₀` and `λ < K ≤ a + 2λ`, both coordinates of `(λ, x*)` are positive and every solution on
   `[0, ∞)` with `S(0) > 0` and `x(0) > 0` converges to `(λ, x*)`.
 
@@ -68,33 +69,39 @@ derivative is `-γ a (S - K)² / (K (a + K)) + (x / y) (m K / (a + K) - D₀)`
 hypothesis of case (i), `m K / (a + K) ≤ D₀` (`rate_le_of_preyOnly`), so along a solution with
 positive initial densities, which keeps them positive (`IsSolution.fst_pos`,
 `IsSolution.snd_pos`), `V` is nonincreasing and its derivative is at most
-`-γ a (S - K)² / (K (a + K))`. Such a solution is bounded: `S ≤ max (S(0), K)`
-(`IsSolution.fst_le_max`) and `x ≤ y V(S(0), x(0))`; so `S'` is bounded, and `S → K` by
+`-γ a (S - K)² / (K (a + K))`. Such a solution is bounded (`IsSolution.fst_le_max`,
+`IsSolution.snd_le_mul_max`), so `S'` is bounded (`IsSolution.exists_abs_fst_deriv_le`), and
+`S → K` by
 `MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation` applied to `V` and
 `|S - K|`. Then `V` converges to some `L ≥ 0` and `x → y L`. If `L > 0`, then `S'` would tend to
 `-m L K / (a + K) < 0` and drive `S` below `0`; so `L = 0`.
 
 Case (ii) uses the Lyapunov function of Ardito and Ricciardi,
 `V(S, x) = x^θ ∫_λ^S (p(σ) - D₀) / p(σ) dσ + (1 / y) ∫_{x*}^x η^(θ - 1) (η - x*) dη` with
-`p(S) = m S / (a + S)`, here with `θ = 2 λ γ (a + λ) / (a m K)`. Its first integral is
+`p(S) = m S / (a + S)` (Hsu's (3.4), printed for the conversion constant `c = 1`, with the factor
+`c = 1 / y` on its second integral), here with `θ = 2 λ γ (a + λ) / (a m K)`. Its first integral is
 `a / (a + λ) · g(λ, S)`, and `V` takes the value `V₀ = x*^(θ + 1) / (y θ (θ + 1))` on the prey axis;
 the proof works with `θ (θ + 1) y (V - V₀) = x^θ (θ (θ + 1) y a / (a + λ) · g(λ, S) - (θ + 1) x* +
 θ x)`, whose derivative along a solution is
 `x^θ θ (θ + 1) γ y a / (K (a + λ) (a + S)) · (S - λ) ((S - λ) (K - a - λ - S) + 2 λ g(λ, S))`
 (`IsSolution.hasDerivAt_coexistenceLyapunov`). For `K ≤ a + 2λ` the last factor is at most
-`-(S - λ)⁴ / (S + λ)` (`sub_mul_coexistence_le`, from the Padé bounds
-`Real.two_mul_sub_one_div_add_one_le_log` and `Real.log_le_two_mul_sub_one_div_add_one`), so `V` is
-nonincreasing. Because `V` is finite on the prey axis, its decrease alone does not keep the
-predator away from `0`: every solution with positive initial densities reaches the region
-`V < V₀` (`IsSolution.exists_below_axisLevel`). There, `S` is close to `λ` only while the predator
-is large, so `S` falls through a strip around `λ` (`exists_strip`); if `S` stayed above `λ`, the
-predator would grow exponentially, against the biomass bound, and if `S` fell below `λ - η`, the
-predator would decay exponentially and the prey would then grow, which it cannot. Once `V < V₀`,
-`x^θ` is bounded below, and `S → λ` by
-`MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation` applied to `V` and
-`|S - λ|`. Finally `x → x*`: `x'` is bounded, and if `x` stayed at distance `ε` from `x*` on a
-time interval of length `δ`, `S` would move by at least a fixed amount on it, as
-`S' - (D₀ / y) (x* - x) → 0`.
+`-(S - λ)⁴ / (S + λ)` (`sub_mul_coexistence_le`, from the Padé bounds `2 (s - 1) / (s + 1) ≤ log s`
+for `s ≥ 1` and `log s ≤ 2 (s - 1) / (s + 1)` for `0 < s ≤ 1`, both from Mathlib's
+`Real.le_log_one_add_of_nonneg`), so `V` is nonincreasing. Because `V` is finite on the prey axis,
+its decrease alone does not keep the predator away from `0`: every solution with positive initial
+densities reaches the region `V < V₀` (`IsSolution.exists_below_axisLevel`). The proof is by
+contradiction: while `V ≥ V₀`, `S` can be close to `λ` only while the predator is large, so `S`
+falls through a strip around `λ` (`exists_strip`); if `S` stayed above `λ`, the predator would
+grow exponentially, against the biomass bound, and if `S` fell below `λ - η`, the predator would
+decay exponentially and the prey would then grow, which it cannot. Once `V < V₀`, `x^θ` is bounded
+below, and `S → λ` by `MathlibExt.Analysis.ODE.BarrierDissipation.tendsto_zero_of_dissipation`
+applied to `V` and `|S - λ|`. Finally `x → x*`: `x'` is bounded, and if `x` stayed at distance `ε`
+from `x*` on a time interval of length `δ`, `S` would move by at least a fixed amount on it, as
+`S' - (D₀ / y) (x* - x) → 0`. This is a one-sided Barbălat argument written out directly: the
+public `MetaMathlibExt.tendsto_zero_of_uniformContinuousOn_Ici_of_integral_tendsto` is in integral
+form, and applying it to `S'` would need the uniform continuity of `S'` along the solution,
+through a bound on its time derivative computed from the vector field, and the fundamental theorem
+of calculus for `S'`, while the direct argument uses only the bound on `x'`.
 
 `preyOnlyLyapunov` is an undocumented part of the proof. Supporting public lemmas:
 `IsSolution.hasDerivAt_fst`, `IsSolution.hasDerivAt_snd`, `IsSolution.continuousOn_fst`,
@@ -102,17 +109,22 @@ time interval of length `δ`, `S` would move by at least a fixed amount on it, a
 `IsSolution.fst_le_max`, `IsSolution.eventually_fst_le` (for positive initial densities and
 `ε > 0`, eventually `S ≤ K + ε`), `IsSolution.fst_add_snd_div_le` (along every solution, the total
 biomass `S + x / y` stays at most `max (S(0) + x(0) / y, K (γ + D₀)² / (4 γ D₀))`),
-`div_le_preyOnlyLyapunov`, `preyOnlyLyapunov_nonneg`, `IsSolution.hasDerivAt_preyOnlyLyapunov`,
-`rate_le_of_preyOnly`, and for case (ii) `lam_pos` (`λ > 0` for `m > D₀`), `rate_sub_eq`
+`IsSolution.snd_le_mul_max` (for `S(0) > 0`, hence `x ≤ y max (S(0) + x(0) / y, K (γ + D₀)² /
+(4 γ D₀))`), `abs_fst_field_le` (a bound on `|S'|` at a state), `IsSolution.exists_abs_fst_deriv_le`
+(`|S'|` is bounded along a solution with positive initial densities), `div_le_preyOnlyLyapunov`,
+`preyOnlyLyapunov_nonneg`, `IsSolution.hasDerivAt_preyOnlyLyapunov`, `rate_le_of_preyOnly`, and
+for case (ii) `lam_pos` (`λ > 0` for `m > D₀`), `rate_sub_eq`
 (`m S / (a + S) - D₀ = m a (S - λ) / ((a + S) (a + λ))`), `coexistenceEq_snd_pos`, `logistic_lam`
-(`γ λ (1 - λ / K) = D₀ x* / y`), `abs_fst_field_le` (a bound on `|S'|`), `exists_strip`,
-`IsSolution.exists_below_axisLevel`, `sub_mul_coexistence_le` and
-`IsSolution.hasDerivAt_coexistenceLyapunov`.
+(`γ λ (1 - λ / K) = D₀ x* / y`), `exists_strip`, `IsSolution.exists_below_axisLevel`,
+`sub_mul_coexistence_le` and `IsSolution.hasDerivAt_coexistenceLyapunov`.
 
 ## References
 
 * K.-S. Cheng, *Uniqueness of a limit cycle for a predator-prey system*, SIAM J. Math. Anal. 12
-  (1981) 541–548, §1, <https://doi.org/10.1137/0512047>.
+  (1981) 541–548, §1, <https://doi.org/10.1137/0512047>, which lists cases (i)–(iii) among the
+  results of S. B. Hsu, S. P. Hubbell and P. Waltman, *Competing predators*, SIAM J. Appl. Math. 35
+  (1978) 617–625, <https://doi.org/10.1137/0135051>, and *A contribution to the theory of competing
+  predators*, Ecol. Monogr. 48 (1978) 337–349, <https://doi.org/10.2307/2937235>.
 * A. Ardito and P. Ricciardi, *Lyapunov functions for a generalized Gause-type model*, J. Math.
   Biol. 33 (1995) 816–828, <https://doi.org/10.1007/BF00187283>, as presented in S.-B. Hsu, *A
   survey of constructing Lyapunov functions for mathematical models in population biology*,
@@ -369,6 +381,74 @@ theorem IsSolution.fst_add_snd_div_le (hz : p.IsSolution z) {t : ℝ} (ht : 0 �
   rw [hderiv]
   nlinarith
 
+-- Along a solution with a positive initial prey density, the predator density never exceeds
+-- `y max (S(0) + x(0) / y, K (γ + D₀)² / (4 γ D₀))`.
+theorem IsSolution.snd_le_mul_max (hz : p.IsSolution z) (h₀₁ : 0 < (z 0).1) {t : ℝ}
+    (ht : 0 ≤ t) : (z t).2 ≤
+      p.y * max ((z 0).1 + (z 0).2 / p.y) (p.K * (p.γ + p.D₀) ^ 2 / (4 * p.γ * p.D₀)) := by
+  have h1 := hz.fst_add_snd_div_le ht
+  have h2 : (z t).2 / p.y ≤
+      max ((z 0).1 + (z 0).2 / p.y) (p.K * (p.γ + p.D₀) ^ 2 / (4 * p.γ * p.D₀)) := by
+    linarith [hz.fst_pos h₀₁ ht]
+  rwa [div_le_iff₀ p.y_pos, mul_comm] at h2
+
+end Solution
+
+-- At a state with `0 < S ≤ B`, `0 ≤ x ≤ X` and `K ≤ B`, the prey's rate of change is at most
+-- `γ B (1 + B / K) + (m / y) X` in absolute value.
+theorem abs_fst_field_le {S x B X : ℝ} (hS : 0 < S) (hSB : S ≤ B) (hKB : p.K ≤ B) (hx : 0 ≤ x)
+    (hxX : x ≤ X) :
+    |p.γ * S * (1 - S / p.K) - p.m / p.y * x * S / (p.a + S)| ≤
+      p.γ * B * (1 + B / p.K) + p.m / p.y * X := by
+  have hK := p.K_pos
+  have hγ := p.γ_pos
+  have hm := p.m_pos
+  have hy := p.y_pos
+  have ha := p.a_pos
+  have hBpos : 0 < B := hK.trans_le hKB
+  have hfrac : S / (p.a + S) ≤ 1 := (div_le_one (by positivity)).2 (by linarith)
+  have hpred0 : 0 ≤ p.m / p.y * x * S / (p.a + S) := by positivity
+  have hpred : p.m / p.y * x * S / (p.a + S) ≤ p.m / p.y * X := by
+    rw [mul_div_assoc]
+    calc p.m / p.y * x * (S / (p.a + S)) ≤ p.m / p.y * x * 1 :=
+          mul_le_mul_of_nonneg_left hfrac (by positivity)
+      _ ≤ p.m / p.y * X := by rw [mul_one]; exact mul_le_mul_of_nonneg_left hxX (by positivity)
+  have hlog1 : p.γ * S * (1 - S / p.K) ≤ p.γ * B * (1 + B / p.K) := by
+    have h1 : 1 - S / p.K ≤ 1 + B / p.K := by
+      have := div_pos hS hK; have := div_pos hBpos hK; linarith
+    calc p.γ * S * (1 - S / p.K) ≤ p.γ * S * (1 + B / p.K) :=
+          mul_le_mul_of_nonneg_left h1 (by positivity)
+      _ ≤ p.γ * B * (1 + B / p.K) := by
+          have := div_pos hBpos hK
+          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hSB hγ.le) (by positivity)
+  have hlog2 : -(p.γ * B * (1 + B / p.K)) ≤ p.γ * S * (1 - S / p.K) := by
+    have heq : p.γ * S * (1 - S / p.K) = p.γ * S - p.γ * (S * S) / p.K := by ring
+    have heqB : p.γ * B * (1 + B / p.K) = p.γ * B + p.γ * (B * B) / p.K := by ring
+    rw [heq, heqB]
+    have h1 : p.γ * (S * S) / p.K ≤ p.γ * (B * B) / p.K :=
+      div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (mul_le_mul hSB hSB hS.le hBpos.le) hγ.le) hK.le
+    have h2 : 0 ≤ p.γ * S := by positivity
+    have h3 : 0 ≤ p.γ * B := by positivity
+    linarith
+  rw [abs_le]
+  constructor <;> linarith
+
+section Solution
+
+variable {p} {z : ℝ → ℝ × ℝ}
+
+-- Along a solution with positive initial densities, the prey's rate of change is bounded on
+-- `[0, ∞)`.
+theorem IsSolution.exists_abs_fst_deriv_le (hz : p.IsSolution z) (h₀₁ : 0 < (z 0).1)
+    (h₀₂ : 0 < (z 0).2) : ∃ M, 0 ≤ M ∧ ∀ t, 0 ≤ t →
+      |p.γ * (z t).1 * (1 - (z t).1 / p.K) - p.m / p.y * (z t).2 * (z t).1 / (p.a + (z t).1)| ≤
+        M := by
+  have h := fun t (ht : 0 ≤ t) => p.abs_fst_field_le (hz.fst_pos h₀₁ ht)
+    (hz.fst_le_max h₀₁ h₀₂ ht) (le_max_right _ _) (hz.snd_pos h₀₁ h₀₂ ht).le
+    (hz.snd_le_mul_max h₀₁ ht)
+  exact ⟨_, (abs_nonneg _).trans (h 0 le_rfl), h⟩
+
 end Solution
 
 /-! ### The Lyapunov function of the predator-free equilibrium -/
@@ -436,8 +516,11 @@ theorem rate_le_of_preyOnly (h : p.m ≤ p.D₀ ∨ (p.D₀ < p.m ∧ p.K ≤ p.
 `K ≤ λ`, every solution on `[0, ∞)` with `S(0) > 0` and `x(0) > 0` converges to
 `(K, 0)`.
 
-Source: K.-S. Cheng, "Uniqueness of a limit cycle for a predator-prey system", SIAM J. Math.
-Anal. 12 (1981) 541–548, §1. The proof, through the function
+Source: case (i) as listed by K.-S. Cheng, "Uniqueness of a limit cycle for a predator-prey
+system", SIAM J. Math. Anal. 12 (1981) 541–548, §1, among the results of S. B. Hsu, S. P. Hubbell
+and P. Waltman, "Competing predators", SIAM J. Appl. Math. 35 (1978) 617–625, and "A contribution
+to the theory of competing predators", Ecol. Monogr. 48 (1978) 337–349. The proof, through the
+function
 `V(S, x) = a / (a + K) · (S - K - K log (S / K)) + x / y`, which is nonincreasing along such
 solutions, is derived here. -/
 theorem tendsto_preyOnly (h : p.m ≤ p.D₀ ∨ (p.D₀ < p.m ∧ p.K ≤ p.lam))
@@ -474,55 +557,13 @@ theorem tendsto_preyOnly (h : p.m ≤ p.D₀ ∨ (p.D₀ < p.m ∧ p.K ≤ p.lam
       have := mul_nonneg hκpos.le (sq_nonneg ((z τ).1 - p.K))
       linarith
     linarith
-  -- bounds: `S ≤ B`, `x ≤ X` and `|S'| ≤ M`
-  set B := max (z 0).1 p.K with hB
-  set X := p.y * W 0 with hX
-  set M := p.γ * B * (1 + B / p.K) + p.m / p.y * X with hM
+  -- `|S'| ≤ M`
+  obtain ⟨M, -, hSM'⟩ := hz.exists_abs_fst_deriv_le h₀₁ h₀₂
   set S' : ℝ → ℝ := fun t => p.γ * (z t).1 * (1 - (z t).1 / p.K) -
     p.m / p.y * (z t).2 * (z t).1 / (p.a + (z t).1) with hS'
   have hSw : ∀ t, 0 ≤ t → HasDerivWithinAt (fun s => (z s).1) (S' t) (Ici 0) t := fun t ht =>
     (hz.hasDerivAt_fst ht).hasDerivWithinAt
-  have hxX : ∀ t, 0 ≤ t → (z t).2 ≤ X := fun t ht => by
-    have h1 : W t ≤ W 0 := hanti self_mem_Ici ht ht
-    have h2 : (z t).2 / p.y ≤ W t := p.div_le_preyOnlyLyapunov (hS t ht)
-    rw [div_le_iff₀ hy] at h2
-    simp only [hX]
-    nlinarith
-  have hSM : ∀ t, 0 ≤ t → |S' t| ≤ M := fun t ht => by
-    have hSt := hS t ht
-    have hxt := hx t ht
-    have hSB : (z t).1 ≤ B := hz.fst_le_max h₀₁ h₀₂ ht
-    have hKB : p.K ≤ B := le_max_right _ _
-    have hBpos : 0 < B := hK.trans_le hKB
-    have hfrac : (z t).1 / (p.a + (z t).1) ≤ 1 := (div_le_one (by positivity)).2 (by linarith)
-    have hpred0 : 0 ≤ p.m / p.y * (z t).2 * (z t).1 / (p.a + (z t).1) := by positivity
-    have hpred : p.m / p.y * (z t).2 * (z t).1 / (p.a + (z t).1) ≤ p.m / p.y * X := by
-      rw [mul_div_assoc]
-      calc p.m / p.y * (z t).2 * ((z t).1 / (p.a + (z t).1)) ≤ p.m / p.y * (z t).2 * 1 :=
-            mul_le_mul_of_nonneg_left hfrac (by positivity)
-        _ ≤ p.m / p.y * X := by
-            rw [mul_one]; exact mul_le_mul_of_nonneg_left (hxX t ht) (by positivity)
-    have hlog1 : p.γ * (z t).1 * (1 - (z t).1 / p.K) ≤ p.γ * B * (1 + B / p.K) := by
-      have h1 : 1 - (z t).1 / p.K ≤ 1 + B / p.K := by
-        have := div_pos hSt hK; have := div_pos hBpos hK; linarith
-      calc p.γ * (z t).1 * (1 - (z t).1 / p.K) ≤ p.γ * (z t).1 * (1 + B / p.K) :=
-            mul_le_mul_of_nonneg_left h1 (by positivity)
-        _ ≤ p.γ * B * (1 + B / p.K) := by
-            have := div_pos hBpos hK
-            exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hSB hγ.le) (by positivity)
-    have hlog2 : -(p.γ * B * (1 + B / p.K)) ≤ p.γ * (z t).1 * (1 - (z t).1 / p.K) := by
-      have heq : p.γ * (z t).1 * (1 - (z t).1 / p.K) =
-          p.γ * (z t).1 - p.γ * ((z t).1 * (z t).1) / p.K := by ring
-      have heqB : p.γ * B * (1 + B / p.K) = p.γ * B + p.γ * (B * B) / p.K := by ring
-      rw [heq, heqB]
-      have h1 : p.γ * ((z t).1 * (z t).1) / p.K ≤ p.γ * (B * B) / p.K :=
-        div_le_div_of_nonneg_right
-          (mul_le_mul_of_nonneg_left (mul_le_mul hSB hSB hSt.le hBpos.le) hγ.le) hK.le
-      have h2 : 0 ≤ p.γ * (z t).1 := by positivity
-      have h3 : 0 ≤ p.γ * B := by positivity
-      linarith
-    rw [abs_le]
-    constructor <;> simp only [hS', hM] <;> linarith
+  have hSM : ∀ t, 0 ≤ t → |S' t| ≤ M := hSM'
   -- the prey density tends to `K`
   have hSK : Tendsto (fun t => (z t).1) atTop (𝓝 p.K) := by
     have hg := tendsto_zero_of_dissipation (W := W) (g := fun t => |(z t).1 - p.K|) (t₀ := 0)
@@ -653,50 +694,10 @@ theorem logistic_lam (hm : p.D₀ < p.m) :
   simp only [coexistenceEq]
   field_simp
 
--- At a state with `0 < S ≤ B`, `0 ≤ x ≤ X` and `K ≤ B`, the prey's rate of change is at most
--- `γ B (1 + B / K) + (m / y) X` in absolute value.
-theorem abs_fst_field_le {S x B X : ℝ} (hS : 0 < S) (hSB : S ≤ B) (hKB : p.K ≤ B) (hx : 0 ≤ x)
-    (hxX : x ≤ X) :
-    |p.γ * S * (1 - S / p.K) - p.m / p.y * x * S / (p.a + S)| ≤
-      p.γ * B * (1 + B / p.K) + p.m / p.y * X := by
-  have hK := p.K_pos
-  have hγ := p.γ_pos
-  have hm := p.m_pos
-  have hy := p.y_pos
-  have ha := p.a_pos
-  have hBpos : 0 < B := hK.trans_le hKB
-  have hfrac : S / (p.a + S) ≤ 1 := (div_le_one (by positivity)).2 (by linarith)
-  have hpred0 : 0 ≤ p.m / p.y * x * S / (p.a + S) := by positivity
-  have hpred : p.m / p.y * x * S / (p.a + S) ≤ p.m / p.y * X := by
-    rw [mul_div_assoc]
-    calc p.m / p.y * x * (S / (p.a + S)) ≤ p.m / p.y * x * 1 :=
-          mul_le_mul_of_nonneg_left hfrac (by positivity)
-      _ ≤ p.m / p.y * X := by rw [mul_one]; exact mul_le_mul_of_nonneg_left hxX (by positivity)
-  have hlog1 : p.γ * S * (1 - S / p.K) ≤ p.γ * B * (1 + B / p.K) := by
-    have h1 : 1 - S / p.K ≤ 1 + B / p.K := by
-      have := div_pos hS hK; have := div_pos hBpos hK; linarith
-    calc p.γ * S * (1 - S / p.K) ≤ p.γ * S * (1 + B / p.K) :=
-          mul_le_mul_of_nonneg_left h1 (by positivity)
-      _ ≤ p.γ * B * (1 + B / p.K) := by
-          have := div_pos hBpos hK
-          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hSB hγ.le) (by positivity)
-  have hlog2 : -(p.γ * B * (1 + B / p.K)) ≤ p.γ * S * (1 - S / p.K) := by
-    have heq : p.γ * S * (1 - S / p.K) = p.γ * S - p.γ * (S * S) / p.K := by ring
-    have heqB : p.γ * B * (1 + B / p.K) = p.γ * B + p.γ * (B * B) / p.K := by ring
-    rw [heq, heqB]
-    have h1 : p.γ * (S * S) / p.K ≤ p.γ * (B * B) / p.K :=
-      div_le_div_of_nonneg_right
-        (mul_le_mul_of_nonneg_left (mul_le_mul hSB hSB hS.le hBpos.le) hγ.le) hK.le
-    have h2 : 0 ≤ p.γ * S := by positivity
-    have h3 : 0 ≤ p.γ * B := by positivity
-    linarith
-  rw [abs_le]
-  constructor <;> linarith
-
--- Near `λ`, below the level `V = V₀` of the Lyapunov function of case (ii): for `θ > 0` there are
--- `η ∈ (0, λ)` and `κ > 0` such that at every state `(S, x)` with `|S - λ| ≤ η`, `x ≥ 0` and
--- `a / (a + λ) · g(λ, S) - x* / (y θ) + x / (y (θ + 1)) ≥ 0`, the prey's rate of change is at most
--- `-κ`.
+-- Near `λ`, at or above the level `V = V₀` of the Lyapunov function of case (ii): for `θ > 0`
+-- there are `η ∈ (0, λ)` and `κ > 0` such that at every state `(S, x)` with `|S - λ| ≤ η`,
+-- `x ≥ 0` and `a / (a + λ) · g(λ, S) - x* / (y θ) + x / (y (θ + 1)) ≥ 0`, the prey's rate of
+-- change is at most `-κ`.
 theorem exists_strip (hm : p.D₀ < p.m) (h₁ : p.lam < p.K) {θ : ℝ} (hθ : 0 < θ) :
     ∃ η > 0, η < p.lam ∧ ∃ κ > 0, ∀ S x : ℝ, |S - p.lam| ≤ η → 0 ≤ x →
       0 ≤ p.a / (p.a + p.lam) * volterra p.lam S - p.coexistenceEq.2 / (p.y * θ) +
@@ -789,21 +790,13 @@ theorem IsSolution.exists_below_axisLevel (hm : p.D₀ < p.m) (h₁ : p.lam < p.
   obtain ⟨η, hη, hηl, κ, hκ, hstrip⟩ := p.exists_strip hm h₁ hθ
   have hS : ∀ t, 0 ≤ t → 0 < (z t).1 := fun t ht => hz.fst_pos h₀₁ ht
   have hx : ∀ t, 0 ≤ t → 0 < (z t).2 := fun t ht => hz.snd_pos h₀₁ h₀₂ ht
-  -- bounds: `S ≤ B`, `x ≤ X` and `|S'| ≤ M`
-  set B := max (z 0).1 p.K with hB
+  -- bounds: `x ≤ y C` and `|S'| ≤ M`
   set C := max ((z 0).1 + (z 0).2 / p.y) (p.K * (p.γ + p.D₀) ^ 2 / (4 * p.γ * p.D₀)) with hC
-  set M := p.γ * B * (1 + B / p.K) + p.m / p.y * (p.y * C) with hM
+  have hxX : ∀ t, 0 ≤ t → (z t).2 ≤ p.y * C := fun t ht => hz.snd_le_mul_max h₀₁ ht
+  obtain ⟨M, hM0, hSM'⟩ := hz.exists_abs_fst_deriv_le h₀₁ h₀₂
   set S' : ℝ → ℝ := fun t => p.γ * (z t).1 * (1 - (z t).1 / p.K) -
     p.m / p.y * (z t).2 * (z t).1 / (p.a + (z t).1) with hS'
-  have hxX : ∀ t, 0 ≤ t → (z t).2 ≤ p.y * C := fun t ht => by
-    have h1 := hz.fst_add_snd_div_le ht
-    have h2 := hS t ht
-    have h3 : (z t).2 / p.y ≤ C := by linarith
-    rwa [div_le_iff₀ hy, mul_comm] at h3
-  have hSM : ∀ t, 0 ≤ t → |S' t| ≤ M := fun t ht =>
-    p.abs_fst_field_le (hS t ht) (hz.fst_le_max h₀₁ h₀₂ ht) (le_max_right _ _) (hx t ht).le
-      (hxX t ht)
-  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hSM 0 le_rfl)
+  have hSM : ∀ t, 0 ≤ t → |S' t| ≤ M := hSM'
   have hSw : ∀ t, 0 ≤ t → HasDerivWithinAt (fun s => (z s).1) (S' t) (Ici 0) t := fun t ht =>
     (hz.hasDerivAt_fst ht).hasDerivWithinAt
   -- near `λ`, the prey density decreases at rate at least `κ`
@@ -820,7 +813,7 @@ theorem IsSolution.exists_below_axisLevel (hm : p.D₀ < p.m) (h₁ : p.lam < p.
         by_cases hin : (z (t₀ + s)).1 ≤ p.lam + η
         · have h3 := hstr (t₀ + s) (by linarith) (abs_le.2 ⟨by linarith, by linarith⟩)
           have h4 : 0 ≤ 2 * M / η * ((z (t₀ + s)).1 - ℓ) :=
-            mul_nonneg (by positivity) (by linarith)
+            mul_nonneg (div_nonneg (mul_nonneg zero_le_two hM0) hη.le) (by linarith)
           change S' (t₀ + s) ≤ 2 * M / η * ((z (t₀ + s)).1 - ℓ)
           linarith
         · push Not at hin
@@ -994,7 +987,19 @@ theorem sub_mul_coexistence_le {lam u S : ℝ} (hl : 0 < lam) (hS : 0 < S) (hu :
     (S - lam) * ((S - lam) * (u - S) + 2 * lam * volterra lam S) ≤
       -((S - lam) ^ 4 / (S + lam)) := by
   have hSl : 0 < S + lam := by linarith
-  -- `(S - λ) log (S / λ) ≥ 2 (S - λ)² / (S + λ)`, from the Padé bounds for `log`
+  -- the Padé bounds for `log`, from Mathlib's `Real.le_log_one_add_of_nonneg`
+  have hge : ∀ s : ℝ, 1 ≤ s → 2 * (s - 1) / (s + 1) ≤ Real.log s := fun s hs => by
+    convert Real.le_log_one_add_of_nonneg (sub_nonneg.2 hs) using 1 <;> ring_nf
+  have hle : ∀ s : ℝ, 0 < s → s ≤ 1 → Real.log s ≤ 2 * (s - 1) / (s + 1) := fun s hs0 hs => by
+    have h := hge s⁻¹ ((one_le_inv₀ hs0).2 hs)
+    rw [Real.log_inv] at h
+    have heq : 2 * (s⁻¹ - 1) / (s⁻¹ + 1) = -(2 * (s - 1) / (s + 1)) := by
+      have : s + 1 ≠ 0 := by linarith
+      field_simp
+      ring
+    rw [heq] at h
+    linarith
+  -- `(S - λ) log (S / λ) ≥ 2 (S - λ)² / (S + λ)`
   have hlog : 2 * (S - lam) ^ 2 / (S + lam) ≤ (S - lam) * Real.log (S / lam) := by
     have hs : 0 < S / lam := div_pos hS hl
     have heq : 2 * (S / lam - 1) / (S / lam + 1) = 2 * (S - lam) / (S + lam) := by
@@ -1004,11 +1009,11 @@ theorem sub_mul_coexistence_le {lam u S : ℝ} (hl : 0 < lam) (hS : 0 < S) (hu :
     rw [hsq]
     rcases le_total lam S with h | h
     · have h1 : 1 ≤ S / lam := by rw [le_div_iff₀ hl]; linarith
-      have := Real.two_mul_sub_one_div_add_one_le_log h1
+      have := hge _ h1
       rw [heq] at this
       exact mul_le_mul_of_nonneg_left this (by linarith)
     · have h1 : S / lam ≤ 1 := by rw [div_le_iff₀ hl]; linarith
-      have := Real.log_le_two_mul_sub_one_div_add_one hs h1
+      have := hle _ hs h1
       rw [heq] at this
       exact mul_le_mul_of_nonpos_left this (by linarith)
   -- `(S - λ)² (u - S) ≤ -(S - λ)³`
@@ -1083,19 +1088,27 @@ theorem IsSolution.hasDerivAt_coexistenceLyapunov (hm : p.D₀ < p.m) {θ : ℝ}
 
 end Coexistence
 
-/-- **Case (ii): stable coexistence below the Hopf threshold.** For positive parameters with
-`m > D₀` and `λ < K ≤ a + 2λ`, the coexistence equilibrium `(λ, x*)` has both coordinates positive
-and every solution on `[0, ∞)` with `S(0) > 0` and `x(0) > 0` converges to it.
+/-- **Case (ii): convergence to the coexistence equilibrium below the Hopf threshold.** For
+positive parameters with `m > D₀` and `λ < K ≤ a + 2λ`, the coexistence equilibrium `(λ, x*)` has
+both coordinates positive and every solution on `[0, ∞)` with `S(0) > 0` and `x(0) > 0` converges
+to it.
 
-Source: K.-S. Cheng, "Uniqueness of a limit cycle for a predator-prey system", SIAM J. Math.
-Anal. 12 (1981) 541–548, §1. The proof uses the Lyapunov function
+The source's version: for `λ < K ≤ a + 2λ`, `(λ, x*)` is asymptotically stable and every solution
+with positive initial densities converges to it.
+
+Source: case (ii) as listed by K.-S. Cheng, "Uniqueness of a limit cycle for a predator-prey
+system", SIAM J. Math. Anal. 12 (1981) 541–548, §1, among the results of S. B. Hsu, S. P. Hubbell
+and P. Waltman, "Competing predators", SIAM J. Appl. Math. 35 (1978) 617–625, and "A contribution
+to the theory of competing predators", Ecol. Monogr. 48 (1978) 337–349. The proof uses the
+Lyapunov function
 `V(S, x) = x^θ ∫_λ^S (p(σ) - D₀) / p(σ) dσ + (1 / y) ∫_{x*}^x η^(θ - 1) (η - x*) dη`, with
 `p(S) = m S / (a + S)` and a constant `θ > 0`, of A. Ardito and P. Ricciardi, "Lyapunov functions
 for a generalized Gause-type model", J. Math. Biol. 33 (1995) 816–828, as presented in S.-B. Hsu,
 "A survey of constructing Lyapunov functions for mathematical models in population biology",
-Taiwanese J. Math. 9 (2005) 151–173, §3, (3.4); the choice `θ = 2 λ γ (a + λ) / (a m K)`, which
-makes `V` nonincreasing along solutions exactly when `K ≤ a + 2λ`, the persistence of the
-predator and the convergence argument are derived here. -/
+Taiwanese J. Math. 9 (2005) 151–173, §3, (3.4), which is printed there for the conversion constant
+`c = 1`, its second integral carrying here the factor `c = 1 / y`; the choice
+`θ = 2 λ γ (a + λ) / (a m K)`, which makes `V` nonincreasing along solutions when `K ≤ a + 2λ`,
+the persistence of the predator and the convergence argument are derived here. -/
 theorem tendsto_coexistenceEq (hm : p.D₀ < p.m) (h₁ : p.lam < p.K)
     (h₂ : p.K ≤ p.a + 2 * p.lam) :
     0 < p.coexistenceEq.1 ∧ 0 < p.coexistenceEq.2 ∧
@@ -1123,23 +1136,19 @@ theorem tendsto_coexistenceEq (hm : p.D₀ < p.m) (h₁ : p.lam < p.K)
   have hKB : p.K ≤ B := le_max_right _ _
   have hBpos : 0 < B := hK.trans_le hKB
   have hSB : ∀ t, 0 ≤ t → (z t).1 ≤ B := fun t ht => hz.fst_le_max h₀₁ h₀₂ ht
-  have hxX : ∀ t, 0 ≤ t → (z t).2 ≤ p.y * C := fun t ht => by
-    have h1 := hz.fst_add_snd_div_le ht
-    have h3 : (z t).2 / p.y ≤ C := by linarith [hS t ht]
-    rwa [div_le_iff₀ hy, mul_comm] at h3
+  have hxX : ∀ t, 0 ≤ t → (z t).2 ≤ p.y * C := fun t ht => hz.snd_le_mul_max h₀₁ ht
   have hCpos : 0 < C := by
     have := hxX 0 le_rfl
     have := hx 0 le_rfl
     by_contra hc
     push Not at hc
     nlinarith
-  set M := p.γ * B * (1 + B / p.K) + p.m / p.y * (p.y * C) with hM
+  obtain ⟨M, -, hSM'⟩ := hz.exists_abs_fst_deriv_le h₀₁ h₀₂
   set S' : ℝ → ℝ := fun t => p.γ * (z t).1 * (1 - (z t).1 / p.K) -
     p.m / p.y * (z t).2 * (z t).1 / (p.a + (z t).1) with hS'
   have hSw : ∀ t, 0 ≤ t → HasDerivWithinAt (fun s => (z s).1) (S' t) (Ici 0) t := fun t ht =>
     (hz.hasDerivAt_fst ht).hasDerivWithinAt
-  have hSM : ∀ t, 0 ≤ t → |S' t| ≤ M := fun t ht =>
-    p.abs_fst_field_le (hS t ht) (hSB t ht) hKB (hx t ht).le (hxX t ht)
+  have hSM : ∀ t, 0 ≤ t → |S' t| ≤ M := hSM'
   -- the Lyapunov function `U = x^θ (θ (θ + 1) y a / (a + λ) · g(λ, S) - (θ + 1) x* + θ x)`
   set H : ℝ → ℝ := fun t => θ * (θ + 1) * p.y * (p.a / (p.a + p.lam)) * volterra p.lam (z t).1 -
     (θ + 1) * xs + θ * (z t).2 with hH
