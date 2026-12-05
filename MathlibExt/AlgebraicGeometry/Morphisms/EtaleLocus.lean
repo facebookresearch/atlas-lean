@@ -1,9 +1,7 @@
 /-
-Copyright (c) Meta Platforms, Inc. and affiliates.
-All rights reserved.
-
-This source code is licensed under the license found in the
-LICENSE file in the root directory of this source tree.
+Copyright (c) 2024 Christian Merten. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Christian Merten
 -/
 
 /-
@@ -59,8 +57,11 @@ private lemma formallyEtale_respectsIso : RingHom.RespectsIso @RingHom.FormallyE
   let := e.toRingHom.toAlgebra
   exact Algebra.FormallyEtale.of_equiv (AlgEquiv.ofRingEquiv (f := e) fun _ => rfl)
 
--- On affine charts, the stalk map at `x` is formally étale exactly when the ring map of the
--- charts is étale at the prime of `x` (the étale analogue of `formallySmooth_stalkMap_iff`).
+/-- On affine charts, the stalk map is formally étale exactly at the étale primes: let
+`f : X ⟶ Y` be a morphism of schemes, `U` an affine open of `Y`, `V` an affine open of `X` with
+`V ≤ f ⁻¹ᵁ U`, and `x` a point of `V`. Then the stalk map `𝒪_{Y,f x} → 𝒪_{X,x}` of `f` is formally
+étale if and only if the prime of `x` in `Γ(X, V)` lies in the étale locus
+`Algebra.etaleLocus Γ(Y, U) Γ(X, V)` of the ring map `Γ(Y, U) → Γ(X, V)` induced by `f`. -/
 theorem formallyEtale_stalkMap_iff {f : X ⟶ Y} {x : X} (U : Y.Opens)
     (hU : IsAffineOpen U) (V : X.Opens) (hV : IsAffineOpen V) (hVU : V ≤ f ⁻¹ᵁ U)
     (hx : x ∈ V) :
@@ -111,7 +112,8 @@ private lemma exists_etale_of_formallyEtale_stalk
     simp only [algebraMap_toAlgebra, RingHomCompTriple.comp_apply, ← ConcreteCategory.comp_apply,
       Scheme.Hom.appLE_map]
 
--- The points where the stalk map is formally étale form an open set.
+/-- For a morphism of schemes `f : X ⟶ Y` locally of finite presentation, the set of points `x` of
+`X` where the stalk map `𝒪_{Y,f x} → 𝒪_{X,x}` is formally étale is open. -/
 theorem Scheme.Hom.isOpen_etaleLocus (f : X ⟶ Y) [LocallyOfFinitePresentation f] :
     IsOpen { x | (f.stalkMap x).hom.FormallyEtale } := by
   refine isOpen_iff_forall_mem_open.mpr fun x hx ↦ ?_
@@ -120,16 +122,19 @@ theorem Scheme.Hom.isOpen_etaleLocus (f : X ⟶ Y) [LocallyOfFinitePresentation 
   exact ⟨V, fun y hy ↦ (formallyEtale_stalkMap_iff U hU V hV hVU hy).mpr
     (inferInstanceAs (Algebra.IsEtaleAt _ _)), V.2, hxV⟩
 
--- The étale locus of a morphism locally of finite presentation: the open set of points where
--- its stalk map is formally étale.
+/-- The étale locus of a morphism of schemes `f : X ⟶ Y` locally of finite presentation: the open
+subset of `X` of the points `x` where the stalk map `𝒪_{Y,f x} → 𝒪_{X,x}` is formally étale, that
+is, the points where `f` is étale. -/
 def Scheme.Hom.etaleLocus (f : X ⟶ Y) [LocallyOfFinitePresentation f] : X.Opens :=
   ⟨{ x | (f.stalkMap x).hom.FormallyEtale }, f.isOpen_etaleLocus⟩
 
--- Membership in the étale locus is formal étaleness of the stalk map.
+/-- For a morphism of schemes `f : X ⟶ Y` locally of finite presentation, a point `x` of `X` lies in
+the étale locus of `f` if and only if the stalk map `𝒪_{Y,f x} → 𝒪_{X,x}` of `f` is formally
+étale. -/
 theorem Scheme.Hom.mem_etaleLocus {f : X ⟶ Y} [LocallyOfFinitePresentation f] {x : X} :
     x ∈ f.etaleLocus ↔ (f.stalkMap x).hom.FormallyEtale := .rfl
 
--- An étale morphism has everything as its étale locus.
+/-- The étale locus of an étale morphism of schemes `f : X ⟶ Y` is all of `X`. -/
 theorem Scheme.Hom.etaleLocus_eq_top (f : X ⟶ Y) [Etale f] : f.etaleLocus = ⊤ := by
   rw [← top_le_iff]
   rintro x -
@@ -142,8 +147,9 @@ theorem Scheme.Hom.etaleLocus_eq_top (f : X ⟶ Y) [Etale f] : f.etaleLocus = �
   rw [Scheme.Hom.mem_etaleLocus, formallyEtale_stalkMap_iff U hU V hV hVU hxV]
   exact inferInstanceAs (Algebra.IsEtaleAt _ _)
 
--- A morphism locally of finite presentation is étale exactly when its étale locus is everything.
 set_option backward.isDefEq.respectTransparency.types false in
+/-- A morphism of schemes `f : X ⟶ Y` locally of finite presentation is étale if and only if its
+étale locus is all of `X`. -/
 theorem Scheme.Hom.etaleLocus_eq_top_iff {f : X ⟶ Y} [LocallyOfFinitePresentation f] :
     f.etaleLocus = ⊤ ↔ Etale f := by
   refine ⟨fun H ↦ ?_, fun _ ↦ f.etaleLocus_eq_top⟩
@@ -162,7 +168,9 @@ theorem Scheme.Hom.etaleLocus_eq_top_iff {f : X ⟶ Y} [LocallyOfFinitePresentat
   exact (RingHom.Etale.propertyIsLocal.respectsIso.arrow_mk_iso_iff
     (arrowResLEAppIso f U V hVU)).mpr H
 
--- The étale locus is compatible with restriction along an open immersion.
+/-- The étale locus is compatible with restriction along an open immersion: for an open immersion
+`f : U ⟶ X` and a morphism of schemes `g : X ⟶ Y` locally of finite presentation, the preimage
+under `f` of the étale locus of `g` is the étale locus of `f ≫ g`. -/
 theorem Scheme.Hom.preimage_etaleLocus_eq {U : Scheme.{u}}
     (f : U ⟶ X) (g : X ⟶ Y) [IsOpenImmersion f] [LocallyOfFinitePresentation g] :
     f ⁻¹ᵁ g.etaleLocus = (f ≫ g).etaleLocus := by
@@ -171,8 +179,10 @@ theorem Scheme.Hom.preimage_etaleLocus_eq {U : Scheme.{u}}
   rw [← CommRingCat.hom_comp, ← stalkMap_comp]
   rfl
 
--- For a morphism of affine schemes, a point is in the étale locus exactly when the ring map is
--- étale at its prime.
+/-- The étale locus of a morphism of affine schemes: for an `R`-algebra `S` such that
+`Spec S ⟶ Spec R` is locally of finite presentation, a point `x` of `Spec S` lies in the étale
+locus of `Spec S ⟶ Spec R` if and only if `S` is étale over `R` at the prime `x`
+(`Algebra.IsEtaleAt R x.asIdeal`). -/
 theorem Spec.mem_etaleLocus_specMap_iff {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     [LocallyOfFinitePresentation (Spec.map (CommRingCat.ofHom (algebraMap R S)))]
     (x : PrimeSpectrum S) :
