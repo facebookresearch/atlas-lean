@@ -36,7 +36,8 @@ import Mathlib.Tactic.NormNum
 * Occupation probabilities of a deterministic life cycle under a Dirac measure and of the SIR life
   cycle with an exponential jump time of rate `2`, also at the age `-1`, where
   `occupancy_sirLifeCycle` does not apply; values of `sirOccupancy` and `sirLifeCycle`; the
-  compartment sizes `1/3`, `2/3` and `e^{-1}` of `n(t, a) = e^{-a}`; conservation of the population.
+  compartment sizes `1/3`, `2/3` and `e^{-1}` of `n(t, a) = e^{-a}` and `e^{-1}/4` of `nE (1/2)`
+  at time `1`; conservation of the population.
 * The SIR results along `nE (1/2)` without transmission (`S' = 0`, `I' = -I` and `R' = I` on
   `[0, 2]`, and the shifted SIR system), and `S = 0` along `nE 1`.
 -/
@@ -429,6 +430,27 @@ example : compartmentSize (fun _ a => exp (-a))
   simp only [this]
   rw [setIntegral_indicator measurableSet_Ici, inter_eq_right.2 (Ici_subset_Ioi.2 one_pos),
     integral_Ici_eq_integral_Ioi, integral_exp_neg_Ioi]
+
+/-- The compartment sizes read the profile at their own time: along `nE (1/2)` at time `1`,
+`I(1) = ∫_1^∞ (1/2) e^{-(a - 1)} e^{-a} da = e^{-1}/4`. -/
+example : compartmentSize (nE (1 / 2)) (sirOccupancy 1) 1 .infective = exp (-1) / 4 := by
+  unfold compartmentSize
+  have h : ∀ a : ℝ, nE (1 / 2) 1 a * sirOccupancy 1 a .infective =
+      (Ici 1).indicator (fun a => 1 / 2 * exp 1 * exp (-2 * a)) a := by
+    intro a
+    by_cases ha : 1 ≤ a
+    · simp only [nE, ha, ↓reduceIte, sirOccupancy, indicator_of_mem (show a ∈ Ici (1 : ℝ) from ha)]
+      rw [mul_assoc, ← exp_add, mul_assoc, ← exp_add]
+      ring_nf
+    · simp [nE, ha]
+  simp only [h]
+  rw [setIntegral_indicator measurableSet_Ici, inter_eq_right.2 (Ici_subset_Ioi.2 one_pos),
+    integral_Ici_eq_integral_Ioi, integral_const_mul, integral_exp_mul_Ioi (by norm_num) 1]
+  have he : exp (-1 : ℝ) = exp 1 * exp (-2 * 1) := by
+    rw [← exp_add]
+    norm_num
+  rw [he]
+  ring
 
 /-- Conservation `S + I + R = 1` for `n(t, a) = e^{-a}` and `γ = 2`. -/
 example : susceptible (fun _ a => exp (-a)) 7 +

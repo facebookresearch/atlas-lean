@@ -56,8 +56,8 @@ corrected `R' = γ I`, a correction derived here, not taken from the source.
 * The derivatives in the SIR case are taken within `[0, T]`, one-sided at the endpoints. The SIR
   results need only `0 ≤ γ` and `τ(a) = β e^{-γ a}` for `a ≥ 0`; the source takes `β, γ > 0`.
 * The source's conditions on the parameters (`0 ≤ x₀ ≤ 1`, `g ≥ 0` with `∫_0^∞ g = 1`, `τ ≥ 0`
-  with `∫_0^∞ τ < ∞`) are collected in `IsAdmissible`; only `IsSolution.susceptible_zero` uses
-  them.
+  with `∫_0^∞ τ < ∞`) are collected in `IsAdmissible`; only `IsAdmissible.integrableOn_g` and
+  `IsSolution.susceptible_zero` assume them.
 
 ## Main definitions
 
