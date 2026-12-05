@@ -20,23 +20,31 @@ import Mathlib.Tactic.Positivity
 
 /-! # The upper bound of Alaei et al. on sorted triangular instances
 
-This file proves the upper half of Theorem 1.1 of Alaei et al. (arXiv:1507.02615, §3) for
-triangular instances given in decreasing order of value, in the relaxed form that the
-reduction of `AlaeiProgram` produces.
+This file proves the upper half of Theorem 1.1 of Alaei, Hartline, Niazadeh, Pountourakis and
+Yuan (arXiv:1507.02615v1, §3; the numbering here is that version's) for triangular instances
+given in decreasing order of value, in the relaxed form that the reduction of `AlaeiProgram`
+produces. Write `V = R` (`AnonymousPricingConstant.R`) and `p* = Q⁻¹(1) = alaeiThreshold`.
 
 * `relaxed_sum_le` (Lemmas 3.3, 3.6 and 3.7, programs (P4)–(P6)): if agents `k < m` with values
   `v k > 1`, revenues `r k ≥ 0` and capacities `q k` with `r k ≤ v k q k` satisfy the prefix
   constraints `∑_{i = 0}^{k} log (1 + r i) ≤ V (v k)` and `∑_{k < m} q k ≤ 1`, then
-  `∑_{k < m} r k ≤ V(p*) - 1 + ∑_{k < m} q k ≤ V(p*)`, where `p* = Q⁻¹(1)`. The values need not be
-  sorted. The proof assigns to each agent the level price `P(S)` with `V (P S) = S` at the
-  partial sums `S` of `log (1 + r i)` (the canonical assignment of Lemma 3.3, without changing
-  the instance), applies Lemma 3.6 to each agent and telescopes `Q`.
+  `∑_{k < m} r k ≤ V(p*) - 1 + ∑_{k < m} q k ≤ V(p*)`. The values need not be sorted. The proof
+  takes the partial sums `S` of `log (1 + r i)` as levels and applies Lemma 3.6 to each agent,
+  then telescopes `levelQ`. At a positive level `S` it uses the price `P(S) = levelPrice S`, the
+  only price `p > 1` with `V p = S`: the inverse equation `V (P S) = S` is used only at positive
+  levels. At level `0` there is no such price (`levelPrice 0 = 2` is a fallback, and
+  `V 2 = 2 log (4/3) > 0`); the proof uses `levelQ 0 = 0`, the source's `Q(∞) = 0`, instead.
 * `log_add_log_le_sum` (Lemma A.1) and `log_div_le_log_add_div` (Bernoulli's inequality, the
-  third relaxation of Lemma 3.2).
-* `sorted_sum_le_alaeiRho` (Lemma 3.2 with the above): for agents in nonincreasing order of
-  value whose price constraints have been put in logarithmic form, with revenues in `[0, 1]`,
-  `∑ r ≤ ρ = 1 + V(p*)`. The agents of highest value are merged into one agent of revenue exactly
-  `1`, as in the proof of Lemma 3.2; agents of value at most `1` are bounded by their capacity.
+  third relaxation before program (P4)).
+* `sorted_sum_le_alaeiRho` (Lemma 3.2 with the above): let `w r q` describe `n` agents with
+  values `w` nonincreasing, revenues `0 ≤ r i ≤ 1`, capacities `q i ≥ 0` with `r i ≤ w i q i`, and
+  total capacity `∑ q i ≤ 1`, and let every agent of value `w k > 1` satisfy the logarithmic
+  price constraint at the price `w k`. Then `∑ r ≤ ρ = 1 + V(p*)`. The capacity hypotheses are
+  needed: `n > ρ` agents with `w i = r i = q i = 1` satisfy every other hypothesis (the price
+  constraints are vacuous at value `1`) and have total revenue `n`. If the total revenue is at
+  most `1`, then `∑ r ≤ 1 ≤ ρ`. Otherwise let `j` be the first index at which the prefix exceeds
+  `1`. Set aside the revenues before `j` and just enough of `r j` to reach `1`; the positive
+  remainder of `r j` stays in the sum. Low-value terms are bounded by their capacities.
 
 These are statements about the real numbers of the relaxed programs: `r k` plays the role of the
 source's `v̄ₖ q̄ₖ`, and nothing here is an auction or a distribution.
@@ -51,29 +59,37 @@ open AnonymousPricingConstant (R strictAntiOn_R)
 
 /-- **The price at a level.** For a real `S > 0`, `levelPrice S` is a price `p > 1` with
 `R p = S`, given by the canonical inverse `AnonymousPricingConstant.Rinv`; since `R` decreases
-strictly on `(1, ∞)`, it is the only such price. For `S ≤ 0` no price `p > 1` has `R p = S`, so
-`levelPrice S = 2` is a convention, not a solution. -/
+strictly on `(1, ∞)`, it is the only such price. For `S ≤ 0` no price `p > 1` has `R p = S`, and
+`levelPrice S = 2` is a fallback, not a solution: `R 2 = 2 log (4/3) > 0`. -/
 noncomputable def levelPrice (S : ℝ) : ℝ :=
   if 0 < S then AnonymousPricingConstant.Rinv S else 2
 
+/-- For `S > 0`, `1 < levelPrice S` and `R (levelPrice S) = S`. The hypothesis is needed: at
+`S = 0` the fallback `levelPrice 0 = 2` has `R 2 > 0`. -/
 theorem levelPrice_spec {S : ℝ} (h : 0 < S) : 1 < levelPrice S ∧ R (levelPrice S) = S := by
   simp only [levelPrice, h, ↓reduceIte]
   exact ⟨AnonymousPricingConstant.one_lt_Rinv h, AnonymousPricingConstant.R_Rinv h⟩
 
 /-- **`Q` at a level.** For a real `S`, `levelQ S = alaeiQ (levelPrice S)` if `S > 0` and `0`
 otherwise. For `S > 0` it is the source's `Q` at the price of level `S`. At `S = 0` the value `0`
-stands for the source's `Q(∞) = 0`, the level-`0` price being `∞`; for `S < 0` it is a
-convention. -/
+stands for the source's limit `Q(∞) = 0` (`tendsto_alaeiQ`). The real-valued fallback price here
+is `levelPrice 0 = 2`, with `alaeiQ 2 > 0`, not `levelQ 0`. For `S < 0` the value `0` is a
+convention.
+
+Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis, Y. Yuan, Optimal auctions vs.
+anonymous pricing, arXiv:1507.02615v1, proof of Lemma 3.7 (`V(∞) = Q(∞) = 0`, with `v̄₁ = ∞`) and
+the existence of `p* = Q⁻¹(1)` (`Q(∞) = 0`). -/
 noncomputable def levelQ (S : ℝ) : ℝ := if 0 < S then alaeiQ (levelPrice S) else 0
 
 /-- **One agent, in level form.** Let `S ≥ 0` and `r ≥ 0`, and put `S' = S + log (1 + r)`,
 `P = levelPrice` and `Q̂ = levelQ`. Then
 `r - log (1 + r) ≤ r / P(S') - (Q̂ S' - Q̂ S)`.
 
-For `S > 0` this is inequality (11) of Lemma 3.6 of the source with `p = P(S')`, `p′ = P(S)` and
-`p q = r` (then `V(p) - V(p′) = log (1 + r)`). For `S = 0` the previous price is the source's
-`p′ = ∞`, with `Q(∞) = V(∞) = 0`; the source uses this only as the convention `v̄₁ = ∞` in the
-proof of Lemma 3.7.
+For `S > 0` and `r > 0` this is the first inequality of (11) in Lemma 3.6 of the source with
+`p = P(S') < p′ = P(S)` and `p q = r` (then `V(p) - V(p′) = log (1 + r)`). For
+`r = 0` both sides are `0`. For `S = 0` the previous price is the source's `p′ = ∞`, with
+`Q(∞) = V(∞) = 0`: the bound is the limit form `step_top`, which the source uses only through the
+convention `v̄₁ = ∞` in the proof of Lemma 3.7.
 
 Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis, Y. Yuan, Optimal auctions vs.
 anonymous pricing, arXiv:1507.02615v1, Lemma 3.6 and the proof of Lemma 3.7. -/
@@ -112,11 +128,13 @@ that for every `k < m`: `r k ≥ 0`, `v k > 1`, `r k ≤ v k * q k`, and the pre
 `∑_{k < m} r k ≤ V(p*)` with `p* = Q⁻¹(1) = alaeiThreshold`.
 
 Nothing is assumed about the indices `k ≥ m`, and the values `v k` need not be sorted. The
-source's program (P4) has the variables `v̄ₖ q̄ₖ` in place of `r k`, the constraints (P4.1), the
-values in decreasing order, and the objective `1 + ∑ v̄ₖ q̄ₖ`; its Lemma 3.3 makes (P4.1) tight, and
-Lemmas 3.6 and 3.7 bound (P5) by the value `1 + V(p*)` of (P6). Here the unit of the merged top
-agent is not part of the sum, the capacity constraint is the inequality `r k ≤ v k q k` rather
-than the canonical equality, and the ordering is not needed.
+source's program (P4) has the variables `v̄ₖ q̄ₖ` in place of `r k`, indices `2, …, n` in place of
+`0, …, m - 1`, the constraints (P4.1), the values in decreasing order, and the objective
+`1 + ∑ v̄ₖ q̄ₖ`; its Lemma 3.3 makes (P4.1) tight, and Lemmas 3.6 and 3.7 bound (P5) by the value
+`1 + V(p*)` of (P6). Here the sum excludes the leading unit. The total-capacity bound is `∑ q ≤ 1`.
+The proof uses `r k ≤ v k q k` but not the source's formula (8) for each canonical `q̄ₖ`; it assumes
+neither sorting nor tight constraints. Instead each agent is compared with its level price
+directly. For `m = 0` the bound reads `0 ≤ V(p*) - 1`, which holds because `V(p*) ≥ 1`.
 
 Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis, Y. Yuan, Optimal auctions vs.
 anonymous pricing, arXiv:1507.02615v1, §3, programs (P4)–(P6), Lemmas 3.3, 3.6 and 3.7. -/
@@ -202,6 +220,7 @@ theorem one_add_sum_le_prod {z : ℕ → ℝ} {k : ℕ} (hz : ∀ i < k, 0 ≤ z
 /-- **Lemma A.1.** Let `j` be a natural number, `z i ≥ 0` for `i ≤ j`, and `a ≥ 0`. If
 `a + b = ∑_{i = 0}^{j} z i` and `a ≤ z j ≤ b`, then
 `log (1 + a) + log (1 + b) ≤ ∑_{i = 0}^{j} log (1 + z i)`. (`b ≥ 0` follows from `b ≥ z j ≥ 0`.)
+For `j = 0` the hypotheses force `a = 0` and `b = z 0`, and the two sides are equal.
 
 Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis, Y. Yuan, Optimal auctions vs.
 anonymous pricing, arXiv:1507.02615v1, Lemma A.1, with `m = j + 1` and `z₁, …, z_m` the values
@@ -228,7 +247,9 @@ theorem log_add_log_le_sum {z : ℕ → ℝ} {j : ℕ} {a b : ℝ} (hz : ∀ i <
 
 Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis, Y. Yuan, Optimal auctions vs.
 anonymous pricing, arXiv:1507.02615v1, §3: the fact `(1/a) ln (1 + b) ≤ ln (1 + b/a)` for `a ≥ 1`,
-`b ≥ 0` behind the third relaxation before program (P4). -/
+`b ≥ 0` behind the third relaxation before program (P4), which replaces each term
+`ln (1 + v̄ᵢ q̄ᵢ / v̄ₖ)` of the constraint by the smaller `(1/v̄ₖ) ln (1 + v̄ᵢ q̄ᵢ)`. Equality
+holds at `p = 1` and at `r = 0`. -/
 theorem log_div_le_log_add_div {p r : ℝ} (hp : 1 ≤ p) (hr : 0 ≤ r) :
     log (1 + r) / p ≤ log (1 + r / p) := by
   have hp0 : 0 < p := by linarith
@@ -260,8 +281,16 @@ number and `w r q : ℕ → ℝ` with, for all indices below `n`: values `w` non
 logarithmic price constraint `∑_{i = 0}^{k} log (1 + r i / w k) ≤ log (w k / (w k - 1))`. Then
 `∑_{i < n} r i ≤ alaeiRho = 1 + V(p*)`.
 
+The prices are the values `w k > 1`; the agents of value at most `1` enter only through
+`r i ≤ w i * q i ≤ q i`. If total revenue is at most `1`, the claim follows from `1 ≤ alaeiRho`.
+Otherwise let `j` be the first index where the inclusive prefix exceeds `1`. The proof sets aside
+`1` using all earlier revenues and `δ = 1 - ∑_{i < j} r i` from index `j`; `r j - δ > 0` remains.
+It applies `relaxed_sum_le` to the residual high-value prefix and bounds the rest by capacity. The
+capacity hypotheses are needed: for an integer `n > alaeiRho`, `w i = r i = q i = 1` satisfies
+all other hypotheses and has `∑ r i = n`.
+
 The values are not assumed nonnegative: a negative `w i` is allowed, and then
-`0 ≤ r i ≤ w i q i` with `q i ≥ 0` then forces both `r i = 0` and `q i = 0`. In
+`0 ≤ r i ≤ w i q i` with `q i ≥ 0` forces both `r i = 0` and `q i = 0`. In
 the source the values are the decreasingly sorted `v̄ᵢ ≥ 0` of a feasible point of (P3), with
 `r i = v̄ᵢ q̄ᵢ ≤ 1`, and the hypothesis is the second relaxation of the price constraint (P3.1),
 with the factors `1 - q̄ᵢ` dropped.
