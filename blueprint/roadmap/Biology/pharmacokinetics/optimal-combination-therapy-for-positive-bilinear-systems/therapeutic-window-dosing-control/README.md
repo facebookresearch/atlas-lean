@@ -1,0 +1,11 @@
+# Therapeutic-window dosing control
+
+Feasibility of periodic intravenous bolus dosing within a concentration window and linear-quadratic optimal infusion tracking for one-compartment pharmacokinetics.
+
+- [Therapeutic-window feasibility under periodic bolus dosing](therapeutic-window-periodic-dosing-feasibility.md)
+- [Linear-quadratic optimal infusion control for one-compartment PK](quadratic-pk-tracking-optimal-infusion-control.md)
+
+## Related topics
+
+- [One-compartment linear pharmacokinetics](../../one-compartment-linear-pharmacokinetics/README.md)
+- [Two-compartment pharmacokinetics](../../two-compartment-pharmacokinetics/README.md)
