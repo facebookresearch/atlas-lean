@@ -55,7 +55,9 @@ private noncomputable def nestedEquiv (C : Type*) [Fintype C] : Nested C ≃ (C 
     apply Subtype.ext
     apply Prod.ext
     · ext x
-      by_cases hi : x ∈ p.val.1 <;> by_cases ho : x ∈ p.val.2 <;> simp [hi, ho]
+      by_cases hi : x ∈ p.val.1
+      · simp [hi]
+      · by_cases x ∈ p.val.2 <;> simp_all
     · ext x
       by_cases hi : x ∈ p.val.1
       · have ho := p.property hi
@@ -72,7 +74,7 @@ theorem card_nested (C : Type*) [Fintype C] [DecidableEq C] :
     Fintype.card (Nested C) = 3 ^ Fintype.card C := by
   calc
     _ = Fintype.card (C → Option Bool) := Fintype.card_congr (nestedEquiv C)
-    _ = _ := by simp [Fintype.card_fun]
+    _ = _ := by simp
 
 /-- The number of table cells at one node pair, including the empty/empty cell. -/
 theorem card_cells (C D : Type*) [Fintype C] [Fintype D] :
@@ -151,7 +153,7 @@ theorem total_splitTrials_le {n m : ℕ} (t : Shape n) (s : Shape m) (d₁ d₂ 
       rw [card_splitTrial, Fintype.card_coe, Fintype.card_coe]
       refine le_trans ?_ (branches_le d₁ d₂)
       unfold branches
-      gcongr <;> first | exact ht _ | exact hs _ | decide
+      gcongr <;> first | exact ht _ | exact hs _
     _ = _ := by simp [B, nsmul_eq_mul, Nat.mul_assoc]
 
 end UnorderedTreeAlignment
