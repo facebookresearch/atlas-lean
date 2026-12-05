@@ -11,7 +11,7 @@ module
 public import MathlibExt.NumberTheory.ModularForms.GammaFundamentalSet
 
 open UpperHalfPlane MeasureTheory
-open scoped MatrixGroups Modular
+open scoped MatrixGroups Modular Pointwise
 
 /-- The unfolded integral, with the original binders. -/
 theorem exactSource {Γ : Subgroup SL(2, ℤ)} [Γ.FiniteIndex]
@@ -36,3 +36,27 @@ example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
       ∑ᶠ q : SL(2, ℤ) ⧸ (⊤ : Subgroup SL(2, ℤ)),
         ∫ τ in ModularGroup.fd, f ((Quotient.out q)⁻¹ • τ) :=
   integral_gammaFundamentalSet_eq_finsum_integral_fd (Subgroup.mem_top _) f hf
+
+-- The translates of `𝒟` cover `ℍ`, and `S • 𝒟` meets `𝒟` only in a null set.
+example : ⋃ g : SL(2, ℤ), g • (ModularGroup.fd : Set ℍ) = Set.univ := ModularGroup.iUnion_smul_fd
+
+example : AEDisjoint volume (ModularGroup.S • (ModularGroup.fd : Set ℍ)) ModularGroup.fd := by
+  refine ModularGroup.aedisjoint_smul_fd ?_ ?_
+  · intro h
+    have := congrArg (fun g : SL(2, ℤ) => (g : Matrix (Fin 2) (Fin 2) ℤ) 0 0) h
+    simp [ModularGroup.S] at this
+  · intro h
+    have := congrArg (fun g : SL(2, ℤ) => (g : Matrix (Fin 2) (Fin 2) ℤ) 0 1) h
+    simp [ModularGroup.S] at this
+
+-- The hyperbolic measure is invariant under `SL(2, ℤ)` and under its subgroups, which act by
+-- measurable maps; Mathlib infers the measurability and the subgroup instances.
+example : SMulInvariantMeasure SL(2, ℤ) ℍ volume := inferInstance
+example (Γ : Subgroup SL(2, ℤ)) : SMulInvariantMeasure Γ ℍ volume := inferInstance
+example : MeasurableConstSMul SL(2, ℤ) ℍ := inferInstance
+example (Γ : Subgroup SL(2, ℤ)) : MeasurableConstSMul Γ ℍ := inferInstance
+
+-- The generic theorems give the measure-preserving action.
+example (γ : SL(2, ℤ)) : MeasurePreserving (fun w : ℍ => γ • w) volume volume :=
+  measurePreserving_smul γ volume
+example (γ : SL(2, ℤ)) (s : Set ℍ) : volume (γ • s) = volume s := measure_smul volume γ s

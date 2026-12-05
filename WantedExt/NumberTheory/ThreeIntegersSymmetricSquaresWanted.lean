@@ -33,7 +33,7 @@ that occurs as a denominator in Equation (3.38) is then automatically
 nonzero: if it vanished, `x = (r / s)^2` would be a positive rational
 root of the monic polynomial `x^4 + 2*x^3 - 12*x^2 - 6*x - 1`; the
 rational-root theorem leaves only `x = 1`, where the value is `-16`.
-For nonzero `r` and `s`, the degree-six and degree-twelve factors below
+For nonzero `r` and `s`, the degree-six and degree-twelve factors in family (3.34)
 are positive because every displayed monomial term is positive.
 
 The ambiguous exponent in Family (3.30), where the third entry is
@@ -43,122 +43,16 @@ The ambiguous exponent in Family (3.30), where the third entry is
 -/
 module
 
+public import MathlibExt.NumberTheory.ThreeIntegersSymmetricSquaresFamily334
+
+public import MathlibExt.NumberTheory.ThreeIntegersSymmetricSquaresFamily333
+
 public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Even
 public import MathlibExt.NumberTheory.ThreeIntegersSymmetricSquares
 public import MathlibExt.NumberTheory.ThreeIntegersSymmetricSquaresFamily330
 public import MathlibExt.NumberTheory.ThreeIntegersSymmetricSquaresFamily331
+public import MathlibExt.NumberTheory.ThreeIntegersSymmetricSquaresFamily332
 public import MathlibExt.NumberTheory.ThreeIntegersSymmetricSquaresHasSquareElementarySymmetricFunctionsFamily34
 public import MathlibExt.NumberTheory.ThreeIntegersSymmetricSquaresHasSquareElementarySymmetricFunctionsFamily35
 public import MathlibExt.NumberTheory.ThreeIntegersSymmetricSquaresFamily36
-
-set_option autoImplicit false
-
-@[expose] public section
-
-namespace MathlibExt.NumberTheory.ThreeIntegersSymmetricSquaresWanted
-
-/-- **Sums of two nonzero integer squares.** An integer $z$ is a sum of two nonzero squares
-when $z = x^2 + y^2$ for some nonzero integers $x$ and $y$. -/
-def IsSumTwoNonzeroSquaresℤ (z : ℤ) : Prop :=
-  ∃ x y : ℤ, x ≠ 0 ∧ y ≠ 0 ∧ z = x ^ 2 + y ^ 2
-
-private abbrev firstShiftedSextic (s t : ℤ) : ℤ :=
-  s ^ 6 - s ^ 4 * t ^ 2 - 5 * s ^ 2 * t ^ 4 + t ^ 6
-
-private abbrev secondShiftedSextic (s t : ℤ) : ℤ :=
-  3 * s ^ 6 + s ^ 4 * t ^ 2 + s ^ 2 * t ^ 4 - t ^ 6
-
-private abbrev shiftedQuartic (m n : ℤ) : ℤ :=
-  m ^ 4 - 6 * m ^ 2 * n ^ 2 + n ^ 4
-
-private abbrev firstDegreeTwelve (m n : ℤ) : ℤ :=
-  m ^ 12 - 26 * m ^ 10 * n ^ 2 + 79 * m ^ 8 * n ^ 4
-    - 44 * m ^ 6 * n ^ 6 + 79 * m ^ 4 * n ^ 8
-    - 26 * m ^ 2 * n ^ 10 + n ^ 12
-
-private abbrev secondDegreeTwelve (m n : ℤ) : ℤ :=
-  m ^ 12 - 10 * m ^ 10 * n ^ 2 + 15 * m ^ 8 * n ^ 4
-    - 204 * m ^ 6 * n ^ 6 + 15 * m ^ 4 * n ^ 8
-    - 10 * m ^ 2 * n ^ 10 + n ^ 12
-
-/-- **Choudhry's family (3.32) of square triples with square symmetric functions.** For all
-integers $m$ and $n$, let $Q = m^4 - 6 m^2 n^2 + n^4$,
-$P = m^{12} - 26 m^{10} n^2 + 79 m^8 n^4 - 44 m^6 n^6 + 79 m^4 n^8 - 26 m^2 n^{10} + n^{12}$ and
-$R = m^{12} - 10 m^{10} n^2 + 15 m^8 n^4 - 204 m^6 n^6 + 15 m^4 n^8 - 10 m^2 n^{10} + n^{12}$,
-and put $a = 64 m^4 n^4 (m^2 - n^2)^2 P^2$, $b = (m^2 + n^2)^2 Q^2 P^2$ and
-$c = 16 m^2 n^2 (m^2 - n^2)^4 R^2$. Then each of $a$, $b$, $c$, $a + b + c$, $ab + bc + ca$ and
-$abc$ is the square of an integer.
-
-Source: Ajai Choudhry, "Three Integers Whose Sum, Product, and the Sum of the Products of the
-Integers, Taken Two at a Time, Are Perfect Squares", Theorem 2, family (3.32). -/
-theorem_wanted hasSquareElementarySymmetricFunctions_family332_and_entries_square
-    (m n : ℤ) :
-    let a := 64 * m ^ 4 * n ^ 4 * (m ^ 2 - n ^ 2) ^ 2
-      * (firstDegreeTwelve m n) ^ 2
-    let b := (m ^ 2 + n ^ 2) ^ 2 * (shiftedQuartic m n) ^ 2
-      * (firstDegreeTwelve m n) ^ 2
-    let c := 16 * m ^ 2 * n ^ 2 * (m ^ 2 - n ^ 2) ^ 4
-      * (secondDegreeTwelve m n) ^ 2
-    HasSquareElementarySymmetricFunctions a b c ∧
-      IsSquare a ∧ IsSquare b ∧ IsSquare c
-
-/-- **Choudhry's family (3.33) of square triples with square symmetric functions.** For all
-integers $m$ and $n$, let $Q = m^4 - 6 m^2 n^2 + n^4$,
-$P = m^{12} - 26 m^{10} n^2 + 79 m^8 n^4 - 44 m^6 n^6 + 79 m^4 n^8 - 26 m^2 n^{10} + n^{12}$ and
-$R = m^{12} - 10 m^{10} n^2 + 15 m^8 n^4 - 204 m^6 n^6 + 15 m^4 n^8 - 10 m^2 n^{10} + n^{12}$,
-and put $a = (m^4 - n^4)^2 Q^2 R^2$, $b = 64 m^4 n^4 (m^2 - n^2)^4 R^2$ and
-$c = 4 m^2 n^2 (m^2 + n^2)^2 Q^2 P^2$. Then each of $a$, $b$, $c$, $a + b + c$, $ab + bc + ca$
-and $abc$ is the square of an integer.
-
-Source: Ajai Choudhry, "Three Integers Whose Sum, Product, and the Sum of the Products of the
-Integers, Taken Two at a Time, Are Perfect Squares", Theorem 2, family (3.33). -/
-theorem_wanted hasSquareElementarySymmetricFunctions_family333_and_entries_square
-    (m n : ℤ) :
-    let a := (m ^ 4 - n ^ 4) ^ 2 * (shiftedQuartic m n) ^ 2
-      * (secondDegreeTwelve m n) ^ 2
-    let b := 64 * m ^ 4 * n ^ 4 * (m ^ 2 - n ^ 2) ^ 4
-      * (secondDegreeTwelve m n) ^ 2
-    let c := 4 * m ^ 2 * n ^ 2 * (m ^ 2 + n ^ 2) ^ 2
-      * (shiftedQuartic m n) ^ 2 * (firstDegreeTwelve m n) ^ 2
-    HasSquareElementarySymmetricFunctions a b c ∧
-      IsSquare a ∧ IsSquare b ∧ IsSquare c
-
-private abbrev degreeEightFactor (r s : ℤ) : ℤ :=
-  r ^ 8 + 2 * r ^ 6 * s ^ 2 - 12 * r ^ 4 * s ^ 4
-    - 6 * r ^ 2 * s ^ 6 - s ^ 8
-
-private abbrev degreeTwelveFactor (r s : ℤ) : ℤ :=
-  r ^ 12 + 6 * r ^ 10 * s ^ 2 + 87 * r ^ 8 * s ^ 4
-    + 108 * r ^ 6 * s ^ 6 + 55 * r ^ 4 * s ^ 8
-    + 14 * r ^ 2 * s ^ 10 + s ^ 12
-
-private abbrev degreeSixFactor (r s : ℤ) : ℤ :=
-  5 * r ^ 6 + 3 * r ^ 4 * s ^ 2 + 3 * r ^ 2 * s ^ 4 + s ^ 6
-
-/-- **Choudhry's family (3.34) of sums of two nonzero squares.** For all nonzero integers $r$
-and $s$, let $E = r^8 + 2 r^6 s^2 - 12 r^4 s^4 - 6 r^2 s^6 - s^8$,
-$T = r^{12} + 6 r^{10} s^2 + 87 r^8 s^4 + 108 r^6 s^6 + 55 r^4 s^8 + 14 r^2 s^{10} + s^{12}$ and
-$S = 5 r^6 + 3 r^4 s^2 + 3 r^2 s^4 + s^6$, and put $a = r^2 (r^2 + s^2) E^2 T$,
-$b = s^2 (r^2 + s^2) S^2 E^2$ and $c = 4 r^4 s^4 S^2 T$. Then each of $a + b + c$, $ab + bc + ca$
-and $abc$ is the square of an integer, and each of $a$, $b$, $c$ is a sum $x^2 + y^2$ of the
-squares of two nonzero integers $x$ and $y$.
-
-The hypothesis that $r$ and $s$ are nonzero is the nondegenerate range used in the proof.
-
-Source: Ajai Choudhry, "Three Integers Whose Sum, Product, and the Sum of the Products of the
-Integers, Taken Two at a Time, Are Perfect Squares", Theorem 3, family (3.34). -/
-theorem_wanted hasSquareElementarySymmetricFunctions_family334_and_entries_sum_two_nonzero_squares
-    (r s : ℤ) (hr : r ≠ 0) (hs : s ≠ 0) :
-    let a := r ^ 2 * (r ^ 2 + s ^ 2) * (degreeEightFactor r s) ^ 2
-      * degreeTwelveFactor r s
-    let b := s ^ 2 * (r ^ 2 + s ^ 2) * (degreeSixFactor r s) ^ 2
-      * (degreeEightFactor r s) ^ 2
-    let c := 4 * r ^ 4 * s ^ 4 * (degreeSixFactor r s) ^ 2
-      * degreeTwelveFactor r s
-    HasSquareElementarySymmetricFunctions a b c ∧
-      IsSumTwoNonzeroSquaresℤ a ∧
-      IsSumTwoNonzeroSquaresℤ b ∧
-      IsSumTwoNonzeroSquaresℤ c
-
-end MathlibExt.NumberTheory.ThreeIntegersSymmetricSquaresWanted
