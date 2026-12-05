@@ -19,16 +19,24 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 Jin, Lu, Tang and Xiao, Example 3 and Lemma 8. Fix `1 < a < b`. A grid
 `a = w₀ < w₁ < ⋯ < w_{n+1} = b` of mesh `δ = (b - a)/(n + 1)` carries, at each grid point `j`,
-`n + 1` independent triangular bidders `TRI(wⱼ, rⱼ)` with `rⱼ = ρⱼ / (n + 1)`, where
+`n + 1` independent triangular bidders with top value `wⱼ` and scale `rⱼ = ρⱼ / (n + 1)`.
+In the paper’s atom-mass notation their second parameter is `rⱼ / (wⱼ + rⱼ)`. Here
 `ρⱼ = V(wⱼ) - V(wⱼ₊₁)`, `ρ_{n+1} = V(b)` and `V(p) = -p log (1 - 1/p)` (`vBudget`), so
-that `∑_{wⱼ ≥ p} ρⱼ = V(min {wⱼ ≥ p})`. (The paper places `n` copies at `b` and one bidder at
+that the budget above a price at or below `b` telescopes to `V` at the first grid point
+at least that price. Above `b` the sum is empty. (The paper places `n` copies at `b` and one bidder at
 each other grid point; splitting every grid point keeps each `rⱼ` small, which is all the limit
 uses.) The bidders are indexed by `Fin M` through an explicit equivalence with the grid.
 
 * `ReserveGrid.anonymousPricingBenchmark_lawFin_le_one`, `..._pos`: `0 < AP ≤ 1`;
 * `ReserveGrid.le_liminf_anonymousReserveBenchmark`: `liminf AR ≥ π²/6 - (a - 1) - 1/b`;
-* `sSup_regularRatios`: over finitely many independent nonnegative regular values (raw
-  `IsRegular`) with `0 < AP < ∞`, the supremum of `AR/AP` is `π²/6`.
+  the source's Lemma 8 is the case `a = 1 + ε`, `b = 1 + 1/ε`, stated as `AR ≥ π²/6 - 3ε` for
+  large `n`;
+* `sSup_regularRatios`: over nonempty finite markets of independent nonnegative values, each
+  regular in the raw sense `IsRegular`, with `0 < AP < ∞`, the supremum of `AR/AP` is `π²/6`.
+
+The lower bound uses nonidentical triangular laws. The two-bidder i.i.d. example from
+`AnonymousReserveIid` uses a law that fails raw regularity (`not_isRegular_witnessLaw_one`).
+No sharpness result for i.i.d. regular values or finite attainment is asserted.
 
 Reference: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple
 mechanisms", *SIAM Journal on Computing*, doi:10.1137/19M126178X; §4.3 of the author version
@@ -501,7 +509,10 @@ lemma eventually_le_highestBid {η : ℝ} (hη : 0 < η) : ∀ᶠ n in atTop,
   filter_upwards [hlim.eventually (lt_mem_nhds (by linarith : 1 - η < 1))] with n hn
   exact (ENNReal.ofReal_le_ofReal hn.le).trans (g.highestBid_lower n)
 
-/-- Lemma 8 of Jin–Lu–Tang–Xiao: along the grid, `liminf AR ≥ π²/6 - (a - 1) - 1/b`. -/
+/-- **Lemma 8 of Jin–Lu–Tang–Xiao, grid form.** For a grid with `1 < a < b`, the anonymous
+reserve benchmarks of the grid instances satisfy `liminf AR ≥ π²/6 - (a - 1) - 1/b` as the
+number of cells grows. The source takes `a = 1 + ε`, `b = 1 + 1/ε` and states `AR ≥ π²/6 - 3ε`
+for large `n`. -/
 theorem le_liminf_anonymousReserveBenchmark :
     ENNReal.ofReal (π ^ 2 / 6 - (g.a - 1) - 1 / g.b) ≤
       liminf (fun n => anonymousReserveBenchmark (g.lawFin n)) atTop := by
@@ -569,8 +580,9 @@ lemma ReserveGrid.le_mem_regularRatios (g : ReserveGrid) (n : ℕ) :
     _ ≤ anonymousReserveBenchmark (g.lawFin n) / anonymousPricingBenchmark (g.lawFin n) :=
         ENNReal.div_le_div_left (g.anonymousPricingBenchmark_lawFin_le_one n) _
 
-/-- **Theorem 2 of Jin–Lu–Tang–Xiao (asymmetric regular setting).** The supremum of `AR/AP`
-over finitely many independent nonnegative regular value distributions is `π²/6`. -/
+/-- **Theorem 2 of Jin–Lu–Tang–Xiao (asymmetric regular setting).** Over nonempty finite markets
+of independent nonnegative values, each regular in the raw sense `IsRegular`, with
+`0 < AP < ∞`, the supremum of `AR/AP` is `π²/6`. -/
 theorem sSup_regularRatios : sSup regularRatios = ENNReal.ofReal (π ^ 2 / 6) := by
   refine le_antisymm (sSup_le fun _ hr => le_basel_of_mem_generalRatios
     (regularRatios_subset hr)) ?_
