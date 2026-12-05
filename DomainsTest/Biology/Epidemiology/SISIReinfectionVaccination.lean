@@ -24,10 +24,10 @@ unfolding the definitions:
   every entry of `endemicState P₁ 2` (an equilibrium of its field) and `endemicState P₁ 3` are
   evaluated;
 * `P₃`, admissible with `ℬ = -128/75 < 0`: its endemic level `3`;
-* membership in `invariantRegion P₁` (where `Λ / μ = 10`) of `x₁`, of a state with zero entries
-  and total population exactly `10`, and non-membership of four states with one negative entry
-  and of a state with total population `21/2`;
-* `Pzero` and `Pone`, admissible parameter sets at the boundary of every range of
+* membership in `invariantRegion P₁` (where `Λ / μ = 10`) of `x₁`, of the zero state, of a state
+  with zero entries and total population exactly `10`, and non-membership of four states with one
+  negative entry and of a state with total population `21/2`;
+* `Pzero` and `Pone`, admissible parameter sets at the endpoints of every closed range of
   `Params.Valid`, and nine parameter sets that each break exactly one condition of it.
 -/
 
@@ -148,6 +148,9 @@ example : (Sum.elim ![0, 1] ![9, 0] : Fin 2 ⊕ Fin 2 → ℝ) ∈ invariantRegi
   refine ⟨fun i => ?_, ?_⟩
   · rcases i with i | i <;> fin_cases i <;> norm_num
   · norm_num [totalPopulation, P₁, Fintype.sum_sum_type, Fin.sum_univ_two]
+example : (0 : Fin 2 ⊕ Fin 2 → ℝ) ∈ invariantRegion P₁ := by
+  refine ⟨le_rfl, ?_⟩
+  norm_num [totalPopulation, P₁, Fintype.sum_sum_type, Fin.sum_univ_two]
 example : (Sum.elim ![-1, 1] ![1, 1] : Fin 2 ⊕ Fin 2 → ℝ) ∉ invariantRegion P₁ := fun h => by
   have := h.1 (.inl 0)
   norm_num at this

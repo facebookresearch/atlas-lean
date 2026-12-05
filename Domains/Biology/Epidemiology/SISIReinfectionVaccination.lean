@@ -137,7 +137,7 @@ structure Params where
 namespace Params
 
 /-- **Admissible parameters.** `μ > 0`, `0 ≤ δ ≤ 1`, `0 ≤ υ ≤ 1`, and `Λ, μ', α, β ≥ 0`. The
-source takes `Λ, μ, μ', α, β > 0`; the results below need only these weaker conditions.
+source takes `Λ, μ, μ', α, β > 0`.
 
 Source: Yong, Hoseana and Owen, arXiv:2309.00219v1 (2023), Section 2. -/
 structure Valid (P : Params) : Prop where
@@ -443,9 +443,8 @@ theorem totalPopulation_le (hP : P.Valid) {x : ℝ → Fin 2 ⊕ Fin 2 → ℝ}
   linarith
 
 /-- **Boundedness.** For admissible parameters `P` and a forward solution `x` of
-`x' = field P x` whose initial state has nonnegative entries, every entry of `x t` lies in
-`[0, max (N(0)) (Λ / μ)]` at every time `t ≥ 0`, so `‖x t‖ ≤ max (N(0)) (Λ / μ)` (sup norm),
-with `N = totalPopulation`.
+`x' = field P x` whose initial state has nonnegative entries, `‖x t‖ ≤ max (N(0)) (Λ / μ)`
+(sup norm) at every time `t ≥ 0`, with `N = totalPopulation`.
 
 Source: Yong, Hoseana and Owen, arXiv:2309.00219v1 (2023), Section 2, Theorem 1. -/
 theorem norm_le_of_isForwardSolution (hP : P.Valid) {x : ℝ → Fin 2 ⊕ Fin 2 → ℝ}
@@ -925,7 +924,7 @@ noncomputable def endemicState (P : Params) (I : ℝ) : Fin 2 ⊕ Fin 2 → ℝ 
 
 /-- **The endemic infected level.** `I⁽¹⁾ = -2 𝒞 / (ℬ + √(ℬ² - 4 𝒜 𝒞))`, with
 `𝒜 = quadA P`, `ℬ = quadB P` and `𝒞 = quadC P`. For admissible parameters with `R₀ > 1` it is
-the positive root of `𝒜 I² + ℬ I + 𝒞 = 0` (`endemicLevel_pos_and_root`), and it equals the
+a positive root of `𝒜 I² + ℬ I + 𝒞 = 0` (`endemicLevel_pos_and_root`), and it equals the
 source's `(-ℬ + √(ℬ² - 4 𝒜 𝒞)) / (2 𝒜)` when moreover `𝒜 > 0`
 (`endemicLevel_eq_quadratic_formula`); the rationalized form also covers `𝒜 = 0` (derived).
 
