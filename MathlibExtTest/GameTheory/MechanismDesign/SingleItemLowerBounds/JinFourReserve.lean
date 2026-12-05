@@ -156,6 +156,23 @@ example : Measure.pi jinFourLaws {b | (1157 / 625 : ℝ) < secondHighestBid b} =
   rw [Ne, ENNReal.ofReal_eq_zero, not_le]
   exact jinFourMid_pos (by norm_num)
 
+/-! ## The formulas at a pole -/
+
+-- A quotient with denominator zero is zero: the middle formula is `0` at `t = -1`, unlike its
+-- positive values for `t > 0`.
+example : jinFourMid (-1) = 0 := by norm_num [jinFourMid]
+
+example : ¬ 0 < jinFourMid (-1) := by norm_num [jinFourMid]
+
+-- The low formula drops only the summand with zero denominator at `t = -1`: the value is
+-- `A₁ / (r₁ - 1) + A₂ / (r₂ - 1)`, not `0`.
+example : jinFourLow (-1) =
+    -1398542477521541417 / 174775736790655150 / (-1 + 1688063 / 2213125) +
+      -345727658664331812 / 34815542999007725 / (-1 + 297693 / 193100) := by
+  norm_num [jinFourLow]
+
+example : jinFourLow (-1) ≠ 0 := by norm_num [jinFourLow]
+
 /-! ## Inclusive and strict sale at the reserve `v₃` -/
 
 -- The last buyer's value is exactly `v₃`, so the reserve `v₃` sells with probability `1` when a

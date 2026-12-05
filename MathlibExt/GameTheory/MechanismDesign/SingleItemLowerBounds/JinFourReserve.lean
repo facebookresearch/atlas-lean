@@ -134,8 +134,9 @@ theorem log_mem_taylor_ten {y : ℝ} (h0 : 0 < y) (h1 : y ≤ 1) :
 `A₁ = -1398542477521541417 / 174775736790655150` and
 `A₂ = -345727658664331812 / 34815542999007725`: for `t > 0` it is
 `(e₂ t + e₃) / ((t + 1)(t + r₁)(t + r₂))`, where `e₂ = r₁ + r₂ + r₁ r₂` and `e₃ = r₁ r₂`
-(`jinFourLow_eq`). It is defined for every real `t`. For `v₃ = 0.7231 < t < v₂ = 0.9700` it is the
-tail
+(`jinFourLow_eq`). It is defined for every real `t`: each summand whose denominator is zero is
+assigned the value zero, and the other summands are kept, so at `t = -1` the value is
+`A₁ / (r₁ - 1) + A₂ / (r₂ - 1)`. For `v₃ = 0.7231 < t < v₂ = 0.9700` it is the tail
 `P(t < secondHighestBid)` of the four-buyer instance (`jinFour_secondTail_low`); it is not the
 tail at `t = 1/2` (the last buyer, of value `v₃`, then always exceeds `t`) or at `t = v₂`. -/
 noncomputable def jinFourLow (t : ℝ) : ℝ :=
@@ -144,8 +145,10 @@ noncomputable def jinFourLow (t : ℝ) : ℝ :=
       -345727658664331812 / 34815542999007725 / (t + 297693 / 193100)
 
 /-- The rational function `r₁ / ((t + 1)(t + r₁))` with `r₁ = 1688063 / 2213125`, defined for every
-real `t`. For `0.9700 ≤ t < 1.8512` it is the strict tail `P(t < secondHighestBid)` of the instance,
-where only buyers `0` and `1` can exceed `t` (`jinFour_secondTail_mid`); at `t = v₁` the tail is
+real `t`: a quotient with denominator zero is assigned the value zero, so the value at `t = -1`
+and at `t = -r₁` is `0`. For `0.9700 ≤ t < 1.8512` it is the strict tail
+`P(t < secondHighestBid)` of the instance, where only buyers `0` and `1` can exceed `t`
+(`jinFour_secondTail_mid`); at `t = v₁` the tail is
 `0` (`jinFour_secondTail_high`) while this function is positive. -/
 noncomputable def jinFourMid (t : ℝ) : ℝ :=
   1688063 / 2213125 / ((t + 1) * (t + 1688063 / 2213125))
@@ -344,8 +347,8 @@ theorem jinFourMid_pos {t : ℝ} (ht : 0 < t) : 0 < jinFourMid t := by
 /-! ## The revenues -/
 
 /-- **The reserve `v₂ = 97 / 100` earns** `v₂ s + c log z` for the four independent buyers, where
-`s = 1 - v₂³ / ((v₂ + 1)(v₂ + r₁)(v₂ + r₂)) = 540027927361 / 604363573800` is the inclusive sale
-probability `P(v₂ ≤ highestBid)`, `c = r₁ / (r₁ - 1) = -1688063 / 525062` and
+`s = 1 - v₂³ / ((v₂ + 1)(v₂ + r₁)(v₂ + r₂)) = 540027927361 / 604363573800`,
+`c = r₁ / (r₁ - 1) = -1688063 / 525062` and
 `z = ((v₁ + 1)(v₂ + r₁)) / ((v₁ + r₁)(v₂ + 1)) = 13667206707 / 14245562500`, with
 `v₁ = 1157 / 625`, `r₁ = 1688063 / 2213125` and `r₂ = 297693 / 193100`.
 
@@ -369,6 +372,7 @@ theorem jinFour_reserveRevenue_v₂_eq :
         (fun t (ht : t ∈ Ioo _ _) => jinFour_secondTail_mid ht.1.le ht.2),
       lintegral_Ioo_ofReal_eq (by norm_num) hcont fun t ht =>
         (jinFourMid_pos (lt_trans (by norm_num) ht.1)).le]
+  -- The coefficient `s` is the inclusive sale probability `P(v₂ ≤ highestBid)`.
   have hs : Measure.pi jinFourLaws {b | (97 / 100 : ℝ) ≤ highestBid b} =
       ENNReal.ofReal (540027927361 / 604363573800) := by
     rw [pi_le_highestBid_eq_ofReal jinFourLaws (by norm_num), Fin.prod_univ_four]
