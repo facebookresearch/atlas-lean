@@ -10,8 +10,8 @@ In the more common convention, where trees have leaves labeled $0,1,\dots,n$ and
 
 ## Depends on
 
-- [Tree space](../../../../not-yet-classified/phylogenetic-tree-space/tree-space.md)
-- [BHV distance](../../../../not-yet-classified/phylogenetic-tree-space/bhv-dist.md)
+- [Tree space](../phylogenetic-tree-space/tree-space.md)
+- [BHV distance](../phylogenetic-tree-space/bhv-dist.md)
 
 ## Expansion
 
