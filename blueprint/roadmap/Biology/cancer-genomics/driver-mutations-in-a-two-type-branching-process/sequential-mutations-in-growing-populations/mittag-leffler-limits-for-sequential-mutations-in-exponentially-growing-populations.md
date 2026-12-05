@@ -1,10 +1,10 @@
 # Mittag-Leffler limits for sequential mutations in exponentially growing populations
 
-**Model.** Cells of type $n$ (carrying $n-1$ sequential mutations) divide at rate $\alpha_n$, die at rate $\beta_n$, and produce a type-$(n+1)$ daughter at rate $\nu_n$:
+**Model.** Cells of type $n$ (carrying $n-1$ sequential mutations) divide at rate $\alpha_n$, die at rate $\beta_n$, and produce a type-$(n+1)$ daughter at rate $\nu_n > 0$:
 
 $$(n)\to(n)(n)\ \text{at }\alpha_n,\qquad (n)\to\varnothing\ \text{at }\beta_n,\qquad (n)\to(n)(n+1)\ \text{at }\nu_n .$$
 
-The process starts from one type-1 cell, with $\lambda_1=\alpha_1-\beta_1>0$, conditioned on non-extinction of the type-1 population ($Z_1(t) > 0$ for all $t \ge 0$; Proposition 5.1). Let $\lambda_n=\alpha_n-\beta_n$ be the net growth rates (of any sign for $n\ge2$), $\delta_n=\max_{i\le n}\lambda_i$ the running-maximum fitness, and $r_n=\#\{i\le n:\lambda_i=\delta_n\}$ the number of times it is attained. Let $Z_n(t)$ be the number of type-$n$ cells.
+The process starts from one type-1 cell, with $\lambda_1=\alpha_1-\beta_1>0$, conditioned on non-extinction of the type-1 population ($Z_1(t) > 0$ for all $t \ge 0$; Proposition 1). Let $\lambda_n=\alpha_n-\beta_n$ be the net growth rates (of any sign for $n\ge2$), $\delta_n=\max_{i\le n}\lambda_i$ the running-maximum fitness, and $r_n=\#\{i\le n:\lambda_i=\delta_n\}$ the number of times it is attained. Let $Z_n(t)$ be the number of type-$n$ cells.
 
 **Theorem.**
 
@@ -18,7 +18,15 @@ and $V_1\sim\mathrm{Exp}(\lambda_1/\alpha_1)$.
 
 $$\lim_{\nu_1\to0}\cdots\lim_{\nu_n\to0}\mathbb E\exp\big(-\theta F_n(\nu)V_{n+1}^*\big) = \Big(1 + \frac{\alpha_1}{\lambda_1}\,\theta^{\lambda_1/\delta_{n+1}}\prod_{i=1}^n\kappa_i^{\lambda_1/\delta_i}\Big)^{-1},$$
 
-so $F_n(\nu)V_{n+1}^*$ converges in law to a Mittag-Leffler distribution with tail index $\lambda_1/\delta_{n+1} \in (0,1]$. The source conjectures, but does not prove, that the amplitudes $V_{n+1}$ of the original model have the same small-mutation limit; this is known for two types.
+so $F_n(\nu)V_{n+1}^*$ converges in law to a Mittag-Leffler distribution with tail index $\lambda_1/\delta_{n+1} \in (0,1]$.
+
+## Remarks
+
+The source states as a hypothesis, which it does not prove: "We hypothesise but do not prove that the distribution of the random amplitudes $V_n^*$ and $V_n$ for the approximate and original models respectively coincide in the limit of small mutation rates; this is known to be true in the two-type setting (Section 4.4 of [16])" (Methods, "Approximate model introduction").
+
+The source's model has type-$n$ cells divide, die and mutate "at rates $\alpha_n$, $\beta_n$ and $\nu_n$" (Model), and its Proposition 1 gives "a $(0, \infty)$-valued random variable $V_n$" (Methods, "Branching process: Population growth"); the positivity of the mutation rates is left implicit.
+
+The source summarises its Proposition 3 as "Summarising thus far, we see $\lim_{\nu_1\to0}\dots\lim_{\nu_n\to0}\lim_{t\to\infty}F_n(\nu)e^{-\delta_{n+1}t}t^{-(r_{n+1}-1)}Z^*_{n+1}(t)$ has a Mittag-Leffler distribution with tail parameter $\delta_1/\delta_{n+1}$ and scale parameter $((\alpha_1/\lambda_1)\prod_{i=1}^n\kappa_i^{\delta_1/\delta_i})^{\delta_{n+1}/\delta_1}=(\alpha_1/\lambda_1)^{\delta_{n+1}/\delta_1}\prod_{i=1}^n\kappa_i^{\delta_{n+1}/\delta_i}$" (Methods, "Approximate model: Population growth"), and gives the heuristic Theorem 1: "For $t$ large, and all $\nu_i$ small $Z^*_{n+1}(t)\approx V^*_{n+1}e^{\delta_{n+1}t}t^{r_{n+1}-1}$ where $V^*_{n+1}$ is Mittag-Leffler distributed with tail parameter $\delta_1/\delta_{n+1}$ and scale parameter $\omega_{n+1}$ which satisfies the recurrence of Lemma 5" (Methods, "Approximate model: Population growth").
 
 ## Proof sketch
 
@@ -26,4 +34,4 @@ Type-$(n+1)$ cells are seeded by a Poisson process with intensity $\nu_nZ_n(t)\a
 
 ## Sources
 
-- Michael D. Nicholson, David Cheek and Tibor Antal, "Sequential mutations in exponentially growing populations", *PLOS Computational Biology* 19 (2023), e1011289, <https://doi.org/10.1371/journal.pcbi.1011289>. Preprint version: arXiv:2208.02088 (2022), Section 2 (model), Section 3 (Mittag-Leffler law and recursion for $\omega_n$), Proposition 5.1 and Lemma 5.3 (almost sure limits), Corollary 5.4 (perfect correlation), Section 5.2 (approximate model), Corollary 5.6 and Proposition 5.7 (small-mutation Laplace transforms), <https://doi.org/10.48550/arXiv.2208.02088>.
+- Michael D. Nicholson, David Cheek and Tibor Antal, "Sequential mutations in exponentially growing populations", *PLOS Computational Biology* 19 (2023), e1011289, <https://doi.org/10.1371/journal.pcbi.1011289>: Model (model); Results, "Population sizes", Eqs. (1) and (2) (Mittag-Leffler law and recursion for $\omega_n$); Methods, Proposition 1 and Lemma 2 (almost sure limits), Corollary 1 (perfect correlation), "Approximate model introduction" (approximate model), Corollary 2, Proposition 3 and Eqs. (13)–(16) (small-mutation Laplace transforms), Theorem 1 and Lemma 5. Preprint version: arXiv:2208.02088 (2022), <https://doi.org/10.48550/arXiv.2208.02088>.
