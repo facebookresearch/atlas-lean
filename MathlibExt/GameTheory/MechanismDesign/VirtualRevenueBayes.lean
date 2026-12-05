@@ -13,13 +13,15 @@ public import MathlibExt.GameTheory.MechanismDesign.VirtualRevenueSupport
 /-! # Payment is at most virtual revenue under Bayesian incentive compatibility
 
 `integral_payment_le_virtualRevenue_ae` takes Bayesian incentive compatibility in the form
-"for almost every type, no report in `[0, ∞)` is better": the good types form a carrier and the
-support version applies. The weaker form "for almost every pair `(s, t)`" is not equivalent by
-Fubini: a set null for the product law need not avoid `S × S` for any carrier `S`. For the
-uniform law, the pairs with rational nonzero difference are product-null, yet every carrier of
-full measure contains such a pair (Steinhaus' theorem; this remark is not formalized). So that
-argument does not produce a carrier on which truthfulness holds pointwise, and that form is not
-covered here.
+"for almost every type, no report in `[0, ∞)` is better", with individual rationality and
+`Q ∈ [0, 1]` at almost every type: the good types form a carrier and the support version
+applies. It states the bound with an allocation cap `M ≥ 0` (`Q ≤ M` at almost every type).
+
+The weaker form "for almost every pair `(s, t)`" does not reduce to this one by Fubini: a set
+null for the product law need not avoid `S × S` for any carrier `S`. For the uniform law, the
+pairs with rational nonzero difference are product-null, yet every carrier contains such a pair
+(Steinhaus' theorem; this remark is not formalized). So that argument does not produce a carrier
+on which truthfulness holds pointwise, and that form is not covered here.
 
 The hypotheses are on the single-agent interim pair `(Q, P)`. Measurability of the set of good
 types is not needed: a carrier only has to have a null complement.
@@ -35,11 +37,14 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 variable {μ : Measure ℝ} [IsProbabilityMeasure μ]
 
-/-- **Payment is at most virtual revenue, Bayesian incentive compatibility.** Truthfulness is
-required at `μ`-almost every type against every nonnegative report, together with individual
-rationality and `Q ∈ [0, 1]` at almost every type. The carrier is the set of good types. This
-is the "almost every type, every misreport" form; the weaker form "almost every pair of type and
-report" is not covered (see the module note). -/
+/-- **Payment is at most virtual revenue, Bayesian incentive compatibility.** Let `μ` be a
+probability law with `μ (Iio 0) = 0` whose curve `R` is concave on `(0, 1]`. Suppose that at
+`μ`-almost every type `t` truthful reporting is at least as good as every report `s ≥ 0`, the
+truthful utility is nonnegative and `Q t ∈ [0, 1]`; that `P` is integrable under `μ`; and that
+`0 ≤ M` with `Q ≤ M` at almost every type. Then
+`∫ P dμ ≤ r₀ · M + ∫_{(0, 1]} R'(q) Q(quantilePrice μ q) dq`. The carrier is the set of good
+types. This is the "almost every type, every report" form; the weaker form "almost every pair of
+type and report" is not covered (see the module note). -/
 theorem integral_payment_le_virtualRevenue_ae (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ)
     {Q P : ℝ → ℝ}
     (hIC : ∀ᵐ t ∂μ, ∀ s, 0 ≤ s → t * Q s - P s ≤ truthfulUtility Q P t)

@@ -135,6 +135,24 @@ example : ∫ t, P t ∂δ3 ≤ limitAtZero (revenueCurve δ3) * 1 +
     (ae_δ3 (by norm_num [Q])), ?_⟩
   rw [revenue, virtualRevenue_δ3 (by norm_num [Q])]
 
+/-! ### Boundary: carrier pairs versus every report
+
+The carrier mechanism of the support client (allocation `1` at every report, price `3` only at the
+report `3`) is truthful on the pair `(3, 3)`, but type `3`, which carries all the mass, gains by
+reporting `0`. The hypothesis of `integral_payment_le_virtualRevenue_ae`, truthfulness at almost
+every type against every report `s ≥ 0`, fails for it; the carrier version is the one that
+applies. -/
+
+noncomputable def Qc (_ : ℝ) : ℝ := 1
+noncomputable def Pc (t : ℝ) : ℝ := if t = 3 then 3 else 0
+
+example : (∀ s ∈ ({3} : Set ℝ), ∀ t ∈ ({3} : Set ℝ), t * Qc s - Pc s ≤ truthfulUtility Qc Pc t) ∧
+    ¬ (∀ᵐ t ∂δ3, ∀ s, 0 ≤ s → t * Qc s - Pc s ≤ truthfulUtility Qc Pc t) := by
+  refine ⟨by rintro s rfl t rfl; simp [truthfulUtility], fun h => ?_⟩
+  rw [ae_dirac_eq] at h
+  have h0 := (Filter.eventually_pure.1 h) 0 le_rfl
+  norm_num [truthfulUtility, Qc, Pc] at h0
+
 /--
 info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.integral_payment_le_virtualRevenue_ae' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
