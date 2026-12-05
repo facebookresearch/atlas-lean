@@ -22,5 +22,6 @@ Identification and estimation of causal effects and of means with missing outcom
 - [Missing-at-random and response-positivity predicates](missing-at-random-and-response-positivity-predic/README.md)
 - [Random assignment identifies the average treatment effect](random-assignment-identifies-the-average-treatme/README.md)
 - [Selection bias](selection-bias/README.md)
+- [Sequential and adaptive clinical trials](sequential-and-adaptive-clinical-trials/README.md)
 - [Standardization: identification under conditional exchangeability](standardization-identification-under-conditional/README.md)
 - [Variance estimation and Wald intervals for AIPW](variance-estimation-and-wald-intervals-for-aipw/README.md)
