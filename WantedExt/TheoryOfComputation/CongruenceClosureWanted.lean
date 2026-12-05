@@ -25,46 +25,53 @@ namespace Cslib.CongruenceClosureWanted
 
 open MetaMathlibExt
 
-/-- Decidable equality on ground terms, by classical choice. -/
-noncomputable instance : DecidableEq GTerm :=
-  fun s t => Classical.propDecidable (s = t)
+attribute [local instance] Classical.propDecidable
 
-/-- Subterms of a ground term, including the term itself. -/
+/-- **Subterms of a ground term**: the term itself and, for an application, the subterms
+of both of its sides. -/
 noncomputable def subterms : GTerm → Finset GTerm
   | .const c => {.const c}
   | .app t s => insert (GTerm.app t s) (subterms t ∪ subterms s)
 
-/-- The finite set `S` of subterms of terms occurring in the equations `E`. -/
+/-- **Subterms of a set of equations**: the finite set of subterms of the two sides of the
+equations in `E`. -/
 noncomputable def subtermClosure (E : Finset (GTerm × GTerm)) : Finset GTerm :=
   E.biUnion (fun e => subterms e.1 ∪ subterms e.2)
 
-/-- Semantic entailment `E ⊨ s = t`: every interpretation satisfying every equation
-of `E` equates `s` and `t`. -/
+/-- **Semantic entailment of a ground equation**: `E ⊨ s = t`, that is, every interpretation
+of the constants (`f`) and of `app` (`op`) in a type `D` that satisfies every equation of `E`
+equates `s` and `t`. -/
 noncomputable def entails (E : Finset (GTerm × GTerm)) (s t : GTerm) : Prop :=
   ∀ (D : Type) (f : ℕ → D) (op : D → D → D),
     (∀ e ∈ E, GTerm.eval f op e.1 = GTerm.eval f op e.2) →
     GTerm.eval f op s = GTerm.eval f op t
 
-/-- Number of union-find nodes: the cardinality of `S`. -/
+/-- **Number of union-find nodes**: the cardinality of `subtermClosure E`, the set of
+subterms of the equations `E`. -/
 noncomputable def ufSize (E : Finset (GTerm × GTerm)) : ℕ :=
   Fintype.card ↥(subtermClosure E)
 
-/-- Index of a term of `S` as a union-find node (`0` outside `S`). -/
+/-- **Union-find node of a term**: the index of a term of `subtermClosure E`, the set of
+subterms of the equations `E`, under a fixed enumeration of that set, and `0` for a term
+outside it. -/
 noncomputable def termIndex (E : Finset (GTerm × GTerm)) (s : GTerm) : ℕ :=
   if h : s ∈ subtermClosure E then
     (Fintype.equivFin ↥(subtermClosure E) ⟨s, h⟩).val
   else 0
 
-/-- Singleton classes on `S`: one isolated union-find node per subterm. -/
+/-- **Initial union-find structure**: `ufSize E` isolated nodes, a singleton class for each
+term of `subtermClosure E`, the set of subterms of the equations `E`. -/
 noncomputable def initUF (E : Finset (GTerm × GTerm)) : Batteries.UnionFind :=
   (List.range (ufSize E)).foldl (fun uf _ => uf.push) Batteries.UnionFind.empty
 
-/-- Merge the classes of `s` and `t` for each equation `s = t` of `E`. -/
+/-- **Union of the equations**: starting from `initUF E`, merge the classes of the nodes of
+`s` and `t` for each equation `(s, t)` of `E`. -/
 noncomputable def unionEquations (E : Finset (GTerm × GTerm)) : Batteries.UnionFind :=
   E.toList.foldl (fun uf e => uf.union! (termIndex E e.1) (termIndex E e.2)) (initUF E)
 
-/-- Merge one pair of compound terms when their arguments are already equivalent:
-the congruence step for `app s₁ s₂` and `app t₁ t₂`. -/
+/-- **Congruence merge of two applications**: for `s = app s₁ s₂` and `t = app t₁ t₂`,
+merge the classes of the nodes of `s` and `t` when the nodes of `s₁` and `t₁` and those of
+`s₂` and `t₂` are already in the same classes; otherwise no classes are merged. -/
 noncomputable def mergeIfCongruent (E : Finset (GTerm × GTerm))
     (uf : Batteries.UnionFind) (s t : GTerm) : Batteries.UnionFind :=
   match s, t with
@@ -74,37 +81,42 @@ noncomputable def mergeIfCongruent (E : Finset (GTerm × GTerm))
     if b₁ && b₂ then uf₂.union! (termIndex E s) (termIndex E t) else uf₂
   | _, _ => uf
 
-/-- One congruence-propagation sweep over all pairs of terms of `S`. -/
+/-- **Congruence sweep**: `mergeIfCongruent E` applied to every ordered pair of terms of
+`subtermClosure E`, the set of subterms of the equations `E`. -/
 noncomputable def congrStep (E : Finset (GTerm × GTerm))
     (uf : Batteries.UnionFind) : Batteries.UnionFind :=
   let S := (subtermClosure E).toList
   S.foldl (fun uf s => S.foldl (fun uf t => mergeIfCongruent E uf s t) uf) uf
 
-/-- Iterated congruence propagation (`fuel` sweeps). -/
+/-- **Repeated congruence sweeps**: `congrStep E` applied `fuel` times. -/
 noncomputable def congrClosureAux (E : Finset (GTerm × GTerm)) :
     ℕ → Batteries.UnionFind → Batteries.UnionFind
   | 0, uf => uf
   | fuel + 1, uf => congrClosureAux E fuel (congrStep E uf)
 
-/-- The congruence-closure algorithm: singleton classes on `S`, union each equation
-of `E`, then congruence sweeps to a fixpoint (reached within the fuel bound). -/
+/-- **Congruence-closure algorithm by union-find**: start from `unionEquations E`, the
+singleton classes on `subtermClosure E` (the set of subterms of the equations `E`) merged
+along each equation of `E`, then run `ufSize E * ufSize E + 1` congruence sweeps
+(`congrClosureAux`). -/
 noncomputable def congruenceClosureUF (E : Finset (GTerm × GTerm)) : Batteries.UnionFind :=
   congrClosureAux E (ufSize E * ufSize E + 1) (unionEquations E)
 
 /-- **Congruence closure by union-find**: the union-find congruence-closure algorithm
-terminates and computes the least congruence on `S` containing `E`.
+terminates and computes the least congruence containing `E` on the subterms of `E`.
 
 Let `E` be a finite set of equations between ground terms (`GTerm`: binary
 application `app` with constants as function symbols, the repository's ground-term
-model; an `n`-ary application is a curried nest of `app`) and `S` the finite set
-of their subterms (`subtermClosure`). The algorithm starts from singleton classes
-on `S` (`initUF`), merges the classes of `s` and `t` for each equation
-(`unionEquations`), and repeatedly merges `app`-terms with pairwise equivalent
-arguments (`congrStep`). It terminates: the result `congruenceClosureUF` is a
-fixpoint of `congrStep`. It computes the least congruence on `S` containing `E`:
-for `s, t ∈ S`, ending in the same class is equivalent to the proved congruence
-closure `CongClosure` (least by `congClosure_least`), and hence to semantic
-entailment `E ⊨ s = t` (`entails`).
+model; an `n`-ary application is a curried nest of `app`, as in the Curry
+transformation of Nieuwenhuis and Oliveras, Section 3.1.1, whose Proposition 4 shows
+that it preserves entailment) and `S` the finite set of their subterms
+(`subtermClosure`). The algorithm starts from singleton classes on `S` (`initUF`),
+merges the classes of `s` and `t` for each equation (`unionEquations`), and
+repeatedly merges `app`-terms with pairwise equivalent arguments (`congrStep`),
+for `ufSize E * ufSize E + 1` sweeps. It terminates: the result
+`congruenceClosureUF` is a fixpoint of `congrStep`. It computes the least
+congruence on `S` containing `E`: for `s, t ∈ S`, ending in the same class is
+equivalent to the proved congruence closure `CongClosure` (least by
+`congClosure_least`), and hence to semantic entailment `E ⊨ s = t` (`entails`).
 Source: G. Nelson and D. C. Oppen, "Fast decision procedures based on congruence
 closure", Journal of the ACM 27(2):356–364, 1980; R. Nieuwenhuis and A. Oliveras,
 "Fast congruence closure and extensions", Information and Computation
