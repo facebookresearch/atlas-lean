@@ -1,6 +1,6 @@
 # Spherical code rate bounds
 
-- [Spherical code maximum and asymptotic rate](spherical-code-maximum-and-rate.md)
+- [Asymptotic spherical code rate](spherical-code-maximum-and-rate.md)
 - [Interlaced variational objectives for spherical codes](interlaced-spherical-code-objectives.md)
 - [Sidelnikov localization of spherical code bounds](sidelnikov-localized-rates.md)
 - [Eventual spherical code bound from a feasible interlacing](eventual-code-bound-from-a-feasible-interlacing.md)
@@ -20,5 +20,4 @@
 - [Finiteness of the spherical code maximum](spherical-code-maximum-lt-top.md)
 - [Attainment of the spherical code maximum](exists-card-eq-spherical-code-maximum.md)
 - [Positivity in positive dimension](spherical-code-maximum-pos.md)
-- [Asymptotic spherical code rate](spherical-code-rate.md)
 - [Rate of a convergent normalized size sequence](spherical-code-rate-eq-of-tendsto.md)
