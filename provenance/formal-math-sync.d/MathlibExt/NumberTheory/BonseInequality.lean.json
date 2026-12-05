@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/BonseInequality.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d73fed3a666bb0f33a8018efb081a955e2bc5546e875589aedd8d4572ed765a7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "5dd4c11cadccc95c87812f5c12ea4896692669e99b2953361a260e36effb8474"}
+  ]
+}

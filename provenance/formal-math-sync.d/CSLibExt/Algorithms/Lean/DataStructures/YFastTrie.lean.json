@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Algorithms/Lean/DataStructures/YFastTrie.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "acc4a6dcda4b6a2c9715a4646e2ffb16cbb2ecdd01994ba996590625fe17b14d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "eb178f11938629b21b3c7af51d87ce7425d2b66a207038b41f6c1a60def043f4"}
+  ]
+}

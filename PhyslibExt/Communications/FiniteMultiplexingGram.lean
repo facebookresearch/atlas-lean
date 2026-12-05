@@ -353,15 +353,9 @@ lemma gram_skewPair_zero_one :
 /-- A nonorthogonal interferer contributes its Gram term: `y_0 = a_0 + a_1/√2`. -/
 lemma skewPair_matchedOutput_zero (a : Fin 2 → ℂ) :
     matchedOutput skewPair a 0 = a 0 + ((Real.sqrt 2)⁻¹ : ℂ) * a 1 := by
-  have h := congrFun (matchedOutput_eq_gram_mulVec skewPair a) 0
-  rw [h]
-  have hmul : (Matrix.gram ℂ skewPair).mulVec a 0
-      = ∑ k, Matrix.gram ℂ skewPair 0 k * a k := by
-    simp only [Matrix.mulVec, dotProduct]
-  rw [hmul, Fin.sum_univ_two, gram_skewPair_zero_one]
-  have hdiag : Matrix.gram ℂ skewPair 0 0 = 1 := by
-    rw [Matrix.gram_apply, inner_self_eq_norm_sq_to_K, norm_skewPair 0]
-    simp
-  rw [hdiag, one_mul]
+  have h := matchedOutput_sub_eq_interference skewPair norm_skewPair a 0
+  have herase : Finset.univ.erase (0 : Fin 2) = {1} := by decide
+  rw [herase, Finset.sum_singleton, gram_skewPair_zero_one] at h
+  exact eq_add_of_sub_eq' h
 
 end PhyslibExt.Communications.FiniteMultiplexingGram
