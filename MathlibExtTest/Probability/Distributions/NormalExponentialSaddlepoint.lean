@@ -53,4 +53,4 @@ example : Real.log (densityApprox 0 1 1 1) = 1 / 12 - Real.log (4 * Real.pi) / 2
     norm_num [saddlepoint]
     rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2), sub_self]
   simp only [log_densityApprox 0 1 (v := 1) (α := 1) (by norm_num) (by norm_num), ht]
-  norm_num [tiltedScale, show 2 * Real.pi * 2 = 4 * Real.pi by ring] <;> ring
+  norm_num [tiltedScale, show 2 * Real.pi * 2 = 4 * Real.pi by ring]; ring
