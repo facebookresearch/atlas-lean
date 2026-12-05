@@ -19,6 +19,14 @@ the two support types. Its flat continuation, the item at price `2` to every typ
 incentive compatible on `[0, 3]`: type `5 / 2` gains `1 / 2` by reporting `3`. So
 `integral_payment_le_of_concave_general` does not apply to these rules, while
 `integral_payment_le_of_concave_support` does.
+
+* Off the support the menu utility differs from the flat continuation: at the type `5 / 2` it
+  is `1 / 2` (attained by the support option of type `3`), while the flat rules give `0`.
+* Negative control: the carrier hypothesis is needed. For the point mass at `1` and `S = {3}`,
+  the constant rules that allocate the item and charge `3` at every report are incentive
+  compatible and individually rational on `S`, the buyer's actual type `1` has utility `-2`,
+  and the expected payment `3` exceeds `R 1 = 1` for the curve `R q = q`, which satisfies
+  `c * q ≤ R q` whenever `c ≥ 0`, `q ∈ [0, 1]` and `q ≤ P[V ≥ c]`.
 -/
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.ExAnteRelaxation.SupportEnvelope
@@ -75,7 +83,8 @@ private theorem μ_compl : μ Sᶜ = 0 := by
 private theorem μ_Iio : μ (Iio 0) = 0 := by
   simp [Measure.dirac_apply' _ measurableSet_Iio]
 
-/-- Every posted price earns at most `3 / 2` against `μ`. -/
+/-- The constant curve `3 / 2` satisfies the posted-price condition for `μ`: `c * q ≤ 3 / 2`
+whenever `c ≥ 0`, `q ∈ [0, 1]` and `q ≤ μ.real [c, ∞)`. -/
 private theorem μ_majorized (c : ℝ) (hc : 0 ≤ c) (q : ℝ) (_hq : q ∈ Icc (0 : ℝ) 1)
     (hcq : q ≤ μ.real (Ici c)) : c * q ≤ (fun _ : ℝ => (3 / 2 : ℝ)) q := by
   rw [μ_real measurableSet_Ici] at hcq
@@ -102,8 +111,8 @@ example : ∫ t, P t ∂μ = 1 := by
   rw [this, integral_indicator_const _ measurableSet_Ici, μ_real measurableSet_Ici]
   norm_num
 
--- The envelope mechanism agrees with the menu on the support and is incentive compatible at
--- every type.
+-- The envelope interim rules agree with the menu on the support and are incentive compatible
+-- at every type.
 example : envelopePay S Q P 3 = 2 ∧ envelopeAlloc S Q P 3 = 1 ∧
     IsIncentiveCompatibleOn (envelopeAlloc S Q P) (envelopePay S Q P) 0 3 := by
   refine ⟨?_, ?_, isIncentiveCompatibleOn_envelope hIC hQ hIR 0 3⟩
@@ -111,6 +120,56 @@ example : envelopePay S Q P 3 = 2 ∧ envelopeAlloc S Q P 3 = 1 ∧
     norm_num [P]
   · rw [envelopeAlloc_of_mem (by simp [S])]
     norm_num [Q]
+
+/-! ### Off the support the envelope keeps the support options -/
+
+private theorem menuUtility_five_halves : menuUtility S Q P (5 / 2) = 1 / 2 := by
+  refine le_antisymm (menuUtility_le (fun s hs => ?_) (by norm_num)) ?_
+  · simp only [S, mem_insert_iff, mem_singleton_iff] at hs
+    rcases hs with rfl | rfl <;> norm_num [Q, P]
+  · have := le_menuUtility hIC hQ (show (3 : ℝ) ∈ S by simp [S]) (5 / 2)
+    norm_num [Q, P] at this
+    linarith
+
+-- At the type `5 / 2` outside the support the envelope interim rules leave utility `1 / 2`, the
+-- utility of the option of type `3`, while the flat continuation leaves `0`.
+example : truthfulUtility (envelopeAlloc S Q P) (envelopePay S Q P) (5 / 2) = 1 / 2 ∧
+    truthfulUtility Q P (5 / 2) = 0 := by
+  refine ⟨by rw [truthfulUtility_envelope, menuUtility_five_halves], ?_⟩
+  norm_num [truthfulUtility, Q, P]
+
+/-! ### Negative control: the support must carry the law -/
+
+private noncomputable def Q₁ (_ : ℝ) : ℝ := 1
+private noncomputable def P₁ (_ : ℝ) : ℝ := 3
+
+-- On `S = {3}`, which does not carry the point mass at `1`, the constant rules allocating the
+-- item and charging `3` at every report are incentive compatible and individually rational on
+-- `S`, yet the expected payment `3` exceeds `R (∫ Q₁) = 1` for `R q = q`, which satisfies
+-- `c * q ≤ R q` whenever `c ≥ 0`, `q ∈ [0, 1]` and `q ≤ P[V ≥ c]` for this point mass.
+example :
+    (Measure.dirac (1 : ℝ)) ({3} : Set ℝ)ᶜ ≠ 0 ∧
+    (∀ s ∈ ({3} : Set ℝ), ∀ t ∈ ({3} : Set ℝ), t * Q₁ s - P₁ s ≤ truthfulUtility Q₁ P₁ t) ∧
+    (∀ t ∈ ({3} : Set ℝ), 0 ≤ truthfulUtility Q₁ P₁ t) ∧
+    ConcaveOn ℝ (Icc 0 1) (fun q : ℝ => q) ∧
+    (∀ c, 0 ≤ c → ∀ q ∈ Icc (0 : ℝ) 1, q ≤ (Measure.dirac (1 : ℝ)).real (Ici c) → c * q ≤ q) ∧
+    (fun q : ℝ => q) (∫ t, Q₁ t ∂Measure.dirac (1 : ℝ)) < ∫ t, P₁ t ∂Measure.dirac (1 : ℝ) := by
+  refine ⟨?_, ?_, ?_, (concaveOn_id (convex_Icc 0 1)), ?_, ?_⟩
+  · rw [Measure.dirac_apply' _ (measurableSet_singleton 3).compl]
+    simp
+  · rintro s rfl t rfl; norm_num [Q₁, P₁, truthfulUtility]
+  · rintro t rfl; norm_num [Q₁, P₁, truthfulUtility]
+  · intro c hc q hq hcq
+    rw [measureReal_def, Measure.dirac_apply' _ measurableSet_Ici] at hcq
+    by_cases h : c ≤ 1
+    · nlinarith [hq.1]
+    · have : q ≤ 0 := by simpa [Set.indicator, mem_Ici, h] using hcq
+      have hq0 : q = 0 := le_antisymm this hq.1
+      simp [hq0]
+  · simp [Q₁, P₁]
+
+-- The buyer's actual type `1` is not individually rational under these rules: utility `-2`.
+example : truthfulUtility Q₁ P₁ 1 = -2 := by norm_num [truthfulUtility, Q₁, P₁]
 
 /-! ### The auction form, with one bidder
 
