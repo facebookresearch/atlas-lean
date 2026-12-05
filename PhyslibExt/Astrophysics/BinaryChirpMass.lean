@@ -35,8 +35,9 @@ The paper uses `G = c = 1`; its detector-frame mass parameters include the cosmo
 
 namespace Astrophysics.Binary
 
-/-- Chirp mass, expressed using the symmetric mass ratio and the total mass. The mass formulas
-and their physical interpretation below apply to positive component masses. -/
+/-- Chirp mass of component masses `x` and `y`: `η^(3/5) · M`, where `M = x + y` is the total
+mass and `η = x y / M²` the symmetric mass ratio. The mass formulas and their physical
+interpretation below apply to positive component masses. -/
 noncomputable def chirpMass (x y : ℝ) : ℝ :=
   (x * y / (x + y) ^ 2) ^ (3 / 5 : ℝ) * (x + y)
 
@@ -49,7 +50,7 @@ lemma symmetricRatio_eq_reduced_div_total (x y : ℝ) :
 lemma chirpMass_comm (x y : ℝ) : chirpMass x y = chirpMass y x := by
   simp only [chirpMass, mul_comm x y, add_comm x y]
 
-/-- The component-mass expression for the chirp mass of a positive-mass binary. -/
+/-- For `x, y > 0`, the chirp mass is `(x y)^(3/5) / (x + y)^(1/5)`. -/
 lemma chirpMass_eq_component {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     chirpMass x y = (x * y) ^ (3 / 5 : ℝ) / (x + y) ^ (1 / 5 : ℝ) := by
   have h := add_pos hx hy
@@ -59,7 +60,8 @@ lemma chirpMass_eq_component {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
   rw [chirpMass, Real.div_rpow (mul_pos hx hy).le (sq_nonneg _) _, hpow]
   field_simp
 
-/-- The equivalent expression in terms of the reduced and total masses. -/
+/-- For `x, y > 0`, the chirp mass is `μ^(3/5) · M^(2/5)`, where `μ = x y / (x + y)` is the
+reduced mass and `M = x + y` the total mass. -/
 lemma chirpMass_eq_reduced {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     chirpMass x y = (x * y / (x + y)) ^ (3 / 5 : ℝ) * (x + y) ^ (2 / 5 : ℝ) := by
   have h := add_pos hx hy
@@ -73,7 +75,8 @@ lemma chirpMass_eq_reduced {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
         ((x + y) ^ (3 / 5 : ℝ) * (x + y) ^ (2 / 5 : ℝ)) := congrArg _ hsum.symm
     _ = _ := by field_simp [hp.ne']
 
-/-- Multiplying both component masses by a positive factor multiplies the chirp mass by it. -/
+/-- For `x, y > 0` and `k > 0`, multiplying both component masses by `k` multiplies the chirp
+mass by `k`: `chirpMass (k x) (k y) = k · chirpMass x y`. -/
 lemma chirpMass_scale {x y k : ℝ} (hx : 0 < x) (hy : 0 < y) (hk : 0 < k) :
     chirpMass (k * x) (k * y) = k * chirpMass x y := by
   have h := add_pos hx hy
@@ -82,13 +85,14 @@ lemma chirpMass_scale {x y k : ℝ} (hx : 0 < x) (hy : 0 < y) (hk : 0 < k) :
   simp only [chirpMass, ← mul_add, he]
   ring
 
-/-- In the detector frame the positive mass scale is `1 + z`. -/
+/-- For `x, y > 0` and redshift `z > -1`, the detector-frame chirp mass, computed from the
+masses `(1 + z) x` and `(1 + z) y`, is `(1 + z)` times the source-frame chirp mass. -/
 lemma chirpMass_redshift {x y z : ℝ} (hx : 0 < x) (hy : 0 < y) (hz : -1 < z) :
     chirpMass ((1 + z) * x) ((1 + z) * y) = (1 + z) * chirpMass x y :=
   chirpMass_scale hx hy (by linarith)
 
-/-- The symmetric mass ratio is positive, at most one quarter, and attains that value exactly
-when the component masses are equal. -/
+/-- For `x, y > 0`, the symmetric mass ratio `x y / (x + y)²` satisfies `0 < x y / (x + y)²`
+and `x y / (x + y)² ≤ 1/4`, with equality exactly when `x = y`. -/
 lemma symmetricRatio_bounds {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     0 < x * y / (x + y) ^ 2 ∧ x * y / (x + y) ^ 2 ≤ 1 / 4 ∧
       (x * y / (x + y) ^ 2 = 1 / 4 ↔ x = y) := by
@@ -101,7 +105,8 @@ lemma symmetricRatio_bounds {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
   · rintro rfl
     ring
 
-/-- The sharp upper bound as a fraction of the total mass, including its equality case. -/
+/-- For `x, y > 0` and total mass `M = x + y`, the chirp mass is at most `4^(-3/5) · M`, with
+equality exactly when `x = y`. -/
 lemma chirpMass_bound {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     chirpMass x y ≤ (4 : ℝ) ^ (-(3 / 5 : ℝ)) * (x + y) ∧
       (chirpMass x y = (4 : ℝ) ^ (-(3 / 5 : ℝ)) * (x + y) ↔ x = y) := by
@@ -113,7 +118,9 @@ lemma chirpMass_bound {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
   · rw [chirpMass, mul_left_inj' h.ne', Real.rpow_left_inj he.le (by norm_num) (by norm_num)]
     exact hi
 
-/-- The mass combination in the leading quadrupole luminosity, expressed as a chirp-mass power. -/
+/-- For `x, y > 0`, the mass combination in the leading quadrupole luminosity is a chirp-mass
+power: `chirpMass x y ^ (10/3) = μ² · M^(4/3)`, where `μ = x y / (x + y)` is the reduced mass and
+`M = x + y` the total mass. -/
 lemma chirpMass_rpow_ten_thirds {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     chirpMass x y ^ (10 / 3 : ℝ) = (x * y / (x + y)) ^ 2 * (x + y) ^ (4 / 3 : ℝ) := by
   have h := add_pos hx hy
@@ -130,8 +137,9 @@ private lemma sqrt_gap {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (hyx : y ≤ x) :
     ring
   rw [he, Real.sqrt_sq (div_nonneg (sub_nonneg.mpr hyx) h.le)]
 
-/-- The chirp mass and symmetric mass ratio determine the total mass and both component masses.
-The plus sign gives the heavier component; it agrees with the minus sign for an equal-mass pair. -/
+/-- For `x ≥ y > 0`, with symmetric mass ratio `η = x y / (x + y)²` and chirp mass `𝓜`, the
+total mass is `M = η^(-3/5) · 𝓜 = x + y`, the heavier component is `x = M (1 + √(1 - 4η)) / 2`
+and the lighter is `y = M (1 - √(1 - 4η)) / 2`. The two agree for an equal-mass pair. -/
 theorem chirpMass_recover {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (hyx : y ≤ x) :
     let η := x * y / (x + y) ^ 2
     let M := η ^ (-(3 / 5 : ℝ)) * chirpMass x y
@@ -145,8 +153,9 @@ theorem chirpMass_recover {x y : ℝ} (hx : 0 < x) (hy : 0 < y) (hyx : y ≤ x) 
   rw [ht, sqrt_gap hx hy hyx]
   refine ⟨rfl, ?_, ?_⟩ <;> field_simp <;> ring
 
-/-- Conversely every positive chirp mass and every admissible symmetric ratio produce an ordered
-pair of positive component masses with exactly those parameters. -/
+/-- Conversely, for every chirp mass `c > 0` and every symmetric mass ratio `η` with
+`0 < η ≤ 1/4`, there are component masses `x ≥ y > 0`, the heavier first, with
+`x y / (x + y)² = η` and chirp mass `c`. -/
 theorem exists_components_of_chirpMass {c η : ℝ} (hc : 0 < c) (hη : 0 < η)
     (hη' : η ≤ 1 / 4) :
     ∃ x y : ℝ, 0 < y ∧ y ≤ x ∧ x * y / (x + y) ^ 2 = η ∧ chirpMass x y = c := by
@@ -169,8 +178,8 @@ theorem exists_components_of_chirpMass {c η : ℝ} (hc : 0 < c) (hη : 0 < η)
     dsimp only [M]
     rw [Real.rpow_neg hη.le, mul_inv_cancel_left₀ (Real.rpow_pos_of_pos hη _).ne']
 
-/-- Even after putting the heavier body first, a chirp mass alone does not identify the pair:
-each positive chirp mass occurs for both an equal-mass and an unequal-mass binary. -/
+/-- A chirp mass alone does not identify the pair, even with the heavier body first: for every
+`c > 0` there are `a > 0` and `x > y > 0` with `chirpMass a a = c` and `chirpMass x y = c`. -/
 theorem chirpMass_not_identifying {c : ℝ} (hc : 0 < c) :
     ∃ a x y : ℝ, 0 < a ∧ 0 < y ∧ y < x ∧ chirpMass a a = c ∧ chirpMass x y = c := by
   obtain ⟨a, b, hb, hba, hratio, hchirp⟩ :=
