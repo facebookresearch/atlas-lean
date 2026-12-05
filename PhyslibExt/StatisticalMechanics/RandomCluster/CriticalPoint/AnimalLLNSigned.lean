@@ -173,15 +173,8 @@ lemma signedAnimalValue_eventually_pos_ae [IsProbabilityMeasure ρ]
       c < animalLimit ρ ω →
         ∀ᶠ n in atTop, 0 < signedAnimalValue ω c n := by
   filter_upwards [tendsto_signedAnimalValue_div_animalLimit hρ c] with ω hω hlt
-  have hpos : (0 : ℝ) < animalLimit ρ ω - c := by linarith
-  have hev : ∀ᶠ n in atTop, 0 < signedAnimalValue ω c n / n :=
-    hω.eventually (eventually_gt_nhds hpos)
-  filter_upwards [hev, eventually_gt_atTop 0] with n hn hn0
-  have hn0' : (0 : ℝ) < n := by exact_mod_cast hn0
-  rw [div_pos_iff] at hn
-  rcases hn with ⟨h1, _⟩ | ⟨_, h2⟩
-  · exact h1
-  · linarith
+  exact (Filter.Tendsto.num (tendsto_natCast_atTop_atTop (R := ℝ)) (sub_pos.mpr hlt)
+    hω).eventually_gt_atTop 0
 
 lemma signedAnimalValue_eventually_neg_ae [IsProbabilityMeasure ρ]
     (hρ : Integrable (id : ℝ → ℝ) ρ) (c : ℝ) :
@@ -189,15 +182,12 @@ lemma signedAnimalValue_eventually_neg_ae [IsProbabilityMeasure ρ]
       animalLimit ρ ω < c →
         ∀ᶠ n in atTop, signedAnimalValue ω c n < 0 := by
   filter_upwards [tendsto_signedAnimalValue_div_animalLimit hρ c] with ω hω hlt
-  have hneg : animalLimit ρ ω - c < 0 := by linarith
-  have hev : ∀ᶠ n in atTop, signedAnimalValue ω c n / n < 0 :=
-    hω.eventually (eventually_lt_nhds hneg)
-  filter_upwards [hev, eventually_gt_atTop 0] with n hn hn0
-  have hn0' : (0 : ℝ) < n := by exact_mod_cast hn0
-  rw [div_neg_iff] at hn
-  rcases hn with ⟨_, h2⟩ | ⟨h1, _⟩
-  · linarith
-  · exact h1
+  have hneg : Tendsto (fun n : ℕ => -signedAnimalValue ω c n / n) atTop
+      (𝓝 (-(animalLimit ρ ω - c))) := by
+    simpa only [neg_div] using hω.neg
+  filter_upwards [(Filter.Tendsto.num (tendsto_natCast_atTop_atTop (R := ℝ))
+    (neg_pos.mpr (sub_neg.mpr hlt)) hneg).eventually_gt_atTop 0] with n hn
+  exact neg_pos.mp hn
 
 end BeffaraDC
 
