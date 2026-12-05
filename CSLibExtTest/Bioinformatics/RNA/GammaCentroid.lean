@@ -17,10 +17,11 @@ import Mathlib.Tactic.NormNum
 
 The sequence `(1, 0, 1)` over the alphabet `Bool`, with `a` pairing `b` exactly when `a ≠ b` and
 minimum hairpin `m = 0`, has the candidate pairs `(0, 1)` and `(1, 2)`, which share position `1`:
-its secondary structures are `∅`, `{(0, 1)}` and `{(1, 2)}`. With the weights `w 0 1 = 3` and
-`w i j = 1` otherwise, the total weight is `Z = 1 + 3 + 1 = 5` and the base-pair probabilities are
-`3/5` for `(0, 1)`, `1/5` for `(1, 2)` and `0` for every other pair; the two conflicting pairs have
-probabilities of sum `4/5 ≤ 1`.
+its secondary structures are `∅`, `{(0, 1)}` and `{(1, 2)}`. McCaskill's ensemble
+`E = SparseSankoff.ofWeight pairB 0 s₃ w` with the weights `w 0 1 = 3` and `w i j = 1` otherwise
+has total weight `Z = 1 + 3 + 1 = 5` and base-pair probabilities `3/5` for `(0, 1)`, `1/5` for
+`(1, 2)` and `0` for every other pair; the two conflicting pairs have probabilities of sum
+`4/5 ≤ 1`.
 
 * For `γ = 1` (threshold `1/2`) the threshold structure is `{(0, 1)}`, and since no base-pair
   probability equals `1/2` it is the only secondary structure whose vector is a `1`-centroid
@@ -29,10 +30,13 @@ probabilities of sum `4/5 ≤ 1`.
   structure whose vector is a `1/2`-centroid estimator: `{(0, 1)}` is not.
 * The posterior gives the vector of `{(0, 1)}` the weight `3/5`, and its marginal at `(0, 1)` is
   the base-pair probability `3/5`.
+* The thresholding theorem also applies to the Boltzmann ensemble of any loop energy model, whose
+  total weight is positive.
 -/
 
 open Cslib.Bioinformatics.GammaCentroid Cslib.Bioinformatics.RNA.Nussinov
   Cslib.Bioinformatics.RNA.PartitionFunction
+open Cslib.Bioinformatics.RNA.SparseSankoff (Ensemble ofWeight boltzmann pairProb_ofWeight)
 
 namespace Cslib.Bioinformatics.RNA.GammaCentroid.Test
 
@@ -124,14 +128,21 @@ example : pairProb pairB 0 s₃ w 0 1 + pairProb pairB 0 s₃ w 1 2 = 4 / 5 := b
   rw [pairProb_s₃, pairProb_s₃]
   norm_num
 
+/-- McCaskill's ensemble of the weights `w`. -/
+noncomputable abbrev E : Ensemble pairB 0 s₃ ℝ := ofWeight pairB 0 s₃ w w_nonneg
+
+-- Its base-pair probabilities are those of the McCaskill module.
+theorem pairProb_E (q : ℕ × ℕ) : E.pairProb q = pairProb pairB 0 s₃ w q.1 q.2 :=
+  pairProb_ofWeight pairB 0 s₃ w w_nonneg q
+
 -- The marginal of the posterior at `(0, 1)` is the base-pair probability `3/5`.
-example : marginal (structurePosterior pairB 0 s₃ w)
+example : marginal (structurePosterior E)
     ((⟨0, by decide⟩ : Fin s₃.length), (⟨1, by decide⟩ : Fin s₃.length)) = 3 / 5 := by
-  rw [marginal_structurePosterior, pairProb_s₃]
+  rw [marginal_structurePosterior, pairProb_E, pairProb_s₃]
   norm_num
 
 -- The posterior gives the vector of `{(0, 1)}` the weight `3/5`.
-example : structurePosterior pairB 0 s₃ w (toVector s₃ {(0, 1)}) = 3 / 5 := by
+example : structurePosterior E (toVector s₃ {(0, 1)}) = 3 / 5 := by
   have hmem : ({(0, 1)} : Finset (ℕ × ℕ)) ∈ structures pairB 0 s₃ := by
     rw [structures_s₃]
     simp
@@ -144,15 +155,17 @@ example : structurePosterior pairB 0 s₃ w (toVector s₃ {(0, 1)}) = 3 / 5 := 
       exact toVector_injOn hP hmem h
     · rintro rfl
       exact ⟨hmem, rfl⟩
-  rw [structurePosterior, hfilt, total_weight, Finset.sum_singleton]
+  change (∑ P ∈ structures pairB 0 s₃ with toVector s₃ P = toVector s₃ {(0, 1)}, weight w P) /
+    ∑ P ∈ structures pairB 0 s₃, weight w P = 3 / 5
+  rw [hfilt, total_weight, Finset.sum_singleton]
   norm_num [weight, w]
 
 /-! ### Thresholds `1/2` and `2/3` -/
 
-theorem thresholdStructure_one : thresholdStructure pairB 0 s₃ w (1 / (1 + 1)) = {(0, 1)} := by
+theorem thresholdStructure_one : thresholdStructure E (1 / (1 + 1)) = {(0, 1)} := by
   ext p
   simp only [thresholdStructure, Finset.mem_filter, Finset.mem_product, Finset.mem_range,
-    pairProb_s₃, Prod.mk.eta, Finset.mem_singleton]
+    pairProb_E, pairProb_s₃, Prod.mk.eta, Finset.mem_singleton]
   by_cases h01 : p = (0, 1)
   · subst h01
     norm_num [s₃]
@@ -161,11 +174,10 @@ theorem thresholdStructure_one : thresholdStructure pairB 0 s₃ w (1 / (1 + 1))
       norm_num
     · simp [h01, h12]
 
-theorem thresholdStructure_half :
-    thresholdStructure pairB 0 s₃ w (1 / (1 / 2 + 1)) = ∅ := by
+theorem thresholdStructure_half : thresholdStructure E (1 / (1 / 2 + 1)) = ∅ := by
   ext p
   simp only [thresholdStructure, Finset.mem_filter, Finset.mem_product, Finset.mem_range,
-    pairProb_s₃, Prod.mk.eta, Finset.notMem_empty, iff_false, not_and]
+    pairProb_E, pairProb_s₃, Prod.mk.eta, Finset.notMem_empty, iff_false, not_and]
   intro _ h
   split_ifs at h <;> norm_num at h
 
@@ -181,42 +193,57 @@ theorem pairProb_ne_half (i j : ℕ) (_ : i < s₃.length) (_ : j < s₃.length)
 
 -- `γ = 1`: the vector of `{(0, 1)}` is a `1`-centroid estimator, and `{(0, 1)}` is the only
 -- secondary structure with that property; `∅` and `{(1, 2)}` are not.
-example : IsGammaCentroidEstimator (structurePosterior pairB 0 s₃ w)
-    (structureVectors pairB 0 s₃) 1 (toVector s₃ {(0, 1)}) := by
-  have h := (thresholdStructure_isGammaCentroidEstimator (pair := pairB) (m := 0) (s := s₃)
-    w_nonneg zero_le_one le_rfl).2.1
+example : IsGammaCentroidEstimator (structurePosterior E) 1 (structureVectors pairB 0 s₃)
+    (toVector s₃ {(0, 1)}) := by
+  have h := (thresholdStructure_ofWeight_isGammaCentroidEstimator (pair := pairB) (m := 0)
+    (s := s₃) w_nonneg zero_le_one le_rfl).2.2.1
   rwa [thresholdStructure_one] at h
 
 theorem eq_of_one {P : Finset (ℕ × ℕ)} (hP : P ∈ structures pairB 0 s₃)
-    (h : IsGammaCentroidEstimator (structurePosterior pairB 0 s₃ w)
-      (structureVectors pairB 0 s₃) 1 (toVector s₃ P)) : P = {(0, 1)} := by
-  have := (thresholdStructure_isGammaCentroidEstimator (pair := pairB) (m := 0) (s := s₃)
-    w_nonneg zero_le_one le_rfl).2.2 pairProb_ne_one P hP h
+    (h : IsGammaCentroidEstimator (structurePosterior E) 1 (structureVectors pairB 0 s₃)
+      (toVector s₃ P)) : P = {(0, 1)} := by
+  have := (thresholdStructure_ofWeight_isGammaCentroidEstimator (pair := pairB) (m := 0)
+    (s := s₃) w_nonneg zero_le_one le_rfl).2.2.2 pairProb_ne_one P hP h
   rwa [thresholdStructure_one] at this
 
-example : ¬IsGammaCentroidEstimator (structurePosterior pairB 0 s₃ w)
-    (structureVectors pairB 0 s₃) 1 (toVector s₃ ∅) := fun h =>
+example : ¬IsGammaCentroidEstimator (structurePosterior E) 1 (structureVectors pairB 0 s₃)
+    (toVector s₃ ∅) := fun h =>
   absurd (eq_of_one (by rw [structures_s₃]; simp) h) (by decide)
 
-example : ¬IsGammaCentroidEstimator (structurePosterior pairB 0 s₃ w)
-    (structureVectors pairB 0 s₃) 1 (toVector s₃ {(1, 2)}) := fun h =>
+example : ¬IsGammaCentroidEstimator (structurePosterior E) 1 (structureVectors pairB 0 s₃)
+    (toVector s₃ {(1, 2)}) := fun h =>
   absurd (eq_of_one (by rw [structures_s₃]; simp) h) (by decide)
 
--- `γ = 1/2`: the vector of `∅` is a `1/2`-centroid estimator, the only one among the secondary
--- structures; `{(0, 1)}` is not.
-example : IsGammaCentroidEstimator (structurePosterior pairB 0 s₃ w)
-    (structureVectors pairB 0 s₃) (1 / 2) (toVector s₃ ∅) := by
-  have h := (thresholdStructure_isGammaCentroidEstimator (pair := pairB) (m := 0) (s := s₃)
-    w_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)).2.1
+-- `γ = 1/2`, from the theorem for any ensemble of positive total weight: the vector of `∅` is a
+-- `1/2`-centroid estimator, the only one among the secondary structures; `{(0, 1)}` is not.
+example : IsGammaCentroidEstimator (structurePosterior E) (1 / 2) (structureVectors pairB 0 s₃)
+    (toVector s₃ ∅) := by
+  have h := (thresholdStructure_isGammaCentroidEstimator E (sum_weight_ofWeight_pos w_nonneg)
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)).2.1
   rwa [thresholdStructure_half] at h
 
-example : ¬IsGammaCentroidEstimator (structurePosterior pairB 0 s₃ w)
-    (structureVectors pairB 0 s₃) (1 / 2) (toVector s₃ {(0, 1)}) := by
+example : ¬IsGammaCentroidEstimator (structurePosterior E) (1 / 2) (structureVectors pairB 0 s₃)
+    (toVector s₃ {(0, 1)}) := by
   intro h
-  have := (thresholdStructure_isGammaCentroidEstimator (pair := pairB) (m := 0) (s := s₃)
-    w_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)).2.2 pairProb_ne_half {(0, 1)}
+  have hne (i j : ℕ) (hi : i < s₃.length) (hj : j < s₃.length) :
+      E.pairProb (i, j) ≠ 1 / (1 / 2 + 1) := by
+    rw [pairProb_E]
+    exact pairProb_ne_half i j hi hj
+  have := (thresholdStructure_isGammaCentroidEstimator E (sum_weight_ofWeight_pos w_nonneg)
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)).2.2 hne {(0, 1)}
     (by rw [structures_s₃]; simp) h
   rw [thresholdStructure_half] at this
   exact absurd this (by decide)
+
+-- The Boltzmann ensemble of any loop energy model meets the hypotheses of the thresholding
+-- theorem.
+example (L : Zuker.LoopEnergy) (RT : ℝ) :
+    IsStructure pairB 0 s₃ (thresholdStructure (boltzmann pairB 0 s₃ L RT) (1 / (1 + 1))) ∧
+      IsGammaCentroidEstimator (structurePosterior (boltzmann pairB 0 s₃ L RT)) 1
+        (structureVectors pairB 0 s₃)
+        (toVector s₃ (thresholdStructure (boltzmann pairB 0 s₃ L RT) (1 / (1 + 1)))) :=
+  let h := thresholdStructure_isGammaCentroidEstimator (boltzmann pairB 0 s₃ L RT)
+    (sum_weight_boltzmann_pos L RT) zero_le_one le_rfl
+  ⟨h.1, h.2.1⟩
 
 end Cslib.Bioinformatics.RNA.GammaCentroid.Test

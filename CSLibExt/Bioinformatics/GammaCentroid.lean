@@ -35,7 +35,7 @@ of admissible predictions, and `π` gives weights to the binary vectors: a poste
   need not be unique).
 * `truePositives`, `trueNegatives`, `falsePositives`, `falseNegatives`: the numbers `TP`, `TN`,
   `FP` and `FN` of coordinates `i` with `(θ i, y i) = (1, 1)`, `(0, 0)`, `(0, 1)` and `(1, 0)`.
-* `gammaGain γ θ y = γ · TP(θ, y) + TN(θ, y)` and `IsGammaCentroidEstimator π 𝒴 γ y`, the maximum
+* `gammaGain γ θ y = γ · TP(θ, y) + TN(θ, y)` and `IsGammaCentroidEstimator π γ 𝒴 y`, the maximum
   expected gain estimators for this gain (Definition 7 of the source); `γ = 1` gives the centroid
   estimator of Carvalho and Lawrence.
 * `marginal π i = ∑_{θ : θ i = 1} π(θ)`, the marginal probability `p_i = P(θ i = 1)` when `π` is a
@@ -64,13 +64,25 @@ of admissible predictions, and `π` gives weights to the binary vectors: a poste
      `0 < γ ≤ 1`, the consensus estimator lies in `𝒴` and is a `γ`-centroid estimator, the only one
      when no `p_i` equals `1 / (γ + 1)` (Corollary 1 of the source, with uniqueness).
 
-The component theorems below hold more generally: items 0 and 1 for all real weights `π`, item 1
-whenever `α₂ + α₃ > 0`; the formula of item 2 for real weights of total weight `1`, and its other
-two clauses for such weights and `γ > -1`; in item 3, the consensus estimator is a `γ`-centroid
-estimator over every `𝒴` that contains it, the only one when no `p_i` equals `1 / (γ + 1)`, for
-real weights of total weight `1` and `γ > -1` (`isGammaCentroidEstimator_consensus`,
-`eq_consensus_of_isGammaCentroidEstimator`), and it lies in `exclusionSpace F` for nonnegative
-weights of total weight `1` supported there and `0 ≤ γ ≤ 1` (`consensus_mem_exclusionSpace`).
+## Implementation notes
+
+The undocumented component theorems below hold more generally: items 0 and 1 for all real weights
+`π`, item 1 whenever `α₂ + α₃ > 0`; the formula of item 2 for real weights of total weight `1`, and
+its other two clauses for such weights and `γ > -1`; in item 3, the consensus estimator is a
+`γ`-centroid estimator over every `𝒴` that contains it, the only one when no `p_i` equals
+`1 / (γ + 1)`, for real weights of total weight `1` and `γ > -1`
+(`isGammaCentroidEstimator_consensus`, `eq_consensus_of_isGammaCentroidEstimator`), and it lies in
+`exclusionSpace F` for nonnegative weights of total weight `1` supported there and `0 ≤ γ ≤ 1`
+(`consensus_mem_exclusionSpace`).
+
+Related notions with another setting: Mathlib's `ProbabilityTheory.IsBayesEstimator` and
+`ProbabilityTheory.IsArgminEstimator` take losses in `ℝ≥0∞`, a data kernel and a prior measure;
+`Cslib.MachineLearning.Bayesian.IsMAP` is the maximum a posteriori hypothesis of a kernel model; and
+the posterior decoding path of a hidden Markov model,
+`Cslib.MachineLearning.Sequence.HiddenMarkov.posteriorPath`, has the largest expected number of
+correctly decoded states among all state paths (`expectedCorrect_le_posteriorPath`). Here the gains
+are real, the posterior is a finite family of real weights on binary vectors, and the predictions
+range over an arbitrary set `𝒴` of binary vectors.
 
 ## References
 
@@ -202,8 +214,8 @@ def IsMaximumExpectedGainEstimator (π : (ι → Bool) → ℝ) (G : (ι → Boo
   y ∈ 𝒴 ∧ IsMaxOn (expectedGain π G) 𝒴 y
 
 /-- **γ-centroid estimator.** Let `ι` be a finite index type, let `π` assign a real weight `π(θ)`
-to each binary vector `θ : ι → Bool`, let `𝒴` be a set of binary vectors and let `γ` be a real
-number. A binary vector `y` is a γ-centroid estimator if it is a maximum expected gain estimator
+to each binary vector `θ : ι → Bool`, let `γ` be a real number and let `𝒴` be a set of binary
+vectors. A binary vector `y` is a γ-centroid estimator if it is a maximum expected gain estimator
 (`IsMaximumExpectedGainEstimator`) for the gain
 `G_γ(θ, y) = γ · TP(θ, y) + TN(θ, y) = ∑_i (γ [θ i = 1] [y i = 1] + [θ i = 0] [y i = 0])`,
 where `TP(θ, y)` is the number of coordinates `i` with `θ i = y i = 1` and `TN(θ, y)` the number
@@ -212,7 +224,7 @@ accepts every real `γ`; the source takes `γ ≥ 0` and calls the case `γ = 1`
 
 Source: M. Hamada, H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in
 bioinformatics*, PLoS ONE 6 (2011), e16450, Definitions 4, 5 and 7. -/
-def IsGammaCentroidEstimator (π : (ι → Bool) → ℝ) (𝒴 : Set (ι → Bool)) (γ : ℝ)
+def IsGammaCentroidEstimator (π : (ι → Bool) → ℝ) (γ : ℝ) (𝒴 : Set (ι → Bool))
     (y : ι → Bool) : Prop :=
   IsMaximumExpectedGainEstimator π (gammaGain γ) 𝒴 y
 
@@ -271,7 +283,7 @@ theorem isMaximumExpectedGainEstimator_delta_iff (π : (ι → Bool) → ℝ) (�
 -- estimators for the number of correctly predicted coordinates.
 theorem isGammaCentroidEstimator_one_iff (π : (ι → Bool) → ℝ) (𝒴 : Set (ι → Bool))
     (y : ι → Bool) :
-    IsGammaCentroidEstimator π 𝒴 1 y ↔
+    IsGammaCentroidEstimator π 1 𝒴 y ↔
       IsMaximumExpectedGainEstimator π (fun θ y => (#{i | θ i = y i} : ℝ)) 𝒴 y := by
   have h : (gammaGain 1 : (ι → Bool) → (ι → Bool) → ℝ) = fun θ y => (#{i | θ i = y i} : ℝ) := by
     funext θ y
@@ -282,7 +294,7 @@ theorem isGammaCentroidEstimator_one_iff (π : (ι → Bool) → ℝ) (𝒴 : Se
 -- weighted Hamming loss `z ↦ ∑_θ π(θ) d_H(θ, z)`.
 theorem isGammaCentroidEstimator_one_iff_isMinOn_hammingDist (π : (ι → Bool) → ℝ)
     (𝒴 : Set (ι → Bool)) (y : ι → Bool) :
-    IsGammaCentroidEstimator π 𝒴 1 y ↔
+    IsGammaCentroidEstimator π 1 𝒴 y ↔
       y ∈ 𝒴 ∧ IsMinOn (fun z => ∑ θ, π θ * (hammingDist θ z : ℝ)) 𝒴 y := by
   have hpt (θ z : ι → Bool) : (hammingDist θ z : ℝ) = Fintype.card ι - gammaGain 1 θ z := by
     have h := card_filter_add_card_filter_not (s := (univ : Finset ι)) (fun i => θ i = z i)
@@ -309,7 +321,7 @@ theorem isMaximumExpectedGainEstimator_linearGain_iff (π : (ι → Bool) → �
     IsMaximumExpectedGainEstimator π
         (fun θ y => α₁ * truePositives θ y + α₂ * trueNegatives θ y -
           α₃ * falsePositives θ y - α₄ * falseNegatives θ y) 𝒴 y ↔
-      IsGammaCentroidEstimator π 𝒴 ((α₁ + α₄) / (α₂ + α₃)) y := by
+      IsGammaCentroidEstimator π ((α₁ + α₄) / (α₂ + α₃)) 𝒴 y := by
   -- `α₁ TP + α₂ TN - α₃ FP - α₄ FN = (α₂ + α₃) G_γ - α₄ #{θ i = 1} - α₃ #{θ i = 0}`.
   refine isMaximumExpectedGainEstimator_congr_affine π hα
     (fun θ => ∑ i, if θ i = true then -α₄ else -α₃) (fun θ y => ?_) 𝒴 y
@@ -339,7 +351,7 @@ theorem expectedGain_gammaGain (π : (ι → Bool) → ℝ) (hπ : ∑ θ, π θ
 -- over `𝒴` of `∑_{i : y i = 1} (p_i - 1 / (γ + 1))`.
 theorem isGammaCentroidEstimator_iff_isMaxOn (π : (ι → Bool) → ℝ) (hπ : ∑ θ, π θ = 1)
     (𝒴 : Set (ι → Bool)) {γ : ℝ} (hγ : 0 < γ + 1) (y : ι → Bool) :
-    IsGammaCentroidEstimator π 𝒴 γ y ↔
+    IsGammaCentroidEstimator π γ 𝒴 y ↔
       y ∈ 𝒴 ∧ IsMaxOn (fun z => ∑ i with z i = true, (marginal π i - 1 / (γ + 1))) 𝒴 y := by
   have key (z : ι → Bool) : expectedGain π (gammaGain γ) z =
       (γ + 1) * ∑ i with z i = true, (marginal π i - 1 / (γ + 1)) + ∑ i, (1 - marginal π i) := by
@@ -366,7 +378,7 @@ private theorem sum_update_false (f : ι → ℝ) (y : ι → Bool) {i : ι} (hi
 -- from `1` to `0`, no `γ`-centroid estimator has a `1` at a coordinate with `p_i < 1 / (γ + 1)`.
 theorem eq_false_of_isGammaCentroidEstimator (π : (ι → Bool) → ℝ) (hπ : ∑ θ, π θ = 1)
     {𝒴 : Set (ι → Bool)} (h𝒴 : ∀ z ∈ 𝒴, ∀ i, Function.update z i false ∈ 𝒴) {γ : ℝ}
-    (hγ : 0 < γ + 1) {y : ι → Bool} (hy : IsGammaCentroidEstimator π 𝒴 γ y) {i : ι}
+    (hγ : 0 < γ + 1) {y : ι → Bool} (hy : IsGammaCentroidEstimator π γ 𝒴 y) {i : ι}
     (hi : marginal π i < 1 / (γ + 1)) : y i = false := by
   rw [isGammaCentroidEstimator_iff_isMaxOn π hπ 𝒴 hγ, isMaxOn_iff] at hy
   by_contra h
@@ -409,7 +421,7 @@ theorem consensus_mem_exclusionSpace (π : (ι → Bool) → ℝ) (hπ0 : ∀ θ
 -- estimator whenever it lies in `𝒴`.
 theorem isGammaCentroidEstimator_consensus (π : (ι → Bool) → ℝ) (hπ : ∑ θ, π θ = 1)
     {𝒴 : Set (ι → Bool)} {γ : ℝ} (hγ : 0 < γ + 1) (hc : consensus π γ ∈ 𝒴) :
-    IsGammaCentroidEstimator π 𝒴 γ (consensus π γ) := by
+    IsGammaCentroidEstimator π γ 𝒴 (consensus π γ) := by
   rw [isGammaCentroidEstimator_iff_isMaxOn π hπ 𝒴 hγ, isMaxOn_iff]
   exact ⟨hc, fun z _ => sum_le_sum_threshold _ _ z⟩
 
@@ -418,7 +430,7 @@ theorem isGammaCentroidEstimator_consensus (π : (ι → Bool) → ℝ) (hπ : �
 theorem eq_consensus_of_isGammaCentroidEstimator (π : (ι → Bool) → ℝ) (hπ : ∑ θ, π θ = 1)
     {𝒴 : Set (ι → Bool)} {γ : ℝ} (hγ : 0 < γ + 1) (hc : consensus π γ ∈ 𝒴)
     (hne : ∀ i, marginal π i ≠ 1 / (γ + 1)) {y : ι → Bool}
-    (hy : IsGammaCentroidEstimator π 𝒴 γ y) : y = consensus π γ := by
+    (hy : IsGammaCentroidEstimator π γ 𝒴 y) : y = consensus π γ := by
   rw [isGammaCentroidEstimator_iff_isMaxOn π hπ 𝒴 hγ, isMaxOn_iff] at hy
   exact eq_threshold_of_le_sum (marginal π) (1 / (γ + 1)) y (hy.2 _ hc) hne
 
@@ -462,27 +474,27 @@ theorem gammaCentroid_characterization {π : (ι → Bool) → ℝ} (hπ0 : ∀ 
     (∀ y, IsMaximumExpectedGainEstimator π (fun θ y => if θ = y then 1 else 0) 𝒴 y ↔
         y ∈ 𝒴 ∧ IsMaxOn π 𝒴 y) ∧
       (∀ θ y : ι → Bool, gammaGain 1 θ y = #{i | θ i = y i}) ∧
-      (∀ y, IsGammaCentroidEstimator π 𝒴 1 y ↔
+      (∀ y, IsGammaCentroidEstimator π 1 𝒴 y ↔
         IsMaximumExpectedGainEstimator π (fun θ y => (#{i | θ i = y i} : ℝ)) 𝒴 y) ∧
-      (∀ y, IsGammaCentroidEstimator π 𝒴 1 y ↔
+      (∀ y, IsGammaCentroidEstimator π 1 𝒴 y ↔
         y ∈ 𝒴 ∧ IsMinOn (fun z => ∑ θ, π θ * (hammingDist θ z : ℝ)) 𝒴 y) ∧
       (∀ α₁ α₂ α₃ α₄ : ℝ, 0 < α₁ → 0 < α₂ → 0 < α₃ → 0 < α₄ → ∀ y,
         IsMaximumExpectedGainEstimator π
             (fun θ y => α₁ * truePositives θ y + α₂ * trueNegatives θ y -
               α₃ * falsePositives θ y - α₄ * falseNegatives θ y) 𝒴 y ↔
-          IsGammaCentroidEstimator π 𝒴 ((α₁ + α₄) / (α₂ + α₃)) y) ∧
+          IsGammaCentroidEstimator π ((α₁ + α₄) / (α₂ + α₃)) 𝒴 y) ∧
       (∀ (γ : ℝ) y, expectedGain π (gammaGain γ) y =
         ∑ i with y i = true, ((γ + 1) * marginal π i - 1) + ∑ i, (1 - marginal π i)) ∧
-      (∀ γ : ℝ, 0 < γ → ∀ y, IsGammaCentroidEstimator π 𝒴 γ y ↔
+      (∀ γ : ℝ, 0 < γ → ∀ y, IsGammaCentroidEstimator π γ 𝒴 y ↔
         y ∈ 𝒴 ∧ IsMaxOn (fun z => ∑ i with z i = true, (marginal π i - 1 / (γ + 1))) 𝒴 y) ∧
       (∀ γ : ℝ, 0 < γ → (∀ z ∈ 𝒴, ∀ i, Function.update z i false ∈ 𝒴) →
-        ∀ y, IsGammaCentroidEstimator π 𝒴 γ y →
+        ∀ y, IsGammaCentroidEstimator π γ 𝒴 y →
           ∀ i, marginal π i < 1 / (γ + 1) → y i = false) ∧
       (∀ F : Set (Set ι), (∀ θ, θ ∉ exclusionSpace F → π θ = 0) → ∀ γ : ℝ, 0 < γ → γ ≤ 1 →
         consensus π γ ∈ exclusionSpace F ∧
-          IsGammaCentroidEstimator π (exclusionSpace F) γ (consensus π γ) ∧
+          IsGammaCentroidEstimator π γ (exclusionSpace F) (consensus π γ) ∧
           ((∀ i, marginal π i ≠ 1 / (γ + 1)) →
-            ∀ y, IsGammaCentroidEstimator π (exclusionSpace F) γ y → y = consensus π γ)) := by
+            ∀ y, IsGammaCentroidEstimator π γ (exclusionSpace F) y → y = consensus π γ)) := by
   refine ⟨isMaximumExpectedGainEstimator_delta_iff π 𝒴, gammaGain_one,
     isGammaCentroidEstimator_one_iff π 𝒴, isGammaCentroidEstimator_one_iff_isMinOn_hammingDist π 𝒴,
     fun α₁ α₂ α₃ α₄ _ h₂ h₃ _ y =>
