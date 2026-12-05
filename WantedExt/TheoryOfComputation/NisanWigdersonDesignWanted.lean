@@ -9,43 +9,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.NisanWigdersonDesign
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Computability.TuringMachine.Computable
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Data.Fintype.Fin
-public import Mathlib.Data.Nat.NthRoot.Defs
 
 @[expose] public section
 
 namespace Cslib.NisanWigdersonDesignWanted
 
-/-- The subset encoded by the low `ℓ` bits of `k`. Index `i : Fin ℓ` represents
-point `i.val + 1` of the universe `{1, …, ℓ}`. -/
-def blockFromMask (ℓ k : ℕ) : Finset (Fin ℓ) :=
-  Finset.univ.filter fun i => k.testBit i.val = true
-
-/-- Enumerate all subset masks in increasing order, accepting each block of
-size `n` whose intersection with every accepted block has size at most `a`.
-Return the first `Nat.nthRoot 10 (2 ^ a)` accepted blocks. -/
-def greedyDesign (ℓ n a : ℕ) : List (Finset (Fin ℓ)) :=
-  ((List.range (2 ^ ℓ)).foldl (fun accepted k =>
-    let S := blockFromMask ℓ k
-    if S.card == n && accepted.all (fun T => decide ((S ∩ T).card ≤ a)) then
-      accepted ++ [S]
-    else accepted) []).take (Nat.nthRoot 10 (2 ^ a))
-
-/-- An `(ℓ, n, a)`-design, with size given by the length of its indexed family. -/
-def IsDesign (ℓ n a : ℕ) (S : List (Finset (Fin ℓ))) : Prop :=
-  (∀ i : Fin S.length, (S.get i).card = n) ∧
-    ∀ i j : Fin S.length, i ≠ j → ((S.get i) ∩ (S.get j)).card ≤ a
-
-/-- Encode a family by bracketed characteristic bit strings, each of length `ℓ`.
-The delimiters preserve block boundaries, including for an empty universe. -/
-def encodeDesign (ℓ : ℕ) (S : List (Finset (Fin ℓ))) : List Computability.Γ' :=
-  S.flatMap fun s =>
-    [Computability.Γ'.bra] ++
-      (List.ofFn fun i : Fin ℓ => Computability.Γ'.bit (decide (i ∈ s))) ++
-        [Computability.Γ'.ket]
+open Cslib.NisanWigdersonDesign
 
 /-- **Combinatorial designs for the Nisan–Wigderson generator.** For positive
 integers `ℓ`, `n`, and `a` with `a < n` and `ℓ > 10 n² / a`, greedy search
@@ -55,7 +27,9 @@ executable search uses the integer tenth root of `2 ^ a`.
 
 The family is indexed by its list positions, and `Fin ℓ` represents `{1, …, ℓ}`
 by sending `i` to `i.val + 1`. The greedy search is the fixed mask enumeration
-in `greedyDesign`. One machine, with finite alphabets on all its stacks,
+`Cslib.NisanWigdersonDesign.greedyDesign`, the design predicate is
+`Cslib.NisanWigdersonDesign.IsDesign`, and the output is the encoding
+`Cslib.NisanWigdersonDesign.encodeDesign`. One machine, with finite alphabets on all its stacks,
 computes its bracketed characteristic-vector output on binary-encoded inputs.
 Its actual execution steps are bounded by `C * 2 ^ (c * ℓ)`, with positive
 constants `C` and `c` shared by all inputs. Mathlib's finite multi-stack
