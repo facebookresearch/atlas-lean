@@ -40,6 +40,6 @@ At $z=3$, $D_C=c/H_0$ and $d_L=4c/H_0$; the linear approximation gives $3c/H_0$,
 
 ## Sources
 
-- V. Sahni and A. Starobinsky, *The Case for a Positive Cosmological Λ-term*, [§4.2, Eqs. (22)–(30)](https://ned.ipac.caltech.edu/level5/March02/Sahni/Sahni4_2.html): flux convention, radial integral and exact flat matter-dominated result (30).
+- V. Sahni and A. Starobinsky, *The Case for a Positive Cosmological Λ-term*, Int. J. Mod. Phys. D 9 (2000), no. 4, 373–443, read through the NED copy of the published paper: [§4.2, Eqs. (22)–(30)](https://ned.ipac.caltech.edu/level5/March02/Sahni/Sahni4_2.html): flux convention, radial integral and exact flat matter-dominated result (30).
 - D. W. Hogg, *Distance measures in cosmology*, [§5, Eq. (15)](https://ned.ipac.caltech.edu/level5/Hogg/Hogg5.html) and [§7, Eqs. (19)–(20)](https://ned.ipac.caltech.edu/level5/Hogg/Hogg7.html): transverse distance and bolometric luminosity distance.
-- D. Tong, *Cosmology*, [§1.3.1, simple solutions](https://www.damtp.cam.ac.uk/user/tong/cosmo/cosmohtml/S1.html#SS3.SSS1): the flat dust scale factor.
+- D. Tong, *Cosmology*, [§1.3.1, simple solutions](https://www.damtp.cam.ac.uk/user/tong/cosmo/cosmohtml/S1.html#SS3.SSS1): the flat dust scale factor; [§1.1.5, measuring distance](https://www.damtp.cam.ac.uk/user/tong/cosmo/cosmohtml/S1.html#SS1.SSS5): the expansion $d_L=(c/H_0)\left(z+\tfrac12(1-q_0)z^2+\cdots\right)$, whose linear term gives $d_L'(0^+)=c/H_0$.

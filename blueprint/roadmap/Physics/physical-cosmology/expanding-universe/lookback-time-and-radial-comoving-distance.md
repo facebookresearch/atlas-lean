@@ -9,7 +9,7 @@ t_{\rm L}(z)=\int_0^z\frac{du}{(1+u)H(u)},\qquad
 D_C(z)=c\int_0^z\frac{du}{H(u)}.
 $$
 
-Both vanish at $z=0$; for every positive redshift in this interval, $c\,t_{\rm L}(z)<D_C(z)$. Neither integral requires spatial flatness or a choice of matter content once $H(u)$ is given.
+Both vanish at $z=0$; for every positive redshift in this interval, $c\,t_{\rm L}(z)<D_C(z)$ (derived here, not stated in the sources). Neither integral requires spatial flatness or a choice of matter content once $H(u)$ is given.
 
 ## Why the two integrals differ
 
