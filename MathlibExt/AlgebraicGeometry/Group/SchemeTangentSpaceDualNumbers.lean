@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.AlgebraicGeometry.Group.SchemeTangentSpaceSmooth
+public import MathlibExt.AlgebraicGeometry.Group.SchemeTangentSpace
 public import MathlibExt.RingTheory.LocalRing.CotangentSpaceDualNumber
 public import Mathlib.AlgebraicGeometry.Stalk
 public import Mathlib.RingTheory.DualNumber
@@ -17,11 +17,17 @@ public import Mathlib.RingTheory.DualNumber
 # The tangent space of a scheme as dual-number points
 
 For a scheme `X` over a field `k` and a `k`-point `p` of `X`, the tangent space of `X` at `p` is the
-set of morphisms `Spec k[ε] → X` over `k` restricting to `p` on `Spec k`.
+set of morphisms `Spec k[ε] → X` over `k` restricting to `p` on `Spec k`: a tangent vector `v`
+gives `Spec k[ε] → Spec 𝒪_{X,x} → X` for the `k`-algebra map `𝒪_{X,x} → k[ε]` with
+`ε`-coefficient `v([m])` at `m ∈ 𝔪_x`.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.tangentSpaceEquivDualNumberPoints`.
+* `AlgebraicGeometry.Scheme.tangentSpaceEquivDualNumberPoints`, with the formula
+  `AlgebraicGeometry.Scheme.tangentSpaceEquivDualNumberPoints_apply_coe`.
+
+Reference: the Stacks project, version of 14 July 2026 (commit `4ac4815`), Tags 0B2C and 0B2D,
+at a `k`-rational point.
 -/
 
 public noncomputable section
@@ -110,8 +116,7 @@ private lemma stalkClosedPointTo_eq_lift (r : X.left.presheaf.stalk (Scheme.poin
     ((Scheme.isLocalHom_stalkClosedPointTo p.left).map_nonunit _ (isUnit_iff_ne_zero.2 h))
 
 private lemma specFst_comp_toPoint
-    (φ : X.left.presheaf.stalk (Scheme.pointOfSection p) →ₐ[k] DualNumber k)
-    (hφ : ∀ m ∈ maximalIdeal _, (φ m).fst = 0) :
+    (φ : X.left.presheaf.stalk (Scheme.pointOfSection p) →ₐ[k] DualNumber k) :
     Spec.map (CommRingCat.ofHom (fstHom k k k).toRingHom) ≫ toPoint p φ = p.left := by
   conv_rhs => rw [← Scheme.Spec_stalkClosedPointTo_fromSpecStalk p.left]
   rw [toPoint, ← Category.assoc, ← Spec.map_comp]
@@ -120,7 +125,7 @@ private lemma specFst_comp_toPoint
   refine CommRingCat.hom_ext (RingHom.ext fun r => ?_)
   change (φ r).fst = _
   rw [CotangentSpaceDualNumber.fst_eq_lift
-    (Scheme.surjective_algebraMap_residueField_pointOfSection p) φ hφ]
+    (Scheme.surjective_algebraMap_residueField_pointOfSection p) φ]
   exact (stalkClosedPointTo_eq_lift p r).symm
 
 private instance : IsLocalHom (CommRingCat.Hom.hom (CommRingCat.ofHom (fstHom k k k).toRingHom)) :=
@@ -160,18 +165,6 @@ private lemma ofPointHom_algebraMap (q : Spec (.of (DualNumber k)) ⟶ X.left)
     rw [Scheme.ΓSpecIso_naturality, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
   exact congrArg (fun F => F.hom c) hcat
 
-private lemma fst_ofPointHom_of_mem (q : Spec (.of (DualNumber k)) ⟶ X.left)
-    (hb : Spec.map (CommRingCat.ofHom (fstHom k k k).toRingHom) ≫ q = p.left)
-    {m : X.left.presheaf.stalk (Scheme.pointOfSection p)}
-    (hm : m ∈ maximalIdeal _) : ((ofPointHom p q hb).hom m).fst = 0 := by
-  by_contra h
-  have hu : IsUnit ((ofPointHom p q hb).hom m) := isUnit_iff_isUnit_fst.2 (isUnit_iff_ne_zero.2 h)
-  have := Scheme.isLocalHom_stalkClosedPointTo q
-  have : IsLocalHom (ofPointHom p q hb).hom := by
-    rw [ofPointHom, CommRingCat.hom_comp]
-    infer_instance
-  exact (mem_maximalIdeal _).1 hm (IsLocalHom.map_nonunit _ hu)
-
 -- The `k`-algebra map of a morphism `Spec k[ε] → X` over `k` restricting to `p`.
 private def ofPoint (q : Spec (.of (DualNumber k)) ⟶ X.left) (ha : q ≫ X.hom = structMap)
     (hb : Spec.map (CommRingCat.ofHom (fstHom k k k).toRingHom) ≫ q = p.left) :
@@ -179,12 +172,12 @@ private def ofPoint (q : Spec (.of (DualNumber k)) ⟶ X.left) (ha : q ≫ X.hom
   { (ofPointHom p q hb).hom with commutes' := ofPointHom_algebraMap p q ha hb }
 
 private lemma isLocalHom_ofHom
-    (φ : X.left.presheaf.stalk (Scheme.pointOfSection p) →ₐ[k] DualNumber k)
-    (hφ : ∀ m ∈ maximalIdeal _, (φ m).fst = 0) :
+    (φ : X.left.presheaf.stalk (Scheme.pointOfSection p) →ₐ[k] DualNumber k) :
     IsLocalHom (CommRingCat.ofHom φ.toRingHom).hom :=
   ⟨fun r hr => by
     by_contra hnu
-    exact isUnit_iff_ne_zero.1 (isUnit_iff_isUnit_fst.1 hr) (hφ r ((mem_maximalIdeal _).2 hnu))⟩
+    exact isUnit_iff_ne_zero.1 (isUnit_iff_isUnit_fst.1 hr)
+      (CotangentSpaceDualNumber.fst_eq_zero_of_mem φ ((mem_maximalIdeal _).2 hnu))⟩
 
 private lemma toPoint_ofPoint (q : Spec (.of (DualNumber k)) ⟶ X.left) (ha : q ≫ X.hom = structMap)
     (hb : Spec.map (CommRingCat.ofHom (fstHom k k k).toRingHom) ≫ q = p.left) :
@@ -196,20 +189,18 @@ private lemma toPoint_ofPoint (q : Spec (.of (DualNumber k)) ⟶ X.left) (ha : q
     (Scheme.SpecMap_stalkSpecializes_fromSpecStalk _)).trans
       (Scheme.Spec_stalkClosedPointTo_fromSpecStalk q)
 
--- `k`-algebra maps `𝒪_{X,x} → k[ε]` mapping `𝔪` into `εk` are the morphisms `Spec k[ε] → X` over
--- `k` restricting to `p`.
+-- `k`-algebra maps `𝒪_{X,x} → k[ε]` are the morphisms `Spec k[ε] → X` over `k` restricting to
+-- `p`.
 private def pointsEquiv :
-    {φ : X.left.presheaf.stalk (Scheme.pointOfSection p) →ₐ[k] DualNumber k //
-      ∀ m ∈ maximalIdeal _, (φ m).fst = 0} ≃
+    (X.left.presheaf.stalk (Scheme.pointOfSection p) →ₐ[k] DualNumber k) ≃
       {q : Spec (.of (DualNumber k)) ⟶ X.left //
         q ≫ X.hom = structMap ∧ Spec.map (CommRingCat.ofHom (fstHom k k k).toRingHom) ≫ q = p.left}
     where
-  toFun φ := ⟨toPoint p φ.1, toPoint_comp_hom p φ.1, specFst_comp_toPoint p φ.1 φ.2⟩
-  invFun q := ⟨ofPoint p q.1 q.2.1 q.2.2, fun _ hm => fst_ofPointHom_of_mem p q.1 q.2.2 hm⟩
+  toFun φ := ⟨toPoint p φ, toPoint_comp_hom p φ, specFst_comp_toPoint p φ⟩
+  invFun q := ofPoint p q.1 q.2.1 q.2.2
   left_inv φ := by
-    obtain ⟨φ, hφ⟩ := φ
-    refine Subtype.ext (AlgHom.ext fun r => ?_)
-    have hloc := isLocalHom_ofHom p φ hφ
+    refine AlgHom.ext fun r => ?_
+    have hloc := isLocalHom_ofHom p φ
     let xf : (x : X.left) × {f : X.left.presheaf.stalk x ⟶ .of (DualNumber k) //
         IsLocalHom f.hom} := ⟨Scheme.pointOfSection p, ⟨CommRingCat.ofHom φ.toRingHom, hloc⟩⟩
     have hs : (SpecToEquivOfLocalRing X.left (.of (DualNumber k))).symm xf = toPoint p φ :=
@@ -230,15 +221,30 @@ private def pointsEquiv :
 end SchemeTangentSpaceDualNumbers
 
 open SchemeTangentSpaceDualNumbers in
--- The tangent space of a `k`-scheme at a `k`-point `p` is the set of morphisms `Spec k[ε] → X`
--- over `k` restricting to `p` on `Spec k`.
+/-- The tangent space of a scheme `X` over a field `k` at a `k`-rational point `p` is in bijection
+with the set of morphisms `Spec k[ε] → X` over `k`, where `k[ε]` is the ring of dual numbers
+(`ε² = 0`), that restrict to `p` on `Spec k`. -/
 def Scheme.tangentSpaceEquivDualNumberPoints {X : Over (Spec (.of k))}
     (p : 𝟙_ (Over (Spec (.of k))) ⟶ X) :
-    Scheme.tangentSpace X (Scheme.pointOfSection p) ≃
+    Scheme.tangentSpace X p ≃
       {q : Spec (.of (DualNumber k)) ⟶ X.left //
         q ≫ X.hom = Spec.map (CommRingCat.ofHom (algebraMap k (DualNumber k))) ∧
           Spec.map (CommRingCat.ofHom (fstHom k k k).toRingHom) ≫ q = p.left} :=
   (IsLocalRing.dualCotangentSpaceEquivAlgHomDualNumber
     (Scheme.surjective_algebraMap_residueField_pointOfSection p)).trans (pointsEquiv p)
+
+/-- For a scheme `X` over a field `k` with a `k`-rational point `p` with underlying point `x`, the
+morphism `Spec k[ε] → X` of a tangent vector `v` at `p` is `Spec k[ε] → Spec 𝒪_{X,x} → X`, the
+spectrum of the `k`-algebra map `φ_v : 𝒪_{X,x} → k[ε]` of `v` followed by the canonical morphism;
+`φ_v` has constant term `c(r)` and `ε`-coefficient `v([m])` at `m ∈ 𝔪_x`
+(`IsLocalRing.dualCotangentSpaceEquivAlgHomDualNumber_apply_fst` and `_apply_snd`). -/
+@[simp]
+theorem Scheme.tangentSpaceEquivDualNumberPoints_apply_coe {X : Over (Spec (.of k))}
+    (p : 𝟙_ (Over (Spec (.of k))) ⟶ X) (v : Scheme.tangentSpace X p) :
+    (Scheme.tangentSpaceEquivDualNumberPoints p v).1 =
+      Spec.map (CommRingCat.ofHom (IsLocalRing.dualCotangentSpaceEquivAlgHomDualNumber
+        (Scheme.surjective_algebraMap_residueField_pointOfSection p) v).toRingHom) ≫
+        X.left.fromSpecStalk (Scheme.pointOfSection p) := by
+  rfl
 
 end AlgebraicGeometry

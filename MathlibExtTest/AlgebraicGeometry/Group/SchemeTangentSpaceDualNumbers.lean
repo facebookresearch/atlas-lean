@@ -12,9 +12,11 @@ public import MathlibExt.AlgebraicGeometry.Group.SchemeTangentSpaceDualNumbers
 
 /-! Tests for `MathlibExt.AlgebraicGeometry.Group.SchemeTangentSpaceDualNumbers`. -/
 
-open CategoryTheory MonoidalCategory MonObj AlgebraicGeometry
+open CategoryTheory MonoidalCategory MonObj AlgebraicGeometry IsLocalRing
 
 namespace SchemeTangentSpaceDualNumbersTest
+
+attribute [local instance] Scheme.stalkAlgebra
 
 #check @Scheme.tangentSpaceEquivDualNumberPoints
 
@@ -29,9 +31,23 @@ noncomputable example {k : Type} [Field k] (G : Over (Spec (.of k))) [GrpObj G] 
 
 /-- A dual-number point lies over the structure map of `Spec k[ε]`. -/
 example {k : Type} [Field k] (X : Over (Spec (.of k))) (p : 𝟙_ (Over (Spec (.of k))) ⟶ X)
-    (v : Scheme.tangentSpace X (Scheme.pointOfSection p)) :
+    (v : Scheme.tangentSpace X p) :
     (Scheme.tangentSpaceEquivDualNumberPoints p v).1 ≫ X.hom =
       Spec.map (CommRingCat.ofHom (algebraMap k (DualNumber k))) :=
   (Scheme.tangentSpaceEquivDualNumberPoints p v).2.1
+
+/-- The point of a tangent vector `v` is `Spec k[ε] → Spec 𝒪_{X,x} → X` for an algebra map with
+`ε`-coefficient `v([m])` at `m ∈ 𝔪_x` and constant term `c(r)` at `r`. -/
+example {k : Type} [Field k] (X : Over (Spec (.of k))) (p : 𝟙_ (Over (Spec (.of k))) ⟶ X)
+    (v : Scheme.tangentSpace X p) :
+    ∃ φ : X.left.presheaf.stalk (Scheme.pointOfSection p) →ₐ[k] DualNumber k,
+      (∀ m : maximalIdeal (X.left.presheaf.stalk (Scheme.pointOfSection p)),
+        (φ m).snd = v ((maximalIdeal _).toCotangent m)) ∧
+      (∀ r, (φ r).fst = CotangentSpaceKaehler.lift
+        (Scheme.surjective_algebraMap_residueField_pointOfSection p) r) ∧
+      (Scheme.tangentSpaceEquivDualNumberPoints p v).1 =
+        Spec.map (CommRingCat.ofHom φ.toRingHom) ≫
+          X.left.fromSpecStalk (Scheme.pointOfSection p) :=
+  ⟨_, fun m => by simp, fun r => by simp, Scheme.tangentSpaceEquivDualNumberPoints_apply_coe p v⟩
 
 end SchemeTangentSpaceDualNumbersTest
