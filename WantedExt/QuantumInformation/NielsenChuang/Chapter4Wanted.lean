@@ -18,9 +18,11 @@ taken from Axiomatic-AI/AxQM at commit 2ccf167efca86eb5164f1df8cedb72b84626b479 
 `independent`), "AxQM, a proof-synthesis benchmark for quantum computing and quantum
 information, Copyright (c) 2026 Axiomatic AI", whose source files carry the header "Copyright
 (c) 2026 Axiomatic_AI. All rights reserved. Released under Apache 2.0 license as described in
-the file LICENSE. Authors: Winston Yin, Frank Koppens." Files:
-`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean`,
-`AxQM/ToMathlib/Analysis/Normed/Algebra/LieTrotter.lean`. AxQM's NOTICE file states that each
+the file LICENSE. Authors: Winston Yin, Frank Koppens." File:
+`AxQM/ToMathlib/Analysis/Normed/Algebra/ExponentialSplitting.lean`. (The Lie product formula of
+`AxQM/ToMathlib/Analysis/Normed/Algebra/LieTrotter.lean`, Theorem 4.3, is proved as
+`MathlibExt.Analysis.Normed.Algebra.ExponentialSplitting.tendsto_pow_exp_smul_mul_exp_smul`.)
+AxQM's NOTICE file states that each
 task is a Lean 4 statement of a result or exercise from *Quantum Computation and Quantum
 Information* by Michael A. Nielsen and Isaac L. Chuang (Cambridge University Press), cited by
 item number, that the book is not reproduced and no passage of it is quoted, and that rights in
@@ -109,26 +111,6 @@ public theorem_wanted isBigO_exp_smul_add_sub_exp_smul_mul_exp_smul_mul_exp_lie 
     (fun t : ℝ => exp (t • (x + y))
         - exp (t • x) * exp (t • y) * exp (t ^ 2 • ((-2⁻¹ : ℝ) • ⁅x, y⁆))) =O[𝓝 0]
       (fun t : ℝ => t ^ 3)
-end
-
-section
-open Filter Topology
-variable {𝔸 : Type*} [NormedRing 𝔸] [NormOneClass 𝔸]
-open NormedSpace
-variable [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸]
-/-- **The Lie product formula** (a.k.a. the **Trotter product formula**; Nielsen & Chuang, *Quantum
-Computation and Quantum Information*, Theorem 4.3). In a Banach algebra `𝔸`, for any `x y : 𝔸`,
-`lim (exp(x/n) exp(y/n))ⁿ = exp(x + y)`, i.e. `Tendsto (fun n => (exp (n⁻¹ • x) * exp (n⁻¹ • y))
-^ n) atTop (𝓝 (exp (x + y)))`. This holds even when `x` and `y` do **not** commute.
-
-Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Theorem 4.3;
-formalized by Axiomatic AI as `NormedSpace.tendsto_pow_exp_smul_mul_exp_smul` in
-`AxQM/ToMathlib/Analysis/Normed/Algebra/LieTrotter.lean` (Axiomatic-AI/AxQM, branch
-`independent`, 2ccf167; difficulty band small).
--/
-public theorem_wanted tendsto_pow_exp_smul_mul_exp_smul (x y : 𝔸) :
-    Tendsto (fun n : ℕ => (exp ((n : ℝ)⁻¹ • x) * exp ((n : ℝ)⁻¹ • y)) ^ n) atTop
-      (𝓝 (exp (x + y)))
 end
 
 end MathlibExt.QuantumInformation.NielsenChuang.Chapter4Wanted
