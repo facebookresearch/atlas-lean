@@ -16,8 +16,8 @@ import Mathlib.Tactic.NormNum
 `dynamics_stability_saddleNode`: the parameters of Example 7.1 of Chen, Chen, Srivastava and
 Parshad (`a = 4/5`, `b = 1/2`, `c = 1/2`, `m = 1/2`, so `k* = 1/4`) with weak fear `k = 1/5` and
 strong fear `k = 2/5`; strong competition `c = 11/10`; the saddle-node at `E = 1/2`, `k = 1/2`,
-`c = 5/4`, and a case of the hypotheses of the saddle-node with `m_SN < 0`; and the spatially
-homogeneous classical solution given by the equilibrium `(1, 0)`. -/
+`c = 5/4`, and the saddle-node at `E = 1/2`, `k = 1`, `c = 11/10`, where `m_SN = -4/45 < 0`; and
+the spatially homogeneous classical solution given by the equilibrium `(1, 0)`. -/
 
 @[expose] public section
 
@@ -69,30 +69,60 @@ example : linearType (jacobian (4 / 5) (1 / 2) (1 / 2) (1 / 5) (1 / 2) 0 0).trac
 example : aSN (5 / 4) (1 / 2) (1 / 2) = 12 / 25 ∧ mSN (5 / 4) (1 / 2) (1 / 2) = 4 / 5 := by
   norm_num [aSN, mSN]
 
--- At `E = 1/2`, `k = 1/2`, `c = 5/4` the hypotheses of item 5 hold, and with `a = a₁`,
--- `m = m_SN` the point `(1/2, 2/5)` is an equilibrium whose Jacobian is singular.
-example : field (aSN (5 / 4) (1 / 2) (1 / 2)) 1 (5 / 4) (1 / 2) (mSN (5 / 4) (1 / 2) (1 / 2))
+-- At `E = 1/2`, `k = 1/2`, `c = 5/4` the hypotheses of item 5 hold: then `c > c_E = 125/124`, and
+-- with `a = a₁`, `m = m_SN` the point `(1/2, 2/5)` is an equilibrium whose Jacobian is singular.
+example : ((1 / 2) ^ 3 * (1 / 2) ^ 3 + 3 * (1 / 2) ^ 2 * (1 / 2) ^ 2 + 3 * (1 / 2) * (1 / 2) + 1) /
+      (3 * (1 / 2) ^ 2 * (1 / 2) ^ 2 + 3 * (1 / 2) * (1 / 2) + 1) = (125 / 124 : ℝ) ∧
+    (125 / 124 : ℝ) < 5 / 4 ∧
+    field (aSN (5 / 4) (1 / 2) (1 / 2)) 1 (5 / 4) (1 / 2) (mSN (5 / 4) (1 / 2) (1 / 2))
       ![1 / 2, (1 - 1 / 2) / (5 / 4)] = 0 ∧
     (jacobian (aSN (5 / 4) (1 / 2) (1 / 2)) 1 (5 / 4) (1 / 2) (mSN (5 / 4) (1 / 2) (1 / 2))
       (1 / 2) ((1 - 1 / 2) / (5 / 4))).det = 0 := by
-  obtain ⟨-, -, -, h, hdet, -⟩ := dynamics_stability_saddleNode.2.2.2.2.1 1 (5 / 4) (1 / 2)
-    (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num [aSN]) (by norm_num)
-  exact ⟨h, hdet⟩
+  obtain ⟨-, hcx, -, -, -, -, h, hdet, -⟩ := dynamics_stability_saddleNode.2.2.2.2.1 1 (5 / 4)
+    (1 / 2) (1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num [aSN])
+  refine ⟨by norm_num, ?_, h, hdet⟩
+  norm_num at hcx
+  linarith
 
--- The source's hypotheses for the saddle-node, `k < 1 / a₁ - 1` and `m_SN > m₁ = 1 - a₁ c - k`,
--- hold at `E = 1/2`, `k = 1`, `c = 11/10`, where `m_SN = -4/45 < 0`.
+-- At `E = 1/2`, `k = 1`, `c = 11/10`: `a₁ = 46/99`, `k < 1 / a₁ - 1 = 53/46` and
+-- `m_SN = -4/45 < 0`. Item 5 applies, and gives a negative toxin rate `m` with a saddle and a
+-- stable node among the positive equilibria.
 example : aSN (11 / 10) 1 (1 / 2) = 46 / 99 ∧ mSN (11 / 10) 1 (1 / 2) = -4 / 45 ∧
-    1 < 1 / aSN (11 / 10) 1 (1 / 2) - 1 ∧
-    1 - aSN (11 / 10) 1 (1 / 2) * (11 / 10) - 1 < mSN (11 / 10) 1 (1 / 2) := by
-  norm_num [aSN, mSN]
+    ∃ m < 0, ∃ z₁ z₂ : Fin 2 → ℝ, z₁ ≠ z₂ ∧
+      (0 < z₁ 0 ∧ 0 < z₁ 1 ∧ field (aSN (11 / 10) 1 (1 / 2)) 1 (11 / 10) 1 m z₁ = 0) ∧
+      (0 < z₂ 0 ∧ 0 < z₂ 1 ∧ field (aSN (11 / 10) 1 (1 / 2)) 1 (11 / 10) 1 m z₂ = 0) ∧
+      linearType (jacobian (aSN (11 / 10) 1 (1 / 2)) 1 (11 / 10) 1 m (z₁ 0) (z₁ 1)).trace
+        (jacobian (aSN (11 / 10) 1 (1 / 2)) 1 (11 / 10) 1 m (z₁ 0) (z₁ 1)).det = .saddle ∧
+      linearType (jacobian (aSN (11 / 10) 1 (1 / 2)) 1 (11 / 10) 1 m (z₂ 0) (z₂ 1)).trace
+        (jacobian (aSN (11 / 10) 1 (1 / 2)) 1 (11 / 10) 1 m (z₂ 0) (z₂ 1)).det = .stableNode := by
+  have ha : aSN (11 / 10) 1 (1 / 2) = 46 / 99 := by norm_num [aSN]
+  have hm : mSN (11 / 10) 1 (1 / 2) = -4 / 45 := by norm_num [mSN]
+  obtain ⟨-, -, -, -, -, -, -, -, -, ε, hε, r, -, hfold⟩ :=
+    dynamics_stability_saddleNode.2.2.2.2.1 1 (11 / 10) 1 (1 / 2) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) (by rw [ha]; norm_num)
+  set μ := min (ε / 2) (1 / 45) with hμ
+  have hμpos : 0 < μ := lt_min (by linarith) (by norm_num)
+  have hμε : μ < ε := (min_le_left _ _).trans_lt (by linarith)
+  have hμ45 : μ ≤ 1 / 45 := min_le_right _ _
+  obtain ⟨z₁, z₂, hne, hS, h₁, h₂⟩ := (hfold (-4 / 45 + μ) (by
+    rw [hm, add_sub_cancel_left, abs_of_pos hμpos]; exact hμε)).2.2 (by rw [hm]; linarith)
+  have hz₁ : z₁ ∈ {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1 ∧
+      field (aSN (11 / 10) 1 (1 / 2)) 1 (11 / 10) 1 (-4 / 45 + μ) z = 0 ∧ |z 0 - 1 / 2| < r} := by
+    rw [hS]; exact Set.mem_insert _ _
+  have hz₂ : z₂ ∈ {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1 ∧
+      field (aSN (11 / 10) 1 (1 / 2)) 1 (11 / 10) 1 (-4 / 45 + μ) z = 0 ∧ |z 0 - 1 / 2| < r} := by
+    rw [hS]; exact Set.mem_insert_of_mem _ rfl
+  exact ⟨ha, hm, -4 / 45 + μ, by linarith, z₁, z₂, hne, ⟨hz₁.1, hz₁.2.1, hz₁.2.2.1⟩,
+    ⟨hz₂.1, hz₂.2.1, hz₂.2.2.1⟩, h₁, h₂⟩
 
 -- The equilibrium `(1, 0)`, taken constant in space, is a classical solution of the diffusive
 -- model on every set `Ω`.
 example (n : ℕ) (Ω : Set (EuclideanSpace ℝ (Fin n))) (ρ : EuclideanSpace ℝ (Fin n) → ℝ) :
     IsClassicalSolution Ω ρ 1 1 (4 / 5) (1 / 2) (1 / 2) (1 / 5) (1 / 2) (fun _ _ => 1)
       (fun _ _ => 0) := by
-  have hγ : IsSolution (4 / 5) (1 / 2) (1 / 2) (1 / 5) (1 / 2) (fun _ => ![1, 0]) := by
+  have hγ : MathlibExt.Analysis.ODE.IsForwardSolution
+      (field (4 / 5) (1 / 2) (1 / 2) (1 / 5) (1 / 2)) (fun _ => ![1, 0]) := by
     intro t _
     have h0 : field (4 / 5) (1 / 2) (1 / 2) (1 / 5) (1 / 2) ![1, 0] = 0 := by
       funext i
