@@ -24,6 +24,7 @@ public import CSLibExt.Computability.Automata.Transducers.CharacterizationSet
 * A two-state machine whose states are equivalent but distinct, so the machine is not minimal:
   `{ε}` is a characterization set.
 * For a one-state machine, the set `exists_characterization_set` gives is `{ε}`.
+* For a reduced machine, `exists_characterization_set` separates distinct states.
 * Axiom audit for the new API.
 -/
 
@@ -142,6 +143,25 @@ example {In Out : Type*} (M : MealyMachine Unit In Out) :
   · rintro rfl
     exact hnil
 
+/-- For a reduced machine, the set from `exists_characterization_set` separates every two
+distinct states by a word of the set. -/
+theorem exists_characterization_set_separates {State In Out : Type*} [Fintype State]
+    (M : MealyMachine State In Out)
+    (hred : ∀ q q', (∀ w, M.runOut q w = M.runOut q' w) → q = q') :
+    ∃ W : Finset (List In), [] ∈ W ∧ (∀ w ∈ W, w.length ≤ Fintype.card State - 1) ∧
+      ∀ q q' : State, q ≠ q' → ∃ w ∈ W, M.runOut q w ≠ M.runOut q' w := by
+  obtain ⟨W, hnil, hlen, hW⟩ := M.exists_characterization_set
+  refine ⟨W, hnil, hlen, ?_⟩
+  intro q q' hne
+  by_contra hcon
+  have hagree : ∀ w ∈ W, M.runOut q w = M.runOut q' w := by
+    intro w hw
+    by_contra hne'
+    exact hcon ⟨w, hw, hne'⟩
+  exact hne (hred q q' (hW q q' hagree))
+
 end Cslib.Automata.MealyMachine.CharacterizationSetTests
 
 #print axioms Cslib.Automata.MealyMachine.exists_characterization_set
+#print axioms
+  Cslib.Automata.MealyMachine.CharacterizationSetTests.exists_characterization_set_separates

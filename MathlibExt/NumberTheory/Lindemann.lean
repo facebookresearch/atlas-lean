@@ -394,21 +394,8 @@ private theorem hl_sum_weight_aeval_linearForm_eq_intCast (n : ℕ)
           ((W u : ℤ) : ℂ) * ((((g.coeff e : ℤ)) : ℂ)
             * (∑ j, (((lam (u j) : ℤ)) : ℂ) * a j) ^ e) := by
       intro u _
-      have hae : Polynomial.aeval
-            (∑ j, (((lam (u j) : ℤ)) : ℂ) * a j) g
-          = ∑ e ∈ Finset.range (g.natDegree + 1),
-            ((((g.coeff e : ℤ)) : ℂ)
-              * (∑ j, (((lam (u j) : ℤ)) : ℂ) * a j) ^ e) := by
-        rw [Polynomial.aeval_eq_sum_range]
-        have hterm2 : ∀ e ∈ Finset.range (g.natDegree + 1),
-            (g.coeff e : ℤ)
-              • (∑ j, (((lam (u j) : ℤ)) : ℂ) * a j) ^ e
-            = ((((g.coeff e : ℤ)) : ℂ)
-              * (∑ j, (((lam (u j) : ℤ)) : ℂ) * a j) ^ e) := by
-          intro e _
-          rw [zsmul_eq_mul]
-        exact Finset.sum_congr rfl hterm2
-      rw [hae, Finset.mul_sum]
+      simp only [Polynomial.aeval_def, Polynomial.eval₂_eq_sum_range, algebraMap_int_eq,
+        Int.coe_castRingHom, Finset.mul_sum]
     exact Finset.sum_congr rfl hterm
   have h2 : (∑ u : Fin n → κ, ∑ e ∈ Finset.range (g.natDegree + 1),
         ((W u : ℤ) : ℂ) * ((((g.coeff e : ℤ)) : ℂ)
@@ -1033,22 +1020,11 @@ private theorem hl_single_aeval_exp (B : Polynomial ℤ) (a : ℂ) :
     = ∑ p : Fin (B.natDegree + 1) × Fin (B.natDegree + 1),
       ((B.coeff (p.1.val) * B.coeff (p.2.val) : ℤ) : ℂ)
       * Complex.exp ((((p.1.val : ℤ) - (p.2.val : ℤ) : ℤ) : ℂ) * a) := by
-  have hB : Polynomial.aeval (Complex.exp a) B
-      = ∑ i : Fin (B.natDegree + 1), (((B.coeff (i.val) : ℤ)) : ℂ) * (Complex.exp a) ^ (i.val) := by
-    rw [Polynomial.aeval_eq_sum_range]
-    rw [← Fin.sum_univ_eq_sum_range (fun i => B.coeff i • (Complex.exp a) ^ i) (B.natDegree + 1)]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [zsmul_eq_mul]
-  have hBn : Polynomial.aeval (Complex.exp (-a)) B
-      = ∑ i : Fin (B.natDegree + 1),
-        (((B.coeff (i.val) : ℤ)) : ℂ) * (Complex.exp (-a)) ^ (i.val) := by
-    rw [Polynomial.aeval_eq_sum_range]
-    rw [← Fin.sum_univ_eq_sum_range (fun i => B.coeff i • (Complex.exp (-a)) ^ i) (B.natDegree + 1)]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [zsmul_eq_mul]
-  rw [hB, hBn, Finset.sum_mul_sum]
+  simp only [Polynomial.aeval_def, Polynomial.eval₂_eq_sum_range, algebraMap_int_eq,
+    Int.coe_castRingHom]
+  rw [← Fin.sum_univ_eq_sum_range (fun i => ((B.coeff i : ℤ) : ℂ) * (Complex.exp a) ^ i),
+    ← Fin.sum_univ_eq_sum_range (fun i => ((B.coeff i : ℤ) : ℂ) * (Complex.exp (-a)) ^ i),
+    Finset.sum_mul_sum]
   have hprod : (∑ i : Fin (B.natDegree + 1), ∑ j : Fin (B.natDegree + 1),
       (((B.coeff (i.val) : ℤ)) : ℂ) * (Complex.exp a) ^ (i.val) *
       ((((B.coeff (j.val) : ℤ)) : ℂ) * (Complex.exp (-a)) ^ (j.val)))
@@ -1087,30 +1063,8 @@ private theorem hl_exists_root_enum_of_isIntegral (α : ℂ) (hα : α ≠ 0) (h
     (Finset.prod Finset.univ (fun j => Polynomial.X - Polynomial.C (a j))
       = Polynomial.map (algebraMap ℤ ℂ) f) ∧
     (∀ j, a j ≠ 0) ∧ (∀ j, IsIntegral ℤ (a j)) ∧ (∃ j0, a j0 = α) := by
-  obtain ⟨p, hpmonic, hpeval⟩ := hint
-  have hp0 : p ≠ 0 := hpmonic.ne_zero
-  obtain ⟨f, hf_eq, hf_ndvd⟩ := Polynomial.exists_eq_pow_rootMultiplicity_mul_and_not_dvd p hp0 0
-  have hX0 : (Polynomial.X - Polynomial.C (0 : ℤ)) = Polynomial.X := by simp
-  rw [hX0] at hf_eq hf_ndvd
-  have hXpow_monic : ((Polynomial.X : Polynomial ℤ) ^ Polynomial.rootMultiplicity 0 p).Monic :=
-    Polynomial.monic_X_pow _
-  have hf_monic : f.Monic := by
-    have hprod_monic :
-        ((Polynomial.X : Polynomial ℤ) ^ Polynomial.rootMultiplicity 0 p
-          * f).Monic := by
-      rw [← hf_eq]; exact hpmonic
-    exact Polynomial.Monic.of_mul_monic_left hXpow_monic hprod_monic
-  have hf_coeff0 : f.coeff 0 ≠ 0 := fun hcoeff => hf_ndvd (Polynomial.X_dvd_iff.mpr hcoeff)
-  have hf_eval : Polynomial.aeval α f = 0 := by
-    have hpeval_a : Polynomial.aeval α p = 0 := hpeval
-    have haeval : Polynomial.aeval α p = Polynomial.aeval α
-        ((Polynomial.X : Polynomial ℤ) ^ Polynomial.rootMultiplicity 0 p * f) := by rw [← hf_eq]
-    rw [map_mul, map_pow, Polynomial.aeval_X] at haeval
-    rw [hpeval_a] at haeval
-    have hxr : α ^ Polynomial.rootMultiplicity 0 p ≠ 0 := pow_ne_zero _ hα
-    rcases mul_eq_zero.mp haeval.symm with h1 | h1
-    · exact absurd h1 hxr
-    · exact h1
+  obtain ⟨f, hf_monic, hf_coeff0, hf_eval⟩ :=
+    hl_exists_monic_coeff_zero_ne_zero_of_isIntegral α hα hint
   let F : Polynomial ℂ := Polynomial.map (algebraMap ℤ ℂ) f
   have hFmonic : F.Monic := hf_monic.map _
   have hFne : F ≠ 0 := hFmonic.ne_zero

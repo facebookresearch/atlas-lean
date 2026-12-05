@@ -8,6 +8,7 @@
 - [The rounding sequence parity count at $10$](round-quotient-odd-count-ten.md)
 - [Residue counts of the shifted floor sequence](shifted-floor-residue-count.md)
 - [Every term is counted modulo one](shifted-floor-residue-count-modulus-one.md)
+- [Shifted residue counts by natural division](shifted-floor-residue-count-eq-card-filt.md)
 - [Counting large terms of the floor sequence](floor-div-sequence-card-ge.md)
 - [The floor parity count as an alternating sum](floor-quotient-odd-count-eq-alternating.md)
 - [The floor parity count through the divisor summatory function](floor-quotient-odd-count-eq-divisor-summ.md)
