@@ -236,9 +236,9 @@ open MathlibExt.GameTheory.MechanismDesign
 
 /-! ### Exercises 2.1 and 2.2 on the compiled menu rule
 
-The rule of a menu sells with probability `q_L` or `q_H` and charges `t_L` or `t_H` to the low or
-high report. Its dominant-strategy predicate is read without probability bounds, participation
-or restrictions on the rational type weights. -/
+At the low and high reports the sale weights are `q_L` and `q_H`, and the charges are `t_L` and
+`t_H`. The sale weights are probabilities when both lie in `[0, 1]`. The DSIC equivalence below
+does not require these bounds, participation or restrictions on the rational type weights. -/
 
 /-- **Exercise 2.1 (four ordered pairs).** For rational weights `p` and every real menu, the
 compiled
