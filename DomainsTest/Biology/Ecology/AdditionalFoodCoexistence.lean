@@ -13,8 +13,10 @@ public import Domains.Biology.Ecology.AdditionalFoodCoexistence
 /-! Tests for coexistence in the additional-food predator–pest model. With `γ = 3`, `β = 1`,
 `δ = 3/4`, `α = ξ = 1`, `δ̂ = 1/4`, the coexistence equilibrium is `(2, 4/3)`, the threshold is
 `10/3`, and the equilibrium is locally exponentially stable although `γ` exceeds the classical
-bound `1 + α ξ = 2`. With `ξ = 0` the hypotheses `δ̂ > 0` and a positive equilibrium can hold
-while `δ̂ = δ`, so `δ > δ̂` needs `ξ > 0`. Some parameters have a positive equilibrium with
+bound `1 + α ξ = 2`; the reduction to the Rosenzweig–MacArthur model applies, with break-even
+density `2` and coexistence equilibrium `(2, 4/3)`, and the two vector fields differ at pest
+density `-(1 + α ξ) = -2`. With `ξ = 0` the hypotheses `δ̂ > 0` and a positive equilibrium can
+hold while `δ̂ = δ`, so `δ > δ̂` needs `ξ > 0`. Some parameters have a positive equilibrium with
 `δ̂ < 0`. -/
 
 @[expose] public section
@@ -36,7 +38,7 @@ private theorem ex_field : ex.field (2, 4 / 3) = 0 := by
   norm_num [Params.field, ex]
 
 -- `(2, 4/3)` is the only positive equilibrium.
-example : coexistencePest ex = 2 ∧ coexistencePredator ex = 4 / 3 := by
+private theorem ex_coexistence : coexistencePest ex = 2 ∧ coexistencePredator ex = 4 / 3 := by
   have h := positiveEquilibrium.2.2 (by rw [ex_effectiveDeath]; norm_num) 2 (4 / 3) (by norm_num)
     (by norm_num) ex_field
   exact ⟨h.1.symm, h.2.symm⟩
@@ -54,6 +56,28 @@ example : IsLocallyExponentiallyStable ex.field (2, 4 / 3) ∧
     (by rw [ex_effectiveDeath]; norm_num) (by norm_num) (by norm_num) ex_field).2
     (by rw [ex_effectiveDeath]; norm_num [ex])
   exact ⟨h.2.1, h.2.2⟩
+
+-- The reduction to the Rosenzweig–MacArthur model applies: `δ̂ = 1/4 > 0`, `δ < β` and
+-- `x* = 2 < γ = 3 ≤ 1 + α ξ + 2 x* = 6`; the break-even density of that model is `2` and its
+-- coexistence equilibrium is `(2, 4/3)`.
+example (h₁ : ex.δ < ex.β) (h₂ : 0 < effectiveDeath ex) :
+    (rmParams ex h₁ h₂).lam = 2 ∧ (rmParams ex h₁ h₂).coexistenceEq = (2, 4 / 3) := by
+  obtain ⟨hx, hy⟩ := ex_coexistence
+  have h := rosenzweigMacArthur_reduction h₂ h₁ (by rw [hx]; norm_num [ex])
+    (by rw [hx]; norm_num [ex])
+  obtain ⟨-, -, -, -, hcoex, -⟩ := h
+  rw [hx, hy] at hcoex
+  exact ⟨congrArg Prod.fst hcoex, hcoex⟩
+
+-- At pest density `-(1 + α ξ) = -2`, where both models read their quotients as `0`, the two vector
+-- fields differ: at `(-2, 1)` the predator components are `-δ̂ = -1/4` and `-δ = -3/4`.
+example (h₁ : ex.δ < ex.β) (h₂ : 0 < effectiveDeath ex) :
+    (rmParams ex h₁ h₂).field (-2, 1) ≠ ex.field (-2, 1) := by
+  intro h
+  have h2 := congrArg Prod.snd h
+  simp only [Domains.Biology.Ecology.RosenzweigMacArthur.Params.field, rmParams,
+    ex_effectiveDeath] at h2
+  norm_num [Params.field, ex] at h2
 
 /-- The parameters `γ = 3`, `β = 1`, `δ = 1/2`, `α = 1` and `ξ = 0`, without additional food. -/
 noncomputable def noFood : Params :=

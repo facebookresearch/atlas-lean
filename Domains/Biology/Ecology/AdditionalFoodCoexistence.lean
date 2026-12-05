@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Ecology.AdditionalFoodPredatorPest
+public import Domains.Biology.Ecology.RosenzweigMacArthur
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
 import Domains.Biology.Dynamics.PlanarStability
 import MathlibExt.Analysis.ODE.LinearizedStability
@@ -28,12 +29,13 @@ In the additional-food predator–pest model (`Domains.Biology.Ecology.Additiona
   `y' = β (x + ξ) y / (1 + α ξ + x) - δ y`,
 
 let `δ̂ = δ - β ξ / (1 + α ξ)` (`effectiveDeath`), the predator's per-capita death rate net of the
-additional food at zero pest density. Verma, Banerjee and Parshad state that, when `δ̂ > 0`, a
-positive coexistence equilibrium exists and `γ < (1 + α ξ) (β + δ̂) / (β - δ̂)`, the coexistence
-equilibrium is globally asymptotically stable for positive initial data. That global statement is
-the wanted theorem `coexistence_globallyAsymptoticallyStable` of
-`WantedExt.Biology.Ecology.AdditionalFoodCoexistenceWanted`. This module proves the parts around
-it.
+additional food at zero pest density. Verma, Banerjee and Parshad state that, when
+`γ < (1 + α ξ) (β + δ̂) / (β - δ̂)`, the coexistence state is globally asymptotically stable for
+positive initial data (their Corollary 1). The wanted theorem
+`coexistence_globallyAsymptoticallyStable` of
+`WantedExt.Biology.Ecology.AdditionalFoodCoexistenceWanted` states this when moreover `δ̂ > 0` and a
+positive coexistence equilibrium exists. This module proves the parts around it, and reduces the
+global attraction to case (ii) of Cheng's theorem for the Rosenzweig–MacArthur model.
 
 ## Main results
 
@@ -51,6 +53,12 @@ it.
   global theorem implies `γ < 1 + α ξ + 2 x`, so under the global theorem's hypotheses `(x, y)` is
   locally exponentially stable and Lyapunov stable, which is the stability half of global
   asymptotic stability.
+* `rosenzweigMacArthur_reduction`: if `δ̂ > 0`, `δ < β` and `x* < γ ≤ 1 + α ξ + 2 x*`, the model
+  agrees, at pest densities above `-(1 + α ξ)`, with the Rosenzweig–MacArthur model with
+  prey growth rate `1`, carrying capacity `γ`, maximal rate and yield `β - δ + δ̂`,
+  half-saturation constant `1 + α ξ` and death rate `δ̂`. That model satisfies the hypotheses
+  of Cheng's case (ii), with break-even density `x*` and coexistence equilibrium `(x*, y*)`, so
+  if its positive solutions converge to `(x*, y*)`, so do those of the additional-food model.
 
 ## Implementation notes
 
@@ -61,11 +69,19 @@ has trace `x (γ - 1 - α ξ - 2 x) / (γ (1 + α ξ + x))` and determinant
 transfers the stability of the coordinate field on `ℝ²` given by Lyapunov's indirect method
 (`globalSolution_decay_of_hasFDerivAt`) back to it.
 
-The global statement remains open in the library. The Poincaré–Bendixson theorem is available
+The global attraction is not proved here. The Poincaré–Bendixson theorem is available
 (`MathlibExt.Dynamics.PoincareBendixsonWanted.Dynamics.poincare_bendixson`, for fields of class
-`C¹` on the whole plane), but excluding periodic orbits up to the threshold is not: for `ξ = 0` the
-model is the Rosenzweig–MacArthur model and the threshold is its Hopf threshold, where global
-stability is Cheng's theorem.
+`C¹` on the whole plane), but the nonexistence of periodic orbits up to the threshold is not. By
+`rosenzweigMacArthur_reduction`, when `δ̂ > 0` and a positive equilibrium exists, the model is, for
+every `ξ`, a Rosenzweig–MacArthur model at positive densities, and for `γ ≤ 1 + α ξ + 2 x*` its
+global attraction follows from case (ii) of Cheng's theorem, the wanted theorem
+`WantedExt.Biology.Ecology.RosenzweigMacArthurWanted.Params.tendsto_coexistenceEq`. The threshold
+`(1 + α ξ) (β + δ̂) / (β - δ̂)` is at most the Hopf threshold `1 + α ξ + 2 x*` of that
+Rosenzweig–MacArthur model.
+
+`effectiveDeath`, `coexistencePest`, `coexistencePredator` and `rmParams` (the parameters of that
+Rosenzweig–MacArthur model) are undocumented public definitions, and `rmParams_field` (the two
+vector fields agree at pest densities above `-(1 + α ξ)`) is an undocumented public lemma.
 
 ## References
 
@@ -73,6 +89,8 @@ stability is Cheng's theorem.
   Biocontrol Model*, Mathematical Methods in the Applied Sciences 49 (2026), 14697–14743;
   numbering as in arXiv:2310.17003v2: system (2.4) with `q₁ = 0`, Lemma 10, Theorem 3,
   Corollary 1 and Remarks 8–9 (Section 2), and Appendix 5.9.
+* K.-S. Cheng, *Uniqueness of a limit cycle for a predator-prey system*, SIAM J. Math. Anal. 12
+  (1981) 541–548, §1.
 -/
 
 @[expose] public section
@@ -410,5 +428,111 @@ theorem coexistence_isLocallyExponentiallyStable (hδ : 0 < effectiveDeath p) {x
   have hγx : p.γ < 1 + p.α * p.ξ + 2 * x := hγt.trans_le hthr
   have hles := hstab hγx
   exact ⟨hγx, hles, hles.isLyapunovStable⟩
+
+/-! ### Reduction to the Rosenzweig–MacArthur model -/
+
+-- The parameters of the Rosenzweig–MacArthur model that agrees with the additional-food model at
+-- positive densities, for `δ < β` and `δ̂ > 0`: prey growth rate `1`, carrying capacity `γ`,
+-- maximal rate and yield `β - δ + δ̂`, half-saturation constant `1 + α ξ` and death rate `δ̂`.
+noncomputable def rmParams (p : Params) (hβδ : p.δ < p.β) (hδ : 0 < effectiveDeath p) :
+    RosenzweigMacArthur.Params where
+  γ := 1
+  K := p.γ
+  m := p.β - p.δ + effectiveDeath p
+  a := 1 + p.α * p.ξ
+  y := p.β - p.δ + effectiveDeath p
+  D₀ := effectiveDeath p
+  γ_pos := one_pos
+  K_pos := p.γ_pos
+  m_pos := by linarith
+  a_pos := by have := p.one_le_one_add_mul; linarith
+  y_pos := by linarith
+  D₀_pos := hδ
+
+-- The vector fields of the two models agree at every state whose pest density exceeds
+-- `-(1 + α ξ)`. At pest density `-(1 + α ξ)` both quotients are read as `0`, and the predator
+-- components are `-δ̂ v` and `-δ v`, which differ when `ξ > 0`.
+theorem rmParams_field (hβδ : p.δ < p.β) (hδ : 0 < effectiveDeath p) {w : ℝ × ℝ}
+    (hw : -(1 + p.α * p.ξ) < w.1) : (rmParams p hβδ hδ).field w = p.field w := by
+  have hD := (D_pos (p := p)).ne'
+  have hDw : 1 + p.α * p.ξ + w.1 ≠ 0 := by linarith
+  have hm : p.β - p.δ + effectiveDeath p ≠ 0 := by linarith
+  refine Prod.ext ?_ ?_
+  · change 1 * w.1 * (1 - w.1 / p.γ) -
+        (p.β - p.δ + effectiveDeath p) / (p.β - p.δ + effectiveDeath p) * w.2 * w.1 /
+          (1 + p.α * p.ξ + w.1) =
+      w.1 * (1 - w.1 / p.γ) - w.1 * w.2 / (1 + p.α * p.ξ + w.1)
+    rw [div_self hm]
+    ring
+  · change w.2 * ((p.β - p.δ + effectiveDeath p) * w.1 / (1 + p.α * p.ξ + w.1) -
+        effectiveDeath p) =
+      p.β * w.1 * w.2 / (1 + p.α * p.ξ + w.1) + p.β * p.ξ * w.2 / (1 + p.α * p.ξ + w.1) -
+        p.δ * w.2
+    have hinv : (1 + p.α * p.ξ + w.1) * (1 + p.α * p.ξ + w.1)⁻¹ = 1 := mul_inv_cancel₀ hDw
+    have hE := D_mul_effectiveDeath (p := p)
+    linear_combination (-(w.2 * (p.δ - effectiveDeath p))) * hinv +
+      (-(w.2 * (1 + p.α * p.ξ + w.1)⁻¹)) * hE
+
+/-- **Reduction of the additional-food predator–pest model to the Rosenzweig–MacArthur model.**
+Let `δ̂ = δ - β ξ / (1 + α ξ) > 0`, `δ < β` and `x* = (1 + α ξ) δ̂ / (β - δ) < γ`, so that the
+positive coexistence equilibrium is `(x*, y*)` with `y* = (1 - x* / γ) (1 + α ξ + x*)`, and let
+`γ ≤ 1 + α ξ + 2 x*`. Consider the Rosenzweig–MacArthur model for a prey `S` and a predator `P`,
+`S' = γ' S (1 - S / K) - (m / y') P S / (a + S)`, `P' = P (m S / (a + S) - D₀)`, with prey growth
+rate `γ' = 1`, carrying capacity `K = γ`, maximal rate and yield `m = y' = β - δ + δ̂`,
+half-saturation constant `a = 1 + α ξ` and death rate `D₀ = δ̂`, all positive. Then:
+
+1. its vector field agrees with that of the additional-food model at every state whose pest
+   density exceeds `-(1 + α ξ)`;
+2. `m > D₀` and `λ < K ≤ a + 2 λ`, where `λ = a / (m / D₀ - 1) = x*`;
+3. its coexistence equilibrium `(λ, (γ' y' / m) (1 - λ / K) (a + λ))` is `(x*, y*)`;
+4. if every solution of this Rosenzweig–MacArthur model with positive initial densities converges
+   to its coexistence equilibrium, as case (ii) of Cheng's theorem states under the conditions of
+   part 2, then every solution of the additional-food model on `[0, ∞)` with positive initial
+   densities converges to `(x*, y*)`.
+
+The threshold `γ < (1 + α ξ) (β + δ̂) / (β - δ̂)` of Verma, Banerjee and Parshad implies
+`γ ≤ 1 + α ξ + 2 x*` (`coexistence_isLocallyExponentiallyStable`).
+
+Source: derived here. Verma, Banerjee and Parshad compare the model with Rosenzweig–MacArthur
+models that bound its predator equation (arXiv:2310.17003v2, Section 2.3, systems (2.5)–(2.6) and
+(2.10)–(2.11)); case (ii) is from K.-S. Cheng, "Uniqueness of a limit cycle for a predator-prey
+system", SIAM J. Math. Anal. 12 (1981) 541–548, §1. -/
+theorem rosenzweigMacArthur_reduction (hδ : 0 < effectiveDeath p) (hβδ : p.δ < p.β)
+    (hlt : coexistencePest p < p.γ) (hγ : p.γ ≤ 1 + p.α * p.ξ + 2 * coexistencePest p) :
+    let q := rmParams p hβδ hδ
+    (∀ w : ℝ × ℝ, -(1 + p.α * p.ξ) < w.1 → q.field w = p.field w) ∧
+      q.D₀ < q.m ∧ q.lam < q.K ∧ q.K ≤ q.a + 2 * q.lam ∧
+      q.coexistenceEq = (coexistencePest p, coexistencePredator p) ∧
+      ((∀ z : ℝ → ℝ × ℝ, q.IsSolution z → 0 < (z 0).1 → 0 < (z 0).2 →
+          Tendsto z atTop (𝓝 q.coexistenceEq)) →
+        ∀ z : ℝ → ℝ × ℝ, p.IsSolution z → 0 < (z 0).1 → 0 < (z 0).2 →
+          Tendsto z atTop (𝓝 (coexistencePest p, coexistencePredator p))) := by
+  intro q
+  have hD := D_pos (p := p)
+  have hm : 0 < p.β - p.δ + effectiveDeath p := by linarith
+  have hβδ' : 0 < p.β - p.δ := by linarith
+  have hlam : q.lam = coexistencePest p := by
+    change (1 + p.α * p.ξ) / ((p.β - p.δ + effectiveDeath p) / effectiveDeath p - 1) =
+      (1 + p.α * p.ξ) * effectiveDeath p / (p.β - p.δ)
+    have h1 : (p.β - p.δ + effectiveDeath p) / effectiveDeath p - 1 =
+        (p.β - p.δ) / effectiveDeath p := by
+      field_simp
+      ring
+    rw [h1, div_div_eq_mul_div]
+  have hcoex : q.coexistenceEq = (coexistencePest p, coexistencePredator p) := by
+    refine Prod.ext hlam ?_
+    change 1 * (p.β - p.δ + effectiveDeath p) / (p.β - p.δ + effectiveDeath p) *
+        (1 - q.lam / p.γ) * (1 + p.α * p.ξ + q.lam) = coexistencePredator p
+    rw [one_mul, div_self hm.ne', one_mul, hlam, coexistencePredator]
+  refine ⟨fun w hw => rmParams_field hβδ hδ hw,
+    by change effectiveDeath p < p.β - p.δ + effectiveDeath p; linarith,
+    by rw [hlam]; exact hlt, by rw [hlam]; exact hγ, hcoex, fun hRM z hz h₁ h₂ => ?_⟩
+  have hzq : q.IsSolution z := by
+    intro t ht
+    have hpos := hz.fst_pos h₁ ht
+    rw [rmParams_field hβδ hδ (by linarith : -(1 + p.α * p.ξ) < (z t).1)]
+    exact hz t ht
+  rw [← hcoex]
+  exact hRM z hzq h₁ h₂
 
 end Domains.Biology.Ecology.AdditionalFoodCoexistence

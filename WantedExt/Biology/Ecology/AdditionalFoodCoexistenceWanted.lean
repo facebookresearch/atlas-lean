@@ -14,10 +14,14 @@ with `δ̂ = δ - β ξ / (1 + α ξ)`: if `δ̂ > 0`, a positive coexistence eq
 `γ < (1 + α ξ) (β + δ̂) / (β - δ̂)`, then the coexistence equilibrium is globally asymptotically
 stable for positive initial data. The positive equilibria, the inequalities that the hypotheses
 force, the comparison with the classical condition `γ < 1 + α ξ`, and the local exponential
-stability of the equilibrium, hence its Lyapunov stability, are proved in
-`Domains.Biology.Ecology.AdditionalFoodCoexistence`. What is missing is the global attraction:
-the Poincaré–Bendixson theorem is in the library, but excluding periodic orbits up to the
-threshold is not.
+stability of the equilibrium, hence its Lyapunov stability
+(`coexistence_isLocallyExponentiallyStable`), are proved in
+`Domains.Biology.Ecology.AdditionalFoodCoexistence`. What is missing is the global attraction.
+The Poincaré–Bendixson theorem is in the library, but the nonexistence of periodic orbits up to the
+threshold is not. `rosenzweigMacArthur_reduction` derives the global attraction, for every `ξ` and
+up to `γ ≤ 1 + α ξ + 2 x*`, from case (ii) of Cheng's theorem for the Rosenzweig–MacArthur model,
+the wanted theorem `Params.tendsto_coexistenceEq` of
+`WantedExt.Biology.Ecology.RosenzweigMacArthurWanted`.
 
 Source: U. Verma, A. Banerjee and R. D. Parshad, "T(w)o Patch or Not T(w)o Patch: A Novel
 Biocontrol Model", Mathematical Methods in the Applied Sciences 49 (2026), 14697–14743; numbering
@@ -46,10 +50,9 @@ open Filter Topology
 initial data: it is Lyapunov stable, and every solution on `[0, ∞)` with `x(0) > 0` and
 `y(0) > 0` converges to it.
 
-The Lyapunov stability is `coexistence_isLocallyExponentiallyStable`; the global attraction is
-open. The source's version: Verma, Banerjee and Parshad state the conclusion for `α > 0`
-(additional food of quality `1 / α`) under `γ < (1 + α ξ) (β + δ̂) / (β - δ̂)` alone (Corollary 1),
-without assuming `δ̂ > 0` or that a positive equilibrium exists.
+The source's version: Verma, Banerjee and Parshad state the conclusion for `α > 0` (additional
+food of quality `1 / α`) under `γ < (1 + α ξ) (β + δ̂) / (β - δ̂)` alone (Corollary 1), without
+assuming `δ̂ > 0` or that a positive equilibrium exists.
 
 Source: U. Verma, A. Banerjee and R. D. Parshad, Mathematical Methods in the Applied Sciences 49
 (2026), 14697–14743, arXiv:2310.17003v2, Section 2.3, Theorem 3 with `q₁ = 0`, and Section 2.4,
