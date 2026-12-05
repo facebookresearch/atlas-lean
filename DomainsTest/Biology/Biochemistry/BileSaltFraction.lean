@@ -15,8 +15,7 @@ import Mathlib.Tactic.NormNum
 # Tests for the bile-salt fraction bounds
 -/
 
-open Domains.Biology.Biochemistry.HendersonHasselbalch
-open scoped NNReal
+open Domains.Biology.Biochemistry.BileSaltFraction
 
 -- At zero radius the interval collapses, even though the total concentration is not fixed.
 example {A : ℝ} (hA : 0 < A) : A / (A + A) = 1 / 2 := by
@@ -43,7 +42,15 @@ example {Ka h HA A C pKa : ℝ} (hKa : 0 < Ka) (hh : 0 < h)
     A / C = 10 ^ (1 / 2 : ℝ) / (1 + 10 ^ (1 / 2 : ℝ)) := by
   have h := bileSaltFraction_bounds hKa hh hpH hpKa heq hC hC₀
   have hw := h.2.1 (1 / 2) (by norm_num)
-  simpa using hw.2.2.2 (by norm_num)
+  exact hw.2.2.2 (by norm_num)
+
+-- A caller can supply an arbitrary real radius directly. No negative radius is admissible.
+example {Ka h HA A C pH pKa k : ℝ} (hKa : 0 < Ka) (hh : 0 < h)
+    (hpH : pH = -Real.logb 10 h) (hpKa : pKa = -Real.logb 10 Ka) (heq : h * A = Ka * HA)
+    (hC : HA + A = C) (hC₀ : 0 < C) (hw : |pH - pKa| ≤ k) :
+    ¬ k < 0 ∧ A / C ≤ 10 ^ k / (1 + 10 ^ k) := by
+  have bounds := (bileSaltFraction_bounds hKa hh hpH hpKa heq hC hC₀).2.1 k hw
+  exact ⟨not_lt.mpr ((abs_nonneg _).trans hw), bounds.1.2⟩
 
 -- Two units above pKa, the salt can exceed the one-unit ceiling. The data are realized,
 -- for instance, by HA = 1, A = 100, C = 101.
