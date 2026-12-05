@@ -1393,10 +1393,14 @@ copy's `dependencies/index.json`, each `data_url` that names such a file names
 its stored copy, `FILE.gz`, which the script answers the same way, and
 `dependencies/wiki-links.json` gives that index's SHA-256 as `index_sha256`,
 as the explorer requires; the `blueprint-site` artifact keeps both as built.
-The map's `index.json` and every other file are published as built: the pages
-that run the explorer preload the map's `index.json`; pages link to
-`dependencies/index.json` for download; and tools outside the site read
-`tasks.json` and `publication.json`.
+Autoform's manifest of the render, `publication.json`, which nothing in the
+site reads, is stored the same way, as `publication.json.gz` with nothing at
+its address: on GitHub Pages it is published at `publication.json.gz`, not at
+`publication.json`, while the `blueprint-site` and `blueprint-site-full`
+artifacts keep it plain. The map's `index.json` and every other file are
+published as built: the pages that run the explorer preload the map's
+`index.json`; pages link to `dependencies/index.json` for download; and tools
+outside the site read `tasks.json`.
 
 ```sh
 python scripts/pack_pages_site.py pack site-full site-pages
@@ -1407,18 +1411,18 @@ python scripts/pack_pages_site.py check site-full site-pages
 come back from it byte for byte, as its copy, by inflating its stored
 copy, by removing the script tag `pack` added or by undoing the changes
 to `data_url` and `index_sha256` above, each small page to be the one
-`pack` writes, each stored data file to have no plain copy and no page to
-link to, preload or load it, each `data_url` that names one to name its
-stored copy, and the copy to have no other file. The wiki job packs and
-checks its site before uploading it; the Mathlib pages job does the same with
-the full site, on pull requests too. On the full site of 27 November 2026
-(39,342 files, 3,044,837,982 bytes), the 20,215 pages under `mathlib/` and
-`roadmap/` go from 2,449,502,501 bytes to 297,650,911 bytes with their small
-pages, and the map's 258 data files from 356,448,636 bytes to 30,076,853 bytes:
-a copy of 566,619,937 bytes in 59,558 files, whose Pages archive has 635,176,960
-bytes, against 961,556,480 bytes with the pages alone stored gzipped. The wiki
-job's site of that day (28,954 files, 1,705,855,924 bytes) packs into
-423,294,011 bytes, a Pages archive of 472,862,720 bytes.
+`pack` writes, each stored data file and `publication.json` to have no plain
+copy and no page to link to, preload or load it, each `data_url` that names a
+stored data file to name its stored copy, and the copy to have no other file.
+The wiki job packs and checks its site before uploading it; the Mathlib pages
+job does the same with the full site, on pull requests too. On the full site of
+27 November 2026 (39,342 files, 3,044,837,982 bytes), the 20,215 pages under
+`mathlib/` and `roadmap/` go from 2,449,502,501 bytes to 297,650,911 bytes with
+their small pages, and the map's 258 data files from 356,448,636 bytes to
+30,076,853 bytes: a copy of 566,619,937 bytes in 59,558 files, whose Pages
+archive has 635,176,960 bytes, against 961,556,480 bytes with the pages alone
+stored gzipped. The wiki job's site of that day (28,954 files, 1,705,855,924
+bytes) packs into 423,294,011 bytes, a Pages archive of 472,862,720 bytes.
 
 On GitHub Pages, these pages and the map need JavaScript and a browser with
 `DecompressionStream`, which every major browser has had since 2023, to open.

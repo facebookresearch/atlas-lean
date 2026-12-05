@@ -52,7 +52,8 @@ to help:
   the ready tasks, and every node of the dependency explorer with its status
   and its relations. Both are public; their formats can still change. The
   explorer's scope and chapter files, which the index's `data_url` values
-  name, are gzipped (`.json.gz`).
+  name, are gzipped (`.json.gz`), and so is Autoform's manifest of the render,
+  published as `publication.json.gz`.
 
 ## Picking a task
 
