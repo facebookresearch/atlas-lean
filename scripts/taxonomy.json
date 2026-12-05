@@ -4306,6 +4306,7 @@
   "CSLibExt/Logics/Timed/TimedAutomaton": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Timed automata"},
   "CSLibExt/Logics/Timed/TimedWord": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Timed automata"},
   "CSLibExt/Logics/WS1S/Basic": {"to": "Logic/model-theory", "title": "WS1S: syntax, semantics and Gödel numbering"},
+  "CSLibExt/Logics/WSkS": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Logic and tree automata"},
   "CSLibExt/MachineLearning/AdaBoost": {"to": "ComputerScience/machine-learning/online-learning-and-boosting", "title": "AdaBoost"},
   "CSLibExt/MachineLearning/ArchetypalAnalysis": {"to": "ComputerScience/machine-learning/unsupervised-learning", "title": "Archetypal analysis"},
   "CSLibExt/MachineLearning/Backpropagation": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Backpropagation"},
