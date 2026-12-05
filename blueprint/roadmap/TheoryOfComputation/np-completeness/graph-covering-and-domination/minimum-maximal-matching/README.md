@@ -1,0 +1,18 @@
+# Minimum maximal matching
+
+- [Well-formed MINIMUM MAXIMAL MATCHING on bipartite graphs of maximum degree 3 instances](well-formed.md)
+- [The decision problem MINIMUM MAXIMAL MATCHING on bipartite graphs of maximum degree 3](minimum-maximal-matching-bipartite-degre.md)
+- [MINIMUM MAXIMAL MATCHING belongs to NP on bipartite graphs of maximum degree 3](minimum-maximal-matching-bipartite-degre-2-2.md)
+- [SAT reduces to MINIMUM MAXIMAL MATCHING on bipartite graphs of maximum degree 3](sat-dec-poly-many-one-red-minimum-maxima.md)
+- [MINIMUM MAXIMAL MATCHING on bipartite graphs of maximum degree 3 is NP-complete](minimum-maximal-matching-bipartite-degre-2.md)
+- [Well-formed MINIMUM MAXIMAL MATCHING on planar graphs of maximum degree 3 instances](well-formed-2.md)
+- [The decision problem MINIMUM MAXIMAL MATCHING on planar graphs of maximum degree 3](minimum-maximal-matching-planar-degree-t.md)
+- [MINIMUM MAXIMAL MATCHING belongs to NP on planar graphs of maximum degree 3](minimum-maximal-matching-planar-degree-t-2-2.md)
+- [SAT reduces to MINIMUM MAXIMAL MATCHING on planar graphs of maximum degree 3](sat-dec-poly-many-one-red-minimum-maxima-2.md)
+- [MINIMUM MAXIMAL MATCHING on planar graphs of maximum degree 3 is NP-complete](minimum-maximal-matching-planar-degree-t-2.md)
+- [Instances of MINIMUM MAXIMAL MATCHING](minimum-maximal-matching-instance.md)
+- [Feasible MINIMUM MAXIMAL MATCHING instances](minimum-maximal-matching-feasible.md)
+- [The decision problem MINIMUM MAXIMAL MATCHING](minimum-maximal-matching-dec.md)
+- [MINIMUM MAXIMAL MATCHING belongs to NP](minimum-maximal-matching-mem-np.md)
+- [SAT reduces to MINIMUM MAXIMAL MATCHING](sat-dec-poly-many-one-red-minimum-maxima-3.md)
+- [MINIMUM MAXIMAL MATCHING is NP-complete](minimum-maximal-matching-np-complete.md)

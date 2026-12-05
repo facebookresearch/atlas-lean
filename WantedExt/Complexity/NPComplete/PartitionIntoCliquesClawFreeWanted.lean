@@ -24,11 +24,12 @@ doi:10.1016/j.dam.2021.05.021, Table 1 and Section 2.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.ClawFreeIndependencePoly
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PartitionIntoCliquesWanted
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
 
 @[expose] public section
 
@@ -43,7 +44,7 @@ INSTANCE: a claw-free graph `G = (V, E)` (no induced `K₁,₃`) and a positive 
 QUESTION: can `V` be partitioned into `k ≤ K` disjoint sets `V₁, …, V_k` such that each `Vᵢ`
 induces a complete subgraph of `G`?
 
-This is PARTITION INTO CLIQUES ([GT15], `PartitionIntoCliquesWanted`) restricted to claw-free
+This is PARTITION INTO CLIQUES ([GT15], `PartitionIntoCliquesDefs`) restricted to claw-free
 graphs. The 2022 revision of Johnson's table by de Figueiredo, de Melo, Sasaki and Silva lists
 the entry as NP-complete, citing Maffray and Preissmann, and gives the argument: CHROMATIC NUMBER
 is NP-complete for triangle-free graphs already with 3 colours (Maffray and Preissmann), and the
@@ -70,11 +71,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed PARTITION INTO CLIQUES instance (a simple edge
@@ -91,13 +90,18 @@ noncomputable def partitionIntoCliquesClawFreeDec :
   | some i => decide (WellFormed i ∧ PartitionIntoCliquesFeasible i)
   | none => false
 
-/-- **PARTITION INTO CLIQUES for claw-free graphs is NP-complete.** Source: Garey and Johnson
-(1979), [GT15]; Maffray and Preissmann (1996); de Figueiredo, de Melo, Sasaki and Silva (2022),
-Table 1. -/
-public theorem_wanted partitionIntoCliquesClawFree_npComplete :
-    partitionIntoCliquesClawFreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partitionIntoCliquesClawFreeDec
+/-- **PARTITION INTO CLIQUES for claw-free graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoCliquesClawFree_mem_NP :
+    partitionIntoCliquesClawFreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTITION INTO CLIQUES for claw-free graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT15]; Maffray and Preissmann
+(1996); de Figueiredo, de Melo, Sasaki and Silva (2022), Table 1. -/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoCliquesClawFree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partitionIntoCliquesClawFreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesClawFree

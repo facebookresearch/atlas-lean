@@ -66,9 +66,22 @@ example : ∫⁻ η, η univ * η univ ∂(poissonPointProcess μ) = μ univ * (
   have hm := lintegral_lintegral_mecke μ hh
   have hmean : ∫⁻ η, η univ ∂(poissonPointProcess μ) = μ univ := by
     simpa using lintegral_lintegral μ (f := fun _ => 1) measurable_const
-  simp only [lintegral_const, Measure.add_apply, Measure.dirac_apply_of_mem (mem_univ _)] at hm
+  simp only [lintegral_const, add_apply, Measure.dirac_apply_of_mem (mem_univ _)] at hm
   rw [hm, lintegral_add_right _ measurable_const, hmean, lintegral_const,
     measure_univ (μ := poissonPointProcess μ), mul_one, mul_comm]
+
+/-- Campbell for a signed bounded function: with `f true = 1`, `f false = -1` and intensity
+`δ_true + 2 δ_false`, the pairing is integrable and `E ∫ f dη = 1 - 2 = -1`. -/
+example : Integrable (fun η : Measure Bool => ∫ b, (if b then (1 : ℝ) else -1) ∂η)
+      (poissonPointProcess boolIntensity) ∧
+    ∫ η, ∫ b, (if b then (1 : ℝ) else -1) ∂η ∂(poissonPointProcess boolIntensity) = -1 := by
+  have hf : Measurable fun b : Bool => if b then (1 : ℝ) else -1 := measurable_of_countable _
+  have hC : ∀ b : Bool, |(if b then (1 : ℝ) else -1)| ≤ 1 := fun b => by cases b <;> simp
+  refine ⟨integrable_integral boolIntensity hf hC, ?_⟩
+  rw [integral_integral boolIntensity hf hC, boolIntensity, two_smul,
+    integral_add_measure .of_finite (.of_finite (μ := Measure.dirac false + Measure.dirac false)),
+    integral_add_measure .of_finite .of_finite, integral_dirac, integral_dirac]
+  norm_num
 
 /-! ### Mapping -/
 

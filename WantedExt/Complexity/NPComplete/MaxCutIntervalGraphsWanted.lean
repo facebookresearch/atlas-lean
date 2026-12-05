@@ -17,11 +17,12 @@ Discrete & Computational Geometry 70(2) (2023), 307-322, doi:10.1007/s00454-022-
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.IntervalGraphCompletionWanted
-public import WantedExt.Complexity.NPComplete.MaxCutWanted
+public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 
 @[expose] public section
 
@@ -39,7 +40,7 @@ INSTANCE: an interval graph `G = (V, E)` (simple, undirected) and an integer `k`
 Section 2, decision version of Max Cut; Theorem 1: Max Cut is NP-complete on interval graphs.)
 
 The instance, the simple-edge-list conditions, and the question are those of MAXIMUM CUT
-(`WantedExt.Complexity.NPComplete.MaxCutWanted`, whose question counts edges), reused here as
+(`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question counts edges), reused here as
 in `SimpleMaxCutDegreeThreeWanted`. An interval graph is the intersection graph of closed
 intervals on the real line, the repository's `IntervalGraphCompletion.IsIntervalGraph` (also
 used by `AchromaticNumberIntervalGraphsWanted`), applied to `Cslib.Complexity.Karp.edgeGraph`.
@@ -49,11 +50,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the vertex count `n`, the edge list, and the bound `k`; this is the MAXIMUM
@@ -80,12 +79,17 @@ noncomputable def maxCutIntervalGraphsDec :
   | some i => decide (WellFormed i ∧ MaxCutIntervalGraphsFeasible i)
   | none => false
 
-/-- **MAX CUT on interval graphs is NP-complete.** Source: Adhikary, Bose, Mukherjee and Roy
-(2023). -/
-public theorem_wanted maxCutIntervalGraphs_npComplete :
-    maxCutIntervalGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maxCutIntervalGraphsDec
+/-- **MAX CUT on interval graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted maxCutIntervalGraphs_mem_NP :
+    maxCutIntervalGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAX CUT on interval graphs.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Adhikary, Bose, Mukherjee and Roy (2023). -/
+public theorem_wanted satDec_polyManyOneRed_maxCutIntervalGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maxCutIntervalGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxCutIntervalGraphs
