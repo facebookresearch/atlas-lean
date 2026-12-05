@@ -2,7 +2,7 @@
 
 For every field $F$, no algorithm decides whether a given finite matroid can be represented by an arrangement of equidimensional subspaces over $F$; the problem stays undecidable when the field is left unspecified.
 
-Let $M$ range over finite matroids, given by their rank functions, and use the notions of a matroid [multilinear over a field](multilinear-matroids.md) and of a representation as a $c$-arrangement: a family $(W_e)_{e \in E}$ of subspaces of a vector space over the field with $\dim W_e = c$ for every $e$, every sum $\sum_{e \in S} W_e$ of dimension a multiple of $c$, and $\dim \sum_{e \in S} W_e = c \cdot r(S)$ for all $S \subseteq E$. For loopless matroids, representability as a $c$-arrangement for some $c \ge 1$ is the same as being multilinear over the field; a matroid with a loop is never representable as a $c$-arrangement.
+Let $M$ range over finite matroids, given by their rank functions, and use the notions of a matroid [multilinear over a field](multilinear-matroids.md) and of a [representation as a $c$-arrangement](has-carrangement-representation.md): a family $(W_e)_{e \in E}$ of subspaces of a vector space over the field with $\dim W_e = c$ for every $e$, every sum $\sum_{e \in S} W_e$ of dimension a multiple of $c$, and $\dim \sum_{e \in S} W_e = c \cdot r(S)$ for all $S \subseteq E$. For loopless matroids, representability as a $c$-arrangement for some $c \ge 1$ is the same as being multilinear over the field; a matroid with a loop is never representable as a $c$-arrangement.
 
 **Theorem (Kühne and Yashfe).** Fix a field $F$. The *multilinear representability problem over $F$*, which asks, given a matroid $M$, whether there is $c \ge 1$ such that $M$ is representable as a $c$-arrangement over $F$, is undecidable. This holds for every field $F$, and the problem remains undecidable when the field is unspecified (is $M$ representable as a $c$-arrangement for some $c \ge 1$ over some field?) or is allowed to range over a given set of fields (Theorem 1.3 of arXiv:1912.06123v2).
 
@@ -12,6 +12,7 @@ Only the matroid is the input; the field is fixed in advance. By contrast, over 
 
 - [Matroids](matroids-given-by-rank-functions.md)
 - [Multilinear matroids](multilinear-matroids.md)
+- [Has CArrangement Representation](has-carrangement-representation.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 
