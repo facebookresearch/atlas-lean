@@ -467,7 +467,8 @@ and `I` for `birthRate`, `competition`, `fitness`, `birthCompetitionRatio` and
 `P(θ) = (θ / (κ w² c_u(θ)), θ)`. Let `E` be the set `nontrivialEquilibria` of fixed points
 `(x, θ)` of `step` with `x ≠ 0`. Then:
 
-1. `(x, θ) ∈ E` iff `x ≠ 0`, `G(x, θ) = 1` and `∂_θ ln G(x, θ) = 0`.
+1. `(x, θ) ∈ E` iff `x ≠ 0`, `G(x, θ) = 1` and `∂_θ ln G(x, θ) = 0`, where, as in `step`,
+   `∂_θ ln G(x, θ)` is `deriv` at `θ` of `θ' ↦ Real.log (G(x, θ'))`.
 2. If `ξ₁ < 0`, then `E` is empty.
 3. If `ξ₁ = 0`, then `E = {P(-1/κ)}`, which has exactly one element.
 4. If `ξ₁ > 0` and `b₀ ≠ 1`, then `E = {P(θ₊), P(θ₋)}` with `θ₊ ≠ θ₋`, and `E` has exactly two
@@ -796,8 +797,9 @@ theorem Model.equilibria_and_informationIndex (M : Model) (hb₀ : 0 < M.b₀) (
     field_simp
   -- G(·, θ) is a probability density iff Γ_u(θ) = 1
   · intro θ
-    rw [isProbabilityMeasure_lawOf_iff (p := fun θ' x => M.fitness x θ') (θ := θ)
-      (M.integrableOn_fitness hc₀ θ) (ae_of_all _ fun x => (M.fitness_pos hb₀ x θ).le),
+    rw [isProbabilityMeasure_iff, lawOf, withDensity_apply _ MeasurableSet.univ,
+      Measure.restrict_univ, ← ofReal_integral_eq_lintegral_ofReal (M.integrableOn_fitness hc₀ θ)
+        (ae_of_all _ fun x => (M.fitness_pos hb₀ x θ).le), ENNReal.ofReal_eq_one,
       M.integral_fitness hc₀]
   -- the normalized density
   · intro θ x

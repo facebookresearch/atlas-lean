@@ -18,14 +18,10 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 For a rate function `r : ℝ → ℝ`, the functions `x ↦ r(θ) e^{-r(θ) x}` are the densities, with
 respect to Lebesgue measure on `(0, ∞)`, of the exponential laws of rate `r(θ)`. This file shows
 that each is a probability density when `r(θ) > 0`, and that the Fisher information of the
-family at `θ` is `(r'(θ) / r(θ))²` when moreover `r` has derivative `r'(θ)` at `θ`. It also
-shows that the measure `lawOf ν p θ` with an integrable, almost everywhere nonnegative density
-`p θ` is a probability measure iff `∫ p θ dν = 1`.
+family at `θ` is `(r'(θ) / r(θ))²` when moreover `r` has derivative `r'(θ)` at `θ`.
 
 ## Main results
 
-* `isProbabilityMeasure_lawOf_iff`: for `p θ` integrable with respect to `ν` and almost
-  everywhere nonnegative, `lawOf ν p θ` is a probability measure iff `∫ p θ dν = 1`.
 * `isProbabilityMeasure_lawOf_exponential`: for `r(θ) > 0`, the measure with density
   `x ↦ r(θ) e^{-r(θ) x}` on `(0, ∞)` is a probability measure.
 * `fisherInformation_exponential`: for `r(θ) > 0` and `r` with derivative `r'` at `θ`, the
@@ -43,21 +39,6 @@ namespace MathlibExt.Probability.Statistics.FisherInformation
 
 open MeasureTheory Set Real
 
-variable {𝓧 : Type*} [MeasurableSpace 𝓧]
-
-/-- **Laws with a density that integrates to one.** For a family `p` of real functions on `𝓧`
-and a parameter `θ` such that `p θ` is integrable with respect to `ν` and nonnegative
-`ν`-almost everywhere, the measure `lawOf ν p θ` with density `p θ` with respect to `ν` is a
-probability measure iff `∫ p θ dν = 1`.
-
-Source: derived here. -/
-theorem isProbabilityMeasure_lawOf_iff {Θ : Type*} {ν : Measure 𝓧} {p : Θ → 𝓧 → ℝ} {θ : Θ}
-    (hint : Integrable (p θ) ν) (hnn : 0 ≤ᵐ[ν] p θ) :
-    IsProbabilityMeasure (lawOf ν p θ) ↔ ∫ x, p θ x ∂ν = 1 := by
-  rw [isProbabilityMeasure_iff, lawOf, withDensity_apply _ MeasurableSet.univ,
-    Measure.restrict_univ, ← ofReal_integral_eq_lintegral_ofReal hint hnn,
-    ENNReal.ofReal_eq_one]
-
 /-- The density `x ↦ r e^{-r x}` is integrable on `(0, ∞)` for `r > 0`. -/
 private lemma integrableOn_exponential {r : ℝ} (hr : 0 < r) :
     IntegrableOn (fun x => r * exp (-(r * x))) (Ioi 0) := by
@@ -74,11 +55,12 @@ theorem isProbabilityMeasure_lawOf_exponential {r : ℝ → ℝ} {θ : ℝ} (hr 
     IsProbabilityMeasure
       (lawOf (volume.restrict (Ioi 0)) (fun θ x => r θ * exp (-(r θ * x))) θ) := by
   have := ProbabilityTheory.isProbabilityMeasure_expMeasure hr
-  rw [isProbabilityMeasure_lawOf_iff (p := fun θ x => r θ * exp (-(r θ * x))) (θ := θ)
-    (integrableOn_exponential hr) (ae_of_all _ fun x => (mul_pos hr (exp_pos _)).le)]
   have h := ProbabilityTheory.integral_expMeasure_eq_setIntegral hr (fun _ => 1)
   simp only [mul_one, integral_const, smul_eq_mul, probReal_univ] at h
-  exact h.symm
+  constructor
+  rw [lawOf, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
+    ← ofReal_integral_eq_lintegral_ofReal (integrableOn_exponential hr)
+      (ae_of_all _ fun x => (mul_pos hr (exp_pos _)).le), ← h, ENNReal.ofReal_one]
 
 /-- **Fisher information of exponential laws with a varying rate.** For a rate function
 `r : ℝ → ℝ` with derivative `r'` at `θ` and `r θ > 0`, the family of densities
