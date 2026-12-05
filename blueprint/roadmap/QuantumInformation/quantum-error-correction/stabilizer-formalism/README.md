@@ -91,3 +91,11 @@ definition of the Clifford group are on the pages linked under related topics.
 - [Semantics of a tableau](state-space.md)
 
 - [The state of `ofBitString x`](state-space-of-bit-string.md)
+
+- [Omega](omega.md)
+
+- [Qudit Pauli](qudit-pauli.md)
+
+- [Qudit X](qudit-x.md)
+
+- [Qudit Z](qudit-z.md)
