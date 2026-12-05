@@ -8,8 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.GameTheory.MechanismDesign.AllocationLottery
 public import MathlibExt.GameTheory.MechanismDesign.VCG
 public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Set.Pairwise.Basic
@@ -168,7 +171,74 @@ theorem extend_bundle_of_ne {ι M : Type*} [DecidableEq ι] (i : ι) (C : Alloca
     {j : ι} (h : j ≠ i) : (extend i C).bundle j = C.bundle ⟨j, h⟩ := by
   simp [extend, h]
 
+section Owners
+
+variable {ι M : Type*}
+
+/-- The owner of a good in a feasible allocation, or `none` if the good is unsold. -/
+noncomputable def owner (A : Allocation ι M) (j : M) : Option ι := by
+  classical
+  exact if h : ∃ i, j ∈ A.bundle i then some h.choose else none
+
+/-- Bidder `i` owns a good exactly when it belongs to `i`'s bundle. -/
+theorem owner_eq_some_iff (A : Allocation ι M) (j : M) (i : ι) :
+    A.owner j = some i ↔ j ∈ A.bundle i := by
+  classical
+  unfold owner
+  constructor
+  · intro h
+    split_ifs at h with hex
+    rw [← Option.some_injective _ h]
+    exact hex.choose_spec
+  · intro hj
+    have hex : ∃ i, j ∈ A.bundle i := ⟨i, hj⟩
+    split_ifs
+    congr 1
+    by_contra hne
+    exact A.notMem_of_mem hne hex.choose_spec hj
+
+/-- Give each bidder the goods labeled by that bidder; goods labeled `none` remain unsold. -/
+def ofOwner [Fintype M] [DecidableEq ι] (f : M → Option ι) : Allocation ι M :=
+  ⟨allocationBundle f, fun _ _ _ _ hij => disjoint_allocationBundle hij f⟩
+
+theorem mem_ofOwner [Fintype M] [DecidableEq ι] (f : M → Option ι) (i : ι) (j : M) :
+    j ∈ (ofOwner f).bundle i ↔ f j = some i :=
+  mem_allocationBundle
+
+/-- With finitely many goods, feasible allocations correspond to partial assignments of goods
+to bidders. Goods may remain unsold, and bidders may receive the empty bundle. -/
+noncomputable def equivOwner [Fintype M] : Allocation ι M ≃ (M → Option ι) := by
+  classical
+  exact
+    { toFun := owner
+      invFun := ofOwner
+      left_inv := fun A => by
+        ext i j
+        rw [mem_ofOwner, owner_eq_some_iff]
+      right_inv := fun f => by
+        funext j
+        show (ofOwner f).owner j = f j
+        cases hf : (ofOwner f).owner j with
+        | none =>
+          cases hfj : f j with
+          | none => rfl
+          | some i =>
+            have h := (owner_eq_some_iff (ofOwner f) j i).2 ((mem_ofOwner f i j).2 hfj)
+            rw [hf] at h
+            cases h
+        | some i =>
+          exact ((mem_ofOwner f i j).1 ((owner_eq_some_iff (ofOwner f) j i).1 hf)).symm }
+
+end Owners
+
 end Allocation
+
+/-- For `n` bidders and `m` distinct goods there are `(n + 1) ^ m` feasible allocations:
+each good is assigned to one bidder or left unsold. -/
+theorem card_allocation (ι M : Type*) [Fintype ι] [Fintype M] :
+    Fintype.card (Allocation ι M) = (Fintype.card ι + 1) ^ Fintype.card M := by
+  classical
+  rw [Fintype.card_congr Allocation.equivOwner, Fintype.card_fun, Fintype.card_option]
 
 /-! ### Winner determination -/
 
