@@ -40,9 +40,12 @@ Negative controls and boundary inputs: `ε = 0` and `ε = -1/2` return the empty
 optimum is `6`, so the hypothesis `0 < ε` of `approx_correct` cannot be dropped; `ε = 3/2` and
 `ε = 5` (where the guarantee is vacuous) still return feasible sets; capacity `0` with a
 zero-weight item of positive value has `M > 0`; values of size `2 ^ 70` are handled exactly;
-the empty input, only zero values, and nothing fitting return the empty set. The last section
-checks how rounding changes the chosen set within the guarantee, and when a natural-number
-divisor suffices.
+the empty input, only zero values, and nothing fitting return the empty set.
+
+The final section checks what can go wrong when an item does not fit, when `M = 0`, or when a
+fitting item's value exceeds the supplied `M`. It also distinguishes the end of a framed item
+from the end of the input, tests opposite signed accuracies, and counts the cells of a concrete
+table at `ε = 8`.
 -/
 
 namespace CSLibExtTest.Algorithms.Lean.Approximation.KnapsackFPTAS
@@ -103,6 +106,11 @@ example : ProfitDP.profitTotal (roundedAt (1 / 2) three 4) three.length = 12 := 
 example : (ProfitDP.profitTotal (roundedAt (1 / 2) three 4) three.length : ℚ) ≤
     (three.length : ℚ) ^ 2 / (1 / 2) :=
   (sum_scaledProfit_le (by norm_num) three 4 (by decide +kernel)).2
+
+/-- The two bounds of `sum_scaledProfit_le` are separate: at `ε = 2/3` the natural-number bound
+`n ⌊n b / a⌋ = 3 · ⌊9 / 2⌋ = 12` is below the rational bound `n² / ε = 27 / 2`. -/
+example : ProfitDP.profitTotal (roundedAt (2 / 3) three 4) three.length ≤ 12 :=
+  (sum_scaledProfit_le (by norm_num) three 4 (by decide +kernel)).1.trans (by decide +kernel)
 
 /-- The run takes `520` instructions, within the bound
 `14 · 4 · 13 + 41 · 3 + 9 = 860` of `approx_time_le_profit`. -/
@@ -409,9 +417,10 @@ theorem natural_divisor_guarantee {ε : ℚ} (hε : 0 < ε) (items : List Item) 
     mul_le_mul_of_nonneg_left (by exact_mod_cast hM) hε.le
   linarith
 
-/-- **The natural-number divisor keeps the table small.** In the same situation every rounded value
-of an item that fits is at most $2 n / \varepsilon$, because $\lfloor x \rfloor \ge x / 2$ for $x
-\ge 1$; so the profit table stays of size $O(n^3 / \varepsilon)$. -/
+/-- **The natural divisor bounds a fitting item's rounded value.** Let $M$ be the largest fitting
+value and $n$ the input length in items. If $\varepsilon > 0$ and $\varepsilon M/n \ge 1$, dividing
+the item's value by $\lfloor\varepsilon M/n\rfloor$ in the naturals gives at most
+$2n/\varepsilon$. This is a bound on one item's profit, not on the number of table cells. -/
 theorem natural_divisor_rounded_le {ε : ℚ} (hε : 0 < ε) (items : List Item) (W : Nat)
     (hscale : 1 ≤ ε * (fitMax W items : ℚ) / items.length) (i : Fin items.length)
     (hi : (items.get i).weight ≤ W) :
@@ -438,5 +447,94 @@ theorem natural_divisor_rounded_le {ε : ℚ} (hε : 0 < ε) (items : List Item)
     _ ≤ 2 * items.length / ε := by
         rw [div_le_div_iff₀ hKpos hε]
         nlinarith [mul_le_mul_of_nonneg_left hv hε.le, mul_le_mul_of_nonneg_left hx2 hn.le]
+
+/-! ### Rejected unrestricted forms of the claims -/
+
+/-- **The rounding error bound needs a fitting item.** With capacity `1`, items `(1, 1), (2, 10)`
+and `ε = 1/2`, `M = 1` and the second item does not fit, so its rounded profit is `0`, and the
+upper bound of `scaledProfit_error` would say `10 < 1/4`. -/
+theorem scaledProfit_error_needs_fit :
+    fitMax 1 [⟨1, 1⟩, ⟨2, 10⟩] = 1 ∧ scaledProfit (1 / 2) 2 1 1 ⟨2, 10⟩ = 0 ∧
+      ¬ ((10 : ℕ) : ℚ) < (1 / 2 : ℚ) * (1 : ℕ) / (2 : ℕ) *
+        (scaledProfit (1 / 2) 2 1 1 ⟨2, 10⟩ + 1) := by
+  refine ⟨by decide +kernel, by decide +kernel, ?_⟩
+  rw [show scaledProfit (1 / 2) 2 1 1 ⟨2, 10⟩ = 0 by decide +kernel]
+  norm_num
+
+/-- **The rounding error bound needs `M > 0`.** One fitting item of value `0` has `M = 0`, so the
+scale `ε M / n` is `0` and the upper bound would say `0 < 0`. -/
+theorem scaledProfit_error_needs_pos_max :
+    fitMax 1 [⟨1, 0⟩] = 0 ∧
+      ¬ ((0 : ℕ) : ℚ) < (1 / 2 : ℚ) * (0 : ℕ) / (1 : ℕ) *
+        (scaledProfit (1 / 2) 1 1 0 ⟨1, 0⟩ + 1) := by
+  refine ⟨by decide +kernel, ?_⟩
+  norm_num
+
+/-- **The profit bound needs the value bound.** With `n = W = ε = M = 1`, the fitting item `(1, 2)`
+has rounded profit `2`, above `⌊n b / a⌋ = 1`: `scaledProfit_le` needs a fitting item's value to
+be at most `M`. -/
+theorem scaledProfit_le_needs_value_bound :
+    scaledProfit 1 1 1 1 ⟨1, 2⟩ = 2 ∧
+      ¬ scaledProfit 1 1 1 1 ⟨1, 2⟩ ≤ 1 * (1 : ℚ).den / (1 : ℚ).num.toNat := by
+  decide +kernel
+
+/-- **The encoding is not self-delimiting.** For every accuracy, capacity and item, the encoding
+with no items is a strict prefix of the encoding with that one item: the item list has neither a
+count nor a terminator. -/
+theorem encodeInput_nil_strict_prefix (ε : ℚ) (W : Nat) (x : Item) :
+    encodeInput ε [] W <+: encodeInput ε [x] W ∧ encodeInput ε [] W ≠ encodeInput ε [x] W := by
+  have h : encodeInput ε [x] W = encodeInput ε [] W ++
+      MetaMathlibExt.BitstringEncoding.delimit
+        (MetaMathlibExt.BitstringEncoding.bitEncode (x.weight, x.value)) := by
+    change MetaMathlibExt.BitstringEncoding.delimit
+          (MetaMathlibExt.BitstringEncoding.bitEncode (ε.num.natAbs, ε.den)) ++
+        (MetaMathlibExt.BitstringEncoding.delimit (MetaMathlibExt.BitstringEncoding.bitEncode W) ++
+          ((([(x.weight, x.value)] : List (ℕ × ℕ)).map
+            MetaMathlibExt.BitstringEncoding.bitEncode).map
+              MetaMathlibExt.BitstringEncoding.delimit).flatten) =
+      MetaMathlibExt.BitstringEncoding.delimit
+          (MetaMathlibExt.BitstringEncoding.bitEncode (ε.num.natAbs, ε.den)) ++
+        (MetaMathlibExt.BitstringEncoding.delimit (MetaMathlibExt.BitstringEncoding.bitEncode W) ++
+          ((([] : List (ℕ × ℕ)).map MetaMathlibExt.BitstringEncoding.bitEncode).map
+            MetaMathlibExt.BitstringEncoding.delimit).flatten) ++
+        MetaMathlibExt.BitstringEncoding.delimit
+          (MetaMathlibExt.BitstringEncoding.bitEncode (x.weight, x.value))
+    simp
+  refine ⟨⟨_, h.symm⟩, fun he => ?_⟩
+  have hl := congrArg List.length h
+  rw [← he, List.length_append, MetaMathlibExt.BitstringEncoding.length_delimit] at hl
+  omega
+
+/-- The same on a concrete input, by evaluation: at `ε = 1/2` and capacity `4`. -/
+example : (encodeInput (1 / 2) [] 4).isPrefixOf (encodeInput (1 / 2) [⟨1, 1⟩] 4) = true ∧
+    encodeInput (1 / 2) [] 4 ≠ encodeInput (1 / 2) [⟨1, 1⟩] 4 := by
+  decide +kernel
+
+/-- **The encoding carries the absolute value of the numerator.** `ε = -1/2` and `ε = 1/2` have
+the same encoding, which decodes to numerator magnitude `1` and does not recover its sign. -/
+theorem encodeInput_abs_numerator :
+    encodeInput (-1 / 2) three 4 = encodeInput (1 / 2) three 4 ∧ (-1 / 2 : ℚ).num = -1 ∧
+      MetaMathlibExt.BitstringEncoding.bitDecode (encodeInput (-1 / 2) three 4) =
+        some ((1, 2), (4, [(3, 5), (2, 3), (2, 3)])) :=
+  ⟨by decide +kernel, by decide +kernel,
+    (decode_encodeInput (-1 / 2) three 4).trans (by decide +kernel)⟩
+
+/-- Two unit items with capacity `2`. -/
+def unitPair : List Item := [⟨1, 1⟩, ⟨1, 1⟩]
+
+/-- **Three table cells at accuracy eight.** With `n = 2` unit items and capacity `2`, the
+natural divisor is `4`. Both natural-divisor rounding and `scaledProfit` give `[0, 0]`.
+The dense table has three rows of one cell, whereas `n³ / ε = 1`. -/
+theorem two_unit_items_three_cells :
+    fitMax 2 unitPair = 1 ∧ (1 : ℚ) ≤ 8 * (fitMax 2 unitPair : ℚ) / unitPair.length ∧
+      unitPair.map (fun x => x.value / ⌊(8 : ℚ) * (fitMax 2 unitPair : ℚ) / unitPair.length⌋₊) =
+        [0, 0] ∧
+      unitPair.map (scaledProfit 8 2 2 1) = [0, 0] ∧
+      (ProfitDP.buildTable #[1, 1] #[0, 0] 0 2).ret.map (·.size) = #[1, 1, 1] ∧
+      (unitPair.length : ℚ) ^ 3 / 8 = 1 := by
+  refine ⟨by decide +kernel, ?_, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
+  · rw [show fitMax 2 unitPair = 1 by decide +kernel]
+    norm_num [unitPair]
+  · norm_num [unitPair]
 
 end CSLibExtTest.Algorithms.Lean.Approximation.KnapsackFPTAS
