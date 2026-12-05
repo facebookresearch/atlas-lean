@@ -18,7 +18,7 @@ import Mathlib.Tactic.FinCases
 /-! # Clients for reserve auctions under arbitrary regular laws
 
 * The **equal-revenue law**, the law of `1 / U` for `U` uniform on `(0, 1]`, accepts the price
-  `p ≥ 1` with probability `1 / p`. Its raw revenue curve is the constant `1`, so it is regular;
+  `p ≥ 1` with probability `1 / p`. Its raw revenue curve equals `1` on `(0, 1]` and `0` at `0`;
   its mean is infinite. For two such bidders every eager auction has finite expected receipt, the
   reserve benchmarks are finite genuine suprema, and the factor-four bound applies to the eager
   auction itself.
@@ -106,6 +106,13 @@ theorem quantilePrice_equalRevenue {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) :
       rw [le_div_iff₀ hv0, le_div_iff₀ hq0, mul_comm]
   rw [quantilePrice, hset, csSup_Iic]
 
+-- The median-quantile revenue used in the tail bound is not the assigned value at zero.
+example : revenueCurve equalRevenue 0 = 0 ∧ revenueCurve equalRevenue (1 / 2) = 1 := by
+  constructor
+  · simp [revenueCurve]
+  · rw [revenueCurve, quantilePrice_equalRevenue (q := 1 / 2) (by norm_num) (by norm_num)]
+    norm_num
+
 /-- The equal-revenue law is regular: its raw revenue curve is `1` on `(0, 1]`. -/
 theorem isRegular_equalRevenue : IsRegular equalRevenue := by
   refine (concaveOn_const (c := (1 : ℝ)) (convex_Ioc 0 1)).congr fun q hq => ?_
@@ -182,6 +189,126 @@ example : ENNReal.ofReal (eagerReserveRevenue (Measure.pi νER) ![1, 3]) ≤
     (hasIntegrableReportSlices_eagerReserve _ hr)
     (fun i b => eagerReserve_isIncentiveCompatibleOn _ hr i 0 b)
     (fun i => eagerReserve_truthfulUtility_nonneg _ hr i 0)
+
+/-! ### The reserves `(1, 3)`: a lower bound above `1`, and infinite means
+
+Both bidders have the classical Pareto law with scale `1` and index `1` (the equal-revenue law).
+Bidder `0` clears `1` almost surely; bidder `1` clears `3` with probability `1/3`. -/
+
+private lemma r13_nonneg : (0 : Fin 2 → ℝ) ≤ ![1, 3] := fun j => by fin_cases j <;> norm_num
+
+private lemma fin2_cases (w : Fin 2) : w = 0 ∨ w = 1 := by fin_cases w <;> simp
+
+/-- **Pointwise receipt.** At every profile whose first value is at least `1` (almost every
+profile under the Pareto law), the eager auction with reserves `(1, 3)` collects at least `1`, and
+at least `3` when moreover the first value is below `3` and the second is at least `3` (then bidder
+`1` wins and pays at least its reserve). -/
+theorem one_add_two_indicator_le_pay {t : Fin 2 → ℝ} (ht : 1 ≤ t 0) :
+    1 + 2 * (Set.pi univ ![Iio (3 : ℝ), Ici 3]).indicator (fun _ => (1 : ℝ)) t ≤
+      ∑ i, (eagerReserve 2 ![1, 3]).pay t i := by
+  have hs : HasSurvivor ![1, 3] t := ⟨0, by simpa using ht⟩
+  rw [revenue_eq, ite_eq_left hs]
+  have hres := reserve_le_price (i := eagerWinner ![1, 3] t) ⟨hs, rfl⟩
+  by_cases hE : t ∈ Set.pi univ ![Iio (3 : ℝ), Ici 3]
+  · rw [indicator_of_mem hE]
+    have h0 : t 0 < 3 := by simpa using hE 0 (mem_univ _)
+    have h1 : 3 ≤ t 1 := by simpa using hE 1 (mem_univ _)
+    have hw : eagerWinner ![1, 3] t = 1 := by
+      have hmax := vickreyWinner_max (filteredBid ![1, 3] t) 1
+      change filteredBid ![1, 3] t 1 ≤ filteredBid ![1, 3] t (eagerWinner ![1, 3] t) at hmax
+      rcases fin2_cases (eagerWinner ![1, 3] t) with h | h
+      · rw [h] at hmax
+        have e0 : filteredBid ![1, 3] t 0 = t 0 := ite_eq_left (by simpa using ht)
+        have e1 : filteredBid ![1, 3] t 1 = t 1 := ite_eq_left (by simpa using h1)
+        rw [e0, e1] at hmax
+        linarith
+      · exact h
+    rw [hw] at hres
+    norm_num at hres
+    linarith
+  · rw [indicator_of_notMem hE]
+    have : (1 : ℝ) ≤ ![1, 3] (eagerWinner ![1, 3] t) := by
+      rcases fin2_cases (eagerWinner ![1, 3] t) with h | h <;> simp [h]
+    linarith
+
+/-- The first-value hypothesis matters: at the zero profile no bidder clears its reserve and the
+receipt is `0`. -/
+example : ∑ i, (eagerReserve 2 ![1, 3]).pay 0 i = 0 := by
+  rw [revenue_eq]
+  simp [HasSurvivor, Fin.exists_fin_two]
+
+theorem equalRevenue_real_Ici_three : equalRevenue.real (Ici 3) = 1 / 3 := by
+  have h := acceptProb_equalRevenue 3
+  unfold acceptProb at h
+  rw [h]; norm_num
+
+/-- **A lower bound above `1`.** With two independent Pareto bidders (infinite means) the eager
+auction with reserves `(1, 3)` earns at least `13/9`, strictly more than the `1` that bidder `0`
+alone guarantees: at least `1` almost surely, and at least `3` on an event of probability
+`(2/3)(1/3) = 2/9`. -/
+theorem thirteen_ninths_le_eagerReserveRevenue :
+    13 / 9 ≤ eagerReserveRevenue (Measure.pi νER) ![1, 3] := by
+  set E : Set (Fin 2 → ℝ) := Set.pi univ ![Iio (3 : ℝ), Ici 3] with hEdef
+  have hE : MeasurableSet E :=
+    MeasurableSet.univ_pi fun i => by fin_cases i <;> simp [measurableSet_Iio, measurableSet_Ici]
+  have hge : ∀ᵐ t ∂(Measure.pi νER), 1 ≤ t 0 := by
+    have hm : MeasurableSet {t : Fin 2 → ℝ | 1 ≤ t 0} :=
+      measurableSet_le measurable_const (measurable_pi_apply 0)
+    have h1 : Measure.pi νER {t : Fin 2 → ℝ | 1 ≤ t 0} = 1 := by
+      rw [measure_pi_le_eval νER 0 1]
+      have h := acceptProb_equalRevenue 1
+      unfold acceptProb at h
+      rw [ite_eq_left (show (1 : ℝ) ≤ 1 from le_rfl), measureReal_def,
+        ENNReal.toReal_eq_one_iff] at h
+      exact h
+    exact (mem_ae_iff).mpr ((prob_compl_eq_zero_iff hm).mpr h1)
+  have hμE : (Measure.pi νER).real E = 2 / 9 := by
+    have hc : Iio (3 : ℝ) = (Ici 3)ᶜ := by ext; simp
+    have h3 : equalRevenue.real (Iio 3) = 2 / 3 := by
+      rw [hc, measureReal_compl measurableSet_Ici, probReal_univ, equalRevenue_real_Ici_three]
+      norm_num
+    rw [hEdef, measureReal_def, Measure.pi_pi, Fin.prod_univ_two, ENNReal.toReal_mul]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+    rw [← measureReal_def, ← measureReal_def, h3, equalRevenue_real_Ici_three]
+    norm_num
+  have hint : Integrable (fun t : Fin 2 → ℝ => 1 + 2 * E.indicator (fun _ => (1 : ℝ)) t)
+      (Measure.pi νER) :=
+    (integrable_const 1).add ((integrable_indicator_iff hE).mpr (integrable_const 1).integrableOn
+      |>.const_mul 2)
+  have hmono := integral_mono_ae hint
+    (integrable_sum_eagerReserve_pay_of_isRegular νER h0ER hregER r13_nonneg)
+    (hge.mono fun t ht => one_add_two_indicator_le_pay ht)
+  rw [integral_add (integrable_const 1) ((integrable_indicator_iff hE).mpr
+      (integrable_const 1).integrableOn |>.const_mul 2), integral_const, integral_const_mul,
+    integral_indicator_const (1 : ℝ) hE] at hmono
+  · unfold eagerReserveRevenue
+    simp only [probReal_univ, smul_eq_mul, mul_one] at hmono
+    rw [hμE] at hmono
+    linarith
+
+/-- **The same draw: `i ≠ j` is needed.** Under the product law, the minimum of the first value
+with itself is that value, whose mean is infinite; `lintegral_min_lt_top` needs distinct
+coordinates. -/
+theorem lintegral_min_self_eq_top :
+    ∫⁻ t, ENNReal.ofReal (min (t 0) (t 0)) ∂(Measure.pi νER) = ⊤ := by
+  simp only [min_self]
+  rw [(measurePreserving_eval νER 0).lintegral_comp ENNReal.measurable_ofReal]
+  exact lintegral_equalRevenue_eq_top
+
+/-- Distinct coordinates: the minimum of the two independent values has a finite mean. -/
+example : ∫⁻ t, ENNReal.ofReal (min (t 0) (t 1)) ∂(Measure.pi νER) < ⊤ :=
+  lintegral_min_lt_top νER h0ER hregER (by decide)
+
+/-- **Finite receipt, infinite welfare.** The highest value has an infinite mean, so the
+finiteness of eager receipts (`lintegral_sum_eagerReserve_pay_le`) is not a consequence of
+bounding the receipt by the welfare. -/
+theorem lintegral_max_eq_top :
+    ∫⁻ t, ENNReal.ofReal (max (t 0) (t 1)) ∂(Measure.pi νER) = ⊤ := by
+  refine top_le_iff.mp ?_
+  calc (⊤ : ENNReal) = ∫⁻ t, ENNReal.ofReal (t 0) ∂(Measure.pi νER) := by
+        rw [(measurePreserving_eval νER 0).lintegral_comp ENNReal.measurable_ofReal]
+        exact lintegral_equalRevenue_eq_top.symm
+    _ ≤ _ := lintegral_mono fun t => ENNReal.ofReal_le_ofReal (le_max_left _ _)
 
 /-! ### Point masses -/
 

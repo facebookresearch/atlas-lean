@@ -20,17 +20,21 @@ import Mathlib.Tactic.Linarith
 
 /-! # Reserve auctions for arbitrary regular value laws
 
-Finitely many bidders have independent values with arbitrary probability laws `ν i` on
-`[0, ∞)`: atoms, gaps, unbounded support and infinite means are allowed. Regularity is the raw
-regularity `SingleItemPricing.IsRegular` (concavity of `q ↦ q * quantilePrice (ν i) q` on
-`(0, 1]`); no density is assumed.
+Finitely many bidders have independent values with probability laws `ν i` on `[0, ∞)`. The only
+shape condition is raw regularity, `SingleItemPricing.IsRegular` (concavity of
+`q ↦ q * quantilePrice (ν i) q` on `(0, 1]`); no density is assumed, and a regular law may have
+atoms, unbounded support or an infinite mean (the tests give examples of each). Not every law with
+such features is regular.
 
 * A regular law has an equal-revenue-dominated tail: `p * P(v ≥ p) ≤ 2 R(1/2)` for every price
   (`mul_acceptProb_le_two_mul_revenueCurve_half`).
-* The eager receipt is at most the winner's reserve plus the second-highest value
-  (`sum_eagerReserve_pay_le_split`), and `E[min(vᵢ, vⱼ)]` is finite for `i ≠ j`
-  (`lintegral_min_lt_top`). Hence every eager auction has finite expected receipt, uniformly in
-  the reserves (`lintegral_sum_eagerReserve_pay_le`), even when every value has an infinite mean.
+* With nonnegative reserves the eager receipt is at most the sum of the reserves of the bidders
+  that clear them plus the sum of `min(vᵢ, vⱼ)` over ordered pairs `i ≠ j`
+  (`sum_eagerReserve_pay_le_split`). For independent values and distinct coordinates `i ≠ j`,
+  `E[min(vᵢ, vⱼ)]` is finite (`lintegral_min_lt_top`). Hence the extended number
+  `eagerReceiptBound` is finite (`eagerReceiptBound_lt_top`) and bounds the expected receipt of
+  every eager auction with nonnegative reserves (`lintegral_sum_eagerReserve_pay_le`), even when
+  every value has an infinite mean.
 * So the integrated revenues `eagerReserveRevenue` are expected revenues, and the reserve
   benchmarks `anonymousReserveBenchmark` and `personalizedReserveBenchmark` are genuine least
   upper bounds (`isLUB_anonymousReserveBenchmark_of_isRegular`,
@@ -49,7 +53,9 @@ regularity `SingleItemPricing.IsRegular` (concavity of `q ↦ q * quantilePrice 
   Roughgarden's Theorem 5.1 (§5: single item, independent regular densities; some anonymous
   reserve is a 4-approximation, derived from their Theorem 4.4) has the same constant; ours is a
   benchmark form proved through anonymous pricing, for raw-regular laws outside their density
-  setting (§2), and is not their theorem.
+  setting (§2), and is not their theorem. Their mechanisms are ex post incentive compatible and
+  individually rational with nonnegative payments (§2); the class here is Bayesian, and payments
+  may take either sign.
 * Integrability conventions are those of `SingleItemPricing`: payments are jointly Bochner
   integrable, and the interim rules in the incentive constraints are Bochner integrals of report
   slices, `0` by convention at a report whose payment slice is not integrable. The `…_of_slices`
@@ -76,8 +82,9 @@ open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing (IsRegular revenueC
 
 /-! ### Tails of regular laws -/
 
-/-- **Equal-revenue domination.** For a regular law on `[0, ∞)`, every posted price earns at most
-twice the revenue curve at `1/2`. -/
+/-- **Equal-revenue domination.** For a regular law `μ` on `[0, ∞)` and every real `r`,
+`r · μ.real [r, ∞) ≤ 2 R(1/2)`, where `R` is the raw revenue curve of `μ`: a posted price, with
+ties sold, earns at most twice the revenue curve at `1/2`. -/
 theorem mul_acceptProb_le_two_mul_revenueCurve_half {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) (r : ℝ) :
     r * acceptProb μ r ≤ 2 * revenueCurve μ (1 / 2) :=
@@ -89,8 +96,11 @@ theorem mul_acceptProb_le_two_mul_revenueCurve_half {μ : Measure ℝ} [IsProbab
 
 variable {n : ℕ} [Nonempty (Fin n)]
 
-/-- **Receipt split.** With nonnegative reserves and values, the eager receipt is at most the
-winning bidder's reserve plus a sum dominating the second-highest value. -/
+/-- **Receipt split.** With nonnegative reserves `r` and values `t`, the eager receipt is at most
+`∑ i, (if r i ≤ t i then r i else 0) + ∑ i, ∑ j ≠ i, min (t i) (t j)`: the sum of the reserves of
+all bidders that clear them, plus the sum of pairwise minima over ordered pairs of distinct
+bidders. (In the proof, the first sum dominates the winner's reserve and the second the Vickrey
+price of the surviving bids.) -/
 theorem sum_eagerReserve_pay_le_split {r : Fin n → ℝ} (hr : 0 ≤ r) {t : Fin n → ℝ}
     (ht : ∀ i, 0 ≤ t i) :
     ∑ i, (eagerReserve n r).pay t i ≤
@@ -164,7 +174,8 @@ theorem measure_pi_le_eval (i : Fin n) (s : ℝ) :
   exact hmp.measure_preimage measurableSet_Ici.nullMeasurableSet
 
 omit [Nonempty (Fin n)] in
-/-- Independence: the probability that two distinct values both reach `s` is the product. -/
+/-- Under the independent product law, for distinct bidders `i` and `j` and real level `s`, the
+probability of `s ≤ min (t i) (t j)` is at most `ν i (Ici s) * ν j (Ici s)`. Ties count. -/
 theorem measure_pi_le_min_le {i j : Fin n} (hij : i ≠ j) (s : ℝ) :
     Measure.pi ν {t : Fin n → ℝ | s ≤ min (t i) (t j)} ≤ ν i (Ici s) * ν j (Ici s) := by
   classical
@@ -193,7 +204,8 @@ theorem measure_pi_le_min_le {i j : Fin n} (hij : i ≠ j) (s : ℝ) :
       ≤ ν i (Ici s) * (ν j (Ici s) * 1) := by gcongr
     _ = ν i (Ici s) * ν j (Ici s) := by rw [mul_one]
 
-/-- Tail bound in `ℝ≥0∞` from equal-revenue domination. -/
+/-- For a nonnegative, raw-regular probability law `μ` and `s > 0`, the inclusive tail
+`μ (Ici s)` is at most `ENNReal.ofReal (2 * revenueCurve μ (1/2) / s)`. -/
 theorem measure_Ici_le_of_isRegular {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) {s : ℝ} (hs : 0 < s) :
     μ (Ici s) ≤ ENNReal.ofReal (2 * revenueCurve μ (1 / 2) / s) := by
@@ -203,7 +215,10 @@ theorem measure_Ici_le_of_isRegular {μ : Measure ℝ} [IsProbabilityMeasure μ]
   exact mul_acceptProb_le_two_mul_revenueCurve_half h0 hreg s
 
 omit [Nonempty (Fin n)] in
-/-- **The smaller of two regular values has a finite mean**, whatever the tails of the laws. -/
+/-- **The smaller of two independent regular values has a finite mean.** For regular laws on
+`[0, ∞)` and distinct coordinates `i ≠ j` of the product `Measure.pi ν`,
+`∫⁻ min (t i) (t j) < ∞`, whatever the tails of the laws. Both independence and `i ≠ j` matter:
+the minimum of a value with itself is that value, whose mean can be infinite (equal-revenue law). -/
 theorem lintegral_min_lt_top (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     {i j : Fin n} (hij : i ≠ j) :
     ∫⁻ t, ENNReal.ofReal (min (t i) (t j)) ∂(Measure.pi ν) < ⊤ := by
@@ -254,13 +269,17 @@ theorem lintegral_min_lt_top (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsReg
       (integrableOn_Ioi_rpow_of_lt (by norm_num) one_pos).const_mul _
     exact hint.lintegral_lt_top
 
-/-- **Uniform receipt bound.** With nonnegative reserves, every eager auction's expected receipt
-is at most `∑ i, 2 R_i(1/2) + ∑_{i ≠ j} E[min(vᵢ, vⱼ)]`. -/
+/-- **The receipt bound.** For a family of measures `ν`, add `ENNReal.ofReal (2 * R_i(1/2))`
+for each raw revenue curve `R_i` and the lower integral of `ENNReal.ofReal (min (t i) (t j))`
+under `Measure.pi ν` for each ordered pair `i ≠ j`. The sum is in `ℝ≥0∞`. For independent
+nonnegative regular probability laws it is finite (`eagerReceiptBound_lt_top`) and bounds the
+expected eager receipt at every nonnegative reserve vector (`lintegral_sum_eagerReserve_pay_le`). -/
 noncomputable def eagerReceiptBound (ν : Fin n → Measure ℝ) : ENNReal :=
   ∑ i, ENNReal.ofReal (2 * revenueCurve (ν i) (1 / 2)) +
     ∑ i, ∑ j ∈ Finset.univ.erase i, ∫⁻ t, ENNReal.ofReal (min (t i) (t j)) ∂(Measure.pi ν)
 
 omit [Nonempty (Fin n)] in
+/-- For regular laws on `[0, ∞)`, `eagerReceiptBound ν` is finite. -/
 theorem eagerReceiptBound_lt_top (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i)) :
     eagerReceiptBound ν < ⊤ := by
   unfold eagerReceiptBound
@@ -268,6 +287,8 @@ theorem eagerReceiptBound_lt_top (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, I
     ENNReal.sum_lt_top.mpr fun i _ => ENNReal.sum_lt_top.mpr fun j hj => ?_⟩
   exact lintegral_min_lt_top ν h0 hreg (Ne.symm (Finset.mem_erase.mp hj).1)
 
+/-- For regular laws on `[0, ∞)` and nonnegative reserves `r`, the expected eager receipt (a lower
+Lebesgue integral) is at most `eagerReceiptBound ν`. -/
 theorem lintegral_sum_eagerReserve_pay_le (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) {r : Fin n → ℝ} (hr : 0 ≤ r) :
     ∫⁻ t, ENNReal.ofReal (∑ i, (eagerReserve n r).pay t i) ∂(Measure.pi ν) ≤
@@ -313,7 +334,9 @@ theorem lintegral_sum_eagerReserve_pay_le (h0 : ∀ i, ν i (Iio 0) = 0)
 
 /-! ### Integrated revenues are expected revenues -/
 
-/-- **Eager payments are integrable for regular laws**, with no finite-mean hypothesis. -/
+/-- For independent nonnegative raw-regular probability laws and a nonnegative reserve vector,
+the sum of the bidders' payments in the eager auction is integrable under the product law.
+The individual value distributions need not have finite means. -/
 theorem integrable_sum_eagerReserve_pay_of_isRegular (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) {r : Fin n → ℝ} (hr : 0 ≤ r) :
     Integrable (fun t => ∑ i, (eagerReserve n r).pay t i) (Measure.pi ν) := by
@@ -332,7 +355,9 @@ theorem integrable_eagerReserve_pay_of_isRegular (h0 : ∀ i, ν i (Iio 0) = 0)
   exact Finset.single_le_sum (f := fun j => (eagerReserve n r).pay t j)
     (fun j _ => (eagerReserve_pay_mem hr t j).1) (Finset.mem_univ i)
 
-/-- The integrated revenue is the extended expected receipt. -/
+/-- For independent nonnegative raw-regular probability laws and nonnegative reserves, applying
+`ENNReal.ofReal` to the real expected eager revenue gives the lower integral of the nonnegative
+total payment under the product law. -/
 theorem ofReal_eagerReserveRevenue_of_isRegular (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) {r : Fin n → ℝ} (hr : 0 ≤ r) :
     ENNReal.ofReal (eagerReserveRevenue (Measure.pi ν) r) =
@@ -347,7 +372,9 @@ theorem eagerReserveRevenue_le_toReal_bound (h0 : ∀ i, ν i (Iio 0) = 0)
     ofReal_eagerReserveRevenue_of_isRegular ν h0 hreg hr]
   exact lintegral_sum_eagerReserve_pay_le ν h0 hreg hr
 
-/-- **AR is a genuine least upper bound for regular laws**, with no finite-mean hypothesis. -/
+/-- **AR is a genuine least upper bound for regular laws**, with no finite-mean hypothesis. The
+real benchmark `anonymousReserveBenchmark (Measure.pi ν)` (a real supremum) is the least upper bound
+of the expected revenues of the eager auctions with a common reserve `ρ ≥ 0`. -/
 theorem isLUB_anonymousReserveBenchmark_of_isRegular (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) :
     IsLUB (range fun ρ : {ρ : ℝ // 0 ≤ ρ} =>
@@ -357,7 +384,9 @@ theorem isLUB_anonymousReserveBenchmark_of_isRegular (h0 : ∀ i, ν i (Iio 0) =
     rintro _ ⟨ρ, rfl⟩
     exact eagerReserveRevenue_le_toReal_bound ν h0 hreg (fun _ => ρ.2)⟩
 
-/-- **The personalized benchmark is a genuine least upper bound for regular laws.** -/
+/-- **The personalized benchmark is a genuine least upper bound for regular laws.** The real
+benchmark `personalizedReserveBenchmark (Measure.pi ν)` is the least upper bound of the expected
+revenues of the eager auctions with reserves `r ≥ 0`. -/
 theorem isLUB_personalizedReserveBenchmark_of_isRegular (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) :
     IsLUB (range fun r : {r : Fin n → ℝ // 0 ≤ r} => eagerReserveRevenue (Measure.pi ν) r)
@@ -366,7 +395,9 @@ theorem isLUB_personalizedReserveBenchmark_of_isRegular (h0 : ∀ i, ν i (Iio 0
     rintro _ ⟨r, rfl⟩
     exact eagerReserveRevenue_le_toReal_bound ν h0 hreg r.2⟩
 
-/-- **AR ≤ PR for regular laws**, with no finite-mean hypothesis. -/
+/-- Under independent nonnegative raw-regular probability laws, the real expected-revenue
+supremum over common nonnegative reserves is at most its counterpart over nonnegative reserve
+vectors. Values need not have finite means. -/
 theorem anonymousReserveBenchmark_le_personalized_of_isRegular (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) :
     anonymousReserveBenchmark (Measure.pi ν) ≤ personalizedReserveBenchmark (Measure.pi ν) :=
@@ -385,7 +416,9 @@ theorem lintegral_anonymousReserve_pay_eq (ν : Fin n → Measure ℝ) {ρ : ℝ
   unfold SingleItemPricing.anonymousReserveRevenue
   exact lintegral_congr fun t => by rw [sum_anonymousReserve_pay_eq_reserveReceipt hρ t]
 
-/-- **The real anonymous-reserve benchmark is the canonical one** for regular laws. -/
+/-- **The real anonymous-reserve benchmark is the canonical one** for regular laws: the real
+`anonymousReserveBenchmark (Measure.pi ν)`, mapped to `ℝ≥0∞`, equals the extended
+`SingleItemPricing.anonymousReserveBenchmark ν` (a supremum in `ℝ≥0∞`). -/
 theorem ofReal_anonymousReserveBenchmark_eq_canonical_of_isRegular
     (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i)) :
     ENNReal.ofReal (anonymousReserveBenchmark (Measure.pi ν)) =
@@ -410,7 +443,8 @@ theorem ofReal_anonymousReserveBenchmark_eq_canonical_of_isRegular
     rw [← heq ρ hρ]
     exact ENNReal.ofReal_le_ofReal (hlub.1 ⟨⟨ρ, hρ⟩, rfl⟩)
 
-/-- **The canonical anonymous-reserve benchmark of regular laws is finite.** -/
+/-- **The canonical anonymous-reserve benchmark of regular laws is finite:** the extended
+`SingleItemPricing.anonymousReserveBenchmark ν` is less than `⊤`. -/
 theorem canonicalAnonymousReserveBenchmark_lt_top_of_isRegular
     (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i)) :
     SingleItemPricing.anonymousReserveBenchmark ν < ⊤ := by
@@ -419,11 +453,21 @@ theorem canonicalAnonymousReserveBenchmark_lt_top_of_isRegular
 
 /-- **OPT ≤ 4 AR for arbitrary regular laws**, against the canonical anonymous-reserve
 benchmark, from `OPT ≤ 4 AP` and `AP ≤ AR`. The class is that of
-`SingleItemPricing.integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular`.
+`SingleItemPricing.integral_sum_payment_le_four_mul_of_anonymous_le_of_isRegular`: the bound is
+`ofReal (∫ ∑ x) ≤ 4 · SingleItemPricing.anonymousReserveBenchmark ν` in `ℝ≥0∞`. It holds for each
+mechanism of the class; the supremum of revenue over the class is then at most `4 AR`.
 
-Integrability: `hx` is joint Bochner integrability; the interim rules in `hIC` and `hIR` are
-Bochner integrals of report slices, `0` by convention where a payment slice is not integrable.
-The version with genuine expectations at every report is `…_of_slices`. -/
+The bidders are independent. Each marginal is a probability law on `[0, ∞)` whose revenue curve
+is concave on `(0, 1]`. The class: measurable allocations in `[0, 1]` summing to at most one at each
+profile; payments `x` jointly Bochner integrable, of either sign; interim incentive compatibility
+for all types and reports in `[0, ∞)`; interim individual rationality at type `0`. The interim
+rules are Bochner integrals of report slices, `0` by convention at a report whose payment slice is
+not integrable; the `…_of_slices` version assumes every slice at every report `s ≥ 0` integrable.
+
+Source: J. D. Hartline and T. Roughgarden, "Simple versus optimal mechanisms", EC 2009, Theorem
+5.1 (§5), for comparison only: the same constant, for independent regular densities (§2) and ex
+post truthful, individually rational mechanisms with nonnegative payments; the statement here is a
+different, benchmark form. -/
 theorem ofReal_integral_sum_payment_le_four_mul_canonical_of_isRegular
     (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     {p x : (Fin n → ℝ) → Fin n → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
@@ -449,11 +493,21 @@ theorem ofReal_integral_sum_payment_le_four_mul_canonical_of_isRegular
         rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_toReal hfin]
         norm_num
 
-/-- **OPT ≤ 4 AR for arbitrary regular laws**, against the real anonymous-reserve benchmark.
+/-- **OPT ≤ 4 AR for arbitrary regular laws**, against the real anonymous-reserve benchmark:
+`∫ ∑ x ≤ 4 · anonymousReserveBenchmark (Measure.pi ν)` in `ℝ`. The bound holds for each mechanism
+of the class; the supremum of revenue over the class is then at most `4 AR`.
 
-Integrability: `hx` is joint Bochner integrability; the interim rules in `hIC` and `hIR` are
-Bochner integrals of report slices, `0` by convention where a payment slice is not integrable.
-The version with genuine expectations at every report is `…_of_slices`. -/
+The bidders are independent. Each marginal is a probability law on `[0, ∞)` whose revenue curve
+is concave on `(0, 1]`. The class: measurable allocations in `[0, 1]` summing to at most one at each
+profile; payments `x` jointly Bochner integrable, of either sign; interim incentive compatibility
+for all types and reports in `[0, ∞)`; interim individual rationality at type `0`. The interim
+rules are Bochner integrals of report slices, `0` by convention at a report whose payment slice is
+not integrable; the `…_of_slices` version assumes every slice at every report `s ≥ 0` integrable.
+
+Source: J. D. Hartline and T. Roughgarden, "Simple versus optimal mechanisms", EC 2009, Theorem
+5.1 (§5), for comparison only: the same constant, for independent regular densities (§2) and ex
+post truthful, individually rational mechanisms with nonnegative payments; the statement here is a
+different, benchmark form. -/
 theorem integral_sum_payment_le_four_mul_anonymousReserveBenchmark_of_isRegular
     (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     {p x : (Fin n → ℝ) → Fin n → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
@@ -473,14 +527,18 @@ theorem integral_sum_payment_le_four_mul_anonymousReserveBenchmark_of_isRegular
     ← ENNReal.ofReal_ofNat 4, ← ENNReal.ofReal_mul (by norm_num)] at h
   exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).mp h
 
-/-- **Approximate attainment.** For every `ε > 0` some actual anonymous reserve `ρ ≥ 0` earns
-within `ε` of a quarter of every such mechanism's revenue. Exact attainment is not claimed: the
-supremum over reserves need not be a maximum (a monopoly price need not exist for unbounded
-regular laws).
+/-- **A common reserve within `ε` of the factor-four bound.** Fix a mechanism of the class and
+`ε > 0`. Then some reserve `ρ ≥ 0` satisfies
+`∫ ∑ x ≤ 4 · eagerReserveRevenue (Measure.pi ν) (fun _ => ρ) + ε`. The reserve may depend on the
+mechanism and on `ε`; the statement is one-sided, and no best reserve is claimed to exist (the
+supremum over reserves need not be attained, for instance for unbounded regular laws).
 
-Integrability: `hx` is joint Bochner integrability; the interim rules in `hIC` and `hIR` are
-Bochner integrals of report slices, `0` by convention where a payment slice is not integrable.
-The version with genuine expectations at every report is `…_of_slices`. -/
+The bidders are independent. Each marginal is a probability law on `[0, ∞)` whose revenue curve
+is concave on `(0, 1]`. The class: measurable allocations in `[0, 1]` summing to at most one at each
+profile; payments `x` jointly Bochner integrable, of either sign; interim incentive compatibility
+for all types and reports in `[0, ∞)`; interim individual rationality at type `0`. The interim
+rules are Bochner integrals of report slices, `0` by convention at a report whose payment slice is
+not integrable; the `…_of_slices` version assumes every slice at every report `s ≥ 0` integrable. -/
 theorem exists_anonymousReserve_four_mul_add_of_isRegular
     (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     {p x : (Fin n → ℝ) → Fin n → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
@@ -502,9 +560,11 @@ theorem exists_anonymousReserve_four_mul_add_of_isRegular
 
 /-! ### Genuine report-slice expectations -/
 
-/-- **Faithful reading, OPT ≤ 4 AR against the canonical benchmark.** Every payment slice at
-every legal report `s ≥ 0` is integrable, so `hIC` and `hIR` are the Bayesian incentive and
-participation constraints on `[0, ∞)`. -/
+/-- **OPT ≤ 4 AR against the canonical benchmark, with integrable report slices.** For the class
+of `ofReal_integral_sum_payment_le_four_mul_canonical_of_isRegular` with, in addition, every payment
+slice integrable at every report `s ≥ 0`, so that the interim payments in the incentive constraint
+(all types and reports in `[0, ∞)`) and in individual rationality at type `0` are genuine
+expectations: `ofReal (∫ ∑ x) ≤ 4 · SingleItemPricing.anonymousReserveBenchmark ν` in `ℝ≥0∞`. -/
 theorem ofReal_integral_sum_payment_le_four_mul_canonical_of_isRegular_of_slices
     (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     {p x : (Fin n → ℝ) → Fin n → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
@@ -520,7 +580,10 @@ theorem ofReal_integral_sum_payment_le_four_mul_canonical_of_isRegular_of_slices
   ofReal_integral_sum_payment_le_four_mul_canonical_of_isRegular ν h0 hreg hpm hp hfeas hx hIC
     hIR
 
-/-- **Faithful reading, OPT ≤ 4 AR against the real benchmark.** -/
+/-- **OPT ≤ 4 AR against the real benchmark, with integrable report slices.** For the class of
+`integral_sum_payment_le_four_mul_anonymousReserveBenchmark_of_isRegular` with, in addition, every
+payment slice integrable at every report `s ≥ 0` (genuine interim expectations):
+`∫ ∑ x ≤ 4 · anonymousReserveBenchmark (Measure.pi ν)` in `ℝ`. -/
 theorem integral_sum_payment_le_four_mul_anonymousReserveBenchmark_of_isRegular_of_slices
     (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     {p x : (Fin n → ℝ) → Fin n → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
@@ -535,7 +598,11 @@ theorem integral_sum_payment_le_four_mul_anonymousReserveBenchmark_of_isRegular_
   integral_sum_payment_le_four_mul_anonymousReserveBenchmark_of_isRegular ν h0 hreg hpm hp hfeas
     hx hIC hIR
 
-/-- **Faithful reading, approximate attainment.** -/
+/-- **A common reserve within `ε`, with integrable report slices.** Fix a mechanism of the class
+of `exists_anonymousReserve_four_mul_add_of_isRegular` whose payment slices are integrable at every
+report `s ≥ 0`, and `ε > 0`. Then some reserve `ρ ≥ 0`, possibly depending on the mechanism and on
+`ε`, satisfies `∫ ∑ x ≤ 4 · eagerReserveRevenue (Measure.pi ν) (fun _ => ρ) + ε`. No best reserve
+is claimed to exist. -/
 theorem exists_anonymousReserve_four_mul_add_of_isRegular_of_slices
     (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     {p x : (Fin n → ℝ) → Fin n → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
@@ -552,9 +619,9 @@ theorem exists_anonymousReserve_four_mul_add_of_isRegular_of_slices
 
 /-! ### The eager auction belongs to the general class -/
 
-/-- **Cross-check.** For regular laws every eager auction (nonnegative reserves) satisfies all
-hypotheses of the general `OPT ≤ 4 AP` theorem, so its revenue is at most four times every
-bound on posted-price receipts. -/
+/-- **Cross-check.** For regular laws every eager auction with nonnegative reserves satisfies all
+hypotheses of the general `OPT ≤ 4 AP` theorem: if `A` bounds the expected receipt of every common
+posted price `q ≥ 0`, the eager auction's expected revenue is at most `4 A`. -/
 theorem eagerReserveRevenue_le_four_mul_of_anonymous_le (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) {r : Fin n → ℝ} (hr : 0 ≤ r) {A : ℝ}
     (hA : ∀ q, 0 ≤ q → ∫ v, anonymousReceipt q v ∂Measure.pi ν ≤ A) :
@@ -580,7 +647,8 @@ theorem pi_dirac_eq (v : Fin n → ℝ) :
   rw [Finset.prod_boole]
   simp
 
-/-- **Reserves equal to the values extract the highest value.** -/
+/-- **Reserves equal to the values extract the highest value.** For values `v ≥ 0`, the eager
+auction with reserves `v` collects `v (vickreyWinner v)`, the highest value, at the profile `v`. -/
 theorem sum_eagerReserve_pay_self {v : Fin n → ℝ} (hv : 0 ≤ v) :
     ∑ i, (eagerReserve n v).pay v i = v (vickreyWinner v) := by
   have hs : HasSurvivor v v := ⟨Classical.arbitrary _, le_rfl⟩
@@ -592,7 +660,11 @@ theorem sum_eagerReserve_pay_self {v : Fin n → ℝ} (hv : 0 ≤ v) :
   · rw [← hw]; exact price_le_bid hv hwin
   · rw [← hw]; exact reserve_le_price hwin
 
-/-- **Point masses: no mechanism beats the monopoly-reserve eager auction.** -/
+/-- **Point masses: no mechanism beats the monopoly-reserve eager auction.** For point-mass laws
+at values `v ≥ 0`, every mechanism with allocations in `[0, 1]` summing to at most `1`, interim
+incentive compatibility for all types and reports in `[0, ∞)` and interim individual rationality
+at type `0` earns at most the revenue of the eager auction with reserves equal to the values,
+which collects the highest value (`sum_eagerReserve_pay_self`). -/
 theorem integral_sum_payment_le_eagerReserveRevenue_dirac {v : Fin n → ℝ} (hv : 0 ≤ v)
     {p x : (Fin n → ℝ) → Fin n → ℝ}
     (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1) (hfeas : ∀ t, ∑ i, p t i ≤ 1)
