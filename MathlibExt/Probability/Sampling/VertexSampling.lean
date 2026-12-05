@@ -44,7 +44,7 @@ open scoped Topology
 
 namespace MathlibExt.Probability.Sampling.VertexSampling
 
-variable {α : Type*} [DecidableEq α]
+variable {α : Type*}
 
 /-- Sum of the weights on the `m`-subsets of `S`. No weight outside `S` is inspected. -/
 noncomputable def count (m : ℕ) (w : Finset α → ℝ) (S : Finset α) : ℝ :=
@@ -84,6 +84,10 @@ The guard is essential: natural subtraction alone would assign one extension whe
 def extensions (n r d : ℕ) : ℕ :=
   if d ≤ r then (n - d).choose (r - d) else 0
 
+section
+
+variable [DecidableEq α]
+
 /-- Sum of a constant over the samples of fixed size that contain `D`. -/
 theorem sum_layer_containing {D U : Finset α} (hDU : D ⊆ U) (r : ℕ) (a : ℝ) :
     (∑ S ∈ U.powersetCard r, if D ⊆ S then a else 0) =
@@ -119,8 +123,11 @@ theorem count_eq_sum_inclusions {S U : Finset α} (hSU : S ⊆ U) (m : ℕ) (w :
     exact ⟨fun h => ⟨h.2, h.1.2⟩, fun h => ⟨⟨h.1.trans hSU, h.2⟩, h.1⟩⟩
   rw [count, ← hf, sum_filter]
 
+end
+
 private theorem sum_layer_count (U : Finset α) (m r : ℕ) (w : Finset α → ℝ) :
     (∑ S ∈ U.powersetCard r, count m w S) = (extensions U.card r m : ℝ) * count m w U := by
+  classical
   rw [sum_congr rfl (fun S hS => count_eq_sum_inclusions (mem_powersetCard.mp hS).1 m w),
     sum_comm, count, mul_sum]
   apply sum_congr rfl
@@ -150,10 +157,11 @@ theorem sum_layer_estimate (U : Finset α) (m r : ℕ) (w : Finset α → ℝ) :
     rw [estimate, (mem_powersetCard.mp hS).2]
   rw [sum_congr rfl ht, ← mul_sum, sum_layer_count, ← mul_assoc]
   by_cases h : m ≤ r
-  · simp only [scale, if_pos h]
+  · simp only [scale, ite_eq_left h]
     congr 1
     have hr : (r.choose m : ℝ) ≠ 0 := by exact_mod_cast (Nat.choose_pos h).ne'
-    field_simp [hr] <;> nlinarith only [flags U m r]
+    field_simp [hr]
+    nlinarith only [flags U m r]
   · simp [scale, h]
 
 private theorem upper_filter (n m : ℕ) :
@@ -203,8 +211,9 @@ private theorem deficit_sum (n m : ℕ) (p : ℝ) :
   dsimp [a] at h
   linarith only [h]
 
-/-- The exact downward relative bias for a positive total. The cap on the range
-is immaterial when `m ≤ U.card + 1`. -/
+/-- Exact relative deficit for a positive total. For `0 ≤ p ≤ 1`, the sum is the
+probability of sampling too few vertices, hence the bias is downward. Outside this
+interval only the algebraic identity is asserted. The cap is immaterial when `m ≤ U.card + 1`. -/
 theorem relative_deficit (U : Finset α) (m : ℕ) (p : ℝ) (w : Finset α → ℝ)
     (hN : 0 < count m w U) :
     1 - expectation U p (estimate U.card m w) / count m w U =

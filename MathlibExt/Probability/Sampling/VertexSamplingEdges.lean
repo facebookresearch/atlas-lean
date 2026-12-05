@@ -58,7 +58,7 @@ private theorem count_edges {U : Finset α} {E : Finset (Finset α)} (hE : E ⊆
 
 private theorem edge_total {U : Finset α} {E : Finset (Finset α)} (hE : E ⊆ U.powersetCard 2) :
     count 2 (edgeWeight E) U = (E.card : ℝ) := by
-  rw [count_edges hE, sum_congr rfl (fun e he => if_pos ((mem_powersetCard.mp (hE he)).1))]
+  rw [count_edges hE, sum_congr rfl (fun e he => ite_eq_left (mem_powersetCard.mp (hE he)).1)]
   simp
 
 private theorem layer_square {U : Finset α} {E : Finset (Finset α)} (hE : E ⊆ U.powersetCard 2)
@@ -113,9 +113,9 @@ private theorem pair_classes {U : Finset α} {E : Finset (Finset α)}
         (if (e ∪ f).card = 3 then g 3 - g 4 else 0) := by
     by_cases hd : f = e
     · subst f
-      simp [hsize e he] <;> ring
+      simp [hsize e he]
     by_cases h3 : (e ∪ f).card = 3
-    · simp [hd, h3] <;> ring
+    · simp [hd, h3]
     have hu : (e ∪ f).card ≤ 4 := by
       calc (e ∪ f).card ≤ e.card + f.card := card_union_le e f
         _ = 4 := by rw [hsize e he, hsize f hf]
