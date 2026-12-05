@@ -3,6 +3,7 @@
 Amounts of substance, molar masses and composition, flows of process streams, and the stoichiometry of balanced reactions: conserved balance coordinates, reaction extents, limiting reagents and yields.
 
 - [Amount of substance and molar mass](amount-of-substance-and-molar-mass/README.md)
+- [Species amount vector in a sample](species-amount-vector.md)
 - [Arrhenius coordinates and composition percentages](arrhenius-coordinates-and-composition-percentage/README.md)
 - [Balanced reactions and stoichiometric conservation](balanced-reactions-and-stoichiometric-conservati/README.md)
 - [Moisture content on wet and dry bases](moisture-content-on-wet-and-dry-bases/README.md)

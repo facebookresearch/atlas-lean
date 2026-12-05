@@ -49,6 +49,7 @@ public import MathlibExt.NumberTheory.Recurrences.GFPLucasCatalan
 public import MathlibExt.NumberTheory.Recurrences.OddBinomialAlternatingSum
 public import MathlibExt.NumberTheory.Recurrences.WebbParberryBinomial
 public import MathlibExt.NumberTheory.Recurrences.SignedFibonacciBinomialIntegral
+public import MathlibExt.NumberTheory.Recurrences.GFPCatalanIdentitiesSectionBinomialSumGeneratingFunction
 
 namespace MetaMathlibExt
 
@@ -77,30 +78,6 @@ public theorem_wanted gfp_lucas_eq_sum_choose {α p₀ : ℤ} (hα : α * p₀ =
         ((n * (n - i).choose i / (n - i) : ℕ) : ℤ[X]) * d ^ (n - 2 * i) * g ^ i
 
 -- The Webb–Parberry identity is proved in the imported `WebbParberryBinomial` module.
-
-/-- **Generating function of the binomial section sums.** Let $R$ be a commutative ring, $t \in R$,
-and let $\ell$ and $s$ be natural numbers with $s < \ell$. Put
-$T_{\ell,s}(n; t) = \sum_{i=0}^{n} \binom{n}{\ell i + s} t^i$. Then, as formal power series in $x$
-over $R$,
-$$\Big( \sum_{n \ge 0} T_{\ell,s}(n; t) x^n \Big) \big( (1-x)^\ell - t x^\ell \big) =
-\sum_{k=0}^{\ell-1} \Big( \sum_{i=0}^{k} (-1)^i \binom{\ell}{i} \sum_{r=0}^{k} \binom{k-i}{r\ell+s}
-t^r \Big) x^k.$$
-That is, the generating function of $T_{\ell,s}(n; t)$ is this polynomial divided by
-$(1-x)^\ell - t x^\ell$.
-
-The printed numerator in the source has $t^t$, a typo for $t^r$ ($r$ is the summation index), and
-the range $s < \ell$ is the one of (4.4). For $s \ge \ell$ the identity fails: for $\ell = 1$,
-$s = 1$, $t = 2$ the left side is $x/(1-x)$ and the right side is $0$.
-
-Source: Maribel Diaz Noguera, Rigoberto Flórez, José L. Ramírez, and Martha Romero Rojas,
-*Catalan Identities for Generalized Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024),
-Article florez11012023, Theorem 4.5 (`fq-2024-florez11012023-thm-4.5`). -/
-public theorem_wanted sectionBinomialSum_generatingFunction {R : Type*} [CommRing R] (t : R)
-    {ℓ s : ℕ} (hs : s < ℓ) :
-    PowerSeries.mk (fun n => ∑ i ∈ range (n + 1), (n.choose (ℓ * i + s) : R) * t ^ i) *
-        ((1 - PowerSeries.X) ^ ℓ - PowerSeries.C t * PowerSeries.X ^ ℓ) =
-      ∑ k ∈ range ℓ, PowerSeries.C (∑ i ∈ range (k + 1), (-1 : R) ^ i * (ℓ.choose i : R) *
-        ∑ r ∈ range (k + 1), ((k - i).choose (r * ℓ + s) : R) * t ^ r) * PowerSeries.X ^ k
 
 /-- **Binomial sum of generalized Fibonacci polynomials as an integral.** Let $d$ and $g$ be
 polynomials with integer coefficients, let $F_m$ be the generalized Fibonacci polynomials with
