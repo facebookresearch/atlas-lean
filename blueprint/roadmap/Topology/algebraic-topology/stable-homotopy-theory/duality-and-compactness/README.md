@@ -11,5 +11,7 @@ The statements below develop duality and compactness.
 
 ## Further constructions and comparisons
 
+- [Closed structure and finite-cell duality](finite-cell-duality-proof-inputs/README.md)
+- [Compact generation by the sphere](compact-generators-and-ind-reconstruction/README.md)
 - [Compact Lie dualizing spectra and norms](compact-lie-dualizing-norms/README.md)
 - [Finite spectra are the compact spectra](finite-spectrum-compactness.md)
