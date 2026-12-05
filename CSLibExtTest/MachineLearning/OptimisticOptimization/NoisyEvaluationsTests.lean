@@ -27,7 +27,8 @@ first point is fair, the reward is `1` with probability `1/4` at `false` and `3/
 interaction over two rounds gives the history `(false, 1, true, 1)` the mass `3/32` and the
 history `(false, 1, false, 1)` the mass `0`.
 
-The fixtures `halfRewards` and `identityRewards` are public so that other test modules can use them.
+The fixtures `halfRewards`, `identityRewards` and `twoArmLaws` are public so that other test modules
+can use them.
 -/
 
 namespace CSLibExtTest.MachineLearning.OptimisticOptimization
@@ -79,6 +80,8 @@ example (ν : NoisyEvaluations Empty) :
 
 /-! ## A family of reward laws on a set with no σ-algebra -/
 
+@[expose] public section
+
 /-- Two arms, with no σ-algebra. -/
 inductive TwoArms
   | first
@@ -97,6 +100,8 @@ theorem meanPayoff_twoArmLaws (a : TwoArms) : meanPayoff twoArmLaws a = 1 / 2 :=
   · rw [meanPayoff, twoArmLaws, integral_smul_measure,
       integral_add_measure (integrable_dirac (by simp)) (integrable_dirac (by simp))]
     simp [ENNReal.toReal_inv]
+
+end
 
 /-- The best mean payoff of the two arms is `1/2`. -/
 example : bestMeanPayoff twoArmLaws = 1 / 2 := by
