@@ -20,13 +20,14 @@ block of the $j$-fold substitution gives a shifted prefix count equal to $F_k^j$
 prefix length $n$, this recovers the count of letters greater than $j$ when $j < k$, and the
 count of the letter $i$ in the prefix of length $n+i$ when $1 \le i < k$ and $j = k+i-1$.
 The count of the top letter at length $n$ already follows from the two formulas for $L_k(n)$.
+For $k \ge 1$, the increments of successive iterates at $n$ also determine the letter $x_k[n]$.
 
 ## References
 
 * Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter
   Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-  pp. 1–26, Proposition 4.1, pp. 11–12, and Proposition 4.2, p. 12.
-  https://cs.uwaterloo.ca/journals/JIS/VOL29/Letouzey/letouzey3.pdf#page=11
+  pp. 1–26, Proposition 4.1 (pp. 11–12), Proposition 4.2 (p. 12), and Proposition 4.4 (p. 13).
+  https://cs.uwaterloo.ca/journals/JIS/VOL29/Letouzey/letouzey3.pdf#page=13
 * The article's Rocq formalization: Pierre Letouzey,
   *Coq/Rocq proofs about Hofstadter’s function G*,
   `Article1.v`, https://github.com/letouzey/hofstadter_g/blob/main/Article1.v.
@@ -199,5 +200,37 @@ public theorem hofstadterF_iterate_eq_hofCount {k : ℕ} (hk : 1 ≤ k) (n : ℕ
     obtain ⟨ha, hak⟩ := letter_bounds hk m
     obtain ⟨u, v, h, hu, hv⟩ := exists_unique_at_offset_in_block hk hi hik ha hak
     exact ⟨u, i, v, h, hu, rfl, hv⟩
+
+/-- **The letters of $x_k$ from the increments of the iterates of $F_k$.** Let $k \ge 1$, let $F_k$
+be the generalized Hofstadter function with $j$-th iterate $F_k^j$ ($F_k^0$ the identity), and
+let $x_k = x_k[0]\,x_k[1] \cdots$ be the fixed point of the substitution $\tau_k$
+($k \mapsto k\,1$, $i \mapsto i + 1$ for $i \ne k$). For every natural number $n$: for each $j$
+with $1 \le j < k$, $x_k[n] = j$ if and only if $F_k^{j-1}(n+1) = F_k^{j-1}(n) + 1$ and
+$F_k^j(n+1) = F_k^j(n)$; and $x_k[n] = k$ if and only if $F_k^{k-1}(n+1) = F_k^{k-1}(n) + 1$.
+
+Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
+Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+Proposition 4.4 (p. 13) (`jis-2026-26.3.3-prop-11`). -/
+public theorem hofWord_eq_iff_hofstadterF_iterate_diff {k : ℕ} (hk : 1 ≤ k) (n : ℕ) :
+    (∀ j, 1 ≤ j → j < k →
+      (hofWord k n = j ↔
+        (hofstadterF k)^[j - 1] (n + 1) = (hofstadterF k)^[j - 1] n + 1 ∧
+          (hofstadterF k)^[j] (n + 1) = (hofstadterF k)^[j] n)) ∧
+      (hofWord k n = k ↔ (hofstadterF k)^[k - 1] (n + 1) = (hofstadterF k)^[k - 1] n + 1) := by
+  have count_succ (P : ℕ → Prop) [DecidablePred P] :
+      hofCount k P (n + 1) = hofCount k P n + if P (hofWord k n) then 1 else 0 := by
+    rw [hofCount_eq_countP k P (n + 1), prefix_succ, List.countP_append,
+      ← hofCount_eq_countP k P n]
+    by_cases h : P (hofWord k n) <;> simp [h]
+  have h₀ := hofstadterF_iterate_eq_hofCount hk n
+  have h₁ := hofstadterF_iterate_eq_hofCount hk (n + 1)
+  constructor
+  · intro j hj hjk
+    have hj' : j - 1 < k := by omega
+    rw [h₀.2.1 _ hj', h₁.2.1 _ hj', h₀.2.1 _ hjk, h₁.2.1 _ hjk,
+      count_succ (j - 1 < ·), count_succ (j < ·)]
+    split_ifs <;> omega
+  · rw [h₀.1, h₁.1, count_succ]
+    by_cases h : hofWord k n = k <;> simp [h]
 
 end MetaMathlibExt
