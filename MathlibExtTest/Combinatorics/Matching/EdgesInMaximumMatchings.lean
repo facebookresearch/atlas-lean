@@ -173,4 +173,52 @@ example :
       (SimpleGraph.mem_edgeSet _ |>.mpr (pathGraph_adj.mpr (Or.inl rfl)))).mpr h
   exact line₄_middle_not_mem hN heN
 
+-- The unique edge is included even though no maximum matching omits it.
+example :
+    ∃ N : (pathGraph 2).Subgraph, IsMaximumMatching (pathGraph 2) N ∧ s(0, 1) ∈ N.edgeSet := by
+  have h01 : (pathGraph 2).Adj 0 1 := pathGraph_adj.mpr (Or.inl rfl)
+  let M := (pathGraph 2).subgraphOfAdj h01
+  have hM : IsMaximumMatching (pathGraph 2) M := by
+    refine ⟨Subgraph.IsMatching.subgraphOfAdj h01, fun N hN => ?_⟩
+    have hb := matching_bound hN
+    simp only [Fintype.card_fin] at hb
+    simp only [M, edgeSet_subgraphOfAdj, Set.ncard_singleton]
+    omega
+  exact (mem_some_maximum_matching_iff _ M hM _ (SimpleGraph.mem_edgeSet _ |>.mpr h01)).mpr
+    (Or.inl (by simp [M, edgeSet_subgraphOfAdj]))
+
+-- A free-start alternating path includes an edge outside the chosen matching.
+example : ∃ N : G₃.Subgraph, IsMaximumMatching G₃ N ∧ s(0, 1) ∈ N.edgeSet := by
+  apply (mem_some_maximum_matching_iff G₃ M₃ max₃ _
+    ((SimpleGraph.mem_edgeSet G₃).mpr adj01₃)).mpr
+  let p : G₃.Walk 0 2 := .cons adj01₃ (.cons adj12₃ .nil)
+  refine Or.inr (Or.inl
+    ⟨0, 2, p, Walk.IsPath.mk' (by decide), by decide, ⟨1, rfl⟩, ?_, ?_, ?_⟩)
+  · simp [M₃, subgraphOfAdj_verts, show (0 : Fin 3) ≠ 1 by decide,
+      show (0 : Fin 3) ≠ 2 by decide]
+  · simp [p]
+  · simp [p, M₃, edgeSet_subgraphOfAdj, List.isChain_cons_cons,
+      show s((0 : Fin 3), 1) ≠ s(1, 2) by decide]
+
+-- For the excluded middle edge, neither membership nor an alternating witness is possible.
+example :
+    let h01 : (pathGraph 4).Adj 0 1 := pathGraph_adj.mpr (Or.inl rfl)
+    let h23 : (pathGraph 4).Adj 2 3 := pathGraph_adj.mpr (Or.inl rfl)
+    let M := (pathGraph 4).subgraphOfAdj h01 ⊔ (pathGraph 4).subgraphOfAdj h23
+    ¬ (s(1, 2) ∈ M.edgeSet ∨
+      (∃ (u v : Fin 4) (p : (pathGraph 4).Walk u v),
+        p.IsPath ∧ 0 < p.length ∧ Even p.length ∧ u ∉ M.verts ∧ s(1, 2) ∈ p.edges ∧
+          p.edges.IsChain (fun a b => (a ∈ M.edgeSet) ≠ (b ∈ M.edgeSet))) ∨
+      (∃ (u : Fin 4) (c : (pathGraph 4).Walk u u),
+        c.IsCycle ∧ Even c.length ∧ s(1, 2) ∈ c.edges ∧
+          (c.edges ++ c.edges.take 1).IsChain
+            (fun a b => (a ∈ M.edgeSet) ≠ (b ∈ M.edgeSet)))) := by
+  dsimp only
+  intro h
+  obtain ⟨N, hN, heN⟩ :=
+    (mem_some_maximum_matching_iff (pathGraph 4) _
+      (pair_max₄ (pathGraph_adj.mpr (Or.inl rfl)) (pathGraph_adj.mpr (Or.inl rfl))) s(1, 2)
+      (SimpleGraph.mem_edgeSet _ |>.mpr (pathGraph_adj.mpr (Or.inl rfl)))).mpr h
+  exact line₄_middle_not_mem hN heN
+
 end EdgesInMaximumMatchingsTests
