@@ -91,7 +91,8 @@ def language {Q A : Type*} [Finite Q] [Finite A]
 
 end MullerTreeAutomaton
 
-/-- Büchi tree automaton: accept set `F ⊆ Q`; a run is successful when on every path some state
+/-- Büchi tree automaton with finite `Q` and `A`, an initial state, a transition relation on
+`Q × A × Q × Q` and an accept set `F ⊆ Q`; a run is successful when on every path some state
 of `F` occurs infinitely often. -/
 structure BuchiTreeAutomaton (Q A : Type*) [Finite Q] [Finite A] where
   /-- The initial state. -/
@@ -124,7 +125,8 @@ def language {Q A : Type*} [Finite Q] [Finite A]
 
 end BuchiTreeAutomaton
 
-/-- Rabin tree automaton: pairs `(E, F)`; a run is successful when for each path there exists a
+/-- Rabin tree automaton with finite `Q` and `A`, an initial state, a transition relation on
+`Q × A × Q × Q` and a set of pairs `(E, F)`; a run is successful when for each path there exists a
 pair such that some state of `E` occurs infinitely often on the path and no state of `F` does
 (matching the word convention). Different paths may use different pairs. -/
 structure RabinTreeAutomaton (Q A : Type*) [Finite Q] [Finite A] where
@@ -160,7 +162,8 @@ def language {Q A : Type*} [Finite Q] [Finite A]
 
 end RabinTreeAutomaton
 
-/-- Streett tree automaton: pairs `(E, F)`; a run is successful when on every path every pair is
+/-- Streett tree automaton with finite `Q` and `A`, an initial state, a transition relation on
+`Q × A × Q × Q` and a set of pairs `(E, F)`; a run is successful when on every path every pair is
 respected, that is, if some state of `E` occurs infinitely often on the path, then some state of
 `F` does too. -/
 structure StreettTreeAutomaton (Q A : Type*) [Finite Q] [Finite A] where
@@ -196,8 +199,9 @@ def language {Q A : Type*} [Finite Q] [Finite A]
 
 end StreettTreeAutomaton
 
-/-- Parity (Rabin chain) tree automaton with chain `E₁ ⊂ F₁ ⊂ … ⊂ Eₙ ⊂ Fₙ`, with the page's
-roles: a successful path visits the states of some `Eₖ` only finitely often and some state of
+/-- Parity (Rabin chain) tree automaton with finite `Q` and `A`, an initial state, a transition
+relation on `Q × A × Q × Q` and a chain `E₁ ⊂ F₁ ⊂ … ⊂ Eₙ ⊂ Fₙ`, with roles opposite to Rabin
+pairs: a successful path visits the states of some `Eₖ` only finitely often and some state of
 `Fₖ` infinitely often. -/
 structure ParityTreeAutomaton (Q A : Type*) [Finite Q] [Finite A] where
   /-- The initial state. -/
@@ -251,7 +255,7 @@ def parityCell {Q A : Type*} [Finite Q] [Finite A]
     if h : i < P.n then P.F ⟨i, h⟩ \ P.E ⟨i, h⟩ else ∅
 
 /-- Successful run via the least index occurring infinitely often: on every path, the least
-parity index of a state occurring infinitely often is even (equivalent form). -/
+parity index of a state occurring infinitely often is even. -/
 def IsIndexSuccessful {Q A : Type*} [Finite Q] [Finite A]
     (P : ParityTreeAutomaton Q A) (ρ : Node → Q) : Prop :=
   ∀ π : Cslib.ωSequence Bool, ∃ i : ℕ,
