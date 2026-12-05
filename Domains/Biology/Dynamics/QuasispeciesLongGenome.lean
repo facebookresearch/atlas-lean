@@ -716,8 +716,8 @@ vector `ρ` of the infinite class system with `ρ₀ = ⋯ = ρ_{i-1} = 0 < ρ�
 Dalmau (2017), Proposition 2.2, states, for `a > 0` and fitnesses satisfying Assumption (B)
 (`f(0) > f(k) > 0` for `k ≥ 1` and `f(k) → 1`), that the system has as many stationary solutions
 as `I(f)` has elements, and that the solution associated with `i ∈ I(f)` has
-`ρ₀ = ⋯ = ρ_{i-1} = 0 < ρᵢ`. The count is false without the condition that `f(i) e^{-a} ≠ 1` for
-every `i` with `f(j) < f(i)` for all `j > i`; with that condition, which corrects it, the count is
+`ρ₀ = ⋯ = ρ_{i-1} = 0 < ρᵢ`. The condition that `f(i) e^{-a} ≠ 1` for every `i` with
+`f(j) < f(i)` for all `j > i` corrects the count; with it, the count is
 `exists_recordSet_equiv_isStationaryProb`.
 
 Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
