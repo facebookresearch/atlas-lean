@@ -12,3 +12,7 @@ directional derivatives along vector fields under
 [microlinear objects, tangent bundles and vector fields](../microlinearity-and-tangent-bundles/README.md).
 
 ## Topics
+
+- [Differentials and the chain rule](differentials-and-the-chain-rule/README.md)
+- [The integration axiom](the-integration-axiom/README.md)
+- [Local rings and the field property](local-rings-and-the-field-property/README.md)
