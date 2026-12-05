@@ -32,6 +32,9 @@ and, for every `M ≥ 0` with `Q ≤ M` on `S`,
 `∫ P dμ ≤ r₀ · M + ∫_{(0, 1]} R'(q) Q(quantilePrice μ q) dq`
 (`integral_payment_le_virtualRevenue_support_of_le`).
 
+In both bounds `R` is the revenue curve, `r₀` is its right limit at zero, and `R'` is its
+right slope. The value assigned to `R(0)` can differ from that limit.
+
 The extension uses that types are one-dimensional: the envelope allocation off `S` is the right
 derivative of the convex menu utility, and the level sets of a monotone allocation are upper
 intervals.
@@ -94,7 +97,11 @@ law with `μ (Iio 0) = 0` whose curve `R` is concave on `(0, 1]`, and let `S` sa
 `μ Sᶜ = 0`. If no type in `S` gains by reporting an element of `S`, every type in `S` has
 nonnegative truthful utility, `Q ∈ [0, 1]` on `S`, and `P` is integrable under `μ`, then
 `∫ P dμ ≤ r₀ · X₀ + ∫_{(0, 1]} R'(q) X(q) dq`. Incentive compatibility is required only for the
-type and report pairs in `S × S`. -/
+type and report pairs in `S × S`. Here `R = revenueCurve μ`, `r₀` is its right limit at zero
+(not necessarily `R(0)`), and `R'` is its right slope. For each level `u ∈ (0, 1]`, write
+`L(u) = μ.real {t | u < Q(max(t, 0))}`. The quantile allocation `X(q)` is the Lebesgue measure
+of those levels with `L(u) > q`; `X₀` is the measure of those with `L(u) > 0`, the levels
+exceeded with positive probability. -/
 theorem integral_payment_le_virtualRevenue_support (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ)
     {S : Set ℝ} (hS : μ Sᶜ = 0) {Q P : ℝ → ℝ}
     (hIC : ∀ s ∈ S, ∀ t ∈ S, t * Q s - P s ≤ truthfulUtility Q P t)
@@ -116,7 +123,8 @@ theorem integral_payment_le_virtualRevenue_support (h0 : μ (Iio 0) = 0) (hreg :
 `μ (Iio 0) = 0` whose curve `R` is concave on `(0, 1]`, and let `S` satisfy `μ Sᶜ = 0`. If no type
 in `S` gains by reporting an element of `S`, every type in `S` has nonnegative truthful utility,
 `Q ∈ [0, 1]` on `S`, `P` is integrable under `μ`, and `0 ≤ M` with `Q ≤ M` on `S`, then
-`∫ P dμ ≤ r₀ · M + ∫_{(0, 1]} R'(q) Q(quantilePrice μ q) dq`. -/
+`∫ P dμ ≤ r₀ · M + ∫_{(0, 1]} R'(q) Q(quantilePrice μ q) dq`. Here `R = revenueCurve μ`,
+`r₀` is its right limit at zero (not necessarily `R(0)`), and `R'` is its right slope. -/
 theorem integral_payment_le_virtualRevenue_support_of_le (h0 : μ (Iio 0) = 0)
     (hreg : IsRegular μ) {S : Set ℝ} (hS : μ Sᶜ = 0) {Q P : ℝ → ℝ}
     (hIC : ∀ s ∈ S, ∀ t ∈ S, t * Q s - P s ≤ truthfulUtility Q P t)
