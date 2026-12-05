@@ -1027,4 +1027,120 @@ private theorem tendsto_mutationWeight {a : ℝ} (ha : 0 ≤ a) {ℓ : ℕ → �
   filter_upwards [hℓ.eventually_ge_atTop (k + i)] with n hn
   rw [mutationWeight_of_le hik hn]
 
+-- For `k < i ≤ ℓ`, `M(i, k) ≤ ∑_{i - k ≤ b ≤ i} (i p)^b / b!` with `p = q / (κ - 1)`.
+private theorem mutationWeight_le_of_lt (hκ : 2 ≤ κ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) {i k : ℕ}
+    (hki : k < i) :
+    mutationWeight κ ℓ q i k ≤ ∑ b ∈ Finset.range (i + 1),
+      if i - k ≤ b then ((i : ℝ) * (q / ((κ : ℝ) - 1))) ^ b / b.factorial else 0 := by
+  have hκ1 : (1 : ℝ) ≤ (κ : ℝ) - 1 := by
+    have : (2 : ℝ) ≤ κ := by exact_mod_cast hκ
+    linarith
+  set p : ℝ := q / ((κ : ℝ) - 1) with hp
+  have hp0 : 0 ≤ p := div_nonneg hq0 (by linarith)
+  have hp1 : p ≤ 1 := by
+    rw [hp, div_le_one (by linarith)]
+    linarith
+  unfold mutationWeight
+  refine Finset.sum_le_sum fun b hb => ?_
+  have hb' := Finset.mem_range.1 hb
+  split_ifs with hib
+  · calc ∑ c ∈ Finset.range (ℓ - i + 1), (if i - b + c = k then
+            ((i.choose b * p ^ b * (1 - p) ^ (i - b)) *
+              ((ℓ - i).choose c * q ^ c * (1 - q) ^ (ℓ - i - c)) : ℝ) else 0)
+        ≤ ∑ c ∈ Finset.range (ℓ - i + 1), (i.choose b * p ^ b * (1 - p) ^ (i - b)) *
+              ((ℓ - i).choose c * q ^ c * (1 - q) ^ (ℓ - i - c)) :=
+          Finset.sum_le_sum fun c _ => by
+            split_ifs
+            · exact le_rfl
+            · exact mutation_term_nonneg hκ hq0 hq1 i b c
+      _ = i.choose b * p ^ b * (1 - p) ^ (i - b) := by
+          rw [← Finset.mul_sum, sum_binomial_weights, mul_one]
+      _ ≤ i.choose b * p ^ b := by
+          have h1 : (1 - p) ^ (i - b) ≤ 1 := pow_le_one₀ (by linarith) (by linarith)
+          have h2 : 0 ≤ (i.choose b : ℝ) * p ^ b := by positivity
+          nlinarith
+      _ ≤ ((i : ℝ) ^ b / b.factorial) * p ^ b :=
+          mul_le_mul_of_nonneg_right (Nat.choose_le_pow_div b i) (pow_nonneg hp0 b)
+      _ = ((i : ℝ) * p) ^ b / b.factorial := by rw [mul_pow]; ring
+  · refine le_of_eq (Finset.sum_eq_zero fun c _ => ?_)
+    rw [ite_eq_right (by omega)]
+
+-- In the long-genome regime the back-mutation weights `M(i, k)`, `k < i ≤ ℓ`, vanish uniformly.
+private theorem eventually_mutationWeight_le (hκ : 2 ≤ κ) {ℓ : ℕ → ℕ} {q : ℕ → ℝ}
+    (hq : ∀ n, 0 ≤ q n ∧ q n ≤ 1) (hq0 : Tendsto q atTop (𝓝 0)) {A : ℝ}
+    (hA : ∀ n, (ℓ n : ℝ) * q n ≤ A) (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in atTop, ∀ i, k < i → i ≤ ℓ n → mutationWeight κ (ℓ n) (q n) i k ≤ ε := by
+  have hκ1 : (1 : ℝ) ≤ (κ : ℝ) - 1 := by
+    have : (2 : ℝ) ≤ κ := by exact_mod_cast hκ
+    linarith
+  have hA0 : 0 ≤ A := le_trans (mul_nonneg (Nat.cast_nonneg _) (hq 0).1) (hA 0)
+  set g : ℕ → ℝ := fun b => A ^ b / b.factorial with hg
+  have hg0 : ∀ b, 0 ≤ g b := fun b => by positivity
+  have hgs : Summable g := Real.summable_pow_div_factorial A
+  obtain ⟨M0, hM0⟩ := eventually_atTop.1 ((tendsto_sum_nat_add g).eventually
+    (ge_mem_nhds hε))
+  have hq' : ∀ᶠ n in atTop, ((k + M0 : ℕ) : ℝ) * q n * Real.exp A ≤ ε := by
+    have h : Tendsto (fun n => ((k + M0 : ℕ) : ℝ) * q n * Real.exp A) atTop (𝓝 0) := by
+      simpa using (hq0.const_mul (((k + M0 : ℕ) : ℝ))).mul_const (Real.exp A)
+    exact h.eventually (ge_mem_nhds hε)
+  filter_upwards [hq'] with n hn i hki hiℓ
+  set x : ℝ := (i : ℝ) * (q n / ((κ : ℝ) - 1)) with hx
+  have hp0 : 0 ≤ q n / ((κ : ℝ) - 1) := div_nonneg (hq n).1 (by linarith)
+  have hpq : q n / ((κ : ℝ) - 1) ≤ q n := div_le_self (hq n).1 hκ1
+  have hx0 : 0 ≤ x := mul_nonneg (Nat.cast_nonneg _) hp0
+  have hxi : x ≤ (i : ℝ) * q n := mul_le_mul_of_nonneg_left hpq (Nat.cast_nonneg _)
+  have hxA : x ≤ A := hxi.trans ((mul_le_mul_of_nonneg_right (by exact_mod_cast hiℓ)
+    (hq n).1).trans (hA n))
+  refine (mutationWeight_le_of_lt hκ (hq n).1 (hq n).2 hki).trans ?_
+  by_cases hM : M0 ≤ i - k
+  · -- every surviving term is a term of the tail of the exponential series of `A`
+    calc ∑ b ∈ Finset.range (i + 1), (if i - k ≤ b then x ^ b / b.factorial else 0)
+        ≤ ∑ b ∈ Finset.range (i + 1), (if M0 ≤ b then g b else 0) :=
+          Finset.sum_le_sum fun b _ => by
+            split_ifs with h1 h2
+            · exact div_le_div_of_nonneg_right (pow_le_pow_left₀ hx0 hxA b) (by positivity)
+            · omega
+            · exact hg0 b
+            · exact le_rfl
+      _ = ∑ j ∈ Finset.range (i + 1 - M0), g (j + M0) := by
+          rw [← Finset.sum_filter, Finset.range_eq_Ico]
+          rw [show (Finset.Ico 0 (i + 1)).filter (fun b => M0 ≤ b) = Finset.Ico M0 (i + 1) by
+            ext b; simp only [Finset.mem_filter, Finset.mem_Ico]; omega]
+          rw [Finset.sum_Ico_eq_sum_range]
+          exact Finset.sum_congr rfl fun j _ => by rw [add_comm]
+      _ ≤ ∑' j, g (j + M0) :=
+          ((summable_nat_add_iff M0).2 hgs).sum_le_tsum _ fun j _ => hg0 _
+      _ ≤ ε := hM0 M0 le_rfl
+  · -- `i < k + M0`, so `x ≤ (k + M0) q` is small
+    push Not at hM
+    calc ∑ b ∈ Finset.range (i + 1), (if i - k ≤ b then x ^ b / b.factorial else 0)
+        ≤ ∑ b ∈ Finset.range (i + 1), (if 1 ≤ b then x ^ b / b.factorial else 0) :=
+          Finset.sum_le_sum fun b _ => by
+            split_ifs with h1 h2
+            · exact le_rfl
+            · omega
+            · positivity
+            · exact le_rfl
+      _ = ∑ j ∈ Finset.range i, x ^ (j + 1) / (j + 1).factorial := by
+          rw [Finset.sum_range_succ']
+          simp
+      _ ≤ ∑ j ∈ Finset.range i, x * (x ^ j / j.factorial) :=
+          Finset.sum_le_sum fun j _ => by
+            rw [pow_succ, Nat.factorial_succ, Nat.cast_mul, mul_comm (x ^ j) x, mul_div_assoc]
+            refine mul_le_mul_of_nonneg_left ?_ hx0
+            rw [div_le_div_iff₀ (by positivity) (by positivity)]
+            have h0 : (0 : ℝ) ≤ x ^ j * j.factorial := by positivity
+            have h1 : (1 : ℝ) ≤ ((j + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos j
+            nlinarith [mul_le_mul_of_nonneg_left h1 h0]
+      _ ≤ x * Real.exp x := by
+          rw [← Finset.mul_sum]
+          exact mul_le_mul_of_nonneg_left (Real.sum_le_exp_of_nonneg hx0 i) hx0
+      _ ≤ ((k + M0 : ℕ) : ℝ) * q n * Real.exp A := by
+          have hi : (i : ℝ) ≤ ((k + M0 : ℕ) : ℝ) := by exact_mod_cast (by omega : i ≤ k + M0)
+          have h1 : x ≤ ((k + M0 : ℕ) : ℝ) * q n :=
+            hxi.trans (mul_le_mul_of_nonneg_right hi (hq n).1)
+          exact mul_le_mul h1 (Real.exp_le_exp.2 hxA) (Real.exp_pos _).le
+            (mul_nonneg (Nat.cast_nonneg _) (hq n).1)
+      _ ≤ ε := hn
+
 end Domains.Biology.Dynamics.QuasispeciesLongGenome
