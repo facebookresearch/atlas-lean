@@ -1,5 +1,5 @@
 # Deletion submodel
 
-**Deletion submodel** `M - {t}`. Removing the world `t` restricts both accessibility and
-valuation to the surviving worlds. The surviving world `s ≠ t` witnesses that the residual
-is nonempty.
+**Deletion submodel** `M - {t}`. Removing the world `t` restricts both the accessibility
+relations and the valuation to the surviving worlds. A surviving world `s ≠ t` witnesses that
+the submodel is nonempty.
