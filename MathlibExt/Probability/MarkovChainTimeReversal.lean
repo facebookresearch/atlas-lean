@@ -24,7 +24,9 @@ the support of `π` is closed under it, and it agrees with `P` on the
 support if and only if detailed balance `π i * P i j = π j * P j i` holds.
 The full-support case and translations into the detailed-balance
 vocabulary of `KolmogorovCycleNecessity` and of the continuous-time
-stationary-distribution API are included.
+stationary-distribution API are included, with the matrix form of the
+stationary distributions of a `StochasticMatrix`
+(`StochasticMatrix.isStationary_iff`, `StochasticMatrix.existsUnique_isStationary_iff`).
 
 ## References
 
@@ -144,6 +146,36 @@ namespace StochasticMatrix
 
 open Matrix
 
+/-- **Stationary distributions of a stochastic matrix in matrix form.** For a stochastic matrix
+`P` on the finite state space `{0, 1, …, M}` and a probability distribution `π` on the same states,
+`π` is stationary for `P` (`P.IsStationary π`) if and only if `π.val ᵥ* Matrix.of P.prob = π.val`.
+
+Source: derived here: both say that `∑ i, π(i) P(i, j) = π(j)` for every state `j`. -/
+theorem isStationary_iff {M : ℕ} {P : StochasticMatrix M} {π : Distribution M} :
+    P.IsStationary π ↔ π.val ᵥ* Matrix.of P.prob = π.val :=
+  ⟨fun h => funext fun j => by simpa [vecMul, dotProduct] using h j,
+    fun h j => by simpa [vecMul, dotProduct] using congrFun h j⟩
+
+/-- **Unique stationary distribution of a stochastic matrix in matrix form.** For a stochastic
+matrix `P` on the finite state space `{0, 1, …, M}`, exactly one probability distribution on the
+states is stationary for `P` if and only if exactly one vector `π` on the states has `π ≥ 0`,
+`∑ i, π i = 1` and `π ᵥ* Matrix.of P.prob = π`.
+
+Source: derived here, from `isStationary_iff`, as a `Distribution M` is a vector with these two
+properties and is determined by its values. -/
+theorem existsUnique_isStationary_iff {M : ℕ} {P : StochasticMatrix M} :
+    (∃! π : Distribution M, P.IsStationary π) ↔
+      ∃! π : Fin (M + 1) → ℝ, (∀ i, 0 ≤ π i) ∧ ∑ i, π i = 1 ∧ π ᵥ* Matrix.of P.prob = π := by
+  constructor
+  · rintro ⟨π, hπ, huniq⟩
+    refine ⟨π.val, ⟨π.nonneg, π.sum_one, isStationary_iff.1 hπ⟩, fun w ⟨hw0, hw1, hw⟩ => ?_⟩
+    exact congrArg Distribution.val (huniq ⟨w, hw0, hw1⟩ (isStationary_iff.2 hw))
+  · rintro ⟨π, ⟨hπ0, hπ1, hπ⟩, huniq⟩
+    refine ⟨⟨π, hπ0, hπ1⟩, isStationary_iff.2 hπ, fun w hw => ?_⟩
+    obtain ⟨wv, hw0, hw1⟩ := w
+    obtain rfl : wv = π := huniq wv ⟨hw0, hw1, isStationary_iff.1 hw⟩
+    rfl
+
 /-- Glue: the same statement for the `Fin (M + 1)` API of KolmogorovCycleNecessity.lean
 (`StochasticMatrix`, `Distribution`, `IsStationary`, `DetailedBalance`). -/
 theorem timeReversal_eq_iff_detailedBalance {M : ℕ} (P : StochasticMatrix M)
@@ -152,8 +184,7 @@ theorem timeReversal_eq_iff_detailedBalance {M : ℕ} (P : StochasticMatrix M)
       P.DetailedBalance π := by
   have hP : Matrix.of P.prob ∈ rowStochastic ℝ (Fin (M + 1)) :=
     mem_rowStochastic_iff_sum.mpr ⟨P.nonneg, P.row_sum⟩
-  have hv : π.val ᵥ* Matrix.of P.prob = π.val := funext fun j => by
-    simpa [vecMul, dotProduct] using hstat j
-  exact (ProbabilityTheory.timeReversal_of_vecMul_eq_self_of_pos hP ⟨hpos, π.sum_one⟩ hv).2
+  exact (ProbabilityTheory.timeReversal_of_vecMul_eq_self_of_pos hP ⟨hpos, π.sum_one⟩
+    (isStationary_iff.1 hstat)).2
 
 end StochasticMatrix
