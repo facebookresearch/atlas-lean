@@ -27,7 +27,8 @@ the probability that the chain with transition matrix `P t` started at `x` is ab
 When every state outside `B` reaches `B`, `h_t` is the unique solution of the first-step equations
 outside `B` with boundary values `1` at `z` and `0` on the rest of `B`
 (`Matrix.limUnder_pow_apply_eq_of_harmonic`), so it is the solution of a nonsingular linear system
-whose coefficients are entries of `P t`. By Cramer's rule, if the entries of `P t` are
+whose coefficients are entries of `P t`. By the adjugate formula for the inverse, if the entries
+of `P t` are
 differentiable at `t₀` and the hypotheses hold for every `t` near `t₀`, then `t ↦ h_t(x)` is
 differentiable at `t₀`, and differentiating the first-step equations shows that the derivatives
 `h'(x)` vanish on `B` and solve `h'(x) = ∑_y P'(x, y) h_{t₀}(y) + ∑_y P_{t₀}(x, y) h'(y)` outside
@@ -45,8 +46,6 @@ differentiable at `t₀`, and differentiating the first-step equations shows tha
 * D. A. Levin, Y. Peres and E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed., American
   Mathematical Society (2017), Section 9.2 (absorption probabilities and the first-step
   equations).
-* R. A. Horn and C. R. Johnson, *Matrix Analysis*, 2nd ed., Cambridge University Press (2013),
-  Section 0.8.2 (the adjugate and Cramer's rule).
 -/
 
 @[expose] public section
@@ -81,9 +80,9 @@ every entry `t ↦ P t x y` has derivative `P' x y` at `t₀`. Then there is `h'
 
 Source: derived here. The absorption probabilities solve a nonsingular linear system
 (D. A. Levin, Y. Peres and E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed. (2017),
-Section 9.2), so Cramer's rule (R. A. Horn and C. R. Johnson, *Matrix Analysis*, 2nd ed. (2013),
-Section 0.8.2) writes them as quotients of determinants of matrices with differentiable entries;
-the equations for `h'` come from differentiating the first-step equations. -/
+Section 9.2), so the adjugate formula for the inverse (`Matrix.inv_def`) writes them as quotients
+of determinants of matrices with differentiable entries; the equations for `h'` come from
+differentiating the first-step equations. -/
 theorem hasDerivAt_limUnder_pow_apply {P : ℝ → Matrix X X ℝ} {t₀ : ℝ} {B : Set X} {z : X}
     (hz : z ∈ B)
     (hev : ∀ᶠ t in 𝓝 t₀, P t ∈ rowStochastic ℝ X ∧ (∀ b ∈ B, P t b b = 1) ∧
