@@ -22803,6 +22803,7 @@
   "WantedExt/Biology/StatisticalGenetics/CaseOnlyInteractionWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/StatisticalGenetics/CohenKappaWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/StatisticalGenetics/ConditionalLogisticMatchedSetsWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
+  "WantedExt/Biology/StatisticalGenetics/GchromVARWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/StatisticalGenetics/GoodTuringWanted": {"to": "Probability/statistical-estimation", "title": "Capture–recapture and species richness"},
   "WantedExt/Biology/StatisticalGenetics/HendersonInverseWanted": {"to": "Biology/quantitative-genetics", "title": "Henderson's rules for the inverse numerator relationship matrix"},
   "WantedExt/Biology/StatisticalGenetics/PearsonAitkenLawleySelectionWanted": {"to": "Biology/quantitative-genetics", "title": "Optimal selection indices"},
