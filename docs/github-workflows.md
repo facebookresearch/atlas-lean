@@ -68,7 +68,8 @@ and there.
 | --- | --- | --- | --- |
 | CI | Compiles and checks the Lean libraries, the tools and the graph | Every pull request, merge group and change to `main` | Yes: three required checks |
 | Source diagnostics | Lists possible duplicate definitions and deferred statements | Every pull request, merge group and change to `main` | Only if it breaks: its lists are for information |
-| Bump guard | Checks changes to the versions of Lean and its libraries | Every pull request and merge group | Yes |
+| Bump guard | Checks changes to the versions of Lean and its libraries, and that each author has signed the CLA | Every pull request, again when its labels change, and every merge group | Yes |
+| Auto-merge | Turns on auto-merge, so that a pull request joins the queue once its approvals and required checks pass | When a pull request into `main` opens, is reopened, becomes ready for review, gets new commits or is retargeted to `main`, and by hand for all of them or for one; it acts only once auto-merge is allowed | No |
 | Merge queue retry | Retries a queue test that failed for a technical reason | When a queue test fails; it acts only once switched on | No |
 | Build cache | Saves the queue's build for the next pull requests | Every change to `main` | No |
 | Blueprint Pages | Builds and publishes the website | Every six hours on `main`, which can publish once its wiki build succeeds; on every pull request, where it builds the site only if the change can affect it, and never publishes | No |
@@ -127,9 +128,24 @@ version settings: it must either move all of them forward to one new final
 release that they share, or add something at the current versions. In the
 merge queue it checks again against the latest `main`, so that two pull
 requests that change the versions cannot undo each other. It reads the pull
-request's files without running any of its code.
+request's files without running any of its code. The same check fails unless
+the author of the pull request, and in the merge queue of every pull request
+in the merge group, has signed the Contributor License Agreement, as the CLA
+app records it: with the label *CLA Signed*, or with a successful *Meta CLA
+Check* on the commit tested.
 
 ### Around the merge queue
+
+**Auto-merge** ([`auto-merge.yml`](../.github/workflows/auto-merge.yml)) turns
+on auto-merge for every pull request into `main` that is not a draft, so that
+GitHub adds it to the merge queue as soon as it has its approvals and its
+required checks pass. It changes none of those rules, and it reads the pull
+request without running any of its code. A manual run turns auto-merge on for
+every open pull request that lacks it, or only for the one that its `pr` input
+names; with `dry_run` it lists those pull requests and changes nothing. It
+needs the repository to allow auto-merge. It runs on pull request events
+unless an Actions event policy limits it to manual runs, which is the first of
+the steps that its header comment gives for switching it on.
 
 **Merge queue retry**
 ([`merge-queue-retry.yml`](../.github/workflows/merge-queue-retry.yml)). When a
@@ -275,8 +291,9 @@ saves the result where the bump's own checks and the merge groups find it.
 - Depending on the repository's settings, the workflows of some pull requests
   from forks, such as a first-time contributor's, run only once someone with
   write access approves them.
-- A maintainer approves every change to `.github/` before it is queued
-  ([Ways to help](../CONTRIBUTING.md#ways-to-help)).
+- A code owner approves every change to `.github/` and to the scripts the
+  required checks run, and GitHub enforces it
+  ([`.github/CODEOWNERS`](../.github/CODEOWNERS)).
 
 ## Where to look
 

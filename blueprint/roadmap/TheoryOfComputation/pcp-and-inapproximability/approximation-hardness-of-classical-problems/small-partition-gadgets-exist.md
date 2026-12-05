@@ -6,7 +6,9 @@ For every finite $\gamma$ and $t \ge 1$ there is a partition gadget over $\gamma
 
 Choose the points independently and uniformly from $\{0,1\}^\gamma$; a fixed pair $(P, Q)$ with $|P|+|Q| \le t$ is separated by a random point with probability at least $2^{-t}$, so the stated number of points separates all at most $(2|\gamma|+1)^t$ pairs simultaneously with positive probability by a union bound.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Partition gadget for Set Cover hardness](partition-gadget-for-set-cover.md)
 
