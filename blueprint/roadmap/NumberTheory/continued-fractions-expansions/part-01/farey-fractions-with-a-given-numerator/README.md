@@ -1,12 +1,16 @@
 # Farey fractions with a given numerator
 
 - [Number of Farey fractions with a given numerator](farey-numerator-count.md)
+- [Coprime count above a multiple](card-coprime-ioc-mul-lower.md)
+- [Upper half of a reduced residue system](twice-card-upper-residues.md)
 - [Farey fractions with equal numerators between consecutive unit fractions](farey-between-count.md)
 - [Formula for the number of Farey fractions with a given numerator](farey-numerator-count-formula.md)
 - [Farey fractions with a given numerator below a bound](farey-numerator-count-below.md)
 - [Example: $N_5^{1/2}(1) = 3$](farey-numerator-count-below-five-one-hal.md)
 - [Counting Farey fractions below a bound gives at most the full count](farey-numerator-count-below-le.md)
 - [Number of Farey fractions below a rational number](farey-rank.md)
+- [Farey rank as a sum over numerators](farey-rank-eq-sum-farey-numerator-count.md)
+- [Denominators below the cutoff $2/k$](farey-numerator-count-below-two-div-eq-c.md)
 - [Example: $I_5(1/2) = 4$](farey-rank-five-half.md)
 - [Farey fractions whose numerator is a prime power](farey-numerator-count-prime-pow.md)
 - [Shifting the order of a Farey sequence by multiples of the numerator](farey-numerator-count-add-mul.md)

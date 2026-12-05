@@ -8,6 +8,7 @@ nevertheless converges, and Parisi's prediction for the limit, a variational for
 "replica-symmetry-breaking" parameters, was proved by Talagrand in 2006 after Guerra had
 established the upper bound by Gaussian interpolation.
 
+- [Finite SK heat-bath data](finite-sk-heat-bath-data/README.md)
 - [Sherrington–Kirkpatrick model](sherrington-kirkpatrick-model/README.md)
 
 - [The hierarchical cavity formula for diluted Ising pressure](diluted-ising-cavity-formula.md)

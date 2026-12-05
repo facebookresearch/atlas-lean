@@ -24,3 +24,143 @@
 - [Bag containment with one inequality is undecidable](bag-containment-with-one-inequality.md)
 - [Conjunctive regular path queries](conjunctive-regular-path-queries/README.md)
 - [Conjunctive queries and the Chandra-Merlin theorem](conjunctive-queries-and-the-chandra-merlin-theor/README.md)
+
+- [Contained](contained-2.md)
+
+- [Equivalent](equivalent.md)
+
+- [Hom](hom-2.md)
+
+- [Core](is-core.md)
+
+- [Minimization](is-minimization.md)
+
+- [Isomorphism](iso.md)
+
+- [Query](query.md)
+
+- [Admissible conjunctive queries over a schema](admissible.md)
+
+- [Has Var](has-var.md)
+
+- [Range restriction](safe.md)
+
+- [Atoms](atoms.md)
+
+- [Body Vars](body-vars.md)
+
+- [Consts](consts-2.md)
+
+- [Head Order](head-order.md)
+
+- [Head Vars](head-vars.md)
+
+- [Nodup head Order](nodup-head-order.md)
+
+- [Head reconstruction](reconstruct.md)
+
+- [Reconstruct map](reconstruct-map.md)
+
+- [Size](size.md)
+
+- [Var Order](var-order.md)
+
+- [Satisfies](satisfies-2.md)
+
+- [Schema](schema.md)
+
+- [Term](term.md)
+
+- [Consts](consts.md)
+
+- [Eval](eval.md)
+
+- [Eval subst](eval-subst.md)
+
+- [Is Var](is-var.md)
+
+- [Subst](subst.md)
+
+- [Vars](vars.md)
+
+- [Unions of conjunctive queries over a schema, with a shared head](ucqadmissible.md)
+
+- [UContained](ucontained.md)
+
+- [Active domain of `D` for `Q`, with the constants of `Q`](active-domain.md)
+
+- [Answers](answers-2.md)
+
+- [Answers Adom](answers-adom.md)
+
+- [The two semantics agree on safe queries](answers-adom-eq-answers.md)
+
+- [Answers Adom subset](answers-adom-subset.md)
+
+- [Answers Fin](answers-fin.md)
+
+- [Answers Fin subset](answers-fin-subset.md)
+
+- [Answers of CQ](answers-of-cq.md)
+
+- [Apply mem active Domain of mem body Vars](apply-mem-active-domain-of-mem-body-vars.md)
+
+- [Canon DB](canon-db-2.md)
+
+- [Safe answer sets are the head reconstructions over the active domain](coe-answers-fin.md)
+
+- [Assignment-level containment is answer-set containment](contained-iff-answers-subset-2.md)
+
+- [Homomorphism theorem with constants](contained-iff-hom-2.md)
+
+- [Frozen-body criterion](contained-iff-mem-answers-canon-db.md)
+
+- [Contained of CQ iff](contained-of-cq-iff.md)
+
+- [Extend](extend.md)
+
+- [Extend map apply](extend-map-apply.md)
+
+- [Safe answer sets are finite](finite-answers.md)
+
+- [Freeze](freeze.md)
+
+- [Head Vals](head-vals.md)
+
+- [Hom of CQ iff](hom-of-cq-iff.md)
+
+- [Map extend](map-extend.md)
+
+- [Mem active Domain](mem-active-domain.md)
+
+- [Safe answers lie in the active domain](mem-active-domain-of-mem-answers.md)
+
+- [Mem active Domain of mem head Vals](mem-active-domain-of-mem-head-vals.md)
+
+- [Mem answers](mem-answers-2.md)
+
+- [Mem answers iff reconstruct](mem-answers-iff-reconstruct.md)
+
+- [Mem tuples](mem-tuples.md)
+
+- [Of CQ](of-cq.md)
+
+- [Rel Adom](rel-adom.md)
+
+- [Safe of CQ iff](safe-of-cq-iff.md)
+
+- [Satisfies canon DB](satisfies-canon-db.md)
+
+- [Satisfies of CQ](satisfies-of-cq.md)
+
+- [Satisfying Tuples](satisfying-tuples.md)
+
+- [Tuples](tuples.md)
+
+- [Uanswers](uanswers.md)
+
+- [Answers](answers.md)
+
+- [Assignment-level containment is answer-set containment](contained-iff-answers-subset.md)
+
+- [Mem answers](mem-answers.md)

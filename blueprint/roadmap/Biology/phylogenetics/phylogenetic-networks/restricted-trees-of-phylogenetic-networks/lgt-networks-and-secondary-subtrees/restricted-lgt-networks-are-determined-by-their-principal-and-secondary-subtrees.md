@@ -12,7 +12,7 @@
 
 ## Depends on
 
-- [Rooted SPR distance](../../../../not-yet-classified/rooted-spragreement-forest/rspr-dist.md)
+- [Rooted SPR distance](../../../inference-and-comparison/kernelization-of-maximum-agreement-forests/rooted-spragreement-forest/rspr-dist.md)
 - [Rooted triplet](../../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/triplet.md)
 - [Cluster system displaying a triplet](../../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/displays-triplet.md)
 

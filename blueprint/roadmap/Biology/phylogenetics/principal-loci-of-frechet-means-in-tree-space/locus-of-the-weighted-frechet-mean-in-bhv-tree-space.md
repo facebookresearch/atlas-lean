@@ -16,7 +16,7 @@ The source (Theorem 1) prints "the locus of the Fréchet mean is a submanifold o
 
 ## Depends on
 
-- [BHV tree space is CAT(0)](../../not-yet-classified/phylogenetic-tree-space/tree-space-is-cat0.md)
+- [BHV tree space is CAT(0)](../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space-is-cat0.md)
 
 ## Expansion
 

@@ -7,3 +7,7 @@ Characterizations of [weakly compact cardinals](../is-weakly-compact.md) and the
 - [Stationary reflection at a weakly compact cardinal](stationary-reflection-at-weakly-compact-cardinals.md)
 - [Weakly compact cardinals are Mahlo](weakly-compact-cardinals-are-mahlo.md)
 - [Measurable cardinals are weakly compact](measurable-cardinals-are-weakly-compact.md)
+- [Chain mk le](chain-mk-le.md)
+- [Not is Aronszajn Tree At iff](not-is-aronszajn-tree-at-iff.md)
+- [Tree property in terms of chains](has-tree-property-iff.md)
+- [Exists chain](exists-chain.md)

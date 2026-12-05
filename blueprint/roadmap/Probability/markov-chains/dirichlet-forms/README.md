@@ -116,3 +116,7 @@ in which quasi-regularity is phrased.
   Beurling and Deny as an axiomatic potential theory; nests, exceptional sets and quasi-continuity
   extend the classical notions.
 - [Effective resistance and electrical networks](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/README.md): for a reversible chain with conductances $\pi(x) P(x, y)$, the Dirichlet form is the network energy, whose minimum over potentials equal to $0$ and $1$ at two states is their effective conductance (Dirichlet's principle).
+
+- [Second-moment formula for weighted variance](weighted-variance-eq-sum-sq-sub.md)
+
+- [Centered weighted-variance formula](weighted-variance-eq-sum-mul-sq-sub-mean.md)
