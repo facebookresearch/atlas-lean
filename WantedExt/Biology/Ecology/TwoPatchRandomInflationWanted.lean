@@ -61,7 +61,7 @@ noncomputable def durationSignal (S : ℕ → ℝ) (t : ℝ) : ℝ :=
   if ∃ j : ℕ, ∑ k ∈ Finset.range (2 * j), S k ≤ t ∧ t < ∑ k ∈ Finset.range (2 * j + 1), S k
   then 1 else -1
 
-/-- **Log-ratio flow of one phase of the two-patch model.** For reals `m`, `u`, `s` and `v`,
+/-- **Log-ratio along one phase of the two-patch model.** For reals `m`, `u`, `s` and `v`,
 `logRatioFlow m u s v = (1/2) log (y₁ / y₂)` for `(y₁, y₂) = phaseFlow 0 m u s (eᵛ, e⁻ᵛ)`, with
 `x / 0` read as `0`, `log x` read as `log |x|` for `x < 0`, and `log 0` read as `0`.
 
@@ -81,9 +81,9 @@ measure, gives measure `0` to the complement of the interval
 `((v, s), s') ↦ φ⁻_{s'}(φ⁺_s(v))`, where `φ⁺ = logRatioFlow m 1` and `φ⁻ = logRatioFlow m (-1)`,
 with `1 / 0` read as `0`.
 
-Benaïm, Lobry, Sari and Strickler obtain such a law, for `m > 0` and durations of law `μ`, as the
-limit law `V∞⁻` of the log-ratio after an even number of switches, which lies in
-`[V_m⁻, V_m⁺]` with `V_m^± = ±(1/2) arsinh (1/m)` (their Lemma 2.11 and equation (20)).
+Benaïm, Lobry, Sari and Strickler consider, for `m > 0` and durations of law `μ`, the limit law
+`V∞⁻` of the log-ratio after an even number of switches, which lies in `[V_m⁻, V_m⁺]` with
+`V_m^± = ±(1/2) arsinh (1/m)` (their Lemma 2.11 and equation (20)).
 
 Source: Benaïm, Lobry, Sari and Strickler (2023), Lemma 2.11 and Appendix H. -/
 def IsStationaryLogRatioLaw (m : ℝ) (μ ν : Measure ℝ) : Prop :=
