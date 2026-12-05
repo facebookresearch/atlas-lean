@@ -7,21 +7,22 @@ unity.
 
 ## Construction
 
-First pass to the perfect closure and then take the fixed field of a pro-ell
-Sylow subgroup of its absolute Galois group.
+In characteristic zero use k itself as the perfect base F. In positive characteristic use the perfect closure F of k. Choose a maximal prime-to-ell intermediate L/F in an algebraic closure Omega. The subgroup P=Gal(Omega/L) is closed, its finite quotient images are Sylow ell-subgroups, and its fixed field is L. For every finite N/k inside L, the positive-characteristic formula [N:k]=p^s[NF:F] proves the required prime-to-ell degree property.
 
 ## Depends on
+
+- [Fields](../../../../Algebra/rings-and-fields/field.md)
+- [Finite field extensions and their degrees](../../../../FieldTheory/extensions-and-closure/prime-to-ell-extensions/finite-field-extension.md)
+- [Perfect fields](../../../../FieldTheory/extensions-and-closure/perfect-closures/perfect-field.md)
+- [Galois groups as profinite groups](../../../../FieldTheory/galois-theory/profinite-galois-correspondence/galois-group-as-profinite-group.md)
+
+## Proof depends on
+
+- [The perfect-closure and Galois Sylow extension](../../../../FieldTheory/extensions-and-closure/prime-to-ell-extensions/perfect-closure-galois-sylow-extension.md)
+- [The perfectness and finite Galois characterization](../../../../FieldTheory/extensions-and-closure/prime-to-ell-extensions/ell-special-finite-galois-characterization.md)
+- [Roots of unity in fields with no prime-to-ell extension](../../../../FieldTheory/extensions-and-closure/prime-to-ell-extensions/ell-special-roots-of-unity.md)
 
 ## Sources
 
 - Haesemeyer–Weibel, The Norm Residue Theorem in Motivic Cohomology, Annals of Mathematics Studies 200 (2019), ISBN 9780691181820 — [checked edition](https://press.princeton.edu/books/hardcover/9780691181820/the-norm-residue-theorem-in-motivic-cohomology), Definition 1.9 and transfer argument 1.2.
-
-## Expansion
-
-Supply the finite-extension degree and perfect-closure constructions, the absolute
-Galois group as a profinite group, and the closed-subgroup Galois correspondence.
-Prove the profinite Sylow existence and fixed-field characterization used in the
-construction. In positive characteristic different from ell, purely inseparable
-extensions have prime-to-ell degree; perfectness is therefore necessary for the
-characterization by the absolute Galois group. These field and profinite-group
-prerequisites remain to be expanded into linked articles.
+- J. S. Milne, Fields and Galois Theory, version 5.10 (September 2022), <https://www.jmilne.org/math/CourseNotes/FT.pdf>, Proposition 2.24 and Remark 3.15 for the positive-characteristic perfectness and degree qualification.

@@ -8,3 +8,5 @@
 ## Integrally closed domains
 
 - [Integrality via equality of minimal polynomials](minpoly-eq-map-iff-is-integral.md)
+
+- [Degree of an algebraic simple extension](simple-extension-degree.md)
