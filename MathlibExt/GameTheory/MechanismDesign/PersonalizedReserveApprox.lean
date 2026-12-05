@@ -26,14 +26,16 @@ optimal expected revenue. This file proves the single-item case, for the eager a
 bidder `i`'s value has a continuous positive density `f i` on `[a i, b i]` with `0 ≤ a i < b i`,
 independently across bidders.
 
-* `monopolyReserve`: the least value of `[a, b]` with nonnegative virtual value. For a regular
+* `monopolyReserve`: the infimum of the values in `[a, b]` with nonnegative virtual value.
+  Under the stated density and support assumptions this infimum is attained. For a regular
   bidder (virtual value monotone on `[a, b]`) the virtual value is nonnegative exactly from this
   point on (`virtualValue_nonneg_of_monopolyReserve_le`,
   `monopolyReserve_le_of_virtualValue_nonneg`).
 * `integral_revenue_le_two_mul_eagerReserve` gives the comparison under explicit reserve and
   virtual-value conditions. `integral_revenue_le_two_mul_monopolyReserve` discharges those
   conditions for the personalized monopoly reserves. The comparison is against any measurable,
-  interim incentive-compatible mechanism with integrable payments, interim individual rationality
+  interim incentive-compatible mechanism with jointly integrable payments and integrable
+  payments after fixing any own report in its support, interim individual rationality
   at the lowest types, and single-item allocation constraints almost everywhere.
 * `integral_revenue_le_two_mul_anonymousReserve`: for identically distributed bidders the
   monopoly reserves coincide, and the bound holds for the anonymous reserve auction.
@@ -63,20 +65,6 @@ open MeasureTheory Set SingleParameter
 section Measurability
 
 variable {n : ℕ} [Nonempty (Fin n)]
-
-theorem measurableSet_vickreyWinner_eq (i : Fin n) :
-    MeasurableSet {b : Fin n → ℝ | vickreyWinner b = i} := by
-  have he : {b : Fin n → ℝ | vickreyWinner b = i} =
-      (⋂ j, {b : Fin n → ℝ | b j ≤ b i}) ∩ ⋂ j, {b : Fin n → ℝ | j < i → b j < b i} := by
-    ext b
-    simp only [vickreyWinner_eq_iff, mem_ofPred_eq, mem_inter_iff, mem_iInter]
-  rw [he]
-  refine (MeasurableSet.iInter fun j =>
-    measurableSet_le (measurable_pi_apply j) (measurable_pi_apply i)).inter
-      (MeasurableSet.iInter fun j => ?_)
-  by_cases hj : j < i
-  · simpa [hj] using measurableSet_lt (measurable_pi_apply j) (measurable_pi_apply i)
-  · simp [hj]
 
 theorem measurable_vickreyWinner : Measurable (vickreyWinner : (Fin n → ℝ) → Fin n) :=
   measurable_to_countable' fun i => by
@@ -157,7 +145,8 @@ theorem measurable_eagerReserve_pay (r : Fin n → ℝ) (i : Fin n) :
   simp only [eagerReserve_pay]
   exact Measurable.ite (measurableSet_wins r i) (measurable_eagerPrice r) measurable_const
 
-/-- With nonnegative reserves, a payment is between `0` and the bidder's bid. -/
+/-- With nonnegative reserves, bidder `i`'s payment is between `0` and `max (b i) 0`, including
+when its bid is negative. -/
 theorem eagerReserve_pay_mem {r : Fin n → ℝ} (hr : 0 ≤ r) (b : Fin n → ℝ) (i : Fin n) :
     0 ≤ (eagerReserve n r).pay b i ∧ (eagerReserve n r).pay b i ≤ max (b i) 0 := by
   rw [eagerReserve_pay]
@@ -193,11 +182,11 @@ theorem sum_mul_eagerReserve_alloc (r t : Fin n → ℝ) (g : Fin n → ℝ) :
   · next h =>
     exact Finset.sum_eq_zero fun i _ => ite_eq_right (fun hw => h hw.1)
 
-/-- **Pointwise Hartline–Roughgarden inequality.** Let `g i` be a score of bidder `i` (its
-virtual value at the profile `t`) that is nonnegative once `t i` clears the reserve `r i`, is
-positive only if `t i` clears `r i`, and never exceeds `t i`. Then for every fractional
-allocation `q` of at most one unit, the score of `q` is at most the eager auction's score plus its
-revenue at `t`. -/
+/-- **Pointwise Hartline–Roughgarden inequality.** For nonnegative reserves, suppose each
+bidder’s score is at most its bid, is nonnegative when the bid clears its reserve, and is
+positive only when the bid clears it. The total score of any nonnegative fractional allocation of
+at most one unit is at most the eager allocation’s score plus the eager payments at that profile.
+-/
 theorem sum_mul_le_eagerReserve {r : Fin n → ℝ} (hr : 0 ≤ r) (t g q : Fin n → ℝ)
     (hA : ∀ i, r i ≤ t i → 0 ≤ g i) (hB : ∀ i, 0 < g i → r i ≤ t i) (hle : ∀ i, g i ≤ t i)
     (hq0 : ∀ i, 0 ≤ q i) (hq1 : ∑ i, q i ≤ 1) :
@@ -298,9 +287,8 @@ noncomputable def nonnegVirtualSet (f : ℝ → ℝ) (a b : ℝ) (hf1 : ∫ t in
     Set ℝ :=
   Icc a b ∩ virtualValue f a b hf1 ⁻¹' Ici 0
 
-/-- **Monopoly reserve.** The least value in `[a, b]` whose virtual value is nonnegative. For a
-regular bidder this is the zero of the virtual value (or `a` if the virtual value is positive
-throughout), the price that Hartline and Roughgarden use as the bidder's monopoly reserve. -/
+/-- **Monopoly reserve.** The infimum of the values in `[a, b]` at which the virtual value is
+nonnegative, for a density normalized on the interval. -/
 noncomputable def monopolyReserve (f : ℝ → ℝ) (a b : ℝ) (hf1 : ∫ t in a..b, f t = 1) : ℝ :=
   sInf (nonnegVirtualSet f a b hf1)
 
@@ -316,12 +304,14 @@ theorem monopolyReserve_mem (hab : a < b) (hb : 0 ≤ b) (hfc : ContinuousOn f (
       rw [virtualValue_right]; exact hb⟩
   exact hclosed.csInf_mem hne ⟨a, fun _ hx => hx.1.1⟩
 
-/-- A value of nonnegative virtual value is at least the monopoly reserve. -/
+/-- For a normalized density on `[a, b]`, a value in `[a, b]` with nonnegative virtual value is
+at least the monopoly reserve. -/
 theorem monopolyReserve_le_of_virtualValue_nonneg (hf1 : ∫ t in a..b, f t = 1) {v : ℝ}
     (hv : v ∈ Icc a b) (h : 0 ≤ virtualValue f a b hf1 v) : monopolyReserve f a b hf1 ≤ v :=
   csInf_le ⟨a, fun _ hx => hx.1.1⟩ ⟨hv, h⟩
 
-/-- **Regularity.** For a monotone virtual value, every value above the monopoly reserve has a
+/-- **Regularity.** For a continuous, positive, normalized density on `[a, b]` with `a < b`, `0 ≤
+b`, and monotone virtual value, every value in `[a, b]` at or above the monopoly reserve has
 nonnegative virtual value. -/
 theorem virtualValue_nonneg_of_monopolyReserve_le (hab : a < b) (hb : 0 ≤ b)
     (hfc : ContinuousOn f (Icc a b)) (hfpos : ∀ t ∈ Icc a b, 0 < f t)
@@ -336,8 +326,8 @@ theorem le_monopolyReserve (hab : a < b) (hb : 0 ≤ b) (hfc : ContinuousOn f (I
     a ≤ monopolyReserve f a b hf1 :=
   (monopolyReserve_mem hab hb hfc hfpos hf1).1.1
 
-/-- The derivative of the one-bidder revenue curve `p ↦ p (1 - F p)` at an interior point is
-`-(φ p) f p`. -/
+/-- For a continuous, normalized density `f` on `[a, b]`, at an interior price `x` with `f x ≠ 0`
+the derivative of posted-price revenue is `-φ(x) f(x)`, where `φ` is the virtual value. -/
 theorem hasDerivAt_postedRevenue (hfc : ContinuousOn f (Icc a b))
     (hf1 : ∫ t in a..b, f t = 1) {x : ℝ} (hx : x ∈ Ioo a b) (hfx : f x ≠ 0) :
     HasDerivAt (fun p => p * (1 - ∫ s in a..p, f s))
@@ -354,8 +344,9 @@ theorem hasDerivAt_postedRevenue (hfc : ContinuousOn f (Icc a b))
   convert h using 1
   ring
 
-/-- **The monopoly reserve is a monopoly price.** For a regular bidder (monotone virtual value),
-the monopoly reserve maximizes the posted-price revenue `p (1 - F p)` over the support. -/
+/-- **Maximal posted-price revenue on the support.** For a continuous, positive, normalized
+density on `[a, b]` with `a < b`, `0 ≤ b`, and monotone virtual value, the monopoly reserve
+maximizes posted-price revenue over `[a, b]`. -/
 theorem postedRevenue_le_monopolyReserve (hab : a < b) (hb : 0 ≤ b)
     (hfc : ContinuousOn f (Icc a b)) (hfpos : ∀ t ∈ Icc a b, 0 < f t)
     (hf1 : ∫ t in a..b, f t = 1) (hreg : MonotoneOn (virtualValue f a b hf1) (Icc a b))
@@ -511,8 +502,9 @@ theorem eagerReserve_interim_utility (hr : 0 ≤ r) (i : Fin n) (v z : ℝ) :
     ((integrable_eagerReserve_alloc_update μ i z).const_mul v)
     (integrable_eagerReserve_pay_update μ hr i z)]
 
-/-- **Dominant-strategy truthfulness integrates to Bayesian truthfulness**, under every finite
-measure on profiles, on every interval of values. -/
+/-- **Dominant-strategy truthfulness integrates to Bayesian truthfulness.** With nonnegative
+reserves, the eager auction is interim incentive-compatible on every interval of values under any
+finite measure on bid profiles. -/
 theorem eagerReserve_isIncentiveCompatibleOn (hr : 0 ≤ r) (i : Fin n) (lo hi : ℝ) :
     IsIncentiveCompatibleOn (interimAlloc μ (eagerReserve n r).alloc i)
       (interimPayment μ (eagerReserve n r).pay i) lo hi := by
@@ -525,7 +517,8 @@ theorem eagerReserve_isIncentiveCompatibleOn (hr : 0 ≤ r) (i : Fin n) (lo hi :
   · exact ((integrable_eagerReserve_alloc_update μ i v).const_mul v).sub
       (integrable_eagerReserve_pay_update μ hr i v)
 
-/-- **Interim individual rationality** of the eager auction, at every value. -/
+/-- **Interim individual rationality.** With nonnegative reserves, truthful interim utility in
+the eager auction is nonnegative at every value under any finite measure on bid profiles. -/
 theorem eagerReserve_truthfulUtility_nonneg (hr : 0 ≤ r) (i : Fin n) (v : ℝ) :
     0 ≤ truthfulUtility (interimAlloc μ (eagerReserve n r).alloc i)
       (interimPayment μ (eagerReserve n r).pay i) v := by
@@ -533,8 +526,9 @@ theorem eagerReserve_truthfulUtility_nonneg (hr : 0 ≤ r) (i : Fin n) (v : ℝ)
   rw [eagerReserve_interim_utility μ hr]
   exact integral_nonneg fun t => utility_update_self_nonneg hr i v t
 
-/-- **No rent at or below the reserve.** A bidder whose value is at most its reserve gets zero
-interim utility (it only ever wins at a price of at least its reserve). -/
+/-- **Upper bound on utility at or below the reserve.** With nonnegative reserves, a bidder whose
+value is at or below its own reserve has truthful interim utility at most zero under any finite
+measure on bid profiles. -/
 theorem eagerReserve_truthfulUtility_nonpos (hr : 0 ≤ r) (i : Fin n) {v : ℝ} (hv : v ≤ r i) :
     truthfulUtility (interimAlloc μ (eagerReserve n r).alloc i)
       (interimPayment μ (eagerReserve n r).pay i) v ≤ 0 := by
@@ -563,13 +557,15 @@ theorem integrable_eagerReserve_pay (hab : ∀ i, a i < b i)
   rw [Real.norm_eq_abs, abs_of_nonneg h0]
   exact h1.trans (max_le (ht i).2 ((ha0 i).trans (hab i).le))
 
-/-- **Hartline–Roughgarden, single item (Theorem 3.7, general reserve form).** Let bidder `i`'s
-value have a continuous positive density `f i` on `[a i, b i]`, `0 ≤ a i < b i`, independently.
-Let the reserves satisfy `a i ≤ r i`, and let each virtual value be nonnegative from `r i` on and
-positive only from `r i` on. Then every Bayesian incentive-compatible mechanism `(p, x)` (in the
-form of `integral_sum_payment_eq`) that is interim individually rational at the lowest types and
-allocates at most one unit at almost every profile earns at most twice the expected revenue of the
-eager personalized-reserve auction `eagerReserve n r`. -/
+/-- **Hartline–Roughgarden, single item (Theorem 3.7, general reserve form).** Consider one item
+and independent buyers with continuous, positive, normalized densities on `[a i, b i]`, where `0
+≤ a i < b i`. Each reserve is at least its buyer’s lowest type. On the support, the virtual value
+is nonnegative at or above the reserve and is positive only at or above it. Allocations are
+measurable, lie in `[0, 1]`, and sum to at most one almost surely. Each payment is integrable
+under the product law, both jointly and after fixing any own report in its support. The
+comparator is interim incentive-compatible on each support and interim individually rational at
+each lowest type. Expected comparator revenue is at most twice expected eager revenue with those
+reserves. -/
 theorem integral_revenue_le_two_mul_eagerReserve (hab : ∀ i, a i < b i) (ha0 : ∀ i, 0 ≤ a i)
     (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
     (hfpos : ∀ i, ∀ t ∈ Icc (a i) (b i), 0 < f i t) (hf1 : ∀ i, ∫ t in a i..b i, f i t = 1)
@@ -646,11 +642,14 @@ theorem integral_revenue_le_two_mul_eagerReserve (hab : ∀ i, a i < b i) (ha0 :
       ≤ 0 := Finset.sum_nonpos fun i _ => hVU i
   linarith
 
-/-- **Hartline–Roughgarden, single item (Theorem 3.7).** For independent regular bidders
-(continuous positive densities on `[a i, b i]` with `0 ≤ a i < b i` and monotone virtual values),
-every Bayesian incentive-compatible, interim individually rational mechanism selling at most one
-unit earns at most twice the expected revenue of the eager second-price auction with individual
-monopoly reserves. -/
+/-- **Hartline–Roughgarden, single item (Theorem 3.7).** For one item, buyers have independent,
+continuous, positive, normalized densities on compact nonnegative intervals of positive length
+and monotone virtual values. Allocations are measurable, lie in `[0, 1]`, and sum to at most one
+almost surely. Each payment is integrable under the product law, both jointly and after fixing
+any own report in its support. The comparator is interim incentive-compatible on each support and
+interim individually rational at each lowest type. Expected comparator revenue is at most twice
+the expected revenue of the eager auction with personalized monopoly reserves (Hartline and
+Roughgarden, Theorem 3.7). -/
 theorem integral_revenue_le_two_mul_monopolyReserve (hab : ∀ i, a i < b i)
     (ha0 : ∀ i, 0 ≤ a i) (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
     (hfpos : ∀ i, ∀ t ∈ Icc (a i) (b i), 0 < f i t) (hf1 : ∀ i, ∫ t in a i..b i, f i t = 1)
@@ -677,9 +676,14 @@ theorem integral_revenue_le_two_mul_monopolyReserve (hab : ∀ i, a i < b i)
     (fun i v hv h => monopolyReserve_le_of_virtualValue_nonneg (hf1 i) hv h.le)
     hpm hp hfeas hx hxs hIC hIR
 
-/-- **Identical regular bidders: the anonymous reserve.** When all bidders share one regular
-value law, the monopoly reserves coincide, and the bound holds for the second-price auction with
-the common monopoly reserve as anonymous reserve. -/
+/-- **Identical regular bidders: the anonymous reserve.** For one item, buyers are independent
+draws from the same continuous, positive, normalized density on a compact nonnegative interval of
+positive length, with monotone virtual value. Allocations are measurable, lie in `[0, 1]`, and
+sum to at most one almost surely. Each payment is integrable under the product law, both jointly
+and after fixing any own report in its support. The comparator is interim incentive-compatible on
+each support and interim individually rational at each lowest type. Expected comparator revenue
+is at most twice the expected revenue of the second-price auction with the common monopoly
+reserve. -/
 theorem integral_revenue_le_two_mul_anonymousReserve {f₀ : ℝ → ℝ} {a₀ b₀ : ℝ}
     (hab : a₀ < b₀) (ha0 : 0 ≤ a₀) (hfc : ContinuousOn f₀ (Icc a₀ b₀))
     (hfpos : ∀ t ∈ Icc a₀ b₀, 0 < f₀ t) (hf1 : ∫ t in a₀..b₀, f₀ t = 1)
@@ -707,9 +711,10 @@ theorem integral_revenue_le_two_mul_anonymousReserve {f₀ : ℝ → ℝ} {a₀ 
     (b := fun _ => b₀) (fun _ => hab) (fun _ => ha0) (fun _ => hfc) (fun _ => hfpos)
     (fun _ => hf1) (fun _ => hreg) hpm hp hfeas hx hxs hIC hIR
 
-/-- **Monopoly reserves versus any other personalized reserves.** For independent regular
-bidders, the eager auction with any nonnegative reserves `r'` earns at most twice the eager
-auction with the monopoly reserves. -/
+/-- **Monopoly reserves versus any other personalized reserves.** For independent buyers with
+continuous, positive, normalized densities on compact nonnegative intervals of positive length
+and monotone virtual values, the eager auction with any nonnegative reserves earns in expectation
+at most twice the eager auction with personalized monopoly reserves. -/
 theorem integral_eagerReserve_le_two_mul_monopolyReserve (hab : ∀ i, a i < b i)
     (ha0 : ∀ i, 0 ≤ a i) (hfc : ∀ i, ContinuousOn (f i) (Icc (a i) (b i)))
     (hfpos : ∀ i, ∀ t ∈ Icc (a i) (b i), 0 < f i t) (hf1 : ∀ i, ∫ t in a i..b i, f i t = 1)
