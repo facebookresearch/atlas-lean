@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/SmallObject/CellularNormalization/Attachments.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "36acecf53a696f0f23692816016092bd04e5d6391960bb763bc253c0a5ab83fe", "rationale": "Retain the original relative-cell normalization, and expose its actual endpoint leg through the original inner and outer endpoint components for clients using the public two-module lexicographic colimit API."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/SmallObject/CellularNormalization/OriginalShapes.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "9d68e0cc745ebd2c6a61b3ff73b7c2a0f0b494dfb9a1b6b2c1845b7c6986fcea", "rationale": "Retain the original choices on all nonmaximal shapes and the singleton completion at maximal stages, and expose the flattening diagram of that same normalized cellular witness for downstream consumers."}
+  ]
+}
