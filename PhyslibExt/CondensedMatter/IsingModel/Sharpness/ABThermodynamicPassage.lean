@@ -127,6 +127,49 @@ lemma abtp_hasDerivAt_characteristic
   rw [map_add, map_smul]
   ring
 
+/-- If `a ≤ J * ((m + ε) * dh)` for every `ε > 0`, then `a ≤ J * (m * dh)`. -/
+private lemma abtp_le_of_forall_pos_add (a J m dh : Real)
+    (h : forall epsilon : Real, 0 < epsilon -> a <= J * ((m + epsilon) * dh)) :
+    a <= J * (m * dh) := by
+  have hlim : Tendsto (fun epsilon : Real => J * ((m + epsilon) * dh))
+      (𝓝[>] 0) (𝓝 (J * (m * dh))) := by
+    have hcont : Continuous (fun epsilon : Real => J * ((m + epsilon) * dh)) := by
+      fun_prop
+    simpa using (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
+  exact ge_of_tendsto hlim (eventually_nhdsWithin_of_forall h)
+
+/-- Suppose each `f n` has derivative `db n t - c * dh n t` at every `t`, and that for
+`t ∈ Icc 0 d` we have `db n t ≤ J * (C n t * dh n t)`, `0 ≤ dh n t`, `J * C n t ≤ c` and
+`f n t → g t`. Then `g` is antitone on `Icc 0 d`. -/
+private lemma abtp_antitoneOn_of_tendsto_deriv_le
+    (f : Nat -> Real -> Real) (g : Real -> Real) (db dh C : Nat -> Real -> Real)
+    (J c d : Real)
+    (hline : forall n t, HasDerivAt (f n) (db n t - c * dh n t) t)
+    (hab : forall n t, t ∈ Icc (0 : Real) d -> db n t <= J * (C n t * dh n t))
+    (hdh : forall n t, t ∈ Icc (0 : Real) d -> 0 <= dh n t)
+    (hcoef : forall n t, t ∈ Icc (0 : Real) d -> J * C n t <= c)
+    (hconv : forall t, t ∈ Icc (0 : Real) d ->
+      Tendsto (fun n => f n t) atTop (nhds (g t))) :
+    AntitoneOn g (Icc (0 : Real) d) := by
+  have hanti : forall n, AntitoneOn (f n) (Icc (0 : Real) d) := by
+    intro n
+    apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 d)
+      (f' := fun t => db n t - c * dh n t)
+    · intro t ht
+      exact (hline n t).continuousAt.continuousWithinAt
+    · intro t ht
+      exact (hline n t).hasDerivWithinAt
+    · intro t ht
+      rw [interior_Icc] at ht
+      replace ht := Ioo_subset_Icc_self ht
+      calc
+        db n t - c * dh n t <= J * (C n t * dh n t) - c * dh n t :=
+          sub_le_sub_right (hab n t ht) _
+        _ = (J * C n t - c) * dh n t := by ring
+        _ <= 0 := mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr (hcoef n t ht)) (hdh n t ht)
+  exact antitoneOn_of_frequently_antitoneOn_of_tendsto
+    (Filter.Eventually.of_forall hanti).frequently hconv
+
 lemma abtp_inequality_at_of_characteristics
     (Mn : Nat -> Real -> Real -> Real) (M : Real -> Real -> Real)
     (J beta h : Real)
@@ -185,78 +228,24 @@ lemma abtp_inequality_at_of_characteristics
           hmonoField n (beta + d) (by nlinarith [hc, ht.1])
         _ <= M (beta + d) h := hle n (beta + d) h
         _ <= M beta h + epsilon := hMd.le
-    have hanti : forall n, AntitoneOn (fn n) (Icc (0 : Real) d) := by
-      intro n
-      apply antitoneOn_of_deriv_nonpos (convex_Icc 0 d)
-      · intro t ht
-        exact (hlineFinite n c t).continuousAt.continuousWithinAt
-      · intro t ht
-        exact (hlineFinite n c t).differentiableAt.differentiableWithinAt
-      · intro t ht
-        rw [interior_Icc, mem_Ioo] at ht
-        rw [(hlineFinite n c t).deriv]
-        let db := deriv (fun b => Mn n b (h - c * t)) (beta + t)
-        let dh := deriv (fun y => Mn n (beta + t) y) (h - c * t)
-        have hab : db <= J * (Mn n (beta + t) (h - c * t) * dh) :=
-          hfinite n (beta + t) (h - c * t)
-        have hdh : 0 <= dh := hfield n (beta + t) (h - c * t)
-        have hcoef : J * Mn n (beta + t) (h - c * t) <= c := by
-          dsimp [c]
-          exact mul_le_mul_of_nonneg_left
-            (hbound n t ⟨ht.1.le, ht.2.le⟩) hJ
-        calc
-          db - c * dh <= J * (Mn n (beta + t) (h - c * t) * dh) - c * dh :=
-            sub_le_sub_right hab _
-          _ = (J * Mn n (beta + t) (h - c * t) - c) * dh := by ring
-          _ <= 0 := mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hcoef) hdh
-    have hgle : forall t, t ∈ Icc (0 : Real) d -> g t <= g 0 := by
-      intro t ht
-      apply le_of_tendsto_of_tendsto
-        (hconv (beta + t) (h - c * t))
-        (hconv (beta + 0) (h - c * 0))
-      exact Filter.Eventually.of_forall (fun n =>
-        hanti n (left_mem_Icc.mpr hd.le) ht ht.1)
-    have hlocal : IsLocalMaxOn g (Ici (0 : Real)) 0 := by
-      filter_upwards [self_mem_nhdsWithin,
-        mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hd)] with t ht0 htd
-      exact hgle t ⟨ht0, htd.le⟩
-    have hone : (1 : Real) ∈ posTangentConeAt (Ici (0 : Real)) 0 := by
-      rw [one_mem_posTangentConeAt_iff_mem_closure]
-      rw [show Ioi (0 : Real) ∩ Ici 0 = Ioi 0 by
-        ext x
-        simp only [mem_inter_iff, mem_Ioi, mem_Ici]
-        constructor
-        · rintro ⟨hx, _⟩
-          exact hx
-        · intro hx
-          exact ⟨hx, le_of_lt hx⟩]
-      rw [closure_Ioi]
-      exact mem_Ici.mpr le_rfl
-    have hdir := hlocal.hasFDerivWithinAt_nonpos
-      (hlineLimit c).hasFDerivAt.hasFDerivWithinAt hone
+    have hganti : AntitoneOn g (Icc (0 : Real) d) :=
+      abtp_antitoneOn_of_tendsto_deriv_le fn g
+        (fun n t => deriv (fun b => Mn n b (h - c * t)) (beta + t))
+        (fun n t => deriv (fun y => Mn n (beta + t) y) (h - c * t))
+        (fun n t => Mn n (beta + t) (h - c * t)) J c d
+        (fun n t => hlineFinite n c t)
+        (fun n t _ => hfinite n (beta + t) (h - c * t))
+        (fun n t _ => hfield n (beta + t) (h - c * t))
+        (fun n t ht => mul_le_mul_of_nonneg_left (hbound n t ht) hJ)
+        (fun t _ => hconv (beta + t) (h - c * t))
     have hchar : deriv (fun b => M b h) beta -
         c * deriv (fun y => M beta y) h <= 0 := by
-      simpa using hdir
+      rw [← (hlineLimit c).hasDerivWithinAt.derivWithin
+        (uniqueDiffOn_Icc hd 0 (left_mem_Icc.mpr hd.le))]
+      exact hganti.derivWithin_nonpos
     dsimp [c] at hchar
     nlinarith
-  let dh := deriv (fun y => M beta y) h
-  by_cases hcoef : 0 < J * dh
-  · apply le_of_forall_pos_le_add
-    intro delta hdelta
-    have he := hepsilon (delta / (J * dh)) (div_pos hdelta hcoef)
-    have hprodne : J * dh ≠ 0 := hcoef.ne'
-    have hJne : J ≠ 0 := fun hzero => hprodne (mul_eq_zero.mpr (Or.inl hzero))
-    have hdhne : dh ≠ 0 := fun hzero => hprodne (mul_eq_zero.mpr (Or.inr hzero))
-    calc
-      deriv (fun b => M b h) beta <=
-          J * ((M beta h + delta / (J * dh)) * dh) := he
-      _ = J * (M beta h * dh) + delta := by
-        field_simp [hJne, hdhne]
-  · have he := hepsilon 1 zero_lt_one
-    have hnonpos : J * dh <= 0 := le_of_not_gt hcoef
-    calc
-      deriv (fun b => M b h) beta <= J * ((M beta h + 1) * dh) := he
-      _ <= J * (M beta h * dh) := by nlinarith
+  exact abtp_le_of_forall_pos_add _ J (M beta h) (deriv (fun y => M beta y) h) hepsilon
 
 lemma abtp_inequality_at_of_jointDifferentiable
     (Mn : Nat -> Real -> Real -> Real) (M : Real -> Real -> Real)
@@ -367,80 +356,24 @@ lemma abtp_inequality_at_of_characteristics_physical
           hmonoField n (beta + d) hbd hpt.2 hh.le (by nlinarith [hc, ht.1])
         _ <= M (beta + d) h := hle n (beta + d) h hbd hh.le
         _ <= M beta h + epsilon := hMd.le
-    have hanti : forall n, AntitoneOn (fn n) (Icc (0 : Real) d) := by
-      intro n
-      apply antitoneOn_of_deriv_nonpos (convex_Icc 0 d)
-      · intro t ht
-        exact (hlineFinite n c t).continuousAt.continuousWithinAt
-      · intro t ht
-        exact (hlineFinite n c t).differentiableAt.differentiableWithinAt
-      · intro t ht
-        rw [interior_Icc, mem_Ioo] at ht
-        rw [(hlineFinite n c t).deriv]
-        let db := deriv (fun b => Mn n b (h - c * t)) (beta + t)
-        let dh := deriv (fun y => Mn n (beta + t) y) (h - c * t)
-        have hpt := hphysical t ⟨ht.1.le, ht.2.le⟩
-        have hab : db <= J * (Cn n (beta + t) (h - c * t) * dh) :=
-          hfinite n (beta + t) (h - c * t) hpt.1 hpt.2
-        have hdh : 0 <= dh := hfield n (beta + t) (h - c * t) hpt.1 hpt.2
-        have hcoef : J * Cn n (beta + t) (h - c * t) <= c := by
-          dsimp [c]
-          exact mul_le_mul_of_nonneg_left
-            (hbound n t ⟨ht.1.le, ht.2.le⟩) hJ
-        calc
-          db - c * dh <= J * (Cn n (beta + t) (h - c * t) * dh) - c * dh :=
-            sub_le_sub_right hab _
-          _ = (J * Cn n (beta + t) (h - c * t) - c) * dh := by ring
-          _ <= 0 := mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hcoef) hdh
-    have hgle : forall t, t ∈ Icc (0 : Real) d -> g t <= g 0 := by
-      intro t ht
-      have hpt := hphysical t ht
-      apply le_of_tendsto_of_tendsto
-        (hconv (beta + t) (h - c * t) hpt.1 hpt.2)
-        (hconv (beta + 0) (h - c * 0) (by simpa using hbeta) (by simpa using hh.le))
-      exact Filter.Eventually.of_forall (fun n =>
-        hanti n (left_mem_Icc.mpr hd.le) ht ht.1)
-    have hlocal : IsLocalMaxOn g (Ici (0 : Real)) 0 := by
-      filter_upwards [self_mem_nhdsWithin,
-        mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds hd)] with t ht0 htd
-      exact hgle t ⟨ht0, htd.le⟩
-    have hone : (1 : Real) ∈ posTangentConeAt (Ici (0 : Real)) 0 := by
-      rw [one_mem_posTangentConeAt_iff_mem_closure]
-      rw [show Ioi (0 : Real) ∩ Ici 0 = Ioi 0 by
-        ext x
-        simp only [mem_inter_iff, mem_Ioi, mem_Ici]
-        constructor
-        · rintro ⟨hx, _⟩
-          exact hx
-        · intro hx
-          exact ⟨hx, le_of_lt hx⟩]
-      rw [closure_Ioi]
-      exact mem_Ici.mpr le_rfl
-    have hdir := hlocal.hasFDerivWithinAt_nonpos
-      (hlineLimit c).hasFDerivAt.hasFDerivWithinAt hone
+    have hganti : AntitoneOn g (Icc (0 : Real) d) :=
+      abtp_antitoneOn_of_tendsto_deriv_le fn g
+        (fun n t => deriv (fun b => Mn n b (h - c * t)) (beta + t))
+        (fun n t => deriv (fun y => Mn n (beta + t) y) (h - c * t))
+        (fun n t => Cn n (beta + t) (h - c * t)) J c d
+        (fun n t => hlineFinite n c t)
+        (fun n t ht => hfinite n (beta + t) (h - c * t) (hphysical t ht).1 (hphysical t ht).2)
+        (fun n t ht => hfield n (beta + t) (h - c * t) (hphysical t ht).1 (hphysical t ht).2)
+        (fun n t ht => mul_le_mul_of_nonneg_left (hbound n t ht) hJ)
+        (fun t ht => hconv (beta + t) (h - c * t) (hphysical t ht).1 (hphysical t ht).2)
     have hchar : deriv (fun b => M b h) beta -
         c * deriv (fun y => M beta y) h <= 0 := by
-      simpa using hdir
+      rw [← (hlineLimit c).hasDerivWithinAt.derivWithin
+        (uniqueDiffOn_Icc hd 0 (left_mem_Icc.mpr hd.le))]
+      exact hganti.derivWithin_nonpos
     dsimp [c] at hchar
     nlinarith
-  let dh := deriv (fun y => M beta y) h
-  by_cases hcoef : 0 < J * dh
-  · apply le_of_forall_pos_le_add
-    intro delta hdelta
-    have he := hepsilon (delta / (J * dh)) (div_pos hdelta hcoef)
-    have hprodne : J * dh ≠ 0 := hcoef.ne'
-    have hJne : J ≠ 0 := fun hzero => hprodne (mul_eq_zero.mpr (Or.inl hzero))
-    have hdhne : dh ≠ 0 := fun hzero => hprodne (mul_eq_zero.mpr (Or.inr hzero))
-    calc
-      deriv (fun b => M b h) beta <=
-          J * ((M beta h + delta / (J * dh)) * dh) := he
-      _ = J * (M beta h * dh) + delta := by
-        field_simp [hJne, hdhne]
-  · have he := hepsilon 1 zero_lt_one
-    have hnonpos : J * dh <= 0 := le_of_not_gt hcoef
-    calc
-      deriv (fun b => M b h) beta <= J * ((M beta h + 1) * dh) := he
-      _ <= J * (M beta h * dh) := by nlinarith
+  exact abtp_le_of_forall_pos_add _ J (M beta h) (deriv (fun y => M beta y) h) hepsilon
 
 lemma abtp_inequality_at_of_partialDifferentiable_physical_envelope
     (Mn Cn : Nat -> Real -> Real -> Real) (M : Real -> Real -> Real)
@@ -512,12 +445,17 @@ lemma abtp_inequality_at_of_partialDifferentiable_physical_envelope
     have hendpoint : forall t, t ∈ Icc (0 : Real) d ->
         M (beta + t) h <= M beta (h + c * t) := by
       intro t ht
-      have hbt : 0 <= beta + t := by linarith [hbeta, ht.1]
-      have hct : 0 <= h + c * t := by nlinarith [hh.le, hc, ht.1]
       have hbd : 0 <= beta + d := by linarith [hbeta, hd]
       have hud : 0 <= h + c * d := by nlinarith [hh.le, hc, hd.le]
       let fn : Nat -> Real -> Real := fun n s =>
         Mn n (beta + s) (h + c * (t - s))
+      let g : Real -> Real := fun s => M (beta + s) (h + c * (t - s))
+      have hphysical : forall s, s ∈ Icc (0 : Real) t ->
+          0 <= beta + s ∧ 0 <= h + c * (t - s) := by
+        intro s hs
+        constructor
+        · linarith [hbeta, hs.1]
+        · nlinarith [hh.le, hc, hs.2]
       have hline : forall n s,
           HasDerivAt (fn n)
             (deriv (fun b => Mn n b (h + c * (t - s))) (beta + s) -
@@ -530,9 +468,7 @@ lemma abtp_inequality_at_of_partialDifferentiable_physical_envelope
       have hbound : forall n s, s ∈ Icc (0 : Real) t ->
           Cn n (beta + s) (h + c * (t - s)) <= M beta h + epsilon := by
         intro n s hs
-        have hbs : 0 <= beta + s := by linarith [hbeta, hs.1]
-        have hfs : 0 <= h + c * (t - s) := by
-          nlinarith [hh.le, hc, hs.2]
+        obtain ⟨hbs, hfs⟩ := hphysical s hs
         have hfieldle : h + c * (t - s) <= h + c * d := by
           have hts : t - s <= d := by linarith [ht.2, hs.1]
           simpa [add_comm] using
@@ -546,40 +482,18 @@ lemma abtp_inequality_at_of_partialDifferentiable_physical_envelope
           _ <= M (beta + d) (h + c * d) :=
             hle n (beta + d) (h + c * d) hbd hud
           _ <= M beta h + epsilon := hupper.le
-      have hanti : forall n, AntitoneOn (fn n) (Icc (0 : Real) t) := by
-        intro n
-        apply antitoneOn_of_deriv_nonpos (convex_Icc 0 t)
-        · intro s hs
-          exact (hline n s).continuousAt.continuousWithinAt
-        · intro s hs
-          exact (hline n s).differentiableAt.differentiableWithinAt
-        · intro s hs
-          rw [interior_Icc, mem_Ioo] at hs
-          rw [(hline n s).deriv]
-          let db := deriv (fun b => Mn n b (h + c * (t - s))) (beta + s)
-          let dh := deriv (fun y => Mn n (beta + s) y) (h + c * (t - s))
-          have hbs : 0 <= beta + s := by linarith [hbeta, hs.1]
-          have hfs : 0 <= h + c * (t - s) := by
-            nlinarith [hh.le, hc, hs.2]
-          have hab : db <= J * (Cn n (beta + s) (h + c * (t - s)) * dh) :=
-            hfinite n (beta + s) (h + c * (t - s)) hbs hfs
-          have hdh : 0 <= dh := hfield n (beta + s) (h + c * (t - s)) hbs hfs
-          have hcoef : J * Cn n (beta + s) (h + c * (t - s)) <= c := by
-            dsimp [c]
-            exact mul_le_mul_of_nonneg_left
-              (hbound n s ⟨hs.1.le, hs.2.le⟩) hJ
-          calc
-            db - c * dh <=
-                J * (Cn n (beta + s) (h + c * (t - s)) * dh) - c * dh :=
-              sub_le_sub_right hab _
-            _ = (J * Cn n (beta + s) (h + c * (t - s)) - c) * dh := by ring
-            _ <= 0 := mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hcoef) hdh
-      apply le_of_tendsto_of_tendsto
-        (hconv (beta + t) h hbt hh.le)
-        (hconv beta (h + c * t) hbeta hct)
-      exact Filter.Eventually.of_forall (fun n => by
-        have hant := hanti n (left_mem_Icc.mpr ht.1) (right_mem_Icc.mpr ht.1) ht.1
-        simpa [fn] using hant)
+      have hganti : AntitoneOn g (Icc (0 : Real) t) :=
+        abtp_antitoneOn_of_tendsto_deriv_le fn g
+          (fun n s => deriv (fun b => Mn n b (h + c * (t - s))) (beta + s))
+          (fun n s => deriv (fun y => Mn n (beta + s) y) (h + c * (t - s)))
+          (fun n s => Cn n (beta + s) (h + c * (t - s))) J c t hline
+          (fun n s hs => hfinite n (beta + s) (h + c * (t - s))
+            (hphysical s hs).1 (hphysical s hs).2)
+          (fun n s hs => hfield n (beta + s) (h + c * (t - s))
+            (hphysical s hs).1 (hphysical s hs).2)
+          (fun n s hs => mul_le_mul_of_nonneg_left (hbound n s hs) hJ)
+          (fun s hs => hconv (beta + s) (h + c * (t - s)) (hphysical s hs).1 (hphysical s hs).2)
+      simpa [g] using hganti (left_mem_Icc.mpr ht.1) (right_mem_Icc.mpr ht.1) ht.1
     have hquot : forall t, t ∈ Ioc (0 : Real) d ->
         (M (beta + t) h - M beta h) / t <=
           (M beta (h + c * t) - M beta h) / t := by
@@ -612,24 +526,7 @@ lemma abtp_inequality_at_of_partialDifferentiable_physical_envelope
     have hchar := le_of_tendsto_of_tendsto hbT hhT hevent
     dsimp [c] at hchar
     simpa [mul_assoc] using hchar
-  let dh := deriv (fun y => M beta y) h
-  by_cases hcoef : 0 < J * dh
-  · apply le_of_forall_pos_le_add
-    intro delta hdelta
-    have he := hepsilon (delta / (J * dh)) (div_pos hdelta hcoef)
-    have hprodne : J * dh ≠ 0 := hcoef.ne'
-    have hJne : J ≠ 0 := fun hzero => hprodne (mul_eq_zero.mpr (Or.inl hzero))
-    have hdhne : dh ≠ 0 := fun hzero => hprodne (mul_eq_zero.mpr (Or.inr hzero))
-    calc
-      deriv (fun b => M b h) beta <=
-          J * ((M beta h + delta / (J * dh)) * dh) := he
-      _ = J * (M beta h * dh) + delta := by
-        field_simp [hJne, hdhne]
-  · have he := hepsilon 1 zero_lt_one
-    have hnonpos : J * dh <= 0 := le_of_not_gt hcoef
-    calc
-      deriv (fun b => M b h) beta <= J * ((M beta h + 1) * dh) := he
-      _ <= J * (M beta h * dh) := by nlinarith
+  exact abtp_le_of_forall_pos_add _ J (M beta h) (deriv (fun y => M beta y) h) hepsilon
 
 lemma abtp_inequality_at_of_fieldDifferentiable_physical_envelope
     (Mn Cn : Nat -> Real -> Real -> Real) (M : Real -> Real -> Real)

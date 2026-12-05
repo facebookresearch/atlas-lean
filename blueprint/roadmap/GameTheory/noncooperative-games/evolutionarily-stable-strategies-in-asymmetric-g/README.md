@@ -41,3 +41,16 @@
 - [Bistable pair of strategies of a symmetric game](bistable.md)
 - [Coexisting pair of strategies of a symmetric game](coexist.md)
 - [Evolutionarily stable strategy of a symmetric game](is-evolutionarily-stable.md)
+
+## Neutral stability and indirect invasions in symmetric games
+
+- [Symmetric two-player game of a payoff function](symmetric-game.md)
+- [Symmetric Nash equilibria of a symmetric game](symmetric-game-is-nash-iff.md)
+- [Mutant unable to invade in a symmetric game](unable-to-invade.md)
+- [Neutral mutant in a symmetric game](is-neutral-mutant.md)
+- [Mutant able to invade in a symmetric game](can-invade.md)
+- [Neutrally stable strategy of a symmetric game](is-neutrally-stable.md)
+- [Robustness against indirect invasions in a symmetric game](is-robust-against-indirect-invasions.md)
+- [Evolutionarily stable strategies of a symmetric game resist indirect invasions](is-robust-against-indirect-invasions-2.md)
+- [Robust strategies of a symmetric game are neutrally stable](is-neutrally-stable-2.md)
+- [Neutrally stable strategies of a symmetric game are Nash equilibria](is-nash.md)
