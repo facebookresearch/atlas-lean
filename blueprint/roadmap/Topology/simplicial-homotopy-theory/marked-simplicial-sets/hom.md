@@ -1,10 +1,9 @@
 # Hom
 
 A morphism $(X, E) \to (Y, E')$ of marked simplicial sets is a map of simplicial sets $f \colon X \to Y$ that sends every marked
-edge of $X$ to a marked edge of $Y$, that is, $f(E) \subseteq E'$. Two morphisms are equal when their underlying maps of simplicial
-sets are; with identities and composition of the underlying maps, marked simplicial sets form a category.
+edge of $X$ to a marked edge of $Y$, that is, $f(E) \subseteq E'$.
 
-Here a marked simplicial set is a simplicial set $X$ together with a set of edges (1-simplices) of $X$, the marked edges, that contains every degenerate edge $s_0(v)$ for $v$ a vertex of $X$; a morphism of marked simplicial sets is a map of simplicial sets that sends marked edges to marked edges.
+Here a marked simplicial set is a simplicial set $X$ together with a set of edges (1-simplices) of $X$, the marked edges, that contains every degenerate edge $s_0(v)$ for $v$ a vertex of $X$.
 
 ## Sources
 
