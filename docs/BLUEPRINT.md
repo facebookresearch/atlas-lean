@@ -1079,7 +1079,11 @@ than the one the head's own merge into `main` gives: make a new batch then.
 `verify` on the new head checks the batch as before, checks that each refresh
 is exactly what `refresh` writes, tree and message, computed by the same
 function, and runs the scoped check on the newest refresh, or on its merge into
-a newer `main`. A batch merged through such a refresh counts as merged. A merged
+a newer `main`. `verify <head> --refresh-of <batch>`, with the batch's full
+commit name, checks only that much and that the batch is a batch of `main`,
+skipping its recompute, and says the batch was not verified: a reviewer runs a
+full `verify` of the batch once, then `--refresh-of` on each refreshed head,
+which still needs a fresh approval at its push. A batch merged through such a refresh counts as merged. A merged
 head whose message's first line is a refresh's subject, `Refresh the graph-sync
 batch <12 hex> with main at <12 hex>`, but that fails that check stops `base`,
 `make` and `verify`, naming its merge, wherever it lands after the last batch's
