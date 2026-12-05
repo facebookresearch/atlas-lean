@@ -17,20 +17,24 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-! # Sharpness of `π²/6` on regular (triangular) instances
 
-Jin, Lu, Tang and Xiao, Example 3 and Lemma 8. Fix `1 < a < b`. A grid
+A variant of Example 3 and Lemma 8 of Jin, Lu, Tang and Xiao. Fix `1 < a < b`. A grid
 `a = w₀ < w₁ < ⋯ < w_{n+1} = b` of mesh `δ = (b - a)/(n + 1)` carries, at each grid point `j`,
-`n + 1` independent triangular bidders with top value `wⱼ` and scale `rⱼ = ρⱼ / (n + 1)`.
-In the paper’s atom-mass notation their second parameter is `rⱼ / (wⱼ + rⱼ)`. Here
-`ρⱼ = V(wⱼ) - V(wⱼ₊₁)`, `ρ_{n+1} = V(b)` and `V(p) = -p log (1 - 1/p)` (`vBudget`), so
-that the budget above a price at or below `b` telescopes to `V` at the first grid point
-at least that price. Above `b` the sum is empty. (The paper places `n` copies at `b` and one bidder at
-each other grid point; splitting every grid point keeps each `rⱼ` small, which is all the limit
-uses.) The bidders are indexed by `Fin M` through an explicit equivalence with the grid.
+`n + 1` independent triangular bidders with top `wⱼ` and scale `rⱼ = ρⱼ / (n + 1)`; in the
+paper's notation `TRI(v, q)` their atom mass is `q = rⱼ / (wⱼ + rⱼ)`. Here
+`ρⱼ = V(wⱼ) - V(wⱼ₊₁)` for `j ≤ n` and `ρ_{n+1} = V(b)`, with `V(p) = -p log (1 - 1/p)`
+(`vBudget`). For a price `p ≤ b`, the scales `ρⱼ` of the grid points `wⱼ ≥ p` sum to `V` at the
+first such grid point (`sum_ge`); for `p > b` no grid point is selected and the sum is `0`.
 
-* `ReserveGrid.anonymousPricingBenchmark_lawFin_le_one`, `..._pos`: `0 < AP ≤ 1`;
-* `ReserveGrid.le_liminf_anonymousReserveBenchmark`: `liminf AR ≥ π²/6 - (a - 1) - 1/b`;
-  the source's Lemma 8 is the case `a = 1 + ε`, `b = 1 + 1/ε`, stated as `AR ≥ π²/6 - 3ε` for
-  large `n`;
+The source's grid is different: Example 3 takes `a = 1 + ε`, `b = 1 + 1/ε`, `n` cells, `n`
+bidders at `b` and one bidder at each other grid point. Here every grid point carries `n + 1`
+copies, so each scale is small, and the endpoints are free. The bidders are indexed by
+`Fin (gridIndexBound n + 1)` through the equivalence `gridIndexEquiv`.
+
+* `ReserveGrid.anonymousPricingBenchmark_lawFin_le_one`, `..._pos`: `0 < AP ≤ 1` for every
+  grid instance;
+* `ReserveGrid.le_liminf_anonymousReserveBenchmark`: `liminf AR ≥ π²/6 - (a - 1) - 1/b` as the
+  number of cells grows. The source's Lemma 8, for its own grid with `a = 1 + ε` and
+  `b = 1 + 1/ε`, states `AR ≥ π²/6 - 3ε` for all large `n`;
 * `sSup_regularRatios`: over nonempty finite markets of independent nonnegative values, each
   regular in the raw sense `IsRegular`, with `0 < AP < ∞`, the supremum of `AR/AP` is `π²/6`.
 
@@ -50,7 +54,9 @@ namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 /-! ### The function `V(p) = -p log (1 - 1/p)` -/
 
-/-- `V(p) = -p log (1 - 1/p)`, the cumulative `r`-budget allowed above price `p`. -/
+/-- `V(p) = -p log (1 - 1/p)`. For `p > 1` it bounds the total scale that the grid construction
+places at grid points at or above `p` (`Vg_ceil_le`). It is a budget used by this construction,
+not a bound that every finite market satisfies. -/
 noncomputable def vBudget (p : ℝ) : ℝ := -p * Real.log (1 - p⁻¹)
 
 lemma hasSum_vBudget {p : ℝ} (hp : 1 < p) :
@@ -94,7 +100,8 @@ lemma exp_neg_vBudget_div {p : ℝ} (hp : 1 < p) : Real.exp (-(vBudget p / p)) =
     rw [vBudget]; field_simp
   rw [this, Real.exp_log (sub_pos.2 (inv_lt_one_of_one_lt₀ hp))]
 
-/-- Telescoping over an up-set of indices. -/
+/-- Telescoping over an up-set of indices: for `k ≤ m`,
+`∑ j ∈ range m, (if k ≤ j then f j - f (j + 1) else 0) = f k - f m`. -/
 lemma sum_range_ite_sub (f : ℕ → ℝ) {k m : ℕ} (hkm : k ≤ m) :
     ∑ j ∈ range m, (if k ≤ j then f j - f (j + 1) else 0) = f k - f m := by
   induction m, hkm using Nat.le_induction with
@@ -117,12 +124,12 @@ namespace ReserveGrid
 
 variable (g : ReserveGrid) (n : ℕ)
 
-/-- Mesh of the grid with `n + 1` cells. -/
+/-- The mesh `δ = (b - a) / (n + 1)` of the grid with `n + 1` cells. -/
 noncomputable def δ : ℝ := (g.b - g.a) / ((n : ℝ) + 1)
 
 lemma δ_pos : 0 < g.δ n := div_pos (sub_pos.2 g.a_lt_b) (by positivity)
 
-/-- ReserveGrid point `j`. -/
+/-- Grid point `pt j = a + j δ`; `pt 0 = a` and `pt (n + 1) = b`. -/
 noncomputable def pt (j : ℕ) : ℝ := g.a + j * g.δ n
 
 lemma a_le_pt (j : ℕ) : g.a ≤ g.pt n j := by
@@ -136,10 +143,10 @@ lemma pt_lt_pt {j k : ℕ} (h : j < k) : g.pt n j < g.pt n k := by
   have := mul_lt_mul_of_pos_right (Nat.cast_lt.2 h : (j : ℝ) < k) (g.δ_pos n)
   linarith
 
-/-- `V` at the grid points, extended by `0` beyond the last one. -/
+/-- `Vg j = V(pt j)` for `j ≤ n + 1`, and `Vg j = 0` beyond the last grid point. -/
 noncomputable def Vg (j : ℕ) : ℝ := if j ≤ n + 1 then vBudget (g.pt n j) else 0
 
-/-- The `r`-budget of grid point `j`. -/
+/-- The scale budget `ρ j = Vg j - Vg (j + 1)` of grid point `j`; `ρ (n + 1) = V(b)`. -/
 noncomputable def ρ (j : ℕ) : ℝ := g.Vg n j - g.Vg n (j + 1)
 
 lemma Vg_nonneg (j : ℕ) : 0 ≤ g.Vg n j := by
@@ -219,7 +226,8 @@ lemma Vg_ceil_le {x : ℝ} (hx : 1 < x) : g.Vg n ⌈(x - g.a) / g.δ n⌉₊ ≤
 lemma succ_mul_δ : ((n : ℝ) + 1) * g.δ n = g.b - g.a := by
   unfold δ; field_simp
 
-/-- For `a ≤ x < b`, the first grid point above `x` is a genuine grid point in `(x, x + δ]`. -/
+/-- For `a ≤ x < b`, the index `⌊(x - a) / δ⌋₊ + 1` is at most `n + 1`, and its grid point lies
+in `(x, x + δ]`. -/
 lemma floor_succ_spec {x : ℝ} (hax : g.a ≤ x) (hxb : x < g.b) :
     ⌊(x - g.a) / g.δ n⌋₊ + 1 ≤ n + 1 ∧ x < g.pt n (⌊(x - g.a) / g.δ n⌋₊ + 1) ∧
       g.pt n (⌊(x - g.a) / g.δ n⌋₊ + 1) ≤ x + g.δ n := by
@@ -250,7 +258,8 @@ noncomputable def law : Fin (n + 2) × Fin (n + 1) → Measure ℝ := fun ij => 
 instance (ij : Fin (n + 2) × Fin (n + 1)) : IsProbabilityMeasure (g.law n ij) := by
   unfold law; infer_instance
 
-/-- The `y`-values `r/x` of the bidders selected by `p`. -/
+/-- `y x p (j, k) = ρ j / ((n + 1) x)` if `p j` holds and `0` otherwise: the scale divided by `x`
+of each bidder at a grid point selected by `p`. -/
 noncomputable def y (x : ℝ) (p : ℕ → Prop) [DecidablePred p] (ij : Fin (n + 2) × Fin (n + 1)) :
     ℝ := if p ij.1 then g.ρ n ij.1 / ((n : ℝ) + 1) / x else 0
 
@@ -307,18 +316,20 @@ def gridIndexBound (n : ℕ) : ℕ := n * n + 3 * n + 1
 lemma gridIndexBound_succ (n : ℕ) : gridIndexBound n + 1 = (n + 2) * (n + 1) := by
   unfold gridIndexBound; ring
 
-/-- Bidder `i` of the grid instance sits at grid point `(E n i).1`, copy `(E n i).2`. -/
+/-- The equivalence between bidder indices and pairs (grid point, copy): bidder `i` sits at grid
+point `(gridIndexEquiv n i).1` as copy `(gridIndexEquiv n i).2`. -/
 def gridIndexEquiv (n : ℕ) : Fin (gridIndexBound n + 1) ≃ Fin (n + 2) × Fin (n + 1) :=
   (finCongr (gridIndexBound_succ n)).trans finProdFinEquiv.symm
 
-/-- The grid instance indexed by `Fin (gridIndexBound n + 1)`. -/
+/-- The grid instance indexed by `Fin (gridIndexBound n + 1)`:
+`lawFin n i = law n (gridIndexEquiv n i)`. -/
 noncomputable def lawFin (n : ℕ) : Fin (gridIndexBound n + 1) → Measure ℝ :=
   fun i => g.law n (gridIndexEquiv n i)
 
 instance (i : Fin (gridIndexBound n + 1)) : IsProbabilityMeasure (g.lawFin n i) := by
   unfold lawFin; infer_instance
 
-/-- The `y`-values of the reindexed instance. -/
+/-- The `y`-values of the reindexed instance: `yE n x p i = y n x p (gridIndexEquiv n i)`. -/
 noncomputable def yE (x : ℝ) (p : ℕ → Prop) [DecidablePred p] (i : Fin (gridIndexBound n + 1)) :
     ℝ := g.y n x p (gridIndexEquiv n i)
 
@@ -341,7 +352,8 @@ lemma lawFin_Iio {x : ℝ} (hx : 0 < x) (i : Fin (gridIndexBound n + 1)) :
     (g.lawFin n i (Set.Iio x)).toReal = 1 / (1 + g.yE n x (fun j => x ≤ g.pt n j) i) :=
   g.law_Iio n hx _
 
-/-- Feasibility: the grid instance has anonymous pricing benchmark at most `1`. -/
+/-- Feasibility: every grid instance has anonymous pricing benchmark at most `1`,
+`anonymousPricingBenchmark (g.lawFin n) ≤ 1`. -/
 theorem anonymousPricingBenchmark_lawFin_le_one : anonymousPricingBenchmark (g.lawFin n) ≤ 1 := by
   refine iSup₂_le fun p hp => ?_
   rw [ofReal_integral_anonymousReceipt _ hp]
@@ -364,7 +376,8 @@ theorem anonymousPricingBenchmark_lawFin_le_one : anonymousPricingBenchmark (g.l
       mul_le_mul_of_nonneg_left (by linarith) hp0.le
     rwa [mul_inv_cancel₀ hp0.ne'] at this
 
-/-- The grid instance has positive anonymous pricing benchmark. -/
+/-- Every grid instance has strictly positive anonymous pricing benchmark,
+`0 < anonymousPricingBenchmark (g.lawFin n)`. -/
 theorem anonymousPricingBenchmark_lawFin_pos : 0 < anonymousPricingBenchmark (g.lawFin n) := by
   have ha0 : (0 : ℝ) < g.a := zero_lt_one.trans g.one_lt_a
   refine lt_of_lt_of_le ?_
@@ -397,7 +410,9 @@ lemma vBudget_div_eq {p : ℝ} (hp : 1 < p) : vBudget p / p = -Real.log (1 - p�
   have hp0 : p ≠ 0 := (zero_lt_one.trans hp).ne'
   unfold vBudget; field_simp
 
-/-- `1 - e^{-L}(1 + L) = 1 - Ψ₂(x)` with `L = V(x)/x`. -/
+/-- For `x > 1`, with `L = V(x) / x`, `1 - exp (-L) * (1 + L) = tailBound (1 / x)`. The
+hypothesis is needed: at `x = 1/2` Lean's `log (-1) = 0` gives `V(x) = 0`, so the left side is
+`0`, while `tailBound 2 = 2`. -/
 lemma one_sub_exp_mul_eq {x : ℝ} (hx : 1 < x) :
     1 - Real.exp (-(vBudget x / x)) * (1 + vBudget x / x) = tailBound (1 / x) := by
   rw [exp_neg_vBudget_div hx, vBudget_div_eq hx, tailBound, one_div]; ring
@@ -415,10 +430,13 @@ lemma tendsto_δ : Tendsto g.δ atTop (𝓝 0) := by
   refine this.congr fun n => ?_
   unfold δ; ring
 
-/-- The first grid point strictly above `x`. -/
+/-- The index `above n x = ⌊(x - a) / δ⌋₊ + 1`. For `a ≤ x < b` it is the index of the first grid
+point strictly above `x` (`floor_succ_spec`). Outside that range it need not be: below `a` the
+first point above `x` has index `0`, and for `x ≥ b` the index exceeds `n + 1`. -/
 noncomputable def above (n : ℕ) (x : ℝ) : ℕ := ⌊(x - g.a) / g.δ n⌋₊ + 1
 
-/-- The quadratic error term. -/
+/-- `Qb n x = V(a)² / ((n + 1) x²)`, the bound on the sum of the squared `y`-values used in
+`tail_lower`. -/
 noncomputable def Qb (n : ℕ) (x : ℝ) : ℝ := vBudget g.a ^ 2 / (((n : ℝ) + 1) * x ^ 2)
 
 lemma tendsto_Qb (x : ℝ) : Tendsto (fun n => g.Qb n x) atTop (𝓝 0) := by
@@ -509,10 +527,10 @@ lemma eventually_le_highestBid {η : ℝ} (hη : 0 < η) : ∀ᶠ n in atTop,
   filter_upwards [hlim.eventually (lt_mem_nhds (by linarith : 1 - η < 1))] with n hn
   exact (ENNReal.ofReal_le_ofReal hn.le).trans (g.highestBid_lower n)
 
-/-- **Lemma 8 of Jin–Lu–Tang–Xiao, grid form.** For a grid with `1 < a < b`, the anonymous
-reserve benchmarks of the grid instances satisfy `liminf AR ≥ π²/6 - (a - 1) - 1/b` as the
-number of cells grows. The source takes `a = 1 + ε`, `b = 1 + 1/ε` and states `AR ≥ π²/6 - 3ε`
-for large `n`. -/
+/-- **A variant of Lemma 8 of Jin–Lu–Tang–Xiao.** For a grid with `1 < a < b`, the anonymous
+reserve benchmarks of the grid instances satisfy the weak inequality
+`ofReal (π²/6 - (a - 1) - 1/b) ≤ liminf (fun n => AR (lawFin n))`. The source proves, for its
+own grid with `a = 1 + ε` and `b = 1 + 1/ε`, that `AR ≥ π²/6 - 3ε` for all large `n`. -/
 theorem le_liminf_anonymousReserveBenchmark :
     ENNReal.ofReal (π ^ 2 / 6 - (g.a - 1) - 1 / g.b) ≤
       liminf (fun n => anonymousReserveBenchmark (g.lawFin n)) atTop := by
@@ -559,8 +577,10 @@ theorem le_liminf_anonymousReserveBenchmark :
 
 end ReserveGrid
 
-/-- All ratios `AR/AP` over admissible environments of independent regular values (raw
-`IsRegular`), with finitely many (at least one) bidders: the asymmetric regular setting. -/
+/-- All ratios `AR/AP` over the asymmetric regular setting: nonempty finite markets
+`μ : Fin (n + 1) → Measure ℝ` of independent values that are admissible (`IsAdmissible`:
+probability laws with `μ i (Iio 0) = 0` and `0 < AP < ∞`) and each regular in the raw sense
+`IsRegular` (raw revenue curve concave on `(0, 1]`). -/
 def regularRatios : Set ℝ≥0∞ :=
   {r | ∃ (n : ℕ) (μ : Fin (n + 1) → Measure ℝ), IsAdmissible μ ∧ (∀ i, IsRegular (μ i)) ∧
     r = anonymousReserveBenchmark μ / anonymousPricingBenchmark μ}
@@ -627,8 +647,8 @@ lemma acceptProb_witnessLaw (N : ℕ) (x : ℝ) :
   rw [acceptProb, ← Set.compl_Iio, measureReal_compl measurableSet_Iio, probReal_univ,
     measureReal_def, witnessLaw_Iio, ENNReal.toReal_ofReal (witnessCDFFun_nonneg N x)]
 
-/-- The raw revenue curve of the two-bidder witness law at a quantile `q ∈ (0, 1)` whose price
-`p > 1` has `witnessCDFFun 1 p = 1 - q`. -/
+/-- For a price `p > 1` with `witnessCDFFun 1 p = 1 - q`, the raw revenue curve of the
+two-bidder witness law is `revenueCurve (witnessLaw 1) q = q * p`. -/
 lemma revenueCurve_witnessLaw_one {q p : ℝ} (hp : 1 < p)
     (hF : witnessCDFFun 1 p = 1 - q) : revenueCurve (witnessLaw 1) q = q * p := by
   have hset : {x | q ≤ acceptProb (witnessLaw 1) x} = Set.Iic p := by
@@ -645,11 +665,12 @@ lemma revenueCurve_witnessLaw_one {q p : ℝ} (hp : 1 < p)
       linarith
   rw [revenueCurve, quantilePrice, hset, csSup_Iic]
 
-/-- The two-bidder i.i.d. witness law is **not** regular: its raw revenue curve takes the values
-`4/7, 3/5, 2/3` at `1/4, 1/3, 1/2`, below the chord at `1/3`. So the regular-class lower bound
-is a different construction from the i.i.d. one. -/
+/-- The law `witnessLaw 1` of the two-bidder member of the i.i.d. witness family is **not**
+regular in the raw sense: `¬ IsRegular (witnessLaw 1)`. -/
 theorem not_isRegular_witnessLaw_one : ¬ IsRegular (witnessLaw 1) := by
   intro hR
+  -- the raw revenue curve is `4/7, 3/5, 2/3` at `1/4, 1/3, 1/2`; `3/5` lies below the chord
+  -- value `38/63` at `1/3`
   have h1 := revenueCurve_witnessLaw_one (q := 1 / 4) (p := 16 / 7) (by norm_num)
     (by rw [witnessCDFFun_one_eq (c := 3 / 4) (by norm_num) (by norm_num) (by norm_num)]; norm_num)
   have h2 := revenueCurve_witnessLaw_one (q := 1 / 3) (p := 9 / 5) (by norm_num)
