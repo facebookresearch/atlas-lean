@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-Portions of this file are adapted from
-`SyntheticGeometry/FormalGeometry/InternalLinearHom.lean`:
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Author: @toskua
--/
 module
 
 public import MathlibExt.CategoryTheory.Monoidal.Cartesian.Module
@@ -27,8 +20,6 @@ impose preservation of addition and scalar multiplication. For a fixed source mo
 that module and the two law domains need to be closed, and only the defining equalizer is
 required. The functorial package assumes Cartesian closed structure and equalizers throughout
 its arbitrary module inputs. Evaluation retains every parameter family.
-
-Adapted from `SyntheticGeometry/FormalGeometry/InternalLinearHom.lean`.
 -/
 
 @[expose] public section
