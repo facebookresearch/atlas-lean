@@ -18,20 +18,27 @@ import Mathlib.Tactic.Ring
 /-! # Nonnegative upper tails after a potential update (Lemma 21 of Jin, Lu, Qi, Tang and Xiao)
 
 In an iteration of Algorithm 2 (SUBROUTINE) of Jin, Lu, Qi, Tang and Xiao, *Tight approximation
-ratio of anonymous pricing* (arXiv:1811.00763, §5.5 and Appendix H), the virtual-value CDF `D_k`
-of buyer `k` is replaced by `D̄_k`, its potential is lowered by `D = R(γ') - R(γ)` and the
-threshold moves from `γ` down to `γ'`. Lemma 21 states that every upper-tail integral of the
-signed difference is nonnegative:
+ratio of anonymous pricing* (arXiv:1811.00763v1, §5.5), the virtual-value CDF `D_k` of buyer `k`
+is replaced by `D̄_k`, its potential is lowered by `D = R(γ') - R(γ)` and the threshold moves from
+`γ` down to `γ'`. Lemma 21 states that every upper-tail integral of the signed difference is
+nonnegative, with both integrals running to the pre-update threshold `γ`:
 
   `0 ≤ ∫_y^γ (D_k(x) exp (-Q γ) - D̄_k(x) exp (-Q γ')) dx` for `y ∈ [1, γ]`.
+
+The paper proves Lemma 21 in Appendix I, using Lemma 22, which it proves in Appendix H.
 
 `integral_update_tail_nonneg` proves this for arbitrary functions `Dk`, `Dk'` from the facts the
 paper's proof uses, taken as hypotheses: monotonicity and integrability of `Dk`, the bound
 `Dk' ≤ 1` above `φu`, the integral bounds of Main Lemma 4, the potential bound at the top `u'`
-of the support, and, for each `y` below `φu`, a price `p` with the update formula and
-inequality (8) (Lemma 22). The two analyses of the proof are the cases `y ≥ φu` and `y < φu`.
-`integral_update_tail_nonneg_of_pricingPotential` takes the update as a lowered potential, and
-`integral_update_tail_nonneg_of_eqOn` is the case without an update.
+of the support, and, for each `y` below `φu`, a price `p` with the update formula and the
+nonnegativity of the left side of inequality (8). The paper's inequality (8) (Lemma 22) bounds
+that left side below by a positive step-size term; Appendix I uses only its consequence that the
+left side is nonnegative, inequality (42), and that is what is assumed here. The two analyses of
+the proof are the cases `y ≥ φu` and `y < φu`. `integral_update_tail_nonneg_of_pricingPotential`
+takes the update as a lowered potential. Without an update (`D = 0`, §5.5, footnote 24: the
+threshold and the distribution are unchanged), `integral_update_tail_eq_zero_of_eqOn` shows that
+every such integral is zero, and `integral_update_tail_nonneg_of_eqOn` restates it as an
+inequality.
 
 Algorithm 3 (DIMINISH), Main Lemma 4, Lemma 22 and the construction of `D_k` and `D̄_k` from
 distributions are not formalized here; they enter only through the hypotheses.
@@ -205,7 +212,8 @@ private theorem upper_region {Dk Dk' : ℝ → ℝ} {γ γ' D u' φu Fu : ℝ}
 /-! ### Lower region `y ∈ [1, φu)` (Analysis II of the proof) -/
 
 /-- One point `y ∈ [1, γ]` (Analysis II of the proof of Lemma 21). Combines Main Lemma 4 for
-`Dk` at `y` and `Dk'` at `φ'`, fact (c) at `p` and inequality (8) at `p`. -/
+`Dk` at `y` and `Dk'` at `φ'`, fact (c) at `p` and the nonnegativity (42) of the left side of
+inequality (8) at `p`. -/
 private theorem lower_point {Dk Dk' : ℝ → ℝ} {γ γ' D y p φ' Fp Fp' : ℝ}
     (hp : 1 < p) (hpγ' : p ≤ γ') (hγ'γ : γ' < γ) (hR : R γ' = R γ + D)
     (hy1 : 1 ≤ y) (hyφ' : y ≤ φ') (hφ'γ : φ' ≤ γ)
@@ -295,9 +303,10 @@ private theorem lower_point {Dk Dk' : ℝ → ℝ} {γ γ' D y p φ' Fp Fp' : �
 
 /-- **Nonnegative upper tails after a potential update.**
 Let `1 < u' ≤ γ' < γ`, `R γ' = R γ + D`, `1 ≤ φu ≤ u'`, and `0 < Fu ≤ 1`.
-Assume `pricingPotential (fun _ => Fu) u' ≤ D`. Let the real functions `Dk` and `Dk'` be integrable
-on `(1, γ]`. Suppose `Dk` is nondecreasing on `[φu, γ]`, `Dk' ≤ 1` on `(φu, γ)`, and
-`∫_{φu}^γ (1 - Dk(x)) dx ≤ (u' - φu)(1 - Fu)`.
+Assume `Ψ(u', Fu) ≤ D`, where `Ψ(p, f) = log (1 + p (1 - f) / f)` is
+`pricingPotential (fun _ => f) p` (`pricingPotential_eq_log`). Let the real functions `Dk` and
+`Dk'` be integrable on `(1, γ]`. Suppose `Dk` is nondecreasing on `[φu, γ]`, `Dk' ≤ 1` on
+`(φu, γ)`, and `∫_{φu}^γ (1 - Dk(x)) dx ≤ (u' - φu)(1 - Fu)`.
 
 For each `y ∈ [1, φu)`, suppose there are `1 < p ≤ γ'`, `y ≤ φ' ≤ γ`, and values `F, F'` with
 `0 < F ≤ 1` and `F' = p F / (p exp (-D) + (p - 1) F (1 - exp (-D)))`.
@@ -306,11 +315,17 @@ Assume the following four bounds at those values:
 * `(γ - y) - (p - y)(1 - F) ≤ ∫_y^γ Dk(x) dx`;
 * `Dk'(x) ≤ F'` for `y < x < φ'`;
 * `∫_{φ'}^γ Dk'(x) dx ≤ (γ - φ') - (p - φ')(1 - F')`;
-* `(p - 1)(F' - F)/(exp (Q γ' - Q γ) - 1) ≤ γ - (F + p(1 - F))`.
+* `(p - 1)(F' - F)/(exp (Q γ' - Q γ) - 1) ≤ γ - (F + p(1 - F))`, the nonnegativity of the
+  left side of the paper's inequality (8), as used in its (42), not the positive margin of (8).
 
 Then, for each `y ∈ [1, γ]`, `0 ≤ ∫_y^γ (Dk(x) exp (-Q γ) - Dk'(x) exp (-Q γ')) dx`.
-This is the upper-tail conclusion of Lemma 21 of Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763,
-§5.5 and Appendix H, conditional on its integral and update hypotheses. -/
+
+In §5.5, Lemma 21, Jin, Lu, Qi, Tang and Xiao show that for the pre- and post-update
+virtual-value CDFs `D_k` and `D̄_k` of buyer `k`,
+`∫_p^{γ_k} D_k(x) e^{-Q(γ_k)} dx ≥ ∫_p^{γ_k} D̄_k(x) e^{-Q(γ̄_k)} dx` for every `p ∈ [1, γ_k]`;
+both integrals run to the pre-update threshold `γ_k`. Their proof is in Appendix I of
+arXiv:1811.00763v1. This theorem assumes the estimates that proof uses instead of deriving
+them from distributions. -/
 theorem integral_update_tail_nonneg {Dk Dk' : ℝ → ℝ} {γ γ' D u' φu Fu : ℝ}
     (hu' : 1 < u') (hu'γ' : u' ≤ γ') (hγ'γ : γ' < γ)
     (hR : R γ' = R γ + D) (hφu1 : 1 ≤ φu) (hφuu' : φu ≤ u')
@@ -346,23 +361,30 @@ theorem integral_update_tail_nonneg {Dk Dk' : ℝ → ℝ} {γ γ' D u' φu Fu :
 
 /-- **Nonnegative upper tails from a pointwise decrease in potential.**
 Let `1 < u' ≤ γ' < γ`, `R γ' = R γ + D`, `1 ≤ φu ≤ u'`, and `0 < Fu ≤ 1`.
-Assume `pricingPotential (fun _ => Fu) u' ≤ D`. Let the real functions `Dk` and `Dk'` be integrable
-on `(1, γ]`. Suppose `Dk` is nondecreasing on `[φu, γ]`, `Dk' ≤ 1` on `(φu, γ)`, and
-`∫_{φu}^γ (1 - Dk(x)) dx ≤ (u' - φu)(1 - Fu)`.
+Assume `Ψ(u', Fu) ≤ D`, where `Ψ(p, f) = log (1 + p (1 - f) / f)` is
+`pricingPotential (fun _ => f) p` (`pricingPotential_eq_log`). Let the real functions `Dk` and
+`Dk'` be integrable on `(1, γ]`. Suppose `Dk` is nondecreasing on `[φu, γ]`, `Dk' ≤ 1` on
+`(φu, γ)`, and `∫_{φu}^γ (1 - Dk(x)) dx ≤ (u' - φu)(1 - Fu)`.
 
 For each `y ∈ [1, φu)`, suppose there are `1 < p ≤ γ'`, `y ≤ φ' ≤ γ`, and values `F, F'` with
-`0 < F ≤ 1`, `0 < F' ≤ 1`, and a potential decrease
-`pricingPotential (fun _ => F') p = pricingPotential (fun _ => F) p - D`.
+`0 < F ≤ 1`, `0 < F' ≤ 1`, and a potential decrease `Ψ(p, F') = Ψ(p, F) - D`.
 Assume the following four bounds at those values:
 
 * `(γ - y) - (p - y)(1 - F) ≤ ∫_y^γ Dk(x) dx`;
 * `Dk'(x) ≤ F'` for `y < x < φ'`;
 * `∫_{φ'}^γ Dk'(x) dx ≤ (γ - φ') - (p - φ')(1 - F')`;
-* `(p - 1)(F' - F)/(exp (Q γ' - Q γ) - 1) ≤ γ - (F + p(1 - F))`.
+* `(p - 1)(F' - F)/(exp (Q γ' - Q γ) - 1) ≤ γ - (F + p(1 - F))`, the nonnegativity of the
+  left side of the paper's inequality (8), as used in its (42), not the positive margin of (8).
 
-Then, for each `y ∈ [1, γ]`, `0 ≤ ∫_y^γ (Dk(x) exp (-Q γ) - Dk'(x) exp (-Q γ')) dx`.
-This is the potential form of the comparison in Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763,
-§5.5, Lemma 21 and Appendix H. -/
+Then, for each `y ∈ [1, γ]`, `0 ≤ ∫_y^γ (Dk(x) exp (-Q γ) - Dk'(x) exp (-Q γ')) dx`. The
+potential decrease is the paper's update rule `Ψ(p, D̄_k) = Ψ(p, D_k) - Δ_k` at the price `p`.
+
+In §5.5, Lemma 21, Jin, Lu, Qi, Tang and Xiao show that for the pre- and post-update
+virtual-value CDFs `D_k` and `D̄_k` of buyer `k`,
+`∫_p^{γ_k} D_k(x) e^{-Q(γ_k)} dx ≥ ∫_p^{γ_k} D̄_k(x) e^{-Q(γ̄_k)} dx` for every `p ∈ [1, γ_k]`;
+both integrals run to the pre-update threshold `γ_k`. Their proof is in Appendix I of
+arXiv:1811.00763v1. This theorem assumes the estimates that proof uses instead of deriving
+them from distributions. -/
 theorem integral_update_tail_nonneg_of_pricingPotential {Dk Dk' : ℝ → ℝ} {γ γ' D u' φu Fu : ℝ}
     (hu' : 1 < u') (hu'γ' : u' ≤ γ') (hγ'γ : γ' < γ)
     (hR : R γ' = R γ + D) (hφu1 : 1 ≤ φu) (hφuu' : φu ≤ u')
@@ -397,13 +419,15 @@ theorem integral_update_tail_nonneg_of_pricingPotential {Dk Dk' : ℝ → ℝ} {
       hFp'1 hD).mp hpot,
     hML4_y, hDk'_y, hML4_φ', h22⟩
 
-/-- **Upper tails at an unchanged threshold.** If `Dk'(x) = Dk(x)` on `(1, γ]`, then
-`0 ≤ ∫_y^γ (Dk(x) exp (-Q γ) - Dk'(x) exp (-Q γ)) dx` for every `y ∈ [1, γ]`.
-The two terms agree throughout `(y, γ]`, so the integral in this bound is zero. -/
-theorem integral_update_tail_nonneg_of_eqOn {Dk Dk' : ℝ → ℝ} {γ : ℝ}
+/-- **Upper tails at an unchanged threshold are zero.** If `Dk'(x) = Dk(x)` on `(1, γ]`, then
+`∫_y^γ (Dk(x) exp (-Q γ) - Dk'(x) exp (-Q γ)) dx = 0` for every `y ∈ [1, γ]`: the two terms
+agree throughout `(y, γ]`. This is the case without an update, `Δ_k = 0`, in which the threshold
+and the distribution are unchanged (Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §5.5,
+footnote 24). -/
+theorem integral_update_tail_eq_zero_of_eqOn {Dk Dk' : ℝ → ℝ} {γ : ℝ}
     (hEq : ∀ x ∈ Ioc 1 γ, Dk' x = Dk x) :
     ∀ y ∈ Icc 1 γ,
-      0 ≤ ∫ x in y..γ, (Dk x * Real.exp (-Q γ) - Dk' x * Real.exp (-Q γ)) := by
+      ∫ x in y..γ, (Dk x * Real.exp (-Q γ) - Dk' x * Real.exp (-Q γ)) = 0 := by
   intro y hy
   have hzero : ∫ x in y..γ, (Dk x * Real.exp (-Q γ) - Dk' x * Real.exp (-Q γ)) =
       ∫ _x in y..γ, (0 : ℝ) := by
@@ -411,5 +435,14 @@ theorem integral_update_tail_nonneg_of_eqOn {Dk Dk' : ℝ → ℝ} {γ : ℝ}
     refine setIntegral_congr_fun measurableSet_Ioc fun x hx => ?_
     rw [hEq x ⟨hy.1.trans_lt hx.1, hx.2⟩, sub_self]
   rw [hzero, intervalIntegral.integral_zero]
+
+/-- **Upper tails at an unchanged threshold are nonnegative.** If `Dk'(x) = Dk(x)` on `(1, γ]`,
+then `0 ≤ ∫_y^γ (Dk(x) exp (-Q γ) - Dk'(x) exp (-Q γ)) dx` for every `y ∈ [1, γ]`; the integral
+is in fact zero (`integral_update_tail_eq_zero_of_eqOn`). -/
+theorem integral_update_tail_nonneg_of_eqOn {Dk Dk' : ℝ → ℝ} {γ : ℝ}
+    (hEq : ∀ x ∈ Ioc 1 γ, Dk' x = Dk x) :
+    ∀ y ∈ Icc 1 γ,
+      0 ≤ ∫ x in y..γ, (Dk x * Real.exp (-Q γ) - Dk' x * Real.exp (-Q γ)) := fun y hy =>
+  (integral_update_tail_eq_zero_of_eqOn hEq y hy).ge
 
 end MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant

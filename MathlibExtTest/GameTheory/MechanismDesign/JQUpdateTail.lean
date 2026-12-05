@@ -19,9 +19,12 @@ import Mathlib.Tactic.Linarith
   theorem gives every tail on `[1, 3]`.
 * **The bound `Dk' ≤ 1` cannot be dropped.** With `Dk' = 100` and every other hypothesis as
   above, the tail from `1` is negative, since `exp (-Q 3) ≤ 1` and `exp (-Q 2) > 3/4`.
-* **No update.** With `Dk' = Dk` the tails vanish.
+* **No update.** With `Dk' = Dk` every tail is zero, as an equality that rewrites a goal, and a
+  different `Dk'` at the same threshold gives a nonzero tail.
 * **A nonvacuous lower region.** An analytic instance with `φu = 3/2`, so `y = 1` lies below
-  `φu`: `Dk = 1`, `Dk' = 0`, served by `p = φ' = 2`, `Fp = 1/8` and the closed-form update.
+  `φu`: `Dk = 1`, `Dk' = 0`, served by `p = φ' = 2`, `Fp = 1/8` and the closed-form update. The
+  same instance is checked through the lowered-potential form, with the potential equality
+  derived from the closed form by `pricingPotential_sub_iff`.
 * **The lower-region bound `Dk' ≤ Fp'` cannot be dropped.** A step `Dk'` (`100` up to `3/2`)
   keeps the other `Dk'` hypotheses, violates that bound, and makes the tail from `1` negative.
 -/
@@ -70,12 +73,28 @@ example (Dk : ℝ → ℝ) : ∀ y ∈ Icc (1 : ℝ) 3,
     0 ≤ ∫ x in y..3, (Dk x * Real.exp (-Q 3) - Dk x * Real.exp (-Q 3)) :=
   integral_update_tail_nonneg_of_eqOn fun _ _ => rfl
 
+/-- **No update, as an equality.** The tail is zero and can be rewritten away. -/
+example (Dk : ℝ → ℝ) (c : ℝ) :
+    (∫ x in (1 : ℝ)..3, (Dk x * Real.exp (-Q 3) - Dk x * Real.exp (-Q 3))) + c = c := by
+  rw [integral_update_tail_eq_zero_of_eqOn (Dk := Dk) (Dk' := Dk) (fun _ _ => rfl) 1
+    ⟨le_rfl, by norm_num⟩, zero_add]
+
+/-- Equality needs the two functions to agree: with `Dk = 1` and `Dk' = 1/2` at the same
+threshold `3`, the tail from `1` is `exp (-Q 3) ≠ 0`. -/
+example : ∫ x in (1 : ℝ)..3, ((fun _ => (1 : ℝ)) x * Real.exp (-Q 3) -
+      (fun _ => (1 / 2 : ℝ)) x * Real.exp (-Q 3)) = Real.exp (-Q 3) ∧
+    Real.exp (-Q 3) ≠ 0 := by
+  refine ⟨?_, (Real.exp_pos _).ne'⟩
+  rw [intervalIntegral.integral_const, smul_eq_mul]
+  ring
+
 /-! ### A nonvacuous lower region
 
 An analytic instance of the hypotheses, not a realized auction: thresholds `γ = 3`, `γ' = 2`,
 update `D = R 2 - R 3`, `u' = 2`, `Fu = 1`, `φu = 3/2`, `Dk = 1` and `Dk' = 0`. Every
 `y ∈ [1, 3/2)`, `y = 1` included, lies in the lower region and is served by `p = φ' = 2`,
-`Fp = 1/8` and the closed-form update `Fp'`. Inequality (8) there has slack, from
+`Fp = 1/8` and the closed-form update `Fp'`. The left side of inequality (8) there is
+nonnegative, the consequence (42) of (8) that the theorem assumes, from
 `exp (-(R 2 - R 3)) ∈ [1/3, 1]` (via `Q_sub_le_R_sub_le`, `Q_lt_neg_log` and `Q_pos`) and
 `exp (Q 2 - Q 3) - 1 ≥ (1 - exp (-(R 2 - R 3))) / 3` (via `one_sub_exp_neg_Q_sub_ge`).
 
@@ -122,7 +141,8 @@ private theorem update_den_ge :
   obtain ⟨he3, he1⟩ := exp_neg_D_mem
   nlinarith
 
-/-- Inequality (8) at `p = 2`, `Fp = 1/8` for the update `Fp'`. -/
+/-- The left side of inequality (8) is nonnegative at `p = 2`, `Fp = 1/8` for the update `Fp'`:
+the consequence (42) of (8), not the paper's positive margin. -/
 private theorem lower_slack :
     0 ≤ (3 : ℝ) - (1 / 8 + 2 * (1 - 1 / 8)) - (2 - 1) *
       ((2 * (1 / 8) / (2 * Real.exp (-(R 2 - R 3)) + (2 - 1) * (1 / 8) *
@@ -163,6 +183,56 @@ example : (1 : ℝ) ∈ Ico 1 (3 / 2) ∧
     0 ≤ ∫ x in (1 : ℝ)..3, ((fun _ => (1 : ℝ)) x * Real.exp (-Q 3) -
       (fun _ => (0 : ℝ)) x * Real.exp (-Q 2)) :=
   ⟨⟨le_rfl, by norm_num⟩, tail_instance_lower 1 ⟨le_rfl, by norm_num⟩⟩
+
+/-! ### The lowered-potential form on the same lower region -/
+
+/-- The closed-form update at `p = 2`, `Fp = 1/8`. -/
+private noncomputable def Fq : ℝ :=
+  2 * (1 / 8) / (2 * Real.exp (-(R 2 - R 3)) + (2 - 1) * (1 / 8) * (1 - Real.exp (-(R 2 - R 3))))
+
+/-- `0 < Fq ≤ 3/8`, from the denominator bound `2/3`. -/
+private theorem Fq_mem : 0 < Fq ∧ Fq ≤ 3 / 8 := by
+  have hden := update_den_ge
+  refine ⟨div_pos (by norm_num) (by linarith), ?_⟩
+  rw [Fq, div_le_iff₀ (by linarith)]
+  linarith
+
+/-- The potential decreases by `D = R 2 - R 3` from `Ψ(2, 1/8)` to `Ψ(2, Fq)`, by
+`pricingPotential_sub_iff` applied to the closed form. -/
+private theorem pot_decrease : pricingPotential (fun _ => Fq) 2 =
+    pricingPotential (fun _ => (1 / 8 : ℝ)) 2 - (R 2 - R 3) :=
+  (pricingPotential_sub_iff (F := fun _ => (1 / 8 : ℝ)) (F' := fun _ => Fq) (by norm_num)
+    (by norm_num) (by norm_num) Fq_mem.1 (Fq_mem.2.trans (by norm_num))
+    (by linarith [R3_lt_R2])).mpr rfl
+
+/-- The unchanged value `1/8` does not satisfy the potential decrease, since `D > 0`. -/
+example : pricingPotential (fun _ => (1 / 8 : ℝ)) 2 ≠
+    pricingPotential (fun _ => (1 / 8 : ℝ)) 2 - (R 2 - R 3) := by
+  intro h; linarith [R3_lt_R2]
+
+/-- **The lowered-potential form on a nonvacuous lower region.** The same instance as
+`tail_instance_lower`, through `integral_update_tail_nonneg_of_pricingPotential`: every
+`y ∈ [1, 3/2)` is served by `p = φ' = 2`, `Fp = 1/8` and `Fp' = Fq` with `0 < Fq ≤ 1` and the
+potential decrease `pot_decrease`. -/
+theorem tail_instance_lower_potential : ∀ y ∈ Icc (1 : ℝ) 3,
+    0 ≤ ∫ x in y..3, ((fun _ => (1 : ℝ)) x * Real.exp (-Q 3) -
+      (fun _ => (0 : ℝ)) x * Real.exp (-Q 2)) :=
+  integral_update_tail_nonneg_of_pricingPotential (Dk := fun _ => 1) (Dk' := fun _ => 0)
+    (γ := 3) (γ' := 2) (D := R 2 - R 3) (u' := 2) (φu := 3 / 2) (Fu := 1) (by norm_num) le_rfl
+    (by norm_num) (by ring) (by norm_num) (by norm_num) (by norm_num) le_rfl
+    (by rw [pot_one]; linarith [R3_lt_R2]) (fun _ _ _ _ _ => le_rfl)
+    (integrableOn_const (by simp [Real.volume_Ioc]) (by simp))
+    (integrableOn_const (by simp [Real.volume_Ioc]) (by simp)) (fun _ _ => by norm_num)
+    (by simp) fun y hy =>
+      ⟨2, 2, 1 / 8, Fq, by norm_num, le_rfl, by linarith [hy.2], by norm_num,
+        by norm_num, by norm_num, Fq_mem.1, Fq_mem.2.trans (by norm_num), pot_decrease,
+        by simp only [intervalIntegral.integral_const, smul_eq_mul, mul_one]; linarith [hy.2],
+        fun _ _ => Fq_mem.1.le, by simp; norm_num, lower_slack⟩
+
+/-- `y = 1` through the lowered-potential form. -/
+example : 0 ≤ ∫ x in (1 : ℝ)..3, ((fun _ => (1 : ℝ)) x * Real.exp (-Q 3) -
+      (fun _ => (0 : ℝ)) x * Real.exp (-Q 2)) :=
+  tail_instance_lower_potential 1 ⟨le_rfl, by norm_num⟩
 
 /-- The control's `Dk'`: `100` on `(-∞, 3/2]`, `0` above. -/
 private noncomputable def stepDk' (x : ℝ) : ℝ := if x ≤ 3 / 2 then 100 else 0
@@ -270,5 +340,21 @@ info: '_private.MathlibExtTest.GameTheory.MechanismDesign.JQUpdateTail.0.Mathlib
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms tail_lower_fails
+
+/--
+info: 'MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant.integral_update_tail_eq_zero_of_eqOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms integral_update_tail_eq_zero_of_eqOn
+
+/--
+info: '_private.MathlibExtTest.GameTheory.MechanismDesign.JQUpdateTail.0.MathlibExtTest.GameTheory.MechanismDesign.JQUpdateTail.tail_instance_lower_potential' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms tail_instance_lower_potential
 
 end MathlibExtTest.GameTheory.MechanismDesign.JQUpdateTail
