@@ -146,8 +146,8 @@ private lemma hitLaw {Y : Type*} [MeasurableSpace Y] [DiscreteMeasurableSpace Y]
       (by simp) (by simp), ENNReal.toReal_zero]
 
 private lemma evalPreserves (i : Fin m) :
-    MeasurePreserving (fun x : Fin m → Profile k => x i) (Measure.pi ρ) (ρ i) := by
-  first | exact measurePreserving_eval ρ i | exact measurePreserving_eval _ _ | exact?
+    MeasurePreserving (fun x : Fin m → Profile k => x i) (Measure.pi ρ) (ρ i) :=
+  measurePreserving_eval ρ i
 
 /-- The actual tail of the number of successful blocks, with one Bernoulli parameter per
 candidate. The assertion includes an empty complement and cutoffs above its size. -/
@@ -158,13 +158,14 @@ theorem countTail (B : Finset (Profile k)) (s : ℕ) :
   have hf : Measurable f := Measurable.of_discrete
   have hm (i : Fin m) : Measurable (fun x : Fin m → Profile k => f (x i)) :=
     hf.comp (measurable_pi_apply i)
-  refine measure_le_sum_eq_poissonBinomialTail (X := fun i x => f (x i)) ?_
-    (independentHits ρ B) hm s
+  refine measure_le_sum_eq_poissonBinomialTail (μ := Measure.pi ρ)
+    (X := fun (i : Fin m) (x : Fin m → Profile k) => f (x i))
+    (p := fun i => (ρ i).real (B : Set _)) ?_ (independentHits ρ B) hm s
   intro i
   obtain ⟨hp, hlaw⟩ := hitLaw (ρ i) (B : Set _)
   refine ⟨hp, (hm i).aemeasurable, ?_⟩
-  change (Measure.pi ρ).map (f ∘ fun x => x i) = _
-  rw [← Measure.map_map hf (measurable_pi_apply i), (evalPreserves ρ i).map_eq]
+  change (Measure.pi ρ).map (f ∘ fun x : Fin m → Profile k => x i) = _
+  rw [← Measure.map_map hf (evalPreserves ρ i).measurable, (evalPreserves ρ i).map_eq]
   exact hlaw.map_eq
 
 /-- The conditional (block-law) mean is the sum of the candidate acceptance probabilities. -/
@@ -180,14 +181,17 @@ theorem countMean (B : Finset (Profile k)) :
   simp_rw [he]
   rw [integral_finsetSum]
   · refine sum_congr rfl fun i _ => ?_
-    rw [integral_indicator_one (hm i)]
-    change (Measure.pi ρ).real ((fun x : Fin m → Profile k => x i) ⁻¹' (B : Set _)) = _
-    rw [← map_measureReal_apply (measurable_pi_apply i) B.measurableSet, (evalPreserves ρ i).map_eq]
+    calc _ = (Measure.pi ρ).real (E i) := integral_indicator_one (hm i)
+      _ = (ρ i).real (B : Set _) := by
+        change (Measure.pi ρ).real ((fun x : Fin m → Profile k => x i) ⁻¹' (B : Set _)) = _
+        rw [← map_measureReal_apply (evalPreserves ρ i).measurable B.measurableSet,
+          (evalPreserves ρ i).map_eq]
   · exact fun i _ => (integrable_const (1 : ℝ)).indicator (hm i)
 
 /-- Joint law of the exact labeled core and an outside event: fixing the core leaves the
 *whole* vector of blocks under its product law. This also holds when the core has mass zero. -/
-theorem coreJoint (ν : Measure (Core k)) [IsProbabilityMeasure ν] (c : Core k)
+theorem coreJoint (ρ : Fin m → Measure (Profile k)) [∀ i, IsProbabilityMeasure (ρ i)]
+    (ν : Measure (Core k)) [IsProbabilityMeasure ν] (c : Core k)
     (E : Set (Fin m → Profile k)) :
     (ν.prod (Measure.pi ρ)).real {z | z.1 = c ∧ z.2 ∈ E} =
       ν.real {c} * (Measure.pi ρ).real E := by
@@ -200,7 +204,9 @@ theorem conditionalCountTail (ν : Measure (Core k)) [IsProbabilityMeasure ν] (
     (hc : 0 < ν.real {c}) (B : Finset (Profile k)) (s : ℕ) :
     (ν.prod (Measure.pi ρ)).real {z | z.1 = c ∧ s ≤ extensionCount B z.2} / ν.real {c} =
       poissonBinomialTail (fun i => (ρ i).real (B : Set _)) s := by
-  rw [coreJoint ρ ν c {x | s ≤ extensionCount B x}, countTail]
-  field_simp [ne_of_gt hc] <;> ring
+  calc _ = (ν.real {c} * (Measure.pi ρ).real {x | s ≤ extensionCount B x}) / ν.real {c} :=
+          congrArg (fun r : ℝ => r / ν.real {c}) (coreJoint ρ ν c {x | s ≤ extensionCount B x})
+    _ = _ := by
+      rw [countTail, mul_comm (ν.real {c}), mul_div_assoc, div_self hc.ne', mul_one]
 
 end ProbabilityTheory.RootedExtension

@@ -81,9 +81,12 @@ example (ν : Measure (Core 2)) [IsProbabilityMeasure ν] (c : Core 2) (B : Fins
     (h₀ : (ρ 0).real (B : Set _) = 1 / 2) (h₁ : (ρ 1).real (B : Set _) = 3 / 4) :
     (ν.prod (Measure.pi ρ)).real {z | z.1 = c ∧ 2 ≤ extensionCount B z.2} =
       ν.real {c} * (3 / 8) := by
-  rw [coreJoint ρ ν c {x | 2 ≤ extensionCount B x}, countTail]
-  have hs : (univ : Finset (Fin 2)).powersetCard 2 = {univ} := by decide
-  norm_num [poissonBinomialTail, poissonBinomialPMF, hs, Fin.prod_univ_succ, h₀, h₁]
+  calc _ = ν.real {c} * (Measure.pi ρ).real {x | 2 ≤ extensionCount B x} :=
+          coreJoint ρ ν c {x | 2 ≤ extensionCount B x}
+    _ = _ := by
+      rw [countTail]
+      have hs : (univ : Finset (Fin 2)).powersetCard 2 = {univ} := by decide
+      norm_num [poissonBinomialTail, poissonBinomialPMF, hs, Fin.prod_univ_succ, h₀, h₁]
 
 -- At a zero mean the formal division by zero cannot manufacture a score; even at positive
 -- mean the event excludes a zero or negative excess, not just a failing score comparison.

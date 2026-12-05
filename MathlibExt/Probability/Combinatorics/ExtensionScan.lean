@@ -173,7 +173,9 @@ theorem observedJointTail (Z : Ω → Core k × (Fin m → Profile k)) (ν : Mea
     rw [← h, ← hZ.map_eq, measureReal_def, measureReal_def,
       Measure.map_apply₀ hZ.aemeasurable hd.nullMeasurableSet]
   have hc : μ.real {ω | (Z ω).1 = c} = ν.real {c} := by simpa using block Set.univ
-  rw [hc, block {x | n ≤ extensionCount B x}, countTail]
+  calc _ = ν.real {c} * (Measure.pi ρ).real {x | n ≤ extensionCount B x} :=
+          block {x | n ≤ extensionCount B x}
+    _ = _ := by rw [hc, countTail]
 
 /-- The real relative-excess event on a positive-mean exact core uses the *ceiling* of the
 real count threshold, including at equality. This is a joint probability; dividing both
