@@ -37,8 +37,10 @@ on `U`. Along a solution `γ`, the velocity `w = (w₀, w₁) = F(γ)` solves th
 off-diagonal coefficients, which keeps the closed positive and negative quadrants. So once
 `w₀ w₁ ≤ 0` at some time it stays so, and otherwise `w₀` and `w₁` keep one common strict sign:
 either way both coordinates of `γ` are eventually monotone. A forward orbit in a compact subset of
-`U` therefore converges, and its limit is a zero of `F`. These are Hirsch's Theorem 2.7 and
-Corollary 2.8, for competitive fields.
+`U` therefore converges, and its limit is a zero of `F`. For competitive fields, the first result
+below extends Hirsch's Corollary 2.8 from the positive quadrant to compact subsets of any open set,
+and both follow from the eventual monotonicity of his Theorem 2.7, whose quadrant argument the
+proof follows.
 
 ## Main results
 

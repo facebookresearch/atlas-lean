@@ -63,7 +63,7 @@ namespace MathlibExt.Analysis.ODE
 
 open MathlibExt.Dynamics.EquilibriumStability
 
-section Uniqueness
+section NormedSpace
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
@@ -124,7 +124,7 @@ theorem apply_eq_zero_of_tendsto {F : E → E} {x : ℝ → E} {L : E}
     _ ≤ ε * (s + 1 - s) := this
     _ = ε := by ring
 
-end Uniqueness
+end NormedSpace
 
 variable {F : ℝ → ℝ} {x : ℝ → ℝ}
 
