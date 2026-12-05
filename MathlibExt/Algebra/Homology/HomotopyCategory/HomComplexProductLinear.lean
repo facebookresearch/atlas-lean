@@ -6,9 +6,7 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-module
-
-public import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexKInjectiveProduct
+import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexKInjectiveProduct
 
 /-!
 # Scalar compatibility of quotient Hom-complex products
@@ -21,8 +19,6 @@ an actual injective resolution consequently has the same scalar compatibility.
 No replacement module dictionary is introduced: every action is the native action on
 cochains, cocycles and `CohomologyClass` in the given linear category.
 -/
-
-@[expose] public section
 
 noncomputable section
 
@@ -67,20 +63,6 @@ theorem precomp_smul (f : K' ⟶ K) {n : ℤ} (r : R) (α : CohomologyClass K L 
   apply Cocycle.ext
   exact Cochain.comp_smul (Cochain.ofHom f) r (x : Cochain K L n) (zero_add n)
 
-section Abelian
-
-variable [Abelian C]
-
-/-- The KI-earned lifted quotient class respects scalars because actual precomposition
-is linear and injective. It is not a separately chosen scalar action on the lift. -/
-theorem liftClassOfQuasiIso_smul (η : K' ⟶ K) [QuasiIso η] [L.IsKInjective]
-    {n : ℤ} (r : R) (τ : CohomologyClass K' L n) :
-    liftClassOfQuasiIso η (r • τ) = r • liftClassOfQuasiIso η τ := by
-  apply (precomp_bijective_of_quasiIso η n).injective
-  rw [precomp_liftClassOfQuasiIso, precomp_smul, precomp_liftClassOfQuasiIso]
-
-end Abelian
-
 section Commutative
 
 variable {S : Type*} [CommRing S] [Linear S C]
@@ -113,6 +95,22 @@ theorem comp_sum {a b c : ℤ} {J : Type*} [Fintype J]
     (α : CohomologyClass K L a) (β : J → CohomologyClass L M b) (h : a + b = c) :
     α.comp (∑ j, β j) h = ∑ j, α.comp (β j) h :=
   map_sum (bilinearComp a b c h α) _ _
+
+end CochainComplex.HomComplex.CohomologyClass
+
+namespace CochainComplex.HomComplex.CohomologyClass
+
+variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {R : Type*} [Ring R] [Linear R C]
+variable {K K' L : CochainComplex C ℤ}
+
+/-- The KI-earned lifted quotient class respects scalars because actual precomposition
+is linear and injective. It is not a separately chosen scalar action on the lift. -/
+theorem liftClassOfQuasiIso_smul (η : K' ⟶ K) [QuasiIso η] [L.IsKInjective]
+    {n : ℤ} (r : R) (τ : CohomologyClass K' L n) :
+    liftClassOfQuasiIso η (r • τ) = r • liftClassOfQuasiIso η τ := by
+  apply (precomp_bijective_of_quasiIso η n).injective
+  rw [precomp_liftClassOfQuasiIso, precomp_smul, precomp_liftClassOfQuasiIso]
 
 end CochainComplex.HomComplex.CohomologyClass
 

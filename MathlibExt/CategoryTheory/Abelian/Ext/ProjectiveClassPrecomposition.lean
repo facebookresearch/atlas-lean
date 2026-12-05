@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExactSequences
 import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
+import Mathlib.Algebra.Group.Action.Basic
 import Lean.Elab.Tactic.Omega
 
 /-!
@@ -75,8 +76,29 @@ theorem extClass_precomp_bijective_of_projective_middle
       change (hS.extClass.precomp Y (add_comm 1 0)) (x - y) = 0
       rw [map_sub, hxy, sub_self]
     obtain ⟨z, hz⟩ := contravariant_sequence_exact₁ hS Y (x - y) (add_comm 1 0) hx
-    obtain ⟨f, rfl⟩ := (mk₀_bijective S.X₂ Y).surjective z
+    obtain ⟨f, rfl⟩ := addEquiv₀.symm.surjective z
     rw [mk₀_comp_mk₀, hf f, mk₀_zero] at hz
     exact sub_eq_zero.mp hz.symm
+
+/-- The native signed connecting map is bijective in positive degrees when the
+middle object is projective. Its sign is an actual integer-unit action. -/
+theorem δ_bijective_of_projective_middle_pos (n : ℕ) :
+    Function.Bijective (Ext.δ (Y := Y) hS (n + 1) (n + 2) rfl) := by
+  let e : Equiv.Perm (Ext.{w} S.X₃ Y (n + 2)) :=
+    MulAction.toPerm (Int.negOnePow (n + 2))
+  change Function.Bijective
+    (fun x => e ((hS.extClass.precomp Y (add_comm 1 (n + 1))) x))
+  exact e.bijective.comp (extClass_precomp_bijective_of_projective_middle_pos hS Y n)
+
+/-- The ordinary map-killing condition also makes the native signed connecting
+map bijective in degree zero, for every actual target and Ext carrier universe. -/
+theorem δ_bijective_of_projective_middle
+    (hf : ∀ f : S.X₂ ⟶ Y, S.f ≫ f = 0) (n : ℕ) :
+    Function.Bijective (Ext.δ (Y := Y) hS n (n + 1) rfl) := by
+  let e : Equiv.Perm (Ext.{w} S.X₃ Y (n + 1)) :=
+    MulAction.toPerm (Int.negOnePow (n + 1))
+  change Function.Bijective
+    (fun x => e ((hS.extClass.precomp Y (add_comm 1 n)) x))
+  exact e.bijective.comp (extClass_precomp_bijective_of_projective_middle hS Y hf n)
 
 end CategoryTheory.Abelian.Ext

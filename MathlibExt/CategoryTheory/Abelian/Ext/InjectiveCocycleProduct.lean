@@ -6,10 +6,8 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-module
-
-public import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexKInjectiveProduct
-public import MathlibExt.Algebra.Homology.HomComplex.CocycleBoundary
+import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexKInjectiveProduct
+import MathlibExt.Algebra.Homology.HomComplex.CocycleBoundary
 
 /-!
 # Computing Ext products from injective-resolution cocycles
@@ -23,8 +21,6 @@ The raw Hom-complex classes live in the morphism universe `v`. The final Ext uni
 is independent. Only the usual `HasExt` assumption on the object category is used for the
 final Ext chart; no smallness of all morphisms between resolution complexes is required.
 -/
-
-@[expose] public section
 
 noncomputable section
 
@@ -67,7 +63,8 @@ private theorem extHom_mk_eq [HasDerivedCategory C] (I : InjectiveResolution Y)
   rw [I.extEquivCohomologyClass_symm_mk_hom]
   simp only [DerivedCategory.singleFunctorIsoCompQ, Iso.refl_hom, NatTrans.id_app,
     Iso.refl_inv, Category.comp_id, ShiftedHom.mk₀_id_comp, ShiftedHom.comp_mk₀]
-  rfl
+  simp only [Cocycle.mappedShiftedHom, Functor.map_comp, Functor.map_id,
+    Category.comp_id]
 
 private theorem shiftedComp_cancel_intermediate
     {D : Type*} [Category* D] [HasShift D ℤ]
@@ -78,8 +75,8 @@ private theorem shiftedComp_cancel_intermediate
         (u ≫ g ≫ (inv v)⟦b⟧') h =
       ShiftedHom.comp f g h ≫ (inv v)⟦c⟧' := by
   dsimp only [ShiftedHom.comp]
-  simp only [Functor.map_comp, Category.assoc, ← Functor.map_comp_assoc,
-    IsIso.inv_hom_id, Functor.map_id, Category.id_comp]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [← Functor.map_comp_assoc, IsIso.inv_hom_id, Functor.map_id, Category.id_comp]
   rw [← (shiftFunctorAdd' D b a c h).inv.naturality (inv v)]
   simp only [Functor.comp_map, Category.assoc]
 
@@ -104,7 +101,7 @@ theorem extEquivCohomologyClass_symm_mk_comp (IY : InjectiveResolution Y)
     simp only [Cocycle.mappedShiftedHom, ShiftedHom.map,
       Cocycle.equivHomShift_symm_precomp, Functor.map_comp, Category.assoc]
   rw [ht]
-  exact (shiftedComp_cancel_intermediate
+  simpa only [Category.assoc] using (shiftedComp_cancel_intermediate
     (Cocycle.mappedShiftedHom DerivedCategory.Q x)
     (Cocycle.mappedShiftedHom DerivedCategory.Q t)
     (DerivedCategory.Q.map IY.ι') (DerivedCategory.Q.map IZ.ι')

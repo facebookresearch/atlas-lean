@@ -6,11 +6,9 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-module
-
-public import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexProduct
-public import Mathlib.Algebra.Homology.HomotopyCategory.KInjective
-public import Mathlib.CategoryTheory.Abelian.Injective.Ext
+import MathlibExt.Algebra.Homology.HomotopyCategory.HomComplexProduct
+import Mathlib.Algebra.Homology.HomotopyCategory.KInjective
+import Mathlib.CategoryTheory.Abelian.Injective.Ext
 
 /-!
 # Products through a K-injective intermediate resolution
@@ -26,8 +24,6 @@ representative. For actual injective resolutions of `Y` and `Z`, lift a class fr
 compose with the first class using the independently descended quotient product.
 All raw quotient degrees are integers.
 -/
-
-@[expose] public section
 
 noncomputable section
 

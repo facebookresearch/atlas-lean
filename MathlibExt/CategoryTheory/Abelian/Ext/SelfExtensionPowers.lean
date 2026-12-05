@@ -12,11 +12,11 @@ import MathlibExt.CategoryTheory.Abelian.Ext.ProjectiveClassPrecomposition
 /-!
 # Powers from an actual self extension with projective middle
 
-An actual native short exact self extension with projective middle and zero ordinary
-precomposition on its left arrow supplies successive additive bijections. Iterating
-them identifies each graded piece with its actual degree-zero Ext group. The image of
-a degree-zero coefficient is computed as that coefficient times the native extension
-class power in the independently defined DirectSum ring.
+An actual native short exact self extension with projective middle supplies successive
+additive bijections in positive degrees for every target. When actual ordinary maps
+from the middle object to the target kill the left arrow, this extends to coordinates
+from Hom into every Ext degree. For the self target, a degree-zero coefficient maps
+to that coefficient times the extension-class power in the native DirectSum ring.
 
 This construction uses native Ext composition and exactness. It assumes neither a
 periodic resolution nor a polynomial-algebra identification.
@@ -33,23 +33,69 @@ namespace CategoryTheory.Abelian.Ext
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{w} C]
 variable {X P : C} (i : X ⟶ P) (p : P ⟶ X) (w₀ : i ≫ p = 0)
 variable (hS : (ShortComplex.mk i p w₀).ShortExact) [Projective P]
-variable (hf : ∀ f : P ⟶ X, i ≫ f = 0)
 
-/-- Every graded self Ext group is additively identified with its actual degree-zero
-group by the successive bijections earned from the supplied self extension. -/
+section GeneralTarget
+
+variable (Y : C)
+
+/-- Every positive Ext group has coordinates in degree one from actual extension-class
+precomposition. No condition on ordinary maps from the projective middle is required. -/
+noncomputable def selfExtensionPositiveAddEquiv :
+    (n : ℕ) → Ext.{w} X Y 1 ≃+ Ext.{w} X Y (n + 1)
+  | 0 => AddEquiv.refl _
+  | n + 1 =>
+    (selfExtensionPositiveAddEquiv i p w₀ hS Y n).trans
+      (AddEquiv.ofBijective (hS.extClass.precomp Y (add_comm 1 (n + 1)))
+        (extClass_precomp_bijective_of_projective_middle_pos hS Y n))
+
+/-- Positive coordinates advance by composition with the actual extension class. -/
+@[simp]
+theorem selfExtensionPositiveAddEquiv_succ_apply (n : ℕ) (x : Ext.{w} X Y 1) :
+    selfExtensionPositiveAddEquiv i p w₀ hS Y (n + 1) x =
+      hS.extClass.comp (selfExtensionPositiveAddEquiv i p w₀ hS Y n x)
+        (add_comm 1 (n + 1)) := rfl
+
+variable {Y} (hf : ∀ f : P ⟶ Y, i ≫ f = 0)
+
+/-- Each Ext group into an arbitrary target has degree-zero coordinates when all
+actual ordinary maps from the middle object to that target kill the left arrow. -/
 noncomputable def selfExtensionPowerAddEquiv :
-    (n : ℕ) → Ext.{w} X X 0 ≃+ Ext.{w} X X n
+    (n : ℕ) → Ext.{w} X Y 0 ≃+ Ext.{w} X Y n
   | 0 => AddEquiv.refl _
   | n + 1 =>
     (selfExtensionPowerAddEquiv i p w₀ hS hf n).trans
-      (AddEquiv.ofBijective (hS.extClass.precomp X (add_comm 1 n))
-        (extClass_precomp_bijective_of_projective_middle hS X hf n))
+      (AddEquiv.ofBijective (hS.extClass.precomp Y (add_comm 1 n))
+        (extClass_precomp_bijective_of_projective_middle hS Y hf n))
 
 /-- The successor step is actual precomposition with the native extension class. -/
 @[simp]
-theorem selfExtensionPowerAddEquiv_succ_apply (n : ℕ) (x : Ext.{w} X X 0) :
+theorem selfExtensionPowerAddEquiv_succ_apply (n : ℕ) (x : Ext.{w} X Y 0) :
     selfExtensionPowerAddEquiv i p w₀ hS hf (n + 1) x =
       hS.extClass.comp (selfExtensionPowerAddEquiv i p w₀ hS hf n x) (add_comm 1 n) := rfl
+
+/-- The actual ordinary Hom group gives coordinates for every Ext degree. The source
+Hom universe and the supplied Ext carrier universe stay independent. -/
+noncomputable def selfExtensionHomAddEquiv (n : ℕ) : (X ⟶ Y) ≃+ Ext.{w} X Y n :=
+  (addEquiv₀ : Ext.{w} X Y 0 ≃+ (X ⟶ Y)).symm.trans
+    (selfExtensionPowerAddEquiv i p w₀ hS hf n)
+
+/-- The coordinate map begins with the native degree-zero class of the ordinary map. -/
+@[simp]
+theorem selfExtensionHomAddEquiv_zero_apply (f : X ⟶ Y) :
+    selfExtensionHomAddEquiv i p w₀ hS hf 0 f = mk₀ f := by
+  simpa only [selfExtensionHomAddEquiv, selfExtensionPowerAddEquiv,
+    AddEquiv.trans_apply, AddEquiv.refl_apply] using (addEquiv₀_symm_apply f)
+
+/-- Hom coordinates advance by actual extension-class composition. This does not
+assert that ordinary endomorphisms commute with the extension class. -/
+@[simp]
+theorem selfExtensionHomAddEquiv_succ_apply (n : ℕ) (f : X ⟶ Y) :
+    selfExtensionHomAddEquiv i p w₀ hS hf (n + 1) f =
+      hS.extClass.comp (selfExtensionHomAddEquiv i p w₀ hS hf n f) (add_comm 1 n) := rfl
+
+end GeneralTarget
+
+variable (hf : ∀ f : P ⟶ X, i ≫ f = 0)
 
 /-- A degree-zero coefficient maps to that coefficient times the actual homogeneous
 extension-class power. The coefficient is on the left in native End ring order. -/
