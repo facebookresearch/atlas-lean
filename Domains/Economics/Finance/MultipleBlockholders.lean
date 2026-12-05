@@ -73,8 +73,9 @@ where it is not differentiable is read as `0`.
   Blockholders", *Rev. Financ. Stud.* 24(7) (2011) 2395–2428, numbering of the authors'
   manuscript marked as forthcoming in the journal (the version read): Section 2 (equation (1),
   the ownership, the trading stage and the objectives), Section 2.1 (Propositions 1 and 2,
-  equations (2)–(6)), Appendix A (the proofs of Propositions 1 and 2 and the sufficient
-  conditions for positive actions).
+  equations (2)–(6)), Section 2.2 (Proposition 3, equations (7), (8), (10) and (13)) and
+  Appendix A (the proofs of Propositions 1 and 2 and the sufficient conditions for positive
+  actions).
 -/
 
 @[expose] public noncomputable section
