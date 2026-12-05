@@ -193,6 +193,42 @@ private theorem LocalType.braceEq_branch_shape {P S L : Type} [DecidableEq P]
   obtain ⟨rfl, -⟩ := h
   exact ⟨_, rfl⟩
 
+/-- If the projection of a message `r → r' : pl` onto `x` is `some T`, then `T` is a
+send of `pl` to `r'` when `x = r`, a receive of `pl` from `r` when `x ≠ r` and
+`x = r'` (both wrapping the projection of the continuation), and the projection of
+the continuation itself when `x` is neither `r` nor `r'`. -/
+private theorem GlobalType.project_msg_cases {P S L : Type} [DecidableEq P]
+    [DecidableEq S] [DecidableEq L] {x r r' : P} {pl : S} {next : GlobalType P S L}
+    {T : LocalType P S L} (h : (GlobalType.msg r r' pl next).project x = some T) :
+    (x = r ∧ ∃ t, next.project x = some t ∧ T = .send r' pl t) ∨
+      (x ≠ r ∧ x = r' ∧ ∃ t, next.project x = some t ∧ T = .recv r pl t) ∨
+      (x ≠ r ∧ x ≠ r' ∧ next.project x = some T) := by
+  rw [GlobalType.project] at h
+  split_ifs at h with hr hrr hr'
+  · obtain ⟨t, ht, rfl⟩ := Option.map_eq_some_iff.mp h
+    exact Or.inl ⟨hr, t, ht, rfl⟩
+  · obtain ⟨t, ht, rfl⟩ := Option.map_eq_some_iff.mp h
+    exact Or.inr (Or.inl ⟨hr, hr', t, ht, rfl⟩)
+  · exact Or.inr (Or.inr ⟨hr, hr', h⟩)
+
+/-- If the projection of a choice `r → r' : bs` onto `x` is `some T`, then `T` is a
+selection towards `r'` when `x = r`, a branch on `r` when `x ≠ r` and `x = r'` (both
+carrying the branch-wise projection of `bs`), and the third-party projection of `bs`
+when `x` is neither `r` nor `r'`. -/
+private theorem GlobalType.project_choice_cases {P S L : Type} [DecidableEq P]
+    [DecidableEq S] [DecidableEq L] {x r r' : P} {bs : GlobalType.Branches P S L}
+    {T : LocalType P S L} (h : (GlobalType.choice r r' bs).project x = some T) :
+    (x = r ∧ ∃ lbs, bs.projectBranches x = some lbs ∧ T = .select r' lbs) ∨
+      (x ≠ r ∧ x = r' ∧ ∃ lbs, bs.projectBranches x = some lbs ∧ T = .branch r lbs) ∨
+      (x ≠ r ∧ x ≠ r' ∧ bs.projectThirdParty x = some T) := by
+  rw [GlobalType.project] at h
+  split_ifs at h with hr hrr hr'
+  · obtain ⟨lbs, hlbs, rfl⟩ := Option.map_eq_some_iff.mp h
+    exact Or.inl ⟨hr, lbs, hlbs, rfl⟩
+  · obtain ⟨lbs, hlbs, rfl⟩ := Option.map_eq_some_iff.mp h
+    exact Or.inr (Or.inl ⟨hr, hr', lbs, hlbs, rfl⟩)
+  · exact Or.inr (Or.inr ⟨hr, hr', h⟩)
+
 mutual
 
 /-- Completeness for a message, by structural recursion on the global type. -/
@@ -205,70 +241,27 @@ private theorem GlobalType.step_of_project_send_recv_core {P S L : Type} [Decida
     rw [GlobalType.project] at hp
     cases hp
   | .msg r r' pl next, t, s', u, hp, hq => by
-    rw [GlobalType.project] at hp hq
-    by_cases hpr : p = r
-    · rw [ite_eq_left hpr] at hp
-      by_cases hrr : r = r'
-      · rw [ite_eq_left hrr] at hp
-        cases hp
-      · rw [ite_eq_right hrr, Option.map_eq_some_iff] at hp
-        obtain ⟨_, -, h⟩ := hp
-        cases h
-        subst hpr
-        exact ⟨next, .msg⟩
-    rw [ite_eq_right hpr] at hp
-    by_cases hpr' : p = r'
-    · rw [ite_eq_left hpr', Option.map_eq_some_iff] at hp
-      obtain ⟨_, -, h⟩ := hp
-      cases h
-    rw [ite_eq_right hpr'] at hp
-    by_cases hqr : q = r
-    · rw [ite_eq_left hqr] at hq
-      by_cases hrr : r = r'
-      · rw [ite_eq_left hrr] at hq
-        cases hq
-      · rw [ite_eq_right hrr, Option.map_eq_some_iff] at hq
-        obtain ⟨_, -, h⟩ := hq
-        cases h
-    rw [ite_eq_right hqr] at hq
-    by_cases hqr' : q = r'
-    · rw [ite_eq_left hqr', Option.map_eq_some_iff] at hq
-      obtain ⟨_, -, h⟩ := hq
-      simp only [LocalType.recv.injEq] at h
-      exact absurd h.1.symm hpr
-    rw [ite_eq_right hqr'] at hq
+    rcases GlobalType.project_msg_cases hp with
+      ⟨hpr, t', -, h⟩ | ⟨-, -, t', -, h⟩ | ⟨hpr, hpr', hp⟩
+    · cases h
+      subst hpr
+      exact ⟨next, .msg⟩
+    · cases h
+    rcases GlobalType.project_msg_cases hq with
+      ⟨-, t', -, h⟩ | ⟨-, -, t', -, h⟩ | ⟨hqr, hqr', hq⟩
+    · cases h
+    · exact absurd (LocalType.recv.inj h).1 hpr
     obtain ⟨next', h⟩ := GlobalType.step_of_project_send_recv_core hp hq
     exact ⟨_, .msgCongr h (Ne.symm hpr) (Ne.symm hqr) (Ne.symm hpr') (Ne.symm hqr')⟩
   | .choice r r' bs, t, s', u, hp, hq => by
-    rw [GlobalType.project] at hp hq
-    by_cases hpr : p = r
-    · rw [ite_eq_left hpr] at hp
-      by_cases hrr : r = r'
-      · rw [ite_eq_left hrr] at hp
-        cases hp
-      · rw [ite_eq_right hrr, Option.map_eq_some_iff] at hp
-        obtain ⟨_, -, h⟩ := hp
-        cases h
-    rw [ite_eq_right hpr] at hp
-    by_cases hpr' : p = r'
-    · rw [ite_eq_left hpr', Option.map_eq_some_iff] at hp
-      obtain ⟨_, -, h⟩ := hp
-      cases h
-    rw [ite_eq_right hpr'] at hp
-    by_cases hqr : q = r
-    · rw [ite_eq_left hqr] at hq
-      by_cases hrr : r = r'
-      · rw [ite_eq_left hrr] at hq
-        cases hq
-      · rw [ite_eq_right hrr, Option.map_eq_some_iff] at hq
-        obtain ⟨_, -, h⟩ := hq
-        cases h
-    rw [ite_eq_right hqr] at hq
-    by_cases hqr' : q = r'
-    · rw [ite_eq_left hqr', Option.map_eq_some_iff] at hq
-      obtain ⟨_, -, h⟩ := hq
-      cases h
-    rw [ite_eq_right hqr'] at hq
+    rcases GlobalType.project_choice_cases hp with
+      ⟨-, lbs, -, h⟩ | ⟨-, -, lbs, -, h⟩ | ⟨hpr, hpr', hp⟩
+    · cases h
+    · cases h
+    rcases GlobalType.project_choice_cases hq with
+      ⟨-, lbs, -, h⟩ | ⟨-, -, lbs, -, h⟩ | ⟨hqr, hqr', hq⟩
+    · cases h
+    · cases h
     obtain ⟨hne, hpm⟩ := GlobalType.Branches.projectThirdParty_mem hp
     obtain ⟨-, hqm⟩ := GlobalType.Branches.projectThirdParty_mem hq
     obtain ⟨bs', hbs⟩ := GlobalType.Branches.step_of_project_send_recv bs fun hm => by
@@ -310,73 +303,30 @@ private theorem GlobalType.step_of_project_select_branch_core {P S L : Type}
     rw [GlobalType.project] at hp
     cases hp
   | .msg r r' pl next, lbs, lbs', hp, hl, hq => by
-    rw [GlobalType.project] at hp hq
-    by_cases hpr : p = r
-    · rw [ite_eq_left hpr] at hp
-      by_cases hrr : r = r'
-      · rw [ite_eq_left hrr] at hp
-        cases hp
-      · rw [ite_eq_right hrr, Option.map_eq_some_iff] at hp
-        obtain ⟨_, -, h⟩ := hp
-        cases h
-    rw [ite_eq_right hpr] at hp
-    by_cases hpr' : p = r'
-    · rw [ite_eq_left hpr', Option.map_eq_some_iff] at hp
-      obtain ⟨_, -, h⟩ := hp
-      cases h
-    rw [ite_eq_right hpr'] at hp
-    by_cases hqr : q = r
-    · rw [ite_eq_left hqr] at hq
-      by_cases hrr : r = r'
-      · rw [ite_eq_left hrr] at hq
-        cases hq
-      · rw [ite_eq_right hrr, Option.map_eq_some_iff] at hq
-        obtain ⟨_, -, h⟩ := hq
-        cases h
-    rw [ite_eq_right hqr] at hq
-    by_cases hqr' : q = r'
-    · rw [ite_eq_left hqr', Option.map_eq_some_iff] at hq
-      obtain ⟨_, -, h⟩ := hq
-      cases h
-    rw [ite_eq_right hqr'] at hq
+    rcases GlobalType.project_msg_cases hp with
+      ⟨-, t, -, h⟩ | ⟨-, -, t, -, h⟩ | ⟨hpr, hpr', hp⟩
+    · cases h
+    · cases h
+    rcases GlobalType.project_msg_cases hq with
+      ⟨-, t, -, h⟩ | ⟨-, -, t, -, h⟩ | ⟨hqr, hqr', hq⟩
+    · cases h
+    · cases h
     obtain ⟨next', h⟩ := GlobalType.step_of_project_select_branch_core hp hl hq
     exact ⟨_, .msgCongr h (Ne.symm hpr) (Ne.symm hqr) (Ne.symm hpr') (Ne.symm hqr')⟩
   | .choice r r' bs, lbs, lbs', hp, hl, hq => by
-    rw [GlobalType.project] at hp hq
-    by_cases hpr : p = r
-    · rw [ite_eq_left hpr] at hp
-      by_cases hrr : r = r'
-      · rw [ite_eq_left hrr] at hp
-        cases hp
-      · rw [ite_eq_right hrr, Option.map_eq_some_iff] at hp
-        obtain ⟨_, hpb, h⟩ := hp
-        cases h
-        rw [GlobalType.Branches.projectBranches_labels hpb] at hl
-        obtain ⟨⟨l, next⟩, hmem, hfst⟩ := List.mem_map.mp hl
-        subst hpr
-        subst hfst
-        exact ⟨next, .choice hmem⟩
-    rw [ite_eq_right hpr] at hp
-    by_cases hpr' : p = r'
-    · rw [ite_eq_left hpr', Option.map_eq_some_iff] at hp
-      obtain ⟨_, -, h⟩ := hp
-      cases h
-    rw [ite_eq_right hpr'] at hp
-    by_cases hqr : q = r
-    · rw [ite_eq_left hqr] at hq
-      by_cases hrr : r = r'
-      · rw [ite_eq_left hrr] at hq
-        cases hq
-      · rw [ite_eq_right hrr, Option.map_eq_some_iff] at hq
-        obtain ⟨_, -, h⟩ := hq
-        cases h
-    rw [ite_eq_right hqr] at hq
-    by_cases hqr' : q = r'
-    · rw [ite_eq_left hqr', Option.map_eq_some_iff] at hq
-      obtain ⟨_, -, h⟩ := hq
-      simp only [LocalType.branch.injEq] at h
-      exact absurd h.1.symm hpr
-    rw [ite_eq_right hqr'] at hq
+    rcases GlobalType.project_choice_cases hp with
+      ⟨hpr, lbs₀, hpb, h⟩ | ⟨-, -, lbs₀, -, h⟩ | ⟨hpr, hpr', hp⟩
+    · cases h
+      rw [GlobalType.Branches.projectBranches_labels hpb] at hl
+      obtain ⟨⟨l, next⟩, hmem, hfst⟩ := List.mem_map.mp hl
+      subst hpr
+      subst hfst
+      exact ⟨next, .choice hmem⟩
+    · cases h
+    rcases GlobalType.project_choice_cases hq with
+      ⟨-, lbs₀, -, h⟩ | ⟨-, -, lbs₀, -, h⟩ | ⟨hqr, hqr', hq⟩
+    · cases h
+    · exact absurd (LocalType.branch.inj h).1 hpr
     obtain ⟨hne, hpm⟩ := GlobalType.Branches.projectThirdParty_mem hp
     obtain ⟨-, hqm⟩ := GlobalType.Branches.projectThirdParty_mem hq
     obtain ⟨bs', hbs⟩ := GlobalType.Branches.step_of_project_select_branch bs fun hm => by

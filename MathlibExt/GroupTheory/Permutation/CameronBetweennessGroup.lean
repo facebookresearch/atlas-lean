@@ -115,9 +115,8 @@ private lemma tailFix_strictMono (a u v : ℚ) (hu : a < u) (hv : a < v) :
           linarith
         · simp only [tailFix, hx1, ↓reduceIte, hx2, hy1, hy2]
           have hle : (x - a) * ((v - a) / (u - a)) ≤ (v - a) := by
-            have h1 : x - a ≤ u - a := by linarith
-            have h2 := mul_le_mul_of_nonneg_right h1 (le_of_lt hm)
-            rwa [mul_div_cancel₀ _ (ne_of_gt hua)] at h2
+            rw [mul_div_left_comm]
+            exact mul_le_of_le_one_right hva.le ((div_le_one₀ hua).2 (sub_le_sub_right hx2 a))
           have hlt : (0:ℚ) < y - u := by linarith
           linarith
       · by_cases hy2 : y ≤ u
@@ -129,7 +128,6 @@ private lemma tailFix_surjective (a u v : ℚ) (hu : a < u) (hv : a < v) :
     Function.Surjective (tailFix a u v) := by
   have hua : (0:ℚ) < u - a := by linarith
   have hva : (0:ℚ) < v - a := by linarith
-  have hva' : v - a ≠ 0 := ne_of_gt hva
   have hmi : (0:ℚ) < (u - a) / (v - a) := div_pos hua hva
   intro y
   by_cases hy1 : y ≤ a
@@ -142,9 +140,8 @@ private lemma tailFix_surjective (a u v : ℚ) (hu : a < u) (hv : a < v) :
         linarith
       have hxle : a + (y - a) * ((u - a) / (v - a)) ≤ u := by
         have h1 : (y - a) * ((u - a) / (v - a)) ≤ (u - a) := by
-          have hle : y - a ≤ v - a := by linarith
-          have h2 := mul_le_mul_of_nonneg_right hle (le_of_lt hmi)
-          rwa [mul_div_cancel₀ _ hva'] at h2
+          rw [mul_div_left_comm]
+          exact mul_le_of_le_one_right hua.le ((div_le_one₀ hva).2 (sub_le_sub_right hy2 a))
         linarith
       have hx1 : ¬ (a + (y - a) * ((u - a) / (v - a)) ≤ a) := by linarith
       have hcancel : ((u - a) / (v - a)) * ((v - a) / (u - a)) = 1 := by

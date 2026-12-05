@@ -14,6 +14,7 @@ The conjugate gradient method solves $Ax = b$ for positive definite $A$ using on
 
 - [The conjugate gradient error bound in terms of the condition number](energy-norm-iterate-sub-le-cond-num.md)
 - [The conjugate gradient error bound](energy-norm-iterate-sub-le.md): a stronger form, for eigenvalues in an interval $[a, c]$
+- [Convergence of preconditioned conjugate gradients](convergence-of-preconditioned-conjugate-gradients.md): a stronger form, with a positive definite preconditioner $M$ and the eigenvalue ratio of $M^{-1}A$; $M = I$ gives the main statement
 - [CG minimizes the energy norm of the error over the Krylov space](energy-norm-iterate-le.md): the iterate minimizes the energy-norm error over the Krylov space
 - [The Chebyshev bound for Krylov energy minimizers](energy-norm-le-of-is-min-krylov.md): the Chebyshev bound for Krylov minimizers, used in the proof
 - [CG stays in the Krylov space](iterate-x-sub-mem-krylov.md): the iterates stay in the Krylov space
