@@ -1,4 +1,4 @@
-# Grand Weight
+# Grand-canonical weight of a lattice gas
 
-The grand-canonical weight
+The weight
 `exp (β ε ∑_{xy ∈ E(G)} n_x n_y + β μ ∑_x n_x)` at inverse temperature `β`.

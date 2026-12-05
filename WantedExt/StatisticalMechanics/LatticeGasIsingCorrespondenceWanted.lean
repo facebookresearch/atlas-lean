@@ -23,52 +23,60 @@ open scoped BigOperators
 
 namespace WantedExt.StatisticalMechanics
 
-/-- The occupation number `n_x ∈ {0, 1}` of the lattice-gas configuration `n` at `x`. -/
+/-- **Lattice-gas occupation number.** The occupation number `n_x ∈ {0, 1}` of the lattice-gas
+configuration `n` at `x`. -/
 def occ {V : Type*} (n : StatMech.ConfigSpace V) (x : V) : ℝ :=
   if n x then 1 else 0
 
-/-- The pair occupation `n_x n_y` of an unordered pair `e = {x, y}`. -/
+/-- **Lattice-gas pair occupation.** The pair occupation `n_x n_y` of an unordered pair
+`e = {x, y}`. -/
 def occBond {V : Type*} (n : StatMech.ConfigSpace V) (e : Sym2 V) : ℝ :=
   Sym2.lift ⟨fun x y => occ n x * occ n y, fun _ _ => mul_comm _ _⟩ e
 
-/-- The grand-canonical weight
+/-- **Grand-canonical weight of a lattice gas.** The weight
 `exp (β ε ∑_{xy ∈ E(G)} n_x n_y + β μ ∑_x n_x)` at inverse temperature `β`. -/
 noncomputable def grandWeight {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (β ε μ : ℝ)
     (n : StatMech.ConfigSpace V) : ℝ :=
   Real.exp (β * ε * (∑ e ∈ G.edgeFinset, occBond n e) + β * μ * (∑ x, occ n x))
 
-/-- The grand partition function `Ξ`, the sum of the grand-canonical weights. -/
+/-- **Grand partition function of a lattice gas.** The grand partition function `Ξ`, the sum
+of the grand-canonical weights. -/
 noncomputable def grandPartition {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (β ε μ : ℝ) : ℝ :=
   ∑ n : StatMech.ConfigSpace V, grandWeight G β ε μ n
 
-/-- The grand-canonical probability of a lattice-gas configuration. -/
+/-- **Grand-canonical probability of a lattice gas.** The grand-canonical probability of a
+lattice-gas configuration. -/
 noncomputable def grandProb {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (β ε μ : ℝ)
     (n : StatMech.ConfigSpace V) : ℝ :=
   grandWeight G β ε μ n / grandPartition G β ε μ
 
-/-- The Ising Hamiltonian `H^Is(σ) = -J ∑_{xy ∈ E(G)} σ_x σ_y - ∑_x h_x σ_x`
-with coupling `J` and site-dependent field `h`. -/
+/-- **Ising Hamiltonian with a site-dependent field.** The Ising Hamiltonian
+`H^Is(σ) = -J ∑_{xy ∈ E(G)} σ_x σ_y - ∑_x h_x σ_x` with coupling `J` and site-dependent
+field `h`. -/
 def isingHamilGeneral {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (J : ℝ) (h : V → ℝ)
     (s : StatMech.ConfigSpace V) : ℝ :=
   -J * (∑ e ∈ G.edgeFinset, StatMech.Ising.bond s e) -
     ∑ x, h x * StatMech.Ising.spin s x
 
-/-- The Ising Boltzmann weight `exp (-β H^Is(σ))` with site-dependent field. -/
+/-- **Ising Boltzmann weight with a site-dependent field.** The Ising Boltzmann weight
+`exp (-β H^Is(σ))` with site-dependent field. -/
 noncomputable def isingWeightGeneral {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (β J : ℝ) (h : V → ℝ)
     (s : StatMech.ConfigSpace V) : ℝ :=
   Real.exp (-β * isingHamilGeneral G J h s)
 
-/-- The Ising partition function `Z^Is` with site-dependent field. -/
+/-- **Ising partition function with a site-dependent field.** The Ising partition function
+`Z^Is` with site-dependent field. -/
 noncomputable def isingZGeneral {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (β J : ℝ) (h : V → ℝ) : ℝ :=
   ∑ s : StatMech.ConfigSpace V, isingWeightGeneral G β J h s
 
-/-- The Ising Gibbs probability with site-dependent field. -/
+/-- **Ising Gibbs probability with a site-dependent field.** The Ising Gibbs probability with
+site-dependent field. -/
 noncomputable def isingProbGeneral {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (β J : ℝ) (h : V → ℝ)
     (s : StatMech.ConfigSpace V) : ℝ :=
