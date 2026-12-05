@@ -16,9 +16,10 @@ import Mathlib.Tactic.NormNum
 
 * The rate `r θ = θ` at `θ = 2` (the rate parametrization of the exponential law) has Fisher
   information `(1 / 2)²`; the rate `r θ = e^θ` has Fisher information `1` at every `θ`.
-* Boundary case: a constant rate has Fisher information `0`.
-* The densities `e^θ e^{-e^θ x}` and the constant-rate density `3 e^{-3x}` on `(0, ∞)` give
-  probability measures.
+* Boundary case: the positive constant rate `3` has Fisher information `0`.
+* The measure with density `e^θ e^{-e^θ x}` on `(0, ∞)` is `expMeasure (e^θ)`, a probability
+  measure; so is the one for the positive constant rate `3`; and for the negative constant rate
+  `-1` the measure is `expMeasure (-1)`.
 -/
 
 open MeasureTheory Set Real
@@ -38,21 +39,34 @@ example (θ : ℝ) :
   rw [fisherInformation_exponential (hasDerivAt_exp θ) (exp_pos θ), div_self (exp_pos θ).ne',
     one_pow]
 
--- A constant rate carries no information.
+-- The positive constant rate `3` carries no information.
 example (θ : ℝ) :
     fisherInformation (volume.restrict (Ioi 0)) (fun _ x => 3 * exp (-(3 * x))) θ = 0 := by
   rw [fisherInformation_exponential (r := fun _ => 3) (hasDerivAt_const θ 3) (by norm_num)]
   norm_num
 
--- The exponential densities are probability densities.
+-- The measure with density `e^θ e^{-e^θ x}` is `expMeasure (e^θ)`, a probability measure.
+example (θ : ℝ) :
+    lawOf (volume.restrict (Ioi 0)) (fun θ x => exp θ * exp (-(exp θ * x))) θ =
+      ProbabilityTheory.expMeasure (exp θ) :=
+  lawOf_exponential_eq_expMeasure exp θ
+
 example (θ : ℝ) :
     IsProbabilityMeasure
-      (lawOf (volume.restrict (Ioi 0)) (fun θ x => exp θ * exp (-(exp θ * x))) θ) :=
-  isProbabilityMeasure_lawOf_exponential (exp_pos θ)
+      (lawOf (volume.restrict (Ioi 0)) (fun θ x => exp θ * exp (-(exp θ * x))) θ) := by
+  rw [lawOf_exponential_eq_expMeasure exp θ]
+  exact ProbabilityTheory.isProbabilityMeasure_expMeasure (exp_pos θ)
 
--- A constant rate gives a probability law as well.
+-- A positive constant rate (here `3`) gives a probability law as well.
 example (θ : ℝ) :
-    IsProbabilityMeasure (lawOf (volume.restrict (Ioi 0)) (fun _ x => 3 * exp (-(3 * x))) θ) :=
-  isProbabilityMeasure_lawOf_exponential (r := fun _ => 3) (by norm_num)
+    IsProbabilityMeasure (lawOf (volume.restrict (Ioi 0)) (fun _ x => 3 * exp (-(3 * x))) θ) := by
+  rw [lawOf_exponential_eq_expMeasure (fun _ => 3) θ]
+  exact ProbabilityTheory.isProbabilityMeasure_expMeasure (by norm_num)
+
+-- The identification needs no sign condition: the negative constant rate `-1`.
+example (θ : ℝ) :
+    lawOf (volume.restrict (Ioi 0)) (fun _ x => -1 * exp (-(-1 * x))) θ =
+      ProbabilityTheory.expMeasure (-1) :=
+  lawOf_exponential_eq_expMeasure (fun _ => -1) θ
 
 end FisherInformationExponentialTest
