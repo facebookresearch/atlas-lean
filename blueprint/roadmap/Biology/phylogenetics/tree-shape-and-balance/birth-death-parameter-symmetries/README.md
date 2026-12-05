@@ -5,3 +5,8 @@ Exact symmetries of the constant-rate birth–death process and of its reconstru
 - [Waugh's birth–death interchange symmetry](waugh-s-birth-death-interchange-symmetry.md)
 - [Two-parameter reduction of sampled birth–death tree densities](two-parameter-reduction-of-sampled-birth-death-tree-densities.md)
 - [Time rescaling of the reconstructed birth–death process](time-rescaling-of-the-reconstructed-birth-death-process/README.md)
+- [Birth Death Alpha](birth-death-alpha.md)
+- [Birth Death Beta](birth-death-beta.md)
+- [Birth Death Summand](birth-death-summand.md)
+- [Birth Death Trans Prob](birth-death-trans-prob.md)
+- [Birth Death Tilted](birth-death-tilted.md)
