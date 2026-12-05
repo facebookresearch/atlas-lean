@@ -3436,6 +3436,7 @@
   "CSLibExt/Computability/Decidability/RegularExpressionEquiv": {"to": "TheoryOfComputation/decision-procedures", "title": "Decision procedures for regular expressions"},
   "CSLibExt/Computability/Decidability/RiceApplications": {"to": "TheoryOfComputation/computability", "title": "Emptiness and equivalence problems for programs"},
   "CSLibExt/Computability/Decidability/RiceShapiro": {"to": "TheoryOfComputation/computability", "title": "Rice–Shapiro theorem"},
+  "CSLibExt/Computability/Decidability/SetAutomaton": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "CSLibExt/Computability/Decidability/SimpleExistence": {"to": "TheoryOfComputation/computability", "title": "Halting problem and Rice's theorem"},
   "CSLibExt/Computability/Decidability/SpecialSets": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Productive, creative, simple and immune sets"},
   "CSLibExt/Computability/Decidability/StringRewriting": {"to": "TheoryOfComputation/undecidable-problems", "title": "String rewriting systems"},
