@@ -96,8 +96,8 @@ Assume Oesterlé's condition (C1) on `ψ`, `|ψ_n n^{-1/2}| ≤ z_n` with `z_n` 
 * `c₁ = M Ψ₁(1)`, `c₂ = φ'(1)/φ(1)` for `φ(s) = M^s Γ(s)² Ψ₁(s)`, and
   `c₃ = ∫_Δ |γ(s) Ψ'(s) (s - 1)^{-3}| |ds| / 2π` over the indented path `Δ` with apex `1`
   (`residueRemainderConst M Ψ' η η'`);
-* `c₄ = M/72`, `c₅ = (2π⁴/3) M^{3/2}` and `c₆ = 4π² e M^{3/2} max(2, log 4M)`; `c₄ = M/72` is the
-  constant proved here.
+* `c₄ = M/72`, `c₅ = (2π⁴/3) M^{3/2}` and `c₆ = 4π² e M^{3/2} max(2, log 4M)`; Oesterlé prints
+  `c₄ = M/96`; `c₄ = M/72` is the constant that the proof of Proposition 1 a) gives.
 
 There are `λ₀` and a function `c₇` with `c₇(λ) → 0` as `λ → ∞` such that the following holds for
 every `λ ≥ λ₀`. Let `-d` be a fundamental discriminant, `h = h(-d)`, `m = oesterleM h`,
