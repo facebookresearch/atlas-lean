@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.MachineLearning.Bayesian.BetaBinomial
 public import Domains.Biology.PopulationGenetics.Ewens
+public import Domains.Biology.PopulationGenetics.EwensWatterson
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import MathlibExt.Probability.Distributions.NegativeBinomialSplitting
 
@@ -32,13 +33,15 @@ source relies on two strong-selection approximations (Pennings and Hermisson 200
 file takes as the models it works in:
 
 * the partition of a sample of `n` beneficial sequences by mutational origin follows the Ewens
-  sampling formula `ewensProb θ` of `MathlibExt.Biology.PopulationGenetics.Ewens`;
+  sampling formula `ewensProb θ` of `Domains.Biology.PopulationGenetics.Ewens`, so the
+  probability that the sample has a single origin is `numAllelesProb θ n 1` of
+  `Domains.Biology.PopulationGenetics.EwensWatterson`, the Ewens weight of the partitions of `n`
+  with one part;
 * the frequency `X` of allele `1` among beneficial copies has the law `Beta(θ / 2, θ / 2)`, and
   given `X` the number of copies of allele `1` in a sample of `n` sequences is `Bin(n, X)`.
 
 ## Main definitions
 
-* `singleOriginProb θ n`: the Ewens probability that the `n` sampled sequences have one origin.
 * `alleleCountLaw θ n`: the law of the allele-`1` count in one sample under the beta model.
 * `supplyLikelihood n k θ`: the source's Equation (1), a product of beta-binomial masses.
 * `IsSupplyMLE`, `supplyEstimate`, `effectiveSizeEstimate`: a maximizer `θhat` of the likelihood,
@@ -47,10 +50,11 @@ file takes as the models it works in:
 
 ## Main results
 
-* `singleOriginProb_eq_prod`, `singleOriginProb_eq_gamma`: for `θ > 0` and `n ≥ 1`, the
-  single-origin probability is `∏_{i=1}^{n-1} i / (i + θ) = Γ(n) Γ(1 + θ) / Γ(n + θ)`.
+* `numAllelesProb_one_eq_prod`, `numAllelesProb_one_eq_gamma`: for `θ > 0` and `n ≥ 1`, the
+  single-origin probability `numAllelesProb θ n 1` is
+  `∏_{i=1}^{n-1} i / (i + θ) = Γ(n) Γ(1 + θ) / Γ(n + θ)`.
 * `sum_ewensProb_two_le_card`: for `θ > 0` and `n ≥ 1`, the Ewens probability of at least two
-  origins is `1 - singleOriginProb θ n`.
+  origins is `1 - numAllelesProb θ n 1`.
 * `alleleCountLaw_singleton`: for `θ > 0`, the allele-`1` count has the beta-binomial mass
   `betaBinomialPMF n (θ / 2) (θ / 2) k`.
 * `supplyLikelihood_eq_beta`: for `θ > 0`, Equation (1) in beta-function form
@@ -86,22 +90,12 @@ and the labelling of origins by allele), the HIV data and the numerical fit are 
 noncomputable section
 
 open Finset MeasureTheory ProbabilityTheory
-open MathlibExt.Biology.PopulationGenetics.Ewens (ewensProb sum_ewensProb)
+open MathlibExt.Biology.PopulationGenetics.Ewens (ewensProb sum_ewensProb numAllelesProb)
 open Cslib.MachineLearning.Bayesian (binomialKernel binomialKernel_comp_betaMeasure)
 
 namespace Domains.Biology.PopulationGenetics.SoftSweepMutationSupply
 
 /-! ### The number of mutational origins in a sample -/
-
-/-- **Single-origin probability.** For a real `θ` and a sample size `n`, the total Ewens sampling
-formula weight `ewensProb θ π` of the partitions `π` of `n` with exactly one part: the probability
-that all `n` sampled beneficial sequences descend from a single mutational origin (a hard sweep in
-the sample) when their partition by origin follows the Ewens sampling formula with parameter `θ`.
-
-Source: Pennings, Kryazhimskiy and Wakeley (2014), PLoS Genet. 10, e1004000, Methods, last
-paragraph, following Pennings and Hermisson (2006). -/
-def singleOriginProb (θ : ℝ) (n : ℕ) : ℝ :=
-  ∑ π : n.Partition with π.parts.card = 1, ewensProb θ π
 
 /-- For `n ≠ 0` the only partition of `n` with one part is `Nat.Partition.indiscrete n`. -/
 private lemma filter_card_eq_one {n : ℕ} (hn : n ≠ 0) :
@@ -145,26 +139,30 @@ private lemma prod_Ico_div_add {θ : ℝ} (hθ : 0 < θ) (m : ℕ) :
     ring
 
 /-- **Single-origin probability as a product.** For a real `θ > 0` and a natural number `n ≥ 1`,
-`singleOriginProb θ n = ∏_{i=1}^{n-1} i / (i + θ)`, the product running over `i ∈ [1, n)`.
+`numAllelesProb θ n 1 = ∏_{i=1}^{n-1} i / (i + θ)`, the product running over `i ∈ [1, n)`. Here
+`numAllelesProb θ n 1` is the total Ewens weight `ewensProb θ π` of the partitions `π` of `n` with
+one part: the probability that all `n` sampled beneficial sequences descend from a single
+mutational origin (a hard sweep in the sample).
 
 Source: Pennings, Kryazhimskiy and Wakeley (2014), PLoS Genet. 10, e1004000, Methods, last
 paragraph, following Pennings and Hermisson (2006); the value of Ewens' formula at the partition
 with one part (Ewens 1972). -/
-theorem singleOriginProb_eq_prod {θ : ℝ} (hθ : 0 < θ) {n : ℕ} (hn : 1 ≤ n) :
-    singleOriginProb θ n = ∏ i ∈ Ico 1 n, (i : ℝ) / (i + θ) := by
+theorem numAllelesProb_one_eq_prod {θ : ℝ} (hθ : 0 < θ) {n : ℕ} (hn : 1 ≤ n) :
+    numAllelesProb θ n 1 = ∏ i ∈ Ico 1 n, (i : ℝ) / (i + θ) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rw [singleOriginProb, filter_card_eq_one (Nat.succ_ne_zero m), sum_singleton,
+  rw [numAllelesProb, filter_card_eq_one (Nat.succ_ne_zero m), sum_singleton,
     ewensProb_indiscrete hθ m, prod_Ico_div_add hθ m]
 
 /-- **Single-origin probability as a gamma ratio.** For a real `θ > 0` and a natural number
-`n ≥ 1`, `singleOriginProb θ n = Γ(n) Γ(1 + θ) / Γ(n + θ)`, with `Γ` the real gamma function.
+`n ≥ 1`, `numAllelesProb θ n 1 = Γ(n) Γ(1 + θ) / Γ(n + θ)`, with `Γ` the real gamma function and
+`numAllelesProb θ n 1` the total Ewens weight of the partitions of `n` with one part.
 
 Source: Pennings, Kryazhimskiy and Wakeley (2014), PLoS Genet. 10, e1004000, Methods, last
 paragraph, following Pennings and Hermisson (2006). -/
-theorem singleOriginProb_eq_gamma {θ : ℝ} (hθ : 0 < θ) {n : ℕ} (hn : 1 ≤ n) :
-    singleOriginProb θ n = Real.Gamma n * Real.Gamma (1 + θ) / Real.Gamma (n + θ) := by
+theorem numAllelesProb_one_eq_gamma {θ : ℝ} (hθ : 0 < θ) {n : ℕ} (hn : 1 ≤ n) :
+    numAllelesProb θ n 1 = Real.Gamma n * Real.Gamma (1 + θ) / Real.Gamma (n + θ) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-  rw [singleOriginProb, filter_card_eq_one (Nat.succ_ne_zero m), sum_singleton,
+  rw [numAllelesProb, filter_card_eq_one (Nat.succ_ne_zero m), sum_singleton,
     ewensProb_indiscrete hθ m]
   have hG : Real.Gamma ((m + 1 : ℕ) + θ) =
       (ascPochhammer ℝ m).eval (θ + 1) * Real.Gamma (1 + θ) := by
@@ -177,13 +175,13 @@ theorem singleOriginProb_eq_gamma {θ : ℝ} (hθ : 0 < θ) {n : ℕ} (hn : 1 �
 
 /-- **Probability of at least two origins.** For a real `θ > 0` and a natural number `n ≥ 1`, the
 total Ewens weight `ewensProb θ π` of the partitions `π` of `n` with at least two parts (a soft
-sweep in the sample) is `1 - singleOriginProb θ n`.
+sweep in the sample) is `1 - numAllelesProb θ n 1`.
 
 Source: Pennings, Kryazhimskiy and Wakeley (2014), PLoS Genet. 10, e1004000, Methods, last
 paragraph. -/
 theorem sum_ewensProb_two_le_card {θ : ℝ} (hθ : 0 < θ) {n : ℕ} (hn : 1 ≤ n) :
-    ∑ π : n.Partition with 2 ≤ π.parts.card, ewensProb θ π = 1 - singleOriginProb θ n := by
-  rw [← sum_ewensProb θ hθ n, singleOriginProb,
+    ∑ π : n.Partition with 2 ≤ π.parts.card, ewensProb θ π = 1 - numAllelesProb θ n 1 := by
+  rw [← sum_ewensProb θ hθ n, numAllelesProb,
     ← sum_filter_add_sum_filter_not univ (fun π : n.Partition => π.parts.card = 1)]
   have hf : (univ.filter fun π : n.Partition => ¬π.parts.card = 1) =
       univ.filter fun π : n.Partition => 2 ≤ π.parts.card := by
@@ -448,8 +446,7 @@ def numOrigins {S O : Type*} [Fintype S] [DecidableEq O] (origin : S → O) : �
 
 /-- **Two alleles prove a soft sweep.** Let `S` be a finite type, `O` a type with decidable
 equality, `α` a type, `origin : S → O` and `allele : O → α` the allele that each mutation event
-creates. If
-sequences `s t : S` satisfy `allele (origin s) ≠ allele (origin t)`, then
+creates. If sequences `s t : S` satisfy `allele (origin s) ≠ allele (origin t)`, then
 `2 ≤ numOrigins origin`.
 
 Source: Pennings, Kryazhimskiy and Wakeley (2014), PLoS Genet. 10, e1004000, Results,

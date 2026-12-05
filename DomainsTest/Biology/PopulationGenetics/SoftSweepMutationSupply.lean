@@ -18,43 +18,43 @@ import Mathlib.Tactic.Ring
 /-!
 # Tests for beta-binomial estimation of the beneficial mutation supply
 
-Single-origin probabilities: `1` for one sequence, `0` for the empty sample, `1 / (1 + θ)` for two
-sequences (from the definition, the product form and the gamma form), and the source's 30% for a
-sample of six at `θ = 0.62`. The allele-count law: `1/3` at `θ = 2` and `3/10` at `θ = 4` for no
-copy of allele `1` among two sequences, and `1/2` for one copy out of one at `θ = 2`. The
-likelihood: the empty product, a two-population value, an impossible count, its beta-function form
-and the product-measure reading. A non-maximizer and the positivity requirement of `IsSupplyMLE`,
-the source's estimates `0.31` and `1.55 × 10⁵`, the monomorphic no-maximizer theorem, and origin
-counts for concrete samples.
+Single-origin probabilities `numAllelesProb θ n 1`: `1` for one sequence, `0` for the empty sample,
+`1 / (1 + θ)` for two sequences (from the definition, the product form and the gamma form), and the
+source's 30% for a sample of six at `θ = 0.62`. The allele-count law: `1/3` at `θ = 2` and `3/10` at
+`θ = 4` for no copy of allele `1` among two sequences, and `1/2` for one copy out of one at `θ = 2`.
+The likelihood: the empty product, a two-population value, an impossible count, its beta-function
+form and the product-measure reading. A non-maximizer and the positivity requirement of
+`IsSupplyMLE`, the source's estimates `0.31` and `1.55 × 10⁵`, the monomorphic no-maximizer theorem,
+and origin counts for concrete samples and for `m` sequences from `m` origins.
 -/
 
 @[expose] public section
 
 open Finset MeasureTheory ProbabilityTheory
-open MathlibExt.Biology.PopulationGenetics.Ewens (ewensProb)
+open MathlibExt.Biology.PopulationGenetics.Ewens (ewensProb numAllelesProb)
 open Domains.Biology.PopulationGenetics.SoftSweepMutationSupply
 
 namespace DomainsTest.Biology.PopulationGenetics.SoftSweepMutationSupply
 
 /-! ### Single-origin probabilities -/
 
-/-- One sampled sequence always has a single origin: `singleOriginProb θ 1 = 1` for `θ ≠ 0`,
+/-- One sampled sequence always has a single origin: `numAllelesProb θ 1 1 = 1` for `θ ≠ 0`,
 from the definition. -/
-example (θ : ℝ) (hθ : θ ≠ 0) : singleOriginProb θ 1 = 1 := by
+example (θ : ℝ) (hθ : θ ≠ 0) : numAllelesProb θ 1 1 = 1 := by
   have h : (univ.filter fun π : Nat.Partition 1 => π.parts.card = 1) = univ :=
     filter_true_of_mem fun π _ => by simp
-  rw [singleOriginProb, h, Fintype.sum_unique]
+  rw [numAllelesProb, h, Fintype.sum_unique]
   simp [ewensProb, Nat.Partition.partition_one_parts, hθ]
 
-/-- The empty sample has no origin: `singleOriginProb θ 0 = 0`, from the definition. -/
-example (θ : ℝ) : singleOriginProb θ 0 = 0 := by
+/-- The empty sample has no origin: `numAllelesProb θ 0 1 = 0`, from the definition. -/
+example (θ : ℝ) : numAllelesProb θ 0 1 = 0 := by
   have h : (univ.filter fun π : Nat.Partition 0 => π.parts.card = 1) = ∅ :=
     filter_false_of_mem fun π _ => by simp
-  rw [singleOriginProb, h, sum_empty]
+  rw [numAllelesProb, h, sum_empty]
 
 /-- Two sampled sequences share their origin with probability `1 / (1 + θ)`, from the
 definition: the partition `{2}` is the only partition of `2` with one part. -/
-example (θ : ℝ) (hθ : 0 < θ) : singleOriginProb θ 2 = 1 / (1 + θ) := by
+example (θ : ℝ) (hθ : 0 < θ) : numAllelesProb θ 2 1 = 1 / (1 + θ) := by
   have h : (univ.filter fun π : Nat.Partition 2 => π.parts.card = 1) =
       {Nat.Partition.indiscrete 2} := by
     ext π
@@ -67,20 +67,20 @@ example (θ : ℝ) (hθ : 0 < θ) : singleOriginProb θ 2 = 1 / (1 + θ) := by
       exact Nat.Partition.ext (by rw [ha, hs]; simp)
     · rintro rfl
       simp
-  rw [singleOriginProb, h, sum_singleton]
+  rw [numAllelesProb, h, sum_singleton]
   have : θ * (θ + 1) ≠ 0 := by positivity
   simp [ewensProb, ascPochhammer_succ_eval]
   field_simp
   ring
 
 /-- The product form for two sequences: `∏_{i ∈ [1, 2)} i / (i + θ) = 1 / (1 + θ)`. -/
-example (θ : ℝ) (hθ : 0 < θ) : singleOriginProb θ 2 = 1 / (1 + θ) := by
-  rw [singleOriginProb_eq_prod hθ (by norm_num)]
+example (θ : ℝ) (hθ : 0 < θ) : numAllelesProb θ 2 1 = 1 / (1 + θ) := by
+  rw [numAllelesProb_one_eq_prod hθ (by norm_num)]
   simp [add_comm]
 
 /-- The gamma form for two sequences: `Γ(2) Γ(1 + θ) / Γ(2 + θ) = 1 / (1 + θ)`. -/
-example (θ : ℝ) (hθ : 0 < θ) : singleOriginProb θ 2 = 1 / (1 + θ) := by
-  rw [singleOriginProb_eq_gamma hθ (by norm_num)]
+example (θ : ℝ) (hθ : 0 < θ) : numAllelesProb θ 2 1 = 1 / (1 + θ) := by
+  rw [numAllelesProb_one_eq_gamma hθ (by norm_num)]
   have h2 : ((2 : ℕ) : ℝ) + θ = (1 + θ) + 1 := by push_cast; ring
   have hg : 0 < Real.Gamma (1 + θ) := Real.Gamma_pos_of_pos (by linarith)
   rw [h2, Real.Gamma_add_one (by positivity), show ((2 : ℕ) : ℝ) = 1 + 1 by norm_num,
@@ -89,15 +89,15 @@ example (θ : ℝ) (hθ : 0 < θ) : singleOriginProb θ 2 = 1 / (1 + θ) := by
 
 /-- The source's sample of six at the supply `0.31`, that is `θ = 0.62`: the probability of a
 single origin is about 30%, between `0.30` and `0.31`. -/
-example : 0.30 < singleOriginProb 0.62 6 ∧ singleOriginProb 0.62 6 < 0.31 := by
-  rw [singleOriginProb_eq_prod (by norm_num) (by norm_num)]
+example : 0.30 < numAllelesProb 0.62 6 1 ∧ numAllelesProb 0.62 6 1 < 0.31 := by
+  rw [numAllelesProb_one_eq_prod (by norm_num) (by norm_num)]
   simp only [prod_Ico_succ_top, Nat.reduceLeDiff, Ico_self, prod_empty]
   norm_num [Finset.prod_Ico_succ_top]
 
 /-- Two sequences have two origins with probability `θ / (1 + θ)`. -/
 example (θ : ℝ) (hθ : 0 < θ) :
     ∑ π : Nat.Partition 2 with 2 ≤ π.parts.card, ewensProb θ π = θ / (1 + θ) := by
-  rw [sum_ewensProb_two_le_card hθ (by norm_num), singleOriginProb_eq_prod hθ (by norm_num)]
+  rw [sum_ewensProb_two_le_card hθ (by norm_num), numAllelesProb_one_eq_prod hθ (by norm_num)]
   have : 1 + θ ≠ 0 := by positivity
   simp [add_comm]
   field_simp
@@ -220,6 +220,10 @@ example : numOrigins (id : Fin 3 → Fin 3) = 3 := by
 /-- Three sequences, the first from origin `0` and the others from origin `1`. -/
 example : numOrigins (fun i : Fin 3 => if i = 0 then (0 : ℕ) else 1) = 2 := by
   decide
+
+/-- `m` sequences from `m` distinct origins have `m` origins, for every `m`. -/
+example (m : ℕ) : numOrigins (id : Fin m → Fin m) = m := by
+  simp [numOrigins]
 
 /-- The empty sample has no origin. -/
 example : numOrigins (fun i : Fin 0 => (i : ℕ)) = 0 := by
