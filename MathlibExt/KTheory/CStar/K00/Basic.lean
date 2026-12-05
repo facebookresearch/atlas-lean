@@ -17,15 +17,25 @@ public import MathlibExt.KTheory.CStar.Projection.Monoid
 /-!
 # The Grothendieck group of finite projection classes
 
-The projection group `ProjectionK0 A` is the Grothendieck additive group of
-the commutative monoid of finite matrix star projections modulo rectangular
-Murray--von Neumann equivalence. Every group element is a difference of two
-finite projection classes.
+For a possibly nonunital involutive ring `A`, `ProjectionK00 A` is
+`Groth(V(A))`, the Grothendieck additive group of finite matrix star
+projections modulo rectangular Murray--von Neumann equivalence.
+Every element is a difference `[p]-[q]` of finite projection classes.
 
-Two positive generators agree exactly after a common stabilization. In terms
-of finite projections, this means adding the same projection by block sum to
-both representatives. No cancellation property of the projection monoid is
-assumed, and the coefficient involutive ring may be nonunital or zero.
+Two positive generators agree exactly after a common stabilization:
+`[p]=[q]` if and only if some projection `r` makes `p⊕r` and `q⊕r`
+Murray--von Neumann equivalent. No cancellation property of `V(A)` is
+assumed, and the coefficient ring may be zero.
+
+For a unital C-star algebra this projection group is the usual `K₀`.
+For an arbitrary nonunital C-star algebra, `K₀` is defined separately using
+the scalar kernel for its unitization; `Groth(V(A))` alone is not that
+definition.
+
+## References
+
+M. Rørdam, F. Larsen and N. Laustsen,
+*An Introduction to K-Theory for C*-Algebras*.
 -/
 
 @[expose] public section
@@ -39,24 +49,26 @@ noncomputable section
 universe u v
 
 /-- **The Grothendieck additive group of stable finite-projection classes.** -/
-abbrev ProjectionK0 (A : Type u) [NonUnitalRing A] [StarRing A] :=
+abbrev ProjectionK00 (A : Type u) [NonUnitalRing A] [StarRing A] :=
   Algebra.GrothendieckAddGroup (ProjectionV A)
 
-namespace ProjectionK0
+namespace ProjectionK00
 
 variable {A : Type u} [NonUnitalRing A] [StarRing A]
 
-/-- **The canonical positive map from stable projection classes to projection `K0`.** -/
-abbrev of : ProjectionV A →+ ProjectionK0 A :=
+/-- **The canonical positive map from stable projection classes to projection Grothendieck group.**
+
+-/
+abbrev of : ProjectionV A →+ ProjectionK00 A :=
   Algebra.GrothendieckAddGroup.of
 
-/-- **The projection `K0` class of a finite matrix projection.** -/
-def mk (p : MatrixProjection A) : ProjectionK0 A :=
+/-- **The projection Grothendieck group class of a finite matrix projection.** -/
+def mk (p : MatrixProjection A) : ProjectionK00 A :=
   of (ProjectionV.mk p)
 
 /-- **The positive class of the zero stable projection class is zero.** -/
 @[simp]
-theorem of_zero : of (0 : ProjectionV A) = (0 : ProjectionK0 A) :=
+theorem of_zero : of (0 : ProjectionV A) = (0 : ProjectionK00 A) :=
   map_zero of
 
 /-- **The positive-class map sends monoid addition to group addition.** -/
@@ -65,14 +77,16 @@ theorem of_add (x y : ProjectionV A) :
     of (x + y) = of x + of y :=
   map_add of x y
 
-/-- **A zero matrix projection of any finite size has zero projection `K0` class.** -/
+/-- **A zero matrix projection of any finite size has zero projection Grothendieck group class.**
+
+-/
 @[simp]
 theorem mk_zero (n : ℕ) :
-    mk (MatrixProjection.zero A n) = (0 : ProjectionK0 A) := by
+    mk (MatrixProjection.zero A n) = (0 : ProjectionK00 A) := by
   change of (ProjectionV.mk (MatrixProjection.zero A n)) = 0
   rw [ProjectionV.mk_zero, of_zero]
 
-/-- **Block sum of matrix projections represents addition in projection `K0`.** -/
+/-- **Block sum of matrix projections represents addition in projection Grothendieck group.** -/
 @[simp]
 theorem mk_blockSum (p q : MatrixProjection A) :
     mk (MatrixProjection.blockSum p q) = mk p + mk q := by
@@ -80,45 +94,50 @@ theorem mk_blockSum (p q : MatrixProjection A) :
     of (ProjectionV.mk p) + of (ProjectionV.mk q)
   rw [← ProjectionV.mk_add, of_add]
 
-/-- **Every projection `K0` element is a difference of two positive stable projection classes.** -/
-theorem exists_eq_of_sub_of (x : ProjectionK0 A) :
+/-- **Every projection Grothendieck group element is a difference of two positive stable projection
+classes.**
+-/
+theorem exists_eq_of_sub_of (x : ProjectionK00 A) :
     ∃ a b : ProjectionV A, x = of a - of b :=
   Algebra.GrothendieckAddGroup.exists_eq_of_sub_of x
 
-/-- **Every projection `K0` element is a difference of the classes of two finite matrix
-projections.** -/
-theorem exists_eq_mk_sub_mk (x : ProjectionK0 A) :
+/-- **Every projection Grothendieck group element is a difference of the classes of two finite
+matrix projections.**
+-/
+theorem exists_eq_mk_sub_mk (x : ProjectionK00 A) :
     ∃ p q : MatrixProjection A, x = mk p - mk q := by
   obtain ⟨a, b, hx⟩ := exists_eq_of_sub_of x
   obtain ⟨p, rfl⟩ := ProjectionV.mk_surjective a
   obtain ⟨q, rfl⟩ := ProjectionV.mk_surjective b
   exact ⟨p, q, hx⟩
 
-/-- **Induction on a projection `K0` element through a difference of two positive stable
-projection classes.** -/
+/-- **Induction on a projection Grothendieck group element through a difference of two positive
+stable projection classes.**
+-/
 @[elab_as_elim]
-theorem inductionOnClasses {motive : ProjectionK0 A → Prop}
-    (x : ProjectionK0 A)
+theorem inductionOnClasses {motive : ProjectionK00 A → Prop}
+    (x : ProjectionK00 A)
     (h : ∀ a b : ProjectionV A, motive (of a - of b)) : motive x := by
   obtain ⟨a, b, hx⟩ := exists_eq_of_sub_of x
   rw [hx]
   exact h a b
 
-/-- **Induction on a projection `K0` element through a difference of two finite matrix-projection
-classes.** -/
+/-- **Induction on a projection Grothendieck group element through a difference of two finite
+matrix-projection classes.**
+-/
 @[elab_as_elim]
-theorem inductionOn {motive : ProjectionK0 A → Prop}
-    (x : ProjectionK0 A)
+theorem inductionOn {motive : ProjectionK00 A → Prop}
+    (x : ProjectionK00 A)
     (h : ∀ p q : MatrixProjection A, motive (mk p - mk q)) : motive x := by
   obtain ⟨p, q, hx⟩ := exists_eq_mk_sub_mk x
   rw [hx]
   exact h p q
 
-/-- **Additive homomorphisms out of projection `K0` are equal when they agree on all finite
-matrix-projection classes.** -/
-@[ext]
+/-- **Additive homomorphisms out of projection Grothendieck group are equal when they agree on all
+finite matrix-projection classes.**
+-/
 theorem hom_ext {G : Type v} [AddCommGroup G]
-    {f g : ProjectionK0 A →+ G}
+    {f g : ProjectionK00 A →+ G}
     (h : ∀ p : MatrixProjection A, f (mk p) = g (mk p)) : f = g := by
   apply Algebra.GrothendieckAddGroup.hom_ext f g
   apply AddMonoidHom.ext
@@ -128,15 +147,17 @@ theorem hom_ext {G : Type v} [AddCommGroup G]
   change f (mk p) = g (mk p)
   exact h p
 
-/-- **Two positive stable projection classes define the same projection `K0` class exactly when
-they become equal after one common stabilization.** -/
+/-- **Two positive stable projection classes define the same projection Grothendieck group class
+exactly when they become equal after one common stabilization.**
+-/
 theorem of_eq_of_iff (x y : ProjectionV A) :
     of x = of y ↔ ∃ z : ProjectionV A, x + z = y + z :=
   Algebra.GrothendieckAddGroup.of_eq_of_iff x y
 
-/-- **Two matrix projections define the same projection `K0` class exactly when they become
-rectangularly Murray--von Neumann equivalent after block summing with one common matrix
-projection.** -/
+/-- **Two matrix projections define the same projection Grothendieck group class exactly when they
+become rectangularly Murray--von Neumann equivalent after block summing with one common matrix
+projection.**
+-/
 theorem mk_eq_mk_iff (p q : MatrixProjection A) :
     mk p = mk q ↔
       ∃ r : MatrixProjection A,
@@ -155,7 +176,7 @@ theorem mk_eq_mk_iff (p q : MatrixProjection A) :
     have h := (ProjectionV.mk_eq_mk_iff _ _).mpr hr
     simpa only [ProjectionV.mk_add] using h
 
-end ProjectionK0
+end ProjectionK00
 
 end
 

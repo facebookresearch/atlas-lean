@@ -27,6 +27,11 @@ Reindexing retains the projection equations. Block sums respect rectangular
 Murray--von Neumann equivalence, with associativity, commutativity and zero
 laws at the level of projection classes. Empty sizes and nonunital involutive
 coefficient rings are included.
+
+## References
+
+M. Rørdam, F. Larsen and N. Laustsen,
+*An Introduction to K-Theory for C*-Algebras*.
 -/
 
 @[expose] public section

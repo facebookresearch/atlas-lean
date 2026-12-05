@@ -25,6 +25,11 @@ The equivalence is reflexive, symmetric and transitive, and zero projections
 of arbitrary sizes are equivalent. All finite sizes, including zero, are
 retained. The algebraic definitions require no coefficient norm or nonzero
 ring. Identity projections use the stated unital-ring hypothesis.
+
+## References
+
+M. Rørdam, F. Larsen and N. Laustsen,
+*An Introduction to K-Theory for C*-Algebras*.
 -/
 
 @[expose] public section
