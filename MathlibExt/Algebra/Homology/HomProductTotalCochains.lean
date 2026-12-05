@@ -68,6 +68,16 @@ def homProductTotalFromRows (n : ℤ) (w : rowCochainFamily K L n) :
 lemma interchangeSign_sq (a : ℤ) : a.negOnePow * a.negOnePow = 1 := by
   rw [← Int.negOnePow_add, ← two_mul, Int.negOnePow_two_mul]
 
+/-- The coordinate formula accepts any earned total-degree equality,
+so arithmetic transports do not rewrite a sealed cochain target. -/
+theorem homProductTotalToRows_v (n : ℤ)
+    (z : Cochain L (physicalProductTotal K) n) (r i q : ℤ)
+    (hiq : i + (n - r) = q) (t : ℤ) (hit : i + n = t) :
+    (homProductTotalToRows K L n z r).v i q hiq =
+      (i * r).negOnePow • (z.v i t hit ≫ physicalProductTotalπ K q r t (by omega)) := by
+  subst t
+  rfl
+
 /-- Evaluation of the inverse at a product coordinate is the supplied signed morphism. -/
 theorem homProductTotalFromRows_v_π (n : ℤ) (w : rowCochainFamily K L n)
     (i q r : ℤ) (h : i + (n - r) = q) :
@@ -79,10 +89,7 @@ theorem homProductTotalFromRows_v_π (n : ℤ) (w : rowCochainFamily K L n)
     (f := fun q r hq => ((i * r).negOnePow • (w r).v i q (by
       change q + r = i + n at hq
       omega)).op) q r (by change q + r = i + n; exact ht)
-  simp only [homProductTotalFromRows, Cochain.mk_v, physicalProductTotalπ,
-    physicalRow, HomologicalComplex.unop_X, HomologicalComplex₂.flip_X_X]
-  have hu := congrArg Quiver.Hom.unop hc
-  simpa only [unop_comp, Quiver.Hom.unop_op, Quiver.Hom.op_unop] using hu
+  exact congrArg Quiver.Hom.unop hc
 
 /-- The forward map after the constructed inverse recovers every row coordinate. -/
 theorem homProductTotalToRows_fromRows (n : ℤ) (w : rowCochainFamily K L n) :
@@ -112,12 +119,9 @@ theorem homProductTotalFromRows_toRows (n : ℤ)
     omega
   have h := homProductTotalFromRows_v_π K L n
     (homProductTotalToRows K L n z) i q r hiq
-  simp only [physicalRow, HomologicalComplex.unop_X, HomologicalComplex₂.flip_X_X] at h
-  unfold homProductTotalToRows at h
-  rw [Cochain.mk_v] at h
-  rw [smul_smul, interchangeSign_sq, one_smul] at h
-  simpa only [unop_comp, Quiver.Hom.unop_op, Quiver.Hom.op_unop,
-    physicalProductTotalπ] using h
+  rw [homProductTotalToRows_v K L n z r i q hiq (i + n) rfl,
+    smul_smul, interchangeSign_sq, one_smul] at h
+  exact h
 
 /-- The cochain-group interchange has constructed inverse maps and is additive. -/
 def homProductTotalCochainEquiv (n : ℤ) :
@@ -169,16 +173,6 @@ def physicalRowStep (r : ℤ) : physicalRow K (r - 1) ⟶ physicalRow K r :=
 theorem physicalRowStep_f (r q : ℤ) :
     (physicalRowStep K r).f q = ((K.X q).d r (r - 1)).unop := rfl
 
-/-- The coordinate formula accepts any earned total-degree equality,
-so arithmetic transports do not rewrite a sealed cochain target. -/
-theorem homProductTotalToRows_v (n : ℤ)
-    (z : Cochain L (physicalProductTotal K) n) (r i q : ℤ)
-    (hiq : i + (n - r) = q) (t : ℤ) (hit : i + n = t) :
-    (homProductTotalToRows K L n z r).v i q hiq =
-      (i * r).negOnePow • (z.v i t hit ≫ physicalProductTotalπ K q r t (by omega)) := by
-  subst t
-  rfl
-
 private lemma unop_int_unit_smul {A B : Cᵒᵖ} (u : ℤˣ) (f : A ⟶ B) :
     (u • f).unop = u • f.unop := rfl
 
@@ -211,16 +205,7 @@ theorem physicalProductTotal_d_π (t t' : ℤ) (htt' : t + 1 = t')
     rw [Preadditive.comp_add, K.ι_D₁, K.ι_D₂, hd1, hd2]
     change (1 : ℤˣ) • _ + (ComplexShape.down ℤ).ε q • _ = _
     rw [one_smul, ComplexShape.ε_down_ℤ]
-  have hrow : (physicalRow K r).d (q - 1) q = ((K.d q (q - 1)).f r).unop := by
-    simpa only [physicalRow, HomologicalComplex.unop_d, HomologicalComplex₂.flip_X_d] using
-      (rfl : ((K.d q (q - 1)).f r).unop = ((K.d q (q - 1)).f r).unop)
-  rw [hrow, physicalRowStep_f]
-  simp only [physicalProductTotal, physicalProductTotalπ, physicalRow,
-    HomologicalComplex.unop_X, HomologicalComplex₂.flip_X_X]
-  simpa only [physicalProductTotal, physicalProductTotalπ, physicalRow,
-    HomologicalComplex.unop_X, HomologicalComplex.unop_d,
-    HomologicalComplex₂.flip_X_X, HomologicalComplex₂.flip_X_d,
-    unop_comp, unop_add, unop_int_unit_smul] using congrArg Quiver.Hom.unop htotal
+  exact congrArg Quiver.Hom.unop htotal
 
 private lemma comp_ofHom_v_of_eq
     {A B D : CochainComplex C ℤ} {a b : ℤ} (z : Cochain A B a) (f : B ⟶ D)

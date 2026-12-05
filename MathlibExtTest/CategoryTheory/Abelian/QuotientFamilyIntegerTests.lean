@@ -12,6 +12,7 @@ public import MathlibExt.CategoryTheory.Subobject.MonoInf
 public import Mathlib.Algebra.Category.ModuleCat.Subobject
 public import Mathlib.Algebra.Category.ModuleCat.Kernels
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Tactic
 
@@ -39,7 +40,10 @@ private def q : Z ⟶ T := ModuleCat.ofHom
   { toFun := fun x => (x : ZMod 12)
     map_add' := Int.cast_add
     map_smul' := fun a x => by
-      simpa only [RingHom.id_apply] using (Int.castAddHom (ZMod 12)).map_zsmul a x }
+      simpa only [RingHom.id_apply, Int.coe_castAddHom] using
+        (Int.castAddHom (ZMod 12)).map_zsmul a x }
+
+private lemma q_apply (x : ℤ) : q.hom x = (x : ZMod 12) := rfl
 
 private instance : Epi q := by
   constructor
@@ -102,9 +106,11 @@ private lemma U12_le_boundaries : U 12 ≤ boundaries := by
     intro z hz
     obtain ⟨x, rfl⟩ := hz
     have h24le : LinearMap.range (mult (bi (0 : Fin 2))).hom ≤
-        ⨆ j : Fin 2, LinearMap.range (mult (bi j)).hom := le_iSup _ 0
+        ⨆ j : Fin 2, LinearMap.range (mult (bi j)).hom := by
+      exact le_iSup (fun j : Fin 2 => LinearMap.range (mult (bi j)).hom) 0
     have h36le : LinearMap.range (mult (bi (1 : Fin 2))).hom ≤
-        ⨆ j : Fin 2, LinearMap.range (mult (bi j)).hom := le_iSup _ 1
+        ⨆ j : Fin 2, LinearMap.range (mult (bi j)).hom := by
+      exact le_iSup (fun j : Fin 2 => LinearMap.range (mult (bi j)).hom) 1
     have h24 : 24 * x ∈ ⨆ j : Fin 2, LinearMap.range (mult (bi j)).hom := by
       apply h24le
       refine ⟨x, ?_⟩
@@ -126,6 +132,7 @@ private lemma kernel_le_boundaries : kernelSubobject q ≤ boundaries :=
   kernel_le_U12.trans U12_le_boundaries
 
 private lemma U6_le_cycles : U 6 ≤ cycles := by
+  change U 6 ≤ ⨅ i : Fin 2, Zs i
   apply le_iInf
   intro i
   fin_cases i
@@ -142,7 +149,11 @@ private def intoU (a : ℤ) : Z ⟶ (U a : C) :=
     (Subobject.underlyingIso (ModuleCat.ofHom (LinearMap.range (mult a).hom).subtype)).inv
 
 private lemma intoU_arrow (a : ℤ) : intoU a ≫ (U a).arrow = mult a := by
-  rw [intoU, Category.assoc, Subobject.underlyingIso_arrow]
+  change
+    (ModuleCat.ofHom (mult a).hom.rangeRestrict ≫
+      (Subobject.underlyingIso (ModuleCat.ofHom (LinearMap.range (mult a).hom).subtype)).inv) ≫
+      (Subobject.mk (ModuleCat.ofHom (LinearMap.range (mult a).hom).subtype)).arrow = mult a
+  rw [Category.assoc, Subobject.underlyingIso_arrow]
   ext x
   rfl
 
@@ -169,7 +180,8 @@ private lemma image_U_zero (a : ℤ) (ha : (12 : ℤ) ∣ a) :
 
 private lemma imageBoundaries_zero : imageBoundaries = ⊥ := by
   apply le_antisymm
-  · apply iSup_le
+  · change (⨆ j : Fin 2, (Subobject.exists q).obj (Bs j)) ≤ ⊥
+    apply iSup_le
     intro j
     fin_cases j
     · exact le_of_eq (image_U_zero 24 (by norm_num))
@@ -191,14 +203,20 @@ private def reader : cokernel bbar ⟶ T :=
 
 private lemma reader_π : cokernel.π bbar ≫ reader = imageCycles.arrow := by
   simp only [reader, Iso.trans_hom, Category.assoc, π_comp_cokernelIsoOfEq_hom,
-    cokernelZeroIsoTarget_hom, cokernel.π_desc, Category.id_comp]
+    π_comp_cokernelIsoOfEq_hom_assoc, cokernelZeroIsoTarget_hom,
+    cokernel.π_desc, cokernel.π_desc_assoc, Category.id_comp]
 
 private def familyIso : cokernel b ≅ cokernel bbar :=
-  Subobject.familyQuotientIso q Zs Bs kernel_le_cycles boundary_le_cycle kernel_le_boundaries
+  Subobject.familyQuotientIso q Zs Bs kernel_le_cycles boundary_le_cycle
+    (by simpa only [boundaries] using kernel_le_boundaries)
 private def rawClass : Z ⟶ cokernel b := rawSix ≫ cokernel.π b
 
 private lemma decoded_raw : rawClass ≫ familyIso.hom ≫ reader = mult 6 ≫ q := by
-  rw [rawClass, Category.assoc, Subobject.π_comp_familyQuotientIso_hom,
+  have hf : cokernel.π b ≫ familyIso.hom =
+      Subobject.familyCycleRestriction q Zs kernel_le_cycles ≫ cokernel.π bbar :=
+    Subobject.π_comp_familyQuotientIso_hom q Zs Bs kernel_le_cycles boundary_le_cycle
+      (by simpa only [boundaries] using kernel_le_boundaries)
+  rw [rawClass, Category.assoc, hf,
     Category.assoc, reader_π, Subobject.familyCycleRestriction_arrow,
     ← Category.assoc, rawSix_arrow]
 
@@ -208,27 +226,31 @@ example : reader.hom (familyIso.hom.hom (rawClass.hom 1)) = (6 : ZMod 12) := by
 
 example : reader.hom (familyIso.hom.hom (rawClass.hom 1)) ≠ 0 := by
   have h := congrArg (fun f : Z ⟶ T => f.hom 1) decoded_raw
-  rw [h]
+  have hv : reader.hom (familyIso.hom.hom (rawClass.hom 1)) = (6 : ZMod 12) := h
+  rw [hv]
   norm_num
 
 example : reader.hom (familyIso.hom.hom (rawClass.hom 2)) = (0 : ZMod 12) := by
   have h := congrArg (fun f : Z ⟶ T => f.hom 2) decoded_raw
-  rw [h]
-  norm_num
+  have hv : reader.hom (familyIso.hom.hom (rawClass.hom 2)) = (12 : ZMod 12) := h
+  simpa using hv
 
 example : rawClass.hom 1 ≠ 0 := by
   intro h
   have hh := congrArg (fun f : Z ⟶ T => f.hom 1) decoded_raw
-  rw [h, map_zero, map_zero] at hh
-  norm_num at hh
+  have hv : reader.hom (familyIso.hom.hom (rawClass.hom 1)) = (6 : ZMod 12) := hh
+  rw [h, map_zero, map_zero] at hv
+  norm_num at hv
 
 private lemma kernel_not_le_U (a : ℤ) (ha : ¬ a ∣ 12) : ¬ kernelSubobject q ≤ U a := by
   intro h
   have he : (ModuleCat.subobjectModule Z) (kernelSubobject q) ≤ LinearMap.range (mult a).hom := by
     simpa only [U, OrderIso.apply_symm_apply] using (ModuleCat.subobjectModule Z).monotone h
   have hx : (12 : ℤ) ∈ (ModuleCat.subobjectModule Z) (kernelSubobject q) := by
-    refine ⟨ModuleCat.toKernelSubobject (f := q) ⟨12, by norm_num [q]⟩, ?_⟩
-    exact ModuleCat.toKernelSubobject_arrow _
+    refine ⟨ModuleCat.toKernelSubobject (f := q) ⟨12, ?_⟩, ?_⟩
+    · rw [q_apply]
+      norm_num
+    · exact ModuleCat.toKernelSubobject_arrow _
   obtain ⟨x, hx⟩ := he hx
   apply ha
   refine ⟨x, ?_⟩
@@ -245,19 +267,20 @@ private def j : Z ⟶ P := ModuleCat.ofHom
     map_smul' := fun a x => by
       simpa only [RingHom.id_apply, Prod.smul_mk, smul_zero] using
         (rfl : (a • x, (0 : ℤ)) = (a • x, (0 : ℤ))) }
+private lemma j_apply (x : ℤ) : j.hom x = (x, 0) := rfl
 private instance : Mono j := by
   constructor
   intro A f g h
   apply ModuleCat.hom_ext
   ext x
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, j, ModuleCat.hom_ofHom] using
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, j_apply] using
     congrArg Prod.fst (congrArg (fun k => k.hom x) h)
 
 private def monoLift : Z ⟶ ((⨅ i, (Subobject.map j).obj (Zs i) : Subobject P) : C) :=
-  rawSix ≫ (Subobject.monoInfImageIso j Zs).hom
+  rawSix ≫ (Subobject.monoInfImageIso.{1, 0, 0, 1} (C := ModuleCat.{0} ℤ) j Zs).hom
 
 example : (monoLift ≫ (⨅ i, (Subobject.map j).obj (Zs i)).arrow).hom 1 = (6, 0) := by
-  rw [monoLift, Category.assoc, Subobject.monoInfImageIso_hom_arrow,
+  rw [monoLift, Category.assoc, Subobject.monoInfImageIso_hom_arrow.{1, 0, 0, 1},
     ← Category.assoc, rawSix_arrow]
   rfl
 
@@ -268,10 +291,11 @@ example : ¬ Epi j := by
   have hs : snd = 0 := (cancel_epi j).1 (by
     apply ModuleCat.hom_ext
     ext x
-    simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, j, snd,
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, j_apply, snd,
       ModuleCat.hom_ofHom, ModuleCat.hom_zero, LinearMap.zero_apply,
-      LinearMap.snd_apply] using (rfl : (0 : ℤ) = 0))
+      LinearMap.snd_apply])
   have hv := congrArg (fun f : P ⟶ Z => f.hom (0, 1)) hs
-  norm_num [snd] at hv
+  norm_num only [snd, ModuleCat.hom_ofHom, ModuleCat.hom_zero, LinearMap.zero_apply,
+    LinearMap.snd_apply] at hv
 
 end MathlibExtTest.QuotientFamilyInteger
