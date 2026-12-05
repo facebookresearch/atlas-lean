@@ -374,11 +374,7 @@ theorem top_mul_interimAlloc_eq_integral {ι : Type*} [Fintype ι] [DecidableEq 
     · rw [Real.norm_of_nonneg (mul_nonneg hvi hpi.1)]
       exact mul_le_of_le_one_right hvi hpi.2
     · simpa using hvi
-  have marginal {g : (ι → ℝ) → ℝ} (hg : Integrable g (Measure.pi ν)) :
-      (∫ t, g t ∂(Measure.pi ν)) =
-        ∫ s, (∫ t, g (Function.update t i s) ∂(Measure.pi ν)) ∂(ν i) := by
-    exact?
-  rw [marginal hint]
+  rw [SingleParameter.integral_eq_integral_integral_update ν i hint]
   have hinner : ∀ s : ℝ,
       ∫ t, (if vi ≤ Function.update t i s i then vi else 0) * p (Function.update t i s) i
           ∂(Measure.pi ν) =
@@ -418,11 +414,7 @@ theorem integral_sum_payment_le_descendingSPM_support {n : ℕ} (ν : Fin n → 
     intro i
     rw [← top_mul_interimAlloc_eq_integral ν (h i) (hM.measurable_alloc i)
       (fun t => hM.alloc_mem_Icc t i)]
-    have marginal {g : (Fin n → ℝ) → ℝ} (hg : Integrable g (Measure.pi ν)) :
-        (∫ t, g t ∂(Measure.pi ν)) =
-          ∫ s, (∫ t, g (Function.update t i s) ∂(Measure.pi ν)) ∂(ν i) := by
-      exact?
-    rw [marginal (hM.integrable_pay i)]
+    rw [SingleParameter.integral_eq_integral_integral_update ν i (hM.integrable_pay i)]
     exact integral_payment_le_top_of_isFiniteTriangularLawWith_support (h i) (hM.carrier i)
       (hM.bic_support i)
       (fun s _ => ExAnteRelaxation.interimAlloc_mem_Icc ν hM.measurable_alloc
