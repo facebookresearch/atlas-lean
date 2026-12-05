@@ -13,7 +13,7 @@ import Mathlib.Algebra.Homology.Double
 import Mathlib.Algebra.Homology.SingleHomology
 import Mathlib.Algebra.Category.ModuleCat.Limits
 meta import Mathlib.Tactic.NormNum
-meta import Mathlib.Tactic.Omega
+meta import Lean.Elab.Tactic.Omega
 
 /-!
 # Adjacent resolution windows of a rational disk
