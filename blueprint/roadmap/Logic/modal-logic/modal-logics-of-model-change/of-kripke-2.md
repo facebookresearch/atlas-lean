@@ -1,4 +1,6 @@
-# Kripke models as constant-indexed MLSR models
+# Kripke models as constant-indexed relational models
 
-Every index carries the Kripke
-model's relation.
+An ordinary Kripke model gives a
+relational model with its accessibility relation at every index. When the index type is
+nonempty, distinct Kripke models give distinct relational models; at an empty index type,
+two Kripke models that differ only in their relations give the same one.
