@@ -5,7 +5,7 @@ Let $X\to P$ be any poset-stratified topological space. For every label $p\in P$
 ## Depends on
 
 - [Exit-path simplicial set](exit-path-simplicial-set.md)
-- [Kan complex](../kan-complex.md)
+- [Kan complex](../../kan-complex.md)
 
 ## Proof
 

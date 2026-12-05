@@ -6,7 +6,7 @@ $$C(Y)=\{*\}\amalg(Y\times(0,\infty)),$$
 
 use the product topology away from the apex; a neighbourhood of the apex must contain $Y\times(0,\epsilon)$ for some $\epsilon>0$. More precisely, an open set meets the complement of the apex in an open set and satisfies the neighbourhood condition if it contains the apex. The label of $(z,*)$ is $p$, and that of $(z,y,t)$ for $t>0$ is the label of $y$. The stratification is *conical* if it is conical at every point. No conicality or compactness hypothesis on the link $Y$ is part of the definition, and $C(\varnothing)$ consists of its apex.
 
-This open cone convention is not the definition of the [quotient cone on $Y\times[0,1]$](../../algebraic-topology/homotopy-theory/cones-and-suspensions/let-x-be-a-topological-space-and-give-0.md).
+This open cone convention is not the definition of the [quotient cone on $Y\times[0,1]$](../../../algebraic-topology/homotopy-theory/cones-and-suspensions/let-x-be-a-topological-space-and-give-0.md).
 
 ## Depends on
 

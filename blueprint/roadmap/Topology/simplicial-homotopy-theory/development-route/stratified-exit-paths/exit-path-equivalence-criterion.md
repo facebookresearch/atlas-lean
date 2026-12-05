@@ -5,7 +5,8 @@ Let $X\to P$ be poset-stratified and suppose its exit-path simplicial set is a q
 ## Depends on
 
 - [Exit-path simplicial set](exit-path-simplicial-set.md)
-- [Quasi-categories and inner horn fillers](../quasi-category.md)
+- [Quasi-categories and inner horn fillers](../../quasi-category.md)
+- [Is Equivalence Edge](../../../not-yet-classified/quasicategorical-models/is-equivalence-edge.md)
 
 ## Proof
 

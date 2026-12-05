@@ -10,8 +10,8 @@ The two maps to $\operatorname{Sing}(P)$ are induced by $s$ and adjoint to the s
 
 - [Poset-stratified topological space](poset-stratified-space.md)
 - [Stratified geometric realization](stratified-geometric-realization.md)
-- [Nerve of a category](../nerve-of-category.md)
-- [Simplicial set](../simplicial-set.md)
+- [Nerve of a category](../../nerve-of-category.md)
+- [Simplicial set](../../simplicial-set.md)
 
 ## Sources
 
