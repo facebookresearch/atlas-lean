@@ -89,7 +89,8 @@ public theorem deathRate_eq_zero_at_bottom (N : ℕ) (b : ℝ) (s : Fin (N + 1) 
     (k : Fin (N + 1)) (hk : k.val = 0) (hs : s k = 0) : deathRate N b s k = 0 := by
   simp [deathRate, hk, hs]
 
-/-- The drift does not depend on the perturbation shared by both rates. -/
+/-- The drift is `birthRate N a s k - deathRate N b s k = a * N - (a + b) * k.val`,
+so the perturbation shared by the two rates cancels. -/
 public theorem birthRate_sub_deathRate (N : ℕ) (a b : ℝ) (s : Fin (N + 1) → ℝ)
     (k : Fin (N + 1)) : birthRate N a s k - deathRate N b s k =
     a * N - (a + b) * k.val := by
@@ -133,7 +134,8 @@ public theorem generator_eq_zero_of_nonadjacent (N : ℕ) (a b : ℝ) (s : Fin (
     (hdown : j.val + 1 ≠ i.val) : generator N a b s i j = 0 := by
   simp [generator, adjacentRate, hne.symm, hup, hdown]
 
-/-- Nonnegative rates give a valid Markov-chain generator, including on the singleton state. -/
+/-- For `0 ≤ a`, `0 ≤ b` and pointwise nonnegative `s`, `generator N a b s` is a
+rate matrix. This includes the singleton state when `N = 0`. -/
 public theorem isRateMatrix_generator (N : ℕ) {a b : ℝ} {s : Fin (N + 1) → ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hs : ∀ k, 0 ≤ s k) : IsRateMatrix (generator N a b s) where
   nonneg_of_ne := by
