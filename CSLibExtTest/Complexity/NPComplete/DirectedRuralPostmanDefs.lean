@@ -29,8 +29,8 @@ example :
   unfold arc
   decide
 
-/-- A single arc `0 → 1` is required but nothing returns to `0`, so no closed walk exists,
-whatever the bound. -/
+/-- At budget `5` there is no closed walk traversing the required arc `0 → 1`: there is no
+return arc. -/
 example :
     directedRuralPostmanDec
       (bitEncode ((2, [(0, 1, 1)], [(0, 1)], 5) : DirectedRuralPostmanInstance)) = false := by

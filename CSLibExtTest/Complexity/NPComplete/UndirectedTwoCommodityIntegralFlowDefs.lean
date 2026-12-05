@@ -34,7 +34,8 @@ private theorem value_of_nat {n : ℕ} (f : Fin n → Fin n → ℕ) (t : Fin n)
   push_cast at h'
   exact le_sub_iff_add_le.mpr h'
 
-/-- The flow that sends `x` along `u → v` for each listed `(u, v, x)`, and `0` elsewhere. -/
+/-- The flow along `u → v`: the amount in the first listed entry with ordered endpoints
+`(u, v)`, or `0` if there is none. -/
 private def flowOf (l : List (ℕ × ℕ × ℕ)) {n : ℕ} (u v : Fin n) : ℕ :=
   ((l.find? fun e => e.1 = u.val ∧ e.2.1 = v.val).map fun e => e.2.2).getD 0
 
