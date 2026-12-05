@@ -1,13 +1,17 @@
 # The CKY parse score is the largest weight of a parse of the span
 
-Let $G$ be a context-free grammar in [Chomsky normal form](../grammars-and-pushdown-automata/chomsky-normal-form/is-chomsky-normal-form.md) none of whose rules has an empty right side, so that every rule is $A \to B\,C$ with nonterminals $B, C$ or $A \to a$ with a terminal $a$. Let $q$ be [normalized rule weights](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/is-normalized.md) on $G$: $q(r) \ge 0$ for every rule $r$ of $G$, and for every nonterminal the weights of its rules sum to $1$. Fix a sentence $x_1 \dots x_n$ of $n \ge 1$ terminals and let $\pi$ be its [max-product CKY parse score](max-product-cky-parse-score.md) for $G$ and $q$.
+Let $G$ have a finite terminal alphabet, a finite nonterminal alphabet with start symbol $S$, and a finite rule set in [Chomsky normal form](../grammars-and-pushdown-automata/chomsky-normal-form/is-chomsky-normal-form.md) none of whose rules has an empty right side, so that every rule is $A \to B\,C$ with nonterminals $B, C$ or $A \to a$ with a terminal $a$. Let $q$ be [normalized rule weights](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/is-normalized.md) on $G$: $q(r) \ge 0$ for every rule $r$ of $G$, and for every nonterminal the weights of its rules sum to $1$. Fix a sentence $x_1 \dots x_n$ of $n \ge 1$ terminals and let $\pi$ be its [max-product CKY parse score](max-product-cky-parse-score.md) for $G$ and $q$.
 
-For a span $1 \le i \le j \le n$ and a nonterminal $X$, let $T(i, j, X)$ be the set of [valid derivation trees](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/is-valid-tree.md) with [root](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/root-of.md) $X$ and [yield](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/yield-of.md) $x_i \dots x_j$. Every such tree has depth at most $j - i + 1$, so $T(i, j, X)$ is the finite [bounded tree set](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/trees-up-to.md) for depth bound $j - i + 1$, root $X$ and word $x_i \dots x_j$. Write $w_q(t)$ for the [weight](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/weight-of.md) of a tree $t$, the product of the weights of the rules it uses. Then, for every span $1 \le i \le j \le n$ and every nonterminal $X$:
+For a span $1 \le i \le j \le n$ and a nonterminal $X$, let $T(i, j, X)$ be the set of [valid derivation trees](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/is-valid-tree.md) with [root](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/root-of.md) $X$ and [yield](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/yield-of.md) $x_i \dots x_j$. Write $w_q(t)$ for the [weight](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/weight-of.md) of a tree $t$, the product of the weights of the rules it uses. Then, for every span $1 \le i \le j \le n$ and every nonterminal $X$:
 
 - if $T(i, j, X)$ is nonempty, then $\pi(i, j, X) = \max_{t \in T(i, j, X)} w_q(t)$;
 - if $T(i, j, X)$ is empty, then $\pi(i, j, X) = 0$.
 
 In particular, for the start symbol $S$, $\pi(1, n, S)$ is the largest weight of a parse tree of the whole sentence, and $0$ if the sentence has no parse tree. The value $0$ is a convention for the absent case, not a test for it: a span that has parse trees, all of weight $0$, also scores $0$.
+
+## Expansion
+
+Collins specifies the trees by root and yield, without a depth parameter. For a finite representation, [a tree's depth is at most the length of its yield](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/depth-of-le-length.md). Here that length is $j-i+1$. The [membership characterization](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/mem-trees-up-to-iff.md) therefore identifies $T(i,j,X)$ with the [bounded tree set](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/trees-up-to.md) at that depth: the bound excludes no valid tree for this span. This is a consequence of the two lemmas, not an extra condition on a parse.
 
 ## Example
 
@@ -30,7 +34,7 @@ The weights of the rules of each nonterminal sum to $1$, and every rule has one 
 
 ## Proof sketch
 
-By induction on $j - i$, following the source. A one-word span has at most one tree rooted at $X$, the leaf for $X \to x_i$, since a binary node yields at least two words; its weight is the leaf weight. For $i < j$, no leaf yields $x_i \dots x_j$, and every tree in $T(i, j, X)$ consists of a rule $X \to Y\,Z$, a split point $s$, a tree in $T(i, s, Y)$ and a tree in $T(s + 1, j, Z)$, with weight $q(X \to Y\,Z)$ times the weights of the two subtrees; conversely every such choice gives a tree in $T(i, j, X)$. All rule weights, hence all tree weights, are nonnegative, so for a fixed rule and split the largest such product uses a largest-weight tree on each side. A choice for which one side has no tree contributes the value $0$ to the maximum, which never exceeds the weight of a tree; when $T(i, j, X)$ is empty, every choice is of this kind, or there is none, and the score is $0$.
+By induction on $j - i$, following the source. A one-word span has at most one tree rooted at $X$, the leaf for $X \to x_i$, since a binary node yields at least two words; its weight is the leaf weight. For $i < j$, no leaf yields $x_i \dots x_j$, and every tree in $T(i, j, X)$ consists of a rule $X \to Y\,Z$, a split point $s$, a tree in $T(i, s, Y)$ and a tree in $T(s + 1, j, Z)$, with weight $q(X \to Y\,Z)$ times the weights of the two subtrees; conversely every such choice gives a tree in $T(i, j, X)$. For a fixed rule and split with nonempty child tree sets, all factors are nonnegative, so choosing a largest-weight tree on each side attains the largest product. It need not be the only way to attain it: a zero rule weight makes every such product zero. A choice for which one side has no tree contributes the value $0$ to the maximum, which never exceeds the weight of a tree; when $T(i, j, X)$ is empty, every choice is of this kind, or there is none, and the score is $0$.
 
 ## Depends on
 
@@ -41,10 +45,10 @@ By induction on $j - i$, following the source. A one-word span has at most one t
 - [Root of a derivation tree](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/root-of.md)
 - [Yield of a derivation tree](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/yield-of.md)
 - [Weight of a derivation tree](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/weight-of.md)
-- [Valid trees of bounded depth with given root and yield](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/trees-up-to.md)
 
 ## Proof depends on
 
+- [Valid trees of bounded depth with given root and yield](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/trees-up-to.md): the finite tree representation used in the expansion.
 - [Max-product CKY parse score of a span](max-product-cky-parse-score.md): unfold the defining recurrence on each shorter span.
 - [Every derivation tree yields a nonempty word](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/yield-of-ne-nil.md)
 - [A derivation tree is no deeper than its yield is long](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/depth-of-le-length.md)

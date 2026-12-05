@@ -2,7 +2,7 @@
 
 The max-product chart keeps one number per nonterminal and span: how much probability the best parse can carry. It uses a maximum where the inside algorithm uses a sum.
 
-Fix a grammar $G$ with finite rule set in [Chomsky normal form](../grammars-and-pushdown-automata/chomsky-normal-form/is-chomsky-normal-form.md) without an empty production. Its rules have the form $X\to a$ or $X\to YZ$. Give it [normalized rule probabilities](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/is-normalized.md) $q$ (nonnegative and summing to one for each left side). For nonempty input $x_1\dots x_n$, define $\pi(i,j,X)$ for $1\le i\le j\le n$ in order of increasing $j-i$.
+Fix a grammar $G$ with a finite terminal alphabet, a finite set of nonterminals with a distinguished start symbol, and a finite rule set in [Chomsky normal form](../grammars-and-pushdown-automata/chomsky-normal-form/is-chomsky-normal-form.md) without an empty production. Its rules have the form $X\to a$ or $X\to YZ$. Give it [normalized rule probabilities](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/is-normalized.md) $q$ (nonnegative and summing to one for each left side). For nonempty input $x_1\dots x_n$, define $\pi(i,j,X)$ for $1\le i\le j\le n$ in order of increasing $j-i$.
 
 For $i=j$, the score is the [leaf weight](../grammars-and-pushdown-automata/probabilistic-context-free-grammars-the-inside-r/leaf-weight.md): $q(X\to x_i)$ if that rule exists, and $0$ otherwise. For $i<j$ it is
 
@@ -25,4 +25,4 @@ None (definition).
 
 ## Sources
 
-- Michael Collins, [*Probabilistic Context-Free Grammars*, §§3.2 and 3.4.1–3.4.2](https://www.cs.columbia.edu/~mcollins/courses/nlp2011/notes/pcfgs.pdf): rule probabilities, the two permitted rule shapes, the empty-cell convention, the lexical base case, equation (1) and Figure 6.
+- Michael Collins, [*Probabilistic Context-Free Grammars*, §§1.1, 3.2 and 3.4.1–3.4.2](https://www.cs.columbia.edu/~mcollins/courses/nlp2011/notes/pcfgs.pdf): rule probabilities, the two permitted rule shapes, the empty-cell convention, the lexical base case, equation (1) and Figure 6.
