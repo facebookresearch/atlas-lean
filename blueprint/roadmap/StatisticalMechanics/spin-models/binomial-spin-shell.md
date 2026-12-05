@@ -6,7 +6,7 @@ On this attained shell the microcanonical probability of $x$ is $1/\binom Nr$ if
 
 ## Counting the configurations
 
-Because $\epsilon>0$, equality of the real energies $\epsilon w(x)=\epsilon r$ is equivalent to equality of the integer counts $w(x)=r$. The map from this shell to $r$-element subsets sends $x$ to $\{i:x(i)=1\}$. Its inverse sends a subset to its indicator function. These maps undo one another pointwise, so the shell has the claimed cardinality. For $0\le r\le N$ a subset exists (take the first $r$ sites); this justifies the nonzero denominator before applying the [finite shell law](finite-microcanonical-shell-law.md). The counting bijection is independent of any equilibrium postulate.
+Because $\epsilon>0$, equality of the real energies $\epsilon w(x)=\epsilon r$ is equivalent to equality of the integer counts $w(x)=r$. The map from this shell to $r$-element subsets sends $x$ to $\{i:x(i)=1\}$. Its inverse sends a subset to its indicator function. These maps undo one another pointwise, so the shell has the claimed cardinality. For $0\le r\le N$ a subset exists (take the first $r$ sites). Write $M=\binom Nr>0$. The [finite shell law](finite-microcanonical-shell-law.md) gives mass $1/M$ at the $M$ states of the shell and zero elsewhere. In the Shannon sum the outside terms vanish; the remaining $M$ equal terms give $-k_B M(1/M)\log(1/M)=k_B\log M$. This proves the entropy formula directly from the masses. The counting bijection is independent of any equilibrium postulate.
 
 To compute **all** multiplicities without enumerating configurations, use the [descending row update](two-level-shell-counts.md). For three sites the energies $0,\epsilon,2\epsilon,3\epsilon$ have multiplicities $1,3,3,1$. On the $\epsilon$ shell each possible location of the excitation has mass $1/3$; the energy itself has probability one. Both endpoint shells are singletons, so their entropies vanish. For $r>N$ there are no configurations with $r$ excitations: a zero count is not a normalized law.
 
@@ -19,7 +19,8 @@ To compute **all** multiplicities without enumerating configurations, use the [d
 ## Proof depends on
 
 - [Fixed-size subsets with a prescribed overlap](../../Combinatorics/elementary-enumeration/fibre-and-double-counting/card-filter-powerset-card-inter-eq-choos.md): take the distinguished set to be empty and the prescribed overlap zero.
-- [Microcanonical law on a finite energy shell](finite-microcanonical-shell-law.md): substitute the nonzero cardinality into its probability and entropy formulas.
+- [Microcanonical law on a finite energy shell](finite-microcanonical-shell-law.md): use its mass function, not a separate entropy identity.
+- [Shannon entropy of a finite distribution](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/shannon-entropy.md): group its terms into those on the shell and those off it.
 
 ## Sources
 
