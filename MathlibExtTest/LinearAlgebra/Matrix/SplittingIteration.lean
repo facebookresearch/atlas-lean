@@ -83,8 +83,8 @@ example (z : Fin 1 → ℂ) :
     simp
   · simp [isFixedPt_iff, funext_iff, Complex.I_ne_zero.symm]
 
-/-- Regression for the complex limit theorem: with `N = 0`, an arbitrary starting point is
-irrelevant after the first step, and the limit is the nonreal right-hand side. -/
+/-- When `N = 0`, each sweep returns `M⁻¹ b`, regardless of the starting vector. Here
+`M = A = I` and `b = [i]`, so all iterates after the first sweep and their limit equal `b`. -/
 theorem limit_after_one_step {u : ℕ → Fin 1 → ℂ} {z : Fin 1 → ℂ}
     (hu : ∀ k, u (k + 1) = ![Complex.I]) (hz : Tendsto u atTop (𝓝 z)) : z = ![Complex.I] := by
   let s : (1 : Matrix (Fin 1) (Fin 1) ℂ).Splitting := ⟨1, 0, by simp, by simp⟩
