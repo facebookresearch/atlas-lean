@@ -16,6 +16,9 @@ import Mathlib.Algebra.Order.Monoid.Prod
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import MathlibExt.Analysis.Asymptotics.BoundedDeviationRatio
+import MathlibExt.Analysis.SpecialFunctions.ArsinhBounds
 
 /-!
 # Explicit growth rate and inflation thresholds of the periodic two-patch model
@@ -30,11 +33,11 @@ derivative satisfies the equations (`IsTwoPatchSolution`).
 
 For `m ≥ 0` and `T > 0`, both densities of every solution with positive initial densities
 have the exponential growth rate `Δ(ε, m, T)` of Benaïm, Lobry, Sari and Strickler, which has a
-closed form (`growthRate`); inflation means `Δ(ε, m, T) > 0`. The module also proves their
-limits of `Δ` as `T → ∞` (for `m > 0`), as `T → 0` (for `m ≥ 0`), and as `m → 0` and
+closed form (`growthRate`); inflation means `Δ(ε, m, T) > 0`. For `0 < ε < 1` the module also
+proves the limits of `Δ` as `T → ∞` (for `m > 0`), as `T → 0` (for `m ≥ 0`), and as `m → 0` and
 `m → ∞` (for `T > 0`); the threshold `T*(ε, m)` in the period for
 `0 < m < (1 - ε²) / (2ε)`, with a positive lower bound independent of `m`; and the asymptotic
-`m*(ε, T) ∼ exp (-(1 - ε) T)` of the least inflating dispersal rate as `T → ∞`.
+`m*(ε, T) ∼ exp (-(1 - ε) T)` of the inflation threshold in the dispersal rate as `T → ∞`.
 
 ## Main definitions
 
@@ -43,12 +46,14 @@ limits of `Δ` as `T → ∞` (for `m > 0`), as `T → 0` (for `m ≥ 0`), and a
 * `phaseFlow ε m u s x`: the explicit formula for one phase with constant signal value `u`, which
   solves that phase when `u² = 1` (`hasDerivAt_phaseFlow`).
 * `growthRate ε m T`: the closed form `Δ(ε, m, T)`.
-* `leastInflatingDispersal ε T`: the least inflating dispersal rate `m*(ε, T)`.
+* `dispersalInflationThreshold ε T`: the inflation threshold `m*(ε, T)` in the dispersal rate,
+  the infimum of the `m > 0` with `Δ(ε, m, T) > 0`.
 
 ## Main results
 
-* `growthRate_and_inflation_thresholds`: for `0 < ε < 1`, the existence of solutions and their
-  common growth rate `Δ(ε, m, T)` for `m ≥ 0` and `T > 0`; the limits of `Δ` (as `T → ∞` for
+* `growthRate_and_inflation_thresholds`: for `0 < ε < 1`, the existence of solutions for
+  `m ≥ 0` and `T > 0`, and the common growth rate `Δ(ε, m, T)` of both densities of every
+  solution with positive initial densities; the limits of `Δ` (as `T → ∞` for
   `m > 0`, as `T → 0` for `m ≥ 0`, as `m → 0` and `m → ∞` for `T > 0`); a `T₀ > 0` below which
   `Δ < 0` for all `m > 0`, and the threshold `T* ≥ T₀` for `0 < m < (1 - ε²) / (2ε)`; and
   `m*(ε, T) ∼ exp (-(1 - ε) T)` as `T → ∞`.
@@ -62,9 +67,12 @@ for all real `ε`, `m` and `T` (both sides are `-(m + ε)` at `T = 0`). For `T >
 follows `phaseFlow` on each phase, by `ODE_solution_unique_of_mem_Icc_right`, and the monodromy
 `phaseFlow (-1) T ∘ phaseFlow 1 T` has an explicit eigenvector with positive entries and the
 eigenvalue `exp (2 T Δ(ε, m, T))`; for `m ≥ 0` the phase flows preserve the componentwise order,
-so the densities are squeezed between multiples of the solution through that eigenvector. For
+so the densities of a solution with positive initial densities are squeezed between positive
+multiples of the solution through that eigenvector. For
 `m > 0`, `T ↦ T Δ(ε, m, T)` is strictly convex on `T ≥ 0`, which gives the threshold in the
-period; the asymptotic of `m*(ε, T)` comes from explicit bounds on `arsinh`.
+period; for `0 < ε < 1`, the asymptotic of `m*(ε, T)` comes from the bounds
+`log (2y) ≤ arsinh y ≤ log (2y + 1)` for `y > 0` (`Real.log_two_mul_le_arsinh` and
+`Real.arsinh_le_log_two_mul_add_one`).
 
 ## References
 
@@ -108,13 +116,19 @@ def IsTwoPatchSolution (r₁ r₂ : ℝ → ℝ) (m : ℝ) (x : ℝ → ℝ × �
       (r₁ t * (x t).1 + m * ((x t).2 - (x t).1), r₂ t * (x t).2 + m * ((x t).1 - (x t).2))
       (Ici t) t
 
-/-- **Explicit formula for one phase of the two-patch model.** With `ω = √(1 + m²)` and
-`x = (x₁, x₂)`, `phaseFlow ε m u s x` is
+/-- **Explicit formula for one phase of the two-patch model.** For reals `ε`, `m`, `u`, `s` and
+`x = (x₁, x₂)`, with `ω = √(1 + m²)`, `phaseFlow ε m u s x` is
 `e^{-(m + ε) s} (cosh (ω s) x₁ + (sinh (ω s) / ω) (u x₁ + m x₂),
-cosh (ω s) x₂ + (sinh (ω s) / ω) (m x₁ - u x₂))`.
+cosh (ω s) x₂ + (sinh (ω s) / ω) (m x₁ - u x₂))`. It is the flow of a phase of the model, the
+system with constant growth rates `u - ε` and `-u - ε`, only when `u² = 1`
+(`hasDerivAt_phaseFlow`), that is for the source's `u = ±1`.
 
-Source: derived here, for the phase matrices `M^u_{ε,m}` of Benaïm, Lobry, Sari and Strickler
-(2023), Section 2.3.4. -/
+Benaïm, Lobry, Sari and Strickler write the phases `u = ±1`, for `0 ≤ ε ≤ 1` and `m ≥ 0`, as
+`e^{s M^u_{ε,m}}` with `M^u_{ε,m} = ((u - m - ε, m), (m, -u - m - ε))` (their equations (33)
+and (34)).
+
+Source: derived here, for the matrices `M^u_{ε,m}` of Benaïm, Lobry, Sari and Strickler (2023),
+Section 2.3.4. -/
 noncomputable def phaseFlow (ε m u s : ℝ) (x : ℝ × ℝ) : ℝ × ℝ :=
   (Real.exp (-(m + ε) * s) * (Real.cosh (√(1 + m ^ 2) * s) * x.1 +
       Real.sinh (√(1 + m ^ 2) * s) / √(1 + m ^ 2) * (u * x.1 + m * x.2)),
@@ -139,15 +153,15 @@ noncomputable def growthRate (ε m T : ℝ) : ℝ :=
               4 * Real.exp (T * √(1 + m ^ 2)) ^ 2 + m ^ 2)) /
         (2 * (1 + m ^ 2) * Real.exp (T * √(1 + m ^ 2)) ^ 2)) - (m + ε)
 
-/-- **Least inflating dispersal rate of the periodic two-patch model.** `m*(ε, T)` is the
-infimum of the set of `m > 0` with `growthRate ε m T > 0`, with the infimum of the empty set
-read as `0`.
+/-- **Inflation threshold in the dispersal rate of the periodic two-patch model.** For reals `ε`
+and `T`, `m*(ε, T)` is the infimum of the set of `m > 0` with `growthRate ε m T > 0`, with the
+infimum of the empty set read as `0`.
 
-Benaïm, Lobry, Sari and Strickler describe it as the threshold value at which
-`m ↦ Δ(ε, m, T)` becomes positive (Proposition 2.9).
+Benaïm, Lobry, Sari and Strickler describe it, for `0 ≤ ε ≤ 1` and `T > 0`, as the threshold
+value at which `m ↦ Δ(ε, m, T)` becomes positive (Proposition 2.9).
 
 Source: Benaïm, Lobry, Sari and Strickler (2023), Proposition 2.9. -/
-noncomputable def leastInflatingDispersal (ε T : ℝ) : ℝ :=
+noncomputable def dispersalInflationThreshold (ε T : ℝ) : ℝ :=
   sInf {m : ℝ | 0 < m ∧ 0 < growthRate ε m T}
 
 /-! ### The closed form through `arsinh` -/
@@ -251,8 +265,10 @@ private lemma hasDerivAt_phaseFlow_field (ε m : ℝ) {u : ℝ} (hu : u ^ 2 = 1)
 `u² = 1`, the derivative of `s ↦ y(s) = phaseFlow ε m u s x` at every `s` is
 `((u - ε) y₁(s) + m (y₂(s) - y₁(s)), (-u - ε) y₂(s) + m (y₁(s) - y₂(s)))`.
 
-Source: derived here; Benaïm, Lobry, Sari and Strickler (2023), Section 2.3.1, switch between
-these two constant systems (`u = 1` and `u = -1`). -/
+Benaïm, Lobry, Sari and Strickler switch between these two constant systems, `Σ⁺(ε, m)` for
+`u = 1` and `Σ⁻(ε, m)` for `u = -1`, for `0 ≤ ε ≤ 1` and `m ≥ 0` (their equations (13) and (14)).
+
+Source: derived here; Benaïm, Lobry, Sari and Strickler (2023), Section 2.3.1. -/
 theorem hasDerivAt_phaseFlow (ε m : ℝ) {u : ℝ} (hu : u ^ 2 = 1) (x : ℝ × ℝ) (s : ℝ) :
     HasDerivAt (fun s => phaseFlow ε m u s x)
       ((u - ε) * (phaseFlow ε m u s x).1 + m * ((phaseFlow ε m u s x).2 - (phaseFlow ε m u s x).1),
@@ -339,9 +355,6 @@ private lemma solution_eq_phaseFlow {ε m T : ℝ} (hT : 0 < T) {x : ℝ → ℝ
 
 /-! ### Positivity and linearity of the phase flows -/
 
-private lemma abs_eq_one_of_sq {u : ℝ} (hu : u ^ 2 = 1) : |u| = 1 := by
-  rw [← Real.sqrt_sq_eq_abs, hu, Real.sqrt_one]
-
 private lemma phaseFlow_lower {ε m u s : ℝ} (hm : 0 ≤ m) (hu : u ^ 2 = 1) (hs : 0 ≤ s)
     {x : ℝ × ℝ} (hx : 0 ≤ x) :
     Real.exp (-(m + ε + √(1 + m ^ 2)) * s) • x ≤ phaseFlow ε m u s x := by
@@ -350,9 +363,7 @@ private lemma phaseFlow_lower {ε m u s : ℝ} (hm : 0 ≤ m) (hu : u ^ 2 = 1) (
   have hS : 0 ≤ Real.sinh (ω * s) := Real.sinh_nonneg_iff.2 (by positivity)
   have hSω : Real.sinh (ω * s) / ω ≤ Real.sinh (ω * s) := div_le_self hS (one_le_omega m)
   have hSω0 : 0 ≤ Real.sinh (ω * s) / ω := by positivity
-  have habs := abs_eq_one_of_sq hu
-  have hu1 : -1 ≤ u := by have := neg_abs_le u; linarith
-  have hu2 : u ≤ 1 := by have := le_abs_self u; linarith
+  obtain ⟨hu1, hu2⟩ := abs_le.1 ((sq_le_one_iff_abs_le_one u).1 hu.le)
   obtain ⟨hx1, hx2⟩ := Prod.le_def.1 hx
   simp only [Prod.fst_zero, Prod.snd_zero] at hx1 hx2
   have hexp : Real.exp (-(m + ε + ω) * s) =
@@ -603,21 +614,6 @@ private lemma solution_sandwich (hm : 0 ≤ m) (hT : 0 < T)
             hmono ih.2
         _ = _ := by rw [hmon, pow_succ, mul_assoc]
 
-private lemma tendsto_div_of_abs_sub_le {f : ℝ → ℝ} {L C : ℝ}
-    (h : ∀ t, 0 ≤ t → |f t - L * t| ≤ C) : Tendsto (fun t => f t / t) atTop (𝓝 L) := by
-  have h0 : Tendsto (fun t => (f t - L * t) / t) atTop (𝓝 0) := by
-    have hC : Tendsto (fun t : ℝ => C / t) atTop (𝓝 0) := tendsto_const_nhds.div_atTop tendsto_id
-    refine squeeze_zero_norm' ?_ hC
-    filter_upwards [eventually_gt_atTop 0] with t ht
-    rw [Real.norm_eq_abs, abs_div, abs_of_pos ht]
-    exact div_le_div_of_nonneg_right (h t ht.le) ht.le
-  have h1 := h0.add_const L
-  rw [zero_add] at h1
-  refine h1.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with t ht
-  field_simp
-  ring
-
 -- For `T, lam, α, β, w > 0`, two-sided bounds on one density keep its logarithm within a
 -- constant of `L t`, with `L = log lam / (2T)`.
 private lemma abs_log_sub_le_of_bounds {T lam K α β w : ℝ} (hT : 0 < T) (hlam : 0 < lam)
@@ -721,12 +717,14 @@ private lemma tendsto_log_solution (hm : 0 ≤ m) (hT : 0 < T)
         _ ≤ (β * lam ^ (n + 1)) • w := hs2
   rw [← log_floquet_div hT]
   constructor
-  · refine tendsto_div_of_abs_sub_le (abs_log_sub_le_of_bounds (K := K) hT hlam hα hβ hw1
-      (g := fun t => (x t).1) (fun t ht => ?_) (fun t ht => ?_))
+  · refine MathlibExt.Asymptotics.tendsto_div_of_abs_sub_mul_le (g := fun t => t) tendsto_id
+      ((eventually_ge_atTop 0).mono (abs_log_sub_le_of_bounds (K := K) hT hlam hα hβ hw1
+        (g := fun t => (x t).1) (fun t ht => ?_) (fun t ht => ?_)))
     · simpa [smul_eq_mul, mul_assoc] using (Prod.le_def.1 (hbounds t ht).1).1
     · simpa [smul_eq_mul, mul_assoc] using (Prod.le_def.1 (hbounds t ht).2).1
-  · refine tendsto_div_of_abs_sub_le (abs_log_sub_le_of_bounds (K := K) hT hlam hα hβ hw2
-      (g := fun t => (x t).2) (fun t ht => ?_) (fun t ht => ?_))
+  · refine MathlibExt.Asymptotics.tendsto_div_of_abs_sub_mul_le (g := fun t => t) tendsto_id
+      ((eventually_ge_atTop 0).mono (abs_log_sub_le_of_bounds (K := K) hT hlam hα hβ hw2
+        (g := fun t => (x t).2) (fun t ht => ?_) (fun t ht => ?_)))
     · simpa [smul_eq_mul, mul_assoc] using (Prod.le_def.1 (hbounds t ht).1).2
     · simpa [smul_eq_mul, mul_assoc] using (Prod.le_def.1 (hbounds t ht).2).2
 
@@ -828,16 +826,6 @@ end Existence
 
 /-! ### Limits of the growth rate -/
 
-private lemma log_two_mul_le_arsinh {y : ℝ} (hy : 0 < y) : Real.log (2 * y) ≤ Real.arsinh y := by
-  rw [Real.arsinh]
-  have : y ≤ √(1 + y ^ 2) := (Real.le_sqrt hy.le (by positivity)).2 (by linarith)
-  exact Real.log_le_log (by positivity) (by linarith)
-
-private lemma arsinh_le_log {y : ℝ} (hy : 0 ≤ y) : Real.arsinh y ≤ Real.log (2 * y + 1) := by
-  rw [Real.arsinh]
-  have : √(1 + y ^ 2) ≤ 1 + y := (Real.sqrt_le_left (by positivity)).2 (by nlinarith)
-  exact Real.log_le_log (by positivity) (by linarith)
-
 private lemma mu_nonneg {m T : ℝ} (hm : 0 ≤ m) (hT : 0 ≤ T) : 0 ≤ mu m T := by
   have hω := omega_pos m
   have : 0 ≤ Real.sinh (√(1 + m ^ 2) * T) := Real.sinh_nonneg_iff.2 (by positivity)
@@ -866,7 +854,7 @@ private lemma tendsto_growthRate_atTop (ε : ℝ) {m : ℝ} (hm : 0 < m) :
       have : 0 < Real.sinh (ω * T) := Real.sinh_pos_iff.2 (by positivity)
       positivity
     have key : Real.log (m / ω / 2) + ω * T ≤ Real.arsinh (mu m T) := by
-      refine le_trans ?_ (log_two_mul_le_arsinh hμpos)
+      refine le_trans ?_ (Real.log_two_mul_le_arsinh hμpos)
       rw [← Real.log_exp (ω * T), ← Real.log_mul (by positivity) (Real.exp_pos _).ne',
         two_mul_mu]
       apply Real.log_le_log (by positivity)
@@ -881,7 +869,7 @@ private lemma tendsto_growthRate_atTop (ε : ℝ) {m : ℝ} (hm : 0 < m) :
     filter_upwards [eventually_gt_atTop 0] with T hT0
     have he1 : 1 ≤ Real.exp (ω * T) := Real.one_le_exp (by positivity)
     have key : Real.arsinh (mu m T) ≤ Real.log (m / ω + 1) + ω * T := by
-      refine le_trans (arsinh_le_log (mu_nonneg hm.le hT0.le)) ?_
+      refine le_trans (Real.arsinh_le_log_two_mul_add_one (mu_nonneg hm.le hT0.le)) ?_
       rw [← Real.log_exp (ω * T), ← Real.log_mul (by positivity) (Real.exp_pos _).ne',
         two_mul_mu]
       apply Real.log_le_log (by nlinarith [mu_nonneg hm.le hT0.le, two_mul_mu m T])
@@ -1000,7 +988,7 @@ private lemma tendsto_growthRate_dispersal_atTop (ε : ℝ) {T : ℝ} (hT : 0 < 
       unfold mu
       have : 0 < Real.sinh (√(1 + m ^ 2) * T) := Real.sinh_pos_iff.2 (by positivity)
       positivity
-    have h := log_two_mul_le_arsinh hμpos
+    have h := Real.log_two_mul_le_arsinh hμpos
     have heq : m / √(1 + m ^ 2) *
         (Real.exp ((√(1 + m ^ 2) - m) * T) - Real.exp (-((√(1 + m ^ 2) + m) * T))) =
           2 * mu m T * Real.exp (-(m * T)) := by
@@ -1019,7 +1007,7 @@ private lemma tendsto_growthRate_dispersal_atTop (ε : ℝ) {T : ℝ} (hT : 0 < 
       Real.log (m / √(1 + m ^ 2) * Real.exp ((√(1 + m ^ 2) - m) * T) + Real.exp (-(m * T))) := by
     filter_upwards [eventually_gt_atTop 0] with m hm
     have hω := omega_pos m
-    have h := arsinh_le_log (mu_nonneg hm.le hT.le)
+    have h := Real.arsinh_le_log_two_mul_add_one (mu_nonneg hm.le hT.le)
     have hle : 2 * mu m T + 1 ≤ m / √(1 + m ^ 2) * Real.exp (√(1 + m ^ 2) * T) + 1 := by
       rw [two_mul_mu]
       have := Real.exp_pos (-(√(1 + m ^ 2) * T))
@@ -1263,16 +1251,6 @@ private lemma exists_threshold {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) {m : �
 
 /-! ### The exponentially small dispersal threshold -/
 
-private lemma tendsto_mul_exp_neg {c : ℝ} (hc : 0 < c) :
-    Tendsto (fun T => T * Real.exp (-(c * T))) atTop (𝓝 0) := by
-  have h := (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1).comp
-    (tendsto_id.const_mul_atTop hc)
-  have h2 := h.const_mul c⁻¹
-  rw [mul_zero] at h2
-  refine h2.congr fun T => ?_
-  simp only [Function.comp_apply, id, pow_one]
-  field_simp
-
 private lemma sqrt_one_add_sq_le {m : ℝ} (hm : 0 ≤ m) : √(1 + m ^ 2) ≤ 1 + m :=
   (Real.sqrt_le_left (by positivity)).2 (by nlinarith)
 
@@ -1284,9 +1262,10 @@ private lemma eventually_growthRate_pos {ε : ℝ} (hε1 : ε < 1) {δ : ℝ} (h
   have hm0 : Tendsto (fun T => (1 + δ) * Real.exp (-((1 - ε) * T))) atTop (𝓝 0) := by
     simpa using hE0.const_mul (1 + δ)
   have hmT : Tendsto (fun T => (1 + δ) * Real.exp (-((1 - ε) * T)) * T) atTop (𝓝 0) := by
-    have := (tendsto_mul_exp_neg hc).const_mul (1 + δ)
+    have := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 1 (1 - ε) hc).const_mul (1 + δ)
     rw [mul_zero] at this
     refine this.congr fun T => ?_
+    rw [Real.rpow_one, neg_mul]
     ring
   have hlog1 : Tendsto (fun T => Real.log (1 - Real.exp (-(2 * T)))) atTop (𝓝 0) := by
     have h := Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop two_pos)
@@ -1335,7 +1314,7 @@ private lemma eventually_growthRate_pos {ε : ℝ} (hε1 : ε < 1) {δ : ℝ} (h
     linarith
   have hlog : Real.log m + T + Real.log (1 - Real.exp (-(2 * T))) - Real.log (1 + m) ≤
       Real.arsinh (mu m T) := by
-    refine le_trans ?_ (log_two_mul_le_arsinh hμpos)
+    refine le_trans ?_ (Real.log_two_mul_le_arsinh hμpos)
     refine le_trans (le_of_eq ?_) (Real.log_le_log (by positivity) hlow2μ)
     rw [Real.log_div (by positivity) (by positivity), Real.log_mul hm.ne' (by positivity),
       Real.log_mul (Real.exp_pos _).ne' (by linarith), Real.log_exp]
@@ -1356,10 +1335,11 @@ private lemma eventually_growthRate_neg {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1
   have hMnn : ∀ T, 0 ≤ M T := fun T => by positivity
   -- `(√(1 + M²) - 1) T → 0`
   have hMT : Tendsto (fun T => M T * T) atTop (𝓝 0) := by
-    have := (tendsto_mul_exp_neg hc).const_mul (1 - δ)
+    have := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 1 (1 - ε) hc).const_mul (1 - δ)
     rw [mul_zero] at this
     refine this.congr fun T => ?_
     simp only [hM_def]
+    rw [Real.rpow_one, neg_mul]
     ring
   have hω1 : Tendsto (fun T => (√(1 + M T ^ 2) - 1) * T) atTop (𝓝 0) := by
     have hM1 : ∀ᶠ T in atTop, M T ≤ 1 := by
@@ -1414,24 +1394,24 @@ private lemma eventually_growthRate_neg {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1
           mul_le_mul_of_nonneg_right hψT.le (Real.exp_pos _).le
       _ = Real.exp (ε * T) := one_mul _
   have harsinh : Real.arsinh (mu m T) ≤ ε * T := by
-    refine (arsinh_le_log (mu_nonneg hm.le hT.le)).trans ?_
+    refine (Real.arsinh_le_log_two_mul_add_one (mu_nonneg hm.le hT.le)).trans ?_
     rw [← Real.log_exp (ε * T)]
     exact Real.log_le_log (by nlinarith [mu_nonneg hm.le hT.le]) (by linarith)
   rw [growthRate_eq_arsinh]
   have : Real.arsinh (mu m T) / T ≤ ε := (div_le_iff₀ hT).2 (by linarith)
   linarith
 
-private lemma isEquivalent_leastInflatingDispersal {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) :
-    Asymptotics.IsEquivalent atTop (leastInflatingDispersal ε)
+private lemma isEquivalent_dispersalInflationThreshold {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) :
+    Asymptotics.IsEquivalent atTop (dispersalInflationThreshold ε)
       (fun T => Real.exp (-((1 - ε) * T))) := by
   apply Asymptotics.isEquivalent_of_tendsto_one
   have hupper : ∀ δ, 0 < δ → ∀ᶠ T in atTop,
-      leastInflatingDispersal ε T ≤ (1 + δ) * Real.exp (-((1 - ε) * T)) := by
+      dispersalInflationThreshold ε T ≤ (1 + δ) * Real.exp (-((1 - ε) * T)) := by
     intro δ hδ
     filter_upwards [eventually_growthRate_pos hε1 hδ] with T hT
     exact csInf_le ⟨0, fun m hm => hm.1.le⟩ ⟨by positivity, hT⟩
   have hlower : ∀ δ, 0 < δ → δ < 1 → ∀ᶠ T in atTop,
-      (1 - δ) * Real.exp (-((1 - ε) * T)) ≤ leastInflatingDispersal ε T := by
+      (1 - δ) * Real.exp (-((1 - ε) * T)) ≤ dispersalInflationThreshold ε T := by
     intro δ hδ hδ1
     filter_upwards [eventually_growthRate_pos hε1 (zero_lt_one : (0 : ℝ) < 1),
       eventually_growthRate_neg hε hε1 hδ hδ1] with T hpos hneg
@@ -1458,7 +1438,7 @@ private lemma isEquivalent_leastInflatingDispersal {ε : ℝ} (hε : 0 < ε) (h�
     have hδ : 0 < δ := by linarith
     filter_upwards [hupper δ hδ] with T hT
     rw [Pi.div_apply, div_lt_iff₀ (Real.exp_pos _)]
-    calc leastInflatingDispersal ε T ≤ (1 + δ) * Real.exp (-((1 - ε) * T)) := hT
+    calc dispersalInflationThreshold ε T ≤ (1 + δ) * Real.exp (-((1 - ε) * T)) := hT
       _ < b * Real.exp (-((1 - ε) * T)) :=
           mul_lt_mul_of_pos_right (by linarith) (Real.exp_pos _)
 
@@ -1476,8 +1456,9 @@ the two-patch model with growth rates `u(t) - ε` and `-u(t) - ε` and dispersal
 3. There is `T₀ > 0` with `Δ(ε, m, T) < 0` for all `m > 0` and `0 < T < T₀`; and for
    `0 < m < (1 - ε²) / (2ε)` there is `T* ≥ T₀` with `Δ(ε, m, T) < 0` for `0 < T < T*` and
    `Δ(ε, m, T) > 0` for `T > T*`.
-4. The least inflating dispersal rate `m*(ε, T)` (`leastInflatingDispersal`) satisfies
-   `m*(ε, T) ∼ exp (-(1 - ε) T)` as `T → ∞`.
+4. The inflation threshold `m*(ε, T)` in the dispersal rate (`dispersalInflationThreshold`),
+   the infimum of the `m > 0` with `Δ(ε, m, T) > 0`, satisfies `m*(ε, T) ∼ exp (-(1 - ε) T)` as
+   `T → ∞`.
 
 Benaïm, Lobry, Sari and Strickler define `Δ(ε, m, T)` as a time average along the periodic
 solution of their equation (17), show that it is the limit of `(1/(2t)) log (x₁(t) x₂(t))`
@@ -1504,7 +1485,7 @@ theorem growthRate_and_inflation_thresholds {ε : ℝ} (hε : 0 < ε) (hε1 : ε
       ∀ m, 0 < m → m < (1 - ε ^ 2) / (2 * ε) → ∃ Tstar, T₀ ≤ Tstar ∧
         (∀ T, 0 < T → T < Tstar → growthRate ε m T < 0) ∧
         ∀ T, Tstar < T → 0 < growthRate ε m T) ∧
-    Asymptotics.IsEquivalent atTop (leastInflatingDispersal ε)
+    Asymptotics.IsEquivalent atTop (dispersalInflationThreshold ε)
       (fun T => Real.exp (-((1 - ε) * T))) := by
   refine ⟨fun m T hm hT => ⟨fun x₀ => ⟨explicitSolution ε m T x₀,
       isTwoPatchSolution_explicitSolution hT x₀, explicitSolution_zero hT x₀⟩,
@@ -1515,7 +1496,7 @@ theorem growthRate_and_inflation_thresholds {ε : ℝ} (hε : 0 < ε) (hε1 : ε
     ⟨periodBound ε, periodBound_pos hε hε1,
       fun m T hm hT hT0 => growthRate_neg_of_lt_periodBound hε hε1 hm hT hT0,
       fun m hm hmo => exists_threshold hε hε1 hm hmo⟩,
-    isEquivalent_leastInflatingDispersal hε hε1⟩
+    isEquivalent_dispersalInflationThreshold hε hε1⟩
   · rw [growthRate_eq_arsinh]
     simp [mu]
   · have hneg : -ε < 0 := by linarith
