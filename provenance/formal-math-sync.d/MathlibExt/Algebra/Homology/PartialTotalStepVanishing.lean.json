@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Algebra/Homology/PartialTotalStepVanishing.lean", "published_sha256": "3ab48d73dff73766cd7962401557d78a5996cd14dceda93920d3aa2fea4fc25b", "rationale": "ATLAS adds its copyright notice and documents below-row-support homology vanishing for the finite filtration steps.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "b525c216462cbbb489dbad54030dbec6cae8a6cb6bb8018c38db2f9df4363542"}
+  ]
+}
