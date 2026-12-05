@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
+import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 import Mathlib.Data.List.Sort
 import Mathlib.Data.Multiset.Sort
 import MathlibExt.Combinatorics.Enumerative.Partition.Counting
@@ -1138,6 +1139,106 @@ public theorem sumDistinctPartsModEq_pentagonal_eq_posRank (m r n : ℕ) (hrm : 
   · intro k
     rw [sumDistinctPartsModEq_eq_sum_partition m r k hrm]
     simp only [Nat.cast_sum, Nat.cast_mul]
+
+private lemma dysonRank_eq_rowLen_sub_colLen {n : ℕ} (μ : n.Partition) :
+    dysonRank μ = ((YoungDiagram.ofPartition μ).rowLen 0 : ℤ) -
+      (YoungDiagram.ofPartition μ).colLen 0 := by
+  let d := YoungDiagram.ofPartition μ
+  change (μ.parts.sup : ℤ) - μ.parts.card = (d.rowLen 0 : ℤ) - d.colLen 0
+  have hrows : d.rowLens = μ.parts.sort (· ≥ ·) := YoungDiagram.rowLens_ofPartition_eq_sort_parts μ
+  have hcard : μ.parts.card = d.colLen 0 := by
+    rw [← YoungDiagram.length_rowLens, hrows, Multiset.length_sort]
+  have hfirst : μ.parts.sup = d.rowLen 0 := by
+    apply le_antisymm
+    · refine Multiset.sup_le.mpr fun a ha => ?_
+      have hm : a ∈ d.rowLens := by
+        rw [hrows]
+        exact (Multiset.mem_sort (· ≥ ·)).mpr ha
+      obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hm
+      rw [YoungDiagram.get_rowLens]
+      exact d.rowLen_anti 0 i (Nat.zero_le i)
+    · by_cases h : 0 < d.rowLens.length
+      · apply Multiset.le_sup
+        apply (Multiset.mem_sort (· ≥ ·)).mp
+        rw [← hrows, ← YoungDiagram.get_rowLens (h := h)]
+        exact List.getElem_mem h
+      · have hz : d.rowLen 0 = 0 := by
+          apply Nat.eq_zero_of_not_pos
+          intro hp
+          apply h
+          rw [YoungDiagram.length_rowLens]
+          exact YoungDiagram.mem_iff_lt_colLen.mp (YoungDiagram.mem_iff_lt_rowLen.mpr hp)
+        exact hz.le.trans (Nat.zero_le _)
+  rw [hfirst, hcard]
+
+private lemma dysonRank_conjugate {n : ℕ} (μ : n.Partition) :
+    dysonRank μ.conjugate = -dysonRank μ := by
+  rw [dysonRank_eq_rowLen_sub_colLen, dysonRank_eq_rowLen_sub_colLen,
+    Nat.Partition.conjugate, YoungDiagram.ofPartition_toPartition,
+    YoungDiagram.rowLen_transpose, YoungDiagram.colLen_transpose]
+  exact (neg_sub _ _).symm
+
+private lemma card_nonnegRank_add_card_posRank (n : ℕ) :
+    ((Finset.univ.filter fun μ : n.Partition => 0 ≤ dysonRank μ).card : ℤ) +
+      ((Finset.univ.filter fun μ : n.Partition => 0 < dysonRank μ).card : ℤ) =
+      (Fintype.card n.Partition : ℤ) := by
+  have hneg : (Finset.univ.filter fun μ : n.Partition => dysonRank μ < 0).card =
+      (Finset.univ.filter fun μ : n.Partition => 0 < dysonRank μ).card := by
+    rw [← Fintype.card_subtype, ← Fintype.card_subtype]
+    let e := (show Function.Involutive (Nat.Partition.conjugate (n := n)) from
+      Nat.Partition.conjugate_conjugate).toPerm
+    apply Fintype.card_congr (e.subtypeEquiv fun μ => ?_)
+    change dysonRank μ < 0 ↔ 0 < dysonRank μ.conjugate
+    rw [dysonRank_conjugate, neg_pos]
+  have hcompl := Fintype.card_subtype_compl (p := fun μ : n.Partition => 0 ≤ dysonRank μ)
+  have hle := Fintype.card_subtype_le (p := fun μ : n.Partition => 0 ≤ dysonRank μ)
+  simp only [Fintype.card_subtype, not_le, hneg] at hcompl
+  rw [Fintype.card_subtype] at hle
+  omega
+
+/-- **Different parts in a residue class and partitions of nonnegative rank.** Let $m$, $r$ and
+$n$ be natural numbers with $r < m$, and for $k \ge 0$ let $a_{r,m}(k)$ be the sum, over all
+partitions of $k$, of the different parts congruent to $r$ modulo $m$, each counted once per
+partition whatever its multiplicity. Let $N(k)$ be the number of partitions of $k$ whose Dyson
+rank (largest part minus number of parts) is nonnegative. Then
+$$\sum_{j \ge 0,\ j(3j+1)/2 \le n} (-1)^j a_{r,m}(n - j(3j+1)/2)
+= \sum_{j \ge 0,\ mj + r \le n} (mj + r)\, N(n - mj - r).$$
+
+Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
+Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
+Article A15, Theorem 8 (i) (`integers-2024-A15-thm-8`). -/
+public theorem sumDistinctPartsModEq_pentagonal_eq_nonnegRank (m r n : ℕ)
+    (hrm : r < m) :
+    ∑ j ∈ (Finset.range (n + 1)).filter (fun j => j * (3 * j + 1) / 2 ≤ n),
+        (-1 : ℤ) ^ j * (sumDistinctPartsModEq m r (n - j * (3 * j + 1) / 2) : ℤ)
+      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j + r ≤ n),
+          ((m * j + r : ℕ) : ℤ) *
+            ((Finset.univ.filter fun μ : Nat.Partition (n - (m * j + r)) =>
+              0 ≤ dysonRank μ).card : ℤ) := by
+  let s := (Finset.range (n + 1)).filter (fun j => j * (3 * j + 1) / 2 ≤ n)
+  let t := (Finset.Icc 1 n).filter (fun j => j * (3 * j + 1) / 2 ≤ n)
+  let f (j : ℕ) : ℤ := (-1 : ℤ) ^ j * (sumDistinctPartsModEq m r (n - j * (3 * j + 1) / 2) : ℤ)
+  have h0 : 0 ∈ s := by simp [s]
+  have htail : s.erase 0 = t := by
+    ext j
+    simp only [s, t, Finset.mem_erase, Finset.mem_filter, Finset.mem_range_succ_iff, Finset.mem_Icc]
+    omega
+  have hsign : (∑ j ∈ t, f j) =
+      -(∑ j ∈ t, (-1 : ℤ) ^ (j + 1) *
+        (sumDistinctPartsModEq m r (n - j * (3 * j + 1) / 2) : ℤ)) := by
+    rw [← Finset.sum_neg_distrib]
+    exact Finset.sum_congr rfl fun j _ => by simp [f, pow_succ]
+  have hf0 : f 0 = (sumDistinctPartsModEq m r n : ℤ) := by simp [f]
+  -- The zero term gives the unrestricted count; the tail subtracts the positive ranks.
+  change (∑ j ∈ s, f j) = _
+  rw [← Finset.add_sum_erase s f h0, htail, hsign, hf0,
+    sumDistinctPartsModEq_pentagonal_eq_posRank m r n hrm, ← sub_eq_add_neg,
+    sumDistinctPartsModEq_eq_sum_partition m r n hrm, Nat.cast_sum, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Nat.cast_mul, ← mul_sub]
+  congr 1
+  have h := card_nonnegRank_add_card_posRank (n - (m * j + r))
+  omega
 
 open MercaGardenOfEden in
 /-- **Different parts in a residue class and Garden of Eden partitions.** Let $m$, $r$ and $n$ be
