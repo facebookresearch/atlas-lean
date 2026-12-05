@@ -14,7 +14,7 @@ $$
 \;\Longrightarrow\; (W,R,V),w\models\varphi .
 $$
 
-Here $(W,R)$ ranges over nonempty frames whose relation is an equivalence relation with $W$ in the same universe as $A$, and $V$ over all valuations on that frame. Every premise and the conclusion are evaluated at the **same** world. The left-to-right direction is soundness; the reverse is strong completeness. When $\Gamma$ is empty the premise on the right is vacuous, giving the [theoremhood and validity case](derivable-s5-iff.md).
+Here $(W,R)$ ranges over nonempty frames whose relation is an equivalence relation with $W$ in the same universe as $A$, and $V$ over all valuations on that frame. Every premise and the conclusion are evaluated at the **same** world. The left-to-right direction is soundness; the reverse is strong completeness. When $\Gamma$ is empty the semantic premise is vacuous. For theoremhood, see the separate [theoremhood and validity result](derivable-s5-iff.md).
 
 ## Sources
 

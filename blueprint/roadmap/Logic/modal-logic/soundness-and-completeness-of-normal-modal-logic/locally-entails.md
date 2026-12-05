@@ -4,8 +4,6 @@ Fix a set $A$ of atoms and a class $C$ of [Kripke models](../kripke-semantics/kr
 
 The same world $w$ is used throughout. The premises need not be true at other worlds. Taking $\Gamma=\varnothing$ says that $\varphi$ holds at all worlds of all models in $C$; it does not assert that a particular proof calculus derives $\varphi$.
 
-For example, take the class of all models over an atom set containing $p$. Then $\{p\}\models_C p$, but $\{p\}\not\models_C\Box p$. Use two worlds with universal accessibility and make $p$ true at just the first. The first world satisfies the premise and sees the second, where $p$ is false.
-
 ## Sources
 
-- [`Cslib.Modal.LocallyEntails`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Logics/Modal/Canonical.lean#L329-L332), definition of local consequence, and [`Cslib.Modal.KripkeModel.Satisfies`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Logics/Modal/Kripke.lean#L119-L123), atom and box clauses.
+- [`Cslib.Modal.LocallyEntails`](https://github.com/facebookresearch/atlas-lean/blob/3886b6855080b5e7cd6e20919fa0cb32de8f501e/CSLibExt/Logics/Modal/Canonical.lean#L329-L332), definition of local semantic consequence.
