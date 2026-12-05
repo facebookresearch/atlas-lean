@@ -608,16 +608,16 @@ theorem kemenyLex_not_isDictatorial : ¬ IsDictatorial (kemenyLex (V := Fin 3)) 
   rw [kemenyLex_loneAbc] at h
   exact absurd ((Label.order_lt .BCA 0 2).mp h) (by decide)
 
-/-- Swapping `a` and `b` in a ranking with `b` above `a` strictly lowers its distance to every
-ballot with `a` above `b`. -/
+/-- If `m` ranks `b` above `a`, some ranking is strictly closer than `m` in Kendall distance
+to every ballot that ranks `a` above `b`. -/
 theorem exists_swap :
     ∀ (a b : Fin 3) (m : Label), m.rank b < m.rank a →
       ∃ m' : Label, ∀ l : Label, l.rank a < l.rank b →
         kdVec l.rank m'.rank < kdVec l.rank m.rank := by
   decide
 
-/-- **Pareto.** If every voter of a nonempty electorate ranks `a` above `b`, so does every
-Kemeny ranking, and hence the rule. -/
+/-- **Pareto.** If every voter in a nonempty finite electorate ranks `a` above `b`, the
+alphabetically tie-broken Kemeny rule ranks `a` above `b` as well. -/
 theorem kemenyLex_isPareto {V : Type*} [Fintype V] [Nonempty V] :
     IsPareto (kemenyLex (V := V)) := by
   classical
