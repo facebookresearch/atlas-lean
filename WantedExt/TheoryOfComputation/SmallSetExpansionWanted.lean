@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import WantedExt.Combinatorics.PseudorandomGrassmannWanted
+public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import Mathlib.Combinatorics.SimpleGraph.Finite
@@ -22,90 +23,100 @@ namespace Cslib.SmallSetExpansionWanted
 open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.ComplexityTheory
 open MathlibExt.Combinatorics.PseudorandomGrassmannWanted.PseudorandomGrassmann
+open Cslib.Complexity.Karp (edgeGraph)
 
 /-!
 # The small-set expansion hypothesis
 
-The Raghavendra-Steurer small-set expansion hypothesis: for every `η > 0` there is a `δ > 0`
-such that distinguishing `d`-regular graphs with a `δ`-measure set of edge expansion at most
-`η` from those where every `δ`-measure set has expansion at least `1 - η` is NP-hard.
+The Raghavendra-Steurer small-set expansion hypothesis: for every `η` with `0 < η < 1/2` there
+is a `δ > 0` such that distinguishing `d`-regular graphs with a `δ`-measure set of edge
+expansion at most `η` from those where every `δ`-measure set has expansion at least `1 - η` is
+NP-hard. On that range the two cases are disjoint, since `η < 1 - η`.
+
+An instance is a vertex count `n` with a list of pairs of natural numbers, and its graph is
+`Cslib.Complexity.Karp.edgeGraph n E`: the pairs read in either orientation, loops dropped, and
+pairs with an endpoint at least `n` contributing no edge.
 -/
 
-/-- **Small-set expansion instances.** A vertex count `n` and a list of edges on the vertices
-`0, …, n - 1`, decoded from a bitstring with the repository's canonical
-`MetaMathlibExt.BitstringEncoding`. -/
-abbrev SSEInstance := ℕ × List (ℕ × ℕ)
-
-/-- **Graph of a small-set expansion instance.** The simple graph on `Fin n` whose edges are the
-listed pairs, read in either orientation; loops are dropped and pairs with an endpoint at
-least `n` contribute no edge. -/
-abbrev sseGraph (i : SSEInstance) : SimpleGraph (Fin i.1) :=
-  SimpleGraph.fromRel fun a b => ((a : ℕ), (b : ℕ)) ∈ i.2
-
-/-- **YES instances of small-set expansion.** A `d`-regular instance with `d ≥ 1` on a nonempty
-vertex set that has a vertex set `S` of measure `|S| / |V| = δ` whose edge expansion `Φ(S)`
-is at most `η`, where `Φ` is
+open Classical in
+/-- **YES instances of small-set expansion.** An instance `(n, E)`, a vertex count `n` with a list
+`E` of pairs of natural numbers, is a YES instance when `n ≥ 1`, its graph
+`Cslib.Complexity.Karp.edgeGraph n E` is `d`-regular for some `d ≥ 1`, and some nonempty vertex
+subset `S` of measure `|S| / n = δ` has edge expansion `Φ(S)` at most `η`, where `Φ` is
 `MathlibExt.Combinatorics.PseudorandomGrassmannWanted.PseudorandomGrassmann.Φ`.
 
 Source: P. Raghavendra and D. Steurer, "Graph expansion and the unique games conjecture",
 STOC (2010); P. Raghavendra, D. Steurer and M. Tulsiani, "Reductions between expansion
 problems", CCC (2012). -/
-noncomputable def SSEYesInst (η δ : ℝ) (i : SSEInstance) : Prop :=
-  0 < i.1 ∧ ∃ d, 1 ≤ d ∧ (sseGraph i).IsRegularOfDegree d ∧
+noncomputable def SSEYesInst (η δ : ℝ) (i : ℕ × List (ℕ × ℕ)) : Prop :=
+  0 < i.1 ∧ ∃ d, 1 ≤ d ∧ (edgeGraph i.1 i.2).IsRegularOfDegree d ∧
     ∃ S : Finset (Fin i.1), ∃ h : S.Nonempty,
-      (S.card : ℝ) / (Fintype.card (Fin i.1) : ℝ) = δ ∧ Φ (sseGraph i) S h ≤ η
+      (S.card : ℝ) / (Fintype.card (Fin i.1) : ℝ) = δ ∧ Φ (edgeGraph i.1 i.2) S h ≤ η
 
-/-- **NO instances of small-set expansion.** A `d`-regular instance with `d ≥ 1` on a nonempty
-vertex set in which every vertex set `S` of measure `|S| / |V| = δ` has edge expansion `Φ(S)`
-at least `1 - η`.
+open Classical in
+/-- **NO instances of small-set expansion.** An instance `(n, E)`, a vertex count `n` with a list
+`E` of pairs of natural numbers, is a NO instance when `n ≥ 1`, its graph
+`Cslib.Complexity.Karp.edgeGraph n E` is `d`-regular for some `d ≥ 1`, and every nonempty vertex
+subset `S` of measure `|S| / n = δ` has edge expansion `Φ(S)` at least `1 - η`. When no
+nonempty subset has measure `δ` (for instance when `δ = 0`), the last condition holds
+vacuously.
 
 Source: P. Raghavendra and D. Steurer, "Graph expansion and the unique games conjecture",
 STOC (2010); P. Raghavendra, D. Steurer and M. Tulsiani, "Reductions between expansion
 problems", CCC (2012). -/
-noncomputable def SSENoInst (η δ : ℝ) (i : SSEInstance) : Prop :=
-  0 < i.1 ∧ ∃ d, 1 ≤ d ∧ (sseGraph i).IsRegularOfDegree d ∧
+noncomputable def SSENoInst (η δ : ℝ) (i : ℕ × List (ℕ × ℕ)) : Prop :=
+  0 < i.1 ∧ ∃ d, 1 ≤ d ∧ (edgeGraph i.1 i.2).IsRegularOfDegree d ∧
     ∀ S : Finset (Fin i.1), ∀ h : S.Nonempty,
-      (S.card : ℝ) / (Fintype.card (Fin i.1) : ℝ) = δ → 1 - η ≤ Φ (sseGraph i) S h
+      (S.card : ℝ) / (Fintype.card (Fin i.1) : ℝ) = δ → 1 - η ≤ Φ (edgeGraph i.1 i.2) S h
 
 /-- **YES bitstrings of small-set expansion.** A bitstring is a YES bitstring for `SSE(η, δ)`
-when it decodes to a YES instance: a `d`-regular graph with `d ≥ 1` on a nonempty vertex set
-having a set of measure `δ` with expansion at most `η`.
+when it decodes, with the canonical bitstring encoding of a natural number paired with a list
+of pairs of natural numbers, to a YES instance: a `d`-regular graph with `d ≥ 1` on a nonempty
+vertex set having a nonempty vertex subset of measure `δ` with expansion at most `η`.
 
 Source: P. Raghavendra and D. Steurer, "Graph expansion and the unique games conjecture",
 STOC (2010); P. Raghavendra, D. Steurer and M. Tulsiani, "Reductions between expansion
 problems", CCC (2012). -/
 noncomputable def SSEYes (η δ : ℝ) : Set (List Bool) :=
-  { x | ∃ i : SSEInstance, bitDecode (α := SSEInstance) x = some i ∧ SSEYesInst η δ i }
+  { x | ∃ i : ℕ × List (ℕ × ℕ), bitDecode (α := ℕ × List (ℕ × ℕ)) x = some i ∧
+    SSEYesInst η δ i }
 
 /-- **NO bitstrings of small-set expansion.** A bitstring is a NO bitstring for `SSE(η, δ)`
-when it decodes to a NO instance: a `d`-regular graph with `d ≥ 1` on a nonempty vertex set
-in which every set of measure `δ` has expansion at least `1 - η`.
+when it decodes, with the canonical bitstring encoding of a natural number paired with a list
+of pairs of natural numbers, to a NO instance: a `d`-regular graph with `d ≥ 1` on a nonempty
+vertex set in which every nonempty vertex subset of measure `δ` has expansion at least
+`1 - η`.
 
 Source: P. Raghavendra and D. Steurer, "Graph expansion and the unique games conjecture",
 STOC (2010); P. Raghavendra, D. Steurer and M. Tulsiani, "Reductions between expansion
 problems", CCC (2012). -/
 noncomputable def SSENo (η δ : ℝ) : Set (List Bool) :=
-  { x | ∃ i : SSEInstance, bitDecode (α := SSEInstance) x = some i ∧ SSENoInst η δ i }
+  { x | ∃ i : ℕ × List (ℕ × ℕ), bitDecode (α := ℕ × List (ℕ × ℕ)) x = some i ∧
+    SSENoInst η δ i }
 
-/-- **The small-set expansion hypothesis (Raghavendra-Steurer).** For every real `η > 0` there
-is a real `δ > 0` such that the small-set expansion problem `SSE(η, δ)` is NP-hard: every
-decision problem in NP has a polynomial-time reduction mapping its yes-instances to YES
-graphs and its no-instances to NO graphs. A YES graph is a `d`-regular graph with `d ≥ 1` on
-a nonempty finite vertex set having a vertex set `S` of measure `|S| / |V| = δ` with edge
-expansion `Φ(S) ≤ η`; a NO graph is such a regular graph in which every vertex set of
-measure `δ` has `Φ(S) ≥ 1 - η`, where `Φ` is the edge expansion
+/-- **The small-set expansion hypothesis (Raghavendra-Steurer).** For every real `η` with
+`0 < η < 1/2` there is a real `δ > 0` such that the small-set expansion problem `SSE(η, δ)` is
+NP-hard: every decision problem in NP has a polynomial-time reduction mapping its
+yes-instances to YES graphs and its no-instances to NO graphs. A YES graph is a `d`-regular
+graph with `d ≥ 1` on a nonempty finite vertex set having a nonempty vertex subset `S` of
+measure `|S| / |V| = δ` with edge expansion `Φ(S) ≤ η`; a NO graph is such a regular graph in
+which every nonempty vertex subset of measure `δ` has `Φ(S) ≥ 1 - η`, where `Φ` is the edge
+expansion
 `MathlibExt.Combinatorics.PseudorandomGrassmannWanted.PseudorandomGrassmann.Φ`. Graphs are
 encoded as a vertex count with an edge list, via the canonical bitstring encoding; bitstrings
 that do not decode, and instances that are empty or not regular of positive degree, are
 outside the promise. Finiteness, nonemptiness and positive degree are standard source-backed
 hypotheses the terse page omits: without them the measure and the expansion quotient are
-not defined.
+not defined. The bound `η < 1/2` makes `η < 1 - η`, so no graph is both a YES and a NO graph
+for the same `δ` and a reduction must distinguish the two cases; for `η ≥ 1/2` the two cases
+can overlap. The statement for every `η > 0` follows: increasing the tolerance keeps both
+membership implications, so the reduction for `min η (1/4)` serves `η` with the same `δ`.
 
 Source: P. Raghavendra and D. Steurer, "Graph expansion and the unique games conjecture",
 STOC (2010); P. Raghavendra, D. Steurer and M. Tulsiani, "Reductions between expansion
 problems", CCC (2012). -/
 public theorem_wanted small_set_expansion_hypothesis :
-    ∀ η : ℝ, 0 < η → ∃ δ : ℝ, 0 < δ ∧
+    ∀ η : ℝ, 0 < η → η < 1 / 2 → ∃ δ : ℝ, 0 < δ ∧
       ∀ A : DecisionProblem, A ∈ NP →
         ∃ f : List Bool → List Bool, IsPolyTime f ∧
           (∀ x, A x = true → f x ∈ SSEYes η δ) ∧
