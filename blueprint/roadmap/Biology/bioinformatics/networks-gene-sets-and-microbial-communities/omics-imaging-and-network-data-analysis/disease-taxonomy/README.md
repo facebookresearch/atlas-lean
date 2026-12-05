@@ -11,6 +11,6 @@ When do two classifications support the same count or subtype comparison? Start 
 
 - [Episode support of a disease concept](episode-support.md)
 - [A crosswalk on atomic categories](atomic-crosswalk.md)
-- [Additive queries preserved by an atomic crosswalk](additive-query.md)
+- [When an additive query descends to the histogram quotient](additive-query.md)
 
 Disease taxonomy owns the meaning of concepts, proposed subtypes and changes of classification here. Predictive scoring belongs to artificial intelligence; query execution and metadata belong to biomedical discovery infrastructure. Neither a projected graph edge nor a stable code or cluster establishes a biological cause. The examples are invented reporting decisions, not clinical recommendations.
