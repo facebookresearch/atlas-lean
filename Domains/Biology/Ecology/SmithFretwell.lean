@@ -54,8 +54,6 @@ of `f` at `s*`.
 
 namespace Domains.Biology.Ecology.SmithFretwell
 
-open Set
-
 /-- **Parental fitness.** For real `R` and `s` and `f : ℝ → ℝ`,
 `parentalFitness R f s = R / s * f s`, where `R / 0 = 0`: the parental fitness
 `W(s) = (R / s) f(s)` with budget `R` and offspring fitness `f`.
