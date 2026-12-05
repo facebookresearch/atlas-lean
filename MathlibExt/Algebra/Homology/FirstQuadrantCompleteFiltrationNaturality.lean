@@ -44,35 +44,6 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 variable {K L : HomologicalComplex₂ C (ComplexShape.down ℕ)
   (ComplexShape.down ℕ)}
 
-private theorem canonicalTopChart_hom
-    (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)) :
-    (eqToIso K.partialTotalEIntFiltration_obj_top).hom =
-      𝟙 (K.total (ComplexShape.down ℕ)) := rfl
-
-private theorem canonicalInclusion_top
-    (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)) :
-    partialTotalEIntFiltrationι K ⊤ = 𝟙 (K.total (ComplexShape.down ℕ)) := by
-  have hid : homOfLE (show (⊤ : EInt) ≤ ⊤ from le_top) = 𝟙 (⊤ : EInt) :=
-    Subsingleton.elim _ _
-  dsimp only [partialTotalEIntFiltrationι]
-  erw [hid, CategoryTheory.Functor.map_id, canonicalTopChart_hom K, Category.id_comp]
-
-private theorem canonicalInclusion_coe_of_nonneg
-    (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ))
-    (a : ℤ) (ha : 0 ≤ a) :
-    partialTotalEIntFiltrationι K (a : EInt) =
-      (CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor a ha).hom ≫
-        K.partialTotalToTotal.app a.toNat := by
-  have hmap : K.partialTotalEIntFiltration.map
-        (homOfLE (show (a : EInt) ≤ ⊤ from le_top)) =
-      CategoryTheory.Functor.nonnegativeIntToTopMap K.partialTotalFunctor
-        (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a := by
-    simpa only [partialTotalEIntFiltration] using
-      CategoryTheory.Functor.nonnegativeEIntExtension_map_to_top
-        K.partialTotalFunctor (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a
-  dsimp only [partialTotalEIntFiltrationι]
-  erw [hmap, canonicalTopChart_hom K, Category.comp_id]
-  exact CategoryTheory.Functor.nonnegativeIntToTopMap_of_nonneg _ _ _ a ha
 
 /-- The map on a canonical completed stage, together with its natural square to the full total.
 At finite nonnegative indices it is the partialTotalHom map transported by the existing

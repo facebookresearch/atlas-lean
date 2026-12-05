@@ -38,15 +38,6 @@ universe v u
 
 namespace HomologicalComplex₂
 
-private abbrev canonicalCompletedStage {D : Type*} [Category* D] [Preadditive D] [HasZeroObject
-  D] [HasFiniteCoproducts D]
-    (K : HomologicalComplex₂ D (ComplexShape.down ℕ) (ComplexShape.down ℕ)) (i : EInt) :=
-      K.partialTotalEIntFiltration.obj i
-
-private abbrev canonicalFiniteMapOfBicomplex {D : Type*} [Category* D] [Preadditive D]
-  [HasZeroObject D] [HasFiniteCoproducts D]
-    {K L : HomologicalComplex₂ D (ComplexShape.down ℕ) (ComplexShape.down ℕ)} (f : K ⟶ L) (n : ℕ)
-      := K.partialTotalHom f n
 
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
