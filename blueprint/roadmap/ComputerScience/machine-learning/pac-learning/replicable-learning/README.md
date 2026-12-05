@@ -1,6 +1,7 @@
 # Replicable Learning
 
 - [Replicable algorithms with shared randomness](replicable-algorithms-with-shared-seed.md)
+- [Disagreement criterion for replicability](is-replicable-iff.md)
 - [Randomized-threshold and random-grid rounding lemmas](randomized-rounding-disagreement.md)
 - [Composition of replicable algorithms](composition-of-replicable-algorithms.md)
 - [Replicable constraint solving by the Moser-Tardos algorithm](replicable-moser-tardos.md)
