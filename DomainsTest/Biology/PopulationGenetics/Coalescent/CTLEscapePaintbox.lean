@@ -21,7 +21,10 @@ The linear escape graph, the death rates `k_i = 1 + (e - i) Δk` and the surviva
 The jump chain is run by hand from a state with one fully escaped cell whose target-cell density
 `2 / 3` is the equilibrium `1 / (1 + 1 / 2)` of `targetFlow`: the total event rate is `3`, the
 exponential input `3` gives the holding time `1`, and the uniform input `1 / 2` picks a clonal
-infection while `9 / 10` picks the death of the cell. The initial state, complete escape and the
+infection while `9 / 10` picks the death of the cell. Away from equilibrium, from the density
+`1 / 9`, the integrated event rate follows the rising density in closed form, and at the next event
+the uniform input `1 / 4` picks a clonal infection by the rates at that time, where the rates at the
+starting density would pick the death of the cell. The initial state, complete escape and the
 ancestral partition of a sample are computed on small lists, and with no epitope under attack every
 sample of `2` among the `3` initial cells has distinct ancestors: `genealogyProb` of the partition
 into singletons is `1`.
@@ -166,6 +169,94 @@ example : holdingTime P₁ 2 0 x₁ (-3) = 0 := by
     · intro h
       exact ⟨h, by linarith⟩
   rw [holdingTime, this, csInf_Ici]
+
+/-! ### A chain away from equilibrium -/
+
+/-- The parameters `e = 1`, `Δk = 0`, `γ = 3`, `g = 1` of the chain away from equilibrium. -/
+noncomputable abbrev P₃ : Params := ⟨1, 0, 3, 1⟩
+
+/-- One escaped cell at the target-cell density `1 / 9`, below the equilibrium `2 / 3`. -/
+noncomputable abbrev x₃ : State := ⟨1 / 9, [(1, 0)]⟩
+
+private theorem rates_sum_x₃ (h : ℝ) : (eventRates P₃ 0 [(1, 0)] h).sum = 3 * h + 1 := by
+  norm_num [eventRates, cellRates, deathRate]
+
+private theorem flow_x₃ (r : ℝ) :
+    targetFlow 1 (1 / 2) (1 / 9) r = 2 / 3 - 5 / 9 * Real.exp (-(3 / 2 * r)) := by
+  norm_num [targetFlow]
+  ring_nf
+
+-- The infection rate `3 h` grows with the target-cell density, so the integrated rate is
+-- `∫₀ˢ (3 - 5/3 e^{-3r/2}) dr`, below the rate `3` at equilibrium and above the rate `4/3` at the
+-- start.
+private theorem cumulativeRate_x₃ (s : ℝ) :
+    cumulativeRate P₃ 2 0 x₃ s = 3 * s - 10 / 9 * (1 - Real.exp (-(3 / 2 * s))) := by
+  have hf : (fun r : ℝ => (eventRates P₃ 0 x₃.cells
+      (targetFlow P₃.g (x₃.cells.length / (2 : ℕ)) x₃.h r)).sum) =
+      fun r => 3 - 5 / 3 * Real.exp (-(3 / 2 * r)) := by
+    funext r
+    have : ((x₃.cells.length : ℝ) / ((2 : ℕ) : ℝ)) = 1 / 2 := by norm_num
+    rw [this, rates_sum_x₃, show x₃.h = 1 / 9 from rfl, show P₃.g = 1 from rfl, flow_x₃]
+    ring
+  have hd : ∀ r ∈ Set.uIcc 0 s, HasDerivAt (fun r : ℝ => 3 * r + 10 / 9 * Real.exp (-(3 / 2 * r)))
+      (3 - 5 / 3 * Real.exp (-(3 / 2 * r))) r := by
+    intro r _
+    have h1 := ((hasDerivAt_id r).const_mul (3 : ℝ))
+    have h2 := (((hasDerivAt_id r).const_mul (-(3 / 2 : ℝ))).exp).const_mul (10 / 9 : ℝ)
+    convert h1.add h2 using 1
+    · funext x
+      simp [neg_mul]
+    · simp only [id, mul_one]
+      ring_nf
+  unfold cumulativeRate
+  rw [hf, intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    (Continuous.intervalIntegrable (by fun_prop) _ _)]
+  simp
+  ring
+
+example : cumulativeRate P₃ 2 0 x₃ 0 = 0 := by
+  rw [cumulativeRate_x₃]
+  simp
+
+private theorem holdingTime_x₃ : 1 / 3 ≤ holdingTime P₃ 2 0 x₃ 1 := by
+  have hexp : ∀ s : ℝ, 0 ≤ s → Real.exp (-(3 / 2 * s)) ≤ 1 := fun s hs =>
+    Real.exp_le_one_iff.2 (by linarith)
+  refine le_csInf ⟨1, by norm_num, ?_⟩ fun s ⟨hs, h⟩ => ?_
+  · rw [cumulativeRate_x₃]
+    nlinarith [Real.exp_pos (-(3 / 2 * (1 : ℝ)))]
+  · rw [cumulativeRate_x₃] at h
+    nlinarith [Real.exp_pos (-(3 / 2 * s)), hexp s hs]
+
+-- The exponential input `1` gives a holding time of at least `1 / 3`, during which the density
+-- rises above `1 / 9`. At the event the clonal infection rate `3 h` exceeds a quarter of the total
+-- rate `3 h + 1`, so the uniform input `1 / 4` picks a clonal infection, while the rates at the
+-- starting density `1 / 9` would pick the death of the cell.
+example : (step P₃ 2 0 x₃ (1, 1 / 4)).cells = [(1, 0), (1, 0)] := by
+  have hne : x₃.cells ≠ [] := by decide
+  have hlt : Real.exp (-(3 / 2 * holdingTime P₃ 2 0 x₃ 1)) < 1 :=
+    Real.exp_lt_one_iff.2 (by linarith [holdingTime_x₃])
+  have hc : ((([(1, 0)] : List (ℕ × ℕ)).length : ℝ) / ((2 : ℕ) : ℝ)) = 1 / 2 := by norm_num
+  have hev : ∀ h : ℝ, eventRates P₃ 0 [(1, 0)] h = [3 * h, 0, 1] := fun h => by
+    norm_num [eventRates, cellRates, deathRate]
+  simp only [step, hne, ite_false]
+  rw [hc, flow_x₃, hev]
+  generalize Real.exp (-(3 / 2 * holdingTime P₃ 2 0 x₃ 1)) = y at hlt ⊢
+  have hy : 1 / 4 * [3 * (2 / 3 - 5 / 9 * y), 0, 1].sum < 3 * (2 / 3 - 5 / 9 * y) := by
+    simp only [List.sum_cons, List.sum_nil]
+    linarith
+  have hpick : pickIndex [3 * (2 / 3 - 5 / 9 * y), 0, 1]
+      (1 / 4 * [3 * (2 / 3 - 5 / 9 * y), 0, 1].sum) = 0 := by
+    simp only [pickIndex, hy, ↓reduceIte]
+  rw [hpick]
+  decide
+
+-- The class `𝓔_1` starts with `⌊μ E⌋ = ⌊3 / 2⌋ = 1` cell.
+example : initialState ⟨1, 1, 2, 1⟩ 3 (1 / 2) = ⟨1 / 2, [(0, 0), (0, 1), (0, 2), (1, 3)]⟩ := by
+  have h : ⌊(1 / 2 : ℝ) * ((3 : ℕ) : ℝ)⌋₊ = 1 := by
+    rw [Nat.floor_eq_iff (by norm_num)]
+    norm_num
+  simp only [initialState, h]
+  norm_num [List.range_succ]
 
 /-! ### Choosing and applying an event -/
 

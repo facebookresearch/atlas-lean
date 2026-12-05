@@ -18,7 +18,8 @@ colouring merges every block, distinct colours merge nothing, and the partition 
 kept. The paintbox with one colour of probability `a` sends the two singletons of `Fin 2` to the
 partition with one block with probability `a ^ 2`; the weighted paintbox with zero total weight is
 the identity matrix and with one positive weight merges everything; the Poisson paintbox with mean
-`0` has no colours and is the identity matrix, and no paintbox splits a block. The row-sum identity
+`0` has no colours and is the identity matrix, so is the Poisson paintbox of any mean whose weights
+are all `0`, and no paintbox splits a block. The row-sum identity
 `∑_Q paintMatrix p P Q = (∑ j, p j) ^ #P.parts` is re-derived from the definition.
 -/
 
@@ -130,6 +131,22 @@ example (ν : Measure ℝ) [IsProbabilityMeasure ν] :
         exact (measurable_weightPaintMatrix K P Q).comp
           (measurable_pi_iff.2 fun j => measurable_pi_apply (j : ℕ)))))]
   simp [weightPaintMatrix]
+
+-- All weights `0`: whatever the number of colours, nothing merges.
+example (A : NNReal) :
+    (poissonPaintMatrix (α := Fin 2) A (Measure.dirac 0) : Matrix _ _ ℝ) = 1 := by
+  funext P Q
+  have hpi : ∀ᵐ y ∂(Measure.infinitePi fun _ : ℕ => Measure.dirac (0 : ℝ)), ∀ j, y j = 0 :=
+    ae_all_iff.2 fun j =>
+      (measurePreserving_eval_infinitePi (fun _ : ℕ => Measure.dirac (0 : ℝ)) j)
+        |>.quasiMeasurePreserving.ae ((ae_dirac_iff (measurableSet_singleton 0)).2 rfl)
+  have hae : ∀ᵐ x ∂(poissonMeasure A).prod
+      (Measure.infinitePi fun _ : ℕ => Measure.dirac (0 : ℝ)),
+      weightPaintMatrix (fun j : Fin x.1 => x.2 j) P Q = (1 : Matrix _ _ ℝ) P Q :=
+    (Measure.quasiMeasurePreserving_snd.ae hpi).mono fun x hx => by simp [weightPaintMatrix, hx]
+  simp only [poissonPaintMatrix]
+  rw [integral_congr_ae hae]
+  simp
 
 -- No paintbox splits the block of `top2`.
 example (A : NNReal) (ν : Measure ℝ) : poissonPaintMatrix A ν top2 bot2 = 0 := by
