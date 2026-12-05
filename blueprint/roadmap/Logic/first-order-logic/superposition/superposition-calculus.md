@@ -17,7 +17,7 @@ Let $\succ$ be a [reduction ordering](../term-rewriting/reduction-ordering.md) t
 
 - [Reduction ordering](../term-rewriting/reduction-ordering.md)
 - [Most general unifier](../first-order-unification/is-mgu.md)
-- [Unification of ranked terms through the curried encoding](../first-order-unification/unification-of-ranked-terms-through-the-curried-encoding.md)
+- [Terms of a first-order language](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
 
 ## Sources
 
