@@ -47,19 +47,23 @@ of a finite unramified extension $L'_w/K_v$ with values in the units $U_{L'_w}$:
 takes values among the values of $e_m$, and $\bar\varepsilon_v$ among those of $\bar\varepsilon$, all units at $v$. As $H^2(\operatorname{Gal}(L'_w/K_v), U_{L'_w}) = 0$ for an
 unramified extension, $\bar c_v = 0$.
 
-The choice of $Q_v$ in $A(K_v^{\mathrm{un}})$ uses that multiplication by $m$ is surjective on $A(K_v^{\mathrm{un}})$ for
-$v \notin T$, by four steps. Let $R$ be the ring of integers of $K_v$, $R^{\mathrm{un}}$ its integral closure in
-$K_v^{\mathrm{un}}$, $k^s$ a separable closure of the residue field, and $\mathcal{A}$ the Néron model of $A$ over $R$, whose
-closed fibre $\mathcal{A}_0$ is an abelian variety. (1) The reduction map $\mathcal{A}(R^{\mathrm{un}}) \to \mathcal{A}_0(k^s)$
-is surjective, and $\mathcal{A}(R^{\mathrm{un}}) = A(K_v^{\mathrm{un}})$. (2) Multiplication by $m$ on $\mathcal{A}_0$ is an
-isogeny, so it is surjective on $\mathcal{A}_0(k^s)$, as $k^s$ is an algebraic closure of the finite residue field.
-(3) The kernel of the reduction map is uniquely $m$-divisible, as $m$ is not divisible by the residue characteristic.
-(4) The snake lemma for multiplication by $m$ on $0 \to \ker \to \mathcal{A}(R^{\mathrm{un}}) \to \mathcal{A}_0(k^s) \to 0$
-gives the surjectivity. No source cited here states step 3.
-
 The value does not depend on the choices made, nor on $m$ (replacing $m$ by a multiple gives the same value). The
 pairing is [biadditive](biadditivity-of-the-cassels-tate-pairing.md). For the
 steps, see [Construction of the Cassels–Tate pairing](README.md).
+
+## Proof
+
+At a place $v \notin T$, the point $Q_v$ can be chosen in $A(K_v^{\mathrm{un}})$ because multiplication by $m$ is
+surjective on $A(K_v^{\mathrm{un}})$. Let $c \in A(K_v^{\mathrm{un}})$. Its coordinates lie in a finite unramified
+extension $L$ of $K_v$ inside $K_v^{\mathrm{un}}$, and $L = K_v(\zeta_n)$ for a primitive $n$-th root of unity $\zeta_n$
+with $n$ prime to the residue characteristic of $v$. Let $K' = K(\zeta_n) \subseteq \bar K$ and let $w$ be the place of
+$K'$ above $v$ given by the embedding $\bar K \to \bar K_v$, so that $K'_w = K_v(\zeta_n) = L$. The base change $A_{K'}$
+has good reduction at $w$, and $w$ does not divide $m$, since $v$ does not. Clause 2 of
+[Places of good reduction](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/places-of-good-reduction.md),
+applied to $A_{K'}$, the place $w$ and the point $c \in A(K'_w)$, shows that the extension $L(m^{-1}c)$ of $L$ generated
+by the points $Q$ with $mQ = c$ is unramified. As $L/K_v$ is unramified, so is $L(m^{-1}c)/K_v$, and
+$L(m^{-1}c) \subseteq K_v^{\mathrm{un}}$: every $Q \in A(\bar K_v)$ with $mQ = c$ lies in $A(K_v^{\mathrm{un}})$. Hence
+multiplication by $m$ is surjective on $A(K_v^{\mathrm{un}})$.
 
 ## Depends on
 
@@ -77,9 +81,7 @@ steps, see [Construction of the Cassels–Tate pairing](README.md).
 - [The cochains of the Cassels–Tate construction are cocycles](cocycle-conditions-in-the-cassels-tate-construction.md), for steps 2 and 3
 - [The Cassels–Tate pairing does not depend on the choices](independence-of-the-choices-in-the-cassels-tate-pairing.md)
 - [The Cassels–Tate pairing does not depend on m](independence-of-m-in-the-cassels-tate-pairing.md)
-- [Places of good reduction](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/places-of-good-reduction.md): at a place $v \notin T$, $A[m] \subseteq A(K_v^{\mathrm{un}})$ and $H^1(G_v/I_v, A(K_v^{\mathrm{un}})) = 0$, so that $\beta_v$ can be chosen unramified
-- [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the Néron model $\mathcal{A}$ and its closed fibre in the choice of $Q_v$ (steps 1 and 3)
-- [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for multiplication by $m$ as a surjective map on the closed fibre in the choice of $Q_v$ (step 2; its item 2)
+- [Places of good reduction](../selmer-and-shafarevich-tate-groups-of-abelian-varieties/places-of-good-reduction.md): at a place $v \notin T$, $A[m] \subseteq A(K_v^{\mathrm{un}})$ and $H^1(G_v/I_v, A(K_v^{\mathrm{un}})) = 0$, and, by its clause 2 over finite unramified extensions, multiplication by $m$ is surjective on $A(K_v^{\mathrm{un}})$, so that $\beta_v$ and $Q_v$ can be chosen unramified
 - [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for $\hat H^r(\operatorname{Gal}(L'_w/K_v), U_{L'_w}) = 0$ for a finite unramified extension (its item 1), which kills $\bar c_v$ for $v \notin T$
 
 ## Sources
@@ -92,10 +94,4 @@ steps, see [Construction of the Cassels–Tate pairing](README.md).
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
   Chapter I, Proposition 6.9 and its proof (pp. 78–79, the case $r = 1$, with footnote 14 correcting the order of the
   terms $\beta_{v,1}$ and $\beta_{1,v}$; the special case where $a$ is divisible by $m$ in $H^1(G_K, A)$ is the first
-  definition given there); Chapter I, proof of Proposition 3.8, p. 47 ("Because $\mathcal{A}$ is smooth over $R$,
-  Hensel's lemma implies that the reduction map $\mathcal{A}(R^{\mathrm{un}}) \to \mathcal{A}_0(k^s)$ is surjective", and
-  "Moreover $\mathcal{A}(R^{\mathrm{un}}) = A(K^{\mathrm{un}})$"), for step 1 of the choice of $Q_v$.
-- J. S. Milne, *Abelian Varieties*, course notes, version 2.0 (2008), <https://www.jmilne.org/math/CourseNotes/AV.pdf>:
-  Chapter I, the definition of an isogeny, p. 32 ("A homomorphism $\alpha \colon A \to B$ of abelian varieties is called
-  an isogeny if it is surjective, and has finite kernel"), and Theorem 7.2, p. 33 ("Then $n_A \colon A \to A$ is an
-  isogeny of degree $n^{2g}$"), for step 2 of the choice of $Q_v$.
+  definition given there).
