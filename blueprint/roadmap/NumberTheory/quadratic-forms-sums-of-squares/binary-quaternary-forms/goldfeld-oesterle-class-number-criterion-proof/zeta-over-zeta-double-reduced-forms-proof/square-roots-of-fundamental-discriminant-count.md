@@ -1,6 +1,6 @@
 # Square roots of a fundamental discriminant modulo $4n$
 
-Let $D$ be a [fundamental discriminant](../../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md), let $\chi_D(m) = \left(\frac{D}{m}\right)$ be the [Kronecker symbol](../../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym.md), and let
+Let $D < -4$ be a [fundamental discriminant](../../../../algebraic-number-theory/quadratic-fields/imaginary-quadratic-discriminants/is-fundamental-imaginary-quadratic-discr.md), that is, $D = -d$ with $-d$ the discriminant of an imaginary quadratic field and $d > 4$; let $\chi_D(m) = \left(\frac{D}{m}\right)$ be the [Kronecker symbol](../../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym.md), and let
 $\nu_D = |\mu| \star \chi_D$, so that $\nu_D$ is multiplicative with $\nu_D(p^k) = \chi_D(p)^{k - 1}(1 + \chi_D(p))$
 ([values and Euler product of $|\mu| \star \chi_D$](../../../../zeta-l-functions/dedekind-zeta-functions/abs-moebius-mul-kronecker-sym-values-has.md)). Then for every $n \ge 1$
 
@@ -23,4 +23,4 @@ $\beta = 2\beta'$ with $\beta'^2 \equiv D/4 \pmod{2^k}$, which has one solution 
 
 ## Sources
 
-- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, (1.3.2) and §1.4 b) (p. 312), for $\nu_n$, the coefficients of $\zeta_K(s)/\zeta(2s)$, [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
+- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §1.1, the imaginary quadratic field of discriminant $-d$ (p. 311); (1.3.1) for $d > 4$, (1.3.2) and §1.4 b) (p. 312), for $\nu_n$, the coefficients of $\zeta_K(s)/\zeta(2s)$, [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
