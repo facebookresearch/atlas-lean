@@ -11,6 +11,7 @@ module
 public import MathlibExt.AlgebraicGeometry.MultiplicationKernel
 public import MathlibExt.AlgebraicGeometry.FiniteEtaleGroupSepClosed
 public import MathlibExt.AlgebraicGeometry.GaloisConjugationTorsor
+public import MathlibExt.CategoryTheory.Monoidal.Cartesian.GrpKernelPair
 
 /-!
 # Multiplication by `n` is a Galois covering when it is finite étale
@@ -25,7 +26,8 @@ multiplication by `n` on `A_K`.
 
 The proof follows the proof of item 1 of the page "Multiplication by n as a Galois covering": the
 morphism is the isomorphism `A × A[n] ≅ A ×_A A` for the kernel of a homomorphism
-(`CategoryTheory.GrpObj.pullbackShearIso`), with the kernel `A[n]` (`multiplicationKernel`), finite
+(`CategoryTheory.Grp.kernelPairIso`, with the factors of the pullback swapped by
+`pullbackSymmetry`), with the kernel `A[n]` (`multiplicationKernel`), finite
 étale over `Spec K`, the constant scheme on its `K`-points
 (`AlgebraicGeometry.Scheme.finiteEtaleIsoConstant`), which are the `n`-torsion points
 (`multiplicationKernelPointsEquiv`). Finite coproducts of schemes are universal, so the fibres of
@@ -70,20 +72,40 @@ local notation "AK" => AbelianScheme.model (AbelianScheme.baseChange A (fieldMap
 local notation "pt" => 𝟙_ (Over (Spec (CommRingCat.of K))) ⟶ AK
 local notation "A_[" n "]" => AddSubgroup.torsionBy (Additive (pt)) n
 
+-- The shear isomorphism `(y, x) ↦ (y, y x)`: the kernel pair isomorphism of `n_{A_K}`, with the
+-- factors of the pullback swapped.
+private def shear :
+    (A.baseChange (fieldMap k K)).model ⊗ multiplicationKernel K A n ≅
+      pullback ((A.baseChange (fieldMap k K)).multiplication n)
+        ((A.baseChange (fieldMap k K)).multiplication n) :=
+  Grp.kernelPairIso (Grp.ofHom ((A.baseChange (fieldMap k K)).multiplication n)) ≪≫
+    pullbackSymmetry _ _
+
+private lemma shear_hom_fst :
+    (shear K A n).hom ≫ pullback.fst _ _ = fst _ _ :=
+  (Category.assoc _ _ _).trans
+    ((congrArg (_ ≫ ·) (pullbackSymmetry_hom_comp_fst _ _)).trans
+      (Grp.kernelPairIso_hom_snd (Grp.ofHom ((A.baseChange (fieldMap k K)).multiplication n))))
+
+private lemma shear_hom_snd :
+    (shear K A n).hom ≫ pullback.snd _ _ = fst _ _ * (snd _ _ ≫ pullback.fst _ _) :=
+  (Category.assoc _ _ _).trans
+    ((congrArg (_ ≫ ·) (pullbackSymmetry_hom_comp_snd _ _)).trans
+      (Grp.kernelPairIso_hom_fst (Grp.ofHom ((A.baseChange (fieldMap k K)).multiplication n))))
+
 -- The shear isomorphism on underlying schemes.
 private def shearLeft :
     ((A.baseChange (fieldMap k K)).model ⊗ multiplicationKernel K A n).left ≅
       pullback ((A.baseChange (fieldMap k K)).multiplication n).left
         ((A.baseChange (fieldMap k K)).multiplication n).left :=
-  (Over.forget _).mapIso (GrpObj.pullbackShearIso _) ≪≫ PreservesPullback.iso (Over.forget _) _ _
+  (Over.forget _).mapIso (shear K A n) ≪≫ PreservesPullback.iso (Over.forget _) _ _
 
 private lemma shearLeft_hom_fst :
     (shearLeft K A n).hom ≫ pullback.fst _ _ =
       (fst (A.baseChange (fieldMap k K)).model (multiplicationKernel K A n)).left := by
   rw [shearLeft, Iso.trans_hom, Functor.mapIso_hom, Category.assoc]
   erw [PreservesPullback.iso_hom_fst]
-  exact congrArg (fun φ ↦ Over.Hom.left φ)
-    (GrpObj.pullbackShearIso_hom_fst ((A.baseChange (fieldMap k K)).multiplication n))
+  exact congrArg (fun φ ↦ Over.Hom.left φ) (shear_hom_fst K A n)
 
 private lemma shearLeft_hom_snd :
     (shearLeft K A n).hom ≫ pullback.snd _ _ =
@@ -91,8 +113,7 @@ private lemma shearLeft_hom_snd :
         (snd _ _ ≫ pullback.fst _ _)).left := by
   rw [shearLeft, Iso.trans_hom, Functor.mapIso_hom, Category.assoc]
   erw [PreservesPullback.iso_hom_snd]
-  exact congrArg (fun φ ↦ Over.Hom.left φ)
-    (GrpObj.pullbackShearIso_hom_snd ((A.baseChange (fieldMap k K)).multiplication n))
+  exact congrArg (fun φ ↦ Over.Hom.left φ) (shear_hom_snd K A n)
 
 -- On the copy of `a`, the shear is `y ↦ (y, y + a)`.
 private lemma lift_shearLeft (a : A_[n]) :
