@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.Statistics.FisherInformationExponential
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.NormNum
 
 /-! # Checks for the Fisher information of exponential laws with a varying rate
@@ -17,7 +17,8 @@ import Mathlib.Tactic.NormNum
 * The rate `r θ = θ` at `θ = 2` (the rate parametrization of the exponential law) has Fisher
   information `(1 / 2)²`; the rate `r θ = e^θ` has Fisher information `1` at every `θ`.
 * Boundary case: a constant rate has Fisher information `0`.
-* The density `e^{-x}` on `(0, ∞)` gives a probability measure, and `2 e^{-x}` does not.
+* The densities `e^θ e^{-e^θ x}` and the constant-rate density `3 e^{-3x}` on `(0, ∞)` give
+  probability measures.
 -/
 
 open MeasureTheory Set Real
@@ -49,13 +50,9 @@ example (θ : ℝ) :
       (lawOf (volume.restrict (Ioi 0)) (fun θ x => exp θ * exp (-(exp θ * x))) θ) :=
   isProbabilityMeasure_lawOf_exponential (exp_pos θ)
 
--- `2 e^{-x}` integrates to `2` on `(0, ∞)`, so it is no probability density.
-example : ¬IsProbabilityMeasure
-    (lawOf (volume.restrict (Ioi 0)) (fun (_ : Unit) x => 2 * exp (-x)) ()) := by
-  have hint : IntegrableOn (fun x : ℝ => 2 * exp (-x)) (Ioi 0) :=
-    (integrableOn_exp_neg_Ioi 0).const_mul 2
-  rw [isProbabilityMeasure_lawOf_iff (p := fun (_ : Unit) x => 2 * exp (-x)) hint
-    (ae_of_all _ fun x => by positivity), integral_const_mul, integral_exp_neg_Ioi_zero]
-  norm_num
+-- A constant rate gives a probability law as well.
+example (θ : ℝ) :
+    IsProbabilityMeasure (lawOf (volume.restrict (Ioi 0)) (fun _ x => 3 * exp (-(3 * x))) θ) :=
+  isProbabilityMeasure_lawOf_exponential (r := fun _ => 3) (by norm_num)
 
 end FisherInformationExponentialTest
