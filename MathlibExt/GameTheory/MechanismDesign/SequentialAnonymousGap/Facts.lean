@@ -16,19 +16,31 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 /-!
 # Facts 2 and 3 and the potential
 
-Jin, Lu, Tang and Xiao, Appendix A.2, A.3 and C.5. For `1 < x ≤ y`:
+Jin, Lu, Tang and Xiao, *Tight revenue gaps among simple mechanisms*, Appendix A.2, A.3 and C.5,
+for the functions `R = Rgap` and `Q` of `SequentialAnonymousGap.Constant`. Facts 2 and 3 are weak
+inequalities. The results are analytic estimates about `R` and `Q`: no pricing
+mechanism, revenue or benchmark appears in this file.
 
-* Fact 2: `(1 - 1/x)(e^{R x - R y} - 1) ≤ (R x - R y) - (Q x - Q y)`;
-* Fact 3: `e^{Q x - Q y} - 1 ≤ (e^{R x - R y} - 1) / x`;
+* Fact 2 (`fact_two`): for `1 < x ≤ y`, `(1 - 1/x)(e^{R x - R y} - 1) ≤ (R x - R y) - (Q x - Q y)`;
+* Fact 3 (`fact_three`): for `1 < x ≤ y`, `e^{Q x - Q y} - 1 ≤ (e^{R x - R y} - 1)/x`;
+* `fact_two_top`, `fact_three_top`: the limits `y → ∞`, where `R y → 0` and `Q y → 0`. The source
+  writes them with the convention `R(∞) = Q(∞) = 0`; here they are limits, not values of `Rgap`
+  and `Q` at a real point.
 
-and the limits `y → ∞` of both. The potential
-`Φ(y) = (y - 1)(1 - e^{-Q y}) + ∫_{(y, ∞)} (1 - e^{-Q})` replaces the improper
-Riemann–Stieltjes integral `∫_y^∞ (t - 1) d(e^{-Q t})` of Lemma 4.
+For `y > 1`, `Φ(y) = (y - 1)(1 - e^{-Q y}) + ∫_{(y, ∞)} (1 - e^{-Q})` (`potential`) is the
+integrated-by-parts form of the source's improper Riemann–Stieltjes integral
+`∫_y^∞ (t - 1) d(e^{-Q t}) = ∫_y^∞ (t - 1)(-Q'(t)) e^{-Q t} dt`; that identity is not proved here,
+and the estimates of Lemma 4 are stated for `Φ` directly (`step_le_potential`,
+`base_le_potential`, `potential_le`).
 -/
 
 open MeasureTheory Set Filter Real Topology
 
 namespace MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
+
+open MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
+  (neg_log_le_inv strictAntiOn_Q tendsto_Q_atTop continuousOn_integrand integrableOn_integrand)
+
 
 section Monotone
 
@@ -58,7 +70,15 @@ end Monotone
 
 section Auxiliary
 
-/-- `t ↦ (1 - 1/t) e^{R t}` is monotone on `(1, ∞)`. -/
+/-- **The auxiliary function of Fact 2 is monotone.** For `x > 1`, `t ↦ (1 - 1/t) e^{R(t)}` is
+monotone on `[x, ∞)`.
+
+Remark, from the source's proof and not part of this statement: the logarithm of this function is
+the source's `g(t) = ln(1 - t⁻¹) - t ln(1 - t⁻²)`, and the source shows
+`g'(t) = -ln(1 - t⁻²) - 1/(t(t + 1)) ≥ 0`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Appendix A.2 (proof of Fact 2). -/
 lemma monotoneOn_kfun {x : ℝ} (hx : 1 < x) :
     MonotoneOn (fun t => (1 - 1 / t) * exp (Rgap t)) (Ici x) := by
   apply monotoneOn_Ici_of_hasDerivAt
@@ -92,7 +112,15 @@ lemma monotoneOn_kfun {x : ℝ} (hx : 1 < x) :
         exp (Rgap t) * (1 / t ^ 2 + (1 - 1 / t) * dRgap t) := by ring
     rw [e]; positivity
 
-/-- `t ↦ t e^{Q t - R t}` is monotone on `(1, ∞)`. -/
+/-- **The auxiliary function of Fact 3 is monotone.** For `x > 1`, `t ↦ t e^{Q(t) - R(t)}` is
+monotone on `[x, ∞)`.
+
+Remark, from the source's proof and not part of this statement: this is the source's
+`h(t) = t e^{Q(t) - R(t)}`, and the source shows
+`h'(t) = e^{Q(t) - R(t)}(1 + (t - 1)(-R'(t))) ≥ 0`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Appendix A.3 (proof of Fact 3). -/
 lemma monotoneOn_hfun {x : ℝ} (hx : 1 < x) :
     MonotoneOn (fun t => t * exp (Q t - Rgap t)) (Ici x) := by
   apply monotoneOn_Ici_of_hasDerivAt
@@ -113,7 +141,14 @@ lemma monotoneOn_hfun {x : ℝ} (hx : 1 < x) :
 
 end Auxiliary
 
-/-- **Fact 2.** -/
+/-- **Fact 2.** For `1 < x ≤ y`,
+`(1 - 1/x)(e^{R(x) - R(y)} - 1) ≤ (R(x) - R(y)) - (Q(x) - Q(y))`, that is `G(x, y) ≤ 0` for the
+source's `G(x, y) = (1 - x⁻¹)(e^{R(x) - R(y)} - 1) + (R(y) - R(x)) - (Q(y) - Q(x))`. The
+inequality is weak; equality holds at `y = x`. In the proof of Lemma 4 it bounds the left side of
+(10).
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Fact 2 (Appendix A.2). -/
 theorem fact_two {x y : ℝ} (hx : 1 < x) (hxy : x ≤ y) :
     (1 - 1 / x) * (exp (Rgap x - Rgap y) - 1) ≤ (Rgap x - Rgap y) - (Q x - Q y) := by
   set G : ℝ → ℝ := fun y =>
@@ -148,7 +183,12 @@ theorem fact_two {x y : ℝ} (hx : 1 < x) (hxy : x ≤ y) :
   simp only [hG, sub_self, exp_zero, mul_zero, add_zero] at h
   linarith
 
-/-- **Fact 3.** -/
+/-- **Fact 3.** For `1 < x ≤ y`, `e^{Q(x) - Q(y)} - 1 ≤ (e^{R(x) - R(y)} - 1)/x`, that is
+`H(x, y) ≥ 0` for the source's `H(x, y) = x⁻¹(e^{R(x) - R(y)} - 1) - (e^{Q(x) - Q(y)} - 1)`. The
+inequality is weak; equality holds at `y = x`. In the proof of Lemma 4 it gives (11).
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Fact 3 (Appendix A.3). -/
 theorem fact_three {x y : ℝ} (hx : 1 < x) (hxy : x ≤ y) :
     exp (Q x - Q y) - 1 ≤ (exp (Rgap x - Rgap y) - 1) / x := by
   set H : ℝ → ℝ := fun y => (exp (Rgap x - Rgap y) - 1) / x - (exp (Q x - Q y) - 1)
@@ -190,14 +230,20 @@ theorem fact_three {x y : ℝ} (hx : 1 < x) (hxy : x ≤ y) :
   simp only [hH, sub_self, exp_zero, zero_div] at h
   linarith
 
-/-- Fact 2 with `y = ∞`. -/
+/-- **Fact 2 at `y → ∞`.** For `x > 1`, `(1 - 1/x)(e^{R(x)} - 1) ≤ R(x) - Q(x)`. This is the
+limit of `fact_two` as `y → ∞`, using `R(y) → 0` and `Q(y) → 0`; the source states it as the case
+`y = ∞` with `R(∞) = Q(∞) = 0` (the first step `k = 1`, `v₀ = ∞`, of Lemma 4). It is not
+`fact_two` at any real `y`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Fact 2 and Fact 1, part 2; Appendix C.5. -/
 theorem fact_two_top {x : ℝ} (hx : 1 < x) :
     (1 - 1 / x) * (exp (Rgap x) - 1) ≤ Rgap x - Q x := by
   have h : Tendsto (fun y => (Rgap x - Rgap y) - (Q x - Q y) -
       (1 - 1 / x) * (exp (Rgap x - Rgap y) - 1)) atTop
       (𝓝 ((Rgap x - 0) - (Q x - 0) - (1 - 1 / x) * (exp (Rgap x - 0) - 1))) := by
     have hR := tendsto_Rgap_atTop
-    have hQ := tendsto_Qgap_atTop
+    have hQ := tendsto_Q_atTop
     exact (((tendsto_const_nhds.sub hR).sub (tendsto_const_nhds.sub hQ)).sub
       (tendsto_const_nhds.mul (((tendsto_const_nhds.sub hR).rexp).sub_const 1)))
   have := ge_of_tendsto h (b := 0) (by
@@ -206,13 +252,18 @@ theorem fact_two_top {x : ℝ} (hx : 1 < x) :
   simp only [sub_zero] at this
   linarith
 
-/-- Fact 3 with `y = ∞`. -/
+/-- **Fact 3 at `y → ∞`.** For `x > 1`, `e^{Q(x)} - 1 ≤ (e^{R(x)} - 1)/x`. This is the limit of
+`fact_three` as `y → ∞`, using `R(y) → 0` and `Q(y) → 0`; the source uses it as the case `y = ∞`
+with `R(∞) = Q(∞) = 0`. It is not `fact_three` at any real `y`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Fact 3 and Fact 1, part 2; Appendix C.5. -/
 theorem fact_three_top {x : ℝ} (hx : 1 < x) :
     exp (Q x) - 1 ≤ (exp (Rgap x) - 1) / x := by
   have h : Tendsto (fun y => (exp (Rgap x - Rgap y) - 1) / x - (exp (Q x - Q y) - 1)) atTop
       (𝓝 ((exp (Rgap x - 0) - 1) / x - (exp (Q x - 0) - 1))) := by
     have hR := tendsto_Rgap_atTop
-    have hQ := tendsto_Qgap_atTop
+    have hQ := tendsto_Q_atTop
     exact ((((tendsto_const_nhds.sub hR).rexp).sub_const 1).div_const x).sub
       (((tendsto_const_nhds.sub hQ).rexp).sub_const 1)
   have := ge_of_tendsto h (b := 0) (by
@@ -223,13 +274,8 @@ theorem fact_three_top {x : ℝ} (hx : 1 < x) :
 
 /-! ### The integrand and the potential -/
 
-lemma continuousOn_gapIntegrand : ContinuousOn integrand (Ioi 1) :=
-  continuousOn_const.sub (continuousOn_Qgap.neg.rexp)
-
-lemma gapIntegrand_nonneg {t : ℝ} (ht : 1 < t) : 0 ≤ integrand t := by
-  unfold integrand
-  have := Qgap_pos ht
-  rw [sub_nonneg, exp_le_one_iff]; linarith
+lemma gapIntegrand_nonneg {t : ℝ} (ht : 1 < t) : 0 ≤ integrand t :=
+  (AnonymousPricingConstant.integrand_pos ht).le
 
 lemma gapIntegrand_le_one (t : ℝ) : integrand t ≤ 1 := by
   unfold integrand; linarith [exp_pos (-Q t)]
@@ -239,34 +285,32 @@ lemma gapIntegrand_le {t : ℝ} (ht : 2 ≤ t) : integrand t ≤ 2 * t ^ (-2 : �
   unfold integrand
   have h1 : 1 - exp (-Q t) ≤ Q t := by linarith [add_one_le_exp (-Q t)]
   have h2 := Qgap_le ht1
-  have h3 := neg_log_one_sub_inv_sq_le ht1
+  have h3 := neg_log_le_inv ht1
   have h4 : 1 / (t ^ 2 - 1) ≤ 2 * t ^ (-2 : ℝ) := by
     rw [rpow_neg (by linarith), rpow_two, ← div_eq_mul_inv,
       div_le_div_iff₀ (by nlinarith) (by positivity)]
     nlinarith
   linarith
 
-lemma integrableOn_gapIntegrand : IntegrableOn integrand (Ioi 1) := by
-  have hsplit : Ioi (1 : ℝ) = Ioc 1 2 ∪ Ioi 2 := (Ioc_union_Ioi_eq_Ioi (by norm_num)).symm
-  rw [hsplit]
-  refine IntegrableOn.union ?_ ?_
-  · refine (integrableOn_const (C := (1 : ℝ)) (by simp [Real.volume_Ioc])).mono'
-      ((continuousOn_gapIntegrand.mono Ioc_subset_Ioi_self).aestronglyMeasurable
-        measurableSet_Ioc) ?_
-    rw [ae_restrict_iff' measurableSet_Ioc]
-    refine Eventually.of_forall fun t ht => ?_
-    rw [Real.norm_eq_abs, abs_of_nonneg (gapIntegrand_nonneg ht.1)]
-    exact gapIntegrand_le_one t
-  · have hi : IntegrableOn (fun t : ℝ => 2 * t ^ (-2 : ℝ)) (Ioi 2) :=
-      (integrableOn_Ioi_rpow_of_lt (by norm_num) (by norm_num)).const_mul 2
-    refine hi.mono' ((continuousOn_gapIntegrand.mono
-      (Ioi_subset_Ioi (by norm_num))).aestronglyMeasurable measurableSet_Ioi) ?_
-    rw [ae_restrict_iff' measurableSet_Ioi]
-    refine Eventually.of_forall fun t (ht : 2 < t) => ?_
-    rw [Real.norm_eq_abs, abs_of_nonneg (gapIntegrand_nonneg (by linarith))]
-    exact gapIntegrand_le ht.le
+/-- **The potential.** `Φ(y) = (y - 1)(1 - e^{-Q(y)}) + ∫_{(y, ∞)} (1 - e^{-Q(t)}) dt`, a total
+function of `y`. For `y > 1` it is the integration-by-parts form of the source's
+`∫_y^∞ (t - 1) d(e^{-Q(t)})`; that identity with the Stieltjes integral is not proved here.
 
-/-- The potential `Φ(y) = (y - 1)(1 - e^{-Q y}) + ∫_{(y, ∞)} (1 - e^{-Q})`. -/
+For the spectral instance with lowest price `vₙ > 1`, the virtual welfare `W` has distribution
+function `e^{-Q(t)}` for `t ≥ vₙ`, with the remaining mass `e^{-Q(vₙ)}` at `W = 1`. For
+`y ≥ vₙ`, `Φ(y)` represents `E[(W - 1) 1{W > y}]`, and `Φ(vₙ)` represents `E[(W - 1)₊]`.
+For `1 ≤ y < vₙ`, both the CDF and this truncated expectation are constant, unlike their
+analytic continuations on `(1, vₙ)`. If the lowest price is `1`, the endpoint CDF is given by
+the right limit `0` of `e^{-Q(t)}`, not by evaluating the total real expression at `1`.
+
+At `y = 1` the factor `y - 1` vanishes, so `Φ(1) = ∫_{(1, ∞)} (1 - e^{-Q}) = C* - 2` whatever the
+value of the total function `Q` at `1`. This is the full integral of the source's final upper
+bound, which writes it as `∫_1^∞ (x - 1)(-Q'(x)) e^{-Q(x)} dx`; that form has no boundary term
+at `1` in the limit, since `0 ≤ (x - 1)(1 - e^{-Q(x)}) ≤ x - 1` for `x > 1`. It is not the
+spectral expectation of an instance with `vₙ > 1`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Section 3.2 (the spectral instance after Lemma 4, and the final upper bound). -/
 noncomputable def potential (y : ℝ) : ℝ :=
   (y - 1) * integrand y + ∫ t in Ioi y, integrand t
 
@@ -284,19 +328,25 @@ lemma potential_sub {y' y : ℝ} (hy' : 1 < y') (hyy : y' ≤ y) :
       (y' - 1) * integrand y' - (y - 1) * integrand y + ∫ t in y'..y, integrand t := by
   unfold potential
   have := intervalIntegral.integral_Ioi_sub_Ioi
-    (integrableOn_gapIntegrand.mono_set (Ioi_subset_Ioi hy'.le)) hyy
+    (integrableOn_integrand.mono_set (Ioi_subset_Ioi hy'.le)) hyy
   linarith
 
-/-- **The potential bound.** `Φ(y) ≤ C* - 2` for `y > 1`. -/
+/-- **The potential is at most `C* - 2`.** For `y > 1`, `Φ(y) ≤ ∫_{(1, ∞)} (1 - e^{-Q})`, which is
+`cStar - 2`. This is the source's step `∫_{vₙ}^∞ ≤ ∫_1^∞` (as `vₙ ≥ 1`) in the final display of
+the upper bound; the proof uses that `Q` decreases, so `1 - e^{-Q}` is at least its value at `y`
+on `(1, y]`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Section 3.2, the display after Lemma 4. -/
 theorem potential_le {y : ℝ} (hy : 1 < y) : potential y ≤ ∫ t in Ioi 1, integrand t := by
-  have hsplit := intervalIntegral.integral_Ioi_sub_Ioi integrableOn_gapIntegrand hy.le
+  have hsplit := intervalIntegral.integral_Ioi_sub_Ioi integrableOn_integrand hy.le
   have hmono : (y - 1) * integrand y ≤ ∫ t in (1 : ℝ)..y, integrand t := by
     rw [intervalIntegral.integral_of_le hy.le]
     have hi : IntegrableOn integrand (Ioc 1 y) :=
-      integrableOn_gapIntegrand.mono_set Ioc_subset_Ioi_self
+      integrableOn_integrand.mono_set Ioc_subset_Ioi_self
     have h := setIntegral_mono_on (integrableOn_const (C := integrand y)
       (by simp [Real.volume_Ioc])) hi measurableSet_Ioc (fun t ht => by
-        have hq : Q y ≤ Q t := strictAntiOn_Qgap.antitoneOn ht.1 hy ht.2
+        have hq : Q y ≤ Q t := strictAntiOn_Q.antitoneOn ht.1 hy ht.2
         unfold integrand
         have := exp_le_exp.2 (show -Q t ≤ -Q y by linarith)
         linarith)
@@ -305,7 +355,16 @@ theorem potential_le {y : ℝ} (hy : 1 < y) : potential y ≤ ∫ t in Ioi 1, in
   unfold potential
   linarith
 
-/-- **One step of Lemma 4.** -/
+/-- **The analytic step of Lemma 4.** For `1 < y' ≤ y`,
+`e^{-Q(y')}((R(y') - R(y)) - (Q(y') - Q(y))) ≤ Φ(y') - Φ(y)`. With `y' = vₖ`, `y = vₖ₋₁`, the
+factor `(R(vₖ) - R(vₖ₋₁)) - (Q(vₖ) - Q(vₖ₋₁))` bounds the left side of (10) by Fact 2, and
+`e^{-Q(vₖ)}` bounds the product in (11) by Fact 3. The source states Lemma 4 for a
+triangular instance that satisfies (C3.3), with the Stieltjes integral
+`∫_{vₖ}^{vₖ₋₁} (x - 1) d(e^{-Q(x)})` on the right; here only the analytic estimate is proved,
+with the integrated potential `Φ` on the right.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Lemma 4 (Appendix C.5). -/
 theorem step_le_potential {y' y : ℝ} (hy' : 1 < y') (hyy : y' ≤ y) :
     exp (-Q y') * ((Rgap y' - Rgap y) - (Q y' - Q y)) ≤ potential y' - potential y := by
   rw [potential_sub hy' hyy]
@@ -326,11 +385,11 @@ theorem step_le_potential {y' y : ℝ} (hy' : 1 < y') (hyy : y' ≤ y) :
       have hint : HasDerivAt (fun u => ∫ t in y'..u, integrand t) (integrand z) z := by
         apply intervalIntegral.integral_hasDerivAt_right
         · apply ContinuousOn.intervalIntegrable
-          refine continuousOn_gapIntegrand.mono fun t ht => ?_
+          refine continuousOn_integrand.mono fun t ht => ?_
           rw [uIcc_of_le hz] at ht
           exact lt_of_lt_of_le hy' ht.1
-        · exact continuousOn_gapIntegrand.stronglyMeasurableAtFilter isOpen_Ioi z hz1
-        · exact continuousOn_gapIntegrand.continuousAt (Ioi_mem_nhds hz1)
+        · exact continuousOn_integrand.stronglyMeasurableAtFilter isOpen_Ioi z hz1
+        · exact continuousOn_integrand.continuousAt (Ioi_mem_nhds hz1)
       have := (((hasDerivAt_const z ((y' - 1) * integrand y')).sub
         (((hasDerivAt_id z).sub_const 1).mul hg)).add hint).sub
         (((((hasDerivAt_const z (Rgap y')).sub (hasDerivAt_Rgap hz1))).sub
@@ -341,7 +400,7 @@ theorem step_le_potential {y' y : ℝ} (hy' : 1 < y') (hyy : y' ≤ y) :
     · intro z hz
       have hz1 : 1 < z := lt_of_lt_of_le hy' hz.le
       have hd := dRgap_neg hz1
-      have hq : Q z ≤ Q y' := (strictAntiOn_Qgap hy' hz1 hz).le
+      have hq : Q z ≤ Q y' := (strictAntiOn_Q hy' hz1 hz).le
       have he : exp (-Q y') ≤ exp (-Q z) := exp_le_exp.2 (by linarith)
       have hz0 : 0 < z := by linarith
       have e : 0 - (1 * integrand z + (z - 1) * (0 - exp (-Q z) * -(dRgap z / z))) +
@@ -355,13 +414,18 @@ theorem step_le_potential {y' y : ℝ} (hy' : 1 < y') (hyy : y' ≤ y) :
   simp only [hP, sub_self, intervalIntegral.integral_same, mul_zero, add_zero] at h
   linarith
 
-/-- **The base step of Lemma 4** (`y = ∞`). -/
+/-- **The analytic first step of Lemma 4.** For `x > 1`, `e^{-Q(x)}(R(x) - Q(x)) ≤ Φ(x)`. This is
+the limit of `step_le_potential` as `y → ∞` (`R(y), Q(y) → 0` and `Φ(y) ≥ 0`), the source's step
+`k = 1` with `v₀ = ∞`; it is not `step_le_potential` at a real `y`.
+
+Source: Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
+arXiv:1804.00480v2, Lemma 4 (Appendix C.5) and Fact 1, part 2. -/
 theorem base_le_potential {x : ℝ} (hx : 1 < x) :
     exp (-Q x) * (Rgap x - Q x) ≤ potential x := by
   have h : Tendsto (fun y => exp (-Q x) * ((Rgap x - Rgap y) - (Q x - Q y))) atTop
       (𝓝 (exp (-Q x) * ((Rgap x - 0) - (Q x - 0)))) :=
     tendsto_const_nhds.mul ((tendsto_const_nhds.sub tendsto_Rgap_atTop).sub
-      (tendsto_const_nhds.sub tendsto_Qgap_atTop))
+      (tendsto_const_nhds.sub tendsto_Q_atTop))
   have := le_of_tendsto h (b := potential x) (by
     filter_upwards [eventually_ge_atTop x] with y hy
     have h1 := step_le_potential hx hy
