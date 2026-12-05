@@ -63,8 +63,7 @@ The product law, admissibility and the benchmark class are first proved for supp
 uses the score `scoreIcc`: the virtual value of the report clamped to `[a i, b i]` for reports at
 least `a i`, and `min 0 (φᵢ(a i))` below. No report below `a i` wins, so Myerson's payment,
 still integrated from `0`, charges the lowest type `a i` the amount `a i` if it wins and `0`
-otherwise, even when
-`φᵢ(a i) > 0`. Under regularity on `[a i, b i]` the auction is admissible
+otherwise, even when `φᵢ(a i) > 0`. Under regularity on `[a i, b i]` the auction is admissible
 (`isFeasibleBICIRIcc_optimalIcc`), its revenue is its expected virtual surplus
 (`integral_sum_optimalPayIcc_eq`), and no mechanism in `IsFeasibleBICIRIcc` earns more
 (`integral_sum_pay_le_optimalIcc`, `isGreatest_optimalRevenueIcc`).
@@ -263,7 +262,8 @@ private theorem continuousOn_virtualValue {f : ℝ → ℝ} {a b : ℝ} (hab : a
     hnum.div hfc (fun s hs => ne_of_gt (hfpos s hs))
   exact continuousOn_id.sub hdiv
 
-/- The virtual value of the report clamped to `[a, b]` is continuous on all of `ℝ`. -/
+/- For a density that is continuous and strictly positive on `[a, b]`, `a < b`, with mass one,
+the virtual value of the report clamped to `[a, b]` is continuous on all of `ℝ`. -/
 private theorem continuous_virtualValue_clamp {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
     (hfc : ContinuousOn f (Icc a b)) (hfpos : ∀ t ∈ Icc a b, 0 < f t)
     (hf1 : ∫ t in a..b, f t = 1) :
@@ -307,9 +307,11 @@ end Scores
 /-! ### Score auctions: score winner with Myerson payments
 
 A *score auction* is given by one score function `σ j` per bidder. It allocates the item to the
-score winner of the score profile `j ↦ σ j (t j)` and charges Myerson's payment. With
-measurable nondecreasing scores it is feasible, DSIC, ex-post IR, normalized and, under the
-product law, admissible. The virtual-score auction (`optimalAlloc`) is an instance. -/
+score winner of the score profile `j ↦ σ j (t j)` and charges Myerson's payment. For every
+score it is feasible at every profile, and ex-post IR and normalized on nonnegative values and
+reports; with nondecreasing scores it is DSIC on nonnegative values and reports; with measurable,
+nondecreasing scores it is admissible under the product law. The virtual-score auction
+(`optimalAlloc`) is an instance. -/
 
 section ScoreAuction
 
@@ -712,8 +714,9 @@ private theorem integrable_sum_virtualValue_mul_Icc (hab : ∀ i, a i < b i)
   filter_upwards [ae_apply_mem_Icc hab hfc hfpos hf1 i] with t ht
   rw [min_eq_right ht.2, max_eq_right ht.1]
 
-/-- **Revenue of a score auction.** For measurable, nondecreasing scores that are nonpositive
-below the lower endpoints (`σ j z ≤ 0` for `0 ≤ z < a j`), and independent values with
+/-- **Revenue of a score auction.** For measurable, nondecreasing scores with `σ j z ≤ 0` for
+`0 ≤ z < a j` for every bidder `j` (no separate sign condition on negative reports), and
+independent values with
 continuous, strictly positive densities of mass one on `[a i, b i]`, `0 ≤ a i < b i`, the
 expected revenue equals the expected virtual surplus (Myerson's identity (4.12) with zero
 lowest-type utility, `score_truthfulUtility_of_nonpos`). -/
@@ -734,8 +737,9 @@ theorem integral_sum_scorePay_eq_Icc (hσ : ∀ j, Measurable (σ j))
 
 /-- **Optimality criterion.** Under independent values with continuous, strictly positive
 densities of mass one on `[a i, b i]`, `0 ≤ a i < b i`: if a score auction with measurable,
-nondecreasing scores that are nonpositive below the lower endpoints maximizes virtual surplus
-over the feasible set at almost every profile, then no mechanism in the benchmark class
+nondecreasing scores with `σ j z ≤ 0` for `0 ≤ z < a j` for every bidder `j` (no separate sign
+condition on negative reports; vacuous when `a j = 0`) maximizes virtual surplus over the
+feasible set at almost every profile, then no mechanism in the benchmark class
 `IsFeasibleBICIRIcc` earns more expected revenue. -/
 theorem integral_sum_pay_le_scorePay_Icc (hσ : ∀ j, Measurable (σ j))
     (hσm : ∀ j, Monotone (σ j)) (ha : ∀ i, 0 ≤ a i)
@@ -1151,7 +1155,10 @@ theorem scoreIcc_of_mem (i : Fin n) {z : ℝ} (hz : z ∈ Icc (a i) (b i)) :
     scoreIcc f a b hf1 i z = virtualValue (f i) (a i) (b i) (hf1 i) z := by
   rw [scoreIcc, ite_eq_right (not_lt.2 hz.1), min_eq_right hz.2, max_eq_right hz.1]
 
-/-- Below the lower endpoint the score is nonpositive, so the bidder does not win there. -/
+/-- The score is nonpositive at every real report `z < a i`, negative reports included, so the
+bidder does not win there. This is stronger than the condition `σ j z ≤ 0` for `0 ≤ z < a j`
+that `integral_sum_scorePay_eq_Icc` and `integral_sum_pay_le_scorePay_Icc` ask of a general
+score. -/
 theorem scoreIcc_nonpos_of_lt (i : Fin n) {z : ℝ} (hz : z < a i) : scoreIcc f a b hf1 i z ≤ 0 := by
   rw [scoreIcc, ite_eq_left hz]
   exact min_le_left _ _
