@@ -153,11 +153,10 @@ structure IndRealization (S : IndLatticeStages p k B pi n D) where
 
 end MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations
 
-namespace WantedExt.AlgebraicGeometry.RelativeWittNativeGeometry
+namespace MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations
 
 open CategoryTheory CategoryTheory.Limits
 open MathlibExt.AlgebraicGeometry.RelativeWittLatticeModels
-open MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations
 
 /-- The original bounded inclusions exhaust the actual full lattice presheaf. -/
 def boundedLatticeUnion (p : ℕ) [Fact p.Prime] (k : Type) [Field k]
@@ -175,4 +174,4 @@ def boundedLatticeUnion (p : ℕ) [Fact p.Prime] (k : Type) [Field k]
     apply Subtype.ext
     exact congrArg ULift.down h
 
-end WantedExt.AlgebraicGeometry.RelativeWittNativeGeometry
+end MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations
