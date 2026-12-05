@@ -14,7 +14,7 @@ public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.ChinesePostmanMixedGraphsDefs
 
 /-!
-# CHINESE POSTMAN FOR MIXED GRAPHS, planar, maximum degree 3, equal lengths,: definitions
+# CHINESE POSTMAN FOR MIXED GRAPHS, planar, maximum degree 3, equal lengths: definitions
 
 The definitions that the statements of
 `WantedExt.Complexity.NPComplete.ChinesePostmanMixedGraphsPlanarDegreeThreeWanted` use, moved here
