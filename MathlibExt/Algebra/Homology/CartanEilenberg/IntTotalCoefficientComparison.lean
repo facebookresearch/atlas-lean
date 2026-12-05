@@ -74,16 +74,13 @@ theorem leftDerivedTotalModelIso_coefficient_naturality
       (DerivedCategory.LeftDerivedMinus.underivedMap τ) K
   change α.app ((DerivedCategory.Minus.Q C).obj X) ≫ (LG.map e.inv ≫ cG.hom) =
     (LF.map e.inv ≫ cF.hom) ≫ β.app K
-  calc
-    _ = (α.app ((DerivedCategory.Minus.Q C).obj X) ≫ LG.map e.inv) ≫ cG.hom :=
-      (Category.assoc _ _ _).symm
-    _ = (LF.map e.inv ≫ α.app ((DerivedCategory.Minus.Q C).obj K)) ≫ cG.hom :=
-      congrArg (fun f => f ≫ cG.hom) hn
-    _ = LF.map e.inv ≫ (α.app ((DerivedCategory.Minus.Q C).obj K) ≫ cG.hom) :=
-      Category.assoc _ _ _
-    _ = LF.map e.inv ≫ (cF.hom ≫ β.app K) :=
-      congrArg (fun f => LF.map e.inv ≫ f) hc
-    _ = _ := (Category.assoc _ _ _).symm
+  exact (Category.assoc (α.app ((DerivedCategory.Minus.Q C).obj X))
+    (LG.map e.inv) cG.hom).symm.trans
+      ((congrArg (fun f => f ≫ cG.hom) hn).trans
+        ((Category.assoc (LF.map e.inv) (α.app ((DerivedCategory.Minus.Q C).obj K))
+          cG.hom).trans
+            ((congrArg (fun f => LF.map e.inv ≫ f) hc).trans
+              (Category.assoc (LF.map e.inv) cF.hom (β.app K)).symm)))
 
 /-- The canonical mapped-total comparison commutes with every actual
 coefficient natural transformation, without choosing a comparison bicomplex
