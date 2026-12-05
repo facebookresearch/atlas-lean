@@ -17,4 +17,4 @@ Sharp marking preserves colimits and retracts, so check right-horn generators. F
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press(2009), corrected author edition2August2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition3.1.1.1 and its application to right-anodyne sharp maps in Lemma3.1.3.6.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press(2009), corrected author edition 2August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition 3.1.1.1 and its application to right-anodyne sharp maps in Lemma 3.1.3.6.

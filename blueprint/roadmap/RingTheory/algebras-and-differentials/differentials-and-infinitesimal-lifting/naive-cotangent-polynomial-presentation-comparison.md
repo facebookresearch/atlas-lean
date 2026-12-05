@@ -1,6 +1,6 @@
 # Polynomial presentations compute the same naive cotangent model
 
-If P→B is any polynomial R-algebra presentation with kernel I, $[I/I²→Ω_{P/R}⊗_P B]$ is canonically equivalent up to chain homotopy to $NL_{B/R}$. Maps of presentations induce the same derived map, independently of the chosen polynomial lifts.
+Let $P\twoheadrightarrow B$ be a surjective presentation of a commutative $R$-algebra $B$ by a polynomial $R$-algebra $P$, and let $I$ be its kernel. A lift to the canonical presentation induces a chain-homotopy equivalence $[I/I^2\to B\otimes_P\Omega_{P/R}]\to NL_{B/R}$, with degrees $1$ and $0$. Any two lifts induce chain-homotopic maps. For a commutative square of ring maps $R\to B$ and $R'\to B'$, the induced map in the homotopy category of complexes is independent of the chosen lift between polynomial presentations and is compatible with composition.
 
 ## Proof sketch
 

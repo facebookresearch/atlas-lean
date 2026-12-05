@@ -13,4 +13,4 @@ Cartesian transport identifies the mapping spaces above a fixed base arrow with 
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press(2009), corrected author edition2August2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition2.4.4.2 and Corollary2.4.4.4, complete mapping/essential-surjectivity proof.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press(2009), corrected author edition 2August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition 2.4.4.2 and Corollary 2.4.4.4, complete mapping/essential-surjectivity proof.

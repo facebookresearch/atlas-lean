@@ -19,4 +19,4 @@ Pushout stability extends from I to C by weak saturation and filtered closure. F
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press(2009), corrected author edition2August2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), PropositionA.2.6.13, all three hypotheses and complete proof; PropositionA.2.6.8 factorization/recognition criterion.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press(2009), corrected author edition 2August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), PropositionA.2.6.13, all three hypotheses and complete proof; PropositionA.2.6.8 factorization/recognition criterion.

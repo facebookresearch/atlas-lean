@@ -14,4 +14,4 @@ Their two out of three and isomorphism properties follow from the mapping-space 
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press(2009), corrected author edition2August2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), DefinitionA.3.2.1, RemarkA.3.2.3 and its use in PropositionA.3.2.4; simplicial-set specialization.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press(2009), corrected author edition 2August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), DefinitionA.3.2.1, RemarkA.3.2.3 and its use in PropositionA.3.2.4; simplicial-set specialization.

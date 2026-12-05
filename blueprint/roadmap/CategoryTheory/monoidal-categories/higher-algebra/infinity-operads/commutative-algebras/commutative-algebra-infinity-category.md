@@ -10,4 +10,4 @@ For a symmetric monoidal infinity-category C, CAlg(C) is the full infinity-categ
 ## Sources
 
 - Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, Volume I, Mathematical Surveys and Monographs 221, AMS (2017), Chapter I.1 — [source edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/HA.pdf), §3.3.1, commutative algebra category and its forgetful functor.
-- Akhil Mathew, The Galois group of a stable homotopy theory, Advances in Mathematics 291 (2016), 403–541, DOI 10.1016/j.aim.2015.12.017 — [source edition](https://arxiv.org/pdf/1404.2156v2), Definition2.18.
+- Akhil Mathew, The Galois group of a stable homotopy theory, Advances in Mathematics 291 (2016), 403–541, DOI 10.1016/j.aim.2015.12.017 — [source edition](https://arxiv.org/pdf/1404.2156v2), Definition 2.18.

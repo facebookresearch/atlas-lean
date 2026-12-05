@@ -17,4 +17,4 @@ Each edge of a Kan complex lies in a countable Kan subcomplex: start with that e
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press(2009), corrected author edition2August2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Remark3.1.1.3 and the small-generation conclusion immediately following it.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press(2009), corrected author edition 2August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Remark 3.1.1.3 and the small-generation conclusion immediately following it.

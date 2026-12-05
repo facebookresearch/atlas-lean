@@ -13,4 +13,4 @@ An n-simplex in the relative overcategory map defining a Cartesian edge is a sim
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press(2009), corrected author edition2August2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition2.4.1.1, join/overcategory interpretation; its use for generator(2) in Proposition3.1.1.6.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press(2009), corrected author edition 2August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition 2.4.1.1, join/overcategory interpretation; its use for generator(2) in Proposition 3.1.1.6.

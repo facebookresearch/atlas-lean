@@ -1,6 +1,8 @@
 # The spectral module right-Kan recipe sends prestack colimits to limits
 
-Fix U⊂V⊂W and the V-small affine spectral test category in spectral-prestack. For a V-small diagram of those prestacks, the full right-Kan module recipe satisfies D_qc(colim_i X_i)≃lim_i D_qc(X_i), with limits in Cat_W. In particular, its value on a represented affine is the full Mod_R. The comparison retains derived extension-of-scalars diagrams on all morphisms.
+Fix Grothendieck universes $\mathcal U\subset\mathcal V\subset\mathcal W$. Let $\mathrm{Aff}_{\mathrm{sp}}$ be the $\mathcal V$-small opposite of the category of $\mathcal U$-small connective commutative ring spectra, and take prestacks with values in $\mathcal V$-small spaces. For a prestack $X$ put
+$$D_{\mathrm{qc}}(X)=\lim_{(\operatorname{Spec}R\to X)\in(\mathrm{Aff}_{\mathrm{sp}}/X)^{\mathrm{op}}}\operatorname{Mod}_R,$$
+with derived extension of scalars along the corresponding ring maps. This is the pointwise right Kan extension of the affine module functor along the opposite Yoneda embedding. For a $\mathcal V$-small diagram $(X_i)$ of prestacks, the canonical map $D_{\mathrm{qc}}(\operatorname{colim}_i X_i)\to\lim_i D_{\mathrm{qc}}(X_i)$ is an equivalence in $\mathrm{Cat}_{\mathcal W}$, the infinity-category of $\mathcal W$-small infinity-categories. On a representable $\operatorname{Spec}R$ the formula gives $\operatorname{Mod}_R$.
 
 ## Proof sketch
 
@@ -21,4 +23,4 @@ The prestack category is the free V-cocompletion of the affine test category. Re
 ## Sources
 
 - Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, Volume I, Mathematical Surveys and Monographs 221, AMS (2017), Chapter I.3 — [source edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/QCoh.pdf), §1.1.3–§1.1.4, right-Kan-extension formula; the categorical recipe is model-independent.
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Theorem5.1.5.6 and the Yoneda-density/left-Kan formula.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Theorem 5.1.5.6 and the Yoneda-density/left-Kan formula.

@@ -4,7 +4,7 @@ For bases S,T and marked Z over T, external product X↦X×Z sends Cartesian equ
 
 ## Proof sketch
 
-Use the independent small-object factorization for the countable marked-anodyne generators over S. Their endpoints are aleph1-presentable: they are countable colimits of finite marked pieces, and aleph1-filtered colimits commute with countable limits of sets, also in the slice over S. Choose κ=aleph1. The small-object unit is marked anodyne and its target satisfies the marked-anodyne lifting criterion, hence is a naturally marked Cartesian fibration. Functoriality replaces a Cartesian equivalence by one between these targets. The sharp mapping tests there are Kan; using them with the two targets constructs a two-sided marked-cylinder homotopy inverse directly. Its external product with arbitrary Z retains that inverse, so all sharp tests see a weak equivalence. Finally each replacement unit times Z is marked anodyne by the marked pushout-product theorem with the monomorphism empty→Z. Sharp-test triviality and two out of three give the assertion. This uses neither a Cartesian-model trivial-cofibration replacement nor the finite-A unit as a marked-anodyne map.
+Use the independent small-object factorization for the countable marked-anodyne generators over S. Their endpoints are aleph1-presentable: they are countable colimits of finite marked pieces, and aleph1-filtered colimits commute with countable limits of sets, also in the slice over S. Choose κ=aleph1. The small-object unit is marked anodyne and its target satisfies the marked-anodyne lifting criterion, hence is a naturally marked Cartesian fibration. Functoriality replaces a Cartesian equivalence by one between these targets. The sharp mapping tests there are Kan; using them with the two targets constructs a two-sided marked-cylinder homotopy inverse directly. Its external product with arbitrary Z retains that inverse, so all sharp tests see a weak equivalence. Finally each replacement unit times Z is marked anodyne by the marked pushout-product theorem with the monomorphism empty→Z. Sharp-test triviality and two out of three give the assertion.
 
 ## Depends on
 
@@ -23,4 +23,4 @@ Use the independent small-object factorization for the countable marked-anodyne 
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press(2009), corrected author edition2August2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition3.1.4.2 and complete replacement/product proof.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press(2009), corrected author edition 2August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition 3.1.4.2 and complete replacement/product proof.

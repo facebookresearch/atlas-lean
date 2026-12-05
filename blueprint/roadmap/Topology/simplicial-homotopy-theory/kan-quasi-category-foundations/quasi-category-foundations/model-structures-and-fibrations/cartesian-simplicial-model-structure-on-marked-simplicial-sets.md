@@ -4,7 +4,7 @@ The Cartesian model on marked simplicial sets over S is a simplicial model categ
 
 ## Proof sketch
 
-The marked pushout-product theorem proves the simplicial cofibration condition. If the simplicial-set input is a trivial Kan cofibration, mapping into a naturally marked Cartesian fibrant target reduces to mapping into its maximal Kan core, which gives the trivial-fibration condition. This proves compatibility for Map^sharp; the flat mapping enrichment has different Joyal compatibility.
+The marked pushout-product theorem proves the simplicial cofibration condition. If the simplicial-set input is a trivial Kan cofibration, mapping into a naturally marked Cartesian fibrant target reduces to mapping into its maximal Kan core, which gives the trivial-fibration condition.
 
 ## Depends on
 
@@ -21,6 +21,4 @@ The marked pushout-product theorem proves the simplicial cofibration condition. 
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Corollary3.1.4.4 and its complete pushout-product proof; Remark3.1.4.5.
-
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [checked edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Corollary3.1.4.4 and its complete pushout-product proof; Remark3.1.4.5.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Corollary 3.1.4.4 and its complete pushout-product proof; Remark 3.1.4.5.

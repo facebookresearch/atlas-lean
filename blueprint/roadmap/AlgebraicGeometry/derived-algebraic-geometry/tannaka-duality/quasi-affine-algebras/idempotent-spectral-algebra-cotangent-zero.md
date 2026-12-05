@@ -1,6 +1,6 @@
 # The relative cotangent of an idempotent spectral algebra vanishes
 
-If R is connective commutative and A a commutative R-algebra with A⊗_R A≃A, then $L_{A/R}≃0$ in Mod_A. No connectivity condition on A is required.
+Let $R$ be a connective commutative ring spectrum and let $A$ be a commutative $R$-algebra. If the multiplication $\mu:A\otimes_R A\to A$ is an equivalence (equivalently, either canonical coprojection $A\to A\otimes_R A$ is an equivalence), then the relative cotangent complex $L_{A/R}$ is zero in $\operatorname{Mod}_A$.
 
 ## Proof sketch
 
@@ -18,4 +18,4 @@ Base change identifies $L_{A⊗_R A/A}$, where the first A is the base, with $(A
 
 ## Sources
 
-- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Lemma2.5, final cotangent-vanishing clause.
+- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Lemma 2.5, applied to the affine spectral stack $\operatorname{Spec}(R)$.

@@ -20,4 +20,4 @@ A right-horn lifting problem is adjoint to the pushout-product of X→Y with a s
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press(2009), corrected author edition2August2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Lemma3.1.3.6, complete right-fibration/Kan proof.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press(2009), corrected author edition 2August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Lemma 3.1.3.6, complete right-fibration/Kan proof.

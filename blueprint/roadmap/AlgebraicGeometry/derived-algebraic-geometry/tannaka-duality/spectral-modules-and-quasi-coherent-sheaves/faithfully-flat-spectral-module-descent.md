@@ -18,5 +18,5 @@ Tensoring with B is conservative and t-exact, and the cofiber of A→B is flat. 
 
 ## Sources
 
-- Akhil Mathew, The Galois group of a stable homotopy theory, Advances in Mathematics 291 (2016), 403–541, DOI 10.1016/j.aim.2015.12.017 — [source edition](https://arxiv.org/pdf/1404.2156v2), Theorem3.1: explicitly states comonadicity and the full module-category totalization.
-- Jacob Lurie, Derived Algebraic Geometry VII: Spectral Schemes, author manuscript (2011) — [source edition](https://www.math.ias.edu/~lurie/papers/DAG-VII.pdf), §6, Theorem6.1; Lemmas6.22/6.24 and Proposition6.25 with its full homotopy-row argument.
+- Akhil Mathew, The Galois group of a stable homotopy theory, Advances in Mathematics 291 (2016), 403–541, DOI 10.1016/j.aim.2015.12.017 — [source edition](https://arxiv.org/pdf/1404.2156v2), Theorem 3.1: explicitly states comonadicity and the full module-category totalization.
+- Jacob Lurie, Derived Algebraic Geometry VII: Spectral Schemes, author manuscript (2011) — [source edition](https://www.math.ias.edu/~lurie/papers/DAG-VII.pdf), §6, Theorem 6.1; Lemmas 6.22/6.24 and Proposition 6.25 with its full homotopy-row argument.

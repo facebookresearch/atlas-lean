@@ -19,4 +19,4 @@ Every map of the finite model into the fibre Z_s makes its distinguished edge in
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press(2009), corrected author edition2August2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proof of Proposition3.1.3.7, step(1), the displayed mapping-space isomorphism for A_s.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press(2009), corrected author edition 2August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proof of Proposition 3.1.3.7, step(1), the displayed mapping-space isomorphism for A_s.

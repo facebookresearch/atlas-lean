@@ -9,4 +9,4 @@ A spectral prestack X has quasi-affine diagonal when the diagonal map X→X×X i
 
 ## Sources
 
-- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Definition2.1, Theorem4.1 and Theorem5.1, explicit quasi-affine-diagonal hypothesis.
+- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Definition 2.1, Theorem 4.1 and Theorem 5.1, explicit quasi-affine-diagonal hypothesis.

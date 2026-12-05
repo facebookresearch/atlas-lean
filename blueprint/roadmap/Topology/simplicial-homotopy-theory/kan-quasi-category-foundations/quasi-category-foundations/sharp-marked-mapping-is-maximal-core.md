@@ -19,4 +19,4 @@ The unmarked mapping fibre is the fibre of the exponentiated Cartesian fibration
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press(2009), corrected author edition2August2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Remark3.1.3.1; Proposition3.1.2.1 and Proposition2.4.1.5 in the fibre.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press(2009), corrected author edition 2August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Remark 3.1.3.1; Proposition 3.1.2.1 and Proposition 2.4.1.5 in the fibre.

@@ -8,10 +8,10 @@ Tensor a free resolution of N with the short exact presentation. Flatness of P k
 
 ## Depends on
 
-- [Tor modules of ordinary modules](classical-tor-module.md)
+- [Tor modules of ordinary modules](../../../Algebra/not-yet-classified/serre-positivity-conjecture/tor-module.md)
 - [Tensoring with a flat module preserves exactness](../../modules/tensor-with-a-flat-module-preserves-exactness.md)
 
 ## Sources
 
 - The Stacks Project, fixed revision a04446e (28 July 2026), Commutative Algebra — [source edition](https://github.com/stacks/stacks-project/blob/a04446e/algebra.tex), section-tor, lemma-long-exact-sequence-tor and lemma-no-spectral-sequence, balanced Tor proof.
-- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Proof of Lemma5.11, kernel I after residue-field base change.
+- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Proof of Lemma 5.11, kernel I after residue-field base change.

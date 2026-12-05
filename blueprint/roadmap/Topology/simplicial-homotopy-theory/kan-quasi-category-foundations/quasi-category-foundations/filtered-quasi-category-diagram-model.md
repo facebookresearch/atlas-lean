@@ -1,6 +1,6 @@
 # Filtered diagrams of infinity-categories have strict quasi-category models
 
-Let A be a U-small filtered ordinary poset and F:N(A)→Cat_U an infinity-functor. There is a strict ordinary diagram a↦C_a of U-small quasi-categories representing F, and its ordinary simplicial-set colimit represents colim_A F in Cat_U. Here Cat_U uses the categorical model of U-small simplicial sets, compatible with the Bergner–coherent-nerve model.
+Let A be a U-small filtered ordinary poset and F:N(A)→Cat_U an infinity-functor. There is a strict ordinary diagram a↦C_a of U-small quasi-categories representing F, and its ordinary simplicial-set colimit represents colim_A F in Cat_U. Here $\mathrm{Cat}_{\mathcal U}$ is the localization of $\mathcal U$-small simplicial sets at categorical equivalences, and ordinary maps of the diagram are maps of simplicial sets.
 
 ## Proof sketch
 
@@ -21,5 +21,5 @@ The categorical model has functorial factorization and all its objects are cofib
 
 ## Sources
 
-- Denis-Charles Cisinski, Higher Categories and Homotopical Algebra, Cambridge University Press (2019), corrected author edition of 30 July 2026, DOI10.1017/9781108588737 — [source edition](https://cisinski.app.uni-regensburg.de/CatLR.pdf), Example7.9.6 and Theorem7.9.8 with its full diagram-localization proof; Corollary7.6.11, full localization comparison.
-- Jacob Lurie, Higher Topos Theory, Princeton University Press (2009), corrected author edition of 2 August2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Theorem2.2.5.1, categorical model; Proposition4.2.4.4, corresponding simplicial-model diagram comparison.
+- Denis-Charles Cisinski, Higher Categories and Homotopical Algebra, Cambridge University Press (2019), corrected author edition of 30 July 2026, DOI10.1017/9781108588737 — [source edition](https://cisinski.app.uni-regensburg.de/CatLR.pdf), Definition 7.9.4, Example 7.9.6 and Theorem 7.9.8 (strict diagrams in a hereditary category).
+- Jacob Lurie, Higher Topos Theory, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Theorem 2.2.5.1 (categorical model structure) and the proof of Proposition 3.2.2.8 (closure of categorical equivalences under filtered colimits).

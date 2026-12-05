@@ -4,7 +4,7 @@ For a marked anodyne map f:X→Xprime and an underlying marked monomorphism g:Y�
 
 ## Proof sketch
 
-Products preserve colimits, so reduce to the four marked generator families, with cylinder generators replacing final horns, and the two marked monomorphism generators. The inner-horn/boundary case is native inner-anodyne pushout-product and the inner-horn/edge-marking case is an isomorphism. Cylinder/boundary is another cylinder; its edge-marking case is an isomorphism except at the point, where the diagonal and final-triangle markings give the two stages. Triangle and Kan marking cases are isomorphisms, the original generator, or a pushout of it; the Kan/edge case is built by successive triangle markings.
+Products preserve colimits, so reduce to the four marked generator families, with cylinder generators replacing final horns, and the two marked monomorphism generators. The inner-horn/boundary case is the pushout-product of an inner anodyne map with a monomorphism and the inner-horn/edge-marking case is an isomorphism. Cylinder/boundary is another cylinder; its edge-marking case is an isomorphism except at the point, where the diagonal and final-triangle markings give the two stages. Triangle and Kan marking cases are isomorphisms, the original generator, or a pushout of it; the Kan/edge case is built by successive triangle markings.
 
 ## Depends on
 
@@ -19,4 +19,4 @@ Products preserve colimits, so reduce to the four marked generator families, wit
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press(2009), corrected author edition2August2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition3.1.2.3, complete eight-generator-case proof.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press(2009), corrected author edition 2August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition 3.1.2.3, complete eight-generator-case proof.

@@ -21,6 +21,6 @@ For every finite n, the sifted diagonal K→K^n is cofinal, so $(colim_K A_i)^{�
 ## Sources
 
 - Dennis Gaitsgory and Nick Rozenblyum, A Study in Derived Algebraic Geometry, Volume I, Mathematical Surveys and Monographs 221, AMS (2017), Chapter I.1 — [source edition](https://people.mpim-bonn.mpg.de/gaitsgde/Book/HA.pdf), §3.3.1, full finite-pointed-set algebra data.
-- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Proof of Theorem4.1, filtered algebra colimits used by the forgetful right adjoint.
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition5.5.8.10, finite products and sifted colimits.
-- Jacob Lurie, Higher Algebra, author manuscript of 18 September 2017 — [source edition](https://www.math.ias.edu/~lurie/papers/HA.pdf), Proposition3.2.3.1, comparison supplement.
+- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Proof of Theorem 4.1, filtered algebra colimits used by the forgetful right adjoint.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition 5.5.8.10, finite products and sifted colimits.
+- Jacob Lurie, Higher Algebra, author manuscript of 18 September 2017 — [source edition](https://www.math.ias.edu/~lurie/papers/HA.pdf), Proposition 3.2.3.1, comparison supplement.

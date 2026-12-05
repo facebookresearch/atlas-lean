@@ -18,4 +18,4 @@ The fibre of R→R_n is (n+1)-connective. Tensoring an m-connective module with 
 
 ## Sources
 
-- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Proof of Lemma2.10, final convergence argument for any eventually connective complex; proof of Lemma2.12, connective tensor-bound argument.
+- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Proof of Lemma 2.10, final convergence argument for any eventually connective complex; proof of Lemma 2.12, connective tensor-bound argument.

@@ -1,6 +1,8 @@
-# The affine spectral Koszul object of a finite ideal
+# The affine spectral Koszul object of a finite list
 
-For a connective commutative ring spectrum R, choose scalar endomorphisms f1,…,fr:R→R representing a finite list in π0(R). Put $K_R(f1,…,fr)=⊗_{i=1}^r$ cofib(fi:R→R) in Mod_R; the empty tensor is R. This is a finite cofiber/tensor model. In the discrete HR case its classical chain model has degrees0 throughr. The chosen representatives are retained; no canonical choice from a homotopy class is asserted.
+Let $R$ be a connective commutative ring spectrum and $f_1,\ldots,f_r\in\pi_0R$. For each $i$ choose the multiplication map $f_i:R\to R$ representing that element. The finite Koszul $R$-module on this list is
+$$K_R(f_1,\ldots,f_r)=\bigotimes_{i=1}^r\operatorname{cofib}(f_i:R\to R),$$
+with tensor products over $R$ and with empty tensor $R$. Equivalently, start with $R$ and take the cofiber of multiplication by $f_i$ on the module obtained at the preceding step. The construction is indexed by the chosen list of elements, not just their ideal.
 
 ## Depends on
 
@@ -10,5 +12,5 @@ For a connective commutative ring spectrum R, choose scalar endomorphisms f1,…
 
 ## Sources
 
-- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Lemmas2.6–2.7, perfect generators for affine spectral support; Example2.8, the discrete Koszul model.
-- A.D. Elmendorf, I. Kriz, M.A. Mandell and J.P. May, Rings, Modules, and Algebras in Stable Homotopy Theory, Mathematical Surveys and Monographs 47, AMS (1997) — [source edition](https://www.math.uchicago.edu/~may/BOOKS/EKMM.pdf), ChapterIV §2, cellular chain comparison for the discrete specialization.
+- Tobias Barthel, Drew Heard and Gabriel Valenzuela, *Local duality for structured ring spectra*, Journal of Pure and Applied Algebra 222 (2018), 433–463, DOI 10.1016/j.jpaa.2017.04.012 — [author edition, arXiv:1608.03135v2](https://arxiv.org/pdf/1608.03135v2), §3 and Lemma 3.2, pp. 10–11 (iterated cofibers and the tensor product formula).
+- Tobias Barthel, Drew Heard and Gabriel Valenzuela, *Local duality in algebra and topology*, Advances in Mathematics 335 (2018), 563–663 — [author edition, arXiv:1511.03526v2](https://arxiv.org/pdf/1511.03526v2), §3.1, Definition 3.2 and Lemma 3.3, including the finite-stage factors for commutative ring spectra.

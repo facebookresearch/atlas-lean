@@ -23,5 +23,4 @@ The statements below develop spectral modules and quasi coherent sheaves.
 - [Open subsets of a spectral affine are unchanged by truncation](spectral-affine-open-truncation-comparison.md)
 - [Quasi-affine diagonal of a spectral prestack](quasi-affine-spectral-diagonal.md)
 - [Relative affine spectrum in spectral geometry](relative-spectral-affine-spec.md)
-- [Small affine chart data give a split etale hypercover](small-affine-etale-hypercover.md)
 - [The spectral module right-Kan recipe sends prestack colimits to limits](spectral-qcoh-sends-prestack-colimits-to-limits.md)

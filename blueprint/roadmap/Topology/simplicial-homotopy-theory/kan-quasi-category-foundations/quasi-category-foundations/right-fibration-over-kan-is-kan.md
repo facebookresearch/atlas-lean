@@ -13,4 +13,4 @@ Dualize the source left-fibration lemma. The total object is groupoidal; interna
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press(2009), corrected author edition2August2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Lemma2.1.3.3 and its opposite; preceding Lemma2.1.3.2.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press(2009), corrected author edition 2August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Lemma 2.1.3.3 and its opposite; preceding Lemma 2.1.3.2.

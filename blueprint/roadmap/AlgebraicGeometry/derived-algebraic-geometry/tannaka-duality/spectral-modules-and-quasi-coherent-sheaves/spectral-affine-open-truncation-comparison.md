@@ -13,5 +13,5 @@ The spectral affine has the Zariski space of its π0 ring and the localized spec
 
 ## Sources
 
-- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Proof of Lemma2.10, spectral paragraph explicitly |X|=|X_n|=|X_0| and unique open lifts.
-- Benjamin Antieau and David Gepner, Brauer groups and étale cohomology in derived algebraic geometry, Geometry & Topology 18 (2014), 1149–1244, DOI 10.2140/gt.2014.18.1149 — [source edition](https://msp.org/gt/2014/18-2/gt-v18-n2-p14-p.pdf), Proposition2.14, proof, spectral and classical basic opens.
+- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Proof of Lemma 2.10, spectral paragraph explicitly |X|=|X_n|=|X_0| and unique open lifts.
+- Benjamin Antieau and David Gepner, Brauer groups and étale cohomology in derived algebraic geometry, Geometry & Topology 18 (2014), 1149–1244, DOI 10.2140/gt.2014.18.1149 — [source edition](https://msp.org/gt/2014/18-2/gt-v18-n2-p. 14-p.pdf), Proposition 2.14, proof, spectral and classical basic opens.

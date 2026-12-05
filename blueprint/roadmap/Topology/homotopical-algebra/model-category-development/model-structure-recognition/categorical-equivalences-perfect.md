@@ -18,4 +18,4 @@ Coherent realization preserves filtered colimits and detects categorical equival
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press(2009), corrected author edition2August2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proof of Theorem2.2.5.1, model-recognition step(1); CorollaryA.2.6.12 and RemarkA.3.2.3.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press(2009), corrected author edition 2August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proof of Theorem 2.2.5.1, model-recognition step(1); CorollaryA.2.6.12 and RemarkA.3.2.3.

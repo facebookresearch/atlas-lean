@@ -21,6 +21,6 @@ The affine module functor sends the Cech nerve of every affine faithful-flat cov
 
 ## Sources
 
-- Akhil Mathew, The Galois group of a stable homotopy theory, Advances in Mathematics 291 (2016), 403–541, DOI 10.1016/j.aim.2015.12.017 — [source edition](https://arxiv.org/pdf/1404.2156v2), Theorem3.1, affine full-module descent.
-- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Proof of Proposition3.4, explicitly D(X)≃Tot(D(U_bullet)) and D(S)≃Tot(D(V_bullet)) in the spectral convention.
+- Akhil Mathew, The Galois group of a stable homotopy theory, Advances in Mathematics 291 (2016), 403–541, DOI 10.1016/j.aim.2015.12.017 — [source edition](https://arxiv.org/pdf/1404.2156v2), Theorem 3.1, affine full-module descent.
+- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Proof of Proposition 3.4, explicitly D(X)≃Tot(D(U_bullet)) and D(S)≃Tot(D(V_bullet)) in the spectral convention.
 - Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), §6.2.3, effective epimorphisms and Cech nerves.

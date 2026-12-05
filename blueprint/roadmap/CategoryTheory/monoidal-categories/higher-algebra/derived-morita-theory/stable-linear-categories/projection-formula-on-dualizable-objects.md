@@ -17,5 +17,5 @@ For x∈C, move the dual c_dual across the tensor to identify Map_C(x,c⊗Gd) wi
 
 ## Sources
 
-- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Proof of Theorem4.1: projection formula checked on compact dualizable generators.
-- Benjamin Antieau and David Gepner, Brauer groups and étale cohomology in derived algebraic geometry, Geometry & Topology 18 (2014), 1149–1244, DOI 10.2140/gt.2014.18.1149 — [source edition](https://msp.org/gt/2014/18-2/gt-v18-n2-p14-p.pdf), §3.1, closed linear tensor framework.
+- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics 316 (2017), 576–612, DOI 10.1016/j.aim.2016.08.040 — [source edition](https://arxiv.org/pdf/1507.01925v1), Proof of Theorem 4.1: projection formula checked on compact dualizable generators.
+- Benjamin Antieau and David Gepner, Brauer groups and étale cohomology in derived algebraic geometry, Geometry & Topology 18 (2014), 1149–1244, DOI 10.2140/gt.2014.18.1149 — [source edition](https://msp.org/gt/2014/18-2/gt-v18-n2-p. 14-p.pdf), §3.1, closed linear tensor framework.

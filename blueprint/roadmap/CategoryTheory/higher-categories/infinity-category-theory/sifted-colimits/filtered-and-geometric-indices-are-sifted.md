@@ -17,4 +17,4 @@ For a filtered index, each fibre of the diagonal comparison is filtered and none
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Example5.5.8.3, Lemma5.5.8.4 and Proposition5.3.1.20.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Example 5.5.8.3, Lemma 5.5.8.4 and Proposition 5.3.1.20.

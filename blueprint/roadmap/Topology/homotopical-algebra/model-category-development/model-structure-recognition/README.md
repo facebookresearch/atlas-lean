@@ -11,5 +11,4 @@ Model structures can be recognized from generating cofibrations and a class of w
 - [Functorial small object factorization with its filtered continuity](functorial-small-object-argument.md)
 - [Perfect morphism class](perfect-morphism-class.md)
 - [Recognition of a left proper combinatorial model structure](left-proper-combinatorial-model-recognition.md)
-- [Small products of perfect classes are perfect](perfect-class-small-products.md)
 - [Weakly saturated class of ordinary morphisms](weakly-saturated-morphism-class.md)

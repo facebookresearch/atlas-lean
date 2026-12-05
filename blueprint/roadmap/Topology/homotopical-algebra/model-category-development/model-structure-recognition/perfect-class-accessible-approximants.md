@@ -12,4 +12,4 @@ The small filtered generating set and filtered closure give the Appendix accessi
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press(2009), corrected author edition2August2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), DefinitionA.2.6.2, PropositionA.2.6.3 and its proof, followed by DefinitionA.2.6.10.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press(2009), corrected author edition 2August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), DefinitionA.2.6.2, PropositionA.2.6.3 and its proof, followed by DefinitionA.2.6.10.

@@ -4,14 +4,14 @@ For an almost finitely presented morphism f:X→Y of classical schemes, suppose 
 
 ## Proof sketch
 
-Work at an affine presentation R→P→B with P polynomial and kernel I. The conormal sequence has locally free quotient Ω_B/R, so its kernel K is a direct summand and I/I²=K⊕K_prime. Tor1(B,κ(p))=0 identifies I after fibre base change with the fibre presentation ideal. On each smooth fibre the conormal map is injective, so K_prime has zero residue fibres. Finite generation and the existing Nakayama lemma give K_prime=0. The polynomial-presentation comparison then identifies the naive cotangent with a finite locally free module in degree0; the existing smooth-algebra criterion proves smoothness.
+Work at an affine presentation R→P→B with P polynomial and kernel I. The conormal sequence has locally free quotient Ω_B/R, so its kernel K is a direct summand and I/I²=K⊕K_prime. Tor1(B,κ(p))=0 identifies I after fibre base change with the fibre presentation ideal. On each smooth fibre the conormal map is injective, so K_prime has zero residue fibres. Finite generation and Nakayama’s lemma give K_prime=0. The polynomial-presentation comparison then identifies the naive cotangent with a finite locally free module in degree0; the smooth-algebra criterion proves smoothness.
 
 ## Depends on
 
 - [Smooth morphisms of schemes](../../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md)
 - [Module of Kähler differentials](../../../../RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/module-of-kahler-differentials.md)
 - [Smooth algebra](../../../../RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/smooth-algebra.md)
-- [Tor modules of ordinary modules](../../../../RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/classical-tor-module.md)
+- [Tor modules of ordinary modules](../../../../Algebra/not-yet-classified/serre-positivity-conjecture/tor-module.md)
 
 ## Proof depends on
 
@@ -23,6 +23,4 @@ Work at an affine presentation R→P→B with P polynomial and kernel I. The con
 
 ## Sources
 
-- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics (2017), DOI 10.1016/j.aim.2016.08.040; author arXiv1507.01925v1 — [source edition](https://arxiv.org/pdf/1507.01925v1), Lemma5.11, complete conormal proof, and Remark5.12 counterexample without Tor.
-
-- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics (2017), DOI 10.1016/j.aim.2016.08.040; author arXiv1507.01925v1 — [checked edition](https://arxiv.org/pdf/1507.01925v1), Lemma5.11, complete conormal proof, and Remark5.12 counterexample without Tor.
+- Bhargav Bhatt and Daniel Halpern-Leistner, Tannaka duality revisited, Advances in Mathematics (2017), DOI 10.1016/j.aim.2016.08.040; author arXiv1507.01925v1 — [source edition](https://arxiv.org/pdf/1507.01925v1), Lemma 5.11, complete conormal proof, and Remark 5.12 counterexample without Tor.

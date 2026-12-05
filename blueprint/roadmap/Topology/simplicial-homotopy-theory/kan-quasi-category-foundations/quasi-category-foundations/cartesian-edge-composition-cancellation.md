@@ -12,4 +12,4 @@ The two relative overcategory maps are right fibrations. The source compares the
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies170, Princeton University Press(2009), corrected author edition2August2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition2.4.1.7, exact final-factor hypothesis and complete comparison proof.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press(2009), corrected author edition 2August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Proposition 2.4.1.7, exact final-factor hypothesis and complete comparison proof.

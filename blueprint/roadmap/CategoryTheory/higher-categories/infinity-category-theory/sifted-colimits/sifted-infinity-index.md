@@ -1,6 +1,6 @@
 # Sifted infinity-category
 
-A simplicial indexing set K is sifted if it is nonempty and its diagonal K→K×K is cofinal. In particular this defines sifted infinity-categories. The higher cofinality condition is part of the definition; ordinary categorical siftedness alone is insufficient.
+A simplicial indexing set K is sifted if it is nonempty and its diagonal K→K×K is cofinal. In particular this defines sifted infinity-categories.
 
 ## Depends on
 
@@ -8,4 +8,4 @@ A simplicial indexing set K is sifted if it is nonempty and its diagonal K→K×
 
 ## Sources
 
-- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition5.5.8.1 and Warning5.5.8.2.
+- Jacob Lurie, Higher Topos Theory, Annals of Mathematics Studies 170, Princeton University Press (2009), corrected author edition of 2 August 2012 — [source edition](https://www.math.ias.edu/~lurie/papers/HTT2012.pdf), Definition 5.5.8.1 and Warning5.5.8.2.
