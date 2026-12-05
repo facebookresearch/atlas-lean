@@ -6,19 +6,28 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# INDUCED SUBGRAPH ISOMORPHISM: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), INDUCED SUBGRAPH
-ISOMORPHISM.
--/
 module
 
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
+
+/-!
+# INDUCED SUBGRAPH ISOMORPHISM: definitions
+
+Two undirected graphs, pattern `H` and host `G`. The question is whether `H` is an induced
+subgraph of `G`: an injective map from the vertices of `H` to those of `G` preserving adjacency
+in both directions.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), INDUCED SUBGRAPH
+ISOMORPHISM.
+-/
 
 @[expose] public section
 

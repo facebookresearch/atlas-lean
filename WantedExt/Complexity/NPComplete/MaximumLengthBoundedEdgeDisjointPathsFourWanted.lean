@@ -45,7 +45,7 @@ does `G` contain `J` or more mutually edge-disjoint paths from `s` to `t`, none 
 than `4` edges?
 
 This is `fixedBoundDec 4` from
-`WantedExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedKWanted`, whose
+`CSLibExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPathsFixedKDefs`, whose
 statement covers every fixed `K ≥ 5`. Garey and Johnson list `K = 4` as open; Bley and Neto
 settled it: the proof of their Theorem 3 (MEDP(4) is APX-hard) builds, from a MAX-k-SAT(3)
 instance with variables `I` and clauses `L`, a simple graph in which truth assignments

@@ -6,8 +6,34 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+
+/-!
 # MAXIMUM AGREEMENT SUBTREE for three trees: definitions
+
+INSTANCE: three rooted trees `T₁, T₂, T₃` (internal degrees unbounded) with the same leaf set
+`X`, and an integer `K`. QUESTION: is there a set `Y ⊆ X` with `|Y| ≥ K` such that the
+homeomorphic subtrees `T₁|Y, T₂|Y, T₃|Y` (the subtree spanned by `Y`, with vertices of one child
+suppressed) are isomorphic as leaf-labeled trees?
+
+Each tree is given by its cluster system: the leaf sets below its vertices. The cluster systems
+of the rooted trees with leaf set `X` are exactly the hierarchies on `X` (`IsHierarchy`: `X`,
+the singletons, and nonempty subsets any two nested or disjoint), and two such trees are
+isomorphic as leaf-labeled trees, once vertices of one child are suppressed, iff their cluster
+systems are equal (Semple and Steel 2003, Section 3.5). The clusters of `T|Y` are the nonempty
+sets `C ∩ Y` for the clusters `C` of `T`, so `T₁|Y, T₂|Y, T₃|Y` are isomorphic iff these
+restricted families coincide. The leaves are `X = Fin n`; a tree is given by a list of its
+clusters, each a list of leaves, in any order and possibly with repetitions; `clusters` takes the
+set of clusters the list denotes (a hierarchy on `n` leaves has at most `2n - 1` members, so a
+tree's cluster list without repetitions has polynomial size).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 A. Amir and D. Keselman, "Maximum agreement subtree in a set of evolutionary trees: metrics and
@@ -17,11 +43,6 @@ NP-complete for three trees with unbounded degrees);
 C. Semple and M. Steel, *Phylogenetics*, Oxford University Press (2003), Section 3.5 (rooted
 phylogenetic trees correspond to their cluster systems, the hierarchies).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 
 @[expose] public section
 

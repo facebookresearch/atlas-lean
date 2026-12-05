@@ -6,8 +6,42 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+
+/-!
 # GRAPH MOTION PLANNING: definitions
+
+INSTANCE: a connected undirected graph `G = (V, E)`, a start vertex `s ∈ V` where the robot is
+initially placed, a goal vertex `t ∈ V`, a set `W ⊆ V \ {s}` of vertices where the obstacles are
+initially placed, and a positive integer `K`.
+QUESTION: can the robot be moved to `t` in at most `K` steps, where in each step either the
+robot or one obstacle is moved from its vertex to an adjacent vertex that is not occupied by the
+robot or an obstacle?
+
+This is the decision version of MINIMUM GRAPH MOTION PLANNING in the Crescenzi-Kann
+compendium, the problem of Papadimitriou, Raghavan, Sudan and Tamaki: "We are given a
+connected, undirected graph G on n vertices. There is a mobile robot on one of the vertices;
+this vertex is labeled s. Each of several other vertices contains a single movable obstacle. ...
+A vertex may never contain more than one object (robot/obstacle). In one step, we may move
+either the robot or one of the obstacles from its current position v to a vacant vertex adjacent
+to v. Our goal is to move the robot to a designated vertex t using the smallest number of steps
+possible." The full text of their paper was not available; Călinescu, Dumitrescu and Pach record
+that they proved the problem NP-complete, even for planar graphs.
+
+A configuration is the robot's vertex and the set of occupied obstacle vertices (obstacles have
+no destinations, so they need not be told apart). A motion scheme of `τ ≤ K` steps is a sequence
+of configurations `0, ..., τ` that starts at `(s, W)`, ends with the robot at `t`, and in which
+each configuration follows from the previous one by one step (`Step`).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 C. H. Papadimitriou, P. Raghavan, M. Sudan and H. Tamaki, "Motion planning on a graph", in
@@ -19,13 +53,6 @@ result: "The problem has been shown to be NP-complete even for planar graphs");
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, problem
 MINIMUM GRAPH MOTION PLANNING.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 @[expose] public section
 

@@ -43,7 +43,7 @@ instance, its well-formedness and the question are those of
 `n > 0`, given by an edge list; a Hamiltonian circuit needs at least three vertices). The
 restriction adds that the graph has a square root,
 `GraphSquareRoot.GraphSquareRootFeasible` of
-`WantedExt.Complexity.NPComplete.GraphSquareRootWanted`: some `H` on `Fin n` has
+`CSLibExt.Complexity.NPComplete.GraphSquareRootDefs`: some `H` on `Fin n` has
 `H.square = G` (MathlibExt's `SimpleGraph.square`).
 
 Underground proves that deciding whether the square of a given graph `H` is Hamiltonian is

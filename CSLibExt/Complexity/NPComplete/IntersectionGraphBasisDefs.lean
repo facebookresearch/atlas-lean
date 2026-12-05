@@ -6,8 +6,30 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import CSLibExt.Computability.Complexity.Defs
+public import Mathlib.Data.Finset.Lattice.Basic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # INTERSECTION GRAPH BASIS: definitions
+
+Given a graph `G = (V, E)` and a positive integer `K ≤ |E|`, is there a finite set `S` with
+`|S| ≤ K` and a subset `S[v] ⊆ S` for each `v ∈ V` such that `{u, v} ∈ E` if and only if
+`S[u]` and `S[v]` intersect?
+
+The ground set is `S = Fin k` with `k ≤ K`, and `S[v]` is a `Finset (Fin k)`; the condition
+is required for distinct `u, v` (a simple graph has no loops). Erdős, Goodman and Pósa (1966)
+showed that the least such `|S|` (the intersection number) equals the least number of cliques
+covering the edges, so this problem is polynomially equivalent to COVERING BY CLIQUES
+(`CoveringByCliquesWanted`), from which Garey and Johnson transform it.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,13 +42,6 @@ Mathematicae (Proceedings) 80 (1977), 406-424, doi:10.1016/1385-7258(77)90055-5;
 P. Erdős, A. W. Goodman and L. Pósa, "The representation of a graph by set intersections",
 Canadian Journal of Mathematics 18 (1966), 106-112, doi:10.4153/CJM-1966-014-3.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Data.Finset.Lattice.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

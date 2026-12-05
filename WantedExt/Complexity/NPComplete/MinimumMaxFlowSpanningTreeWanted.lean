@@ -42,7 +42,7 @@ This is Johnson's statement in the fourteenth edition of the NP-completeness col
 reference Camerini, Galbiati and Maffioli (1980) (a transformation from 3-DIMENSIONAL MATCHING).
 The column notes that replacing the maximum of the flows by their sum gives SHORTEST TOTAL PATH
 LENGTH SPANNING TREE ([ND3]), stated on `main` as
-`WantedExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTreeWanted`; this module reuses
+`CSLibExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTreeDefs`; this module reuses
 its instance (vertex count `n`, edge list, bound `B`), its graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`), its `WellFormed` (simple edge list, `0 < B`)
 and its notion of a spanning tree for `G` (a Mathlib `SimpleGraph.IsTree` on all of `V` with

@@ -39,7 +39,7 @@ simple path on `|V'|` vertices?
 This is INDUCED PATH (Garey and Johnson [GT23], `InducedPathWanted`) restricted to bipartite
 graphs; the comment to [GT23] reads "Remains NP-complete if G is bipartite", with the reference
 [Yannakakis, 1978c]. The instance type, the graph, the parent's well-formedness (a simple edge
-list and `0 < K ≤ |V|`) and the question are those of `InducedPathWanted`; the restriction adds
+list and `0 < K ≤ |V|`) and the question are those of `InducedPathDefs`; the restriction adds
 that the graph is bipartite (Mathlib's `SimpleGraph.IsBipartite`, that is, `Colorable 2`).
 
 Encoding: the instance is decoded from a bitstring with the repository's

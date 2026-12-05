@@ -6,8 +6,46 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+
+/-!
 # INDUCED SUBGRAPH WITH PROPERTY Π: definitions
+
+For a fixed graph property `Π` that is hereditary (closed under induced subgraphs) and
+nontrivial (true for infinitely many graphs and false for infinitely many graphs):
+INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`. QUESTION: is there a subset
+`V' ⊆ V` with `|V'| ≥ K` such that the subgraph of `G` induced by `V'` has property `Π`?
+The problem is NP-hard for every such `Π`, and NP-complete when `Π` can be tested in
+polynomial time; the theorem states the NP-complete case. `Π` is written `Φ` in Lean, where
+`Π` is reserved syntax.
+
+A graph property is a predicate on the graphs `SimpleGraph (Fin m)`, one for each vertex count
+`m`. For an injective map `f : Fin m ↪ Fin n`, `G.comap f` is the subgraph of `G` induced by the
+range of `f`, numbered by `f`; so "the subgraph induced by `V'` has `Π`" is `Φ m (G.comap f)`
+for an `f` with range `V'` and `|V'| = m`. Closing `Φ` under every such `comap` (`IsHereditary`)
+says that `Φ` is hereditary and, taking `f` bijective, invariant under isomorphism, as a graph
+property must be. Because there are finitely many graphs on each `Fin m`, "true for infinitely
+many graphs" means true for graphs of arbitrarily large size, and likewise for "false"
+(`IsNontrivial`). "Tested in polynomial time" is membership of `propertyDec Φ`, the property as
+a decision problem on encoded graphs, in `MetaMathlibExt.ComplexityTheory.P`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes, for every hereditary, nontrivial `Φ` with `propertyDec Φ ∈ P`:
+membership of `inducedSubgraphWithPropertyPiDec Φ` in `Cslib.Complexity.NP`, and a polynomial-time
+many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `inducedSubgraphWithPropertyPiDec Φ` from
+SAT (`Cslib.CookLevin.satDec`), which is already proved NP-complete.
+`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -22,13 +60,6 @@ doi:10.1016/j.ipl.2007.05.005 (Section 2 restates the Lewis-Yannakakis theorem:
 NP-hard for every nontrivial hereditary property, NP-complete when the property
 can moreover be tested in polynomial time).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Maps
 
 @[expose] public section
 

@@ -6,8 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+
+/-!
 # INTERSECTION GRAPH FOR SEGMENTS ON A GRID: definitions
+
+INSTANCE: a graph `G = (V, E)` and positive integers `M`, `N`.
+QUESTION: is `G` the intersection graph for a set of line segments on an `M × N` grid, i.e. is
+there a one-to-one function `f` that maps each `v ∈ V` to a line segment
+`f(v) = [(x, y), (z, w)]`, where `1 ≤ x ≤ z ≤ M`, `1 ≤ y ≤ w ≤ N`, and either `x = z` or
+`y = w`, such that `{u, v} ∈ E` if and only if the line segments `f(u)` and `f(v)` intersect?
+
+A segment `[(x, y), (z, w)]` is MathlibExt's closed straight-line segment
+`SimpleGraph.Segment (x, y) (z, w)` in `ℝ × ℝ` (a single point when `x = z` and `y = w`), and
+two segments intersect when they share a point. The "if and only if" is required for distinct
+vertices `u ≠ v` (a segment always meets itself, while the graph has no loops).
+
+Membership in NP with the vertex count `n` in binary: only the vertices incident to an edge
+(at most `2|E|`) need segments in a certificate. An isolated vertex can always take a single
+grid point covered by no other segment (a point meets only segments through it), and in any
+representation each isolated vertex's segment has an endpoint on no other segment, distinct for
+distinct isolated vertices. So the instance is a yes-instance iff some placement of the
+non-isolated vertices leaves at least as many uncovered points of the `M × N` grid as there are
+isolated vertices, and that count is computed in polynomial time from the at most `2|E|` axis-
+parallel segments (merge overlapping segments per line, then subtract crossings).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -16,13 +48,6 @@ GRID, p. 219, crediting F. Gavril, "Some NP-complete problems on graphs", Procee
 11th Conference on Information Sciences and Systems, Johns Hopkins University, Baltimore (1977),
 91-95 (transformation from 3-PARTITION).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 
 @[expose] public section
 

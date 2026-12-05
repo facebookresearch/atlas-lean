@@ -51,7 +51,7 @@ properties (`GraphProperty`, a predicate on the graphs `SimpleGraph (Fin m)` for
 heredity (`IsHereditary`: closed under induced subgraphs `G.comap f` for injective `f`, which
 includes isomorphism invariance) and polynomial-time testability (`propertyDec Φ ∈ P`) are those
 of INDUCED SUBGRAPH WITH PROPERTY Π
-(`WantedExt.Complexity.NPComplete.InducedSubgraphWithPropertyPiWanted`), reused unchanged. `Π` is
+(`CSLibExt.Complexity.NPComplete.InducedSubgraphWithPropertyPiDefs`), reused unchanged. `Π` is
 written `Φ` in Lean, where `Π` is reserved syntax. The subgraph induced by `V'`, numbered by an
 injective `f : Fin m ↪ Fin n` with range `V'`, is `G.comap f`, and "connected" is Mathlib's
 `SimpleGraph.Connected` (which requires a vertex; here `m ≥ K ≥ 1`).

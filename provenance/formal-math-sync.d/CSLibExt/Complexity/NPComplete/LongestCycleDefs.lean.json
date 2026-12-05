@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/LongestCycleDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fecd2dfa7cff96394d9ec51e6f3a1524f355c636a9aa1eef81ba3e9676433cb2", "rationale": "Moved `LongestCycleInstance`, `Graph`, `WellFormed`, `LongestCycleFeasible`, `longestCycleDec` from WantedExt/Complexity/NPComplete/LongestCycleWanted.lean, preserving their names and definitions."}
+  ]
+}

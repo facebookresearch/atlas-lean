@@ -6,8 +6,42 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.StackerCraneDefs
+
+/-!
 # K-STACKER CRANE PROBLEM: definitions
+
+INSTANCE: a mixed graph `G = (V, A, E)` (`A` directed edges, `E` undirected edges), an initial
+vertex `s ∈ V`, a length `l(e) ∈ ℕ` for each `e ∈ A ∪ E`, a positive integer `k`, and a positive
+integer `K`.
+QUESTION: is there a collection of `k` cycles, each containing the initial vertex `s`, that
+collectively traverse each directed edge in `A` at least once, such that the maximum length of
+the `k` cycles is at most `K`?
+
+This is the decision version of MINIMUM K-STACKER CRANE PROBLEM from the Crescenzi-Kann
+compendium, the `k`-person variant of STACKER-CRANE with a minimax objective treated
+by Frederickson, Hecht and Kim. For `k = 1` it is STACKER-CRANE ([ND26], NP-complete by
+Frederickson, Hecht and Kim) with the cycle required to pass through `s`; when `A` is nonempty
+and `s` is the tail of a directed edge, every cycle that traverses all of `A` contains `s`.
+
+The mixed graph, the lengths and the bound `K` are a STACKER-CRANE instance
+(`CSLibExt.Complexity.NPComplete.StackerCraneDefs`), reused with its `WellFormed` (simple
+directed and undirected edge lists on `0, ..., n - 1`, `0 < K`) and its list of moves (each
+directed edge from its tail to its head, each undirected edge in both directions); the instance
+adds `s < n` and `0 < k` (`k` persons). A cycle is, as there, a closed walk given by a list of
+indices of moves in which consecutive moves (cyclically) share an endpoint, so edges may repeat;
+it contains `s` when its first move starts at `s` (every cycle through `s` can be rotated to
+start there). The empty list is the trivial cycle at `s` (a person who stays at `s`). A
+collection of `k` cycles is a list of `k` such lists, repetitions allowed. Numbers use the
+binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Crescenzi and V. Kann, *A compendium of NP optimization problems*, problem
@@ -17,11 +51,6 @@ problems", SIAM Journal on Computing 7 (1978), 178-193, doi:10.1137/0207017;
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [ND26] STACKER-CRANE.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.StackerCraneDefs
 
 @[expose] public section
 

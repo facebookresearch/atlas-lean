@@ -6,8 +6,30 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.RectilinearSteinerTreeDefs
+
+/-!
 # GEOMETRIC STEINER TREE in the L∞ metric: definitions
+
+INSTANCE: a set `P ⊆ ℤ × ℤ` of points in the plane and a positive integer `K`.
+QUESTION: is there a finite set `Q ⊆ ℤ × ℤ` such that there is a spanning tree of total
+weight `K` or less for the vertex set `P ∪ Q`, where the weight of an edge
+`{(x₁, y₁), (x₂, y₂)}` is the `L∞` distance `max {|x₁ - x₂|, |y₁ - y₂|}`?
+
+This is the `L∞` variant in Garey and Johnson's comment to [ND13]. The instance encoding, the
+point set `points` and `WellFormed` (`0 < K`) are those of the `L₁` variant,
+`CSLibExt.Complexity.NPComplete.RectilinearSteinerTreeDefs`, reused unchanged; the edge weight
+is the `L∞` distance (`chebyshev`) in place of the rectilinear one, and the spanning tree is, as
+there, a graph on the vertex type `P ∪ Q` (a `Finset (ℤ × ℤ)`) that is a Mathlib
+`SimpleGraph.IsTree`, weighted by the sum over its edges.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,11 +40,6 @@ which is equivalent to L₁ under a 45° rotation");
 M. R. Garey and D. S. Johnson, "The rectilinear Steiner tree problem is NP-complete", SIAM
 Journal on Applied Mathematics 32 (1977), 826-834, doi:10.1137/0132071.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.RectilinearSteinerTreeDefs
 
 @[expose] public section
 

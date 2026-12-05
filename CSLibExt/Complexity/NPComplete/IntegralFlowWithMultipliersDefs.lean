@@ -6,8 +6,31 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.Ring.Int
+
+/-!
 # INTEGRAL FLOW WITH MULTIPLIERS: definitions
+
+INSTANCE: a directed graph `G = (V, A)`, specified vertices `s` and `t`, a multiplier
+`h(v) ∈ ℤ⁺` for each `v ∈ V - {s, t}`, a capacity `c(a) ∈ ℤ⁺` for each `a ∈ A`, and a
+requirement `R ∈ ℤ⁺`. QUESTION: is there a flow function `f : A → ℤ₀⁺` such that
+(1) `f(a) ≤ c(a)` for all `a ∈ A`, (2) for each `v ∈ V - {s, t}`,
+`h(v) * ∑_{(u, v) ∈ A} f(u, v) = ∑_{(v, u) ∈ A} f(v, u)`, and (3) the net flow into `t` is at
+least `R`?
+
+Vertices are `0, ..., n - 1`. Arcs are listed as `(tail, head, capacity)` with distinct
+`(tail, head)` pairs and distinct endpoints, and `f` assigns a natural number to each arc
+position. Multipliers are listed for every vertex and read only at `v ∉ {s, t}`. Numbers are in
+binary.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,12 +39,6 @@ MULTIPLIERS;
 S. Sahni, "Computationally related problems", SIAM Journal on Computing 3 (1974),
 262-279, doi:10.1137/0203021.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.Order.Ring.Int
 
 @[expose] public section
 

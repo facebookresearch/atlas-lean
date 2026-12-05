@@ -6,8 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeDefs
+
+/-!
 # MAXIMUM LEAF SPANNING TREE on planar graphs of maximum degree 4: definitions
+
+INSTANCE: a planar graph `G = (V, E)` with no vertex degree exceeding 4, and a positive integer
+`K ≤ |V|`.
+QUESTION: is there a spanning tree for `G` in which `K` or more vertices have degree 1?
+
+The instance and the question are those of MAXIMUM LEAF SPANNING TREE
+(`CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeDefs`: a nonempty simple graph on
+`Fin n` given by an edge list, and the bound `K`; the question asks for `n - 1` distinct edges of
+`G` forming a connected spanning subgraph, hence a spanning tree, together with at least `K`
+vertices each incident with exactly one of its edges). The restriction adds that the graph is
+planar, the repository's `SimpleGraph.IsPlanar` (`MathlibExt`: a crossing-free straight-line
+drawing, which by Fáry's theorem exists exactly for planar graphs), that every vertex has
+degree at most 4 (Mathlib's `SimpleGraph.degree`), and, as in the source, `0 < K ≤ |V|`.
+
+Garey and Johnson state this case in the entry whose reference is their own unpublished results
+(a transformation from DOMINATING SET); Reich (2016) records it with that attribution. Membership
+in NP is inherited: the certificate is the tree and its leaves, and planarity (Hopcroft and
+Tarjan) and the degree bound are checked in polynomial time.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,15 +50,6 @@ A. Reich, "Complexity of the maximum leaf spanning tree problem on planar and re
 Theoretical Computer Science 626 (2016), 134-143, doi:10.1016/j.tcs.2016.02.011, Section 1
 (records the planar maximum-degree-4 case with its attribution to Garey and Johnson).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeDefs
 
 @[expose] public section
 

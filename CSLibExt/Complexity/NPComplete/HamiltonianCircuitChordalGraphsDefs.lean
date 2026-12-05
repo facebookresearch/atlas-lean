@@ -6,8 +6,50 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Copy
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
+
+/-!
 # HAMILTONIAN CIRCUIT on chordal graphs: definitions
+
+INSTANCE: a chordal graph `G = (V, E)`, that is, a graph in which every cycle of length at least
+`4` has a chord.
+QUESTION: does `G` contain a Hamiltonian circuit?
+
+This is HAMILTONIAN CIRCUIT (Garey and Johnson [GT37]) restricted to chordal graphs. Müller
+(1996, abstract) proves it NP-complete on chordal bipartite graphs and adds: "As a corollary,
+HAMILTONIAN CIRCUIT is NP-complete for strongly chordal split graphs" (recorded with this quote by
+`StronglyChordalSplitHamiltonianPathWanted`). Bertossi and Bonuccelli prove it NP-complete on
+undirected path graphs (`UndirectedPathGraphHamiltonianCircuitWanted`). Strongly chordal split
+graphs and undirected path graphs are chordal, so the chordal case follows. de Figueiredo,
+de Melo, Sasaki and Silva (Table 1, row CHORDAL, column HAM CIR) list the problem as
+NP-complete, citing Müller (1996).
+
+The instance, its well-formedness and the question are those of
+`CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs` ([GT37]: a simple graph on
+`Fin n`, `n > 0`, given by an edge list; `HamiltonianCycleUndirectedFeasible` asks for at least
+three vertices and Mathlib's `SimpleGraph.IsHamiltonian`). The restriction adds that the graph is
+chordal, stated as in `PathwidthChordalGraphsWanted` and `DominatingSetChordalGraphsWanted`: no
+cycle graph `Cₖ` with `k ≥ 4` is an induced subgraph (Mathlib's `SimpleGraph.cycleGraph` and
+`SimpleGraph.IsIndContained`; a cycle has a chord exactly when its vertices do not induce a cycle
+graph).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `hamiltonianCircuitChordalGraphsDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `hamiltonianCircuitChordalGraphsDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
+NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
+reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,13 +62,6 @@ C. M. H. de Figueiredo, A. A. de Melo, D. Sasaki and A. Silva, "Revising Johnson
 21st century", Discrete Applied Mathematics 323 (2022), 184-200,
 doi:10.1016/j.dam.2021.05.021, Table 1.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 

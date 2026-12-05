@@ -6,8 +6,26 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.Digraph.Basic
+
+/-!
 # MAXIMUM SUBGRAPH MATCHING: definitions
+
+INSTANCE: directed graphs `G = (V₁, A₁)`, `H = (V₂, A₂)`, and a positive integer `K`.
+QUESTION: is there a subset `R ⊆ V₁ × V₂` with `|R| ≥ K` such that, for all `⟨u, u'⟩` and
+`⟨v, v'⟩` in `R`, `(u, v) ∈ A₁` if and only if `(u', v') ∈ A₂`?
+
+`R` is an arbitrary relation: it need not be injective or a function in either coordinate,
+exactly as in the source. Directed graphs are given by arc lists without loops or repeated
+arcs, and are read as Mathlib `Digraph`s.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -15,11 +33,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT50] MAXIMUM
 SUBGRAPH MATCHING (attributed there to Garey and Johnson, unpublished;
 transformation from CLIQUE).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.Digraph.Basic
 
 @[expose] public section
 

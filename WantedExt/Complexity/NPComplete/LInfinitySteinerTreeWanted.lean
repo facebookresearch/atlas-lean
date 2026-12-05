@@ -41,7 +41,7 @@ weight `K` or less for the vertex set `P ∪ Q`, where the weight of an edge
 
 This is the `L∞` variant in Garey and Johnson's comment to [ND13]. The instance encoding, the
 point set `points` and `WellFormed` (`0 < K`) are those of the `L₁` variant,
-`WantedExt.Complexity.NPComplete.RectilinearSteinerTreeWanted`, reused unchanged; the edge weight
+`CSLibExt.Complexity.NPComplete.RectilinearSteinerTreeDefs`, reused unchanged; the edge weight
 is the `L∞` distance (`chebyshev`) in place of the rectilinear one, and the spanning tree is, as
 there, a graph on the vertex type `P ∪ Q` (a `Finset (ℤ × ℤ)`) that is a Mathlib
 `SimpleGraph.IsTree`, weighted by the sum over its edges.

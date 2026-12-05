@@ -6,8 +6,33 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Algebra.BigOperators.Finprod
+public import Mathlib.Algebra.Order.Group.Abs
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Data.Sym.Sym2
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # RECTILINEAR STEINER TREE: definitions
+
+INSTANCE: a set `P ⊆ ℤ × ℤ` of points in the plane and a positive integer `K`.
+QUESTION: is there a finite set `Q ⊆ ℤ × ℤ` such that there is a spanning tree of total
+weight `K` or less for the vertex set `P ∪ Q`, where the weight of an edge
+`{(x₁, y₁), (x₂, y₂)}` is the rectilinear (`L₁`) distance `|x₁ - x₂| + |y₁ - y₂|`?
+
+Each integer coordinate is encoded as a pair of naturals `(positive part, negative part)`
+representing their difference, and `P` is the set of the listed points (a repeated point
+does not change it). A spanning tree for `P ∪ Q` is a graph `T` on the vertex type `P ∪ Q`
+(a `Finset (ℤ × ℤ)`) that is a tree in Mathlib's sense (`SimpleGraph.IsTree`), so every point
+of `P ∪ Q` is a vertex of `T`; its weight is the sum over its edges of the rectilinear
+distance between their endpoints.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,14 +42,6 @@ comment ("Remains so if the distance measure is replaced by the `L₁` "rectilin
 M. R. Garey and D. S. Johnson, "The rectilinear Steiner tree problem is NP-complete", SIAM
 Journal on Applied Mathematics 32 (1977), 826-834, doi:10.1137/0132071.
 -/
-module
-
-public import Mathlib.Algebra.BigOperators.Finprod
-public import Mathlib.Algebra.Order.Group.Abs
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Data.Sym.Sym2
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

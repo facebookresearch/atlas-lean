@@ -6,8 +6,34 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Combinatorics.Graph.MengerVertex
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MAXIMUM LENGTH-BOUNDED DISJOINT PATHS: definitions
+
+INSTANCE: a graph `G = (V, E)`, specified vertices `s` and `t`, and positive integers
+`J, K ≤ |V|`. QUESTION: does `G` contain `J` or more mutually vertex-disjoint paths from `s` to
+`t`, none involving more than `K` edges?
+
+The vertices are `0, ..., n - 1` and the graph is given by a simple edge list; `s` and `t` are
+distinct, as in Itai, Perl, and Shiloach ("a graph G with two distinct vertices s and t").
+Paths from `s` to `t` are Mathlib paths `G.Path s t`, and mutual vertex-disjointness is
+`IsInternallyVertexDisjointSTPaths` from `MathlibExt.Combinatorics.Graph.MengerVertex`: two
+distinct paths of the family share no vertex other than `s` and `t`. The family is indexed by
+`Fin J` and required to be injective, so it consists of `J` different paths; without that,
+the single path along an edge `{s, t}` could be repeated `J` times, since it has no inner
+vertex. "`J` or more" paths is the same as `J` paths, because a subfamily of a disjoint family
+is disjoint. "Involving no more than `K` edges" is `Walk.length ≤ K`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,13 +43,6 @@ A. Itai, Y. Perl, and Y. Shiloach, "The complexity of finding maximum disjoint
 paths with length constraints", Networks 12 (1982), 277-286,
 doi:10.1002/net.3230120306.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Combinatorics.Graph.MengerVertex
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

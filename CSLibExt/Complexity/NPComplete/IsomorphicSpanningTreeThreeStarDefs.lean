@@ -6,8 +6,33 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.IsomorphicSpanningTreeDefs
+
+/-!
 # ISOMORPHIC SPANNING TREE for 3-stars: definitions
+
+INSTANCE: a graph `G = (V, E)` and a 3-star `T = (V_T, E_T)`, that is,
+`V_T = {v₀} ∪ {uᵢ, vᵢ, wᵢ : 1 ≤ i ≤ n}` and
+`E_T = {{v₀, uᵢ}, {uᵢ, vᵢ}, {vᵢ, wᵢ} : 1 ≤ i ≤ n}`. QUESTION: does `G` contain a spanning tree
+isomorphic to `T`?
+
+This is the restriction of ISOMORPHIC SPANNING TREE ([ND8], `IsomorphicSpanningTreeWanted`) to
+3-stars `T`. The instance type, `IsomorphicSpanningTree.WellFormed` (simple edge lists, `T` a
+tree) and `IsomorphicSpanningTree.IsomorphicSpanningTreeFeasible` are the parent's, unchanged;
+`WellFormed` adds that `T` is isomorphic to the 3-star `threeStar n` for some `n`, the graph on
+`0, ..., 3n` with `v₀ = 0`, `uᵢ = 3i + 1`, `vᵢ = 3i + 2`, `wᵢ = 3i + 3` (`0 ≤ i < n`). `T` is
+given by an arbitrary edge list, so a 3-star is recognized up to isomorphism, as the property
+"`T` is a 3-star" reads. `n = 0` (the one-vertex tree) is allowed, as the empty range
+`1 ≤ i ≤ 0` gives; it adds only trivial instances.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,12 +41,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [ND8] ISOMORPHIC SPANN
 V_T = {v₀} ∪ {uᵢ, vᵢ, wᵢ : 1 ≤ i ≤ n}, E_T = {{v₀, uᵢ}, {uᵢ, vᵢ}, {vᵢ, wᵢ} : 1 ≤ i ≤ n})"
 (credited there to Garey and Johnson, unpublished).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.IsomorphicSpanningTreeDefs
 
 @[expose] public section
 

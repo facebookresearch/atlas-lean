@@ -6,8 +6,43 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import CSLibExt.Complexity.NPComplete.InducedSubgraphWithPropertyPiDefs
+
+/-!
 # INDUCED PLANAR SUBGRAPH: definitions
+
+INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`. QUESTION: is there a subset
+`V' ⊆ V` with `|V'| ≥ K` such that the subgraph of `G` induced by `V'` is planar?
+
+This is INDUCED SUBGRAPH WITH PROPERTY Π ([GT21], `InducedSubgraphWithPropertyPiWanted`) for
+the property "planar", so the instance type, `InducedSubgraphWithPropertyPi.WellFormed`
+(a simple edge list on `Fin n` and `0 < K ≤ |V|`) and
+`InducedSubgraphWithPropertyPi.InducedSubgraphWithPropertyPiFeasible` (some injective
+`f : Fin m ↪ Fin n` with `m ≥ K` whose induced subgraph `G.comap f` has the property) are
+reused unchanged. Planarity is the shared MathlibExt predicate `SimpleGraph.IsPlanar`
+(a crossing-free straight-line drawing), as in `PlanarSubgraphWanted`; by Fáry's theorem
+this is planarity for finite simple graphs.
+
+The [GT21] theorem is stated under hypotheses on the property (hereditary, nontrivial,
+polynomial-time testable); the statement below is unconditional and does not depend on
+establishing those hypotheses for planarity.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `inducedPlanarSubgraphDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `inducedPlanarSubgraphDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
+NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
+reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,12 +55,6 @@ M. Yannakakis, "Node- and edge-deletion NP-complete problems", Proceedings of
 the 10th Annual ACM Symposium on Theory of Computing (STOC 1978), 253-264,
 doi:10.1145/800133.804355.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import CSLibExt.Complexity.NPComplete.InducedSubgraphWithPropertyPiDefs
 
 @[expose] public section
 
