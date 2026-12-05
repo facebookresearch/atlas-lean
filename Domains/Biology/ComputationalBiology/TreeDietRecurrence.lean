@@ -70,7 +70,7 @@ theorem mem_childrenWith_iff [DecidableEq V] {i j : Fin (T.n + 1)} {v : V} :
     j ∈ T.childrenWith i v ↔ j ∈ T.children i ∧ v ∈ T.bag j := by
   simp [childrenWith]
 
-theorem lt_of_mem_children {i j : Fin (T.n + 1)} (hj : j ∈ T.children i) : i < j := by
+theorem lt_child_of_mem_children {i j : Fin (T.n + 1)} (hj : j ∈ T.children i) : i < j := by
   obtain ⟨hj0, rfl⟩ := T.mem_children_iff.1 hj
   exact T.parent_lt j hj0
 
@@ -78,9 +78,9 @@ theorem mem_subtree_of_mem_children {i j : Fin (T.n + 1)} (hj : j ∈ T.children
     j ∈ T.subtree i :=
   T.mem_subtree_iff.2 ⟨1, by simpa using (T.mem_children_iff.1 hj).2⟩
 
-theorem not_mem_subtree_of_mem_children {i j : Fin (T.n + 1)} (hj : j ∈ T.children i) :
+theorem notMem_subtree_of_mem_children {i j : Fin (T.n + 1)} (hj : j ∈ T.children i) :
     i ∉ T.subtree j := fun h =>
-  absurd (T.le_of_mem_subtree h) (not_le.2 (T.lt_of_mem_children hj))
+  absurd (T.le_of_mem_subtree h) (not_le.2 (T.lt_child_of_mem_children hj))
 
 -- Every iterate of the parent map above a child of `i` is at most `i`.
 theorem parent_iterate_le_of_mem_children {i j : Fin (T.n + 1)} (hj : j ∈ T.children i)
@@ -116,13 +116,13 @@ theorem eq_of_mem_subtree_of_mem_children {i j₁ j₂ k : Fin (T.n + 1)}
     · have : T.parent^[q - p] j₁ = j₂ := by
         rw [← hp, ← Function.iterate_add_apply, Nat.sub_add_cancel hpq, hq]
       exact absurd (this ▸ T.parent_iterate_le_of_mem_children h₁ (by omega))
-        (not_le.2 (T.lt_of_mem_children h₂))
+        (not_le.2 (T.lt_child_of_mem_children h₂))
   · rcases Nat.eq_or_lt_of_le hqp with rfl | hlt
     · exact hp.symm.trans hq
     · have : T.parent^[p - q] j₂ = j₁ := by
         rw [← hq, ← Function.iterate_add_apply, Nat.sub_add_cancel hqp, hp]
       exact absurd (this ▸ T.parent_iterate_le_of_mem_children h₂ (by omega))
-        (not_le.2 (T.lt_of_mem_children h₁))
+        (not_le.2 (T.lt_child_of_mem_children h₁))
 
 -- The parent of a node of a subtree other than its root is in the subtree.
 theorem parent_mem_subtree {j k : Fin (T.n + 1)} (hk : k ∈ T.subtree j) (hkj : k ≠ j) :
@@ -203,8 +203,8 @@ theorem IsValidBelow.mem_greenBag_of_mem_children (hT : T.IsConnectedOccurrences
   have hle₂ : ∀ r, q < r → T.parent^[r] k₂ ≤ i := fun r hr => by
     rw [show r = (r - (q + 1)) + (q + 1) by omega, Function.iterate_add_apply, hqi]
     exact T.parent_iterate_le _ i
-  have hlt₁ := T.lt_of_mem_children h₁
-  have hlt₂ := T.lt_of_mem_children h₂
+  have hlt₁ := T.lt_child_of_mem_children h₁
+  have hlt₂ := T.lt_child_of_mem_children h₂
   -- Two upward paths from `k₁` and `k₂` that meet below `i` would meet in both subtrees.
   have key : ∀ r s, T.parent^[r] k₁ = T.parent^[s] k₂ → p < r ∧ q < s := by
     intro r s hrs
@@ -238,7 +238,7 @@ theorem isValidBelow_iff {i : Fin (T.n + 1)} :
     T.IsValidBelow col i ↔ T.RuleFour col i ∧ ∀ j ∈ T.children i,
       (T.RuleOne col j ∧ T.RuleTwo col j ∧ T.RuleThree col j) ∧ T.IsValidBelow col j := by
   refine ⟨fun h => ⟨(h i (T.mem_subtree_self i)).2, fun j hj =>
-    ⟨(h j (T.mem_subtree_of_mem_children hj)).1 (T.lt_of_mem_children hj).ne',
+    ⟨(h j (T.mem_subtree_of_mem_children hj)).1 (T.lt_child_of_mem_children hj).ne',
       h.mono (T.mem_subtree_of_mem_children hj)⟩⟩, fun ⟨h4, hch⟩ k hk => ?_⟩
   by_cases hki : k = i
   · subst hki
@@ -367,7 +367,7 @@ theorem card_belowEdges_eq_sum (hT : T.IsConnectedOccurrences) (G : SimpleGraph 
     · rintro ⟨j, hj, he⟩
       obtain ⟨heG, ⟨k, hk, hek⟩, hei⟩ := hpart j hj e he
       exact mem_filter.2 ⟨heG, ⟨k, T.mem_subtree_trans (T.mem_subtree_of_mem_children hj) hk,
-        fun h => T.not_mem_subtree_of_mem_children hj (h ▸ hk), hek⟩, hei⟩
+        fun h => T.notMem_subtree_of_mem_children hj (h ▸ hk), hek⟩, hei⟩
   rw [heq, card_biUnion]
   · refine sum_congr rfl fun j hj => card_union_eq_card_add_card.2 ?_
     rw [disjoint_left]
@@ -450,7 +450,7 @@ theorem cell_eq_recurrence [DecidableEq V] [Fintype V] (T : RootedBagTree V)
     refine Finset.sum_le_sum fun j hj => ?_
     obtain ⟨⟨h1, h2, h3⟩, -⟩ := hch j hj
     obtain ⟨hj0, hpj⟩ := T.mem_children_iff.1 hj
-    have hji : j ≠ i := (T.lt_of_mem_children hj).ne'
+    have hji : j ≠ i := (T.lt_child_of_mem_children hj).ne'
     have hcj : T.restrict col j ∈ T.compatible i j f m := by
       rw [compatible, Fintype.mem_piFinset]
       intro u
@@ -557,7 +557,7 @@ theorem cell_eq_recurrence [DecidableEq V] [Fintype V] (T : RootedBagTree V)
       rw [T.eq_of_mem_subtree_of_mem_children h.choose_spec.1 hj h.choose_spec.2 hk]
     have hcol_i : col i = f := by
       have h : ¬∃ j ∈ T.children i, i ∈ T.subtree j := fun ⟨j, hj, hij⟩ =>
-        T.not_mem_subtree_of_mem_children hj hij
+        T.notMem_subtree_of_mem_children hj hij
       simp only [col, dite_eq_right h]
     have hcolF : ∀ j ∈ T.children i, ∀ v ∈ T.bag j, col j v = F j v := fun j hj v hv => by
       rw [hcol_sub j hj j (T.mem_subtree_self j)]
