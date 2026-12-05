@@ -63,17 +63,27 @@ private theorem denom_pos {α t : ℝ} (ha : 0 < α) (ht : t < 1 / α) : 0 < 1 -
 private theorem hasDerivAt_scale {α t : ℝ} (ha : 0 < α) (ht : t < 1 / α) :
     HasDerivAt (tiltedScale α) (tiltedScale α t ^ 2) t := by
   have hd := ((hasDerivAt_id' t).const_mul α).const_sub 1
-  have h := (hasDerivAt_const t α).div hd (denom_pos ha ht).ne'
-  convert h using 1 <;> simp [tiltedScale, div_pow] <;> ring
+  change HasDerivAt (fun s : ℝ => α / (1 - α * s)) ((α / (1 - α * t)) ^ 2) t
+  refine ((hasDerivAt_const t α).fun_div hd (denom_pos ha ht).ne').congr_deriv ?_
+  rw [div_pow]
+  ring
 
 /-- The first derivative is the sum of the two tilted means. -/
 theorem hasDerivAt_cumulant (μ v : ℝ) {α t : ℝ} (ha : 0 < α) (ht : t < 1 / α) :
     HasDerivAt (cumulant μ v α) (μ + v * t + tiltedScale α t) t := by
-  have hd := ((hasDerivAt_id' t).const_mul α).const_sub 1
-  have hlog := (Real.hasDerivAt_log (denom_pos ha ht).ne').comp t hd
-  have hp := ((hasDerivAt_id' t).const_mul μ).add (((hasDerivAt_pow 2 t).const_mul v).div_const 2)
-  convert hp.sub hlog using 1 <;>
-    simp [cumulant, tiltedScale, Function.comp_def, div_eq_mul_inv] <;> ring
+  have hd : HasDerivAt (fun s : ℝ => 1 - α * s) (-α) t := by
+    simpa only [mul_one] using ((hasDerivAt_id' t).const_mul α).const_sub 1
+  have hlog : HasDerivAt (fun s : ℝ => Real.log (1 - α * s)) ((1 - α * t)⁻¹ * -α) t :=
+    (Real.hasDerivAt_log (denom_pos ha ht).ne').comp t hd
+  have hp : HasDerivAt (fun s : ℝ => μ * s + v * s ^ 2 / 2) (μ + v * t) t := by
+    refine (((hasDerivAt_id' t).const_mul μ).fun_add
+      (((hasDerivAt_pow 2 t).const_mul v).div_const 2)).congr_deriv ?_
+    ring
+  change HasDerivAt (fun s : ℝ => μ * s + v * s ^ 2 / 2 - Real.log (1 - α * s))
+    (μ + v * t + tiltedScale α t) t
+  refine (hp.fun_sub hlog).congr_deriv ?_
+  rw [tiltedScale, div_eq_mul_inv]
+  ring
 
 /-- The curvature is `v + (α / (1 - αt))²`. -/
 theorem iteratedDeriv_two (μ v : ℝ) {α t : ℝ} (ha : 0 < α) (ht : t < 1 / α) :
@@ -82,7 +92,8 @@ theorem iteratedDeriv_two (μ v : ℝ) {α t : ℝ} (ha : 0 < α) (ht : t < 1 / 
     filter_upwards [gt_mem_nhds ht] with s hs
     exact (hasDerivAt_cumulant μ v ha hs).deriv
   rw [show (2 : ℕ) = 1 + 1 by decide, iteratedDeriv_succ, iteratedDeriv_one, he.deriv_eq]
-  simpa using ((((hasDerivAt_id' t).const_mul v).const_add μ).add (hasDerivAt_scale ha ht)).deriv
+  simpa only [mul_one] using
+    ((((hasDerivAt_id' t).const_mul v).const_add μ).fun_add (hasDerivAt_scale ha ht)).deriv
 
 /-- The tilted variance is strictly positive throughout the admissible interval. -/
 theorem iteratedDeriv_two_pos (μ : ℝ) {v α t : ℝ} (hv : 0 < v) (ha : 0 < α) (ht : t < 1 / α) :
@@ -100,8 +111,9 @@ theorem iteratedDeriv_add_three (n : ℕ) (μ v : ℝ) {α t : ℝ} (ha : 0 < α
       filter_upwards [gt_mem_nhds ht] with s hs
       exact iteratedDeriv_two μ v ha hs
     change iteratedDeriv (2 + 1) (cumulant μ v α) t = _
-    rw [iteratedDeriv_succ, he.deriv_eq, (((hasDerivAt_scale ha ht).pow 2).const_add v).deriv]
-    norm_num [Nat.factorial] <;> ring
+    rw [iteratedDeriv_succ, he.deriv_eq, (((hasDerivAt_scale ha ht).fun_pow 2).const_add v).deriv]
+    norm_num [Nat.factorial]
+    ring
   | succ n ih =>
     have he : iteratedDeriv (n + 3) (cumulant μ v α) =ᶠ[𝓝 t]
         fun s => ((n + 2).factorial : ℝ) * tiltedScale α s ^ (n + 3) := by
@@ -109,7 +121,7 @@ theorem iteratedDeriv_add_three (n : ℕ) (μ v : ℝ) {α t : ℝ} (ha : 0 < α
       exact ih hs
     change iteratedDeriv ((n + 3) + 1) (cumulant μ v α) t = _
     rw [iteratedDeriv_succ, he.deriv_eq,
-      (((hasDerivAt_scale ha ht).pow (n + 3)).const_mul ((n + 2).factorial : ℝ)).deriv]
+      (((hasDerivAt_scale ha ht).fun_pow (n + 3)).const_mul ((n + 2).factorial : ℝ)).deriv]
     change _ = (((n + 2) + 1).factorial : ℝ) * tiltedScale α t ^ ((n + 2) + 2)
     rw [Nat.factorial_succ (n + 2), Nat.cast_mul, show n + 3 - 1 = n + 2 by omega,
       pow_add (tiltedScale α t) (n + 2) 2]
@@ -139,7 +151,7 @@ theorem roots_straddle_pole (μ x : ℝ) {v α : ℝ} (hv : 0 < v) (ha : 0 < α)
       (v + α * (x - μ) + Real.sqrt ((v - α * (x - μ)) ^ 2 + 4 * v * α ^ 2)) / (2 * v * α) := by
   obtain ⟨hm, hp⟩ := radical_bounds hv ha (x - μ)
   have hden : 0 < 2 * v * α := by positivity
-  have hcancel : 1 / α * (2 * v * α) = 2 * v := by field_simp [ha.ne'] <;> ring
+  have hcancel : 1 / α * (2 * v * α) = 2 * v := by field_simp [ha.ne']
   simp only [saddlepoint, div_lt_iff₀ hden, lt_div_iff₀ hden, hcancel]
   constructor <;> linarith
 
@@ -238,7 +250,8 @@ theorem densityApprox_eq (μ x : ℝ) {v α : ℝ} (hv : 0 < v) (ha : 0 < α) :
   have h3 : iteratedDeriv 3 (cumulant μ v α) t = 2 * q ^ 3 := by
     simpa [Nat.factorial] using iteratedDeriv_add_three 0 μ v ha ht
   have h4 : iteratedDeriv 4 (cumulant μ v α) t = 6 * q ^ 4 := by
-    convert iteratedDeriv_add_three 1 μ v ha ht using 1 <;> norm_num [Nat.factorial, q]
+    convert iteratedDeriv_add_three 1 μ v ha ht using 1
+    norm_num [Nat.factorial, q]
   have hsq := Real.sq_sqrt hH.le
   have e4 : Real.sqrt H ^ 4 = H ^ 2 := calc
     _ = (Real.sqrt H ^ 2) ^ 2 := by ring
@@ -249,7 +262,8 @@ theorem densityApprox_eq (μ x : ℝ) {v α : ℝ} (hv : 0 < v) (ha : 0 < α) :
   have hc : (6 * q ^ 4 / Real.sqrt H ^ 4) / 8 - 5 * (2 * q ^ 3 / Real.sqrt H ^ 3) ^ 2 / 24 =
       3 * (q ^ 2 / H) ^ 2 / 4 - 5 * (q ^ 2 / H) ^ 3 / 6 := by
     rw [e4, div_pow, e6]
-    field_simp [hH.ne'] <;> ring
+    field_simp [hH.ne']
+    ring
   change secondOrderTilt (cumulant μ v α) t x = Real.exp (cumulant μ v α t - t * x) /
     Real.sqrt (2 * Real.pi * H) * Real.exp (3 * (q ^ 2 / H) ^ 2 / 4 - 5 * (q ^ 2 / H) ^ 3 / 6)
   simp only [secondOrderTilt, h2, h3, h4, hc]
