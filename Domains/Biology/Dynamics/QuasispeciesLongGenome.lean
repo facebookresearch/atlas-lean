@@ -112,7 +112,14 @@ namespace Domains.Biology.Dynamics.QuasispeciesLongGenome
 /-- **Class mutation matrix of Eigen's quasispecies model.** For an alphabet size `κ`, a genome
 length `ℓ` and a real `q`, put `p = q / (κ - 1)`, with `q / 0` read as `0`. The entry for classes
 `i, k ∈ {0, …, ℓ}` is `M(i, k) = ∑ C(i, b) pᵇ (1 - p)^(i - b) C(ℓ - i, c) qᶜ (1 - q)^(ℓ - i - c)`,
-the sum over the pairs `0 ≤ b ≤ i`, `0 ≤ c ≤ ℓ - i` with `i - b + c = k`. -/
+the sum over the pairs `0 ≤ b ≤ i`, `0 ≤ c ≤ ℓ - i` with `i - b + c = k`.
+
+Dalmau (2017), Section 2, defines `M(i, k) = P(i - Bin(i, q/(κ-1)) + Bin(ℓ - i, q) = k)`, with
+independent binomial laws, for an alphabet of `κ` letters, mutations that replace a letter by one
+of the `κ - 1` others, and `q ∈ (0, 1)`.
+
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2. -/
 noncomputable def mutationMatrix (κ ℓ : ℕ) (q : ℝ) : Matrix (Fin (ℓ + 1)) (Fin (ℓ + 1)) ℝ :=
   Matrix.of fun i k => ∑ b ∈ Finset.range ((i : ℕ) + 1), ∑ c ∈ Finset.range (ℓ - i + 1),
     if (i : ℕ) - b + c = k then
@@ -282,6 +289,9 @@ such that:
   `t ≥ 0`, whose initial value has nonnegative entries summing to one, satisfies `x(t) → x*` as
   `t → ∞`.
 
+Dalmau (2017), Proposition 2.1 and the remark after it, states this under Assumption (A1),
+`f(0) > f(k)` for `k ≥ 1`.
+
 Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
 (2017), Section 2, Proposition 2.1 and the remark after it. -/
 theorem eigen_finite_model (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 : q < 1) {f : Fin (ℓ + 1) → ℝ}
@@ -390,6 +400,8 @@ Then a vector `y` with nonnegative entries summing to one is a fixed point of th
 sequence with `xₖ(n + 1) = ∑ᵢ xᵢ(n) f(i) M(i, k) / ∑ᵢ xᵢ(n) f(i)` for all `n` and `k`, whose
 initial value has nonnegative entries summing to one, converges to `x*`.
 
+Dalmau (2017), Section 2, states this under Assumption (A1), `f(0) > f(k)` for `k ≥ 1`.
+
 Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
 (2017), Section 2: the model (DM) and the remark after Proposition 2.1 that its fixed
 point is the same `x*` and attracts its orbits. -/
@@ -453,7 +465,13 @@ theorem moran_finite_model (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 : q < 1) {f : Fin
 /-- **Vector field of the infinite class system of the quasispecies model.** For fitnesses
 `f : ℕ → ℝ`, a real `a` and a sequence `y : ℕ → ℝ`, the `k`-th entry is
 `∑_{i=0}^{k} yᵢ f(i) e^{-a} a^{k-i} / (k-i)! - yₖ ∑_{i ≥ 0} yᵢ f(i)`, with the series
-`∑_{i ≥ 0} yᵢ f(i)` read as `0` when it does not converge absolutely. -/
+`∑_{i ≥ 0} yᵢ f(i)` read as `0` when it does not converge absolutely.
+
+Dalmau (2017), Section 2, defines this system (Eig∞) for `a > 0` and fitnesses satisfying
+Assumption (B): `f(0) > f(k) > 0` for `k ≥ 1` and `f(k) → 1`.
+
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2, the system (Eig∞). -/
 noncomputable def infiniteField (f : ℕ → ℝ) (a : ℝ) (y : ℕ → ℝ) (k : ℕ) : ℝ :=
   ∑ i ∈ Finset.range (k + 1), y i * f i * (Real.exp (-a) * a ^ (k - i) / (k - i).factorial) -
     y k * ∑' i, y i * f i
@@ -462,13 +480,25 @@ noncomputable def infiniteField (f : ℕ → ℝ) (a : ℝ) (y : ℕ → ℝ) (k
 `f : ℕ → ℝ` and a real `a`, the sequences `ρ : ℕ → ℝ` with `ρₖ ≥ 0` for every `k`, with
 `∑ₖ ρₖ = 1` (a convergent series), and with
 `∑_{i=0}^{k} ρᵢ f(i) e^{-a} a^{k-i} / (k-i)! = ρₖ ∑_{i ≥ 0} ρᵢ f(i)` for every `k`, the series
-`∑_{i ≥ 0} ρᵢ f(i)` read as `0` when it does not converge absolutely. -/
+`∑_{i ≥ 0} ρᵢ f(i)` read as `0` when it does not converge absolutely.
+
+Dalmau (2017), Section 2, considers the stationary solutions of (Eig∞) with `∑ₖ yₖ = 1`, for
+`a > 0` and fitnesses satisfying Assumption (B).
+
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2, the paragraph before Proposition 2.2. -/
 def IsStationaryProb (f : ℕ → ℝ) (a : ℝ) (ρ : ℕ → ℝ) : Prop :=
   (∀ k, 0 ≤ ρ k) ∧ HasSum ρ 1 ∧ ∀ k, infiniteField f a ρ k = 0
 
 /-- **Index set `I(f)` of the infinite quasispecies system.** For fitnesses `f : ℕ → ℝ` and a
 real `a`, the set
-`I(f) = {i ∈ ℕ | f(i) e^{-a} > 1 and f(j) < f(i) for every j > i}`. -/
+`I(f) = {i ∈ ℕ | f(i) e^{-a} > 1 and f(j) < f(i) for every j > i}`.
+
+Dalmau (2017), Section 2, defines `I(f∞)` this way for `a > 0` and fitnesses satisfying
+Assumption (B).
+
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2, the paragraph before Proposition 2.2. -/
 def recordSet (f : ℕ → ℝ) (a : ℝ) : Set ℕ :=
   {i | 1 < f i * Real.exp (-a) ∧ ∀ j, i < j → f j < f i}
 
@@ -663,8 +693,11 @@ be positive fitnesses with `f(k) → 1`. For every `i ∈ I(f)`, that is every `
 `f(i) e^{-a} > 1` and `f(j) < f(i)` for all `j > i`, there is exactly one stationary probability
 vector `ρ` of the infinite class system with `ρ₀ = ⋯ = ρ_{i-1} = 0 < ρᵢ`.
 
-Dalmau (2017), Proposition 2.2, states this for `a > 0` and fitnesses with a strict maximum at
-`0` (Assumption (B)).
+Dalmau (2017), Proposition 2.2, states, for `a > 0` and fitnesses satisfying Assumption (B)
+(`f(0) > f(k) > 0` for `k ≥ 1` and `f(k) → 1`), that the system has as many stationary solutions
+as `I(f)` has elements, and that the solution associated with `i ∈ I(f)` has
+`ρ₀ = ⋯ = ρ_{i-1} = 0 < ρᵢ`. When `f(i) e^{-a} ≠ 1` for every `i` with `f(j) < f(i)` for all
+`j > i`, the count is `exists_recordSet_equiv_isStationaryProb`.
 
 Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
 (2017), Section 2, Proposition 2.2. -/
@@ -801,6 +834,9 @@ the infinite class system has an index `i` with `ρ₀ = ⋯ = ρ_{i-1} = 0 < ρ
 `j > i`, `f(j) < f(i)` and `ρⱼ > 0`; its mean fitness `∑ₖ ρₖ f(k)` is `f(i) e^{-a}`, and
 `f(i) e^{-a} ≥ 1`. In particular `i ∈ I(f)` whenever `f(i) e^{-a} ≠ 1`.
 
+Dalmau (2017) works with `a > 0` and fitnesses satisfying Assumption (B), which also asks
+`f(0) > f(k)` for `k ≥ 1`.
+
 Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
 (2017), Section 2 (the stationary solutions of Proposition 2.2) and Section 6 (the
 mean-fitness argument); derived here in this form. -/
@@ -862,11 +898,56 @@ theorem isStationaryProb_leading (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
   refine ⟨i, hzero, hi, hpos, hlam, hge, fun hne => ⟨lt_of_le_of_ne hge (Ne.symm hne),
     fun j hj => (hpos j hj).1⟩⟩
 
+/-- **Number of stationary states of the infinite quasispecies system.** Let `a > 0` and let
+`f : ℕ → ℝ` be positive fitnesses with `f(k) → 1`, such that `f(i) e^{-a} ≠ 1` for every `i` with
+`f(j) < f(i)` for all `j > i`. Then there is a bijection `i ↦ ρⁱ` from `I(f)` onto the set of
+stationary probability vectors of the infinite class system, with `ρⁱ₀ = ⋯ = ρⁱ_{i-1} = 0 < ρⁱᵢ`
+for every `i ∈ I(f)`.
+
+Dalmau (2017), Proposition 2.2, states this for fitnesses satisfying Assumption (B), which also
+asks `f(0) > f(k)` for `k ≥ 1`, without the condition on `f(i) e^{-a}`.
+
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2, Proposition 2.2. -/
+theorem exists_recordSet_equiv_isStationaryProb (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
+    (hlim : Tendsto f atTop (𝓝 1))
+    (hne : ∀ i, (∀ j, i < j → f j < f i) → f i * Real.exp (-a) ≠ 1) :
+    ∃ e : recordSet f a ≃ {ρ : ℕ → ℝ // IsStationaryProb f a ρ},
+      ∀ i : recordSet f a, (∀ k < (i : ℕ), (e i : ℕ → ℝ) k = 0) ∧ 0 < (e i : ℕ → ℝ) i := by
+  classical
+  have hex : ∀ i : recordSet f a,
+      ∃! ρ : ℕ → ℝ, IsStationaryProb f a ρ ∧ (∀ k < (i : ℕ), ρ k = 0) ∧ 0 < ρ i :=
+    fun i => existsUnique_isStationaryProb ha.le hf0 hlim i.2
+  choose g hg using hex
+  set F : recordSet f a → {ρ : ℕ → ℝ // IsStationaryProb f a ρ} :=
+    fun i => ⟨g i, (hg i).1.1⟩ with hF
+  have hinj : Function.Injective F := by
+    intro i j hij
+    have h1 : g i = g j := congrArg Subtype.val hij
+    by_contra hne'
+    have hne'' : (i : ℕ) ≠ j := fun h => hne' (Subtype.ext h)
+    rcases lt_or_gt_of_ne hne'' with h | h
+    · have := (hg j).1.2.1 i h
+      rw [← h1] at this
+      exact (hg i).1.2.2.ne' this
+    · have := (hg i).1.2.1 j h
+      rw [h1] at this
+      exact (hg j).1.2.2.ne' this
+  have hsurj : Function.Surjective F := by
+    rintro ⟨ρ, hρ⟩
+    obtain ⟨i, hz, hpos, hrec, -, -, hmem⟩ := isStationaryProb_leading ha hf0 hlim hρ
+    have hi : i ∈ recordSet f a := hmem (hne i fun j hj => (hrec j hj).1)
+    exact ⟨⟨i, hi⟩, Subtype.ext ((hg ⟨i, hi⟩).2 ρ ⟨hρ, hz, hpos⟩).symm⟩
+  exact ⟨Equiv.ofBijective F ⟨hinj, hsurj⟩, fun i => ⟨(hg i).1.2.1, (hg i).1.2.2⟩⟩
+
 /-- **Deterministic Moran version of the infinite quasispecies system: fixed points.** Let
 `f : ℕ → ℝ` be positive fitnesses with `f(k) → 1`, let `a` be real, and let `ρ : ℕ → ℝ` have
 nonnegative entries with `∑ₖ ρₖ = 1`. Then
 `ρₖ = ∑_{i=0}^{k} ρᵢ f(i) e^{-a} a^{k-i} / (k-i)! / ∑_{i ≥ 0} ρᵢ f(i)` for every `k` iff `ρ` is a
 stationary probability vector of the infinite class system.
+
+Dalmau (2017), Section 2, notes this for `a > 0` and fitnesses satisfying Assumption (B),
+`f(0) > f(k) > 0` for `k ≥ 1` and `f(k) → 1`.
 
 Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
 (2017), Section 2 (the stationary solutions of (Eig∞) coincide with the fixed points
@@ -903,7 +984,13 @@ a map `y` from `ℝ` to the space `ℓ¹` of absolutely summable real sequences 
 class system when, at every time `t ≥ 0`, it is differentiable in the `ℓ¹` norm with derivative
 the sequence
 `(∑_{i=0}^{k} yᵢ(t) f(i) e^{-a} a^{k-i} / (k-i)! - yₖ(t) ∑_{i ≥ 0} yᵢ(t) f(i))ₖ`, the series
-`∑_{i ≥ 0} yᵢ(t) f(i)` read as `0` when it does not converge absolutely. -/
+`∑_{i ≥ 0} yᵢ(t) f(i)` read as `0` when it does not converge absolutely.
+
+Dalmau (2017), Section 2, takes the maximal solution in `ℓ¹` of the Cauchy problem for (Eig∞),
+on an open time interval containing `0`, for `a > 0` and fitnesses satisfying Assumption (B).
+
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2, the paragraph on solutions in `ℓ¹`. -/
 def IsInfiniteSolution (f : ℕ → ℝ) (a : ℝ) (y : ℝ → ℓ¹(ℕ, ℝ)) : Prop :=
   ∀ t, 0 ≤ t → ∃ v : ℓ¹(ℕ, ℝ), HasDerivAt y v t ∧ ⇑v = infiniteField f a ⇑(y t)
 
@@ -953,9 +1040,11 @@ private theorem pairing_apply {B : ℝ} (hB : ∀ k, |f k| ≤ B) (z : ℓ¹(ℕ
 If `y(0)` has nonnegative entries with `∑ₖ yₖ(0) = 1`, then for every `t ≥ 0` the entries of
 `y(t)` are nonnegative and `∑ₖ yₖ(t) = 1`.
 
+Dalmau (2017), Section 2, states this for `a > 0` and fitnesses satisfying Assumption (B),
+`f(0) > f(k) > 0` for `k ≥ 1` and `f(k) → 1`.
+
 Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
-(2017), Section 2 (the paragraph after Proposition 2.2), which states it for `a > 0`
-and fitnesses with a strict maximum at `0`. -/
+(2017), Section 2, the paragraph on solutions in `ℓ¹`. -/
 theorem isInfiniteSolution_mem_E (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
     (hlim : Tendsto f atTop (𝓝 1)) {y : ℝ → ℓ¹(ℕ, ℝ)} (hy : IsInfiniteSolution f a y)
     (h0 : ∀ k, 0 ≤ y 0 k) (h1 : ∑' k, y 0 k = 1) {t : ℝ} (ht : 0 ≤ t) :
@@ -1207,6 +1296,39 @@ private theorem eventually_mutationWeight_le (hκ : 2 ≤ κ) {ℓ : ℕ → ℕ
           exact mul_le_mul h1 (Real.exp_le_exp.2 hxA) (Real.exp_pos _).le
             (mul_nonneg (Nat.cast_nonneg _) (hq n).1)
       _ ≤ ε := hn
+
+/-- **Long-genome limit of the class mutation matrix.** Let `κ ≥ 2` and `a ≥ 0`, and let
+`ℓₙ → ∞` and `qₙ ∈ [0, 1]` with `qₙ → 0` and `ℓₙ qₙ → a`. Let `Mₙ` be the class mutation matrix
+with parameters `κ`, `ℓₙ`, `qₙ`, with `Mₙ(i, k)` read as `0` when `i > ℓₙ` or `k > ℓₙ`. Then:
+* forward mutations become Poisson(`a`): `Mₙ(i, k) → e^{-a} a^{k-i} / (k-i)!` for all `i ≤ k`;
+* back mutations vanish, uniformly in the parent class: for every `k` and every `ε > 0`,
+  eventually `Mₙ(i, k) ≤ ε` for every `i` with `k < i ≤ ℓₙ`.
+
+Dalmau (2017), Section 2, states that in this regime, with `a > 0` and `q ∈ (0, 1)`, `M`
+converges to `M∞(i, k) = e^{-a} a^{k-i} / (k-i)!` for `k ≥ i` and `M∞(i, k) = 0` for `k < i`.
+
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
+(2017), Section 2 (the infinite mutation matrix `M∞`); the proof uses
+`ProbabilityTheory.tendsto_binomial_real_singleton_poisson`. -/
+theorem tendsto_mutationMatrix (hκ : 2 ≤ κ) (ha : 0 ≤ a) {ℓ : ℕ → ℕ} {q : ℕ → ℝ}
+    (hq : ∀ n, 0 ≤ q n ∧ q n ≤ 1) (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
+    (hℓq : Tendsto (fun n => (ℓ n : ℝ) * q n) atTop (𝓝 a)) :
+    (∀ i k, i ≤ k → Tendsto (fun n => if h : i < ℓ n + 1 ∧ k < ℓ n + 1 then
+      mutationMatrix κ (ℓ n) (q n) ⟨i, h.1⟩ ⟨k, h.2⟩ else 0) atTop
+      (𝓝 (Real.exp (-a) * a ^ (k - i) / (k - i).factorial))) ∧
+    ∀ k, ∀ ε > 0, ∀ᶠ n in atTop, ∀ i (hi : i < ℓ n + 1) (hk : k < ℓ n + 1), k < i →
+      mutationMatrix κ (ℓ n) (q n) ⟨i, hi⟩ ⟨k, hk⟩ ≤ ε := by
+  obtain ⟨A, hA⟩ := (Metric.isBounded_range_of_tendsto _ hℓq).exists_norm_le
+  have hA' : ∀ n, (ℓ n : ℝ) * q n ≤ A := fun n =>
+    le_trans (Real.le_norm_self _) (hA _ ⟨n, rfl⟩)
+  refine ⟨fun i k hik => ?_, fun k ε hε => ?_⟩
+  · refine (tendsto_mutationWeight (κ := κ) ha hq hℓ hq0 hℓq hik).congr' ?_
+    filter_upwards [hℓ.eventually_ge_atTop k] with n hn
+    have h : i < ℓ n + 1 ∧ k < ℓ n + 1 := ⟨by omega, by omega⟩
+    rw [dite_eq_left h, mutationMatrix_eq_weight]
+  · filter_upwards [eventually_mutationWeight_le hκ hq hq0 hA' k hε] with n hn i hi hk hki
+    rw [mutationMatrix_eq_weight]
+    exact hn i hki (by omega)
 
 -- The limit of the finite stationary points: a nonnegative `y` with `∑ y ≤ 1` and a number `φ`
 -- with `φ ≥ f(0) e^{-a}`, the limit equations and the mass identity
