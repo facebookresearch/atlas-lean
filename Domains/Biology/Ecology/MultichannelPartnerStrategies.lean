@@ -41,11 +41,18 @@ a deviating player I meets the payoffs of a deviating player II.
 
 * `linked_multichannel_partners`: a self-cooperative linked reactive strategy `p` is a partner if
   and only if `∑ k, c k (1 - e_k a) ≤ ∑ k, b k (1 - p k a)` for every profile `a`, and a
-  self-cooperative unlinked one `q` if and only if `q k D ≤ 1 - c k / b k` in every game; the
-  benefit-weighted form of the linked condition for two games; the unlinked strategies form a
-  proper subset of the linked ones exactly when `m ≥ 2`, and then the linked partners strictly
-  include the unlinked ones, some of them more forgiving in one game than any unlinked partner
-  while punishing in another, which every such partner must do.
+  self-cooperative unlinked one `q` if and only if `q k D ≤ 1 - c k / b k` in every game; for two
+  games, a self-cooperative linked strategy cooperates after full cooperation and is a partner
+  exactly when the benefit-weighted averages obey the page's bounds; the unlinked strategies are
+  linked ones, a proper subset of them for `m ≥ 2`, and then the linked partners strictly include
+  the unlinked ones.
+* `linked_multichannel_strategies_one_game`: for one game the two sets of strategies coincide.
+* `linked_multichannel_strategies_ssubset_iff`, `linked_multichannel_partners_every_first_move`,
+  `linked_multichannel_forgiving_partner` and `linked_multichannel_forgiving_punishes_elsewhere`,
+  our derivations, the last two making precise a remark in the source's Results: the unlinked
+  strategies are a proper subset exactly when `m ≥ 2`; for `m ≥ 2` the strategies that are
+  partners for every first move compare the same way, and some linked partner is more forgiving in
+  one game than any unlinked partner while punishing in another, which every such partner must do.
 
 The proof follows Akin's lemma: against a reactive strategy the co-player's total payoff over `n`
 rounds telescopes (`sum_payoffTwo_reactive_le`), and a co-player that always plays one profile
@@ -1109,45 +1116,40 @@ donation games in parallel; in game `k` cooperation costs `c k > 0` and gives th
 `b k > c k`. Strategies of any complexity are behaviour strategies (`Strategy m`), errors flip
 each intended action with probability `ε` (`withErrors`), payoffs are sums over the games of the
 payoffs averaged over the rounds, and a partner (`IsPartner`) is a Nash equilibrium against every
-strategy in the limit of rare errors (`IsNash`) that is self-cooperative in every game
+strategy in the limit `ε → 0` of rare errors (`IsNash`) that is self-cooperative in every game
 (`IsSelfCooperative`). A linked reactive strategy `p ∈ 𝓡_L` is `reactive p p₀`, where `p k a ∈
 [0, 1]` is the cooperation probability in game `k` after the co-player's action profile `a`
 (`a k = true` is `C`) and `p₀` is any first move; an unlinked one `q ∈ 𝓡_U`, with `q k x` the
-cooperation probability in game `k` after the co-player's action `x` in game `k`, is
-`reactive (fun k a => q k (a k)) p₀`. Write `e_k a = 1` if `a k = true` and `e_k a = 0`
-otherwise.
+cooperation probability in game `k` after the co-player's action `x` in game `k`, is identified
+with the linked strategy `fun k a => q k (a k)`, that is `reactive (fun k a => q k (a k)) p₀`.
+Write `e_k a = 1` if `a k = true` and `e_k a = 0` otherwise.
 
 1. A self-cooperative `p ∈ 𝓡_L` is a partner if and only if
    `∑ k, c k (1 - e_k a) ≤ ∑ k, b k (1 - p k a)` for every profile `a`.
 2. A self-cooperative `q ∈ 𝓡_U` is a partner if and only if `q k D ≤ 1 - c k / b k` in every
    game `k`.
 3. For `m = 2`, with the games numbered `0` and `1` and `XY` the profile with the co-player's
-   action `X` in game `0` and `Y` in game `1`, a self-cooperative `p ∈ 𝓡_L` is a partner if and
-   only if `p 0 CC = p 1 CC = 1`,
+   action `X` in game `0` and `Y` in game `1`, a self-cooperative `p ∈ 𝓡_L` has
+   `p 0 CC = p 1 CC = 1`, and it is a partner if and only if
    `(b 0 * p 0 DC + b 1 * p 1 DC) / (b 0 + b 1) ≤ 1 - c 0 / (b 0 + b 1)`,
    `(b 0 * p 0 CD + b 1 * p 1 CD) / (b 0 + b 1) ≤ 1 - c 1 / (b 0 + b 1)` and
    `(b 0 * p 0 DD + b 1 * p 1 DD) / (b 0 + b 1) ≤ 1 - (c 0 + c 1) / (b 0 + b 1)`.
-4. Through `q ↦ fun k a => q k (a k)`, `𝓡_U` is a proper subset of `𝓡_L` if and only if
-   `m ≥ 2`, and for `m ≤ 1` the two sets coincide.
-5. For `m ≥ 2`, the linked partners strictly include the unlinked ones: the image of the
-   unlinked strategies that are partners for every first move is a proper subset of the linked
-   strategies that are partners for every first move. Moreover some such linked partner
-   cooperates in game `0`, after the profile in which the co-player defected in game `0` only,
-   with probability above `1 - c 0 / b 0`, the bound of item 2 for unlinked partners, while it
-   cooperates in game `1` after that profile with probability less than `1`.
-6. If a linked partner cooperates in game `k`, after a profile `a` with `a k = D`, with
-   probability above `1 - c k / b k`, then it cooperates with probability less than `1` in some
-   other game after `a`.
+4. Through this identification `𝓡_U ⊆ 𝓡_L`, and the inclusion is strict for `m ≥ 2`.
+5. For `m ≥ 2` the set of partners is strictly larger in the linked case: the linked strategies
+   that are partners for some first move strictly include the unlinked ones.
+
+A reactive strategy here carries a first move `p₀`, which the source leaves unspecified, as errors
+make payoffs independent of initial play; item 5 reads "partner" as "partner for some first move".
 
 Source: K. Donahue, O. P. Hauser, M. A. Nowak and C. Hilbe, "Evolving cooperation in multichannel
 games", Nature Communications 11 (2020), 3885: Methods, "Analytical results for reactive
 strategies", the characterizations of partners in `𝓡_L` and in `𝓡_U` (items 1–2); Results,
-"Characterization of partners, semi-partners, and defectors", Eqs. (4)–(5) and the discussion
-after them, and Supplementary Note 3, Propositions 1 and 4, Eq. (28) and the remarks after
-Proposition 4 (items 1–3, 5–6); Methods, Eqs. (6)–(7), and Supplementary Note 2, Eqs. (4)–(9)
-and the first example after Eq. (6) (item 4). The proofs follow Supplementary Note 5, which
-proves Propositions 1 and 4 with Akin's lemma. The handling of errors and averages in the limit,
-items 4–6 in this form and the explicit forgiving partner of item 5 are derived here. -/
+"Characterization of partners, semi-partners, and defectors", Eqs. (4)–(5), and Supplementary
+Note 3, Propositions 1 and 4, Eq. (28) and the remarks after it (items 1–3); Results, "An
+evolutionary framework for multichannel games", after Eq. (3), and Supplementary Note 2,
+Eqs. (4)–(9) (item 4); Introduction and Discussion, on the larger set of partners under linkage
+(item 5). The proofs follow Supplementary Note 5, which proves Propositions 1 and 4 with Akin's
+lemma. -/
 theorem linked_multichannel_partners :
     (∀ (m : ℕ) (b c : Fin m → ℝ), (∀ k, 0 < c k ∧ c k < b k) →
       ∀ (p : Fin m → (Fin m → Bool) → ℝ) (p₀ : Fin m → ℝ)
@@ -1165,49 +1167,103 @@ theorem linked_multichannel_partners :
       ∀ (p : Fin 2 → (Fin 2 → Bool) → ℝ) (p₀ : Fin 2 → ℝ)
         (hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1) (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
         IsSelfCooperative (reactive p p₀ hp hp₀) →
+          p 0 ![true, true] = 1 ∧ p 1 ![true, true] = 1 ∧
           (IsPartner b c (reactive p p₀ hp hp₀) ↔
-            p 0 ![true, true] = 1 ∧ p 1 ![true, true] = 1 ∧
             (b 0 * p 0 ![false, true] + b 1 * p 1 ![false, true]) / (b 0 + b 1) ≤
               1 - c 0 / (b 0 + b 1) ∧
             (b 0 * p 0 ![true, false] + b 1 * p 1 ![true, false]) / (b 0 + b 1) ≤
               1 - c 1 / (b 0 + b 1) ∧
             (b 0 * p 0 ![false, false] + b 1 * p 1 ![false, false]) / (b 0 + b 1) ≤
               1 - (c 0 + c 1) / (b 0 + b 1))) ∧
-    (∀ m : ℕ, ((fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
-        {q | ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1} ⊂ {p | ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} ↔
-      2 ≤ m) ∧ (m ≤ 1 → (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
-        {q | ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1} = {p | ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1})) ∧
-    (∀ (m : ℕ) (hm : 2 ≤ m) (b c : Fin m → ℝ), (∀ k, 0 < c k ∧ c k < b k) →
+    (∀ m : ℕ,
       (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
-          {q | ∃ hq : ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1, ∀ (p₀ : Fin m → ℝ)
+          {q | ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1} ⊆ {p | ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} ∧
+        (2 ≤ m → (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
+          {q | ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1} ⊂ {p | ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1})) ∧
+    (∀ (m : ℕ), 2 ≤ m → ∀ (b c : Fin m → ℝ), (∀ k, 0 < c k ∧ c k < b k) →
+      (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
+          {q | ∃ (hq : ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1) (p₀ : Fin m → ℝ)
             (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
             IsPartner b c (reactive (fun k a => q k (a k)) p₀ (fun k a => hq k (a k)) hp₀)} ⊂
-        {p | ∃ hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1, ∀ (p₀ : Fin m → ℝ)
-          (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1), IsPartner b c (reactive p p₀ hp hp₀)} ∧
-      ∃ (p : Fin m → (Fin m → Bool) → ℝ) (hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1),
-        (∀ (p₀ : Fin m → ℝ) (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
-          IsPartner b c (reactive p p₀ hp hp₀)) ∧
-        1 - c ⟨0, by omega⟩ / b ⟨0, by omega⟩ <
-          p ⟨0, by omega⟩ (fun k => decide (k ≠ ⟨0, by omega⟩)) ∧
-        p ⟨1, by omega⟩ (fun k => decide (k ≠ ⟨0, by omega⟩)) < 1) ∧
-    (∀ (m : ℕ) (b c : Fin m → ℝ), (∀ k, 0 < c k ∧ c k < b k) →
-      ∀ (p : Fin m → (Fin m → Bool) → ℝ) (p₀ : Fin m → ℝ)
-        (hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1) (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
-        IsPartner b c (reactive p p₀ hp hp₀) → ∀ (a : Fin m → Bool) (k : Fin m), a k = false →
-          1 - c k / b k < p k a → ∃ l, l ≠ k ∧ p l a < 1) := by
+        {p | ∃ (hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1) (p₀ : Fin m → ℝ)
+          (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1), IsPartner b c (reactive p p₀ hp hp₀)}) := by
   refine ⟨fun _ _ _ hbc _ _ _ _ hsc =>
       isPartner_reactive_iff (fun k => (hbc k).1) (fun k => (hbc k).2) hsc,
     fun _ _ _ hbc _ _ _ _ hsc =>
       isPartner_unlinked_iff (fun k => (hbc k).1) (fun k => (hbc k).2) hsc,
-    fun _ _ hbc _ _ _ _ hsc => isPartner_two_iff (fun k => (hbc k).1) (fun k => (hbc k).2) hsc,
-    fun _ => ⟨image_unlinked_ssubset_linked_iff, image_unlinked_eq_linked⟩,
-    fun m hm b c hbc => ?_,
-    fun m b c hbc p p₀ hp hp₀ hP a k hak hk => exists_lt_one_of_forgiving (hp := hp)
-      (fun k => (hbc k).2) (fun k => (hbc k).1)
-      (condition_of_isNash (fun k => (hbc k).1) (fun k => (hbc k).2) hP.1) hak hk⟩
-  obtain ⟨p, hp, hpart, hfor, hless, hne⟩ :=
+    fun b c hbc p p₀ hp hp₀ hsc => ?_,
+    fun _ => ⟨fun _ ⟨q, hq, e⟩ => e ▸ fun k a => hq k (a k),
+      fun hm => image_unlinked_ssubset_linked_iff.2 hm⟩,
+    fun m hm b c hbc => ?_⟩
+  · have e : (![true, true] : Fin 2 → Bool) = fun _ => true := by
+      funext i
+      fin_cases i <;> rfl
+    have h0 := coop_allC_of_isSelfCooperative hsc 0
+    have h1 := coop_allC_of_isSelfCooperative hsc 1
+    rw [← e] at h0 h1
+    refine ⟨h0, h1, ?_⟩
+    rw [isPartner_two_iff (fun k => (hbc k).1) (fun k => (hbc k).2) hsc]
+    exact ⟨fun h => h.2.2, fun h => ⟨h0, h1, h⟩⟩
+  · obtain ⟨p, hp, hpart, -, -, hne⟩ :=
+      exists_forgiving_partner hm (fun k => (hbc k).1) (fun k => (hbc k).2)
+    have hsub : (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
+        {q | ∃ (hq : ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1) (p₀ : Fin m → ℝ)
+          (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
+          IsPartner b c (reactive (fun k a => q k (a k)) p₀ (fun k a => hq k (a k)) hp₀)} ⊆
+        {p | ∃ (hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1) (p₀ : Fin m → ℝ)
+          (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1), IsPartner b c (reactive p p₀ hp hp₀)} := by
+      rintro _ ⟨q, ⟨hq, p₀, hp₀, hpq⟩, rfl⟩
+      exact ⟨fun k a => hq k (a k), p₀, hp₀, hpq⟩
+    refine (Set.ssubset_iff_of_subset hsub).2
+      ⟨p, ⟨hp, fun _ => 0, fun _ => ⟨le_rfl, zero_le_one⟩, hpart _ _⟩, ?_⟩
+    rintro ⟨q, -, hq⟩
+    apply hne
+    rw [← hq]
+    simp [Fin.ext_iff]
+
+/-- **Linked and unlinked reactive strategies for one game.** For `m = 1` donation game, the
+unlinked reactive strategies `𝓡_U`, identified with linked ones through
+`q ↦ fun k a => q k (a k)` as in `linked_multichannel_partners`, are all the linked reactive
+strategies `𝓡_L`.
+
+Source: K. Donahue, O. P. Hauser, M. A. Nowak and C. Hilbe, "Evolving cooperation in multichannel
+games", Nature Communications 11 (2020), 3885, Supplementary Note 2, the first example after
+Eq. (6). -/
+theorem linked_multichannel_strategies_one_game :
+    (fun (q : Fin 1 → Bool → ℝ) (k : Fin 1) (a : Fin 1 → Bool) => q k (a k)) ''
+      {q | ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1} = {p | ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} :=
+  image_unlinked_eq_linked le_rfl
+
+/-- **When the unlinked reactive strategies are a proper subset.** For `m` donation games, the
+unlinked reactive strategies `𝓡_U`, identified with linked ones through
+`q ↦ fun k a => q k (a k)` as in `linked_multichannel_partners`, form a proper subset of the
+linked reactive strategies `𝓡_L` if and only if `m ≥ 2`; for `m = 0` the two sets are equal.
+
+This is our derivation, not the source's. -/
+theorem linked_multichannel_strategies_ssubset_iff :
+    (∀ m : ℕ, (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
+        {q | ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1} ⊂ {p | ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} ↔
+      2 ≤ m) ∧
+    (fun (q : Fin 0 → Bool → ℝ) (k : Fin 0) (a : Fin 0 → Bool) => q k (a k)) ''
+      {q | ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1} = {p | ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1} :=
+  ⟨fun _ => image_unlinked_ssubset_linked_iff, image_unlinked_eq_linked (Nat.zero_le 1)⟩
+
+/-- **Partners for every first move.** In the setting of `linked_multichannel_partners`, for
+`m ≥ 2` donation games with `0 < c k < b k`, the image of the unlinked reactive strategies that
+are partners for every first move is a proper subset of the linked reactive strategies that are
+partners for every first move.
+
+This is our derivation, not the source's. -/
+theorem linked_multichannel_partners_every_first_move (m : ℕ) (hm : 2 ≤ m) (b c : Fin m → ℝ)
+    (hbc : ∀ k, 0 < c k ∧ c k < b k) :
+    (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
+        {q | ∃ hq : ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1, ∀ (p₀ : Fin m → ℝ)
+          (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
+          IsPartner b c (reactive (fun k a => q k (a k)) p₀ (fun k a => hq k (a k)) hp₀)} ⊂
+      {p | ∃ hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1, ∀ (p₀ : Fin m → ℝ)
+        (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1), IsPartner b c (reactive p p₀ hp hp₀)} := by
+  obtain ⟨p, hp, hpart, -, -, hne⟩ :=
     exists_forgiving_partner hm (fun k => (hbc k).1) (fun k => (hbc k).2)
-  refine ⟨?_, p, hp, hpart, hfor, hless⟩
   have hsub : (fun (q : Fin m → Bool → ℝ) (k : Fin m) (a : Fin m → Bool) => q k (a k)) ''
       {q | ∃ hq : ∀ k x, q k x ∈ Set.Icc (0 : ℝ) 1, ∀ (p₀ : Fin m → ℝ)
         (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
@@ -1221,5 +1277,46 @@ theorem linked_multichannel_partners :
   apply hne
   rw [← hq]
   simp [Fin.ext_iff]
+
+/-- **A linked partner more forgiving than any unlinked one.** In the setting of
+`linked_multichannel_partners`, for `m ≥ 2` donation games with `0 < c k < b k`, some linked
+reactive strategy is a partner for every first move, cooperates in game `0`, after the profile in
+which the co-player defected in game `0` only, with probability above `1 - c 0 / b 0`, the bound
+that every unlinked partner obeys in game `0`, and cooperates in game `1` after that profile with
+probability less than `1`.
+
+The source says this informally for two games (Results, "Characterization of partners,
+semi-partners, and defectors", after Eqs. (4)–(5)): "Players can afford to be more forgiving in
+one game by being more restrictive in the other." This precise form, for every `m ≥ 2`, is our
+derivation. -/
+theorem linked_multichannel_forgiving_partner (m : ℕ) (hm : 2 ≤ m) (b c : Fin m → ℝ)
+    (hbc : ∀ k, 0 < c k ∧ c k < b k) :
+    ∃ (p : Fin m → (Fin m → Bool) → ℝ) (hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1),
+      (∀ (p₀ : Fin m → ℝ) (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1),
+        IsPartner b c (reactive p p₀ hp hp₀)) ∧
+      1 - c ⟨0, by omega⟩ / b ⟨0, by omega⟩ <
+        p ⟨0, by omega⟩ (fun k => decide (k ≠ ⟨0, by omega⟩)) ∧
+      p ⟨1, by omega⟩ (fun k => decide (k ≠ ⟨0, by omega⟩)) < 1 := by
+  obtain ⟨p, hp, hpart, hfor, hless, -⟩ :=
+    exists_forgiving_partner hm (fun k => (hbc k).1) (fun k => (hbc k).2)
+  exact ⟨p, hp, hpart, hfor, hless⟩
+
+/-- **A forgiving linked partner punishes in another game.** In the setting of
+`linked_multichannel_partners`, with `0 < c k < b k`: if a linked reactive strategy `p` is a
+partner, with any first move, and cooperates in game `k`, after a profile `a` with `a k = D`, with
+probability above `1 - c k / b k`, the bound that every unlinked partner obeys in game `k`, then it
+cooperates with probability less than `1` in some other game after `a`.
+
+The source says this informally for two games (Results, "Characterization of partners,
+semi-partners, and defectors", after Eqs. (4)–(5)): "Players can afford to be more forgiving in
+one game by being more restrictive in the other." This precise form, for every partner and every
+number of games, is our derivation. -/
+theorem linked_multichannel_forgiving_punishes_elsewhere (m : ℕ) (b c : Fin m → ℝ)
+    (hbc : ∀ k, 0 < c k ∧ c k < b k) (p : Fin m → (Fin m → Bool) → ℝ) (p₀ : Fin m → ℝ)
+    (hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1) (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1)
+    (hP : IsPartner b c (reactive p p₀ hp hp₀)) (a : Fin m → Bool) (k : Fin m)
+    (hak : a k = false) (hk : 1 - c k / b k < p k a) : ∃ l, l ≠ k ∧ p l a < 1 :=
+  exists_lt_one_of_forgiving (hp := hp) (fun k => (hbc k).2) (fun k => (hbc k).1)
+    (condition_of_isNash (fun k => (hbc k).1) (fun k => (hbc k).2) hP.1) hak hk
 
 end Domains.Biology.Ecology.MultichannelPartnerStrategies
