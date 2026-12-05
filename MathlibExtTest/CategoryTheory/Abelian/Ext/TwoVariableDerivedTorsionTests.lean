@@ -327,6 +327,9 @@ private theorem coefficientSequence_exact : coefficientSequence.ShortExact := by
   letI : Mono coefficientSequence.f := by
     change Mono tripleInjection
     infer_instance
+  letI : Epi coefficientSequence.g := by
+    change Epi (cokernel.π tripleInjection)
+    infer_instance
   exact { exact := ShortComplex.cokernelSequence_exact tripleInjection }
 
 example : tripleInjection.hom (ULift.up (MulOpposite.op (1 : ℤ))) ≠ 0 := by

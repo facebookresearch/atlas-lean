@@ -46,8 +46,8 @@
     {
       "path": "MathlibExtTest/CategoryTheory/Abelian/Ext/TwoVariableDerivedTorsionTests.lean",
       "old_public_sha256": "dbdbe35445c242798860cd053d52ab0ab590b35f18d90e35603ca63ffe24c9fd",
-      "new_sha256": "8e2d3d82707233297c61310500c606f1fb8e65c281d08c7cbe04f1dd6f4a63f4",
-      "changes": "Actual native typed proof joins only; every original assertion/header/definition/model/world/option retained."
+      "new_sha256": "401eab6b0708366e64892632efb26c7b2a90b542f668b977bce94a68f2cc2fc5",
+      "changes": "Actual native typed proof joins only; every original assertion/header/definition/model/world/option retained. Supply the earned Epi instance of the existing coefficientSequence.g by its literal native cokernel projection before exactness; all 24 original assertions and every data/model/world/option remain unchanged."
     }
   ]
 }
