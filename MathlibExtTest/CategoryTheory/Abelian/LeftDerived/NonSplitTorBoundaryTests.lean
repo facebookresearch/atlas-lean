@@ -111,7 +111,6 @@ private lemma tensor_three_zero : F.map three = 0 := by
   change a ⊗ₜ[ℤ] ((3 : ℤ) • z) = 0
   rw [TensorProduct.tmul_smul]
   have h : (3 : ℤ) • a = 0 := by
-    change (3 : ℤ) • (a : ZMod 3) = 0
     rw [zsmul_eq_mul]
     have h3 : (3 : ZMod 3) = 0 := ZMod.natCast_self 3
     simp [h3]
@@ -153,7 +152,7 @@ private abbrev hH : H.Spec := ProjectiveResolution.horseshoe_spec sequence_short
 private abbrev augmentation₂ : H.middle.complex.X 0 ⟶ Z := H.middle.π.f 0
 private abbrev K₁ := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj P₁.complex
 private abbrev K₃ := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj P₃.complex
-private abbrev hMF := H.mapped_shortExact hH F
+private abbrev hMF := H.mapped_shortExact F
 
 private abbrev sectionAt (n : ℕ) : P₃.complex.X n ⟶ H.middle.complex.X n :=
   biprod.inr ≫ (hH.middleXIso n).inv
@@ -254,7 +253,7 @@ private lemma augmentation_lift_mod_three : (augmentationLift.hom 1 : ZMod 3) = 
     (augmentationLift.hom 1 : ZMod 3) = quotient.hom (augmentationLift.hom 1) :=
       (quotient_apply _).symm
     _ = quotient.hom 1 := h
-    _ = 1 := by simpa using quotient_apply 1
+    _ = 1 := by simp [quotient_apply]
 
 private lemma boundary_integer_mod_three : (boundaryInteger.hom 1 : ZMod 3) = -1 := by
   rw [boundary_integer_value, Int.cast_neg, augmentation_lift_mod_three]
@@ -304,7 +303,7 @@ private lemma raw_boundary_equation :
 
 private lemma actual_boundary_equation :
     sourceClassMap ≫ LeftDerivedDelta.LDdelta F 0 S sequence_shortExact = targetClassMap := by
-  rw [← H.delta_eq_native hH F 0]
+  rw [← H.delta_eq_native F 0]
   change (sourceCycleMap ≫ K₃.homologyπ 1 ≫ (P₃.isoLeftDerivedObj F 1).inv) ≫
       ((P₃.isoLeftDerivedObj F 1).hom ≫ hMF.δ 1 0 rfl ≫
         (P₁.isoLeftDerivedObj F 0).inv) = _
