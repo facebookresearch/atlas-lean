@@ -466,14 +466,25 @@ private theorem card_catalanWords_zero : (catalanWords 0).card = 1 := by
   ext w
   simp [mem_catalanWords_iff, Subsingleton.elim w Fin.elim0]
 
-private theorem card_catalanWords_succ (n : ℕ) : (catalanWords (n + 1)).card =
-    ∑ p : Fin (n + 1), (catalanWords p.val).card * (catalanWords (n - p.val)).card := by
+/-- Let `S p ⊆ catalanWords (n - p)` for each `p : Fin (n + 1)`, and let `T` consist of the
+Catalan words `w` of length `n + 1` with `suffixAfter w (lastOne w) ∈ S (lastOne w)`, where
+`suffixAfter w (lastOne w)` is the word of letters after the last `1`, each decreased by `1`.
+Splitting at the last `1` gives `#T = ∑ p, #(catalanWords p) * #(S p)`. -/
+private theorem card_eq_sum_lastOne {n : ℕ} (S : ∀ p : Fin (n + 1), Finset (Fin (n - p.val) → ℕ))
+    (hS : ∀ p, S p ⊆ catalanWords (n - p.val)) (T : Finset (Fin (n + 1) → ℕ))
+    (hT : ∀ w, w ∈ T ↔ w ∈ catalanWords (n + 1) ∧ suffixAfter w (lastOne w) ∈ S (lastOne w)) :
+    T.card = ∑ p : Fin (n + 1), (catalanWords p.val).card * (S p).card := by
   rw [card_eq_sum_card_fiberwise (f := lastOne) (t := univ) (fun _ _ => mem_univ _)]
   refine sum_congr rfl fun p _ => ?_
-  convert card_lastOne_fiber p (catalanWords (n - p.val)) (Subset.refl _) using 2
+  convert card_lastOne_fiber p (S p) (hS p) using 2
   ext w
-  simp only [mem_filter]
-  exact ⟨fun ⟨hw, hp⟩ => ⟨hw, hp, hp ▸ suffixAfter_mem hw⟩, fun h => ⟨h.1, h.2.1⟩⟩
+  simp only [mem_filter, hT]
+  aesop
+
+private theorem card_catalanWords_succ (n : ℕ) : (catalanWords (n + 1)).card =
+    ∑ p : Fin (n + 1), (catalanWords p.val).card * (catalanWords (n - p.val)).card :=
+  card_eq_sum_lastOne (fun p => catalanWords (n - p.val)) (fun _ => Subset.refl _)
+    (catalanWords (n + 1)) fun _ => ⟨fun hw => ⟨hw, suffixAfter_mem hw⟩, And.left⟩
 
 private theorem card_catalanWords (n : ℕ) : (catalanWords n).card = catalan n := by
   induction n using Nat.strong_induction_on with
@@ -486,26 +497,15 @@ private theorem card_catalanWords (n : ℕ) : (catalanWords n).card = catalan n 
 
 private theorem card_ending_one (n : ℕ) :
     (wordsEndingIn (catalanWords (n + 1)) 1).card = (catalanWords n).card := by
-  have h := card_lastOne_fiber (Fin.last n) (catalanWords (n - n)) (Subset.refl _)
-  have hzero : (catalanWords (n - n)).card = 1 :=
-    (congrArg (fun r => (catalanWords r).card) (Nat.sub_self n)).trans card_catalanWords_zero
-  rw [hzero, mul_one] at h
-  change _ = (catalanWords n).card at h
-  convert h using 2
-  ext w
-  simp only [mem_filter, mem_wordsEndingIn_iff, Nat.add_sub_cancel]
-  refine and_congr_right fun hw => ⟨fun ⟨_, hx⟩ => ?_, ?_⟩
-  · have hp : lastOne w = Fin.last n := lastOne_eq_of_spec hx fun j hj =>
-      (hj.not_ge (Fin.le_last j)).elim
-    refine ⟨hp, ?_⟩
-    change suffixAfter w (Fin.last n) ∈ catalanWords (n - (Fin.last n).val)
-    rw [← hp]
-    exact suffixAfter_mem hw
-  · rintro ⟨hp, _⟩
-    refine ⟨Nat.zero_lt_succ n, ?_⟩
-    change w (Fin.last n) = 1
-    rw [← hp]
-    exact (lastOne_spec hw).1
+  rw [card_eq_sum_lastOne (fun p => (catalanWords (n - p.val)).filter fun _ => p = Fin.last n)
+    (fun _ => filter_subset _ _) (wordsEndingIn (catalanWords (n + 1)) 1) fun w => ?_]
+  · simp [apply_ite card]
+    rw [Nat.sub_self, card_catalanWords_zero, mul_one]
+  · rw [mem_wordsEndingIn_iff]
+    refine and_congr_right fun hw => ?_
+    simp only [mem_filter, suffixAfter_mem hw, true_and]
+    exact ⟨fun ⟨_, hx⟩ => lastOne_eq_of_spec hx fun j hj => (hj.not_ge (Fin.le_last j)).elim,
+      fun hp => ⟨n.succ_pos, (hp ▸ (lastOne_spec hw).1 : w (Fin.last n) = 1)⟩⟩
 
 private theorem mem_wordsEndingIn_suffixAfter {n i : ℕ} {w : Fin (n + 1) → ℕ}
     (hw : w ∈ catalanWords (n + 1)) :
@@ -538,19 +538,11 @@ private theorem card_ending_succ_succ (n i : ℕ) :
     (wordsEndingIn (catalanWords (n + 1)) (i + 2)).card =
       ∑ p : Fin (n + 1), (catalanWords p.val).card *
         (wordsEndingIn (catalanWords (n - p.val)) (i + 1)).card := by
-  rw [card_eq_sum_card_fiberwise (f := lastOne) (t := univ) (fun _ _ => mem_univ _)]
-  refine sum_congr rfl fun p _ => ?_
-  have hS : wordsEndingIn (catalanWords (n - p.val)) (i + 1) ⊆ catalanWords (n - p.val) :=
-    fun _ h => (mem_wordsEndingIn_iff.mp h).1
-  convert card_lastOne_fiber p _ hS using 2
-  ext w
-  simp only [mem_filter, mem_wordsEndingIn_iff (w := w), Nat.add_sub_cancel]
-  constructor
-  · rintro ⟨⟨hw, _, hi⟩, rfl⟩
-    exact ⟨hw, rfl, (mem_wordsEndingIn_suffixAfter hw).mpr hi⟩
-  · rintro ⟨hw, hp, hi⟩
-    subst p
-    exact ⟨⟨hw, Nat.zero_lt_succ n, (mem_wordsEndingIn_suffixAfter hw).mp hi⟩, rfl⟩
+  refine card_eq_sum_lastOne (fun p => wordsEndingIn (catalanWords (n - p.val)) (i + 1))
+    (fun _ _ h => (mem_wordsEndingIn_iff.mp h).1) (wordsEndingIn (catalanWords (n + 1)) (i + 2))
+    fun w => ?_
+  rw [mem_wordsEndingIn_iff]
+  exact and_congr_right fun hw => by simp [mem_wordsEndingIn_suffixAfter hw, Fin.last]
 
 private def endingCountSeries (i : ℕ) : PowerSeries ℤ :=
   PowerSeries.mk fun n => ((wordsEndingIn (catalanWords n) i).card : ℤ)
