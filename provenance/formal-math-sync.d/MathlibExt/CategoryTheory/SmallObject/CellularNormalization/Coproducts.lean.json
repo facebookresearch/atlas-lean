@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/SmallObject/CellularNormalization/Coproducts.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "b41c79d571ae252049acd18c000fa736ee09cdfd70acb1d0bc8064dc7dba0041", "rationale": "Construct one history from the supplied varying summand histories using the published original shape and attachment APIs; expose the actual pushed-out summand stage through the original switch injection."}
+  ]
+}

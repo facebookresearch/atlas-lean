@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/MorphismProperty/TransfiniteComposition.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "11c6d3309ee058b9b3ef81700c19edca20ca3d0c1a85332fb3236187fb3b80c3", "rationale": "Retain the actual original ordinal diagram under cobase change, and expose its pushed-out stage object on the original root arrow for direct reuse."}
+  ]
+}

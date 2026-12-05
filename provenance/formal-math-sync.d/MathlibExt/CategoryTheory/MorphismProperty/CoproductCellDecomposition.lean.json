@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/MorphismProperty/CoproductCellDecomposition.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "43853132ac375b7062584f08bc011a59f63145687077b4e18ac950afc1ade95f", "rationale": "Retain the literal original coordinate switches and their pushout squares; expose the square as an equality on the two actual coproduct injections."}
+  ]
+}
