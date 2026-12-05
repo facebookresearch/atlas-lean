@@ -42,7 +42,8 @@ of admissible predictions, and `π` gives weights to the binary vectors: a poste
   probability distribution (alignment or base-pairing probabilities), and the consensus estimator
   `consensus π γ`, whose coordinate `i` is `1` exactly when `p_i > 1 / (γ + 1)`.
 * `exclusionSpace F`: the binary vectors with at most one coordinate equal to `1` in each index
-  set of the family `F`, as for alignments and secondary structures.
+  set of the family `F`; the source writes the spaces of pairwise alignments and of RNA secondary
+  structures in this form (Appendix, "Discrete (binary) spaces in bioinformatics").
 
 ## Main results
 
