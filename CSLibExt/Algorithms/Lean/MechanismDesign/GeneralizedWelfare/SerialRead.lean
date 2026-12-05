@@ -28,7 +28,10 @@ An `SInstance` holds `u` and `g` as lists of rows of binary rationals (`BQ`), th
 as a list, and the threshold. The numbers of types `n + 1` and outcomes `m + 1` are parameters of
 the procedures in this file; `SerialBits` reads them from a header of a self-delimiting bit
 encoding and validates the tables against them. Costs are counted in Cslib's `TimeM ℕ`;
-every tick is a step of an explicit structurally recursive program.
+every tick is a step of an explicit recursive program. The programs of this file recurse
+structurally; the additions and comparisons of `BitCost` (`addC`, `leAux`) recurse on a pair of
+bit lists by well-founded recursion, so `decide` does not evaluate them, but their equations
+rewrite.
 
 Charged:
 
@@ -45,41 +48,61 @@ Not charged: loop control (a loop index and the program text indexed by it), the
 index carried by the recursion of the row scan (one `Fin (m + 1)` per frame, depth `m`), and
 keeping the head pointers of the input lists. Between iterations, the check keeps one Boolean
 (`allLoopT`) and the weighted-sum loop one binary rational (`wsumLoopT`); no table of
-intermediate results is formed. The only working copy of input data is the current objective
-row, and every access to it is a serial read (`ltAtT`). The mechanism is emitted as a bit
-string (`outCode`), decodable by `decOutT` (`decOutT_enc`).
+intermediate results is formed. The only whole row copied is the current objective row, one at
+a time, and every access to it is a serial read (`ltAtT`). The procedures also hold temporary
+copies of individual entries: the four entries read by one promise test (`checkEntryT`), the
+entries compared by one scan step (`ltAtT`), and the weight and chosen value of the current
+type (`wsumLoopT`). The cost theorems count ticks; they do not bound peak memory.
+
+The mechanism is emitted as a bit string (`outCode`) with no record count. Given the number
+`k` of records, and when all `k` transfers have positive denominators, `decOutT k` reads the
+`k` records back and leaves any following suffix unread (`decOutT_enc`).
 
 ## Algorithm
 
-1. Promise check (`checkT`): for every `θ, o`, read `g θ o, u θ o, g 0 o, u 0 o` and test
-   `g θ o - u θ o = g 0 o - u 0 o`. This decides `IsGeneralizedWelfare` exactly (`checkT_ret`).
+1. Promise check (`checkT`): for every `θ, o`, compare the two raw differences formed from
+   `g θ o, u θ o, g 0 o, u 0 o`. When every input denominator is positive, these comparisons
+   decide `IsGeneralizedWelfare` exactly (`checkT_ret`).
 2. Rows (`chosenValueT`): copy the row `g θ ·` serially and scan it for the least-indexed
    maximizer; every comparison reads both entries serially from the copied row, and the chosen
    value is read out serially at the end.
 3. Weighted objective (`wsumLoopT`): for `θ = 0, 1, …`, read the weight of `θ`, compute the
    chosen value, and add the product to the accumulator; then copy the threshold and compare.
    Answer `check && compare`. The sum is an expectation only for probability weights.
-4. Mechanism (`serialMechanismT`): for each type, the chosen outcome in unary and the transfer
-   `g θ o - u θ o` read from the same row, which is `v (o θ)` under the promise.
+4. Mechanism (`serialMechanismT`): for each type `θ`, the chosen outcome `o` in unary and the
+   transfer `g θ o - u θ o`, with `g θ o` taken from the copied row and `u θ o` read from `u`;
+   under the promise this is `v o`.
+
+With positive denominators, the raw arithmetic implements rational comparison and subtraction.
+This can fail for a zero denominator: `1 / 0` has Lean value `0`, but
+the comparison `1 / 0 ≤ 0 / 1` cross-multiplies to `1 ≤ 0` and fails. The correctness theorems
+below therefore assume `SInstance.WellFormed` (every input denominator is positive). The
+bit-string decoder of `SerialBits` rejects zero denominators.
 
 ## Main results
 
-* `serialDecideT_ret` gives the arithmetic answer `samdDecideG` on well-formed data. For
-  nonnegative type weights, `serialDecideT_eq_true_iff` identifies that answer with the promise
-  and the existence of a nonmanipulable mechanism reaching the weighted threshold.
-* `serialMechanismT_ret`: the output is the code of the outcomes and transfers of
-  `gMechanism`; under the promise this is the mechanism of Theorem 3.
-* `serialDecideT_time_le`, `serialMechanismT_time_le`: at most `3000 (S + 2)^5` and
-  `200 (S + 2)^4` ticks for `S = inputBits` in the shape `Shape`.
+* `serialDecideT_ret`: when every input denominator is positive, the answer is `samdDecideG`
+  of the rational instance. With nonnegative type weights as well, `serialDecideT_eq_true_iff`
+  identifies that answer with the promise and the existence of a nonmanipulable mechanism
+  reaching the weighted threshold.
+* `serialMechanismT_ret`: when every input denominator is positive, the output is the code of
+  the outcomes and transfers of `gMechanism`; under the promise this is the mechanism of
+  Theorem 3.
+* `serialDecideT_time_le_explicit`, `serialMechanismT_time_le_explicit`: explicit tick bounds in
+  `n`, `m` and the structural size `S = inputBits`, for every instance.
+* `serialDecideT_time_le`, `serialMechanismT_time_le`: in the declared shape `Shape n m`, at
+  most `3000 (S + 2)^5` and `200 (S + 2)^4` ticks.
 
 ## Qualifications
 
 * `toGInstance` reads entries missing from the lists as `0`; under `Shape` (which `SerialBits`
   validates) none is missing.
-* The theorems need only nonnegative type weights. Reading `expectedValue` as an expectation
-  needs the weights to sum to one as well.
-* `inputBits` is a structural size (`bitsQ` counts three fields and one separator). The bound
-  in terms of the length of an actual encoding is `SerialBits.decideBitsT_time_le`.
+* The economic equivalence `serialDecideT_eq_true_iff` needs nonnegative type weights, not
+  weights summing to one. Reading `expectedValue` as an expectation needs the weights to sum to
+  one as well.
+* In the declared shape, `S = inputBits` and the code length `|w|` satisfy `S ≤ |w| ≤ 8 S`
+  (`SerialBits.inputBits_le_length`, `SerialBits.length_le_inputBits`). Outside that shape either
+  inequality can fail. `SerialBits.decideBitsT_time_le` bounds decision time for every string.
 * This is a count of steps of explicit list programs under the charges above, not a step count
   of a Turing machine; no machine is constructed and no simulation overhead is proved.
 -/
@@ -319,7 +342,7 @@ theorem subQT_time_le (x y : BQ) (L : ℕ) (hx : lenQ x ≤ L) (hy : lenQ y ≤ 
   have := addQT_time_le x (negQ y) L hx (by rw [lenQ_negQ]; exact hy)
   simp only [subQT, TimeM.time_bind, TimeM.time_tick]; omega
 
-/-- Equality of binary rationals: two comparisons. -/
+/-- Compare raw encodings in both directions; with positive denominators this tests equality. -/
 def eqQT (x y : BQ) : TimeM ℕ Bool := do
   let a ← leQT x y
   let b ← leQT y x
@@ -506,7 +529,10 @@ def decOutT : ℕ → Dec (List (ℕ × BQ))
   | k + 1 => seqT decUnaryT fun o => seqT decQT fun q => seqT (decOutT k) fun l =>
       retD ((o, q) :: l)
 
-/-- The output code is self-delimiting: it decodes back to the outcomes and transfers. -/
+/-- **Record decoding.** Given the number `k` of records, and when every transfer has a positive
+denominator, `decOutT k` reads the code of the `k` outcomes and transfers back and leaves any
+following suffix unread. The output carries no record count: the one-record code `c` is a proper
+prefix of the two-record code `c ++ c`. -/
 theorem decOutT_enc : ∀ {k : ℕ} (f : Fin k → ℕ × BQ), (∀ i, Pos (f i).2) →
     ∀ rest : List Bool, (decOutT k (outCode f ++ rest)).ret = some (List.ofFn f, rest)
   | 0, _, _, rest => by simp [decOutT, outCode, retD]
@@ -542,7 +568,9 @@ def SInstance.Shape (I : SInstance) (n m : ℕ) : Prop :=
   I.u.length = n + 1 ∧ I.g.length = n + 1 ∧ I.prior.length = n + 1 ∧
     (∀ r ∈ I.u, r.length = m + 1) ∧ (∀ r ∈ I.g, r.length = m + 1)
 
-/-- Encoded length of an instance. -/
+/-- Structural size of an instance: `bitsQ` of every entry plus one per table row. This is not the
+length of a code: `SerialBits.inputBits_le_length` and `SerialBits.length_le_inputBits` compare
+the two in the declared shape only. -/
 def SInstance.inputBits (I : SInstance) : ℕ :=
   tableBits I.u + tableBits I.g + listBits I.prior + bitsQ I.threshold
 
@@ -554,7 +582,9 @@ def SInstance.toGInstance (I : SInstance) (n m : ℕ) : GInstance ℚ (n + 1) m 
 
 /-! ### The serial algorithm -/
 
-/-- Promise check at entry `(θ, o)`: `g θ o - u θ o = g 0 o - u 0 o`, with four serial reads. -/
+/-- Read four entries and compare the raw differences at `(θ, o)` and `(0, o)`. When all four
+entries have positive denominators, the result tests the rational equality
+`g θ o - u θ o = g 0 o - u 0 o`. -/
 def checkEntryT (I : SInstance) (θ o : ℕ) : TimeM ℕ Bool := do
   TimeM.tick 1
   let g ← read2T I.g θ o
@@ -624,7 +654,9 @@ def serialMechanismT (I : SInstance) (n m : ℕ) : TimeM ℕ (List Bool) := do
   let out ← mechLoopT I m (k := n + 1) (fun θ => θ.val) []
   pushT out []
 
-/-- The transfer computed for type `θ`: `g θ o - u θ o` at the chosen outcome `o`. -/
+/-- The transfer computed for type `θ`: the binary-rational difference `g θ o - u θ o` at the
+chosen outcome `o`. Its denominator is the product of the two input denominators, so its value is
+the rational difference when both are positive. -/
 def transferQ (I : SInstance) (m θ : ℕ) : BQ :=
   (subQT (chosenValueT I m θ).ret.2 (read2T I.u θ (chosenValueT I m θ).ret.1).ret).ret
 
@@ -651,7 +683,7 @@ theorem checkEntryT_ret (hI : I.WellFormed) (θ o : ℕ) :
   rw [eqQT_ret (subQT_pos (pg θ o) (pu θ o)) (subQT_pos (pg 0 o) (pu 0 o)),
     subQT_qval (pg θ o) (pu θ o), subQT_qval (pg 0 o) (pu 0 o)]
 
-/-- The serial check decides the promise exactly. -/
+/-- When every input denominator is positive, the serial check decides the promise exactly. -/
 theorem checkT_ret (hI : I.WellFormed) :
     (checkT I n m).ret = checkGeneralizedWelfare (I.toGInstance n m).u (I.toGInstance n m).g 0 := by
   rw [Bool.eq_iff_iff, checkGeneralizedWelfare, decide_eq_true_iff]
@@ -674,8 +706,8 @@ theorem chosenValueT_ret (hI : I.WellFormed) (θ : Fin (n + 1)) :
   simp only [chosenValueT, TimeM.ret_bind, TimeM.ret_pure, rowT_ret, readT_ret]
   exact ⟨h, by rw [h]; rfl⟩
 
-/-- **Decision correctness.** On a well-formed instance, the serial procedure computes the
-table-read decision, equal to `samdDecideG` of the denoted rational instance. -/
+/-- **Decision correctness.** When every input denominator is positive, the serial procedure
+computes the table-read decision, equal to `samdDecideG` of the denoted rational instance. -/
 theorem serialDecideT_ret (hI : I.WellFormed) :
     (serialDecideT I n m).ret = samdDecideG (I.toGInstance n m) 0 := by
   have hc := checkT_ret (n := n) (m := m) hI
@@ -703,8 +735,9 @@ theorem serialDecideT_ret (hI : I.WellFormed) :
       chosen_toInstance (I.toGInstance n m) 0 hgw]
     rfl
 
-/-- With nonnegative weights, the serial procedure answers `true` exactly when `g` is a welfare
-function for `u` and some nonmanipulable mechanism reaches the weighted threshold. -/
+/-- When every input denominator is positive and the type weights are nonnegative, the serial
+procedure answers `true` exactly when `g` is a welfare function for `u` and some nonmanipulable
+mechanism reaches the weighted threshold. The weights need not sum to one. -/
 theorem serialDecideT_eq_true_iff (hI : I.WellFormed)
     (hp : ∀ θ : Fin (n + 1), 0 ≤ (I.toGInstance n m).prior θ) :
     (serialDecideT I n m).ret = true ↔
@@ -713,8 +746,9 @@ theorem serialDecideT_eq_true_iff (hI : I.WellFormed)
   rw [serialDecideT_ret hI]
   exact samdDecideG_eq_true_iff _ 0 hp
 
-/-- **Construction correctness.** The serial construction emits the code of the outcomes and
-transfers of `gMechanism`; under the promise these are the mechanism of Theorem 3
+/-- **Construction correctness.** When every input denominator is positive, the serial
+construction emits the code of the outcomes and transfers of `gMechanism`, and every emitted
+transfer has a positive denominator; under the promise these are the mechanism of Theorem 3
 (`gMechanism_eq_mechanism`). -/
 theorem serialMechanismT_ret (hI : I.WellFormed) :
     (serialMechanismT I n m).ret = outCode (fun θ : Fin (n + 1) =>
@@ -748,7 +782,7 @@ theorem lenQ_read2T_le (t : List (List BQ)) (θ o : ℕ) :
 theorem lenQ_readT_le (l : List BQ) (i : ℕ) : lenQ (readT l i).ret ≤ listBits l + 1 := by
   rw [readT_ret]; exact lenQ_getD_le l i
 
-/-- Per-entry cost bound of the promise check, for tables of at most `S` encoded bits. -/
+/-- Per-entry cost bound of the promise check, for tables of structural size at most `S`. -/
 def entryBound (S : ℕ) : ℕ := 4 * S + 7 + 2 * opBound (S + 1) + 2 * opBound (3 * (S + 1) + 1)
 
 theorem checkEntryT_time_le (I : SInstance) (S : ℕ) (hu : tableBits I.u ≤ S)
@@ -813,9 +847,14 @@ theorem chosenValueT_time_le (I : SInstance) (S : ℕ) (hg : tableBits I.g ≤ S
   simp only [chosenValueT, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure]
   omega
 
-/-- **Serial cost, explicit form.** In the stated shape, with `S` encoded input bits and
-`L = 1 + (n + 1)(6(S + 1) + 3)` bounding the accumulator, the serial procedure takes at most
-this many ticks. -/
+/-- **Serial cost, explicit form.** For every instance and declared dimensions `n`, `m`, with
+structural size `S = inputBits` and `L = 1 + (n + 1)(6(S + 1) + 3)` bounding the length of the
+accumulator, the serial procedure takes at most `C + R + W + A + S + opBound L + 1` ticks, where
+`C = (n + 1)((m + 1) entryBound S + (m + 1)) + (n + 1)` bounds the promise check,
+`R = (n + 1)(S + 2 + m (2(S + 1) + opBound (S + 1)) + S + 1)` the row scans,
+`W = (n + 1)(S + 1)` the weight reads, and `A = (n + 1)(opBound (S + 1) + opBound L)` the
+multiplications and additions of the accumulator; `S + opBound L + 1` pays for copying the
+threshold, the final comparison and the answer. No shape hypothesis is needed. -/
 theorem serialDecideT_time_le_explicit (I : SInstance) :
     (serialDecideT I n m).time ≤
       ((n + 1) * ((m + 1) * entryBound I.inputBits + (m + 1)) + (n + 1)) +
@@ -850,9 +889,9 @@ theorem serialDecideT_time_le_explicit (I : SInstance) :
     copyQT_time]
   omega
 
-/-- **Serial cost, polynomial form.** For an instance with `n + 1` types and `m + 1` outcomes
-in the stated shape and `S` encoded input bits, the serial procedure, which reads `u`, `g`,
-the type weights and the threshold serially under the module's charges, takes at most
+/-- **Serial cost, polynomial form.** For an instance in the declared shape (`n + 1` types and
+`m + 1` outcomes) with structural size `S = inputBits`, the serial procedure, which reads `u`,
+`g`, the type weights and the threshold serially under the module's charges, takes at most
 `3000 (S + 2)^5` ticks. -/
 theorem serialDecideT_time_le (I : SInstance) (hS : I.Shape n m) :
     (serialDecideT I n m).time ≤ 3000 * (I.inputBits + 2) ^ 5 := by
@@ -905,7 +944,8 @@ theorem serialDecideT_time_le (I : SInstance) (hS : I.Shape n m) :
         have h5 : T ^ 4 ≤ T ^ 5 := Nat.pow_le_pow_right (by omega) (by omega)
         nlinarith
 
-/-- A bound on the length of the code of one transfer, for input tables of `S` bits. -/
+/-- A bound on the length of the code of one transfer, for input tables of structural size at
+most `S`. -/
 def transferCodeBound (S : ℕ) : ℕ := 2 * (3 * (3 * (S + 1) + 1) + 1) + 4
 
 /-- A bound on the ticks of one type in the construction of the mechanism. -/
@@ -943,8 +983,11 @@ theorem mechLoopT_bound (I : SInstance) (m S : ℕ) (hu : tableBits I.u ≤ S)
     rw [Nat.succ_mul, Nat.succ_mul]
     constructor <;> omega
 
-/-- **Construction cost, explicit form.** The emission of the mechanism takes at most this
-many ticks, including writing and finally reversing the output. -/
+/-- **Construction cost, explicit form.** For every instance and declared dimensions `n`, `m`,
+with structural size `S = inputBits`, the emission of the mechanism takes at most
+`(n + 1) mechStepBound m S + (n + 1)(m + 1 + transferCodeBound S)` ticks: the first term bounds
+the row scans, reads, subtractions and writes of the `n + 1` types, the second the final
+reversal of the output. No shape hypothesis is needed. -/
 theorem serialMechanismT_time_le_explicit (I : SInstance) :
     (serialMechanismT I n m).time ≤ (n + 1) * mechStepBound m I.inputBits +
       (n + 1) * (m + 1 + transferCodeBound I.inputBits) := by
@@ -955,8 +998,8 @@ theorem serialMechanismT_time_le_explicit (I : SInstance) :
   simp only [List.length_nil, zero_add] at l
   omega
 
-/-- **Construction cost, polynomial form.** In the stated shape, the emission of the
-mechanism takes at most `200 (S + 2)^4` ticks for `S = inputBits`. -/
+/-- **Construction cost, polynomial form.** In the declared shape, the emission of the
+mechanism takes at most `200 (S + 2)^4` ticks, for the structural size `S = inputBits`. -/
 theorem serialMechanismT_time_le (I : SInstance) (hS : I.Shape n m) :
     (serialMechanismT I n m).time ≤ 200 * (I.inputBits + 2) ^ 4 := by
   obtain ⟨-, hgl, hpl, -, hgr⟩ := hS

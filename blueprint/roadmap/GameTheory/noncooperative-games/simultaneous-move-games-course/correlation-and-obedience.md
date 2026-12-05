@@ -23,7 +23,9 @@ After this unit you can:
 A **recommendation law** is any probability distribution $\psi$ on pure profiles. Nothing requires it to be independent, and nothing yet requires it to be obeyed.
 
 Player $i$, told to play $j$, compares obeying with switching to $k$. The **unconditional obedience inequality** for $(i, j, k)$ is
+
 $$\sum_{s :\ s_i = j} \psi(s)\, \big[u_i(k, s_{-i}) - u_i(s)\big] \le 0.$$
+
 $\psi$ is a **correlated equilibrium** if this holds for every player $i$ and all actions $j, k \in A_i$ (Hart and Mas-Colell 2000, §2, inequality (2.1b); Osborne and Rubinstein, §3.3).
 
 - If $\psi_i(j) = \Pr(s_i = j) > 0$, dividing by it gives the conditional form: told $j$, the expected gain from switching to $k$, given the recommendation, is at most 0.
@@ -97,3 +99,5 @@ It is not a product: each player stays with probability $\tfrac13$, so a product
 - Chicken: [Aumann's correlated equilibrium of Chicken](../correlated-equilibria/chicken-ce-is-correlated-eq.md) and [it is not a product](../correlated-equilibria/chicken-ce-not-product.md).
 - Repeated play, used but not developed here: [no conditional regret characterises correlated equilibria](../correlated-equilibria/is-correlated-eq-empirical-iff.md); the dynamics are in [adaptive heuristics](../adaptive-heuristics/README.md) and [no-regret dynamics](../no-regret-dynamics/README.md).
 - Lean names: `MathlibExt.GameTheory.CorrelatedEquilibrium.IsCorrelatedEq` (stated in cost form), `MathlibExt.GameTheory.CorrelatedEquilibrium.sum_mul_switchGain`, `MathlibExt.GameTheory.NashCorrelatedBridge.isCorrelatedEq_productDist_of_isMixedNash`, `MathlibExt.GameTheory.CorrelatedEquilibrium.chickenCE_isCorrelatedEq`, `MathlibExt.GameTheory.CorrelatedEquilibrium.chickenCE_not_product`, `MathlibExt.GameTheory.CorrelatedEquilibrium.isCorrelatedEq_empirical_iff`.
+
+- [`diag_isCorrelatedEq`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExtTest/GameTheory/StrategicFormExercises/CorrelationObedience.lean#L52), [`antiDiag_not_isCorrelatedEq`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExtTest/GameTheory/StrategicFormExercises/CorrelationObedience.lean#L84), [`fair_expected_payoff`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExtTest/GameTheory/StrategicFormExercises/CorrelationObedience.lean#L105), [`diag_expected_payoff`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExtTest/GameTheory/StrategicFormExercises/CorrelationObedience.lean#L111).

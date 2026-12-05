@@ -326,8 +326,7 @@ theorem decQT_sound {w : List Bool} {q : BQ} {rest : List Bool}
   obtain ⟨e3, hd⟩ := decDenT_sound h3
   exact ⟨by rw [e1, e2, e3]; simp [encQ], hd⟩
 
-/-- The code of rationals with positive denominators is prefix-free. Lists and tables of codes
-are prefix-free only for a supplied length or shape (see `decQsT_sound`, `decRowsT_sound`). -/
+/-- The code of rationals with positive denominators is prefix-free. -/
 theorem encQ_prefix_free {x y : BQ} (hx : Pos x) (hy : Pos y) {r r' : List Bool}
     (h : encQ x ++ r = encQ y ++ r') : x = y ∧ r = r' := by
   have hd := decQT_enc x hx r
