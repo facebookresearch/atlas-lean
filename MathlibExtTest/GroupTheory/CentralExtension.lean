@@ -22,7 +22,7 @@ import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace CentralExtensionTest
+namespace MathlibExtTest.GroupTheory.CentralExtension
 
 universe u v
 
@@ -102,4 +102,4 @@ example (g : P →* P × Z) (hg : firstProjection.comp g = MonoidHom.id P) :
     firstProjection.comp g = MonoidHom.id P := hg
     _ = firstProjection.comp firstLift := by ext x; rfl
 
-end CentralExtensionTest
+end MathlibExtTest.GroupTheory.CentralExtension

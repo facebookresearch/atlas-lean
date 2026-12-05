@@ -32,8 +32,10 @@ data.
 
 ## References
 
-J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
-second edition, Chapter I (factor-set construction background).
+C. A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press (1994),
+Section 6.6, Theorem 6.6.7, and "Change of Based Section" 6.6.8.
+The general group-extension construction is written here with multiplicative coefficients,
+trivial action, and the coordinates ordered as `G × A`.
 -/
 
 @[expose] public section

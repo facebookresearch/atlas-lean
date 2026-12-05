@@ -21,18 +21,19 @@ public import Mathlib.GroupTheory.IsPerfect
 # Central and universal group extensions
 
 An extension `1 → N → E → G → 1` is central when the kernel of its
-projection is contained in `Z(E)`. Universality also requires that every
-central extension of the same base group receive a unique homomorphism
-from `E` commuting with the two projections. Target kernel and total-group
-universes are specified explicitly.
+projection is contained in `Z(E)`. Exactness gives `S.inl.range = S.rightHom.ker`,
+so this is equivalent to the image of the inclusion being contained in `Z(E)`.
+Universality requires a unique homomorphism over `G` into every central
+extension of `G`, with the target kernel and total-group universes specified.
 
-For a perfect group `P`, two homomorphisms `f,g : P → E` with `q ∘ f = q ∘ g`
-are equal whenever `ker(q) ⊆ Z(E)`. The lifting uniqueness lemma does not
-require `q` to be surjective.
+For perfect `P`, the commutator uniqueness argument also applies to
+`f,g : P → E` with `q ∘ f = q ∘ g` and `ker(q) ⊆ Z(E)`; surjectivity of
+`q` is unnecessary.
+
 ## References
 
-J. S. Milne, *Group Theory*, version 4.01 (2025), Chapter 3.
-C. A. Weibel, *The K-book*, Chapter III.
+C. A. Weibel, *The K-book*, Chapter III, Definition 5.3.1 and Lemma 5.3.3.
+J. S. Milne, *Group Theory*, version 4.01 (2025), Chapter 3, "Extensions of groups".
 -/
 
 @[expose] public section
@@ -43,7 +44,10 @@ namespace GroupExtension
 
 variable {N : Type u} {E : Type v} {G : Type w} [Group N] [Group E] [Group G]
 
-/-- A group extension is central if the kernel of the projection lies in the center. -/
+/-- **Central group extension.** The predicate is `S.rightHom.ker ≤ Subgroup.center E`.
+By `S.range_inl_eq_ker_rightHom`, this is equivalent to
+`S.inl.range ≤ Subgroup.center E`.
+-/
 def IsCentral (S : GroupExtension N E G) : Prop :=
   S.rightHom.ker ≤ Subgroup.center E
 
@@ -70,7 +74,11 @@ variable {P : Type u} {E : Type v} {G : Type w} [Group P] [Group E] [Group G]
 open Subgroup
 open scoped commutatorElement
 
-/-- If `q` has central kernel and `q ∘ f = q ∘ g`, then `f = g` for perfect `P`. -/
+/-- **Uniqueness of lifts from a perfect group.** If `ker(q) ⊆ Z(E)` and `q ∘ f = q ∘ g`, then
+`f=g` for perfect `P`. This is the commutator argument of Weibel, *The K-book*,
+Chapter III, Lemma 5.3.3, in the more general form that does not require `q` to be surjective
+or `P` to be given as the total group of an extension.
+-/
 theorem eq_of_comp_eq_of_ker_le_center {q : E →* G} (hq : q.ker ≤ Subgroup.center E)
     {f g : P →* E} (h : q.comp f = q.comp g) [hP : Group.IsPerfect P] : f = g := by
   have h_comm_le : commutator P ≤ f.eqLocus g := by

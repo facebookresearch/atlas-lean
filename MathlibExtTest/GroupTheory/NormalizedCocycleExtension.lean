@@ -18,8 +18,8 @@ import Mathlib.Algebra.Group.PUnit
 /-! A nontrivial normalized cocycle on C₂ gives an element of order four in its extension. -/
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-namespace NormalizedCocycleConcreteExtension
-open NormalizedCocycleExtension
+namespace MathlibExtTest.GroupTheory.NormalizedCocycleExtension
+open _root_.NormalizedCocycleExtension
 
 private abbrev G := Multiplicative (ZMod 2)
 private abbrev A := Multiplicative (ZMod 2)
@@ -91,4 +91,4 @@ example : ¬ (extension c).IsUniversal := by
   have hx : twist.toHom x = x := DFunLike.congr_fun (ht.trans hi.symm) x
   exact (by decide : twist.toHom x ≠ x) hx
 
-end NormalizedCocycleConcreteExtension
+end MathlibExtTest.GroupTheory.NormalizedCocycleExtension
