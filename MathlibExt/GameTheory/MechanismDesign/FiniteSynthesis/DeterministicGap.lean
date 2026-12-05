@@ -61,7 +61,7 @@ def prof (t : Fin 2) : Reports Types := fun _ ↦ t
 theorem eq_prof (r : Reports Types) : r = prof (r ()) := rfl
 
 theorem update_prof (a b : Fin 2) : Function.update (prof a) () b = prof b :=
-  update_unit _ _
+  Function.update_eq_const_of_subsingleton () b (prof a)
 
 theorem sum_profile {M : Type*} [AddCommMonoid M] (g : Reports Types → M) :
     ∑ r, g r = g (prof 0) + g (prof 1) := by
