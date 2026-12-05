@@ -43,7 +43,8 @@ private theorem sameBackward : (compare 7 false).backward := (bisimulation_iff.m
 private theorem sameSafeForward : (compare 7 false).safeForward :=
   safeForward_of_forward sameForward
 private theorem sameSafeBackward : (compare 7 false).safeBackward :=
-  safeBackward_of_safeForward ⟨prints 7, rfl⟩ Set.subsingleton_singleton sameSafeForward
+  safeBackward_of_safeForward_of_source_nonempty_of_target_subsingleton ⟨prints 7, rfl⟩
+    Set.subsingleton_singleton sameSafeForward
 private theorem sameSpec : (compare 7 false).preservesSpec primeOutput :=
   preservesSpec_of_safeBackward sameSafeBackward primeOutput
 private theorem sameSafety : (compare 7 false).preservesSafety :=
