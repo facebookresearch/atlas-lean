@@ -35,11 +35,17 @@ the consensus estimator is `(1, 0, 1)`; for `γ = 1/2` it is `2/3` and the conse
   posterior weight `2/5`, and it is not a `1`-centroid estimator: the expected numbers of correct
   coordinates are `37/20` at `(1, 0, 1)` against `31/20` at `(0, 1, 1)`, computed directly and from
   the marginal formula.
-* For `α = (1, 3, 1, 1)`, `γ = (α₁ + α₄) / (α₂ + α₃) = 1/2`: the gain `TP + 3 TN - FP - FN` has
-  expected value `13/5` at `(0, 0, 1)` and `19/10` at `(1, 0, 1)` (computed directly), and its
-  maximum expected gain estimator over `exclusionSpace F` is exactly `(0, 0, 1)`.
+* For `α = (1, 3, 2, 1)`, `γ = (α₁ + α₄) / (α₂ + α₃) = 2/5`, whose threshold `5/7` is above every
+  marginal: the gain `TP + 3 TN - 2 FP - FN` has expected value `12/5` at `(0, 0, 0)` and `23/10`
+  at `(0, 0, 1)` (computed directly), and its maximum expected gain estimator over
+  `exclusionSpace F` is exactly `(0, 0, 0)`. The swapped ratio `(α₁ + α₃) / (α₂ + α₄) = 3/4` would
+  give `(0, 0, 1)` instead, so the example tells the two apart.
 * Coordinates below the threshold are excluded: `p₁ = 2/5 < 1/2`, so every `1`-centroid estimator
   has `y₁ = 0`; `p₀ = 11/20 < 2/3`, so every `1/2`-centroid estimator has `y₀ = 0`.
+* `gammaCentroid_characterization` applied to this posterior: the delta-gain estimator, the
+  reduction for `α = (1, 3, 2, 1)`, the marginal formula, the exclusion clause and item 3; and its
+  Hamming clause, with expected Hamming losses `23/20` at `(1, 0, 1)`, the `1`-centroid estimator,
+  and `29/20` at `(0, 1, 1)`.
 * Boundary: on one coordinate with `π = 1/2` on each of `(1)` and `(0)`, the marginal is `1/2`,
   equal to the threshold for `γ = 1`, and both vectors are `1`-centroid estimators: the uniqueness
   clause needs its hypothesis.
@@ -49,19 +55,19 @@ open scoped Finset
 
 namespace Cslib.Bioinformatics.GammaCentroid.Test
 
-/-- The first structure, `(1, 0, 1)`. -/
+/-- The first vector, `(1, 0, 1)`. -/
 def a : Fin 3 → Bool := ![true, false, true]
 
-/-- The second structure, `(0, 1, 1)`. -/
+/-- The second vector, `(0, 1, 1)`. -/
 def b : Fin 3 → Bool := ![false, true, true]
 
-/-- The third structure, `(1, 0, 0)`. -/
+/-- The third vector, `(1, 0, 0)`. -/
 def c : Fin 3 → Bool := ![true, false, false]
 
-/-- The fourth structure, `(0, 0, 0)`. -/
+/-- The fourth vector, `(0, 0, 0)`. -/
 def d : Fin 3 → Bool := ![false, false, false]
 
-/-- The example posterior. -/
+/-- The example posterior on the binary vectors of length `3`. -/
 noncomputable def π (θ : Fin 3 → Bool) : ℝ :=
   if θ = a then 3 / 10 else if θ = b then 2 / 5 else if θ = c then 1 / 4 else
     if θ = d then 1 / 20 else 0
@@ -136,11 +142,6 @@ theorem marginal_two : marginal π 2 = 7 / 10 := by
   rw [marginal, Finset.sum_filter, sum_eq _ fun θ h => by simp [h], π_a, π_b, π_c, π_d]
   norm_num [a, b, c, d]
 
--- The thresholds `1 / (γ + 1)` for `γ = 1` and `γ = 1/2`.
-example : (1 : ℝ) / (1 + 1) = 1 / 2 := by norm_num
-
-example : (1 : ℝ) / (1 / 2 + 1) = 2 / 3 := by norm_num
-
 theorem consensus_one : consensus π 1 = a := by
   funext i
   fin_cases i <;> norm_num [consensus, marginal_zero, marginal_one, marginal_two, a]
@@ -166,11 +167,11 @@ theorem consensus_half_mem : consensus π (1 / 2) ∈ exclusionSpace F :=
   consensus_mem_exclusionSpace π π_nonneg sum_π π_supp (by norm_num) (by norm_num)
 
 -- `(1, 0, 1)` is a `1`-centroid estimator over `exclusionSpace F`, and the only one.
-example : IsGammaCentroidEstimator π (exclusionSpace F) 1 a := by
+theorem isGammaCentroidEstimator_one_a : IsGammaCentroidEstimator π 1 (exclusionSpace F) a := by
   rw [← consensus_one]
   exact isGammaCentroidEstimator_consensus π sum_π (by norm_num) consensus_one_mem
 
-theorem eq_a_of_one {y : Fin 3 → Bool} (hy : IsGammaCentroidEstimator π (exclusionSpace F) 1 y) :
+theorem eq_a_of_one {y : Fin 3 → Bool} (hy : IsGammaCentroidEstimator π 1 (exclusionSpace F) y) :
     y = a := by
   rw [← consensus_one]
   exact eq_consensus_of_isGammaCentroidEstimator π sum_π (by norm_num) consensus_one_mem
@@ -178,12 +179,12 @@ theorem eq_a_of_one {y : Fin 3 → Bool} (hy : IsGammaCentroidEstimator π (excl
 
 -- `(0, 0, 1)` is a `1/2`-centroid estimator over `exclusionSpace F`, and the only one.
 theorem isGammaCentroidEstimator_half :
-    IsGammaCentroidEstimator π (exclusionSpace F) (1 / 2) ![false, false, true] := by
+    IsGammaCentroidEstimator π (1 / 2) (exclusionSpace F) ![false, false, true] := by
   rw [← consensus_half]
   exact isGammaCentroidEstimator_consensus π sum_π (by norm_num) consensus_half_mem
 
 theorem eq_of_half {y : Fin 3 → Bool}
-    (hy : IsGammaCentroidEstimator π (exclusionSpace F) (1 / 2) y) :
+    (hy : IsGammaCentroidEstimator π (1 / 2) (exclusionSpace F) y) :
     y = ![false, false, true] := by
   rw [← consensus_half]
   exact eq_consensus_of_isGammaCentroidEstimator π sum_π (by norm_num) consensus_half_mem
@@ -191,12 +192,12 @@ theorem eq_of_half {y : Fin 3 → Bool}
 
 -- Non-estimators: `(0, 1, 1)` and `(1, 0, 1)` lie in `exclusionSpace F`, but the first is no
 -- `1`-centroid estimator and the second no `1/2`-centroid estimator.
-example : b ∈ exclusionSpace F ∧ ¬IsGammaCentroidEstimator π (exclusionSpace F) 1 b := by
+example : b ∈ exclusionSpace F ∧ ¬IsGammaCentroidEstimator π 1 (exclusionSpace F) b := by
   refine ⟨by simp [mem_exclusionSpace_F, b], fun h => ?_⟩
   have := congrFun (eq_a_of_one h) 0
   simp [a, b] at this
 
-example : a ∈ exclusionSpace F ∧ ¬IsGammaCentroidEstimator π (exclusionSpace F) (1 / 2) a := by
+example : a ∈ exclusionSpace F ∧ ¬IsGammaCentroidEstimator π (1 / 2) (exclusionSpace F) a := by
   refine ⟨by simp [mem_exclusionSpace_F, a], fun h => ?_⟩
   have := congrFun (eq_of_half h) 0
   simp [a] at this
@@ -216,12 +217,12 @@ theorem update_mem (z : Fin 3 → Bool) (hz : z ∈ exclusionSpace F) (i : Fin 3
       simp at hzk
     · simpa [Function.update_of_ne h] using hzk
 
-example {y : Fin 3 → Bool} (hy : IsGammaCentroidEstimator π (exclusionSpace F) 1 y) :
+example {y : Fin 3 → Bool} (hy : IsGammaCentroidEstimator π 1 (exclusionSpace F) y) :
     y 1 = false :=
   eq_false_of_isGammaCentroidEstimator π sum_π update_mem (by norm_num) hy
     (by norm_num [marginal_one])
 
-example {y : Fin 3 → Bool} (hy : IsGammaCentroidEstimator π (exclusionSpace F) (1 / 2) y) :
+example {y : Fin 3 → Bool} (hy : IsGammaCentroidEstimator π (1 / 2) (exclusionSpace F) y) :
     y 0 = false :=
   eq_false_of_isGammaCentroidEstimator π sum_π update_mem (by norm_num) hy
     (by norm_num [marginal_zero])
@@ -244,40 +245,38 @@ example : expectedGain π (gammaGain 1) b = 31 / 20 := by
     show #{i | c i = b i} = 0 by decide, show #{i | d i = b i} = 1 by decide]
   norm_num
 
--- The marginal formula gives the same values: `(1/10 + 2/5) + 27/20` and `(-1/5 + 2/5) + 27/20`.
-example : expectedGain π (gammaGain 1) a = 37 / 20 := by
-  rw [expectedGain_gammaGain π sum_π, Fin.sum_univ_three, Finset.sum_filter, Fin.sum_univ_three,
-    marginal_zero, marginal_one, marginal_two]
-  norm_num [a]
-
+-- The marginal formula gives the same value at `(0, 1, 1)`: `(-1/5 + 2/5) + 27/20` (at `(1, 0, 1)`
+-- through the characterization below).
 example : expectedGain π (gammaGain 1) b = 31 / 20 := by
   rw [expectedGain_gammaGain π sum_π, Fin.sum_univ_three, Finset.sum_filter, Fin.sum_univ_three,
     marginal_zero, marginal_one, marginal_two]
   norm_num [b]
 
--- The Bayesian maximum likelihood estimator `(0, 1, 1)` maximizes `π` over `exclusionSpace F`,
--- so it is the maximum expected gain estimator for the delta gain; it is no `1`-centroid
--- estimator (above).
-example : IsMaximumExpectedGainEstimator π (fun θ y => if θ = y then 1 else 0)
-    (exclusionSpace F) b := by
-  rw [isMaximumExpectedGainEstimator_delta_iff, isMaxOn_iff]
-  refine ⟨by simp [mem_exclusionSpace_F, b], fun z _ => ?_⟩
-  rw [π_b]
-  unfold π
-  split_ifs <;> norm_num
-
 /-! ### Linear combinations of TP, TN, FP and FN -/
 
-/-- The gain `TP + 3 TN - FP - FN`, the case `α = (1, 3, 1, 1)`. -/
-noncomputable def gain1311 (θ y : Fin 3 → Bool) : ℝ :=
-  1 * truePositives θ y + 3 * trueNegatives θ y - 1 * falsePositives θ y -
+/-- The gain `TP + 3 TN - 2 FP - FN`, the case `α = (1, 3, 2, 1)`. -/
+noncomputable def gain1321 (θ y : Fin 3 → Bool) : ℝ :=
+  1 * truePositives θ y + 3 * trueNegatives θ y - 2 * falsePositives θ y -
     1 * falseNegatives θ y
 
--- Its expected values `13/5` at `(0, 0, 1)` and `19/10` at `(1, 0, 1)`: the gains are
--- `3, 3, 1, 5` and `5, -1, 3, 1` against `a, b, c, d`.
-example : expectedGain π gain1311 ![false, false, true] = 13 / 5 := by
+-- Its expected values `12/5` at `(0, 0, 0)` and `23/10` at `(0, 0, 1)`: the gains are
+-- `1, 1, 5, 9` and `3, 3, 0, 4` against `a, b, c, d`.
+example : expectedGain π gain1321 d = 12 / 5 := by
   rw [expectedGain, sum_eq _ fun θ h => by simp [h], π_a, π_b, π_c, π_d]
-  simp only [gain1311]
+  simp only [gain1321]
+  rw [show truePositives a d = 0 by decide, show trueNegatives a d = 1 by decide,
+    show falsePositives a d = 0 by decide, show falseNegatives a d = 2 by decide,
+    show truePositives b d = 0 by decide, show trueNegatives b d = 1 by decide,
+    show falsePositives b d = 0 by decide, show falseNegatives b d = 2 by decide,
+    show truePositives c d = 0 by decide, show trueNegatives c d = 2 by decide,
+    show falsePositives c d = 0 by decide, show falseNegatives c d = 1 by decide,
+    show truePositives d d = 0 by decide, show trueNegatives d d = 3 by decide,
+    show falsePositives d d = 0 by decide, show falseNegatives d d = 0 by decide]
+  norm_num
+
+example : expectedGain π gain1321 ![false, false, true] = 23 / 10 := by
+  rw [expectedGain, sum_eq _ fun θ h => by simp [h], π_a, π_b, π_c, π_d]
+  simp only [gain1321]
   rw [show truePositives a ![false, false, true] = 1 by decide,
     show trueNegatives a ![false, false, true] = 1 by decide,
     show falsePositives a ![false, false, true] = 0 by decide,
@@ -296,29 +295,126 @@ example : expectedGain π gain1311 ![false, false, true] = 13 / 5 := by
     show falseNegatives d ![false, false, true] = 0 by decide]
   norm_num
 
-example : expectedGain π gain1311 a = 19 / 10 := by
-  rw [expectedGain, sum_eq _ fun θ h => by simp [h], π_a, π_b, π_c, π_d]
-  simp only [gain1311]
-  rw [show truePositives a a = 2 by decide, show trueNegatives a a = 1 by decide,
-    show falsePositives a a = 0 by decide, show falseNegatives a a = 0 by decide,
-    show truePositives b a = 1 by decide, show trueNegatives b a = 0 by decide,
-    show falsePositives b a = 1 by decide, show falseNegatives b a = 1 by decide,
-    show truePositives c a = 1 by decide, show trueNegatives c a = 1 by decide,
-    show falsePositives c a = 1 by decide, show falseNegatives c a = 0 by decide,
-    show truePositives d a = 0 by decide, show trueNegatives d a = 1 by decide,
-    show falsePositives d a = 2 by decide, show falseNegatives d a = 0 by decide]
+-- For `γ = 2/5` the threshold is `5/7`, above every marginal, and for `γ = 3/4` it is `4/7`,
+-- below `p₂ = 7/10` only.
+theorem consensus_twoFifths : consensus π (2 / 5) = d := by
+  funext i
+  fin_cases i <;> norm_num [consensus, marginal_zero, marginal_one, marginal_two, d]
+
+theorem marginal_ne_fiveSevenths : ∀ i, marginal π i ≠ 1 / (2 / 5 + 1) := by
+  intro i
+  fin_cases i <;> norm_num [marginal_zero, marginal_one, marginal_two]
+
+theorem consensus_threeFourths : consensus π (3 / 4) = ![false, false, true] := by
+  funext i
+  fin_cases i <;> norm_num [consensus, marginal_zero, marginal_one, marginal_two]
+
+theorem marginal_ne_fourSevenths : ∀ i, marginal π i ≠ 1 / (3 / 4 + 1) := by
+  intro i
+  fin_cases i <;> norm_num [marginal_zero, marginal_one, marginal_two]
+
+-- `γ = (1 + 1) / (3 + 2) = 2/5`, so the maximum expected gain estimators for
+-- `TP + 3 TN - 2 FP - FN` over `exclusionSpace F` are the `2/5`-centroid estimators: exactly
+-- `(0, 0, 0)`.
+theorem isMaximumExpectedGainEstimator_gain1321_iff (y : Fin 3 → Bool) :
+    IsMaximumExpectedGainEstimator π gain1321 (exclusionSpace F) y ↔ y = d := by
+  have h := isMaximumExpectedGainEstimator_linearGain_iff π (exclusionSpace F)
+    (α₁ := 1) (α₂ := 3) (α₃ := 2) (α₄ := 1) (by norm_num) y
+  rw [show ((1 : ℝ) + 1) / (3 + 2) = 2 / 5 by norm_num] at h
+  rw [show gain1321 = fun θ y => (1 : ℝ) * truePositives θ y + 3 * trueNegatives θ y -
+      2 * falsePositives θ y - 1 * falseNegatives θ y from rfl, h]
+  have hmem : consensus π (2 / 5) ∈ exclusionSpace F :=
+    consensus_mem_exclusionSpace π π_nonneg sum_π π_supp (by norm_num) (by norm_num)
+  constructor
+  · intro hy
+    rw [← consensus_twoFifths]
+    exact eq_consensus_of_isGammaCentroidEstimator π sum_π (by norm_num) hmem
+      marginal_ne_fiveSevenths hy
+  · rintro rfl
+    rw [← consensus_twoFifths]
+    exact isGammaCentroidEstimator_consensus π sum_π (by norm_num) hmem
+
+-- With the swapped ratio `(α₁ + α₃) / (α₂ + α₄) = 3/4` the answer would differ: `(0, 0, 0)` is no
+-- `3/4`-centroid estimator, as the only one is `(0, 0, 1)`.
+example : ¬IsGammaCentroidEstimator π (3 / 4) (exclusionSpace F) d := by
+  intro h
+  have hmem : consensus π (3 / 4) ∈ exclusionSpace F :=
+    consensus_mem_exclusionSpace π π_nonneg sum_π π_supp (by norm_num) (by norm_num)
+  have := congrFun (eq_consensus_of_isGammaCentroidEstimator π sum_π (by norm_num) hmem
+    marginal_ne_fourSevenths h) 2
+  rw [consensus_threeFourths] at this
+  simp [d] at this
+
+/-! ### The characterization on the example -/
+
+-- Item 0: the delta-gain estimator `(0, 1, 1)` maximizes `π` over `exclusionSpace F`.
+example : IsMaximumExpectedGainEstimator π (fun θ y => if θ = y then 1 else 0)
+    (exclusionSpace F) b := by
+  rw [(gammaCentroid_characterization π_nonneg sum_π (exclusionSpace F)).1 b, isMaxOn_iff]
+  refine ⟨by simp [mem_exclusionSpace_F, b], fun z _ => ?_⟩
+  rw [π_b]
+  unfold π
+  split_ifs <;> norm_num
+
+-- The Hamming clause: the expected Hamming losses are `23/20` at `(1, 0, 1)` and `29/20` at
+-- `(0, 1, 1)`, at Hamming distances `0, 2, 1, 2` and `2, 0, 3, 2` from `a, b, c, d`.
+theorem expectedHamming_a : ∑ θ, π θ * (hammingDist θ a : ℝ) = 23 / 20 := by
+  rw [sum_eq _ fun θ h => by simp [h], π_a, π_b, π_c, π_d]
+  rw [show hammingDist a a = 0 by decide, show hammingDist b a = 2 by decide,
+    show hammingDist c a = 1 by decide, show hammingDist d a = 2 by decide]
   norm_num
 
--- `γ = (1 + 1) / (3 + 1) = 1/2`, so the maximum expected gain estimators for `TP + 3 TN - FP - FN`
--- over `exclusionSpace F` are the `1/2`-centroid estimators: exactly `(0, 0, 1)`.
-theorem isMaximumExpectedGainEstimator_gain1311_iff (y : Fin 3 → Bool) :
-    IsMaximumExpectedGainEstimator π gain1311 (exclusionSpace F) y ↔ y = ![false, false, true] := by
-  have h := isMaximumExpectedGainEstimator_linearGain_iff π (exclusionSpace F)
-    (α₁ := 1) (α₂ := 3) (α₃ := 1) (α₄ := 1) (by norm_num) y
-  rw [show ((1 : ℝ) + 1) / (3 + 1) = 1 / 2 by norm_num] at h
-  rw [show gain1311 = fun θ y => (1 : ℝ) * truePositives θ y + 3 * trueNegatives θ y -
-      1 * falsePositives θ y - 1 * falseNegatives θ y from rfl, h]
-  exact ⟨eq_of_half, fun hy => hy ▸ isGammaCentroidEstimator_half⟩
+theorem expectedHamming_b : ∑ θ, π θ * (hammingDist θ b : ℝ) = 29 / 20 := by
+  rw [sum_eq _ fun θ h => by simp [h], π_a, π_b, π_c, π_d]
+  rw [show hammingDist a b = 2 by decide, show hammingDist b b = 0 by decide,
+    show hammingDist c b = 3 by decide, show hammingDist d b = 2 by decide]
+  norm_num
+
+-- The `1`-centroid estimator `(1, 0, 1)` minimizes the expected Hamming loss over
+-- `exclusionSpace F`.
+example : IsMinOn (fun z => ∑ θ, π θ * (hammingDist θ z : ℝ)) (exclusionSpace F) a :=
+  (((gammaCentroid_characterization π_nonneg sum_π (exclusionSpace F)).2.2.2.1 a).mp
+    isGammaCentroidEstimator_one_a).2
+
+-- Conversely, `(0, 1, 1)` does not minimize it (`29/20 > 23/20`), so it is no `1`-centroid
+-- estimator.
+example : ¬IsGammaCentroidEstimator π 1 (exclusionSpace F) b := by
+  rw [(gammaCentroid_characterization π_nonneg sum_π (exclusionSpace F)).2.2.2.1 b, isMinOn_iff]
+  rintro ⟨-, h⟩
+  have hle : ∑ θ, π θ * (hammingDist θ b : ℝ) ≤ ∑ θ, π θ * (hammingDist θ a : ℝ) :=
+    h a (by simp [mem_exclusionSpace_F, a])
+  rw [expectedHamming_a, expectedHamming_b] at hle
+  norm_num at hle
+
+-- Item 1 for `α = (1, 3, 2, 1)`.
+example : IsMaximumExpectedGainEstimator π gain1321 (exclusionSpace F) d ↔
+    IsGammaCentroidEstimator π (2 / 5) (exclusionSpace F) d := by
+  have h := (gammaCentroid_characterization π_nonneg sum_π (exclusionSpace F)).2.2.2.2.1
+    1 3 2 1 one_pos (by norm_num) (by norm_num) one_pos d
+  rwa [show ((1 : ℝ) + 1) / (3 + 2) = 2 / 5 by norm_num] at h
+
+-- Item 2: the marginal formula at `(1, 0, 1)` for `γ = 1`, `(1/10 + 2/5) + 27/20 = 37/20`.
+example : expectedGain π (gammaGain 1) a = 37 / 20 := by
+  rw [(gammaCentroid_characterization π_nonneg sum_π (exclusionSpace F)).2.2.2.2.2.1 1 a,
+    Fin.sum_univ_three, Finset.sum_filter, Fin.sum_univ_three, marginal_zero, marginal_one,
+    marginal_two]
+  norm_num [a]
+
+-- Item 2, exclusion: every `1`-centroid estimator has `y₁ = 0`, as `p₁ = 2/5 < 1/2`.
+example {y : Fin 3 → Bool} (hy : IsGammaCentroidEstimator π 1 (exclusionSpace F) y) :
+    y 1 = false :=
+  (gammaCentroid_characterization π_nonneg sum_π (exclusionSpace F)).2.2.2.2.2.2.2.1 1 one_pos
+    update_mem y hy 1 (by norm_num [marginal_one])
+
+-- Item 3 for `γ = 1`: the consensus estimator `(1, 0, 1)` lies in `exclusionSpace F` and is its
+-- only `1`-centroid estimator.
+example : a ∈ exclusionSpace F ∧ IsGammaCentroidEstimator π 1 (exclusionSpace F) a ∧
+    ∀ y, IsGammaCentroidEstimator π 1 (exclusionSpace F) y → y = a := by
+  obtain ⟨hmem, hest, huniq⟩ :=
+    (gammaCentroid_characterization π_nonneg sum_π (exclusionSpace F)).2.2.2.2.2.2.2.2 F π_supp
+      1 one_pos le_rfl
+  rw [consensus_one] at hmem hest huniq
+  exact ⟨hmem, hest, huniq marginal_ne_half⟩
 
 /-! ### Boundary: a marginal at the threshold -/
 
@@ -335,9 +431,9 @@ theorem marginal_πhalf : marginal πhalf 0 = 1 / 2 := by
 
 -- Both binary vectors of length `1` are `1`-centroid estimators over all binary vectors: the
 -- marginal `1/2` equals the threshold, and the consensus estimator `(0)` is not the only one.
-example : IsGammaCentroidEstimator πhalf Set.univ 1 ![true] ∧
-    IsGammaCentroidEstimator πhalf Set.univ 1 ![false] ∧ consensus πhalf 1 = ![false] := by
-  have hall (y : Fin 1 → Bool) : IsGammaCentroidEstimator πhalf Set.univ 1 y := by
+example : IsGammaCentroidEstimator πhalf 1 Set.univ ![true] ∧
+    IsGammaCentroidEstimator πhalf 1 Set.univ ![false] ∧ consensus πhalf 1 = ![false] := by
+  have hall (y : Fin 1 → Bool) : IsGammaCentroidEstimator πhalf 1 Set.univ y := by
     rw [isGammaCentroidEstimator_iff_isMaxOn πhalf sum_πhalf _ (by norm_num), isMaxOn_iff]
     refine ⟨Set.mem_univ _, fun z _ => ?_⟩
     rw [Finset.sum_filter, Finset.sum_filter, Fin.sum_univ_one, Fin.sum_univ_one, marginal_πhalf]
