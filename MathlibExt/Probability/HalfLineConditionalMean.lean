@@ -16,29 +16,31 @@ import Mathlib.Tactic.Positivity
 /-!
 # Conditional means of a real distribution on half-lines
 
-For a finite measure `μ` on `ℝ`, the mean of the identity on a half-line, `∫ x in Iic c, x ∂μ`
-or `∫ x in Ici c, x ∂μ`, lies between the endpoint times the half-line's measure and the
-other bound the half-line allows. Dividing by that measure gives the conditional means
-`E(X | X ≤ c)` and `E(X | X ≥ c)` of a random variable `X` with law `μ`, and both increase
-with `c`.
+Let `μ` be a finite measure on `ℝ`. When the identity is integrable on `(-∞, c)` and
+`μ((-∞, c)) > 0`, its integral over `(-∞, c)` is less than `c μ((-∞, c))`; when it is integrable
+on `(c, ∞)` and `μ((c, ∞)) > 0`, its integral over `(c, ∞)` is greater than `c μ((c, ∞))`.
+For `c ≤ d`, the quotient `(∫ x in (-∞, c], x ∂μ) / μ((-∞, c])` is at most the same quotient at
+`d` when `μ((-∞, c]) > 0` and the identity is integrable on `(-∞, d]`, and
+`(∫ x in [c, ∞), x ∂μ) / μ([c, ∞))` is at most the same quotient at `d` when `μ([d, ∞)) > 0` and
+the identity is integrable on `[c, ∞)`. When `μ / μ(ℝ)` is the law of `X`, these quotients are
+`E(X | X ≤ c)` and `E(X | X ≥ c)`.
 
 ## Main results
 
-* `MathlibExt.Probability.setIntegral_Iic_id_le_mul`,
-  `MathlibExt.Probability.mul_le_setIntegral_Ici_id`: `∫ x in Iic c, x ∂μ ≤ c μ(Iic c)` and
-  `c μ(Ici c) ≤ ∫ x in Ici c, x ∂μ`.
 * `MathlibExt.Probability.setIntegral_Iio_id_lt_mul`,
-  `MathlibExt.Probability.mul_lt_setIntegral_Ioi_id`: the strict forms on the open half-lines,
-  when they have positive measure.
-* `MathlibExt.Probability.condMean_Iic_mono`, `MathlibExt.Probability.condMean_Ici_mono`:
-  `E(X | X ≤ c)` and `E(X | X ≥ c)` are nondecreasing in `c`.
+  `MathlibExt.Probability.mul_lt_setIntegral_Ioi_id`: the strict bounds on the open half-lines.
+* `MathlibExt.Probability.condMean_Iic_mono`, `MathlibExt.Probability.condMean_Ici_mono`: the
+  conditional means below and above a point are nondecreasing in the point.
+
+The non-strict bound above a point, `c μ([c, ∞)) ≤ ∫ x in [c, ∞), x ∂μ` for the identity
+integrable on `[c, ∞)`, is Mathlib's `setIntegral_ge_of_const_le_real`.
 
 ## References
 
 * A. R. Admati and P. Pfleiderer, "The 'Wall Street Walk' and Shareholder Activism: Exit as a
   Form of Voice", *Rev. Financ. Stud.* 22(7) (2009) 2645–2685, numbering of the July 2007
   Stanford GSB Research Paper No. 1918(R2) (the version read): the proof of Proposition 1 in
-  the appendix uses that both conditional means are nondecreasing.
+  the appendix uses, without proof, that both conditional means are nondecreasing.
 -/
 
 @[expose] public section
@@ -49,27 +51,14 @@ namespace MathlibExt.Probability
 
 variable {μ : Measure ℝ} [IsFiniteMeasure μ]
 
-/-- **The mean below a point is at most the point.** For a finite measure `μ` on `ℝ` under
-which the identity is integrable on `(-∞, c]`,
-`∫ x in (-∞, c], x ∂μ ≤ c · μ((-∞, c])`.
-
-Source: derived here. -/
-theorem setIntegral_Iic_id_le_mul {c : ℝ} (h : IntegrableOn (fun x : ℝ => x) (Iic c) μ) :
+-- `∫ x in (-∞, c], x ∂μ ≤ c μ((-∞, c])` when the identity is integrable on `(-∞, c]`.
+private theorem setIntegral_Iic_id_le_mul {c : ℝ}
+    (h : IntegrableOn (fun x : ℝ => x) (Iic c) μ) :
     ∫ x in Iic c, x ∂μ ≤ c * μ.real (Iic c) := by
   calc ∫ x in Iic c, x ∂μ ≤ ∫ _ in Iic c, c ∂μ :=
         setIntegral_mono_on h (integrableOn_const (measure_ne_top _ _)) measurableSet_Iic
           fun x hx => hx
     _ = c * μ.real (Iic c) := by rw [setIntegral_const, smul_eq_mul, mul_comm]
-
-/-- **The mean above a point is at least the point.** For a finite measure `μ` on `ℝ` under
-which the identity is integrable on `[c, ∞)`, `c · μ([c, ∞)) ≤ ∫ x in [c, ∞), x ∂μ`.
-
-Source: derived here. -/
-theorem mul_le_setIntegral_Ici_id {c : ℝ} (h : IntegrableOn (fun x : ℝ => x) (Ici c) μ) :
-    c * μ.real (Ici c) ≤ ∫ x in Ici c, x ∂μ := by
-  have := setIntegral_ge_of_const_le measurableSet_Ici (measure_ne_top μ _)
-    (fun x (hx : x ∈ Ici c) => hx) h
-  rwa [smul_eq_mul, mul_comm] at this
 
 /-- **Strict bound below a point.** For a finite measure `μ` on `ℝ` under which the identity is
 integrable on `(-∞, c)` and `μ((-∞, c)) > 0`, `∫ x in (-∞, c), x ∂μ < c · μ((-∞, c))`.
@@ -107,14 +96,15 @@ theorem mul_lt_setIntegral_Ioi_id {c : ℝ} (h : IntegrableOn (fun x : ℝ => x)
     smul_eq_mul] at hgap
   linarith
 
-/-- **The conditional mean below a point increases with the point.** For a finite measure `μ`
-on `ℝ`, points `c ≤ d` with `μ((-∞, c]) > 0`, and the identity integrable on `(-∞, d]`,
-`E(X | X ≤ c) ≤ E(X | X ≤ d)` for `X` with law `μ`, where
-`E(X | X ≤ c) = (∫ x in (-∞, c], x ∂μ) / μ((-∞, c])`.
+/-- **The conditional mean below a point is nondecreasing in the point.** For a finite measure
+`μ` on `ℝ`, points `c ≤ d` with `μ((-∞, c]) > 0`, and the identity integrable on `(-∞, d]`,
+`(∫ x in (-∞, c], x ∂μ) / μ((-∞, c]) ≤ (∫ x in (-∞, d], x ∂μ) / μ((-∞, d])`. When `μ / μ(ℝ)` is
+the law of `X`, these quotients are `E(X | X ≤ c)` and `E(X | X ≤ d)`.
 
-Source: used in A. R. Admati and P. Pfleiderer, *Rev. Financ. Stud.* 22(7) (2009) 2645–2685,
-numbering of the July 2007 Stanford GSB Research Paper No. 1918(R2) (the version read):
-appendix, proof of Proposition 1, without proof; proved here. -/
+Admati and Pfleiderer use, without proof, that for `δ̃` with a continuous distribution on
+`[0, δ̄]`, `E(δ̃ | δ̃ ≤ x)` is nondecreasing in `x` (appendix, proof of Proposition 1).
+
+Source: derived here. -/
 theorem condMean_Iic_mono {c d : ℝ} (hcd : c ≤ d) (hc : 0 < μ (Iic c))
     (h : IntegrableOn (fun x : ℝ => x) (Iic d) μ) :
     (∫ x in Iic c, x ∂μ) / μ.real (Iic c) ≤ (∫ x in Iic d, x ∂μ) / μ.real (Iic d) := by
@@ -130,22 +120,22 @@ theorem condMean_Iic_mono {c d : ℝ} (hcd : c ≤ d) (hc : 0 < μ (Iic c))
   have hmeas : μ.real (Iic d) = μ.real (Iic c) + μ.real (Ioc c d) := by
     rw [hsplit, measureReal_union hdisj measurableSet_Ioc]
   have hlow : ∫ x in Iic c, x ∂μ ≤ c * μ.real (Iic c) := setIntegral_Iic_id_le_mul hIc
-  have hmid : c * μ.real (Ioc c d) ≤ ∫ x in Ioc c d, x ∂μ := by
-    have := setIntegral_ge_of_const_le measurableSet_Ioc (measure_ne_top μ _)
-      (fun x (hx : x ∈ Ioc c d) => hx.1.le) hIoc
-    rwa [smul_eq_mul, mul_comm] at this
+  have hmid : c * μ.real (Ioc c d) ≤ ∫ x in Ioc c d, x ∂μ :=
+    setIntegral_ge_of_const_le_real measurableSet_Ioc (measure_ne_top μ _)
+      (fun x hx => hx.1.le) hIoc
   have hJ : 0 ≤ μ.real (Ioc c d) := measureReal_nonneg
   rw [hint, hmeas, div_le_div_iff₀ hc' (by positivity)]
   nlinarith [mul_le_mul_of_nonneg_right hlow hJ, mul_le_mul_of_nonneg_right hmid hc'.le]
 
-/-- **The conditional mean above a point increases with the point.** For a finite measure `μ`
-on `ℝ`, points `c ≤ d` with `μ([d, ∞)) > 0`, and the identity integrable on `[c, ∞)`,
-`E(X | X ≥ c) ≤ E(X | X ≥ d)` for `X` with law `μ`, where
-`E(X | X ≥ c) = (∫ x in [c, ∞), x ∂μ) / μ([c, ∞))`.
+/-- **The conditional mean above a point is nondecreasing in the point.** For a finite measure
+`μ` on `ℝ`, points `c ≤ d` with `μ([d, ∞)) > 0`, and the identity integrable on `[c, ∞)`,
+`(∫ x in [c, ∞), x ∂μ) / μ([c, ∞)) ≤ (∫ x in [d, ∞), x ∂μ) / μ([d, ∞))`. When `μ / μ(ℝ)` is the
+law of `X`, these quotients are `E(X | X ≥ c)` and `E(X | X ≥ d)`.
 
-Source: used in A. R. Admati and P. Pfleiderer, *Rev. Financ. Stud.* 22(7) (2009) 2645–2685,
-numbering of the July 2007 Stanford GSB Research Paper No. 1918(R2) (the version read):
-appendix, proof of Proposition 1, without proof; proved here. -/
+Admati and Pfleiderer use, without proof, that for `δ̃` with a continuous distribution on
+`[0, δ̄]`, `E(δ̃ | δ̃ ≥ x)` is nondecreasing in `x` (appendix, proof of Proposition 1).
+
+Source: derived here. -/
 theorem condMean_Ici_mono {c d : ℝ} (hcd : c ≤ d) (hd : 0 < μ (Ici d))
     (h : IntegrableOn (fun x : ℝ => x) (Ici c) μ) :
     (∫ x in Ici c, x ∂μ) / μ.real (Ici c) ≤ (∫ x in Ici d, x ∂μ) / μ.real (Ici d) := by
@@ -160,7 +150,8 @@ theorem condMean_Ici_mono {c d : ℝ} (hcd : c ≤ d) (hd : 0 < μ (Ici d))
     rw [hsplit, setIntegral_union hdisj measurableSet_Ici hIco hId]
   have hmeas : μ.real (Ici c) = μ.real (Ico c d) + μ.real (Ici d) := by
     rw [hsplit, measureReal_union hdisj measurableSet_Ici]
-  have hhigh : d * μ.real (Ici d) ≤ ∫ x in Ici d, x ∂μ := mul_le_setIntegral_Ici_id hId
+  have hhigh : d * μ.real (Ici d) ≤ ∫ x in Ici d, x ∂μ :=
+    setIntegral_ge_of_const_le_real measurableSet_Ici (measure_ne_top μ _) (fun _ hx => hx) hId
   have hmid : ∫ x in Ico c d, x ∂μ ≤ d * μ.real (Ico c d) := by
     calc ∫ x in Ico c d, x ∂μ ≤ ∫ _ in Ico c d, d ∂μ :=
           setIntegral_mono_on hIco (integrableOn_const (measure_ne_top _ _)) measurableSet_Ico

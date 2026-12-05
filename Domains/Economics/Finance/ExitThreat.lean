@@ -59,15 +59,21 @@ equilibrium without the large shareholder.
   monitoring, an equilibrium whose cutoff is below `δ̄` has the large shareholder selling when
   the manager does not act in the shareholders' interest; its cutoff solves the equation of
   its model, which has at most one solution below `δ̄`; the cutoff is below `β / ω₂`, the
-  Model B equilibrium is disciplining, and a Model G solution below `δ̄` lies below a Model B
-  one.
+  Model B equilibrium is disciplining, and a Model G solution below `δ̄` lies below every
+  Model B solution.
 
 ## Conventions
 
-The manager's choice must be optimal at every real `δ`. The large shareholder's rule compares
-`E(V; ã = d)` with the price after a sale times `Pr(ã = d)`, so that an observation of
-probability zero counts as a tie, which goes to selling. The market's expectation after no
-sale is read as `0` when no sale has probability zero.
+The manager's choice must be optimal at every real `δ`; Admati and Pfleiderer require it for
+every realization of `δ̃`. Two conventions settle the events of probability zero, and they are a
+correction of the source. After an observation of probability zero the large shareholder sells:
+her rule compares `E(V; ã = d)` with the price after a sale times `Pr(ã = d)`, so that such an
+observation is a tie, which goes to selling. When no sale has probability zero, the price after
+no sale is `ν`: the market's expectation of `ã δ̃` after no sale is read as `0`. With them, every
+equilibrium has a cutoff below `δ̄`, and in each model there is at most one equilibrium, which is
+disciplining, as Proposition 1 states. Without them, uniqueness and discipline fail, and so does
+footnote 9's claim that no restriction on beliefs is needed when `θ > 0`;
+`ExitModel.IsEquilibrium` gives examples.
 
 ## References
 
@@ -93,8 +99,8 @@ law `μ` of the action's effect `δ̃`: a probability measure on `ℝ` with `μ 
 half-line `[0, ∞)` when `δ̄ = ∞`), and with `∫ |x| dμ < ∞`. Moreover `β / ω₂ < δ̄`.
 
 Admati and Pfleiderer assume that `δ̃` has a continuous distribution `f(·)` with support
-`[0, δ̄]`, `δ̄` positive and possibly infinite, and they use `E(δ̃ | δ̃ ≥ x)` as a real number;
-continuity is read here as `μ {x} = 0` for all `x`, and the finite mean is assumed.
+`[0, δ̄]`, `δ̄` positive and possibly infinite. Continuity is read here as `μ {x} = 0` for all
+`x`. The finite mean is an added assumption; the source uses `E(δ̃)` as a real number (p. 8).
 
 Source: A. R. Admati and P. Pfleiderer, *Rev. Financ. Stud.* 22(7) (2009) 2645–2685, numbering
 of the July 2007 Stanford GSB Research Paper No. 1918(R2) (the version read): Section 1. -/
@@ -111,7 +117,7 @@ structure ExitModel where
   θ : ℝ
   /-- The law of the action's effect `δ̃`. -/
   μ : Measure ℝ
-  /-- The upper end `δ̄` of the support of `δ̃`, possibly `⊤`. -/
+  /-- The upper end `δ̄` of the support of `δ̃`, possibly ∞. -/
   δbar : EReal
   /-- `β > 0`. -/
   β_pos : 0 < β
@@ -232,11 +238,27 @@ after a sale and `ν + s E_ns` after no sale. The profile is an equilibrium when
 * for each `d`, `sell d` exactly when `E(V; ã = d) ≤ (ν + s E_s) Pr(ã = d)`, so that ties go
   to selling.
 
-The second clause is `E(V | ã = d) ≤ ν + s E_s` when `Pr(ã = d) > 0`; an observation of
-probability zero counts as a tie. Admati and Pfleiderer require the manager's choice to be
-optimal for every realization of `δ̃`, state the large shareholder's rule for the information
-she observes, price after each trade by the conditional expectation given it, and do not treat
-events of probability zero.
+When `Pr(ã = d) > 0` the second clause reads `E(V | ã = d) ≤ ν + s E_s`.
+
+Admati and Pfleiderer's version: when not forced, she sells if the expected firm value given her
+information is below the price after a sale, and sells when indifferent; by their footnote 9, no
+restriction on beliefs after events of probability zero is needed when `θ > 0`, as a sale then
+has positive probability.
+
+Correction: two conventions settle the events of probability zero. (1) After an observation
+`ã = d` with `Pr(ã = d) = 0` she sells, as the second clause is then `0 ≤ 0`. (2) When
+`Pr(no sale) = 0`, the price after no sale is `ν`, as `E_ns` is read as `0`. With them, every
+equilibrium has a cutoff below `δ̄`, and in each model there is at most one equilibrium, which is
+disciplining, as Proposition 1 states. Without them, uniqueness and discipline fail, and so does
+footnote 9's claim: no sale can have probability zero, and the price after it is then free.
+Take `δ̃` uniform on `[0, 1]` and `θ = 1/2`. In Model B with `ω₁ = 10`, `ω₂ = 1` and `β = 1/2`,
+the manager always acting, her selling after the action (a tie:
+`E(V | ã = 1) = ν - 1/2 = ν + s E_s`) and holding after no action (`V = ν` there), and the price
+`ν - 1` after no sale form a Bayesian Nash equilibrium with agency cost `1/2`, above the cost
+`1/8` without her. Convention (2) excludes it, as his gain from acting is then `-2 - δ̃`, and so
+does (1). In Model G with `ω₁ = ω₂ = 1` and `β = 1/10`, the manager always acting, her selling
+after the action and holding after no action, and the price `ν` after no sale meet every
+condition but (1), as he then acts exactly when `δ̃ ≥ -3/20`; only (1) excludes it.
 
 Source: A. R. Admati and P. Pfleiderer, *Rev. Financ. Stud.* 22(7) (2009) 2645–2685, numbering
 of the July 2007 Stanford GSB Research Paper No. 1918(R2) (the version read): Section 1 and
@@ -277,6 +299,9 @@ def agencyCost : AgencyProblem → Set ℝ → ℝ
 /-- **Disciplining strategies in the exit model.** The manager's strategy `act` is disciplining
 in Model `P` when its agency cost is lower than that of every equilibrium without the large
 shareholder: `agencyCost P act < agencyCost P act₀` whenever `IsBenchmarkEquilibrium P act₀`.
+
+Admati and Pfleiderer's Definition (i) calls an equilibrium with the large shareholder
+disciplining when its agency cost is lower than without her.
 
 Source: A. R. Admati and P. Pfleiderer, *Rev. Financ. Stud.* 22(7) (2009) 2645–2685, numbering
 of the July 2007 Stanford GSB Research Paper No. 1918(R2) (the version read): Section 1,
@@ -324,7 +349,7 @@ theorem measureReal_pos_of_Ioo {s : Set ℝ} {a b : ℝ} (ha : 0 ≤ a) (hab : a
   ENNReal.toReal_pos ((m.measure_Ioo_pos ha hab haδ).trans_le (measure_mono hs)).ne'
     (measure_ne_top _ _)
 
-theorem integrableOn (s : Set ℝ) : IntegrableOn (fun x : ℝ => x) s m.μ :=
+private theorem integrableOn (s : Set ℝ) : IntegrableOn (fun x : ℝ => x) s m.μ :=
   m.integrable.integrableOn
 
 theorem setIntegral_id_nonneg (s : Set ℝ) : 0 ≤ ∫ x in s, x ∂m.μ :=
@@ -336,16 +361,16 @@ theorem setIntegral_id_pos {s : Set ℝ} {a b : ℝ} (ha : 0 ≤ a) (hab : a < b
   refine (m.measure_Ioo_pos ha hab haδ).trans_le (measure_mono fun x hx => ⟨?_, hs hx⟩)
   exact (ha.trans_lt hx.1).ne'
 
-theorem measureReal_Iio_eq_Iic (x : ℝ) : m.μ.real (Iio x) = m.μ.real (Iic x) :=
+private theorem measureReal_Iio_eq_Iic (x : ℝ) : m.μ.real (Iio x) = m.μ.real (Iic x) :=
   measureReal_congr Iio_ae_eq_Iic
 
-theorem measureReal_compl_Iic (x : ℝ) : m.μ.real (Iic x)ᶜ = 1 - m.μ.real (Iic x) := by
+private theorem measureReal_compl_Iic (x : ℝ) : m.μ.real (Iic x)ᶜ = 1 - m.μ.real (Iic x) := by
   rw [measureReal_compl measurableSet_Iic, probReal_univ]
 
-theorem measureReal_compl_Ici (x : ℝ) : m.μ.real (Ici x)ᶜ = 1 - m.μ.real (Ici x) := by
+private theorem measureReal_compl_Ici (x : ℝ) : m.μ.real (Ici x)ᶜ = 1 - m.μ.real (Ici x) := by
   rw [measureReal_compl measurableSet_Ici, probReal_univ]
 
-theorem measureReal_Iio_add_Ici (x : ℝ) : m.μ.real (Iio x) + m.μ.real (Ici x) = 1 := by
+private theorem measureReal_Iio_add_Ici (x : ℝ) : m.μ.real (Iio x) + m.μ.real (Ici x) = 1 := by
   rw [← compl_Ici, m.measureReal_compl_Ici]
   ring
 
@@ -614,7 +639,8 @@ theorem cutoffHoldGood_sub_cutoffSaleGood {x : ℝ} (hC : 0 < m.μ.real (Ici x))
   congr 1
   ring
 
-theorem gapGood_mono {x y : ℝ} (hxy : x ≤ y) (hy : (y : EReal) < m.δbar) :
+theorem cutoffHoldGood_sub_cutoffSaleGood_mono {x y : ℝ} (hxy : x ≤ y)
+    (hy : (y : EReal) < m.δbar) :
     m.cutoffHoldGood x - m.cutoffSaleGood x ≤ m.cutoffHoldGood y - m.cutoffSaleGood y := by
   have hθ := m.θ_pos
   have hθ1 := m.θ_lt_one
@@ -636,21 +662,22 @@ theorem gapGood_mono {x y : ℝ} (hxy : x ≤ y) (hy : (y : EReal) < m.δbar) :
 
 theorem cutoffGapGood_lt {x y : ℝ} (hxy : x < y) (hy : (y : EReal) < m.δbar) :
     m.cutoffGapGood x < m.cutoffGapGood y := by
-  have h1 := m.gapGood_mono hxy.le hy
+  have h1 := m.cutoffHoldGood_sub_cutoffSaleGood_mono hxy.le hy
   have h2 : 0 < (1 - m.θ) * m.ω₁ := mul_pos (sub_pos.mpr m.θ_lt_one) m.ω₁_pos
   simp only [cutoffGapGood]
   nlinarith [m.ω₂_pos]
 
-theorem gapGood_of_nonpos {x : ℝ} (hx : x ≤ 0) : m.cutoffHoldGood x - m.cutoffSaleGood x = 0 := by
+theorem cutoffHoldGood_sub_cutoffSaleGood_of_nonpos {x : ℝ} (hx : x ≤ 0) :
+    m.cutoffHoldGood x - m.cutoffSaleGood x = 0 := by
   have hF : m.μ.real (Iio x) = 0 := by simp [Measure.real, m.measure_Iio_eq_zero hx]
   have hC : m.μ.real (Ici x) = 1 := by linarith [m.measureReal_Iio_add_Ici x]
   rw [m.cutoffHoldGood_sub_cutoffSaleGood (by rw [hC]; exact one_pos), hF, zero_div, mul_zero]
 
 theorem cutoffGapGood_neg_of_nonpos {x : ℝ} (hx : x ≤ 0) : m.cutoffGapGood x < 0 := by
-  rw [cutoffGapGood, m.gapGood_of_nonpos hx, mul_zero, add_zero]
+  rw [cutoffGapGood, m.cutoffHoldGood_sub_cutoffSaleGood_of_nonpos hx, mul_zero, add_zero]
   nlinarith [m.β_pos, m.ω₂_pos]
 
-theorem gapGood_pos {x : ℝ} (hx0 : 0 < x) (hx : (x : EReal) < m.δbar) :
+theorem cutoffHoldGood_sub_cutoffSaleGood_pos {x : ℝ} (hx0 : 0 < x) (hx : (x : EReal) < m.δbar) :
     0 < m.cutoffHoldGood x - m.cutoffSaleGood x := by
   rw [m.cutoffHoldGood_sub_cutoffSaleGood (m.measureReal_Ici_pos hx)]
   exact mul_pos (div_pos (m.setIntegral_Ici_pos hx) (m.measureReal_Ici_pos hx))
@@ -658,7 +685,8 @@ theorem gapGood_pos {x : ℝ} (hx0 : 0 < x) (hx : (x : EReal) < m.δbar) :
 
 -- The large shareholder's price impact at a cutoff `x` in the interior of the support is larger
 -- in Model G than in Model B.
-theorem cutoffSaleBad_lt_gapGood {x : ℝ} (hx0 : 0 < x) (hx : (x : EReal) < m.δbar) :
+theorem cutoffSaleBad_lt_cutoffHoldGood_sub_cutoffSaleGood {x : ℝ} (hx0 : 0 < x)
+    (hx : (x : EReal) < m.δbar) :
     m.cutoffSaleBad x < m.cutoffHoldGood x - m.cutoffSaleGood x := by
   have hC := m.measureReal_Ici_pos hx
   have hF := m.measureReal_Iio_pos hx0
@@ -670,7 +698,8 @@ theorem cutoffSaleBad_lt_gapGood {x : ℝ} (hx0 : 0 < x) (hx : (x : EReal) < m.�
     MathlibExt.Probability.setIntegral_Iio_id_lt_mul (m.integrableOn _)
       (ENNReal.toReal_pos_iff.mp hF).1
   have hA : x * m.μ.real (Ici x) ≤ ∫ δ in Ici x, δ ∂m.μ :=
-    MathlibExt.Probability.mul_le_setIntegral_Ici_id (m.integrableOn _)
+    setIntegral_ge_of_const_le_real measurableSet_Ici (measure_ne_top _ _) (fun _ hx => hx)
+      (m.integrableOn _)
   have h1 : (∫ δ in Iio x, δ ∂m.μ) * m.μ.real (Ici x) <
       (∫ δ in Ici x, δ ∂m.μ) * m.μ.real (Iio x) := by
     nlinarith [mul_lt_mul_of_pos_right hBlt hC, mul_le_mul_of_nonneg_right hA hF.le]
@@ -910,7 +939,7 @@ and `E_ns^G(x) = E(δ̃ | δ̃ ≥ x)`.
   after a sale and after no sale are `E_s^G(x)` and `E_ns^G(x)`,
   `-β + (1 - θ) ω₁ (E_ns^G(x) - E_s^G(x)) + ω₂ x = 0`, and `x < β / ω₂`. The equation has at
   most one solution below `δ̄`.
-* If `x_B < δ̄` solves the equation of Model B and `x_G < δ̄` solves that of Model G, then
+* If `x_B` solves the equation of Model B and `x_G < δ̄` solves that of Model G, then
   `x_G < x_B`.
 
 Admati and Pfleiderer state the uniqueness for equilibria and the comparison for equilibrium
@@ -932,12 +961,12 @@ theorem interior_cutoffs :
         x < m.β / m.ω₂) ∧
     (∀ x y : ℝ, (x : EReal) < m.δbar → (y : EReal) < m.δbar →
       m.cutoffGapGood x = 0 → m.cutoffGapGood y = 0 → x = y) ∧
-    (∀ xB xG : ℝ, (xB : EReal) < m.δbar → (xG : EReal) < m.δbar →
-      m.cutoffGapBad xB = 0 → m.cutoffGapGood xG = 0 → xG < xB) := by
+    (∀ xB xG : ℝ, (xG : EReal) < m.δbar → m.cutoffGapBad xB = 0 → m.cutoffGapGood xG = 0 →
+      xG < xB) := by
   have hc : 0 < (1 - m.θ) * m.ω₁ := mul_pos (sub_pos.mpr m.θ_lt_one) m.ω₁_pos
   refine ⟨fun x sell hx h => ?_, fun x y hx hy => m.cutoffGapBad_strictAnti.injective
     (hx.trans hy.symm), fun x sell hx h => ?_, fun x y hxδ hyδ hx hy => ?_,
-    fun xB xG hB hG hgB hgG => ?_⟩
+    fun xB xG hG hgB hgG => ?_⟩
   · obtain ⟨hx0, h1, h0⟩ := m.isEquilibrium_bad_Iic hx h
     have hcut : x = m.cutoff (Iic x) sell := Iic_inj.mp (m.eq_Iic_of_isEquilibrium h)
     rw [m.cutoff_bad h1 h0, eq_div_iff m.ω₂_pos.ne'] at hcut
@@ -965,7 +994,7 @@ theorem interior_cutoffs :
       linarith
     have hlt : x < m.β / m.ω₂ := by
       rw [lt_div_iff₀ m.ω₂_pos]
-      nlinarith [m.gapGood_pos hx0 hx]
+      nlinarith [m.cutoffHoldGood_sub_cutoffSaleGood_pos hx0 hx]
     exact ⟨h0, m.expectSale_good h1 h0, m.expectHold_good h1 h0, hgap, hlt⟩
   · rcases lt_trichotomy x y with hxy | hxy | hxy
     · linarith [m.cutoffGapGood_lt hxy hyδ]
@@ -973,8 +1002,13 @@ theorem interior_cutoffs :
     · linarith [m.cutoffGapGood_lt hxy hxδ]
   · have hB0 : 0 < xB :=
       not_le.mp fun hle => by linarith [m.cutoffGapBad_pos_of_nonpos hle]
+    have hB : (xB : EReal) < m.δbar := by
+      refine lt_trans (EReal.coe_lt_coe_iff.mpr ?_) m.cutoff_lt
+      rw [lt_div_iff₀ m.ω₂_pos]
+      simp only [cutoffGapBad] at hgB
+      nlinarith [m.cutoffSaleBad_pos hB0]
     have hpos : 0 < m.cutoffGapGood xB := by
-      have := m.cutoffSaleBad_lt_gapGood hB0 hB
+      have := m.cutoffSaleBad_lt_cutoffHoldGood_sub_cutoffSaleGood hB0 hB
       simp only [cutoffGapGood]
       simp only [cutoffGapBad] at hgB
       nlinarith
@@ -996,6 +1030,122 @@ theorem isDisciplining_good_Ici {x : ℝ} (hx0 : 0 ≤ x) (hlt : x < m.β / m.ω
   have := m.setIntegral_id_pos hx0 hlt (lt_trans (EReal.coe_lt_coe_iff.mpr hlt) m.cutoff_lt)
     (Ioo_subset_Ico_self : Ioo x (m.β / m.ω₂) ⊆ Ico x (m.β / m.ω₂))
   linarith
+
+/-! ### Every equilibrium -/
+
+-- In Model B every equilibrium has a cutoff below `δ̄`.
+theorem cutoff_lt_δbar_of_isEquilibrium_bad {act : Set ℝ} {sell : Bool → Bool}
+    (h : m.IsEquilibrium .bad act sell) : ((m.cutoff act sell : ℝ) : EReal) < m.δbar := by
+  obtain ⟨c, hc⟩ : ∃ c, m.cutoff act sell = c := ⟨_, rfl⟩
+  have hact : act = Iic c := by
+    rw [← hc]
+    exact m.eq_Iic_of_isEquilibrium h
+  subst hact
+  rw [hc]
+  refine not_le.mp fun hle => ?_
+  have hnull : m.μ (Iic c)ᶜ = 0 := by
+    rw [compl_Iic]
+    refine measure_mono_null (show Ioi c ⊆ m.μ.supportᶜ from fun x hx hsupp => ?_)
+      Measure.measure_compl_support
+    rw [m.support_eq] at hsupp
+    exact (not_lt.mpr (EReal.coe_le_coe_iff.mp (hsupp.2.trans hle))) hx
+  have h0 : m.μ.real (Iic c)ᶜ = 0 := by rw [Measure.real, hnull, ENNReal.toReal_zero]
+  have h1 : m.μ.real (Iic c) = 1 := by linarith [m.measureReal_compl_Iic c]
+  have hT := (h.2 true).trans (m.valueOn_le_iff .bad (Iic c) sell true)
+  have hF := (h.2 false).trans (m.valueOn_le_iff .bad (Iic c) sell false)
+  simp only [actionGain, actionProb, AgencyProblem.sign, h0, h1] at hT hF
+  have hs0 : sell false = true := hF.mpr (by simp)
+  have hq := (m.saleProb_pos sell true).ne'
+  have hEs : m.expectSale (Iic c) sell = ∫ δ in Iic c, δ ∂m.μ := by
+    simp only [expectSale, saleMass, actionProb, actionGain, h0, h1, mul_one, mul_zero, add_zero]
+    field_simp
+  have hs1 : sell true = true := hT.mpr (by rw [hEs]; simp)
+  have hcut : m.cutoff (Iic c) sell = m.β / m.ω₂ := by simp [cutoff, saleProb, hs1, hs0]
+  have hlt := m.cutoff_lt
+  rw [← hcut, hc] at hlt
+  exact absurd hle (not_le.mpr hlt)
+
+-- In Model G every equilibrium has a cutoff below `δ̄`.
+theorem cutoff_lt_δbar_of_isEquilibrium_good {act : Set ℝ} {sell : Bool → Bool}
+    (h : m.IsEquilibrium .good act sell) : ((m.cutoff act sell : ℝ) : EReal) < m.δbar := by
+  obtain ⟨c, hc⟩ : ∃ c, m.cutoff act sell = c := ⟨_, rfl⟩
+  have hact : act = Ici c := by
+    rw [← hc]
+    exact m.eq_Ici_of_isEquilibrium h
+  subst hact
+  rw [hc]
+  refine not_le.mp fun hle => ?_
+  have hnull : m.μ (Ici c) = 0 := by
+    rw [← measure_congr (Ioi_ae_eq_Ici (μ := m.μ))]
+    refine measure_mono_null (show Ioi c ⊆ m.μ.supportᶜ from fun x hx hsupp => ?_)
+      Measure.measure_compl_support
+    rw [m.support_eq] at hsupp
+    exact (not_lt.mpr (EReal.coe_le_coe_iff.mp (hsupp.2.trans hle))) hx
+  have h1 : m.μ.real (Ici c) = 0 := by simp [Measure.real, hnull]
+  have h0 : m.μ.real (Ici c)ᶜ = 1 := by linarith [m.measureReal_compl_Ici c]
+  have hG : ∫ δ in Ici c, δ ∂m.μ = 0 := setIntegral_measure_zero _ hnull
+  have hT := (h.2 true).trans (m.valueOn_le_iff .good (Ici c) sell true)
+  have hF := (h.2 false).trans (m.valueOn_le_iff .good (Ici c) sell false)
+  simp only [actionGain, actionProb, AgencyProblem.sign, h0, h1, hG] at hT hF
+  have hs1 : sell true = true := hT.mpr (by simp)
+  have hEs : m.expectSale (Ici c) sell = 0 := by simp [expectSale, actionGain, hG]
+  have hs0 : sell false = true := hF.mpr (by rw [hEs]; simp)
+  have hcut : m.cutoff (Ici c) sell = m.β / m.ω₂ := by simp [cutoff, saleProb, hs1, hs0]
+  have hlt := m.cutoff_lt
+  rw [← hcut, hc] at hlt
+  exact absurd hle (not_le.mpr hlt)
+
+-- Model B has at most one equilibrium.
+theorem isEquilibrium_bad_unique {act₁ act₂ : Set ℝ} {sell₁ sell₂ : Bool → Bool}
+    (h₁ : m.IsEquilibrium .bad act₁ sell₁) (h₂ : m.IsEquilibrium .bad act₂ sell₂) :
+    act₁ = act₂ ∧ sell₁ = sell₂ := by
+  have hδ₁ := m.cutoff_lt_δbar_of_isEquilibrium_bad h₁
+  have hδ₂ := m.cutoff_lt_δbar_of_isEquilibrium_bad h₂
+  have hact₁ := m.eq_Iic_of_isEquilibrium h₁
+  have hact₂ := m.eq_Iic_of_isEquilibrium h₂
+  rw [hact₁] at h₁
+  rw [hact₂] at h₂
+  obtain ⟨hx₁, s₁t, s₁f⟩ := m.isEquilibrium_bad_Iic hδ₁ h₁
+  obtain ⟨hx₂, s₂t, s₂f⟩ := m.isEquilibrium_bad_Iic hδ₂ h₂
+  have hg₁ := (m.interior_cutoffs.1 _ _ hδ₁ h₁).2.2.2.1
+  have hg₂ := (m.interior_cutoffs.1 _ _ hδ₂ h₂).2.2.2.1
+  refine ⟨by rw [hact₁, hact₂, m.interior_cutoffs.2.1 _ _ hg₁ hg₂], funext fun d => ?_⟩
+  cases d <;> simp [s₁t, s₁f, s₂t, s₂f]
+
+-- Model G has at most one equilibrium.
+theorem isEquilibrium_good_unique {act₁ act₂ : Set ℝ} {sell₁ sell₂ : Bool → Bool}
+    (h₁ : m.IsEquilibrium .good act₁ sell₁) (h₂ : m.IsEquilibrium .good act₂ sell₂) :
+    act₁ = act₂ ∧ sell₁ = sell₂ := by
+  have hδ₁ := m.cutoff_lt_δbar_of_isEquilibrium_good h₁
+  have hδ₂ := m.cutoff_lt_δbar_of_isEquilibrium_good h₂
+  have hact₁ := m.eq_Ici_of_isEquilibrium h₁
+  have hact₂ := m.eq_Ici_of_isEquilibrium h₂
+  rw [hact₁] at h₁
+  rw [hact₂] at h₂
+  obtain ⟨hx₁, s₁t, s₁f⟩ := m.isEquilibrium_good_Ici hδ₁ h₁
+  obtain ⟨hx₂, s₂t, s₂f⟩ := m.isEquilibrium_good_Ici hδ₂ h₂
+  have hg₁ := (m.interior_cutoffs.2.2.1 _ _ hδ₁ h₁).2.2.2.1
+  have hg₂ := (m.interior_cutoffs.2.2.1 _ _ hδ₂ h₂).2.2.2.1
+  refine ⟨by rw [hact₁, hact₂, m.interior_cutoffs.2.2.2.1 _ _ hδ₁ hδ₂ hg₁ hg₂],
+    funext fun d => ?_⟩
+  cases d <;> simp [s₁t, s₁f, s₂t, s₂f]
+
+-- Every equilibrium of Model B is disciplining.
+theorem isDisciplining_of_isEquilibrium_bad {act : Set ℝ} {sell : Bool → Bool}
+    (h : m.IsEquilibrium .bad act sell) : m.IsDisciplining .bad act := by
+  have hδ := m.cutoff_lt_δbar_of_isEquilibrium_bad h
+  have hact := m.eq_Iic_of_isEquilibrium h
+  rw [hact] at h ⊢
+  exact (m.interior_cutoffs.1 _ _ hδ h).2.2.2.2.2
+
+-- Every equilibrium of Model G is disciplining.
+theorem isDisciplining_of_isEquilibrium_good {act : Set ℝ} {sell : Bool → Bool}
+    (h : m.IsEquilibrium .good act sell) : m.IsDisciplining .good act := by
+  have hδ := m.cutoff_lt_δbar_of_isEquilibrium_good h
+  have hact := m.eq_Ici_of_isEquilibrium h
+  rw [hact] at h ⊢
+  exact m.isDisciplining_good_Ici (m.isEquilibrium_good_Ici hδ h).1.le
+    (m.interior_cutoffs.2.2.1 _ _ hδ h).2.2.2.2
 
 end ExitModel
 

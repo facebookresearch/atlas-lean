@@ -17,8 +17,9 @@ import Mathlib.Tactic.NormNum
 
 The model with `δ̃` uniform on `[0, 1]`, `θ = 1/2`, `ω₁ = ω₂ = 1` and `β = 7/12`. Without the large
 shareholder the manager acts below `7/12` in Model B and above it in Model G. With her, Model B
-has the equilibrium cutoff `1/2` and Model G the equilibrium cutoff `7/18`: both hypotheses of
-the interior-cutoff theorem are met, and its conclusions hold, `7/18 < 1/2 < 7/12`. -/
+has the equilibrium cutoff `1/2` and Model G the equilibrium cutoff `7/18`, and these are their
+only equilibria: both hypotheses of the interior-cutoff theorem are met, and its conclusions
+hold, `7/18 < 1/2 < 7/12`. -/
 
 open MeasureTheory Set
 
@@ -140,7 +141,7 @@ private theorem gapBad_half : uniformModel.cutoffGapBad (1 / 2) = 0 := by
 
 -- `E_ns(7/18) = 25/36` and `E_s(7/18) = 11/36`, so `-7/12 + (1/2) (14/36) + 7/18 = 0`: `7/18`
 -- solves the cutoff equation of Model G.
-private theorem gapGood : uniformModel.cutoffGapGood (7 / 18) = 0 := by
+private theorem gapGood_seven_eighteenths : uniformModel.cutoffGapGood (7 / 18) = 0 := by
   have hI : ∫ x in Ici (7 / 18 : ℝ), x ∂uniformModel.μ = 275 / 648 := by
     rw [show uniformModel.μ = unif from rfl, unif_integral_Ici (by norm_num) (by norm_num)]
     norm_num
@@ -171,7 +172,7 @@ private theorem eqBad : uniformModel.IsEquilibrium .bad (Iic (1 / 2)) (fun d => 
 -- Model G has an equilibrium with cutoff `7/18`, in which the large shareholder sells exactly
 -- when the manager does not act.
 private theorem eqGood : uniformModel.IsEquilibrium .good (Ici (7 / 18)) (fun d => !d) :=
-  uniformModel.isEquilibrium_good_of_cutoffGap seven_eighteenths_lt_δbar gapGood
+  uniformModel.isEquilibrium_good_of_cutoffGap seven_eighteenths_lt_δbar gapGood_seven_eighteenths
 
 -- The interior-cutoff theorem applies to both equilibria: the cutoffs are below
 -- `β / ω₂ = 7/12`, the Model B equilibrium is disciplining, and `7/18 < 1/2`.
@@ -181,7 +182,8 @@ example : (1 / 2 : ℝ) < uniformModel.β / uniformModel.ω₂ ∧
   obtain ⟨hB, -, hG, -, hcmp⟩ := uniformModel.interior_cutoffs
   obtain ⟨-, -, -, -, hltB, hdisc⟩ := hB _ _ half_lt_δbar eqBad
   obtain ⟨-, -, -, -, hltG⟩ := hG _ _ seven_eighteenths_lt_δbar eqGood
-  exact ⟨hltB, hdisc, hltG, hcmp _ _ half_lt_δbar seven_eighteenths_lt_δbar gapBad_half gapGood⟩
+  exact ⟨hltB, hdisc, hltG,
+    hcmp _ _ seven_eighteenths_lt_δbar gapBad_half gapGood_seven_eighteenths⟩
 
 -- The market's expectations after a sale in the Model B equilibrium: `E_s = 1/6`, `E_ns = 0`.
 example : uniformModel.expectSale (Iic (1 / 2)) (fun d => d) = 1 / 6 ∧
@@ -209,5 +211,29 @@ example : ¬ uniformModel.IsEquilibrium .bad (Iic (1 / 2)) (fun _ => true) := fu
 -- No real other than `1/2` solves the cutoff equation of Model B.
 example (x : ℝ) (hx : uniformModel.cutoffGapBad x = 0) : x = 1 / 2 :=
   uniformModel.interior_cutoffs.2.1 x _ hx gapBad_half
+
+-- No real below `δ̄ = 1` other than `7/18` solves the cutoff equation of Model G.
+example (x : ℝ) (hx1 : (x : EReal) < uniformModel.δbar) (hx : uniformModel.cutoffGapGood x = 0) :
+    x = 7 / 18 :=
+  uniformModel.interior_cutoffs.2.2.2.1 x _ hx1 seven_eighteenths_lt_δbar hx
+    gapGood_seven_eighteenths
+
+-- Each model has exactly these equilibria.
+example (act : Set ℝ) (sell : Bool → Bool) (h : uniformModel.IsEquilibrium .bad act sell) :
+    act = Iic (1 / 2) ∧ sell = fun d => d :=
+  uniformModel.isEquilibrium_bad_unique h eqBad
+
+example (act : Set ℝ) (sell : Bool → Bool) (h : uniformModel.IsEquilibrium .good act sell) :
+    act = Ici (7 / 18) ∧ sell = fun d => !d :=
+  uniformModel.isEquilibrium_good_unique h eqGood
+
+-- The Model G profile in which the manager always acts, the large shareholder sells after the
+-- action and holds after no action is no equilibrium: she must sell after no action, which has
+-- probability zero.
+example : ¬ uniformModel.IsEquilibrium .good (Ici (-3 / 20)) (fun d => d) := fun h =>
+  absurd ((uniformModel.isEquilibrium_good_Ici (by
+    show ((-3 / 20 : ℝ) : EReal) < 1
+    have : (-3 / 20 : ℝ) < 1 := by norm_num
+    exact_mod_cast this) h).2.1) (by simp)
 
 end Domains.Economics.Finance.ExitThreatTest
