@@ -30,6 +30,8 @@
 - [The Josephus function between consecutive fixed points](josephus-three-eq-of-mem-fixed-point-int.md)
 - [Low extremal point of the Josephus function](is-low-extremal.md)
 - [High extremal point of the Josephus function](is-high-extremal.md)
+- [Low extremality from an upper bound](is-low-extremal-iff-le.md)
+- [High extremality and wrap-around](is-high-extremal-iff-lt-add.md)
 - [Josephus recurrence by number of wrap-arounds](josephus-succ-eq-sub.md)
 - [The Josephus function just after a fixed point](josephus-fixed-succ-cases.md)
 - [Josephus fixed points detected by the next value](josephus-eq-self-iff.md)
