@@ -22,7 +22,7 @@ Replacing $\alpha$ by $-\alpha$ replaces $h$ by $-h$, so the conclusions do not 
 - [Relative Hurewicz map](relative-hurewicz-map.md)
 - [The Hurewicz maps preserve addition](hurewicz-map-homomorphism.md)
 - [A weak homotopy equivalence induces isomorphisms on singular homology with any coefficients](../singular-homology/weak-equivalence-homology-isomorphism.md)
-- [Cellular chains compute singular homology](../cellular-homology.md)
+- [Cellular chains compute singular homology](../cellular-homology-with-coefficients/cellular-homology.md)
 - [Quotients of consecutive CW skeleta](../../homotopy-theory/higher-homotopy-groups/classical-homotopy-constructions/whitehead-and-hurewicz/cw-skeleta-quotient-wedge-of-spheres.md)
 - [Integral homology of spheres](../cohomology-and-products/homology-of-spheres.md)
 - [Reduced homology of a CW wedge](../cohomology-and-products/reduced-homology-wedge-sum.md)

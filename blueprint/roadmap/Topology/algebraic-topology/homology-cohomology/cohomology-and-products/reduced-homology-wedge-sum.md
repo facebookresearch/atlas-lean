@@ -13,7 +13,7 @@ The reduced cellular chain complex of the wedge is the direct sum of the reduced
 
 ## Proof depends on
 
-- [Cellular chains compute singular homology](../cellular-homology.md)
+- [Cellular chains compute singular homology](../cellular-homology-with-coefficients/cellular-homology.md)
 
 ## Sources
 

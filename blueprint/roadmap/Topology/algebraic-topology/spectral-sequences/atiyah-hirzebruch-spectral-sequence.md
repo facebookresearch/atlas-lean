@@ -29,7 +29,7 @@ Serre and Atiyah–Hirzebruch both use a skeletal filtration. In the Atiyah–Hi
 ## Proof depends on
 
 - [Exact couples](../../../CategoryTheory/homological-algebra/spectral-sequences/exact-couples.md): the long exact sequences of skeletal pairs produce the pages and connecting homomorphisms.
-- [Cellular chains compute singular homology](../homology-cohomology/cellular-homology.md): the ordinary cellular differential identifies the homological second page.
+- [Cellular chains compute singular homology](../homology-cohomology/cellular-homology-with-coefficients/cellular-homology.md): the ordinary cellular differential identifies the homological second page.
 
 ## Expansion
 

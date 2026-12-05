@@ -17,3 +17,5 @@ Rational homotopy models and comparisons, with completion and arithmetic fractur
 - [The polynomial de Rham comparison](sullivan-polynomial-de-rham-comparison.md)
 - [The rational loop Hurewicz primitive comparison](rational-loop-hurewicz-primitives.md)
 - [Completion and arithmetic fracture](completion-and-arithmetic-fracture/README.md)
+
+- [Sullivan algebra constructions](sullivan-model-constructions/README.md)
