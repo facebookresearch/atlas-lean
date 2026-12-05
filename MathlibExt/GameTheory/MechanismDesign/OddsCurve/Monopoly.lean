@@ -19,11 +19,13 @@ price `p` is `p S(p)` with `S(p) = Pr[value ≥ p]`. Then (`isMonopoly_iff`):
 
 `v` maximizes `p ↦ p S(p)`  ↔  `S(v)` maximizes `r` on `[0, 1]` and `r(S(v)) = v S(v)`.
 
-The second condition cannot be dropped: for the point mass at `1` (`r(q) = q`), the quantile `1`
-maximizes `r`, and every price `v ≤ 1` sells with probability `1`, but only `v = 1` is a
-monopoly price. Monopoly prices need not be unique either: on a flat maximal piece of `r`, as for
+Neither right-hand clause can be dropped: for the point mass at `1` (`r(q) = q`), the quantile
+`1` maximizes `r` and every price `v ≤ 1` sells with probability `1`, but `r(1) = 1 ≠ 1/2` so
+`v = 1/2` is not a monopoly price; conversely, for `r(q) = q(1 - q)` at `v = 3/4`, `S(3/4) = 1/4`
+satisfies `r(1/4) = (3/4)(1/4) = 3/16` while `r(1/2) = 1/4 > 3/16`, so `3/4` is not a monopoly
+price. Monopoly prices need not be unique either: on a flat maximal piece of `r`, as for
 `r(q) = min(2q, 1)`, every price in `[1, 2]` earns the maximal revenue `1` (Jin, Lu, Qi, Tang and
-Xiao break ties by the largest price). Both cases are checked in the tests.
+Xiao break ties by the largest price). All three cases are checked in the tests.
 
 Two kinds of price interval are distinct here. A constant piece of the price map `q ↦ r(q)/q`
 is an atom of the value law (as at the top of a triangular law) and is allowed. A gap in the
@@ -31,7 +33,9 @@ support (an interval of prices with zero mass inside the support) cannot occur f
 `r`, because `q ↦ r(q)/q` is then continuous on `(0, 1]`.
 
 `curve_max_of_odds` specializes to the curve of convex odds: if `v ∈ (0, ū]` maximizes
-`p/(1 + Y(p))` on `(0, ū)`, then `q̄ = 1/(1 + Y(v))` maximizes the curve and `r(q̄) = v q̄`.
+`p/(1 + Y(p))` on `(0, ū)`, and additionally `Tendsto Y (𝓝[<] ū) (𝓝 (Y ū))` when `v = ū` (an
+arbitrary value assigned to `Y(ū)` does not give the top atom), then `q̄ = 1/(1 + Y(v))` maximizes
+the curve, `r(q̄) = v q̄`, and `q̄ ∈ [0, 1]`.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -57,7 +61,9 @@ lemma curve_nonneg_of_concave (hr : ConcaveOn ℝ (Icc 0 1) r) (h0 : 0 ≤ r 0) 
 lemma revenue_le (hc : ContinuousOn r (Icc 0 1)) (h0 : 0 ≤ r 0) (p : ℝ) :
     revenue r p ≤ r (sellQuantile r p) := (sellQuantile_mem hc h0 p).2
 
-/-- Every quantile's revenue is reached by its price `r(q)/q`. -/
+/-- For any positive quantile `q ∈ (0, 1]` with `r(q) ≥ 0`, posting the price `r(q)/q` earns at
+least `r(q)`: `r(q) ≤ revenue r (r(q)/q)`. Strict inequality can occur (e.g., for the point mass at
+`1`, `q = 1/2` posts `1` and earns `1 > 1/2`), and `q = 0` is excluded. -/
 lemma le_revenue {q : ℝ}
     (hq : q ∈ Ioc (0 : ℝ) 1) (hrq : 0 ≤ r q) : r q ≤ revenue r (r q / q) := by
   have hmem : q ∈ sellSet r (r q / q) := ⟨⟨hq.1.le, hq.2⟩, by rw [div_mul_cancel₀ _ hq.1.ne']⟩
