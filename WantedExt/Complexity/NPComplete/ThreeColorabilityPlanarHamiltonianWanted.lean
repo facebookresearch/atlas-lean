@@ -25,12 +25,13 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, class
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Combinatorics.SimpleGraph.Planarity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-public import WantedExt.Complexity.NPComplete.GraphColoringWanted
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
 
@@ -55,7 +56,7 @@ well-formedness `K = 3`, planarity, the shared MathlibExt predicate `SimpleGraph
 crossing-free straight-line drawing; by Fáry's theorem this is planarity for finite simple
 graphs, as in `PlanarDegreeFourThreeColorabilityWanted`), and Hamiltonicity: at least 3
 vertices and Mathlib's `SimpleGraph.IsHamiltonian` (a Hamiltonian cycle exists), as in
-`HamiltonianCycleUndirectedWanted`; the bound excludes the one-vertex graph, which Mathlib counts
+`HamiltonianCycleUndirectedDefs`; the bound excludes the one-vertex graph, which Mathlib counts
 as Hamiltonian although it has no cycle. The Hamiltonian cycle is not part of the instance;
 membership in NP takes a 3-coloring together with a Hamiltonian cycle as the certificate, and
 planarity is checked in polynomial time.
@@ -70,11 +71,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed GRAPH K-COLORABILITY instance (a simple edge
@@ -92,12 +91,18 @@ noncomputable def threeColorabilityPlanarHamiltonianDec :
   | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
   | none => false
 
-/-- **3-COLORABILITY on planar Hamiltonian graphs is NP-complete.** Source: Cavallaro (2019),
-Theorem 4.5; Dailey (1980); Garey and Johnson (1979), [GT4] (parent problem). -/
-public theorem_wanted threeColorabilityPlanarHamiltonian_npComplete :
-    threeColorabilityPlanarHamiltonianDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeColorabilityPlanarHamiltonianDec
+/-- **3-COLORABILITY on planar Hamiltonian graphs belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeColorabilityPlanarHamiltonian_mem_NP :
+    threeColorabilityPlanarHamiltonianDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to 3-COLORABILITY on planar Hamiltonian graphs.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Cavallaro (2019), Theorem 4.5; Dailey (1980); Garey and
+Johnson (1979), [GT4] (parent problem). -/
+public theorem_wanted satDec_polyManyOneRed_threeColorabilityPlanarHamiltonian :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeColorabilityPlanarHamiltonianDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityPlanarHamiltonian

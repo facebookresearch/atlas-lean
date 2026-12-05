@@ -5,6 +5,10 @@
 - [Offspring genotype law under random union of gametes](offspring.md)
 - [Allele transmission law of a parental genotype](transmit-apply.md)
 - [Gamete law equals the allele frequency](gamete-apply.md)
+- [Iid Genotype](iid-genotype.md)
+- [Iid Genotype apply](iid-genotype-apply.md)
+- [Offspring eq iid Genotype](offspring-eq-iid-genotype.md)
+- [Gamete iid Genotype](gamete-iid-genotype.md)
 - [Hardy–Weinberg proportions](offspring-apply.md)
 - [Allele frequencies are conserved](gamete-offspring.md)
 - [Hardy–Weinberg equilibrium](offspring-offspring.md)
@@ -17,3 +21,6 @@
 
 - [Complete positive assortative mating with equal genotype-class contribution](complete-positive-assortative-mating-by-genotype.md)
 - [Autotetraploid chromosome segregation approaches binomial proportions](autopolyploid-segregation.md)
+- [Equivalence testing of Hardy-Weinberg equilibrium](equivalence-testing-of-hardy-weinberg-equilibrium/README.md)
+- [HLA haplotype coverage of peptide vaccines](hla-haplotype-coverage-of-peptide-vaccines/README.md)
+- [Stochastic encounter-mating model](stochastic-encounter-mating-model/README.md)
