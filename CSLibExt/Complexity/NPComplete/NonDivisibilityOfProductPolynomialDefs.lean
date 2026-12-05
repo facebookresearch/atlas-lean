@@ -6,8 +6,34 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Algebra.Polynomial.Basic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # NON-DIVISIBILITY OF A PRODUCT POLYNOMIAL: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.NonDivisibilityOfProductPolynomialWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
+Given sequences `Aᵢ = ⟨(aᵢ[1], bᵢ[1]), …, (aᵢ[kᵢ], bᵢ[kᵢ])⟩`, `1 ≤ i ≤ m`, of pairs of
+integers with every exponent `bᵢ[j] ≥ 0`, and a positive integer `N`, is the product
+`∏ᵢ (∑ⱼ aᵢ[j] z^{bᵢ[j]})` *not* divisible by `z^N - 1`?
+
+Each `Aᵢ` is the sparse representation of the integer polynomial
+`pᵢ(z) = ∑ⱼ aᵢ[j] z^{bᵢ[j]}`; divisibility is taken in `ℤ[z]` (`Polynomial ℤ`). Because
+`z^N - 1` is monic, this is the same as divisibility in `ℚ[z]` or `ℂ[z]`. A coefficient
+`aᵢ[j]` is encoded as a pair of naturals `(positive part, negative part)` whose difference it
+is, as in `ZeroOneILPWanted`; an exponent `bᵢ[j] ≥ 0` is a natural number. Coefficients,
+exponents and `N` use the canonical binary encoding, so degrees can be exponential in the input
+size.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,11 +46,6 @@ Proc. 18th Annual Symposium on Foundations of Computer Science (1977), 241-253,
 doi:10.1109/SFCS.1977.17; journal version Theoretical Computer Science 31 (1984), 125-138,
 doi:10.1016/0304-3975(84)90130-0.
 -/
-module
-
-public import Mathlib.Algebra.Polynomial.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

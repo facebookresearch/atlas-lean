@@ -6,8 +6,35 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # PACKING INTEGER PROGRAMMING: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.PackingIntegerProgrammingWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a rational `m × n` matrix `A ∈ [0,1]^{m·n}`, a rational `m`-vector `b ∈ [1,∞)^m`, a
+rational `n`-vector `c ∈ [0,1]^n`, and a positive integer `K`.
+QUESTION: is there a `0-1` vector `x ∈ {0,1}^n` such that `A x ≤ b` and `c · x ≥ K`?
+
+Crescenzi and Kann print the solution space as `x ∈ [0,1]^n`; over rational `x ∈ [0,1]^n` the
+problem is a linear program, solvable in polynomial time, so the entry is read with integral
+`x ∈ {0,1}^n` as its name ("integer programming") says. Every rational number is given as a pair
+`(p, q)` of naturals with `q > 0`, standing for `p / q` (all data are non-negative). The rows
+of `A` are listed, each with `n` entries; `b` has one entry per row and `c` one entry per
+column. With `A ∈ {0,1}^{m·n}`, `b = 1` and `c = 1` the problem is SET PACKING (Karp 1972),
+which gives NP-hardness.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, problem
@@ -18,12 +45,6 @@ R. M. Karp, "Reducibility among combinatorial problems", in *Complexity of Compu
 Computations*, Plenum Press (1972), 85-103, doi:10.1007/978-1-4684-2001-2_9 (SET PACKING is
 NP-complete).
 -/
-module
-
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.Order.Field.Rat
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

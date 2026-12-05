@@ -8,9 +8,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Algebra.Ring.Int.Defs
 public import Mathlib.Algebra.Ring.Parity
+public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.NumberTheory.Divisors
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Algebra.Group.Nat.Even
@@ -22,18 +26,30 @@ import Mathlib.Data.Nat.Choose.Vandermonde
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Data.Nat.GCD.Basic
 import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Enumerative.Partition.Counting
 
 /-!
-# Odd values of Bala's binomial sum are `1` modulo `4`
+# Bala's binomial sum modulo 4 and the Bala–Somos parity conjectures
 
 For a natural number `n`, let `a(n) = ∑ k ∈ Finset.range (n + 1), C(2n+1,n+k+1)·(-2)^k`.
 If `a(n)` is odd, then `a(n) ≡ 1 mod 4`
 (`MetaMathlibExt.bala_binomial_sum_odd_imp_mod_four`).
 
+For positive integers $m,n$, `MetaMathlibExt.bala_somos_partition_parity` proves the four
+Bala–Somos assertions. Let $p(n)$ count the partitions of $n$, and let $b_m(N)$ be the sum of
+$k^{2m+1}p(k)p(N-k)$ over $1 \le k \le N$. Then $n$ divides $b_m(n)$ if $n$ is odd, and $n$
+always divides $b_m(2n)$. The quotient $b_m(2n)/n$ and the signed odd-divisor convolution
+(OEIS A305123) are each odd exactly when $n$ and $p(n)$ are both odd. The fractional part of
+$b_1(n)/n$ is $1/2$ exactly when $n$ is even and $n/2$ and $p(n/2)$ are both odd.
+
 ## Proof outline
+
+### Binomial sum modulo 4
 
 Modulo `4`, only the terms `k = 0, 1` of the sum survive, so `a(n) ≡ C₀ - 2·C₁` where
 `C₀ = C(2n+1,n+1)` and `C₁ = C(2n+1,n+2)`. If `a(n)` is odd then `C₀` is odd, and one step
@@ -43,11 +59,17 @@ term is `1`, whose middle term is `2` modulo `4`, and whose remaining terms are 
 of `4`, giving `C₀ ≡ 3 mod 4`; since `n` is then odd, `C₁` is odd as well, so
 `a(n) ≡ 3 - 2 = 1 mod 4`.
 
+### Partition-count parities
+
+The proof of Theorem 8(a), (b) and (d) uses Fried's pairing argument, correcting the
+upper limit in (b) to $n-1$ for pairs at modulus $2n$. For (c), it uses the finite
+partition-count recurrence `Nat.Partition.mul_card_eq_sum` rather than the Euler product.
+
 ## References
 
 Statements from Sela Fried, "Proofs of Ten Conjectures From the OEIS", *Journal of Integer
-Sequences* 29 (2026), Article 26.1.8
-(<https://cs.uwaterloo.ca/journals/JIS/VOL29/Fried/fried21.html>).
+Sequences* 29 (2026), Article 26.1.8, Theorem 7 (pp. 8–9) and Theorem 8 (pp. 9–12).
+https://cs.uwaterloo.ca/journals/JIS/VOL29/Fried/fried21.pdf
 -/
 
 namespace MetaMathlibExt
@@ -463,6 +485,239 @@ public theorem bala_binomial_sum_odd_imp_mod_four (n : ℕ)
       rcases hR with ⟨q, hq⟩
       omega
     omega
+
+end
+
+open Finset in
+private abbrev somosPartitionSum (m n : ℕ) : ℕ :=
+  ∑ k ∈ Icc 1 n, k ^ (2 * m + 1) * Fintype.card (Nat.Partition k) *
+    Fintype.card (Nat.Partition (n - k))
+
+open Finset in
+private abbrev balaPartitionSum (n : ℕ) : ℤ :=
+  ∑ j ∈ range (n + 1),
+    (∑ d ∈ j.divisors.filter Odd, (-1 : ℤ) ^ (j / d - 1)) * Fintype.card (Nat.Partition (n - j))
+
+section PartitionParity
+
+open Finset
+
+-- Reflection k ↦ n - k cancels every nonfixed term in ZMod n. At an even n
+-- the midpoint is fixed. The index 0 can be included because its power is zero.
+private theorem somosPartitionSum_cast (m n : ℕ) :
+    (somosPartitionSum m n : ZMod n) =
+      if Even n then
+        (((n / 2) ^ (2 * m + 1) * Fintype.card (Nat.Partition (n / 2)) ^ 2 : ℕ) : ZMod n)
+      else 0 := by
+  let f (k : ℕ) : ZMod n := (k : ZMod n) ^ (2 * m + 1) *
+    Fintype.card (Nat.Partition k) * Fintype.card (Nat.Partition (n - k))
+  have hsum : (somosPartitionSum m n : ZMod n) = ∑ k ∈ Icc 0 n, f k := by
+    simp only [somosPartitionSum, Nat.cast_sum, Nat.cast_mul, Nat.cast_pow]
+    change (∑ k ∈ Icc 1 n, f k) = _
+    apply sum_subset (fun k hk => mem_Icc.mpr ⟨Nat.zero_le k, (mem_Icc.mp hk).2⟩)
+    intro k hk hno
+    have hk₀ : k = 0 := by
+      have := (mem_Icc.mp hk).2
+      by_contra h
+      exact hno (mem_Icc.mpr ⟨Nat.pos_of_ne_zero h, this⟩)
+    simp [f, hk₀, pow_succ]
+  have hpair (k : ℕ) (hk : k ≤ n) : f k + f (n - k) = 0 := by
+    have hneg : ((n - k : ℕ) : ZMod n) = -(k : ZMod n) := by
+      rw [Nat.cast_sub hk, ZMod.natCast_self, zero_sub]
+    have hp : Odd (2 * m + 1) := ⟨m, rfl⟩
+    dsimp only [f]
+    rw [Nat.sub_sub_self hk, hneg, hp.neg_pow]
+    ring
+  have hoff : ∑ k ∈ (Icc 0 n).filter (fun k => k ≠ n - k), f k = 0 := by
+    apply sum_involution (fun k _ => n - k)
+    · intro k hk
+      exact hpair k (mem_Icc.mp (mem_filter.mp hk).1).2
+    · intro k hk _
+      exact (mem_filter.mp hk).2.symm
+    · intro k hk
+      obtain ⟨hk, hn⟩ := mem_filter.mp hk
+      exact mem_filter.mpr ⟨mem_Icc.mpr ⟨Nat.zero_le _, Nat.sub_le ..⟩,
+        by rw [Nat.sub_sub_self (mem_Icc.mp hk).2]; exact hn.symm⟩
+    · intro k hk
+      exact Nat.sub_sub_self (mem_Icc.mp (mem_filter.mp hk).1).2
+  have hfix : (Icc 0 n).filter (fun k => ¬ k ≠ n - k) =
+      if Even n then {n / 2} else ∅ := by
+    ext k
+    by_cases he : Even n
+    · rw [ite_eq_left he]
+      obtain ⟨a, ha⟩ := he
+      simp only [mem_filter, mem_Icc, not_not, mem_singleton]
+      omega
+    · have ho := Nat.not_even_iff_odd.mp he
+      obtain ⟨a, ha⟩ := ho
+      simp only [ite_eq_right he, mem_filter, mem_Icc, not_not, notMem_empty, iff_false]
+      omega
+  rw [hsum, ← sum_filter_add_sum_filter_not (s := Icc 0 n) (fun k => k ≠ n - k) f,
+    hoff, zero_add, hfix]
+  split_ifs with h
+  · obtain ⟨a, ha⟩ := h
+    rw [sum_singleton]
+    simp only [f, Nat.cast_mul, Nat.cast_pow, show n - n / 2 = n / 2 by omega]
+    ring
+  · exact sum_empty
+
+private theorem dvd_somosPartitionSum_of_odd (m n : ℕ) (hn : Odd n) :
+    n ∣ somosPartitionSum m n := by
+  apply (ZMod.natCast_eq_zero_iff _ _).mp
+  rw [somosPartitionSum_cast, ite_eq_right (Nat.not_even_iff_odd.mpr hn)]
+
+private theorem somosPartitionSum_even_odd_iff (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) :
+    n ∣ somosPartitionSum m (2 * n) ∧
+      (Odd (somosPartitionSum m (2 * n) / n) ↔ Odd n ∧ Odd (Fintype.card (Nat.Partition n))) := by
+  let d := n ^ (2 * m) * Fintype.card (Nat.Partition n) ^ 2
+  have hcast : (somosPartitionSum m (2 * n) : ZMod (2 * n)) = ((n * d : ℕ) : ZMod (2 * n)) := by
+    have he : Even (2 * n) := ⟨n, two_mul n⟩
+    rw [somosPartitionSum_cast, ite_eq_left he, show 2 * n / 2 = n by omega]
+    simp only [d, pow_succ', mul_assoc]
+  have hmod := (ZMod.natCast_eq_natCast_iff _ _ _).mp hcast
+  have hdvd := (hmod.dvd_iff (dvd_mul_left n 2)).mpr (dvd_mul_right n d)
+  refine ⟨hdvd, ?_⟩
+  have hmod₂ : somosPartitionSum m (2 * n) / n ≡ d [MOD 2] := by
+    apply Nat.ModEq.mul_left_cancel' (show n ≠ 0 by omega)
+    rwa [Nat.mul_div_cancel' hdvd, mul_comm n 2]
+  rw [modeq_two_odd_iff hmod₂]
+  simp only [d, Nat.odd_mul, Nat.odd_pow_iff (show 2 * m ≠ 0 by omega),
+    Nat.odd_pow_iff (by decide : 2 ≠ 0)]
+
+-- In characteristic two the sign is 1, and the indicator of oddness is the
+-- natural-number cast. Extend the divisor sum by zero to a common range.
+private theorem signed_odd_divisor_sum_cast (j n : ℕ) (hj : j ≤ n) :
+    ((∑ d ∈ j.divisors.filter Odd, (-1 : ℤ) ^ (j / d - 1) : ℤ) : ZMod 2) =
+      ∑ d ∈ Icc 1 n, if d ∈ j.divisors then (d : ZMod 2) else 0 := by
+  have hneg : (-1 : ZMod 2) = 1 := ZMod.neg_one_eq_one_iff.mpr (Or.inr rfl)
+  simp only [Int.cast_sum, Int.cast_pow, Int.cast_neg, Int.cast_one, hneg, one_pow]
+  calc
+    (∑ _d ∈ j.divisors.filter Odd, (1 : ZMod 2)) = ∑ d ∈ j.divisors, (d : ZMod 2) := by
+      rw [sum_filter]
+      refine sum_congr rfl fun d _ => ?_
+      by_cases h : Odd d
+      · rw [ite_eq_left h, ZMod.natCast_eq_one_iff_odd.mpr h]
+      · rw [ite_eq_right h, (ZMod.natCast_eq_zero_iff d 2).mpr
+          (even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp h))]
+    _ = ∑ d ∈ Icc 1 n, if d ∈ j.divisors then (d : ZMod 2) else 0 := by
+      rw [← sum_filter]
+      congr 1
+      ext d
+      simp only [mem_filter, mem_Icc]
+      exact ⟨fun hd => ⟨⟨Nat.pos_of_mem_divisors hd, (Nat.divisor_le hd).trans hj⟩, hd⟩,
+        And.right⟩
+
+-- For each part value d > 0 the multiplicities k > 0 correspond to the
+-- positive multiples j = k*d ≤ n; j = 0 has no divisors.
+private theorem sum_partition_multiples (n d : ℕ) (hd : 0 < d) :
+    (∑ j ∈ (range (n + 1)).filter (fun j => d ∈ j.divisors),
+        (d : ZMod 2) * Fintype.card (Nat.Partition (n - j))) =
+      ∑ k ∈ Icc 1 (n / d), (d : ZMod 2) * Fintype.card (Nat.Partition (n - k * d)) := by
+  symm
+  apply sum_bij (fun k _ => k * d)
+  · intro k hk
+    obtain ⟨hk₀, hk₁⟩ := mem_Icc.mp hk
+    exact mem_filter.mpr ⟨mem_range.mpr (Nat.lt_succ_of_le ((Nat.le_div_iff_mul_le hd).mp hk₁)),
+      Nat.mem_divisors.mpr ⟨dvd_mul_left d k, by positivity⟩⟩
+  · intro a _ b _ hab
+    exact mul_right_cancel₀ hd.ne' hab
+  · intro j hj
+    obtain ⟨hj₁, hj₂⟩ := mem_filter.mp hj
+    obtain ⟨q, rfl⟩ := (Nat.mem_divisors.mp hj₂).1
+    have hq : q ≠ 0 := by
+      intro h
+      exact (Nat.ne_zero_of_mem_divisors hj₂) (by simp [h])
+    have hle : d * q ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hj₁)
+    exact ⟨q, mem_Icc.mpr ⟨Nat.pos_of_ne_zero hq,
+      (Nat.le_div_iff_mul_le hd).mpr (by simpa only [mul_comm] using hle)⟩, mul_comm q d⟩
+  · intros
+    rfl
+
+private theorem balaPartitionSum_cast (n : ℕ) :
+    (balaPartitionSum n : ZMod 2) = ((n * Fintype.card (Nat.Partition n) : ℕ) : ZMod 2) := by
+  simp only [balaPartitionSum, Int.cast_sum, Int.cast_mul, Int.cast_natCast]
+  calc
+    _ = ∑ j ∈ range (n + 1), ∑ d ∈ Icc 1 n,
+        if d ∈ j.divisors then (d : ZMod 2) * Fintype.card (Nat.Partition (n - j)) else 0 := by
+      refine sum_congr rfl fun j hj => ?_
+      rw [← Int.cast_sum, signed_odd_divisor_sum_cast j n (by simpa using mem_range.mp hj), sum_mul]
+      exact sum_congr rfl fun d _ => by rw [ite_mul, zero_mul]
+    _ = ∑ d ∈ Icc 1 n, ∑ k ∈ Icc 1 (n / d),
+        (d : ZMod 2) * Fintype.card (Nat.Partition (n - k * d)) := by
+      rw [sum_comm]
+      refine sum_congr rfl fun d hd => ?_
+      rw [← sum_filter]
+      exact sum_partition_multiples n d (mem_Icc.mp hd).1
+    _ = _ := by
+      simpa only [Nat.cast_sum, Nat.cast_mul] using
+        (congrArg (fun r : ℕ => (r : ZMod 2)) (Nat.Partition.mul_card_eq_sum n)).symm
+
+private theorem balaPartitionSum_odd_iff (n : ℕ) :
+    Odd (balaPartitionSum n) ↔ Odd n ∧ Odd (Fintype.card (Nat.Partition n)) := by
+  rw [← ZMod.intCast_eq_one_iff_odd, balaPartitionSum_cast, ZMod.natCast_eq_one_iff_odd,
+    Nat.odd_mul]
+
+private theorem somosPartitionSum_fract_eq_one_iff (n : ℕ) (hn : 1 ≤ n) :
+    2 * Int.fract ((somosPartitionSum 1 n : ℚ) / n) = 1 ↔
+      Even n ∧ Odd (n / 2) ∧ Odd (Fintype.card (Nat.Partition (n / 2))) := by
+  by_cases ho : Odd n
+  · have hd := dvd_somosPartitionSum_of_odd 1 n ho
+    rw [Int.fract_div_natCast_eq_div_natCast_mod, Nat.mod_eq_zero_of_dvd hd]
+    norm_num [Nat.not_even_iff_odd.mpr ho]
+  · obtain ⟨k, hk⟩ := Nat.not_odd_iff_even.mp ho
+    rw [← two_mul k] at hk
+    subst n
+    have hk₁ : 1 ≤ k := by omega
+    obtain ⟨hd, hq⟩ := somosPartitionSum_even_odd_iff 1 k le_rfl hk₁
+    let q := somosPartitionSum 1 (2 * k) / k
+    have hmul : k * q = somosPartitionSum 1 (2 * k) := Nat.mul_div_cancel' hd
+    have hcast : (somosPartitionSum 1 (2 * k) : ℚ) / (↑(2 * k : ℕ) : ℚ) = (q : ℚ) / 2 := by
+      have hq' : (somosPartitionSum 1 (2 * k) : ℚ) = (k : ℚ) * q := by exact_mod_cast hmul.symm
+      rw [hq']
+      push_cast
+      have : (k : ℚ) ≠ 0 := by positivity
+      field_simp
+    have hfract : 2 * Int.fract ((q : ℚ) / 2) = (↑(q % 2) : ℚ) := by
+      rw [show (2 : ℚ) = ((2 : ℕ) : ℚ) by norm_num, Int.fract_div_natCast_eq_div_natCast_mod]
+      norm_num
+      ring
+    have hhalf : 2 * k / 2 = k := by omega
+    have hEven : Even (2 * k) := ⟨k, two_mul k⟩
+    rw [hcast, hfract, hhalf, and_iff_right hEven, ← hq, Nat.odd_iff]
+    norm_cast
+
+end PartitionParity
+
+public section
+
+/-- **The Bala–Somos parity conjectures.** For a natural number $k$ let $p(k)$ be the number of
+partitions of $k$. For natural numbers $m$ and $N$ let
+$b_m(N) = \sum_{k=1}^{N} k^{2m+1} p(k) p(N-k)$ and $a(N) = \sum_{j=0}^{N} c(j)\, p(N-j)$, where
+$c(0) = 0$ and $c(j) = \sum_{d \mid j,\ d \text{ odd}} (-1)^{j/d - 1}$ for $j \ge 1$. Then for all
+$m \ge 1$ and $n \ge 1$: (a) if $n$ is odd, then $n$ divides $b_m(n)$; (b) $n$ divides $b_m(2n)$,
+and $b_m(2n)/n$ is odd if and only if $n$ and $p(n)$ are both odd; (c) $a(n)$ is odd if and only
+if $n$ and $p(n)$ are both odd; (d) twice the fractional part of the rational number $b_1(n)/n$
+equals $1$ if and only if $n$ is even and $n/2$ and $p(n/2)$ are both odd.
+
+Here $c(j)$ is the coefficient of $x^j$ in $\sum_{k \ge 1} x^{2k-1}/(1 + x^{2k-1})$, so $a(N)$ is
+the coefficient of $x^N$ in $\bigl(\sum_{k \ge 1} x^{2k-1}/(1 + x^{2k-1})\bigr)
+\prod_{k \ge 1} 1/(1 - x^k)$ (A305123). The paper calls the left side of (d) $c(n)$, a different
+sequence from the coefficients $c(j)$ above.
+
+Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
+(2026), Article 26.1.8, Theorem 8 (`jis-2026-26.1.8-thm-8`). -/
+public theorem bala_somos_partition_parity (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) :
+    let p : ℕ → ℕ := fun k => Fintype.card (Nat.Partition k)
+    let b : ℕ → ℕ → ℕ := fun m n => ∑ k ∈ Finset.Icc 1 n, k ^ (2 * m + 1) * p k * p (n - k)
+    let a : ℕ → ℤ := fun n => ∑ j ∈ Finset.range (n + 1),
+      (∑ d ∈ j.divisors.filter Odd, (-1 : ℤ) ^ (j / d - 1)) * p (n - j)
+    (Odd n → n ∣ b m n) ∧
+      (n ∣ b m (2 * n) ∧ (Odd (b m (2 * n) / n) ↔ Odd n ∧ Odd (p n))) ∧
+      (Odd (a n) ↔ Odd n ∧ Odd (p n)) ∧
+      (2 * Int.fract ((b 1 n : ℚ) / n) = 1 ↔ Even n ∧ Odd (n / 2) ∧ Odd (p (n / 2)))
+    := by
+  exact ⟨dvd_somosPartitionSum_of_odd m n, somosPartitionSum_even_odd_iff m n hm hn,
+    balaPartitionSum_odd_iff n, somosPartitionSum_fract_eq_one_iff n hn⟩
 
 end
 

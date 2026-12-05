@@ -6,16 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MINIMUM DISTANCE OF A BINARY LINEAR CODE: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
-Theory of NP-Completeness*, W. H. Freeman (1979), problem [MS7] DECODING OF LINEAR CODES,
-comment (the case `y = 0` with a nonzero codeword, listed there as open);
-A. Vardy, "The intractability of computing the minimum distance of a code", IEEE
-Transactions on Information Theory 43 (1997), 1757-1766, doi:10.1109/18.641542.
--/
 module
 
 public import Mathlib.Data.Matrix.Mul
@@ -24,6 +14,38 @@ public import Mathlib.InformationTheory.Hamming
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.DecodingOfLinearCodesDefs
+
+/-!
+# MINIMUM DISTANCE OF A BINARY LINEAR CODE: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MinimumDistanceBinaryLinearCodeWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: an `n × m` matrix `A = (aᵢⱼ)` of 0's and 1's and a positive integer `K`.
+QUESTION: is there a nonzero 0-1 vector `x = (x₁, ..., xₙ)` with no more than `K` 1's such
+that, for `1 ≤ j ≤ m`, `∑ᵢ xᵢ aᵢⱼ ≡ 0 (mod 2)`, that is, a nonzero codeword of Hamming weight
+at most `K` of the binary linear code with parity-check matrix `Aᵀ`?
+
+This is DECODING OF LINEAR CODES
+(`CSLibExt.Complexity.NPComplete.DecodingOfLinearCodesDefs`) with the vector `y` fixed to
+the all-zero vector and `x` required to be nonzero, the case Garey and Johnson list as open;
+Vardy (1997) proved it NP-complete. The instance and the matrix `A` over `ZMod 2` are those of
+the DECODING OF LINEAR CODES module, reused here, with `y` required to be all zeros; the
+congruences are the vector equation `x ᵥ* A = 0` (Mathlib's `Matrix.vecMul`), and the number of
+1's of `x` is Mathlib's `hammingNorm x`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [MS7] DECODING OF LINEAR CODES,
+comment (the case `y = 0` with a nonzero codeword, listed there as open);
+A. Vardy, "The intractability of computing the minimum distance of a code", IEEE
+Transactions on Information Theory 43 (1997), 1757-1766, doi:10.1109/18.641542.
+-/
 
 @[expose] public section
 

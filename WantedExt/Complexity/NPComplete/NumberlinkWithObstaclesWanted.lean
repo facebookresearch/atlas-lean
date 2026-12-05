@@ -45,7 +45,7 @@ terminal pairs in grid graphs", whose reduction "allows obstacles (untraversable
 "does not require every traversable square to be covered by some path"). Membership in NP: the
 paths are a certificate.
 
-The board, its squares, adjacency and terminals are those of `ZigZagNumberlinkWanted`, reused
+The board, its squares, adjacency and terminals are those of `ZigZagNumberlinkDefs`, reused
 unchanged: the board row by row, a square holding `0` or the pair `c ≥ 1` of its terminal
 (`ZigZagNumberlink.square`), the grid graph `pathGraph m □ pathGraph n`
 (`ZigZagNumberlink.Grid`), and `ZigZagNumberlink.WellFormed` (a nonempty rectangular board on

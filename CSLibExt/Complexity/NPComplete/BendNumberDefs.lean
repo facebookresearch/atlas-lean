@@ -6,8 +6,57 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.RectilinearPlanarityDefs
+
+/-!
 # BEND NUMBER: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.BendNumberWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
+INSTANCE: a graph `G = (V, E)` and a positive integer `K`.
+QUESTION: is there a planar orthogonal drawing of `G`, a drawing mapping the vertices of `G` to
+points in the plane and the edges of `G` to chains of horizontal and vertical segments such that
+no two edges cross, with at most `K` bends?
+
+This is the decision version of Crescenzi and Kann's MINIMUM BEND NUMBER. Garg and
+Tamassia (abstract) prove that RECTILINEAR PLANARITY TESTING, whether a graph "can be drawn in the
+plane such that every edge is a horizontal or vertical segment and no two edges cross", is
+NP-complete (`RectilinearPlanarityWanted`), and "that it is NP-hard to approximate the minimum
+number of bends in a planar orthogonal drawing of an n-vertex graph with an `O(n^{1-ε})` error for
+any `ε > 0`". Hardness for every fixed positive bound follows from rectilinear planarity: a
+triangle needs exactly one bend, and drawings of disjoint components can be placed apart, so `G`
+is rectilinear planar exactly when `G` plus `K` disjoint triangles has a drawing with at most `K`
+bends.
+
+Drawings with bends are stated through subdivisions. Place a new vertex at every bend of an
+orthogonal drawing: the chain of each edge becomes a path of straight horizontal or vertical
+segments, so the drawing is a rectilinear planar drawing
+(`RectilinearPlanarity.IsRectilinearDrawing`) of the graph obtained by subdividing every edge `e`
+with `k_e` new vertices, where `k_e` is the number of bends of `e`. Conversely, in a rectilinear
+planar drawing of such a subdivision, the path of each edge is a chain of horizontal and vertical
+segments, no two chains cross, and every bend of a chain is at one of its new vertices, so the
+drawing has at most `∑ k_e` bends (a new vertex where the chain goes straight on is not a bend).
+Hence `G` has a planar orthogonal drawing with at most `K` bends exactly when for some counts `k_e`
+with `∑ k_e ≤ K` the subdivision is rectilinear planar.
+
+Encoding: the graph is given by its vertex count `n` (vertices `0, …, n - 1`) and an edge list,
+well-formed as in `RectilinearPlanarityDefs` (a simple edge list). For counts `ks` (one per
+listed edge) the subdivision has vertices `0, …, n + ∑ ks - 1`: the `k = ks[j]` new vertices of
+edge `j = (u, v)` are `o, …, o + k - 1` with `o = n + ks[0] + … + ks[j - 1]`, and the edge is
+replaced by the path `u, o, …, o + k - 1, v` (`subdivisionEdges`). Crescenzi and Kann list the
+input as a directed planar graph; edge directions play no part in orthogonal drawings, and a
+graph with an orthogonal drawing is planar, so stating the problem over all graphs, as
+`RectilinearPlanarityDefs` does, gives the same language. `K` is a positive integer, as in the
+catalog's decision problem.
+The instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
 
 Source:
 A. Garg and R. Tamassia, "On the computational complexity of upward and rectilinear planarity
@@ -15,11 +64,6 @@ testing", SIAM Journal on Computing 31 (2001), 601-625, doi:10.1137/S00975397942
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, entry
 MINIMUM BEND NUMBER.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.RectilinearPlanarityDefs
 
 @[expose] public section
 
@@ -33,9 +77,9 @@ abbrev BendNumberInstance := ℕ × List (ℕ × ℕ) × ℕ
 def WellFormed (i : BendNumberInstance) : Prop :=
   RectilinearPlanarity.WellFormed (i.1, i.2.1) ∧ 0 < i.2.2
 
-/-- The path replacing the edge `(u, v)` when it is subdivided by the `k` new vertices
-`o, …, o + k - 1`: the edges `(u, o), (o, o + 1), …, (o + k - 1, v)`, or `(u, v)` when
-`k = 0`. -/
+/-- For natural-number vertex labels `u`, `v` and `o` and a count `k`, the path replacing the
+edge `(u, v)` when it is subdivided by the `k` new vertices `o, …, o + k - 1`: the list of edges
+`(u, o), (o, o + 1), …, (o + k - 1, v)`, or `[(u, v)]` when `k = 0`. -/
 def chain (u v o k : ℕ) : List (ℕ × ℕ) :=
   (u :: (List.range k).map (o + ·)).zip ((List.range k).map (o + ·) ++ [v])
 

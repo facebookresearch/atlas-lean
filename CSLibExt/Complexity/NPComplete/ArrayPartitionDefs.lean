@@ -6,8 +6,41 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Order.Interval.Finset.Nat
+
+/-!
 # ARRAY PARTITION: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.ArrayPartitionWanted` use, moved here from that module so that
+their proofs can import them from `CSLibExt`.
+
+INSTANCE: an `n × n` array `A` of non-negative integers, a positive integer `p`, and a
+non-negative integer `K`.
+QUESTION: are there `p - 1` horizontal dividers `0 = h_0 < h_1 < ⋯ < h_p = n` and `p - 1`
+vertical dividers `0 = v_0 < v_1 < ⋯ < v_p = n`, partitioning `A` into `p²` blocks, such that
+the sum of the entries of every block is at most `K`?
+
+This is the decision version of the compendium's MINIMUM ARRAY PARTITION, the generalized block
+distribution of Grigni and Manne with `p = q` and the sum of the entries as the cost of a block.
+Block `(i, j)` consists of the rows `r` with `h_i ≤ r < h_{i+1}` and the columns `c` with
+`v_j ≤ c < v_{j+1}` (rows and columns indexed from `0`, so the compendium's `h_{j-1} < y ≤ h_j`
+becomes `h_j ≤ r < h_{j+1}`). Grigni and Manne allow empty intervals (`h_i ≤ h_{i+1}`); with
+non-negative entries splitting a block never increases a block sum, so when `p ≤ n` any
+distribution with empty intervals can be refined to one with `p` nonempty intervals of no larger
+cost, and the strict dividers of the compendium give the same problem on the instances of their
+reduction, which have `p ≤ n` (for `p > n` there are no strict dividers, a no-instance). Their
+reduction uses a zero-one array, so the problem is NP-complete in the strong
+sense; the entries are written in binary.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. Grigni and F. Manne, "On the complexity of the generalized block distribution", in *Parallel
@@ -19,12 +52,6 @@ derived cost function such as the sum of the elements in a block");
 P. Crescenzi and V. Kann, *A compendium of NP optimization problems* (2000), problem
 MINIMUM ARRAY PARTITION.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Order.Interval.Finset.Nat
 
 @[expose] public section
 

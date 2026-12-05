@@ -6,8 +6,44 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+
+/-!
 # LINEAR ARBORICITY TWO RECOGNITION: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.LinearArboricityTwoRecognitionWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a graph `G = (V, E)`. QUESTION: is the linear arboricity of `G` at most `2`, i.e., can
+the edges of `G` be partitioned into two linear forests?
+
+Shermer (Section 1): "a linear forest is a forest where each tree is a path", and "the linear
+arboricity ... of a graph is the minimum `k` such that the graph can be decomposed into `k` linear
+forests". ISGCI (class `gc_733`): "A graph has linear arboricity `≤ 2` if it can be decomposed
+into (is the union of) at most 2 forests whose connected components are linear forests (=paths)."
+
+A linear forest is stated as an acyclic graph (Mathlib's `SimpleGraph.IsAcyclic`) in which every
+vertex has degree at most `2`: a finite tree all of whose degrees are at most `2` is a path, and
+conversely every vertex of a path has degree at most `2`. A decomposition into two linear forests
+is a pair of edge-disjoint spanning subgraphs `H₁`, `H₂` on `Fin n` whose union is `G`; either may
+be edgeless, which covers "at most 2". Asking for linear arboricity at most `2` rather than
+exactly `2` (Shermer's and Péroche's question) changes only the graphs of linear arboricity at most
+`1`, the linear forests themselves, which are recognized in polynomial time.
+
+The graph is simple and given by an edge list on `Fin n`. Isolated vertices do not change the
+answer, so the binary vertex count does not make the problem succinct.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 T. C. Shermer, "On rectangle visibility graphs III. External visibility and complexity",
@@ -19,14 +55,6 @@ B. Péroche, "Complexité de l'arboricité linéaire d'un graphe", RAIRO Recherc
 ISGCI (https://www.graphclasses.org/classes/gc_733.html), class linear arboricity <= 2, problem
 "Recognition": NP-complete, citing Shermer.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Finite
 
 @[expose] public section
 

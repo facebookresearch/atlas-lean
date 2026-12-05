@@ -6,8 +6,35 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.Ring.Rat
+public import Mathlib.Data.Finset.Card
+
+/-!
 # MINIMUM WEIGHT SOLUTION TO LINEAR EQUATIONS: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MinimumWeightSolutionToLinearEquationsWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+`MaximumSatisfyingLinearSubsystemDefs` and `UnsatisfyingLinearSubsystemDefs` build on them.
+
+INSTANCE: a finite set `X` of pairs `(x, b)`, where `x` is an `m`-tuple of integers and `b` is
+an integer, and a positive integer `K ≤ m`. QUESTION: is there an `m`-tuple `y` with rational
+entries such that `y` has at most `K` non-zero entries and such that `x · y = b` for all
+`(x, b) ∈ X`?
+
+Each integer is encoded as a pair of naturals `(positive part, negative part)` representing their
+difference (`intOf`), as in `WantedExt.Complexity.NPComplete.ZeroOneILPWanted`; numbers use the
+canonical binary encoding. `X` is a list of pairs; a repeated pair repeats an equation, which
+does not change the question.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,13 +46,6 @@ or unsatisfied relations in linear systems", Theoretical Computer Science 209
 (1998), 237-260, doi:10.1016/S0304-3975(97)00115-1 (records the NP-hardness of
 this problem, Min RVLS with equations, citing Garey and Johnson 1979).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.Order.Ring.Rat
-public import Mathlib.Data.Finset.Card
 
 @[expose] public section
 

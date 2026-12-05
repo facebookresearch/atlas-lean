@@ -6,8 +6,42 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MinimumWeightSolutionToLinearEquationsDefs
+
+/-!
 # UNSATISFYING LINEAR SUBSYSTEM: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.UnsatisfyingLinearSubsystemWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a system `Ax = b` of linear equations, where `A` is an integer `m × n` matrix and `b`
+is an integer `m`-vector, and a positive integer `K ≤ m`. QUESTION: is there a rational
+`n`-vector `x ∈ ℚⁿ` such that the number of equations that are not satisfied by `x` is at most
+`K`?
+
+This is the decision version of Crescenzi and Kann's MINIMUM UNSATISFYING LINEAR SUBSYSTEM (Min ULR
+with equations): a solution leaves at most `K` equations unsatisfied exactly when it satisfies at
+least `m - K` of them, so this is also the decision version of MAXIMUM FEASIBLE LINEAR SUBSYSTEM
+with equations, which Amaldi and Kann (1995) prove NP-hard (abstract: "Max FLS with =, ⩾ or >
+relations is NP-hard"). Their stronger statement for homogeneous systems is not used: for
+homogeneous equations `x = 0` satisfies every equation, so the affine system `Ax = b` is the
+formulation stated here. Membership in NP: a certificate is the set of satisfied equations, whose
+solvability over `ℚ` is decided in polynomial time by Gaussian elimination.
+
+The system is the instance type of `MinimumWeightSolutionToLinearEquationsDefs`, reused: the
+number `n` of variables, the list of equations `(a, β)` (row `a` of `A` as `n` encoded integers,
+right-hand side `β`), and the bound `K`; each integer is a pair of naturals
+`(positive part, negative part)` decoded by `intOf`, as in `ZeroOneILPWanted`. `m` is the length
+of the list. Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, problem
@@ -20,11 +54,6 @@ E. Amaldi and V. Kann, "On the approximability of minimizing nonzero variables o
 relations in linear systems", Theoretical Computer Science 209 (1998), 237-260,
 doi:10.1016/S0304-3975(97)00115-1 (approximability of Min ULR).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MinimumWeightSolutionToLinearEquationsDefs
 
 @[expose] public section
 

@@ -6,8 +6,35 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # CLOSEST VECTOR PROBLEM: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.ClosestVectorWanted` use, moved here from that module so that their
+proofs can import them from `CSLibExt`.
+
+INSTANCE: a basis `(v₁, …, v_k)` for a lattice in `ℤᵏ`, a positive integer `K`, and a vector
+`b ∈ ℤᵏ`.
+QUESTION: does the lattice contain a vector `v = x₁v₁ + ⋯ + x_kv_k` with integral `xᵢ` such
+that the Euclidean length `|v - b| ≤ K`?
+
+This is van Emde Boas's NEAREST VECTOR problem, proved NP-complete in his Theorem 2, in the
+Euclidean norm. A basis for a lattice in `ℤᵏ` is a list of `k` linearly independent vectors of
+`ℤᵏ`; for `k` vectors of length `k` this is the nonvanishing of the `k × k` determinant. Since
+`K ≥ 0` and all quantities are integers, `|v - b| ≤ K` is stated as
+`∑ⱼ (vⱼ - bⱼ)² ≤ K²`. Each integer is encoded as a pair of naturals
+`(positive part, negative part)` representing their difference, and numbers use the canonical
+binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. van Emde Boas, "Another NP-complete partition problem and the complexity of computing short
@@ -18,11 +45,6 @@ constant", SIAM J. Comput. 30 (2001), 2008-2035, doi:10.1137/S0097539700373039, 
 (the closest vector problem "was proved NP-hard to solve exactly by van Emde Boas", who calls it
 "Nearest Vector").
 -/
-module
-
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

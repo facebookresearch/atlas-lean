@@ -1,15 +1,12 @@
 # Immediate-consequence operator of a normal program
 
-Let $P$ be a [finite ground normal logic program](normal-logic-program.md) over a set $A$ of atoms. Its *immediate-consequence operator* $T_P : 2^A \to 2^A$ maps an interpretation $I$ to the set of heads of the rules of $P$ whose body is [true in $I$](models-of-a-normal-logic-program.md):
+Let $P$ be a [finite ground normal logic program](normal-logic-program.md) over a set $\alpha$ of atoms. Its *immediate-consequence operator* $T_P$ maps a set $I \subseteq \alpha$ of atoms to the set of the atoms $a$ such that some rule of $P$ with head $a$ has its [body holding](../../../ComputerScience/programming-language-semantics/effects-modules-and-logic-programming/body-holds.md) in $I$:
 
 $$T_P(I) = \{a \mid a \leftarrow b_1, \dots, b_m, \mathrm{not}\ c_1, \dots, \mathrm{not}\ c_n \in P,\ b_1, \dots, b_m \in I,\ c_1, \dots, c_n \notin I\}.$$
 
-For a definite program $T_P$ is monotone. When negative bodies occur it need not be monotone: for $P = \{p \leftarrow \mathrm{not}\ q\}$, $T_P(\emptyset) = \{p\}$ but $T_P(\{q\}) = \emptyset$.
+## Remarks
 
-## Depends on
-
-- [Normal logic program](normal-logic-program.md)
-- [Models of a normal logic program](models-of-a-normal-logic-program.md)
+Hitzler (Definition 2.4) defines $T_P : 2^A \to 2^A$ on the interpretations over a set $A$ of atoms. For a definite program $T_P$ is monotone (the proof of his Proposition 2.7). When negative bodies occur it need not be monotone: for $P = \{p \leftarrow \mathrm{not}\ q\}$, $T_P(\emptyset) = \{p\}$ but $T_P(\{q\}) = \emptyset$, an example applying Definition 2.4.
 
 ## Sources
 

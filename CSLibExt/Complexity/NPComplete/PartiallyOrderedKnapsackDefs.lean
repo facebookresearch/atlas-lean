@@ -6,8 +6,33 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Order.Defs.Unbundled
+
+/-!
 # PARTIALLY ORDERED KNAPSACK: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.PartiallyOrderedKnapsackWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`. `PartiallyOrderedKnapsackEqualSizeValueDefs` and
+`TreePartiallyOrderedKnapsackDefs` build on them.
+
+INSTANCE: a finite set `U`, a partial order `<` on `U`, for each `u ∈ U` a size `s(u) ∈ ℤ⁺` and a
+value `v(u) ∈ ℤ⁺`, and positive integers `B` and `K`. QUESTION: is there a subset `U' ⊆ U` such
+that if `u ∈ U'` and `u' < u`, then `u' ∈ U'`, and such that `∑_{u ∈ U'} s(u) ≤ B` and
+`∑_{u ∈ U'} v(u) ≥ K`?
+
+The elements are `Fin n`, `n` the length of the list of (size, value) pairs. The order is given
+as the list of its pairs `(a, b)`, meaning `uₐ < u_b`; `WellFormed` requires the relation it
+lists to be a strict partial order, Mathlib's `IsStrictOrder` (irreflexive and transitive).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,12 +42,6 @@ D. S. Johnson and K. A. Niemi, "On knapsacks, partitions, and a new dynamic
 programming technique for trees", Mathematics of Operations Research 8 (1983),
 1-14, doi:10.1287/moor.8.1.1.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Order.Defs.Unbundled
 
 @[expose] public section
 

@@ -6,8 +6,33 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+
+/-!
 # MINIMUM SUM OF SQUARES: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MinimumSumOfSquaresWanted` use, moved here from that module so that
+their proofs can import them from `CSLibExt`. `MinimumSumOfSquaresFixedKDefs` builds on them.
+
+INSTANCE: a finite set `A`, a size `s(a) ∈ ℤ⁺` for each `a ∈ A`, positive integers `K ≤ |A|`
+and `J`. QUESTION: can `A` be partitioned into `K` disjoint sets `A₁, A₂, …, A_K` such that
+`∑_{i=1}^{K} (∑_{a ∈ A_i} s(a))² ≤ J`?
+
+The elements of `A` are `Fin |A|`, one per listed size. A partition into `A₁, …, A_K` is a map
+`f : Fin |A| → Fin K` with `A_k = f⁻¹(k)`; the source does not require the parts to be
+non-empty. Since `K ≤ |A|` and sizes are positive, requiring non-empty parts gives the same
+answers: an empty part next to a part with two or more elements can take one of them without
+increasing the sum of squares. NP-complete in the strong sense; all numbers use the binary
+encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -15,11 +40,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [SP19] MINIMUM SUM OF 
 p. 225 ("Reference: Transformation from PARTITION or 3-PARTITION. Comment: NP-complete in the
 strong sense.").
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 @[expose] public section
 

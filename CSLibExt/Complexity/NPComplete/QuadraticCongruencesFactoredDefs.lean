@@ -6,8 +6,35 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.QuadraticCongruencesDefs
+public import Mathlib.Data.Nat.Prime.Defs
+
+/-!
 # QUADRATIC CONGRUENCES with a factored modulus: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.QuadraticCongruencesFactoredWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
+QUADRATIC CONGRUENCES ([AN1], `QuadraticCongruencesDefs`) with extra information in the
+instance. INSTANCE: positive integers `a`, `b` and `c`, a prime factorization
+`b = p₁^{e₁} ⋯ p_r^{e_r}` of `b`, and, for each prime power `p_k^{e_k}` of the factorization,
+the solutions of the congruence `x² ≡ a (mod p_k^{e_k})`. QUESTION: is there a positive integer
+`x < c` such that `x² ≡ a (mod b)`?
+
+The question is that of `QuadraticCongruencesDefs` on `(a, b, c)`. The factorization is a
+list of entries `(p, e, S)`, one per prime: the primes are distinct, the exponents positive, the
+product of the prime powers is `b`, and `S` lists, without repetition, every residue
+`0 ≤ y < p^e` with `y² ≡ a (mod p^e)`. The numbers use the canonical binary encoding; the
+problem is NP-complete in the weak sense.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,12 +45,6 @@ K. L. Manders and L. M. Adleman, "NP-complete decision problems for binary
 quadratics", Journal of Computer and System Sciences 16 (1978), 168-184,
 doi:10.1016/0022-0000(78)90044-2, Theorem 2 and the remark after it.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.QuadraticCongruencesDefs
-public import Mathlib.Data.Nat.Prime.Defs
 
 @[expose] public section
 

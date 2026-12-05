@@ -6,8 +6,27 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # QUADRATIC DIOPHANTINE EQUATIONS: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.QuadraticDiophantineEquationsWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
+Given positive integers `a`, `b` and `c`, are there positive integers `x` and `y` such that
+`a x² + b y = c`?
+
+Numbers use the canonical binary encoding (the problem is NP-complete in the weak sense:
+trying every `x ≤ √(c / a)` is pseudo-polynomial).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,10 +35,6 @@ K. L. Manders and L. M. Adleman, "NP-complete decision problems for binary quadr
 Journal of Computer and System Sciences 16 (1978), 168-184,
 doi:10.1016/0022-0000(78)90044-2.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

@@ -6,8 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.SparseMatrixCompressionDefs
+
+/-!
 # SPARSE MATRIX COMPRESSION with K = 3: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.SparseMatrixCompressionKThreeWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
+INSTANCE: an `m × n` matrix `A` with entries `a_ij ∈ {0, 1}`, `1 ≤ i ≤ m`, `1 ≤ j ≤ n`, and
+the integer `K = 3`, where `K ≤ mn`.
+QUESTION: is there a sequence `(b₁, b₂, ..., b_{n+K})` of integers `bᵢ`, each satisfying
+`0 ≤ bᵢ ≤ m`, and a function `s : {1, 2, ..., m} → {1, 2, ..., K}` such that, for `1 ≤ i ≤ m`
+and `1 ≤ j ≤ n`, the entry `a_ij = 1` if and only if `b_{s(i)+j-1} = i`?
+
+This is the restriction of `CSLibExt.Complexity.NPComplete.SparseMatrixCompressionDefs`
+([SR13]) to instances with `K = 3`. The instance type, the parent well-formedness condition and
+the question are that module's (`SparseMatrixCompressionInstance`,
+`SparseMatrixCompression.WellFormed`, `SparseMatrixCompressionFeasible`): the instance is
+`(n, rows of A, K)` with every row of length `n` and `0 < K ≤ mn`, and rows, columns, shifts and
+positions of `b` are indexed from `0` as described there. `WellFormed` adds the restriction
+`K = 3`; together with the parent bound `K ≤ mn` this keeps exactly the [SR13] instances whose
+bound is `3`. With `K = 3` the shifts `s(i) - 1` lie in `{0, 1, 2}`, which is the "maximum shift
+at most two" of Jugé et al. (2026).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -20,11 +50,6 @@ V. Jugé, D. Köppl, V. Limouzy, A. Marino, J. Olblich, G. Punzi and T. Uno, "Re
 sparse matrix compression problem", arXiv:2602.15314 (2026), Section 1 (records that the
 problem is NP-complete even if the maximum needed shift is at most two).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.SparseMatrixCompressionDefs
 
 @[expose] public section
 

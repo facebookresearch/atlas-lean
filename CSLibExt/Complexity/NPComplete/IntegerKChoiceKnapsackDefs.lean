@@ -6,8 +6,36 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # INTEGER K-CHOICE KNAPSACK: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.IntegerKChoiceKnapsackWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
+INSTANCE: non-negative integer `n × k` matrices `A = (a_{i,j})` and `C = (c_{i,j})`, a
+non-negative integer `b`, and a positive integer `K`.
+QUESTION: is there a non-negative integer vector `x ∈ ℕⁿ` and a function
+`f : [1..n] → [1..k]` such that `∑_{i=1}^{n} a_{i,f(i)} x_i ≤ b` and
+`∑_{i=1}^{n} c_{i,f(i)} x_i ≥ K`?
+
+Row `i` of the instance lists the `k` pairs `(a_{i,j}, c_{i,j})`, `j = 1, …, k`; rows and
+columns are indexed from `0` in Lean. Crescenzi and Kann state the optimization problem
+(maximize `∑ c_{i,f(i)} x_i`); the bound `K` is positive, as in the knapsack entries [MP10]
+and [MP11] of Garey and Johnson. For `k = 1` the problem is [MP10] INTEGER KNAPSACK (items
+`(a_{i,1}, c_{i,1})`, multiplicities `x_i`), which gives NP-hardness. Numbers use the binary
+encoding (the problem admits a fully polynomial approximation scheme, Chandra, Hirschberg and
+Wong (1976)).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, problem
@@ -20,11 +48,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [MP10] INTEGER KNAPSAC
 reference of the entry: G. S. Lueker, "Two NP-complete problems in nonnegative integer
 programming", Report 178, Computer Science Laboratory, Princeton University (1975)).
 -/
-module
-
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

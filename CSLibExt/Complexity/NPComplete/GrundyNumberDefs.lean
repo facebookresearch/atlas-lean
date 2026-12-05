@@ -6,19 +6,45 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+
+/-!
 # GRUNDY NUMBER: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.GrundyNumberWanted` uses, moved here from that module so that its
+proof can import them from `CSLibExt`.
+
+INSTANCE: a finite simple undirected graph `G = (V, E)` and a positive integer `K`.
+QUESTION: is the Grundy (chromatic) number `Γ(G)` at least `K`?
+
+Following Zaker (2006), a Grundy `k`-coloring of `G` is a proper `k`-vertex coloring of `G` such
+that for each two colors `i < j`, every vertex of color `j` has a neighbor of color `i`; `Γ(G)` is
+the maximum `k` for which a Grundy `k`-coloring exists, equivalently the maximum number of colors
+the first-fit greedy coloring uses over all orderings of `V`. Zaker proves that deciding
+`Γ(G) ≥ K` is NP-complete even for complements of bipartite graphs; this is the problem on all
+graphs, which contains that class, and membership in NP holds for all graphs (a Grundy coloring is
+a certificate, and `Γ(G) ≤ |V|`).
+
+The colors are `1, …, k`; a `k`-coloring uses every one of them (`IsGrundyColoring`), and
+properness is Mathlib's `SimpleGraph.Coloring`. The instance type (vertex count, simple edge list,
+bound `K`), the graph and the well-formedness of the edge list are those of GRAPH K-COLORABILITY
+(`GraphColoringDefs`), reused unchanged; `WellFormed` adds `0 < K`. Numbers use the binary
+encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. Zaker, "Results on the Grundy chromatic number of graphs", Discrete Mathematics 306 (2006),
 3166-3173, doi:10.1016/j.disc.2005.06.044 (Grundy colorings and `Γ(G)`; deciding `Γ(G) ≥ k` is
 NP-complete, even for complements of bipartite graphs).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
 

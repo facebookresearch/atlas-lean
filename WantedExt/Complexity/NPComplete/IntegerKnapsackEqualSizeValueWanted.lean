@@ -38,7 +38,7 @@ QUESTION: is there an assignment of a non-negative integer `c(u)` to each `u ∈
 `∑_{u ∈ U} c(u) · s(u) ≤ B` and such that `∑_{u ∈ U} c(u) · v(u) ≥ K`?
 
 This is the restriction of [MP10] INTEGER KNAPSACK stated in its comment. INTEGER KNAPSACK is
-`WantedExt.Complexity.NPComplete.UnboundedKnapsackWanted` (items as `(s(u), v(u))` pairs, the
+`CSLibExt.Complexity.NPComplete.UnboundedKnapsackDefs` (items as `(s(u), v(u))` pairs, the
 capacity `B`, the target `K`; multiplicities `c(u)` as a list of naturals); its instance type and
 `UnboundedKnapsackFeasible` are reused unchanged. That module has no well-formedness condition
 (it admits zero sizes and bounds); here `WellFormed` states the source's instance class: every

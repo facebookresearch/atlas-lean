@@ -6,8 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # INTEGER M-DIMENSIONAL KNAPSACK: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.IntegerMDimensionalKnapsackWanted` uses, moved here from that
+module so that its proof can import them from `CSLibExt`.
+
+Fix a positive integer `m` (a constant, not part of the instance).
+
+INSTANCE: a non-negative integer `m × n` matrix `A = (a_{r,j})`, a non-negative integer
+`m`-vector `b`, a non-negative integer `n`-vector `c`, and a positive integer `K`.
+QUESTION: is there a non-negative integer `n`-vector `x` such that `A x ≤ b` (that is,
+`∑_{j=1}^{n} a_{r,j} x_j ≤ b_r` for every row `r`) and `∑_{j=1}^{n} c_j x_j ≥ K`?
+
+Column `j` of the instance is the pair of the column `(a_{1,j}, …, a_{m,j})` of `A` and the
+entry `c_j`; rows and columns are indexed from `0` in Lean. Crescenzi and Kann state the
+optimization problem (maximize `c · x`); the bound `K` is positive, as in [MP10] of Garey and
+Johnson. For `m = 1` the problem is [MP10] INTEGER KNAPSACK, and for every `m ≥ 1` that case
+embeds by adding `m - 1` zero rows with `b_r = 0`, which gives NP-hardness for each fixed `m`.
+Numbers use the binary encoding (for fixed `m` the problem is solvable in pseudo-polynomial
+time by dynamic programming over the vectors `b`; it admits a polynomial approximation scheme,
+Chandra, Hirschberg and Wong (1976)).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, problem
@@ -20,11 +50,6 @@ Theory of NP-Completeness*, W. H. Freeman (1979), problem [MP10] INTEGER KNAPSAC
 reference of the entry: G. S. Lueker, "Two NP-complete problems in nonnegative integer
 programming", Report 178, Computer Science Laboratory, Princeton University (1975)).
 -/
-module
-
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

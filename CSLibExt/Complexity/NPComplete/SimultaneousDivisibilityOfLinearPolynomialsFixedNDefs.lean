@@ -6,8 +6,33 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+
+/-!
 # SIMULTANEOUS DIVISIBILITY OF LINEAR POLYNOMIALS for fixed n ≥ 5: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.SimultaneousDivisibilityOfLinearPolynomialsFixedNWanted` use, moved
+here from that module so that their proofs can import them from `CSLibExt`.
+
+For a fixed number `n ≥ 5` of divisibilities: INSTANCE: vectors
+`aᵢ = (aᵢ[0], …, aᵢ[m])` and `bᵢ = (bᵢ[0], …, bᵢ[m])`, `1 ≤ i ≤ n`, with positive integer
+entries. QUESTION: do there exist positive integers `x₁, x₂, …, x_m` such that, for
+`1 ≤ i ≤ n`, `aᵢ[0] + ∑_{j=1}^{m} aᵢ[j] xⱼ` divides `bᵢ[0] + ∑_{j=1}^{m} bᵢ[j] xⱼ`?
+
+Garey and Johnson record that the problem with `n` part of the instance is not known to be in
+NP, that it belongs to NP for every fixed `n`, and that it is NP-complete for every fixed
+`n ≥ 5`; the last claim is stated here, with `n` a parameter of the decision problem and of the
+theorem, and the number of listed pairs `(aᵢ, bᵢ)` fixed to `n` in `WellFormed n`. The variables
+are `x : Fin m → ℕ`, with `x j` standing for `x_{j+1}`. All numbers use the binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,11 +43,6 @@ n. NP-complete for any fixed n ≥ 5.");
 L. Lipshitz, "The Diophantine problem for addition and divisibility", Transactions of the
 American Mathematical Society 235 (1978), 271-283, doi:10.1090/S0002-9947-1978-0469886-1.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 @[expose] public section
 

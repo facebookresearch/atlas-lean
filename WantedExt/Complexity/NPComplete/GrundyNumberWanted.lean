@@ -43,7 +43,7 @@ a certificate, and `Γ(G) ≤ |V|`).
 The colors are `1, …, k`; a `k`-coloring uses every one of them (`IsGrundyColoring`), and
 properness is Mathlib's `SimpleGraph.Coloring`. The instance type (vertex count, simple edge list,
 bound `K`), the graph and the well-formedness of the edge list are those of GRAPH K-COLORABILITY
-(`GraphColoringWanted`), reused unchanged; `WellFormed` adds `0 < K`. Numbers use the binary
+(`GraphColoringDefs`), reused unchanged; `WellFormed` adds `0 < K`. Numbers use the binary
 encoding.
 
 Encoding: the instance is decoded from a bitstring with the repository's

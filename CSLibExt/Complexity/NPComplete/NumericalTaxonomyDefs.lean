@@ -6,8 +6,39 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import MathlibExt.Combinatorics.SimpleGraph.TreeMetric
+
+/-!
 # NUMERICAL TAXONOMY: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.NumericalTaxonomyWanted` uses, moved here from that module so that
+its proof can import them from `CSLibExt`.
+
+INSTANCE: a distance matrix `D : S² → ℝ≥0` on a set `S = {1, …, n}` of points, and a threshold
+`Δ ≥ 0`. QUESTION: is there a tree metric `T` which spans `S` and for which `‖T - D‖∞ ≤ Δ`?
+
+This is the decision version of the numerical taxonomy problem under the `L∞` norm (Agarwala et
+al., Section 5, Theorem 5.1). A tree metric is defined by a weighted tree spanning the points:
+the distance between two points is the sum of the weights of the edges of the path between them
+(Section 1); this is `IsTreeMetric` of `MathlibExt.Combinatorics.SimpleGraph.TreeMetric`
+(positive edge lengths, Steiner vertices allowed). A tree metric is a metric (Definition 2.1,
+Theorem 2.3), so distinct points are at positive distance, which `IsTreeMetric` alone does not
+require (it lets taxa share a vertex); `NumericalTaxonomyFeasible` adds it. The norm is
+`‖M‖∞ = max_{i<j} |M[i, j]|` (Definition 2.6).
+
+The entries of `D` and the threshold `Δ` are nonnegative rationals, each given as a pair
+`(numerator, denominator)` of natural numbers with a positive denominator; numbers use the binary
+encoding. Points are indices `0, …, n - 1` of the rows of `D`. As a distance matrix, `D` is
+square, symmetric and zero on the diagonal (`WellFormed`, compared as rationals).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 R. Agarwala, V. Bafna, M. Farach, M. Paterson and M. Thorup, "On the approximability of
@@ -15,11 +46,6 @@ numerical taxonomy (fitting distances by tree metrics)", SIAM Journal on Computi
 1073-1085, doi:10.1137/S0097539795296334, Section 5, Theorem 5.1 (also University of Warwick
 Department of Computer Science Research Report CS-RR-330, 1997).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.TreeMetric
 
 @[expose] public section
 
@@ -35,7 +61,8 @@ abbrev NumericalTaxonomyInstance := List (List (ℕ × ℕ)) × (ℕ × ℕ)
 noncomputable def ratValue (p : ℕ × ℕ) : ℝ :=
   (p.1 : ℝ) / p.2
 
-/-- The pair `(numerator, denominator)` of the entry `D[a, b]`. -/
+/-- The pair `(numerator, denominator)` of the entry `D[a, b]`, or `(0, 1)` when row `a` or its
+entry `b` is missing. -/
 def cell (i : NumericalTaxonomyInstance) (a b : ℕ) : ℕ × ℕ :=
   (i.1.getD a []).getD b (0, 1)
 

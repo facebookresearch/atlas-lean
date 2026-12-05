@@ -6,17 +6,31 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # STRIP PACKING: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.StripPackingWanted` use, moved here from that module so that their
+proofs can import them from `CSLibExt`. `PackingSquaresIntoSquareDefs` builds on them.
+
+Axis-aligned rectangles with integer dimensions, a strip of width `W`, and a height bound `H`.
+The question is whether the rectangles can be placed at integer coordinates inside the strip
+without overlap, with no rotations. Rectangles must have positive width and height: degenerate
+zero-area items are malformed.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), STRIP PACKING (axis-
 aligned, no rotations).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

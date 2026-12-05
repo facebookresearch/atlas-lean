@@ -41,7 +41,7 @@ QUESTION: is there a sequence `(b₁, b₂, ..., b_{n+K})` of integers `bᵢ`, e
 `0 ≤ bᵢ ≤ m`, and a function `s : {1, 2, ..., m} → {1, 2, ..., K}` such that, for `1 ≤ i ≤ m`
 and `1 ≤ j ≤ n`, the entry `a_ij = 1` if and only if `b_{s(i)+j-1} = i`?
 
-This is the restriction of `WantedExt.Complexity.NPComplete.SparseMatrixCompressionWanted`
+This is the restriction of `CSLibExt.Complexity.NPComplete.SparseMatrixCompressionDefs`
 ([SR13]) to instances with `K = 3`. The instance type, the parent well-formedness condition and
 the question are that module's (`SparseMatrixCompressionInstance`,
 `SparseMatrixCompression.WellFormed`, `SparseMatrixCompressionFeasible`): the instance is

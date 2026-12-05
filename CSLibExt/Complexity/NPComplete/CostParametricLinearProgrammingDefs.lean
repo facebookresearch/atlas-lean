@@ -6,16 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# COST-PARAMETRIC LINEAR PROGRAMMING: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
-NP-Completeness*, W. H. Freeman (1979), problem [MP3] COST-PARAMETRIC LINEAR PROGRAMMING,
-p. 245, crediting R. G. Jeroslow, "Bracketing discrete problems by two problems of linear
-optimization", Proceedings of the First Symposium on Operations Research (Heidelberg), Verlag
-Anton Hain, Meisenheim (1976), 205-216 (transformation from 3SAT).
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -24,6 +14,44 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Order.Bounds.Defs
 public import CSLibExt.Complexity.NPComplete.IntegerProgrammingDefs
+
+/-!
+# COST-PARAMETRIC LINEAR PROGRAMMING: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.CostParametricLinearProgrammingWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+`CostParametricLinearProgrammingFixedQDefs` builds on them.
+
+INSTANCE: a finite set `X` of pairs `(x, b)`, where `x` is an `m`-tuple of integers and `b` is an
+integer, a set `J ⊆ {1, 2, …, m}`, and a positive rational number `q`.
+QUESTION: is there an `m`-tuple `c` with rational entries such that `(c · c)^{1/2} ≤ q` and such
+that, if `Y` is the set of all `m`-tuples `y` with non-negative rational entries satisfying
+`x · y ≥ b` for all `(x, b) ∈ X`, then the minimum of `∑_{j ∈ J} cⱼ yⱼ` over all `y ∈ Y` exceeds
+`½ max {|cⱼ| : j ∈ J} + ∑_{j ∈ J} min {0, cⱼ}`?
+
+Conventions. Coordinates are `0`-based, so `J ⊆ {0, …, m - 1}`. `(c · c)^{1/2} ≤ q` is stated as
+`c · c ≤ q²`, which is equivalent because both sides of the original are nonnegative. "The
+minimum ... exceeds `T`" is stated as: the set of values `{∑_{j ∈ J} cⱼ yⱼ : y ∈ Y}` has a least
+element (Mathlib's `IsLeast`) and it is greater than `T`; when `Y` is empty or the objective is
+unbounded below there is no minimum. `max {|cⱼ| : j ∈ J}` needs `J ≠ ∅`, which `WellFormed`
+requires; it is computed as `Finset.fold max 0`, which equals the maximum because every `|cⱼ|` is
+nonnegative.
+
+Encoding: `X` is a list of constraints in the encoding of INTEGER PROGRAMMING
+(`IntegerProgramming.toInt` reads an integer from a `(positive part, negative part)` pair), `J`
+is a list of coordinates, and `q` is a pair `(numerator, denominator)` of positive naturals. The
+instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
+NP-Completeness*, W. H. Freeman (1979), problem [MP3] COST-PARAMETRIC LINEAR PROGRAMMING,
+p. 245, crediting R. G. Jeroslow, "Bracketing discrete problems by two problems of linear
+optimization", Proceedings of the First Symposium on Operations Research (Heidelberg), Verlag
+Anton Hain, Meisenheim (1976), 205-216 (transformation from 3SAT).
+-/
 
 @[expose] public section
 
