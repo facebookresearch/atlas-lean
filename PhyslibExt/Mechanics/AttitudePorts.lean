@@ -191,25 +191,33 @@ private lemma hasDerivAt_matrix_of_mulVec {f : ℝ → Matrix (Fin 3) (Fin 3) �
 
 /-! ### A.2. The derivative of the rotation matrix -/
 
+/-- If `q` has derivative `q'` at `t`, then for every vector `v` the curve `R(s) v`, with
+`R = rotMatrix q`, has derivative the imaginary coordinates of `q' (0, v) q⋆ + q (0, v) q'⋆`
+at `t`. -/
+private lemma hasDerivAt_rotMatrix_mulVec_of_hasDerivAt {q : ℝ → ℍ} {q' : ℍ} {t : ℝ}
+    (hq : HasDerivAt q q' t) (v : Fin 3 → ℝ) :
+    HasDerivAt (fun s => rotMatrix (q s) *ᵥ v)
+      (imCoords (q' * pureQuat v * star (q t) + q t * pureQuat v * star q')) t := by
+  have hprod : HasDerivAt (fun s => q s * pureQuat v * star (q s))
+      (q' * pureQuat v * star (q t) + q t * pureQuat v * star q') t :=
+    (hq.mul_const (pureQuat v)).fun_mul (hasDerivAt_star' hq)
+  have hfun : (fun s => rotMatrix (q s) *ᵥ v) =
+      imCoordsCLM ∘ fun s => q s * pureQuat v * star (q s) := by
+    funext s
+    rw [rotMatrix_mulVec_eq]
+    rfl
+  rw [hfun]
+  exact imCoordsCLM.hasFDerivAt.comp_hasDerivAt t hprod
+
 /-- Derivative of the action along the body-rate kinematics: if `q' = (1/2) q (0, ω_B)` at `t`,
 then for every vector `v`, `(R v)' = R (ω_B ⨯₃ v)` with `R = rotMatrix q`. This is the form
 `R' v = R (ω_B × v)` of Physlib's rigid-body angular velocity. -/
 lemma hasDerivAt_rotMatrix_mulVec {q : ℝ → ℍ} {ω : ℝ → Fin 3 → ℝ} {t : ℝ}
     (hq : HasDerivAt q ((1 / 2 : ℝ) • (q t * pureQuat (ω t))) t) (v : Fin 3 → ℝ) :
     HasDerivAt (fun s => rotMatrix (q s) *ᵥ v) (rotMatrix (q t) *ᵥ (ω t ⨯₃ v)) t := by
-  have hprod : HasDerivAt (fun s => q s * pureQuat v * star (q s))
-      ((1 / 2 : ℝ) • (q t * pureQuat (ω t)) * pureQuat v * star (q t) +
-        q t * pureQuat v * star ((1 / 2 : ℝ) • (q t * pureQuat (ω t)))) t :=
-    (hq.mul_const (pureQuat v)).fun_mul (hasDerivAt_star' hq)
-  rw [conj_deriv_identity] at hprod
-  have hcomp := imCoordsCLM.hasFDerivAt.comp_hasDerivAt t hprod
-  have hfun : (fun s => rotMatrix (q s) *ᵥ v) =
-      imCoordsCLM ∘ fun s => q s * pureQuat v * star (q s) := by
-    funext s
-    rw [rotMatrix_mulVec_eq]
-    rfl
-  rw [hfun, rotMatrix_mulVec_eq]
-  exact hcomp
+  have h := hasDerivAt_rotMatrix_mulVec_of_hasDerivAt hq v
+  rw [conj_deriv_identity, ← rotMatrix_mulVec_eq] at h
+  exact h
 
 /-- The matrix kinematics: if `q' = (1/2) q (0, ω_B)` at `t`, then `R' = R [ω_B]ₓ` at `t` for
 `R = rotMatrix q`, with the default topology on matrices. No unit-norm hypothesis is needed. -/
@@ -272,22 +280,13 @@ lemma hasDerivAt_rotMatrix_of_left {q : ℝ → ℍ} {ω : ℝ → Fin 3 → ℝ
     HasDerivAt (fun s => rotMatrix (q s)) (crossProductMatrix (ω t) * rotMatrix (q t)) t := by
   apply hasDerivAt_matrix_of_mulVec
   intro j
-  have hprod : HasDerivAt (fun s => q s * pureQuat (Pi.single j 1) * star (q s))
-      ((1 / 2 : ℝ) • (pureQuat (ω t) * q t) * pureQuat (Pi.single j 1) * star (q t) +
-        q t * pureQuat (Pi.single j 1) * star ((1 / 2 : ℝ) • (pureQuat (ω t) * q t))) t :=
-    (hq.mul_const (pureQuat (Pi.single j 1))).fun_mul (hasDerivAt_star' hq)
-  rw [conj_deriv_identity_left] at hprod
-  have hcomp := imCoordsCLM.hasFDerivAt.comp_hasDerivAt t hprod
-  have hfun : (fun s => rotMatrix (q s) *ᵥ Pi.single j 1) =
-      imCoordsCLM ∘ fun s => q s * pureQuat (Pi.single j 1) * star (q s) := by
-    funext s
-    rw [rotMatrix_mulVec_eq]
-    rfl
-  rw [hfun, ← Matrix.mulVec_mulVec, rotMatrix_mulVec_eq]
-  convert hcomp using 1
+  have h := hasDerivAt_rotMatrix_mulVec_of_hasDerivAt hq (Pi.single j 1)
+  rw [conj_deriv_identity_left] at h
+  rw [← Matrix.mulVec_mulVec, rotMatrix_mulVec_eq]
+  convert h using 1
   ext i
   fin_cases i <;>
-    simp [imCoordsCLM, crossProductMatrix, imCoords, pureQuat, Matrix.mulVec, dotProduct,
+    simp [crossProductMatrix, imCoords, pureQuat, Matrix.mulVec, dotProduct,
       Fin.sum_univ_three, cross_apply] <;>
     ring
 
@@ -468,6 +467,26 @@ lemma constCommand_admissible_iff {umax hmax c T : ℝ} {h : ℝ → ℝ} (hT : 
           _ = hmax := by
               rw [← add_mul, hsum, one_mul]
 
+/-- If `h` has constant derivative `c > 0` at every `t ≥ 0` and `h 0 ≤ hmax`, then there exists
+a time `T_sat ≥ 0` such that `h T_sat = hmax` and `hmax < h T` for every `T > T_sat`. -/
+private lemma constCommand_reaches_limit_of_pos {hmax c : ℝ} {h : ℝ → ℝ} (hc : 0 < c)
+    (hh : ∀ t ∈ Ici (0 : ℝ), HasDerivAt h c t) (h0 : h 0 ≤ hmax) :
+    ∃ Tsat, 0 ≤ Tsat ∧ h Tsat = hmax ∧ ∀ T, Tsat < T → hmax < h T := by
+  have hform : ∀ t : ℝ, 0 ≤ t → h t = h 0 + c * t := by
+    intro t ht0
+    exact constCommand_eq (T := t) (fun s hs => hh s (Set.mem_Ici.mpr hs.1)) t ⟨ht0, le_refl t⟩
+  have hTsat0 : 0 ≤ (hmax - h 0) / c := by
+    apply div_nonneg _ (le_of_lt hc)
+    linarith
+  refine ⟨(hmax - h 0) / c, hTsat0, ?_, fun T hT => ?_⟩
+  · rw [hform _ hTsat0]
+    field_simp
+    ring
+  · rw [hform T (le_trans hTsat0 (le_of_lt hT))]
+    have hmul : c * ((hmax - h 0) / c) < c * T := mul_lt_mul_of_pos_left hT hc
+    have e : c * ((hmax - h 0) / c) = hmax - h 0 := by field_simp
+    linarith
+
 /-- A constant command reaches a finite momentum limit: applied at every `t ≥ 0` from
 `|h 0| ≤ hmax`, a command `c ≠ 0` brings the wheel momentum to the limit, `|h T_sat| = hmax`, at a
 finite time `T_sat ≥ 0`, and the command is inadmissible on every horizon `[0, T]` with
@@ -476,62 +495,24 @@ lemma constCommand_momentum_limit {umax hmax c : ℝ} {h : ℝ → ℝ} (hc : c 
     (hh : ∀ t ∈ Ici (0 : ℝ), HasDerivAt h c t) (h0 : |h 0| ≤ hmax) :
     ∃ Tsat, 0 ≤ Tsat ∧ |h Tsat| = hmax ∧
       ∀ T, Tsat < T → ¬ WheelAdmissible umax hmax T (fun _ => c) h := by
-  have hform : ∀ t : ℝ, 0 ≤ t → h t = h 0 + c * t := by
-    intro t ht0
-    exact constCommand_eq (T := t) (fun s hs => hh s (Set.mem_Ici.mpr hs.1)) t ⟨ht0, le_refl t⟩
   have hhmax : 0 ≤ hmax := le_trans (abs_nonneg _) h0
-  by_cases hcpos : 0 < c
-  · refine ⟨(hmax - h 0) / c, ?_, ?_, ?_⟩
-    · apply div_nonneg _ (le_of_lt hcpos)
-      have hle : h 0 ≤ hmax := le_trans (le_abs_self _) h0
-      linarith
-    · have hTsat0 : 0 ≤ (hmax - h 0) / c := by
-        apply div_nonneg _ (le_of_lt hcpos)
-        have hle : h 0 ≤ hmax := le_trans (le_abs_self _) h0
-        linarith
-      rw [hform _ hTsat0]
-      have e : h 0 + c * ((hmax - h 0) / c) = hmax := by field_simp; ring
-      rw [e, abs_of_nonneg hhmax]
-    · rintro T hT ⟨-, h_adm⟩
-      have hTsat0 : 0 ≤ (hmax - h 0) / c := by
-        apply div_nonneg _ (le_of_lt hcpos)
-        have hle : h 0 ≤ hmax := le_trans (le_abs_self _) h0
-        linarith
-      have hT0 : 0 ≤ T := le_trans hTsat0 (le_of_lt hT)
-      have hmem : T ∈ Icc 0 T := ⟨hT0, le_refl T⟩
-      obtain ⟨-, hhT⟩ := h_adm T hmem
-      rw [hform T hT0] at hhT
-      have hmul : c * ((hmax - h 0) / c) < c * T := mul_lt_mul_of_pos_left hT hcpos
-      have e : c * ((hmax - h 0) / c) = hmax - h 0 := by field_simp
-      have hgt : hmax < h 0 + c * T := by linarith
-      have hcon : hmax < |h 0 + c * T| := lt_of_lt_of_le hgt (le_abs_self _)
-      linarith
-  · have hcneg : c < 0 := lt_of_le_of_ne (le_of_not_gt hcpos) hc
-    refine ⟨(-hmax - h 0) / c, ?_, ?_, ?_⟩
-    · apply div_nonneg_of_nonpos _ (le_of_lt hcneg)
-      have h1 : -h 0 ≤ hmax := le_trans (neg_le_abs _) h0
-      linarith
-    · have hTsat0 : 0 ≤ (-hmax - h 0) / c := by
-        apply div_nonneg_of_nonpos _ (le_of_lt hcneg)
-        have h1 : -h 0 ≤ hmax := le_trans (neg_le_abs _) h0
-        linarith
-      rw [hform _ hTsat0]
-      have e : h 0 + c * ((-hmax - h 0) / c) = -hmax := by field_simp; ring
-      rw [e, abs_neg, abs_of_nonneg hhmax]
-    · rintro T hT ⟨-, h_adm⟩
-      have hTsat0 : 0 ≤ (-hmax - h 0) / c := by
-        apply div_nonneg_of_nonpos _ (le_of_lt hcneg)
-        have h1 : -h 0 ≤ hmax := le_trans (neg_le_abs _) h0
-        linarith
-      have hT0 : 0 ≤ T := le_trans hTsat0 (le_of_lt hT)
-      have hmem : T ∈ Icc 0 T := ⟨hT0, le_refl T⟩
-      obtain ⟨-, hhT⟩ := h_adm T hmem
-      rw [hform T hT0] at hhT
-      have hmul : c * T < c * ((-hmax - h 0) / c) := mul_lt_mul_of_neg_left hT hcneg
-      have e : c * ((-hmax - h 0) / c) = -hmax - h 0 := by field_simp
-      have hlt : h 0 + c * T < -hmax := by linarith
-      have h2 := neg_abs_le (h 0 + c * T)
-      have hcon : hmax < |h 0 + c * T| := by linarith
-      linarith
+  have hsat : ∃ Tsat, 0 ≤ Tsat ∧ |h Tsat| = hmax ∧ ∀ T, Tsat < T → hmax < |h T| := by
+    rcases lt_or_gt_of_ne hc with hcneg | hcpos
+    · -- the momentum `-h` has the positive rate `-c`
+      obtain ⟨Tsat, hTsat0, hTsat, hlim⟩ := constCommand_reaches_limit_of_pos
+        (h := fun t => -h t) (neg_pos.mpr hcneg) (fun t ht => (hh t ht).neg)
+        (le_trans (neg_le_abs _) h0)
+      refine ⟨Tsat, hTsat0, ?_, fun T hT => lt_of_lt_of_le (hlim T hT) (neg_le_abs _)⟩
+      rw [← abs_neg, hTsat, abs_of_nonneg hhmax]
+    · obtain ⟨Tsat, hTsat0, hTsat, hlim⟩ := constCommand_reaches_limit_of_pos hcpos hh
+        (le_trans (le_abs_self _) h0)
+      refine ⟨Tsat, hTsat0, ?_, fun T hT => lt_of_lt_of_le (hlim T hT) (le_abs_self _)⟩
+      rw [hTsat, abs_of_nonneg hhmax]
+  obtain ⟨Tsat, hTsat0, hTsat, hlim⟩ := hsat
+  refine ⟨Tsat, hTsat0, hTsat, ?_⟩
+  rintro T hT ⟨-, h_adm⟩
+  obtain ⟨-, hhT⟩ := h_adm T ⟨le_trans hTsat0 (le_of_lt hT), le_refl T⟩
+  have hcon := hlim T hT
+  linarith
 
 end Mechanics.AttitudePorts
