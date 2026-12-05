@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/ConvexSubGaussianComparisonWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2fd561bfb0883bf87d36c63d9b9e569cf71adcb8ce8cf2a6067e2ab458bb22bd", "rationale": "Made the Davis-Power comparison declarations public so importing clients and the wiki can link them; visibility only, no statement or proof changes; docstrings restated to match the Lean statements (Atlas wiki audit, #993). Also: Move the proved `historicalFinitenessUpperBound` to MathlibExt/Probability/ConvexSubGaussianComparisonFiniteness.lean and re-export it here. Also: Move the proved `davisPowerSystem_existsUnique` to MathlibExt/Probability/ConvexSubGaussianComparisonDavisPowerSystemExistsUnique.lean and re-export it here. Also: correct the comment that gave the old location of the Davis–Power equation data. Also: Move the proved `davisPowerSharpLower` to MathlibExt/Probability/ConvexSubGaussianComparisonDavisPowerSharpLower.lean and re-export it here.", "upstream_sha256": "13079f8b38906e7e10e7d60e682812d3546d72fb3e30f706705d302b5b95ed9b"}
+  ]
+}
