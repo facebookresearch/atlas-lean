@@ -1,6 +1,6 @@
 # The small-set expansion hypothesis
 
-For a $d$-regular graph $G = (V, E)$ and $S \subseteq V$, the **edge expansion** is $\Phi_G(S) = |E(S, V \setminus S)| / (d|S|)$. For $0 < \eta < 1/2$ and $\delta > 0$, the **small-set expansion problem** $\mathrm{SSE}(\eta, \delta)$ asks to distinguish graphs having a set $S$ of measure $|S|/|V| = \delta$ with $\Phi_G(S) \le \eta$ from graphs in which every set of measure $\delta$ has $\Phi_G(S) \ge 1 - \eta$. The **small-set expansion hypothesis** (Raghavendra-Steurer) asserts that for every $\eta \in (0, 1/2)$ there is $\delta > 0$ such that $\mathrm{SSE}(\eta, \delta)$ is NP-hard.
+For a $d$-regular graph $G = (V, E)$ with $V$ finite and nonempty and $d \ge 1$, and a nonempty $S \subseteq V$, the **edge expansion** is $\Phi_G(S) = |E(S, V \setminus S)| / (d|S|)$. For $0 < \eta < 1/2$ and $\delta > 0$, the **small-set expansion problem** $\mathrm{SSE}(\eta, \delta)$ asks to distinguish graphs having a set $S$ of measure $|S|/|V| = \delta$ with $\Phi_G(S) \le \eta$ from graphs in which every set of measure $\delta$ has $\Phi_G(S) \ge 1 - \eta$. The **small-set expansion hypothesis** (Raghavendra-Steurer) asserts that for every $\eta \in (0, 1/2)$ there is $\delta > 0$ such that $\mathrm{SSE}(\eta, \delta)$ is NP-hard.
 
 ## Remarks
 
