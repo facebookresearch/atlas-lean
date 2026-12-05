@@ -5,3 +5,7 @@
 - [Convergence of minimizing sequences in uniformly convex spaces](exists-tendsto-of-minimizing-sequence.md)
 - [Unique nearest point from a minimizing sequence in finite dimensions](exists-unique-nearest-point-of-minimizin.md)
 - [Minimizing sequences converge to the unique nearest point](exists-unique-tendsto-of-minimizing-sequ.md)
+
+## Further constructions and comparisons
+
+- [Milman–Pettis theorem: uniform convexity implies reflexivity](../milman-pettis.md)

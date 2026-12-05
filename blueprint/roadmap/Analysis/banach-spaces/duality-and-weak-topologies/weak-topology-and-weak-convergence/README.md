@@ -19,6 +19,10 @@
 - [Weak topology equals norm topology in finite dimensions](is-open-map-to-weak-space-clm-of-finite.md)
 - [Weak topology is strictly coarser in infinite dimensions](not-is-open-map-to-weak-space-clm-of-inf.md)
 
+## Chapters and statements
+
+- [Reflexive compactness and minimization](reflexive-compactness-and-minimization/README.md)
+
 ## A metrizable weak unit ball forces a norm-separable dual
 
 Let $E$ be a normed space over $\mathbb K=\mathbb R$ or $\mathbb C$, and let $E'$ be its continuous linear dual, with the operator norm. Give the closed unit ball $B_E$ the subspace topology from the weak topology $\sigma(E,E')$. If $B_E$ is metrizable, then $E'$ is norm-separable. In fact, the proof needs only a countable neighbourhood base at $0$ in $B_E$, not completeness of $E$ or compactness of its ball.

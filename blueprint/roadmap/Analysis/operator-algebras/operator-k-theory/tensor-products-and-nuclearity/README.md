@@ -5,10 +5,14 @@ The statements below develop tensor products and nuclearity.
 ## Statements
 
 - [Graded spatial C*-tensor products](graded-spatial-cstar-tensor-product.md)
+- [Maximal C*-tensor products](maximal-cstar-tensor-product.md)
+- [Nuclear complex C*-algebras](cstar-nuclearity.md)
+- [Nuclearity and completely positive approximation](nuclear-cstar-cpap.md)
 - [Spatial C*-tensor products](spatial-cstar-tensor-product.md)
 
 ## Further constructions and comparisons
 
+- [Graded maximal C*-tensor products](graded-maximal-cstar-tensor-product.md)
 
 ### Spatial and maximal C-star tensor products
 

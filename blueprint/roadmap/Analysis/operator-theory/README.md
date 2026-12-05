@@ -16,3 +16,5 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Sharp scalar Lieb–Thirring bound on the line](sharp-one-dimensional-scalar-lieb-thirring.md)
 
 ## Further constructions and comparisons
+
+- [Linear monotone evolution](linear-monotone-evolution/README.md)
