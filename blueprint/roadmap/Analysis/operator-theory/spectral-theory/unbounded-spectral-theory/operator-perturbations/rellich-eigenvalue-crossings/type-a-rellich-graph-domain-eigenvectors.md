@@ -2,7 +2,7 @@
 
 For a type(A) family A(z) on a nonzero complex Banach space E near z0, let phi(z) and lambda(z) be holomorphic E-valued and scalar functions with phi(z) in D(A), A(z)phi(z)=lambda(z)phi(z). If the family has nonempty resolvent at z0, then phi is locally holomorphic into D(A(z0)) with its graph norm. This is a regularity implication for a given pair, not an eigenbranch existence assertion.
 
-## Proof sketch
+## Graph-norm calculation
 
 Choose zeta in rho(A(z0)) and shrink to the common-resolvent neighborhood. The type(A) graph-range resolvent is holomorphic E→D_graph. The identity phi(z)=(zeta-lambda(z)) R(zeta,A(z))phi(z) proves graph-valued holomorphy. It remains valid when lambda(z)=zeta, since the eigen-equation and resolvent injectivity then give phi(z)=0.
 
