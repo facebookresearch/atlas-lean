@@ -2069,7 +2069,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/galactic-dynamics/mestel-disk.md"}], "id": "af_e3c2feca2e5fab6e7b22a179", "extensions": {"org.atlas-wiki": {"kind": "theorem"}, "org.autoform": {"not_ready": true}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/galactic-dynamics/spherical-jeans-equation-and-mass-estimator.md"}], "id": "af_73bb375cd9a56ed5a89a4c01", "extensions": {"org.atlas-wiki": {"kind": "theorem"}, "org.autoform": {"not_ready": true}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/gravitational-lensing/README.md"}], "id": "af_0826eb4fa26f7d5b19e75cf2"}
-{"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/gravitational-lensing/magnification-from-convergence-and-shear.md"}], "id": "af_cb1e86e65615c3a1e2699e7d", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/gravitational-lensing/magnification-from-convergence-and-shear.md"}], "id": "af_cb1e86e65615c3a1e2699e7d", "object": [{"location": {"declaration": "WantedExt.Physics.thinLens_magnification"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/gravitational-lensing/point-mass-lens.md"}], "id": "af_4fdf76572734a8631898eba5", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/gravitational-lensing/singular-isothermal-sphere-lens.md"}], "id": "af_be6cd402a57870a830671689", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/radiation-and-observation/README.md"}], "id": "af_49281f3d7c55d6a607a1476f"}
