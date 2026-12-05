@@ -1,6 +1,6 @@
 # Newforms whose $L$-function vanishes to order at least three satisfy Goldfeld's conditions
 
-Let $f = \sum_{n \ge 1} a_n(f) q^n$, $q = e^{2\pi i \tau}$, be a normalized newform of weight $2$ and level $N$:
+Let $f = \sum_{n \ge 1} a_n(f) q^n$, $q = e^{2\pi i \tau}$, be a [normalized newform](oldforms-and-level-raising/is-gamma0-newform.md) of weight $2$ and level $N$:
 a newform of weight $2$ for $\Gamma_0(N)$ that is an eigenfunction of the Hecke operators $T_p$ for
 $p \nmid N$, with $a_1(f) = 1$. Let $L(f, s) = \sum_{n \ge 1} a_n(f) n^{-s}$, continued to $\mathbb{C}$ through the
 entire function $\Lambda(f, s) = N^{s/2} (2\pi)^{-s} \Gamma(s) L(f, s)$, and let $\varepsilon(f) \in \{\pm 1\}$ be the sign
@@ -49,6 +49,7 @@ $\zeta(2s - 1)^2$ at $139$ is $0$.
 
 ## Depends on
 
+- [Is Gamma0 Newform](oldforms-and-level-raising/is-gamma0-newform.md), for normalized newforms
 - [Hecke operator](hecke-operators/hecke-operator.md), for the eigenform condition
 - [Kronecker symbol](../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym.md), for $\chi$
 - [Prime number](../../primes-primality/prime-number.md), for $\lambda$ and the Euler factors
@@ -57,7 +58,8 @@ $\zeta(2s - 1)^2$ at $139$ is $0$.
 
 ## Proof depends on
 
-- [Euler product and functional equation of a weight-two newform](newform-goldfeld-oesterle-conditions-proof/weight-two-newform-euler-product-and-sign.md), for the properties of §2.1: the Euler product (2.1.1), the bound $|a_p(f)| \le 2\sqrt p$, the values of $a_p(f)$ for $p \mid N$, the rapid decay of $\Lambda(f, s)$ in vertical strips, and the Fricke sign for squarefree $N$
+- [Euler product and functional equation of a weight-two newform](newform-goldfeld-oesterle-conditions-proof/weight-two-newform-euler-product-and-sign.md), for the properties of §2.1: the Euler product (2.1.1), the bound $|a_p(f)| \le 2\sqrt p$, the values of $a_p(f)$ for $p \mid N$, and the Fricke sign for squarefree $N$
+- [Rapid decay of `Λ(f, ·)` in vertical strips](the-fricke-involution-on-modular-forms-of-level/rapid-decay-in-strips-completed-lfunctio.md), for the rapid decay of $\Lambda(f, s)$ in vertical strips
 - [Functional equation of the $L$-function of a newform](../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-a-newform.md), for the continuation and functional equation of $\Lambda(f, s)$, whose sign $-\varepsilon$ there is $\varepsilon(f)$ here
 - [Twists of weight-two newforms by quadratic characters](quadratic-twist-of-newform.md), for $f \otimes \chi$ and its sign (§2.2)
 - [Coefficientwise bound for $L(f, s) L(f \otimes \lambda, s)$](newform-goldfeld-oesterle-conditions-proof/psi-coefficient-bound.md), for (C1) for $\Psi$

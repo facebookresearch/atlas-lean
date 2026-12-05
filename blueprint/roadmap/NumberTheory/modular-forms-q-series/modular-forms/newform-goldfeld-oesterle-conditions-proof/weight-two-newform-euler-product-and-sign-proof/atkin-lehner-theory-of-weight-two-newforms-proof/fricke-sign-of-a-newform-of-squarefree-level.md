@@ -12,7 +12,7 @@ The proof has three steps.
 
 ## Depends on
 
-- [Old and new subspaces of cusp forms on Γ0(N)](old-and-new-subspaces-of-cusp-forms-on-gamma0.md), for normalized newforms
+- [Is Gamma0 Newform](../../../oldforms-and-level-raising/is-gamma0-newform.md), for normalized newforms
 - [Fricke eigenvalue of a newform](../../../../../zeta-l-functions/root-number-and-parity/fricke-eigenvalue-of-a-newform.md), for the sign $\varepsilon$
 - [q-expansion coefficients](../../../fourier-expansions-of-modular-forms/q-coeff.md), for $a_p$
 

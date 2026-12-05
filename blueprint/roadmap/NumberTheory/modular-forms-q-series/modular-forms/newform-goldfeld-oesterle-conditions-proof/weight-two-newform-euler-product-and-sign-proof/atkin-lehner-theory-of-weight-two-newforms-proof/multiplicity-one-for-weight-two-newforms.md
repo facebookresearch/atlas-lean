@@ -11,14 +11,15 @@ The proof has four steps.
 
 ## Depends on
 
-- [Old and new subspaces of cusp forms on Γ0(N)](old-and-new-subspaces-of-cusp-forms-on-gamma0.md), for normalized newforms and the new subspace
+- [Is Gamma0 Newform](../../../oldforms-and-level-raising/is-gamma0-newform.md), for normalized newforms
+- [New Submodule Gamma0](../../../oldforms-and-level-raising/new-submodule-gamma0.md), for the new subspace
 - [Hecke operator $T_p$ on cusp forms of level $N$](../../../../../not-yet-classified/hecke-operator/hecke-tlin.md), for $T_\ell$, $\ell\nmid N$
 - [q-expansion coefficients](../../../fourier-expansions-of-modular-forms/q-coeff.md), for $a_1(g)$
 
 ## Proof depends on
 
 - [Atkin and Lehner's main lemma](atkin-and-lehner-s-main-lemma.md), for "$h$ is old"
-- [Old and new subspaces of cusp forms on Γ0(N)](old-and-new-subspaces-of-cusp-forms-on-gamma0.md), for "only $0$ is both old and new"
+- [Old Submodule Gamma0](../../../oldforms-and-level-raising/old-submodule-gamma0.md) and [New Submodule Gamma0](../../../oldforms-and-level-raising/new-submodule-gamma0.md), for "only $0$ is both old and new", by the positivity of the Petersson pairing
 
 ## Sources
 
