@@ -8,6 +8,7 @@
 - [Mean fitness of a population state](mean-fitness.md)
 - [Solution of the replicator equation](is-solution.md)
 - [Rest point of the replicator equation](is-rest-point.md)
+- [Rest points equalize fitness on their support](is-rest-point-iff-eq-mean-fitness-on-sup.md)
 - [Rest points in the interior are equalizers](is-rest-point-iff.md)
 - [A rest point gives a constant solution of the replicator equation](is-solution-const.md)
 

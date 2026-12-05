@@ -18,7 +18,6 @@ inequality and Parseval's formula.
 - [Inhomogeneous minimum of a positive definite matrix](inhomogeneous-minimum.md)
 - [Inhomogeneous minimum and the first minimum of the inverse matrix](inhomogeneous-minimum-and-first-minimum-of-the-inverse.md)
 - [Mean square distance to the integer lattice](mean-square-distance-to-the-integer-lattice.md)
-- [The periodized Gaussian of a positive definite matrix](periodized-gaussian.md)
 - [Monotonicity and mean logarithm of the periodized Gaussian](periodized-gaussian-monotonicity-and-mean-logarithm.md)
 - [Bound for the mean logarithm of the periodized Gaussian](mean-logarithm-of-the-periodized-gaussian.md)
 - [First minimum of the imaginary part on Siegel's fundamental domain](first-minimum-on-siegel-s-fundamental-domain.md)

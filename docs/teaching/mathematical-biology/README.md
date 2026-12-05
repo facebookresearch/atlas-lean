@@ -20,7 +20,7 @@ The [Biology roadmap](../../../blueprint/roadmap/Biology/README.md#field-reading
 - [Population genetics](../../../blueprint/roadmap/Biology/population-genetics/inbreeding-and-regular-systems-of-mating/population-genetics-reading-guide.md) (100).
 - [Population structure](../../../blueprint/roadmap/Biology/population-structure/eigenanalysis-of-population-structure/population-structure-reading-guide.md) (100).
 - [Quantitative genetics](../../../blueprint/roadmap/Biology/quantitative-genetics/gene-dropping-and-identity-by-descent/quantitative-genetics-reading-guide.md) (100).
-- [Statistical genetics](../../../blueprint/roadmap/Biology/statistical-genetics/combining-p-values/statistical-genetics-reading-guide.md) (100).
+- [Statistical genetics](../../../blueprint/roadmap/Biology/statistical-genetics/multiple-testing/combining-p-values/statistical-genetics-reading-guide.md) (100).
 - [Inference in systems biology](../../../blueprint/roadmap/Biology/systems-biology/systems-biology-reading-guide.md) (100).
 
 ## Biochemistry
@@ -42,6 +42,10 @@ The [Biology roadmap](../../../blueprint/roadmap/Biology/README.md#field-reading
 - [Muscle and tissue biomechanics](../../../blueprint/roadmap/Biology/physiology/muscle-and-tissue-biomechanics-reading-guide.md) (100).
 - [Renal and epithelial transport](../../../blueprint/roadmap/Biology/physiology/renal-and-epithelial-transport-reading-guide.md) (100).
 - [Respiratory physiology](../../../blueprint/roadmap/Biology/physiology/respiratory-physiology-reading-guide.md) (97).
+
+## Courses on microbial family sampling
+
+[Undergraduate and graduate microbial genomics](../microbial-genomics/README.md) connects the compositional reading guide to observed family overlap and finite-population rarefaction. Both courses use one invented incidence table; the teaching ledger distinguishes existing results from the two proposed statements.
 
 ## Further reading
 

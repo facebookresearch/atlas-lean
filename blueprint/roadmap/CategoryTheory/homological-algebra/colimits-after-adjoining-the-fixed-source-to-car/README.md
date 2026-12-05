@@ -1,0 +1,16 @@
+# Colimits after adjoining the fixed source to carrier diagrams
+
+- [Root Adjoined Under Cokernel Diagram](root-adjoined-under-cokernel-diagram.md)
+- [Under Cocone From Root](under-cocone-from-root.md)
+- [Is Colimit Under Cocone From Root](is-colimit-under-cocone-from-root.md)
+- [Root Adjoined Under Cokernel Cocone](root-adjoined-under-cokernel-cocone.md)
+- [Root Adjoined Under Cokernel Cocone right](root-adjoined-under-cokernel-cocone-righ.md)
+- [Root Adjoined Under Cokernel Cocone hom](root-adjoined-under-cokernel-cocone-hom.md)
+- [Root Adjoined Under Cokernel Cocone ι](root-adjoined-under-cokernel-cocone-2.md)
+- [Is Colimit Root Adjoined Under Cokernel Cocone](is-colimit-root-adjoined-under-cokernel.md)
+- [Is Colimit Root Adjoined Under Cokernel Reduction](is-colimit-root-adjoined-under-cokernel-2.md)
+- [Root Adjoined Under Cokernel Cocone π](root-adjoined-under-cokernel-cocone-3.md)
+- [Supported Under Identity](supported-under-identity.md)
+- [Supported Under Identity Is Initial](supported-under-identity-is-initial.md)
+- [Is Colimit Supported Under Identity Binary Cofan](is-colimit-supported-under-identity-bina.md)
+- [Bare Under Cokernel Carrier not preserves identity Pair](bare-under-cokernel-carrier-not-preserve.md)
