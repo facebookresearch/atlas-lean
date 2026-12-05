@@ -17,6 +17,7 @@ import MathlibExt.Probability.BinomialPoissonLimit
 import Mathlib.Topology.Algebra.Order.Floor
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.ODE.Gronwall
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import MathlibExt.Analysis.ODE.InvariantRegions
 
 /-!
@@ -2029,5 +2030,106 @@ private theorem sum_abs_field_sub_le (ha : 0 ≤ a) (hf0 : ∀ k, 0 ≤ f k) {B 
           mul_le_mul hysum hφ (abs_nonneg _) zero_le_one
         linarith
     _ = _ := by simp only [hP]; ring
+
+-- Grönwall comparison of one finite trajectory with the infinite one on the first `N + 1`
+-- classes, in the `ℓ¹` norm.
+private theorem trajectory_bound (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
+    (hlim : Tendsto f atTop (𝓝 1)) {B : ℝ} (hB : ∀ k, |f k| ≤ B) {N : ℕ} {η : ℝ}
+    (hη : ∀ i, N < i → |f i - 1| ≤ η) (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hNℓ : N ≤ ℓ) {δ : ℝ}
+    (hδ0 : 0 ≤ δ) (hδ : ∀ j ≤ N, ∀ i, j < i → i ≤ ℓ → mutationWeight κ ℓ q i j ≤ δ)
+    {x : ℝ → Fin (ℓ + 1) → ℝ}
+    (hx : ∀ t, 0 ≤ t →
+      HasDerivAt x (eigenField (fun i => f i) (mutationMatrix κ ℓ q) (x t)) t)
+    (hx0 : ∀ i, 0 ≤ x 0 i) (hx1 : ∑ i, x 0 i = 1) {y : ℝ → ℓ¹(ℕ, ℝ)}
+    (hy : IsInfiniteSolution f a y) (hy0 : ∀ k, 0 ≤ y 0 k) (hy1 : ∑' k, y 0 k = 1) (T : ℝ) :
+    ∀ t ∈ Set.Icc 0 T, ∑ j ∈ Finset.range (N + 1),
+      |(if h : j < ℓ + 1 then x t ⟨j, h⟩ else 0) - y t j| ≤
+      gronwallBound (∑ j ∈ Finset.range (N + 1),
+        |(if h : j < ℓ + 1 then x 0 ⟨j, h⟩ else 0) - y 0 j|) (3 * B + 1)
+        (B * ∑ j ∈ Finset.range (N + 1), ∑ i ∈ Finset.range (j + 1),
+          |mutationWeight κ ℓ q i j - Real.exp (-a) * a ^ (j - i) / (j - i).factorial| +
+          B * (N + 1) * δ + 2 * η) t := by
+  classical
+  set X : ℝ → ℕ → ℝ := fun t j => if h : j < ℓ + 1 then x t ⟨j, h⟩ else 0 with hX
+  set e := (PiLp.continuousLinearEquiv 1 ℝ (fun _ : Fin (N + 1) => ℝ)).symm with he
+  set D : ℝ → PiLp 1 (fun _ : Fin (N + 1) => ℝ) :=
+    fun t => e (fun j => X t j - y t j) with hD
+  set EF : ℝ → ℕ → ℝ := fun t j => ∑ i ∈ Finset.range (ℓ + 1),
+    X t i * f i * mutationWeight κ ℓ q i j - X t j * ∑ i ∈ Finset.range (ℓ + 1), X t i * f i
+    with hEF
+  set D' : ℝ → PiLp 1 (fun _ : Fin (N + 1) => ℝ) :=
+    fun t => e (fun j => EF t j - infiniteField f a (y t) j) with hD'
+  have hjℓ : ∀ j : Fin (N + 1), (j : ℕ) < ℓ + 1 := fun j => by have := j.isLt; omega
+  -- sums over the classes as sums over `range`
+  have hfin : ∀ t (g : ℕ → ℝ), ∑ i, x t i * g i = ∑ i ∈ Finset.range (ℓ + 1), X t i * g i := by
+    intro t g
+    rw [← Fin.sum_univ_eq_sum_range (fun i => X t i * g i)]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    simp only [hX, dite_eq_left i.isLt, Fin.eta]
+  -- the derivative
+  have hderiv : ∀ t, 0 ≤ t → HasDerivAt D (D' t) t := by
+    intro t ht
+    refine e.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_pi.2 fun j => ?_)
+    have h1 := hasDerivAt_pi.1 (hx t ht) ⟨j, hjℓ j⟩
+    have h2 := hasDerivAt_coord hy j ht
+    have hXj : (fun s => X s j) = fun s => x s ⟨j, hjℓ j⟩ := by
+      funext s
+      simp only [hX, dite_eq_left (hjℓ j)]
+    have hXjt : X t j = x t ⟨j, hjℓ j⟩ := by simp only [hX, dite_eq_left (hjℓ j)]
+    have hEFj : EF t j = eigenField (fun i => f i) (mutationMatrix κ ℓ q) (x t) ⟨j, hjℓ j⟩ := by
+      have h3 : ∑ i : Fin (ℓ + 1), x t i * f i * mutationWeight κ ℓ q i j =
+          ∑ i ∈ Finset.range (ℓ + 1), X t i * f i * mutationWeight κ ℓ q i j := by
+        simp only [mul_assoc]
+        exact hfin t (fun i => f i * mutationWeight κ ℓ q i j)
+      simp only [hEF, eigenField, mutationMatrix_eq_weight, h3, hfin t f, hXjt]
+    have h3 : HasDerivAt (fun s => X s j)
+        (eigenField (fun i => f i) (mutationMatrix κ ℓ q) (x t) ⟨j, hjℓ j⟩) t := by
+      rw [hXj]
+      exact h1
+    show HasDerivAt (fun s => X s j - y s j) (EF t j - infiniteField f a (y t) j) t
+    rw [hEFj]
+    exact h3.sub h2
+  have hnormD : ∀ t, ‖D t‖ = ∑ j ∈ Finset.range (N + 1), |X t j - y t j| := by
+    intro t
+    rw [PiLp.norm_eq_of_L1]
+    simp only [hD, he, PiLp.coe_symm_continuousLinearEquiv, PiLp.toLp_apply, Real.norm_eq_abs]
+    exact Fin.sum_univ_eq_sum_range (fun j => |X t j - y t j|) (N + 1)
+  have hnormD' : ∀ t, ‖D' t‖ = ∑ j ∈ Finset.range (N + 1),
+      |EF t j - infiniteField f a (y t) j| := by
+    intro t
+    rw [PiLp.norm_eq_of_L1]
+    simp only [hD', he, PiLp.coe_symm_continuousLinearEquiv, PiLp.toLp_apply,
+      Real.norm_eq_abs]
+    exact Fin.sum_univ_eq_sum_range (fun j => |EF t j - infiniteField f a (y t) j|) (N + 1)
+  have hbound : ∀ t ∈ Set.Ico 0 T, ‖D' t‖ ≤ (3 * B + 1) * ‖D t‖ +
+      (B * ∑ j ∈ Finset.range (N + 1), ∑ i ∈ Finset.range (j + 1),
+        |mutationWeight κ ℓ q i j - Real.exp (-a) * a ^ (j - i) / (j - i).factorial| +
+        B * (N + 1) * δ + 2 * η) := by
+    intro t ht
+    obtain ⟨hxt0, hxt1⟩ := eigen_mem_simplex hκ hq0 hq1 (fun i => (hf0 i).le) hx hx0 hx1 ht.1
+    obtain ⟨hyt0, hyt1⟩ := isInfiniteSolution_mem_E ha hf0 hlim hy hy0 hy1 ht.1
+    have hX0 : ∀ i, 0 ≤ X t i := fun i => by
+      simp only [hX]
+      split_ifs
+      · exact hxt0 _
+      · exact le_rfl
+    have hX1 : ∑ i ∈ Finset.range (ℓ + 1), X t i = 1 := by
+      have := hfin t (fun _ => 1)
+      simp only [mul_one] at this
+      rw [← this, hxt1]
+    have hys : HasSum (fun k => y t k) 1 := by
+      have := (summable_norm_lp (y t)).of_norm.hasSum
+      rwa [hyt1] at this
+    rw [hnormD', hnormD]
+    exact sum_abs_field_sub_le ha (fun k => (hf0 k).le) hB hη hNℓ
+      (fun i j => mutationWeight_nonneg hκ hq0 hq1 i j) hδ0 hδ hX0 hX1 hyt0 hys
+  have hcont : ContinuousOn D (Set.Icc 0 T) := fun t ht =>
+    (hderiv t ht.1).continuousAt.continuousWithinAt
+  have key := norm_le_gronwallBound_of_norm_deriv_right_le hcont
+    (fun t ht => (hderiv t ht.1).hasDerivWithinAt) le_rfl hbound
+  intro t ht
+  have h := key t ht
+  rw [hnormD, hnormD 0, sub_zero] at h
+  exact h
 
 end Domains.Biology.Dynamics.QuasispeciesLongGenome
