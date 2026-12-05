@@ -117,45 +117,13 @@ Source: Megiddo–Papadimitriou 1991. -/
 def FNPComplete (R : SearchRel) : Prop :=
   R ∈ FNP ∧ FNPHard R
 
-/-- **Search problems: FNP, FP, TFNP, search reductions, and the collapse equivalence.**
-A search problem is a binary relation on bitstrings that is polynomially balanced and
-decidable in polynomial time; `FNP` is the class of search problems and `FP` the subclass
-solvable in polynomial time, and `FP = FNP` if and only if `P = NP`. `TFNP` is the class of
-total search problems in `FNP`. A search reduction from `R` to `R'` is a pair of
-polynomial-time maps `A` (instances of `R` to instances of `R'`) and `B` (sending a pair
-`(x, y')` to a string or to the distinguished answer `no`) such that for every `x`: (1) if
-`A x` has no `R'`-solution then `x` has no `R`-solution; (2) for every `y'` with
-`(A x, y') ∈ R'`, if `x` has an `R`-solution then `(x, B (x, y')) ∈ R`, and if `x` has none
-then `B (x, y') = no`. `FNP`-hardness and completeness are taken with respect to search
-reductions. Each conjunct below restates one clause of the page as a characterization of the
-corresponding definition; the collapse conjunct is the substantive theorem, and the remaining
-conjuncts are discharged by unfolding the definitions.
+/-- **FP equals FNP if and only if P equals NP.** The class `FP` of search problems solvable in
+polynomial time equals the class `FNP` of all search problems exactly when the decision classes
+`P` and `NP` coincide, where `P` and `NP` are the canonical classes of decision problems on
+bitstrings (`MetaMathlibExt.ComplexityTheory.P` and `MetaMathlibExt.ComplexityTheory.NP`).
 
-Sources: N. Megiddo and C. H. Papadimitriou, "On total functions, existence theorems and
-computational complexity", Theoretical Computer Science 81:317–324, 1991; T. Roughgarden,
-Stanford CS364A Algorithmic Game Theory, Lecture 20, 2013. -/
-public theorem_wanted search_problems_spec_wanted (R R' : SearchRel) :
-    (R ∈ FNP ↔ IsSearchProblem R)
-      ∧ (IsSearchProblem R ↔
-        ((∃ p : Polynomial ℕ, ∀ x y : List Bool, R x y = true → y.length ≤ p.eval x.length) ∧
-          IsPolyTime (fun q : List Bool × List Bool => R q.1 q.2)))
-      ∧ (R ∈ FP ↔ (IsSearchProblem R ∧ IsFPSolvable R))
-      ∧ (IsFPSolvable R ↔
-        ∃ solve : List Bool → Option (List Bool), IsPolyTime solve ∧ ∀ x : List Bool,
-          match solve x with
-          | some y => R x y = true
-          | none => ∀ y : List Bool, R x y = false)
-      ∧ (FP = FNP ↔ P = NP)
-      ∧ (R ∈ TFNP ↔ (IsSearchProblem R ∧ ∀ x : List Bool, ∃ y : List Bool, R x y = true))
-      ∧ (SearchRed R R' ↔
-        ∃ A : List Bool → List Bool, ∃ B : List Bool × List Bool → Option (List Bool),
-          IsPolyTime A ∧ IsPolyTime B ∧ ∀ x : List Bool,
-            (((∀ y' : List Bool, R' (A x) y' = false) → ∀ y : List Bool, R x y = false) ∧
-              ∀ y' : List Bool, R' (A x) y' = true →
-                (((∃ y : List Bool, R x y = true) →
-                  ∃ z : List Bool, B (x, y') = some z ∧ R x z = true) ∧
-                ((∀ y : List Bool, R x y = false) → B (x, y') = none))))
-      ∧ (FNPHard R ↔ ∀ S : SearchRel, S ∈ FNP → SearchRed S R)
-      ∧ (FNPComplete R ↔ (R ∈ FNP ∧ FNPHard R))
+Source: N. Megiddo and C. H. Papadimitriou, "On total functions, existence theorems and
+computational complexity", Theoretical Computer Science 81:317–324, 1991, §1. -/
+public theorem_wanted fp_eq_fnp_iff_p_eq_np : FP = FNP ↔ P = NP
 
 end Cslib.SearchProblemsWanted
