@@ -27,8 +27,6 @@ public import CSLibExt.Complexity.NPComplete.OutTreeTimeLagLatenessDefs
 
 namespace MetaMathlibExt.Complexity.NPComplete.OutTreeTimeLagLateness
 
-open SequencingToMinimizeWeightedTardiness (IsOneProcessorSchedule)
-
 /-!
 # OUT-TREE TIME LAGS, MAXIMUM LATENESS (1|outtree(l); pᵢ = 1|L_max) is NP-complete
 

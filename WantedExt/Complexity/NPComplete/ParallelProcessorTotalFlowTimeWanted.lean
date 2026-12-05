@@ -19,15 +19,13 @@ doi:10.1016/S0167-5060(08)70743-X (the case `m = 1`, `1|rⱼ|∑ Cⱼ`, is stron
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ParallelProcessorTotalFlowTimeDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ParallelProcessorTotalFlowTime
-
-open TotalCompletionTimeWithReleaseTimes (TotalCompletionTimeWithReleaseTimesInstance Task
-  taskLength releaseTime)
 
 /-!
 # PARALLEL PROCESSOR TOTAL FLOW TIME is NP-complete
@@ -40,7 +38,7 @@ that each processor runs at most one task at a time and every task starts no ear
 release time, with total flow time `∑_{t ∈ T} (f(t)₁ + l(t) - r(t)) ≤ K`?
 
 The tasks are listed as pairs `(l(t), r(t))`; the task type, lengths and release times are
-reused from `TotalCompletionTimeWithReleaseTimesWanted` (the case `m = 1` with total completion
+reused from `TotalCompletionTimeWithReleaseTimesDefs` (the case `m = 1` with total completion
 time `∑ (σ(t) + l(t))`). A schedule is a start time `σ(t)` and a processor `p(t) ∈ Fin m` for
 each task, where two different tasks on the same processor do not overlap. The flow time of a
 task is its completion time minus its release time, `σ(t) + l(t) - r(t)` (natural-number
@@ -55,19 +53,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **PARALLEL PROCESSOR TOTAL FLOW TIME is NP-complete.** Source: Crescenzi and Kann, MINIMUM
-PARALLEL PROCESSOR TOTAL FLOW TIME; Lenstra, Rinnooy Kan and Brucker (1977) for `m = 1`. -/
-public theorem_wanted parallelProcessorTotalFlowTime_npComplete :
-    parallelProcessorTotalFlowTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L parallelProcessorTotalFlowTimeDec
+/-- **PARALLEL PROCESSOR TOTAL FLOW TIME belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted parallelProcessorTotalFlowTime_mem_NP :
+    parallelProcessorTotalFlowTimeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARALLEL PROCESSOR TOTAL FLOW TIME.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM PARALLEL PROCESSOR TOTAL FLOW
+TIME; Lenstra, Rinnooy Kan and Brucker (1977) for `m = 1`. -/
+public theorem_wanted satDec_polyManyOneRed_parallelProcessorTotalFlowTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec parallelProcessorTotalFlowTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.ParallelProcessorTotalFlowTime

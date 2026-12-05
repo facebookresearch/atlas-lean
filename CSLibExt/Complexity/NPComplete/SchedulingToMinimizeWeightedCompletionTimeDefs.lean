@@ -6,8 +6,36 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.Fintype.Basic
+
+/-!
 # SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+`ParallelFixedMachinesWeightedCompletionTimeDefs`, `PreemptiveWeightedCompletionTimeDefs`,
+`TwoProcessorTreePrecedenceCompletionTimeDefs` and `TwoProcessorWeightedCompletionTimeDefs` build on
+them.
+
+INSTANCE: a set `T` of tasks, a number `m ∈ ℤ⁺` of processors, for each task `t ∈ T` a length
+`l(t) ∈ ℤ⁺` and a weight `w(t) ∈ ℤ⁺`, and a positive integer `K`. QUESTION: is there an
+`m`-processor schedule `σ` for `T` such that the sum, over all `t ∈ T`, of
+`(σ(t) + l(t)) · w(t)` is no more than `K`?
+
+An `m`-processor schedule (Garey and Johnson, [SS8]) is a function `σ : T → ℤ₀⁺` such that, for
+all `u ≥ 0`, the number of tasks `t ∈ T` for which `σ(t) ≤ u < σ(t) + l(t)` is no more than `m`.
+Tasks are `Fin n`, one per listed pair `(l(t), w(t))`. Binary encoding of all numbers (the
+problem remains NP-complete for `m = 2`, where it is solvable in pseudo-polynomial time).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,12 +45,6 @@ J. K. Lenstra, A. H. G. Rinnooy Kan and P. Brucker, "Complexity of machine sched
 problems", Annals of Discrete Mathematics 1 (1977), 343-362,
 doi:10.1016/S0167-5060(08)70743-X.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Data.Fintype.Basic
 
 @[expose] public section
 

@@ -6,8 +6,61 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingChainsUnitResourceDefs
+
+/-!
 # TWO-PROCESSOR UET CONCURRENT TASK SCHEDULING WITH CHAINS AND RELEASE DATES: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.TwoProcessorConcurrencyUnitChainsReleaseMakespanWanted` use, moved
+here from that module so that their proofs can import them from `CSLibExt`.
+
+This is `P2|chains; rᵢ; pᵢ = 1; sizeᵢ|C_max` (Brucker: `MPT2|chains; rᵢ; pᵢ = 1; sizeᵢ|C_max`).
+
+INSTANCE: `m = 2` identical parallel processors, each processing at most one task at a time;
+tasks `1, …, n`, each with processing time `pᵢ = 1`, a size `sizeᵢ ∈ {1, 2}` (task `i` needs
+`sizeᵢ` processors simultaneously during its processing, any `sizeᵢ` of them) and a release
+date `rᵢ ∈ ℤ₀⁺` before which it cannot start; precedence constraints that form a set of chains
+(every task has at most one immediate predecessor and at most one immediate successor), where
+`i` preceding `j` means that `j` cannot start before `i` is completed; and an integer `K`.
+QUESTION: is there a schedule whose makespan `maxᵢ Cᵢ` is at most `K`, `Cᵢ` being the
+completion time of task `i`?
+
+Brucker's Table 11.5 lists this problem as NP-hard in the strong sense and credits Brucker,
+Knust, Roper and Zinder, whose abstract states that adding precedence constraints to two
+processors with tasks that may need both processors makes the maximum lateness problem
+NP-hard. Reversing time (start `K - 1 - σ(i)`, reversed chains, due dates `K - rᵢ`) maps this
+problem to `P2|chains; pᵢ = 1; sizeᵢ|L_max` with bound `0`.
+
+A task of size `q` occupies `q` of the identical processors, so, as in
+`WantedExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessorsWanted` (Lloyd's
+concurrent task systems), the processors act as one resource of bound `m = 2` and the size is
+the task's requirement: an instance is a RESOURCE CONSTRAINED SCHEDULING instance with a partial
+order (`PrecedenceResourceSchedulingInstance` and `PrecedenceWellFormed` of
+`CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingPrecedenceZeroOrBoundDefs`:
+unit tasks, a list of the pairs `(i, j)` with `i` preceding `j` that names tasks and forms a
+strict partial order, and a positive deadline `D = K`) with `m = 2` processors, `r = 1` resource
+of bound `B₁ = 2` and every requirement `R₁(i) = sizeᵢ ∈ {1, 2}`, together with one release date
+per task. The order is a set of chains by `IsChains` of
+`CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingChainsUnitResourceDefs`. The
+question is `PrecedenceFeasible` of that model (start times `σ(i) ∈ ℤ₀⁺` with `σ(i) + 1 ≤ D`, at
+most `m` running tasks, `σ(i) + 1 ≤ σ(j)` when `i` precedes `j`, and running requirements at most
+`B₁` at every time) with the release dates `rᵢ ≤ σ(i)` added; the existing predicate quantifies
+over its schedule, so its conditions are restated beside the new one. With every requirement at
+least `1`, the bound on the number of running tasks follows from the resource bound. Integral
+start times lose no generality: rounding every start time down keeps release dates and chains,
+and the tasks sharing a rounded start time were all running together just before the next
+integer. Well-formedness asks for at least one task (`n ≥ 1`); a nonempty instance needs
+`K ≥ 1` for a schedule, so the inherited positive deadline excludes no yes-instance. Binary
+encoding of all numbers (the problem is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, S. Knust, D. Roper and Y. Zinder, "Scheduling UET task systems with concurrency on
@@ -16,11 +69,6 @@ two parallel identical processors", Mathematical Methods of Operations Research 
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Table 11.5
 (`MPT2|chains; rᵢ; pᵢ = 1; sizeᵢ|C_max`, NP-hard in the strong sense, Brucker et al.).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingChainsUnitResourceDefs
 
 @[expose] public section
 

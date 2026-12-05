@@ -22,14 +22,13 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/ (single machine problems:
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ChainsUnitReleaseWeightedCompletionDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChainsUnitReleaseWeightedCompletion
-
-open SequencingToMinimizeWeightedTardiness (IsOneProcessorSchedule)
 
 /-!
 # SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times and release dates
@@ -65,19 +64,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times and release
-dates is NP-complete.** Source: Lenstra and Rinnooy Kan (1980), Theorem 3 (NP-hardness). -/
-public theorem_wanted chainsUnitReleaseWeightedCompletion_npComplete :
-    chainsUnitReleaseWeightedCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L chainsUnitReleaseWeightedCompletionDec
+/-- **SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times and release dates
+belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial
+time. -/
+public theorem_wanted chainsUnitReleaseWeightedCompletion_mem_NP :
+    chainsUnitReleaseWeightedCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times
+and release dates.** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Lenstra and Rinnooy Kan (1980), Theorem 3 (NP-hardness). -/
+public theorem_wanted satDec_polyManyOneRed_chainsUnitReleaseWeightedCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec chainsUnitReleaseWeightedCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChainsUnitReleaseWeightedCompletion

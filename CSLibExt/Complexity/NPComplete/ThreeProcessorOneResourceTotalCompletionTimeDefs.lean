@@ -6,9 +6,52 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# RESOURCE CONSTRAINED SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME with one resource and three
-processors: definitions
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ThreeProcessorOneResourceSchedulingDefs
+
+/-!
+# RESOURCE CONSTRAINED SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME: definitions
+
+With one resource and three processors.
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.ThreeProcessorOneResourceTotalCompletionTimeWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+
+processors is NP-complete
+
+INSTANCE: a set `T` of tasks, each having length `l(t) = 1` and weight `w(t) = 1`, `m = 3`
+processors, `r = 1` resource with bound `B_1 ∈ ℤ⁺`, a resource requirement `R_1(t)` with
+`0 ≤ R_1(t) ≤ B_1` for each task `t`, and a positive integer `K`.
+QUESTION: is there a 3-processor schedule `σ` for `T` that obeys the resource constraint, i.e.,
+such that for all `u ≥ 0`, if `S(u)` is the set of all `t ∈ T` for which
+`σ(t) ≤ u < σ(t) + l(t)`, then the sum of `R_1(t)` over all `t ∈ S(u)` is at most `B_1`, and
+such that the sum, over all `t ∈ T`, of `(σ(t) + l(t)) · w(t)` is no more than `K`?
+
+This is SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME [SS13] with the resources of RESOURCE
+CONSTRAINED SCHEDULING [SS10] in its subcase `r = 1`, `m = 3`, with equal weights
+(Błażewicz, Lenstra and Rinnooy Kan's `P3 | res1··, p_j = 1 | ΣC_j`). With all weights equal to
+some `w`, the sum is `w · ∑ (σ(t) + 1)`, so the question for `K` is the question with weights `1`
+for `⌊K / w⌋`; the weights are therefore fixed to `1`.
+
+The instance type, the well-formedness condition and the schedule notions are those of
+`CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingDefs` and
+`CSLibExt.Complexity.NPComplete.ThreeProcessorOneResourceSchedulingDefs`
+(`ResourceConstrainedScheduling.ResourceConstrainedSchedulingInstance`,
+`ThreeProcessorOneResourceScheduling.WellFormed`, `ResourceConstrainedScheduling.running`,
+`ResourceConstrainedScheduling.req`, `ResourceConstrainedScheduling.bound`), with one change of
+reading: the last component of the instance, the overall deadline `D` there, is the bound `K`
+here, and the condition `0 < D` of `WellFormed` is the positivity of `K`. The schedule has no
+deadline. An `m`-processor schedule is a start time `σ(t) ∈ ℤ₀⁺` for each task such that at
+every time `u` at most `m` tasks run (`|S(u)| ≤ m`). Binary encoding of all numbers (the problem
+is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. Błażewicz, J. K. Lenstra and A. H. G. Rinnooy Kan, "Scheduling subject to resource
@@ -22,11 +65,6 @@ under RESOURCE CONSTRAINED SCHEDULING are NP-complete, even for equal weights [B
 1977a]", and [SS10] RESOURCE CONSTRAINED SCHEDULING, p. 239, comment: "NP-complete in the strong
 sense, even if `r = 1` and `m = 3`".
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ThreeProcessorOneResourceSchedulingDefs
 
 @[expose] public section
 

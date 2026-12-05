@@ -6,18 +6,41 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# PERIODIC EVENT SCHEDULING (PESP): definitions
-
-Source:
-P. Serafini and W. Ukovich, "A mathematical model for periodic scheduling problems", SIAM Journal
-on Discrete Mathematics 2 (1989), 550-581, doi:10.1137/0402049.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.Int.ModEq
+
+/-!
+# PERIODIC EVENT SCHEDULING (PESP): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.PeriodicEventSchedulingWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a directed graph `G = (V, A)` with events `V = {0, …, n - 1}` and activities `A`, a
+period `T ∈ ℤ⁺`, and for each activity `a = (i, j) ∈ A` a lower bound `ℓ_a ∈ ℤ` and an upper
+bound `u_a ∈ ℤ`.
+QUESTION: is there a periodic timetable, i.e. times `π_v ∈ {0, …, T - 1}` for the events, such
+that every activity `a = (i, j)` has a periodic tension `x_a ∈ ℤ` with `ℓ_a ≤ x_a ≤ u_a` and
+`x_a ≡ π_j - π_i (mod T)`?
+
+This is the feasibility version of Serafini and Ukovich's periodic event scheduling problem,
+which they show NP-complete. The congruence is Mathlib's `Int.ModEq`. Activities form a list,
+so parallel activities between the same two events are allowed (as in timetabling instances);
+an activity joins two different events. Lower and upper bounds are integers, each encoded as a
+pair of naturals `(positive part, negative part)` representing their difference, as in
+`ZeroOneILPWanted`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+Source:
+P. Serafini and W. Ukovich, "A mathematical model for periodic scheduling problems", SIAM Journal
+on Discrete Mathematics 2 (1989), 550-581, doi:10.1137/0402049.
+-/
 
 @[expose] public section
 

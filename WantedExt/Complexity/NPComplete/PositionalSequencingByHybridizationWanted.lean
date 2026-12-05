@@ -27,8 +27,6 @@ public import CSLibExt.Complexity.NPComplete.PositionalSequencingByHybridization
 
 namespace MetaMathlibExt.Complexity.NPComplete.PositionalSequencingByHybridization
 
-open Cslib.Bioinformatics.Assembly.DeBruijn (kmers)
-
 /-!
 # POSITIONAL SEQUENCING BY HYBRIDIZATION is NP-complete
 

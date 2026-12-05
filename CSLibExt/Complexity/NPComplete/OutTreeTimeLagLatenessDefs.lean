@@ -6,8 +6,47 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Order.Defs.Unbundled
+public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
+
+/-!
 # OUT-TREE TIME LAGS, MAXIMUM LATENESS (1|outtree(l); pᵢ = 1|L_max): definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.OutTreeTimeLagLatenessWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
+INSTANCE: jobs `1, …, n`, each with processing time `pᵢ = 1` and a due date `dᵢ ∈ ℤ`, to be
+processed on a single machine that processes at most one job at a time; a precedence relation
+`→` on the jobs that is an out-tree (each job has at most one immediate predecessor); a time
+lag `l ∈ ℤ₀⁺`; and a bound `K ∈ ℤ`. QUESTION: is there a schedule with start times `Sᵢ` and
+completion times `Cᵢ = Sᵢ + 1` such that `i → j` implies `Cᵢ + l ≤ Sⱼ` and the maximum
+lateness `max_i (Cᵢ - dᵢ)` is at most `K`?
+
+Following Brucker and Knust, non-negative finish-start time lags `l_ij` "mean that
+`Cᵢ + l_ij ≤ Sⱼ` has to be satisfied for certain pairs `(i, j)` of jobs"; relations with a
+special structure are written `intree(l_ij)`, `outtree(l_ij)`, and so on, and "if all time-lags
+`l_ij` are equal to a constant `l` which is part of the input, we write `prec(l)`". The
+precedence relation is given by the list of its pairs `(i, j)` with `i → j`, required to be a
+strict partial order (Mathlib's `IsStrictOrder`); with a common lag `l ≥ 0` and unit processing
+times, the lag constraints for the pairs of an acyclic relation and for the pairs of its
+transitive closure are satisfied by the same schedules, so giving the closure loses nothing.
+`i` is an immediate predecessor of `j` (and `j` an immediate successor of `i`) when `i → j` and
+no job `c` has `i → c → j`. Schedules are one-processor schedules in Garey and Johnson's sense
+([SS1], reused from `SequencingToMinimizeWeightedTardinessDefs` as `IsOneProcessorSchedule`:
+one-to-one start times `σ : J → ℤ₀⁺` such that a job starting later starts no earlier than the
+completion of the other). With integer data and unit processing times, integer start times lose
+no generality. The due dates and the bound are integers, each encoded as a
+pair of naturals `(positive part, negative part)` as in `ZeroOneILPWanted`; `L_max ≤ K` is
+stated as `Cᵢ - dᵢ ≤ K` for every job `i`. Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker and S. Knust, "Complexity results for single-machine problems with positive
@@ -17,12 +56,6 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class "Single machine pro
 non-negative time-lags", which lists `1|outtree(l); pᵢ = 1|L_max` as strongly NP-hard with the
 attribution to Brucker and Knust (1999).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Order.Defs.Unbundled
-public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
 
 @[expose] public section
 

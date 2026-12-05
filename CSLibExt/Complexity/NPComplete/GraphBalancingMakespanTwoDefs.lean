@@ -6,8 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+
+/-!
 # GRAPH BALANCING (makespan 2, weights 1 and 2): definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.GraphBalancingMakespanTwoWanted` uses, moved here from that module
+so that its proof can import them from `CSLibExt`.
+
+INSTANCE: an undirected multigraph `G = (V, E)` (parallel edges and loops allowed) with a weight
+`w(e) ∈ {1, 2}` on each edge. QUESTION: can the edges be oriented so that the load of every
+vertex, the total weight of the edges oriented toward it, is at most `2`?
+
+This is the decision version, at makespan `2`, of GRAPH BALANCING of Ebenlendr, Krčál, and
+Sgall: scheduling with restricted assignment where every job (edge) can run on one of at most
+two machines (its endpoints; a loop is a job fixed to one machine), with weights `1` and `2`.
+Ebenlendr et al. record that approximating GRAPH BALANCING within a ratio below `3/2` is
+NP-hard. Asahiro, Miyano, and Ono (2011, Theorem 13 with `k = 2`) prove the decision problem
+itself strongly NP-hard: deciding whether a simple planar bipartite graph with edge weights in
+`{1, 2}` has an orientation of maximum weighted outdegree at most `2`. Reversing every edge
+turns outdegree into load, and simple graphs are multigraphs. The bound `2` is part of the
+problem.
+
+Vertices are `0, …, n - 1`. An edge is an entry `(u, v, w)` of the edge list: endpoints `u` and
+`v` (`u = v` for a loop) and weight `w`; repeated entries are parallel edges. An orientation
+chooses one endpoint of each entry, its head.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 T. Ebenlendr, M. Krčál, and J. Sgall, "Graph balancing: a special case of scheduling unrelated
@@ -16,11 +48,6 @@ Y. Asahiro, E. Miyano, and H. Ono, "Graph classes and the complexity of the grap
 minimizing the maximum weighted outdegree", Discrete Applied Mathematics 159 (2011), 498-508,
 doi:10.1016/j.dam.2010.11.003, Theorem 13 with `k = 2`.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 @[expose] public section
 

@@ -6,18 +6,31 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # JOB SEQUENCING WITH DEADLINES, PROCESSING TIMES, AND PROFITS: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.JobSequencingWithProcessingTimesWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
+Jobs with processing times, deadlines, and profits, and a profit bound `K`. The question is
+whether jobs can be selected and ordered arbitrarily (the witness is an ordering of job
+indices, not the input order), each completing by its deadline, with total profit at least `K`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), SEQUENCING WITH DEADLINES
 AND PROFITS (arbitrary processing times); R. M. Karp, "Reducibility among combinatorial
 problems" (1972).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

@@ -6,8 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.Digraph.Basic
+public import Mathlib.Data.Set.Card
+public import Mathlib.Logic.Relation
+
+/-!
 # CODE GENERATION ON A ONE-REGISTER MACHINE: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.CodeGenerationOnAOneRegisterMachineWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+`OneRegisterCodeGenerationSharedLeafArcsDefs` builds on them.
+
+INSTANCE: a directed acyclic graph `G = (V, A)` in which no vertex has out-degree larger than
+`2`, and a positive integer `K`. QUESTION: is there a program with `K` or fewer instructions
+for computing all the root vertices of `G` (those with in-degree `0`) on a one-register
+machine, starting with all the leaves of `G` (those with out-degree `0`) in memory and using
+only LOAD, STORE and OP instructions?
+
+The machine, as Garey and Johnson define it: a LOAD instruction copies a specified vertex
+(from memory) into the register. A STORE instruction copies the vertex in the register into
+memory. A new vertex `v` can be computed by an OP instruction if the vertex `u` in the register
+satisfies `(v, u) ∈ A` and, if there is another vertex `u'` with `(v, u') ∈ A`, then `u'` is in
+memory; executing the OP instruction replaces `u` by `v` in the register. The computation of a
+new vertex is not completed until it is copied into memory by a STORE instruction, so the
+program computes the roots when every root is in memory after its last instruction. The
+register is empty at the start.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,13 +48,6 @@ CODE GENERATION ON A ONE-REGISTER MACHINE;
 J. Bruno and R. Sethi, "Code generation for a one-register machine", Journal of
 the ACM 23 (1976), 502-510, doi:10.1145/321958.321971.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.Digraph.Basic
-public import Mathlib.Data.Set.Card
-public import Mathlib.Logic.Relation
 
 @[expose] public section
 

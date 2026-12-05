@@ -6,8 +6,46 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
+
+/-!
 # EQUAL-PROCESSING-TIME WEIGHTED TARDINESS WITH RELEASE DATES (1|p_i=p;r_i|Σw_iT_i): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.EqualProcessingTimeReleaseWeightedTardinessWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a common processing time `p ∈ ℤ⁺`; jobs `1, …, N`, each with a release date `r_j` and a
+due date `d_j` (nonnegative integers) and a weight `w_j ∈ ℤ⁺`; and a nonnegative integer `K`.
+QUESTION: is there a nonpreemptive schedule on one machine, job `j` processed during
+`[s_j, s_j + p)` with `s_j ≥ r_j` and these intervals pairwise disjoint, whose total weighted
+tardiness `∑_j w_j max{0, C_j - d_j}`, where `C_j = s_j + p`, is at most `K`?
+
+This is the decision version of `1|r_j, p_j = p|∑ w_j T_j` as Chen and Hall (2026) state it in
+their Section 3: `p` and the weights are positive integers, the release and due dates are
+nonnegative integers, the common processing time is part of the instance, and the bound `K` is a
+nonnegative integer. Their Theorem 1 proves it strongly NP-complete, by a reduction from MAX-CUT,
+even when `d_j ≥ r_j + p` for every job. Brucker and Knust's classification (class `ein_ma`, last
+updated 2006) lists the problem as open; the result is from a preprint.
+
+Chen and Hall allow real start times and show (their left-shifting argument, equation (1)) that
+every feasible schedule can be replaced by one with integral start times and no greater cost;
+start times here are natural numbers. Since `p > 0`, pairwise disjoint intervals
+`[s_j, s_j + p)` are Garey and Johnson's one-processor schedule ([SS1]: `σ` one-to-one, and
+`σ(t) > σ(t')` implies `σ(t) ≥ σ(t') + l(t')`) with every length `l(t) = p`; the predicate
+`IsOneProcessorSchedule` is reused from `SequencingToMinimizeWeightedTardinessDefs`.
+Natural-number subtraction truncates at `0`, so `s_j + p - d_j` is the tardiness
+`max{0, C_j - d_j}`. The jobs are `Fin N`, one per listed triple `(r_j, d_j, w_j)`. Binary
+encoding of all numbers (the problem is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 Z.-L. Chen and N. G. Hall, "Strong NP-hardness and approximation algorithm for weighted tardiness
@@ -16,12 +54,6 @@ Theorem 1 (preprint);
 P. Brucker and S. Knust, *Complexity results for scheduling problems*, class `ein_ma` (single
 machine problems), entry `1|p_i=p;r_i|Σw_iT_i` (listed as open).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
 
 @[expose] public section
 

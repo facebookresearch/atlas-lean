@@ -6,8 +6,47 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeDefs
+
+/-!
 # PREEMPTIVE SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.PreemptiveWeightedCompletionTimeWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+`PreemptiveParallelFixedMachinesWeightedCompletionTimeDefs` builds on them.
+
+INSTANCE: a set `T` of tasks, a number `m ∈ ℤ⁺` of processors, for each task `t ∈ T` a length
+`l(t) ∈ ℤ⁺` and a weight `w(t) ∈ ℤ⁺`, and a positive integer `K`.
+QUESTION: is there an `m`-processor "preemptive" schedule for `T` such that the sum, over all
+`t ∈ T`, of the completion time of `t` times `w(t)` is no more than `K`?
+
+The instance and its well-formedness (`m > 0`, positive lengths and weights, `K > 0`) are those
+of SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME
+(`CSLibExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeDefs`); the
+question allows preemption. Following Garey and Johnson's definition in [SS12], a preemptive
+schedule subdivides each task `t` into subtasks `t₁, …, t_k` with `∑ l(tᵢ) = l(t)`, requires
+`σ(tᵢ₊₁) ≥ σ(tᵢ) + l(tᵢ)`, and is an ordinary `m`-processor schedule [SS8] of the subtasks: for
+all `u ≥ 0`, at most `m` subtasks `s` have `σ(s) ≤ u < σ(s) + l(s)`. Here the subtasks of `t`
+are a list of pieces `(σ(tᵢ), l(tᵢ))` with positive lengths, and the completion time of `t` is
+the end `σ(t_k) + l(t_k)` of its last piece; with one piece per task this is the parent's
+`(σ(t) + l(t)) · w(t)` objective.
+
+Garey and Johnson state that the results for the parent problem (NP-complete for `m = 2`, in
+the strong sense for `m` arbitrary) continue to hold with preemption, citing McNaughton (1959):
+on identical processors preemption does not decrease the weighted sum of completion times, so a
+preemptive schedule meeting `K` exists exactly when a nonpreemptive one does. The parent's
+NP-completeness is due to Lenstra, Rinnooy Kan and Brucker (1977). Membership in NP follows
+from the same equivalence: the certificate is a nonpreemptive schedule (one piece per task),
+with start times at most `K`. Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -20,11 +59,6 @@ J. K. Lenstra, A. H. G. Rinnooy Kan and P. Brucker, "Complexity of machine sched
 problems", Annals of Discrete Mathematics 1 (1977), 343-362,
 doi:10.1016/S0167-5060(08)70743-X.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeDefs
 
 @[expose] public section
 

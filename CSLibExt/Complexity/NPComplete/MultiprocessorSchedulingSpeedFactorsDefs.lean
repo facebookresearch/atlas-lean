@@ -6,8 +6,44 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MultiprocessorSchedulingDefs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Order.Field.Rat
+
+/-!
 # MULTIPROCESSOR SCHEDULING WITH SPEED FACTORS: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultiprocessorSchedulingSpeedFactorsWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+`UniformMachinesReleaseMakespanDefs` builds on them.
+
+INSTANCE: a set `T` of tasks, a number `m` of processors, a length `l(t) ∈ ℤ⁺` for each task
+`t ∈ T`, a speed factor `s(i) ∈ ℚ` for each processor `i ∈ [1..m]` with `s(1) = 1` and
+`s(i) ≥ 1` for every `i`, and a positive integer `K`.
+QUESTION: is there an `m`-processor schedule for `T`, a function `f : T → [1..m]`, whose finish
+time `max_{i ∈ [1..m]} ∑_{t ∈ T, f(t) = i} l(t) / s(i)` is at most `K`?
+
+This is the decision version of MINIMUM MULTIPROCESSOR SCHEDULING WITH SPEED FACTORS in the
+Crescenzi-Kann compendium (scheduling on uniform processors). With every speed factor `1` the
+finish time of `f` is the largest total length assigned to one processor, so the problem
+contains MULTIPROCESSOR SCHEDULING ([SS8], `MultiprocessorSchedulingDefs`: the tasks assigned
+to a processor run back to back), which Garey and Johnson proved NP-complete in the strong
+sense. A certificate is `f`.
+
+The tasks, their lengths, the number `m` of processors and the bound `K` are a
+`MultiprocessorScheduling` instance (`m` is the number of listed speed factors), with that
+problem's tasks `Fin n`, lengths and well-formedness (positive lengths, `m` and `K`). Processor
+`i` is `Fin m`, and its speed factor is a pair `(a, b)` standing for `a / b`. All numbers are in
+binary.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, problem
@@ -18,13 +54,6 @@ implications", Journal of the ACM 25 (1978), 499-508, doi:10.1145/322077.322090
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [SS8] MULTIPROCESSOR SCHEDULING.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MultiprocessorSchedulingDefs
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Algebra.Order.Field.Rat
 
 @[expose] public section
 
@@ -37,7 +66,8 @@ open MetaMathlibExt.Complexity.NPComplete.MultiprocessorScheduling
 `i`-th entry `(a, b)` is `s(i) = a / b`; `m` is their number), and the bound `K`. -/
 abbrev MultiprocessorSchedulingSpeedFactorsInstance := List ℕ × List (ℕ × ℕ) × ℕ
 
-/-- The underlying `MultiprocessorScheduling` instance: the task lengths, `m` and `K`. -/
+/-- The underlying `MultiprocessorScheduling` instance: the task lengths, the number `m` of speed
+records (`0` for an empty list) as the number of processors, and `K`. -/
 def toMultiprocessorScheduling (i : MultiprocessorSchedulingSpeedFactorsInstance) :
     MultiprocessorSchedulingInstance :=
   (i.1, i.2.1.length, i.2.2)

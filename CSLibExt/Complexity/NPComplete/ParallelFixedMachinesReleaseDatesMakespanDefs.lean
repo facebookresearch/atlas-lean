@@ -6,9 +6,46 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MULTIPROCESSOR SCHEDULING WITH RELEASE DATES on a fixed number `m ≥ 2` of processors
-(`Pm|r_i|Cmax`): definitions
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MultiprocessorSchedulingDefs
+
+/-!
+# MULTIPROCESSOR SCHEDULING WITH RELEASE DATES on a fixed number `m ≥ 2` of processors: definitions
+
+In three-field notation: `Pm|r_i|Cmax`.
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.ParallelFixedMachinesReleaseDatesMakespanWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+
+For a fixed number `m ≥ 2` of identical processors: INSTANCE: a set `T` of tasks, for each task
+`t ∈ T` a length `l(t) ∈ ℤ⁺` and a release date `r(t) ∈ ℤ₀⁺`, and a deadline `D ∈ ℤ⁺`.
+QUESTION: is there an `m`-processor schedule `σ : T → ℤ₀⁺` (for all `u ≥ 0`, at most `m` tasks
+`t` have `σ(t) ≤ u < σ(t) + l(t)`) with `r(t) ≤ σ(t)` and `σ(t) + l(t) ≤ D` for all `t ∈ T`,
+that is, with makespan at most `D`?
+
+This is `Pm|r_i|C_max` in the Brucker-Knust classification, one decision problem for each fixed
+`m`. The tasks, processors and schedule conditions are those of MULTIPROCESSOR SCHEDULING
+(`MultiprocessorSchedulingDefs`, Garey and Johnson [SS8]): an instance is a MULTIPROCESSOR
+SCHEDULING instance (the task lengths, task `t` being the `t`-th entry, so tasks are listed one
+per entry; the number `m` of processors; the deadline `D`) whose well-formedness (positive
+lengths, `m` and `D`) is kept, together with the release dates, one per task, the `t`-th listed
+release date being `r(t)`; `WellFormed` adds that the number of processors is the fixed `m` and
+that there is one release date per task. An `m`-processor schedule in this sense is one with an
+assignment of the tasks to `m` processors, each processing one task at a time (the interval
+graph of the tasks has chromatic number equal to its largest clique). With all release dates `0`
+the problem is `Pm||C_max`; Lenstra, Rinnooy Kan and Brucker reduce PARTITION to `P2||C_max`
+(Theorem 3(a)), and their Theorem 1(c) reduces a problem on `m'` machines to the same problem on
+`m ≥ m'` machines. Membership in NP is the certificate argument: start times below `D`. Binary
+encoding of all numbers: for fixed `m` the problem is solvable in pseudo-polynomial time, so it
+is NP-complete only in the ordinary sense.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 J. K. Lenstra, A. H. G. Rinnooy Kan and P. Brucker, "Complexity of machine scheduling
@@ -21,11 +58,6 @@ doi:10.1016/S0927-0507(05)80189-6;
 P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universität Osnabrück
 (`Pm|r_i|C_max`, maximal pseudo-polynomially solvable, citing Lawler et al.).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.MultiprocessorSchedulingDefs
 
 @[expose] public section
 
@@ -39,7 +71,8 @@ date `r(t)`. -/
 abbrev ParallelFixedMachinesReleaseDatesMakespanInstance :=
   MultiprocessorSchedulingInstance × List ℕ
 
-/-- The release date `r(t)` of task `t`. -/
+/-- The release date `r(t)` of task `t`: entry `t` of the list of release dates, read as `0` when
+the list has no entry `t`. -/
 def releaseDate (i : ParallelFixedMachinesReleaseDatesMakespanInstance) (t : Task i.1) : ℕ :=
   i.2.getD t 0
 

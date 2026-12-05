@@ -6,8 +6,55 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import CSLibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesMakespanDefs
+
+/-!
 # TWO-MACHINE MULTIPURPOSE-MACHINE SCHEDULING (PMPM2||Σw_iC_i): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesWeightedCompletionWanted` use, moved
+here from that module so that their proofs can import them from `CSLibExt`.
+`MultipurposeParallelMachinesWeightedCompletionDefs` builds on them.
+
+INSTANCE: `m = 2` identical parallel machines `M₁, M₂`; jobs `1, …, n`, each with a processing
+time `pᵢ ∈ ℤ₀⁺`, a nonempty set `μᵢ ⊆ {M₁, M₂}` of eligible machines and a weight `wᵢ ∈ ℤ₀⁺`;
+and a bound `K ∈ ℤ₀⁺`. QUESTION: is there a nonpreemptive schedule, every job processed on
+exactly one machine of its set and each machine processing at most one job at a time, whose
+total weighted completion time `Σᵢ wᵢCᵢ` is at most `K`, where `Cᵢ` is the completion time of
+job `i`?
+
+With every `μᵢ = {M₁, M₂}` the problem is `P2||Σw_iC_i`
+(`TwoProcessorWeightedCompletionTimeWanted`), SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME
+with two processors ([SS13], which "remains NP-complete for `m = 2`", referencing Lenstra,
+Rinnooy Kan and Brucker). Brucker and Knust list `PMPM2||Σw_iC_i` as minimal NP-hard (in the
+ordinary sense), crediting Bruno, Coffman and Sethi, whose abstract states that "the most general
+mean-finishing-time problem for independent tasks is polynomial complete".
+
+The machines, jobs and machine sets are those of `PMPM2||C_max`
+(`MultipurposeParallelTwoMachinesMakespanDefs`, Brucker's multi-purpose machine model of
+*Scheduling Algorithms*, Chapter 10): an instance is an MPM job-shop instance with `m = 2` in
+which every job is one operation `(pᵢ, μᵢ)`, its bound component being `K`, together with the
+weights, one per job, listed in job order; `WellFormed` is that module's well-formedness
+(machine sets nonempty and in `{1, 2}`, single-operation jobs) plus one weight per job. A
+schedule is an MPM schedule (`MultiPurposeJobShopThreeJobs.IsMPMJobShopSchedule`) as in that
+module, and `Cᵢ = σᵢ + pᵢ`. Every job has exactly one operation, so the total weighted
+completion time is the sum over the operations `t` of `w_j · (σ t + p_t)` for the job `j` of
+`t`. Processing times and weights are nonnegative; the positive lengths and weights of [SS13]
+are a special case. Integral start times lose no generality, since the data are integers.
+Membership in NP: the machines, in `{1, 2}`, and the start times are a certificate; shifting the
+jobs on each machine left to remove idle time keeps the machine assignment and increases no
+completion time, so some optimal schedule has every start time at most `Σᵢ pᵢ`, and the
+certificate has polynomial size. Binary encoding of all numbers (for fixed `m` the problem
+is solvable in pseudo-polynomial time, so it is NP-complete only in the ordinary sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -23,12 +70,6 @@ machines);
 P. Brucker and S. Knust, *Complexity results for scheduling problems*, class "Multipurpose
 machine problems" (`PMPM2||Σw_iC_i`, minimal NP-hard, credited to Bruno et al. (1974)).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import CSLibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesMakespanDefs
 
 @[expose] public section
 

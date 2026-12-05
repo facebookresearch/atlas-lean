@@ -6,8 +6,40 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+public import Mathlib.Data.Set.Card
+
+/-!
 # HAMILTONIAN COMPLETION: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.HamiltonianCompletionWanted` uses, moved here from that module so
+that its proof can import them from `CSLibExt`.
+
+INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`. QUESTION: is there a superset
+`E'` containing `E` such that `|E' - E| ≤ K` and the graph `G' = (V, E')` has a Hamiltonian
+circuit?
+
+The superset `E'` is a simple graph `H ≥ G` on the same vertices, `|E' - E|` is
+`(H.edgeSet \ G.edgeSet).ncard`, and a Hamiltonian circuit is a closed walk `p` with
+`p.IsHamiltonianCycle` (a cycle through every vertex exactly once). Mathlib's
+`SimpleGraph.IsHamiltonian` holds vacuously on one vertex, so the existence of a Hamiltonian
+cycle is stated directly; it fails on fewer than three vertices.
+
+The vertex set is given explicitly as the list `[0, 1, ..., n - 1]`, as in Garey and Johnson's
+standard graph encoding (a vertex list and an edge list), so an instance's encoding has length at
+least `|V|`. With `n` given only in binary, an edgeless graph with `K = |V|` would be a
+yes-instance of `O(log |V|)` bits whose natural certificate (the added edges) is exponentially
+longer, a succinct variant that the cited results do not cover.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,14 +50,6 @@ doi:10.1007/978-1-4684-2001-2_9 (HAMILTONIAN CIRCUIT);
 D. Gamarnik and M. Sviridenko, "Hamiltonian completions of sparse random graphs", Discrete
 Applied Mathematics 152 (2005), 139-158, doi:10.1016/j.dam.2005.05.001.
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-public import Mathlib.Data.Set.Card
 
 @[expose] public section
 

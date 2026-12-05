@@ -1,0 +1,15 @@
+# Period lattices in complex vector spaces
+
+- [Columns](columns.md)
+- [Period Lattice](period-lattice.md)
+- [Mem period Lattice iff](mem-period-lattice-iff.md)
+- [Discrete Topology span int of linear Independent](discrete-topology-span-int-of-linear-ind.md)
+- [Is ZLattice span int of linear Independent](is-zlattice-span-int-of-linear-independe.md)
+- [Is Unit det of dot Product pos](is-unit-det-of-dot-product-pos.md)
+- [Linear independence of the periods](linear-independent-columns.md)
+- [The period lattice is discrete](discrete-topology-period-lattice.md)
+- [The period lattice is a full lattice](is-zlattice-period-lattice.md)
+- [Finrank period Lattice](finrank-period-lattice.md)
+- [The lattice `ℤ^g + τ ℤ^g` is discrete](discrete-topology-period-lattice-one.md)
+- [The lattice `ℤ^g + τ ℤ^g` is a full lattice](is-zlattice-period-lattice-one.md)
+- [Finrank period Lattice one](finrank-period-lattice-one.md)

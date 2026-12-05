@@ -10,6 +10,7 @@ Necessity: a graph with fewer than $3t + 1$ vertices or connectivity less than $
 
 - [Byzantine agreement on a communication graph](byzantine-agreement-on-a-communication-graph.md)
 - [Menger's theorem, vertex form](../../../../GraphTheory/paths-cycles-connectivity/menger-s-theorem/menger-vertex.md)
+- [$k$-vertex-connected graph](../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected.md)
 
 ## Proof depends on
 

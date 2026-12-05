@@ -6,8 +6,46 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeDefs
+public import Mathlib.Order.Defs.Unbundled
+
+/-!
 # TWO-PROCESSOR TREE-PRECEDENCE SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTimeWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+`TwoProcessorChainsTotalCompletionTimeDefs` and `TwoProcessorUnitChainsWeightedCompletionDefs` build
+on them.
+
+This is the variant of SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME ([SS13]) with precedence
+constraints, equal weights, `m = 2`, and an in-tree or out-tree partial order.
+
+INSTANCE: a set `T` of tasks, `m = 2` processors, for each task `t ∈ T` a length `l(t) ∈ ℤ⁺` and a
+weight `w(t) ∈ ℤ⁺`, all weights equal, a partial order `<` on `T` that is an "in-tree" (no task
+has more than one immediate successor) or an "out-tree" (no task has more than one immediate
+predecessor), and a positive integer `K`. QUESTION: is there a 2-processor schedule `σ` for `T`
+that obeys the precedence constraints (`t < t'` implies `σ(t) + l(t) ≤ σ(t')`) and such that the
+sum, over all `t ∈ T`, of `(σ(t) + l(t)) · w(t)` is no more than `K`?
+
+This adds precedence constraints to SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME
+(`CSLibExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeDefs`): an instance
+is that problem's instance (`toParent`) plus the list of pairs `(t, t')` with `t < t'`. Its
+well-formedness condition, the tasks running at each time (`running`), task lengths and the
+weighted completion time are reused unchanged. The precedence constraint is the source's
+`t < t'` implies `σ(t) + l(t) ≤ σ(t')` (as in [SS2]). The listed pairs must form a strict partial
+order (Mathlib's `IsStrictOrder`), and `t` is an immediate predecessor of `t'` (and `t'` an
+immediate successor of `t`) when `t < t'` and no task `c` has `t < c < t'`; the in-tree and
+out-tree conditions are the source's parenthetical definitions ([SS11]). Binary encoding of all
+numbers (the problem is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,12 +56,6 @@ either an "in-tree" or an "out-tree";
 R. Sethi, "On the complexity of mean flow time scheduling", Mathematics of Operations Research 2
 (1977), 320-330, doi:10.1287/moor.2.4.320.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTimeDefs
-public import Mathlib.Order.Defs.Unbundled
 
 @[expose] public section
 

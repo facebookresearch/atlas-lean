@@ -6,8 +6,50 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.ChainsUnitTaskTardinessDefs
+
+/-!
 # PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣT_i`: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.ChainsUnitParallelBatchingTotalTardinessWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: `n` jobs, each with unit processing time `p_i = 1` and a due date `d_i`, to be
+processed in batches on a single machine; a batch capacity `b ∈ ℤ⁺` with `b < n`; a precedence
+relation on the jobs consisting of chains (every job has at most one immediate predecessor and
+at most one immediate successor): if `i` precedes `j`, then `j` cannot start before `i` is
+completed; and a bound `K`. QUESTION: is there a feasible schedule whose total tardiness
+`Σ_i T_i` is at most `K`, where `T_i = max(0, C_i - d_i)` for the completion time `C_i` of job
+`i`?
+
+Parallel batching (Brucker et al. 1998; Brucker and Knust): the jobs are processed on a single
+machine in batches of at most `b` jobs, one batch after another; all jobs of a batch start and
+complete at the same time, and the processing time of a batch is the largest processing time of
+its jobs, here `1`. A schedule is given by the start time `σ(t)` of the batch of each job `t`:
+the jobs with the same start time form one batch, which occupies `[σ(t), σ(t) + 1)`, so batches
+with different integral start times do not overlap, and a batch holds at most `b` jobs. For a
+fixed sequence of batches the earliest start times are integral and no later than any other
+start times, so integral start times lose no generality. The bounded case `b < n` (`n` jobs) is
+part of the instance class.
+
+The instance extends that of `1|chains, p_j = 1|ΣT_j` (`ChainsUnitTaskTardinessDefs`, the case
+of a single job per time slot, `b = 1`) by the batch capacity `b`; that module's job data (length,
+weight and due date of each job), precedence relation (the listed pairs `(t, t')` with `t`
+preceding `t'`) and well-formedness (unit lengths and unit weights, positive due dates and
+positive `K`, a strict partial order that is chain-like) are reused unchanged, and `WellFormed`
+adds `0 < b < n`. The tardiness sum is written as in that module, over the late jobs, with the
+weights, all `1`. Binary encoding of all numbers (the problem is NP-complete in the strong
+sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, A. Gladky, H. Hoogeveen, M. Y. Kovalyov, C. N. Potts, T. Tautenhahn and
@@ -21,12 +63,6 @@ J. Y.-T. Leung and G. H. Young, "Minimizing total tardiness on a single machine 
 precedence constraints", ORSA Journal on Computing 2 (1990), 346-352,
 doi:10.1287/ijoc.2.4.346 (`1|chains, p_j = 1|ΣT_j`).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import CSLibExt.Complexity.NPComplete.ChainsUnitTaskTardinessDefs
 
 @[expose] public section
 

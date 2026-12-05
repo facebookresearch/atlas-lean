@@ -6,8 +6,37 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Bioinformatics.Assembly.DeBruijn
+
+/-!
 # POSITIONAL SEQUENCING BY HYBRIDIZATION: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.PositionalSequencingByHybridizationWanted` uses, moved here from
+that module so that its proof can import them from `CSLibExt`.
+
+INSTANCE: a multi-set `S` of `p`-long strings over `Σ = {A, C, G, T}` and, for each `s ∈ S`, a
+set `P(s) ⊆ {0, …, |S| - 1}` of allowed positions.
+QUESTION: is `S` the `p`-spectrum of some string `X`, the multi-set of all `p`-long substrings
+of `X`, such that for each `s ∈ S` its position along `X` is in `P(s)`?
+
+The letters `A, C, G, T` are `0, 1, 2, 3`. The instance lists the spectrum as pairs `(s, P(s))`;
+a string listed `k` times has multiplicity `k`, and all its copies carry the same position set
+(`WellFormed`), since `P` is a function of `s`. The `p`-long substrings of `X` start at the
+positions `0, …, |X| - p` (`Cslib.Bioinformatics.Assembly.DeBruijn.kmers p X`, whose entry `j`
+is `(X.drop j).take p`); `S` is the `p`-spectrum of `X` when these substrings,
+counted with multiplicity, are a permutation (`List.Perm`) of the strings of `S`. The position
+condition requires the substring starting at position `j` to have `j` among its allowed
+positions. The source states the result for at most three allowed positions per string
+(`3-PSBH`), a special case of this problem; it also notes that membership in `NP` is easy.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 A. Ben-Dor, I. Pe'er, R. Shamir and R. Sharan, "On the complexity of positional sequencing by
@@ -17,11 +46,6 @@ three possible positions); the authors' version (www.cs.tau.ac.il/~roded/article
 defines PSBH as Problem 3 and proves, as Theorem 3, that 3-PSBH is NP-complete, even if all
 spectrum elements have multiplicity one.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Bioinformatics.Assembly.DeBruijn
 
 @[expose] public section
 

@@ -6,8 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingDefs
+
+/-!
 # RESOURCE CONSTRAINED SCHEDULING with one resource and three processors: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.ThreeProcessorOneResourceSchedulingWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+`ThreeProcessorOneResourceTotalCompletionTimeDefs` builds on them.
+
+INSTANCE: a set `T` of tasks, each having length `l(t) = 1`, `m = 3` processors, `r = 1`
+resource with bound `B_1 ∈ ℤ⁺`, a resource requirement `R_1(t)` with `0 ≤ R_1(t) ≤ B_1` for each
+task `t`, and an overall deadline `D ∈ ℤ⁺`. QUESTION: is there a 3-processor schedule `σ` for `T`
+that meets the overall deadline `D` and obeys the resource constraint, i.e., such that for all
+`u ≥ 0`, if `S(u)` is the set of all `t ∈ T` for which `σ(t) ≤ u < σ(t) + l(t)`, then the sum of
+`R_1(t)` over all `t ∈ S(u)` is at most `B_1`?
+
+This is the restriction of RESOURCE CONSTRAINED SCHEDULING
+(`CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingDefs`) to `m = 3` and `r = 1`.
+The instance type, the parent well-formedness condition and the question are that module's
+(`ResourceConstrainedScheduling.ResourceConstrainedSchedulingInstance`,
+`ResourceConstrainedScheduling.WellFormed`,
+`ResourceConstrainedScheduling.ResourceConstrainedSchedulingFeasible`); the restriction is added
+to `WellFormed`. Binary encoding of all numbers (the problem is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,11 +46,6 @@ SCHEDULING, comment: NP-complete in the strong sense, even if `r = 1` and `m = 3
 M. R. Garey and D. S. Johnson, "Complexity results for multiprocessor scheduling under resource
 constraints", SIAM Journal on Computing 4 (1975), 397-411, doi:10.1137/0204035.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingDefs
 
 @[expose] public section
 

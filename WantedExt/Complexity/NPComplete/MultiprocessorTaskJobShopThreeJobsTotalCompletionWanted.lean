@@ -23,6 +23,7 @@ jobs", Discrete Applied Mathematics 59 (1995), 237-266, doi:10.1016/0166-218X(95
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskJobShopThreeJobsTotalCompletionDefs
 
@@ -49,7 +50,7 @@ of job `j` (that of its last task)?
 Brucker and Knust list `JMPT3|n=3|ΣC_i` as minimal NP-hard in the ordinary sense, citing Sotskov
 and Shakhlevich, who prove `J3|n=3|ΣC_i` NP-hard: a classical job-shop task on machine `M` is the
 multiprocessor task with `μ_jk = {M}`. The instances, their well-formedness and the schedules are
-those of `MultiprocessorTaskJobShopThreeJobsWanted` (`JMPT3|n=3|C_max`:
+those of `MultiprocessorTaskJobShopThreeJobsDefs` (`JMPT3|n=3|C_max`:
 `MultiprocessorTaskJobShopThreeJobs.WellFormed` and
 `MultiprocessorTaskJobShopThreeJobs.IsMPTJobShopSchedule`, over the instance data of
 `MultiPurposeJobShopThreeJobsDefs`), with the last component of the instance read as the bound
@@ -63,19 +64,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **MULTIPROCESSOR-TASK JOB SHOP JMPT3|n=3|ΣC_i is NP-complete.** Source: Brucker and Knust's
-classification, citing Sotskov and Shakhlevich (1995); Brucker (2004), Chapter 11 (the model). -/
-public theorem_wanted multiprocessorTaskJobShopThreeJobsTotalCompletion_npComplete :
-    multiprocessorTaskJobShopThreeJobsTotalCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskJobShopThreeJobsTotalCompletionDec
+/-- **MULTIPROCESSOR-TASK JOB SHOP JMPT3|n=3|ΣC_i belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskJobShopThreeJobsTotalCompletion_mem_NP :
+    multiprocessorTaskJobShopThreeJobsTotalCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MULTIPROCESSOR-TASK JOB SHOP JMPT3|n=3|ΣC_i.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification, citing Sotskov and
+Shakhlevich (1995); Brucker (2004), Chapter 11 (the model). -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskJobShopThreeJobsTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskJobShopThreeJobsTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskJobShopThreeJobsTotalCompletion

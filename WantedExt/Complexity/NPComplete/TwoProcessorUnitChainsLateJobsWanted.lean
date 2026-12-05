@@ -21,14 +21,13 @@ doi:10.1016/0377-2217(80)90111-3, Theorem 1 (`1|chains, p_j = 1|ΣU_j`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.TwoProcessorUnitChainsLateJobsDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitChainsLateJobs
-
-open TardyTasksUnitChains (TardyTasksUnitChainsInstance Task deadline Prec ImmediatePredecessor)
 
 /-!
 # TWO PARALLEL MACHINES, UNIT CHAINS, NUMBER OF LATE JOBS `P2|chains;p_i=1|ΣU_i` is NP-complete
@@ -45,7 +44,7 @@ justified by the single-machine problem `1|chains;p_i=1|ΣU_i`, which Lenstra an
 prove NP-hard in the strong sense (Theorem 1).
 
 Encoding. The jobs, due dates, precedence relation and bound are an instance of
-`1|chains;p_j=1|ΣU_j` (`TardyTasksUnitChainsWanted`, Garey and Johnson's [SS2] with unit lengths and
+`1|chains;p_j=1|ΣU_j` (`TardyTasksUnitChainsDefs`, Garey and Johnson's [SS2] with unit lengths and
 chains): due dates listed one per job, and the pairs `(t, t')` with `t → t'`, which name jobs and
 form a strict partial order whose every job has at most one immediate predecessor and at most one
 immediate successor (`ImmediatePredecessor`). That module's well-formedness also asks for positive
@@ -62,20 +61,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **TWO PARALLEL MACHINES, UNIT CHAINS, NUMBER OF LATE JOBS `P2|chains;p_i=1|ΣU_i` is
-NP-complete.** Source: Brucker and Knust, *Complexity results for scheduling problems*; Lenstra
-and Rinnooy Kan (1980), Theorem 1, for `1|chains, p_j = 1|ΣU_j`. -/
-public theorem_wanted twoProcessorUnitChainsLateJobs_npComplete :
-    twoProcessorUnitChainsLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorUnitChainsLateJobsDec
+/-- **TWO PARALLEL MACHINES, UNIT CHAINS, NUMBER OF LATE JOBS `P2|chains;p_i=1|ΣU_i` belongs to
+NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorUnitChainsLateJobs_mem_NP :
+    twoProcessorUnitChainsLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO PARALLEL MACHINES, UNIT CHAINS, NUMBER OF LATE JOBS
+`P2|chains;p_i=1|ΣU_i`.** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Brucker and Knust, *Complexity results for scheduling
+problems*; Lenstra and Rinnooy Kan (1980), Theorem 1, for `1|chains, p_j = 1|ΣU_j`. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorUnitChainsLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorUnitChainsLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitChainsLateJobs

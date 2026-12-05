@@ -6,8 +6,42 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWeightedLateJobsDefs
+public import CSLibExt.Complexity.NPComplete.UnboundedParallelBatchingWeightedTardinessDefs
+
+/-!
 # UNBOUNDED PARALLEL-BATCHING WEIGHTED NUMBER OF LATE JOBS (1|p-batch|Σw_iU_i): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.UnboundedParallelBatchingWeightedLateJobsWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: jobs `1, …, n`, each with a processing time `p_j ∈ ℤ⁺`, a due date `d_j` and a weight
+`w_j` (nonnegative integers), and a bound `K ∈ ℤ₀⁺`.
+QUESTION: is there a parallel-batching schedule on one machine, with no bound on the number of
+jobs in a batch, in which the total weight of the late jobs, the jobs `j` with `C_j > d_j`, is
+at most `K`, where `C_j` is the completion time of job `j`?
+
+This is `1|p-batch;r_i|Σw_iU_i` (`UnboundedParallelBatchingReleaseWeightedLateJobsDefs`)
+with every release date `0`. The instance (jobs as quadruples `(p_j, r_j, d_j, w_j)` and the
+bound `K`) and the question are reused from that module, and the well-formedness (positive
+processing times, every release date `0`, so the release condition holds for every schedule)
+from `UnboundedParallelBatchingWeightedTardinessDefs` (`1|p-batch|Σw_iT_i`). Parallel batching
+with unbounded batch size is as there: the jobs are partitioned into batches processed one after
+another, all jobs of a batch start together and complete together, and the processing time of a
+batch is the largest processing time of its jobs.
+
+Brucker et al. (1998) prove the problem NP-hard; Brucker and Knust list it as minimal NP-hard in
+the ordinary sense, so numbers are in binary encoding. Membership in NP: the batch assignment
+and the start times form a certificate, and the earliest start times are at most `∑_j p_j`.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker, A. Gladky, H. Hoogeveen, M. Y. Kovalyov, C. N. Potts, T. Tautenhahn and
@@ -16,12 +50,6 @@ doi:10.1002/(SICI)1099-1425(199806)1:1<31::AID-JOS4>3.0.CO;2-R (`1|p-batch|Σw_j
 P. Brucker and S. Knust, *Complexity results for scheduling problems*, class `bat_p` (parallel
 batching), entry `1|p-batch|Σw_iU_i`: minimal NP-hard in the ordinary sense.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWeightedLateJobsDefs
-public import CSLibExt.Complexity.NPComplete.UnboundedParallelBatchingWeightedTardinessDefs
 
 @[expose] public section
 

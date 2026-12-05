@@ -6,8 +6,42 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.WeightedTardyJobs
+
+/-!
 # CONSTRAINED SEQUENCING TO MINIMIZE TARDY TASK WEIGHT: definitions
+
+These are the definitions that the `theorem_wanted` statement of
+`WantedExt.Complexity.NPComplete.ConstrainedSequencingToMinimizeTardyTaskWeightWanted` uses, moved
+here from that module so that its proof can import them from `CSLibExt`.
+
+INSTANCE: a set `T` of tasks, for each task `t ∈ T` a length `l(t) ∈ ℤ⁺`, a weight
+`w(t) ∈ ℤ⁺` and a deadline `d(t) ∈ ℤ⁺`, a subset `S ⊆ T`, a positive integer `K`, and a
+positive integer `J`. QUESTION: is there a one-processor schedule `σ` for `T` such that the
+sum of `w(t)` over the tasks `t` with `σ(t) + l(t) > d(t)` is at most `K`, and at least `J`
+tasks of `S` are completed by their deadlines?
+
+This is the decision version of MAXIMUM CONSTRAINED SEQUENCING TO MINIMIZE TARDY TASK WEIGHT in
+the compendium of Crescenzi and Kann (Zuckerman's CONSTRAINED MAX JOB SEQUENCING), whose
+measure is the number of tasks of `S` completed by their deadlines. The compendium names both
+the tardy-weight bound of the instance and the bound of the decision version `K`; here the
+second one is `J`.
+
+The tasks, the bound `K` and the schedule reuse `WeightedTardyJobs`
+(`CSLibExt.Computability.Complexity.Karp.WeightedTardyJobs`; SEQUENCING TO
+MINIMIZE TARDY TASK WEIGHT, [SS3]): a task is a triple (length, deadline, weight), a schedule is
+an ordering of the task indices processed without idle time, and `WeightedTardy` is the total
+weight of the tasks completing after their deadlines. `S` is a list of task indices (a repeated
+index denotes the same task). A task is completed by its deadline when its completion time
+`σ(t) + l(t)` is at most `d(t)`. The numbers use the canonical binary encoding.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000),
@@ -23,11 +57,6 @@ R. M. Karp, "Reducibility among combinatorial problems", in *Complexity of Compu
 Computations* (R. E. Miller and J. W. Thatcher, eds.), Plenum Press (1972), 85-103,
 doi:10.1007/978-1-4684-2001-2_9 (JOB SEQUENCING, the unconstrained problem, an antecedent).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.WeightedTardyJobs
 
 @[expose] public section
 

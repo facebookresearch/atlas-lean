@@ -19,6 +19,7 @@ P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Table 11.5
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.TwoProcessorConcurrencyUnitChainsReleaseMakespanDefs
 
@@ -26,10 +27,8 @@ public import CSLibExt.Complexity.NPComplete.TwoProcessorConcurrencyUnitChainsRe
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorConcurrencyUnitChainsReleaseMakespan
 
-open ResourceConstrainedScheduling (Task req bound running)
 open ResourceConstrainedSchedulingPrecedenceZeroOrBound
   (PrecedenceResourceSchedulingInstance PrecedenceWellFormed Prec)
-open ResourceConstrainedSchedulingChainsUnitResource (IsChains)
 
 /-!
 # TWO-PROCESSOR UET CONCURRENT TASK SCHEDULING WITH CHAINS AND RELEASE DATES is NP-complete
@@ -56,12 +55,12 @@ A task of size `q` occupies `q` of the identical processors, so, as in
 concurrent task systems), the processors act as one resource of bound `m = 2` and the size is
 the task's requirement: an instance is a RESOURCE CONSTRAINED SCHEDULING instance with a partial
 order (`PrecedenceResourceSchedulingInstance` and `PrecedenceWellFormed` of
-`WantedExt.Complexity.NPComplete.ResourceConstrainedSchedulingPrecedenceZeroOrBoundWanted`:
+`CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingPrecedenceZeroOrBoundDefs`:
 unit tasks, a list of the pairs `(i, j)` with `i` preceding `j` that names tasks and forms a
 strict partial order, and a positive deadline `D = K`) with `m = 2` processors, `r = 1` resource
 of bound `B₁ = 2` and every requirement `R₁(i) = sizeᵢ ∈ {1, 2}`, together with one release date
 per task. The order is a set of chains by `IsChains` of
-`WantedExt.Complexity.NPComplete.ResourceConstrainedSchedulingChainsUnitResourceWanted`. The
+`CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingChainsUnitResourceDefs`. The
 question is `PrecedenceFeasible` of that model (start times `σ(i) ∈ ℤ₀⁺` with `σ(i) + 1 ≤ D`, at
 most `m` running tasks, `σ(i) + 1 ≤ σ(j)` when `i` precedes `j`, and running requirements at most
 `B₁` at every time) with the release dates `rᵢ ≤ σ(i)` added; the existing predicate quantifies
@@ -77,20 +76,25 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **TWO-PROCESSOR UET CONCURRENT TASK SCHEDULING WITH CHAINS AND RELEASE DATES
-(`P2|chains; rᵢ; pᵢ = 1; sizeᵢ|C_max`) is NP-complete.** Source: Brucker, Knust, Roper and
-Zinder (2000); Brucker (2007), Table 11.5. -/
-public theorem_wanted twoProcessorConcurrencyUnitChainsReleaseMakespan_npComplete :
-    twoProcessorConcurrencyUnitChainsReleaseMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorConcurrencyUnitChainsReleaseMakespanDec
+/-- **TWO-PROCESSOR UET CONCURRENT TASK SCHEDULING WITH CHAINS AND RELEASE DATES (`P2|chains; rᵢ;
+pᵢ = 1; sizeᵢ|C_max`) belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted twoProcessorConcurrencyUnitChainsReleaseMakespan_mem_NP :
+    twoProcessorConcurrencyUnitChainsReleaseMakespanDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-PROCESSOR UET CONCURRENT TASK SCHEDULING WITH CHAINS AND RELEASE DATES
+(`P2|chains; rᵢ; pᵢ = 1; sizeᵢ|C_max`).** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Brucker, Knust, Roper and Zinder (2000); Brucker (2007),
+Table 11.5. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorConcurrencyUnitChainsReleaseMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorConcurrencyUnitChainsReleaseMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorConcurrencyUnitChainsReleaseMakespan

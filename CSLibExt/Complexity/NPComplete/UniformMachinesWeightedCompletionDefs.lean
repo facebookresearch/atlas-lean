@@ -6,8 +6,49 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.UniformMachinesReleaseMakespanDefs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Order.Field.Rat
+
+/-!
 # UNIFORM PARALLEL MACHINE SCHEDULING, total weighted completion time (`Qm||Σw_iC_i`): definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.UniformMachinesWeightedCompletionWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
+
+For a fixed number `m ≥ 2` of machines (`m` is not part of the instance): INSTANCE: `m` uniform
+parallel machines `M_1, …, M_m` with positive rational speeds `s_1, …, s_m`, each processing at
+most one job at a time; jobs `1, …, n`, job `i` with a processing time `p_i ∈ ℤ⁺` and a weight
+`w_i ∈ ℤ⁺`; and a positive integer bound `K`. Job `i` is processed without interruption on one
+machine `M_k`, which takes `p_i / s_k` time units. QUESTION: is there a feasible schedule whose
+total weighted completion time `Σ_i w_i C_i` is at most `K`, where `C_i` is the completion time
+of job `i`?
+
+This is `Qm||Σw_iC_i` in the notation of Brucker's *Scheduling Algorithms* and of the
+Brucker-Knust classification. A schedule gives each job `i` a machine `μ(i)` and a start time
+`S(i) ≥ 0`; then `C_i = S(i) + p_i / s_{μ(i)}`, and two different jobs on the same machine
+occupy disjoint intervals `[S(i), C_i)`. The schedule model (`completion`, `IsNonOverlapping`)
+and the well-formedness conditions are those of `UniformMachinesReleaseMakespanDefs`
+(`Qm|r_i|C_max`), with the weights in place of the release dates; weights and `K` are
+positive, as in Garey and Johnson's [SS13]. NP membership: a certificate is the machine of each
+job and the job order on each machine; running the jobs of each machine back to back from time
+`0` in that order gives start times that are sums of processing times, of size polynomial in the
+input. NP-hardness: with `m = 2` and both speeds `1` this is
+`P2||Σw_iC_i`, to which Lenstra, Rinnooy Kan and Brucker (1977, Theorem 3(b)) reduce PARTITION
+(processing times and weights positive); for `m ≥ 3`, giving the other `m - 2` machines speed
+`1 / (K + 1)` keeps that reduction correct, since a job of positive processing time and weight
+on one of them completes after time `K` and alone contributes more than `K`. Binary encoding of
+all numbers: for fixed `m` the problem is solvable in pseudo-polynomial time (Lawler et al.),
+so it is not NP-complete in the strong sense unless P = NP.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universität Osnabrück,
@@ -24,13 +65,6 @@ NP-Completeness*, W. H. Freeman (1979), problem [SS13] SCHEDULING TO MINIMIZE WE
 COMPLETION TIME (comment: remains NP-complete for `m = 2`);
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Chapter 1 (notation).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.UniformMachinesReleaseMakespanDefs
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Algebra.Order.Field.Rat
 
 @[expose] public section
 

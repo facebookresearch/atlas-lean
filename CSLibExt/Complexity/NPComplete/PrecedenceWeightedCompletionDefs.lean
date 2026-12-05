@@ -6,8 +6,26 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # SINGLE-MACHINE WEIGHTED COMPLETION WITH PRECEDENCE: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.PrecedenceWeightedCompletionWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`. `PrecedenceUnitWeightCompletionDefs`
+and `PrecedenceWeightedCompletionUnitLengthsDefs` build on them.
+
+Jobs with processing times and weights, precedence constraints, and a bound `K`. The question
+is whether some ordering respecting the precedence constraints has weighted sum of completion
+times at most `K`, computed by a fold over the ordering.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), 1|prec|sum w_j C_j; E. L.
@@ -16,10 +34,6 @@ constraints", Annals of Discrete Mathematics 2 (1978), 75-90; J. K. Lenstra and 
 Rinnooy Kan, "Complexity of scheduling under precedence constraints", Operations Research 26
 (1978), 22-35.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

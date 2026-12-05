@@ -6,8 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Defs
+public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
+
+/-!
 # SEQUENCING TO MINIMIZE TOTAL COMPLETION TIME WITH RELEASE TIMES: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.TotalCompletionTimeWithReleaseTimesWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+`ParallelProcessorTotalFlowTimeDefs` and `TwoProcessorReleaseTotalCompletionDefs` build on them.
+
+INSTANCE: a set `T` of tasks, for each task `t ∈ T` a length `l(t) ∈ ℤ⁺` and a release time
+`r(t) ∈ ℤ₀⁺`, and a positive integer `K`. QUESTION: is there a one-processor schedule `σ` for
+`T` with `σ(t) ≥ r(t)` for all `t ∈ T` such that the sum, over all `t ∈ T`, of
+`σ(t) + l(t)` is `K` or less?
+
+This is SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME ([SS4]) with individual release times
+in place of the partial order and every task weight `w(t) = 1` (`1|rⱼ|∑ Cⱼ`), so the weights
+are not part of the instance. A one-processor schedule (Garey and Johnson, [SS1]) is a
+one-to-one function `σ : T → ℤ₀⁺` with `σ(t) > σ(t')` implying `σ(t) ≥ σ(t') + l(t')`; the
+predicate `IsOneProcessorSchedule` is reused from `SequencingToMinimizeWeightedTardinessDefs`.
+The tasks are `Fin n`, one per listed pair `(l(t), r(t))`. Binary encoding of all numbers (the
+problem is NP-complete in the strong sense).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,13 +48,6 @@ J. K. Lenstra, A. H. G. Rinnooy Kan, and P. Brucker, "Complexity of machine sche
 problems", Annals of Discrete Mathematics 1 (1977), 343-362,
 doi:10.1016/S0167-5060(08)70743-X, Theorem 4(a) (KNAPSACK reduces to `1|rⱼ|∑ Cⱼ`).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Data.Fintype.Defs
-public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
 
 @[expose] public section
 

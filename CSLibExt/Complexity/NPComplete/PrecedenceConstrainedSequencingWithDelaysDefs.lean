@@ -6,8 +6,39 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Logic.Relation
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
+
+/-!
 # PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.PrecedenceConstrainedSequencingWithDelaysWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: a set `T` of tasks, a directed acyclic graph `G = (T, E)` defining precedence
+constraints for the tasks, a positive integer `D`, for each task an integer delay
+`0 ≤ d(t) ≤ D`, and a positive integer `K`.
+QUESTION: is there a one-processor schedule for `T` that obeys the precedence constraints and
+the delays, that is, an injective function `S : T → ℤ⁺` such that `S(tⱼ) - S(tᵢ) > d(tᵢ)` for
+each edge `⟨tᵢ, tⱼ⟩ ∈ E`, with finish time `max_{t ∈ T} S(t) ≤ K`?
+
+The tasks are `0, ..., n - 1`, one listed delay per task, and the edges are listed pairs
+`(i, j)`, required to form an acyclic relation (no task reaches itself along edges). Start times
+are written `S(t) = σ(t) + 1` with `σ : T → ℕ`; injectivity of `S` is the one-processor
+condition for unit-time tasks (`IsOneProcessorSchedule` with all lengths `1`, reused from
+`SequencingToMinimizeWeightedTardinessDefs`), the delay constraint reads
+`σ(tᵢ) + d(tᵢ) < σ(tⱼ)`, and the finish time bound reads `σ(t) + 1 ≤ K`. With all delays equal
+to one value `l` the problem is `1|prec(l); pᵢ = 1|C_max`
+(`PrecedenceTimeLagMakespanWanted`), which gives NP-hardness. Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, problem
@@ -21,12 +52,6 @@ equal delays, `1|prec(l); pᵢ = 1|C_max`, recorded as strongly NP-hard by P. Br
 S. Knust, *Complexity results for scheduling problems*, class "Single machine problems with
 non-negative time-lags").
 -/
-module
-
-public import Mathlib.Logic.Relation
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
 
 @[expose] public section
 

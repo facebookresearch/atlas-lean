@@ -6,8 +6,38 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+
+/-!
 # FIXED-INTERVAL SCHEDULING ON ELIGIBLE MACHINES: definitions
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.FixedIntervalSchedulingEligibleMachinesWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: `m` machines `0, …, m - 1`, each processing at most one job at a time; `n` jobs, job
+`j` with integer start time `s_j` and finish time `f_j` (`s_j < f_j`), a weight `w_j ∈ ℤ₀⁺`, and
+a set `M_j ⊆ {0, …, m - 1}` of eligible machines; a bound `W`. QUESTION: is there a schedule
+`σ` mapping each job to a machine of its `M_j` or to no machine (the job is rejected), such that
+no two jobs mapped to the same machine have overlapping intervals, and the total weight of the
+scheduled jobs is at least `W`?
+
+This is Interval Scheduling on Eligible Machines (`P | M_j | ∑ w_j E_j`) as defined by Hermelin,
+Itzhaki, Molter, and Shabtay (2022, Section 2), in decision form; they record that Arkin and
+Silverberg (1987) proved it strongly NP-hard (it is polynomial when every `M_j` is the set of
+all machines). Hermelin et al. give job `j` the interval `(d_j - p_j, d_j]`; here a job is given
+by its endpoints `s_j = d_j - p_j` and `f_j = d_j`, and two jobs conflict when their intervals
+intersect, i.e. `s_j < f_{j'}` and `s_{j'} < f_j` (a job may start when another one finishes).
+Times are naturals: shifting all times by a constant changes nothing. `M_j` is given as a list
+of machine indices; repeated entries are harmless.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 E. M. Arkin and E. B. Silverberg, "Scheduling jobs with fixed start and end times", Discrete
@@ -16,11 +46,6 @@ D. Hermelin, Y. Itzhaki, H. Molter, and D. Shabtay, "Hardness of interval schedu
 unrelated machines", arXiv:2206.12825 (2022), Sections 1-2 (problem definition, and the
 statement that Arkin and Silverberg proved the problem strongly NP-hard).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 @[expose] public section
 

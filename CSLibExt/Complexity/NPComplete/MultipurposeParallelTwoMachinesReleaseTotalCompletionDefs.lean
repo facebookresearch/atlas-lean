@@ -6,9 +6,51 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# TWO-MACHINE MULTIPURPOSE-MACHINE SCHEDULING WITH RELEASE DATES, total completion time
-(`PMPM2|rᵢ|ΣCᵢ`): definitions
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import CSLibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsDefs
+
+/-!
+# TWO-MACHINE MULTIPURPOSE-MACHINE SCHEDULING WITH RELEASE DATES, total completion time: definitions
+
+In three-field notation: `PMPM2|rᵢ|ΣCᵢ`.
+
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesReleaseTotalCompletionWanted` use,
+moved here from that module so that their proofs can import them from `CSLibExt`.
+
+INSTANCE: `m = 2` identical parallel machines; jobs `1, …, n`, each with a processing time
+`pᵢ ∈ ℤ₀⁺`, a nonempty set `μᵢ ⊆ {M₁, M₂}` of eligible machines and a release date `rᵢ ∈ ℤ₀⁺`; and
+an integer `K`. QUESTION: is there a schedule, every job on one machine of its set and starting no
+earlier than its release date, whose total completion time `Σᵢ Cᵢ` is at most `K`, where `Cᵢ` is the
+completion time of job `i`?
+
+Brucker's multi-purpose machine model (*Scheduling Algorithms*, Chapter 10): every job `i` has a set
+`μᵢ ⊆ {M₁, …, M_m}` and is processed by exactly one machine of `μᵢ`, each machine processing at most
+one job at a time; with single-operation jobs and identical machines this is `PMPM`. An instance is
+an MPM job-shop instance (`MPMJobShopInstance` and `MPMWellFormed` of
+`MultiPurposeJobShopThreeJobsDefs`: the number `m = 2` of machines, numbered `1, 2`, the jobs as
+lists of operations `(pᵢ, μᵢ)` with nonempty machine sets, and the bound `K`) in which every job has
+exactly one operation, as in `MultipurposeParallelTwoMachinesUnitChainsMakespanWanted`
+(`PMPM2|chains; pᵢ = 1|C_max`), together with the list of release dates, one per job. A schedule is
+an MPM job-shop schedule (`IsMPMJobShopSchedule`: every job on a machine of `μᵢ` during
+`[σᵢ, σᵢ + pᵢ)`, two jobs of positive length on the same machine do not overlap, and a job of length
+`0` occupies no machine time) in which every job starts no earlier than its release date;
+`Cᵢ = σᵢ + pᵢ`. Every job has exactly one operation, so the operations are the jobs. Integral start
+times lose no generality, since the data are integers.
+
+The single-machine problem `1|r_i|ΣC_i`, strongly NP-hard by Lenstra, Rinnooy Kan and Brucker
+(1977), is the special case in which every `μᵢ` is `{M₁}`; Brucker and Knust list `PMPM2|r_i|ΣC_i`
+as minimal NP-hard in the strong sense on that basis ("Single-machine problem"). Binary encoding of
+all numbers. Membership in NP: the machines and start times are a certificate; every start time is
+at most `Cᵢ ≤ Σᵢ Cᵢ ≤ K`, so the certificate has polynomial size.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
 
 Source:
 P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), doi:10.1007/978-3-540-69516-5,
@@ -21,12 +63,6 @@ J. K. Lenstra, A. H. G. Rinnooy Kan and P. Brucker, "Complexity of machine sched
 Annals of Discrete Mathematics 1 (1977), 343-362, doi:10.1016/S0167-5060(08)70743-X (the
 single-machine problem `1|r_j|ΣC_j`).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import CSLibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsDefs
 
 @[expose] public section
 

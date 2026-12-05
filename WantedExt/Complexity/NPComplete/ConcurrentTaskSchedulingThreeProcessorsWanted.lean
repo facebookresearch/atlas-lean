@@ -25,6 +25,7 @@ degree `1`) and [SS10] RESOURCE CONSTRAINED SCHEDULING (the model with precedenc
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessorsDefs
 
@@ -32,7 +33,6 @@ public import CSLibExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProces
 
 namespace MetaMathlibExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessors
 
-open ResourceConstrainedScheduling (Task req bound)
 open ResourceConstrainedSchedulingPrecedenceZeroOrBound
   (PrecedenceResourceSchedulingInstance PrecedenceWellFormed PrecedenceFeasible)
 
@@ -50,7 +50,7 @@ A task of degree `q` requires `q` of the identical processors during each step o
 so the processors act as one resource with bound `m` and the degree is the task's requirement.
 The problem is therefore RESOURCE CONSTRAINED SCHEDULING with a partial order
 (`PrecedenceResourceSchedulingInstance`, `PrecedenceWellFormed` and `PrecedenceFeasible` of
-`ResourceConstrainedSchedulingPrecedenceZeroOrBoundWanted`, unit tasks as in [SS10] and
+`ResourceConstrainedSchedulingPrecedenceZeroOrBoundDefs`, unit tasks as in [SS10] and
 precedence as in [SS9]) with `m = 3` processors, `r = 1` resource of bound `B_1 = 3`, and every
 requirement `R_1(t) = q(t) ∈ {1, 2}`. That model also bounds the number of running tasks by
 `m`; with every requirement at least `1` this follows from the resource bound, so it adds no
@@ -62,19 +62,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **CONCURRENT TASK SCHEDULING ON THREE PROCESSORS is NP-complete.** Source: Lloyd (1981);
-Garey and Johnson (1979), [SS9] (every degree `1`), [SS10]. -/
-public theorem_wanted concurrentTaskSchedulingThreeProcessors_npComplete :
-    concurrentTaskSchedulingThreeProcessorsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L concurrentTaskSchedulingThreeProcessorsDec
+/-- **CONCURRENT TASK SCHEDULING ON THREE PROCESSORS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted concurrentTaskSchedulingThreeProcessors_mem_NP :
+    concurrentTaskSchedulingThreeProcessorsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to CONCURRENT TASK SCHEDULING ON THREE PROCESSORS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Lloyd (1981); Garey and Johnson (1979), [SS9] (every degree
+`1`), [SS10]. -/
+public theorem_wanted satDec_polyManyOneRed_concurrentTaskSchedulingThreeProcessors :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec concurrentTaskSchedulingThreeProcessorsDec
 
 end MetaMathlibExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessors
