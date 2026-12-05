@@ -425,4 +425,29 @@ example {X Y : CartesianSpace} (f : X ⟶ Y)
     (h : C^∞⟮𝓘(ℝ, Y.Carrier), Y.Carrier; ℝ⟯) (x : X.Carrier) :
     ContMDiffMap.compRightAlgHom ℝ ℝ f h x = h (f x) := rfl
 
+-- Cartesian covers now instantiate the same regular-map framework used by the polydisc sites.
+example (X : CartesianSpace) (x : X.Carrier) (r : ℝ) :
+    (toTopCat.map (ballMap X x r)) 0 = x := ballMap_zero X x r
+
+example (X : CartesianSpace) {r : ℝ} (hr : 0 < r) :
+    localMapStructure.IsOpenCovering
+      (Presieve.ofArrows (fun _ : X.Carrier ↦ X) (fun x ↦ ballMap X x r)) := by
+  constructor
+  · apply (Presieve.ofArrows_mem_comap_jointlySurjectivePrecoverage_iff
+      (toTopCat ⋙ forget TopCat)).mpr
+    exact fun (x : X.Carrier) ↦ ⟨x, (0 : X.Carrier), ballMap_zero X x r⟩
+  · intro U f hf
+    obtain ⟨x⟩ := hf
+    exact ballMap_isSmoothOpenEmbedding X x hr
+
+example {X Y : CartesianSpace} (g : Y ⟶ X) (S : Presieve X) :
+    openCoverRefinement g S = localMapStructure.pullbackRefinement S g := by
+  funext V k
+  apply propext
+  constructor
+  · rintro ⟨hk, W, e, he, q, hq⟩
+    exact ⟨hk, W, q, e, he, hq.symm⟩
+  · rintro ⟨hk, W, q, e, he, hq⟩
+    exact ⟨hk, W, e, he, q, hq.symm⟩
+
 end MathlibExtTest.Geometry.SyntheticDifferentialGeometry.Smooth.CartesianSiteTests
