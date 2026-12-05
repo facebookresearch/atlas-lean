@@ -15,7 +15,9 @@ whose exponent is $\alpha \log\frac{\beta + r_2}{\beta + r_1} = \Delta r\, T\,\b
 
 For a fixed generation interval the ratio depends on the growth rates only through $\Delta r$. In general it depends on both rates: in the gamma case the ratio is $\bigl(1 + \Delta r/(\beta + r_1)\bigr)^{\alpha}$, which changes with $r_1$ for fixed $\Delta r \ne 0$. If the new variant instead had a shorter generation interval, the same $\Delta r$ would be compatible with a smaller (or no) increase in $R$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Reproductive number from growth rate and generation interval](../../reproduction-numbers/euler-lotka-equation-and-the-reproduction-number/reproduction-number.md)
 - [Fixed generation interval](../../reproduction-numbers/euler-lotka-equation-and-the-reproduction-number/reproduction-number-dirac.md)

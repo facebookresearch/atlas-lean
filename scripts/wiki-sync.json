@@ -165746,6 +165746,7 @@
 "WantedExt.Biology.ProjectedElementaryModesWanted.exists_elementaryMode_of_projected_extremeRay": "daff6d7f58a8e5f6",
 "WantedExt.Biology.ProjectedElementaryModesWanted.fluxCone": "3f291a10604b19f8",
 "WantedExt.Biology.ProjectedElementaryModesWanted.projectedFluxCone": "40dd973b03826b96",
+"WantedExt.Biology.ReproductionNumberRatioWanted.reproductionNumber_ratio": "75ca896b92fb4084",
 "WantedExt.Biology.SIRDPolicyUnconfoundednessWanted.sird_policy_unconfoundedness_and_att": "fba29193fff91a38",
 "WantedExt.Biology.SIRDPolicyUnconfoundednessWanted.stateHistory": "dfe71e5f8678caa7",
 "WantedExt.Biology.SingleCausalProfileLikelihoodWanted.causalLogLik": "3775e13d1e222519",
