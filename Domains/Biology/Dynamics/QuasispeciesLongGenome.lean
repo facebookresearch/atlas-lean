@@ -302,4 +302,69 @@ theorem eigen_q_zero (κ ℓ : ℕ) (f : Fin (ℓ + 1) → ℝ) :
         (fun t _ => by rw [hvert j]; exact hasDerivAt_const t _) (hsimp j).1 (hsimp j).2)
     exact (hconst 0).trans (hconst _).symm
 
+/-- **Deterministic Moran version of Eigen's finite quasispecies model.** Let `κ ≥ 2`,
+`0 < q < 1`, let `f` be positive fitnesses on the classes `{0, …, ℓ}` with class mutation matrix
+`M`, and let `x*` have nonnegative entries summing to one with Eigen's vector field zero at `x*`.
+Then a vector `y` with nonnegative entries summing to one is a fixed point of the map
+`y ↦ (∑ᵢ yᵢ f(i) M(i, k) / ∑ᵢ yᵢ f(i))ₖ` iff Eigen's vector field is zero at `y`; and every
+sequence with `xₖ(n + 1) = ∑ᵢ xᵢ(n) f(i) M(i, k) / ∑ᵢ xᵢ(n) f(i)` for all `n` and `k`, whose
+initial value has nonnegative entries summing to one, converges to `x*`.
+
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
+(2018) 1689–1712, Section 2: the model (DM) and the remark after Proposition 2.1 that its fixed
+point is the same `x*` and attracts its orbits. -/
+theorem moran_finite_model (hκ : 2 ≤ κ) (hq0 : 0 < q) (hq1 : q < 1) {f : Fin (ℓ + 1) → ℝ}
+    (hf : ∀ i, 0 < f i) {xs : Fin (ℓ + 1) → ℝ} (hxs0 : ∀ i, 0 ≤ xs i) (hxs1 : ∑ i, xs i = 1)
+    (hxs : eigenField f (mutationMatrix κ ℓ q) xs = 0) :
+    (∀ y : Fin (ℓ + 1) → ℝ, (∀ i, 0 ≤ y i) → ∑ i, y i = 1 →
+      ((fun k => (∑ i, y i * f i * mutationMatrix κ ℓ q i k) / ∑ i, y i * f i) = y ↔
+        eigenField f (mutationMatrix κ ℓ q) y = 0)) ∧
+    ∀ x : ℕ → Fin (ℓ + 1) → ℝ,
+      (∀ n k, x (n + 1) k =
+        (∑ i, x n i * f i * mutationMatrix κ ℓ q i k) / ∑ i, x n i * f i) →
+      (∀ i, 0 ≤ x 0 i) → ∑ i, x 0 i = 1 → Tendsto x atTop (𝓝 xs) := by
+  classical
+  set W := Matrix.diagonal f * mutationMatrix κ ℓ q with hW_def
+  obtain ⟨hWpos, r, u, hu, huW⟩ := exists_perron_fitnessMatrix hκ hq0 hq1 hf
+  have hirr := MetaMathlibExt.Matrix.isSupportIrreducible_of_pos hWpos
+  have hMetz : ∀ i j, i ≠ j → 0 ≤ W i j := fun i j _ => (hWpos i j).le
+  have hM1 := sum_mutationMatrix κ ℓ q
+  have hrow : ∀ (y : Fin (ℓ + 1) → ℝ) k, (y ᵥ* W) k = ∑ i, y i * f i * mutationMatrix κ ℓ q i k :=
+    fun y k => by simp [hW_def, Matrix.vecMul, dotProduct, Matrix.diagonal_mul, mul_assoc]
+  have hphi_pos : ∀ y : Fin (ℓ + 1) → ℝ, (∀ i, 0 ≤ y i) → ∑ i, y i = 1 →
+      0 < ∑ i, y i * f i := by
+    intro y hy0 hy1
+    obtain ⟨i, hi⟩ : ∃ i, y i ≠ 0 := by
+      by_contra h
+      push Not at h
+      simp [h] at hy1
+    exact Finset.sum_pos' (fun j _ => mul_nonneg (hy0 j) (hf j).le)
+      ⟨i, Finset.mem_univ _, mul_pos (lt_of_le_of_ne (hy0 i) (Ne.symm hi)) (hf i)⟩
+  refine ⟨fun y hy0 hy1 => ?_, fun x hx hx0 hx1 => ?_⟩
+  · have hp := (hphi_pos y hy0 hy1).ne'
+    constructor
+    · intro h
+      funext k
+      have hk := congrFun h k
+      rw [div_eq_iff hp] at hk
+      simp only [eigenField, Pi.zero_apply]
+      linarith
+    · intro h
+      funext k
+      have hk := congrFun h k
+      simp only [eigenField, Pi.zero_apply] at hk
+      rw [div_eq_iff hp]
+      linarith
+  · have hxW : ∀ n, x (n + 1) = (∑ k, (x n ᵥ* W) k)⁻¹ • (x n ᵥ* W) := by
+      intro n
+      funext k
+      rw [hx n k, hW_def, sum_vecMul_diagonal_mul hM1, ← hW_def, Pi.smul_apply, smul_eq_mul,
+        hrow, div_eq_inv_mul]
+    have hlim := MetaMathlibExt.Matrix.tendsto_of_eq_inv_sum_smul_vecMul hWpos hu huW hxW hx0 hx1
+    have hxsW : xs ᵥ* W = (∑ i, xs i * f i) • xs := by
+      rw [eigenField_eq_vecMul_sub hM1, sub_eq_zero, sum_vecMul_diagonal_mul hM1] at hxs
+      rw [hW_def]
+      exact hxs
+    rwa [← (hirr.eq_of_vecMul_eq_smul hMetz hu huW hxs0 hxs1 hxsW).2] at hlim
+
 end Domains.Biology.Dynamics.QuasispeciesLongGenome
