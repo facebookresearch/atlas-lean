@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/EdgeDominatingSetDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "54e04c79c4149475586684343e04d2a0e7717d1c04bdefe46df32b694f66ab48", "rationale": "Moved `EdgeDominatingSetInstance`, `Adj`, `WellFormed`, `EdgeDominatingSetFeasible`, `edgeDominatingSetDec` from WantedExt/Complexity/NPComplete/EdgeDominatingSetWanted.lean, preserving their names and definitions. Also: add a module docstring naming the wanted module the definitions come from."}
+  ]
+}

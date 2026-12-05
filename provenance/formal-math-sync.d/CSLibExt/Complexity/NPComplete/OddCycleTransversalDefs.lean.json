@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Complexity/NPComplete/OddCycleTransversalDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b6c2f9ffa397098629cb31c2d28169e6c8cb740cd734c0e001cfa876cf676b40", "rationale": "Moved `OddCycleTransversalInstance`, `Graph`, `WellFormed`, `OddCycleTransversalFeasible`, `oddCycleTransversalDec` from WantedExt/Complexity/NPComplete/OddCycleTransversalWanted.lean, preserving their names and definitions. Also: add a module docstring naming the wanted module the definitions come from."}
+  ]
+}
