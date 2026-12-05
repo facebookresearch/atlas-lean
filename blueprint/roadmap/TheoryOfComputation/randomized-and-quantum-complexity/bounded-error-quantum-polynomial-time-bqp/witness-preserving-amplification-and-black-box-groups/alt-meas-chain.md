@@ -1,7 +1,8 @@
-# Unnormalized state after alternating measurement outcomes
+# Branch vector of alternating measurement outcomes
 
-Starting from `φ`
-and reading the outcome list head-first, outcome `true` applies the current
-projector and outcome `false` its complement, alternating between the two
-projectors at each step. The squared norm of the result is the Born-rule joint
-probability of the outcome sequence.
+For matrices `P` and `D` and a
+vector `φ`, read the outcome list head-first: outcome `true` applies the current matrix and
+outcome `false` its complement `1 - ·`, the current matrix being `P` for the first outcome
+and alternating between `P` and `D` afterwards. The result is unnormalised. When `P` and `D`
+are orthogonal projectors, it is the branch of the state `φ` on which the alternating
+measurements of `{P, 1 - P}` and `{D, 1 - D}` give these outcomes.

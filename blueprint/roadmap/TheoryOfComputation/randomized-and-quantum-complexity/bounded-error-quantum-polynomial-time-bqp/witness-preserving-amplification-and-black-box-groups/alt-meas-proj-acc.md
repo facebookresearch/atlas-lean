@@ -1,5 +1,7 @@
 # Accepting projector of a fixed verifier
 
-The page's `Π`: the repository's
-output-qubit projector `acceptProjector` on `|x| + m + a` qubits, conjugated by
-the circuit matrix, i.e. `V† (|1⟩⟨1|_out ⊗ I) V`.
+For an input `x`, `m` witness qubits, `a`
+ancilla qubits and a gate list `gs` with circuit matrix `V = circuitMatrix (|x| + m + a) gs`,
+this is the matrix `V† (|1⟩⟨1|_out ⊗ I) V`, the output-qubit projector `acceptProjector`
+conjugated by `V`. It is an orthogonal projector when `V` is unitary, as it is for a verifier
+whose gates are all well-formed.
