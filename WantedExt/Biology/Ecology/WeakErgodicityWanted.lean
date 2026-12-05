@@ -23,9 +23,9 @@ Rothschild 1975).
 
 `Domains.Biology.Demography.Leslie` proves the strong ergodic theorem for a single primitive
 Leslie matrix; the time-varying case recorded here is not covered.
-`Domains.Biology.Ecology.WeakErgodicityHilbertMetricForwardProductLe` proves the geometric
-Hilbert-distance bound `hilbertMetric_forwardProduct_le` and defines `forwardProduct`,
-`hilbertMetric` and `IsErgodicSet`.
+`MathlibExt.LinearAlgebra.Matrix.WeakErgodicityHilbertMetricForwardProductLe` proves the
+geometric Hilbert-distance bound `hilbertMetric_forwardProduct_le` and defines
+`forwardProduct`, `hilbertMetric` and `IsErgodicSet`.
 
 Sources: A. López, *Problems in Stable Population Theory*, Office of Population Research,
 Princeton (1961), chs. III–IV; J. E. Cohen, "Ergodicity of age structure in populations with
@@ -39,8 +39,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Analysis.Normed.Group.Constructions
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Domains.Biology.Ecology.WeakErgodicityHilbertMetricForwardProductLe
+public import MathlibExt.LinearAlgebra.Matrix.WeakErgodicityHilbertMetricForwardProductLe
 
 @[expose] public section
 

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Ecology.WeakErgodicityHilbertMetricForwardProductLe
+public import MathlibExt.LinearAlgebra.Matrix.WeakErgodicityHilbertMetricForwardProductLe
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -18,20 +18,26 @@ import Mathlib.Tactic.NormNum
 
 Two-dimensional ergodic sets with block lengths one and two satisfy the contraction
 bound for distinct initial vectors with zero coordinates, including boundary and leftover times.
+Focused examples fix the multiplication order of `forwardProduct` and the values of
+`hilbertMetric`.
 
 Sources: A. López, *Problems in Stable Population Theory*, Office of Population Research,
 Princeton (1961), chs. III–IV; J. E. Cohen, "Ergodicity of age structure in populations with
 Markovian vital rates, II", Adv. Appl. Probab. 9 (1977) 18–37, p. 19; J. E. Cohen,
 "Multiregional age-structured populations with changing rates: weak and stochastic ergodic
-theorems" (1982), §3, pp. 481–484, citing J. Hajnal (1976) for ergodic sets and
-Golubitsky, Keeler and Rothschild (1975) for the uniform contraction.
+theorems", ch. 9 of K. C. Land and A. Rogers (eds.), *Multidimensional Mathematical
+Demography*, Academic Press, New York (1982), pp. 477–503, §3, pp. 480–484; J. Hajnal, "On
+products of non-negative matrices", Math. Proc. Cambridge Philos. Soc. 79 (1976) 521–530, for
+ergodic sets; M. Golubitsky, E. B. Keeler and M. Rothschild, "Convergence of the age-structure:
+applications of the projective metric", Theor. Popul. Biol. 7 (1975) 84–93, for the uniform
+contraction.
 -/
 
 @[expose] public section
 
-namespace DomainsTest.Biology.Ecology.WeakErgodicityHilbertMetricForwardProductLe
+namespace MathlibExtTest.LinearAlgebra.Matrix.WeakErgodicityHilbertMetricForwardProductLe
 
-open Matrix WantedExt.Biology.Ecology.WeakErgodicityWanted
+open _root_.Matrix WantedExt.Biology.Ecology.WeakErgodicityWanted
 
 private def positiveMatrix : Matrix (Fin 2) (Fin 2) ℝ := !![2, 1; 1, 2]
 
@@ -158,4 +164,33 @@ example : ∃ D K : ℝ, 0 < D ∧ 0 < K ∧ K < 1 ∧
   · intro i; fin_cases i <;> norm_num
   · intro h0; have := congrFun h0 1; norm_num at this
 
-end DomainsTest.Biology.Ecology.WeakErgodicityHilbertMetricForwardProductLe
+-- `forwardProduct` multiplies later matrices on the left.
+example (A : ℕ → Matrix (Fin 2) (Fin 2) ℝ) : forwardProduct A 2 = A 1 * A 0 := by
+  simp [forwardProduct]
+
+-- `hilbertMetric` on a concrete pair of positive vectors.
+example : hilbertMetric (![1, 2] : Fin 2 → ℝ) ![2, 1] = Real.log 4 := by
+  have h1 : (⨆ i, (![1, 2] : Fin 2 → ℝ) i / (![2, 1] : Fin 2 → ℝ) i) = 2 := by
+    apply le_antisymm
+    · exact ciSup_le fun i => by fin_cases i <;> norm_num
+    · exact le_ciSup_of_le (Set.finite_range _).bddAbove 1 (by norm_num)
+  have h2 : (⨆ i, (![2, 1] : Fin 2 → ℝ) i / (![1, 2] : Fin 2 → ℝ) i) = 2 := by
+    apply le_antisymm
+    · exact ciSup_le fun i => by fin_cases i <;> norm_num
+    · exact le_ciSup_of_le (Set.finite_range _).bddAbove 0 (by norm_num)
+  rw [hilbertMetric, h1, h2, ← Real.log_mul (by norm_num) (by norm_num)]
+  norm_num
+
+-- `hilbertMetric` vanishes on a positive vector and a positive multiple of it.
+example {n : ℕ} (u : Fin n → ℝ) (hu : ∀ i, 0 < u i) {c : ℝ} (_hc : 0 < c) :
+    hilbertMetric u (c • u) = 0 := by
+  have h1 : ∀ i, u i / (c • u) i = c⁻¹ := fun i => by
+    rw [Pi.smul_apply, smul_eq_mul, mul_comm c (u i), ← div_div, div_self (hu i).ne', one_div]
+  have h2 : ∀ i, (c • u) i / u i = c := fun i => by
+    rw [Pi.smul_apply, smul_eq_mul, mul_div_assoc, div_self (hu i).ne', mul_one]
+  simp only [hilbertMetric, h1, h2]
+  rcases isEmpty_or_nonempty (Fin n) with h | h
+  · simp
+  · rw [ciSup_const, ciSup_const, Real.log_inv, neg_add_cancel]
+
+end MathlibExtTest.LinearAlgebra.Matrix.WeakErgodicityHilbertMetricForwardProductLe
