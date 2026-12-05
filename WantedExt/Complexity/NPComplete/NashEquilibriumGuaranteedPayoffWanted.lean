@@ -24,7 +24,7 @@ arXiv:1907.10468, §2.3 (membership in NP of these decision problems for bimatri
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.GameTheory.MixedNashExistence
@@ -68,7 +68,8 @@ abbrev RatCode := (ℕ × ℕ) × ℕ
 noncomputable def ratValue (r : RatCode) : ℝ := ((r.1.1 : ℝ) - r.1.2) / r.2
 
 /-- An instance: the numbers `m₁` and `m₂` of pure strategies, the payoff matrices `R` and `C`
-(each a list of `m₁` rows of `m₂` entries), and `k`. -/
+(each a list of rows of `RatCode` entries, `m₁` rows of `m₂` entries in a well-formed
+instance), and `k`. -/
 abbrev NashEquilibriumGuaranteedPayoffInstance :=
   ℕ × ℕ × List (List RatCode) × List (List RatCode) × RatCode
 

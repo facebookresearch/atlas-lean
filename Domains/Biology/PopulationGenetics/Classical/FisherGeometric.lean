@@ -20,12 +20,13 @@ The optimum is at `0` in `EuclideanSpace ℝ (Fin n)`; the phenotype is a point 
 (at distance `‖a‖` from the optimum). A mutation of size `r` in a uniformly random
 direction is modelled through the Gaussian representation of the uniform
 distribution on the sphere: for `G` with the standard Gaussian law, the direction
-is `‖G‖⁻¹ • G` (which is `0` on the null event `G = 0`). The mutant is beneficial
-iff `⟪a, u⟫ < -r / 2` for the unit direction `u`; the beneficial probability
+is `‖G‖⁻¹ • G` (which is `0` on the event `G = 0`, null when `n ≥ 1`; in dimension `0`
+the only point is `0` and the beneficial probability is `0`). For `r > 0` the mutant is
+beneficial iff `⟪a, u⟫ < -r / 2` for the unit direction `u`; the beneficial probability
 depends only on `‖a‖`, is `1/2` below the one-dimensional cutoff `r < 2‖a‖`
-(and `0` beyond it), and in the large-dimension limit with
-`x = r √n / (2z)` held fixed (`z = ‖a‖`) tends to `1 - Φ(x)` for `Φ` the
-standard normal cdf (Fisher 1930; Orr 1998).
+(and `0` beyond it) when `r > 0` and `‖a‖ > 0`, and, for fixed `z = ‖a‖ > 0` and `x > 0`,
+in the large-dimension limit with `x = r √n / (2z)` held fixed tends to `1 - Φ(x)` for
+`Φ` the standard normal cdf (Fisher 1930; Orr 1998).
 
 ## Main results
 
@@ -55,14 +56,19 @@ namespace MathlibExt.Biology.PopulationGenetics.Classical.FisherGeometric
 variable {n : ℕ}
 
 /-- The random direction obtained from a Gaussian vector `G` by normalization
-(the Gaussian representation of a uniform direction on the unit sphere). -/
+(the Gaussian representation of a uniform direction on the unit sphere). For
+`G = 0` the convention `0⁻¹ = 0` makes it `0`, an event of probability `0`
+under the standard Gaussian law when `n ≥ 1`. -/
 noncomputable def gaussDirection (G : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   ‖G‖⁻¹ • G
 
 /-- The probability that a mutation of size `r` in a uniformly random direction
 (modelled by the Gaussian representation) moves the phenotype `a` strictly closer
-to the optimum at `0`. -/
+to the optimum at `0`. This reading needs `n ≥ 1`, where `G = 0` has probability `0`, and
+`r ≥ 0` (for `r < 0` the displacement has length `|r|` when `G ≠ 0`, so almost surely). In
+dimension `0` the space is `{0}`, `G = 0` surely, `gaussDirection G = 0` by the convention
+`0⁻¹ = 0`, the event is empty and the probability is `0`. -/
 noncomputable def beneficialProb (a : EuclideanSpace ℝ (Fin n)) (r : ℝ) : ℝ :=
   (stdGaussian (EuclideanSpace ℝ (Fin n))).real
     {G | ‖a + r • gaussDirection G‖ < ‖a‖}
@@ -78,7 +84,10 @@ theorem norm_add_smul_lt_iff_inner_lt {a u : EuclideanSpace ℝ (Fin n)} {r : �
     real_inner_smul_right, hu, Real.norm_eq_abs, abs_of_pos hr]
   constructor <;> intro h <;> nlinarith
 
-/-- The criterion in the `cos θ` form, with `z = ‖a‖` the distance to the optimum. -/
+/-- The criterion in the `cos θ` form: for a mutation size `r > 0`, a unit direction `u`
+(`‖u‖ = 1`) and `z = ‖a‖ > 0` the distance to the optimum, the mutant is closer to the optimum
+iff `⟪a, u⟫ / z < -r / (2 * z)`. Here `cos θ = ⟪a, u⟫ / z`, with `θ` the angle between `u` and
+the outward radial direction `a / z` (from the optimum to the phenotype). -/
 theorem norm_add_smul_lt_iff_div_lt {a u : EuclideanSpace ℝ (Fin n)} {r z : ℝ}
     (hr : 0 < r) (hz : 0 < z) (ha : ‖a‖ = z) (hu : ‖u‖ = 1) :
     ‖a + r • u‖ < ‖a‖ ↔ ⟪a, u⟫ / z < -r / (2 * z) := by
@@ -176,7 +185,7 @@ private theorem beneficialProb_eq_coord {m : ℕ} (i : Fin m) {a : EuclideanSpac
     rw [e1, neg_div, neg_lt_neg_iff, lt_div_iff₀ hGpos, hR]
     constructor <;> intro h <;> linarith
 
-/-- **One trait, exact value.** In dimension `1`, a mutation of size `r` at distance
+/-- **One trait, exact value.** In dimension `1`, a mutation of size `r > 0` at distance
 `‖a‖ > 0` from the optimum is beneficial with probability `1 / 2` if `r < 2‖a‖` and
 with probability `0` otherwise. -/
 theorem beneficialProb_one_dim {a : EuclideanSpace ℝ (Fin 1)} {r : ℝ}
@@ -355,6 +364,24 @@ private theorem one_sub_cdf_gaussianReal (x : ℝ) :
     1 - cdf (gaussianReal 0 1) x = (gaussianReal 0 1).real (Set.Ioi x) := by
   rw [cdf_eq_real, ← Set.compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ]
 
+/-- Sandwich off a deviation event: for a finite measure `μ` on `E`, functions
+`Y s : E → ℝ`, `x > 0` and any `δ`, write `D = {G | δ ≤ |s G - 1|}`. Then the event
+`x * s G < Y G` has mass at most that of `x * (1 - δ) < Y G` plus the mass of `D`, and the
+event `x * (1 + δ) < Y G` has mass at most that of `x * s G < Y G` plus the mass of `D`. -/
+private theorem measureReal_lt_mul_sandwich {E : Type*} [MeasurableSpace E] (μ : Measure E)
+    [IsFiniteMeasure μ] (Y s : E → ℝ) {x : ℝ} (hx : 0 < x) (δ : ℝ) :
+    μ.real {G | x * s G < Y G} ≤
+        μ.real {G | x * (1 - δ) < Y G} + μ.real {G | δ ≤ |s G - 1|} ∧
+      μ.real {G | x * (1 + δ) < Y G} ≤
+        μ.real {G | x * s G < Y G} + μ.real {G | δ ≤ |s G - 1|} := by
+  have hs (G : E) (hGD : ¬δ ≤ |s G - 1|) : 1 - δ < s G ∧ s G < 1 + δ := by
+    obtain ⟨h1, h2⟩ := abs_lt.1 (not_le.1 hGD)
+    constructor <;> linarith
+  constructor <;> refine (measureReal_mono fun G hG => ?_).trans (measureReal_union_le _ _) <;>
+    refine or_iff_not_imp_right.2 fun hGD => ?_
+  · exact (mul_lt_mul_of_pos_left (hs G hGD).1 hx).trans hG
+  · exact (mul_lt_mul_of_pos_left (hs G hGD).2 hx).trans hG
+
 /-- **Large-dimension limit.** Fix the distance `z > 0` to the optimum and
 `x > 0`; in dimension `n + 1`, along mutation sizes
 `rₙ = 2 z x / √(n + 1)` (that is, `x = rₙ √(n + 1) / (2z)`), the beneficial
@@ -392,32 +419,9 @@ theorem tendsto_beneficialProb {z x : ℝ} (hz : 0 < z) (hx : 0 < x)
       (gaussianReal 0 1).real (Set.Ioi c) :=
     (measurePreserving_coord (m := n + 1) 0).measureReal_preimage
       measurableSet_Ioi.nullMeasurableSet
-  have hup : (stdGaussian (EuclideanSpace ℝ (Fin (n + 1)))).real
-        {G | x * (‖G‖ / Real.sqrt (n + 1)) < G 0} ≤
-      (stdGaussian (EuclideanSpace ℝ (Fin (n + 1)))).real {G | x * (1 - δ) < G 0} +
-      (stdGaussian (EuclideanSpace ℝ (Fin (n + 1)))).real
-        {G | δ ≤ |‖G‖ / Real.sqrt (n + 1) - 1|} := by
-    refine (measureReal_mono fun G hG => ?_).trans (measureReal_union_le _ _)
-    by_cases hGD : δ ≤ |‖G‖ / Real.sqrt (n + 1) - 1|
-    · exact Or.inr hGD
-    · left
-      simp only [Set.mem_ofPred_eq] at hG ⊢
-      have h1 : 1 - δ < ‖G‖ / Real.sqrt (n + 1) := by
-        linarith [(abs_lt.1 (not_le.1 hGD)).1]
-      exact (mul_lt_mul_of_pos_left h1 hx).trans hG
-  have hlow : (stdGaussian (EuclideanSpace ℝ (Fin (n + 1)))).real {G | x * (1 + δ) < G 0} ≤
-      (stdGaussian (EuclideanSpace ℝ (Fin (n + 1)))).real
-        {G | x * (‖G‖ / Real.sqrt (n + 1)) < G 0} +
-      (stdGaussian (EuclideanSpace ℝ (Fin (n + 1)))).real
-        {G | δ ≤ |‖G‖ / Real.sqrt (n + 1) - 1|} := by
-    refine (measureReal_mono fun G hG => ?_).trans (measureReal_union_le _ _)
-    by_cases hGD : δ ≤ |‖G‖ / Real.sqrt (n + 1) - 1|
-    · exact Or.inr hGD
-    · left
-      simp only [Set.mem_ofPred_eq] at hG ⊢
-      have h1 : ‖G‖ / Real.sqrt (n + 1) < 1 + δ := by
-        linarith [(abs_lt.1 (not_le.1 hGD)).2]
-      exact (mul_lt_mul_of_pos_left h1 hx).trans hG
+  obtain ⟨hup, hlow⟩ := measureReal_lt_mul_sandwich
+    (stdGaussian (EuclideanSpace ℝ (Fin (n + 1)))) (fun G => G 0)
+    (fun G => ‖G‖ / Real.sqrt (n + 1)) hx δ
   rw [hlaw (x * (1 - δ))] at hup
   rw [hlaw (x * (1 + δ))] at hlow
   have hL1 := gaussianReal_real_Ioi_le (a := x * (1 - δ)) (b := x) (by nlinarith)

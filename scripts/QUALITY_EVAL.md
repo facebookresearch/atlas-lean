@@ -46,7 +46,9 @@ Preparation, tests and reporting make no model calls. Repository CI never launch
 ```bash
 git clone https://github.com/RemyDegenne/lean-quality-indicators ../lean-quality-indicators
 git -C ../lean-quality-indicators checkout 0f3f1778e65c3118ffb9bf4644e55b2b406abede
-git clone --depth 1 --branch v4.35.0 https://github.com/leanprover/lean4 ../lean-core
+# The Lean core checkout must be the release named in `lean-toolchain`.
+git clone --depth 1 --branch "$(cut -d: -f2 lean-toolchain)" \
+  https://github.com/leanprover/lean4 ../lean-core
 
 # --compile-declaration-index needs Mathlib built at the manifest pins
 # (for example `lake exe cache get`); it does not judge theorems.
@@ -82,6 +84,13 @@ A different model, selection, CLI version, budget or adapter requires a differen
 The adapter's bytes are frozen into the run and checked before re-aggregation; do not edit it during a run.
 For a relocated bundle, use the same frozen adapter and `--upstream /new/path/to/pinned-suite` on `judge` or `report`.
 Recorded trace and evidence paths are rebased without changing stored verdicts.
+
+`scripts/llm_metrics.py tau-ceti prepare|judge|report` runs the same evaluation from the self-contained successor
+script, with the same options and outputs. Its adapter hash differs, so a run prepared with one script is judged and
+reported with that script; to switch scripts, prepare a new run directory (a new label is not enough). Frozen copies of
+`llm_metrics.py` take the subcommand and run with `python3 -I` (which keeps `runner/` off the import path): before the
+first judgment, `python3 -I <run>/runner/preparer.py tau-ceti judge ...`; afterwards also
+`python3 -I <run>/runner/<label>.py tau-ceti report ...`.
 
 Defaults: ten minutes and two API-equivalent dollars per attempt, with one retry.
 A failed or invalid judgment stops new admissions and exits nonzero. There is no model fallback.

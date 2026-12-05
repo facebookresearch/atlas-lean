@@ -22,7 +22,7 @@ doi:10.1016/S0022-0000(76)80038-4.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Languages.KleeneConverse
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,8 +92,10 @@ strings `w₁, ..., w_k` with `L ⊆ w₁* w₂* ⋯ w_k*`. -/
 def IsBounded (L : Language ℕ) : Prop :=
   ∃ ws : List (List ℕ), L ≤ (ws.map fun w => ({w} : Language ℕ)∗).prod
 
-/-- An instance: the alphabet size `m` (letters `0, ..., m - 1`) and the postfix token lists of
-`E₁` and `E₂`. -/
+/-- An instance: the alphabet size `m` (letters `0, ..., m - 1`) and two raw lists of natural
+pairs, read as the postfix token lists of `E₁` and `E₂`. A list may be empty, fail to parse or
+use letters outside the alphabet; that both lists spell regular expressions over the alphabet
+(`ExprOver`) and that one of them represents a bounded language belong to `WellFormed`. -/
 abbrev RegularExpressionInequivalenceBoundedInstance := ℕ × List (ℕ × ℕ) × List (ℕ × ℕ)
 
 /-- Well-formedness of an instance: the token lists spell regular expressions `E₁` and `E₂` over

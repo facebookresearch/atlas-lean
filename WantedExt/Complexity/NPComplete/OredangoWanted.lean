@@ -18,7 +18,7 @@ module
 
 public import Batteries.Data.List.Basic
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
@@ -64,7 +64,8 @@ reduction from every language in `NP`
 -/
 
 /-- An instance: the numbers `m` of rows and `n` of columns, and the skewers, each its circles in
-order, a flag saying whether it holds an integer, and that integer. -/
+order (each circle a cell `(row, column)`) and an optional nonnegative integer for the skewer: a
+flag saying whether the skewer has one, and its value. -/
 abbrev OredangoInstance := ℕ × ℕ × List (List (ℕ × ℕ) × Bool × ℕ)
 
 /-- The circles of the instance: the cells of all skewers. -/

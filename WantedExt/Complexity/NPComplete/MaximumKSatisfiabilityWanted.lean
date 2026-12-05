@@ -21,10 +21,8 @@ P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MaxSatWanted
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.MaximumKSatisfiabilityDefs
 
 @[expose] public section
 
@@ -52,7 +50,7 @@ holds for any `k` (an assignment is a certificate). For `k = 1` the problem is p
 (satisfy, for each variable, the more frequent of its two literals), so the theorem quantifies
 over `k ≥ 2`.
 
-The instance (variable count, CNF formula as in `Cslib.Logic.PL.CNF`, bound `K`), the variable
+The instance (variable count, CNF formula as in `Cslib.Logic.LegacyPL.CNF`, bound `K`), the variable
 range condition and the question (an assignment and a sub-list of at least `K` satisfied
 clauses) are those of MAXIMUM SATISFIABILITY (`MaxSatWanted`); `WellFormed k` adds that every
 clause has at most `k` literals, as `MaxTwoSatWanted` does for `k = 2`, and that `K` is positive
@@ -68,21 +66,6 @@ NP-completeness is stated in the same form as the proved results in
 reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
-
-/-- Well-formedness of an instance for the constant `k`: a well-formed MAXIMUM SATISFIABILITY
-instance (variables below the variable count) in which every clause has at most `k` literals,
-and `0 < K`. -/
-def WellFormed (k : ℕ) (i : MaxSatInstance) : Prop :=
-  MaxSat.WellFormed i ∧ (∀ clause ∈ i.2.1, clause.length ≤ k) ∧ 0 < i.2.2
-
-open Classical in
-/-- MAXIMUM K-SATISFIABILITY for the constant `k` as a decision problem over bitstrings. -/
-noncomputable def maximumKSatisfiabilityDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MaxSatInstance) x with
-  | some i => decide (WellFormed k i ∧ MaxSatFeasible i)
-  | none => false
 
 /-- **MAXIMUM K-SATISFIABILITY is NP-complete for every fixed `k ≥ 2`.** Source: Garey, Johnson
 and Stockmeyer (1976); Garey and Johnson (1979), [LO5]; Crescenzi and Kann, MAXIMUM

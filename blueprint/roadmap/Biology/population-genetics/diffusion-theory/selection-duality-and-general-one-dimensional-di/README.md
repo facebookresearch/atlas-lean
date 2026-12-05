@@ -15,6 +15,12 @@
 - [Neutral stationary weights sum to one](has-sum-asg-stationary-zero.md)
 - [Loss probability in Kimura's fixation formula](one-sub-kimura-fixation.md)
 - [Loss probability from the stationary ancestral selection graph](has-sum-asg-stationary-mul-one-sub-pow.md)
+- [Graphical representation of the two-type Moran model with selection and mutation](two-type-moran-model-graphical-representation.md)
+- [Ancestral selection graph of a sample](ancestral-selection-graph-of-a-sample.md)
+- [Time to the ultimate ancestor of the ancestral selection graph](time-to-the-ultimate-ancestor-of-the-asg.md)
+- [Typed ancestral selection graph and the true genealogy of a sample](typed-asg-and-the-true-genealogy-of-a-sample.md)
+- [Killed ancestral selection graph](killed-ancestral-selection-graph.md)
+- [Duality of the Wright–Fisher diffusion with the killed ancestral selection graph](killed-asg-duality-with-the-wright-fisher-diff.md)
 
 ## General one-dimensional diffusions
 
@@ -34,14 +40,22 @@
 - [Scale function is positive at one](scale-function-one-pos.md)
 - [Dirichlet ratio equals one at $p = 1$](fixation-prob-one.md)
 - [Dirichlet ratio lies between 0 and 1](fixation-prob-mem-icc.md)
+- [The scale density of a regular diffusion is C¹ on (0, 1)](cont-diff-on-scale-density.md)
+- [The scale function of a regular diffusion is C² on (0, 1)](cont-diff-on-scale-function.md)
+- [The scale-function ratio of a regular diffusion is C² on (0, 1)](cont-diff-on-fixation-prob.md)
+- [The scale-function ratio is continuous up to the boundary](continuous-on-fixation-prob.md)
 - [Dirichlet ratio vanishes at $p = 0$](fixation-prob-zero.md)
 - [The scale-function ratio solves the backward equation](diffusion-generator-fixation-prob.md)
 - [Solutions of the homogeneous backward equation](eq-of-diffusion-generator-eq-zero.md)
 - [Uniqueness of the scale-function ratio](eq-fixation-prob-of-diffusion-generator.md)
+- [The scale-function ratio solves the Dirichlet problem](fixation-prob-solves.md)
+- [Uniqueness of the scale-function ratio among C² solutions](eq-fixation-prob-of-cont-diff-on.md)
 - [Uniqueness for the Dirichlet problem](eq-of-diffusion-generator-eq.md)
 - [Green's representation for a regular diffusion](diffusion-generator-integral-green-funct.md)
 - [Dirichlet condition of the Green's function at zero](integral-green-function-zero-left.md)
 - [Dirichlet condition of the Green's function at one](integral-green-function-one-left.md)
+- [Uniqueness of the Green integral solution of L u = −g](eq-integral-green-function-of-diffusion.md)
+- [Regular coefficients with natural analytic boundary tests](regularity-hypotheses-do-not-imply-accessibility.md)
 
 ## Genic selection and dominance
 
@@ -67,3 +81,14 @@
 - [Backward equation for the neutral conditional fixation time](generator-mul-neutral-fixation-time.md)
 - [Neutral conditional fixation time of a new mutation](tendsto-neutral-fixation-time-zero.md)
 - [Neutral mean absorption time from the conditional times](mul-neutral-fixation-time-add-mul-neutra.md)
+
+- [Type of the common ancestor under selection and mutation](common-ancestor-type-distribution.md)
+- [The ancestral selection graph line count as a non-explosive chain](realized-asg-line-counting-process-countable-ctm.md)
+- [Selection duality for every solution of the Wright–Fisher martingale problem](process-level-selection-duality-with-the-asg-lin.md)
+- [Positive recurrence and convergence of the ancestral selection graph line count](asg-line-count-positive-recurrence-and-convergen.md)
+- [Fixation probability via the ancestral selection graph line count](fixation-probability-from-the-asg.md)
+
+- [Accessible endpoints give almost sure exit with finite mean exit time](finite-accessibility-integrals-at-both-endpoints.md)
+- [Green function, occupation times and mean exit times of a one-dimensional diffusion](green-function-occupation-times-and-mean-exit-ti.md)
+- [Hitting probabilities equal scale ratios when both endpoints are accessible](hitting-probabilities-equal-scale-ratios-under-a.md)
+- [Scale function and exit probabilities for one-dimensional diffusions (process level)](scale-function-and-exit-probabilities-for-one-di.md)

@@ -36,14 +36,18 @@ https://concrete-semantics.cs.tum.edu/concrete-semantics.pdf.
 namespace Cslib.IMP.DiagramCompiler
 open CategoryTheory
 
-/-- A finite compiled output satisfying the postcondition is exactly source `wp`. -/
+/-- For a deterministic IMP command `c`, its source weakest precondition at `s`
+holds exactly when the compiled diagram relates `s` to a finite output
+satisfying the postcondition. -/
 theorem compiled_wp_iff (c : Cmd) (Q : Assertion) (s : State) :
     (∃ t, (s, t) ∈ ((compile c).denote interpret SumRelCat.symmetricTrace).rel ∧ Q t) ↔
       wp c Q s := by
   rw [denote_compile]
   rfl
 
-/-- Total correctness is preserved and reflected by compilation of IMP programs. -/
+/-- A deterministic IMP command is totally correct for `P` and `Q` exactly
+when the compiled diagram has a finite output satisfying `Q` for every
+input satisfying `P`. -/
 theorem compiled_tvalid_iff (c : Cmd) (P Q : Assertion) :
     (∀ s, P s → ∃ t,
       (s, t) ∈ ((compile c).denote interpret SumRelCat.symmetricTrace).rel ∧ Q t) ↔
@@ -51,22 +55,29 @@ theorem compiled_tvalid_iff (c : Cmd) (P Q : Assertion) :
   rw [denote_compile]
   rfl
 
-/-- Compiled output witnesses characterize the existing total-correctness proof system. -/
+/-- A total-correctness Hoare derivation exists for a deterministic IMP
+command exactly when every input satisfying the precondition has a finite
+compiled output satisfying the postcondition. -/
 theorem compiled_tderivable_iff (c : Cmd) (P Q : Assertion) :
     (∀ s, P s → ∃ t,
       (s, t) ∈ ((compile c).denote interpret SumRelCat.symmetricTrace).rel ∧ Q t) ↔
       TDerivable P c Q :=
   (compiled_tvalid_iff c P Q).trans tderivable_iff_tvalid.symm
 
-/-- Compiled while outputs retain the source predicate least-fixed-point characterization. -/
+/-- A compiled IMP while loop has a finite output satisfying the
+postcondition from `s` exactly when `s` belongs to the least fixed point of
+the source while precondition transformer. -/
 theorem compiled_while_iff_lfp (b : BExp) (c : Cmd) (Q : Assertion) (s : State) :
     (∃ t, (s, t) ∈ ((compile (.while b c)).denote interpret
       SumRelCat.symmetricTrace).rel ∧ Q t) ↔ s ∈ (wp.whileStep b c Q).lfp := by
   rw [compiled_wp_iff, ← wp.while_eq_lfp]
   rfl
 
-/-- Combine partial verification conditions with a separate termination proof.
-The supplied annotation is preserved; termination is an explicit additional premise. -/
+/-- For an annotated deterministic IMP command, assume the precondition entails
+the computed annotation precondition, the partial verification conditions hold,
+and every input satisfying the precondition has a terminating source execution.
+Then the compiled diagram has a Hoare derivation and a finite output satisfying
+the postcondition for every such input. -/
 theorem annotated_total (c : ACmd) (P Q : Assertion)
     (hP : P.Entails (c.pre Q)) (hvc : c.vc Q)
     (hterm : ∀ s, P s → ∃ t, BigStep c.strip s t) :

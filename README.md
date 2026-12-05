@@ -6,11 +6,13 @@
 
 <p align="center">
   <a href="https://github.com/facebookresearch/atlas-lean/actions/workflows/ci.yml"><img src="https://github.com/facebookresearch/atlas-lean/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
-  <a href="https://github.com/leanprover/lean4/releases/tag/v4.35.0"><img src="https://img.shields.io/badge/Lean-v4.35.0-blue" alt="Lean v4.35.0" /></a>
+  <a href="https://github.com/leanprover/lean4/releases/tag/v4.36.0"><img src="https://img.shields.io/badge/Lean-v4.36.0-blue" alt="Lean v4.36.0" /></a>
 </p>
 
 > [!NOTE]
-> **ATLAS V2 is live.** The original release is preserved in [`v1/`](v1/).
+> **ATLAS V2 is live.** Explore the interactive graph at
+> [facebookresearch.github.io/atlas-lean](https://facebookresearch.github.io/atlas-lean/).
+> The original release is preserved in [`v1/`](v1/).
 
 ## About ATLAS
 
@@ -44,8 +46,24 @@ root validation with:
 scripts/check.sh
 ```
 
-The existing `Atlas/` developments and archived `v1/` release are not part of
-this root build. They retain their own build configuration.
+The [Formal Conjectures migration record](docs/provenance/formal-conjectures-migration.md)
+links the seven mathematical developments moved into `MathlibExt`, the
+existing A022030 proof reused there, and the absolutely-maximally-entangled-state
+development in `PhyslibExt`, with their tests and source-statement comparisons.
+
+The remaining `Atlas/` developments and the archived `v1/` release are not part
+of this root build; `Atlas/CDISProbability/` and `v1/` keep their own build
+configuration. The remaining developments' destinations or archival
+dispositions are tracked in
+[#5408](https://github.com/facebookresearch/atlas-lean/issues/5408) and the
+[remaining-Atlas record](docs/provenance/remaining-atlas.md); that issue stays
+open until every remaining directory is accounted for and `Atlas/` is retired
+as a development directory.
+
+The former `Atlas/StatisticalMechanics/` development is retired: its
+[migration record](docs/provenance/statistical-mechanics-migration.md) maps each
+ported source file to its root module, accounts for the files that were not
+ported, and links the development as archived at a fixed revision.
 
 ## Dependency explorer
 

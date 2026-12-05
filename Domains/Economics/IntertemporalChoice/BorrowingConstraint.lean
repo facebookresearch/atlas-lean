@@ -64,7 +64,8 @@ def borrowingFeasible (r y₀ y₁ b : ℝ) : Set ℝ :=
   {c₀ | 0 ≤ c₀ ∧ 0 ≤ secondPeriodConsumption r y₀ y₁ c₀ ∧ c₀ ≤ y₀ + b}
 
 /-- Euler condition with a borrowing constraint (KKT form): at a feasible
-maximizer with positive consumption in both periods, there is a multiplier
+maximizer with positive consumption in both periods, with `u` differentiable at both
+consumption levels, there is a multiplier
 `μ ≥ 0` on the borrowing limit, complementary slack with it, such that
 `u'(c₀) = β (1 + r) u'(c₁) + μ`. -/
 theorem euler_complementary_slackness {u : ℝ → ℝ} {β r y₀ y₁ b c₀ : ℝ}
@@ -86,20 +87,13 @@ theorem euler_complementary_slackness {u : ℝ → ℝ} {β r y₀ y₁ b c₀ :
     hg_cont.tendsto.eventually (eventually_gt_nhds hc₁)
   have hpos : ∀ᶠ x in nhds c₀, 0 < x ∧ 0 < secondPeriodConsumption r y₀ y₁ x :=
     hpos0.and hpos1
-  obtain ⟨δ, hδpos, hδ⟩ := Metric.eventually_nhds_iff_ball.mp hpos
-  have hIoc_sub : Set.Ioc (c₀ - δ) c₀ ⊆ borrowingFeasible r y₀ y₁ b := by
-    intro x hx
-    obtain ⟨hx_left, hx_right⟩ := hx
-    have hx_ball : x ∈ Metric.ball c₀ δ := by
-      rw [Metric.mem_ball, dist_eq_norm, Real.norm_eq_abs, abs_lt]
-      constructor <;> linarith
-    have hmem' := hδ x hx_ball
-    exact ⟨le_of_lt hmem'.1, le_of_lt hmem'.2, le_trans hx_right hle⟩
+  have hfeas_near : ∀ᶠ x in nhds c₀, x ≤ y₀ + b → x ∈ borrowingFeasible r y₀ y₁ b :=
+    hpos.mono fun x hx hxb => ⟨le_of_lt hx.1, le_of_lt hx.2, hxb⟩
   rcases lt_or_eq_of_le hle with hslack | heq
   · have hev_lt : ∀ᶠ x in nhds c₀, x < y₀ + b := eventually_lt_nhds hslack
     have hev_mem : ∀ᶠ x in nhds c₀, x ∈ borrowingFeasible r y₀ y₁ b := by
-      filter_upwards [hpos, hev_lt] with x hx hlt
-      exact ⟨le_of_lt hx.1, le_of_lt hx.2, le_of_lt hlt⟩
+      filter_upwards [hfeas_near, hev_lt] with x hx hlt
+      exact hx (le_of_lt hlt)
     have hnhds : borrowingFeasible r y₀ y₁ b ∈ nhds c₀ :=
       Filter.eventually_mem_set.mp hev_mem
     have hloc : IsLocalMax (lifetimeUtility u β r y₀ y₁) c₀ :=
@@ -112,13 +106,11 @@ theorem euler_complementary_slackness {u : ℝ → ℝ} {β r y₀ y₁ b c₀ :
         (nhdsWithin c₀ (Set.Iio c₀))
         (nhds (deriv u c₀ - β * (1 + r) * deriv u (secondPeriodConsumption r y₀ y₁ c₀))) :=
       (hasDerivAt_iff_tendsto_slope_left_right.mp hU).1
-    have hIoc_mem : Set.Ioc (c₀ - δ) c₀ ∈ nhdsWithin c₀ (Set.Iio c₀) :=
-      Ioc_mem_nhdsLT (by linarith)
     have hEv : ∀ᶠ x in nhdsWithin c₀ (Set.Iio c₀),
         0 ≤ slope (lifetimeUtility u β r y₀ y₁) c₀ x := by
-      filter_upwards [hIoc_mem] with x hx
-      have hx_feas : x ∈ borrowingFeasible r y₀ y₁ b := hIoc_sub hx
-      obtain ⟨_, hx_right⟩ := hx
+      filter_upwards [nhdsWithin_le_nhds hfeas_near, self_mem_nhdsWithin] with x hx hx_lt
+      have hx_right : x ≤ c₀ := le_of_lt hx_lt
+      have hx_feas : x ∈ borrowingFeasible r y₀ y₁ b := hx (le_trans hx_right hle)
       have hle_U : lifetimeUtility u β r y₀ y₁ x
           ≤ lifetimeUtility u β r y₀ y₁ c₀ :=
         (isMaxOn_iff.mp hmax) x hx_feas
@@ -135,7 +127,8 @@ theorem euler_complementary_slackness {u : ℝ → ℝ} {β r y₀ y₁ b c₀ :
     · ring
 
 /-- The Euler equality is replaced by the inequality `β (1 + r) u'(c₁) ≤ u'(c₀)`
-under a borrowing limit. -/
+under a borrowing limit, at a feasible maximizer with positive consumption in both periods
+and `u` differentiable at both consumption levels. -/
 theorem euler_inequality {u : ℝ → ℝ} {β r y₀ y₁ b c₀ : ℝ}
     (hmax : IsMaxOn (lifetimeUtility u β r y₀ y₁) (borrowingFeasible r y₀ y₁ b) c₀)
     (hmem : c₀ ∈ borrowingFeasible r y₀ y₁ b)
@@ -147,7 +140,8 @@ theorem euler_inequality {u : ℝ → ℝ} {β r y₀ y₁ b c₀ : ℝ}
     euler_complementary_slackness hmax hmem hc₀ hc₁ hu₀ hu₁
   linarith
 
-/-- If the borrowing limit is slack at the maximizer, the unconstrained Euler
+/-- If the borrowing limit is slack at the maximizer, with positive consumption in both
+periods and `u` differentiable at both consumption levels, the unconstrained Euler
 equation `u'(c₀) = β (1 + r) u'(c₁)` holds. -/
 theorem euler_equation_of_slack {u : ℝ → ℝ} {β r y₀ y₁ b c₀ : ℝ}
     (hmax : IsMaxOn (lifetimeUtility u β r y₀ y₁) (borrowingFeasible r y₀ y₁ b) c₀)

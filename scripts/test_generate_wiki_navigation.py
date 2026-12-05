@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import contextlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from scripts import generate_wiki as wiki
+from scripts import sync_wiki
 
 
 def _target(index: int, sections: tuple[str, str, str] = ("", "", ""), module: str = "MathlibExt/Geometry/Falconer") -> wiki.Target:
@@ -62,7 +65,13 @@ class NavigationTests(unittest.TestCase):
             rendered,
             "---\narticle_id: af_000000000000000000000001\n---\n\n"
             "# ATLAS roadmap\n\n## Geometry & Topology\n\n- [Geometry](Geometry/README.md)\n\n"
-            "## Algebra & Number Theory\n\n- [Algebra](Algebra/README.md)\n",
+            "## Algebra & Number Theory\n\n- [Algebra](Algebra/README.md)\n\n"
+            "## Domains\n\nApplication-specific models and their roadmaps.\n\n"
+            "- [Browse Domains](../coverage/README.md#domains)\n\n"
+            "## CSLibExt\n\nComputer-science developments and their roadmaps.\n\n"
+            "- [Browse CSLibExt](../coverage/README.md#cslibext)\n\n"
+            "## PhyslibExt\n\nPhysics developments and their roadmaps.\n\n"
+            "- [Browse PhyslibExt](../coverage/README.md#physlibext)\n",
         )
 
     def test_a_subject_without_a_region_still_appears(self):
@@ -358,6 +367,92 @@ This section studies the distances determined by finite point configurations.
         self.assertEqual([target.path.name for target in (first, second, moved, renamed, twin)],
                          ["hasse-bound-3.md", "hasse-bound.md", "hasse-bound-2.md", "kraft.md", "hasse-bound-4.md"])
 
+    def test_a_placement_may_name_its_topic_s_folder(self):
+        title = "Inaccessible entropy and universal one-way hashing"
+        whole = "inaccessible-entropy-and-universal-one-way-hashing"
+        items = {"MathlibExt/Some/Module": [_target(0), _target(1)]}
+        # Without a folder, the title's slug, cut at the limit, as before; with one, that folder.
+        self.assertEqual(wiki.topic_node(title, items).slug, wiki.slugify(title))
+        self.assertEqual(wiki.topic_node(title, items, whole).slug, whole)
+        # A topic of one page sits right in the field, but in the folder its placements name, if any.
+        self.assertIsInstance(wiki.topic_node(title, {"MathlibExt/Some/Module": [_target(0)]}), wiki.Target)
+        one = wiki.topic_node(title, {"MathlibExt/Some/Module": [_target(0)]}, whole)
+        self.assertEqual((type(one), one.slug, one.named), (wiki.Container, whole, True))
+        placements = {"MathlibExt/A": {"to": "Field/f", "title": title, "folder": whole},
+                      "MathlibExt/B": {"to": "Field/f", "title": title},
+                      "MathlibExt/C": {"to": "Field/f", "title": "Short"}}
+        self.assertEqual(wiki.topic_folders(placements), {("Field/f", title): whole})
+
+    def test_a_placement_s_folder_must_be_a_folder_name_its_topic_agrees_on(self):
+        base = {"to": "Field/f", "title": "Topic"}
+        for folder in ("Has Caps", "with/slash", "part-02", "readme", "", "x" * 256, 3, None):
+            with self.subTest(folder=folder), self.assertRaises(SystemExit):
+                wiki.topic_folders({"MathlibExt/A": {**base, "folder": folder}})
+        with self.assertRaises(SystemExit):
+            wiki.topic_folders({"MathlibExt/A": {**base, "folder": "one"}, "MathlibExt/B": {**base, "folder": "two"}})
+        # A name another topic of the field has, or would be numbered to; a subfield's; any, for a topic named as
+        # its field.
+        other = {"to": "Field/f", "title": "Group basics"}
+        for folder in ("group-basics", "group-basics-2"):
+            with self.subTest(folder=folder), self.assertRaises(SystemExit):
+                wiki.topic_folders({"MathlibExt/A": {**base, "folder": folder}, "MathlibExt/B": other})
+        with self.assertRaises(SystemExit):
+            wiki.topic_folders({"MathlibExt/A": {**base, "folder": "x"}, "MathlibExt/B": {**other, "folder": "x"}})
+        subjects = {"Field": {"fields": [{"slug": "f", "title": "Topic",
+                                          "subfields": [{"slug": "sub", "title": "Sub"}]}]}}
+        for spot in ({**base, "folder": "sub"}, {**base, "folder": "elsewhere"}):
+            with self.subTest(spot=spot), self.assertRaises(SystemExit):
+                wiki.topic_folders({"MathlibExt/A": spot}, subjects)
+        # Not in a subject's not-yet-classified field, whose topics the wiki makes for unplaced modules.
+        with self.assertRaises(SystemExit):
+            wiki.topic_folders({"MathlibExt/A": {"to": "Field/not-yet-classified", "title": "Alpha invariants",
+                                                 "folder": "alpha-invariants"}})
+        # Elsewhere, or in another field, the same name is fine.
+        self.assertEqual(wiki.topic_folders({"MathlibExt/A": {**base, "folder": "group-basics"},
+                                             "MathlibExt/B": {**other, "to": "Field/g"}}),
+                         {("Field/f", "Topic"): "group-basics"})
+
+    def test_a_named_folder_keeps_its_name_and_a_sibling_is_numbered(self):
+        items = {"MathlibExt/Some/Module": [_target(0), _target(1)]}
+        topic = wiki.topic_node("Topic", items, "alpha-entry")
+        page = _target(2)
+        page.slug = "alpha-entry"
+        field = wiki.Container("F", "f", [page, topic])
+        wiki.assign_paths(field, Path("/r/F/f"))
+        self.assertEqual(topic.slug, "alpha-entry")
+        self.assertEqual(page.slug, "alpha-entry-2")
+
+    def test_two_topics_that_share_a_cut_name(self):
+        # Two long titles cut to one name: without keys the second is numbered; a topic that names its folder takes it,
+        # and the other keeps the cut name.
+        first = "Inaccessible entropy and universal one-way hashing functions"
+        second = "Inaccessible entropy and universal one-way hashing schemes"
+        cut = wiki.slugify(first)
+        self.assertEqual(cut, wiki.slugify(second))
+
+        def items(n):
+            return {f"MathlibExt/M{n}": [_target(2 * n), _target(2 * n + 1)]}
+        topics = [wiki.topic_node(first, items(0)), wiki.topic_node(second, items(1))]
+        wiki.assign_paths(wiki.Container("F", "f", topics), Path("/r/F/f"))
+        self.assertEqual([topic.slug for topic in topics], [cut, f"{cut}-2"])
+        whole = wiki.slugify(first, 10 ** 6)
+        topics = [wiki.topic_node(first, items(0), whole), wiki.topic_node(second, items(1))]
+        wiki.assign_paths(wiki.Container("F", "f", topics), Path("/r/F/f"))
+        self.assertEqual([topic.slug for topic in topics], [whole, cut])
+
+    def test_a_card_is_no_folder_a_placement_names(self):
+        folders = {("Field/f", "Topic"): "home"}
+        self.assertEqual(wiki.missing_folders(folders, lambda folder: True), [])
+        self.assertIn("which is a card", wiki.missing_folders(folders, lambda folder: True, lambda folder: True)[0])
+
+    def test_a_placement_names_only_a_folder_that_exists_right_in_its_field(self):
+        folders = {("Field/f", "Topic"): "home"}
+        pages = {"Field/f", "Field/f/part-02"}
+        # None, or one within a part only: refused; one right in the field: taken.
+        for where, refused in ((None, 1), ("Field/f/part-02/home", 1), ("Field/f/home", 0)):
+            with self.subTest(where=where):
+                self.assertEqual(len(wiki.missing_folders(folders, (pages | {where}).__contains__)), refused)
+
     def test_no_page_takes_the_name_of_its_folder_page(self):
         index, readme = _target(0), _target(1)
         index.slug, readme.slug = "index", "readme"
@@ -387,6 +482,138 @@ This section studies the distances determined by finite point configurations.
                 pages = {target.path: wiki.render_target(target, None) for target in (named, unnamed, twin)}
             with _committed(folder, pages, {target.path: wiki.page_key(target) for target in (unnamed, twin)}):
                 self.assertEqual(wiki.pages_by_lean(), {wiki.page_key(target): target.path for target in (named, unnamed, twin)})
+
+LIBRARY_NAVIGATION = """## Library navigation
+
+These are entry points, not separate graph regions.
+
+### Domains
+
+- [Domain model](../roadmap/Geometry/convex/shared/result-0.md)
+
+### CSLibExt
+
+- [Algorithm](../roadmap/Geometry/convex/shared/result-1.md)
+
+### PhyslibExt
+
+- [Physical model](../roadmap/Geometry/convex/shared/result-2.md)
+"""
+
+
+class LibraryNavigationTests(unittest.TestCase):
+    def test_root_keeps_mathematical_regions_and_adds_library_entry_points(self):
+        rendered = wiki.render_roadmap_root(TAXONOMY, ["Geometry", "Algebra"], None)
+        for library in ("Domains", "CSLibExt", "PhyslibExt"):
+            self.assertEqual(rendered.count(f"## {library}\n"), 1)
+            self.assertIn(f"(../coverage/README.md#{library.lower()})", rendered)
+        self.assertIn("[Geometry](Geometry/README.md)", rendered)
+        self.assertIn("[Algebra](Algebra/README.md)", rendered)
+        self.assertEqual(wiki.regions(TAXONOMY, ["Geometry", "Algebra"]), {
+            "Geometry & Topology": ["Geometry"], "Algebra & Number Theory": ["Algebra"],
+        })
+
+    def test_the_authored_section_is_preserved_and_fenced_examples_are_ignored(self):
+        source = "# Coverage\n\n| A | OUT | Old counts. |\n\n" + LIBRARY_NAVIGATION
+        self.assertEqual(wiki.library_navigation_section(source), LIBRARY_NAVIGATION)
+        self.assertEqual(wiki.library_navigation_section("# Coverage\n"), "")
+        self.assertEqual(wiki.library_navigation_section("```markdown\n" + LIBRARY_NAVIGATION + "```\n"), "")
+        fenced = LIBRARY_NAVIGATION + "\n```markdown\n## Example, not a section\n```\n"
+        self.assertEqual(wiki.library_navigation_section(fenced), fenced)
+
+    def test_duplicate_authored_sections_are_not_silently_discarded(self):
+        with self.assertRaisesRegex(ValueError, "Library navigation"):
+            wiki.library_navigation_section(LIBRARY_NAVIGATION + "\n" + LIBRARY_NAVIGATION)
+
+    def test_an_extra_group_cannot_be_silently_discarded(self):
+        with self.assertRaisesRegex(ValueError, "Library navigation"):
+            wiki.library_navigation_section(LIBRARY_NAVIGATION + "\n## Planned destinations\n\nA planned result.\n")
+
+    def test_a_library_heading_at_level_two_cannot_be_silently_discarded(self):
+        with self.assertRaisesRegex(ValueError, "Library navigation"):
+            wiki.library_navigation_section(LIBRARY_NAVIGATION.replace("### CSLibExt", "## CSLibExt"))
+
+    def test_a_case_variant_heading_cannot_be_silently_discarded(self):
+        with self.assertRaisesRegex(ValueError, "Library navigation"):
+            wiki.library_navigation_section(LIBRARY_NAVIGATION.replace("## Library navigation", "## Library Navigation"))
+
+    def test_a_setext_heading_cannot_be_silently_discarded(self):
+        with self.assertRaisesRegex(ValueError, "Library navigation"):
+            wiki.library_navigation_section(LIBRARY_NAVIGATION.replace("## Library navigation", "Library navigation\n------------------"))
+
+    def test_a_heading_hidden_by_an_unclosed_comment_cannot_be_silently_discarded(self):
+        with self.assertRaisesRegex(ValueError, "Library navigation"):
+            wiki.library_navigation_section("# Coverage\n\n<!--\n" + LIBRARY_NAVIGATION)
+
+    def test_committed_coverage_contains_each_root_link_target(self):
+        coverage = (wiki.VAULT / "coverage/README.md").read_text()
+        for library in ("Domains", "CSLibExt", "PhyslibExt"):
+            self.assertEqual(coverage.count(f"### {library}\n"), 1)
+
+    def test_coverage_table_is_generated_and_navigation_is_not_counted(self):
+        rendered = wiki.render_coverage([("A", "OUT", "New evidence.")], LIBRARY_NAVIGATION)
+        self.assertIn("| A | OUT | New evidence. |", rendered)
+        self.assertTrue(rendered.endswith(LIBRARY_NAVIGATION))
+        self.assertEqual(rendered.count("## Library navigation"), 1)
+        self.assertEqual(wiki.render_coverage([]).count("Library navigation"), 0)
+
+    def test_generate_and_catalog_refresh_keep_navigation_without_changing_nodes(self):
+        libraries = ("Domains", "CSLibExt", "PhyslibExt")
+        targets = {library: [_target(number, module=f"{library}/Geometry/Shared")]
+                   for number, library in enumerate(libraries)}
+        taxonomy = {**TAXONOMY, "placements": {
+            f"{library}/Geometry/Shared": {"to": "Geometry/convex", "title": "Shared"}
+            for library in libraries
+        }}
+
+        def load(library, *_args):
+            selected = targets.get(library, [])
+            return selected, {"documented": len(selected), "public": len(selected), "instances": 0,
+                              "subjects": ["Geometry"] if selected else [],
+                              "unsubjected": [], "unindexed": []}
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            vault = root / "blueprint"
+            coverage = vault / "coverage" / "README.md"
+            coverage.parent.mkdir(parents=True)
+            with patch.object(wiki, "ROOT", root), patch.object(wiki, "VAULT", vault), \
+                    patch.object(wiki, "ROADMAP", vault / "roadmap"), \
+                    patch.object(wiki, "PAGE_MAP", vault / "pages.json"), \
+                    patch.object(wiki, "SOURCES", vault / "sources"), \
+                    patch.object(wiki, "load_taxonomy", return_value=taxonomy), \
+                    patch.object(wiki, "load_library", side_effect=load):
+                index = SimpleNamespace(declarations={})
+                before = wiki.generate(index=index)
+                coverage.write_text("# Old coverage\n\n| Old | OUT | Old. |\n\n" + LIBRARY_NAVIGATION)
+                after = wiki.generate(index=index)
+                self.assertEqual({p: text for p, text in before.items() if p != coverage},
+                                 {p: text for p, text in after.items() if p != coverage})
+                self.assertNotIn("| Old |", after[coverage])
+                self.assertEqual(wiki.library_navigation_section(after[coverage]), LIBRARY_NAVIGATION)
+                self.assertEqual(json.loads(after[vault / "atlas.json"])["areas"],
+                                 {"Geometry & Topology": ["Geometry"]})
+                sync_wiki.refresh_catalog(after)
+                self.assertEqual(coverage.read_text(), after[coverage])
+                again = wiki.generate(index=index)
+                sync_wiki.refresh_catalog(again)
+                self.assertEqual(coverage.read_text(), after[coverage])
+                self.assertEqual(coverage.read_text().count("## Library navigation"), 1)
+                malformed = (
+                    LIBRARY_NAVIGATION + "\n## Planned destinations\n\nA planned result.\n",
+                    LIBRARY_NAVIGATION.replace("### CSLibExt", "## CSLibExt"),
+                    LIBRARY_NAVIGATION.replace("## Library navigation", "## Library Navigation"),
+                    LIBRARY_NAVIGATION.replace("## Library navigation", "Library navigation\n------------------"),
+                    "<!--\n" + LIBRARY_NAVIGATION,
+                )
+                for text in malformed:
+                    with self.subTest(text=text):
+                        original = "# Coverage\n\n" + text
+                        coverage.write_text(original)
+                        with self.assertRaisesRegex(ValueError, "Library navigation"):
+                            sync_wiki.refresh_catalog(wiki.generate(index=index))
+                        self.assertEqual(coverage.read_text(), original)
+
 
 if __name__ == "__main__":
     unittest.main()

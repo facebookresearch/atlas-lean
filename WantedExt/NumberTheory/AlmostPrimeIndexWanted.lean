@@ -19,8 +19,10 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.Set.Card
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.NumberTheory.PrimeCounting
+public import MathlibExt.NumberTheory.AlmostPrimeIndex
 public import MathlibExt.NumberTheory.PrimeCounting.LandauAlmostPrimeAsymptotic
-public import WantedExt.NumberTheory.PrimeCounting.DusartMertensReciprocalSumWanted
+public import MathlibExt.NumberTheory.PrimeCounting.AlmostPrimeUniformUpperBound
+public import MathlibExt.NumberTheory.PrimeCounting.DusartMertensReciprocalSumDefs
 
 /-!
 # Almost primes of almost prime index
@@ -51,43 +53,6 @@ open Filter Asymptotics Topology
 
 @[expose] public section
 
-/-- **Almost primes of almost prime index.** For natural numbers $k_1, \dots, k_m$ with $m \ge 1$,
-the set $N_{k_1 \cdots k_m}$ of natural numbers is defined by recursion on $m$: $N_{k_1}$ is the
-set of $k_1$-almost primes (the $n \ne 0$ with exactly $k_1$ prime factors counted with
-multiplicity), and for $m \ge 2$, $N_{k_1 \cdots k_m}$ is the set of the $i$th $k_1$-almost
-primes, in increasing order and counted from $1$, for $i \ge 1$ in $N_{k_2 \cdots k_m}$. When
-there are fewer than $i$ $k_1$-almost primes (only for $k_1 = 0$, where $1$ is the only one),
-the $i$th one is taken to be $0$.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Section 1 (definitions of `N_k`, `N_{j,k}`, and
-`N_{k_1 ⋯ k_m}`). -/
-public def almostPrimeIndexSet (k : ℕ) : List ℕ → Set ℕ
-  | [] => {n | Nat.IsAlmostPrime k n}
-  | j :: L => {n | ∃ i ∈ almostPrimeIndexSet j L, 1 ≤ i ∧ n = Nat.nth (Nat.IsAlmostPrime k) (i - 1)}
-
-/-- **Almost prime index sets with one index.** For every natural number $k$, the almost prime
-index set $N_k$ with the single index $k$ is the set of $k$-almost primes, the natural numbers
-$n \ne 0$ with exactly $k$ prime factors counted with multiplicity.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Section 1 (definition of `N_k`). -/
-public theorem almostPrimeIndexSet_nil (k : ℕ) :
-    almostPrimeIndexSet k [] = {n | Nat.IsAlmostPrime k n} := rfl
-
-/-- **Membership in an almost prime index set.** For natural numbers $k$, $j$, $n$ and
-$\ell_1, \dots, \ell_r$ (with $r \ge 0$), $n$ lies in the almost prime index set
-$N_{k j \ell_1 \cdots \ell_r}$ if and only if there is an $i \ge 1$ in $N_{j \ell_1 \cdots \ell_r}$
-such that $n$ is the $i$th $k$-almost prime in increasing order, counted from $1$ (taken to be $0$
-if there are fewer than $i$ of them).
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Section 1 (definition of `N_{k_1 ⋯ k_m}`). -/
-public theorem mem_almostPrimeIndexSet_cons (k j : ℕ) (L : List ℕ) (n : ℕ) :
-    n ∈ almostPrimeIndexSet k (j :: L) ↔
-      ∃ i ∈ almostPrimeIndexSet j L, 1 ≤ i ∧ n = Nat.nth (Nat.IsAlmostPrime k) (i - 1) :=
-  Iff.rfl
-
 /-- **Dusart's bounds for the $n$th prime.** For $n \ge 1$ let $p_n$ denote the $n$th prime, so
 that $p_1 = 2$, and let $\log$ be the natural logarithm. For every natural number $n \ge 2$,
 $$
@@ -112,23 +77,6 @@ public theorem_wanted nth_prime_dusart_bounds :
         (Real.log (Real.log n) - 2.25) / Real.log n) ≤ Nat.nth Nat.Prime (n - 1)) ∧
     (∀ n : ℕ, 39017 ≤ n →
       (Nat.nth Nat.Prime (n - 1) : ℝ) ≤ n * (Real.log n + Real.log (Real.log n) - 0.9484))
-
-/-- **Convergence of reciprocal sums over almost primes of almost prime index.** A $k$-almost
-prime is a positive integer with exactly $k$ prime factors counted with multiplicity. For positive
-integers $k_1, \dots, k_m$ let $N_{k_1}$ be the set of $k_1$-almost primes and, for $m \ge 2$, let
-$N_{k_1 k_2 \cdots k_m}$ be the set of $k_1$-almost primes whose index in the increasing
-enumeration of the $k_1$-almost primes (starting at $1$) lies in $N_{k_2 \cdots k_m}$. Then for
-every $m \ge 2$ and all positive integers $k_1, \dots, k_m$ the series
-$\sum_{n \in N_{k_1 k_2 \cdots k_m}} 1/n$ converges.
-
-In particular (the case $m = 2$), for all positive integers $j$ and $k$ the sum of the reciprocals
-of the $j$-almost primes of $k$-almost prime index converges.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Theorem 5 (`integers-2024-A99-thm-5`). -/
-public theorem_wanted summable_inv_almostPrimeIndexSet {k : ℕ} {L : List ℕ} (hk : 1 ≤ k)
-    (hL : L ≠ []) (hpos : ∀ j ∈ L, 1 ≤ j) :
-    Summable fun n : almostPrimeIndexSet k L => (1 : ℝ) / n
 
 /-- **Reciprocal sum of the primes of semiprime index.** Let $N_{1,2}$ be the set of primes $p_i$
 (indexed from $p_1 = 2$) whose index $i$ is a semiprime, that is, a product of two not
@@ -193,18 +141,6 @@ public theorem_wanted semiprime_reciprocal_sum_explicit_estimate {x : ℝ} (hx :
           ∑' p : Nat.Primes, Real.log (p : ℕ) / (((p : ℕ) : ℝ) * (((p : ℕ) : ℝ) - 1))) /
           Real.log x)| <
       Real.log x ^ (-(3 / 2 : ℝ))
-
-/-- **Erdős–Sárközy bound for almost primes.** There is a real constant $C$ such that for every
-integer $k \ge 1$ and every real $t \ge 1$, the number $\pi_{k+1}(t)$ of integers $n$ with
-$1 \le n \le t$ that have exactly $k + 1$ prime factors, counted with multiplicity, satisfies
-$\pi_{k+1}(t) \le C \cdot \frac{k^4}{2^k} \, t \log t$.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Lemma 3 (quoting Erdős and Sárközy) (`integers-2024-A99-lem-3`). -/
-public theorem_wanted almostPrime_count_le_erdos_sarkozy :
-    ∃ C : ℝ, ∀ k : ℕ, 1 ≤ k → ∀ t : ℝ, 1 ≤ t →
-      (almostPrimeCounting (k + 1) ⌊t⌋₊ : ℝ) ≤
-        C * ((k : ℝ) ^ 4 / 2 ^ k) * t * Real.log t
 
 /-- **Logarithmic expansions of the prime counting function.** Let $\pi(x)$ be the number of
 primes $p \le x$. As $x \to \infty$,
@@ -442,46 +378,6 @@ public theorem_wanted tsum_inv_almostPrimeIndexSet_pair_lower_bound {j : ℕ} (h
     (∃ c : ℝ, 0 < c ∧ ∀ᶠ k : ℕ in atTop,
       c * (k : ℝ) ^ (j - 1) ≤ ∑' n : almostPrimeIndexSet j [k], (1 : ℝ) / n) ∧
     (2 ≤ j → Tendsto (fun k : ℕ => ∑' n : almostPrimeIndexSet j [k], (1 : ℝ) / n) atTop atTop)
-
-/-- **Exponential decay of reciprocal sums over triple almost prime index sets.** A $k$-almost
-prime is a positive integer with exactly $k$ prime factors counted with multiplicity. For positive
-integers $a$ and $b$ let $N_{ab}$ be the set of $a$-almost primes whose index in the increasing
-enumeration of the $a$-almost primes (starting at $1$) is a $b$-almost prime, and for positive
-integers $k_1, k_2, k$ let $N_{k_1 k_2 k}$ be the set of $k_1$-almost primes whose index in the
-increasing enumeration of the $k_1$-almost primes lies in $N_{k_2 k}$. Fix positive integers $k_1$
-and $k_2$. Then, as $k \to \infty$,
-$$
-\sum_{n \in N_{k_1 k_2 k}} \frac{1}{n} = O\left( e^{-k/2} \right).
-$$
-
-This is the case $m = 2$ of the paper's bound $\ll (e^{k/2})^{-(m-1)}$ for the reciprocal sum of
-$N_{k_1 \cdots k_m k}$, the only case its proof supports. For $m = 3$ and $k_1 = k_2 = k_3 = 1$,
-with $p_n$ the $n$th prime, the single term $1/p_{p_{p_{2^k}}}$ is $\gg 2^{-k} k^{-3}$ because
-$p_n < n (\log n + \log \log n)$ for $n \ge 6$, and $e^{k} 2^{-k} k^{-3} \to \infty$, so the
-printed bound fails for $m = 3$.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Theorem 9, case `m = 2` (`integers-2024-A99-thm-9`). -/
-public theorem_wanted tsum_inv_almostPrimeIndexSet_triple_isBigO {k₁ k₂ : ℕ} (hk₁ : 1 ≤ k₁)
-    (hk₂ : 1 ≤ k₂) :
-    (fun k : ℕ => ∑' n : almostPrimeIndexSet k₁ [k₂, k], (1 : ℝ) / n)
-      =O[atTop] fun k : ℕ => Real.exp (-(k : ℝ) / 2)
-
-/-- **Reciprocal sums over iterated almost prime index sets tend to zero.** A $k$-almost prime is
-a positive integer with exactly $k$ prime factors counted with multiplicity. For positive integers
-$k_1, \dots, k_m$ let $N_{k_1}$ be the set of $k_1$-almost primes and, for $m \ge 2$, let
-$N_{k_1 k_2 \cdots k_m}$ be the set of $k_1$-almost primes whose index in the increasing
-enumeration of the $k_1$-almost primes (starting at $1$) lies in $N_{k_2 \cdots k_m}$. Fix
-$m \ge 2$ and positive integers $k_1, \dots, k_m$. Then
-$$
-\lim_{k \to \infty} \sum_{n \in N_{k_1 \cdots k_m k}} \frac{1}{n} = 0.
-$$
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Theorem 9, "in particular" clause (`integers-2024-A99-thm-9`). -/
-public theorem_wanted tendsto_tsum_inv_almostPrimeIndexSet_append_zero {k : ℕ} {ks : List ℕ}
-    (hks : ks ≠ []) (hpos : ∀ i ∈ k :: ks, 1 ≤ i) :
-    Tendsto (fun k' : ℕ => ∑' n : almostPrimeIndexSet k (ks ++ [k']), (1 : ℝ) / n) atTop (𝓝 0)
 
 end
 

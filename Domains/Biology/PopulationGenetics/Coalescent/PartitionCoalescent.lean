@@ -16,6 +16,7 @@ public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Semigroup
 public import Mathlib.Order.Partition.Finpartition
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
+public import Mathlib.MeasureTheory.MeasurableSpace.Defs
 
 /-!
 # Kingman's coalescent as a partition-valued process
@@ -54,9 +55,8 @@ the matrix exponentials (`Matrix.exp_mul_eq_mul_exp_of_mul_eq`). Restricting the
 `n + 1` to its first `n` genes maps the time-`t` law of the `(n + 1)`-coalescent to that of the
 `n`-coalescent (Kingman's consistency), by the same argument applied to the restriction map.
 
-The consistency of the jump chains themselves (as laws of the sequences of distinct
-restricted partitions) is stated, not proved, in
-`WantedExt/Biology/PopulationGenetics/Coalescent/PartitionCoalescentWanted.lean`.
+The companion module `Domains.Biology.PopulationGenetics.Coalescent.JumpChain` proves
+consistency for the sequences of distinct restricted partitions.
 
 ## Main results
 
@@ -93,6 +93,11 @@ open KingmanBlockCounting
 
 /-- The set partitions of a sample of `n` labeled genes `{0, …, n - 1}`. -/
 abbrev SamplePartition (n : ℕ) : Type := Finpartition (univ : Finset (Fin n))
+
+/-- The set partitions of a sample carry the discrete σ-algebra. -/
+instance (n : ℕ) : MeasurableSpace (SamplePartition n) := ⊤
+
+instance (n : ℕ) : DiscreteMeasurableSpace (SamplePartition n) := ⟨fun _ => trivial⟩
 
 variable {n : ℕ}
 

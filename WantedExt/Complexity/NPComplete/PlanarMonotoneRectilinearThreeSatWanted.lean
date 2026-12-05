@@ -20,10 +20,8 @@ J. S. B. Mitchell, arXiv:2607.06251 (2026), Section 2.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PlanarThreeSatWanted
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.PlanarMonotoneRectilinearThreeSatDefs
 
 @[expose] public section
 
@@ -54,7 +52,7 @@ variables to the clauses are drawn as vertical segments". Some later restatement
 exactly three literals per clause; the at-most-three class stated here contains that class, so
 it is NP-complete under either reading.
 
-The formula uses the parent's encoding (`Cslib.Logic.PL.CNF`, variables `0, …, n - 1`, at most
+The formula uses the parent's encoding (`Cslib.Logic.LegacyPL.CNF`, variables `0, …, n - 1`, at most
 three literals per clause) and the parent's `PlanarThreeSatFeasible`; the variables of a clause
 are distinct, so that each variable-clause edge of the incidence graph has exactly one leg. The
 representation is given with natural-number coordinates, the line `l` being the `x`-axis and the
@@ -79,80 +77,6 @@ NP-completeness is stated in the same form as the proved results in
 reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
-
-/-- An instance: the number `n` of variables, the CNF formula (a list of clauses, each a list
-of literals `(variable, polarity)`), the variable intervals `[aᵤ, bᵤ]`, the clause heights
-`h_c`, and for each clause the `x`-coordinates of its legs, one per literal. -/
-abbrev PlanarMonotoneRectilinearThreeSatInstance :=
-  ℕ × Cslib.Logic.PL.CNF × List (ℕ × ℕ) × List ℕ × List (List ℕ)
-
-/-- The clause `c` of the formula. -/
-def clause (i : PlanarMonotoneRectilinearThreeSatInstance) (c : ℕ) :
-    Cslib.Logic.PL.CNFClause :=
-  i.2.1.getD c []
-
-/-- The side of clause `c`: `true` (above `l`) for a positive clause, `false` (below `l`) for a
-negative one, read off its first literal. -/
-def side (i : PlanarMonotoneRectilinearThreeSatInstance) (c : ℕ) : Bool :=
-  ((clause i c).headD (0, true)).2
-
-/-- The interval `[aᵤ, bᵤ]` of variable `u` on the line `l`. -/
-def varInterval (i : PlanarMonotoneRectilinearThreeSatInstance) (u : ℕ) : ℕ × ℕ :=
-  i.2.2.1.getD u (0, 0)
-
-/-- The height `h_c` of clause `c` above (or below) the line `l`. -/
-def height (i : PlanarMonotoneRectilinearThreeSatInstance) (c : ℕ) : ℕ :=
-  i.2.2.2.1.getD c 0
-
-/-- The `x`-coordinate of the leg of literal `j` of clause `c`. -/
-def leg (i : PlanarMonotoneRectilinearThreeSatInstance) (c j : ℕ) : ℕ :=
-  (i.2.2.2.2.getD c []).getD j 0
-
-/-- The data form a crossing-free monotone rectilinear representation: one interval per
-variable, one height and one leg per literal for each clause; the intervals are disjoint; the
-heights are positive; each leg lies in the interval of its literal's variable; legs on the same
-side have different `x`; and no leg of a clause `c` lies in the `x`-range of the segment of a
-different clause `c'` on the same side with `h_{c'} ≤ h_c`. -/
-def IsMonotoneRectilinearRepresentation (i : PlanarMonotoneRectilinearThreeSatInstance) : Prop :=
-  i.2.2.1.length = i.1 ∧ i.2.2.2.1.length = i.2.1.length ∧
-    i.2.2.2.2.map List.length = i.2.1.map List.length ∧
-    (∀ u < i.1, (varInterval i u).1 ≤ (varInterval i u).2) ∧
-    (∀ u < i.1, ∀ v < i.1, u ≠ v →
-      (varInterval i u).2 < (varInterval i v).1 ∨ (varInterval i v).2 < (varInterval i u).1) ∧
-    (∀ h ∈ i.2.2.2.1, 0 < h) ∧
-    (∀ c < i.2.1.length, ∀ j < (clause i c).length,
-      (varInterval i ((clause i c).getD j (0, true)).1).1 ≤ leg i c j ∧
-        leg i c j ≤ (varInterval i ((clause i c).getD j (0, true)).1).2) ∧
-    (∀ c < i.2.1.length, ∀ c' < i.2.1.length, side i c = side i c' →
-      ∀ j < (clause i c).length, ∀ j' < (clause i c').length,
-        (c, j) ≠ (c', j') → leg i c j ≠ leg i c' j') ∧
-    (∀ c < i.2.1.length, ∀ c' < i.2.1.length, c ≠ c' → side i c = side i c' →
-      height i c' ≤ height i c → ∀ j < (clause i c).length,
-        ∀ j₁ < (clause i c').length, ∀ j₂ < (clause i c').length,
-          ¬ (leg i c' j₁ ≤ leg i c j ∧ leg i c j ≤ leg i c' j₂))
-
-/-- Well-formedness of an instance: every clause has at most three literals, on distinct
-variables among `0, …, n - 1`, every clause is monotone, and the representation is a crossing-free
-monotone rectilinear representation. -/
-def WellFormed (i : PlanarMonotoneRectilinearThreeSatInstance) : Prop :=
-  (∀ C ∈ i.2.1, C.length ≤ 3 ∧ (C.map Prod.fst).Nodup ∧ ∀ l ∈ C, l.1 < i.1) ∧
-    (∀ C ∈ i.2.1, (∀ l ∈ C, l.2 = true) ∨ ∀ l ∈ C, l.2 = false) ∧
-    IsMonotoneRectilinearRepresentation i
-
-/-- Some truth assignment to the `n` variables satisfies every clause (the parent's
-`PlanarThreeSatFeasible` on the formula). -/
-def PlanarMonotoneRectilinearThreeSatFeasible
-    (i : PlanarMonotoneRectilinearThreeSatInstance) : Prop :=
-  PlanarThreeSat.PlanarThreeSatFeasible (i.1, i.2.1)
-
-open Classical in
-/-- PLANAR MONOTONE RECTILINEAR 3SAT as a decision problem over bitstrings. -/
-noncomputable def planarMonotoneRectilinearThreeSatDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PlanarMonotoneRectilinearThreeSatInstance) x with
-  | some i => decide (WellFormed i ∧ PlanarMonotoneRectilinearThreeSatFeasible i)
-  | none => false
 
 /-- **PLANAR MONOTONE RECTILINEAR 3SAT is NP-complete.** Source: de Berg and Khosravi (2010,
 2012). -/

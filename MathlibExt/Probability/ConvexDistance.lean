@@ -22,8 +22,8 @@ of the coordinate patterns along which `x` can be moved into `A`, its convex hul
 `ℝ^N`, and the Euclidean distance `f_c(A, x)` from `0` to `V_A(x)`. The point `x` lies in `A`
 exactly when `0 ∈ U_A(x)`, and `f_c(A, x)` is at most the square root of the Hamming distance
 from `x` to any point of `A`. Talagrand's convex-distance inequality
-(`MathlibExt.Probability.ConvexDistanceWanted`) bounds `∫ exp(f_c(A, ·)² / 4) dP ≤ 1 / P(A)` for
-every product probability `P`.
+(`MathlibExt.Probability.ConvexDistanceInequality`) bounds `∫ exp(f_c(A, ·)² / 4) dP ≤ 1 / P(A)`
+for every product probability `P`.
 
 When `A` is empty, `U_A(x)` is empty and `Metric.infDist` returns `0`, whereas the source's
 distance to an empty set is `+∞`; the inequality is unaffected (its right-hand side is then `+∞`).
@@ -68,6 +68,27 @@ theorem convexDistance_eq_zero_of_mem {A : Set (Fin N → Ω)} {x : Fin N → Ω
   exact infDist_zero_of_mem (subset_convexHull ℝ _ h0)
 
 open Classical in
+/-- For every `y ∈ A`, the indicator of `{i : x_i ≠ y_i}` lies in `U_A(x)`. -/
+private lemma indicator_mem_convexSupport {A : Set (Fin N → Ω)} {x y : Fin N → Ω} (hy : y ∈ A) :
+    (WithLp.toLp 2 fun i => if x i ≠ y i then (1 : ℝ) else 0) ∈ convexSupport A x := by
+  refine ⟨y, hy, fun i => ?_, fun i hi => ?_⟩
+  · exact (ite_eq_or_eq (x i ≠ y i) (1 : ℝ) 0).symm
+  · simpa [PiLp.toLp_apply, ite_eq_iff, eq_comm] using hi
+
+theorem convexSupport_nonempty {A : Set (Fin N → Ω)} (hA : A.Nonempty) (x : Fin N → Ω) :
+    (convexSupport A x).Nonempty := by
+  obtain ⟨y, hy⟩ := hA
+  exact Set.nonempty_of_mem (indicator_mem_convexSupport hy)
+
+/-- **The convex distance decreases as the set grows.** For sets `A ⊆ B ⊆ Ω^N` with `A` nonempty
+and every `x ∈ Ω^N`, `f_c(B, x) ≤ f_c(A, x)`, since `U_A(x) ⊆ U_B(x)`. Nonemptiness of `A` is
+needed: `f_c(∅, x) = 0` by the convention of `Metric.infDist`. -/
+theorem convexDistance_le_convexDistance_of_subset {A B : Set (Fin N → Ω)} (hAB : A ⊆ B)
+    (hA : A.Nonempty) (x : Fin N → Ω) : convexDistance B x ≤ convexDistance A x :=
+  infDist_le_infDist_of_subset (convexHull_mono fun _ ⟨y, hy, hs⟩ => ⟨y, hAB hy, hs⟩)
+    ((convexSupport_nonempty hA x).mono (subset_convexHull ℝ _))
+
+open Classical in
 /-- **The convex distance is at most the square root of the Hamming distance** (Talagrand,
 *Concentration of measure and isoperimetric inequalities in product spaces*, Publ. Math. IHÉS 81
 (1995), Section 4.1; compare Lemma 4.1.2 with all `α_i = 1`). For every `y ∈ A`,
@@ -76,14 +97,8 @@ theorem convexDistance_le_sqrt_card {A : Set (Fin N → Ω)} {x y : Fin N → Ω
     convexDistance A x ≤ Real.sqrt ((Finset.univ.filter fun i => x i ≠ y i).card) := by
   classical
   set s : EuclideanSpace ℝ (Fin N) := WithLp.toLp 2 fun i => if x i ≠ y i then 1 else 0
-  have hs : s ∈ convexSupport A x := by
-    refine ⟨y, hy, fun i => ?_, fun i hi => ?_⟩
-    · by_cases h : x i ≠ y i <;> simp [s, h]
-    · by_cases h : x i ≠ y i
-      · simp [s, h] at hi
-      · exact (not_not.mp h).symm
   calc convexDistance A x ≤ dist (0 : EuclideanSpace ℝ (Fin N)) s :=
-        infDist_le_dist_of_mem (subset_convexHull ℝ _ hs)
+        infDist_le_dist_of_mem (subset_convexHull ℝ _ (indicator_mem_convexSupport hy))
     _ = ‖s‖ := by rw [dist_comm, dist_zero_right]
     _ = Real.sqrt ((Finset.univ.filter fun i => x i ≠ y i).card) := by
         rw [EuclideanSpace.norm_eq]

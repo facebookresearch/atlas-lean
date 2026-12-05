@@ -401,7 +401,7 @@ private lemma carleman_taylor_bound {E : Type*} [NormedAddCommGroup E]
     iteratedDerivWithin_eq_iteratedDeriv (uniqueDiffOn_Icc (by norm_num))
       (hh.contDiffAt.of_le (by simp)) (by norm_num)
   have hb := taylor_mean_remainder_bound (f := h) (a := 0) (b := 1)
-    (C := C * |y - x| ^ r) (x := 1) (n := r - 1) (by norm_num)
+    (C := C * |y - x| ^ r) (x := 1) (n := r - 1)
     ((hh.of_le (by simp)).contDiffOn) (by norm_num) (fun z hz => ?_)
   · rw [taylor_within_apply] at hb
     simp_rw [hwithin] at hb
@@ -1010,7 +1010,7 @@ private lemma carleman_map_sq_symmetrization (σ : Measure ℝ) (hs : σ (Iio 0)
 private lemma carleman_add_self_injective {σ τ : Measure ℝ} (h : σ + σ = τ + τ) : σ = τ := by
   ext s hs
   have heq : σ s + σ s = τ s + τ s := by
-    simpa only [Measure.add_apply] using congrArg (fun ρ : Measure ℝ => ρ s) h
+    simpa only [add_apply] using congrArg (fun ρ : Measure ℝ => ρ s) h
   apply le_antisymm
   · apply le_of_not_gt
     intro hlt

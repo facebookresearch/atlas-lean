@@ -57,18 +57,21 @@ namespace EarthScience
 depth `h`, with discharge per unit width `q` and gravity `g`:
 depth plus velocity head, `h + q^2 / (2 * g * h^2)`. Physically
 meaningful for `0 < g` and `0 < h`; outside that range the formula
-uses Lean's totalized division. -/
+uses Lean's totalized division: with `x / 0 = 0` it is `h` when
+`g = 0` or `h = 0`. -/
 noncomputable def rectangularSpecificEnergy (q g h : ℝ) : ℝ :=
   h + q ^ 2 / (2 * g * h ^ 2)
 
 /-- Critical depth for discharge per unit width `q` and gravity `g`:
 `(q ^ 2 / g) ^ (1 / 3)`, the specific-energy minimizer of
 `EarthScience.specific_energy_unique_minimum`. Physical for `0 < q`,
-`0 < g`. -/
+`0 < g`. With `x / 0 = 0`, `0 ^ y = 0` for `y ≠ 0` and
+`x ^ y = |x| ^ y * cos (π y)` for `x < 0`, it is `0` when `q = 0` or
+`g = 0`, and `|q ^ 2 / g| ^ (1 / 3) / 2` when `g < 0` and `q ≠ 0`. -/
 noncomputable def rectangularCriticalDepth (q g : ℝ) : ℝ :=
   (q ^ 2 / g) ^ (1 / 3 : ℝ)
 
-/-- The critical depth cubes to `q ^ 2 / g`. -/
+/-- For positive gravity `g`, the critical depth cubes to `q ^ 2 / g`. -/
 lemma rectangularCriticalDepth_cube {q g : ℝ} (hg : 0 < g) :
     (rectangularCriticalDepth q g) ^ 3 = q ^ 2 / g := by
   unfold rectangularCriticalDepth
@@ -98,9 +101,7 @@ theorem specific_energy_unique_minimum {q g : ℝ} (hq : 0 < q) (hg : 0 < g) :
   have hhc_pos : 0 < hc := by
     rw [hhc_def]
     exact Real.rpow_pos_of_pos hq2 _
-  have hhc_cube : hc ^ 3 = q ^ 2 / g := by
-    rw [hhc_def, ← Real.rpow_natCast _ 3, ← Real.rpow_mul (le_of_lt hq2)]
-    norm_num
+  have hhc_cube : hc ^ 3 = q ^ 2 / g := rectangularCriticalDepth_cube hg
   refine ⟨hc, rfl, hhc_pos, hhc_cube, ?_⟩
   intro h hh
   unfold rectangularSpecificEnergy

@@ -16,8 +16,8 @@ public import Mathlib.Logic.Relation
 /-!
 # Termination of CDCL without restarts or clause deletion
 
-The abstract CDCL system over the canonical CNF representation `Cslib.Logic.PL.CNF`, in which a
-literal is a pair `(variable, polarity)` and a clause is a list of literals. A state is a trail
+The abstract CDCL system over the canonical CNF representation `Cslib.Logic.LegacyPL.CNF`, in which
+a literal is a pair `(variable, polarity)` and a clause is a list of literals. A state is a trail
 of assigned literals, newest first, together with the finite set of learned clauses
 (`Finset CNFClause`). `CDCLStep F` has two rules:
 
@@ -42,7 +42,7 @@ pushed by a later `decide`. Restarts and clause deletion are excluded.
 
 namespace Cslib.Algorithms.SAT.CDCL
 
-open Cslib.Logic.PL
+open Cslib.Logic.LegacyPL
 
 /-- The clause `C` is a semantic consequence of the formula `F`: every assignment satisfying `F`
 satisfies `C`. -/
@@ -52,10 +52,9 @@ def ImpliedBy (F : CNF) (C : CNFClause) : Prop :=
 /-- A CDCL state: the trail (newest literal first) and the learned clauses. -/
 abbrev CDCLState := List (Nat × Bool) × Finset CNFClause
 
-/-- CDCL steps without restart or clause deletion: decide a
-literal whose variable is not yet decided (neither polarity
-present), or learn a new clause implied by `F` and backjump to a
-suffix of the trail. -/
+/-- CDCL steps for `F` without restart or clause deletion: decide a literal `ℓ` when neither
+`ℓ` nor its complement is on the trail, or learn a clause `C ∉ L` implied by `F` (possibly a
+clause of `F`) and move to any suffix of the trail. -/
 inductive CDCLStep (F : CNF) :
     CDCLState → CDCLState → Prop
   | decide (t : List (Nat × Bool)) (L : Finset CNFClause) (l : Nat × Bool)
@@ -65,7 +64,7 @@ inductive CDCLStep (F : CNF) :
       (h : ImpliedBy F C) (hnew : C ∉ L) (hback : t' <:+ t) :
       CDCLStep F (t, L) (t', insert C L)
 
-/-- Reachability: the reflexive-transitive closure of `CDCLStep F`. -/
+/-- Reachability for `F`: finitely many, possibly zero, steps `CDCLStep F`. -/
 def CDCLReach (F : CNF) : CDCLState → CDCLState → Prop :=
   Relation.ReflTransGen (CDCLStep F)
 

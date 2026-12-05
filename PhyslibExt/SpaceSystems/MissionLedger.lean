@@ -60,7 +60,8 @@ statements only: no trajectory and no transfer optimality.
 ## ii. Key results
 
 - `PrefixFeasible.terminal`: the prefix check contains the terminal check.
-- `PrefixFeasible.lo_le_stock`: a feasible schedule never goes below the floor.
+- `PrefixFeasible.lo_le_stock`: a feasible schedule never goes below the floor at a prefix
+  `t ≤ N`.
 - `prefixFeasible_iff_reserve_deducted_once`: the reserve in the floor is one deduction from
   the initial stock.
 - `stock_reserve_every_step`: a per-step reserve deduction removes the reserve `t` times.
@@ -148,8 +149,8 @@ lemma PrefixFeasible.terminal {lo hi s₀ : ι → ℝ} {r : ι → NNReal} {flo
     lo i + r i ≤ s₀ i + ∑ k ∈ range N, flow i k ∧ s₀ i + ∑ k ∈ range N, flow i k ≤ hi i := by
   exact h i N le_rfl
 
-/-- A prefix-feasible schedule never takes a stock below its floor, because the reserve is
-nonnegative. -/
+/-- A prefix-feasible schedule never takes a stock below its floor at a prefix `t ≤ N`, because the
+reserve is nonnegative. -/
 lemma PrefixFeasible.lo_le_stock {lo hi s₀ : ι → ℝ} {r : ι → NNReal} {flow : ι → ℕ → ℝ}
     {N : ℕ} (h : PrefixFeasible lo hi r s₀ flow N) (i : ι) {t : ℕ} (ht : t ≤ N) :
     lo i ≤ stock s₀ flow i t := by
@@ -225,7 +226,9 @@ def AdmissibleStageMasses (m₀ m₁ : ℕ → ℝ) (n : ℕ) : Prop :=
   (∀ k < n, 0 < m₁ k ∧ m₁ k ≤ m₀ k) ∧ ∀ k, k + 1 < n → m₀ (k + 1) ≤ m₁ k
 
 /-- The ideal velocity increment `ve log (m₀ k / m₁ k)` of burn `k`, from its start mass `m₀ k` to
-its end mass `m₁ k` at the exhaust speed `ve`. Read for admissible (positive) stage masses. -/
+its end mass `m₁ k` at the exhaust speed `ve`. Read for admissible (positive) stage masses; with the
+conventions `x / 0 = 0`, `log 0 = 0` and `log x = log |x|` it is `0` when `m₀ k = 0` or `m₁ k = 0`,
+and `ve log |m₀ k / m₁ k|` for masses of opposite signs. -/
 noncomputable def stageIncrement (ve : ℝ) (m₀ m₁ : ℕ → ℝ) (k : ℕ) : ℝ :=
   ve * Real.log (m₀ k / m₁ k)
 
@@ -300,21 +303,17 @@ lemma burnCost_staged {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (n 
     AdmissibleStageMasses (fun i => m i 0) (fun i => m i (tb i)) (n + 1) ∧
       burnCost (fun i => (v i (tb i) - v i 0) • u i) (n + 1) =
         ∑ i ∈ range (n + 1), stageIncrement (ve i) (fun j => m j 0) (fun j => m j (tb j)) i := by
-  have htbmem : ∀ i ≤ n, tb i ∈ Set.Icc 0 (tb i) := fun i hi => ⟨htb i hi, le_refl _⟩
   have hinc : ∀ i ≤ n, v i (tb i) - v i 0 = ve i * Real.log (m i 0 / m i (tb i)) := fun i hi =>
     PhyslibExt.Mechanics.PropulsionPorts.velocity_increment_eq_log (htb i hi) (hm i hi) (hv i hi)
       (hpos i hi) (hlaw i hi)
-  refine ⟨⟨fun k hk => ⟨hpos k (by omega) (tb k) (htbmem k (by omega)), hburn k (by omega)⟩,
-    fun k hk => hdrop k (by omega)⟩, ?_⟩
-  unfold burnCost stageIncrement
-  refine sum_congr rfl fun i hi => ?_
+  have hadm : AdmissibleStageMasses (fun i => m i 0) (fun i => m i (tb i)) (n + 1) :=
+    ⟨fun k hk => ⟨hpos k (by omega) (tb k) ⟨htb k (by omega), le_refl _⟩, hburn k (by omega)⟩,
+      fun k hk => hdrop k (by omega)⟩
+  unfold burnCost
+  refine ⟨hadm, sum_congr rfl fun i hi => ?_⟩
   have hi' : i ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hi)
   rw [norm_smul, hu i hi', mul_one, Real.norm_eq_abs, hinc i hi']
-  apply abs_of_nonneg
-  apply mul_nonneg (hve i hi').le
-  apply Real.log_nonneg
-  rw [le_div_iff₀ (hpos i hi' (tb i) (htbmem i hi')), one_mul]
-  exact hburn i hi'
+  exact abs_of_nonneg (stageIncrement_nonneg (hve i hi') hadm (mem_range.mp hi))
 
 /-- **Collinear staged burns.** Under the hypotheses of `burnCost_staged` with one unit direction
 `u` and momentum-conserving jettisons with zero relative velocity, the net velocity change is the
@@ -347,21 +346,12 @@ lemma netVelocityChange_staged_collinear {E : Type*} [NormedAddCommGroup E] [Nor
   refine ⟨hnet, ?_⟩
   obtain ⟨-, hcost⟩ := burnCost_staged (u := fun _ => u) n htb hm hv hpos hlaw hdrop hve hburn
     (fun _ _ => hu)
-  have hcost' : burnCost (fun i => (v i (tb i) - v i 0) • u) (n + 1) =
-      ∑ i ∈ range (n + 1), stageIncrement (ve i) (fun j => m j 0) (fun j => m j (tb j)) i :=
-    hcost
+  have hgain : v n (tb n) - v 0 0 = burnCost (fun i => (v i (tb i) - v i 0) • u) (n + 1) :=
+    hstaged.trans hcost.symm
   have hnn : 0 ≤ v n (tb n) - v 0 0 := by
-    rw [← hsum]
-    refine sum_nonneg fun i hi => ?_
-    have hi' : i ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hi)
-    rw [hinc i hi']
-    apply mul_nonneg (hve i hi').le
-    apply Real.log_nonneg
-    rw [le_div_iff₀ (hpos i hi' (tb i) ⟨htb i hi', le_refl _⟩), one_mul]
-    exact hburn i hi'
-  rw [hnet, norm_smul, hu, mul_one, Real.norm_eq_abs, abs_of_nonneg hnn, hcost', ← hsum]
-  unfold stageIncrement
-  exact sum_congr rfl fun i hi => hinc i (Nat.lt_succ_iff.mp (mem_range.mp hi))
+    rw [hgain]
+    exact burnCost_nonneg (fun i => (v i (tb i) - v i 0) • u) (n + 1)
+  rw [hnet, norm_smul, hu, mul_one, Real.norm_eq_abs, abs_of_nonneg hnn, hgain]
 
 /-- **Equal exhaust speed composes burns.** For a consumed-fraction functional with
 `fuel ve 0 = 0` and the two-burn remaining-fraction identity at the exhaust speed `ve`, the
@@ -376,12 +366,12 @@ lemma remaining_fraction_burns {fuel : ℝ → ℝ → ℝ} {ve : ℝ} (hzero : 
   | zero => simp [hzero]
   | succ n ih => rw [prod_range_succ, ih, sum_range_succ, hcomp]
 
-/-- **Fuel follows the cost, not the net change.** For a consumed-fraction functional that
-consumes nothing on a zero burn, composes burns at the exhaust speed `ve` and is monotone in
-delta-v: the burns consume `fuel ve (cost)`, the net change would give the smaller
-`fuel ve ‖net‖`, and a cost within the budget `B` consumes at most `fuel ve B`. No sign condition
-on `ve` is needed: the cost is a sum of norms, nonnegative for every `ve`, which only indexes the
-supplied functional. -/
+/-- **Fuel follows the cost, not the net change.** For a consumed-fraction functional that consumes
+nothing on a zero burn, composes burns at the exhaust speed `ve` and is monotone in delta-v: the
+burns consume `fuel ve (cost)`, the net change would give at most as much,
+`fuel ve ‖net‖ ≤ fuel ve (cost)`, and a cost within the budget `B` consumes at most `fuel ve B`. No
+sign condition on `ve` is needed: the cost is a sum of norms, nonnegative for every `ve`, which only
+indexes the supplied functional. -/
 lemma fuel_burnCost {E : Type*} [SeminormedAddCommGroup E] {fuel : ℝ → ℝ → ℝ} {ve B : ℝ}
     (hzero : fuel ve 0 = 0)
     (hcomp : ∀ d₁ d₂, (1 - fuel ve d₁) * (1 - fuel ve d₂) = 1 - fuel ve (d₁ + d₂))

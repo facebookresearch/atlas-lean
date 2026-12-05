@@ -24,7 +24,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Karp.Color
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Data.Finset.Lattice.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -57,7 +57,8 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: vertex count `n`, edge list over `Fin n`, and the bound `K`. -/
+/-- An instance: vertex count `n`, an edge list (endpoints may be out of range), and the bound
+`K`; `WellFormed` checks the edges. -/
 abbrev IntersectionGraphBasisInstance := ℕ × List (ℕ × ℕ) × ℕ
 
 /-- The graph of the instance as a `SimpleGraph (Fin n)`. -/

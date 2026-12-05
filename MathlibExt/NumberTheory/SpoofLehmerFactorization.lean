@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.BigOperators.Group.Multiset.Defs
+import Mathlib.Algebra.BigOperators.Ring.Multiset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.List
 import Mathlib.Data.List.Perm.Basic
 import Mathlib.Tactic.Linarith
@@ -18,10 +19,16 @@ import Mathlib.Tactic.Ring
 /-!
 # Spoof Lehmer factorizations
 
-Statements from Grant Molnar and Guntas Singh, *Spoof Lehmer Factorizations*, INTEGERS 26
-(2026), Article A33. A spoof factorization `x_1^{a_1} ⋯ x_r^{a_r}` is a multiset of pairs
+A spoof factorization `x_1^{a_1} ⋯ x_r^{a_r}` is a multiset of pairs
 `(x_i, a_i)` of positive integers; `x_1 ⋯ x_r` denotes the factorization with all exponents `1`,
 encoded as `Multiset.map (fun a => (a, 1)) x`.
+
+## References
+
+* Grant Molnar and Guntas Singh, *Spoof Lehmer Factorizations*, INTEGERS 26
+  (2026), Article A33, pp. 1–15, Definitions 1–9, Proposition 1, and Theorem 5.
+  The exponent-one characterization uses Proposition 1 and Equations (1) and (2).
+  <https://math.colgate.edu/~integers/aa33/aa33.pdf>
 -/
 
 namespace MetaMathlibExt
@@ -106,6 +113,69 @@ Source: Grant Molnar and Guntas Singh, *Spoof Lehmer Factorizations*, INTEGERS 2
 Article A33, Definition 6. -/
 def IsTrivialSpoof (F : Multiset (ℕ × ℕ)) : Prop :=
   ∀ p ∈ F, p.1 = 1
+
+/-- **Spoof Lehmer factorizations with a base $1$ are trivial.** If a finite multiset $F$ of pairs
+$(x, a)$ of natural numbers is a $k$-Lehmer factorization for some integer $k$, and some pair in
+$F$ has base $x = 1$, then every base of $F$ equals $1$, that is, $F$ is trivial.
+
+Source: Grant Molnar and Guntas Singh, *Spoof Lehmer Factorizations*, INTEGERS 26 (2026),
+Article A33, Proposition 1 (`integers-2026-A33-prop-1`). -/
+theorem isTrivialSpoof_of_isSpoofLehmer_of_one_mem (F : Multiset (ℕ × ℕ))
+    (hL : ∃ k : ℤ, IsSpoofLehmer k F) (h1 : ∃ p ∈ F, p.1 = 1) :
+    IsTrivialSpoof F := by
+  obtain ⟨k, hpos, heq, _⟩ := hL
+  obtain ⟨p, hp, hbase⟩ := h1
+  have hzero : spoofTotient F = 0 := by
+    apply Multiset.prod_eq_zero
+    exact Multiset.mem_map.mpr ⟨p, hp, by simp [hbase]⟩
+  have heval : spoofEval F = 1 := by
+    simpa [hzero, sub_eq_zero] using heq.symm
+  intro q hq
+  have hdvd : (q.1 : ℤ) ∣ spoofEval F :=
+    (dvd_pow_self _ (hpos q hq).2.ne').trans
+      (Multiset.dvd_prod (Multiset.mem_map_of_mem _ hq))
+  rw [heval] at hdvd
+  exact Nat.dvd_one.mp (Int.ofNat_dvd.mp hdvd)
+
+/-- **The Lehmer equation for nontrivial exponent-one factorizations.** If every exponent in
+$F$ is $1$, then $F$ is a nontrivial spoof $k$-Lehmer factorization if and only if it has at least
+two factors, every base is at least $2$, and $k\prod (x-1)=\prod x-1$, with both products taken
+over the bases $x$ with multiplicity. -/
+theorem isSpoofLehmer_nontrivial_iff_of_exponents_eq_one (F : Multiset (ℕ × ℕ)) (k : ℤ)
+    (hexp : ∀ p ∈ F, p.2 = 1) :
+    IsSpoofLehmer k F ∧ ¬ IsTrivialSpoof F ↔
+      2 ≤ F.card ∧ (∀ p ∈ F, 2 ≤ p.1) ∧
+        k * (F.map fun p => (p.1 : ℤ) - 1).prod = (F.map fun p => (p.1 : ℤ)).prod - 1 := by
+  have heval : spoofEval F = (F.map fun p => (p.1 : ℤ)).prod := by
+    unfold spoofEval
+    congr 1
+    exact Multiset.map_congr rfl (fun p hp => by simp [hexp p hp])
+  have htotient : spoofTotient F = (F.map fun p => (p.1 : ℤ) - 1).prod := by
+    unfold spoofTotient
+    congr 1
+    exact Multiset.map_congr rfl (fun p hp => by simp [hexp p hp])
+  constructor
+  · rintro ⟨hL, hnt⟩
+    have hnoOne (p : ℕ × ℕ) (hp : p ∈ F) : p.1 ≠ 1 := fun h =>
+      hnt (isTrivialSpoof_of_isSpoofLehmer_of_one_mem F ⟨k, hL⟩ ⟨p, hp, h⟩)
+    obtain ⟨hpos, heq, hcard⟩ := hL
+    refine ⟨hcard.resolve_right ?_, ?_, by simpa only [heval, htotient] using heq⟩
+    · rintro ⟨p, hp, hgt⟩
+      simp [hexp p hp] at hgt
+    · intro p hp
+      have := hnoOne p hp
+      have := (hpos p hp).1
+      omega
+  · rintro ⟨hcard, hbase, heq⟩
+    refine ⟨⟨?_, by simpa only [heval, htotient] using heq, Or.inl hcard⟩, ?_⟩
+    · intro p hp
+      exact ⟨by have := hbase p hp; omega, by simp [hexp p hp]⟩
+    · intro htriv
+      obtain ⟨p, hp⟩ := Multiset.exists_mem_of_ne_zero
+        (show F ≠ 0 by rintro rfl; simp at hcard)
+      have := hbase p hp
+      have := htriv p hp
+      omega
 
 /-- **Odd spoof factorizations.** A finite multiset $F$ of pairs $(x, a)$ of natural numbers, read
 as a spoof factorization with bases $x$ and exponents $a$, is odd if every base $x$ occurring in

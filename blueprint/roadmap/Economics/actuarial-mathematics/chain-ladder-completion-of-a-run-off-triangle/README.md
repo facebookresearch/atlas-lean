@@ -1,0 +1,16 @@
+# Chain-ladder completion of a run-off triangle
+
+- [Triangle](triangle.md)
+- [Paired Base](paired-base.md)
+- [Factor](factor.md)
+- [Latest](latest.md)
+- [Complete](complete.md)
+- [Complete observed](complete-observed.md)
+- [Complete succ](complete-succ.md)
+- [Factor Product](factor-product.md)
+- [Complete eq prod](complete-eq-prod.md)
+- [Reserve](reserve.md)
+- [Nondecreasing](nondecreasing.md)
+- [One le factor](one-le-factor.md)
+- [Reserve nonneg](reserve-nonneg.md)
+- [Chain-ladder completion of a run-off triangle](chain-ladder-completion.md)

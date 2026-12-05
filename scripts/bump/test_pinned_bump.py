@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
-"""Unit tests for pinned_bump.py. No network, no git, no Lake. Run:
+"""Unit tests for pinned_bump.py and the bump guard workflow's API reads and CLA step.
+No network, no git, no Lake. Run:
 python3 scripts/bump/test_pinned_bump.py
 """
 
+import contextlib
 import hashlib
+import io
 import json
+import os
+import re
 import shutil
+import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -85,10 +93,18 @@ class FakeGitHub(GitHub):
         }
 
     def tags(self, slug):
+        self.tag_calls.append(slug)
         return [{"name": t, "commit": {"sha": SHAS[(slug, t)]}} for t in self._tags.get(slug, [])]
 
     def tag_sha(self, slug, tag):
+        self.tag_calls.append(slug)
         return SHAS.get((slug, tag))
+
+    @property
+    def tag_calls(self):
+        # Every tag lookup, by repository: each stands for an API read of
+        # the repository's tags in the real client.
+        return self.__dict__.setdefault("_tag_calls", [])
 
     def successful_master_build_run(self, slug, sha):
         return self._run_id
@@ -99,7 +115,7 @@ class FakeGitHub(GitHub):
         if path in ("lakefile.toml", "lakefile.lean"):
             if (slug, path) in self._lakefiles:
                 return b"# fixture lakefile\n"
-            raise RuntimeError(
+            raise pinned_bump.GitHubNotFound(
                 f"gh api repos/{slug}/contents/{path} failed: Not Found (HTTP 404)")
         return json.dumps(self._upstream[(slug, ref)]).encode()
 
@@ -111,6 +127,22 @@ class FakeGitHub(GitHub):
 
     def close_pr(self, number, comment):
         raise AssertionError("close_pr should not be called in these tests")
+
+
+class CountingGitHub(FakeGitHub):
+    """FakeGitHub with the real tag lookups, over an `api` that serves the
+    fixture tags and records every path it is asked for."""
+
+    tags = GitHub.tags
+    tag_sha = GitHub.tag_sha
+
+    def api(self, path):
+        self.__dict__.setdefault("api_paths", []).append(path)
+        match = re.fullmatch(r"repos/(.+)/tags\?per_page=100", path)
+        if not match:
+            raise AssertionError(f"unexpected API read: {path}")
+        return [{"name": tag, "commit": {"sha": sha}}
+                for (slug, tag), sha in SHAS.items() if slug == match.group(1)]
 
 
 MODULE_SOURCES = {
@@ -398,7 +430,8 @@ class GuardTests(unittest.TestCase):
                    config_malformed_doc=None, config_malformed_pin=False,
                    config_add_nonmatching_doc=False, config_bad_doc_regex=False,
                    config_unresolved_sha=False, config_bad_group_ref=False,
-                   config_missing_doc_file=False, config_bad_pin_regex=False):
+                   config_missing_doc_file=False, config_bad_pin_regex=False,
+                   unrelated=None, counting=False):
         repo_root = Path(__file__).resolve().parent.parent.parent
         real_config = load_config(repo_root)
         # Physlib is already pinned here; REPL must really be new in these fixtures.
@@ -423,8 +456,9 @@ class GuardTests(unittest.TestCase):
         for dep in real_config["deps"]:
             upstream[(dep["repo"], SHAS[(dep["repo"], "v4.35.0")])] = \
                 upstream_manifest(["batteries", "Qq"])
-        client = FakeGitHub(
+        client = (CountingGitHub if counting else FakeGitHub)(
             tags={}, upstream=upstream, module_sources=MODULE_SOURCES)
+        self.guard_client = client
         if missing_toolchain_tag:
             orig_tag_sha = client.tag_sha
             client.tag_sha = lambda slug, tag: (
@@ -572,7 +606,7 @@ class GuardTests(unittest.TestCase):
             (pr / "scripts" / "bump" / "pinned_deps.json").write_text(
                 json.dumps(pr_config, indent=2, sort_keys=True))
             write_tree(base, "v4.35.0", config=real_config)
-            write_tree(pr, "v4.35.0" if same_pin else "v4.36.0",
+            write_tree(pr, "v4.35.0" if same_pin or unrelated else "v4.36.0",
                        tamper_toolchain=tamper_toolchain,
                        tamper_transitive=tamper_transitive, config=real_config)
             if scope_repoint:
@@ -666,6 +700,10 @@ class GuardTests(unittest.TestCase):
             for tree in (base, pr):
                 with open(tree / "README.md", "a", encoding="utf-8") as f:
                     f.write("https://github.com/leanprover/lean4/releases/tag/v4.35.0\n")
+            if unrelated in ("readme_missing_unlisted", "readme_missing_everywhere"):
+                (pr / "README.md").unlink()
+                if unrelated == "readme_missing_everywhere":
+                    (base / "README.md").unlink()
             if migration != "absent":
                 write_migration_ledgers(
                     base, mathlib_sha=SHAS[("leanprover-community/mathlib4", "v4.35.0")],
@@ -698,7 +736,15 @@ class GuardTests(unittest.TestCase):
             (base / "scripts").mkdir(exist_ok=True)
             (base / pin_policy["path"]).write_text(real_policy)
             shas = {d["name"]: SHAS[(d["repo"], "v4.36.0")] for d in real_config["deps"]}
-            if same_pin:
+            if unrelated:
+                (pr / "scripts").mkdir(exist_ok=True)
+                policy = real_policy
+                if unrelated == "policy_break":
+                    # A pin-policy edit that leaves the mathlib rev rule nothing to match.
+                    policy = "\n".join(line for line in policy.splitlines()
+                                       if 'mathlib.get("rev")' not in line) + "\n"
+                (pr / pin_policy["path"]).write_text(policy)
+            elif same_pin:
                 # Same-pin: the pin-policy file may be restructured
                 # (e.g. a new dep's constants); the guard skips the
                 # bump-only exact check, so an added comment must pass.
@@ -752,7 +798,13 @@ class GuardTests(unittest.TestCase):
             # stale README (left at the old pin) or a tampered one
             # (expected text plus an unrelated edit) must fail. At the
             # same pin, doc edits are unrestricted: an added line passes.
-            if same_pin:
+            if unrelated in ("readme_break", "readme_break_unlisted"):
+                # A doc edit that leaves a doc replacement rule nothing to match.
+                readme = pr / "README.md"
+                readme.write_text(readme.read_text().replace("Lean-v4.35.0", "Lean"))
+            elif unrelated:
+                pass
+            elif same_pin:
                 with open(pr / "README.md", "a", encoding="utf-8") as f:
                     f.write("\nPhyslibExt documentation.\n")
             elif missing_doc:
@@ -765,7 +817,17 @@ class GuardTests(unittest.TestCase):
                     readme += "\nUnrelated doc edit.\n"
                 (pr / "README.md").write_text(readme)
             changed = Path(tmp) / "changed.txt"
-            if changed_guard_only:
+            if unrelated:
+                changed_lines = {
+                    "clean": ["blueprint/roadmap/Example/page.md"],
+                    "readme_break": ["README.md"],
+                    "readme_break_unlisted": ["blueprint/roadmap/Example/page.md"],
+                    "readme_missing_unlisted": ["blueprint/roadmap/Example/page.md"],
+                    "readme_missing_everywhere": ["blueprint/roadmap/Example/page.md"],
+                    "policy_break": [real_config["pin_policy"]["path"]],
+                    "config": ["scripts/bump/pinned_deps.json"],
+                }[unrelated]
+            elif changed_guard_only:
                 changed_lines = ["scripts/bump/pinned_bump.py"]
                 if changed_guard_test:
                     changed_lines.append("scripts/bump/test_pinned_bump.py")
@@ -899,6 +961,53 @@ class GuardTests(unittest.TestCase):
         # Guard-code-only PRs get normal review; they must not fail
         # their own guard run.
         self.assertEqual(self._run_guard(changed_guard_only=True), 0)
+
+    # A pull request that changes no pin file, no config and no file a
+    # replacement rule rewrites makes no tag lookup: each costs an API read
+    # of the installation's budget, on every merge group and pull request.
+    def test_guard_unrelated_change_makes_no_tag_lookup(self):
+        self.assertEqual(self._run_guard(unrelated="clean"), 0)
+        self.assertEqual(self.guard_client.tag_calls, [])
+        self.assertEqual(self._run_guard(unrelated="clean", counting=True), 0)
+        self.assertEqual(self.guard_client.__dict__.get("api_paths", []), [])
+
+    def test_guard_fails_readme_only_rule_break(self):
+        self.assertEqual(self._run_guard(unrelated="readme_break"), 1)
+        self.assertTrue(self.guard_client.tag_calls)
+
+    def test_guard_fails_unlisted_readme_rule_break(self):
+        # The changed-file list does not name README.md, but its bytes
+        # differ from the merge base: the rules still run.
+        self.assertEqual(self._run_guard(unrelated="readme_break_unlisted"), 1)
+
+    def test_guard_fails_missing_rule_target(self):
+        # A doc target the pull request deletes without listing it, or one
+        # neither tree has, still fails the rule check.
+        for unrelated in ("readme_missing_unlisted", "readme_missing_everywhere"):
+            with self.subTest(unrelated=unrelated):
+                self.assertEqual(self._run_guard(unrelated=unrelated), 1)
+
+    def test_guard_fails_policy_only_rule_break(self):
+        self.assertEqual(self._run_guard(unrelated="policy_break"), 1)
+        self.assertTrue(self.guard_client.tag_calls)
+
+    def test_guard_config_only_change_looks_up_tags(self):
+        # Only pinned_deps.json changes, no file a rule rewrites: the rules
+        # still run, and a rule that matches nothing fails.
+        self.assertEqual(self._run_guard(unrelated="config", config_add_doc=True), 0)
+        self.assertTrue(self.guard_client.tag_calls)
+        self.assertEqual(
+            self._run_guard(unrelated="config", config_add_nonmatching_doc=True), 1)
+
+    def test_guard_reads_each_repository_tags_once(self):
+        for kwargs in ({}, {"same_pin": True}, {"changed_only_config": True,
+                                                "config_add_doc": True}):
+            with self.subTest(**kwargs):
+                self.assertEqual(self._run_guard(counting=True, **kwargs), 0)
+                paths = self.guard_client.__dict__.get("api_paths", [])
+                self.assertTrue(paths)
+                self.assertEqual(len(paths), len(set(paths)), paths)
+
 
     def test_config_paths_union_and_defensive(self):
         # Union of base + PR paths; malformed entries skipped, never raised.
@@ -1066,6 +1175,53 @@ class GuardTests(unittest.TestCase):
         problems = pinned_bump._simulate_file_rules(
             [], [], "x" * 1_000_001, [], set(), "oversize")
         self.assertTrue(any("1,000,000-char" in p for p in problems), problems)
+
+    def test_written_regions_pairs_changed_lines(self):
+        # Offsets from the line-by-line diff, with and without a change
+        # in the line count.
+        original = 'mathlib "' + "3" * 40 + '"\nkeep this line\nlean "v4.35.0"\n'
+        current = 'mathlib "' + "4" * 40 + '"\nkeep this line\nlean "v4.36.0"\n'
+        self.assertEqual(
+            pinned_bump._written_regions(original, current), [(9, 49), (76, 77)])
+        self.assertEqual(pinned_bump._written_regions(original, original), [])
+        self.assertEqual(
+            pinned_bump._written_regions("a\nb\nc 1.0\n", "a\nX\nb\nc 2.0\n"),
+            [(2, 4), (8, 9)])
+
+    def test_rule_simulation_fits_budget_on_large_pin_policy(self):
+        # The simulation diffs each added rule's input against the text
+        # before the transition. A whole-file character diff is
+        # quadratic and used up the 10 s budget on the 9 KB pin-policy
+        # file, failing valid same-pin dependency additions as
+        # "timed out".
+        sha_rule = '({name}\\.get\\("rev"\\) != \\(\\s*")[0-9a-f]{{40}}(")'
+        base_config = json.loads(json.dumps(CONFIG))
+        base_config["doc_replacements"] = []
+        base_config["pin_policy"] = {"path": "policy.py", "replacements": [
+            {"pattern": '"v[0-9]+\\.[0-9]+\\.[0-9]+"', "replacement": '"{target}"'},
+            {"pattern": sha_rule.format(name="mathlib"),
+             "replacement": "{g1}{sha:mathlib}{g2}"},
+        ]}
+        pr_config = json.loads(json.dumps(base_config))
+        pr_config["deps"].append({"name": "repl", "repo": "leanprover-community/repl"})
+        pr_config["pin_policy"]["replacements"].append(
+            {"pattern": sha_rule.format(name="repl"), "replacement": "{g1}{sha:repl}{g2}"})
+        filler = "".join(f"# policy note {i}: keep this file in sync\n" for i in range(700))
+        policy = (
+            filler
+            + 'mathlib.get("inputRev") != "v4.35.0"\n'
+            + 'mathlib.get("rev") != ("'
+            + SHAS[("leanprover-community/mathlib4", "v4.35.0")] + '")\n'
+            + filler
+            + 'repl.get("rev") != ("' + SHAS[("leanprover-community/repl", "v4.35.0")] + '")\n'
+        )
+        self.assertGreater(len(policy), 50_000)
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp)
+            (tree / "policy.py").write_text(policy)
+            problems = pinned_bump.validate_replacement_rules(
+                base_config, pr_config, tree, "v4.35.0", FakeGitHub(tags={}))
+        self.assertEqual(problems, [])
 
     def test_tailored_lookahead_is_rejected_and_removable(self):
         tags = ["v4.35.0", "v5.36.1", "v6.37.2"]
@@ -2275,6 +2431,589 @@ class VersionTests(unittest.TestCase):
     def test_release_sorts_after_rc(self):
         self.assertGreater(pinned_bump.version_key("v4.36.0"),
                            pinned_bump.version_key("v4.36.0-rc2"))
+
+
+def http_answer(status, body=b"", headers=()):
+    """What `gh api --include` prints for an HTTP answer."""
+    head = f"HTTP/2.0 {status} Status\n".encode()
+    head += b"".join(f"{name}: {value}\r\n".encode() for name, value in headers)
+    return head + b"Content-Type: application/json\r\n\r\n" + body
+
+
+# (returncode, stdout, stderr) of `gh api --include` for each kind of transient failure.
+TRANSIENT_ANSWERS = {
+    "no answer": (1, b"", b'Get "https://api.github.com/x": dial tcp: i/o timeout'),
+    "empty 200": (0, http_answer(200), b""),
+    "cut-off 200": (0, http_answer(200, b'{"a": '), b""),
+    "cut-off character": (0, http_answer(200, b'"\xe2\x82'), b""),
+    "HTML 502": (1, http_answer(502, b"<html>"), b"gh: HTTP 502"),
+    "503 without its status in gh's message": (1, http_answer(503, b'{"errors": "x"}'),
+                                               b"gh: Service unavailable"),
+    "408": (1, http_answer(408, b"{}"), b"gh: Request Timeout (HTTP 408)"),
+    "200 with a leading zero": (0, http_answer(200, b'{"count": 01, "content": "aGk="}'), b""),
+    "200 with NaN": (0, http_answer(200, b'{"count": NaN, "content": "aGk="}'), b""),
+}
+NOW = 1_800_000_000
+SECONDARY = b'{"message": "You have exceeded a secondary rate limit. Please wait."}'
+
+
+def rate_limited(status, headers, body=b"{}"):
+    return (1, http_answer(status, body, headers), f"gh: rate limited (HTTP {status})".encode())
+
+
+# A rate limit that asks for a wait, and how long it asks for, in seconds, at NOW.
+RATE_LIMITS = {
+    "Retry-After": (rate_limited(403, [("Retry-After", "30")]), 30),
+    "429 with Retry-After": (rate_limited(429, [("Retry-After", "45")]), 45),
+    "no request left": (rate_limited(403, [("X-Ratelimit-Remaining", "0"),
+                                           ("X-Ratelimit-Reset", str(NOW + 20))]), 21),
+    "secondary limit, by its message": (
+        rate_limited(403, [("X-Ratelimit-Remaining", "4000")], SECONDARY), 60),
+    "429 without timing headers": (rate_limited(429, []), 60),
+}
+# A rate limit that asks for more than the guard waits.
+LONG_RATE_LIMITS = {
+    "Retry-After": rate_limited(429, [("Retry-After", "120")]),
+    "no request left": rate_limited(403, [("X-Ratelimit-Remaining", "0"),
+                                          ("X-Ratelimit-Reset", str(NOW + 3600))]),
+}
+# Failures that are not retried; the stderr of the first misleads on purpose.
+PERMANENT_ANSWERS = {
+    "403 that mentions 404": (1, http_answer(403, b"{}", [("X-Ratelimit-Remaining", "4404")]),
+                              b"gh: Not Found (HTTP 404); rate limit; timeout"),
+    "401": (1, http_answer(401, b"{}"), b"gh: Bad credentials (HTTP 401)"),
+    "422": (1, http_answer(422, b"{}"), b"gh: No commit found for SHA: abc (HTTP 422)"),
+    "204": (0, http_answer(204), b""),
+}
+
+
+class GitHubApiRetryTests(unittest.TestCase):
+    """GitHub.api retries a transient failure, judged by HTTP status only."""
+
+    PATH = "repos/o/r/contents/f?ref=abc"
+    OK = (0, http_answer(200, b"[]"), b"")
+
+    def call(self, *outcomes):
+        """Run GitHub.api with each gh call producing the next outcome: an
+        exception to raise, or (returncode, stdout, stderr). Returns the result
+        (or the exception raised), the gh calls, the sleeps and stderr."""
+        calls, sleeps = [], []
+
+        def run(args, **kwargs):
+            calls.append((args, kwargs))
+            outcome = outcomes[len(calls) - 1]
+            if isinstance(outcome, BaseException):
+                raise outcome
+            code, stdout, stderr = outcome
+            return subprocess.CompletedProcess(args, code, stdout, stderr)
+
+        err = io.StringIO()
+        with mock.patch.object(pinned_bump.subprocess, "run", run), \
+                mock.patch.object(pinned_bump.time, "sleep", sleeps.append), \
+                contextlib.redirect_stderr(err):
+            try:
+                result = GitHub("o/r").api(self.PATH)
+            except (RuntimeError, ValueError) as exc:
+                result = exc
+        return result, calls, sleeps, err.getvalue()
+
+    def test_returns_the_json_of_a_200(self):
+        result, calls, sleeps, err = self.call((0, http_answer(200, b'{"a": "\xc3\xa9"}'), b""))
+        self.assertEqual((result, sleeps, err), ({"a": "\u00e9"}, [], ""))
+        self.assertEqual(calls[0][0], ["gh", "api", "--include", self.PATH])
+        self.assertEqual(calls[0][1]["timeout"], 30)
+
+    def test_a_transient_failure_is_retried(self):
+        answers = [*TRANSIENT_ANSWERS.items(), ("timeout", subprocess.TimeoutExpired(["gh"], 30))]
+        for kind, first in answers:
+            with self.subTest(kind):
+                result, calls, sleeps, err = self.call(first, self.OK)
+                self.assertEqual(result, [])
+                self.assertEqual((len(calls), len(sleeps)), (2, 1))
+                self.assertIn(f"::warning::gh api {self.PATH}: attempt 1 of 5 failed", err)
+
+    def test_waits_double_between_attempts(self):
+        result, calls, sleeps, _ = self.call(*[TRANSIENT_ANSWERS["HTML 502"]] * 4, self.OK)
+        self.assertEqual((result, len(calls)), ([], 5))
+        for wait, base in zip(sleeps, (2, 4, 8, 16), strict=True):
+            self.assertTrue(base <= wait <= 2 * base, (wait, base))
+
+    def test_the_last_transient_failure_is_raised_as_before(self):
+        result, calls, sleeps, _ = self.call(*[TRANSIENT_ANSWERS["HTML 502"]] * 5)
+        self.assertNotIsInstance(result, pinned_bump.GitHubNotFound)
+        self.assertEqual(str(result), f"gh api {self.PATH} failed: gh: HTTP 502")
+        self.assertEqual((len(calls), len(sleeps)), (5, 4))
+        result, _, _, _ = self.call(*[TRANSIENT_ANSWERS["empty 200"]] * 5)
+        self.assertIsInstance(result, json.JSONDecodeError)
+        result, _, _, _ = self.call(*[TRANSIENT_ANSWERS["cut-off character"]] * 5)
+        self.assertIsInstance(result, UnicodeDecodeError)
+        result, _, _, _ = self.call(*[subprocess.TimeoutExpired(["gh"], 30)] * 5)
+        self.assertEqual(str(result), f"gh api {self.PATH} failed: no answer within 30 seconds")
+
+    def test_a_404_raises_not_found_at_once(self):
+        result, calls, sleeps, err = self.call(
+            (1, http_answer(404, b'{"message": "Not Found"}'), b"gh: Not Found (HTTP 404)"))
+        self.assertIsInstance(result, pinned_bump.GitHubNotFound)
+        self.assertEqual(str(result), f"gh api {self.PATH} failed: gh: Not Found (HTTP 404)")
+        self.assertEqual((len(calls), sleeps, err), (1, [], ""))
+
+    def test_any_other_status_raises_at_once(self):
+        for kind, answer in PERMANENT_ANSWERS.items():
+            with self.subTest(kind):
+                result, calls, sleeps, err = self.call(answer)
+                self.assertIs(type(result), RuntimeError)
+                self.assertEqual((len(calls), sleeps, err), (1, [], ""))
+        self.assertEqual(str(self.call(PERMANENT_ANSWERS["204"])[0]),
+                         f"gh api {self.PATH} failed: HTTP 204")
+
+    def test_a_rate_limit_waits_as_long_as_it_asks(self):
+        with mock.patch.object(pinned_bump.time, "time", return_value=float(NOW)):
+            for kind, (answer, wait) in RATE_LIMITS.items():
+                with self.subTest(kind):
+                    result, calls, sleeps, _ = self.call(answer, self.OK)
+                    self.assertEqual((result, len(calls), sleeps), ([], 2, [wait]))
+            for kind, answer in LONG_RATE_LIMITS.items():
+                with self.subTest(kind):
+                    result, calls, sleeps, err = self.call(answer, self.OK)
+                    self.assertIs(type(result), RuntimeError)
+                    self.assertEqual((len(calls), sleeps), (1, []))
+                    self.assertIn("longer than the guard waits", err)
+
+    def test_a_second_fallback_wait_fails_at_once(self):
+        for answer in (rate_limited(429, []),
+                       rate_limited(403, [("X-Ratelimit-Remaining", "4000")], SECONDARY)):
+            with self.subTest(answer=answer[1][:12]):
+                result, calls, sleeps, err = self.call(answer, answer, self.OK)
+                self.assertIs(type(result), RuntimeError)
+                self.assertEqual((len(calls), sleeps), (2, [60]))
+                self.assertIn("rate limited for 120 s, longer than the guard waits", err)
+
+    def test_a_retry_notice_is_one_workflow_command(self):
+        _, _, _, err = self.call((1, http_answer(500), b"50%\r\nfine"), self.OK)
+        self.assertEqual(err.count("\n"), 1)
+        self.assertIn("50%25%0D%0Afine", err)
+
+    def test_tags_reads_once_and_returns_a_copy(self):
+        # The per-run tag cache must not be changed through what it returns.
+        client = CountingGitHub(tags={})
+        slug = "leanprover-community/mathlib4"
+        first = client.tags(slug)
+        for entry in first:
+            entry["commit"]["sha"] = "0" * 40
+        first.clear()
+        self.assertEqual(client.tag_sha(slug, "v4.35.0"), SHAS[(slug, "v4.35.0")])
+        self.assertEqual(client.api_paths, [f"repos/{slug}/tags?per_page=100"])
+
+
+class UpstreamConfigFilesTests(unittest.TestCase):
+    def probe(self, lean_error):
+        class Client:
+            def contents(self, slug, path, ref):
+                if path == "lakefile.lean":
+                    raise lean_error
+                return b""
+        return pinned_bump._upstream_config_files(Client(), "o/r", "404" * 13 + "4")
+
+    def test_only_a_404_means_absent(self):
+        self.assertEqual(self.probe(pinned_bump.GitHubNotFound("gh: Not Found (HTTP 404)")),
+                         {"lakefile.toml"})
+        # Any other failure is indeterminate, even when its text mentions 404.
+        self.assertIsNone(self.probe(RuntimeError(
+            "gh api repos/o/r/contents/lakefile.lean?ref=4044 failed: no answer within 30 seconds")))
+
+
+class GuardWorkflowApiReadTests(unittest.TestCase):
+    """bump-guard.yml reads GitHub through gh_api, which retries a transient
+    failure, judged by HTTP status only; download_one tolerates only a 404."""
+
+    WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "bump-guard.yml"
+    FAKE_GH = textwrap.dedent("""\
+        #!/usr/bin/env bash
+        n=$(( $(cat "$FAKE_DIR/count") + 1 ))
+        echo "$n" > "$FAKE_DIR/count"
+        printf '%s\\n' "$*" >> "$FAKE_DIR/calls"
+        cat "$FAKE_DIR/$n.out"
+        cat "$FAKE_DIR/$n.err" >&2
+        exit "$(cat "$FAKE_DIR/$n.code")"
+        """)
+    OK = (0, http_answer(200, b'{"type": "file", "encoding": "base64", "content": "aGVsbG8K"}'), b"")
+    # Valid answers without the wanted value: not retried.
+    WITHOUT_CONTENT = {
+        "directory": (0, http_answer(200, b'[{"name": "f", "type": "file"}]'), b""),
+        "file over 1 MB": (0, http_answer(200, b'{"type": "file", "encoding": "none", "content": ""}'), b""),
+        "no content": (0, http_answer(200, b'{"type": "file", "encoding": "base64"}'), b""),
+        "invalid base64": (0, http_answer(200, b'{"encoding": "base64", "content": "aGVs\\u0000bG8K"}'), b""),
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = cls.WORKFLOW.read_text(encoding="utf-8")
+        helpers = re.search(r"^( +)exec 3>&2\n.*?^\1GH_API_VALUE='\n.*?^\1'\n", cls.text, re.S | re.M)
+        download = re.search(r"^( +)download_one\(\) \{\n.*?^\1\}\n", cls.text, re.S | re.M)
+        assert helpers and download, "gh_api or download_one not found in bump-guard.yml"
+        cls.helpers = textwrap.dedent(helpers.group(0))
+        cls.download_one = textwrap.dedent(download.group(0))
+
+    def run_step(self, command, *outcomes, awk_fails=False, cat_fails=False):
+        """Run `command` after the workflow's helpers, each gh call producing
+        the next (returncode, stdout, stderr). Returns its status, stdout, the
+        stderr of `command`, the job log (fd 3), the gh calls, the sleeps and
+        the guard tree."""
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = Path(tmp)
+            bin_dir = fake / "bin"
+            bin_dir.mkdir()
+            fakes = {"gh": self.FAKE_GH,
+                     "sleep": '#!/usr/bin/env bash\necho "$1" >> "$FAKE_DIR/sleeps"\n',
+                     # As the real one runs `timeout --kill-after=5 30 gh ...`.
+                     "timeout": '#!/usr/bin/env bash\nshift 2\nexec "$@"\n',
+                     # The clock that rate-limit resets are measured against.
+                     "date": f'#!/usr/bin/env bash\necho {NOW}\n'}
+            if awk_fails:
+                fakes["awk"] = "#!/usr/bin/env bash\nexit 2\n"
+            if cat_fails:
+                # Fails to copy only the value gh_api prints, the line "hello".
+                real = shutil.which("cat")
+                fakes["cat"] = (f'#!/usr/bin/env bash\nif [ -f "$1" ] && grep -qx hello "$1"; '
+                                f'then exit 1; fi\nexec {real} "$@"\n')
+            for name, body in fakes.items():
+                (bin_dir / name).write_text(body)
+                (bin_dir / name).chmod(0o755)
+            for n, (code, out, err) in enumerate(outcomes, 1):
+                (fake / f"{n}.code").write_text(str(code))
+                (fake / f"{n}.out").write_bytes(out)
+                (fake / f"{n}.err").write_bytes(err + b"\n" if err else err)
+            (fake / "count").write_text("0")
+            for name in ("calls", "sleeps", "command-err"):
+                (fake / name).write_text("")
+            guard = fake / "guard"
+            script = ("set -euo pipefail\nGITHUB_REPOSITORY=o/r\n" + self.helpers
+                      + self.download_one.replace("/tmp/guard", str(guard))
+                      + command + ' 2>"$FAKE_DIR/command-err"\n')
+            result = subprocess.run(
+                ["bash", "-c", script], capture_output=True, text=True, check=False,
+                env={**os.environ, "FAKE_DIR": tmp,
+                     "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"})
+            tree = {path.relative_to(guard).as_posix(): path.read_bytes()
+                    for path in guard.rglob("*") if path.is_file()} if guard.exists() else {}
+            return (result.returncode, result.stdout, (fake / "command-err").read_text(),
+                    result.stderr, (fake / "calls").read_text().splitlines(),
+                    [int(line) for line in (fake / "sleeps").read_text().split()], tree)
+
+    def read(self, *outcomes):
+        return self.run_step('gh_api "repos/o/r/contents/f?ref=abc" content', *outcomes)
+
+    def download(self, required, *outcomes, **options):
+        return self.run_step(f"download_one tree abc dir/f {required}", *outcomes, **options)
+
+    def test_every_api_read_goes_through_gh_api(self):
+        self.assertNotRegex(self.text, r'(?<![\w-])gh api "repos/')
+        self.assertEqual(len(re.findall(r'\bgh_api "repos/', self.text)), 2)
+        self.assertIn('timeout --kill-after=5 30 gh api --include "$path" >', self.helpers)
+
+    def test_a_200_prints_the_value(self):
+        status, out, err, log, calls, sleeps, _ = self.read(self.OK)
+        self.assertEqual((status, out, err, log, sleeps), (0, "hello\n", "", "", []))
+        self.assertEqual(calls, ["api --include repos/o/r/contents/f?ref=abc"])
+
+    def test_a_transient_failure_is_retried(self):
+        answers = [*TRANSIENT_ANSWERS.items(), ("timeout", (124, b"", b""))]
+        for kind, first in answers:
+            with self.subTest(kind):
+                status, out, err, log, calls, sleeps, _ = self.read(first, self.OK)
+                self.assertEqual((status, out, err), (0, "hello\n", ""))
+                self.assertEqual(len(calls), 2)
+                self.assertEqual(len(sleeps), 1)
+                self.assertTrue(2 <= sleeps[0] <= 3, sleeps)
+                self.assertIn("::warning::gh api repos/o/r/contents/f?ref=abc: attempt 1 of 5 "
+                              "failed", log)
+
+    def test_gives_up_after_five_attempts(self):
+        last = TRANSIENT_ANSWERS["503 without its status in gh's message"]
+        status, out, err, log, calls, sleeps, _ = self.read(
+            *[TRANSIENT_ANSWERS["HTML 502"]] * 4, last)
+        self.assertEqual((status, out), (1, ""))
+        self.assertEqual(err, "gh: Service unavailable\n"
+                              "gh api repos/o/r/contents/f?ref=abc failed: HTTP 503\n")
+        self.assertEqual(len(calls), 5)
+        for wait, base in zip(sleeps, (2, 4, 8, 16), strict=True):
+            self.assertTrue(base <= wait < 2 * base, (wait, base))
+        self.assertEqual(log.count("::warning::"), 4)
+        self.assertIn("::error::gh api repos/o/r/contents/f?ref=abc failed 5 times (503)", log)
+
+    def test_408_is_retried_until_the_attempts_run_out(self):
+        status, _, err, _, calls, sleeps, _ = self.read(*[TRANSIENT_ANSWERS["408"]] * 5)
+        self.assertEqual((status, len(calls), len(sleeps)), (1, 5, 4))
+        self.assertTrue(err.endswith("failed: HTTP 408\n"), err)
+
+    def test_a_rate_limit_waits_as_long_as_it_asks(self):
+        for kind, (answer, wait) in RATE_LIMITS.items():
+            with self.subTest(kind):
+                status, value, _, log, calls, sleeps, _ = self.read(answer, self.OK)
+                self.assertEqual((status, value, len(calls), sleeps), (0, "hello\n", 2, [wait]))
+                self.assertIn(f"retrying in {wait} s", log)
+        for kind, answer in LONG_RATE_LIMITS.items():
+            with self.subTest(kind):
+                status, _, _, log, calls, sleeps, _ = self.read(answer, self.OK)
+                self.assertEqual((status, len(calls), sleeps), (1, 1, []))
+                self.assertIn("longer than the guard waits", log)
+
+    def test_a_second_fallback_wait_fails_at_once(self):
+        for answer in (rate_limited(429, []),
+                       rate_limited(403, [("X-Ratelimit-Remaining", "4000")], SECONDARY)):
+            with self.subTest(answer=answer[1][:12]):
+                status, _, _, log, calls, sleeps, _ = self.read(answer, answer, self.OK)
+                self.assertEqual((status, len(calls), sleeps), (1, 2, [60]))
+                self.assertIn("rate limited for 120 s, longer than the guard waits", log)
+
+    def test_the_value_check_is_strict(self):
+        program = re.search(r"^ *GH_API_VALUE='\n(.*?)\n *'\n", self.text, re.S | re.M).group(1)
+        program = textwrap.dedent(program)
+
+        def check(kind, body):
+            result = subprocess.run([sys.executable, "-c", program, kind], input=body,
+                                    capture_output=True, check=False)
+            self.check_stderr = result.stderr
+            return result.returncode, result.stdout
+
+        self.assertEqual(check("content", b'{"encoding": "base64", "content": "aGVs\\nbG8K\\n"}'),
+                         (0, b"hello\n"))
+        self.assertEqual(check("content", b'{"encoding": "base64", "content": ""}'), (0, b""))
+        for body in (b"", b'{"a": ', b'{"count": 01, "encoding": "base64", "content": "aGk="}',
+                     b'{"count": NaN, "encoding": "base64", "content": "aGk="}', b"<html>",
+                     b'"\xe2\x82"'):
+            with self.subTest(body=body):
+                self.assertEqual(check("content", body), (3, b""))
+        for body in (b'{"encoding": "base64"}', b'{"encoding": "base64", "content": null}',
+                     b'{"encoding": "none", "content": ""}', b'[{"name": "f"}]', b"null",
+                     b'{"encoding": "base64", "content": "aGVs\\u0000bG8K"}',
+                     b'{"encoding": "base64", "content": "aGVsbG8K!"}',
+                     '{"encoding": "base64", "content": "aGVs\u00e9bG8K"}'.encode()):
+            with self.subTest(body=body):
+                self.assertEqual(check("content", body), (1, b""))
+                self.assertNotIn(b"Traceback", self.check_stderr)
+        sha = "0123456789abcdef" * 2 + "01234567"
+        self.assertEqual(check("merge-base", f'{{"merge_base_commit": {{"sha": "{sha}"}}}}'.encode()),
+                         (0, f"{sha}\n".encode()))
+        for value in ("{}", '{"merge_base_commit": null}', f'{{"merge_base_commit": {{"sha": "{sha.upper()}"}}}}',
+                      f'{{"merge_base_commit": {{"sha": "{sha[:-1]}"}}}}',
+                      f'{{"merge_base_commit": {{"sha": "{sha}\\n"}}}}', '{"merge_base_commit": {"sha": 1}}'):
+            with self.subTest(value=value):
+                self.assertEqual(check("merge-base", value.encode()), (1, b""))
+
+    def test_a_404_returns_44_at_once(self):
+        status, out, err, log, calls, sleeps, _ = self.read(
+            (1, http_answer(404, b"{}"), b"gh: Not Found (HTTP 404)"))
+        self.assertEqual((status, out, log, len(calls), sleeps), (44, "", "", 1, []))
+        self.assertIn("gh: Not Found (HTTP 404)", err)
+
+    def test_any_other_status_returns_1_at_once(self):
+        for kind, answer in PERMANENT_ANSWERS.items():
+            with self.subTest(kind):
+                status, out, err, log, calls, sleeps, _ = self.read(answer)
+                self.assertEqual((status, out, log, len(calls), sleeps), (1, "", "", 1, []))
+                self.assertTrue(err.endswith(f"failed: HTTP {answer[1][9:12].decode()}\n"), err)
+
+    def test_a_retry_notice_is_one_workflow_command(self):
+        _, _, _, log, _, _, _ = self.read((1, http_answer(500), b"50%\rfine"), self.OK)
+        self.assertEqual(log.count("\n"), 1)
+        self.assertIn("50%25%0Dfine", log)
+
+    def test_download_one_writes_the_decoded_file(self):
+        status, _, err, _, _, _, tree = self.download("true", self.OK)
+        self.assertEqual((status, err, tree), (0, "", {"tree/dir/f": b"hello\n"}))
+        empty = b'{"type": "file", "encoding": "base64", "content": ""}'
+        status, _, _, _, _, _, tree = self.download("true", (0, http_answer(200, empty), b""))
+        self.assertEqual((status, tree), (0, {"tree/dir/f": b""}))
+        status, _, _, _, calls, _, tree = self.download("false", self.WITHOUT_CONTENT["directory"])
+        self.assertEqual((status, tree, len(calls)), (1, {}, 1))
+
+    def test_download_one_tolerates_only_a_404_of_an_optional_file(self):
+        missing = (1, http_answer(404, b"{}"), b"gh: Not Found (HTTP 404)")
+        status, _, _, _, _, _, tree = self.download("false", missing)
+        self.assertEqual((status, tree), (0, {}))
+        status, _, err, _, _, _, tree = self.download("true", missing)
+        self.assertEqual((status, tree), (1, {}))
+        self.assertIn("gh: Not Found (HTTP 404)", err)
+        for answers in ([PERMANENT_ANSWERS["403 that mentions 404"]],
+                        [TRANSIENT_ANSWERS["HTML 502"]] * 5):
+            status, _, _, _, calls, _, tree = self.download("false", *answers)
+            self.assertEqual((status, tree, len(calls)), (1, {}, len(answers)))
+
+    def test_download_one_fails_when_the_value_cannot_be_copied(self):
+        for fault in ("awk_fails", "cat_fails"):
+            with self.subTest(fault):
+                status, _, _, _, _, _, tree = self.download("true", self.OK, **{fault: True})
+                self.assertEqual((status, tree), (1, {}))
+
+
+
+class GuardWorkflowClaTests(unittest.TestCase):
+    """bump-guard.yml's CLA step: the pull requests a run checks, the Meta CLA
+    app's verdict on each, and a failure that names the pull request."""
+
+    WORKFLOW = Path(__file__).resolve().parents[2] / ".github" / "workflows" / "bump-guard.yml"
+    STEP = "Check that each pull request's author signed the CLA"
+    BASE, A, B, C = "b" * 40, "1" * 40, "2" * 40, "3" * 40
+    REF = "refs/heads/gh-readonly-queue/main/pr-12-" + "b" * 40
+
+    @classmethod
+    def setUpClass(cls):
+        cls.text = cls.WORKFLOW.read_text(encoding="utf-8")
+        step = re.search(r"^( +)- name: " + re.escape(cls.STEP) + r"\n(.*?)(?=^\1- |\Z)", cls.text, re.S | re.M)
+        assert step, "the CLA step is not in bump-guard.yml"
+        cls.step = step.group(2)
+        run = re.search(r"^( +)run: \|\n(.*)", cls.step, re.S | re.M)
+        cls.script = textwrap.dedent(run.group(2))
+
+    def setUp(self):
+        self.ns = {"__name__": "bump_guard_cla"}
+        exec(compile(self.script, "bump-guard.yml (CLA step)", "exec"), self.ns)
+        self.Failure = self.ns["Failure"]
+
+    def commits(self, table):
+        """A commit reader over {sha: (parents, subject)}."""
+        def read(sha):
+            if sha not in table:
+                raise self.Failure(f"commit {sha} of the merge group cannot be fetched")
+            return table[sha]
+        return read
+
+    def group(self):
+        # Three queue entries on BASE: #10, then #11, then #12 at the head.
+        return {
+            self.A: ([self.BASE, "a" * 40], "Merge pull request #10 from someone/branch-a"),
+            self.B: ([self.A, "c" * 40], "Merge pull request #11 from facebookresearch/b"),
+            self.C: ([self.B, "d" * 40], "Merge pull request #12 from fork/c"),
+        }
+
+    def test_the_job_runs_it_on_label_events_with_read_only_checks(self):
+        events = re.search(r"^on:\n(.*?)^\S", self.text, re.S | re.M).group(1)
+        self.assertIn("types: [opened, synchronize, reopened, edited, labeled, unlabeled]", events)
+        permissions = re.search(r"^permissions:\n((?:  .*\n)+)", self.text, re.M).group(1).split()
+        self.assertEqual(permissions, ["contents:", "read", "pull-requests:", "read", "checks:", "read"])
+        self.assertIn("if: ${{ !cancelled() }}", self.step)
+        self.assertIn("shell: python3 {0}", self.step)
+
+    def test_parse_commit_reads_parents_and_subject_past_a_signature(self):
+        raw = ("tree " + "e" * 40 + "\nparent " + self.A + "\nparent " + self.B
+               + "\nauthor A <a@x> 1 +0000\ncommitter GitHub <noreply@github.com> 1 +0000\n"
+               "gpgsig -----BEGIN PGP SIGNATURE-----\n \n wsBcBAABCAAQ\n -----END PGP SIGNATURE-----\n"
+               "\nMerge pull request #7 from o/b\n\nTitle\n")
+        self.assertEqual(self.ns["parse_commit"](raw), ([self.A, self.B], "Merge pull request #7 from o/b"))
+
+    def test_queue_entries_walks_first_parents_from_head_to_base(self):
+        entries = self.ns["queue_entries"](self.BASE, self.C, self.REF, self.commits(self.group()))
+        self.assertEqual(entries, [(12, "d" * 40), (11, "c" * 40), (10, "a" * 40)])
+
+    def test_queue_entries_fails_closed(self):
+        group = self.group()
+        cases = {
+            "not a merge": {**group, self.B: ([self.A], "Merge pull request #11 from o/b")},
+            "another subject": {**group, self.B: ([self.A, "c" * 40], "Merge branch 'main' into b")},
+            "merged twice": {**group, self.B: ([self.A, "c" * 40], "Merge pull request #10 from o/a")},
+            "base unreachable": {**group, self.A: (["f" * 40, "a" * 40], "Merge pull request #10 from o/a")},
+        }
+        for name, table in cases.items():
+            with self.subTest(name), self.assertRaises(self.Failure):
+                self.ns["queue_entries"](self.BASE, self.C, self.REF, self.commits(table))
+        for name, ref in {"another head": self.REF.replace("pr-12", "pr-11"),
+                          "no queue ref": "refs/heads/main", "none": None}.items():
+            with self.subTest(name), self.assertRaises(self.Failure):
+                self.ns["queue_entries"](self.BASE, self.C, ref, self.commits(group))
+        with self.subTest("empty group"), self.assertRaises(self.Failure):
+            self.ns["queue_entries"](self.C, self.C, self.REF, self.commits(group))
+        self.ns["MAX_ENTRIES"] = 2
+        with self.subTest("too long"), self.assertRaises(self.Failure):
+            self.ns["queue_entries"](self.BASE, self.C, self.REF, self.commits(group))
+
+    def test_read_pull_requests_asks_once_for_labels_and_the_apps_check_runs(self):
+        queries = []
+        def query(text):
+            queries.append(text)
+            return {"repository": {
+                "p0": {"author": {"login": "alice"}, "labels": {"nodes": [{"name": "CLA Signed"}]}},
+                "c0": None,
+                "p1": {"author": None, "labels": {"nodes": []}},
+                "c1": {"checkSuites": {"nodes": [{"checkRuns": {"nodes": [{"conclusion": "SUCCESS"}]}}]}},
+            }}
+        pulls = self.ns["read_pull_requests"]([(12, "d" * 40), (11, "c" * 40)], query)
+        self.assertEqual(len(queries), 1)
+        self.assertIn("pullRequest(number: 12)", queries[0])
+        self.assertIn('object(oid: "' + "c" * 40 + '")', queries[0])
+        self.assertIn("filterBy: {appId: 1425812}", queries[0])
+        self.assertIn('checkName: "Meta CLA Check", checkType: LATEST', queries[0])
+        self.assertEqual([(p["number"], p["author"], p["labels"], p["cla_checks"]) for p in pulls],
+                         [(12, "alice", ["CLA Signed"], []), (11, "a deleted account", [], ["SUCCESS"])])
+        with self.assertRaises(self.Failure):
+            self.ns["read_pull_requests"]([(12, "d" * 40)], lambda text: {"repository": {"p0": None}})
+
+    def test_the_label_or_a_successful_check_run_counts_as_signed(self):
+        signed = self.ns["cla_signed"]
+        self.assertTrue(signed({"labels": ["CLA Signed"], "cla_checks": []}))
+        self.assertTrue(signed({"labels": [], "cla_checks": ["FAILURE", "SUCCESS"]}))
+        self.assertFalse(signed({"labels": ["cla signed", "hold"], "cla_checks": ["FAILURE", None]}))
+
+    def run_main(self, env, pulls):
+        self.ns["read_pull_requests"] = lambda entries, query: [
+            {"number": n, "head": h, "author": "bob", **pulls[n]} for n, h in entries]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            status = self.ns["main"]({"GITHUB_REPOSITORY": "o/r", "GH_TOKEN": "t",
+                                      "GITHUB_GRAPHQL_URL": "https://api.invalid/graphql", **env})
+        return status, out.getvalue()
+
+    def test_a_pull_request_run_checks_its_pull_request(self):
+        env = {"EVENT_NAME": "pull_request", "PR_NUMBER": "41", "PR_HEAD_SHA": "e" * 40}
+        status, out = self.run_main(env, {41: {"labels": ["CLA Signed"], "cla_checks": []}})
+        self.assertEqual(status, 0)
+        self.assertIn("PR #41 (bob): CLA signed.", out)
+        status, out = self.run_main(env, {41: {"labels": [], "cla_checks": ["ACTION_REQUIRED"]}})
+        self.assertEqual(status, 1)
+        errors = [line for line in out.splitlines() if line.startswith("::error")]
+        self.assertEqual(len(errors), 1)
+        self.assertIn("PR #41 (bob)", errors[0])
+        self.assertIn("eeeeeeeeeeee", errors[0])
+        with self.assertRaises(self.Failure):
+            self.run_main({**env, "PR_HEAD_SHA": "main"}, {})
+
+    def test_a_merge_group_run_checks_every_pull_request_in_the_group(self):
+        group = self.group()
+        self.ns["Commits"] = lambda directory, url: self.commits(group)
+        env = {"EVENT_NAME": "merge_group", "RUNNER_TEMP": "/nonexistent", "GITHUB_SERVER_URL": "https://x",
+               "MERGE_GROUP_BASE_SHA": self.BASE, "MERGE_GROUP_HEAD_SHA": self.C, "MERGE_GROUP_HEAD_REF": self.REF}
+        signed = {"labels": ["CLA Signed"], "cla_checks": []}
+        status, out = self.run_main(env, {10: signed, 11: {"labels": [], "cla_checks": []}, 12: signed})
+        self.assertEqual(status, 1)
+        errors = [line for line in out.splitlines() if line.startswith("::error")]
+        self.assertEqual(len(errors), 1)
+        self.assertIn("PR #11 (bob)", errors[0])
+        status, _ = self.run_main(env, {10: signed, 11: signed, 12: signed})
+        self.assertEqual(status, 0)
+
+    def test_graphql_retries_transient_failures_only(self):
+        import urllib.error
+        answers = []
+        def urlopen(request, timeout):
+            answer = answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return io.BytesIO(answer)
+        sleeps = []
+        self.ns["time"] = mock.Mock(sleep=sleeps.append)
+        with mock.patch("urllib.request.urlopen", urlopen), contextlib.redirect_stdout(io.StringIO()):
+            answers[:] = [urllib.error.URLError("reset"), b"{\"data\": ", urllib.error.HTTPError("u", 502, "", {}, None),
+                          b'{"errors": [{"type": "RATE_LIMITED", "message": "slow down"}]}', b'{"data": {"x": 1}}']
+            self.assertEqual(self.ns["graphql"]("q", {}, "t", "https://api.invalid/graphql"), {"x": 1})
+            self.assertEqual(sleeps, [2, 4, 8, 16])
+            for answer in (urllib.error.HTTPError("u", 401, "", {}, None),
+                           b'{"errors": [{"type": "NOT_FOUND", "message": "no such pull request"}]}'):
+                answers[:] = [answer]
+                with self.subTest(answer=answer), self.assertRaises(self.Failure):
+                    self.ns["graphql"]("q", {}, "t", "https://api.invalid/graphql")
+            answers[:] = [urllib.error.URLError("down")] * 5
+            with self.assertRaises(self.Failure):
+                self.ns["graphql"]("q", {}, "t", "https://api.invalid/graphql")
 
 
 if __name__ == "__main__":
