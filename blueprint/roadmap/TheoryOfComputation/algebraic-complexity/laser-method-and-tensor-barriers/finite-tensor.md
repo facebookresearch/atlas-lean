@@ -1,3 +1,5 @@
-# Finite Tensor
+# Finite trilinear tensor
 
-A finite-dimensional trilinear tensor with specified coordinate dimensions.
+A trilinear tensor over a field `K` together with its three
+coordinate dimensions: an element of `(K^a ⊗ K^b) ⊗ K^c` for `a = leftDim`, `b = middleDim` and
+`c = rightDim`.

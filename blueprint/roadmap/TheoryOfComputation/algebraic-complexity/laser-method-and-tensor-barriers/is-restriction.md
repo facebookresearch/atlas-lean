@@ -1,3 +1,4 @@
-# Is Restriction
+# Restriction of tensors
 
-`S` is a restriction of `T` by linear maps on the three factors.
+`S` is a restriction of `T` when `S = (a ⊗ b ⊗ c) T` for linear
+maps `a`, `b`, `c` from the three coordinate spaces of `T` to those of `S`.

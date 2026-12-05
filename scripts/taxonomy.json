@@ -3091,6 +3091,7 @@
   "CSLibExt/Complexity/Algebraic/DualMatrixMultiplicationBounds": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Matrix multiplication exponent"},
   "CSLibExt/Complexity/Algebraic/DualMatrixMultiplicationBoundsRectangularNaiveUpper": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Matrix multiplication exponent"},
   "CSLibExt/Complexity/Algebraic/DualMatrixMultiplicationBoundsRectangularOperationRankBridge": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Matrix multiplication exponent"},
+  "CSLibExt/Complexity/Algebraic/FiniteTensor": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Laser Method and Tensor Barriers"},
   "CSLibExt/Complexity/Algebraic/MatrixMultiplication": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Arithmetic circuits for matrix multiplication"},
   "CSLibExt/Complexity/Algebraic/MatrixMultiplicationExponent": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Matrix multiplication exponent"},
   "CSLibExt/Complexity/Algebraic/RankMethodBarrier": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Shifted Partial Derivative Lower Bounds"},
