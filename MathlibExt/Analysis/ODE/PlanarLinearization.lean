@@ -103,10 +103,9 @@ The source's version: for `F` continuously differentiable near `z₀` with a Hur
 `z₀`, the equilibrium `z₀` is asymptotically stable (H. K. Khalil, *Nonlinear Systems*, 3rd ed.,
 Prentice Hall (2002), §4.3, Theorem 4.7).
 
-Source: derived here from
-`MathlibExt.Analysis.ODE.LinearizedStability.globalSolution_decay_of_hasFDerivAt` on `Fin 2 → ℝ`,
-carried to `ℝ × ℝ` along `ContinuousLinearEquiv.finTwoArrow` by
-`MathlibExt.Analysis.ODE.IsLocallyExponentiallyStable.of_continuousLinearEquiv`. -/
+Source: derived here, from the exponential estimate of the indirect method for vector fields on
+the coordinate space `ℝ²` and the invariance of local exponential stability under a linear change
+of coordinates. -/
 theorem isLocallyExponentiallyStable_of_hasFDerivAt {F : ℝ × ℝ → ℝ × ℝ} {z₀ : ℝ × ℝ}
     {L : ℝ × ℝ →L[ℝ] ℝ × ℝ} {a b c d : ℝ} (hF : F z₀ = 0) (hL : HasFDerivAt F L z₀)
     (hLapp : ∀ u v, L (u, v) = (a * u + b * v, c * u + d * v))

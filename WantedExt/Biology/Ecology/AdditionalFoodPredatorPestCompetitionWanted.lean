@@ -21,7 +21,7 @@ equilibria) is proved in `Domains.Biology.Ecology.AdditionalFoodPredatorPestComp
 
 Source: R. D. Parshad, S. Wickramasooriya, K. Antwi-Fordjour and A. Banerjee, "Additional food
 causes predators to explode — unless the predators compete", Internat. J. Bifur. Chaos 33 (2023)
-2350034, arXiv:2208.00153, Section 5.1, Theorems 5.6 and 5.7.
+2350034, numbering of arXiv:2208.00153v1 (the version read): Section 5.1, Theorems 5.6 and 5.7.
 -/
 module
 
@@ -45,8 +45,9 @@ The source's version: for `c > 1 / (2 ξ (1 + α ξ))` there are no limit cycles
 standing hypotheses `δ / (β - δ α) < ξ < 1 / (1 - α)`, for `α > 0`; the proof is Dulac's criterion
 with the factor `1 / (x y)`, whose divergence is `-1/(γ y) + 1/(1 + α ξ + x)² - c ξ / x < 0`.
 
-Source: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee (2023), arXiv:2208.00153,
-Section 5.1, proof of Theorem 5.6, computation (11). -/
+Source: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee, Internat. J. Bifur. Chaos 33 (2023)
+2350034, numbering of arXiv:2208.00153v1 (the version read): Section 5.1, the divergence computation
+in the proof of Theorem 5.6. -/
 public theorem_wanted eq_of_periodic (p : Params) (hξ : 0 < p.ξ)
     (hc : 1 / (2 * p.ξ * (1 + p.α * p.ξ)) < p.c) (z : ℝ → ℝ × ℝ)
     (hz : ∀ t, HasDerivAt z (p.field (z t)) t) (hpos : ∀ t, 0 < (z t).1 ∧ 0 < (z t).2)
@@ -62,8 +63,8 @@ The source's version: Theorem 5.6 states, for `c > 1 / (2 ξ (1 + α ξ))` alone
 only one interior equilibrium and that it is globally attracting, for `α > 0`; its proof uses
 that `(0, y*)` is a saddle, which needs `c > c₃*`, and does not show uniqueness.
 
-Source: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee (2023), arXiv:2208.00153,
-Section 5.1, Theorem 5.6. -/
+Source: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee, Internat. J. Bifur. Chaos 33 (2023)
+2350034, numbering of arXiv:2208.00153v1 (the version read): Section 5.1, Theorem 5.6. -/
 public theorem_wanted tendsto_interiorEquilibrium (p : Params) (hα : p.α < 1)
     (hβ : p.δ * p.α < p.β) (hξ₁ : p.δ / (p.β - p.δ * p.α) < p.ξ) (hξ₂ : p.ξ < 1 / (1 - p.α))
     (hc₃ : p.c₃ < p.c) (hc : 1 / (2 * p.ξ * (1 + p.α * p.ξ)) < p.c) (E : ℝ × ℝ)
@@ -80,12 +81,12 @@ with `x(0) > 0` and `y(0) > 0` tends to the pest-free state `(0, y*)`,
 
 The source's version: Theorem 5.7 states that `(0, y*)` is globally stable with no interior
 equilibrium when `c < c₁*`, with `1 + α ξ + γ` in place of `(1 + α ξ + γ)²` in the third bound,
-for `α > 0`; its proof uses `γ > 1 + α ξ` and the squared bound. Local exponential stability of
-`(0, y*)` and the absence of interior equilibria are proved in
-`Domains.Biology.Ecology.AdditionalFoodPredatorPestCompetition.competition_thresholds`.
+for `α > 0`; its proof uses `γ > 1 + α ξ` and the squared bound. Under these hypotheses
+`(0, y*)` is locally exponentially stable and there is no interior equilibrium (items 2 and 3 of
+the competition thresholds); the statement here is the global attraction.
 
-Source: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee (2023), arXiv:2208.00153,
-Section 5.1, Theorem 5.7. -/
+Source: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee, Internat. J. Bifur. Chaos 33 (2023)
+2350034, numbering of arXiv:2208.00153v1 (the version read): Section 5.1, Theorem 5.7. -/
 public theorem_wanted tendsto_pestFree (p : Params) (hα : p.α < 1) (hβ : p.δ * p.α < p.β)
     (hξ₁ : p.δ / (p.β - p.δ * p.α) < p.ξ) (hξ₂ : p.ξ < 1 / (1 - p.α))
     (hγ : 1 + p.α * p.ξ < p.γ) (hc : p.c < min (min p.c₂ p.c₃) p.slopeBound) (z : ℝ → ℝ × ℝ)
