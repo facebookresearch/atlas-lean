@@ -54,10 +54,11 @@ and `h` solves its differential equation explicitly (`targetFlow`, `hasDerivAt_t
 
 The process starts from the source's initial state (2.13): `h(0) = 1 / γ` and `⌊E (γ - 1)⌋`
 cells of class `𝓔_0`, from the attack-free (pre-attack) equilibrium with densities `1 / γ` and
-`γ - 1` (`initialState_equilibrium`), `⌊μ E⌋` cells of class `𝓔_1`, and no cells of higher classes
-(`initialState`). The source writes the `𝓔_1` value as `e_v(0) = μ E`. In its scaled variables that
-is `μ E²` cells, more than the `E (γ - 1)` cells of `𝓔_0` once `μ E → ∞`, while the sentence before
-it counts `O(μ E)` cells of each `𝓔_1` variant; we read it as `μ E` cells (a derived correction).
+`γ - 1` (`initialState_equilibrium`), `⌊μ E⌋` cells of class `𝓔_1` when `1 ≤ e`, and no cells of
+higher classes (`initialState`). The source writes the `𝓔_1` value as `e_v(0) = μ E`. In its scaled
+variables that is `μ E²` cells, more than the `E (γ - 1)` cells of `𝓔_0` once `μ E → ∞`, while the
+sentence before it counts `O(μ E)` cells of each `𝓔_1` variant; we read it as `μ E` cells (a
+derived correction).
 
 A `State` records `h` and the list of infected cells, each with its class and the index of its
 ancestor at time `0`, so that common ancestry at time `0` is equality of these indices. The jump
@@ -512,9 +513,10 @@ noncomputable def initialState (P : Params) (E : ℕ) (μ : ℝ) : State :=
 /-- **The initial density `1 / γ` and the density `γ - 1` are the attack-free equilibrium.** For
 every `E` and `μ` and for `γ ≠ 0` (`hγ`), the initial target-cell density `h₀ = 1 / γ` and the
 scaled density `γ - 1` of class `𝓔_0` before the floor (the initial state has `⌊E (γ - 1)⌋` such
-cells, besides its `⌊μ E⌋` cells of class `𝓔_1`) satisfy `g (1 - h₀ - (γ - 1) h₀) = 0` and
-`γ h₀ = 1`, so that a cell's infection rate equals its death rate `1` without CTL attack, and
-`(1 - h₀) / h₀ = γ - 1`: the attack-free (pre-attack) equilibrium of the source's (2.5).
+cells, besides its `⌊μ E⌋` cells of class `𝓔_1` when `1 ≤ e`) satisfy
+`g (1 - h₀ - (γ - 1) h₀) = 0` and `γ h₀ = 1`, so that a cell's infection rate equals its death rate
+`1` without CTL attack, and `(1 - h₀) / h₀ = γ - 1`: the attack-free (pre-attack) equilibrium of
+the source's (2.5).
 Source: Leviyang (2012), arXiv:1108.0686v1, Eqs. (2.5) and (2.13). -/
 theorem initialState_equilibrium (P : Params) (E : ℕ) (μ : ℝ) (hγ : P.γ ≠ 0) :
     P.g * (1 - (initialState P E μ).h - (P.γ - 1) * (initialState P E μ).h) = 0 ∧
