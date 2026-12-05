@@ -15,7 +15,11 @@ Pass first to the stable spectral excision presentation. The projective-line loc
 - [The projective-line perfect decomposition](noncommutative-unit-comparison/perfect-projective-line-semiorthogonal-decomposition.md)
 - [Noncommutative Nisnevich-local spectra](noncommutative-unit-comparison/noncommutative-nisnevich-spectra.md)
 
+- [Excision and weak excision coincide for stable values](stable-noncommutative-foundations/stable-weak-excision-comparison.md)
+- [The suspended noncommutative projective-line sphere is the unit](stable-noncommutative-foundations/suspended-projective-line-unit.md)
+- [Spectrum objects of a presentable ∞-category](../../../../CategoryTheory/higher-categories/stable-infinity-categories/spectrum-objects.md)
+
 ## Sources
 
-- Bachmann–Hoyois, Norms in motivic homotopy theory, Astérisque 425 (2021) — [source edition](https://doi.org/10.24033/ast.1147), Lemmas 15.10–15.11 and Remark 15.12, complete stabilized section/cofiber proof.
+- Bachmann–Hoyois, Norms in motivic homotopy theory, [Astérisque 425 (2021)](https://doi.org/10.24033/ast.1147); locators in the [author copy dated 28 May 2020](https://hoyois.app.uni-regensburg.de/papers/norms.pdf), Lemmas 15.10–15.11 and Remark 15.12, complete stabilized section/cofiber proof.
 - Robalo, Erratum to the 2014 thesis and the 2015 Advances article — [source edition](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/robalo15a.pdf), Description of the corrected stability error.

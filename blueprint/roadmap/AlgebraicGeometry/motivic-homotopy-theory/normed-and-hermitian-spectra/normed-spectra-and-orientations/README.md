@@ -29,3 +29,9 @@ The statements below develop normed spectra and orientations.
 - [Witt spectrum periodicity](kw-periodicity.md)
 
 - [Noncommutative unit comparison](noncommutative-unit-comparison/README.md)
+
+- [Stable noncommutative foundations](stable-noncommutative-foundations/README.md)
+
+- [Noncommutative norms and weighted bars](noncommutative-norm-construction/README.md)
+
+- [The noncommutative S construction and spectral unit](noncommutative-s-construction/README.md)

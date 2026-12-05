@@ -20,3 +20,5 @@ Bicategories and 2-categories: lax, oplax and pseudofunctors, their transformati
 - [Categorical traces](categorical-traces/README.md)
 
 - [Additivity in infinity-categories](semiadditivity/README.md)
+
+- [Categories of spans](categories-of-spans/README.md)
