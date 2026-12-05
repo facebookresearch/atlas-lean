@@ -32,6 +32,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageThree
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodPowersOfTwo
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageSignedGeometric
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageTwoAdicPeriodFour
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqOne
 
 /-!
 # Period lengths modulo `n` and averages of second-order recurrences
@@ -44,6 +45,8 @@ omitted as recorded in the source audit). The theorem `degenerate_secondOrder_su
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageDegenerateSecondOrderSums`.
 The theorem `lucasU_sum_dvd_iff_of_p_eq_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumDvdIffOfPEqOne`.
+The theorem `lucasUPeriod_of_q_eq_one` is proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqOne`.
 The definition `lucasAllAveragesIntegral` and the proofs of `secondOrder_sum_formula` and
 `lcm_mem_lucasAverageSet` are in `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage`.
 
@@ -368,23 +371,6 @@ public theorem_wanted lucasUPeriod_of_q_eq_neg_one (params : LucasSequenceParams
       (lucasURestrictedPeriod params m % 2 = 1 →
           lucasUPeriod params m = 4 * lucasURestrictedPeriod params m)) ∧
     (¬ (m = 2 ∧ Odd params.p) → Even (lucasUPeriod params m))
-
-/-- **Period and restricted period of Lucas sequences with $Q = 1$.** Let $U$ be the Lucas
-sequence with integer parameters $P$ and $Q = 1$, where the pair $(P, Q)$ is nondegenerate, and
-write $\pi(m)$ and $\rho(m)$ for the period and the restricted period of $U$ modulo $m$. Let
-$m \ge 2$. Then $\pi(m) = \rho(m)$ or $\pi(m) = 2\rho(m)$, and if $m = \ell^i$ for an odd prime
-$\ell$ and some $i \ge 1$ and $\rho(m)$ is even, then $\pi(m) = 2\rho(m)$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Corollary 3.2
-(`integers-2024-A36-cor-3-2`). -/
-public theorem_wanted lucasUPeriod_of_q_eq_one (params : LucasSequenceParams)
-    (hq : params.q = 1) (hnd : IsNondegenerateLucasPair params.p params.q) (m : ℕ) (hm : 2 ≤ m) :
-    (lucasUPeriod params m = lucasURestrictedPeriod params m ∨
-      lucasUPeriod params m = 2 * lucasURestrictedPeriod params m) ∧
-    ∀ ℓ i : ℕ, ℓ.Prime → ℓ ≠ 2 → 1 ≤ i → m = ℓ ^ i →
-      Even (lucasURestrictedPeriod params m) →
-        lucasUPeriod params m = 2 * lucasURestrictedPeriod params m
 
 /-- **Primes dividing the discriminant when $Q = \pm 1$.** Let $U = U(P, Q)$ be a Lucas sequence
 and let $\ell$ be a prime dividing its discriminant $D = P^2 - 4Q$. Write $\pi_U(m)$ and

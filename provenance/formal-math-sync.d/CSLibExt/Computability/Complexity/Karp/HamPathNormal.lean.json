@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "CSLibExt/Computability/Complexity/Karp/HamPathNormal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "29b5cbd7d7bfcfd288eaedba5c784f4b0f58cb6c668869cf24f2520675dbf230", "rationale": "Record the ATLAS-side changes already merged in b00e7e777b8ab3a0b72f5c7d27ca48f938461ab0 (Restate CSLibExt computability docstrings flagged by the Atlas wiki audit (2 of 4)); the previous published hash predates those changes. For the v4.36.0 toolchain bump, it now refers to the declarations formerly in the namespace `Cslib.Logic.PL` by their names in `Cslib.Logic.LegacyPL`, because CSLib v4.36.0 declares its new `Proposition` as `Cslib.Logic.PL.Proposition`; formal-math needs the same renaming when it moves to v4.36.0. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "d1ef6b6bb674278a204bc55bba3bfab9ccbf9fa4872b6d712e256f843071b0bd"}
+  ]
+}

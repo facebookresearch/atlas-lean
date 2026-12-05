@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Ramanujan/Part1Ch3Entry10Example1SqrtPoissonAsymptotic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "aabcc7baa9d3dd937af6acf6622c18647b0bca46f7659ba82a5c91731b31d6bf", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "45ece20b7ff60073a8ebd353064c6e285424d6d3996a70d112e83fbf5dc7df11"}
+  ]
+}
