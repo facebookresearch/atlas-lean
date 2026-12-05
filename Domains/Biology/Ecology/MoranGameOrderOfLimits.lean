@@ -24,7 +24,57 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Weak selection and large population size in the Moran game (draft)
+# Weak selection and large population size in the two-strategy Moran game
+
+In the Moran process with `N` individuals of types `A` and `B` and payoff matrix
+`!![a, b; c, d]`, the fitnesses with `i` individuals of type `A` are
+`f_A(i) = (a (i-1) + b (N-i)) / (N-1)` and `f_B(i) = (c i + d (N-i-1)) / (N-1)`
+(`MoranGameGraphShapes.fitA` and `fitB` with selection parameter `1`). For `N ≥ 2` and positive
+payoffs, `ρ_A = fixation N a b c d 1 1` and `ρ_B = 1 - fixation N a b c d 1 (N - 1)` are the
+fixation probabilities of a single `A` and of a single `B`
+(`MoranGameGraphShapes.moranGame_fixation_graph_shapes`). Weak selection replaces each payoff `x`
+by `1 + w x` with `w > 0` small. Sample and Allen compare the two ways of combining the limits
+`w → 0` and `N → ∞`: the wN limit, weak selection first, and the Nw limit, large population
+first.
+
+## Main definitions
+
+* `HoldsWN`, `HoldsNW`: a statement about `(N, w)` holds in the wN, resp. the Nw, limit.
+* `AsympWN`, `AsympNW`: `f ∼ g + o(w)` in the wN, resp. the Nw, limit.
+
+## Main results
+
+* `moranGame_weakSelection_largePopulation`: for all real payoffs, the wN expansion
+  `ρ_A ∼ 1/N + (w/6)(a + 2b - c - 2d) + o(w)` and the wN criteria for `ρ_A > 1/N` and for
+  `ρ_A > ρ_B`; for positive payoffs, the limit of `ρ_A` as `N → ∞`; and for all real payoffs, the
+  Nw expansions of `ρ_A` and the Nw criteria for `ρ_A > 1/N` and for `ρ_A > ρ_B`, with the
+  borderline case `a + b = c + d` of the source's Corollaries 5, 7 and 9 corrected.
+
+## Proof
+
+For `N ≥ 2` and positive payoffs, `ρ_A = (∑_{k<N} t_k)⁻¹` with
+`t_k = ∏_{j=1}^{k} f_B(j) / f_A(j)`, and `ρ_B = t_{N-1} ρ_A`. Under weak selection both are
+differentiable in `w` near `0`, with explicit derivatives at `w = 0`, which give the wN
+statements. In the borderline case `a + 2b = c + 2d`, `b = c`, `a ≠ b` the derivative of `ρ_A`
+at `w = 0` vanishes, and for `N ≥ 3` the sign of `ρ_A - 1/N` comes from
+`∑_k t_k ≥ N + ∑_k log t_k` and the positive second derivative of `∑_k log t_k` at `w = 0`.
+
+For the large-population limit at positive payoffs, `log t_k` is a right Riemann sum of
+`log (d + x (c - d))` minus a left Riemann sum of `log (b + x (a - b))` on the mesh `1 / (N - 1)`,
+so it lies within a constant of `(N - 1) G(k / (N - 1))`, where `G(y) = ∫_0^y log f̃` with the
+monotone `f̃(x) = (d + x (c - d)) / (b + x (a - b))`, and `G(1) = I`. Geometric bounds from the
+convexity or concavity of `G` and dominated convergence of series give the limits of
+`∑_k t_k`; when `I = 0` the trapezoidal rule gives `t_{N-1} → √(a c / (b d))`. The same estimates
+compare `ρ_A` with `1/N` and with `ρ_B` for large `N` (Theorems 6 and 8 of the source). The Nw
+statements follow by applying them to the payoffs `1 + w x`: the sign of `I` is that of
+`c + d - a - b` for all small `w > 0` when `a + b ≠ c + d`, and that of `(a - c)(c - b)` for
+every `w > 0` with positive payoffs `1 + w x` when `a + b = c + d`.
+
+## References
+
+* C. Sample and B. Allen, *The limits of weak selection and large population size in
+  evolutionary game theory*, arXiv:1610.07081v1 (2016), Definitions 1–4, Theorems 1–4, 6 and 8
+  and Corollaries 5, 7 and 9.
 -/
 
 @[expose] public section
@@ -37,6 +87,50 @@ namespace Domains.Biology.Ecology.MoranGameOrderOfLimits
 open Domains.Biology.Ecology.MoranGameGraphShapes
 open MathlibExt.Probability.BirthDeathChain
 open MathlibExt.Analysis.Integration
+
+/-! ### The two orders of limits -/
+
+/-- **Statement true in the wN limit of weak selection and large population.** A statement
+`S N w` about a population size `N : ℕ` and a selection strength `w : ℝ` holds in the wN limit
+when `∃ N₀, ∀ N ≥ N₀, ∃ w₀ > 0, ∀ w, 0 < w → w < w₀ → S N w`.
+
+Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
+evolutionary game theory", arXiv:1610.07081 (2016), Definition 1. -/
+def HoldsWN (S : ℕ → ℝ → Prop) : Prop :=
+  ∃ N₀ : ℕ, ∀ N ≥ N₀, ∃ w₀ > 0, ∀ w : ℝ, 0 < w → w < w₀ → S N w
+
+/-- **Statement true in the Nw limit of large population and weak selection.** A statement
+`S N w` about a population size `N : ℕ` and a selection strength `w : ℝ` holds in the Nw limit
+when `∃ w₀ > 0, ∀ w, 0 < w → w < w₀ → ∃ N₀, ∀ N ≥ N₀, S N w`.
+
+Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
+evolutionary game theory", arXiv:1610.07081 (2016), Definition 3. -/
+def HoldsNW (S : ℕ → ℝ → Prop) : Prop :=
+  ∃ w₀ > 0, ∀ w : ℝ, 0 < w → w < w₀ → ∃ N₀ : ℕ, ∀ N ≥ N₀, S N w
+
+/-- **Expansion `f ∼ g + o(w)` in the wN limit of weak selection and large population.** For
+`f g : ℕ → ℝ → ℝ`: there is `R : ℕ → ℝ → ℝ` with `f N w = g N w + w R N w` for every `N` and
+every `w > 0`, and there is `L : ℕ → ℝ` with `R N w → L N` as `w → 0` through `w > 0` for every
+large enough `N`, and `L N → 0` as `N → ∞`; that is, `lim_{N → ∞} lim_{w → 0⁺} R N w = 0`.
+
+Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
+evolutionary game theory", arXiv:1610.07081 (2016), Definition 2. -/
+def AsympWN (f g : ℕ → ℝ → ℝ) : Prop :=
+  ∃ R : ℕ → ℝ → ℝ, (∀ N, ∀ w > 0, f N w = g N w + w * R N w) ∧
+    ∃ L : ℕ → ℝ, (∀ᶠ N in atTop, Tendsto (R N) (𝓝[>] 0) (𝓝 (L N))) ∧ Tendsto L atTop (𝓝 0)
+
+/-- **Expansion `f ∼ g + o(w)` in the Nw limit of large population and weak selection.** For
+`f g : ℕ → ℝ → ℝ`: there is `R : ℕ → ℝ → ℝ` with `f N w = g N w + w R N w` for every `N` and
+every `w > 0`, and there is `L : ℝ → ℝ` with `R N w → L w` as `N → ∞` for every small enough
+`w > 0`, and `L w → 0` as `w → 0` through `w > 0`; that is,
+`lim_{w → 0⁺} lim_{N → ∞} R N w = 0`.
+
+Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
+evolutionary game theory", arXiv:1610.07081 (2016), Definition 4. -/
+def AsympNW (f g : ℕ → ℝ → ℝ) : Prop :=
+  ∃ R : ℕ → ℝ → ℝ, (∀ N, ∀ w > 0, f N w = g N w + w * R N w) ∧
+    ∃ L : ℝ → ℝ, (∀ᶠ w in 𝓝[>] 0, Tendsto (fun N => R N w) atTop (𝓝 (L w))) ∧
+      Tendsto L (𝓝[>] 0) (𝓝 0)
 
 variable {a b c d : ℝ}
 
@@ -244,7 +338,9 @@ private noncomputable def ell (a b c d x : ℝ) : ℝ :=
 
 private noncomputable def G (a b c d y : ℝ) : ℝ := ∫ x in (0 : ℝ)..y, ell a b c d x
 
--- `log t_k` is a right Riemann sum of `log φ_B` minus a left Riemann sum of `log φ_A`.
+-- For `N ≥ 2`, positive payoffs and `k ≤ N - 1`, `log t_k` is a right Riemann sum of
+-- `log (d + x (c - d))` minus a left Riemann sum of `log (b + x (a - b))`, on the mesh
+-- `1 / (N - 1)`.
 private theorem log_tp_eq {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) {k : ℕ} (hk : k ≤ N - 1) :
     log (tp N a b c d k) =
@@ -290,7 +386,7 @@ private theorem abs_log_tp_sub_le {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 
         ring
     _ ≤ _ := (abs_sub _ _).trans (add_le_add hB1 hA2)
 
--- The two exponential bounds on `t_k` that the Riemann-sum bound gives.
+-- The two exponential bounds on `t_k` that the Riemann-sum bound gives (same hypotheses).
 private theorem tp_le_exp {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) {k : ℕ} (hk : k ≤ N - 1) :
     tp N a b c d k ≤ exp (((N - 1 : ℕ) : ℝ) * G a b c d (k / ((N - 1 : ℕ) : ℝ)) +
@@ -320,7 +416,7 @@ private theorem intervalIntegrable_ell (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (h
 
 private theorem G_zero : G a b c d 0 = 0 := by simp [G]
 
--- `G y - G x = ∫_x^y ℓ` on `[0, 1]`.
+-- For positive payoffs and `x, y ∈ [0, 1]`, `G y - G x = ∫_x^y ℓ`.
 private theorem G_sub_G (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) {x y : ℝ}
     (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc (0 : ℝ) 1) :
     G a b c d y - G a b c d x = ∫ t in x..y, ell a b c d t := by
@@ -328,7 +424,7 @@ private theorem G_sub_G (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) {x y
   exact intervalIntegral.integral_interval_sub_left (intervalIntegrable_ell ha hb hc hd h0 hy)
     (intervalIntegrable_ell ha hb hc hd h0 hx)
 
--- The page's integral `I` is `G 1`.
+-- For positive payoffs, `I = ∫_0^1 log ((d + x (c - d)) / (b + x (a - b))) dx` is `G 1`.
 private theorem integral_log_div_eq_G (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) :
     ∫ x in (0 : ℝ)..1, log ((d + x * (c - d)) / (b + x * (a - b))) = G a b c d 1 := by
   unfold G
@@ -341,7 +437,8 @@ private theorem ell_zero : ell a b c d 0 = log d - log b := by simp [ell]
 
 private theorem ell_one : ell a b c d 1 = log c - log a := by simp [ell]
 
--- `ℓ` is monotone when `a d ≤ b c` and antitone when `b c ≤ a d`, strictly if strictly.
+-- For positive payoffs, `ℓ` is monotone on `[0, 1]` when `a d ≤ b c` and antitone when
+-- `b c ≤ a d`, strictly if the inequality is strict.
 private theorem ell_le_ell (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (h : a * d ≤ b * c) {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc (0 : ℝ) 1)
     (hxy : x ≤ y) : ell a b c d x ≤ ell a b c d y := by
@@ -402,7 +499,7 @@ private theorem ell_monotoneOn (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < 
     (h : a * d ≤ b * c) : MonotoneOn (ell a b c d) (Set.Icc 0 1) :=
   fun _ hx _ hy hxy => ell_le_ell ha hb hc hd h hx hy hxy
 
--- Chord bounds for the primitive of a monotone `ℓ`.
+-- Chord bounds for `G` when the payoffs are positive and `ℓ` is monotone (`a d ≤ b c`).
 private theorem G_le_mul_G_one (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (h : a * d ≤ b * c) {y : ℝ} (hy : y ∈ Set.Icc (0 : ℝ) 1) :
     G a b c d y ≤ y * G a b c d 1 := by
@@ -432,7 +529,7 @@ private theorem G_le_two_mul_one_sub (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd 
   rw [← G_sub_G ha hb hc hd hhalf hyI, ← G_sub_G ha hb hc hd hhalf h1, hG1] at this
   nlinarith
 
--- Bounds for the primitive of an antitone `ℓ`.
+-- Bounds for `G` when the payoffs are positive and `ℓ` is antitone (`b c ≤ a d`).
 private theorem G_sub_G_le_of_anti (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (h : b * c ≤ a * d) {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1) (hy : y ∈ Set.Icc (0 : ℝ) 1)
     (hxy : x ≤ y) : G a b c d y - G a b c d x ≤ (y - x) * ell a b c d x := by
@@ -461,7 +558,7 @@ private theorem tendsto_div_natCast_sub_one (r : ℝ) :
     Tendsto (fun N : ℕ => r / ((N : ℝ) - 1)) atTop (𝓝 0) :=
   tendsto_const_nhds.div_atTop tendsto_natCast_sub_one
 
--- For fixed `j`, `f_B(j) / f_A(j) → d / b` as `N → ∞`.
+-- For `b ≠ 0` and fixed `j`, `f_B(j) / f_A(j) → d / b` as `N → ∞`.
 private theorem tendsto_ratio_start (hb : b ≠ 0) (j : ℕ) :
     Tendsto (fun N : ℕ => fitB N c d 1 j / fitA N a b 1 j) atTop (𝓝 (d / b)) := by
   have hB : Tendsto (fun N : ℕ => d + (j : ℝ) / ((N : ℝ) - 1) * (c - d)) atTop (𝓝 d) := by
@@ -475,7 +572,7 @@ private theorem tendsto_ratio_start (hb : b ≠ 0) (j : ℕ) :
   simp only [Pi.div_apply]
   rw [fitB_one_eq hN, fitA_one_eq hN]
 
--- For fixed `k`, `t_k → (d / b) ^ k` as `N → ∞`.
+-- For `b ≠ 0` and fixed `k`, `t_k → (d / b) ^ k` as `N → ∞`.
 private theorem tendsto_tp (hb : b ≠ 0) (k : ℕ) :
     Tendsto (fun N => tp N a b c d k) atTop (𝓝 ((d / b) ^ k)) := by
   have := tendsto_finsetProd (range k)
@@ -483,7 +580,7 @@ private theorem tendsto_tp (hb : b ≠ 0) (k : ℕ) :
   simp only [prod_const, card_range] at this
   exact this
 
--- For fixed `i`, `f_A(N-1-i) / f_B(N-1-i) → a / c` as `N → ∞`.
+-- For `c ≠ 0` and fixed `i`, `f_A(N-1-i) / f_B(N-1-i) → a / c` as `N → ∞`.
 private theorem tendsto_ratio_end (hc : c ≠ 0) (i : ℕ) :
     Tendsto (fun N : ℕ => fitA N a b 1 (N - 1 - i) / fitB N c d 1 (N - 1 - i)) atTop
       (𝓝 (a / c)) := by
@@ -514,12 +611,13 @@ private theorem tendsto_ratio_end (hc : c ≠ 0) (i : ℕ) :
   simp only [Pi.div_apply]
   rw [fitA_one_eq hN2, fitB_one_eq hN2, hcast, e1, e2]
 
--- The products `u_l = ∏_{i<l} f_A(N-1-i) / f_B(N-1-i)`, with `t_{N-1-l} = t_{N-1} u_l`.
-private noncomputable def up' (N : ℕ) (a b c d : ℝ) (l : ℕ) : ℝ :=
+-- The products `u_l = ∏_{i<l} f_A(N-1-i) / f_B(N-1-i)`; for `c ≠ 0`, `u_l → (a / c) ^ l`, and
+-- for `N ≥ 2`, positive payoffs and `l ≤ N - 1`, `t_{N-1-l} = t_{N-1} u_l`.
+private noncomputable def tailProd (N : ℕ) (a b c d : ℝ) (l : ℕ) : ℝ :=
   ∏ i ∈ range l, fitA N a b 1 (N - 1 - i) / fitB N c d 1 (N - 1 - i)
 
-private theorem tendsto_up' (hc : c ≠ 0) (l : ℕ) :
-    Tendsto (fun N => up' N a b c d l) atTop (𝓝 ((a / c) ^ l)) := by
+private theorem tendsto_tailProd (hc : c ≠ 0) (l : ℕ) :
+    Tendsto (fun N => tailProd N a b c d l) atTop (𝓝 ((a / c) ^ l)) := by
   have := tendsto_finsetProd (range l)
     (fun i _ => tendsto_ratio_end (a := a) (b := b) (d := d) hc i)
   simp only [prod_const, card_range] at this
@@ -527,16 +625,16 @@ private theorem tendsto_up' (hc : c ≠ 0) (l : ℕ) :
 
 private theorem tp_sub_eq {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) {l : ℕ} (hl : l ≤ N - 1) :
-    tp N a b c d (N - 1 - l) = tp N a b c d (N - 1) * up' N a b c d l := by
+    tp N a b c d (N - 1 - l) = tp N a b c d (N - 1) * tailProd N a b c d l := by
   induction l with
-  | zero => simp [up']
+  | zero => simp [tailProd]
   | succ l ih =>
     have hfB : 0 < fitB N c d 1 (N - 1 - l) := fitB_pos hN hc hd zero_le_one le_rfl (by omega)
     have hfA : 0 < fitA N a b 1 (N - 1 - l) :=
       fitA_pos hN ha hb zero_le_one le_rfl (by omega) (by omega)
     have hstep := tp_succ N a b c d (N - 1 - (l + 1))
     rw [show N - 1 - (l + 1) + 1 = N - 1 - l by omega, ih (by omega)] at hstep
-    rw [up', prod_range_succ, ← up']
+    rw [tailProd, prod_range_succ, ← tailProd]
     field_simp at hstep ⊢
     linear_combination -hstep
 
@@ -591,7 +689,7 @@ private theorem mul_G_le {N k : ℕ} (hN : 2 ≤ N) {δ : ℝ}
         mul_le_mul_of_nonneg_left hG hM.le
     _ = -δ * k := by field_simp
 
--- For `b ≤ d`, `∑_{k<N} t_k → ∞`.
+-- For positive payoffs and `b ≤ d`, `∑_{k<N} t_k → ∞`.
 private theorem tendsto_sum_tp_atTop_of_le (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hbd : b ≤ d) : Tendsto (fun N => ∑ k ∈ range N, tp N a b c d k) atTop atTop := by
   rw [tendsto_atTop]
@@ -610,7 +708,7 @@ private theorem tendsto_sum_tp_atTop_of_le (ha : 0 < a) (hb : 0 < b) (hc : 0 < c
   exact sum_le_sum_of_subset_of_nonneg (range_subset_range.2 (by omega)) fun k hk _ =>
     (tp_pos (by omega) ha hb hc hd (by rw [mem_range] at hk; omega)).le
 
--- `t_{N-1} ≥ exp (M G 1 - C₀)` and `t_{N-1} ≤ exp (M G 1 + C₀)`.
+-- For `N ≥ 2` and positive payoffs, `exp (M G 1 - C₀) ≤ t_{N-1} ≤ exp (M G 1 + C₀)`.
 private theorem exp_le_tp_last {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) :
     exp (((N - 1 : ℕ) : ℝ) * G a b c d 1 - C₀ a b c d) ≤ tp N a b c d (N - 1) := by
@@ -626,7 +724,7 @@ private theorem tp_last_le_exp {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b
 private theorem tendsto_natCast_sub_one' : Tendsto (fun N : ℕ => ((N - 1 : ℕ) : ℝ)) atTop atTop :=
   tendsto_natCast_atTop_atTop.comp (tendsto_sub_atTop_nat 1)
 
--- For `G 1 > 0`, `t_{N-1} → ∞`.
+-- For positive payoffs and `G 1 > 0`, `t_{N-1} → ∞`.
 private theorem tendsto_tp_last_atTop (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hI : 0 < G a b c d 1) : Tendsto (fun N => tp N a b c d (N - 1)) atTop atTop := by
   have hlin : Tendsto (fun N : ℕ => ((N - 1 : ℕ) : ℝ) * G a b c d 1 - C₀ a b c d) atTop
@@ -637,7 +735,7 @@ private theorem tendsto_tp_last_atTop (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd
   filter_upwards [eventually_ge_atTop 2] with N hN
   exact exp_le_tp_last hN ha hb hc hd
 
--- For `G 1 < 0`, `t_{N-1} → 0`.
+-- For positive payoffs and `G 1 < 0`, `t_{N-1} → 0`.
 private theorem tendsto_tp_last_zero (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hI : G a b c d 1 < 0) : Tendsto (fun N => tp N a b c d (N - 1)) atTop (𝓝 0) := by
   have hlin : Tendsto (fun N : ℕ => ((N - 1 : ℕ) : ℝ) * G a b c d 1 + C₀ a b c d) atTop
@@ -649,7 +747,7 @@ private theorem tendsto_tp_last_zero (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd 
   · filter_upwards [eventually_ge_atTop 2] with N hN
     exact tp_last_le_exp hN ha hb hc hd
 
--- For `d < b` and `G 1 < 0`, `∑_{k<N} t_k → b / (b - d)`.
+-- For positive payoffs, `d < b` and `G 1 < 0`, `∑_{k<N} t_k → b / (b - d)`.
 private theorem tendsto_sum_tp_of_neg (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hbd : d < b) (hI : G a b c d 1 < 0) :
     Tendsto (fun N => ∑ k ∈ range N, tp N a b c d k) atTop (𝓝 (b / (b - d))) := by
@@ -682,7 +780,7 @@ private theorem tendsto_sum_tp_of_neg (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd
   rw [C₀] at *
   nlinarith
 
--- For `a d < b c` and `G 1 = 0`, `G (1/2) < 0`.
+-- For positive payoffs, `a d < b c` and `G 1 = 0`, `G (1/2) < 0`.
 private theorem G_half_neg (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (h : a * d < b * c) (hG1 : G a b c d 1 = 0) : G a b c d (1 / 2) < 0 := by
   have hhalf : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
@@ -712,7 +810,8 @@ private theorem contDiffOn_log_affine {p q : ℝ} (hp : 0 < p) (hq : 0 < q) :
   ((contDiff_const.add (contDiff_id.mul contDiff_const)).contDiffOn).log
     fun _ hx => (affine_pos hp hq hx).ne'
 
--- **Endpoint correction.** `log t_{N-1} - M G 1 → (log c - log d + log a - log b) / 2`.
+-- **Endpoint correction.** For positive payoffs,
+-- `log t_{N-1} - M G 1 → (log c - log d + log a - log b) / 2`.
 private theorem tendsto_log_tp_last (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) :
     Tendsto (fun N : ℕ => log (tp N a b c d (N - 1)) - ((N - 1 : ℕ) : ℝ) * G a b c d 1) atTop
       (𝓝 ((log c - log d + (log a - log b)) / 2)) := by
@@ -745,7 +844,7 @@ private theorem tendsto_log_tp_last (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd :
   rw [hG1]
   linear_combination -htel
 
--- For `G 1 = 0`, `t_{N-1} → √(a c / (b d))`.
+-- For positive payoffs and `G 1 = 0`, `t_{N-1} → √(a c / (b d))`.
 private theorem tendsto_tp_last_of_eq_zero (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hG1 : G a b c d 1 = 0) :
     Tendsto (fun N => tp N a b c d (N - 1)) atTop (𝓝 (√(a * c / (b * d)))) := by
@@ -763,11 +862,12 @@ private theorem tendsto_tp_last_of_eq_zero (ha : 0 < a) (hb : 0 < b) (hc : 0 < c
   simp only [Function.comp]
   exact exp_log (tp_pos hN ha hb hc hd le_rfl)
 
--- Splitting `∑_{k<N} t_k` at `N / 2` and reflecting the upper half.
+-- For `N ≥ 2` and positive payoffs: splitting `∑_{k<N} t_k` at `N / 2` and reflecting the upper
+-- half.
 private theorem sum_tp_split {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) :
     ∑ k ∈ range N, tp N a b c d k = ∑ k ∈ range (N / 2), tp N a b c d k +
-      tp N a b c d (N - 1) * ∑ l ∈ range (N - N / 2), up' N a b c d l := by
+      tp N a b c d (N - 1) * ∑ l ∈ range (N - N / 2), tailProd N a b c d l := by
   rw [← sum_range_add_sum_Ico _ (Nat.div_le_self N 2), sum_Ico_eq_sum_range, mul_sum]
   congr 1
   rw [← sum_range_reflect]
@@ -776,7 +876,8 @@ private theorem sum_tp_split {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) 
   rw [show N / 2 + (N - N / 2 - 1 - l) = N - 1 - l by omega]
   exact tp_sub_eq hN ha hb hc hd (by omega)
 
--- Geometric domination of the two halves when `G 1 = 0` and `ℓ` is monotone.
+-- Geometric domination of the two halves, for `N ≥ 2`, positive payoffs and monotone `ℓ`
+-- (`a d ≤ b c`), the second one when moreover `G 1 = 0`.
 private theorem tp_le_geom_half {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) (h : a * d ≤ b * c) {k : ℕ} (hk : k < N / 2) :
     tp N a b c d k ≤ exp (C₀ a b c d) * exp (2 * G a b c d (1 / 2)) ^ k := by
@@ -798,15 +899,15 @@ private theorem tp_le_geom_half {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < 
   rw [C₀] at *
   linarith
 
-private theorem up'_le_geom {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+private theorem tailProd_le_geom {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) (h : a * d ≤ b * c) (hG1 : G a b c d 1 = 0) {l : ℕ} (hl : l < N - N / 2) :
-    up' N a b c d l ≤ exp (2 * C₀ a b c d) * exp (2 * G a b c d (1 / 2)) ^ l := by
+    tailProd N a b c d l ≤ exp (2 * C₀ a b c d) * exp (2 * G a b c d (1 / 2)) ^ l := by
   have hl' : l ≤ N - 1 := by omega
   have hk' : N - 1 - l ≤ N - 1 := by omega
   have hM := natCast_sub_one_pos hN
   have hlast := tp_pos hN ha hb hc hd (le_refl (N - 1))
   have hrel := tp_sub_eq hN ha hb hc hd hl'
-  have hup : up' N a b c d l = tp N a b c d (N - 1 - l) / tp N a b c d (N - 1) := by
+  have hup : tailProd N a b c d l = tp N a b c d (N - 1 - l) / tp N a b c d (N - 1) := by
     rw [hrel]
     field_simp
   have hcast : ((N - 1 - l : ℕ) : ℝ) = ((N - 1 : ℕ) : ℝ) - l := by
@@ -839,7 +940,8 @@ private theorem up'_le_geom {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (
         linarith
     _ ≤ _ := mul_le_mul_of_nonneg_left hden (by positivity)
 
--- For `d < b`, `a < c` and `G 1 = 0`, `∑_{k<N} t_k → b / (b - d) + √(a c / (b d)) c / (c - a)`.
+-- For positive payoffs, `d < b`, `a < c` and `G 1 = 0`,
+-- `∑_{k<N} t_k → b / (b - d) + √(a c / (b d)) c / (c - a)`.
 private theorem tendsto_sum_tp_of_eq_zero (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hbd : d < b) (hac : a < c) (hG1 : G a b c d 1 = 0) :
     Tendsto (fun N => ∑ k ∈ range N, tp N a b c d k) atTop
@@ -866,28 +968,28 @@ private theorem tendsto_sum_tp_of_eq_zero (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     filter_upwards [eventually_ge_atTop 2] with N hN k hk
     rw [abs_of_pos (tp_pos hN ha hb hc hd (by omega))]
     exact tp_le_geom_half hN ha hb hc hd h.le hk
-  have hsecond : Tendsto (fun N => ∑ l ∈ range (N - N / 2), up' N a b c d l) atTop
+  have hsecond : Tendsto (fun N => ∑ l ∈ range (N - N / 2), tailProd N a b c d l) atTop
       (𝓝 (c / (c - a))) := by
     rw [← hg2]
     have hn : Tendsto (fun N : ℕ => N - N / 2) atTop atTop :=
       tendsto_atTop_mono (fun N => by omega) (Nat.tendsto_div_const_atTop two_ne_zero)
     refine tendsto_sum_range_of_le_geometric (C := exp (2 * C₀ a b c d))
       (r := exp (2 * G a b c d (1 / 2))) (exp_pos _).le (exp_pos _).le hr1 hn
-      (fun l => tendsto_up' hc.ne' l) ?_
+      (fun l => tendsto_tailProd hc.ne' l) ?_
     filter_upwards [eventually_ge_atTop 2] with N hN l hl
-    have hpos : 0 < up' N a b c d l := by
-      unfold up'
+    have hpos : 0 < tailProd N a b c d l := by
+      unfold tailProd
       refine prod_pos fun i hi => div_pos ?_ ?_
       · exact fitA_pos hN ha hb zero_le_one le_rfl (by rw [mem_range] at hi; omega) (by omega)
       · exact fitB_pos hN hc hd zero_le_one le_rfl (by omega)
     rw [abs_of_pos hpos]
-    exact up'_le_geom hN ha hb hc hd h.le hG1 hl
+    exact tailProd_le_geom hN ha hb hc hd h.le hG1 hl
   have hlast := tendsto_tp_last_of_eq_zero ha hb hc hd hG1
   refine (hfirst.add (hlast.mul hsecond)).congr' ?_
   filter_upwards [eventually_ge_atTop 2] with N hN
   rw [sum_tp_split hN ha hb hc hd]
 
--- For `d < b` and `c ≤ a`, `G 1 < 0`.
+-- For positive payoffs, `d < b` and `c ≤ a`, `G 1 < 0`.
 private theorem G_one_neg_of_le (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hbd : d < b) (hca : c ≤ a) : G a b c d 1 < 0 := by
   have hneg : ∀ x ∈ Set.Ioo (0 : ℝ) 1, 0 < -ell a b c d x := by
@@ -905,7 +1007,8 @@ private theorem G_one_neg_of_le (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 <
   unfold G
   linarith
 
--- `ρ_A → L⁻¹` when `∑_{k<N} t_k → L ≠ 0`, and `ρ_A → 0` when `∑_{k<N} t_k → ∞`.
+-- For positive payoffs, `ρ_A → L⁻¹` when `∑_{k<N} t_k → L ≠ 0`, and `ρ_A → 0` when
+-- `∑_{k<N} t_k → ∞`.
 private theorem tendsto_fixation_of_sum {L : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) (hL : L ≠ 0)
     (h : Tendsto (fun N => ∑ k ∈ range N, tp N a b c d k) atTop (𝓝 L)) :
@@ -921,7 +1024,8 @@ private theorem tendsto_fixation_of_sum_atTop (ha : 0 < a) (hb : 0 < b) (hc : 0 
   filter_upwards [eventually_ge_atTop 2] with N hN
   rw [Pi.inv_apply, fixation_one_eq_inv hN ha hb hc hd]
 
--- **Large-population limit of `ρ_A`**, with `G 1` in place of the page's integral `I`.
+-- **Large-population limit of `ρ_A`** (Theorem 4 of Sample and Allen) for positive payoffs, with
+-- `G 1` in place of `I`.
 private theorem largePopulation_G (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d) :
     ((b ≤ d ∨ (d < b ∧ a < c ∧ 0 < G a b c d 1)) →
       Tendsto (fun N => fixation N a b c d 1 1) atTop (𝓝 0)) ∧
@@ -956,7 +1060,7 @@ private theorem largePopulation_G (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0
 
 /-! ### Comparison with `1 / N` and between `ρ_A` and `ρ_B` for large `N` -/
 
--- Exponential growth beats linear growth.
+-- For `α > 0`, exponential growth beats linear growth.
 private theorem eventually_lt_exp {α : ℝ} (hα : 0 < α) (β : ℝ) :
     ∀ᶠ N : ℕ in atTop, (N : ℝ) < exp (α * ((N : ℝ) - 1) - β) := by
   have h := (tendsto_exp_mul_div_rpow_atTop 1 α hα).comp tendsto_natCast_atTop_atTop
@@ -972,7 +1076,8 @@ private theorem eventually_lt_exp {α : ℝ} (hα : 0 < α) (β : ℝ) :
         rw [mul_comm (exp _) _, mul_assoc, ← exp_add, add_neg_cancel, exp_zero, mul_one]
     _ < exp (α * N) * exp (-(α + β)) := mul_lt_mul_of_pos_right hN (exp_pos _)
 
--- `ρ_A < 1 / N` as soon as `∑_{k<N} t_k > N`, and `1 / N < ρ_A` as soon as it is `< N`.
+-- For `N ≥ 2` and positive payoffs, `ρ_A < 1 / N` if `∑_{k<N} t_k > N`, and `1 / N < ρ_A` if
+-- `∑_{k<N} t_k < N`.
 private theorem fixation_lt_inv_of_lt {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) (h : (N : ℝ) < ∑ k ∈ range N, tp N a b c d k) :
     fixation N a b c d 1 1 < 1 / (N : ℝ) := by
@@ -986,8 +1091,7 @@ private theorem inv_lt_fixation_of_lt {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb 
   rw [fixation_one_eq_inv hN ha hb hc hd, one_div]
   exact inv_strictAnti₀ (sum_tp_pos hN ha hb hc hd) h
 
--- If `G y₀ ≥ α y₀`-type growth holds along `k = ⌊y₀ M⌋`, then `∑_{k<N} t_k > N` eventually:
--- here, for `G 1 > 0`.
+-- For positive payoffs and `G 1 > 0`, `∑_{k<N} t_k > N` eventually.
 private theorem eventually_lt_sum_of_G_one_pos (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) (hI : 0 < G a b c d 1) :
     ∀ᶠ N : ℕ in atTop, (N : ℝ) < ∑ k ∈ range N, tp N a b c d k := by
@@ -997,7 +1101,7 @@ private theorem eventually_lt_sum_of_G_one_pos (ha : 0 < a) (hb : 0 < b) (hc : 0
   rw [cast_sub_one (by omega), mul_comm] at this
   exact this.trans (tp_le_sum hN2 ha hb hc hd (by omega))
 
--- For `b < d`, `∑_{k<N} t_k > N` eventually.
+-- For positive payoffs and `b < d`, `∑_{k<N} t_k > N` eventually.
 private theorem eventually_lt_sum_of_lt (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (hbd : b < d) : ∀ᶠ N : ℕ in atTop, (N : ℝ) < ∑ k ∈ range N, tp N a b c d k := by
   have hell0 : 0 < ell a b c d 0 := by rw [ell_zero]; linarith [log_lt_log hb hbd]
@@ -1066,7 +1170,7 @@ private theorem eventually_lt_sum_of_lt (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (
       _ ≤ tp N a b c d k := htk
       _ ≤ _ := tp_le_sum hN2 ha hb hc hd (by omega)
 
--- For `b = d` and `c < a`, `∑_{k<N} t_k < N` eventually.
+-- For positive payoffs with `d = b` and `c < a`, `∑_{k<N} t_k < N` eventually.
 private theorem eventually_sum_lt_of_eq (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hca : c < a) : ∀ᶠ N : ℕ in atTop, ∑ k ∈ range N, tp N a b c b k < N := by
   have h : b * c < a * b := by nlinarith
@@ -1172,7 +1276,8 @@ private theorem eventually_sum_lt_of_eq (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
         rw [hMN]
         linarith
 
--- For `a = c` and `b = d`: `t_k = (b + (k / M) (a - b)) / b` and `∑_{k<N} t_k = (a + b) N / (2b)`.
+-- For `N ≥ 2`, positive payoffs, `c = a` and `d = b`: `t_k = (b + (k / M) (a - b)) / b` for
+-- `k ≤ N - 1`, and `∑_{k<N} t_k = (a + b) N / (2b)`.
 private theorem tp_of_eq {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) {k : ℕ}
     (hk : k ≤ N - 1) : tp N a b a b k = (b + (k : ℝ) / ((N : ℝ) - 1) * (a - b)) / b := by
   have hMN := cast_sub_one (show 1 ≤ N by omega)
@@ -1212,7 +1317,7 @@ private theorem sum_tp_of_eq {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) 
   field_simp
   ring
 
--- For `c = b` and `d = a`, `f_B(j) = f_A(N - j)`, so `t_{N-1} = 1`.
+-- For `N ≥ 2`, positive payoffs, `c = b` and `d = a`, `f_B(j) = f_A(N - j)`, so `t_{N-1} = 1`.
 private theorem tp_last_of_symm {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < b) :
     tp N a b b a (N - 1) = 1 := by
   have hM : (N : ℝ) - 1 ≠ 0 := by
@@ -1237,7 +1342,7 @@ private theorem tp_last_of_symm {N : ℕ} (hN : 2 ≤ N) (ha : 0 < a) (hb : 0 < 
   exact (prod_pos fun i hi => fitA_pos hN ha hb zero_le_one le_rfl (by omega)
     (by rw [mem_range] at hi; omega)).ne'
 
--- If `a c = b d` then `G 1 = log c - log b`.
+-- For positive payoffs with `a c = b d`, `G 1 = log c - log b`.
 private theorem G_one_of_mul_eq (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd : 0 < d)
     (h : a * c = b * d) : G a b c d 1 = log c - log b := by
   have hd' : d = a * c / b := by field_simp; linarith
@@ -1281,7 +1386,7 @@ private theorem eventually_inv_lt_of_tendsto {f : ℕ → ℝ} {L : ℝ} (hL : 0
     h1.eventually (gt_mem_nhds (half_pos hL))] with N h2 h3
   linarith
 
--- For `b = d` and `a < c`, `G 1 > 0`.
+-- For positive payoffs with `d = b` and `a < c`, `G 1 > 0`.
 private theorem G_one_pos_of_eq (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hac : a < c) :
     0 < G a b c b 1 := by
   have h : a * b < b * c := by nlinarith
@@ -1293,7 +1398,8 @@ private theorem G_one_pos_of_eq (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hac : a 
   exact intervalIntegral.intervalIntegral_pos_of_pos_on
     (intervalIntegrable_ell ha hb hc hb h0 ⟨zero_le_one, le_rfl⟩) hpos zero_lt_one
 
--- **`ρ_A > 1/N` for large `N`** (Theorem 6 of Sample and Allen), with `G 1` for `I`.
+-- **`ρ_A > 1/N` for large `N`** (Theorem 6 of Sample and Allen), for positive payoffs and with
+-- `G 1` for `I`.
 private theorem eventually_inv_lt_fixation_iff (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) :
     (∀ᶠ N : ℕ in atTop, 1 / (N : ℝ) < fixation N a b c d 1 1) ↔
@@ -1352,7 +1458,8 @@ private theorem eventually_inv_lt_fixation_iff (ha : 0 < a) (hb : 0 < b) (hc : 0
       rw [div_lt_div_iff₀ hNpos (by positivity)]
       nlinarith
 
--- **`ρ_A > ρ_B` for large `N`** (Theorem 8 of Sample and Allen), with `G 1` for `I`.
+-- **`ρ_A > ρ_B` for large `N`** (Theorem 8 of Sample and Allen), for positive payoffs and with
+-- `G 1` for `I`.
 private theorem eventually_rhoB_lt_rhoA_iff (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hd : 0 < d) :
     (∀ᶠ N : ℕ in atTop, 1 - fixation N a b c d 1 (N - 1) < fixation N a b c d 1 1) ↔
@@ -1417,7 +1524,8 @@ private theorem eventually_rhoB_lt_rhoA_iff (ha : 0 < a) (hb : 0 < b) (hc : 0 < 
 
 /-! ### Weak selection at a fixed population size -/
 
--- The weak-selection fitnesses: `f_A^w(j) = 1 + w f_A(j)` and `f_B^w(j) = 1 + w f_B(j)`.
+-- For `N ≥ 2`, the weak-selection fitnesses are `f_A^w(j) = 1 + w f_A(j)` and
+-- `f_B^w(j) = 1 + w f_B(j)`.
 private theorem fitA_weak {N : ℕ} (hN : 2 ≤ N) (a b w : ℝ) (j : ℕ) :
     fitA N (1 + w * a) (1 + w * b) 1 j = 1 + w * fitA N a b 1 j := by
   rw [fitA_one_eq hN, fitA_one_eq hN]
@@ -1452,7 +1560,7 @@ private theorem tp_weak {N : ℕ} (hN : 2 ≤ N) (a b c d w : ℝ) (k : ℕ) :
 private theorem wprod_zero_w (N : ℕ) (a b c d : ℝ) (k : ℕ) : wprod N a b c d 0 k = 1 := by
   simp [wprod]
 
--- `ρ_A(N, w) = (∑_{k<N} wprod k)⁻¹` where the weak-selection payoffs are positive.
+-- For `N ≥ 2`, `ρ_A(N, w) = (∑_{k<N} wprod k)⁻¹` where the weak-selection payoffs are positive.
 private theorem fixation_weak_eq {N : ℕ} (hN : 2 ≤ N) {a b c d w : ℝ}
     (h : 0 < 1 + w * a ∧ 0 < 1 + w * b ∧ 0 < 1 + w * c ∧ 0 < 1 + w * d) :
     fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1 =
@@ -1473,7 +1581,7 @@ private theorem fixation_weak_zero {N : ℕ} (hN : 2 ≤ N) :
   rw [this]
   simp [wprod_zero_w]
 
--- Each factor of `wprod` is positive where the weak-selection payoffs are.
+-- For `N ≥ 2`, each factor of `wprod` is positive where the weak-selection payoffs are.
 private theorem weak_factor_pos {N : ℕ} (hN : 2 ≤ N) {a b c d w : ℝ}
     (h : 0 < 1 + w * a ∧ 0 < 1 + w * b ∧ 0 < 1 + w * c ∧ 0 < 1 + w * d) {i : ℕ}
     (hi : i + 1 < N) :
@@ -1541,7 +1649,7 @@ private theorem natCast_sub_one_ne {N : ℕ} (hN : 2 ≤ N) : (N : ℝ) - 1 ≠ 
   have : (2 : ℝ) ≤ N := by exact_mod_cast hN
   linarith
 
--- `f_B(i+1) - f_A(i+1)` is affine in `i`.
+-- For `N ≥ 2`, `f_B(i+1) - f_A(i+1)` is affine in `i`.
 private theorem beta_sub_alpha {N : ℕ} (hN : 2 ≤ N) (a b c d : ℝ) (i : ℕ) :
     fitB N c d 1 (i + 1) - fitA N a b 1 (i + 1) =
       ((d - b) + (c - d) / ((N : ℝ) - 1)) + (c - d - a + b) / ((N : ℝ) - 1) * i := by
@@ -1551,7 +1659,7 @@ private theorem beta_sub_alpha {N : ℕ} (hN : 2 ≤ N) (a b c d : ℝ) (i : ℕ
   field_simp
   ring
 
--- `S'(0) = -N (N (a + 2b - c - 2d) - (2a + b + c - 4d)) / 6`.
+-- For `N ≥ 2`, `S'(0) = -N (N (a + 2b - c - 2d) - (2a + b + c - 4d)) / 6`.
 private theorem sum_sum_beta_sub_alpha {N : ℕ} (hN : 2 ≤ N) (a b c d : ℝ) :
     ∑ k ∈ range N, ∑ i ∈ range k, (fitB N c d 1 (i + 1) - fitA N a b 1 (i + 1)) =
       -(N * (N * (a + 2 * b - c - 2 * d) - (2 * a + b + c - 4 * d))) / 6 := by
@@ -1563,7 +1671,7 @@ private theorem sum_sum_beta_sub_alpha {N : ℕ} (hN : 2 ≤ N) (a b c d : ℝ) 
   field_simp
   ring
 
--- `P'(0) = -(N (a + b - c - d) - 2a + 2d) / 2`.
+-- For `N ≥ 2`, `P'(0) = -(N (a + b - c - d) - 2a + 2d) / 2`.
 private theorem sum_beta_sub_alpha {N : ℕ} (hN : 2 ≤ N) (a b c d : ℝ) :
     ∑ i ∈ range (N - 1), (fitB N c d 1 (i + 1) - fitA N a b 1 (i + 1)) =
       -(N * (a + b - c - d) - 2 * a + 2 * d) / 2 := by
@@ -1572,7 +1680,7 @@ private theorem sum_beta_sub_alpha {N : ℕ} (hN : 2 ≤ N) (a b c d : ℝ) :
   field_simp
   ring
 
--- The derivative of `ρ_A(N, w)` at `w = 0`.
+-- For `N ≥ 2`, the derivative of `ρ_A(N, w)` at `w = 0`.
 private theorem hasDerivAt_fixation_weak {N : ℕ} (hN : 2 ≤ N) (a b c d : ℝ) :
     HasDerivAt (fun w => fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1)
       ((N * (a + 2 * b - c - 2 * d) - (2 * a + b + c - 4 * d)) / (6 * N)) 0 := by
@@ -1601,7 +1709,8 @@ private theorem eventually_lt_of_hasDerivAt_neg {f : ℝ → ℝ} {f' : ℝ} (hf
   simp only [Pi.neg_apply] at hw
   linarith
 
--- `S(w) ≥ N + Λ(w)`, with `Λ(w) = ∑_{k<N} ∑_{i<k} (log (1 + w f_B(i+1)) - log (1 + w f_A(i+1)))`.
+-- `Λ(w) = ∑_{k<N} ∑_{i<k} (log (1 + w f_B(i+1)) - log (1 + w f_A(i+1)))` and its derivative;
+-- for `N ≥ 2` and positive weak-selection payoffs, `S(w) ≥ N + Λ(w)`.
 private noncomputable def Lam (N : ℕ) (a b c d w : ℝ) : ℝ :=
   ∑ k ∈ range N, ∑ i ∈ range k,
     (log (1 + w * fitB N c d 1 (i + 1)) - log (1 + w * fitA N a b 1 (i + 1)))
@@ -1658,7 +1767,7 @@ private theorem hasDerivAt_Lam1 (N : ℕ) (a b c d : ℝ) :
   convert (hq _).sub (hq _) using 1
   ring
 
--- `Λ''(0) = N (N - 2) (N + 1) (a - b)² / (48 (N - 1))` when `c = b` and `d = (a + b) / 2`.
+-- For `N ≥ 2`, `c = b` and `d = (a + b) / 2`, `Λ''(0) = N (N - 2) (N + 1) (a - b)² / (48 (N - 1))`.
 private theorem sum_sum_sq_borderline {N : ℕ} (hN : 2 ≤ N) (a b : ℝ) :
     ∑ k ∈ range N, ∑ i ∈ range k,
         (fitA N a b 1 (i + 1) ^ 2 - fitB N b ((a + b) / 2) 1 (i + 1) ^ 2) =
@@ -1727,49 +1836,7 @@ private theorem eventually_fixation_lt_inv_borderline {N : ℕ} (hN : 3 ≤ N) {
   rw [fixation_weak_eq hN2 hpw, one_div]
   exact inv_strictAnti₀ hNpos (by linarith)
 
-/-! ### Orders of limits -/
-
-/-- **Statement true in the wN limit of weak selection and large population.** A statement
-`S N w` about a population size `N : ℕ` and a selection strength `w : ℝ` holds in the wN limit
-when `∃ N₀, ∀ N ≥ N₀, ∃ w₀ > 0, ∀ w, 0 < w → w < w₀ → S N w`.
-
-Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
-evolutionary game theory", arXiv:1610.07081 (2016), Definition 1. -/
-def HoldsWN (S : ℕ → ℝ → Prop) : Prop :=
-  ∃ N₀ : ℕ, ∀ N ≥ N₀, ∃ w₀ > 0, ∀ w : ℝ, 0 < w → w < w₀ → S N w
-
-/-- **Statement true in the Nw limit of large population and weak selection.** A statement
-`S N w` about a population size `N : ℕ` and a selection strength `w : ℝ` holds in the Nw limit
-when `∃ w₀ > 0, ∀ w, 0 < w → w < w₀ → ∃ N₀, ∀ N ≥ N₀, S N w`.
-
-Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
-evolutionary game theory", arXiv:1610.07081 (2016), Definition 3. -/
-def HoldsNW (S : ℕ → ℝ → Prop) : Prop :=
-  ∃ w₀ > 0, ∀ w : ℝ, 0 < w → w < w₀ → ∃ N₀ : ℕ, ∀ N ≥ N₀, S N w
-
-/-- **Expansion `f ∼ g + o(w)` in the wN limit of weak selection and large population.** For
-`f g : ℕ → ℝ → ℝ`: there is `R : ℕ → ℝ → ℝ` with `f N w = g N w + w R N w` for every `N` and
-every `w > 0`, and there is `L : ℕ → ℝ` with `R N w → L N` as `w → 0` through `w > 0` for every
-large enough `N`, and `L N → 0` as `N → ∞`; that is, `lim_{N → ∞} lim_{w → 0⁺} R N w = 0`.
-
-Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
-evolutionary game theory", arXiv:1610.07081 (2016), Definition 2. -/
-def AsympWN (f g : ℕ → ℝ → ℝ) : Prop :=
-  ∃ R : ℕ → ℝ → ℝ, (∀ N, ∀ w > 0, f N w = g N w + w * R N w) ∧
-    ∃ L : ℕ → ℝ, (∀ᶠ N in atTop, Tendsto (R N) (𝓝[>] 0) (𝓝 (L N))) ∧ Tendsto L atTop (𝓝 0)
-
-/-- **Expansion `f ∼ g + o(w)` in the Nw limit of large population and weak selection.** For
-`f g : ℕ → ℝ → ℝ`: there is `R : ℕ → ℝ → ℝ` with `f N w = g N w + w R N w` for every `N` and
-every `w > 0`, and there is `L : ℝ → ℝ` with `R N w → L w` as `N → ∞` for every small enough
-`w > 0`, and `L w → 0` as `w → 0` through `w > 0`; that is,
-`lim_{w → 0⁺} lim_{N → ∞} R N w = 0`.
-
-Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
-evolutionary game theory", arXiv:1610.07081 (2016), Definition 4. -/
-def AsympNW (f g : ℕ → ℝ → ℝ) : Prop :=
-  ∃ R : ℕ → ℝ → ℝ, (∀ N, ∀ w > 0, f N w = g N w + w * R N w) ∧
-    ∃ L : ℝ → ℝ, (∀ᶠ w in 𝓝[>] 0, Tendsto (fun N => R N w) atTop (𝓝 (L w))) ∧
-      Tendsto L (𝓝[>] 0) (𝓝 0)
+/-! ### Statements in the two orders of limits -/
 
 private theorem holdsWN_iff (S : ℕ → ℝ → Prop) :
     HoldsWN S ↔ ∀ᶠ N in atTop, ∀ᶠ w in 𝓝[>] (0 : ℝ), S N w := by
@@ -1833,7 +1900,7 @@ private theorem asympWN_fixation (a b c d : ℝ) :
     field_simp
     ring
 
--- With all four payoffs equal, `ρ_A(N, w) = 1 / N` where `1 + w a > 0`.
+-- For `N ≥ 2` and four equal payoffs, `ρ_A(N, w) = 1 / N` where `1 + w a > 0`.
 private theorem fixation_weak_const {N : ℕ} (hN : 2 ≤ N) {a w : ℝ} (h : 0 < 1 + w * a) :
     fixation N (1 + w * a) (1 + w * a) (1 + w * a) (1 + w * ((a + a) / 2)) 1 1 = 1 / (N : ℝ) := by
   have hh : (a + a) / 2 = a := by ring
@@ -1918,7 +1985,7 @@ private theorem holdsWN_inv_lt_iff (a b c d : ℝ) :
       rw [hX0, mul_zero]
       linarith
 
--- `ρ_B < ρ_A` iff `wprod (N-1) < 1`, where the weak-selection payoffs are positive.
+-- For `N ≥ 2`, `ρ_B < ρ_A` iff `wprod (N-1) < 1`, where the weak-selection payoffs are positive.
 private theorem rhoB_lt_iff_weak {N : ℕ} (hN : 2 ≤ N) {a b c d w : ℝ}
     (h : 0 < 1 + w * a ∧ 0 < 1 + w * b ∧ 0 < 1 + w * c ∧ 0 < 1 + w * d) :
     1 - fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 (N - 1) <
@@ -2037,7 +2104,8 @@ private theorem ell_weak (a b c d w x : ℝ) :
   simp only [ell]
   ring_nf
 
--- `|I(w) - w (c + d - a - b) / 2| ≤ 4 (w K)²` with `K = |a| + |b| + |c| + |d|`, for small `w > 0`.
+-- `|I(w) - w (c + d - a - b) / 2| ≤ 4 (w K)²` with `K = |a| + |b| + |c| + |d|`, for `w > 0` with
+-- `w K ≤ 1/2`.
 private theorem abs_G_weak_sub_le (a b c d : ℝ) {w : ℝ} (hw0 : 0 < w)
     (hw1 : w * (|a| + |b| + |c| + |d|) ≤ 1 / 2) :
     |G (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 - w * ((c + d - a - b) / 2)| ≤
@@ -2298,7 +2366,7 @@ private theorem G_weak_sign_of_add_eq {a b c d w : ℝ} (hw : 0 < w)
   have hw2 : 0 < 4 * w ^ 2 := by positivity
   refine ⟨fun h => h1 (by nlinarith), fun h => h2 (by nlinarith), fun h => h3 (by nlinarith)⟩
 
--- The Nw expansions from the limits of `ρ_A` as `N → ∞` at fixed small `w > 0`.
+-- An Nw expansion from the limits `L₀ w` of `ρ_A(N, w)` as `N → ∞`, for all small `w > 0`.
 private theorem asympNW_of_tendsto {a b c d : ℝ} {g L₀ : ℝ → ℝ}
     (hlim : ∀ᶠ w in 𝓝[>] (0 : ℝ), Tendsto
       (fun N => fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1) atTop
@@ -2320,7 +2388,7 @@ private theorem eventually_weak (a b c d : ℝ) :
     eventually_nhdsWithin_of_eventually_nhds (eventually_weak_pos a b c d)] with w hw0 hw
   exact ⟨hw0, hw⟩
 
--- `(r / (1 + w b) - s) → r - s` as `w → 0⁺`.
+-- `r / (1 + w b) → r` as `w → 0⁺`.
 private theorem tendsto_div_one_add (r b : ℝ) :
     Tendsto (fun w : ℝ => r / (1 + w * b)) (𝓝[>] 0) (𝓝 r) := by
   have : Tendsto (fun w : ℝ => r / (1 + w * b)) (𝓝 0) (𝓝 (r / (1 + 0 * b))) :=
@@ -2558,14 +2626,16 @@ private theorem holdsNW_rhoB_lt_iff (a b c d : ℝ) :
 /-! ### The page -/
 
 /-- **Weak-selection and large-population limits in the two-strategy Moran game.** In the Moran
-process with `N` individuals and payoff matrix `!![a, b; c, d]`, write
-`ρ_A = fixation N a b c d 1 1` and `ρ_B = 1 - fixation N a b c d 1 (N - 1)` for the fixation
-probabilities of a single `A` and of a single `B`, where the fitnesses with `i` individuals of type
-`A` are `f_A(i) = (a (i-1) + b (N-i)) / (N-1)` and `f_B(i) = (c i + d (N-i-1)) / (N-1)`
-(`MoranGameGraphShapes.fitA` and `fitB` with selection parameter `1`). Under weak selection each
-payoff `x` is replaced by `1 + w x`, giving `ρ_A(N, w)` and `ρ_B(N, w)`. Write `HoldsWN`, `HoldsNW`
-for statements true in the wN and Nw limits and `AsympWN f g`, `AsympNW f g` for
-`f ∼ g + o(w)` in those limits. Then, in the order of the conjuncts:
+process with `N` individuals of types `A` and `B` and payoff matrix `!![a, b; c, d]`, the fitnesses
+with `i` individuals of type `A` are `f_A(i) = (a (i-1) + b (N-i)) / (N-1)` and
+`f_B(i) = (c i + d (N-i-1)) / (N-1)` (`MoranGameGraphShapes.fitA` and `fitB` with selection
+parameter `1`). Write `ρ_A = fixation N a b c d 1 1` and `ρ_B = 1 - fixation N a b c d 1 (N - 1)`;
+for `N ≥ 2` and positive payoffs these are the fixation probabilities of a single `A` and of a
+single `B` (`MoranGameGraphShapes.moranGame_fixation_graph_shapes`). Under weak selection each
+payoff `x` is replaced by `1 + w x`, giving `ρ_A(N, w)` and `ρ_B(N, w)`. Write `HoldsWN` and
+`HoldsNW` for statements true in the wN and in the Nw limit, and `AsympWN f g` and `AsympNW f g`
+for `f ∼ g + o(w)` in the wN and in the Nw limit, with `w → 0` through `w > 0`. Then, in the
+order of the conjuncts:
 
 1. For all real payoffs, in the wN limit: `ρ_A ∼ 1/N + (w/6)(a + 2b - c - 2d) + o(w)`;
    `ρ_A > 1/N` iff `a + 2b > c + 2d`, or `a + 2b = c + 2d` and `b > c`; and `ρ_A > ρ_B` iff
@@ -2583,10 +2653,11 @@ for statements true in the wN and Nw limits and `AsympWN f g`, `AsympNW f g` for
    `a = c < b`.
 
 Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
-evolutionary game theory", arXiv:1610.07081 (2016), Definitions 1–4, Theorems 1–4, 6 and 8 and
-Corollaries 5, 7 and 9. Item 1 is Theorems 1–3 and item 2 is Theorem 4. Item 3 corrects the
-borderline case `a + b = c + d` of Corollaries 5, 7 and 9, which there treat the integral `I` of
-the weak-selection payoffs as `0` although it is `0` only when `a = c` or `b = c`; derived here
+evolutionary game theory", arXiv:1610.07081v1 (2016), Definitions 1–4, Theorems 1–4, 6 and 8 and
+Corollaries 5, 7 and 9. Item 1 is Theorems 1–3 and item 2 is Theorem 4. Outside the case
+`a + b = c + d`, item 3 is Corollaries 5, 7 and 9. In that case those corollaries take the integral
+`I` of the payoffs `1 + w x` to be `0`; for `w > 0` it is `0` only when `a = c` or `b = c`, and
+otherwise has the sign of `(a - c)(c - b)`. Item 3 states the conditions that follow, derived here
 from Theorems 4, 6 and 8. -/
 theorem moranGame_weakSelection_largePopulation (a b c d : ℝ) :
     AsympWN (fun N w => fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1)
