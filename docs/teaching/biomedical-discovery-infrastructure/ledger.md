@@ -14,6 +14,8 @@ Pin basis: [the Atlas manifest](../../../lake-manifest.json) selects [Mathlib](h
 
 ## Unit-by-unit formalization plan
 
+The reconciliation targets separate [decoding](../../../blueprint/roadmap/ComputerScience/databases/data-exchange/release-aware-analysis/release-dictionary-decoding.md), [consistency](../../../blueprint/roadmap/ComputerScience/databases/data-exchange/release-aware-analysis/consistent-decoded-pointers.md), [canonical source sets](../../../blueprint/roadmap/ComputerScience/databases/data-exchange/release-aware-analysis/occasion-agreement-and-lineage.md), the [map fold](../../../blueprint/roadmap/ComputerScience/databases/data-exchange/release-aware-analysis/pointer-reconciliation-fold.md), its [correctness theorem](../../../blueprint/roadmap/ComputerScience/databases/data-exchange/release-aware-analysis/reconciliation-fold-correctness.md), and [summary and trace transport](../../../blueprint/roadmap/ComputerScience/databases/data-exchange/release-aware-analysis/transporting-reconciled-summaries.md). These are planned statements, not checked declarations.
+
 The numbered units of the two courses specify the prerequisites, fixtures and exercises. This table separates the proposed mathematical interfaces from their ingredients and gives the proof obligations in dependency order.
 
 | Unit | Status and target | Essential hypothesis; route to a check |
