@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/ModelCategory/CellularLocalizationSmallness.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "77c5cc1a0d4dbde91ff1ebc1932f89a265eebec2b86d02e8b9a3150a6dbb4b9b", "rationale": "Use the published effective union, original mono-lift and relative-cell cofibration modules for the original compactness-to-smallness proof. Retain the original chosen histories, bounds and exact colimit maps."}
+  ]
+}
