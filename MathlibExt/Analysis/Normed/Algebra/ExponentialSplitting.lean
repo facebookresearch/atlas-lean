@@ -86,7 +86,7 @@ i.e. `Tendsto (fun n => (exp (n⁻¹ • x) * exp (n⁻¹ • y)) ^ n) atTop (�
 holds even when `x` and `y` do **not** commute.
 
 Nielsen and Chuang (Cambridge University Press, 2000) state Theorem 4.3, the Trotter formula, for
-Hermitian operators `A` and `B` and any real `t`.
+Hermitian operators `A` and `B`.
 
 Source: M. A. Nielsen and I. L. Chuang, *Quantum Computation and Quantum Information*, Cambridge
 University Press, 2000, Theorem 4.3; formalized by Axiomatic AI as
