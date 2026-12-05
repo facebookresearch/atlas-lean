@@ -13,14 +13,6 @@ for inaction, session initiation by $A$ on $B$'s service channel $a$ with a fres
 **Semantics.** A configuration $(\sigma, C)$ pairs a state $\sigma$, mapping located variables $x@A$ to values, with a choreography. Labelled transitions $(\sigma, C) \xrightarrow{\ell} (\sigma', C')$, with labels $\ell$ for initiation ($A \to B : a(h)$, $h$ fresh), communication ($A \to B : k$) and branch selection ($A \to B : k[l_i]$), are given by the expected rules: a communication evaluates $e$ in $A$'s part of $\sigma$ and updates $y@B$; a conditional evaluates its guard and makes the chosen branch's labelled transition in the same step (rules G-IfT and G-IfF of Table 1 have that transition as a premise, so there is no silent step and, for example, $\mathbf{if}\ \mathit{tt}\ \mathbf{then}\ \mathbf{0}\ \mathbf{else}\ \mathbf{0}$ cannot move); parallel composition interleaves; transitions are closed under $\equiv$.
 
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The calculus is a monadic version of the global calculus of Carbone, Honda and Yoshida, in which selection and value passing are separate actions. The expression language is left unspecified, with a decidable equality; the undecidability proof uses string values with concatenation.
