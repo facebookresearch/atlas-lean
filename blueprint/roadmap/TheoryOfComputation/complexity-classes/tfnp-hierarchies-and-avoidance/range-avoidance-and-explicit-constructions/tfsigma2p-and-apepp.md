@@ -8,7 +8,8 @@ A search problem $\Pi$ is in **$\mathrm{TF}\Sigma_2\mathrm{P}$** if it is total 
 
 - [The range avoidance problem Avoid and its restriction C-Avoid to a circuit class](range-avoidance-problem.md)
 - [The universal levels of the polynomial hierarchy](../../time-and-space-complexity-classes/pi-k.md)
-- [Search problems: FNP, FP and TFNP](../../total-search-problems/search-problems-fnp-fp-and-tfnp.md)
+- [Search relations](../../total-search-problems/search-rel.md)
+- [Search reductions](../../total-search-problems/search-red.md)
 
 ## Sources
 
