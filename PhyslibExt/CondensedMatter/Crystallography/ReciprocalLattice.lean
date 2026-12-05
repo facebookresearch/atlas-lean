@@ -140,10 +140,8 @@ lemma crossColumns_eq_transpose_adjugate (B : Matrix (Fin 3) (Fin 3) ℝ) :
 and `0` otherwise, that is `Bᵀ * crossColumns B = det B • 1`. -/
 lemma transpose_mul_crossColumns (B : Matrix (Fin 3) (Fin 3) ℝ) :
     Bᵀ * crossColumns B = B.det • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [crossColumns, Matrix.mul_apply, Fin.sum_univ_three, cross_apply, Matrix.det_fin_three] <;>
-    ring
+  rw [crossColumns_eq_transpose_adjugate, ← Matrix.transpose_mul, Matrix.adjugate_mul,
+    Matrix.transpose_smul, Matrix.transpose_one]
 
 /-- For a nonsingular `B`, the matrix `(2π / det B) • crossColumns B` satisfies
 `Bᵀ * ((2π / det B) • crossColumns B) = 2π • 1`. -/
@@ -378,12 +376,12 @@ lattice of side `4π / a`.** -/
 theorem reciprocal_bodyCenteredCubic (a : ℝ) (ha : 0 < a) :
     (bodyCenteredCubic a ha).reciprocal =
       faceCenteredCubic (4 * π / a) (div_pos (by positivity) ha) := by
-  apply basisMatrix_injective
-  rw [reciprocal_basisMatrix_eq_iff]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [faceCenteredCubic, bodyCenteredCubic, Matrix.mul_apply, Fin.sum_univ_three] <;>
-    field_simp <;> ring
+  have h : bodyCenteredCubic a ha =
+      (faceCenteredCubic (4 * π / a) (div_pos (by positivity) ha)).reciprocal := by
+    rw [reciprocal_faceCenteredCubic]
+    congr 1
+    rw [div_div_cancel₀ (by positivity)]
+  rw [h, reciprocal_reciprocal]
 
 /-! ## E. The Wigner–Seitz cell and the first Brillouin zone -/
 

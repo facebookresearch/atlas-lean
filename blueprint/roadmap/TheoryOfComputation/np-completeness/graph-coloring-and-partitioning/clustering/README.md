@@ -8,3 +8,4 @@
 - [CLUSTERING belongs to NP](clustering-mem-np.md)
 - [SAT reduces to CLUSTERING](sat-dec-poly-many-one-red-clustering.md)
 - [CLUSTERING is NP-complete](clustering-np-complete.md)
+- [MODULARITY MAXIMIZATION](modularity-maximization/README.md)

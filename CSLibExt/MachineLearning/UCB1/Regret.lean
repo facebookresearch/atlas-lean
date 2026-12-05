@@ -224,23 +224,29 @@ theorem integral_pullCount_ucb1Policy_le [NeZero K] (ν : StochasticBandit K)
         refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
         simp only [pullCount_detRun, hFdef, stackArm_historyArm]
 
-/-- **Anytime regret bound for UCB1.** Let `K > 1` and consider `K` arms whose rewards are
-independent and identically distributed over time for each arm, independent across arms, and
-supported in `[0, 1]`, with means `μ_1, …, μ_K`, `μ* = max_j μ_j` and gaps `Δ_j = μ* - μ_j`. The
-policy UCB1 plays each arm once and then, at each step, plays an arm `j` maximizing
-`x̄_j + √(2 ln n / n_j)`, where `x̄_j` is the empirical mean of arm `j`, `n_j` the number of times
-it has been played and `n` the total number of plays so far. After any number `n` of plays, its
-expected regret is at most `8 ∑_{i : μ_i < μ*} ln n / Δ_i + (1 + π² / 3) ∑_{j=1}^K Δ_j`.
+/-- **Anytime regret bound for UCB1.** Let `K ≥ 1` and let `ν = (P_1, …, P_K)` be a stochastic
+bandit whose reward laws give mass `1` to `[0, 1]`, with means `μ_1, …, μ_K`, largest mean
+`μ* = max_j μ_j` and gaps `Δ_j = μ* - μ_j`. The policy UCB1 plays the arms `1, …, K` in this order
+in its first `K` plays and then, after `t` plays, the least arm `j` maximizing
+`x̄_j + √(2 ln t / n_j)`, where `n_j` is the number of plays of arm `j` so far and `x̄_j` the mean
+of their rewards. For every `n ≥ 0`, its regret after `n` plays in the canonical bandit model
+satisfies `R_n ≤ 8 ∑_{i : μ_i < μ*} ln n / Δ_i + (1 + π² / 3) ∑_{j=1}^K Δ_j`, with `ln 0` read as
+`0` for `n = 0`, where `R_0 = 0`. For `K = 1` every gap is `0` and the bound reads `R_n ≤ 0`.
 
-In Lean, the arms are a stochastic bandit `ν` (`StochasticBandit K`) whose reward laws give mass
-`1` to `[0, 1]`, played in the canonical bandit model (`canonicalLaw`). Its law of the history is
-that of the reward-stack model (`map_snd_rewardStackLaw`), in which the rewards of each arm are
-independent and identically distributed and independent across arms. The means, the largest mean
-and the regret are `ν.mean`, `ν.maxMean` and `regret`. UCB1 is `ucb1Policy K`, which plays the
-arms in index order in its first `K` plays and breaks ties toward the least index. The bound holds
-for every `K ≥ 1`, where for `K = 1` it reads `R_n ≤ 0`, and for every `n`, including `n = 0`,
-where `log 0 = 0` in Lean and the regret is `0`. Arms are counted from `0`: the source's arm `j`
-is the arm `j - 1` of `Fin K`. -/
+The history of the canonical model has the law of the reward-stack model, in which the rewards of
+each arm are independent and identically distributed and independent across arms, as in the
+source. The source states the bound for `K > 1` arms with reward distributions supported in
+`[0, 1]`, after any number `n` of plays, with `ln n` defined for `n ≥ 1`. Its UCB1 plays each arm
+once and then an arm maximizing the index, without fixing the order of the first plays or the
+ties. The statement here takes `K ≥ 1` and every `n ≥ 0`, and fixes the order of the first plays
+and the ties of UCB1, a case of the source's policy.
+
+In Lean, the stochastic bandit is `ν : StochasticBandit K`, with the hypothesis that each reward
+law `ν.law j` gives mass `1` to `[0, 1]`, and the canonical bandit model is `canonicalLaw`; its
+law of the history is that of the reward-stack model by `map_snd_rewardStackLaw`. The means, the
+largest mean and the regret are `ν.mean`, `ν.maxMean` and `regret`. UCB1 is `ucb1Policy K`, which
+plays the arms in index order in its first `K` plays and breaks ties toward the least index, and
+`log 0 = 0` in Lean. Arms are counted from `0`: the arm `j` above is the arm `j - 1` of `Fin K`. -/
 theorem regret_ucb1Policy_le [NeZero K] (ν : StochasticBandit K)
     (hν : ∀ j, ∀ᵐ r ∂ν.law j, r ∈ Set.Icc (0 : ℝ) 1) (n : ℕ) :
     regret ν (ucb1Policy K) n ≤

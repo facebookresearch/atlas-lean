@@ -24,17 +24,19 @@ import MathlibExt.NumberTheory.ChurchBicknellFibonacciConvolution
 # Genocchi–Lucas expansion of `(x + β)^m`
 
 This module defines the Genocchi–Lucas coefficients `genLucasCoeff` and proves the
-Genocchi–Lucas expansion of `(x + β)^m`.
+Genocchi–Lucas expansion of `(x + β)^m`. For natural `m ≥ 1`, its specialization at `x = -β`
+gives a vanishing sum.
 
 Binet's formula for the Lucas numbers and the generating series of the Genocchi numbers show
-that the Genocchi–Lucas coefficient `genLucasCoeff n` equals `2 * √5 * β ^ n`. The identity
+that the Genocchi–Lucas coefficient `genLucasCoeff n` equals `2 * √5 * β ^ n`. The expansion
 then follows from the binomial theorem.
 
-Statements from Fatima Zohra Bensaci, Rachid Boumahdi, and
-Laala Khaldi, "Finite Sums Involving Fibonacci and Lucas
-Numbers", *Journal of Integer Sequences* 27 (2024), Article
-24.7.2
-(<https://cs.uwaterloo.ca/journals/JIS/VOL27/Boumahdi/boumahdi12.tex>).
+## References
+
+* Fatima Zohra Bensaci, Rachid Boumahdi, and Laala Khaldi,
+  *Finite Sums Involving Fibonacci and Lucas Numbers*, *Journal of Integer Sequences* 27 (2024),
+  Article 24.7.2, Theorem 11 (equation (15)) and Corollary 12, p. 7, in their corrected forms
+  (<https://cs.uwaterloo.ca/journals/JIS/VOL27/Boumahdi/boumahdi12.pdf#page=7>).
 -/
 
 set_option autoImplicit false
@@ -214,11 +216,11 @@ private theorem main_series :
         rw [← h1]
         ring
 
-/-- For every natural `n`, the Genocchi–Lucas coefficient is `2 * √5` times the `n`th power of the
-conjugate golden ratio. -/
-private theorem genLucasCoeff_eq (n : ℕ) :
+/-- **Closed form of the Genocchi–Lucas coefficient.** For every natural number $n$, the
+coefficient `genLucasCoeff n` is $2\sqrt{5}\,\beta^n$, where $\beta = (1 - \sqrt{5})/2$. -/
+theorem genLucasCoeff_eq (n : ℕ) :
     genLucasCoeff n = 2 * Real.sqrt 5 * fibBeta ^ n := by
-  have hψ : ψ = fibBeta := by unfold fibBeta Real.goldenConj; ring
+  have hψ : ψ = fibBeta := fibBeta_eq_goldenConj.symm
   have hnf : (n.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
   calc genLucasCoeff n
       = (n.factorial : ℝ) * coeff n (genSeries * lucSeries + corrSeries) := by
@@ -272,5 +274,29 @@ theorem add_fibBeta_pow_eq_sum_genLucasCoeff (m : ℕ)
   refine Finset.sum_congr rfl fun n _ => ?_
   rw [genLucasCoeff_eq]
   field_simp
+
+/-- **A vanishing sum of the corrected Genocchi–Lucas coefficients.** Let
+$\beta = (1 - \sqrt{5})/2$, let $G_k$ be the Genocchi numbers and $L_n$ the Lucas numbers, and for
+each natural number $n$ let
+$$c_n = \sum_{k=0}^{n} \sqrt{5}^{\,k} \binom{n}{k} G_k \frac{L_{n-k+1}}{n-k+1} +
+2\sqrt{5}^{\,n+1} \frac{G_{n+1}}{n+1}.$$
+For every natural number $m \ge 1$, $\sum_{n=0}^{m} \binom{m}{n} c_n (-\beta)^{m-n} = 0$.
+
+This is the case $x = -\beta$ of the corrected Theorem 11. As printed, with $\beta^{m-n}$ in place
+of $(-\beta)^{m-n}$ and without the last term of $c_n$, the sum at $m = 2$ is $-10 + 4\sqrt{5}$.
+
+Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
+Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
+Corollary 12. -/
+theorem sum_genLucasCoeff_neg_fibBeta (m : ℕ)
+    (hm : 1 ≤ m) :
+    ∑ n ∈ Finset.range (m + 1),
+        (Nat.choose m n : ℝ) * genLucasCoeff n *
+          (-fibBeta) ^ (m - n) = 0 := by
+  have h := add_fibBeta_pow_eq_sum_genLucasCoeff m (-fibBeta)
+  rw [neg_add_cancel, zero_pow (show m ≠ 0 by omega)] at h
+  have hden : (2 : ℝ) * Real.sqrt 5 ≠ 0 :=
+    mul_ne_zero (by norm_num) (Real.sqrt_ne_zero'.mpr (by norm_num))
+  exact (mul_eq_zero.mp h.symm).resolve_left (div_ne_zero one_ne_zero hden)
 
 end MathlibExt.NumberTheory.FiniteSumsFibLucasWanted

@@ -49,3 +49,33 @@ example : (fareyRank 5 (2 / 5) : ℚ) = fareyRank 3 (2 / 3) + 1 := by
   rw [hL, hA] at h
   norm_num at h
   exact h
+
+-- Compute the rank independently of the closed formula via the public denominator intervals.
+private theorem rank_two_div_small (n k : ℕ) (hk : 2 ≤ k) :
+    fareyRank n (2 / (k : ℚ)) = ∑ j ∈ Icc 1 n, ((Ioc (j * k / 2) n).filter j.Coprime).card := by
+  rw [fareyRank_eq_sum_fareyNumeratorCountBelow]
+  exact sum_congr rfl fun j hj =>
+    fareyNumeratorCountBelow_two_div_eq_card_Ioc n j k (mem_Icc.mp hj).1 hk
+
+-- In F₅ only 1/5, 1/4 and 1/3 are below 2/5. Both exceptional numerators are in the sum.
+example : fareyRank 5 (2 / 5) = 3 := by
+  rw [show (2 / 5 : ℚ) = 2 / ((5 : ℕ) : ℚ) by norm_num, rank_two_div_small 5 5 (by decide)]
+  decide
+
+-- In F₇ below 2/3 there are six unit fractions, two with numerator 2,
+-- two with numerator 3 (3/5 and 3/7), and one with numerator 4 (4/7).
+example : fareyRank 7 (2 / 3) = 11 := by
+  rw [show (2 / 3 : ℚ) = 2 / ((3 : ℕ) : ℚ) by norm_num, rank_two_div_small 7 3 (by decide)]
+  decide
+
+-- The formula itself also gives 11, including a nonzero fractional-part term.
+example : fareyRank 7 (2 / 3) = 11 := by
+  have h := fareyRank_two_div_formula 3 7 ⟨1, rfl⟩ (by decide) (by decide)
+  have hsum : (7 : ℚ) * ∑ j ∈ Icc 1 4, (Nat.totient j : ℚ) / j -
+      (3 : ℚ) / 2 * ∑ j ∈ Icc 1 4, (Nat.totient j : ℚ) -
+      ∑ j ∈ Icc 1 4, ∑ d ∈ j.divisors,
+        (ArithmeticFunction.moebius d : ℚ) * (((7 % d : ℕ) : ℚ) / d) = 11 := by
+    decide +kernel
+  have hc : (fareyRank 7 (2 / 3) : ℚ) = 11 := by
+    exact h.trans hsum
+  exact_mod_cast hc

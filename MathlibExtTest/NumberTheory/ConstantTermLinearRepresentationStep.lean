@@ -10,6 +10,7 @@ module
 
 import MathlibExt.NumberTheory.ConstantTermLinearRepresentationStep
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 namespace MetaMathlibExt
 
@@ -89,5 +90,49 @@ example :
     Fintype.mem_piFinset.mpr fun _ => by decide
   simpa only [pow_one, Nat.mul_one, Nat.reduceAdd, Nat.cast_ofNat, Int.reducePow] using
     coeff_tilde_pow_modEq_sum_gamma_mul_V (a := 2) Nat.prime_two Pt hPt 3 hm 1 (by decide) 1 i hi
+
+-- For P = 2, the initial nonzero residue at n = 1 is 2 mod 3, not 1.
+-- Appending the digit 1 gives n' = 4 and the constant coefficient 16 ≡ 1 mod 3.
+example :
+    let P : AddMonoidAlgebra ℤ (Fin 1 → ℤ) := single 0 2
+    P.coeff 0 = 2 ∧ (P ^ (3 ^ 1 * 1 + 1)).coeff 0 = 16 ∧
+      (P ^ (3 ^ 1 * 1 + 1)).coeff 0 ≡ 1 [ZMOD 3] := by
+  intro P
+  norm_num [P, single_pow, coeff_single, Int.ModEq]
+
+-- At p = 2, appending a zero to n = 1 already returns to the initial vector:
+-- (1 + x⁻¹)² = 1 + 2x⁻¹ + x⁻², so both nonzero box indices vanish mod 2.
+example :
+    let xInv : AddMonoidAlgebra ℤ (Fin 1 → ℤ) := single (fun _ => -1) 1
+    let P := 1 + xInv
+    P.coeff 0 = 1 ∧
+      (P ^ (2 ^ 1 * 1 + 0)).coeff 0 ≡ 1 [ZMOD 2] ∧
+      (P ^ (2 ^ 1 * 1 + 0)).coeff (fun _ => -1) ≡ 0 [ZMOD 2] ∧
+      (P ^ (2 ^ 1 * 1 + 0)).coeff (fun _ => 1) ≡ 0 [ZMOD 2] := by
+  intro xInv P
+  have hsq : P ^ 2 = 1 + xInv + xInv + xInv ^ 2 := by
+    dsimp [P]
+    ring
+  have hunit (e : Fin 1 → ℤ) : (1 : AddMonoidAlgebra ℤ (Fin 1 → ℤ)).coeff e =
+      if (0 : Fin 1 → ℤ) = e then 1 else 0 := by
+    rw [AddMonoidAlgebra.one_def, coeff_single, Finsupp.single_apply]
+  norm_num [show 2 ^ 1 * 1 + 0 = 2 by decide, hsq, P, xInv, hunit,
+    coeff_add, Pi.add_apply, single_pow, coeff_single, Finsupp.single_apply, funext_iff,
+    Fin.forall_fin_one, Pi.zero_apply, Pi.smul_apply, nsmul_eq_mul, Int.ModEq]
+
+-- A client gets a return block for P = 2, at the nontrivial residue n = 1 mod 3.
+example :
+    let P : AddMonoidAlgebra ℤ (Fin 1 → ℤ) := single 0 2
+    ∃ t, ∃ j < 3 ^ t, (P ^ (3 ^ t + j)).coeff 0 ≡ 1 [ZMOD 3] := by
+  intro P
+  have hm : laurentDeg P ≤ 1 := by
+    rw [laurentDeg_le_iff]
+    intro e he i
+    have he' : e = 0 := by simpa [P, coeff_single] using he
+    simp [he']
+  obtain ⟨t, ht⟩ := exists_sigma_pow_V_contains_V_zero Nat.prime_three P 0 hm
+  obtain ⟨j, hj, h⟩ := ht 1 (by norm_num [P, coeff_single])
+  refine ⟨t, j, hj, ?_⟩
+  simpa using h 0 (Fintype.mem_piFinset.mpr fun _ => by simp)
 
 end MetaMathlibExt

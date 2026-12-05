@@ -110,6 +110,13 @@ theorem mem_suffixArray_iff {s : List α} {i : Nat} :
     i ∈ suffixArray s ↔ i < s.length := by
   rw [(suffixArray_perm s).mem_iff, List.mem_range]
 
+-- Every position of a list is the entry of some row of its suffix array.
+theorem exists_getD_suffixArray_eq {s : List α} {p : Nat} (hp : p < s.length) :
+    ∃ r < s.length, (suffixArray s).getD r 0 = p := by
+  obtain ⟨r, hr, he⟩ := List.mem_iff_getElem.mp (mem_suffixArray_iff.mpr hp)
+  exact ⟨r, by simpa only [suffixArray_length] using hr, by
+    simpa only [List.getElem_eq_getD 0] using he⟩
+
 theorem suffixArray_nodup (s : List α) : (suffixArray s).Nodup :=
   (suffixArray_perm s).nodup_iff.mpr List.nodup_range
 
@@ -259,6 +266,21 @@ theorem le_lcp_iff {x y : List α} {q : Nat} :
   ⟨fun h => ⟨le_trans h (lcp_le_min x y), take_eq_of_le_lcp h⟩,
     fun h => le_lcp_of_take_eq h.1 h.2⟩
 
+-- Two lists that start with `u`, one continuing with `b` and the other not, have longest common
+-- prefix `u`.
+theorem lcp_eq_length_of_concat_prefix {u x z : List α} {b : α} (hx : u ++ [b] <+: x)
+    (hz : u <+: z) (hn : ¬ (u ++ [b] <+: z)) : lcp x z = u.length := by
+  have hu := (List.prefix_append u [b]).trans hx
+  apply le_antisymm
+  · by_contra! h
+    apply hn
+    apply List.prefix_iff_eq_take.mpr
+    apply (List.prefix_iff_eq_take.mp hx).trans
+    apply take_eq_of_le_lcp
+    simpa only [List.length_append, List.length_singleton] using Nat.succ_le_of_lt h
+  · exact le_lcp_iff.mpr ⟨le_min hu.length_le hz.length_le,
+      (List.prefix_iff_eq_take.mp hu).symm.trans (List.prefix_iff_eq_take.mp hz)⟩
+
 /-- **Longest-common-prefix lengths of adjacent suffixes.** For a list $s$ and a list of indices
 $i_0, i_1, \dots, i_k$, this is the list of length $k$ whose $t$-th entry, for $t < k$, is the
 length of the longest common prefix of the suffixes of $s$ starting at $i_t$ and at $i_{t+1}$,
@@ -277,6 +299,19 @@ theorem adjLcp_length (s : List α) (l : List Nat) :
       cases l with
       | nil => rfl
       | cons j rest => simp [adjLcp, ih]
+
+-- Entry `i` of the adjacent LCP lengths is the longest common prefix length of the suffixes at
+-- indices `i` and `i + 1`.
+theorem getD_adjLcp_eq_lcp (s : List α) (l : List Nat) (i : Nat) (hi : i + 1 < l.length) :
+    (adjLcp s l).getD i 0 = lcp (suffix s (l.getD i 0)) (suffix s (l.getD (i + 1) 0)) := by
+  induction i generalizing l with
+  | zero =>
+    obtain _ | ⟨p, _ | ⟨q, l⟩⟩ := l <;> simp_all [adjLcp, List.getD]
+  | succ i ih =>
+    obtain _ | ⟨p, _ | ⟨q, l⟩⟩ := l <;> simp only [List.length_nil, List.length_cons] at hi
+    · omega
+    · omega
+    · exact ih (q :: l) (by simp only [List.length_cons]; omega)
 
 theorem le_of_mem_adjLcp {s : List α} {l : List Nat} {k : Nat}
     (h : k ∈ adjLcp s l) : k ≤ s.length := by

@@ -8,3 +8,4 @@
 
 - [Causal inference and biostatistics](causal-inference-and-biostatistics/README.md)
 - [Case-control studies](case-control-studies/README.md)
+- [Cohen's kappa](cohen-kappa/README.md)
