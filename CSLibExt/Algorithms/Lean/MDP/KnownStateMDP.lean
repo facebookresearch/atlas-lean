@@ -41,20 +41,25 @@ probability, the accuracy of the source's Lemma 5.
   that, after every history that stays in `S`, chooses its action with the law that `π` uses
   after the same history. Then from every state of `S`, for every horizon `T` and every discount
   `γ ≥ 0`, the `T`-step discounted return of `π'` in `M_S` is at most that of `π` in `M`, and so
-  is the `T`-step average return, the undiscounted one divided by `T`.
+  is the `T`-step average return, the undiscounted one divided by `T` (with `0 / 0` read as `0`).
 
-Every policy `π` of `M` has such policies `π'`: `π.comap f`, which plays after a history of `M_S`
-what `π` plays after its image under a map `f` of states with `f (some i) = i`
-(`HistoryPolicy.comap_agrees`). Conversely, every policy `π'` of `M_S` is such a policy for
-`π'.comap g`, a policy of `M`, when `g i = some i` for every `i ∈ S`
+## Policies that agree on `S`
+
+In `HistoryPolicy.inducedOn_return_le`, `π'` is any policy of `M_S` that agrees with `π` after the
+histories that stay in `S`. Every policy `π` of `M` has such policies: `π.comap f`, which plays
+after a history of `M_S` what `π` plays after its image under a map `f` of states with
+`f (some i) = i` (`HistoryPolicy.comap_agrees`). Conversely, every policy `π'` of `M_S` is such a
+policy for `π'.comap g`, a policy of `M`, when `g i = some i` for every `i ∈ S`
 (`HistoryPolicy.agrees_comap`). For stationary deterministic policies, as in the source, `σ'` of
 `M_S` and `σ` of `M` qualify when `σ' (some i) = σ i` for every `i ∈ S`
 (`HistoryPolicy.ofStationary_agrees`).
 
-The proof compares the expected rewards at each step. Since `s₀` pays nothing and is absorbing,
-only the histories of `M_S` that stay in `S` contribute to them, and these are the histories of `M`
-that stay in `S`, with the same probabilities and rewards in both. The histories of `M` that leave
-`S` add nonnegative rewards.
+## Proof outline
+
+The proof of `HistoryPolicy.inducedOn_return_le` compares the expected rewards at each step.
+Since `s₀` pays nothing and is absorbing, only the histories of `M_S` that stay in `S` contribute
+to them, and these are the histories of `M` that stay in `S`, with the same probabilities and
+rewards in both. The histories of `M` that leave `S` add nonnegative rewards.
 
 ## References
 
@@ -92,10 +97,12 @@ So $M_S$ keeps the transitions of $M$ between states of $S$, sends every other t
 $S$ to $s_0$, and $s_0$ is absorbing. No condition is imposed on $r$ and $P$.
 
 Source: M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time",
-*Machine Learning* 49 (2002), 209–232, Definition 9. Kearns and Singh take the states
-$1, \dots, N$ and attach payoffs to states: their $R_M(i)$, the mean of a possibly random payoff, is
-$r(i, a)$ for every action $a$, and the payoff of $M_S$ at $i \in S$ is deterministic, equal to
-$R_M(i)$. -/
+*Machine Learning* 49 (2002), 209–232, Definition 9. Kearns and Singh define $M_S$ for a Markov
+decision process on states $1, \dots, N$ with real transition probabilities $P^a_M(ij) \ge 0$ that
+sum to $1$ over $j$, and with payoffs attached to states, whose means satisfy
+$0 \le R_M(i) \le R_{\max}$ (their Definition 1): their $R_M(i)$, the mean of a possibly random
+payoff, is $r(i, a)$ for every action $a$, and the payoff of $M_S$ at $i \in S$ is deterministic,
+equal to $R_M(i)$. -/
 def MDP.inducedOn [AddCommMonoidWithOne K] (M : MDP X A K) (S : Finset X) :
     MDP (Option S) A K where
   reward o a := match o with
@@ -149,7 +156,8 @@ properties: its rows are probability distributions on $S \cup \{s_0\}$.
 
 Source: M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time",
 *Machine Learning* 49 (2002), 209–232, Definitions 1 and 9, which define $M_S$ as a Markov
-decision process, with real transition probabilities; the row sums are checked here. -/
+decision process, with real transition probabilities; the source leaves the row sums unchecked.
+-/
 theorem Stochastic.inducedOn [Field K] [LinearOrder K] [IsStrictOrderedRing K] {M : MDP X A K}
     (hM : M.Stochastic) (S : Finset X) : (M.inducedOn S).Stochastic := by
   refine ⟨?_, ?_⟩
@@ -417,7 +425,7 @@ Source: M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomi
 and Singh state it for stationary deterministic policies, payoffs attached to states with means
 in $[0, R_{\max}]$, discount factors $0 \le \gamma < 1$ and $S$ the set of currently known
 states. -/
-theorem inducedOn_return_le (hr : ∀ x a, 0 ≤ M.reward x a)
+theorem inducedOn_return_le (hM : M.Stochastic) (hr : ∀ x a, 0 ≤ M.reward x a)
     (hπ : ∀ (t : ℕ) (h : History S A t), π'.actionLaw t (History.mapStates some t h) =
       π.actionLaw t (History.mapStates Subtype.val t h)) (i : S) (T : ℕ) :
     (∀ γ : ℝ, 0 ≤ γ →

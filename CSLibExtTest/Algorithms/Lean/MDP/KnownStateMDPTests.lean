@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Algorithms.Lean.MDP.KnownStateMDP
-import CSLibExt.Algorithms.Lean.MDP.HistoryPolicyStationary
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -63,6 +62,9 @@ example : ((chain 4).inducedOn known).prob (some s0) () none = 1 / 4 := by
 example : ((chain 4).inducedOn known).prob (some s1) () (some s0) = 0 := by
   norm_num [chain]
 
+example : ((chain 4).inducedOn known).prob (some s1) () (some s1) = 1 / 2 := by
+  norm_num [chain]
+
 example : ((chain 4).inducedOn known).prob (some s1) () none = 1 / 2 := by
   rw [MDP.inducedOn_prob_some_none, compl_known, Finset.sum_singleton]
   norm_num [chain]
@@ -71,7 +73,12 @@ example : ((chain 4).inducedOn known).prob none () none = 1 := rfl
 
 example : ((chain 4).inducedOn known).prob none () (some s0) = 0 := rfl
 
+example : ((chain 4).inducedOn known).prob none () (some s1) = 0 := rfl
+
 -- The rewards: those of the chain on `S`, and `0` at `s₀`, whatever `r₂` is.
+example : ((chain 4).inducedOn known).reward (some s0) () = 1 := by
+  norm_num [chain]
+
 example : ((chain 4).inducedOn known).reward (some s1) () = 2 := by
   norm_num [chain]
 
@@ -200,7 +207,7 @@ example (γ : ℝ) (hγ : 0 ≤ γ) (T : ℕ) :
     HistoryPolicy.truncatedDiscountedValue ((chain 4).inducedOn known)
         ((chain_stochastic 4).inducedOn known) playS (some s0) γ T ≤
       HistoryPolicy.truncatedDiscountedValue (chain 4) (chain_stochastic 4) play 0 γ T :=
-  (HistoryPolicy.inducedOn_return_le (hM := chain_stochastic 4)
+  (HistoryPolicy.inducedOn_return_le (chain_stochastic 4)
     (fun x _ => by fin_cases x <;> norm_num [chain]) play_agrees s0 T).1 γ hγ
 
 -- With `r₂ = 0` the reward lost at `2` is `0`, and the two returns are equal.
@@ -228,9 +235,8 @@ example (M : MDP (Fin 3) Bool ℝ) (hM : M.Stochastic) (hr : ∀ x a, 0 ≤ M.re
         (HistoryPolicy.ofStationary fun o : Option known => o.elim (σ 2) fun j => σ j) (some i)
         1 T ≤
       HistoryPolicy.truncatedDiscountedValue M hM (HistoryPolicy.ofStationary σ) i 1 T :=
-  (HistoryPolicy.inducedOn_return_le hr (HistoryPolicy.ofStationary_agrees fun _ => rfl) i T).1 1
-    zero_le_one
-
+  (HistoryPolicy.inducedOn_return_le hM hr (HistoryPolicy.ofStationary_agrees fun _ => rfl) i
+    T).1 1 zero_le_one
 
 -- Every policy of the chain, relabelled along the map sending `s₀` to `2`, is a policy of `M_S`
 -- that agrees with it after the histories that stay in `S`.
