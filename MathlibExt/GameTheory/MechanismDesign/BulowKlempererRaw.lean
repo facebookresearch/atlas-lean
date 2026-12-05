@@ -146,7 +146,7 @@ private theorem reflectedSlope_coord {m : ℕ} (h0 : ν (Set.Iio 0) = 0) (hr : I
     simpa only [mul_comm] using H
   refine ⟨hf, ?_⟩
   change (∫ t, s (1-t i) * p (b t) i ∂(quantiles m)) = _
-  rw [integral_eq_integral_integral_update' _ i hf]
+  rw [SingleParameter.integral_eq_integral_integral_update _ i hf]
   have he (q : ℝ) : (fun t => s (1 - Function.update t i q i) * p (b (Function.update t i q)) i) =
       fun t => s (1-q) * p (Function.update (b t) i (f q)) i := by
     funext t
@@ -204,7 +204,8 @@ private theorem rawRevenue_le_of_alwaysSell (h0 : ν (Set.Iio 0) = 0) (hr : IsRe
       _ = g t := by rw [← mul_sum, hsell, mul_one]
   have hsingle (i : Fin (n + 2)) : (∫ t, x t i ∂(law (n + 2))) ≤
       limitAtZero r + ∫ t, s (1-t i) * p (b t) i ∂(quantiles (n + 2)) := by
-    rw [(hcoord i).2, integral_eq_integral_integral_update' _ i (hM.integrable_pay i)]
+    rw [(hcoord i).2,
+      SingleParameter.integral_eq_integral_integral_update _ i (hM.integrable_pay i)]
     simpa only [quantileLaw, mul_one, r, interimPayment] using
       integral_payment_le_virtualRevenue_ae h0 hr (hM.bic i)
       (ae_of_all _ (interimAlloc_mem_Icc _ hM.measurable_alloc hM.alloc_mem i))
