@@ -65,9 +65,9 @@ example {p : ℝ} (hp : 1 ≤ p) :
     rw [wasserstein_dirac hp0, wasserstein_dirac hp0]
     norm_num [edist_dist, Real.dist_eq, ENNReal.inv_two_add_inv_two]
 
-/-- A lower bound for `W_p ^ p` from supports: if `ν` is carried by `S`, `μ` by `T`, and points of
-`S` and `T` are at distance at least `c`, then every coupling of `ν` and `μ` costs at least
-`c ^ p`. -/
+/-- A lower bound for `W_p ^ p` from supports: for `p > 0`, if `ν` is carried by `S`, `μ` by `T`,
+and points of `S` and `T` are at distance at least `c`, then `c ^ p ≤ W_p(ν, μ) ^ p`, as every
+coupling of `ν` and `μ` costs at least `c ^ p`. -/
 theorem rpow_le_wasserstein_rpow_of_support {p : ℝ} (hp : 0 < p) {ν μ : ProbabilityMeasure ℝ}
     {S T : Set ℝ} (hνS : (ν : Measure ℝ) Sᶜ = 0) (hμT : (μ : Measure ℝ) Tᶜ = 0) {c : ℝ≥0∞}
     (hc : ∀ x ∈ S, ∀ y ∈ T, c ≤ edist x y) :
@@ -196,8 +196,8 @@ theorem lintegral_edist_rpow_ρ {p : ℝ} (hp : 1 ≤ p) :
         calc (2 : ℝ≥0∞) ^ (n + 1) = (2 ^ (n + 1)) ^ (1 : ℝ) := (ENNReal.rpow_one _).symm
           _ ≤ (2 ^ (n + 1)) ^ p := ENNReal.rpow_le_rpow_of_exponent_le (one_le_pow₀ one_le_two) hp
 
-/-- For `p ≥ 1`, `W_p(δ_0, ρ) = ∞`: the only coupling of `δ_0` and `ρ` moves each point `y` of
-`ρ`'s support from `0`, at cost `∫ |y| ^ p dρ(y) = ∞`. -/
+/-- For `p ≥ 1`, `W_p(δ_0, ρ) = ∞`: every coupling of `δ_0` and `ρ` has first coordinate `0`
+almost everywhere, so it costs `∫ |y| ^ p dρ(y) = ∞`. -/
 theorem wasserstein_δ_ρ {p : ℝ} (hp : 1 ≤ p) : wasserstein p (δ 0) ρ = ⊤ := by
   have hp0 : 0 < p := zero_lt_one.trans_le hp
   have hT : transportCost p (δ 0) ρ = ⊤ := by
