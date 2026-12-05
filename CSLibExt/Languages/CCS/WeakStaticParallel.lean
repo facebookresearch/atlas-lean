@@ -270,6 +270,33 @@ theorem parallel_weaklyBisimilar_congr
   exact ⟨ParallelLift leftRel rightRel, .parallel hleftRel hrightRel,
     parallelLift_isWeakBisimulation hleftBisim hrightBisim⟩
 
+/-- If `left₁` is observationally congruent to `left₂` and `right₁` to `right₂`,
+then every step of `left₁ ∥ right₁` is matched by a rooted weak step of
+`left₂ ∥ right₂` to a weakly bisimilar process. -/
+private theorem parallel_rootedMatch
+    {left₁ left₂ right₁ right₂ : StaticProcess Name}
+    (hleft : ObservationCongruent left₁ left₂)
+    (hright : ObservationCongruent right₁ right₂)
+    {action : Label Name} {next : StaticProcess Name}
+    (hstep : Step (.parallel left₁ right₁) action next) :
+    ∃ next', Cslib.LTS.RootedWeakStep (lts := lts) (.parallel left₂ right₂) action next' ∧
+      WeaklyBisimilar next next' := by
+  cases hstep with
+  | parallelLeft step =>
+      obtain ⟨left', hrooted, hnext⟩ := hleft.1 step
+      exact ⟨.parallel left' right₂, RootedWeakStep.parallelLeft hrooted,
+        parallel_weaklyBisimilar_congr hnext hright.to_homWeakBisimilarity⟩
+  | parallelRight step =>
+      obtain ⟨right', hrooted, hnext⟩ := hright.1 step
+      exact ⟨.parallel left₂ right', RootedWeakStep.parallelRight hrooted,
+        parallel_weaklyBisimilar_congr hleft.to_homWeakBisimilarity hnext⟩
+  | communicate leftStep rightStep syncs =>
+      obtain ⟨left', hleftRooted, hleftNext⟩ := hleft.1 leftStep
+      obtain ⟨right', hrightRooted, hrightNext⟩ := hright.1 rightStep
+      exact ⟨.parallel left' right',
+        rootedComplementary_parallel hleftRooted hrightRooted syncs,
+        parallel_weaklyBisimilar_congr hleftNext hrightNext⟩
+
 /-- Rooted observational congruence is preserved componentwise by parallel
 composition. -/
 theorem parallel_observationCongruent_congr
@@ -279,38 +306,9 @@ theorem parallel_observationCongruent_congr
     ObservationCongruent (.parallel left₁ right₁) (.parallel left₂ right₂) := by
   constructor
   · intro action next hstep
-    change Step (.parallel left₁ right₁) action next at hstep
-    cases hstep with
-    | parallelLeft step =>
-        obtain ⟨left', hrooted, hnext⟩ := hleft.1 step
-        exact ⟨.parallel left' right₂, RootedWeakStep.parallelLeft hrooted,
-          parallel_weaklyBisimilar_congr hnext hright.to_homWeakBisimilarity⟩
-    | parallelRight step =>
-        obtain ⟨right', hrooted, hnext⟩ := hright.1 step
-        exact ⟨.parallel left₂ right', RootedWeakStep.parallelRight hrooted,
-          parallel_weaklyBisimilar_congr hleft.to_homWeakBisimilarity hnext⟩
-    | communicate leftStep rightStep syncs =>
-        obtain ⟨left', hleftRooted, hleftNext⟩ := hleft.1 leftStep
-        obtain ⟨right', hrightRooted, hrightNext⟩ := hright.1 rightStep
-        exact ⟨.parallel left' right',
-          rootedComplementary_parallel hleftRooted hrightRooted syncs,
-          parallel_weaklyBisimilar_congr hleftNext hrightNext⟩
+    exact parallel_rootedMatch hleft hright hstep
   · intro action next hstep
-    change Step (.parallel left₂ right₂) action next at hstep
-    cases hstep with
-    | parallelLeft step =>
-        obtain ⟨left', hrooted, hnext⟩ := hleft.2 step
-        exact ⟨.parallel left' right₁, RootedWeakStep.parallelLeft hrooted,
-          parallel_weaklyBisimilar_congr hnext hright.to_homWeakBisimilarity⟩
-    | parallelRight step =>
-        obtain ⟨right', hrooted, hnext⟩ := hright.2 step
-        exact ⟨.parallel left₁ right', RootedWeakStep.parallelRight hrooted,
-          parallel_weaklyBisimilar_congr hleft.to_homWeakBisimilarity hnext⟩
-    | communicate leftStep rightStep syncs =>
-        obtain ⟨left', hleftRooted, hleftNext⟩ := hleft.2 leftStep
-        obtain ⟨right', hrightRooted, hrightNext⟩ := hright.2 rightStep
-        exact ⟨.parallel left' right',
-          rootedComplementary_parallel hleftRooted hrightRooted syncs,
-          parallel_weaklyBisimilar_congr hleftNext hrightNext⟩
+    obtain ⟨next', hrooted, hnext⟩ := parallel_rootedMatch hleft.symm hright.symm hstep
+    exact ⟨next', hrooted, HomWeakBisimilarity.eqv.symm hnext⟩
 
 end Cslib.CCS.StaticProcess

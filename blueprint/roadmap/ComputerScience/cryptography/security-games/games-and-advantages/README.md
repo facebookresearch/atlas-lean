@@ -35,6 +35,7 @@ Proposition 5.2.7.
 - [The two-point distribution](two-point.md)
 - [Averaging over the two-point distribution](win-prob-two-point-bind.md)
 - [A game that never outputs $\neg b$ always outputs $b$](eq-pure-of-not-mem-support.md)
+- [Hybrid argument, adjacent-index form](exists-advantage-div-le-advantage.md)
 
 ## Related topics
 

@@ -62,8 +62,8 @@ points on any curve of genus at least 1, but 'Siegel's argument cannot provide a
 determining all the integer points on the curve. The purpose of the present paper is to establish
 such an algorithm in the case of curves of genus 1.' (The first effective bound for y² = ax³ + bx² +
 cx + d is A. Baker, The Diophantine equation y² = ax³ + bx² + cx + d, J. London Math. Soc. 43
-(1968), 1-9, https://doi.org/10.1112/jlms/s1-43.1.1.) An elliptic curve y² = x³ + Ax + B with 4A³ +
-27B² ≠ 0 is a curve of genus 1, https://doi.org/10.1017/S0305004100045904.
+(1968), 1-9, https://doi.org/10.1112/jlms/s1-43.1.1.) That an elliptic curve y² = x³ + Ax + B with
+4A³ + 27B² ≠ 0 is a curve of genus 1 is standard, not part of the Baker-Coates citation.
 -/
 public theorem_wanted ellipticCurveIntegerPointsEnumerable_holds :
     ellipticCurveIntegerPointsEnumerable

@@ -25,3 +25,17 @@
 ## Bridge
 
 - [The differential of a conformal diffeomorphism is conformal](is-conformal-map-mfderiv-of-mem-conforma.md)
+
+## The orthogonal group acts on the round sphere by isometries
+
+- [Sphere Diffeomorph](sphere-diffeomorph.md)
+- [Mvfderiv coe sphere Diffeomorph](mvfderiv-coe-sphere-diffeomorph.md)
+- [Is Isometry Diffeomorph sphere Diffeomorph](is-isometry-diffeomorph-sphere-diffeomor.md)
+- [Sphere Diffeomorph mem isometry Group](sphere-diffeomorph-mem-isometry-group.md)
+- [Sphere Diffeomorph Hom](sphere-diffeomorph-hom.md)
+- [Sphere Diffeomorph one](sphere-diffeomorph-one.md)
+- [Sphere Diffeomorph mul](sphere-diffeomorph-mul.md)
+- [Sphere Isometry Hom](sphere-isometry-hom.md)
+- [The orthogonal group acts transitively on orthonormal frames of the round sphere](exists-sphere-diffeomorph-frame.md)
+- [Exists sphere Diffeomorph apply eq](exists-sphere-diffeomorph-apply-eq.md)
+- [The round sphere is homogeneous](exists-mem-isometry-group-round-sphere-m.md)

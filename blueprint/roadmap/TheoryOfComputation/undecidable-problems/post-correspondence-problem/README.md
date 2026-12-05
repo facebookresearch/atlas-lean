@@ -1,5 +1,9 @@
 # Post correspondence problem
 
+- [Infinite solutions tested on lists](is-infinite-solution-iff-forall-prefix.md)
+- [Infinite PCP by comparable finite images](infinite-pcp-iff-forall-prefix.md)
+- [A common erased letter gives an infinite solution](infinite-pcp-of-erasing.md)
+- [Finite PCP solutions in the morphism presentation](pcp-iff-exists-nonempty-word.md)
 - [Domino (Post correspondence problem)](domino.md)
 - [Top word of a sequence of dominoes](top.md)
 - [Bottom word of a domino sequence](bottom.md)
@@ -24,6 +28,7 @@
 - [MPCP reduces to PCP on instances with nonempty words](mpcp-iff-pcp-to-pcp.md)
 - [Boolean test for nonempty words](nonempty-words-b.md)
 - [The total reduction from MPCP to PCP](reduce.md)
+- [PCP solvability by a first domino and a tail](pcp-iff-exists-domino-cons.md)
 - [The nonempty-words test is primitive recursive](primrec-nonempty-words-b.md)
 - [MPCP many-one reduces to PCP](many-one-reducible-mpcp-pcp.md)
 - [Boolean check for PCP solutions](is-solution-b.md)

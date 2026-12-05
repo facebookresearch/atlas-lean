@@ -65,33 +65,6 @@ Article 24.5.7, Section 1. -/
 public theorem kurepaPartialIntegral_zero (n : ℕ) : kurepaPartialIntegral n 0 = 0 := by
   simp [kurepaPartialIntegral]
 
-/-- **Floor formulas for the left factorial.** Let $!n = \sum_{k=0}^{n-1} k!$ be the left
-factorial, let $K_n(x) = \int_0^x e^{-t} \sum_{k=0}^{n-1} t^k \, dt$ be Kurepa's partial integral,
-let $h(y) = y e^y$ be the Lambert map, and let $\alpha(n)$ be the least positive integer $m$ with
-$n! \le \varphi^m$, where $\varphi$ is the golden ratio. Then the following hold.
-(i) For every integer $n \ge 1$, $\lfloor K_n(\alpha(n)) \rfloor + 1 = {!n}$.
-(ii) For every integer $n > 4$ and every real $a \ge n - 1$ with
-$h(-\frac{a}{n-1}) = -\frac{1}{n-1} (\frac{4}{7})^{1/(n-1)}$, we have
-$\lfloor K_n(a) \rfloor + 1 = {!n}$.
-(iii) For all integers $n > 4$ and $m \ge 1$ and every real $A \ge n - 1$ with
-$h(-\frac{A}{n-1}) = -\frac{1}{n-1} (\frac{4}{7m})^{1/(n-1)}$, we have
-$\lfloor K_n(A) + \frac{1}{m} \rfloor = {!n}$.
-
-Source: Petojević, Gorjanac Ranitović, Rastovac and Mandić, *The Golden Ratio,
-Factorials, and the Lambert W Function*, Journal of Integer Sequences 27 (2024),
-Article 24.5.7, Corollary 15 (`jis-2024-24.5.7-cor-15`). -/
-public theorem_wanted leftFactorial_eq_floor_kurepaPartialIntegral :
-    (∀ n : ℕ, 1 ≤ n →
-      ⌊kurepaPartialIntegral n (goldenFactorialExponent n)⌋ + 1 =
-        ∑ k ∈ Finset.range n, (k.factorial : ℤ)) ∧
-    (∀ n : ℕ, 4 < n → ∀ a : ℝ, (n : ℝ) - 1 ≤ a →
-      lambertMap (-a / ((n : ℝ) - 1)) =
-        -(1 / ((n : ℝ) - 1)) * (4 / 7 : ℝ) ^ (1 / ((n : ℝ) - 1)) →
-      ⌊kurepaPartialIntegral n a⌋ + 1 = ∑ k ∈ Finset.range n, (k.factorial : ℤ)) ∧
-    (∀ n m : ℕ, 4 < n → 1 ≤ m → ∀ A : ℝ, (n : ℝ) - 1 ≤ A →
-      lambertMap (-A / ((n : ℝ) - 1)) =
-        -(1 / ((n : ℝ) - 1)) * (4 / (7 * m) : ℝ) ^ (1 / ((n : ℝ) - 1)) →
-      ⌊kurepaPartialIntegral n A + 1 / m⌋ = ∑ k ∈ Finset.range n, (k.factorial : ℤ))
 
 end
 

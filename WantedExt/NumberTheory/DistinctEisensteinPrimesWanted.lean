@@ -45,46 +45,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.DistinctEisensteinPrimesWanted
 
-/-- **Lemma 1** (analogue of Kløve's lemma): let `H ⊆ E`
-contain the distinct positive integers `x₁, x₂, …` with
-`x_{n+1} ≤ 2 x_n`. If, for fixed `b`, every `m + bω` with
-`a < m ≤ a + x₁` is a sum of distinct elements of
-`H \ X`, then every `m + bω` with `m > a` is a sum of
-distinct elements of `H`. The sequence is indexed from
-`0` (`x 0 = x₁`).
-
-Source: Elchin Hasanalizade, "Sums of Distinct
-Eisenstein Primes", INTEGERS 24 (2024), Article A57,
-Lemma 1. -/
-theorem_wanted sum_distinct_of_doubling_seq_real
-    (H : Set (ℕ × ℕ)) (x : ℕ → ℕ) (hinj : Function.Injective x)
-    (hpos : ∀ n, 0 < x n) (hdouble : ∀ n, x (n + 1) ≤ 2 * x n)
-    (hxH : ∀ n, (x n, 0) ∈ H) (a b : ℕ)
-    (hbase : ∀ m, a < m → m ≤ a + x 0 →
-      ∃ S : Finset (ℕ × ℕ), (↑S ⊆ H \ Set.range (fun n => (x n, 0))) ∧
-        ∑ z ∈ S, z = (m, b)) :
-    ∀ m, a < m → ∃ S : Finset (ℕ × ℕ), ↑S ⊆ H ∧ ∑ z ∈ S, z = (m, b)
-
-/-- **Corollary 1**: the same with the roles of the
-coordinates exchanged: if `H ⊆ E` contains `y₁ω, y₂ω, …`
-for distinct positive integers `y_n` with
-`y_{n+1} ≤ 2 y_n`, and, for fixed `a`, every `a + mω`
-with `b < m ≤ b + y₁` is a sum of distinct elements of
-`H \ Y`, then so is every `a + mω` with `m > b`, as a
-sum of distinct elements of `H`.
-
-Source: Elchin Hasanalizade, "Sums of Distinct
-Eisenstein Primes", INTEGERS 24 (2024), Article A57,
-Corollary 1. -/
-theorem_wanted sum_distinct_of_doubling_seq_omega
-    (H : Set (ℕ × ℕ)) (y : ℕ → ℕ) (hinj : Function.Injective y)
-    (hpos : ∀ n, 0 < y n) (hdouble : ∀ n, y (n + 1) ≤ 2 * y n)
-    (hyH : ∀ n, (0, y n) ∈ H) (a b : ℕ)
-    (hbase : ∀ m, b < m → m ≤ b + y 0 →
-      ∃ S : Finset (ℕ × ℕ), (↑S ⊆ H \ Set.range (fun n => (0, y n))) ∧
-        ∑ z ∈ S, z = (a, m)) :
-    ∀ m, b < m → ∃ S : Finset (ℕ × ℕ), ↑S ⊆ H ∧ ∑ z ∈ S, z = (a, m)
-
 /-- Small cases: `2`, `5ω` and `2 + ω` (norm `3`) are
 primes of `E`; `3` and `1 + ω` (a unit) are not.
 

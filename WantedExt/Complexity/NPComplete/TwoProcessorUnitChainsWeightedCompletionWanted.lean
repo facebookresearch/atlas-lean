@@ -19,6 +19,7 @@ P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Table 5.3
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -71,11 +72,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: `m = 2`, every processing time is `1`, every listed pair
@@ -98,13 +97,19 @@ noncomputable def twoProcessorUnitChainsWeightedCompletionDec :
   | some i => decide (WellFormed i ∧ TwoProcessorTreePrecedenceCompletionTimeFeasible i)
   | none => false
 
-/-- **TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME
-(`P2|pᵢ = 1; chains|∑wᵢCᵢ`) is NP-complete.** Source: Timkovsky (2003); Brucker (2007),
-Table 5.3. -/
-public theorem_wanted twoProcessorUnitChainsWeightedCompletion_npComplete :
-    twoProcessorUnitChainsWeightedCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorUnitChainsWeightedCompletionDec
+/-- **TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME (`P2|pᵢ = 1;
+chains|∑wᵢCᵢ`) belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
+public theorem_wanted twoProcessorUnitChainsWeightedCompletion_mem_NP :
+    twoProcessorUnitChainsWeightedCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION
+TIME (`P2|pᵢ = 1; chains|∑wᵢCᵢ`).** The reduction is polynomial-time and preserves the decision on
+every bit string.
+
+For the underlying NP-hardness result: Timkovsky (2003); Brucker (2007), Table 5.3. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorUnitChainsWeightedCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorUnitChainsWeightedCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitChainsWeightedCompletion

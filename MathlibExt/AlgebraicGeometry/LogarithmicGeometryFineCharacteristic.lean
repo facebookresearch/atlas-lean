@@ -18,24 +18,29 @@ import Mathlib.GroupTheory.Congruence.Basic
 /-!
 # Fine characteristic monoids at site points
 
-Local fine charts give fine and sharp fibers of the characteristic sheaf
-of a log structure on a ringed Grothendieck site.
+Local fine charts give fine and sharp fibers of the characteristic sheaf of a log structure
+on a ringed Grothendieck site. For fine saturated charts, the fibers are also saturated:
+a root in the quotient groupification lifts to a root in the chart groupification after
+multiplying by an element killed by the quotient.
 
-Sources: Kato, *Logarithmic structures of Fontaine--Illusie*, §1;
-Nakayama--Ogus, *Relative rounding in toric and logarithmic geometry*,
-Definition 3.4 and the following associated-log/chart construction,
-https://math.berkeley.edu/~ogus/preprints/nakayamaogus.pdf;
-Achinger--Ogus, *Monodromy and log geometry*, §3.1,
-https://arxiv.org/abs/1802.02234.
+## References
+
+* Kazuya Kato, *Logarithmic structures of Fontaine--Illusie*, Algebraic Analysis,
+  Geometry, and Number Theory, Johns Hopkins University Press (1989), pp. 191--224, §1.
+* Chikara Nakayama and Arthur Ogus, *Relative rounding in toric and logarithmic geometry*,
+  Geometry & Topology 14 (2010), pp. 2189--2241, Definition 3.4 and the associated log construction.
+* Piotr Achinger and Arthur Ogus, *Monodromy and log geometry*, §3.1,
+  https://arxiv.org/abs/1802.02234.
 -/
 
 @[expose] public noncomputable section
 
-namespace WantedExt.AlgebraicGeometry.LogarithmicGeometryWanted
+namespace MathlibExt.AlgebraicGeometry.LogarithmicGeometryFineCharacteristic
 
 open _root_.CategoryTheory
 open MathlibExt.AlgebraicGeometry.LogStructures
 open CategoryTheory.Limits Opposite
+open Algebra.GrothendieckGroup
 
 universe u v
 universe w
@@ -158,15 +163,79 @@ private theorem quotRightCancel {P K : CommMonCat.{w}} (a : K ⟶ P)
     apply mul_right_cancel (b := c)
     simpa only [mul_assoc, mul_comm, mul_left_comm] using hk
 
-private theorem quotFine {P K : CommMonCat.{w}} (a : K ⟶ P)
-    (hP : IsFineMonoid P) : IsFineMonoid (quotObj a) := by
-  let : IsRightCancelMul (quotObj a) := quotRightCancel a hP.1
-  let : IsLeftCancelMul (quotObj a) := ⟨fun c x y h =>
-    mul_right_cancel (b := c) (by simpa only [mul_comm] using h)⟩
-  let : IsCancelMul (quotObj a) := ⟨⟩
+/-- A right-cancellative surjective image of a fine monoid is fine. -/
+private theorem fine_of_surjective {P Q : CommMonCat.{w}} (hP : IsFineMonoid P)
+    (hQ : IsRightCancelMul Q) (f : P →* Q) (hf : Function.Surjective f) : IsFineMonoid Q := by
+  let : IsCancelMul Q := CommMagma.IsRightCancelMul.toIsCancelMul Q
   let : IsMulFG P := hP.2
-  exact ⟨Algebra.GrothendieckGroup.of_injective,
-    IsMulFG.of_surjective (quotCon a).mk' (Con.mk'_surjective (c := quotCon a))⟩
+  exact ⟨Algebra.GrothendieckGroup.of_injective, IsMulFG.of_surjective f hf⟩
+
+private theorem quotFine {P K : CommMonCat.{w}} (a : K ⟶ P)
+    (hP : IsFineMonoid P) : IsFineMonoid (quotObj a) :=
+  fine_of_surjective hP (quotRightCancel a hP.1) (quotCon a).mk'
+    (Con.mk'_surjective (c := quotCon a))
+
+private theorem groupMap_of {P Q : CommMonCat.{w}} (f : P ⟶ Q) (p : P) :
+    groupMap f (of p) = of (f p) :=
+  DFunLike.congr_fun (lift.symm_apply_apply ((of (M := Q)).comp f.hom)) p
+
+private theorem groupification_fraction {P : CommMonCat.{w}} (g : Algebra.GrothendieckGroup P) :
+    ∃ x y : P, g = of x / of y := by
+  obtain ⟨⟨x, y⟩, hy⟩ := (Localization.monoidOf (⊤ : Submonoid P)).surj g
+  exact ⟨x, y, eq_div_iff_mul_eq'.mpr hy⟩
+
+private theorem quotRootClosed {P K : CommMonCat.{w}} (a : K ⟶ P)
+    (hP : IsRootClosedMonoid P) (hQ : IsIntegralMonoid (quotObj a)) :
+    IsRootClosedMonoid (quotObj a) := by
+  intro g n hn hg
+  obtain ⟨p, hp⟩ := hg
+  obtain ⟨x, y, rfl⟩ := groupification_fraction g
+  obtain ⟨p, rfl⟩ := (Con.mk'_surjective (c := quotCon a)) p
+  obtain ⟨x, rfl⟩ := (Con.mk'_surjective (c := quotCon a)) x
+  obtain ⟨y, rfl⟩ := (Con.mk'_surjective (c := quotCon a)) y
+  change of (quotMk a p) = (of (quotMk a x) / of (quotMk a y)) ^ n at hp
+  have hxy : quotMk a (x ^ n) = quotMk a (p * y ^ n) := by
+    apply hQ
+    simp only [map_mul, map_pow]
+    rw [div_pow] at hp
+    exact (eq_div_iff_mul_eq'.mp hp).symm
+  obtain ⟨k, k', hk⟩ := (quotCon a).eq.mp hxy
+  cases n with
+  | zero => omega
+  | succ n =>
+    have he : of x ^ (n + 1) * of (a k) =
+        (of p * of y ^ (n + 1)) * of (a k') := by
+      simpa only [map_mul, map_pow] using congrArg (of (M := P)) hk
+    obtain ⟨r, hr⟩ := hP (of x / of y * of (a k)) (n + 1) (Nat.succ_pos n)
+      ⟨p * a k' * (a k) ^ n, by
+        rw [mul_pow, div_pow, div_mul_eq_mul_div, eq_div_iff_mul_eq', pow_succ (of (a k))]
+        simp only [map_mul, map_pow]
+        calc
+          of p * of (a k') * of (a k) ^ n * of y ^ (n + 1) =
+              ((of p * of y ^ (n + 1)) * of (a k')) * of (a k) ^ n := by ac_rfl
+          _ = (of x ^ (n + 1) * of (a k)) * of (a k) ^ n := by rw [he]
+          _ = of x ^ (n + 1) * (of (a k) ^ n * of (a k)) := by ac_rfl⟩
+    refine ⟨quotMk a r, ?_⟩
+    have hh := congrArg (groupMap (quotMk a)) hr
+    change groupMap (quotMk a) (of r) = groupMap (quotMk a) (of x / of y * of (a k)) at hh
+    rw [map_mul, map_div, groupMap_of, groupMap_of, groupMap_of, groupMap_of,
+      quotMk_image_eq_one, map_one, mul_one] at hh
+    exact hh
+
+private theorem isoRootClosed {P Q : CommMonCat.{w}} (hP : IsRootClosedMonoid P)
+    (e : P ≅ Q) : IsRootClosedMonoid Q := by
+  intro g n hn hg
+  obtain ⟨p, hp⟩ := hg
+  obtain ⟨r, hr⟩ := hP (groupMap e.inv g) n hn ⟨e.inv p, by
+    simpa only [groupMap_of, map_pow] using congrArg (groupMap e.inv) hp⟩
+  have hcomp : (groupMap e.hom).comp (groupMap e.inv) = MonoidHom.id _ := by
+    apply lift.symm.injective
+    ext x
+    change groupMap e.hom (groupMap e.inv (of x)) = of x
+    rw [groupMap_of, groupMap_of]
+    simp only [← CommMonCat.comp_apply, e.inv_hom_id, CommMonCat.id_apply]
+  refine ⟨e.hom r, ?_⟩
+  rw [← groupMap_of, hr, ← MonoidHom.comp_apply, hcomp, MonoidHom.id_apply]
 
 private theorem quotSharp {P O K : CommMonCat.{w}} (f : P ⟶ O) (a : K ⟶ P)
     (himage : ∀ p : P, (∃ k : K, a k = p) ↔ IsUnit (f p)) :
@@ -185,12 +254,12 @@ private theorem quotSharp {P O K : CommMonCat.{w}} (f : P ⟶ O) (a : K ⟶ P)
 
 private theorem get_chart_data
     {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
-    (O : RingSheaf J) (L : LogStructure J O) (fine : HasFineCharts J L)
-    (p : J.Point.{max u v}) :
+    (O : RingSheaf J) (L : LogStructure J O) {condition : CommMonCat.{max u v} → Prop}
+    (charts : HasCharts J L condition) (p : J.Point.{max u v}) :
     ∃ (V : C) (_xV : p.fiber.obj V) (P : CommMonCat.{max u v}),
-      IsFineMonoid P ∧ Nonempty (Chart J L V P) := by
+      condition P ∧ Nonempty (Chart J L V P) := by
   obtain ⟨e⟩ := IsCofiltered.nonempty (C := p.fiber.Elements)
-  obtain ⟨I, V, f, hcov, hc⟩ := fine e.obj
+  obtain ⟨I, V, f, hcov, hc⟩ := charts e.obj
   obtain ⟨Y, g, hg, y, _⟩ := p.jointly_surjective _ hcov e.val
   obtain ⟨W, h, k, ⟨i⟩, _⟩ := hg
   obtain ⟨P, hp, chart⟩ := hc i
@@ -237,16 +306,11 @@ private def quotientIso {P K T Q : CommMonCat.{w}}
 private theorem isoFine {P Q : CommMonCat.{w}} (hP : IsFineMonoid P)
     (e : P ≅ Q) : IsFineMonoid Q := by
   let : IsRightCancelMul P := integralRightCancel hP.1
-  let : IsRightCancelMul Q := ⟨fun c x y h => by
-    apply (ConcreteCategory.bijective_of_isIso e.inv).1
-    have he := congrArg e.inv h
-    exact mul_right_cancel (by simpa only [map_mul] using he)⟩
-  let : IsLeftCancelMul Q := ⟨fun c x y h =>
-    mul_right_cancel (b := c) (by simpa only [mul_comm] using h)⟩
-  let : IsCancelMul Q := ⟨⟩
-  let : IsMulFG P := hP.2
-  exact ⟨Algebra.GrothendieckGroup.of_injective,
-    IsMulFG.of_surjective e.hom.hom (ConcreteCategory.bijective_of_isIso e.hom).2⟩
+  refine fine_of_surjective hP ⟨fun c x y h => ?_⟩ e.hom.hom
+    (ConcreteCategory.bijective_of_isIso e.hom).2
+  apply (ConcreteCategory.bijective_of_isIso e.inv).1
+  have he := congrArg e.inv h
+  exact mul_right_cancel (by simpa only [map_mul] using he)
 
 private theorem isoSharp {P Q : CommMonCat.{w}} (hP : IsSharpMonoid P)
     (e : P ≅ Q) : IsSharpMonoid Q := by
@@ -301,13 +365,14 @@ private def overFiberNatIso {C : Type u} [Category.{v} C]
       (Functor.whiskeringLeft _ _ _).obj (Functor.Elements.π p.fiber).op)
     (Functor.Final.colimIso (Gover J p xV).op)
 
-/-- Local fine charts give fine sharp characteristic monoids at site points. -/
-public theorem fine_characteristic
+private theorem chartQuotientPresentation
     {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
-    (O : RingSheaf J) (L : LogStructure J O) (fine : HasFineCharts J L)
-    (p : J.Point.{max u v}) :
-    IsFineMonoid (characteristicAt J L p) ∧ IsSharpMonoid (characteristicAt J L p) := by
-  obtain ⟨V, xV, P, hP, ⟨chart⟩⟩ := get_chart_data J O L fine p
+    (O : RingSheaf J) (L : LogStructure J O) {condition : CommMonCat.{max u v} → Prop}
+    (charts : HasCharts J L condition) (p : J.Point.{max u v}) :
+    ∃ (P Q K : CommMonCat.{max u v}) (a : K ⟶ Q),
+      condition P ∧ Nonempty (P ≅ Q) ∧ IsSharpMonoid (quotObj a) ∧
+        Nonempty (quotObj a ≅ characteristicAt J L p) := by
+  obtain ⟨V, xV, P, hP, ⟨chart⟩⟩ := get_chart_data J O L charts p
   let R := J.overPullback CommMonCat V
   let F := (p.over xV).sheafFiber (A := CommMonCat)
   let H := R ⋙ F
@@ -332,11 +397,40 @@ public theorem fine_characteristic
     (terminal.from (units J O))).map H
   have hpaste := hchart.paste_vert hchar
   let e := quotientIso (terminalIsTerminal.isTerminalObj H) hpaste
-  have hsource : IsFineMonoid (F.obj ((constantSheaf (J.over V) CommMonCat).obj P)) :=
-    isoFine hP (sheafConstFiberIso (J.over V) (p.over xV) P).symm
-  have hq := quotFine a hsource
-  have hs := quotSharp f a himage
-  let e' := e ≪≫ overFiberIso J p xV (characteristic J L)
-  exact ⟨isoFine hq e', isoSharp hs e'⟩
+  exact ⟨P, _, _, a, hP, ⟨(sheafConstFiberIso (J.over V) (p.over xV) P).symm⟩,
+    quotSharp f a himage, ⟨e ≪≫ overFiberIso J p xV (characteristic J L)⟩⟩
+
+/-- Local fs charts give fine saturated sharp characteristic monoids. -/
+public theorem fs_characteristic
+    {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
+    (O : RingSheaf J) (L : LogStructure J O) (fs : HasFineSaturatedCharts J L)
+    (p : J.Point.{max u v}) :
+    IsFineSaturatedMonoid (characteristicAt J L p) ∧ IsSharpMonoid (characteristicAt J L p) := by
+  obtain ⟨P, Q, K, a, hP, ⟨e⟩, hsharp, ⟨eq⟩⟩ :=
+    chartQuotientPresentation (condition := IsFineSaturatedMonoid) J O L fs p
+  have hQ := quotFine a (isoFine hP.1 e)
+  have hroot := quotRootClosed a (isoRootClosed hP.2.2 e) hQ.1
+  have hfine := isoFine hQ eq
+  exact ⟨⟨hfine, hfine.1, isoRootClosed hroot eq⟩, isoSharp hsharp eq⟩
+
+end MathlibExt.AlgebraicGeometry.LogarithmicGeometryFineCharacteristic
+
+namespace WantedExt.AlgebraicGeometry.LogarithmicGeometryWanted
+
+open CategoryTheory
+open MathlibExt.AlgebraicGeometry.LogStructures
+open MathlibExt.AlgebraicGeometry.LogarithmicGeometryFineCharacteristic
+
+universe u v
+
+/-- Local fine charts give fine sharp characteristic monoids at site points. -/
+public theorem fine_characteristic
+    {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
+    (O : RingSheaf J) (L : LogStructure J O) (fine : HasFineCharts J L)
+    (p : J.Point.{max u v}) :
+    IsFineMonoid (characteristicAt J L p) ∧ IsSharpMonoid (characteristicAt J L p) := by
+  obtain ⟨P, Q, K, a, hP, ⟨e⟩, hsharp, ⟨eq⟩⟩ :=
+    chartQuotientPresentation (condition := IsFineMonoid) J O L fine p
+  exact ⟨isoFine (quotFine a (isoFine hP e)) eq, isoSharp hsharp eq⟩
 
 end WantedExt.AlgebraicGeometry.LogarithmicGeometryWanted
