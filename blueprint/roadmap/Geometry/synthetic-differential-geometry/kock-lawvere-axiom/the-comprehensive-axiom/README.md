@@ -12,3 +12,5 @@ consequences for affine schemes, their function algebras and their tangent vecto
 - [Tangent vectors of affine schemes are derivations](tangent-vectors-of-affine-schemes-are-derivations.md)
 - [R^R is the free R-algebra on one generator](free-r-algebra-on-one-generator.md)
 - [Function algebras of affine schemes preserve finite colimits](function-algebras-preserve-finite-colimits.md)
+- [The comprehensive axiom makes the line microlinear](comprehensive-axiom-microlinear.md)
+- [Vector fields on affine schemes are derivations](vector-fields-on-affine-schemes-are-derivations.md)
