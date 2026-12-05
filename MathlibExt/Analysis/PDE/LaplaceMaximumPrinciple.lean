@@ -66,7 +66,11 @@ open InnerProductSpace Filter Topology Set Laplacian
 
 namespace MathlibExt.Analysis.PDE.LaplaceMaximumPrinciple
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable {E : Type*} [NormedAddCommGroup E]
+
+section NormedSpace
+
+variable [NormedSpace ℝ E]
 
 /-- **Second derivative along a line.** If `f : E → ℝ` is `C²` at `z`, then the second
 derivative `D²f(z)(e, e)` equals `φ''(0)` for `φ(t) = f(z + t e)`. This is the chain-rule
@@ -125,7 +129,9 @@ theorem iteratedFDeriv_two_nonpos_of_isLocalMax {f : E → ℝ} {z : E} (hf : Co
   rw [hconst.deriv.deriv_eq] at hpos
   simp at hpos
 
-variable [FiniteDimensional ℝ E]
+end NormedSpace
+
+variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
 /-- **The Laplacian is nonpositive at an interior maximum.** In a finite-dimensional real inner
 product space, if `f` is `C²` at a local maximum `z`, then `Δ f z ≤ 0`: the trace of the

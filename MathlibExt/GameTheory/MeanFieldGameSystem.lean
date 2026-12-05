@@ -49,15 +49,24 @@ namespace MathlibExt.GameTheory.MeanFieldGameSystem
 variable {d : ℕ}
 
 /-- **Classical solution of the mean field game system** (Lasry–Lions; Cardaliaguet, *Notes on
-Mean Field Games*, 2013, system (8) and the definition of classical solution before
-Theorem 3.1). The pair `u, m : ℝᵈ → ℝ → ℝ` is continuous on `ℝᵈ × [0, T]`, of class `C²` in space
-and `C¹` in time on `ℝᵈ × (0, T)`, `m(·, t) ≥ 0` is the density of the probability measure `μ t`
-for `t ∈ [0, T]` (with finite first moment, so that `F(x, μ t)` is defined on `P₁`), and
-`-∂ₜu - Δu + |Du|²/2 = F(x, m(t))`, `∂ₜm - Δm - div(m Du) = 0` on `ℝᵈ × (0, T)`, with
-`m(0) = m₀` and `u(·, T) = G(·, m(T))`. Cardaliaguet's sentence asks for the `C²`/`C¹`
-regularity on `ℝᵈ × [0, T]`; here it is required only on the open interval, where the equations
-are imposed, so that the Hölder initial densities and Lipschitz terminal costs of his
-Theorem 3.1 are admissible data. -/
+Mean Field Games*, 2013, system (8)). With `u, m : ℝᵈ × ℝ → ℝ` written `u x t`, `m x t`, the
+pair `(u, m)` is a classical solution on `[0, T]`, `μ t` being the probability measure with
+density `m(·, t)`, when:
+* `u` and `m` are continuous on `ℝᵈ × [0, T]`;
+* for `0 < t < T`, `u(·, t)` and `m(·, t)` are `C²` on `ℝᵈ`; for every `x`, `u(x, ·)` and
+  `m(x, ·)` are `C¹` on `(0, T)`; and `∂ₜu`, `Du`, `D²u`, `∂ₜm`, `Dm`, `D²m` are continuous in
+  `(x, t)` on `ℝᵈ × (0, T)`;
+* for `0 ≤ t ≤ T`, `m(·, t) ≥ 0`, `μ t = m(·, t) dx` and `∫ ‖x‖ dμ t(x) < ∞`;
+* `-∂ₜu - Δu + |Du|²/2 = F(x, μ t)` and `∂ₜm - Δm - div(m Du) = 0` on `ℝᵈ × (0, T)`, with
+  `Δ = div ∇` and `|Du|² = ∑ᵢ (∂ᵢu)²`;
+* `m(x, 0) = m₀(x)` and `u(x, T) = G(x, μ T)` for every `x`.
+
+Cardaliaguet's definition (before his Theorem 3.1): `u, m : ℝᵈ × [0, T] → ℝ` are continuous, of
+class `C²` in space and `C¹` in time, and solve (8) in the classical sense; the regularity
+classes of his §3.2 (p. 12) control `∂ₜ`, `D` and `D²` jointly in `(x, t)`, which is the
+reading taken here. As a deviation, the `C²`/`C¹` regularity is required only for `0 < t < T`,
+where the equations are imposed, so that the Hölder initial densities and Lipschitz terminal
+costs of his Theorem 3.1 are admissible data. -/
 def IsMFGClassicalSolution (F G : (Fin d → ℝ) → ProbabilityMeasure (Fin d → ℝ) → ℝ)
     (m₀ : (Fin d → ℝ) → ℝ) (T : ℝ) (u m : (Fin d → ℝ) → ℝ → ℝ)
     (μ : ℝ → ProbabilityMeasure (Fin d → ℝ)) : Prop :=
@@ -65,6 +74,16 @@ def IsMFGClassicalSolution (F G : (Fin d → ℝ) → ProbabilityMeasure (Fin d 
   ContinuousOn (fun q : (Fin d → ℝ) × ℝ => m q.1 q.2) (univ ×ˢ Icc 0 T) ∧
   (∀ t ∈ Ioo 0 T, ContDiff ℝ 2 (fun x => u x t) ∧ ContDiff ℝ 2 (fun x => m x t)) ∧
   (∀ x, ContDiffOn ℝ 1 (u x) (Ioo 0 T) ∧ ContDiffOn ℝ 1 (m x) (Ioo 0 T)) ∧
+  (ContinuousOn (fun q : (Fin d → ℝ) × ℝ => deriv (u q.1) q.2) (univ ×ˢ Ioo 0 T) ∧
+    ContinuousOn (fun q : (Fin d → ℝ) × ℝ => fderiv ℝ (fun y => u y q.2) q.1)
+      (univ ×ˢ Ioo 0 T) ∧
+    ContinuousOn (fun q : (Fin d → ℝ) × ℝ => fderiv ℝ (fderiv ℝ fun y => u y q.2) q.1)
+      (univ ×ˢ Ioo 0 T)) ∧
+  (ContinuousOn (fun q : (Fin d → ℝ) × ℝ => deriv (m q.1) q.2) (univ ×ˢ Ioo 0 T) ∧
+    ContinuousOn (fun q : (Fin d → ℝ) × ℝ => fderiv ℝ (fun y => m y q.2) q.1)
+      (univ ×ˢ Ioo 0 T) ∧
+    ContinuousOn (fun q : (Fin d → ℝ) × ℝ => fderiv ℝ (fderiv ℝ fun y => m y q.2) q.1)
+      (univ ×ˢ Ioo 0 T)) ∧
   (∀ t ∈ Icc 0 T, (∀ x, 0 ≤ m x t) ∧ (μ t : Measure (Fin d → ℝ)) =
       volume.withDensity (fun x => ENNReal.ofReal (m x t)) ∧
     Integrable (fun x => ‖x‖) (μ t : Measure (Fin d → ℝ))) ∧
