@@ -26,7 +26,7 @@ For the worked derivation start with the [exponential maximum](maxima-exponentia
 
 ## Depends on
 
-- [Distribution functions](../properties-of-distribution-functions/distribution-function-properties.md)
+- [Distribution functions](../../../convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
 - [Standard Gumbel CDF](../../continuous/the-gumbel-distribution-function-and-its-quantil/gumbel-cdf.md)
 
 ## Proof depends on
