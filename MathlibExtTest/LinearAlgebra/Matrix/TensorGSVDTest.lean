@@ -159,7 +159,8 @@ example : weightAngle 0 0 = none ∧ weightAngle 0 3 = some (-(Real.pi / 4)) ∧
     weightAngle 3 0 = some (Real.pi / 4) ∧ weightAngle 3 3 = some 0 := by
   norm_num [weightAngle, ratioAngle]
 
-/-- Squared-norm shares distinguish unequal negative coefficients; their signs play no role. -/
+/-- Squared-norm shares distinguish coefficients of unequal magnitude, here $-3$ and $4$; their
+signs play no role. -/
 theorem squared_shares :
     let R : Matrix Unit (Fin 2) ℝ := of fun _ j => (![(-3 : ℝ), 4] : Fin 2 → ℝ) j
     significance R () 0 = 9 / 25 ∧ significance R () 1 = 16 / 25 := by

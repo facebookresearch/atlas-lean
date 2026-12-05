@@ -52,8 +52,9 @@ public theorem_wanted exists_matrixPair {K H J : Type*} [Fintype K] [Fintype H] 
     (hA : A.rank = Fintype.card J) (hB : B.rank = Fintype.card J) :
     ∃ g : Matrix.GSVD A B, Antitone fun a => g.σ₁ a / g.σ₂ a
 
-/-- Existence in any positive finite number of matched modes: if `A`, `B` and, for every mode
-`i`, `columnMode A i` and `columnMode B i` have full column rank, then a `MultiPair A B` exists.
+/-- Existence in any positive finite number of matched modes: if
+$\operatorname{rank}A=\operatorname{rank}B=\prod_j d_j$ and, for every mode $i$, `columnMode A i`
+and `columnMode B i` have rank $d_i$, then a `MultiPair A B` exists.
 The factors of the result are tied to all of these matricizations; the core is obtained by
 contraction.
 
@@ -68,10 +69,16 @@ public theorem_wanted exists_multiPair {K H : Type*} [Fintype K] [Fintype H] {n 
     (hxA : ∀ i, (columnMode A i).rank = d i) (hxB : ∀ i, (columnMode B i).rank = d i) :
     Nonempty (MultiPair A B)
 
-/-- Necessary relations between two normalized GSVDs of the same matrix pair: their ratios
-agree after relabeling and the left frames differ by a common orthogonal change within
-equal-ratio blocks. The **weighted** common right columns transform by that change. In a
-simple block it is a sign. No converse about realizing prescribed transformations is asserted.
+/-- Necessary relations between two normalized GSVDs `g` and `f` of the same matrix pair, with
+frames $U_i,U_i'$, weights $\sigma_i,\sigma_i'$ and right factors $V,V'$: there are a
+permutation $e$ and a matrix $Q$ with $Q^TQ=I$ such that
+$\sigma_{1j}'/\sigma_{2j}'=\sigma_{1,e(j)}/\sigma_{2,e(j)}$, $Q_{ij}=0$ whenever
+$\sigma_{1i}/\sigma_{2i}\ne\sigma_{1j}'/\sigma_{2j}'$, $U_i'=U_iQ$ for $i=1,2$ and
+$V'\operatorname{diag}(\sigma_2')=V\operatorname{diag}(\sigma_2)Q$. So the ratios agree after
+relabeling, the left frames differ by a common orthogonal change within equal-ratio blocks, and
+the **weighted** common right columns transform by that change. If no other label of `g` has the
+ratio of $e(j)$, then $Q_{e(j),j}=\pm1$. No converse about realizing prescribed transformations
+is asserted.
 
 Source: P. Sankaranarayanan, T. E. Schomay, K. A. Aiello and O. Alter, PLoS ONE 10(4) (2015),
 e0121396, Mathematical Method: Tensor GSVD, “Existence, uniqueness and special cases”, and S1
