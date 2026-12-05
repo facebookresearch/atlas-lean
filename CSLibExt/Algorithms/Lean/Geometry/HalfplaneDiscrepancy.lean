@@ -114,7 +114,8 @@ private theorem rangeMass_mem_unitInterval (P : Finset (ℝ × ℝ)) (hP : P.Non
   refine ⟨by positivity, (div_le_iff₀ hpos).2 ?_⟩
   simpa using (Nat.cast_le (α := ℝ)).2 (P.card_filter_le (· ∈ s))
 
-/-- Both masses are between zero and one, hence so is their absolute difference. -/
+/-- For a nonempty sample `P`, both masses are between zero and one, hence so is their absolute
+difference. -/
 theorem rangeDiscrepancy_mem_Icc (P : Finset (ℝ × ℝ)) (hP : P.Nonempty) (s : Set (ℝ × ℝ)) :
     rangeDiscrepancy P s ∈ Icc (0 : ℝ) 1 := by
   obtain ⟨hm₀, hm₁⟩ := rangeMass_mem_unitInterval P hP s
@@ -130,7 +131,9 @@ private theorem rangeMass_compl (P : Finset (ℝ × ℝ)) (hP : P.Nonempty) (s :
   have hsum := Finset.card_filter_add_card_filter_not (s := P) (· ∈ s)
   rw [eq_sub_iff_add_eq, ← add_div, div_eq_iff hpos, one_mul, add_comm, ← Nat.cast_add, hsum]
 
-/-- Reversing sides complements both masses and negates their signed difference. -/
+/-- For a nonempty finite sample `P` and a measurable set `s`, the complement `sᶜ` has the same
+discrepancy as `s`: the area and the sample fraction of `sᶜ` are one minus those of `s`, so their
+signed difference changes sign. -/
 theorem rangeDiscrepancy_compl (P : Finset (ℝ × ℝ)) (hP : P.Nonempty) {s : Set (ℝ × ℝ)}
     (hs : MeasurableSet s) : rangeDiscrepancy P sᶜ = rangeDiscrepancy P s := by
   simp only [rangeDiscrepancy, measureReal_compl hs, probReal_univ, rangeMass_compl P hP]
@@ -163,11 +166,12 @@ structure HalfplaneDiscrepancySpec (P : Finset (ℝ × ℝ)) (d : ℝ) : Prop wh
   /-- Absolute sampling error never exceeds one. -/
   bounds : d ∈ Icc (0 : ℝ) 1
 
-/-- **Halfplane discrepancy.** For a nonempty finite sample in the closed unit square, take the
-absolute difference between the Lebesgue area cut from the square and the fraction of the
-sample on the closed side. Its supremum over all proper affine halfplanes is also the supremum
-when one may include or omit the boundary: each open side is the complement of an opposite
-closed side, for both normalized masses. -/
+/-- **Halfplane discrepancy with either boundary convention.** For a nonempty finite sample in
+the closed unit square, take the absolute difference between the Lebesgue area cut from the
+square and the fraction of the sample on the closed side. Its supremum over all proper affine
+halfplanes is also the supremum when one may include or omit the boundary: each open side is the
+complement of an opposite closed side (`AffineHalfplane.closedSide_opposite`), and complementing
+a measurable set keeps its discrepancy (`rangeDiscrepancy_compl`). -/
 theorem halfplaneDiscrepancy_spec (P : Finset (ℝ × ℝ)) (hP : P.Nonempty)
     (hU : (P : Set (ℝ × ℝ)) ⊆ unitSquare) :
     HalfplaneDiscrepancySpec P (halfplaneDiscrepancy P) := by

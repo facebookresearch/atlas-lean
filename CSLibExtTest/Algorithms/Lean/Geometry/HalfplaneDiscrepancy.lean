@@ -118,4 +118,27 @@ example : let P : Finset (ℝ × ℝ) := {(1/4, 1/2), (3/4, 1/2)}
   · norm_num [rangeMass_eq_card_filter, cut, AffineHalfplane.vertical, AffineHalfplane.closedSide,
       Finset.filter_insert, Prod.ext_iff]
 
+private noncomputable def oblique : AffineHalfplane :=
+  ⟨(1, 1), 1, fun h => one_ne_zero (congrArg Prod.fst h)⟩
+
+private noncomputable def horizontal : AffineHalfplane :=
+  ⟨(0, 1), 1, fun h => one_ne_zero (congrArg Prod.snd h)⟩
+
+-- The oblique line `x + y = 1` passes through the corner `(0, 1)`: the closed side keeps it and
+-- the open side drops it.
+example : rangeMass corners oblique.closedSide = 1 ∧
+    rangeMass corners oblique.openSide = 1 / 2 := by
+  classical
+  constructor <;> norm_num [rangeMass_eq_card_filter, corners, oblique,
+    AffineHalfplane.closedSide, AffineHalfplane.openSide, Finset.filter_insert,
+    Finset.filter_singleton]
+
+-- The horizontal line `y = 1` behaves the same way on the corner `(0, 1)`.
+example : rangeMass corners horizontal.closedSide = 1 ∧
+    rangeMass corners horizontal.openSide = 1 / 2 := by
+  classical
+  constructor <;> norm_num [rangeMass_eq_card_filter, corners, horizontal,
+    AffineHalfplane.closedSide, AffineHalfplane.openSide, Finset.filter_insert,
+    Finset.filter_singleton]
+
 end HalfplaneDiscrepancyTest
