@@ -11,7 +11,7 @@ module
 import MathlibExt.GameTheory.MechanismDesign.UniformTwoPostedPrice
 import Mathlib.Tactic.NormNum
 
-/-! # Reading revenues from the two-bidder uniform model -/
+/-! # Expected revenues of common posted prices for two independent `U[0,1]` bidders -/
 
 open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 open MeasureTheory Set
@@ -38,7 +38,8 @@ example : (∫ v, anonymousReceipt 2 v ∂bidders) = 0 :=
 example : (∫ v, anonymousReceipt (1 / √3) v ∂bidders) = 2 / (3 * √3) :=
   uniformTwo_anonymousRevenue_at_optimal_price
 
--- A price of one half is not the optimal anonymous offer for two uniform bidders.
+-- For two independent `U[0,1]` bidders, the price one half earns less than the greatest expected
+-- revenue `2 / (3 * √3)`.
 example : (∫ v, anonymousReceipt (1 / 2) v ∂bidders) < 2 / (3 * √3) := by
   rw [uniformTwo_anonymousRevenue (by constructor <;> norm_num)]
   have hs := Real.sqrt_pos.2 (show (0 : ℝ) < 3 by norm_num)
