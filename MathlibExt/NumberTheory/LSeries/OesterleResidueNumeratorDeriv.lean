@@ -13,7 +13,7 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-!
-# The derivative at `s = 1` of Oesterlé's residue integrand
+# The derivative at `s = 1` of Oesterlé's residue numerator `ψ_U`
 
 Let `d, M > 0`, let `α_p, β_p, α'_p, β'_p` satisfy Oesterlé's condition (C2), let `U` be real and
 let `Ψ₁` be complex differentiable at `1` with `Ψ₁(1) ≠ 0`. With `φ(s) = M^s Γ(s)² Ψ₁(s)` and
@@ -34,10 +34,11 @@ open Complex
 
 variable {α β α' β' : ℕ → ℂ}
 
-/-- **The derivative at one of the residue integrand.** Let `d, M > 0`, let `α_p, β_p, α'_p, β'_p`
-satisfy Oesterlé's condition (C2), `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p`, let `U` be real and
-`G(U, s) = ∏_{p<U} G_p(s)`, and let `Ψ₁` be complex differentiable at `1` with `Ψ₁(1) ≠ 0`. Put
-`φ(s) = M^s Γ(s)² Ψ₁(s)`, `c₁ = φ(1)` and `c₂ = φ'(1) / φ(1)`. Then `c₁ = M Ψ₁(1) ≠ 0`, the function
+/-- **The derivative at one of the residue numerator `ψ_U`.** Let `d, M > 0`, let
+`α_p, β_p, α'_p, β'_p` satisfy Oesterlé's condition (C2), `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p`,
+let `U` be real and `G(U, s) = ∏_{p<U} G_p(s)`, and let `Ψ₁` be complex differentiable at `1`
+with `Ψ₁(1) ≠ 0`. Put `φ(s) = M^s Γ(s)² Ψ₁(s)`, `c₁ = φ(1)` and `c₂ = φ'(1) / φ(1)`. Then
+`c₁ = M Ψ₁(1) ≠ 0`, the function
 `ψ_U(s) = d^{s-1} φ(s) G(U, s)` is complex differentiable at `s = 1`, and
 `ψ_U'(1) = c₁ G(U, 1) (log d + c₂) + c₁ G'(U, 1)`, where `G'(U, s)` is the derivative in `s`.
 
@@ -88,7 +89,7 @@ theorem hasDerivAt_residueNumerator
   rw [hc₁]
   field_simp
 
-/-- **The derivative at one of the residue integrand, holomorphic form.** Let `d, M > 0`, let
+/-- **The derivative at one of the residue numerator `ψ_U`, holomorphic form.** Let `d, M > 0`, let
 `α_p, β_p, α'_p, β'_p` satisfy Oesterlé's condition (C2), `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p`,
 let `U` be real and `G(U, s) = ∏_{p<U} G_p(s)`, and let `Ψ₁` be holomorphic at `1` with
 `Ψ₁(1) ≠ 0`. Put
