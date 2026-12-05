@@ -48,7 +48,7 @@ The fear level varied is `k₁` when `κ k = (k, k₂)` and `k₂` when `κ k = 
   <https://doi.org/10.1140/epjp/s13360-024-05324-7>; numbering of arXiv:2308.06772v1 (the version
   read), Theorems 5.1–5.4.
 * L. Perko, *Differential Equations and Dynamical Systems*, 2nd ed., Springer (1996), Chapter 4,
-  Theorem 1 (Sotomayor).
+  Theorem 1 (Sotomayor), p. 330.
 -/
 
 @[expose] public section
@@ -83,7 +83,7 @@ eco-epidemiological model with prey aggregation", Eur. Phys. J. Plus 139 (2024) 
 arXiv:2308.06772v1, Theorems 5.1 and 5.2; the zero eigenvalue and the two nondegeneracy conditions
 are those of the proof of Theorem 5.1, and the simplicity of the zero eigenvalue is a hypothesis
 of Sotomayor's theorem (L. Perko, *Differential Equations and Dynamical Systems*, 2nd ed.,
-Springer (1996), Chapter 4, Theorem 1 (Sotomayor)). -/
+Springer (1996), Chapter 4, Theorem 1 (Sotomayor), p. 330). -/
 theorem_wanted saddleNode_bifurcation (p : Params) (κ : ℝ → ℝ × ℝ)
     (hκ : κ = (fun k => (k, p.k₂)) ∨ κ = (fun k => (p.k₁, k))) (kstar : ℝ) (hk : 0 < kstar)
     (E : Fin 3 → ℝ) (hE : ∀ i, 0 < E i) (heq : p.fieldAt (κ kstar).1 (κ kstar).2 E = 0)
