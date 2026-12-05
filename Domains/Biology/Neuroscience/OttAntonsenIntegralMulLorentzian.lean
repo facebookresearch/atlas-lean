@@ -29,6 +29,8 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Probability.Distributions.Cauchy
 import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Topology.Algebra.Order.Polynomial
+import Mathlib.Tactic.ComputeDegree
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
@@ -234,28 +236,16 @@ private theorem pole_dist_side (ω₀ : ℝ) (Δ : ℝ≥0) (R s y : ℝ) (hR : 
       _ ≤ ‖(↑s + ↑y * I : ℂ) - poleUpper ω₀ Δ‖ := Complex.abs_re_le_norm _
 
 /-- A rational bound of the form `K * R / (R - c)^2` tends to `0` at infinity. -/
-private theorem tendsto_rational_atTop (K c : ℝ) (hK : 0 ≤ K) (hc : 0 ≤ c) :
+private theorem tendsto_rational_atTop (K c : ℝ) :
     Tendsto (fun R : ℝ => K * R / (R - c) ^ 2) atTop (𝓝 0) := by
-  have hlim : Tendsto (fun R : ℝ => 4 * K / R) atTop (𝓝 0) := by
-    have e : (fun R : ℝ => 4 * K / R) = fun R => (4 * K) * R⁻¹ := by
-      funext R
-      rw [div_eq_mul_inv]
-    rw [e]
-    simpa using tendsto_inv_atTop_zero.const_mul (4 * K)
-  refine squeeze_zero' ?_ ?_ hlim
-  · filter_upwards [eventually_gt_atTop c] with R hR
-    have hR0 : 0 < R := by linarith
-    positivity
-  · filter_upwards [eventually_gt_atTop 0, eventually_ge_atTop (2 * c)] with R hR0' hR
-    have hR0 : 0 < R := hR0'
-    have hd : 0 < R - c := by linarith
-    have hsq1 : 0 < (R - c) ^ 2 := pow_pos hd 2
-    rw [div_le_div_iff₀ hsq1 hR0]
-    have hfac : 0 ≤ K * ((R - 2 * c) * (3 * R - 2 * c)) :=
-      mul_nonneg hK (mul_nonneg (by linarith) (by linarith))
-    have e : 4 * K * (R - c) ^ 2 - K * R * R
-        = K * ((R - 2 * c) * (3 * R - 2 * c)) := by ring
-    linarith
+  let P := Polynomial.C K * Polynomial.X
+  let Q := (Polynomial.X - Polynomial.C c) ^ 2
+  have hdeg : P.degree < Q.degree := by
+    dsimp [P, Q]
+    rw [Polynomial.degree_pow, Polynomial.degree_X_sub_C]
+    compute_degree
+    decide
+  simpa [P, Q] using Polynomial.div_tendsto_atTop_zero_of_degree_lt hdeg
 
 /-- The bottom side of the rectangle is small uniformly for large `R`. -/
 private theorem bottom_norm_le (ω₀ : ℝ) (Δ : ℝ≥0) (hΔ : 0 < Δ) (β : ℂ → ℂ)
@@ -407,9 +397,7 @@ private theorem bottom_tendsto (ω₀ : ℝ) (Δ : ℝ≥0) (hΔ : 0 < Δ) (β :
     (a := fun R : ℝ => 2 * R * (2 * ((Δ : ℝ) / Real.pi) / (R - (Δ : ℝ)) ^ 2)) ?_ ?_
   · filter_upwards [eventually_gt_atTop (Δ : ℝ)] with R hR
     exact bottom_norm_le ω₀ Δ hΔ β hβ1 R hR
-  · have hK : 0 ≤ 2 * (2 * ((Δ : ℝ) / Real.pi)) := by positivity
-    have hrat := tendsto_rational_atTop (2 * (2 * ((Δ : ℝ) / Real.pi))) (Δ : ℝ) hK
-      (NNReal.coe_nonneg Δ)
+  · have hrat := tendsto_rational_atTop (2 * (2 * ((Δ : ℝ) / Real.pi))) (Δ : ℝ)
     refine Filter.Tendsto.congr' ?_ hrat
     filter_upwards with R
     ring
@@ -424,8 +412,7 @@ private theorem side_tendsto (ω₀ : ℝ) (Δ : ℝ≥0) (hΔ : 0 < Δ) (β : �
     (a := fun R : ℝ => R * (2 * ((Δ : ℝ) / Real.pi) / (R - |ω₀|) ^ 2)) ?_ ?_
   · filter_upwards [eventually_gt_atTop |ω₀|] with R hR
     exact side_norm_le ω₀ Δ hΔ β hβ1 R (s R) hR (hs R)
-  · have hK : 0 ≤ 2 * ((Δ : ℝ) / Real.pi) := by positivity
-    have hrat := tendsto_rational_atTop (2 * ((Δ : ℝ) / Real.pi)) |ω₀| hK (abs_nonneg ω₀)
+  · have hrat := tendsto_rational_atTop (2 * ((Δ : ℝ) / Real.pi)) |ω₀|
     refine Filter.Tendsto.congr' ?_ hrat
     filter_upwards with R
     ring
@@ -521,7 +508,8 @@ private theorem integral_lorentzDiff_eq_zero (ω₀ : ℝ) (Δ : ℝ≥0) (hΔ :
   have heq := tendsto_nhds_unique hlim hzero
   simpa using heq
 
-/-- On the real line, `H` is the difference between `β * lorentzian` and its pole value. -/
+/-- On the real line, `H` is the Lorentzian density times the difference between `β x`
+and the value of `β` at the lower pole. -/
 private theorem lorentzDiff_eq_on_real (ω₀ : ℝ) (Δ : ℝ≥0) (hΔ : 0 < Δ) (β : ℂ → ℂ)
     (x : ℝ) :
     lorentzDiff ω₀ Δ β x
