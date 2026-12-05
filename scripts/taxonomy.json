@@ -2217,7 +2217,6 @@
   "WantedExt/LinearAlgebra/TyaglovSignPatternSpectrallyArbitraryAIMAnalysisProblem140Wanted": {"to": "LinearAlgebra/special-matrices", "title": "M-matrices and Hurwitz stability"},
   "WantedExt/Logic/AIMLogicProblem65Wanted": {"to": "Logic/model-theory", "title": "Koenigsmann's question on fields elementarily equivalent to the rationals"},
   "WantedExt/Logic/ActionLogic": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
-  "WantedExt/Logic/ParallelPDLWanted": {"to": "Logic/modal-logic", "title": "Propositional dynamic logic"},
   "WantedExt/Logic/PositiveRelevantWanted": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
   "WantedExt/Logic/PseudointersectionHierarchyAMR133Problem0046Wanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Pseudo-intersection and tower numbers"},
   "WantedExt/ModelTheory/AdditivePolynomialsDiophantineAIMLogicProblem118Wanted": {"to": "Logic/model-theory", "title": "Diophantine definability with additive polynomials"},
