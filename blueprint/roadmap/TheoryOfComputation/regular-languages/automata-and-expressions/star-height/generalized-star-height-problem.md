@@ -2,11 +2,7 @@
 
 Let $A$ be a finite alphabet. The *extended rational expressions* over $A$ are $\emptyset$, $1$ and the letters $a \in A$, and, for extended rational expressions $E$ and $F$, the expressions $E \cup F$, $EF$, $E^c$ and $E^*$. The *value* of an expression is the language it denotes, with $E^c$ denoting the complement in $A^*$ of the value of $E$. The *(generalized) star height* $h(E)$ of an expression is given by $h(\emptyset) = h(1) = h(a) = 0$, $h(E \cup F) = h(EF) = \max(h(E), h(F))$, $h(E^c) = h(E)$ and $h(E^*) = h(E) + 1$, and the generalized star height of a regular language $L \subseteq A^*$ is the least star height of an extended rational expression whose value is $L$.
 
-The statement that every regular language over a finite alphabet has generalized star height at most $1$. Whether it holds is open: no regular language of generalized star height greater than $1$ is known.
-
-## Depends on
-
-- [Bounded generalized star height](has-gen-height-le.md)
+The statement that every regular language over a finite alphabet, that is, every language accepted by a deterministic finite automaton over it, has generalized star height at most $1$: it is the value of some extended rational expression of [star height at most $1$](has-gen-height-le.md) over the same alphabet. The alphabet may be empty. Whether the statement holds is open: no regular language of generalized star height greater than $1$ is known.
 
 ## Remarks
 
