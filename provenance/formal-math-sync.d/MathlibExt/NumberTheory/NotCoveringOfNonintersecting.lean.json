@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/NotCoveringOfNonintersecting.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "d7f14e3563b73de54bf824e8bf69999caf56cddc62db6a368ba393bdc17532e3", "rationale": "moved from WantedExt/NumberTheory/ErdosGrahamCoveringWanted.lean when the wanted statement was proved; same names and statements Also: Expose Lemma 3.1 using its existing proof, and move the two congruence predicates and prime example here unchanged. Also: Add public lemmas for non-intersection from disjoint classes and disjointness at noncoprime moduli. Also: Characterize CD congruence sets by residues modulo the gcd using the existing Chinese remainder proof, replacing the separate contrapositive lemma. Also: Prove prime-power non-intersection here using an explicit witness for the local predicates."}
+  ]
+}
