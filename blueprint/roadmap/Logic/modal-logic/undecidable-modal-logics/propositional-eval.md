@@ -1,3 +1,4 @@
-# Propositional Eval
+# Propositional evaluation
 
-Propositional evaluation, treating atoms and whole modal subformulas as independent atoms.
+Evaluate a formula propositionally, treating atoms and whole modal
+subformulas as independent atoms.

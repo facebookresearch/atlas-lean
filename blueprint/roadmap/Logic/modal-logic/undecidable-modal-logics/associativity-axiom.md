@@ -1,3 +1,4 @@
-# Associativity Axiom
+# Associativity axiom
 
-The associativity axiom on three distinct propositional variables.
+The associativity axiom `(p ∘ q) ∘ r ↔ p ∘ (q ∘ r)` on three distinct
+propositional variables.

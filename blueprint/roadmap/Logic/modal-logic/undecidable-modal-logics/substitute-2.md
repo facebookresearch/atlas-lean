@@ -1,3 +1,3 @@
-# Substitute
+# Uniform substitution
 
-Uniform substitution of formulas for propositional variables.
+Substitute formulas for propositional variables.

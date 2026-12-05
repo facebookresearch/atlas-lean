@@ -26,7 +26,8 @@ namespace AssociativeModalLogic.Wanted
 
 open Cslib.Logic.Modal (Proposition)
 
-/-- Propositional evaluation, treating atoms and whole modal subformulas as independent atoms. -/
+/-- **Propositional evaluation.** Evaluate a formula propositionally, treating atoms and whole modal
+subformulas as independent atoms. -/
 def propositionalEval (v : Formula ℕ → Prop) : Formula ℕ → Prop
   | .atom n => v (.atom n)
   | .false => False
@@ -34,7 +35,7 @@ def propositionalEval (v : Formula ℕ → Prop) : Formula ℕ → Prop
   | .or φ ψ => propositionalEval v φ ∨ propositionalEval v ψ
   | .triangle op args => v (.triangle op args)
 
-/-- Uniform substitution of formulas for propositional variables. -/
+/-- **Uniform substitution.** Substitute formulas for propositional variables. -/
 def substitute (σ : ℕ → Formula ℕ) : Formula ℕ → Formula ℕ
   | .atom n => σ n
   | .false => .false
@@ -42,8 +43,9 @@ def substitute (σ : ℕ → Formula ℕ) : Formula ℕ → Formula ℕ
   | .or φ ψ => .or (substitute σ φ) (substitute σ ψ)
   | .triangle op args => .triangle op (fun i => substitute σ (args i))
 
-/-- Normal binary-diamond logics contain propositional tautologies and the finite-join and
-bottom laws, and are closed under modus ponens, substitution, and monotonicity in each input. -/
+/-- **Normal binary-diamond logics.** A normal binary-diamond logic contains propositional
+tautologies and the finite-join and bottom laws, and is closed under modus ponens, substitution, and
+monotonicity in each input. -/
 def IsNormal (L : Set (Formula ℕ)) : Prop :=
   (∀ φ, (∀ v, propositionalEval v φ) → φ ∈ L) ∧
   (∀ φ ψ χ, Proposition.iff (binaryDiamond (.or φ ψ) χ)
@@ -59,16 +61,25 @@ def IsNormal (L : Set (Formula ℕ)) : Prop :=
   (∀ φ ψ χ, Proposition.imp φ ψ ∈ L →
     Proposition.imp (binaryDiamond χ φ) (binaryDiamond χ ψ) ∈ L)
 
-/-- The associativity axiom on three distinct propositional variables. -/
+/-- **Associativity axiom.** The associativity axiom `(p ∘ q) ∘ r ↔ p ∘ (q ∘ r)` on three distinct
+propositional variables. -/
 def associativityAxiom : Formula ℕ :=
   Proposition.iff (binaryDiamond (binaryDiamond (.atom 0) (.atom 1)) (.atom 2))
     (binaryDiamond (.atom 0) (binaryDiamond (.atom 1) (.atom 2)))
 
-/-- An associative normal modal logic contains the associativity axiom. -/
+/-- **Associative normal modal logic.** A set of formulas in the binary-diamond language is an
+associative normal modal logic when it is a normal modal logic (`IsNormal`) that contains the
+associativity axiom `(p ∘ q) ∘ r ↔ p ∘ (q ∘ r)`.
+
+Source: S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
+logics*, The Journal of Symbolic Logic (2026), pp. 1–26,
+https://doi.org/10.1017/jsl.2026.10256; Definition 2.1, numbered as in
+https://arxiv.org/abs/2506.16366v2. -/
 def IsAssociativeNormal (L : Set (Formula ℕ)) : Prop :=
   IsNormal L ∧ associativityAxiom ∈ L
 
-/-- Interpret a formula as a term in an associative Boolean algebra with a normal operator. -/
+/-- **Term evaluation in a Boolean semigroup.** Interpret a formula as a term in an associative
+Boolean algebra with a normal operator. -/
 def algebraEval {A : Type} [BooleanAlgebra A] (B : BooleanSemigroup A) (v : ℕ → A) :
     Formula ℕ → A
   | .atom n => v n
@@ -78,38 +89,43 @@ def algebraEval {A : Type} [BooleanAlgebra A] (B : BooleanSemigroup A) (v : ℕ 
   | .triangle _ args => B.product (algebraEval B v (args false))
       (algebraEval B v (args true))
 
-/-- An algebra validates a formula when its term interpretation is top under every valuation. -/
+/-- **Validity in a Boolean semigroup.** An algebra validates a formula when its term interpretation
+is top under every valuation. -/
 def AlgebraValid {A : Type} [BooleanAlgebra A] (B : BooleanSemigroup A)
     (φ : Formula ℕ) : Prop :=
   ∀ v : ℕ → A, algebraEval B v φ = ⊤
 
-/-- The variety `V_L`: associative Boolean algebras with operators validating every formula of
-`L`. Its carriers, like the carriers in `K2` and `AK2`, range over universe zero. -/
+/-- **The variety of a logic.** The variety `V_L`: associative Boolean algebras with operators
+validating every formula of `L`. Its carriers, like the carriers in `K2` and `AK2`, range over
+universe zero. -/
 def InVariety (L : Set (Formula ℕ)) {A : Type} [BooleanAlgebra A]
     (B : BooleanSemigroup A) : Prop :=
   ∀ φ ∈ L, AlgebraValid B φ
 
-/-- Validity of a formula throughout the variety of associative BAOs validating `L`. -/
+/-- **Validity in the variety of a logic.** Validity of a formula throughout the variety of
+associative BAOs validating `L`. -/
 def VarietyValid (L : Set (Formula ℕ)) (φ : Formula ℕ) : Prop :=
   ∀ (A : Type) [BooleanAlgebra A] (B : BooleanSemigroup A),
     InVariety L B → AlgebraValid B φ
 
-/-- An equation is a pair of terms in the Boolean-algebra-with-operator language. Truth and
-meet are derived from falsehood, complement, and join. -/
+/-- **Equations.** An equation is a pair of terms in the Boolean-algebra-with-operator language.
+Truth and meet are derived from falsehood, complement, and join. -/
 abbrev Equation := Formula ℕ × Formula ℕ
 
-/-- The equational theory of `V_L`, with both terms evaluated under the same valuation. -/
+/-- **Equational theory of the variety of a logic.** The equational theory of `V_L`, with both terms
+evaluated under the same valuation. -/
 def EquationalTheory (L : Set (Formula ℕ)) (e : Equation) : Prop :=
   ∀ (A : Type) [BooleanAlgebra A] (B : BooleanSemigroup A), InVariety L B →
     ∀ v : ℕ → A, algebraEval B v e.1 = algebraEval B v e.2
 
-/-- Translate a formula to the equation asserting that its value is top. -/
+/-- **Formula to equation.** Translate a formula to the equation asserting that its value is top. -/
 def formulaToEquation (φ : Formula ℕ) : Equation := (φ, .not .false)
 
-/-- Translate an equation to the bi-implication of its two terms. -/
+/-- **Equation to formula.** Translate an equation to the bi-implication of its two terms. -/
 def equationToFormula (e : Equation) : Formula ℕ := Proposition.iff e.1 e.2
 
-/-- A structural natural-number encoding of formulas, with distinct constructor tags. -/
+/-- **Formula codes.** A structural natural-number encoding of formulas, with distinct constructor
+tags. -/
 def formulaCode : Formula ℕ → ℕ
   | .atom n => Nat.pair 0 n
   | .false => Nat.pair 1 0
@@ -118,20 +134,22 @@ def formulaCode : Formula ℕ → ℕ
   | .triangle _ args => Nat.pair 4 (Nat.pair (formulaCode (args false))
       (formulaCode (args true)))
 
-/-- Encode an equation by pairing the codes of its two terms. -/
+/-- **Equation codes.** Encode an equation by pairing the codes of its two terms. -/
 def equationCode (e : Equation) : ℕ := Nat.pair (formulaCode e.1) (formulaCode e.2)
 
-/-- Decidability means a total computable Boolean test on formula codes, correct on all
-formulas; behavior on codes that do not encode formulas is immaterial. -/
+/-- **Decidable logic.** Decidability means a total computable Boolean test on formula codes,
+correct on all formulas; behavior on codes that do not encode formulas is immaterial. -/
 def LogicDecidable (L : Set (Formula ℕ)) : Prop :=
   ∃ d : ℕ → Bool, Computable d ∧ ∀ φ, d (formulaCode φ) = true ↔ φ ∈ L
 
-/-- Decidability of the equational theory means a total computable test on equation codes. -/
+/-- **Decidable equational theory.** Decidability of the equational theory means a total computable
+test on equation codes. -/
 def EquationalTheoryDecidable (L : Set (Formula ℕ)) : Prop :=
   ∃ d : ℕ → Bool, Computable d ∧
     ∀ e, d (equationCode e) = true ↔ EquationalTheory L e
 
-/-- Effective translations preserve validity in both directions. -/
+/-- **Effective equivalence of a logic and its equational theory.** Computable translations
+on codes between formulas and equations preserve validity in both directions. -/
 def EffectiveEquivalence (L : Set (Formula ℕ)) : Prop :=
   ∃ f g : ℕ → ℕ, Computable f ∧ Computable g ∧
     (∀ φ, f (formulaCode φ) = equationCode (formulaToEquation φ)) ∧
@@ -139,54 +157,75 @@ def EffectiveEquivalence (L : Set (Formula ℕ)) : Prop :=
     (∀ φ, φ ∈ L ↔ EquationalTheory L (formulaToEquation φ)) ∧
     (∀ e, EquationalTheory L e ↔ equationToFormula e ∈ L)
 
-/-- The frame on subsets of the natural numbers induced by union. -/
+/-- **The powerset-union frame.** The frame on subsets of the natural numbers induced by union. -/
 def powersetUnionFrame : Frame (Set ℕ) := Frame.ofRelation (fun x y z => x = y ∪ z)
 
-/-- The formulas valid on the powerset-union frame. -/
+/-- **The logic of the powerset-union frame.** The formulas valid on the powerset-union
+frame. -/
 def powersetUnionLogic : Set (Formula ℕ) :=
   {φ | φ.valid (Cslib.Logic.Modal.modelsOfFrame powersetUnionFrame)}
 
-/--
-`K2` is the least normal binary-diamond logic, and `AK2` is the least normal logic containing
-associativity, equivalently the logic of all associative frames. A normal logic is associative
-exactly when it contains `AK2`. Every associative normal logic `L` is sound and complete for
-the variety `V_L` of associative Boolean algebras with normal binary operators validating it:
-`φ ∈ L` exactly when every such algebra interprets `φ` as top under every valuation.
-The translations `φ ↦ (φ ≈ ⊤)` and `(s ≈ t) ↦ (s ↔ t)` are computable and preserve validity,
-so `L` is decidable exactly when the equational theory of `V_L` is decidable.
-
-`BooleanSemigroup` supplies additivity in each argument, both bottom laws, and associativity.
-For an associative frame, its existing `Frame.complexAlgebra` interprets formulas as their
-sets of satisfying worlds. `Frame.ofRelation` also covers multivalued operations by taking
-`R x y z := x ∈ product y z`; `Frame.ofSemigroup` covers single-valued semigroup operations.
-In particular, union gives an associative frame on `Set ℕ`, with logic `powersetUnionLogic`.
-The associativity axiom is valid on precisely the associative frames, the correspondence
-underlying its Sahlqvist completeness.
-
-The countably infinite variable set is `ℕ`. CSLib's falsehood constructor is a conservative
-definitional extension: falsehood is expressible as `¬(p ∨ ¬p)`. Implication, bi-implication,
-truth, and meet are derived connectives. All carriers are in universe zero; no nontriviality
-condition is imposed on Boolean algebras, so inconsistent logics are included.
+/-- **`AK₂` is the least associative normal modal logic.** The formulas valid on every
+associative frame (`AK2`, with carriers in universe zero) form an associative normal modal logic,
+and every associative normal modal logic contains them; that is,
+`AK₂ = K₂ ⊕ (p ∘ q) ∘ r ↔ p ∘ (q ∘ r)` is sound and complete for the class of associative
+frames, by canonicity of the Sahlqvist associativity axiom.
 
 Source: S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
 logics*, The Journal of Symbolic Logic (2026), pp. 1–26,
-https://doi.org/10.1017/jsl.2026.10256; Definitions 2.1, 2.2, 2.4 and 2.6, Remarks 2.5 and 2.7,
-Proposition 2.3, and the Sahlqvist completeness discussion, numbered as in
-https://arxiv.org/abs/2506.16366v2.
--/
-theorem_wanted least_normal_logics :
-    IsLeast {L : Set (Formula ℕ) | IsNormal L} {φ | K2.{0, 0} φ} ∧
-    IsLeast {L : Set (Formula ℕ) | IsAssociativeNormal L} {φ | AK2.{0, 0} φ} ∧
-    (∀ L : Set (Formula ℕ), IsAssociativeNormal L ↔
-      IsNormal L ∧ {φ | AK2.{0, 0} φ} ⊆ L) ∧
-    (∀ (L : Set (Formula ℕ)), IsAssociativeNormal L →
-      (∀ φ, φ ∈ L ↔ VarietyValid L φ) ∧
-      EffectiveEquivalence L ∧ (LogicDecidable L ↔ EquationalTheoryDecidable L)) ∧
-    (∀ (X : Type) (F : Frame X) (h : Frame.IsAssociative F) (v : ℕ → Set X)
-      (φ : Formula ℕ), algebraEval (Frame.complexAlgebra F h) v φ =
-        {x | Cslib.Logic.Modal.Satisfies ⟨F, fun x n => x ∈ v n⟩ x φ}) ∧
-    (∀ (X : Type) (F : Frame X),
-      associativityAxiom.valid (Cslib.Logic.Modal.modelsOfFrame F) ↔ Frame.IsAssociative F) ∧
-    Frame.IsAssociative powersetUnionFrame
+https://doi.org/10.1017/jsl.2026.10256; Definition 2.1 and the remark after Definition 2.6 that
+`AK₂ = Log(A)`, numbered as in
+https://arxiv.org/abs/2506.16366v2. -/
+theorem_wanted ak2_isLeast :
+    IsLeast {L : Set (Formula ℕ) | IsAssociativeNormal L} {φ | AK2.{0, 0} φ}
+
+/-- **Associative logics are the normal extensions of `AK₂`.** A normal binary-diamond logic
+contains the associativity axiom exactly when it contains every formula valid on all associative
+frames (`AK2`, with carriers in universe zero).
+
+Source: S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
+logics*, The Journal of Symbolic Logic (2026), pp. 1–26,
+https://doi.org/10.1017/jsl.2026.10256; Definition 2.1 (a normal modal logic is associative if it
+contains the associativity axiom, that is, if it contains `AK₂`), numbered as in
+https://arxiv.org/abs/2506.16366v2. -/
+theorem_wanted isAssociativeNormal_iff (L : Set (Formula ℕ)) :
+    IsAssociativeNormal L ↔ IsNormal L ∧ {φ | AK2.{0, 0} φ} ⊆ L
+
+/-- **Algebraic completeness of associative normal modal logics.** Every associative normal
+modal logic `L` is sound and complete for the variety `V_L` of associative Boolean algebras with
+operators validating it: `φ ∈ L` exactly when every such algebra (with carrier in universe zero)
+interprets `φ` as top under every valuation. No nontriviality condition is imposed on the
+algebras, so inconsistent logics are included.
+
+Source: S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
+logics*, The Journal of Symbolic Logic (2026), pp. 1–26,
+https://doi.org/10.1017/jsl.2026.10256; the paragraph before Proposition 2.3 and the first item of
+Proposition 2.3, numbered as in
+https://arxiv.org/abs/2506.16366v2. -/
+theorem_wanted mem_iff_varietyValid (L : Set (Formula ℕ)) (hL : IsAssociativeNormal L)
+    (φ : Formula ℕ) : φ ∈ L ↔ VarietyValid L φ
+
+/-- **Effective translation between a logic and its equational theory.** For an associative
+normal modal logic `L`, the translations `φ ↦ (φ ≈ ⊤)` and `(s ≈ t) ↦ (s ↔ t)` are computable
+on codes and preserve validity in both directions: `φ ∈ L` exactly when `φ ≈ ⊤` holds in `V_L`,
+and `s ≈ t` holds in `V_L` exactly when `s ↔ t ∈ L`.
+
+Source: S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
+logics*, The Journal of Symbolic Logic (2026), pp. 1–26,
+https://doi.org/10.1017/jsl.2026.10256; Proposition 2.3, numbered as in
+https://arxiv.org/abs/2506.16366v2. -/
+theorem_wanted effectiveEquivalence_of_isAssociativeNormal (L : Set (Formula ℕ))
+    (hL : IsAssociativeNormal L) : EffectiveEquivalence L
+
+/-- **Decidability of an associative logic and of its equational theory.** An associative
+normal modal logic `L` is decidable exactly when the equational theory of its variety `V_L` is
+decidable, both on natural-number codes.
+
+Source: S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
+logics*, The Journal of Symbolic Logic (2026), pp. 1–26,
+https://doi.org/10.1017/jsl.2026.10256; Proposition 2.3 (the final sentence), numbered as in
+https://arxiv.org/abs/2506.16366v2. -/
+theorem_wanted logicDecidable_iff (L : Set (Formula ℕ)) (hL : IsAssociativeNormal L) :
+    LogicDecidable L ↔ EquationalTheoryDecidable L
 
 end AssociativeModalLogic.Wanted
