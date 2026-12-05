@@ -113,6 +113,18 @@ namespace ExactBraid
 
 variable {C : Type u} [Category.{v} C] [Abelian C] (S : ExactBraid C)
 
+/-- In an abelian category `C`, let `g : X ⟶ M` and `k : M ⟶ K` satisfy `g ≫ k = 0`
+and form an exact short complex. If `a : W ⟶ M`, `u : W ⟶ U`, and `f : U ⟶ M`
+satisfy `a ≫ k = u ≫ f ≫ k`, there are an epimorphism `π : W' ⟶ W` and a morphism
+`x : W' ⟶ X` such that `π ≫ a = π ≫ u ≫ f + x ≫ g`. -/
+private lemma exists_eq_add_of_comp_eq {X M K W U : C} {g : X ⟶ M} {k : M ⟶ K}
+    {w : g ≫ k = 0} (hS : (ShortComplex.mk g k w).Exact) (a : W ⟶ M) (u : W ⟶ U)
+    (f : U ⟶ M) (h : a ≫ k = u ≫ f ≫ k) :
+    ∃ (W' : C) (π : W' ⟶ W) (_ : Epi π) (x : W' ⟶ X), π ≫ a = π ≫ u ≫ f + x ≫ g := by
+  obtain ⟨W', π, hπ, x, hx⟩ := hS.exact_up_to_refinements (a - u ≫ f)
+    (by rw [Preadditive.sub_comp, Category.assoc, h, sub_self])
+  exact ⟨W', π, hπ, x, by rw [← sub_eq_iff_eq_add', ← Preadditive.comp_sub, hx]⟩
+
 private lemma exact_Q :
     (ShortComplex.mk S.pQ S.qR S.zero_pq).Exact := by
   rw [ShortComplex.exact_iff_exact_up_to_refinements]
@@ -124,64 +136,18 @@ private lemma exact_Q :
       _ = (y ≫ S.qR) ≫ S.rA := by rw [← Category.assoc]
       _ = (0 : Z ⟶ S.R) ≫ S.rA := by rw [hy]
       _ = 0 := by simp
-  obtain ⟨Z₁, π₁, hπ₁, p, hp⟩ := S.hABB.exact_up_to_refinements (y ≫ S.qB) h_yqB_bA
-  have hπ₁_epi : Epi π₁ := hπ₁
-  have h_corr_qB : (π₁ ≫ y - p ≫ S.pQ) ≫ S.qB = 0 := by
-    calc
-      (π₁ ≫ y - p ≫ S.pQ) ≫ S.qB = (π₁ ≫ y) ≫ S.qB - (p ≫ S.pQ) ≫ S.qB := by
-        rw [Preadditive.sub_comp]
-      _ = π₁ ≫ (y ≫ S.qB) - (p ≫ S.pQ) ≫ S.qB := by
-        simp only [Category.assoc]
-      _ = (p ≫ S.pB) - (p ≫ S.pQ) ≫ S.qB := by
-        rw [hp]
-      _ = (p ≫ S.pB) - p ≫ (S.pQ ≫ S.qB) := by
-        simp only [Category.assoc]
-      _ = p ≫ S.pB - p ≫ S.pB := by
-        rw [S.comm_pB]
-      _ = 0 := by simp
-  obtain ⟨Z₂, π₂, hπ₂, x, hx⟩ := S.hXBQ.exact_up_to_refinements (π₁ ≫ y - p ≫ S.pQ) h_corr_qB
-  have hπ₂_epi : Epi π₂ := hπ₂
+  obtain ⟨Z₁, π₁, _, p, hp⟩ := S.hABB.exact_up_to_refinements (y ≫ S.qB) h_yqB_bA
+  obtain ⟨Z₂, π₂, _, x, hx⟩ := exists_eq_add_of_comp_eq S.hXBQ (π₁ ≫ y) p S.pQ
+    (by rw [Category.assoc, hp, S.comm_pB])
   have h_xR : x ≫ S.xR = 0 := by
-    calc
-      x ≫ S.xR = x ≫ (S.xQ ≫ S.qR) := by rw [← S.comm_xR]
-      _ = (x ≫ S.xQ) ≫ S.qR := by simp only [Category.assoc]
-      _ = (π₂ ≫ (π₁ ≫ y - p ≫ S.pQ)) ≫ S.qR := by rw [← hx]
-      _ = π₂ ≫ ((π₁ ≫ y - p ≫ S.pQ) ≫ S.qR) := by simp only [Category.assoc]
-      _ = π₂ ≫ ((π₁ ≫ y) ≫ S.qR - (p ≫ S.pQ) ≫ S.qR) := by
-        rw [Preadditive.sub_comp]
-      _ = π₂ ≫ (π₁ ≫ (y ≫ S.qR) - p ≫ (S.pQ ≫ S.qR)) := by
-        simp
-      _ = π₂ ≫ (π₁ ≫ (0 : Z ⟶ S.R) - p ≫ (0 : S.P ⟶ S.R)) := by rw [hy, S.zero_pq]
-      _ = 0 := by simp
-  obtain ⟨Z₃, π₃, hπ₃, a, ha⟩ := S.hXA₀.exact_up_to_refinements x h_xR
-  have hπ₃_epi : Epi π₃ := hπ₃
-  have h_fully_refined : π₃ ≫ π₂ ≫ (π₁ ≫ y - p ≫ S.pQ) = a ≫ S.aP ≫ S.pQ := by
-    calc
-      π₃ ≫ π₂ ≫ (π₁ ≫ y - p ≫ S.pQ) = π₃ ≫ (π₂ ≫ (π₁ ≫ y - p ≫ S.pQ)) := by
-        rfl
-      _ = π₃ ≫ (x ≫ S.xQ) := by rw [hx]
-      _ = (π₃ ≫ x) ≫ S.xQ := by simp only [Category.assoc]
-      _ = (a ≫ S.ax) ≫ S.xQ := by rw [ha]
-      _ = a ≫ (S.ax ≫ S.xQ) := by simp only [Category.assoc]
-      _ = a ≫ (S.aP ≫ S.pQ) := by rw [← S.comm_aP]
-      _ = a ≫ S.aP ≫ S.pQ := by simp
-  have h_sub_eq : π₃ ≫ π₂ ≫ π₁ ≫ y - π₃ ≫ π₂ ≫ p ≫ S.pQ = a ≫ S.aP ≫ S.pQ := by
-    have h1 : π₃ ≫ π₂ ≫ (π₁ ≫ y - p ≫ S.pQ) = π₃ ≫ π₂ ≫ π₁ ≫ y - π₃ ≫ π₂ ≫ p ≫ S.pQ := by
-      simp only [Preadditive.comp_sub]
-    rw [← h1, h_fully_refined]
-  have h_main : (π₃ ≫ π₂ ≫ π₁) ≫ y = (π₃ ≫ π₂ ≫ p + a ≫ S.aP) ≫ S.pQ := by
-    have h_eq_add : π₃ ≫ π₂ ≫ π₁ ≫ y = a ≫ S.aP ≫ S.pQ + π₃ ≫ π₂ ≫ p ≫ S.pQ := by
-      rwa [sub_eq_iff_eq_add] at h_sub_eq
-    have h_eq_add' : π₃ ≫ π₂ ≫ π₁ ≫ y = π₃ ≫ π₂ ≫ p ≫ S.pQ + a ≫ S.aP ≫ S.pQ := by
-      rw [h_eq_add, add_comm]
-    calc
-      (π₃ ≫ π₂ ≫ π₁) ≫ y = π₃ ≫ π₂ ≫ π₁ ≫ y := by simp only [Category.assoc]
-      _ = π₃ ≫ π₂ ≫ p ≫ S.pQ + a ≫ S.aP ≫ S.pQ := h_eq_add'
-      _ = (π₃ ≫ π₂ ≫ p) ≫ S.pQ + (a ≫ S.aP) ≫ S.pQ := by simp only [Category.assoc]
-      _ = (π₃ ≫ π₂ ≫ p + a ≫ S.aP) ≫ S.pQ := by rw [Preadditive.add_comp]
-  have hπ₂₁ : Epi (π₂ ≫ π₁) := epi_comp π₂ π₁
-  have hπ₃₂₁ : Epi (π₃ ≫ π₂ ≫ π₁) := epi_comp π₃ (π₂ ≫ π₁)
-  exact ⟨Z₃, π₃ ≫ π₂ ≫ π₁, hπ₃₂₁, π₃ ≫ π₂ ≫ p + a ≫ S.aP, h_main⟩
+    simpa [hy, S.zero_pq, S.comm_xR] using (hx =≫ S.qR).symm
+  obtain ⟨Z₃, π₃, _, a, ha⟩ := S.hXA₀.exact_up_to_refinements x h_xR
+  refine ⟨Z₃, π₃ ≫ π₂ ≫ π₁, inferInstance, π₃ ≫ π₂ ≫ p + a ≫ S.aP, ?_⟩
+  calc
+    (π₃ ≫ π₂ ≫ π₁) ≫ y = π₃ ≫ π₂ ≫ p ≫ S.pQ + (π₃ ≫ x) ≫ S.xQ := by
+      simp [hx]
+    _ = (π₃ ≫ π₂ ≫ p + a ≫ S.aP) ≫ S.pQ := by
+      simp [ha, S.comm_aP]
 
 private lemma exact_R :
     (ShortComplex.mk S.qR (S.rA ≫ S.aP₁) (by
@@ -200,45 +166,10 @@ private lemma exact_R :
       _ = π₁ ≫ (y ≫ (S.rA ≫ S.aX)) := by simp only [Category.assoc]
       _ = 0 := by rw [S.z_rA_aX, comp_zero, comp_zero]
   obtain ⟨Z₂, π₂, _, q, hq⟩ := S.hXBB.exact_up_to_refinements b hbX
-  have h_diff : (π₂ ≫ π₁ ≫ y - q ≫ S.qR) ≫ S.rA = 0 := by
-    calc
-      (π₂ ≫ π₁ ≫ y - q ≫ S.qR) ≫ S.rA
-          = (π₂ ≫ π₁ ≫ y) ≫ S.rA - (q ≫ S.qR) ≫ S.rA := by rw [Preadditive.sub_comp]
-      _ = π₂ ≫ (π₁ ≫ (y ≫ S.rA)) - q ≫ (S.qR ≫ S.rA) := by simp only [Category.assoc]
-      _ = π₂ ≫ (b ≫ S.bA) - q ≫ (S.qB ≫ S.bA) := by rw [hb, S.comm_rA]
-      _ = (π₂ ≫ b) ≫ S.bA - (q ≫ S.qB) ≫ S.bA := by simp only [Category.assoc]
-      _ = (q ≫ S.qB) ≫ S.bA - (q ≫ S.qB) ≫ S.bA := by rw [hq]
-      _ = 0 := by simp
-  obtain ⟨Z₃, π₃, _, x, hx⟩ := S.hXAR.exact_up_to_refinements (π₂ ≫ π₁ ≫ y - q ≫ S.qR) h_diff
-  have h_sub : π₃ ≫ π₂ ≫ π₁ ≫ y - π₃ ≫ q ≫ S.qR = x ≫ S.xR := by
-    have h1 : π₃ ≫ (π₂ ≫ π₁ ≫ y - q ≫ S.qR) = π₃ ≫ π₂ ≫ π₁ ≫ y - π₃ ≫ q ≫ S.qR := by
-      rw [Preadditive.comp_sub]
-    rw [← h1, hx]
-  have h_xR : x ≫ S.xR = (x ≫ S.xQ) ≫ S.qR := by
-    calc
-      x ≫ S.xR = x ≫ (S.xQ ≫ S.qR) := congrArg (x ≫ ·) S.comm_xR.symm
-      _ = (x ≫ S.xQ) ≫ S.qR := (Category.assoc _ _ _).symm
-  have h_eq : π₃ ≫ π₂ ≫ π₁ ≫ y - π₃ ≫ q ≫ S.qR = (x ≫ S.xQ) ≫ S.qR := by
-    calc
-      π₃ ≫ π₂ ≫ π₁ ≫ y - π₃ ≫ q ≫ S.qR = x ≫ S.xR := h_sub
-      _ = (x ≫ S.xQ) ≫ S.qR := h_xR
-  have h_main : π₃ ≫ π₂ ≫ π₁ ≫ y = (π₃ ≫ q + x ≫ S.xQ) ≫ S.qR := by
-    have h1 : π₃ ≫ π₂ ≫ π₁ ≫ y = (x ≫ S.xQ) ≫ S.qR + π₃ ≫ q ≫ S.qR := by
-      rwa [sub_eq_iff_eq_add] at h_eq
-    have h2 : π₃ ≫ π₂ ≫ π₁ ≫ y = π₃ ≫ q ≫ S.qR + (x ≫ S.xQ) ≫ S.qR := by
-      rw [h1, add_comm]
-    calc
-      π₃ ≫ π₂ ≫ π₁ ≫ y = π₃ ≫ q ≫ S.qR + (x ≫ S.xQ) ≫ S.qR := h2
-      _ = (π₃ ≫ q) ≫ S.qR + (x ≫ S.xQ) ≫ S.qR := by rw [← Category.assoc]
-      _ = (π₃ ≫ q + x ≫ S.xQ) ≫ S.qR := by rw [← Preadditive.add_comp]
-  have h_epi : Epi (π₃ ≫ π₂ ≫ π₁) := by
-    have : Epi π₁ := inferInstance
-    have : Epi π₂ := inferInstance
-    have : Epi π₃ := inferInstance
-    exact epi_comp π₃ (π₂ ≫ π₁)
-  exact ⟨Z₃, π₃ ≫ π₂ ≫ π₁, h_epi, π₃ ≫ q + x ≫ S.xQ, by
-    simp only [Category.assoc] at h_main ⊢
-    exact h_main⟩
+  obtain ⟨Z₃, π₃, _, x, hx⟩ := exists_eq_add_of_comp_eq S.hXAR (π₂ ≫ π₁ ≫ y) q S.qR
+    (by simp [S.comm_rA, hb, reassoc_of% hq])
+  refine ⟨Z₃, π₃ ≫ π₂ ≫ π₁, inferInstance, π₃ ≫ q + x ≫ S.xQ, ?_⟩
+  simp [hx, S.comm_xR]
 
 private lemma exact_P₁ :
     (ShortComplex.mk (S.rA ≫ S.aP₁) S.pQ₁ (by
@@ -262,43 +193,13 @@ private lemma exact_P₁ :
       _ = π₁ ≫ (y ≫ S.pQ₁) := by rw [Category.assoc]
       _ = 0 := by rw [hy, comp_zero]
   obtain ⟨Z₂, π₂, _, b, hb⟩ := S.hXBX.exact_up_to_refinements (a ≫ S.aX) h_aX
-  have h_corr : (π₂ ≫ a - b ≫ S.bA) ≫ S.aX = 0 := by
-    calc
-      (π₂ ≫ a - b ≫ S.bA) ≫ S.aX = (π₂ ≫ a) ≫ S.aX - (b ≫ S.bA) ≫ S.aX := by
-        rw [Preadditive.sub_comp]
-      _ = π₂ ≫ (a ≫ S.aX) - b ≫ (S.bA ≫ S.aX) := by simp only [Category.assoc]
-      _ = (b ≫ S.bX) - b ≫ (S.bA ≫ S.aX) := by rw [hb]
-      _ = b ≫ S.bX - b ≫ S.bX := by rw [S.comm_bX]
-      _ = 0 := by simp
-  obtain ⟨Z₃, π₃, _, r, hr⟩ := S.hXAA.exact_up_to_refinements (π₂ ≫ a - b ≫ S.bA) h_corr
-  have h_comp_sub : π₃ ≫ (π₂ ≫ a - b ≫ S.bA) = π₃ ≫ (π₂ ≫ a) - π₃ ≫ (b ≫ S.bA) := by
-    rw [Preadditive.comp_sub]
-  have h_eq : π₃ ≫ (π₂ ≫ a) - π₃ ≫ (b ≫ S.bA) = r ≫ S.rA := by
-    rw [← h_comp_sub, hr]
-  have h_fully : (π₃ ≫ π₂ ≫ π₁) ≫ y = (π₃ ≫ (π₂ ≫ a)) ≫ S.aP₁ := by
-    simp only [Category.assoc, ha]
-  have h_vanish : (π₃ ≫ (b ≫ S.bA)) ≫ S.aP₁ = 0 := by
-    calc
-      (π₃ ≫ (b ≫ S.bA)) ≫ S.aP₁ = π₃ ≫ (b ≫ (S.bA ≫ S.aP₁)) := by simp only [Category.assoc]
-      _ = π₃ ≫ (b ≫ (0 : S.B₁ ⟶ S.P₁)) := by rw [S.z_bA_aP₁]
-      _ = 0 := by simp
-  have h_main : (π₃ ≫ π₂ ≫ π₁) ≫ y = r ≫ (S.rA ≫ S.aP₁) := by
-    calc
-      (π₃ ≫ π₂ ≫ π₁) ≫ y = (π₃ ≫ (π₂ ≫ a)) ≫ S.aP₁ := h_fully
-      _ = ((π₃ ≫ (π₂ ≫ a) - π₃ ≫ (b ≫ S.bA) + π₃ ≫ (b ≫ S.bA))) ≫ S.aP₁ := by
-        rw [sub_add_cancel]
-      _ = ((r ≫ S.rA + π₃ ≫ (b ≫ S.bA))) ≫ S.aP₁ := by rw [h_eq]
-      _ = (r ≫ S.rA) ≫ S.aP₁ + (π₃ ≫ (b ≫ S.bA)) ≫ S.aP₁ := by rw [Preadditive.add_comp]
-      _ = (r ≫ S.rA) ≫ S.aP₁ := by rw [h_vanish, add_zero]
-      _ = r ≫ (S.rA ≫ S.aP₁) := by rw [Category.assoc]
-  have h_epi : Epi (π₃ ≫ π₂ ≫ π₁) := by
-    have : Epi π₁ := inferInstance
-    have : Epi π₂ := inferInstance
-    have : Epi π₃ := inferInstance
-    exact epi_comp π₃ (π₂ ≫ π₁)
-  exact ⟨Z₃, π₃ ≫ π₂ ≫ π₁, h_epi, r, by
-    simp only [Category.assoc] at h_main ⊢
-    exact h_main⟩
+  obtain ⟨Z₃, π₃, _, r, hr⟩ := exists_eq_add_of_comp_eq S.hXAA (π₂ ≫ a) b S.bA
+    (by rw [Category.assoc, hb, S.comm_bX])
+  refine ⟨Z₃, π₃ ≫ π₂ ≫ π₁, inferInstance, r, ?_⟩
+  calc
+    (π₃ ≫ π₂ ≫ π₁) ≫ y = (π₃ ≫ π₂ ≫ a) ≫ S.aP₁ := by simp [ha]
+    _ = (π₃ ≫ b ≫ S.bA + r ≫ S.rA) ≫ S.aP₁ := by rw [hr]
+    _ = r ≫ S.rA ≫ S.aP₁ := by simp [S.z_bA_aP₁]
 
 /-- For an exact braid `S` in an abelian category `C`, the diagonal
 sequence `P → Q → R → P₁ → Q₁`, with maps `pQ`, `qR`,
