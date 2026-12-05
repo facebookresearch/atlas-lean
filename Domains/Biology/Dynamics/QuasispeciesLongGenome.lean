@@ -2132,4 +2132,132 @@ private theorem trajectory_bound (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0
   rw [hnormD, hnormD 0, sub_zero] at h
   exact h
 
+/-- **Long-genome limit of the trajectories of Eigen's quasispecies model.** Let `κ ≥ 2`,
+`a ≥ 0`, and let `f : ℕ → ℝ` be positive fitnesses with `f(k) → 1`. Let `ℓₙ → ∞` and
+`qₙ ∈ (0, 1)` with `qₙ → 0` and `ℓₙ qₙ → a`. For every `n` let `xₙ` solve Eigen's system for the
+classes `{0, …, ℓₙ}`, the fitnesses `f(0), …, f(ℓₙ)` and the class mutation matrix with
+parameters `κ`, `ℓₙ`, `qₙ`, on `t ≥ 0`, with `xₙ(0)` having nonnegative entries summing to one;
+write `xₙ,ₖ = 0` for `k > ℓₙ`. Let `y` solve the infinite class system with `y(0)` having
+nonnegative entries summing to one. If `xₙ,ₖ(0) → yₖ(0)` for every `k`, then for every `k` and
+every `T`, `xₙ,ₖ(t) → yₖ(t)` uniformly for `t ∈ [0, T]`.
+
+Dalmau (2018), Theorem 3.2, states this for `a > 0`, `T > 0` and fitnesses with a strict
+maximum at `0`.
+
+Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, Bull. Math. Biol. 80
+(2018) 1689–1712, Theorem 3.2 and its proof in Section 5. -/
+theorem tendstoUniformlyOn_eigen_trajectory (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
+    (hlim : Tendsto f atTop (𝓝 1)) {ℓ : ℕ → ℕ} {q : ℕ → ℝ} (hq : ∀ n, 0 < q n ∧ q n < 1)
+    (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
+    (hℓq : Tendsto (fun n => (ℓ n : ℝ) * q n) atTop (𝓝 a)) {x : ∀ n, ℝ → Fin (ℓ n + 1) → ℝ}
+    (hx : ∀ n t, 0 ≤ t →
+      HasDerivAt (x n) (eigenField (fun i => f i) (mutationMatrix κ (ℓ n) (q n)) (x n t)) t)
+    (hx0 : ∀ n i, 0 ≤ x n 0 i) (hx1 : ∀ n, ∑ i, x n 0 i = 1) {y : ℝ → ℓ¹(ℕ, ℝ)}
+    (hy : IsInfiniteSolution f a y) (hy0 : ∀ k, 0 ≤ y 0 k) (hy1 : ∑' k, y 0 k = 1)
+    (hinit : ∀ k, Tendsto (fun n => if h : k < ℓ n + 1 then x n 0 ⟨k, h⟩ else 0) atTop
+      (𝓝 (y 0 k))) (k : ℕ) (T : ℝ) :
+    TendstoUniformlyOn (fun n t => if h : k < ℓ n + 1 then x n t ⟨k, h⟩ else 0)
+      (fun t => y t k) atTop (Set.Icc 0 T) := by
+  classical
+  obtain ⟨B, hB⟩ := exists_abs_le_of_tendsto hlim
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
+  have hq' : ∀ n, 0 ≤ q n ∧ q n ≤ 1 := fun n => ⟨(hq n).1.le, (hq n).2.le⟩
+  obtain ⟨A, hA⟩ := (Metric.isBounded_range_of_tendsto _ hℓq).exists_norm_le
+  have hA' : ∀ n, (ℓ n : ℝ) * q n ≤ A := fun n =>
+    le_trans (Real.le_norm_self _) (hA _ ⟨n, rfl⟩)
+  set K : ℝ := 3 * B + 1 with hK_def
+  have hK : 0 < K := by positivity
+  rw [Metric.tendstoUniformlyOn_iff]
+  intro ε hε
+  set G : ℝ := Real.exp (K * max T 0) with hG
+  have hG1 : 1 ≤ G := Real.one_le_exp (by positivity)
+  have hG0 : 0 < G := lt_of_lt_of_le one_pos hG1
+  set η : ℝ := ε * K / (12 * G) with hη_def
+  have hη0 : 0 < η := by positivity
+  obtain ⟨N0, hN0⟩ := eventually_atTop.1 (hlim.eventually (Metric.closedBall_mem_nhds 1 hη0))
+  set N : ℕ := max k N0 with hN
+  have hη : ∀ i, N < i → |f i - 1| ≤ η := fun i hi => by
+    have := hN0 i (by omega)
+    rwa [Real.dist_eq] at this
+  set c : ℝ := ε * K / (12 * G * (B + 1) * (N + 2)) with hc_def
+  have hc0 : 0 < c := by positivity
+  have hev2 : ∀ᶠ n in atTop, ∑ j ∈ Finset.range (N + 1), ∑ i ∈ Finset.range (j + 1),
+      |mutationWeight κ (ℓ n) (q n) i j - Real.exp (-a) * a ^ (j - i) / (j - i).factorial|
+        ≤ c := by
+    have hT : Tendsto (fun n => ∑ j ∈ Finset.range (N + 1), ∑ i ∈ Finset.range (j + 1),
+        |mutationWeight κ (ℓ n) (q n) i j - Real.exp (-a) * a ^ (j - i) / (j - i).factorial|)
+        atTop (𝓝 0) := by
+      have := tendsto_finsetSum (Finset.range (N + 1)) fun j _ =>
+        tendsto_finsetSum (Finset.range (j + 1)) fun i hi =>
+          ((tendsto_mutationWeight (κ := κ) ha hq' hℓ hq0 hℓq
+            (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))).sub_const
+            (Real.exp (-a) * a ^ (j - i) / (j - i).factorial)).abs
+      simpa using this
+    exact hT.eventually (ge_mem_nhds hc0)
+  have hev3 : ∀ᶠ n in atTop, ∀ j ≤ N, ∀ i, j < i → i ≤ ℓ n →
+      mutationWeight κ (ℓ n) (q n) i j ≤ c := by
+    have := (Finset.range (N + 1)).eventually_all.2 fun j _ =>
+      eventually_mutationWeight_le hκ hq' hq0 hA' j hc0
+    filter_upwards [this] with n hn j hj i hji hiℓ
+    exact hn j (Finset.mem_range.2 (by omega)) i hji hiℓ
+  have hev4 : ∀ᶠ n in atTop, ∑ j ∈ Finset.range (N + 1),
+      |(if h : j < ℓ n + 1 then x n 0 ⟨j, h⟩ else 0) - y 0 j| ≤ c := by
+    have hT : Tendsto (fun n => ∑ j ∈ Finset.range (N + 1),
+        |(if h : j < ℓ n + 1 then x n 0 ⟨j, h⟩ else 0) - y 0 j|) atTop (𝓝 0) := by
+      have := tendsto_finsetSum (Finset.range (N + 1)) fun j _ =>
+        ((hinit j).sub_const (y 0 j)).abs
+      simpa using this
+    exact hT.eventually (ge_mem_nhds hc0)
+  filter_upwards [hℓ.eventually_ge_atTop N, hev2, hev3, hev4] with n h1 h2 h3 h4 t ht
+  have hb := trajectory_bound hκ ha hf0 hlim hB hη (hq n).1.le (hq n).2.le h1 hc0.le h3
+    (hx n) (hx0 n) (hx1 n) hy hy0 hy1 T t ht
+  have hkN : k < N + 1 := by omega
+  have hk := Finset.single_le_sum (f := fun j =>
+    |(if h : j < ℓ n + 1 then x n t ⟨j, h⟩ else 0) - y t j|) (fun j _ => abs_nonneg _)
+    (Finset.mem_range.2 hkN)
+  -- the Grönwall bound on `[0, T]`
+  set δ0 := ∑ j ∈ Finset.range (N + 1),
+    |(if h : j < ℓ n + 1 then x n 0 ⟨j, h⟩ else 0) - y 0 j| with hδ0
+  set E1 := ∑ j ∈ Finset.range (N + 1), ∑ i ∈ Finset.range (j + 1),
+    |mutationWeight κ (ℓ n) (q n) i j - Real.exp (-a) * a ^ (j - i) / (j - i).factorial|
+    with hE1
+  have hδ00 : 0 ≤ δ0 := Finset.sum_nonneg fun j _ => abs_nonneg _
+  have hE10 : 0 ≤ E1 := Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun i _ => abs_nonneg _
+  set ε' := B * E1 + B * (N + 1) * c + 2 * η with hε'
+  have hε'0 : 0 ≤ ε' := by positivity
+  have hexp : Real.exp (K * t) ≤ G := Real.exp_le_exp.2
+    (mul_le_mul_of_nonneg_left (le_trans ht.2 (le_max_left T 0)) hK.le)
+  have hgb : gronwallBound δ0 K ε' t ≤ G * δ0 + G * (ε' / K) := by
+    rw [gronwallBound_of_K_ne_0 hK.ne']
+    have h5 : Real.exp (K * t) - 1 ≤ G := by linarith [Real.exp_pos (K * t)]
+    have h6 : 0 ≤ ε' / K := div_nonneg hε'0 hK.le
+    nlinarith [mul_le_mul_of_nonneg_right hexp hδ00, mul_le_mul_of_nonneg_left h5 h6]
+  have hε'le : ε' ≤ (B + 1) * (N + 2) * c + 2 * η := by
+    have h7 : B * E1 ≤ (B + 1) * c := mul_le_mul (by linarith) h2 hE10 (by linarith)
+    have h8 : B * (N + 1) * c ≤ (B + 1) * (N + 1) * c := by
+      have : (0 : ℝ) ≤ (N + 1) * c := by positivity
+      nlinarith
+    rw [hε']
+    nlinarith
+  have hfinal : G * δ0 + G * (ε' / K) < ε := by
+    have h9 : G * δ0 ≤ G * c := mul_le_mul_of_nonneg_left h4 hG0.le
+    have h10 : G * (ε' / K) ≤ G * (((B + 1) * (N + 2) * c + 2 * η) / K) :=
+      mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hε'le hK.le) hG0.le
+    have hGc : G * c = ε * K / (12 * (B + 1) * (N + 2)) := by
+      rw [hc_def]
+      field_simp
+    have hGc' : G * c ≤ ε / 8 := by
+      rw [hGc, div_le_div_iff₀ (by positivity) (by norm_num)]
+      have hN0' : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+      rw [hK_def]
+      nlinarith [mul_nonneg hε.le hB0, mul_nonneg (mul_nonneg hε.le hB0) hN0',
+        mul_nonneg hε.le hN0']
+    have hrest : G * (((B + 1) * (N + 2) * c + 2 * η) / K) = ε / 12 + ε / 6 := by
+      rw [hc_def, hη_def]
+      field_simp
+      ring
+    linarith
+  rw [Real.dist_eq, abs_sub_comm]
+  exact lt_of_le_of_lt (hk.trans (hb.trans hgb)) hfinal
+
 end Domains.Biology.Dynamics.QuasispeciesLongGenome
