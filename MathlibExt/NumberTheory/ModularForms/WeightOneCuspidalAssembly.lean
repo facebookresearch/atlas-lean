@@ -106,7 +106,7 @@ theorem exists_lift_adicCompletion {K : Type} [Field K] [NumberField K]
             (φ σ : Matrix (Fin 2) (Fin 2) (v.adicCompletion K)).charpolyRev =
               (frobPoly (a p) (e p)).map
                 ((algebraMap K (v.adicCompletion K)).comp (algebraMap (𝓞 K) K))) := by
-  obtain ⟨ρ, hopen', hunr', hfrob'⟩ := exists_lift_adicCompletionIntegers finiteGroupRepLift v r
+  obtain ⟨ρ, hopen', hunr', hfrob', -⟩ := exists_lift_adicCompletionIntegers finiteGroupRepLift v r
     hker a e ρbar hopen hA hAℓ hs hY hunr hfrob hPY
   let f := (v.adicCompletionIntegers K).subtype
   have hf : f.comp (algebraMap (𝓞 K) (v.adicCompletionIntegers K)) =
