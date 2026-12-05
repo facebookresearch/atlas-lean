@@ -9,13 +9,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.List.Find
 
 /-! # Matching with contracts: markets and choice
 
-The finite model of Hatfield and Milgrom, *Matching with Contracts*, American Economic Review
-95 (2005), 913–935, §I. A contract `x : X` names one doctor `doctor x` and one hospital
-`hospital x`; several contracts may name the same pair (different terms). There is no money and
-no utility: the primitives are choices.
+Hatfield and Milgrom, *Matching with Contracts*, American Economic Review 95 (2005), 913–935,
+§I, take a finite universe of contracts, so every subset is a menu. Here the contract type `X`
+need not be finite: menus, chosen bundles and each doctor's list are finite. The iteration in
+`Contracts.Stability` separately assumes that `X` is finite.
+
+Each contract names one doctor and one hospital; the same pair may sign on different terms.
 
 * A doctor `d` ranks the contracts that name `d` in a list `dpref d`, best first; contracts not
   on the list are unacceptable. From a menu `S` the doctor chooses the first listed contract
@@ -35,7 +38,7 @@ all choose `Z` if it were offered alongside `Y`.
 
 Reports: a doctor's list may repeat contracts; only first occurrences matter
 (`normalize_doctorChoice`, `normalize_isStable`), so the reports are exactly the strict rankings
-of subsets of the doctor's own contracts. An embedding of a one-to-many admissions market uses
+of finite subsets of the doctor's own contracts. A one-to-many admissions market uses
 one contract per resident–program pair and must supply incidence: each program's choice uses only
 its own contracts (`hospital_of_mem_choose`) and at most one per resident
 (`doctor_injOn_choose`), and each resident lists only own contracts (`dpref_doctor`).
@@ -103,18 +106,6 @@ theorem eq_of_find?_eq_some {P Q : α → Bool} :
       rw [List.find?_cons_of_pos hQx] at hb
       exact (Option.some.inj ha).symm.trans (Option.some.inj hb)
 
-theorem find?_congr_of_mem {P Q : α → Bool} :
-    ∀ {l : List α}, (∀ a ∈ l, P a = Q a) → l.find? P = l.find? Q
-  | [], _ => rfl
-  | x :: l, h => by
-    have hx := h x List.mem_cons_self
-    have hl : ∀ a ∈ l, P a = Q a := fun a ha => h a (List.mem_cons_of_mem x ha)
-    cases hPx : P x
-    · rw [List.find?_cons_of_neg (by simp [hPx]),
-        List.find?_cons_of_neg (by simp [← hx, hPx])]
-      exact find?_congr_of_mem hl
-    · rw [List.find?_cons_of_pos hPx, List.find?_cons_of_pos (by rw [← hx, hPx])]
-
 /-- Keep the first occurrence of each element. A ranked list with repetitions induces the same
 choices as its first occurrences (`find?_firstOccurrences`). Unlike `List.dedup`, which keeps
 last occurrences, this preserves the ranking. -/
@@ -170,8 +161,11 @@ end ListChoice
 
 /-! ### Markets -/
 
-/-- A finite market with contracts. `dpref d` lists the contracts acceptable to doctor `d`, best
-first; `choose h` is hospital `h`'s choice function, feasible and satisfying IRC. -/
+/-- A market with bilateral contracts. Doctors rank finite lists of acceptable contracts;
+hospitals choose feasible bundles from finite menus and satisfy irrelevance of rejected contracts.
+The contract type itself need not be finite. In Hatfield and Milgrom (2005), §I, the contract
+universe is finite, so these menus range over all subsets. Distinct contracts can specify
+different terms for the same doctor–hospital pair. -/
 structure Market (D H X : Type*) [DecidableEq X] where
   /-- The doctor named in a contract. -/
   doctor : X → D
@@ -179,12 +173,16 @@ structure Market (D H X : Type*) [DecidableEq X] where
   hospital : X → H
   /-- Doctor `d`'s acceptable contracts, best first. -/
   dpref : D → List X
+  /-- A doctor lists only contracts that name that doctor. -/
   dpref_doctor : ∀ d, ∀ x ∈ dpref d, doctor x = d
   /-- Hospital `h`'s choice from a menu. -/
   choose : H → Finset X → Finset X
+  /-- A chosen contract was offered. -/
   choose_subset : ∀ h S, choose h S ⊆ S
   hospital_of_mem_choose : ∀ h S, ∀ x ∈ choose h S, hospital x = h
+  /-- One hospital cannot choose two different contracts with the same doctor. -/
   doctor_injOn_choose : ∀ h S, ∀ x ∈ choose h S, ∀ y ∈ choose h S, doctor x = doctor y → x = y
+  /-- Removing only rejected offers leaves the hospital's choice unchanged. -/
   choose_irc : ∀ h S T, choose h T ⊆ S → S ⊆ T → choose h S = choose h T
 
 namespace Market
@@ -213,17 +211,19 @@ def rejectH (S : Finset X) : Finset X := S \ m.chooseH S
 def IsAllocation (S : Finset X) : Prop :=
   ∀ x ∈ S, ∀ y ∈ S, m.doctor x = m.doctor y → x = y
 
-/-- Hospital choices are substitutes: a contract chosen from a menu is still chosen from every
-smaller menu containing it. -/
+/-- A hospital's choices satisfy substitutes if a contract chosen from a finite menu remains
+chosen from every smaller menu containing it. This is the finite-menu extension of Hatfield and
+Milgrom (2005), §II: for their finite universe it tests every pair of nested menus. It does not
+require all contracts chosen from the smaller menu to survive an expansion. -/
 def Substitutes : Prop :=
   ∀ h S T, S ⊆ T → m.choose h T ∩ S ⊆ m.choose h S
 
-/-- The law of aggregate demand: hospitals choose weakly more contracts from larger menus. -/
+/-- On finite menus, aggregate demand means `|C_h(S)| ≤ |C_h(T)|` for `S ⊆ T` (HM 2005, §III.A). -/
 def LawOfAggregateDemand : Prop :=
   ∀ h S T, S ⊆ T → (m.choose h S).card ≤ (m.choose h T).card
 
-/-- Stability (Hatfield–Milgrom Definition 1): both sides choose all of `Y` from `Y`, and no
-hospital together with the doctors it names prefers to add a different set of contracts. -/
+/-- Both sides choose all of `Y` from `Y`, and no hospital and its doctors can block with a
+finite bundle. In Hatfield–Milgrom (2005), Definition 1, all bundles are finite. -/
 def IsStable (Y : Finset X) : Prop :=
   m.chooseD Y = Y ∧ m.chooseH Y = Y ∧
     ∀ h Z, Z = m.choose h (Y ∪ Z) → Z ⊆ m.chooseD (Y ∪ Z) → Z = m.choose h Y
@@ -269,7 +269,7 @@ theorem doctorChoice_unique {d : D} {S T : Finset X} {x y : X}
 /-- Only the doctor's own acceptable contracts matter. -/
 theorem doctorChoice_congr {d : D} {S T : Finset X} (h : ∀ y ∈ m.dpref d, y ∈ S ↔ y ∈ T) :
     m.doctorChoice d S = m.doctorChoice d T :=
-  find?_congr_of_mem fun a ha => by simp [h a ha]
+  List.find?_congr fun a ha => by simp [h a ha]
 
 theorem mem_chooseD {S : Finset X} {x : X} :
     x ∈ m.chooseD S ↔ m.doctorChoice (m.doctor x) S = some x := by
@@ -359,7 +359,7 @@ theorem rejectH_mono (hs : m.Substitutes) {S T : Finset X} (hST : S ⊆ T) :
   rw [mem_rejectH] at hx ⊢
   exact ⟨hST hx.1, fun hT => hx.2 (hs _ S T hST (mem_inter.2 ⟨hT, hx.1⟩))⟩
 
-/-- Substitutes in rejection form, for each hospital. -/
+/-- Hospital choices satisfy substitutes iff aggregate rejection `rejectH` is monotone on menus. -/
 theorem substitutes_iff_rejectH_mono :
     m.Substitutes ↔ ∀ S T : Finset X, S ⊆ T → m.rejectH S ⊆ m.rejectH T := by
   refine ⟨fun hs S T hST => rejectH_mono hs hST, fun hr h S T hST x hx => ?_⟩
