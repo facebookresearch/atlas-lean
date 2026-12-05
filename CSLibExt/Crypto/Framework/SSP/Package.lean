@@ -208,6 +208,26 @@ theorem simulate_queryThen_pure :
     funext b
     exact simulate_queryThen_pure (k b)
 
+theorem simulate_simulate (f : (q : I.A) → (WithSample Smp J).FreeM (I.B q))
+    (g : (q : J.A) → (WithSample Smp K).FreeM (J.B q)) :
+    ∀ c : (WithSample Smp I).FreeM α,
+      simulate g (simulate f c) = simulate (fun q => simulate g (f q)) c
+  | .pure _ => rfl
+  | .liftBind (.inl i) k => by
+    change (FreeM.liftBind (P := WithSample Smp K) (Sum.inl i)
+        fun b => simulate g (simulate f (k b))) =
+      FreeM.liftBind (P := WithSample Smp K) (Sum.inl i) fun b => simulate _ (k b)
+    congr 1
+    funext b
+    exact simulate_simulate f g (k b)
+  | .liftBind (.inr q) k => by
+    change simulate g ((f q).bind fun b => simulate f (k b)) =
+      (simulate g (f q)).bind fun b => simulate _ (k b)
+    rw [simulate_bind]
+    congr 1
+    funext b
+    exact simulate_simulate f g (k b)
+
 theorem inlineCalls_simulate {τ : Type u} (f : (q : I.A) → (WithSample Smp J).FreeM (I.B q))
     (h : (q : J.A) → τ → (WithSample Smp K).FreeM (J.B q × τ)) :
     ∀ (c : (WithSample Smp I).FreeM α) (t : τ),
@@ -676,6 +696,83 @@ theorem sessionsIndexed_par (M : Package Smp E₁ I) (P : Package Smp E₂ I) :
       simp only [Function.comp_apply, Equiv.coe_fn_mk, Prod.map_fst, Prod.map_snd, update_fst,
         update_snd, id_eq, Function.update_eq_self]
 
+/-- **Multi-instance interchange for parallel composition, shared imports.** -/
+theorem sessions_par (M : Package Smp E₁ I) (P : Package Smp E₂ I) :
+    CodeEquiv (sessions m (M.par P)) (splitWire.comp ((sessions m M).par (sessions m P))) := by
+  refine ⟨Equiv.mk (fun s => (PUnit.unit, fun i => (s i).1, fun i => (s i).2))
+    (fun x i => (x.2.1 i, x.2.2 i)) (fun _ => rfl) (fun _ => rfl), ?_, ?_⟩
+  · change (iidInit (M.init.bind fun s => P.init.map fun t => (s, t)) m).map _ =
+      (PMF.pure PUnit.unit).bind fun u =>
+        ((iidInit M.init m).bind fun xs => (iidInit P.init m).map fun ys => (xs, ys)).map
+          fun st => (u, st)
+    rw [iidInit_prod, PMF.pure_bind, PMF.map_bind, PMF.map_bind]
+    simp only [PMF.map_comp]
+    rfl
+  · rintro ⟨i, a | a⟩ s
+    · change FreeM.map _ (((M.code a (s i).1).map _).map _) =
+        (inlineCalls ((sessions m M).par (sessions m P)).code
+          ((queryThen (Sum.inl (i, a)) pure).map _) _).map _
+      rw [inlineCalls_map, inlineCalls_queryThen_pure]
+      change FreeM.map _ ((FreeM.map _ (M.code a (s i).1)).map _) =
+        FreeM.map _ (FreeM.map _ ((FreeM.map _ (M.code a (s i).1)).map _))
+      simp only [← FreeM.comp_map]
+      congr 1
+      funext p
+      simp only [Function.comp_apply, Equiv.coe_fn_mk, Prod.map_fst, Prod.map_snd, update_fst,
+        update_snd, id_eq, Function.update_eq_self]
+    · change FreeM.map _ (((P.code a (s i).2).map _).map _) =
+        (inlineCalls ((sessions m M).par (sessions m P)).code
+          ((queryThen (Sum.inr (i, a)) pure).map _) _).map _
+      rw [inlineCalls_map, inlineCalls_queryThen_pure]
+      change FreeM.map _ ((FreeM.map _ (P.code a (s i).2)).map _) =
+        FreeM.map _ (FreeM.map _ ((FreeM.map _ (P.code a (s i).2)).map _))
+      simp only [← FreeM.comp_map]
+      congr 1
+      funext p
+      simp only [Function.comp_apply, Equiv.coe_fn_mk, Prod.map_fst, Prod.map_snd, update_fst,
+        update_snd, id_eq, Function.update_eq_self]
+
+-- The identity package that forgets the session index of `m` sessions of `E`.
+@[implicit_reducible] noncomputable def forgetWire : Package Smp (Sessions m E) E :=
+  stateless fun p => queryThen p.2 pure
+
+/-- **One session.** -/
+theorem sessions_one (P : Package Smp E I) :
+    CodeEquiv (sessions 1 P) ((forgetWire (m := 1)).comp P) := by
+  refine ⟨Equiv.mk (fun s => (PUnit.unit, s 0)) (fun x _ => x.2) (fun s => ?_) (fun _ => rfl),
+    ?_, ?_⟩
+  · funext i
+    rw [Subsingleton.elim i 0]
+  · change (iidInit P.init 1).map _ = (PMF.pure PUnit.unit).bind fun u => P.init.map fun t => (u, t)
+    rw [PMF.pure_bind]
+    change (P.init.bind fun a => (PMF.pure Fin.elim0).map
+      (Fin.cons (n := 0) (α := fun _ => P.State) a)).map _ = _
+    simp only [PMF.pure_map, PMF.map_bind]
+    rw [← PMF.bind_pure_comp]
+    rfl
+  · rintro ⟨i, a⟩ s
+    obtain rfl : i = 0 := Subsingleton.elim i 0
+    change FreeM.map _ ((P.code a (s 0)).map _) =
+      (inlineCalls P.code ((queryThen a pure).map _) (s 0)).map _
+    rw [inlineCalls_map, inlineCalls_queryThen_pure]
+    simp only [← FreeM.comp_map]
+    congr 1
+
+/-- **Shared imports from indexed imports.** -/
+theorem sessions_codeEquiv_sessionsIndexed_comp (P : Package Smp E I) :
+    CodeEquiv (sessions m P) ((sessionsIndexed m P).comp forgetWire) := by
+  refine CodeEquiv.symm ((comp_stateless _ _).trans ⟨Equiv.refl _, PMF.map_id _, ?_⟩)
+  rintro ⟨i, a⟩ s
+  change FreeM.map _ (simulate _ ((simulate _ (P.code a (s i))).map _)) =
+    (P.code a (s i)).map _
+  rw [simulate_map, simulate_simulate]
+  have : (fun q => simulate (fun p : (Sessions m I).A => queryThen (P := I) (Smp := Smp) p.2 pure)
+      (queryThen (P := Sessions m I) (Smp := Smp) (i, q) pure)) = fun q => queryThen q pure := by
+    funext q
+    exact FreeM.bind_pure _
+  rw [this, simulate_queryThen_pure, ← FreeM.comp_map]
+  rfl
+
 end Sessions
 
 /-! ### Congruence -/
@@ -742,6 +839,51 @@ theorem par {E₁ E₂ : PFunctor.{u, u}} {P P' : Package Smp E₁ I} {Q Q' : Pa
       simp only [← FreeM.comp_map]
       rfl
 
+theorem sessions {P P' : Package Smp E I} (hP : CodeEquiv P P') (m : ℕ) :
+    CodeEquiv (Package.sessions m P) (Package.sessions m P') := by
+  obtain ⟨e, hi, hc⟩ := hP
+  refine ⟨Equiv.mk (fun s i => e (s i)) (fun s i => e.symm (s i))
+    (fun s => funext fun i => e.symm_apply_apply (s i))
+    (fun s => funext fun i => e.apply_symm_apply (s i)), ?_, ?_⟩
+  · change (iidInit P.init m).map _ = iidInit P'.init m
+    rw [← hi, iidInit_map]
+    rfl
+  · rintro ⟨i, a⟩ s
+    change FreeM.map _ ((P.code a (s i)).map _) = (P'.code a (e (s i))).map _
+    rw [← hc]
+    simp only [← FreeM.comp_map]
+    congr 1
+    funext p
+    simp only [Function.comp_apply, Equiv.coe_fn_mk, Prod.mk.injEq, true_and]
+    funext j
+    by_cases h : j = i
+    · subst h
+      simp
+    · simp [h]
+
+theorem sessionsIndexed {P P' : Package Smp E I} (hP : CodeEquiv P P') (m : ℕ) :
+    CodeEquiv (Package.sessionsIndexed m P) (Package.sessionsIndexed m P') := by
+  obtain ⟨e, hi, hc⟩ := hP
+  refine ⟨Equiv.mk (fun s i => e (s i)) (fun s i => e.symm (s i))
+    (fun s => funext fun i => e.symm_apply_apply (s i))
+    (fun s => funext fun i => e.apply_symm_apply (s i)), ?_, ?_⟩
+  · change (iidInit P.init m).map _ = iidInit P'.init m
+    rw [← hi, iidInit_map]
+    rfl
+  · rintro ⟨i, a⟩ s
+    change FreeM.map _ ((simulate _ (P.code a (s i))).map _) =
+      (simulate _ (P'.code a (e (s i)))).map _
+    rw [← hc, simulate_map]
+    simp only [← FreeM.comp_map]
+    congr 1
+    funext p
+    simp only [Function.comp_apply, Equiv.coe_fn_mk, Prod.mk.injEq, true_and]
+    funext j
+    by_cases h : j = i
+    · subst h
+      simp
+    · simp [h]
+
 theorem mapImports {P P' : Package Smp E I} (hP : CodeEquiv P P')
     (f : (q : I.A) → (WithSample Smp J).FreeM (I.B q)) :
     CodeEquiv (P.mapImports f) (P'.mapImports f) := by
@@ -750,6 +892,11 @@ theorem mapImports {P P' : Package Smp E I} (hP : CodeEquiv P P')
   change FreeM.map _ (simulate f (P.code a s)) = simulate f (P'.code a (e s))
   rw [← hc, simulate_map]
   rfl
+
+theorem tensor {E₁ E₂ I₁ I₂ : PFunctor.{u, u}} {P P' : Package Smp E₁ I₁}
+    {R R' : Package Smp E₂ I₂} (hP : CodeEquiv P P') (hR : CodeEquiv R R') :
+    CodeEquiv (P.tensor R) (P'.tensor R') :=
+  (hP.mapImports _).par (hR.mapImports _)
 
 end CodeEquiv
 
