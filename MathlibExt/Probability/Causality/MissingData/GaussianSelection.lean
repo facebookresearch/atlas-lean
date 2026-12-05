@@ -609,7 +609,7 @@ mean equals `m + σ₁₂ * λ(c)`. See `covariance_outcomeError_selectionError`
 `variance_outcomeError` for the covariance interpretation of `σ₁₂`
 and `σ₁₁`; no validity hypothesis is needed for this identity. -/
 theorem integral_cond_selected_outcome_eq {Ω : Type*}
-    [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    [MeasurableSpace Ω] {μ : Measure Ω}
     {u η : Ω → ℝ} {c m σ₁₁ σ₁₂ : ℝ}
     (hu : HasLaw u (gaussianReal 0 1) μ)
     (hη : HasLaw η (gaussianReal 0 1) μ)
@@ -618,6 +618,7 @@ theorem integral_cond_selected_outcome_eq {Ω : Type*}
       + Real.sqrt (σ₁₁ - σ₁₂ ^ 2) * η ω)
       ∂μ[|{ω | -c ≤ u ω}]
       = m + σ₁₂ * inverseMillsRatio c := by
+  have : IsProbabilityMeasure μ := hu.isProbabilityMeasure_iff.mpr inferInstance
   have hIci : MeasurableSet (Set.Ici (-c)) := by simp
   have hs : MeasurableSet {ω | -c ≤ u ω} := hu_meas hIci
   have hpos : 0 < μ.real {ω | -c ≤ u ω} := by
