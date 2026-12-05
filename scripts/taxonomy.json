@@ -21397,6 +21397,7 @@
   "MathlibExt/RingTheory/FractionalIdeal/PrimeTo": {"to": "RingTheory/dedekind-domains", "title": "Fractional ideals prime to an ideal"},
   "MathlibExt/RingTheory/FractionalIdeal/Spectrum": {"to": "RingTheory/dedekind-domains", "title": "Ring automorphisms acting on ideals"},
   "MathlibExt/RingTheory/Frobenius": {"to": "RingTheory/ramification", "title": "Frobenius elements"},
+  "MathlibExt/RingTheory/GlobalDimension": {"to": "RingTheory/syzygies-and-resolutions", "title": "Projective, injective and global dimension"},
   "MathlibExt/RingTheory/GradedAlgebra": {"to": "RingTheory/syzygies-and-resolutions", "title": "Multigraded Betti numbers and Poincaré series"},
   "MathlibExt/RingTheory/HahnSeries": {"to": "RingTheory/formal-power-series", "title": "Hahn series"},
   "MathlibExt/RingTheory/Henselian/EtaleLift": {"to": "RingTheory/valuation-rings", "title": "Henselian rings and Hensel's lemma"},
