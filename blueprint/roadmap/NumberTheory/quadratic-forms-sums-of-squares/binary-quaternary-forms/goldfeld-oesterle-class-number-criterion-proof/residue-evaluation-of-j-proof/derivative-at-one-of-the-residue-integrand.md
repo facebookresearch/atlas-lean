@@ -1,4 +1,4 @@
-# The derivative at $1$ of the residue integrand
+# The derivative at $1$ of the residue numerator
 
 Let $d > 0$, $M$, $\gamma(s) = M^s \Gamma(s)^2$, $\Psi$ and, for real $U$, $G(U, s)$ be as in
 [Oesterlé's fundamental identity](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/oesterle-fundamental-identity.md), and suppose that the holomorphic extension of $\Psi$ has a simple
