@@ -8,6 +8,8 @@ $$
 C(T)=\sum_{v\in I(T)} |n(v_1)-n(v_2)|.
 $$
 
+## Examples
+
 A one-leaf tree has no internal vertices, so its index is the empty sum, zero. For four leaves, two cherries joined at a new root have index zero. A root with a single leaf on one side and a three-leaf subtree on the other has index $2+1+0=3$.
 
 ## Related results
@@ -18,4 +20,4 @@ A one-leaf tree has no internal vertices, so its index is the empty sum, zero. F
 
 ## Sources
 
-- T. M. Coronado, M. Fischer, L. Herbst, F. Rosselló and K. Wicke, [“On the minimum value of the Colless index and the bifurcating trees that achieve it”](https://doi.org/10.1007/s00285-020-01488-9), *Journal of Mathematical Biology* 80 (2020), 1993–2054. [Author manuscript, §2, Definition 3](https://arxiv.org/abs/1907.05064v2); Lemma 1 and Corollary 1 are the separate root and zero-index results.
+- T. M. Coronado, M. Fischer, L. Herbst, F. Rosselló and K. Wicke, [“On the minimum value of the Colless index and the bifurcating trees that achieve it”](https://doi.org/10.1007/s00285-020-01488-9), *Journal of Mathematical Biology* 80 (2020), 1993–2054. [Author manuscript, §2, Definition 3](https://arxiv.org/abs/1907.05064v2) defines the index on tree shapes. On a tree with named leaves, the same formula ignores the names because each summand uses only descendant-leaf counts. Lemma 1 and Corollary 1 give the separate root and zero-index results.
