@@ -116,9 +116,11 @@ $h(v) = 1/v$ decreasing (not MHR). So does its cap at $H$.
 ### 5.5 The endpoint $q = 0$
 
 For the equal-revenue law $P(q) = 1$ on $(0,1]$; for $\mathrm{TRI}(\infty)$, with CDF $x/(x+1)$,
-$P(q) = 1 - q$. Both have $\lim_{q\to0^+}P(q) = 1$: posting a very high price earns almost 1,
-never exactly 1. Setting "$P(0) = 0$" for these laws would make $P$ discontinuous at 0 and, in
-Unit 6, would hide revenue the virtual-value formula does not see.
+$P(q) = 1 - q$. Both have $\lim_{q\to0^+}P(q) = 1$, but their prices behave differently. Under
+the equal-revenue law every finite price $p \ge 1$ earns exactly $p \cdot (1/p) = 1$. Under
+$\mathrm{TRI}(\infty)$ a finite price $p \ge 0$ earns $p/(p+1) < 1$, which tends to 1 as
+$p \to \infty$ but never reaches it. Setting "$P(0) = 0$" for these laws would make $P$
+discontinuous at 0 and, in Unit 6, would hide revenue the virtual-value formula does not see.
 
 ### 5.6 Warning: which curve defines "regular" for atoms
 
