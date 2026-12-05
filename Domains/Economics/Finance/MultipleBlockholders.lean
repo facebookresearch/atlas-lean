@@ -63,9 +63,9 @@ actions `b` but not on the manager's private action `a`.
 The restriction that makes the equilibrium actions strictly positive is taken to be
 `φ_a α I / (I + 1) > 1` and `φ_b β / I > 1`: these are the conditions under which the actions
 `a = φ_a α I / (I + 1) - 1` and `∑ᵢ bᵢ = φ_b β / I - 1` of the source's first-stage equilibrium
-are strictly positive. Strategies and pricing rules are measurable, an expectation that does not
-exist is read as `0`, and the derivative of a function where it is not differentiable is read as
-`0`.
+(Proposition 3, equations (7) and (8)) are strictly positive. Strategies and pricing rules are
+measurable, an expectation that does not exist is read as `0`, and the derivative of a function
+where it is not differentiable is read as `0`.
 
 ## References
 
@@ -179,7 +179,9 @@ these conjectures when
   + \tilde\eta$ and order flow $\tilde y = \sum_i x_i(\tilde v) + \tilde\varepsilon$, the price
   $P(\tilde y)$ equals $E[\tilde v \mid \tilde y]$ almost surely.
 
-An expectation that does not exist is read as $0$.
+An expectation that does not exist is read as $0$. Edmans and Manso state the conditions for a
+linear pricing rule: each blockholder maximizes $E[(\tilde v - \tilde p) x_i \mid \tilde v = v]$,
+and the market maker sets $\tilde p = E[\tilde v \mid \tilde y]$.
 
 Source: A. Edmans and G. Manso, *Rev. Financ. Stud.* 24(7) (2011) 2395–2428, numbering of the
 authors' manuscript marked as forthcoming in the journal (the version read): Section 2.1 and the
@@ -225,6 +227,9 @@ $$E\left[\frac{d\tilde p}{d\tilde v}\right]
   = E\left[\frac{d}{dv} P\Bigl(\sum_i x_i(v) + \tilde\varepsilon\Bigr)\Big|_{v = \tilde v}\right],$$
 with the derivative read as $0$ where it does not exist and the expectation read as $0$ when it
 does not exist.
+
+Edmans and Manso define price informativeness as $E[d\tilde p / d\tilde v]$, the expected change
+in price for a given change in firm value.
 
 Source: A. Edmans and G. Manso, *Rev. Financ. Stud.* 24(7) (2011) 2395–2428, numbering of the
 authors' manuscript marked as forthcoming in the journal (the version read): Section 2.1. -/
@@ -398,7 +403,8 @@ theorem orders_eq_of_interimProfit_le {x : Fin m.I → ℝ → ℝ} {P : ℝ →
 /-! ### The market maker's conditional expectation -/
 
 -- The order flow `A + G η̃ + ε̃` takes any given value with probability zero.
-private theorem noiseLaw_orderFlow_eq (A G t : ℝ) : m.noiseLaw {ω | A + G * ω.1 + ω.2 = t} = 0 := by
+private theorem noiseLaw_orderFlow_eq (A G t : ℝ) :
+    m.noiseLaw {ω | A + G * ω.1 + ω.2 = t} = 0 := by
   have hms : MeasurableSet {ω : ℝ × ℝ | A + G * ω.1 + ω.2 = t} :=
     measurableSet_eq_fun (by fun_prop) measurable_const
   have hslice : ∀ η : ℝ, Prod.mk η ⁻¹' {ω : ℝ × ℝ | A + G * ω.1 + ω.2 = t} =
@@ -483,7 +489,8 @@ private theorem integrable_fst_sq : Integrable (fun ω : ℝ × ℝ => ω.1 ^ 2)
   unfold noiseLaw
   exact ((memLp_id_gaussianReal 2).integrable_sq).comp_fst _
 
-private theorem integrable_fst_mul_snd : Integrable (fun ω : ℝ × ℝ => ω.1 * ω.2) m.noiseLaw := by
+private theorem integrable_fst_mul_snd :
+    Integrable (fun ω : ℝ × ℝ => ω.1 * ω.2) m.noiseLaw := by
   unfold noiseLaw
   exact Integrable.mul_prod (f := fun x : ℝ => x) (g := fun y : ℝ => y) IsGaussian.integrable_id
     IsGaussian.integrable_id
@@ -503,9 +510,10 @@ private theorem integral_fst_mul_snd : ∫ ω, ω.1 * ω.2 ∂m.noiseLaw = 0 := 
 
 /-! ### The linear trading equilibrium -/
 
-/-- **Trading equilibrium with several informed blockholders.** In the Edmans–Manso model with
-$I \ge 1$ blockholders, take conjectures $\hat a \ge 0$ and $\hat b_1, \dots, \hat b_I \ge 0$ of
-the market maker and the blockholders about the first-stage actions, and write
+/-- **The linear trading equilibrium of the multiple-blockholder model.** In the Edmans–Manso
+model with $I \ge 1$ blockholders, take conjectures $\hat a \ge 0$ and
+$\hat b_1, \dots, \hat b_I \ge 0$ of the market maker and the blockholders about the first-stage
+actions, and write
 $\mu = \varphi_a \log(1 + \hat a) + \varphi_b \log(1 + \sum_i \hat b_i)$,
 $$\lambda = \frac{\sqrt I}{I + 1} \frac{\sigma_\eta}{\sigma_\varepsilon}, \qquad
   \gamma = \frac{1}{\sqrt I} \frac{\sigma_\varepsilon}{\sigma_\eta}.$$
