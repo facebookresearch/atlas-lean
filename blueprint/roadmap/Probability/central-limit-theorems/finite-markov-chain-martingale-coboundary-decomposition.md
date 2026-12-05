@@ -13,6 +13,7 @@ Writing $\|g\|_\infty=\max_{x\in S}|g(x)|$, both $|D_t|$ and $|g(X_0)-g(X_n)|$ a
 ## Depends on
 
 - [Finite-state Markov chain with a given transition matrix](../markov-chains/finite-markov-chains/is-finite-markov-chain.md)
+- [Martingales, submartingales and supermartingales](../martingales/martingales-submartingales-and-supermartingales/martingale.md)
 
 ## Proof depends on
 

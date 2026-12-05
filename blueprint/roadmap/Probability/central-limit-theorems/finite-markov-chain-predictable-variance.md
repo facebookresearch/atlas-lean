@@ -14,6 +14,7 @@ $$\frac1n\sum_{t=1}^n \mathbb E[D_t^2\mid\mathcal F_{t-1}]
 - [Finite-state Markov chain with a given transition matrix](../markov-chains/finite-markov-chains/is-finite-markov-chain.md)
 - [Irreducible stochastic matrix](../markov-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
 - [Stationary probability vector](../markov-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
+- [Conditional expectation given a σ-field](../foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
 ## Proof depends on
 

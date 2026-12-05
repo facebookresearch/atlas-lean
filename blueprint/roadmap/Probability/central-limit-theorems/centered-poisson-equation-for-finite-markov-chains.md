@@ -16,6 +16,7 @@ Without the normalization $\pi(g)=0$, all solutions differ by constants. No aper
 ## Proof depends on
 
 - [Harmonic vectors of a finite irreducible stochastic matrix are constant](../markov-chains/convergence-theorem-for-finite-markov-chains/exists-const-of-mul-vec-eq-self.md)
+- [Rank–nullity theorem](../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
 
 ## Proof
 
