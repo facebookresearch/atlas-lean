@@ -13,6 +13,7 @@ public import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.Frame
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.Copy
 public import CSLibExt.Computability.Complexity.Host
+import Mathlib.Data.List.TakeWhile
 
 /-!
 # GRAPH COLORING is NP-hard
@@ -45,13 +46,15 @@ namespace MetaMathlibExt.Complexity.NPComplete.GraphColoring.Hardness
 
 open Cslib.Complexity.Karp
 
-/-- The six edges that replace an edge `(u, v)`, using the fresh vertices `c`, `c + 1` and
-`c + 2`: a triangle `u, c, c + 1`, a vertex `c + 2` joined to `c` and `c + 1` (so in a
-3-coloring it gets the color of `u`), and the edge `(c + 2, v)`. -/
+/-- The six edges that replace an edge `(u, v)`, using the vertices `c`, `c + 1` and `c + 2`,
+which are fresh when `u` and `v` are below `c`: a triangle `u, c, c + 1`, a vertex `c + 2` joined
+to `c` and `c + 1` (so in a 3-coloring it gets the color of `u`), and the edge `(c + 2, v)`. -/
 def gadget (u v c : ℕ) : List (ℕ × ℕ) :=
   [(u, c), (u, c + 1), (c, c + 1), (c + 2, c), (c + 2, c + 1), (c + 2, v)]
 
-/-- The gadgets of an edge list, with fresh vertices allocated from `c` on, three per edge. -/
+/-- The gadgets of an edge list, with gadget vertices allocated from `c` on, three per edge:
+`c, c + 1, c + 2` for the first edge, then from `c + 3`. They are fresh when every endpoint of the
+list is below the starting `c`. -/
 def gad : ℕ → List (ℕ × ℕ) → List (ℕ × ℕ)
   | _, [] => []
   | c, (u, v) :: es => gadget u v c ++ gad (c + 3) es
@@ -61,8 +64,10 @@ gadget edges, and `K = 3`. -/
 def target (n : ℕ) (es : List (ℕ × ℕ)) : GraphColoringInstance :=
   (n + 3 * es.length, gad n es, 3)
 
-/-- Structural invariant of the gadget list: no repeated entry, every pair has a fresh endpoint,
-both endpoints are allocated and distinct, and no reversed pair occurs. -/
+/-- Structural invariant of the gadget list, for labels starting at `c` with `n ≤ c` and both
+endpoints of every source edge below `n`: no repeated entry, every pair has an endpoint at least
+`c`, both endpoints are allocated and distinct, and no reversed pair occurs. Without these bounds
+the labels need not be fresh: `gad 0 [(0, 1)]` starts with `(0, 0), (0, 1), (0, 1)`. -/
 theorem gad_good (n : ℕ) :
     ∀ (es : List (ℕ × ℕ)) (c : ℕ), n ≤ c → (∀ e ∈ es, e.1 < n ∧ e.2 < n) →
       (gad c es).Nodup ∧ ∀ e ∈ gad c es, (c ≤ e.1 ∨ c ≤ e.2) ∧
@@ -121,7 +126,9 @@ def other₁ (k : Fin 3) : Fin 3 := k + 1
 /-- The third color different from `k`. -/
 def other₂ (k : Fin 3) : Fin 3 := k + 2
 
-/-- Extend a coloring of the old vertices to the fresh gadget vertices. -/
+/-- Extend a coloring of the old vertices to the gadget vertices `c, c + 1, c + 2` of each edge
+in turn, from `c` on. It agrees with `f` below the starting `c`, so it extends `f` when every old
+vertex is below `c`. -/
 def ext (f : ℕ → Fin 3) : ℕ → List (ℕ × ℕ) → ℕ → Fin 3
   | _, [] => f
   | c, (u, _) :: es => fun x =>
@@ -630,7 +637,8 @@ theorem pair_run' (k : Fin 6) (x : List Bool) (c u v : ℕ) (acc g : List Bool) 
 def pairBits (p q : ℕ) : List Bool :=
   delimit (delimit (Computability.encodeNat p) ++ Computability.encodeNat q)
 
-/-- The bits of the six gadget edges for an edge `(u, v)` with fresh vertices from `c`. -/
+/-- The bits of the six gadget edges for an edge `(u, v)` with gadget vertices `c, c + 1, c + 2`
+(fresh when `u` and `v` are below `c`). -/
 def gadBits (u v c : ℕ) : List Bool :=
   pairBits u c ++ pairBits u (c + 1) ++ pairBits c (c + 1) ++ pairBits (c + 2) c ++
     pairBits (c + 2) (c + 1) ++ pairBits (c + 2) v
@@ -925,9 +933,6 @@ theorem ends_dropWhile : ∀ x : List Bool, EndsBitBlock dOne (x.dropWhile id)
   | true :: t => by simpa using ends_dropWhile t
   | false :: t => by simp [EndsBitBlock, dOne]
 
-theorem dropWhile_length_le (x : List Bool) : (x.dropWhile id).length ≤ x.length :=
-  (List.dropWhile_suffix _).length_le
-
 theorem head_false {x r : List Bool} {b : Bool} (h : x.dropWhile id = b :: r) : b = false := by
   have := ends_dropWhile x
   rw [h] at this
@@ -946,8 +951,8 @@ def edgesF (c : ℕ) (x : List Bool) : Option (ℕ × List Bool) :=
     | [] => none
     | _ :: t =>
       have : t.length < x.length := by
-        have a := dropWhile_length_le x
-        have b := dropWhile_length_le r
+        have a := List.length_dropWhile_le id x
+        have b := List.length_dropWhile_le id r
         rw [h₁] at a; rw [h₂] at b
         simp only [List.length_cons] at a b
         omega
@@ -1210,7 +1215,7 @@ theorem bitEncode_gadget (u v c : ℕ) :
   simp [gadget, gadBits, pairBits, List.append_assoc]
   rfl
 
-theorem bitEncode_append (l₁ l₂ : List (ℕ × ℕ)) :
+private theorem bitEncode_append (l₁ l₂ : List (ℕ × ℕ)) :
     bitEncode (l₁ ++ l₂) = bitEncode l₁ ++ bitEncode l₂ := by
   change ((l₁ ++ l₂).map bitEncode |>.map delimit).flatten =
     (l₁.map bitEncode |>.map delimit).flatten ++ (l₂.map bitEncode |>.map delimit).flatten

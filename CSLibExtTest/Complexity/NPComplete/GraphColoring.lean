@@ -123,8 +123,9 @@ example : graphColoringDec (bitEncode sparse) = true :=
 #guard Verification.gcCheck (bitEncode (triangle 3)) (bitEncode [(0, 1), (1, 2), (0, 2)])
 -- Equal colors on an edge.
 #guard !Verification.gcCheck (bitEncode (triangle 3)) (bitEncode [(0, 0), (1, 2), (0, 2)])
--- A vertex with two colors.
-#guard !Verification.gcCheck (bitEncode (triangle 3)) (bitEncode [(0, 1), (2, 2), (0, 2)])
+-- A vertex with two colors: each edge alone has distinct colors below `K`, but vertex `1` gets
+-- color `1` on the first edge and `0` on the second.
+#guard !Verification.gcCheck (bitEncode (triangle 3)) (bitEncode [(0, 1), (0, 2), (0, 2)])
 -- A color outside `{0, …, K - 1}`.
 #guard !Verification.gcCheck (bitEncode (triangle 2)) (bitEncode [(0, 1), (1, 2), (0, 2)])
 -- Too few color pairs.
