@@ -15,25 +15,39 @@ public import CSLibExt.Algorithms.Lean.MechanismDesign.GeneralizedWelfare.BitCos
 /-!
 # Self-delimiting binary codes for the generalized-welfare inputs
 
-A concrete prefix-free code over `Bool` for the objects the serial algorithm reads:
+The serial algorithm reads the following binary frames and sequences of frames:
 
 * a bit list `x` is coded as `0 x₀ 0 x₁ … 0 xₖ₋₁ 1 1` (`encBits`, length `2|x| + 2`);
-* a binary rational `((p, n), d)` as the codes of `p`, `n` and `d` in turn (`encQ`, length
-  `2 · bitsQ q + 4`);
-* a list of `k` rationals as their codes in turn (`encQs`), a table of rows as its rows in turn
-  (`encRows`); the numbers of entries are not in these codes but in a header;
+* a binary rational `((p, n), d)`, denoting `(p - n) / d`, as three frames in this order: the
+  positive part `p`, the negative part `n`, then the denominator `d`, each coded by `encBits`
+  (`encQ`, length `2 · bitsQ q + 4`);
+* a list of rationals as their codes in turn (`encQs`), a table of rows as its rows in turn
+  (`encRows`); the number of entries and the shape of a table are not in these codes, and must
+  be supplied (in practice by a header);
 * a natural number `k` in unary, `1ᵏ 0` (`encUnary`).
 
 The decoders (`decBitsT`, `decDenT`, `decQT`, `decQsT`, `decRowsT`, `decUnaryT`) are counted in
-`TimeM ℕ`, one tick per code symbol pair (or unary symbol) consumed, plus one tick per bit for
-the positivity check of a denominator. Each decoder is proved
+`TimeM ℕ`:
+
+* `decBitsT` charges one tick per symbol pair it reads, `0 b` or the terminator `1 1`; a failing
+  probe also costs one tick: on empty input, on a single remaining bit, or on the invalid pair
+  `1 0`, it charges one tick and fails;
+* `decUnaryT` charges one tick per unary symbol read, and one tick when it finds the input empty
+  and fails;
+* the positivity check of a denominator (`anyTrueT`) charges one tick per bit examined and stops
+  at the first `true`, so a denominator whose lowest set bit comes early costs few ticks.
+
+Each decoder is proved
 
 * complete: it decodes the code of a valid value followed by any suffix (`decQT_enc`, …);
 * sound: whatever it accepts is the code of a valid value followed by the remaining suffix
-  (`decQT_sound`, …), so the code is prefix-free and invalid inputs, including zero
-  denominators, are rejected;
-* linear: its ticks never exceed the input length plus one, and on success the ticks plus the
-  length of the remaining suffix never exceed the input length (`Consumes`).
+  (`decQT_sound`, …), so invalid inputs, including zero denominators, are rejected. The codes of
+  bit lists and rationals are prefix-free (`encQ_prefix_free`). The codes of lists and tables are
+  prefix-free only once the number of entries, or the table shape, is supplied to the decoder:
+  `encQs [q]` is a proper prefix of `encQs [q, q]`;
+* linear: its ticks never exceed the input length plus one (the extra tick pays for a failing
+  probe at the end of the input), and on success the ticks plus the length of the remaining
+  suffix never exceed the input length (`Consumes`).
 -/
 
 namespace CSLibExt.Algorithms.Lean.MechanismDesign.GeneralizedWelfare.Encoding
@@ -52,18 +66,23 @@ def encBits : Bits → List Bool
   | [] => rfl
   | _ :: bs => by simp [encBits, encBits_length bs]; ring
 
-/-- Code of a binary rational. -/
+/-- Code of a binary rational `((p, n), d)`, which denotes `(p - n) / d`: the frame of the
+positive part `p`, then the frame of the negative part `n`, then the frame of the denominator `d`,
+each coded by `encBits`. -/
 def encQ (q : BQ) : List Bool := encBits q.1.1 ++ encBits q.1.2 ++ encBits q.2
 
 theorem encQ_length (q : BQ) : (encQ q).length = 2 * bitsQ q + 4 := by
   simp [encQ, bitsQ]; ring
 
-/-- Code of a list of binary rationals: the codes in turn. -/
+/-- Code of a list of binary rationals: the codes in turn, with no length field. The number of
+entries must be supplied to the decoder (`decQsT`): `encQs [q]` is a proper prefix of
+`encQs [q, q]`. -/
 def encQs : List BQ → List Bool
   | [] => []
   | q :: l => encQ q ++ encQs l
 
-/-- Code of a table: the rows in turn. -/
+/-- Code of a table: the rows in turn, with no shape field. The number of rows and the row
+length must be supplied to the decoder (`decRowsT`). -/
 def encRows : List (List BQ) → List Bool
   | [] => []
   | r :: t => encQs r ++ encRows t
@@ -88,8 +107,9 @@ def seqT {α β : Type} (d1 : Dec α) (d2 : α → Dec β) : Dec β := fun w => 
 /-- Return a value without reading. -/
 def retD {α : Type} (a : α) : Dec α := fun w => pure (some (a, w))
 
-/-- Linear cost: ticks at most the input length plus one, and on success ticks plus the length
-of the unread suffix at most the input length. -/
+/-- **Linear cost.** On every input `w` the decoder takes at most `w.length + 1` ticks (the extra
+tick pays for a failing probe at the end of the input), and when it succeeds with unread suffix
+`rest`, its ticks plus `rest.length` are at most `w.length`. -/
 def Consumes {α : Type} (d : Dec α) : Prop :=
   ∀ w, (d w).time ≤ w.length + 1 ∧ ∀ a rest, (d w).ret = some (a, rest) →
     (d w).time + rest.length ≤ w.length
@@ -131,7 +151,9 @@ theorem retD_ret_some {α : Type} {a : α} {w : List Bool} {b : α × List Bool}
 
 /-! ### Bit lists -/
 
-/-- Decode the code of a bit list, one tick per symbol pair. -/
+/-- Decode the code of a bit list. Each step reads one symbol pair and charges one tick: `0 b`
+appends `b`, and `1 1` ends the code. A failing probe also charges one tick: on empty input, on a
+single remaining bit, or on the pair `1 0`, the decoder fails. -/
 def decBitsT : List Bool → TimeM ℕ (Option (Bits × List Bool))
   | false :: b :: rest => do
     TimeM.tick 1
@@ -201,7 +223,7 @@ theorem decBitsT_consumes : Consumes decBitsT := by
 
 /-! ### Positive denominators -/
 
-/-- Whether a bit list has a set bit, one tick per bit examined. -/
+/-- Whether a bit list has a set bit: one tick per bit examined, stopping at the first `true`. -/
 def anyTrueT : Bits → TimeM ℕ Bool
   | [] => pure false
   | b :: bs => do
@@ -223,7 +245,9 @@ theorem anyTrueT_time_le : ∀ x : Bits, (anyTrueT x).time ≤ x.length
     · simp [anyTrueT]; omega
     · simp [anyTrueT]
 
-/-- Decode a denominator: a bit list, rejected unless its value is positive. -/
+/-- Decode a denominator: decode a bit list, then scan it for a set bit, charging one tick per
+bit examined up to and including the first `true` (every bit if there is none); reject unless
+its value is positive. -/
 def decDenT : Dec Bits := fun w => do
   let r ← decBitsT w
   match r with
@@ -272,7 +296,8 @@ theorem decDenT_consumes : Consumes decDenT := by
 
 /-! ### Rationals, lists, tables, unary numbers -/
 
-/-- Decode a binary rational with a positive denominator. -/
+/-- Decode a binary rational with a positive denominator: the positive-part frame, then the
+negative-part frame, then the denominator frame. -/
 def decQT : Dec BQ :=
   seqT decBitsT fun p => seqT decBitsT fun n => seqT decDenT fun d => retD ((p, n), d)
 
@@ -301,7 +326,8 @@ theorem decQT_sound {w : List Bool} {q : BQ} {rest : List Bool}
   obtain ⟨e3, hd⟩ := decDenT_sound h3
   exact ⟨by rw [e1, e2, e3]; simp [encQ], hd⟩
 
-/-- The code of rationals with positive denominators is prefix-free. -/
+/-- The code of rationals with positive denominators is prefix-free. Lists and tables of codes
+are prefix-free only for a supplied length or shape (see `decQsT_sound`, `decRowsT_sound`). -/
 theorem encQ_prefix_free {x y : BQ} (hx : Pos x) (hy : Pos y) {r r' : List Bool}
     (h : encQ x ++ r = encQ y ++ r') : x = y ∧ r = r' := by
   have hd := decQT_enc x hx r
@@ -309,7 +335,7 @@ theorem encQ_prefix_free {x y : BQ} (hx : Pos x) (hy : Pos y) {r r' : List Bool}
   simp only [Option.some.injEq, Prod.mk.injEq] at hd
   exact ⟨hd.1.symm, hd.2.symm⟩
 
-/-- Decode exactly `k` rationals. -/
+/-- Decode exactly `k` rationals; the number of entries is supplied, not read. -/
 def decQsT : ℕ → Dec (List BQ)
   | 0 => retD []
   | k + 1 => seqT decQT fun q => seqT (decQsT k) fun l => retD (q :: l)
@@ -350,7 +376,7 @@ theorem decQsT_sound : ∀ (k : ℕ) {w : List Bool} {l : List BQ} {rest : List 
     · exact hq
     · exact hp q' hq'
 
-/-- Decode exactly `k` rows of exactly `c` rationals each. -/
+/-- Decode exactly `k` rows of exactly `c` rationals each; the shape is supplied, not read. -/
 def decRowsT : ℕ → ℕ → Dec (List (List BQ))
   | 0, _ => retD []
   | k + 1, c => seqT (decQsT c) fun r => seqT (decRowsT k c) fun t => retD (r :: t)
@@ -400,7 +426,8 @@ theorem decRowsT_sound (c : ℕ) : ∀ (k : ℕ) {w : List Bool} {t : List (List
       · exact hp1
       · exact hp2 r' hr'
 
-/-- Decode a unary number, one tick per symbol. -/
+/-- Decode a unary number. Each symbol read charges one tick: `1` increments, `0` ends the
+code. On empty input the decoder charges one tick and fails. -/
 def decUnaryT : Dec ℕ
   | true :: rest => do
     TimeM.tick 1
@@ -459,7 +486,8 @@ theorem decUnaryT_consumes : Consumes decUnaryT := by
 
 /-! ### Sizes -/
 
-/-- Size of a list of binary rationals: the sum of `bitsQ`. -/
+/-- Size of a list of binary rationals: the sum of `bitsQ`. This is a structural size, not the
+length of the code; `encQs_length` relates the two. -/
 def listBits (l : List BQ) : ℕ := (l.map bitsQ).sum
 
 @[simp] theorem listBits_nil : listBits [] = 0 := rfl
@@ -467,7 +495,9 @@ def listBits (l : List BQ) : ℕ := (l.map bitsQ).sum
     listBits (q :: l) = bitsQ q + listBits l := by
   simp [listBits]
 
-/-- Size of a table: its rows plus one per row. -/
+/-- Size of a table: the sizes of its rows plus one per row, so an empty row counts `1`. This is a
+structural size, not the length of the code; `tableBits_le_encRows` and `encRows_le` relate the
+two. -/
 def tableBits (t : List (List BQ)) : ℕ := (t.map fun r => listBits r + 1).sum
 
 @[simp] theorem tableBits_nil : tableBits [] = 0 := rfl
