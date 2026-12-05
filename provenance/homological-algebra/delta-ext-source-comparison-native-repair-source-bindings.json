@@ -12,8 +12,8 @@
     {
       "path": "MathlibExt/CategoryTheory/Abelian/Ext/DerivedCoyonedaConnecting.lean",
       "published_source_sha256": "29d2924885bb317773528f108b467025df49e0a6a8a79d15a6b32403722fadba",
-      "repaired_sha256": "cb65012cf1e3f367daf6cf2072a525863a7511053c946cb01c1b66eaea06fd5b",
-      "changes": "Native typed proof/component or explicit canonical-provider import only; original statements/worlds preserved."
+      "repaired_sha256": "ca48ec60e9b3644b98bbb323202b30d0c05c234b8d47b00dbb7aaa35dc7ee4b3",
+      "changes": "Native typed proof/component or explicit canonical-provider import only; original statements/worlds preserved. Add only the direct public DerivedCoyoneda import; statements and proof bodies remain exact."
     },
     {
       "path": "MathlibExt/CategoryTheory/Abelian/Ext/DerivedLinearCoyoneda.lean",
@@ -26,9 +26,9 @@
     "path": "MathlibExtTest/Algebra/Homology/SplitBoundaryIntegerTests.lean",
     "public_source_blob": "0fe02cc8306ac83eaee4bfa08abca3ccd0cb4a33",
     "published_source_sha256": "da2b0895ffce7810654e7c515273819ff62f96ee5833f0a5d52d5c8763d90d8f",
-    "repaired_sha256": "739930a69962f131f31e3ba92d119244bfae24b44d5daa5e11e6d97adb0f73df",
+    "repaired_sha256": "4f1f963313d0942534b68f1bd2a688d8b0c050418179856d27d0feec0b8621a8",
     "original_author_notice": "Author: @toskua, retained in source",
-    "changes": "Five native proof joins; all five full assertions and raw integer models retained.",
+    "changes": "Five native proof joins; all five full assertions and raw integer models retained. Three current proof joins use typed complex Hom.ext, literal native singleton target K=Z, and a structured typed AddEquiv negation calculation; all five complete assertions, raw definitions, maps, signs and options remain exact.",
     "source_identity": "Published205e copy is byte-identical to public12386/4a128; the supplier commit is not claimed as an ancestor."
   },
   "private46c8_or4f9d71_as_public": false,

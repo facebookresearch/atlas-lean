@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 
 -- Authors: @toskua, Avocado
 module
+public import MathlibExt.CategoryTheory.Abelian.Ext.DerivedCoyoneda
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.DeltaFunctor
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.HorseshoeComparison
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.HorseshoeExtBoundary
