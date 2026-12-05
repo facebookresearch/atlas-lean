@@ -164,6 +164,11 @@ private lemma expSeq_gt_level {f : ℕ → ℕ}
   unfold expSeq
   omega
 
+/-- If the translate `enumIdx j` is `1`, then `5` divides `cumProd j`. -/
+private lemma five_dvd_cumProd {j : ℕ} (h : enumIdx j = 1) : 5 ∣ cumProd j := by
+  have hdvd := modulus_dvd_cumProd j
+  rwa [h, show modulus (1 : ℤ) = 5 from by simp [modulus]] at hdvd
+
 private lemma expSeq_strictMono {f : ℕ → ℕ}
     {hf : Filter.Tendsto f Filter.atTop Filter.atTop} : StrictMono (expSeq f hf) := by
   intro i j hij
@@ -185,10 +190,7 @@ private lemma expSeq_strictMono {f : ℕ → ℕ}
         by_contra hne
         rw [residue_eq_zero_of_ne hne] at hres1
         exact zero_ne_one hres1
-      have h5 : 5 ≤ cumProd i := by
-        have hdvd := modulus_dvd_cumProd i
-        rw [hei, show modulus (1 : ℤ) = 5 from by simp [modulus]] at hdvd
-        exact Nat.le_of_dvd (cumProd_pos i) hdvd
+      have h5 : 5 ≤ cumProd i := Nat.le_of_dvd (cumProd_pos i) (five_dvd_cumProd hei)
       have hmul : cumProd i * (level f hf i + 2) ≤ cumProd i * (level f hf j + 1) :=
         Nat.mul_le_mul_left _ (by omega)
       have heq : cumProd i * (level f hf i + 2) =
@@ -248,11 +250,7 @@ private lemma modulus_dvd_expSeq_of_ne {f : ℕ → ℕ}
 private lemma expSeq_eq_five_mul_add_one {f : ℕ → ℕ}
     {hf : Filter.Tendsto f Filter.atTop Filter.atTop} {j : ℕ}
     (h : enumIdx j = 1) : ∃ q : ℕ, expSeq f hf j = 5 * q + 1 := by
-  have hdvd : (5 : ℕ) ∣ cumProd j := by
-    have h' := modulus_dvd_cumProd j
-    rw [h, show modulus (1 : ℤ) = 5 from by simp [modulus]] at h'
-    exact h'
-  obtain ⟨c, hc⟩ := hdvd
+  obtain ⟨c, hc⟩ := five_dvd_cumProd h
   exact ⟨c * (level f hf j + 1), by
     unfold expSeq
     rw [show residue (enumIdx j) = 1 from by simp [residue, h], hc]
@@ -264,6 +262,27 @@ private lemma not_prime_toNat_of_eq_mul {S : ℤ} {x y : ℕ} (hx : 1 < x) (hy :
   rw [hS, Int.toNat_natCast]
   exact Nat.not_prime_mul (by omega) (by omega)
 
+/-- Suppose `f : ℕ → ℕ` tends to infinity, as witnessed by `hf`. If `|enumIdx j| ≥ 2`, then
+`expSeq f hf j` is `|enumIdx j|` times a positive natural number. -/
+private lemma exists_pos_natAbs_mul_eq_expSeq {f : ℕ → ℕ}
+    {hf : Filter.Tendsto f Filter.atTop Filter.atTop} {j : ℕ}
+    (hm : 2 ≤ (enumIdx j).natAbs) :
+    ∃ t : ℕ, 0 < t ∧ expSeq f hf j = (enumIdx j).natAbs * t := by
+  have hne : enumIdx j ≠ 1 := by omega
+  have hmod : modulus (enumIdx j) = (enumIdx j).natAbs := by
+    unfold modulus
+    rw [ite_eq_right hne]
+    exact max_eq_right (by omega : 1 ≤ (enumIdx j).natAbs)
+  have hdvd : (enumIdx j).natAbs ∣ expSeq f hf j := by
+    rw [← hmod]
+    exact modulus_dvd_expSeq_of_ne hne
+  obtain ⟨t, ht⟩ := hdvd
+  have hkpos : 0 < expSeq f hf j := expSeq_pos j
+  refine ⟨t, Nat.pos_of_ne_zero ?_, ht⟩
+  rintro rfl
+  rw [Nat.mul_zero] at ht
+  omega
+
 /-- No translate of the sparse set consists entirely of primes. -/
 private lemma not_prime_shift {f : ℕ → ℕ}
     {hf : Filter.Tendsto f Filter.atTop Filter.atTop} (j : ℕ) :
@@ -273,27 +292,16 @@ private lemma not_prime_shift {f : ℕ → ℕ}
     unfold termSeq
     push_cast
     ring
+  have hj1 : enumIdx j ≠ 0 → 1 ≤ j := by
+    intro h
+    refine Nat.pos_of_ne_zero ?_
+    rintro rfl
+    exact h enumIdx_zero
   by_cases h1 : enumIdx j = 1
-  · obtain ⟨q, hq⟩ := expSeq_eq_five_mul_add_one h1
-    have hj1 : 1 ≤ j := by
-      rcases Nat.eq_zero_or_pos j with hj | hj
-      · exfalso
-        rw [hj, enumIdx_zero] at h1
-        exact zero_ne_one h1
-      · exact hj
-    have hk6 : 6 ≤ expSeq f hf j := by
-      have hP : 5 ≤ cumProd j := by
-        have h' := modulus_dvd_cumProd j
-        rw [h1, show modulus (1 : ℤ) = 5 from by simp [modulus]] at h'
-        exact Nat.le_of_dvd (cumProd_pos j) h'
-      have hL : 1 ≤ level f hf j := le_trans hj1 (Nat.le_add_right j _)
-      have h2 : 5 * 2 ≤ cumProd j * (level f hf j + 1) :=
-        Nat.mul_le_mul hP (by omega)
-      unfold expSeq
-      omega
-    have hqpos : 1 ≤ q := by
-      have hge : 5 * q + 1 ≥ 6 := by rw [← hq]; exact hk6
-      omega
+  · obtain ⟨q, hq⟩ := expSeq_eq_five_mul_add_one (f := f) (hf := hf) h1
+    have hk2 : 2 ≤ expSeq f hf j := expSeq_ge_two_of_pos (hj1 (by omega))
+    have hqpos : 1 ≤ q := by omega
+    have hk6 : 6 ≤ expSeq f hf j := by omega
     have hI : enumIdx j + ((termSeq f hf j : ℕ) : ℤ) =
         ((1 + 4 * (expSeq f hf j) ^ 2 : ℕ) : ℤ) := by
       rw [h1, hterm]
@@ -318,13 +326,7 @@ private lemma not_prime_shift {f : ℕ → ℕ}
       push_cast
       ring
   by_cases hm1 : enumIdx j = -1
-  · have hj1 : 1 ≤ j := by
-      rcases Nat.eq_zero_or_pos j with hj | hj
-      · exfalso
-        rw [hj, enumIdx_zero] at hm1
-        norm_num at hm1
-      · exact hj
-    have hk2 : 2 ≤ expSeq f hf j := expSeq_ge_two_of_pos hj1
+  · have hk2 : 2 ≤ expSeq f hf j := expSeq_ge_two_of_pos (hj1 h0)
     refine not_prime_toNat_of_eq_mul (x := 2 * expSeq f hf j - 1)
       (y := 2 * expSeq f hf j + 1) ?_ ?_ ?_
     · omega
@@ -335,89 +337,34 @@ private lemma not_prime_shift {f : ℕ → ℕ}
         push_cast
         ring
       rw [hm1, hterm, ← hcast]
-  · by_cases hs2 : 2 ≤ enumIdx j
-    · have hZ : ((enumIdx j).natAbs : ℤ) = enumIdx j :=
-        Int.natAbs_of_nonneg (by omega : 0 ≤ enumIdx j)
-      have hm : 2 ≤ (enumIdx j).natAbs := by
-        have h : (2 : ℤ) ≤ ((enumIdx j).natAbs : ℤ) := by rw [hZ]; exact_mod_cast hs2
-        exact_mod_cast h
-      have hmod : modulus (enumIdx j) = (enumIdx j).natAbs := by
-        unfold modulus
-        rw [ite_eq_right (by omega : enumIdx j ≠ 1)]
-        exact max_eq_right (by omega : 1 ≤ (enumIdx j).natAbs)
-      set m := (enumIdx j).natAbs with hmdef
-      have hdvd : m ∣ expSeq f hf j := by
-        rw [← hmod]
-        exact modulus_dvd_expSeq_of_ne (by omega)
-      obtain ⟨t, ht⟩ := hdvd
-      have htpos : 0 < t := by
-        rcases Nat.eq_zero_or_pos t with ht0 | ht0
-        · exfalso
-          rw [ht0, Nat.mul_zero] at ht
-          omega
-        · exact ht0
+  · have hm : 2 ≤ (enumIdx j).natAbs := by omega
+    obtain ⟨t, htpos, ht⟩ := exists_pos_natAbs_mul_eq_expSeq (f := f) (hf := hf) hm
+    set m := (enumIdx j).natAbs with hmdef
+    have hkZ : (expSeq f hf j : ℤ) = (m : ℤ) * t := by
+      rw [ht]
+      push_cast
+      ring
+    have h4 : 4 ≤ 4 * m * t ^ 2 := by
+      rw [mul_assoc]
+      exact Nat.le_mul_of_pos_right 4 (Nat.mul_pos (by omega) (pow_pos htpos 2))
+    rw [hterm, hkZ]
+    by_cases hs2 : 0 ≤ enumIdx j
+    · have hs : enumIdx j = (m : ℤ) := by omega
       refine not_prime_toNat_of_eq_mul (x := m)
-        (y := 1 + 4 * m * t ^ 2) (by omega) ?_ ?_
-      · have hpos : 0 < 4 * m * t ^ 2 :=
-          Nat.mul_pos (Nat.mul_pos (by norm_num) (by omega)) (pow_pos htpos 2)
-        omega
-      · rw [hterm]
-        have hkZ : (expSeq f hf j : ℤ) = (m : ℤ) * t := by
-          rw [ht]
-          push_cast
-          ring
-        have hs : enumIdx j = (m : ℤ) := hZ.symm
-        rw [hkZ, hs]
+        (y := 1 + 4 * m * t ^ 2) (by omega) (by omega) ?_
+      rw [hs]
+      push_cast
+      ring
+    · have hs : enumIdx j = -((m : ℕ) : ℤ) := by omega
+      refine not_prime_toNat_of_eq_mul (x := m)
+        (y := 4 * m * t ^ 2 - 1) (by omega) (by omega) ?_
+      have hcast : ((4 * m * t ^ 2 - 1 : ℕ) : ℤ) =
+          4 * (m : ℤ) * (t : ℤ) ^ 2 - 1 := by
+        rw [Nat.cast_sub (by omega)]
         push_cast
         ring
-    · have hsneg : enumIdx j ≤ -2 := by omega
-      have hZ : ((enumIdx j).natAbs : ℤ) = -enumIdx j := by
-        rw [← Int.natAbs_neg]
-        exact Int.natAbs_of_nonneg (by omega : 0 ≤ -enumIdx j)
-      have hm : 2 ≤ (enumIdx j).natAbs := by
-        have h : (2 : ℤ) ≤ ((enumIdx j).natAbs : ℤ) := by rw [hZ]; omega
-        exact_mod_cast h
-      have hmod : modulus (enumIdx j) = (enumIdx j).natAbs := by
-        unfold modulus
-        rw [ite_eq_right (by omega : enumIdx j ≠ 1)]
-        exact max_eq_right (by omega : 1 ≤ (enumIdx j).natAbs)
-      set m := (enumIdx j).natAbs with hmdef
-      have hdvd : m ∣ expSeq f hf j := by
-        rw [← hmod]
-        exact modulus_dvd_expSeq_of_ne (by omega)
-      obtain ⟨t, ht⟩ := hdvd
-      have htpos : 0 < t := by
-        rcases Nat.eq_zero_or_pos t with ht0 | ht0
-        · exfalso
-          rw [ht0, Nat.mul_zero] at ht
-          omega
-        · exact ht0
-      refine not_prime_toNat_of_eq_mul (x := m)
-        (y := 4 * m * t ^ 2 - 1) (by omega) ?_ ?_
-      · have h8 : 8 ≤ 4 * m * t ^ 2 := by
-          calc 8 = 4 * 2 * 1 := by norm_num
-            _ ≤ 4 * m * t ^ 2 :=
-                Nat.mul_le_mul (Nat.mul_le_mul (le_refl 4) hm)
-                  (Nat.one_le_pow 2 t htpos)
-        omega
-      · rw [hterm]
-        have hkZ : (expSeq f hf j : ℤ) = (m : ℤ) * t := by
-          rw [ht]
-          push_cast
-          ring
-        have hcast : ((4 * m * t ^ 2 - 1 : ℕ) : ℤ) =
-            4 * (m : ℤ) * (t : ℤ) ^ 2 - 1 := by
-          rw [Nat.cast_sub (by
-            have hpos : 0 < 4 * m * t ^ 2 :=
-              Nat.mul_pos (Nat.mul_pos (by norm_num) (by omega)) (pow_pos htpos 2)
-            omega)]
-          push_cast
-          ring
-        have hs : enumIdx j = -((m : ℕ) : ℤ) := by omega
-        have hprod : ((m * (4 * m * t ^ 2 - 1) : ℕ) : ℤ) =
-            (m : ℤ) * ((4 * m * t ^ 2 - 1 : ℕ) : ℤ) := Nat.cast_mul _ _
-        rw [hkZ, hs, hprod, hcast]
-        ring
+      rw [hs, Nat.cast_mul, hcast]
+      ring
 
 def erdos429 : Prop :=
   ∃ f : ℕ → ℕ, Filter.Tendsto f Filter.atTop Filter.atTop ∧
