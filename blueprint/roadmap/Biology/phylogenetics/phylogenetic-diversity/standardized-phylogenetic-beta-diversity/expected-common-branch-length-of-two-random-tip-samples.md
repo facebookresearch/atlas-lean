@@ -15,7 +15,7 @@ $$\mathbb{E}\,\mathrm{CBL}(T,A,B) = \sum_{e} w_e\, p_e(a)\, p_e(b).$$
 ## Proof depends on
 
 - [Common branch length](common-branch-length.md), for the sum of shared-edge indicators weighted by branch length.
-- [Mean and variance of unrooted phylogenetic diversity under rarefaction](../unrooted-phylogenetic-diversity-under-rarefaction.md), for the probability $p_e(r)$ that a uniform sample has tips on both sides of $e$.
+- [Marked items in a uniform random sample](../../../../Probability/distributions/discrete/hypergeometric-distribution/marked-items-in-a-uniform-random-sample.md), for the probability $\binom{s-m}{r}/\binom{s}{r}$ that a uniform $r$-element sample misses a given set of $m$ tips, including when $r=s$.
 
 ## Expansion
 
