@@ -13,7 +13,7 @@ Subtree and chain reduction alone are enough to kernelize the problem (Bordewich
 
 ## Depends on
 
-- [Is Rooted Agreement Forest](../../../../not-yet-classified/rooted-spragreement-forest/is-rooted-agreement-forest.md)
+- [Is Rooted Agreement Forest](../../../inference-and-comparison/kernelization-of-maximum-agreement-forests/rooted-spragreement-forest/is-rooted-agreement-forest.md)
 
 ## Expansion
 

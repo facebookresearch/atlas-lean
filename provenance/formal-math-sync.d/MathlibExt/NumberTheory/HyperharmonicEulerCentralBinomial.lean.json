@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/HyperharmonicEulerCentralBinomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b508234cfebe65f65c2d8416797a6195f4de9ba19347db3407c51f96b471caa5", "rationale": "Move and prove Young’s Corollary 3 from WantedExt/NumberTheory/HyperharmonicEulerSumsWanted.lean, preserving the declaration name, statement and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}
