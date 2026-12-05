@@ -15,8 +15,6 @@ $$
 
 Here $C\mathbin{\sqcup}D$ (written `C [] D` in code) may execute either branch. The conjunction checks both branches even when their successful results differ. For every $Q$, the preconditions of `assume false` and `assert false` are **equivalent** to `true` and `false`, respectively; the equations produce formulas, up to renaming bound variables.
 
-For example, $W(\mathsf{assert}\ B,\mathsf{true})$ is $B\land\mathsf{true}$, not syntactically $B$. After `havoc x`, the command `assume x > 0; assert x > 0` requires $\forall x.\,x>0\Rightarrow(x>0\land\mathsf{true})$, which is valid. Without the assumption it requires $\forall x.\,(x>0\land\mathsf{true})$, refuted by the choice $0$. Avoiding capture matters once `havoc` has introduced a quantifier: $W(x:=y;\ \mathsf{havoc}\ y,\ x=y)$ is $(\forall y.\,x=y)[y/x]$, that is $\forall y'.\,y=y'$ after renaming the bound variable, which is false; replacing $x$ by $y$ without renaming would give $\forall y.\,y=y$, which is valid.
-
 ## Depends on
 
 - [Executions of verification commands](executions.md)
