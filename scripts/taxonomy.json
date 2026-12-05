@@ -14069,6 +14069,7 @@
   "Domains/Economics/Externalities/Pigouvian": {"to": "Economics/partial-equilibrium-and-public-economics", "title": "Pigouvian taxes"},
   "Domains/Economics/Externalities/PublicGood": {"to": "Economics/partial-equilibrium-and-public-economics", "title": "Samuelson condition for public goods"},
   "Domains/Economics/Externalities/PublicGoodDemand": {"to": "Economics/partial-equilibrium-and-public-economics", "title": "Samuelson condition for public goods"},
+  "Domains/Economics/Externalities/VarianSystemReliability": {"to": "GameTheory/noncooperative-games", "title": "Selfish routing and the price of anarchy"},
   "Domains/Economics/Externalities/VoluntaryProvision": {"to": "Economics/partial-equilibrium-and-public-economics", "title": "Samuelson condition for public goods"},
   "Domains/Economics/Finance/AmericanCall": {"to": "Economics/asset-pricing-and-financial-risk", "title": "No early exercise of American calls"},
   "Domains/Economics/Finance/Annuity": {"to": "Economics/interest-theory-and-fixed-income", "title": "Level annuities"},
