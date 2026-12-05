@@ -178,7 +178,7 @@ Interim IR: utilities $0$ and $1/4$. Not DSIC: at $b_2 = 1$, type 1 reporting 1 
 ### Companion proofs
 
 The following links identify exact source revisions. Each item gives the status of its pull
-request on 2026-12-04 ([link status](README.md#companion-link-status)); the declarations of an open
-pull request are not on `main`. Read each theorem with its stated hypotheses.
+request on 2026-12-05 ([link status](README.md#companion-link-status)); an open pull request is linked at a specific revision, not as evidence that its results have
+landed. Read each theorem with its stated hypotheses.
 
-- [InterimOfDominant](https://github.com/facebookresearch/atlas-lean/blob/42c749516f125000b46ffe36180e357ac2e825a2/MathlibExt/GameTheory/MechanismDesign/InterimOfDominant.lean) ([PR #19196](https://github.com/facebookresearch/atlas-lean/pull/19196), open on 2026-12-04, not on `main`): `MathlibExt.GameTheory.MechanismDesign.QuasilinearMechanism.isIncentiveCompatibleOn_interim_of_isDSIC`, `MathlibExt.GameTheory.MechanismDesign.QuasilinearMechanism.truthfulUtility_interim_nonneg_of_isIndividuallyRational`. Pointwise incentive inequalities remain valid after integration. Under product probability laws these are the bidder’s interim incentives.
+- [InterimOfDominant](https://github.com/facebookresearch/atlas-lean/blob/dba722428ed5e446c35b5882e245a6f97d03cb72/MathlibExt/GameTheory/MechanismDesign/InterimOfDominant.lean) ([PR #19196](https://github.com/facebookresearch/atlas-lean/pull/19196), merged into `main` on 2026-12-05 as commit `af04142d`; the link is the course snapshot of `main`): `MathlibExt.GameTheory.MechanismDesign.QuasilinearMechanism.isIncentiveCompatibleOn_interim_of_isDSIC`, `MathlibExt.GameTheory.MechanismDesign.QuasilinearMechanism.truthfulUtility_interim_nonneg_of_isIndividuallyRational`. Pointwise incentive inequalities remain valid after integration. Under product probability laws these are the bidder’s interim incentives.
