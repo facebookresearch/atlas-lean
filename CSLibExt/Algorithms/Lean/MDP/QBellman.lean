@@ -32,7 +32,11 @@ The asynchronous stochastic approximation results consume the operator through t
 maximum norm `weightedMaxNorm` with unit weights: a Lipschitz form
 (`weightedMaxNorm_qBellman_sub_le`), the contraction toward `Q*`
 (`weightedMaxNorm_qBellman_sub_optimalQ_le`, Tsitsiklis Assumption 5) and a growth bound
-(`weightedMaxNorm_qBellman_le`, Assumption 6), plus continuity and measurability.
+(`weightedMaxNorm_qBellman_le`, Assumption 6), plus continuity and measurability. The same
+unit-weight interface is recorded for a policy's Bellman operator `policyBellman`: a Lipschitz
+form (`weightedMaxNorm_policyBellman_sub_le`), the contraction toward the policy value
+(`weightedMaxNorm_policyBellman_sub_policyValue_le`, Tsitsiklis Assumption 5), and continuity
+(`continuous_policyBellman`).
 
 Values are defined by their Bellman equations; their identification with expected discounted
 returns of the induced Markov chain is not formalized here.
@@ -372,5 +376,49 @@ theorem weightedMaxNorm_qBellman_le {M : MDP S A ℝ} {γ : ℝ} (hM : M.Stochas
     have hle := add_le_add hr hd
     rw [one_mul, add_comm (γ * weightedMaxNorm (fun _ => 1) Q)]
     exact (abs_add_le _ _).trans hle
+
+omit [Fintype A] [Nonempty A] in
+/-- **Lipschitz form in the unit-weight norm.** For a Markov decision process with finitely
+many states, real rewards and stochastic transition rows, `γ ≥ 0` and a deterministic
+stationary policy `π`, the Bellman operator `T_π` of `π` is `γ`-Lipschitz in the weighted
+maximum norm with unit weights: `‖T_π V - T_π W‖ ≤ γ ‖V - W‖` for all `V` and `W`. -/
+theorem weightedMaxNorm_policyBellman_sub_le {M : MDP S A ℝ} {γ : ℝ}
+    (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (π : S → A) (V W : S → ℝ) :
+    weightedMaxNorm (fun _ => 1) (policyBellman M γ π V - policyBellman M γ π W) ≤
+      γ * weightedMaxNorm (fun _ => 1) (V - W) := by
+  refine weightedMaxNorm_le (fun _ => zero_lt_one) ?_ ?_
+  · exact mul_nonneg hγ0 (weightedMaxNorm_nonneg (fun _ => zero_lt_one) _)
+  · intro s
+    have hpt : ∀ q, |V q - W q| ≤ weightedMaxNorm (fun _ => 1) (V - W) := by
+      intro q
+      simpa only [Pi.sub_apply, one_mul] using
+        abs_le_mul_weightedMaxNorm (fun _ => zero_lt_one) (V - W) q
+    simpa only [Pi.sub_apply, one_mul] using abs_policyBellman_sub_le hM hγ0 π hpt s
+
+omit [Fintype A] [Nonempty A] in
+/-- **Contraction toward the policy value in the unit-weight norm.** For a Markov decision
+process with finitely many states, real rewards and stochastic transition rows, `0 ≤ γ < 1` and
+a deterministic stationary policy `π` with value `V^π = policyValue M γ hM hγ0 hγ1 π`,
+`‖T_π V - V^π‖ ≤ γ ‖V - V^π‖` in the weighted maximum norm with unit weights, for every `V`:
+Assumption 5 of Tsitsiklis (1994) for `T_π`, with unit weights and `β = γ`. -/
+theorem weightedMaxNorm_policyBellman_sub_policyValue_le {M : MDP S A ℝ} {γ : ℝ}
+    (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (π : S → A) (V : S → ℝ) :
+    weightedMaxNorm (fun _ => 1) (policyBellman M γ π V - policyValue M γ hM hγ0 hγ1 π) ≤
+      γ * weightedMaxNorm (fun _ => 1) (V - policyValue M γ hM hγ0 hγ1 π) := by
+  have hfix := policyBellman_policyValue hM hγ0 hγ1 π
+  have hle := weightedMaxNorm_policyBellman_sub_le hM hγ0 π V (policyValue M γ hM hγ0 hγ1 π)
+  rwa [hfix] at hle
+
+omit [Fintype A] [Nonempty A] in
+/-- **Continuity.** For a Markov decision process with finitely many states and real rewards
+and transition values, every real `γ` and every deterministic stationary policy `π`, the
+Bellman operator of `π` on real-valued functions of the states is continuous. -/
+theorem continuous_policyBellman (M : MDP S A ℝ) (γ : ℝ) (π : S → A) :
+    Continuous (policyBellman M γ π) := by
+  rw [continuous_pi_iff]
+  intro s
+  change Continuous fun V : S → ℝ => M.reward s (π s) + γ * ∑ s', M.prob s (π s) s' * V s'
+  exact continuous_const.add (continuous_const.mul
+    (continuous_finsetSum Finset.univ fun s' _ => continuous_const.mul (continuous_apply s')))
 
 end Cslib.Algorithms.Lean.MarkovDecision

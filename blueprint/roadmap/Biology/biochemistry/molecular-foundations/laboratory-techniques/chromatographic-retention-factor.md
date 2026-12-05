@@ -20,14 +20,6 @@ The definition is operational: it reads two times off a chromatogram and implies
 
 Undergraduate analytical chemistry and biochemistry. The retention factor normalizes retention for column length and flow rate, so it compares components on one system; separation of two components needs different $k$ values and peaks narrow enough not to overlap, which is the subject of plate theory and resolution. In ion-exchange chromatography of amino acids and proteins, retention depends on charge at the buffer pH and so on the [isoelectric point](../amino-acid-acid-base-chemistry/isoelectric-point.md).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 This page is a definition. From $k=(1-R)/R$ one gets $R=1/(1+k)$, and with $t_R=t_M(1+k)$ that is $t_M/t_R$; the bounds follow from $t_R\ge t_M>0$. A formal counterpart takes $t_M>0$ and $t_R\ge t_M$ as reals and defines $k$ and $R=t_M/t_R$; the physical identification of $k$ with an amount ratio is a hypothesis of the model, not a lemma.

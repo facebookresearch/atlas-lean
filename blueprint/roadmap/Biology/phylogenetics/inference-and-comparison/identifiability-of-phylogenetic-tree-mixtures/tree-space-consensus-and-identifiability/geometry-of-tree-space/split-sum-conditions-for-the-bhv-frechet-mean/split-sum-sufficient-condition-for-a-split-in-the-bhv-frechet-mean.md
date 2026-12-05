@@ -14,8 +14,8 @@ $$\sigma(s,\mathcal T)=\sum_{T\in\mathcal T}|s|_T-\sum_{x\in E(\mathcal T)\cap X
 
 ## Depends on
 
-- [Tree space](../../../../../../not-yet-classified/phylogenetic-tree-space/tree-space.md)
-- [BHV distance](../../../../../../not-yet-classified/phylogenetic-tree-space/bhv-dist.md)
+- [Tree space](../../../../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/tree-space.md)
+- [BHV distance](../../../../../splits-and-quartets/tree-spaces-and-split-systems/phylogenetic-tree-space/bhv-dist.md)
 
 ## Expansion
 
