@@ -382,8 +382,8 @@ section Susceptible
 
 variable {h g : ℝ → ℝ} {μ : ℝ}
 
--- Along a curve with `S ≥ 0` and `S' = μ - h(S) G - μ S` on `[0, ∞)`, for some `G ≥ 0`,
--- `S(t) ≤ 1 + max (S(0) - 1) 0`, since `S' ≤ μ - μ S`.
+-- Under `Incidence h g` and `μ > 0`: along a curve with `S ≥ 0` and `S' = μ - h(S) G - μ S` on
+-- `[0, ∞)`, for some `G ≥ 0`, `S(t) ≤ 1 + max (S(0) - 1) 0`, since `S' ≤ μ - μ S`.
 theorem susceptible_le (hinc : Incidence h g) (hμ : 0 < μ) {S G : ℝ → ℝ}
     (hS : ∀ t, 0 ≤ t → HasDerivWithinAt S (μ - h (S t) * G t - μ * S t) (Ici 0) t)
     (hS0 : ∀ t, 0 ≤ t → 0 ≤ S t) (hG : ∀ t, 0 ≤ t → 0 ≤ G t) {t : ℝ} (ht : 0 ≤ t) :
@@ -398,7 +398,8 @@ theorem susceptible_le (hinc : Incidence h g) (hμ : 0 < μ) {S G : ℝ → ℝ}
   have := mul_le_mul_of_nonneg_left hexp hmax
   linarith
 
--- With `0 ≤ S ≤ B` and `0 ≤ G ≤ C`, `|μ - h(S) G - μ S| ≤ μ + μ B + h(B) C`.
+-- Under `Incidence h g` and `μ > 0`: with `0 ≤ S ≤ B` and `0 ≤ G ≤ C`,
+-- `|μ - h(S) G - μ S| ≤ μ + μ B + h(B) C`.
 theorem abs_susceptible_deriv_le (hinc : Incidence h g) (hμ : 0 < μ) {S G B C : ℝ} (hS : 0 ≤ S)
     (hSB : S ≤ B) (hG : 0 ≤ G) (hGC : G ≤ C) : |μ - h S * G - μ * S| ≤ μ + μ * B + h B * C := by
   have hhS : h S ≤ h B := hinc.h_le hS hSB
@@ -1215,7 +1216,10 @@ end Curve
 
 end SIR
 
-/-! ### The SEIR model -/
+/-! ### The SEIR model
+
+The comments in this section assume the standing hypotheses `Incidence h g`, `μ > 0`, `δ ≥ 0` and
+`θ > 0`; each lemma takes those it uses as arguments. -/
 
 section SEIR
 
@@ -1657,14 +1661,14 @@ equilibrium `(1, 0, 0)` is the only equilibrium in the closed nonnegative orthan
 Lyapunov stable for and attracts every solution in the closed nonnegative orthant.
 
 Source: Korobeinikov and Maini (2005), Lemma 3.8, which states for the SEIRS model (3.6), of which
-(4.2) is the case `α = 0`, `N = 1`, that the infection-free equilibrium is then the only
-nonnegative one and omits the proof, and Theorem 4.1, whose proof of (ii) for the SEIR model
-computes the derivative of the Lyapunov function `U(S, E, I) = S - h(1) ∫ₐˢ dτ / h(τ) + E + B I`,
-with `B = (θ + μ) / θ`, along (4.2), bounds it through `g(I) / I ≤ g'(0)` and `R₀ ≤ 1`, and
-concludes by the asymptotic stability theorem. Derived here: the proof that `(1, 0, 0)` is the only
-equilibrium in the closed orthant, and the convergence argument, which replaces the asymptotic
-stability theorem by a dissipation estimate and a lower barrier for `I`, and handles solutions
-starting at `S = 0`, where `U` need not be defined. -/
+(4.2) is the case `α = 0`, `N = 1`, that the infection-free equilibrium is then the only nonnegative
+one and omits the proof, and Theorem 4.1, whose proof of (ii) for the SEIR model computes the
+derivative of the Lyapunov function `U(S, E, I) = S - h(1) ∫ₐˢ dτ / h(τ) + E + B I`, with
+`B = (θ + μ) / θ` and `a` a small positive lower limit, along (4.2), bounds it through
+`g(I) / I ≤ g'(0)` and `R₀ ≤ 1`, and concludes by the asymptotic stability theorem. Derived here:
+the proof that `(1, 0, 0)` is the only equilibrium in the closed orthant, and the convergence
+argument, which replaces the asymptotic stability theorem by a dissipation estimate and a lower
+barrier for `I`, and handles solutions starting at `S = 0`, where `U` need not be defined. -/
 theorem seir_diseaseFree_globallyStable (h g : ℝ → ℝ) (μ δ θ : ℝ) (hinc : Incidence h g)
     (hμ : 0 < μ) (hδ : 0 ≤ δ) (hθ : 0 < θ) (hR0 : seirR0 h g μ δ θ ≤ 1) :
     (∀ e : ℝ × ℝ × ℝ, 0 ≤ e.1 → 0 ≤ e.2.1 → 0 ≤ e.2.2 → seirField h g μ δ θ e = 0 →
