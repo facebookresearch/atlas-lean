@@ -19,7 +19,7 @@ $$R(t) = \exp\Bigl(-\int_0^t h(s)\, ds\Bigr) \quad (0 \le t < t_*), \qquad R(t) 
 the value on $[t_*, \infty)$ being the limit of the exponential as $t \uparrow t_*$ when $t_* < \infty$. So the hazard, equivalently
 the IICR, determines the law of $T_2$.
 
-The panmictic case, in which the IICR is the relative population size, is treated on
+The panmictic case, in which the IICR equals the relative population size almost everywhere when $T_2$ is almost surely finite, is treated on
 [the pairwise coalescence time under a variable population size](../site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/pair-coalescence-time-under-variable-size.md).
 For any other model (population structure, heterogeneous effective size along the genome) the IICR is still a well-defined
 function of the law of $T_2$, but need not equal any population size.
