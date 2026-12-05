@@ -91,7 +91,7 @@ theorem rotation_blocks (n : ℕ) (theta : ℝ) :
       CStarMatrix.smul_apply, CStarMatrix.one_apply]
     by_cases h : i = j <;>
       simp only [h, if_true, if_false, smul_zero, smul_eq_mul, mul_one,
-        Algebra.algebraMap_eq_smul_one, zero_smul]
+        Algebra.algebraMap_eq_smul_one, mul_zero, zero_smul]
 
 /-- **Zero-angle rotation.** `rotation n 0=I`. -/
 theorem rotation_zero (n : ℕ) : rotation (A := A) n 0 = 1 := by
@@ -132,24 +132,28 @@ theorem continuous_rotation (n : ℕ) : Continuous (rotation (A := A) n) := by
   obtain ⟨i, rfl⟩ := (finSumFinEquiv : Fin n ⊕ Fin n ≃ Fin (n + n)).surjective i
   obtain ⟨j, rfl⟩ := (finSumFinEquiv : Fin n ⊕ Fin n ≃ Fin (n + n)).surjective j
   rcases i with i | i <;> rcases j with j | j
-  · simpa only [rotation_blocks, finSumFinEquiv_apply_left,
+  · simpa only [rotation_blocks, CStarMatrix.ofMatrix_symm_apply,
+      finSumFinEquiv_apply_left,
       CStarKTheory.blockMatrix_castAdd_castAdd, CStarMatrix.smul_apply] using
       (Complex.continuous_ofReal.comp Real.continuous_cos).smul
         (continuous_const : Continuous (fun _ : ℝ =>
           (1 : CStarMatrix (Fin n) (Fin n) A) i j))
-  · simpa only [rotation_blocks, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
+  · simpa only [rotation_blocks, CStarMatrix.ofMatrix_symm_apply,
+      finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
       ← Fin.natAdd_eq_addNat, CStarKTheory.blockMatrix_castAdd_natAdd,
       CStarMatrix.smul_apply] using
       (Complex.continuous_ofReal.comp Real.continuous_sin).smul
         (continuous_const : Continuous (fun _ : ℝ =>
           (1 : CStarMatrix (Fin n) (Fin n) A) i j))
-  · simpa only [rotation_blocks, finSumFinEquiv_apply_right, finSumFinEquiv_apply_left,
+  · simpa only [rotation_blocks, CStarMatrix.ofMatrix_symm_apply,
+      finSumFinEquiv_apply_right, finSumFinEquiv_apply_left,
       ← Fin.natAdd_eq_addNat, CStarKTheory.blockMatrix_natAdd_castAdd,
       CStarMatrix.smul_apply] using
       (Complex.continuous_ofReal.comp Real.continuous_sin.neg).smul
         (continuous_const : Continuous (fun _ : ℝ =>
           (1 : CStarMatrix (Fin n) (Fin n) A) i j))
-  · simpa only [rotation_blocks, finSumFinEquiv_apply_right, ← Fin.natAdd_eq_addNat,
+  · simpa only [rotation_blocks, CStarMatrix.ofMatrix_symm_apply,
+      finSumFinEquiv_apply_right, ← Fin.natAdd_eq_addNat,
       CStarKTheory.blockMatrix_natAdd_natAdd, CStarMatrix.smul_apply] using
       (Complex.continuous_ofReal.comp Real.continuous_cos).smul
         (continuous_const : Continuous (fun _ : ℝ =>
