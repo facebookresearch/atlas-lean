@@ -112,7 +112,8 @@ private instance (x : Point) (m n : ℕ) : Decidable (x.allowed m n) := by
   unfold Point.allowed admissible
   infer_instance
 
--- For coprime ab and cd, the two pairings (ac, bd) and (ad, bc) give this signed product.
+-- For the residue pairs allowed at `x`, the two pairings `(ac, bd)` and `(ad, bc)` give this
+-- signed product.
 -- Each finite check covers a full period of every input, not a bound on m or n.
 private theorem Point.table (x : Point) (hx : x ≠ .two) :
     ∀ a b c d : Fin x.period,
