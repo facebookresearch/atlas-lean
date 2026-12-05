@@ -230,4 +230,134 @@ theorem ex12_7_reduced_negative :
 
 end ReducedWorksheet
 
+section WeekTwoPairs
+
+open MathlibExt.GameTheory.MechanismDesign
+
+/-! ### Exercises 2.1 and 2.2 on the compiled menu rule
+
+At the low and high reports the sale weights are `q_L` and `q_H`, and the charges are `t_L` and
+`t_H`. The sale weights are probabilities when both lie in `[0, 1]`. The DSIC equivalence below
+does not require these bounds, participation or restrictions on the rational type weights. -/
+
+/-- **Exercise 2.1 (four ordered pairs).** For rational weights `p` and every real menu, the
+compiled
+rule is dominant-strategy incentive compatible iff the four inequalities of the ordered report
+pairs hold: `(L, L)`, `(H, H)`, `(H → L)` (the high type reporting low) and `(L → H)`, in this
+order. No probability bounds or participation constraints are assumed. -/
+theorem ex2_1_four_pairs (p : Fin 2 → ℚ) (m : Menu) :
+    FiniteSynthesisLP.IsDSIC ((buyerInstance p).map (Rat.castHom ℝ)) (ruleQ ![m.qL, m.qH])
+        (ruleT ![m.tL, m.tH]) ↔
+      utility 1 m.qL m.tL ≤ utility 1 m.qL m.tL ∧ utility 3 m.qH m.tH ≤ utility 3 m.qH m.tH ∧
+        utility 3 m.qL m.tL ≤ utility 3 m.qH m.tH ∧ utility 1 m.qH m.tH ≤ utility 1 m.qL m.tL := by
+  have hu := utility_rule p ![m.qL, m.qH] ![m.tL, m.tH]
+  have hupd (θ θ' : Fin 2) :
+      Function.update (fun _ => θ : FiniteSynthesisLP.Profile T1) 0 θ' = fun _ => θ' :=
+    Function.update_eq_const_of_subsingleton 0 θ' (fun _ => θ : FiniteSynthesisLP.Profile T1)
+  constructor
+  · intro h
+    have hic (θ θ' : Fin 2) : (values θ : ℝ) * (![m.qL, m.qH] : Fin 2 → ℝ) θ' -
+        (![m.tL, m.tH] : Fin 2 → ℝ) θ' ≤
+          (values θ : ℝ) * (![m.qL, m.qH] : Fin 2 → ℝ) θ - (![m.tL, m.tH] : Fin 2 → ℝ) θ := by
+      have := h 0 (fun _ => θ) θ'
+      rwa [hupd, hu, hu] at this
+    have h10 := hic 1 0
+    have h01 := hic 0 1
+    norm_num [values] at h10 h01
+    simp only [utility]
+    exact ⟨le_rfl, le_rfl, by linarith, by linarith⟩
+  · rintro ⟨-, -, h10, h01⟩ i r θ'
+    obtain rfl : i = 0 := Subsingleton.elim _ _
+    obtain ⟨θ, rfl⟩ : ∃ θ, r = fun _ => θ := ⟨r 0, funext fun j => by fin_cases j; rfl⟩
+    simp only [hupd, hu]
+    simp only [utility] at h10 h01
+    fin_cases θ <;> fin_cases θ' <;> norm_num [values] <;> linarith
+
+/-- **Exercise 2.1 (diagonals).** The two diagonal pairs `(L, L)` and `(H, H)` hold for every
+real menu, by reflexivity. -/
+theorem ex2_1_diagonal (m : Menu) :
+    utility 1 m.qL m.tL ≤ utility 1 m.qL m.tL ∧ utility 3 m.qH m.tH ≤ utility 3 m.qH m.tH :=
+  ⟨le_rfl, le_rfl⟩
+
+/-- **Exercise 2.1 (DSIC iff the cross inequalities).** For rational weights `p` and every real
+menu,
+the compiled rule is dominant-strategy incentive compatible iff the menu is incentive compatible
+with values `1` and `3`, that is, iff the two cross inequalities `(H → L)` and `(L → H)` hold.
+Neither direction assumes probability bounds, participation or normalized weights. -/
+theorem ex2_1_dsic_iff (p : Fin 2 → ℚ) (m : Menu) :
+    FiniteSynthesisLP.IsDSIC ((buyerInstance p).map (Rat.castHom ℝ)) (ruleQ ![m.qL, m.qH])
+        (ruleT ![m.tL, m.tH]) ↔ IncentiveCompatible 1 3 m := by
+  rw [ex2_1_four_pairs]
+  exact ⟨fun h => h.2.2, fun h => ⟨le_rfl, le_rfl, h⟩⟩
+
+/-- The menu `(1/4, 0; 3/4, 0)` of Exercise 2.2: sell with probability `1/4` or `3/4` and charge
+zero at either report. -/
+noncomputable def participationOnly : Menu := ⟨1 / 4, 0, 3 / 4, 0⟩
+
+/-- **Exercise 2.2 (participation alone is not enough).** With values `1` and `3`, the menu
+`(1/4, 0; 3/4, 0)` is a probability menu and individually rational. The low type gets `1/4` by
+reporting truthfully and gains `1/2` by reporting high, so the menu is not incentive compatible
+and, for all rational weights `p`, its compiled rule is not dominant-strategy incentive
+compatible. The
+lower bound `q_H - q_L ≤ t_H - t_L` of the payment sandwich fails, since it reads `1/2 ≤ 0`, while
+the upper bound `t_H - t_L ≤ 3 (q_H - q_L)` holds. -/
+theorem ex2_2_participation (p : Fin 2 → ℚ) :
+    ProbabilityMenu participationOnly ∧ IndividuallyRational 1 3 participationOnly ∧
+      utility 1 participationOnly.qL participationOnly.tL = 1 / 4 ∧
+      utility 1 participationOnly.qH participationOnly.tH -
+          utility 1 participationOnly.qL participationOnly.tL = 1 / 2 ∧
+      ¬ IncentiveCompatible 1 3 participationOnly ∧
+      ¬ FiniteSynthesisLP.IsDSIC ((buyerInstance p).map (Rat.castHom ℝ))
+          (ruleQ ![participationOnly.qL, participationOnly.qH])
+          (ruleT ![participationOnly.tL, participationOnly.tH]) ∧
+      ¬ participationOnly.qH - participationOnly.qL ≤
+          participationOnly.tH - participationOnly.tL ∧
+      participationOnly.tH - participationOnly.tL ≤
+        3 * (participationOnly.qH - participationOnly.qL) := by
+  have hic : ¬ IncentiveCompatible 1 3 participationOnly := by
+    simp only [IncentiveCompatible, utility, participationOnly]
+    norm_num
+  refine ⟨?_, ?_, ?_, ?_, hic, fun h => hic ((ex2_1_dsic_iff p _).mp h), ?_, ?_⟩ <;>
+    simp only [ProbabilityMenu, IndividuallyRational, utility, participationOnly] <;> norm_num
+
+end WeekTwoPairs
+
+section WeekTwelveSubsidy
+
+open MathlibExt.GameTheory.MechanismDesign
+
+/-- The menu of Exercise 12.2 that makes no sale and pays the subsidy `K` at either report, that
+is, charges `-K` to both reports. -/
+def subsidyAt (K : ℝ) : Menu := ⟨0, -K, 0, -K⟩
+
+/-- **Exercise 12.2 (no sale, equal subsidy).** For every real `K ≥ 0`, the menu with no sale and
+charge `-K` at both reports is a probability menu, individually rational and incentive compatible
+with values `1` and `3`. For rational weights `p`, its compiled rule is feasible under the
+dominant-strategy and ex-post participation requirements. -/
+theorem ex12_2_subsidy (K : ℝ) (hK : 0 ≤ K) (p : Fin 2 → ℚ) :
+    ProbabilityMenu (subsidyAt K) ∧ IndividuallyRational 1 3 (subsidyAt K) ∧
+      IncentiveCompatible 1 3 (subsidyAt K) ∧
+      FiniteSynthesisLP.IsFeasibleRule dsicReq ((buyerInstance p).map (Rat.castHom ℝ))
+        (ruleQ ![(subsidyAt K).qL, (subsidyAt K).qH])
+        (ruleT ![(subsidyAt K).tL, (subsidyAt K).tH]) := by
+  have hm : ProbabilityMenu (subsidyAt K) ∧ IndividuallyRational 1 3 (subsidyAt K) ∧
+      IncentiveCompatible 1 3 (subsidyAt K) := by
+    simp only [ProbabilityMenu, IndividuallyRational, IncentiveCompatible, utility, subsidyAt]
+    norm_num
+    exact hK
+  exact ⟨hm.1, hm.2.1, hm.2.2, (isFeasibleRule_menu_iff p _).mpr hm⟩
+
+/-- **Exercise 12.2 (no lower bound on the charges).** For every real `B`, some probability menu
+that is individually rational and incentive compatible with values `1` and `3` charges less than
+`B` at both reports, namely the menu `subsidyAt (|B| + 1)` with no sale and charge `-(|B| + 1)`
+at both reports. -/
+theorem ex12_2_no_lower_bound (B : ℝ) :
+    ∃ m : Menu, m = subsidyAt (|B| + 1) ∧ ProbabilityMenu m ∧ IndividuallyRational 1 3 m ∧
+      IncentiveCompatible 1 3 m ∧ m.tL < B ∧ m.tH < B := by
+  obtain ⟨hp, hir, hic, -⟩ := ex12_2_subsidy (|B| + 1) (by positivity) 0
+  have hB : -(|B| + 1) < B := by linarith [neg_abs_le B]
+  exact ⟨subsidyAt (|B| + 1), rfl, hp, hir, hic, hB, hB⟩
+
+end WeekTwelveSubsidy
+
 end DomainsTest.Economics.MechanismDesign.CourseExercisesCapstone
