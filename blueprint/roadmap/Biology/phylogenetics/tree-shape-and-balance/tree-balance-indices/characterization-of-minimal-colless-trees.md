@@ -19,6 +19,11 @@ In particular, if $n$ is a power of $2$ the only minimal Colless tree is the ful
 - [Colless index and its root decomposition](colless-index.md)
 - [Minimum Colless index](minimum-colless-index.md)
 
+## Proof depends on
+
+- [Root decomposition with the larger subtree first](colless-index-join-of-le.md), to compare a tree with a replacement of one pending subtree.
+- [Minimum Colless index](minimum-colless-index.md), for the minimum at each possible subtree size.
+
 ## Expansion
 
 (1) ⇒ (2) uses the root decomposition $C(T) = C(T_a) + C(T_b) + n_a - n_b$: replacing a non-minimal pending subtree by a minimal one strictly lowers $C(T)$, and then $C(T) = c_{n_a} + c_{n_b} + n_a - n_b$ must equal $c_n$. (2) ⇒ (1) is the same identity read backwards, and (2) ⇔ (3) follows by induction on the depth of $v$. The characterization yields a recursive generator of all minimal Colless trees: choose any $(n_a, n_b) \in QB(n)$ and recurse. The paper also lists $QB(n)$ explicitly in terms of the binary expansion of $n$ and shows two extremal members, the maximally balanced tree (greedy from the top) and the greedy-from-the-bottom tree.
