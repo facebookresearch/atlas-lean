@@ -418,8 +418,11 @@ private def doublingFunctor : C ⥤ C where
 
 private instance doublingFunctor_additive : doublingFunctor.Additive where
   map_add {X Y f g} := by
-    apply biprod.hom_ext <;>
-      simp [doublingFunctor, Preadditive.add_comp, Preadditive.comp_add]
+    change biprod.map (f + g) (f + g) =
+      (biprod.map f f : X ⊞ X ⟶ Y ⊞ Y) + biprod.map g g
+    apply biprod.hom_ext
+    · simp only [biprod.map_fst, Preadditive.add_comp, Preadditive.comp_add]
+    · simp only [biprod.map_snd, Preadditive.add_comp, Preadditive.comp_add]
 
 /-- Projection to the first coordinate followed by its injection is a genuine
 noninvertible coefficient natural transformation. -/
@@ -432,17 +435,20 @@ private def coefficientProjection : doublingFunctor ⟶ doublingFunctor where
 example :
     (biprod.inl : V ⟶ V ⊞ V) ≫ coefficientProjection.app V ≫
       (biprod.fst : V ⊞ V ⟶ V) = 𝟙 V := by
-  simp [coefficientProjection, Category.assoc]
+  simp only [coefficientProjection, Category.assoc, biprod.inl_fst_assoc,
+    biprod.inl_fst, Category.id_comp, Category.comp_id]
 
 example : (biprod.inr : V ⟶ V ⊞ V) ≫ coefficientProjection.app V = 0 := by
-  simp [coefficientProjection, Category.assoc]
+  simp only [coefficientProjection, Category.assoc, biprod.inr_fst_assoc,
+    biprod.inr_fst, zero_comp]
 
 example : ¬ IsIso (coefficientProjection.app V) := by
   intro h
   letI := h
   have hi : (biprod.inr : V ⟶ V ⊞ V) = 0 := by
     apply (cancel_mono (coefficientProjection.app V)).1
-    simp [coefficientProjection, Category.assoc]
+    simp only [coefficientProjection, Category.assoc, biprod.inr_fst_assoc,
+      biprod.inr_fst, zero_comp]
   have hV : (𝟙 V) = 0 := by
     calc
       (𝟙 V) = (biprod.inr : V ⟶ V ⊞ V) ≫ (biprod.snd : V ⊞ V ⟶ V) := by simp
