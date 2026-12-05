@@ -13,6 +13,8 @@ A bimatrix game is a two-player game given by a payoff matrix for each player. T
 - [Expected bimatrix payoff as a column average](bilin-payoff-eq-right.md)
 - [Pure deviations suffice for bimatrix Nash equilibrium](is-bimatrix-nash-iff-forall-pure-deviati.md)
 - [Best response condition](is-bimatrix-nash-iff.md)
+- [Expected payoffs under a constant shift](bilin-payoff-add-const.md)
+- [Constant shifts preserve Nash equilibria](is-bimatrix-nash-add-const-iff.md)
 - [A nondegenerate bimatrix game has an odd number of Nash equilibria](odd-ncard-is-bimatrix-nash.md)
 - [The labelled-vertex interface of the Lemke–Howson algorithm](the-labelled-vertex-interface-of-the-lemke-howso/README.md)
 - [First Prob Equiv](first-prob-equiv.md)

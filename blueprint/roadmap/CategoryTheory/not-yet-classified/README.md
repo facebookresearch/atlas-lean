@@ -618,3 +618,7 @@ Topics added since this subject's fields were last revised.
 - [Roos Cosimplicial](roos-cosimplicial/README.md)
 - [Subobject Pullback Short Exact](subobject-pullback-short-exact/README.md)
 - [Upper Amplitude](upper-amplitude/README.md)
+- [Composition Naturality](composition-naturality/README.md)
+- [Cycle Class Transport](cycle-class-transport/README.md)
+- [Uniform Relative Generation](uniform-relative-generation/README.md)
+- [Zero Naturality](zero-naturality/README.md)

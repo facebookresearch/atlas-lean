@@ -4,3 +4,7 @@ Dynamic games in which a continuum of individuals, differing in vulnerability, p
 
 - [Bang-bang threshold best responses in social distancing games](bang-bang-threshold-best-responses-in-social-distancing-games.md)
 - [Nash equilibria of the heterogeneous social distancing game](nash-equilibria-of-the-heterogeneous-social-distancing-game.md)
+- [Auxiliary cost of a player in the social distancing game](aux-cost.md)
+- [Exposure value function of the social distancing best-response problem](exposure-value.md)
+- [Threshold action of the social distancing best-response problem](threshold-action.md)
+- [Bang-bang threshold best responses in the social distancing game](best-response-bang-bang-threshold.md)

@@ -71,3 +71,9 @@ A splitting $A = M - N$ turns $Ax = b$ into the fixed-point iteration $x_{k+1} =
 - [Is Support Irreducible iff cut](is-support-irreducible-iff-cut.md)
 
 - [Is Support Irreducible iff no zero lower block](is-support-irreducible-iff-no-zero-lower.md)
+
+- [Support irreducibility from nonzero off-diagonal entries](of-forall-ne-zero.md)
+
+- [Support irreducibility passes to the transpose](transpose.md)
+
+- [Support irreducibility of the transpose](is-support-irreducible-transpose-iff.md)

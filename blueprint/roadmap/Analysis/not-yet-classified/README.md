@@ -253,3 +253,4 @@ Topics added since this subject's fields were last revised.
 - [Weak approximation for absolute values](exists-forall-sub-lt-of-pairwise-not-is.md)
 - [Strong sum determined by orthogonal scalar coefficients](has-sum-of-orthogonal-of-inner-has-sum.md)
 - [Schauder Fixed Point](schauder-fixed-point.md)
+- [Rolle](exists-iterated-deriv-eq-zero-of-zeros.md)

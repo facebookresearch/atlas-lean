@@ -56,3 +56,27 @@ These are teaching links. Only the prerequisites in each page's dependency secti
 - [Proper scoring rules: quadratic, logarithmic and linear rules](proper-scoring-rules-quadratic-logarithmic-and-l/README.md)
 
 - [The taxation principle](the-taxation-principle/README.md)
+
+- [Common-prior peer prediction](common-prior-peer-prediction/README.md)
+
+- [Finite bundle revenue](finite-bundle-revenue/README.md)
+
+- [Finite mechanism synthesis](finite-mechanism-synthesis/README.md)
+
+- [Finite revenue programs](finite-revenue-programs/README.md)
+
+- [Finite-support auction revenue](finite-support-auction-revenue/README.md)
+
+- [Graph item pricing](graph-item-pricing/README.md)
+
+- [Hidden action and observable outcomes](hidden-action-and-observable-outcomes/README.md)
+
+- [Lotteries over feasible allocations](lotteries-over-feasible-allocations/README.md)
+
+- [Multi-item revenue and lotteries](multi-item-revenue-and-lotteries/README.md)
+
+- [Revenue maximization with multiple items](revenue-maximization-with-multiple-items/README.md)
+
+- [Simple versus optimal mechanisms](simple-versus-optimal-mechanisms/README.md)
+
+- [Unit-demand item pricing](unit-demand-item-pricing/README.md)

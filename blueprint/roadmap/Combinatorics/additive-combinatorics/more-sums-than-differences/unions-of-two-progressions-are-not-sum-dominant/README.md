@@ -38,6 +38,7 @@
 - [An interval and an overlapping progression with incompatible start and step are not MSTD](not-is-mstdset-interval-ap-overlap-of-co.md)
 - [Uniqueness of integer points when the denominators share a factor](add-mul-mem-nat-unique-of-one-lt-gcd.md)
 - [An interval and an overlapping progression whose denominators share a factor are not MSTD](not-is-mstdset-interval-ap-overlap-of-on.md)
+- [Not is MSTDSet of extra differences](not-is-mstdset-of-extra-differences.md)
 - [No integer points for a half-integer start and an odd denominator](add-mul-not-mem-nat-of-half.md)
 - [Interval plus progression with half-integer start and odd-denominator step is not MSTD](not-is-mstdset-interval-ap-overlap-half-2.md)
 - [Two overlapping progressions with rational ratios, outside two open cases, are not MSTD](not-is-mstdset-union-two-ap-overlap.md)

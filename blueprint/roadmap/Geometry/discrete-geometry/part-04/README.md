@@ -9,6 +9,7 @@
 - [Growth of the number of ordinary lines](growth-of-the-number-of-ordinary-lines/README.md)
 - [Partitioning complete geometric graphs into plane trees](partitioning-complete-geometric-graphs-into-plan/README.md)
 - [Rich lines and the Szemerédi–Trotter bound](rich-lines-and-the-szemer-di-trotter-bound/README.md)
+- [Rigidity of bar-joint frameworks](rigidity-of-bar-joint-frameworks/README.md)
 - [Schur's conjecture on diameter simplices](schur-s-conjecture-on-diameter-simplices/README.md)
 - [Hamiltonian cycles in segment visibility graphs](hamiltonian-cycles-in-segment-visibility-graphs/README.md)
 - [Hamiltonian polygons of disjoint segments](hamiltonian-polygons-of-disjoint-segments/README.md)

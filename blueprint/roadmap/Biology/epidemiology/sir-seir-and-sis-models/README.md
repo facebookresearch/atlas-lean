@@ -3,6 +3,7 @@
 The classical deterministic SIR, SEIR and SIS compartmental models and their multigroup, heterogeneous and seasonally forced variants: existence and positivity of solutions, threshold theorems and final-size relations, critical vaccination coverage, and global stability of the disease-free and endemic equilibria through Lyapunov functions.
 
 - [Kermack–McKendrick SIR model](kermack-mckendrick-sir-model/README.md)
+- [Constrained control of the SEIR model](constrained-control-of-the-seir-model/README.md)
 - [Global behaviour of the SIR model](global-behaviour-of-the-sir-model/README.md)
 - [SEIR epidemic model](seir-epidemic-model/README.md)
 - [SIR model with a fixed-duration lockdown](sir-model-with-a-fixed-duration-lockdown/README.md)

@@ -24,3 +24,14 @@
 ## Homological Complex
 
 - [Map of additive](map-of-additive.md)
+
+## Additive functors and the represented homology of split complexes
+
+- [Preserves Left Homology Of](preserves-left-homology-of.md)
+- [Preserves Right Homology Of](preserves-right-homology-of.md)
+- [Mapped Homology Data](mapped-homology-data.md)
+- [Has Homology map](has-homology-map.md)
+- [Map Homology Iso](map-homology-iso.md)
+- [Map Homology Iso naturality](map-homology-iso-naturality.md)
+- [Map Homology Iso eq](map-homology-iso-eq.md)
+- [Homology Inclusion comp map comp projection](homology-inclusion-comp-map-comp-project.md)

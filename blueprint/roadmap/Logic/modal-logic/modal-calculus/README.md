@@ -45,3 +45,6 @@
 - [Injectivity of the μ-calculus number code](mu-code-injective.md)
 - [The enriched μ-calculus over a single P-transitive relation is undecidable](enriched-mu-calculus-on-p-transitive-graphs.md)
 - [Probabilistic modal mu calculus](probabilistic-modal-mu-calculus/README.md)
+- [Extend mono](extend-mono.md)
+- [Denote mu](denote-mu.md)
+- [Denote nu](denote-nu.md)

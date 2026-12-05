@@ -48,3 +48,8 @@
 - [Hecke T apply](hecke-t-apply.md)
 - [The Hecke operator `T_p` on modular forms of type `(k, ε)`](exists-hecke-t-of-has-nebentypus.md)
 - [The Hecke operator `T_p` on cusp forms with character](has-nebentypus-hecke-t-and-q-coeff.md)
+- [Eis Fun](eis-fun.md)
+- [Eis Fun apply](eis-fun-apply.md)
+- [Multiplicativity of the twisted divisor sums](sigma-char-mul.md)
+- [The twisted divisor sums at prime powers](sigma-char-prime-pow.md)
+- [Twisted divisor sums satisfy the Hecke recurrence](is-hecke-rec-sigma-char.md)

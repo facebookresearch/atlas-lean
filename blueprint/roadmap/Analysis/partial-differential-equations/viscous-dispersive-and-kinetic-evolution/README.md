@@ -29,3 +29,7 @@
 - [Is Weak Solution dirac zero](is-weak-solution-dirac-zero.md)
 - [Is Infinite Population Weak Solution dirac zero](is-infinite-population-weak-solution-dir.md)
 - [Is Dust Solution dirac zero](is-dust-solution-dirac-zero.md)
+- [Burgers Solution anchor independent](burgers-solution-anchor-independent.md)
+- [Burgers restart](burgers-restart.md)
+- [Burgers Solution restart](burgers-solution-restart.md)
+- [Burgers Solution semigroup](burgers-solution-semigroup.md)

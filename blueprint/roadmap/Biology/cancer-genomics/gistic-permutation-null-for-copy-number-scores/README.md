@@ -76,3 +76,5 @@
 - [Mutual exclusivity test statistic as a standardized likelihood ratio](me-test-statistic-eq.md)
 - [Sign of Vuong's statistic](vuong-statistic-pos-iff.md)
 - [Generic local identifiability of the mutual exclusivity model](row-probability-map-fderiv-injective-ae.md)
+- [Marginal reassign](marginal-reassign.md)
+- [Mismatch of burden eq](mismatch-of-burden-eq.md)

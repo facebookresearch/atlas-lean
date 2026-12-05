@@ -49,6 +49,12 @@
 - [Scaled forward recursion: exact log-likelihood and filtering identities](scaled-forward-recursion-and-log-likelihood-with.md)
 - [Forward filtering with backward sampling draws the exact posterior path](forward-filter-backward-sample-threading-is-an-e.md)
 - [Bayesian knowledge tracing as a two-state hidden Markov model](bayesian-knowledge-tracing-as-a-hidden-markov-model.md)
+- [Backward vector of a time-inhomogeneous chain](backward-vec.md)
+- [The backward vector peels off its last step](backward-vec-succ-eq.md)
+- [Forward–backward decomposition of the paths through a state](sum-ite-path-weight-mul.md)
+- [The total weight splits at every step](sum-path-weight-mul-eq-sum-forward-vec-m.md)
+- [The backward algorithm](sum-path-weight-mul-eq-sum-mul-backward.md)
+- [Forward–backward marginals](sum-ite-path-weight-mul-div.md)
 
 ## Related topics
 

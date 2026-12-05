@@ -21,3 +21,5 @@ these pages expand the
 - [Cohen forcing has the countable chain condition](cohen-forcing-is-ccc.md)
 - [Adding ℵ₂ Cohen reals violates CH](cohen-reals-violate-ch.md)
 - [Cohen's relative consistency of the negation of CH](cohen-relative-consistency-of-not-ch.md)
+
+- [Of subset](of-subset.md)

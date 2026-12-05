@@ -7,6 +7,7 @@ Exponential, logarithmic and trigonometric-type functions and their relatives: e
 - [Exponential integral](exponential-integral/README.md)
 - [Gaussian domination of exponential growth](gaussian-domination-of-exponential-growth/README.md)
 - [Integrality of rational hypergeometric coefficients](integrality-of-rational-hypergeometric-coefficie/README.md)
+- [Inverse hyperbolic functions](inverse-hyperbolic-functions/README.md)
 - [Lambert W function](lambert-w-function/README.md)
 - [Log-sum-exp, softmax and softplus](log-sum-exp-softmax-and-softplus/README.md)
 - [Logarithmic integral](logarithmic-integral/README.md)

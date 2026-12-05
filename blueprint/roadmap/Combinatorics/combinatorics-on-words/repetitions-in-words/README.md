@@ -5,6 +5,7 @@ Squares, overlaps, cubes and fractional powers in words: square-free and overlap
 - [Abelian and k-abelian repetitions](abelian-and-k-abelian-repetitions/README.md)
 - [Avoidance of additive cubes](avoidance-of-additive-cubes/README.md)
 - [Overlap-free words](overlap-free-words/README.md)
+- [Repeats and reconstruction from reads](repeats-and-reconstruction-from-reads/README.md)
 - [Square-free words](square-free-words/README.md)
 - [Dejean's theorem on repetition thresholds](dejean-repetition-threshold.md)
 - [Exponential lower bound for ternary abelian-cube-free words](abelian-cube-free.md)

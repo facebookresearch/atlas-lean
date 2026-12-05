@@ -31,3 +31,83 @@ Reading: Osborne and Rubinstein, *A Course in Game Theory* (1994), §§2.1–2.5
 - [Matching Pennies A](matching-pennies-a.md)
 - [Matching Pennies B](matching-pennies-b.md)
 - [Matching Pennies Oracle](matching-pennies-oracle.md)
+
+- [The column level is the column player's expected payoff](bilin-payoff-eq-col-level.md)
+
+- [The row level is the row player's expected payoff](bilin-payoff-eq-row-level.md)
+
+- [Col](col.md)
+
+- [Level](level.md)
+
+- [Row](row.md)
+
+- [Total](total.md)
+
+- [Coefficient bound](abs-int-matrix-le.md)
+
+- [Abs int Rhs le](abs-int-rhs-le.md)
+
+- [Card col](card-col.md)
+
+- [Card row](card-row.md)
+
+- [Common Den](common-den.md)
+
+- [Decode U](decode-u.md)
+
+- [Decode V](decode-v.md)
+
+- [Decode X](decode-x.md)
+
+- [Decode Y](decode-y.md)
+
+- [Decode encode](decode-encode.md)
+
+- [Enc Matrix](enc-matrix.md)
+
+- [Enc Matrix map int Cast](enc-matrix-map-int-cast.md)
+
+- [Enc Matrix map rat Cast](enc-matrix-map-rat-cast.md)
+
+- [Enc Matrix mul Vec](enc-matrix-mul-vec.md)
+
+- [Forward direction](enc-matrix-mul-vec-encode.md)
+
+- [Enc Rhs](enc-rhs.md)
+
+- [Enc Rhs rat Cast](enc-rhs-rat-cast.md)
+
+- [Encode](encode.md)
+
+- [Encode nonneg](encode-nonneg.md)
+
+- [Nash's theorem for bimatrix games](exists-is-bimatrix-nash-2.md)
+
+- [Rational equilibria exist](exists-rat-is-bimatrix-nash.md)
+
+- [Rational equilibria](exists-rat-is-bimatrix-nash-of-is-bimatr.md)
+
+- [Real-to-rational bridge](exists-rat-support-system-of-real.md)
+
+- [Short rational Nash equilibria](exists-short-rat-is-bimatrix-nash.md)
+
+- [Short rational solutions of support systems](exists-short-support-system.md)
+
+- [Four mul rows mul cols le size](four-mul-rows-mul-cols-le-size.md)
+
+- [Int Matrix](int-matrix.md)
+
+- [Forward feasibility with integer data](int-matrix-mul-vec-encode.md)
+
+- [Int Rhs](int-rhs.md)
+
+- [Row Val](row-val.md)
+
+- [Scale Int](scale-int.md)
+
+- [Bit length of a difference](size-sub-le.md)
+
+- [Reverse direction](support-system-decode.md)
+
+- [Reverse feasibility with integer data](support-system-decode-int.md)

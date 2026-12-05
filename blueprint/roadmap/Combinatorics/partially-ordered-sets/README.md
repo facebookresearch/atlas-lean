@@ -23,3 +23,5 @@ Finite posets as combinatorial objects: Dilworth's and Mirsky's theorems, Erdős
 - [Combinatorial invariance of equal-parameter Kazhdan–Lusztig polynomials](kazhdan-lusztig-combinatorial-invariance.md)
 
 - [Stanley's formula for the Möbius number of the odd partition poset](odd-partition-poset-mobius-number.md)
+
+- [Subtree collapse in rooted tree orders](subtree-collapse-in-rooted-tree-orders/README.md)

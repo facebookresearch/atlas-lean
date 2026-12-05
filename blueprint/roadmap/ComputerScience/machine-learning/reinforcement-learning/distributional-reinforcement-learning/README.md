@@ -26,3 +26,4 @@ Distributional reinforcement learning studies the whole law of the discounted re
 - [A reward law that depends on the next state rules out a product kernel](law-ne-prod-of-cond-reward-law-ne.md)
 - [Product reward–transition kernels](law-eq-prod-iff.md)
 - [Reward independent of the next state in a reward–transition kernel](indep-fun-fst-snd-iff.md)
+- [Mixture of probability measures](mixture.md)

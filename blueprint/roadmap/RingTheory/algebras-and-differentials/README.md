@@ -5,6 +5,7 @@ Algebras over commutative rings: étale algebras and the trace form, norm and tr
 - [Algebra homomorphisms into an algebraically closed field](algebra-homomorphisms-into-an-algebraically-clos/README.md)
 - [Coefficient transport for Kähler differentials](coefficient-transport-for-k-hler-differentials/README.md)
 - [Conormal bases from finite weakly regular sequences](conormal-bases-from-finite-weakly-regular-sequen/README.md)
+- [Conormal module of an ideal](conormal-module-of-an-ideal/README.md)
 - [Extended differentials in an algebra pushout](extended-differentials-in-an-algebra-pushout/README.md)
 - [Exterior presentations of the de Rham differential](exterior-presentations-of-the-de-rham-differenti/README.md)
 - [Flat base change for conormal modules](flat-base-change-for-conormal-modules/README.md)

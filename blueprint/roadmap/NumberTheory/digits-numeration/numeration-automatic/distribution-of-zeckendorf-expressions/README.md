@@ -64,6 +64,7 @@
 - [The coefficient function $\bar\mu$](zeckendorf-bar.md)
 - [The bar of a coefficient function is a successor of its predecessor](zeckendorf-bar-spec.md)
 - [The closure $\bar E^*$ of $E^*$](l-star-closure.md)
+- [Membership in the Zeckendorf closure](mem-l-star-closure-iff.md)
 - [$\bar\beta^1$ lies in $\bar E^*$](max-lstar-block-zero-mem-l-star-closure.md)
 - [The map $\overline{\mathrm{rev}}$](zeckendorf-rev-bar.md)
 - [$\overline{\mathrm{rev}}$ of a function not below $\bar\beta^1$](zeckendorf-rev-bar-of-not-desc-lex-lt.md)

@@ -31,3 +31,7 @@ two characters (§8.1).
 - [Bounded order of semisimple subgroups of GL₂(F_ℓ) with few characteristic polynomials](bounded-semisimple-subgroups-of-gl2-with-few-characteristic-polynomials.md)
 - [Representations modulo ℓ attached to a weight-one cuspidal eigenform](representations-mod-l-of-a-weight-one-cuspidal-eigenform.md)
 - [Uniform bound on the images of the representations modulo ℓ](uniform-bound-on-the-images-of-the-representations-mod-l.md)
+- [Chebotarev Frob](chebotarev-frob.md)
+- [Frobenius elements fill the image of a finite Galois representation](exists-is-arith-frob-at-eq-of-chebotarev.md)
+- [An eigenvalue of a matrix of finite order is a root of unity](pow-eq-one-of-is-root-charpoly.md)
+- [The characteristic polynomial of a matrix of finite order splits over roots of unity](exists-charpoly-eq-prod-of-pow-eq-one.md)

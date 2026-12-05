@@ -35,4 +35,5 @@ Topics added since this subject's fields were last revised.
 - [Two Three Join](two-three-join/README.md)
 - [Unsplittable Flow Conversion](unsplittable-flow-conversion/README.md)
 - [Vertical Decomposition Walls](vertical-decomposition-walls/README.md)
+- [Vertical Query Reduction](vertical-query-reduction/README.md)
 - [Probabilistic programs with a run-time model](probabilistic-program.md)

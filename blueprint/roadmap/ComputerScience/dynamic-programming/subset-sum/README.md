@@ -18,3 +18,7 @@
 - [Polynomial event bound for exact subset sum with polynomially bounded inputs](exact-subset-sum-time-le-of-values-le-po.md)
 - [Optimality of exact subset sum](exact-subset-sum-optimal.md)
 - [Optimality of exact subset sum for distinct positive inputs](exact-subset-sum-optimal-of-positive.md)
+- [Subset Sum DP](subset-sum-dp.md)
+- [Subset Sum DP encode SS](subset-sum-dp-encode-ss.md)
+- [Subset Sum DP eq subset Sum Dec](subset-sum-dp-eq-subset-sum-dec.md)
+- [Subset Sum DP np Complete](subset-sum-dp-np-complete.md)

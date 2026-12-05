@@ -5,6 +5,7 @@ Graph-theoretic models of social and information networks: degree statistics and
 - [Bibliometrics: from catalog records to citation indicators](bibliometrics/README.md)
 - [The friendship paradox](friendship-paradox.md)
 - [Local clustering coefficient](local-clustering-coefficient.md)
+- [Balance of signed graphs](balance-of-signed-graphs/README.md)
 - [Weighted topological overlap](weighted-topological-overlap/README.md)
 - [Betweenness centrality](betweenness-centrality.md)
 - [Structural balance of complete signed graphs](structural-balance-of-complete-signed-graphs.md)

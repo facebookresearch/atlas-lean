@@ -7,6 +7,7 @@ Mathematical models for tumour sequencing data: purity and copy number, cancer c
 - [Multi-species Cahn–Hilliard–Keller–Segel model](multi-species-cahn-hilliard-keller-segel-model/README.md)
 - [Mutational signatures and Bayesian NMF](mutational-signatures-and-bayesian-nmf/README.md)
 - [Nonlocal Cahn–Hilliard tumour growth model](nonlocal-cahn-hilliard-tumour-growth-model/README.md)
+- [Nonlocal transport model of tumour growth](nonlocal-transport-model-of-tumour-growth/README.md)
 - [Tumour purity, ploidy and copy-ratio algebra](tumour-purity-ploidy-and-copy-ratio-algebra/README.md)
 - [Detection power for somatic mutations](detection-power-for-somatic-mutations/README.md)
 - [Cahn–Hilliard–Darcy tumour model](cahn-hilliard-darcy-tumour-model/README.md)
