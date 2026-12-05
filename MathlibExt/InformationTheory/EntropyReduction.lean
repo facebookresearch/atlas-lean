@@ -28,8 +28,9 @@ all in bits. A *bit query* is a feature with values in `Bool`, read as `0` (`fal
   (`blockEntropy_eq_zero_of_toReal_map_eq_zero`). Such a block has weight `0` in `H(Ω | X)`, so
   the convention changes no value of `H(Ω | X)`.
 * `featureConditionalEntropy p X` and `entropyReduction p X`: `H(Ω | X)` and `R(Ω, X)`.
-* `distinguishedBound E`: a point `q ∈ [1/2, 1]` with `h₂(q) = E`, where `h₂` is the binary
-  entropy in bits; for `0 ≤ E ≤ 1` it exists and is unique (`distinguishedBound_spec`).
+* `distinguishedBound E`: a point `q ∈ [1/2, 1]` with `h₂(q) = E`, chosen when one exists, where
+  `h₂` is the binary entropy in bits; for `0 ≤ E ≤ 1` it exists and is unique
+  (`distinguishedBound_spec`).
 
 ## Main results
 
@@ -38,9 +39,11 @@ all in bits. A *bit query* is a feature with values in `Bool`, read as `0` (`fal
 * `entropyReduction_eq_shannonEntropy_map`: `R(Ω, X) = H(X)`, by the chain rule
   `shannonEntropy_eq_add_finiteConditionalEntropy`; hence `H(X) ≤ H(Ω)`
   (`shannonEntropy_map_le`).
+* `entropyReduction_eq_finiteMutualInformation`: `R(Ω, X)` is the mutual information
+  `finiteMutualInformation` of the joint law of `(X, ω)`.
 * `entropyReduction_bool`: for a bit query with `p₁ = P(X = 1)`,
   `H(Ω | X) = (1 - p₁) H(Ω₀) + p₁ H(Ω₁)` and
-  `R(Ω, X) = H(X) = -p₁ log₂ p₁ - (1 - p₁) log₂ (1 - p₁)`.
+  `R(Ω, X) = H(X) = -p₁ log₂ p₁ - (1 - p₁) log₂ (1 - p₁)`, with `0 log₂ 0` read as `0`.
 * `maxEntropyQuery_optimal`: among the bit queries of a family, one of maximum entropy has the
   smallest difference `|P(Ω₀) - P(Ω₁)|` between the probabilities of its two blocks and the
   largest entropy reduction.
@@ -93,8 +96,8 @@ $q_b = \sum_{a : X(a) = b} p(a)$ be the probability that $X = b$. The entropy in
 $\Omega_b = \{a : X(a) = b\}$ is the Shannon entropy of the renormalized law
 $a \mapsto p(a) / q_b$ on it,
 $$H(\Omega_b) = -\sum_{a : X(a) = b} \frac{p(a)}{q_b} \log_2 \frac{p(a)}{q_b},$$
-with $x / 0$ read as $0$ and $0 \log_2 0$ read as $0$. Li and Reidys define it as the entropy of
-the induced distribution $p(a) / q_b$ on the block.
+with $x / 0$ read as $0$ and $0 \log_2 0$ read as $0$. The source's version: Li and Reidys take
+the entropy of the induced distribution $p(a) / q_b$ on a block, which needs $q_b > 0$.
 
 Source: T. J. X. Li and C. M. Reidys, *On an enhancement of RNA probing data using Information
 Theory*, arXiv:1909.05744 (2019), Section 2.3 and Appendix G (the induced spaces $\Omega_i$). -/
@@ -120,9 +123,9 @@ $\alpha$ and a map $X : \alpha \to \beta$ to a finite type, the conditional entr
 $p$ given $X$ is
 $$H(\Omega \mid X) = \sum_{b \in \beta} q_b \, H(\Omega_b),$$
 where $q_b = \sum_{a : X(a) = b} p(a)$ is the probability that $X = b$ and $H(\Omega_b)$ is the
-entropy of the block $\{a : X(a) = b\}$ (`blockEntropy`). Li and Reidys define it as
-$\sum_i q_i H(\Omega_i)$ over the values $x_i$ of a feature with finitely many values on a discrete
-probability space.
+entropy of the block $\{a : X(a) = b\}$ (`blockEntropy`). The source's version: Li and Reidys
+define it as $\sum_i q_i H(\Omega_i)$ over the values $x_i$ of a feature with finitely many values
+on a discrete probability space.
 
 Source: T. J. X. Li and C. M. Reidys, *On an enhancement of RNA probing data using Information
 Theory*, arXiv:1909.05744 (2019), Appendix G. -/
@@ -192,9 +195,9 @@ finite type $\alpha$ and a map $X : \alpha \to \beta$ to a finite type, the entr
 $X$ equals the Shannon entropy of the law of $X$, both in bits:
 $R(\Omega, X) = H(\Omega) - H(\Omega \mid X) = H(X)$. The proof applies the chain rule
 $H(X, \omega) = H(X) + H(\omega \mid X)$ to the joint law of $(X(\omega), \omega)$, whose entropy
-is $H(\Omega)$ since $\omega \mapsto (X(\omega), \omega)$ is injective. Li and Reidys prove it for a
-feature with finitely many values on a discrete probability space, with the induced distributions
-$p(s) / q_i$ on its blocks.
+is $H(\Omega)$ since $\omega \mapsto (X(\omega), \omega)$ is injective. The source's version: Li and
+Reidys prove it for a feature with finitely many values on a discrete probability space, with the
+induced distributions $p(s) / q_i$ on its blocks.
 
 Source: T. J. X. Li and C. M. Reidys, *On an enhancement of RNA probing data using Information
 Theory*, arXiv:1909.05744 (2019), Section 4.1, Proposition 2, proved in Appendix G for a feature
@@ -208,6 +211,21 @@ theorem entropyReduction_eq_shannonEntropy_map (p : PMF α) (X : α → β) :
   rw [hcomp] at hchain
   rw [entropyReduction, featureConditionalEntropy_eq_finiteConditionalEntropy]
   linarith
+
+/-- **Entropy reduction is mutual information.** For a probability mass function $p$ on a finite
+type $\alpha$ and a map $X : \alpha \to \beta$ to a finite type, the entropy reduction
+$R(\Omega, X)$ equals the mutual information $I(X; \omega)$ in bits (`finiteMutualInformation`) of
+the joint law of $(X(\omega), \omega)$ under $p$.
+
+Source: derived here from `finiteMutualInformation_eq_sub_finiteConditionalEntropy`, as
+$I(X; \omega) = H(\Omega) - H(\Omega \mid X)$. -/
+theorem entropyReduction_eq_finiteMutualInformation (p : PMF α) (X : α → β) :
+    entropyReduction p X = finiteMutualInformation (p.map fun a ↦ (X a, a)) := by
+  have hsnd : (p.map fun a ↦ (X a, a)).map Prod.snd = p := by
+    rw [PMF.map_comp]
+    exact PMF.map_id p
+  rw [finiteMutualInformation_eq_sub_finiteConditionalEntropy, hsnd, entropyReduction,
+    featureConditionalEntropy_eq_finiteConditionalEntropy]
 
 end Feature
 
@@ -248,9 +266,9 @@ in bits,
 $H(\Omega \mid X) = (1 - p_1) H(\Omega_0) + p_1 H(\Omega_1)$ and
 $$R(\Omega, X) = H(X) = -p_1 \log_2 p_1 - (1 - p_1) \log_2 (1 - p_1),$$
 with $0 \log_2 0$ read as $0$. This holds for every $p_1 \in [0, 1]$; when $p_1$ is $0$ or $1$, one
-block has probability $0$ and its term vanishes. Li and Reidys state these identities for the bit
-query of a base pair of a structure ensemble, with the induced distributions $p(s) / (1 - p_1)$
-and $p(s) / p_1$ on its two blocks.
+block has probability $0$ and its term vanishes. The source's version: Li and Reidys state these
+identities for the bit query of a base pair of a structure ensemble, with the induced distributions
+$p(s) / (1 - p_1)$ and $p(s) / p_1$ on its two blocks.
 
 Source: T. J. X. Li and C. M. Reidys, *On an enhancement of RNA probing data using Information
 Theory*, arXiv:1909.05744 (2019), Sections 2.3 and 4.1, Proposition 2 and Appendix G. -/
@@ -266,7 +284,7 @@ theorem entropyReduction_bool (p : PMF α) (X : α → Bool) :
   · rw [shannonEntropy_eq_binEntropy_div_log_two, binEntropy_div_log_two]
 
 -- Binary entropy and balance: for `x, y ∈ [0, 1]`, if `h(x) ≤ h(y)` then `|1 - 2y| ≤ |1 - 2x|`.
-theorem abs_one_sub_two_mul_le_of_binEntropy_le {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1)
+private theorem abs_one_sub_two_mul_le_of_binEntropy_le {x y : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 1)
     (hy : y ∈ Set.Icc (0 : ℝ) 1) (h : binEntropy x ≤ binEntropy y) :
     |1 - 2 * y| ≤ |1 - 2 * x| := by
   have key : ∀ z ∈ Set.Icc (0 : ℝ) 1, ∃ z' ∈ Set.Icc (0 : ℝ) 2⁻¹,
@@ -290,8 +308,8 @@ and let $i_0$ maximize the Shannon entropy $H(X_i)$ of the law of $X_i$ over $\i
 $\Omega_0^i$ and $\Omega_1^i$ for the blocks $\{X_i = 0\}$ and $\{X_i = 1\}$, and
 $D_i = \lvert \mathbb P(\Omega_0^i) - \mathbb P(\Omega_1^i) \rvert$ for the difference of their
 probabilities. Then for every $i \in \iota$, $D_{i_0} \le D_i$ and
-$R(\Omega, X_{i_0}) \ge R(\Omega, X_i)$. Li and Reidys state this for the bit queries of the base
-pairs of a structure ensemble.
+$R(\Omega, X_{i_0}) \ge R(\Omega, X_i)$. The source's version: Li and Reidys state this for the bit
+queries of the base pairs of a structure ensemble.
 
 Source: T. J. X. Li and C. M. Reidys, *On an enhancement of RNA probing data using Information
 Theory*, arXiv:1909.05744 (2019), Section 4.1, Proposition 3, proved in Appendix G. -/
@@ -346,8 +364,9 @@ theorem negLogb_le_shannonEntropy (p : PMF α) {M : ℝ} (hM : ∀ a, (p a).toRe
 /-- **Distinguished-outcome bound.** For a real number $E$, `distinguishedBound E` is a point $q$
 of $[1/2, 1]$ with $h_2(q) = E$, chosen when one exists, where
 $h_2(q) = -q \log_2 q - (1 - q) \log_2 (1 - q)$, with $0 \log_2 0$ read as $0$, is the binary
-entropy in bits; when $[1/2, 1]$ holds no such point, it is an unspecified real number. Li and
-Reidys define $f(E)$, for $0 \le E \le 1$, as the solution $p \in [0.5, 1]$ of $h_2(p) = E$.
+entropy in bits; when $[1/2, 1]$ holds no such point, it is an unspecified real number. The
+source's version: Li and Reidys define $f(E)$, for $0 \le E \le 1$, as the solution
+$p \in [0.5, 1]$ of $h_2(p) = E$.
 
 Source: T. J. X. Li and C. M. Reidys, *On an enhancement of RNA probing data using Information
 Theory*, arXiv:1909.05744 (2019), Section 4.1, Proposition 1 (the function $f$). -/
@@ -386,8 +405,8 @@ theorem distinguishedBound_spec {E : ℝ} (hE₀ : 0 ≤ E) (hE₁ : E ≤ 1) :
 /-- **A law of low entropy has a distinguished outcome.** Let $p$ be a probability mass function
 on a finite type $\alpha$ whose Shannon entropy $E = H(\Omega)$ in bits satisfies $E \le 1$. Then
 some outcome $a$ has probability $p(a) \ge f(E)$, where $f(E)$ is `distinguishedBound E`, the
-point of $[1/2, 1]$ with $-f \log_2 f - (1 - f) \log_2 (1 - f) = E$. Li and Reidys state this for a
-sample of secondary structures with structural entropy $0 \le E \le 1$.
+point of $[1/2, 1]$ with $-f \log_2 f - (1 - f) \log_2 (1 - f) = E$. The source's version: Li and
+Reidys state this for a sample of secondary structures with structural entropy $0 \le E \le 1$.
 
 Source: T. J. X. Li and C. M. Reidys, *On an enhancement of RNA probing data using Information
 Theory*, arXiv:1909.05744 (2019), Section 4.1, Proposition 1, proved in Appendix F. -/
@@ -516,7 +535,7 @@ private theorem distinguishedBound_lt {E c : ℝ} (hE₀ : 0 ≤ E) (hE₁ : E �
 /-- **Values of the distinguished-outcome bound.** The solution $f(E) \in [1/2, 1]$ of
 $-f \log_2 f - (1 - f) \log_2 (1 - f) = E$ (`distinguishedBound`) satisfies $f(1) = 0.5$,
 $0.8999 < f(0.469) < 0.9$ and $0.95 < f(0.286) < 0.9501$. So $f(0.469)$ and $f(0.286)$ are
-within $10^{-4}$ of $0.9$ and $0.95$, and $f(0.469)$ is below $0.9$. Li and Reidys give
+within $10^{-4}$ of $0.9$ and $0.95$, and $f(0.469)$ is below $0.9$. The source's version:
 $f(1) = 0.5$, $f(0.469) \approx 0.9$ and $f(0.286) \approx 0.95$.
 
 Source: T. J. X. Li and C. M. Reidys, *On an enhancement of RNA probing data using Information

@@ -28,7 +28,9 @@ The law `law4` on `Fin 4` has the probabilities `(1/2, 1/4, 1/8, 1/8)` and the S
   `Y`, the split of `X` is balanced (`|1/2 - 1/2| = 0`) while that of `Y` is not
   (`|7/8 - 1/8| = 3/4`), and `R(Ω, Y) < R(Ω, X) = 1`.
 * `Z a = false` answers `1` with probability `0`: its block `{Z = 1}` is empty, of probability
-  and entropy `0`, `H(Ω | Z) = H(Ω)` and `R(Ω, Z) = 0`.
+  and entropy `0`, `H(Ω | Z) = H(Ω)` and `R(Ω, Z) = 0`; likewise `T a = true` answers `1` with
+  probability `1`, its block `{T = 0}` is empty and `R(Ω, T) = 0`.
+* `R(Ω, X) = 1` is also the mutual information of the joint law of `(X, ω)`.
 
 The fair law on `Bool` has entropy `1`, the boundary case `E = 1`, where the bound `f(1) = 1/2` is
 attained; the law `(3/4, 1/4)` on `Bool` has entropy `h₂(3/4) < 1` and its largest probability
@@ -106,6 +108,9 @@ def Y (a : Fin 4) : Bool := decide (a = 3)
 
 /-- The constant query `Z a = false`. -/
 def Z (_ : Fin 4) : Bool := false
+
+/-- The constant query `T a = true`. -/
+def T (_ : Fin 4) : Bool := true
 
 theorem map_X (b : Bool) : ((law4.map X) b).toReal = 1 / 2 := by
   rw [PMF.toReal_map_apply_of_fintype, Fin.sum_univ_four]
@@ -218,6 +223,22 @@ example : -logb 2 (1 / 2) ≤ shannonEntropy law4 := by
   refine negLogb_le_shannonEntropy law4 fun c ↦ ?_
   rw [law4_apply]
   fin_cases c <;> norm_num
+
+/-- The constant query `T`, with `p₁ = 1`: its block `{T = 0}` is empty, of entropy `0`, and
+`R(Ω, T) = 0`. -/
+example : ((law4.map T) true).toReal = 1 ∧ blockEntropy law4 T false = 0 ∧
+    entropyReduction law4 T = 0 := by
+  have hT (b : Bool) : ((law4.map T) b).toReal = if b then 1 else 0 := by
+    rw [PMF.toReal_map_apply_of_fintype, Fin.sum_univ_four]
+    cases b <;> norm_num [law4_apply, T]
+  refine ⟨by rw [hT]; rfl, blockEntropy_eq_zero_of_toReal_map_eq_zero _ _ (by rw [hT]; rfl), ?_⟩
+  obtain ⟨-, h2, h3⟩ := entropyReduction_bool law4 T
+  rw [h2, h3, hT]
+  simp
+
+/-- `R(Ω, X) = 1` is the mutual information of the joint law of `(X, ω)`. -/
+example : finiteMutualInformation (law4.map fun a ↦ (X a, a)) = 1 := by
+  rw [← entropyReduction_eq_finiteMutualInformation, entropyReduction_X.2]
 
 /-! ### Distinguished outcomes -/
 
