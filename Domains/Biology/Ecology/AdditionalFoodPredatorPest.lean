@@ -36,8 +36,10 @@ a Holling type II functional response, and the predator also receives additional
 (`Params`, `Params.field`, `Params.IsSolution`). If the additional food is of high quality,
 `β - δ α > 0`, abundant, `ξ > δ / (β - δ α)`, and `β > δ`, then every solution with positive
 initial densities has a pest density that stays positive and tends to `0` and a predator density
-that tends to infinity (`Params.blowUp_of_abundant_food`): the pest dies out only asymptotically,
-and only through an unbounded predator population.
+that tends to infinity: the pest dies out only asymptotically, and only through an unbounded
+predator population. The hypothesis `β > δ` is needed: for `β < δ < β ξ / (1 + α ξ)` the predator
+nullcline off `y = 0` is a vertical line `x = x* > 0`, and for suitable parameters satisfying the
+other two hypotheses it meets the pest nullcline at a positive equilibrium (`infiniteTime_blowUp`).
 
 ## Main definitions
 
@@ -46,9 +48,14 @@ and only through an unbounded predator population.
 
 ## Main results
 
-* `Params.blowUp_of_abundant_food`: **predator blow-up and pest extinction in infinite time**.
-  If `β - δ α > 0`, `ξ > δ / (β - δ α)` and `β > δ`, every solution on `[0, ∞)` with `x(0) > 0`
-  and `y(0) > 0` has `x(t) > 0` for every `t ≥ 0`, `x(t) → 0` and `y(t) → ∞`.
+* `infiniteTime_blowUp`: **predator blow-up and pest extinction in infinite time**. (1) If
+  `β - δ α > 0`, `ξ > δ / (β - δ α)` and `β > δ`, every solution on `[0, ∞)` with `x(0) > 0` and
+  `y(0) > 0` has `x(t) > 0` for every `t ≥ 0`, `x(t) → 0` and `y(t) → ∞`. (2) If
+  `β < δ < β ξ / (1 + α ξ)`, then `x* = (β ξ - δ (1 + α ξ)) / (δ - β) > 0` and, for `y ≠ 0`, the
+  predator's rate of change at `(x, y)` vanishes exactly when `x = x*`. (3) For `γ = 10`,
+  `β = 1/2`, `δ = 1`, `α = 1/10` and `ξ = 10`, the first two hypotheses of (1) hold while
+  `β < δ`, `(6, 16/5)` is a zero of the field, and some solution with positive initial densities
+  has a predator density that does not tend to infinity.
 
 ## Implementation notes
 
@@ -64,11 +71,17 @@ below `B = max (x(0), γ)` (`IsSolution.fst_le_max`), so once `y ≥ 2 (D + B)` 
 per-capita growth rate `1 - x / γ - y / (D + x)` is at most `-1`, and `x → 0` by
 `MathlibExt.Analysis.ODE.BarrierDissipation.eventually_le_of_deriv_le`.
 
+For part (2), off `x = -(1 + α ξ)` the predator's rate of change at `(x, y)` is
+`y (β (x + ξ) - δ (1 + α ξ + x)) / (1 + α ξ + x)`, which vanishes for `y ≠ 0` exactly at `x*`; at
+`x = -(1 + α ξ)` it is `-δ y` (`predator_nullcline`).
+
 `predatorRate` is an undocumented part of the model. Supporting public lemmas:
-`IsSolution.hasDerivAt_fst`, `IsSolution.hasDerivAt_snd`, `IsSolution.fst_pos`,
-`IsSolution.snd_pos`, `IsSolution.fst_le_max`, `predatorRate_ge`, `IsSolution.exp_mul_le_snd`
-(for all parameters and positive initial densities, `y(0) e^{η t} ≤ y(t)` for `t ≥ 0`) and
-`predatorRate_lower_pos` (under the hypotheses of the theorem, `η > 0`).
+`one_le_one_add_mul`, `IsSolution.hasDerivAt_fst`, `IsSolution.hasDerivAt_snd`,
+`IsSolution.fst_pos`, `IsSolution.snd_pos`, `IsSolution.fst_le_max`, `predatorRate_ge`,
+`IsSolution.exp_mul_le_snd` (for all parameters and positive initial densities,
+`y(0) e^{η t} ≤ y(t)` for `t ≥ 0`), `predatorRate_lower_pos` (under the hypotheses of part (1),
+`η > 0`), `blowUp_of_abundant_food` (part (1) for given parameters) and `predator_nullcline`
+(part (2) for given parameters).
 
 ## References
 
@@ -299,20 +312,9 @@ theorem IsSolution.exp_mul_le_snd (hz : p.IsSolution z) (h₀₁ : 0 < (z 0).1) 
 
 /-! ### Predator blow-up -/
 
-/-- **Predator blow-up and pest extinction in infinite time under abundant additional food.** In
-the additional-food predator–pest model, let `β - δ α > 0`, `ξ > δ / (β - δ α)` and `β > δ`.
-Then every solution `(x, y)` on `[0, ∞)` with `x(0) > 0` and `y(0) > 0` has `x(t) > 0` for every
-`t ≥ 0`, `x(t) → 0` and `y(t) → ∞` as `t → ∞`: the pest dies out only asymptotically, never in
-finite time, while the predator density grows without bound.
-
-The source's version: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee state
-`(x(t), y(t)) → (0, ∞)` for every solution from a positive initial point under `β - δ α > 0` and
-`ξ > δ / (β - δ α)` alone, for `α > 0`; their proof assumes `β > δ`.
-
-Source: R. D. Parshad, S. Wickramasooriya, K. Antwi-Fordjour and A. Banerjee, "Additional food
-causes predators to explode — unless the predators compete", Internat. J. Bifur. Chaos 33 (2023)
-2350034, arXiv:2208.00153, Section 2.4, Theorem 2.2; the proof, through the lower bound
-`min (β ξ / (1 + α ξ) - δ, β - δ)` on the predator's per-capita growth rate, is derived here. -/
+-- If `β - δ α > 0`, `ξ > δ / (β - δ α)` and `β > δ`, every solution with positive initial densities
+-- has a pest density that stays positive and tends to `0` and a predator density that tends to
+-- infinity (part 1 of `infiniteTime_blowUp`).
 theorem blowUp_of_abundant_food (h₁ : 0 < p.β - p.δ * p.α) (h₂ : p.δ / (p.β - p.δ * p.α) < p.ξ)
     (h₃ : p.δ < p.β) (z : ℝ → ℝ × ℝ) (hz : p.IsSolution z) (h₀₁ : 0 < (z 0).1)
     (h₀₂ : 0 < (z 0).2) :
@@ -360,6 +362,92 @@ theorem blowUp_of_abundant_food (h₁ : 0 < p.β - p.δ * p.α) (h₂ : p.δ / (
   · filter_upwards [hev (a / 2) (by linarith)] with t ht
     linarith
 
+/-! ### The hypothesis `β > δ` -/
+
+-- If `β < δ < β ξ / (1 + α ξ)`, then `x* = (β ξ - δ (1 + α ξ)) / (δ - β) > 0`, and for every `x`
+-- and every `y ≠ 0` the predator's rate of change at `(x, y)` vanishes exactly when `x = x*`.
+theorem predator_nullcline (h₁ : p.β < p.δ) (h₂ : p.δ < p.β * p.ξ / (1 + p.α * p.ξ)) :
+    0 < (p.β * p.ξ - p.δ * (1 + p.α * p.ξ)) / (p.δ - p.β) ∧ ∀ x y : ℝ, y ≠ 0 →
+      ((p.field (x, y)).2 = 0 ↔ x = (p.β * p.ξ - p.δ * (1 + p.α * p.ξ)) / (p.δ - p.β)) := by
+  have hD := p.one_le_one_add_mul
+  have hD0 : 0 < 1 + p.α * p.ξ := by linarith
+  have hnum : 0 < p.β * p.ξ - p.δ * (1 + p.α * p.ξ) := by
+    rw [lt_div_iff₀ hD0] at h₂
+    linarith
+  have hden : 0 < p.δ - p.β := by linarith
+  have hstar : 0 < (p.β * p.ξ - p.δ * (1 + p.α * p.ξ)) / (p.δ - p.β) := div_pos hnum hden
+  refine ⟨hstar, fun x y hy => ?_⟩
+  simp only [field]
+  by_cases hx : 1 + p.α * p.ξ + x = 0
+  · -- at `x = -(1 + α ξ)` the rate of change is `-δ y ≠ 0`, and `x ≠ x*`
+    rw [hx, div_zero, div_zero, zero_add, zero_sub, neg_eq_zero]
+    constructor
+    · intro h
+      exact absurd ((mul_eq_zero.mp h).resolve_left p.δ_pos.ne') hy
+    · intro h
+      linarith
+  · have heq : p.β * x * y / (1 + p.α * p.ξ + x) + p.β * p.ξ * y / (1 + p.α * p.ξ + x) -
+        p.δ * y = y * (p.β * (x + p.ξ) - p.δ * (1 + p.α * p.ξ + x)) / (1 + p.α * p.ξ + x) := by
+      field_simp
+    rw [heq, div_eq_zero_iff, mul_eq_zero, eq_div_iff hden.ne']
+    constructor
+    · rintro ((h | h) | h)
+      · exact absurd h hy
+      · linarith
+      · exact absurd h hx
+    · intro h
+      exact Or.inl (Or.inr (by linarith))
+
 end Params
+
+/-- **Predator blow-up and pest extinction in infinite time, and the role of `β > δ`.** In the
+additional-food predator–pest model:
+
+1. if `β - δ α > 0`, `ξ > δ / (β - δ α)` and `β > δ`, every solution `(x, y)` on `[0, ∞)` with
+   `x(0) > 0` and `y(0) > 0` has `x(t) > 0` for every `t ≥ 0`, `x(t) → 0` and `y(t) → ∞` as
+   `t → ∞`: the pest dies out only asymptotically, never in finite time, while the predator
+   density grows without bound;
+2. if `β < δ < β ξ / (1 + α ξ)`, then `x* = (β ξ - δ (1 + α ξ)) / (δ - β) > 0`, and for every `x`
+   and every `y ≠ 0` the predator's rate of change at `(x, y)` vanishes exactly when `x = x*`: off
+   the line `y = 0`, the predator nullcline is the vertical line `x = x*`;
+3. for `γ = 10`, `β = 1/2`, `δ = 1`, `α = 1/10` and `ξ = 10`: `β - δ α > 0` and
+   `ξ > δ / (β - δ α)`, while `β < δ`; the point `(6, 16/5)` is a zero of the field; and some
+   solution on `[0, ∞)` with positive initial densities has a predator density that does not tend
+   to infinity, so that part 1 fails without `β > δ`.
+
+The source's version: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee state part 1, as
+`(x(t), y(t)) → (0, ∞)` for every solution from a positive initial point, under `β - δ α > 0` and
+`ξ > δ / (β - δ α)` alone, for `α > 0`; their proof assumes `β > δ`.
+
+Source: R. D. Parshad, S. Wickramasooriya, K. Antwi-Fordjour and A. Banerjee, "Additional food
+causes predators to explode — unless the predators compete", Internat. J. Bifur. Chaos 33 (2023)
+2350034, arXiv:2208.00153, Section 2.4, Theorem 2.2 (part 1); the proof of part 1, through the
+lower bound `min (β ξ / (1 + α ξ) - δ, β - δ)` on the predator's per-capita growth rate, and parts
+2 and 3 are derived here. -/
+theorem infiniteTime_blowUp :
+    (∀ p : Params, 0 < p.β - p.δ * p.α → p.δ / (p.β - p.δ * p.α) < p.ξ → p.δ < p.β →
+      ∀ z : ℝ → ℝ × ℝ, p.IsSolution z → 0 < (z 0).1 → 0 < (z 0).2 →
+        (∀ t, 0 ≤ t → 0 < (z t).1) ∧ Tendsto (fun t => (z t).1) atTop (𝓝 0) ∧
+          Tendsto (fun t => (z t).2) atTop atTop) ∧
+    (∀ p : Params, p.β < p.δ → p.δ < p.β * p.ξ / (1 + p.α * p.ξ) →
+      0 < (p.β * p.ξ - p.δ * (1 + p.α * p.ξ)) / (p.δ - p.β) ∧ ∀ x y : ℝ, y ≠ 0 →
+        ((p.field (x, y)).2 = 0 ↔ x = (p.β * p.ξ - p.δ * (1 + p.α * p.ξ)) / (p.δ - p.β))) ∧
+    (∀ p : Params, p.γ = 10 → p.β = 1 / 2 → p.δ = 1 → p.α = 1 / 10 → p.ξ = 10 →
+      0 < p.β - p.δ * p.α ∧ p.δ / (p.β - p.δ * p.α) < p.ξ ∧ p.β < p.δ ∧
+        p.field (6, 16 / 5) = (0, 0) ∧
+        ∃ z : ℝ → ℝ × ℝ, p.IsSolution z ∧ 0 < (z 0).1 ∧ 0 < (z 0).2 ∧
+          ¬ Tendsto (fun t => (z t).2) atTop atTop) := by
+  refine ⟨fun p h₁ h₂ h₃ z hz h₀₁ h₀₂ => p.blowUp_of_abundant_food h₁ h₂ h₃ z hz h₀₁ h₀₂,
+    fun p h₁ h₂ => p.predator_nullcline h₁ h₂, fun p hγ hβ hδ hα hξ => ?_⟩
+  have hfield : p.field (6, 16 / 5) = (0, 0) := by
+    simp only [Params.field, hγ, hβ, hδ, hα, hξ]
+    norm_num
+  refine ⟨by rw [hβ, hδ, hα]; norm_num, by rw [hβ, hδ, hα, hξ]; norm_num, by rw [hβ, hδ]; norm_num,
+    hfield, fun _ => ((6 : ℝ), (16 / 5 : ℝ)), fun t _ => ?_, by norm_num, by norm_num, ?_⟩
+  · rw [hfield]
+    exact hasDerivAt_const t _
+  · intro h
+    obtain ⟨t, ht⟩ := (h.eventually (eventually_gt_atTop (4 : ℝ))).exists
+    norm_num at ht
 
 end Domains.Biology.Ecology.AdditionalFoodPredatorPest

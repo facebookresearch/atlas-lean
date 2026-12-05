@@ -14,13 +14,15 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for the additional-food predator–pest model
 
-* With `γ = 1`, `β = 2`, `δ = 1`, `α = 0` and `ξ = 1`, the three hypotheses of
-  `blowUp_of_abundant_food` hold (`β - δ α = 2`, `δ / (β - δ α) = 1/2 < ξ` and `β > δ`), and the
-  predator's per-capita growth rate is at least `min (β ξ / (1 + α ξ) - δ, β - δ) = 1`.
-* With `γ = 10`, `β = 1/2`, `δ = 1`, `α = 1/10` and `ξ = 10` (the example of the page),
-  `β - δ α = 2/5 > 0` and `ξ > δ / (β - δ α) = 5/2`, but `β < δ`; the point `(6, 16/5)` is a zero
-  of the field, and the constant solution there has positive densities while its predator density
-  stays bounded, so the hypothesis `β > δ` cannot be dropped.
+* With `γ = 1`, `β = 2`, `δ = 1`, `α = 0` and `ξ = 1`, the three hypotheses of part (1) of
+  `infiniteTime_blowUp` hold (`β - δ α = 2`, `δ / (β - δ α) = 1/2 < ξ` and `β > δ`), and the
+  predator's per-capita growth rate is at least `min (β ξ / (1 + α ξ) - δ, β - δ) = 1`, so the
+  predator density is at least `y(0) e^t`.
+* With `γ = 10`, `β = 1/2`, `δ = 1`, `α = 1/10` and `ξ = 10`, `β - δ α = 2/5 > 0` and
+  `ξ > δ / (β - δ α) = 5/2`, but `β < δ`; the point `(6, 16/5)` is a zero of the field, and the
+  constant solution there has positive densities while its predator density stays bounded, so the
+  hypothesis `β > δ` cannot be dropped. Part (2) of `infiniteTime_blowUp` gives the predator
+  nullcline `x* = 6` for these parameters, and part (3) applies to them.
 -/
 
 namespace DomainsTest.Biology.Ecology.AdditionalFoodPredatorPest
@@ -49,7 +51,7 @@ example : min (p₁.β * p₁.ξ / (1 + p₁.α * p₁.ξ) - p₁.δ) (p₁.β -
 example (z : ℝ → ℝ × ℝ) (hz : p₁.IsSolution z) (h₁ : 0 < (z 0).1) (h₂ : 0 < (z 0).2) :
     (∀ t, 0 ≤ t → 0 < (z t).1) ∧ Tendsto (fun t => (z t).1) atTop (𝓝 0) ∧
       Tendsto (fun t => (z t).2) atTop atTop :=
-  p₁.blowUp_of_abundant_food (by norm_num [p₁]) (by norm_num [p₁]) (by norm_num [p₁]) z hz h₁ h₂
+  infiniteTime_blowUp.1 p₁ (by norm_num [p₁]) (by norm_num [p₁]) (by norm_num [p₁]) z hz h₁ h₂
 
 -- The predator density grows at least like `y(0) e^t`.
 example (z : ℝ → ℝ × ℝ) (hz : p₁.IsSolution z) (h₁ : 0 < (z 0).1) (h₂ : 0 < (z 0).2) {t : ℝ}
@@ -90,5 +92,17 @@ example : ¬ Tendsto (fun t => ((fun _ : ℝ => ((6 : ℝ), (16 / 5 : ℝ))) t).
   intro h
   obtain ⟨t, ht⟩ := (h.eventually (eventually_gt_atTop (4 : ℝ))).exists
   norm_num at ht
+
+-- Part (2): the predator nullcline off `y = 0` is the line `x = 6`.
+example : (p₂.β * p₂.ξ - p₂.δ * (1 + p₂.α * p₂.ξ)) / (p₂.δ - p₂.β) = 6 := by
+  norm_num [p₂]
+
+example : (p₂.field (6, 1)).2 = 0 :=
+  ((infiniteTime_blowUp.2.1 p₂ (by norm_num [p₂]) (by norm_num [p₂])).2 6 1 one_ne_zero).2
+    (by norm_num [p₂])
+
+-- Part (3) for these parameters.
+example : p₂.field (6, 16 / 5) = (0, 0) :=
+  (infiniteTime_blowUp.2.2 p₂ rfl rfl rfl rfl rfl).2.2.2.1
 
 end DomainsTest.Biology.Ecology.AdditionalFoodPredatorPest
