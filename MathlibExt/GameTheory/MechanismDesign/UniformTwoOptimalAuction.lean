@@ -47,11 +47,12 @@ open SingleParameter
 /-- The product of two `U[0,1]` laws. -/
 local notation "μ₂" => Measure.pi fun _ : Fin 2 => volume.restrict (Icc (0 : ℝ) 1)
 
-/-- **Admissible mechanisms for two uniform buyers.** The allocation rule `p` is measurable in
-each coordinate, nonnegative and feasible for one item at every profile; the payment rule `x` is
-integrable in each coordinate, jointly and at every fixed report `s ∈ [0, 1]`; and each buyer's
-interim rules under the product of two `U[0,1]` laws are incentive compatible and individually
-rational on `[0, 1]`. These are the hypotheses of `uniformTwo_revenue_le`. -/
+/-- **Admissible mechanisms for two uniform buyers.** Each bidder's allocation `t ↦ p t i` is
+measurable on `Fin 2 → ℝ`, and the allocations are nonnegative and sum to at most `1` at every
+profile; each bidder's payment `t ↦ x t i` is integrable, and so is its own-report slice
+`t ↦ x (Function.update t i s) i` at every report `s ∈ [0, 1]`, all under the product of two
+`U[0,1]` laws; and each bidder's interim rules under that law are incentive compatible and
+individually rational on `[0, 1]`. These are the hypotheses of `uniformTwo_revenue_le`. -/
 def IsUniformTwoAdmissible (p x : (Fin 2 → ℝ) → Fin 2 → ℝ) : Prop :=
   (∀ i, Measurable fun t => p t i) ∧ (∀ t i, 0 ≤ p t i) ∧ (∀ t, ∑ i, p t i ≤ 1) ∧
     (∀ i, Integrable (fun t => x t i) μ₂) ∧
@@ -138,8 +139,9 @@ theorem reserveAllocation_finTwo_mem (r : ℝ) (b : Fin 2 → ℝ) (i : Fin 2) :
   · simp only [Fin.mk_one, reserveAllocation_finTwo_one]
     split_ifs <;> simp
 
-/-- When both bids lie in `[0, 1]`, every payment lies in `[0, 1]`: a winner pays at least the
-other bid and at most its own. -/
+/-- For any reserve `r`, when both bids lie in `[0, 1]`, each payment of the two-bidder
+second-price auction with reserve `r` lies in `[0, 1]`: a winner pays at least the other bid and
+at most its own, and a loser pays `0`. -/
 theorem reservePayment_finTwo_mem (r : ℝ) {b : Fin 2 → ℝ} (hb : ∀ j, b j ∈ Icc (0 : ℝ) 1)
     (i : Fin 2) : reservePayment r b i ∈ Icc (0 : ℝ) 1 := by
   have h0 := hb 0
@@ -154,8 +156,10 @@ theorem reservePayment_finTwo_mem (r : ℝ) {b : Fin 2 → ℝ} (hb : ∀ j, b j
     · exact ⟨h0.1.trans (le_max_right _ _), max_le (h.1.trans h1.2) h0.2⟩
     · simp
 
-/-- With two buyers the reserve mechanism allocates at most one unit and gives nonnegative
-allocation probabilities at every profile. -/
+/-- **The second-price auction with reserve `r`** for two bidders, as a quasilinear mechanism
+with allocations `reserveAllocation r` and payments `reservePayment r`. Its feasible set is the
+nonnegative allocations that sum to at most `1`, which these allocations satisfy at every
+profile. -/
 noncomputable def reserveMechanism (r : ℝ) :
     QuasilinearMechanism (Fin 2) {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ 1} where
   alloc := reserveAllocation r
@@ -165,7 +169,9 @@ noncomputable def reserveMechanism (r : ℝ) :
     rw [sum_reserveAllocation]
     split <;> norm_num
 
-/-- **The second-price auction with reserve is DSIC** for two bidders, whatever the reserve. -/
+/-- **The second-price auction with reserve is DSIC** for two bidders, for every real reserve
+`r`: for a bidder with a nonnegative value, bidding that value is at least as good as any other
+nonnegative bid, whatever the nonnegative bid of the other bidder. -/
 theorem reserveMechanism_isDSIC (r : ℝ) : (reserveMechanism r).IsDSIC := by
   intro i v b' b hv _ _
   fin_cases i
@@ -194,7 +200,9 @@ theorem reserveMechanism_isDSIC (r : ℝ) : (reserveMechanism r).IsDSIC := by
     · linarith [max_le h₂.1 h₂.2.le]
     · exact le_rfl
 
-/-- **The second-price auction with reserve is individually rational** for two bidders. -/
+/-- **The second-price auction with reserve is individually rational** for two bidders, for
+every real reserve `r`: a bidder with a nonnegative value who bids it gets nonnegative utility at
+every nonnegative profile of the other bid. -/
 theorem reserveMechanism_isIndividuallyRational (r : ℝ) :
     (reserveMechanism r).IsIndividuallyRational := by
   intro i v b _ _
@@ -239,7 +247,8 @@ private theorem integrable_of_ae_mem {g : (Fin 2 → ℝ) → ℝ} (hg : Measura
   rw [Real.norm_of_nonneg ht.1]
   exact ht.2
 
-/-- **The second-price auction with any reserve is admissible** for two uniform buyers. -/
+/-- **The second-price auction with any reserve is admissible** for two independent `U[0,1]`
+buyers: for every real reserve `r`, its rules satisfy `IsUniformTwoAdmissible`. -/
 theorem isUniformTwoAdmissible_reserve (r : ℝ) :
     IsUniformTwoAdmissible (reserveAllocation r) (reservePayment r) := by
   have hpay : ∀ i, ∀ s ∈ Icc (0 : ℝ) 1,
@@ -269,9 +278,11 @@ theorem isUniformTwoAdmissible_reserve (r : ℝ) :
       (reserveMechanism_isIndividuallyRational r) μ₂ hnn i hs.1 (halloc i s hs) (hpay i s hs)
 
 /-- **The optimal revenue for two uniform buyers is `5 / 12`.** Among admissible mechanisms
-(feasible, measurable, Bayesian incentive-compatible and interim individually rational, with
-integrable payments) for two independent `U[0,1]` buyers, the largest expected sum of payments
-is `5 / 12`. The second-price auction with reserve `1 / 2` attains it. -/
+(`IsUniformTwoAdmissible`: feasible, measurable, Bayesian incentive-compatible and interim
+individually rational, with integrable payments and payment slices) for two independent `U[0,1]`
+buyers, the largest expected sum of payments is `5 / 12`, and some admissible mechanism attains
+it. The second-price auction with reserve `1 / 2` is such a mechanism, by
+`isUniformTwoAdmissible_reserve` and `uniformTwoReserveRevenue_half`. -/
 theorem uniformTwo_optimalRevenue :
     IsGreatest {R | ∃ p x, IsUniformTwoAdmissible p x ∧ ∫ t, ∑ i, x t i ∂μ₂ = R} (5 / 12) := by
   refine ⟨⟨reserveAllocation (1 / 2), reservePayment (1 / 2), isUniformTwoAdmissible_reserve _,
@@ -279,8 +290,10 @@ theorem uniformTwo_optimalRevenue :
   rintro R ⟨p, x, ⟨hpm, hp0, hfeas, hx, hxs, hIC, hIR⟩, rfl⟩
   exact uniformTwo_revenue_le hpm hp0 hfeas hx hxs hIC hIR
 
-/-- **The reserve-`1 / 2` auction is optimal.** Every admissible mechanism for two uniform buyers
-raises at most the expected revenue of the second-price auction with reserve `1 / 2`. -/
+/-- **No admissible mechanism beats the reserve-`1 / 2` auction.** Every admissible mechanism
+for two independent `U[0,1]` buyers raises at most the expected revenue of the second-price
+auction with reserve `1 / 2`. That this auction is itself admissible is
+`isUniformTwoAdmissible_reserve`. -/
 theorem integral_sum_le_reserveHalf {p x : (Fin 2 → ℝ) → Fin 2 → ℝ}
     (h : IsUniformTwoAdmissible p x) :
     ∫ t, ∑ i, x t i ∂μ₂ ≤ ∫ t, ∑ i, reservePayment (1 / 2) t i ∂μ₂ := by

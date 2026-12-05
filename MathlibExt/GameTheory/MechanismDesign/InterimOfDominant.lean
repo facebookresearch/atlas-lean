@@ -15,8 +15,8 @@ public import MathlibExt.GameTheory.MechanismDesign.VirtualWelfare
 
 A dominant-strategy incentive inequality and an ex-post participation inequality can each be
 integrated over a measure `μ` on profiles. The measure need not be finite or normalized; the
-assumptions are almost-sure nonnegativity of the profiles and integrability of the relevant
-own-report slices. The same slice measure is used for every report.
+assumptions are that `μ`-almost every profile is nonnegative and that the relevant own-report
+slices are integrable. The same slice measure is used for every report.
 
 For a product of probability laws these integrals are the usual interim expectations over
 the other bidders' types. In that setting the results give Bayesian incentive compatibility
@@ -26,8 +26,9 @@ is not conditioning on the bidder's true type.
 ## References
 
 * R. B. Myerson, "Optimal auction design", *Math. Oper. Res.* 6(1) (1981), 58--73: (3.1)--(3.5).
-* T. Roughgarden, CS364A lecture notes, Fall 2013, Lecture 5: DSIC implies Bayesian incentive
-  compatibility.
+* T. Roughgarden, CS364A lecture notes, Fall 2013, Lecture 5, §3.2 and footnote 3: the notes
+  remark, without proof, that Bayesian incentive-compatible mechanisms form a larger class than
+  the DSIC ones.
 -/
 
 @[expose] public section
@@ -40,8 +41,10 @@ open SingleParameter
 
 variable {ι : Type*} [DecidableEq ι] {X : Set (ι → ℝ)}
 
-/-- **Integrated utility.** For integrable own-report slices at `s`, the difference of the
-integrated allocation value and payment equals the integral of the ex-post utility. -/
+/-- **Integrated utility.** If bidder `i`'s own-report allocation and payment slices at the
+report `s` are integrable, then for every value `v` the integrated allocation times `v` minus
+the integrated payment equals the integral of bidder `i`'s ex-post utility at value `v` and
+report `s`. -/
 theorem mul_interimAlloc_sub_interimPayment (M : QuasilinearMechanism ι X)
     (μ : Measure (ι → ℝ)) (i : ι) (v s : ℝ)
     (hp : Integrable (fun t => M.alloc (Function.update t i s) i) μ)
@@ -51,10 +54,11 @@ theorem mul_interimAlloc_sub_interimPayment (M : QuasilinearMechanism ι X)
   unfold interimAlloc interimPayment utility
   rw [integral_sub (hp.const_mul v) hx, integral_const_mul]
 
-/-- **Integrating the dominant-strategy inequalities.** Suppose the profiles are almost
-surely nonnegative under `μ`, and the own-report slices are integrable for all reports in
-`[a,b]`, where `0 ≤ a`. The resulting integrated rules are incentive compatible on `[a,b]`.
-For a product of probability laws these are the bidder's Bayesian interim rules. -/
+/-- **Integrating the dominant-strategy inequalities.** If `M` is DSIC, `μ`-almost every
+profile is nonnegative, `0 ≤ a`, and bidder `i`'s own-report allocation and payment slices are
+integrable at every report in `[a, b]`, then bidder `i`'s integrated rules are incentive
+compatible on `[a, b]`. For a product of probability laws these are the bidder's Bayesian interim
+rules. -/
 theorem isIncentiveCompatibleOn_interim_of_isDSIC (M : QuasilinearMechanism ι X)
     (hM : M.IsDSIC) (μ : Measure (ι → ℝ)) (hμ : ∀ᵐ t ∂μ, ∀ j, 0 ≤ t j) {a b : ℝ}
     (ha : 0 ≤ a) (i : ι)
@@ -70,10 +74,11 @@ theorem isIncentiveCompatibleOn_interim_of_isDSIC (M : QuasilinearMechanism ι X
   · filter_upwards [hμ] with t ht
     exact hM i v s t (ha.trans hv.1) (ha.trans hs.1) ht
 
-/-- **Integrated ex-post individual rationality.** Under any measure `μ` with almost surely
-nonnegative profiles and integrable own-report slices at `v ≥ 0`, ex-post individual
-rationality implies nonnegative integrated truthful utility. When `μ` is a product of
-probability laws, this is interim individual rationality for the bidder of type `v`. -/
+/-- **Integrated ex-post individual rationality.** If `M` is ex-post individually rational,
+`μ`-almost every profile is nonnegative, `0 ≤ v`, and bidder `i`'s own-report allocation and
+payment slices at the report `v` are integrable, then bidder `i`'s integrated truthful utility
+at `v` is nonnegative. When `μ` is a product of probability laws, this is interim individual
+rationality for the bidder of type `v`. -/
 theorem truthfulUtility_interim_nonneg_of_isIndividuallyRational (M : QuasilinearMechanism ι X)
     (hM : M.IsIndividuallyRational) (μ : Measure (ι → ℝ)) (hμ : ∀ᵐ t ∂μ, ∀ j, 0 ≤ t j)
     (i : ι) {v : ℝ} (hv : 0 ≤ v)
