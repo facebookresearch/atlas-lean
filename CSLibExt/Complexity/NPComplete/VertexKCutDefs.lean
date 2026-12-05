@@ -5,9 +5,37 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.Karp.Color
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Maps
+
+/-!
 # VERTEX K-CUT: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.VertexKCutWanted` use, moved
+here so that their proofs can import them.
+
+INSTANCE: a graph `G = (V, E)`, a set `S = {s₁, t₁, …, s_k, t_k}` of special vertices, a weight
+function `w : V - S → ℕ`, and a positive integer `K`.
+QUESTION: is there a vertex k-cut, i.e. a subset `C ⊆ V - S` of vertices whose deletion from `G`
+disconnects each `sᵢ` from `tᵢ` for `1 ≤ i ≤ k`, of weight `∑_{v ∈ C} w(v)` at most `K`?
+
+The pairs `(sᵢ, tᵢ)` are given as a list, so `k` is its length and `S` is the set of all their
+entries. The weights are a list indexed by vertex; the entries at special vertices are never used,
+because a cut contains no special vertex. Deleting `C` is Mathlib's induced subgraph
+`SimpleGraph.induce` on the complement of `C`, and disconnection is the negation of
+`SimpleGraph.Reachable` there; since `C` contains no special vertex, both `sᵢ` and `tᵢ` survive the
+deletion. A pair `(v, v)` can never be disconnected, and neither can a pair of adjacent vertices,
+so an instance containing one is a no-instance.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000),
@@ -22,15 +50,6 @@ pairs are all pairs of a terminal set `T`, every weight is `1` and `C ⊆ V \ T`
 even for planar graphs of maximum degree 3; NP-completeness for `|T| = 3` is credited there to
 Garg, Vazirani and Yannakakis).
 -/
-module
-
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Maps
 
 @[expose] public section
 

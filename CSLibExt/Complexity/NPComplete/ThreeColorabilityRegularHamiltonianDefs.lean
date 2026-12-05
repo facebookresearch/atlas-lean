@@ -5,9 +5,51 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
-# 3-COLORABILITY on k-regular Hamiltonian graphs (k ≥ 4): definitions
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+
+/-!
+# 3-COLORABILITY on k-regular Hamiltonian graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ThreeColorabilityRegularHamiltonianWanted` use, moved here so that
+their proofs can import them. The definitions take any `k`; `4 ≤ k` is a hypothesis of the wanted
+statements only.
+
+For each fixed `k ≥ 4`: INSTANCE: a finite simple undirected graph `G = (V, E)` that is
+`k`-regular (every vertex has degree `k`) and Hamiltonian (has a cycle through every vertex).
+QUESTION: is `G` 3-colorable, that is, is there a map `c : V → {1, 2, 3}` with `c(u) ≠ c(v)` for
+every edge `uv`?
+
+This is GRAPH K-COLORABILITY (`GraphColoringWanted`, Garey and Johnson [GT4]) with `K = 3`,
+restricted to `k`-regular Hamiltonian graphs, one decision problem for each `k`. The instance,
+the graph and the question are those of `GraphColoringWanted`, reused unchanged: vertex count,
+edge list on `Fin n` and number of colors `K`, with `GraphColoring.WellFormed` (a simple edge
+list), `GraphColoring.Graph` and `GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable K`).
+The restriction adds to well-formedness `K = 3`, `k`-regularity (Mathlib's
+`SimpleGraph.IsRegularOfDegree k`) and Hamiltonicity (Mathlib's `SimpleGraph.IsHamiltonian`: a
+Hamiltonian cycle exists; Mathlib counts the one-vertex graph as Hamiltonian, which is not
+`k`-regular for `k ≥ 4`). The Hamiltonian cycle is not part of the instance; membership in NP
+takes a 3-coloring together with a Hamiltonian cycle as the certificate, and regularity is
+checked in polynomial time.
+
+Fleischner and Sabidussi prove 3-colorability NP-complete for 4-regular Hamiltonian graphs
+whose edges off a given Hamiltonian cycle form non-selfcrossing cycles of a constant length
+`≥ 4`, a subclass of the 4-regular Hamiltonian graphs. Cavallaro's thesis records the 4-regular
+case as Theorem 4.9 and proves Theorem 4.10: 3-COLORING on `k`-regular Hamiltonian graphs with
+known Hamiltonian cycle is NP-complete for every fixed `k ≥ 4`, by reductions from the
+`k`-regular to the `(k + 1)`-regular case. Since the reductions produce Hamiltonian graphs, they
+also reduce to this problem, whose instances omit the cycle. For `k = 3`, Brooks' theorem makes
+the problem polynomial-time solvable (Cavallaro, Corollary 4.8).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -23,13 +65,6 @@ ISGCI, *Information System on Graph Classes and their Inclusions*, classes
 "4-regular ∩ hamiltonian" (gc_1318) and "5-regular ∩ hamiltonian" (gc_1317), problem
 3-Colourability: NP-complete.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
 

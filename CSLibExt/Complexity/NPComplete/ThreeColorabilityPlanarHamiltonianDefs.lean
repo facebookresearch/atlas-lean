@@ -5,9 +5,49 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+module
 
-/-
+public import MathlibExt.Combinatorics.SimpleGraph.Planarity
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+
+/-!
 # 3-COLORABILITY on planar Hamiltonian graphs: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ThreeColorabilityPlanarHamiltonianWanted` use, moved here so that
+their proofs can import them.
+
+INSTANCE: a finite simple undirected graph `G = (V, E)` that is planar and Hamiltonian (has a
+cycle through every vertex).
+QUESTION: is `G` 3-colorable, that is, is there a map `c : V → {1, 2, 3}` with `c(u) ≠ c(v)` for
+every edge `uv`?
+
+This is GRAPH K-COLORABILITY (`GraphColoringWanted`, Garey and Johnson [GT4]) with `K = 3`,
+restricted to planar Hamiltonian graphs. The instance, the graph and the question are those of
+`GraphColoringWanted`, reused unchanged: vertex count, edge list on `Fin n` and number of colors
+`K`, with `GraphColoring.WellFormed` (a simple edge list), `GraphColoring.Graph` and
+`GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable K`). The restriction adds to
+well-formedness `K = 3`, planarity, the shared MathlibExt predicate `SimpleGraph.IsPlanar` (a
+crossing-free straight-line drawing; by Fáry's theorem this is planarity for finite simple
+graphs, as in `PlanarDegreeFourThreeColorabilityWanted`), and Hamiltonicity: at least 3
+vertices and Mathlib's `SimpleGraph.IsHamiltonian` (a Hamiltonian cycle exists), as in
+`HamiltonianCycleUndirectedDefs`; the bound excludes the one-vertex graph, which Mathlib counts
+as Hamiltonian although it has no cycle. The Hamiltonian cycle is not part of the instance;
+membership in NP takes a 3-coloring together with a Hamiltonian cycle as the certificate, and
+planarity is checked in polynomial time.
+
+Cavallaro's thesis proves Theorem 4.5, "3-Coloring is NP-complete on planar Hamiltonian
+graphs", by Lemma 4.6: from a 4-regular planar graph `G` one constructs in polynomial time a
+planar Hamiltonian graph that is 3-colorable if and only if `G` is (merging the cycles of a
+2-factor through added degree-2 vertices), and 3-colorability of planar 4-regular graphs is
+NP-complete by Dailey.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -22,13 +62,6 @@ source problem of Cavallaro's reduction);
 ISGCI, *Information System on Graph Classes and their Inclusions*, class
 "hamiltonian ∩ planar" (gc_1294), problem 3-Colourability: NP-complete.
 -/
-module
-
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 
 @[expose] public section
 
