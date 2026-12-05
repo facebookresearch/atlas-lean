@@ -93,13 +93,12 @@ sequential posted-price benchmark is at most `cStar` times the anonymous pricing
 theorem sequentialPostedPriceBenchmark_le_cStar_mul {n : ℕ} (μ : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (h0 : ∀ i, μ i (Iio 0) = 0) (hreg : ∀ i, IsRegular (μ i)) :
     sequentialPostedPriceBenchmark μ ≤ ENNReal.ofReal cStar * anonymousPricingBenchmark μ := by
-  have hC : 0 < cStar := by linarith [two_le_sharpConstant]
+  have hC : 0 < cStar := by linarith [AnonymousPricingConstant.two_lt_cStar]
   have hμ : ∀ i, IsRegularLaw (μ i) := fun i => isRegularLaw_of_isRegular (h0 i) (hreg i)
   by_cases hAP : anonymousPricingBenchmark μ = ⊤
   · rw [hAP, ENNReal.mul_top (by simpa using hC)]
     exact le_top
   set A := (anonymousPricingBenchmark μ).toReal with hAdef
-  have hA0 : 0 ≤ A := ENNReal.toReal_nonneg
   have hAeq : ENNReal.ofReal A = anonymousPricingBenchmark μ := ENNReal.ofReal_toReal hAP
   have hAP' : ∀ x, 0 ≤ x → anonymousRevenue μ x ≤ A := by
     intro x hx
@@ -108,8 +107,8 @@ theorem sequentialPostedPriceBenchmark_le_cStar_mul {n : ℕ} (μ : Fin n → Me
     exact (ENNReal.ofReal_le_iff_le_toReal hAP).1 h
   refine iSup₂_le fun x hx => ?_
   have hp : ∀ i, 0 ≤ x.2 i := hx.2
-  have hrev := seqRevenue_le_sharpConstant_mul hμ ((List.nodup_finRange n).map x.1.injective)
-    hp hA0 hAP'
+  have hrev := seqRevenue_le_cStar_mul hμ ((List.nodup_finRange n).map x.1.injective)
+    hp hAP'
   rw [← sequentialPostedPriceRevenue_eq_seqRevenue] at hrev
   calc ENNReal.ofReal (sequentialPostedPriceRevenue μ x.1 x.2)
       ≤ ENNReal.ofReal (cStar * A) := ENNReal.ofReal_le_ofReal hrev
@@ -170,7 +169,7 @@ def benchmarkRatios : Set ℝ :=
 /-- **Theorem 1 (Jin, Lu, Tang and Xiao), library benchmarks.** In the asymmetric regular
 setting the supremum of `SPM / AP` is `cStar = 2 + ∫₁^∞ (1 - e^{-Q(x)}) dx`. -/
 theorem isLUB_benchmarkRatios : IsLUB benchmarkRatios cStar := by
-  have hC : 0 < cStar := by linarith [two_le_sharpConstant]
+  have hC : 0 < cStar := by linarith [AnonymousPricingConstant.two_lt_cStar]
   constructor
   · rintro r ⟨n, μ, hprob, h0, hreg, -, -, rfl⟩
     have h := sequentialPostedPriceBenchmark_le_cStar_mul μ h0 hreg
