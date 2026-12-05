@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.FiniteBundleThomComparisons
+public import MathlibExt.AlgebraicGeometry.MotivicIntegerTensorUnit
 
 /-!
 # Source constructions for general bundle Thom and finite-cycle maps
@@ -43,9 +44,6 @@ open MotivicTensorOperations MotivicCycleProducts MotivicCohomologyProducts
 open MotivicPointedProducts MotivicTateThomModels MotivicTorusClassModels
 open MotivicCofiberComparisons GeneralMotivicBundleThom
 open FiniteBundleCycleRealization FiniteBundleThomComparisons
-
-/-- Transport the native integer tensor unit to the fixed lifted coefficient module. -/
-public def_wanted native_integer_coefficient_units : IntegerCoefficientUnits
 
 /-- The computed frame map has its actual restriction to the nonzero complement. -/
 public def_wanted native_frame_complement (k : Type) [Field k]
