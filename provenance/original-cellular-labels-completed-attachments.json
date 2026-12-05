@@ -1,0 +1,17 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/ModelCategory/CompletedAttachmentCorner.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/CompletedComparisonDiagram.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/FixedLabelAttachments.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/NativeAttachCellsFixedLabels.lean",
+    "MathlibExt/AlgebraicTopology/ModelCategory/OriginalCellCofibrationHistory.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/ModelCategory/OriginalLabelsAndCompletionClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/19709",
+  "source_credit": "Original Formal-Math model-category formalization contributors. Retain the original copyright and license.",
+  "adaptation": "Port these original proofs to the Atlas Lean module system and pinned Mathlib. Keep labels, original cell occurrences, pushout maps, chosen cocones, and original cofibration histories. These exact module paths are absent at the current Formal-Math sync pin.",
+  "proof_scope": "Fixed-label attachments, their completed corners and comparison colimit, and the original cellular cofibration history, not construction of the full raw subcomplex front or localization.",
+  "validation": "Five production modules plus the importing client pass focused Lean 4.36 checks. Eight standard-only axiom readbacks."
+}
