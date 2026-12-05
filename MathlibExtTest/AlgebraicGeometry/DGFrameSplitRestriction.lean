@@ -19,7 +19,6 @@ open MathlibExt.CategoryTheory.DGBimoduleEnvelopingModels
 open MathlibExt.AlgebraicGeometry.SimplicialAlgebraGeometry
 open MathlibExt.AlgebraicGeometry.DGFrameCoefficientUnits
 open MathlibExt.AlgebraicTopology.SimplicialAlgebraShuffle
-open WantedExt.AlgebraicGeometry.DGFrameCoefficientUnitsWanted
 open scoped Simplicial
 
 universe u

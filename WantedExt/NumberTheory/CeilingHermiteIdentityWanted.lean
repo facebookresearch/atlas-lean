@@ -15,6 +15,7 @@ public import MathlibExt.NumberTheory.TverbergSumPeriodic
 public import MathlibExt.Algebra.Order.Floor.HalfShift
 public import MathlibExt.NumberTheory.CeilingHermiteIdentityTverbergSumRoundBounds
 public import MathlibExt.NumberTheory.CeilingHermiteIdentityTverbergSumCeilBounds
+public import MathlibExt.NumberTheory.CeilingHermiteIdentityInclExclLikeSumFloorExtrema
 
 /-!
 # Inclusion-exclusion-like sums with floor, ceiling and nearest-integer functions (statements)
@@ -26,7 +27,9 @@ This file states the sharp bounds of Onphaeng, Khemaratchatakumthorn and Pongsri
 where `F` is one of `⌊·⌋` (`j = 1`), `⌈·⌉` (`j = 2`),
 `r⁺(x) = ⌊x + 1/2⌋` (`j = 3`, Mathlib's `round`, see `round_eq`) and
 `r⁻(x) = ⌈x - 1/2⌉` (`j = 4`). The sharp bounds for `f^(r⁺)`, `tverbergSum_round_bounds`, are
-proved in `MathlibExt.NumberTheory.CeilingHermiteIdentityTverbergSumRoundBounds`.
+proved in `MathlibExt.NumberTheory.CeilingHermiteIdentityTverbergSumRoundBounds`, and the extrema
+of `g^(⌊·⌋)`, `inclExclLikeSum_floor_extrema`, are proved in
+`MathlibExt.NumberTheory.CeilingHermiteIdentityInclExclLikeSumFloorExtrema`.
 
 Conventions: the multiset `C = {a_1, …, a_ℓ}` is a tuple `a : Fin ℓ → ℤ`; the modulus `m` is a
 natural number, and at `m = 0` Lean's `x / 0 = 0` makes every term `F 0 = 0`, so statements whose
@@ -40,66 +43,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **Extrema of the floor inclusion-exclusion-like sum.** Let $n \ge 2$ and let $g_1$ be the
-inclusion-exclusion-like sum $g^{(F)}$ in $n$ real variables with $F$ the floor function. Then
-$-2^{n-2} \le g_1(x) \le 2^{n-2} - 1$ for every $x \in \mathbb{R}^n$; the minimum $-2^{n-2}$ is
-attained at the point with all coordinates $1/2$, and the maximum $2^{n-2} - 1$ at the point with
-all coordinates $1/2 - 1/n^2$.
-
-Source: Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
-*Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
-Functions*, INTEGERS 25 (2025), Article A45, Lemma 5. -/
-public theorem_wanted inclExclLikeSum_floor_extrema {n : ℕ} (hn : 2 ≤ n) :
-    (∀ x : Fin n → ℝ, -2 ^ (n - 2) ≤ inclExclLikeSum Int.floor x ∧
-      inclExclLikeSum Int.floor x ≤ 2 ^ (n - 2) - 1) ∧
-      inclExclLikeSum Int.floor (fun _ : Fin n => (1 / 2 : ℝ)) = -2 ^ (n - 2) ∧
-      inclExclLikeSum Int.floor (fun _ : Fin n => 1 / 2 - 1 / (n : ℝ) ^ 2) = 2 ^ (n - 2) - 1
-
-/-- **Bounds for tail sums of Tverberg's ceiling sum.** Let $\ell \ge 2$. For a tuple
-$a = (a_1, \dots, a_\ell)$ of integers and natural numbers $m, K$, let
-$T(a, m, K) = \sum_{k=1}^{K} f^{(\lceil \cdot \rceil)}(a, m, k)$, where $f^{(\lceil \cdot \rceil)}$
-is Tverberg's sum with $F$ the ceiling function. Then
-$-2^{\ell-2} \lfloor m/2 \rfloor \le T(a, m, K) \le 2^{\ell-2} \lfloor m/2 \rfloor$ for all such
-$a, m, K$. Moreover, for every natural number $r$, if $a_i = r$ for every $i$, then
-$T(a, 2r, r) = (-1)^\ell \, 2^{\ell-2} \, r$.
-
-Theorem 8 as recorded asserts this equality for every $K$, which is false: for $\ell = 3$, $m = 2$,
-$a_i = 1$ and $K = 2$ the sum is $0$, not $-2$. The paper's proof establishes it at $K = m/2$,
-which is what is stated here.
-
-Source: Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
-*Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
-Functions*, INTEGERS 25 (2025), Article A45, Theorem 8. -/
-public theorem_wanted tverbergTailSum_ceil_bounds {ℓ : ℕ} (hℓ : 2 ≤ ℓ) :
-    (∀ (a : Fin ℓ → ℤ) (m K : ℕ),
-      -(2 ^ (ℓ - 2) * ((m / 2 : ℕ) : ℤ)) ≤ ∑ k ∈ Finset.Icc 1 K, tverbergSum Int.ceil a m k ∧
-        ∑ k ∈ Finset.Icc 1 K, tverbergSum Int.ceil a m k ≤ 2 ^ (ℓ - 2) * ((m / 2 : ℕ) : ℤ)) ∧
-      ∀ r : ℕ, ∑ k ∈ Finset.Icc 1 r, tverbergSum Int.ceil (fun _ : Fin ℓ => (r : ℤ)) (2 * r) k =
-        (-1) ^ ℓ * 2 ^ (ℓ - 2) * r
-
-/-- **Bounds for two-term tail sums of Tverberg's sum with half-down rounding.** Let
-$r^-(x) = \lceil x - 1/2 \rceil$. For integers $a, b$ and natural numbers $m, K$, let
-$T(a, b, m, K) = \sum_{k=1}^{K} f^{(r^-)}((a, b), m, k)$, where $f^{(r^-)}$ is Tverberg's sum
-with $F = r^-$. Then $-\lfloor m/2 \rfloor \le T(a, b, m, K) \le \lfloor m/2 \rfloor$ for all
-such $a, b, m, K$, and the lower bound is attained: for every natural number $r$,
-$T(r, r, 2r, r) = -r$.
-
-The paper assumes $m, K \ge 1$ and states attainment as an existence claim; here it is stated
-through the witness of the paper's proof, and the claims hold trivially at $m = 0$ or $K = 0$.
-
-Source: Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
-*Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
-Functions*, INTEGERS 25 (2025), Article A45, Theorem 10. -/
-public theorem_wanted tverbergTailSum_roundDown_two_bounds :
-    (∀ (a b : ℤ) (m K : ℕ),
-      -((m / 2 : ℕ) : ℤ) ≤
-          ∑ k ∈ Finset.Icc 1 K, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![a, b] m k ∧
-        ∑ k ∈ Finset.Icc 1 K, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![a, b] m k ≤
-          ((m / 2 : ℕ) : ℤ)) ∧
-      ∀ r : ℕ,
-        ∑ k ∈ Finset.Icc 1 r, tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) ![(r : ℤ), r] (2 * r) k =
-          -(r : ℤ)
 
 end
 
