@@ -29,6 +29,7 @@ public import MathlibExt.Algebra.Polynomial.KasselReutenauerTopCoefficient
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerLaurentCoefficients
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerChebyshevApproximation
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerPositivity
+public import MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerCDivPowEqSum
 
 /-!
 # Pairs of intertwined integer sequences (Kassel–Reutenauer)
@@ -52,6 +53,8 @@ Notation used throughout:
 Proposition 3.1, the positivity of `T̄_k(x)` for real `x ≥ 2`
 (`chebyshevC_eval_pos_of_two_le`), is proved in
 `MathlibExt.Algebra.Polynomial.ChebyshevCPositivity`.
+The theorem `kasselReutenauer_C_div_pow_eq_sum` is proved in
+`MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerCDivPowEqSum`.
 -/
 
 open Polynomial
@@ -182,31 +185,6 @@ public theorem_wanted kasselReutenauerPoly_abs_eval_multiplicative_iff (N : ℤ)
           |(kasselReutenauerPoly m).eval N| * |(kasselReutenauerPoly n).eval N|) ↔
       N = -2 ∨ N = -1 ∨ N = 0 ∨ N = 2
 
-
-/-- **$C_n(q)/q^n$ as a sum over the solutions of $h(h + 1 + 2a) = 2n$.** Let $n \ge 1$, let
-$\bar P_n$ be the Kassel–Reutenauer polynomial, and write $C_n(q)/q^n$ for the Laurent polynomial
-$(q - 2 + q^{-1})\,\bar P_n(q + q^{-1})$ in $\mathbb{Z}[q, q^{-1}]$. Then
-$$\frac{C_n(q)}{q^n} = \sum_{(h, a)} (-1)^h \left(q^a + q^{-a}\right),$$
-where the sum runs over the pairs of integers $(h, a)$ with $1 \le h \le 2n$, $-n \le a \le n$
-and $h(h + 1 + 2a) = 2n$. Moreover, if $h, h'$ are positive integers and $a, a'$ are
-integers with $h(h + 1 + 2a) = 2n$, $h'(h' + 1 + 2a') = 2n$ and $|a| = |a'|$, then $h = h'$
-and $a = a'$.
-
-Every pair of integers $(h, a)$ with $h \ge 1$ and $h(h + 1 + 2a) = 2n$ satisfies $h \le 2n$
-and $|a| \le n$, so the sum runs over all such pairs.
-
-Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
-Journal of Integer Sequences 29 (2026), Article 26.4.4, Lemma 5.2
-(`jis-2026-26.4.4-lem-22`). -/
-public theorem_wanted kasselReutenauer_C_div_pow_eq_sum (n : ℕ) (hn : 1 ≤ n) :
-    (LaurentPolynomial.T 1 - 2 + LaurentPolynomial.T (-1)) *
-        aeval (LaurentPolynomial.T 1 + LaurentPolynomial.T (-1) : LaurentPolynomial ℤ)
-          (kasselReutenauerPoly n) =
-      ∑ p ∈ (Finset.Icc 1 (2 * n) ×ˢ Finset.Icc (-(n : ℤ)) n).filter
-          (fun p : ℕ × ℤ => (p.1 : ℤ) * (p.1 + 1 + 2 * p.2) = 2 * n),
-        (-1) ^ p.1 * (LaurentPolynomial.T p.2 + LaurentPolynomial.T (-p.2)) ∧
-    ∀ h h' : ℕ, ∀ a a' : ℤ, 1 ≤ h → 1 ≤ h' → (h : ℤ) * (h + 1 + 2 * a) = 2 * n →
-      (h' : ℤ) * (h' + 1 + 2 * a') = 2 * n → |a| = |a'| → h = h' ∧ a = a'
 
 /-- **Zeta function of the Hilbert scheme of points on the two-dimensional torus.** Let $p$ be a
 prime, $k \ge 1$, $q = p^k$ and $n \ge 1$. For $m \ge 1$ let $\mathbb{F}_{q^m}$ be the field with

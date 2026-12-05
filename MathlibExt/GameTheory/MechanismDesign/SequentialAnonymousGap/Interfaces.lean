@@ -30,6 +30,9 @@ open MeasureTheory Set Filter Real Topology
 
 namespace MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
 
+open MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
+  (tendsto_Q_atTop)
+
 /-- The published series form of `Q` equals its integral form. -/
 theorem Qgap_eq_integral {p : ℝ} (hp : 1 < p) : Q p = ∫ v in Ioi p, -(dRgap v / v) := by
   have hcont : ContinuousWithinAt Q (Ici p) p :=
@@ -38,7 +41,7 @@ theorem Qgap_eq_integral {p : ℝ} (hp : 1 < p) : Q p = ∫ v in Ioi p, -(dRgap 
     fun x hx => hasDerivAt_Qgap (lt_trans hp hx)
   have hneg : ∀ x ∈ Ioi p, dRgap x / x ≤ 0 :=
     fun x hx => (dRgap_div_neg (lt_trans hp hx)).le
-  have h := integral_Ioi_of_hasDerivAt_of_nonpos hcont hder hneg tendsto_Qgap_atTop
+  have h := integral_Ioi_of_hasDerivAt_of_nonpos hcont hder hneg tendsto_Q_atTop
   rw [integral_neg, h]
   ring
 
@@ -47,7 +50,7 @@ theorem integrableOn_neg_dRgap_div {p : ℝ} (hp : 1 < p) :
     IntegrableOn (fun v => -(dRgap v / v)) (Ioi p) :=
   (integrableOn_Ioi_deriv_of_nonpos (hasDerivAt_Qgap hp).continuousAt.continuousWithinAt
     (fun _ hx => hasDerivAt_Qgap (lt_trans hp hx))
-    (fun _ hx => (dRgap_div_neg (lt_trans hp hx)).le) tendsto_Qgap_atTop).neg
+    (fun _ hx => (dRgap_div_neg (lt_trans hp hx)).le) tendsto_Q_atTop).neg
 
 /-- The lower-bound family with the limiting triangular law `TRI(∞)` and triangular laws only:
 anonymous revenue at most `1` at every nonnegative price, and `1 + seqRevenueList l ≥ C* - ε`,
@@ -99,7 +102,7 @@ theorem exists_equalRevenue_triangular_family {ε : ℝ} (hε : 0 < ε) :
     have h2 : survProd l * q ≥ survProd l - η := by
       have : 1 - η ≤ q := le_max_right _ _
       nlinarith
-    rw [sharpConstant_eq]
+    rw [cStar]
     linarith
 
 end MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap

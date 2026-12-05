@@ -19,7 +19,7 @@ public import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.Laws
 
 Jin, Lu, Tang and Xiao, *Tight revenue gaps among simple mechanisms*, Theorem 1.
 
-* `seqRevenue_le_sharpConstant_mul` (upper bound) is in `Theorem.lean`.
+* `seqRevenue_le_cStar_mul` (upper bound) is in `Theorem.lean`.
 * `exists_regular_family`: for every `ε > 0` a finite family of independent regular buyers
   (one limiting triangular law `TRI(∞)`, finitely many triangular laws and one deterministic
   value `1`) has best anonymous revenue exactly `1` over nonnegative prices and a sequential
@@ -36,6 +36,9 @@ library benchmarks.
 open MeasureTheory Set Filter Real Topology
 
 namespace MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap
+
+open MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
+  (neg_log_le_inv Q_pos)
 
 /-! ### Choice of the grid -/
 
@@ -79,7 +82,7 @@ lemma gridInstance_params {b δ : ℝ} (hδ : 0 < δ) {n : ℕ} (hn : 1 < b - n 
 constraint (C3.1), with excess revenue at least `∫₁^∞ (1 - e^{-Q}) - ε`. -/
 theorem exists_grid {ε : ℝ} (hε : 0 < ε) :
     ∃ l : List (ℝ × ℝ), (∀ a ∈ l, 0 < a.1 ∧ 0 < a.2 ∧ a.2 < 1) ∧
-      (∀ x, 1 < x → 1 - (x ^ 2)⁻¹ ≤ triProd l x) ∧ gapIntegral - ε ≤ excess l := by
+      (∀ x, 1 < x → 1 - (x ^ 2)⁻¹ ≤ triProd l x) ∧ (∫ t in Ioi 1, integrand t) - ε ≤ excess l := by
   -- reduce to `ε ≤ 1`
   set e := min ε 1 with he
   have he0 : 0 < e := lt_min hε one_pos
@@ -98,9 +101,9 @@ theorem exists_grid {ε : ℝ} (hε : 0 < ε) :
                         positivity
   set C1 := M + Q a / a + 1 / (a - 1) with hC1def
   have hC1 : 0 < C1 := by
-    have := Qgap_pos ha1
+    have := Q_pos ha1
     have : 0 < 1 / (a - 1) := by apply div_pos one_pos; linarith
-    have : 0 ≤ Q a / a := div_nonneg (Qgap_pos ha1).le (by linarith)
+    have : 0 ≤ Q a / a := div_nonneg (Q_pos ha1).le (by linarith)
     linarith
   set dmax := min (a - 1) (e / (16 * C1)) with hdmax
   have hdmax0 : 0 < dmax := lt_min (by linarith) (by positivity)
@@ -127,7 +130,7 @@ theorem exists_grid {ε : ℝ} (hε : 0 < ε) :
     have hb1 : 1 < b := by linarith
     have h1 : Rgap b / b = -log (1 - (b ^ 2)⁻¹) := by unfold Rgap; field_simp
     rw [h1]
-    refine (neg_log_one_sub_inv_sq_le hb1).trans ?_
+    refine (neg_log_le_inv hb1).trans ?_
     have hb3 : b ≤ b ^ 2 - 1 := by nlinarith
     calc 1 / (b ^ 2 - 1) ≤ 1 / b := one_div_le_one_div_of_le (by linarith) hb3
       _ ≤ 1 / (64 / e) := one_div_le_one_div_of_le (by positivity) hbe
@@ -143,7 +146,7 @@ theorem exists_grid {ε : ℝ} (hε : 0 < ε) :
     rw [this, e1]; linarith
   have hs0 : 0 ≤ s := by
     have := (Rgap_pos (by linarith : (1 : ℝ) < b))
-    have := (Qgap_pos ha1)
+    have := (Q_pos ha1)
     rw [hs]; positivity
   have ht1 : 0 ≤ 1 - δ / (a - 1) := by rw [sub_nonneg, div_le_one (by linarith)]; exact hδ1
   have hθlo : 1 - e / 8 ≤ gridTheta a b δ := by
@@ -164,11 +167,11 @@ theorem exists_grid {ε : ℝ} (hε : 0 < ε) :
       linarith
     nlinarith [exp_pos (-Q a)]
   have hX3 : potential a - potential b ≤ 3 := by
-    have h1 : potential a ≤ gapIntegral := potential_le ha1
+    have h1 : potential a ≤ (∫ t in Ioi 1, integrand t) := potential_le ha1
     have := potential_nonneg (by linarith : (1 : ℝ) < b)
     have := gapIntegral_le_three
     linarith
-  have hXlo : gapIntegral - e / 16 - e / 16 ≤ potential a - potential b := by
+  have hXlo : (∫ t in Ioi 1, integrand t) - e / 16 - e / 16 ≤ potential a - potential b := by
     have h1 := gapIntegral_le_potential_add ha1
     have h2 := potential_le_four_div hb2
     have h3 : 4 / b ≤ e / 16 := by
@@ -328,7 +331,7 @@ theorem exists_regular_family {ε : ℝ} (hε : 0 < ε) :
     exact ⟨ι, hι, μ, order, price, h1, h2, h2', h3, h4, h5, by linarith [min_le_left ε 1]⟩
   intro ε hε hε1
   obtain ⟨l, hl, hc, hex⟩ := exists_grid (ε := ε / 2) (by linarith)
-  have hK0 := gapIntegral_nonneg
+  have hK0 := integral_Ioi_nonneg_of_gt le_rfl
   have hK3 := gapIntegral_le_three
   obtain ⟨N, hN⟩ := exists_nat_gt (10 / ε)
   have hN0 : (0 : ℝ) < N := lt_trans (div_pos (by norm_num) hε) hN
@@ -336,7 +339,7 @@ theorem exists_regular_family {ε : ℝ} (hε : 0 < ε) :
     familyOrder_nodup, mem_familyOrder, familyPrice_nonneg hl hN0.le,
     fun x hx => familyAP_le_one hl hc hx,
     familyAP_one hl, ?_⟩
-  rw [familySeqRevenue_eq hl hN0, sharpConstant_eq]
+  rw [familySeqRevenue_eq hl hN0, cStar]
   have h1 : (N : ℝ) / (N + 1) = 1 - 1 / (N + 1) := by field_simp; ring
   have h2 : 1 / (N + 1) ≤ ε / 10 := by
     rw [div_le_div_iff₀ (by linarith) (by norm_num)]
@@ -344,7 +347,7 @@ theorem exists_regular_family {ε : ℝ} (hε : 0 < ε) :
     linarith
   have h3 : (0 : ℝ) ≤ 1 / (N + 1) := by positivity
   rw [h1]
-  have hbig : 2 + gapIntegral - ε / 2 ≤ 2 + excess l := by linarith
+  have hbig : 2 + (∫ t in Ioi 1, integrand t) - ε / 2 ≤ 2 + excess l := by linarith
   have h4 : (1 : ℝ) / (N + 1) ≤ 1 := by rw [div_le_one (by linarith)]; linarith
   have hw : (0 : ℝ) ≤ 1 - 1 / (N + 1) := by linarith
   by_cases hpos : 2 + excess l ≤ 5
@@ -354,7 +357,7 @@ theorem exists_regular_family {ε : ℝ} (hε : 0 < ε) :
   · push Not at hpos
     have k1 : (1 - 1 / ((N : ℝ) + 1)) * 5 ≤ (1 - 1 / ((N : ℝ) + 1)) * (2 + excess l) :=
       mul_le_mul_of_nonneg_left hpos.le hw
-    have k2 : 2 + gapIntegral - ε ≤ (1 - 1 / ((N : ℝ) + 1)) * 5 := by nlinarith
+    have k2 : 2 + (∫ t in Ioi 1, integrand t) - ε ≤ (1 - 1 / ((N : ℝ) + 1)) * 5 := by nlinarith
     linarith
 
 /-! ### The supremum -/
@@ -374,7 +377,7 @@ theorem isLUB_sequentialAnonymousRatios : IsLUB sequentialAnonymousRatios cStar 
   constructor
   · rintro r ⟨ι, _, μ, order, price, A, hμ, hnd, hp, hA, hlub, rfl⟩
     rw [div_le_iff₀ hA]
-    exact seqRevenue_le_sharpConstant_mul hμ hnd hp hA.le fun x hx => hlub.1 ⟨x, hx, rfl⟩
+    exact seqRevenue_le_cStar_mul hμ hnd hp fun x hx => hlub.1 ⟨x, hx, rfl⟩
   · intro c hc
     apply le_of_forall_pos_le_add
     intro ε hε
