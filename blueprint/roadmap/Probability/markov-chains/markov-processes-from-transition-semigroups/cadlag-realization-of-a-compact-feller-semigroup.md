@@ -22,7 +22,11 @@ Let $E$ be a compact metric space, and let $(T_t)_{t\geq 0}$ be a semigroup of p
 
 ## Proof
 
-The kernel of $I$ is pointwise Dirac and the kernel of $T_sT_t$ is the composition of the kernels of $T_s$ and $T_t$. Kernels with the same integrals against every continuous test function agree, so $T_0=I$ and $T_{s+t}=T_sT_t$ give $K_0(x,\cdot)=\delta_x$ and Chapman–Kolmogorov for the representing kernels. Fix the initial law $\nu$. Apply the path-measure construction for a prescribed initial law to obtain $P_\nu$ and the deterministic-time Markov identity for its coordinate process. This step does not mix full path measures across starting points.
+The kernel of $I$ is pointwise Dirac and the kernel of $T_sT_t$ is the composition of the kernels of $T_s$ and $T_t$. Kernels with the same integrals against every continuous test function agree, so $T_0=I$ and $T_{s+t}=T_sT_t$ give $K_0(x,\cdot)=\delta_x$ and Chapman–Kolmogorov for the representing kernels.
+
+Strong continuity and the contraction law give $\|T_tf-T_sf\|_\infty\le\|T_{|t-s|}f-f\|_\infty$ for $f\in C(E)$, so $(t,x)\mapsto T_tf(x)$ is jointly continuous. For a nonempty closed set $F\subseteq E$, the continuous functions $y\mapsto\max(1-n d(y,F),0)$ decrease to $\mathbf 1_F$. Their kernel integrals converge to $K_t(x,F)$, which is therefore jointly Borel. The Borel sets $A$ for which $(t,x)\mapsto K_t(x,A)$ is Borel are closed under complements and countable disjoint unions and include the closed sets. The pi-lambda theorem gives joint Borel measurability for every Borel $A$.
+
+Fix the initial law $\nu$. Apply the path-measure construction for a prescribed initial law to obtain $P_\nu$ and the deterministic-time Markov identity for its coordinate process. This step does not mix full path measures across starting points.
 
 For $f\in C(E)$ nonnegative and $\lambda>0$, set $R_\lambda f=\int_0^\infty e^{-\lambda u}T_uf\,du$, with the integral in $C(E)$. The semigroup law gives
 
