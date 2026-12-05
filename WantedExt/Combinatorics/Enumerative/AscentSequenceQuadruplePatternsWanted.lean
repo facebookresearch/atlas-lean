@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.Enumerative.MotzkinNumber
 public import MathlibExt.Combinatorics.Enumerative.WeakAscentClass86
 public import MathlibExt.Combinatorics.Enumerative.WeakAscentWilfClass162
 public import MathlibExt.Combinatorics.Enumerative.WeakAscentWilfClass205
+public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass61
 
 namespace MetaMathlibExt
 
@@ -207,19 +208,6 @@ public theorem_wanted reducible_pattern_sets :
         List (Finset (List ℕ) × Finset (List ℕ))),
       ∀ n : ℕ, ascentAvoiders CB.2 n = ascentAvoiders CB.1 n ∧
         weakAscentAvoiders CB.2 n = weakAscentAvoiders CB.1 n
-
-/-- **Weak-ascent Wilf equivalence in Class 61.** For every natural number $n$, the number of
-weak ascent sequences of length $n$ avoiding every pattern in $\{010, 011, 102, 201\}$ equals the
-number avoiding every pattern in $\{010, 011, 120, 201\}$.
-
-That is, the two sets are WA-Wilf equivalent.
-
-Source: David Callan and Toufik Mansour, *Ascent Sequences and Weak Ascent Sequences
-Avoiding a Quadruple of Length-3 Patterns*, INTEGERS 25 (2025), Article A80,
-Theorem 6 (`integers-2025-A80-thm-6`). -/
-public theorem_wanted weakAscent_wilf_class61 (n : ℕ) :
-    (weakAscentAvoiders {[0, 1, 0], [0, 1, 1], [1, 0, 2], [2, 0, 1]} n).ncard =
-      (weakAscentAvoiders {[0, 1, 0], [0, 1, 1], [1, 2, 0], [2, 0, 1]} n).ncard
 
 /-- **Generating function for weak ascent sequences avoiding 101, 102, 110 and 201.** Let $a_n$
 be the number of weak ascent sequences of length $n$ that avoid each of the patterns $101$,
