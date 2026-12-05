@@ -928,4 +928,217 @@ private lemma tendsto_growthRate_dispersal_atTop (ε : ℝ) {T : ℝ} (hT : 0 < 
   field_simp
   ring
 
+/-! ### The threshold in the period -/
+
+-- `F(T) = arsinh μ(m, T) - (m + ε) T`, which is `T Δ(ε, m, T)`.
+private noncomputable def scaledRate (ε m T : ℝ) : ℝ := Real.arsinh (mu m T) - (m + ε) * T
+
+private lemma growthRate_eq_scaledRate_div (ε m : ℝ) {T : ℝ} (hT : T ≠ 0) :
+    growthRate ε m T = scaledRate ε m T / T := by
+  rw [growthRate_eq_arsinh, scaledRate]
+  field_simp
+
+private lemma scaledRate_zero (ε m : ℝ) : scaledRate ε m 0 = 0 := by
+  simp [scaledRate, mu]
+
+-- The derivative of `F` is `slope m T - (m + ε)`.
+private noncomputable def slope (m T : ℝ) : ℝ :=
+  m * Real.cosh (√(1 + m ^ 2) * T) / √(1 + mu m T ^ 2)
+
+private lemma hasDerivAt_scaledRate (ε m T : ℝ) :
+    HasDerivAt (scaledRate ε m) (slope m T - (m + ε)) T := by
+  have h := ((hasDerivAt_mu m T).arsinh).sub ((hasDerivAt_id' T).const_mul (m + ε))
+  have hf : scaledRate ε m = fun T => Real.arsinh (mu m T) - (m + ε) * T := rfl
+  rw [hf]
+  convert h using 1
+  rw [slope, smul_eq_mul, mul_one]
+  ring
+
+private lemma continuous_scaledRate (ε m : ℝ) : Continuous (scaledRate ε m) :=
+  continuous_iff_continuousAt.2 fun T => (hasDerivAt_scaledRate ε m T).continuousAt
+
+private lemma slope_eq (m T : ℝ) :
+    slope m T = √(1 + m ^ 2) * ((m * Real.cosh (√(1 + m ^ 2) * T)) /
+      √(1 + (m * Real.cosh (√(1 + m ^ 2) * T)) ^ 2)) := by
+  have hω := omega_pos m
+  have hω2 := omega_sq m
+  have hch := Real.cosh_sq (√(1 + m ^ 2) * T)
+  have h1 : 1 + mu m T ^ 2 =
+      (1 + (m * Real.cosh (√(1 + m ^ 2) * T)) ^ 2) / √(1 + m ^ 2) ^ 2 := by
+    rw [mu, eq_div_iff (by positivity)]
+    field_simp
+    linear_combination (-m ^ 2) * hch + hω2
+  rw [slope, h1, Real.sqrt_div' _ (by positivity), Real.sqrt_sq hω.le]
+  field_simp
+
+private lemma div_sqrt_strictMonoOn : StrictMonoOn (fun y : ℝ => y / √(1 + y ^ 2)) (Ici 0) := by
+  intro y hy z hz hyz
+  simp only [mem_Ici] at hy hz
+  rw [div_lt_div_iff₀ (by positivity) (by positivity)]
+  have h1 : (y * √(1 + z ^ 2)) ^ 2 < (z * √(1 + y ^ 2)) ^ 2 := by
+    rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
+    nlinarith
+  exact lt_of_pow_lt_pow_left₀ 2 (by positivity) h1
+
+private lemma slope_strictMonoOn {m : ℝ} (hm : 0 < m) : StrictMonoOn (slope m) (Ici 0) := by
+  have hω := omega_pos m
+  intro a ha b hb hab
+  simp only [mem_Ici] at ha hb
+  rw [slope_eq, slope_eq]
+  refine mul_lt_mul_of_pos_left ?_ hω
+  have hc : Real.cosh (√(1 + m ^ 2) * a) < Real.cosh (√(1 + m ^ 2) * b) := by
+    rw [Real.cosh_lt_cosh, abs_of_nonneg (by positivity), abs_of_nonneg (by positivity)]
+    exact mul_lt_mul_of_pos_left hab hω
+  exact div_sqrt_strictMonoOn (mem_Ici.2 (by positivity)) (mem_Ici.2 (by positivity))
+    (mul_lt_mul_of_pos_left hc hm)
+
+private lemma strictConvexOn_scaledRate (ε : ℝ) {m : ℝ} (hm : 0 < m) :
+    StrictConvexOn ℝ (Ici 0) (scaledRate ε m) := by
+  apply StrictMonoOn.strictConvexOn_of_deriv (convex_Ici 0) (continuous_scaledRate ε m).continuousOn
+  rw [interior_Ici]
+  intro a ha b hb hab
+  rw [(hasDerivAt_scaledRate ε m a).deriv, (hasDerivAt_scaledRate ε m b).deriv]
+  have := slope_strictMonoOn hm (mem_Ici.2 (le_of_lt ha)) (mem_Ici.2 (le_of_lt hb)) hab
+  linarith
+
+-- A period below which there is no inflation, for every dispersal rate.
+private noncomputable def periodBound (ε : ℝ) : ℝ :=
+  Real.log (1 + ε / ((1 - ε ^ 2) / (2 * ε))) / √(1 + ((1 - ε ^ 2) / (2 * ε)) ^ 2)
+
+private lemma periodBound_pos {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) : 0 < periodBound ε := by
+  have hmo : 0 < (1 - ε ^ 2) / (2 * ε) := div_pos (by nlinarith) (by positivity)
+  unfold periodBound
+  exact div_pos (Real.log_pos (by linarith [div_pos hε hmo])) (omega_pos _)
+
+private lemma slope_lt {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) {m : ℝ} (hm : 0 < m) {ξ : ℝ}
+    (hξ : 0 ≤ ξ) (hξ' : ξ < periodBound ε) : slope m ξ < m + ε := by
+  set mo := (1 - ε ^ 2) / (2 * ε) with hmo_def
+  have hmo : 0 < mo := div_pos (by nlinarith) (by positivity)
+  have hω := omega_pos m
+  have hω2 := omega_sq m
+  set ω := √(1 + m ^ 2) with hω_def
+  set c := Real.cosh (ω * ξ) with hc_def
+  have hc1 : 1 ≤ c := Real.one_le_cosh _
+  rw [slope_eq, ← hω_def, ← hc_def, ← mul_div_assoc, div_lt_iff₀ (by positivity)]
+  have hrhs : 0 < (m + ε) * √(1 + (m * c) ^ 2) := by positivity
+  refine lt_of_pow_lt_pow_left₀ 2 hrhs.le ?_
+  rw [show (ω * (m * c)) ^ 2 = ω ^ 2 * (m * c) ^ 2 by ring,
+    show ((m + ε) * √(1 + (m * c) ^ 2)) ^ 2 = (m + ε) ^ 2 * (1 + (m * c) ^ 2) by
+      rw [mul_pow, Real.sq_sqrt (by positivity)], hω2]
+  have hmc : m * c < m + ε ∨ mo ≤ m := by
+    by_cases hm' : mo ≤ m
+    · exact Or.inr hm'
+    · left
+      rw [not_le] at hm'
+      have hωo : ω ≤ √(1 + mo ^ 2) := Real.sqrt_le_sqrt (by nlinarith)
+      have hcexp : c ≤ Real.exp (√(1 + mo ^ 2) * ξ) := by
+        calc c ≤ Real.cosh (√(1 + mo ^ 2) * ξ) := by
+              rw [hc_def, Real.cosh_le_cosh, abs_of_nonneg (by positivity),
+                abs_of_nonneg (by positivity : (0 : ℝ) ≤ √(1 + mo ^ 2) * ξ)]
+              exact mul_le_mul_of_nonneg_right hωo hξ
+          _ ≤ Real.exp (√(1 + mo ^ 2) * ξ) := by
+              rw [Real.cosh_eq]
+              have : Real.exp (-(√(1 + mo ^ 2) * ξ)) ≤ Real.exp (√(1 + mo ^ 2) * ξ) :=
+                Real.exp_le_exp.2 (by nlinarith [Real.sqrt_nonneg (1 + mo ^ 2)])
+              linarith
+      have hexp : Real.exp (√(1 + mo ^ 2) * ξ) < 1 + ε / mo := by
+        have h := (lt_div_iff₀ (omega_pos mo)).1 hξ'
+        rw [mul_comm] at h
+        calc Real.exp (√(1 + mo ^ 2) * ξ) < Real.exp (Real.log (1 + ε / mo)) :=
+              Real.exp_lt_exp.2 h
+          _ = 1 + ε / mo := Real.exp_log (by positivity)
+      have hεm : ε / mo < ε / m := div_lt_div_of_pos_left hε hm hm'
+      have : c < 1 + ε / m := by linarith
+      calc m * c < m * (1 + ε / m) := mul_lt_mul_of_pos_left this hm
+        _ = m + ε := by field_simp
+  rcases hmc with hmc | hmo'
+  · have h1 : (m * c) ^ 2 < (m + ε) ^ 2 := by
+      have : 0 ≤ m * c := by positivity
+      nlinarith
+    have h2 : m ^ 2 * (m * c) ^ 2 ≤ (m + ε) ^ 2 * (m * c) ^ 2 := by
+      apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
+      nlinarith
+    nlinarith
+  · have h1 : 1 + m ^ 2 ≤ (m + ε) ^ 2 := by
+      have : 1 - ε ^ 2 ≤ 2 * ε * m := by
+        rw [hmo_def, div_le_iff₀ (by positivity)] at hmo'
+        linarith
+      nlinarith
+    have h2 : 0 < (m * c) ^ 2 := by positivity
+    nlinarith
+
+private lemma growthRate_neg_of_lt_periodBound {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) {m T : ℝ}
+    (hm : 0 < m) (hT : 0 < T) (hT0 : T < periodBound ε) : growthRate ε m T < 0 := by
+  have hanti : StrictAntiOn (scaledRate ε m) (Icc 0 T) := by
+    apply strictAntiOn_of_deriv_neg (convex_Icc 0 T) (continuous_scaledRate ε m).continuousOn
+    rw [interior_Icc]
+    intro ξ hξ
+    rw [(hasDerivAt_scaledRate ε m ξ).deriv]
+    linarith [slope_lt hε hε1 hm hξ.1.le (hξ.2.trans hT0)]
+  have h := hanti (left_mem_Icc.2 hT.le) (right_mem_Icc.2 hT.le) hT
+  rw [scaledRate_zero] at h
+  rw [growthRate_eq_scaledRate_div ε m hT.ne']
+  exact div_neg_of_neg_of_pos h hT
+
+private lemma exists_threshold {ε : ℝ} (hε : 0 < ε) (hε1 : ε < 1) {m : ℝ} (hm : 0 < m)
+    (hmo : m < (1 - ε ^ 2) / (2 * ε)) :
+    ∃ Tstar, periodBound ε ≤ Tstar ∧ (∀ T, 0 < T → T < Tstar → growthRate ε m T < 0) ∧
+      ∀ T, Tstar < T → 0 < growthRate ε m T := by
+  have hT0 := periodBound_pos hε hε1
+  set T₀ := periodBound ε with hT₀_def
+  have hlimpos : 0 < √(1 + m ^ 2) - (m + ε) := by
+    have h1 : (m + ε) ^ 2 < 1 + m ^ 2 := by
+      rw [lt_div_iff₀ (by positivity)] at hmo
+      nlinarith
+    have h2 : m + ε < √(1 + m ^ 2) := by
+      rw [show m + ε = √((m + ε) ^ 2) from (Real.sqrt_sq (by positivity)).symm]
+      exact Real.sqrt_lt_sqrt (by positivity) h1
+    linarith
+  obtain ⟨T₂, hT₂, hT₂pos⟩ := ((tendsto_growthRate_atTop ε hm).eventually
+    (lt_mem_nhds hlimpos)).and (eventually_gt_atTop 0) |>.exists
+  have hF₂ : 0 < scaledRate ε m T₂ := by
+    rw [growthRate_eq_scaledRate_div ε m hT₂pos.ne'] at hT₂
+    exact (div_pos_iff_of_pos_right hT₂pos).1 hT₂
+  have hF₁ : scaledRate ε m (T₀ / 2) < 0 := by
+    have h := growthRate_neg_of_lt_periodBound hε hε1 hm (by positivity) (by linarith : T₀ / 2 < T₀)
+    rw [growthRate_eq_scaledRate_div ε m (by positivity)] at h
+    exact (div_neg_iff.1 h).elim (fun h => absurd h.2 (by linarith)) fun h => h.1
+  have hT₂T₀ : T₀ / 2 < T₂ := by
+    by_contra hle
+    rw [not_lt] at hle
+    have := growthRate_neg_of_lt_periodBound hε hε1 hm hT₂pos (by linarith)
+    linarith
+  obtain ⟨Tstar, hTstar, hFstar⟩ := intermediate_value_Icc hT₂T₀.le
+    (continuous_scaledRate ε m).continuousOn ⟨hF₁.le, hF₂.le⟩
+  have hTstar_pos : 0 < Tstar := by linarith [hTstar.1]
+  have hconv := strictConvexOn_scaledRate ε hm
+  have hTstar0 : T₀ ≤ Tstar := by
+    by_contra hlt
+    rw [not_le] at hlt
+    have h := growthRate_neg_of_lt_periodBound hε hε1 hm hTstar_pos hlt
+    rw [growthRate_eq_scaledRate_div ε m hTstar_pos.ne', hFstar, zero_div] at h
+    exact lt_irrefl 0 h
+  refine ⟨Tstar, hTstar0, fun T hT hTT => ?_, fun T hTT => ?_⟩
+  · have ha : (0 : ℝ) < 1 - T / Tstar := by rw [sub_pos, div_lt_one hTstar_pos]; exact hTT
+    have h := hconv.2 (mem_Ici.2 (le_refl (0 : ℝ))) (mem_Ici.2 hTstar_pos.le) hTstar_pos.ne ha
+      (div_pos hT hTstar_pos) (by ring)
+    simp only [smul_eq_mul, mul_zero, zero_add, scaledRate_zero, hFstar, mul_zero, add_zero] at h
+    rw [div_mul_cancel₀ T hTstar_pos.ne'] at h
+    rw [growthRate_eq_scaledRate_div ε m hT.ne']
+    exact div_neg_of_neg_of_pos h hT
+  · have hT : 0 < T := hTstar_pos.trans hTT
+    have ha : (0 : ℝ) < 1 - Tstar / T := by rw [sub_pos, div_lt_one hT]; exact hTT
+    have h := hconv.2 (mem_Ici.2 (le_refl (0 : ℝ))) (mem_Ici.2 hT.le) hT.ne ha
+      (div_pos hTstar_pos hT) (by ring)
+    simp only [smul_eq_mul, mul_zero, zero_add, scaledRate_zero] at h
+    rw [div_mul_cancel₀ Tstar hT.ne', hFstar] at h
+    rw [growthRate_eq_scaledRate_div ε m hT.ne']
+    have : 0 < scaledRate ε m T := by
+      by_contra hle
+      rw [not_lt] at hle
+      have : Tstar / T * scaledRate ε m T ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos (div_pos hTstar_pos hT).le hle
+      linarith
+    exact div_pos this hT
+
 end Domains.Biology.Ecology.TwoPatchPeriodicInflation
