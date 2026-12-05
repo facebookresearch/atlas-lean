@@ -15,6 +15,9 @@ import MathlibExt.Analysis.ODE.DiscreteDelay
 import MathlibExt.Analysis.ODE.ScalarLinearIntegratingFactor
 import MathlibExt.Probability.BinomialPoissonLimit
 import Mathlib.Topology.Algebra.Order.Floor
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.ODE.Gronwall
+import MathlibExt.Analysis.ODE.InvariantRegions
 
 /-!
 # Long-genome limit of Eigen's quasispecies model
@@ -1765,5 +1768,36 @@ theorem tendsto_moran_trajectory (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0
     congr 1
     rw [← hfin n (fun i => f i * mutationWeight κ (ℓ n) (q n) i k)]
     exact Finset.sum_congr rfl fun i _ => by ring
+
+/-! ### Convergence of the trajectories of Eigen's model -/
+
+-- Solutions of Eigen's finite system started in the simplex stay in it.
+private theorem eigen_mem_simplex (hκ : 2 ≤ κ) (hq0 : 0 ≤ q) (hq1 : q ≤ 1)
+    {f : Fin (ℓ + 1) → ℝ} (hf : ∀ i, 0 ≤ f i) {x : ℝ → Fin (ℓ + 1) → ℝ}
+    (hx : ∀ t, 0 ≤ t → HasDerivAt x (eigenField f (mutationMatrix κ ℓ q) (x t)) t)
+    (hx0 : ∀ i, 0 ≤ x 0 i) (hx1 : ∑ i, x 0 i = 1) {t : ℝ} (ht : 0 ≤ t) :
+    (∀ i, 0 ≤ x t i) ∧ ∑ i, x t i = 1 := by
+  have hM1 := sum_mutationMatrix κ ℓ q
+  refine ⟨fun i => ?_, MetaMathlibExt.Matrix.sum_eq_one_of_hasDerivAt_vecMul_sub
+    (W := Matrix.diagonal f * mutationMatrix κ ℓ q)
+    (fun s hs => by rw [← eigenField_eq_vecMul_sub hM1]; exact hx s hs) hx1 ht⟩
+  have hF : LocallyLipschitz (eigenField f (mutationMatrix κ ℓ q)) := by
+    refine ContDiff.locallyLipschitz (𝕂 := ℝ) ?_
+    unfold eigenField
+    refine contDiff_pi.2 fun k => ?_
+    fun_prop
+  refine MetaMathlibExt.orthant_invariant_of_boundary_nonneg hF (fun y hy k hk => ?_)
+    (convex_Ici 0) (fun s hs => hx s hs) (Set.mem_Ici.2 le_rfl) hx0 t ht ht i
+  simp only [eigenField, hk, zero_mul, sub_zero]
+  exact Finset.sum_nonneg fun j _ => mul_nonneg (mul_nonneg (hy j) (hf j))
+    (mutationWeight_nonneg hκ hq0 hq1 j k)
+
+-- The coordinates of a solution of the infinite system solve the coordinate equations.
+private theorem hasDerivAt_coord {y : ℝ → ℓ¹(ℕ, ℝ)} (hy : IsInfiniteSolution f a y) (k : ℕ)
+    {s : ℝ} (hs : 0 ≤ s) : HasDerivAt (fun s => y s k) (infiniteField f a (y s) k) s := by
+  obtain ⟨v, hv, hvf⟩ := hy s hs
+  have h := (lp.evalCLM ℝ (fun _ : ℕ => ℝ) 1 k).hasFDerivAt.comp_hasDerivAt s hv
+  rw [← congrFun hvf k]
+  exact h
 
 end Domains.Biology.Dynamics.QuasispeciesLongGenome
