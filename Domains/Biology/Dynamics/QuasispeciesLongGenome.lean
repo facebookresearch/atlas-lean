@@ -1240,6 +1240,68 @@ private theorem mutationWeight_nonneg (hκ : 2 ≤ κ) (hq0 : 0 ≤ q) (hq1 : q 
     · exact mutation_term_nonneg hκ hq0 hq1 i b c
     · exact le_rfl
 
+-- In the long-genome regime, for nonnegative `Xₙ` of total mass at most one converging
+-- coordinatewise to `y`, `∑_{i ≤ ℓₙ} Xₙ,ᵢ f(i) M(i, k) → ∑_{i ≤ k} yᵢ f(i) e^{-a} a^{k-i}/(k-i)!`.
+private theorem tendsto_sum_mutationWeight (hκ : 2 ≤ κ) (ha : 0 ≤ a) {B : ℝ}
+    (hB : ∀ k, |f k| ≤ B) {ℓ : ℕ → ℕ} {q : ℕ → ℝ} (hq : ∀ n, 0 ≤ q n ∧ q n ≤ 1)
+    (hℓ : Tendsto ℓ atTop atTop) (hq0 : Tendsto q atTop (𝓝 0))
+    (hℓq : Tendsto (fun n => (ℓ n : ℝ) * q n) atTop (𝓝 a)) {X : ℕ → ℕ → ℝ} {y : ℕ → ℝ}
+    (hX0 : ∀ n i, 0 ≤ X n i) (hX1 : ∀ n, ∑ i ∈ Finset.range (ℓ n + 1), X n i ≤ 1)
+    (hX : ∀ i, Tendsto (fun n => X n i) atTop (𝓝 (y i))) (k : ℕ) :
+    Tendsto (fun n => ∑ i ∈ Finset.range (ℓ n + 1),
+      X n i * (f i * mutationWeight κ (ℓ n) (q n) i k)) atTop
+      (𝓝 (∑ i ∈ Finset.range (k + 1), y i * f i *
+        (Real.exp (-a) * a ^ (k - i) / (k - i).factorial))) := by
+  have hM0 : ∀ n i k, 0 ≤ mutationWeight κ (ℓ n) (q n) i k := fun n i k =>
+    mutationWeight_nonneg hκ (hq n).1 (hq n).2 i k
+  obtain ⟨A, hA⟩ := (Metric.isBounded_range_of_tendsto _ hℓq).exists_norm_le
+  have hA' : ∀ n, (ℓ n : ℝ) * q n ≤ A := fun n =>
+    le_trans (Real.le_norm_self _) (hA _ ⟨n, rfl⟩)
+  have hmain : Tendsto (fun n => ∑ i ∈ Finset.range (k + 1),
+      X n i * (f i * mutationWeight κ (ℓ n) (q n) i k)) atTop
+      (𝓝 (∑ i ∈ Finset.range (k + 1), y i * f i *
+        (Real.exp (-a) * a ^ (k - i) / (k - i).factorial))) := by
+    refine tendsto_finsetSum _ fun i hi => ?_
+    have := (hX i).mul ((tendsto_mutationWeight (κ := κ) ha hq hℓ hq0 hℓq
+      (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))).const_mul (f i))
+    simpa only [mul_assoc] using this
+  have hrem : Tendsto (fun n => ∑ i ∈ Finset.Ico (k + 1) (ℓ n + 1),
+      X n i * (f i * mutationWeight κ (ℓ n) (q n) i k)) atTop (𝓝 0) := by
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    have hB1 : 0 < |B| + 1 := by positivity
+    have hε' : 0 < ε / (2 * (|B| + 1)) := div_pos hε (by positivity)
+    obtain ⟨N, hN⟩ := eventually_atTop.1
+      (eventually_mutationWeight_le hκ hq hq0 hA' k hε')
+    refine ⟨N, fun n hn => ?_⟩
+    rw [Real.dist_eq, sub_zero]
+    calc |∑ i ∈ Finset.Ico (k + 1) (ℓ n + 1), X n i * (f i * mutationWeight κ (ℓ n) (q n) i k)|
+        ≤ ∑ i ∈ Finset.Ico (k + 1) (ℓ n + 1),
+            |X n i * (f i * mutationWeight κ (ℓ n) (q n) i k)| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ i ∈ Finset.Ico (k + 1) (ℓ n + 1), X n i * ((|B| + 1) * (ε / (2 * (|B| + 1)))) :=
+          Finset.sum_le_sum fun i hi => by
+            have hi' := Finset.mem_Ico.1 hi
+            rw [abs_mul, abs_of_nonneg (hX0 n i), abs_mul, abs_of_nonneg (hM0 n i k)]
+            refine mul_le_mul_of_nonneg_left ?_ (hX0 n i)
+            exact mul_le_mul ((hB i).trans (by linarith [le_abs_self B]))
+              (hN n hn i (by omega) (by omega)) (hM0 n i k) hB1.le
+      _ = (∑ i ∈ Finset.Ico (k + 1) (ℓ n + 1), X n i) * (ε / 2) := by
+          rw [← Finset.sum_mul]
+          congr 1
+          field_simp
+      _ ≤ 1 * (ε / 2) := by
+          refine mul_le_mul_of_nonneg_right ?_ (by linarith)
+          exact (Finset.sum_le_sum_of_subset_of_nonneg
+            (fun i hi => Finset.mem_range.2 (Finset.mem_Ico.1 hi).2)
+            fun i _ _ => hX0 n i).trans (hX1 n)
+      _ < ε := by linarith
+  have h := hmain.add hrem
+  rw [add_zero] at h
+  refine h.congr' ?_
+  filter_upwards [hℓ.eventually_ge_atTop k] with n hn
+  rw [← Finset.sum_range_add_sum_Ico _ (by omega : k + 1 ≤ ℓ n + 1)]
+
 -- Properties of a coordinatewise limit `(y, φ)` of the finite stationary points (extended by
 -- zero) and their mean fitnesses, in the long-genome regime.
 private theorem limit_props (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f k)
@@ -1335,61 +1397,16 @@ private theorem limit_props (hκ : 2 ≤ κ) (ha : 0 ≤ a) (hf0 : ∀ k, 0 < f 
     exact le_of_tendsto_of_tendsto' (hM00.const_mul (f 0)) hφ hbound
   · -- (iii) the limit equations
     intro k
-    obtain ⟨A, hA⟩ := (Metric.isBounded_range_of_tendsto _ hℓq).exists_norm_le
-    have hA' : ∀ n, (ℓ n : ℝ) * q n ≤ A := fun n =>
-      le_trans (Real.le_norm_self _) (hA _ ⟨n, rfl⟩)
-    have hmain : Tendsto (fun n => ∑ i ∈ Finset.range (k + 1),
-        X n i * (f i * mutationWeight κ (ℓ n) (q n) i k)) atTop
-        (𝓝 (∑ i ∈ Finset.range (k + 1), y i * f i *
-          (Real.exp (-a) * a ^ (k - i) / (k - i).factorial))) := by
-      refine tendsto_finsetSum _ fun i hi => ?_
-      have := (hy i).mul ((tendsto_mutationWeight (κ := κ) ha hq' hℓ hq0 hℓq
-        (Nat.lt_succ_iff.1 (Finset.mem_range.1 hi))).const_mul (f i))
-      simpa only [mul_assoc] using this
-    -- the remainder vanishes
-    have hrem : Tendsto (fun n => ∑ i ∈ Finset.Ico (k + 1) (ℓ n + 1),
-        X n i * (f i * mutationWeight κ (ℓ n) (q n) i k)) atTop (𝓝 0) := by
-      rw [Metric.tendsto_atTop]
-      intro ε hε
-      have hε' : 0 < ε / (2 * f 0) := div_pos hε (by linarith [hf0 0])
-      obtain ⟨N, hN⟩ := eventually_atTop.1
-        (eventually_mutationWeight_le hκ hq' hq0 hA' k hε')
-      refine ⟨N, fun n hn => ?_⟩
-      have hnn : 0 ≤ ∑ i ∈ Finset.Ico (k + 1) (ℓ n + 1),
-          X n i * (f i * mutationWeight κ (ℓ n) (q n) i k) :=
-        Finset.sum_nonneg fun i _ => mul_nonneg (hX0 n i) (mul_nonneg (hf0 i).le (hM0 n i k))
-      rw [Real.dist_eq, sub_zero, abs_of_nonneg hnn]
-      calc ∑ i ∈ Finset.Ico (k + 1) (ℓ n + 1), X n i * (f i * mutationWeight κ (ℓ n) (q n) i k)
-          ≤ ∑ i ∈ Finset.Ico (k + 1) (ℓ n + 1), X n i * (f 0 * (ε / (2 * f 0))) :=
-            Finset.sum_le_sum fun i hi => by
-              have hi' := Finset.mem_Ico.1 hi
-              refine mul_le_mul_of_nonneg_left ?_ (hX0 n i)
-              exact mul_le_mul (hle i) (hN n hn i (by omega) (by omega)) (hM0 n i k)
-                (hf0 0).le
-        _ = (∑ i ∈ Finset.Ico (k + 1) (ℓ n + 1), X n i) * (ε / 2) := by
-            rw [← Finset.sum_mul]
-            congr 1
-            field_simp [(hf0 0).ne']
-        _ ≤ 1 * (ε / 2) := by
-            refine mul_le_mul_of_nonneg_right ?_ (by linarith)
-            calc ∑ i ∈ Finset.Ico (k + 1) (ℓ n + 1), X n i
-                ≤ ∑ i ∈ Finset.range (ℓ n + 1), X n i :=
-                  Finset.sum_le_sum_of_subset_of_nonneg
-                    (fun i hi => Finset.mem_range.2 (Finset.mem_Ico.1 hi).2)
-                    fun i _ _ => hX0 n i
-              _ ≤ 1 := hpart n _
-        _ < ε := by linarith
+    have hB : ∀ i, |f i| ≤ f 0 := fun i => by rw [abs_of_pos (hf0 i)]; exact hle i
+    have hpart' : ∀ n, ∑ i ∈ Finset.range (ℓ n + 1), X n i ≤ 1 := fun n => hpart n _
+    have hnum := tendsto_sum_mutationWeight hκ ha hB hq' hℓ hq0 hℓq hX0 hpart' hy k
     have hlhs : Tendsto (fun n => (∑ i, xs n i * f i) * X n k) atTop (𝓝 (φ * y k)) :=
       hφ.mul (hy k)
-    have hdiff : Tendsto (fun n => (∑ i, xs n i * f i) * X n k -
-        ∑ i ∈ Finset.range (k + 1), X n i * (f i * mutationWeight κ (ℓ n) (q n) i k)) atTop
-        (𝓝 0) := by
-      refine hrem.congr' ?_
+    have heq : ∀ᶠ n in atTop, (∑ i, xs n i * f i) * X n k = ∑ i ∈ Finset.range (ℓ n + 1),
+        X n i * (f i * mutationWeight κ (ℓ n) (q n) i k) := by
       filter_upwards [hℓ.eventually_ge_atTop k] with n hn
-      rw [hstat n k (by omega), ← Finset.sum_range_add_sum_Ico _ (by omega : k + 1 ≤ ℓ n + 1)]
-      ring
-    have := tendsto_nhds_unique (hlhs.sub hmain) hdiff
-    linarith
+      exact hstat n k (by omega)
+    exact tendsto_nhds_unique (hlhs.congr' heq) hnum
   · -- (iv) the mass identity
     obtain ⟨B, hB⟩ := exists_abs_le_of_tendsto hlim
     have hyf : Summable fun i => y i * f i :=
