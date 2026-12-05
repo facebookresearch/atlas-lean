@@ -1,6 +1,6 @@
-# Embeds
+# Embedding of trees
 
-Embedding of trees: a leaf embeds into a leaf, and a node with
+A leaf embeds into a leaf, and a node with
 children `ts` embeds into a node with children `Ts` when there is a
 strictly monotone index map `f`, picking out indices
 `i_1 < ⋯ < i_k`, such that each child `ts[j]` embeds into `Ts[f j]`.

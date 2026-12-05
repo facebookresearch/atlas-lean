@@ -37,13 +37,13 @@ tree of positive height is the childless node `.node []`, which has no
 height.
 -/
 
-/-- Ordered rooted tree: a leaf, or an internal node carrying a finite
-ordered list of children. -/
+/-- **Ordered rooted trees.** A tree is a leaf, or an internal node carrying a
+finite ordered list of children. -/
 public inductive Tree : Type
   | leaf : Tree
   | node : List Tree → Tree
 
-/-- Height of a tree: a leaf has height `0`, and a node has height
+/-- **Height of a tree.** A leaf has height `0`, and a node has height
 `h + 1` when it has a nonempty list of children, all of height `h`, so
 that all leaves sit at the same depth `h`. -/
 public inductive HasHeight : Tree → ℕ → Prop
@@ -51,13 +51,13 @@ public inductive HasHeight : Tree → ℕ → Prop
   | node {ts : List Tree} {h : ℕ} (hne : ts ≠ []) (hall : ∀ t ∈ ts, HasHeight t h) :
       HasHeight (.node ts) (h + 1)
 
-/-- The size of a tree is its number of leaves: `1` for a leaf, and the
-sum of the children's sizes for a node. -/
+/-- **Size of a tree.** The size of a tree is its number of leaves: `1` for a
+leaf, and the sum of the children's sizes for a node. -/
 public def Tree.size : Tree → ℕ
   | .leaf => 1
   | .node ts => (ts.map size).sum
 
-/-- Embedding of trees: a leaf embeds into a leaf, and a node with
+/-- **Embedding of trees.** A leaf embeds into a leaf, and a node with
 children `ts` embeds into a node with children `Ts` when there is a
 strictly monotone index map `f`, picking out indices
 `i_1 < ⋯ < i_k`, such that each child `ts[j]` embeds into `Ts[f j]`.
@@ -71,26 +71,26 @@ public inductive Embeds : Tree → Tree → Prop
       (hmono : ∀ a b, a < b → f a < f b) (h : ∀ j, Embeds ts[j] Ts[f j]) :
       Embeds (.node ts) (.node Ts)
 
-/-- A tree is `(n, h)`-universal when every tree of size `n` and height
-`h` embeds into it.
+/-- **Universal trees.** A tree is `(n, h)`-universal when every tree of size
+`n` and height `h` embeds into it.
 Source: N. Fijalkow (ed.), *Games on Graphs*, Chapter 2, Definition 2.2;
 W. Czerwiński et al., "Universal trees grow inside separating automata",
 *SODA 2019*, Section 2. -/
 public def IsUniversal (n h : ℕ) (T : Tree) : Prop :=
   ∀ t : Tree, HasHeight t h → t.size = n → Embeds t T
 
-/-- The complete tree of height `h` in which every internal node has
-exactly `n` children: a leaf at height `0`, and `n` copies of the
+/-- **Complete trees.** The complete tree of height `h` in which every internal
+node has exactly `n` children: a leaf at height `0`, and `n` copies of the
 complete tree of height `h` below the root otherwise. -/
 public def completeTree : (n : ℕ) → (h : ℕ) → Tree
   | _, 0 => .leaf
   | n, h + 1 => .node (List.replicate n (completeTree n h))
 
-/-- The complete tree of height `h` in which every internal node has
-exactly `n` children has height `h`, is `(n, h)`-universal, and has
-size `n ^ h`. The positivity hypothesis `0 < n` follows the sources,
-where `n` counts vertices of a parity game; without it the height claim
-fails (for `n = 0` and `h ≥ 1`, `completeTree 0 h = .node []` has no
+/-- **Complete trees are universal.** For `0 < n`, the complete tree of height
+`h` in which every internal node has exactly `n` children has height `h`, is
+`(n, h)`-universal, and has size `n ^ h`. The positivity hypothesis `0 < n`
+follows the sources, where `n` counts vertices of a parity game; without it the
+height claim fails (for `n = 0` and `h ≥ 1`, `completeTree 0 h = .node []` has no
 children, hence no height `h`).
 Source: N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to
 Algorithms*, Cambridge University Press, 2026,
