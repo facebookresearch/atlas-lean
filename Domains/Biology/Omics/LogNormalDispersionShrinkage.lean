@@ -288,11 +288,8 @@ end PlugIn
 /-- **A shrinkage estimate.** `IsDispersionShrinkageEstimate m₀ τ² y ν φ` means `0 < φ` and
 `dispersionObjective m₀ τ² y ν ψ ≤ dispersionObjective m₀ τ² y ν φ` for every `ψ > 0`. With the
 plug-in means `nuHat` and estimated hyperparameters, such a `φ` is an estimate `φ̃_g` in the sense
-of Wu, Wang and Wu (2013). An estimate exists when `τ² ≠ 0`, every `νᵢ ≥ 0` and `yᵢ = 0`
-whenever `νᵢ = 0` (`exists_isDispersionShrinkageEstimate`); for `τ² ≠ 0` and all counts and means
-zero it is unique, equal to `exp (m₀ - τ²)` (`isDispersionShrinkageEstimate_zero_iff`). The source
-has `τ² > 0`: at `τ² = 0` the convention `x / 0 = 0` drops the prior term `(log φ - m₀)² / (2 τ²)`
-from the objective, which is then not the source's. -/
+of Wu, Wang and Wu (2013). The source has `τ² > 0`: at `τ² = 0` the convention `x / 0 = 0` drops
+the prior term `(log φ - m₀)² / (2 τ²)` from the objective, which is then not the source's. -/
 def IsDispersionShrinkageEstimate (m₀ : ℝ) (τ2 : ℝ≥0) (y : Fin n → ℕ) (ν : Fin n → ℝ)
     (φ : ℝ) : Prop :=
   0 < φ ∧ ∀ ψ, 0 < ψ → dispersionObjective m₀ τ2 y ν ψ ≤ dispersionObjective m₀ τ2 y ν φ
