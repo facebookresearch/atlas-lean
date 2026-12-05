@@ -1,24 +1,45 @@
 # The free rigid symmetric monoidal infinity-category
 
-Fix size universes as in TV15. For a small infinity-category D, let Fr^rig(D) be the free rigid symmetric monoidal infinity-category characterized by Map^tensor(Fr^rig(D), C) ≃ Map(D, C^rig), naturally in the symmetric monoidal infinity-category C. C^rig is the full infinity-category of dualizable objects, not the groupoidal core. The adjunction is in the source's infinity-category of symmetric monoidal infinity-categories; it is not an ordinary-category constructor.
+Fix universes $U\in V$. For a $U$-small $\infty$-category $D$, the free rigid
+symmetric monoidal $\infty$-category $\mathrm{Fr}^{\mathrm{rig}}(D)$ is characterized
+by the equivalence of mapping spaces
+$$
+\operatorname{Map}^{\otimes}(\mathrm{Fr}^{\mathrm{rig}}(D),C)
+\simeq \operatorname{Map}(D,C^{\mathrm{rig}}),
+$$
+natural in $D$ and the $U$-small symmetric monoidal $\infty$-category $C$, in
+the enclosing universe $V$. Here $C^{\mathrm{rig}}$ is the full category on the
+dualizable objects, not the maximal groupoid, and $C$ need not be rigid.
 
 ## Proof sketch
 
-Use the exact source presentable/model setting for the rigid-object functor C↦C^rig. Its preservation of products and homotopy pullbacks is proved using duality data. In addition supply the source compact-generation and regular-cardinal filtered-colimit/accessibility conditions required by TV15 Proposition1.9(2), as applied in Theorem2.10. Limit preservation alone is not an adjoint-existence proof. HSS§2.1 quotes the resulting free-rigid adjunction; a full project implementation/model comparison remains a separate required producer.
+In the special $\Gamma$-diagram model, evaluation at the pointed singleton
+$\langle1\rangle$ is right Quillen. Its left adjoint sends $D$ to the diagram
+$h_{\langle1\rangle}\times D$, where $h_{\langle1\rangle}$ is the covariant
+representable. Special fibrant replacement computes the derived free symmetric
+monoidal object. Evaluation at $\langle1\rangle$ gives the adjunction on mapping
+spaces. Apply the left adjoint to $C\mapsto C^{\mathrm{rig}}$ in symmetric monoidal
+categories. The two adjunctions give the displayed equivalence, and rigidity
+of the second adjoint's output makes this a free rigid category. The existence
+argument for the second adjoint uses both small limits and filtered-colimit
+preservation in the size-controlled presentable categories.
 
 ## Depends on
 
 - [Dualizable object in a symmetric monoidal higher category](../../../monoidal-categories/higher-algebra/derived-morita-theory/stable-linear-categories/dualizable-object.md)
-- [Accessible dualizable-object functors and free rigid adjoints](coherent-actions-and-source-models/free-rigid-accessible-adjoint-application.md)
 - [Symmetric monoidal infinity-category](../../../monoidal-categories/higher-algebra/derived-morita-theory/monoidal-categories-and-algebras/symmetric-monoidal-infinity-category.md)
+
+## Proof depends on
+
+- [Accessible dualizable-object functors and free rigid adjoints](coherent-actions-and-source-models/free-rigid-accessible-adjoint-application.md)
 
 ## Expansion
 
-A project point-set free-rigid construction and comparison with the source's size-controlled infinity-category remain separate suppliers. No existing ordinary monoidal free construction receives native credit for this node. Explicitly supply the source size-controlled compact-generation/accessibility input in the adjoint argument; do not infer it from limits alone.
+Give the free symmetric monoidal adjunction, the rigidification adjunction,
+and their composite unit at $\langle1\rangle$. The mapping property
+is one of derived mapping spaces natural in both variables.
 
 ## Sources
 
-- TV15 Theorem 2.10 and proof, printed pp.36–38; HSS17 §2.1, printed pp.8–9
-
-- Bertrand Toën and Gabriele Vezzosi, *Caractères de Chern, traces équivariantes et géométrie algébrique dérivée*, Selecta Mathematica 21 (2015), 449–554, DOI 10.1007/s00029-014-0158-6 — [fixed checked author edition](https://arxiv.org/pdf/0903.3292v2).
-- Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, *Higher traces, noncommutative motives, and the categorified Chern character*, Advances in Mathematics (2017), DOI 10.1016/j.aim.2017.01.008 — [fixed checked edition](https://arxiv.org/pdf/1511.03589v3).
+- Bertrand Toën and Gabriele Vezzosi, *Caractères de Chern, traces équivariantes et géométrie algébrique dérivée*, Selecta Mathematica 21 (2015), 449–554, [DOI](https://doi.org/10.1007/s00029-014-0158-6), [author edition](https://arxiv.org/pdf/0903.3292v2), §2.2 immediately after Definition 2.4, Theorem 2.10, Lemma 2.11, and Proposition 2.17 proof.
+- Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, *Higher traces, noncommutative motives, and the categorified Chern character*, Advances in Mathematics (2017), [DOI](https://doi.org/10.1016/j.aim.2017.01.008), [author edition](https://arxiv.org/pdf/1511.03589v3), §2.2, pp. 9–10.

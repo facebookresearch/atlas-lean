@@ -1,10 +1,19 @@
 # Coherent infinity-group actions on spaces
 
-For an infinity-group G, let BG be its one-object infinity-groupoid. A coherent action of G on a space X is a functor BG→Spaces whose evaluation at the basepoint is X. A morphism of actions is a natural transformation. For G=S^1=BZ, the delooping BG is BS^1; a chosen self-homotopy of id_X alone is insufficient to specify this action, because the higher coherence is part of the functor.
+For an $\infty$-group $G$, write $BG$ for its pointed connected delooping.
+A coherent action of $G$ on a space $X$ is a functor $BG\to\mathcal S$
+with value $X$ at the basepoint. Morphisms of actions are natural
+transformations. For the circle $G=S^1=B\mathbb Z$, the index is
+$BS^1$, not $S^1$. A self-homotopy of $\mathrm{id}_X$ alone does not specify an
+action: the functor supplies the higher coherence as well.
 
 ## Proof sketch
 
-This is the functor-category definition. HSS describes a coherent action in an infinity-category as a functor from BG; TV identifies its circle-space category with the derived infinity-category of simplicial S^1-actions.
+The action category is the functor category from the delooping. When $G$ is the
+simplicial circle group, the one-object simplicial category with endomorphism
+group $G$ presents the delooping and the derived category of its simplicial
+diagrams presents the same action category. Thus this construction does not
+use the discrete group of points of the topological circle.
 
 ## Depends on
 
@@ -14,8 +23,5 @@ This is the functor-category definition. HSS describes a coherent action in an i
 
 ## Sources
 
-- HSS17 Definition2.13 and preceding circle-group discussion, printed p13
-- TV15 §2.3, printed pp43–44
-
-- Bertrand Toën and Gabriele Vezzosi, *Caractères de Chern, traces équivariantes et géométrie algébrique dérivée*, Selecta Mathematica 21 (2015), 449–554, DOI 10.1007/s00029-014-0158-6 — [fixed checked author edition](https://arxiv.org/pdf/0903.3292v2).
-- Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, *Higher traces, noncommutative motives, and the categorified Chern character*, Advances in Mathematics (2017), DOI 10.1016/j.aim.2017.01.008 — [fixed checked edition](https://arxiv.org/pdf/1511.03589v3).
+- Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, *Higher traces, noncommutative motives, and the categorified Chern character*, Advances in Mathematics (2017), [DOI](https://doi.org/10.1016/j.aim.2017.01.008), [author edition](https://arxiv.org/pdf/1511.03589v3), Definition 2.13 and the subsequent coherence observation, p. 13.
+- Bertrand Toën and Gabriele Vezzosi, *Caractères de Chern, traces équivariantes et géométrie algébrique dérivée*, Selecta Mathematica 21 (2015), 449–554, [DOI](https://doi.org/10.1007/s00029-014-0158-6), [author edition](https://arxiv.org/pdf/0903.3292v2), §2.3, the model for circle-equivariant spaces, pp. 43–44.

@@ -1,24 +1,45 @@
 # Endomorphisms of the empty labelled oriented one-bordism
 
-For a space X in the source's universe, the oriented one-bordism infinity-category over X has empty object as tensor unit. Its endomorphism space is equivalent to the disjoint union, for n ≥ 0, of Map(disjoint_union_n S^1, X) homotopy-orbits under Σ_n semidirect (S^1)^n. The group action permutes the circles and rotates their parametrizations. For n = 0 this is a point. The source's free rigid category on X is identified with this bordism category by the one-dimensional labelled cobordism theorem.
+For a small space $X$, the endomorphism space of the empty object in the
+oriented one-bordism category over $X$ is
+$$
+\coprod_{r\geq0}\operatorname{Map}\bigl(\coprod_{i=1}^r S^1,X\bigr)
+_{h(\Sigma_r\ltimes(S^1)^r)} .
+$$
+The group permutes the circles and rotates their parametrizations; the $r=0$
+term is a point. The empty object is the tensor unit, so this also gives the
+endomorphism space of the unit of $\mathrm{Fr}^{\mathrm{rig}}(X)$ under
+the symmetric monoidal labelled bordism equivalence.
 
 ## Proof sketch
 
-Every compact closed oriented one-manifold is a finite disjoint union of oriented circles. The oriented diffeomorphism group has homotopy type Σ_n semidirect (S^1)^n. Taking the moduli space of maps to X gives the stated homotopy quotient. Use the one-dimensional labelled cobordism universal property for the comparison with Fr^rig(X).
+A bordism from the empty object to itself is a compact closed oriented
+one-manifold with a label in $X$. Forget the label. The resulting moduli space
+splits by the number of circles $r$, with $r$th summand the classifying space
+of their oriented diffeomorphism group. Its homotopy fiber over the fixed
+union of circles is the mapping space from that union to $X$, and the
+transport on the fiber is reparametrization. Hence the total space of the
+fibration over that summand is the homotopy quotient of the label space.
+Restrict the action along the rotation group comparison. The symmetric
+monoidal labelled equivalence identifies the two units.
 
 ## Depends on
 
 - [The free rigid symmetric monoidal infinity-category](free-rigid.md)
-- [Labelled one-bordisms identify the universal trace as the degree-one circle](coherent-actions-and-source-models/labelled-one-bordism-trace-and-group-comparison.md)
 - [Homotopy orbits and fixed points of coherent group spaces](coherent-actions-and-source-models/space-orbits-fixed-points-and-model-comparison.md)
+
+## Proof depends on
+
+- [Labelled one-bordisms identify the universal trace as the degree-one circle](coherent-actions-and-source-models/labelled-one-bordism-trace-and-group-comparison.md)
 
 ## Expansion
 
-The source-specific one-dimensional labelled bordism comparison is a required model bridge. Preserve the general n-dimensional cobordism-hypothesis hold; this calculation does not discharge it. A project one-bordism model and its diffeomorphism-group comparison need explicit suppliers.
+Separate the fibration forgetting labels, its mapping-space fiber and action,
+and the identification of the total space with the homotopy quotient in each
+summand. Include the empty summand and the identification with the free rigid
+category's tensor unit.
 
 ## Sources
 
-- TV15 Theorem 2.18 proof, printed pp.41–42; the labelled comparison invokes Lurie, Current Developments in Mathematics 2008, Theorem 2.4.18 in dimension one
-
-- Bertrand Toën and Gabriele Vezzosi, *Caractères de Chern, traces équivariantes et géométrie algébrique dérivée*, Selecta Mathematica 21 (2015), 449–554, DOI 10.1007/s00029-014-0158-6 — [fixed checked author edition](https://arxiv.org/pdf/0903.3292v2).
-- Marc Hoyois, Sarah Scherotzke and Nicolò Sibilla, *Higher traces, noncommutative motives, and the categorified Chern character*, Advances in Mathematics (2017), DOI 10.1016/j.aim.2017.01.008 — [fixed checked edition](https://arxiv.org/pdf/1511.03589v3).
+- Bertrand Toën and Gabriele Vezzosi, *Caractères de Chern, traces équivariantes et géométrie algébrique dérivée*, Selecta Mathematica 21 (2015), 449–554, [DOI](https://doi.org/10.1007/s00029-014-0158-6), [author edition](https://arxiv.org/pdf/0903.3292v2), Theorem 2.18 proof, pp. 41–42.
+- Jacob Lurie, *On the Classification of Topological Field Theories*, Current Developments in Mathematics 2008, 129–280, [DOI](https://doi.org/10.4310/CDM.2008.v2008.n1.a3), [author edition](https://www.math.ias.edu/~lurie/papers/cobordism.pdf), Theorem 2.4.18 and Remark 2.4.19, in dimension one.
