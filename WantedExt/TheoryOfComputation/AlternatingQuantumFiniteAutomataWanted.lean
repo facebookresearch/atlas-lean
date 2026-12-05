@@ -7,10 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
@@ -70,46 +68,6 @@ noncomputable def Superoperator.branch {n : ℕ} (E : Superoperator n)
     apply k.property
     simp [Superoperator.probability, h])
 
-noncomputable def Superoperator.evolve {n : ℕ} (E : Superoperator n)
-    (ρ : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=
-  ∑ k, E.operation k * ρ * (E.operation k).conjTranspose
-
-structure FinalMeasurement (n : ℕ) where
-  accept : Matrix (Fin n) (Fin n) ℂ
-  reject : Matrix (Fin n) (Fin n) ℂ
-  accept_selfAdjoint : accept.conjTranspose = accept
-  reject_selfAdjoint : reject.conjTranspose = reject
-  accept_idempotent : accept * accept = accept
-  reject_idempotent : reject * reject = reject
-  orthogonal : accept * reject = 0
-  exhaustive : accept + reject = 1
-
-structure QFA (α : Type*) [Fintype α] where
-  dimension : ℕ
-  initial : Fin dimension
-  channel : InputSymbol α → Superoperator dimension
-  measurement : FinalMeasurement dimension
-
-noncomputable def QFA.initialDensity {α : Type*} [Fintype α] (M : QFA α) :
-    Matrix (Fin M.dimension) (Fin M.dimension) ℂ :=
-  let ψ := WithLp.ofLp (basisState M.initial).val
-  fun i j => ψ i * star (ψ j)
-
-noncomputable def QFA.finalDensity {α : Type*} [Fintype α] (M : QFA α)
-    (w : List α) : Matrix (Fin M.dimension) (Fin M.dimension) ℂ :=
-  (markedInput w).foldl (fun ρ σ => (M.channel σ).evolve ρ) M.initialDensity
-
-noncomputable def QFA.acceptanceProbability {α : Type*} [Fintype α] (M : QFA α)
-    (w : List α) : ℝ :=
-  (Matrix.trace (M.measurement.accept * M.finalDensity w)).re
-
-def QFA.nondeterministicLanguage {α : Type*} [Fintype α] (M : QFA α) :
-    Set (List α) :=
-  {w | 0 < M.acceptanceProbability w}
-
-def QFA.universalLanguage {α : Type*} [Fintype α] (M : QFA α) : Set (List α) :=
-  {w | M.acceptanceProbability w = 1}
-
 inductive StateKind
   | existential
   | universal
@@ -132,12 +90,6 @@ structure AQFA (α : Type*) [Fintype α] where
     ∀ l : (channel σ (successor σ c k.val)).Enabled ((channel σ c).branch ψ k),
       advance σ (successor σ c k.val) l.val = true
 
-abbrev ExistentialAQFA (α : Type*) [Fintype α] :=
-  {M : AQFA α // ∀ c, M.kind c = .existential}
-
-abbrev UniversalAQFA (α : Type*) [Fintype α] :=
-  {M : AQFA α // ∀ c, M.kind c = .universal}
-
 inductive ComputationTree {α : Type*} [Fintype α] (M : AQFA α)
   | leaf (classical : Fin M.classicalCount) (quantum : PureState M.dimension)
   | node (symbol : InputSymbol α) (classical : Fin M.classicalCount)
@@ -157,37 +109,37 @@ inductive IsComputation {α : Type*} [Fintype α] (M : AQFA α) :
         (M.successor σ c k.val) ((M.channel σ c).branch ψ k) (children k)) :
       IsComputation M (σ :: rest) c ψ (.node σ c ψ children)
 
-structure AcceptanceSemantics {α : Type*} [Fintype α] (M : AQFA α) where
-  truth : ComputationTree M → Prop
-  leaf_truth : ∀ c ψ, truth (.leaf c ψ) ↔ c ∈ M.accepting
-  existential_truth : ∀ σ c ψ children, M.kind c = .existential →
-    (truth (.node σ c ψ children) ↔ ∃ k, truth (children k))
-  universal_truth : ∀ σ c ψ children, M.kind c = .universal →
-    (truth (.node σ c ψ children) ↔ ∀ k, truth (children k))
+-- Truth of a computation tree: a finished leaf is true when its classical state is
+-- accepting, an existential node when some child is true, and a universal node when every
+-- child is true.
+def ComputationTree.truth {α : Type*} [Fintype α] {M : AQFA α} : ComputationTree M → Prop
+  | .leaf c _ => c ∈ M.accepting
+  | .node _ c _ children =>
+      match M.kind c with
+      | .existential => ∃ k, (children k).truth
+      | .universal => ∀ k, (children k).truth
 
-def AcceptanceSemantics.language {α : Type*} [Fintype α] {M : AQFA α}
-    (S : AcceptanceSemantics M) : Set (List α) :=
-  {w | ∃ tree, IsComputation M (markedInput w) M.initialClassical
-    (basisState M.initialQuantum) tree ∧ S.truth tree}
-
-def AcceptanceSemantics.IsEmpty {α : Type*} [Fintype α] {M : AQFA α}
-    (S : AcceptanceSemantics M) : Prop :=
-  ∀ w, w ∉ S.language
-
-/-- The Boolean acceptance semantics of a realtime alternating quantum finite
-automaton. Enabled outcomes carry normalized pure states; head movement permits
-at most two steps per symbol. Finished leaves test the accepting classical states,
-existential nodes test some child, and universal nodes test every child. The
-language tests the root after processing both end-markers; emptiness means that
-this language has no words. All-existential and all-universal controls specialize
-the model to nondeterministic and universal quantum finite automata.
+/-- **Alternating quantum finite automata and their languages.** A realtime alternating
+quantum finite automaton `M` over a finite alphabet `α` has finitely many classical
+states, each existential or universal, an initial and a set of accepting classical
+states, and a quantum register of finite dimension starting in a basis state. On each
+step a superoperator chosen by the current symbol and classical state is applied to the
+current pure state; each operation element whose outcome has nonzero probability opens a
+branch carrying the normalized state, and the next classical state and whether the head
+advances are functions of the symbol, the classical state and the outcome, with at most
+two steps on each symbol. A word `w` is in the language of `M` when the computation tree
+on `w` between its end-markers, whose nodes carry a classical and a pure quantum state,
+is true: a leaf, reached after the right end-marker, when its classical state is
+accepting, an existential node when some child is true and a universal node when every
+child is true.
 
 Source: Demirci, Hirvensalo, Reinhardt, Say and Yakaryılmaz, "Alternating, private
-alternating, and quantum alternating realtime automata", Logical Methods in
-Computer Science 15(3), 2019, paper 22, Section 4, arXiv:1407.0334v5,
+alternating, and quantum alternating realtime automata", Logical Methods in Computer
+Science 15(3), 2019, paper 22, Section 4, arXiv:1407.0334v5,
 doi:10.23638/LMCS-15(3:22)2019. -/
-def_wanted acceptanceSemantics {α : Type*} [Fintype α] (M : AQFA α) :
-  AcceptanceSemantics M
+def AQFA.language {α : Type*} [Fintype α] (M : AQFA α) : Set (List α) :=
+  {w | ∃ tree, IsComputation M (markedInput w) M.initialClassical
+    (basisState M.initialQuantum) tree ∧ tree.truth}
 
 end
 
