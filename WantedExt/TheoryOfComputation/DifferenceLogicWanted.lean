@@ -71,10 +71,10 @@ then be detected with the Bellman-Ford algorithm, run from an added vertex
 with an edge of weight `0` to every vertex, which makes
 `(|V| + 1) * (|E| + |V|)` relaxation checks on the extended graph.
 
-Variables are modelled by `Fin n`, so finiteness is built in; the two
-satisfiability criteria (parts 1 and 2) quantify over an anchor `x₀ : Fin n`,
-so they are vacuous for `n = 0`, while the scaling and Bellman-Ford parts are
-not. Fixing the anchor `x₀` to `0` is without loss of
+Variables are modelled by `Fin n`, so finiteness is built in; parts 1–3
+quantify over a vertex of `Fin n` (the anchor `x₀` or a cycle's base), so they
+are vacuous for `n = 0`; the Bellman-Ford part is not. Fixing the anchor `x₀`
+to `0` is without loss of
 generality by translation invariance of difference constraints. The
 Bellman-Ford detection and counting conclusions are the instances of
 `Cslib.Algorithms.Lean.BellmanFord.bellmanFord_returns_negativeCycle_iff` and
