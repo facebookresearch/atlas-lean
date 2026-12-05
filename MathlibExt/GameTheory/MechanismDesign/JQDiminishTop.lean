@@ -17,7 +17,9 @@ pricing* (arXiv:1811.00763, §5.3) lowers a buyer's potential
 `Ψ(p) = ln(1 + p (1 - F(p))/F(p))` by `Δ` at every price `p ∈ (0, ū]`, where
 `F(p) = Pr[value < p]` is the left-continuous CDF (a buyer accepts a price equal to the value).
 In odds coordinates `Y = F/(1 - F)` the update is `Ȳ(p) = p Y(p)/(d p - c Y(p))` with
-`d = e^{-Δ}` and `c = 1 - e^{-Δ}` (`topOdds`), wherever `d p - c Y(p) > 0`.
+`d = e^{-Δ}` and `c = 1 - e^{-Δ}` (`topOdds`). The formula is algebra valid wherever `p > 0`
+and `d p - c Y(p) > 0`; the algorithm applies it only for `0 < p ≤ ū`, with `Δ = Δ_i` the
+decrement assigned to the buyer.
 
 This file treats one conditional specialization, not the general step of the source. The
 buyer's revenue curve `r` is continuous and concave with `r(0) = 0`, and its odds are linear,
@@ -32,8 +34,9 @@ of `Ȳ` from the left. The step needs a positive residual potential at the top,
   maximizes it with `r̄(q̄) = U q̄` (so `U` is a monopoly price of `r̄`, by `isMonopoly_iff`;
   see the tests); `Pr_r̄[value ≥ U] = q̄`; the left CDF at `U` is updated as Algorithm 3
   prescribes, in odds, closed and potential form; `q̄ ≤ Pr_r[value ≥ U]` (the source's
-  Lemma 16.2 compares the quantiles at the monopoly prices, `q̄ ≤ q`; here the comparison is at
-  the price `U`); the right slope of `r̄` is at least `1` on `(0, q̄)` (constraint (C1)) and at
+  Lemma 16(2) gives `q̄_i ≤ q_i` at the unchanged monopoly price `v̄_i = v_i`; here the old
+  quantile is taken at the specified `U`, which need not be the old monopoly
+  price); the right slope of `r̄` is at least `1` on `(0, q̄)` (constraint (C1)) and at
   most `γ` on `(0, 1)` whenever `U ≤ γ`.
 * `topOdds_eq_zero_of_residual_eq_zero`: at zero residual (`e^{-Δ} λ = 1 - e^{-Δ}`) the source
   removes the buyer (`F̄ = 1` on `(0, ū]`); the totalized formula `topOdds` divides by zero there
@@ -54,6 +57,10 @@ open RevenueCurveLaw OddsCurve
 `c = 1 - e^{-Δ}` and `Y` the odds `F/(1 - F)` of the left CDF at `p`, the odds after lowering the
 potential at `p` by `Δ` when `p > 0`, `0 < F < 1` and `d p - c Y > 0`. At a zero denominator
 Lean's total division instead gives `0`; this does not realize a potential update.
+
+Algorithm 3 of Jin et al. sets `Ψ̄_i(p) = Ψ_i(p) - Δ_i` for `0 < p ≤ ū`, with `Δ_i` the
+decrement assigned to that buyer. Here `p > 0` and a positive denominator suffice for the
+algebra; they do not make a price above the new support cutoff `ū` part of Algorithm 3.
 
 Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §5.3, Algorithm 3. This is its
 pointwise odds formula, extended by total division. -/
@@ -132,9 +139,10 @@ with `r̄(0) = 0`; `q̄ ∈ [0, 1]` maximizes `r̄` and `r̄(q̄) = U q̄`; `Pr_
 Linear odds through `U` are a hypothesis, not a conclusion about the support of the old law.
 In particular the theorem does not say its old sales above `U` are zero.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §5.3, Algorithm 3 and Lemma 16(2).
-The paper compares the old and new monopoly quantiles. Here the comparison uses the old selling
-quantile at the specified price `U`. -/
+Lemma 16(2) of Jin et al. gives `q̄_i ≤ q_i` at the unchanged monopoly price `v̄_i = v_i`.
+Here the old quantile is taken at the specified `U`, which need not be the old monopoly price.
+
+Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, §5.3, Algorithm 3 and Lemma 16(2). -/
 theorem diminishTop_data {r : ℝ → ℝ} {lam U γ D : ℝ}
     (hr : ConcaveOn ℝ (Icc 0 1) r) (hc : ContinuousOn r (Icc 0 1)) (hr0 : r 0 = 0)
     (hU1 : 1 < U) (hUγ : U ≤ γ) (hlam : 0 < lam) (hD0 : 0 ≤ D)

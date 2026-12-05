@@ -16,9 +16,10 @@ import Mathlib.Tactic.Linarith
 
 * **A constructed buyer.** `diminishTop_data` is applied to the curve `r₀` of the odds `p` on
   `(0, 2)`.
-* **Linear odds on the closed interval.** The curve of the odds `p/λ` on `(0, U)` has
-  `odds = p/λ` on all of `(0, U]` (`odds_curve_linear`), so the hypotheses hold for an actual
-  value law.
+* **Linear odds on the closed interval.** For `U > 0` and `λ > 0`, the curve of the odds `p/λ`
+  on `(0, U)` has `odds = p/λ` on all of `(0, U]` (`odds_curve_linear`), so the hypotheses hold
+  for an actual value law. The sign of `λ` matters: odds are nonnegative, so for `λ = -1` the
+  curve's odds at `1` are not `-1` (`odds_curve_linear_neg_control`).
 * **Exact numbers.** For `U = 2`, `λ = 1` and `Δ = log (3/2)` (`e^{-Δ} = 2/3`, residual `1/3`):
   the old law has `Pr[value < 2] = 2/3` and `Pr[value ≥ 2] = 1/3`; the new odds are `3 p` on
   `(0, 2]`, the new top atom is `1/7`, `F̄(2) = 6/7`, and `2` is a monopoly price of the new law.
@@ -39,7 +40,8 @@ open MathlibExt.GameTheory.MechanismDesign.JQTopAtom
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.JQDiminishTop
 
-/-- The curve of the linear odds `p/λ` on `(0, U)` has `odds = p/λ` on `(0, U]`. -/
+/-- For `U > 0` and `λ > 0`, the curve of the linear odds `p/λ` on `(0, U)` has `odds = p/λ`
+on `(0, U]`. -/
 theorem odds_curve_linear {U lam : ℝ} (hU : 0 < U) (hlam : 0 < lam) :
     ∀ p ∈ Ioc 0 U, odds (curveOfOdds U fun p => p / lam) p = p / lam := by
   have h := oddsData_linear hU hlam
@@ -54,6 +56,16 @@ theorem odds_curve_linear {U lam : ℝ} (hU : 0 < U) (hlam : 0 < lam) :
   rw [odds_eq h.concaveOn_curve h.continuousOn_curve h.curve_zero.ge (hS ▸ hq), hS]
   field_simp
   ring
+
+/-- **Control: `λ > 0` is needed.** For `λ = -1`, `U = 2` and `p = 1`, the odds of the curve are
+nonnegative (a quotient of measures), so they are not `p/λ = -1`. -/
+theorem odds_curve_linear_neg_control :
+    odds (curveOfOdds 2 fun p => p / (-1 : ℝ)) 1 ≠ 1 / (-1 : ℝ) := by
+  have h : 0 ≤ odds (curveOfOdds 2 fun p => p / (-1 : ℝ)) 1 :=
+    div_nonneg measureReal_nonneg measureReal_nonneg
+  intro he
+  rw [he] at h
+  norm_num at h
 
 /-! ### The constructed buyer and one step -/
 
