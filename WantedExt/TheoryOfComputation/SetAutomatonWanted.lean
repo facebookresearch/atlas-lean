@@ -15,14 +15,18 @@ public section
 
 namespace SetAutomaton
 
-/-- A work-tape operation, including its target state or membership-test targets. -/
+/-- **Work-tape operation.** An operation of a set automaton with its target state: append a
+word to the work tape, insert the tape word into the storage set, remove it, or test its
+membership with one target state for each answer. -/
 inductive Action (S Γ : Type*) where
   | write (target : S) (word : List Γ)
   | insert (target : S)
   | remove (target : S)
   | test (positive negative : S)
 
-/-- Unread input uses `some a` for a letter and `none` for the right endmarker. -/
+/-- **Configuration of a set automaton.** A configuration consists of a state, the unread
+input, where `some a` is a letter and `none` the right endmarker, the work-tape word and a
+finite set of words in storage. -/
 structure Configuration (S α Γ : Type*) where
   state : S
   input : List (Option α)
@@ -30,20 +34,25 @@ structure Configuration (S α Γ : Type*) where
   storage : Set (List Γ)
   storage_finite : storage.Finite
 
-/-- The step relation, accepted language, and deterministic specialization of a machine. -/
+/-- **Operational data of a machine.** A step relation on configurations, an acceptance
+predicate on input words and a determinism proposition. The structure constrains none of
+them; `semantics` fixes all three for a set automaton. -/
 structure Semantics (S α Γ : Type*) where
   step : Configuration S α Γ → Configuration S α Γ → Prop
   accepts : List α → Prop
   deterministic : Prop
 
-/-- Transition labels use `none` for epsilon and `some x` for an input symbol. -/
+/-- **Reading a transition label.** The unread input before and after a move on a label,
+where `none` is epsilon and leaves the input unchanged, and `some x` consumes the input
+symbol `x`, a letter or the right endmarker. -/
 def Reads {α : Type*} (label : Option (Option α))
     (before after : List (Option α)) : Prop :=
   match label with
   | none => after = before
   | some x => before = x :: after
 
-/-- The state, tape, and storage effect of a single work-tape operation. -/
+/-- **Effect of a work-tape operation.** The state, tape and storage effect of a single
+work-tape operation. -/
 def Performs {S α Γ : Type*} (action : Action S Γ)
     (before after : Configuration S α Γ) : Prop :=
   match action with
@@ -61,7 +70,9 @@ def Performs {S α Γ : Type*} (action : Action S Γ)
         (before.tape ∉ before.storage ∧ after.state = negative)) ∧
         after.tape = [] ∧ after.storage = before.storage
 
-/-- The initial configuration contains the input followed by its right endmarker. -/
+/-- **Initial configuration.** The configuration in the initial state whose unread input is
+the input word followed by the right endmarker, with an empty work tape and an empty
+storage set. -/
 def initialConfiguration {S α Γ : Type*} (initial : S) (word : List α) :
     Configuration S α Γ where
   state := initial
@@ -74,14 +85,13 @@ def initialConfiguration {S α Γ : Type*} (initial : S) (word : List α) :
 The operational semantics, acceptance, and deterministic specialization of a set automaton
 with finite states `S`, input alphabet `α`, and work alphabet `Γ`. Its right endmarker is `none`
 in `Option α`, disjoint from input letters `some a`; labels additionally include epsilon.
-The transition relation is finite, as required for a finite machine, although this condition
-is implicit in the quoted definition. Finite states and alphabets alone do not ensure this,
-since write actions contain words of unbounded length.
+The transition relation is finite, as for a finite machine; finite states and alphabets alone
+do not ensure this, since write actions contain words of unbounded length.
 Writes append to the tape; insertion, removal, and membership testing use the current tape
 word and clear the tape. Acceptance is existence of a finite run that consumes the input
 and endmarker and reaches an accepting state.
-Determinism means at most one action per state and label, with epsilon moves excluding
-all consuming moves from that state, including input letters and the right endmarker.
+Determinism means at most one action per state and label, with an epsilon move from a state
+excluding moves on input letters from it.
 
 M. Kutrib, A. Malcher, and M. Wendlandt, "Set automata", International Journal of Foundations
 of Computer Science 27 (2016), 187–214, https://doi.org/10.1142/S0129054116400062.
@@ -105,8 +115,8 @@ def_wanted semantics (S α Γ : Type*) [Finite S] [Finite α] [Finite Γ]
       (model.deterministic ↔
         (∀ state label first second,
           transition state label first → transition state label second → first = second) ∧
-        (∀ state epsilonAction (x : Option α) action,
+        (∀ state epsilonAction (a : α) action,
           transition state none epsilonAction →
-            ¬ transition state (some x) action)) }
+            ¬ transition state (some (some a)) action)) }
 
 end SetAutomaton
