@@ -2486,4 +2486,149 @@ private theorem holdsNW_inv_lt_iff (a b c d : ℝ) :
       rw [hT6 w hw0 hw]
       exact Or.inr (Or.inr (Or.inr ⟨hbd, hac, hcb⟩))
 
-#exit
+-- **Corollary 9, corrected.** `ρ_A > ρ_B` in the Nw limit iff `a + b > c + d`, or
+-- `a + b = c + d` and either `(c - a) (c - b) > 0` or `a = c < b`.
+private theorem holdsNW_rhoB_lt_iff (a b c d : ℝ) :
+    HoldsNW (fun N w =>
+        1 - fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 (N - 1) <
+          fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1) ↔
+      (c + d < a + b ∨ (a + b = c + d ∧ (0 < (c - a) * (c - b) ∨ (a = c ∧ c < b)))) := by
+  have hT8 : ∀ w : ℝ, 0 < w →
+      (0 < 1 + w * a ∧ 0 < 1 + w * b ∧ 0 < 1 + w * c ∧ 0 < 1 + w * d) →
+      ((∀ᶠ N : ℕ in atTop,
+          1 - fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 (N - 1) <
+            fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1) ↔
+        (G (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 < 0 ∨
+          (G (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 = 0 ∧
+            (1 + w * a) * (1 + w * c) < (1 + w * b) * (1 + w * d)))) :=
+    fun w _ hw => eventually_rhoB_lt_rhoA_iff hw.1 hw.2.1 hw.2.2.1 hw.2.2.2
+  have hflip : ∀ x y : ℝ, (a - c) * (c - b) = -((c - a) * (c - b)) := fun _ _ => by ring
+  constructor
+  · intro hS
+    by_contra hnot
+    refine not_holdsNW_of' ?_ hS
+    push Not at hnot
+    obtain ⟨n1, n2⟩ := hnot
+    rcases n1.lt_or_eq with hlt | heq
+    · filter_upwards [eventually_G_weak_pos a b c d hlt, eventually_weak a b c d]
+        with w hG ⟨hw0, hw⟩
+      rw [hT8 w hw0 hw]
+      rintro (h | ⟨h, -⟩) <;> linarith
+    · obtain ⟨n2a, n2b⟩ := n2 heq
+      filter_upwards [eventually_weak a b c d] with w ⟨hw0, hw⟩
+      rw [hT8 w hw0 hw]
+      rcases n2a.lt_or_eq with hneg | hzero
+      · have hG := (G_weak_sign_of_add_eq hw0 hw heq).1 (by linarith [hflip 0 0])
+        rintro (h | ⟨h, -⟩) <;> linarith
+      · rcases mul_eq_zero.1 hzero with hca | hcb
+        · have hac : a = c := by linarith
+          have hbc : b ≤ c := n2b hac
+          have hbd : b = d := by linarith
+          rintro (h | ⟨-, h⟩)
+          · have := (G_weak_sign_of_add_eq hw0 hw heq).2.2 (by rw [hac]; ring)
+            linarith
+          · rw [← hac, ← hbd] at h
+            have hle : 1 + w * b ≤ 1 + w * a := (weak_le_iff hw0).2 (by linarith)
+            nlinarith [mul_le_mul hle hle hw.2.1.le hw.1.le]
+        · have hcb' : c = b := by linarith
+          have had : a = d := by linarith
+          rintro (h | ⟨-, h⟩)
+          · have := (G_weak_sign_of_add_eq hw0 hw heq).2.2 (by rw [hcb']; ring)
+            linarith
+          · rw [hcb', ← had] at h
+            linarith [mul_comm (1 + w * a) (1 + w * b)]
+  · rintro (hgt | ⟨heq, hpos | ⟨hac, hcb⟩⟩)
+    · rw [holdsNW_iff]
+      filter_upwards [eventually_G_weak_neg a b c d hgt, eventually_weak a b c d]
+        with w hG ⟨hw0, hw⟩
+      exact (hT8 w hw0 hw).2 (Or.inl hG)
+    · rw [holdsNW_iff]
+      filter_upwards [eventually_weak a b c d] with w ⟨hw0, hw⟩
+      exact (hT8 w hw0 hw).2
+        (Or.inl ((G_weak_sign_of_add_eq hw0 hw heq).2.1 (by linarith [hflip 0 0])))
+    · rw [holdsNW_iff]
+      have hbd : b = d := by linarith
+      filter_upwards [eventually_weak a b c d] with w ⟨hw0, hw⟩
+      refine (hT8 w hw0 hw).2 (Or.inr ⟨(G_weak_sign_of_add_eq hw0 hw heq).2.2
+        (by rw [hac]; ring), ?_⟩)
+      rw [← hac, ← hbd]
+      have h1 : 1 + w * a < 1 + w * b := (weak_lt_iff hw0).2 (by linarith)
+      nlinarith [hw.1]
+
+/-! ### The page -/
+
+/-- **Weak-selection and large-population limits in the two-strategy Moran game.** In the Moran
+process with `N` individuals and payoff matrix `!![a, b; c, d]`, write
+`ρ_A = fixation N a b c d 1 1` and `ρ_B = 1 - fixation N a b c d 1 (N - 1)` for the fixation
+probabilities of a single `A` and of a single `B`, where the fitnesses with `i` individuals of type
+`A` are `f_A(i) = (a (i-1) + b (N-i)) / (N-1)` and `f_B(i) = (c i + d (N-i-1)) / (N-1)`
+(`MoranGameGraphShapes.fitA` and `fitB` with selection parameter `1`). Under weak selection each
+payoff `x` is replaced by `1 + w x`, giving `ρ_A(N, w)` and `ρ_B(N, w)`. Write `HoldsWN`, `HoldsNW`
+for statements true in the wN and Nw limits and `AsympWN f g`, `AsympNW f g` for
+`f ∼ g + o(w)` in those limits. Then, in the order of the conjuncts:
+
+1. For all real payoffs, in the wN limit: `ρ_A ∼ 1/N + (w/6)(a + 2b - c - 2d) + o(w)`;
+   `ρ_A > 1/N` iff `a + 2b > c + 2d`, or `a + 2b = c + 2d` and `b > c`; and `ρ_A > ρ_B` iff
+   `a + b > c + d`, or `a + b = c + d` and `b > c`.
+2. For positive payoffs, with `I = ∫_0^1 log ((d + x (c - d)) / (b + x (a - b))) dx`, as
+   `N → ∞`: `ρ_A → 0` if `b ≤ d`, or `b > d`, `a < c` and `I > 0`;
+   `ρ_A → (b - d)(c - a) / (b (c - a) + c (b - d) √(a c / (b d)))` if `b > d`, `a < c` and `I = 0`;
+   and `ρ_A → (b - d) / b` if `b > d` and either `a ≥ c` or `I < 0`.
+3. For all real payoffs, in the Nw limit: `ρ_A ∼ (b - d) w + o(w)` if `b > d` and either
+   `a + b > c + d`, or `a + b = c + d` and `c > b`; `ρ_A ∼ ((b - d)/2) w + o(w)` if `b > d`,
+   `a + b = c + d` and `b = c`; `ρ_A ∼ 0 + o(w)` if `b ≤ d`, or `a + b < c + d`, or
+   `a + b = c + d` and `c < b`; `ρ_A > 1/N` iff `b > d` and either `a + b > c + d` or
+   `a + b = c + d` with `b ≤ c`, or `b = d` and `a > c`, or `b = d`, `a = c` and `b > c`; and
+   `ρ_A > ρ_B` iff `a + b > c + d`, or `a + b = c + d` and either `(c - a)(c - b) > 0` or
+   `a = c < b`.
+
+Source: C. Sample and B. Allen, "The limits of weak selection and large population size in
+evolutionary game theory", arXiv:1610.07081 (2016), Definitions 1–4, Theorems 1–4, 6 and 8 and
+Corollaries 5, 7 and 9. Item 1 is Theorems 1–3 and item 2 is Theorem 4. Item 3 corrects the
+borderline case `a + b = c + d` of Corollaries 5, 7 and 9, which there treat the integral `I` of
+the weak-selection payoffs as `0` although it is `0` only when `a = c` or `b = c`; derived here
+from Theorems 4, 6 and 8. -/
+theorem moranGame_weakSelection_largePopulation (a b c d : ℝ) :
+    AsympWN (fun N w => fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1)
+        (fun N w => 1 / N + w / 6 * (a + 2 * b - c - 2 * d)) ∧
+      (HoldsWN (fun N w => 1 / (N : ℝ) <
+          fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1) ↔
+        c + 2 * d < a + 2 * b ∨ (a + 2 * b = c + 2 * d ∧ c < b)) ∧
+      (HoldsWN (fun N w =>
+          1 - fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 (N - 1) <
+            fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1) ↔
+        c + d < a + b ∨ (a + b = c + d ∧ c < b)) ∧
+      (0 < a → 0 < b → 0 < c → 0 < d →
+        ((b ≤ d ∨ (d < b ∧ a < c ∧
+            0 < ∫ x in (0 : ℝ)..1, log ((d + x * (c - d)) / (b + x * (a - b))))) →
+          Tendsto (fun N => fixation N a b c d 1 1) atTop (𝓝 0)) ∧
+        (d < b → a < c → ∫ x in (0 : ℝ)..1, log ((d + x * (c - d)) / (b + x * (a - b))) = 0 →
+          Tendsto (fun N => fixation N a b c d 1 1) atTop
+            (𝓝 ((b - d) * (c - a) / (b * (c - a) + c * (b - d) * √(a * c / (b * d)))))) ∧
+        (d < b → (c ≤ a ∨ ∫ x in (0 : ℝ)..1, log ((d + x * (c - d)) / (b + x * (a - b))) < 0) →
+          Tendsto (fun N => fixation N a b c d 1 1) atTop (𝓝 ((b - d) / b)))) ∧
+      (d < b → (c + d < a + b ∨ (a + b = c + d ∧ b < c)) →
+        AsympNW (fun N w => fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1)
+          (fun _ w => (b - d) * w)) ∧
+      (d < b → a + b = c + d → b = c →
+        AsympNW (fun N w => fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1)
+          (fun _ w => (b - d) / 2 * w)) ∧
+      ((b ≤ d ∨ a + b < c + d ∨ (a + b = c + d ∧ c < b)) →
+        AsympNW (fun N w => fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1)
+          (fun _ _ => 0)) ∧
+      (HoldsNW (fun N w => 1 / (N : ℝ) <
+          fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1) ↔
+        (d < b ∧ (c + d < a + b ∨ (a + b = c + d ∧ b ≤ c))) ∨ (b = d ∧ c < a) ∨
+          (b = d ∧ a = c ∧ c < b)) ∧
+      (HoldsNW (fun N w =>
+          1 - fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 (N - 1) <
+            fixation N (1 + w * a) (1 + w * b) (1 + w * c) (1 + w * d) 1 1) ↔
+        c + d < a + b ∨ (a + b = c + d ∧ (0 < (c - a) * (c - b) ∨ (a = c ∧ c < b)))) := by
+  refine ⟨asympWN_fixation a b c d, holdsWN_inv_lt_iff a b c d, holdsWN_rhoB_lt_iff a b c d,
+    fun ha hb hc hd => ?_, fun hbd h => asympNW_first a b c d hbd h,
+    fun hbd hsum hbc => asympNW_second a b c d hbd hsum hbc, asympNW_third a b c d,
+    holdsNW_inv_lt_iff a b c d, holdsNW_rhoB_lt_iff a b c d⟩
+  rw [integral_log_div_eq_G ha hb hc hd]
+  exact largePopulation_G ha hb hc hd
+
+end Domains.Biology.Ecology.MoranGameOrderOfLimits
