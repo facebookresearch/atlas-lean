@@ -159,7 +159,7 @@ public inductive AcceptanceMode where
   | stable : AcceptanceMode
 
 /-- Selection: synchronous (all vertices each step), liberal (any set), or exclusive (exactly one
-vertex). Synchronous is written `♦` on the page, `$` in the source. -/
+vertex). Synchronous selection is written `$` in the source. -/
 public inductive SelectionMode where
   | synchronous : SelectionMode
   | liberal : SelectionMode
@@ -250,8 +250,8 @@ over every finite labeling alphabet. -/
 public def SamePower (P Q : ParamQuad) : Prop :=
   ∀ Λ : Type, Finite Λ → classPower (Λ := Λ) P = classPower (Λ := Λ) Q
 
-/-- The seven liberal-selection classes of distinct expressive power: `daf`, `Daf`, `dAf`, `DAf`,
-`DaF`, `dAF`, `DAF` (the eighth liberal combination, `daF`, has trivial power like `daf`). -/
+/-- **The seven classes of distributed automata.** The liberal-selection classes `daf`, `Daf`,
+`dAf`, `DAf`, `DaF`, `dAF`, `DAF`. -/
 public def sevenClassSet : Set ParamQuad :=
   {liberalQuad Detection.existence AcceptanceMode.halting FairnessMode.weak,
    liberalQuad Detection.counting AcceptanceMode.halting FairnessMode.weak,
@@ -292,7 +292,8 @@ Sources: F. T. Principato, J. Esparza and P. Czerner, "Undecidability of the emp
 weak models of distributed computing", Theoretical Computer Science 1067 (2026), article 115757,
 doi:10.1016/j.tcs.2026.115757, read in arXiv:2504.07339v1, Section 2 and the hierarchy diagram; the
 seven-class collapse is due to J. Esparza and F. Reiter, "A classification of weak asynchronous
-models of distributed computing", CONCUR 2020, doi:10.4230/LIPIcs.CONCUR.2020.10. -/
+models of distributed computing", CONCUR 2020, doi:10.4230/LIPIcs.CONCUR.2020.10, Theorems 4, 5,
+6, 7 and 11 with Figure 4 for the collapse and Section 6 for the separations. -/
 public theorem_wanted distAuto_seven_classes :
     (∀ P : ParamQuad, ∃ Q ∈ sevenClassSet, SamePower P Q) ∧
       ∀ Q1 Q2 : ParamQuad, Q1 ∈ sevenClassSet → Q2 ∈ sevenClassSet → Q1 ≠ Q2 →
