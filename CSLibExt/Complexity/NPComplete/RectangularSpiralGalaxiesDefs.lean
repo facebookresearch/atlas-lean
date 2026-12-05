@@ -6,19 +6,26 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.SpiralGalaxiesDefs
+
+/-!
 # RECTANGULAR SPIRAL GALAXIES: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.RectangularSpiralGalaxiesWanted` use, moved here unchanged so that
+their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.RectangularSpiralGalaxiesWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 E. D. Demaine, M. Löffler and C. Schmidt, "Rectangular Spiral Galaxies are still hard",
 Computational Geometry 110 (2023), 101949, doi:10.1016/j.comgeo.2022.101949, Section 1
 (Rectangular Galaxies) and Theorem 2.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.SpiralGalaxiesDefs
 
 @[expose] public section
 

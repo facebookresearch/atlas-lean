@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Finset.Basic
+
+/-!
 # OPTIMAL DELETE-FREE PLANNING: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.OptimalDeleteFreePlanningWanted` use, moved here unchanged so that
+their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.OptimalDeleteFreePlanningWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 T. Bylander, "The computational complexity of propositional STRIPS planning", Artificial
@@ -17,11 +29,6 @@ search", Journal of Artificial Intelligence Research 14 (2001), 253-302, doi:10.
 Section 3 (STRIPS actions, relaxed planning tasks without delete lists, plans) and Section 4
 (computing the optimal length of such a plan is NP-hard, Bylander 1994).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Basic
 
 @[expose] public section
 

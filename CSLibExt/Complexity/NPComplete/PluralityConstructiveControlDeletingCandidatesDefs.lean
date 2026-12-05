@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.Finset.Basic
+
+/-!
 # PLURALITY CONSTRUCTIVE CONTROL BY DELETING CANDIDATES: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PluralityConstructiveControlDeletingCandidatesWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PluralityConstructiveControlDeletingCandidatesWanted` states the
+problem and the encoding conventions that these definitions follow.
 
 Source:
 J. J. Bartholdi III, C. A. Tovey and M. A. Trick, "How hard is it to control an election?",
@@ -18,11 +30,6 @@ Research 35 (2009), 275-341, doi:10.1613/jair.2697 (arXiv:0809.4484), Section 2 
 the problem E-CCDC) and Table 1 (plurality resists constructive control by deleting candidates in
 the unique-winner model, due to Bartholdi, Tovey and Trick).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Basic
 
 @[expose] public section
 

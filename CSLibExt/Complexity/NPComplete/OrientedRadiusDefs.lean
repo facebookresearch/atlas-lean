@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.OrientedDiameterDefs
+
+/-!
 # ORIENTED RADIUS: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.OrientedRadiusWanted` use,
+moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.OrientedRadiusWanted` states the problem and the encoding
+conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,11 +29,6 @@ Combinatorial Theory, Series B 24 (1978), 61-75,
 doi:10.1016/0095-8956(78)90078-3 (also Stanford report STAN-CS-75-517, 1975: deciding whether
 a graph admits an orientation of radius two is NP-hard).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.OrientedDiameterDefs
 
 @[expose] public section
 

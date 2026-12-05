@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Logic.Relation
+
+/-!
 # PARTIAL ORDER DIMENSION: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PartialOrderDimensionWanted`
+use, moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PartialOrderDimensionWanted` states the problem and the encoding
+conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,12 +28,6 @@ DIMENSION;
 M. Yannakakis, "The complexity of the partial order dimension problem", SIAM Journal on
 Algebraic and Discrete Methods 3(3) (1982), 351-358, doi:10.1137/0603036.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Equiv.Defs
-public import Mathlib.Logic.Relation
 
 @[expose] public section
 

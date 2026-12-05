@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+
+/-!
 # ORIENTEERING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.OrienteeringWanted` use,
+moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.OrienteeringWanted` states the problem and the encoding conventions
+that these definitions follow.
 
 Source:
 B. L. Golden, L. Levy and R. Vohra, "The orienteering problem", Naval Research Logistics 34
@@ -16,13 +27,9 @@ and the NP-hardness of its optimization version);
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
 NP-Completeness*, W. H. Freeman (1979), problem [GT39] HAMILTONIAN PATH, pp. 199-200 (comment: the
 variants in which the starting point or the ending point or both are specified are also
-NP-complete), for the reduction to this decision version given in the module docstring.
+NP-complete), for the reduction to this decision version given in the module docstring of
+`WantedExt.Complexity.NPComplete.OrienteeringWanted`.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Paths
 
 @[expose] public section
 

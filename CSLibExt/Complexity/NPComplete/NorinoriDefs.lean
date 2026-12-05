@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# NORINORI: definitions
-
-Source:
-M. Biro and C. Schmidt, "Computational complexity and bounds for Norinori and LITS", Proc. 33rd
-European Workshop on Computational Geometry (EuroCG 2017), Malmö (2017), Theorem 1,
-https://itn-web.it.liu.se/~chrsc91/papers/norinori-lits.pdf.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -21,6 +13,20 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
+
+/-!
+# NORINORI: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.NorinoriWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.NorinoriWanted` states the problem and the encoding conventions
+that these definitions follow.
+
+Source:
+M. Biro and C. Schmidt, "Computational complexity and bounds for Norinori and LITS", Proc. 33rd
+European Workshop on Computational Geometry (EuroCG 2017), Malmö (2017), Theorem 1,
+https://itn-web.it.liu.se/~chrsc91/papers/norinori-lits.pdf.
+-/
 
 @[expose] public section
 

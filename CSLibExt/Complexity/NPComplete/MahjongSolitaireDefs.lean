@@ -6,8 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MAHJONG SOLITAIRE with perfect information: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MahjongSolitaireWanted` use,
+moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.MahjongSolitaireWanted` states the problem and the encoding
+conventions that these definitions follow.
 
 Source:
 M. de Bondt, "Solving Mahjong Solitaire boards with peeking", arXiv:1203.6559 (2012),
@@ -18,10 +28,6 @@ model of the game: A. Condon, J. Feigenbaum, C. Lund and P. Shor, "Random debate
 hardness of approximating stochastic functions", SIAM Journal on Computing 26(2) (1997),
 369-400, Section 3.4, doi:10.1137/S0097539793260738.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

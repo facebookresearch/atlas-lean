@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # RECTILINEAR PICTURE COMPRESSION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.RectilinearPictureCompressionWanted` use, moved here unchanged so
+that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.RectilinearPictureCompressionWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -16,10 +27,6 @@ COMPRESSION, p. 232 (reference [Masek, 1978]: W. J. Masek, "Some NP-complete set
 problems", unpublished manuscript, as listed in Garey and Johnson's references; transformation
 from 3SAT).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

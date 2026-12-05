@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+
+/-!
 # PERFECT PHYLOGENY: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PerfectPhylogenyWanted` use,
+moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PerfectPhylogenyWanted` states the problem and the encoding
+conventions that these definitions follow.
 
 Source:
 H. L. Bodlaender, M. R. Fellows, and T. J. Warnow, "Two strikes against perfect phylogeny",
@@ -17,11 +28,6 @@ consequence that Perfect Phylogeny is NP-complete);
 M. A. Steel, "The complexity of reconstructing trees from qualitative characters and subtrees",
 Journal of Classification 9 (1992), 91-116, doi:10.1007/BF02618470.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 @[expose] public section
 

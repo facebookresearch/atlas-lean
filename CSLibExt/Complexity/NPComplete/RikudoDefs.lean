@@ -6,19 +6,25 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# RIKUDO: definitions
-
-Source:
-V.-H. Nguyen and K. Perrot, "Rikudo is NP-complete", Theoretical Computer Science 910 (2022),
-34-47, doi:10.1016/j.tcs.2022.01.034 (arXiv:2101.09332).
--/
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Data.Set.Function
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# RIKUDO: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.RikudoWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.RikudoWanted` states the problem and the encoding conventions that
+these definitions follow.
+
+Source:
+V.-H. Nguyen and K. Perrot, "Rikudo is NP-complete", Theoretical Computer Science 910 (2022),
+34-47, doi:10.1016/j.tcs.2022.01.034 (arXiv:2101.09332).
+-/
 
 @[expose] public section
 

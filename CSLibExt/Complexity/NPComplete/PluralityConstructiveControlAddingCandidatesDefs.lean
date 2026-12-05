@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.PluralityConstructiveControlDeletingCandidatesDefs
+
+/-!
 # PLURALITY CONSTRUCTIVE CONTROL BY ADDING CANDIDATES: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PluralityConstructiveControlAddingCandidatesWanted` use, moved here
+unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PluralityConstructiveControlAddingCandidatesWanted` states the
+problem and the encoding conventions that these definitions follow.
 
 Source:
 J. J. Bartholdi III, C. A. Tovey and M. A. Trick, "How hard is it to control an election?",
@@ -19,11 +31,6 @@ E-CCAC, adding a limited number of candidates) and Table 1 (plurality resists it
 unique-winner model; this follows from Bartholdi, Tovey and Trick's result for adding an
 unlimited number of candidates).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PluralityConstructiveControlDeletingCandidatesDefs
 
 @[expose] public section
 

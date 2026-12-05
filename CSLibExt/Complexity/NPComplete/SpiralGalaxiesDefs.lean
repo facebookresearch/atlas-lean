@@ -6,16 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# SPIRAL GALAXIES (TENTAI SHOW): definitions
-
-Source:
-E. Friedman, "Spiral Galaxies Puzzles are NP-complete", manuscript, Stetson University (2002),
-https://erich-friedman.github.io/papers/spiral.pdf;
-E. D. Demaine, M. Löffler and C. Schmidt, "Rectangular Spiral Galaxies are still hard",
-Computational Geometry 110 (2023), 101949, doi:10.1016/j.comgeo.2022.101949 (Section 1.1 for
-the definition below).
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -24,6 +14,22 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Combinatorics.SimpleGraph.Prod
+
+/-!
+# SPIRAL GALAXIES (TENTAI SHOW): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.SpiralGalaxiesWanted` use,
+moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.SpiralGalaxiesWanted` states the problem and the encoding
+conventions that these definitions follow.
+
+Source:
+E. Friedman, "Spiral Galaxies Puzzles are NP-complete", manuscript, Stetson University (2002),
+https://erich-friedman.github.io/papers/spiral.pdf;
+E. D. Demaine, M. Löffler and C. Schmidt, "Rectangular Spiral Galaxies are still hard",
+Computational Geometry 110 (2023), 101949, doi:10.1016/j.comgeo.2022.101949 (Section 1.1 for
+the definition below).
+-/
 
 @[expose] public section
 

@@ -6,20 +6,27 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# (k,s)-SAT at the occurrence threshold: definitions
-
-Source:
-J. Kratochvíl, P. Savický and Z. Tuza, "One more occurrence of variables makes satisfiability
-jump from trivial to NP-complete", SIAM Journal on Computing 22 (1993), 203-210,
-doi:10.1137/0222015.
--/
 module
 
 public import CSLibExt.Logics.Propositional.CNF.Basic
 public import Mathlib.Order.Lattice.Nat
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+
+/-!
+# (k,s)-SAT at the occurrence threshold: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.KSSatOccurrenceThresholdWanted` use, moved here unchanged so that
+their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.KSSatOccurrenceThresholdWanted` states the problem and the encoding
+conventions that these definitions follow.
+
+Source:
+J. Kratochvíl, P. Savický and Z. Tuza, "One more occurrence of variables makes satisfiability
+jump from trivial to NP-complete", SIAM Journal on Computing 22 (1993), 203-210,
+doi:10.1137/0222015.
+-/
 
 @[expose] public section
 

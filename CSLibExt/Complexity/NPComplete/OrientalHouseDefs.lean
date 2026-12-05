@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# ORIENTAL HOUSE: definitions
-
-Source:
-H. Tang, "On the NP-Completeness of Satisfying Certain Path and Loop Puzzles",
-arXiv:2004.12849 (2020), Section 1.3 (rules) and Section 3.4.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -20,6 +13,19 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
+
+/-!
+# ORIENTAL HOUSE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.OrientalHouseWanted` use,
+moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.OrientalHouseWanted` states the problem and the encoding
+conventions that these definitions follow.
+
+Source:
+H. Tang, "On the NP-Completeness of Satisfying Certain Path and Loop Puzzles",
+arXiv:2004.12849 (2020), Section 1.3 (rules) and Section 3.4.
+-/
 
 @[expose] public section
 

@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # MODULARITY MAXIMIZATION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ModularityMaximizationWanted` use, moved here unchanged so that
+their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.ModularityMaximizationWanted` states the problem and the encoding
+conventions that these definitions follow.
 
 Source:
 U. Brandes, D. Delling, M. Gaertler, R. Görke, M. Hoefer, Z. Nikoloski and D. Wagner, "On
@@ -15,12 +28,6 @@ modularity clustering", IEEE Transactions on Knowledge and Data Engineering 20(2
 172-188, doi:10.1109/TKDE.2007.190689 (arXiv:physics/0608255: Problem 1 (Modularity) and
 Theorem 3, "Modularity is strongly NP-complete", by a transformation from 3-PARTITION).
 -/
-module
-
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.Order.Field.Rat
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

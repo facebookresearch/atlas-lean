@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# KUROTTO: definitions
-
-Source:
-C. Iwamoto and T. Ibusuki, "Polynomial-time reductions from 3SAT to Kurotto and Juosan
-puzzles", IEICE Transactions on Information and Systems E103-D(3) (2020), 500-505,
-doi:10.1587/transinf.2019FCP0004.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -22,6 +14,20 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import Mathlib.Data.Set.Card
+
+/-!
+# KUROTTO: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.KurottoWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.KurottoWanted` states the problem and the encoding conventions that
+these definitions follow.
+
+Source:
+C. Iwamoto and T. Ibusuki, "Polynomial-time reductions from 3SAT to Kurotto and Juosan
+puzzles", IEICE Transactions on Information and Systems E103-D(3) (2020), 500-505,
+doi:10.1587/transinf.2019FCP0004.
+-/
 
 @[expose] public section
 

@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # NON-LIVENESS OF FREE CHOICE PETRI NETS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.NonLivenessOfFreeChoicePetriNetsWanted` use, moved here unchanged
+so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.NonLivenessOfFreeChoicePetriNetsWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -19,10 +30,6 @@ doi:10.1016/0304-3975(77)90014-7;
 liveness as in T. Murata, "Petri nets: properties, analysis and applications",
 Proceedings of the IEEE 77 (1989), 541-580, doi:10.1109/5.24143.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

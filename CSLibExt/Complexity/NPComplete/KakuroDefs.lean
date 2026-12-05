@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import Mathlib.Combinatorics.SimpleGraph.Prod
+
+/-!
 # KAKURO (CROSS SUM): definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.KakuroWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.KakuroWanted` states the problem and the encoding conventions that
+these definitions follow.
 
 Source:
 T. Seta, "The complexities of puzzles, cross sum and their another solution problems (ASP)",
@@ -16,13 +29,6 @@ T. Yato and T. Seta, "Complexity and completeness of finding another solution an
 application to puzzles", IEICE Transactions on Fundamentals of Electronics, Communications and
 Computer Sciences E86-A(5) (2003), 1052-1060.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Prod
 
 @[expose] public section
 

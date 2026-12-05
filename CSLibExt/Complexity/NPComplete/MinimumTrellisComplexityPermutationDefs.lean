@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+
+/-!
 # MINIMUM TRELLIS COMPLEXITY UNDER COORDINATE PERMUTATION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumTrellisComplexityPermutationWanted` use, moved here
+unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.MinimumTrellisComplexityPermutationWanted` states the problem and
+the encoding conventions that these definitions follow.
 
 Source:
 N. Kashyap, "Matroid pathwidth and code trellis complexity", SIAM Journal on Discrete
@@ -16,12 +29,6 @@ problem is "Trellis State-Complexity" of Vardy and "Maximum Partition Rank Permu
 G. B. Horn and F. R. Kschischang, IEEE Transactions on Information Theory 42 (1996), 2042-2048,
 doi:10.1109/18.556701, who conjectured it NP-hard).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.ZMod.Defs
-public import Mathlib.LinearAlgebra.Dimension.Constructions
 
 @[expose] public section
 

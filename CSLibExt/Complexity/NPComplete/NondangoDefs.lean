@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# NONDANGO: definitions
-
-Source:
-S. Ruangwises, "Nondango is NP-complete", arXiv:2310.11447 (2023),
-https://arxiv.org/abs/2310.11447.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -21,6 +14,19 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Prod
 public import Mathlib.Data.Set.Card
+
+/-!
+# NONDANGO: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.NondangoWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.NondangoWanted` states the problem and the encoding conventions
+that these definitions follow.
+
+Source:
+S. Ruangwises, "Nondango is NP-complete", arXiv:2310.11447 (2023),
+https://arxiv.org/abs/2310.11447.
+-/
 
 @[expose] public section
 

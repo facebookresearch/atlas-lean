@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Logics.Propositional.CNF.Semantics
+
+/-!
 # MINIMUM DISTINGUISHED ONES: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MinimumDistinguishedOnesWanted` use, moved here unchanged so that
+their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.MinimumDistinguishedOnesWanted` states the problem and the encoding
+conventions that these definitions follow.
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition,
@@ -19,11 +31,6 @@ Computations* (R. E. Miller and J. W. Thatcher, eds.), Plenum Press (1972), 85-1
 doi:10.1007/978-1-4684-2001-2_9 (satisfiability with at most three literals per clause is
 NP-complete).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Logics.Propositional.CNF.Semantics
 
 @[expose] public section
 

@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# SECOND-ORDER COPELAND MANIPULATION (unique winner): definitions
-
-Source:
-J. J. Bartholdi III, C. A. Tovey and M. A. Trick, "The computational difficulty of manipulating
-an election", Social Choice and Welfare 6 (1989), 227-241, doi:10.1007/BF00295861,
-Section 4, Theorem 3 (Existence of a Winning Preference for second-order Copeland).
--/
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -22,6 +14,21 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.GameTheory.SocialChoice.CondorcetCycle
 public import MathlibExt.GameTheory.SocialChoice.VotingRules
+
+/-!
+# SECOND-ORDER COPELAND MANIPULATION (unique winner): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.SecondOrderCopelandManipulationWanted` use, moved here unchanged so
+that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.SecondOrderCopelandManipulationWanted` states the problem and the
+encoding conventions that these definitions follow.
+
+Source:
+J. J. Bartholdi III, C. A. Tovey and M. A. Trick, "The computational difficulty of manipulating
+an election", Social Choice and Welfare 6 (1989), 227-241, doi:10.1007/BF00295861,
+Section 4, Theorem 3 (Existence of a Winning Preference for second-order Copeland).
+-/
 
 @[expose] public section
 

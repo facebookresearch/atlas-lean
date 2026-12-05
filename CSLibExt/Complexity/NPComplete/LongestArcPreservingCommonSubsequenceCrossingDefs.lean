@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.LongestArcPreservingCommonSubsequenceNestedDefs
+
+/-!
 # LONGEST ARC-PRESERVING COMMON SUBSEQUENCE (crossing, crossing): definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.LongestArcPreservingCommonSubsequenceCrossingWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.LongestArcPreservingCommonSubsequenceCrossingWanted` states the
+problem and the encoding conventions that these definitions follow.
 
 Source:
 P. A. Evans, "Finding common subsequences with arcs and pseudoknots", Combinatorial Pattern
@@ -19,11 +31,6 @@ sequences with nested arc annotations", Journal of Computer and System Sciences 
 problem definitions as in V. Yu. Popov, "Arc-preserving subsequences of arc-annotated
 sequences", Acta Universitatis Sapientiae, Informatica 3 (2011), 35-47, arXiv:1104.4433.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.LongestArcPreservingCommonSubsequenceNestedDefs
 
 @[expose] public section
 

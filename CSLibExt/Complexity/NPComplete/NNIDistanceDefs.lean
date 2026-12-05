@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.TBRDistanceDefs
+
+/-!
 # NNI DISTANCE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.NNIDistanceWanted` use,
+moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.NNIDistanceWanted` states the problem and the encoding conventions
+that these definitions follow.
 
 Source:
 B. DasGupta, X. He, T. Jiang, M. Li, J. Tromp and L. Zhang, "On computing the nearest neighbor
@@ -18,11 +29,6 @@ and `T2` be two trees with unique leaf labels and `k` be an integer. It is NP-co
 `Dnni(T1, T2) ≤ k`"; conference version in the Proceedings of the Eighth Annual ACM-SIAM Symposium
 on Discrete Algorithms (SODA 1997), 427-436).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.TBRDistanceDefs
 
 @[expose] public section
 

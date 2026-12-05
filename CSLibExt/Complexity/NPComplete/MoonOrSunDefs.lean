@@ -6,16 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MOON-OR-SUN: definitions
-
-Source:
-C. Iwamoto and T. Ide, "Moon-or-Sun, Nagareru, and Nurimeizu are NP-complete",
-IEICE Transactions on Fundamentals of Electronics, Communications and Computer Sciences
-E105-A(9) (2022), 1187-1194, doi:10.1587/transfun.2021DMP0006;
-puzzle rules: Nikoli Co., Ltd., "Moon-or-Sun",
-https://www.nikoli.co.jp/en/puzzles/moon_or_sun/.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -24,6 +14,22 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Mathlib.Combinatorics.SimpleGraph.Paths
 public import Mathlib.Combinatorics.SimpleGraph.Prod
+
+/-!
+# MOON-OR-SUN: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.MoonOrSunWanted` use, moved
+here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.MoonOrSunWanted` states the problem and the encoding conventions
+that these definitions follow.
+
+Source:
+C. Iwamoto and T. Ide, "Moon-or-Sun, Nagareru, and Nurimeizu are NP-complete",
+IEICE Transactions on Fundamentals of Electronics, Communications and Computer Sciences
+E105-A(9) (2022), 1187-1194, doi:10.1587/transfun.2021DMP0006;
+puzzle rules: Nikoli Co., Ltd., "Moon-or-Sun",
+https://www.nikoli.co.jp/en/puzzles/moon_or_sun/.
+-/
 
 @[expose] public section
 

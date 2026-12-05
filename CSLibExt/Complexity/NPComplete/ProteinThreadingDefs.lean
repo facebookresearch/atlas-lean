@@ -6,18 +6,24 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # PROTEIN THREADING: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.ProteinThreadingWanted` use,
+moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.ProteinThreadingWanted` states the problem and the encoding
+conventions that these definitions follow.
 
 Source:
 R. H. Lathrop, "The protein threading problem with sequence amino acid interaction preferences
 is NP-complete", Protein Engineering 7 (1994), 1059-1068, doi:10.1093/protein/7.9.1059,
 Appendix, "A formal problem statement (PRO-THREAD)", equations (1)-(4).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 

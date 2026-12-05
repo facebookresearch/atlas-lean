@@ -6,15 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# PLANAR 3-INDEX ASSIGNMENT: definitions
-
-Source:
-A. M. Frieze, "Complexity of a 3-dimensional assignment problem", European Journal of
-Operational Research 13 (1983), 161-164, doi:10.1016/0377-2217(83)90078-4;
-A. Ćustić, B. Klinz and G. J. Woeginger, "Planar 3-dimensional assignment problems with
-Monge-like cost arrays", arXiv:1405.5210 (2014), Section 1.
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -22,6 +13,22 @@ public import MathlibExt.Computability.Complexity
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Ring.Int
 public import Mathlib.Data.Fintype.Basic
+
+/-!
+# PLANAR 3-INDEX ASSIGNMENT: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PlanarThreeIndexAssignmentWanted` use, moved here unchanged so that
+their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PlanarThreeIndexAssignmentWanted` states the problem and the
+encoding conventions that these definitions follow.
+
+Source:
+A. M. Frieze, "Complexity of a 3-dimensional assignment problem", European Journal of
+Operational Research 13 (1983), 161-164, doi:10.1016/0377-2217(83)90078-4;
+A. Ćustić, B. Klinz and G. J. Woeginger, "Planar 3-dimensional assignment problems with
+Monge-like cost arrays", arXiv:1405.5210 (2014), Section 1.
+-/
 
 @[expose] public section
 

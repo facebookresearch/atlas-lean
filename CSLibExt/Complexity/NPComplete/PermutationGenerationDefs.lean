@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Logic.Equiv.Defs
+
+/-!
 # PERMUTATION GENERATION: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PermutationGenerationWanted`
+use, moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PermutationGenerationWanted` states the problem and the encoding
+conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -18,11 +29,6 @@ doi:10.1137/0601025 (the word problem for products of symmetric groups);
 H. U. Simon, "The word problem for products of symmetric groups", arXiv:2506.13655 (2025),
 Section 3 (definition and Theorem 3.1, attributed to Garey, Johnson, Miller, and Papadimitriou).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Equiv.Defs
 
 @[expose] public section
 

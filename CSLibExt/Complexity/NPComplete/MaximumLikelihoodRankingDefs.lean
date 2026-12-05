@@ -6,15 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# MAXIMUM LIKELIHOOD RANKING: definitions
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
-NP-Completeness*, W. H. Freeman (1979), problem [MS11] MAXIMUM LIKELIHOOD RANKING, p. 281,
-crediting L. Rafsky (1977, private communication) (transformation from FEEDBACK ARC SET;
-NP-complete in the strong sense).
--/
 module
 
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -24,6 +15,22 @@ public import Mathlib.Algebra.Order.Group.Int
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.LinearAlgebra.Matrix.Defs
 public import Mathlib.Logic.Equiv.Defs
+
+/-!
+# MAXIMUM LIKELIHOOD RANKING: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.MaximumLikelihoodRankingWanted` use, moved here unchanged so that
+their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.MaximumLikelihoodRankingWanted` states the problem and the encoding
+conventions that these definitions follow.
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
+NP-Completeness*, W. H. Freeman (1979), problem [MS11] MAXIMUM LIKELIHOOD RANKING, p. 281,
+crediting L. Rafsky (1977, private communication) (transformation from FEEDBACK ARC SET;
+NP-complete in the strong sense).
+-/
 
 @[expose] public section
 

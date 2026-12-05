@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.Fintype.Basic
+
+/-!
 # PLURALITY-WEIGHTED-$BRIBERY: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.PluralityWeightedPricedBriberyWanted` use, moved here unchanged so
+that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PluralityWeightedPricedBriberyWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 P. Faliszewski, E. Hemaspaandra and L. A. Hemaspaandra, "How hard is bribery in elections?",
@@ -15,12 +28,6 @@ Journal of Artificial Intelligence Research 35 (2009), 485-532, doi:10.1613/jair
 (arXiv:cs/0608081), Section 2.2 (the problem plurality-weighted-$bribery, nonunique-winner model)
 and Theorem 3.2 (it is NP-complete, even for two candidates).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Data.Fintype.Basic
 
 @[expose] public section
 

@@ -6,8 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Logic.Relation
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # OPTIMAL BLOCKS-WORLD PLANNING: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.OptimalBlocksWorldPlanningWanted` use, moved here unchanged so that
+their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.OptimalBlocksWorldPlanningWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 N. Gupta and D. S. Nau, "On the complexity of blocks-world planning", Artificial Intelligence
@@ -16,19 +29,14 @@ Section 5: PBW PLAN, the special case with a completely specified goal state; Se
 results 2 and 5: deciding whether there is a plan of length `L` or less is NP-complete, also
 when the goal state is completely specified).
 -/
-module
-
-public import Mathlib.Logic.Function.Basic
-public import Mathlib.Logic.Relation
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.OptimalBlocksWorldPlanning
 
-/-- An instance: the initial state, the goal state (each as a list, see the module docstring),
-and the plan length bound `L`. -/
+/-- An instance: the initial state, the goal state (each as a list, see the module docstring of
+`WantedExt.Complexity.NPComplete.OptimalBlocksWorldPlanningWanted`), and the plan length bound `L`.
+-/
 abbrev OptimalBlocksWorldPlanningInstance := List ℕ × List ℕ × ℕ
 
 /-- A state of `n` blocks: the object each block sits on (`none` is the table). -/

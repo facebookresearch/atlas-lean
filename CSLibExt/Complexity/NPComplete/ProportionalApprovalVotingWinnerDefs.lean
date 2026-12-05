@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.NumberTheory.Harmonic.Defs
+
+/-!
 # PROPORTIONAL APPROVAL VOTING WINNER DETERMINATION: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.ProportionalApprovalVotingWinnerWanted` use, moved here unchanged
+so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.ProportionalApprovalVotingWinnerWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 H. Aziz, S. Gaspers, J. Gudmundsson, S. Mackenzie, N. Mattei and T. Walsh, "Computational
@@ -15,11 +27,6 @@ aspects of multi-winner approval voting", Proceedings of the 14th International 
 Autonomous Agents and Multiagent Systems (AAMAS 2015), 107-115, doi:10.65109/nhty2001,
 Theorem 2 and Corollary 1 (reduction from INDEPENDENT SET).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.NumberTheory.Harmonic.Defs
 
 @[expose] public section
 

@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.GroupTheory.GroupAction.FixingSubgroup
+public import Mathlib.GroupTheory.Perm.Basic
+
+/-!
 # PERMUTATION GROUP BASE: definitions
+
+The definitions that the statements of `WantedExt.Complexity.NPComplete.PermutationGroupBaseWanted`
+use, moved here unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.PermutationGroupBaseWanted` states the problem and the encoding
+conventions that these definitions follow.
 
 Source:
 K. D. Blaha, "Minimum bases for permutation groups: the greedy approximation", Journal of
@@ -15,12 +27,6 @@ Algorithms 13 (1992), 297-306, doi:10.1016/0196-6774(92)90020-D;
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, problem MINIMUM
 PERMUTATION GROUP BASE (section Miscellaneous).
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.GroupTheory.GroupAction.FixingSubgroup
-public import Mathlib.GroupTheory.Perm.Basic
 
 @[expose] public section
 

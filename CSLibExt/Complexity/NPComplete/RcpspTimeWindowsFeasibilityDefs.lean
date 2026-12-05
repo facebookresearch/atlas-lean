@@ -6,8 +6,22 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.Ring.Int
+public import Mathlib.Data.Fintype.Basic
+
+/-!
 # PROJECT SCHEDULING WITH RESOURCES AND TIME WINDOWS: FEASIBILITY: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.RcpspTimeWindowsFeasibilityWanted` use, moved here unchanged so
+that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.RcpspTimeWindowsFeasibilityWanted` states the problem and the
+encoding conventions that these definitions follow.
 
 Source:
 M. Bartusch, R. H. Möhring and F. J. Radermacher, "Scheduling project networks with resource
@@ -17,13 +31,6 @@ S. Hartmann and D. Briskorn, "A survey of variants and extensions of the resourc
 project scheduling problem", European Journal of Operational Research 207 (2010), 1-14,
 doi:10.1016/j.ejor.2009.11.005, Section 3.2.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Algebra.Order.Ring.Int
-public import Mathlib.Data.Fintype.Basic
 
 @[expose] public section
 

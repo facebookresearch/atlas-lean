@@ -6,8 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # INEQUIVALENCE OF SIMPLE FUNCTIONS solely in terms of `minus`: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.InequivalenceOfSimpleFunctionsMinusWanted` use, moved here
+unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.InequivalenceOfSimpleFunctionsMinusWanted` states the problem and
+the encoding conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -21,10 +32,6 @@ as cited by Garey and Johnson (the report itself was not available); journal ver
 R. L. Constable, H. B. Hunt III and S. Sahni, "On the computational complexity of program
 scheme equivalence", SIAM Journal on Computing 9 (1980), 396-416, doi:10.1137/0209031.
 -/
-module
-
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
@@ -46,7 +53,8 @@ def MinusExpr.eval (a : ℕ → ℕ) : MinusExpr → ℕ
   | .const c => c
   | .minus e e' => e.eval a - e'.eval a
 
-/-- The prefix token list of an expression (see the module docstring). -/
+/-- The prefix token list of an expression (see the module docstring of
+`WantedExt.Complexity.NPComplete.InequivalenceOfSimpleFunctionsMinusWanted`). -/
 def MinusExpr.tokens : MinusExpr → List (ℕ × ℕ)
   | .var k => [(0, k)]
   | .const c => [(1, c)]

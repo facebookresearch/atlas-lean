@@ -6,8 +6,20 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Algebra.Polynomial.Basic
+public import MathlibExt.Computability.BinaryNatEncoding
+public import MathlibExt.Computability.Complexity
+
+/-!
 # NON-DIVISIBILITY OF CYCLOTOMIC-TYPE PRODUCTS: definitions
+
+The definitions that the statements of
+`WantedExt.Complexity.NPComplete.NonDivisibilityOfCyclotomicTypeProductsWanted` use, moved here
+unchanged so that their proofs can import them. The module docstring of
+`WantedExt.Complexity.NPComplete.NonDivisibilityOfCyclotomicTypeProductsWanted` states the problem
+and the encoding conventions that these definitions follow.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -17,11 +29,6 @@ D. A. Plaisted, "Some polynomial and integer divisibility problems are NP-hard",
 Annual Symposium on Foundations of Computer Science (1976), 264-267, doi:10.1109/SFCS.1976.29;
 journal version SIAM Journal on Computing 7 (1978), 458-464, doi:10.1137/0207036.
 -/
-module
-
-public import Mathlib.Algebra.Polynomial.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
 
 @[expose] public section
 
