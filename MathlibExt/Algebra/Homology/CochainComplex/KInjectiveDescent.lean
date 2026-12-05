@@ -55,8 +55,14 @@ theorem exists_desc_homotopy {K L J : CochainComplex C ℤ}
         DerivedCategory.Q.map f ≫ e.inv.app J) = _
     rw [← CategoryTheory.Category.assoc (obj := DerivedCategory C), hq]
     simp only [Category.assoc, IsIso.hom_inv_id_assoc]
-    have htail := congrArg (fun m ↦ m ≫ e.inv.app J) hf
-    simpa only [Category.assoc, e.hom_inv_id_app, Category.comp_id] using htail.symm
+    exact (CategoryTheory.Category.assoc (obj := DerivedCategory C)
+      (e.hom.app K) (DerivedCategory.Q.map f) (e.inv.app J)).symm.trans
+        ((congrArg (fun m ↦ m ≫ e.inv.app J) hf).symm.trans
+          ((CategoryTheory.Category.assoc (obj := DerivedCategory C)
+            (DerivedCategory.Qh.map (Q.map f)) (e.hom.app J) (e.inv.app J)).trans
+              ((congrArg (fun m ↦ DerivedCategory.Qh.map (Q.map f) ≫ m)
+                (e.hom_inv_id_app J)).trans
+                  (Category.comp_id (DerivedCategory.Qh.map (Q.map f))))))
   refine ⟨g, ⟨HomotopyCategory.homotopyOfEq (q ≫ g) f ?_⟩⟩
   exact (Qh_map_bijective (Q.obj K) J).injective h
 

@@ -85,9 +85,19 @@ def cycleToExt (n : ℕ) :
       map_add' x y := by
         change I.extMk (Ext.addEquiv₀.{w} (x.val + y.val)) _ _ _ =
           I.extMk (Ext.addEquiv₀.{w} x.val) _ _ _ + I.extMk (Ext.addEquiv₀.{w} y.val) _ _ _
-        simpa only [(Ext.addEquiv₀.{w} (X := Z) (Y := I.cocomplex.X n)).map_add] using
-          (I.add_extMk (Ext.addEquiv₀.{w} x.val) (Ext.addEquiv₀.{w} y.val) (n + 1) rfl
-            (cycleHom_condition.{w} Z I n x) (cycleHom_condition.{w} Z I n y)).symm }
+        let f := Ext.addEquiv₀.{w} x.val
+        let g := Ext.addEquiv₀.{w} y.val
+        have hf : f ≫ I.cocomplex.d n (n + 1) = 0 := cycleHom_condition.{w} Z I n x
+        have hg : g ≫ I.cocomplex.d n (n + 1) = 0 := cycleHom_condition.{w} Z I n y
+        have hfg : (f + g) ≫ I.cocomplex.d n (n + 1) = 0 := by
+          rw [add_comp, hf, hg, add_zero]
+        let P := {a : Z ⟶ I.cocomplex.X n // a ≫ I.cocomplex.d n (n + 1) = 0}
+        let reader : P → Ext.{w} Z Y n := fun a ↦ I.extMk a.val (n + 1) rfl a.property
+        let a : P := ⟨Ext.addEquiv₀.{w} (x.val + y.val), cycleHom_condition.{w} Z I n (x + y)⟩
+        let b : P := ⟨f + g, hfg⟩
+        have hab : a = b := Subtype.ext
+          ((Ext.addEquiv₀.{w} (X := Z) (Y := I.cocomplex.X n)).map_add x.val y.val)
+        exact (congrArg reader hab).trans (I.add_extMk f g (n + 1) rfl hf hg).symm }
 
 private theorem extMk_zero_eq_zero (f : Z ⟶ I.cocomplex.X 0)
     (hf : f ≫ I.cocomplex.d 0 1 = 0) (hz : I.extMk f 1 rfl hf = 0) : f = 0 := by
@@ -163,7 +173,8 @@ theorem cycleToExt_surjective (n : ℕ) : Function.Surjective (cycleToExt.{w} Z 
   have hc : cycleHom.{w} Z I n x = f := by
     change Ext.addEquiv₀.{w} (Ext.mk₀.{w} f) = f
     exact Ext.addEquiv₀.{w}.apply_symm_apply f
-  change I.extMk (cycleHom.{w} Z I n x) (n + 1) rfl _ = e
+  change I.extMk (cycleHom.{w} Z I n x) (n + 1) rfl
+    (cycleHom_condition.{w} Z I n x) = e
   simpa only [hc] using hfe
 
 /-- The kernel of the small cycle projection is its incoming boundary
@@ -236,7 +247,7 @@ def homologyData (n : ℕ) : ((mappedCocomplex.{w} Z I).sc n).LeftHomologyData :
         exact (congrArg (fun k => k ≫ cycleToExt.{w} Z I n) hf').trans
           (abToCycles_cycleToExt.{w} Z I n)
       hπ := by
-        simpa only [hf'] using cycleToExt_isCokernel.{w} Z I n }
+        exact hf'.symm ▸ cycleToExt_isCokernel.{w} Z I n }
 
 /-- The small resolution comparison uses the native abelian-group
 kernel chart for its cycles. -/
@@ -309,6 +320,7 @@ def resolutionCyclesMap (n : ℕ) :
     { toFun x := ⟨(resolutionShortComplexMap.{w} Z I J φ n).τ₂ x.val, by
         have h := ConcreteCategory.congr_hom
           (resolutionShortComplexMap.{w} Z I J φ n).comm₂₃ x.val
+        simp only [ConcreteCategory.comp_apply] at h
         rw [x.property, map_zero] at h
         exact h⟩
       map_zero' := by
@@ -362,9 +374,8 @@ theorem rightDerivedObjIso_naturality (n : ℕ) :
   let G := functor.{w} Z
   let φ : InjectiveResolution.Hom I J f :=
     { hom := InjectiveResolution.desc f J I
-      ι_f_zero_comp_hom_f_zero := by
-        simpa only [CochainComplex.single₀_map_f_zero] using
-          InjectiveResolution.desc_commutes_zero f J I }
+      ι_f_zero_comp_hom_f_zero :=
+        congrArg (fun a ↦ a.f 0) (InjectiveResolution.desc_commutes f J I) }
   let θ := resolutionShortComplexMap.{w} Z I J φ n
   have hmap := Functor.rightDerived_map_eq G n f φ.hom φ.ι_comp_hom
   have hhom := ShortComplex.LeftHomologyMapData.homologyMap_comm θ
@@ -414,7 +425,12 @@ theorem rightDerivedExtZeroIso_app_eq_resolution (Z : C) {Y : C}
   change ((extFunctorObj.{w} Z 0).rightDerived n).map (𝟙 Y) ≫
       (rightDerivedExtZeroIso.{w} Z n).hom.app Y =
     (ExtZeroResolution.rightDerivedObjIso.{w} Z I n).hom ≫ _ at h
-  rw [Functor.map_id, Category.id_comp, hId, Category.comp_id] at h
-  exact Iso.ext h
+  have hmap : ((extFunctorObj.{w} Z 0).rightDerived n).map (𝟙 Y) = 𝟙 _ :=
+    ((extFunctorObj.{w} Z 0).rightDerived n).map_id Y
+  have hs := (congrArg (fun a => a ≫ (rightDerivedExtZeroIso.{w} Z n).hom.app Y) hmap).trans
+    (Category.id_comp ((rightDerivedExtZeroIso.{w} Z n).hom.app Y))
+  have ht := (congrArg (fun a => (ExtZeroResolution.rightDerivedObjIso.{w} Z I n).hom ≫ a)
+    hId).trans (Category.comp_id (ExtZeroResolution.rightDerivedObjIso.{w} Z I n).hom)
+  exact Iso.ext (hs.symm.trans (h.trans ht))
 
 end CategoryTheory.Abelian

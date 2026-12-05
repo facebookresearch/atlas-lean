@@ -42,34 +42,45 @@ theorem sectionsComparison_leftAdjointUniq :
   intro X
   simp only [NatTrans.comp_app, Functor.leftUnitor_inv_app, Functor.whiskerRight_app,
     Functor.associator_hom_app, Category.id_comp, Category.comp_id]
-  change c₂.map (Γ.map (adj.unit.app X)) ≫ a₂.counit.app (L.obj X) =
-    e.inv.app (Γ.obj X) ≫ L.map (a₁.counit.app X)
+  let u : X ⟶ R.obj (L.obj X) := adj.unit.app X
+  let c : c₁.obj (Γ.obj X) ⟶ X := a₁.counit.app X
+  have hn : L.map (c₁.map (Γ.map u)) ≫ e.hom.app (Γ.obj (R.obj (L.obj X))) =
+      e.hom.app (Γ.obj X) ≫ c₂.map (Γ.map u) := by
+    simpa only [Functor.comp_map] using e.hom.naturality (Γ.map u)
+  have hc : c₁.map (Γ.map u) ≫ a₁.counit.app (R.obj (L.obj X)) = c ≫ u := by
+    simpa only [Functor.comp_map, Functor.id_map] using a₁.counit.naturality u
+  have he : e.hom.app (Γ.obj (R.obj (L.obj X))) ≫ a₂.counit.app (L.obj X) =
+      (a₁.comp adj).counit.app (L.obj X) :=
+    Adjunction.leftAdjointUniq_hom_app_counit (a₁.comp adj) a₂ (L.obj X)
+  have ht : L.map u ≫ adj.counit.app (L.obj X) = 𝟙 (L.obj X) :=
+    adj.left_triangle_components X
+  change c₂.map (Γ.map u) ≫ a₂.counit.app (L.obj X) =
+    e.inv.app (Γ.obj X) ≫ L.map c
   apply (cancel_epi (e.hom.app (Γ.obj X))).1
-  have hn := e.hom.naturality (Γ.map (adj.unit.app X))
-  have hc := a₁.counit.naturality (adj.unit.app X)
-  simp only [Functor.comp_map, Functor.id_map] at hc
-  calc
-    _ = L.map (c₁.map (Γ.map (adj.unit.app X))) ≫
-        e.hom.app (Γ.obj (R.obj (L.obj X))) ≫ a₂.counit.app (L.obj X) := by
-      simpa only [Functor.comp_map, Category.assoc] using
-        congrArg (fun k ↦ k ≫ a₂.counit.app (L.obj X)) hn.symm
-    _ = L.map (c₁.map (Γ.map (adj.unit.app X))) ≫ (a₁.comp adj).counit.app
-        (L.obj X) := by
-      rw [Adjunction.leftAdjointUniq_hom_counit_app]
-    _ = L.map (c₁.map (Γ.map (adj.unit.app X))) ≫
-        L.map (a₁.counit.app (R.obj (L.obj X))) ≫ adj.counit.app (L.obj X) := by
-      rw [Adjunction.comp_counit_app]
-    _ = L.map (c₁.map (Γ.map (adj.unit.app X)) ≫
-        a₁.counit.app (R.obj (L.obj X))) ≫ adj.counit.app (L.obj X) := by
-      rw [← Category.assoc, ← L.map_comp]
-    _ = L.map (a₁.counit.app X ≫ adj.unit.app X) ≫ adj.counit.app (L.obj X) := by
-      rw [hc]
-    _ = L.map (a₁.counit.app X) ≫
-        (L.map (adj.unit.app X) ≫ adj.counit.app (L.obj X)) := by
-      rw [L.map_comp, Category.assoc]
-    _ = L.map (a₁.counit.app X) := by
-      rw [adj.left_triangle_components, Category.comp_id]
-    _ = _ := by
-      rw [← Category.assoc, e.hom_inv_id_app, Category.id_comp]
+  exact (CategoryTheory.Category.assoc (obj := D) (e.hom.app (Γ.obj X))
+    (c₂.map (Γ.map u)) (a₂.counit.app (L.obj X))).symm.trans
+      ((congrArg (fun k => k ≫ a₂.counit.app (L.obj X)) hn).symm.trans
+        ((CategoryTheory.Category.assoc (obj := D) (L.map (c₁.map (Γ.map u)))
+          (e.hom.app (Γ.obj (R.obj (L.obj X)))) (a₂.counit.app (L.obj X))).trans
+            ((congrArg (fun k => L.map (c₁.map (Γ.map u)) ≫ k) he).trans
+              (by
+                rw [Adjunction.comp_counit_app]
+                have hm := congrArg L.map hc
+                simp only [Functor.map_comp] at hm
+                exact (CategoryTheory.Category.assoc (obj := D)
+                  (L.map (c₁.map (Γ.map u)))
+                  (L.map (a₁.counit.app (R.obj (L.obj X))))
+                  (adj.counit.app (L.obj X))).symm.trans
+                    ((congrArg (fun k => k ≫ adj.counit.app (L.obj X)) hm).trans
+                      ((CategoryTheory.Category.assoc (obj := D) (L.map c) (L.map u)
+                        (adj.counit.app (L.obj X))).trans
+                          ((congrArg (fun k => L.map c ≫ k) ht).trans
+                            ((Category.comp_id (L.map c)).trans
+                              ((Category.id_comp (L.map c)).symm.trans
+                                ((congrArg (fun k => k ≫ L.map c)
+                                  (e.hom_inv_id_app (Γ.obj X))).symm.trans
+                                    (CategoryTheory.Category.assoc (obj := D)
+                                      (e.hom.app (Γ.obj X)) (e.inv.app (Γ.obj X))
+                                      (L.map c))))))))))))
 
 end CategoryTheory.Adjunction
