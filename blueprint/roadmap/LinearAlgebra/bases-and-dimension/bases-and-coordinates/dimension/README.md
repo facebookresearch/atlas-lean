@@ -19,6 +19,7 @@ same for all bases, plays the role of the dimension.
 - [Finite-dimensional vector space](finite-dimensional.md): the spaces the definition applies to
 - [Any two bases are indexed by sets of the same cardinality](mk-eq-mk-of-basis.md): makes the definition well posed, and the cardinality of a basis well defined for every vector space
 - [Every subspace of a finite-dimensional space is finite-dimensional](finite-dimensional-submodule.md): every subspace then has a dimension, which the rank–nullity theorem needs for the null space
+- [An injective linear preimage is finite dimensional](finite-dimensional-injective-preimage.md): the same finite-dimensional subspace criterion through an injective linear map, stated more generally for left vector spaces over every division ring
 - [A linearly independent family is no larger than a finite spanning set](linear-independent-le-span.md): the inequality the definition rests on: in a space spanned by $n$ vectors, a linearly independent family has at most $n$ members; used in the proof
 - [Nonzero commutative rings have the strong rank condition](comm-ring-strong-rank-condition.md): so that the bound on linearly independent families applies over every field; used in the proof
 - [Nonzero commutative rings have invariant basis number](invariant-basis-number-of-nontrivial-of.md): so that all bases have the same cardinality over every field; used in the proof

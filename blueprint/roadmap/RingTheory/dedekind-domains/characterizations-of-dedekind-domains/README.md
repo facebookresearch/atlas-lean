@@ -11,3 +11,7 @@
 - [Dedekind domains from principal quotients](is-dedekind-domain-of-forall-is-principa.md)
 - [Two generators with one prescribed give principal quotients](is-principal-ideal-ring-quotient-of-fora.md)
 - [Dedekind domains from two generators with one prescribed](is-dedekind-domain-of-forall-exists-span.md)
+
+- [A nonzero principal quotient of a Dedekind domain is semilocal](nonzero-principal-quotient-is-semilocal.md)
+
+- [Prime divisors and residue quotients](prime-divisors-and-residue-quotients/README.md)
