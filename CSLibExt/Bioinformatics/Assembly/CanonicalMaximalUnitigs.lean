@@ -40,7 +40,7 @@ set of length-`j` prefixes and suffixes of the strings of `U`. The conditions ar
 `app x R = min 1 (occ x R)` in place of `occCn` and `appCn` and without the reverse-complement
 clause of condition 0; for `a = 1` it is the string-centric definition of maximal unitigs that the
 source gives before Definition 1. It is compared with the unitigs of the de Bruijn graph of the set
-`solidKmers k a R` of `k`-mers occurring at least `a` times in `R`, as
+`KmerEvaluation.reliableKmers k R a` of the `k`-mers occurring at least `a` times in `R`, as
 `Cslib.Bioinformatics.Assembly.CompactedDeBruijn` defines them: lists of `k`-mers whose consecutive
 members are forced steps, maximal for extension at either end.
 
@@ -50,13 +50,15 @@ members are forced steps, maximal for extension at either end.
   edge-centric de Bruijn graph through the node `u.tail`, which has in- and out-degree one, as the
   internal nodes of a unitig in the source.
 * `isMaximalUnitigSet_iff`: for `k ≥ 2` and `a ≥ 1`, `U` satisfies `IsMaximalUnitigSet k a R U`
-  exactly when no unitig of `solidKmers k a R` is circular and `U` is the set of strings spelled by
-  its unitigs. The clause on circular unitigs corrects the source, which overlooks isolated cycles.
-* `occ_eq_one_of_isMaximalUnitigSet`: such a `U` contains every solid `k`-mer exactly once.
+  exactly when no unitig of `reliableKmers k R a` is circular and `U` is the set of strings
+  spelled by its unitigs. The clause on circular unitigs corrects the source, which overlooks
+  isolated cycles.
+* `occ_eq_one_of_isMaximalUnitigSet`: such a `U` contains exactly once every string of length `k`
+  occurring at least `a` times in `R`.
 * `eq_of_isMaximalUnitigSet`: at most one set satisfies the conditions.
 * `exists_mem_kmers_iff_of_isCanonicalMaximalUnitigSet`: under Definition 1, a `k`-mer or its
   reverse complement occurs in `U` exactly when its canonical count in `R` reaches `a`, so `U`
-  is a spectrum-preserving string set for the solid canonical `k`-mers.
+  is a spectrum-preserving string set for those canonical `k`-mers.
 
 ## Notes
 
@@ -64,7 +66,8 @@ members are forced steps, maximal for extension at either end.
   reverse complement `(x.map c).reverse` is `BidirectedDeBruijn.rc c x`, written out here so that
   this module does not import the bidirected construction.
 * Occurrences are counted in the multiset of `k`-mers `KmerEvaluation.kmerMultiset`, the
-  windows `DeBruijn.kmers` of the strings with multiplicity.
+  windows `DeBruijn.kmers` of the strings with multiplicity, and the `k`-mers occurring at least
+  `a` times in `R` are the reliable `k`-mers `KmerEvaluation.reliableKmers k R a` at threshold `a`.
 * The comparison of Definition 1 with the bidirected de Bruijn graph and the GGCAT construction
   algorithm are not formalized here.
 
@@ -80,6 +83,7 @@ members are forced steps, maximal for extension at either end.
 namespace Cslib.Bioinformatics.Assembly.CanonicalMaximalUnitigs
 
 open Cslib.Bioinformatics.Assembly.DeBruijn Cslib.Bioinformatics.Assembly.CompactedDeBruijn
+open Cslib.Bioinformatics.Assembly.KmerEvaluation (reliableKmers)
 
 variable {α : Type*}
 
@@ -252,18 +256,6 @@ instance [Fintype α] (c : α → α) (k a : ℕ) (R : Multiset (List α)) (U : 
   unfold IsCanonicalMaximalUnitigSet
   infer_instance
 
-/-- **Solid `k`-mers of a multiset of strings.** For natural numbers `k` and `a` and a multiset
-`R` of strings, `solidKmers k a R` is the finite set of the `k`-mers `q` of the strings of `R` (the
-elements of `KmerEvaluation.kmerMultiset k R`) with `a ≤ occ q R`; for `a = 1` it is the set of all
-`k`-mers of `R`, the edges of its de Bruijn graph.
-
-Source: A. Cracco, A. I. Tomescu, "Extremely fast construction and querying of compacted and
-colored de Bruijn graphs with GGCAT", Genome Research 33(7) (2023) 1198-1207, Methods,
-Preliminaries (the edges of the de Bruijn graph are the `k`-mers of `R`) and Definition 1
-(abundance threshold). -/
-def solidKmers (k a : ℕ) (R : Multiset (List α)) : Finset (List α) :=
-  (KmerEvaluation.kmerMultiset k R).toFinset.filter fun q => a ≤ occ q R
-
 section Occurrences
 
 private theorem occ_eq_sum (x : List α) (R : Multiset (List α)) :
@@ -343,15 +335,18 @@ private theorem occ_pos_iff {q : List α} {R : Multiset (List α)} :
       · exact Or.inl h
       · exact Or.inr ⟨t, ht, h⟩
 
-private theorem mem_solidKmers {k a : ℕ} (ha : 1 ≤ a) {R : Multiset (List α)} {q : List α} :
-    q ∈ solidKmers k a R ↔ q.length = k ∧ a ≤ occ q R := by
-  simp only [solidKmers, Finset.mem_filter, Multiset.mem_toFinset, KmerEvaluation.kmerMultiset,
-    Multiset.mem_bind, Multiset.mem_coe]
+private theorem mem_reliableKmers {k a : ℕ} (ha : 1 ≤ a) {R : Multiset (List α)} {q : List α} :
+    q ∈ reliableKmers k R a ↔ q.length = k ∧ a ≤ occ q R := by
+  have hmem : q ∈ KmerEvaluation.kmerMultiset k R ↔ ∃ s ∈ R, q ∈ kmers k s := by
+    simp only [KmerEvaluation.kmerMultiset, Multiset.mem_bind, Multiset.mem_coe]
+  rw [reliableKmers, Finset.mem_filter, Multiset.mem_toFinset, hmem, occ]
   constructor
   · rintro ⟨⟨s, -, hs⟩, h⟩
-    exact ⟨length_of_mem_kmers hs, h⟩
+    have hl := length_of_mem_kmers hs
+    exact ⟨hl, by rw [hl]; exact h⟩
   · rintro ⟨hl, h⟩
-    obtain ⟨s, hs, hq⟩ := occ_pos_iff.1 (by omega : 0 < occ q R)
+    rw [hl] at h
+    obtain ⟨s, hs, hq⟩ := occ_pos_iff.1 (by rw [occ, hl]; omega : 0 < occ q R)
     exact ⟨⟨s, hs, by rw [← hl]; exact hq⟩, h⟩
 
 end Occurrences
@@ -445,8 +440,8 @@ section Main
 variable [Fintype α] {n a : ℕ} {R : Multiset (List α)} {U : Finset (List α)}
 
 private theorem cond1_iff (ha : 1 ≤ a) (hU : IsMaximalUnitigSet (n + 1) a R U) {w : List α}
-    (hw : w.length = n + 1) : 1 ≤ occ w U.val ↔ w ∈ solidKmers (n + 1) a R := by
-  rw [mem_solidKmers ha, ← hU.2.1 w hw]
+    (hw : w.length = n + 1) : 1 ≤ occ w U.val ↔ w ∈ reliableKmers (n + 1) R a := by
+  rw [mem_reliableKmers ha, ← hU.2.1 w hw]
   exact ⟨fun h => ⟨hw, h⟩, fun h => h.2⟩
 
 private theorem length_of_mem_ends (hU : IsMaximalUnitigSet (n + 1) a R U) {q : List α}
@@ -458,11 +453,11 @@ private theorem length_of_mem_ends (hU : IsMaximalUnitigSet (n + 1) a R U) {q : 
 
 private theorem ends_degrees (ha : 1 ≤ a) (hU : IsMaximalUnitigSet (n + 1) a R U) {q : List α}
     (hq : q ∈ ends n U) :
-    ((solidKmers (n + 1) a R).filter fun w => w.dropLast = q).card ≠ 1 ∨
-      ((solidKmers (n + 1) a R).filter fun w => w.tail = q).card ≠ 1 := by
+    ((reliableKmers (n + 1) R a).filter fun w => w.dropLast = q).card ≠ 1 ∨
+      ((reliableKmers (n + 1) R a).filter fun w => w.tail = q).card ≠ 1 := by
   have hql := length_of_mem_ends hU hq
-  have hK : ∀ w ∈ solidKmers (n + 1) a R, w ≠ [] := fun w hw h => by
-    have := ((mem_solidKmers ha).1 hw).1; simp [h] at this
+  have hK : ∀ w ∈ reliableKmers (n + 1) R a, w ≠ [] := fun w hw h => by
+    have := ((mem_reliableKmers ha).1 hw).1; simp [h] at this
   have h3 := hU.2.2.2 q (by simpa using hq)
   rwa [sum_app_append hK fun b => cond1_iff ha hU (by simp [hql]),
     sum_app_cons hK fun b => cond1_iff ha hU (by simp [hql])] at h3
@@ -483,8 +478,8 @@ private theorem internal_unique (hU : IsMaximalUnitigSet (n + 1) a R U) {x : Lis
   omega
 
 private theorem isUnitig_kmers (ha : 1 ≤ a) (hU : IsMaximalUnitigSet (n + 1) a R U) {x : List α}
-    (hx : x ∈ U) : IsUnitig (solidKmers (n + 1) a R) (kmers (n + 1) x) := by
-  set K := solidKmers (n + 1) a R with hKdef
+    (hx : x ∈ U) : IsUnitig (reliableKmers (n + 1) R a) (kmers (n + 1) x) := by
+  set K := reliableKmers (n + 1) R a with hKdef
   have hxl : n + 1 ≤ x.length := hU.1 x hx
   have hlen : (kmers (n + 1) x).length = x.length - n := by rw [length_kmers]; omega
   have hmem : ∀ w ∈ kmers (n + 1) x, w ∈ K := by
@@ -495,7 +490,7 @@ private theorem isUnitig_kmers (ha : 1 ≤ a) (hU : IsMaximalUnitigSet (n + 1) a
     hmem _ (mem_kmers.2 ⟨i, hi, rfl⟩)
   have hoccK : ∀ w ∈ K, ∃ y ∈ U, ∃ j, j + (n + 1) ≤ y.length ∧ (y.drop j).take (n + 1) = w := by
     intro w hw
-    have hwl := ((mem_solidKmers ha).1 hw).1
+    have hwl := ((mem_reliableKmers ha).1 hw).1
     obtain ⟨y, hy, hwy⟩ := one_le_occ_iff.1 ((cond1_iff ha hU hwl).2 hw)
     rw [hwl] at hwy
     obtain ⟨j, hj, hyj⟩ := mem_kmers.1 hwy
@@ -601,15 +596,15 @@ private theorem kmers_spell_unitig {K : Finset (List α)} (hK : ∀ w ∈ K, w.l
     (hp.1.2.2.2.imp fun _ _ h => h.1.2.2)
 
 private theorem forward (ha : 1 ≤ a) (hU : IsMaximalUnitigSet (n + 1) a R U) :
-    (∀ p, IsUnitig (solidKmers (n + 1) a R) p → ¬IsCircular (solidKmers (n + 1) a R) p) ∧
-      U = (unitigs (solidKmers (n + 1) a R)).image spell := by
-  set K := solidKmers (n + 1) a R with hKdef
+    (∀ p, IsUnitig (reliableKmers (n + 1) R a) p → ¬IsCircular (reliableKmers (n + 1) R a) p) ∧
+      U = (unitigs (reliableKmers (n + 1) R a)).image spell := by
+  set K := reliableKmers (n + 1) R a with hKdef
   have hunit : ∀ x ∈ U, IsUnitig K (kmers (n + 1) x) := fun x hx => isUnitig_kmers ha hU hx
   have hspell : ∀ x ∈ U, spell (kmers (n + 1) x) = x := fun x hx => by
     simpa using spell_kmers (n + 2) (by omega) x (by have := hU.1 x hx; omega)
   have hocc : ∀ v ∈ K, ∃ x ∈ U, v ∈ kmers (n + 1) x := by
     intro v hv
-    have hvl := ((mem_solidKmers ha).1 hv).1
+    have hvl := ((mem_reliableKmers ha).1 hv).1
     obtain ⟨x, hx, h⟩ := one_le_occ_iff.1 ((cond1_iff ha hU hvl).2 hv)
     exact ⟨x, hx, by rw [← hvl]; exact h⟩
   have hncx : ∀ x ∈ U, ¬IsCircular K (kmers (n + 1) x) := by
@@ -651,10 +646,11 @@ private theorem forward (ha : 1 ≤ a) (hU : IsMaximalUnitigSet (n + 1) a R U) :
     exact hy
 
 private theorem backward (ha : 1 ≤ a)
-    (hnc : ∀ p, IsUnitig (solidKmers (n + 1) a R) p → ¬IsCircular (solidKmers (n + 1) a R) p) :
-    IsMaximalUnitigSet (n + 1) a R ((unitigs (solidKmers (n + 1) a R)).image spell) := by
-  set K := solidKmers (n + 1) a R with hKdef
-  have hKl : ∀ w ∈ K, w.length = n + 1 := fun w hw => ((mem_solidKmers ha).1 hw).1
+    (hnc : ∀ p, IsUnitig (reliableKmers (n + 1) R a) p →
+      ¬IsCircular (reliableKmers (n + 1) R a) p) :
+    IsMaximalUnitigSet (n + 1) a R ((unitigs (reliableKmers (n + 1) R a)).image spell) := by
+  set K := reliableKmers (n + 1) R a with hKdef
+  have hKl : ∀ w ∈ K, w.length = n + 1 := fun w hw => ((mem_reliableKmers ha).1 hw).1
   have hK : ∀ w ∈ K, w ≠ [] := fun w hw h => by have := hKl w hw; simp [h] at this
   have hmemU : ∀ {x}, x ∈ (unitigs K).image spell ↔ ∃ p, IsUnitig K p ∧ spell p = x := by
     intro x
@@ -681,16 +677,16 @@ private theorem backward (ha : 1 ≤ a)
     rw [one_le_occ_iff, hq]
     constructor
     · intro h
-      obtain ⟨p, hp, hqp⟩ := exists_unitig_mem ((mem_solidKmers ha).2 ⟨hq, h⟩)
+      obtain ⟨p, hp, hqp⟩ := exists_unitig_mem ((mem_reliableKmers ha).2 ⟨hq, h⟩)
       exact ⟨spell p, hmemU.2 ⟨p, hp, rfl⟩, by rw [(kmers_spell_unitig hKl hp).1]; exact hqp⟩
     · rintro ⟨x, hx, hqx⟩
       obtain ⟨p, hp, rfl⟩ := hmemU.1 hx
       rw [(kmers_spell_unitig hKl hp).1] at hqx
-      exact ((mem_solidKmers ha).1 (hp.1.mem hqx)).2
+      exact ((mem_reliableKmers ha).1 (hp.1.mem hqx)).2
   have h1' : ∀ w : List α, w.length = n + 1 →
       (1 ≤ occ w ((unitigs K).image spell).val ↔ w ∈ K) := by
     intro w hw
-    rw [← h1 w hw, mem_solidKmers ha]
+    rw [← h1 w hw, mem_reliableKmers ha]
     exact ⟨fun h => ⟨hw, h⟩, fun h => h.2⟩
   refine ⟨h0, h1, ?_, ?_⟩
   · intro q hq _ x hx i hi hxi
@@ -873,10 +869,10 @@ variable [Fintype α] {k a : ℕ} {R : Multiset (List α)} {U : Finset (List α)
 
 /-- **String-centric characterization of maximal unitigs.** Let `k ≥ 2` and `a ≥ 1`, let `R` be a
 multiset of strings over a finite alphabet and `U` a finite set of strings, and let `K` be the set
-of `k`-mers of `R` that occur at least `a` times (`solidKmers k a R`; all `k`-mers of `R` when
-`a = 1`). Then `U` satisfies the conditions of Definition 1 without reverse complements
-(`IsMaximalUnitigSet k a R U`) exactly when no unitig of the de Bruijn graph of `K` is circular and
-`U` is the set of strings spelled by the unitigs of `K` (`CompactedDeBruijn.unitigs`).
+of `k`-mers of `R` that occur at least `a` times (`KmerEvaluation.reliableKmers k R a`; all
+`k`-mers of `R` when `a = 1`). Then `U` satisfies the conditions of Definition 1 without reverse
+complements (`IsMaximalUnitigSet k a R U`) exactly when no unitig of the de Bruijn graph of `K` is
+circular and `U` is the set of strings spelled by the unitigs of `K` (`CompactedDeBruijn.unitigs`).
 
 This statement is derived here, not taken from the source. The source asserts that its
 string-centric conditions describe exactly the maximal unitigs, without the clause that no unitig
@@ -890,15 +886,15 @@ Preliminaries (maximal unitigs and their string-centric definition, the claim co
 Definition 1. -/
 theorem isMaximalUnitigSet_iff (hk : 2 ≤ k) (ha : 1 ≤ a) :
     IsMaximalUnitigSet k a R U ↔
-      (∀ p, IsUnitig (solidKmers k a R) p → ¬IsCircular (solidKmers k a R) p) ∧
-        U = (unitigs (solidKmers k a R)).image spell := by
+      (∀ p, IsUnitig (reliableKmers k R a) p → ¬IsCircular (reliableKmers k R a) p) ∧
+        U = (unitigs (reliableKmers k R a)).image spell := by
   obtain ⟨n, rfl⟩ : ∃ n, k = n + 1 := ⟨k - 1, by omega⟩
   constructor
   · exact forward ha
   · rintro ⟨hnc, rfl⟩
     exact backward ha hnc
 
-/-- **Maximal unitigs cover each solid `k`-mer exactly once.** Let `k ≥ 2` and `a ≥ 1`, and let
+/-- **Maximal unitigs cover each reliable `k`-mer exactly once.** Let `k ≥ 2` and `a ≥ 1`, and let
 `U` satisfy the conditions of Definition 1 without reverse complements for the multiset `R`
 (`IsMaximalUnitigSet k a R U`). Then every string `q` of length `k` with `a ≤ occ q R` occurs
 exactly once in `U`: `occ q U.val = 1`.
@@ -911,8 +907,8 @@ theorem occ_eq_one_of_isMaximalUnitigSet (hk : 2 ≤ k) (ha : 1 ≤ a)
     occ q U.val = 1 := by
   obtain ⟨hnc, hUeq⟩ := (isMaximalUnitigSet_iff hk ha).1 hU
   obtain ⟨n, rfl⟩ : ∃ n, k = n + 1 := ⟨k - 1, by omega⟩
-  have hKl : ∀ w ∈ solidKmers (n + 1) a R, w.length = n + 1 :=
-    fun w hw => ((mem_solidKmers ha).1 hw).1
+  have hKl : ∀ w ∈ reliableKmers (n + 1) R a, w.length = n + 1 :=
+    fun w hw => ((mem_reliableKmers ha).1 hw).1
   have hge := (hU.2.1 q hq).1 hqR
   have hle : occ q U.val ≤ 1 := by
     refine occ_le_one fun x hx y hy i j hi hxi hj hyj => ?_
@@ -944,8 +940,8 @@ theorem eq_of_isMaximalUnitigSet (hk : 2 ≤ k) (ha : 1 ≤ a) {U' : Finset (Lis
     (hU : IsMaximalUnitigSet k a R U) (hU' : IsMaximalUnitigSet k a R U') : U = U' :=
   ((isMaximalUnitigSet_iff hk ha).1 hU).2.trans ((isMaximalUnitigSet_iff hk ha).1 hU').2.symm
 
-/-- **Canonical maximal unitigs keep the solid canonical `k`-mers.** Let `c` be the complement map
-of the alphabet and let `U` satisfy Definition 1 for the multiset `R` with `k`-mer size `k` and
+/-- **Canonical maximal unitigs keep the reliable canonical `k`-mers.** Let `c` be the complement
+map of the alphabet and let `U` satisfy Definition 1 for the multiset `R` with `k`-mer size `k` and
 abundance threshold `a` (`IsCanonicalMaximalUnitigSet c k a R U`). Then a string `q` of length
 `k` or its reverse complement `(q.map c).reverse` occurs in a string of `U` exactly when
 `a ≤ occCn c q R`.
