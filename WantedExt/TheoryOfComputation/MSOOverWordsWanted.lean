@@ -13,6 +13,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.MonadicOrder
+public import Mathlib.Computability.Language
 public import Mathlib.Order.Fin.Basic
 
 /-!
@@ -22,16 +23,19 @@ Fix a finite alphabet `Σ`. A finite word `w = a₁ ⋯ aₙ` is the structure w
 universe the positions `Fin w.length`, ordered by `<`, and with the unary
 predicate `P a` holding at the positions carrying `a` (`wordModel`); the empty
 word is the empty structure, whose satisfaction is given directly
-(`realizeEmpty`, `holdsEmpty`). Monadic second-order (MSO) formulas over `Σ`
+(`realizeEmpty`, `holdsEmpty`). It satisfies every sentence `∀ x, ψ` and no
+sentence `∃ x, ψ`, so `L(φ) ⊆ Σ*` contains the empty word exactly when `φ`
+holds in the empty structure. Monadic second-order (MSO) formulas over `Σ`
 are the reused `Cslib.Logic.MonadicOrder.Formula Σ`: first-order variables for
 positions and second-order variables for sets of positions, atomic formulas
-`x < y` (`Formula.lt`), `P a x` (`Formula.pred`) and `x ∈ X` (`Formula.mem`),
-Boolean connectives from falsity and implication, and quantification over both
-kinds of variables (`Formula.all`, `Formula.allSet`). A sentence `φ` defines
-the language `L(φ)` of words satisfying it (`MSOOverWordsData.language`,
-`wordHolds`). The weak and full monadic theories of `(ℕ, <)` are
-`MSOOverWordsData.ws1s` and `MSOOverWordsData.s1s`: set quantifiers range over
-finite or arbitrary sets (`SetQuantification.weak` and
+`x = y` (`Formula.eq`), `x < y` (`Formula.lt`), `P a x` (`Formula.pred`) and
+`x ∈ X` (`Formula.mem`), Boolean connectives from falsity and implication, and
+quantification over both kinds of variables (`Formula.all`, `Formula.allSet`).
+A sentence `φ` defines the language `L(φ) : Language Σ` of words satisfying it
+(`MSOOverWordsData.language`, `wordHolds`). The weak and full monadic theories
+of `(ℕ, <)` are `MSOOverWordsData.ws1s = theoryOf (Model.pure ℕ) .weak` and
+`MSOOverWordsData.s1s = theoryOf (Model.pure ℕ) .full`: set quantifiers range
+over finite or arbitrary sets (`SetQuantification.weak` and
 `SetQuantification.full`).
 
 Positions are `0`-indexed (`Fin w.length`) rather than the page's `{1, …, n}`;
@@ -46,20 +50,22 @@ namespace Cslib.Logic.MSOOverWordsWanted
 
 open Cslib.Logic.MonadicOrder
 
-/-- The word model of a nonempty finite word `w` over the finite alphabet `Σ`:
-the universe is the positions `Fin w.length` with their usual order, and the
-unary predicate `P a` holds exactly at the positions carrying `a`. -/
-def wordModel {A : Type*} [Finite A] (w : List A) (h : w ≠ []) : Model A where
+/-- **Word model of a nonempty word.** The structure of a nonempty finite word
+`w` over the alphabet `A`: the universe is the positions `Fin w.length` with
+their usual order, and the unary predicate `P a` holds exactly at the positions
+carrying `a`. -/
+def wordModel {A : Type*} (w : List A) (h : w ≠ []) : Model A where
   Carrier := Fin w.length
   order := inferInstance
   inhabited := ⟨⟨0, Nat.pos_of_ne_zero (fun h0 => h (List.length_eq_zero_iff.mp h0))⟩⟩
   predicate := fun a => {i | w.get i = a}
 
-/-- Evaluate an MSO formula in the empty word structure, mirroring
-`Formula.realize` over the empty carrier: atomic formulas that typecheck without
-model data (`eq`, `mem`) are unchanged, while `lt` and `pred` consult the absent
-order and letter predicates and so never hold; universal position quantification
-is vacuous and set quantifiers range over subsets of the empty carrier. -/
+/-- **Satisfaction in the empty word structure.** Evaluate an MSO formula in
+the empty word structure, mirroring `Formula.realize` over the empty carrier:
+atomic formulas that typecheck without model data (`eq`, `mem`) are unchanged,
+while `lt` and `pred` consult the absent order and letter predicates and so
+never hold; universal position quantification is vacuous and set quantifiers
+range over subsets of the empty carrier. -/
 def realizeEmpty {A : Type*} (mode : SetQuantification) : {n m : ℕ} →
     Formula A n m → (Fin n → Empty) → (Fin m → Set Empty) → Prop
   | _, _, .bot, _, _ => False
@@ -74,50 +80,53 @@ def realizeEmpty {A : Type*} (mode : SetQuantification) : {n m : ℕ} →
   | _, _, .allSet φ, elem, sets =>
       ∀ s, mode.allows s → realizeEmpty mode φ elem (Fin.cons s sets)
 
-/-- Truth of a closed MSO formula in the empty word structure, using the
-specified range of monadic quantifiers. -/
+/-- **Truth of a sentence in the empty word.** Truth of a closed MSO formula in
+the empty word structure, using the specified range of monadic quantifiers. -/
 def holdsEmpty {A : Type*} (φ : Sentence A) (mode : SetQuantification) : Prop :=
   realizeEmpty mode φ Fin.elim0 Fin.elim0
 
-/-- Satisfaction of an MSO sentence in the word model of `w`, for every finite
-word: the empty word uses the empty structure, a nonempty word its `wordModel`. -/
-def wordHolds {A : Type*} [Finite A] (φ : Sentence A) :
+/-- **Satisfaction of a sentence by a word.** Satisfaction of an MSO sentence
+in the word model of `w`, for every finite word: the empty word uses the empty
+structure, a nonempty word its `wordModel`. -/
+def wordHolds {A : Type*} (φ : Sentence A) :
     (w : List A) → (mode : SetQuantification) → Prop
   | [], mode => holdsEmpty φ mode
   | a :: as, mode => φ.holds (wordModel (a :: as) (List.cons_ne_nil a as)) mode
 
-/-- The MSO interpretation over finite words together with the weak and full
-monadic theories of `(ℕ, <)`: for each sentence the language of words satisfying
-it, and the two natural-number theories with finite or arbitrary set
-quantification. -/
+/-- **Languages of MSO sentences and the monadic theories of `(ℕ, <)`.** The
+MSO interpretation over finite words together with the weak and full monadic
+theories of `(ℕ, <)`: for each sentence the language of words satisfying it, and
+the two natural-number theories with finite or arbitrary set quantification. -/
 structure MSOOverWordsData (A : Type*) [Finite A] where
   /-- The language of a sentence: the finite words satisfying it. -/
-  language : Sentence A → Set (List A)
+  language : Sentence A → Language A
   /-- Defining property of the language: every finite word, including the empty
   word, belongs exactly when the sentence holds in its word model. -/
   mem_language : ∀ φ w, w ∈ language φ ↔ wordHolds φ w .full
   /-- WS1S: the sentences true in `(ℕ, <)` with set quantifiers ranging over
   finite sets. -/
   ws1s : Set (Sentence Empty)
-  /-- Defining property of WS1S. -/
-  mem_ws1s : ∀ φ, φ ∈ ws1s ↔ φ.holds (Model.pure ℕ) .weak
+  /-- Defining property of WS1S: the weak monadic theory of `(ℕ, <)`. -/
+  ws1s_eq : ws1s = theoryOf (Model.pure ℕ) .weak
   /-- S1S: the sentences true in `(ℕ, <)` with set quantifiers ranging over
   arbitrary sets. -/
   s1s : Set (Sentence Empty)
-  /-- Defining property of S1S. -/
-  mem_s1s : ∀ φ, φ ∈ s1s ↔ φ.holds (Model.pure ℕ) .full
+  /-- Defining property of S1S: the full monadic theory of `(ℕ, <)`. -/
+  s1s_eq : s1s = theoryOf (Model.pure ℕ) .full
 
 /-- The MSO interpretation over finite words with the monadic theories of
 `(ℕ, <)`: for each MSO sentence `φ` over the finite alphabet `Σ`, the language
-`L(φ)` of finite words — including the empty word — whose word model satisfies
-`φ`, where a word is the structure of its positions with their order and the
-letter predicates `P a`, and MSO formulas use first- and second-order
-quantification over positions and sets of positions; together with WS1S and S1S,
-the weak and full monadic theories of `(ℕ, <)` with finite or arbitrary set
-quantification.
+`L(φ)` of finite words whose word model satisfies `φ`, where a word is the
+structure of its positions with their order and the letter predicates `P a`, and
+MSO formulas have the atomic formulas `x = y`, `x < y`, `P a x` and `x ∈ X` and
+use first- and second-order quantification over positions and sets of positions.
+The empty word is the empty structure, which satisfies every sentence `∀ x, ψ`
+and no sentence `∃ x, ψ`, so `L(φ) ⊆ Σ*` contains the empty word exactly when
+`φ` holds in the empty structure. Together with WS1S and S1S, the weak and full
+monadic theories of `(ℕ, <)` with finite or arbitrary set quantification.
 Source: W. Thomas, "Languages, automata, and logic", in G. Rozenberg and
 A. Salomaa (eds.), Handbook of Formal Languages, vol. 3, Springer, 1997,
-Sections 2.1 (word models) and 3.1; J. R. Büchi, "Weak second-order arithmetic
+Sections 2.1–2.3 and 3.1; J. R. Büchi, "Weak second-order arithmetic
 and finite automata", Zeitschrift für mathematische Logik und Grundlagen der
 Mathematik 6:66-92, 1960. -/
 public def_wanted msoOverWords {A : Type*} [Finite A] : MSOOverWordsData A
