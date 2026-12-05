@@ -174,6 +174,31 @@ private theorem preprocess_cast_time {σ m k : Nat} (p : Vector (Fin σ) m) (h :
   cases h
   rfl
 
+/-- **Matcher cost from the scanner counts.** Let $p$ and $t$ be words over the alphabet
+$\{0, \dots, \sigma - 1\}$ with $0 < |p| \le |t|$. The cost of the Boyer–Moore matcher with
+pattern $p$ and text $t$ equals $|p| + |t| + P + 2A + C + 2O$, where $P$ is the cost of the
+Boyer–Moore preprocessing of $p$ and $A$, $C$ and $O$ are the numbers of attempts, character
+comparisons and outputs of the scan that the matcher runs from alignment $0$. -/
+private theorem boyerMooreMatches_time_eq_search {σ : Nat} (pattern text : List (Fin σ))
+    (hm : 0 < pattern.length) (hn : pattern.length ≤ text.length) :
+    let p : Vector (Fin σ) pattern.length := pattern.toArray.toVector.cast (by simp)
+    let t : Vector (Fin σ) text.length := text.toArray.toVector.cast (by simp)
+    let q := search p t hm (preprocess p).ret.1 (preprocess p).ret.2
+      (fun i => (preprocess_goodSuffix p i).1) 0 []
+    (boyerMooreMatches pattern text).time = pattern.length + text.length +
+      (preprocess pattern.toArray.toVector).time + 2 * q.ret.attempts + q.ret.comparisons +
+        2 * q.ret.outputs := by
+  intro p t q
+  have hcost : q.time = 2 * q.ret.attempts + q.ret.comparisons + q.ret.outputs :=
+    (search_cost p t hm (preprocess p).ret.1 (preprocess p).ret.2
+      (fun i => (preprocess_goodSuffix p i).1) 0 []).1
+  have hprep : (preprocess p).time = (preprocess pattern.toArray.toVector).time :=
+    preprocess_cast_time _ _
+  simp only [boyerMooreMatches, matchWithCounts, Nat.pos_iff_ne_zero.mp hm, Nat.not_lt.mpr hn,
+    ↓reduceDIte, time_map, time_bind, time_tick, time_pure]
+  change pattern.length + text.length + ((preprocess p).time + (q.time + (q.ret.outputs + 0))) = _
+  omega
+
 /-- **Exact Boyer–Moore cost when pattern and text repeat the same letter.** Let $x$ be a letter
 of the alphabet $\{0, \dots, \sigma - 1\}$, let $m$ and $n$ be natural numbers with
 $0 < m \le n$, and write $x^k$ for the word of $k$ copies of $x$. The cost of the Boyer–Moore
@@ -202,31 +227,16 @@ public theorem boyerMooreMatches_time_replicate {σ : Nat} (x : Fin σ) (m n : N
     rw [List.getElem_toArray]
     exact List.getElem_replicate (a := x) (n := n) (i := j.val) j.isLt
   have hm' : 0 < (List.replicate m x).length := by simpa using hm
-  let prepared := preprocess p
-  have hgs : ∀ i : Fin (List.replicate m x).length, 0 < prepared.ret.2[i.val] :=
-    fun i => (preprocess_goodSuffix p i).1
-  have hcounts := search_constant_counts p t x hp ht hm' 0 []
-  dsimp only at hcounts
-  have hcost := search_cost p t hm' prepared.ret.1 prepared.ret.2 hgs 0 []
-  dsimp only [prepared] at hcost
-  have hprep : (preprocess p).time =
-      (preprocess (List.replicate m x).toArray.toVector).time :=
-    preprocess_cast_time _ _
   have hmlen : (List.replicate m x).length = m := by simp
   have hnlen : (List.replicate n x).length = n := by simp
-  have hm0 : (List.replicate m x).length ≠ 0 := by omega
-  have hn0 : ¬(List.replicate n x).length < (List.replicate m x).length := by omega
-  simp only [boyerMooreMatches, matchWithCounts, hm0, hn0,
-    ↓reduceDIte, time_map, time_bind, time_tick, time_pure]
-  change (List.replicate m x).length + (List.replicate n x).length + ((preprocess p).time +
-    ((search p t hm' prepared.ret.1 prepared.ret.2 hgs 0 []).time +
-      ((search p t hm' prepared.ret.1 prepared.ret.2 hgs 0 []).ret.outputs + 0))) = _
-  dsimp only [prepared]
-  rw [← hprep]
+  have hcounts := search_constant_counts p t x hp ht hm' 0 []
+  have htime := boyerMooreMatches_time_eq_search (List.replicate m x) (List.replicate n x) hm'
+    (by omega)
+  dsimp only at hcounts htime
   have hremaining : (List.replicate n x).length + 1 - (0 + (List.replicate m x).length) =
       n - m + 1 := by omega
   rw [hremaining] at hcounts
-  nlinarith [hcost.1, hcounts.1, hcounts.2.1, hcounts.2.2]
+  nlinarith [htime, hcounts.1, hcounts.2.1, hcounts.2.2]
 
 private theorem search_best_comparisons {σ m n : Nat} (p : Vector (Fin σ) m)
     (t : Vector (Fin σ) n) (a b : Fin σ) (hab : a ≠ b) (hm : 2 ≤ m)
@@ -274,31 +284,13 @@ public theorem boyerMooreMatches_time_replicate_append {σ : Nat} (a b : Fin σ)
     rw [List.getElem_toArray]
     exact List.getElem_replicate (a := b) (n := n) (i := j.val) j.isLt
   have hm' : 2 ≤ (List.replicate (m - 1) a ++ [b]).length := by omega
-  let prepared := preprocess p
-  have hgs : ∀ i : Fin (List.replicate (m - 1) a ++ [b]).length,
-      0 < prepared.ret.2[i.val] :=
-    fun i => (preprocess_goodSuffix p i).1
   have hcounts := search_best_comparisons p t a b hab hm' hp hlast ht
-  dsimp only at hcounts
-  have hcost := search_cost p t (by omega) prepared.ret.1 prepared.ret.2 hgs 0 []
-  dsimp only [prepared] at hcost
-  have hprep : (preprocess p).time =
-      (preprocess (List.replicate (m - 1) a ++ [b]).toArray.toVector).time :=
-    preprocess_cast_time _ _
-  have hm0 : (List.replicate (m - 1) a ++ [b]).length ≠ 0 := by omega
-  have hn0 : ¬(List.replicate n b).length < (List.replicate (m - 1) a ++ [b]).length := by
-    omega
-  simp only [boyerMooreMatches, matchWithCounts, hm0, hn0, ↓reduceDIte,
-    time_map, time_bind, time_tick, time_pure]
-  change (List.replicate (m - 1) a ++ [b]).length + (List.replicate n b).length +
-    ((preprocess p).time +
-    ((search p t (by omega) prepared.ret.1 prepared.ret.2 hgs 0 []).time +
-      ((search p t (by omega) prepared.ret.1 prepared.ret.2 hgs 0 []).ret.outputs + 0))) = _
-  dsimp only [prepared]
-  rw [← hprep]
+  have htime := boyerMooreMatches_time_eq_search (List.replicate (m - 1) a ++ [b])
+    (List.replicate n b) (by omega) (by omega)
+  dsimp only at hcounts htime
   have hdivision : (List.replicate n b).length /
       (List.replicate (m - 1) a ++ [b]).length = n / m := by rw [hlength, hnlen]
   rw [hdivision] at hcounts
-  nlinarith [hcost.1, hcounts.1, hcounts.2.1, hcounts.2.2]
+  nlinarith [htime, hcounts.1, hcounts.2.1, hcounts.2.2]
 
 end Cslib.Algorithms.Lean.TimeM
