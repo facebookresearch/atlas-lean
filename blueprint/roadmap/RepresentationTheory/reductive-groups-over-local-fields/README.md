@@ -10,3 +10,4 @@ Reductive groups over archimedean and non-archimedean local fields and their rep
 - [Finiteness of the connected components of real algebraic varieties and groups](connected-components-of-real-algebraic-groups.md)
 - [Weil groups of local fields and the archimedean local Langlands correspondence for GLₙ](weil-groups-and-the-archimedean-local-langlands-correspondence.md)
 - [Local classification and the local intertwining relation for inner forms of unitary groups](local-classification-and-intertwining-relation-for-unitary-groups.md)
+- [Reductive group structure, Bernstein decomposition, and explicit Satake theory](reductive-structure-and-satake-theory/README.md)
