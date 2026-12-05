@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.AlgebraicGeometry.FunctionFieldPlaces
+import MathlibExt.AlgebraicGeometry.FunctionFieldGenusComparison
 
 namespace FunctionFieldPlacesTest
 
@@ -72,6 +72,30 @@ example :
     exact not_mem_inftyValuationSubring K
   · intro w hw
     rw [coord, infinityIndicator, RestrictedProduct.single_eq_of_ne _ _ hw, mul_zero]
+
+-- The indeterminate is not integral at infinity, even though its diagonal represents zero
+-- in the genus quotient. Killing only the integral adeles would not kill this vector.
+example :
+    Adele.principal K (RatFunc.X : RatFunc K) ∉ integralAdele K (RatFunc K) ∧
+    Submodule.Quotient.mk (p := integralAdele K (RatFunc K) ⊔
+      (IsScalarTower.toAlgHom K (RatFunc K) (Adele K (RatFunc K))).toLinearMap.range)
+      (Adele.principal K (RatFunc.X : RatFunc K)) = 0 := by
+  refine ⟨fun h ↦ not_mem_inftyValuationSubring K (h (infinityPlace K)), ?_⟩
+  apply (Submodule.Quotient.mk_eq_zero _).2
+  exact Submodule.mem_sup_right ⟨RatFunc.X, rfl⟩
+
+-- Reindexing preserves the distinguished nonintegral coordinate, not just the dimension.
+example :
+    ¬ (AlgebraicCurve.curvePlaceEquiv (infinityPlace K)).adicValuation
+      ((AlgebraicCurve.curveAdeleEquiv (Adele.principal K (RatFunc.X : RatFunc K))).val
+        (AlgebraicCurve.curvePlaceEquiv (infinityPlace K))) ≤ 1 := by
+  intro h
+  have hp := (AlgebraicCurve.curvePlaceEquiv (infinityPlace K)).adicValuation_le_one_iff.mp h
+  change (RatFunc.X : RatFunc K) = 0 ∨ 0 ≤
+    (AlgebraicCurve.curvePlaceEquiv (infinityPlace K)).ord RatFunc.X at hp
+  exact not_mem_inftyValuationSubring K
+    ((AlgebraicCurve.curvePlaceEquiv (infinityPlace K)).mem_of_ord_nonneg RatFunc.X_ne_zero
+      (hp.resolve_left RatFunc.X_ne_zero))
 
 end
 
