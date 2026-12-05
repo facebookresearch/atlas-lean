@@ -8,9 +8,9 @@ $$
 \Phi_j = \frac{k_j}{\sum_{i=1}^{m} k_i} = k_j \tau .
 $$
 
-The ratio $k_j/\sum_i k_i$ is what the source calls the efficiency $\eta_j$ of step $j$: the relative rate of that step with respect to all the parallel steps that depopulate the state. With every $k_i$ in $\mathrm{s}^{-1}$, $\tau$ is in seconds and $\Phi_j$ is dimensionless.
+The ratio $k_j/\sum_i k_i$ is what the IUPAC glossary calls the efficiency $\eta_j$ of step $j$: the relative rate of that step with respect to all the parallel steps that depopulate the state. With every $k_i$ in $\mathrm{s}^{-1}$, $\tau$ is in seconds and $\Phi_j$ is dimensionless.
 
-Hence $0 \le \Phi_j \le 1$ and $\sum_j \Phi_j = 1$; $\Phi_j > 0$ exactly when $k_j > 0$, and $\Phi_j = 1$ exactly when every other rate constant vanishes, which for a list of strictly positive rate constants happens only when $m = 1$. When the radiative rate constants sum to $k_{\mathrm{r}} > 0$ the radiative yield is $\Phi_{\mathrm{r}} = k_{\mathrm{r}}\tau = \tau/\tau_{0}$ with $\tau_{0} = 1/k_{\mathrm{r}}$; for $k_{\mathrm{r}} = 0$ the radiative lifetime is not finite and the quotient form does not apply.
+From the display, $0 \le \Phi_j \le 1$ and $\sum_j \Phi_j = 1$; $\Phi_j > 0$ exactly when $k_j > 0$, and $\Phi_j = 1$ exactly when every other rate constant vanishes, which for a list of strictly positive rate constants happens only when $m = 1$. When the radiative rate constants sum to $k_{\mathrm{r}} > 0$ the radiative yield is $\Phi_{\mathrm{r}} = k_{\mathrm{r}}\tau = \tau/\tau_{0}$ with $\tau_{0} = 1/k_{\mathrm{r}}$; for $k_{\mathrm{r}} = 0$ the radiative lifetime is not finite and the quotient form does not apply.
 
 Three hypotheses carry the identity: every channel is first order in the state, the channels act in parallel on one state, and nothing repopulates it. Repopulation invalidates the single-exponential argument, as in delayed fluorescence, where a triplet reservoir feeds the emitting singlet; what the yield then becomes depends on the full kinetic scheme, so no general comparison with the one-pass value is claimed here. Relating $\Phi_j$ to a yield per absorbed photon requires the yield with which the state is formed.
 
