@@ -206,6 +206,31 @@ noncomputable def bondEnergySusceptibility (β h : ℝ) (o : V) : ℝ :=
 noncomputable def susceptibility (β h : ℝ) (o : V) : ℝ :=
   ∑ x, cov2 G β h o x
 
+/-- Let `G` be a simple graph on a finite vertex type `V` with decidable equality and decidable
+adjacency. For any real `β` and `h` and any observable `f : ConfigSpace V → ℝ`, the Ising
+expectation of `f · negHam` at `β` and `h` splits into the following bond and field parts:
+`⟨f · (-H)⟩ = ∑_{e ∈ E} ⟨f σ_e⟩ + h ∑_x ⟨f σ_x⟩`, where `σ_e` is the bond variable of `e`. -/
+private lemma expectation_mul_negHam (β h : ℝ) (f : ConfigSpace V → ℝ) :
+    isingExpectation G β h (fun s => f s * negHam G h s)
+      = (∑ e ∈ G.edgeFinset, isingExpectation G β h (fun s => f s * bond s e))
+        + h * ∑ x, isingExpectation G β h (fun s => f s * spin s x) := by
+  have step1 : (fun s => f s * negHam G h s)
+      = (fun s => (fun s => f s * ∑ e ∈ G.edgeFinset, bond s e) s
+            + (fun s => h * (f s * ∑ x, spin s x)) s) := by
+    funext s; unfold negHam; ring
+  rw [step1, expectation_add]
+  congr 1
+  · have hbr : (fun s => f s * ∑ e ∈ G.edgeFinset, bond s e)
+        = (fun cfg => ∑ e ∈ G.edgeFinset, (fun e s => f s * bond s e) e cfg) := by
+      funext s; rw [Finset.mul_sum]
+    rw [hbr, expectation_sum]
+  · rw [expectation_const_mul]
+    congr 1
+    have hsp : (fun s => f s * ∑ x, spin s x)
+        = (fun cfg => ∑ x, (fun x s => f s * spin s x) x cfg) := by
+      funext s; rw [Finset.mul_sum]
+    rw [hsp, expectation_sum]
+
 lemma expectation_negHam_cov_expand (β h : ℝ) (f : ConfigSpace V → ℝ) :
     isingExpectation G β h (fun s => f s * negHam G h s)
         - isingExpectation G β h f * isingExpectation G β h (negHam G h)
@@ -215,43 +240,11 @@ lemma expectation_negHam_cov_expand (β h : ℝ) (f : ConfigSpace V → ℝ) :
         + h * ∑ x,
           (isingExpectation G β h (fun s => f s * spin s x)
             - isingExpectation G β h f * isingExpectation G β h (fun s => spin s x)) := by
-  have hnum : isingExpectation G β h (fun s => f s * negHam G h s)
-      = (∑ e ∈ G.edgeFinset, isingExpectation G β h (fun s => f s * bond s e))
-        + h * ∑ x, isingExpectation G β h (fun s => f s * spin s x) := by
-    have step1 : (fun s => f s * negHam G h s)
-        = (fun s => (fun s => f s * ∑ e ∈ G.edgeFinset, bond s e) s
-              + (fun s => h * (f s * ∑ x, spin s x)) s) := by
-      funext s; unfold negHam; ring
-    rw [step1, expectation_add]
-    congr 1
-    · have hbr : (fun s => f s * ∑ e ∈ G.edgeFinset, bond s e)
-          = (fun cfg => ∑ e ∈ G.edgeFinset, (fun e s => f s * bond s e) e cfg) := by
-        funext s; rw [Finset.mul_sum]
-      rw [hbr, expectation_sum]
-    · rw [expectation_const_mul]
-      congr 1
-      have hsp : (fun s => f s * ∑ x, spin s x)
-          = (fun cfg => ∑ x, (fun x s => f s * spin s x) x cfg) := by
-        funext s; rw [Finset.mul_sum]
-      rw [hsp, expectation_sum]
   have hZ : isingExpectation G β h (negHam G h)
       = (∑ e ∈ G.edgeFinset, isingExpectation G β h (fun s => bond s e))
         + h * ∑ x, isingExpectation G β h (fun s => spin s x) := by
-    have step1 : (negHam G h)
-        = (fun s => (fun s => ∑ e ∈ G.edgeFinset, bond s e) s
-              + (fun s => h * (∑ x, spin s x)) s) := by
-      funext s; unfold negHam; ring
-    rw [step1, expectation_add]
-    congr 1
-    · have hbr : (fun s : ConfigSpace V => ∑ e ∈ G.edgeFinset, bond s e)
-          = (fun cfg => ∑ e ∈ G.edgeFinset, (fun e s => bond s e) e cfg) := rfl
-      rw [hbr, expectation_sum]
-    · rw [expectation_const_mul]
-      congr 1
-      have hsp : (fun s : ConfigSpace V => ∑ x, spin s x)
-          = (fun cfg => ∑ x, (fun x s => spin s x) x cfg) := rfl
-      rw [hsp, expectation_sum]
-  rw [hnum, hZ]
+    simpa only [one_mul] using expectation_mul_negHam G β h (fun _ => 1)
+  rw [expectation_mul_negHam G β h f, hZ]
   set X := isingExpectation G β h f with hX
   have hbond : (∑ e ∈ G.edgeFinset,
         ((isingExpectation G β h fun s => f s * bond s e)

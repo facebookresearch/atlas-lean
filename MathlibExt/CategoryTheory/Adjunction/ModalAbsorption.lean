@@ -93,6 +93,15 @@ theorem reflectionCoreflectionIso_hom_app (X : C) :
   simp only [Category.id_comp, Category.comp_id, NatIso.isIso_inv_app]
   rw [Functor.map_inv, q.adj₂.inv_map_unit]
 
+/-- The inverse component of `q.reflectionCoreflectionIso` at `X` is
+`G.map (q.adj₂.unit.app (F.obj X))`. -/
+@[simp]
+theorem reflectionCoreflectionIso_inv_app (X : C) :
+    q.reflectionCoreflectionIso.inv.app X = G.map (q.adj₂.unit.app (F.obj X)) := by
+  rw [← cancel_mono (q.reflectionCoreflectionIso.hom.app X), Iso.inv_hom_id_app,
+    reflectionCoreflectionIso_hom_app]
+  exact (q.adj₂.left_triangle_components (F.obj X)).symm
+
 end InnerFullyFaithful
 
 section LeftFullyFaithful
@@ -118,6 +127,15 @@ theorem outerCoreflectionReflectionIso_hom_app (X : D) :
     IsIso.inv_eq_of_hom_inv_id (q.adj₁.right_triangle_components X)
   dsimp [outerCoreflectionReflectionIso]
   simpa using congrArg H.map h
+
+/-- The inverse component of `q.outerCoreflectionReflectionIso` at `X` is
+`H.map (q.adj₁.unit.app (G.obj X))`. -/
+@[simp]
+theorem outerCoreflectionReflectionIso_inv_app (X : D) :
+    q.outerCoreflectionReflectionIso.inv.app X = H.map (q.adj₁.unit.app (G.obj X)) := by
+  rw [← cancel_mono (q.outerCoreflectionReflectionIso.hom.app X), Iso.inv_hom_id_app,
+    outerCoreflectionReflectionIso_hom_app, ← H.map_comp, q.adj₁.right_triangle_components]
+  exact (H.map_id _).symm
 
 end LeftFullyFaithful
 

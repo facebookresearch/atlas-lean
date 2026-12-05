@@ -326,6 +326,36 @@ SH
 chmod +x "$FAKE_BIN/lake" "$FAKE_BIN/fake-lean"
 FAKE_LEAN_INPUT="$TMP_ROOT/lean-input.lean"
 export FAKE_BIN FAKE_LAKE_LOG FAKE_LEAN_INPUT
+# The collision check raises the memory-map limit on GitHub Actions. These read the limit as
+# $FAKE_MAP_COUNT gives it (1048576 by default, empty for an unreadable one) until a write sets
+# it in $FAKE_MAP_COUNT_FILE, and log what sudo is asked to run; $FAKE_SUDO_STATUS makes sudo fail.
+cat >"$FAKE_BIN/sysctl" <<'SH'
+#!/usr/bin/env bash
+if [[ "$*" == "-n vm.max_map_count" ]]; then
+  if [[ -f "$FAKE_MAP_COUNT_FILE" ]]; then
+    cat "$FAKE_MAP_COUNT_FILE"
+  else
+    [[ -n "${FAKE_MAP_COUNT-1048576}" ]] || exit 1
+    printf '%s\n' "${FAKE_MAP_COUNT-1048576}"
+  fi
+elif [[ "${1:-}" == -q && "${2:-}" == -w && "${3:-}" == vm.max_map_count=* ]]; then
+  printf '%s\n' "${3#vm.max_map_count=}" >"$FAKE_MAP_COUNT_FILE"
+fi
+SH
+cat >"$FAKE_BIN/sudo" <<'SH'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"$FAKE_SUDO_LOG"
+if [[ "${FAKE_SUDO_STATUS:-0}" != 0 ]]; then
+  echo "sudo: a password is required" >&2
+  exit "$FAKE_SUDO_STATUS"
+fi
+[[ "${1:-}" == -n ]] && shift
+exec "$@"
+SH
+chmod +x "$FAKE_BIN/sysctl" "$FAKE_BIN/sudo"
+FAKE_SUDO_LOG="$TMP_ROOT/sudo.log"
+FAKE_MAP_COUNT_FILE="$TMP_ROOT/max_map_count"
+export FAKE_SUDO_LOG FAKE_MAP_COUNT_FILE
 
 if ! PATH="$FAKE_BIN:$PATH" "$REPO_ROOT/scripts/check_diagnostics.sh" \
   >"$TMP_ROOT/output.log" 2>&1; then
@@ -485,6 +515,63 @@ printf '%s\n' CSLibExt.Nested.Sentinel CSLibExtTest.Nested.Sentinel Domains.Nest
   LC_ALL=C sort >"$TMP_ROOT/expected-modules"
 LC_ALL=C sort "$FAKE_LEAN_INPUT" | diff -u "$TMP_ROOT/expected-modules" - >&2 ||
   fail "collision check imported the wrong modules"
+# On GitHub Actions the check raises a memory-map limit below 1,048,576 to that before Lean
+# runs, and says so with both values; elsewhere, or with a limit that high, it changes nothing.
+# When it cannot read or raise the limit, it warns and runs the check anyway, which then passes
+# or fails as Lean does.
+map_count_run() {
+  local actions="$1" limit="$2" sudo_status="$3" lake_status="${4:-0}"
+  : >"$FAKE_LAKE_LOG"
+  : >"$FAKE_SUDO_LOG"
+  rm -f "$FAKE_MAP_COUNT_FILE"
+  local -a setting=(GITHUB_ACTIONS="$actions")
+  [[ "$actions" != unset ]] || setting=(-u GITHUB_ACTIONS)
+  map_count_status=0
+  env "${setting[@]}" FAKE_MAP_COUNT="$limit" FAKE_SUDO_STATUS="$sudo_status" \
+    FAKE_LAKE_STATUS="$lake_status" PATH="$FAKE_BIN:$PATH" \
+    "$TMP_ROOT/repo/scripts/check_declaration_collisions.sh" >"$TMP_ROOT/output.log" 2>&1 ||
+    map_count_status=$?
+  grep -Eqx 'env lean --run scripts/check_declaration_collisions\.lean .+' "$FAKE_LAKE_LOG" ||
+    fail "collision check did not run its Lean checker with GITHUB_ACTIONS=$actions and a memory-map limit of '$limit'"
+  if [[ "$lake_status" == 0 && "$map_count_status" != 0 ]]; then
+    cat "$TMP_ROOT/output.log" >&2
+    fail "collision check failed with GITHUB_ACTIONS=$actions and a memory-map limit of '$limit'"
+  fi
+}
+for limit in 65530 262144 1048575; do
+  map_count_run true "$limit" 0
+  [[ "$(cat "$FAKE_SUDO_LOG")" == "-n sysctl -q -w vm.max_map_count=1048576" ]] ||
+    fail "collision check did not raise a memory-map limit of $limit on GitHub Actions"
+  grep -qxF "note [declaration collisions]: raised vm.max_map_count from $limit to 1048576" \
+    "$TMP_ROOT/output.log" || { cat "$TMP_ROOT/output.log" >&2; fail "collision check did not report raising a memory-map limit of $limit"; }
+  ! grep -q 'warning \[declaration collisions\]' "$TMP_ROOT/output.log" ||
+    fail "collision check warned after raising a memory-map limit of $limit"
+done
+for limit in 1048576 2097152; do
+  map_count_run true "$limit" 0
+  [[ ! -s "$FAKE_SUDO_LOG" ]] || fail "collision check changed a memory-map limit of $limit"
+  ! grep -q 'vm.max_map_count' "$TMP_ROOT/output.log" ||
+    fail "collision check reported a memory-map limit of $limit it left alone"
+done
+for actions in unset "" false; do
+  map_count_run "$actions" 262144 0
+  [[ ! -s "$FAKE_SUDO_LOG" ]] ||
+    fail "collision check changed the memory-map limit with GITHUB_ACTIONS=$actions"
+done
+map_count_run true 262144 1
+[[ -s "$FAKE_SUDO_LOG" ]] || fail "collision check did not try to raise a memory-map limit of 262144"
+grep -qF 'warning [declaration collisions]: could not raise vm.max_map_count from 262144' \
+  "$TMP_ROOT/output.log" || fail "collision check did not warn when it could not raise the memory-map limit"
+map_count_run true "" 0
+[[ ! -s "$FAKE_SUDO_LOG" ]] || fail "collision check ran sudo with an unreadable memory-map limit"
+grep -qF 'warning [declaration collisions]: could not read vm.max_map_count' "$TMP_ROOT/output.log" ||
+  fail "collision check did not warn when it could not read the memory-map limit"
+# Raising the limit, or failing to, leaves the check's own failure its result.
+for sudo_status in 0 1; do
+  map_count_run true 262144 "$sudo_status" 1
+  [[ "$map_count_status" != 0 ]] ||
+    fail "collision check passed a failing Lean run after trying to raise the memory-map limit"
+done
 # Pathspec settings in the caller's environment do not change which sources are listed. An
 # index entry under a library name in another case would match only case-insensitively.
 blob="$(git -C "$TMP_ROOT/repo" hash-object -w MathlibExt/Nested/Sentinel.lean)"
@@ -810,8 +897,10 @@ grep -q 'check_copyright.py --all' "$REPO_ROOT/scripts/check.sh" ||
 # and their list in CONTRIBUTING.md, the build's cache inputs, the task list's graph data, and the
 # queue preflight, which follows this repository's own files), or have not been shown to read only
 # those.
+python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_check_diagnostics_scan.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_codex_workflow.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_merge_queue_checks.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_check_health_enumeration.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_scope.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_ci_build_trims.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_next_task.py -v
@@ -825,6 +914,8 @@ if [[ "$tool_tests" == run ]]; then
       -s "$REPO_ROOT/scripts/import_optimizer" -p 'test_*.py' -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_quality_eval.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_quality_review.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_llm_metrics_tau_ceti.py -v
+  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_llm_metrics_statement_quality.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_audit_parallel.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_formal_math_sync.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_remerge_bookkeeping.py -v

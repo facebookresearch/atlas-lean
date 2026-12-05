@@ -115,6 +115,23 @@ private lemma submersionCompLiftModel_contDiffOn [J.Boundaryless]
   simpa [submersionCompLiftModel, θ, Function.comp_def, Prod.map,
     OpenPartialHomeomorph.trans_source] using h
 
+omit [ChartedSpace G N] in
+/-- Let `𝕜` be a nontrivially normed field, let `E`, `E''`, and `F` be normed spaces over `𝕜`,
+and let `N` and `G` be topological spaces. Let `J` be a boundaryless model with corners from `G`
+into `E''`, let `φ` and `ψ` be open partial homeomorphisms from `N` to `G`, and let
+`e : E ≃L[𝕜] (E'' × F)`. The inverse of the lift obtained by taking the product of the
+`J`-extended coordinate change from `φ` to `ψ` with the identity on `F` and conjugating by `e` is
+the same lift with `φ` and `ψ` swapped. -/
+private lemma submersionCompLiftModel_symm [J.Boundaryless]
+    {F : Type u} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    (e : E ≃L[𝕜] (E'' × F)) (φ ψ : OpenPartialHomeomorph N G) :
+    (submersionCompLiftModel (J := J) e φ ψ).symm = submersionCompLiftModel (J := J) e ψ φ := by
+  simp only [submersionCompLiftModel, submersionCompCoordChange,
+    OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm, OpenPartialHomeomorph.prod_symm,
+    OpenPartialHomeomorph.refl_symm, OpenPartialHomeomorph.symm_symm,
+    OpenPartialHomeomorph.trans_assoc]
+  rfl
+
 private lemma submersionCompLiftModel_contDiffOn_symm [J.Boundaryless]
     {F : Type u} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
     (e : E ≃L[𝕜] (E'' × F)) {φ ψ : OpenPartialHomeomorph N G}
@@ -122,15 +139,8 @@ private lemma submersionCompLiftModel_contDiffOn_symm [J.Boundaryless]
     (hψ : ψ ∈ IsManifold.maximalAtlas J n N) :
     ContDiffOn 𝕜 n (submersionCompLiftModel (J := J) e φ ψ).symm
       (submersionCompLiftModel (J := J) e φ ψ).target := by
-  let θ := submersionCompCoordChange (J := J) φ ψ
-  have hθ : ContDiffOn 𝕜 n θ.symm θ.target :=
-    submersionCompCoordChange_contDiffOn_symm hφ hψ
-  have hp : ContDiffOn 𝕜 n (Prod.map θ.symm (id : F → F)) (θ.target ×ˢ Set.univ) :=
-    hθ.prodMap contDiff_id.contDiffOn
-  have hpe := hp.comp e.contDiff.contDiffOn (Set.mapsTo_preimage _ _)
-  have h := e.symm.contDiff.contDiffOn.comp hpe (Set.mapsTo_univ _ _)
-  simpa [submersionCompLiftModel, θ, Function.comp_def, Prod.map,
-    OpenPartialHomeomorph.trans_target] using h
+  rw [← OpenPartialHomeomorph.symm_source, submersionCompLiftModel_symm]
+  exact submersionCompLiftModel_contDiffOn e hψ hφ
 
 private lemma submersionCompLift_mem_contDiffGroupoid [I.Boundaryless] [J.Boundaryless]
     {F : Type u} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
@@ -203,29 +213,9 @@ private lemma submersionComp_mem_domChart_source [I.Boundaryless] [J.Boundaryles
   refine and_congr_right fun hy ↦ ?_
   have hcoord : (hf.equiv (I (hf.domChart y))).1 = hf.codChart.extend J (f y) :=
     submersionCompEquiv_fst_eq hf hy
-  simp only [submersionCompLift, submersionCompLiftModel, submersionCompCoordChange,
-    submersionCompExtend, OpenPartialHomeomorph.extend,
-    ContinuousLinearEquiv.toHomeomorph_symm, Homeomorph.symm_toOpenPartialHomeomorph,
-    OpenPartialHomeomorph.trans_toPartialEquiv, OpenPartialHomeomorph.prod_toPartialHomeomorph,
-    OpenPartialHomeomorph.symm_toPartialEquiv, OpenPartialHomeomorph.refl_partialEquiv,
-    PartialEquiv.trans_source, Homeomorph.toOpenPartialHomeomorph_source,
-    PartialHomeomorph.toFun_eq_coe, OpenPartialHomeomorph.coe_toPartialHomeomorph,
-    Homeomorph.toOpenPartialHomeomorph_apply, ContinuousLinearEquiv.coe_toHomeomorph,
-    PartialEquiv.prod_source, PartialEquiv.symm_source, PartialEquiv.trans_target,
-    ModelWithCorners.target_eq, ModelWithCorners.toPartialEquiv_coe_symm,
-    PartialEquiv.coe_trans_symm, PartialHomeomorph.coe_toPartialEquiv_symm,
-    OpenPartialHomeomorph.coe_toPartialHomeomorph_symm, ModelWithCorners.source_eq,
-    Set.preimage_univ, Set.inter_univ, PartialEquiv.refl_source, Set.univ_inter,
-    PartialEquiv.coe_trans, PartialEquiv.prod_coe, ModelWithCorners.toPartialEquiv_coe,
-    Function.comp_apply, PartialEquiv.refl_coe, id_eq,
-    Homeomorph.toOpenPartialHomeomorph_target,
-    Homeomorph.toOpenPartialHomeomorph_symm_apply,
-    ContinuousLinearEquiv.coe_symm_toHomeomorph, Set.mem_preimage,
-    ModelWithCorners.toHomeomorph_apply, Set.mem_prod, Set.mem_inter_iff, Set.mem_range,
-    Set.mem_univ, and_true]
-  rw [hcoord]
   have hfy : f y ∈ hf.codChart.source := hf.source_subset_preimage_source hy
-  simp [hf.codChart.map_source hfy, hf.codChart.left_inv hfy]
+  simp [submersionCompLift, submersionCompLiftModel, submersionCompCoordChange,
+    submersionCompExtend, hcoord, hfy]
 
 private lemma submersionComp_writtenInCharts [I.Boundaryless] [J.Boundaryless]
     {F : Type u} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
@@ -242,25 +232,8 @@ private lemma submersionComp_writtenInCharts [I.Boundaryless] [J.Boundaryless]
     submersionCompEquiv_fst_eq hf hy'.1
   rw [Function.comp_apply, Function.comp_apply,
     (submersionCompDomChart hf ψ).extend_left_inv (I := I) hy]
-  simp only [OpenPartialHomeomorph.extend, PartialEquiv.coe_trans,
-    ModelWithCorners.toPartialEquiv_coe, PartialHomeomorph.toFun_eq_coe,
-    OpenPartialHomeomorph.coe_toPartialHomeomorph, Function.comp_apply,
-    submersionCompDomChart, submersionCompLift, submersionCompLiftModel,
-    submersionCompCoordChange, submersionCompExtend,
-    ContinuousLinearEquiv.toHomeomorph_symm, Homeomorph.symm_toOpenPartialHomeomorph,
-    OpenPartialHomeomorph.trans_toPartialEquiv, OpenPartialHomeomorph.prod_toPartialHomeomorph,
-    OpenPartialHomeomorph.symm_toPartialEquiv, OpenPartialHomeomorph.refl_partialEquiv,
-    PartialHomeomorph.coe_toPartialEquiv_symm,
-    OpenPartialHomeomorph.coe_toPartialHomeomorph_symm,
-    Homeomorph.toOpenPartialHomeomorph_symm_apply,
-    ContinuousLinearEquiv.coe_symm_toHomeomorph, PartialEquiv.prod_coe,
-    PartialEquiv.coe_trans_symm, ModelWithCorners.toPartialEquiv_coe_symm,
-    PartialEquiv.refl_coe, id_eq, Homeomorph.toOpenPartialHomeomorph_apply,
-    ContinuousLinearEquiv.coe_toHomeomorph, ModelWithCorners.toHomeomorph_apply, hcoord,
-    ModelWithCorners.left_inv, hfy, OpenPartialHomeomorph.left_inv,
-    ModelWithCorners.toHomeomorph_symm_apply]
-  rw [I.right_inv (by simp [I.range_eq_univ])]
-  simp
+  simp [submersionCompDomChart, submersionCompLift, submersionCompLiftModel,
+    submersionCompCoordChange, submersionCompExtend, hcoord, hfy, I.right_inv, I.range_eq_univ]
 
 /-- **Changing the target chart of a submersion at a point.** Let $\mathbb{K}$ be a nontrivially
 normed field, let $n \in \mathbb{N} \cup \{\infty, \omega\}$, and let $M$ and $N$ be charted spaces
