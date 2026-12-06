@@ -26,6 +26,10 @@ a weighted average lying strictly between $a^2$ and $a$. If $a_0 < a_0^{*}$, a f
 
 The source gives the gain, its Eq. (19), without excluding $a_0 = a^2$ and $a_0 = bc$, where the formula divides by zero (Sect. 3.2). It treats $a_0 = a^2$ separately, with its Eqs. (21) and (22), and finds a finite optimum there too (Sect. 3.2). The formula also needs $a_0 \ne bc$, a case the source never treats; the Expansion gives the gain there. Of $j_{\mathrm{opt}}$, its Eq. (15), the source says that it "exists when the argument of the logarithm in the numerator is positive" (Sect. 3); the formula is also undefined at $a_0 = a^2$, $a_0 = bc$ and $a_0 = c$.
 
+## Depends on
+
+- [Survival probability of switching strategies in the iterated survival game](survival-probability-of-switching-strategies-in-the-iterated-survival-game.md)
+
 ## Proof sketch
 
 The bracket is $\alpha x^j + \beta y^j - \gamma$ with $x = bc/a^2 < 1$, $y = a_0/a^2$, $\alpha = (a_0-c)/(a_0-bc)$ and $\beta$ the middle coefficient; a sum of two exponentials has at most one critical point, and setting the derivative to zero gives $(x/y)^j = -\beta\ln y/(\alpha\ln x)$, which is $j_{\mathrm{opt}}$. If $a_0 < a^2$ both exponentials decay, the gain tends to $-a^{2n}(a_0-a)/(a_0-a^2) < 0$, so after the initial rise it must peak and fall: too many defections leave the defector alone too long. If $a_0 > a^2$ the $y^j$ term dominates for large $j$, and the gain grows without bound in the bracket exactly when $\beta > 0$. Solving $\beta = 0$, that is $c(1-b)(a_0-a^2) = a(1-a)(a_0-bc)$, gives $a_0 = ac(a-b)/(c-a+a^2-bc) = a_0^{*}$. The weights $c-a$ (individual gain from defecting) and $a^2-bc$ (loss in pair survival) explain the cutoff: a large pair-survival cost pushes $a_0^{*}$ toward $a$ and supports cooperation even when loners fare fairly well. The case $a_0 = a^2$ needs the non-geometric form of the sums but also has a finite optimum. Even in very long games $J_{\mathrm{opt}}$ is typically small, so cooperation is sustained for most of the game when lone individuals have bleak prospects.
@@ -33,10 +37,6 @@ The bracket is $\alpha x^j + \beta y^j - \gamma$ with $x = bc/a^2 < 1$, $y = a_0
 ## Expansion
 
 Derived here, not stated in the source: at $a_0 = a^2$ and at $a_0 = bc$ the gain formula is undefined, while the gain itself is not. With $a = 1/2$, $b = 1/5$, $c = 3/5$ and $d = 2/5$, which satisfy $c > a > d > b$ and $a > (b+c)/2$, and $n = 3$, the gain $A(S_2;S_0) - A(S_0;S_0)$ is $9/8000$ at $a_0 = a^2 = 1/4$ and $-127/20000$ at $a_0 = bc = 3/25$, computed step by step from the model; the one-defection gain $a^{2(n-1)}(c-a)$ holds at both.
-
-Statement prerequisites:
-
-- [Survival probability of switching strategies in the iterated survival game](survival-probability-of-switching-strategies-in-the-iterated-survival-game.md)
 
 ## Sources
 
