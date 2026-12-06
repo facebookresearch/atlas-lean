@@ -1,6 +1,11 @@
 # Isolating Cuts and Steiner Minimum Cuts
 
 - [Maximum-flow oracles and the max-flow call model for cut problems](max-flow-oracle-call-model.md)
+- [Is Steiner Cut](is-steiner-cut.md)
+- [Cut Boundary](cut-boundary.md)
+- [Steiner Cut Values](steiner-cut-values.md)
+- [Steiner Min Cut Value](steiner-min-cut-value.md)
+- [Is Trivial Cut](is-trivial-cut.md)
 - [Steiner minimum cuts of a terminal set](steiner-minimum-cut.md)
 - [Single-source minimum cut values](single-source-minimum-cut-values.md)
 - [Minimum isolating cuts of a terminal set](minimum-isolating-cuts.md)
