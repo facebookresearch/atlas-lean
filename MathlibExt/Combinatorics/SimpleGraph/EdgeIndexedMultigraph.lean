@@ -638,6 +638,51 @@ private theorem exists_eulerian [Finite V] [Finite E] [DecidableEq V] [Decidable
       rw [M.incidenceGraph_degree_inr]
       exact even_two
 
+/-- Let `M` have finitely many vertices and edges, with decidable equality on both types.
+Given an edge `e` of `M` and a closed Eulerian walk `p` in its incidence subdivision, there
+exists a closed Eulerian indexed walk in `M`. -/
+private theorem exists_indexedEulerian_of_incidence [Fintype V] [Fintype E] [DecidableEq V]
+    [DecidableEq E] (e : E) {z : V ⊕ E} (p : M.incidenceGraph.Walk z z) (hp : p.IsEulerian) :
+    ∃ (u : V) (r : M.IndexedWalk u u), r.IsEulerian := by
+  obtain ⟨u, v, huv, he⟩ := M.exists_ends e
+  have hue : M.incidenceGraph.Adj (Sum.inl u) (Sum.inr e) := by
+    simp [Inc, he]
+  have hu_support : Sum.inl u ∈ p.support :=
+    hp.mem_support_of_not_isIsolated hue.not_isIsolated_left
+  let q := p.rotate (Sum.inl u) hu_support
+  have hq_trail : q.IsTrail := hp.isTrail.rotate hu_support
+  have hq_eulerian : q.IsEulerian := by
+    apply hq_trail.isEulerian_of_forall_mem
+    intro f hf
+    apply (p.rotate_edges (Sum.inl u) hu_support).mem_iff.mpr
+    exact hp.mem_edges_iff.mpr hf
+  have htail_count (f : E) :
+      q.support.tail.countP (· = Sum.inr f) = 1 := by
+    have hcount := walk_two_mul_count_tail_support q (Sum.inr f)
+    rw [hq_eulerian.countP_edges_eq_degree,
+      M.incidenceGraph_degree_inr] at hcount
+    omega
+  have hprojection : edgeProjection q.support = edgeProjection q.support.tail := by
+    calc
+      edgeProjection q.support =
+          edgeProjection (Sum.inl u :: q.support.tail) := by
+        exact congrArg edgeProjection q.cons_tail_support.symm
+      _ = edgeProjection q.support.tail := rfl
+  let r := M.indexedWalkOfIncidence q hq_trail
+  have hr_count (f : E) : r.edges.count f = 1 := by
+    rw [M.indexedWalkOfIncidence_edges q hq_trail, hprojection,
+      edgeProjection_count]
+    exact htail_count f
+  refine ⟨u, r, ?_⟩
+  constructor
+  · apply List.nodup_iff_count_le_one.mpr
+    intro f
+    rw [hr_count f]
+  · intro f
+    apply List.count_pos_iff.mp
+    rw [hr_count f]
+    omega
+
 /-- **Euler circuits in edge-indexed multigraphs.** Let $M$ be an edge-indexed multigraph with
 finitely many vertices and finitely many edges. If the underlying simple graph of $M$ is
 connected and every vertex of $M$ has even degree, then there are a vertex $u$ and a closed
@@ -652,44 +697,7 @@ public theorem exists_indexedEulerian [Finite V] [Finite E]
   by_cases hE : Nonempty E
   · obtain ⟨e⟩ := hE
     obtain ⟨z, p, hp⟩ := M.exists_eulerian hconn heven
-    obtain ⟨u, v, huv, he⟩ := M.exists_ends e
-    have hue : M.incidenceGraph.Adj (Sum.inl u) (Sum.inr e) := by
-      simp [Inc, he]
-    have hu_support : Sum.inl u ∈ p.support :=
-      hp.mem_support_of_not_isIsolated hue.not_isIsolated_left
-    let q := p.rotate (Sum.inl u) hu_support
-    have hq_trail : q.IsTrail := hp.isTrail.rotate hu_support
-    have hq_eulerian : q.IsEulerian := by
-      apply hq_trail.isEulerian_of_forall_mem
-      intro f hf
-      apply (p.rotate_edges (Sum.inl u) hu_support).mem_iff.mpr
-      exact hp.mem_edges_iff.mpr hf
-    have htail_count (f : E) :
-        q.support.tail.countP (· = Sum.inr f) = 1 := by
-      have hcount := walk_two_mul_count_tail_support q (Sum.inr f)
-      rw [hq_eulerian.countP_edges_eq_degree,
-        M.incidenceGraph_degree_inr] at hcount
-      omega
-    have hprojection : edgeProjection q.support = edgeProjection q.support.tail := by
-      calc
-        edgeProjection q.support =
-            edgeProjection (Sum.inl u :: q.support.tail) := by
-          exact congrArg edgeProjection q.cons_tail_support.symm
-        _ = edgeProjection q.support.tail := rfl
-    let r := M.indexedWalkOfIncidence q hq_trail
-    have hr_count (f : E) : r.edges.count f = 1 := by
-      rw [M.indexedWalkOfIncidence_edges q hq_trail, hprojection,
-        edgeProjection_count]
-      exact htail_count f
-    refine ⟨u, r, ?_⟩
-    constructor
-    · apply List.nodup_iff_count_le_one.mpr
-      intro f
-      rw [hr_count f]
-    · intro f
-      apply List.count_pos_iff.mp
-      rw [hr_count f]
-      omega
+    exact M.exists_indexedEulerian_of_incidence e p hp
   · let _ : IsEmpty E := ⟨fun e ↦ hE ⟨e⟩⟩
     obtain ⟨u⟩ := hconn.nonempty
     refine ⟨u, .nil u, ?_⟩
@@ -732,44 +740,7 @@ public theorem exists_indexedEulerian_connectedSupport [Finite V] [Finite E]
   by_cases hE : Nonempty E
   · obtain ⟨e⟩ := hE
     obtain ⟨z, p, hp⟩ := M.exists_eulerian_connectedSupport hconn heven
-    obtain ⟨u, v, huv, he⟩ := M.exists_ends e
-    have hue : M.incidenceGraph.Adj (Sum.inl u) (Sum.inr e) := by
-      simp [Inc, he]
-    have hu_support : Sum.inl u ∈ p.support :=
-      hp.mem_support_of_not_isIsolated hue.not_isIsolated_left
-    let q := p.rotate (Sum.inl u) hu_support
-    have hq_trail : q.IsTrail := hp.isTrail.rotate hu_support
-    have hq_eulerian : q.IsEulerian := by
-      apply hq_trail.isEulerian_of_forall_mem
-      intro f hf
-      apply (p.rotate_edges (Sum.inl u) hu_support).mem_iff.mpr
-      exact hp.mem_edges_iff.mpr hf
-    have htail_count (f : E) :
-        q.support.tail.countP (· = Sum.inr f) = 1 := by
-      have hcount := walk_two_mul_count_tail_support q (Sum.inr f)
-      rw [hq_eulerian.countP_edges_eq_degree,
-        M.incidenceGraph_degree_inr] at hcount
-      omega
-    have hprojection : edgeProjection q.support = edgeProjection q.support.tail := by
-      calc
-        edgeProjection q.support =
-            edgeProjection (Sum.inl u :: q.support.tail) := by
-          exact congrArg edgeProjection q.cons_tail_support.symm
-        _ = edgeProjection q.support.tail := rfl
-    let r := M.indexedWalkOfIncidence q hq_trail
-    have hr_count (f : E) : r.edges.count f = 1 := by
-      rw [M.indexedWalkOfIncidence_edges q hq_trail, hprojection,
-        edgeProjection_count]
-      exact htail_count f
-    refine ⟨u, r, ?_⟩
-    constructor
-    · apply List.nodup_iff_count_le_one.mpr
-      intro f
-      rw [hr_count f]
-    · intro f
-      apply List.count_pos_iff.mp
-      rw [hr_count f]
-      omega
+    exact M.exists_indexedEulerian_of_incidence e p hp
   · let _ : IsEmpty E := ⟨fun e ↦ hE ⟨e⟩⟩
     obtain ⟨u⟩ := hconn.nonempty
     have hu := M.underlying.mem_support.mp u.2

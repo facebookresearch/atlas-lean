@@ -6,3 +6,8 @@ axiom for module objects. Statements use a cartesian category with finite limits
 closure where exponentials occur, and the additional algebraic hypotheses of each result.
 
 ## Topics
+
+- [The Kock–Lawvere axiom](the-kock-lawvere-axiom/README.md)
+- [Higher-order infinitesimals and Taylor formulae](higher-order-infinitesimals-and-taylor-formulae/README.md)
+- [Spectra of Weil algebras](spectra-of-weil-algebras/README.md)
+- [Modules satisfying the Kock–Lawvere axiom](modules-satisfying-the-kock-lawvere-axiom/README.md)
