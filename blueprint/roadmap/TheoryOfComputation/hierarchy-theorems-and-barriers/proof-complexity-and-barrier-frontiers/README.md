@@ -11,4 +11,4 @@ Proof-complexity lower bounds and optimal systems (bounded-depth Frege PHP, Grig
 - [Yao–Håstad oracle separation of $\mathrm{PH}$ and $\mathrm{PSPACE}$](oracle-separation-of-ph-and-pspace.md)
 - [Bennett–Gill random oracle separation ($\mathrm{P}^A \ne \mathrm{NP}^A$ with probability $1$)](random-oracle-separation-p-ne-np.md)
 - [Algebrizing inclusion of $\mathrm{IP} = \mathrm{PSPACE}$](algebrization-of-ip-equals-pspace.md)
-- [Naturality of $\mathrm{AC}^0[p]$ lower bounds and the $\mathrm{TC}^0$ cryptographic frontier](razborov-rudich-ac0-mod-p-vs-tc0-naturality.md)
+- [Naturality of $\mathrm{AC}^0\[p\]$ lower bounds and the $\mathrm{TC}^0$ cryptographic frontier](razborov-rudich-ac0-mod-p-vs-tc0-naturality.md)
