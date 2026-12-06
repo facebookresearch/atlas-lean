@@ -3,7 +3,6 @@
 - [Existence of positive toric steady states](binomial-steady-state-ideals-and-toric-parametrization.md)
 - [Complex Pair Rates](complex-pair-rates.md)
 - [Stoichiometric Matrix](stoichiometric-matrix.md)
-- [Flux Cone](flux-cone.md)
 - [Is Multistationarity Witness](is-multistationarity-witness.md)
 - [Is Sign Witness](is-sign-witness.md)
 - [First State](first-state.md)

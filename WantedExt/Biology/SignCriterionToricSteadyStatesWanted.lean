@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.ToricSteadyStates
 public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
+public import WantedExt.Biology.ElementaryModesWanted
 public import Mathlib.Basic.Sign.Defs
 
 /-!
@@ -36,11 +37,8 @@ def stoichiometricMatrix {s r : ℕ} (G : ReactionNetwork (Fin s) (Fin r)) :
     Matrix (Fin s) (Fin r) ℝ :=
   fun i j => (G.prod j i : ℝ) - G.src j i
 
-/-- The nonnegative flux cone `ker N ∩ ℝ^r_{≥0}`. -/
-def fluxCone {s r : ℕ} (G : ReactionNetwork (Fin s) (Fin r)) : Set (Fin r → ℝ) :=
-  {v | (∀ j, 0 ≤ v j) ∧ v ∈ (stoichiometricMatrix G).mulVecLin.ker}
-
-/-- Positive rates and two distinct positive steady states compatible with `ker Zᵀ`. -/
+/-- Positive rates `k` and two distinct positive steady states `x₁ ≠ x₂` of the mass-action
+system with rates `k`, with `x₁ - x₂ ∈ ker Zᵀ`. -/
 def IsMultistationarityWitness {s r q : ℕ} (G : ReactionNetwork (Fin s) (Fin r))
     (Z : Matrix (Fin s) (Fin q) ℤ) (k : Fin r → ℝ) (x₁ x₂ : Fin s → ℝ) : Prop :=
   (∀ j, 0 < k j) ∧ (∀ i, 0 < x₁ i) ∧ (∀ i, 0 < x₂ i) ∧ x₁ ≠ x₂ ∧
@@ -54,7 +52,8 @@ def IsSignWitness {s w q : ℕ} (A : Matrix (Fin w) (Fin s) ℤ)
     σ ∈ (Matrix.mulVecLin (fun j i => (Z i j : ℝ))).ker ∧
     ∀ i, SignType.sign (α i) = SignType.sign (σ i)
 
-/-- The first concentration vector: use the supplied values where `α` vanishes. -/
+/-- The first concentration vector: `x₁ᵢ = σᵢ / (e^{αᵢ} - 1)` where `αᵢ ≠ 0`, and `x₁ᵢ = aᵢ`
+where `αᵢ = 0`. -/
 noncomputable def firstState {s : ℕ} (α σ a : Fin s → ℝ) : Fin s → ℝ :=
   fun i => if α i = 0 then a i else σ i / (Real.exp (α i) - 1)
 
@@ -92,11 +91,12 @@ theorem_wanted exists_multistationarity_iff_sign_witness
       v ∈ Submodule.span ℝ {u | ∃ c c', part c = part c' ∧
         u = fun i => (y c' i : ℝ) - y c i})
     (Z : Matrix (Fin s) (Fin q) ℤ) (hq : 0 < q)
-    (hflux : ∀ j : Fin r, ∃ v ∈ fluxCone G, v j ≠ 0) :
+    (hflux : ∀ j : Fin r, ∃ v ∈ ElementaryModesWanted.fluxCone (stoichiometricMatrix G) Set.univ,
+      v j ≠ 0) :
     ((∃ k x₁ x₂, IsMultistationarityWitness G Z k x₁ x₂) ↔
       ∃ α σ, IsSignWitness A Z α σ) ∧
     ∀ (ℓ : ℕ) (M : Matrix (Fin r) (Fin ℓ) ℝ),
-      (∀ v : Fin r → ℝ, v ∈ fluxCone G ↔
+      (∀ v : Fin r → ℝ, v ∈ ElementaryModesWanted.fluxCone (stoichiometricMatrix G) Set.univ ↔
         ∃ lam : Fin ℓ → ℝ, (∀ j, 0 ≤ lam j) ∧ M.mulVec lam = v) →
       (∃ lam : Fin ℓ → ℝ, (∀ j, 0 ≤ lam j) ∧ (∀ j, 0 < M.mulVec lam j)) ∧
       (∀ α σ : Fin s → ℝ, IsSignWitness A Z α σ →
