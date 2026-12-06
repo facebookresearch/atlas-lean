@@ -9,6 +9,10 @@ Why can a toy ferry sit at the same waterline after its cargo is moved, yet have
 **Read the drawing as a curve.** Mark drafts of 3 and 4 cm on your end view. The corresponding volumes are 2.4 and 3.2 liters. Which part of the drawing makes that graph a straight line? Would a hull that widens with height have the same graph?
 
 - [Displaced volume as a function of draft](displacement-volume-curve.md)
+- [Draft lookup in a table of horizontal bands](band-table-draft-lookup.md)
+- [When the band lookup inverts displaced volume](band-table-inverse-correctness.md)
+
+Sketch the two bands from the lookup example and mark the waterline for 2400 cm³. Check it by adding the immersed volume in each band. What should the lookup report if the target exceeds the volume at the top?
 
 **Separate forces from moments.** Draw weight downward through the center of gravity and buoyancy upward through the center of the displaced water. On a second sketch replace a longitudinal strip of hull by a beam: downward cargo loads and upward water loads act at different places. Balancing their totals is not a calculation of the strip's bending stress. For the distinction between end forces, moments and deformation, see [the beam-element example](../../../elasticity-and-structures/beams-and-columns/end-forces-and-energy-of-a-hermite-beam-element.md). For force **and** torque balance, see OpenStax, *University Physics* vol. 1, [§12.1](https://openstax.org/books/university-physics-volume-1/pages/12-1-conditions-for-static-equilibrium).
 
@@ -24,8 +28,11 @@ Why can a toy ferry sit at the same waterline after its cargo is moved, yet have
 
 **Read a different pair of axes.** A hydrostatic curve plots displaced **volume against draft**. A resistance test pairs **force with speed through water**: see ITTC, [*Resistance Test*, 7.5-02-02-01, rev. 05 (2021), §3.5.4, p. 9](https://www.ittc.info/media/11780/75-02-02-01.pdf). For a model of a civilian ferry, suppose a classroom data sheet gives 0.10 N at 0.25 m/s and 0.32 N at 0.50 m/s at the same loading. Label the axes and plot the two points. They record a difference of 0.22 N; they do not determine the curve between the points, separate viscous resistance from wave-making, or predict full-scale performance. The same procedure treats speed coverage in §3.5.2, component analysis in §§3.6.1–3.6.2 and extrapolation in §3.6.3. The [flat-plate boundary-layer reading](../../laminar-boundary-layers/existence-and-uniqueness-of-the-blasius-solution.md) treats a viscous-flow idealization, not the total resistance of this hull.
 
-**Compare two loading choices.** Reproduce the empty, low-load and high-load rows below using the drawing and the two component masses. Before doing the arithmetic, predict which comparisons change the draft and which change the vertical mass moment. Report the assumption you would lose if the model touched the tank bottom. Flotation alone establishes neither stability nor seaworthiness; flooding, nonuniform density and dynamic sea states are outside the model.
+**Compare two loading choices.** Write each loading as a loading record: the empty hull, 2.40 kg with its center 4 cm above the bottom, then a list of payloads, here one 0.80 kg payload centered 2 cm (low load) or 10 cm (high load) above the bottom. Before doing the arithmetic, predict which comparisons change the draft and which change the vertical mass moment. Then fold each list into a total mass and a first moment about the bottom, use the drawing's waterplane for the drafts, and check your empty, low-load and high-load rows against the [worked toy-ferry table](equal-displacement-different-gravity-centers.md#worked-comparison-a-toy-ferry). Repeat with heights measured from a plane 4 cm above the bottom, so that the low payload has a negative height: which numbers change, and which comparison does not? Report the assumption you would lose if the model touched the tank bottom. Flotation alone establishes neither stability nor seaworthiness; flooding, nonuniform density and dynamic sea states are outside the model.
 
+- [Total mass and first vertical moment of a loading record](loading-record-mass-and-moment.md)
+- [What the loading fold has counted after each entry](loading-record-prefix-invariant.md)
+- [How height changes move the loaded center of mass](loading-record-relocation.md)
 - [Equal displacement, different centers of gravity](equal-displacement-different-gravity-centers.md)
 
 ## Where the course sequence comes from
