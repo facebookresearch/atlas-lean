@@ -19,7 +19,9 @@ Adding SNPs that carry signal raises $c$; adding noise SNPs raises $s^2$ without
 
 The case density is $f_{\text{case}}(x) \propto e^{x}\phi_{\mu,\sigma^2}(x)$, and completing the square, $x - (x - \mu)^2/(2\sigma^2) = -(x - \mu - \sigma^2)^2/(2\sigma^2) + \text{const}$, so exponential tilting of a normal shifts its mean by its variance. For the estimated score, the density ratio of $E$ is $\mathbb{E}[e^{T} \mid E]/\mathbb{E}[e^{T}]$. Since $s^2 > 0$, $T \mid E \sim \mathcal{N}(\mu + (c/s^2)(E - m),\ \sigma^2 - c^2/s^2)$, so $\mathbb{E}[e^{T} \mid E] = \exp\{\mu + (c/s^2)(E - m) + (\sigma^2 - c^2/s^2)/2\}$, and dividing by $e^{\mu + \sigma^2/2}$ gives the stated ratio. Tilting the normal law of $E$ by the exponent $(c/s^2)E$ shifts its mean by $(c/s^2)s^2 = c$. For two normal laws with common standard deviation $\tau$ and mean difference $\delta$, $\mathrm{AUC} = \Phi(\delta/(\tau\sqrt2))$; with $\delta = \sigma^2, \tau = \sigma$ this is $\Phi(\sigma/\sqrt2)$, and with $\delta = c, \tau = s$ it is $\Phi(r/\sqrt2)$ for $E$ itself. The calibrated score $(c/s^2)E$ has standard deviation $|c|/s = |r|$ and is shifted by $(c/s^2)c = c^2/s^2 = r^2$ under the case law, so for $c \ne 0$ its AUC is $\Phi(r^2/(|r|\sqrt2)) = \Phi(|r|/\sqrt2)$; for $c = 0$ the calibrated score is constant and has no discriminatory power. Reading these as case–control AUCs uses the rare-disease approximation in which controls follow the population law.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Exponential tilting of a centered Gaussian](../../../../Probability/statistical-estimation/contiguity-and-le-cam-s-lemmas/gaussian-real-with-density-exp.md)
 
