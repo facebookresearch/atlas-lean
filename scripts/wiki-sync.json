@@ -165549,6 +165549,7 @@
 "WantedExt.Biology.ConcordanceWanted.isConcordant_iff_forall_isInjective": "8d6bf3c12899f973",
 "WantedExt.Biology.ConcordanceWanted.speciesFormationRate": "e74d88b7924606b8",
 "WantedExt.Biology.ConcordanceWanted.stoichiometricSubspace": "b140cc81036654cb",
+"WantedExt.Biology.ConditionalEntropyUnionWanted.conditional_eq_entropy_union_sub": "e8f99c761bff2815",
 "WantedExt.Biology.CooptimalTranscriptAbundanceWanted.linearProgrammingRange_of_equal_phasing_totals": "f17e069825297bf3",
 "WantedExt.Biology.CooptimalTranscriptAbundanceWanted.rawFiber": "438d05a21eb7b963",
 "WantedExt.Biology.CorrelatedUnaffectedTraitPowerWanted.covariance": "84a95b8e778f7cdd",
