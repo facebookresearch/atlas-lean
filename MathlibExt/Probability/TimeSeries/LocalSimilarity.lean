@@ -152,7 +152,8 @@ theorem neg_cell_succ_succ (X Y : ℕ → ℝ) (i j : ℕ) :
   simp only [cell_succ_succ, Pi.neg_apply, neg_mul, sub_eq_add_neg]
 
 /-- If the products on this diagonal are iid, the endpoint has the law of the maximum
-of its forward partial sums. Independence between different diagonals is unnecessary. -/
+of its forward partial sums (Durno et al., Lemma 2). Independence between different diagonals is
+unnecessary. -/
 theorem identDistrib_cell_prefixMax {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     (X Y : Ω → ℕ → ℝ) (i j : ℕ) :
     let Z (k : Fin (min i j)) (ω : Ω) := diagonalProduct (X ω) (Y ω) (i - j) (j - i) k
@@ -177,13 +178,14 @@ private theorem peak_nonneg {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : ℕ → ℝ)
 /-- `score hn D X Y = Real.sign (P - N) * (max P N / n)` with `P = peak hn D X Y` and
 `N = peak hn D (-X) Y`: the sign of the difference of the positive and negative peaks times
 their larger value divided by the sample length. A tie gives zero, not either peak divided by
-`n`. -/
+`n`. This is the local similarity score of Ruan et al. (2006). -/
 noncomputable def score {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : ℕ → ℝ) : ℝ :=
   let p := peak hn D X Y
   let q := peak hn D (-X) Y
   Real.sign (p - q) * (max p q / n)
 
-/-- Exact magnitude, including ties of strictly positive peaks. -/
+/-- `|score hn D X Y|` is `0` if `peak hn D X Y = peak hn D (-X) Y`, and
+`max (peak hn D X Y) (peak hn D (-X) Y) / n` otherwise. -/
 theorem abs_score {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : ℕ → ℝ) :
     |score hn D X Y| = if peak hn D X Y = peak hn D (-X) Y then 0
       else max (peak hn D X Y) (peak hn D (-X) Y) / n := by
@@ -212,7 +214,7 @@ private theorem lt_max_peak_iff {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : ℕ → 
 /-- If `x < |score hn D X Y|`, then some `k ∈ lagWindow n D` has
 `x * n < cell X Y (k.1 + 1) (k.2 + 1)` or `x * n < cell (-X) Y (k.1 + 1) (k.2 + 1)`: every
 strict score exceedance has a signed endpoint witness, even on a tie and for negative
-thresholds. -/
+thresholds (Durno et al., Lemma 1). -/
 theorem exists_cell_of_lt_abs_score {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : ℕ → ℝ) (x : ℝ)
     (hx : x < |score hn D X Y|) : ∃ k ∈ lagWindow n D,
       x * n < cell X Y (k.1 + 1) (k.2 + 1) ∨ x * n < cell (-X) Y (k.1 + 1) (k.2 + 1) := by
@@ -227,7 +229,7 @@ theorem exists_cell_of_lt_abs_score {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : ℕ 
 /-- If `peak hn D X Y ≠ peak hn D (-X) Y`, then `x < |score hn D X Y|` holds exactly when some
 `k ∈ lagWindow n D` has `x * n < cell X Y (k.1 + 1) (k.2 + 1)` or
 `x * n < cell (-X) Y (k.1 + 1) (k.2 + 1)`: outside the tie event the signed score tail equals
-the indexed union of endpoint tails. -/
+the indexed union of endpoint tails (Durno et al., Lemma 1). -/
 theorem lt_abs_score_iff_of_ne {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : ℕ → ℝ) (x : ℝ)
     (hne : peak hn D X Y ≠ peak hn D (-X) Y) :
     x < |score hn D X Y| ↔ ∃ k ∈ lagWindow n D,
@@ -274,7 +276,8 @@ theorem measurable_score {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} (hn : 0 < n
 `μ {x < |score|} ≤ ∑ k ∈ lagWindow n D, (μ {x * n < cell X Y (k.1 + 1) (k.2 + 1)} +
 μ {x * n < cell (-X) Y (k.1 + 1) (k.2 + 1)})`. For measurable series under a
 probability measure, all terms are event probabilities. The outer-measure inequality itself
-needs neither measurability nor any relation between the laws of the cells. -/
+needs neither measurability nor any relation between the laws of the cells. This is the Boole step
+of the proof of Durno et al., Theorem 4. -/
 theorem measure_score_tail_le {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     {n : ℕ} (hn : 0 < n) (D : ℕ) (X Y : Ω → ℕ → ℝ) (x : ℝ) :
     μ {ω | x < |score hn D (X ω) (Y ω)|} ≤ ∑ k ∈ lagWindow n D,
@@ -298,8 +301,7 @@ noncomputable def halfNormalCDF (y : ℝ) : ℝ :=
 
 /-- `normalTailEstimate n D x σ = 2 * #(lagWindow n D) * (1 - halfNormalCDF (x * √n / σ))`, the
 full-horizon normal plug-in for the Boole sum (Durno et al., Theorem 4). It replaces *each*
-signed cell tail by `1 - G(x √n / σ)` even though the actual diagonal horizons can differ. This
-is neither a probability (it may exceed one) nor a finite-sample upper bound for the score tail. -/
+signed cell tail by `1 - G(x √n / σ)`. -/
 noncomputable def normalTailEstimate (n D : ℕ) (x : ℝ) (σ : {s : ℝ // 0 < s}) : ℝ :=
   2 * ((lagWindow n D).card : ℝ) * (1 - halfNormalCDF (x * Real.sqrt n / σ.val))
 

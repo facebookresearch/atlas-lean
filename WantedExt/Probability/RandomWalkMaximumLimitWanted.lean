@@ -39,9 +39,12 @@ The distribution function of `Mₘ / (σ √m)` converges uniformly on the nonne
 to that of the absolute value of a standard normal variable. The cutoff `m` may depend on the
 error tolerance, but not on the evaluation point `y`.
 
-P. Erdős and M. Kac, *On certain limit theorems of the theory of probability*, Bulletin of the
-American Mathematical Society 52 (1946), 292–302, the limit theorem for the maximum of the
-partial sums. -/
+Durno, Hanson, Konwar and Hallam, *Expanding the boundaries of local similarity analysis*, BMC
+Genomics 14 (Suppl 1) (2013), S3, Theorem 3 and the display after it (p. 4), which state this
+uniform limit and credit it to V. B. Nevzorov and V. V. Petrov, *On the distribution of the maximum
+cumulative sum of independent random variables*, Theory of Probability and its Applications 14
+(1969), 682–687; the limit law goes back to P. Erdős and M. Kac, Bulletin of the American
+Mathematical Society 52 (1946), 292–302. -/
 theorem_wanted prefixMax_halfNormal_uniform {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (Z : ℕ → Ω → ℝ) (σ : ℝ) (hσ : 0 < σ)
     (hIndep : iIndepFun Z μ) (hLaw : ∀ k, IdentDistrib (Z k) (Z 0) μ μ)
