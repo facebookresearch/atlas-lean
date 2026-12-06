@@ -14,13 +14,13 @@ $$p(y_{\mathrm{obs}}) = \frac{\Phi(\mathcal{V}^{\mathrm{up}}/\tau) - \Phi(v^{\to
 
 is an exact one-sided selective $p$-value against $H_1 : v^{\top}\theta > 0$: it is uniform on $[0, 1]$ under $H_0$ conditional on the selection event, so the test controls type I error at every level after data-driven changepoint selection.
 
-## Depends on
-
-- [Binary segmentation selects a polyhedral cone of data vectors](polyhedral-selection-event-of-binary-segmentation.md)
-
 ## Expansion
 
 Decompose $y = \Pi_v^{\perp} y + (v^{\top} y)\, v / \|v\|_2^2$. Then $\Gamma y = \Gamma \Pi_v^{\perp} y + \rho\, (v^{\top} y) \ge 0$. Holding $z = \Pi_v^{\perp} y = \Pi_v^{\perp} y_{\mathrm{obs}}$ fixed, each row with $\rho_j > 0$ gives a lower bound and each row with $\rho_j < 0$ an upper bound on $v^{\top} y$; using $(\Gamma z)_j = (\Gamma y_{\mathrm{obs}})_j - \rho_j v^{\top} y_{\mathrm{obs}}$ these bounds are exactly $\mathcal{V}^{\mathrm{lo}}$ and $\mathcal{V}^{\mathrm{up}}$ (rows with $\rho_j = 0$ do not involve $v^{\top} y$). The null set by which the selection event may differ from the cone has conditional probability zero, so it does not change the conditional law. For Gaussian $Y$, $v^{\top} Y$ is independent of $\Pi_v^{\perp} Y$, so conditioning only truncates its $\mathcal{N}(v^{\top}\theta, \tau^2)$ law. The probability integral transform of a truncated normal is uniform, which yields the pivot.
+
+Statement prerequisites:
+
+- [Binary segmentation selects a polyhedral cone of data vectors](polyhedral-selection-event-of-binary-segmentation.md)
 
 ## Sources
 
