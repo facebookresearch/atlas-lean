@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/Algebra/Homology/SequentialHolimDoublingIntegers.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "af9793cd632cc54bc71c2e65d1b2b2a5b1c1bdd451906930df0dda15b087aadf",
+      "rationale": "Authored integer doubling-tower cohomology controls, using the actual native product, kernel and cokernel. The original signed recurrence, alternating quotient class and all raw coordinate fixtures are retained."
+    }
+  ]
+}

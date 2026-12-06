@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHomotopyLimitAdditive.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "f8d9e7e41a7dfdcbe253e9f11e0b573c543c88ee1fa354d6f99c404e1527d840",
+      "rationale": "Authored native chain-complex mathematics. Additivity of actual product, cone and shifted-cone maps, earning integer coefficient action on the holim functor. Existing sequential engine definitions are reused; no copied upstream-file claim is made."
+    }
+  ]
+}
