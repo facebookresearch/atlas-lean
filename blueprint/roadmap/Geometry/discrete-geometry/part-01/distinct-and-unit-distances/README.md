@@ -19,6 +19,7 @@
 - [Erdős's unit distance conjecture is false](erdos-unit-distance-conjecture-false.md)
 - [Number of unit-distance pairs in a planar point set](unit-dist-2.md)
 - [Spencer–Szemerédi–Trotter unit distance bound](unit-distance-upper-bound.md)
+- [Counting ordered pairs in large pinned-distance fibers](ordered-pairs-in-large-pinned-distance-f.md)
 - [Euclidean plane for Erdős Problem 652](plane.md)
 - [Points with few distinct distances](count-small-points.md)
 - [Many points with few distinct distances](has-small-kth.md)
