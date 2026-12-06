@@ -1512,36 +1512,4 @@ theorem horseshoe_p_comm :
     CochainComplex.single₀_map_f_zero] at h
   exact h
 
-/-- For a short exact sequence `S` in an abelian category `C` and injective
-resolutions `I₁` of `S.X₁`, `I₃` of `S.X₃`, the constructed resolution of
-`S.X₂` fits into a short exact sequence `I₁.cocomplex → middle.cocomplex →
-I₃.cocomplex` in the abelian category of natural-index cochain complexes. -/
-theorem horseshoe_shortExact {S : ShortComplex C} (hS : S.ShortExact)
-    (I₁ : InjectiveResolution S.X₁) (I₃ : InjectiveResolution S.X₃) :
-    (ShortComplex.mk
-      (horseshoe (hS := hS) (I₁ := I₁) (I₃ := I₃)).i
-      (horseshoe (hS := hS) (I₁ := I₁) (I₃ := I₃)).p
-      (horseshoe (hS := hS) (I₁ := I₁)
-        (I₃ := I₃)).zero).ShortExact :=
-  (horseshoe (hS := hS) (I₁ := I₁) (I₃ := I₃)).shortExact
-
-/-- For a short exact sequence `S` in an abelian category `C` and injective
-endpoint resolutions `I₁`, `I₃`, this compatibility name denotes the same
-degreewise isomorphism from the horseshoe middle term to `I₁ⁿ ⊞ I₃ⁿ` as
-`horseshoeMiddleXIso`. -/
-@[deprecated horseshoeMiddleXIso (since := "2026-11-09"), nolint defsWithUnderscore]
-noncomputable abbrev horseshoe_middle_X_iso (n : ℕ) :
-    (horseshoe (hS := hS) (I₁ := I₁) (I₃ := I₃)).middle.cocomplex.X n ≅
-      I₁.cocomplex.X n ⊞ I₃.cocomplex.X n :=
-  horseshoeMiddleXIso (hS := hS) (I₁ := I₁) (I₃ := I₃) n
-
-/-- For a short exact sequence `S` in an abelian category `C` and injective
-endpoint resolutions `I₁`, `I₃`, this compatibility name denotes the canonical
-biproduct and triangular-differential specification of the constructed
-horseshoe, also named `horseshoeSpec`. -/
-@[deprecated horseshoeSpec (since := "2026-11-09"), nolint defsWithUnderscore]
-noncomputable abbrev horseshoe_spec :
-    (horseshoe (hS := hS) (I₁ := I₁) (I₃ := I₃)).Spec :=
-  horseshoeSpec (hS := hS) (I₁ := I₁) (I₃ := I₃)
-
 end CategoryTheory.InjectiveResolution

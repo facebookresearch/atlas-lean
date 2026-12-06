@@ -460,6 +460,48 @@ noncomputable def HorseshoeData.Hom.longSequenceHom
       (F.rightDerived n₁).map α.τ₂ ≫ (F.rightDerived n₁).map S₂.g
     rw [← Functor.map_comp, ← Functor.map_comp, α.comm₂₃]
 
+/-- Slot 0 of the induced window map is the actual right-derived endpoint map. -/
+@[simp]
+lemma HorseshoeData.Hom.longSequenceHom_app_0
+    (e : HorseshoeData.Hom H₁ H₂ α)
+    (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
+    (e.longSequenceHom F n₀ n₁ h).app 0 = (F.rightDerived n₀).map α.τ₁ := rfl
+
+/-- Slot 1 of the induced window map is the actual right-derived endpoint map. -/
+@[simp]
+lemma HorseshoeData.Hom.longSequenceHom_app_1
+    (e : HorseshoeData.Hom H₁ H₂ α)
+    (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
+    (e.longSequenceHom F n₀ n₁ h).app 1 = (F.rightDerived n₀).map α.τ₂ := rfl
+
+/-- Slot 2 of the induced window map is the actual right-derived endpoint map. -/
+@[simp]
+lemma HorseshoeData.Hom.longSequenceHom_app_2
+    (e : HorseshoeData.Hom H₁ H₂ α)
+    (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
+    (e.longSequenceHom F n₀ n₁ h).app 2 = (F.rightDerived n₀).map α.τ₃ := rfl
+
+/-- Slot 3 of the induced window map is the actual right-derived endpoint map. -/
+@[simp]
+lemma HorseshoeData.Hom.longSequenceHom_app_3
+    (e : HorseshoeData.Hom H₁ H₂ α)
+    (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
+    (e.longSequenceHom F n₀ n₁ h).app 3 = (F.rightDerived n₁).map α.τ₁ := rfl
+
+/-- Slot 4 of the induced window map is the actual right-derived endpoint map. -/
+@[simp]
+lemma HorseshoeData.Hom.longSequenceHom_app_4
+    (e : HorseshoeData.Hom H₁ H₂ α)
+    (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
+    (e.longSequenceHom F n₀ n₁ h).app 4 = (F.rightDerived n₁).map α.τ₂ := rfl
+
+/-- Slot 5 of the induced window map is the actual right-derived endpoint map. -/
+@[simp]
+lemma HorseshoeData.Hom.longSequenceHom_app_5
+    (e : HorseshoeData.Hom H₁ H₂ α)
+    (F : C ⥤ D) [F.Additive] (n₀ n₁ : ℕ) (h : n₀ + 1 = n₁) :
+    (e.longSequenceHom F n₀ n₁ h).app 5 = (F.rightDerived n₁).map α.τ₃ := rfl
+
 section Endpoints
 
 variable (S : ShortComplex C) (hS : S.ShortExact)

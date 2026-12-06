@@ -191,7 +191,7 @@ private def H : Functor.RightDerived.HorseshoeData S short_exact :=
     (InjectiveResolution.of S.X₁) (InjectiveResolution.of S.X₃)
 
 private theorem hom_integer_isZero : IsZero (F.obj Z) := by
-  letI : Subsingleton (F.obj Z) := ⟨fun f g =>
+  let : Subsingleton (F.obj Z) := ⟨fun f g =>
     (hom_to_integer_zero f).trans (hom_to_integer_zero g).symm⟩
   exact AddCommGrpCat.isZero_of_subsingleton _
 
@@ -223,7 +223,7 @@ private def boundaryIdentity : (F.rightDerived 1).obj Z := delta quotientIdentit
 
 private theorem boundary_identity_nonzero : boundaryIdentity ≠ 0 := by
   intro hz
-  letI : Mono delta := delta_mono
+  let : Mono delta := delta_mono
   have hinj : Function.Injective delta := (AddCommGrpCat.mono_iff_injective delta).1
     inferInstance
   exact quotient_identity_class_nonzero
@@ -244,5 +244,146 @@ example : (H.delta F 0 1 rfl) quotientIdentity ≠ 0 := boundary_identity_nonzer
 example : (H.longSequence F 0 1 rfl).Exact := H.longSequence_exact F 0 1 rfl
 
 example : (H.longSequence F 0 1 rfl).map' 2 3 = H.delta F 0 1 rfl := rfl
+
+
+
+-- The sequence map and every resolution lift are constructed before any window map.
+private def twiceSequence : S ⟶ S where
+  τ₁ := (2 : ℕ) • 𝟙 S.X₁
+  τ₂ := (2 : ℕ) • 𝟙 S.X₂
+  τ₃ := (2 : ℕ) • 𝟙 S.X₃
+  comm₁₂ := by
+    simp only [Preadditive.nsmul_comp, Preadditive.comp_nsmul,
+      Category.id_comp, Category.comp_id]
+  comm₂₃ := by
+    simp only [Preadditive.nsmul_comp, Preadditive.comp_nsmul,
+      Category.id_comp, Category.comp_id]
+
+private theorem twiceSequence_eq : twiceSequence = (2 : ℕ) • (𝟙 S : S ⟶ S) := by
+  apply ShortComplex.Hom.ext
+  · simp only [twiceSequence, two_nsmul, ShortComplex.add_τ₁, ShortComplex.id_τ₁]
+  · simp only [twiceSequence, two_nsmul, ShortComplex.add_τ₂, ShortComplex.id_τ₂]
+  · simp only [twiceSequence, two_nsmul, ShortComplex.add_τ₃, ShortComplex.id_τ₃]
+
+private def twiceLift : Functor.RightDerived.HorseshoeData.Hom H H twiceSequence where
+  ψ₁ := (2 : ℕ) • 𝟙 H.res₁.cocomplex
+  ψ₂ := (2 : ℕ) • 𝟙 H.res₂.cocomplex
+  ψ₃ := (2 : ℕ) • 𝟙 H.res₃.cocomplex
+  lift₁ := by
+    simp only [twiceSequence, HomologicalComplex.nsmul_f_apply, HomologicalComplex.id_f,
+      Preadditive.comp_nsmul, Preadditive.nsmul_comp, Category.comp_id, Category.id_comp]
+  lift₂ := by
+    simp only [twiceSequence, HomologicalComplex.nsmul_f_apply, HomologicalComplex.id_f,
+      Preadditive.comp_nsmul, Preadditive.nsmul_comp, Category.comp_id, Category.id_comp]
+  lift₃ := by
+    simp only [twiceSequence, HomologicalComplex.nsmul_f_apply, HomologicalComplex.id_f,
+      Preadditive.comp_nsmul, Preadditive.nsmul_comp, Category.comp_id, Category.id_comp]
+  comm_φf := by
+    simp only [Preadditive.comp_nsmul, Preadditive.nsmul_comp,
+      Category.comp_id, Category.id_comp]
+  comm_φg := by
+    simp only [Preadditive.comp_nsmul, Preadditive.nsmul_comp,
+      Category.comp_id, Category.id_comp]
+
+private def twiceWindow : H.longSequence F 0 1 rfl ⟶ H.longSequence F 0 1 rfl :=
+  twiceLift.longSequenceHom F 0 1 rfl
+
+private theorem twiceWindow_quotient :
+    (twiceWindow.app 2) quotientIdentity = (2 : ℕ) • quotientIdentity := by
+  have hm : twiceWindow.app 2 = (2 : ℕ) • 𝟙 ((F.rightDerived 0).obj Q) := by
+    change (twiceLift.longSequenceHom F 0 1 rfl).app 2 = _
+    rw [Functor.RightDerived.HorseshoeData.Hom.longSequenceHom_app_2]
+    change (F.rightDerived 0).map ((2 : ℕ) • 𝟙 Q) = _
+    rw [CategoryTheory.Functor.map_nsmul, CategoryTheory.Functor.map_id]
+  rw [hm]
+  change ((2 : ℕ) • (𝟙 ((F.rightDerived 0).obj Q)).hom) quotientIdentity = _
+  simp only [AddMonoidHom.nsmul_apply, AddCommGrpCat.hom_id, AddMonoidHom.id_apply]
+
+private theorem twiceWindow_boundary :
+    (twiceWindow.app 3) boundaryIdentity = (2 : ℕ) • boundaryIdentity := by
+  have hm : twiceWindow.app 3 = (2 : ℕ) • 𝟙 ((F.rightDerived 1).obj Z) := by
+    change (twiceLift.longSequenceHom F 0 1 rfl).app 3 = _
+    rw [Functor.RightDerived.HorseshoeData.Hom.longSequenceHom_app_3]
+    change (F.rightDerived 1).map ((2 : ℕ) • 𝟙 Z) = _
+    rw [CategoryTheory.Functor.map_nsmul, CategoryTheory.Functor.map_id]
+  rw [hm]
+  change ((2 : ℕ) • (𝟙 ((F.rightDerived 1).obj Z)).hom) boundaryIdentity = _
+  simp only [AddMonoidHom.nsmul_apply, AddCommGrpCat.hom_id, AddMonoidHom.id_apply]
+
+private theorem twiceWindow_delta_square :
+    (twiceWindow.app 3) (delta quotientIdentity) =
+      delta ((twiceWindow.app 2) quotientIdentity) := by
+  have hs : delta ≫ twiceWindow.app 3 = twiceWindow.app 2 ≫ delta := by
+    change H.delta F 0 1 rfl ≫ (twiceLift.longSequenceHom F 0 1 rfl).app 3 =
+      (twiceLift.longSequenceHom F 0 1 rfl).app 2 ≫ H.delta F 0 1 rfl
+    rw [Functor.RightDerived.HorseshoeData.Hom.longSequenceHom_app_3,
+      Functor.RightDerived.HorseshoeData.Hom.longSequenceHom_app_2]
+    exact twiceLift.delta_naturality F 0 1 rfl
+  exact congrArg (fun f : (F.rightDerived 0).obj Q ⟶ (F.rightDerived 1).obj Z =>
+    f quotientIdentity) hs
+
+private theorem quotient_identity_order_three : (3 : ℕ) • quotientIdentity = 0 := by
+  have hraw : (3 : ℕ) • (𝟙 Q : Q ⟶ Q) = 0 := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    change (3 : ℕ) • x = 0
+    rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
+  simpa only [quotientIdentity, hraw, map_zero] using
+    ((F.toRightDerivedZero.app Q).hom.map_nsmul (𝟙 Q : Q ⟶ Q) 3).symm
+
+private theorem quotient_identity_twice_ne_self :
+    (2 : ℕ) • quotientIdentity ≠ quotientIdentity := by
+  intro h
+  have hs : quotientIdentity + quotientIdentity = quotientIdentity + 0 := by
+    simpa only [two_nsmul, add_zero] using h
+  exact quotient_identity_class_nonzero (add_left_cancel hs)
+
+private theorem quotient_identity_twice_ne_zero : (2 : ℕ) • quotientIdentity ≠ 0 := by
+  intro h
+  have hs : quotientIdentity = 0 := by
+    calc
+      quotientIdentity = (2 : ℕ) • quotientIdentity + quotientIdentity := by rw [h, zero_add]
+      _ = (3 : ℕ) • quotientIdentity := (succ_nsmul quotientIdentity 2).symm
+      _ = 0 := quotient_identity_order_three
+  exact quotient_identity_class_nonzero hs
+
+private theorem boundary_identity_twice_ne_self :
+    (2 : ℕ) • boundaryIdentity ≠ boundaryIdentity := by
+  intro h
+  let : Mono delta := delta_mono
+  have hinj := (AddCommGrpCat.mono_iff_injective delta).1 inferInstance
+  have hs : delta ((2 : ℕ) • quotientIdentity) = delta quotientIdentity :=
+    (delta.hom.map_nsmul quotientIdentity 2).trans h
+  exact quotient_identity_twice_ne_self (hinj hs)
+
+private theorem boundary_identity_twice_ne_zero : (2 : ℕ) • boundaryIdentity ≠ 0 := by
+  intro h
+  let : Mono delta := delta_mono
+  have hinj := (AddCommGrpCat.mono_iff_injective delta).1 inferInstance
+  have hs : delta ((2 : ℕ) • quotientIdentity) = delta 0 :=
+    ((delta.hom.map_nsmul quotientIdentity 2).trans h).trans delta.hom.map_zero.symm
+  exact quotient_identity_twice_ne_zero (hinj hs)
+
+example : twiceSequence = (2 : ℕ) • (𝟙 S : S ⟶ S) := twiceSequence_eq
+
+example : (twiceWindow.app 2) quotientIdentity = (2 : ℕ) • quotientIdentity :=
+  twiceWindow_quotient
+
+example : (twiceWindow.app 3) boundaryIdentity = (2 : ℕ) • boundaryIdentity :=
+  twiceWindow_boundary
+
+example : (twiceWindow.app 3) (delta quotientIdentity) =
+    delta ((twiceWindow.app 2) quotientIdentity) := twiceWindow_delta_square
+
+example : (twiceWindow.app 2) quotientIdentity ≠ quotientIdentity ∧
+    (twiceWindow.app 2) quotientIdentity ≠ 0 := by
+  rw [twiceWindow_quotient]
+  exact ⟨quotient_identity_twice_ne_self, quotient_identity_twice_ne_zero⟩
+
+example : (twiceWindow.app 3) boundaryIdentity ≠ boundaryIdentity ∧
+    (twiceWindow.app 3) boundaryIdentity ≠ 0 := by
+  rw [twiceWindow_boundary]
+  exact ⟨boundary_identity_twice_ne_self, boundary_identity_twice_ne_zero⟩
 
 end MathlibExtTest.InjectiveHorseshoeNonsplitDelta
