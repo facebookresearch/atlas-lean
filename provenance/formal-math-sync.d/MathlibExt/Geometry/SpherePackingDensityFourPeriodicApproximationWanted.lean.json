@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Geometry/SpherePackingDensityFourPeriodicApproximationWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "29ee3cc0109d324688e7a128b70a1292f270a1d63135c8c5136f77b9b2e99124", "rationale": "Moved `periodicApproximation` from WantedExt/Geometry/SpherePackingDensityFourWanted.lean when `periodicApproximation_wanted` was proved, preserving their names, definitions and statements."}
+  ]
+}

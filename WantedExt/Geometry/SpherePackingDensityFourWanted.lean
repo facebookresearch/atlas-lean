@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Geometry.SpherePackingDensityFour
+public import MathlibExt.Geometry.SpherePackingDensityFourPeriodicApproximationWanted
 
 @[expose] public section
 
@@ -44,23 +45,6 @@ entry, not an OpenConjectures entry.
 -/
 
 noncomputable section
-
-/-- **Statement that periodic packings approach the optimal density in dimension four.** For a
-packing $Q$ of congruent balls in $\mathbb{R}^4$, let its upper density $\overline{\delta}(Q)$ be
-the limit superior, as $R \to \infty$, of the supremum over all points $p$ of the fraction of the
-volume of the open ball $B(p, R)$ covered by the closed balls of $Q$, and let the sphere packing
-density $\Delta_4$ of $\mathbb{R}^4$ be the supremum of $\overline{\delta}(Q)$ over all such
-packings $Q$. This is the proposition that for every real $\varepsilon > 0$ there is a periodic
-packing $P$ of congruent balls in $\mathbb{R}^4$, meaning that its set of centers is a finite
-union of translates of the lattice $\mathbb{Z}b_1 + \mathbb{Z}b_2 + \mathbb{Z}b_3 + \mathbb{Z}b_4$
-for some basis $b_1, \dots, b_4$ of $\mathbb{R}^4$, such that
-$\Delta_4 \le \overline{\delta}(P) + \varepsilon$.
-
-Source: CE2003 introduction and Appendix A, periodic packings come arbitrarily
-close to the greatest density. Positive error does not assert attainment. -/
-def periodicApproximation : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∃ P : Packing,
-    P.IsPeriodic ∧ spherePackingDensity4 ≤ upperDensity P + ENNReal.ofReal ε
 
 /-- **Statement of the Rogers upper bound in dimension four.** The proposition that the sphere
 packing density $\Delta_4$ of $\mathbb{R}^4$, the supremum of the upper densities of all packings
@@ -129,20 +113,6 @@ $\mathbb{R}^4$, satisfies $\frac{\pi^2}{16} \le \Delta_4$.
 
 Source: dLOV2014 Table 1. Known literature bound; no Lean proof supplied. -/
 theorem_wanted lowerBound_dLOV2014_wanted : lowerBound_dLOV2014
-
-/-- **Periodic packings approach the optimal density in dimension four.** For a packing $Q$ of
-congruent balls in $\mathbb{R}^4$, let its upper density $\overline{\delta}(Q)$ be the limit
-superior, as $R \to \infty$, of the supremum over all points $p$ of the fraction of the volume of
-the open ball $B(p, R)$ covered by the closed balls of $Q$, and let the sphere packing density
-$\Delta_4$ of $\mathbb{R}^4$ be the supremum of $\overline{\delta}(Q)$ over all such packings $Q$.
-Then for every real $\varepsilon > 0$ there is a periodic packing $P$ of congruent balls in
-$\mathbb{R}^4$, meaning that its set of centers is a finite union of translates of the lattice
-$\mathbb{Z}b_1 + \mathbb{Z}b_2 + \mathbb{Z}b_3 + \mathbb{Z}b_4$ for some basis $b_1, \dots, b_4$ of
-$\mathbb{R}^4$, such that $\Delta_4 \le \overline{\delta}(P) + \varepsilon$.
-
-Source: CE2003 introduction and Appendix A. Known periodic approximation;
-no Lean proof supplied and no exact optimum-attainment claim. -/
-theorem_wanted periodicApproximation_wanted : periodicApproximation
 
 end
 end MathlibExt.Geometry.SpherePackingDensityFourWanted
