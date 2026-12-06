@@ -22983,6 +22983,7 @@
   "WantedExt/Biology/StatisticalGenetics/PrsCsShrinkageTpbWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/StatisticalGenetics/SelectedCovarianceBlocksWanted": {"to": "Biology/quantitative-genetics", "title": "Optimal selection indices"},
   "WantedExt/Biology/SteadyStateDataConsistencyWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Semidefinite classification of parameter regions"},
+  "WantedExt/Biology/StratifiedLDScoreStandardizedEffectWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Stratified LD-score regression"},
   "WantedExt/Biology/SupervisedPCAWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/SupportTreeRankingWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
   "WantedExt/Biology/SuprathresholdOrnsteinUhlenbeckWanted": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Single-neuron dynamics and excitability"},

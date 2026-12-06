@@ -14,7 +14,7 @@ the additive change in per-SNP heritability for a one-standard-deviation increas
 
 The per-SNP heritability is linear in the annotations, so a change of $\mathrm{sd}_c$ in $a_c$ changes it by $\tau_c\,\mathrm{sd}_c$; dividing by $h_g^2/M_{h^2}$ gives $\tau_c^*$. Rescaling $a_c$ by $\alpha$ multiplies $\mathrm{sd}_c$ by $\alpha$ and divides the fitted $\tau_c$ by $\alpha$ (a shift changes only the coefficient of the all-ones base annotation), and scaling the trait multiplies all $\tau$ and $h_g^2$ by the same factor. Gazal et al. use $\tau^*$ to show that SNPs with low MAF-adjusted level of LD have larger per-SNP heritability (negative $\tau^*$ for the LLD annotation), a signature of negative selection.
 
-## Depends on
+Statement prerequisites:
 
 - [Stratified LD-score regression](integral-chi-sq-of-annot.md)
 - [Annotation LD score of a marker](annot-ldscore.md)
