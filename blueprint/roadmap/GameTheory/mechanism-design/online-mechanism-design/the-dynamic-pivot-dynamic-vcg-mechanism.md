@@ -6,12 +6,14 @@ Consider agents with private and independent values in a discrete-time, infinite
 
 Agent $i$'s continuation utility under the mechanism equals the total optimal continuation welfare minus the others' optimal welfare without $i$. Because types and transitions are independent across agents, the latter does not depend on $i$'s reports, and the former is maximized by truthful reporting by Bellman optimality. The continuation utility is $i$'s marginal contribution to the optimal welfare, which is nonnegative, and payments are nonnegative because the others' optimal welfare without $i$ is at least their welfare under the efficient allocation.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Markov decision process](../../../ComputerScience/heuristic-search-and-planning/value-iteration/mdp.md)
 - [Vickrey–Clarke–Groves theorem](../vickrey-clarke-groves-mechanisms/is-incentive-compatible-groves.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [VCG with Clarke pivot payments is incentive compatible](../vickrey-clarke-groves-mechanisms/is-incentive-compatible-clarke.md)
 
