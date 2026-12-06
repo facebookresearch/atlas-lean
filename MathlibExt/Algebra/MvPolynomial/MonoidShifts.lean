@@ -147,8 +147,7 @@ def specialize (h : A →+*[M] B) (b : ι → B) : Extension ι h := by
     (specialize h b).1 (C a) = h a := (specialize h b).2 a
 
 /-- For an equivariant ring homomorphism `F` out of the `M`-polynomials,
-`F (σ^u(X_i)) = σ^u (F (X_i))`, so `F` is determined by its values on the coefficients and at the
-unknowns. -/
+`F (σ^u(X_i)) = σ^u (F (X_i))`. -/
 theorem map_X_eq_smul (F : MPolynomial M A ι →+*[M] B) (u : M) (i : ι) :
     F (X (u, i)) = u • F (X (1, i)) := by
   have he := F.map_smul u (X (1, i) : MPolynomial M A ι)
@@ -183,7 +182,10 @@ def lift (h : A →+*[M] B) : (ι → B) ≃ Extension ι h where
     (lift ι h).symm F i = F.1 (X (1, i)) := rfl
 
 /-- An equivariant ring homomorphism extending `h` that sends each unknown `X_i` to `b i` is the
-specialization at `b`. -/
+specialization at `b`. Pogudin, Scanlon and Wibmer (Definitions 2.10 and 2.11) take finitely many
+unknowns `X_1, …, X_n`: for each tuple in `B^n` there is a unique map of `M`-rings extending
+`h : A → B` and sending each `X_i` to the corresponding entry. This theorem allows an arbitrary
+family of unknowns. -/
 theorem specialize_unique (h : A →+*[M] B) (b : ι → B) (F : Extension ι h)
     (hb : ∀ i, F.1 (X (1, i)) = b i) : F = specialize h b :=
   (lift ι h).symm.injective ((funext hb).trans ((lift ι h).symm_apply_apply b).symm)
