@@ -6,7 +6,9 @@ Let $G$ be a finite directed graph given by adjacency lists, and let $\pi$ be th
 
 For an edge $u \to v$ in an acyclic graph, $v$ finishes before $u$ in every case of the parenthesis theorem (descendant, already finished, or cross edge). A back edge, which must exist in any cycle, violates the order.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Topological order](../topological-sorting/is-topological-order.md)
 - [Acyclic directed graph](../topological-sorting/is-acyclic.md)

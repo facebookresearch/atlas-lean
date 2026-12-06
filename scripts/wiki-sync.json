@@ -19985,6 +19985,7 @@
 "Cslib.Algorithms.Lean.DepthFirstSearch.forestRoot_mem_roots": "4f628d4da7737a7d",
 "Cslib.Algorithms.Lean.DepthFirstSearch.forestRoots_nodup": "91383f758ace4496",
 "Cslib.Algorithms.Lean.DepthFirstSearch.isTopologicalOrder_decreasingFinishAll_iff_isAcyclic": "4d65b0149a9d1d04",
+"Cslib.Algorithms.Lean.DepthFirstSearch.isTopologicalOrder_decreasingFinishAll_iff_isAcyclic_and_exists": "218a631afd07e39f",
 "Cslib.Algorithms.Lean.DepthFirstSearch.mem_decreasingFinishAll": "c98526c0ec9b48b6",
 "Cslib.Algorithms.Lean.DepthFirstSearch.mem_decreasingFinish_iff_reachable": "5fb3f3279e8630bb",
 "Cslib.Algorithms.Lean.DepthFirstSearch.mem_dfsAll_postorder": "4b297633f2ee0845",
