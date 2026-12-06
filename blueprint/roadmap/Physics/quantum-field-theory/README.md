@@ -7,3 +7,4 @@ Quantum fields, gauge charges, their symmetries and explicitly specified models 
 - [T-duality of the compactified closed string spectrum](t-duality-of-the-compactified-closed-string.md)
 - [Partons and quantum chromodynamics](partons-and-quantum-chromodynamics/README.md)
 - [Quantum electrodynamics](quantum-electrodynamics/README.md)
+- [Axiomatic and constructive quantum field theory](axiomatic-and-constructive-qft/README.md)
