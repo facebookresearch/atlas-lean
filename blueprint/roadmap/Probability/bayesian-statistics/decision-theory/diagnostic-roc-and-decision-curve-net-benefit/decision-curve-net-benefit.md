@@ -8,7 +8,7 @@ $$\mathrm{NB}(\hat{D}; p_t) = \mathbb{P}(\hat{D} = 1, D = 1) - \mathbb{P}(\hat{D
 
 The two baseline reference strategies have net benefits
 
-$$\mathrm{NB}_{\mathrm{none}}(p_t) = 0, \qquad \mathrm{NB}_{\mathrm{all}}(p_t) = \pi - (1 - \pi)\,\frac{p_t}{1 - p_t} = \frac{\pi - p_t}{1 - p_t}.$$
+$$\mathrm{NB}_{\mathrm{none}}(p_t) = 0, \qquad \mathrm{NB}_{\mathrm{all}}(p_t) = \pi - (1 - \pi)\,\frac{p_t}{1 - p_t}.$$
 
 Plotting $p_t \mapsto \mathrm{NB}(\hat{D}; p_t)$ alongside $\mathrm{NB}_{\mathrm{none}}(p_t)$ and $\mathrm{NB}_{\mathrm{all}}(p_t)$ gives the **decision curve** of $\hat{D}$.
 
