@@ -28,14 +28,6 @@ $$
 
 In weak-coupling constructive QFT ($\lambda / m^2 \ll 1$), applying the Glimm–Jaffe–Spencer decoupling expansion to the finite-volume Euclidean measure reduces correlation functions to a polymer gas satisfying this bound, proving existence of the infinite-volume limit, exponential clustering, and a positive mass gap.
 
-## Expansion
-
-Derived here, not stated by the cited sources: applying Ueltschi's theorem to the activities $z e^{d}$ and multiplying by $|z(\gamma_0)| e^{d(\gamma_0)}$ gives
-
-$$
-\sum_{k \ge 1} \frac{1}{(k-1)!} \sum_{\gamma_2, \dots, \gamma_k \in \Lambda} |\phi^T(\gamma_0, \gamma_2, \dots, \gamma_k)|\, |z(\gamma_0)| \prod_{i=2}^k |z(\gamma_i)|\, e^{d(\gamma_0) + \sum_{i=2}^k d(\gamma_i)} \le |z(\gamma_0)| e^{a(\gamma_0) + d(\gamma_0)}.
-$$
-
 ## Depends on
 
 - [Euclidean Gaussian free field measure and Wick ordering](gaussian-free-field-and-wick-ordering.md)
