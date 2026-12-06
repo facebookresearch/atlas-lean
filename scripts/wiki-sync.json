@@ -67400,6 +67400,7 @@
 "MathlibExt.Algebra.PowerSeries.KaluzaCoefficientBoundsWanted.HasPositiveLogConvexCoefficients.coeff_pos": "22595753f62a2601",
 "MathlibExt.Algebra.PowerSeries.KaluzaCoefficientBoundsWanted.HasPositiveLogConvexCoefficients.sq_coeff_succ_le": "e34e5c789ab8636d",
 "MathlibExt.Algebra.PowerSeries.KaluzaCoefficientBoundsWanted.kaluza_coeff_inv_bounds": "82fb804be0f273a7",
+"MathlibExt.Algebra.RankInvariantFactorsUniquenessWanted.rank_invariantFactors_unique": "fd30a24dba941ed1",
 "MathlibExt.Algebra.RealSubfieldCoefficients.complexAlgebra": "30c1accf64bb7342",
 "MathlibExt.Algebra.RealSubfieldCoefficients.complexEmbedding": "60ddad83a887c9a0",
 "MathlibExt.Algebra.RealZeroAmalgamationOWR17475Problem002Wanted.IsRealZero": "44df3f1bfe015449",

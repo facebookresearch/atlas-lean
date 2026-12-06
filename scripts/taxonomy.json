@@ -1752,6 +1752,7 @@
   "WantedExt/Algebra/LaplacianAlgebraMaximalAMR67Problem0023Wanted": {"to": "RingTheory/invariant-theory", "title": "Laplacian algebras of polynomials"},
   "WantedExt/Algebra/LinearDeterminantalSquarefreeInitialOWR824Problem003Wanted": {"to": "RingTheory/ideals-and-constructions", "title": "Initial ideals of determinantal ideals"},
   "WantedExt/Algebra/PermutationModuleLoewySeriesKourovka8Problem49Wanted": {"to": "RepresentationTheory/finite-group-representations", "title": "Loewy series of permutation modules"},
+  "WantedExt/Algebra/RankInvariantFactorsUniquenessWanted": {"to": "Algebra/modules", "title": "Uniqueness of the rank and the invariant factors over a principal ideal domain"},
   "WantedExt/Algebra/RealZeroAmalgamationOWR17475Problem002Wanted": {"to": "Algebra/zeros-of-polynomials", "title": "Real zero polynomials and amalgamation"},
   "WantedExt/Algebra/SkewBracePerfectAlmostSimpleKourovka20Problem109Wanted": {"to": "Algebra/nonassociative-algebras", "title": "Skew braces"},
   "WantedExt/Algebra/SpecialAutomorphismReductionOWR1452Problem008Wanted": {"to": "Algebra/polynomials", "title": "Jacobian conjecture and polynomial automorphisms"},
