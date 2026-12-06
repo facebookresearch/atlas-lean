@@ -20,7 +20,6 @@ These classes partition the state space. The nonfunctionalized and subfunctional
 
 ## Proof depends on
 
-- [Mutation transition on allele frequencies](mutation-transition-on-allele-frequencies.md)
 - [Backward equations for the mean hitting time](../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-hitting-time-backward.md)
 
 ## Expansion
@@ -31,7 +30,7 @@ A full proof page must establish:
 - The initial state is transient, not nonfunctionalized.
 - Almost-sure absorption from the strictly decreasing membership count, and absorption probabilities summing to $1$.
 - For $z=1$, the only allowed transitions from $\{1,2\}$ lead to a state where one copy carries nothing.
-- Absorption probabilities through the embedded jump chain and its [absorption equations](../../../Probability/markov-chains/finite-markov-chains/absorption-probabilities-and-mean-absorption-tim.md), or through the continuous-time hitting-time equations.
+- Absorption probabilities through the embedded jump chain and its [absorption equations](../../../Probability/markov-chains/finite-markov-chains/dirichlet-equation-for-absorption-probabilities.md), or through the continuous-time hitting-time equations.
 
 ## Sources
 
