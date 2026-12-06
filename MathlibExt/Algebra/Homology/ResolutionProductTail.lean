@@ -254,9 +254,16 @@ least `a`, using the native shifted integer embedding. -/
 def resolutionTail (K : HomologicalComplex₂ C (ComplexShape.down ℤ)
     (ComplexShape.down ℤ)) (a : ℤ) :
     HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ) :=
-  ((((HomologicalComplex.resolutionTailEmbedding a).restrictionFunctor C) ⋙
-    ((HomologicalComplex.resolutionTailEmbedding a).extendFunctor C)).mapHomologicalComplex
-      (ComplexShape.down ℤ)).obj K
+  (((HomologicalComplex.resolutionTailEmbedding a).stupidTruncFunctor C).mapHomologicalComplex
+    (ComplexShape.down ℤ)).obj K
+
+/-- The native truncation-functor entry retains the prior restriction–extension model. -/
+private theorem resolutionTail_eq_restriction_extend
+    (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ)) (a : ℤ) :
+    K.resolutionTail a =
+      ((((HomologicalComplex.resolutionTailEmbedding a).restrictionFunctor C) ⋙
+        ((HomologicalComplex.resolutionTailEmbedding a).extendFunctor C)).mapHomologicalComplex
+          (ComplexShape.down ℤ)).obj K := rfl
 
 /-- The actual quotient to the second-coordinate resolution tail. -/
 def resolutionTailProjection (K : HomologicalComplex₂ C (ComplexShape.down ℤ)
