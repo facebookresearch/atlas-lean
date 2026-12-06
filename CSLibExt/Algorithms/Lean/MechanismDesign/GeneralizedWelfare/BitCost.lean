@@ -50,8 +50,10 @@ The following statements assume a well-formed binary instance: every denominator
   `bitDecideT_eq_true_iff` also assumes nonnegative type weights: the answer is true iff some
   nonmanipulable deterministic mechanism meets that threshold. A probability interpretation
   additionally requires the weights to sum to one.
-* `bitDecideT_time_le` bounds decision cost using the number of types, outcomes and entry lengths.
-  `bitDecideT_time_le_inputBits` gives at most `14000 (S + 1)^5` ticks for `S = I.inputBits`.
+* `bitDecideT_time_le` bounds the total decision cost by the number of types, outcomes and entry
+  lengths. `bitDecideT_time_le_inputBits` gives at most `14000 (S + 1)^5` ticks for the structural
+  size `S = I.inputBits`; a bound in the length of a wire code further needs an upper bound on `S`
+  in terms of that length.
 
 ## Scope
 
@@ -262,9 +264,12 @@ theorem len_neg_le (q : BQ) : q.1.2.length ≤ lenQ q :=
 theorem len_den_le (q : BQ) : q.2.length ≤ lenQ q :=
   (le_max_right _ _).trans (le_max_right _ _)
 
-/-- Rational addition `a/b + c/d = (a d + c b) / (b d)`, without reduction: five
-multiplications and two additions. Components of the first operand are always the first
-(shorter-growth) multiplicand. -/
+/-- Rational addition without reduction: for operands `x = (a⁺ - a⁻) / b` and
+`y = (c⁺ - c⁻) / d` it returns the numerator parts `a⁺ d + b c⁺` and `a⁻ d + b c⁻` and the
+denominator `b d`, using five multiplications and two additions. Components of the first operand
+are always the first (shorter-growth) multiplicand. The result denotes `qval x + qval y` when both
+denominators are positive (`addQT_qval`); otherwise it need not: `1/0 + 1/1` returns a zero
+denominator and denotes `0`, not `1`. -/
 def addQT (x y : BQ) : TimeM ℕ BQ := do
   let a ← mulB x.1.1 y.2
   let b ← mulB x.2 y.1.1
@@ -455,8 +460,10 @@ def firstArgmaxByT {β : Type} (lt : β → β → TimeM ℕ Bool) :
     let b ← lt (f r.castSucc) (f (Fin.last (m + 1)))
     pure (if b then Fin.last (m + 1) else r.castSucc)
 
-/-- If the counted comparison decides `<` on the keys of well-formed elements, the costed scan
-returns the same outcome as `firstArgmax` on the keys (same tie rule). -/
+/-- If the counted comparison decides `<` on the keys of all elements satisfying `P`, and every
+entry of the row satisfies `P`, the costed scan returns the same outcome as `firstArgmax` on the
+keys (same tie rule). A comparator that is correct on `P` can be wrong on an entry outside `P`,
+so the hypothesis on every entry is needed. -/
 theorem firstArgmaxByT_ret {β γ : Type} [LinearOrder γ] (key : β → γ) (P : β → Prop)
     (lt : β → β → TimeM ℕ Bool) (hlt : ∀ x y, P x → P y → (lt x y).ret = decide (key x < key y)) :
     ∀ {m : ℕ} (f : Fin (m + 1) → β), (∀ j, P (f j)) →
@@ -485,8 +492,11 @@ theorem firstArgmaxByT_time_le {β : Type} (P : β → Prop) (lt : β → β →
 /-- The binary rational `0 / 1`. -/
 def zeroQ : BQ := (([], []), [true])
 
-/-- Counted `∑ i, p i * w i` over binary rationals, accumulating from the last index; the
-new term is always the first operand of the addition. -/
+/-- Counted weighted sum of binary rationals, accumulating from the last index with `mulQT` and
+`addQT`; the new term is always the first operand of the addition. When every weight and every
+value has a positive denominator, the result has a positive denominator and denotes
+`∑ i, qval (p i) * qval (w i)` (`weightedSumQT_spec`); with a zero denominator it need not, since
+`addQT` need not. -/
 def weightedSumQT : {k : ℕ} → (Fin k → BQ) → (Fin k → BQ) → TimeM ℕ BQ
   | 0, _, _ => pure zeroQ
   | _ + 1, p, w => do
@@ -566,12 +576,24 @@ def bitRowT (I : BInstance n m) (θ : Fin n) : TimeM ℕ (Fin (m + 1) × BQ × B
 def bitRowsT (I : BInstance n m) : TimeM ℕ (Fin n → Fin (m + 1) × BQ × BQ) :=
   tabulateT (bitRowT I)
 
-/-- The bit-level construction of the mechanism: outcome table and payment table. -/
+/-- The bit-level construction of the mechanism. On every binary instance it computes, for each
+type `θ`, the raw sums `addQT (u θ o) (v o)` over all outcomes, scans them with
+`firstArgmaxByT ltQT` using raw cross-multiplied comparisons, and returns the
+outcome found together with the raw entry `v o` at that outcome as the payment to the agent. When
+every denominator is positive, the outcome is the least maximizer of the rational objective and
+the payment entry denotes the payment of the rational construction (`bitMechanismT_ret`). -/
 def bitMechanismT (I : BInstance n m) : TimeM ℕ (Fin n → Fin (m + 1) × BQ) := do
   let r ← bitRowsT I
   pure fun θ => ((r θ).1, (r θ).2.1)
 
-/-- The bit-level decision procedure. -/
+/-- The bit-level decision procedure. On every binary instance it computes the rows as in
+`bitMechanismT`, the raw weighted sum of the prior entries times the chosen row sums with
+`weightedSumQT`, and the raw cross-multiplied comparison `leQT` of the threshold with that sum.
+When every denominator is positive, the answer is the rational comparison
+`threshold ≤ ∑ θ, prior θ * (u θ (o θ) + v (o θ))` at the chosen outcomes (`bitDecideT_ret`); this
+needs no sign condition and no normalization of the weights. With nonnegative weights it also
+answers the economic question whether some nonmanipulable deterministic mechanism reaches the
+threshold (`bitDecideT_eq_true_iff`); weights summing to one make that score an expectation. -/
 def bitDecideT (I : BInstance n m) : TimeM ℕ Bool := do
   let r ← bitRowsT I
   let e ← weightedSumQT I.prior (fun θ => (r θ).2.2)
@@ -640,9 +662,13 @@ theorem bitRowT_time_le (I : BInstance n m) (hI : I.WellFormed) (B : ℕ) (hB : 
   simp only [bitRowT, TimeM.time_bind, TimeM.time_pure, tabulateT_ret]
   omega
 
-/-- **Bit-operation cost, explicit form.** On a well-formed binary instance with entries of
-length at most `B`, the bit-level decision procedure performs at most this many single-bit
-steps; `A = 3B + 1` bounds the objective entries and `1 + (n + 1)(6A + 3)` the accumulator. -/
+/-- **Bit-operation cost, explicit form.** On a well-formed binary instance with `n` types,
+`m + 1` outcomes and every bit list of every entry of length at most `B`, the bit-level decision
+procedure takes at most
+`n * ((m + 1) * opBound B + m * opBound A) + n * (opBound A + opBound (1 + n * (6 * A + 3)))`
+`+ opBound (1 + (n + 1) * (6 * A + 3))` ticks, where `A = 3 * B + 1` and `opBound L` bounds the
+cost of one rational operation on operands of length at most `L`. The three summands are upper
+bounds for the row phase, the weighted sum and the final comparison, not their exact costs. -/
 theorem bitDecideT_time_le (I : BInstance n m) (hI : I.WellFormed) (B : ℕ) (hB : I.LenLe B) :
     (bitDecideT I).time ≤
       n * ((m + 1) * opBound B + m * opBound (3 * B + 1)) +
@@ -655,6 +681,8 @@ theorem bitDecideT_time_le (I : BInstance n m) (hI : I.WellFormed) (B : ℕ) (hB
           Finset.sum_le_sum fun θ _ => bitRowT_time_le I hI B hB θ
       _ = _ := by simp
   obtain ⟨lu, lv, lp, lt⟩ := hB
+  -- Each chosen row sum has length at most `A = 3 * B + 1` (`addQT_len`), so the accumulator of
+  -- the weighted sum has length at most `1 + (n + 1) * (6 * A + 3)`.
   have hw : ∀ θ, lenQ ((bitRowsT I).ret θ).2.2 ≤ 3 * B + 1 := by
     intro θ
     simp only [bitRowsT, bitRowT, tabulateT_ret, TimeM.ret_bind, TimeM.ret_pure]
@@ -682,10 +710,12 @@ theorem bitMechanismT_time_le (I : BInstance n m) (hI : I.WellFormed) (B : ℕ) 
 
 /-! ### Cost in terms of the input length -/
 
-/-- Encoded length of a binary rational: its three bit lists plus one separator. -/
+/-- Structural size of a binary rational: the lengths of its three bit lists plus one. This is a
+size parameter, not the length of a wire code. For example, `zeroQ` has structural size `2`. -/
 def bitsQ (q : BQ) : ℕ := q.1.1.length + q.1.2.length + q.2.length + 1
 
-/-- Encoded length of a binary instance: the sum of the encoded lengths of all its entries. -/
+/-- Structural size of a binary instance: the sum of `bitsQ` over all its entries. It is a size
+parameter, not the length of a wire code. -/
 def BInstance.inputBits (I : BInstance n m) : ℕ :=
   (∑ θ, ∑ o, bitsQ (I.u θ o)) + (∑ o, bitsQ (I.v o)) + (∑ θ, bitsQ (I.prior θ)) +
     bitsQ I.threshold
@@ -728,9 +758,10 @@ theorem BInstance.card_le_inputBits (I : BInstance n m) : n + 1 ≤ I.inputBits 
   have : 1 ≤ bitsQ I.threshold := by unfold bitsQ; omega
   unfold BInstance.inputBits; omega
 
-/-- **Bit-operation cost, polynomial form.** On a well-formed binary instance of encoded
-length `S`, the bit-level decision procedure performs at most `14000 (S + 1)^5` single-bit
-steps. -/
+/-- **Bit-operation cost, polynomial form.** On a well-formed binary instance of structural size
+`S = I.inputBits`, the bit-level decision procedure takes at most `14000 (S + 1)^5` ticks. This is
+a bound in `S`. A bound in the length `ℓ` of a wire code needs, in addition, an upper bound on `S`
+in terms of `ℓ`; for instance `S ≤ ℓ` gives at most `14000 (ℓ + 1)^5` ticks. -/
 theorem bitDecideT_time_le_inputBits (I : BInstance n m) (hI : I.WellFormed) :
     (bitDecideT I).time ≤ 14000 * (I.inputBits + 1) ^ 5 := by
   obtain ⟨hn, hm⟩ := I.card_le_inputBits

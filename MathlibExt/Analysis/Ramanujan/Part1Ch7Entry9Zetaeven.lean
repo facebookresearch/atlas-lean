@@ -695,25 +695,14 @@ private lemma chap7_choose_eq_P (r : ℂ) (k : ℕ) (hk : 1 ≤ k) :
     Ring.choose r k = (r - ((k - 1 : ℕ) : ℂ)) * chap7P k r / ((k ! : ℕ) : ℂ) := by
   have hk1 : k - 1 + 1 = k := Nat.sub_add_cancel hk
   have hdesc : (descPochhammer ℤ k).smeval r =
-      (descPochhammer ℤ (k - 1)).smeval r * (r - ((k - 1 : ℕ) : ℂ)) := by
-    conv_lhs => rw [← hk1, descPochhammer_succ_right]
-    rw [Polynomial.smeval_mul]
-    congr 1
-    have hX : (Polynomial.X : ℤ[X]).smeval r = r ^ 1 := by simp
-    have hN : (((k - 1 : ℕ) : ℤ[X])).smeval r = (((k - 1 : ℕ)) : ℂ) := by
-      rw [Polynomial.smeval_natCast]
-      simp [pow_zero, nsmul_eq_mul]
-    have hsub : ((Polynomial.X - ((k - 1 : ℕ) : ℤ[X]) : ℤ[X])).smeval r =
-        (Polynomial.X : ℤ[X]).smeval r - ((((k - 1 : ℕ)) : ℤ[X])).smeval r := by
-      rw [Polynomial.smeval_sub]
-    rw [hsub, hX, hN, pow_one]
+      chap7P k r * (r - ((k - 1 : ℕ) : ℂ)) := by
+    rw [chap7_descPochhammer_smeval_eq_prod, chap7P]
+    conv_lhs => rw [← hk1]
+    rw [Finset.prod_range_succ]
   have hchoose : Ring.choose r k =
       ((k ! : ℂ))⁻¹ * (descPochhammer ℤ k).smeval r := by
     rw [Ring.choose_eq_smul, smul_eq_mul]
-  have hP : (descPochhammer ℤ (k - 1)).smeval r = chap7P k r := by
-    rw [chap7_descPochhammer_smeval_eq_prod]
-    rfl
-  rw [hchoose, hdesc, hP]
+  rw [hchoose, hdesc]
   ring
 
 private def chap7H (J : ℕ) (s : ℂ) : ℂ :=
@@ -1019,14 +1008,19 @@ private lemma chap7_g_summable (m N K J : ℕ) (x r : ℂ) (hK : K = m + 2)
     chap7_bound_summable J _
   exact Summable.of_norm_bounded hsum hbound
 
+/-- For a natural number `k ≥ 1` and a complex number `r` with `Re r < 0`,
+we have `1 < Re (k - r)`. -/
+private lemma chap7_one_lt_re_sub (r : ℂ) (k : ℕ) (hk : 1 ≤ k) (hr0 : r.re < 0) :
+    1 < ((((k : ℕ) : ℂ) - r).re) := by
+  have hre : ((((k : ℕ) : ℂ) - r).re) = ((k : ℝ)) - r.re := by
+    simp [Complex.sub_re]
+  have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+  linarith [hr0]
+
 private lemma chap7_inner_summable (J : ℕ) (r : ℂ) (k : ℕ) (hk : 1 ≤ k)
     (hr0 : r.re < 0) :
     Summable (fun n : ℕ => ((((n + J : ℕ) : ℂ) + 1) ^ (r - (k : ℂ)))) := by
-  have hs : 1 < ((((k : ℕ) : ℂ) - r).re) := by
-    have hre : ((((k : ℕ) : ℂ) - r).re) = ((k : ℝ)) - r.re := by
-      simp [Complex.sub_re]
-    have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-    linarith [hr0]
+  have hs := chap7_one_lt_re_sub r k hk hr0
   have hsum := chap7_tail_summable J hs
   have hcongr : (fun n : ℕ => 1 / (((((n + J : ℕ) : ℂ) + 1) ^ (((k : ℕ) : ℂ) - r)))) =
       (fun n : ℕ => ((((n + J : ℕ) : ℂ) + 1) ^ (r - (k : ℂ)))) := by
@@ -1054,11 +1048,7 @@ private lemma chap7_inner_tsum (J : ℕ) (r : ℂ) (k : ℕ) (hk : 1 ≤ k)
     (hr0 : r.re < 0) :
     (∑' n : ℕ, ((((n + J : ℕ) : ℂ) + 1) ^ (r - (k : ℂ)))) =
       riemannZeta (((k : ℕ) : ℂ) - r) - chap7H J (((k : ℕ) : ℂ) - r) := by
-  have hs : 1 < ((((k : ℕ) : ℂ) - r).re) := by
-    have hre : ((((k : ℕ) : ℂ) - r).re) = ((k : ℝ)) - r.re := by
-      simp [Complex.sub_re]
-    have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-    linarith [hr0]
+  have hs := chap7_one_lt_re_sub r k hk hr0
   have h1 : (∑' n : ℕ, ((((n + J : ℕ) : ℂ) + 1) ^ (r - (k : ℂ)))) =
       ∑' n : ℕ, 1 / (((((n + J : ℕ) : ℂ) + 1) ^ (((k : ℕ) : ℂ) - r))) := by
     apply tsum_congr
@@ -1179,6 +1169,10 @@ private lemma chap7_agree (m K J : ℕ) (x r : ℂ) (hK : K = m + 2)
   rw [hphi_eq]
   rfl
 
+/-- The open left half-plane `{r | Re r < 0}` is a neighbourhood of `-1`. -/
+private lemma chap7_re_neg_mem_nhds : {r : ℂ | r.re < 0} ∈ nhds (-1 : ℂ) :=
+  (isOpen_lt Complex.continuous_re continuous_const).mem_nhds (by simp)
+
 private lemma chap7_phi_eq_PhiCont_at_nat (m K J : ℕ) (x : ℂ)
     (hx : chapter7Admissible x) (hK : K = m + 2)
     (hJ : ∀ j : ℕ, J ≤ j → ‖chap7W x j‖ ≤ 1 / 2)
@@ -1204,17 +1198,9 @@ private lemma chap7_phi_eq_PhiCont_at_nat (m K J : ℕ) (x : ℂ)
       rw [heq]
       linarith
     exact h2
-  have hmem : {r : ℂ | r.re < 0} ∈ nhds (-1 : ℂ) := by
-    have hre : ((-1 : ℂ).re) = (-1 : ℝ) := by simp
-    have hIio : Set.Iio (0 : ℝ) ∈ nhds ((-1 : ℂ).re) := by
-      rw [hre]
-      exact Iio_mem_nhds (by norm_num)
-    have hpre := Complex.continuous_re.continuousAt.preimage_mem_nhds hIio
-    have hset : Complex.re ⁻¹' Set.Iio (0 : ℝ) = {r : ℂ | r.re < 0} := rfl
-    rwa [hset] at hpre
   have hev : (fun r : ℂ => phi r x) =ᶠ[nhds (-1 : ℂ)]
       fun r : ℂ => chap7PhiCont K J x r := by
-    filter_upwards [hmem] with r hr
+    filter_upwards [chap7_re_neg_mem_nhds] with r hr
     exact chap7_agree m K J x r hK hJ hr (phi r x) (hphi_series r hr)
   have hphi_an : AnalyticOnNhd ℂ (fun r : ℂ => phi r x) (chap7U m) :=
     hphi_entire.differentiableOn.analyticOnNhd hU_open
@@ -1290,18 +1276,9 @@ private lemma chap7_add_pow_swap (a x : ℂ) (m : ℕ) :
 private lemma chap7T_nat_eq (x : ℂ) (j m : ℕ) :
     chap7T x j ((m : ℕ) : ℂ) = -∑ k ∈ Finset.Icc 1 m,
       x ^ k * ((((j : ℕ) : ℂ) + 1) ^ (m - k)) * ((m.choose k : ℕ) : ℂ) := by
-  rw [chap7T_nat]
-  have hexp := chap7_add_pow_swap ((((j : ℕ) : ℂ) + 1)) x m
-  have hsplit := chap7_range_split m
-  have hsum : (∑ k ∈ Finset.range (m + 1),
-      x ^ k * ((((j : ℕ) : ℂ) + 1) ^ (m - k)) * ((m.choose k : ℕ) : ℂ)) =
-      ((((j : ℕ) : ℂ) + 1) ^ m) + ∑ k ∈ Finset.Icc 1 m,
-        x ^ k * ((((j : ℕ) : ℂ) + 1) ^ (m - k)) * ((m.choose k : ℕ) : ℂ) := by
-    rw [hsplit, Finset.sum_insert (chap7_zero_not_mem_Icc m)]
-    congr 1
-    simp [Nat.choose_zero_right]
-  rw [hexp, hsum]
-  ring
+  rw [chap7T_nat, chap7_add_pow_swap ((((j : ℕ) : ℂ) + 1)) x m, chap7_range_split m,
+    Finset.sum_insert (chap7_zero_not_mem_Icc m)]
+  simp [Nat.choose_zero_right]
 
 private lemma chap7H_nat (J m k : ℕ) (hk_le : k ≤ m) :
     chap7H J (((k : ℕ) : ℂ) - ((m : ℕ) : ℂ)) =
@@ -1647,31 +1624,9 @@ private lemma chap7_IntegerPhi_expand (m : ℕ) (x : ℂ) :
   have hB1 := chap7B_one (m + 1)
   have hx1 : x + 1 = 1 + x := add_comm _ _
   unfold chapter7IntegerPhi
-  rw [hx1, hB1x, hB1]
-  have hsplit := chap7_range_split (m + 1)
-  have hsum0 : (∑ i ∈ Finset.range (m + 1 + 1),
-        (((_root_.bernoulli' ((m + 1) - i) * ((Nat.choose (m + 1) i : ℕ) : ℚ)) : ℚ) : ℂ) *
-          x ^ i) =
-      (((_root_.bernoulli' (m + 1) : ℚ)) : ℂ) +
-        ∑ i ∈ Finset.Icc 1 (m + 1),
-          (((_root_.bernoulli' ((m + 1) - i) * ((Nat.choose (m + 1) i : ℕ) : ℚ)) : ℚ) : ℂ) *
-            x ^ i := by
-    rw [hsplit, Finset.sum_insert (chap7_zero_not_mem_Icc (m + 1))]
-    congr 1
-    simp [Nat.choose_zero_right]
-  rw [hsum0]
-  have hcancel : (((_root_.bernoulli' (m + 1) : ℚ)) : ℂ) +
-        ∑ i ∈ Finset.Icc 1 (m + 1),
-          (((_root_.bernoulli' ((m + 1) - i) * ((Nat.choose (m + 1) i : ℕ) : ℚ)) : ℚ) : ℂ) *
-            x ^ i - (((_root_.bernoulli' (m + 1) : ℚ)) : ℂ) =
-      ∑ i ∈ Finset.Icc 1 (m + 1),
-        (((_root_.bernoulli' ((m + 1) - i) * ((Nat.choose (m + 1) i : ℕ) : ℚ)) : ℚ) : ℂ) *
-          x ^ i := by ring
-  rw [hcancel, Finset.sum_div]
-  have hcast : ((((m + 1 : ℕ))) : ℂ) = ((m : ℕ) : ℂ) + 1 := by
-    push_cast
-    ring
-  rw [hcast]
+  rw [hx1, hB1x, hB1, chap7_range_split (m + 1),
+    Finset.sum_insert (chap7_zero_not_mem_Icc (m + 1))]
+  simp [Nat.choose_zero_right, Finset.sum_div]
 
 private lemma chap7_PhiCont_eq_IntegerPhi (m J : ℕ) (x : ℂ) :
     chap7PhiCont (m + 2) J x ((m : ℕ) : ℂ) = chapter7IntegerPhi m x := by
@@ -1757,16 +1712,8 @@ theorem ramanujan_part1_ch7_entry9_zetaeven
     have hpsi : AnalyticOnNhd ℂ (fun r : ℂ => psi r x) Set.univ :=
       Complex.analyticOnNhd_univ_iff_differentiable.mpr (hpsi_entire x hx)
     have heq : (fun r : ℂ => phi r x) = fun r : ℂ => psi r x := by
-      have hmem : {r : ℂ | r.re < 0} ∈ nhds (-1 : ℂ) := by
-        have hre : ((-1 : ℂ).re) = (-1 : ℝ) := by simp
-        have hIio : Set.Iio (0 : ℝ) ∈ nhds ((-1 : ℂ).re) := by
-          rw [hre]
-          exact Iio_mem_nhds (by norm_num)
-        have hpre := Complex.continuous_re.continuousAt.preimage_mem_nhds hIio
-        have hset : Complex.re ⁻¹' Set.Iio (0 : ℝ) = {r : ℂ | r.re < 0} := rfl
-        rwa [hset] at hpre
       have hev : (fun r : ℂ => phi r x) =ᶠ[nhds (-1 : ℂ)] fun r : ℂ => psi r x := by
-        filter_upwards [hmem] with r hr
+        filter_upwards [chap7_re_neg_mem_nhds] with r hr
         exact HasSum.unique (hphi_series r x hr hx) (hpsi_series r x hr hx)
       exact AnalyticOnNhd.eq_of_eventuallyEq hphi hpsi hev
     exact congrFun heq r
