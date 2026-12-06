@@ -427,7 +427,8 @@ theorem card_ballotPath (k ℓ : ℕ) (h : k ≤ ℓ) :
   rw [div_mul_eq_mul_div, eq_div_iff (show (ℓ : ℚ) + 1 ≠ 0 by positivity)]
   simpa [Nat.cast_sub (show k ≤ ℓ + 1 by omega), sub_add_eq_add_sub] using heq
 
-private theorem lucky_of_lt_before {n : ℕ} {f : Fin n → Fin n} {i : Fin n}
+/-- A car is lucky when every earlier car prefers a strictly larger spot. -/
+theorem lucky_of_lt_before {n : ℕ} {f : Fin n → Fin n} {i : Fin n}
     (h : ∀ k < i, f i < f k) : IsLuckyCar f i := by
   unfold IsLuckyCar parkSpots
   convert getD_parkSpotsFrom_of_lt_before (List.ofFn f) i.val (by simp) ∅ i (by simp) ?_ using 1
