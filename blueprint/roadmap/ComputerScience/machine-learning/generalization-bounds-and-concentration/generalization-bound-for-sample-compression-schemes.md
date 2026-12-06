@@ -7,7 +7,9 @@ $$L_\mathcal{D}(A(S)) \le L_V(A(S)) + \sqrt{L_V(A(S))\, \frac{4k \log(m/\delta)}
 
 In particular, if $L_V(A(S)) = 0$ then $L_\mathcal{D}(A(S)) \le 8k \log(m/\delta)/m$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The 0-1 loss as an abstract loss](../pac-learning/risk-of-the-0-1-loss/zero-one-loss.md)
 

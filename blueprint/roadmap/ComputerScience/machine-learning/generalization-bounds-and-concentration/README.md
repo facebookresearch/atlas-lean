@@ -53,3 +53,7 @@ In the [PAC-Bayes bounds](pac-bayes-bounds/README.md), Catoni's bound for bounde
 ## Relative generalization bound for bounded-loss sample compression
 
 - [Compression Validation Risk](compression-validation-risk.md)
+
+## Generalization bound for sample compression schemes
+
+- [Generalization bound for sample compression schemes](sample-compression-validation-risk.md)
