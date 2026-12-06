@@ -10,3 +10,4 @@ Automorphic forms and automorphic representations of reductive groups over numbe
 - [Stabilization of the trace formulas for unitary groups and their twisted comparison group](stabilization-of-trace-formulas-for-unitary-groups.md)
 - [Theta integral identities and local matching for unitary dual pairs](theta-integral-identities-for-unitary-dual-pairs.md)
 - [Definite-side hypotheses for families of characters](definite-side-hypotheses-for-character-families.md)
+- [Abelian Langlands (GL₁) and Tate's thesis](abelian-langlands-and-tate-thesis/README.md)
