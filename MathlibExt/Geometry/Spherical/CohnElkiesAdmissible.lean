@@ -57,7 +57,7 @@ abbrev Euclidean (d : ℕ) := EuclideanSpace ℝ (Fin d)
 /-- Complex Schwartz test functions on the full Euclidean space. -/
 abbrev TestFunction (d : ℕ) := 𝓢(Euclidean d, ℂ)
 
-/-- The number `π ^ (d / 2) / Γ(d / 2 + 1)`, the volume of the unit ball of `ℝ^d`
+/-- The number `π ^ ((d : ℝ) / 2) / Γ((d : ℝ) / 2 + 1)`, the volume of the unit ball of `ℝ^d`
 (`volume_real_ball_eq_unitBallVolume`); it is `1` for `d = 0`. -/
 def unitBallVolume (d : ℕ) : ℝ :=
   Real.pi ^ ((d : ℝ) / 2) / Real.Gamma ((d : ℝ) / 2 + 1)
