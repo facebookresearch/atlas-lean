@@ -8,11 +8,11 @@ the fraction of target atoms derivable from source atoms; $P$ is **complete** if
 
 **Problems.** *Find-Branching-Pathways*: given $\mathcal{R}$, $S$, $T$, an integer $l$ and a threshold $w$, list all $P \subseteq \mathcal{R}$ with $Z_O(P, S, T) \ge w$ and $|P| < l$. *Find-Minimal-Pathway*: find such a $P$ of minimum cardinality.
 
-**Lemma.** Find-Minimal-Pathway is NP-hard, already for $w = 1$ (complete pathways) and atom mappings that are matchings. **Corollary.** Find-Branching-Pathways is NP-hard.
+**Lemma.** Find-Minimal-Pathway is NP-hard, already for $w = 1$ (complete pathways) and atom mappings that are matchings.
 
-## Expansion
+## Remarks
 
-Reduce from Minimum Set Cover. Given a universe $\{s_1, \dots, s_k\}$ and subsets $C_1, \dots, C_q$, create two atoms $a_j, a_j'$ per element, one reaction $r_i$ per subset with $\Gamma(r_i) = \{ (a_j, a_j') : s_j \in C_i \}$, sources $S = \{a_j\}$, targets $T = \{a_j'\}$ and $w = 1$. A pathway is complete exactly when its reactions' subsets cover the universe, and $|P|$ equals the cover size, so a minimum complete pathway is a minimum set cover. Enumerating all solutions of Find-Branching-Pathways and taking the smallest solves Find-Minimal-Pathway, giving the corollary. In practice the ReTrace heuristic grows a pathway by repeatedly attaching $k$ shortest atom-graph paths (Yen's algorithm) from already-reached atoms to unresolved target atoms; with recursion depth at most $|T|$ it runs in $O\big(k|T|\,(n(m + n\log n) + |T|)\big)$ time on an atom graph with $n$ vertices and $m$ edges.
+The source's claims beyond the statement above. Pitkänen, Jouhten and Rousu state: "Corollary 1. Find-Branching-Pathways is NP-hard" (Computational Problems, after Lemma 1).
 
 ## Sources
 
