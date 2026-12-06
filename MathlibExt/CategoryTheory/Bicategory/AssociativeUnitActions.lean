@@ -19,9 +19,10 @@ public import Mathlib.CategoryTheory.Functor.FullyFaithful
 /-!
 # Associative invertible actions of a normalized unit
 
-Both actual unitor actions are determined by associative invertible actions.
-The unit-like arrow, its comparison and multiplication are supplied algebraic
-values. No concrete dual-pair associativity or unit equation is asserted here.
+For `unit : T ≅ 𝟙 d`, an invertible left action associative for
+`mu = whiskerLeftIso T unit ≪≫ ρ_ T` is the canonical left action. The right
+version uses `mu = whiskerRightIso unit T ≪≫ λ_ T`. These are conditions on the
+specified multiplication and action; no concrete dual-pair equation is assumed.
 -/
 
 @[expose] public section
@@ -83,7 +84,8 @@ theorem rightCanonical_face (mu : T ≫ T ≅ T)
     comp_whiskerRight, whiskerLeft_comp]
   rw [← Category.assoc, ← associator_naturality_middle, Category.assoc, triangle]
 
-/-- Every associative invertible left action is the SAME supplied normalized-unit action. -/
+/-- If `mu = whiskerLeftIso T unit ≪≫ ρ_ T`, every invertible left action
+associative for `mu` equals `leftCanonical T unit F`. -/
 theorem leftAction_unique (mu : T ≫ T ≅ T)
     (hmu : whiskerLeftIso T unit ≪≫ ρ_ T = mu) (F : d ⟶ e) (action : T ≫ F ≅ F)
     (hassoc : whiskerRightIso mu F ≪≫ action =
@@ -100,7 +102,8 @@ theorem leftAction_unique (mu : T ≫ T ≅ T)
   apply Iso.ext
   exact (leftFullyFaithful (e := e) T unit).map_injective (congrArg Iso.hom hmap)
 
-/-- Every associative invertible right action is the SAME supplied normalized-unit action. -/
+/-- If `mu = whiskerRightIso unit T ≪≫ λ_ T`, every invertible right action
+associative for `mu` equals `rightCanonical T unit F`. -/
 theorem rightAction_unique (mu : T ≫ T ≅ T)
     (hmu : whiskerRightIso unit T ≪≫ λ_ T = mu) (F : e ⟶ d) (action : F ≫ T ≅ F)
     (hassoc : α_ F T T ≪≫ whiskerLeftIso F mu ≪≫ action =

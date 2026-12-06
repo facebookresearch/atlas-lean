@@ -37,7 +37,8 @@ variable {M : Type u} [Bicategory.{w, v} M] {d e : M}
   (rightSelf : whiskerLeftIso T unit ≪≫ ρ_ T = mu)
 
 include rightSelf in
-/-- Every complete associative left action has the original two-factor hom map. -/
+/-- Under `rightSelf : whiskerLeftIso T unit ≪≫ ρ_ T = mu`, an invertible
+left action associative for `mu` has hom `unit.hom ▷ F ≫ (λ_ F).hom`. -/
 theorem left_hom (F : d ⟶ e) (action : T ≫ F ≅ F)
     (assoc : whiskerRightIso mu F ≪≫ action =
       α_ T T F ≪≫ whiskerLeftIso T action ≪≫ action) :
@@ -53,7 +54,8 @@ theorem left_inv (F : d ⟶ e) (action : T ≫ F ≅ F)
   congrArg Iso.inv (leftAction_unique T unit mu rightSelf F action assoc)
 
 include leftSelf in
-/-- Every complete associative right action has the original two-factor hom map. -/
+/-- Under `leftSelf : whiskerRightIso unit T ≪≫ λ_ T = mu`, an invertible
+right action associative for `mu` has hom `F ◁ unit.hom ≫ (ρ_ F).hom`. -/
 theorem right_hom (F : e ⟶ d) (action : F ≫ T ≅ F)
     (assoc : α_ F T T ≪≫ whiskerLeftIso F mu ≪≫ action =
       whiskerRightIso action T ≪≫ action) :
