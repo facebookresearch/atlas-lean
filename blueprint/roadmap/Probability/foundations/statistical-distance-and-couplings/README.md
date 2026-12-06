@@ -19,7 +19,6 @@
 - [Selector Equiv](selector-equiv.md)
 - [Card parity Selector](card-parity-selector.md)
 - [Map uniform selector Equiv](map-uniform-selector-equiv.md)
-- [XOR construction of two distributions on a finite type](xor-law.md)
 - [Xor Law apply](xor-law-apply.md)
 - [Xor Seed](xor-seed.md)
 - [Map uniform xor Seed](map-uniform-xor-seed.md)

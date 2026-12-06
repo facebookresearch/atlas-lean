@@ -89,38 +89,6 @@ noncomputable def abfaMag (J : Sym2 V → ℝ) (o : V) (beta h : ℝ) : ℝ :=
   probV (abfaParams G J beta h)
     (connEvent (withGhost G) Set.univ (some o) {none})
 
-lemma abfa_differentiableAt_mag_joint (J : Sym2 V → ℝ) (o : V)
-    (beta h : ℝ) :
-    DifferentiableAt ℝ (Function.uncurry (abfaMag G J o)) (beta, h) := by
-  have hp : ∀ e : Sym2 (Option V), DifferentiableAt ℝ
-      (fun z : ℝ × ℝ => abfaParams G J z.1 z.2 e) (beta, h) := by
-    intro e
-    by_cases he : e ∈ FieldGhostDict.ghostEdges V
-    · simp [abfaParams, abpdBetaFieldParams, paramOn, he, qField]
-    · simp [abfaParams, abpdBetaFieldParams, paramOn, he, pBeta]
-      fun_prop
-  unfold abfaMag probV configWeightV
-  change DifferentiableAt ℝ (fun z : ℝ × ℝ =>
-    ∑ omega,
-      (connEvent (withGhost G) Set.univ (some o) {none}).indicator
-          (fun _ => (1 : ℝ)) omega *
-        ∏ e, edgeWeightV (abfaParams G J z.1 z.2) omega e) (beta, h)
-  apply DifferentiableAt.fun_sum
-  intro omega _
-  apply (differentiableAt_const _).mul
-  have hedge : ∀ e : Sym2 (Option V), DifferentiableAt ℝ
-      (fun z : ℝ × ℝ => edgeWeightV (abfaParams G J z.1 z.2) omega e)
-        (beta, h) := by
-    intro e
-    unfold edgeWeightV
-    by_cases homega : omega e = true
-    · simp only [homega, ite_true]
-      exact hp e
-    · simp only [homega]
-      exact (differentiableAt_const _).sub (hp e)
-  exact (HasFDerivAt.finsetProd (u := Finset.univ)
-    (fun e _ => (hedge e).hasFDerivAt)).differentiableAt
-
 lemma abfa_differentiableAt_prob_joint
     (J : Sym2 V → ℝ) (A : Set (ConfigSpace (Sym2 (Option V))))
     (beta h : ℝ) :
@@ -152,6 +120,12 @@ lemma abfa_differentiableAt_prob_joint
       exact (differentiableAt_const _).sub (hp e)
   exact (HasFDerivAt.finsetProd (u := Finset.univ)
     (fun e _ => (hedge e).hasFDerivAt)).differentiableAt
+
+lemma abfa_differentiableAt_mag_joint (J : Sym2 V → ℝ) (o : V)
+    (beta h : ℝ) :
+    DifferentiableAt ℝ (Function.uncurry (abfaMag G J o)) (beta, h) := by
+  exact abfa_differentiableAt_prob_joint G J
+    (connEvent (withGhost G) Set.univ (some o) {none}) beta h
 
 /-! ## B. Derivatives -/
 
@@ -209,53 +183,6 @@ private lemma abfa_not_orig_not_ghost_coupling_zero (J : Sym2 V → ℝ)
           exact Finset.mem_image.mpr ⟨s(x, y), he, by simp⟩
         simp [hnot]
 
-lemma abfa_deriv_beta_eq_origEdges (J : Sym2 V → ℝ) (o : V) (beta h : ℝ) :
-    deriv (fun b => abfaMag G J o b h) beta =
-      ∑ e ∈ FieldGhostDict.origEdges G,
-        abfaLiftCoupling G J e *
-          probV (abfaParams G J beta h)
-            (abgiClosedPivotal e
-              (connEvent (withGhost G) Set.univ (some o) {none})) := by
-  unfold abfaMag abfaParams
-  rw [abpd_deriv_beta_field_profile_closed _ _ _ _
-    (isIncreasing_connEvent (withGhost G) Set.univ (some o) {none}) beta]
-  rw [show (∑ e : Sym2 (Option V),
-      if e ∈ FieldGhostDict.ghostEdges V then 0 else
-        abfaLiftCoupling G J e *
-          probV (abpdBetaFieldParams (FieldGhostDict.ghostEdges V) (qField h)
-              (abfaLiftCoupling G J) beta)
-            (abgiClosedPivotal e
-              (connEvent (withGhost G) Set.univ (some o) {none}))) =
-      ∑ e ∈ FieldGhostDict.origEdges G,
-        abfaLiftCoupling G J e *
-          probV (abpdBetaFieldParams (FieldGhostDict.ghostEdges V) (qField h)
-              (abfaLiftCoupling G J) beta)
-            (abgiClosedPivotal e
-              (connEvent (withGhost G) Set.univ (some o) {none})) by
-    symm
-    apply Finset.sum_subset_zero_on_sdiff
-      (s₁ := FieldGhostDict.origEdges G) (s₂ := Finset.univ)
-      (f := fun e => abfaLiftCoupling G J e *
-        probV (abpdBetaFieldParams (FieldGhostDict.ghostEdges V) (qField h)
-            (abfaLiftCoupling G J) beta)
-          (abgiClosedPivotal e (connEvent (withGhost G) Set.univ (some o) {none})))
-      (g := fun e => if e ∈ FieldGhostDict.ghostEdges V then 0 else
-        abfaLiftCoupling G J e *
-          probV (abpdBetaFieldParams (FieldGhostDict.ghostEdges V) (qField h)
-              (abfaLiftCoupling G J) beta)
-            (abgiClosedPivotal e (connEvent (withGhost G) Set.univ (some o) {none})))
-    · exact Finset.subset_univ _
-    · intro e he
-      have horig : e ∉ FieldGhostDict.origEdges G := (Finset.mem_sdiff.mp he).2
-      by_cases hghost : e ∈ FieldGhostDict.ghostEdges V
-      · simp [hghost]
-      · simp [hghost, abfa_not_orig_not_ghost_coupling_zero G J e horig hghost]
-    · intro e horig
-      have hghost : e ∉ FieldGhostDict.ghostEdges V := by
-        intro hg
-        exact (Finset.disjoint_left.mp (FieldGhostDict.disjoint_orig_ghost G)) horig hg
-      simp [hghost]]
-
 lemma abfa_deriv_beta_connTarget_eq_origEdges
     (J : Sym2 V → ℝ) (o : V) (B : Set (Option V)) (beta h : ℝ) :
     deriv (fun b => probV (abfaParams G J b h)
@@ -306,6 +233,15 @@ lemma abfa_deriv_beta_connTarget_eq_origEdges
         intro hg
         exact (Finset.disjoint_left.mp (FieldGhostDict.disjoint_orig_ghost G)) horig hg
       simp [hghost]]
+
+lemma abfa_deriv_beta_eq_origEdges (J : Sym2 V → ℝ) (o : V) (beta h : ℝ) :
+    deriv (fun b => abfaMag G J o b h) beta =
+      ∑ e ∈ FieldGhostDict.origEdges G,
+        abfaLiftCoupling G J e *
+          probV (abfaParams G J beta h)
+            (abgiClosedPivotal e
+              (connEvent (withGhost G) Set.univ (some o) {none})) := by
+  exact abfa_deriv_beta_connTarget_eq_origEdges G J o {none} beta h
 
 lemma abfa_deriv_beta_nonneg (J : Sym2 V → ℝ) (o : V) (beta h : ℝ)
     (hJ : ∀ e ∈ G.edgeFinset, 0 ≤ J e) (hbeta : 0 ≤ beta) (hh : 0 ≤ h) :
@@ -376,135 +312,6 @@ lemma abfaMag_monotoneOn_field (J : Sym2 V → ℝ) (o : V) (beta : ℝ)
 
 /-! ## D. The inequality -/
 
-/-- The Aizenman–Barsky inequality on a finite graph: if all row sums equal `J₀` and all sites have
-the same magnetization, then `∂_β M ≤ J₀ M ∂_h M` for `β, h ≥ 0`. Reference: M. Aizenman, D. J.
-Barsky, "Sharpness of the phase transition in percolation models", Comm. Math. Phys. 108 (1987)
-489–526. -/
-theorem abfa_aizenmanBarsky (J : Sym2 V → ℝ) (o : V) (beta h J0 : ℝ)
-    (hJ : ∀ e ∈ G.edgeFinset, 0 ≤ J e)
-    (hrow : ∀ x, abcrIncidentCoupling G J x = J0)
-    (hbeta : 0 ≤ beta) (hh : 0 ≤ h)
-    (hmag : ∀ x : V,
-      probV (abfaParams G J beta h)
-        (connEvent (withGhost G) Set.univ (some x) {none}) =
-          abfaMag G J o beta h) :
-    deriv (fun b => abfaMag G J o b h) beta ≤
-      J0 * abfaMag G J o beta h * deriv (fun t => abfaMag G J o beta t) h := by
-  let p := abfaParams G J beta h
-  let A : Set (ConfigSpace (Sym2 (Option V))) :=
-    connEvent (withGhost G) Set.univ (some o) {none}
-  let R : V → ℝ := fun x =>
-    probV p (connEvent (withGhost G) Set.univ (some o) {some x} ∩ Aᶜ)
-  have hp : ∀ e, 0 ≤ p e ∧ p e ≤ 1 := abfaParams_mem G J hJ beta h hbeta hh
-  rw [abfa_deriv_beta_eq_origEdges G J o beta h]
-  unfold FieldGhostDict.origEdges
-  rw [Finset.sum_image (fun _ _ _ _ heq => abfa_map_some_injective heq)]
-  calc
-    (∑ e ∈ G.edgeFinset,
-        abfaLiftCoupling G J (Sym2.map some e) *
-          probV p (abgiClosedPivotal (Sym2.map some e) A)) ≤
-      ∑ e ∈ G.edgeFinset,
-        J e * (abfaMag G J o beta h * abcrEndpointSum R e) := by
-      apply Finset.sum_le_sum
-      intro e he
-      induction e using Sym2.ind with
-      | _ x y =>
-          rw [Sym2.map_mk]
-          simp only [abfaLiftCoupling_some_some, he, ite_true, abcrEndpointSum_mk]
-          have hedge := abcc_closedPivotal_le_products (withGhost G) p hp
-            (some o) (some x) (some y) none
-          rw [hmag x, hmag y] at hedge
-          change probV p (abgiClosedPivotal s(some x, some y) A) ≤
-            R x * abfaMag G J o beta h + R y * abfaMag G J o beta h at hedge
-          calc
-            J s(x, y) * probV p (abgiClosedPivotal s(some x, some y) A) ≤
-                J s(x, y) *
-                  (R x * abfaMag G J o beta h + R y * abfaMag G J o beta h) :=
-              mul_le_mul_of_nonneg_left hedge (hJ _ he)
-            _ = J s(x, y) *
-                (abfaMag G J o beta h * (R x + R y)) := by ring
-    _ = abfaMag G J o beta h *
-        (∑ e ∈ G.edgeFinset, J e * abcrEndpointSum R e) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro e _
-      ring
-    _ = abfaMag G J o beta h * (J0 * ∑ x : V, R x) := by
-      rw [abcr_edgeSum_eq_rowSum G J R J0 hrow]
-    _ = J0 * abfaMag G J o beta h * deriv (fun t => abfaMag G J o beta t) h := by
-      have hfield := abgi_deriv_field_eq_sum_restricted G
-        (fun e => pBeta (abfaLiftCoupling G J e) beta) h o
-      change deriv (fun t => abfaMag G J o beta t) h = ∑ x : V, R x at hfield
-      rw [hfield]
-      ring
-
-lemma abfa_aizenmanBarsky_le_envelope
-    (J : Sym2 V → ℝ) (o : V) (beta h J0 U : ℝ)
-    (hJ : ∀ e ∈ G.edgeFinset, 0 ≤ J e)
-    (hrow : ∀ x, abcrIncidentCoupling G J x ≤ J0)
-    (hbeta : 0 ≤ beta) (hh : 0 ≤ h) (hU : 0 ≤ U)
-    (htarget : ∀ x : V,
-      probV (abfaParams G J beta h)
-        (connEvent (withGhost G) Set.univ (some x) {none}) ≤ U) :
-    deriv (fun b => abfaMag G J o b h) beta ≤
-      J0 * U * deriv (fun t => abfaMag G J o beta t) h := by
-  let p := abfaParams G J beta h
-  let A : Set (ConfigSpace (Sym2 (Option V))) :=
-    connEvent (withGhost G) Set.univ (some o) {none}
-  let R : V → ℝ := fun x =>
-    probV p (connEvent (withGhost G) Set.univ (some o) {some x} ∩ Aᶜ)
-  have hp : ∀ e, 0 ≤ p e ∧ p e ≤ 1 :=
-    abfaParams_mem G J hJ beta h hbeta hh
-  have hR : ∀ x, 0 ≤ R x := fun x => abgi_probV_nonneg p hp _
-  rw [abfa_deriv_beta_eq_origEdges G J o beta h]
-  unfold FieldGhostDict.origEdges
-  rw [Finset.sum_image (fun _ _ _ _ heq => abfa_map_some_injective heq)]
-  calc
-    (∑ e ∈ G.edgeFinset,
-        abfaLiftCoupling G J (Sym2.map some e) *
-          probV p (abgiClosedPivotal (Sym2.map some e) A)) ≤
-      ∑ e ∈ G.edgeFinset, J e * (U * abcrEndpointSum R e) := by
-      apply Finset.sum_le_sum
-      intro e he
-      induction e using Sym2.ind with
-      | _ x y =>
-          rw [Sym2.map_mk]
-          simp only [abfaLiftCoupling_some_some, he, ite_true,
-            abcrEndpointSum_mk]
-          have hedge := abcc_closedPivotal_le_products (withGhost G) p hp
-            (some o) (some x) (some y) none
-          change probV p (abgiClosedPivotal s(some x, some y) A) ≤
-            R x * probV p
-                (connEvent (withGhost G) Set.univ (some y) {none}) +
-              R y * probV p
-                (connEvent (withGhost G) Set.univ (some x) {none}) at hedge
-          have hedge' : probV p (abgiClosedPivotal s(some x, some y) A) ≤
-              R x * U + R y * U :=
-            hedge.trans (add_le_add
-              (mul_le_mul_of_nonneg_left (htarget y) (hR x))
-              (mul_le_mul_of_nonneg_left (htarget x) (hR y)))
-          calc
-            J s(x, y) * probV p
-                (abgiClosedPivotal s(some x, some y) A) ≤
-              J s(x, y) * (R x * U + R y * U) :=
-                mul_le_mul_of_nonneg_left hedge' (hJ _ he)
-            _ = J s(x, y) * (U * (R x + R y)) := by ring
-    _ = U * (∑ e ∈ G.edgeFinset,
-        J e * abcrEndpointSum R e) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro e _
-      ring
-    _ ≤ U * (J0 * ∑ x : V, R x) :=
-      mul_le_mul_of_nonneg_left
-        (abcr_edgeSum_le_rowSum G J R J0 hR hrow) hU
-    _ = J0 * U * deriv (fun t => abfaMag G J o beta t) h := by
-      have hfield := abgi_deriv_field_eq_sum_restricted G
-        (fun e => pBeta (abfaLiftCoupling G J e) beta) h o
-      change deriv (fun t => abfaMag G J o beta t) h = ∑ x : V, R x at hfield
-      rw [hfield]
-      ring
-
 lemma abfa_aizenmanBarsky_target_le_envelope
     (J : Sym2 V → ℝ) (o : V) (B : Set (Option V))
     (beta h J0 U : ℝ) (hghost : none ∈ B)
@@ -574,6 +381,39 @@ lemma abfa_aizenmanBarsky_target_le_envelope
         (connEvent (withGhost G) Set.univ (some o) B)) h = ∑ x : V, R x at hfield
       rw [hfield]
       ring
+
+/-- The Aizenman–Barsky inequality on a finite graph: if all row sums equal `J₀` and all sites have
+the same magnetization, then `∂_β M ≤ J₀ M ∂_h M` for `β, h ≥ 0`. Reference: M. Aizenman, D. J.
+Barsky, "Sharpness of the phase transition in percolation models", Comm. Math. Phys. 108 (1987)
+489–526. -/
+theorem abfa_aizenmanBarsky (J : Sym2 V → ℝ) (o : V) (beta h J0 : ℝ)
+    (hJ : ∀ e ∈ G.edgeFinset, 0 ≤ J e)
+    (hrow : ∀ x, abcrIncidentCoupling G J x = J0)
+    (hbeta : 0 ≤ beta) (hh : 0 ≤ h)
+    (hmag : ∀ x : V,
+      probV (abfaParams G J beta h)
+        (connEvent (withGhost G) Set.univ (some x) {none}) =
+          abfaMag G J o beta h) :
+    deriv (fun b => abfaMag G J o b h) beta ≤
+      J0 * abfaMag G J o beta h * deriv (fun t => abfaMag G J o beta t) h := by
+  exact abfa_aizenmanBarsky_target_le_envelope G J o {none} beta h J0
+    (abfaMag G J o beta h) (Set.mem_singleton none) hJ (fun x => (hrow x).le) hbeta hh
+    (abgi_probV_nonneg (abfaParams G J beta h) (abfaParams_mem G J hJ beta h hbeta hh)
+      (connEvent (withGhost G) Set.univ (some o) {none}))
+    (fun x => (hmag x).le)
+
+lemma abfa_aizenmanBarsky_le_envelope
+    (J : Sym2 V → ℝ) (o : V) (beta h J0 U : ℝ)
+    (hJ : ∀ e ∈ G.edgeFinset, 0 ≤ J e)
+    (hrow : ∀ x, abcrIncidentCoupling G J x ≤ J0)
+    (hbeta : 0 ≤ beta) (hh : 0 ≤ h) (hU : 0 ≤ U)
+    (htarget : ∀ x : V,
+      probV (abfaParams G J beta h)
+        (connEvent (withGhost G) Set.univ (some x) {none}) ≤ U) :
+    deriv (fun b => abfaMag G J o b h) beta ≤
+      J0 * U * deriv (fun t => abfaMag G J o beta t) h := by
+  exact abfa_aizenmanBarsky_target_le_envelope G J o {none} beta h J0 U
+    (Set.mem_singleton none) hJ hrow hbeta hh hU htarget
 
 end Sharpness
 end StatMech

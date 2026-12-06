@@ -34,7 +34,6 @@
 
 ## The skygrid multilocus coalescent model
 
-- [Skygrid multilocus coalescent model](posterior.md)
 - [Grouping the skygrid likelihood by grid cell](likelihood-eq-coal-constant-mul-exp.md)
 - [The exposures are nonnegative](exposure-nonneg.md)
 - [Coal Constant nonneg](coal-constant-nonneg.md)
