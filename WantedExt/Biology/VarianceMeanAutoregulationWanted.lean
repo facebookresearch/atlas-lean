@@ -16,25 +16,25 @@ namespace WantedExt.Biology.VarianceMeanAutoregulationWanted
 
 open scoped BigOperators
 
-/-- The relative growth rate `h n = f n / g n` of a single gene: `f n` is the
-birth rate from `n - 1` to `n` and `g n` the per-molecule degradation rate, so the
-death rate from `n` to `n - 1` is `n * g n`. Only values at `n ≥ 1` carry the
-biological meaning; the value at `0` is a totalized formula. -/
+/-- The relative growth rate $h_n = f_n / g_n$ of a single gene, read as $0$ when $g_n = 0$:
+$f_n$ is the birth rate from $n - 1$ to $n$ and $g_n$ the per-molecule degradation rate, so
+the death rate from $n$ to $n - 1$ is $n g_n$. Only the values at $n \ge 1$ carry the
+biological meaning. -/
 noncomputable def relGrowth (f g : ℕ → ℝ) : ℕ → ℝ := fun n => f n / g n
 
-/-- The stationary mean `∑' n, n * P n` of the mRNA (or protein) count, where
-`P n` is the stationary probability of count `n`. The sum is totalized; the
-wanted theorem assumes it is summable. -/
+/-- The mean $\sum_n n P_n$ of a real sequence $P_n$ on the counts $n = 0, 1, 2, \dots$, such
+as the stationary distribution of the mRNA (or protein) count; the series is taken to be $0$
+when it does not converge absolutely. -/
 noncomputable def statMean (P : ℕ → ℝ) : ℝ := ∑' (n : ℕ), (n : ℝ) * P n
 
-/-- The stationary variance `∑' n, (n - mean)^2 * P n` of the count, with
-`mean = statMean P`. The sum is totalized; the wanted theorem assumes finite
-second moment. -/
+/-- The variance $\sum_n (n - \mu)^2 P_n$ of a real sequence $P_n$ on the counts, where
+$\mu = \sum_n n P_n$ is its mean; the series is taken to be $0$ when it does not converge
+absolutely. -/
 noncomputable def statVariance (P : ℕ → ℝ) : ℝ :=
   ∑' (n : ℕ), (((n : ℝ) - statMean P) ^ 2 * P n)
 
-/-- The variance-to-mean ratio `Var(X) / E[X]` at stationarity. Real division is
-totalized; the wanted theorem's hypotheses force a positive mean. -/
+/-- The variance-to-mean ratio $\mathrm{VMR} = \mathrm{Var} / \mathbb E$ of a real sequence
+$P_n$ on the counts, its variance divided by its mean, read as $0$ when the mean is $0$. -/
 noncomputable def vmr (P : ℕ → ℝ) : ℝ := statVariance P / statMean P
 
 /-- **Variance-to-mean ratio and autoregulation of a single gene.**
