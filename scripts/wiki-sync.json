@@ -166682,6 +166682,8 @@
 "WantedExt.Biology.PhenotypePartitionBayesFactorWanted.partitionBayesFactor_conditional_averaged_marginals": "c9fed3f2f4b8d7b6",
 "WantedExt.Biology.PhenotypePartitionBayesFactorWanted.posteriorAlt": "2a8200eecdb7e22f",
 "WantedExt.Biology.PhenotypePartitionBayesFactorWanted.posteriorNull": "30207ec5288047ac",
+"WantedExt.Biology.PlasmaIsfAucEqualityWanted.AUC": "221b50c3f3f56b96",
+"WantedExt.Biology.PlasmaIsfAucEqualityWanted.auc_isf_eq_auc_plasma": "920f0154b68f404d",
 "WantedExt.Biology.PolyaAeppliFellerWanted.IsFellerFamilyLaw": "aa486d94548ffd0d",
 "WantedExt.Biology.PolyaAeppliFellerWanted.ancestorLabels": "8e8290c6ca558628",
 "WantedExt.Biology.PolyaAeppliFellerWanted.fellerLaplaceExponent": "92f3a1f8e858b26a",
