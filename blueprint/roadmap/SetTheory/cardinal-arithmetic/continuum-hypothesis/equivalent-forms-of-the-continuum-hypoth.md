@@ -1,5 +1,7 @@
-# Equivalent forms of the continuum hypothesis
+# CH and the cardinality of the continuum
 
-The continuum hypothesis $2^{\aleph_0} = \aleph_1$ holds if and only if the cardinality of the
-continuum, $\mathfrak{c} = 2^{\aleph_0}$, equals $\aleph_1$. Since $\mathfrak{c}$ is defined as
-$2^{\aleph_0}$, the two statements are the same.
+Fix a universe $u$ of types and write $\mathfrak c$ for the cardinal $2^{\aleph_0}$ in that universe. Then the [continuum hypothesis](continuum-hypothesis.md) in $u$ holds if and only if $\mathfrak c=\aleph_1$ there. With this definition of $\mathfrak c$, the two sides are the same proposition.
+
+## Sources
+
+- [`MetaMathlibExt.continuumHypothesis_iff_continuum_eq_aleph_one`](https://github.com/facebookresearch/atlas-lean/blob/0da66c1f084735bec7271ba9366a689fd3509d33/MathlibExt/SetTheory/Cardinal/ContinuumHypothesis.lean#L81).
