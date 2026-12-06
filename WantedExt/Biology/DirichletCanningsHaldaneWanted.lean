@@ -50,8 +50,8 @@ noncomputable def paintboxWeight {N : ℕ} (y : Fin N → ℝ) (i : Fin N) : ℝ
 /-- The probability that a child picks a beneficial parent when the individuals `i < k` are
 beneficial, the others are wildtype, and parent `i` is chosen with probability proportional to
 `W i` if beneficial and to `(1 - s) W i` if wildtype:
-`(∑_{i < k} W_i) / (∑_{i < k} W_i + (1 - s) ∑_{i ≥ k} W_i)`. Real division returns `0` at a zero
-denominator. -/
+`(∑_{i < k} W_i) / (∑_{i < k} W_i + (1 - s) ∑_{i ≥ k} W_i)`. The probability reading needs
+`W_i ≥ 0` and `0 ≤ s ≤ 1`. Real division returns `0` at a zero denominator. -/
 noncomputable def beneficialParentProb {N : ℕ} (s : ℝ) (k : ℕ) (W : Fin N → ℝ) : ℝ :=
   (∑ i : Fin N with i.val < k, W i) /
     ((∑ i : Fin N with i.val < k, W i) + (1 - s) * ∑ i : Fin N with k ≤ i.val, W i)
@@ -61,8 +61,10 @@ Dirichlet-type Cannings model with population size `N` and selection coefficient
 states `0, …, N`. Its entry `(k, j)` is
 `E[C(N, j) p_k(W)^j (1 - p_k(W))^(N - j)]`, the probability that a binomial
 `Bin(N, p_k(W))` count equals `j`, averaged over the paintbox `W_i = Y_i / ∑ Y_ℓ` built from
-independent `Y_1, …, Y_N` with common law `μ`; here `p_k = beneficialParentProb s k`.
-A nonintegrable integrand gives the junk value `0`. -/
+independent `Y_1, …, Y_N` with common law `μ`, and `p_k(W)` is the probability of picking a
+beneficial parent (`beneficialParentProb`). The binomial and probability readings need `μ` to
+be a probability law of a positive variable and `0 ≤ s ≤ 1`, the model's setting; the definition
+assumes neither. A nonintegrable integrand gives the junk value `0`. -/
 noncomputable def transitionMatrix (μ : Measure ℝ) [SigmaFinite μ] (N : ℕ) (s : ℝ) :
     Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   Matrix.of fun k j => ∫ y, ((N.choose j : ℕ) : ℝ) *
@@ -74,13 +76,17 @@ noncomputable def transitionMatrix (μ : Measure ℝ) [SigmaFinite μ] (N : ℕ)
 Dirichlet-type Cannings model with population size `N` and selection coefficient `s`:
 `sup_g P(X_g = N) = sup_g (K^g)_{1, N}` for the transition matrix `K = transitionMatrix μ N s`
 of the number of beneficial individuals, the paintboxes of distinct generations being
-independent. Since `N` is absorbing, the events `{X_g = N}` increase to `{τ < ∞, X_τ = N}`, so
-this supremum is the probability of fixation. -/
+independent. In the model's setting (`μ` a probability law of a positive variable and
+`0 ≤ s < 1`), this supremum equals `P(X_τ = N)` because `N` is absorbing, so the events
+`{X_g = N}` increase to `{τ < ∞, X_τ = N}`. Outside that setting the real supremum of an
+unbounded family is `0`. -/
 noncomputable def fixationProb (μ : Measure ℝ) [SigmaFinite μ] (N : ℕ) (s : ℝ) : ℝ :=
   ⨆ g : ℕ, (transitionMatrix μ N s ^ g) 1 (Fin.last N)
 
-/-- The constant `ρ² = E[Y²] / E[Y]²`, the large-`N` limit of the neutral offspring variance
-`Var ν_1^{(N)}` of the Dirichlet-type Cannings model. Nonintegrable integrals and division by
+/-- The ratio `E[Y²] / E[Y]²` for a random variable `Y` with law `μ`, that is,
+`(∫ y² dμ) / (∫ y dμ)²`. When `E[Y²] < ∞`, this ratio is the source's `ρ²`, which it defines as
+the large-`N` limit of the neutral offspring variance of the Dirichlet-type Cannings model
+(Remark 1(c), Eq. (10)); that limit is not proved here. Nonintegrable integrals and division by
 zero are totalized to `0`. -/
 noncomputable def rhoSq (μ : Measure ℝ) : ℝ :=
   (∫ y, y ^ 2 ∂μ) / (∫ y, y ∂μ) ^ 2
@@ -100,8 +106,8 @@ Dirichlet`(κ, …, κ)` paintbox with `ρ² = 1 + 1/κ`.
 
 Source: F. Boenkost, A. González Casanova, C. Pokalyuk, A. Wakolbinger, *Haldane's formula in
 Cannings models: the case of moderately strong selection*, J. Math. Biol. 83 (2021), 70,
-https://doi.org/10.1007/s00285-021-01698-9 (Definition 1, Eqs. (7), (8), (10), (12),
-Theorem 1, Proposition 1). -/
+https://doi.org/10.1007/s00285-021-01698-9 (the selection model of Sect. 2.2–2.3, Eqs. (4)–(6);
+Definition 1, Eqs. (7), (8), (10), (12) and Theorem 1). -/
 theorem_wanted fixationProb_isEquivalent_two_mul_div_rhoSq
     (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (hpos : ∀ᵐ y ∂μ, 0 < y)
