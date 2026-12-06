@@ -8,7 +8,7 @@ Let $f \colon \{0,1\}^* \to \{0,1\}$ and let $A$ be an algorithm (randomized alg
 - A $\mathsf{BPP}$-refuter is a randomized polynomial-time $R$ that on input $1^n$ prints $x \in \{0,1\}^n$ such that for infinitely many $n$, $A(x) \ne f(x)$ with probability at least $2/3$.
 - A $\mathsf{ZPP}$-refuter is a randomized polynomial-time $R$ that on input $1^n$ prints $x \in \{0,1\}^n \cup \{\perp\}$ such that for infinitely many $n$, with probability $1$ either $x = \perp$ or $A(x) \ne f(x)$, and $x \ne \perp$ with probability at least $2/3$.
 
-For $\mathcal{D} \in \{\mathsf{P}, \mathsf{BPP}, \mathsf{ZPP}\}$ and a typical class $\mathcal{C}$ (one of $\mathsf{P}$, $\mathsf{BPP}$, $\mathsf{ZPP}$, $\mathsf{NP}$, $\Sigma_k\mathsf{P}$, $\mathsf{PP}$, $\oplus\mathsf{P}$, $\mathsf{PSPACE}$, $\mathsf{EXP}$, $\mathsf{NEXP}$, $\mathsf{EXP}^{\mathsf{NP}}$ or a complement), there is a $\mathcal{D}$-constructive separation of $f \notin \mathcal{C}$ if for every algorithm $A$ computable in $\mathcal{C}$ there is a refuter for $f$ against $A$ computable in $\mathcal{D}$.
+For $\mathcal{D} \in \{\mathsf{P}, \mathsf{BPP}, \mathsf{ZPP}\}$ and a class $\mathcal{C}$ of decision problems (the source's typical classes are $\mathsf{P}$, $\mathsf{BPP}$, $\mathsf{ZPP}$, $\mathsf{NP}$, $\Sigma_k\mathsf{P}$, $\mathsf{PP}$, $\oplus\mathsf{P}$, $\mathsf{PSPACE}$, $\mathsf{EXP}$, $\mathsf{NEXP}$, $\mathsf{EXP}^{\mathsf{NP}}$ or a complement), there is a $\mathcal{D}$-constructive separation of $f \notin \mathcal{C}$ if for every algorithm $A$ computable in $\mathcal{C}$ there is a refuter for $f$ against $A$ computable in $\mathcal{D}$.
 
 ## Context
 
@@ -24,4 +24,4 @@ Statement prerequisites:
 
 ## Sources
 
-- Lijie Chen, Ce Jin, Rahul Santhanam and Ryan Williams, "Constructive Separations and Their Consequences", *TheoretiCS* 3, 2024 (conference version FOCS 2021), DOI 10.46298/theoretics.24.3, arXiv:2203.14379v5 (Definition 1.1, Refuters and constructive separation, Section 1; list-refuters in Section 1.2, before Theorem 1.7).
+- Lijie Chen, Ce Jin, Rahul Santhanam and Ryan Williams, "Constructive Separations and Their Consequences", *TheoretiCS* 3, 2024 (conference version FOCS 2021), DOI 10.46298/theoretics.24.3, arXiv:2203.14379v5 (Definition 1.1, Refuters and constructive separation, Section 1).
