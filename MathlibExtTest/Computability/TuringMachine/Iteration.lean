@@ -10,6 +10,9 @@ module
 
 public import MathlibExt.Computability.TuringMachine.Iteration
 
+/-! Tests for `MathlibExt.Computability.TuringMachine.Iteration`: a concrete run of the iterated
+identity machine, its time bound, and the public API. -/
+
 namespace MetaMathlibExt
 
 open Turing TM2Iteration ComplexityTheory
