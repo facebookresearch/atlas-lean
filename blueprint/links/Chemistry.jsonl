@@ -1236,6 +1236,12 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/solutions-and-aqueous-equilibria/interphase-mass-transfer/volumetric-rate-volatility-form.md"}], "id": "af_e8f84f63765b5d7704fd5db5", "object": [{"location": {"declaration": "Engineering.Process.MassTransfer.volumetricRate_volatility_form"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/README.md"}], "id": "af_31089bc265fd6560440bc0e9"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/README.md"}], "id": "af_b0de8a35760d2b56d1784725"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/food-composition-and-processing/README.md"}], "id": "af_337112de7b50766f985225b9"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/food-composition-and-processing/basis-and-blending.md"}], "id": "af_53f7750c32e23ddf210265ed"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/food-composition-and-processing/puree-balance.md"}], "id": "af_b9640fbd385086e23a6aef12"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/food-composition-and-processing/quality-measurement.md"}], "id": "af_5ab7262ef4cad08eb1635dff", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/food-composition-and-processing/test-portion.md"}], "id": "af_a56f979da7d4d2e4d1bc5a58", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/food-composition-and-processing/water-only-drying.md"}], "id": "af_a15b748d8187cd05aeb9228d", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/species-amount-vector.md"}], "id": "af_50e36354ff2c49b081310440", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/chemical-engineering-reading-path.md"}], "id": "af_5211f4c75304403ab0d86946"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Chemistry/amounts-and-stoichiometry/amount-of-substance-and-molar-mass/README.md"}], "id": "af_ca47414bb8046a0490d18296", "extensions": {"org.autoform": {"navigation": "module"}}}
