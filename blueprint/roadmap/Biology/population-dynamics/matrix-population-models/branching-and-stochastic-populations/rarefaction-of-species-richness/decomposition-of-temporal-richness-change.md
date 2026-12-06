@@ -11,19 +11,19 @@ $$
 
 The first term is the contribution of changing expected abundance at fixed proportions; the second is the contribution of changing composition. The identity is about the expectation in this Poisson model; nothing is asserted about richness conditional on a fixed number of individuals.
 
-## Depends on
-
-- [Poisson law](../../../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure.md), for the distribution of each species count.
-
-## Proof depends on
-
-- [Poisson point probabilities](../../../../../Probability/central-limit-theorems/poisson-prob-measure-real-singleton.md), at counts zero and one, to express expected richness and its weights.
-
 ## Expansion
 
 This is a derived proof, not part of the statement. By the Poisson point probabilities, species $i$ is absent with probability $e^{-\lambda_i(t)}$, so $R(t)=\sum_i\bigl(1-e^{-\lambda_i(t)}\bigr)$, a finite sum of differentiable functions. Its derivative is $\sum_i e^{-\lambda_i(t)}\lambda_i'(t)$, which equals $\sum_i w_i(t)\,\lambda_i'(t)/\lambda_i(t)$, and $\lambda_i'/\lambda_i=A'/A+p_i'/p_i$ gives the identity. These are the source's steps for the marginal Poisson expectations, with $\lambda_i(t)$ in place of $n_tp_{it}$: expected richness is $k$ minus the expected number of absent species, the derivative of each Poisson point probability as in the proof of Lemma 1, the sum over counts in the proof of Theorem 1, and the split of equation (15).
 
 The derivative describes a model expectation, not the observed change between two surveys, and $A(t)$ is a real-valued Poisson mean, not an integer sample size. The source states Lemma 1 and Theorem 1 for richness conditional on a fixed sample size only as approximations, through the Poisson limit of equations (7) and (8); no fixed-count derivative and no approximation-error bound follow from the identity here. For the distinct fixed-count experiment, see [expected richness lost when a sample is reduced](expected-rarefied-richness-and-sample-coverage.md).
+
+Statement prerequisites:
+
+- [Poisson law](../../../../../Probability/central-limit-theorems/poisson-limit-theorem/poisson-prob-measure.md), for the distribution of each species count.
+
+Proof prerequisites:
+
+- [Poisson point probabilities](../../../../../Probability/central-limit-theorems/poisson-prob-measure-real-singleton.md), at counts zero and one, to express expected richness and its weights.
 
 ## Sources
 

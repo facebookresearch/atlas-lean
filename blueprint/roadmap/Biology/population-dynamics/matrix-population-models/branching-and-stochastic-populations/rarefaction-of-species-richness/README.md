@@ -3,6 +3,9 @@
 Richness counts the distinct species labels present in a survey. Rarefaction asks how that count changes with the number of individuals retained. The first page below takes an expectation over independent labels and a uniform subsample at one survey occasion. The second differentiates in time an expectation under a random-count model; it is not a difference of observed counts. Richness is different from **coverage**, which assigns probability mass to the labels seen, not one unit to each label.
 
 - [Expected richness lost when a sample is reduced](expected-rarefied-richness-and-sample-coverage.md)
+- [Richness](richness.md)
+- [Expected Richness](expected-richness.md)
+- [Singleton Weight](singleton-weight.md)
 - [Change in expected richness under Poisson sampling](decomposition-of-temporal-richness-change.md)
 
 ## What does a coverage estimate measure?
