@@ -12,14 +12,6 @@ where $\exp(M)=\sum_{j\ge0}M^j/j!$. The number $k$ of matrices and the dimension
 
 The MEP is a continuous analogue of solving multiplicative matrix equations $A_1^{m_1}\cdots A_k^{m_k}=C$ in nonnegative integers, and it models reachability in linear hybrid automata whose modes follow linear differential equations $\dot x=A_ix$ for durations $t_i$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 In the commutative case the problem is decidable, even in a generalized form with complex algebraic entries and with linear constraints on the real and imaginary parts of the $t_i$; the proof reduces it to a linear-exponential problem and then to integer programming with linear forms in logarithms, using theorems of Baker, Kronecker, Lindemann and Masser.
