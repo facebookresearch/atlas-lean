@@ -7,8 +7,6 @@ Let $d \ge 1$, let $p$ be a strictly positive $C^1$ probability density on $\mat
 1. $\nabla \log p \in L^2(p)$, $s_\theta \in L^2(p)$, and $\nabla \cdot s_\theta \in L^1(p)$;
 2. for every $\theta$ and coordinate $i \in \{1, \dots, d\}$, the boundary term vanishes coordinatewise: $p(x) (s_\theta)_i(x) \to 0$ as $\lvert x_i \rvert \to \infty$ with the other coordinates fixed (Hyvärinen, Appendix A, integrates by parts one coordinate at a time).
 
-An alternative argument assumes instead that the flux through growing spheres vanishes, $\int_{\partial B_R} p(x) s_\theta(x) \cdot \nu(x)\, dS(x) \to 0$ as $R \to \infty$, and applies the divergence theorem on balls; that is not the source's hypothesis.
-
 Then the explicit and implicit score matching objectives satisfy the exact identity
 
 $$

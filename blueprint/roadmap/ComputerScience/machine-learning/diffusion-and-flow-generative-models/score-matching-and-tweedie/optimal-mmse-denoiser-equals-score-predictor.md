@@ -12,14 +12,6 @@ $$
 D^*(y) = \mathbb{E}[X \mid \tilde{X} = y] = y + \sigma^2 \nabla \log q_\sigma(y), \qquad s^*(y) = \nabla \log q_\sigma(y), \qquad \varepsilon^*(y) = -\sigma \nabla \log q_\sigma(y).
 $$
 
-## Expansion
-
-Derived here, not stated as a single identity by a cited source (Ho et al. work with a scaled clean signal and the reverse transition mean; Song and Ermon state the Gaussian denoising score loss): then the three population squared-error objectives satisfy the exact algebraic identities
-
-$$
-\mathbb{E}\bigl[\|D_\theta(\tilde{X}) - X\|_2^2\bigr] = \sigma^2 \, \mathbb{E}\bigl[\|\varepsilon_\theta(\tilde{X}) - Z\|_2^2\bigr] = \sigma^4 \, \mathbb{E}\Bigl[\bigl\|s_\theta(\tilde{X}) - \nabla_{\tilde{x}} \log q_\sigma(\tilde{X} \mid X)\bigr\|_2^2\Bigr].
-$$
-
 ## Depends on
 
 - [Denoising score matching objective](denoising-score-matching-objective.md)

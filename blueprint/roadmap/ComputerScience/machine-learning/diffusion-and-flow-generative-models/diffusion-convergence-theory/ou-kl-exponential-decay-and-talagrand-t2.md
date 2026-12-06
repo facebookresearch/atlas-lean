@@ -10,14 +10,6 @@ $$
 \mathrm{KL}(q_t \,\|\, \gamma^d) \le e^{-2t}\,\mathrm{KL}(q \,\|\, \gamma^d).
 $$
 
-## Expansion
-
-Derived here, not stated in this combined form by a cited source: composing the KL contraction with Pinsker's inequality (total variation as the supremum over events) and the Gaussian Talagrand $T_2$ inequality and taking square roots gives $$
-\mathrm{TV}(q_t, \gamma^d) \le e^{-t} \sqrt{\frac{1}{2}\, \mathrm{KL}(q \,\|\, \gamma^d)}, \qquad W_2(q_t, \gamma^d) \le e^{-t} \sqrt{2 \, \mathrm{KL}(q \,\|\, \gamma^d)}.
-$$
-
-These two bounds control the initialization mismatch when starting reverse-time diffusion from $\gamma^d$ rather than $q_T$.
-
 ## Depends on
 
 - [Wasserstein distance of order $p$](../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)

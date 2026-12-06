@@ -22,10 +22,6 @@ $$
 
 Consequently $\nabla_\theta \mathcal{L}_{\mathrm{CFM}}$ and $\nabla_\theta \mathcal{L}_{\mathrm{FM}}$ coincide wherever differentiable, and both objectives share the exact same set of global minimizers. The proof applies the tower property of conditional expectation to show that $\mathbb{E}[v_\theta^\top u_t(X_t \mid Z)]$ equals $\mathbb{E}[v_\theta^\top u_t(X_t)]$.
 
-## Expansion
-
-Derived here, not stated by Lipman et al.: the constant is the conditional variance $C = \mathbb{E}\bigl[\|u_t(X_t \mid Z) - u_t(X_t)\|_2^2\bigr] \ge 0$.
-
 ## Depends on
 
 - [Probability paths, flow maps, and the continuity equation](probability-path-and-continuity-equation.md)

@@ -11,7 +11,7 @@ Let $\mathcal{M} \subset \mathbb{R}^d$ be a compact smooth submanifold of intrin
     W_1(\mathcal{L}(Y_K), q) \le D_0 \Bigl( e^{\kappa/\varepsilon} (M + \delta^{1/2}) / \varepsilon^2 + e^{\kappa/\varepsilon} e^{-T/\bar{\beta}} + \varepsilon^{1/2} \Bigr),
     $$
 
-    with $\kappa = D^2 (1 + \bar{\beta})/2$ and $D_0 = C (1 + \bar{\beta})^7 (1 + d + D^4)(1 + \log(1 + D))$ for a numerical constant $C$. The initialization and score terms are multiplied by $e^{\kappa/\varepsilon}$, exponential in the reciprocal stopping time; De Bortoli conjectures that additional assumptions on $\mathcal{M}$ improve this to polynomial dependence, and his Theorem 3 assumes a Hessian bound to obtain it. A weighted $L^2$ score assumption is not covered by this theorem.
+    with $\kappa = D^2 (1 + \bar{\beta})/2$ and $D_0 = C (1 + \bar{\beta})^7 (1 + d + D^4)(1 + \log(1 + D))$ for a numerical constant $C$. The initialization and score terms are multiplied by $e^{\kappa/\varepsilon}$, exponential in the reciprocal stopping time; De Bortoli conjectures that additional assumptions on $\mathcal{M}$ improve this to polynomial dependence, and his Theorem 3 assumes a Hessian bound to obtain it.
 
 ## Depends on
 

@@ -37,16 +37,6 @@ The two terminal laws are related through the path measures $\mathbf{Q}$ and $\m
 
 ## Expansion
 
-Derived here, not stated in this form by a cited source: Chen et al.'s path-space calculation (2023, Section 5.2) uses a score frozen at grid points and compares processes both initialized at $q_T$, while the bound below uses a continuously evaluated score and two initial laws, and it needs hypotheses (for example Novikov's condition) that are not specified here.
-
-Under Novikov's condition (or the localization argument of Chen et al., 2023, Theorem 2 / Section 5.2), Girsanov's theorem on path space and the chain rule for KL divergence yield
-
-$$
-\mathrm{KL}(q \,\|\, p_T) \le \mathrm{KL}\bigl(\mathbf{Q} \,\|\, \mathbf{P}\bigr) \le \mathrm{KL}(q_T \,\|\, \gamma^d) + \int_{0}^{T} \mathbb{E}_{X_t \sim q_t}\Bigl[\bigl\|s_t(X_t) - \nabla \log q_t(X_t)\bigr\|_2^2\Bigr] dt,
-$$
-
-where $\mathbf{Q}$ and $\mathbf{P}$ are the respective path measures on $C([0, T], \mathbb{R}^d)$ (with equality in the second step under Novikov's condition). (The prefactor is $1$: the drift difference is $2(s - \nabla \log q)$ and the diffusion coefficient is $\sqrt{2}$, so the squared drift-to-noise ratio is $(2/\sqrt{2})^2 \|s - \nabla \log q\|_2^2 = 2\|s - \nabla \log q\|_2^2$, and the factor $1/2$ in Girsanov's entropy formula gives coefficient $1$.) By Pinsker's inequality, this immediately gives $\mathrm{TV}(q, p_T) \le \sqrt{\frac{1}{2} \mathrm{KL}(q \,\|\, p_T)}$, showing that $L^2$-accurate score matching directly controls sampling divergence without requiring log-concavity.
-
 A complete expansion formalizes the path-space Girsanov reduction of Chen et al. (2023):
 
 1. **Disintegration of path-space KL by initial law.** Split $\mathrm{KL}(\mathbf{Q} \| \mathbf{P})$ into $\mathrm{KL}(q_T \| \gamma^d)$ plus $\mathbb{E}_{q_T}[\mathrm{KL}(\mathbf{Q}_x \| \mathbf{P}_x)]$.
