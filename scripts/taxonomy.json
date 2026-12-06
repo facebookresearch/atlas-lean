@@ -2097,6 +2097,7 @@
   "WantedExt/Geometry/CircleSquaringErdosProblem1124Wanted": {"to": "Geometry/discrete-geometry", "title": "Circle squaring by translations"},
   "WantedExt/Geometry/CircumscribingPolygonAMR131Problem0014Wanted": {"to": "Geometry/discrete-geometry", "title": "Circumscribing polygons of disjoint segments"},
   "WantedExt/Geometry/CocompactCATZeroAlmostGeodesicallyCompleteAMR10Problem0218Wanted": {"to": "Geometry/metric-geometry", "title": "Noncompact proper cocompact CAT(0) spaces are almost geodesically complete"},
+  "WantedExt/Geometry/CompassOnlyPointConstructionsWanted": {"to": "Geometry/euclidean-geometry/foundations-and-constructions", "title": "Compass-only point constructions"},
   "WantedExt/Geometry/ComplexHyperbolicPlaneFourTreesOWR761Problem005Wanted": {"to": "Geometry/metric-geometry", "title": "The complex hyperbolic plane in a product of four trees"},
   "WantedExt/Geometry/CongruentHyperplaneSectionsAIMConvexGeometryProblem5Wanted": {"to": "Geometry/convex-geometry", "title": "Hyperplane slicing problem"},
   "WantedExt/Geometry/ConnectingLinesLowerBoundErdosProblem211Wanted": {"to": "Geometry/discrete-geometry", "title": "Lower bound for the number of connecting lines"},
