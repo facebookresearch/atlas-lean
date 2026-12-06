@@ -37,20 +37,6 @@ namespace MetaMathlibExt
 
 
 /--
-**Odd part of a dyadic factorial as a product of odd blocks.** For every natural number
-$e \ge 1$,
-$$\mathrm{od}((2^e)!) = \prod_{m=2}^{e} h(m)^{e+1-m},$$
-where $\mathrm{od}(n)$ is the odd part of $n$ and $h(m)$ is the product of the odd numbers from
-$2^{m-1}+1$ to $2^m-1$.
-
-Source: Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
-Sequences 29 (2026), Article 26.3.1, Proposition 3.
--/
-public theorem_wanted oddPart_factorial_eq_prod_h (e : ℕ) (he : 1 ≤ e) :
-    oddPart (Nat.factorial (2 ^ e)) =
-      ∏ m ∈ Finset.Icc 2 e, oddProductBlock m ^ (e + 1 - m)
-
-/--
 **$\hat\sigma_1$ of the odd numbers below $2^e$.** Let $e \ge 2$ and let $S_e$ be the set of odd
 natural numbers $i$ with $1 \le i < 2^e$, regarded as a multiset of integers with $n$ elements,
 and write $\sigma_k$ for the elementary symmetric function of degree $k$. Then the reversed
