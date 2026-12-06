@@ -32,11 +32,6 @@ public import CSLibExt.Complexity.NPComplete.ChainsUnitParallelBatchingTotalTard
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChainsUnitParallelBatchingTotalTardiness
 
-open MetaMathlibExt.Complexity.NPComplete.PrecedenceUnitTaskTardiness
-  (PrecedenceUnitTaskTardinessInstance Prec)
-open MetaMathlibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardiness
-  (Task taskLength weight deadline)
-
 /-!
 # PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣT_i` is NP-complete
 

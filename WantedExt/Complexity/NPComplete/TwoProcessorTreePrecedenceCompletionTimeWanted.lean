@@ -62,9 +62,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-open SchedulingToMinimizeWeightedCompletionTime
-  (SchedulingToMinimizeWeightedCompletionTimeInstance running taskLength weightedCompletionTime)
-
 /-- **TWO-PROCESSOR TREE-PRECEDENCE SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME belongs to NP.**
 A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted twoProcessorTreePrecedenceCompletionTime_mem_NP :

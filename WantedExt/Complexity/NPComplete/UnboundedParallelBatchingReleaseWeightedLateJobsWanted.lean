@@ -28,10 +28,6 @@ public import CSLibExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWei
 
 namespace MetaMathlibExt.Complexity.NPComplete.UnboundedParallelBatchingReleaseWeightedLateJobs
 
-open UnboundedParallelBatchingReleaseWeightedTardiness
-  (UnboundedParallelBatchingReleaseWeightedTardinessInstance Job proc release dueDate weight
-    WellFormed)
-
 /-!
 # UNBOUNDED PARALLEL-BATCHING WEIGHTED NUMBER OF LATE JOBS WITH RELEASE DATES
 (1|p-batch;r_i|Σw_iU_i) is NP-complete

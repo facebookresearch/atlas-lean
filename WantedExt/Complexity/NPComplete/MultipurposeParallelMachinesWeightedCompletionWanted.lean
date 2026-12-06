@@ -32,10 +32,6 @@ public import CSLibExt.Complexity.NPComplete.MultipurposeParallelMachinesWeighte
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelMachinesWeightedCompletion
 
-open MultipurposeParallelTwoMachinesWeightedCompletion
-  (MultipurposeParallelTwoMachinesWeightedCompletionInstance
-    MultipurposeParallelTwoMachinesWeightedCompletionFeasible)
-
 /-!
 # MULTIPURPOSE-MACHINE SCHEDULING (PMPM||Σw_iC_i) is NP-complete
 

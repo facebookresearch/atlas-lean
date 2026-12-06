@@ -28,10 +28,6 @@ public import CSLibExt.Complexity.NPComplete.BoundedParallelBatchingReleaseMakes
 
 namespace MetaMathlibExt.Complexity.NPComplete.BoundedParallelBatchingReleaseMakespan
 
-open BoundedParallelBatchingReleaseCompletion
-  (BoundedParallelBatchingReleaseCompletionInstance numJobs proc release IsBatchSequence
-    completion WellFormed)
-
 /-!
 # BOUNDED PARALLEL-BATCHING MAKESPAN WITH RELEASE DATES (1|p-batch;r_i;b<n|C_max) is NP-complete
 

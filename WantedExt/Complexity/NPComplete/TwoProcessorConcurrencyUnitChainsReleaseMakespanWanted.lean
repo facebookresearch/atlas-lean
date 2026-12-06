@@ -27,9 +27,6 @@ public import CSLibExt.Complexity.NPComplete.TwoProcessorConcurrencyUnitChainsRe
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorConcurrencyUnitChainsReleaseMakespan
 
-open ResourceConstrainedSchedulingPrecedenceZeroOrBound
-  (PrecedenceResourceSchedulingInstance PrecedenceWellFormed Prec)
-
 /-!
 # TWO-PROCESSOR UET CONCURRENT TASK SCHEDULING WITH CHAINS AND RELEASE DATES is NP-complete
 

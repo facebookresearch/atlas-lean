@@ -28,9 +28,6 @@ public import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingForest
 
 namespace MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedSchedulingForestPrecedence
 
-open MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedSchedulingPrecedenceZeroOrBound
-  (PrecedenceResourceSchedulingInstance Prec PrecedenceWellFormed PrecedenceFeasible)
-
 /-!
 # RESOURCE CONSTRAINED SCHEDULING with forest precedence is NP-complete
 

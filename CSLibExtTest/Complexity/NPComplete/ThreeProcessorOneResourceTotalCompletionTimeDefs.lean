@@ -82,8 +82,7 @@ example : ThreeProcessorOneResourceScheduling.WellFormed no ∧
   refine ⟨⟨by unfold ResourceConstrainedScheduling.WellFormed; decide, rfl, rfl⟩, ?_⟩
   simp [threeProcessorOneResourceTotalCompletionTimeDec, bitDecode_bitEncode, no_infeasible]
 
-/-- The last component is the bound on total completion time, not a deadline: tasks may run at
-times past it, as long as the total stays within it. -/
+/-- The two tasks finish at 1 and 2, meeting the total-completion-time bound of 3 exactly. -/
 example : ThreeProcessorOneResourceTotalCompletionTimeFeasible
     ((3, 1, [1], [[1], [1]], 3) : Inst) :=
   feasible_of _ (fun t => t) 2 (by decide) (by decide) (by decide)

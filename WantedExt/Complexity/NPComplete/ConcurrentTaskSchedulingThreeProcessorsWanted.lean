@@ -33,9 +33,6 @@ public import CSLibExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProces
 
 namespace MetaMathlibExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessors
 
-open ResourceConstrainedSchedulingPrecedenceZeroOrBound
-  (PrecedenceResourceSchedulingInstance PrecedenceWellFormed PrecedenceFeasible)
-
 /-!
 # CONCURRENT TASK SCHEDULING ON THREE PROCESSORS is NP-complete
 

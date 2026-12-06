@@ -28,8 +28,6 @@ public import CSLibExt.Complexity.NPComplete.PrecedenceWeightedCompletionUnitLen
 
 namespace MetaMathlibExt.Complexity.NPComplete.PrecedenceWeightedCompletionUnitLengths
 
-open MetaMathlibExt.Complexity.NPComplete.PrecedenceWeightedCompletion
-
 /-!
 # SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME with unit task lengths is NP-complete
 

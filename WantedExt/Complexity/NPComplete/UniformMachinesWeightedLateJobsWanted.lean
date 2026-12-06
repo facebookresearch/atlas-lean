@@ -32,11 +32,6 @@ public import CSLibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobsDefs
 
 namespace MetaMathlibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobs
 
-open MetaMathlibExt.Complexity.NPComplete.MultiprocessorSchedulingSpeedFactors
-  (toMultiprocessorScheduling)
-open MetaMathlibExt.Complexity.NPComplete.UniformMachinesReleaseMakespan
-  (UniformMachinesReleaseMakespanInstance completion IsNonOverlapping)
-
 /-!
 # UNIFORM PARALLEL MACHINE SCHEDULING, weighted number of late jobs, is NP-complete
 

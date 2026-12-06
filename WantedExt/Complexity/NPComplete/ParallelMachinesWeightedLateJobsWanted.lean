@@ -32,9 +32,6 @@ public import CSLibExt.Complexity.NPComplete.ParallelMachinesWeightedLateJobsDef
 
 namespace MetaMathlibExt.Complexity.NPComplete.ParallelMachinesWeightedLateJobs
 
-open MetaMathlibExt.Complexity.NPComplete.UniformMachinesWeightedLateJobs
-  (UniformMachinesWeightedLateJobsInstance UniformMachinesWeightedLateJobsFeasible)
-
 /-!
 # IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs, is NP-complete
 

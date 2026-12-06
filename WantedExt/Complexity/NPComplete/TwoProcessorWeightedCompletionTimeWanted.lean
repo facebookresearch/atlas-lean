@@ -56,10 +56,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-open SchedulingToMinimizeWeightedCompletionTime
-  (SchedulingToMinimizeWeightedCompletionTimeInstance
-    SchedulingToMinimizeWeightedCompletionTimeFeasible)
-
 /-- **TWO-PROCESSOR SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted twoProcessorWeightedCompletionTime_mem_NP :

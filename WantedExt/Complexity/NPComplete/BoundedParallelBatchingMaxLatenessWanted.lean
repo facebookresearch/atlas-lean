@@ -28,9 +28,6 @@ public import CSLibExt.Complexity.NPComplete.BoundedParallelBatchingMaxLatenessD
 
 namespace MetaMathlibExt.Complexity.NPComplete.BoundedParallelBatchingMaxLateness
 
-open BoundedParallelBatchingReleaseCompletion
-  (BoundedParallelBatchingReleaseCompletionInstance numJobs proc IsBatchSequence completion)
-
 /-!
 # BOUNDED PARALLEL-BATCHING MAXIMUM LATENESS (1|p-batch;b<n|L_max) is NP-complete
 
