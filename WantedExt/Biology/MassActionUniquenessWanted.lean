@@ -26,7 +26,9 @@ represents `k_p x^a`, and its value is the integer coefficient vector across spe
 Finite support combines repeated terms and omits identically zero coefficient vectors. -/
 abbrev SymbolicODE (S P : Type*) := (P × (S → ℕ)) →₀ (S → ℤ)
 
-/-- The symbolic mass-action coefficients, using integer stoichiometric displacements. -/
+/-- The symbolic mass-action coefficients of a labelled network: the entry at `(p, a)` is
+the sum of the integer displacements `b_r - a` over the reactions `r` with parameter `p` and
+reactants `a` (products `b_r`). -/
 noncomputable def massActionCoefficients {S P ρ : Type*} [Fintype ρ]
     (N : ReactionNetwork S ρ) (label : ρ → P) : SymbolicODE S P := by
   classical
@@ -45,7 +47,8 @@ def reconstructedNetwork {S P : Type*} (C : SymbolicODE S P) :
   src j := j.val.2
   prod j s := ((j.val.2 s : ℤ) + C j.val s).toNat
 
-/-- The parameter symbol belonging to a reconstructed reaction. -/
+/-- The parameter symbol of a reconstructed reaction: the reaction for key `(p, a)` carries
+parameter `p`. -/
 def reconstructedLabel {S P : Type*} (C : SymbolicODE S P) : ↥C.support → P :=
   fun j => j.val.1
 
