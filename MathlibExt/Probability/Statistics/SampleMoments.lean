@@ -169,8 +169,10 @@ theorem isUnbiased_sampleVariance_of_iid
   intro θ
   exact integral_sampleVariance_of_iid X hIndep hIdent hMemLp n hn
 
-/-- **Family MSE of the sample variance is its variance.** At every parameter of the constant
-family, via `IsUnbiased.familyMeanSquaredError_eq_variance`. -/
+/-- **Family MSE of the sample variance is its variance.** For an i.i.d. square-integrable
+sequence on a probability space and `n ≥ 2`, if `s²` of the first `n` observations is square
+integrable and `(s² - Var (X 0))²` is integrable, then at every parameter of the constant family
+the family mean squared error of `s²` is the variance of `s²`. -/
 theorem familyMeanSquaredError_sampleVariance_of_iid
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (X : ℕ → Ω → ℝ)

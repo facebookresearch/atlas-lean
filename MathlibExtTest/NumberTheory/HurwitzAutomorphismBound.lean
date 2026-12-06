@@ -11,6 +11,7 @@ module
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import MathlibExt.NumberTheory.HurwitzAutomorphismBound
 
@@ -54,10 +55,18 @@ example (m : Fin 4 → ℕ) (hm : ∀ i ∈ Finset.univ, 2 ≤ m i)
     (h : 2 < ∑ i, (1 - 1 / (m i : ℚ))) : 2 + 1 / 42 ≤ ∑ i, (1 - 1 / (m i : ℚ)) :=
   two_add_one_div_forty_two_le_sum hm h
 
-/-- For branch orders `2, 3, 8` over genus `0` the bracket is `1 / 24`, so a group acting with
-these data on a surface of genus `g ≥ 2` has order at most `48 (g - 1) ≤ 84 (g - 1)`. -/
-example {n g : ℕ} (hg : 2 ≤ g) (hRH : (2 * g - 2 : ℚ) = n * (1 / 24)) : n ≤ 84 * (g - 1) :=
-  le_eighty_four_mul (s := Finset.univ) (m := ![2, 3, 8]) (fun i _ ↦ by fin_cases i <;> simp)
-    (h := 0) hg (by rw [hRH]; simp [Fin.sum_univ_three]; norm_num)
+/-- For branch orders `2, 3, 8` over genus `0` the bracket is `1 / 24`, so the Riemann–Hurwitz
+equation for a group of order `n` acting with these data on a surface of genus `g ≥ 2` gives
+`n = 48 (g - 1)`, within the bound `84 (g - 1)`. -/
+example {n g : ℕ} (hg : 2 ≤ g) (hRH : (2 * g - 2 : ℚ) = n * (1 / 24)) :
+    n = 48 * (g - 1) ∧ n ≤ 84 * (g - 1) := by
+  refine ⟨?_, le_eighty_four_mul (s := Finset.univ) (m := ![2, 3, 8])
+    (fun i _ ↦ by fin_cases i <;> simp) (h := 0) hg
+    (by rw [hRH]; simp [Fin.sum_univ_three]; norm_num)⟩
+  have hn : (n : ℚ) = 48 * ((g - 1 : ℕ) : ℚ) := by
+    rw [Nat.cast_sub (by omega : 1 ≤ g)]
+    push_cast
+    linarith
+  exact_mod_cast hn
 
 end MathlibExtTest.NumberTheory.HurwitzAutomorphismBound

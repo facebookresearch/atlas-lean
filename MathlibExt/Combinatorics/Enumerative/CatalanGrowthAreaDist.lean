@@ -13,6 +13,20 @@ public import Mathlib.Algebra.Polynomial.Basic
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Order.Interval.Finset.Nat
 
+/-!
+# Area distributions of words ending at their maximum
+
+For words with letters in `1, …, j`, rises of at most one, and last letter `j`, partition the
+area distribution by first letter. The recurrence for length at least two and first letter in
+`1, …, j` then partitions each class by its second letter.
+
+## References
+
+* Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According to
+  Capacity*, INTEGERS 25 (2025), Article A5, Section 2, p. 5 (first-letter partition and Lemma 1).
+  https://math.colgate.edu/~integers/z5/z5.pdf
+-/
+
 namespace MetaMathlibExt
 
 open Polynomial
@@ -35,6 +49,18 @@ Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Wor
 to Capacity*, INTEGERS 25 (2025), Article A5, Section 2, definition of `𝒜_{n,i}`. -/
 public def wordsEndingIn {n : ℕ} (S : Finset (Fin n → ℕ)) (k : ℕ) : Finset (Fin n → ℕ) :=
   S.filter fun w => ∃ i : Fin n, i.val + 1 = n ∧ w i = k
+
+/-- **Membership in a last-letter class.** A word belongs to the class of words in `S` ending
+in `k` exactly when it belongs to `S`, has positive length, and has value `k` at its last index. -/
+public theorem mem_wordsEndingIn_iff {n : ℕ} {S : Finset (Fin n → ℕ)} {w : Fin n → ℕ} {k : ℕ} :
+    w ∈ wordsEndingIn S k ↔ w ∈ S ∧ ∃ h : 0 < n, w ⟨n - 1, by omega⟩ = k := by
+  rw [wordsEndingIn, Finset.mem_filter]
+  refine and_congr_right fun _ => ⟨?_, ?_⟩
+  · rintro ⟨i, hi, hw⟩
+    refine ⟨by omega, ?_⟩
+    rwa [show (⟨n - 1, by omega⟩ : Fin n) = i from Fin.ext (by change n - 1 = i.val; omega)]
+  · rintro ⟨h, hw⟩
+    exact ⟨⟨n - 1, by omega⟩, by change n - 1 + 1 = n; omega, hw⟩
 
 /-- **Area distribution.** For a finite set $S$ of words of length $n$ with letters in the
 natural numbers, the area distribution of $S$ is the polynomial
@@ -141,6 +167,42 @@ public theorem catalanGrowthAreaDist_succ (m j ℓ : ℕ) (hm : 2 ≤ m) (hℓ :
     rw [← (Finset.mem_filter.mp hw).2, Fin.cons_self_tail]
   · intro v _
     simp [wordArea, Fin.sum_univ_succ (Fin.cons ℓ v), pow_add]
+
+private theorem growthWords_zero (j : ℕ) : catalanGrowthWords 0 j = ∅ := by
+  simp [catalanGrowthWords, wordsEndingIn]
+
+/-- **Zero length gives zero first-letter area distribution.** There is no empty word ending in
+`j`, regardless of the chosen first letter `i`. -/
+public theorem catalanGrowthAreaDist_length_zero (j i : ℕ) : catalanGrowthAreaDist 0 j i = 0 := by
+  simp [catalanGrowthAreaDist, growthWords_zero, areaDist]
+
+/-- **An out-of-range first letter gives zero area distribution.** If `j < i`, no word of
+length `n` with letters in `1, …, j` and last letter `j` starts with `i`. -/
+public theorem catalanGrowthAreaDist_first_gt {n j i : ℕ} (hji : j < i) :
+    catalanGrowthAreaDist n j i = 0 := by
+  cases n with
+  | zero => exact catalanGrowthAreaDist_length_zero j i
+  | succ n =>
+    rw [catalanGrowthAreaDist_succ.dist_eq_sum, Finset.sum_eq_zero]
+    intro w hw
+    obtain ⟨hw, hi⟩ := Finset.mem_filter.mp hw
+    have hle := (Finset.mem_Icc.mp (((catalanGrowthAreaDist_succ.mem_growthWords w).mp hw).1 0)).2
+    exact (hji.not_ge (hi ▸ hle)).elim
+
+/-- **Partition of the total area distribution by first letter.** For words of length `n`
+with letters in `1, …, j`, rises of at most one, and last letter `j`, the total area
+distribution is the sum of the area distributions with first letter `i` for `1 ≤ i ≤ j`. -/
+public theorem areaDist_catalanGrowthWords_eq_sum (n j : ℕ) :
+    areaDist (catalanGrowthWords n j) = ∑ i ∈ Finset.Icc 1 j, catalanGrowthAreaDist n j i := by
+  cases n with
+  | zero => simp [growthWords_zero, areaDist, catalanGrowthAreaDist_length_zero]
+  | succ n =>
+    simp only [areaDist, catalanGrowthAreaDist_succ.dist_eq_sum]
+    symm
+    exact Finset.sum_fiberwise_of_maps_to (s := catalanGrowthWords (n + 1) j)
+      (t := Finset.Icc 1 j) (g := fun w => w 0)
+      (fun w hw => ((catalanGrowthAreaDist_succ.mem_growthWords w).mp hw).1 0)
+      (fun w => X ^ wordArea w)
 
 end
 
