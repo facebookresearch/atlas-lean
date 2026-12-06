@@ -1,5 +1,15 @@
 # Complete uniform space
 
-A uniform space $X$ is complete if every Cauchy filter on $X$ converges: for every Cauchy filter $\mathcal{F}$ on $X$
-there is a point $x \in X$ such that $\mathcal{F}$ is finer than the neighbourhood filter of $x$. For a metric space
-this is the usual completeness, the convergence of every Cauchy sequence.
+Let $X$ be a uniform space. A filter $\mathcal{F}$ on $X$ is a *Cauchy filter* if it is proper ($\emptyset \notin \mathcal{F}$) and for every entourage $V$ of $X$ some $S \in \mathcal{F}$ satisfies $S \times S \subseteq V$. The space $X$ is *complete* if every Cauchy filter converges: for every Cauchy filter $\mathcal{F}$ on $X$ there is a point $x \in X$ such that $\mathcal{F}$ is finer than the neighbourhood filter of $x$, that is, every neighbourhood of $x$ belongs to $\mathcal{F}$. No separation axiom is assumed.
+
+## Remarks
+
+For a pseudometric space $(X, d)$ with the uniform structure of its distance, the space is complete exactly when every Cauchy sequence converges, a sequence $(u_n)$ being Cauchy when for every $\varepsilon > 0$ there is $N$ with $d(u_m, u_n) < \varepsilon$ for all $m, n \ge N$; this is completeness of a metric space in the usual sense. More generally, if the uniformity has a countable basis of entourages, convergence of every Cauchy sequence suffices for completeness. The filter definition itself has no countability hypothesis.
+
+## Sources
+
+- James R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §43, for complete metric spaces.
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for Cauchy filters and complete uniform spaces: `Cauchy` and `CompleteSpace`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/UniformSpace/Cauchy.lean#L26-L31 and https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/UniformSpace/Cauchy.lean#L366-L371.
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the convergence of Cauchy sequences in a complete space: `cauchySeq_tendsto_of_complete`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/UniformSpace/Cauchy.lean#L429-L432.
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for completeness of a uniform space with a countable basis of the uniformity from the convergence of its Cauchy sequences: `UniformSpace.complete_of_cauchySeq_tendsto`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/UniformSpace/Cauchy.lean#L894 and https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/UniformSpace/Cauchy.lean#L909-L915.
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for completeness of a pseudometric space from the convergence of its Cauchy sequences, and Cauchy sequences in a pseudometric space by distances: `Metric.complete_of_cauchySeq_tendsto` and `Metric.cauchySeq_iff`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Cauchy.lean#L48-L51 and https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Cauchy.lean#L57-L61.
