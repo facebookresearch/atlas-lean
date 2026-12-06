@@ -23,7 +23,9 @@ rates have identical expected $\mathrm{ASR}$ whatever their age structures, and 
 $\lambda_i \le \lambda'_i$ for every $i$ then $\mathbb{E}\,\mathrm{ASR} \le \mathbb{E}\,\mathrm{ASR}'$: this is the
 property that makes the index comparable across regions and periods.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Directly standardized rate is the crude rate with the standard's sizes](../../../population-dynamics/life-tables-and-direct-standardization/directly-standardized-rate-eq-crude-rate.md)
 
