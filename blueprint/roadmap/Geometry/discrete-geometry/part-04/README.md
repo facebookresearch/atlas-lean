@@ -13,6 +13,7 @@
 - [Hamiltonian cycles in segment visibility graphs](hamiltonian-cycles-in-segment-visibility-graphs/README.md)
 - [Hamiltonian polygons of disjoint segments](hamiltonian-polygons-of-disjoint-segments/README.md)
 - [Visibility among disjoint segments](visibility-among-disjoint-segments/README.md)
+- [Signed prefixes imply bounded orderings](exists-ordering-of-signed-prefixes.md)
 - [Spherical cap discrepancy](spherical-cap-discrepancy/README.md)
 - [Distance multiplicities of staircase point sets](distance-multiplicities-of-staircase-point-sets/README.md)
 - [Steinhaus lattice point problem](steinhaus-lattice-point-problem/README.md)
