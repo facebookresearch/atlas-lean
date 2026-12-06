@@ -22697,6 +22697,7 @@
   "WantedExt/Analysis/SendovRadiusConstantWanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Sendov's conjecture"},
   "WantedExt/Analysis/Series/ScottishBook5BoundedWanted": {"to": "Analysis/sequences-and-series/summability", "title": "Permanent summability methods"},
   "WantedExt/Analysis/SeveralComplexVariablesShared": {"to": "Analysis/complex-analysis/several-complex-variables", "title": "Pseudoconvex domains"},
+  "WantedExt/Analysis/SingleModeDirichletHeatWanted": {"to": "Analysis/partial-differential-equations", "title": "Heat equation"},
   "WantedExt/Analysis/SparsePolynomialSquareTermBoundWanted": {"to": "Algebra/polynomials", "title": "Squares of sparse polynomials"},
   "WantedExt/Analysis/SpecialFunctions/ChristolHypergeometricIntegralityWanted": {"to": "Analysis/special-functions/hypergeometric-functions", "title": "Christol's criterion for N-integrality of hypergeometric series"},
   "WantedExt/Analysis/SpecialFunctions/RamanujanMasterTheoremWanted": {"to": "Analysis/harmonic-analysis/integral-transforms", "title": "Ramanujan's master theorem"},
