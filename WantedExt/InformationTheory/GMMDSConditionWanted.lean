@@ -18,7 +18,8 @@ public import Mathlib.RingTheory.Localization.FractionRing
 
 namespace Cslib.CodingTheory.GMMDS
 
-/-- A generator of an MDS code of dimension `k` and length `n`. -/
+/-- A `k × n` matrix over a field `F` is an MDS generator if its row span has dimension `k`
+over `F` and minimum Hamming distance `n − k + 1`. -/
 def IsMDSGenerator {F : Type*} [Field F] {k n : ℕ}
     (G : Matrix (Fin k) (Fin n) F) : Prop := by
   classical
