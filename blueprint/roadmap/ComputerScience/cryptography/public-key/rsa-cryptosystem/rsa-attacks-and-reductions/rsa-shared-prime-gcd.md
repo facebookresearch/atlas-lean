@@ -6,9 +6,7 @@ If $N_1 = p q_1$ and $N_2 = p q_2$ for primes with $q_1 \ne q_2$, then $\gcd(N_1
 
 Unique factorization: the common prime factors of $p q_1$ and $p q_2$ are exactly $p$ when $q_1 \ne q_2$ (also when $q_i = p$ is excluded by distinctness of primes in a key).
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [RSA key](../key.md)
 
