@@ -20,7 +20,13 @@
 - [Hardy–Weinberg proportions after one generation of random mating](hw-deviation-offspring.md)
 
 - [Complete positive assortative mating with equal genotype-class contribution](complete-positive-assortative-mating-by-genotype.md)
-- [Autotetraploid chromosome segregation approaches binomial proportions](autopolyploid-segregation.md)
+- [Approach to random-mating equilibrium in an autotetraploid population](autotetraploid-approach-to-equilibrium.md)
 - [Equivalence testing of Hardy-Weinberg equilibrium](equivalence-testing-of-hardy-weinberg-equilibrium/README.md)
 - [HLA haplotype coverage of peptide vaccines](hla-haplotype-coverage-of-peptide-vaccines/README.md)
 - [Stochastic encounter-mating model](stochastic-encounter-mating-model/README.md)
+
+## Sources
+
+- J. Felsenstein, *Theoretical Evolutionary Genetics* (December 2019), <https://felsenst.github.io/pgbook/pgbook.pdf>:
+  p. 240, "Other matrix approaches", at the end of Section V.11, mentions the matrix approach of Bartlett and Haldane
+  (1934) to an autotetraploid case in the context of regular systems of inbreeding.
