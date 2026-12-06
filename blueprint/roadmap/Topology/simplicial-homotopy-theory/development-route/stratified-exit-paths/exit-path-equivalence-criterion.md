@@ -15,6 +15,8 @@ Every functor preserves equivalences, and in the nerve of a poset the only equiv
 ## Proof depends on
 
 - [Fibres of the exit-path simplicial set](exit-path-stratum-fibre.md)
+- [Quasicategory cores, equivalences and lifting](../quasicategory-core-equivalences.md)
+- [Map](../../../not-yet-classified/quasicategorical-models/map.md)
 
 ## Sources
 
