@@ -19,3 +19,6 @@
 - [First Wozencraft block](wozencraft-encode-left.md)
 - [Second Wozencraft block](wozencraft-encode-right.md)
 - [Equality of Wozencraft encodings](wozencraft-encode-eq-iff.md)
+- [Is Regular Word](is-regular-word-2.md)
+- [Regular Word Of Positions](regular-word-of-positions-2.md)
+- [Regular Syndrome Solutions](regular-syndrome-solutions-2.md)
