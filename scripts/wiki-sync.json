@@ -167256,6 +167256,7 @@
 "WantedExt.Biology.WrightFisherClassDependent.tendsto_classProportionLaw_critical_curve": "f2ddb498a517a178",
 "WantedExt.Biology.WrightFisherClassDependent.truncatedLimitMap": "140b628d575a9c1f",
 "WantedExt.Biology.WrightFisherClassDependent.truncatedSimplex": "7951d9b0fbd253a1",
+"WantedExt.CategoryTheory.ConnectedSingleObj.singleObj_end_functor_isEquivalence": "ae2ef3568f0e0fb1",
 "WantedExt.CategoryTheory.DerivedQuiverStabilityWanted.finite_quiver_slicing": "8fb9fd9114a1d244",
 "WantedExt.CategoryTheory.TensorGeneratedMonodromy.tensorAutomorphism_generator_image": "5f18d95994ea2191",
 "WantedExt.Chemistry.pariserParrPopleModel": "0377edae162dacd6",
