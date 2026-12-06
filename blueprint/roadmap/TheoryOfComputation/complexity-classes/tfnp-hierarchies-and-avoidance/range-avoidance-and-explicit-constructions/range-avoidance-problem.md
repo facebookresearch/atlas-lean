@@ -1,14 +1,12 @@
 # The range avoidance problem Avoid and its restriction C-Avoid to a circuit class
 
-**Avoid**: given a Boolean circuit $C\colon\{0,1\}^n\to\{0,1\}^m$ with $m>n$ (the *stretch*), output some $y\in\{0,1\}^m$ such that $C(x)\neq y$ for every $x\in\{0,1\}^n$. Every instance has a solution because $|\mathrm{Im}(C)|\le 2^n<2^m$; the hardest case is $m=n+1$.
+**Avoid**: given a Boolean circuit $C\colon\{0,1\}^n\to\{0,1\}^m$ with $m>n$ (the *stretch*), output some $y\in\{0,1\}^m$ such that $C(x)\neq y$ for every $x\in\{0,1\}^n$.
 
 For a class $\mathcal{C}$ of multi-output circuits, **$\mathcal{C}$-Avoid** restricts the input to circuits in which every output bit is computed by a $\mathcal{C}$ circuit. In particular, for a constant $k$, **$\mathrm{NC}^0_k$-Avoid** restricts to circuits in which each output bit depends on at most $k$ input bits.
 
-## Expansion
+## Remarks
 
-Statement prerequisites:
-
-- [Search relations](../../total-search-problems/search-rel.md)
+Every instance has a solution because $|\mathrm{Im}(C)|\le 2^n<2^m$; the sources identify $m=n+1$ as the hardest case.
 
 ## Sources
 

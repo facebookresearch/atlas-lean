@@ -67,35 +67,12 @@ def nc0Class {σ : Signature.{0}} (ι : Interpretation σ Bool) (k : ℕ) : Circ
   fun n m => { C | ∀ j : Fin m, ∃ S : Finset (Fin n),
     S.card ≤ k ∧ DependsOn (fun x => C.eval ι x j) (S : Set (Fin n)) }
 
-/-- The per-output circuit-class restriction for `NC⁰_k` is exactly semantic dependence
-on at most `k` input coordinates for each output. -/
-theorem outputsIn_nc0Class_iff {σ : Signature.{0}} (ι : Interpretation σ Bool)
-    (k : ℕ) {n m : ℕ} (C : Circuit σ n m) :
-    OutputsIn ι (nc0Class ι k) C ↔
-      ∀ j : Fin m, ∃ S : Finset (Fin n),
-        S.card ≤ k ∧ DependsOn (fun x => C.eval ι x j) (S : Set (Fin n)) := by
-  constructor
-  · intro h j
-    obtain ⟨D, hD, hcompute⟩ := h j
-    obtain ⟨S, hcard, hdepends⟩ := hD 0
-    refine ⟨S, hcard, ?_⟩
-    intro x z hagree
-    have hx := congrFun (hcompute x) 0
-    have hz := congrFun (hcompute z) 0
-    exact hx.symm.trans ((hdepends hagree).trans hz)
-  · intro h j
-    refine ⟨C.comapOutputs (fun _ : Fin 1 => j), ?_, ?_⟩
-    · intro output
-      exact h j
-    · intro x
-      rfl
-
 /-- **Range avoidance and its circuit-class restrictions are total on valid instances.**
 Given an encoded Boolean circuit with `n < m`, whose every output bit is computed by a
 circuit in `𝒞`, `𝒞`-Avoid has an `m`-bit answer different from every circuit output.
 The image has at most `2^n` elements, while the output space has `2^m` elements.
 Taking `𝒞 n m = Set.univ` gives Avoid; taking `𝒞 = nc0Class ι k` for fixed `k` gives
-`NC⁰_k`-Avoid, with the exact dependence condition in `outputsIn_nc0Class_iff`.
+`NC⁰_k`-Avoid.
 
 The gate basis and its Boolean interpretation are parameters, as is a bitstring encoding
 of circuits. Nullary constant gates are permitted, and no positive-input assumption is made.
