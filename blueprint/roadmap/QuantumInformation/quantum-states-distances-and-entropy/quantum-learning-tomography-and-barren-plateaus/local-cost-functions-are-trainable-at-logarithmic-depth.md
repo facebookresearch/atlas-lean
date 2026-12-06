@@ -1,8 +1,8 @@
 # Local cost functions are trainable at logarithmic depth
 
-In the same ansatz, a local cost function whose relevant purities are $\Omega(1/\operatorname{poly}(n))$ keeps gradient variance $\Omega(1/\operatorname{poly}(n))$ for depths $L = O(\log n)$.
+In an alternating layered ansatz of local $2$-design blocks, a local cost function whose relevant purities are $\Omega(1/\operatorname{poly}(n))$ keeps gradient variance $\Omega(1/\operatorname{poly}(n))$ for depths $L = O(\log n)$.
 
-Consider an $n$-qubit *alternating layered ansatz* $U(\boldsymbol{\theta})$ of depth $L \ge 1$ built from alternating brick-wall layers of independent $m$-qubit blocks ($m \ge 2$ fixed, dividing $n$) where each block is drawn from a local unitary $2$-design on $U(2^m)$. Compare a *global cost* $O_G = c_0 I + c_1 \bigotimes_{k=1}^{n/m} O_k$ (such as $I - |0^n\rangle\langle 0^n|$) against a *local cost* $O_L = c_0 I + \sum_{i=1}^{S} c_i \hat{O}_i$ where each $\hat{O}_i$ acts nontrivially on at most $m$ qubits within a single block. For any density operator $\rho_B = \operatorname{Tr}_{\bar{B}}(\rho_0)$ reduced onto an $m$-qubit block $B$, write $D_{\mathrm{HS}}(\rho_B, I_B / 2^m) = \operatorname{Tr}(\rho_B^2) - 2^{-m}$ for its squared Hilbert–Schmidt distance to the maximally mixed state $I_B / 2^m$, and similarly $D_{\mathrm{HS}}(\hat{O}_i, \operatorname{Tr}(\hat{O}_i) I_B / 2^m) = \operatorname{Tr}(\hat{O}_i^2) - 2^{-m}(\operatorname{Tr} \hat{O}_i)^2$ for an $m$-qubit local observable $\hat{O}_i$.
+Consider an $n$-qubit *alternating layered ansatz* $U(\boldsymbol{\theta})$ of depth $L \ge 1$ built from alternating brick-wall layers of independent $m$-qubit blocks ($m \ge 2$ fixed, dividing $n$) where each block is drawn from a local unitary $2$-design on $U(2^m)$. Consider a *local cost* $O_L = c_0 I + \sum_{i=1}^{S} c_i \hat{O}_i$ where each $\hat{O}_i$ acts nontrivially on at most $m$ qubits within a single block. For any density operator $\rho_B = \operatorname{Tr}_{\bar{B}}(\rho_0)$ reduced onto an $m$-qubit block $B$, write $D_{\mathrm{HS}}(\rho_B, I_B / 2^m) = \operatorname{Tr}(\rho_B^2) - 2^{-m}$ for its squared Hilbert–Schmidt distance to the maximally mixed state $I_B / 2^m$, and similarly $D_{\mathrm{HS}}(\hat{O}_i, \operatorname{Tr}(\hat{O}_i) I_B / 2^m) = \operatorname{Tr}(\hat{O}_i^2) - 2^{-m}(\operatorname{Tr} \hat{O}_i)^2$ for an $m$-qubit local observable $\hat{O}_i$.
 
 (Cerezo–Sone–Volkoff–Cincio–Coles 2021, Theorem 2) Suppose $\theta_\nu$ lies in the backward light cone of a local term $c_i \hat{O}_i$ whose coefficient and local Hilbert–Schmidt distances satisfy $c_i^2\,\varepsilon(\rho_0)\,\varepsilon(\hat{O}_i) = \Omega(1/\operatorname{poly}(n))$, where $\varepsilon(\rho_0)$ is the minimum over all $m$-qubit blocks $B$ in the backward light cone of $D_{\mathrm{HS}}(\operatorname{Tr}_{\bar{B}}(\rho_0), I_B / 2^m) = \operatorname{Tr}(\rho_B^2) - 2^{-m}$ and $\varepsilon(\hat{O}_i) = D_{\mathrm{HS}}(\hat{O}_i, \operatorname{Tr}(\hat{O}_i) I_B / 2^m)$. Then
 
@@ -16,7 +16,7 @@ For a local $m$-qubit observable, the backward light cone at depth $L$ contains 
 
 ## Depends on
 
-- [Global cost functions have barren plateaus at shallow depth](local-versus-global-cost-barren-plateaus.md)
+- [Unitary t-designs](unitary-t-designs-and-weingarten-integration.md)
 
 ## Proof depends on
 
