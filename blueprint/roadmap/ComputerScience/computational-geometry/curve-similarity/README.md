@@ -3,6 +3,11 @@
 The discrete and continuous Fréchet distance between polygonal curves: definitions, free space, the Alt–Godau algorithm and the conditional quadratic lower bound.
 
 - [Discrete Fréchet distance](discrete-frechet-distance.md)
+- [Table](table-2.md)
+- [Fill Cell](fill-cell.md)
+- [Fill Table](fill-table.md)
+- [Backtrack](backtrack.md)
+- [Run](run.md)
 - [Discrete Fréchet distance by dynamic programming](discrete-frechet-distance-by-dynamic-programming.md)
 - [Minimum spanning trees contain bottleneck paths](minimum-spanning-trees-contain-bottleneck-paths.md)
 - [Weak discrete Fréchet distance as a bottleneck path](weak-discrete-frechet-distance-as-a-bottleneck-path.md)
