@@ -12,11 +12,11 @@ where $\mathcal{A}_2$ is the Airy$_2$ process, whose one-point marginals are the
 
 ## Depends on
 
-- [KPZ fixed point](kpz-fixed-point-and-universality-scaling.md)
+- [KPZ fixed point](kpz-fixed-point.md)
 
 ## Proof depends on
 
-- [KPZ fixed point](kpz-fixed-point-and-universality-scaling.md)
+- [KPZ fixed point](kpz-fixed-point.md)
 
 ## Sources
 

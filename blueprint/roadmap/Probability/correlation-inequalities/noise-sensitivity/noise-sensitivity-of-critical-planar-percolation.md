@@ -2,7 +2,7 @@
 
 The left-to-right crossing events of $n \times n$ boxes in critical planar Bernoulli($1/2$) percolation are noise sensitive.
 
-For each $n \ge 1$, let $f_n : \{0, 1\}^{E_n} \to \{0, 1\}$ be the indicator of an open left-to-right crossing of an $n \times n$ box in critical Bernoulli($1/2$) bond percolation on $\mathbb{Z}^2$ (or site percolation on the triangular lattice $\mathbb{T}$). Then there exists an exponent $c > 0$ such that the sum of squared influences satisfies $\mathbb{H}(f_n) = O(n^{-c}) \to 0$; consequently, $(f_n)_{n \ge 1}$ is noise sensitive.
+For each $n \ge 1$, let $f_n : \{0, 1\}^{E_n} \to \{0, 1\}$ be the indicator of an open left-to-right crossing of an $n \times n$ box in critical Bernoulli($1/2$) bond percolation on $\mathbb{Z}^2$ (or site percolation on the triangular lattice $\mathbb{T}$). Then $(f_n)_{n \ge 1}$ is noise sensitive.
 
 ## Depends on
 
