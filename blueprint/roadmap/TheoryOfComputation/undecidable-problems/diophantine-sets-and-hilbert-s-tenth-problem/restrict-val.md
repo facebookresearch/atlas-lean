@@ -1,4 +1,5 @@
-# Restrict Val
+# Element coded under the restriction of a coding
 
-The element of a subring `T` coded by `c` under the restriction of a coding of the ambient
-ring: the element coded by `c`, when it lies in `T`.
+For a coding $E$ of a commutative ring
+$K$, a subring $T \subseteq K$ and a natural number $c$, the element of $T$ coded by $c$: the
+element of $K$ that $E$ codes by $c$, when it lies in $T$, and nothing otherwise.

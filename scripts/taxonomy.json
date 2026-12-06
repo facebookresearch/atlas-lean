@@ -3413,6 +3413,7 @@
   "CSLibExt/Computability/Decidability/GroupOrderProblem": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Conjugacy, order and power problems"},
   "CSLibExt/Computability/Decidability/GroupPowerProblem": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Conjugacy, order and power problems"},
   "CSLibExt/Computability/Decidability/GroupSubsetMembership": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Membership and equation problems"},
+  "CSLibExt/Computability/Decidability/HilbertTenthOverRing": {"to": "TheoryOfComputation/undecidable-problems", "title": "Diophantine sets and Hilbert's tenth problem"},
   "CSLibExt/Computability/Decidability/ImmuneExistence": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Existence of immune sets"},
   "CSLibExt/Computability/Decidability/InfinitePCP": {"to": "TheoryOfComputation/undecidable-problems", "title": "Post correspondence problem"},
   "CSLibExt/Computability/Decidability/MatrixExponentialProblem": {"to": "TheoryOfComputation/undecidable-problems", "title": "Matrix and dynamical systems"},
