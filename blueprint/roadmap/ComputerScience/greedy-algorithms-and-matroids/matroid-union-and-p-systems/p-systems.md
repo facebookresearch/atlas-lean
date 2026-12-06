@@ -2,7 +2,9 @@
 
 An independence system $\mathcal{I}$ on a finite set $E$ (containing $\emptyset$ and closed under subsets) is a **$p$-system** if for every $Y \subseteq E$, any two maximal independent subsets $A, B$ of $Y$ satisfy $|A| \le p\,|B|$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Greedy algorithm on a matroid](../matroid-greedy-algorithm/matroid-greedy.md)
 
