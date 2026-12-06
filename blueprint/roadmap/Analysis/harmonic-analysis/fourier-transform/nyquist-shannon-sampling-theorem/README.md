@@ -10,8 +10,6 @@ For $W > 0$, a square-integrable signal whose spectrum is limited to the band $[
 - [Sinc Sample Term](sinc-sample-term.md)
 - [Sample Signal](sample-signal.md)
 - [Sampling Kernel Sin](sampling-kernel-sin.md)
-- [Band Limited Signal](band-limited-signal-2.md)
-- [Sinc Sample Term](sinc-sample-term-2.md)
 - [Sampling theorem for square-integrable band-limited functions](sampling-theorem-for-square-integrable-band-limited-functions.md)
 - [The sampling map: aliasing and noninjectivity](sampling-map-aliasing-and-noninjectivity.md)
 
