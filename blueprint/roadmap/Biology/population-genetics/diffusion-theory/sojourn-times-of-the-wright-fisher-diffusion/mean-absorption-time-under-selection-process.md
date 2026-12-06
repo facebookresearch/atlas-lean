@@ -6,13 +6,15 @@ $$\mathbb{E}_\mu[\tau] = T_\sigma(p),$$
 
 where $T_\sigma$ is the [mean absorption time under selection](selection-mean-absorption-time.md) and time is in units of $2N$ generations. Since the solution takes values in $[0, 1]$ and $X_0 = p$ almost surely under a probability measure, $p \in [0, 1]$; at $p = 0$ or $p = 1$ both sides are $0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Martingale problem for the Wright–Fisher diffusion](../fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md)
 - [Absorption time of a frequency path](../fixation-and-absorption-in-the-wright-fisher-dif/absorption-time.md)
 - [Mean absorption time of the Wright–Fisher diffusion with selection](selection-mean-absorption-time.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The mean absorption time under selection solves L_σ T = −1](generator-selection-mean-absorption-time.md)
 - [Mean absorption time under selection vanishes at frequency zero](selection-mean-absorption-time-left.md)
