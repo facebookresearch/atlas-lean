@@ -20049,6 +20049,7 @@
 "Cslib.Algorithms.Lean.DirectedAdjacency.DijkstraPriorityQueue.runWithQueue": "684f8fe4af08a854",
 "Cslib.Algorithms.Lean.DirectedAdjacency.DijkstraPriorityQueue.runWithQueue_chargedCost_le": "c5ce0539edad9433",
 "Cslib.Algorithms.Lean.DirectedAdjacency.DijkstraPriorityQueue.runWithQueue_operation_bounds": "fc8d083cfd6b5341",
+"Cslib.Algorithms.Lean.DirectedAdjacency.DijkstraPriorityQueue.runWithQueue_operation_cost_bounds": "52ac2ae9a566bafe",
 "Cslib.Algorithms.Lean.DirectedAdjacency.DijkstraResult": "400214c9e140e7f9",
 "Cslib.Algorithms.Lean.DirectedAdjacency.DijkstraResult.pathTo?": "3486cb95cff248a2",
 "Cslib.Algorithms.Lean.DirectedAdjacency.Edge": "0abb4cac445613fd",
