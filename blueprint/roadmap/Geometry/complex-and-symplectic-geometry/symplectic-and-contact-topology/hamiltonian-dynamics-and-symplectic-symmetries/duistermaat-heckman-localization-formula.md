@@ -23,10 +23,6 @@ $$
 - [Duistermaat–Heckman cohomology variation and polynomiality theorem](duistermaat-heckman-measure-polynomiality.md)
 - [Stokes’ theorem for a smooth manifold with boundary](../../../differential-topology/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
-## Expansion
-
-Derived here, not stated in the sources: for the unit sphere $S^2$ with $\omega = d\theta \wedge dh$ and $S^1$-rotation moment map $\mu = h \in [-1, 1]$ (weights $+1$ at $h = 1$ and $-1$ at $h = -1$), both sides equal $4\pi (\sin t)/t$ for $t \neq 0$, approaching the area $4\pi$ as $t \to 0$. Under the opposite moment-map sign convention $\iota_{X_\xi}\omega = -d\langle \mu, \xi \rangle$, the denominator factor $i\,\alpha_{p,j}(X)$ is replaced by $-i\,\alpha_{p,j}(X)$.
-
 ## Sources
 
 - J. J. Duistermaat and G. J. Heckman, *On the variation in the cohomology of the symplectic form of the reduced phase space*, Invent. Math. 69 (1982), 259–268, §3, [doi:10.1007/BF01399506](https://doi.org/10.1007/BF01399506).
