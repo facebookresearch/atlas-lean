@@ -12,17 +12,13 @@ Here $\Pi$ is a word over $\{\exists, \forall, \exists^*, \forall^*\}$ describin
 
 A class is *decidable* if satisfiability of its sentences is decidable, and *undecidable* otherwise.
 
-## Depends on
-
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 By Church and Turing, satisfiability of first-order sentences is undecidable, and the classification sorts every prefix-vocabulary class into decidable and undecidable ones. Among the maximal decidable classes are the Bernays–Schönfinkel class $[\exists^*\forall^*, \mathrm{all}, (0)]_=$, the Gödel class $[\exists^*\forall^2\exists^*, \mathrm{all}, (0)]$ (Gödel, Kalmár, Schütte), the monadic class $[\mathrm{all}, (\omega), (\omega)]$ (Löb; Gurevich) and $[\exists^*\forall\exists^*, \mathrm{all}, \mathrm{all}]$ (Gurevich). Rabin's class $[\mathrm{all}, (\omega), (1)]_=$ and Shelah's class $[\exists^*\forall\exists^*, \mathrm{all}, (1)]_=$ are decidable but contain infinity axioms.
+
+Statement prerequisites:
+
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Sources
 
