@@ -20,11 +20,9 @@ K. P. Eswaran and R. E. Tarjan, "Augmentation problems", SIAM Journal on Computi
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.StrongConnectivityAugmentationWanted
+public import CSLibExt.Complexity.NPComplete.StrongConnectivityAugmentationWeightsOneTwoDefs
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -69,22 +67,6 @@ polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
 `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
 `Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
-
-/-- Well-formedness of an instance: a well-formed STRONG CONNECTIVITY AUGMENTATION instance
-with no arcs in `G` and every weight equal to `1` or `2`. -/
-def WellFormed (i : StrongConnectivityAugmentationInstance) : Prop :=
-  StrongConnectivityAugmentation.WellFormed i ∧ i.2.1 = [] ∧
-    ∀ u < i.1, ∀ v < i.1, weight i.2.2.1 u v = 1 ∨ weight i.2.2.1 u v = 2
-
-open Classical in
-/-- STRONG CONNECTIVITY AUGMENTATION with weights 1 or 2 and no arcs as a decision problem over
-bitstrings. -/
-noncomputable def strongConnectivityAugmentationWeightsOneTwoDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := StrongConnectivityAugmentationInstance) x with
-  | some i => decide (WellFormed i ∧ StrongConnectivityAugmentationFeasible i)
-  | none => false
 
 /-- **STRONG CONNECTIVITY AUGMENTATION with weights 1 or 2 and no arcs belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
