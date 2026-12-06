@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Economics.Finance.MultipleBlockholders
+import Mathlib.Probability.Distributions.Gaussian.Fernique
 import Mathlib.Tactic.NormNum
 
 /-! # Tests for the Edmans–Manso model of multiple blockholders
@@ -19,7 +20,8 @@ Two instances of the model, with stakes `α = β = 1/4`:
   conjectures `â = 0`, `b̂ = 0`, the unique linear trading equilibrium has the order
   `x(v) = v / 2` and the price `p = y`, so `λ = σ_η / (2 σ_ε) = 1` and `γ = σ_ε / σ_η = 1/2`; the
   expected trading profit is `1` and price informativeness `1/2`. Ordering `v` instead is no
-  linear equilibrium.
+  linear equilibrium. At the actions `a = b₀ = 1`, for the constant order `1` and the constant
+  price `8`, the manager's objective is `1` and the blockholder's `25 log 2 - 9`.
 * four blockholders, `φ_a = 8`, `φ_b = 20`, `σ_η = 3`, `σ_ε = 2`: for the conjectures `â = 1`,
   `b̂ = 0`, so that `μ = 8 log 2`, the unique linear trading equilibrium has the orders
   `xᵢ(v) = (v - 8 log 2) / 3` and the price `p = 8 log 2 + 3 y / 5`; the expected trading profit
@@ -118,6 +120,48 @@ example (a : ℝ≥0) (b : Fin kyle.I → ℝ≥0) :
     norm_num [kyle]
   · rw [hinfo]
     norm_num [kyle]
+
+-- With the actions `a = b₀ = 1`, firm value is `ṽ = 20 log 2 + η̃`.
+private theorem kyle_firmValue (η : ℝ) : kyle.firmValue 1 1 η = 20 * Real.log 2 + η := by
+  norm_num [BlockholderModel.firmValue, kyle]
+  ring
+
+private theorem kyle_integrable_fst : Integrable (fun ω : ℝ × ℝ => ω.1) kyle.noiseLaw := by
+  unfold BlockholderModel.noiseLaw
+  exact (ProbabilityTheory.IsGaussian.integrable_id :
+    Integrable (fun x : ℝ => x) (ProbabilityTheory.gaussianReal 0 kyle.varη)).comp_fst _
+
+-- The mean of firm value at the actions `a = b₀ = 1`: `E[ṽ] = 20 log 2`.
+private theorem kyle_integral_firmValue :
+    ∫ ω, kyle.firmValue 1 1 ω.1 ∂kyle.noiseLaw = 20 * Real.log 2 := by
+  have h0 : ∫ ω, ω.1 ∂kyle.noiseLaw = 0 := by
+    unfold BlockholderModel.noiseLaw
+    rw [integral_fun_fst (fun x : ℝ => x), probReal_univ, one_smul,
+      ProbabilityTheory.integral_id_gaussianReal]
+  simp_rw [kyle_firmValue]
+  rw [integral_add (integrable_const _) kyle_integrable_fst, integral_const, h0]
+  simp
+
+-- The objectives at the actions `a = b₀ = 1`, for the constant order `1` and the constant price
+-- `8`: the manager obtains `α · 8 - a = 1`, and the blockholder
+-- `E[ṽ - 8] + E[ṽ] / 4 - b₀ = 25 log 2 - 9`. Either value changes if the sign of the
+-- corresponding action cost is reversed.
+example : kyle.managerObjective (fun _ _ _ => 1) (fun _ _ => 8) 1 1 = 1 ∧
+    kyle.blockholderObjective (fun _ _ _ => 1) (fun _ _ => 8) 1 1 ⟨0, by decide⟩ =
+      25 * Real.log 2 - 9 := by
+  refine ⟨?_, ?_⟩
+  · simp only [BlockholderModel.managerObjective, integral_const, probReal_univ, one_smul,
+      NNReal.coe_one]
+    norm_num [kyle]
+  · have hv : Integrable (fun ω : ℝ × ℝ => kyle.firmValue 1 1 ω.1) kyle.noiseLaw := by
+      simp_rw [kyle_firmValue]
+      exact (integrable_const _).add kyle_integrable_fst
+    simp only [BlockholderModel.blockholderObjective, BlockholderModel.tradingProfit, one_mul,
+      Pi.one_apply, NNReal.coe_one]
+    rw [integral_sub hv (integrable_const _), integral_const_mul, kyle_integral_firmValue,
+      integral_const, probReal_univ, one_smul]
+    norm_num [kyle]
+    ring
 
 /-! ### Four blockholders -/
 
