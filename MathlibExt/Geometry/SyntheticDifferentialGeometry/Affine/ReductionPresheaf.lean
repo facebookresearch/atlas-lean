@@ -22,7 +22,12 @@ public import MathlibExt.RingTheory.Ideal.Quotient.ReducedAlgebra
 On the opposite of the category of commutative real algebras, a presheaf can be evaluated on
 an affine locus after reducing its coordinate algebra modulo nilpotents. Precomposition by
 this reduction is a left-exact idempotent monad. The representable of the real dual numbers
-becomes the represented point, with inverse given by the dual-number augmentation.
+becomes the represented point, with inverse given by the dual-number augmentation. A presheaf
+is called coreduced here when its unit into infinitesimal shape is an isomorphism.
+
+For the distinction between reduction `Red` and the infinitesimal path ∞-groupoid `Π_inf`, see
+D. Schreiber, *Differential cohomology in a cohesive infinity-topos*, arXiv:1310.7930v1,
+Definition 3.10.1. Here infinitesimal shape is defined by precomposition on affine presheaves.
 -/
 
 noncomputable section
@@ -133,16 +138,19 @@ def shapeMonad : Monad Presheaf.{w} where
 
 instance : IsIso shapeMonad.{w}.μ := inferInstanceAs (IsIso shapeIdempotence.{w}.hom)
 
-/-- The full subcategory of affine presheaves whose shape unit is an isomorphism. -/
-abbrev ReducedPresheaf := shapeMonad.{w}.FixedPoints
+/-- The full subcategory of coreduced affine presheaves, namely those whose shape unit is an
+isomorphism. -/
+abbrev CoreducedPresheaf := shapeMonad.{w}.FixedPoints
 
-/-- Infinitesimal shape with its fixed-point witness, as a functor into reduced presheaves. -/
-def shapeReflector : Presheaf.{w} ⥤ ReducedPresheaf.{w} :=
+/-- Infinitesimal shape with its fixed-point witness, as a functor into coreduced presheaves. -/
+def shapeReflector : Presheaf.{w} ⥤ CoreducedPresheaf.{w} :=
   ObjectProperty.lift _ infinitesimalShape (fun X ↦
     inferInstanceAs (IsIso (shapeUnit.app (infinitesimalShape.obj X))))
 
-/-- On a fixed presheaf, the shape unit is an isomorphism. -/
-def fixedUnitIso (Y : ReducedPresheaf.{w}) : Y.obj ≅ infinitesimalShape.obj Y.obj :=
+/-- The isomorphism `Y.obj ≅ infinitesimalShape.obj Y.obj` given by `asIso` of the shape unit,
+using the fixed-point witness of the coreduced presheaf `Y`. At each test locus, its forward
+map restricts along the inclusion of the reduced locus. -/
+def fixedUnitIso (Y : CoreducedPresheaf.{w}) : Y.obj ≅ infinitesimalShape.obj Y.obj :=
   @asIso Presheaf.{w} _ _ _ (shapeMonad.η.app Y.obj) Y.property
 
 /-- Shape is left adjoint to inclusion of the presheaves fixed by its unit. -/
