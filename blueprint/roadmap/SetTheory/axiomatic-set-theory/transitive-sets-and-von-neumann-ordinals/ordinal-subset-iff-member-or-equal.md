@@ -5,4 +5,4 @@ Work in Zermelo–Fraenkel set theory, where every member of a set is itself a s
 ## Sources
 
 - Herbert B. Enderton, Elements of Set Theory, Academic Press, 1977.
-- The mathlib Community, *mathlib4* at revision 56a005855ea17e0b0958f73ec801ae140b0a1679, for ordinals as transitive sets all of whose members are transitive: `ZFSet.IsOrdinal`, https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/SetTheory/ZFC/Ordinal.lean#L111-L115.
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for ordinals as transitive sets all of whose members are transitive: `ZFSet.IsOrdinal`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/ZFC/Ordinal.lean#L111-L115.
