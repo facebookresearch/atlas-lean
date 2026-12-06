@@ -22552,6 +22552,7 @@
   "WantedExt/AlgebraicGeometry/EllipticCurve/MazurTorsionBoundWanted": {"to": "NumberTheory/arithmetic-geometry", "title": "Mazur's torsion theorem"},
   "WantedExt/AlgebraicGeometry/EllipticCurve/WaterhouseTracesWanted": {"to": "AlgebraicGeometry/elliptic-curves", "title": "Point counts and Frobenius traces"},
   "WantedExt/AlgebraicGeometry/EssentialDimensionSymmetricWanted": {"to": "FieldTheory/galois-theory", "title": "Essential dimension of symmetric groups"},
+  "WantedExt/AlgebraicGeometry/EtaleSubcanonicalWanted": {"to": "AlgebraicGeometry/grothendieck-topologies", "title": "The étale fundamental group and first étale cohomology"},
   "WantedExt/AlgebraicGeometry/FaltingsHeightWanted": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Stable Faltings height"},
   "WantedExt/AlgebraicGeometry/FaltingsWanted": {"to": "AlgebraicGeometry/arithmetic-geometry", "title": "Faltings's theorem"},
   "WantedExt/AlgebraicGeometry/GaudronRemondIsogenyWanted": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Gaudron–Rémond isogeny estimate"},

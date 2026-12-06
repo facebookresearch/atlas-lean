@@ -14,7 +14,9 @@ The étale topology is coarser than the fpqc topology, which is subcanonical, so
 small étale site carries the topology induced along the inclusion $X_{\mathrm{et}} \to (\mathrm{Sch}/X)$,
 whose image is closed under the constructions the étale topology uses, which gives items 2 and 3.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Étale morphisms of schemes](../../../schemes-and-morphisms/etale-morphism-of-schemes.md), for the
   small étale site
