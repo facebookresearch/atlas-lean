@@ -24,3 +24,16 @@
 - [Partial fitness orders and genetic interactions](partial-fitness-orders-and-genetic-interactions/README.md)
 - [Connectedness fitness landscape model](connectedness-fitness-landscape-model.md)
 - [Global epistasis from widespread epistasis](global-epistasis-from-widespread-epistasis.md)
+
+## Sequential fixation and stochastic tunneling
+
+The crossing of fitness valleys is a topic whose results depend on the model chosen. A population at a fitness
+peak reaches a fitter genotype that differs from it by several mutations, through intermediates of lower fitness,
+either by sequential fixation, in which an intermediate first fixes, or by stochastic tunneling, in which the
+fitter genotype arises within a lineage of intermediates that never fixes. The two are different mechanisms with
+different claims. For valley crossing in large populations, see Weinreich and Chao (2005).
+
+## Sources
+
+- D. M. Weinreich and L. Chao, "Rapid evolutionary escape by large populations from local fitness peaks is likely
+  in nature", *Evolution* 59 (2005), <https://doi.org/10.1554/04-392>.

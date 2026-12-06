@@ -35,22 +35,14 @@ probability $o(1/N)$, so with probability tending to one no type $m$ individual 
 since the mutation fixed at $\sigma_{m-1}$ fixes within a time that is $o(1/\mu)$ in probability and the next
 mutation then comes at rate $N\mu$, $\mu(\tau_m - \sigma_{m-1}) \to 0$ in probability.
 
-## Expansion
-
-The following are derived here, not stated in the sources.
-
-- For $m = 2$ the limit is exponential with rate $1$: $\tau_2$ is of order $1/\mu$, the mean waiting time for one
-  mutation to fix, while in the [stochastic tunneling limit for two mutations](stochastic-tunneling-limit-of-the-waiting-time-for-two-mutations.md)
-  with equal rates and $\mu N^2 \to \infty$, $N\mu \to 0$, it is of order $1/(N\mu^{3/2})$, which is smaller than
-  $1/\mu$ by the factor $1/(N\sqrt\mu) \to 0$.
-
 ## Depends on
 
 - [Moran model with successive neutral mutations](moran-model-with-successive-neutral-mutations.md)
 
 ## Proof depends on
 
-- [Thinning with a position-dependent retention probability](../../../../Probability/point-processes/poisson-point-processes/thinning-with-position-dependent-retention.md)
+- [Thinning](../../../../Probability/point-processes/poisson-processes/thinning-2.md)
+- [Arrival times of exponential interarrivals are Erlang](../../../../Probability/point-processes/poisson-processes/has-law-arrival-time.md)
 
 ## Sources
 

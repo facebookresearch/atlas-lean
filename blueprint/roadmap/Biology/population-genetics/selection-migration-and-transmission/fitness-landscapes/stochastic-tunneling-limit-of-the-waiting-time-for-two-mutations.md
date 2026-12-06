@@ -18,10 +18,12 @@ $\lambda = 0$ it gives the approximation $P(\tau_2 \le t) \approx 1 - \exp(-Nu_1
 $1/\sqrt{u_2} \ll N \ll 1/u_1$, their (1.1), which follows from the analysis of Komarova, Sengupta and Nowak (2003),
 Iwasa, Michor and Nowak (2004) and Iwasa, Michor, Komarova and Nowak (2005), and which they do not call a theorem
 because that argument is not completely rigorous: for example, it uses a branching process approximation without
-proving it valid (Section 1). The condition
-$N\sqrt{u_2} \to \infty$ is condition (iv) of their Theorem 2 for $m = 2$, which, they explain, ensures that a type
-$2$ individual appears before any type $1$ mutation fixes, what Iwasa, Michor and Nowak called stochastic
-tunneling (Section 1, after Theorem 2).
+proving it valid (Section 1). Of the condition $N\sqrt{u_2} \to \infty$ they write, in the heuristic before
+Theorem 1, that "for the branching process approximation to hold, we need $1/\sqrt{u_2} \ll N$, where here and
+throughout the paper, $f(N) \ll g(N)$ means that $f(N)/g(N) \to 0$ as $N \to \infty$" (Section 1). After their
+Theorem 2 they write: "Condition (iv) ensures that an individual of type $m$ will appear before any type 1 mutation
+achieves fixation. In the case $m = 2$, Iwasa et al. [13] called this stochastic tunneling." (Section 1), their
+reference [13] being Iwasa, Michor and Nowak (2004).
 
 ## Proof sketch
 
@@ -35,17 +37,6 @@ Kolmogorov's backward equation gives $g_2' = -u_2g_2 - g_2^2 + u_2$ for $g_2(t) 
 solution satisfies $g_2(t) \sim \sqrt{u_2}(1 - e^{-2s})/(1 + e^{-2s})$ when $t\sqrt{u_2} \to s$, (2.4). Type $1$
 mutations form a Poisson process of rate $Nu_1$, and by thinning, $Q(\tau_2 \le t) = 1 - \exp(-Nu_1\int_0^t g_2(s)\,ds)$
 (Lemma 2.2); changing variables in its density and letting $N \to \infty$ gives $f_2$.
-
-## Expansion
-
-The following are derived here, not stated in the sources.
-
-- For $\lambda > 0$, $h(s) = \tanh(s/\lambda)$ and $\int_0^t h(s)\,ds = \lambda\log\cosh(t/\lambda)$, so the limit law has
-  tail $\cosh(t/\lambda)^{-\lambda}$ and density $f_2(t) = \tanh(t/\lambda)\cosh(t/\lambda)^{-\lambda}$. As
-  $\lambda \to 0$ the tail tends to $e^{-t}$ for each $t > 0$, the case $\lambda = 0$, since
-  $\lambda\log\cosh(t/\lambda) = t - \lambda\log 2 + \lambda\log(1 + e^{-2t/\lambda})$.
-- With $u_1 = u_2 = u$, the conditions read $N^{-2} \ll u$ and $Nu \to \lambda$; with $\lambda = 0$, the scaling
-  is $Nu^{3/2}\tau_2$.
 
 ## Depends on
 
