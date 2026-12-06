@@ -14,14 +14,6 @@ Then $\alpha_t^0 = 0$ and $\sum_{i=1}^t \alpha_t^i = 1$ for $t \ge 1$, while $\a
 2. $\displaystyle\max_{1 \le i \le t} \alpha_t^i \le \frac{2H}{t}$ and $\displaystyle\sum_{i=1}^{t} (\alpha_t^i)^2 \le \frac{2H}{t}$ for every $t \ge 1$;
 3. $\displaystyle\sum_{t=i}^{\infty} \alpha_t^i = 1 + \frac{1}{H}$ for every $i \ge 1$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Since $\alpha_1 = 1$, the product defining $\alpha_t^0$ vanishes for $t \ge 1$, and the weights telescope to one. For item 3, $\alpha_t^i = \frac{H+1}{i+H}\prod_{j=i+1}^{t}\frac{j-1}{H+j}$, and the series $\sum_{t \ge i}$ evaluates to $\frac{H+1}{i+H}\cdot\frac{i+H}{H} = \frac{H+1}{H}$ by the identity (B.1) of the source with $n = i + H$ and $k = H$. Item 1 follows by induction on $t$ from $\alpha_t^i = (1 - \alpha_t)\alpha_{t-1}^i$ for $i < t$, using $H \ge 1$. For item 2, rearranging the product gives $\alpha_t^i \le (H+1)/(t+H) \le 2H/t$, and then $\sum_i (\alpha_t^i)^2 \le \max_i \alpha_t^i \cdot \sum_i \alpha_t^i$.

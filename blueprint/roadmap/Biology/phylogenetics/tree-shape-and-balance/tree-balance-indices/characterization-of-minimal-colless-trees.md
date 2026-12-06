@@ -6,7 +6,7 @@ $$QB(n) = \{(n_a, n_b) \in \mathbb N^2 : n_a \ge n_b \ge 1,\ n_a + n_b = n,\ c_{
 
 It is nonempty, since $(\lceil n/2 \rceil, \lfloor n/2 \rfloor) \in QB(n)$. A tree with $n$ leaves is a **minimal Colless tree** if its Colless index equals $c_n$.
 
-**Proposition.** Let $T = (T_a, T_b)$ be a bifurcating tree with $n \ge 2$ leaves, $T_a$ with $n_a$ leaves and $T_b$ with $n_b$ leaves, $n_a \ge n_b$. The following are equivalent:
+**Proposition.** Let $T$ be a rooted bifurcating tree with $n \ge 2$ leaves. Its two root subtrees $T_a$ and $T_b$ have $n_a$ and $n_b$ leaves respectively, with $n_a \ge n_b$. Write $\kappa_T(u)$ for the number of leaves descending from vertex $u$. The following are equivalent:
 
 1. $T$ is a minimal Colless tree.
 2. $T_a$ and $T_b$ are minimal Colless trees and $(n_a, n_b) \in QB(n)$.
@@ -16,8 +16,14 @@ In particular, if $n$ is a power of $2$ the only minimal Colless tree is the ful
 
 ## Depends on
 
-- [Colless index and its root decomposition](colless-index.md)
+- [Colless index](colless-index.md)
 - [Minimum Colless index](minimum-colless-index.md)
+
+## Proof depends on
+
+- [Root decomposition with the larger subtree first](colless-index-join-of-le.md), to compare a tree with a replacement of one pending subtree.
+- [Minimum Colless index](minimum-colless-index.md), for the minimum at each possible subtree size.
+- [Zero Colless index](colless-index-eq-zero-iff-2.md), for uniqueness of the fully symmetric shape when the leaf count is a power of two.
 
 ## Expansion
 

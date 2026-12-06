@@ -100,19 +100,37 @@ theorem dpairsCount_modular_right (𝒜 ℬ 𝒞 : Finset (Finset α)) :
   rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl (fun S _ => Finset.sum_union_inter)
 
+/-- Let `am`, `an`, `bm`, and `bn` be finite families of finsets over a type with decidable
+equality. If `D` takes values in a partially ordered cancellative additive commutative monoid and
+is modular and monotone under inclusion in each argument, then `D an bn + D am bn + D an bm` is
+at most `D (am ∪ an) (bm ∪ bn) + D (am ∩ an) (bm ∪ bn) + D (am ∪ an) (bm ∩ bn)`. -/
+private theorem fiber_downDown_ineq_of_modular_mono {M : Type*} [AddCommMonoid M] [PartialOrder M]
+    [IsOrderedCancelAddMonoid M] (D : Finset (Finset α) → Finset (Finset α) → M)
+    (hmod_left : ∀ 𝒜 ℬ 𝒞, D (𝒜 ∪ ℬ) 𝒞 + D (𝒜 ∩ ℬ) 𝒞 = D 𝒜 𝒞 + D ℬ 𝒞)
+    (hmod_right : ∀ 𝒜 ℬ 𝒞, D 𝒞 (𝒜 ∪ ℬ) + D 𝒞 (𝒜 ∩ ℬ) = D 𝒞 𝒜 + D 𝒞 ℬ)
+    (hmono_left : ∀ {𝒜 𝒜'} ℬ, 𝒜 ⊆ 𝒜' → D 𝒜 ℬ ≤ D 𝒜' ℬ)
+    (hmono_right : ∀ 𝒞 {ℬ ℬ'}, ℬ ⊆ ℬ' → D 𝒞 ℬ ≤ D 𝒞 ℬ')
+    (am an bm bn : Finset (Finset α)) :
+    D an bn + D am bn + D an bm
+      ≤ D (am ∪ an) (bm ∪ bn) + D (am ∩ an) (bm ∪ bn) + D (am ∪ an) (bm ∩ bn) := by
+  have hid : D (am ∪ an) (bm ∪ bn) + D (am ∩ an) (bm ∪ bn) + D (am ∪ an) (bm ∩ bn)
+        + D (am ∩ an) (bm ∩ bn) = D am bm + D am bn + (D an bm + D an bn) := by
+    rw [add_assoc _ (D (am ∪ an) (bm ∩ bn)), hmod_left, hmod_left, add_add_add_comm,
+      hmod_right, hmod_right]
+  have hmono : D (am ∩ an) (bm ∩ bn) ≤ D am bm :=
+    le_trans (hmono_left _ Finset.inter_subset_left) (hmono_right _ Finset.inter_subset_left)
+  refine le_of_add_le_add_right (a := D (am ∩ an) (bm ∩ bn)) ?_
+  rw [hid]
+  calc D an bn + D am bn + D an bm + D (am ∩ an) (bm ∩ bn)
+      ≤ D an bn + D am bn + D an bm + D am bm := by gcongr
+    _ = D am bm + D am bn + (D an bm + D an bn) := by abel
+
 theorem dpairsCount_fiber_downDown_ineq (am an bm bn : Finset (Finset α)) :
     dpairsCount an bn + dpairsCount am bn + dpairsCount an bm
       ≤ dpairsCount (am ∪ an) (bm ∪ bn) + dpairsCount (am ∩ an) (bm ∪ bn)
-        + dpairsCount (am ∪ an) (bm ∩ bn) := by
-  have e1 := dpairsCount_modular_left am an (bm ∪ bn)
-  have e2 := dpairsCount_modular_left am an (bm ∩ bn)
-  have e3 := dpairsCount_modular_right bm bn am
-  have e4 := dpairsCount_modular_right bm bn an
-  have e5 := dpairsCount_modular_right bm bn (am ∩ an)
-  have hmono : dpairsCount (am ∩ an) (bm ∩ bn) ≤ dpairsCount am bm :=
-    le_trans (dpairsCount_mono_left _ Finset.inter_subset_left)
-             (dpairsCount_mono_right _ Finset.inter_subset_left)
-  omega
+        + dpairsCount (am ∪ an) (bm ∩ bn) :=
+  fiber_downDown_ineq_of_modular_mono dpairsCount dpairsCount_modular_left
+    dpairsCount_modular_right dpairsCount_mono_left dpairsCount_mono_right am an bm bn
 
 /-- Down-compressing both families at `i` does not decrease the number of disjoint pairs. -/
 theorem dpairsCount_downDown_mono (𝒜 ℬ : Finset (Finset α)) (i : α) :
@@ -181,35 +199,12 @@ theorem wdpairs'_fiber_downDown_ineq {w : α → Bool → ℝ} (hw : ∀ x b, 0 
   have hC2 : wdpairs' w i an bn ≤ wdpairs' w i (am ∪ an) (bm ∪ bn) :=
     le_trans (wdpairs'_mono_left hw i _ Finset.subset_union_right)
              (wdpairs'_mono_right hw i _ Finset.subset_union_right)
-  have hMono : wdpairs' w i (am ∩ an) (bm ∩ bn) ≤ wdpairs' w i am bm :=
-    le_trans (wdpairs'_mono_left hw i _ Finset.inter_subset_left)
-             (wdpairs'_mono_right hw i _ Finset.inter_subset_left)
-  set w0 := w i false
-  set w1 := w i true
-  set Dcc := wdpairs' w i (am ∪ an) (bm ∪ bn)
-  set DUc := wdpairs' w i (am ∩ an) (bm ∪ bn)
-  set DcU := wdpairs' w i (am ∪ an) (bm ∩ bn)
-  set Dapbp := wdpairs' w i am bm
-  set DUX := wdpairs' w i (am ∩ an) (bm ∩ bn)
-  set Danbn := wdpairs' w i an bn
-  set Dambn := wdpairs' w i am bn
-  set Danbm := wdpairs' w i an bm
-  have hlin : Dcc + DUc + DcU + DUX = Dapbp + Dambn + Danbm + Danbn := by
-    have ml1 : Dcc + DUc = wdpairs' w i am (bm ∪ bn) + wdpairs' w i an (bm ∪ bn) :=
-      wdpairs'_modular_left w i am an (bm ∪ bn)
-    have ml2 : DcU + DUX = wdpairs' w i am (bm ∩ bn) + wdpairs' w i an (bm ∩ bn) :=
-      wdpairs'_modular_left w i am an (bm ∩ bn)
-    have mr1 : wdpairs' w i am (bm ∪ bn) + wdpairs' w i am (bm ∩ bn) = Dapbp + Dambn :=
-      wdpairs'_modular_right w i bm bn am
-    have mr2 : wdpairs' w i an (bm ∪ bn) + wdpairs' w i an (bm ∩ bn) = Danbm + Danbn :=
-      wdpairs'_modular_right w i bm bn an
-    linarith [ml1, ml2, mr1, mr2]
-  have key : (w0 * w0 * Dcc + w1 * w0 * DUc + w0 * w1 * DcU)
-              - (w0 * w0 * Danbn + w1 * w0 * Dambn + w0 * w1 * Danbm)
-           = w0 * (w0 - w1) * (Dcc - Danbn) + w0 * w1 * (Dapbp - DUX) := by
-    linear_combination (w0 * w1) * hlin
-  linarith [key, mul_nonneg (mul_nonneg hw0 (sub_nonneg.mpr hdom)) (sub_nonneg.mpr hC2),
-    mul_nonneg (mul_nonneg hw0 hw1) (sub_nonneg.mpr hMono)]
+  have hgap := fiber_downDown_ineq_of_modular_mono (wdpairs' w i) (wdpairs'_modular_left w i)
+    (wdpairs'_modular_right w i) (wdpairs'_mono_left hw i) (wdpairs'_mono_right hw i) am an bm bn
+  -- With `w0 = w i false` and `w1 = w i true`, the right side minus the left side is
+  -- `w0 * (w0 - w1) * (gap in hC2) + w0 * w1 * (gap in hgap)`.
+  linarith [mul_nonneg (mul_nonneg hw0 (sub_nonneg.mpr hdom)) (sub_nonneg.mpr hC2),
+    mul_nonneg (mul_nonneg hw0 hw1) (sub_nonneg.mpr hgap)]
 
 /-- Down-compressing both families at `i` does not decrease the weighted number of disjoint
 pairs when `w i true ≤ w i false`. -/

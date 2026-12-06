@@ -4,7 +4,6 @@ Finite two-player games of perfect information with a computable winning functio
 
 - [Finite games with a computable winning function](finite-games-with-a-computable-winning-function.md)
 - [Deciding the winner of a finite game with a computable winning function is undecidable](deciding-the-winner-of-a-finite-game-is-undecidable.md)
-- [Finite Computable Game](finite-computable-game.md)
 - [Payoff](payoff.md)
 - [Mem payoff iff of agree](mem-payoff-iff-of-agree.md)
 - [Payoff eq i Union cylinder](payoff-eq-i-union-cylinder.md)

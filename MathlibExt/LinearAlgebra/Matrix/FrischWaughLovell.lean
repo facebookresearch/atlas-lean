@@ -125,6 +125,18 @@ theorem frischWaughLovell_eq_div {W : Matrix m m ℝ} (hW : Wᵀ = W) {A : Matri
     t = (z - A *ᵥ u) ⬝ᵥ (W *ᵥ (y - A *ᵥ v)) / ((z - A *ᵥ u) ⬝ᵥ (W *ᵥ (z - A *ᵥ u))) := by
   rw [eq_div_iff hne, frischWaughLovell_residual (v := v) hW hA hz hu]
 
+omit [Fintype π] in
+/-- Assume the row index type `m` and the covariate index type `κ` are finite. If `W` is
+symmetric and `Z⊥ = Z - A U` satisfies `Aᵀ W Z⊥ = 0`, then `Z⊥ᵀ W (A v) = 0` for every
+`v : κ → ℝ`. -/
+private theorem residual_orth_mulVec {W : Matrix m m ℝ} (hW : Wᵀ = W) {A : Matrix m κ ℝ}
+    {Z : Matrix m π ℝ} {U : Matrix κ π ℝ} (hU : Aᵀ * (W * (Z - A * U)) = 0) (v : κ → ℝ) :
+    (Z - A * U)ᵀ *ᵥ (W *ᵥ (A *ᵥ v)) = 0 := by
+  have hmat : (Z - A * U)ᵀ * W * A = (Aᵀ * (W * (Z - A * U)))ᵀ := by
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose, hW]
+  rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hmat, hU, Matrix.transpose_zero,
+    Matrix.zero_mulVec]
+
 /-- **Frisch–Waugh–Lovell, block form** for weighted least squares with a symmetric weight
 matrix `W`: if `(b, g)` solves the normal equations of the regression of `y` on `[A | Z]` and
 `Z⊥ = Z - A U` is the weighted residual of the block `Z` on `A` (`Aᵀ W Z⊥ = 0`), then the
@@ -140,18 +152,7 @@ theorem frischWaughLovell_block
   have hZp : ((Z - A * U)ᵀ * W * (Z - A * U)) *ᵥ g
       = (Z - A * U)ᵀ *ᵥ (W *ᵥ ((Z - A * U) *ᵥ g)) := by
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-  have horthA : ∀ v : κ → ℝ, (Z - A * U)ᵀ *ᵥ (W *ᵥ (A *ᵥ v)) = 0 := by
-    intro v
-    have h1 : (Z - A * U)ᵀ *ᵥ (W *ᵥ (A *ᵥ v))
-        = ((Z - A * U)ᵀ * W * A) *ᵥ v := by
-      calc (Z - A * U)ᵀ *ᵥ (W *ᵥ (A *ᵥ v))
-          = ((Z - A * U)ᵀ * W) *ᵥ (A *ᵥ v) := Matrix.mulVec_mulVec _ _ _
-        _ = ((Z - A * U)ᵀ * W * A) *ᵥ v := Matrix.mulVec_mulVec _ _ _
-    have h2 : (Z - A * U)ᵀ * W * A = 0 := by
-      have hmat : (Z - A * U)ᵀ * W * A = (Aᵀ * (W * (Z - A * U)))ᵀ := by
-        rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose, hW]
-      rw [hmat, hU, Matrix.transpose_zero]
-    rw [h1, h2, Matrix.zero_mulVec]
+  have horthA := residual_orth_mulVec hW hU
   have horthE : (Z - A * U)ᵀ *ᵥ (W *ᵥ (y - A *ᵥ b - Z *ᵥ g)) = 0 := by
     have hexpand : (Z - A * U)ᵀ *ᵥ (W *ᵥ (y - A *ᵥ b - Z *ᵥ g))
         = Zᵀ *ᵥ (W *ᵥ (y - A *ᵥ b - Z *ᵥ g))
@@ -186,17 +187,7 @@ theorem frischWaughLovell_block_residual
   have hmain : ((Z - A * U)ᵀ * W * (Z - A * U)) *ᵥ g
       = (Z - A * U)ᵀ *ᵥ (W *ᵥ y) :=
     frischWaughLovell_block hW hA hZ hU
-  have horth : (Z - A * U)ᵀ *ᵥ (W *ᵥ (A *ᵥ v)) = 0 := by
-    have h1 : (Z - A * U)ᵀ *ᵥ (W *ᵥ (A *ᵥ v))
-        = ((Z - A * U)ᵀ * W * A) *ᵥ v := by
-      calc (Z - A * U)ᵀ *ᵥ (W *ᵥ (A *ᵥ v))
-          = ((Z - A * U)ᵀ * W) *ᵥ (A *ᵥ v) := Matrix.mulVec_mulVec _ _ _
-        _ = ((Z - A * U)ᵀ * W * A) *ᵥ v := Matrix.mulVec_mulVec _ _ _
-    have h2 : (Z - A * U)ᵀ * W * A = 0 := by
-      have hmat : (Z - A * U)ᵀ * W * A = (Aᵀ * (W * (Z - A * U)))ᵀ := by
-        rw [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose, hW]
-      rw [hmat, hU, Matrix.transpose_zero]
-    rw [h1, h2, Matrix.zero_mulVec]
+  have horth := residual_orth_mulVec hW hU v
   have hsub : (Z - A * U)ᵀ *ᵥ (W *ᵥ (y - A *ᵥ v))
       = (Z - A * U)ᵀ *ᵥ (W *ᵥ y) := by
     rw [Matrix.mulVec_sub, Matrix.mulVec_sub, horth, sub_zero]
