@@ -2,7 +2,7 @@
 
 Whether a distributed automaton in the Esparza–Reiter framework accepts some labeled graph is undecidable for every class except the weakest one, in which it is trivially decidable.
 
-**Theorem (Principato, Esparza and Czerner).** For every class $xyz$ of [distributed automata with schedulers](distributed-machines-with-schedulers.md) with $xyz\in\{\mathtt d,\mathtt D\}\{\mathtt a,\mathtt A\}\{\mathtt f,\mathtt F\}$, liberal selection, and $xy\neq\mathtt{da}$, given a Turing machine $T$ one can effectively construct an $xyz$-distributed automaton $A^T$ such that $L(A^T)\neq\emptyset$ iff $T$ halts on the blank tape. Hence the emptiness problem is undecidable for these six classes of expressive power (Theorem 2 of arXiv:2504.07339v1).
+**Theorem (Principato, Esparza and Czerner).** For every [class](in-class.md) $xyz$ of [distributed automata with schedulers](dist-auto.md) with $xyz\in\{\mathtt d,\mathtt D\}\{\mathtt a,\mathtt A\}\{\mathtt f,\mathtt F\}$, liberal selection, and $xy\neq\mathtt{da}$, given a Turing machine $T$ one can effectively construct an $xyz$-distributed automaton $A^T$ such that its [accepted language](accepted-language.md) $L(A^T)$ is nonempty iff $T$ halts on the blank tape. Hence the emptiness problem is undecidable for these six of the [seven classes of distinct expressive power](dist-auto-seven-classes.md) (Theorem 2 of arXiv:2504.07339v1).
 
 For the remaining class $\mathtt{daf}$ the emptiness problem is trivially decidable.
 
@@ -10,7 +10,10 @@ Since distributed automata are closed under intersection (Lemma 3 of the source)
 
 ## Depends on
 
-- [Distributed automata with schedulers and their classes](distributed-machines-with-schedulers.md)
+- [Distributed automaton with a scheduler](dist-auto.md)
+- [Membership in a class of distributed automata](in-class.md)
+- [Accepted Language](accepted-language.md)
+- [Distributed automata with schedulers collapse into seven classes of distinct expressive power](dist-auto-seven-classes.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

@@ -33,11 +33,26 @@ example : Measure.pi jinThreeLaws {b | 2 < secondHighestBid b} = 0 :=
 -- The reserve `v₂` sells with probability one: the third buyer's atom sits at `v₂`.
 example : Measure.pi jinThreeLaws {b | jinThreeV₂ ≤ highestBid b} = 1 := jinThree_sale_v₂
 
--- Negative control: the tail at `t = 1` is not the full mass; reserves above `v₂` lose sales.
+-- The strict second-highest tail at `t = 1` is not the full mass.
 example : Measure.pi jinThreeLaws {b | 1 < secondHighestBid b} ≠ 1 := by
   rw [jinThree_secondTail_eq (by linarith [jinThreeV₂_mem.2]) (by norm_num), ne_eq,
     ENNReal.ofReal_eq_one, jinThreeθ₁_r]
   norm_num
+
+-- At the upper endpoint itself the *strict* second-highest tail vanishes.
+example : Measure.pi jinThreeLaws {b | 15699 / 10000 < secondHighestBid b} = 0 :=
+  jinThree_secondTail_eq_zero le_rfl
+
+-- The interval strictly below the upper endpoint has a genuinely positive tail at 1.
+example : 0 < Measure.pi jinThreeLaws {b | 1 < secondHighestBid b} := by
+  rw [jinThree_secondTail_eq (by linarith [jinThreeV₂_mem.2]) (by norm_num)]
+  apply ENNReal.ofReal_pos.mpr
+  have hr : 0 < jinThreeθ₁.r := jinThreeθ₁.r_pos
+  positivity
+
+example : (∫ b, reserveReceipt (15699 / 10000) b ∂Measure.pi jinThreeLaws) = 1 ∧
+    (∫ b, reserveReceipt jinThreeV₂ b ∂Measure.pi jinThreeLaws) = 1 :=
+  jinThree_reserveRevenue_candidates
 
 /-! ## Axioms -/
 

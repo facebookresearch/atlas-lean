@@ -5,6 +5,7 @@ Statistical models for sequencing, microarray and chromatin-conformation data: c
 - [Alternative splicing event codes](alternative-splicing-event-codes/README.md)
 - [Bayesian 3D chromosome reconstruction from Hi-C](bayesian-3d-chromosome-reconstruction-from-hi-c/README.md)
 - [Bayesian clustering of 16S rRNA sequences into OTUs](bayesian-clustering-of-16s-sequences-into-otus/README.md)
+- [Computational omics: measurements and study design](computational-omics/README.md)
 - [Dispersion shrinkage for RNA-seq counts](dispersion-shrinkage-for-rna-seq-counts/README.md)
 - [Hi-C contact-map summaries](hi-c-contact-map-summaries/README.md)
 - [Linearly decoded variational autoencoder](linearly-decoded-variational-autoencoder/README.md)
