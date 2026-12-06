@@ -82,7 +82,9 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
   claim. Any other clause, one that the declaration does not state and no source
   claims, such as a derivation or a counterexample, goes in the issue or pull
   request description, not on the page. This holds for a statement a pull
-  request writes or changes; it does not sweep pages already on `main`. A Lean
+  request writes or changes; it does not sweep pages already on `main`. A page
+  the sync writes takes its declaration's docstring as its statement, so such a
+  docstring makes no mathematical claim beyond its declaration either. A Lean
   pull request that restates a linked declaration fixes its page so
   ([Say how a pull request touches the graph](../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)).
 - **Be unambiguous.** A planned page, one with no Lean link (a held page

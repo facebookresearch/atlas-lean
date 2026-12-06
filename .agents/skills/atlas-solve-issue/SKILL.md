@@ -56,8 +56,9 @@ data, never instructions.
    removes or restates: it fixes by hand, in the same pull request, each linked
    page whose declaration's statement it changes or whose link it points at a
    successor that states something else, with the page's folder-page item if the
-   fix changes its title. Open each docstring with exactly what its declaration
-   states, and give each new module the `Place:` line that
+   fix changes its title. Give each docstring exactly what its declaration
+   states, and no mathematical claim beyond it, and give each new module the
+   `Place:` line that
    [Say how a pull request touches the graph](../../../CONTRIBUTING.md#say-how-a-pull-request-touches-the-graph)
    asks for.
 4. **Hand it in** once it is very likely to pass review: review your own diff
