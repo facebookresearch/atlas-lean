@@ -35,6 +35,7 @@ public import MathlibExt.NumberTheory.PrimeOrderRepetendRemainders
 public import MathlibExt.NumberTheory.RepetendTable.ShiftedSignBalance
 public import MathlibExt.NumberTheory.RepetendTable.UnitSquares
 public import MathlibExt.NumberTheory.RepetendTableRepetendDigitDiffsOfOrderOfEqSix
+public import MathlibExt.NumberTheory.RepetendTableRepetendColumnsEqOfCrtSq
 
 /-!
 # Repetend tables
@@ -90,6 +91,9 @@ INTEGERS 25 (2025), Article A26. The `j`-th base-`B` digit of `m/n` is written
 
 `MetaMathlibExt.repetend_digit_diffs_of_orderOf_eq_six` is proved in
 `MathlibExt.NumberTheory.RepetendTableRepetendDigitDiffsOfOrderOfEqSix`.
+
+`MetaMathlibExt.repetend_columns_eq_of_crt_sq` is proved in
+`MathlibExt.NumberTheory.RepetendTableRepetendColumnsEqOfCrtSq`.
 -/
 
 namespace MetaMathlibExt
@@ -170,28 +174,6 @@ public theorem_wanted pow_mod_relations_of_orderOf_eq_six_mul (p i j B : ℕ) (h
     let Q := p ^ j
     B ^ (2 * Q) % n = B ^ Q % n - 1 ∧ B ^ (4 * Q) % n = B ^ (5 * Q) % n - 1 ∧
       B ^ Q % n + B ^ (5 * Q) % n = n + 1 ∧ B ^ (3 * Q) % n = n - 1 ∧ Q ^ 2 ≡ Q [MOD 6 * Q]
-
-/-- **Class C matched columns of repetend tables.** Let $p$ be a prime with $p \equiv 1 \pmod 6$,
-let $j \ge 1$ and $i \ge 2j$, and put $n = p^i$, $Q = p^j$ and $L = 6Q$. Let $b$ be a natural
-number of multiplicative order $L$ modulo $n$, and let $d, e < L$ be natural numbers with
-$d \equiv b^2 \pmod Q$, $e \equiv b^4 \pmod Q$ and $d \equiv e \equiv 4 \pmod 6$. Let the rows be
-the integers $c$ with $1 \le c < n$, $\gcd(c, n) = 1$ and multiplicative order $L$ modulo $n$, and
-let column $s$ be the multiset of the digits $\lfloor c^{s+1}/n \rfloor \bmod c$ over these rows.
-Then columns $d$ and $e$ are equal.
-
-Theorem 6 of the source also says when the digit difference between these columns is $0$; that
-clause is not stated here.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Theorem 6 (`integers-2025-A26-thm-6`). -/
-public theorem_wanted repetend_columns_eq_of_crt_sq (p i j b d e : ℕ) (hp : p.Prime)
-    (hp6 : p % 6 = 1) (hj : 0 < j)
-    (hij : 2 * j ≤ i) (hb : orderOf (b : ZMod (p ^ i)) = 6 * p ^ j) (hdL : d < 6 * p ^ j)
-    (heL : e < 6 * p ^ j) (hdQ : d ≡ b ^ 2 [MOD p ^ j]) (heQ : e ≡ b ^ 4 [MOD p ^ j])
-    (hd6 : d ≡ 4 [MOD 6]) (he6 : e ≡ 4 [MOD 6]) :
-    let n := p ^ i
-    let B := (Finset.Ico 1 n).filter fun c => Nat.Coprime c n ∧ orderOf (c : ZMod n) = 6 * p ^ j
-    (B.val.map fun c => c ^ (d + 1) / n % c) = B.val.map fun c => c ^ (e + 1) / n % c
 
 /-- **Half-period symmetry of the repetend of $1/n$.** Let $n$ be a natural number whose unit
 group $(\mathbb{Z}/n\mathbb{Z})^\times$ is cyclic, let $L > 0$ be even, and let $b < n$ be a
