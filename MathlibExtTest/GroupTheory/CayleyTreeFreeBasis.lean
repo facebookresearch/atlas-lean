@@ -20,20 +20,6 @@ namespace CayleyTreeFreeBasisTest
 
 open FreeGroup SimpleGraph MetaMathlibExt
 
-private theorem shadow_eq_mulCayley {G : Type*} [Group G] (S : Set G) :
-    SimpleGraph.fromRel (directedCayleyGraph S).Adj = mulCayley S := by
-  ext x y
-  rw [SimpleGraph.fromRel_adj, mulCayley_adj']
-  constructor
-  · rintro ⟨hne, h | h⟩
-    · obtain ⟨s, hs, e⟩ := h
-      exact ⟨hne, s, hs, Or.inl e⟩
-    · obtain ⟨s, hs, e⟩ := h
-      exact ⟨hne, s, hs, Or.inr e.symm⟩
-  · rintro ⟨hne, s, hs, e | e⟩
-    · exact ⟨hne, Or.inl ⟨s, hs, e⟩⟩
-    · exact ⟨hne, Or.inr ⟨s, hs, e.symm⟩⟩
-
 private theorem positive_product {ι : Type*} (i j : ι) :
     FreeGroup.of i * FreeGroup.of j ≠ 1 := by
   intro e
@@ -46,7 +32,7 @@ private theorem recovers_generators (ι : Type*) :
       ∀ i : ι, b ⟨FreeGroup.of i, ⟨i, rfl⟩⟩ = FreeGroup.of i := by
   let S := Set.range (FreeGroup.of : ι → FreeGroup ι)
   have htree : (SimpleGraph.fromRel (directedCayleyGraph S).Adj).IsTree := by
-    rw [shadow_eq_mulCayley]
+    rw [fromRel_directedCayleyGraph_adj_eq_mulCayley]
     exact (FreeGroupBasis.ofFreeGroup ι).isTree_mulCayley
   obtain ⟨_, b, hb⟩ := FreeGroupBasis.exists_basis_of_cayley_isTree S
     (FreeGroup.closure_range_of ι)
@@ -88,7 +74,7 @@ example :
     ¬ ∃ b : FreeGroupBasis (A ∪ A⁻¹ : Set (FreeGroup Unit)) (FreeGroup Unit),
       ∀ s, b s = s.val := by
   constructor
-  · rw [shadow_eq_mulCayley, mulCayley_union, mulCayley_inv, sup_idem]
+  · rw [fromRel_directedCayleyGraph_adj_eq_mulCayley, mulCayley_union, mulCayley_inv, sup_idem]
     exact (FreeGroupBasis.ofFreeGroup Unit).isTree_mulCayley
   refine ⟨top_unique ?_, ?_⟩
   · rw [← FreeGroup.closure_range_of Unit]

@@ -11,12 +11,14 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.GroupTheory.FreeGroup.IsFreeGroup
 public import MathlibExt.Combinatorics.Digraph.DirectedCayley
+public import Mathlib.Combinatorics.SimpleGraph.Cayley
 import Mathlib.GroupTheory.FreeGroup.Reduce
 
 /-!
 # Free generation from a Cayley tree
 
-A reduced word gives a walk without immediate backtracking in the undirected Cayley graph.
+When no two elements of the generating set, equal or not, multiply to the identity, a reduced
+word gives a walk without immediate backtracking in the undirected Cayley graph.
 In a tree, such a walk is a path, so the only reduced word whose evaluation is the identity
 is the empty word.
 
@@ -35,6 +37,22 @@ open SimpleGraph MetaMathlibExt
 variable {G : Type*} [Group G] {S : Set G}
 
 private abbrev shadow (S : Set G) := SimpleGraph.fromRel (directedCayleyGraph S).Adj
+
+/-- The undirected graph underlying the directed Cayley graph of `S` is Mathlib's Cayley graph
+`SimpleGraph.mulCayley S`. -/
+public theorem _root_.MetaMathlibExt.fromRel_directedCayleyGraph_adj_eq_mulCayley (S : Set G) :
+    SimpleGraph.fromRel (directedCayleyGraph S).Adj = mulCayley S := by
+  ext x y
+  rw [SimpleGraph.fromRel_adj, mulCayley_adj']
+  constructor
+  · rintro ⟨hne, h | h⟩
+    · obtain ⟨s, hs, e⟩ := h
+      exact ⟨hne, s, hs, Or.inl e⟩
+    · obtain ⟨s, hs, e⟩ := h
+      exact ⟨hne, s, hs, Or.inr e.symm⟩
+  · rintro ⟨hne, s, hs, e | e⟩
+    · exact ⟨hne, Or.inl ⟨s, hs, e⟩⟩
+    · exact ⟨hne, Or.inr ⟨s, hs, e.symm⟩⟩
 
 private abbrev signed (a : S × Bool) : G := cond a.2 (a.1 : G) (a.1 : G)⁻¹
 
@@ -113,9 +131,10 @@ private theorem reduced_eq_nil (h : ∀ s ∈ S, ∀ t ∈ S, s * t ≠ 1) (ht :
   have hz := Walk.length_eq_zero_iff.mpr (hp.nil_iff_eq.mpr hend)
   exact List.length_eq_zero_iff.mp ((wordWalk_length h 1 w).symm.trans hz)
 
-/-- If the undirected Cayley graph of a generating set is a tree and no two of its elements
-multiply to the identity, the group is free on that very set: the basis is indexed by `S`
-and sends each formal generator to its given element of `G`. -/
+/-- If `S` generates `G`, no two elements of `S`, equal or not, multiply to the identity (so
+`1 ∉ S`, `S` contains no involution and `S ∩ S⁻¹ = ∅`), and the undirected Cayley graph of `S`
+is a tree, then `G` is free on `S`: the basis is indexed by `S` and sends each formal generator
+to its given element of `G`. -/
 theorem exists_basis_of_cayley_isTree (S : Set G) (hg : Subgroup.closure S = ⊤)
     (h : ∀ s ∈ S, ∀ t ∈ S, s * t ≠ 1)
     (ht : (SimpleGraph.fromRel (directedCayleyGraph S).Adj).IsTree) :
