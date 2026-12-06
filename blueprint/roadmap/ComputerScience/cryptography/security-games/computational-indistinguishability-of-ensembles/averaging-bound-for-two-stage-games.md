@@ -10,12 +10,14 @@ If the first stages also differ, with laws $\mu_0, \mu_1$, then the advantage is
 
 Write both success probabilities as integrals over the first stage and apply the triangle inequality inside the integral; the second claim inserts the hybrid that runs $G_0$'s second stage on $\mu_1$ and bounds its distance to the first by the statistical distance of the first stages.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Distinguishing advantage](../games-and-advantages/advantage.md)
 - [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Triangle inequality](../games-and-advantages/advantage-triangle.md)
 - [Statistical distance bounds advantage](../games-and-advantages/advantage-map-le-dist.md)
