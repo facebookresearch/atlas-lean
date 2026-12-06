@@ -20,8 +20,9 @@ concrete simple group:
 
 * the prime is odd, since a group of exponent `2` is abelian; applied to the cyclic group of
   order `2`, where the prime therefore differs from the order of `S`;
-* for a non-abelian `S` the automorphism group is not solvable; applied to the alternating group
-  on `Fin 5`.
+* for a non-abelian finite simple group `S`, there is a finite group of prime exponent and
+  nilpotency class exactly `2` whose automorphism group is not solvable; applied to the
+  alternating group on `Fin 5`.
 -/
 
 public section
@@ -45,8 +46,8 @@ theorem exists_odd_prime (S : Type) [Group S] [Finite S] [IsSimpleGroup S] :
   exact ⟨⟨fun a b => (Commute.of_orderOf_dvd_two (fun g => orderOf_dvd_of_pow_eq_one (hexp g))
     a b).eq⟩⟩
 
-/-- For a non-abelian finite simple group `S`, the automorphism group of the class-two group of
-prime exponent is not solvable. -/
+/-- For a non-abelian finite simple group `S`, there is a finite group of prime exponent and
+nilpotency class exactly `2` whose automorphism group is not solvable. -/
 theorem exists_not_isSolvable (S : Type) [Group S] [Finite S] [IsSimpleGroup S]
     (hS : ∃ a b : S, a * b ≠ b * a) :
     ∃ (p : ℕ) (G : Type) (_ : Group G) (_ : Finite G), p.Prime ∧ (∀ g : G, g ^ p = 1) ∧
