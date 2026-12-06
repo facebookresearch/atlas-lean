@@ -5,8 +5,10 @@ at least four* asserts that for every integer $n\geq4$, every compact set $S\sub
 that contains a closed unit segment $[a,a+v]$ for every unit vector $v$ has Hausdorff dimension
 $n$.
 
-The declaration states the Hausdorff-dimension part of this conjecture; the source's formulation
-also asserts Minkowski dimension $n$.
+**The source's claims beyond the statement above.** Wang and Zahl state the conjecture for Hausdorff
+and Minkowski dimension: "A Kakeya set is a compact subset of $\mathbb{R}^n$ that contains a unit
+line segment pointing in every direction. The Kakeya conjecture asserts that such sets must have
+Hausdorff and Minkowski dimension $n$." (Abstract)
 
 ## Sources
 
