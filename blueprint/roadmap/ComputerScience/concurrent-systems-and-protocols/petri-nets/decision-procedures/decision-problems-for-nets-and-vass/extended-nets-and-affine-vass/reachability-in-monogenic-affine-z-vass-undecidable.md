@@ -8,17 +8,17 @@ Affine integer VASS update integer counters by affine maps along the transitions
 
 The same paper shows that affine $\mathbb{Z}$-VASS with a finite monoid have semilinear, decidable reachability relations (PSPACE-complete for $\mathbb{Z}$-VASS with transfers or with copies), and that reachability is decidable for a non-trivial class of infinite monogenic monoids.
 
-## Depends on
-
-- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-
 ## Expansion
 
 The first part reduces from solvability of Diophantine equations over $\mathbb{N}$. Using counter programs with loops and zero tests (a zero test on a counter is expressed by requiring a final configuration where it is $0$), the system guesses values for the variables and evaluates a polynomial $P(x_1, \dots, x_k)$ monomial by monomial; a squaring loop based on $(n + 1)^2 = n^2 + (2n + 1)$, which adds a multiple of one counter to another through an affine update, and the identity $2mn = (m + n)^2 - m^2 - n^2$ implement multiplication; the whole program uses only the identity matrix and one further matrix, so the system is monogenic. A target configuration with the result counter equal to $0$ is reachable exactly when $P$ has a root in $\mathbb{N}^k$. For the second part, by Matiyasevich's theorem there is a polynomial $P$ with $x$ the code of a halting Turing machine iff $\exists \vec{y}\, P(x, \vec{y}) = 0$; the system built from this fixed $P$, with $x$ supplied in the initial configuration, has an undecidable reachability relation.
+
+Statement prerequisites:
+
+- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+
+Proof prerequisites:
+
+- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 
 ## Sources
 
