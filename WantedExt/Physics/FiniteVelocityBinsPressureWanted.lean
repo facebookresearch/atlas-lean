@@ -17,13 +17,17 @@ namespace WantedExt.Physics
 
 open MeasureTheory
 
-/-- The atomic velocity measure with number-density weights, retaining list multiplicity. -/
+/-- The atomic velocity measure with number-density weights, retaining list multiplicity; a
+negative input weight contributes zero. -/
 public noncomputable def finiteVelocityBinsMeasure
     (bins : List ((Fin 3 → ℝ) × ℝ)) : Measure (Fin 3 → ℝ) :=
   (bins.map fun b => ENNReal.ofReal b.2 • Measure.dirac b.1).sum
 
-/-- `none` is the empty state with no mean; `some (W, u, S)` stores density, mean velocity,
-and the unnormalized centered second moment. -/
+/-- The summary of a list of velocity bins `(v_a, w_a)` with real weights. With
+`W = ∑ w_a` the total weight, the summary is `none`, with no mean, exactly when `W = 0`.
+Otherwise it is `some (W, u, S)`, with the weighted mean `u = (∑ w_a v_a) / W` and the
+unnormalized centered second moment `S i j = ∑ w_a (v_a i - u i) (v_a j - u j)`, not divided
+by `W`. -/
 public noncomputable def finiteVelocityBinsSummary
     (bins : List ((Fin 3 → ℝ) × ℝ)) :
     Option (ℝ × (Fin 3 → ℝ) × (Fin 3 → Fin 3 → ℝ)) := by

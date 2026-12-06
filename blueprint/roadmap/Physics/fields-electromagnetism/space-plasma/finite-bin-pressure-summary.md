@@ -12,6 +12,14 @@ $$
 
 Here $S$ is a sum, **not** divided by $W$ or by a sample-size correction. The particle flux is $Wu$, and the pressure tensor of this discrete model is $mS$. In particular a single positive bin has a mean but has zero pressure. These formulas are exact for the atomic velocity distribution $\sum_a w_a\delta_{v_a}$; using it to approximate a continuous distribution is a separate modeling choice.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Compare the [continuous velocity moments](species-velocity-moments.md): integrating a function of velocity against an atom multiplies its value there by the atom's weight. An atom need not have a density with respect to Lebesgue measure, so the finite list is not an instance of a velocity-density *function*.
