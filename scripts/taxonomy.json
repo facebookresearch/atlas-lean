@@ -22777,6 +22777,7 @@
   "WantedExt/Biology/DelayedViscoelasticWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
   "WantedExt/Biology/DepthCharacterizationWanted": {"to": "Biology/coalescent-theory", "title": "Multispecies coalescent"},
   "WantedExt/Biology/DriveResistanceTransmissionWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Selection, gene drives, and polygenic adaptation"},
+  "WantedExt/Biology/ElementaryFluxPatternsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
   "WantedExt/Biology/ElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Elementary flux modes"},
   "WantedExt/Biology/EliminationOrderingsWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Optimal control of epidemics"},
   "WantedExt/Biology/Epidemiology/AirTravelTransportOperatorWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
