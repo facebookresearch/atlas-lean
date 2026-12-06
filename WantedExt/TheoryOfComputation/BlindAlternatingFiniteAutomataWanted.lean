@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Computability.Language
-public import MathlibExt.TheoryOfComputation.BlindAlternatingFiniteAutomata
+public import CSLibExt.Computability.Automata.BlindAlternatingFiniteAutomata
 
 @[expose] public section
 
