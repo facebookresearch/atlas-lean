@@ -91,4 +91,6 @@
 - [Multivariate normal model of LD-correlated association statistics](multivariate-normal-model-of-ld-correlated-association-statistics.md)
 - [Reference-panel LD error in summary-statistic fine-mapping](reference-panel-ld-error-in-summary-statistic-fine-mapping.md)
 - [ρ confidence set of causal variants](rho-confidence-set-of-causal-variants.md)
+- [Trans Ethnic Mean](trans-ethnic-mean.md)
+- [Trans Ethnic Evidence](trans-ethnic-evidence.md)
 - [Trans-ethnic fine-mapping with a shared causal set and a logistic annotation prior](trans-ethnic-paintor-shared-causal-set-likelihood.md)
