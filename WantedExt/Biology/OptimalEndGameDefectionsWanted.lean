@@ -34,12 +34,16 @@ noncomputable def defectionGain (a b c q : ℝ) (t : ℝ) : ℝ :=
   x ^ t - 1 + c * (1 - b) / a ^ 2 * powerDifference y x t -
     a * (1 - a) / a ^ 2 * powerDifference y 1 t
 
-/-- The loner-survival cutoff, as the source's weighted average of `a²` and `a`. -/
+/-- The loner-survival cutoff
+`a₀* = (c - a) / (c - a + a² - bc) · a² + (a² - bc) / (c - a + a² - bc) · a`, a weighted average
+of `a²` and `a` (Salagnac and Wakeley, Eq. (20)). -/
 noncomputable def lonerCutoff (a b c : ℝ) : ℝ :=
   (c - a) / (c - a + a ^ 2 - b * c) * a ^ 2 +
     (a ^ 2 - b * c) / (c - a + a ^ 2 - b * c) * a
 
-/-- The logarithmic interior switch point; the result restricts its use to the
+/-- The interior switch point of Salagnac and Wakeley, Eq. (15):
+`log ((a(1 - a)(q - bc) / ((q - c)(q - a²)) - c(1 - b) / (q - c)) · log (q / a²) / log (bc / a²))`
+divided by `log (bc / q)`, the critical point of `defectionGain`. The theorem uses it only for the
 nondegenerate parameter values for which a positive real maximizer exists. -/
 noncomputable def optimalSwitchPoint (a b c q : ℝ) : ℝ :=
   Real.log (((a * (1 - a) * (q - b * c) / ((q - c) * (q - a ^ 2)) -
@@ -54,7 +58,7 @@ def BestReply (a b c d q : unitInterval) (n j : ℕ) : Prop :=
 /-- **Optimal end-game defections and the loner cutoff.** In the iterated survival game,
 assume `c > a > d > b`, `a > (b+c)/2`, and the source's strictly interior survival
 probabilities. The normalized gain has the stated two-exponential form away from
-`q = a², bc`, and at most one critical point. One final defection is always advantageous
+`q = a², bc`, and at most one critical point on `[0, ∞)`. One final defection is always advantageous
 in a nonempty game. The cutoff is strictly between `a²` and `a`.
 
 Below the cutoff, an integer optimum `J q` works for every game length, truncated to
@@ -67,6 +71,10 @@ the payoff strictly increases over feasible indices and full defection is optima
 Integer ties are allowed; limits refer to the horizon-independent optimum, not a
 fixed finite game. `hb`, `hc`, and the strict payoff ordering put the four paired
 survival probabilities in `(0,1)`; each quantified loner probability is also in `(0,1)`.
+
+It is stronger than the planned page "Optimal number of end-game defections and the loner
+cutoff": it also asserts that the gain is differentiable and has at most one critical point on
+`[0, ∞)`, where the page and the source say only that its slope changes sign at most once.
 
 Source: O. Salagnac and J. Wakeley, "The consequences of switching strategies in a
 two-player iterated survival game", Journal of Mathematical Biology 82 (2021),
