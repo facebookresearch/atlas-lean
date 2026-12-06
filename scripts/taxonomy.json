@@ -24822,6 +24822,7 @@
   "WantedExt/ComputerScience/ShiftedSoftmaxWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
   "WantedExt/ComputerScience/StaticBSTCostWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Dynamic optimality"},
   "WantedExt/ComputerScience/SumRoundoffWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
+  "WantedExt/ComputerScience/TallCacheAssumptionsWanted": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "Cache-Oblivious Sorting and the Tall-Cache Assumption"},
   "WantedExt/ComputerScience/TangentsFromExternalPointWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
   "WantedExt/ComputerScience/TerminalSteinerMSTWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
   "WantedExt/ComputerScience/WiesnerQuantumMoneyWanted": {"to": "ComputerScience/cryptography", "title": "Unclonable Quantum Cryptography"},
