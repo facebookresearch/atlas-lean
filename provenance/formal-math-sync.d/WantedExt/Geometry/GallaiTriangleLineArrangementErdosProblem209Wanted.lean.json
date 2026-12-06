@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Geometry/GallaiTriangleLineArrangementErdosProblem209Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "41602fa84c69a146d27f41c17ea93ec83a464705e82e9e7304962eb9a2a96076", "rationale": "Re-export the completed line-arrangement definitions and the refutation for every number of lines at least four from the proved geometry library.", "upstream_sha256": "a3c561faa2711e06bb0053936bb4357daca6032890d69affb76d429af6142cc4"}
+  ]
+}
