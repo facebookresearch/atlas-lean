@@ -2,6 +2,8 @@
 
 Social choice theory studies rules that aggregate individual preferences into a collective ranking or choice, and the impossibility theorems that limit them.
 
+For a semester course with worked problems, start with [Social choice and rank aggregation](https://github.com/facebookresearch/atlas-lean/blob/main/docs/teaching/social-choice-rank-aggregation.md).
+
 - [Approval-based committee elections](approval-based-committee-elections/README.md)
 - [Arrow's impossibility theorem](arrow-s-impossibility-theorem/README.md)
 - [Voting rules and majority relations](voting-rules-and-majority-relations/README.md)
@@ -24,6 +26,8 @@ Social choice theory studies rules that aggregate individual preferences into a 
 - [Random Assignment](random-assignment/README.md)
 - [Strategy-Proofness on Single-Peaked Domains](strategy-proofness-on-single-peaked-domains/README.md)
 - [Ultrafilter aggregation of strict preferences](ultrafilter-aggregation-of-strict-preferences/README.md)
+- [Fair division frontiers](fair-division-frontiers/README.md)
+- [Proportional representation and metric distortion](proportional-representation-and-distortion/README.md)
 
 ## Related topics
 

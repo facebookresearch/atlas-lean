@@ -467,6 +467,13 @@ theorem mem_of_overEquiv (Sx : J.Cover U) (W₀ : Over U) {Z : Over U} (g : Z �
   rw [Sieve.overEquiv_symm_iff, Sieve.pullback_apply] at hg
   rwa [Over.w g] at hg
 
+/-- The cover of an object `W` of `Over U` for the slice topology `J.over U` whose sieve
+corresponds, under `Sieve.overEquiv W`, to the pullback of the cover `S` along `W.hom`. Its
+arrows have structure maps in `S` by `mem_of_overEquiv`. -/
+private def sliceCover (W : Over U) : (J.over U).Cover W :=
+  ⟨(Sieve.overEquiv W).symm ((S : Sieve U).pullback W.hom),
+    J.overEquiv_symm_mem_over W _ (J.pullback_stable W.hom S.2)⟩
+
 /-- The `O|_U`-linear morphism `F|_U ⟶ G|_U` glued from a compatible family `φ`, whose
 underlying abelian section is `gluedUnder`. Its `O|_U`-linearity is checked via the separation
 half of the sheaf condition on `G|_U` and the linearity of the members of the family. -/
@@ -481,11 +488,7 @@ noncomputable def gluedHom
     have hGslice : Presheaf.IsSheaf (J.over U) (((restrFun O U).obj G).presheaf) :=
       (Over.forget U).op_comp_isSheaf_of_isSheaf (J.over U) J G.presheaf hG
     obtain ⟨W₀⟩ := X
-    let T : (J.over U).Cover W₀ :=
-      ⟨(Sieve.overEquiv W₀).symm ((S : Sieve U).pullback W₀.hom), by
-        rw [GrothendieckTopology.mem_over_iff, OrderIso.apply_symm_apply]
-        exact J.pullback_stable W₀.hom S.2⟩
-    refine hGslice.isSeparated W₀ T.1 T.2 _ _ ?_
+    refine hGslice.isSeparated W₀ (sliceCover S W₀).1 (sliceCover S W₀).2 _ _ ?_
     intro Z g hg
     have hZmem : (S : Sieve U).arrows Z.hom := mem_of_overEquiv S W₀ g hg
     erw [PresheafOfModules.map_smul ((restrFun O U).obj G) g.op r
@@ -566,23 +569,16 @@ theorem internalHom_glue_injective
       e₁.app (op P) = e₂.app (op P) := by
     intro P hP
     exact congrArg (forget₂ (ModuleCat ((ORestr O U).obj (op P))) Ab).map (keyApp P hP)
-  have hT : (Sieve.overEquiv W.unop).symm ((S.pullback W.unop.hom) : Sieve W.unop.left)
-      ∈ (J.over U) W.unop := by
-    rw [J.mem_over_iff, OrderIso.apply_symm_apply]
-    exact (S.pullback W.unop.hom).2
-  set T : (J.over U).Cover W.unop :=
-    ⟨(Sieve.overEquiv W.unop).symm ((S.pullback W.unop.hom) : Sieve W.unop.left), hT⟩ with hTdef
-  have hfin := hGslice.hom_ext T (e₁.app W) (e₂.app W) ?_
-  · convert hfin
-  · intro I'
-    have hmem : (S : Sieve U).arrows I'.Y.hom := mem_of_overEquiv S W.unop I'.f I'.hf
-    have hnat₁ := e₁.naturality I'.f.op
-    have hnat₂ := e₂.naturality I'.f.op
-    change e₁.app W ≫ ((PresheafOfModules.toPresheaf (ORestr O U)).obj
-        ((restrFun O U).obj G)).map I'.f.op
-      = e₂.app W ≫ ((PresheafOfModules.toPresheaf (ORestr O U)).obj
-        ((restrFun O U).obj G)).map I'.f.op
-    rw [← hnat₁, ← hnat₂, keyApp' I'.Y hmem]
+  refine hGslice.hom_ext (sliceCover S W.unop) (e₁.app W) (e₂.app W) ?_
+  intro I'
+  have hmem : (S : Sieve U).arrows I'.Y.hom := mem_of_overEquiv S W.unop I'.f I'.hf
+  have hnat₁ := e₁.naturality I'.f.op
+  have hnat₂ := e₂.naturality I'.f.op
+  change e₁.app W ≫ ((PresheafOfModules.toPresheaf (ORestr O U)).obj
+      ((restrFun O U).obj G)).map I'.f.op
+    = e₂.app W ≫ ((PresheafOfModules.toPresheaf (ORestr O U)).obj
+      ((restrFun O U).obj G)).map I'.f.op
+  rw [← hnat₁, ← hnat₂, keyApp' I'.Y hmem]
 
 /-- If `G` is a sheaf, every compatible family `(φ I)_I` of morphisms `F|_{I.Y} ⟶ G|_{I.Y}`
 over the members of a cover `S` of `U` is the family of restrictions of a morphism
