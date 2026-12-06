@@ -22825,6 +22825,7 @@
   "WantedExt/Biology/IndependentGammaRatesWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/InvariantSubspaceCoarseGrainingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/LocalCommonReactionPathWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic simulation in a growing volume"},
+  "WantedExt/Biology/LogitLapnetEntryWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Network-regularized logistic regression"},
   "WantedExt/Biology/MashMixturePriorWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
   "WantedExt/Biology/MinimalSelectiveConcentrationWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
   "WantedExt/Biology/MixedInhibitionWanted": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Michaelis–Menten kinetics and the quasi-steady state"},
