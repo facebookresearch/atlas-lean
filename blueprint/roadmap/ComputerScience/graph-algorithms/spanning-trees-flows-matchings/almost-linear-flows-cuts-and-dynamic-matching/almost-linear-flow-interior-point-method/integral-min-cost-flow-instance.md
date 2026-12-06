@@ -10,9 +10,7 @@ $$
 
 and a minimum-cost flow is a feasible flow attaining it. The maximum $s$-$t$ flow problem with integral capacities in $[1, U]$ is the special case obtained by adding an arc $(t, s)$ of capacity $mU$ and cost $-1$, giving all other arcs cost $0$ and lower capacity $0$, and taking $\mathbf{d} = \mathbf{0}$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Feasible flow](../../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/is-feasible-flow.md)
 - [Oriented incidence matrix of a multigraph](../../../../../GraphTheory/algebraic-graph-theory/part-01/oriented-incidence-matrices/oriented-incidence.md)
