@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "backport": "pending",
+      "disposition": "diverged",
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/Precomposition.lean",
+      "published_sha256": "953055de6a278aa4917954f7b8eaa8e9e765bcc9f34a3aff52e971776f77b039",
+      "rationale": "Retain the general right-derived precomposition and connecting-map API with precise ATLAS mathematical documentation and 100-column layout. Original injective-resolution, additivity, exactness, homology-preservation and independent-universe assumptions and mathematical contracts are preserved. Also: Receive the byte-exact reusable public provider version at fde88524d785009d6e5bd8aa1f4f0a58230ab9e5:MathlibExt/CategoryTheory/Abelian/RightDerived/Precomposition.lean; retain the original upstream fingerprints, public source record, authors and license lineage in the compact receiving Source snapshot metadata.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "068df6fe3ca65cc7b5eea267b8cb3d397a1f631a60753ea86e3f03f747c15f1c"
+    }
+  ]
+}
