@@ -16,7 +16,7 @@ a maximum over finitely many retained sets. The two expressions agree because $K
 
 $$R_n=\big\{\lfloor n-(1+1/\log\log n)^{j}\rfloor : j\in\mathbb{N}_{+}\big\}\cap\{\lfloor n/2\rfloor,\dots,n\},\qquad \tau^*_{\rm app}=\max_{j,k\in R_n} Z\big(X_{(j)},Y_{(k)}\big),$$
 
-with the convention that a maximum over the empty set is $-\infty$.
+with the convention that a maximum over the empty set is $-\infty$, so that $\tau^*_{\rm app}\le\tau^*$.
 
 ## Expansion
 
