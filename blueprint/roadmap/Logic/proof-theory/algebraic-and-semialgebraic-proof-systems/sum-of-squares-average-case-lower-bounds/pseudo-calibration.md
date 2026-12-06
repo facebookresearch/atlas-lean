@@ -30,14 +30,12 @@ The cutoff counts vertices, not edges: for $S = \emptyset$ and $T$ a matching of
 
 The motivation is Bayesian: a computationally bounded party cannot tell $G(n, 1/2)$ from the planted model, so its best-effort estimates of conditional expectations should be calibrated against the planted distribution on simple tests. The informal desideratum implies that every simple strong constraint (a function vanishing on all planted cliques) has pseudo-expectation $0$, and also many weak constraints, for example that a high-degree vertex is more likely to be in the clique. Earlier planted clique pseudo-expectations satisfied the strong constraints but violate such weak ones already at degree four, while for random 3-XOR pseudo-calibration reproduces Grigoriev's construction. Exact fooling follows by expanding $c_S$ in the Fourier basis and using orthogonality of the characters $\chi_T$; the truncated operator attains the desideratum exactly only for the retained terms. In the regime $\omega = n^{1/2 - \epsilon}$ with $\epsilon \in (0, 1/2)$, $\epsilon \ge C \log\log n / \log n$ and $C d/\epsilon \le \tau \le (\epsilon/C) \log n$ for a sufficiently large constant $C$, with high probability $\tilde{\mathbb{E}}[1] = 1 \pm n^{-\Omega(\epsilon)}$ and $\tilde{\mathbb{E}}[\sum_i x_i] = \omega (1 \pm n^{-\Omega(\epsilon)})$; and always $\tilde{\mathbb{E}}[x_S] = 0$ whenever $S$ is not a clique of $G$. Positivity of the moment matrix is the hard part and is proved by an approximate factorization over ribbons and graphical matrices.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Planted clique model, search and detection problems](../../../../GraphTheory/random-graphs/planted-clique/planted-clique-model.md)
 - [Fourier coefficient on the Boolean cube](../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-analysis-on-the-boolean-cube/bool-fourier-coeff.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
