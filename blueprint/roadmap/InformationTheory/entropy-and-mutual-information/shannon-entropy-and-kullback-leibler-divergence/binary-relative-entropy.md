@@ -18,7 +18,9 @@ The value $d(p, q)$ is the
 $q$, hence its name; in particular it is nonnegative, as the
 [convexity page](convexity-of-the-binary-relative-entropy.md) also shows directly.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 

@@ -29,3 +29,7 @@
   convex sets, and its Pythagorean inequality.
 - [f-divergences](../../information-inequalities/f-divergences/README.md): the divergence as the
   f-divergence of $t\log t$.
+
+- [Binary Relative Entropy](binary-relative-entropy-2.md)
+
+- [Binary Relative Entropy Term](binary-relative-entropy-term.md)
