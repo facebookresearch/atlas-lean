@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/logics-with-henkin-quantifiers/infinity-sentence.md"}], "id": "af_331ad4bc80221bc876c58460", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.HenkinQuantifiersWanted.infinitySentence"}}]}

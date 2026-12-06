@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/logics-with-henkin-quantifiers/henkin-quantifiers-express-finiteness.md"}], "id": "af_3448bb079bc04ae7574dafbb", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.HenkinQuantifiersWanted.henkinQuantifiersExpressFiniteness"}}]}

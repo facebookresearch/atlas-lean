@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/logics-with-henkin-quantifiers/finiteness-sentence.md"}], "id": "af_fd037aaeb1ea0e441a3c6455", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.HenkinQuantifiersWanted.finitenessSentence"}}]}
