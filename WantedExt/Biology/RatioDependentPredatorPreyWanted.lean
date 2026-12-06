@@ -23,10 +23,13 @@ iff with the explicit unique point. The source prints the predator-free point as
 which is an equilibrium of the displayed system only when `a = b`; setting `Q = 0` and
 `Ṗ = 0` gives `P = a / b`, stated here.
 
-Sources: M. W. Yasin, N. Ahmed, M. S. Iqbal, A. Raza, M. Rafiq, E. M. T. Eldin and
+Sources: S.-B. Hsu, T.-W. Hwang and Y. Kuang, "Global analysis of the Michaelis-Menten-type
+ratio-dependent predator-prey system", J. Math. Biol. 42 (2001), 489-506,
+doi:10.1007/s002850100079, §2.1, p. 493, and p. 503 (the existence condition, with carrying
+capacity `K = a / b`); M. W. Yasin, N. Ahmed, M. S. Iqbal, A. Raza, M. Rafiq, E. M. T. Eldin and
 I. Khan, "Spatio-temporal numerical modeling of stochastic predator-prey model",
 Sci. Rep. 13 (2023), doi:10.1038/s41598-023-28324-6, Results and discussion section,
-equilibria of Eqs. (2)-(3).
+equilibria of Eqs. (2)-(3) (the explicit interior point).
 -/
 module
 
@@ -48,7 +51,8 @@ noncomputable def predatorRate (d f m P Q : ℝ) : ℝ :=
   -d * Q + f * P * Q / (m * Q + P)
 
 /-- **Equilibrium.** `(P, Q)` is an equilibrium of the ratio-dependent model with parameters
-`a, b, c, m, f, d`: both rates vanish there. -/
+`a, b, c, m, f, d`: both rates vanish there. With a quotient by `0` taken to be `0`, `(0, 0)` is
+an equilibrium. -/
 def IsEquilibrium (a b c m f d P Q : ℝ) : Prop :=
   preyRate a b c m P Q = 0 ∧ predatorRate d f m P Q = 0
 
@@ -64,8 +68,10 @@ d > 0`. Then `(a / b, 0)` is an equilibrium; an interior equilibrium exists if a
 `Q = (f - d) (a m f - c f + c d) / (b d m ^ 2 f)`. The predator-free point is stated as
 `(a / b, 0)` (the source prints `(1, 0)`, an equilibrium only when `a = b`).
 
-Sources: Yasin et al. (2023), doi:10.1038/s41598-023-28324-6, Results and discussion
-section, equilibria of Eqs. (2)-(3). -/
+Sources: Hsu, Hwang and Kuang (2001), doi:10.1007/s002850100079, §2.1, p. 493, and p. 503
+(the existence condition, with carrying capacity `K = a / b`); Yasin et al. (2023),
+doi:10.1038/s41598-023-28324-6, Results and discussion section, equilibria of Eqs. (2)-(3)
+(the explicit interior point). -/
 public theorem_wanted coexistence_iff (a b c m f d : ℝ) (ha : 0 < a) (hb : 0 < b)
     (hc : 0 < c) (hm : 0 < m) (hf : 0 < f) (hd : 0 < d) :
     IsEquilibrium a b c m f d (a / b) 0 ∧
