@@ -76,12 +76,14 @@ def Universal {V E : Type*} [Finite V] [Finite E] (n : ℕ)
     (N : RootedBinaryNetwork (Fin n) V E) : Prop :=
   ∀ T : RootedBinaryTree (Finset.univ : Finset (Fin n)), TreeBasedWith n N T
 
-/-- **Hayamizu (2016), Theorem 3.1: infinitely many universal tree-based networks.** For every
+/-- **Infinitely many universal tree-based networks, parallel arcs allowed.** For every
 `n > 1` there are infinitely many universal tree-based networks on a set of `n` leaves:
 networks on the taxa `Fin n` of which every rooted binary phylogenetic tree is a base tree.
-The trees ranged over are the `(2 * n - 3)‼` rooted binary phylogenetic trees counted by
+The networks here may have parallel arcs, which the networks of Hayamizu (2016), Definition 1.1,
+do not, so this is a consequence of Hayamizu's Theorem 3.1, not that theorem itself. The trees
+ranged over are the `(2 * n - 3)‼` rooted binary phylogenetic trees counted by
 `MathlibExt.Biology.Phylogenetics.TreeCount.nat_card_rootedBinaryTree`. Networks are counted
-as labelled networks, with vertices in `Fin a` and edges in `Fin b`. This answers in the
+as labelled networks, with vertices in `Fin a` and edges in `Fin b`. Theorem 3.1 answers in the
 affirmative the question of Francis and Steel, who had exhibited a universal tree-based network
 for `n = 3`.
 
