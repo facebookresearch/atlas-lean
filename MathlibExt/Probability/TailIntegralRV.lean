@@ -119,30 +119,19 @@ private theorem potter_lower {W : ℝ → ℝ} {ρ : ℝ}
     have h := hY₁ y (le_trans hY1le hy)
     rw [Real.dist_eq, abs_sub_lt_iff] at h
     linarith [h.1]
-  have hchain : ∀ k : ℕ, ∀ y ≥ Y, s ^ k * W y ≤ W ((2 : ℝ) ^ k * y) := by
+  have hchain : ∀ k : ℕ, s ^ k * W Y ≤ W ((2 : ℝ) ^ k * Y) := by
     intro k
-    induction k with
-    | zero => intro y hy; simp
-    | succ k ih =>
-      intro y hy
-      have harg : (2 : ℝ) ^ k * y ≥ Y := by
-        calc Y ≤ y := hy
-          _ = 1 * y := (one_mul y).symm
-          _ ≤ (2 : ℝ) ^ k * y :=
-            mul_le_mul_of_nonneg_right (one_le_pow₀ (by norm_num))
-              (le_of_lt (lt_of_lt_of_le hYpos hy))
-      have h1 : s ^ (k + 1) * W y = s * (s ^ k * W y) := by rw [pow_succ]; ring
-      rw [h1]
-      calc s * (s ^ k * W y) ≤ s * W ((2 : ℝ) ^ k * y) :=
-            mul_le_mul_of_nonneg_left (ih y hy) hspos.le
-        _ ≤ W (2 * ((2 : ℝ) ^ k * y)) := by
-            have h2 := hstep ((2 : ℝ) ^ k * y) harg
-            rw [le_div_iff₀ (hWpos _ harg)] at h2
-            exact h2
-        _ = W ((2 : ℝ) ^ (k + 1) * y) := by
+    have h := geom_le (u := fun n => W ((2 : ℝ) ^ n * Y)) hspos.le k fun n _ => by
+      have harg : Y ≤ (2 : ℝ) ^ n * Y :=
+        le_mul_of_one_le_left hYpos.le (one_le_pow₀ (by norm_num))
+      have h2 := hstep ((2 : ℝ) ^ n * Y) harg
+      rw [le_div_iff₀ (hWpos _ harg)] at h2
+      calc s * W ((2 : ℝ) ^ n * Y) ≤ W (2 * ((2 : ℝ) ^ n * Y)) := h2
+        _ = W ((2 : ℝ) ^ (n + 1) * Y) := by
             congr 1
             rw [pow_succ]
             ring
+    simpa using h
   set D := W Y * s / Y ^ (ρ - δ) with hDdef
   have hDpos : 0 < D :=
     div_pos (mul_pos (hWpos Y le_rfl) hspos) (Real.rpow_pos_of_pos hYpos _)
@@ -160,20 +149,11 @@ private theorem potter_lower {W : ℝ → ℝ} {ρ : ℝ}
     have h := (div_lt_iff₀ hYpos).mp hk2
     linarith [h]
   have hchaink : s ^ (k + 1) * W Y ≤ W ((2 : ℝ) ^ (k + 1) * Y) :=
-    hchain (k + 1) Y le_rfl
+    hchain (k + 1)
   have hkey : ((2 : ℝ) ^ k) ^ (ρ - δ) ≤ s ^ k := by
-    have e1 : ((2 : ℝ) ^ k) ^ (ρ - δ) = (2 : ℝ) ^ ((k : ℝ) * (ρ - δ)) := by
-      rw [← Real.rpow_natCast (2 : ℝ) k,
-        (Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2) (k : ℝ) (ρ - δ)).symm]
-    have e2 : s ^ k = (2 : ℝ) ^ ((k : ℝ) * (ρ - δ / 2)) := by
-      rw [hsdef, ← Real.rpow_natCast ((2 : ℝ) ^ (ρ - δ / 2)) k,
-        (Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2) (ρ - δ / 2) (k : ℝ)).symm]
-      congr 1
-      ring
-    rw [e1, e2]
-    apply Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 2)
-    have hk0 : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
-    nlinarith [hk0, hδ, hρ]
+    rw [← Real.rpow_pow_comm (by norm_num : (0 : ℝ) ≤ 2) (ρ - δ) k, hsdef]
+    exact pow_le_pow_left₀ (Real.rpow_nonneg (by norm_num) _)
+      (Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)) k
   calc D * x ^ (ρ - δ)
       ≤ D * (((2 : ℝ) ^ k * Y) ^ (ρ - δ)) :=
         mul_le_mul_of_nonneg_left
@@ -241,25 +221,6 @@ private theorem potter_upper {W : ℝ → ℝ} {ρ : ℝ}
     have heq : (1 / 2 : ℝ) * y = y / 2 := by ring
     rw [heq] at h
     linarith [h.2, hε]
-  have hchain_half : ∀ m : ℕ, ∀ x : ℝ, (∀ j ≤ m, Y ≤ x / (2 : ℝ) ^ j) →
-      W (x / (2 : ℝ) ^ m) ≤ q ^ m * W x := by
-    intro m
-    induction m with
-    | zero => intro x _; simp
-    | succ m ih =>
-      intro x hx
-      have harg : Y ≤ x / (2 : ℝ) ^ m := hx m (Nat.le_succ m)
-      have h1 : x / (2 : ℝ) ^ (m + 1) = (x / (2 : ℝ) ^ m) / 2 := by
-        rw [pow_succ]; field_simp
-      rw [h1]
-      have h2 : W ((x / (2 : ℝ) ^ m) / 2) ≤ q * W (x / (2 : ℝ) ^ m) := by
-        have h3 := hstep_half _ harg
-        rw [div_le_iff₀ (hWpos _ harg)] at h3
-        linarith [h3]
-      calc W ((x / (2 : ℝ) ^ m) / 2) ≤ q * W (x / (2 : ℝ) ^ m) := h2
-        _ ≤ q * (q ^ m * W x) :=
-            mul_le_mul_of_nonneg_left (ih x (fun j hj => hx j (Nat.le_succ_of_le hj))) hqpos.le
-        _ = q ^ (m + 1) * W x := by rw [pow_succ]; ring
   set C' := B / (D * Y ^ (ρ - δ / 2)) with hC'def
   have hC'pos : 0 < C' :=
     div_pos hBpos (mul_pos hDpos (Real.rpow_pos_of_pos hYpos _))
@@ -306,7 +267,6 @@ private theorem potter_upper {W : ℝ → ℝ} {ρ : ℝ}
       apply mul_lt_mul_of_pos_left _ hxpos
       linarith [h1]
     have hWxu : W (x * u) ≤ W (y / 2) := hW (le_of_lt hxu_gt)
-    have hWy : 0 < W y := hWpos y hyY
     have harg : ∀ j ≤ m, Y ≤ x / (2 : ℝ) ^ j := by
       intro j hj
       have h2 : (2 : ℝ) ^ j ≤ (2 : ℝ) ^ m :=
@@ -315,26 +275,21 @@ private theorem potter_upper {W : ℝ → ℝ} {ρ : ℝ}
         _ = x / (2 : ℝ) ^ m := rfl
         _ ≤ x / (2 : ℝ) ^ j := by
           apply div_le_div_of_nonneg_left hxpos.le (by positivity) h2
-    have hchain : W y ≤ q ^ m * W x := hchain_half m x harg
+    have hchain : W (x / (2 : ℝ) ^ (m + 1)) ≤ q ^ (m + 1) * W x := by
+      have h := le_geom (u := fun n => W (x / (2 : ℝ) ^ n)) hqpos.le (m + 1) fun n hn => by
+        have hn' := harg n (Nat.lt_succ_iff.mp hn)
+        have h3 := hstep_half _ hn'
+        rw [div_le_iff₀ (hWpos _ hn')] at h3
+        calc W (x / (2 : ℝ) ^ (n + 1)) = W (x / (2 : ℝ) ^ n / 2) := by rw [pow_succ, div_div]
+          _ ≤ q * W (x / (2 : ℝ) ^ n) := h3
+      simpa using h
     have h1 : W (x * u) ≤ q ^ (m + 1) * W x := by
-      have hle : W (x * u) / W y ≤ q := by
-        calc W (x * u) / W y ≤ W (y / 2) / W y :=
-              div_le_div_of_nonneg_right hWxu hWy.le
-          _ ≤ q := hstep_half y hyY
-      have h2 : W (x * u) ≤ q * W y := by
-        rw [div_le_iff₀ hWy] at hle
-        linarith [hle]
-      calc W (x * u) ≤ q * W y := h2
-        _ ≤ q * (q ^ m * W x) := mul_le_mul_of_nonneg_left hchain hqpos.le
-        _ = q ^ (m + 1) * W x := by rw [pow_succ]; ring
+      calc W (x * u) ≤ W (y / 2) := hWxu
+        _ = W (x / (2 : ℝ) ^ (m + 1)) := by rw [hydef, pow_succ, div_div]
+        _ ≤ q ^ (m + 1) * W x := hchain
     have hkey : q ^ m ≤ u ^ (ρ - δ) := by
       have e1 : q ^ m = ((2 : ℝ) ^ m) ^ (-ρ + δ) := by
-        rw [hqdef, ← Real.rpow_natCast ((2 : ℝ) ^ (-ρ + δ)) m,
-          (Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2) (-ρ + δ) (m : ℝ)).symm,
-          ← Real.rpow_natCast (2 : ℝ) m,
-          (Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2) (m : ℝ) (-ρ + δ)).symm]
-        congr 1
-        ring
+        rw [hqdef, Real.rpow_pow_comm (by norm_num : (0 : ℝ) ≤ 2) (-ρ + δ) m]
       have e2 : ((2 : ℝ) ^ m) ^ (-ρ + δ) = (((2 : ℝ) ^ m)⁻¹) ^ (ρ - δ) := by
         rw [show (-ρ + δ) = -(ρ - δ) by ring,
           Real.rpow_neg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ m),
