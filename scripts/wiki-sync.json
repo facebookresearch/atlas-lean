@@ -98186,6 +98186,7 @@
 "MathlibExt.GroupTheory.FreeCentralExtensionResiduallyNilpotentKourovka16Problem65Wanted.IsResiduallyTorsionFreeNilpotent": "dcef3a223d342742",
 "MathlibExt.GroupTheory.FreeCentralExtensionResiduallyNilpotentKourovka16Problem65Wanted.existsPresentationWithNonResiduallyNilpotentQuotient": "8e10ae70bb4a30b5",
 "MathlibExt.GroupTheory.FreeCentralExtensionResiduallyNilpotentKourovka16Problem65Wanted.existsPresentationWithNonResiduallyNilpotentQuotient_holds": "0d97542aedf2959f",
+"MathlibExt.GroupTheory.FreeGraphActionWanted.IsFreeGraphAction": "3e0024171352a7b7",
 "MathlibExt.GroupTheory.FreeGroupAlgebraTwistedIdealsKourovka12Problem46Wanted.theta": "de8b4a1789816cdd",
 "MathlibExt.GroupTheory.FreeGroupAlgebraTwistedIdealsKourovka12Problem46Wanted.twistCharacter": "543ac90c9e826448",
 "MathlibExt.GroupTheory.FreeGroupAlgebraTwistedIdealsKourovka12Problem46Wanted.twistedRightIdealsIntersect": "a8fe6f50cf3dec87",

@@ -27155,6 +27155,7 @@
   "WantedExt/GroupTheory/FrattiniSeriesStabilityGroupKourovka4Problem12Wanted": {"to": "GroupTheory/generation", "title": "The Frattini subgroup and nongenerators"},
   "WantedExt/GroupTheory/FreeBurnsideNonamenableTransientKourovka7Problem2Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Free Burnside groups"},
   "WantedExt/GroupTheory/FreeByCyclicFinitelyPresentedKourovka4Problem8Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finite generation and presentation"},
+  "WantedExt/GroupTheory/FreeGraphActionWanted": {"to": "GroupTheory/free-groups", "title": "Free groups and actions on trees"},
   "WantedExt/GroupTheory/FreeGroupCharacteristicSimpleQuotientKourovka6Problem45Wanted": {"to": "GroupTheory/free-groups/subgroups-of-free-groups", "title": "Characteristic quotients of free groups"},
   "WantedExt/GroupTheory/FreeGroupElementaryTheoryDecidableKourovka1Problem29Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Elementary theories of groups"},
   "WantedExt/GroupTheory/FreeGroupEquationRankComputableKourovka6Problem25Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Equations over free groups"},

@@ -6,14 +6,12 @@ The second condition excludes elements that swap the two endpoints of an edge (i
 
 **Example (not part of the definition).** The left translation action of $G$ on a Cayley graph $\operatorname{Cay}(G,S)$ is free if and only if $S$ contains no element of order $2$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Action of a monoid or a group on a set](../../permutation-groups/group-actions/group-action.md)
 - [Stabilizer of a point under a group action](../../permutation-groups/group-actions/stabilizer-group-action.md)
-
-## Proof depends on
-
-None.
 
 ## Background
 
