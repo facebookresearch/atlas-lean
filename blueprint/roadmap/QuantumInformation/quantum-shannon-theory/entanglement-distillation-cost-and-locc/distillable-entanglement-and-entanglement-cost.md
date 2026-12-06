@@ -16,10 +16,6 @@ $$
 
 Squashed entanglement $E_{\mathrm{sq}}$ obeys $E_D(\rho) \le E_{\mathrm{sq}}(\rho) \le E_C(\rho)$ for every bipartite state $\rho$, and $0 \le E_D(\rho) \le E_C(\rho) \le \min(\log_2 d_A, \log_2 d_B)$.
 
-## Expansion
-
-A variant, derived here and not stated in the cited sources: every normalized, asymptotically continuous entanglement monotone $E$ whose regularization $E^\infty(\rho) = \lim_{n \to \infty} \frac{1}{n} E(\rho^{\otimes n})$ exists satisfies $E_D(\rho) \le E^\infty(\rho) \le E_C(\rho)$. For any achievable distillation protocol $\Lambda_n(\rho^{\otimes n}) \approx \Phi_{M_n}$ with trace-distance error $\varepsilon_n \to 0$, LOCC monotonicity and asymptotic continuity of $E$ yield $\frac{1}{n} E(\rho^{\otimes n}) \ge \frac{1}{n} E(\Lambda_n(\rho^{\otimes n})) = \frac{1}{n} E(\Phi_{M_n}) - o(1) = R - o(1)$, giving $E_D(\rho) \le E^\infty(\rho)$. Symmetrically, for any dilution protocol $\Gamma_n(\Phi_{K_n}) \approx \rho^{\otimes n}$, LOCC monotonicity and asymptotic continuity give $R + o(1) = \frac{1}{n} E(\Phi_{K_n}) \ge \frac{1}{n} E(\Gamma_n(\Phi_{K_n})) = \frac{1}{n} E(\rho^{\otimes n}) - o(1)$, yielding $E^\infty(\rho) \le E_C(\rho)$. Specializing to $E = E_{\mathrm{sq}}$, whose additivity gives $E_{\mathrm{sq}}^\infty = E_{\mathrm{sq}}$, recovers $E_D \le E_{\mathrm{sq}} \le E_C$.
-
 ## Depends on
 
 - [Local operations and classical communication (LOCC) and separable operations](local-operations-and-classical-communication-locc.md)
