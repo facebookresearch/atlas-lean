@@ -22,6 +22,8 @@ magnification of Narayan and Bartelmann, Eq. (60); at a critical point (`det A =
 
 ## Remarks
 
+The source's claims beyond the statement above.
+
 For a regular image, Narayan and Bartelmann, Section 3.2, Eq. (60), give the magnification as `μ = det M = 1 / det A = 1 / [(1 - κ)² - γ²]`, where `M = A⁻¹` is the magnification tensor. They read its sign as the parity of the image (Section 3.3.2, point 3 after Eq. (64)): "The interpretation of a negative µ is that the parity of the image is reversed."
 
 ## Sources
