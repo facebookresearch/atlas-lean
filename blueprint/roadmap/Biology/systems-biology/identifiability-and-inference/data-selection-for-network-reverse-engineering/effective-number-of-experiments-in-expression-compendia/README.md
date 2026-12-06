@@ -3,8 +3,6 @@
 Dependence between microarray experiments, the effective sample size it induces, and its use in correlation-based inference of transcriptional regulatory networks.
 
 - [Doubly Standardized](doubly-standardized.md)
-- [Sigmahat](sigmahat.md)
-- [Deltahat](deltahat.md)
 - [Alphahat Sq](alphahat-sq.md)
 - [Chat Sq](chat-sq.md)
 - [P Eff](p-eff.md)

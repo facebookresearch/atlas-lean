@@ -14,6 +14,8 @@ public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.Defs
+public import MathlibExt.Probability.Statistics.GaussianGraphicalModel
+public import Domains.Biology.StatisticalGenetics.LDScore
 
 /-!
 # Effective numbers of genes and of experiments coincide
@@ -28,40 +30,35 @@ genes equals the effective number of experiments.
 
 namespace WantedExt.Biology.StatisticalGenetics.EffectiveNumbersCoincideWanted
 
+open MathlibExt.Probability.Statistics.GaussianGraphicalModel (sampleCov)
+open MathlibExt.Biology.StatisticalGenetics.LDScore (IsStandardized)
+
 /-- A `p × n` gene-by-experiment expression matrix is doubly standardized when every
 row (gene) has mean `0` and variance `1` with divisor `n`, and every column
-(experiment) has mean `0` and variance `1` with divisor `p`. The variance conditions
-are unfolded: `(1 / n) * ∑ j, (X i j) ^ 2 = 1` is stated as `∑ j, (X i j) ^ 2 = n`,
-and likewise for columns. -/
+(experiment) has mean `0` and variance `1` with divisor `p`: both `X` and `Xᵀ` are
+standardized (`IsStandardized`). The variance conditions are unfolded:
+`(1 / p) * ∑ i, (X i j) ^ 2 = 1` is stated as `∑ i, (X i j) ^ 2 = p`, and likewise for
+rows. -/
 def DoublyStandardized {p n : ℕ} (X : Matrix (Fin p) (Fin n) ℝ) : Prop :=
-  (∀ i, ∑ j, X i j = 0) ∧
-  (∀ i, ∑ j, (X i j) ^ 2 = (n : ℝ)) ∧
-  (∀ j, ∑ i, X i j = 0) ∧
-  (∀ j, ∑ i, (X i j) ^ 2 = (p : ℝ))
+  IsStandardized X ∧ IsStandardized X.transpose
 
-/-- The sample gene-gene correlation matrix `Σ̂ = (1 / n) X Xᵀ`. Under double
-standardization its diagonal entries are `1`. -/
-noncomputable def Sigmahat {p n : ℕ} (X : Matrix (Fin p) (Fin n) ℝ) :
-    Matrix (Fin p) (Fin p) ℝ :=
-  (n : ℝ)⁻¹ • (X * X.transpose)
-
-/-- The sample experiment-experiment correlation matrix `Δ̂ = (1 / p) Xᵀ X`. Under
-double standardization its diagonal entries are `1`. -/
-noncomputable def Deltahat {p n : ℕ} (X : Matrix (Fin p) (Fin n) ℝ) :
-    Matrix (Fin n) (Fin n) ℝ :=
-  (p : ℝ)⁻¹ • (X.transpose * X)
-
-/-- `α̂²`, the mean of the squared off-diagonal entries of `Σ̂`, over the
-`p * (p - 1)` off-diagonal index pairs. -/
+/-- `α̂²`, the mean of the squared off-diagonal entries of the gene-gene matrix
+`Σ̂ = (1 / n) X Xᵀ`, over the `p * (p - 1)` off-diagonal index pairs. `Σ̂` is the sample
+second-moment matrix (`sampleCov`) of the `n` experiment vectors: the sample gene-gene
+correlation matrix when `X` is doubly standardized, and only the uncentred second-moment
+matrix otherwise. -/
 noncomputable def alphahatSq {p n : ℕ} (X : Matrix (Fin p) (Fin n) ℝ) : ℝ :=
   ((p : ℝ) * ((p : ℝ) - 1))⁻¹ *
-    ∑ x ∈ (Finset.univ : Finset (Fin p)).offDiag, (Sigmahat X x.1 x.2) ^ 2
+    ∑ x ∈ (Finset.univ : Finset (Fin p)).offDiag, (sampleCov (fun j i => X i j) x.1 x.2) ^ 2
 
-/-- `ĉ²`, the mean of the squared off-diagonal entries of `Δ̂`, over the
-`n * (n - 1)` off-diagonal index pairs. -/
+/-- `ĉ²`, the mean of the squared off-diagonal entries of the experiment-experiment matrix
+`Δ̂ = (1 / p) Xᵀ X`, over the `n * (n - 1)` off-diagonal index pairs. `Δ̂` is the sample
+second-moment matrix (`sampleCov`) of the `p` gene vectors: the sample
+experiment-experiment correlation matrix when `X` is doubly standardized, and only the
+uncentred second-moment matrix otherwise. -/
 noncomputable def chatSq {p n : ℕ} (X : Matrix (Fin p) (Fin n) ℝ) : ℝ :=
   ((n : ℝ) * ((n : ℝ) - 1))⁻¹ *
-    ∑ x ∈ (Finset.univ : Finset (Fin n)).offDiag, (Deltahat X x.1 x.2) ^ 2
+    ∑ x ∈ (Finset.univ : Finset (Fin n)).offDiag, (sampleCov (fun i j => X i j) x.1 x.2) ^ 2
 
 /-- The effective number of genes `p̂_eff = p / (1 + (p - 1) α̂²)`. -/
 noncomputable def pEff {p n : ℕ} (X : Matrix (Fin p) (Fin n) ℝ) : ℝ :=
