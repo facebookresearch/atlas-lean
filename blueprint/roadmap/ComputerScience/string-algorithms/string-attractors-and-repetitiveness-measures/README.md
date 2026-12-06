@@ -17,3 +17,4 @@
 - [Earlier Occurrence](earlier-occurrence.md)
 - [Is Factorization](is-factorization.md)
 - [Is Greedy Factorization](is-greedy-factorization.md)
+- [Size of the greedy LZ77 factorization](exists-greedy-factorization-size-minimal.md)
