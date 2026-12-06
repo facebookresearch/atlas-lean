@@ -143,17 +143,15 @@ private theorem integral_floor {μ δ : ℝ} (hμ : 0 < μ) (hδ : 0 < δ) :
       Real.exp (-(μ * δ)) / (1 - Real.exp (-(μ * δ))) := by
   have hp0 : 0 ≤ Real.exp (-(μ * δ)) := (Real.exp_pos _).le
   have hp1 : Real.exp (-(μ * δ)) < 1 := Real.exp_lt_one_iff.2 (neg_lt_zero.2 (mul_pos hμ hδ))
-  have hsum : HasSum (fun n : ℕ => Real.exp (-(μ * δ)) ^ (n + 1))
-      (Real.exp (-(μ * δ)) / (1 - Real.exp (-(μ * δ)))) := by
-    have h := (hasSum_geometric_of_lt_one hp0 hp1).mul_left (Real.exp (-(μ * δ)))
-    simpa [pow_succ, mul_comm, div_eq_mul_inv] using h
   have hmeas : Measurable fun L : ℝ => (⌊L / δ⌋₊ : ℝ) :=
     measurable_from_nat.comp (measurable_id.div_const δ).nat_floor
   rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun L => Nat.cast_nonneg _)
     hmeas.aestronglyMeasurable]
   simp_rw [ENNReal.ofReal_natCast]
-  rw [lintegral_floor hμ hδ, ← ENNReal.ofReal_tsum_of_nonneg (fun n => by positivity)
-    hsum.summable, hsum.tsum_eq, ENNReal.toReal_ofReal (by positivity)]
+  simp_rw [lintegral_floor hμ hδ, ENNReal.ofReal_pow hp0]
+  rw [ENNReal.tsum_geometric_add_one, ← ENNReal.ofReal_one, ← ENNReal.ofReal_sub 1 hp0,
+    ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_ofReal hp0,
+    ENNReal.toReal_ofReal (sub_nonneg.mpr hp1.le), div_eq_mul_inv]
 
 -- `exp (-x) / (1 - exp (-x)) = 1 / (exp x - 1)` for `x > 0`.
 private theorem exp_neg_div_one_sub {x : ℝ} (hx : 0 < x) :

@@ -297,52 +297,45 @@ theorem ibd_meiosis_pair (M : LocusModel ι α) {y₁ y₂ : ι} (hy : y₁ ≠ 
   field_simp
   ring
 
--- The first product of a meiosis versus any other parasite.
-theorem ibd_meiosis_fst (M : LocusModel ι α) {y₁ y₂ w : ι} (hy : y₁ ≠ y₂) (hw₁ : w ≠ y₁)
-    (hw₂ : w ≠ y₂) (x z : ι) :
-    (M.meiosis y₁ y₂ x z).ibd w y₁ = (M.ibd w x + M.ibd w z) / 2 := by
+/-- If, under every outcome `(ω, t)` of a meiosis of `x` and `z` producing `y₁, y₂`, the
+parasite `y` carries the copy of product `k` (that of `x` when `k ∈ t`, that of `z`
+otherwise), then any parasite `w` other than `y₁` and `y₂` shares with `y` the average of what
+it shares with `x` and with `z`. -/
+private theorem ibd_meiosis_product (M : LocusModel ι α) {y₁ y₂ x z w y : ι} (hw₁ : w ≠ y₁)
+    (hw₂ : w ≠ y₂) (k : Fin 4)
+    (hy : ∀ ω t, (M.meiosis y₁ y₂ x z).label (ω, t) y =
+      if k ∈ t.1 then M.label ω x else M.label ω z) :
+    (M.meiosis y₁ y₂ x z).ibd w y = (M.ibd w x + M.ibd w z) / 2 := by
   rw [ibd_meiosis_eq, ibd_eq_sum, ibd_eq_sum]
   have key : ∀ ω, (∑ t : Tetrad, if (M.meiosis y₁ y₂ x z).label (ω, t) w =
-      (M.meiosis y₁ y₂ x z).label (ω, t) y₁ then (1 : ℝ) else 0) =
+      (M.meiosis y₁ y₂ x z).label (ω, t) y then (1 : ℝ) else 0) =
       3 * (if M.label ω w = M.label ω x then 1 else 0) +
         3 * (if M.label ω w = M.label ω z then 1 else 0) := by
     intro ω
     have h : ∀ t : Tetrad, (if (M.meiosis y₁ y₂ x z).label (ω, t) w =
-        (M.meiosis y₁ y₂ x z).label (ω, t) y₁ then (1 : ℝ) else 0) =
-        if (0 : Fin 4) ∈ t.1 then (if M.label ω w = M.label ω x then 1 else 0)
+        (M.meiosis y₁ y₂ x z).label (ω, t) y then (1 : ℝ) else 0) =
+        if k ∈ t.1 then (if M.label ω w = M.label ω x then 1 else 0)
         else (if M.label ω w = M.label ω z then 1 else 0) := by
       intro t
-      simp only [meiosis, Function.update_of_ne hw₁, Function.update_of_ne hw₂,
-        Function.update_of_ne hy, Function.update_self]
-      by_cases h0 : (0 : Fin 4) ∈ t.1 <;> simp [h0]
+      rw [hy]
+      simp only [meiosis, Function.update_of_ne hw₁, Function.update_of_ne hw₂]
+      by_cases hk : k ∈ t.1 <;> simp [hk]
     rw [Finset.sum_congr rfl fun t _ => h t, sum_tetrad_ite_mem]
   rw [Finset.sum_congr rfl fun ω _ => key ω, Finset.sum_add_distrib, ← Finset.mul_sum,
     ← Finset.mul_sum]
   field_simp
   ring
 
+-- The first product of a meiosis versus any other parasite.
+theorem ibd_meiosis_fst (M : LocusModel ι α) {y₁ y₂ w : ι} (hy : y₁ ≠ y₂) (hw₁ : w ≠ y₁)
+    (hw₂ : w ≠ y₂) (x z : ι) :
+    (M.meiosis y₁ y₂ x z).ibd w y₁ = (M.ibd w x + M.ibd w z) / 2 :=
+  ibd_meiosis_product M hw₁ hw₂ 0 (fun ω t => by simp [meiosis, Function.update_of_ne hy])
+
 -- The second product of a meiosis versus any other parasite.
 theorem ibd_meiosis_snd (M : LocusModel ι α) {y₁ y₂ w : ι} (hw₁ : w ≠ y₁) (hw₂ : w ≠ y₂)
-    (x z : ι) : (M.meiosis y₁ y₂ x z).ibd w y₂ = (M.ibd w x + M.ibd w z) / 2 := by
-  rw [ibd_meiosis_eq, ibd_eq_sum, ibd_eq_sum]
-  have key : ∀ ω, (∑ t : Tetrad, if (M.meiosis y₁ y₂ x z).label (ω, t) w =
-      (M.meiosis y₁ y₂ x z).label (ω, t) y₂ then (1 : ℝ) else 0) =
-      3 * (if M.label ω w = M.label ω x then 1 else 0) +
-        3 * (if M.label ω w = M.label ω z then 1 else 0) := by
-    intro ω
-    have h : ∀ t : Tetrad, (if (M.meiosis y₁ y₂ x z).label (ω, t) w =
-        (M.meiosis y₁ y₂ x z).label (ω, t) y₂ then (1 : ℝ) else 0) =
-        if (1 : Fin 4) ∈ t.1 then (if M.label ω w = M.label ω x then 1 else 0)
-        else (if M.label ω w = M.label ω z then 1 else 0) := by
-      intro t
-      simp only [meiosis, Function.update_of_ne hw₁, Function.update_of_ne hw₂,
-        Function.update_self]
-      by_cases h1 : (1 : Fin 4) ∈ t.1 <;> simp [h1]
-    rw [Finset.sum_congr rfl fun t _ => h t, sum_tetrad_ite_mem]
-  rw [Finset.sum_congr rfl fun ω _ => key ω, Finset.sum_add_distrib, ← Finset.mul_sum,
-    ← Finset.mul_sum]
-  field_simp
-  ring
+    (x z : ι) : (M.meiosis y₁ y₂ x z).ibd w y₂ = (M.ibd w x + M.ibd w z) / 2 :=
+  ibd_meiosis_product M hw₁ hw₂ 1 (fun ω t => by simp [meiosis])
 
 -- All IBD probabilities after a meiosis with `y₁ ≠ y₂`, in terms of those before it.
 theorem ibd_meiosis (M : LocusModel ι α) {y₁ y₂ : ι} (hy : y₁ ≠ y₂) (x z i j : ι) :

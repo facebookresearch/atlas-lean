@@ -19,6 +19,7 @@ Typed lambda calculi and type inference: the simply typed lambda calculus (synta
 - [System F](system-f/README.md)
 - [System Fω](system-f-2/README.md)
 - [Operational semantics of the simply typed lambda calculus](operational-semantics-of-the-simply-typed-lambda/README.md)
+- [Operations on abstract binding trees](operations-on-abstract-binding-trees/README.md)
 - [Denotational semantics of the simply typed lambda calculus](denotational-semantics-of-the-simply-typed-lambd/README.md)
 - [Effect-handling lambda calculus](effect-handling-lambda-calculus/README.md)
 - [Exceptions and type safety](exceptions-and-type-safety/README.md)
