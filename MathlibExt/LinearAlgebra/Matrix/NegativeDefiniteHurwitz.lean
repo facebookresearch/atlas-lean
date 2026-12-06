@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.LinearAlgebra.Matrix.MMatrix
+import MathlibExt.LinearAlgebra.Matrix.ComplexifiedQuadraticForm
 import Mathlib.LinearAlgebra.Eigenspace.Matrix
 
 /-!
@@ -48,13 +49,8 @@ theorem isHurwitz_of_dotProduct_mulVec_neg {A : Matrix ι ι ℝ}
   let x : ι → ℝ := fun i => (v i).re
   let y : ι → ℝ := fun i => (v i).im
   -- The real part of `star v ⬝ᵥ A v`, computed two ways.
-  have hleft : (star v ⬝ᵥ (A.map (algebraMap ℝ ℂ) *ᵥ v)).re = x ⬝ᵥ A *ᵥ x + y ⬝ᵥ A *ᵥ y := by
-    simp only [dotProduct, mulVec, Matrix.map_apply, Pi.star_apply, Complex.re_sum,
-      Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    simp only [Complex.mul_re, Complex.mul_im, Complex.star_def, Complex.conj_re,
-      Complex.conj_im, Complex.coe_algebraMap, Complex.ofReal_re, Complex.ofReal_im, x, y]
-    ring
+  have hleft : (star v ⬝ᵥ (A.map (algebraMap ℝ ℂ) *ᵥ v)).re = x ⬝ᵥ A *ᵥ x + y ⬝ᵥ A *ᵥ y :=
+    re_star_dotProduct_map_ofReal_mulVec A v
   have hright : (star v ⬝ᵥ (μ • v)).re = μ.re * ∑ i, ((x i) ^ 2 + (y i) ^ 2) := by
     simp only [dotProduct, Pi.smul_apply, smul_eq_mul, Pi.star_apply, Complex.re_sum,
       Finset.mul_sum]
