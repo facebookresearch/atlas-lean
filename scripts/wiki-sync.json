@@ -166632,6 +166632,8 @@
 "WantedExt.Biology.IntergeneIndelImbalanceWanted.readOps": "16878f0fd6ffb66b",
 "WantedExt.Biology.IntergeneIndelImbalanceWanted.wdcj_indel_cost_eq_imbalance": "609839c34f42eab6",
 "WantedExt.Biology.InvariantSubspaceCoarseGrainingWanted.invariantSubspaceCoarseGraining": "b4a41a3059af54e4",
+"WantedExt.Biology.KOfNVariantCallWanted.falsePositiveRate": "a3ec0488ec01a10e",
+"WantedExt.Biology.KOfNVariantCallWanted.false_positive_rate_strict_mono": "2ba0c5a52478b77d",
 "WantedExt.Biology.KestenStigumMaxLikelihoodWanted.IsMaxLikelihood": "f22a99deb08f158e",
 "WantedExt.Biology.KestenStigumMaxLikelihoodWanted.IsPhylogeny": "fa5dbb55ebf711c8",
 "WantedExt.Biology.KestenStigumMaxLikelihoodWanted.ReconMethod": "590aba952e2e7e93",

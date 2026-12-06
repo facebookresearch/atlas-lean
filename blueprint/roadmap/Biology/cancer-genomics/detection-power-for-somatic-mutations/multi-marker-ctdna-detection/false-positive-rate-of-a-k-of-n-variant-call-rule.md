@@ -12,11 +12,13 @@ $$\mathrm{FPR}(1) = 1 - (1-p)^{n} = 0.1072, \qquad \mathrm{FPR}(2) = 1 - (1-p)^{
 
 So, for a sample with no tumour DNA, at least one assay of the panel is positive with probability about $10.7\%$ at each time point, and at least two with probability below $1\%$. These are panel-level rates under the null hypothesis. They are not the probability that an observed positive call is spurious, which also depends on the prevalence of residual disease and on the sensitivity of the assays.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Binomial upper tail probability](../upper-tail.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Recursion for the binomial upper tail](../upper-tail-eq-add.md)
 - [Positivity of binomial probabilities](../binom-pmf-pos.md)
