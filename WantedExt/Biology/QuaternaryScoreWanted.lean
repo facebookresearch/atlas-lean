@@ -41,8 +41,9 @@ noncomputable def labelingLaw (N : ℕ) (n : Fin 3 → ℕ) :
     @Measure (Fin N → Fin 3) ⊤ :=
   @Measure.uniformOfFinset (Fin N → Fin 3) ⊤ (labelings N n)
 
-/-- The generalized hypergeometric mass of a compatible quaternary table. Each row's
-multinomial coefficient uses its row sum, which is its fixed prediction margin. -/
+/-- The generalized hypergeometric mass of a quaternary table `t`: the product over its rows
+of the multinomial coefficient of the row's entries, divided by the multinomial coefficient of
+the column counts `n`. -/
 noncomputable def tableMass (n : Fin 3 → ℕ) (t : Matrix (Fin 4) (Fin 3) ℕ) : ℝ :=
   (∏ a, Nat.multinomial univ (t a) : ℕ) / (Nat.multinomial univ n : ℝ)
 
@@ -70,8 +71,9 @@ def pooledTable (t : Matrix (Fin 4) (Fin 3) ℕ) : Matrix (Fin 2) (Fin 2) ℕ :=
     if b = 0 then t 2 0 + t 2 1 else t 2 2
   else if b = 0 then t 3 0 + t 3 1 else t 3 2
 
-/-- Complete a table from its upper-left block and fixed margins. Natural subtraction
-totalizes invalid blocks; the enumerator retains only completions with the required margins. -/
+/-- Complete a table from its upper-left block and margins: the last column and the last row
+are filled from the row margins `q` and the column margins `n` by natural subtraction, which
+reads a negative difference as `0`. -/
 def completeTable (r c : ℕ) (q : Fin (r + 1) → ℕ) (n : Fin (c + 1) → ℕ)
     (block : Matrix (Fin r) (Fin c) ℕ) : Matrix (Fin (r + 1)) (Fin (c + 1)) ℕ :=
   fun a b => if ha : a.val < r then
@@ -80,8 +82,7 @@ def completeTable (r c : ℕ) (q : Fin (r + 1) → ℕ) (n : Fin (c + 1) → ℕ
   else if hb : b.val < c then n b - ∑ i, block i ⟨b.val, hb⟩
   else q a - ∑ j, (n j.castSucc - ∑ i, block i j)
 
-/-- The free-cell candidates examined by brute-force enumeration of an
-`(r+1)` by `(c+1)` table with `N` genes. Each free cell ranges from `0` through `N`. -/
+/-- All `r` by `c` blocks with entries in `0, …, N`. -/
 def freeBlocks (N r c : ℕ) : Finset (Matrix (Fin r) (Fin c) (Fin (N + 1))) :=
   univ
 

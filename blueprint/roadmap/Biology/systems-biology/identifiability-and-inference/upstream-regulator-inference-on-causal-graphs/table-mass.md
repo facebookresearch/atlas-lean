@@ -1,4 +1,5 @@
 # Table Mass
 
-The generalized hypergeometric mass of a compatible quaternary table. Each row's
-multinomial coefficient uses its row sum, which is its fixed prediction margin.
+The generalized hypergeometric mass of a quaternary table `t`: the product over its rows
+of the multinomial coefficient of the row's entries, divided by the multinomial coefficient of
+the column counts `n`.
