@@ -10,28 +10,24 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Countable.Defs
-public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Stream.Defs
 public import Mathlib.Data.Set.Operations
 
 @[expose] public section
 
 namespace WantedExt.ComputerScience.IdentificationInTheLimit
 
-/-- The ordered prefix consisting of the first `t` examples, including repetitions. -/
-def positivePrefix {U : Type*} (w : ℕ → U) (t : ℕ) : List U :=
-  List.ofFn fun n : Fin t => w n.val
-
 /-- Gold convergence along a text: one fixed correct language index eventually persists. -/
 def IndexConverges {U : Type*} (languages : ℕ → Set U)
     (identifier : List U → ℕ) (target : Set U) (w : ℕ → U) : Prop :=
   ∃ cutoff index : ℕ, languages index = target ∧
-    ∀ t : ℕ, cutoff ≤ t → identifier (positivePrefix w t) = index
+    ∀ t : ℕ, cutoff ≤ t → identifier (Stream'.take t w) = index
 
 /-- Function-valued convergence along a text: the output language is eventually the target. -/
 def LanguageConverges {U : Type*} (languages : ℕ → Set U)
     (identifier : List U → ℕ) (target : Set U) (w : ℕ → U) : Prop :=
   ∃ cutoff : ℕ, ∀ t : ℕ, cutoff ≤ t →
-    languages (identifier (positivePrefix w t)) = target
+    languages (identifier (Stream'.take t w)) = target
 
 /-- One identifier succeeds in Gold's sense on every target and exhaustive positive text. -/
 def IdentifiesInLimit {U : Type*} (languages : ℕ → Set U)
@@ -39,7 +35,8 @@ def IdentifiesInLimit {U : Type*} (languages : ℕ → Set U)
   ∀ targetIndex : ℕ, ∀ w : ℕ → U, Set.range w = languages targetIndex →
     IndexConverges languages identifier (languages targetIndex) w
 
-/-- One identifier succeeds under the function-valued convention on every positive text. -/
+/-- One identifier succeeds under the function-valued convention on every target and
+exhaustive positive text. -/
 def IdentifiesLanguagesInLimit {U : Type*} (languages : ℕ → Set U)
     (identifier : List U → ℕ) : Prop :=
   ∀ targetIndex : ℕ, ∀ w : ℕ → U, Set.range w = languages targetIndex →
@@ -61,7 +58,9 @@ is chosen before the target and text, and its output eventually stabilizes to on
 index. Function-valued convergence is implied by Gold convergence, and is equivalent for the
 same identifier when the naming is injective. If two distinct indices name the same target,
 outputting them alternately by prefix-length parity converges in language but never in index.
-Languages need not be infinite; infinitude belongs to the generation-in-the-limit setting.
+Here languages may be finite and nonempty. Li, Raman and Tewari, Definition 2.7, assume every
+support is infinite and require eventual equality of the output hypothesis with the target.
+The prefix of length `t` of a text `w` is `Stream'.take t w`.
 
 Sources: E. M. Gold, "Language Identification in the Limit", Information and Control 10
 (1967); D. Angluin, "Inductive Inference of Formal Languages from Positive Data", Information
@@ -76,7 +75,7 @@ theorem_wanted identification_in_limit_specification
       ∃ identifier : List U → ℕ, ∀ targetIndex : ℕ, ∀ w : ℕ → U,
         Set.range w = languages targetIndex →
         ∃ cutoff index : ℕ, languages index = languages targetIndex ∧
-          ∀ t : ℕ, cutoff ≤ t → identifier (positivePrefix w t) = index) ∧
+          ∀ t : ℕ, cutoff ≤ t → identifier (Stream'.take t w) = index) ∧
     (∀ identifier : List U → ℕ,
       IdentifiesInLimit languages identifier →
         IdentifiesLanguagesInLimit languages identifier) ∧

@@ -1,6 +1,5 @@
 # Language Generation in the Limit
 
-- [Positive Prefix](positive-prefix.md)
 - [Index Converges](index-converges.md)
 - [Language Converges](language-converges.md)
 - [Identifies In Limit](identifies-in-limit.md)
