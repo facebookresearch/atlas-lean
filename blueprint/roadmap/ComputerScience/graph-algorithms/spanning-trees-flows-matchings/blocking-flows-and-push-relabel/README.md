@@ -14,3 +14,6 @@
 - [Push criterion](is-legal-move-push-iff.md)
 - [Amount and saturation of a legal push](push-amount-and-saturation.md)
 - [Relabel criterion](is-legal-move-relabel-iff.md)
+- [Residual Capacity](residual-capacity.md)
+- [Residual Network](residual-network.md)
+- [Level Network](level-network-2.md)
