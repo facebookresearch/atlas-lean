@@ -21,6 +21,9 @@ Jones's notes, which state the shape of `f` and the dominance of the real root.
 
 `Domains.Biology.Ecology.LotkaCharacteristicRoot` defines the real characteristic function
 and the net-maternity hypotheses, proves uniqueness of the real root, and gives its sign rule.
+`Domains.Biology.Ecology.LotkaCharacteristicEquationReLtOfCharFunComplexEqOne` defines the
+complex characteristic function `charFunComplex` and proves the dominance of the real root,
+`re_lt_of_charFunComplex_eq_one`.
 
 Sources: F. R. Sharpe and A. J. Lotka, "A problem in age-distribution", Philos. Mag. (6) 21
 (1911) 435–438; R. A. Fisher, *The Genetical Theory of Natural Selection*, Clarendon Press
@@ -35,6 +38,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Domains.Biology.Ecology.LotkaCharacteristicRoot
+public import Domains.Biology.Ecology.LotkaCharacteristicEquationReLtOfCharFunComplexEqOne
 
 @[expose] public section
 
@@ -43,10 +47,6 @@ namespace WantedExt.Biology.Ecology.LotkaCharacteristicEquationWanted
 open MeasureTheory Filter Topology Real
 open Domains.Biology.Ecology.LotkaCharacteristicRoot (IsNetMaternity charFun)
 
-
-/-- The characteristic function at a complex argument, `∫ e^{-za} φ(a) da`. -/
-noncomputable def charFunComplex (φ : ℝ → ℝ) (z : ℂ) : ℂ :=
-  ∫ a : ℝ, Complex.exp (-(z * a)) * φ a
 
 
 /-- **Shape of the characteristic function** (Jones 2008). Assuming `IsNetMaternity φ`
@@ -60,16 +60,5 @@ public theorem_wanted charFun_shape {φ : ℝ → ℝ} (hφ : IsNetMaternity φ)
     Continuous (charFun φ) ∧ StrictAnti (charFun φ) ∧
       Tendsto (charFun φ) atBot atTop ∧ Tendsto (charFun φ) atTop (𝓝 0)
 
-
-/-- **Dominance of the real root** (Lotka; Jones 2008). Assuming `IsNetMaternity φ` (so `φ`
-vanishes outside a bounded reproductive span), if `r` is the real root of `charFun φ r = 1`,
-then since `φ` is a density, every complex root `z ≠ r` of `∫ e^{-za} φ(a) da = 1` satisfies
-`Re z < r`. (For a law on an arithmetic lattice of span `d` this fails: `r + 2πik/d` are roots.)
-
-Source: Jones, "Population growth in continuous time" (2008), slides 12 and 17–20,
-eqs. (10)–(12). -/
-public theorem_wanted re_lt_of_charFunComplex_eq_one {φ : ℝ → ℝ} (hφ : IsNetMaternity φ)
-    {r : ℝ} (hr : charFun φ r = 1) {z : ℂ} (hz : charFunComplex φ z = 1) (hzr : z ≠ r) :
-    z.re < r
 
 end WantedExt.Biology.Ecology.LotkaCharacteristicEquationWanted
