@@ -85,11 +85,12 @@ private lemma snd_toAlgHom (f : Module.Dual k (CotangentSpace R)) (r : R) :
   simp [toAlgHom]
 
 /-- For a local `k`-algebra `R`, every `k`-algebra map `φ : R → k[ε]` to the dual numbers maps
-the maximal ideal `𝔪` into `εk`: the constant term of `φ m` is `0` for every `m ∈ 𝔪`. Indeed the
-constant term of `φ` is a surjection `R → k`, so its kernel is a maximal ideal, hence `𝔪`. -/
+the maximal ideal `𝔪` into `εk`: the constant term of `φ m` is `0` for every `m ∈ 𝔪`. -/
 theorem fst_eq_zero_of_mem (φ : R →ₐ[k] DualNumber k) {m : R} (hm : m ∈ maximalIdeal R) :
     (φ m).fst = 0 := by
   let ψ : R →ₐ[k] k := (fstHom k k k).comp φ
+  -- The constant term of `φ` is a surjection `R → k`, so its kernel is a maximal ideal,
+  -- hence `𝔪`.
   have hsurj : Function.Surjective ψ := fun c => ⟨algebraMap k R c, by simp [ψ]⟩
   have hker : RingHom.ker ψ = maximalIdeal R :=
     IsLocalRing.eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective ψ hsurj)
@@ -139,7 +140,13 @@ open CotangentSpaceDualNumber in
 /-- Let `R` be a local `k`-algebra whose residue field is `k`. The `k`-linear forms on the
 cotangent space `𝔪/𝔪²` of `R` correspond bijectively to the `k`-algebra maps `R → k[ε]` to the dual
 numbers: a form `f` gives the map `r ↦ c(r) + f([r - c(r)]) ε`, where `c(r) ∈ k` has the same
-residue as `r`, and a map `φ` gives the form `[m] ↦` the `ε`-coefficient of `φ m`. -/
+residue as `r`, and a map `φ` gives the form `[m] ↦` the `ε`-coefficient of `φ m`.
+
+This adapts the local step of the proof of Tag 0B2D in the Stacks project (version of 14 July 2026,
+commit `4ac4815`), which reads: "Let `(A, 𝔪, κ)` be a local ring over a field `k`. … any
+`A`-linear map `ξ : Ω_{A/k} → κ` comes from a unique `k`-algebra map `φ : A → κ[ε]` agreeing with
+the canonical map `c : A → κ` modulo `ε`." Here `κ = k`, and every `k`-algebra map `R → k[ε]`
+qualifies, since the reduction is automatic (`fst_eq_zero_of_mem`). -/
 def dualCotangentSpaceEquivAlgHomDualNumber
     (hres : Function.Surjective (algebraMap k (ResidueField R))) :
     Module.Dual k (CotangentSpace R) ≃ (R →ₐ[k] DualNumber k) where
