@@ -16,6 +16,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartition
 public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.Ramanujan
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRamanujanPsiPrimeDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesQPochhammerPrimeDissection
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountThreeSixMulAddFour
 
 /-!
 # Congruences for `ℓ`-regular tripartitions, `ℓ ∈ {2, 3}` — wishlist
@@ -40,7 +41,9 @@ Already stated elsewhere in this library: Lemma 2, eq. (4), is
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRamanujanPsiPrimeDissection`;
 Lemma 5, eq. (8), is `qPochhammer_prime_dissection`, in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesQPochhammerPrimeDissection`;
-Lemma 6, eq. (9), is the case `k = 1` of `qEulerProduct_pow_prime_pow_congruence`.
+Lemma 6, eq. (9), is the case `k = 1` of `qEulerProduct_pow_prime_pow_congruence`;
+`regularTripartitionCount_three_six_mul_add_four` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountThreeSixMulAddFour`.
 -/
 
 open PowerSeries
@@ -48,14 +51,6 @@ open PowerSeries
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **A congruence modulo 6 for 3-regular tripartitions.** Let $T_3(m)$ be the number of
-$3$-regular tripartitions of $m$. For every natural number $n$, $6 \mid T_3(6n + 4)$.
-
-Source: Mohammed L. Nadji and Moussa Ahmia, *Congruences for l-Regular Tripartitions for
-l in {2,3}*, INTEGERS 24 (2024), Article A86, Corollary 3 (congruence (64)). -/
-public theorem_wanted regularTripartitionCount_three_six_mul_add_four (n : ℕ) :
-    6 ∣ regularTripartitionCount 3 (6 * n + 4)
 
 
 
