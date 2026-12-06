@@ -36,6 +36,7 @@
 - [Second-kind (p, q)-Lucas polynomials as a difference of (p, q)-Fibonacci polynomials](pq-rlucas-second-eq-succ-mul-sub.md)
 - [First-kind $(p,q)$-analogue of the $r$-Lucas polynomial via two $r$-Fibonacci terms](pq-rlucas-eq-mul-add.md)
 - [Recurrence-type formula for second-kind (p, q)-Lucas polynomials](pq-rlucas-second-eq-mul-add.md)
+- [Second-kind $(p,q)$-$r$-Lucas polynomial at index $r+1$](pq-rlucas-second-at-order-succ.md)
 - [Geometrically weighted sum of $r$-Lucas polynomials](sum-pow-mul-r-lucas-polynomial.md)
 - [Sum of the first $n$ $r$-Lucas polynomials](sum-r-lucas-polynomial.md)
 - [Alternating sum of $r$-Lucas polynomials](sum-neg-one-pow-mul-r-lucas-polynomial.md)

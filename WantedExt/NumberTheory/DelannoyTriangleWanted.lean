@@ -59,27 +59,4 @@ public import MathlibExt.NumberTheory.DelannoyPrimeCube
 public import MathlibExt.NumberTheory.DelannoyPrimeCubeGeneralIndex
 public import MathlibExt.NumberTheory.FermatQuotient
 public import MathlibExt.NumberTheory.DelannoyTriangle
-
-set_option autoImplicit false
-
-@[expose] public section
-
-namespace MathlibExt.NumberTheory.DelannoyTriangleWanted
-
-/-- **Lemma 12** (Sun, Theorem 1.2(i)): for an odd prime
-`p`, `b, c ∈ ℤ` and `m ≢ 0 (mod p)`,
-`∑_{k=0}^{p-1} T_k(b, c) / m^k ≡ (((m - b)² - 4c)/p) (mod p)`,
-with `1/m^k` read as `(m⁻¹)^k` in `ZMod p`.
-
-Source: Chahinaze Djadi and Hacène Belbachir,
-"Congruence Properties for the Delannoy Triangle
-Coefficients", Journal of Integer Sequences 29 (2026),
-Article 26.5.2, Lemma 12 (quoting Z.-W. Sun, Sci. China
-Math. 57 (2014), Theorem 1.2(i)). -/
-theorem_wanted sum_generalizedCentralTrinomial_div_pow (p : ℕ)
-    [Fact p.Prime] (hp2 : p ≠ 2) (b c m : ℤ) (hm : ¬ (p : ℤ) ∣ m) :
-    (∑ k ∈ Finset.range p,
-        (MetaMathlibExt.generalizedCentralTrinomial b c k : ZMod p) * ((m : ZMod p)⁻¹) ^ k) =
-      (legendreSym p ((m - b) ^ 2 - 4 * c) : ZMod p)
-
-end MathlibExt.NumberTheory.DelannoyTriangleWanted
+public import MathlibExt.NumberTheory.DelannoyTrinomialLegendre

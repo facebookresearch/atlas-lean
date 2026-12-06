@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Perm/CyclicNormElement.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9e6e8b0a7c43a43022bc6bc01b9e78944671f32ce31588d2ce442f38f009004f", "rationale": "Replace the original header with the canonical Atlas Meta header and rewrite self-contained mathematical documentation for signed cyclic norm elements in commutative group rings and the fixed-head algebra map. Preserve all noncomment Lean tokens, declaration names, privacy, imports, options, hypotheses and independent carrier universes; wrap comments and continuation lines to 100 columns where needed.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "3108573dab7d19eb0066ad5e4526036ea63be92e6ffb0f3d7359b520f705b902"}
+  ]
+}
