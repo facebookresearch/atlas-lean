@@ -23,7 +23,9 @@ and infinite computations that repeat deadlocked states.
 
 namespace Cslib.LossyChannelSystemsWanted
 
-/-- Transition operations; `action none` is the internal action `τ`. -/
+/-- A transition operation over actions `A`, channels `C` and messages `M`: `send c m` sends the
+message `m` on channel `c`, `receive c m` receives `m` from channel `c`, and `action a` performs
+the visible action `a` when `a = some a'` or the internal action `τ` when `a = none`. -/
 inductive Operation (A C M : Type*) where
   | send (channel : C) (message : M)
   | receive (channel : C) (message : M)
@@ -32,9 +34,15 @@ inductive Operation (A C M : Type*) where
 /-- A control state and an arbitrary finite message word for every channel. -/
 def GlobalState (S C M : Type*) := S × (C → List M)
 
-/-- Exact operational semantics, retaining action labels and the deadlock computation convention.
-The outer label `none` denotes send, receive or loss; `some none` denotes `τ`, and
-`some (some a)` denotes the visible action `a`. -/
+/-- Operational semantics of a lossy channel system with initial control state `s₀` and
+transition table `δ`. The initial global state is `s₀` with every channel empty. A step either
+sends `m` on `c` along a send transition of `δ`, appending `m` at the tail of channel `c`;
+receives `m` from `c` along a receive transition of `δ`, removing `m` from the head of channel
+`c`; loses one message anywhere in one channel without changing the control state; or performs
+an action transition of `δ` without changing the channels. A computation is an infinite
+sequence of global states that starts at the initial state and at each step either takes a
+step or, at a state with no step, repeats it. The outer label `none` denotes send, receive or
+loss; `some none` denotes `τ`, and `some (some a)` denotes the visible action `a`. -/
 structure Semantics {S A C M : Type*} [DecidableEq C]
     (s₀ : S) (δ : Finset (S × Operation A C M × S)) where
   initial : GlobalState S C M
@@ -58,22 +66,5 @@ structure Semantics {S A C M : Type*} [DecidableEq C]
     IsComputation γ ↔ γ 0 = initial ∧ ∀ n : ℕ,
       lts.UnlabelledTr (γ n) (γ (n + 1)) ∨
         (lts.IsTerminal (γ n) ∧ γ (n + 1) = γ n)
-
-/-- **Lossy channel systems.** For finite control states `S`, actions `A`, channels `C` and
-messages `M`, an initial control state `s₀` and a finite set `δ` of send, receive and
-action transitions determine global states and their exact operational semantics. Initially
-every channel is empty. Sending appends at the tail, receiving removes the specified head,
-loss deletes one message anywhere without changing control, and actions (including `τ`)
-leave all channels unchanged. A computation is an infinite sequence starting at the initial
-global state and following genuine steps, with repetition permitted at deadlock. Here `γ 0`
-represents the source's `γ₁`. Only `S` must be nonempty, as witnessed by `s₀`; channel lengths
-have no fixed bound. Decidable equality on the finite channel type is used for channel updates.
-
-Source: Parosh Aziz Abdulla and Bengt Jonsson, "Undecidable verification problems for programs
-with unreliable channels", ICALP 1994, LNCS 820, pp. 316–327,
-doi:10.1007/3-540-58201-0_78, Definition 2.1 and Section 2. -/
-def_wanted lossy_channel_system_wanted {S A C M : Type*}
-    [Fintype S] [Fintype A] [Fintype C] [Fintype M] [DecidableEq C]
-    (s₀ : S) (δ : Finset (S × Operation A C M × S)) : Semantics s₀ δ
 
 end Cslib.LossyChannelSystemsWanted
