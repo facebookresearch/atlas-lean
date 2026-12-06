@@ -31,6 +31,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasOddMultipleDivisibility
 public import MathlibExt.NumberTheory.Recurrences.LucasDiscriminantCoprimality
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasUCompositeOfDiscrPos
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsStrongLucasPseudoprime
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasRankOfAppearanceEqLcmAndIsSuperPseudoprimeIff
 
 /-! # Divisibility and parity lemmas for Lucas sequences
 
@@ -92,20 +93,6 @@ public theorem_wanted lucasU_pseudoprime_candidates_jacobiSym
 The definition below is Definition 3.13 of the source. The rank of appearance and the
 other pseudoprime notions are imported from `MathlibExt`. -/
 
-
-/-- **Super pseudoprime.** Let $P, Q$ be integers with $Q \neq 0$, let $D = P^2 - 4Q$, and let $S$
-be a property of natural numbers. A natural number $N$ is a super pseudoprime of type $S$ with
-parameters $(P, Q)$ when $N$ is odd, $N > 1$, $N$ is not prime, $\gcd(N, QD) = 1$, and every
-divisor $d > 1$ of $N$ is prime or has property $S$.
-
-Taking for $S$ the property of being a Lucas, strong Lucas or Frobenius pseudoprime with
-parameters $(P, Q)$ gives the super Lucas, super strong Lucas and super Frobenius pseudoprimes.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Definition 3.13. -/
-public def IsSuperPseudoprime (L : LucasSequenceParams) (S : ℕ → Prop) (N : ℕ) : Prop :=
-  Odd N ∧ 1 < N ∧ ¬ N.Prime ∧ Int.gcd N (L.q * (L.p ^ 2 - 4 * L.q)) = 1 ∧
-    ∀ d : ℕ, d ∣ N → 1 < d → d.Prime ∨ S d
 
 /-- **$9$ is a Lucas pseudoprime for $(P, Q) = (1, 5)$.** The number $9$ is a Lucas pseudoprime
 with parameters $P = 1$ and $Q = 5$.
@@ -266,30 +253,6 @@ public theorem_wanted isStrongLucasPseudoprime_iff_padicValNat_two_eq
     (IsStrongLucasPseudoprime L N ↔ ∀ p ∈ N.primeFactors, ∀ q ∈ N.primeFactors,
       padicValNat 2 (lucasRankOfAppearance L p) = padicValNat 2 (lucasRankOfAppearance L q))
 
-
-/-- **Rank of appearance and super Lucas pseudoprimes.** Let $P, Q$ be integers with $Q \neq 0$
-such that the pair $(P, Q)$ is nondegenerate, let $D = P^2 - 4Q$, and write $\rho(m)$ for the rank
-of appearance of $m$ in the Lucas sequence $U(P, Q)$. Let $N > 1$ be an odd number that is not
-prime, with $\gcd(N, QD) = 1$, and for each prime $p \mid N$ let $k_p$ be the exponent of $p$ in
-$N$ and let $m_p \ge k_p$ satisfy $\rho(p^{m_p}) = \rho(p)$ and $\rho(p^{m_p + 1}) \neq \rho(p)$.
-Let $h$ be the least common multiple of the $\rho(p)$ over the primes $p \mid N$. Then
-$\rho(N) = h$, and $N$ is a super Lucas pseudoprime with parameters $(P, Q)$ if and only if
-$p \equiv (D/p) \pmod h$ for every prime $p \mid N$, where $(D/p)$ is the Jacobi symbol.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 3.16 (`integers-2025-A107-thm-3-16`). -/
-public theorem_wanted lucasRankOfAppearance_eq_lcm_and_isSuperPseudoprime_iff
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (N : ℕ) (hNodd : Odd N)
-    (hN1 : 1 < N)
-    (hNc : ¬ N.Prime) (hcop : Int.gcd N (L.q * (L.p ^ 2 - 4 * L.q)) = 1) (m : ℕ → ℕ)
-    (hm : ∀ p ∈ N.primeFactors,
-      lucasRankOfAppearance L (p ^ m p) = lucasRankOfAppearance L p ∧
-        lucasRankOfAppearance L (p ^ (m p + 1)) ≠ lucasRankOfAppearance L p ∧
-          N.factorization p ≤ m p) :
-    lucasRankOfAppearance L N = N.primeFactors.lcm (lucasRankOfAppearance L) ∧
-    (IsSuperPseudoprime L (IsLucasPseudoprime L) N ↔ ∀ p ∈ N.primeFactors,
-      (p : ℤ) ≡ jacobiSym (L.p ^ 2 - 4 * L.q) p
-        [ZMOD ((N.primeFactors.lcm (lucasRankOfAppearance L) : ℕ) : ℤ)])
 
 /-- **Super strong Lucas pseudoprimes from equal ranks of appearance.** Let $P, Q$ be integers
 with $Q \neq 0$ such that the pair $(P, Q)$ is nondegenerate, let $D = P^2 - 4Q$, and write
