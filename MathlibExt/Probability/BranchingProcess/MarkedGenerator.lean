@@ -73,7 +73,7 @@ theorem sumAtoms_add [AddCommMonoid V] (f g : ℕ × E → V) (η : Config E) :
   | empty => simp
   | cons a η ih => simp only [sumAtoms_cons, ih]; ac_rfl
 
-/-- Linear growth of a bounded additive observable in the number of particles. -/
+/-- If `|f p| ≤ K` for every `p`, then `|∑_{p ∈ η} f p| ≤ |η| K` for every configuration `η`. -/
 theorem abs_sumAtoms_le {f : ℕ × E → ℝ} {K : ℝ} (hf : ∀ p, |f p| ≤ K) (η : Config E) :
     |sumAtoms f η| ≤ (η.card : ℝ) * K := by
   induction η using Multiset.induction_on with
@@ -104,7 +104,8 @@ noncomputable def drift (A : (E → ℝ) → E → ℝ) (b d : E → ℝ≥0) (f
   A (fun y => f (p.1, y)) p.2 + 2 * (b p.2 : ℝ) * f (p.1 + 1, p.2) -
     ((b p.2 : ℝ) + d p.2) * f p
 
-/-- The additive projection is derived from the two post-jump configurations. -/
+/-- **Generator on additive tests.** For every test `f` and configuration `η`,
+`generator A b d (sumAtoms f) η = sumAtoms (drift A b d f) η`. -/
 theorem generator_sumAtoms (A : (E → ℝ) → E → ℝ) (b d : E → ℝ≥0) (f : ℕ × E → ℝ)
     (η : Config E) : generator A b d (sumAtoms f) η = sumAtoms (drift A b d f) η := by
   classical
@@ -121,14 +122,18 @@ theorem generator_sumAtoms (A : (E → ℝ) → E → ℝ) (b d : E → ℝ≥0)
 otherwise. -/
 def atGen [Zero V] (m : ℕ) (θ : E → V) (p : ℕ × E) : V := if p.1 = m then θ p.2 else 0
 
-/-- Generation zero receives no incoming particles. -/
+/-- If `A` sends the zero function to `0`, then
+`drift A b d (atGen 0 θ) = atGen 0 (A θ − (b + d) θ)`: generation zero receives no incoming
+particles. -/
 theorem drift_zero (A : (E → ℝ) → E → ℝ) (hA : A (fun _ => 0) = fun _ => 0)
     (b d : E → ℝ≥0) (θ : E → ℝ) (p : ℕ × E) :
     drift A b d (atGen 0 θ) p = atGen 0 (fun x => A θ x - ((b x : ℝ) + d x) * θ x) p := by
   obtain ⟨k, x⟩ := p
   cases k <;> simp [drift, atGen, hA]
 
-/-- At generation `m+1` only generation `m` supplies inflow. No truncated predecessor occurs. -/
+/-- If `A` sends the zero function to `0`, then
+`drift A b d (atGen (m + 1) θ) = atGen (m + 1) (A θ − (b + d) θ) + atGen m (2 b θ)`: only
+generation `m` supplies inflow to generation `m + 1`. -/
 theorem drift_succ (A : (E → ℝ) → E → ℝ) (hA : A (fun _ => 0) = fun _ => 0)
     (b d : E → ℝ≥0) (m : ℕ) (θ : E → ℝ) (p : ℕ × E) :
     drift A b d (atGen (m+1) θ) p =
@@ -141,7 +146,8 @@ theorem drift_succ (A : (E → ℝ) → E → ℝ) (hA : A (fun _ => 0) = fun _ 
     · subst k; simp [drift, atGen, hA]
     · simp [drift, atGen, hA, hk, hm]
 
-/-- A generation-blind test sees one net extra particle at a split and one fewer at a death. -/
+/-- For the generation-blind test `p ↦ θ p.2`, `drift A b d (p ↦ θ p.2) (k, x) = A θ x +
+(b x − d x) θ x`. -/
 theorem drift_total (A : (E → ℝ) → E → ℝ) (b d : E → ℝ≥0) (θ : E → ℝ) (p : ℕ × E) :
     drift A b d (fun q => θ q.2) p = A θ p.2 + ((b p.2 : ℝ) - d p.2) * θ p.2 := by
   unfold drift; ring
