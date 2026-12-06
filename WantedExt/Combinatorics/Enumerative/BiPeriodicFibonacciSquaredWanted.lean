@@ -40,6 +40,7 @@ public import MathlibExt.Combinatorics.Enumerative.FenceTilingSum
 public import MathlibExt.Combinatorics.Enumerative.FibonacciSquaredAddition
 public import MathlibExt.Combinatorics.Enumerative.FibonacciSquaredBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.FibonacciSquaredWeightedSum
+public import MathlibExt.Combinatorics.Enumerative.NoFreeBifenceTilingRecurrence
 
 namespace MetaMathlibExt
 
@@ -95,65 +96,6 @@ theorem noBifenceTilingSum_zero {R : Type*} [CommSemiring R] (a b : R) :
     noBifenceTilingSum a b 0 = 1 := by
   simp [noBifenceTilingSum, fenceTilings, fenceTilingWeight, filter_singleton]
 
-/-- **Weighted tilings with no free bifence.** For elements $a$, $b$ of a commutative semiring
-and $n \ge 0$, number the cells of an $n$-board $1, \dots, n$ and its $2n$ half-cells
-$0, \dots, 2n - 1$, half-cell $h$ lying in cell $\lfloor h/2 \rfloor + 1$. A
-$(1/2, 1/2)$-fence at position $k$ has its posts on half-cells $k$ and $k + 2$. Then $R_n$ is
-the sum of the weights of the tilings of the board by half-squares and such fences that contain
-no free bifence, that is, no two fences at positions $k$ and $k + 1$ with $k$ even. The weight
-of a tiling is the product over its half-squares of $a$ for a half-square in an odd cell and
-$b$ for one in an even cell.
-
-Source: Nassima Belaggoun and Hacène Belbachir, *Combinatorial Identities for the Bi-Periodic
-Fibonacci Numbers Squared*, The Fibonacci Quarterly 62 (2024), Article belaggoun01132024,
-Lemma 3.13. -/
-def noFreeBifenceTilingSum {R : Type*} [CommSemiring R] (a b : R) (n : ℕ) : R :=
-  ∑ F ∈ (fenceTilings n).filter (fun F => ∀ k ∈ F, Even k → k + 1 ∉ F), fenceTilingWeight a b n F
-
-/-- **Tilings of the empty board with no free bifence.** For all elements $a$, $b$ of a
-commutative semiring, the weighted number $R_0$ of tilings of the $0$-board by half-squares and
-$(1/2, 1/2)$-fences with no free bifence, with half-squares weighted by $a$ and $b$, equals $1$.
-
-Source: Nassima Belaggoun and Hacène Belbachir, *Combinatorial Identities for the Bi-Periodic
-Fibonacci Numbers Squared*, The Fibonacci Quarterly 62 (2024), Article belaggoun01132024,
-Lemma 3.13. -/
-@[simp]
-theorem noFreeBifenceTilingSum_zero {R : Type*} [CommSemiring R] (a b : R) :
-    noFreeBifenceTilingSum a b 0 = 1 := by
-  simp [noFreeBifenceTilingSum, fenceTilings, fenceTilingWeight, filter_singleton]
-
-/-- **Tilings of the one-cell board with no free bifence.** For all elements $a$, $b$ of a
-commutative semiring, the weighted number $R_1$ of tilings of the $1$-board with no free bifence,
-with half-square weights $a$ and $b$, equals $a^2$.
-
-Source: Nassima Belaggoun and Hacène Belbachir, *Combinatorial Identities for the Bi-Periodic
-Fibonacci Numbers Squared*, The Fibonacci Quarterly 62 (2024), Article belaggoun01132024,
-Lemma 3.13. -/
-@[simp]
-theorem noFreeBifenceTilingSum_one {R : Type*} [CommSemiring R] (a b : R) :
-    noFreeBifenceTilingSum a b 1 = a ^ 2 := by
-  simp [noFreeBifenceTilingSum, fenceTilings, fenceTilingWeight, filter_singleton, prod_range_succ,
-    sq]
-
-/-- **Recurrence for weighted tilings with no free bifence.** Let $a$ and $b$ be nonzero elements
-of a field, and let $R_n$ be the weighted number of tilings of an $n$-board by half-squares and
-$(1/2, 1/2)$-fences with no free bifence, where a half-square has weight $a$ in an odd cell and
-$b$ in an even cell (cells numbered $1, \dots, n$). For every $n \ge 2$,
-$$R_n = \frac{b}{a}(ab + 1) R_{n-1} + ab\, R_{n-2}$$
-if $n$ is even, and
-$$R_n = \frac{a}{b}(ab + 1) R_{n-1} + ab\, R_{n-2}$$
-if $n$ is odd.
-
-The initial values are $R_0 = 1$ and $R_1 = a^2$.
-
-Source: Nassima Belaggoun and Hacène Belbachir, *Combinatorial Identities for the Bi-Periodic
-Fibonacci Numbers Squared*, The Fibonacci Quarterly 62 (2024), Article belaggoun01132024,
-Lemma 3.13 (`fq-2024-belaggoun01132024-lem-3.13`). -/
-public theorem_wanted noFreeBifenceTilingSum_rec {K : Type*} [Field K] {a b : K} (ha : a ≠ 0)
-    (hb : b ≠ 0) {n : ℕ} (hn : 2 ≤ n) :
-    noFreeBifenceTilingSum a b n =
-      (if Even n then b / a else a / b) * (a * b + 1) * noFreeBifenceTilingSum a b (n - 1) +
-        a * b * noFreeBifenceTilingSum a b (n - 2)
 
 /-- **Closed formula for bifence-free fence tilings.** Let $a$, $b$ be nonzero elements of a field
 and let $\xi(n) = n \bmod 2$. For every natural number $n$, the weighted number $C_n$ of tilings of

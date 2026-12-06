@@ -207,12 +207,8 @@ inversion weight: `inversionWeight (p ++ k :: s) < inversionWeight (p ++ i :: j 
 No comparison among `i,j,k` is required. -/
 theorem inversionWeight_contract_lt (p : List I) (i j k : I) (s : List I) :
     inversionWeight (p ++ k :: s) < inversionWeight (p ++ i :: j :: s) := by
-  have hl : (p ++ i :: j :: s).length = (p ++ k :: s).length + 1 := by
-    simp only [length_append, length_cons]
-    omega
-  have hi := inversionCount_le_length_sq (p ++ k :: s)
-  unfold inversionWeight
-  rw [hl, inversionOffset]
+  apply inversionWeight_lt_of_length_lt
+  simp only [length_append, length_cons]
   omega
 
 end List

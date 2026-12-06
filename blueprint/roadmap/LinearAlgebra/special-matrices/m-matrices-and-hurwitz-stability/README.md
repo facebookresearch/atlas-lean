@@ -7,3 +7,4 @@
 - [Spectrally arbitrary sign patterns](spectrally-arbitrary-sign-patterns/README.md)
 - [Is Nonsingular MMatrix diagonal](is-nonsingular-mmatrix-diagonal.md)
 - [Is Hurwitz transpose iff](is-hurwitz-transpose-iff.md)
+- [Neumann series under a spectral radius below one](has-sum-pow-of-spectral-radius-lt-one.md)

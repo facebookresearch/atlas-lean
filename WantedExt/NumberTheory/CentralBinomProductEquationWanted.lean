@@ -57,31 +57,6 @@ public theorem_wanted exists_prime_dvd_prod_consecutive_gt_three_halves_iff (n m
     (∃ p, p.Prime ∧ p ∣ ∏ i ∈ range m, (n + i) ∧ 3 * m < 2 * p) ↔
       (n, m) ≠ (3, 2) ∧ (n, m) ≠ (8, 2) ∧ (n, m) ≠ (6, 5)
 
-/-- **Stănică's bounds for the binomial coefficient $\binom{mn}{rn}$.** Let $m$, $n$ and $r$ be
-natural numbers with $1 \le r < m$ and $n \ge 1$, and put
-
-$$B = \frac{m^{mn + 1/2}}{(m-r)^{(m-r)n + 1/2}\, r^{rn + 1/2}}.$$
-
-Then
-
-$$\frac{e^{-1/(8n)}}{\sqrt{2\pi}\,\sqrt{n}}\, B < \binom{mn}{rn} <
-\frac{1}{\sqrt{2\pi}\,\sqrt{n}}\, B.$$
-
-Source: Meaghan Allen, *Solvability of $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*,
-INTEGERS 26 (2026), Article A26, Lemma 6 (`integers-2026-A26-lem-6`), quoting Stănică. -/
-public theorem_wanted choose_mul_mul_bounds (m n r : ℕ) (hr : 1 ≤ r) (hrm : r < m)
-    (hn : 1 ≤ n) :
-    Real.exp (-(1 / (8 * (n : ℝ)))) / (Real.sqrt (2 * Real.pi) * Real.sqrt n) *
-          ((m : ℝ) ^ (m * n) * Real.sqrt m /
-            (((m - r : ℕ) : ℝ) ^ ((m - r) * n) * Real.sqrt ((m - r : ℕ) : ℝ) *
-              ((r : ℝ) ^ (r * n) * Real.sqrt r))) <
-        ((m * n).choose (r * n) : ℝ) ∧
-      ((m * n).choose (r * n) : ℝ) <
-        1 / (Real.sqrt (2 * Real.pi) * Real.sqrt n) *
-          ((m : ℝ) ^ (m * n) * Real.sqrt m /
-            (((m - r : ℕ) : ℝ) ^ ((m - r) * n) * Real.sqrt ((m - r : ℕ) : ℝ) *
-              ((r : ℝ) ^ (r * n) * Real.sqrt r)))
-
 /-- **Central binomial products with $a \ge b \ge 3$.** Let $x$, $a$, $b$ be natural numbers with
 $x \ge 1$ and $3 \le b \le a$. Then $\binom{2(a+b)}{a+b} \ne \binom{2a}{a}\binom{x+2b}{b}$.
 

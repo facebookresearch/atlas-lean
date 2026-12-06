@@ -114,6 +114,21 @@ example :
   (PSM.timeReversal_eq_iff_detailedBalance piSM PSM_stationary piSM_pos).mpr
     PSM_detailedBalance
 
+/-- Stationarity in the `StochasticMatrix` API is the fixed-point equation of `Matrix.of P.prob`. -/
+example : piSM.val ᵥ* Matrix.of PSM.prob = piSM.val :=
+  StochasticMatrix.isStationary_iff.1 PSM_stationary
+
+/-- The two-state chain has exactly one stationary distribution, checked in matrix form: a vector
+of total mass `1` fixed by `P2` is `(1/3, 2/3)`. -/
+example : ∃! π : StochasticMatrix.Distribution 1, PSM.IsStationary π := by
+  refine StochasticMatrix.existsUnique_isStationary_iff.2
+    ⟨pi2, ⟨fun i => le_of_lt (pi2_pos_sum.1 i), pi2_pos_sum.2, pi2_stationary⟩, ?_⟩
+  rintro w ⟨-, hw1, hw⟩
+  have h0 := congrFun hw 0
+  norm_num [vecMul, dotProduct, Fin.sum_univ_succ, PSM, P2] at h0 hw1
+  funext i
+  fin_cases i <;> norm_num [pi2] <;> linarith
+
 /-- A distribution on three states whose third state has zero mass. -/
 noncomputable def pi0 : Fin 3 → ℝ := ![1 / 2, 1 / 2, 0]
 

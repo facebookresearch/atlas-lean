@@ -11,6 +11,8 @@ module
 public import Mathlib.Algebra.BigOperators.Finsupp.Basic
 public import Mathlib.Data.Finsupp.Basic
 public import MathlibExt.NumberTheory.Digits.ZeckendorfProperBlockCount
+public import MathlibExt.NumberTheory.Digits.ZeckendorfMaxBlockScaling
+public import MathlibExt.NumberTheory.Digits.ZeckendorfProperBlockLex
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.List.Pairwise
 
@@ -269,5 +271,206 @@ public theorem exists_lStarBlockSum_of_properLStarBlock (L L' : List ℕ)
   · rintro _ ⟨t, _, rfl⟩
     exact Nat.sub_le ..
   · exact ⟨(reflect last).1, by simpa [reflect, hlastlo'] using hlastI⟩
+
+-- The open block start can be recovered by reading digits from the left. An uncovered
+-- zero resets the start just as a one-place zero block does.
+private def blockStartAfter (L : List ℕ) (x : ℕ → ℕ) : ℕ → ℕ
+  | 0 => 0
+  | i + 1 => if x i = maxLStarBlock L (blockStartAfter L x i) i then blockStartAfter L x i
+    else i + 1
+
+private theorem start_at_boundary {L : List ℕ} (he : L.getD 0 0 ≠ 0) {I : Set (ℕ × ℕ)}
+    {x : ℕ → ℕ} (h : IsLStarBlockSum L I x) (i : ℕ) :
+    (∀ p ∈ I, i ∈ Set.Icc p.1 p.2 → blockStartAfter L x i = p.1) ∧
+      ((∀ p ∈ I, i ∉ Set.Icc p.1 p.2) → blockStartAfter L x i = i) := by
+  induction i with
+  | zero => exact ⟨fun p _ hi => Nat.eq_zero_of_le_zero hi.1 |>.symm, fun _ => rfl⟩
+  | succ i ih =>
+    have reset (hstop : ∀ q ∈ I, i ∈ Set.Icc q.1 q.2 → q.2 = i) :
+        blockStartAfter L x (i+1) = i+1 := by
+      rw [blockStartAfter, ite_eq_right]
+      by_cases occ : ∃ q ∈ I, i ∈ Set.Icc q.1 q.2
+      · obtain ⟨q,hq,hi⟩ := occ
+        have eq := hstop q hq hi
+        rw [ih.1 q hq hi, ← eq]
+        exact (h.2.2.1 q hq).2.ne
+      · push Not at occ
+        rw [ih.2 occ, h.2.2.2 i occ, maxLStarBlock_of_le le_rfl]
+        simpa using he.symm
+    constructor
+    · intro p hp hi
+      by_cases hs : p.1 ≤ i
+      · have hi' : i ∈ Set.Icc p.1 p.2 := ⟨hs,by have := hi.2; omega⟩
+        rw [blockStartAfter, ih.1 p hp hi', ite_eq_left ((h.2.2.1 p hp).1 i hs hi.2)]
+      · have eq : p.1 = i+1 := by have := hi.1; omega
+        rw [eq]
+        apply reset
+        intro q hq hqi
+        by_contra! hn
+        have hqp : q ≠ p := by rintro rfl; exact hs hqi.1
+        have hnext : i+1 ∈ Set.Icc q.1 q.2 := ⟨hqi.1.trans (Nat.le_succ _), by
+          have := hqi.2; omega⟩
+        exact Set.disjoint_left.mp (h.2.1 hq hp hqp) hnext hi
+    · intro hnone
+      apply reset
+      intro q hq hqi
+      by_contra! hn
+      exact hnone q hq ⟨hqi.1.trans (Nat.le_succ _), by have := hqi.2; omega⟩
+
+private theorem blockStartAfter_congr {L : List ℕ} {x y : ℕ → ℕ} (b : ℕ)
+    (h : ∀ i < b, x i = y i) : blockStartAfter L x b = blockStartAfter L y b := by
+  induction b with
+  | zero => rfl
+  | succ b ih =>
+    simp only [blockStartAfter, h b (Nat.lt_succ_self _),
+      ih (fun i hi => h i (Nat.lt_succ_of_lt hi))]
+
+-- Refine one proper block and discard any auxiliary zero intervals outside its support.
+private theorem refine_tail_block {L L' : List ℕ} (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0)
+    (hL' : 2 ≤ L'.length) (he' : L'.getD 0 0 ≠ 0)
+    (hsub : periodicZeckendorfCollection L ⊂ periodicZeckendorfCollection L')
+    {I : Set (ℕ × ℕ)} {x : ℕ → ℕ} (h : IsLStarBlockSum L I x) (p : ℕ × ℕ) (hp : p ∈ I) :
+    ∃ J : Set (ℕ × ℕ), (∀ q ∈ J, Set.Icc q.1 q.2 ⊆ Set.Icc p.1 p.2) ∧
+      IsLStarBlockSum L' J (fun i => if i ∈ Set.Icc p.1 p.2 then x i else 0) := by
+  classical
+  let z (i : ℕ) := if i ∈ Set.Icc p.1 p.2 then x i else 0
+  have hh := h.2.2.1 p hp
+  have hpord := h.1 p hp
+  have proper : IsProperLStarBlock L z p.1 p.2 := by
+    apply isProperLStarBlock_iff.mpr
+    refine ⟨hpord, fun i hi => ?_, ?_, fun i hi => ?_⟩
+    · exact (ite_eq_left (show i ∈ Set.Icc p.1 p.2 from ⟨hi.1,hi.2.le⟩)).trans (hh.1 i hi.1 hi.2)
+    · simpa [z,hpord] using hh.2
+    · by_contra hn
+      exact hi (ite_eq_right hn)
+  by_cases hzero : z = 0
+  · refine ⟨∅, by simp, ?_⟩
+    change IsLStarBlockSum L' ∅ z
+    rw [hzero]
+    simp [IsLStarBlockSum]
+  obtain ⟨J,hJ,hbd,-⟩ :=
+    exists_lStarBlockSum_of_properLStarBlock L L' hL he hL' he' hsub proper hzero
+  let K := {q ∈ J | ∃ i ∈ Set.Icc q.1 q.2, z i ≠ 0}
+  have subset (q) (hq : q ∈ K) : Set.Icc q.1 q.2 ⊆ Set.Icc p.1 p.2 := by
+    obtain ⟨hqJ,i,hi,hzi⟩ := hq
+    have hlo : p.1 ≤ q.1 := by
+      have hne : z q.1 ≠ 0 := by
+        by_cases eq : q.1 = q.2
+        · have heq : i = q.1 := by have := hi.1; have := hi.2; omega
+          simpa [heq] using hzi
+        · have hlt : q.1 < q.2 := lt_of_le_of_ne (hJ.1 q hqJ) eq
+          rw [(hJ.2.2.1 q hqJ).1 _ le_rfl hlt, maxLStarBlock_of_le le_rfl]
+          simpa using he'
+      by_contra! hn
+      exact hne (by simp [z,Set.mem_Icc,hn.not_ge])
+    exact fun v hv => ⟨hlo.trans hv.1,hv.2.trans (hbd q hqJ)⟩
+  refine ⟨K,subset,?_,?_,?_,?_⟩
+  · intro q hq; exact hJ.1 q hq.1
+  · intro q hq r hr hqr; exact hJ.2.1 hq.1 hr.1 hqr
+  · intro q hq; exact hJ.2.2.1 q hq.1
+  · intro i hnone
+    by_contra hn
+    apply hn (hJ.2.2.2 i ?_)
+    exact fun q hq hi => hnone q ⟨hq,i,hi,hn⟩ hi
+
+-- Refine the disjoint intervals separately. The refinement never crosses an original endpoint.
+private theorem refine_tail_prefix {L L' : List ℕ} (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0)
+    (hL' : 2 ≤ L'.length) (he' : L'.getD 0 0 ≠ 0)
+    (hsub : periodicZeckendorfCollection L ⊂ periodicZeckendorfCollection L')
+    {I : Set (ℕ × ℕ)} {x : ℕ → ℕ} (h : IsLStarBlockSum L I x) {b : ℕ}
+    (hb : ∀ p ∈ I, p.2 < b) : ∃ K, IsLStarBlockSum L' K x ∧ ∀ q ∈ K, q.2 < b := by
+  classical
+  choose J hj using fun p : I => refine_tail_block hL he hL' he' hsub h p p.2
+  let K := {q : ℕ × ℕ | ∃ p : I, q ∈ J p}
+  have local_eq (p : I) {q} (hq : q ∈ J p) {i : ℕ} (hi : i ∈ Set.Icc q.1 q.2) :
+      (if i ∈ Set.Icc p.1.1 p.1.2 then x i else 0) = x i := ite_eq_left ((hj p).1 q hq hi)
+  have ord (q) (hq : q ∈ K) : q.1 ≤ q.2 := by
+    obtain ⟨p,hp⟩ := hq; exact (hj p).2.1 _ hp
+  refine ⟨K, ⟨ord, ?_, ?_, ?_⟩, ?_⟩
+  · rintro q ⟨p,hq⟩ r ⟨p',hr⟩ hqr
+    by_cases eq : p = p'
+    · subst p'; exact (hj p).2.2.1 hq hr hqr
+    · exact (h.2.1 p.2 p'.2 (fun hh => eq (Subtype.ext hh))).mono
+        ((hj p).1 q hq) ((hj p').1 r hr)
+  · rintro q ⟨p,hq⟩
+    obtain ⟨before,last⟩ := (hj p).2.2.2.1 q hq
+    constructor
+    · intro i hi hi'
+      exact (local_eq p hq ⟨hi,hi'.le⟩).symm.trans (before i hi hi')
+    · simpa only [local_eq p hq (Set.mem_Icc.mpr ⟨ord q ⟨p,hq⟩,le_rfl⟩)] using last
+  · intro i hn
+    by_contra hnzero
+    obtain ⟨p,hp,hi⟩ : ∃ p ∈ I, i ∈ Set.Icc p.1 p.2 := by
+      by_contra! hncover
+      exact hnzero (h.2.2.2 i hncover)
+    have z := (hj (⟨p,hp⟩ : I)).2.2.2.2 i (fun q hq => hn q ⟨⟨p,hp⟩,hq⟩)
+    exact hnzero (by simpa only [ite_eq_left hi] using z)
+  · rintro q ⟨p,hq⟩
+    exact (((hj p).1 q hq (Set.mem_Icc.mpr ⟨ord q ⟨p,hq⟩,le_rfl⟩)).2).trans_lt (hb p p.2)
+
+/-- **The tail of an $L^\ast$-block decomposition lies in $\tilde E^\ast$.** Let $L$ and
+$\tilde L$ be lists of natural numbers of length at least $2$ with nonzero first entries, such
+that the periodic Zeckendorf collection $E$ of $L$ is a proper subset of the periodic Zeckendorf
+collection $\tilde E$ of $\tilde L$, and let $\tilde E^*$ be the set of nonzero coefficient
+functions $\mathbb N \to \mathbb N$ that are sums of finitely or infinitely many disjoint proper
+$\tilde L^*$-blocks. Indices start at $0$. Let $\varepsilon \in \tilde E^*$ and $b \in \mathbb N$,
+let $\eta$ agree with $\varepsilon$ at the indices $i < b$ and vanish at the indices $i \ge b$,
+and let $\mu$ vanish at the indices $i < b$ and agree with $\varepsilon$ at the indices $i \ge b$.
+Suppose that for some set $I$ of pairs $(s, k)$ with $k < b$, $\eta$ is the sum of the disjoint
+proper $L^*$-blocks with support intervals $[s, k]$, $(s, k) \in I$, and that $\mu = \bar\beta$
+or $\bar\beta <_d \mu$, where $\bar\beta$ is the maximal $L^*$-block starting at index $b$ (the
+paper's $\bar\beta^{b+1}$) and $<_d$ is the descending lexicographic order. Then
+$\mu \in \tilde E^*$.
+
+Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
+Corollary 2 (`integers-2025-A25-cor-2`; arXiv:2308.12872v1, Section 3.3). -/
+public theorem mem_lStarCollection_of_lStarBar_decomposition (L L' : List ℕ)
+    (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0) (hL' : 2 ≤ L'.length) (he' : L'.getD 0 0 ≠ 0)
+    (hsub : periodicZeckendorfCollection L ⊂ periodicZeckendorfCollection L') {ε : ℕ → ℕ}
+    (hε : ε ∈ lStarCollection L') {b : ℕ} {I : Set (ℕ × ℕ)}
+    (hI : IsLStarBlockSum L I (fun i => if i < b then ε i else 0)) (hIb : ∀ p ∈ I, p.2 < b)
+    (hμ : maxLStarBlock L b = (fun i => if i < b then 0 else ε i) ∨
+      DescLexLT (maxLStarBlock L b) (fun i => if i < b then 0 else ε i)) :
+    (fun i => if i < b then 0 else ε i) ∈ lStarCollection L' := by
+  classical
+  let preDigits : ℕ → ℕ := fun i => if i < b then ε i else 0
+  let tail := fun i => if i < b then 0 else ε i
+  obtain ⟨J,hJ,hend⟩ := refine_tail_prefix hL he hL' he' hsub hI hIb
+  obtain ⟨-,K,hK⟩ := hε
+  have hbfree : ∀ p ∈ J, b ∉ Set.Icc p.1 p.2 := fun p hp hi => (hend p hp).not_ge hi.2
+  have hbstart : blockStartAfter L' ε b = b :=
+    (blockStartAfter_congr b (fun i hi => (ite_eq_left hi).symm : ∀ i < b, ε i = preDigits i)).trans
+      ((start_at_boundary he' hJ b).2 hbfree)
+  have hcut (p : ℕ × ℕ) (hp : p ∈ K) (hi : b ∈ Set.Icc p.1 p.2) : p.1 = b :=
+    ((start_at_boundary he' hK b).1 p hp hi).symm.trans hbstart
+  have hmax : maxLStarBlock L b b ≠ 0 := by
+    rw [maxLStarBlock_of_le le_rfl]; simpa using he
+  refine ⟨?_, {p ∈ K | b ≤ p.1}, ?_, ?_, ?_, ?_⟩
+  · change tail ≠ 0
+    intro hzero
+    rcases hμ with heq | ⟨i,hi,_⟩
+    · exact hmax (by simpa [tail] using congrFun (heq.trans hzero) b)
+    · change maxLStarBlock L b i < tail i at hi
+      rw [hzero] at hi
+      exact (Nat.not_lt_zero _ hi)
+  · intro p hp; exact hK.1 _ hp.1
+  · intro p hp q hq hne; exact hK.2.1 hp.1 hq.1 hne
+  · intro p hp
+    obtain ⟨before,last⟩ := hK.2.2.1 p hp.1
+    constructor
+    · intro i hlo hhi
+      simpa only [ite_eq_right (not_lt.mpr (hp.2.trans hlo))] using before i hlo hhi
+    · simpa only [ite_eq_right (not_lt.mpr (hp.2.trans (hK.1 _ hp.1)))] using last
+  · intro i hnone
+    change (if i < b then 0 else ε i) = 0
+    split_ifs with hi
+    · rfl
+    · apply hK.2.2.2 i
+      intro p hp hmem
+      have hge : b ≤ p.1 := by
+        by_contra! hn
+        have hbp : b ∈ Set.Icc p.1 p.2 := ⟨hn.le,(not_lt.mp hi).trans hmem.2⟩
+        exact hn.ne (hcut p hp hbp)
+      exact hnone p ⟨hp,hge⟩ hmem
 
 end MetaMathlibExt
