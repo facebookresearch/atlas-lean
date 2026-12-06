@@ -12,7 +12,19 @@ Y_T' &= p_T \frac{T_S + T_I}{h + T_S + T_I} - \delta_T Y_T, \qquad
 Y_V' = p_V \bigl(T_I(t - \tau) + N_I(t - \tau)\bigr) - \delta_V Y_V .
 \end{aligned}$$
 
-**Virus-free states.** With $N_I = T_I = V = Y_V = 0$ the model has tumour-free, tumour-only and coexistence equilibria; at the coexistence state $N_S = K_N$, $T_S = T_S^0 > 0$ is the positive root of a quadratic determined by the tumour growth, killing and immune-recruitment parameters, and $Y_T^0 = p_T T_S^0 / (\delta_T (T_S^0 + h))$.
+**Virus-free states.** With $N_I = T_I = V = Y_V = 0$, the model's steady states with $N_S, T_S, Y_T \ge 0$, other than the zero state, are
+
+- $E_N$: $N_S = K_N$, $T_S = Y_T = 0$;
+- $E_T$: $N_S = 0$, $T_S = T_S^0$, $Y_T = Y_T^0$;
+- $E_{NT}$: $N_S = K_N$, $T_S = T_S^0$, $Y_T = Y_T^0$,
+
+where
+
+$$
+T_S^0 = \frac{-b + \sqrt{b^2 - 4ac}}{2a}, \qquad a = r_T \xi, \quad \xi = h \delta_T + p_T, \quad b = (\gamma_T - r_T) K_T \xi + (h r_T - K_T \gamma_T) h \delta_T, \quad c = -K_T \delta_T h^2 r_T,
+$$
+
+and $Y_T^0 = p_T T_S^0 / (\delta_T (T_S^0 + h))$.
 
 ## Sources
 
