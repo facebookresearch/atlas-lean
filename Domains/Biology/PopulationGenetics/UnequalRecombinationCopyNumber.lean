@@ -35,6 +35,20 @@ independent and uniform on `{1, …, m}` and `{1, …, n}`. Its law is the trape
   `coth (a / 2)` determines `a`, and the diploid copy number has a discrete Gamma kernel of shape
   `4`.
 
+## Implementation notes
+
+* `trapezoid m n y` counts the pairs `(b₁, b₂)`. For `m, n ≥ 1` it is the law of
+  `Y' = B₁ + B₂ - 1` that Otto, Zheng and Wiehe define in the Methods, where they also write it
+  in closed form, piecewise linear in `y`.
+* `step` is their equation (4) with `ω ≡ 1`. There the first term is
+  `(1 - r) ∑_{y'_p} q_t(y', y'_p)`, with `q_t(y'_m, y'_p) = p_t(y'_m) p_t(y'_p) / ω̄_t` when
+  `ω ≡ 1`. For frequencies that sum to `1`, `ω̄_t = 1` and the term is `(1 - r) p_t(y')`; their
+  proof of Proposition 1 uses the form of `step`. Here `step` is defined for every real `r` and
+  every `p : ℕ → ℝ`.
+* `statDist a` takes any real `a`. Equation (5) fixes `a = 2 / E_{Y'}`, as the proof of
+  Proposition 1 writes, and the mean of that kernel is `coth (1 / E_{Y'})`, by part 3 of
+  `neutral_copyNumber_distribution`, not `E_{Y'}`.
+
 ## References
 
 * M. Otto, Y. Zheng, T. Wiehe, *Recombination, selection, and the evolution of tandem gene arrays*,
@@ -52,7 +66,10 @@ namespace Domains.Biology.PopulationGenetics.UnequalRecombinationCopyNumber
 /-- **Trapezoidal recombination kernel.** For natural numbers `m`, `n` and `y`, `trapezoid m n y`
 is the number of pairs `(b₁, b₂)` with `1 ≤ b₁ ≤ m`, `1 ≤ b₂ ≤ n` and `b₁ + b₂ - 1 = y`, divided
 by `m n` and read as `0` when `m n = 0`: for `m, n ≥ 1`, the probability that `B₁ + B₂ - 1 = y`
-when `B₁` and `B₂` are independent and uniform on `{1, …, m}` and `{1, …, n}`. -/
+when `B₁` and `B₂` are independent and uniform on `{1, …, m}` and `{1, …, n}`.
+
+Source: M. Otto, Y. Zheng, T. Wiehe, Genetics 221(3) (2022) iyac052 (the version read): Methods,
+"Model" (the law of `Y' = B₁ + B₂ - 1`). -/
 noncomputable def trapezoid (m n y : ℕ) : ℝ :=
   (#{b ∈ Icc 1 m ×ˢ Icc 1 n | b.1 + b.2 - 1 = y} : ℝ) / (m * n)
 
@@ -64,13 +81,19 @@ noncomputable def trapezoid (m n y : ℕ) : ℝ :=
 with `T(y; y₁, y₂) = trapezoid y₁ y₂ y` and the sum over all pairs of natural numbers, read as `0`
 when it does not converge. When `0 ≤ r ≤ 1` is the recombination probability and `p y` is the
 frequency of the chromosomes with `y` copies, `step r p y` is read as that frequency in the next
-generation. -/
+generation.
+
+Source: M. Otto, Y. Zheng, T. Wiehe, Genetics 221(3) (2022) iyac052 (the version read): Results,
+"y-only model", equation (4) under neutrality; Appendix, proof of Proposition 1. -/
 noncomputable def step (r : ℝ) (p : ℕ → ℝ) (y : ℕ) : ℝ :=
   (1 - r) * p y + r * ∑' q : ℕ × ℕ, p q.1 * p q.2 * trapezoid q.1 q.2 y
 
 /-- **Discrete Gamma kernel of shape 2.** For `a : ℝ` and a natural number `y`,
 
-`statDist a y = (e^a - 1)² / e^a · y e^(-a y)`. -/
+`statDist a y = (e^a - 1)² / e^a · y e^(-a y)`.
+
+Source: M. Otto, Y. Zheng, T. Wiehe, Genetics 221(3) (2022) iyac052 (the version read): Results,
+"y-only model", Proposition 1, equation (5); Appendix, proof of Proposition 1. -/
 noncomputable def statDist (a : ℝ) (y : ℕ) : ℝ :=
   (Real.exp a - 1) ^ 2 / Real.exp a * (y * Real.exp (-(a * y)))
 
