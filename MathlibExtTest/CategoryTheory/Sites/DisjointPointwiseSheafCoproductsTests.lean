@@ -111,4 +111,42 @@ example : IsEmpty ((pullback tagSections (Sheaf.pointwiseSumι summands true)).o
   change decide ((x.val : Fin 1).val = 1) = true at h
   simp at h
 
+-- Use a different target sheaf and change the payload, not only the tag.
+private abbrev payloads (_ : Bool) : Sheaf trivialNat (Type 0) :=
+  ⟨(Functor.const ℕᵒᵖ).obj ℕ, isSheaf_const_obj trivialNat ℕ⟩
+
+private def shiftedTags : summands false ⟶ Sheaf.pointwiseSum payloads :=
+  ⟨{ app := fun U ↦ TypeCat.ofHom (fun x : Fin (2 - U.unop) ↦
+        (⟨decide (x.val = 1), x.val + 7⟩ : (Sheaf.pointwiseSum payloads).obj.obj U))
+     naturality := by intro U V f; ext x; rfl }⟩
+
+private noncomputable def shiftedLift :
+    (pullback shiftedTags (Sheaf.pointwiseSumι payloads false)).obj.obj (op 1) :=
+  (Sheaf.pullbackPointwiseSumιSectionsEquiv shiftedTags false (op 1)).symm ⟨zeroAtOne, rfl⟩
+
+-- Restrict the literal lift and evaluate each native projection using its naturality. The
+-- first reads the original zero-valued section, while the second reads the shifted payload.
+example :
+    let p := (pullback shiftedTags (Sheaf.pointwiseSumι payloads false)).obj.map step.op shiftedLift
+    (pullback.fst shiftedTags (Sheaf.pointwiseSumι payloads false)).hom.app (op 0) p = zeroAtZero ∧
+      (pullback.snd shiftedTags (Sheaf.pointwiseSumι payloads false)).hom.app (op 0) p = (7 : ℕ) := by
+  dsimp only
+  have hsource : (pullback.fst shiftedTags (Sheaf.pointwiseSumι payloads false)).hom.app
+      (op 1) shiftedLift = zeroAtOne :=
+    congrArg Subtype.val
+      ((Sheaf.pullbackPointwiseSumιSectionsEquiv shiftedTags false (op 1)).apply_symm_apply
+        ⟨zeroAtOne, rfl⟩)
+  have htarget : (pullback.snd shiftedTags (Sheaf.pointwiseSumι payloads false)).hom.app
+      (op 1) shiftedLift = (7 : ℕ) := by
+    have tagged := Sheaf.pullback_pointwiseSumι_tagged shiftedTags false (op 1) shiftedLift
+    rw [hsource] at tagged
+    exact (eq_of_heq (Sigma.mk.inj tagged).2).symm
+  constructor
+  · exact (ConcreteCategory.congr_hom
+      ((pullback.fst shiftedTags (Sheaf.pointwiseSumι payloads false)).hom.naturality step.op)
+      shiftedLift).trans (congrArg ((summands false).obj.map step.op) hsource)
+  · exact (ConcreteCategory.congr_hom
+      ((pullback.snd shiftedTags (Sheaf.pointwiseSumι payloads false)).hom.naturality step.op)
+      shiftedLift).trans htarget
+
 end CategoryTheory.DisjointPointwiseSheafCoproductsTests
