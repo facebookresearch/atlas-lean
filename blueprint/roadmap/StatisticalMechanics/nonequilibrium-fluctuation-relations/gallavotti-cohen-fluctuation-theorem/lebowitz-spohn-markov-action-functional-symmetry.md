@@ -46,7 +46,7 @@ $$
 ## Proof depends on
 
 - [Fluctuation theorem for currents via Schnakenberg cycles](../current-fluctuation-theorems/fluctuation-theorem-for-currents-via-schnakenberg-cycles-andrieux-gasp.md): Feynman–Kac relation between $\mathbb{E}[e^{-\lambda W(t)}]$ and $e^{t L(\lambda)}$
-- [Large deviation principle for a sequence of measures](../../../Probability/large-deviations/large-deviation-principle/satisfies-ldp.md): Gärtner–Ellis / Legendre duality from $e(\lambda) = e(1 - \lambda)$ to $\hat{e}(-w) - \hat{e}(w) = w$
+- [Gärtner–Ellis theorem (differentiable case)](../../../Probability/large-deviations/satisfies-ldp-of-tendsto-scaled-cgf.md): the large deviation principle for $W(t)/t$ from $e(\lambda)$, and Legendre duality from $e(\lambda) = e(1 - \lambda)$ to $\hat{e}(-w) - \hat{e}(w) = w$
 
 ## Background
 

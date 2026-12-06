@@ -24,8 +24,7 @@ Its law $\rho(t, q, p)$ evolves by the Kramers–Fokker–Planck equation $\part
 
 ## Depends on
 
-- [Existence of Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md): the driving Brownian motion
-- [Strong solutions of SDEs with Lipschitz coefficients](../../../Probability/stochastic-calculus/sde-lipschitz-exists-unique.md): the notion of a strong solution of an Itô SDE
+- [Multidimensional Brownian motion](../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md): the driving $d$-dimensional Brownian motion
 - [Pathwise solution of the Langevin equation](../../../Probability/stochastic-calculus/ornstein-uhlenbeck-process/ou-path-solution.md): pathwise Ornstein–Uhlenbeck Langevin equation for quadratic potential
 - [Einstein relation](../../../Physics/thermodynamics-and-heat-transfer/kinetic-theory-fluctuations-and-transport/einstein-relation.md): Einstein fluctuation–dissipation relation $D = (\beta\gamma)^{-1}$
 
@@ -33,6 +32,10 @@ Its law $\rho(t, q, p)$ evolves by the Kramers–Fokker–Planck equation $\part
 
 - [Pathwise solution of the Langevin equation](../../../Probability/stochastic-calculus/ornstein-uhlenbeck-process/ou-path-solution.md): stochastic integral formulation of linear Langevin dynamics
 - [Einstein relation](../../../Physics/thermodynamics-and-heat-transfer/kinetic-theory-fluctuations-and-transport/einstein-relation.md): matching of noise amplitude to thermal equilibrium variance
+
+## Expansion
+
+This page needs a page that states strong existence and uniqueness, with no explosion, for $d$-dimensional Itô SDEs whose drift is locally Lipschitz and of the confining kind the potential $U$ gives, driven by a $d$-dimensional Brownian motion. The graph's SDE pages are one-dimensional, and its locally Lipschitz page stops at explosion.
 
 ## Sources
 

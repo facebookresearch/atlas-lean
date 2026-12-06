@@ -31,10 +31,13 @@ In particular, the symmetric part $\frac{1}{2}(L + L^\top)$ is positive semidefi
 ## Depends on
 
 - [Kubo linear response formula and fluctuation–dissipation theorem](kubo-linear-response-and-fluctuation-dissipation-theorem.md): Kubo linear response formula for perturbed equilibrium expectations
+- [Liouville's theorem for Hamiltonian flows](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/liouville-theorem-for-hamiltonian-flows.md): the flow of the time-dependent Hamiltonian
+- [Standard Poisson bracket on $\mathbb{R}^{2n}$](../../../Geometry/complex-and-symplectic-geometry/liouville-arnold-theorem/poisson-bracket.md): the Liouville operator $\{H_0, \cdot\}$
 
 ## Proof depends on
 
 - [Kubo linear response formula and fluctuation–dissipation theorem](kubo-linear-response-and-fluctuation-dissipation-theorem.md): time integration of the causal response function $R_{J_i A_j}(t) = \beta \langle J_i(t) J_j(0) \rangle_{\mathrm{eq}}$
+- [Liouville's theorem for Hamiltonian flows](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/liouville-theorem-for-hamiltonian-flows.md): the Liouville equation for the perturbed density
 
 ## Sources
 

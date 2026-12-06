@@ -19,7 +19,7 @@ $$
 
 where $\mathbb{P}$ is the Leray projection onto divergence-free vector fields (limits in the sense of distributions, along a subsequence). The initial data are *well prepared* if $g_\varepsilon^{\mathrm{in}}$ converges entropically, in the sense of Golse–Saint-Raymond (2004), to $u^{\mathrm{in}} \cdot v + \theta^{\mathrm{in}} (|v|^2 - 5)/2$.
 
-**Theorem (Golse–Saint-Raymond, 2004, Theorem 1.6 and Corollary 1.8; 2009).** Along a subsequence as $\varepsilon \downarrow 0$, the macroscopic velocity and temperature fluctuations of DiPerna–Lions renormalized solutions $f_\varepsilon$ converge weakly in $L^1_{\mathrm{loc}}$ to $(u, \theta)$, a weak solution with initial data $(u^{\mathrm{in}}, \theta^{\mathrm{in}})$ of the *incompressible Navier–Stokes–Fourier system*
+**Theorem (Golse–Saint-Raymond, 2004, Theorem 1.6 and Corollary 1.8; 2009).** Along a subsequence as $\varepsilon \downarrow 0$, the macroscopic velocity and temperature fluctuations $\int_{\mathbb{R}^3} v\, g_\varepsilon M\, dv$ and $\int_{\mathbb{R}^3} \big(\frac{|v|^2}{3} - 1\big) g_\varepsilon M\, dv$ of DiPerna–Lions renormalized solutions $f_\varepsilon$ converge weakly in $L^1_{\mathrm{loc}}$ to $(u, \theta)$, a weak solution with initial data $(u^{\mathrm{in}}, \theta^{\mathrm{in}})$ of the *incompressible Navier–Stokes–Fourier system*
 
 $$
 \nabla_x \cdot u = 0,
