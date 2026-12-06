@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GraphTheory/CliqueFreeEdgeRamseyErdosProblem924.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bec1435b39e697cf4f026150911e902b16978047d49d916c87fa771262f5a107", "rationale": "Moved `cliqueFreeEdgeRamseyGraph` from WantedExt/GraphTheory/CliqueFreeEdgeRamseyErdosProblem924Wanted.lean when `cliqueFreeEdgeRamseyGraph_holds` was proved, preserving their names, definitions and statements."}
+  ]
+}
