@@ -4,7 +4,7 @@
 
 $$X'(t) = A(t) X(t), \qquad A(t) = U \Lambda(t) U^{-1},$$
 
-where $U$ is a fixed invertible (possibly complex) matrix and $\Lambda(t)$ is diagonal. A solution is a function $X$ continuous on $[0, T]$ that satisfies $X' = A_k X$ on each open segment $(\tau_{k-1}, \tau_k)$, where $A_k = U \Lambda_k U^{-1}$; the equation is not required at the switching times. The eigenvalues are piecewise constant: for switching times $0 = \tau_0 < \tau_1 < \dots < \tau_M < \tau_{M+1} = T$,
+where $U$ is a fixed invertible (possibly complex) matrix and $\Lambda(t)$ is diagonal. A solution is a function $X$, continuous on all of $\mathbb R$, that satisfies $X' = A_k X$ on each open segment $(\tau_{k-1}, \tau_k)$, where $A_k = U \Lambda_k U^{-1}$; the equation is not required at the switching times. The eigenvalues are piecewise constant: for switching times $0 = \tau_0 < \tau_1 < \dots < \tau_M < \tau_{M+1} = T$,
 
 $$\Lambda(t) = \Lambda_k \quad \text{for } \tau_{k-1} < t \le \tau_k, \qquad \Lambda_k \ne \Lambda_{k+1},$$
 
