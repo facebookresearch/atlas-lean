@@ -51,27 +51,11 @@ theorem finiteGroupRepLift : FiniteGroupRepLift := by
   simp only [Matrix.map_apply]
   exact hij
 
--- The matrix of the image of `g` under `GL₂(f)`.
-theorem coe_map_apply {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (g : GL (Fin 2) R) :
-    ((Matrix.GeneralLinearGroup.map f g : GL (Fin 2) S) : Matrix (Fin 2) (Fin 2) S) =
-      (g : Matrix (Fin 2) (Fin 2) R).map f := by
-  ext i j
-  simp [Matrix.GeneralLinearGroup.map_apply]
-
 -- A prime `p ∤ N` other than the prime `ℓ` does not divide `Nℓ`.
 theorem not_dvd_mul_of_ne {p N ℓ : ℕ} (hp : p.Prime) (hℓ : ℓ.Prime) (hN : ¬p ∣ N)
     (hne : p ≠ ℓ) : ¬p ∣ N * ℓ := by
   rw [hp.dvd_mul, not_or]
   exact ⟨hN, fun h => hne ((Nat.prime_dvd_prime_iff_eq hp hℓ).mp h)⟩
-
--- The image of `x ∈ 𝒪_K` in the completion at `v`, through the completed integers, is the image of
--- `x ∈ K`.
-theorem coe_algebraMap_adicCompletionIntegers {K : Type} [Field K] [NumberField K]
-    (v : HeightOneSpectrum (𝓞 K)) (x : 𝓞 K) :
-    ((algebraMap (𝓞 K) (v.adicCompletionIntegers K) x : v.adicCompletionIntegers K) :
-      v.adicCompletion K) = algebraMap K (v.adicCompletion K) (algebraMap (𝓞 K) K x) := by
-  rw [HeightOneSpectrum.algebraMap_adicCompletionIntegers_apply]
-  rfl
 
 -- The lift of the representation modulo `ℓ`, with values in the completion `K_v` itself: a
 -- representation with open kernel, trivial on inertia outside `Nℓ` and with the given Frobenius
@@ -111,13 +95,13 @@ theorem exists_lift_adicCompletion {K : Type} [Field K] [NumberField K]
   let f := (v.adicCompletionIntegers K).subtype
   have hf : f.comp (algebraMap (𝓞 K) (v.adicCompletionIntegers K)) =
       (algebraMap K (v.adicCompletion K)).comp (algebraMap (𝓞 K) K) :=
-    RingHom.ext fun x => coe_algebraMap_adicCompletionIntegers v x
+    RingHom.ext fun x => HeightOneSpectrum.algebraMap_adicCompletionIntegers_apply _ K v x
   refine ⟨(Matrix.GeneralLinearGroup.map f).comp ρ, Subgroup.isOpen_mono (fun g hg => ?_) hopen',
     fun p hp hpN 𝔭 h𝔭 hp𝔭 σ hσ => ?_, fun p hp hpN 𝔭 h𝔭 hp𝔭 σ hσ => ?_⟩
   · rw [MonoidHom.mem_ker] at hg ⊢
     rw [MonoidHom.comp_apply, hg, map_one]
   · rw [MonoidHom.comp_apply, hunr' p hp hpN 𝔭 h𝔭 hp𝔭 σ hσ, map_one]
-  · rw [MonoidHom.comp_apply, coe_map_apply, charpolyRev_map_fin_two,
+  · rw [MonoidHom.comp_apply, Matrix.GeneralLinearGroup.val_map_apply, charpolyRev_map_fin_two,
       hfrob' p hp hpN 𝔭 h𝔭 hp𝔭 σ hσ, Polynomial.map_map, hf]
 
 /-- **The Galois representation attached to the representations modulo `ℓ` (Deligne–Serre, §8.6).**
@@ -283,7 +267,7 @@ theorem exists_galoisRep_complex (hCheb : FrobeniusFillsImage.ChebotarevFrob) {K
         exact (hcmp σ).2 _
           (hfrob₁ p hp (not_dvd_mul_of_ne hp hp₁ hpN hne.symm) 𝔭 h𝔭 hp𝔭 σ hσ)
       · exact hfrob₀ p hp (not_dvd_mul_of_ne hp hp₀ hpN hpℓ) 𝔭 h𝔭 hp𝔭 σ hσ
-    rw [MonoidHom.comp_apply, coe_map_apply, charpolyRev_map_fin_two, h₀, Polynomial.map_map,
-      ← RingHom.comp_assoc, hιC]
+    rw [MonoidHom.comp_apply, Matrix.GeneralLinearGroup.val_map_apply, charpolyRev_map_fin_two, h₀,
+      Polynomial.map_map, ← RingHom.comp_assoc, hιC]
 
 end MetaMathlibExt.WeightOneCuspidalAssembly

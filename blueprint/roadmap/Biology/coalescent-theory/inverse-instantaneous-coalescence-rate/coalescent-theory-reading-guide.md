@@ -1,6 +1,6 @@
 # A pairwise coalescence hazard is not necessarily a population size
 
-For a pairwise coalescence time with survival function $R(t)>0$ and density $f(t)>0$, its instantaneous rate is $f(t)/R(t)$ and the reciprocal is $R(t)/f(t)$. In a single panmictic population, under the coalescent time convention in which the rate is the reciprocal relative size, this ratio has a population-size interpretation. The ratio itself is a functional of the observed law.
+For a pairwise coalescence time with survival function $R(t)>0$ and density $f(t)>0$, its instantaneous rate is $f(t)/R(t)$ and the reciprocal is $R(t)/f(t)$. In a single panmictic population, under the coalescent time convention in which the rate is the reciprocal relative size, this ratio has a population-size interpretation. The ratio itself is a functional of the law of the coalescence time, whatever model generated it; that law is not observed directly.
 
 Different histories can yield the same pairwise law. For instance, a mixture of exponential survivals $R(t)=\sum_i a_i e^{-\mu_i t}$ has a time-varying hazard when at least two positive-weight components have distinct rates. If all positive-weight components have the same rate, the hazard is constant. A panmictic interpretation of such a curve can mistake heterogeneity for a size change. A sequentially Markov approximation helps compute likelihoods along a genome, but does not by itself restore identifiability.
 
@@ -8,6 +8,7 @@ Different histories can yield the same pairwise law. For instance, a mixture of 
 
 - [Inverse instantaneous coalescence rate of a pairwise coalescence time](iicr-of-a-pairwise-coalescence-time.md)
 - [IICR of a stationary population with heterogeneous effective size along the genome](iicr-under-heterogeneous-effective-size-along-the-genome.md)
+- [Pairwise coalescence time under a variable population size](../site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/pair-coalescence-time-under-variable-size.md)
 
 ## Sources
 
@@ -44,7 +45,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 ### 2006
 
 - [Stochastic flows associated to coalescent processes. III. Limit theorems](<https://doi.org/10.1215/ijm/1258059473>). *Illinois Journal of Mathematics*.
-- [The spatial $\\Lambda$-coalescent](<https://doi.org/10.1214/ejp.v11-319>). *Electronic Journal of Probability*.
+- [The spatial $\Lambda$-coalescent](<https://doi.org/10.1214/ejp.v11-319>). *Electronic Journal of Probability*.
 - [Fast "coalescent" simulation](<https://doi.org/10.1186/1471-2156-7-16>). *BMC Genetics*. Cited on the roadmap: [SMC′ matches the two-locus covariance to first order and SMC does not](../two-locus-coalescent/smc-vs-smc-vs-arg-first-order-two-locus-covarian.md).
 - [Coalescent Processes When the Distribution of Offspring Number Among Individuals Is Highly Skewed](<https://doi.org/10.1534/genetics.105.052175>). *Genetics*.
 
