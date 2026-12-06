@@ -33,7 +33,8 @@ abbrev Parameter := Fin 2 → ℝ
 /-- The positive unfolding parameters; all other constants are fixed below. -/
 def Admissible (p : Parameter) : Prop := 0 < p 0 ∧ 0 < p 1
 
-/-- Conserved total concentration in the explicit example of Section 5. -/
+/-- The conserved total `X = x₁ + x₂ + y`, fixed to `X = 3/2` as in Kreusser and Rendall's
+explicit example (Section 5). -/
 def total : ℝ := 3 / 2
 
 /-- Remaining concentration, so `x₁ + x₂ + y = X`. -/
@@ -42,20 +43,25 @@ def remaining (x : State) : ℝ := total - x 0 - x 1
 /-- Positive concentrations of all reduced species. -/
 def physical : Set State := {x | 0 < x 0 ∧ 0 < x 1 ∧ 0 < remaining x}
 
-/-- Rates `(k₁, …, k₇)` in the source's two-parameter family.
-The choice `k₅ = k₆ = 1` realizes its fixed ratio `ξ = 1`. -/
+/-- Rates `(k₁, …, k₇) = (8, 1, k₃, 16384/819, 1, 1, 8)` of Kreusser and Rendall's explicit
+example (Section 5), where `k₃` is the second unfolding parameter. The choice `k₅ = k₆ = 1`
+realizes the example's fixed ratio `ξ = 1`. -/
 def rates (p : Parameter) : Fin 7 → ℝ := ![8, 1, p 1, 16384 / 819, 1, 1, 8]
 
-/-- Michaelis–Menten parameter in the explicit bifurcation example. -/
+/-- `β = 11/936`, the Michaelis constant of the `S_a1` dephosphorylation term in Kreusser and
+Rendall's explicit example (Section 5). -/
 def beta : ℝ := 11 / 936
 
-/-- Fast-binding ratio `ξ = k₆ / k₅`. -/
+/-- The ratio `ξ = k₆ / k₅` of the two fast phospho-transition rates. -/
 def xi (p : Parameter) : ℝ := rates p 5 / rates p 4
 
-/-- Complex concentration in the fast-binding limit. -/
+/-- The quantity `y / (1 + ξ)`, where `y = X - x₁ - x₂` is the remaining concentration. -/
 def fastComplex (p : Parameter) (x : State) : ℝ := remaining x / (1 + xi p)
 
-/-- The reduced planar system (48)–(49), specialized to the source's fixed constants.
+/-- The reduced planar system (48)–(49) of Kreusser and Rendall, with the constants of their
+explicit example (Section 5) and `y = 3/2 - x₁ - x₂`:
+`x₁' = -x₁ + 8 x₂ + (16384/819) y / (11/468 + y) - k₃ x₁ (y + δ x₁)` and
+`x₂' = x₁ - 8 x₂ + 4 y`.
 Real division is totalized; the statement uses positive parameters and `physical`,
 where both denominators are positive. -/
 def vectorField (p : Parameter) (x : State) : State :=
@@ -65,10 +71,11 @@ def vectorField (p : Parameter) (x : State) : State :=
       - k 2 * x 0 * (y + p 0 * x 0),
     k 1 * x 0 - k 0 * x 1 + k 6 / (xi p + 1) * y]
 
-/-- The explicit unfolding parameter at the bifurcation. -/
+/-- The unfolding parameter `(δ, k₃) = (1/6, 324/7)` at the bifurcation in Kreusser and
+Rendall's explicit example (Section 5). -/
 def bifurcationParameter : Parameter := ![1 / 6, 324 / 7]
 
-/-- The positive steady state at the bifurcation. -/
+/-- The positive steady state `(x₁, x₂) = (1, 1/4)` at the bifurcation. -/
 def bifurcationState : State := ![1, 1 / 4]
 
 /-- A steady state in the physical concentration domain. -/
@@ -164,9 +171,10 @@ def BistableWithSaddle (p : Parameter) : Prop :=
     AsymptoticallyStable p a ∧ AsymptoticallyStable p b ∧ Saddle p s ∧
     ∀ x ∈ physical, vectorField p x = 0 ↔ x = a ∨ x = b ∨ x = s
 
-/-- Wild-type Lck has a generic subcritical Bogdanov–Takens bifurcation, unstable
-periodic solutions and homoclinic orbits at arbitrarily nearby admissible parameters,
-and two stable steady states and one saddle in the nearby unstable-periodic regime.
+/-- The reduced model (48)–(49) of wild-type Lck has a generic subcritical Bogdanov–Takens
+bifurcation, unstable periodic solutions and homoclinic orbits at arbitrarily nearby
+admissible parameters, and two stable steady states and one saddle in the nearby
+unstable-periodic regime.
 
 This is the source's explicit instance: `X = 3/2`, `β = 11/936`, `k₁ = 8`,
 `k₂ = 1`, `k₄ = 16384/819`, `k₅ = k₆ = 1`, `k₇ = 8`, varying `(δ, k₃)` about
