@@ -6,13 +6,11 @@ Give each edge a Boolean variable. The functional pigeonhole CNF $\mathrm{FPHP}(
 
 Asymptotically almost surely the minimum length of a resolution refutation of $\mathrm{FPHP}(G)$ is at least $\exp(\Omega(n^{1-o(1)}))$. The probability is over $G$, not the refutation; length counts clause lines. In particular, for each fixed $\eta>0$, the probability that there is a refutation shorter than $\exp(n^{1-\eta})$ tends to zero.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Resolution refutation](../../../propositional-logic/resolution-size-and-width/is-resolution-refutation.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
