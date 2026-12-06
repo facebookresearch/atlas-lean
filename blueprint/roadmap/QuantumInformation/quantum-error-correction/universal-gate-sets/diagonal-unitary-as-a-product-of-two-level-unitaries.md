@@ -6,7 +6,9 @@ acting on $\operatorname{span}(e_{2j-1}, e_{2j})$ by $\operatorname{diag}(e^{i\v
 the identity on the other basis vectors. The factors act on disjoint pairs and commute. For $d = 2^n$ there are
 $2^{n-1}$ factors, and no global phase is left over, since $D$ carries all its phases.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Two-level matrix](../../../LinearAlgebra/matrix-decompositions/two-level-unitary-decomposition/is-two-level.md)
 
