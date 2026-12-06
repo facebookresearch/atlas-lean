@@ -38,4 +38,4 @@ so $\ln\gamma_\pm=-A_{\mathrm{DH}}|z_+z_-|\sqrt{I_m}+O(I_m)$ as $I_m\to0^+$.
 ## Sources
 
 - H. DeVoe, *Thermodynamics and Chemistry*, 2nd edition, Chemistry LibreTexts edition, Section 10.4, Eq. 10.4.7 and the paragraph on Fig. 10.4, which names the Debye–Hückel limiting law (Eq. 10.4.8) and says the measured curves have the limiting slopes it predicts; this edition cites Eq. 10.4.8 and Fig. 10.4 but displays neither. [Section 10.4](https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/DeVoes_Thermodynamics_and_Chemistry/10%3A_Electrolyte_Solutions/10.04%3A_The_Debye-Huckel_Theory)
-- H. DeVoe, *Thermodynamics and Chemistry*, 2nd edition, version 10 (2020), the author's PDF, Section 10.4, Eqs. 10.4.7–10.4.8, pp. 297–298. [Thermodynamics and Chemistry](https://www2.chem.umd.edu/thermobook/)
+- H. DeVoe, *Thermodynamics and Chemistry*, 2nd edition, version 10 (2020), the author's PDF, Section 10.4, Eqs. 10.4.7–10.4.8, pp. 297–298. [Thermodynamics and Chemistry](https://web.archive.org/web/20260916100007/https://www2.chem.umd.edu/thermobook/v10-screen.pdf)
