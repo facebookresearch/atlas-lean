@@ -18,10 +18,6 @@ Put $\beta(r) = -\alpha(-r)$ and $\gamma = \beta^{-1} \circ \iota$.
 
 **Theorem (Kolathaya–Ames).** For every disturbance with $\|d\|_\infty \le \bar d$, the set $C_d = \{x \in D : h(x) + \gamma(\|d\|_\infty) \ge 0\}$ is forward invariant. In particular, for $\alpha(r) = \lambda r$ with $\lambda > 0$, $C_d = \{x : h(x) + \frac{1}{\lambda}\iota(\|d\|_\infty) \ge 0\}$.
 
-## Expansion
-
-**State-additive disturbances, derived here.** The cited sources do not state this form. For $\dot x = f(x) + g(x)k(x) + d(t)$ with $\|d(t)\|_2 \le \bar d$, a uniformly bounded gradient $\|\nabla h\|_2 \le L_h$, and the nominal condition $L_f h + L_g h\,k \ge -\alpha(h)$, the set $\{x : h(x) \ge \alpha^{-1}(-L_h \bar d)\}$ is forward invariant: the shifted barrier $\tilde h = h + \gamma(\bar d)$ with $\gamma(\bar d) = -\alpha^{-1}(-L_h\bar d)$ satisfies $\dot{\tilde h} \ge -\alpha(h) - L_h \bar d$ by Cauchy–Schwarz, and the CBF comparison argument applies.
-
 ## Depends on
 
 - [Control barrier functions keep the safe set forward invariant](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
