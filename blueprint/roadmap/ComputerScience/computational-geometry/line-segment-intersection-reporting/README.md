@@ -4,6 +4,13 @@ Reporting all intersections of a set of segments by plane sweep, the doubly-conn
 
 - [Intersecting segments are adjacent before they meet](intersecting-segments-are-adjacent-before-they-meet.md)
 - [Bentley–Ottmann plane sweep](bentley-ottmann-plane-sweep.md)
+- [Plane Graph](plane-graph.md)
+- [Is Component](is-component.md)
+- [Walk](walk.md)
+- [Oriented Area](oriented-area.md)
+- [Clockwise Turn](clockwise-turn.md)
+- [Boundary Traversal](boundary-traversal.md)
+- [Represents](represents.md)
 - [Doubly-connected edge list](doubly-connected-edge-list.md)
 - [Map overlay by plane sweep](map-overlay-by-plane-sweep.md)
 - [The orientation predicate has algebraic degree two](the-orientation-predicate-has-algebraic-degree-two.md)
