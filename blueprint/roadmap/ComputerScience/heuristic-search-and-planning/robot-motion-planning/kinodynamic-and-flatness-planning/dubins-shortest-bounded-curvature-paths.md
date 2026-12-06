@@ -24,11 +24,11 @@ Existence of a length-minimizing curve follows from compactness of bounded-curva
 
 ## Depends on
 
-- [Nonholonomic unicycle kinematics is globally controllable](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/the-unicycle-satisfies-the-lie-algebra-rank-condition-and-is-controllable.md)
+None.
 
 ## Proof depends on
 
-- [Nonholonomic unicycle kinematics is globally controllable](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/the-unicycle-satisfies-the-lie-algebra-rank-condition-and-is-controllable.md)
+None.
 
 ## Sources
 

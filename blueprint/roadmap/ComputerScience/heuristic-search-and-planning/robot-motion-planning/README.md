@@ -1,6 +1,6 @@
 # Robot motion planning
 
-Planning collision-free motions of a robot among obstacles: polygonal workspaces, configuration spaces, Minkowski C-obstacles, trapezoidal decompositions, visibility graphs, path shortening, completeness notions, combinatorial and sampling-based planners, navigation functions, topological complexity, kinodynamic and flatness planning, and trajectory optimization.
+Planning collision-free motions of a robot among obstacles: bounded polygonal workspaces and configuration spaces, the C-obstacle of a translating robot as a Minkowski sum, trapezoidal decompositions of planar free space and the connectivity of their incidence graphs, visibility-graph shortest paths, path shortening, completeness notions for planners, combinatorial and sampling-based planners, feedback plans and navigation functions, time scaling of trajectories, topological complexity, kinodynamic and flatness planning, and trajectory optimization.
 
 - [Bounded polygonal workspaces](bounded-polygonal-workspaces/README.md)
 - [C-obstacle of a translating robot as a Minkowski sum](c-obstacle-of-a-translating-robot-as-a-minkowski/README.md)
