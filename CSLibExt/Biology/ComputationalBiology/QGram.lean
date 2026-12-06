@@ -54,7 +54,7 @@ doi:10.1016/0304-3975(92)90143-4.
 
 @[expose] public section
 
-namespace WantedExt.Biology.ComputationalBiology.QGramWanted
+namespace Cslib.Biology.ComputationalBiology.QGram
 
 open Cslib.Bioinformatics.Assembly.DeBruijn
 
@@ -715,4 +715,4 @@ public theorem qGramMultiset_eq_iff_related (q : ℕ) (hq : 2 ≤ q) (s t : List
     qGramMultiset q s = qGramMultiset q t ↔ Related q s t :=
   ⟨qgram_composition_related q hq s t hs ht, Related.qGramMultiset_eq hq⟩
 
-end WantedExt.Biology.ComputationalBiology.QGramWanted
+end Cslib.Biology.ComputationalBiology.QGram
