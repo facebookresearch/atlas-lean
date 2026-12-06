@@ -624,6 +624,24 @@ true and as $\mathrm{bit0}$ if it is false, followed by the symbol $\mathrm{cons
 theorem trList_singleton (m : ℕ) : trList [m] = (encodeNat m).map boolToΓ' ++ [Γ'.cons] := by
   simp [trList, trNat_eq_map]
 
+/-- **Initial and halting configurations of the wrapped machine.** For a code $c$ and boolean
+lists $l_1, l_2$: the initial configuration of the wrapped machine on input $l_1$ has label
+`pre0`, internal state `none`, $l_1$ on the input stack and all other stacks empty; the halting
+configuration with output $l_2$ has no label, internal state `none`, $l_2$ on the output stack
+and all other stacks empty. -/
+private theorem initList_haltList_eq_mkStk (l₁ l₂ : List Bool) :
+    initList (fwdTM c) (l₁.map (Equiv.refl Bool).invFun) =
+        (⟨some (Sum.inl Phase.pre0), none, mkStk [] [] [] [] l₁ []⟩ : FCfg c) ∧
+      haltList (fwdTM c) (l₂.map (Equiv.refl Bool).invFun) =
+        (⟨none, none, mkStk [] [] [] [] [] l₂⟩ : FCfg c) := by
+  constructor
+  all_goals
+    simp only [initList, haltList]
+    congr 1
+    funext k
+    rcases k with (_ | _ | _ | _) | (_ | _) <;> simp [fwdTM, mkStk]
+    rfl
+
 /-- **The wrapped machine computes the function a code evaluates.** Let $c$ be a code and
 $f : \mathbb{N} \to \mathbb{N}$ a function such that, for every $n$, evaluating $c$ on the
 one-element list $[n]$ returns $[f(n)]$. Then the wrapped machine of $c$, with input and output
@@ -640,28 +658,6 @@ noncomputable def tm2ComputableOfCode {f : ℕ → ℕ} (hc : ∀ n, c.eval [n] 
     ⟨((encodeNat (f n)).length + 1 + ((encodeNat (f n)).length + 1)) +
         ((main_phase c hc n).choose +
           ((encodeNat n).length + 1 + ((encodeNat n).length + 1) + 1)), by
-      have hinit : initList (fwdTM c) ((encodeNat n).map (Equiv.refl Bool).invFun) =
-          (⟨some (Sum.inl Phase.pre0), none, mkStk [] [] [] [] (encodeNat n) []⟩ : FCfg c) := by
-        simp only [initList]
-        congr 1
-        funext k
-        rcases k with (_ | _ | _ | _) | (_ | _)
-        all_goals first
-          | rfl
-          | (simp only [fwdTM, mkStk, Equiv.refl, ↓reduceDIte]
-             change List.map (id : Bool → Bool) _ = _
-             exact List.map_id _)
-      have hhalt : haltList (fwdTM c) ((encodeNat (f n)).map (Equiv.refl Bool).invFun) =
-          (⟨none, none, mkStk [] [] [] [] [] (encodeNat (f n))⟩ : FCfg c) := by
-        simp only [haltList]
-        congr 1
-        funext k
-        rcases k with (_ | _ | _ | _) | (_ | _)
-        all_goals first
-          | rfl
-          | (simp only [fwdTM, mkStk, Equiv.refl, ↓reduceDIte]
-             change List.map (id : Bool → Bool) _ = _
-             exact List.map_id _)
       have key : frun c (((encodeNat (f n)).length + 1 + ((encodeNat (f n)).length + 1)) +
           ((main_phase c hc n).choose +
             ((encodeNat n).length + 1 + ((encodeNat n).length + 1) + 1)))
@@ -670,6 +666,7 @@ noncomputable def tm2ComputableOfCode {f : ℕ → ℕ} (hc : ∀ n, c.eval [n] 
         rw [frun_add c ((encodeNat (f n)).length + 1 + ((encodeNat (f n)).length + 1)),
           frun_add c (main_phase c hc n).choose, pre_phase, ← trList_singleton,
           (main_phase c hc n).choose_spec, trList_singleton, post_phase]
+      obtain ⟨hinit, hhalt⟩ := initList_haltList_eq_mkStk c (encodeNat n) (encodeNat (f n))
       rw [hinit, Option.map_some, hhalt]
       exact key⟩
 

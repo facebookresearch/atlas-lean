@@ -44,3 +44,15 @@
 - [Is Right Folner Sequence iff sdiff](is-right-folner-sequence-iff-sdiff.md)
 - [Eventually boundary Ratio lt](eventually-boundary-ratio-lt.md)
 - [The whole finite group is a right Følner sequence](is-right-folner-sequence-univ.md)
+
+## Invariant means on homomorphic images
+
+- [Map Of Surjective](map-of-surjective.md)
+
+## Left-invariant means on finite groups
+
+- [Of Fintype](of-fintype.md)
+
+## Invariant means on subgroups
+
+- [The mean induced on a subgroup by right-coset representatives](of-subgroup.md)
