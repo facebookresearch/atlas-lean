@@ -35,8 +35,7 @@ open MeasureTheory Set Filter Topology
 open scoped ContDiff ENNReal
 
 /-- The weight density `ρ(ζ) = exp (e ^ (2ζ) / 4 - ((p + 3) / (p - 1)) ζ)`.
-For `p = 1` the formula is totalized by division by zero; the theorem below
-assumes `1 < p`. -/
+For `p = 1` the formula reads `x / 0` as `0`; the profile problem takes `p > 1`. -/
 noncomputable def weightDensity (p ζ : ℝ) : ℝ :=
   Real.exp (Real.exp (2 * ζ) / 4 - (p + 3) / (p - 1) * ζ)
 
@@ -49,18 +48,14 @@ def IsTestFunction (ψ : ℝ → ℝ) : Prop :=
   ContDiff ℝ ∞ ψ ∧ HasCompactSupport ψ
 
 /-- Local square-integrability on `ℝ`: `u ∈ L²` of every compact set, i.e.
-`u ∈ L²_loc(ℝ)`. On the compact support of a test function this makes
-products of `u` with bounded continuous functions integrable, both for the
-Lebesgue measure and for `weightedMeasure p` (whose density is continuous,
-hence bounded, on compact sets). -/
+`u ∈ L²_loc(ℝ)`. -/
 def MemLpLoc (u : ℝ → ℝ) : Prop :=
   ∀ K : Set ℝ, IsCompact K → MemLp u 2 (volume.restrict K)
 
 /-- Weak derivative on `ℝ`: `g` is the weak derivative of `u` when
 `∫ u ψ' = -∫ g ψ` (Lebesgue integrals) for every test function `ψ`.
 Integrals are Bochner integrals, read as `0` when the integrand is not
-integrable; the notions below put `u` and `g` in `L²_loc(ℝ)`, so on the
-compact support of `ψ` both integrands are genuinely integrable. -/
+integrable. -/
 def IsWeakDeriv (u g : ℝ → ℝ) : Prop :=
   ∀ ψ : ℝ → ℝ, IsTestFunction ψ →
     ∫ x, u x * deriv ψ x ∂volume = -∫ x, g x * ψ x ∂volume
@@ -79,21 +74,17 @@ def IsCutoff (η : ℝ → ℝ) : Prop :=
   ContDiff ℝ ∞ η ∧ (∀ ζ ∈ Iic 0, η ζ = 1) ∧ ∀ ζ ∈ Ici 1, η ζ = 0
 
 /-- The profile nonlinearity `N(y) = 2 (p + 1) / (p - 1) ^ 2 * y * (1 - y ^ (p - 1))`,
-with the real power `y ^ (p - 1)`. For `p = 1` the formula is totalized by
-division by zero; the theorem below assumes `1 < p`. -/
+with the real power `y ^ (p - 1)`. For `p = 1` the formula reads `x / 0` as `0`; the
+profile problem takes `p > 1`. -/
 noncomputable def profileNonlinearity (p y : ℝ) : ℝ :=
   2 * (p + 1) / (p - 1) ^ 2 * y * (1 - y ^ (p - 1))
 
 /-- Weak solutions of the profile equation: `φ` in `H¹_loc(ℝ)` (so `φ` and its
 weak derivative `g` are in `L²_loc(ℝ)`) satisfying the Euler–Lagrange equation
-`∫ g ψ' dμ = ∫ N(φ) ψ dμ` for every test function `ψ`. The source
-characterizes the weak form as the vanishing of the Fréchet derivative of
-the energy `E[φ] = ∫ {φ'² / 2 + ...} dμ`; since `(ρ φ')' = ρ (φ'' + A φ')`
-with `A = ρ' / ρ`, integration by parts gives this weak equation. Global
-weighted integrability is not required here: since `ρ` diverges at `-∞`,
-a profile with `φ → 1` at `-∞` is not in `L²(μ)`; the source fixes the
-integrability class only through `φ - η ∈ H¹(ℝ, dμ)` (see
-`IsAdmissibleProfile`). -/
+`∫ g ψ' dμ = ∫ N(φ) ψ dμ` for every test function `ψ`, with `dμ` the weighted measure
+`μ`. The source characterizes the weak form, on its admissible class `𝒜`, as the vanishing
+of the Fréchet derivative of its energy (eq. (21)). Global weighted integrability is not
+required here; the admissible profiles add `φ - η ∈ H¹(ℝ, dμ)`. -/
 def IsWeakProfileSolution (p : ℝ) (φ : ℝ → ℝ) : Prop :=
   MemLpLoc φ ∧
     ∃ g : ℝ → ℝ, MemLpLoc g ∧ IsWeakDeriv φ g ∧
@@ -101,7 +92,8 @@ def IsWeakProfileSolution (p : ℝ) (φ : ℝ → ℝ) : Prop :=
         ∫ ζ, g ζ * deriv ψ ζ ∂weightedMeasure p =
           ∫ ζ, profileNonlinearity p (φ ζ) * ψ ζ ∂weightedMeasure p
 
-/-- Admissible profiles: the source's class `𝒜`. A weak solution `φ` with
+/-- Admissible profiles: weak solutions in the source's admissible class
+`𝒜 = {φ ∈ H¹_loc(ℝ) : φ - η ∈ H¹(ℝ, dμ), 0 ≤ φ ≤ 1}`. A weak solution `φ` with
 `0 ≤ φ ≤ 1` (the ansatz introduces `φ` as a function with `0 ≤ φ(ζ) ≤ 1`,
 and the class `𝒜` requires it) such that `φ - η ∈ H¹(ℝ, dμ)` for every
 smooth cutoff `η`. -/
@@ -116,23 +108,24 @@ def SatisfiesProfileEq (p : ℝ) (φ : ℝ → ℝ) (ζ : ℝ) : Prop :=
   deriv (deriv φ) ζ + (Real.exp (2 * ζ) / 2 - (p + 3) / (p - 1)) * deriv φ ζ +
     profileNonlinearity p (φ ζ) = 0
 
-/-- The singular stationary solution
-`v∞(x) = (2 (p + 1) / (p - 1) ^ 2) ^ (1 / (p - 1)) * x ^ (-2 / (p - 1))`. -/
+/-- The singular stationary profile
+`v∞(x) = (2 (p + 1) / (p - 1) ^ 2) ^ (1 / (p - 1)) * x ^ (-2 / (p - 1))`, a stationary
+solution of `u_t = u_xx - u ^ p` for `p > 1` and `x > 0`. -/
 noncomputable def singStationary (p x : ℝ) : ℝ :=
   (2 * (p + 1) / (p - 1) ^ 2) ^ (1 / (p - 1) : ℝ) * x ^ (-2 / (p - 1) : ℝ)
 
-/-- The ultra-singular self-similar solution `u(x, t) = v∞(x) φ(ln (x / √t))`. -/
+/-- The similarity ansatz `u(x, t) = v∞(x) φ(ln (x / √t))` built from a profile `φ`. -/
 noncomputable def ultraSingular (p : ℝ) (φ : ℝ → ℝ) (x t : ℝ) : ℝ :=
   singStationary p x * φ (Real.log (x / Real.sqrt t))
 
-/-- The absorption equation `u_t = u_xx - u ^ p` at `(x, t)`, with the real
-power `u ^ p`. -/
+/-- The ansatz `u(x, t) = v∞(x) φ(ln (x / √t))` satisfies the absorption equation
+`u_t = u_xx - u ^ p` at `(x, t)`, with classical derivatives and the real power `u ^ p`. -/
 def SatisfiesAbsorptionEq (p : ℝ) (φ : ℝ → ℝ) (x t : ℝ) : Prop :=
   deriv (fun t => ultraSingular p φ x t) t =
     deriv (deriv (fun x => ultraSingular p φ x t)) x -
       (ultraSingular p φ x t) ^ p
 
-/-- Existence and uniqueness of the ultra-singular self-similar profile. For
+/-- **Existence and uniqueness of the ultra-singular self-similar profile.** For
 every `p > 1` there is a weak solution `φ` of the profile equation
 `φ'' + (e ^ (2ζ) / 2 - (p + 3) / (p - 1)) φ' + N(φ) = 0` on `ℝ` in the
 admissible class `𝒜` (`φ ∈ H¹_loc`, `0 ≤ φ ≤ 1`, and `φ - η ∈ H¹(ℝ, dμ)`

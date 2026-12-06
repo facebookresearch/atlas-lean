@@ -1,3 +1,3 @@
 # Ultra Singular
 
-The ultra-singular self-similar solution `u(x, t) = v∞(x) φ(ln (x / √t))`.
+The similarity ansatz `u(x, t) = v∞(x) φ(ln (x / √t))` built from a profile `φ`.

@@ -16,3 +16,4 @@
 - [Ultra Singular](ultra-singular.md)
 - [Satisfies Absorption Eq](satisfies-absorption-eq.md)
 - [Ultra-singular self-similar solution of diffusion with nonlinear absorption](ultra-singular-self-similar-solution-of-diffusion-with-nonlinear-absorption.md)
+- [Existence and uniqueness of the ultra-singular self-similar profile](exists-unique-ultrasingular-profile.md)
