@@ -1,14 +1,13 @@
 # Babai's nearest-plane algorithm
 
-Given a basis $b_1, \dots, b_n$ with Gram-Schmidt vectors $b_j^*$ and a target $t$, **Babai's nearest-plane algorithm** sets $r = t$ and for $j = n, n-1, \dots, 1$ computes $c_j = \big\lfloor \langle r, b_j^* \rangle / \langle b_j^*, b_j^* \rangle \big\rceil$ (nearest integer) and replaces $r$ by $r - c_j b_j$; it outputs $y = t - r$, a vector of the integer span. Its output satisfies the **nearest-plane condition**: $|\langle b_j^*, t - y \rangle| \le \frac12 \|b_j^*\|^2$ for every $j$. With integer bases the computation can be carried out in exact rational arithmetic.
+Given an ordered family of vectors in a real inner product space and a target, **Babai's nearest-plane algorithm** subtracts, from the last vector to the first, the integer multiple of each vector given by rounding against its unnormalized Gram–Schmidt vector, and outputs the target minus the final residual.
 
-## Expansion
+Let $E$ be a real inner product space, let $b_0, \dots, b_{n-1} \in E$ be an ordered family with unnormalized Gram–Schmidt vectors $v_0, \dots, v_{n-1}$, and let $t \in E$. Set $r = t$. For $j = n - 1, n - 2, \dots, 0$, let $c_j = \operatorname{round}\big(\langle r, v_j \rangle / \langle v_j, v_j \rangle\big)$, where half-integers round toward $+\infty$ and a zero Gram–Schmidt vector gives the quotient $0$, and replace $r$ by $r - c_j b_j$. The output is $t - r$.
 
-Statement prerequisites:
+## Context
 
-- [The Q factor of the Gram–Schmidt QR factorization](../../../LinearAlgebra/matrix-decompositions/qr-factorization/qr-q.md)
+The algorithm's guarantees are stated on [Nearest-plane guarantee](babai-nearest-plane-spec.md) and [Exact rational evaluation of nearest plane](babai-nearest-plane-eq-rat.md).
 
 ## Sources
 
-- L. Babai, "On Lovász' Lattice Reduction and the Nearest Lattice Point Problem", Combinatorica 6(1), 1986.
-- O. Regev, "Lattices in Computer Science", lecture notes, Tel Aviv University, 2004.
+- O. Regev, "Lattices in Computer Science", Lecture 3, "CVP Algorithm", scribed by E. Kaplan, Tel Aviv University, Fall 2004, §1, step 2.
