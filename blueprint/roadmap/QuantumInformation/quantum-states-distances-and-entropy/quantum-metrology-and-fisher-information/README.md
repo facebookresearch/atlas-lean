@@ -7,7 +7,7 @@ Symmetric logarithmic derivative and quantum Fisher information, convexity and d
 - [Additivity of quantum Fisher information on tensor products](convexity-and-additivity-of-quantum-fisher-information.md)
 - [Convexity of quantum Fisher information](convexity-of-quantum-fisher-information.md)
 - [Purification characterization of quantum Fisher information](purification-and-convex-roof-characterizations-of-quantum-fisher-information.md)
-- [Convex-roof characterization of quantum Fisher information](convex-roof-characterization-of-quantum-fisher-information.md)
+- [Convex-roof characterization of quantum Fisher information for rank-2 states](convex-roof-characterization-of-quantum-fisher-information.md)
 - [Data-processing monotonicity of quantum Fisher information](data-processing-monotonicity-of-quantum-fisher-information.md)
 - [Quantum Fisher information as the infinitesimal Bures metric](quantum-fisher-information-as-infinitesimal-bures-metric.md)
 - [Single-parameter quantum Cramér–Rao bound](single-parameter-quantum-cramer-rao-bound.md)
