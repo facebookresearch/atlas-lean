@@ -16,13 +16,13 @@ In particular, if $f'(0) = 0$ (as for $f(S) = S^2/(K + S)$), the disease-free eq
 
 **Remark.** Numerically, Lemarre et al. find parameter regions where an endemic equilibrium is locally stable as well, so that the outcome depends on the initial condition (Sects. 3.3 and 3.5, Figs. 4 and 7); this co-stability is not proved analytically there (Remark 1). For a linear templating rate $f(S) = S$ they show that co-stability is impossible (Remark 1).
 
-## Depends on
-
-- [Competitive exclusion of prion strains in the nucleated polymerization model](competitive-exclusion-in-the-multistrain-nucleated-polymerization-model.md)
-
 ## Expansion
 
 At the disease-free state the Jacobian is block triangular with eigenvalues $-\gamma$, two eigenvalues of the aggregate block that are negative, and $\rho(\lambda/\gamma) f'(0) - \omega - \delta$, the linear growth rate of a small subunit population. A templating rate with $f'(0) = 0$ makes that eigenvalue $-(\omega + \delta) < 0$ regardless of the other parameters, so small inocula die out; that large inocula can still establish, making the outcome depend on the inoculum, is shown only numerically in the source. With a linear templating rate such co-stability is impossible (Remark 1). In the multistrain version each strain has its own subunit species, so strains no longer compete directly for the same polymerization substrate, which is what lets several strains coexist stably over wide parameter ranges, unlike the classical model.
+
+Statement prerequisites:
+
+- [Competitive exclusion of prion strains in the nucleated polymerization model](competitive-exclusion-in-the-multistrain-nucleated-polymerization-model.md)
 
 ## Sources
 
