@@ -47704,6 +47704,8 @@
 "Cslib.SemilinearInvariant.OrbitInstance": "8c04b43924315080",
 "Cslib.SemilinearInvariant.isSemilinear_iff_isBooleanSemilinear_and_not_isReach": "fccc2244e190a817",
 "Cslib.SemilinearInvariant.realify": "901b1be4e2ac94b1",
+"Cslib.SeparatingWordsWanted.Separates": "61f4a0f99b131a15",
+"Cslib.SeparatingWordsWanted.sep": "a322d8e911cc5c00",
 "Cslib.SessionTypes.BinaryTyped": "24995a1a513a9578",
 "Cslib.SessionTypes.BinaryTyped.completed": "e2834f1ad20e11c1",
 "Cslib.SessionTypes.BranchingContext": "13d3ff7a05003a59",
