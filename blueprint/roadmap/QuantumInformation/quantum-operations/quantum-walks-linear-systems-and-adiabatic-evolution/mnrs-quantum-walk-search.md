@@ -4,7 +4,7 @@ For an ergodic reversible Markov chain with eigenvalue gap $\delta$ and marked f
 
 Let $P$ be an ergodic reversible Markov chain on a finite state space $X$ with stationary distribution $\pi$ ($\pi(x) P_{xy} = \pi(y) P_{yx}$), let $M \subsetneq X$ be a subset of marked states promised to be either empty or to satisfy $\pi(M) \ge \varepsilon > 0$ (with $M \neq \emptyset$ in (2)), and let $P'$ be the absorbing chain obtained by replacing rows $x \in M$ with $P'_{xy} = \delta_{xy}$. Let $\mathrm{HT}(P, M)$ denote the expected classical hitting time to reach $M$ starting from $\pi$.
 
-(Magniez–Nayak–Roland–Santha 2011, Theorem 1) If the unmarked ergodic reversible chain $P$ has absolute spectral gap $\delta = 1 - \max_{j \ge 2} |\lambda_j(P)| > 0$ and setup, update, and checking costs $\mathsf{S}, \mathsf{U}, \mathsf{C}$, the MNRS quantum walk algorithm finds a marked vertex $x \in M$ with high probability at total cost
+(Magniez–Nayak–Roland–Santha 2011, Theorem 3, numbered as in arXiv:quant-ph/0608026) If the unmarked ergodic reversible chain $P$ has absolute spectral gap $\delta = 1 - \max_{j \ge 2} |\lambda_j(P)| > 0$ and setup, update, and checking costs $\mathsf{S}, \mathsf{U}, \mathsf{C}$, the MNRS quantum walk algorithm finds a marked vertex $x \in M$ with high probability at total cost
 
 $$
 O\!\left(\mathsf{S} + \frac{1}{\sqrt{\varepsilon}}\left(\frac{1}{\sqrt{\delta}}\, \mathsf{U} + \mathsf{C}\right)\right),
