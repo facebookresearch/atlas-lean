@@ -14,7 +14,7 @@ Neither input assumes that an externally countable transitive model of all of ZF
 ## Depends on
 
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../../axiomatic-set-theory/zermelo-fraenkel-axioms/zfc-axioms.md)
-- [CH and GCH as sentences of the language of set theory](../../axiomatic-set-theory/zermelo-fraenkel-axioms/ch-and-gch-sentences.md)
+- [The continuum hypothesis as a sentence of set theory](../../axiomatic-set-theory/zermelo-fraenkel-axioms/ch-and-gch-sentences.md)
 - [Consistent set of formulas](../../../Logic/first-order-logic/g-del-s-completeness-theorem/consistent.md)
 - [Provability from a set of formulas](../../../Logic/first-order-logic/first-order-natural-deduction/provable.md)
 

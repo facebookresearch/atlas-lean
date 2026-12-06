@@ -29,9 +29,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopThreeMachinesWanted
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopMakespanDefs
 
 @[expose] public section
 
@@ -69,7 +67,7 @@ NP membership: a schedule is given by start times, each at most `K` in a yes-ins
 a certificate of polynomial size in the binary input, checked in polynomial time.
 
 Encoding. The instance, its schedules and the question are those of `OMPT3||C_max`
-(`MultiprocessorTaskOpenShopThreeMachinesWanted`) without its restriction `m = 3`: the instance
+(`MultiprocessorTaskOpenShopThreeMachinesDefs`) without its restriction `m = 3`: the instance
 is the number of processors `m`, the stage processor sets (lists of processor indices), one list
 of `r` processing times per job (jobs listed one by one), and the bound `K`; the feasibility
 predicate `MultiprocessorTaskOpenShopThreeMachinesFeasible` does not depend on `m` (an
@@ -93,20 +91,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: at least one processor (`m ≥ 1`), well-formed stage
-processor sets (`StagesWellFormed`), and one processing time per stage for every job. -/
-def WellFormed (i : MultipurposeFlowShopThreeJobsInstance) : Prop :=
-  0 < i.1 ∧ StagesWellFormed i.1 i.2.1 ∧ ∀ job ∈ i.2.2.1, job.length = i.2.1.length
-
-open Classical in
-/-- `OMPT||C_max` as a decision problem over bitstrings. -/
-noncomputable def multiprocessorTaskOpenShopMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeFlowShopThreeJobsInstance) x with
-  | some i => decide (WellFormed i ∧ MultiprocessorTaskOpenShopThreeMachinesFeasible i)
-  | none => false
 
 /-- **`OMPT||C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
