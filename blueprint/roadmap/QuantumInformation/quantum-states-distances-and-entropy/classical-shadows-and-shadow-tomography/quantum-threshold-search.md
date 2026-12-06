@@ -13,6 +13,7 @@ Bădescu and O'Donnell process the observables sequentially on a block of copies
 ## Proof depends on
 
 - [Gentle measurement lemma](gentle-measurement-lemma-for-shadow-tomography.md)
+- [Fuchs–van de Graaf inequalities](../fuchsvan-de-graaf-inequalities.md)
 
 ## Sources
 
