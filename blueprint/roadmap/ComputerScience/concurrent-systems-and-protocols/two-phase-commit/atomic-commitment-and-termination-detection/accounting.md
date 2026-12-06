@@ -1,3 +1,5 @@
 # Accounting
 
-Outstanding basic messages, acknowledgements in transit, and retained parent obligations.
+Deficit accounting: the deficit of each process `i` equals the number of basic messages in
+transit from `i`, plus the acknowledgements in transit to `i`, plus the processes whose parent is
+`i`.
