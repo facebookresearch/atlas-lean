@@ -12,21 +12,11 @@ The **best match graph** (BMG) $\vec G(T, \sigma)$ is the vertex-colored digraph
 
 If $x$ and $y$ are orthologs, their last common ancestor is a speciation. A gene $y'$ of species $\sigma(y)$ closer to $x$ would sit in the subtree of $x$, and the two subtrees below the speciation would then share the color $\sigma(y)$, which forces a duplication. Hence $y$ is a best match of $x$ and vice versa. Best matches are neither unique nor transitive, in contrast to the clusters-of-orthologous-groups picture.
 
-## Remarks
-
-These clauses are background; the linked definition does not state them.
-
-The leaves $x$ and $y$ are **reciprocal best matches** if each is a best match of the other. The symmetric part $G(T, \sigma)$ of the BMG, which keeps $xy$ iff both $(x, y)$ and $(y, x)$ are arcs, is the **reciprocal best match graph** (RBMG). A vertex-colored digraph $(\vec G, \sigma)$ is a BMG if $(\vec G, \sigma) = \vec G(T, \sigma)$ for some leaf-colored tree, which is then said to *explain* it (Def. 2).
-
-A reconciliation map $\mu$ of $(T, \sigma)$ into a species tree labels each inner vertex of $T$ as a speciation ($\bullet$) or a duplication ($\square$), giving an event labeling $t_\mu$. The **orthology graph** $\Theta(T, t_\mu)$ joins $x$ and $y$ iff $t_\mu(\mathrm{lca}_T(x, y)) = \bullet$ (Def. 6). Then (Thm. 2)
-
-$$\Theta(T, t_\mu) \subseteq G(T, \sigma) \subseteq \vec G(T, \sigma),$$
-
-so a BMG never misses an orthologous pair: every error of BMG-based orthology inference is a false positive. Orthology graphs are exactly the cographs (Thm. 1), so every induced path $P_4$ of an RBMG contains a false-positive edge.
-
 See also:
 
-- [Orthology is contained in the reciprocal best match graph](reciprocal-best-matches-and-orthology/orthology-is-contained-in-the-reciprocal-best-match-graph.md)
+- [Orthology is contained in the reciprocal best match graph](reciprocal-best-matches-and-orthology/orthology-is-contained-in-the-reciprocal-best-match-graph.md), for reciprocal best matches, the orthology graph and their inclusion
+- [Explains](informative-triple-characterization-of-best-match-graphs/explains.md)
+- [Is Best Match Graph](informative-triple-characterization-of-best-match-graphs/is-best-match-graph.md)
 
 ## Sources
 
