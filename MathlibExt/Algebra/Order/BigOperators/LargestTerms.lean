@@ -17,11 +17,11 @@ import Mathlib.Order.BooleanAlgebra.Basic
 /-!
 # Sums of the largest terms
 
-For a function `f` on a type `ι` with values in a linearly ordered cancellative additive monoid,
-call a finite set `s ⊆ ι` a set of largest terms if `f j ≤ f i` for all `i ∈ s` and `j ∉ s`; ties
-are allowed. Such sets of every size `m ≤ |ι|` exist when `ι` is finite, and they are exactly the
-sets of their size with the largest sum, or, for finite `ι`, with the smallest sum over their
-complement. For real-valued `c`, the complement sum of the squares `c_i²` is smallest exactly when
+For a function `f` on a type `ι` with values in a linearly ordered cancellative additive
+commutative monoid, call a finite set `s ⊆ ι` a set of largest terms if `f j ≤ f i` for all
+`i ∈ s` and `j ∉ s`; ties are allowed. Such sets of every size `m ≤ |ι|` exist when `ι` is
+finite, and they are exactly the sets of their size with the largest sum, or, for finite `ι`, with
+the smallest sum over their complement. For real-valued `c`, the complement sum of the squares `c_i²` is smallest exactly when
 `s` holds the largest `|c_i|`.
 
 ## Main results
@@ -62,8 +62,10 @@ theorem exists_card_eq_forall_le [Fintype ι] {α : Type*} [LinearOrder α] (f :
     · exact hmax j (mem_compl.2 hj.2)
     · exact hf i hi j hj.2
 
-/-- **A set of largest terms has the largest sum.** If `f j ≤ f i` for all `i ∈ s` and `j ∉ s`,
-then `∑_{i ∈ t} f i ≤ ∑_{i ∈ s} f i` for every finite set `t` with as many elements as `s`.
+/-- **A set of largest terms has the largest sum.** Let `f` be a function from `ι` to a linearly
+ordered cancellative additive commutative monoid and `s` a finite set. If `f j ≤ f i` for all
+`i ∈ s` and `j ∉ s`, then `∑_{i ∈ t} f i ≤ ∑_{i ∈ s} f i` for every finite set `t` with as many
+elements as `s`.
 
 Source: derived here: `t \ s` and `s \ t` have equally many elements, and every term on `t \ s` is
 at most the smallest term on `s \ t`. -/
@@ -81,7 +83,8 @@ theorem sum_le_sum_of_forall_le_of_card_eq {s t : Finset ι} {f : ι → M}
       _ = #(s \ t) • f i₀ := by rw [hcard]
       _ ≤ ∑ i ∈ s \ t, f i := card_nsmul_le_sum _ _ _ hmin
 
-/-- **Largest sums come from sets of largest terms.** For a finite set `s`,
+/-- **Largest sums come from sets of largest terms.** For a function `f` from `ι` to a linearly
+ordered cancellative additive commutative monoid and a finite set `s`,
 `∑_{i ∈ t} f i ≤ ∑_{i ∈ s} f i` for every finite set `t` with as many elements as `s` if and only
 if `f j ≤ f i` for all `i ∈ s` and `j ∉ s`.
 
@@ -99,9 +102,10 @@ theorem forall_sum_le_iff_forall_le {s : Finset ι} {f : ι → M} :
   rw [sum_insert hj', ← add_sum_erase s f hi] at hle
   exact le_of_add_le_add_right hle
 
-/-- **Smallest remainders come from discarding the smallest terms.** For a finite type `ι` and a
-set `s ⊆ ι`, `∑_{i ∉ s} f i ≤ ∑_{i ∉ t} f i` for every set `t ⊆ ι` with as many elements as `s`
-if and only if `f j ≤ f i` for all `i ∈ s` and `j ∉ s`.
+/-- **Smallest remainders come from discarding the smallest terms.** For a finite type `ι`, a
+function `f` from `ι` to a linearly ordered cancellative additive commutative monoid and a set
+`s ⊆ ι`, `∑_{i ∉ s} f i ≤ ∑_{i ∉ t} f i` for every set `t ⊆ ι` with as many elements as `s` if
+and only if `f j ≤ f i` for all `i ∈ s` and `j ∉ s`.
 
 Source: derived here: comparing the sums over `sᶜ` and `tᶜ` is comparing those over `t \ s` and
 `s \ t`, as for the sums over `t` and `s` in `forall_sum_le_iff_forall_le`. -/
@@ -114,8 +118,9 @@ theorem forall_sum_compl_le_iff_forall_le [Fintype ι] [DecidableEq ι] {s : Fin
     sum_sdiff_le_sum_sdiff]
 
 /-- **Smallest remainders of squares.** For a finite type `ι`, a function `c` from `ι` to a
-linearly ordered ring and a set `s ⊆ ι`, `∑_{i ∉ s} c_i² ≤ ∑_{i ∉ t} c_i²` for every set `t ⊆ ι`
-with as many elements as `s` if and only if `|c_j| ≤ |c_i|` for all `i ∈ s` and `j ∉ s`.
+linearly ordered commutative ring and a set `s ⊆ ι`, `∑_{i ∉ s} c_i² ≤ ∑_{i ∉ t} c_i²` for every
+set `t ⊆ ι` with as many elements as `s` if and only if `|c_j| ≤ |c_i|` for all `i ∈ s` and
+`j ∉ s`.
 
 Source: derived here: `forall_sum_compl_le_iff_forall_le` for the squares, since `c_j² ≤ c_i²` if
 and only if `|c_j| ≤ |c_i|`. -/
