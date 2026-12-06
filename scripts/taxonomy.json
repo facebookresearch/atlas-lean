@@ -24741,7 +24741,7 @@
   "WantedExt/ComputerScience/RandomEncodingGenericGroupBound": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
   "WantedExt/ComputerScience/RationalPrefixRecoveryWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Exact Rational Linear Algebra"},
   "WantedExt/ComputerScience/RegularGraphConstraintsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Metatheory of separation logic", "folder": "separation-logic-metatheory"},
-  "WantedExt/ComputerScience/ResetEnableRegisterWanted": {"to": "ComputerScience/computer-systems", "title": "Clocked digital datapaths"},
+  "CSLibExt/ComputerScience/ResetEnableRegister": {"to": "ComputerScience/computer-systems", "title": "Clocked digital datapaths", "folder": "digital-computer-design"},
   "WantedExt/ComputerScience/SemilinearInvariantProblemWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
   "WantedExt/ComputerScience/ShiftedSoftmaxWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
   "WantedExt/ComputerScience/StaticBSTCostWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Dynamic optimality"},
