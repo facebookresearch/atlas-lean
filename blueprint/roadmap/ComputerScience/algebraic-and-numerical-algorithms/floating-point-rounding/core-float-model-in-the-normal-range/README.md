@@ -4,6 +4,7 @@ The Lean core models of binary32 and binary64 compute addition, multiplication a
 
 - [Binary32 addition rounds the exact sum in the normal range](binary32-addition-rounds-in-the-normal-range.md)
 - [Binary32 multiplication rounds the exact product in the normal range](binary32-multiplication-rounds-in-the-normal-range.md)
+- [Represents](represents.md)
 - [Binary64 fused multiply-add rounds the exact result once in the normal range](binary64-fused-multiply-add-rounds-once-in-the-normal-range.md)
 
 ## Related topics
