@@ -98407,6 +98407,7 @@
 "MathlibExt.GroupTheory.GroupLawsShared.QuasiIdentityConsequence": "f266c29779d4aff3",
 "MathlibExt.GroupTheory.GroupRingRightIdealShared.augmentationRightIdeal": "93fd3b635942f6be",
 "MathlibExt.GroupTheory.GroupVarietyShared.IsLocallyFiniteVariety": "24aa9e4ec93bb6af",
+"MathlibExt.GroupTheory.GrowthComparisonWanted.quasiDomination_and_quasiEquivalence": "677649fdea44fdc0",
 "MathlibExt.GroupTheory.GrowthFunctionLocalConvexityKourovka5Problem2Wanted.growthFunctionLocallyConvex": "cad56e74bf3bc2e7",
 "MathlibExt.GroupTheory.GrowthFunctionLocalConvexityKourovka5Problem2Wanted.growthFunctionLocallyConvex_refuted": "5855d3a8840fcf27",
 "MathlibExt.GroupTheory.GuralnickThompsonUnsolvedMathALG025Wanted.IsCompositionFactor": "8ce07d352eb8b023",

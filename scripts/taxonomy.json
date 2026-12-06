@@ -25120,6 +25120,7 @@
   "WantedExt/GroupTheory/GroupLawsShared": {"to": "GroupTheory/varieties-and-equations", "title": "Independent bases of laws"},
   "WantedExt/GroupTheory/GroupRingRightIdealShared": {"to": "GroupTheory/group-rings", "title": "Augmentation ideals of group rings"},
   "WantedExt/GroupTheory/GroupVarietyShared": {"to": "GroupTheory/varieties-and-equations", "title": "Varieties of groups"},
+  "WantedExt/GroupTheory/GrowthComparisonWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Growth types and exponential growth"},
   "WantedExt/GroupTheory/GuralnickThompsonUnsolvedMathALG025Wanted": {"to": "GroupTheory/permutation-groups/finite-permutation-groups", "title": "Guralnick–Thompson conjecture"},
   "WantedExt/GroupTheory/HallGroupSelfExtensionKourovka12Problem44Wanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Self-extensions of groups"},
   "WantedExt/GroupTheory/HallMaximalPronormalSecondMaximalKourovka19Problem109Wanted": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Groups with Hall maximal subgroups"},
