@@ -165601,6 +165601,7 @@
 "WantedExt.Biology.ContinuousWagnerWanted.trajectory": "c897b03e00639836",
 "WantedExt.Biology.CooptimalTranscriptAbundanceWanted.linearProgrammingRange_of_equal_phasing_totals": "f17e069825297bf3",
 "WantedExt.Biology.CooptimalTranscriptAbundanceWanted.rawFiber": "438d05a21eb7b963",
+"WantedExt.Biology.CopurificationSamplingWanted.sampling_framework": "bf4bc5cee347dcd4",
 "WantedExt.Biology.CorrelatedCumulativeIncidence.correlatedCumulativeIncidence": "458ad611e288458b",
 "WantedExt.Biology.CorrelatedUnaffectedTraitPowerWanted.covariance": "84a95b8e778f7cdd",
 "WantedExt.Biology.CorrelatedUnaffectedTraitPowerWanted.jointNoncentrality": "24948c7f686aadac",

@@ -22784,6 +22784,7 @@
   "WantedExt/Biology/ConcordanceWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Multistationarity of extended and semi-open networks"},
   "WantedExt/Biology/ContinuousWagnerWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/CooptimalTranscriptAbundanceWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
+  "WantedExt/Biology/CopurificationSamplingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Interaction scoring from affinity purification"},
   "WantedExt/Biology/CorrelatedCumulativeIncidenceWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/CorrelatedUnaffectedTraitPowerWanted": {"to": "Biology/quantitative-genetics", "title": "Informative trait selection for multitrait QTL mapping"},
   "WantedExt/Biology/CrossBasisExposureLagResponseWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},

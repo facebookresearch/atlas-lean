@@ -16,7 +16,9 @@ $$S_{AB} = -\log\big(1 - F_{\mathrm{Pois}}(X_{AB}; \lambda_{AB})\big), \qquad \l
 
 the Poisson approximation, for large studies, of a hypergeometric tail under random choice of partners in proportion to their observed number of interactions.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Poisson distribution function as a function of the mean](../../../../Probability/distributions/continuous/poisson-gamma-duality/poisson-gamma-duality-identity/poisson-cdf.md)
 
