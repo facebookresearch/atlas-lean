@@ -102,13 +102,15 @@ least loss.
 The source's version: for a random variable `X` and a decision `D` in a no-forgetting decision
 network `N`, the value of information about `X` for `D` is the value of `N` with an arc added
 from `X` to `D` (and the no-forgetting arcs from `X` to the later decisions) minus the value of
-`N` without them; Poole and Mackworth state that it "is never negative" and that it "is a bound
-on the amount the agent should be willing to pay (in terms of loss of utility) for information".
+`N` without them, "only defined when `X` is not a successor of `D`"; Poole and Mackworth state
+that it "is never negative" and that it "is a bound on the amount the agent should be willing to
+pay (in terms of loss of utility) for information".
 
 Source: D. L. Poole and A. K. Mackworth, *Artificial Intelligence: Foundations of Computational
 Agents*, 2nd ed., Cambridge University Press (2017), numbering of the authors' online edition
-(the version read): §9.4, the properties of the value of information after Example 9.23. The
-two equivalences and the case of equality are derived here. -/
+(the version read): §9.4, the definition of the value of information just before Example 9.23
+and its properties after that example. The two equivalences and the case of equality are
+derived here. -/
 theorem break_even_price (w : S → Y → ℝ) (L : S → D → ℝ) (c : ℝ) :
     let h : Y → D → ℝ := fun y a => ∑ s, w s y * L s a
     let V : ℝ := (univ.inf' univ_nonempty fun a => ∑ y, h y a) -
