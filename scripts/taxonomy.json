@@ -2272,6 +2272,7 @@
   "WantedExt/Probability/FunctionalANOVAWanted": {"to": "Probability/moments", "title": "Functional ANOVA decomposition"},
   "WantedExt/Probability/RandomSignSequenceShared": {"to": "Probability/laws-of-large-numbers", "title": "Random sign sequences"},
   "WantedExt/Probability/SymmetricGroupRandomWalkShared": {"to": "Probability/markov-chains", "title": "Card shuffling and cutoff"},
+  "WantedExt/QuantumInformation/GeneralizedProbabilisticTheoriesWanted": {"to": "QuantumInformation/quantum-foundations", "title": "Generalized probabilistic theories"},
   "WantedExt/QuantumInformation/PauliTwirlWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Clifford group"},
   "WantedExt/QuantumInformation/ProjectorSatisfiabilityWanted": {"to": "QuantumInformation/quantum-foundations", "title": "Quantum logic"},
   "WantedExt/StatisticalMechanics/LatticeGasIsingCorrespondenceWanted": {"to": "StatisticalMechanics/spin-models", "title": "Lattice spin models"},
