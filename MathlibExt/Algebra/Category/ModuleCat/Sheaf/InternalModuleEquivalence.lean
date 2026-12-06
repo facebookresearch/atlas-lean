@@ -60,6 +60,13 @@ def underlyingRingSheaf (R : Sheaf J CommRingCat.{w}) : Sheaf J RingCat.{w} wher
     apply Presheaf.isSheaf_of_isSheaf_comp J _ (forget RingCat.{w})
     exact (CommRingObj.sheafCarrier J R).property
 
+/-- When forgetting commutativity preserves sheaves on `J`, the underlying ring-valued sheaf
+of `R` is the image of `R` under `sheafCompose` for that forgetful functor. -/
+theorem underlyingRingSheaf_eq_sheafCompose
+    [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] (R : Sheaf J CommRingCat.{w}) :
+    underlyingRingSheaf J R = (sheafCompose J (forget₂ CommRingCat RingCat)).obj R :=
+  rfl
+
 variable (R : Sheaf J CommRingCat.{w})
 
 attribute [local instance] CommRingObj.ofSheaf RingObj.ofFunctor

@@ -28,6 +28,9 @@ attribute [local instance] CommRingObj.ofSheaf
 
 private abbrev coefficients := ModuleObj.underlyingRingSheaf site ringSheaf
 
+example : coefficients = (sheafCompose site (forget₂ CommRingCat RingCat)).obj ringSheaf :=
+  ModuleObj.underlyingRingSheaf_eq_sheafCompose site ringSheaf
+
 private abbrev pairsPresheaf : PresheafOfModules.{0} coefficients.obj where
   obj U := by
     letI : Module (coefficients.obj.obj U) (U.unop → ℤ × ℤ) := by
@@ -111,6 +114,7 @@ example : E.functor.map (E.unitIso.hom.app internal) ≫ E.counitIso.hom.app rec
 example : E.unitIso.hom.app internal ≫ E.inverse.map (E.counitIso.hom.app pairs) =
     𝟙 internal := E.unit_inverse_comp pairs
 
+#print axioms CategoryTheory.ModuleObj.underlyingRingSheaf_eq_sheafCompose
 #print axioms CategoryTheory.ModuleObj.moduleSheafEquivalence
 
 end
