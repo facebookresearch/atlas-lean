@@ -10,17 +10,17 @@ Hence their equivalence problem is undecidable as well (Corollary 11 of arXiv:19
 
 By contrast, equivalence (and inclusion) of two-way deterministic two-dimensional automata over a general alphabet is decidable, emptiness of two-way nondeterministic two-dimensional automata is in P, and emptiness of unary three-way nondeterministic ones is NP-complete (Theorem 5 of the source: deciding whether some picture is accepted).
 
-## Depends on
-
-- [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-
-## Proof depends on
-
-- [Emptiness of a linear bounded automaton on computable input slices is undecidable](../../undecidable-problems/emptiness-problem-for-linear-bounded-automata/exists-is-lba-not-computable-pred-forall.md)
-
 ## Expansion
 
 The source reduces from emptiness of deterministic linear bounded automata; in terms of the linked result, fix its deterministic linear bounded automaton $F$ and map a code $c$ to a two-way nondeterministic two-dimensional automaton $\mathcal A_c$. It reads arrays whose rows are double encodings of configurations of $F$ and accepts exactly the arrays that are not halting computation tables of $F$ started on a fenced input of $e(c)$: it nondeterministically checks that some row is not a configuration, that the first row is not the initial configuration on a word of the slice of $e(c)$ (a regular set of a fixed shape, so this check depends on $e(c)$ and is computable from $c$), that the last row is not halting, or that some row does not follow from the previous one, a changed symbol being checked by a downward move in its column, and the double encoding letting a down-and-right head check leftward moves of $F$. So $\mathcal A_c$ accepts every array iff $F$ halts on no fenced input of $e(c)$, and the linked result gives the undecidability of universality.
+
+Statement prerequisites:
+
+- [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+
+Proof prerequisites:
+
+- [Emptiness of a linear bounded automaton on computable input slices is undecidable](../../undecidable-problems/emptiness-problem-for-linear-bounded-automata/exists-is-lba-not-computable-pred-forall.md)
 
 ## Sources
 
