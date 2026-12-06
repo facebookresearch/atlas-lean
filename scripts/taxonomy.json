@@ -2344,6 +2344,7 @@
   "WantedExt/TheoryOfComputation/ThreeXorToExactThreeCNFWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "The Long Code and Håstad's Optimal Inapproximability"},
   "WantedExt/TheoryOfComputation/TreeAutomataWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Automata on infinite trees"},
   "WantedExt/TheoryOfComputation/TruffetEliminationWanted": {"to": "TheoryOfComputation/polynomial-time-problems", "title": "Linear programming feasibility"},
+  "WantedExt/Physics/FiniteVelocityBinsPressureWanted": {"to": "Physics/fields-electromagnetism", "title": "Space plasma physics"},
   "WantedExt/Physics/HoneycombTightBindingWanted": {"to": "Physics/quantum-mechanics", "title": "Electronic models in solids"},
   "WantedExt/Physics/MacroscopicDeviationTimeAverageWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Foundations of statistical mechanics"},
   "WantedExt/Physics/PlanarAndersonOperatorWanted": {"to": "Physics/quantum-mechanics", "title": "Planar Anderson operator"},
