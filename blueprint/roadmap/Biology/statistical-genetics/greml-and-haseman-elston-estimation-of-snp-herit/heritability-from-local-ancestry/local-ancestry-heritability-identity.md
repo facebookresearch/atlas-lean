@@ -22,10 +22,6 @@ $$h_\gamma^2 = 2\,\theta(1 - \theta)\, h^2\, F_{STC}.$$
 
 **Plug-in approximation.** When $\theta_i$ varies, local ancestries at distinct SNPs are correlated through $\theta_i$, $\sigma_\gamma^2$ exceeds $2\theta(1-\theta)$ by $2\operatorname{Var}(\theta_i)$, and $\sigma_{g,s}^2$ gains a matching term, so the identity above no longer holds exactly. Zaitlen et al. use it as an approximation, with global ancestry and principal components as fixed effects and $\sigma_\gamma^2$ estimated empirically: $h_\gamma^2$ is the variance-component ratio $\sigma_{K}^2/(\sigma_{K}^2 + \sigma_\varepsilon^2)$ of the mixed model $Y \sim N(0, K_\gamma \sigma_{K}^2 + I \sigma_\varepsilon^2)$, where $K_\gamma$ is the kinship matrix built from local ancestry in place of genotypes, and $h^2$ is approximated by $h_\gamma^2 / \big(2\theta(1-\theta) F_{STC}\big)$.
 
-## Depends on
-
-- [GREML covariance matrix](../greml-cov.md)
-
 ## Expansion
 
 Under constant global ancestry, writing $\gamma_{i,s,M} - \theta$ for the centred local ancestry and $\bar\gamma_{i,s} = (\gamma_{i,s} - 2\theta)/\sigma_\gamma$, each haplotype allele decomposes as $(\gamma_{i,s,M} - \theta)(Z_{i,s,1} - Z_{i,s,0}) + \big[\theta(Z_{i,s,1} - p_{s,1}) + (1-\theta)(Z_{i,s,0} - p_{s,0})\big] + \text{const}$, so
@@ -33,6 +29,10 @@ Under constant global ancestry, writing $\gamma_{i,s,M} - \theta$ for the centre
 $$\bar g_{i,s} = \frac{\sigma_\gamma}{\sigma_{g,s}} \bar\gamma_{i,s} (Z_{i,s,1} - Z_{i,s,0}) + \delta_{i,s},$$
 
 where $\delta_{i,s}$ does not depend on local ancestry. Conditioning on all local ancestries replaces $Z_{i,s,1} - Z_{i,s,0}$ by $p_{s,1} - p_{s,0}$, giving $\mathbb{E}[y_i \mid \gamma] = \sum_s \beta_s (\sigma_\gamma/\sigma_{g,s}) \bar\gamma_{i,s} (p_{s,1} - p_{s,0})$; under constant global ancestry the cross terms vanish by the hypothesis of uncorrelated local ancestries and $\sigma_\gamma^2 = 2\theta(1-\theta)$, so its variance is $2\theta(1-\theta)\sum_s \beta_s^2 (p_{s,1}-p_{s,0})^2/\sigma_{g,s}^2$. Local ancestry segments span megabases and tag every causal variant inside them, rare or poorly genotyped ones included, so $h_\gamma^2$ carries information on total narrow-sense $h^2$ rather than on SNP heritability; because the individuals are unrelated, the estimate is not inflated by shared environment or by epistasis as twin estimates can be. Restricting $K_\gamma$ to segments of one chromosome partitions $h^2$ along the genome.
+
+Statement prerequisites:
+
+- [GREML covariance matrix](../greml-cov.md)
 
 ## Sources
 
