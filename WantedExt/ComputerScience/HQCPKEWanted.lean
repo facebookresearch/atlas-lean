@@ -28,7 +28,9 @@ abbrev Word (n : ℕ) := Fin n → ZMod 2
 abbrev CyclicRing (n : ℕ) :=
   Polynomial (ZMod 2) ⧸ Ideal.span {(Polynomial.X ^ n - 1 : Polynomial (ZMod 2))}
 
-/-- The coefficient representation of the binary cyclic quotient ring. -/
+/-- A coordinate model of the binary cyclic quotient ring `F₂[X]/(X^n - 1)`: an additive bijection
+with `F₂^n` under which ring products become circulant matrix–vector products. Any such
+bijection qualifies; the coordinate map is not fixed. -/
 structure CyclicModel (n : ℕ) where
   coordinates : CyclicRing n ≃+ Word n
   circulant_mul : ∀ a b, coordinates (a * b) =
@@ -85,8 +87,13 @@ def optionBits {k : ℕ} (m : Option (Word k)) : Fin (k + 1) → Bool :=
     | some v => decide (v ⟨i.val, hi⟩ ≠ 0)
   else m.isSome
 
-/-- A public concatenation with an explicitly bounded decoder circuit.
-`repetitions = 1` gives the ordinary Reed-Muller inner code. -/
+/-- A public concatenated code with a bounded decoder: an outer Reed–Solomon code of length `n₁`
+and dimension `rsDimension` over `F` at distinct evaluation points; an inner code, an injective
+additive map from `F` onto a Reed–Muller code `RM(rmOrder, rmDimension)` whose coordinates are
+repeated `repetitions` times (`repetitions = 1` gives the ordinary Reed–Muller code); a generator
+matrix of their concatenation; and a decoder that returns `m` from every codeword of `m` plus an
+error of Hamming weight at most `radius`, computed by a NAND circuit with at most `decoderBudget`
+gates. -/
 structure PublicCode (F : Type*) [Field F] [Fintype F] (n₁ n₂ k : ℕ)
     (decoderBudget : ℕ) where
   rsDimension : ℕ
@@ -176,7 +183,8 @@ noncomputable def threeUniform {n : ℕ} (P : Parameters n) : PMF (Word (4 * n))
       (fixedParity n P.prime.pos (parity pk.2 * (P.wr : ZMod 2) + P.we)).map fun z =>
         blocks ![pk.1, pk.2, u, z]
 
-/-- The acceptance probability of a circuit using independent uniform random bits. -/
+/-- The probability that the circuit accepts when its first `a` inputs are drawn from `μ` and its
+remaining `coins` inputs are independent uniform bits. -/
 noncomputable def accepts {a : ℕ} (μ : PMF (Word a)) (coins : ℕ)
     (C : NANDCircuit (a + coins) 1) : ℝ :=
   ((μ.bind fun v => (uniform (Fin coins → Bool)).map fun r =>
@@ -202,7 +210,11 @@ structure PKEScheme (n l k : ℕ) where
   encrypt : (Word n × Word n) → Word k → PMF (Word n × Word l)
   decrypt : Word n → (Word n × Word l) → Option (Word k)
 
-/-- The algorithm laws and received-word and syndrome-parity identities of HQC-PKE. -/
+/-- An HQC-PKE specification: a scheme whose key generation is `keyGeneration`, whose encryption of
+`m` encrypts the codeword of `m` with `encryption`, and whose decryption decodes
+`v - trunc(u * y)`; together with the received-word identity
+`v - trunc(u * y) = m G + trunc(x r₂ - r₁ y + e)` and the parities of the three syndromes
+`x + h y`, `r₁ + h r₂` and `s r₂ + e` for fixed-weight `x, y, r₁, r₂, e`. -/
 structure Specification {F : Type*} [Field F] [Fintype F] {n n₁ n₂ k d : ℕ}
     (R : CyclicModel n) (P : Parameters n) (C : PublicCode F n₁ n₂ k d)
     (hln : n₁ * n₂ ≤ n) where
@@ -225,7 +237,12 @@ structure Specification {F : Type*} [Field F] [Fintype F] {n n₁ n₂ k d : ℕ
       parity (r₁ + R.mul h r₂) = (P.wr : ZMod 2) * (1 + parity h) ∧
       parity (R.mul s r₂ + e) = parity s * (P.wr : ZMod 2) + P.we
 
-/-- A family of HQC algorithms together with the two computational assumptions it uses. -/
+/-- A family of HQC-PKE specifications indexed by the security parameter `t`, with the proposition
+that both syndrome experiments are computationally indistinguishable from their uniform
+counterparts: the two-block experiment `(h, x + h y)`, and a three-block experiment whose last
+block `s r₂ + e` is kept whole with its parity. That three-block assumption is stronger than the
+specification's 3-DQCSD-PT, which truncates the last block to `n₁ n₂` coordinates and puts no
+parity constraint on it. -/
 structure Family {F : ℕ → Type*} [∀ t, Field (F t)] [∀ t, Fintype (F t)]
     {n n₁ n₂ k d : ℕ → ℕ} (R : (t : ℕ) → CyclicModel (n t))
     (P : (t : ℕ) → Parameters (n t))
@@ -238,37 +255,6 @@ structure Family {F : ℕ → Type*} [∀ t, Field (F t)] [∀ t, Fintype (F t)]
         (fun t => twoUniform (P t)) ∧
       ComputationallyIndistinguishable (fun t => threeReal (R t) (P t))
         (fun t => threeUniform (P t)))
-
-/-- **HQC public-key encryption.** Over the prime-length binary cyclic quotient ring,
-use the public Reed-Muller/Reed-Solomon concatenation and its supplied decoder to generate
-`(h, x + h*y)` with secret key `y`, encrypt with independent fixed-weight `r₁, r₂, e`,
-and decode the received word `m*G + trunc(x*r₂ - r₁*y + e)`.
-
-The definition is indexed by a security parameter `t`; `n` is polynomially bounded in `t`.
-Each decoder is certified by a NAND circuit with a polynomial gate bound whose constants
-`c, exponent` are fixed across the family. Successful
-decoding is required only inside the supplied decoding radius; sampled errors need not lie
-inside it. Uniform sampling fibers are explicitly nonempty.
-
-The scheme records, without asserting, the two-block and three-block quasi-cyclic syndrome
-hardness assumptions. These compare against independent uniform syndrome fibers retaining
-all prescribed parities, for every randomized circuit family with a polynomial bound on
-gates and random bits, requiring negligible distinguishing advantage. The three-block
-real experiment includes key generation; the comparison also replaces the key by its
-parity-compatible uniform law. These are nonuniform computational assumptions.
-No unconditional security or
-perfect-correctness theorem is claimed.
-
-Source: Philippe Gaborit et al., *Hamming Quasi-Cyclic (HQC)*, Version 5.1,
-November 9, 2026. -/
-def_wanted hqcPKE {F : ℕ → Type*} [∀ t, Field (F t)] [∀ t, Fintype (F t)]
-    {n n₁ n₂ k d : ℕ → ℕ} (R : (t : ℕ) → CyclicModel (n t))
-    (P : (t : ℕ) → Parameters (n t))
-    (C : (t : ℕ) → PublicCode (F t) (n₁ t) (n₂ t) (k t) (d t))
-    (hln : ∀ t, n₁ t * n₂ t ≤ n t) (hn : PolynomialBound n)
-    (c exponent : ℕ) (hc : 0 < c)
-    (hdecoder : ∀ t, d t ≤ c * (n₁ t * n₂ t + 1) ^ exponent) :
-    Family R P C hln
 
 end Cslib.Crypto.HQC
 
