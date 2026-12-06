@@ -2,16 +2,25 @@
 
 Fix $\theta > 0$. The Chinese restaurant process with parameter $\theta$ builds a random partition $\Pi_n$ of
 $[n] = \{1, \dots, n\}$ for every $n \ge 1$: $\Pi_1$ is the trivial partition $\{\{1\}\}$, and, given $\Pi_n$, the
-restriction of $\Pi_{n+1}$ to $[n]$ is $\Pi_n$, while $n + 1$ starts a new block with probability $\theta/(n + \theta)$
-and is assigned to each block of $\Pi_n$ of size $m$ with probability $m/(n + \theta)$. For $i \ge 1$ let $I_i$ be the
-indicator that customer $i$, the element $i$, opens a new block, and let $K_n$ be the number of blocks of $\Pi_n$.
-Then, for every $n \ge 1$,
+restriction of $\Pi_{n+1}$ to $[n]$ is $\Pi_n$, while $n + 1$ starts a new block with probability
+$\theta/(n + \theta)$ and is assigned to each block of $\Pi_n$ of size $m$ with probability $m/(n + \theta)$. With the
+customers $1, \dots, n + 1$ relabelled $0, \dots, n$, each such step is
+[one step of the Chinese restaurant process](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/crp-step.md)
+from $\Pi_n$, and $\Pi_n$ has the law $\mathrm{CRP}_n$ of the
+[Chinese restaurant process](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/crp.md). For $i \ge 1$
+let $I_i$ be the indicator that customer $i$, the element $i$, opens a new block, and let $K_n$ be the number of
+blocks of $\Pi_n$. Then, for every $n \ge 1$,
 
 $$K_n = \sum_{i=1}^n I_i,$$
 
 and the random variables $I_1, I_2, \dots$ are independent, with
 
 $$\mathbb P(I_i = 1) = \frac{\theta}{\theta + i - 1}.$$
+
+## Depends on
+
+- [Chinese restaurant process](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/crp.md)
+- [One step of the Chinese restaurant process](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/crp-step.md)
 
 ## Remarks
 

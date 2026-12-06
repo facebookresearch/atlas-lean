@@ -24,27 +24,29 @@ $$\mathbb P\left(\frac{K_n - \mathbb E K_n}{\sqrt{\operatorname{Var} K_n}} \le x
 - [Chebyshev's inequality](../../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 - [First Borel–Cantelli lemma for outer measures](../../../../Probability/foundations/borel-cantelli-lemmas/first-borel-cantelli-lemma/measure-limsup-at-top-eq-zero.md)
 - [Lindeberg–Feller central limit theorem](../../../../Probability/central-limit-theorems/lindeberg-feller-central-limit-theorem/lindeberg-feller-clt-triangular.md)
+- [Slutsky's theorem (sum form)](../../../../Probability/statistical-estimation/asymptotic-normality-of-maximum-likelihood/add-of-tendsto-in-measure-const.md)
 
 ## Proof sketch
 
 The sources' own proofs. Both start from the
 [Bernoulli representation](bernoulli-representation-of-the-number-of-blocks.md) of $K_n$ as a sum of independent
 indicators with success probabilities $\theta/(\theta + i - 1)$. Durrett obtains
-$\mathbb E K_n = \sum_{i=1}^n \theta/(\theta + i - 1)$,
-(1.9), and, viewing the sum as a Riemann sum, $\sum_{i=1}^n 1/(\theta + i - 1) \sim \int_\theta^{n+\theta} dx/x
-= \log(n + \theta) - \log\theta \sim \log n$, (1.10). Then
-$\operatorname{Var} K_n = \sum_{i=2}^n \theta (i - 1)/(\theta + i - 1)^2$, (1.11), and since
-$(i - 1)/(\theta + i - 1) \to 1$, $\operatorname{Var} K_n \sim \sum_{i=2}^n \theta/(\theta + i - 1) \sim \theta\log n$.
-The central limit theorem then follows from the triangular array form of the central limit theorem, since the
-indicators are independent.
+$\mathbb E K_n = \sum_{i=1}^n \theta/(\theta + i - 1)$, (1.9), and, viewing the sum as a Riemann sum,
+$\sum_{i=1}^n 1/(\theta + i - 1) \sim \int_\theta^{n+\theta} dx/x = \log(n + \theta) - \log\theta \sim \log n$,
+(1.10); for $\theta = 1$, he later remarks: "In the derivation of (1.10) we observed that
+$h_n = \sum_{i=1}^{n-1} 1/i > \log n$. The difference increases with $n$ and converges to Euler's constant" (Section
+1.4.1, p. 33). Then $\operatorname{Var} K_n = \sum_{i=2}^n \theta (i - 1)/(\theta + i - 1)^2$, (1.11), and since
+$(i - 1)/(\theta + i - 1) \to 1$,
+$\operatorname{Var} K_n \sim \sum_{i=2}^n \theta/(\theta + i - 1) \sim \theta\log n$. The central limit theorem then
+follows from the triangular array form of the central limit theorem, since the indicators are independent.
 
 Berestycki notes $\operatorname{Var}(K_n) \le \mathbb E(K_n)$ and chooses a subsequence $n_k$ with
 $k^2 \le \mathbb E(K_{n_k}) < (k + 1)^2$. Chebyshev's inequality bounds
 $\mathbb P(|K_{n_k}/\log(n_k) - \theta| > \varepsilon)$ by a summable sequence, so the Borel–Cantelli lemma gives
 almost sure convergence along $n_k$; since $K_n$ is nondecreasing, for $n_k \le n < n_{k+1}$,
-$K_{n_k}/\log(n_{k+1}) \le K_n/\log n \le K_{n_{k+1}}/\log(n_k)$, and
-$1 \le \log(n_{k+1})/\log(n_k) \le (k + 1)^2/k^2 \to 1$, which proves the almost sure limit. The convergence in
-distribution follows from the Lindeberg–Feller theorem for triangular arrays of independent random variables.
+$K_{n_k}/\log(n_{k+1}) \le K_n/\log n \le K_{n_{k+1}}/\log(n_k)$, and $\log(n_{k+1})/\log(n_k) \to 1$, which proves
+the almost sure limit. The convergence in distribution follows from the Lindeberg–Feller theorem for triangular arrays
+of independent random variables.
 
 ## Remarks
 
@@ -69,4 +71,5 @@ restaurant process, in which the $n$th person sits at a new table with probabili
 - R. Durrett, *Probability Models for DNA Sequence Evolution*, 2nd ed., Springer (2008),
   <https://doi.org/10.1007/978-0-387-78168-6>, read in the copy of the second edition on the author's web page,
   <https://www.math.duke.edu/~rtd/Gbook/PM4DNA_0317.pdf>, with its page numbers: Section 1.3.1, Theorem 1.10 and its
-  proof, (1.8)–(1.11), pp. 17–18; Section 1.3.2, the Chinese restaurant process, p. 21.
+  proof, (1.8)–(1.11), pp. 17–18; Section 1.3.2, the Chinese restaurant process, p. 21; Section 1.4.1, the remark
+  after Theorem 1.22 on the derivation of (1.10), p. 33.
