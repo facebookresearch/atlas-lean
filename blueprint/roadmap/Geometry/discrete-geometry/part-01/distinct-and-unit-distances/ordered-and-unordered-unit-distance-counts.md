@@ -8,7 +8,9 @@ $$
 
 This includes the empty set and singletons: both counts are zero.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Number of unit distances](unit-dist-num.md)
 
