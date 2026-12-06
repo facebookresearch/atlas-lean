@@ -36,6 +36,7 @@ public import MathlibExt.NumberTheory.RamanujanTauModTwentyFive
 public import MathlibExt.NumberTheory.RamanujanTauModSeven
 public import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionGeneralizedTauNegSuccModEqPartitionConvolution
 public import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionPartitionCompositionSumModEqZero
+public import MathlibExt.NumberTheory.GeneralizedTauRegularPartitionCardTwentyfiveRegularModEqMulSigma
 
 /-!
 # Regular partition functions and a generalized tau function
@@ -81,18 +82,6 @@ public theorem_wanted card_nine_regular_modEq_sigma (n : ℕ) (hn : 0 < n) :
     ((Nat.Partition.restricted (n) (¬ 9 ∣ ·)).card : ℤ)
         ≡ (ArithmeticFunction.sigma 1 (3 * n + 1) : ℤ) [ZMOD 3]
 
-
-/-- **25-regular partitions modulo 5 and the divisor sum.** Let $R_{25}(m)$ denote the number of
-partitions of $m$ in which no part is divisible by $25$, and let $\sigma(m)$ be the sum of the
-positive divisors of $m$. For every positive integer $n$,
-$R_{25}(n) \equiv (n + 1) \, \sigma(n + 1) \pmod 5$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Corollary 3 (`integers-2024-A39-cor-3`). -/
-public theorem_wanted card_twentyfive_regular_modEq_mul_sigma (n : ℕ) (hn : 0 < n) :
-    ((Nat.Partition.restricted (n) (¬ 25 ∣ ·)).card : ℤ) ≡ ((n + 1 : ℕ) : ℤ)
-        * (ArithmeticFunction.sigma 1 (n + 1) : ℤ) [ZMOD 5]
 
 
 /-- **Ramanujan's tau function modulo divisors of $24$.** Let $\tau(n) = \tau_{24}(n)$ be
