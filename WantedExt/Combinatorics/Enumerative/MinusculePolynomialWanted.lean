@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialLogConcavi
 public import MathlibExt.LinearAlgebra.Matrix.NonnegativeMinors
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialGamma
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialMinusculePolynomialAIsRealRooted
+public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialMultiplierSequenceIff
 
 /-!
 # Minuscule polynomials of type A
@@ -142,25 +143,6 @@ public theorem_wanted multiplier_n_sequence_iff (n : ℕ) (t : ℕ → ℝ) :
     ((∑ k ∈ Finset.range (n + 1), C ((n.choose k : ℝ) * t k) * X ^ k).Splits ∧
       ((∀ x ∈ (∑ k ∈ Finset.range (n + 1), C ((n.choose k : ℝ) * t k) * X ^ k).roots, 0 ≤ x) ∨
         ∀ x ∈ (∑ k ∈ Finset.range (n + 1), C ((n.choose k : ℝ) * t k) * X ^ k).roots, x ≤ 0))
-
-/-- **Pólya–Schur characterization of multiplier sequences.** Let $t_0, t_1, \dots$ be
-non-negative real numbers. Say a real polynomial splits over $\mathbb{R}$ if it is a constant
-times a product of linear factors $x - r$ with $r$ real (the zero polynomial splits). Then the
-following are equivalent: for every real polynomial $\sum_k a_k x^k$ that splits over
-$\mathbb{R}$, the polynomial $\sum_k a_k t_k x^k$ splits over $\mathbb{R}$; and for every
-$n \ge 1$, the polynomial $\sum_{k=0}^n \binom{n}{k} t_k x^k$ splits over $\mathbb{R}$ and its
-roots are either all $\ge 0$ or all $\le 0$.
-
-Source: Ding and Zeng, *Some New Results on the Minuscule Polynomials of Type A*, Journal of
-Integer Sequences 28 (2025), Article 25.1.2, Lemma 18 (Pólya and Schur). -/
-public theorem_wanted multiplier_sequence_iff (t : ℕ → ℝ) (ht : ∀ k, 0 ≤ t k) :
-    (∀ p : ℝ[X], p.Splits →
-      (∑ k ∈ Finset.range (p.natDegree + 1), C (p.coeff k * t k) * X ^ k).Splits) ↔
-    ∀ n, 1 ≤ n →
-      (∑ k ∈ Finset.range (n + 1), C ((n.choose k : ℝ) * t k) * X ^ k).Splits ∧
-        ((∀ x ∈ (∑ k ∈ Finset.range (n + 1), C ((n.choose k : ℝ) * t k) * X ^ k).roots,
-            0 ≤ x) ∨
-          ∀ x ∈ (∑ k ∈ Finset.range (n + 1), C ((n.choose k : ℝ) * t k) * X ^ k).roots, x ≤ 0)
 
 /-- **Aissen–Schoenberg–Whitney–Edrei theorem.** Let $a_0, a_1, \dots$ be non-negative real
 numbers with $a_0 \ne 0$. All minors of the infinite lower-triangular Toeplitz matrix
