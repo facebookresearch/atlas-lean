@@ -19,7 +19,7 @@ $$
 Then:
 
 1. (**Positive invariance of $\Delta(\gamma)$.**) If $\theta(0) \in \Delta(\gamma)$, then $\theta(t) \in \Delta(\gamma)$ for all $t \ge 0$.
-2. (**Exponential frequency synchronization and phase locking.**) For every initial state $\theta(0) \in \Delta(\gamma)$, the trajectory converges exponentially as $t \to \infty$ to a unique (up to uniform phase shift) locally exponentially stable phase-locked orbit $\theta^*(t) = \theta^* + \bar{\omega} t\, \mathbf{1}$ with $\theta^* \in \Delta(\gamma)$, satisfying $\lim_{t \to \infty} \dot{\theta}_i(t) = \bar{\omega}$ for every $i \in \{1, \dots, N\}$.
+2. (**Exponential frequency synchronization and phase locking.**) For every initial state $\theta(0) \in \Delta(\gamma)$, the trajectory converges exponentially as $t \to \infty$ to a locally exponentially stable phase-locked orbit $\theta^*(t) = \theta^* + \bar{\omega} t\, \mathbf{1}$ with $\theta^* \in \Delta(\gamma)$, satisfying $\lim_{t \to \infty} \dot{\theta}_i(t) = \bar{\omega}$ for every $i \in \{1, \dots, N\}$.
 
 In particular, for $N = 2$ and $\gamma \uparrow \pi/2$, the condition $K > D(\omega)$ matches the sharp two-oscillator threshold $K_c = |\omega_1 - \omega_2|$.
 

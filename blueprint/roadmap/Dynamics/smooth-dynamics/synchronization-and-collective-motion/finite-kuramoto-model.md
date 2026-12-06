@@ -10,8 +10,6 @@ $$
 \frac{d\theta_i}{dt} = \omega_i + \frac{K}{N} \sum_{j=1}^N \sin(\theta_j - \theta_i) \qquad (1 \le i \le N).
 $$
 
-Because the right-hand side is $2\pi$-periodic in each coordinate and globally Lipschitz on $\mathbb{R}^N$ (with bounded derivatives), every initial phase vector $\theta(0) \in \mathbb{R}^N$ generates a unique global $C^\infty$ solution $\theta : \mathbb{R} \to \mathbb{R}^N$, which projects to a smooth flow on $\mathbb{T}^N$.
-
 The **mean natural frequency** is $\bar{\omega} = \frac{1}{N} \sum_{i=1}^N \omega_i$. A trajectory $\theta(t)$ is **frequency-synchronized** if $\lim_{t \to \infty} (\dot{\theta}_i(t) - \dot{\theta}_j(t)) = 0$ for all $i, j$, and **phase-locked** if all phase differences $\theta_i(t) - \theta_j(t)$ are constant in time.
 
 ## Depends on
@@ -21,6 +19,10 @@ The **mean natural frequency** is $\bar{\omega} = \frac{1}{N} \sum_{i=1}^N \omeg
 ## Proof depends on
 
 None.
+
+## Expansion
+
+Derived here, not stated by the cited sources: because the right-hand side is $2\pi$-periodic in each coordinate and globally Lipschitz on $\mathbb{R}^N$ (with bounded derivatives), every initial phase vector $\theta(0) \in \mathbb{R}^N$ generates a unique global $C^\infty$ solution $\theta : \mathbb{R} \to \mathbb{R}^N$, which projects to a smooth flow on $\mathbb{T}^N$.
 
 ## Sources
 

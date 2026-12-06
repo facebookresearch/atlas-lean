@@ -4,7 +4,7 @@ For two coupled Kuramoto oscillators with natural frequencies $\omega_1, \omega_
 
 ## Statement
 
-Let $\omega_1, \omega_2 \in \mathbb{R}$ and $K \in \mathbb{R}$, and let $(\theta_1, \theta_2) : \mathbb{R} \to \mathbb{R}^2$ solve the $N = 2$ Kuramoto system
+Let $\omega_1, \omega_2 \in \mathbb{R}$ and $K \ge 0$, and let $(\theta_1, \theta_2) : \mathbb{R} \to \mathbb{R}^2$ solve the $N = 2$ Kuramoto system
 
 $$
 \frac{d\theta_1}{dt} = \omega_1 + \frac{K}{2} \sin(\theta_2 - \theta_1), \qquad \frac{d\theta_2}{dt} = \omega_2 + \frac{K}{2} \sin(\theta_1 - \theta_2).
@@ -16,7 +16,7 @@ $$
 \frac{d\phi}{dt} = \Delta\omega - K \sin\phi, \qquad \frac{d\bar{\theta}}{dt} = \bar{\omega},
 $$
 
-and conversely, given any global solutions $\phi(t)$ and $\bar{\theta}(t) = \bar{\theta}(0) + \bar{\omega} t$ of the decoupled system, $\theta_1(t) = \bar{\theta}(t) + \frac{1}{2}\phi(t)$ and $\theta_2(t) = \bar{\theta}(t) - \frac{1}{2}\phi(t)$ solve the two-oscillator Kuramoto equations. In particular, the individual oscillator velocities at any phase-locked equilibrium $\phi^*$ ($\dot{\phi} = 0$) both equal $\bar{\omega} = \frac{1}{2}(\omega_1 + \omega_2)$.
+In particular, the individual oscillator velocities at any phase-locked equilibrium $\phi^*$ ($\dot{\phi} = 0$) both equal $\bar{\omega} = \frac{1}{2}(\omega_1 + \omega_2)$.
 
 ## Proof idea
 
@@ -26,7 +26,7 @@ $$
 \frac{d\phi}{dt} = (\omega_1 - \omega_2) + \frac{K}{2}\bigl(\sin(-\phi) - \sin\phi\bigr) = \Delta\omega - K\sin\phi.
 $$
 
-Adding the two ODEs and dividing by $2$ cancels the sine terms identically, giving $\dot{\bar{\theta}} = \bar{\omega}$. The coordinate change $(\theta_1, \theta_2) \mapsto (\phi, \bar{\theta})$ is an invertible linear isomorphism of $\mathbb{R}^2$ with inverse $\theta_1 = \bar{\theta} + \frac{1}{2}\phi$, $\theta_2 = \bar{\theta} - \frac{1}{2}\phi$, establishing equivalence in both directions.
+Adding the two ODEs and dividing by $2$ cancels the sine terms identically, giving $\dot{\bar{\theta}} = \bar{\omega}$. The coordinate change $(\theta_1, \theta_2) \mapsto (\phi, \bar{\theta})$ is an invertible linear isomorphism of $\mathbb{R}^2$ with inverse $\theta_1 = \bar{\theta} + \frac{1}{2}\phi$, $\theta_2 = \bar{\theta} - \frac{1}{2}\phi$, establishing equivalence in both directions: conversely, given any global solutions $\phi(t)$ and $\bar{\theta}(t) = \bar{\theta}(0) + \bar{\omega} t$ of the decoupled system, $\theta_1(t) = \bar{\theta}(t) + \frac{1}{2}\phi(t)$ and $\theta_2(t) = \bar{\theta}(t) - \frac{1}{2}\phi(t)$ solve the two-oscillator Kuramoto equations.
 
 ## Depends on
 

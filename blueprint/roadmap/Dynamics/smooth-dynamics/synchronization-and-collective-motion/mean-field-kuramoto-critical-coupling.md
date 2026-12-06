@@ -1,6 +1,6 @@
 # Mean-field Kuramoto critical coupling and square-root onset
 
-Let $g : \mathbb{R} \to [0, \infty)$ be an even, continuous, unimodal probability density that is strictly decreasing on $[0, \infty)$ with $g(0) > 0$. The Kuramoto self-consistency equation has a positive solution $r(K) \in (0, 1)$ if and only if $K > K_c = \frac{2}{\pi g(0)}$, which is unique and grows like $\sqrt{K - K_c}$ near $K_c$ when $g''(0) < 0$.
+Let $g : \mathbb{R} \to [0, \infty)$ be an even, continuous, unimodal probability density that is strictly decreasing on $[0, \infty)$ with $g(0) > 0$. The Kuramoto self-consistency equation has a positive solution $r(K) \in (0, 1)$ if and only if $K > K_c = \frac{2}{\pi g(0)}$, and it grows like $\sqrt{K - K_c}$ near $K_c$ when $g''(0) < 0$.
 
 ## Statement
 
@@ -13,14 +13,18 @@ $$
 Then for $K > 0$, the reduced self-consistency equation $\Phi_K(r) = r$ ($r > 0$) satisfies:
 
 1. (**Subcritical incoherence.**) For $0 < K \le K_c$, there is no solution $r > 0$, so $r = 0$ is the unique nonnegative fixed point of $\Phi_K$.
-2. (**Supercritical partial synchronization.**) For every $K > K_c$, there exists a unique solution $r(K) \in (0, 1)$ of $r = \Phi_K(r)$, and $r(K)$ is strictly increasing in $K$ with $\lim_{K \to \infty} r(K) = 1$.
-3. (**Square-root scaling law.**) If in addition $g$ is $C^2$ in a neighborhood of $0$ with $g''(0) < 0$, then as $K \downarrow K_c$,
+2. (**Supercritical partial synchronization.**) For every $K > K_c$, there exists a solution $r(K) \in (0, 1)$ of $r = \Phi_K(r)$.
+3. (**Square-root scaling law.**) If in addition $g$ is $C^2$ in a neighborhood of $0$ with $g''(0) < 0$, then $r(K)$ grows like $\sqrt{K - K_c}$ as $K \downarrow K_c$.
 
-    $$
-    r(K) = \sqrt{\frac{-16}{\pi K_c^4\, g''(0)}}\, \sqrt{K - K_c} + o\bigl(\sqrt{K - K_c}\bigr).
-    $$
+*Remark (derived here, not stated by the cited sources).* The positive solution of item 2 is unique, strictly increasing in $K$, with $\lim_{K \to \infty} r(K) = 1$, and the coefficient in item 3 is
 
-For the Cauchy–Lorentz density $g(\omega) = \frac{\gamma}{\pi(\omega^2 + \gamma^2)}$ ($\gamma > 0$), $K_c = 2\gamma$ and the exact closed-form branch is $r(K) = \sqrt{1 - K_c / K}$ for all $K \ge K_c$, matching the [Ott–Antonsen Kuramoto reduction](../../../Biology/mathematical-neuroscience/ott-antonsen-ansatz-for-the-continuum-kuramoto-m/has-deriv-at-norm-order.md); for Gaussian and even unimodal rational densities with $g''(0) < 0$, [Chiba](../../../Biology/mathematical-neuroscience/coupled-oscillators/chiba-proof-of-the-kuramoto-conjecture-on-the-bifurcation-structure-of.md) proved that this branch bifurcates from incoherence in the continuum model.
+$$
+r(K) = \sqrt{\frac{-16}{\pi K_c^4\, g''(0)}}\, \sqrt{K - K_c} + o\bigl(\sqrt{K - K_c}\bigr);
+$$
+
+the proof idea below derives the uniqueness and the coefficient.
+
+*Remark (from the linked pages, not from this page's sources).* For the Cauchy–Lorentz density $g(\omega) = \frac{\gamma}{\pi(\omega^2 + \gamma^2)}$ ($\gamma > 0$), $K_c = 2\gamma$ and the exact closed-form branch is $r(K) = \sqrt{1 - K_c / K}$ for all $K \ge K_c$, matching the [Ott–Antonsen Kuramoto reduction](../../../Biology/mathematical-neuroscience/ott-antonsen-ansatz-for-the-continuum-kuramoto-m/has-deriv-at-norm-order.md); for Gaussian and even unimodal rational densities with $g''(0) < 0$, [Chiba](../../../Biology/mathematical-neuroscience/coupled-oscillators/chiba-proof-of-the-kuramoto-conjecture-on-the-bifurcation-structure-of.md) proved that this branch bifurcates from incoherence in the continuum model.
 
 ## Proof idea
 
