@@ -12,7 +12,7 @@ the set of accumulation points of the orbit $\Gamma \cdot x_0$ on $\widehat{\mat
 
 ## Depends on
 
-- [$\mathrm{PSL}_2(\mathbb{C})$](../surface-subgroups-of-kleinian-groups/psl2-c.md)
+- [The group PSL(2, C)](../surface-subgroups-of-kleinian-groups/psl2-c.md)
 - [Isometries of the hyperboloid model](../kleinian-groups-of-small-critical-exponent/is-hyperbolic-isometry.md)
 
 ## Proof depends on

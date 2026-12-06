@@ -12,7 +12,7 @@ Let $G$ be a locally compact group and $H \le G$ a closed subgroup. The pair **$
 
 - [Almost-invariant vectors and Kazhdan's property (T) for locally compact groups](almost-invariant-vectors-and-kazhdan-property-t.md)
 - [Normal subgroup](../../../group-basics/normal-subgroup.md)
-- [Group action](../../../permutation-groups/group-actions/group-action.md)
+- [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
 
 ## Proof depends on
 

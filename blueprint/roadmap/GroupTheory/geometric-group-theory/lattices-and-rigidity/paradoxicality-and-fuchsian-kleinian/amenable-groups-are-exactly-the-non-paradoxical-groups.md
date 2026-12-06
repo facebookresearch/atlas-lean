@@ -8,13 +8,13 @@ A discrete group is amenable if and only if it is not paradoxical.
 
 ## Depends on
 
-- [Amenable group](../../amenable-groups/is-amenable.md)
+- [Amenable group (Følner condition)](../../amenable-groups/is-amenable.md)
 - [Paradoxical decomposition of a group action](paradoxical-decomposition-of-a-group-action.md)
 
 ## Proof depends on
 
 - [Tarski's alternative for group actions](tarski-alternative-for-group-actions.md)
-- [Amenable group](../../amenable-groups/is-amenable.md)
+- [Amenable group (Følner condition)](../../amenable-groups/is-amenable.md)
 
 ## Sources
 

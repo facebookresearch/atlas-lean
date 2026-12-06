@@ -14,7 +14,7 @@ A group action $G \curvearrowright X$ on a nonempty set $X$ is paradoxical if $X
 
 ## Depends on
 
-- [Group action](../../../permutation-groups/group-actions/group-action.md)
+- [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
 
 ## Proof depends on
 

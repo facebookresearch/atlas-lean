@@ -7,7 +7,7 @@ The signature $(g; m_1, \dots, m_r; s)$ of a Fuchsian group with a finite-area D
 ## Depends on
 
 - [Fuchsian groups and Dirichlet fundamental polygons](fuchsian-groups-and-dirichlet-polygons.md)
-- [Classification of closed surfaces](../../../../Topology/manifolds-geometric-topology/classification-of-surfaces/classification-of-surfaces.md)
+- [Classification of compact surfaces](../../../../Topology/manifolds-geometric-topology/classification-of-surfaces/classification-of-surfaces.md)
 
 ## Proof depends on
 

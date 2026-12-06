@@ -9,12 +9,12 @@ A locally compact group is both amenable and has Kazhdan's property (T) if and o
 ## Depends on
 
 - [Almost-invariant vectors and Kazhdan's property (T) for locally compact groups](almost-invariant-vectors-and-kazhdan-property-t.md)
-- [Amenable group](../../amenable-groups/is-amenable.md)
+- [Amenable group (Følner condition)](../../amenable-groups/is-amenable.md)
 
 ## Proof depends on
 
 - [Almost-invariant vectors and Kazhdan's property (T) for locally compact groups](almost-invariant-vectors-and-kazhdan-property-t.md)
-- [Amenable group](../../amenable-groups/is-amenable.md)
+- [Amenable group (Følner condition)](../../amenable-groups/is-amenable.md)
 
 ## Sources
 

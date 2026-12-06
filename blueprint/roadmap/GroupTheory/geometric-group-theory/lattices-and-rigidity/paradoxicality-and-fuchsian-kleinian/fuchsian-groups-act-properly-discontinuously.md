@@ -7,7 +7,7 @@ A subgroup of $\mathrm{PSL}_2(\mathbb{R})$ is discrete if and only if it acts pr
 ## Depends on
 
 - [Fuchsian groups and Dirichlet fundamental polygons](fuchsian-groups-and-dirichlet-polygons.md)
-- [Properness and proper discontinuity of group actions](../../../../Topology/topological-groups/proper-and-properly-discontinuous-group-actions/proper-smul-iff-exists-subseq-tendsto.md)
+- [Proper SMul iff exists subseq tendsto](../../../../Topology/topological-groups/proper-and-properly-discontinuous-group-actions/proper-smul-iff-exists-subseq-tendsto.md)
 
 ## Proof depends on
 

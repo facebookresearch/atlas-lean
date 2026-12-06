@@ -27,10 +27,12 @@ Decompose Margulis's two-half proof (showing $\Gamma / N$ is both Kazhdan and am
 
 ## Proof depends on
 
-- [Kazhdan's property (T) for SL_n(R), SL_n(Z), and higher-rank lattices](../kazhdan-property-t/kazhdan-property-t-for-higher-rank-sl-and-lattices.md)
-- [Finite generation, finite abelianization, and Ozawa's Laplacian characterization of property (T)](../kazhdan-property-t/property-t-finiteness-abelianization-and-ozawa-equivalence.md)
+- [Kazhdan's property (T) for simple Lie groups of real rank at least 2](../kazhdan-property-t/property-t-for-higher-rank-simple-lie-groups.md)
+- [Finite-covolume permanence of property (T)](../kazhdan-property-t/finite-covolume-permanence-of-property-t.md)
+- [Property (T) passes to quotients](../kazhdan-property-t/property-t-passes-to-quotients.md)
+- [Amenable groups with property (T) are compact](../kazhdan-property-t/amenable-groups-with-property-t-are-compact.md)
 - [Borel density theorem](borel-density-theorem.md)
-- [Amenable group](../../amenable-groups/is-amenable.md)
+- [Amenable group (Følner condition)](../../amenable-groups/is-amenable.md)
 
 ## Sources
 

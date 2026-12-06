@@ -14,7 +14,7 @@ A topological group $G$ has **property (FH)** if every continuous action of $G$ 
 ## Depends on
 
 - [Almost-invariant vectors and Kazhdan's property (T) for locally compact groups](almost-invariant-vectors-and-kazhdan-property-t.md)
-- [Group action](../../../permutation-groups/group-actions/group-action.md)
+- [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
 
 ## Proof depends on
 
