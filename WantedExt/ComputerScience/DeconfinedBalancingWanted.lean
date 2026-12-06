@@ -39,8 +39,8 @@ is the deferred definition `balancing` below.
 - F. Dagnino, P. Giannini, M. Dezani-Ciancaglini, *Deconfined Global Types for Asynchronous
   Sessions*, Logical Methods in Computer Science 19(1), 2023, Article 3,
   doi:10.46298/lmcs-19(1:3)2023 (arXiv:2111.11984): Section 2 (message queues and `≡`),
-  Section 3.1 (global types) and Section 4.2 (weak balancing, Figure 9; readability, Figure 10;
-  balancing, Figure 11).
+  Section 3.1 (global types) and Section 4.2 (weak balancing, Figure 9; balancing and,
+  at its bottom, readability, Figure 11).
 -/
 
 @[expose] public section
@@ -64,7 +64,10 @@ structure Choice (P L : Type) where
   /-- The index set `I` is nonempty. -/
   labels_nonempty : labels.Nonempty
 
-/-- The head constructor of a deconfined global type. -/
+/-- The head constructor of a deconfined global type: `End` (`done`), an output choice
+`p q!{λᵢ; …}_{i ∈ I}` (`out c`) or an input choice `p q?{λᵢ; …}_{i ∈ I}` (`inp c`), each choice
+carrying its data `c`: the sender `p`, the receiver `q` and the label set `I`. The continuations
+are not part of the head. -/
 inductive Head (P L : Type) where
   /-- The terminated protocol `End`. -/
   | done
@@ -131,8 +134,15 @@ queues are finite sequences of messages taken modulo `≡`. -/
 def QueueEquiv (M M' : List (Message P L)) : Prop :=
   Relation.EqvGen QueueSwap M M'
 
-/-- The readability judgment `G ⊢read M`: every path of `G` reads all messages of `M`
-(Figure 10 of the source), defined inductively. -/
+/-- The readability judgment `G ⊢read M` (the rules at the bottom of Figure 11 of the source),
+defined inductively by four rules:
+
+- `G ⊢read ∅`;
+- `p q!{λᵢ; Gᵢ} ⊢read M` if `Gᵢ ⊢read M` for all `i ∈ I`;
+- `p q?{λᵢ; Gᵢ} ⊢read M` if `M ≡ ⟨p, λₕ, q⟩ · M'` for some `h ∈ I` and `Gᵢ ⊢read M'` for all
+  `i ∈ I`;
+- `p q?{λᵢ; Gᵢ} ⊢read M` if no `⟨p, λᵢ, q⟩`, `i ∈ I`, is on top of `M` modulo `≡`, and
+  `Gᵢ ⊢read M` for all `i ∈ I`. -/
 inductive Reads : GlobalType P L → List (Message P L) → Prop where
   /-- `G ⊢read ∅`. -/
   | empty (G : GlobalType P L) : Reads G []
