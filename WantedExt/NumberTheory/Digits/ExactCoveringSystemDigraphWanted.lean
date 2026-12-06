@@ -25,6 +25,7 @@ public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegTwoCyc
 public import MathlibExt.NumberTheory.Digits.DigitRepresentationsConnectedDigraphs
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeTwoCyclicIff
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdPathLengthToASubOne
+public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdOneComponentIff
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegabinaryDigitsOneACompleteIff
 
 /-!
@@ -43,9 +44,11 @@ theorem `ecsd_neg_two_neg_two_cycles` is proved in
 theorem `ecsd_type_three_two_cyclic_iff` is proved in
 `MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeTwoCyclicIff`, the
 theorem `ecsd_path_length_to_a_sub_one` is proved in
-`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdPathLengthToASubOne`, and the
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdPathLengthToASubOne`, the
 theorem `negabinary_digits_one_a_complete_iff` is proved in
-`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegabinaryDigitsOneACompleteIff`.
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegabinaryDigitsOneACompleteIff`, and the
+theorem `ecsd_one_component_iff` is proved in
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdOneComponentIff`.
 
 For a representative set `S = {(aᵢ, dᵢ)}` of an exact covering system, the exact
 covering system digraph (ECSD) `G_S` has vertex set `ℤ` and an edge `n → dᵢ n + aᵢ`
@@ -147,17 +150,6 @@ theorem_wanted ecsd_type_three_three_cyclic (a : ℤ) (ha : Even a) (ha3 : a % 3
       ∀ m m' : ℤ, Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) m m →
         Relation.TransGen (ecsdAdj ![-2, -2] ![1, a]) m' m' → m ≡ m' [ZMOD |a - 1|] →
         m ≠ m' → ({m, m'} : Set ℤ) = {lo, hi}
-
-/-- **Connectivity of $G(-2n + 1, -2n + a)$.** For an even integer $a$, the underlying undirected
-graph of $G(-2n + 1, -2n + a)$ is connected iff $a = 1 + 3^m$ or $a = 1 - 3^m$ for some
-integer $m \ge 0$.
-
-Source: Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
-Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Theorem 15
-(`integers-2026-A107-thm-15`). -/
-theorem_wanted ecsd_one_component_iff (a : ℤ) (ha : Even a) :
-    (∀ m n : ℤ, Relation.EqvGen (ecsdAdj ![-2, -2] ![1, a]) m n) ↔
-      ∃ m : ℕ, a = 1 + 3 ^ m ∨ a = 1 - 3 ^ m
 
 /-- **Degree-2 ECSDs with one component and $0$ on a cycle.** Let $d_1, d_2 \in \{2, -2\}$ and let
 $a_1, a_2$ be integers with $a_1 - a_2$ odd, excluding the case $d_1 = d_2 = -2$ with
