@@ -110,7 +110,7 @@ noncomputable def offspringPairLaw {M : Type} (μ : ℝ → ℝ) (ν : ℝ → M
 
 /-- The joint law of the offspring count and `(birth time, cluster size)` pairs
 of a case at time `t` with mark `m`: `J ~ Poisson(λ(t, m))`, and given `J` the
-first `J` pairs are i.i.d. with `offspringPairLaw`, the remaining coordinates
+first `J` pairs are i.i.d. with the offspring pair law, the remaining coordinates
 filled with `(t, 0)`. -/
 noncomputable def offspringJointLaw {M : Type} (μ : ℝ → ℝ) (ν : ℝ → M → ℝ)
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (F : ℝ → Ω → ℕ)
@@ -153,22 +153,20 @@ noncomputable def reproductionNumber {M : Type} [MeasurableSpace M]
     (μ : ℝ → ℝ) (ν : ℝ → M → ℝ) (Q : Measure M) (t : ℝ) : ℝ :=
   ∫ u in Set.Ioi 0, μ (t + u) * meanKernel ν Q u ∂volume
 
-/-- **Moment generating function and first two moments of a time-modulated
-Hawkes epidemic.** Immigrants arrive as an inhomogeneous Poisson process of
-intensity `σ` on `[0, τ)`; each immigrant's arrival time and cluster size form
-an i.i.d. pair with the mixture law over cluster sizes, independent of the
-Poisson immigrant count, and each case at time `t` with mark `m` produces
-`Poisson(λ(t, m))` offspring whose `(birth time, cluster size)` pairs are
-i.i.d. with the mixture law over cluster sizes. Then there is `θc > 0` such
-that for all complex `z` with `Re z < θc`, the moment generating function of
-the case count satisfies `E e^{zN(τ)} = exp(∫₀^τ (G(t, z) - 1) σ(t) dt)`,
-uniformly bounded over `Re z < θc`, where `G(t, z)` solves
-`G(t, z) = e^z E exp(∫_t^τ (G(v, z) - 1) μ(v) ν(v - t, M₁) dv)`. Moreover
-`E N(τ) = ∫₀^τ E₁ σ` and `E N(τ)² = ∫₀^τ E₂ σ + (∫₀^τ E₁ σ)²`, where
-`E₁(t) = 1 + ∫_t^τ E₁ μ ν̄` and
-`E₂(t) = 1 + ∫_t^τ E₂ μ ν̄ + 2 ∫_t^τ E₁ μ ν̄
-+ E (∫_t^τ E₁(v) μ(v) ν(v - t, M₁) dv)²`, and the last term reduces to
-`(∫_t^τ E₁ μ ν̄)²` when the kernel does not depend on the mark.
+/-- **Moment generating function and first two moments of a time-modulated Hawkes epidemic.**
+Immigrants arrive as an inhomogeneous Poisson process of intensity `σ` on `[0, τ)`; each immigrant's
+arrival time and cluster size form an i.i.d. pair with the mixture law over cluster sizes,
+independent of the Poisson immigrant count, and each case at time `t` with mark `m` produces
+`Poisson(λ(t, m))` offspring whose `(birth time, cluster size)` pairs are i.i.d. with the mixture
+law over cluster sizes. Then there is `θc > 0` such that for all complex `z` with `Re z < θc`, the
+moment generating function of the case count satisfies
+`E e^{zN(τ)} = exp(∫₀^τ (G(t, z) - 1) σ(t) dt)`, uniformly bounded over `Re z < θc`, where `G(t, z)`
+solves `G(t, z) = e^z E exp(∫_t^τ (G(v, z) - 1) μ(v) ν(v - t, M₁) dv)`. Moreover
+`E N(τ) = ∫₀^τ E₁ σ` and `E N(τ)² = ∫₀^τ E₂ σ + (∫₀^τ E₁ σ)²`, where `E₁(t) = 1 + ∫_t^τ E₁ μ ν̄` and
+`E₂(t) = 1 + ∫_t^τ E₂ μ ν̄ + 2 ∫_t^τ E₁ μ ν̄ + E (∫_t^τ E₁(v) μ(v) ν(v - t, M₁) dv)²`, and the last
+term reduces to `(∫_t^τ E₁ μ ν̄)²` when the kernel does not depend on the mark. Eq. (15) of the
+source writes the last term as `(∫_t^τ E₁ μ ν̄)²`, which holds only when the kernel does not depend
+on the mark; the expectation over `M₁` is the general form.
 
 Source: Michele Garetto, Emilio Leonardi and Giovanni Luca Torrisi, "A
 time-modulated Hawkes process to model the spread of COVID-19 and the impact
