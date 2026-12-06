@@ -1,0 +1,56 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.Hadamard
+public import Mathlib.LinearAlgebra.Matrix.Trace
+
+@[expose] public section
+
+namespace WantedExt.Biology.StrainInvariantsWanted
+
+open Matrix
+
+/-- Strain invariants and their isochoric counterparts for a fibre-reinforced solid.
+The deformation gradient is represented in orthonormal coordinates in three dimensions;
+this dimension is required by the powers `-1/3` and `-2/3`. Its determinant is positive,
+and `M` is a unit reference fibre direction. The map `a₀` gives the reference mean
+directions of two fibre families. Double contraction `C : A` is represented by
+`trace (C * Aᵀ)`, and all fractional powers are real powers.
+
+Source: G. A. Holzapfel and R. W. Ogden, "On the tension–compression switch in soft
+fibrous solids", European Journal of Mechanics A/Solids 49 (2015), 561–569,
+pp. 562–563, equations (9), (10), (21), and the text following (22),
+https://doi.org/10.1016/j.euromechsol.2014.09.005. -/
+public theorem_wanted strain_invariants
+    (F : Matrix (Fin 3) (Fin 3) ℝ) (M : Fin 3 → ℝ)
+    (a₀ : Fin 2 → Fin 3 → ℝ) (hJ : 0 < F.det) (hM : dotProduct M M = 1) :
+    let J := F.det
+    ∃ (C B Fbar Cbar : Matrix (Fin 3) (Fin 3) ℝ)
+      (I₁ I₂ I₄ I₅ Ibar₁ : ℝ) (I₄family Ibar₄family : Fin 2 → ℝ),
+      C = Fᵀ * F ∧
+      B = F * Fᵀ ∧
+      I₁ = trace C ∧
+      I₂ = (I₁ ^ 2 - trace (C ^ 2)) / 2 ∧
+      I₄ = dotProduct M (C.mulVec M) ∧
+      I₅ = dotProduct M ((C ^ 2).mulVec M) ∧
+      (∀ i : Fin 2, I₄family i = trace (C * (vecMulVec (a₀ i) (a₀ i))ᵀ)) ∧
+      Fbar = Real.rpow J (-(1 / 3 : ℝ)) • F ∧
+      Fbar.det = 1 ∧
+      Cbar = Fbarᵀ * Fbar ∧
+      Cbar = Real.rpow J (-(2 / 3 : ℝ)) • C ∧
+      Ibar₁ = trace Cbar ∧
+      Ibar₁ = Real.rpow J (-(2 / 3 : ℝ)) * I₁ ∧
+      (∀ i : Fin 2,
+        Ibar₄family i = trace (Cbar * (vecMulVec (a₀ i) (a₀ i))ᵀ)) ∧
+      (∀ i : Fin 2, Ibar₄family i = Real.rpow J (-(2 / 3 : ℝ)) * I₄family i)
+
+end WantedExt.Biology.StrainInvariantsWanted

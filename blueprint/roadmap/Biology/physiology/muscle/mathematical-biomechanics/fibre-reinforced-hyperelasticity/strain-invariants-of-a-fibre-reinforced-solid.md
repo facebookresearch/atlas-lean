@@ -22,10 +22,6 @@ These remarks are background from the source; they are not part of the definitio
 
 - With $\mathbf{m} = \mathbf{F} \mathbf{M}$, the invariant $I_4 = \mathbf{m} \cdot \mathbf{m}$ is the square of the stretch in the direction $\mathbf{M}$.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - G. A. Holzapfel and R. W. Ogden, "On the tension–compression switch in soft fibrous solids", *European Journal of Mechanics A/Solids* 49 (2015), 561–569, <https://doi.org/10.1016/j.euromechsol.2014.09.005>:
