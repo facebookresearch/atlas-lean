@@ -17,10 +17,10 @@ public import MathlibExt.AlgebraicTopology.SymmetricSpectrumFreeBoundaryCellComp
 On two labelled batches, the relative cell complex `twoStepCellComplex` keeps the literal basic
 cells, the chosen composable arrows with root the connecting map, and both attachment clauses with
 their cell index maps, coproduct maps, chosen pushout legs and pushout squares. At a level `k`, each
-recorded square is a pushout (`level_isPushout`), each recorded cofan is a level wedge
-(`levelCofan_isColimit`, equal as an element of a subsingleton to the image of the recorded colimit
-structure), each recorded cell equation holds, and the root and the final cell legs are carried to
-the corresponding composites of level maps.
+recorded square is a pushout (`Functor.map_isPushout`), each recorded cofan is a level wedge
+(`isColimitOfPreserves`), and each recorded cell equation holds. The level wedge agrees with
+the image of the recorded colimit structure, and the root and final cell legs are carried
+to the corresponding composites of level maps.
 -/
 
 set_option autoImplicit false
@@ -30,7 +30,7 @@ noncomputable section
 open CategoryTheory Limits MathlibExt.SpectraSource Simplicial HomotopicalAlgebra
 open MathlibExt.SpectraSource.SymmetricSpectrum.LevelEvaluation
 
-attribute [local instance] symmetricSpectrum_hasColimitsOfSize levelEvaluation_preservesColimits
+attribute [local instance] symmetricSpectrum_hasColimitsOfSize
 
 section General
 
@@ -41,12 +41,14 @@ variable {ι₁ ι₂ : Type} (n₁ m₁ : ι₁ → ℕ) (n₂ m₂ : ι₂ →
 /-- The recorded source cofan of the first clause is a level wedge. -/
 def attach₁_levelCofan₁ (j : Fin 3) :
     IsColimit ((SymmetricSpectrum.evaluation k).mapCocone (attach₁ n₁ m₁ n₂ m₂ g₁ j).cofan₁) :=
-  levelCofan_isColimit (fun i => boundarySource (n₁ i) (m₁ i)) k
+  isColimitOfPreserves (SymmetricSpectrum.evaluation k)
+    (coproductIsCoproduct fun i => boundarySource (n₁ i) (m₁ i))
 
 /-- The recorded target cofan of the second clause is a level wedge. -/
 def attach₂_levelCofan₂ (j : Fin 3) :
     IsColimit ((SymmetricSpectrum.evaluation k).mapCocone (attach₂ n₁ m₁ n₂ m₂ g₁ g₂ j).cofan₂) :=
-  levelCofan_isColimit (fun i => boundaryTarget (n₂ i) (m₂ i)) k
+  isColimitOfPreserves (SymmetricSpectrum.evaluation k)
+    (coproductIsCoproduct fun i => boundaryTarget (n₂ i) (m₂ i))
 
 /-- The level wedge is the image of the recorded colimit structure. -/
 theorem attach₁_levelCofan₁_eq (j : Fin 3) :
@@ -56,12 +58,16 @@ theorem attach₁_levelCofan₁_eq (j : Fin 3) :
 
 /-- The recorded attaching squares of both clauses, and of the record's own clauses after the
 successor arrow isomorphism, are level pushouts. -/
-example (j : Fin 3) := level_isPushout (attach₁ n₁ m₁ n₂ m₂ g₁ j).isPushout k
-example (j : Fin 3) := level_isPushout (attach₂ n₁ m₁ n₂ m₂ g₁ g₂ j).isPushout k
+example (j : Fin 3) :=
+  (SymmetricSpectrum.evaluation k).map_isPushout (attach₁ n₁ m₁ n₂ m₂ g₁ j).isPushout
+example (j : Fin 3) :=
+  (SymmetricSpectrum.evaluation k).map_isPushout (attach₂ n₁ m₁ n₂ m₂ g₁ g₂ j).isPushout
 example (h : ¬ IsMax (0 : Fin 3)) :=
-  level_isPushout ((twoStepCellComplex n₁ m₁ n₂ m₂ g₁ g₂).attachCells 0 h).isPushout k
+  (SymmetricSpectrum.evaluation k).map_isPushout
+    ((twoStepCellComplex n₁ m₁ n₂ m₂ g₁ g₂).attachCells 0 h).isPushout
 example (h : ¬ IsMax (1 : Fin 3)) :=
-  level_isPushout ((twoStepCellComplex n₁ m₁ n₂ m₂ g₁ g₂).attachCells 1 h).isPushout k
+  (SymmetricSpectrum.evaluation k).map_isPushout
+    ((twoStepCellComplex n₁ m₁ n₂ m₂ g₁ g₂).attachCells 1 h).isPushout
 
 /-- The root arrow of the complex at level `k` is the composite of the two level left legs. -/
 theorem level_root :
@@ -144,8 +150,10 @@ example (j : Fin 3) : (attach₂ lvl₁ dim₁ lvl₂ dim₂ g₁ g₂ j).g₁ =
 example := attach₁_levelCofan₁ lvl₁ dim₁ lvl₂ dim₂ g₁ 3 0
 example := attach₂_levelCofan₂ lvl₁ dim₁ lvl₂ dim₂ g₁ g₂ 3 1
 example := attach₁_levelCofan₁_eq lvl₁ dim₁ lvl₂ dim₂ g₁ 3 0
-example := level_isPushout (attach₁ lvl₁ dim₁ lvl₂ dim₂ g₁ 0).isPushout 3
-example := level_isPushout (attach₂ lvl₁ dim₁ lvl₂ dim₂ g₁ g₂ 1).isPushout 3
+example := (SymmetricSpectrum.evaluation 3).map_isPushout
+  (attach₁ lvl₁ dim₁ lvl₂ dim₂ g₁ 0).isPushout
+example := (SymmetricSpectrum.evaluation 3).map_isPushout
+  (attach₂ lvl₁ dim₁ lvl₂ dim₂ g₁ g₂ 1).isPushout
 example := congrArg (SymmetricSpectrum.evaluation 3).map
   ((attach₁ lvl₁ dim₁ lvl₂ dim₂ g₁ 0).hm true)
 example := congrArg (SymmetricSpectrum.evaluation 3).map

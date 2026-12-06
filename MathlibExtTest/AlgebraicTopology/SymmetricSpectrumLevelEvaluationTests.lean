@@ -9,9 +9,11 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua, Codex
 module
 
-public import MathlibExt.AlgebraicTopology.SymmetricSpectrumLevelEvaluation
+import MathlibExt.AlgebraicTopology.SymmetricSpectrumLevelEvaluation
+import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
+import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 
-/-! # Tests: level evaluation on the two-label fixture -/
+/-! # Tests for level evaluation and free boundary attachments -/
 
 set_option autoImplicit false
 
@@ -20,43 +22,44 @@ noncomputable section
 open CategoryTheory Limits MathlibExt.SpectraSource Simplicial
 open MathlibExt.SpectraSource.SymmetricSpectrum.LevelEvaluation
 
-attribute [local instance] symmetricSpectrum_hasColimitsOfSize levelEvaluation_preservesColimits
+example : HasPushouts SymmetricSpectrum := inferInstance
 
-/-- The two labels `true ↦ (1, 2)` and `false ↦ (2, 1)`. -/
-def lvl : Bool → ℕ := fun b => if b then 1 else 2
-def dim : Bool → ℕ := fun b => if b then 2 else 1
+example (k : ℕ) : PreservesColimitsOfShape WalkingSpan (SymmetricSpectrum.evaluation k) :=
+  inferInstance
 
-example : lvl true = 1 ∧ dim true = 2 ∧ lvl false = 2 ∧ dim false = 1 := ⟨rfl, rfl, rfl, rfl⟩
+/-- Two cells with distinct free levels and boundary dimensions. -/
+private def lvl (b : Bool) : ℕ := if b then 1 else 2
+private def dim (b : Bool) : ℕ := if b then 2 else 1
 
-/-- The literal generator `F_n(∂Δ[m]₊ ⟶ Δ[m]₊)` and the coproduct map of the two cells. -/
-abbrev gen (n m : ℕ) : boundarySource n m ⟶ boundaryTarget n m :=
-  (PointedSSet.addBasepoint ⋙ SymmetricSpectrum.free n).map (SSet.boundary m).ι
+private abbrev sources (b : Bool) : SymmetricSpectrum :=
+  (PointedSSet.addBasepoint ⋙ SymmetricSpectrum.free (lvl b)).obj
+    ((SSet.boundary (dim b) : (Δ[dim b] : SSet.{0}).Subcomplex) : SSet.{0})
 
-abbrev φ :
-    (∐ fun b => boundarySource (lvl b) (dim b)) ⟶ ∐ fun b => boundaryTarget (lvl b) (dim b) :=
-  Limits.Sigma.map fun b => gen (lvl b) (dim b)
+private abbrev targets (b : Bool) : SymmetricSpectrum :=
+  (PointedSSet.addBasepoint ⋙ SymmetricSpectrum.free (lvl b)).obj (Δ[dim b] : SSet.{0})
 
-/-- Level `3` of the literal source and target cofans: level wedges. -/
-example := levelCofan_isColimit (fun b => boundarySource (lvl b) (dim b)) 3
-example := levelCofan_isColimit (fun b => boundaryTarget (lvl b) (dim b)) 3
+private abbrev batch : (∐ sources) ⟶ ∐ targets :=
+  Limits.Sigma.map fun b =>
+    (PointedSSet.addBasepoint ⋙ SymmetricSpectrum.free (lvl b)).map (SSet.boundary (dim b)).ι
 
-/-- The literal source cofan injections, unchanged, and the coproduct map on them. -/
-example (b : Bool) : (Cofan.mk (∐ fun b => boundarySource (lvl b) (dim b))
-    (Sigma.ι fun b => boundarySource (lvl b) (dim b))).inj b =
-      Sigma.ι (fun b => boundarySource (lvl b) (dim b)) b := rfl
+/-- The stock coproduct comparison is invertible on the chosen level-3 boundary cofan. -/
+example : IsIso (sigmaComparison (SymmetricSpectrum.evaluation 3) sources) := inferInstance
 
-example (b : Bool) : Sigma.ι (fun b => boundarySource (lvl b) (dim b)) b ≫ φ =
-    gen (lvl b) (dim b) ≫ Sigma.ι (fun b => boundaryTarget (lvl b) (dim b)) b := by
-  simp
+/-- The inverse of the stock isomorphism takes each wedge injection to its evaluated injection. -/
+example (b : Bool) :
+    Sigma.ι (fun a => (SymmetricSpectrum.evaluation 3).obj (sources a)) b ≫
+        (PreservesCoproduct.iso (SymmetricSpectrum.evaluation 3) sources).inv =
+      (SymmetricSpectrum.evaluation 3).map (Sigma.ι sources b) := by
+  rw [PreservesCoproduct.inv_hom]
+  exact ι_comp_sigmaComparison (SymmetricSpectrum.evaluation 3) sources b
 
-/-- The chosen attachment along `g` at level `3`: a pushout with both legs. -/
-example {B : SymmetricSpectrum} (g : (∐ fun b => boundarySource (lvl b) (dim b)) ⟶ B) :=
-  level_isPushout (IsPushout.of_hasPushout g φ) 3
+/-- Both attaching maps and both pushout legs are evaluated with the original labels. -/
+example {B : SymmetricSpectrum} (g : (∐ sources) ⟶ B) :
+    IsPushout ((SymmetricSpectrum.evaluation 3).map g)
+      ((SymmetricSpectrum.evaluation 3).map batch)
+      ((SymmetricSpectrum.evaluation 3).map (pushout.inl g batch))
+      ((SymmetricSpectrum.evaluation 3).map (pushout.inr g batch)) :=
+  (SymmetricSpectrum.evaluation 3).map_isPushout (IsPushout.of_hasPushout g batch)
 
-/-- Both original legs and their square. -/
-example {B : SymmetricSpectrum} (g : (∐ fun b => boundarySource (lvl b) (dim b)) ⟶ B) :
-    g ≫ pushout.inl g φ = φ ≫ pushout.inr g φ := pushout.condition
-
-#print axioms levelEvaluation_preservesColimits
-#print axioms levelCofan_isColimit
-#print axioms level_isPushout
+#print axioms symmetricSpectrum_hasColimitsOfSize
+#print axioms SymmetricSpectrum.evaluation_preservesColimits
