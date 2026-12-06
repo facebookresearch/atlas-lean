@@ -18,6 +18,7 @@
 - [Flow Cost](flow-cost.md)
 - [Is Minimum Flow](is-minimum-flow.md)
 - [Encode Solution](encode-solution.md)
+- [Polynomial-time pure equilibria in symmetric network congestion games](exists-poly-time-minimum-flow-pure-nash.md)
 - [Symmetric network congestion games admit polynomial-time pure equilibria](symmetric-network-congestion-polynomial.md)
 - [Local Max-Cut under the flip neighbourhood is PLS-complete](local-max-cut-flip-pls-complete.md)
 - [Pure Nash equilibria of congestion games are PLS-complete to compute](congestion-game-pure-nash-pls-complete.md)
