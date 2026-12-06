@@ -149,7 +149,7 @@ private def dThenRestrict : PUnit ⊗ full _⦋2⦌ ⟶ Z :=
 -- Both orders of differential and restriction along the map selecting 2 give the same value.
 example : restrictThenD (PUnit.unit, triangle) = -4 ∧
     dThenRestrict (PUnit.unit, triangle) = -4 := by
-  have hComm := raw_map_d Z full Z pickTwo 1
+  have hComm := ((raw Z full).map pickTwo.op).comm 1 2
   have h : restrictThenD = dThenRestrict := by
     exact congrArg (fun f : ((raw Z full).obj (op Z)).X 1 ⟶
       ((raw Z full).obj (op PUnit)).X 2 ↦ f edgeCochain) hComm
@@ -162,6 +162,6 @@ example : restrictThenD (PUnit.unit, triangle) = -4 ∧
   exact ⟨by rw [h, hValue], hValue⟩
 
 example : ((raw Z full).obj (op Z)).d 1 2 ≫ ((raw Z full).obj (op Z)).d 2 3 = 0 :=
-  raw_d_squared Z full Z 1
+  HomologicalComplex.d_comp_d ((raw Z full).obj (op Z)) 1 2 3
 
 end AlgebraicTopology.SimplicialCochains

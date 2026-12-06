@@ -35,55 +35,42 @@ universe v u
 variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCategory C]
   (B : C) [AddGrpObj B] [IsCommAddMonObj B]
 
-/-- Precomposition on maps into an internal commutative additive group, with the native
-additive group structure on each hom type. -/
-def precomp {P Q : C} (f : P ⟶ Q) :
-    AddCommGrpCat.of (Q ⟶ B) ⟶ AddCommGrpCat.of (P ⟶ B) :=
-  AddCommGrpCat.ofHom ((yonedaAddGrpObj B).map f.op).hom
-
-/-- On elements, additive precomposition is ordinary composition of morphisms. -/
-@[simp] theorem precomp_apply {P Q : C} (f : P ⟶ Q) (c : Q ⟶ B) :
-    precomp B f c = f ≫ c := rfl
-
-/-- Precomposition with the identity is the identity additive map. -/
-@[simp] theorem precomp_id (P : C) : precomp B (𝟙 P) = 𝟙 (AddCommGrpCat.of (P ⟶ B)) :=
-  AddCommGrpCat.ext (fun c ↦ Category.id_comp c)
-
-/-- Precomposition reverses the order of a composite. -/
-@[simp] theorem precomp_comp {P Q R : C} (f : P ⟶ Q) (g : Q ⟶ R) :
-    precomp B (f ≫ g) = precomp B g ≫ precomp B f :=
-  AddCommGrpCat.ext (fun c ↦ Category.assoc f g c)
-
 variable (S : SimplicialObject C)
 
 /-- The cosimplicial additive groups of cochains at each parameter object. In simplex degree
 `K` at parameter `T` the group consists of maps `T ⊗ S(K) ⟶ B`. A simplex map restricts
 along the simplex factor, and a morphism of parameters restricts along the parameter factor. -/
-def cochainObjects : Cᵒᵖ ⥤ CosimplicialObject AddCommGrpCat.{v} where
-  obj T :=
-    { obj K := AddCommGrpCat.of ((T.unop ⊗ S.obj (op K)) ⟶ B)
-      map f := precomp B (T.unop ◁ S.map f.op)
-      map_id K := by rw [op_id, S.map_id, whiskerLeft_id, precomp_id]
-      map_comp f g := by rw [op_comp, S.map_comp, whiskerLeft_comp, precomp_comp] }
-  map {T U} f :=
-    { app K := precomp B (f.unop ▷ S.obj (op K))
-      naturality K L θ := by
-        change precomp B (T.unop ◁ S.map θ.op) ≫ precomp B (f.unop ▷ S.obj (op L)) =
-          precomp B (f.unop ▷ S.obj (op K)) ≫ precomp B (U.unop ◁ S.map θ.op)
-        rw [← precomp_comp, ← precomp_comp]
-        simp only [← id_tensorHom, ← tensorHom_id, tensorHom_comp_tensorHom,
-          Category.id_comp, Category.comp_id] }
-  map_id T := by
+def cochainObjects : Cᵒᵖ ⥤ CosimplicialObject AddCommGrpCat.{v} := by
+  let Y : Cᵒᵖ ⥤ AddCommGrpCat.{v} :=
+    { obj Q := AddCommGrpCat.of (Q.unop ⟶ B)
+      map f := AddCommGrpCat.ofHom ((yonedaAddGrpObj B).map f).hom
+      map_id Q := AddCommGrpCat.ext (fun c ↦ Category.id_comp c)
+      map_comp f g := AddCommGrpCat.ext (fun c ↦ Category.assoc g.unop f.unop c) }
+  refine
+    { obj T := (S ⋙ tensorLeft T.unop).rightOp ⋙ Y
+      map := fun {T U} f ↦
+        { app K := Y.map (f.unop ▷ S.obj (op K)).op
+          naturality K L θ := by
+            change Y.map (T.unop ◁ S.map θ.op).op ≫ Y.map (f.unop ▷ S.obj (op L)).op =
+              Y.map (f.unop ▷ S.obj (op K)).op ≫ Y.map (U.unop ◁ S.map θ.op).op
+            rw [← Y.map_comp, ← Y.map_comp, ← op_comp, ← op_comp]
+            exact congrArg (fun k : U.unop ⊗ S.obj (op L) ⟶ T.unop ⊗ S.obj (op K) ↦
+              Y.map k.op) (by
+                simp only [← id_tensorHom, ← tensorHom_id, tensorHom_comp_tensorHom,
+                  Category.id_comp, Category.comp_id]) }
+      map_id := ?_
+      map_comp := ?_ }
+  · intro T
     apply NatTrans.ext
     funext K
-    change precomp B ((𝟙 T).unop ▷ S.obj (op K)) = 𝟙 _
-    rw [unop_id, id_whiskerRight, precomp_id]
-  map_comp f g := by
+    change Y.map ((𝟙 T).unop ▷ S.obj (op K)).op = 𝟙 _
+    rw [unop_id, id_whiskerRight, op_id, Y.map_id]
+  · intro T U V f g
     apply NatTrans.ext
     funext K
-    change precomp B ((f ≫ g).unop ▷ S.obj (op K)) =
-      precomp B (f.unop ▷ S.obj (op K)) ≫ precomp B (g.unop ▷ S.obj (op K))
-    rw [unop_comp, comp_whiskerRight, precomp_comp]
+    change Y.map ((f ≫ g).unop ▷ S.obj (op K)).op =
+      Y.map (f.unop ▷ S.obj (op K)).op ≫ Y.map (g.unop ▷ S.obj (op K)).op
+    rw [unop_comp, comp_whiskerRight, op_comp, Y.map_comp]
 
 variable (T : C)
 
@@ -131,16 +118,5 @@ theorem raw_d_apply (n : ℕ) (c : T ⊗ S _⦋n⦌ ⟶ B) :
   intro i _
   rw [map_zsmul]
   rfl
-
-/-- Two successive raw coboundaries compose to zero. -/
-theorem raw_d_squared (n : ℕ) :
-    ((raw B S).obj (op T)).d n (n + 1) ≫ ((raw B S).obj (op T)).d (n + 1) (n + 2) = 0 :=
-  HomologicalComplex.d_comp_d _ _ _ _
-
-/-- Parameter restriction commutes with the raw coboundary. -/
-theorem raw_map_d {U : C} (a : U ⟶ T) (n : ℕ) :
-    ((raw B S).map a.op).f n ≫ ((raw B S).obj (op U)).d n (n + 1) =
-      ((raw B S).obj (op T)).d n (n + 1) ≫ ((raw B S).map a.op).f (n + 1) :=
-  ((raw B S).map a.op).comm n (n + 1)
 
 end AlgebraicTopology.SimplicialCochains
