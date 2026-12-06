@@ -45,9 +45,9 @@ def coefficientFunctor : ModuleCat.{v} R ⥤
   obj M := ((ModuleCat.tensorBifunctorAt R).obj M).mapMixedComplex
   map f := ((ModuleCat.tensorBifunctorAt R).map f).mapMixedComplex
   map_id M := by
-    rw [Functor.map_id, NatTrans.mapMixedComplex_id]
+    rw [CategoryTheory.Functor.map_id, NatTrans.mapMixedComplex_id]
   map_comp f g := by
-    rw [Functor.map_comp, NatTrans.mapMixedComplex_comp]
+    rw [CategoryTheory.Functor.map_comp, NatTrans.mapMixedComplex_comp]
 
 instance : (coefficientFunctor R : ModuleCat.{v} R ⥤
     MixedComplex (ModuleCat.{w} R) ⥤ MixedComplex (ModuleCat.{max v w} R)).Additive where
@@ -55,7 +55,7 @@ instance : (coefficientFunctor R : ModuleCat.{v} R ⥤
     change (((ModuleCat.tensorBifunctorAt R).map (f + g)).mapMixedComplex) =
       ((ModuleCat.tensorBifunctorAt R).map f).mapMixedComplex +
         ((ModuleCat.tensorBifunctorAt R).map g).mapMixedComplex
-    rw [Functor.map_add, NatTrans.mapMixedComplex_add]
+    rw [CategoryTheory.Functor.map_add, NatTrans.mapMixedComplex_add]
 
 instance (M : ModuleCat.{v} R) : ((coefficientFunctor R).obj M).Additive :=
   inferInstanceAs (((ModuleCat.tensorBifunctorAt R).obj M).mapMixedComplex.Additive)
