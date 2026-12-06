@@ -49,7 +49,8 @@ members, "two `d`-intervals [being] adjacent if and only if their intersection i
 "each vertex is associated with a `d`-interval" (Section 1). They note that, unlike for
 unrestricted lengths, requiring the intervals of a `d`-interval to be disjoint changes the class
 of unit `d`-interval graphs, and they study the disjoint case. Their Theorem 18 (Theorem 17 in
-arXiv:2309.11908) states that UNIT 2-INTERVAL RECOGNITION is NP-complete ("the problem is clearly in NP").
+arXiv:2309.11908) states that UNIT 2-INTERVAL RECOGNITION is NP-complete ("the problem is
+clearly in NP").
 
 `IsUnitTwoIntervalGraph H` assigns each vertex `v` the left endpoints `l v 0`, `l v 1` of two
 closed unit intervals `[l v j, l v j + 1]` with empty intersection, and two distinct vertices are
