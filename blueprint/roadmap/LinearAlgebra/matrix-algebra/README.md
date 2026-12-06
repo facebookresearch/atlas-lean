@@ -8,6 +8,7 @@ Matrices over rings and their algebra: matrix multiplication, transposes and con
 - [Rank increments from uniform matrix chains](rank-increments-from-uniform-matrix-chains/README.md)
 - [Rank of block matrices and the fixed-rank locus](rank-of-block-matrices-and-the-fixed-rank-locus/README.md)
 - [Evaluating a matrix of polynomials at a matrix](matrix-polynomial-eval.md)
+- [Matrix norms](conorm.md)
 - [The shift or pencil gives a larger-rank blow-up](exists-wong-shift-rank-increment.md)
 - [Escaping chains in the second Wong sequence](escaping-chains-in-the-second-wong-sequence/README.md)
 - [Finite-square retractions of stable matrix modules](finite-square-retractions-of-stable-matrix-modul/README.md)

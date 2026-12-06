@@ -19,6 +19,8 @@ whose projection matrix is the constant `2`: it doubles at every step.
 
 namespace Domains.Biology.Dynamics.StochasticMatrixModel
 
+open scoped Matrix
+
 example (ξ : ℕ → Unit → Unit) (ω : Unit) :
     traj (fun _ _ => !![(2 : ℝ)]) ξ ![1] 2 ω = ![4] := by
   ext i

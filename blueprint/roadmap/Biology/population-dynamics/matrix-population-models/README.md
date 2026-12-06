@@ -27,3 +27,7 @@
 - [Stochastic and random-environment population dynamics](stochastic-and-random-environment-dynamics/README.md)
 - [Branching and stochastic populations](branching-and-stochastic-populations/README.md)
 - [Spatial and managed populations](spatial-and-managed-populations/README.md)
+- [Mat Product](mat-product.md)
+- [Log Norm Mat Product](log-norm-mat-product.md)
+- [Traj](traj.md)
+- [Traj eq mat Product mul Vec](traj-eq-mat-product-mul-vec.md)

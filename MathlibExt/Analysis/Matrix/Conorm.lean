@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Matrix.Normed
-public import Mathlib.Data.Real.Archimedean
 
 /-!
 # The co-norm of a real square matrix
@@ -31,6 +30,8 @@ such vector, and the co-norm is `0`.
 
 @[expose] public section
 
+open scoped Matrix
+
 namespace MathlibExt.Matrix
 
 /-- The co-norm of a square real matrix `M`: the infimum of `‖M *ᵥ x‖` over the vectors
@@ -51,16 +52,17 @@ theorem conorm_le {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) {x : Fin n → ℝ}
 theorem conorm_of_dim_zero (M : Matrix (Fin 0) (Fin 0) ℝ) : conorm M = 0 := by
   have h : {y : ℝ | ∃ x : Fin 0 → ℝ, ‖x‖ = 1 ∧ ‖M *ᵥ x‖ = y} = ∅ := by
     ext y
-    simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
     rintro ⟨x, hx, -⟩
-    simp [Subsingleton.elim x 0] at hx
+    rw [Subsingleton.elim x 0, norm_zero] at hx
+    exact zero_ne_one hx
   rw [conorm, h, Real.sInf_empty]
 
 theorem conorm_one {n : ℕ} [NeZero n] : conorm (1 : Matrix (Fin n) (Fin n) ℝ) = 1 := by
   have h : {y : ℝ | ∃ x : Fin n → ℝ, ‖x‖ = 1 ∧ ‖(1 : Matrix (Fin n) (Fin n) ℝ) *ᵥ x‖ = y} =
       {1} := by
     ext y
-    simp only [Matrix.one_mulVec, Set.mem_setOf_eq, Set.mem_singleton_iff]
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, _root_.Matrix.one_mulVec]
     constructor
     · rintro ⟨x, hx, rfl⟩
       exact hx
