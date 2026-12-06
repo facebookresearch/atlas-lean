@@ -20,4 +20,5 @@ Size and structure of A+B, hA and restricted or signed sumsets: Cauchy–Davenpo
 - [Sums of dilates](sums-of-dilates/README.md)
 - [Sumsets with at least r distinct terms](sumsets-with-at-least-r-distinct-terms/README.md)
 - [Vosper's theorem](vosper-s-theorem/README.md)
+- [Bourgain–Katz–Tao sum-product and subgroup exponential sums](bourgain-sum-product-and-subgroup-sums/README.md)
 - [Cauchy–Davenport–Chowla theorem](cauchy-davenport-chowla.md)
