@@ -167340,6 +167340,8 @@
 "WantedExt.Physics.energy_function_derivative": "e2fa19ce1a6335a3",
 "WantedExt.Physics.fermiDirac_occupation": "5948cb7963aef9c7",
 "WantedExt.Physics.firstPartial": "1442710f6fb02270",
+"WantedExt.Physics.freeMolecularFlatPlateCoefficients": "73bdcaba61dc760e",
+"WantedExt.Physics.free_molecular_flat_plate_hypersonic_limit": "9a7f22e6e4d9d3b8",
 "WantedExt.Physics.fringe_visibility": "91ae6d0afc821c17",
 "WantedExt.Physics.grayAtmosphere_eddington": "7d8c76478e2d7cd9",
 "WantedExt.Physics.griffith_energy_balance": "ec45851f98754671",
