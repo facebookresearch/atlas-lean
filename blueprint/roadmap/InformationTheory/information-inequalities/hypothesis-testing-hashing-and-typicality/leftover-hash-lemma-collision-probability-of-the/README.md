@@ -1,8 +1,6 @@
 # Leftover hash lemma: collision probability of the source
 
 - [Collision probability is at most the maximum mass](collision-le-of-le.md)
-- [Bits](bits.md)
-- [Uniform](uniform.md)
 - [Fiber Size](fiber-size.md)
 - [Ambiguous](ambiguous.md)
 - [Ambiguity Probability](ambiguity-probability.md)
