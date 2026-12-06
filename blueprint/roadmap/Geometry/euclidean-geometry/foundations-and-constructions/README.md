@@ -23,7 +23,18 @@ These results concern exact finite constructions. A marked ruler, an origami fol
 ## Axioms and related algebra
 
 - [Independence of the parallel postulate](independence-of-the-parallel-postulate/README.md)
+- [Straightedge-and-compass constructions](straightedge-and-compass-constructions/README.md)
 - [Constructible real numbers](../../../FieldTheory/galois-theory/gauss-wantzel-theorem-on-constructible-polygons/is-constructible.md)
 - [Gauss–Wantzel theorem on regular polygons](../../../FieldTheory/galois-theory/gauss-wantzel-theorem-on-constructible-polygons/gauss-wantzel-constructible-polygon.md)
 
 The regular-polygon theorem lives in field theory; it is not a second construction task here. The necessary power-of-two degree condition must not be mistaken for a sufficient condition on an arbitrary algebraic real number.
+
+## Compass-only point constructions in the Euclidean plane
+
+- [Points subset](points-subset.md)
+- [Circles subset](circles-subset.md)
+- [Finite](finite.md)
+- [Radius pos](radius-pos.md)
+- [Finite](finite-2.md)
+- [Radius pos](radius-pos-2.md)
+- [Constructible of mem](constructible-of-mem.md)

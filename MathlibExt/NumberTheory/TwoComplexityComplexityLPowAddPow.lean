@@ -33,6 +33,15 @@ private theorem canBuild_mul_pow {l k n : ℕ} (h : CanBuild l k n) (d : ℕ) :
   | zero => simpa using h
   | succ d ih => simpa only [pow_succ, ← mul_assoc, Nat.add_succ] using ih.mul CanBuild.base
 
+/-- For $l > 1$, if $n$ can be built from $k + 1$ copies of $l$ and $l^k < n$, then the
+$l$-complexity of $n$ is exactly $k + 1$: fewer copies only build numbers at most $l^k$. -/
+private theorem complexityL_eq_of_pow_lt {l k n : ℕ} (hl : 1 < l) (hb : CanBuild l (k + 1) n)
+    (hlt : l ^ k < n) : complexityL l n = k + 1 := by
+  apply Nat.le_antisymm (complexityL_min_le hb)
+  have hspec := complexityL_spec ⟨k + 1, hb⟩
+  have hmax := (canBuild_max l _ hl hspec.one_le).2 _ hspec
+  exact Nat.succ_le_of_lt ((pow_lt_pow_iff_right₀ hl).mp (hlt.trans_le hmax))
+
 /-- **The $l$-complexity of $l^m + l^{m'}$.** Write $\|n\|_l$ for the $l$-complexity of $n$.
 For natural numbers $l > 1$ and $m \ge m' \ge 1$, $\|l^m + l^{m'}\|_l = m + 1$.
 
@@ -48,16 +57,7 @@ public theorem complexityL_pow_add_pow (l m m' : ℕ)
     · omega
     · rw [add_mul, ← pow_add, ← pow_succ']
       congr 1 <;> congr 1 <;> omega
-  apply Nat.le_antisymm (complexityL_min_le hb)
-  have hspec := complexityL_spec ⟨m + 1, hb⟩
-  have hmax := (canBuild_max l _ hl hspec.one_le).2 _ hspec
-  have hpos : 0 < l ^ m' := pow_pos (by omega) _
-  have hlt : m < complexityL l (l ^ m + l ^ m') := by
-    by_contra hn
-    have hp := Nat.pow_le_pow_right (by omega : 0 < l)
-      (by omega : complexityL l (l ^ m + l ^ m') ≤ m)
-    omega
-  omega
+  exact complexityL_eq_of_pow_lt hl hb (Nat.lt_add_of_pos_right (pow_pos (by omega) m'))
 
 /-- **The 2-complexity of a power of two and of a sum of two powers of two.** Write
 $\|n\|_2$ for the $2$-complexity of $n$. For all natural numbers $m_1$ and $m_2$ with
@@ -71,11 +71,8 @@ public theorem complexityL_two_pow_and_add (m1 m2 : ℕ)
       complexityL 2 (2 ^ m1 + 2 ^ m2) = m1 + 1 := by
   have htwo : 1 < (2 : ℕ) := by decide
   refine ⟨?_, complexityL_pow_add_pow 2 m1 m2 htwo h.le hm2⟩
-  have hb := (canBuild_max 2 m1 htwo (hm2.trans h.le)).1
-  refine Nat.le_antisymm (complexityL_min_le hb) ?_
-  have hs := complexityL_spec ⟨m1, hb⟩
-  have hmax := (canBuild_max 2 _ htwo hs.one_le).2 _ hs
-  by_contra hle
-  exact (not_lt_of_ge hmax) (Nat.pow_lt_pow_right htwo (Nat.lt_of_not_ge hle))
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : m1 ≠ 0)
+  exact complexityL_eq_of_pow_lt htwo (canBuild_max 2 (k + 1) htwo (by omega)).1
+    (Nat.pow_lt_pow_succ htwo)
 
 end MathlibExt.NumberTheory.TwoComplexityWanted

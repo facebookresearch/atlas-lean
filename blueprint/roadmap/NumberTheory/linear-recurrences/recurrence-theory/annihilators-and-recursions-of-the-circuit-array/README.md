@@ -40,9 +40,14 @@
 ## Section 4
 
 - [Column recursion for the one-variable circuit array](circuit-array-x-inductive.md)
+- [Nonsingularity for the one-variable left front](circuit-array-x-front-nonsingular.md)
 - [Row zero of the one-variable circuit array](circuit-array-x-row-zero.md)
 - [Row one of the one-variable circuit array](circuit-array-x-row-one.md)
 - [Row two of the one-variable circuit array](circuit-array-x-row-two.md)
 - [Row 0 of the multivariable circuit array](circuit-array-m-row-zero.md)
 - [Row 1 of the multivariable circuit array](circuit-array-m-row-one.md)
 - [Row 2 of the multivariable circuit array](circuit-array-m-row-two.md)
+
+## Right-edge reduction for row one of the one-variable circuit array
+
+- [Grid reduction for a row-one entry](circuit-array-x-row-one-reduce.md)

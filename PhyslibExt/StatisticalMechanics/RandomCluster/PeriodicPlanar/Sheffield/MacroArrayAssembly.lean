@@ -155,6 +155,20 @@ def PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed
   bottom := family.bottom margin
   top := family.top margin
 
+omit [Countable V] in
+/-- If the `k`-th coordinate of `P.shift b u` lies in `I` for every `u ∈ S`, and `I` is closed
+under adding `z k`, then the `k`-th coordinate of every vertex of `P.shift (b + z) '' S` lies
+in `I`. -/
+private lemma PeriodicPlaneEmbedding.shift_add_image_subset_vertexCoord_mem
+    (E : PeriodicPlaneEmbedding P) (S : Set V) (b z : Site 2) (k : Fin 2) (I : Set Real)
+    (hb : ∀ u ∈ S, E.vertexCoord (P.shift b u) k ∈ I)
+    (hz : ∀ x ∈ I, x + z k ∈ I) :
+    P.shift (b + z) '' S ⊆ {u | E.vertexCoord u k ∈ I} := by
+  rintro _ ⟨u, hu, rfl⟩
+  show E.vertexCoord (P.shift (b + z) u) k ∈ I
+  rw [P.shift_add, E.vertexCoord_shift]
+  exact hz _ (hb u hu)
+
 /-- Normal boundary bands exist for the orbit box `P.orbitBox N` at threshold `θ_N² - δ`, `θ_N` the
 probability that the box meets the infinite cluster, for every `δ > 0`, under FKG, translation
 invariance and an almost surely unique infinite cluster. -/
@@ -179,58 +193,32 @@ lemma PeriodicPlaneEmbedding.exists_orbitBox_normalBoundaryBandFamily
   let baseTop := siteAxisSwap baseTopSwap
   have hinsideLeft (margin : Nat) (i : Fin (margin + 1)) :
       P.shift (baseLeft + horizontalShift i.val) ''
-          (P.orbitBox N : Set V) ⊆ E.rightHalfPlaneVertices 0 := by
-    rintro _ ⟨u, hu, rfl⟩
-    have h := hbaseLeft u hu
-    change 0 ≤ E.vertexCoord (P.shift baseLeft u) 0 at h
-    simp only [E.vertexCoord_shift] at h
-    change 0 ≤ E.vertexCoord
-      (P.shift (baseLeft + horizontalShift i.val) u) 0
-    simp only [P.shift_add, E.vertexCoord_shift]
-    simpa using add_nonneg h (show (0 : Real) ≤ i.val by positivity)
+          (P.orbitBox N : Set V) ⊆ E.rightHalfPlaneVertices 0 :=
+    E.shift_add_image_subset_vertexCoord_mem (P.orbitBox N) baseLeft
+      (horizontalShift i.val) 0 (Ici 0) hbaseLeft
+      (fun x hx ↦ add_nonneg hx (by simp))
   have hinsideRight (margin : Nat) (i : Fin (margin + 1)) :
       P.shift (baseRight + horizontalShift (-(i.val : Int))) ''
-          (P.orbitBox N : Set V) ⊆ {u | E.vertexCoord u 0 ≤ 0} := by
-    rintro _ ⟨u, hu, rfl⟩
-    have h := hbaseRight u hu
-    change ¬ (0 ≤ E.vertexCoord (P.shift baseRight u) 0) at h
-    simp only [E.vertexCoord_shift] at h
-    change E.vertexCoord
-      (P.shift (baseRight + horizontalShift (-(i.val : Int))) u) 0 ≤ 0
-    simp only [P.shift_add, E.vertexCoord_shift]
-    have hi : (0 : Real) ≤ i.val := by positivity
-    simp only [horizontalShift_zero_apply, Int.cast_neg, Int.cast_natCast]
-    linarith
+          (P.orbitBox N : Set V) ⊆ {u | E.vertexCoord u 0 ≤ 0} :=
+    E.shift_add_image_subset_vertexCoord_mem (P.orbitBox N) baseRight
+      (horizontalShift (-(i.val : Int))) 0 (Iic 0)
+      (fun u hu ↦ (not_le.mp (hbaseRight u hu)).le)
+      (fun x hx ↦ add_nonpos hx (by simp))
   have hinsideBottom (margin : Nat) (i : Fin (margin + 1)) :
       P.shift (baseBottom + verticalShift i.val) ''
-          (P.orbitBox N : Set V) ⊆ {u | 0 ≤ E.vertexCoord u 1} := by
-    rintro _ ⟨u, hu, rfl⟩
-    have h := hbaseBottom u (by rw [P.axisSwap_orbitBox]; exact hu)
-    change 0 ≤ E.axisSwap.vertexCoord
-      (P.axisSwap.shift baseBottomSwap u) 0 at h
-    have h' : 0 ≤ E.vertexCoord (P.shift baseBottom u) 1 := by
-      exact h
-    simp only [E.vertexCoord_shift] at h'
-    change 0 ≤ E.vertexCoord
-      (P.shift (baseBottom + verticalShift i.val) u) 1
-    simp only [P.shift_add, E.vertexCoord_shift]
-    simpa using add_nonneg h' (show (0 : Real) ≤ i.val by positivity)
+          (P.orbitBox N : Set V) ⊆ {u | 0 ≤ E.vertexCoord u 1} :=
+    E.shift_add_image_subset_vertexCoord_mem (P.orbitBox N) baseBottom
+      (verticalShift i.val) 1 (Ici 0)
+      (fun u hu ↦ hbaseBottom u (by rw [P.axisSwap_orbitBox]; exact hu))
+      (fun x hx ↦ add_nonneg hx (by simp))
   have hinsideTop (margin : Nat) (i : Fin (margin + 1)) :
       P.shift (baseTop + verticalShift (-(i.val : Int))) ''
-          (P.orbitBox N : Set V) ⊆ {u | E.vertexCoord u 1 ≤ 0} := by
-    rintro _ ⟨u, hu, rfl⟩
-    have h := hbaseTop u (by rw [P.axisSwap_orbitBox]; exact hu)
-    change ¬ (0 ≤ E.axisSwap.vertexCoord
-      (P.axisSwap.shift baseTopSwap u) 0) at h
-    have h' : ¬ (0 ≤ E.vertexCoord (P.shift baseTop u) 1) := by
-      exact h
-    simp only [E.vertexCoord_shift] at h'
-    change E.vertexCoord
-      (P.shift (baseTop + verticalShift (-(i.val : Int))) u) 1 ≤ 0
-    simp only [P.shift_add, E.vertexCoord_shift]
-    have hi : (0 : Real) ≤ i.val := by positivity
-    simp only [verticalShift_one_apply, Int.cast_neg, Int.cast_natCast]
-    linarith
+          (P.orbitBox N : Set V) ⊆ {u | E.vertexCoord u 1 ≤ 0} :=
+    E.shift_add_image_subset_vertexCoord_mem (P.orbitBox N) baseTop
+      (verticalShift (-(i.val : Int))) 1 (Iic 0)
+      (fun u hu ↦
+        (not_le.mp (hbaseTop u (by rw [P.axisSwap_orbitBox]; exact hu))).le)
+      (fun x hx ↦ add_nonpos hx (by simp))
   choose radiusLeft hleft using fun margin ↦
     E.exists_translatedFamily_leftBoundaryExhaustion_measureReal_gt
       mu hFKG hTI hunique 0 (P.orbitBox N)
@@ -355,6 +343,12 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.exists_alternatingMargins
     omega
 
 /-! ## C. Boundary scores of a grid inside the margins -/
+
+omit [Countable V] in
+/-- Translating `P.shift base '' S` by `w - base` gives `P.shift w '' S`. -/
+private lemma PeriodicGraph.shift_sub_image_shift (P : PeriodicGraph V) (base w : Site 2)
+    (S : Set V) : P.shift (w - base) '' (P.shift base '' S) = P.shift w '' S := by
+  rw [P.shift_image_shift, add_sub_cancel]
 
 /-- Boundary scores of a grid placed inside the margins: for a translation invariant measure, every
 vertex of the bottom, top, left and right row or column of the grid is connected to the matching
@@ -485,7 +479,7 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.mixedBoundaryScores
   refine ⟨hnested, ?_, ?_, ?_, ?_⟩
   · intro i
     let seed := family.seed E verticalMargin
-    let z : Site 2 := gridBase + horizontalShift i.val -
+    let z : Site 2 := gridBase + preferenceGridSite (i, (0 : Fin (height + 1))) -
       (family.baseBottom + verticalShift verticalMargin)
     have ha : (a1 : Real) ≤
         -(seed.radiusBottom : Real) + z 0 := by
@@ -494,7 +488,7 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.mixedBoundaryScores
           (min_le_left bottomLower topLower)
       dsimp only [seed, PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed,
         z, bottomLower, gridBase] at hmin ⊢
-      simp only [Pi.add_apply, Pi.sub_apply, horizontalShift_zero_apply,
+      simp only [Pi.add_apply, Pi.sub_apply, preferenceGridSite,
         verticalShift_zero_apply, Int.cast_add, Int.cast_sub,
         Int.cast_natCast]
       norm_num at ⊢
@@ -509,7 +503,7 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.mixedBoundaryScores
           (le_max_right b0 (max bottomUpper topUpper))
       dsimp only [seed, PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed]
       simp only [z, gridBase, Pi.add_apply, Pi.sub_apply,
-        horizontalShift_zero_apply, verticalShift_zero_apply,
+        preferenceGridSite, verticalShift_zero_apply,
         Int.cast_add, Int.cast_sub, Int.cast_natCast]
       have htarget : (family.radiusBottom verticalMargin : Int) +
           (family.baseLeft 0 + horizontalMargin + i.val -
@@ -522,7 +516,7 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.mixedBoundaryScores
     have hd : (seed.radiusBottom : Real) + z 1 ≤ d1 := by
       dsimp only [seed, PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed,
         z, gridBase] at ⊢
-      simp only [Pi.add_apply, Pi.sub_apply, horizontalShift_one_apply,
+      simp only [Pi.add_apply, Pi.sub_apply, preferenceGridSite,
         verticalShift_one_apply, Int.cast_add, Int.cast_sub,
         Int.cast_natCast]
       norm_num at ⊢
@@ -531,25 +525,14 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.mixedBoundaryScores
       (Fin.last verticalMargin) z (a1 : Real) (b1 : Real) (d1 : Real)
       ha hb hd
     have hz1 : z 1 = 0 := by
-      simp [z, gridBase]
-    have hsource : P.shift z ''
-        (P.shift (family.baseBottom + verticalShift
-          ((Fin.last verticalMargin).val : Int)) '' (S : Set V)) =
-      P.shift (gridBase + preferenceGridSite
-        (i, (0 : Fin (height + 1)))) '' (S : Set V) := by
-      rw [P.shift_image_shift]
-      apply congrArg (fun w : Site 2 ↦ P.shift w '' (S : Set V))
-      dsimp only [z]
-      have hlast : (Fin.last verticalMargin).val = verticalMargin := rfl
-      rw [hlast]
-      funext k
-      fin_cases k <;> simp [gridBase, preferenceGridSite]
-    rw [← hsource]
-    simpa [seed, PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed,
-      hz1] using hscore.2
+      simp [z, gridBase, preferenceGridSite]
+    rw [hz1, Int.cast_zero] at hscore
+    rw [← P.shift_sub_image_shift (family.baseBottom + verticalShift verticalMargin)
+        (gridBase + preferenceGridSite (i, (0 : Fin (height + 1)))) S]
+    exact hscore.2
   · intro i
     let seed := family.seed E verticalMargin
-    let z : Site 2 := gridBase + horizontalShift i.val + verticalShift height -
+    let z : Site 2 := gridBase + preferenceGridSite (i, Fin.last height) -
       (family.baseTop + verticalShift (-(verticalMargin : Int)))
     have ha : (a1 : Real) ≤ -(seed.radiusTop : Real) + z 0 := by
       have hmin : a1 ≤ topLower :=
@@ -557,7 +540,7 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.mixedBoundaryScores
           (min_le_right bottomLower topLower)
       dsimp only [seed, PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed,
         z, topLower, gridBase] at hmin ⊢
-      simp only [Pi.add_apply, Pi.sub_apply, horizontalShift_zero_apply,
+      simp only [Pi.add_apply, Pi.sub_apply, preferenceGridSite,
         verticalShift_zero_apply, Int.cast_add, Int.cast_sub,
         Int.cast_natCast]
       norm_num at ⊢
@@ -571,7 +554,7 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.mixedBoundaryScores
           (le_max_right b0 (max bottomUpper topUpper))
       dsimp only [seed, PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed]
       simp only [z, gridBase, Pi.add_apply, Pi.sub_apply,
-        horizontalShift_zero_apply, verticalShift_zero_apply,
+        preferenceGridSite, verticalShift_zero_apply,
         Int.cast_add, Int.cast_sub, Int.cast_natCast]
       have hi : (i.val : Int) ≤ width := by omega
       have htarget : (family.radiusTop verticalMargin : Int) +
@@ -585,7 +568,7 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.mixedBoundaryScores
     have hc : (0 : Real) ≤ -(seed.radiusTop : Real) + z 1 := by
       dsimp only [seed, PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed,
         z, d1, gridBase] at hdTop ⊢
-      simp only [Pi.add_apply, Pi.sub_apply, horizontalShift_one_apply,
+      simp only [Pi.add_apply, Pi.sub_apply, preferenceGridSite,
         verticalShift_one_apply, Int.cast_add, Int.cast_sub,
         Int.cast_neg, Int.cast_natCast]
       norm_num at ⊢
@@ -593,35 +576,22 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.mixedBoundaryScores
     have hscore := seed.top_translate_to_rect E mu hTI
       (Fin.last verticalMargin) z (a1 : Real) (b1 : Real) 0 ha hb hc
     have hz1 : z 1 = d1 := by
-      simp [z, d1, gridBase, sub_eq_add_neg]
-    have hsource : P.shift z ''
-        (P.shift (family.baseTop + verticalShift
-          (-((Fin.last verticalMargin).val : Int))) '' (S : Set V)) =
-      P.shift (gridBase + preferenceGridSite
-        (i, Fin.last height)) '' (S : Set V) := by
-      rw [P.shift_image_shift]
-      apply congrArg (fun w : Site 2 ↦ P.shift w '' (S : Set V))
-      dsimp only [z]
-      have hvlast : (Fin.last verticalMargin).val = verticalMargin := rfl
-      rw [hvlast]
-      funext k
-      fin_cases k <;>
-        simp [gridBase, preferenceGridSite, sub_eq_add_neg]
-      omega
-    rw [← hsource]
-    simpa [seed, PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed,
-      hz1] using hscore.2
+      simp [z, d1, gridBase, preferenceGridSite, sub_eq_add_neg]
+    rw [hz1] at hscore
+    rw [← P.shift_sub_image_shift (family.baseTop + verticalShift (-(verticalMargin : Int)))
+        (gridBase + preferenceGridSite (i, Fin.last height)) S]
+    exact hscore.2
   · intro j
     let seed := family.seed E horizontalMargin
-    let z : Site 2 := gridBase + verticalShift j.val -
+    let z : Site 2 := gridBase + preferenceGridSite ((0 : Fin (width + 1)), j) -
       (family.baseLeft + horizontalShift horizontalMargin)
     have hb : (seed.radiusLeft : Real) + z 0 ≤ b0 := by
-      exact_mod_cast (by simpa [z, gridBase, seed,
+      exact_mod_cast (by simpa [z, gridBase, preferenceGridSite, seed,
         PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed] using hbLeft)
     have hc : (0 : Real) ≤ -(seed.radiusLeft : Real) + z 1 := by
       dsimp only [seed, PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed,
         z, gridBase] at hfitLeft ⊢
-      simp only [Pi.add_apply, Pi.sub_apply, verticalShift_one_apply,
+      simp only [Pi.add_apply, Pi.sub_apply, preferenceGridSite,
         horizontalShift_one_apply, Int.cast_add, Int.cast_sub,
         Int.cast_natCast]
       norm_num at ⊢
@@ -637,7 +607,7 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.mixedBoundaryScores
       have hj : (j.val : Int) ≤ height := by omega
       dsimp only [seed, PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed]
       simp only [z, gridBase, Pi.add_apply, Pi.sub_apply,
-        verticalShift_one_apply, horizontalShift_one_apply,
+        preferenceGridSite, horizontalShift_one_apply,
         Int.cast_add, Int.cast_sub, Int.cast_natCast]
       have htarget : (family.radiusLeft horizontalMargin : Int) +
           (family.baseBottom 1 + verticalMargin + j.val -
@@ -649,37 +619,26 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.mixedBoundaryScores
       exact_mod_cast htarget
     have hscore := seed.left_translate_to_rect E mu hTI
       (Fin.last horizontalMargin) z (b0 : Real) 0 (d0 : Real) hb hc hd
-    have hz0 : z 0 = 0 := by simp [z, gridBase]
-    have hsource : P.shift z ''
-        (P.shift (family.baseLeft + horizontalShift
-          ((Fin.last horizontalMargin).val : Int)) '' (S : Set V)) =
-      P.shift (gridBase + preferenceGridSite
-        ((0 : Fin (width + 1)), j)) '' (S : Set V) := by
-      rw [P.shift_image_shift]
-      apply congrArg (fun w : Site 2 ↦ P.shift w '' (S : Set V))
-      dsimp only [z]
-      have hlast : (Fin.last horizontalMargin).val = horizontalMargin := rfl
-      rw [hlast]
-      funext k
-      fin_cases k <;> simp [gridBase, preferenceGridSite]
-    rw [← hsource]
-    simpa [seed, PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed,
-      hz0] using hscore.2
+    have hz0 : z 0 = 0 := by simp [z, gridBase, preferenceGridSite]
+    rw [hz0, Int.cast_zero] at hscore
+    rw [← P.shift_sub_image_shift (family.baseLeft + horizontalShift horizontalMargin)
+        (gridBase + preferenceGridSite ((0 : Fin (width + 1)), j)) S]
+    exact hscore.2
   · intro j
     let seed := family.seed E horizontalMargin
-    let z : Site 2 := gridBase + horizontalShift width + verticalShift j.val -
+    let z : Site 2 := gridBase + preferenceGridSite (Fin.last width, j) -
       (family.baseRight + horizontalShift (-(horizontalMargin : Int)))
     have ha : (0 : Real) ≤ -(seed.radiusRight : Real) + z 0 := by
       dsimp only [seed, PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed,
         z, b0, gridBase] at hbRight ⊢
-      simp only [Pi.add_apply, Pi.sub_apply, verticalShift_zero_apply,
+      simp only [Pi.add_apply, Pi.sub_apply, preferenceGridSite,
         horizontalShift_zero_apply, Int.cast_add, Int.cast_sub,
         Int.cast_neg, Int.cast_natCast]
       exact_mod_cast (by simpa [b0, gridBase, sub_eq_add_neg] using hbRight)
     have hc : (0 : Real) ≤ -(seed.radiusRight : Real) + z 1 := by
       dsimp only [seed, PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed,
         z, gridBase] at hfitRight ⊢
-      simp only [Pi.add_apply, Pi.sub_apply, verticalShift_one_apply,
+      simp only [Pi.add_apply, Pi.sub_apply, preferenceGridSite,
         horizontalShift_one_apply, Int.cast_add, Int.cast_sub,
         Int.cast_natCast]
       norm_num at ⊢
@@ -695,7 +654,7 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.mixedBoundaryScores
       have hj : (j.val : Int) ≤ height := by omega
       dsimp only [seed, PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed]
       simp only [z, gridBase, Pi.add_apply, Pi.sub_apply,
-        verticalShift_one_apply, horizontalShift_one_apply,
+        preferenceGridSite, horizontalShift_one_apply,
         Int.cast_add, Int.cast_sub, Int.cast_natCast]
       have htarget : (family.radiusRight horizontalMargin : Int) +
           (family.baseBottom 1 + verticalMargin + j.val -
@@ -708,24 +667,11 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.mixedBoundaryScores
     have hscore := seed.right_translate_to_rect E mu hTI
       (Fin.last horizontalMargin) z 0 0 (d0 : Real) ha hc hd
     have hz0 : z 0 = b0 := by
-      simp [z, b0, gridBase, sub_eq_add_neg]
-    have hsource : P.shift z ''
-        (P.shift (family.baseRight + horizontalShift
-          (-((Fin.last horizontalMargin).val : Int))) '' (S : Set V)) =
-      P.shift (gridBase + preferenceGridSite
-        (Fin.last width, j)) '' (S : Set V) := by
-      rw [P.shift_image_shift]
-      apply congrArg (fun w : Site 2 ↦ P.shift w '' (S : Set V))
-      dsimp only [z]
-      have hvlast : (Fin.last horizontalMargin).val = horizontalMargin := rfl
-      rw [hvlast]
-      funext k
-      fin_cases k <;>
-        simp [gridBase, preferenceGridSite, sub_eq_add_neg]
-      omega
-    rw [← hsource]
-    simpa [seed, PeriodicPlaneEmbedding.NormalBoundaryBandFamily.seed,
-      hz0] using hscore.2
+      simp [z, b0, gridBase, preferenceGridSite, sub_eq_add_neg]
+    rw [hz0] at hscore
+    rw [← P.shift_sub_image_shift (family.baseRight + horizontalShift (-(horizontalMargin : Int)))
+        (gridBase + preferenceGridSite (Fin.last width, j)) S]
+    exact hscore.2
 
 /-! ## D. Components and templates -/
 

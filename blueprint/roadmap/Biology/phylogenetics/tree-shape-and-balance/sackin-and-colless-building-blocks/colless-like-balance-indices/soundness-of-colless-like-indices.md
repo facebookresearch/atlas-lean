@@ -19,7 +19,7 @@ A tree is *fully symmetric* if at every internal node all child subtrees have th
 
 ## Depends on
 
-- [Colless index and its root decomposition](../../tree-balance-indices/colless-index.md)
+- [Colless index](../../tree-balance-indices/colless-index.md)
 
 ## Proof depends on
 

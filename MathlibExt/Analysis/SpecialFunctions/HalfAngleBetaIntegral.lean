@@ -140,6 +140,15 @@ private lemma halfAngle_integrable_and_beta (u v : ℂ) (hu : -1 < u.re) (hv : -
       intervalIntegral.integral_deriv_smul_comp_of_deriv_nonneg hc hd hp, h0, hπ]
     rfl
 
+/-- **Integrability of the mixed half-angle powers.** For complex exponents `u` and `v` with
+real parts greater than `-1`, the product of the principal powers
+$\cos(x/2)^u\sin(x/2)^v$ is interval integrable on $[0, \pi]$. -/
+public theorem intervalIntegrable_cos_half_cpow_mul_sin_half_cpow (u v : ℂ)
+    (hu : -1 < u.re) (hv : -1 < v.re) :
+    IntervalIntegrable (fun x : ℝ ↦ (Real.cos (x / 2) : ℂ) ^ u * (Real.sin (x / 2) : ℂ) ^ v)
+      volume 0 π :=
+  (halfAngle_integrable_and_beta u v hu hv).1
+
 -- Legendre duplication in the normalization of the generalized binomial.
 private lemma gamma_half_eq (z : ℂ) (hz : -1 < z.re) :
     Complex.Gamma ((z + 1) / 2) =

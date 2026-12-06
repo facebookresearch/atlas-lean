@@ -61,45 +61,6 @@ public theorem_wanted bernoulliDiffDenominator_eq_radical_succ_properties :
       (Even n → ∃ e, 1 ≤ e ∧ n = 2 ^ e)) ∧
     {n : ℕ | 1 ≤ n ∧ bernoulliDiffDenominator n = radical (n + 1)}.Finite
 
-/-- **Denominators of higher derivatives of Bernoulli polynomials.** For $m \ge 0$ let
-$\mathfrak{D}_m$ be the denominator of the Bernoulli polynomial $B_m(x)$, and for $k \ge 1$ let
-$\mathfrak{D}_n^{(k)}$ be the denominator of the $k$-th derivative $B_n^{(k)}(x)$ of $B_n(x)$.
-Write $(n)_k = n(n-1)\cdots(n-k+1)$ for the falling factorial, $s_p(m)$ for the sum of the
-base-$p$ digits of $m$, $\operatorname{rad}(n)$ for the product of the primes dividing $n$, and
-$\mathbb{D}^{\perp}_m$ for the product of the primes $p \nmid m$ with $s_p(m) \ge p$. Let
-$k, n \ge 1$. If $k \le n$, then
-
-$$\mathfrak{D}_n^{(k)} = \frac{\mathfrak{D}_{n-k}}{\gcd(\mathfrak{D}_{n-k}, (n)_k)}
-= \frac{\mathbb{D}^{\perp}_{n-k+1}}{\gcd(\mathbb{D}^{\perp}_{n-k+1}, (n)_{k-1})}
-= \prod_{p \text{ prime},\ p \le n,\ p \nmid (n)_k,\ s_p(n-k+1) \ge p} p.$$
-
-If $n < k$, then $\mathfrak{D}_n^{(k)} = 1$. No prime $p \le k$ divides $\mathfrak{D}_n^{(k)}$.
-Finally, $\mathfrak{D}_n^{(1)} = \mathfrak{D}_{n-1} / \operatorname{rad}(n) = \mathbb{D}^{\perp}_n$.
-
-Source: Bernd C. Kellner, *On the Finiteness of Bernoulli Polynomials Whose Derivative Has Only
-Integral Coefficients*, Journal of Integer Sequences 27 (2024), Article 24.2.8, Theorem 13
-(`jis-2024-24.2.8-thm-13`). -/
-public theorem_wanted bernoulli_higher_derivative_denominator (k n : ℕ) (hk : 1 ≤ k)
-    (hn : 1 ≤ n) :
-    (k ≤ n →
-      polynomialDenominator (derivative^[k] (Polynomial.bernoulli n)) =
-          polynomialDenominator (Polynomial.bernoulli (n - k)) /
-            Nat.gcd (polynomialDenominator (Polynomial.bernoulli (n - k))) (n.descFactorial k) ∧
-        polynomialDenominator (derivative^[k] (Polynomial.bernoulli n)) =
-          bernoulliDiffDenominatorCoprimePart (n - k + 1) /
-            Nat.gcd (bernoulliDiffDenominatorCoprimePart (n - k + 1)) (n.descFactorial (k - 1)) ∧
-        polynomialDenominator (derivative^[k] (Polynomial.bernoulli n)) =
-          ∏ p ∈ (Finset.range (n + 1)).filter (fun p => p.Prime ∧ ¬ p ∣ n.descFactorial k ∧
-            p ≤ (Nat.digits p (n - k + 1)).sum), p) ∧
-    (n < k → polynomialDenominator (derivative^[k] (Polynomial.bernoulli n)) = 1) ∧
-    (∀ p : ℕ, p.Prime → p ≤ k →
-      ¬ p ∣ polynomialDenominator (derivative^[k] (Polynomial.bernoulli n))) ∧
-    (k = 1 →
-      polynomialDenominator (derivative (Polynomial.bernoulli n)) =
-          polynomialDenominator (Polynomial.bernoulli (n - 1)) / radical n ∧
-        polynomialDenominator (derivative (Polynomial.bernoulli n)) =
-          bernoulliDiffDenominatorCoprimePart n)
-
 /-- **Finitely many Bernoulli polynomials have an integral $k$-th derivative.** For $k \ge 1$ let
 $\overline{\mathcal{S}}_k$ be the set of $n \ge 1$ such that the $k$-th derivative $B_n^{(k)}(x)$
 of the Bernoulli polynomial $B_n(x)$ has integer coefficients. For every $k \ge 1$ the set
