@@ -36,10 +36,6 @@ For the stochastic limit, derive the master recurrence for $\mathbb{E}[N_k(t)]$ 
 
 - [Barabási–Albert preferential attachment model](barabasi-albert-preferential-attachment-model.md)
 
-## Expansion
-
-Derived here, not stated by the cited sources: $(p_k)_{k \ge 0}$ is a probability distribution on $\mathbb{Z}_{\ge 0}$ with mean $\sum_{k=m}^\infty k p_k = 2m$ and infinite second moment $\sum_{k=m}^\infty k^2 p_k = \infty$ (the proof idea gives the telescoping sums).
-
 ## Sources
 
 - B. Bollobás, O. Riordan, J. Spencer, and G. Tusnády, ["The degree sequence of a scale-free random graph process"](https://doi.org/10.1002/rsa.1009), *Random Structures & Algorithms* 18 (2001), no. 3, 279–290, Theorem 1.
