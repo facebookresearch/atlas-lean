@@ -1,0 +1,63 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.MachineLearning.Attention.Basic
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Data.List.FinRange
+
+@[expose] public section
+
+set_option autoImplicit false
+
+namespace Cslib.MachineLearning
+
+/-- The two-pass shifted softmax evaluation with separate relative errors for
+subtractions, exponentials, sequential additions, the denominator, and divisions.
+The order contains every index except `k` exactly once. The exponential at `k`
+is rounded too, while the denominator uses the literal `1`. -/
+def IsShiftedSoftmaxEvaluation {n : ℕ} (x : Fin n → ℝ) (k : Fin n)
+    (u : ℝ) (gHat : Fin n → ℝ) : Prop :=
+  ∃ (order : List (Fin n)) (z w : Fin n → ℝ)
+    (δsub δexp δadd δdiv : Fin n → ℝ) (δden d : ℝ),
+    order.Perm ((List.finRange n).filter (fun i => i != k)) ∧
+    (∀ i, |δsub i| ≤ u) ∧
+    (∀ i, |δexp i| ≤ u) ∧
+    (∀ i, |δadd i| ≤ u) ∧
+    (∀ i, |δdiv i| ≤ u) ∧
+    |δden| ≤ u ∧
+    (∀ i, z i = (x i - x k) * (1 + δsub i)) ∧
+    (∀ i, w i = Real.exp (z i) * (1 + δexp i)) ∧
+    d = (1 + order.foldl (fun s i => (s + w i) * (1 + δadd i)) 0) *
+      (1 + δden) ∧
+    ∀ i, gHat i = (w i / d) * (1 + δdiv i)
+
+/-- For fixed nonempty finite real scores, the two-pass shifted softmax has
+relative infinity-norm error at most
+`(n + 2 + 2 * (x_max - x_min)) * u + C * u^2` for sufficiently small positive
+unit roundoff. The constants are uniform over the maximizing and minimizing
+indices, accumulation orders, and all admissible per-operation rounding errors.
+The norm on `Fin n → ℝ` is the infinity norm. Underflowed exponentials are outside
+the multiplicative relative-error model.
+
+Source: P. Blanchard, D. J. Higham and N. J. Higham, "Accurately computing the
+log-sum-exp and softmax functions", IMA Journal of Numerical Analysis 41(4)
+(2021), MIMS EPrint 2019.16, Algorithm 4.1 and Theorem 4.3, with the relative-error
+model of Section 2, equations (2.3) and (3.1). -/
+theorem_wanted softmax_shifted_rounding_error (n : ℕ) (hn : 1 ≤ n)
+    (x : Fin n → ℝ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∃ u₀ : ℝ, 0 < u₀ ∧
+      ∀ (k l : Fin n) (hmax : ∀ i, x i ≤ x k) (hmin : ∀ i, x l ≤ x i)
+        (u : ℝ) (hu : 0 < u) (hu₀ : u ≤ u₀)
+        (gHat : Fin n → ℝ) (heval : IsShiftedSoftmaxEvaluation x k u gHat),
+        ‖softmax x - gHat‖ / ‖softmax x‖ ≤
+          ((n : ℝ) + 2 + 2 * (x k - x l)) * u + C * u ^ 2
+
+end Cslib.MachineLearning
