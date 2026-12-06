@@ -12,9 +12,9 @@ LICENSE file in the root directory of this source tree.
 Rescaled planar Keller-Segel system with a flux limiter: chemotactic density `ρ1 ≥ 0` and
 stationary attractant-producing density `ρ2 ≥ 0` satisfy `∂t ρ1 - Δρ1 + ∇·(ρ1 V) = -ε ρ1 ρ2`
 and `∂t ρ2 = -ε ρ1 ρ2`, with chemotactic velocity `V = (∇c / |∇c|) Ψ(|∇c|)` for a smooth
-non-decreasing flux limiter `Ψ : R+ → R+` that equals `χ z` for small `z` and saturates at
-`v0` for `z ≥ β` (`χβ = v0`). The chemical is the Newtonian potential `c = σ⁻¹(-Δ)⁻¹ρ2`,
-pinned through its gradient. Initially `ρ2(·,0)` lies between `2θ 1_{B(0,1-δ0)}` and
+non-decreasing flux limiter `Ψ : R+ → R+` that equals `χ z` on `[0, β - δ]`, stays at least
+`χ z` on the buffer `(β - δ, β)` and saturates at `v0` for `z ≥ β` (`χβ = v0`). The chemical
+is the Newtonian potential `c = σ⁻¹(-Δ)⁻¹ρ2`, pinned through its gradient. Initially `ρ2(·,0)` lies between `2θ 1_{B(0,1-δ0)}` and
 `2θ 1_{B(0,1)}` with `7πθ/4 ≤ ‖ρ2(·,0)‖1 ≤ 2πθ`, while `ρ1` has mass `M0` in `{|x| ≤ L}`
 with only a negligible fraction in `{|x| ≤ L/2}` (no radial symmetry is assumed). With
 `γ = θχ/σ` and half-time `τ = sup{t ≥ 0 : ∫ ρ2(x,t) dx ≥ πθ}`, under `v0 ≤ 1`, `γ`
@@ -53,22 +53,24 @@ namespace WantedExt.Biology.FluxLimitedChemotaxisHalftimeWanted
 open MeasureTheory Filter Topology Set
 open scoped ENNReal ContDiff
 
-/-- Chemotactic velocity `(∇c / |∇c|) Ψ(|∇c|)`, totalized to `0` at `∇c = 0` (the value of the
-continuous extension there, since `Ψ 0 = 0`). -/
+/-- Chemotactic velocity `(∇c / |∇c|) Ψ(|∇c|)`, set to `0` where `∇c = 0`: the value of the
+continuous extension there for a limiter continuous at `0` with `Ψ(0) = 0`. -/
 noncomputable def chemotaxisVelocity (Ψ : ℝ → ℝ) (g : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   if ‖g‖ = 0 then 0 else (Ψ ‖g‖ / ‖g‖) • g
 
-/-- Divergence of a planar vector field as the trace of its Fréchet derivative. -/
+/-- Divergence of a planar vector field as the trace of its Fréchet derivative, with value `0`
+at points where the field is not differentiable. -/
 noncomputable def divergence2 (F : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∑ i : Fin 2, ((fderiv ℝ F x) (EuclideanSpace.single i 1)) i
 
 /-- Flux limiter `Ψ : R+ → R+`: smooth and non-decreasing on `[0, ∞)`, vanishing at `0`,
-linear `Ψ z = χ z` on `[0, β - δ]` for some buffer `0 < δ < β`, bounded below by `χ z` on
-the buffer interval `(β - δ, β)`, saturated `Ψ z = v0` on `[β, ∞)`, with `χβ = v0`. The
-source takes `Ψ` smooth across the buffer with `δ ≪ β`; the linear, buffer and saturated
-regimes together give `Ψ z ≥ min (χ z) v0` for `z ≥ 0`. -/
+linear `Ψ(z) = χz` on `[0, β - δ]` for some buffer `0 < δ < β`, bounded below by `χz` on the
+buffer interval `(β - δ, β)`, and saturated `Ψ(z) = v0` on `[β, ∞)`, with `χβ = v0`. An, Kiselev
+and Yao take `Ψ` smooth across the buffer with `δ ≪ β` ((1.4)).
+
+Consequently `Ψ(z) ≥ min(χz, v0)` for `z ≥ 0`, by the linear, buffer and saturated ranges. -/
 def IsFluxLimiter (Ψ : ℝ → ℝ) (χ v0 β : ℝ) : Prop :=
   ContDiffOn ℝ ∞ Ψ (Ici 0) ∧
   MonotoneOn Ψ (Ici 0) ∧
@@ -82,12 +84,13 @@ def IsFluxLimiter (Ψ : ℝ → ℝ) (χ v0 β : ℝ) : Prop :=
 
 /-- Classical solution of the rescaled flux-limited chemotaxis system on `R^2` for `t ≥ 0`:
 nonnegative densities, `C^2` spatial regularity, time differentiability within `[0, ∞)`, the
-pointwise equations `∂t ρ1 - Δρ1 + ∇·(ρ1 V) = -ε ρ1 ρ2` and `∂t ρ2 = -ε ρ1 ρ2` (with `V`
-the chemotactic velocity above and time derivatives `derivWithin` on `[0, ∞)`), and the
+pointwise equations `∂t ρ1 - Δρ1 + ∇·(ρ1 V) = -ε ρ1 ρ2` and `∂t ρ2 = -ε ρ1 ρ2` (with `V` the
+velocity `(∇c / |∇c|) Ψ(|∇c|)`, set to `0` where `∇c = 0`, and the one-sided time derivative at
+`t = 0`), and the
 chemical pinned to the Newtonian potential `c = σ⁻¹(-Δ)⁻¹ρ2` through its gradient
 `∇c = (2πσ)⁻¹ ∫ (ρ2 t y / ‖x - y‖²) (y - x) dy`, which fixes `c` up to an irrelevant
-spatially constant term. Spatial continuity gives measurability, so the mass integrals below
-are meaningful. -/
+spatially constant term. Spatial continuity gives measurability, so the mass integrals are
+meaningful. -/
 def IsChemotaxisSolution (ε σ : ℝ) (Ψ : ℝ → ℝ)
     (ρ1 ρ2 c : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ) : Prop :=
   (∀ t, 0 ≤ t → ∀ x, 0 ≤ ρ1 t x) ∧
@@ -106,9 +109,9 @@ def IsChemotaxisSolution (ε σ : ℝ) (Ψ : ℝ → ℝ)
     = (1 / (2 * Real.pi * σ)) • ∫ y, (ρ2 t y / ‖x - y‖ ^ 2) • (y - x))
 
 /-- Initial condition for `ρ2`: `2θ 1_{B(0,1-δ0)} ≤ ρ2(·,0) ≤ 2θ 1_{B(0,1)}` pointwise with
-`0 < δ0 < 1`, and `7πθ/4 ≤ ‖ρ2(·,0)‖1 ≤ 2πθ`. The source assumes `δ0` sufficiently small to
-ensure the lower bound; the bound itself is the Lean hypothesis. Lower Lebesgue integrals are
-used since the densities are nonnegative. -/
+`0 < δ0 < 1`, and `7πθ/4 ≤ ‖ρ2(·,0)‖1 ≤ 2πθ`. An, Kiselev and Yao assume `δ0` sufficiently
+small to ensure the lower mass bound ((1.5)); here the mass bound itself is assumed. The masses
+are integrals of nonnegative functions, with values in `[0, ∞]`. -/
 def IsInitialRho2 (ρ2 : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ) (θ δ0 : ℝ) : Prop :=
   0 < δ0 ∧ δ0 < 1 ∧
   (∀ x, Set.indicator (Metric.ball 0 (1 - δ0)) (fun _ => 2 * θ) x ≤ ρ2 0 x ∧
@@ -117,9 +120,9 @@ def IsInitialRho2 (ρ2 : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ) (θ δ0 : �
   ∫⁻ x, ENNReal.ofReal (ρ2 0 x) ≤ ENNReal.ofReal (2 * Real.pi * θ)
 
 /-- Initial condition for `ρ1`: mass `M0` in `{|x| ≤ L}` and at most a fraction `κ` of it in
-`{|x| ≤ L/2}`. The source states `∫_{|x|≤L/2} ρ1(·,0) ≪ M0` (negligible); the fraction `κ`
-(with `0 < κ`) is one of the universal thresholds quantified in `halfTime_le`. No radial
-symmetry is assumed. -/
+`{|x| ≤ L/2}`. An, Kiselev and Yao state `∫_{|x|≤L/2} ρ1(·,0) ≪ M0` (negligible) ((1.5)); the
+fraction `κ > 0` is one of the universal thresholds of the half-time theorem. No radial symmetry
+is assumed. -/
 def IsInitialRho1 (ρ1 : ℝ → EuclideanSpace ℝ (Fin 2) → ℝ) (M0 L κ : ℝ) : Prop :=
   (∫⁻ x in Metric.closedBall 0 L, ENNReal.ofReal (ρ1 0 x) = ENNReal.ofReal M0) ∧
   (∫⁻ x in Metric.closedBall 0 (L / 2), ENNReal.ofReal (ρ1 0 x) ≤ ENNReal.ofReal (κ * M0))
@@ -132,9 +135,11 @@ independent of all parameters and solutions, such that whenever the mass `∫ ρ
 still at least `πθ` at time `t ≥ 0`, `t ≤ C(1/v0^2 + 1/(εv0^2M0))` for `L ≤ v0^{-1}`,
 `t ≤ C(L/v0 + 1/(εv0^2M0))` for `v0^{-1} ≤ L ≤ R0`, and
 `t ≤ C(L^2/γ + γ/v0^2 + 1/(εv0^2M0))` for `R0 ≤ L`; in particular the half-time
-`τ = sup{t ≥ 0 : ∫ ρ2(x,t) dx ≥ πθ}` is finite and satisfies these bounds. Positivity of
-the physical parameters and `C^2`/differentiability/measurability of the classical solution
-are supplied as standard source-backed hypotheses. The comparison with the diffusion-only
+`τ = sup{t ≥ 0 : ∫ ρ2(x,t) dx ≥ πθ}` is finite and satisfies these bounds. The hypotheses
+are that the physical parameters are positive, `Ψ` is a flux limiter (`IsFluxLimiter`),
+`(ρ1, ρ2, c)` is a classical solution (`IsChemotaxisSolution`), and the initial data satisfy
+`IsInitialRho2` and `IsInitialRho1`; the source states no regularity class, and classical
+regularity is assumed here. The comparison with the diffusion-only
 half-time `τ_D` (Remarks after Theorem 1.1, citing prior work) is context and is not
 formalized here.
 
