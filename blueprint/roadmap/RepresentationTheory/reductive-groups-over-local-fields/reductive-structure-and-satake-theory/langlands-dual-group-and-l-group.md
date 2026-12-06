@@ -1,6 +1,6 @@
 # Langlands dual group and L-group of a reductive group
 
-The Langlands dual group $\widehat{G}$ of a connected reductive group $G$ over a field $F$ is the complex connected reductive group with dual root datum $\Psi(G)^\vee$, and the $L$-group is the semidirect product ${}^L G = \widehat{G}(\mathbb{C}) \rtimes W_F$ formed using the pinned Galois action.
+The Langlands dual group $\widehat{G}$ of a connected reductive group $G$ over a non-archimedean local field $F$ of characteristic $0$ is the complex connected reductive group with dual root datum $\Psi(G)^\vee$, and the $L$-group is the semidirect product ${}^L G = \widehat{G}(\mathbb{C}) \rtimes W_F$ formed using the pinned Galois action.
 
 Let $G$ be a connected reductive algebraic group over a non-archimedean local field $F$ of characteristic $0$ with separable closure $F^{\mathrm{sep}}$ and absolute Galois group $\Gamma_F = \mathrm{Gal}(F^{\mathrm{sep}}/F)$. Choose a Borel pair $(B, T)$ of $G_{F^{\mathrm{sep}}}$ with based reduced root datum $\Psi_0(G) = (X^*, \Delta, X_*, \Delta^\vee)$, where $\Delta \subset \Phi(G_{F^{\mathrm{sep}}}, T)$ is the set of simple roots for $B$. Because any two Borel pairs over $F^{\mathrm{sep}}$ are conjugate by an element of $G(F^{\mathrm{sep}})$ unique modulo $T(F^{\mathrm{sep}})$, the Galois group $\Gamma_F$ acts canonically by automorphisms of the based root datum $\Psi_0(G)$, hence also on the dual based root datum $\Psi_0(G)^\vee = (X_*, \Delta^\vee, X^*, \Delta)$.
 
@@ -15,6 +15,8 @@ Let $G$ be a connected reductive algebraic group over a non-archimedean local fi
     When $G$ is $F$-split, the action of $W_F$ on $\widehat{G}(\mathbb{C})$ is trivial and ${}^L G = \widehat{G}(\mathbb{C}) \times W_F$.
 
 Standard split dual pairs: $\widehat{\mathrm{GL}_n} = \mathrm{GL}_n(\mathbb{C})$, $\widehat{\mathrm{SL}_n} = \mathrm{PGL}_n(\mathbb{C})$, $\widehat{\mathrm{PGL}_n} = \mathrm{SL}_n(\mathbb{C})$, $\widehat{\mathrm{Sp}_{2n}} = \mathrm{SO}_{2n+1}(\mathbb{C})$, and $\widehat{\mathrm{SO}_{2n+1}} = \mathrm{Sp}_{2n}(\mathbb{C})$. Note that inner forms of $G$ have isomorphic based root data with the same $\Gamma_F$-action, hence share the same $L$-group ${}^L G$.
+
+The page restricts to non-archimedean $F$ of characteristic $0$.
 
 ## Depends on
 

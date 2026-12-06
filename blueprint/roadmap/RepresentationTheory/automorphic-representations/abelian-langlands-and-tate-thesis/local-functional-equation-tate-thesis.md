@@ -1,8 +1,8 @@
 # Local functional equation of Tate's thesis
 
-For any non-archimedean local field $F$, continuous quasicharacter $\chi$ of $F^\times$, and nontrivial additive character $\psi$ of $F$, Tate's local zeta integral $Z(f, \chi, s)$ admits a meromorphic continuation to $\mathbb{C}$ satisfying a functional equation relating $Z(f, \chi, s)$ and $Z(\hat{f}, \chi^{-1}, 1-s)$.
+For any non-archimedean local field $F$ of characteristic $0$, continuous quasicharacter $\chi$ of $F^\times$, and nontrivial additive character $\psi$ of $F$, Tate's local zeta integral $Z(f, \chi, s)$ admits a meromorphic continuation to $\mathbb{C}$ satisfying a functional equation relating $Z(f, \chi, s)$ and $Z(\hat{f}, \chi^{-1}, 1-s)$.
 
-Let $F$ be a non-archimedean local field, with residue field of cardinality $q$, with normalized absolute value $\lvert \cdot \rvert_F$, let $\psi \colon F \to \mathbb{C}^\times$ be a nontrivial continuous unitary additive character, and let $dx$ be the additive Haar measure on $F$ that is self-dual with respect to $\psi$. Let $d^\times x$ be a multiplicative Haar measure on $F^\times$, and let $\mathcal{S}(F)$ denote the Schwartz–Bruhat space of $F$ (classical Schwartz functions if $F$ is archimedean; locally constant compactly supported functions if $F$ is non-archimedean).
+Let $F$ be a non-archimedean local field of characteristic $0$, with residue field of cardinality $q$, with normalized absolute value $\lvert \cdot \rvert_F$, let $\psi \colon F \to \mathbb{C}^\times$ be a nontrivial continuous unitary additive character, and let $dx$ be the additive Haar measure on $F$ that is self-dual with respect to $\psi$. Let $d^\times x$ be a multiplicative Haar measure on $F^\times$, and let $\mathcal{S}(F)$ denote the Schwartz–Bruhat space of $F$, the locally constant compactly supported functions on $F$.
 
 For a continuous quasicharacter $\chi \colon F^\times \to \mathbb{C}^\times$, write $\lvert \chi(x) \rvert = \lvert x \rvert_F^{\sigma(\chi)}$ for a unique real exponent $\sigma(\chi) \in \mathbb{R}$, and define the Fourier transform
 
@@ -25,6 +25,8 @@ $$\hat{f}(y) = \int_F f(x)\,\psi(xy)\,dx, \qquad f \in \mathcal{S}(F).$$
     $$\gamma(s, \chi, \psi) = \varepsilon(s, \chi, \psi)\,\frac{L(1 - s, \chi^{-1})}{L(s, \chi)}.$$
 
 Boundary and denominator conditions: $\psi$ must be nontrivial so that self-dual Haar measure and $\hat{f}$ are defined; the local $L$-factor $L(s, \chi)$ is nowhere vanishing on $\mathbb{C}$ (being the reciprocal of a polynomial in $q^{-s}$), so the denominators $L(s, \chi)$ and $L(1-s, \chi^{-1})$ never vanish. Replacing $\psi$ by $\psi_a(x) = \psi(ax)$ ($a \in F^\times$) multiplies $\varepsilon(s, \chi, \psi)$ by $\chi(a)\lvert a \rvert_F^{s - 1/2}$.
+
+The page restricts to non-archimedean $F$ of characteristic $0$.
 
 ## Depends on
 
