@@ -92,8 +92,9 @@ variable {R : Type*}
 $x = (x_0, x_1, x_2)$, indexed by `Fin 3` with addition modulo $3$, and a party $i$, the pair
 $(x_i, x_{i+1})$ that party $i$ holds.
 
-Source: Wagh et al., *Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), §3.1,
-p. 193. -/
+Source: introduced here, for the pairs that the parties hold in the replicated secret sharing of
+Wagh et al. (*Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), §3.1, p. 193), which
+is stated there for shares modulo an integer $m$. -/
 def pair (x : Fin 3 → R) (i : Fin 3) : R × R :=
   (x i, x (i + 1))
 
@@ -101,8 +102,9 @@ def pair (x : Fin 3 → R) (i : Fin 3) : R × R :=
 $x \in R$. The sharing of $x$ is the uniform distribution on the triples
 $(x_0, x_1, x_2) \in R^3$ with $x_0 + x_1 + x_2 = x$.
 
-Source: Wagh et al., *Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), §3.1,
-p. 193. -/
+Source: introduced here, for the replicated secret sharing of Wagh et al. (*Falcon*, Proceedings on
+Privacy Enhancing Technologies 2021(1), §3.1, p. 193), which is stated there for shares modulo an
+integer $m$ that sum to the secret and are "otherwise random". -/
 noncomputable def shareDist [AddCommGroup R] [Fintype R] [DecidableEq R] (x : R) :
     PMF (Fin 3 → R) :=
   uniformOfFinset {s | ∑ i, s i = x} (show Finset.Nonempty _ from ⟨Pi.single 0 x, by simp⟩)
@@ -111,8 +113,9 @@ noncomputable def shareDist [AddCommGroup R] [Fintype R] [DecidableEq R] (x : R)
 $a, b, c \in R$ and let $x$ and $y$ be triples of shares. The triple whose entry $j$ is
 $a x_j + b y_j$, plus $c$ for $j = 0$.
 
-Source: Wagh et al., *Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), §3.2
-(linear operations), p. 193. -/
+Source: introduced here, for the linear operations of Wagh et al. (*Falcon*, Proceedings on Privacy
+Enhancing Technologies 2021(1), §3.2, p. 193), which are stated there for shares modulo an integer
+$m$ and public constants $a$, $b$, $c$. -/
 def linComb [CommRing R] (a b c : R) (x y : Fin 3 → R) : Fin 3 → R :=
   fun j => a * x j + b * y j + if j = 0 then c else 0
 
@@ -120,8 +123,9 @@ def linComb [CommRing R] (a b c : R) (x y : Fin 3 → R) : Fin 3 → R :=
 let $x$ and $y$ be triples of shares. The triple $z$ with $z_i = x_iy_i + x_{i+1}y_i + x_iy_{i+1}$,
 indices modulo $3$.
 
-Source: Wagh et al., *Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), §3.2
-($\Pi_{\mathrm{Mult}}$), p. 193. -/
+Source: introduced here, for the local products of the multiplication $\Pi_{\mathrm{Mult}}$ of
+Wagh et al. (*Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), §3.2, p. 193), which
+is stated there for shares modulo an integer $m$. -/
 def localProducts [CommRing R] (x y : Fin 3 → R) : Fin 3 → R :=
   fun i => x i * y i + x (i + 1) * y i + x i * y (i + 1)
 
@@ -130,8 +134,10 @@ $x$, $y$ and $\alpha$ be triples of shares. The triple whose entry $i$ is $z_i +
 $z$ is the triple of local products of $x$ and $y$: the value that party $i$ sends to party $i - 1$,
 so that party $i$ holds the pair $(z_i + \alpha_i, z_{i+1} + \alpha_{i+1})$.
 
-Source: Wagh et al., *Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), §3.2
-($\Pi_{\mathrm{Mult}}$), p. 193. -/
+Source: introduced here, for the resharing in the multiplication $\Pi_{\mathrm{Mult}}$ of
+Wagh et al. (*Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), §3.2, p. 193), which
+is stated there for shares modulo an integer $m$ and a 3-out-of-3 secret sharing $\alpha$ of $0$.
+-/
 def reshare [CommRing R] (x y α : Fin 3 → R) : Fin 3 → R :=
   localProducts x y + α
 
@@ -140,8 +146,10 @@ a keyed function, let $k = (k_0, k_1, k_2)$ be keys and let $j \in C$ be a count
 whose entry $i$ is $F(k_i, j) - F(k_{i-1}, j)$, indices modulo $3$, computed by party $i$, which
 holds the keys $k_i$ and $k_{i-1}$.
 
-Source: Wagh et al., *Falcon*, Proceedings on Privacy Enhancing Technologies 2021(1), §3.2
-(correlated randomness), p. 193, and Figure 6 ($\Pi_{\mathrm{Prep}}$), p. 207. -/
+Source: introduced here, for the 3-out-of-3 randomness of Wagh et al. (*Falcon*, Proceedings on
+Privacy Enhancing Technologies 2021(1), §3.2, p. 193, and Figure 6, p. 207), which is stated there
+modulo $L = 2^\ell$, for $F$ a PRF (§3.2) or "any seeded PNRG" (Figure 6), with the key $k_i$
+shared between the parties $P_i$ and $P_{i+1}$ (§3.2) and a counter incremented after each use. -/
 def prfZeroSharing [AddCommGroup R] {K C : Type*} (F : K → C → R) (k : Fin 3 → K) (j : C) :
     Fin 3 → R :=
   fun i => F (k i) j - F (k (i - 1)) j
