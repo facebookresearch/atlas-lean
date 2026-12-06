@@ -58,7 +58,7 @@ def IsStraightedgeAndCompassClosed (T : Set (EuclideanSpace ℝ (Fin 2))) : Prop
     c ≠ d → (Metric.sphere a (dist a b) ∩ Metric.sphere c (dist c d)).Finite →
     p ∈ Metric.sphere a (dist a b) ∩ Metric.sphere c (dist c d) → p ∈ T)
 
-/-- **Straightedge-and-compass point constructions.** Let $S$ be a finite set of points of
+/-- **Constructible points as the least closed set.** Let $S$ be a finite set of points of
 the real Euclidean plane $\mathbb{R}^2$ with at least two points. A point $p$ is
 constructible from $S$ (an element of $C(S)$) if and only if either $p \in S$, or $p$ can
 be marked in one move from constructible points: $p$ lies in the finite intersection of
