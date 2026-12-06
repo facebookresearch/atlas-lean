@@ -57,8 +57,7 @@ open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
 /-- A family of `k` unrooted binary phylogenetic trees on `n` taxa is a **universal tree
 set** when every split of the taxon set — every `A` with both sides `A` and `Aᶜ`
 nonempty — is displayed by some tree, that is, when either side `A` or `Aᶜ` lies in its
-edge splits. Quantifying up to complement makes display correct whichever side of each
-edge `edgeSplits` stores. -/
+edge splits. -/
 def IsUniversalTreeSet (n k : ℕ) (trees : Fin k → UnrootedBinaryTree (Fin n)) : Prop :=
   ∀ A : Finset (Fin n), A.Nonempty → Aᶜ.Nonempty →
     ∃ i, A ∈ edgeSplits (trees i) ∨ Aᶜ ∈ edgeSplits (trees i)
@@ -70,8 +69,7 @@ noncomputable def universalIncompatibility (n : ℕ) : ℕ :=
 
 /-- The least number of trees needed to display every split of a split system `S`,
 counted up to complement as in `IsUniversalTreeSet`. Following the source, a tree set
-has size `k ≥ 1`, so the minimum is over `1 ≤ k`; in particular the empty split system
-needs one tree, not zero. -/
+has size `k ≥ 1`, so the minimum is over `1 ≤ k`. -/
 noncomputable def minTreesForSplitSystem (n : ℕ) (S : Finset (Finset (Fin n))) : ℕ :=
   sInf {k : ℕ | 1 ≤ k ∧ ∃ trees : Fin k → UnrootedBinaryTree (Fin n),
     ∀ A ∈ S, ∃ i, A ∈ edgeSplits (trees i) ∨ Aᶜ ∈ edgeSplits (trees i)}
@@ -102,8 +100,9 @@ public theorem_wanted universalIncompatibility_eq :
 whose members have both sides nonempty, the empty system included, the normalized
 incompatibility of `S` lies in `(0, 1]`. Here a tree set has size `k ≥ 1`, as in the source.
 
-Source: Hendriksen and Kapust, Bulletin of Mathematical Biology 83 (2021), 78, Section 5
-(`Norm(N)`). -/
+Source: Hendriksen and Kapust, Bulletin of Mathematical Biology 83 (2021), 78, Sections 2
+and 5 define the incompatibility `κ(N)` and `Norm(N) = κ(N)/U(|N|)`; the bound follows from
+them, since `κ ≥ 1` (Section 2) and `κ ≤ U(n)`. -/
 public theorem_wanted normalizedIncompatibility_pos_and_le_one :
     ∀ n : ℕ, ∀ S : Finset (Finset (Fin n)), 2 ≤ n →
       (∀ A ∈ S, A.Nonempty ∧ Aᶜ.Nonempty) →
