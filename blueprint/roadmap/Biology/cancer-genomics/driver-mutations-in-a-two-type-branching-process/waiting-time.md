@@ -1,0 +1,8 @@
+# Waiting time of a sample
+
+`σ_k` at index `N` for the sample `ω`: `firstTime` with
+`L = torusSide d N`, speed `α N` and the atoms of `η N i ω` as type-`i` events.
+
+## Sources
+
+- B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates", J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Sections 2 and 3.

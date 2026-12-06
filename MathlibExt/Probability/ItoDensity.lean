@@ -98,22 +98,26 @@ namespace ProbabilityTheory
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
+/-- For a progressive `H`, the process `(u, ω) ↦ H (min u.toNNReal T) ω` stopped at time `T` is
+jointly measurable for the Borel σ-algebra on `ℝ` and `F T` on `Ω`. -/
+private theorem IsProgressive.measurable_min_toNNReal {F : Filtration ℝ≥0 mΩ}
+    {H : ℝ≥0 → Ω → ℝ} (hH : IsProgressive F H) (T : ℝ≥0) :
+    Measurable[(inferInstance : MeasurableSpace ℝ).prod (F T)]
+      fun p : ℝ × Ω ↦ H (min p.1.toNNReal T) p.2 := by
+  let := F T
+  have h3 : Measurable fun p : ℝ × Ω ↦
+      ((⟨min p.1.toNNReal T, min_le_right _ _⟩ : Set.Iic T), p.2) :=
+    ((measurable_real_toNNReal.comp measurable_fst).min measurable_const).subtype_mk.prodMk
+      measurable_snd
+  exact (hH T).comp h3
+
 /-- A progressive process is jointly measurable in `(u, ω)` (reading `u : ℝ` through
 `Real.toNNReal`). -/
 theorem IsProgressive.measurable_toNNReal {F : Filtration ℝ≥0 mΩ} {H : ℝ≥0 → Ω → ℝ}
     (hH : IsProgressive F H) : Measurable fun p : ℝ × Ω ↦ H p.1.toNNReal p.2 := by
-  have hN : ∀ N : ℕ, Measurable fun p : ℝ × Ω ↦ H (min p.1.toNNReal N) p.2 := by
-    intro N
-    have h1 := hH (N : ℝ≥0)
-    have hle : (inferInstance : MeasurableSpace (Set.Iic (N : ℝ≥0))).prod (F N) ≤
-        (inferInstance : MeasurableSpace (Set.Iic (N : ℝ≥0))).prod mΩ :=
-      sup_le_sup le_rfl (MeasurableSpace.comap_mono (F.le _))
-    have h2 : Measurable fun p : Set.Iic (N : ℝ≥0) × Ω ↦ H p.1 p.2 := h1.mono hle le_rfl
-    have h3 : Measurable fun p : ℝ × Ω ↦
-        ((⟨min p.1.toNNReal N, min_le_right _ _⟩ : Set.Iic (N : ℝ≥0)), p.2) :=
-      ((measurable_real_toNNReal.comp measurable_fst).min measurable_const).subtype_mk.prodMk
-        measurable_snd
-    exact h2.comp h3
+  have hN : ∀ N : ℕ, Measurable fun p : ℝ × Ω ↦ H (min p.1.toNNReal N) p.2 := fun N ↦
+    (IsProgressive.measurable_min_toNNReal hH N).mono
+      (sup_le_sup le_rfl (MeasurableSpace.comap_mono (F.le _))) le_rfl
   refine measurable_of_tendsto_metrizable hN (tendsto_pi_nhds.2 fun p ↦ ?_)
   refine tendsto_atTop_of_eventually_const (i₀ := ⌈(p.1.toNNReal : ℝ≥0)⌉₊) fun N hN ↦ ?_
   rw [min_eq_left]
@@ -132,12 +136,8 @@ theorem IsProgressive.measurable_average_Icc {F : Filtration ℝ≥0 mΩ} {H : �
     (hH : IsProgressive F H) {a b : ℝ} {T : ℝ≥0} (hbT : b ≤ T) :
     Measurable[F T] fun ω ↦ ⨍ s in Set.Icc a b, H s.toNNReal ω := by
   let := F T
-  have hg : Measurable fun p : ℝ × Ω ↦ H (min p.1.toNNReal T) p.2 := by
-    have h3 : Measurable fun p : ℝ × Ω ↦
-        ((⟨min p.1.toNNReal T, min_le_right _ _⟩ : Set.Iic T), p.2) :=
-      ((measurable_real_toNNReal.comp measurable_fst).min measurable_const).subtype_mk.prodMk
-        measurable_snd
-    exact (hH T).comp h3
+  have hg : Measurable fun p : ℝ × Ω ↦ H (min p.1.toNNReal T) p.2 :=
+    IsProgressive.measurable_min_toNNReal hH T
   have hint := (hg.stronglyMeasurable.integral_prod_left (μ := volume.restrict (Set.Icc a b))
     (f := fun s ω ↦ H (min s.toNNReal T) ω)).measurable
   have heq : (fun ω ↦ ⨍ s in Set.Icc a b, H s.toNNReal ω) =
@@ -244,6 +244,43 @@ private theorem toProcess_delayedAverage {F : Filtration ℝ≥0 mΩ} {H : ℝ�
   · rw [Real.toNNReal_le_iff_le_coe]
     simpa [delayedAverage, mul_div_assoc] using h2
 
+/-- **Dominated convergence for `integrandDist`.** Let `X n` and `Y` be jointly measurable in
+`(u, ω)` (reading `u : ℝ` through `Real.toNNReal`), and let `g : Ω → ℝ → ℝ≥0∞` be jointly
+measurable with `∫⁻ ω, ∫⁻ u in (0, t], g ω u ∂P < ∞` and `‖X n u ω - Y u ω‖ₑ ^ 2 ≤ g ω u` for all
+`n`, `ω` and `u ∈ (0, t]`. If for `P`-almost every `ω`, `X n u ω → Y u ω` for almost every
+`u ∈ (0, t]`, then `integrandDist P (X n) Y t → 0`. -/
+private theorem tendsto_integrandDist_of_dominated {P : Measure Ω} {X : ℕ → ℝ≥0 → Ω → ℝ}
+    {Y : ℝ≥0 → Ω → ℝ} {t : ℝ≥0} (hX : ∀ n, Measurable fun p : ℝ × Ω ↦ X n p.1.toNNReal p.2)
+    (hY : Measurable fun p : ℝ × Ω ↦ Y p.1.toNNReal p.2) (g : Ω → ℝ → ℝ≥0∞)
+    (hgm : Measurable fun p : Ω × ℝ ↦ g p.1 p.2)
+    (hg : ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) t, g ω u) ∂P ≠ ∞)
+    (hbd : ∀ n ω, ∀ u ∈ Set.Ioc (0 : ℝ) t, ‖X n u.toNNReal ω - Y u.toNNReal ω‖ₑ ^ 2 ≤ g ω u)
+    (hlim : ∀ᵐ ω ∂P, ∀ᵐ u ∂(volume.restrict (Set.Ioc (0 : ℝ) t)),
+      Tendsto (fun n ↦ X n u.toNNReal ω) atTop (𝓝 (Y u.toNNReal ω))) :
+    Tendsto (fun n ↦ integrandDist P (X n) Y t) atTop (𝓝 0) := by
+  set ν := volume.restrict (Set.Ioc (0 : ℝ) t)
+  -- the squared error, as a function on `Ω × ℝ`
+  have hF : ∀ n, Measurable fun p : Ω × ℝ ↦ ‖X n p.2.toNNReal p.1 - Y p.2.toNNReal p.1‖ₑ ^ 2 :=
+    fun n ↦ (((hX n).sub hY).comp measurable_swap).eNorm.pow_const 2
+  -- rewrite the iterated integrals as integrals over the product measure `P.prod ν`
+  have hdist : ∀ n, integrandDist P (X n) Y t =
+      ∫⁻ p, ‖X n p.2.toNNReal p.1 - Y p.2.toNNReal p.1‖ₑ ^ 2 ∂P.prod ν :=
+    fun n ↦ (lintegral_prod _ (hF n).aemeasurable).symm
+  rw [← lintegral_prod _ hgm.aemeasurable] at hg
+  have h0 : (0 : ℝ≥0∞) = ∫⁻ _p, 0 ∂P.prod ν := by simp
+  simp_rw [hdist]
+  rw [h0]
+  refine tendsto_lintegral_of_dominated_convergence (fun p ↦ g p.1 p.2) hF (fun n ↦ ?_) hg ?_
+  · refine (Measure.ae_prod_iff_ae_ae (measurableSet_le (hF n) hgm)).2
+      (Filter.Eventually.of_forall fun ω ↦ ?_)
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu using hbd n ω u hu
+  · refine (Measure.ae_prod_iff_ae_ae (measurableSet_tendsto (𝓝 0) hF)).2 ?_
+    filter_upwards [hlim] with ω hω
+    filter_upwards [hω] with u hu
+    have := ENNReal.Tendsto.pow (n := 2) ((continuous_eNorm.tendsto _).comp (hu.sub_const
+      (Y u.toNNReal ω)))
+    simpa using this
+
 /-- **Convergence of the delayed averages.** For a progressive `H` and a finite measure `P`, the
 delayed-average approximations of the truncation of `H` at level `M` converge to it in
 `L²(P ⊗ du)` on `(0, t] × Ω` as the mesh `t / (n + 1)` tends to `0` (Karatzas–Shreve 1991, proof of
@@ -264,7 +301,7 @@ theorem tendsto_integrandDist_delayedAverage {P : Measure Ω} [IsFiniteMeasure P
       ‖(delayedAverage hH M t n).toProcess u.toNNReal ω - truncation (H u.toNNReal) M ω‖ₑ ^ 2 ≤
         ENNReal.ofReal ((2 * |M|) ^ 2) := by
     intro n ω u hu
-    rw [toProcess_delayedAverage hH M ht n hu ω, Real.enorm_eq_ofReal_abs,
+    rw [toProcess_delayedAverage hH M ht n hu ω, Real.eNorm_eq_ofReal_abs,
       ← ENNReal.ofReal_pow (abs_nonneg _)]
     refine ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (abs_nonneg _) ?_ 2)
     refine (abs_sub _ _).trans ?_
@@ -331,43 +368,9 @@ theorem tendsto_integrandDist_delayedAverage {P : Measure Ω} [IsFiniteMeasure P
     split_ifs with h
     · exact absurd h hk1
     · rfl
-  -- inner convergence
-  have hinner : ∀ ω, Tendsto (fun n ↦ ∫⁻ u in Set.Ioc (0 : ℝ) t,
-      ‖(delayedAverage hH M t n).toProcess u.toNNReal ω - truncation (H u.toNNReal) M ω‖ₑ ^ 2)
-      atTop (𝓝 0) := by
-    intro ω
-    have h0 : (0 : ℝ≥0∞) = ∫⁻ _u in Set.Ioc (0 : ℝ) t, 0 := by simp
-    rw [h0]
-    refine tendsto_lintegral_of_dominated_convergence (fun _ ↦ ENNReal.ofReal ((2 * |M|) ^ 2))
-      (fun n ↦ ?_) (fun n ↦ ?_) ?_ ?_
-    · exact ((((delayedAverage hH M t n).measurable_toProcess.sub hTm).comp
-        (measurable_id.prodMk measurable_const)).enorm).pow_const 2
-    · filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu using hbd n ω u hu
-    · rw [lintegral_const]
-      exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top (by simp)
-    · filter_upwards [hconv ω] with u hu
-      have := ENNReal.Tendsto.pow (n := 2) ((continuous_enorm.tendsto _).comp (hu.sub_const
-        (truncation (H u.toNNReal) M ω)))
-      simpa using this
-  -- outer convergence
-  have h0 : (0 : ℝ≥0∞) = ∫⁻ _ω, 0 ∂P := by simp
-  unfold integrandDist
-  rw [h0]
-  refine tendsto_lintegral_of_dominated_convergence
-    (fun _ ↦ ENNReal.ofReal ((2 * |M|) ^ 2) * volume (Set.Ioc (0 : ℝ) t)) (fun n ↦ ?_)
-    (fun n ↦ Filter.Eventually.of_forall fun ω ↦ ?_) ?_ (Filter.Eventually.of_forall hinner)
-  · exact Measurable.lintegral_prod_right' (ν := volume.restrict (Set.Ioc (0 : ℝ) t))
-      (f := fun p : Ω × ℝ ↦ ‖(delayedAverage hH M t n).toProcess p.2.toNNReal p.1 -
-        truncation (H p.2.toNNReal) M p.1‖ₑ ^ 2)
-      (((((delayedAverage hH M t n).measurable_toProcess.sub hTm).comp
-        measurable_swap).enorm).pow_const 2)
-  · calc _ ≤ ∫⁻ _u in Set.Ioc (0 : ℝ) t, ENNReal.ofReal ((2 * |M|) ^ 2) :=
-          setLIntegral_mono_ae measurable_const.aemeasurable
-            (Filter.Eventually.of_forall fun u hu ↦ hbd n ω u hu)
-      _ = _ := by rw [lintegral_const, Measure.restrict_apply_univ]
-  · rw [lintegral_const]
-    exact ENNReal.mul_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (by simp))
-      (measure_ne_top P _)
+  exact tendsto_integrandDist_of_dominated (fun n ↦ (delayedAverage hH M t n).measurable_toProcess)
+    hTm (fun _ _ ↦ ENNReal.ofReal ((2 * |M|) ^ 2)) measurable_const
+    (by simp [ENNReal.mul_eq_top]) hbd (Filter.Eventually.of_forall hconv)
 
 /-- **Truncation.** For a jointly measurable `H` with `E ∫_0^t H_u² du < ∞`, the truncations of
 `H` at levels `M → ∞` converge to `H` in `L²(P ⊗ du)` on `(0, t] × Ω`
@@ -381,8 +384,8 @@ theorem tendsto_integrandDist_truncation {P : Measure Ω} {H : ℝ≥0 → Ω �
     by_cases hx : x ∈ Set.Ioc (-M) M
     · simp [Set.indicator_of_mem hx]
     · simp [Set.indicator_of_notMem hx]
-  have hlim : ∀ x : ℝ, Tendsto (fun M : ℕ ↦ ‖Set.indicator (Set.Ioc (-(M : ℝ)) M) id x - x‖ₑ ^ 2)
-      atTop (𝓝 0) := by
+  have hlim : ∀ x : ℝ, Tendsto (fun M : ℕ ↦ Set.indicator (Set.Ioc (-(M : ℝ)) M) id x)
+      atTop (𝓝 x) := by
     intro x
     obtain ⟨N, hN⟩ := exists_nat_gt |x|
     refine tendsto_const_nhds.congr' ?_
@@ -391,27 +394,11 @@ theorem tendsto_integrandDist_truncation {P : Measure Ω} {H : ℝ≥0 → Ω �
     have := truncation_eq_self (f := id) (x := x) hxM
     simp only [truncation, Function.comp_apply, id] at this
     simp [this]
-  set G : Ω → ℝ≥0∞ := fun ω ↦ ∫⁻ u in Set.Ioc (0 : ℝ) t, ‖H u.toNNReal ω‖ₑ ^ 2 with hG
-  have hGm : Measurable G := Measurable.lintegral_prod_right'
-    (ν := volume.restrict (Set.Ioc (0 : ℝ) t)) (f := fun p : Ω × ℝ ↦ ‖H p.2.toNNReal p.1‖ₑ ^ 2)
-    ((hHm.comp measurable_swap).enorm.pow_const 2)
-  have hGfin : ∀ᵐ ω ∂P, G ω ≠ ∞ := (ae_lt_top hGm hH2).mono fun _ h ↦ h.ne
-  have hTm : ∀ M : ℝ, Measurable fun p : ℝ × Ω ↦ truncation (H p.1.toNNReal) M p.2 :=
-    fun M ↦ (measurable_id.indicator measurableSet_Ioc).comp hHm
-  have h0 : (0 : ℝ≥0∞) = ∫⁻ _ω, 0 ∂P := by simp
-  rw [h0]
-  refine tendsto_lintegral_of_dominated_convergence G (fun M ↦ ?_) (fun M ↦ ?_) hH2 ?_
-  · exact Measurable.lintegral_prod_right' (ν := volume.restrict (Set.Ioc (0 : ℝ) t))
-      (f := fun p : Ω × ℝ ↦ ‖truncation (H p.2.toNNReal) M p.1 - H p.2.toNNReal p.1‖ₑ ^ 2)
-      ((((hTm M).sub hHm).comp measurable_swap).enorm.pow_const 2)
-  · exact Filter.Eventually.of_forall fun ω ↦ lintegral_mono fun u ↦ hpt M _
-  · filter_upwards [hGfin] with ω hω
-    have h0' : (0 : ℝ≥0∞) = ∫⁻ _u in Set.Ioc (0 : ℝ) t, 0 := by simp
-    rw [h0']
-    refine tendsto_lintegral_of_dominated_convergence (fun u ↦ ‖H u.toNNReal ω‖ₑ ^ 2)
-      (fun M ↦ ?_) (fun M ↦ Filter.Eventually.of_forall fun u ↦ hpt M _) hω
-      (Filter.Eventually.of_forall fun u ↦ hlim _)
-    exact (((hTm M).sub hHm).comp (measurable_id.prodMk measurable_const)).enorm.pow_const 2
+  exact tendsto_integrandDist_of_dominated
+    (fun M ↦ (measurable_id.indicator measurableSet_Ioc).comp hHm) hHm
+    (fun ω u ↦ ‖H u.toNNReal ω‖ₑ ^ 2) ((hHm.comp measurable_swap).eNorm.pow_const 2) hH2
+    (fun M ω u _ ↦ hpt M (H u.toNNReal ω))
+    (Filter.Eventually.of_forall fun ω ↦ Filter.Eventually.of_forall fun u ↦ hlim (H u.toNNReal ω))
 
 /-- **Density of elementary integrands.** A progressive integrand `H` with
 `E ∫_0^t H_u² du < ∞` is the `L²(P ⊗ du)`-limit on `(0, t] × Ω` of elementary integrands
