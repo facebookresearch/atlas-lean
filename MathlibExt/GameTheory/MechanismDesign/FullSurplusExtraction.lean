@@ -112,9 +112,10 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {M : ι → Type*} [∀ i, F
 bidder `i` is `∑_s p (si, s)`, the sum over the profiles `s` of the other bidders' types; for a
 probability `p` it is the probability of `si`.
 
-Source: introduced here, generalizing the denominator `∑_{v'₋ᵢ} π(vᵢ, v'₋ᵢ)` of the conditional
-probabilities in D. Mishra, *Correlation and full surplus extraction*, lecture slides, Indian
-Statistical Institute (2020), slide "The model"; the module notes give the source's version. -/
+Source: introduced here, for the denominator `∑_{v'₋ᵢ} π(vᵢ, v'₋ᵢ)` of the conditional
+probabilities of D. Mishra, *Correlation and full surplus extraction*, lecture slides, Indian
+Statistical Institute (2020), slide "The model", which is stated there for a probability `π` on
+the profiles of values `vⱼ`, each in a finite set `Vⱼ`. -/
 noncomputable def marginal (p : (∀ j, M j) → ℝ) (i : ι) (si : M i) : ℝ :=
   ∑ s : (∀ j : {j // j ≠ i}, M j), p ((Equiv.piSplitAt i M).symm (si, s))
 
@@ -122,9 +123,10 @@ noncomputable def marginal (p : (∀ j, M j) → ℝ) (i : ι) (si : M i) : ℝ 
 `si` of bidder `i` is the vector `s ↦ p (si, s) / Pr[si]` indexed by the profiles `s` of the other
 bidders' types, where `Pr[si]` is the marginal of `si`, with `x / 0` read as `0`.
 
-Source: introduced here, generalizing the conditional probability `π(v₋ᵢ | vᵢ)` of D. Mishra,
+Source: introduced here, for the conditional probability `π(v₋ᵢ | vᵢ)` of D. Mishra,
 *Correlation and full surplus extraction*, lecture slides, Indian Statistical Institute (2020),
-slide "The model"; the module notes give the source's version. -/
+slide "The model", which is stated there for a probability `π` on the profiles of values `vⱼ`,
+each in a finite set `Vⱼ`. -/
 noncomputable def belief (p : (∀ j, M j) → ℝ) (i : ι) (si : M i) :
     (∀ j : {j // j ≠ i}, M j) → ℝ :=
   fun s => p ((Equiv.piSplitAt i M).symm (si, s)) / marginal p i si
@@ -133,19 +135,19 @@ noncomputable def belief (p : (∀ j, M j) → ℝ) (i : ι) (si : M i) :
 allocation `q j` of the object and charges it `x j`; bidder `i` of type `si`, with value
 `w i si`, gets `q i * w i si - x i`.
 
-Source: introduced here, generalizing the payoff `vᵢ Qᵢ(v) - Pᵢ(v)` of D. Mishra, *Correlation and
-full surplus extraction*, lecture slides, Indian Statistical Institute (2020), slide "DSIC
-mechanisms"; the module notes give the source's version. -/
+Source: introduced here, for the payoff `vᵢ Qᵢ(v) - Pᵢ(v)` of D. Mishra, *Correlation and full
+surplus extraction*, lecture slides, Indian Statistical Institute (2020), slide "DSIC mechanisms",
+which is stated there for a buyer whose type is its value `vᵢ`, with an allocation
+`Qᵢ(v) ∈ [0, 1]` and a payment `Pᵢ(v)`. -/
 def utility (w : ∀ i, M i → ℝ) (i : ι) (si : M i) (o : (ι → ℝ) × (ι → ℝ)) : ℝ :=
   o.1 i * w i si - o.2 i
 
 /-- **Feasible auction.** At every profile of reports, the auction `f` allocates nonnegative
 amounts `(f θ).1 j` of the object with `∑_j (f θ).1 j ≤ 1`.
 
-Source: introduced here, generalizing the allocation rules `Qᵢ : V → [0, 1]` with
-`∑_j Qⱼ(v) ≤ 1` of D. Mishra, *Correlation and full surplus extraction*, lecture slides, Indian
-Statistical Institute (2020), slide "DSIC mechanisms"; the module notes give the source's
-version. -/
+Source: introduced here, for the allocation rules of D. Mishra, *Correlation and full surplus
+extraction*, lecture slides, Indian Statistical Institute (2020), slide "DSIC mechanisms", which
+are stated there as maps `Qᵢ : V → [0, 1]` with `∑_j Qⱼ(v) ≤ 1` on the profiles `v` of values. -/
 def IsFeasible (f : (∀ j, M j) → (ι → ℝ) × (ι → ℝ)) : Prop :=
   ∀ θ, (∀ i, 0 ≤ (f θ).1 i) ∧ ∑ i, (f θ).1 i ≤ 1
 
@@ -153,10 +155,10 @@ def IsFeasible (f : (∀ j, M j) → (ι → ℝ) × (ι → ℝ)) : Prop :=
 allocation only to bidders with the highest value `w i (θ i)`, and allocates the whole object,
 `∑_j (f θ).1 j = 1`, whenever some value is positive.
 
-Source: introduced here, generalizing the allocation of the object to the highest valued buyer at
-every type profile in D. Mishra, *Correlation and full surplus extraction*, lecture slides,
-Indian Statistical Institute (2020), slide "Efficiency is required"; the module notes give the
-source's version. -/
+Source: introduced here, for the allocation of the object to the highest valued buyer at every
+type profile in D. Mishra, *Correlation and full surplus extraction*, lecture slides, Indian
+Statistical Institute (2020), slide "Efficiency is required", which is stated there for buyers
+whose types are their values. -/
 def AllocatesToHighest (w : ∀ i, M i → ℝ) (f : (∀ j, M j) → (ι → ℝ) × (ι → ℝ)) : Prop :=
   ∀ θ, (∀ i, 0 < (f θ).1 i → ∀ j, w j (θ j) ≤ w i (θ i)) ∧
     ((∃ i, 0 < w i (θ i)) → ∑ i, (f θ).1 i = 1)
@@ -164,9 +166,10 @@ def AllocatesToHighest (w : ∀ i, M i → ℝ) (f : (∀ j, M j) → (ι → �
 /-- **Revenue.** For weights `p` on the type profiles, the revenue of the auction `f` is
 `∑_θ p θ ∑_j (f θ).2 j`; for a probability `p` it is the expected revenue.
 
-Source: introduced here, generalizing the expected payment `∑_v π(v) ∑_i Pᵢ(v)` of D. Mishra,
+Source: introduced here, for the expected payment `∑_v π(v) ∑_i Pᵢ(v)` of D. Mishra,
 *Correlation and full surplus extraction*, lecture slides, Indian Statistical Institute (2020),
-slide "Full surplus extraction"; the module notes give the source's version. -/
+slide "Full surplus extraction", which is stated there for a probability `π` on the profiles `v`
+of values. -/
 def revenue (p : (∀ j, M j) → ℝ) (f : (∀ j, M j) → (ι → ℝ) × (ι → ℝ)) : ℝ :=
   ∑ θ, p θ * ∑ i, (f θ).2 i
 
@@ -174,9 +177,10 @@ def revenue (p : (∀ j, M j) → ℝ) (f : (∀ j, M j) → (ι → ℝ) × (ι
 `∑_θ p θ max_j w j (θ j)`, with the maximum over no bidder read as `0`; for a probability `p` it is
 the expected highest value.
 
-Source: introduced here, generalizing the expected highest value `∑_v π(v) max_i vᵢ` of D. Mishra,
+Source: introduced here, for the expected highest value `∑_v π(v) max_i vᵢ` of D. Mishra,
 *Correlation and full surplus extraction*, lecture slides, Indian Statistical Institute (2020),
-slide "Full surplus extraction"; the module notes give the source's version. -/
+slide "Full surplus extraction", which is stated there for a probability `π` on the profiles `v`
+of values. -/
 noncomputable def fullSurplus (p : (∀ j, M j) → ℝ) (w : ∀ i, M i → ℝ) : ℝ :=
   ∑ θ, p θ * ⨆ i, w i (θ i)
 
@@ -793,9 +797,9 @@ every type of every bidder interim utility `0`. Then:
    and only if no type's conditional belief is a convex combination of the conditional beliefs of
    the same bidder's other types.
 
-Mishra states clause 1, as the sufficiency of linear independence for a dominant-strategy auction
-that is interim individually rational and has expected revenue the expected highest value, for
-types that are the values themselves.
+Source's version: Mishra states clause 1 as the sufficiency of linear independence for a
+dominant-strategy auction that is interim individually rational and has expected revenue the
+expected highest value, for buyers whose types are their values.
 
 Source: J. Crémer and R. P. McLean, *Full extraction of the surplus in Bayesian and dominant
 strategy auctions*, Econometrica 56(6) (1988) 1247–1257; clause 1 as stated in D. Mishra,
