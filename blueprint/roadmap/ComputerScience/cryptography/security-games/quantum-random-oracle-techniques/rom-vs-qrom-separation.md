@@ -7,7 +7,7 @@ Let $\mathcal{H}_\lambda$ be the family of all functions $H : \{0, 1\}^{n(\lambd
 **Theorem (Boneh et al.; Yamakawa–Zhandry).**
 
 1. (*Timing-model separation, Boneh et al.*) In a synchronous timing model where the verifier enforces a response-time threshold calibrated between quantum and classical collision-finding query complexities, there exists an identification protocol secure against classical-query adversaries in the ROM yet broken in the QROM.
-2. (*Separation under QLWE, Yamakawa–Zhandry*) Assuming the quantum hardness of Learning With Errors (QLWE), there exist a digital signature scheme and a public-key encryption scheme that are provably secure in the classical ROM (even against quantum adversaries with classical access to $H$) yet broken with probability $1 - \mathrm{negl}(\lambda)$ by a polynomial-time quantum adversary with superposition access to $H$ in the QROM.
+2. (*Separation under QLWE, Yamakawa–Zhandry*) Assuming the quantum hardness of Learning With Errors (QLWE), there exist a digital signature scheme that is EUF-CMA secure against quantum adversaries in the ROM but not 1-EUF-CMA secure in the QROM, and a public-key encryption scheme that is IND-CCA secure against quantum adversaries in the ROM but not 1-IND-CCA secure in the QROM (Corollaries 3.10 and 3.14 of the full version).
 
 Thus no completely general lifting theorem carries arbitrary classical ROM security proofs into the QROM, even though Yamakawa–Zhandry also prove positive lifting theorems for restricted classes such as Fiat–Shamir and Full-Domain-Hash signatures.
 
@@ -29,4 +29,4 @@ In Boneh et al. (ASIACRYPT 2011), the protocol exploits the polynomial separatio
 ## Sources
 
 - D. Boneh, Ö. Dagdelen, M. Fischlin, A. Lehmann, C. Schaffner, and M. Zhandry, "Random Oracles in a Quantum World", *ASIACRYPT 2011*, LNCS 7073, Section 3 ([DOI 10.1007/978-3-642-25385-0_3](https://doi.org/10.1007/978-3-642-25385-0_3)).
-- T. Yamakawa and M. Zhandry, "Classical vs Quantum Random Oracles", *EUROCRYPT 2021*, LNCS 12697, Section 3 ([DOI 10.1007/978-3-030-77886-6_20](https://doi.org/10.1007/978-3-030-77886-6_20)).
+- T. Yamakawa and M. Zhandry, "Classical vs Quantum Random Oracles", *EUROCRYPT 2021*, LNCS 12697 ([DOI 10.1007/978-3-030-77886-6_20](https://doi.org/10.1007/978-3-030-77886-6_20)); full version, IACR ePrint 2020/1270, Section 3, Corollaries 3.10 and 3.14.
