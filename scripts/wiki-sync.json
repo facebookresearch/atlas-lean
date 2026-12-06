@@ -95540,6 +95540,7 @@
 "MathlibExt.Geometry.ConvexPolygonDistanceEnergyErdosProblem94Wanted.convexPositionDistanceEnergy_holds": "9f1263e21a10b14d",
 "MathlibExt.Geometry.ConvexPolygonDistinctDistancesErdosProblem93Wanted.convexPositionDistinctDistances": "db60923814f8715b",
 "MathlibExt.Geometry.ConvexPolygonDistinctDistancesErdosProblem93Wanted.convexPositionDistinctDistances_holds": "8452877e08767847",
+"MathlibExt.Geometry.CountingOrderedPairsInLargePinnedDistanceFibersWanted.orderedPairsInLargePinnedDistanceFibers_card_eq_sum": "f5f4e35ef2575545",
 "MathlibExt.Geometry.CrystallographicShared.E": "b3b8f921e779c23e",
 "MathlibExt.Geometry.DarbouxWanted.Geometry.Darboux.E": "166cc595e60e5cf8",
 "MathlibExt.Geometry.DarbouxWanted.Geometry.Darboux.IsDarbouxNormal": "33548685a7ab601e",

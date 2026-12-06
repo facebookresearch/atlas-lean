@@ -2100,6 +2100,7 @@
   "WantedExt/Geometry/ConvexPolygonDistanceEnergyErdosProblem94Wanted": {"to": "Geometry/discrete-geometry", "title": "Distance energy of convex polygons"},
   "WantedExt/Geometry/ConvexPolygonDistinctDistancesErdosProblem93Wanted": {"to": "Geometry/discrete-geometry", "title": "Distinct distances in convex polygons"},
   "WantedExt/Geometry/ConvexTangentsWanted": {"to": "ComputerScience/computational-geometry", "title": "Convex hull algorithms"},
+  "WantedExt/Geometry/CountingOrderedPairsInLargePinnedDistanceFibersWanted": {"to": "Geometry/discrete-geometry", "title": "Distinct and unit distances"},
   "WantedExt/Geometry/DeloneSetBilipschitzRectificationAMR65Problem0014Wanted": {"to": "Geometry/metric-geometry", "title": "Bilipschitz rectification of Delone sets"},
   "WantedExt/Geometry/DiameterPairsCountErdosProblem223Wanted": {"to": "Geometry/discrete-geometry", "title": "Number of pairs at the diameter"},
   "WantedExt/Geometry/DiscDiscrepancyUnboundedErdosProblem989Wanted": {"to": "Geometry/discrete-geometry", "title": "Unbounded discrepancy for discs"},
