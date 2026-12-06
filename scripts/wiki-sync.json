@@ -167300,6 +167300,7 @@
 "WantedExt.Probability.FunctionalANOVA.functionalANOVA": "11e880c0de89a074",
 "WantedExt.Probability.QueueingTransformMomentsWanted.queueing_transform_moment_limits": "560499beb1b9d977",
 "WantedExt.Probability.ReducedSplitting.reducedSplittingTree_isCPP": "24c39a5379e83efd",
+"WantedExt.Probability.SaturatedCellIndicatorRegression.saturatedCellIndicatorRegression": "13e086d28d985e35",
 "WantedExt.Probability.Statistics.BalkePearlBoundsWanted.width_le_noncompliance": "fe11976fddf930c6",
 "WantedExt.Probability.Statistics.DerSimonianLairdWanted.RandomEffectsModel": "2cdf3ffdce279610",
 "WantedExt.Probability.Statistics.DerSimonianLairdWanted.dlEstimator": "dd88b5c826b4a9bb",
