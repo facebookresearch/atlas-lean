@@ -27,3 +27,8 @@ Noncommutative rings and finite-dimensional associative algebras, including divi
 - [Decision problems for finitely presented algebras](decision-problems-for-finitely-presented-algebras/README.md)
 
 - [Hopf, tensor and monoid algebras](hopf-and-monoid-algebras/README.md)
+
+## Definitions
+
+- [Clifford algebra of a quadratic form](clifford-algebra-of-a-quadratic-form.md)
+- [Hamilton quaternions](hamilton-quaternions.md)

@@ -21,5 +21,3 @@ The statements below develop spectrum models and adjunctions.
 
 - [Model comparisons](model-comparisons/README.md)
 - [Spectrum objects and adjunctions](spectrum-objects-and-adjunctions/README.md)
-
-- [EKMM topological module models](ekmm-topological-module-model/README.md)

@@ -11,5 +11,3 @@
 - [The sphere as a quotient of the punctured space](pos-subgroup-orbit-rel-quotient-homeomor.md)
 - [Pos Subgroup Orbit Rel Quotient Homeomorph Sphere apply mk](pos-subgroup-orbit-rel-quotient-homeomor-2.md)
 - [Pos Subgroup Orbit Rel Quotient Homeomorph Sphere symm apply](pos-subgroup-orbit-rel-quotient-homeomor-3.md)
-
-- [Coset-space topology prerequisites](coset-space-prerequisites/README.md)

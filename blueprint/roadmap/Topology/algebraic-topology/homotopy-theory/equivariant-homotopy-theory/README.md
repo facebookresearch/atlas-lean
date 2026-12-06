@@ -19,5 +19,3 @@ Group actions enrich spaces and spectra with fixed-point data. Representation sp
 
 
 - [Freed hopkins teleman](freed-hopkins-teleman/README.md)
-
-- [Compact-Lie spaces and spectrum foundations](compact-lie-foundations/README.md)

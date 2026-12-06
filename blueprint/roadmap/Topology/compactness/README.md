@@ -10,5 +10,3 @@ Compact, locally compact, σ-compact, Lindelöf, countably compact and paracompa
 - [Tychonoff's theorem](tychonoff-theorem.md)
 - [Ends of locally compact spaces](ends-of-locally-compact-spaces.md)
 - [One-point compactification](one-point-compactification/README.md)
-
-- [Compactly generated spaces](compactly-generated-spaces/README.md)

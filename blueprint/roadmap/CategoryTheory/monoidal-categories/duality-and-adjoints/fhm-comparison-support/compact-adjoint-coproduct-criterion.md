@@ -1,10 +1,20 @@
 # Compact generators and coproducts under an adjunction
 
-Let A be compactly detected by G, B additive, and P:A→B an additive functor with right adjoint Q. If Q preserves coproducts, P preserves compact objects. Conversely, if each P(K), K∈G, is compact, Q preserves coproducts.
+Let $A$ be an additive category compactly detected by $\mathcal G$, and let
+$B$ be any additive category. Let $P:A\to B$ be an additive functor with
+right adjoint $Q$. If $Q$ preserves coproducts, $P$ takes compact objects to
+compact objects. Conversely, if $PK$ is compact for every $K\in\mathcal G$,
+then $Q$ preserves coproducts. Here the comparisons for $B$ range over its
+existing small coproducts.
 
 ## Proof sketch
 
-For {Y_i} in B test the canonical map ⊕QY_i→Q(⊕Y_i) on A(K,−). By adjunction and compactness of K and P(K), the comparison becomes the identity comparison of ⊕B(PK,Y_i). Compact detection makes the original map an isomorphism. The forward implication applies the same adjunction to an arbitrary compact X.
+Test the comparison $\coprod_i QY_i\to Q(\coprod_i Y_i)$ on $A(K,-)$.
+For compact $K$ it identifies, by adjunction, with the compactness comparison
+$\bigoplus_i B(PK,Y_i)\to B(PK,\coprod_i Y_i)$. If $Q$ preserves coproducts
+this comparison is an isomorphism for each compact $K$. Conversely, if it is
+an isomorphism for every detector $K$, detection makes the original map an
+isomorphism.
 
 ## Depends on
 
@@ -13,4 +23,6 @@ For {Y_i} in B test the canonical map ⊕QY_i→Q(⊕Y_i) on A(K,−). By adjunc
 
 ## Sources
 
-- H. Fausk, P. Hu and J. P. May, Isomorphisms between left and right adjoints, Theory and Applications of Categories 11, no. 4 (2003), 107–131, revised 21 May 2003 — [checked source](https://tac.mta.ca/tac/volumes/11/4/11-04.pdf), Lemma7.4 and full proof, p.125.
+- H. Fausk, P. Hu and J. P. May, *Isomorphisms between left and right adjoints*,
+  Theory and Applications of Categories 11 (2003), 107–131, [published edition](https://tac.mta.ca/tac/volumes/11/4/11-04.pdf),
+  Lemma 7.4 and its proof, p. 125.

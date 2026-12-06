@@ -1,15 +1,33 @@
 # The canonical shifted-adjunction comparison map
 
-In F01, let η:id_D→RF and ε:FR→id_C be the unit/counit. Define τ₀:1_D→R1_C→Ld using η_{1_D} and b. Extend it to τ_Y:Y→Y⊗Ld→L(FY⊗d)=L#FY using π̄⁻¹. Define ω_X= L#(ε_X)∘τ_{RX}:RX→L#X.
+Let $C,D$ be closed symmetric monoidal categories and $L\dashv F\dashv R$
+with $F:D\to C$ strong symmetric monoidal and preserving internal Homs. Fix
+$d\in C$ and $b:R1_C\cong Ld$, and use the canonical induction projection
+isomorphism $\bar\pi_{Y,X}:L(FY\otimes X)\cong Y\otimes LX$. Write
+$L^\# X=L(X\otimes d)$ and let $\eta$ and $\varepsilon$ be the unit and counit
+of $F\dashv R$. Define the maps
+
+$$
+\tau_0:1_D\xrightarrow{\eta_{1_D}}RF1_D\cong R1_C\xrightarrow{b}Ld,
+\qquad
+\tau_Y:Y\cong Y\otimes1_D\xrightarrow{1\otimes\tau_0}Y\otimes Ld
+\xrightarrow{\bar\pi_{Y,d}^{-1}}L^\# FY.
+$$
+
+The comparison is $\omega_X=L^\#(\varepsilon_X)\circ\tau_{RX}:RX\to L^\# X$.
 
 ## Construction
 
-The displayed morphisms have exactly the indicated sources and targets. Naturality of b, π̄ and the adjunction transformations makes τ and ω natural. The triangular identity gives ω_{FY}η_Y=τ_Y. This is FHM's specified comparison, rather than the existence of some abstract isomorphism.
+Naturality of $\bar\pi$ and of the adjunction transformations makes $\tau$
+and $\omega$ natural. The triangle identity for $F\dashv R$ gives
+$\omega_{FY}\circ\eta_Y=\tau_Y$.
 
 ## Depends on
 
-- [The closed-monoidal Wirthmuller comparison data](wirthmuller-context-data.md)
+- [The closed-monoidal Wirthmüller comparison data](wirthmuller-context-data.md)
 
 ## Sources
 
-- H. Fausk, P. Hu and J. P. May, Isomorphisms between left and right adjoints, Theory and Applications of Categories 11, no. 4 (2003), 107–131, revised 21 May 2003 — [checked source](https://tac.mta.ca/tac/volumes/11/4/11-04.pdf), §6 pp.121–122, formulas(6.5)–(6.8).
+- H. Fausk, P. Hu and J. P. May, *Isomorphisms between left and right adjoints*,
+  Theory and Applications of Categories 11 (2003), 107–131, [published edition](https://tac.mta.ca/tac/volumes/11/4/11-04.pdf),
+  §6, (6.1), (6.4)–(6.7), pp. 120–122.

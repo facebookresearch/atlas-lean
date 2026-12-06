@@ -1,5 +1,6 @@
 # Duality and adjoints
 
-Source-grounded constructions and proof supports for the compact-Lie universe and duality package. The full stable-model, canonical-adjunction, Wirthmüller and Adams proof frontiers remain explicit.
+Internal Homs and duality relate left and right adjoints of a closed
+monoidal functor. A comparison uses specific maps supplied by the adjunctions.
 
-- [Fhm comparison support](fhm-comparison-support/README.md)
+- [The formal Wirthmüller comparison](fhm-comparison-support/README.md)
