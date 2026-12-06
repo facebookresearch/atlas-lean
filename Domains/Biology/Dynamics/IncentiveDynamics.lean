@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.Dynamics.ReplicatorField
 public import Domains.Biology.Dynamics.ReplicatorStability
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
@@ -48,7 +49,6 @@ Kullback–Leibler divergence `D(x) = ∑_i p_i log(p_i / x_i)` is
   negative orbital derivative `DV(x)[field φ x]`.
 * `IsPayoffPositive A φ`: for the linear fitness `f(x) = A x`, at every state `x` of the simplex
   and every `i` with `x_i > 0`, `φ_i(x) / x_i - ∑_j φ_j(x) > 0` exactly when `(A x)_i > x · A x`.
-* `replicatorIncentive A`: the incentive `φ_i(x) = x_i ((A x)_i - x · A x)`.
 
 ## Main results
 
@@ -62,12 +62,13 @@ Kullback–Leibler divergence `D(x) = ∑_i p_i log(p_i / x_i)` is
      to `p`;
   4. if moreover `φ` is continuously differentiable at every point of a neighbourhood of `p`,
      every state of the simplex near `p` is the initial state of a forward solution.
-* `replicatorIncentive_isPayoffPositive`: the replicator incentive of every payoff matrix `A` is
-  payoff positive for `A`.
+* `isPayoffPositive_replicatorField`: for every payoff matrix `A`, the replicator field
+  `Domains.Biology.Dynamics.ReplicatorField.field (fun z => A *ᵥ z)`, with coordinates
+  `x_i ((A x)_i - x · A x)`, is a payoff-positive incentive for `A`.
 
 ## Implementation notes
 
-How the definitions compare with Harper and Fryer's:
+How the definitions and the replicator incentive compare with Harper and Fryer's:
 * `field φ` is defined for every incentive on all of `ℝ^ι`; Harper and Fryer define the incentive
   dynamic for incentives on the simplex (Section 2, equation (1)).
 * `IsIncentiveStable`: Harper and Fryer (Section 2, inequality (2)) ask for the inequality in a
@@ -77,9 +78,10 @@ How the definitions compare with Harper and Fryer's:
   time-scale derivative.
 * `IsPayoffPositive`: Harper and Fryer (Section 4) first normalize the incentive so that
   `∑_j φ_j = 0` and then ask that `φ_i(x) / x_i > 0` exactly when `f_i(x) > x · f(x)`.
-* `replicatorIncentive A`: Harper and Fryer list the replicator incentive as
-  `φ_i(x) = x_i (f_i(x) - f̄(x))` (Section 2, Figure 1) and take linear fitness `f(x) = A x`
-  (Section 2.1); here `x · A x` stands for `f̄(x)`.
+* The replicator incentive (`isPayoffPositive_replicatorField`): Harper and Fryer list it as
+  `φ_i(x) = x_i (f_i(x) - f̄(x))` (Section 2, Figure 1) and call linear fitness `f(x) = A x`
+  typical (Section 2.1). For `f(x) = A x` that incentive is the replicator field
+  `Domains.Biology.Dynamics.ReplicatorField.field (fun z => A *ᵥ z)`, with `f̄(x) = x · A x`.
 
 Clause 2 needs no regularity of `φ`: by clause 1's computation the orbital derivative of `D` at an
 interior state `x` is minus the incentive stability gap `∑_i p_i φ_i(x) / x_i - ∑_i φ_i(x)`, and
@@ -164,29 +166,22 @@ def IsPayoffPositive (A : Matrix ι ι ℝ) (φ : (ι → ℝ) → ι → ℝ) :
   ∀ x : ι → ℝ, (∀ i, 0 ≤ x i) → ∑ i, x i = 1 → ∀ i, 0 < x i →
     (0 < φ x i / x i - ∑ j, φ x j ↔ x ⬝ᵥ A *ᵥ x < (A *ᵥ x) i)
 
-/-- **Replicator incentive.** For the payoff matrix `A`, the incentive
-`φ_i(x) = x_i ((A x)_i - x · A x)`.
-
-Source: M. Harper and D. Fryer, Dyn. Games Appl. 5(3) (2015) 318–333, numbering of
-arXiv:1210.5539v4 (the version read): Section 2, Figure 1, and Section 2.1. -/
-noncomputable def replicatorIncentive (A : Matrix ι ι ℝ) (x : ι → ℝ) : ι → ℝ :=
-  fun i => x i * ((A *ᵥ x) i - x ⬝ᵥ A *ᵥ x)
-
-/-- **The replicator incentive is payoff positive.** For every payoff matrix `A`, the replicator
-incentive `φ = replicatorIncentive A` is payoff positive for `A`: at every `x` with `x_i ≥ 0` for
-all `i` and `∑_i x_i = 1`, and every `i` with `x_i > 0`, `φ_i(x) / x_i - ∑_j φ_j(x) > 0` holds
-exactly when `(A x)_i > x · A x`.
+/-- **The replicator field is a payoff-positive incentive.** For every payoff matrix `A`, the
+replicator field `φ = Domains.Biology.Dynamics.ReplicatorField.field (fun z => A *ᵥ z)`, with
+coordinates `φ_i(x) = x_i ((A x)_i - x · A x)`, is payoff positive for `A`: at every `x` with
+`x_i ≥ 0` for all `i` and `∑_i x_i = 1`, and every `i` with `x_i > 0`,
+`φ_i(x) / x_i - ∑_j φ_j(x) > 0` holds exactly when `(A x)_i > x · A x`.
 
 Source: derived here. -/
-theorem replicatorIncentive_isPayoffPositive (A : Matrix ι ι ℝ) :
-    IsPayoffPositive A (replicatorIncentive A) := by
+theorem isPayoffPositive_replicatorField (A : Matrix ι ι ℝ) :
+    IsPayoffPositive A (ReplicatorField.field fun z => A *ᵥ z) := by
   intro x _ h1 i hi
-  have hsum : ∑ j, replicatorIncentive A x j = 0 := by
-    simp only [replicatorIncentive, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, h1,
-      one_mul]
+  have happly (j : ι) : ReplicatorField.field (fun z => A *ᵥ z) x j =
+      x j * ((A *ᵥ x) j - x ⬝ᵥ A *ᵥ x) := rfl
+  have hsum : ∑ j, ReplicatorField.field (fun z => A *ᵥ z) x j = 0 := by
+    simp only [happly, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, h1, one_mul]
     simp [dotProduct]
-  rw [hsum, sub_zero, show replicatorIncentive A x i / x i = (A *ᵥ x) i - x ⬝ᵥ A *ᵥ x from
-    mul_div_cancel_left₀ _ hi.ne', sub_pos]
+  rw [hsum, sub_zero, happly, mul_div_cancel_left₀ _ hi.ne', sub_pos]
 
 -- A ball about an interior `p` in which every coordinate is positive (the positive orthant is
 -- open).
