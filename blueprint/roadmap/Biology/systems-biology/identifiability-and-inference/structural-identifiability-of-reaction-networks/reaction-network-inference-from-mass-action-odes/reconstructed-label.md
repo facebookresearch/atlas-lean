@@ -1,3 +1,4 @@
 # Reconstructed Label
 
-The parameter symbol belonging to a reconstructed reaction.
+The parameter symbol of a reconstructed reaction: the reaction for key `(p, a)` carries
+parameter `p`.
