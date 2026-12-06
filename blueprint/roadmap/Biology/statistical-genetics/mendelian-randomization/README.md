@@ -67,6 +67,8 @@ See [potential outcomes and the local average treatment effect](../../../Probabi
 - [Median-initialized adaptive Lasso for some invalid instruments](median-initialized-adaptive-lasso-for-some-invalid-instruments.md)
 - [MR-SPLIT cross-fitted exposures for one-sample Mendelian randomization](mr-split-cross-fitted-exposures-for-one-sample-mendelian-randomization.md)
 - [Bidirectional Mendelian randomization with correlated pleiotropy](bidirectional-mendelian-randomization-with-correlated-pleiotropy/README.md)
+- [Admissible](admissible.md)
+- [Candidate](candidate.md)
 - [Identification of a causal effect when some instruments are invalid](identification-with-some-invalid-instruments.md)
 - [Zero modal pleiotropy assumption](zero-modal-pleiotropy-assumption.md)
 - [Mode-based estimate of a causal effect](mode-based-estimate.md)
