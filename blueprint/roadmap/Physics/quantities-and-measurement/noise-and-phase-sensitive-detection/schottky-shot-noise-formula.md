@@ -18,18 +18,18 @@ Let $\bar I = qr$ be the mean current, and define the equivalent noise bandwidth
 
 For the boxcar average $g = \mathbf 1_{[0, T]}/T$, $B = 1/(2T)$ and the variance is $q^2 r/T$. $B$ is the bandwidth of an ideal low-pass filter passing the same white-noise power, by Parseval. Carriers are assumed independent (no space-charge smoothing or correlations).
 
-## Depends on
-
-- [Poisson point process with finite intensity](../../../Probability/point-processes/poisson-point-processes/poisson-point-process.md)
-
-## Proof depends on
-
-- [Campbell's formula](../../../Probability/point-processes/poisson-point-processes/lintegral-lintegral.md)
-- [Mecke equation](../../../Probability/point-processes/poisson-point-processes/lintegral-lintegral-mecke.md)
-
 ## Expansion
 
 Part 1 is Campbell's formula applied to $s \mapsto q\,g(t - s)$ (for $q < 0$, to $|q|\,g$ and then a sign). Part 2 uses the second-moment identity $\mathbb E[\eta(f)^2] = \int f^2\,d\mu + (\int f\,d\mu)^2$ for a Poisson process with intensity $\mu$, which the Mecke equation gives through the second factorial moment measure $\mu \otimes \mu$; subtracting the squared mean leaves $\int f^2\,d\mu$. Part 3 is algebra: $q^2 r\int g^2 = 2q(qr)\cdot\tfrac12\int g^2$.
+
+Statement prerequisites:
+
+- [Poisson point process with finite intensity](../../../Probability/point-processes/poisson-point-processes/poisson-point-process.md)
+
+Proof prerequisites:
+
+- [Campbell's formula](../../../Probability/point-processes/poisson-point-processes/lintegral-lintegral.md)
+- [Mecke equation](../../../Probability/point-processes/poisson-point-processes/lintegral-lintegral-mecke.md)
 
 ## Sources
 
