@@ -2,4 +2,4 @@
 
 Topics added since this subject's fields were last revised.
 
-- [Hidden Markov MLEConsistency](hidden-markov-mleconsistency/README.md)
+- [Maximum likelihood from a finite hidden Markov sequence](hidden-markov-mleconsistency/README.md)

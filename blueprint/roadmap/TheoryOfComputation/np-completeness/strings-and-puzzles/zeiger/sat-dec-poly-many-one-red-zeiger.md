@@ -2,10 +2,11 @@
 
 There is a polynomial-time many-one reduction from SAT to the ZEIGER decision problem that preserves the decision on every bit string.
 
-Ruangwises proves NP-hardness by a reduction from the positive variant of NOT-ALL-EQUAL 3SAT. A proof along that route needs that problem to be NP-complete first; no variant of NOT-ALL-EQUAL 3SAT is proved NP-complete here yet.
+Ruangwises proves NP-hardness by a reduction from the positive variant of NOT-ALL-EQUAL 3SAT. A proof along that route needs that problem to be NP-complete first.
 
 ## Depends on
 
+- [Polynomial-time many-one reduction](../../cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 - [SAT as a decision problem](../../cook-levin/binary-encoding-of-cnf-formulas/sat-dec.md)
 - [ZEIGER as a decision problem](zeiger-dec.md)
 

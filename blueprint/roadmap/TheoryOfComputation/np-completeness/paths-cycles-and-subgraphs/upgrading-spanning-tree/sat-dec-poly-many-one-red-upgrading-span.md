@@ -6,6 +6,7 @@ Krumke, Marathe, Noltemeier, Ravi, Ravi, Sundaram and Wirth prove NP-hardness in
 
 ## Depends on
 
+- [Polynomial-time many-one reduction](../../cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 - [SAT as a decision problem](../../cook-levin/binary-encoding-of-cnf-formulas/sat-dec.md)
 - [UPGRADING SPANNING TREE as a decision problem](upgrading-spanning-tree-dec.md)
 
