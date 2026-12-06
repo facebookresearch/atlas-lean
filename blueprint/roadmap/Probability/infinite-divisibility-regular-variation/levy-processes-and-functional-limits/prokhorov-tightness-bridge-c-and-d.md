@@ -13,18 +13,18 @@ Because both $C([0, 1])$ and $D([0, 1])$ are Polish spaces, Prokhorov's theorem 
 ## Depends on
 
 - [Prokhorov's theorem: tight sets of probability measures are relatively compact](../../convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
-- [Tightness in $C([0,1])$ from a modulus-of-continuity bound](../../convergence-of-measures/tightness-in-c-0-1-from-a-modulus-of-continuity/is-tight-measure-set-of-modulus.md)
-- [Skorokhod space D[0,T] with J1 metric](../../convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-with-j1-metric.md)
-- [Tightness in $D([0,T],E)$ from compact containment and the modulus $w'$](../../convergence-of-measures/skorokhod-space/tightness-in-d-via-the-modulus-w-prime.md)
-- [Aldous tightness criterion in D([0,T],E) with initial and compact-containment conditions](../../convergence-of-measures/skorokhod-space/aldous-tightness-criterion-in-d-0-t-e-with-initi.md)
+- [Tightness in $C(\[0,1\])$ from a modulus-of-continuity bound](../../convergence-of-measures/tightness-in-c-0-1-from-a-modulus-of-continuity/is-tight-measure-set-of-modulus.md)
+- [Skorokhod space D\[0,T\] with J1 metric](../../convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-with-j1-metric.md)
+- [Tightness in $D(\[0,T\],E)$ from compact containment and the modulus $w'$](../../convergence-of-measures/skorokhod-space/tightness-in-d-via-the-modulus-w-prime.md)
+- [Aldous tightness criterion in D(\[0,T\],E) with initial and compact-containment conditions](../../convergence-of-measures/skorokhod-space/aldous-tightness-criterion-in-d-0-t-e-with-initi.md)
 
 ## Proof depends on
 
 - [Prokhorov's theorem: tight sets of probability measures are relatively compact](../../convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
-- [Tightness in $C([0,1])$ from a modulus-of-continuity bound](../../convergence-of-measures/tightness-in-c-0-1-from-a-modulus-of-continuity/is-tight-measure-set-of-modulus.md)
-- [Skorokhod space D[0,T] with J1 metric](../../convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-with-j1-metric.md)
-- [Tightness in $D([0,T],E)$ from compact containment and the modulus $w'$](../../convergence-of-measures/skorokhod-space/tightness-in-d-via-the-modulus-w-prime.md)
-- [Aldous tightness criterion in D([0,T],E) with initial and compact-containment conditions](../../convergence-of-measures/skorokhod-space/aldous-tightness-criterion-in-d-0-t-e-with-initi.md)
+- [Tightness in $C(\[0,1\])$ from a modulus-of-continuity bound](../../convergence-of-measures/tightness-in-c-0-1-from-a-modulus-of-continuity/is-tight-measure-set-of-modulus.md)
+- [Skorokhod space D\[0,T\] with J1 metric](../../convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-with-j1-metric.md)
+- [Tightness in $D(\[0,T\],E)$ from compact containment and the modulus $w'$](../../convergence-of-measures/skorokhod-space/tightness-in-d-via-the-modulus-w-prime.md)
+- [Aldous tightness criterion in D(\[0,T\],E) with initial and compact-containment conditions](../../convergence-of-measures/skorokhod-space/aldous-tightness-criterion-in-d-0-t-e-with-initi.md)
 
 ## Sources
 
