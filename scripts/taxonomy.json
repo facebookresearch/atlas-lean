@@ -24698,6 +24698,7 @@
   "WantedExt/ComputerScience/MaxTwoSatRelaxationWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Semidefinite Rounding for Two-Variable CSPs"},
   "WantedExt/ComputerScience/MergeSharpBoundWanted": {"to": "ComputerScience/sorting-and-searching", "title": "Word-RAM Integer Algorithms"},
   "WantedExt/ComputerScience/ObservationConsistencyUndecidableWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Testing and runtime verification"},
+  "WantedExt/ComputerScience/OnlineNormalizerWanted": {"to": "ComputerScience/machine-learning/attention-and-low-rank-adaptation", "title": "The online normalizer computes the softmax normalizer"},
   "WantedExt/ComputerScience/PlanarKdTreeWanted": {"to": "ComputerScience/data-structures/range-query-structures", "title": "k-d tree"},
   "WantedExt/ComputerScience/PrimalDualSetCoverWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Lp based approximation"},
   "WantedExt/ComputerScience/QuaternionAlgebraBPInfinityWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Isogeny and lattice foundations"},
