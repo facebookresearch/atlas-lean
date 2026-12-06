@@ -11,6 +11,7 @@ module
 public import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.Theorem
 public import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.LowerBound
 public import MathlibExt.GameTheory.MechanismDesign.SequentialAnonymousGap.Laws
+import MathlibExt.GameTheory.MechanismDesign.JQContinuumEstimates
 
 @[expose] public section
 
@@ -161,15 +162,18 @@ theorem exists_grid {ε : ℝ} (hε : 0 < ε) :
   have hX0 : 0 ≤ potential a - potential b := by
     have h := step_le_potential ha1 hab.le
     have hD : 0 ≤ (Rgap a - Rgap b) - (Q a - Q b) := by
-      have h1 := Q_sub_le_R_sub_div ha1 hab.le
-      have hR : Rgap b ≤ Rgap a := (strictAntiOn_Rgap ha1 (by linarith : (1 : ℝ) < b) hab).le
-      have : (Rgap a - Rgap b) / a ≤ Rgap a - Rgap b := div_le_self (by linarith) ha1.le
+      have h1 := (AnonymousPricingConstant.Q_sub_le_R_sub_le ha1 hab.le).1
+      rw [← Rgap_eq_R] at h1
+      have hQ : 0 ≤ Q a - Q b := sub_nonneg.2
+        (AnonymousPricingConstant.strictAntiOn_Q.antitoneOn ha1 (by linarith : (1 : ℝ) < b) hab.le)
+      have := le_mul_of_one_le_left hQ ha1.le
       linarith
     nlinarith [exp_pos (-Q a)]
   have hX3 : potential a - potential b ≤ 3 := by
     have h1 : potential a ≤ (∫ t in Ioi 1, integrand t) := potential_le ha1
     have := potential_nonneg (by linarith : (1 : ℝ) < b)
-    have := gapIntegral_le_three
+    have := AnonymousPricingConstant.cStar_lt_three
+    rw [cStar] at this
     linarith
   have hXlo : (∫ t in Ioi 1, integrand t) - e / 16 - e / 16 ≤ potential a - potential b := by
     have h1 := gapIntegral_le_potential_add ha1
@@ -332,7 +336,10 @@ theorem exists_regular_family {ε : ℝ} (hε : 0 < ε) :
   intro ε hε hε1
   obtain ⟨l, hl, hc, hex⟩ := exists_grid (ε := ε / 2) (by linarith)
   have hK0 := integral_Ioi_nonneg_of_gt le_rfl
-  have hK3 := gapIntegral_le_three
+  have hK3 : ∫ t in Ioi 1, integrand t ≤ 3 := by
+    have h := AnonymousPricingConstant.cStar_lt_three
+    rw [cStar] at h
+    linarith
   obtain ⟨N, hN⟩ := exists_nat_gt (10 / ε)
   have hN0 : (0 : ℝ) < N := lt_trans (div_pos (by norm_num) hε) hN
   refine ⟨_, inferInstance, familyLaw l, familyOrder l, familyPrice l N, familyLaw_regular hl,
