@@ -17,11 +17,15 @@ public import Mathlib.Probability.Distributions.Bernoulli
 namespace InformationTheory
 
 /-- The term `a * log (a / b)` for nonnegative real arguments, with a zero
-numerator contributing zero and a positive numerator over zero contributing infinity. -/
+numerator contributing zero and a positive numerator over zero contributing infinity.
+
+In Lattimore and Szepesvári, *Bandit Algorithms* (2020), Definition 10.1, the term is used for the
+two pairs of Bernoulli probabilities `(p, q)` and `(1 - p, 1 - q)` with `p, q ∈ [0, 1]`. -/
 noncomputable def binaryRelativeEntropyTerm (a b : ℝ) : EReal :=
   if a = 0 then 0 else if b = 0 then ⊤ else (a * Real.log (a / b) : ℝ)
 
-/-- Binary relative entropy in nats, including the boundary of the unit square. -/
+/-- Binary relative entropy in nats on the closed unit square: for `p, q ∈ [0, 1]`,
+`d(p, q) = T(p, q) + T(1 - p, 1 - q)`, where `T` is `binaryRelativeEntropyTerm`. -/
 noncomputable def binaryRelativeEntropy (p q : unitInterval) : EReal :=
   binaryRelativeEntropyTerm p q +
     binaryRelativeEntropyTerm (1 - (p : ℝ)) (1 - (q : ℝ))

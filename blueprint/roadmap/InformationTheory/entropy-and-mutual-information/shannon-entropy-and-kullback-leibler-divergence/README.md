@@ -33,3 +33,4 @@
 - [Binary Relative Entropy](binary-relative-entropy-2.md)
 
 - [Binary Relative Entropy Term](binary-relative-entropy-term.md)
+- [Binary Relative Entropy spec](binary-relative-entropy-spec.md)
