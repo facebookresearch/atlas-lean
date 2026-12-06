@@ -151,6 +151,23 @@ theorem isReduced_of_traceForm_nondegenerate {R : Type*} [CommRing R]
     [Algebra K R] (h : (traceForm K R).Nondegenerate) : IsReduced R :=
   ⟨fun x hx => h.1 x fun _ => traceForm_apply_eq_zero_of_isNilpotent hx⟩
 
+/-- **Trace form of a finite product against a single-supported element.** Let $K$ be a field,
+let $(A_i)_{i \in I}$ be a family of finite-dimensional commutative $K$-algebras, each free as a
+$K$-module, indexed by a finite set $I$ with decidable equality, and let
+$P = \prod_{i \in I} A_i$. For $j \in I$, $a \in A_j$ and $y \in P$, let $\delta_j(a) \in P$ be
+the element with $j$-th component $a$ and all other components $0$. Then
+$\operatorname{Tr}_{P/K}(\delta_j(a)\,y) = \operatorname{Tr}_{A_j/K}(a\,y_j)$. -/
+private theorem traceForm_pi_single {ι : Type*} [Fintype ι] [DecidableEq ι] {A : ι → Type*}
+    [∀ i, CommRing (A i)] [∀ i, Algebra K (A i)]
+    [∀ i, Module.Finite K (A i)] [∀ i, Module.Free K (A i)]
+    (j : ι) (a : A j) (y : ∀ i, A i) :
+    traceForm K (∀ i, A i) (Pi.single j a) y = traceForm K (A j) a (y j) := by
+  rw [traceForm_pi, Fintype.sum_eq_single j]
+  · rw [Pi.single_eq_same]
+  · intro i hi
+    rw [Pi.single_eq_of_ne hi]
+    simp
+
 /-- **Trace form criterion for étale algebras.** Let $R$ be a finite-dimensional commutative
 algebra over a field $K$, and for $z \in R$ write $\operatorname{Tr}_{R/K}(z)$ for the trace of
 the $K$-linear map given by multiplication by $z$. Then the trace form
@@ -181,20 +198,7 @@ theorem traceForm_nondegenerate_iff_etale {R : Type u} [CommRing R] [Algebra K R
         intro w
         have h1 := traceForm_apply_of_algEquiv e (e.symm (Pi.single m y)) w
         rw [AlgEquiv.apply_symm_apply] at h1
-        rw [← h1, traceForm_pi]
-        have hsum : ∑ i : MaximalSpectrum R,
-              traceForm K (R ⧸ i.asIdeal)
-                ((Pi.single (M := fun m : MaximalSpectrum R => R ⧸ m.asIdeal) m y) i)
-                ((e w) i)
-            = traceForm K (R ⧸ m.asIdeal) y (e w m) := by
-          rw [Finset.sum_eq_single m]
-          · rw [Pi.single_eq_same]
-          · intro i _ hi
-            rw [Pi.single_eq_of_ne hi]
-            simp
-          · intro hmem
-            exact absurd (Finset.mem_univ m) hmem
-        rw [hsum]
+        rw [← h1, traceForm_pi_single]
         exact hy (e w m)
       have h2 : Pi.single m y
           = (0 : ∀ m : MaximalSpectrum R, R ⧸ m.asIdeal) := by
@@ -215,7 +219,7 @@ theorem traceForm_nondegenerate_iff_etale {R : Type u} [CommRing R] [Algebra K R
     have : Fintype I := Fintype.ofFinite I
     have : ∀ i, Module.Finite K (A i) := fun i => (hA i).1
     have : ∀ i, Module.Free K (A i) := fun _ => inferInstance
-    apply (LinearMap.IsRefl.nondegenerate_iff_separatingLeft
+    apply (LinearMap.IsRefl.nondegenerate_iff_separatingRight
       (LinearMap.BilinForm.IsSymm.isRefl
         (Algebra.traceForm_isSymm (R := K) (S := R)))).mpr
     intro x hx
@@ -226,24 +230,11 @@ theorem traceForm_nondegenerate_iff_etale {R : Type u} [CommRing R] [Algebra K R
       have : Algebra.IsSeparable K (A j) := (hA j).2
       have hBj : (traceForm K (A j)).Nondegenerate :=
         traceForm_nondegenerate K (A j)
-      apply hBj.1
+      apply hBj.2
       intro z
       have h1 := hx (e.symm (Pi.single j z))
-      rw [← traceForm_apply_of_algEquiv e x (e.symm (Pi.single j z)),
-        AlgEquiv.apply_symm_apply] at h1
-      rw [traceForm_pi] at h1
-      have hsum : ∑ i : I,
-            traceForm K (A i) ((e x) i)
-              ((Pi.single (M := fun i : I => A i) j z) i)
-          = traceForm K (A j) ((e x) j) z := by
-        rw [Finset.sum_eq_single j]
-        · rw [Pi.single_eq_same]
-        · intro i _ hi
-          rw [Pi.single_eq_of_ne hi]
-          simp
-        · intro hmem
-          exact absurd (Finset.mem_univ j) hmem
-      rw [hsum] at h1
+      rw [← traceForm_apply_of_algEquiv e (e.symm (Pi.single j z)) x,
+        AlgEquiv.apply_symm_apply, traceForm_pi_single] at h1
       exact h1
     have hx0 : x = e.symm (e x) := (e.symm_apply_apply x).symm
     rw [hex, map_zero] at hx0
