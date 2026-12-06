@@ -1,3 +1,4 @@
 # Mixed Interaction
 
-The shared mixed interaction polynomial in both population equations.
+The mixed interaction polynomial `Σ_{k=1}^{M} u^k m^{M-k+1}` shared by both population
+equations.
