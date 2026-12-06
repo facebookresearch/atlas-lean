@@ -2,7 +2,9 @@
 
 A *cyclic group family* consists of a polynomial-time sampler of group descriptions $d$ at security parameter $n$, together with polynomial-time algorithms for the group operation, inversion, equality and encoding of elements as bit strings in a cyclic group $G_d$ of order $q_d$ with a distinguished generator $g_d$. A *prime-order* family has $q_d$ prime; it is *decodable* if membership of a bit string in the encoding of $G_d$ is decidable in polynomial time. Exponents are drawn from $\mathbb{Z}_{q_d}$, and the DL, CDH and DDH experiments are run relative to the setup law of $d$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Group exponentiation with modular exponents](../../diffie-hellman-key-exchange/gpow.md)
 - [Discrete-logarithm experiment](../../hardness-assumptions/dlog-game.md)

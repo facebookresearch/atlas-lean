@@ -1,5 +1,14 @@
 # Diffie–Hellman Problem Variants and Attacks
 
+- [Group Family Algorithms](group-family-algorithms.md)
+- [Setup](setup.md)
+- [Has Prime Order](has-prime-order.md)
+- [Has Decodable Encoding](has-decodable-encoding.md)
+- [Dlog Game](dlog-game.md)
+- [Cdh Game](cdh-game.md)
+- [Ddh Real](ddh-real.md)
+- [Ddh Rand](ddh-rand.md)
+- [Group Family Predicates](group-family-predicates.md)
 - [Cyclic and prime-order group families](cyclic-group-families.md)
 - [Gap computational Diffie–Hellman assumption](gap-cdh-assumption.md)
 - [Under CDH, no efficient adversary lists the Diffie–Hellman value among polynomially many candidates](list-cdh-hardness.md)
