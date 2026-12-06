@@ -60,7 +60,10 @@ noncomputable def logLoss {m d : ℕ} (f : Fin (m + 1) → Response d → ℝ≥
     (Q : Response d → Input m) (i : Fin (m + 1)) : ℝ≥0∞ :=
   ∫⁻ y, (-ENNReal.log (ENNReal.ofReal ((Q y).weights i))).toENNReal ∂responseLaw f i
 
-/-- The variational objective in nats. Zero input weights annihilate infinite losses. -/
+/-- The variational objective in nats, `J(p, Q) = -∑ᵢ pᵢ ln pᵢ - ∑ᵢ pᵢ Lᵢ(Q)`, where
+`Lᵢ(Q) ∈ [0, ∞]` is the log loss of `Q` under dose `i` (`logLoss`). The first sum is real and the
+second lies in `[0, ∞]` with `0 · ∞ = 0`, so a zero input weight annihilates an infinite loss and
+`J` takes values in `[-∞, ∞)`. -/
 noncomputable def objective {m d : ℕ} (f : Fin (m + 1) → Response d → ℝ≥0)
     (p : Input m) (Q : Response d → Input m) : EReal :=
   ((∑ i, Real.negMulLog (p.weights i)) : ℝ) -
@@ -75,7 +78,10 @@ noncomputable def information {m d : ℕ} (f : Fin (m + 1) → Response d → �
 noncomputable def capacity {m d : ℕ} (f : Fin (m + 1) → Response d → ℝ≥0) : ℝ≥0∞ :=
   ⨆ p : Input m, information f p
 
-/-- The exact density integral `D_i(Q)`, used only where log loss is finite. -/
+/-- The log score `Dᵢ(Q) = ∫ fᵢ(y) ln Qᵢ(y) dy` of `Q` under dose `i`, with the natural
+logarithm (Eq. (17) of Jetka et al. (2019), in nats rather than bits). The integral is a
+Bochner integral, which is `0` when the integrand is not integrable, and `ln 0` is taken as
+`0`. -/
 noncomputable def logScore {m d : ℕ} (f : Fin (m + 1) → Response d → ℝ≥0)
     (Q : Response d → Input m) (i : Fin (m + 1)) : ℝ :=
   ∫ y, (f i y : ℝ) * Real.log ((Q y).weights i)
@@ -92,7 +98,9 @@ noncomputable def inputs {m d : ℕ} (f : Fin (m + 1) → Response d → ℝ≥0
   | 0 => p₀
   | k + 1 => inputUpdate f (posterior f (inputs f p₀ k))
 
-/-- The displayed capacity estimate in nats, on the positive-input iteration. -/
+/-- The capacity estimate `∑ᵢ pᵢ (Dᵢ(q) - ln pᵢ)` in nats, where `q` is the posterior at `p`
+(`posterior`) and `Dᵢ` the log score (`logScore`), as in Eq. (21) of Jetka et al. (2019);
+`ln 0` is taken as `0`. -/
 noncomputable def estimate {m d : ℕ} (f : Fin (m + 1) → Response d → ℝ≥0)
     (p : Input m) : ℝ :=
   ∑ i, p.weights i * (logScore f (posterior f p) i - Real.log (p.weights i))
@@ -109,7 +117,9 @@ noncomputable def logistic {m d : ℕ} (α : Fin (m + 1) → ℝ)
     (β : Fin (m + 1) → Fin d → ℝ) (y : Response d) : Input m :=
   normalize (fun i => ⟨Real.exp (α i + ∑ j, β i j * y j), (Real.exp_pos _).le⟩)
 
-/-- Prior correction relative to the last dose; its intercept is unchanged. -/
+/-- The intercept corrected from the old prior `p` to the new prior `q`, relative to the last
+dose: `αᵢ + ln(p_last / pᵢ) - ln(q_last / qᵢ)`, as in Eq. (26) of Jetka et al. (2019). Division
+by `0` is `0` and `ln 0` is `0`; at the last dose the value is `α_last`. -/
 noncomputable def correctedIntercept {m : ℕ} (p q : Input m)
     (α : Fin (m + 1) → ℝ) (i : Fin (m + 1)) : ℝ :=
   α i + Real.log (p.weights (Fin.last m) / p.weights i) -
