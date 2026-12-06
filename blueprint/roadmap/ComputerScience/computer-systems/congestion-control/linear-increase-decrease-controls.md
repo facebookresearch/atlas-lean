@@ -12,7 +12,9 @@ $$
 
 Special cases are *additive increase, multiplicative decrease* (AIMD: $a_I > 0$, $b_I = 1$, $a_D = 0$, $0 < b_D < 1$), multiplicative increase and decrease ($a_I = a_D = 0$, $b_I > 1$, $0 < b_D < 1$), additive increase and decrease ($b_I = b_D = 1$, $a_I > 0 > a_D$), and multiplicative increase, additive decrease. The system is *efficient* when $X(t)$ is close to $X_{goal}$, and it *converges to fairness* when the [fairness index](jain-s-fairness-index.md) $F(x(t))$ tends to $1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Jain's fairness index](jain-s-fairness-index.md)
 
