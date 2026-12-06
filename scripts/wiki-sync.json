@@ -132016,6 +132016,7 @@
 "MetaMathlibExt.gradientDescent_sufficient_decrease": "325636e050e79f14",
 "MetaMathlibExt.gradient_comp": "29c73892a683af5f",
 "MetaMathlibExt.gradient_descent_convex_sublinear_rate": "03678f8b749a14cb",
+"MetaMathlibExt.graphInfluenceModels_specification": "8b1658f1246f8ffe",
 "MetaMathlibExt.graph_minor_theorem": "101be65788129131",
 "MetaMathlibExt.greedySubsumfreeBelow": "e48cf4f23010ee03",
 "MetaMathlibExt.greedySubsumfreeBelow_one_two_three": "5d8730313769cbe9",
