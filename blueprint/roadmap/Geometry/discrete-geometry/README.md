@@ -85,6 +85,7 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 - [Hamiltonian cycles in segment visibility graphs](part-04/hamiltonian-cycles-in-segment-visibility-graphs/README.md)
 - [Hamiltonian polygons of disjoint segments](part-04/hamiltonian-polygons-of-disjoint-segments/README.md)
 - [Visibility among disjoint segments](part-04/visibility-among-disjoint-segments/README.md)
+- [Signed prefixes imply bounded orderings](part-04/exists-ordering-of-signed-prefixes.md)
 - [Spherical cap discrepancy](part-04/spherical-cap-discrepancy/README.md)
 - [Distance multiplicities of staircase point sets](part-04/distance-multiplicities-of-staircase-point-sets/README.md)
 - [Steinhaus lattice point problem](part-04/steinhaus-lattice-point-problem/README.md)
