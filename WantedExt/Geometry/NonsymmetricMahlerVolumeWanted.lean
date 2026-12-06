@@ -58,14 +58,16 @@ of P(K), which is still open", and state the lower bound, with equality if and o
 simplex, as their Conjecture 1 (arXiv v1).
 
 They also write (arXiv v1, §1) that "Mahler gave exact lower bounds for P(K) for n = 2 both in the
-general case and in the centrally symmetric case".
+general case and in the centrally symmetric case", citing Mahler (1938) and Mahler (1939).
 
 OpenAI, The Mahler Conjecture for General Convex Bodies, OpenAI Math Release preprint
 (22 September 2026, github.com/openai/math), claims a proof; it is unrefereed.
 
 Source: M. Fradelizi, M. Meyer and A. Zvavitch, Volume product, in Harmonic Analysis and Convexity,
 De Gruyter (2023), 163–222, doi:10.1515/9783110775389-005 (abstract; Conjecture 1 and §1 read in
-arXiv:2301.06131v1).
+arXiv:2301.06131v1); K. Mahler, Ein Minimalproblem für konvexe Polygone, Mathematica (Zutphen) B 7
+(1938), 118–127, and Ein Übertragungsprinzip für konvexe Körper, Časopis Pěst. Mat. Fys. 68 (1939),
+no. 3, 93–102, doi:10.21136/CPMF.1939.109441, as cited by Fradelizi, Meyer and Zvavitch.
 -/
 public theorem_wanted conjecture_holds : conjecture
 
