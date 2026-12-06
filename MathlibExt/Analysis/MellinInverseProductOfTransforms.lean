@@ -66,8 +66,9 @@ theorem sigmaFinite_restrict_Ioi_of_integrableOn_rpow {μ : Measure ℝ} {σ : �
 
 namespace MellinInverseProductOfTransforms
 
--- `(∏ t_j)^z = ∏ t_j^z` for nonnegative reals `t_j`.
-private theorem ofReal_prod_cpow {ι : Type*} (s : Finset ι) (t : ι → ℝ) (ht : ∀ j, 0 ≤ t j)
+/-- For nonnegative reals `t_j`, the complex power of their product is the product of their
+complex powers: `((∏_{j ∈ s} t_j : ℝ) : ℂ)^z = ∏_{j ∈ s} (t_j : ℂ)^z`. -/
+theorem ofReal_prod_cpow {ι : Type*} (s : Finset ι) (t : ι → ℝ) (ht : ∀ j, 0 ≤ t j)
     (z : ℂ) : ((∏ j ∈ s, t j : ℝ) : ℂ) ^ z = ∏ j ∈ s, (t j : ℂ) ^ z := by
   classical
   induction s using Finset.induction_on with
