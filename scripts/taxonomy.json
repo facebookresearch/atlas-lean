@@ -2217,6 +2217,7 @@
   "WantedExt/GraphTheory/RandomGraphLongPathErdosProblem900Wanted": {"to": "GraphTheory/random-graphs", "title": "Spanning structures in random graphs"},
   "WantedExt/GraphTheory/RandomGraphSpanningHypercubeErdosProblem578Wanted": {"to": "GraphTheory/random-graphs", "title": "Spanning structures in random graphs"},
   "WantedExt/GraphTheory/RegularGraphsConnectedLinksWanted": {"to": "GraphTheory/algebraic-graph-theory", "title": "Hyper-regular graphs"},
+  "WantedExt/GraphTheory/RegularMultigraphExpansionWanted": {"to": "GraphTheory/graph-families-and-operations", "title": "Expander graph operations"},
   "WantedExt/GraphTheory/SeymourRGraphEdgeColoringOpenGardenProblem2226Wanted": {"to": "GraphTheory/graph-coloring", "title": "Edge coloring"},
   "WantedExt/GraphTheory/SeymourSecondNeighborhoodWanted": {"to": "GraphTheory/directed-graphs", "title": "Seymour's second out-neighborhood inequality"},
   "WantedExt/GraphTheory/SharpLogOffDiagonalRamseyWanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Graph Ramsey numbers"},
