@@ -97,7 +97,8 @@ def extensionCount {k m : ℕ} (B : Finset (Profile k)) (x : Fin m → Profile k
 
 /-- Under independent arc bits with potentially different rates, the probability of any accepted
 profile is the sum of its atom probabilities, including factors for all required absences. -/
-theorem profileProbability {k : ℕ} (r : Bool × Fin k → unitInterval) (B : Finset (Profile k)) :
+theorem randomSubsetLaw_real_eq_sum_prod {k : ℕ} (r : Bool × Fin k → unitInterval)
+    (B : Finset (Profile k)) :
     (randomSubsetLaw r).real (B : Set _) =
       ∑ b ∈ B, ∏ a, if b a then (r a : ℝ) else 1 - (r a : ℝ) := by
   rw [← sum_measureReal_singleton]
@@ -107,69 +108,15 @@ variable {k m : ℕ} (ρ : Fin m → Measure (Profile k)) [∀ i, IsProbabilityM
 
 /-- A hit is a function only of one block. Thus hits are mutually independent in the product
 law; no independence of extension indicators is a hypothesis. -/
-theorem independentHits (B : Finset (Profile k)) :
+theorem iIndepFun_ite_apply_mem (B : Finset (Profile k)) :
     iIndepFun (fun i (x : Fin m → Profile k) => if x i ∈ B then (1 : ℕ) else 0)
       (Measure.pi ρ) :=
   iIndepFun_pi (μ := ρ) (X := fun _ b => if b ∈ B then (1 : ℕ) else 0)
     (fun _ => Measurable.of_discrete.aemeasurable)
 
-private lemma hitLaw {Y : Type*} [MeasurableSpace Y] [DiscreteMeasurableSpace Y]
-    (ν : Measure Y) [IsProbabilityMeasure ν] (B : Set Y) [DecidablePred (· ∈ B)] :
-    IsBernoulliRV (fun b => if b ∈ B then 1 else 0) ν (ν.real B) := by
-  let p : unitInterval := ⟨ν.real B, measureReal_nonneg, measureReal_le_one⟩
-  let f : Y → ℕ := fun b => if b ∈ B then 1 else 0
-  have hf : Measurable f := Measurable.of_discrete
-  refine ⟨p.property, hf.aemeasurable, ?_⟩
-  change ν.map f = bernoulliMeasure (1 : ℕ) 0 p
-  apply Measure.ext_of_singleton
-  intro n
-  rw [Measure.map_apply hf (measurableSet_singleton _)]
-  let β := bernoulliMeasure (1 : ℕ) 0 p
-  suffices h : ν.real (f ⁻¹' {n}) = β.real {n} by
-    calc ν (f ⁻¹' {n}) = ENNReal.ofReal (ν.real (f ⁻¹' {n})) :=
-            (ENNReal.ofReal_toReal (measure_ne_top ν _)).symm
-      _ = ENNReal.ofReal (β.real {n}) := congrArg ENNReal.ofReal h
-      _ = β {n} := ENNReal.ofReal_toReal (measure_ne_top β _)
-  rcases n with _ | _ | n
-  · have he : f ⁻¹' {0} = Bᶜ := by ext b; by_cases h : b ∈ B <;> simp [f, h]
-    rw [he, measureReal_compl MeasurableSet.of_discrete, probReal_univ]
-    exact (bernoulliMeasure_real_apply_of_notMem_of_mem p (measurableSet_singleton 0)
-      (by simp : (1 : ℕ) ∉ ({0} : Set ℕ)) (by simp)).symm
-  · have he : f ⁻¹' {1} = B := by ext b; by_cases h : b ∈ B <;> simp [f, h]
-    rw [he]
-    exact (bernoulliMeasure_real_apply_of_mem_of_notMem p (measurableSet_singleton 1)
-      (by simp : (1 : ℕ) ∈ ({1} : Set ℕ)) (by simp : (0 : ℕ) ∉ ({1} : Set ℕ))).symm
-  · have he : f ⁻¹' {n + 2} = ∅ := by ext b; by_cases h : b ∈ B <;> simp [f, h]
-    rw [he, measureReal_empty, measureReal_def]
-    change 0 = ((bernoulliMeasure (1 : ℕ) 0 p) {n + 2}).toReal
-    rw [bernoulliMeasure_apply_of_notMem_of_notMem p (measurableSet_singleton _)
-      (by simp) (by simp), ENNReal.toReal_zero]
-
 private lemma evalPreserves (i : Fin m) :
     MeasurePreserving (fun x : Fin m → Profile k => x i) (Measure.pi ρ) (ρ i) :=
   measurePreserving_eval ρ i
-
--- Fix the decision procedure when passing from finite-set membership to set membership.
--- Here Y and its equality test are abstract: comparing indicator functions need not unfold
--- the equality algorithm for a whole directed-arc profile.
-private lemma finsetHitLaw {Y : Type*} [MeasurableSpace Y] [DiscreteMeasurableSpace Y]
-    [DecidableEq Y] (ν : Measure Y) [IsProbabilityMeasure ν] (B : Finset Y) :
-    IsBernoulliRV (fun y => if y ∈ B then 1 else 0) ν (ν.real (B : Set Y)) := by
-  let memB : DecidablePred (fun y : Y => y ∈ (B : Set Y)) :=
-    fun y => (inferInstance : Decidable (y ∈ B))
-  exact @hitLaw Y _ _ ν _ (B : Set Y) memB
-
--- Pull one Bernoulli law back along a measure-preserving map. Neither the sample type nor
--- the success function has to be reduced to compare the two pushforwards.
-private lemma pullbackBernoulli {A Y : Type*} [MeasurableSpace A] [MeasurableSpace Y]
-    {μ : Measure A} {ν : Measure Y} {g : A → Y} {f : Y → ℕ} {p : ℝ}
-    (hg : MeasurePreserving g μ ν) (hf : Measurable f) (h : IsBernoulliRV f ν p) :
-    IsBernoulliRV (f ∘ g) μ p := by
-  obtain ⟨hp, hlaw⟩ := h
-  refine ⟨hp, (hf.comp hg.measurable).aemeasurable, ?_⟩
-  calc μ.map (f ∘ g) = (μ.map g).map f := (Measure.map_map hf hg.measurable).symm
-    _ = ν.map f := congrArg (fun η : Measure Y => η.map f) hg.map_eq
-    _ = _ := hlaw.map_eq
 
 -- Apply the finite tail theorem to a sum in precisely its indicator form. The caller
 -- supplies the block-independence proof; no graph-specific definition occurs here.
@@ -183,24 +130,32 @@ private lemma sumHitTail {Y : Type*} [MeasurableSpace Y] [DiscreteMeasurableSpac
   have hf : Measurable f := Measurable.of_discrete
   have proj (i : Fin n) : MeasurePreserving (fun x : Fin n → Y => x i) (Measure.pi ν) (ν i) :=
     measurePreserving_eval ν i
+  have he : f = (B : Set Y).indicator (1 : Y → ℕ) := by
+    funext y
+    by_cases h : y ∈ B <;> simp [f, h]
   have hb (i : Fin n) : IsBernoulliRV (fun x : Fin n → Y => f (x i)) (Measure.pi ν)
-      ((ν i).real (B : Set Y)) :=
-    pullbackBernoulli (proj i) hf (finsetHitLaw (ν i) B)
+      ((ν i).real (B : Set Y)) := by
+    refine ⟨⟨measureReal_nonneg, measureReal_le_one⟩, ?_⟩
+    have hlaw := hasLaw_indicator_one_bernoulliMeasure (M := ℕ) (P := ν i)
+      B.measurableSet.nullMeasurableSet
+    rw [← he] at hlaw
+    exact hlaw.comp (proj i).hasLaw
   exact measure_le_sum_eq_poissonBinomialTail (μ := Measure.pi ν)
     (X := fun (i : Fin n) (x : Fin n → Y) => f (x i))
     (p := fun i => (ν i).real (B : Set Y)) hb hi (fun i => hf.comp (proj i).measurable) s
 
 /-- The actual tail of the number of successful blocks, with one Bernoulli parameter per
 candidate. The assertion includes an empty complement and cutoffs above its size. -/
-theorem countTail (B : Finset (Profile k)) (s : ℕ) :
+theorem measureReal_le_extensionCount_eq_poissonBinomialTail (B : Finset (Profile k))
+    (s : ℕ) :
     (Measure.pi ρ).real {x | s ≤ extensionCount B x} =
       poissonBinomialTail (fun i => (ρ i).real (B : Set _)) s := by
   calc _ = ((Measure.pi ρ) {x : Fin m → Profile k |
             s ≤ ∑ i, if x i ∈ B then 1 else 0}).toReal := rfl
-    _ = _ := sumHitTail ρ B s (independentHits ρ B)
+    _ = _ := sumHitTail ρ B s (iIndepFun_ite_apply_mem ρ B)
 
 /-- The conditional (block-law) mean is the sum of the candidate acceptance probabilities. -/
-theorem countMean (B : Finset (Profile k)) :
+theorem integral_extensionCount (B : Finset (Profile k)) :
     (∫ x, (extensionCount B x : ℝ) ∂Measure.pi ρ) = ∑ i, (ρ i).real (B : Set _) := by
   let E (i : Fin m) : Set (Fin m → Profile k) := {x | x i ∈ B}
   have hm (i : Fin m) : MeasurableSet (E i) := (measurable_pi_apply i) B.measurableSet
@@ -221,7 +176,8 @@ theorem countMean (B : Finset (Profile k)) :
 
 /-- Joint law of the exact labeled core and an outside event: fixing the core leaves the
 *whole* vector of blocks under its product law. This also holds when the core has mass zero. -/
-theorem coreJoint (ρ : Fin m → Measure (Profile k)) [∀ i, IsProbabilityMeasure (ρ i)]
+theorem measureReal_prod_fst_eq_and_snd_mem (ρ : Fin m → Measure (Profile k))
+    [∀ i, IsProbabilityMeasure (ρ i)]
     (ν : Measure (Core k)) [IsProbabilityMeasure ν] (c : Core k)
     (E : Set (Fin m → Profile k)) :
     (ν.prod (Measure.pi ρ)).real {z | z.1 = c ∧ z.2 ∈ E} =
@@ -230,14 +186,18 @@ theorem coreJoint (ρ : Fin m → Measure (Profile k)) [∀ i, IsProbabilityMeas
   simp only [measureReal_def, Measure.prod_prod, ENNReal.toReal_mul]
 
 /-- On a positive-mass exact core, division by its mass gives the conditional tail, *without*
-an additional core factor. Joint probabilities instead have the factor in `coreJoint`. -/
-theorem conditionalCountTail (ν : Measure (Core k)) [IsProbabilityMeasure ν] (c : Core k)
+an additional core factor. Joint probabilities instead have the factor in
+`measureReal_prod_fst_eq_and_snd_mem`. -/
+theorem measureReal_prod_fst_eq_and_le_extensionCount_div_eq_poissonBinomialTail
+    (ν : Measure (Core k)) [IsProbabilityMeasure ν] (c : Core k)
     (hc : 0 < ν.real {c}) (B : Finset (Profile k)) (s : ℕ) :
     (ν.prod (Measure.pi ρ)).real {z | z.1 = c ∧ s ≤ extensionCount B z.2} / ν.real {c} =
       poissonBinomialTail (fun i => (ρ i).real (B : Set _)) s := by
   calc _ = (ν.real {c} * (Measure.pi ρ).real {x | s ≤ extensionCount B x}) / ν.real {c} :=
-          congrArg (fun r : ℝ => r / ν.real {c}) (coreJoint ρ ν c {x | s ≤ extensionCount B x})
+          congrArg (fun r : ℝ => r / ν.real {c})
+            (measureReal_prod_fst_eq_and_snd_mem ρ ν c {x | s ≤ extensionCount B x})
     _ = _ := by
-      rw [countTail, mul_comm (ν.real {c}), mul_div_assoc, div_self hc.ne', mul_one]
+      rw [measureReal_le_extensionCount_eq_poissonBinomialTail, mul_comm (ν.real {c}),
+        mul_div_assoc, div_self hc.ne', mul_one]
 
 end ProbabilityTheory.RootedExtension

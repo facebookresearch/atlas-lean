@@ -10,7 +10,11 @@ module
 
 public import MathlibExt.Probability.Combinatorics.ExtensionScan
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Finite probes for rooted extension counts
@@ -82,19 +86,41 @@ example (ν : Measure (Core 2)) [IsProbabilityMeasure ν] (c : Core 2) (B : Fins
     (ν.prod (Measure.pi ρ)).real {z | z.1 = c ∧ 2 ≤ extensionCount B z.2} =
       ν.real {c} * (3 / 8) := by
   calc _ = ν.real {c} * (Measure.pi ρ).real {x | 2 ≤ extensionCount B x} :=
-          coreJoint ρ ν c {x | 2 ≤ extensionCount B x}
+          measureReal_prod_fst_eq_and_snd_mem ρ ν c {x | 2 ≤ extensionCount B x}
     _ = _ := by
-      rw [countTail]
+      rw [measureReal_le_extensionCount_eq_poissonBinomialTail]
       have hs : (univ : Finset (Fin 2)).powersetCard 2 = {univ} := by decide
       norm_num [poissonBinomialTail, poissonBinomialPMF, hs, Fin.prod_univ_succ, h₀, h₁]
 
 -- At a zero mean the formal division by zero cannot manufacture a score; even at positive
 -- mean the event excludes a zero or negative excess, not just a failing score comparison.
-example (n : ℕ) (s : ℝ) : ¬ scoreAtLeast 0 s n := by simp [scoreAtLeast]
-example (s : ℝ) : ¬ scoreAtLeast 2 s 2 := by norm_num [scoreAtLeast, excess]
-example (s : ℝ) : ¬ scoreAtLeast 2 s 1 := by norm_num [scoreAtLeast, excess]
+example (n : ℕ) (s : ℝ) : ¬ ScoreAtLeast 0 s n := by simp [ScoreAtLeast]
+example (s : ℝ) : ¬ ScoreAtLeast 2 s 2 := by norm_num [ScoreAtLeast, excess]
+example (s : ℝ) : ¬ ScoreAtLeast 2 s 1 := by norm_num [ScoreAtLeast, excess]
 example (l : ℝ) : prefactor l (switchPoint l) = 1 := by simp [prefactor]
 example {l t : ℝ} (h : switchPoint l < t) : prefactor l t =
     Real.sqrt (t + 1) / (Real.sqrt (2 * Real.pi * l) * (t - 1)) := by simp [prefactor, h.not_ge]
+
+-- The closed form of `switchPoint` is the root of `2πl(t - 1)² = t + 1`: the large-excess
+-- branch of `prefactor` equals one there, so `score l` is continuous at the switch.
+example {l : ℝ} (hl : 0 < l) : Real.sqrt (switchPoint l + 1) /
+    (Real.sqrt (2 * Real.pi * l) * (switchPoint l - 1)) = 1 := by
+  obtain ⟨r, hr⟩ : ∃ r, Real.sqrt (1 + 16 * Real.pi * l) = r := ⟨_, rfl⟩
+  have hr0 : 0 ≤ r := by rw [← hr]; exact Real.sqrt_nonneg _
+  have hr2 : r ^ 2 = 1 + 16 * Real.pi * l := by
+    rw [← hr]; exact Real.sq_sqrt (by positivity)
+  have ha : 0 < 4 * Real.pi * l := by positivity
+  have hd : switchPoint l - 1 = (1 + r) / (4 * Real.pi * l) := by
+    rw [switchPoint, hr]; ring
+  have hd0 : 0 < switchPoint l - 1 := by rw [hd]; exact div_pos (by linarith) ha
+  have hdiff : 2 * Real.pi * l * (switchPoint l - 1) ^ 2 - (switchPoint l + 1) =
+      (r ^ 2 - (1 + 16 * Real.pi * l)) / (8 * Real.pi * l) := by
+    have hs : switchPoint l + 1 = (switchPoint l - 1) + 2 := by ring
+    rw [hs, hd]
+    field_simp
+    ring
+  simp only [hr2, sub_self, zero_div, sub_eq_zero] at hdiff
+  rw [← hdiff, Real.sqrt_mul (by positivity : (0 : ℝ) ≤ 2 * Real.pi * l),
+    Real.sqrt_sq hd0.le, div_self (mul_pos (Real.sqrt_pos.mpr (by positivity)) hd0).ne']
 
 end MathlibExtTest.RootedExtension
