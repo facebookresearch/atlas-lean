@@ -11,9 +11,6 @@ Let $\mathcal{G} = (\mathcal{V}, \mathcal{E})$ be a connected pose graph with gr
 2. **Maximum-likelihood recovery.** $R^\star$ is a minimizer of the rotation-only problem $\min_{R \in \mathrm{SO}(d)^n} \operatorname{tr}(\tilde Q R^\top R)$, so $(t^\star(R^\star), R^\star)$ is a maximum-likelihood estimate (Rosen et al., Theorem 1).
 
 ## Expansion
-
-Derived here, not stated in the source: the maximum-likelihood estimate $(t^\star(R^\star), R^\star)$ is unique up to a global $\mathrm{SE}(d)$ gauge transformation; the source's Proposition 2 gives the uniqueness of $Z^\star$ only.
-
 A modular breakdown into self-contained concept pages requires:
 
 1. **Noiseless certificate spectral gap.** Prove that at zero noise ($\Delta\tilde Q = 0$), $\Lambda(\underline{R}) = 0$, $S(\underline{R}) = \tilde Q_{\mathrm{noiseless}} \succeq 0$, and the smallest eigenvalue of $S(\underline{R})$ orthogonal to $\operatorname{range}(\underline{R}^\top)$ equals the strictly positive spectral gap $\lambda_{d+1}(\tilde Q_{\mathrm{noiseless}}) > 0$.

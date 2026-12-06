@@ -36,16 +36,6 @@ giving part 2.
 - [Kalman gain](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/gain.md)
 - [Schur form of the updated covariance](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/update-cov-eq.md)
 
-## Expansion
-
-Derived here, not stated in the cited sources: $P^+(K)$ is positive definite if $P^- \succ 0$ and $R \succ 0$; when $S$ is invertible, completing the square gives
-
-$$
-P^+(K) = P^+(K^\star) + (K - K^\star) S (K - K^\star)^\top,
-$$
-
-so $K^\star$ is the unique global minimizer of $P^+(K)$ in the Loewner order. The proof above shows both.
-
 ## Sources
 
 - T. D. Barfoot, *State Estimation for Robotics*, Cambridge University Press, 2017, [doi:10.1017/9781316671528](https://doi.org/10.1017/9781316671528), Chapter 3, Section 3.3.4, Kalman filter via gain optimization (Joseph form), pp. 69–70.
