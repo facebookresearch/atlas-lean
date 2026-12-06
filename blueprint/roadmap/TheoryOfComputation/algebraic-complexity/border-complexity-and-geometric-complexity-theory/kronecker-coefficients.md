@@ -8,7 +8,9 @@ $$
 
 Equivalently, by Schur-Weyl duality, $g(\lambda,\mu,\nu)$ is the multiplicity of $V_\lambda \otimes V_\mu$ in the restriction of $V_\nu(\mathrm{GL}_{ab})$ to $\mathrm{GL}_a \times \mathrm{GL}_b$. Kronecker coefficients with $\lambda = \mu = (n^{d})$ a rectangle govern the multiplicities in the coordinate ring of the orbit of $\det_n$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Schur–Weyl duality: the general linear side](../../../RepresentationTheory/lie-and-topological-representations/schur-weyl-duality/gl-action-range-eq-centralizer-sym-actio.md)
 
