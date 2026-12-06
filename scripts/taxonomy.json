@@ -22846,6 +22846,7 @@
   "WantedExt/Biology/StatisticalGenetics/HendersonInverseWanted": {"to": "Biology/quantitative-genetics", "title": "Henderson's rules for the inverse numerator relationship matrix"},
   "WantedExt/Biology/StatisticalGenetics/PearsonAitkenLawleySelectionWanted": {"to": "Biology/quantitative-genetics", "title": "Optimal selection indices"},
   "WantedExt/Biology/StatisticalGenetics/PopulationAttributableFractionWanted": {"to": "Biology/epidemiology", "title": "Burden, surveillance and intervention effects"},
+  "WantedExt/Biology/StatisticalGenetics/PrsCsShrinkageTpbWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/SuprathresholdOrnsteinUhlenbeckWanted": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Single-neuron dynamics and excitability"},
   "WantedExt/Biology/SwitchingLotkaVolterraWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/TreeHMMSpectralWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
