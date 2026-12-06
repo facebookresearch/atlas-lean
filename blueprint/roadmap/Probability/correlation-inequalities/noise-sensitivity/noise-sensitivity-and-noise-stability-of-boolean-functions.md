@@ -28,5 +28,5 @@ Non-degenerate sequences ($\liminf \operatorname{Var}(f_n) > 0$) cannot be both 
 
 ## Sources
 
-- I. Benjamini, G. Kalai, and O. Schramm, *Noise sensitivity of Boolean functions and applications to percolation*, Publ. Math. IHÉS 90 (1999), 5–43, Definition 1.1, [Springer](https://doi.org/10.1007/BF02698830).
-- C. Garban and J. E. Steif, *Noise Sensitivity of Boolean Functions and Percolation*, Institute of Mathematical Statistics Textbooks 5, Cambridge University Press (2015), [Cambridge University Press](https://doi.org/10.1017/CBO9781139924160), Chapter I, Definition 1.4 and Definition 1.7.
+- I. Benjamini, G. Kalai, and O. Schramm, *Noise sensitivity of Boolean functions and applications to percolation*, Publ. Math. IHÉS 90 (1999), 5–43, Section 1, [Springer](https://doi.org/10.1007/BF02698830).
+- C. Garban and J. E. Steif, *Noise Sensitivity of Boolean Functions and Percolation*, Institute of Mathematical Statistics Textbooks 5, Cambridge University Press (2015), [Cambridge University Press](https://doi.org/10.1017/CBO9781139924160), Chapter I, Definition I.9 and Definition I.10.

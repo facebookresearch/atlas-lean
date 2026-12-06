@@ -12,11 +12,13 @@ almost surely for each $(t, x) \in (0, \infty) \times \mathbb{R}$. Because the h
 
 ## Depends on
 
-- [Space-time white noise and the Walsh stochastic integral](space-time-white-noise-and-walsh-integral.md)
+- [Space-time white noise](space-time-white-noise-and-walsh-integral.md)
+- [The Walsh stochastic integral against space-time white noise](walsh-stochastic-integral.md)
 
 ## Proof depends on
 
-- [Space-time white noise and the Walsh stochastic integral](space-time-white-noise-and-walsh-integral.md)
+- [Space-time white noise](space-time-white-noise-and-walsh-integral.md)
+- [The Walsh stochastic integral against space-time white noise](walsh-stochastic-integral.md)
 
 ## Sources
 

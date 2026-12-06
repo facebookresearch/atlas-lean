@@ -1,14 +1,8 @@
-# Intrinsic well-posedness and renormalization of the 1D KPZ equation
+# Rough-path solution map for the 1D KPZ equation
 
-Smoothly mollifying space-time white noise $\xi_\varepsilon$ in the 1D KPZ equation with an explicit diverging counterterm $C_\varepsilon \sim c / \varepsilon$ produces solutions $h_\varepsilon$ that converge in probability to the Cole–Hopf solution.
+The Cole–Hopf solution of the KPZ equation on the circle is a continuous function of its initial condition and of a lift of the noise to a rough-path space.
 
-Consider the 1D KPZ equation on the circle $\mathbb{T} = \mathbb{R}/\mathbb{Z}$ with regular initial condition $h_0 \in C^{\alpha}(\mathbb{T})$ ($\alpha > 0$), and let $\xi_\varepsilon = \rho_\varepsilon * \xi$ be a symmetric spatial (or space-time) mollification of space-time white noise at scale $\varepsilon > 0$. Then there exist deterministic renormalization constants $C_\varepsilon \to \infty$ (diverging as $\varepsilon^{-1}$ for spatial mollification) and a finite constant $c_0$ depending on the mollifier such that the solutions $h_\varepsilon$ (classical PDE solutions for smooth space-time mollification, or mild SPDE solutions for spatial-only mollification) to
-
-$$
-\partial_t h_\varepsilon = \frac{1}{2}\partial_{xx} h_\varepsilon + \frac{1}{2}\bigl((\partial_x h_\varepsilon)^2 - C_\varepsilon\bigr) + \xi_\varepsilon, \qquad h_\varepsilon(0, \cdot) = h_0,
-$$
-
-converge in probability in $C([0, T] \times \mathbb{T})$ as $\varepsilon \downarrow 0$ to $h(t, x) + c_0 t$, where $h = \log Z$ is the Cole–Hopf solution (and the intrinsic limit is independent of the Cole–Hopf transform via rough paths or regularity structures).
+Consider the 1D KPZ equation on the circle with initial condition $h_0 \in C^\beta$ for some $\beta \in (0, \frac{1}{2})$, and let $\mathcal{S}_{\mathrm{CH}}(h_0, \omega)$ denote its Cole–Hopf solution. There exist a Polish space $\mathcal{X}$, a measurable map $\Psi : \Omega \to \mathcal{X}$, a lower semicontinuous map $T_\star : C^\beta \times \mathcal{X} \to (0, \infty]$ and a map $\mathcal{S}_{\mathrm{R}}$ from $C^\beta \times \mathcal{X}$ to continuous paths in $\bar{C}^{1/2 - \beta}$ such that $(t, h_0, \Psi) \mapsto \mathcal{S}_{\mathrm{R}}(h_0, \Psi)(t)$ is continuous on $\{t < T_\star(h_0, \Psi)\}$, and, for every $h_0 \in C^\beta$, almost surely $T_\star(h_0, \Psi(\omega)) = \infty$ and $\mathcal{S}_{\mathrm{CH}}(h_0, \omega) = \mathcal{S}_{\mathrm{R}}(h_0, \Psi(\omega))$.
 
 ## Depends on
 
@@ -17,7 +11,7 @@ converge in probability in $C([0, T] \times \mathbb{T})$ as $\varepsilon \downar
 ## Proof depends on
 
 - [Cole–Hopf solution of the 1D Kardar–Parisi–Zhang (KPZ) equation](cole-hopf-solution-of-the-kpz-equation.md)
-- [Wiener chaos expansion and Mueller strict positivity for the multiplicative SHE](mueller-strict-positivity-and-she-chaos-expansion.md)
+- [Mild solutions and Wiener chaos expansion of the multiplicative SHE](mueller-strict-positivity-and-she-chaos-expansion.md)
 
 ## Expansion
 
