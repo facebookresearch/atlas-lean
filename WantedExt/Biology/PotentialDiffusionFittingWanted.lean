@@ -28,12 +28,16 @@ open scoped ENNReal NNReal
 
 abbrev CellState (k : ℕ) := EuclideanSpace ℝ (Fin k)
 
-/-- The normalized empirical probability distribution of a nonempty cell snapshot. -/
+/-- The empirical probability distribution `(1/m) ∑_{j<m} δ_{x_j}` of a nonempty cell snapshot
+`x₀, …, x_{m-1}`. -/
 noncomputable def snapshotLaw (k m : ℕ) (x : ℕ → CellState k) (hm : 0 < m) :
     ProbabilityMeasure (CellState k) :=
   ⟨empiricalLaw x m, isProbabilityMeasure_empiricalLaw x hm⟩
 
-/-- Continuous paths and the numerical trajectories used to predict observation laws. -/
+/-- The data of a simulation: a path `X` and a Brownian motion `W` in `ℝᵏ`, indexed by time
+`t ≥ 0`, and for each observation interval `i` the noises `Zᵢʳ`, the numerical trajectory `Yᵢʳ`
+and the predicted law at the end of the interval. `ModelsPotential` states the conditions on these
+fields; this structure holds the raw data. -/
 structure DiffusionSimulation (k n : ℕ) (Ω : Type*) where
   path : ℝ≥0 → Ω → CellState k
   brownian : ℝ≥0 → Ω → CellState k
@@ -41,9 +45,15 @@ structure DiffusionSimulation (k n : ℕ) (Ω : Type*) where
   trajectory : Fin n → ℕ → Ω → CellState k
   predicted : Fin n → ProbabilityMeasure (CellState k)
 
-/-- The additive-noise SDE in integral form, and its Euler–Maruyama simulation.
-Independent Brownian coordinates use the Euclidean orthonormal coordinate system.
-Each numerical interval starts from the preceding observed empirical distribution. -/
+/-- The potential `Ψ` drives the diffusion `dX = -∇Ψ(X) dt + √(2σ²) dW` and its Euler–Maruyama
+simulation. `Ψ` is differentiable. The path `X` is measurable at each time and almost surely
+continuous, and almost surely, for every `t ≥ 0`, the drift is integrable on `[0, t]` and
+`X(t) = X(0) - ∫₀ᵗ ∇Ψ(X(s)) ds + √(2σ²) W(t)`, where the coordinates of `W` are independent
+standard Brownian motions in the Euclidean orthonormal coordinate system, `W` is independent of
+`X(0)`, and `X(0)` has law `observed 0`. On the interval from `tᵢ` to `tᵢ₊₁` the simulation starts
+from `Yᵢ⁰` with law `observed i`, independent of independent standard Gaussians `Zᵢ⁰, Zᵢ¹, …`, and
+takes `stepsᵢ` steps `Yᵢʳ⁺¹ = Yᵢʳ - Δtᵢ ∇Ψ(Yᵢʳ) + √(2σ²Δtᵢ) Zᵢʳ` with
+`Δtᵢ = (tᵢ₊₁ - tᵢ) / stepsᵢ`; `predicted i` is the law of `Yᵢ^(stepsᵢ)`. -/
 def ModelsPotential (k n : ℕ) (Ω : Type*) [MeasurableSpace Ω]
     (P : Measure Ω) (Ψ : CellState k → ℝ) (σ : ℝ)
     (time : Fin (n + 1) → ℝ≥0) (steps : Fin n → ℕ)
@@ -74,8 +84,11 @@ def ModelsPotential (k n : ℕ) (Ω : Type*) [MeasurableSpace Ω]
   (∀ i, HasLaw (model.trajectory i (steps i))
     (model.predicted i : Measure (CellState k)) P)
 
-/-- Squared quadratic Wasserstein loss plus the final-snapshot potential sum.
-Extended real values retain infinite transport costs and signed finite regularizers. -/
+/-- The loss `∑ᵢ₌₁ⁿ W₂(ρ̂(tᵢ), ρ_Ψ(tᵢ))² + τ ∑ⱼ Ψ(xⱼ) / σ²`, as an extended real: for each of
+the `n` observation times after the initial snapshot, the squared quadratic Wasserstein distance
+between the observed law `ρ̂(tᵢ)` and the law `ρ_Ψ(tᵢ)` predicted from the previous time, plus
+`τ / σ²` times the sum of `Ψ` over the cells `xⱼ` of the final snapshot. An infinite transport
+cost gives `+∞`. -/
 noncomputable def fittingLoss (k n : ℕ) (σ τ : ℝ)
     (count : Fin (n + 1) → ℕ) (cells : Fin (n + 1) → ℕ → CellState k)
     (observed : Fin (n + 1) → ProbabilityMeasure (CellState k))
@@ -90,7 +103,8 @@ potential-driven diffusion and a squared quadratic Wasserstein loss, with entrop
 weight `τ ≥ 0` and final-time regularizer `τ ∑ⱼ Ψ(xⱼ) / σ²`.
 
 The observations have only specified time marginals; no cross-time cell pairing is used.
-Time zero is the initial snapshot, followed by `n` strictly increasing observation times.
+Time zero is the initial snapshot, followed by `n ≥ 1` (`hn`) strictly increasing observation
+times.
 Nonempty snapshots, positive numerical step counts, nonzero noise variance, and
 differentiability make the empirical laws, time steps, denominator, and gradient meaningful.
 `ModelsPotential` records both the continuous SDE and the numerical simulation; it does
