@@ -8,7 +8,9 @@ $$
 
 Equivalently, the privacy loss random variable $Z = \log\frac{dM(S)}{dM(S')}(Y)$, $Y \sim M(S)$, satisfies $\mathbb{E}[e^{(\alpha - 1)Z}] \le e^{(\alpha - 1)\alpha\rho}$ for all $\alpha > 1$, the moment bound of a Gaussian with mean $\rho$ and variance $2\rho$ on that one-sided range (a sub-Gaussian-type condition, not a full two-sided sub-Gaussian bound). Unlike approximate differential privacy, zCDP has no additive failure probability; it lies strictly between pure and approximate differential privacy.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Differential privacy](../../differential-privacy/differentially-private.md)
 
