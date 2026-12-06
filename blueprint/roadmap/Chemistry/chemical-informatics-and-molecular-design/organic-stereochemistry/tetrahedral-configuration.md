@@ -18,13 +18,11 @@ Allowing a reflection would change the equivalence relation, not just our viewpo
 
 A 120-degree turn about a vertex and the opposite face center fixes one label and cycles the other three. Imagine instead leaving two labels fixed and interchanging the other two. That permutation reverses orientation. The [alternating group](../../../GroupTheory/permutation-groups/symmetric-groups/alternating-group.md) distinguishes these cases: proper rotations induce even vertex permutations, not all permutations. The letters do not denote chemical priorities; the names of the two classes depend on the reference ordering.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Orbit of a point under a group action](../../../GroupTheory/permutation-groups/group-actions/orbit.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
