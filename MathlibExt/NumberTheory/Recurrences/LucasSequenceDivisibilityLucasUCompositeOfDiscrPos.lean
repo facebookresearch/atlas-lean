@@ -24,10 +24,10 @@ import MathlibExt.NumberTheory.Recurrences.LucasSequenceNegation
 /-! # Composite terms of Lucas sequences with positive discriminant
 
 This module proves that terms of Lucas sequences with positive discriminant are composite:
-for coprime integer parameters with `P ≠ 0` and `P ^ 2 - 4 * Q > 0`, and an odd `m ≥ 5`,
-`U_m` is composite whenever `m` is not prime, and `U_{2m} / P` is always composite, where an
-integer is composite when its absolute value exceeds one and is not prime. The proof rests on
-private positivity and growth lemmas for the Lucas sequences.
+for coprime integer parameters with `P ≠ 0`, `Q ≠ 0` and `P ^ 2 - 4 * Q > 0`, and an odd
+`m ≥ 5`, `U_m` is composite whenever `m` is not prime, and `U_{2m} / P` is always composite,
+where an integer is composite when its absolute value exceeds one and is not prime. The proof
+rests on private positivity and growth lemmas for the Lucas sequences.
 
 Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
 INTEGERS 25 (2025), Article A107, Corollary 4.2 (`integers-2025-A107-cor-4-2`).
