@@ -6,14 +6,6 @@ Use a calibrated energy axis and an isolated peak above a specified background. 
 
 Always give the peak energy along with the resolution. Comparing a width in channels with a peak energy in keV without converting the width first would not give a dimensionless ratio. This definition makes no universal claim about when two neighboring peaks can be separated.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. L. Bailey, J. L. Humm, A. Todd-Pokropek and A. van Aswegen (eds.), [*Nuclear Medicine Physics: A Handbook for Teachers and Students*](https://www-pub.iaea.org/MTCD/Publications/PDF/Pub1617web-1294055.pdf), IAEA (2014), §10.3.2, “Energy resolution,” and Fig. 10.4.
