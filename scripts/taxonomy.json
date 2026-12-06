@@ -22734,6 +22734,7 @@
   "WantedExt/Biology/Biophysics/FutileCycleSteadyStatesWanted": {"to": "Biology/systems-biology", "title": "Chemical reaction network theory"},
   "WantedExt/Biology/Biophysics/GouyChapmanWanted": {"to": "Biology/biophysics", "title": "Membrane electrostatics and mechanics"},
   "WantedExt/Biology/Biophysics/InjectivityCriterionWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Multistationarity and uniqueness of equilibria"},
+  "WantedExt/Biology/Biophysics/KCNQSquareLawWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Metabolic networks, molecular biophysics and model selection", "folder": "metabolism-biophysics-and-model-selection"},
   "WantedExt/Biology/Biophysics/LowDimensionalPersistenceWanted": {"to": "Biology/systems-biology", "title": "Chemical reaction network theory"},
   "WantedExt/Biology/Biophysics/MonotoneFeedbackMultistabilityWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Multistationarity and uniqueness of equilibria"},
   "WantedExt/Biology/Biophysics/MultistationarityDegreeCriterionWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Multistationarity and uniqueness of equilibria"},
