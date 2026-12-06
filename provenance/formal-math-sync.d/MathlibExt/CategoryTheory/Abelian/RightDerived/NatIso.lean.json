@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"backport":"pending","disposition":"diverged","path":"MathlibExt/CategoryTheory/Abelian/RightDerived/NatIso.lean","published_sha256":"d600912150085b233304e42dd95a65757f8dfe02497885966567285bb97daf85","rationale":"Retain the complete published natural-isomorphism constructor, generality and original notices; the two supplied-resolution component laws invoke that same public constructor by its qualified name.","upstream_commit":"9a495da20622876d4a72852b4de7e0921e976bc0","upstream_sha256":"2092018b657071918d8f4a5cfc4058a141f381ecba70d98afa39ca34bd515626"}
+  ]
+}
