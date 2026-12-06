@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/CircularFlowOddRegularGraphsOpenGardenProblem59997Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "599fbf36691b0334ed6ed99ef0eb251bbd6cd5b7366cb5a62ecf3650fa997969", "rationale": "ATLAS-side docstring edit not in formal-math (#9876): the docstrings state the normalisation and counting conventions of their definitions (Set.ncard and Nat.card give 0 on infinite sets; ENNReal inverts 0 to infinity). No statement changes. Also: the IsRGraph docstring says that degrees and cut sizes are natural cardinalities, 0 when infinite. Also: Move the proved `circularFlowOddRegularGraphs_refuted` to MathlibExt/GraphTheory/CircularFlowOddRegularGraphsOpenGardenProblem59997.lean and re-export it here.", "upstream_sha256": "580ac3c0f54140f030b1ad914c41ffc658233a1afdc498d881e74049552fba5a"}
+  ]
+}
