@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLIterateBasic
 public import MathlibExt.NumberTheory.GeneralizedHofstadterGaloisInsertion
 public import MathlibExt.NumberTheory.GeneralizedHofstadterIterateCounts
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLSuccComparison
+public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFIterateEventuallyLtOfRootPowLt
 
 /-!
 # Pointwise order of generalized Hofstadter functions
@@ -29,7 +30,9 @@ Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), 
 (arXiv:2410.00529; TeX source read for the definitions). The theorem `hofL_iterate_basic` is
 proved in `MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLIterateBasic`. The theorem
 `hofL_succ_comparison` is proved in
-`MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLSuccComparison`.
+`MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLSuccComparison`. The theorem
+`hofstadterF_iterate_eventually_lt_of_root_pow_lt` is proved in
+`MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofstadterFIterateEventuallyLtOfRootPowLt`.
 
 For `k ≥ 1`, `F_k(0) = 0` and `F_k(n) = n - F_k^k(n - 1)` (`hofstadterF`; exponents are
 iterates, written `f^[j]`). `F_2` is Hofstadter's `G` and `F_3` is `H`. The substitution
@@ -78,20 +81,6 @@ public theorem_wanted hofstadter_limits {k : ℕ} (hk : 1 ≤ k) (j : ℕ) {α �
         Tendsto (fun n : ℕ => (hofCount k (· = i) n : ℝ) / n) atTop (𝓝 (α ^ (k + i - 1)))) ∧
       Tendsto (fun n : ℕ => (hofCount k (· = k) n : ℝ) / n) atTop (𝓝 (α ^ (k - 1))) ∧
       α ^ (k - 1) = β - 1
-
-/-- **Eventual order of iterated Hofstadter functions from their growth rates.** Let $k, k' \ge 1$
-and $j, j' \ge 0$, let $F_k$ be the generalized Hofstadter function, write $F_k^i$ for its
-$i$-fold iterate, let $\alpha > 0$ be a root of $X^k + X - 1$, and let $\alpha' > 0$ be a root of
-$X^{k'} + X - 1$. If $\alpha^j < \alpha'^{j'}$, then $F_k^j(n) < F_{k'}^{j'}(n)$ for all
-sufficiently large $n$.
-
-Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
-Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-Corollary 16 (`jis-2026-26.3.3-cor-16`). -/
-public theorem_wanted hofstadterF_iterate_eventually_lt_of_root_pow_lt {k k' : ℕ} (hk : 1 ≤ k)
-    (hk' : 1 ≤ k') (j j' : ℕ) {α α' : ℝ} (hα : 0 < α ∧ α ^ k + α - 1 = 0)
-    (hα' : 0 < α' ∧ α' ^ k' + α' - 1 = 0) (hlt : α ^ j < α' ^ j') :
-    ∀ᶠ n in atTop, (hofstadterF k)^[j] n < (hofstadterF k')^[j'] n
 
 /-- **Eventual order of iterates of consecutive Hofstadter functions.** Let $k \ge 1$, let $F_k$ be
 the generalized Hofstadter function, write $F_k^i$ for its $i$-fold iterate, let $\alpha > 0$ be
