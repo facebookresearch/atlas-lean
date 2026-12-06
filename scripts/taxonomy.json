@@ -22785,6 +22785,7 @@
   "WantedExt/Biology/CrossBasisExposureLagResponseWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/DelayedViscoelasticWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
   "WantedExt/Biology/DepthCharacterizationWanted": {"to": "Biology/coalescent-theory", "title": "Multispecies coalescent"},
+  "WantedExt/Biology/DirichletDependenceRatioWanted": {"to": "Biology/bioinformatics/sequence-design-and-binding-prediction", "title": "Sequence and structure models"},
   "WantedExt/Biology/DriveResistanceTransmissionWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Selection, gene drives, and polygenic adaptation"},
   "WantedExt/Biology/ElementaryFluxPatternsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
   "WantedExt/Biology/ElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Elementary flux modes"},

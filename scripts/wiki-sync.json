@@ -165599,6 +165599,7 @@
 "WantedExt.Biology.DepthCharacterizationWanted.WellFormed": "6fcee2ba39de8e3e",
 "WantedExt.Biology.DepthCharacterizationWanted.depth": "48b0c6970ff17069",
 "WantedExt.Biology.DepthCharacterizationWanted.producesAnomalies_iff_depth_ge_three": "f37fb706712c9c43",
+"WantedExt.Biology.DirichletDependenceRatioWanted.dirichletDependenceRatio_spec": "a1eb8701a5fcb6a3",
 "WantedExt.Biology.DriveResistanceTransmissionWanted.Diploid": "7d8fbad37f4dd4b5",
 "WantedExt.Biology.DriveResistanceTransmissionWanted.cisFrequency": "48714578edb92ff2",
 "WantedExt.Biology.DriveResistanceTransmissionWanted.copies": "9c0e0df6103176ee",
