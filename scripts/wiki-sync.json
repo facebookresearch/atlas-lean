@@ -93863,6 +93863,7 @@
 "MathlibExt.GameTheory.BayesianGame.marginal": "51a70d2cb7b51f1d",
 "MathlibExt.GameTheory.BayesianGame.marginal_pos": "02bd7f91d2a5450e",
 "MathlibExt.GameTheory.BayesianGame.update_action_eq": "ad1191c0ee134c06",
+"MathlibExt.GameTheory.BayesianSmoothnessWanted.expected_socialCost_le_of_smooth": "81dc47ccd7bf3dcf",
 "MathlibExt.GameTheory.BlackwellApproachability.average": "209b93003e130529",
 "MathlibExt.GameTheory.BlackwellApproachability.blackwell_expected_approachability": "0b1f9f762ffe07ca",
 "MathlibExt.GameTheory.BlackwellApproachability.blackwell_response_iff_halfspace": "9277c02984c6b026",
