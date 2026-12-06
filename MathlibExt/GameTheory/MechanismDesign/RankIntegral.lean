@@ -16,10 +16,13 @@ import Mathlib.Tactic.Ring
 
 /-! # Rank integration and the top-tail boundary term
 
-For the second-smallest of `n+2` uniform quantiles, the rank density is
-`(n+2)(n+1) q (1-q)^n`. Multiplying by a value quantile `R(q)/q` gives the
-weighted revenue integral below. Integration by parts compares it to the
-slope at the smallest quantile and retains the boundary term at `0+`.
+For `n+2` quantiles drawn independently, each uniform on the unit interval, the second-smallest
+has density `(n+2)(n+1) q (1-q)^n` on `[0, 1]` and none outside. Weighting a curve `r` by this
+density divided by `q` gives the integral `(n+2)(n+1) ∫₀¹ r(q) (1-q)^n dq`. Integration by parts
+(`integral_secondRankRevenue_eq`) writes it as the boundary contribution `(n+2) r(0)` plus a slope
+integral. The statements here are identities about these integrals for real functions; reading
+them as expected auction payments needs an identification of bids with quantiles that is not
+made in this file.
 -/
 
 @[expose] public section
@@ -29,8 +32,12 @@ open scoped Interval
 
 namespace MathlibExt.GameTheory.MechanismDesign.BulowKlemperer
 
-/-- The analytic rank identity, stated for a continuous endpoint extension of the
-raw revenue curve. The two-sided value at `1` is irrelevant because the weight is zero. -/
+/-- **Integration by parts against the second-rank weight.** Let `n` be a natural number, let
+`r` be continuous on `[0, 1]` with right derivative `s q` at every `0 < q < 1`, and let `s` be
+interval integrable on `[0, 1]`. Then
+`(n+2)(n+1) ∫₀¹ r(q) (1-q)^n dq = (n+2) r(0) + (n+2) ∫₀¹ s(q) (1-q)^(n+1) dq`.
+The boundary multiplier `(1-q)^(n+1)` equals `1` at `0` and vanishes at `1`, so only `r(0)`
+appears; continuity of `r` on `[0, 1]`, including at `1`, is still a hypothesis. -/
 theorem integral_secondRankRevenue_eq (n : ℕ) {r s : ℝ → ℝ}
     (hr : ContinuousOn r (Icc (0 : ℝ) 1))
     (hs : IntervalIntegrable s volume 0 1)
@@ -63,8 +70,10 @@ theorem integral_secondRankRevenue_eq (n : ℕ) {r s : ℝ → ℝ}
   rw [hfun, intervalIntegral.integral_const_mul] at hp
   linear_combination -((n : ℝ) + 2) * hp
 
-/-- A linear raw revenue curve (a deterministic positive value) gives equality: the
-normalized second-rank revenue agrees with its constant slope. -/
+/-- **Linear curves.** For `r(q) = c q` with any real `c` and every natural `n`,
+`(n+2)(n+1) ∫₀¹ c q (1-q)^n dq = c`: the boundary contribution is zero and the slope integral
+gives `c`. For `c > 0` this is the raw revenue curve of the deterministic value `c`; that
+reading is an application, not part of the statement. -/
 theorem constant_value_rank_eq (n : ℕ) (c : ℝ) :
     ((n : ℝ) + 2) * ((n : ℝ) + 1) * (∫ q in (0 : ℝ)..1, (c * q) * (1-q)^n) = c := by
   have h := integral_secondRankRevenue_eq n (r := fun q => c*q) (s := fun _ => c)
@@ -88,8 +97,12 @@ theorem constant_value_rank_eq (n : ℕ) (c : ℝ) :
   have hne : (n : ℝ) + 2 ≠ 0 := by positivity
   field_simp
 
-/-- With equal revenue `R(q)=a`, the slope term vanishes but the second rank earns
-`(n+2) a`. This prevents dropping the top-tail offset in the unbounded case. -/
+/-- **Constant curves.** For the constant curve `r(q) = a` with any real `a` and every natural
+`n`, `(n+2)(n+1) ∫₀¹ a (1-q)^n dq = (n+2) a`. The slope integral vanishes, and the whole value is
+the boundary contribution `(n+2) r(0)` of `integral_secondRankRevenue_eq`, so that term cannot be
+dropped in general. The statement concerns an integral, not a payment. For `a > 0`, the law
+with value `a / q` at quantiles `0 < q ≤ 1` has revenue `a` on those quantiles. The continuous
+curve here takes that right limit at zero; it is not the raw curve’s assigned value at zero. -/
 theorem equalRevenue_rank_eq (n : ℕ) (a : ℝ) :
     ((n : ℝ) + 2) * ((n : ℝ) + 1) * (∫ q in (0 : ℝ)..1, a * (1-q)^n) =
       ((n : ℝ) + 2) * a := by

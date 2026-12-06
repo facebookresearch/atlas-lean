@@ -45,7 +45,10 @@ private lemma map_rank (m : ℕ) (i : Fin m) :
     rw [h, quantileLaw, Measure.restrict_congr_set he]
   exact (hasLaw_orderStatistic_betaMeasure (fun j => measurable_pi_apply j) hind hμ i).map_eq
 
-/-- The winning uniform report among `n+2` bidders has density `(n+2) x^(n+1)`. -/
+/-- **The law of the highest of `n+2` uniform reports.** Let the `n+2` reports be independent,
+each with law `quantileLaw`, the uniform law on the unit interval. The highest report,
+`t (vickreyWinner t)`, has density `(n+2) x^(n+1)` relative to `quantileLaw`, so it has no mass
+outside the unit interval. For two reports the density is `2x`. -/
 theorem highestUnitLaw (n : ℕ) :
     (Measure.pi fun _ : Fin (n+2) => quantileLaw).map
       (fun t => t (vickreyWinner t)) =
@@ -60,8 +63,11 @@ theorem highestUnitLaw (n : ℕ) :
     betaMeasure_nat_eq_withDensity (n+1) 0]
   simp [quantileLaw, Nat.cast_add, add_assoc]
 
-/-- The runner-up uniform report among `n+2` bidders has density
-`(n+2)(n+1)(1-x)x^n`. -/
+/-- **The law of the second-highest of `n+2` uniform reports.** Let the `n+2` reports be
+independent, each with law `quantileLaw`, the uniform law on the unit interval. The
+second-highest report, `vickreyPrice t`, has density `(n+2)(n+1) (1-x) x^n` relative to
+`quantileLaw`, so it has no mass outside the unit interval. For two reports the density is
+`2(1-x)`. -/
 theorem secondHighestUnitLaw (n : ℕ) :
     (Measure.pi fun _ : Fin (n+2) => quantileLaw).map (fun t => vickreyPrice t) =
       quantileLaw.withDensity
