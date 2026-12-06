@@ -36,8 +36,8 @@ open Cslib.Complexity Turing Function TM2Program BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 
 -- Raw bit strings. This abbreviation and the helpers `polyConst`, `polyFromRaw`, `polyDecode`,
--- `polyEncode`, `polySize` and `polyLengthLe` are public, without pages, for reuse in other
--- modules.
+-- `polyEncode`, `polySize` and `polyLengthLe` are public, without pages, for reuse in
+-- `CSLibExt.Complexity.KeyTheorems.PolynomialHierarchyCollapse`.
 abbrev Bits := List Bool
 
 -- A constant map on raw bit strings is polynomial-time.
