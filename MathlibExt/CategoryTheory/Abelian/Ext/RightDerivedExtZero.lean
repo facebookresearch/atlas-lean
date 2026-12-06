@@ -249,7 +249,11 @@ def homologyData (n : ℕ) : ((mappedCocomplex.{w} Z I).sc n).LeftHomologyData :
       hπ := by
         have hf'' : h.hi.lift (KernelFork.ofι S.f S.zero) =
             AddCommGrpCat.ofHom S.abToCycles := hf'
-        simpa only [← hf''] using cycleToExt_isCokernel.{w} Z I n }
+        exact CokernelCofork.isColimitOfIsColimitOfIff'
+          (cycleToExt_isCokernel.{w} Z I n)
+          (h.hi.lift (KernelFork.ofι S.f S.zero)) (by
+            intro W k
+            rw [hf'']) }
 
 /-- The small resolution comparison uses the native abelian-group
 kernel chart for its cycles. -/
@@ -384,9 +388,12 @@ def resolutionHomologyMapData (n : ℕ) :
         J.extMk (cycleHom.{w} Z J n (resolutionCyclesMap.{w} Z I J φ n x))
           (n + 1) rfl (cycleHom_condition.{w} Z J n
             (resolutionCyclesMap.{w} Z I J φ n x))
-    simpa only [cycleHom_resolutionCyclesMap] using
-      I.extMk_comp_mk₀ (cycleHom.{w} Z I n x) (n + 1) rfl
-        (cycleHom_condition.{w} Z I n x) φ
+    have hcycle : cycleHom.{w} Z J n (resolutionCyclesMap.{w} Z I J φ n x) =
+        cycleHom.{w} Z I n x ≫ φ.hom.f n :=
+      cycleHom_resolutionCyclesMap.{w} Z I J φ n x
+    rw [hcycle]
+    exact I.extMk_comp_mk₀ (cycleHom.{w} Z I n x) (n + 1) rfl
+      (cycleHom_condition.{w} Z I n x) φ
 
 /-- The actual derived coefficient map commutes with the small
 resolution-to-Ext comparison. -/
@@ -419,8 +426,26 @@ theorem rightDerivedObjIso_naturality (n : ℕ) :
       ((J.isoRightDerivedObj G n).hom ≫ (homologyData.{w} Z J n).homologyIso.hom) =
     ((I.isoRightDerivedObj G n).hom ≫ (homologyData.{w} Z I n).homologyIso.hom) ≫
       AddCommGrpCat.ofHom ((Ext.mk₀.{w} f).postcomp Z (add_zero n))
-  simpa only [Category.assoc, hcancel, hφH] using
-    congrArg (fun a ↦ (I.isoRightDerivedObj G n).hom ≫ a) hhom
+  calc
+    _ = (I.isoRightDerivedObj G n).hom ≫ ShortComplex.homologyMap θ ≫
+        (homologyData.{w} Z J n).homologyIso.hom := by
+      calc
+        _ = (I.isoRightDerivedObj G n).hom ≫ (ShortComplex.homologyMap θ ≫
+            ((J.isoRightDerivedObj G n).inv ≫
+              ((J.isoRightDerivedObj G n).hom ≫
+                (homologyData.{w} Z J n).homologyIso.hom))) :=
+          (Category.assoc _ _ _).trans
+            (congrArg (fun a ↦ (I.isoRightDerivedObj G n).hom ≫ a)
+              (Category.assoc _ _ _))
+        _ = _ := congrArg
+          (fun a ↦ (I.isoRightDerivedObj G n).hom ≫ ShortComplex.homologyMap θ ≫ a) hcancel
+    _ = ((I.isoRightDerivedObj G n).hom ≫ (homologyData.{w} Z I n).homologyIso.hom) ≫
+        AddCommGrpCat.ofHom ((Ext.mk₀.{w} f).postcomp Z (add_zero n)) := by
+      have hnat := congrArg (fun a ↦ (I.isoRightDerivedObj G n).hom ≫ a) hhom
+      have hH := congrArg
+        (fun a ↦ (I.isoRightDerivedObj G n).hom ≫
+          (homologyData.{w} Z I n).homologyIso.hom ≫ a) hφH
+      exact hnat.trans (hH.trans (Category.assoc _ _ _).symm)
 
 end CategoryTheory.Abelian.ExtZeroResolution
 

@@ -148,12 +148,16 @@ theorem mapInjectiveResolution_inverse_augmentation {Y : C}
           F.mapDerivedCategory.map (CategoryTheory.inv (DerivedCategory.Q.map I.ι')) =
         CategoryTheory.inv (DerivedCategory.Q.map a) ≫
           F.mapDerivedCategoryFactors.inv.app ((CochainComplex.singleFunctor C 0).obj Y) := by
+    have hnat := F.mapDerivedCategoryFactors.inv.naturality I.ι'
+    change DerivedCategory.Q.map a ≫
+        F.mapDerivedCategoryFactors.inv.app I.cochainComplex =
+      F.mapDerivedCategoryFactors.inv.app ((CochainComplex.singleFunctor C 0).obj Y) ≫
+        F.mapDerivedCategory.map (DerivedCategory.Q.map I.ι') at hnat
     apply (cancel_epi (DerivedCategory.Q.map a)).1
     change DerivedCategory.Q.map a ≫
         (F.mapDerivedCategoryFactors.inv.app I.cochainComplex ≫
           F.mapDerivedCategory.map (CategoryTheory.inv (DerivedCategory.Q.map I.ι'))) = _
-    rw [← Category.assoc, F.mapDerivedCategoryFactors.inv.naturality I.ι',
-      Category.assoc, ← F.mapDerivedCategory.map_comp]
+    rw [← Category.assoc, hnat, Category.assoc, ← F.mapDerivedCategory.map_comp]
     simp only [IsIso.hom_inv_id, Functor.map_id, Category.comp_id,
       IsIso.hom_inv_id_assoc]
   rw [← Category.assoc, htransport, Category.assoc,
@@ -206,12 +210,29 @@ theorem mapInjectiveResolution_Qh_reader {Y : C}
       𝟙 _ := by
     simpa only [Functor.mapHomotopyCategoryFactors_hom_app, Category.comp_id] using
       (F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).inv_hom_id_app I.cochainComplex
+  have hiQ : DerivedCategory.Qh.map
+      ((F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).inv.app I.cochainComplex) =
+        𝟙 _ := by
+    rw [hi]
+    exact DerivedCategory.Qh.map_id _
   have hfactor := congrArg
     (fun k ↦ k ≫ DerivedCategory.Qh.map
       ((HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
         (F.mapInjectiveResolutionTo I J)))
     (F.mapDerivedCategoryFactorsh_hom_app I.cochainComplex)
-  simp only [Category.assoc, hi, Functor.map_id, Category.comp_id] at hfactor
+  rw [hiQ] at hfactor
+  simp only [Category.assoc, Category.comp_id] at hfactor
+  change F.mapDerivedCategoryFactorsh.hom.app
+      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I.cochainComplex) ≫
+        DerivedCategory.Qh.map
+          ((HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
+            (F.mapInjectiveResolutionTo I J)) =
+    F.mapDerivedCategory.map (eC.hom.app I.cochainComplex) ≫
+      F.mapDerivedCategoryFactors.hom.app I.cochainComplex ≫
+        eD.inv.app ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I.cochainComplex) ≫
+          DerivedCategory.Qh.map
+            ((HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
+              (F.mapInjectiveResolutionTo I J)) at hfactor
   have hq := eD.inv.naturality (F.mapInjectiveResolutionTo I J)
   change DerivedCategory.Q.map (F.mapInjectiveResolutionTo I J) ≫
       eD.inv.app J.cochainComplex =
