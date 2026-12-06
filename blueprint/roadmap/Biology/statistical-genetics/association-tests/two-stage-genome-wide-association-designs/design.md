@@ -1,4 +1,5 @@
 # Design
 
-Design coordinates: stage-one case fraction, control fraction, first-stage threshold,
-and joint threshold. Equal allocation means `d 0 = d 1 = π`.
+A design `(p, q, c₁, c₂)`: the fractions `p` of cases and `q` of controls genotyped in
+stage one, the first-stage threshold `c₁` and the joint threshold `c₂`. Equal allocation is
+`p = q = π`.
