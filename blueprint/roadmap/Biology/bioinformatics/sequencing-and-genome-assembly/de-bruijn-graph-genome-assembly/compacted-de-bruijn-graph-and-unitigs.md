@@ -14,14 +14,14 @@
 
 BCALM 2 computes the compacted graph directly from the $k$-mers of a read set in low memory by distributing $k$-mers into buckets by minimizers, compacting within buckets in parallel, and gluing unitig fragments across buckets.
 
-## Depends on
-
-- [The k-mers of a string](kmers.md)
-- [De Bruijn multigraph of a string](de-bruijn-edges.md)
-
 ## Expansion
 
 Within a non-branching path the successor of each $k$-mer is unique, so no assembly decision is lost by merging it with its successor; any branching (a $k$-mer with two possible extensions or two predecessors) ends the unitig. Maximal non-branching paths are disjoint because a vertex with in- and out-degree $1$ lies on exactly one maximal such path, and branching vertices start or end paths. Property 2 follows because contraction only removes vertices whose single in-edge and single out-edge are merged into the label. The minimizer partition lets each bucket be processed independently: a $k$-mer can be compacted with a neighbor in the same bucket immediately, and unitig ends that straddle buckets are joined in a final gluing pass.
+
+Statement prerequisites:
+
+- [The k-mers of a string](kmers.md)
+- [De Bruijn multigraph of a string](de-bruijn-edges.md)
 
 ## Sources
 
