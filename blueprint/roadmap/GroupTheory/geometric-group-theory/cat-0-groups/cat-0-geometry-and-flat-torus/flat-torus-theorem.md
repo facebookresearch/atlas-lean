@@ -16,7 +16,7 @@ If a free abelian group $A \cong \mathbb{Z}^n$ acts properly by semisimple isome
 
 3. The quotient $\mathbb{E}^n / A$ is a flat $n$-torus (in particular, the translation lattice $A \hookrightarrow \mathbb{R}^n$ is discrete and cocompact, so $A$ is undistorted in $X$).
 
-4. (**Normalizer and virtual direct factor — Theorem II.7.1(4)–(5).**) Every isometry of $X$ normalizing $A$ preserves $\operatorname{Min}(A)$ and its product splitting $Y \times \mathbb{E}^n$ (Theorem II.7.1(4)). Moreover, if a group $\Gamma$ of isometries of $X$ normalizes $A$, then $\Gamma$ has a finite-index subgroup that centralizes $A$; and if $\Gamma$ is finitely generated, then $\Gamma$ has a finite-index subgroup containing $A$ as a direct factor (Theorem II.7.1(5)).
+4. (**Normalizer and virtual direct factor — Theorem II.7.1(4)–(5).**) Every isometry of $X$ normalizing $A$ preserves $\operatorname{Min}(A)$ and its product splitting $Y \times \mathbb{E}^n$ (Theorem II.7.1(4)). Moreover, if a group $\Gamma$ of isometries of $X$ normalizes $A$, then $\Gamma$ has a finite-index subgroup that centralizes $A$; and if $\Gamma$ is finitely generated and contains $A$, then $\Gamma$ has a finite-index subgroup containing $A$ as a direct factor (Theorem II.7.1(5)).
 
 ## Expansion
 
@@ -25,7 +25,7 @@ Decompose the proof (Bridson–Haefliger, Chapter II.7) into:
 1. **Product decomposition of $\operatorname{Min}(g)$ for a single hyperbolic isometry**: using the Flat Strip Theorem to split $\operatorname{Min}(g) \cong Y_g \times \mathbb{R}$.
 2. **Induction on the rank $n$ of $A \cong \mathbb{Z}^n$**: commuting semisimple isometries preserve $\operatorname{Min}(a_1) \cong Y_1 \times \mathbb{R}$ and act as product isometries $(g', \tau)$, allowing induction on the $Y_1$-factor.
 3. **Properness gives a lattice**: properness of the $A$-action on $X$ forces the translation homomorphism $A \to \mathbb{R}^n$ to have discrete cocompact image of full rank $n$.
-4. **Normalizer finiteness and virtual direct splitting**: a normalizing group $\Gamma$ acts on the discrete lattice $A \cong \mathbb{Z}^n$ by Euclidean isometries (hence through a finite orthogonal group $\operatorname{Isom}(\mathbb{E}^n) \cap \mathrm{GL}_n(\mathbb{Z})$), yielding a finite-index centralizer and, via the transfer/splitting of finite-kernel translation extensions for finitely generated $\Gamma$, a finite-index subgroup containing $A$ as a direct factor.
+4. **Normalizer finiteness and virtual direct splitting**: a normalizing group $\Gamma$ acts on the discrete lattice $A \cong \mathbb{Z}^n$ by Euclidean isometries (hence through a finite orthogonal group $\operatorname{Isom}(\mathbb{E}^n) \cap \mathrm{GL}_n(\mathbb{Z})$), yielding a finite-index centralizer and, for finitely generated $\Gamma \supseteq A$, a finite-index subgroup containing $A$ as a direct factor (Bridson–Haefliger, proof of Theorem II.7.1(5)).
 
 ## Depends on
 

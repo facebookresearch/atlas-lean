@@ -13,7 +13,7 @@ Every $\mathrm{CAT}(0)$ group $\Gamma$ is finitely presented with at most quadra
 
 Decompose into modular results following Bridson–Haefliger:
 
-1. **Semisimplicity (Proposition II.6.10(2))**: cocompactness and proper discontinuity force the displacement infimum $\inf_{x \in X} d(x, gx)$ to be attained in a compact fundamental domain $K$, ruling out parabolic isometries.
+1. **Semisimplicity (Proposition II.6.10(2))**: cocompactness and proper discontinuity force the displacement infimum $\inf_{x \in X} d(x, gx)$ to be attained at some point of $X$, ruling out parabolic isometries.
 2. **Finitely many conjugacy classes of finite subgroups (Corollary II.2.8(2))**: by the Cartan fixed-point theorem every finite subgroup fixes a point, hence is conjugate into the stabilizer of a point in $K$; properness of the action yields only finitely many distinct point stabilizers meeting $K$.
 3. **Finite presentation and quadratic Dehn function (Theorem III.$\Gamma$.1.1(1)–(2))**: radial geodesic combing toward a basepoint $x_0$ together with $\mathrm{CAT}(0)$ convexity fills loops of length $n$ with $O(n^2)$ triangles of bounded perimeter.
 4. **Solvable word and conjugacy problems (Theorem III.$\Gamma$.1.1(3)–(4))**: effective quadratic isoperimetric bound decides the word problem, while semisimplicity plus bounded-width flat-strip comparison bounds the length of minimal conjugators.

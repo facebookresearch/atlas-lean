@@ -1,4 +1,4 @@
-# Local isometric embedding of special cube complexes into RAAG Salvetti complexes
+# Local isometries of special cube complexes into RAAG Salvetti complexes
 
 A compact locally $\mathrm{CAT}(0)$ cube complex $X$ is special if and only if $X$ admits a combinatorial local isometry $\varphi : X \to S_\Gamma$ into the Salvetti complex of a right-angled Artin group $A_\Gamma$ on a finite graph $\Gamma$, inducing an injective homomorphism $\pi_1(X) \hookrightarrow A_\Gamma$.
 
@@ -15,7 +15,7 @@ $$
 
 is injective.
 
-**Proof outline.** Given (2), pulling back the hyperplanes of $S_\Gamma$ (which are embedded, two-sided, non-self-osculating, and non-inter-osculating because $S_\Gamma$ has one vertex and edges labeled by distinct generators) shows that $X$ inherits all four specialness conditions. Conversely, given (1), choose a transverse orientation on every hyperplane of $X$ (possible by two-sidedness) and map every oriented $1$-cell dual to hyperplane $H$ to the oriented loop $e_H$ in $S_\Gamma$ for the crossing graph $\Gamma$. No self-intersection ensures distinct coordinates of any $k$-cube map to distinct mutually crossing hyperplanes (spanning a $k$-clique of $\Gamma$), extending $\varphi$ cubically across all higher cubes. No direct self-osculation and no inter-osculation ensure that the induced map on every vertex link $\operatorname{Lk}(v, X) \to \operatorname{Lk}(x_0, S_\Gamma)$ is an embedding onto a full subcomplex, which is precisely the condition for $\varphi$ to be a local isometry.
+**Proof outline.** Given (2), pulling back the hyperplanes of $S_\Gamma$ (which are embedded, two-sided, not directly self-osculating, and non-inter-osculating because $S_\Gamma$ has one vertex and edges labeled by distinct generators) shows that $X$ inherits all four specialness conditions. Conversely, given (1), choose a transverse orientation on every hyperplane of $X$ (possible by two-sidedness) and map every oriented $1$-cell dual to hyperplane $H$ to the oriented loop $e_H$ in $S_\Gamma$ for the crossing graph $\Gamma$. No self-intersection ensures distinct coordinates of any $k$-cube map to distinct mutually crossing hyperplanes (spanning a $k$-clique of $\Gamma$), extending $\varphi$ cubically across all higher cubes. No direct self-osculation and no inter-osculation ensure that the induced map on every vertex link $\operatorname{Lk}(v, X) \to \operatorname{Lk}(x_0, S_\Gamma)$ is an embedding onto a full subcomplex, which is precisely the condition for $\varphi$ to be a local isometry.
 
 ## Depends on
 

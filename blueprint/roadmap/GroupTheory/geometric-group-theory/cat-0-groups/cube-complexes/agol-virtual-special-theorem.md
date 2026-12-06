@@ -2,7 +2,7 @@
 
 Every word-hyperbolic group $G$ that acts properly and cocompactly by cubical isometries on a $\mathrm{CAT}(0)$ cube complex is virtually special, resolving Thurston's Virtual Haken and Virtual Fibering Conjectures for closed hyperbolic $3$-manifolds.
 
-**Theorem (Agol, 2013; with Groves–Manning).** Let $G$ be a **word-hyperbolic** group acting properly discontinuously and cocompactly by isometries on a $\mathrm{CAT}(0)$ cube complex $X$. Then $G$ has a finite-index subgroup $G_0 \le G$ that acts freely on $X$ with quotient $X / G_0$ a compact special cube complex (in particular, $G$ is virtually special).
+**Theorem (Agol, 2013; with Groves–Manning).** Let $G$ be a **word-hyperbolic** group acting properly discontinuously and cocompactly by cubical automorphisms on a $\mathrm{CAT}(0)$ cube complex $X$. Then $G$ has a finite-index subgroup $G_0 \le G$ that acts freely on $X$ with quotient $X / G_0$ a compact special cube complex (in particular, $G$ is virtually special).
 
 **Sharpness of hyperbolicity.** Word-hyperbolicity is essential: the Burger–Mozes simple groups (2000) act properly and cocompactly on products of two trees (a $2$-dimensional $\mathrm{CAT}(0)$ cube complex) yet are not residually finite and hence not virtually special.
 
@@ -27,7 +27,7 @@ Decompose Agol's proof (2013) into four major components:
 ## Proof depends on
 
 - [Hyperplanes and halfspaces in CAT(0) cube complexes](hyperplanes-and-halfspaces-in-cat0-cube-complexes.md)
-- [Local isometric embedding of special cube complexes into RAAG Salvetti complexes](haglund-wise-special-embedding-into-raags.md)
+- [Local isometries of special cube complexes into RAAG Salvetti complexes](haglund-wise-special-embedding-into-raags.md)
 - [Linearity and quasiconvex subgroup separability of virtually special groups](virtually-special-groups-and-separability.md)
 
 ## Sources
