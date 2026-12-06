@@ -26349,7 +26349,6 @@
   "WantedExt/Topology/DihedralQuandleRackHomologyAMR103Problem0108Wanted": {"to": "Topology/knot-theory", "title": "Rack and quandle homology"},
   "WantedExt/Topology/FamiliesOfMapsB01Wanted": {"to": "Topology/algebraic-topology/homotopy-theory", "title": "Adapting families of maps to open covers"},
   "WantedExt/Topology/FanTightnessNotWeakSSPAMR134Problem0040Wanted": {"to": "Topology/general-topology", "title": "Selection principles"},
-  "WantedExt/Topology/FormalGroupHeightWanted": {"to": "Topology/algebraic-topology/complex-oriented-cohomology", "title": "Height of a formal group law"},
   "WantedExt/Topology/HilbertSmith3DWanted": {"to": "Topology/manifolds-geometric-topology", "title": "Hilbert–Smith conjecture"},
   "WantedExt/Topology/HopfInvariantOneWanted": {"to": "Topology/algebraic-topology/homotopy-theory", "title": "Hopf invariant one"},
   "WantedExt/Topology/KnotGroupEpimorphismsOWR2089Problem001Wanted": {"to": "Topology/knot-theory", "title": "Knot groups"},
