@@ -32,7 +32,8 @@ effect in another population.
 
 Sources: Hernán and Robins, *Causal Inference: What If*, January 2, 2025 text, §2.3
 “Standardization” and Fine Point 4.2 “Transportability”, p. 50;
-Huitfeldt, Stensrud and Suzuki, “Risk difference”, Eq. (1)
+Huitfeldt, Stensrud and Suzuki, “On the collapsibility of measures of effect in the counterfactual
+causal framework”, Emerging Themes in Epidemiology (2019), section “Risk difference”, Eq. (1)
 (https://pmc.ncbi.nlm.nih.gov/articles/PMC6322247/), which gives the corresponding formula for
 potential-outcome risks. The related absolute interaction contrast is defined by VanderWeele
 and Knol (2014), *A Tutorial on Interaction*, §1.2, Eq. (2). -/
