@@ -23,8 +23,8 @@ can be solved for either mechanism given the other. For fixed `ρ > 0`, `D`,
 `Rw` and `Ω ∈ (0, 1)`, immune evasion and the transmissibility increase trade
 off: `ε` is strictly decreasing in `τ`, with the closed forms at `τ = 0` and
 `ε = 0`; a pair is admissible (`ε ≤ 1`) exactly for
-`1 + τ ≥ (1 - Ω) * (1 + ρ * D / Rw)`; and the evasion needed to explain a fixed
-advantage decreases as population immunity `Ω` increases.
+`1 + τ ≥ (1 - Ω) * (1 + ρ * D / Rw)`; and, when `1 + τ < 1 + ρ * D / Rw`, the evasion
+needed to explain a fixed advantage strictly decreases as population immunity `Ω` increases.
 
 The setup bound `ε ≤ 1` is not assumed: it is the left-hand side of the
 admissibility equivalence. The normalized identity is stated for `S ∈ (0, 1]`;
@@ -58,8 +58,8 @@ reproduction number `Rw = β * S * D`, and immune fraction `Ω = 1 - S`: the
 normalized identity `ρ * D / Rw = (1 + τ) * (1 + ε * Ω / (1 - Ω)) - 1` holds,
 for `0 < Ω` both explicit solutions hold, and for `0 < Ω` with `ρ > 0` the
 transmissibility–evasion tradeoff (`ε` strictly decreasing in `τ`), the closed
-forms at `τ = 0` and `ε = 0`, the admissibility equivalence, and the decrease
-of the required evasion in `Ω` hold.
+forms at `τ = 0` and `ε = 0`, the admissibility equivalence, and, for
+`1 + τ < 1 + ρ * D / Rw`, the decrease of the required evasion in `Ω` hold.
 
 Source: Viana et al. (2022), Methods and Fig. 4. -/
 theorem_wanted growthAdvantage_decomposition (β S τ ε D ρ Rw Ω : ℝ)
