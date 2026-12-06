@@ -22,14 +22,12 @@ $\alpha \Gamma_\alpha \alpha^{-1} \subset \Gamma$, $\Gamma \alpha \Gamma = \bigc
 = \bigcup_i \Gamma \alpha \beta_i$, and $\Gamma \alpha \beta_i = \Gamma \alpha \beta_j$ gives
 $\beta_i \beta_j^{-1} \in \Gamma \cap \alpha^{-1} \Gamma \alpha = \Gamma_\alpha$, so $i = j$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Congruence subgroup $\Gamma_0(N)$](../congruence-subgroup-gamma0.md)
 - [Congruence subgroup $\Gamma_1(N)$](../congruence-subgroup-gamma1.md)
-
-## Proof depends on
-
-This node has no prerequisites.
 
 ## Sources
 

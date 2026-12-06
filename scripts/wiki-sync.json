@@ -17899,6 +17899,7 @@
 "CongruenceSubgroup.exists_mem_Gamma0_mul_eq": "3cd64e86e40a93af",
 "CongruenceSubgroup.exists_mem_Gamma1_mul_eq": "0996438f38f78a78",
 "CongruenceSubgroup.exists_mem_Gamma_map_eq_of_not_dvd": "be38abd7337e74bf",
+"CongruenceSubgroup.finiteIndex_inter_conj_and_doubleCoset_decomposition": "a25426c3755df80c",
 "CongruenceSubgroup.finite_setOf_doubleCoset": "dbb544f46842fea3",
 "CongruenceSubgroup.finite_setOf_doubleCoset_heckeT": "b6a42ef7c68104ff",
 "CongruenceSubgroup.finite_setOf_mul_singleton": "df34b5701af94d66",

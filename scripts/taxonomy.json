@@ -25349,6 +25349,7 @@
   "WantedExt/NumberTheory/ComplementarySequencesWanted": {"to": "NumberTheory/integer-sequences/arithmetic-of-sequences", "title": "Complementary sequences"},
   "WantedExt/NumberTheory/CompletelyAdditiveHeightWanted": {"to": "NumberTheory/arithmetic-functions/multiplicative-functions", "title": "Completely additive height functions"},
   "WantedExt/NumberTheory/CompoundSequenceFrobeniusWanted": {"to": "NumberTheory/numerical-semigroups", "title": "Frobenius numbers of compound sequences"},
+  "WantedExt/NumberTheory/CongruenceDoubleCosetWanted": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Modular curves and Hecke operators of level $N$"},
   "WantedExt/NumberTheory/ConsecutiveLargestPrimeFactorsErdosProblem649Wanted": {"to": "NumberTheory/primes-primality/divisibility-factorization", "title": "Largest prime factors of consecutive integers"},
   "WantedExt/NumberTheory/ConsecutiveLcmCountErdosProblem440Wanted": {"to": "NumberTheory/integer-sequences/arithmetic-of-sequences", "title": "Least common multiples of consecutive terms"},
   "WantedExt/NumberTheory/ConsecutiveLcmReversalErdosProblem678Wanted": {"to": "NumberTheory/primes-primality/divisibility-factorization", "title": "Least common multiples of consecutive integers"},
