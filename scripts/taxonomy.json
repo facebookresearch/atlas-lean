@@ -2317,6 +2317,7 @@
   "WantedExt/TheoryOfComputation/LambdaCalculusEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Untyped lambda calculus"},
   "WantedExt/TheoryOfComputation/LockSharingDeadlockAvoidanceWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "WantedExt/TheoryOfComputation/LongChoiceWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "TFNP hierarchies and range avoidance", "folder": "tfnp-hierarchies-and-avoidance"},
+  "WantedExt/TheoryOfComputation/MatrixMultiplicationGameWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Quantitative games"},
   "WantedExt/TheoryOfComputation/McNaughtonWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Rabin and Streett automata"},
   "WantedExt/TheoryOfComputation/MultiTapeBridge": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Computable predicates are decidable by multi-tape machines"},
   "WantedExt/TheoryOfComputation/MultiTapeInfiniteWordsWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
