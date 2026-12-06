@@ -42,8 +42,8 @@ gives `y_t = Σ_{k < p} c_k / K_{t+k}` with the weights `c_k = (1 - a) a^{p-1-k}
 which sum to `1`. Jensen's inequality for the strictly convex function `z ↦ 1/z` on `(0, ∞)`
 gives `x_t = 1 / y_t ≤ Σ_{k < p} c_k K_{t+k}`, strictly when the `K_{t+k}`, `k < p`, are not all
 equal, which for a nonconstant `p`-periodic `K` is the case. Summing over `t < p`, periodicity of
-`K` turns `Σ_t Σ_k c_k K_{t+k}` into `Σ_t K_t`. Stević writes the weights for the backward
-indices, `α_j = (ν - 1) ν^j / (ν^p - 1)` on `K_{t-1-j}`, which are the same numbers.
+`K` turns `Σ_t Σ_k c_k K_{t+k}` into `Σ_t K_t`. Stević's weights `α_j = (ν - 1) ν^j / (ν^p - 1)`
+(his equation (1.7)), on `K_{t+j}` with the index taken modulo `p`, are these `c_j`.
 
 Stević states Theorem 1.3 for `p ≥ 2` and a nonconstant `K`, with the strict inequality; the
 statement here also covers `p = 1` and constant `K`, with the non-strict inequality.
