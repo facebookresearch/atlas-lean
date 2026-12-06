@@ -25121,6 +25121,7 @@
   "WantedExt/GroupTheory/HyperbolicGroupWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Hyperbolic groups"},
   "WantedExt/GroupTheory/HyperbolicPowerSubgroupsKourovka11Problem74Wanted": {"to": "GroupTheory/geometric-group-theory", "title": "Power quotients of hyperbolic groups"},
   "WantedExt/GroupTheory/IAAutomorphismsLinearKourovka15Problem10Wanted": {"to": "GroupTheory/free-groups/automorphisms-of-free-groups", "title": "Linearity of IA-automorphism groups"},
+  "WantedExt/GroupTheory/InducedClassFunctionSpecWanted": {"to": "GroupTheory/characters-of-finite-groups", "title": "Induced characters and Frobenius–Schur indicators"},
   "WantedExt/GroupTheory/InertSubgroupDecidableKourovka19Problem104Wanted": {"to": "GroupTheory/free-groups/subgroups-of-free-groups", "title": "Inert and compressed subgroups of free groups"},
   "WantedExt/GroupTheory/InfiniteSimpleAmenableGroupKourovka15Problem5Wanted": {"to": "GroupTheory/geometric-group-theory", "title": "Finitely generated simple amenable groups"},
   "WantedExt/GroupTheory/IntegerGroupTopologyPowerSumKourovka15Problem79Wanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Group topologies"},
