@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/NumberTheory/Height/ZhangZagierBoundsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a99f673642626031ef8e4f394ce9edff8cdc1af88dff5eed78dc92717c633d3f", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: Move the proved `zhangZagierEssentialMinimum_pos` to MathlibExt/NumberTheory/Height/ZhangZagierBoundsZhangZagierEssentialMinimumPos.lean and re-export it here.", "upstream_sha256": "4a30f2e6b23d9c450f973a5852ace3d2de1c15a7fd92ba0378bb2414d81301e9"}
+    {"path": "WantedExt/NumberTheory/Height/ZhangZagierBoundsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b7ad4f99339e408887995670e4f26ca181ace1e341e01b95496786cccdf760d4", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: Move the proved `zhangZagierEssentialMinimum_pos` to MathlibExt/NumberTheory/Height/ZhangZagierBoundsZhangZagierEssentialMinimumPos.lean and re-export it here. Also: Move the proved `zagier1993_le_zhangZagierEssentialMinimum` to MathlibExt/NumberTheory/Height/ZhangZagierBoundsZagier1993LeZhangZagierEssentialMinimum.lean and re-export it here.", "upstream_sha256": "4a30f2e6b23d9c450f973a5852ace3d2de1c15a7fd92ba0378bb2414d81301e9"}
   ]
 }
