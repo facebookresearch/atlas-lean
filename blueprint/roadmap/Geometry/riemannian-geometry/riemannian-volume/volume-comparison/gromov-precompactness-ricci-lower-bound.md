@@ -8,7 +8,7 @@ $$\operatorname{Ric}_g \ge (n - 1)\kappa g, \qquad \operatorname{diam}(M, d_g) \
 
 Then:
 
-1. For every $\varepsilon > 0$, every $(M, g) \in \mathcal{M}(n, \kappa, D)$ admits an $\varepsilon$-net of cardinality at most $V_\kappa^n(D_0) / V_\kappa^n(\varepsilon/2)$ where $D_0 = \min\{D, \pi/\sqrt{\kappa}\}$ when $\kappa > 0$ (and $D_0 = D$ when $\kappa \le 0$), obtained by applying Bishop–Gromov relative volume comparison to a maximal $\varepsilon$-separated set.
+1. Let $D_0 = \min\{D, \pi/\sqrt{\kappa}\}$ when $\kappa > 0$ and $D_0 = D$ when $\kappa \le 0$. For every $\varepsilon$ with $0 < \varepsilon \le 2D_0$, every $(M, g) \in \mathcal{M}(n, \kappa, D)$ admits an $\varepsilon$-net of cardinality at most $V_\kappa^n(D_0) / V_\kappa^n(\varepsilon/2)$, obtained by applying Bishop–Gromov relative volume comparison to a maximal $\varepsilon$-separated set.
 2. Consequently, $\mathcal{M}(n, \kappa, D)$ is precompact in the Gromov–Hausdorff metric on compact metric spaces: every sequence in $\mathcal{M}(n, \kappa, D)$ has a subsequence converging in the Gromov–Hausdorff distance to a compact length space.
 3. Dropping the diameter bound yields pointed Gromov–Hausdorff precompactness for complete pointed manifolds $(M, g, p)$ with $\operatorname{Ric}_g \ge (n - 1)\kappa g$.
 
