@@ -166345,6 +166345,8 @@
 "WantedExt.Biology.MotifCumulantResummingWanted.meanCoherence_eq_motifCumulantResummation": "20a87ce15d2cfd68",
 "WantedExt.Biology.MotifCumulantResummingWanted.meanEntries": "026642a28c019cdc",
 "WantedExt.Biology.MotifCumulantResummingWanted.motifMoment": "2551cba1b7f4fe8b",
+"WantedExt.Biology.MultiplicativeMeasurementWanted.multiplicative_measurement": "75b8c84165f4c967",
+"WantedExt.Biology.MultiplicativeMeasurementWanted.observedComposition": "186c994f60990473",
 "WantedExt.Biology.MultitypePureBirthIdentifiabilityWanted.edgeLengthCDF": "8dfd69897033e2f8",
 "WantedExt.Biology.MultitypePureBirthIdentifiabilityWanted.identifiable_of_generic": "9c457a4ae2ff855e",
 "WantedExt.Biology.MultitypePureBirthIdentifiabilityWanted.krylovMatrix": "13b6379d00d53e1a",
