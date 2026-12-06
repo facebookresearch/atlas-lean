@@ -2168,6 +2168,7 @@
   "WantedExt/GraphTheory/AlephOneChromaticInfinitelyConnectedErdosProblem1067Wanted": {"to": "GraphTheory/graph-coloring", "title": "Graphs of uncountable chromatic number"},
   "WantedExt/GraphTheory/AntiRamseyCyclesErdosProblem1105Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Anti-Ramsey numbers"},
   "WantedExt/GraphTheory/AsymptoticSpectrumGraphsConnectedOWR16633Problem008Wanted": {"to": "GraphTheory/graph-invariants-and-labelings", "title": "Shannon capacity of a graph"},
+  "WantedExt/GraphTheory/BalancedReplacementProductWanted": {"to": "GraphTheory/graph-families-and-operations", "title": "Expander graph operations"},
   "WantedExt/GraphTheory/ChoosabilityScalingErdosProblem632Wanted": {"to": "GraphTheory/graph-coloring", "title": "Choosability"},
   "WantedExt/GraphTheory/ChromaticNumberCommonVertexCyclesErdosProblem641Wanted": {"to": "GraphTheory/graph-coloring", "title": "Cycle lengths in graphs of large chromatic number"},
   "WantedExt/GraphTheory/CliqueFreeEdgeRamseyErdosProblem924Wanted": {"to": "GraphTheory/graph-ramsey-theory", "title": "Folkman graphs"},
