@@ -24,7 +24,7 @@ namespace MathlibExt.Analysis.HaymanProblem694SourceFormulationWanted
 def IsPlaneDomain (Ω : Set ℂ) : Prop :=
   IsOpen Ω ∧ IsConnected Ω
 
-/-- The source's admissibility conditions on the domain. -/
+/-- The domain is open, connected and simply connected, with at least two boundary points in `ℂ`. -/
 def IsAdmissibleDomain (Ω : Set ℂ) : Prop :=
   IsPlaneDomain Ω ∧
     IsSimplyConnected Ω ∧
@@ -55,8 +55,9 @@ def IsCloseToConvex (Ω : Set ℂ) : Prop :=
     (∀ r ∈ R, ∀ s ∈ R, r ≠ s → Disjoint r s) ∧
     ⋃₀ R = Ωᶜ
 
-/-- The real exponents for which the asserted integral is finite uniformly over an indicated
-class of admissible domains and all conformal maps in the source. -/
+/-- The real exponents `p` for which `|φ'| ^ p` is integrable over `Ω` for every `Ω ⊆ ℂ` in the
+class `domainClass` that is open, connected and simply connected with at least two boundary points
+in `ℂ`, and every conformal map `φ` of `Ω` onto the unit disk. -/
 def UniversalExponents (domainClass : Set ℂ → Prop) : Set ℝ :=
   {p | ∀ (Ω : Set ℂ) (φ : ℂ → ℂ),
     IsAdmissibleDomain Ω →
@@ -64,17 +65,26 @@ def UniversalExponents (domainClass : Set ℂ → Prop) : Set ℝ :=
     IsConformalMapToUnitDisk Ω φ →
     HasFiniteDerivativeIntegral Ω φ p}
 
-/-- Background for Problem 6.94: over admissible star-like or close-to-convex domains, the universal
-exponent range is exactly `(4/3, 4)`. Brennan proved this: J. E. Brennan, "The integrability of the
-derivative in conformal mapping", J. London Math. Soc. (2) 18 (1978), 261–272,
-https://doi.org/10.1112/jlms/s2-18.2.261, Theorem 2. -/
+/-- Background for Problem 6.94 of W. K. Hayman and E. F. Lingham, *Research Problems in Function
+Theory* (2019): the statement that, over star-like or close-to-convex domains `Ω ⊆ ℂ` that are open,
+connected and simply connected with at least two boundary points in `ℂ`, the universal exponent
+range is exactly `(4/3, 4)`. D. Bertilsson, *On Brennan's conjecture in conformal mapping*, doctoral
+thesis, Royal Institute of Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan,
+"The integrability of the derivative in conformal mapping", J. London Math. Soc. (2) 18 (1978),
+261–272, https://doi.org/10.1112/jlms/s2-18.2.261, credits the close-to-convex case to Dahlberg and
+Lewis (integrability for `4/3 < p < 4`) and notes that for the Koebe function the integral diverges
+when `p ≤ 4/3` or `p ≥ 4`. -/
 @[nolint defsWithUnderscore] -- Preserve the source helper name during relocation.
 def context_starLikeCloseToConvexRange : Prop :=
   UniversalExponents (fun Ω ↦ IsStarLike Ω ∨ IsCloseToConvex Ω) = Ioo (4 / 3 : ℝ) 4
 
-/-- Background for Problem 6.94: for some `τ` with `0 < τ < 1`, every exponent in `(4/3, 3 + τ)` is
-universal. Brennan proved this: J. E. Brennan, "The integrability of the derivative in conformal
-mapping", J. London Math. Soc. (2) 18 (1978), 261–272, https://doi.org/10.1112/jlms/s2-18.2.261. -/
+/-- Background for Problem 6.94 of W. K. Hayman and E. F. Lingham, *Research Problems in Function
+Theory* (2019): the statement that, for some `τ` with `0 < τ < 1`, every exponent in `(4/3, 3 + τ)`
+is universal. D. Bertilsson, *On Brennan's conjecture in conformal mapping*, doctoral thesis, Royal
+Institute of Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan, "The
+integrability of the derivative in conformal mapping", J. London Math. Soc. (2) 18 (1978), 261–272,
+https://doi.org/10.1112/jlms/s2-18.2.261, reports that Brennan, using a harmonic-measure argument of
+Carleson, increased the upper end of the range `4/3 < p < 3` to `3 + ε`. -/
 @[nolint defsWithUnderscore] -- Preserve the source helper name during relocation.
 def context_universalThreePlusTauRange : Prop :=
   ∃ τ : ℝ,
@@ -87,16 +97,21 @@ def statement : Prop :=
   UniversalExponents (fun _ ↦ True) = Ioo (4 / 3 : ℝ) 4
 
 /--
-The exponents `p` for which `|φ'| ^ p` is integrable over `Ω` for every admissible domain `Ω` and
-every conformal map `φ` of `Ω` onto the unit disk form exactly the interval `(4/3, 4)` (Brennan's
-conjecture, Problem 6.94).
+The statement that the exponents `p` for which `|φ'| ^ p` is integrable over `Ω` for every `Ω ⊆ ℂ`
+that is open, connected and simply connected with at least two boundary points in `ℂ` and every
+conformal map `φ` of `Ω` onto the unit disk form exactly the interval `(4/3, 4)` (Brennan's
+conjecture; Problem 6.94 in W. K. Hayman and E. F. Lingham, *Research Problems in Function Theory*,
+Fiftieth Anniversary Edition, Springer, 2019, Chapter 6, pp. 133–184,
+https://doi.org/10.1007/978-3-030-25165-9_6).
 
-Brennan conjectured this in J. E. Brennan, "The integrability of the derivative in conformal
-mapping", J. London Math. Soc. (2) 18 (1978), 261–272, https://doi.org/10.1112/jlms/s2-18.2.261,
-where he proved that every exponent in `(4/3, 3 + τ)` is universal for some `τ > 0`. A proof is
-claimed in the unrefereed preprint OpenAI, "Brennan's conjecture and sharp inverse-square integral
-means" (2026),
-https://github.com/openai/math/blob/main/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf,
+D. Bertilsson, *On Brennan's conjecture in conformal mapping*, doctoral thesis, Royal Institute of
+Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan, "The integrability of the
+derivative in conformal mapping", J. London Math. Soc. (2) 18 (1978), 261–272,
+https://doi.org/10.1112/jlms/s2-18.2.261, reports that Brennan formulated this conjecture and,
+using a harmonic-measure argument of Carleson, increased the upper end of the range `4/3 < p < 3`
+to `3 + ε`. A proof is claimed in the unrefereed preprint OpenAI, "Brennan's conjecture and sharp
+inverse-square integral means" (2026),
+https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf,
 and a shorter proof of a stronger statement in the unrefereed preprint I. Binder, O. Ivrii, I.
 Prause and S. Smirnov, "Brennan's Conjecture and the Universal Integral Means Spectrum",
 arXiv:2610.23853 (2026), https://arxiv.org/abs/2610.23853.
