@@ -128118,6 +128118,7 @@
 "MetaMathlibExt.affineFreeSum": "60c0efe417e48655",
 "MetaMathlibExt.affineFreeSum_idp": "825092fd42ee85de",
 "MetaMathlibExt.affineFreeSum_reflexive_idp_hStarUnimodal": "8398426cccef817d",
+"MetaMathlibExt.affineMaximizer_weightedGroves_spec": "ac151d364b9f1705",
 "MetaMathlibExt.affineScaleSet": "2ca41d42778974e6",
 "MetaMathlibExt.affine_mean_variance_laws": "a729c14dee2ab364",
 "MetaMathlibExt.aigner_motzkin_ratio_inequality": "1a329974bdc5815f",
