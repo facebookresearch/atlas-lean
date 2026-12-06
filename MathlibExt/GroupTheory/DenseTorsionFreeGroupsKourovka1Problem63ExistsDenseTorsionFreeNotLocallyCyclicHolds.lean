@@ -19,6 +19,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.GroupTheory.OrderOfElement
 
+
 /-!
 # Dense torsion-free groups that are not locally cyclic (Kourovka Notebook Problem 1.63(a))
 
