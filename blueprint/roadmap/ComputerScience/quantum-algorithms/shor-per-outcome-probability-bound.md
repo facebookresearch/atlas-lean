@@ -6,7 +6,9 @@ satisfies $-r/2 \le rc - dq \le r/2$. Shor's estimate shows that its probability
 $4/(\pi^2 r^2)$ and therefore at least $1/(3r^2)$ for $N$ sufficiently large. This is an asymptotic statement: the source gives no explicit threshold on $N$; a version with a stated constant and
 threshold is a separate page.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Quantum Fourier transform matrix](../../QuantumInformation/quantum-operations/quantum-fourier-transform/qft-matrix.md)
 

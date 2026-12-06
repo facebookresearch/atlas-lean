@@ -24732,6 +24732,7 @@
   "WantedExt/ComputerScience/RegularGraphConstraintsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Metatheory of separation logic", "folder": "separation-logic-metatheory"},
   "WantedExt/ComputerScience/SemilinearInvariantProblemWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
   "WantedExt/ComputerScience/ShiftedSoftmaxWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
+  "WantedExt/ComputerScience/ShorOutcomeProbabilityBoundWanted": {"to": "ComputerScience/quantum-algorithms", "title": "Shor per-outcome probability bound (asymptotic source form)"},
   "WantedExt/ComputerScience/StaticBSTCostWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Dynamic optimality"},
   "WantedExt/ComputerScience/SumRoundoffWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Floating-point rounding"},
   "WantedExt/ComputerScience/TerminalSteinerMSTWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
