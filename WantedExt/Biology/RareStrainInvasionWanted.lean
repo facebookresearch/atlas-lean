@@ -1,0 +1,114 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Matrix
+
+/-! # Rare-strain invasion in consumer-resource models -/
+
+@[expose] public section
+
+namespace WantedExt.Biology.RareStrainInvasionWanted
+
+open Filter Topology
+open scoped Manifold
+
+/-- Strain abundances and chemical concentrations in a finite consumer-resource model. -/
+abbrev State (n m : ℕ) := (Fin n ⊕ Fin m) → ℝ
+
+/-- Biological states have nonnegative strain abundances. -/
+def admissibleStates (n m : ℕ) : Set (State n m) :=
+  {q | ∀ σ : Fin n, 0 ≤ q (Sum.inl σ)}
+
+/-- The abundance and chemical equations of the consumer-resource model. -/
+def consumerResourceField {n m : ℕ} (growth : Fin n → State n m → ℝ)
+    (dilution : Fin n → ℝ) (influx : Fin m → State n m → ℝ)
+    (uptake : Fin m → Fin n → State n m → ℝ) (q : State n m) : State n m :=
+  Sum.elim (fun σ => q (Sum.inl σ) * (growth σ q - dilution σ))
+    (fun i => influx i q - ∑ σ, q (Sum.inl σ) * uptake i σ q)
+
+/-- Resident coordinates omit the distinguished invader. -/
+abbrev ResidentState {n : ℕ} (m : ℕ) (τ : Fin n) :=
+  ({σ : Fin n // σ ≠ τ} ⊕ Fin m) → ℝ
+
+/-- Embed a resident state in the full system by setting the invader abundance to zero. -/
+def boundaryState {n m : ℕ} (τ : Fin n) (r : ResidentState m τ) : State n m :=
+  Sum.elim (fun σ => if h : σ = τ then 0 else r (Sum.inl ⟨σ, h⟩))
+    (fun i => r (Sum.inr i))
+
+/-- Restrict the full vector field to the resident coordinates at zero invader abundance. -/
+def residentField {n m : ℕ} (τ : Fin n) (F : State n m → State n m)
+    (r : ResidentState m τ) : ResidentState m τ :=
+  Sum.elim (fun σ => F (boundaryState τ r) (Sum.inl σ.val))
+    (fun i => F (boundaryState τ r) (Sum.inr i))
+
+/-- Lyapunov stability relative to the allowed initial states, for all finite forward intervals.
+Integral curves are tested on their interval of definition, so no global existence is assumed. -/
+def IsLyapunovStableOn {J : Type*} [Fintype J] (F : (J → ℝ) → J → ℝ)
+    (A : Set (J → ℝ)) (q : J → ℝ) : Prop :=
+  ∀ ε > 0, ∃ η > 0, ∀ T > 0, ∀ u : ℝ → J → ℝ,
+    IsMIntegralCurveOn (I := 𝓘(ℝ, J → ℝ)) u F (Set.Icc 0 T) →
+    u 0 ∈ A → ‖u 0 - q‖ < η → ∀ t ∈ Set.Icc 0 T, ‖u t - q‖ < ε
+
+/-- Local asymptotic stability includes an equilibrium in the allowed states, Lyapunov
+stability, forward existence from a neighbourhood, and convergence of every such solution. -/
+def IsLocallyAsymptoticallyStableOn {J : Type*} [Fintype J]
+    (F : (J → ℝ) → J → ℝ) (A : Set (J → ℝ)) (q : J → ℝ) : Prop :=
+  q ∈ A ∧ F q = 0 ∧ IsLyapunovStableOn F A q ∧
+    ∃ η > 0, ∀ q₀ ∈ A, ‖q₀ - q‖ < η →
+      (∃ u : ℝ → J → ℝ, u 0 = q₀ ∧
+        IsMIntegralCurveOn (I := 𝓘(ℝ, J → ℝ)) u F (Set.Ici 0)) ∧
+      ∀ u : ℝ → J → ℝ, u 0 = q₀ →
+        IsMIntegralCurveOn (I := 𝓘(ℝ, J → ℝ)) u F (Set.Ici 0) → Tendsto u atTop (𝓝 q)
+
+/-- Hyperbolicity means that the complexified Jacobian has no eigenvalue on the imaginary axis. -/
+def IsHyperbolic {J : Type*} [Fintype J] [DecidableEq J]
+    (F : (J → ℝ) → J → ℝ) (q : J → ℝ) : Prop :=
+  ∀ μ : ℂ, Module.End.HasEigenvalue
+    (Matrix.toLin' (Matrix.of fun i j =>
+      (((fderiv ℝ F q) (Pi.single j 1)) i : ℂ))) μ → μ.re ≠ 0
+
+/-- In a finite consumer-resource system with nonnegative abundances, positive dilution rates,
+and continuously differentiable per capita growth, influx and uptake, let the resident
+equilibrium obtained by omitting strain `τ` be hyperbolic and locally asymptotically stable.
+The corresponding full boundary equilibrium is unstable if its invader growth exceeds the
+invader dilution, and is locally asymptotically stable against invasion if growth is strictly
+below dilution. Stability is relative to nonnegative strain abundances; chemical coordinates
+are real. The finite index sets express the finite-dimensional ODE model. No conclusion is
+asserted at equality, and invasion does not assert eventual displacement or coexistence.
+
+Source: E. Bakkeren, V. Piskovsky, M. N. Y. Lee, M. T. Jahn and K. R. Foster,
+"Strain displacement in microbiomes via ecological competition", Nature Microbiology (2025),
+Results Eqs. (1)–(2), Supplementary Information Theorem 1, and Methods Eq. (3),
+https://doi.org/10.1038/s41564-025-02162-w. -/
+public theorem_wanted rareStrain_invasion_criterion (n m : ℕ) (τ : Fin n)
+    (growth : Fin n → State n m → ℝ) (dilution : Fin n → ℝ)
+    (influx : Fin m → State n m → ℝ) (uptake : Fin m → Fin n → State n m → ℝ)
+    (hDilution : ∀ σ, 0 < dilution σ)
+    (hGrowth : ∀ σ, ContDiff ℝ 1 (growth σ))
+    (hInflux : ∀ i, ContDiff ℝ 1 (influx i))
+    (hUptake : ∀ i σ, ContDiff ℝ 1 (uptake i σ))
+    (r : ResidentState m τ)
+    (hResident : IsLocallyAsymptoticallyStableOn
+      (residentField τ (consumerResourceField growth dilution influx uptake))
+      {r | ∀ σ : {σ : Fin n // σ ≠ τ}, 0 ≤ r (Sum.inl σ)} r)
+    (hHyperbolic : IsHyperbolic
+      (residentField τ (consumerResourceField growth dilution influx uptake)) r) :
+    consumerResourceField growth dilution influx uptake (boundaryState τ r) = 0 ∧
+    (dilution τ < growth τ (boundaryState τ r) →
+      ¬ IsLyapunovStableOn (consumerResourceField growth dilution influx uptake)
+        (admissibleStates n m) (boundaryState τ r)) ∧
+    (growth τ (boundaryState τ r) < dilution τ →
+      IsLocallyAsymptoticallyStableOn (consumerResourceField growth dilution influx uptake)
+        (admissibleStates n m) (boundaryState τ r))
+
+end WantedExt.Biology.RareStrainInvasionWanted
