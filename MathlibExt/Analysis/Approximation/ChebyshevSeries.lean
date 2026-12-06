@@ -18,6 +18,9 @@ import Mathlib.Analysis.Fourier.AddCircle
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Orthogonality
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
+import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 
 /-!
 # Chebyshev series of Lipschitz functions
@@ -27,6 +30,13 @@ and the resulting Chebyshev series recovers the function on that interval.
 The proof applies Parseval's identity to the difference quotients of the even periodic
 function `θ ↦ f (cos θ)`. The module also defines the Chebyshev projection, the Chebyshev
 interpolant, and the Bernstein ellipse.
+
+At the Chebyshev points `cos (j π / n)`, `T_k` takes the values of `T_m` whenever
+`k ≡ ±m (mod 2n)`, so for `m ≤ n` the degree-`n` Chebyshev interpolant of `T_k` is `T_m`
+(`chebInterp_T_of_modEq`). Interpolating the Chebyshev series of a Lipschitz function term by
+term, each `T_k` with `k > n` is replaced by such a `T_m`, and the terms with `k ≤ n` are kept,
+so for `n ≥ 1` the interpolation error on `[-1, 1]` is at most twice the sum of `|a_k|` over
+`k > n` (`norm_sub_chebInterp_le_of_lipschitz`).
 -/
 
 @[expose] public section
@@ -54,6 +64,55 @@ Chebyshev points `x_j = cos(j π / n)`, `0 ≤ j ≤ n`. -/
 noncomputable def chebInterp (f : ℝ → ℂ) (n : ℕ) : ℂ[X] :=
   Lagrange.interpolate (Finset.univ : Finset (Fin (n + 1)))
     (fun j => ((Chebyshev.node n j : ℝ) : ℂ)) (fun j => f (Chebyshev.node n j))
+
+/-- **Characterization of the Chebyshev interpolant.** A polynomial is `chebInterp f n`
+exactly when its degree is at most `n` (including the zero polynomial) and it has
+value `f (Chebyshev.node n j)` at each of the `n + 1` Chebyshev nodes. -/
+theorem eq_chebInterp_iff (f : ℝ → ℂ) (n : ℕ) (p : ℂ[X]) :
+    p = chebInterp f n ↔
+      p.degree < (↑(n + 1 : ℕ) : WithBot ℕ) ∧
+        ∀ j : Fin (n + 1), p.eval (Chebyshev.node n j : ℂ) = f (Chebyshev.node n j) := by
+  have hnode : Function.Injective (fun j : Fin (n + 1) => (Chebyshev.node n j : ℂ)) := by
+    intro i j h
+    apply Fin.ext
+    exact (Chebyshev.strictAntiOn_node n).injOn
+      (Finset.mem_coe.mpr (Finset.mem_range.mpr i.isLt))
+      (Finset.mem_coe.mpr (Finset.mem_range.mpr j.isLt)) (Complex.ofReal_injective h)
+  simpa only [chebInterp, Finset.card_univ, Fintype.card_fin, Finset.mem_univ, forall_const] using
+    (Lagrange.eq_interpolate_iff (fun j : Fin (n + 1) => f (Chebyshev.node n j))
+      (s := Finset.univ) hnode.injOn (f := p)).symm
+
+/-- **Chebyshev coefficients of a basis polynomial.** The coefficient of index $k$ of $T_m$ is
+$1$ for $k=m$ and $0$ otherwise, by Chebyshev orthogonality. -/
+theorem chebCoeff_T (m k : ℕ) :
+    chebCoeff (fun x ↦ ((Chebyshev.T ℝ m).eval x : ℝ)) k = if k = m then 1 else 0 := by
+  have hInt : (∫ θ in (0 : ℝ)..π,
+      ((Chebyshev.T ℝ m).eval (cos θ) : ℝ) * (cos (k * θ) : ℂ)) =
+      ((∫ x, (Chebyshev.T ℝ m).eval x * (Chebyshev.T ℝ k).eval x
+        ∂Chebyshev.measureT : ℝ) : ℂ) := by
+    rw [Chebyshev.integral_measureT_eq_integral_cos, ← intervalIntegral.integral_ofReal]
+    refine intervalIntegral.integral_congr fun θ _ ↦ ?_
+    simp only [Complex.ofReal_mul, Chebyshev.T_real_cos, Int.cast_natCast]
+  rw [chebCoeff, hInt]
+  by_cases h : k = m
+  · subst m
+    rw [ite_eq_left rfl]
+    by_cases hk : k = 0
+    · subst k
+      simp only [Nat.cast_zero]
+      rw [Chebyshev.integral_eval_T_real_mul_self_measureT_zero, ← Complex.ofReal_mul]
+      simp [Real.pi_ne_zero]
+    · rw [Chebyshev.integral_T_real_mul_self_measureT_of_ne_zero hk, ite_eq_right hk,
+        ← Complex.ofReal_mul]
+      norm_cast
+      field_simp [Real.pi_ne_zero]
+  · rw [Chebyshev.integral_eval_T_real_mul_eval_T_real_measureT_of_ne (Ne.symm h)]
+    simp [h]
+
+/-- **Degree-zero Chebyshev projection.** The projection of a function to constants has value
+its zeroth Chebyshev coefficient, at every evaluation point. -/
+theorem chebProj_zero (f : ℝ → ℂ) (x : ℝ) : chebProj f 0 x = chebCoeff f 0 := by
+  simp [chebProj, Finset.range_one]
 
 local instance twoPiPositive : Fact (0 < 2 * π) := ⟨by positivity⟩
 
@@ -285,5 +344,129 @@ theorem hasSum_chebCoeff_of_lipschitz {f : ℝ → ℂ} {K : NNReal}
   rw [← htotal]
   refine htail.congr_fun fun k => ?_
   simpa only [Nat.cast_add, Nat.cast_one] using hpair (k + 1) (by omega)
+
+/-- **Chebyshev projection error as a series tail.** For a function that is Lipschitz on
+$[-1,1]$, at any $x \in [-1,1]$ the error of its degree-$n$ Chebyshev projection is the sum
+of the terms of its Chebyshev series of indices $n+1,n+2,\ldots$. -/
+theorem hasSum_chebCoeff_tail_of_lipschitz {f : ℝ → ℂ} {L : NNReal}
+    (hf : LipschitzOnWith L f (Set.Icc (-1) 1)) (n : ℕ) {x : ℝ} (hx : x ∈ Set.Icc (-1) 1) :
+    HasSum (fun k : ℕ ↦
+      chebCoeff f (k + (n + 1)) * (((Chebyshev.T ℝ (k + (n + 1))).eval x : ℝ) : ℂ))
+      (f x - chebProj f n x) := by
+  exact (hasSum_nat_add_iff' (n + 1)).mpr ((hasSum_chebCoeff_of_lipschitz hf).2 x hx)
+
+/-- At the Chebyshev points `cos (j π / n)`, `T_k` and `T_m` agree when `k ≡ ±m (mod 2n)`. -/
+private theorem eval_T_node_eq_of_modEq {n k m : ℕ}
+    (hkm : k ≡ m [MOD 2 * n] ∨ k + m ≡ 0 [MOD 2 * n]) (j : ℕ) :
+    (Chebyshev.T ℝ k).eval (Chebyshev.node n j) = (Chebyshev.T ℝ m).eval (Chebyshev.node n j) := by
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp [Chebyshev.node]
+  have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn
+  simp only [Chebyshev.node, Chebyshev.T_real_cos, Int.cast_natCast]
+  rcases hkm with h | h
+  · obtain ⟨q, hq⟩ := Nat.modEq_iff_dvd.mp h
+    have hk : (k : ℝ) = m - 2 * n * q := by
+      have := congrArg (Int.cast : ℤ → ℝ) hq
+      push_cast at this
+      linarith
+    have hθ : (k : ℝ) * (j * π / n) = m * (j * π / n) + ((-(q * j) : ℤ) : ℝ) * (2 * π) := by
+      rw [hk]
+      push_cast
+      field_simp
+      ring
+    rw [hθ, Real.cos_add_int_mul_two_pi]
+  · obtain ⟨q, hq⟩ := Nat.modEq_iff_dvd.mp h
+    have hk : (k : ℝ) = -m - 2 * n * q := by
+      have := congrArg (Int.cast : ℤ → ℝ) hq
+      push_cast at this
+      linarith
+    have hθ : (k : ℝ) * (j * π / n) = -(m * (j * π / n)) + ((-(q * j) : ℤ) : ℝ) * (2 * π) := by
+      rw [hk]
+      push_cast
+      field_simp
+      ring
+    rw [hθ, Real.cos_add_int_mul_two_pi, Real.cos_neg]
+
+/-- **Aliasing of Chebyshev polynomials at the Chebyshev points.** If `m ≤ n` and
+`k ≡ ±m (mod 2n)`, then `T_k` and `T_m` take the same values at the `n + 1` Chebyshev points
+`cos (j π / n)`, so the degree-`n` Chebyshev interpolant of `T_k` is `T_m`. -/
+theorem chebInterp_T_of_modEq {n k m : ℕ} (hm : m ≤ n)
+    (hkm : k ≡ m [MOD 2 * n] ∨ k + m ≡ 0 [MOD 2 * n]) :
+    chebInterp (fun x ↦ (((Chebyshev.T ℝ k).eval x : ℝ) : ℂ)) n = Chebyshev.T ℂ m := by
+  refine ((eq_chebInterp_iff _ n _).mpr ⟨?_, fun j ↦ ?_⟩).symm
+  · rw [Chebyshev.degree_T ℂ (m : ℤ), Int.natAbs_natCast]
+    exact_mod_cast Nat.lt_succ_of_le hm
+  · rw [eval_T_node_eq_of_modEq hkm]
+    simp
+
+/-- For `n ≥ 1`, each index `k` has an alias `m ≤ n` at the Chebyshev points, `k` itself when
+`k ≤ n`: reduce `k` modulo `2n`, then reflect a remainder `r > n` to `2n - r`. -/
+private theorem exists_modEq_alias {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
+    ∃ m ≤ n, (k ≤ n → m = k) ∧ (k ≡ m [MOD 2 * n] ∨ k + m ≡ 0 [MOD 2 * n]) := by
+  have hr : k % (2 * n) < 2 * n := Nat.mod_lt _ (by omega)
+  by_cases h : k % (2 * n) ≤ n
+  · exact ⟨k % (2 * n), h, fun hk ↦ Nat.mod_eq_of_lt (by omega),
+      Or.inl (Nat.mod_modEq k _).symm⟩
+  · refine ⟨2 * n - k % (2 * n), by omega, fun hk ↦ absurd ?_ h, Or.inr ?_⟩
+    · rw [Nat.mod_eq_of_lt (by omega)]
+      exact hk
+    · have h₁ : k + (2 * n - k % (2 * n)) ≡ k % (2 * n) + (2 * n - k % (2 * n)) [MOD 2 * n] :=
+        (Nat.mod_modEq k _).symm.add_right _
+      rw [Nat.add_sub_cancel' hr.le] at h₁
+      exact h₁.trans (Nat.modEq_zero_iff_dvd.mpr dvd_rfl)
+
+/-- The degree-`n` Chebyshev interpolant of a Lipschitz function, evaluated at any `z`, is the sum
+of its Chebyshev coefficients times the interpolants of the `T_k`, evaluated at `z`. -/
+private theorem hasSum_eval_chebInterp_of_lipschitz {f : ℝ → ℂ} {L : NNReal}
+    (hf : LipschitzOnWith L f (Set.Icc (-1) 1)) (n : ℕ) (z : ℂ) :
+    HasSum (fun k ↦ chebCoeff f k *
+        (chebInterp (fun x ↦ (((Chebyshev.T ℝ k).eval x : ℝ) : ℂ)) n).eval z)
+      ((chebInterp f n).eval z) := by
+  have heval (g : ℝ → ℂ) : (chebInterp g n).eval z = ∑ j : Fin (n + 1),
+      g (Chebyshev.node n j) * (Lagrange.basis Finset.univ
+        (fun i : Fin (n + 1) ↦ ((Chebyshev.node n i : ℝ) : ℂ)) j).eval z := by
+    simp only [chebInterp, Lagrange.interpolate_apply, eval_finsetSum, eval_mul, eval_C]
+  simp only [heval, Finset.mul_sum]
+  refine hasSum_sum fun j _ ↦ ?_
+  simpa only [mul_assoc] using
+    ((hasSum_chebCoeff_of_lipschitz hf).2 _ Chebyshev.node_mem_Icc).mul_right
+      ((Lagrange.basis Finset.univ (fun i : Fin (n + 1) ↦ ((Chebyshev.node n i : ℝ) : ℂ)) j).eval z)
+
+/-- **Chebyshev interpolation error and the coefficient tail.** If `f` is Lipschitz on `[-1, 1]`
+and `n ≥ 1`, then at every `x ∈ [-1, 1]` the error of the degree-`n` Chebyshev interpolant of `f`
+is at most twice the sum of the absolute values of its Chebyshev coefficients of index above
+`n`. -/
+theorem norm_sub_chebInterp_le_of_lipschitz {f : ℝ → ℂ} {L : NNReal}
+    (hf : LipschitzOnWith L f (Set.Icc (-1) 1)) {n : ℕ} (hn : 1 ≤ n) {x : ℝ}
+    (hx : x ∈ Set.Icc (-1) 1) :
+    ‖f x - (chebInterp f n).eval (x : ℂ)‖ ≤ 2 * ∑' k, ‖chebCoeff f (k + (n + 1))‖ := by
+  choose m hmn hmk hkm using exists_modEq_alias hn
+  have hT (j : ℕ) : ‖(((Chebyshev.T ℝ j).eval x : ℝ) : ℂ)‖ ≤ 1 := by
+    rw [Complex.norm_real, Real.norm_eq_abs]
+    exact Chebyshev.abs_eval_T_real_le_one _ (abs_le.mpr hx)
+  have hinterp (k : ℕ) :
+      (chebInterp (fun y ↦ (((Chebyshev.T ℝ k).eval y : ℝ) : ℂ)) n).eval (x : ℂ) =
+        (((Chebyshev.T ℝ (m k)).eval x : ℝ) : ℂ) := by
+    rw [chebInterp_T_of_modEq (hmn k) (hkm k)]
+    simp
+  let d : ℕ → ℂ := fun k ↦ chebCoeff f k *
+    ((((Chebyshev.T ℝ k).eval x : ℝ) : ℂ) - (((Chebyshev.T ℝ (m k)).eval x : ℝ) : ℂ))
+  have hdiff : HasSum d (f x - (chebInterp f n).eval (x : ℂ)) := by
+    have := ((hasSum_chebCoeff_of_lipschitz hf).2 x hx).sub
+      (hasSum_eval_chebInterp_of_lipschitz hf n x)
+    simpa only [hinterp, ← mul_sub] using this
+  have hhead : ∑ i ∈ Finset.range (n + 1), d i = 0 :=
+    Finset.sum_eq_zero fun i hi ↦ by
+      simp [d, hmk i (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))]
+  have htail := (hasSum_nat_add_iff' (n + 1)).mpr hdiff
+  rw [hhead, sub_zero] at htail
+  have hsum : Summable (fun k ↦ ‖chebCoeff f (k + (n + 1))‖) :=
+    (summable_nat_add_iff (n + 1)).mpr (hasSum_chebCoeff_of_lipschitz hf).1
+  refine htail.norm_le_of_bounded (hsum.hasSum.mul_left 2) fun k ↦ ?_
+  calc ‖d (k + (n + 1))‖ ≤ ‖chebCoeff f (k + (n + 1))‖ * (1 + 1) := by
+        rw [norm_mul]
+        gcongr
+        exact (norm_sub_le _ _).trans (add_le_add (hT _) (hT _))
+    _ = 2 * ‖chebCoeff f (k + (n + 1))‖ := by ring
 
 end MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted

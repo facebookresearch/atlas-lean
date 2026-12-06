@@ -75,6 +75,11 @@ variable {d : ℕ}
 
 /-! ## A. Results -/
 
+/-- Two sites whose clusters in `ω` differ are distinct and not connected in `ω`. -/
+private lemma ne_and_not_connected_of_cluster_ne {ω : ConfigSpace (Sym2 (Site d))} {a b : Site d}
+    (h : cluster d ω a ≠ cluster d ω b) : a ≠ b ∧ ¬ Connected d ω a b :=
+  ⟨fun hab => h (by rw [hab]), fun hab => h (cluster_eq_of_connected hab)⟩
+
 lemma bc96_genuineTrif_of_reachOrigin_full (ω : ConfigSpace (Sym2 (Site d)))
     {a₁ a₂ a₃ x₁ x₂ x₃ : Site d}
     (hadj : (hypercubicLattice d).Adj 0 a₁ ∧ (hypercubicLattice d).Adj 0 a₂ ∧
@@ -90,36 +95,14 @@ lemma bc96_genuineTrif_of_reachOrigin_full (ω : ConfigSpace (Sym2 (Site d)))
     IsEncounterPoint d ω 0 := by
   obtain ⟨hadj1, hadj2, hadj3⟩ := hadj
   obtain ⟨hc1, hc2, hc3⟩ := hconn
-  obtain ⟨hi1, hi2, hi3⟩ := hinf
-  obtain ⟨hd12, hd13, hd23⟩ := hdist
   obtain ⟨ho1, ho2, ho3⟩ := hopen
-  have ea1 : cluster d (removeSite 0 ω) a₁ = cluster d (removeSite 0 ω) x₁ :=
-    cluster_eq_of_connected hc1
-  have ea2 : cluster d (removeSite 0 ω) a₂ = cluster d (removeSite 0 ω) x₂ :=
-    cluster_eq_of_connected hc2
-  have ea3 : cluster d (removeSite 0 ω) a₃ = cluster d (removeSite 0 ω) x₃ :=
-    cluster_eq_of_connected hc3
-  have nd12 : cluster d (removeSite 0 ω) a₁ ≠ cluster d (removeSite 0 ω) a₂ := by
-    rw [ea1, ea2]; exact hd12
-  have nd13 : cluster d (removeSite 0 ω) a₁ ≠ cluster d (removeSite 0 ω) a₃ := by
-    rw [ea1, ea3]; exact hd13
-  have nd23 : cluster d (removeSite 0 ω) a₂ ≠ cluster d (removeSite 0 ω) a₃ := by
-    rw [ea2, ea3]; exact hd23
-  have hne12 : a₁ ≠ a₂ := fun hh => nd12 (by rw [hh])
-  have hne13 : a₁ ≠ a₃ := fun hh => nd13 (by rw [hh])
-  have hne23 : a₂ ≠ a₃ := fun hh => nd23 (by rw [hh])
-  have hai1 : (cluster d (removeSite 0 ω) a₁).Infinite := by rw [ea1]; exact hi1
-  have hai2 : (cluster d (removeSite 0 ω) a₂).Infinite := by rw [ea2]; exact hi2
-  have hai3 : (cluster d (removeSite 0 ω) a₃).Infinite := by rw [ea3]; exact hi3
-  have hsep12 : ¬ Connected d (removeSite 0 ω) a₁ a₂ :=
-    fun hh => nd12 (cluster_eq_of_connected hh)
-  have hsep13 : ¬ Connected d (removeSite 0 ω) a₁ a₃ :=
-    fun hh => nd13 (cluster_eq_of_connected hh)
-  have hsep23 : ¬ Connected d (removeSite 0 ω) a₂ a₃ :=
-    fun hh => nd23 (cluster_eq_of_connected hh)
-  refine ⟨a₁, a₂, a₃, ⟨hne12, hne13, hne23⟩,
-    ⟨⟨hadj1, ho1⟩, ⟨hadj2, ho2⟩, ⟨hadj3, ho3⟩⟩,
-    ⟨hai1, hai2, hai3⟩, ⟨hsep12, hsep13, hsep23⟩⟩
+  rw [← cluster_eq_of_connected hc1, ← cluster_eq_of_connected hc2,
+    ← cluster_eq_of_connected hc3] at hinf hdist
+  obtain ⟨hne12, hsep12⟩ := ne_and_not_connected_of_cluster_ne hdist.1
+  obtain ⟨hne13, hsep13⟩ := ne_and_not_connected_of_cluster_ne hdist.2.1
+  obtain ⟨hne23, hsep23⟩ := ne_and_not_connected_of_cluster_ne hdist.2.2
+  exact ⟨a₁, a₂, a₃, ⟨hne12, hne13, hne23⟩,
+    ⟨⟨hadj1, ho1⟩, ⟨hadj2, ho2⟩, ⟨hadj3, ho3⟩⟩, hinf, ⟨hsep12, hsep13, hsep23⟩⟩
 
 lemma bc96_measurableSet_genuineTrif (x : Site d) :
     MeasurableSet {ω : ConfigSpace (Sym2 (Site d)) | IsEncounterPoint d ω x} :=

@@ -14,6 +14,9 @@ The loss of acting greedily on an approximate optimal value (Singh and Yee 1994;
 - [The future distribution coefficient](the-future-distribution-coefficient.md)
 - [Greedy policies of value iteration are near-optimal](optimal-value-sub-policy-value-greedy-va.md)
 - [Approximate value iteration policy loss](approximate-value-iteration-policy-loss.md)
+- [Transition Matrix mem row Stochastic](transition-matrix-mem-row-stochastic.md)
+- [Policy Value sub eq mrp Value residual](policy-value-sub-eq-mrp-value-residual.md)
+- [Optimal Value sub policy Value le signed residual](optimal-value-sub-policy-value-le-signed.md)
 - [Componentwise Bellman residual bound for a greedy policy](componentwise-bellman-residual-bound.md)
 - [Sup-norm Bellman residual bound for a greedy policy](sup-norm-bellman-residual-bound.md)
 
