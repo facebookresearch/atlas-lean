@@ -22,6 +22,7 @@ import Mathlib.Probability.Independence.Integration
 import Mathlib.Probability.ProductMeasure
 import Mathlib.Probability.StrongLaw
 import Mathlib.Tactic.FinCases
+import MathlibExt.Probability.Distributions.GammaConvolution
 import MathlibExt.Probability.Distributions.PoissonCountSplitting
 
 /-!
@@ -113,70 +114,6 @@ positive rate) `Set.ncard` returns `0`. -/
 noncomputable def count (T : ℕ → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℕ :=
   {n : ℕ | arrivalTime T (n + 1) ω ≤ t}.ncard
 
-private lemma erlang_pdf (n : ℕ) (r x : ℝ) (hx : 0 ≤ x) :
-    gammaPDF (n + 1) r x =
-      ENNReal.ofReal (r ^ (n + 1) / (n.factorial : ℝ) * x ^ n * Real.exp (-(r * x))) := by
-  rw [gammaPDF_of_nonneg hx, Real.Gamma_nat_eq_factorial]
-  simp only [add_sub_cancel_right]
-  rw [← Nat.cast_add_one, Real.rpow_natCast, Real.rpow_natCast]
-
-private lemma erlang_conv_integrand (n : ℕ) (r x y : ℝ) (hr : 0 < r) :
-    gammaPDF (n + 1) r y * gammaPDF 1 r (-y + x) =
-      (Icc 0 x).indicator
-        (fun y ↦ ENNReal.ofReal
-          (r ^ (n + 1) / (n.factorial : ℝ) * r * Real.exp (-(r * x)) * y ^ n)) y := by
-  by_cases hy : 0 ≤ y
-  · by_cases hxy : y ≤ x
-    · rw [erlang_pdf n r y hy]
-      change ENNReal.ofReal _ * exponentialPDF r (-y + x) = _
-      rw [exponentialPDF_of_nonneg (by linarith),
-        indicator_of_mem (show y ∈ Icc 0 x from ⟨hy, hxy⟩)]
-      rw [← ENNReal.ofReal_mul (by positivity)]
-      congr 1
-      have he : Real.exp (-(r * y)) * Real.exp (-(r * (-y + x))) =
-          Real.exp (-(r * x)) := by
-        rw [← Real.exp_add]
-        congr 1
-        ring
-      calc
-        _ = r ^ (n + 1) / (n.factorial : ℝ) * r *
-            (Real.exp (-(r * y)) * Real.exp (-(r * (-y + x)))) * y ^ n := by ring
-        _ = _ := by rw [he]
-    · rw [gammaPDF_of_neg (show -y + x < 0 by linarith), mul_zero,
-        indicator_of_notMem (by simp [hxy])]
-  · rw [gammaPDF_of_neg (lt_of_not_ge hy), zero_mul,
-      indicator_of_notMem (by simp [hy])]
-
-private lemma erlang_density_conv (n : ℕ) (r x : ℝ) (hr : 0 < r) :
-    (∫⁻ y, gammaPDF (n + 1) r y * gammaPDF 1 r (-y + x)) =
-      gammaPDF (n + 2) r x := by
-  simp_rw [erlang_conv_integrand n r x _ hr]
-  rw [lintegral_indicator measurableSet_Icc]
-  by_cases hx : 0 ≤ x
-  · rw [← ofReal_integral_eq_lintegral_ofReal
-      ((by fun_prop : Continuous (fun y : ℝ ↦
-        r ^ (n + 1) / (n.factorial : ℝ) * r * Real.exp (-(r * x)) * y ^ n)).integrableOn_Icc)]
-    · rw [integral_const_mul, integral_Icc_eq_integral_Ioc,
-        ← intervalIntegral.integral_of_le hx, integral_pow]
-      rw [show (n : ℝ) + 2 = (n + 1 : ℕ) + 1 by push_cast; ring]
-      rw [erlang_pdf (n + 1) r x hx]
-      congr 1
-      simp only [zero_pow (Nat.succ_ne_zero n), sub_zero, Nat.factorial_succ,
-        Nat.cast_mul, Nat.cast_add, Nat.cast_one, pow_succ]
-      field_simp
-    · filter_upwards [ae_restrict_mem measurableSet_Icc] with y hy
-      exact mul_nonneg (by positivity) (pow_nonneg hy.1 n)
-  · rw [Icc_eq_empty_of_lt (lt_of_not_ge hx), Measure.restrict_empty, lintegral_zero_measure,
-      gammaPDF_of_neg (lt_of_not_ge hx)]
-
-private lemma erlang_conv (n : ℕ) (r : ℝ) (hr : 0 < r) :
-    gammaMeasure (n + 1) r ∗ expMeasure r = gammaMeasure (n + 2) r := by
-  unfold expMeasure gammaMeasure
-  rw [conv_withDensity_eq_lconvolution (by unfold gammaPDF; fun_prop)
-    (by unfold gammaPDF; fun_prop)]
-  apply withDensity_congr_ae
-  exact Filter.Eventually.of_forall fun x ↦ erlang_density_conv n r x hr
-
 /-- The `(n + 1)`-th arrival time of i.i.d. rate-`r` exponential interarrivals has the Gamma
 (Erlang) law with shape `n + 1` and rate `r` (Karlin–Taylor 1975, §4.2). -/
 theorem hasLaw_arrivalTime {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
@@ -198,7 +135,7 @@ theorem hasLaw_arrivalTime {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
       ext ω
       simp [arrivalTime, Finset.sum_apply]
     have h := hi.hasLaw_add ih (hT (n + 1))
-    rw [erlang_conv n (r : ℝ) hr'] at h
+    rw [gammaMeasure_natCast_add_one_conv_expMeasure n hr'] at h
     convert h using 1
     · ext ω
       simp [arrivalTime, Finset.sum_range_succ]
@@ -262,9 +199,10 @@ private lemma gamma_gap_measure (n : ℕ) (r t : ℝ) (hr : 0 < r) (ht : 0 ≤ t
   simp only [Pi.mul_apply]
   simp_rw [gamma_gap_integrand n r t _ hr]
   rw [lintegral_mul_const _ (by unfold gammaPDF; fun_prop),
-    erlang_density_conv n r t hr]
+    lintegral_gammaPDF_natCast_add_one_mul_gammaPDF_one n hr t]
   rw [show (n : ℝ) + 2 = (n + 1 : ℕ) + 1 by push_cast; ring,
-    erlang_pdf (n + 1) r t ht, ← div_eq_mul_inv, ← ENNReal.ofReal_div_of_pos hr]
+    gammaPDF_natCast_add_one_of_nonneg (n + 1) r ht, ← div_eq_mul_inv,
+    ← ENNReal.ofReal_div_of_pos hr]
   congr 1
   rw [pow_succ, mul_pow]
   field_simp
@@ -451,12 +389,59 @@ theorem arrivalTime_succ (T : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     arrivalTime T (n + 1) ω = arrivalTime T n ω + T n ω := by
   simp [arrivalTime, Finset.sum_range_succ]
 
-private theorem arrivalTime_strictMono {T : ℕ → Ω → ℝ} {ω : Ω}
+/-- **Strictly increasing arrival times.** If the interarrival times on a path are positive, its
+arrival times are strictly increasing. -/
+theorem arrivalTime_strictMono {T : ℕ → Ω → ℝ} {ω : Ω}
     (hω : ∀ i, 0 < T i ω) : StrictMono fun n ↦ arrivalTime T n ω := by
   apply strictMono_nat_of_lt_succ
   intro n
   rw [arrivalTime_succ]
   exact lt_add_of_pos_right _ (hω n)
+
+/-- **Hitting time of a counting process.** `hittingTime N k ω` is the infimum of the times
+`t ≥ 0` with `k ≤ N t ω`, the time at which the path of `N` first reaches `k` (`0` when it never
+does).
+
+Source: S. Karlin, H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic
+Press (1975), ch. 4. -/
+noncomputable def hittingTime (N : ℝ≥0 → Ω → ℕ) (k : ℕ) (ω : Ω) : ℝ≥0 :=
+  sInf {t | k ≤ N t ω}
+
+@[simp]
+theorem hittingTime_zero (N : ℝ≥0 → Ω → ℕ) (ω : Ω) : hittingTime N 0 ω = 0 := by
+  simp [hittingTime]
+
+theorem isLeast_count_arrivalTime {T : ℕ → Ω → ℝ} {ω : Ω} (hω : ∀ i, 0 < T i ω) (k : ℕ) :
+    IsLeast {t : ℝ≥0 | k ≤ count T t ω}
+      ⟨arrivalTime T k ω, Finset.sum_nonneg fun i _ ↦ (hω i).le⟩ := by
+  have hmono := arrivalTime_strictMono hω
+  refine ⟨(count_of_gap T ⟨arrivalTime T k ω, Finset.sum_nonneg fun i _ ↦ (hω i).le⟩ ω
+    (fun i ↦ (hω i).le) k ⟨le_rfl, hmono (Nat.lt_succ_self k)⟩).ge, fun s hs ↦ ?_⟩
+  by_contra hlt
+  have hlt' : (s : ℝ) < arrivalTime T k ω := not_le.mp hlt
+  have hsub : {n : ℕ | arrivalTime T (n + 1) ω ≤ s} ⊆ Iio (k - 1) := fun n hn ↦ by
+    have h1 : n + 1 < k := hmono.lt_iff_lt.mp (lt_of_le_of_lt hn hlt')
+    simp only [mem_Iio]
+    omega
+  have hcount : count T s ω ≤ k - 1 :=
+    (ncard_le_ncard hsub (finite_Iio _)).trans (ncard_Iio_nat _).le
+  have hk : k ≠ 0 := by
+    rintro rfl
+    simp only [arrivalTime_zero] at hlt'
+    exact absurd s.coe_nonneg (not_le.mpr hlt')
+  have : k ≤ count T s ω := hs
+  omega
+
+/-- **The counting process reaches `k` at the `k`-th arrival.** On a path with positive
+interarrival times, the counting process of the interarrival times `T` first reaches `k` at the
+`k`-th arrival time `T 0 + ⋯ + T (k - 1)`.
+
+Source: S. Karlin, H. M. Taylor, *A First Course in Stochastic Processes*, 2nd ed., Academic
+Press (1975), ch. 4. -/
+theorem hittingTime_count {T : ℕ → Ω → ℝ} {ω : Ω} (hω : ∀ i, 0 < T i ω) (k : ℕ) :
+    (hittingTime (count T) k ω : ℝ) = arrivalTime T k ω := by
+  rw [hittingTime, (isLeast_count_arrivalTime hω k).csInf_eq]
+  rfl
 
 /-- The counting process of i.i.d. rate-`r` exponential interarrivals starts at `0` almost
 surely (all interarrival times are positive almost surely). -/

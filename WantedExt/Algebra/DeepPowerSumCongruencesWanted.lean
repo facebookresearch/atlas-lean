@@ -27,6 +27,8 @@ public import MathlibExt.Algebra.DeepPowerSumCongruences.DVRMaximalIdealPow
 public import MathlibExt.Algebra.DeepPowerSumCongruences.Moebius
 public import MathlibExt.Algebra.DeepPowerSumCongruences.PadicInt
 public import MathlibExt.Algebra.DeepPowerSumCongruences.PEquivClass
+public import MathlibExt.Algebra.DeepPowerSumCongruences.PEquivClassDisjointProduct
+public import MathlibExt.Algebra.DeepPowerSumCongruences.PartitionIntegrality
 public import MathlibExt.Algebra.DeepPowerSumCongruences.PartitionProduct
 public import MathlibExt.Algebra.DeepPowerSumCongruences.PowerSumExp
 
@@ -166,15 +168,6 @@ theorem polyPowerSum_succ {A : Type*} [CommRing A] (P : A[X]) (n : ℕ) :
       ∑ i : Fin n, (-1) ^ (i : ℕ) * polyElemSymm P (i + 1) * polyPowerSum P (n - i) := by
   rw [polyPowerSum]
 
-/-- **Product of a divided-power ideal with an ideal.** Let $A$ be a commutative ring. If
-$\mathfrak{a}$ is a divided-power ideal of $A$, then for every ideal $\mathfrak{b}$ of $A$ the
-product $\mathfrak{a}\mathfrak{b}$ is a divided-power ideal.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Corollary 6 (`integers-2024-A46-cor-6`). -/
-public theorem_wanted IsDividedPowerIdeal.mul {A : Type*} [CommRing A] {I : Ideal A}
-    (hI : IsDividedPowerIdeal I) (J : Ideal A) : IsDividedPowerIdeal (I * J)
-
 /-- **Congruent elementary symmetric functions give deep power-sum congruences.** Let $p$ be a
 prime and let $A$ be a commutative ring without additive torsion in which every natural number
 not divisible by $p$ is a unit (a torsion-free $\mathbb{Z}_{(p)}$-algebra). Let
@@ -221,37 +214,6 @@ public theorem_wanted artinHasse_coeff_den_not_dvd (p : ℕ) [Fact p.Prime] (n :
     ¬ p ∣ (PowerSeries.coeff n (PowerSeries.subst
       (PowerSeries.mk fun m : ℕ => if p ^ Nat.log p m = m then (m : ℚ)⁻¹ else 0)
       (PowerSeries.exp ℚ) : PowerSeries ℚ)).den
-
-/-- **Multiplicativity of $g_\lambda$ over disjoint parts.** Let $p$ be a prime, $\sigma$ a finite
-set of variables, and for a multiset $\lambda$ of parts let $g_\lambda$ be its $p$-equivalence class
-sum in $\mathbb{Q}[x_i : i \in \sigma]$. Let $\lambda$ and $\mu$ be multisets of natural numbers,
-none of whose elements is divisible by $p$ (so no part is $0$), with no part in common. Then
-$g_{\lambda + \mu} = g_\lambda \, g_\mu$, where $\lambda + \mu$ is the union of $\lambda$ and $\mu$
-counted with multiplicity. Moreover $g_\lambda = \prod_u g_{(u)^{r_u(\lambda)}}$, the product over
-the distinct parts $u$ of $\lambda$, where $r_u(\lambda)$ is the number of times $u$ occurs in
-$\lambda$ and $(u)^r$ is the multiset of $r$ copies of $u$.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Lemma 34 (`integers-2024-A46-lem-34`). -/
-public theorem_wanted pEquivClassSum_add_of_disjoint (σ : Type*) [Fintype σ] {p : ℕ}
-    [Fact p.Prime] {s t : Multiset ℕ} (hs : ∀ a ∈ s, ¬ p ∣ a) (ht : ∀ a ∈ t, ¬ p ∣ a)
-    (hst : ∀ a ∈ s, a ∉ t) :
-    pEquivClassSum σ p (s + t) = pEquivClassSum σ p s * pEquivClassSum σ p t ∧
-      pEquivClassSum σ p s =
-        ∏ u ∈ s.toFinset, pEquivClassSum σ p (Multiset.replicate (s.count u) u)
-
-/-- **$g_\lambda$ is $p$-integral.** Let $p$ be a prime, $\sigma$ a finite set of variables and
-$\lambda$ a partition of $n$. Every coefficient of the $p$-equivalence class sum $g_\lambda$ in
-$\mathbb{Q}[x_i : i \in \sigma]$ is a rational number whose denominator in lowest terms is not
-divisible by $p$.
-
-This is the paper's $g_\lambda \in \Lambda_{\mathbb{Z}_{(p)}}$, in finitely many variables.
-
-Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
-Congruences*, INTEGERS 24 (2024), Article A46, Proposition 36 (`integers-2024-A46-prop-36`). -/
-public theorem_wanted pEquivClassSum_coeff_den_not_dvd (σ : Type*) [Fintype σ] {p : ℕ}
-    [Fact p.Prime] {n : ℕ} (l : n.Partition) (m : σ →₀ ℕ) :
-    ¬ p ∣ ((pEquivClassSum σ p l.parts).coeff m).den
 
 end
 

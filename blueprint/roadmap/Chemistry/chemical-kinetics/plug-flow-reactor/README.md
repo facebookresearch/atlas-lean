@@ -5,3 +5,7 @@
 - [First-order conversion: plug flow beats a stirred tank of the same residence time](first-order-conversion-of-plug-flow-versus-stirred-tank.md)
 
 - [A stirred tank can outperform a plug-flow reactor for autocatalytic kinetics](stirred-tank-outperforms-plug-flow-for-autocatalysis.md)
+- [Pfr Outlet A](pfr-outlet-a.md)
+- [Pfr Conversion](pfr-conversion.md)
+- [Cstr Outlet A](cstr-outlet-a.md)
+- [Cstr Conversion](cstr-conversion.md)
