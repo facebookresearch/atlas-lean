@@ -22799,6 +22799,7 @@
   "WantedExt/Biology/ElementaryFluxPatternsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
   "WantedExt/Biology/ElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Elementary flux modes"},
   "WantedExt/Biology/EliminationOrderingsWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Optimal control of epidemics"},
+  "WantedExt/Biology/Epidemiology/AgeOfInfectionFinalSizeWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Compartmental models, interventions and reproduction numbers", "folder": "compartmental-models-and-reproduction-numbers"},
   "WantedExt/Biology/Epidemiology/AirTravelTransportOperatorWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/Epidemiology/AwarenessSISThresholdWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/Epidemiology/ConfigurationModelSIRWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "SIR epidemics on configuration-model graphs"},
