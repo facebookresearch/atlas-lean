@@ -18,13 +18,13 @@ and every compressed representation satisfies
 
 $$\mathrm{cr}_{\mathbb M}(\mathbb W) \le k+1-\frac{k^2}{|\mathbb M|+k-1} < k+1.$$
 
-## Depends on
-
-- [The k-mers of a string](../de-bruijn-graph-genome-assembly/kmers.md)
-
 ## Expansion
 
 Each word $w$ contributes $|w|-k+1$ $k$-mers, so $|\mathbb M| = \sum_w|w| - (k-1)|\mathbb W|$; substituting into the weight gives the identity. The weight is therefore an increasing affine function of the number of words, and the best possible case is a single word, $\omega=|\mathbb M|+k-1$, which yields the ratio bound. In de Bruijn graph terms, each word spells a trail and the words of $\mathbb W$ form an edge-disjoint trail cover of the de Bruijn multigraph of $\mathbb M$, so minimizing weight is the same as finding an Eulerian cover with the fewest trails (see minimum Eulerian covers).
+
+Statement prerequisites:
+
+- [The k-mers of a string](../de-bruijn-graph-genome-assembly/kmers.md)
 
 ## Sources
 
