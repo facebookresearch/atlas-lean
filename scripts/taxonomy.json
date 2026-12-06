@@ -27288,6 +27288,7 @@
   "WantedExt/GroupTheory/StrictlyIsolatedAbelianInvariantOrderKourovka1Problem49Wanted": {"to": "GroupTheory/orderable-groups", "title": "Strictly isolated subgroups and invariant orders"},
   "WantedExt/GroupTheory/StronglyThreeEmbeddedCentreKourovka6Problem42Wanted": {"to": "GroupTheory/finite-simple-groups", "title": "Strongly p-embedded subgroups"},
   "WantedExt/GroupTheory/SubdirectQuotientNilpotencyClassKourovka7Problem8Wanted": {"to": "GroupTheory/commutators-and-engel-conditions", "title": "Criteria for nilpotency"},
+  "WantedExt/GroupTheory/SubgroupConjugatesWanted": {"to": "GroupTheory/conjugacy-classes", "title": "Conjugation and the class equation"},
   "WantedExt/GroupTheory/SubnormalInFactorizedGroupKourovka9Problem64Wanted": {"to": "GroupTheory/factorized-groups", "title": "Subnormal subgroups of factorized groups"},
   "WantedExt/GroupTheory/SupersolubleOddOrderInnerAutomorphismsKourovka6Problem20Wanted": {"to": "GroupTheory/automorphisms/automorphism-groups", "title": "Groups with only inner automorphisms"},
   "WantedExt/GroupTheory/SylowCoveredByOtherSylowsKourovka2Problem30Wanted": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Coverings of Sylow subgroups by their conjugates"},
