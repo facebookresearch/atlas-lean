@@ -11,6 +11,8 @@ module
 public import MathlibExt.Data.Finset.SubfamilyUnionFree
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.Asymptotics.Theta
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Nat.Choose.Basic
@@ -119,17 +121,7 @@ private theorem F_le_max (n : ℕ) : F n ≤ maxUnionFreeSize n := by
         rintro k ⟨H, -, rfl⟩
         exact Finset.card_le_univ H
 
-/--
-Resolved true: binomialForm follows from Kleitman's 447 bound plus the middle-layer lower bound
-(SubfamilyUnionFree forbids A = union of a nonempty subfamily of other members, so an antichain
-qualifies); exactAsymptotic (c = sqrt(2/pi)) and thetaBound follow from Stirling. All three
-targets hold. This records external mathematics; no external Lean proof was replayed or imported
-by this migration. This target holds: F(n) ~ binom(n, floor(n/2)): upper bound from Kleitman's
-solution of Erdős Problem 447 (a family with no member a union of others has no A ∪ B = C),
-lower bound from the middle layer; recorded at erdosproblems.com/1023 and /447. Source: Erdős
-Problems #1023, https://www.erdosproblems.com/1023; Erdős Problems #447 (Kleitman [Kl71]),
-https://www.erdosproblems.com/447. Moved from `OpenConjectures/Combinatorics/ErdosProblem1023`.
--/
+/-- **Binomial Form holds.** -/
 public theorem binomialForm_holds : binomialForm := by
   have hpos (n : ℕ) : (0 : ℝ) < n.choose (n / 2) := by
     exact_mod_cast Nat.choose_pos (Nat.div_le_self n 2)
