@@ -19,7 +19,6 @@ normalization along both the even and odd ground-set sizes.
 
 Source: Erdős Problems #1023, https://www.erdosproblems.com/1023;
 Erdős Problems #447 (Kleitman [Kl71]), https://www.erdosproblems.com/447.
-Moved from `OpenConjectures/Combinatorics/ErdosProblem1023`.
 -/
 
 namespace MathlibExtTest.Combinatorics.ErdosProblem1023ExactAsymptoticHolds
