@@ -6,14 +6,16 @@ Let a KEM be secure in the sense that no efficient distinguisher, given the publ
 
 Hybrid 1 replaces the encapsulated key by a uniform key, at the cost of the KEM advantage; the reduction needs $pk$ to answer the adversary. In the hybrid world the DEM key is independent of the adversary's view, so the DEM's one-time security applies. The counterexample is a direct computation.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Key-encapsulation mechanism](../../key-encapsulation-and-hybrid-encryption/kemscheme.md)
 - [CPA experiment for key encapsulation](../../key-encapsulation-and-hybrid-encryption/kem-game.md)
 - [Hybrid encryption](../../key-encapsulation-and-hybrid-encryption/hybrid.md)
 - [CPA security of public-key encryption families](../../../security-games/asymptotic-security/pub-cpasecure.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Security of hybrid encryption](../../key-encapsulation-and-hybrid-encryption/pub-cpa-advantage-hybrid-le.md)
 
