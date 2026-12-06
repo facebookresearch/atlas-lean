@@ -1,6 +1,6 @@
 # Exact law of the Pareto MLE
 
-For i.i.d. continuous Pareto($\alpha, x_{\min}$) observations, the log-excesses are exponential, so $2(\alpha - 1) S_n \sim \chi^2_{2n}$ and the MLE minus one has an inverse-gamma law.
+For i.i.d. continuous Pareto($\alpha, x_{\min}$) observations, the log-excesses are exponential, so $S_n$ is Gamma-distributed and $(\hat\alpha_n - 1)/n$ has an inverse-gamma law.
 
 ## Statement
 
