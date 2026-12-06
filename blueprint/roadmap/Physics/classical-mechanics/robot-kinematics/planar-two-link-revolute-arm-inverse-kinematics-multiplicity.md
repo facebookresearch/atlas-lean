@@ -11,7 +11,7 @@ Let $p(\theta_1, \theta_2)$ be the forward kinematics of the unit-link planar 2R
     \theta_1^\pm \equiv \operatorname{atan2}(y, x) - \operatorname{atan2}(\pm s_2,\; 1 + c_2) \pmod{2\pi},
     $$
 
-    well-defined since $r > 0$ and $1 + c_2 = r^2/2 > 0$. In particular, for any target at radius $r = \sqrt{2}$ ($c_2 = 0$), the two solutions have $\theta_2 = \pm\pi/2$ and maximal manipulability $|\det J| = 1$.
+    well-defined since $r > 0$ and $1 + c_2 = r^2/2 > 0$. In particular, for any target at radius $r = \sqrt{2}$ ($c_2 = 0$), the two solutions have $\theta_2 = \pm\pi/2$.
 
 3. **Outer workspace boundary ($r = 2$).** There is a unique solution in $(\mathbb{R}/2\pi\mathbb{Z})^2$: $\theta_2 \equiv 0$ and $\theta_1 \equiv \operatorname{atan2}(y, x) \pmod{2\pi}$.
 4. **Folded origin ($r = 0$).** The solution set is the one-dimensional self-motion circle $\{(\theta_1, \pi) : \theta_1 \in \mathbb{R}/2\pi\mathbb{Z}\}$.
@@ -39,6 +39,10 @@ Hence each choice of $\theta_2^\pm$ uniquely determines $\theta_1^\pm \pmod{2\pi
 
 - [Planar two-link revolute arm kinematic model](planar-two-link-revolute-arm-kinematic-model.md)
 - [Jacobian determinant and manipulability of the planar two-link revolute arm](planar-two-link-revolute-arm-jacobian-determinant-and-manipulability.md)
+
+## Expansion
+
+Derived here, not stated in the sources: combined with $\det J = \sin\theta_2$ from the [Jacobian page](planar-two-link-revolute-arm-jacobian-determinant-and-manipulability.md), the two solutions at radius $r = \sqrt{2}$ have the maximal manipulability $|\det J| = 1$.
 
 ## Sources
 
