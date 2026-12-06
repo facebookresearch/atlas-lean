@@ -22,3 +22,5 @@
 - [The reduction is a fair coin on random DDH triples](ddh-rand-reduction-true.md)
 - [ElGamal eavesdropping advantage equals a DDH advantage](eav-advantage-eq-ddh-advantage.md)
 - [DDH bounds transfer to ElGamal](eav-advantage-le.md)
+- [Multiplicative homomorphism of ElGamal](multiplicative-homomorphism-of-elgamal/README.md)
+- [One-way and unpredictable public-key encryption](one-way-and-unpredictable-public-key-encryption/README.md)

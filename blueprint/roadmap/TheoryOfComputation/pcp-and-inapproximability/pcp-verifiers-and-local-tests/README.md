@@ -13,3 +13,7 @@
 - [Independent Set and Clique are NP-hard to approximate within every constant factor](clique-and-independent-set-constant-factor-hardness.md)
 - [Constant-gap reductions to constraint graphs give PCP verifiers](constant-gap-reductions-give-pcp-verifiers.md)
 - [Constant-gap 2CSP is in PromisePCP(log n, 1)](constant-gap-2csp-in-promisepcp.md)
+- [Equality of accepting views](eq-of-coins-eq-of-answers-eq.md)
+- [Distinct views of the same random string are adjacent](fglss-graph-adj-of-coins-eq.md)
+- [Acceptance is the existence of a matching vertex](accepts-iff-exists-fglss-view.md)
+- [Interactive proofs with perfect completeness and perfect soundness](perfect-soundness-ip.md)

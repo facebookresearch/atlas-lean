@@ -57,6 +57,12 @@ Definition 19, display (13). -/
 public noncomputable def projectiveOrderTwo (n : ℕ) : ℕ :=
   sInf {m : ℕ | 0 < m ∧ ((2 : ZMod n) ^ m = 1 ∨ (2 : ZMod n) ^ m = -1)}
 
+/-- **Upper bound on the projective order of 2.** If a positive exponent $m$ satisfies
+$2^m = 1$ or $2^m = -1$ in $\mathbb{Z}/n\mathbb{Z}$, then $\lambda(n) \le m$. -/
+public theorem projectiveOrderTwo_le_of_pow {n m : ℕ} (hm : 0 < m)
+    (h : (2 : ZMod n) ^ m = 1 ∨ (2 : ZMod n) ^ m = -1) : projectiveOrderTwo n ≤ m :=
+  Nat.sInf_le ⟨hm, h⟩
+
 /-- **Characterization of the projective order of 2.** Let $n$ and $m$ be natural numbers with
 $m > 0$. Suppose that $2^m \equiv 1$ or $2^m \equiv -1 \pmod{n}$, and that for every $k$ with
 $0 < k < m$ neither $2^k \equiv 1$ nor $2^k \equiv -1 \pmod{n}$. Then the projective order of $2$
@@ -69,8 +75,9 @@ public theorem projectiveOrderTwo_eq_of {n m : ℕ} (hm : 0 < m)
     (h : (2 : ZMod n) ^ m = 1 ∨ (2 : ZMod n) ^ m = -1)
     (hmin : ∀ k < m, 0 < k → (2 : ZMod n) ^ k ≠ 1 ∧ (2 : ZMod n) ^ k ≠ -1) :
     projectiveOrderTwo n = m := by
+  refine le_antisymm (projectiveOrderTwo_le_of_pow hm h) ?_
   unfold projectiveOrderTwo
-  refine le_antisymm (Nat.sInf_le ⟨hm, h⟩) (le_csInf ⟨m, hm, h⟩ ?_)
+  refine le_csInf ⟨m, hm, h⟩ ?_
   rintro k ⟨hk, hk2⟩
   by_contra hlt
   have hne := hmin k (lt_of_not_ge hlt) hk
@@ -92,14 +99,12 @@ public theorem projectiveOrderTwo_examples :
     projectiveOrderTwo_eq_of (by omega) (by decide) (by decide),
     projectiveOrderTwo_eq_of (by omega) (by decide) (by decide)⟩
 
-namespace projective_doubling_minimalPeriod_le_projectiveOrderTwo
-
-/-- For odd $n > 0$, the projective order $\lambda(n)$ of $2$ modulo $n$ is positive and
-$2^{\lambda(n)} \equiv \pm 1 \pmod{n}$: the unit $2$ of the finite ring $\mathbb{Z}/n\mathbb{Z}$
-has finite order, so the set defining $\lambda(n)$ is nonempty. -/
-private theorem projectiveOrderTwo_pos_and_pow {n : ℕ} [NeZero n] (hn : Odd n) :
+/-- **Positive projective order in odd bases.** For odd $n$, the projective order $\lambda(n)$
+of $2$ modulo $n$ is positive, and $2^{\lambda(n)} \equiv \pm 1 \pmod{n}$. -/
+public theorem projectiveOrderTwo_pos_and_pow {n : ℕ} (hn : Odd n) :
     0 < projectiveOrderTwo n ∧
       ((2 : ZMod n) ^ projectiveOrderTwo n = 1 ∨ (2 : ZMod n) ^ projectiveOrderTwo n = -1) := by
+  have : NeZero n := ⟨hn.pos.ne'⟩
   change projectiveOrderTwo n ∈
     {m : ℕ | 0 < m ∧ ((2 : ZMod n) ^ m = 1 ∨ (2 : ZMod n) ^ m = -1)}
   refine Nat.sInf_mem ?_
@@ -107,6 +112,8 @@ private theorem projectiveOrderTwo_pos_and_pow {n : ℕ} [NeZero n] (hn : Odd n)
     (ZMod.unitOfCoprime 2 (Nat.coprime_two_left.mpr hn))).exists_pow_eq_one
   refine ⟨k, hk, Or.inl ?_⟩
   simpa [ZMod.coe_unitOfCoprime] using congrArg Units.val hk1
+
+namespace projective_doubling_minimalPeriod_le_projectiveOrderTwo
 
 /-- The $k$-th iterate of the doubling map $T \mapsto \{2C : C \in T\}$ is
 $T \mapsto \{2^k C : C \in T\}$. -/
@@ -143,9 +150,8 @@ public theorem projective_doubling_minimalPeriod_le_projectiveOrderTwo (B : ℕ)
       Function.minimalPeriod
         (fun T : Finset (Finset (ZMod B)) => T.image fun C => C.image (· * 2)) S ≤
         projectiveOrderTwo B := by
-  have : NeZero B := ⟨by omega⟩
-  obtain ⟨hpos, hpow⟩ :=
-    projective_doubling_minimalPeriod_le_projectiveOrderTwo.projectiveOrderTwo_pos_and_pow hB
+  have _ := hB3
+  obtain ⟨hpos, hpow⟩ := projectiveOrderTwo_pos_and_pow hB
   -- The `λ(B)`-th iterate multiplies each class `{x, -x}` of `S` by `2 ^ λ(B) = ±1`.
   have hper : Function.IsPeriodicPt
       (fun T : Finset (Finset (ZMod B)) => T.image fun C => C.image (· * 2))

@@ -85,6 +85,17 @@ private theorem le_zero_of_harmonicOnNhd_of_continuousOn_closedBall_of_le_zero_o
   intro z hz
   exact (hmax (subset_closure hz)).trans (hbdy y hy)
 
+/-- **Comparison principle on discs.** If `0 < R`, `f` and `g` are harmonic on `ball c R` and
+continuous on `closedBall c R`, and `f ≤ g` on `sphere c R`, then `f ≤ g` on `ball c R`. -/
+private theorem le_of_harmonicOnNhd_of_le_on_sphere {f g : ℂ → ℝ} {c : ℂ} {R : ℝ} (hR : 0 < R)
+    (hf : InnerProductSpace.HarmonicOnNhd f (Metric.ball c R))
+    (hg : InnerProductSpace.HarmonicOnNhd g (Metric.ball c R))
+    (hfc : ContinuousOn f (Metric.closedBall c R)) (hgc : ContinuousOn g (Metric.closedBall c R))
+    (hbdy : ∀ ζ ∈ Metric.sphere c R, f ζ ≤ g ζ) :
+    ∀ z ∈ Metric.ball c R, f z ≤ g z := fun z hz =>
+  sub_nonpos.mp (le_zero_of_harmonicOnNhd_of_continuousOn_closedBall_of_le_zero_on_sphere hR
+    (hf.sub hg) (hfc.sub hgc) (fun ζ hζ => sub_nonpos.mpr (hbdy ζ hζ)) z hz)
+
 /-- A function `u : ℂ → ℝ` is *continuous subharmonic* on `s` if `s` is open, `u` is continuous on
 `s`, and `u` lies below every harmonic majorant on discs: whenever `0 < R`,
 `closedBall c R ⊆ s`, and `h` is harmonic on `ball c R`, continuous on `closedBall c R` and at
@@ -119,18 +130,9 @@ theorem _root_.InnerProductSpace.HarmonicOnNhd.isContinuousSubharmonicOn {u : �
   have hucont : ContinuousOn u s :=
     fun x hx => (hu x hx).1.continuousAt.continuousWithinAt
   refine ⟨hs, hucont, ?_⟩
-  intro c R h hR hsub hh hhcont hbdy z hz
-  have hdiff : ∀ w ∈ Metric.ball c R, (u - h) w ≤ 0 :=
-    le_zero_of_harmonicOnNhd_of_continuousOn_closedBall_of_le_zero_on_sphere
-      hR
-      ((hu.mono (Metric.ball_subset_closedBall.trans hsub)).sub hh)
-      ((hucont.mono hsub).sub hhcont)
-      (fun ζ hζ => by
-        simp only [Pi.sub_apply, sub_nonpos]
-        exact hbdy ζ hζ)
-  have hz0 := hdiff z hz
-  simp only [Pi.sub_apply, sub_nonpos] at hz0
-  exact hz0
+  intro c R h hR hsub hh hhcont hbdy
+  exact le_of_harmonicOnNhd_of_le_on_sphere hR
+    (hu.mono (Metric.ball_subset_closedBall.trans hsub)) hh (hucont.mono hsub) hhcont hbdy
 
 /-- A constant function is continuous subharmonic on every open set. -/
 theorem isContinuousSubharmonicOn_const (M : ℝ) {s : Set ℂ} (hs : IsOpen s) :
@@ -171,20 +173,13 @@ theorem isContinuousSubharmonicOn_iff_le_poissonExtension
     intro c R h hR hsub hh hhcont hbdy z hz
     have husph : ContinuousOn u (Metric.sphere c R) :=
       hucont.mono (Metric.sphere_subset_closedBall.trans hsub)
-    have hdiff : ∀ w ∈ Metric.ball c R,
-        (poissonExtension u c R - h) w ≤ 0 :=
-      le_zero_of_harmonicOnNhd_of_continuousOn_closedBall_of_le_zero_on_sphere
-        hR
-        ((harmonicOnNhd_poissonExtension (husph.circleIntegrable hR.le)).sub hh)
-        ((continuousOn_poissonExtension hR husph).sub
-          hhcont)
+    exact le_trans (hrepl c R hR hsub z hz)
+      (le_of_harmonicOnNhd_of_le_on_sphere hR
+        (harmonicOnNhd_poissonExtension (husph.circleIntegrable hR.le)) hh
+        (continuousOn_poissonExtension hR husph) hhcont
         (fun ζ hζ => by
-          simp only [Pi.sub_apply, sub_nonpos]
           rw [poissonExtension_eq_of_mem_sphere hζ]
-          exact hbdy ζ hζ)
-    have hz0 := hdiff z hz
-    simp only [Pi.sub_apply, sub_nonpos] at hz0
-    exact le_trans (hrepl c R hR hsub z hz) hz0
+          exact hbdy ζ hζ) z hz)
 
 /-- **Weak maximum principle on discs.** If `u` is continuous subharmonic on `s`, `0 < R`,
 `closedBall c R ⊆ s` and `u ≤ M` on `sphere c R`, then `u ≤ M` on `ball c R`. -/
@@ -283,28 +278,18 @@ theorem poissonExtension_le_poissonExtension_of_le_on_sphere
     (hvsph : ContinuousOn v (Metric.sphere c R))
     (huv : ∀ ζ ∈ Metric.sphere c R, u ζ ≤ v ζ) :
     ∀ z ∈ Metric.ball c R,
-      poissonExtension u c R z ≤ poissonExtension v c R z := by
-  have hdiff : ∀ w ∈ Metric.ball c R,
-      (poissonExtension u c R - poissonExtension v c R) w
-        ≤ 0 :=
-    le_zero_of_harmonicOnNhd_of_continuousOn_closedBall_of_le_zero_on_sphere
-      hR
-      ((harmonicOnNhd_poissonExtension (husph.circleIntegrable hR.le)).sub
-        (harmonicOnNhd_poissonExtension (hvsph.circleIntegrable hR.le)))
-      ((continuousOn_poissonExtension hR husph).sub
-        (continuousOn_poissonExtension hR hvsph))
-      (fun ζ hζ => by
-        have huζ : poissonExtension u c R ζ = u ζ :=
-          poissonExtension_eq_of_mem_sphere hζ
-        have hvζ : poissonExtension v c R ζ = v ζ :=
-          poissonExtension_eq_of_mem_sphere hζ
-        simp only [Pi.sub_apply, sub_nonpos]
-        rw [huζ, hvζ]
-        exact huv ζ hζ)
-  intro z hz
-  have hz0 := hdiff z hz
-  simp only [Pi.sub_apply, sub_nonpos] at hz0
-  exact hz0
+      poissonExtension u c R z ≤ poissonExtension v c R z :=
+  le_of_harmonicOnNhd_of_le_on_sphere hR
+    (harmonicOnNhd_poissonExtension (husph.circleIntegrable hR.le))
+    (harmonicOnNhd_poissonExtension (hvsph.circleIntegrable hR.le))
+    (continuousOn_poissonExtension hR husph) (continuousOn_poissonExtension hR hvsph)
+    (fun ζ hζ => by
+      have huζ : poissonExtension u c R ζ = u ζ :=
+        poissonExtension_eq_of_mem_sphere hζ
+      have hvζ : poissonExtension v c R ζ = v ζ :=
+        poissonExtension_eq_of_mem_sphere hζ
+      rw [huζ, hvζ]
+      exact huv ζ hζ)
 
 /-- If `u` is continuous subharmonic on `s`, `0 < R`, `closedBall c R ⊆ s`, `v` is continuous on
 `sphere c R` and `u ≤ v` there, then `u ≤ poissonExtension v c R` on `ball c R`. -/
@@ -408,19 +393,12 @@ theorem IsContinuousSubharmonicOn.exists_ball_eq_of_isMaxOn
     have hcentre_le : v p ≤ h p :=
       hv.le_poissonExtension hrpos hclosed p
         (Metric.mem_ball_self hrpos)
-    have hh_le : ∀ w ∈ Metric.ball p r, h w ≤ v p := by
-      have hdiff : ∀ w ∈ Metric.ball p r, (h - fun _ : ℂ => v p) w ≤ 0 :=
-        le_zero_of_harmonicOnNhd_of_continuousOn_closedBall_of_le_zero_on_sphere
-          hrpos (hharm.sub (InnerProductSpace.harmonicOnNhd_const (v p)))
-          (hhcont.sub continuousOn_const)
-          (fun ζ hζ => by
-            simp only [Pi.sub_apply, sub_nonpos]
-            rw [hbdyEq ζ hζ]
-            exact hmax (hclosed (Metric.sphere_subset_closedBall hζ)))
-      intro w hw
-      have hw0 := hdiff w hw
-      simp only [Pi.sub_apply, sub_nonpos] at hw0
-      exact hw0
+    have hh_le : ∀ w ∈ Metric.ball p r, h w ≤ v p :=
+      le_of_harmonicOnNhd_of_le_on_sphere hrpos hharm
+        (InnerProductSpace.harmonicOnNhd_const (v p)) hhcont continuousOn_const
+        (fun ζ hζ => by
+          rw [hbdyEq ζ hζ]
+          exact hmax (hclosed (Metric.sphere_subset_closedBall hζ)))
     have hhcentre : h p = v p :=
       le_antisymm (hh_le p (Metric.mem_ball_self hrpos)) hcentre_le
     have hconst : Set.EqOn h (Function.const ℂ (v p)) (Metric.ball p r) := by
@@ -602,20 +580,13 @@ theorem IsContinuousSubharmonicOn.le_of_le_on_annulus_spheres {v : ℂ → ℝ} 
   have hvple : v p ≤ M := by
     by_contra hnot
     have hnot : M < v p := not_le.mp hnot
-    have hp_ne_δ : ‖p - c‖ ≠ δ := by
-      intro heq
-      have hsph : p ∈ Metric.sphere c δ := by
-        rw [Metric.mem_sphere, dist_eq_norm]
-        exact heq
-      have hb := hinner p hsph
-      linarith
-    have hp_ne_r : ‖p - c‖ ≠ r := by
-      intro heq
-      have hsph : p ∈ Metric.sphere c r := by
-        rw [Metric.mem_sphere, dist_eq_norm]
-        exact heq
-      have hb := houter p hsph
-      linarith
+    have hint : ∀ x ∈ A, M < v x → δ < ‖x - c‖ ∧ ‖x - c‖ < r := by
+      intro x hxA hMx
+      refine ⟨lt_of_le_of_ne hxA.1 fun heq => ?_, lt_of_le_of_ne hxA.2 fun heq => ?_⟩
+      · have hb := hinner x (by rw [Metric.mem_sphere, dist_eq_norm]; exact heq.symm)
+        linarith
+      · have hb := houter x (by rw [Metric.mem_sphere, dist_eq_norm]; exact heq)
+        linarith
     set s' : Set ℂ := {z : ℂ | δ < ‖z - c‖ ∧ ‖z - c‖ < r} with hs'def
     have hs'open : IsOpen s' := by
       have h1 : IsOpen {z : ℂ | δ < ‖z - c‖} :=
@@ -635,25 +606,7 @@ theorem IsContinuousSubharmonicOn.le_of_le_on_annulus_spheres {v : ℂ → ℝ} 
         ∃ ρ : ℝ, 0 < ρ ∧ Metric.ball x ρ ⊆ s' ∧
           ∀ z ∈ Metric.ball x ρ, v z = v p := by
       intro x hxA hxEq
-      have hx_ne_δ : ‖x - c‖ ≠ δ := by
-        intro heq
-        have hsph : x ∈ Metric.sphere c δ := by
-          rw [Metric.mem_sphere, dist_eq_norm]
-          exact heq
-        have hb := hinner x hsph
-        rw [hxEq] at hb
-        linarith
-      have hx_ne_r : ‖x - c‖ ≠ r := by
-        intro heq
-        have hsph : x ∈ Metric.sphere c r := by
-          rw [Metric.mem_sphere, dist_eq_norm]
-          exact heq
-        have hb := houter x hsph
-        rw [hxEq] at hb
-        linarith
-      have hx' : x ∈ s' :=
-        ⟨lt_of_le_of_ne hxA.1 (Ne.symm hx_ne_δ),
-          lt_of_le_of_ne hxA.2 hx_ne_r⟩
+      have hx' : x ∈ s' := hint x hxA (by rw [hxEq]; exact hnot)
       have hmaxx : IsMaxOn v s' x := by
         intro y hy
         change v y ≤ v x
