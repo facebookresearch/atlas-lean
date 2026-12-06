@@ -2355,6 +2355,7 @@
   "WantedExt/TheoryOfComputation/SimpleSetExistence": {"to": "TheoryOfComputation/computability", "title": "Halting problem and Rice's theorem"},
   "WantedExt/TheoryOfComputation/SmallSetExpansionWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "SDP Optimality and Approximation Resistance"},
   "WantedExt/TheoryOfComputation/StrassenAsymptoticSpectrumWanted": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Laser Method and Tensor Barriers"},
+  "WantedExt/TheoryOfComputation/SubshiftClassesWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Wang tiles"},
   "WantedExt/TheoryOfComputation/StabilizerGroupWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "WantedExt/TheoryOfComputation/SubshiftForbiddenPatternsWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
   "WantedExt/TheoryOfComputation/SubwordHistoryWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Words, morphisms and patterns"},
