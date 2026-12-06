@@ -2,6 +2,18 @@
 
 Linear temporal logics extended with percentage operators or with function terms and predicates interpreted in first-order theories, and the undecidability of their satisfiability and model checking.
 
+- [Percentage Atom](percentage-atom.md)
+- [Formula](formula-2.md)
+- [Operator](operator.md)
+- [In Fragment](in-fragment.md)
+- [Satisfaction](satisfaction.md)
+- [Past Count](past-count.md)
+- [Word Satisfies](word-satisfies.md)
+- [Satisfiable](satisfiable.md)
+- [Valid Kripke](valid-kripke.md)
+- [Finite Trace](finite-trace.md)
+- [Model Checking](model-checking.md)
+- [Semantics Laws](semantics-laws.md)
 - [LTL with percentage operators](ltl-with-percentage-operators.md)
 - [LTL with past-majority or most-frequent-letter operators is undecidable](ltl-with-past-majority-or-most-frequent-letter.md)
 - [Temporal stream logic modulo theories](temporal-stream-logic-modulo-theories.md)
