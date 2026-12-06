@@ -56,6 +56,9 @@ For a Metzler matrix `W` with irreducible support on a nonempty finite index typ
 * `IsSupportIrreducible.tendsto_normalize`, `IsSupportIrreducible.tendsto_log_sum_div`: when
   `x(0)` is nonnegative and nonzero, `x(t) / ∑ᵢ xᵢ(t) → v / ∑ᵢ vᵢ` and
   `log (∑ᵢ xᵢ(t)) / t → r`.
+
+For any real square matrix on a finite index type, `eigenvalue_eq_of_dotProduct_ne_zero`: a right
+and a left eigenvector whose dot product is nonzero have the same eigenvalue.
 -/
 
 @[expose] public section
@@ -132,14 +135,23 @@ private theorem dotProduct_pos_of_pos [Nonempty ι] {u v : ι → ℝ} (hu : ∀
     (hv : ∀ i, 0 < v i) : 0 < u ⬝ᵥ v :=
   Finset.sum_pos (fun i _ => mul_pos (hu i) (hv i)) Finset.univ_nonempty
 
--- Two eigenvalues, one with a positive right and one with a positive left eigenvector, agree.
-private theorem eigenvalue_eq_of_pos [Nonempty ι] {r s : ℝ} {u v : ι → ℝ} (hu : ∀ i, 0 < u i)
-    (hv : ∀ i, 0 < v i) (hWv : W *ᵥ v = s • v) (huW : u ᵥ* W = r • u) : s = r := by
+/-- **A left and a right eigenvector with nonzero dot product share their eigenvalue.** Let `W`
+be a real square matrix on a finite index type, and let `u`, `v` be real vectors with
+`u ⬝ᵥ v ≠ 0`, `W v = s v` and `uᵀ W = r uᵀ`. Then `s = r`.
+
+Source: derived here (both eigenvalues are `uᵀ W v / u ⬝ᵥ v`). -/
+theorem eigenvalue_eq_of_dotProduct_ne_zero {r s : ℝ} {u v : ι → ℝ} (huv : u ⬝ᵥ v ≠ 0)
+    (hWv : W *ᵥ v = s • v) (huW : u ᵥ* W = r • u) : s = r := by
   have h1 : u ⬝ᵥ (W *ᵥ v) = s * (u ⬝ᵥ v) := by
     rw [hWv, dotProduct_smul, smul_eq_mul]
   have h2 : u ⬝ᵥ (W *ᵥ v) = r * (u ⬝ᵥ v) := by
     rw [Matrix.dotProduct_mulVec, huW, smul_dotProduct, smul_eq_mul]
-  exact mul_right_cancel₀ (dotProduct_pos_of_pos hu hv).ne' (h1.symm.trans h2)
+  exact mul_right_cancel₀ huv (h1.symm.trans h2)
+
+-- Two eigenvalues, one with a positive right and one with a positive left eigenvector, agree.
+private theorem eigenvalue_eq_of_pos [Nonempty ι] {r s : ℝ} {u v : ι → ℝ} (hu : ∀ i, 0 < u i)
+    (hv : ∀ i, 0 < v i) (hWv : W *ᵥ v = s • v) (huW : u ᵥ* W = r • u) : s = r :=
+  eigenvalue_eq_of_dotProduct_ne_zero (dotProduct_pos_of_pos hu hv).ne' hWv huW
 
 /-! ### The Perron root -/
 

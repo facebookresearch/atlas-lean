@@ -11,6 +11,7 @@ $$\phi_E(x) = \min_{i}\big(t_i + \delta(x,x_i)\big),$$
 which requires the compatibility $t_i - t_j \le \delta(x_i,x_j)$ for all pairs. The map $(x,x_1,\dots,x_N,t_1,\dots,t_N) \mapsto \phi_E(x)$ is bounded and Lipschitz on the compact parameter set.
 
 **Theorem.**
+
 1. *(Existence.)* For any uniformly continuous objective $J$ on activation maps (e.g. least-squares mismatch with mapped activation times, or with a simulated ECG), $m_N = \min_E J(\phi_E)$ over $N$ sites is attained.
 2. *(Monotonicity in $N$.)* $m_N$ is non-increasing in $N$; for $N \le N_{\max}$ the overall minimum is attained.
 3. *(Gradient.)* Where geodesics are unique and smooth, with $w = \mathrm{Log}_x(y)$ the initial velocity of the geodesic from $x$ to $y$,
