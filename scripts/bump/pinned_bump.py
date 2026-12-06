@@ -2115,6 +2115,34 @@ def config_paths_for(kind: str, base_config: dict, pr_config: dict) -> list[str]
     raise ValueError(f"unknown config-paths kind: {kind!r}")
 
 
+def replacement_rule_inputs_changed(
+    changed: set[str], merge_base: Path, pr: Path, base_config: dict, pr_config: dict,
+) -> bool:
+    """Whether a pull request changes what its replacement rules read.
+
+    The rules (doc_replacements and the pin-policy replacements) can only
+    stop applying when pinned_deps.json or a file they rewrite changes. A
+    file counts as changed when the changed-file list names it or when its
+    bytes differ between the merge base and the pull request trees, so a
+    wrong changed-file list cannot skip the rules.
+    """
+    if CONFIG_FILE in changed:
+        return True
+    targets = config_paths_for("doc", base_config, pr_config) \
+        + config_paths_for("policy", base_config, pr_config)
+    for path in targets:
+        if path in changed:
+            return True
+        before, after = merge_base / path, pr / path
+        # A target the pull request tree lacks fails the rule check, so it
+        # is checked whatever the merge base holds.
+        if not after.is_file():
+            return True
+        if not before.is_file() or before.read_bytes() != after.read_bytes():
+            return True
+    return False
+
+
 def cmd_config_paths(args: argparse.Namespace) -> int:
     try:
         base_config = load_config(Path("."))
@@ -2286,7 +2314,13 @@ class GitHub:
         raise AssertionError("unreachable")
 
     def tags(self, slug: str) -> list[dict]:
-        return self.api(f"repos/{slug}/tags?per_page=100")
+        # One read per repository and run: a guard or bump run resolves
+        # several tags of the same repositories, and each read costs the
+        # installation's API budget, which every workflow run shares.
+        cache = self.__dict__.setdefault("_tags_by_slug", {})
+        if slug not in cache:
+            cache[slug] = self.api(f"repos/{slug}/tags?per_page=100")
+        return copy.deepcopy(cache[slug])
 
     def tag_sha(self, slug: str, tag: str) -> str | None:
         for entry in self.tags(slug):
@@ -3374,10 +3408,13 @@ def cmd_guard(args: argparse.Namespace) -> int:
             )
             # Added replacement rules must already work against the PR
             # tree; a broken rule bricks the next bump and the monotonic
-            # policy then blocks repairing it.
-            problems.extend(
-                validate_replacement_rules(base_config, pr_config, pr, base_tag_only, client)
-            )
+            # policy then blocks repairing it. Simulating them resolves a
+            # tag SHA per dependency through the API, so it runs only when
+            # the PR changes the config or a file a rule rewrites.
+            if replacement_rule_inputs_changed(changed, merge_base, pr, base_config, pr_config):
+                problems.extend(
+                    validate_replacement_rules(base_config, pr_config, pr, base_tag_only, client)
+                )
         if problems:
             print("guard: FAIL")
             for problem in problems:

@@ -9,6 +9,7 @@ Existence and uniqueness (Cauchy–Peano, Picard, maximal solutions), linear sys
 - [Mechanical and engineering models](mechanical-and-engineering-models/README.md)
 - [Hyperbolic motions in the N-body problem](hyperbolic-motions-in-the-n-body-problem/README.md)
 - [Lyapunov's indirect method](lyapunov-s-indirect-method/README.md)
+- [Matrix Jacobi equations](matrix-jacobi-equations/README.md)
 - [Maximal solutions and global existence](maximal-solutions-and-global-existence/README.md)
 - [Linear systems and fundamental matrices](linear-systems-and-fundamental-matrices/README.md)
 - [One-parameter groups of matrices](one-parameter-groups-of-matrices/README.md)

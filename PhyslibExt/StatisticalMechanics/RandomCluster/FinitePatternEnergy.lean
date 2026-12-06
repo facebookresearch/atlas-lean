@@ -383,15 +383,24 @@ lemma inducedBcZ_empty (p q : ℝ) (psi : ConfigSpace (Sym2 V)) :
   rw [hf]
   simp
 
-lemma cFE_pow_mul_inducedBcZ_le_setPattern
-    {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
+/-- Let `0 ≤ c`, let `W` be a weight, and let `Z I ψ` be numbers with `Z ∅ ψ = W ψ` and
+`Z (insert e I) ψ = Z I (setClosed e ψ) + Z I (setOpen e ψ)` whenever `e ∉ I`. Suppose that for
+every edge `e` and configuration `ψ`, `c * (W (setOpen e ψ) + W (setClosed e ψ))` is at most both
+`W (setOpen e ψ)` and `W (setClosed e ψ)`. Then `c ^ |I| * Z I ψ ≤ W (setPattern I η ψ)` for
+every finite edge set `I`, pattern `η` and configuration `ψ`. -/
+private lemma pow_mul_le_weight_setPattern {c : ℝ} (hc : 0 ≤ c)
+    (W : ConfigSpace (Sym2 V) → ℝ) (Z : Finset (Sym2 V) → ConfigSpace (Sym2 V) → ℝ)
+    (hempty : ∀ psi, Z ∅ psi = W psi)
+    (hins : ∀ e I, e ∉ I → ∀ psi,
+      Z (insert e I) psi = Z I (setClosed e psi) + Z I (setOpen e psi))
+    (hWopen : ∀ e psi, c * (W (setOpen e psi) + W (setClosed e psi)) ≤ W (setOpen e psi))
+    (hWclosed : ∀ e psi, c * (W (setOpen e psi) + W (setClosed e psi)) ≤ W (setClosed e psi))
     (I : Finset (Sym2 V)) (eta : ConfigSpace ↥I) (psi : ConfigSpace (Sym2 V)) :
-    cFE p q ^ I.card * inducedBcZ G C p q I psi ≤
-      bcWeight G C p q (setPattern I eta psi) := by
+    c ^ I.card * Z I psi ≤ W (setPattern I eta psi) := by
   classical
   induction I using Finset.induction generalizing psi with
   | empty =>
-      rw [Finset.card_empty, pow_zero, one_mul, inducedBcZ_empty]
+      rw [Finset.card_empty, pow_zero, one_mul, hempty]
       rw [setPattern_empty]
   | @insert e I he ih =>
       let etaI : ConfigSpace ↥I := fun x => eta ⟨x, Finset.mem_insert_of_mem x.2⟩
@@ -426,46 +435,37 @@ lemma cFE_pow_mul_inducedBcZ_le_setPattern
               simp [setPattern, rho, hxI, hx, etaI]
             · rw [setClosed_of_ne hx]
               simp [setPattern, rho, hxI, hx, etaI]
-      rw [Finset.card_insert_of_notMem he, pow_succ,
-        inducedBcZ_insert G C p q he, htarget]
-      have hc : 0 ≤ cFE p q := (cFE_pos hp hp1 hq).le
-      have hsum : cFE p q ^ I.card *
-            (inducedBcZ G C p q I (setClosed e psi) +
-              inducedBcZ G C p q I (setOpen e psi)) ≤
-          bcWeight G C p q (setClosed e rho) +
-            bcWeight G C p q (setOpen e rho) := by
+      rw [Finset.card_insert_of_notMem he, pow_succ, hins e I he, htarget]
+      have hsum : c ^ I.card * (Z I (setClosed e psi) + Z I (setOpen e psi)) ≤
+          W (setClosed e rho) + W (setOpen e rho) := by
         calc
-          cFE p q ^ I.card *
-              (inducedBcZ G C p q I (setClosed e psi) +
-                inducedBcZ G C p q I (setOpen e psi)) =
-              cFE p q ^ I.card * inducedBcZ G C p q I (setClosed e psi) +
-                cFE p q ^ I.card * inducedBcZ G C p q I (setOpen e psi) := by ring
-          _ ≤ bcWeight G C p q (setPattern I etaI (setClosed e psi)) +
-                bcWeight G C p q (setPattern I etaI (setOpen e psi)) :=
+          c ^ I.card * (Z I (setClosed e psi) + Z I (setOpen e psi)) =
+              c ^ I.card * Z I (setClosed e psi) + c ^ I.card * Z I (setOpen e psi) := by ring
+          _ ≤ W (setPattern I etaI (setClosed e psi)) + W (setPattern I etaI (setOpen e psi)) :=
             add_le_add ihc iho
-          _ = bcWeight G C p q (setClosed e rho) +
-                bcWeight G C p q (setOpen e rho) := by rw [hclosed, hopen]
+          _ = W (setClosed e rho) + W (setOpen e rho) := by rw [hclosed, hopen]
       calc
-        cFE p q ^ I.card * cFE p q *
-            (inducedBcZ G C p q I (setClosed e psi) +
-              inducedBcZ G C p q I (setOpen e psi)) =
-            cFE p q * (cFE p q ^ I.card *
-              (inducedBcZ G C p q I (setClosed e psi) +
-                inducedBcZ G C p q I (setOpen e psi))) := by ring
-        _ ≤ cFE p q * (bcWeight G C p q (setClosed e rho) +
-              bcWeight G C p q (setOpen e rho)) :=
+        c ^ I.card * c * (Z I (setClosed e psi) + Z I (setOpen e psi)) =
+            c * (c ^ I.card * (Z I (setClosed e psi) + Z I (setOpen e psi))) := by ring
+        _ ≤ c * (W (setClosed e rho) + W (setOpen e rho)) :=
           mul_le_mul_of_nonneg_left hsum hc
-        _ = cFE p q * (bcWeight G C p q (setOpen e rho) +
-              bcWeight G C p q (setClosed e rho)) := by ring
+        _ = c * (W (setOpen e rho) + W (setClosed e rho)) := by ring
         _ ≤ (if eta ⟨e, Finset.mem_insert_self e I⟩ then
-              bcWeight G C p q (setOpen e rho) else
-              bcWeight G C p q (setClosed e rho)) := by
+              W (setOpen e rho) else W (setClosed e rho)) := by
           split
-          · exact bcWeight_setOpen_ge G C hp hp1 hq e rho
-          · exact bcWeight_setClosed_ge G C hp hp1 hq e rho
-        _ = bcWeight G C p q
-            (if eta ⟨e, Finset.mem_insert_self e I⟩ then setOpen e rho
+          · exact hWopen e rho
+          · exact hWclosed e rho
+        _ = W (if eta ⟨e, Finset.mem_insert_self e I⟩ then setOpen e rho
               else setClosed e rho) := by split <;> rfl
+
+lemma cFE_pow_mul_inducedBcZ_le_setPattern
+    {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
+    (I : Finset (Sym2 V)) (eta : ConfigSpace ↥I) (psi : ConfigSpace (Sym2 V)) :
+    cFE p q ^ I.card * inducedBcZ G C p q I psi ≤
+      bcWeight G C p q (setPattern I eta psi) :=
+  pow_mul_le_weight_setPattern (cFE_pos hp hp1 hq).le (bcWeight G C p q) (inducedBcZ G C p q)
+    (inducedBcZ_empty G C p q) (fun _ _ he psi => inducedBcZ_insert G C p q he psi)
+    (bcWeight_setOpen_ge G C hp hp1 hq) (bcWeight_setClosed_ge G C hp hp1 hq) I eta psi
 
 variable {C}
 
@@ -473,83 +473,10 @@ lemma cFE_pow_mul_agreeWeightSum_le_setPattern
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (I : Finset (Sym2 V)) (eta : ConfigSpace ↥I) (psi : ConfigSpace (Sym2 V)) :
     cFE p q ^ I.card * inducedFkZ G p q I psi ≤
-      fkWeight G p q (setPattern I eta psi) := by
-  classical
-  induction I using Finset.induction generalizing psi with
-  | empty =>
-      rw [Finset.card_empty, pow_zero, one_mul, agreeWeightSum_empty]
-      rw [setPattern_empty]
-  | @insert e I he ih =>
-      let etaI : ConfigSpace ↥I := fun x => eta ⟨x, Finset.mem_insert_of_mem x.2⟩
-      let rho := setPattern I etaI psi
-      have hclosed : setPattern I etaI (setClosed e psi) = setClosed e rho := by
-        simpa [rho] using setPattern_setClosed etaI he psi
-      have hopen : setPattern I etaI (setOpen e psi) = setOpen e rho := by
-        simpa [rho] using setPattern_setOpen etaI he psi
-      have ihc := ih etaI (setClosed e psi)
-      have iho := ih etaI (setOpen e psi)
-      have htarget : setPattern (insert e I) eta psi =
-          if eta ⟨e, Finset.mem_insert_self e I⟩ then setOpen e rho else setClosed e rho := by
-        funext x
-        by_cases heta : eta ⟨e, Finset.mem_insert_self e I⟩ = true
-        · simp only [heta, ite_true]
-          by_cases hx : x = e
-          · subst x
-            simp [setPattern, rho, he, heta]
-          · by_cases hxI : x ∈ I
-            · rw [setOpen_of_ne hx]
-              simp [setPattern, rho, hxI, hx, etaI]
-            · rw [setOpen_of_ne hx]
-              simp [setPattern, rho, hxI, hx, etaI]
-        · have heta0 : eta ⟨e, Finset.mem_insert_self e I⟩ = false := by
-            exact Bool.eq_false_of_not_eq_true heta
-          simp only [heta0, Bool.false_eq_true, ite_false]
-          by_cases hx : x = e
-          · subst x
-            simp [setPattern, rho, he, heta0]
-          · by_cases hxI : x ∈ I
-            · rw [setClosed_of_ne hx]
-              simp [setPattern, rho, hxI, hx, etaI]
-            · rw [setClosed_of_ne hx]
-              simp [setPattern, rho, hxI, hx, etaI]
-      rw [Finset.card_insert_of_notMem he, pow_succ,
-        agreeWeightSum_insert G p q he, htarget]
-      have hc : 0 ≤ cFE p q := (cFE_pos hp hp1 hq).le
-      have hsum : cFE p q ^ I.card *
-            (inducedFkZ G p q I (setClosed e psi) +
-              inducedFkZ G p q I (setOpen e psi)) ≤
-          fkWeight G p q (setClosed e rho) + fkWeight G p q (setOpen e rho) := by
-        calc
-          cFE p q ^ I.card *
-              (inducedFkZ G p q I (setClosed e psi) +
-                inducedFkZ G p q I (setOpen e psi)) =
-              cFE p q ^ I.card * inducedFkZ G p q I (setClosed e psi) +
-                cFE p q ^ I.card * inducedFkZ G p q I (setOpen e psi) := by ring
-          _ ≤ fkWeight G p q (setPattern I etaI (setClosed e psi)) +
-                fkWeight G p q (setPattern I etaI (setOpen e psi)) :=
-            add_le_add ihc iho
-          _ = fkWeight G p q (setClosed e rho) + fkWeight G p q (setOpen e rho) := by
-            rw [hclosed, hopen]
-      calc
-        cFE p q ^ I.card * cFE p q *
-            (inducedFkZ G p q I (setClosed e psi) +
-              inducedFkZ G p q I (setOpen e psi)) =
-            cFE p q * (cFE p q ^ I.card *
-              (inducedFkZ G p q I (setClosed e psi) +
-                inducedFkZ G p q I (setOpen e psi))) := by ring
-        _ ≤ cFE p q *
-            (fkWeight G p q (setClosed e rho) + fkWeight G p q (setOpen e rho)) :=
-          mul_le_mul_of_nonneg_left hsum hc
-        _ = cFE p q *
-            (fkWeight G p q (setOpen e rho) + fkWeight G p q (setClosed e rho)) := by ring
-        _ ≤ (if eta ⟨e, Finset.mem_insert_self e I⟩ then
-              fkWeight G p q (setOpen e rho) else fkWeight G p q (setClosed e rho)) := by
-          split
-          · exact fkWeight_setOpen_ge G hp hp1 hq e rho
-          · exact fkWeight_setClosed_ge G hp hp1 hq e rho
-        _ = fkWeight G p q
-            (if eta ⟨e, Finset.mem_insert_self e I⟩ then setOpen e rho else setClosed e rho) := by
-          split <;> rfl
+      fkWeight G p q (setPattern I eta psi) :=
+  pow_mul_le_weight_setPattern (cFE_pos hp hp1 hq).le (fkWeight G p q) (inducedFkZ G p q)
+    (agreeWeightSum_empty G p q) (fun _ _ he psi => agreeWeightSum_insert G p q he psi)
+    (fkWeight_setOpen_ge G hp hp1 hq) (fkWeight_setClosed_ge G hp hp1 hq) I eta psi
 
 /-! ## D. Pattern events -/
 
@@ -608,6 +535,26 @@ lemma dependsOnOutside_preimage_setPattern
 
 /-! ## E. Conditional pattern bounds -/
 
+/-- If `setPattern I η ψ ∈ S` and `f ω = 0` for every `ω ∈ S` that does not agree with `ψ` off
+`I`, then the pattern-indicator-weighted sum `∑ ω ∈ S, 1_{patternEvent I η}(ω) * f ω` equals
+`f (setPattern I η ψ)`. -/
+private lemma sum_patternEvent_indicator_mul_eq
+    (I : Finset (Sym2 V)) (eta : ConfigSpace ↥I) (psi : ConfigSpace (Sym2 V))
+    (S : Finset (ConfigSpace (Sym2 V))) (f : ConfigSpace (Sym2 V) → ℝ)
+    (hS : setPattern I eta psi ∈ S) (hf : ∀ omega ∈ S, ¬AgreesOff I psi omega → f omega = 0) :
+    ∑ omega ∈ S, (patternEvent I eta).indicator (fun _ => (1 : ℝ)) omega * f omega =
+      f (setPattern I eta psi) := by
+  rw [Finset.sum_eq_single (setPattern I eta psi),
+    Set.indicator_of_mem (setPattern_mem_patternEvent I eta psi), one_mul]
+  · intro omega homega hne
+    by_cases hoff : AgreesOff I psi omega
+    · have hnpat : omega ∉ patternEvent I eta := by
+        intro hpat
+        exact hne (eq_setPattern_of_agreesOff_of_mem_pattern hoff hpat)
+      rw [Set.indicator_of_notMem hnpat, zero_mul]
+    · rw [hf omega homega hoff, mul_zero]
+  · exact fun hnot => (hnot hS).elim
+
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for patterns with any boundary wiring `C`: given the
 configuration `ψ` off `I`, the pattern `η` on `I` has conditional probability at least
 `cFE p q ^ |I|`. -/
@@ -621,29 +568,8 @@ lemma cFE_pow_le_condBcProb_pattern
   classical
   let target := setPattern I eta psi
   have htOff : AgreesOff I psi target := agreesOff_setPattern I eta psi
-  have htPat : target ∈ patternEvent I eta := setPattern_mem_patternEvent I eta psi
-  have hsingle :
-      (∑ omega, (patternEvent I eta).indicator (fun _ => (1 : ℝ)) omega *
-        condBcProb G C p q I psi omega) = condBcProb G C p q I psi target := by
-    have hind : (patternEvent I eta).indicator (fun _ => (1 : ℝ)) target = 1 :=
-      Set.indicator_of_mem htPat _
-    calc
-      (∑ omega, (patternEvent I eta).indicator (fun _ => (1 : ℝ)) omega *
-        condBcProb G C p q I psi omega) =
-          (patternEvent I eta).indicator (fun _ => (1 : ℝ)) target *
-            condBcProb G C p q I psi target := by
-        apply Finset.sum_eq_single target
-        · intro omega _ hne
-          by_cases hoff : AgreesOff I psi omega
-          · have hnpat : omega ∉ patternEvent I eta := by
-              intro hpat
-              exact hne (eq_setPattern_of_agreesOff_of_mem_pattern hoff hpat)
-            rw [Set.indicator_of_notMem hnpat, zero_mul]
-          · unfold condBcProb
-            rw [ite_eq_right hoff, mul_zero]
-        · simp
-      _ = condBcProb G C p q I psi target := by rw [hind, one_mul]
-  rw [hsingle]
+  rw [sum_patternEvent_indicator_mul_eq I eta psi Finset.univ (condBcProb G C p q I psi)
+    (Finset.mem_univ target) (fun omega _ hoff => by unfold condBcProb; rw [ite_eq_right hoff])]
   unfold condBcProb
   rw [ite_eq_left htOff, le_div_iff₀
     (inducedBcZ_pos G C hp hp1 (zero_lt_one.trans_le hq) I psi)]
@@ -674,32 +600,11 @@ lemma cFE_pow_le_condFkProb_pattern
   have htF : target ∈ condFibre I psi := by
     rw [mem_condFibre]
     exact agreesOff_setPattern I eta psi
-  have htP : target ∈ patternEvent I eta := setPattern_mem_patternEvent I eta psi
   have hmass : 0 < ∑ omega ∈ condFibre I psi, fkProb G p q omega := by
     exact Finset.sum_pos (fun omega _ => fkProb_pos G hp hp1
       (zero_lt_one.trans_le hq) omega) ⟨target, htF⟩
-  have hsingle :
-      (∑ omega ∈ condFibre I psi,
-        (patternEvent I eta).indicator (fun _ => (1 : ℝ)) omega *
-        condFkProb G p q I psi omega) = condFkProb G p q I psi target := by
-    have hind : (patternEvent I eta).indicator (fun _ => (1 : ℝ)) target = 1 :=
-      Set.indicator_of_mem htP _
-    calc
-      (∑ omega ∈ condFibre I psi,
-        (patternEvent I eta).indicator (fun _ => (1 : ℝ)) omega *
-          condFkProb G p q I psi omega) =
-          (patternEvent I eta).indicator (fun _ => (1 : ℝ)) target *
-            condFkProb G p q I psi target := by
-        apply Finset.sum_eq_single target
-        · intro omega hoff hne
-          rw [mem_condFibre] at hoff
-          have hnpat : omega ∉ patternEvent I eta := by
-            intro hpat
-            exact hne (eq_setPattern_of_agreesOff_of_mem_pattern hoff hpat)
-          rw [Set.indicator_of_notMem hnpat, zero_mul]
-        · exact fun hnot => (hnot htF).elim
-      _ = condFkProb G p q I psi target := by rw [hind, one_mul]
-  rw [hsingle]
+  rw [sum_patternEvent_indicator_mul_eq I eta psi (condFibre I psi) (condFkProb G p q I psi)
+    htF (fun omega homega hoff => (hoff (mem_condFibre.mp homega)).elim)]
   unfold condFkProb
   rw [le_div_iff₀ hmass]
   simpa [target] using cFE_pow_mul_condFibreMass_le_pattern G hp hp1 hq I eta psi

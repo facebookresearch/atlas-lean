@@ -88,6 +88,44 @@ theorem rightBracketComparison_hom (d : CofibrantReplacementData (C := C)) (X Y 
     comparison, projectionIso]
   rfl
 
+/-- The comparison from the derived tensor of `πX,πY` to `π(X ⊗ Y)`, given by the replacement
+comparison followed by `π(qX ⊗ qY)`. It is invertible when both objects are cofibrant. -/
+def ordinaryComparison (d : CofibrantReplacementData (C := C)) (X Y : C) :
+    ((tensor d).obj ((π).obj X)).obj ((π).obj Y) ⟶ (π).obj (X ⊗ Y) :=
+  (comparison d X Y).hom ≫ cofibrantComparisonMap d X Y
+
+/-- For cofibrant `X,Y`, the ordinary comparison is the forward map of the tensor computation
+isomorphism. -/
+theorem ordinaryComparison_cofibrant (d : CofibrantReplacementData (C := C))
+    (X Y : C) [IsCofibrant X] [IsCofibrant Y] :
+    ordinaryComparison d X Y = (cofibrantComparison d X Y).hom := rfl
+
+/-- The ordinary tensor comparison is natural in every first-variable map, with arbitrary
+objects. -/
+@[reassoc]
+theorem ordinaryComparison_naturality_left (d : CofibrantReplacementData (C := C))
+    {X X' : C} (f : X ⟶ X') (Y : C) :
+    ((tensor d).map ((π).map f)).app ((π).obj Y) ≫ ordinaryComparison d X' Y =
+      ordinaryComparison d X Y ≫ (π).map (f ▷ Y) := by
+  unfold ordinaryComparison
+  rw [reassoc_of% comparison_naturality_left d f Y]
+  have h := cofibrantComparisonMap_naturality d f (𝟙 Y)
+  simpa only [CategoryTheory.Functor.map_id, tensorHom_id, Category.assoc] using
+    (comparison d X Y).hom ≫= h
+
+/-- The ordinary tensor comparison is natural in every second-variable map, with arbitrary
+objects. -/
+@[reassoc]
+theorem ordinaryComparison_naturality_right (d : CofibrantReplacementData (C := C))
+    (X : C) {Y Y' : C} (f : Y ⟶ Y') :
+    ((tensor d).obj ((π).obj X)).map ((π).map f) ≫ ordinaryComparison d X Y' =
+      ordinaryComparison d X Y ≫ (π).map (X ◁ f) := by
+  unfold ordinaryComparison
+  rw [reassoc_of% comparison_naturality_right d X f]
+  have h := cofibrantComparisonMap_naturality d (𝟙 X) f
+  simpa only [CategoryTheory.Functor.map_id, id_tensorHom, Category.assoc] using
+    (comparison d X Y).hom ≫= h
+
 /-- At projected objects, the derived associator is the bracket comparison, counit-contraction
 associator, and inverse opposite bracket comparison. -/
 theorem derivedAssociator_hom_source (d : CofibrantReplacementData (C := C))
@@ -107,12 +145,8 @@ theorem cofibrantComparison_naturality_left (d : CofibrantReplacementData (C := 
     {X X' : C} (f : X ⟶ X') (Y : C) [IsCofibrant X] [IsCofibrant X'] [IsCofibrant Y] :
     ((tensor d).map ((π).map f)).app ((π).obj Y) ≫ (cofibrantComparison d X' Y).hom =
       (cofibrantComparison d X Y).hom ≫ (π).map (f ▷ Y) := by
-  rw [cofibrantComparison_hom, cofibrantComparison_hom,
-    reassoc_of% comparison_naturality_left d f Y]
-  have h := cofibrantComparisonMap_naturality d f (𝟙 Y)
-  simpa only [CategoryTheory.Functor.map_id, tensorHom_id,
-    cofibrantComparisonMap, Category.assoc] using
-    (comparison d X Y).hom ≫= h
+  rw [← ordinaryComparison_cofibrant, ← ordinaryComparison_cofibrant]
+  exact ordinaryComparison_naturality_left d f Y
 
 /-- For cofibrant `X,Y,Y′`, the tensor computation isomorphism is natural in `f : Y ⟶ Y′`. -/
 @[reassoc]
@@ -120,18 +154,8 @@ theorem cofibrantComparison_naturality_right (d : CofibrantReplacementData (C :=
     (X : C) {Y Y' : C} (f : Y ⟶ Y') [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Y'] :
     ((tensor d).obj ((π).obj X)).map ((π).map f) ≫ (cofibrantComparison d X Y').hom =
       (cofibrantComparison d X Y).hom ≫ (π).map (X ◁ f) := by
-  rw [cofibrantComparison_hom, cofibrantComparison_hom,
-    reassoc_of% comparison_naturality_right d X f]
-  have h := cofibrantComparisonMap_naturality d (𝟙 X) f
-  simpa only [CategoryTheory.Functor.map_id, id_tensorHom,
-    cofibrantComparisonMap, Category.assoc] using
-    (comparison d X Y).hom ≫= h
-
-/-- The comparison from the derived tensor of `πX,πY` to `π(X ⊗ Y)`, given by the replacement
-comparison followed by `π(qX ⊗ qY)`. It is invertible when both objects are cofibrant. -/
-def ordinaryComparison (d : CofibrantReplacementData (C := C)) (X Y : C) :
-    ((tensor d).obj ((π).obj X)).obj ((π).obj Y) ⟶ (π).obj (X ⊗ Y) :=
-  (comparison d X Y).hom ≫ cofibrantComparisonMap d X Y
+  rw [← ordinaryComparison_cofibrant, ← ordinaryComparison_cofibrant]
+  exact ordinaryComparison_naturality_right d X f
 
 /-- The comparison from the left-bracketed derived tensor to `π((X ⊗ Y) ⊗ Z)`, applying the
 inner and then outer counit-tensor comparison. -/
@@ -219,12 +243,6 @@ theorem derivedAssociator_ordinaryComparison (d : CofibrantReplacementData (C :=
   simp only [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.id_obj] at h
   rw [← h]
 
-/-- For cofibrant `X,Y`, the ordinary comparison is the forward map of the tensor computation
-isomorphism. -/
-theorem ordinaryComparison_cofibrant (d : CofibrantReplacementData (C := C))
-    (X Y : C) [IsCofibrant X] [IsCofibrant Y] :
-    ordinaryComparison d X Y = (cofibrantComparison d X Y).hom := rfl
-
 /-- For three cofibrant objects, the left-bracketed derived tensor is isomorphic to `π((X ⊗ Y) ⊗
 Z)`. Tensor cofibrancy gives the required intermediate cofibrant object. -/
 def leftCofibrantComparison (d : CofibrantReplacementData (C := C))
@@ -287,32 +305,6 @@ theorem derivedAssociator_inv_cofibrant (d : CofibrantReplacementData (C := C))
   have hi := congrArg (fun e => e.inv) h
   simpa only [A, Iso.app_inv, Iso.trans_inv, Iso.symm_inv, CategoryTheory.Functor.mapIso_inv,
     Category.assoc] using hi
-
-/-- The ordinary tensor comparison is natural in every first-variable map, with arbitrary
-objects. -/
-@[reassoc]
-theorem ordinaryComparison_naturality_left (d : CofibrantReplacementData (C := C))
-    {X X' : C} (f : X ⟶ X') (Y : C) :
-    ((tensor d).map ((π).map f)).app ((π).obj Y) ≫ ordinaryComparison d X' Y =
-      ordinaryComparison d X Y ≫ (π).map (f ▷ Y) := by
-  unfold ordinaryComparison
-  rw [reassoc_of% comparison_naturality_left d f Y]
-  have h := cofibrantComparisonMap_naturality d f (𝟙 Y)
-  simpa only [CategoryTheory.Functor.map_id, tensorHom_id, Category.assoc] using
-    (comparison d X Y).hom ≫= h
-
-/-- The ordinary tensor comparison is natural in every second-variable map, with arbitrary
-objects. -/
-@[reassoc]
-theorem ordinaryComparison_naturality_right (d : CofibrantReplacementData (C := C))
-    (X : C) {Y Y' : C} (f : Y ⟶ Y') :
-    ((tensor d).obj ((π).obj X)).map ((π).map f) ≫ ordinaryComparison d X Y' =
-      ordinaryComparison d X Y ≫ (π).map (X ◁ f) := by
-  unfold ordinaryComparison
-  rw [reassoc_of% comparison_naturality_right d X f]
-  have h := cofibrantComparisonMap_naturality d (𝟙 X) f
-  simpa only [CategoryTheory.Functor.map_id, id_tensorHom, Category.assoc] using
-    (comparison d X Y).hom ≫= h
 
 omit [TensorCriteria C] in
 /-- The left point-set unit map is `(q_unit ⊗ qX) ≫ λ_X`. -/
