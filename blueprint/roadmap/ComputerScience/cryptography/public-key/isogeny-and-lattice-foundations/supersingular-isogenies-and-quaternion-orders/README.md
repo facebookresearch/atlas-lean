@@ -1,5 +1,7 @@
 # Supersingular Isogenies and Quaternion Orders
 
+- [Is Left Ideal](is-left-ideal.md)
+- [Right Order](right-order.md)
 - [The quaternion algebra ramified at p and infinity and its maximal orders](quaternion-algebra-bp.md)
 - [Supersingular elliptic curves and isogenies](supersingular-curves.md)
 - [The CSIDH class group action on F_p-rational supersingular curves](csidh-group-action.md)
