@@ -60,18 +60,22 @@ structure LeafData (ι : Type*) where
   penalty : ℝ
   penalty_pos : 0 < penalty
 
-/-- Feasible boundary variables, indexed by the distinguished leaves. -/
+/-- An assignment of a real positive definite matrix to each vertex of `L`: the feasible boundary
+variables. -/
 abbrev LeafField (L : Finset V) (ι : Type*) := L → {M : Matrix ι ι ℝ // M.PosDef}
 
-/-- Feasible interior variables. No definiteness condition is imposed. -/
+/-- An assignment of a real symmetric matrix to each vertex outside `L`: the feasible interior
+variables. No definiteness condition is imposed. -/
 abbrev InteriorField (L : Finset V) (ι : Type*) :=
   {u : V // u ∉ L} → {M : Matrix ι ι ℝ // M.IsSymm}
 
-/-- Ordered off-diagonal sum, with neither a diagonal contribution nor a factor of one half. -/
+/-- The sum of `|M i j|` over the ordered pairs `(i, j)` with `i ≠ j`: each symmetric pair is
+counted twice, with no diagonal contribution and no factor of one half. -/
 def offDiagL1 [Fintype ι] [DecidableEq ι] (M : Matrix ι ι ℝ) : ℝ :=
   ∑ i, ∑ j, if i = j then 0 else |M i j|
 
-/-- The finite log-determinant reward at a positive definite leaf variable. -/
+/-- For a positive definite matrix `A` at a leaf with datum `S`, multiplicity `n` and penalty `ρ`,
+the reward `(n / 2) * (log det A - tr (S * A)) - ρ * ∑_{i ≠ j} |A i j|`. -/
 def LeafData.score [Fintype ι] [DecidableEq ι] (D : LeafData ι)
     (A : {M : Matrix ι ι ℝ // M.PosDef}) : ℝ :=
   (D.multiplicity : ℝ) / 2 * gaussLogLik D.covariance A.val - D.penalty * offDiagL1 A.val
@@ -106,7 +110,8 @@ def edgeCost [Fintype ι] (F : V → Matrix ι ι ℝ) : Sym2 V → ℝ :=
     unfold sqDist
     exact sum_congr rfl fun i _ => sum_congr rfl fun j _ => by ring⟩
 
-/-- The matrix Dirichlet energy, counting each actual edge once. -/
+/-- The matrix Dirichlet energy: the sum, over the edges `{a, b}` of `G`, each counted once, of
+the squared Frobenius distance between `F a` and `F b`. -/
 def edgeEnergy [Fintype V] [Fintype ι] (G : SimpleGraph V) [DecidableRel G.Adj]
     (F : V → Matrix ι ι ℝ) : ℝ := ∑ e ∈ G.edgeFinset, edgeCost F e
 
@@ -160,7 +165,7 @@ theorem fixedLeaves_iff_minimizes (hG : G.IsTree) (hL : L.Nonempty) (D : L → L
 
 /-- With the interior `X` fixed, the value is a constant plus separate functions of the leaves.
 The explicit incidence hypothesis says each leaf's only neighbor is its designated *interior*
-parent. The constant contains only interior-to-interior edges. -/
+parent. -/
 theorem fixedInterior_eq_sum (D : L → LeafData ι) (κ : {r : ℝ // 0 < r}) (X : InteriorField L ι)
     (p : L → {u // u ∉ L}) (hp : ∀ (l : L) (v : V), G.Adj l v ↔ v = (p l).val) :
     ∃ c : ℝ, ∀ A : LeafField L ι, objective G D κ A X = c +
