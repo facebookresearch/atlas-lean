@@ -1,7 +1,8 @@
 # Is Relaxation Solution
 
 A solution of the MAX-DICUT vector relaxation (P″): maximize `vectorObjective w`
-over unit vectors, including the reference `v none`. The vertex type is finite and
+over the unit families `u : Option V → E` in the same space `E`, including the reference
+`v none`. The vertex type is finite and
 nonnegative weights are indexed by ordered pairs; zero weights encode absent arcs.
 For the finite-dimensional program one may take `E = EuclideanSpace ℝ (Fin m)` with
 `Fintype.card (Option V) ≤ m`.
