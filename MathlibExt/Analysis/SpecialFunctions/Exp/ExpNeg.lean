@@ -9,14 +9,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # `x exp (-x)` and `1 - exp (-x)`
 
-Two elementary facts about the decaying exponential.
+Elementary facts about the decaying exponential.
 
 * `x exp (-x)` attains its maximum `exp (-1)` only at `x = 1`: Mathlib's
   `Real.mul_exp_neg_le_exp_neg_one` gives the bound, and `Real.mul_exp_neg_lt_exp_neg_one` its
@@ -24,6 +26,9 @@ Two elementary facts about the decaying exponential.
 * `1 - exp (-x) ~ x` as `x → 0`, in the form used for a small rate `T / N`, `N → ∞`:
   `1 - exp (-T / N) ~ T / N` (`Real.isEquivalent_one_sub_exp_neg_div_atTop`), and, for `T ≠ 0`,
   inverting it, `T / (1 - exp (-T / N)) ~ N` (`Real.isEquivalent_div_one_sub_exp_neg_div_atTop`).
+* For `k > 0`, `t exp (-k t)` is concave on `(-∞, 2 / k]` and convex on `[2 / k, ∞)`, on either
+  side of its inflection point `2 / k` (`Real.concaveOn_mul_exp_neg_mul`,
+  `Real.convexOn_mul_exp_neg_mul`).
 -/
 
 @[expose] public section
@@ -69,5 +74,49 @@ theorem isEquivalent_div_one_sub_exp_neg_div_atTop {T : ℝ} (hT : T ≠ 0) :
   filter_upwards [eventually_gt_atTop 0] with N hN
   simp only [Pi.div_apply]
   field_simp
+
+-- For every `k`, the derivative of `t exp (-k t)` is `exp (-k t) (1 - k t)`.
+private theorem hasDerivAt_mul_exp_neg_mul (k t : ℝ) :
+    HasDerivAt (fun t => t * exp (-(k * t))) (exp (-(k * t)) * (1 - k * t)) t := by
+  have hlin : HasDerivAt (fun t : ℝ => -(k * t)) (-k) t := by
+    simpa using ((hasDerivAt_id' t).const_mul k).fun_neg
+  convert (hasDerivAt_id' t).fun_mul hlin.exp using 1
+  ring
+
+-- For every `k`, the derivative of `exp (-k t) (1 - k t)` is `k exp (-k t) (k t - 2)`.
+private theorem hasDerivAt_exp_neg_mul_mul_one_sub (k t : ℝ) :
+    HasDerivAt (fun t => exp (-(k * t)) * (1 - k * t)) (k * exp (-(k * t)) * (k * t - 2)) t := by
+  have hlin : HasDerivAt (fun t : ℝ => -(k * t)) (-k) t := by
+    simpa using ((hasDerivAt_id' t).const_mul k).fun_neg
+  convert hlin.exp.fun_mul (((hasDerivAt_id' t).const_mul k).const_sub 1) using 1
+  ring
+
+/-- **`t e^{-k t}` is concave left of its inflection point.** For `k > 0`, the function
+`t ↦ t e^{-k t}` is concave on `(-∞, 2 / k]`.
+
+Source: derived here; its second derivative `k e^{-k t} (k t - 2)` is nonpositive there. -/
+theorem concaveOn_mul_exp_neg_mul {k : ℝ} (hk : 0 < k) :
+    ConcaveOn ℝ (Set.Iic (2 / k)) fun t => t * exp (-(k * t)) := by
+  refine concaveOn_of_hasDerivWithinAt2_nonpos (convex_Iic _)
+    (fun t _ => (hasDerivAt_mul_exp_neg_mul k t).continuousAt.continuousWithinAt)
+    (fun t _ => (hasDerivAt_mul_exp_neg_mul k t).hasDerivWithinAt)
+    (fun t _ => (hasDerivAt_exp_neg_mul_mul_one_sub k t).hasDerivWithinAt) fun t ht => ?_
+  rw [interior_Iic, Set.mem_Iio, lt_div_iff₀ hk] at ht
+  have : 0 < k * exp (-(k * t)) := mul_pos hk (exp_pos _)
+  nlinarith
+
+/-- **`t e^{-k t}` is convex right of its inflection point.** For `k > 0`, the function
+`t ↦ t e^{-k t}` is convex on `[2 / k, ∞)`.
+
+Source: derived here; its second derivative `k e^{-k t} (k t - 2)` is nonnegative there. -/
+theorem convexOn_mul_exp_neg_mul {k : ℝ} (hk : 0 < k) :
+    ConvexOn ℝ (Set.Ici (2 / k)) fun t => t * exp (-(k * t)) := by
+  refine convexOn_of_hasDerivWithinAt2_nonneg (convex_Ici _)
+    (fun t _ => (hasDerivAt_mul_exp_neg_mul k t).continuousAt.continuousWithinAt)
+    (fun t _ => (hasDerivAt_mul_exp_neg_mul k t).hasDerivWithinAt)
+    (fun t _ => (hasDerivAt_exp_neg_mul_mul_one_sub k t).hasDerivWithinAt) fun t ht => ?_
+  rw [interior_Ici, Set.mem_Ioi, div_lt_iff₀ hk] at ht
+  have : 0 < k * exp (-(k * t)) := mul_pos hk (exp_pos _)
+  nlinarith
 
 end Real

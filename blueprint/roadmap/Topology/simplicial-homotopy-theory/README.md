@@ -13,6 +13,7 @@ The simplex category, simplicial and cosimplicial objects, simplicial sets with 
 - [Data Iso](data-iso/README.md)
 - [Data Right Extra Degeneracy](data-right-extra-degeneracy/README.md)
 - [Delta Chain](delta-chain/README.md)
+- [Evaluation and reindexing of functor-valued simplicial data](evaluation-and-reindexing-of-functor-valued-simp/README.md)
 - [Generators-and-relations equivalence](generators-and-relations-equivalence/README.md)
 - [Marked simplicial sets](marked-simplicial-sets/README.md)
 - [Nerve homotopies](nerve-homotopies/README.md)

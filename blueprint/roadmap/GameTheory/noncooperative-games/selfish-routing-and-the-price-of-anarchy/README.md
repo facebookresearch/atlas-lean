@@ -86,6 +86,10 @@ Nonatomic routing games: infinitely many users each control a negligible amount 
 - [Spokes have positive length](spoke-pos.md)
 - [A dispute wheel has at least two positions](two-le.md)
 - [Cost by investment choice in an interdependent security game](cost-interdependent-security-game.md)
+- [No-contagion probability in an interdependent security game](no-contagion-prob.md)
+- [Best-response map of an interdependent security game](best-response.md)
+- [Interdependent security game with a tax on non-investment](taxed-game.md)
+- [Equilibria, Pigouvian taxation and tipping in interdependent security games](equilibria-pigouvian-taxation-tipping.md)
 
 ## Related topics
 

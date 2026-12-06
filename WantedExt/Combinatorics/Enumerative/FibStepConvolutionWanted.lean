@@ -26,6 +26,10 @@ are `compProdSum`, and ordinary generating functions are
 `fibStepGF m = ∑ₙ F⁽ᵐ⁾ₙ Xⁿ`. `compProdSum` is defined, and
 `compProdSum_even` is proved, in
 `MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven`.
+`compProdSum_pell_fib_trib` is proved in
+`MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibTribCompProdSumPellFibTrib`.
+`compProdSum_pell_fibStep` is proved in
+`MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibStep`.
 Two printed statements are
 corrected, each found numerically and checked against the
 paper's own derivations: Theorem 8's inner coefficients
@@ -57,12 +61,15 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepM
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumJacobsthalMulTrib
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePowSubEven
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumPentaMulTrib
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepPredMul
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionFibStepGFMixedTriple
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSubTwo
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumFibTetraPenta
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumTribTetraPenta
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumFibTribPenta
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibTrib
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibTribCompProdSumPellFibTrib
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibStep
 
 set_option autoImplicit false
 
@@ -116,23 +123,6 @@ theorem_wanted sum_fibStep_sub_eq (m n : ℕ) (hm : 3 ≤ m)
       ∑ j ∈ Finset.range n, fibStep m j *
         (fibStep (m - 1) (n - 1 - j) - fibStep (m - 2) (n - 1 - j))
 
-/-- **Convolution of the $(m-1)$-step and $m$-step Fibonacci numbers against powers of two.**
-Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each
-later term is the sum of the $m$ terms before it, terms at negative indices being $0$). For all
-natural numbers $m \ge 2$ and $n \ge 2$,
-$$\sum_{j=0}^{n} F^{(m-1)}_j F^{(m)}_{n-j} =
-\sum_{j=0}^{n-2} 2^j \bigl(F^{(m-1)}_{n-1-j} - F^{(m)}_{n-2-j}\bigr).$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 12. -/
-theorem_wanted sum_fibStep_pred_mul (m n : ℕ) (hm : 2 ≤ m)
-    (hn : 2 ≤ n) :
-    ∑ j ∈ Finset.range (n + 1),
-        fibStep (m - 1) j * fibStep m (n - j) =
-      ∑ j ∈ Finset.range (n - 1), 2 ^ j *
-        (fibStep (m - 1) (n - 1 - j) - fibStep m (n - 2 - j))
-
 /-- **Convolution of the Fibonacci 3-step and 4-step numbers as a sum weighted by powers of 2.**
 Let $T_j$ and $Q_j$ be the Fibonacci $3$-step and $4$-step numbers, where the Fibonacci $k$-step
 numbers start $0, 1$ and each later term is the sum of the $k$ terms before it (terms of negative
@@ -152,31 +142,6 @@ theorem_wanted sum_trib_mul_tetra_eq (n : ℕ) :
       ∑ j ∈ Finset.range (n + 1), 2 ^ j *
         (fibStep 3 (n + 1 - j) - fibStep 4 (n - j))
 
-/-- **Triple convolution of Pell numbers with two consecutive Fibonacci step sequences.** Write
-$P_k$ for the Pell numbers ($P_0 = 0$, $P_1 = 1$, $P_{k+2} = 2P_{k+1} + P_k$), $F^{(s)}_k$ for
-the Fibonacci $s$-step numbers, and $\sum_{K(3,N)}$ for a sum over all
-$(k_1, k_2, k_3) \in \mathbb{N}^3$ with $k_1 + k_2 + k_3 = N$. For all natural numbers $m \ge 2$
-and $n \ge 1$,
-$$
-\sum_{K(3, n - 1)} P_{k_1} F^{(m-1)}_{k_2} F^{(m)}_{k_3} =
-\sum_{j=0}^{n} F^{(m-1)}_j \left(P_{n-j} - F^{(m)}_{n-j}\right) -
-\sum_{j=0}^{n-1} P_j F^{(m)}_{n-1-j}.
-$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 21. -/
-theorem_wanted compProdSum_pell_fibStep (m n : ℕ)
-    (hm : 2 ≤ m) (hn : 1 ≤ n) :
-    compProdSum
-        (fun i k => ![fun t => (MetaMathlibExt.pellNumber t : ℤ),
-          fibStep (m - 1), fibStep m] i k) (n - 1) =
-      ∑ j ∈ Finset.range (n + 1), fibStep (m - 1) j *
-          ((MetaMathlibExt.pellNumber (n - j) : ℤ) -
-            fibStep m (n - j)) -
-        ∑ j ∈ Finset.range n,
-          (MetaMathlibExt.pellNumber j : ℤ) * fibStep m (n - 1 - j)
-
 /-- **Convolution of the Pell numbers with the Fibonacci numbers.** Let $\mathcal{P}_j$ be the
 Pell numbers ($\mathcal{P}_0 = 0$, $\mathcal{P}_1 = 1$,
 $\mathcal{P}_{j+2} = 2\mathcal{P}_{j+1} + \mathcal{P}_j$) and $F_j$ the Fibonacci numbers
@@ -192,25 +157,5 @@ theorem_wanted sum_pell_mul_fib (n : ℕ) :
     ∑ j ∈ Finset.range (n + 1),
         (MetaMathlibExt.pellNumber j : ℤ) * fibStep 2 (n - j) =
       (MetaMathlibExt.pellNumber n : ℤ) - fibStep 2 n
-
-/-- **Pell–Fibonacci–tribonacci triple sum via a Pell–tribonacci convolution.** Write $P_k$ for
-the Pell numbers ($P_0 = 0$, $P_1 = 1$, $P_{k+2} = 2P_{k+1} + P_k$), $F_k$ and $T_k$ for the
-Fibonacci $2$- and $3$-step numbers, and $\sum_{K(3,n)}$ for a sum over all
-$(k_1, k_2, k_3) \in \mathbb{N}^3$ with $k_1 + k_2 + k_3 = n$. For every natural number $n$,
-$$
-\sum_{K(3,n)} P_{k_1} F_{k_2} T_{k_3} = P_{n+1} + F_{n+2} - T_{n+3} - \sum_{j=0}^{n} P_j T_{n-j}.
-$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 23. -/
-theorem_wanted compProdSum_pell_fib_trib (n : ℕ) :
-    compProdSum
-        (fun i k => ![fun t => (MetaMathlibExt.pellNumber t : ℤ),
-          fibStep 2, fibStep 3] i k) n =
-      (MetaMathlibExt.pellNumber (n + 1) : ℤ) + fibStep 2 (n + 2) -
-        fibStep 3 (n + 3) -
-        ∑ j ∈ Finset.range (n + 1),
-          (MetaMathlibExt.pellNumber j : ℤ) * fibStep 3 (n - j)
 
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted

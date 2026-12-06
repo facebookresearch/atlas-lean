@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Padics/KimballWebbFibonomialCongruence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bf9f850f9ed9ebd52b8357b482cc7cb941a231fe82719f0c9c647c71e842b966", "rationale": "Record the ATLAS-side changes already merged in b09b2ac007a1bfb83195e9788ff58d0614543dc3 (NumberTheory: retire private copies of Mathlib lemmas (A to P)); the previous published hash predates those changes. Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "4bd11811c2fcbf888f3b007bd4250823dcf465ab8261dca2a8f17a619e64920b"}
+  ]
+}

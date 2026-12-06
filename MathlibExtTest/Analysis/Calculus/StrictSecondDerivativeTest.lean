@@ -88,4 +88,27 @@ example : ¬ IsStrictLocalMin (fun x : ℝ => x ^ 3) 0 := by
     simp [pow_pos (half_pos hδ) 3]
   linarith
 
+
+/-- `x ↦ x ^ 2` vanishes with its derivative at `0` and has second derivative `2 > 0` there, so it
+is positive at every `z` with `0 < |z| < δ`. -/
+example : ∃ δ > 0, ∀ z : ℝ, 0 < |z - 0| → |z - 0| < δ → 0 < z ^ 2 := by
+  refine exists_radius_pos_of_deriv_deriv_pos (f := fun x : ℝ => x ^ 2) (by simp) (by simp) ?_
+    (by fun_prop)
+  have h1 : deriv (fun x : ℝ => x ^ 2) = fun x => 2 * x := by
+    funext x
+    simp
+  rw [h1]
+  simp
+
+/-- `x ↦ -x ^ 2` vanishes with its derivative at `0` and has second derivative `-2 < 0` there, so
+it is negative at every `z` with `0 < |z| < δ`. -/
+example : ∃ δ > 0, ∀ z : ℝ, 0 < |z - 0| → |z - 0| < δ → -z ^ 2 < 0 := by
+  refine exists_radius_neg_of_deriv_deriv_neg (f := fun x : ℝ => -x ^ 2) (by simp) (by simp) ?_
+    (by fun_prop)
+  have h1 : deriv (fun x : ℝ => -x ^ 2) = fun x => -(2 * x) := by
+    funext x
+    simp
+  rw [h1]
+  simp
+
 end MetaMathlibExt

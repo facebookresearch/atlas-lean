@@ -227,13 +227,23 @@ succeeds and returns the empty edge list. -/
 theorem decodeEs_nil : decodeEs [] = some [] := by
   rw [decodeEs]; simp
 
+/-- **Unfolding the edge-list decoder.** On a nonempty bit string $x$, the edge-list decoder reads
+a unary number $u$ from $x$, then a unary number $v$ from the rest, and puts $(u, v)$ in front of
+its result on what remains; it fails if either read fails. -/
+private theorem decodeEs_of_ne_nil {x : List Bool} (hx : x ≠ []) :
+    decodeEs x = (readUnaryLength x).bind fun p =>
+      (readUnaryLength p.2).bind fun q => (decodeEs q.2).map ((p.1, q.1) :: ·) := by
+  rw [decodeEs]
+  simp only [hx, ite_false]
+  split
+  · simp_all
+  · split <;> simp_all
+
 /-- **The edge-list decoder fails on a cut-off first number.** If $x$ is a nonempty bit string
 and reading a unary length prefix from $x$ fails, then the edge-list decoder fails on $x$. -/
 theorem decodeEs_of_none {x : List Bool} (hx : x ≠ []) (h : readUnaryLength x = none) :
     decodeEs x = none := by
-  rw [decodeEs]
-  simp only [hx, ite_false]
-  split <;> simp_all
+  simp [decodeEs_of_ne_nil hx, h]
 
 /-- **Decoding fails on a dangling half-pair.** If reading a unary length prefix from a bit string
 $x$ returns a number $u$ and the remaining suffix $r$, and reading a unary length prefix from $r$
@@ -241,14 +251,7 @@ fails, then the edge-list decoder fails on $x$. -/
 theorem decodeEs_of_some_none {x r : List Bool} {u : ℕ} (h₁ : readUnaryLength x = some (u, r))
     (h₂ : readUnaryLength r = none) : decodeEs x = none := by
   have hx : x ≠ [] := by rintro rfl; simp [readUnaryLength] at h₁
-  rw [decodeEs]
-  simp only [hx, ite_false]
-  split
-  · rfl
-  · rename_i u' r' h₁'
-    rw [h₁] at h₁'
-    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h₁')
-    split <;> simp_all
+  simp [decodeEs_of_ne_nil hx, h₁, h₂]
 
 /-- **Decoding one pair, then the rest.** If reading a unary length prefix from a bit string $x$
 returns $u$ with remaining suffix $r$, and reading one from $r$ returns $v$ with remaining suffix
@@ -258,19 +261,7 @@ theorem decodeEs_of_some_some {x r r' : List Bool} {u v : ℕ}
     (h₁ : readUnaryLength x = some (u, r)) (h₂ : readUnaryLength r = some (v, r')) :
     decodeEs x = (decodeEs r').map ((u, v) :: ·) := by
   have hx : x ≠ [] := by rintro rfl; simp [readUnaryLength] at h₁
-  rw [decodeEs]
-  simp only [hx, ite_false]
-  split
-  · simp_all
-  · rename_i u' r₁ h₁'
-    rw [h₁] at h₁'
-    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h₁')
-    split
-    · simp_all
-    · rename_i v' r₂ h₂'
-      rw [h₂] at h₂'
-      obtain ⟨rfl, rfl⟩ := Prod.mk.inj (Option.some.inj h₂')
-      rfl
+  simp [decodeEs_of_ne_nil hx, h₁, h₂]
 
 /-- **Decoding the bits of an edge list.** For every list $es$ of pairs of natural numbers, the
 edge-list decoder applied to the edge bits of $es$ succeeds and returns $es$. -/
@@ -292,9 +283,7 @@ theorem edgeBits_of_decodeEs : ∀ {es : List (ℕ × ℕ)} {x : List Bool},
   | [], x, h => by
       by_cases hx : x = []
       · rw [hx]; rfl
-      · rw [decodeEs] at h
-        simp only [hx, ite_false] at h
-        split at h <;> (try split at h) <;> simp at h
+      · simp [decodeEs_of_ne_nil hx, Option.bind_eq_some_iff] at h
   | (u, v) :: es, x, h => by
       have hx : x ≠ [] := by rintro rfl; simp [decodeEs_nil] at h
       cases h₁ : readUnaryLength x with
