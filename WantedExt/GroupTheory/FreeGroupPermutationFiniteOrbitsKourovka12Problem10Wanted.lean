@@ -13,7 +13,7 @@ Kourovka Notebook, Archive of Solved Problems, Problem 12.10 (P. Neumann; A. M. 
 free group on two generators be embedded in `Sym(ℕ)` so that the image of every non-identity element
 has only a finite number of orbits?
 
-This module re-exports the proved statement from
+This module re-exports the proved statement, and any definitions that moved with it, from
 `MathlibExt.GroupTheory.FreeGroupPermutationFiniteOrbitsKourovka12Problem10`, along with its other
 import `Batteries.Util.ProofWanted`.
 -/
@@ -22,12 +22,3 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.GroupTheory.FreeGroupPermutationFiniteOrbitsKourovka12Problem10
-
-/-!
-Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
-Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.10 (A. M. W.
-Glass). UnsolvedMath record UM-00700830 (`KOU-12.10`), dataset ulamai/UnsolvedMath v1.8.0.
-
-An embedding is an injective homomorphism `F₂ → Equiv.Perm ℕ`. The orbits of a permutation are the
-orbits of the cyclic subgroup it generates.
--/
