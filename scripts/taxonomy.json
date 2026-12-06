@@ -22685,6 +22685,7 @@
   "WantedExt/Analysis/PathSignature/TreeLikeWanted": {"to": "Analysis/rough-paths-and-path-signatures", "title": "Tree-like paths and uniqueness of the signature"},
   "WantedExt/Analysis/PolyaSchoenbergConvolutionAMR22Problem6009Wanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Classical problems on univalent functions"},
   "WantedExt/Analysis/ProductQuasiconformalMapsWanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Product structure of quasiconformal maps"},
+  "WantedExt/Analysis/ProjectionValuedMeasureWanted": {"to": "Analysis/operator-theory/spectral-theory", "title": "Projection-valued measures on a Hilbert space"},
   "WantedExt/Analysis/PseudoconvexDomainHomotopySphereAMR119Problem0036Wanted": {"to": "Analysis/complex-analysis/several-complex-variables", "title": "Pseudoconvex domains"},
   "WantedExt/Analysis/QuasiconformalUnrectifiableLinesAIMAnalysisProblem124Wanted": {"to": "Analysis/complex-analysis/geometric-function-theory", "title": "Product structure of quasiconformal maps"},
   "WantedExt/Analysis/RademacherEnfloTypeWanted": {"to": "Analysis/banach-spaces/geometry-of-banach-spaces", "title": "Rademacher type and cotype"},
