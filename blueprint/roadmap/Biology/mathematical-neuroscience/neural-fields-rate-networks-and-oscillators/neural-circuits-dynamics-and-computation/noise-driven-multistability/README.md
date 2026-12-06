@@ -12,5 +12,6 @@ Switching between coexisting attractors of a normal-form oscillator under additi
 - [Planar Field](planar-field.md)
 - [Polar Trajectory](polar-trajectory.md)
 - [Cubic Field](cubic-field.md)
+- [Quintic Hopf normal form and its bistable window](quintic-hopf-phase-portrait.md)
 - [Quintic normal form of the Hopf bifurcation and its bistable window](quintic-normal-form-of-the-hopf-bifurcation.md)
 - [Stretched-exponential dwell times under multiplicative noise](stretched-exponential-dwell-times-under-multiplicative-noise.md)
