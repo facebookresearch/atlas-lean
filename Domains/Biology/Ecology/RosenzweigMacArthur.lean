@@ -141,7 +141,7 @@ namespace Domains.Biology.Ecology.RosenzweigMacArthur
 positive.
 
 Source: K.-S. Cheng, "Uniqueness of a limit cycle for a predator-prey system", SIAM J. Math.
-Anal. 12 (1981) 541–548, §1. -/
+Anal. 12 (1981) 541–548, §1, pp. 541–542. -/
 structure Params where
   /-- Prey growth rate. -/
   γ : ℝ
@@ -176,9 +176,10 @@ variable (p : Params)
 `(γ S (1 - S/K) - (m/y) x S/(a + S), x (m S/(a + S) - D₀))` at `(S, x)`, for all real `S` and
 `x`, with a quotient by `a + S = 0` read as `0`.
 
-Cheng's version: the same field at densities `S, x ≥ 0`, where `a + S > 0`.
+Cheng's version: the right-hand side of system (2), with positive constants `γ, K, m, y, a, D₀`
+and initial densities `S(0) > 0` and `x(0) > 0`.
 
-Source: Cheng (1981), §1. -/
+Source: Cheng (1981), §1, pp. 541–542. -/
 noncomputable def field (z : ℝ × ℝ) : ℝ × ℝ :=
   (p.γ * z.1 * (1 - z.1 / p.K) - p.m / p.y * z.2 * z.1 / (p.a + z.1),
     z.2 * (p.m * z.1 / (p.a + z.1) - p.D₀))
@@ -186,9 +187,9 @@ noncomputable def field (z : ℝ × ℝ) : ℝ × ℝ :=
 /-- **Solution of the model.** `z` solves the model on `[0, ∞)`: `z'(t) = field (z t)` for every
 `t ≥ 0`, the derivative at `t = 0` being two-sided, from any initial point `z(0)`.
 
-Cheng's version: the solutions of the same system for `t ≥ 0`, at densities `S, x ≥ 0`.
+Cheng's version: the solutions of system (2) with `S(0) > 0` and `x(0) > 0`.
 
-Source: Cheng (1981), §1. -/
+Source: Cheng (1981), §1, pp. 541–542. -/
 def IsSolution (z : ℝ → ℝ × ℝ) : Prop := ∀ t : ℝ, 0 ≤ t → HasDerivAt z (p.field (z t)) t
 
 /-- **Break-even prey density.** The break-even prey density `λ = a / (m / D₀ - 1)`, for all
@@ -196,15 +197,16 @@ parameters, with `a / 0` read as `0` when `m = D₀`.
 
 Cheng's version: `λ = a / (b - 1)` with `b = m / D₀ > 1`.
 
-Source: Cheng (1981), §1. -/
+Source: Cheng (1981), §1, pp. 541–542. -/
 noncomputable def lam : ℝ := p.a / (p.m / p.D₀ - 1)
 
 /-- **Coexistence equilibrium.** The point `(λ, x*)` with `x* = (γ y / m) (1 - λ / K) (a + λ)`, for
 all parameters.
 
-Cheng's version: the coexistence equilibrium `(λ, x*)`, for `m > D₀` and `λ < K`.
+Cheng's version: the critical point `(λ, x*)` of system (2), with
+`x* = (γ y / m) (1 - λ / K) (a + λ)`, in cases (ii) and (iii), where `m > D₀` and `λ < K`.
 
-Source: Cheng (1981), §1. -/
+Source: Cheng (1981), §1, pp. 541–542. -/
 noncomputable def coexistenceEq : ℝ × ℝ :=
   (p.lam, p.γ * p.y / p.m * (1 - p.lam / p.K) * (p.a + p.lam))
 
