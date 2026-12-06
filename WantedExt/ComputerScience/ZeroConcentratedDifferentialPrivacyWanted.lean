@@ -30,14 +30,16 @@ namespace Cslib.Crypto.Privacy
 and its Rényi divergence is at most `ρ * α` on every ordered neighbouring pair, for every
 real `α > 1` (Bun and Steinke, *Concentrated Differential Privacy: Simplifications,
 Extensions, and Lower Bounds*, TCC 2016, arXiv:1605.02065, Definitions 1.1 and 1.2).
-The divergence in `RenyiDifferentiallyPrivate` is infinite without absolute continuity. -/
+The divergence in `RenyiDifferentiallyPrivate` is infinite without absolute continuity.
+Bun and Steinke, Definition 1.1, take datasets differing in one entry and define `ρ`-zCDP as
+`(0, ρ)`-zCDP; here the neighbouring relation `Adj` is a parameter. -/
 def ZeroConcentratedDifferentiallyPrivate {X Ω : Type*} [MeasurableSpace Ω]
     (Adj : X → X → Prop) (M : X → Measure Ω) [∀ x, IsProbabilityMeasure (M x)]
     (ρ : ℝ) : Prop :=
   0 ≤ ρ ∧ ∀ α : ℝ, 1 < α → RenyiDifferentiallyPrivate Adj M α (ρ * α)
 
 /-- **Privacy-loss characterization of zCDP.** For probability mechanisms on row datasets,
-`ρ`-zCDP is equivalent to absolute continuity and
+`ρ`-zCDP is equivalent to `0 ≤ ρ` together with absolute continuity and
 `E[exp ((α - 1) * Z)] ≤ exp ((α - 1) * α * ρ)` for every ordered neighbouring pair and
 every real `α > 1`, where `Z = llr (M S) (M S')` is sampled under `M S`
 (Bun and Steinke, *Concentrated Differential Privacy: Simplifications, Extensions, and
