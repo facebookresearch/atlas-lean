@@ -48,6 +48,11 @@ largest modulus among the complex eigenvalues, from `Matrix.IsIrreducible.perron
 nonnegativity of the mutation probabilities, nor `q_ii > 0`, nor `m_i ≥ 0`: in its second part, the
 positive entries of `D⁻¹ Q M` and the column sums of `Q` force `m_i > 0`.
 
+The source's version of `openQuasispeciesField`: Samokhin, Yakushkina and Bratus define the system
+for a column-stochastic `Q` with `q_ij ≥ 0` and `q_ii > 0` and for `γ > 0` (Section 1.1, p. 3),
+and take `d_i > 0` and `m_i ≥ 0` in Section 2 (p. 6); `openQuasispeciesField` takes any real `Q`,
+`m`, `d` and `γ`.
+
 ## References
 
 * I. Samokhin, T. Yakushkina and A. S. Bratus, "Open quasispecies systems: new approach to
@@ -72,8 +77,10 @@ and `d` and a real number `γ`, the map
 
 where `M = diag(m)`, `D = diag(d)` and `S(u) = ∑_i u_i`.
 
-Source: I. Samokhin, T. Yakushkina and A. S. Bratus, *Chinese Journal of Physics* 77 (2022)
-1770–1781, in the numbering of arXiv:2011.11742v1, the version read: Section 1.1, Eq. (1), p. 3. -/
+Source: introduced here, for the open quasispecies system of I. Samokhin, T. Yakushkina and
+A. S. Bratus, *Chinese Journal of Physics* 77 (2022) 1770–1781, in the numbering of
+arXiv:2011.11742v1, the version read: Section 1.1, Eq. (1), p. 3. The module notes give the
+source's version. -/
 noncomputable def openQuasispeciesField (Q : Matrix ι ι ℝ) (m d : ι → ℝ) (γ : ℝ) (u : ι → ℝ) :
     ι → ℝ :=
   Real.exp (-(γ * ∑ i, u i)) • ((Q * diagonal m) *ᵥ u) - diagonal d *ᵥ u
