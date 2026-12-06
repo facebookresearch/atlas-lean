@@ -1,3 +1,3 @@
 # Lengths Nonneg
 
-Nonnegative elapsed edge times. The reused `RTree` represents finite rooted binary trees.
+Nonnegative elapsed edge times. `RTree` represents finite rooted binary trees.
