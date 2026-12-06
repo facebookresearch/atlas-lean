@@ -97,4 +97,43 @@ example : (displacementAugmentationEquiv ℤ Bool Triangle).symm balanced (0, fa
 example : (displacementAugmentationEquiv ℤ Bool Triangle
       (rebaseLinear ℤ Bool face displacement)).val = balanced.val := rebase_value
 
+private def vertexInput : TriangleV :=
+  (Finsupp.single (1, false) 2 + Finsupp.single (2, false) 3 - Finsupp.single (0, false) 5) +
+    (Finsupp.single (1, true) (-9) + Finsupp.single (2, true) 2 + Finsupp.single (0, true) 7)
+
+private def balancedAtZero : LinearMap.ker (vertexAugmentation ℤ Bool Triangle) :=
+  ⟨vertexInput, by
+    apply LinearMap.mem_ker.mpr
+    ext i
+    rw [vertexAugmentation_apply ℤ Bool Triangle, Fin.sum_univ_three]
+    cases i <;> simp [vertexInput]⟩
+
+private def successors : (Fin 2 × Bool) →₀ ℤ :=
+  (Finsupp.single (0, false) 2 + Finsupp.single (1, false) 3) +
+    (Finsupp.single (0, true) (-9) + Finsupp.single (1, true) 2)
+
+private theorem inverse_balancedAtZero :
+    (displacementAugmentationEquiv ℤ Bool Triangle).symm balancedAtZero = successors := by
+  ext ⟨b, i⟩
+  rw [displacementAugmentationEquiv_symm_apply ℤ Bool Triangle balancedAtZero b i]
+  change vertexInput (b.succ, i) = successors (b, i)
+  fin_cases b <;> cases i <;> simp [vertexInput, successors]
+
+example : vertexInput (0, false) = -5 ∧ vertexInput (0, true) = 7 := by
+  simp [vertexInput]
+
+example :
+    let restored := (displacementAugmentationEquiv ℤ Bool Triangle
+      ((displacementAugmentationEquiv ℤ Bool Triangle).symm balancedAtZero)).val
+    restored (0, false) = -5 ∧ restored (0, true) = 7 := by
+  dsimp only
+  simp only [displacementAugmentationEquiv_apply ℤ Bool Triangle]
+  rw [inverse_balancedAtZero]
+  simp only [successors, map_add]
+  rw [displacementToVertex_single ℤ Bool Triangle 0 false 2,
+    displacementToVertex_single ℤ Bool Triangle 1 false 3,
+    displacementToVertex_single ℤ Bool Triangle 0 true (-9),
+    displacementToVertex_single ℤ Bool Triangle 1 true 2]
+  simp
+
 end PairwiseNeighbourDisplacementAugmentationTest
