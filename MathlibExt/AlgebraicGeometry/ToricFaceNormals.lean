@@ -176,10 +176,14 @@ namespace WantedExt.AlgebraicGeometry.ToricMinkowskiWeightsWanted
 open MathlibExt.AlgebraicGeometry.FiniteToricCoordinates
 open MathlibExt.AlgebraicGeometry.ToricMinkowskiWeights
 
-/-- Choose a lift of the primitive positive normal to each facet of each cone in a finite rational
-fan. Its class generates the image of the cone lattice in the ambient quotient by the face lattice;
-the quotient itself need not have rank one. See Fulton–Sturmfels, *Intersection Theory on Toric
-Varieties*, §1, formula (1.1). -/
+/-- Choose, for each facet $\tau$ of each cone $\sigma$ of a finite rational fan, a vector of
+$N_\sigma$ whose class generates $N_\sigma/N_\tau$ and lies on the side of $\sigma$
+(`FaceNormal`).
+
+Fulton–Sturmfels, *Intersection Theory on Toric Varieties*, §1, formula (1.1), take "a lattice
+point in σ whose image generates the 1-dimensional lattice Nσ/Nτ"; the vector chosen here has the
+same class, but need only lie in $\sigma + \operatorname{span}_{\mathbb{R}} \tau$, not in $\sigma$
+itself. -/
 noncomputable def normalData (n : ℕ) (F : FiniteFan n) : NormalData F where
   normal σ τ h hd := Classical.choice (existsFaceNormal F σ τ h hd)
 
