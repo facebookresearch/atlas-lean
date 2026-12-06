@@ -96349,6 +96349,8 @@
 "MathlibExt.Geometry.Polytope.FaceLattice": "1f28ee9d90367ce2",
 "MathlibExt.Geometry.Polytope.FaceLattice.coe_bot": "80f27473c5ab88b7",
 "MathlibExt.Geometry.Polytope.FaceLattice.coe_top": "5ea5424306ab3757",
+"MathlibExt.Geometry.Polytope.FaceMoveDistanceWanted.faceMoveGraph": "084624f5a80c0226",
+"MathlibExt.Geometry.Polytope.FaceMoveDistanceWanted.face_move_connected_and_dist_le": "fea388bb5c0f9089",
 "MathlibExt.Geometry.Polytope.FaceNumbersWanted.boundaryComplex": "a17abcda5597f7a1",
 "MathlibExt.Geometry.Polytope.FaceNumbersWanted.boundary_space": "ef54a8feffca1b51",
 "MathlibExt.Geometry.Polytope.FaceNumbersWanted.euler_poincare": "856276b00fca28a4",
