@@ -8,13 +8,13 @@ where on the right RF is the ordinary [Robinson–Foulds distance](../../../spli
 
 **Theorem.** Deciding whether $\mathrm{RF}(\mathcal T, \mathcal S) \le d$ for two mul-trees $\mathcal T, \mathcal S$ and an integer $d$ is NP-complete.
 
-## Depends on
-
-- [Robinson–Foulds distance](../../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/rf-dist.md)
-
 ## Expansion
 
 Membership in NP is immediate: a consistent full differentiation is a polynomial certificate whose RF distance is computed in linear time. Hardness comes from the freedom to match copies: for a label with $c$ copies there are $c!$ ways to pair the copies of the two trees, and the reduction encodes a combinatorial choice in these pairings. The hardness is specific to comparing two genuinely multi-labeled trees; when one tree is the extension of a singly labeled species tree the choice no longer matters.
+
+Statement prerequisites:
+
+- [Robinson–Foulds distance](../../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/rf-dist.md)
 
 ## Sources
 
