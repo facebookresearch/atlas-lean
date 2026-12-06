@@ -42,8 +42,8 @@ noncomputable def ribosomeMatrix (lam : ℕ → ℝ) (n : ℕ) :
 
 /-- The largest eigenvalue `λₘₐₓ(Tₙ)`, as the supremum of the Hermitian
 eigenvalues of `ribosomeMatrix lam n`, and zero if the matrix is not Hermitian.
-For positive rates the matrix is symmetric, so this is the Perron eigenvalue
-`σ > 0` of the source. -/
+For positive rates the matrix is symmetric, and this is what the source calls the
+Perron eigenvalue `σ`. -/
 noncomputable def ribosomePerronRoot (lam : ℕ → ℝ) (n : ℕ) : ℝ := by
   classical
   exact if h : (ribosomeMatrix lam n).IsHermitian then
@@ -58,8 +58,8 @@ noncomputable def ribosomeProductionRate (lam : ℕ → ℝ) (n : ℕ) : ℝ :=
   ribosomePerronRoot lam n ^ (-2 : ℤ)
 
 /-- The essential supremum `‖X⁻¹ᐟ²‖∞` of the inverse square root under the rate
-law. For rates supported on `[δ,∞)` with `δ > 0` this equals
-`(essInf X)⁻¹ᐟ²`. -/
+law. `ribosome_flow_universality` states that, for rates supported on `[δ,∞)` with
+`δ > 0`, this equals `(essInf X)⁻¹ᐟ²`. -/
 noncomputable def invSqrtEssSup (Xlaw : Measure ℝ) : ℝ :=
   essSup (fun x : ℝ => x ^ (-(1 / 2) : ℝ)) Xlaw
 
@@ -73,14 +73,16 @@ supported on `[δ,∞)` for some `δ > 0`. Almost surely, the largest eigenvalue
 `λₘₐₓ(Tₙ)` tends to `2‖X⁻¹ᐟ²‖∞` and the production rate `Rₙ` tends to
 `(2‖X⁻¹ᐟ²‖∞)⁻²` as `n → ∞`, so the limit sees the rate distribution only
 through `‖X⁻¹ᐟ²‖∞`, which equals `(essInf X)⁻¹ᐟ²`. Moreover `a(ε) ∈ (0,1]`
-for every `ε > 0`, and for a constant `C > 0` (allowed to depend on the rate
-law) and all integers `0 < k < n`, both sides of
-`(2‖X⁻¹ᐟ²‖∞)⁻² ≤ Rₙ ≤ (2‖X⁻¹ᐟ²‖∞)⁻²(1 + C(ε + k⁻²))` hold with probability at
-least `1 - exp(-⌊(n-1)/k⌋·a(ε)ᵏ)`.
+for every `ε > 0`. Finally, as in Theorem 2, for strictly increasing sequences of
+positive integers `(nᵢ)` and `(kᵢ)` with `kᵢ < nᵢ` and a decreasing sequence
+`εᵢ > 0` tending to `0`, there is `C > 0` such that for all sufficiently large `i`
+both sides of `(2‖X⁻¹ᐟ²‖∞)⁻² ≤ R_{nᵢ} ≤ (2‖X⁻¹ᐟ²‖∞)⁻²(1 + C(εᵢ + kᵢ⁻²))` hold with
+probability at least `1 - exp(-⌊(nᵢ-1)/kᵢ⌋·a(εᵢ)^{kᵢ})`.
 
-The measurability of each `lam i` and `0 < k` are supplied hypotheses: the page
-calls each rate a random variable and the bound needs `k ≥ 1`. The page's
-`O(ε + k⁻²)` is rendered as the existential constant `C`.
+The measurability of each `lam i` and `0 < kᵢ` are supplied hypotheses: the page
+calls each rate a random variable and the bound needs `kᵢ ≥ 1`. The source's
+`O(εᵢ + kᵢ⁻²)` is rendered as the existential constant `C` for the given
+sequences, eventually in `i`.
 
 Source: M. Margaliot, W. Huleihel, T. Tuller, "Variability in mRNA translation:
 a random matrix theory approach", Scientific Reports 11 (2021), 5300,
@@ -102,12 +104,15 @@ theorem_wanted ribosome_flow_universality
       (𝓝 ((2 * invSqrtEssSup Xlaw) ^ (-2 : ℤ)))) ∧
     (invSqrtEssSup Xlaw = (essInf (fun x : ℝ => x) Xlaw) ^ (-(1 / 2) : ℝ)) ∧
     (∀ ε : ℝ, 0 < ε → 0 < essSupLevelProb Xlaw ε ∧ essSupLevelProb Xlaw ε ≤ 1) ∧
-    ∃ C : ℝ, 0 < C ∧ ∀ ε : ℝ, 0 < ε → ∀ k n : ℕ, 0 < k → k < n →
-      1 - Real.exp (-(((n - 1) / k : ℕ) : ℝ) * essSupLevelProb Xlaw ε ^ k) ≤
-        P.real {ω | (2 * invSqrtEssSup Xlaw) ^ (-2 : ℤ) ≤
-          ribosomeProductionRate (fun i => lam i ω) n ∧
-          ribosomeProductionRate (fun i => lam i ω) n ≤
-          (2 * invSqrtEssSup Xlaw) ^ (-2 : ℤ) *
-            (1 + C * (ε + (k : ℝ) ^ (-2 : ℤ)))}
+    ∀ (ns ks : ℕ → ℕ) (εs : ℕ → ℝ), StrictMono ns → StrictMono ks →
+      (∀ i, 0 < ks i) → (∀ i, ks i < ns i) → Antitone εs → (∀ i, 0 < εs i) →
+      Tendsto εs atTop (𝓝 0) →
+      ∃ C : ℝ, 0 < C ∧ ∀ᶠ i in atTop,
+        1 - Real.exp (-(((ns i - 1) / ks i : ℕ) : ℝ) * essSupLevelProb Xlaw (εs i) ^ ks i) ≤
+          P.real {ω | (2 * invSqrtEssSup Xlaw) ^ (-2 : ℤ) ≤
+            ribosomeProductionRate (fun j => lam j ω) (ns i) ∧
+            ribosomeProductionRate (fun j => lam j ω) (ns i) ≤
+            (2 * invSqrtEssSup Xlaw) ^ (-2 : ℤ) *
+              (1 + C * (εs i + (ks i : ℝ) ^ (-2 : ℤ)))}
 
 end WantedExt.Biology.RibosomeFlowUniversalityWanted
