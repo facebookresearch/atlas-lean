@@ -36,18 +36,19 @@ noncomputable def Params.delta (p : Params) : ℝ :=
 def originalClass (C : ℝ) : Set (ℝ × ℝ) :=
   {q | 0 < q.1 ∧ 0 < q.2 ∧ 0 < q.2 + C}
 
-/-- The points `(v, w)` with `v > 0`, `w > 0` and `v + C w > 0`. Under `(v, w) = (y/x, 1/x)`
-the last condition reads `(y + C)/x > 0`, that is `z = y + C > 0`. -/
+/-- The points `(v, w)` with `v > 0`, `w > 0` and `v + C w > 0`. -/
 def positiveClass (C : ℝ) : Set (ℝ × ℝ) :=
   {q | 0 < q.1 ∧ 0 < q.2 ∧ 0 < q.1 + C * q.2}
 
-/-- The lifted three-species field in `(x,y,z)` coordinates. -/
+/-- The lifted three-species field `(x (κ₁ x - κ₂ y), y (d κ₂ x - κ₃ z), y (d κ₂ x - κ₃ z))` in
+`(x, y, z)` coordinates. -/
 noncomputable def Params.liftedField (p : Params) (q : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (q.1 * (p.κ₁ * q.1 - p.κ₂ * q.2.1),
     q.2.1 * (p.d * p.κ₂ * q.1 - p.κ₃ * q.2.2),
     q.2.1 * (p.d * p.κ₂ * q.1 - p.κ₃ * q.2.2))
 
-/-- Restriction of the lifted field to `z = y + C`. -/
+/-- The planar field `(x (κ₁ x - κ₂ y), y (d κ₂ x - κ₃ (y + C)))` in `(x, y)` coordinates: the
+first two components of the lifted field on `z = y + C`. -/
 noncomputable def Params.planarField (p : Params) (C : ℝ) (q : ℝ × ℝ) : ℝ × ℝ :=
   (q.1 * (p.κ₁ * q.1 - p.κ₂ * q.2),
     q.2 * (p.d * p.κ₂ * q.1 - p.κ₃ * (q.2 + C)))
@@ -55,7 +56,8 @@ noncomputable def Params.planarField (p : Params) (C : ℝ) (q : ℝ × ℝ) : �
 /-- The coordinate change `(x,y) ↦ (y/x,1/x)`. -/
 noncomputable def coordinates (q : ℝ × ℝ) : ℝ × ℝ := (q.2 / q.1, 1 / q.1)
 
-/-- Reconstruction of `(x,y,z)` from `(v,w)` and its class constant. -/
+/-- The point `(1/w, v/w, v/w + C)` in `(x, y, z)` coordinates, from `(v, w)` and the class
+constant `C`, with `1/0 = 0`. -/
 noncomputable def liftCoordinates (C : ℝ) (q : ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (1 / q.2, q.1 / q.2, q.1 / q.2 + C)
 
@@ -126,7 +128,8 @@ noncomputable def Params.orbit (p : Params) (C h : ℝ) : Set (ℝ × ℝ × ℝ
   liftCoordinates C '' {q ∈ positiveClass C |
     p.volterra C q = p.volterra C (p.equilibrium C) + h}
 
-/-- Vary `κ₂/κ₃` while keeping `d`, `κ₁` and `κ₂` fixed. -/
+/-- The parameters with `κ₃` replaced by `κ₂ / r` and `d`, `κ₁`, `κ₂` unchanged, with `x / 0 = 0`;
+for `κ₂ ≠ 0` and `r ≠ 0` their ratio `κ₂/κ₃` is `r`. -/
 noncomputable def Params.atRatio (p : Params) (r : ℝ) : Params := {p with κ₃ := p.κ₂ / r}
 
 /-- The function `r ↦ κ₁ (1 - 1/r)` of the ratio `r = κ₂/κ₃`, with `1/0 = 0`. -/
