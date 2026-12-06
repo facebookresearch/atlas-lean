@@ -6,7 +6,9 @@ A *Sigma protocol with aborts* for a relation $\mathcal{R}$ is a three-move prot
 
 The accepted view determines the full transcript law, including the commitment of an aborted run, once the commitment marginal is known. The commitment $t$ is sent before the challenge, so its law $P(t)$ does not depend on $c$; for each challenge $c$ and commitment $t$, the accepted view gives $P(t, z \mid c)$ for every response $z$, and the aborted runs with commitment $t$ have probability $P(t, \bot \mid c) = P(t) - \sum_z P(t, z \mid c)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [A Sigma protocol](../../zero-knowledge-proofs/sigma-protocol.md)
 - [Perfect special honest-verifier zero knowledge](../../zero-knowledge-proofs/special-hvzk.md)
