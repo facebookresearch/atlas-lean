@@ -9,6 +9,13 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from:
 
+`FormalConjectures/OEIS/114831.lean` in `google-deepmind/formal-conjectures`,
+revision `62f56e8e4dab933a720f649721875c478b0ecf1c`.
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Adapted portions: the definition of `a` and the proposition `conjecture3`, stated there as a
+theorem.
+
 `lean/OeisA114831FC.lean` in `KitaKen1/oeis-a114831-asymptotic`,
 revision `54cdeeed2ef5838e3aa61a3a228e6867802d20df`.
 Author: KitaKen1. The source does not specify a copyright holder.
