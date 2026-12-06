@@ -248,13 +248,24 @@ lemma mapHomologyIsoRightDerivedCyclesOfExactTail_naturality
               (F.mapHomologicalComplex (.up ℕ) ⋙
                 HomologicalComplex.homologyFunctor D (.up ℕ) (k + 1)).map ψ) ≫
               (tailComparisonIso F K b k).hom := (Category.assoc _ _ _).symm
-      simp only [mapHomologyIsoRightDerivedCyclesOfExactTail, Nat.casesAuxOn,
-        Iso.trans_hom, Iso.symm_hom]
-      change (F.mapHomologicalComplex (.up ℤ) ⋙ HomologicalComplex.homologyFunctor
-        D (.up ℤ) (b + ((k + 1 : ℕ) : ℤ))).map φ ≫
-          (tailComparisonIso F K b k).inv ≫ (I'.isoRightDerivedObj F (k + 1)).inv =
-        (tailComparisonIso F J b k).inv ≫ (I.isoRightDerivedObj F (k + 1)).inv ≫
-          (F.rightDerived (k + 1)).map (HomologicalComplex.cyclesMap φ b)
+      have hprojJ : ((mapTranslatedTailHomologyIso F J b k).symm ≪≫
+          (I.isoRightDerivedObj F (k + 1)).symm).hom =
+          (tailComparisonIso F J b k).inv ≫ (I.isoRightDerivedObj F (k + 1)).inv := by
+        exact (Iso.trans_hom (mapTranslatedTailHomologyIso F J b k).symm
+          (I.isoRightDerivedObj F (k + 1)).symm).trans
+            (congrArg₂ (fun a b ↦ a ≫ b)
+              (Iso.symm_hom (mapTranslatedTailHomologyIso F J b k))
+              (Iso.symm_hom (I.isoRightDerivedObj F (k + 1))))
+      have hprojK : ((mapTranslatedTailHomologyIso F K b k).symm ≪≫
+          (I'.isoRightDerivedObj F (k + 1)).symm).hom =
+          (tailComparisonIso F K b k).inv ≫ (I'.isoRightDerivedObj F (k + 1)).inv := by
+        exact (Iso.trans_hom (mapTranslatedTailHomologyIso F K b k).symm
+          (I'.isoRightDerivedObj F (k + 1)).symm).trans
+            (congrArg₂ (fun a b ↦ a ≫ b)
+              (Iso.symm_hom (mapTranslatedTailHomologyIso F K b k))
+              (Iso.symm_hom (I'.isoRightDerivedObj F (k + 1))))
+      simp only [mapHomologyIsoRightDerivedCyclesOfExactTail, Nat.casesAuxOn]
+      erw [hprojK, hprojJ]
       let M := (F.mapHomologicalComplex (.up ℤ) ⋙ HomologicalComplex.homologyFunctor
         D (.up ℤ) (b + ((k + 1 : ℕ) : ℤ))).map φ
       let N := (F.mapHomologicalComplex (.up ℕ) ⋙

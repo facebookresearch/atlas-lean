@@ -203,16 +203,26 @@ lemma mapHomologyIsoRightDerivedCyclesOfExactTail_coefficient_naturality
               (HomologicalComplex.homologyFunctor D (.up ℕ) (k + 1)).map
                 ((α.mapHomologicalComplex (.up ℕ)).app I.cocomplex)) ≫
               (tailCoefficientComparisonIso G J b k).hom := (Category.assoc _ _ _).symm
-      simp only [mapHomologyIsoRightDerivedCyclesOfExactTail, Nat.casesAuxOn,
-        Iso.trans_hom, Iso.symm_hom]
-      change (HomologicalComplex.homologyFunctor D (.up ℤ)
-        (b + ((k + 1 : ℕ) : ℤ))).map
-          ((α.mapHomologicalComplex (.up ℤ)).app J) ≫
-            (tailCoefficientComparisonIso G J b k).inv ≫
-              (I.isoRightDerivedObj G (k + 1)).inv =
-        (tailCoefficientComparisonIso F J b k).inv ≫
-          (I.isoRightDerivedObj F (k + 1)).inv ≫
-            (NatTrans.rightDerived α (k + 1)).app (J.cycles b)
+      have hprojF : ((mapTranslatedTailHomologyIso F J b k).symm ≪≫
+          (I.isoRightDerivedObj F (k + 1)).symm).hom =
+          (tailCoefficientComparisonIso F J b k).inv ≫
+            (I.isoRightDerivedObj F (k + 1)).inv := by
+        exact (Iso.trans_hom (mapTranslatedTailHomologyIso F J b k).symm
+          (I.isoRightDerivedObj F (k + 1)).symm).trans
+            (congrArg₂ (fun a b ↦ a ≫ b)
+              (Iso.symm_hom (mapTranslatedTailHomologyIso F J b k))
+              (Iso.symm_hom (I.isoRightDerivedObj F (k + 1))))
+      have hprojG : ((mapTranslatedTailHomologyIso G J b k).symm ≪≫
+          (I.isoRightDerivedObj G (k + 1)).symm).hom =
+          (tailCoefficientComparisonIso G J b k).inv ≫
+            (I.isoRightDerivedObj G (k + 1)).inv := by
+        exact (Iso.trans_hom (mapTranslatedTailHomologyIso G J b k).symm
+          (I.isoRightDerivedObj G (k + 1)).symm).trans
+            (congrArg₂ (fun a b ↦ a ≫ b)
+              (Iso.symm_hom (mapTranslatedTailHomologyIso G J b k))
+              (Iso.symm_hom (I.isoRightDerivedObj G (k + 1))))
+      simp only [mapHomologyIsoRightDerivedCyclesOfExactTail, Nat.casesAuxOn]
+      erw [hprojG, hprojF]
       let M := (HomologicalComplex.homologyFunctor D (.up ℤ)
         (b + ((k + 1 : ℕ) : ℤ))).map ((α.mapHomologicalComplex (.up ℤ)).app J)
       let N := (HomologicalComplex.homologyFunctor D (.up ℕ) (k + 1)).map

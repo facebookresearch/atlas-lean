@@ -142,13 +142,22 @@ def isLimit_directImageKanCone (f : P →o Q) (F : TopCat.Sheaf C (TopCat.of P))
   intro a
   let k := F.obj.map (e.functor.obj a).hom
   have hπ := directImageKanCone_π f F q a
-  change k = ep.inv ≫ ((Functor.RightExtension.mk
+  have hsource :
+      (Cone.whisker e.functor ((Functor.RightExtension.mk F.obj
+        (𝟙 (principals P ⋙ F.obj))).coneAt (op U))).π.app a = k := by
+    have hraw :
+        (Cone.whisker e.functor ((Functor.RightExtension.mk F.obj
+          (𝟙 (principals P ⋙ F.obj))).coneAt (op U))).π.app a = k ≫ 𝟙 _ := rfl
+    exact hraw.trans (Category.comp_id k)
+  let r := ((Functor.RightExtension.mk
     ((sheafDiagramEquivalence Q C).functor.obj
       ((TopCat.Sheaf.pushforward C (continuousMap f)).obj F))
     (directImageCounit f F)).coneAt q).π.app a
-  exact ((congrArg (fun m ↦ ep.inv ≫ m) hπ).trans
+  have hinv : k = ep.inv ≫ r := ((congrArg (fun m ↦ ep.inv ≫ m) hπ).trans
     ((Category.assoc ep.inv ep.hom k).symm.trans
       ((congrArg (fun m ↦ m ≫ k) ep.inv_hom_id).trans (Category.id_comp k)))).symm
+  exact hsource.trans (hinv.trans
+    (congrArg (fun m ↦ m ≫ r) (Iso.symm_hom ep).symm))
 
 instance directImage_isRightKanExtension (f : P →o Q)
     (F : TopCat.Sheaf C (TopCat.of P)) :
