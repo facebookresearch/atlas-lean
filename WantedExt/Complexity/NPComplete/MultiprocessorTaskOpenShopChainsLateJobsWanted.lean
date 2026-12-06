@@ -26,10 +26,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fintype.Card
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopChainsTardinessWanted
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopChainsLateJobsDefs
 
 @[expose] public section
 
@@ -57,12 +54,12 @@ machine cannot be processed simultaneously. QUESTION: is there a feasible schedu
 operation)?
 
 The instance, its well-formedness (plus `n ≥ 1`: there is at least one job) and the due dates are
-those of `OMPT2|chains; p_ij = 1|ΣT_i` (`MultiprocessorTaskOpenShopChainsTardinessWanted`): the
+those of `OMPT2|chains; p_ij = 1|ΣT_i` (`MultiprocessorTaskOpenShopChainsTardinessDefs`): the
 number of machines, fixed to `m = 2`; the stage machine sets; the jobs, each listed with its
 processing times `(p_i1, …, p_ir)`, all equal to `1`, and its due date; the chain arcs `(i, k)` (`i`
 the immediate predecessor of `k`); and `K`. The unit-time MPT open-shop schedule with precedence
 `IsMPTOpenShopPrecedenceSchedule` and the completion time `completionTime` are those of
-`OMPT|prec; p_ij = 1|C_max` (`MultiprocessorTaskOpenShopPrecedenceMakespanWanted`), after Brucker's
+`OMPT|prec; p_ij = 1|C_max` (`MultiprocessorTaskOpenShopPrecedenceMakespanDefs`), after Brucker's
 MPT model (*Scheduling Algorithms*, Chapter 11). Only the objective differs: the number of late jobs
 instead of the total tardiness.
 
@@ -81,31 +78,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed `OMPT2|chains; p_ij = 1|ΣT_i` instance
-(`MultiprocessorTaskOpenShopChainsTardiness.WellFormed`: two machines, well-formed stages, unit
-processing times, chains) with at least one job. -/
-def WellFormed (i : MultiprocessorTaskOpenShopChainsTardinessInstance) : Prop :=
-  MultiprocessorTaskOpenShopChainsTardiness.WellFormed i ∧ 0 < i.2.2.1.length
-
-/-- Some unit-time MPT open-shop schedule obeys the chains and has at most `K` late jobs
-(`d_j < C_j`). -/
-def MultiprocessorTaskOpenShopChainsLateJobsFeasible
-    (i : MultiprocessorTaskOpenShopChainsTardinessInstance) : Prop :=
-  ∃ σ : Fin i.2.2.1.length → Fin i.2.1.length → ℕ,
-    IsMPTOpenShopPrecedenceSchedule i.2.1 i.2.2.2.1 σ ∧
-      (Finset.univ.filter fun j => dueDate i j < completionTime (fun _ _ => 1) σ j).card ≤
-        i.2.2.2.2
-
-open Classical in
-/-- `OMPT2|chains; p_ij = 1|ΣU_i` as a decision problem over bitstrings. -/
-noncomputable def multiprocessorTaskOpenShopChainsLateJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultiprocessorTaskOpenShopChainsTardinessInstance) x with
-  | some i =>
-    decide (WellFormed i ∧ MultiprocessorTaskOpenShopChainsLateJobsFeasible i)
-  | none => false
 
 /-- **`OMPT2|chains; p_ij = 1|ΣU_i` belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
