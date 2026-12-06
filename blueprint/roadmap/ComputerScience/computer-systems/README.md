@@ -10,3 +10,5 @@
 - [Working sets](working-sets/README.md)
 - [Synchronous reactive languages](synchronous-reactive-languages/README.md)
 - [Human computer interaction](human-computer-interaction/README.md)
+- [Compiler optimization, dataflow bounds, and polyhedral loop analysis](compiler-optimization-and-polyhedral-analysis/README.md)
+- [Storage engines and write-read-space amplification](storage-engines-and-amplification/README.md)
