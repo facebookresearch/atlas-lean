@@ -1,5 +1,9 @@
 # I.I.D., Random-Order and Order-Selection Prophet Inequalities
 
+- [Is Prophet Instance](is-prophet-instance.md)
+- [Stopping Reward](stopping-reward.md)
+- [Random Order Expectation](random-order-expectation.md)
+- [First Threshold Time](first-threshold-time.md)
 - [Gambler-to-prophet ratios under different arrival models](prophet-ratio-by-arrival-model.md)
 - [The Hill–Kertz constant $\beta \approx 0.745$](hill-kertz-constant.md)
 - [Prophet secretary: step-dependent thresholds approach $1 - 1/e$](prophet-secretary-one-minus-inverse-e.md)
