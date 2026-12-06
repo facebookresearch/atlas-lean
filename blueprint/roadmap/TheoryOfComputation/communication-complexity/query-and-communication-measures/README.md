@@ -9,3 +9,4 @@
 - [Uniform Error](uniform-error.md)
 - [Bits](bits.md)
 - [Inner Product](inner-product.md)
+- [Query, Communication, and Boolean-Function Frontiers](query-communication-and-boolean-frontiers/README.md)
