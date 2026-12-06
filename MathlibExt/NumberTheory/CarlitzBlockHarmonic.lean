@@ -136,35 +136,16 @@ theorem ZMod.carlitz_sum_inv_block_Ico_eq_zero_of_five_le
   haveI : Fact p.Prime := ⟨hp⟩
   haveI : NeZero p := ⟨hp.ne_zero⟩
   haveI : NeZero (p ^ 2) := ⟨pow_ne_zero 2 hp.ne_zero⟩
-  have hcopA : ∀ r : ℕ, 1 ≤ r → r < p → Nat.Coprime (k * p + r) (p ^ 2) := by
-    intro r hr1 hr2
-    rw [Nat.coprime_pow_right_iff (by norm_num : 0 < 2)]
-    apply Nat.Coprime.symm
-    rw [hp.coprime_iff_not_dvd]
+  have isUnit_blockEntry : ∀ j m : ℕ, 0 < m → m < p →
+      IsUnit ((j * p + m : ℕ) : ZMod (p ^ 2)) := by
+    intro j m hm1 hm2
+    rw [ZMod.isUnit_natCast_iff_not_dvd_pow hp two_pos]
     intro hd
-    have hkp : p ∣ k * p := dvd_mul_left p k
-    have hpr : p ∣ r := (Nat.dvd_add_right hkp).mp hd
-    have hr0 : r = 0 := Nat.eq_zero_of_dvd_of_lt hpr hr2
-    omega
-  have hcopB : ∀ r : ℕ, 1 ≤ r → r < p → Nat.Coprime (k * p + (p - r)) (p ^ 2) := by
-    intro r hr1 hr2
-    rw [Nat.coprime_pow_right_iff (by norm_num : 0 < 2)]
-    apply Nat.Coprime.symm
-    rw [hp.coprime_iff_not_dvd]
-    intro hd
-    have hkp : p ∣ k * p := dvd_mul_left p k
-    have hpr : p ∣ (p - r) := (Nat.dvd_add_right hkp).mp hd
-    have hlt : p - r < p := by omega
-    have h0 : p - r = 0 := Nat.eq_zero_of_dvd_of_lt hpr hlt
-    omega
-  have hUA : ∀ r : ℕ, 1 ≤ r → r < p →
-      IsUnit ((k * p + r : ℕ) : ZMod (p ^ 2)) := by
-    intro r hr1 hr2
-    exact ⟨ZMod.unitOfCoprime _ (hcopA r hr1 hr2), ZMod.coe_unitOfCoprime _ _⟩
+    have hpm : p ∣ m := (Nat.dvd_add_right (dvd_mul_left p j)).mp hd
+    exact hm1.ne' (Nat.eq_zero_of_dvd_of_lt hpm hm2)
   have hUB : ∀ r : ℕ, 1 ≤ r → r < p →
-      IsUnit ((k * p + (p - r) : ℕ) : ZMod (p ^ 2)) := by
-    intro r hr1 hr2
-    exact ⟨ZMod.unitOfCoprime _ (hcopB r hr1 hr2), ZMod.coe_unitOfCoprime _ _⟩
+      IsUnit ((k * p + (p - r) : ℕ) : ZMod (p ^ 2)) := fun r hr1 hr2 =>
+    isUnit_blockEntry k (p - r) (by omega) (by omega)
   have hpair : ∀ r : ℕ, 1 ≤ r → r < p →
       ((k * p + r : ℕ) : ZMod (p ^ 2))⁻¹ + ((k * p + (p - r) : ℕ) : ZMod (p ^ 2))⁻¹
         = ((p : ℕ) : ZMod (p ^ 2)) * (((2 * k + 1 : ℕ) : ZMod (p ^ 2)) *
@@ -187,7 +168,7 @@ theorem ZMod.carlitz_sum_inv_block_Ico_eq_zero_of_five_le
         push_cast
         ring
       rw [e1, hcast, e2]
-    rw [ZMod.inv_add_inv_of_isUnit (hUA r hr1 hr2) (hUB r hr1 hr2), hAB, mul_assoc]
+    rw [ZMod.inv_add_inv_of_isUnit (isUnit_blockEntry k r hr1 hr2) (hUB r hr1 hr2), hAB, mul_assoc]
   have hSrange : (Finset.Ico 1 p).sum
         (fun r => (((k * p + r : ℕ) : ZMod (p ^ 2))⁻¹))
       = ∑ j ∈ Finset.range (p - 1),
@@ -254,7 +235,7 @@ theorem ZMod.carlitz_sum_inv_block_Ico_eq_zero_of_five_le
         = ((2 * k + 1 : ℕ) : ZMod p) * (-(((r : ℕ) : ZMod p) ^ 2))⁻¹ := by
     intro r hr1 hr2
     rw [map_mul, map_natCast,
-      ZMod.map_inv_of_isUnit _ ((hUA r hr1 hr2).mul (hUB r hr1 hr2)),
+      ZMod.map_inv_of_isUnit _ ((isUnit_blockEntry k r hr1 hr2).mul (hUB r hr1 hr2)),
       map_mul, hπA, hπB r hr1 hr2]
     congr 1
     congr 1
@@ -316,16 +297,8 @@ theorem ZMod.carlitz_sum_inv_block_Ico_eq_zero_of_five_le
       (fun r => (((k * p + r : ℕ) : ZMod (p ^ 2))⁻¹)) = 0 := by
     rw [h2S, hH', ← mul_assoc, hpp, zero_mul]
   have hU2 : IsUnit (2 : ZMod (p ^ 2)) := by
-    have hcop2 : Nat.Coprime 2 (p ^ 2) := by
-      rw [Nat.coprime_pow_right_iff (by norm_num : 0 < 2)]
-      apply Nat.Coprime.symm
-      rw [hp.coprime_iff_not_dvd]
-      intro hd
-      have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hd
-      omega
-    have h := ZMod.coe_unitOfCoprime 2 hcop2
-    rw [Nat.cast_ofNat] at h
-    exact ⟨ZMod.unitOfCoprime 2 hcop2, h⟩
+    simpa only [zero_mul, zero_add, Nat.cast_ofNat] using
+      (isUnit_blockEntry 0 2 (by decide) (by omega))
   have hinv : (2 : ZMod (p ^ 2))⁻¹ * 2 = 1 := ZMod.inv_mul_of_unit _ hU2
   calc (Finset.Ico 1 p).sum
         (fun r => (((k * p + r : ℕ) : ZMod (p ^ 2))⁻¹))
