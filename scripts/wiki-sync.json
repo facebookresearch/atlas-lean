@@ -34616,6 +34616,7 @@
 "Cslib.Crypto.PublicKey.KEM.pubCpaAdvantage_dhHybrid_le": "d33662fa8c2a92c0",
 "Cslib.Crypto.PublicKey.KEM.pubCpaAdvantage_hybrid_le": "adf0cf9f83c8d9a4",
 "Cslib.Crypto.PublicKey.KEM.pubCpaExp_hybrid": "8fff6ce632f84365",
+"Cslib.Crypto.PublicKey.Lattice.binaryGadget": "c1df93e97ac9223e",
 "Cslib.Crypto.PublicKey.Lattice.bitDecomp": "9149cb35883bde44",
 "Cslib.Crypto.PublicKey.Lattice.bitDecomp_apply": "e4c502fd6402f48f",
 "Cslib.Crypto.PublicKey.Lattice.bitDecomp_eq_zero_or_eq_one": "c87b4e8ef02fb67d",
