@@ -2343,6 +2343,7 @@
   "WantedExt/Physics/SymmetricTwoStateDecayWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
   "WantedExt/Physics/TangentPointRotationCurveWanted": {"to": "Physics/classical-mechanics/gravitation-and-orbits", "title": "Gravitation and orbits"},
   "WantedExt/Physics/TwoLevelParamagnetWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetic materials"},
+  "WantedExt/Physics/TwoSpinorDiracKleinGordonWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Lorentz spinors and the celestial sphere"},
   "WantedExt/Physics/UniformlyChargedBallWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/VanDerPauwSheetResistanceWanted": {"to": "Physics/quantities-and-measurement", "title": "Electrical transport measurements"},
   "WantedExt/Probability/AbsoluteSpectralGapWanted": {"to": "Probability/markov-chains", "title": "Mixing-time bounds"},
