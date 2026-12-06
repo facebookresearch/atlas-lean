@@ -17,6 +17,7 @@ public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.Ramanujan
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRamanujanPsiPrimeDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesQPochhammerPrimeDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountThreeSixMulAddFour
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesOneDivF1CubeThreeDissection
 
 /-!
 # Congruences for `ℓ`-regular tripartitions, `ℓ ∈ {2, 3}` — wishlist
@@ -43,7 +44,9 @@ Lemma 5, eq. (8), is `qPochhammer_prime_dissection`, in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesQPochhammerPrimeDissection`;
 Lemma 6, eq. (9), is the case `k = 1` of `qEulerProduct_pow_prime_pow_congruence`;
 `regularTripartitionCount_three_six_mul_add_four` is proved in
-`MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountThreeSixMulAddFour`.
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesRegularTripartitionCountThreeSixMulAddFour`;
+`one_div_f1_cube_three_dissection` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesOneDivF1CubeThreeDissection`.
 -/
 
 open PowerSeries
@@ -74,37 +77,6 @@ public theorem_wanted f2_cube_div_f1_cube_three_dissection :
       𝔣 1 ^ 3 * (𝔣 3 ^ 7 * 𝔣 6 * 𝔣 9 * 𝔣 18 + 3 * X * 𝔣 6 ^ 4 * 𝔣 9 ^ 6 +
         6 * X ^ 2 * 𝔣 3 * 𝔣 6 ^ 3 * 𝔣 9 ^ 3 * 𝔣 18 ^ 3 +
         12 * X ^ 3 * 𝔣 3 ^ 2 * 𝔣 6 ^ 2 * 𝔣 18 ^ 6)
-
-/-- **The 3-dissection of $1/f_1^3$.** For $k \ge 1$ let $f_k = \prod_{m \ge 1} (1 - q^{km})$ be
-the Euler product, an integer power series in $q$. Then
-$$
-f_3^{12} = f_1^3 f_9^3 \bigl(f_1^6 + 9q f_1^3 f_9^3 + 27q^2 f_9^6\bigr)
-$$
-and
-$$
-f_3^{14} f_6^4 f_9^3 f_{18}^6 = f_1^3 \bigl(f_6^6 f_9^{18} + 3q f_3 f_6^5 f_9^{15} f_{18}^3 +
-9q^2 f_3^2 f_6^4 f_9^{12} f_{18}^6 + 8q^3 f_3^3 f_6^3 f_9^9 f_{18}^9 +
-12q^4 f_3^4 f_6^2 f_9^6 f_{18}^{12} + 16q^6 f_3^6 f_{18}^{18}\bigr).
-$$
-
-Since each $f_k$ has constant term $1$ and so is invertible, these are the identities
-$1/f_1^3 = (f_9^3/f_3^{12})(f_1^6 + 9q f_1^3 f_9^3 + 27q^2 f_9^6)$ and
-$1/f_1^3 = f_6^2 f_9^{15}/(f_3^{14} f_{18}^6) + 3q f_6 f_9^{12}/(f_3^{13} f_{18}^3) +
-9q^2 f_9^9/f_3^{12} + 8q^3 f_9^6 f_{18}^3/(f_3^{11} f_6) +
-12q^4 f_9^3 f_{18}^6/(f_3^{10} f_6^2) + 16q^6 f_{18}^{12}/(f_3^8 f_6^4 f_9^3)$, multiplied by
-$f_1^3 f_3^{12}$ and by $f_1^3 f_3^{14} f_6^4 f_9^3 f_{18}^6$ respectively.
-
-Source: Mohammed L. Nadji and Moussa Ahmia, *Congruences for l-Regular Tripartitions for
-l in {2,3}*, INTEGERS 24 (2024), Article A86, Lemma 3, eq. (6) (`integers-2024-A86-lem-3`). -/
-public theorem_wanted one_div_f1_cube_three_dissection :
-    𝔣 3 ^ 12 = 𝔣 1 ^ 3 * 𝔣 9 ^ 3 *
-        (𝔣 1 ^ 6 + 9 * X * 𝔣 1 ^ 3 * 𝔣 9 ^ 3 + 27 * X ^ 2 * 𝔣 9 ^ 6) ∧
-      𝔣 3 ^ 14 * 𝔣 6 ^ 4 * 𝔣 9 ^ 3 * 𝔣 18 ^ 6 =
-        𝔣 1 ^ 3 * (𝔣 6 ^ 6 * 𝔣 9 ^ 18 + 3 * X * 𝔣 3 * 𝔣 6 ^ 5 * 𝔣 9 ^ 15 * 𝔣 18 ^ 3 +
-          9 * X ^ 2 * 𝔣 3 ^ 2 * 𝔣 6 ^ 4 * 𝔣 9 ^ 12 * 𝔣 18 ^ 6 +
-          8 * X ^ 3 * 𝔣 3 ^ 3 * 𝔣 6 ^ 3 * 𝔣 9 ^ 9 * 𝔣 18 ^ 9 +
-          12 * X ^ 4 * 𝔣 3 ^ 4 * 𝔣 6 ^ 2 * 𝔣 9 ^ 6 * 𝔣 18 ^ 12 +
-          16 * X ^ 6 * 𝔣 3 ^ 6 * 𝔣 18 ^ 18)
 
 /-- **The 3-dissection of the 2-regular tripartition generating function.** Let $T_2(n)$ be the
 number of 2-regular tripartitions of $n$ and $f_k = \prod_{m \ge 1} (1 - q^{km})$. In the ring
