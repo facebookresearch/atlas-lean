@@ -6,7 +6,9 @@ Let $f : X \to X$ with $|X| = N$ and let $R_1, \dots, R_t$ be reduction function
 
 A preimage covered at column $i$ of a stored chain is found when the online chain started at column $i$ reaches that chain's endpoint, which the lookup returns because stored endpoints are distinct; a match whose regenerated chain contains no preimage of $y$ is a false alarm, rejected by the check, and the search moves on. The costs follow by counting chain steps at each starting column, with at most one regeneration per column. Choosing $mt^2 \approx N$ gives Hellman's $T M^2 \approx N^2$ trade-off heuristically.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Inversion experiment](../../security-games/asymptotic-security/invert-game.md)
 
