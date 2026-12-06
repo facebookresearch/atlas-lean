@@ -79,9 +79,9 @@ theorem algebraShufflePairCutAt_comparison (p q n : ℕ) (h : p + q = n) :
   ((algebraShufflePairCutAt k A M p q n h).restrictScalars k).comp
     (algebraTensorComparison k A M p q) =
       (HomologicalComplex.ChainGradedPairing.pairAt (pairing.{u, v, w} k A M) p q n h).hom := by
-  haveI : MonoidalCategoryStruct (ModuleCat.{max u v w} k) :=
+  letI : MonoidalCategoryStruct (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.tensorStructure.{u, max v w} (R := k)
-  haveI : MonoidalCategory (ModuleCat.{max u v w} k) :=
+  letI : MonoidalCategory (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalCategory.{u, max v w} (R := k)
   haveI : MonoidalPreadditive (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalPreadditive.{u, max v w} (R := k)
@@ -110,9 +110,9 @@ private theorem nativePairAt_boundary_successors (r s : ℕ) :
       ((𝟙 ((chainComplex k A (ULift.{w} A)).X (r + 1)) ⊗ₘ (chainComplex k A M).d (s + 1) s) ≫
         HomologicalComplex.ChainGradedPairing.pairAt (pairing.{u, v, w} k A M)
           (r + 1) s (r + s + 1) (by omega)) := by
-  haveI : MonoidalCategoryStruct (ModuleCat.{max u v w} k) :=
+  letI : MonoidalCategoryStruct (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.tensorStructure.{u, max v w} (R := k)
-  haveI : MonoidalCategory (ModuleCat.{max u v w} k) :=
+  letI : MonoidalCategory (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalCategory.{u, max v w} (R := k)
   haveI : MonoidalPreadditive (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalPreadditive.{u, max v w} (R := k)
@@ -155,9 +155,9 @@ theorem algebraShufflePairCutAt_boundary_successors (r s : ℕ) :
       (-1 : ℤ) ^ (r + 1) •
         (algebraShufflePairCutAt k A M (r + 1) s (r + s + 1) (by omega)).comp
           (TensorProduct.map LinearMap.id (algebraBoundary k A M s)) := by
-  haveI : MonoidalCategoryStruct (ModuleCat.{max u v w} k) :=
+  letI : MonoidalCategoryStruct (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.tensorStructure.{u, max v w} (R := k)
-  haveI : MonoidalCategory (ModuleCat.{max u v w} k) :=
+  letI : MonoidalCategory (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalCategory.{u, max v w} (R := k)
   haveI : MonoidalPreadditive (ModuleCat.{max u v w} k) :=
     ModuleCat.UniverseTensor.monoidalPreadditive.{u, max v w} (R := k)

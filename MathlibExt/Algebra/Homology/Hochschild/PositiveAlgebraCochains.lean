@@ -82,9 +82,9 @@ theorem mem_properAlgebraCochains_iff (n : ℕ) (F : TensorPower k n A →ₗ[k]
               AlgebraicTopology.EilenbergZilber.shuffleSignZ σ •
                 PiTensorProduct.tprod k (fun j => Fin.append a b (σ.perm.symm j)))) = 0 := by
   classical
-  haveI : MonoidalCategoryStruct (ModuleCat.{max u v} k) :=
+  letI : MonoidalCategoryStruct (ModuleCat.{max u v} k) :=
     ModuleCat.UniverseTensor.tensorStructure.{u, v} (R := k)
-  haveI : MonoidalCategory (ModuleCat.{max u v} k) :=
+  letI : MonoidalCategory (ModuleCat.{max u v} k) :=
     ModuleCat.UniverseTensor.monoidalCategory.{u, v} (R := k)
   haveI : MonoidalPreadditive (ModuleCat.{max u v} k) :=
     ModuleCat.UniverseTensor.monoidalPreadditive.{u, v} (R := k)
@@ -369,7 +369,7 @@ theorem properAlgebraCochainComplex_d_tprod (n : ℕ)
   ((((properAlgebraCochainComplex k A M).d n (n + 1)).hom F).val) (PiTensorProduct.tprod k t) =
     ∑ j : Fin (n + 2), (-1 : ℤ) ^ j.val •
       F.val.liftBaseChange A (ModuleCat.Algebra.Hochschild.faceValue k A A n j 1 t) := by
-  haveI := Module.oppositeOfCommutingAction A A
+  letI := Module.oppositeOfCommutingAction A A
   haveI := Module.oppositeOfCommutingAction_actionsComm A A
   haveI := Module.oppositeOfCommutingAction_smulComm A A (R := k)
   haveI := Module.oppositeOfCommutingAction_isScalarTower A A (R := k)
