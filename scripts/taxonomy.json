@@ -22723,6 +22723,7 @@
   "WantedExt/Biology/Biophysics/ThomasRuleWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Multistationarity and uniqueness of equilibria"},
   "WantedExt/Biology/Biophysics/ToricDynamicalSystemsWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Disguised toric locus"},
   "WantedExt/Biology/Biophysics/WeaklyReversiblePositiveSteadyStateWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Weakly reversible deficiency-zero realizations"},
+  "WantedExt/Biology/BisulfiteDeBruijnHashWanted": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Bidirected de Bruijn graph construction"},
   "WantedExt/Biology/BloodOxygenContentWanted": {"to": "Biology/physiology/respiration", "title": "Oxygen content of blood"},
   "WantedExt/Biology/CPMAWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/CancerGenomics/BiasedVoterStackedLatticeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
