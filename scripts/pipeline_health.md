@@ -144,8 +144,8 @@ diagnosis is stable.
   top), a conflict, a change request still standing, approvals only from a workflow
   login (CONTRIBUTING.md asks for an approval attributable to a person), a CI run
   created more than six hours ago (preflight's limit), or mergeability GitHub has not
-  worked out yet. Preflight's missing Codex verdict, which every pull request has
-  while Codex gives none, is left out.
+  worked out yet. While Codex is off, preflight takes such an approval in place
+  of Codex's verdict (CONTRIBUTING.md, How PRs merge).
 - **Draft claims:** open drafts, how long since their last push, and the ready
   tasks they name by article id, which `next_task.py` skips; it also matches Lean
   declaration names, so this is a lower bound.

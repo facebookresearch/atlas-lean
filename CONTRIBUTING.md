@@ -558,13 +558,11 @@ needs a code owner's approval. Any other wiki change, a new place in
 - **Leave what the tools own alone** ([What the tools
   own](docs/BLUEPRINT.md#what-the-tools-own)).
 - **A code owner approves it** (`.github/CODEOWNERS`) after its last push (a
-  new push dismisses earlier approvals), **and Codex reviews it:**
-  a maintainer comments `@codex` in the PR conversation to request it
-  (automatic reviews are disabled while the review budget is out); on a fork
-  PR outside `codex.yml`'s trusted list the review stays advisory. While
-  Codex's review is not required, [How PRs merge](#how-prs-merge) says what
-  stands in. Agents produce graph changes faster than people can check them,
-  and a poor expansion spreads into every task below it.
+  new push dismisses earlier approvals), **and Codex reviews it.** Codex is off for now:
+  its workflow is disabled, so an `@codex` comment starts no review, and
+  [How PRs merge](#how-prs-merge) says what stands in for its review. Agents
+  produce graph changes faster than people can check them, and a poor
+  expansion spreads into every task below it.
 
 ## How PRs merge
 
@@ -602,7 +600,8 @@ To queue a standalone PR, use one of:
 
 Before you queue a PR, run `python3 -I scripts/queue/preflight.py <number>` from
 an up-to-date checkout of `main`, never from the PR's branch. It prints READY or
-NOT READY and what to do next. It checks Codex's approval of the exact head and
+NOT READY and what to do next. It checks the approval of the exact head (while
+Codex is off, the approval that stands in for Codex's review; see below) and
 the required checks. It checks that CI tested the head on a `main` that has the
 current pins, less than 6 hours ago. It checks conflicts with `main` and the
 queued PRs, and declarations that a queued PR also adds. With `--enqueue` it
@@ -614,26 +613,31 @@ again before you queue them.
 
 Codex's review job has reached no verdict on any pull request since 25 November
 2026, first because of a spending limit and then because of the size of its
-checkout. Until a maintainer removes this paragraph and the pointers to it,
-which ends that period, no pull request needs Codex's review. Each still needs
-an approval at its exact head, posted from an account attributable to a named
-person (their own account, or an app or agent account whose approval names the
-maintainer who runs it; not a workflow's or other shared login), by a
-maintainer, someone with write access, an agent one of them runs, or a reviewer
-the maintainers have vetted for it, who authored and committed none of its
-commits and is on no side that did (a person and the agents acting for them
-count as one side), besides every other approval this file requires. A NOT READY
-from preflight whose only failure is Codex's missing verdict does not hold such
-a pull request back, but `--enqueue` refuses it: a maintainer, or an agent a
-maintainer runs, queues it by hand, pinned to the approved head (its merge box,
-or `enqueuePullRequest` with `expectedHeadOid`), after checking that every other
-item of preflight passes and that no change request stands, and says in the pull
-request what was checked, which approval stands in for Codex's review, and why
-its reviewer is eligible, naming the maintainers' vetting when that is the
-reason. A Codex change request still blocks, even where preflight reports only a
-missing verdict. One from an earlier head clears when the approval at the exact
-head says how each of its findings was addressed; it may then be dismissed with
-a note that lists them, and once dismissed it no longer blocks. A Codex change
+checkout, and its workflow is now disabled: an `@codex` comment starts no
+review. Until a maintainer removes this paragraph and the pointers to it, and
+turns Codex back on, which ends that period,
+no pull request needs Codex's review. Each still needs an approval at its exact
+head, posted from an account attributable to a named person (their own account,
+or an app or agent account whose approval names the maintainer who runs it; not
+a workflow's or other shared login), by a maintainer, someone with write access,
+an agent one of them runs, or a reviewer the maintainers have vetted for it, who
+authored and committed none of its commits and is on no side that did (a person
+and the agents acting for them count as one side), besides every other approval
+this file requires. Preflight takes that approval when its reviewer has write
+access, authored and committed none of the pull request's commits, and approved
+after the head was committed; with every other check passing, the pull request
+is READY and `--enqueue` queues it. Preflight cannot see sides, so never approve
+a pull request that your own agents worked on. An approval from a reviewer
+without write access whom the maintainers vetted is a hand check: a maintainer,
+or an agent a maintainer runs, queues such a pull request by hand, pinned to the
+approved head (its merge box, or `enqueuePullRequest` with `expectedHeadOid`),
+after checking that every other item of preflight passes and that no change
+request stands, and says in the pull request what was checked, which approval
+stands in for Codex's review, and the maintainers' vetting of its reviewer. A
+Codex change request still blocks. One from an earlier head clears when the
+approval at the exact head says how each of its findings was addressed; it may
+then be dismissed with a note that lists them, and once dismissed it no longer
+blocks. Preflight counts it as standing until it is dismissed. A Codex change
 request at the exact head is never dismissed, and one dismissed there still
 blocks until the approval this paragraph requires, at a later head, says how
 each of its findings was addressed. A change to this paragraph or its pointers

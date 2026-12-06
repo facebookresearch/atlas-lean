@@ -1582,8 +1582,8 @@ def unqueued(lifecycles, current, live, now, required) -> dict:
     """Open pull requests out of the queue with green CI and a standing approval of their exact head, by the
     first thing GitHub shows that stands between them and the queue under CONTRIBUTING.md's rules and
     scripts/queue/preflight.py's checks. CI's age counts from the creation of the head's latest passing run, as
-    preflight counts it. Preflight's missing-Codex-verdict failure, which every pull request has while Codex
-    gives none, is left out (CONTRIBUTING.md, How PRs merge)."""
+    preflight counts it. While Codex is off, preflight takes such an approval in place of Codex's verdict
+    (CONTRIBUTING.md, How PRs merge)."""
     by_number = {pr["number"]: pr for pr in live["prs"]}
     found = []
     for number, stage in current.items():
