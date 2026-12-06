@@ -9,7 +9,9 @@ $p\widetilde h=h$. The case $n=0$ gives path lifting.
 This formulation tests disks; it does not require that $p$ be a locally
 trivial bundle or that it lift homotopies from every space.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Continuous maps](../../topological-spaces/continuous-map.md): the maps to be lifted and their lifts are continuous.
 - [The product topology](../../topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md): it gives the topology on the disk cylinder.
