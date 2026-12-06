@@ -31,11 +31,11 @@ CTL responses: uninfected target cells `x`, variant abundances `y` and response
 abundances `Z`. -/
 abbrev State (m n : ℕ) := ℝ × (Fin m → ℝ) × (Fin n → ℝ)
 
-/-- Nonnegative states. -/
+/-- Nonnegative states: `x ≥ 0`, `yᵢ ≥ 0` for every `i` and `Zⱼ ≥ 0` for every `j`. -/
 def Nonneg {m n : ℕ} (s : State m n) : Prop :=
   0 ≤ s.1 ∧ (∀ i, 0 ≤ s.2.1 i) ∧ (∀ j, 0 ≤ s.2.2 j)
 
-/-- Positive states: every component is strictly positive. -/
+/-- Positive states: `x > 0`, `yᵢ > 0` for every `i` and `Zⱼ > 0` for every `j`. -/
 def Positive {m n : ℕ} (s : State m n) : Prop :=
   0 < s.1 ∧ (∀ i, 0 < s.2.1 i) ∧ (∀ j, 0 < s.2.2 j)
 
@@ -79,32 +79,40 @@ structure Admissible {m n : ℕ} (P : Params m n) : Prop where
   sigma_pos : ∀ j, 0 < P.σ j
   rho_pos : ∀ j, 0 < P.ρ j
 
-/-- The vector field of the rescaled model on `(x, y, Z)`. -/
+/-- The vector field of the rescaled model on `(x, y, Z)` (Browne and Smith 2018, system (2)):
+`ẋ = 1 - x - x ∑ᵢ Rᵢ yᵢ`, `ẏᵢ = γᵢ yᵢ (Rᵢ x - 1 - ∑ⱼ aᵢⱼ Zⱼ)` and
+`Żⱼ = (σⱼ / ρⱼ) Zⱼ (∑ᵢ aᵢⱼ yᵢ - ρⱼ)`. -/
 noncomputable def field {m n : ℕ} (P : Params m n) (s : State m n) :
     State m n :=
   (1 - s.1 - s.1 * ∑ i, P.R i * s.2.1 i,
     (fun i => P.γ i * s.2.1 i * (P.R i * s.1 - 1 - ∑ j, P.a i j * s.2.2 j)),
     (fun j => (P.σ j / P.ρ j) * s.2.2 j * (∑ i, P.a i j * s.2.1 i - P.ρ j)))
 
-/-- Equilibria of the model. -/
+/-- Equilibria of the model: `field e = 0`, that is, all three right-hand sides vanish at `e`. -/
 def IsEquilibrium {m n : ℕ} (P : Params m n) (e : State m n) : Prop :=
   P.field e = 0
 
-/-- Saturation: no missing population can invade `e`. -/
+/-- Saturation (Browne and Smith 2018, Section 3): no missing population can invade `e`, that is,
+`Rᵢ x* - 1 - ∑_{j ∈ Ω_z} aᵢⱼ Zⱼ* ≤ 0` for every `i ∉ Ω_y` and
+`∑_{i ∈ Ω_y} aᵢⱼ yᵢ* - ρⱼ ≤ 0` for every `j ∉ Ω_z`, where `Ω_y`, `Ω_z` are the positive
+viral and immune components of `e = (x*, y*, Z*)`. -/
 def Saturated {m n : ℕ} (P : Params m n) (e : State m n) : Prop :=
   (∀ i : Fin m, i ∉ suppY e →
     P.R i * e.1 - 1 - ∑ j ∈ suppZ e, P.a i j * e.2.2 j ≤ 0)
   ∧ (∀ j : Fin n, j ∉ suppZ e →
     ∑ i ∈ suppY e, P.a i j * e.2.1 i - P.ρ j ≤ 0)
 
-/-- Strict saturation: the saturation inequalities hold strictly. -/
+/-- Strict saturation (Browne and Smith 2018, Section 3): the saturation inequalities hold strictly,
+`Rᵢ x* - 1 - ∑_{j ∈ Ω_z} aᵢⱼ Zⱼ* < 0` for every `i ∉ Ω_y` and
+`∑_{i ∈ Ω_y} aᵢⱼ yᵢ* - ρⱼ < 0` for every `j ∉ Ω_z`. -/
 def StrictSaturated {m n : ℕ} (P : Params m n) (e : State m n) : Prop :=
   (∀ i : Fin m, i ∉ suppY e →
     P.R i * e.1 - 1 - ∑ j ∈ suppZ e, P.a i j * e.2.2 j < 0)
   ∧ (∀ j : Fin n, j ∉ suppZ e →
     ∑ i ∈ suppY e, P.a i j * e.2.1 i - P.ρ j < 0)
 
-/-- `e` is the unique equilibrium in its positivity class. -/
+/-- `e` is the unique equilibrium in its positivity class: every equilibrium `e'` in the
+positivity class `Γ_Ω` of `e` equals `e`. -/
 def UniqueInClass {m n : ℕ} (P : Params m n) (e : State m n) : Prop :=
   ∀ e' ∈ PositivityClass e, P.IsEquilibrium e' → e' = e
 
@@ -113,7 +121,9 @@ def UniqueInClass {m n : ℕ} (P : Params m n) (e : State m n) : Prop :=
 def IsSolution {m n : ℕ} (P : Params m n) (x : ℝ → State m n) : Prop :=
   ∀ t, 0 ≤ t → HasDerivAt x (P.field (x t)) t
 
-/-- Lyapunov stability of `e` relative to nonnegative initial states. -/
+/-- Lyapunov stability of `e` relative to nonnegative initial states: for every `ε > 0` there
+is `δ > 0` such that every forward solution `x` with `x 0` nonnegative and
+`dist (x 0) e < δ` has `dist (x t) e < ε` for every `t ≥ 0`. -/
 def LyapunovStable {m n : ℕ} (P : Params m n) (e : State m n) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ x : ℝ → State m n, P.IsSolution x →
     Nonneg (x 0) → dist (x 0) e < δ → ∀ t, 0 ≤ t → dist (x t) e < ε
@@ -125,12 +135,13 @@ noncomputable def targeted {m n : ℕ} (P : Params m n) (e : State m n) :
   classical
   exact (suppY e).filter (fun i => ∃ j ∈ suppZ e, 0 < P.a i j)
 
-/-- **Browne–Smith global-stability conjecture.** A nonnegative saturated
+/-- **Browne–Smith global-stability conjecture.** The proposition that a nonnegative saturated
 equilibrium that is the unique equilibrium in its positivity class with strict
 saturation inequalities is globally asymptotically stable for positive
 solutions, with no restriction on the number of targeted persistent variants.
 
-Source: Browne and Smith (2017), Section 3, the global-stability conjecture. -/
+Source: C. J. Browne and H. L. Smith, Journal of Mathematical Biology 77 (2018) 1833–1870,
+Section 3, Conjecture 1 (numbered as in arXiv:1705.01188v2). -/
 def GlobalStabilityConjecture {m n : ℕ} (P : Params m n) (e : State m n) :
     Prop :=
   (P.Admissible ∧ Nonneg e ∧ P.IsEquilibrium e ∧ P.Saturated e ∧
@@ -158,10 +169,10 @@ at most two targeted variants is the open conjecture recorded as
 `Params.GlobalStabilityConjecture`.
 
 Sources: C. J. Browne and H. L. Smith, "Dynamics of Virus and Immune Response
-in Multi-Epitope Network", arXiv:1705.01188 (2017), Sections 2–3, Theorem 1 and
-the global-stability conjecture, https://doi.org/10.48550/arXiv.1705.01188.
-Published version: Journal of Mathematical Biology 77 (2018) 1833–1870,
-https://doi.org/10.1007/s00285-018-1224-z. -/
+in Multi-Epitope Network", Journal of Mathematical Biology 77 (2018) 1833–1870,
+https://doi.org/10.1007/s00285-018-1224-z, Sections 2–3 (model (2), Theorem 1 and
+Conjecture 1, numbered as in the arXiv version). Preprint: arXiv:1705.01188v2 (2018),
+https://doi.org/10.48550/arXiv.1705.01188. -/
 public theorem_wanted saturated_stability (m n : ℕ) (P : Params m n)
     (hP : P.Admissible) (e : State m n) (h_nonneg : Nonneg e)
     (h_eq : P.IsEquilibrium e) (h_sat : P.Saturated e) :
