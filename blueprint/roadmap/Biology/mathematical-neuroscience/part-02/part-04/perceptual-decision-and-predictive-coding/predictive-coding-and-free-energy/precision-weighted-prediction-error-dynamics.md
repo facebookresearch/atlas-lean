@@ -22,8 +22,6 @@ $$
 \nabla_{\mu_\ell}\mathcal{E} = \varepsilon_\ell - \bigl(D g_\ell(\mu_\ell)\bigr)^\top \varepsilon_{\ell-1}.
 $$
 
-*Derived, not stated in the cited sources:* taking the inner product with $\dot{\mu}$ shows that along every solution the energy decreases monotonically, $\frac{d}{dt}\mathcal{E}(\mu(t); y, \theta) = -\tau_\mu \sum_{\ell=1}^L \|\dot{\mu}_\ell(t)\|_2^2 \le 0$, with equality exactly at stationary points ($\varepsilon_\ell = (D g_\ell(\mu_\ell))^\top \varepsilon_{\ell-1}$ for all $\ell$).
-
 ## Depends on
 
 - [Hierarchical Gaussian generative model for cortical predictive coding](hierarchical-gaussian-generative-model.md)
