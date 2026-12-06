@@ -137,23 +137,20 @@ lemma acp_measurable_fiberDiag (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin 
     (measurable_g_adaptWt μ σ f f s).mul (measurable_g_adaptWt μ σ f (Lindeberg.coord e) s)
   exact hjoint.stronglyMeasurable.integral_prod_right'.measurable
 
+/-- If a real-valued function on `Fin n → ℝ` is bounded pointwise in absolute value by `1`, then
+the absolute value of its integral with respect to `Vcube n` is at most `1`. -/
+private lemma abs_integral_Vcube_le_one {n : ℕ} {g : (Fin n → ℝ) → ℝ} (h : ∀ V, |g V| ≤ 1) :
+    |∫ V, g V ∂(Vcube n)| ≤ 1 := by
+  simpa using norm_integral_le_of_norm_le_const (μ := Vcube n) (f := g) (C := 1)
+    (Filter.Eventually.of_forall (by simpa using h))
+
 lemma acp_fiberDiag_le_one (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     {f : ConfigSpace E → ℝ} (hfC : ∀ ω, |f ω| ≤ 1) (e : E) (s : ℕ) (U : Fin n → ℝ) :
     |fiberDiag μ σ f e s U| ≤ 1 := by
   unfold fiberDiag
-  calc |∫ V, f (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s))
-          * Lindeberg.coord e (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s)) ∂(Vcube
-              n)|
-      ≤ ∫ V, |f (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s))
-          * Lindeberg.coord e (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s))|
-              ∂(Vcube n) :=
-        abs_integral_le_integral_abs
-    _ ≤ ∫ V, (1 : ℝ) ∂(Vcube n) := by
-        refine integral_mono ?_ (integrable_const 1) (fun V => ?_)
-        · exact (adsD_integrable_prod_obs_fiber μ σ hfC e U (stopVal μ σ f U) s s).abs
-        · rw [abs_mul, ← one_mul (1:ℝ)]
-          exact mul_le_mul (hfC _) (GrandCoupling.abs_coord_le_one e _) (abs_nonneg _) (by norm_num)
-    _ = 1 := by simp
+  refine abs_integral_Vcube_le_one (fun V => ?_)
+  rw [abs_mul, ← one_mul (1:ℝ)]
+  exact mul_le_mul (hfC _) (GrandCoupling.abs_coord_le_one e _) (abs_nonneg _) (by norm_num)
 
 lemma acp_measurable_fiberCross_marg_f (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     {f : ConfigSpace E → ℝ} (s : ℕ) :
@@ -177,32 +174,14 @@ lemma acp_measurable_fiberCross (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin
 
 lemma acp_fiberCross_marg_f_le_one (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     {f : ConfigSpace E → ℝ} (hfC : ∀ ω, |f ω| ≤ 1) (s : ℕ) (U : Fin n → ℝ) :
-    |∫ V, f (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s)) ∂(Vcube n)| ≤ 1 := by
-  calc |∫ V, f (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s)) ∂(Vcube n)|
-      ≤ ∫ V, |f (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s))| ∂(Vcube n) :=
-        abs_integral_le_integral_abs
-    _ ≤ ∫ V, (1 : ℝ) ∂(Vcube n) :=
-        integral_mono (ContinuousFKG.integrable_of_bdd _
-          ((adsD_measurable_f_adaptWt_fiber μ σ f U (stopVal μ σ f U) s).abs)
-          (fun V => by rw [abs_abs]; exact hfC _))
-          (integrable_const 1) (fun V => hfC _)
-    _ = 1 := by simp
+    |∫ V, f (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s)) ∂(Vcube n)| ≤ 1 :=
+  abs_integral_Vcube_le_one (fun _ => hfC _)
 
 lemma acp_fiberCross_marg_c_le_one (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     {f : ConfigSpace E → ℝ} (e : E) (s : ℕ) (U : Fin n → ℝ) :
     |∫ V, Lindeberg.coord e (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s)) ∂(Vcube
-        n)| ≤ 1 := by
-  calc |∫ V, Lindeberg.coord e (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s))
-      ∂(Vcube n)|
-      ≤ ∫ V, |Lindeberg.coord e (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s))|
-          ∂(Vcube n) :=
-        abs_integral_le_integral_abs
-    _ ≤ ∫ V, (1 : ℝ) ∂(Vcube n) :=
-        integral_mono (ContinuousFKG.integrable_of_bdd _
-          ((adsD_measurable_f_adaptWt_fiber μ σ (Lindeberg.coord e) U (stopVal μ σ f U) s).abs)
-          (fun V => by rw [abs_abs]; exact GrandCoupling.abs_coord_le_one e _))
-          (integrable_const 1) (fun V => GrandCoupling.abs_coord_le_one e _)
-    _ = 1 := by simp
+        n)| ≤ 1 :=
+  abs_integral_Vcube_le_one (fun _ => GrandCoupling.abs_coord_le_one e _)
 
 lemma acp_fiberCross_le_one (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     {f : ConfigSpace E → ℝ} (hfC : ∀ ω, |f ω| ≤ 1) (e : E) (s₁ s₂ : ℕ) (U : Fin n → ℝ) :

@@ -198,32 +198,15 @@ private lemma last_eq_aux (n : ℕ) (m : Fin n → Mesh) (ω : Fin (n + 1) → �
     rw [hlast, hprod]
     simp
   | succ n ih =>
-    let m' : Fin n → Mesh := fun k => m k.castSucc
-    let ω' : Fin (n + 1) → ℝ := fun j => ω j.castSucc
-    have h' : IsNoSlip m' ω' := by
-      intro k
-      simp only [m', ω']
-      have hk : (k.castSucc.succ : Fin (n + 2)) = k.succ.castSucc := by
-        apply Fin.ext
-        simp
-      have hkk := h k.castSucc
-      rw [hk] at hkk
-      exact hkk
-    have ihH := ih m' ω' h'
-    simp only [m', ω'] at ihH
-    have h0 : ((0 : Fin (n + 1)).castSucc : Fin (n + 2)) = 0 := by
-      apply Fin.ext
-      simp
-    rw [h0] at ihH
-    have hLastSucc : ((Fin.last n).succ : Fin (n + 2)) = Fin.last (n + 1) := Fin.succ_last n
-    have hStep := h (Fin.last n)
-    rw [hLastSucc] at hStep
-    have hProd : trainRatio m = trainRatio m' * (m (Fin.last n)).ratio := by
-      unfold trainRatio m'
-      rw [Fin.prod_univ_castSucc]
-    rw [hProd]
-    rw [hStep]
-    rw [ihH]
+    unfold IsNoSlip at h
+    obtain ⟨h', hStep⟩ := Fin.forall_fin_succ'.mp h
+    simp only [Fin.succ_castSucc] at h'
+    rw [Fin.succ_last] at hStep
+    have ihH := ih (fun k => m k.castSucc) (fun j => ω j.castSucc) h'
+    rw [Fin.castSucc_zero] at ihH
+    rw [hStep, ihH]
+    unfold trainRatio
+    rw [Fin.prod_univ_castSucc]
     ring
 
 /-- Induction on the number of meshes for `exists_isNoSlip`, extending the motion by
@@ -236,41 +219,15 @@ private lemma exists_aux (n : ℕ) (m : Fin n → Mesh) (ω₀ : ℝ) :
     intro k
     exact k.elim0
   | succ n ih =>
-    let m' : Fin n → Mesh := fun k => m k.castSucc
-    obtain ⟨ω', hω', h0'⟩ := ih m'
-    let x : ℝ := (m (Fin.last n)).ratio * ω' (Fin.last n)
-    let ω : Fin (n + 2) → ℝ := Fin.snoc (α := fun _ => ℝ) ω' x
-    have h_last : ω (Fin.last (n + 1)) = x := by
-      simp only [ω]
-      exact Fin.snoc_last (α := fun _ => ℝ) x ω'
-    have h_cast : ∀ i : Fin (n + 1), ω i.castSucc = ω' i := by
-      intro i
-      simp only [ω]
-      exact Fin.snoc_castSucc (α := fun _ => ℝ) x ω' i
-    have h0 : ω 0 = ω₀ := by
-      have h00 : ((0 : Fin (n + 1)).castSucc : Fin (n + 2)) = 0 := by
-        apply Fin.ext
-        simp
-      have hcc := h_cast 0
-      rw [h00] at hcc
-      rw [hcc, h0']
-    refine ⟨ω, ?_, h0⟩
-    intro k
-    refine Fin.lastCases ?_ ?_ k
-    · have hSucc : ((Fin.last n).succ : Fin (n + 2)) = Fin.last (n + 1) := Fin.succ_last n
-      rw [hSucc, h_last]
-      have hcast := h_cast (Fin.last n)
-      unfold x
-      rw [← hcast]
-    · intro i
-      have hk1 : ((i.castSucc.succ : Fin (n + 2))) = i.succ.castSucc := by
-        apply Fin.ext
-        simp
-      rw [hk1]
-      rw [h_cast, h_cast]
-      have hi := hω' i
-      simp only [m'] at hi
-      exact hi
+    obtain ⟨ω', hω', h0'⟩ := ih (fun k => m k.castSucc)
+    let ω : Fin (n + 2) → ℝ :=
+      Fin.snoc (α := fun _ => ℝ) ω' ((m (Fin.last n)).ratio * ω' (Fin.last n))
+    refine ⟨ω, Fin.forall_fin_succ'.mpr ⟨?_, ?_⟩, ?_⟩
+    · intro k
+      simpa only [ω, Fin.succ_castSucc, Fin.snoc_castSucc] using hω' k
+    · simp only [ω, Fin.succ_last, Fin.snoc_last, Fin.snoc_castSucc]
+    · rw [← Fin.castSucc_zero, ← h0']
+      simp only [ω, Fin.snoc_castSucc]
 
 /-- For speeds satisfying the no-slip constraints, the speed of the last shaft is the train ratio
 times the speed of the first shaft. -/
@@ -386,41 +343,9 @@ lemma power_balance {m : Fin n → Mesh} {a b : Fin n → ℝ} {ω : Fin (n + 1)
   simp only [add_mul]
   rw [Finset.sum_add_distrib]
   simp only [Finset.sum_mul]
-  have h1 : ∀ k : Fin n, (∑ j, (if k.castSucc = j then a k else 0) * ω j) = a k * ω k.castSucc := by
-    intro k
-    have heq : ∀ j : Fin (n+1), (if k.castSucc = j then a k else 0) * ω j =
-        (if k.castSucc = j then a k * ω j else 0) := by
-      intro j
-      by_cases hj : k.castSucc = j
-      · simp [hj]
-      · simp [hj]
-    simp only [heq]
-    rw [Finset.sum_ite_eq]
-    simp
-  have h2 : ∀ k : Fin n, (∑ j, (if k.succ = j then b k else 0) * ω j) = b k * ω k.succ := by
-    intro k
-    have heq : ∀ j : Fin (n+1), (if k.succ = j then b k else 0) * ω j =
-        (if k.succ = j then b k * ω j else 0) := by
-      intro j
-      by_cases hj : k.succ = j
-      · simp [hj]
-      · simp [hj]
-    simp only [heq]
-    rw [Finset.sum_ite_eq]
-    simp
-  have e1 : (∑ j, ∑ k : Fin n, (if k.castSucc = j then a k else 0) * ω j) =
-      ∑ k, a k * ω k.castSucc := by
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro k _
-    exact h1 k
-  have e2 : (∑ j, ∑ k : Fin n, (if k.succ = j then b k else 0) * ω j) =
-      ∑ k, b k * ω k.succ := by
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro k _
-    exact h2 k
-  rw [e1, e2]
+  simp_rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin (n + 1))))
+    (t := (Finset.univ : Finset (Fin n)))]
+  simp only [ite_mul, zero_mul, Fintype.sum_ite_eq]
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_eq_zero
   intro k _

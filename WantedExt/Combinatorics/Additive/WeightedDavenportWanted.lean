@@ -15,6 +15,8 @@ public import MathlibExt.Combinatorics.Additive.WeightedDavenportInterval
 public import MathlibExt.Combinatorics.Additive.WeightedDavenportInitialInterval
 public import MathlibExt.Combinatorics.Additive.WeightedDavenportPrimePow
 public import MathlibExt.Combinatorics.Additive.WeightedDavenportZModProdSelf
+public import MathlibExt.Combinatorics.Additive.WeightedDavenportNondivisibleProduct
+public import MathlibExt.Combinatorics.Additive.WeightedDavenportDivisibleProduct
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
 public import MathlibExt.Combinatorics.Additive.WeightedDavenportPrimePowConst
 public import MathlibExt.Combinatorics.Additive.WeightedDavenportPrimeAvoiding
@@ -38,44 +40,6 @@ public theorem_wanted weightedDavenport_one_pi_zmod_prime_pow (p r : ℕ) (hp : 
     (e : Fin r → ℕ) (he : ∀ i, 1 ≤ e i) :
     weightedDavenport {1} ((i : Fin r) → ZMod (p ^ e i)) =
       ((1 + ∑ i, (p ^ e i - 1) : ℕ) : ℕ∞)
-
-/-- **Weight sets with prescribed weighted Davenport constant on
-$\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/kn\mathbb{Z}$, divisible case.** Let $n \ge 2$ and
-$k \ge 1$ be natural numbers, let $m \ge 2$ be a divisor of $n$, let
-$\alpha = \lceil n/(m-1) \rceil - 1$, and suppose that $\alpha$ divides $n$. Then for every finite
-set $A$ of natural numbers with $n/m \in A \subseteq \{1, \dots, \alpha\}$, the $A$-weighted
-Davenport constant of $\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/kn\mathbb{Z}$ is
-$D_A(\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/kn\mathbb{Z}) = m + \lceil kn/\alpha \rceil - 1$.
-
-Source: Md Ibrahim Molla, *New Families of Weight Sets Yielding Prescribed Weighted Zero-Sum
-Constants*, INTEGERS 26 (2026), Article A89, Theorem 6(i) (`integers-2026-A89-thm-6`). -/
-public theorem_wanted weightedDavenport_zmod_prod_of_dvd (m n k : ℕ) (hm : 2 ≤ m)
-    (hn : 2 ≤ n) (hdvd : m ∣ n) (A : Finset ℕ) (hmem : n / m ∈ A)
-    (hsub : A ⊆ Finset.Icc 1 (n ⌈/⌉ (m - 1) - 1)) (hα : n ⌈/⌉ (m - 1) - 1 ∣ n)
-    (hk : 1 ≤ k) :
-    weightedDavenport A (ZMod n × ZMod (k * n)) =
-      ((m + (k * n) ⌈/⌉ (n ⌈/⌉ (m - 1) - 1) - 1 : ℕ) : ℕ∞)
-
-/-- **Weight sets with prescribed weighted Davenport constant on
-$\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/kn\mathbb{Z}$, non-divisible case.** Let $n \ge 2$ and
-$k \ge 1$ be natural numbers, let $m \ge 2$ be a divisor of $n$, let
-$\alpha = \lceil n/(m-1) \rceil - 1$, and suppose that $\alpha$ does not divide $n$. Let $r$ be
-the remainder of $n$ modulo $\alpha$, so that $1 \le r < \alpha$, and suppose that
-$(k - 1)\alpha < kr$. Then for every finite set $A$ of natural numbers with
-$n/m \in A \subseteq \{1, \dots, \alpha\}$, the $A$-weighted Davenport constant of
-$\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/kn\mathbb{Z}$ is
-$D_A(\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/kn\mathbb{Z}) = m + \lceil kn/\alpha \rceil - 1$.
-
-Source: Md Ibrahim Molla, *New Families of Weight Sets Yielding Prescribed Weighted Zero-Sum
-Constants*, INTEGERS 26 (2026), Article A89, Theorem 6(ii) (`integers-2026-A89-thm-6`). -/
-public theorem_wanted weightedDavenport_zmod_prod_of_not_dvd (m n k : ℕ) (hm : 2 ≤ m)
-    (hn : 2 ≤ n) (hdvd : m ∣ n) (A : Finset ℕ) (hmem : n / m ∈ A)
-    (hsub : A ⊆ Finset.Icc 1 (n ⌈/⌉ (m - 1) - 1)) (hr : 0 < n % (n ⌈/⌉ (m - 1) - 1))
-    (hk : 1 ≤ k)
-    (hkr : (k - 1) * (n ⌈/⌉ (m - 1) - 1) < k * (n % (n ⌈/⌉ (m - 1) - 1))) :
-    weightedDavenport A (ZMod n × ZMod (k * n)) =
-      ((m + (k * n) ⌈/⌉ (n ⌈/⌉ (m - 1) - 1) - 1 : ℕ) : ℕ∞)
-
 
 end
 

@@ -2,7 +2,7 @@
 
 APAL, GAL and CAL extend multi-agent epistemic logic with operators that quantify over public announcements: $\Box\varphi$ (after every announcement), $[G]\varphi$ (after every joint announcement of what the agents in $G$ know) and $[\langle G\rangle]\varphi$ (whatever $G$ announces, the other agents can respond so that $\varphi$ is true).
 
-**Language.** Fix a finite set $A$ of agents and a countable set $P$ of atoms. Epistemic logic EL has formulas $\varphi ::= p \mid \neg\varphi \mid (\varphi \wedge \varphi) \mid K_a\varphi$ with $p \in P$, $a \in A$. For $G \subseteq A$, $\mathrm{EL}^G$ is the set of formulas $\bigwedge_{a \in G} K_a \varphi_a$ with each $\varphi_a \in \mathrm{EL}$. The logics add to EL, respectively,
+**Language.** Fix a set $A$ of agents and a set $P$ of atoms (the sources take $A$ finite and $P$ countable). Epistemic logic EL has formulas $\varphi ::= p \mid \neg\varphi \mid (\varphi \wedge \varphi) \mid K_a\varphi$ with $p \in P$, $a \in A$. For $G \subseteq A$, $\mathrm{EL}^G$ is the set of formulas $\bigwedge_{a \in G} K_a \varphi_a$ with each $\varphi_a \in \mathrm{EL}$. The logics add to EL, respectively,
 
 - APAL: public announcements $[\psi]\varphi$ and arbitrary announcements $\Box\varphi$;
 - GAL: public announcements and group announcements $[G]\varphi$ for $G \subseteq A$;
@@ -22,15 +22,6 @@ M_s \models [\langle G\rangle]\varphi &\iff \text{for every } \psi \in \mathrm{E
 $$
 
 where $M^\psi$ is the restriction of $M$ to the worlds satisfying $\psi$ and $\langle\chi\rangle\varphi$ abbreviates $\neg[\chi]\neg\varphi$, that is, $\chi \wedge [\chi]\varphi$. The coalition clause is that of Galimullin and Kuijer (Definition 2.3); the source read prints it with $[\psi \wedge \psi']\varphi$, which agrees with it for $G = A$, the only case its proof uses, but for $G \ne A$ would make $[\langle G\rangle]\varphi$ valid, since some $\psi' \in \mathrm{EL}^{A \setminus G}$ is false everywhere. The announcements quantified over are epistemic formulas, without announcement operators. A formula is *satisfiable* if it is true at some world of some model.
-
-## Depends on
-
-- [Epistemic models](model.md)
-- [Epistemic formulas](formula.md)
-
-## Proof depends on
-
-None.
 
 ## Expansion
 

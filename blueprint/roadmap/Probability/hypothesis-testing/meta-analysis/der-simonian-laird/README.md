@@ -4,6 +4,7 @@
 - [Untruncated moment estimator](moment-estimator.md)
 - [DerSimonian–Laird estimator](dl-estimator.md)
 - [Random-effects pooled estimate](pooled-estimate.md)
+- [Pairwise form of the moment scale](weight-scale-eq-sum-mul-sub.md)
 - [Random-effects model](random-effects-model.md)
 - [Expectation of Cochran's `Q`](integral-cochran-q.md)
 - [Bias of the moment estimators](moment-estimator-unbiased-dl-estimator-b.md)

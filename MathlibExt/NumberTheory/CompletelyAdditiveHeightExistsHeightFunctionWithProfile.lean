@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.CompletelyAdditiveHeight
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 import Mathlib.Data.Nat.Nth
 import Mathlib.Data.Nat.PrimeFin
 import Mathlib.Data.Set.Card
@@ -22,6 +23,9 @@ import Mathlib.Order.Bounds.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import MathlibExt.NumberTheory.BalLogarithmicIntegralSum
+import MathlibExt.NumberTheory.PrimeCounting.PrimePrimeRatio
+import Mathlib.NumberTheory.LSeries.WeakPNT
 
 /-!
 # Realizing a prescribed profile
@@ -32,14 +36,16 @@ the block index along the prime enumeration gives, via the canonical sequential
 realization, a height function with exactly `π k` primes at each height `k ≥ 1`.
 
 If the cumulative profile is asymptotic to $C k^\alpha$ with $C, \alpha > 0$, the same
-block boundaries give the asymptotic of its inverse. The argument uses only the
-nondecreasing cumulative profile; it also allows plateaus at arbitrarily large heights.
+block boundaries give the asymptotic of its inverse and lead to the prime-harmonic
+asymptotic for the canonical realization. The argument uses only the nondecreasing
+cumulative profile; it also allows plateaus at arbitrarily large heights.
 
 ## References
 
 - Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
   and Inverse Growth*, INTEGERS 26 (2026), Article A116, pp. 1–45, Proposition 2 and
-  Lemma 4 (p. 36). https://math.colgate.edu/~integers/aa116/aa116.pdf
+  Lemmas 4–5 (pp. 36–37) and Theorem 5 (p. 37).
+  https://math.colgate.edu/~integers/aa116/aa116.pdf
 -/
 
 namespace MetaMathlibExt
@@ -355,6 +361,171 @@ public theorem seqHeightIndex_isEquivalent {π : ℕ → ℕ} {C α : ℝ} (hC :
     Real.div_rpow (Real.rpow_nonneg (Nat.cast_nonneg _) _)
       (div_nonneg (Nat.cast_nonneg _) hC.le), ← Real.rpow_mul (Nat.cast_nonneg _)]
   rw [mul_one_div_cancel hα.ne', Real.rpow_one]
+
+section PrimeHarmonicSum
+
+open Asymptotics Finset
+
+private lemma sum_primesLE_eq_sum_nthPrimeOne {M : Type*} [AddCommMonoid M]
+    (f : ℕ → M) (n : ℕ) :
+    ∑ p ∈ n.primesLE, f p = ∑ i ∈ Icc 1 n.primeCounting, f (nthPrimeOne i) := by
+  induction n with
+  | zero => simp [Nat.primeCounting]
+  | succ n ih =>
+    by_cases hp : (n + 1).Prime
+    · have hc : (n + 1).primeCounting = n.primeCounting + 1 :=
+        Nat.count_succ_eq_succ_count hp
+      rw [Nat.primesLE_succ, ite_eq_left hp, sum_insert (Nat.notMem_primesLE n), ih, hc,
+        sum_Icc_succ_top (Nat.succ_pos _)]
+      have hn : nthPrimeOne (n.primeCounting + 1) = n + 1 := nthPrimeOne_count _ hp
+      rw [hn, add_comm]
+    · have hc : (n + 1).primeCounting = n.primeCounting := Nat.count_succ_eq_count hp
+      simpa only [Nat.primesLE_succ, ite_eq_right hp, hc] using ih
+
+open Real in
+private lemma nthPrimeOne_isEquivalent_mul_log :
+    (fun i : ℕ => (nthPrimeOne i : ℝ)) ~[atTop] (fun i : ℕ => (i : ℝ) * log i) := by
+  have hcast : Tendsto (fun i : ℕ => (i : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
+  have hnorm : Tendsto (fun i : ℕ => ‖(i : ℝ)‖) atTop atTop :=
+    tendsto_norm_atTop_atTop.comp hcast
+  have hsub : (fun i : ℕ => ((i - 1 : ℕ) : ℝ)) ~[atTop] (fun i : ℕ => (i : ℝ)) := by
+    refine (IsEquivalent.refl.add_const_of_norm_tendsto_atTop (c := (-1 : ℝ)) hnorm).congr_left ?_
+    filter_upwards [eventually_ge_atTop (1 : ℕ)] with i hi
+    rw [Nat.cast_sub hi, Nat.cast_one, sub_eq_add_neg]
+  apply ((nth_prime_isEquivalent_mul_log.comp_tendsto (tendsto_sub_atTop_nat 1)).trans
+    (hsub.mul (hsub.log hcast))).congr_left
+  filter_upwards [eventually_ge_atTop (1 : ℕ)] with i hi
+  have hp := Nat.prime_nth_prime (i - 1)
+  simpa only [Function.comp_apply, Nat.count_nth_of_infinite Nat.infinite_setOfPred_prime,
+    Nat.sub_add_cancel hi] using congrArg (Nat.cast : ℕ → ℝ) (nthPrimeOne_count _ hp).symm
+
+-- The model summand at 1 is zero (`log 1 = 0`); the actual summand can be arbitrary.
+open Real in
+private lemma sum_Icc_one_isEquivalent_rpow_div_log (a : ℕ → ℝ) {β c : ℝ}
+    (hβ : 0 < β) (hc : 0 < c)
+    (ha : a ~[atTop] (fun i : ℕ => c * ((i : ℝ) ^ (β - 1) / log i))) :
+    (fun m : ℕ => ∑ i ∈ Icc 1 m, a i) ~[atTop]
+      (fun m : ℕ => c * ((m : ℝ) ^ β / (β * log m))) := by
+  let b (i : ℕ) := c * ((i : ℝ) ^ (β - 1) / log i)
+  have hb (m : ℕ) : ∑ i ∈ Icc 1 m, b i = c * ∑ i ∈ Icc 2 m, (i : ℝ) ^ (β - 1) / log i := by
+    by_cases hm : 1 ≤ m
+    · rw [← insert_Icc_add_one_left_eq_Icc hm]
+      norm_num1
+      rw [sum_insert (by simp : 1 ∉ Icc 2 m)]
+      simp [b, mul_sum]
+    · have hz : m = 0 := by omega
+      simp [hz]
+  have he : (fun m : ℕ => ∑ i ∈ Icc 1 m, b i) ~[atTop]
+      (fun m : ℕ => c * ((m : ℝ) ^ β / (β * log m))) :=
+    (IsEquivalent.refl.mul (sum_rpow_div_log_isEquivalent hβ)).congr_left
+      (.of_forall fun m => (hb m).symm)
+  have hscale : Tendsto (fun x : ℝ => x ^ β / (β * log x)) atTop atTop := by
+    simpa only [div_div, mul_comm β] using (tendsto_rpow_div_log_atTop hβ).atTop_div_const hβ
+  have hdiv : Tendsto (fun m : ℕ => ∑ i ∈ Icc 1 m, b i) atTop atTop :=
+    he.symm.tendsto_atTop ((hscale.comp tendsto_natCast_atTop_atTop).const_mul_atTop hc)
+  have hreindex (f : ℕ → ℝ) (m : ℕ) : ∑ i ∈ Icc 1 m, f i = ∑ j ∈ range m, f (1 + j) := by
+    rw [← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+  have hdiff : (fun j : ℕ => a (1 + j) - b (1 + j)) =o[atTop] (fun j : ℕ => b (1 + j)) := by
+    exact (ha.isLittleO.comp_tendsto (tendsto_add_atTop_nat 1)).congr
+      (fun j => by simp only [Function.comp_apply, Pi.sub_apply, Nat.add_comm j 1, b])
+      (fun j => by simp only [Function.comp_apply, Nat.add_comm j 1]; rfl)
+  have hnonneg : 0 ≤ (fun j : ℕ => b (1 + j)) := by
+    intro j
+    apply mul_nonneg hc.le (div_nonneg (rpow_nonneg (Nat.cast_nonneg _) _) (log_nonneg _))
+    exact_mod_cast Nat.le_add_right 1 j
+  refine IsEquivalent.trans ?_ he
+  simp_rw [hreindex]
+  change (fun m => (∑ j ∈ range m, a (1 + j)) - ∑ j ∈ range m, b (1 + j)) =o[atTop] _
+  simpa only [sum_sub_distrib] using
+    hdiff.sum_range hnonneg (by simpa only [hreindex] using hdiv)
+
+open Real in
+private lemma primeCounting_rpow_div_log_isEquivalent {β : ℝ} :
+    (fun x : ℝ => (Nat.primeCounting ⌊x⌋₊ : ℝ) ^ β / log (Nat.primeCounting ⌊x⌋₊)) ~[atTop]
+      (fun x : ℝ => x ^ β / log x ^ (1 + β)) := by
+  let m (x : ℝ) := (Nat.primeCounting ⌊x⌋₊ : ℝ)
+  have hm : m ~[atTop] (fun x => x / log x) := Nat.isEquivalent_primeCounting
+  have hmul : (fun x => m x * log x) ~[atTop] (fun x : ℝ => x) := by
+    refine (hm.mul IsEquivalent.refl).congr_right ?_
+    filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
+    exact div_mul_cancel₀ _ (log_pos hx).ne'
+  have hlog : (fun x => log (m x)) ~[atTop] log := by
+    refine ((hmul.log tendsto_id).sub_isLittleO
+      (isLittleO_log_id_atTop.comp_tendsto tendsto_log_atTop)).congr_left ?_
+    filter_upwards [eventually_gt_atTop (1 : ℝ),
+      hm.eventually_pos (eventually_gt_atTop (1 : ℝ) |>.mono fun x hx =>
+        div_pos (zero_lt_one.trans hx) (log_pos hx))] with x hx hxpos
+    change log (m x * log x) - log (log x) = log (m x)
+    rw [log_mul hxpos.ne' (log_pos hx).ne', add_sub_cancel_right]
+  have hpow := (hm.symm.rpow (r := β) (fun x => Nat.cast_nonneg (Nat.primeCounting ⌊x⌋₊))).symm
+  refine (hpow.div hlog).congr_right ?_
+  filter_upwards [eventually_gt_atTop (1 : ℝ)] with x hx
+  simp only [Pi.div_apply, Pi.pow_apply]
+  rw [div_rpow (zero_lt_one.trans hx).le (log_pos hx).le, div_div,
+    add_comm 1 β, rpow_add (log_pos hx), rpow_one]
+
+/-- **Prime-harmonic growth of the canonical sequential realization.** Let $(\pi_k)_{k \ge 1}$ be
+a sequence of nonnegative integers with partial sums $\Pi_k = \sum_{1 \le j \le k} \pi_j$, let
+$H_{\mathrm{seq}}$ be its canonical sequential realization, and suppose that $C > 0$ and
+$\alpha > 0$ are real numbers with $\Pi_k \sim C k^\alpha$ as $k \to \infty$. Write
+$S(x) = \sum_{p \le x} H_{\mathrm{seq}}(p)/p$, the sum over primes $p \le x$, and let $m(x)$ be
+the number of primes $p \le x$. Then, as $x \to \infty$ over the reals,
+$S(x) \sim \frac{\alpha}{C^{1/\alpha}} \cdot \frac{m(x)^{1/\alpha}}{\log m(x)}$ and
+$S(x) = \Theta\bigl(x^{1/\alpha} / (\log x)^{1+1/\alpha}\bigr)$, where $f = \Theta(g)$ means
+$f = O(g)$ and $g = O(f)$.
+
+Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
+and Inverse Growth*, INTEGERS 26 (2026), Article A116, Theorem 5 (`integers-2026-A116-thm-5`). -/
+public theorem canonicalSeq_primeHarmonicSum {π : ℕ → ℕ} {C α : ℝ} (hC : 0 < C)
+    (hα : 0 < α)
+    (hcum : Asymptotics.IsEquivalent atTop (fun k : ℕ => (profilePartialSum π k : ℝ))
+      (fun k : ℕ => C * (k : ℝ) ^ α)) :
+    Asymptotics.IsEquivalent atTop
+        (fun x : ℝ => ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime,
+          (canonicalSeqHeight π p : ℝ) / p)
+        (fun x : ℝ => α / C ^ (1 / α) *
+          ((Nat.primeCounting ⌊x⌋₊ : ℝ) ^ (1 / α) / Real.log (Nat.primeCounting ⌊x⌋₊))) ∧
+      (fun x : ℝ => ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime,
+          (canonicalSeqHeight π p : ℝ) / p) =Θ[atTop]
+        (fun x : ℝ => x ^ (1 / α) / Real.log x ^ (1 + 1 / α)) := by
+  let β : ℝ := 1 / α
+  let c : ℝ := (C ^ β)⁻¹
+  let m (x : ℝ) := Nat.primeCounting ⌊x⌋₊
+  let a (i : ℕ) := (canonicalSeqHeight π (nthPrimeOne i) : ℝ) / nthPrimeOne i
+  have hβ : 0 < β := one_div_pos.mpr hα
+  have hc : 0 < c := inv_pos.mpr (Real.rpow_pos_of_pos hC _)
+  obtain ⟨hindex, hheight⟩ := seqHeightIndex_isEquivalent hC hα hcum
+  have hterm : a ~[atTop] (fun i : ℕ => c * ((i : ℝ) ^ (β - 1) / Real.log i)) := by
+    refine ((hindex.div nthPrimeOne_isEquivalent_mul_log).congr_left ?_).congr_right ?_
+    · filter_upwards [eventually_ge_atTop (1 : ℕ)] with i hi
+      simp only [Pi.div_apply, a, hheight i hi]
+    · filter_upwards [eventually_gt_atTop (1 : ℕ)] with i hi
+      have hi' : (1 : ℝ) < i := by exact_mod_cast hi
+      have hi₀ := zero_lt_one.trans hi'
+      simp only [Pi.div_apply, β, c]
+      rw [Real.div_rpow hi₀.le hC.le, Real.rpow_sub hi₀, Real.rpow_one]
+      field_simp [(Real.log_pos hi').ne', (Real.rpow_pos_of_pos hC (1 / α)).ne']
+  have hmodel : Tendsto (fun x : ℝ => x / Real.log x) atTop atTop := by
+    simpa only [Real.rpow_one] using Real.tendsto_rpow_div_log_atTop (β := 1) one_pos
+  have hm : Tendsto m atTop atTop := tendsto_natCast_atTop_iff.mp
+    (Nat.isEquivalent_primeCounting.symm.tendsto_atTop hmodel)
+  have hsum := (sum_Icc_one_isEquivalent_rpow_div_log a hβ hc hterm).comp_tendsto hm
+  have hmain :
+      (fun x : ℝ => ∑ p ∈ (Iic ⌊x⌋₊).filter Nat.Prime, (canonicalSeqHeight π p : ℝ) / p) ~[atTop]
+      (fun x : ℝ => α / C ^ β * ((m x : ℝ) ^ β / Real.log (m x))) := by
+    refine (hsum.congr_left (.of_forall fun x => ?_)).congr_right (.of_forall fun x => ?_)
+    · have hprimes : (Iic ⌊x⌋₊).filter Nat.Prime = (⌊x⌋₊ : ℕ).primesLE := by
+        ext p
+        simp [Nat.mem_primesLE, and_comm]
+      rw [hprimes, sum_primesLE_eq_sum_nthPrimeOne]
+      rfl
+    · simp only [Function.comp_apply, c, β, div_eq_mul_inv, mul_inv_rev, inv_inv, one_mul]
+      ring
+  exact ⟨hmain, hmain.isTheta.trans
+    ((primeCounting_rpow_div_log_isEquivalent (β := β)).isTheta.const_mul_left
+      (div_pos hα (Real.rpow_pos_of_pos hC β)).ne')⟩
+
+end PrimeHarmonicSum
 
 end
 
