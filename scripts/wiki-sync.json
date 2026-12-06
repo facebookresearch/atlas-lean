@@ -34461,6 +34461,8 @@
 "Cslib.Crypto.PublicKey.Assumptions.rsaGame": "ee2b639da9156a78",
 "Cslib.Crypto.PublicKey.Assumptions.rsaOfFactor": "bfbecb4a1e833160",
 "Cslib.Crypto.PublicKey.Assumptions.rsaOfFactor_pow_e": "20f0d48a53b4d063",
+"Cslib.Crypto.PublicKey.Assumptions.strongRSA": "1245cf4ff32ff43d",
+"Cslib.Crypto.PublicKey.Assumptions.strongRSAGame": "68c4a9e7aaf127f5",
 "Cslib.Crypto.PublicKey.Assumptions.winProb_ddhRand_ddhOfCdh": "d4e2213565267939",
 "Cslib.Crypto.PublicKey.Assumptions.winProb_gapCdhGame": "7aea366de03cc668",
 "Cslib.Crypto.PublicKey.Assumptions.winProb_map_uniform_le_of_equiv": "1a41d7b7abc2d576",
