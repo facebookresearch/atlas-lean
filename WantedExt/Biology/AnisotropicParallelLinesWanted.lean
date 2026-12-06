@@ -28,20 +28,25 @@ noncomputable def lVec : EuclideanSpace ℝ (Fin 2) :=
   (EuclideanSpace.equiv (Fin 2) ℝ).symm ![1, 0]
 
 /-- Action of the spatially homogeneous stress tensor field
-`T = χ s ⊗ s + l ⊗ l` on a displacement vector. -/
+`T = χ s ⊗ s + l ⊗ l`, with `s = (0, 1)` and `l = (1, 0)`, on a displacement vector.
+Düring, Gottschlich, Huckemann, Kreusser and Schönlieb (arXiv:1711.07417, eq. (1.4)) take
+`χ ∈ [0, 1]`; here `χ` is any real number. -/
 noncomputable def anisoTensor (χ : ℝ) (d : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   (χ * inner ℝ sVec d) • sVec + (inner ℝ lVec d) • lVec
 
 /-- Kücken–Champod interaction force `F(d, T) = fR(‖d‖) d + fA(‖d‖) T d`, the sum of the
-repulsion force `FR(d) = fR(‖d‖) d` and the attraction force `FA(d, T) = fA(‖d‖) T d`. -/
+repulsion force `FR(d) = fR(‖d‖) d` and the attraction force `FA(d, T) = fA(‖d‖) T d`, where
+`T = χ s ⊗ s + l ⊗ l` is the stress tensor of `anisoTensor` with parameter `χ`, `s = (0, 1)`
+and `l = (1, 0)`. Düring, Gottschlich, Huckemann, Kreusser and Schönlieb (arXiv:1711.07417,
+eq. (1.4)) take `χ ∈ [0, 1]`; here `χ` is any real number. -/
 noncomputable def kuckenChampodForce (fR fA : ℝ → ℝ) (χ : ℝ)
     (d : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   fR ‖d‖ • d + fA ‖d‖ • anisoTensor χ d
 
 /-- Directional (bio-inspired) interaction force
 `F(d, T) = fs(‖d‖) (s ⬝ d) s + fl(‖d‖) (l ⬝ d) l`, with separate radial coefficients
-along `s` and `l`. -/
+along `s = (0, 1)` and `l = (1, 0)`. -/
 noncomputable def directionalForce (fs fl : ℝ → ℝ)
     (d : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   (fs ‖d‖ * inner ℝ sVec d) • sVec + (fl ‖d‖ * inner ℝ lVec d) • lVec
@@ -75,7 +80,8 @@ noncomputable def lineConfig (n m : ℕ) : Fin (n * m) → EuclideanSpace ℝ (F
       ((j.val % m : ℕ) : ℝ) / (m : ℝ)]
 
 /-- **Parallel-line steady states of the anisotropic interaction model
-(Düring–Gottschlich–Huckemann–Kreusser, arXiv:1711.07417, Section 3.1, Proposition 3.1).**
+(Düring–Gottschlich–Huckemann–Kreusser–Schönlieb, arXiv:1711.07417, Section 3.1,
+Proposition 3.1).**
 On the unit torus with the spatially homogeneous stress tensor field given by `s = (0, 1)`
 and `l = (1, 0)`, let `n ≥ 1` (so the line spacing `d = 1 / n` lies in `(0, 1]`) and let the
 number of particles be `N = n * m` with `m ≥ 1` (so `N / n = m ∈ ℕ`). Then the `n` parallel
@@ -84,13 +90,13 @@ particles (`lineConfig`), form a steady state of the particle model for either f
 the Kücken–Champod force (`kuckenChampodForce`, with `χ ∈ [0, 1]`) and the directional
 bio-inspired force (`directionalForce`). Pairwise interactions use the periodic minimum-image
 displacement `torusDisp`, as the source's proof (periodic boundary conditions) requires. The
-finite-range hypotheses `hKC` and `hDir` are the source's minimum-image criterion (both
-forces vanish for `‖d‖ ≥ 1 / 2`), which the terse statement omits but its proof uses together
-with the oddness of the forces.
+finite-range hypotheses `hKC` and `hDir` are the source's standing finite-range assumption
+(2.8) of Section 2.3 (both forces vanish for `‖d‖ ≥ 1 / 2`), which Proposition 3.1 inherits and
+its proof uses together with the oddness of the forces.
 
-Source: B. Düring, C. Gottschlich, S. Huckemann, L. M. Kreusser, "An Anisotropic Interaction
-Model for Simulating Fingerprints", arXiv:1711.07417 (2017), Section 1 (particle model and
-forces), Section 2 (force coefficients, general setting), Section 3.1 (Proposition 3.1),
+Source: B. Düring, C. Gottschlich, S. Huckemann, L. M. Kreusser and C.-B. Schönlieb, "An Anisotropic
+Interaction Model for Simulating Fingerprints", arXiv:1711.07417 (2017), Section 1 (particle model
+and forces), Section 2 (force coefficients, general setting), Section 3.1 (Proposition 3.1),
 https://doi.org/10.48550/arXiv.1711.07417. -/
 public theorem_wanted parallelLines_steadyState (n m : ℕ) (hn : 1 ≤ n) (hm : 1 ≤ m)
     (fR fA fs fl : ℝ → ℝ) (χ : ℝ) (hχ₀ : 0 ≤ χ) (hχ₁ : χ ≤ 1)
