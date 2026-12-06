@@ -1,3 +1,4 @@
 # Angle Domain
 
-Physical filament angles; the crossing angle is `Real.pi - 2 * ω`.
+The closed interval `[0, π/2]` of physical filament angles `ω`; the crossing angle of the
+two filament families is `π - 2ω`.

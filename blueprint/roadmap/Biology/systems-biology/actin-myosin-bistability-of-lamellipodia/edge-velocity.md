@@ -1,3 +1,3 @@
 # Edge Velocity
 
-Normal edge velocity in the planar reduction.
+The normal edge velocity `v sin ω - (f_stress + f_mem) / (μ_A L)` in the planar reduction.
