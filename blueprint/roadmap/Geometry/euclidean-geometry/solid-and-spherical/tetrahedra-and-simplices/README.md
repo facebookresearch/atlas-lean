@@ -12,3 +12,4 @@ Classical metric results on tetrahedra and their higher-dimensional analogues: C
 - [Monge Point mem altitude](monge-point-mem-altitude.md)
 - [Eq monge Point of mem all altitudes](eq-monge-point-of-mem-all-altitudes.md)
 - [Exists Unique mem all altitudes](exists-unique-mem-all-altitudes.md)
+- [Euler's inequality for simplices](euler-simplex-inequality.md)

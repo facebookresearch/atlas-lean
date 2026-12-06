@@ -24873,6 +24873,7 @@
   "WantedExt/Geometry/DarbouxWanted": {"to": "Geometry/complex-and-symplectic-geometry", "title": "Darboux's theorem"},
   "WantedExt/Geometry/EquichordalWanted": {"to": "Geometry/convex-geometry", "title": "Equichordal point problem"},
   "WantedExt/Geometry/ErdosProblem755Wanted": {"to": "Geometry/discrete-geometry", "title": "Equilateral triangles in planar point sets"},
+  "WantedExt/Geometry/EulerSimplexInequalityWanted": {"to": "Geometry/euclidean-geometry/solid-and-spherical", "title": "Tetrahedra and simplices"},
   "WantedExt/Geometry/FalconerDistanceSetWanted": {"to": "MeasureTheory/geometric-measure-theory", "title": "Falconer distance set problem"},
   "WantedExt/Geometry/FaryMilnorWanted": {"to": "Geometry/curves-and-surfaces", "title": "Fáry–Milnor theorem"},
   "WantedExt/Geometry/FourManifoldNotSmoothWanted": {"to": "Geometry/differential-topology", "title": "Non-smoothable four-manifolds"},

@@ -95869,6 +95869,8 @@
 "MathlibExt.Geometry.EuclideanPacking.upperDensity_le_euclideanPackingDensity": "5519149791aa7fd8",
 "MathlibExt.Geometry.EuclideanPacking.upperDensity_le_of_eventually_le": "b7fac5a2e6989512",
 "MathlibExt.Geometry.EuclideanPacking.upperDensity_le_one": "78b0fe00edbda358",
+"MathlibExt.Geometry.EulerSimplexInequalityWanted.eulerSimplexInequality": "de3d8640a8218785",
+"MathlibExt.Geometry.EulerSimplexInequalityWanted.eulerSimplexInequality_holds": "1c6362d7b11c2623",
 "MathlibExt.Geometry.ExtremeDistancesProductErdosProblem957Wanted.extremeDistanceMultiplicityProduct": "e2912bdf1cac525a",
 "MathlibExt.Geometry.ExtremeDistancesProductErdosProblem957Wanted.extremeDistanceMultiplicityProduct_holds": "26089b3accaeb57d",
 "MathlibExt.Geometry.FaryMilnorWanted.Geometry.FaryMilnorProblem.IsSmoothKnot": "d35a9f27a3f0f1e9",

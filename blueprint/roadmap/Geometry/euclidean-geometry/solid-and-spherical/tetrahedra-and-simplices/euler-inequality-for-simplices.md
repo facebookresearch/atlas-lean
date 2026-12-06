@@ -10,11 +10,13 @@ and equality holds when $\Delta$ is regular, that is, when all its edges have th
 
 For a point $Q$ let $\delta_i(Q)$ be its signed distance to the hyperplane of the $i$-th facet, positive on the side of $\Delta$, and let $S_i$ be the $(n-1)$-dimensional volume of that facet; decomposing $\Delta$ into the cones from $Q$ over its facets gives $\sum_i S_i\, \delta_i(Q) = n \operatorname{vol}(\Delta)$, so a ball of radius $\rho$ meeting every facet hyperplane has $\rho \ge n \operatorname{vol}(\Delta) / \sum_i S_i = r$ ([Affine.Simplex.inradius_eq_abs_inv_sum](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Incenter/Basic.lean#L507 "Affine.Simplex.inradius_eq_abs_inv_sum") with [Affine.Simplex.volume_eq](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Volume/Basic.lean#L40 "Affine.Simplex.volume_eq")). The homothety with centre the centroid and ratio $-1/n$ maps each vertex to the centroid of the opposite facet ([Affine.Simplex.point_vsub_centroid_eq_smul_vsub](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/AffineSpace/Simplex/Centroid.lean#L346 "Affine.Simplex.point_vsub_centroid_eq_smul_vsub")), so it maps the circumsphere to a sphere of radius $R/n$ through points of every facet, and $R/n \ge r$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None. The circumradius and the inradius are defined in the statement.
 
-## Proof depends on
+Proof prerequisites:
 
 None. The argument above uses only the Mathlib facts it links.
 
