@@ -31,7 +31,8 @@ noncomputable def negacyclicExp (q j : ℕ) (a : ℤ) :
     AdjoinRoot.root (X ^ (2 ^ j) + 1 : (ZMod q)[X]) ^
       (if a < 0 then (a + (2 ^ j : ℕ)).toNat else a.toNat)
 
-/-- The exponent encodings, including the three encodings of zero. -/
+/-- The exponent encodings: for `d = 2^j`, `EXP(0) = {0, 1, X^(d/2)}` (natural-number division),
+and `EXP(a) = {negacyclicExp q j a}` for `a ≠ 0`. -/
 noncomputable def negacyclicExpSet (q j : ℕ) (a : ℤ) :
     Set (AdjoinRoot (X ^ (2 ^ j) + 1 : (ZMod q)[X])) :=
   if a = 0 then
@@ -62,10 +63,10 @@ integer modulo `q`. Conversely, monomiality together with the extraction equalit
 an integer representative in this range and its encoding. Thus both checks certify a range
 claim about the residue; monomiality alone does not bind a separately claimed residue.
 
-The condition `0 < j` excludes `d = 1`, whose range is empty. The converse requires
-`d - 1 ≤ q` so the range representatives are distinct modulo `q`; the source's prime `q > 2`
-condition alone is insufficient, as `q = 3`, `d = 8`, and `b = X^3` show. No primality or
-strong-sampling-set assumption is needed for extraction. -/
+The condition `0 < j` excludes `d = 1`, whose range is empty. The converse assumes
+`d - 1 ≤ q`, which makes the in-range representative of each residue unique; without it a
+residue need not determine which in-range integer was encoded, as `q = 3`, `d = 8`, and
+`b = X^3` show. No primality or strong-sampling-set assumption is needed for extraction. -/
 theorem_wanted constantTerm_exp_and_converse (q j : ℕ) (hj : 0 < j) :
     (∀ (a : ℤ) (b : AdjoinRoot (X ^ (2 ^ j) + 1 : (ZMod q)[X])),
       -(↑(2 ^ j / 2) : ℤ) < a → a < (↑(2 ^ j / 2) : ℤ) →

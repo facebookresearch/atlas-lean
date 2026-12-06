@@ -1,12 +1,12 @@
 # Constant-term extraction of exponents in the negacyclic ring
 
-Let $d$ be a power of two, $d'=d/2$, $\mathcal{R}_q=\mathbb{Z}_q[X]/(X^{d}+1)$, and let $\mathcal{M}=\{0,1,X,\dots,X^{d-1}\}\subseteq\mathcal{R}_q$ be the monomials with coefficient one together with $0$. For an integer $a\in(-d,d)$ set $\exp(a)=\mathrm{sgn}(a)X^{a}$, which lies in $\mathcal{M}$ (for $a<0$, $-X^{a}=X^{a+d}$), and let $\mathrm{EXP}(a)=\{\exp(a)\}$ for $a\ne0$ and $\mathrm{EXP}(0)=\{0,1,X^{d'}\}$. Define
+Let $d=2^j$ with $j\ge1$, $d'=d/2$, $\mathcal{R}_q=\mathbb{Z}_q[X]/(X^{d}+1)$, and let $\mathcal{M}=\{0,1,X,\dots,X^{d-1}\}\subseteq\mathcal{R}_q$ be the monomials with coefficient one together with $0$. For an integer $a\in(-d,d)$ set $\exp(a)=\mathrm{sgn}(a)X^{a}$, which lies in $\mathcal{M}$ (for $a<0$, $-X^{a}=X^{a+d}$), and let $\mathrm{EXP}(a)=\{\exp(a)\}$ for $a\ne0$ and $\mathrm{EXP}(0)=\{0,1,X^{d'}\}$. Define
 
 $$
 \psi=\sum_{1\le i<d'}i\cdot\bigl(X^{-i}+X^{i}\bigr)\in\mathcal{R}_q .
 $$
 
-For every $a\in\mathbb{Z}_q$: if $a\in(-d',d')$, then $\mathrm{ct}(b\cdot\psi)=a$ for every $b\in\mathrm{EXP}(a)$. Conversely, assume $q\ge d-1$, so that the $d-1$ integers in $(-d',d')$ are distinct modulo $q$; then if some $b\in\mathcal{M}$ satisfies $\mathrm{ct}(b\cdot\psi)=a$, then $a\in(-d',d')$ and $b\in\mathrm{EXP}(a)$. Hence a range claim $a\in(-d',d')$ is certified by exhibiting $b$ with both $b\in\mathcal{M}$ and $\mathrm{ct}(b\psi)=a$; monomiality of a committed $b$ alone says nothing about a separately claimed $a$.
+For every integer $t\in(-d',d')$ and every $b\in\mathrm{EXP}(t)$, $\mathrm{ct}(b\cdot\psi)=t \bmod q$. Conversely, assume $q\ge d-1$, so that the $d-1$ integers in $(-d',d')$ are distinct modulo $q$; then if some $b\in\mathcal{M}$ satisfies $\mathrm{ct}(b\cdot\psi)=a$ for a residue $a\in\mathbb{Z}_q$, there is an integer $t\in(-d',d')$ with $t\equiv a\pmod q$ and $b\in\mathrm{EXP}(t)$. Hence a range claim $a\in(-d',d')$ is certified by exhibiting $b$ with both $b\in\mathcal{M}$ and $\mathrm{ct}(b\psi)=a$; monomiality of a committed $b$ alone says nothing about a separately claimed $a$.
 
 ## Proof sketch
 
