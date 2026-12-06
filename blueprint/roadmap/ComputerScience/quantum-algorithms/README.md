@@ -27,6 +27,8 @@ Algorithms for quantum computers and their analysis: Fourier sampling with the D
 - [Outcome distribution of Shor period finding when the order divides q](outcome-distribution-of-shor-period-finding-when-the-order-divides-q.md)
 - [Fermion-to-qubit encodings](fermion-to-qubit-encodings/README.md)
 - [Fermionic circuit networks](fermionic-circuit-networks/README.md)
+- [Quantum Adversary Methods](quantum-adversary-methods/README.md)
+- [Quantum Query Bounds and Algorithms](quantum-query-bounds-and-algorithms/README.md)
 
 ## Planned results
 

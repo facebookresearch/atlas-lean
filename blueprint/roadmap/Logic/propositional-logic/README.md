@@ -33,3 +33,4 @@ Propositional logics: classical truth-table semantics, natural deduction and its
 - [Recognizing problems for propositional calculi](recognizing-problems-for-propositional-calculi/README.md)
 - [Many-valued propositional logics](many-valued-propositional-logics/README.md)
 - [Undecidable substructural calculi](undecidable-substructural-calculi/README.md)
+- [Boolean Clones and CNF Encodings](boolean-clones-and-cnf-encodings/README.md)

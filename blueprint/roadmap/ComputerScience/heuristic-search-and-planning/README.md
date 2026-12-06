@@ -26,6 +26,8 @@ Search and decision procedures from artificial intelligence: A* search, game-tre
 - [Epistemic planning](epistemic-planning/README.md)
 - [Timeline-based planning](timeline-based-planning/README.md)
 - [Abstract argumentation](abstract-argumentation/README.md)
+- [Components of CDCL SAT Solvers](cdcl-sat-solver-components/README.md)
+- [DPLL Certificates and Their Size](dpll-certificates-and-size-bounds/README.md)
 
 ## Related topics
 

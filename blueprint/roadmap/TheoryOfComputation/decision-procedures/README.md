@@ -25,3 +25,4 @@ Algorithms deciding questions about finite automata, regular expressions and con
 - [Regular intersection emptiness](regular-intersection-emptiness/README.md)
 - [Array theories](array-theories/README.md)
 - [String program constraints](string-program-constraints/README.md)
+- [Existential Theory of the Reals](existential-theory-of-the-reals/README.md)

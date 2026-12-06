@@ -14,3 +14,4 @@ Time and space hierarchy theorems and diagonalization against time-bounded machi
 - [Learning algorithms from natural proofs](learning-algorithms-from-natural-proofs/README.md)
 - [Learning versus pseudorandomness](learning-versus-pseudorandomness/README.md)
 - [Meta-complexity barriers and unprovability](meta-complexity-barriers-and-unprovability/README.md)
+- [Refined Time Hierarchies, Padding and Translation](refined-time-hierarchies-and-padding/README.md)

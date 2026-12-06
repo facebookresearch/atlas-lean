@@ -7,3 +7,8 @@ Exact running times of hard problems beyond the polynomial/non-polynomial divide
 - [Fine-grained hypotheses](fine-grained-hypotheses/README.md)
 - [Unconditional fixed-dimension WL equivalence time lower bounds](unconditional-wl-equivalence-time-lower-bounds.md)
 - [Weaker Fine-Grained Hypotheses and Combinatorial Matrix Multiplication](real-hypotheses-and-combinatorial-matrix-multiplication/README.md)
+- [Conditional Fine-Grained Lower Bounds](conditional-lower-bounds/README.md)
+- [Exponential-Time Algorithms for k-SAT](exponential-sat-algorithms/README.md)
+- [Linear-Size Reductions and Exponential Lower Bounds for Graph Problems](linear-size-reductions-and-graph-lower-bounds/README.md)
+- [SAT Exponents and ETH Variants](sat-exponents-and-hypotheses/README.md)
+- [The Sparsification Lemma](sparsification-lemma/README.md)

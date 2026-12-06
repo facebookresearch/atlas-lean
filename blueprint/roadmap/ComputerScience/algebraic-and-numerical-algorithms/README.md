@@ -27,3 +27,4 @@ Algorithms on numbers, polynomials and matrices: integer and polynomial multipli
 - [Simplex Dictionaries and Pivot Rules](simplex-dictionaries-and-pivot-rules/README.md)
 - [The AKS Primality Test on the Word RAM](aks-primality-on-the-word-ram/README.md)
 - [Word-size modular arithmetic and number-theoretic transforms](word-size-modular-arithmetic-and-ntt/README.md)
+- [Fast Zeta Transforms and Subset Convolution](fast-zeta-transform-and-subset-convolution/README.md)

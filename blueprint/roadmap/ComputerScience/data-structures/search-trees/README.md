@@ -21,3 +21,5 @@ Ordered dictionaries: binary search trees and their balanced variants (AVL, red-
 - [Dynamic optimality via fixed-start offline minima](is-dynamically-optimal-iff-forall-offlin.md)
 - [Serving repeated requests to the root without moves](serves-replicate-nil-of-root.md)
 - [Offline minimum for repeated requests to the root](is-offline-minimum-replicate-iff-cost-eq.md)
+- [B+-Trees](b-plus-trees/README.md)
+- [Cost Models for B-Tree Operations](b-tree-cost-models/README.md)

@@ -8,3 +8,5 @@
 - [QIP = PSPACE via Matrix Multiplicative Weights](quantum-interactive-proofs-in-polynomial-space/README.md)
 - [Structure of Statistical Zero Knowledge](statistical-zero-knowledge-structure/README.md)
 - [Two-player quantum parallel repetition](two-player-quantum-parallel-repetition/README.md)
+- [Variants of Interactive Proofs: Deterministic, Multi-Prover, Delegation, Debate](interactive-proof-variants/README.md)
+- [Arithmetization of Quantified Boolean Formulas](arithmetization-of-quantified-boolean-formulas/README.md)
