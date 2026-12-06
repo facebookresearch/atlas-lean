@@ -55,7 +55,8 @@ noncomputable def H (n : ℕ) : ℕ :=
   sInf {m | ∃ f : ℕ → ℕ → ℤ, (∀ x y, f x y = 1 ∨ f x y = -1) ∧
     ∀ X ⊆ Finset.Icc 1 n, imbalance f X ≤ (m : ℤ)}
 
-/-- `H` grows like `n ^ (3 / 2)`. -/
+/-- The growth `H =Θ n ^ (3 / 2)`: there are constants `0 < c ≤ C` with
+`c * n ^ (3 / 2) ≤ H n ≤ C * n ^ (3 / 2)` for all large `n`. -/
 def thetaGrowth : Prop :=
   (fun n => (H n : ℝ)) =Θ[atTop]
     fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ)
