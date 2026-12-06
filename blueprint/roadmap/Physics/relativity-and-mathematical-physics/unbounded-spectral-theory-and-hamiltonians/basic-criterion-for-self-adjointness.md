@@ -29,5 +29,5 @@ In both statements, the points $\pm i$ may be replaced by any pair $z_+, z_- \in
 
 ## Sources
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, rev. ed., Academic Press, 1980 (ISBN 978-0-12-585050-6)., Chapter VIII, §VIII.2, Theorem VIII.3 and Corollary (basic criterion for self-adjointness and essential self-adjointness).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, rev. ed., Academic Press, 1980 (ISBN 978-0-12-585050-6), Chapter VIII, §VIII.2, Theorem VIII.3 and Corollary (basic criterion for self-adjointness and essential self-adjointness).
 - K. Schmüdgen, *Unbounded Self-Adjoint Operators on Hilbert Space*, Graduate Texts in Mathematics 265, Springer, 2012. https://doi.org/10.1007/978-94-007-4753-1, Chapter 3, §3.1, Proposition 3.11 (characterization of self-adjoint and essentially self-adjoint symmetric operators).

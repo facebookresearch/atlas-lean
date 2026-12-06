@@ -35,5 +35,5 @@ Under the alternative sign convention $U(t) = e^{itA}$, the generator is $-i \li
 
 ## Sources
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, rev. ed., Academic Press, 1980 (ISBN 978-0-12-585050-6)., Chapter VIII, §VIII.4, Theorem VIII.8 (Stone's theorem on strongly continuous unitary groups).
-- G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014. https://doi.org/10.1090/gsm/157, Chapter 5, §5.1, Theorem 5.2 (Stone's theorem and abstract Schrödinger evolution).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, rev. ed., Academic Press, 1980 (ISBN 978-0-12-585050-6), Chapter VIII, §VIII.4, Theorem VIII.8 (Stone's theorem on strongly continuous unitary groups).
+- G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014. https://doi.org/10.1090/gsm/157, Chapter 5, §5.1, Theorem 5.3 (Stone's theorem) and Theorem 5.1 (the group $\exp(-itA)$).

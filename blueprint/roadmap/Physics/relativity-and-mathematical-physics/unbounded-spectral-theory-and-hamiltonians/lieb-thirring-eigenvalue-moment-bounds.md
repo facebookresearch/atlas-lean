@@ -6,7 +6,7 @@ Let $d \ge 1$, let $V : \mathbb{R}^d \to \mathbb{R}$ be measurable, and write $V
 
 1. $\gamma \ge \frac{1}{2}$ when $d = 1$;
 2. $\gamma > 0$ when $d = 2$;
-3. $\gamma \ge 0$ when $d \ge 3$.
+3. $\gamma > 0$ when $d \ge 3$; the case $\gamma = 0$ is the [Cwikel–Lieb–Rozenblum bound](cwikel-lieb-rozenblum-bound.md).
 
 Assume $V_- \in L^{\gamma + d/2}(\mathbb{R}^d)$ and $V_+ = \max(V, 0) \in L^1_{\mathrm{loc}}(\mathbb{R}^d)$, so that $H = -\Delta + V$ is defined as a semibounded self-adjoint operator via its closed quadratic form (with discrete negative eigenvalues $E_1 \le E_2 \le \dots < 0$, counted with multiplicity).
 
@@ -26,8 +26,7 @@ for all $\gamma \ge \frac{3}{2}$ in every dimension $d \ge 1$ (Laptev–Weidl 20
 
 ## Depends on
 
-- [Min–max principle for semibounded self-adjoint operators](unbounded-min-max-principle.md)
-- [Birman–Schwinger principle for negative eigenvalues](birman-schwinger-principle.md)
+- [Representation of a densely defined closed nonnegative form](../../../Analysis/operator-theory/spectral-theory/closed-nonnegative-form-representation.md)
 
 ## Proof depends on
 
@@ -37,4 +36,4 @@ for all $\gamma \ge \frac{3}{2}$ in every dimension $d \ge 1$ (Laptev–Weidl 20
 ## Sources
 
 - E. H. Lieb and W. Thirring, "Inequalities for the moments of the eigenvalues of the Schrödinger Hamiltonian and their relation to Sobolev inequalities", in *Studies in Mathematical Physics: Essays in Honor of Valentine Bargmann*, Princeton University Press, 1976, pp. 269–303. https://doi.org/10.1515/9781400868940-014, Theorem 1 and §§2–4 (eigenvalue moment inequalities and duality with the kinetic-energy bound).
-- R. L. Frank, A. Laptev and T. Weidl, *Schrödinger Operators: Eigenvalues and Lieb–Thirring Inequalities*, Cambridge Studies in Advanced Mathematics 200, Cambridge University Press, 2022. https://doi.org/10.1017/9781009218436, Chapter 4, §4.4, Theorem 4.38 (Lieb–Thirring inequalities across all admissible $(\gamma, d)$).
+- R. L. Frank, A. Laptev and T. Weidl, *Schrödinger Operators: Eigenvalues and Lieb–Thirring Inequalities*, Cambridge Studies in Advanced Mathematics 200, Cambridge University Press, 2022. https://doi.org/10.1017/9781009218436, Chapter 4, §4.6 (the Lieb–Thirring inequality).

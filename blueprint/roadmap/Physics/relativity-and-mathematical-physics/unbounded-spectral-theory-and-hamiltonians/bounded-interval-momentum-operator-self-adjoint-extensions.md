@@ -34,14 +34,14 @@ With normalized deficiency vectors $e_+(x) = c_L e^{-x}$ and $e_-(x) = c_L e^{x-
 ## Depends on
 
 - [Von Neumann's self-adjoint extension theorem](von-neumann-self-adjoint-extension-theorem.md)
-- [Momentum operator on the half-line has no self-adjoint extension](half-line-momentum-operator-no-self-adjoint-extension.md)
 
 ## Proof depends on
 
 - [Von Neumann's self-adjoint extension theorem](von-neumann-self-adjoint-extension-theorem.md)
 - [Stone's theorem on one-parameter unitary groups](stone-theorem-unitary-groups.md)
+- [Momentum operator on the half-line has no self-adjoint extension](half-line-momentum-operator-no-self-adjoint-extension.md)
 
 ## Sources
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness*, Academic Press, 1975 (ISBN 978-0-12-585002-5)., Chapter X, §X.1, Example 1, pp. 141–143 (self-adjoint extensions of $-i\frac{d}{dx}$ on a bounded interval with indices $(1, 1)$).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness*, Academic Press, 1975 (ISBN 978-0-12-585002-5), Chapter X, §X.1, Example 1, pp. 141–143 (self-adjoint extensions of $-i\frac{d}{dx}$ on a bounded interval with indices $(1, 1)$).
 - K. Schmüdgen, *Unbounded Self-Adjoint Operators on Hilbert Space*, Graduate Texts in Mathematics 265, Springer, 2012. https://doi.org/10.1007/978-94-007-4753-1, Chapter 13, §13.1 (von Neumann classification of boundary conditions $\psi(L) = e^{i\theta}\psi(0)$ on a bounded interval).

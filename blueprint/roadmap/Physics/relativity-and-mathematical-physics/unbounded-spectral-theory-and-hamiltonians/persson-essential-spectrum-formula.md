@@ -2,7 +2,7 @@
 
 Persson's theorem characterizes the bottom $\Sigma(H) = \inf \sigma_{\mathrm{ess}}(H)$ of the essential spectrum of a Schrödinger operator $-\Delta + V$ as the supremum of ground-state energies localized outside compact sets.
 
-Let $d \ge 1$ and let $V : \mathbb{R}^d \to \mathbb{R}$ be measurable such that $V_-$ is infinitesimally form-bounded with respect to $-\Delta$ and $V_+ \in L^1_{\mathrm{loc}}(\mathbb{R}^d)$, defining the semibounded self-adjoint Schrödinger operator $H = -\Delta + V$ on $L^2(\mathbb{R}^d)$ via its closed quadratic form (with form core $C_c^\infty(\mathbb{R}^d)$).
+Let $d \ge 1$ and let $V : \mathbb{R}^d \to \mathbb{R}$ be measurable with Persson's conditions (A) and (B): (A) $\lim_{r \to \infty} \operatorname{ess\,inf}_{|x| \ge r} V(x) > -\infty$; (B) for all $0 < \rho < r$ and $\delta > 0$ there is $M(\delta) = M(\delta, \rho, r)$ with $\int_{|x| < \rho} |V|\,|f|^2\,dx \le \delta \int_{|x| < r} |\nabla f|^2\,dx + M(\delta) \int_{|x| < r} |f|^2\,dx$ for every $f \in C_c^\infty(\mathbb{R}^d)$. Let $H$ be the Friedrichs extension of $-\Delta + V$ on $C_c^\infty(\mathbb{R}^d)$, a semibounded self-adjoint operator on $L^2(\mathbb{R}^d)$.
 
 For each compact subset $K \subset \mathbb{R}^d$, define the exterior ground-state energy
 
@@ -21,7 +21,6 @@ In particular, if $\Sigma(H; \overline{B_R(0)}) \to +\infty$ as $R \to \infty$ (
 ## Depends on
 
 - [Weyl's essential spectrum theorem for unbounded self-adjoint operators](weyl-essential-spectrum-invariance-unbounded.md)
-- [Min–max principle for semibounded self-adjoint operators](unbounded-min-max-principle.md)
 
 ## Proof depends on
 
@@ -30,6 +29,6 @@ In particular, if $\Sigma(H; \overline{B_R(0)}) \to +\infty$ as $R \to \infty$ (
 
 ## Sources
 
-- A. Persson, "Bounds for the discrete part of the spectrum of a semi-bounded Schrödinger operator", *Mathematica Scandinavica* 8 (1960), 143–153. https://doi.org/10.7146/math.scand.a-10602, Theorem 2.1 (localization formula for the bottom of the essential spectrum).
+- A. Persson, "Bounds for the discrete part of the spectrum of a semi-bounded Schrödinger operator", *Mathematica Scandinavica* 8 (1960), 143–153. https://doi.org/10.7146/math.scand.a-10602, conditions (A) and (B), p. 144, and Theorem 2.1 (localization formula for the bottom of the essential spectrum).
 - S. Agmon, *Lectures on Exponential Decay of Solutions of Second-Order Elliptic Equations: Bounds on Eigenfunctions of N-Body Schrödinger Operators*, Mathematical Notes 29, Princeton University Press, 1982. https://doi.org/10.1515/9781400853076, Chapter 3, Theorem 3.2 (localization characterization of $\inf \sigma_{\mathrm{ess}}(H)$).
 - P. D. Hislop and I. M. Sigal, *Introduction to Spectral Theory: With Applications to Schrödinger Operators*, Applied Mathematical Sciences 113, Springer, 1996. https://doi.org/10.1007/978-1-4612-0741-2, Chapter 3, §3.2, Theorem 3.12 (Persson's theorem).

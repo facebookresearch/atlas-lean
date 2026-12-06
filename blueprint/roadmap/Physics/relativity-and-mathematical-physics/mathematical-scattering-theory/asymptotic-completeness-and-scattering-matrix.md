@@ -36,5 +36,5 @@ every state orthogonal to bound states evolves asymptotically as a free state as
 
 ## Sources
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics III: Scattering Theory*, Academic Press, 1979 (ISBN 978-0-12-585003-2)., Chapter XI, §XI.3, pp. 18–23 (weak completeness, asymptotic completeness, and unitarity of $S$).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics III: Scattering Theory*, Academic Press, 1979 (ISBN 978-0-12-585003-2), Chapter XI, §XI.3, pp. 18–23 (weak completeness, asymptotic completeness, and unitarity of $S$).
 - D. R. Yafaev, *Mathematical Scattering Theory: General Theory*, Translations of Mathematical Monographs 105, AMS, 1992. https://doi.org/10.1090/mmono/105, Chapter 2, §2.3, Theorem 2 and §2.4 (completeness criterion via inverse wave operators and unitarity of $S$).

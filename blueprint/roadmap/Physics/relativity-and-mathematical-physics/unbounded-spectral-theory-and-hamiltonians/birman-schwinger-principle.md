@@ -16,12 +16,11 @@ $$
 N(-E;\, -\Delta - W) = \operatorname{rank} E_{K_E}((1, \infty)).
 $$
 
-Moreover, $E \mapsto K_E$ is norm-continuous and strictly decreasing on $(0, \infty)$, and letting $E \downarrow 0$ yields the total negative-eigenvalue count $N(0; H)$ as $\lim_{E \downarrow 0} \operatorname{rank} E_{K_E}((1, \infty))$.
+Moreover, $E \mapsto K_E$ is norm-continuous and nonincreasing in the operator order on $(0, \infty)$, and letting $E \downarrow 0$ yields the total negative-eigenvalue count $N(0; H)$ as $\lim_{E \downarrow 0} \operatorname{rank} E_{K_E}((1, \infty))$.
 
 ## Depends on
 
 - [Representation of a densely defined closed nonnegative form](../../../Analysis/operator-theory/spectral-theory/closed-nonnegative-form-representation.md)
-- [Min–max principle for semibounded self-adjoint operators](unbounded-min-max-principle.md)
 
 ## Proof depends on
 
@@ -30,5 +29,4 @@ Moreover, $E \mapsto K_E$ is norm-continuous and strictly decreasing on $(0, \in
 
 ## Sources
 
-- R. L. Frank, A. Laptev and T. Weidl, *Schrödinger Operators: Eigenvalues and Lieb–Thirring Inequalities*, Cambridge Studies in Advanced Mathematics 200, Cambridge University Press, 2022. https://doi.org/10.1017/9781009218436, Chapter 3, §3.3, Proposition 3.17 (Birman–Schwinger principle for Schrödinger operators).
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators*, Academic Press, 1978 (ISBN 978-0-12-585004-9)., Chapter XIII, §XIII.3, pp. 98–100 (Birman–Schwinger kernel and bound-state counting).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators*, Academic Press, 1978 (ISBN 978-0-12-585004-9), Chapter XIII, §XIII.3, pp. 98–100 (Birman–Schwinger kernel and bound-state counting).

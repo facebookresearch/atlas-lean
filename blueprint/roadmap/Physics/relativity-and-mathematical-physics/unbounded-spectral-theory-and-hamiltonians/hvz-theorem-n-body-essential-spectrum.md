@@ -28,5 +28,4 @@ Break this node into: (1) center-of-mass and cluster-coordinate orthogonal decom
 
 ## Sources
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators*, Academic Press, 1978 (ISBN 978-0-12-585004-9)., Chapter XIII, §XIII.5, Theorem XIII.17 (HVZ theorem for $N$-body Schrödinger operators).
-- P. D. Hislop and I. M. Sigal, *Introduction to Spectral Theory: With Applications to Schrödinger Operators*, Applied Mathematical Sciences 113, Springer, 1996. https://doi.org/10.1007/978-1-4612-0741-2, Chapter 11, §11.1, Theorem 11.2 (geometric proof of the HVZ theorem via IMS localization).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators*, Academic Press, 1978 (ISBN 978-0-12-585004-9), Chapter XIII, §XIII.5, Theorem XIII.17 (HVZ theorem for $N$-body Schrödinger operators).

@@ -18,7 +18,7 @@ $$
 
 2. **Kato–Rellich Coulomb regime ($|\gamma| < 1/2$):** By the three-dimensional Hardy inequality $\||x|^{-1}\psi\|_{L^2} \le 2\|\nabla\psi\|_{L^2}$ on $H^1(\mathbb{R}^3; \mathbb{C}^4)$, the Coulomb potential $V(x) = -\gamma/|x|$ ($\gamma \in \mathbb{R}$) satisfies $\|V\psi\| \le 2|\gamma|\,\|H_0\psi\|$. Therefore, whenever $|\gamma| < \frac{1}{2}$, the Coulomb Dirac Hamiltonian $H = H_0 - \gamma/|x|$ is self-adjoint on $H^1(\mathbb{R}^3; \mathbb{C}^4)$ and essentially self-adjoint on $C_c^\infty(\mathbb{R}^3; \mathbb{C}^4)$.
 
-Unlike the nonrelativistic Schrödinger Hamiltonian, $H_0$ is unbounded both above and below. Refined analysis extends essential self-adjointness on $C_c^\infty(\mathbb{R}^3 \setminus \{0\}; \mathbb{C}^4)$ to $|\gamma| \le \frac{\sqrt{3}}{2}$, and a unique distinguished self-adjoint extension with finite kinetic-energy form domain $H^{1/2}(\mathbb{R}^3; \mathbb{C}^4)$ exists for $|\gamma| < 1$.
+Unlike the nonrelativistic Schrödinger Hamiltonian, $H_0$ is unbounded both above and below. Refined analysis extends essential self-adjointness on $C_c^\infty(\mathbb{R}^3 \setminus \{0\}; \mathbb{C}^4)$ to $|\gamma| \le \frac{\sqrt{3}}{2}$.
 
 ## Depends on
 

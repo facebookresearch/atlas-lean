@@ -24,10 +24,9 @@ is a compact operator on $\mathcal{H}$, then $\sigma_{\mathrm{ess}}(B) = \sigma_
 
 ## Proof depends on
 
-- [Singular sequences and the essential spectrum of a self-adjoint operator](../../../Analysis/operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/singular-sequences.md)
-- [Essential Spectrum add compact](../../../Analysis/not-yet-classified/essential-spectrum/essential-spectrum-add-compact.md)
+- [Weyl criterion for unbounded self-adjoint operators](weyl-criterion-for-unbounded-self-adjoint-operators.md)
 
 ## Sources
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators*, Academic Press, 1978 (ISBN 978-0-12-585004-9)., Chapter XIII, §XIII.4, Theorem XIII.14 and Corollaries 1–2 (Weyl's theorem for unbounded resolvent-compact perturbations).
-- G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014. https://doi.org/10.1090/gsm/157, Chapter 6, §6.2, Theorem 6.19 (invariance of the essential spectrum under relatively compact perturbations).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators*, Academic Press, 1978 (ISBN 978-0-12-585004-9), Chapter XIII, §XIII.4, Theorem XIII.14 and Corollaries 1–2 (Weyl's theorem for unbounded resolvent-compact perturbations).
+- G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014. https://doi.org/10.1090/gsm/157, Chapter 6, §6.4, Theorem 6.19 (Weyl), with Lemma 6.17 (Weyl criterion) and Lemma 6.22.

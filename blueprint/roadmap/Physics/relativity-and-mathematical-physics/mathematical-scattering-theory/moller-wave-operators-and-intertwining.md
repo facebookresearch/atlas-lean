@@ -30,4 +30,4 @@ Whenever $W_\pm(H, H_0)$ exist:
 ## Sources
 
 - D. R. Yafaev, *Mathematical Scattering Theory: General Theory*, Translations of Mathematical Monographs 105, AMS, 1992. https://doi.org/10.1090/mmono/105, Chapter 2, §2.1, Propositions 1–5 (definition, intertwining, partial isometry, and chain rule of wave operators).
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics III: Scattering Theory*, Academic Press, 1979 (ISBN 978-0-12-585003-2)., Chapter XI, §XI.3, Propositions 1–3 (basic properties of Møller wave operators).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics III: Scattering Theory*, Academic Press, 1979 (ISBN 978-0-12-585003-2), Chapter XI, §XI.3, Propositions 1–3 (basic properties of Møller wave operators).

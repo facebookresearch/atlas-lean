@@ -14,8 +14,7 @@ The bound is the critical $\gamma = 0$ endpoint of the Lieb–Thirring family an
 
 ## Depends on
 
-- [Birman–Schwinger principle for negative eigenvalues](birman-schwinger-principle.md)
-- [Lieb–Thirring eigenvalue moment inequalities](lieb-thirring-eigenvalue-moment-bounds.md)
+- [Representation of a densely defined closed nonnegative form](../../../Analysis/operator-theory/spectral-theory/closed-nonnegative-form-representation.md)
 
 ## Proof depends on
 
@@ -27,4 +26,5 @@ The bound is the critical $\gamma = 0$ endpoint of the Lieb–Thirring family an
 - M. Cwikel, "Weak type estimates for singular values and the number of bound states of Schrödinger operators", *Annals of Mathematics* 106 (1977), 93–100. https://doi.org/10.2307/1971160, Theorem 1 (weak-type $L^p$ singular-value bound and proof of the CLR inequality).
 - E. H. Lieb, "Bounds on the eigenvalues of the Laplace and Schroedinger operators", *Bulletin of the American Mathematical Society* 82 (1976), 751–753. https://doi.org/10.1090/S0002-9904-1976-14149-3, Theorem 1 (announcement of the CLR bound and explicit three-dimensional constant).
 - E. H. Lieb, "The number of bound states of one-body Schroedinger operators and the Weyl problem", *Proceedings of Symposia in Pure Mathematics* 36 (1980), 241–252. https://doi.org/10.1090/pspum/036/573436, Theorem 1 (full path-integral proof of the CLR bound).
-- R. L. Frank, A. Laptev and T. Weidl, *Schrödinger Operators: Eigenvalues and Lieb–Thirring Inequalities*, Cambridge Studies in Advanced Mathematics 200, Cambridge University Press, 2022. https://doi.org/10.1017/9781009218436, Chapter 4, §4.3, Theorem 4.31 (Cwikel–Lieb–Rozenblum theorem for $d \ge 3$).
+- R. L. Frank, A. Laptev and T. Weidl, *Schrödinger Operators: Eigenvalues and Lieb–Thirring Inequalities*, Cambridge Studies in Advanced Mathematics 200, Cambridge University Press, 2022. https://doi.org/10.1017/9781009218436, Chapter 4, §4.5 (the Cwikel–Lieb–Rozenblum inequality).
+- G. V. Rozenblum, "Distribution of the discrete spectrum of singular differential operators", *Doklady Akademii Nauk SSSR* 202 (1972), 1012–1015; English translation in *Soviet Mathematics Doklady* 13 (1972), 245–249 (the first proof of the bound).

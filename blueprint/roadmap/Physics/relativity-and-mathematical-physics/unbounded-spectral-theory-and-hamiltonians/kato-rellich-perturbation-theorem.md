@@ -31,5 +31,5 @@ The proof shows that for $\mu > 0$ sufficiently large, $\|B(A \pm i\mu I)^{-1}\|
 
 ## Sources
 
-- M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness*, Academic Press, 1975 (ISBN 978-0-12-585002-5)., Chapter X, §X.2, Theorem X.12 (Kato–Rellich theorem and semiboundedness bound).
+- M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis, Self-Adjointness*, Academic Press, 1975 (ISBN 978-0-12-585002-5), Chapter X, §X.2, Theorem X.12 (Kato–Rellich theorem and semiboundedness bound).
 - T. Kato, *Perturbation Theory for Linear Operators*, 2nd ed., Classics in Mathematics, Springer, 1995. https://doi.org/10.1007/978-3-642-66282-9, Chapter V, §4.1, Theorem 4.3 (stability of self-adjointness under relatively bounded symmetric perturbations).
