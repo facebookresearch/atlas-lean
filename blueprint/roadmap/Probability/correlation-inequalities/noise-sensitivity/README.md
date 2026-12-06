@@ -8,3 +8,4 @@ Asymptotic noise sensitivity and stability of Boolean functions, the BKS Fourier
 - [Noise sensitivity of monotone functions is equivalent to vanishing squared influences](bks-monotone-converse.md)
 - [Noise sensitivity of critical planar percolation crossings](noise-sensitivity-of-critical-planar-percolation.md)
 - [Quantitative noise sensitivity of critical percolation crossings](quantitative-noise-sensitivity-of-percolation.md)
+- [Sharp noise sensitivity threshold for percolation crossings](sharp-noise-sensitivity-threshold-for-percolation-crossings.md)

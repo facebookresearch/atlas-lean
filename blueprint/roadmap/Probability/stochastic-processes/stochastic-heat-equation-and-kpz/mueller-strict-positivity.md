@@ -6,11 +6,11 @@ Consider the linear multiplicative 1D stochastic heat equation $\partial_t Z = \
 
 ## Depends on
 
-- [Mild solutions of the multiplicative SHE with measure initial data and the chaos series from a point](she-with-measure-initial-data-and-chaos-series.md)
+- [Mild solutions of the multiplicative SHE with measure initial data](she-with-measure-initial-data.md)
 
 ## Proof depends on
 
-- [Mild solutions of the multiplicative SHE with measure initial data and the chaos series from a point](she-with-measure-initial-data-and-chaos-series.md)
+- [Mild solutions of the multiplicative SHE with measure initial data](she-with-measure-initial-data.md)
 
 ## Sources
 
