@@ -10,9 +10,11 @@ fork and its own quantum-mechanics library (`QSystem`, `State`, `Evolution`, abo
 declarations).
 
 Statements that need no AxQM definitions, and are neither proved elsewhere in this repository's
-imports nor provable in a few lines from Mathlib, are ported: 12 of them. Those since proved are in
-`MathlibExt`, in the source files their rows below name; the others are wanted, grouped by Nielsen
-and Chuang chapter in `WantedExt/QuantumInformation/NielsenChuang/`.
+imports nor provable in a few lines from Mathlib, are ported: 12 of them. Nine are now proved in
+`MathlibExt`: the four of Chapter 4 in
+`MathlibExt/Analysis/Normed/Algebra/ExponentialSplitting.lean`, the other five in the source files
+their rows below name. The other three are wanted, grouped by Nielsen and Chuang chapter in
+`WantedExt/QuantumInformation/NielsenChuang/`.
 Another 2 are restated on
 `MathlibExt` definitions or on Mathlib matrices, each after a duplicate screen, a triviality
 check and a faithfulness check against its AxQM statement; they are listed under
