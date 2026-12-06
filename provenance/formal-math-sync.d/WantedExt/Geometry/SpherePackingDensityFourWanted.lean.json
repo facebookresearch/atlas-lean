@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/Geometry/SpherePackingDensityFourWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "13633e21339b7b7e9d2366df85148f5436c1ae8975f904a01d030d54a08f1084", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993). Also: Move the proved `periodicApproximation_wanted` to MathlibExt/Geometry/SpherePackingDensityFourPeriodicApproximationWanted.lean and re-export it here.", "upstream_sha256": "e93a1c9bc9d7271152e086920ab6c99b9ef7a94cc9f203adb5ad47ea779286b6"}
+    {"path": "WantedExt/Geometry/SpherePackingDensityFourWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ac2c76a9cab3064864a104d618fba7bd73e3402ca065737b3d3505f188fc2e94", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993). Also: Move the proved `periodicApproximation_wanted` to MathlibExt/Geometry/SpherePackingDensityFourPeriodicApproximationWanted.lean and re-export it here.", "upstream_sha256": "e93a1c9bc9d7271152e086920ab6c99b9ef7a94cc9f203adb5ad47ea779286b6"}
   ]
 }
