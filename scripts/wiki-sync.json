@@ -34435,6 +34435,7 @@
 "Cslib.Crypto.PublicKey.Assumptions.factorAdvantage": "eddb1aa6eb83f749",
 "Cslib.Crypto.PublicKey.Assumptions.factorAdvantage_le_rsaAdvantage": "2d0976cb927e170c",
 "Cslib.Crypto.PublicKey.Assumptions.factorGame": "5c53e6aa579d1a4b",
+"Cslib.Crypto.PublicKey.Assumptions.gapCDH_iff": "27a5afece842ae5a",
 "Cslib.Crypto.PublicKey.Assumptions.gapCdhGame": "085c4496e62d26a6",
 "Cslib.Crypto.PublicKey.Assumptions.listCdh_hard_of_cdh": "8393bbfd95d6ae87",
 "Cslib.Crypto.PublicKey.Assumptions.lweAdvantage": "0a9488e2bb7e075a",

@@ -2,7 +2,9 @@
 
 The *gap-CDH* assumption for a prime-order group family states that every probabilistic polynomial-time adversary, given $(g, g^{\alpha}, g^{\beta})$ and oracle access to a DDH oracle that decides whether a queried triple $(g^{x}, g^{y}, g^{z})$ satisfies $z = xy$, outputs $g^{\alpha\beta}$ with negligible probability.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Computational Diffie–Hellman experiment](../../hardness-assumptions/cdh-game.md)
 - [Real DDH experiment](../../elgamal-encryption/ddh-real.md)
