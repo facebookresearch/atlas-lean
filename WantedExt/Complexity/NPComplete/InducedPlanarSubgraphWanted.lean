@@ -25,10 +25,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import WantedExt.Complexity.NPComplete.InducedSubgraphWithPropertyPiWanted
+public import CSLibExt.Complexity.NPComplete.InducedPlanarSubgraphDefs
 
 @[expose] public section
 
@@ -65,16 +62,6 @@ NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardnes
 reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
 NP-completeness.
 -/
-
-/-- The graph property "planar": a graph on `Fin m` has a crossing-free straight-line drawing
-(`SimpleGraph.IsPlanar`). -/
-def planarProperty : InducedSubgraphWithPropertyPi.GraphProperty :=
-  fun _ G => G.IsPlanar
-
-/-- INDUCED PLANAR SUBGRAPH as a decision problem over bitstrings: INDUCED SUBGRAPH WITH
-PROPERTY Π for `Π` = planar. -/
-noncomputable def inducedPlanarSubgraphDec : MetaMathlibExt.ComplexityTheory.DecisionProblem :=
-  InducedSubgraphWithPropertyPi.inducedSubgraphWithPropertyPiDec planarProperty
 
 /-- **INDUCED PLANAR SUBGRAPH belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

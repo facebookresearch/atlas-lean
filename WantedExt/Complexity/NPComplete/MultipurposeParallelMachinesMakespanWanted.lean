@@ -26,16 +26,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultipurposeParallelMachinesMakespanDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelMachinesMakespan
-
-open MultiPurposeJobShopThreeJobs (MPMJobShopInstance MPMWellFormed)
-open MultipurposeParallelTwoMachinesMakespan (MultipurposeParallelTwoMachinesMakespanFeasible)
 
 /-!
 # MULTIPURPOSE-MACHINE SCHEDULING (PMPM||Cmax) is NP-complete
@@ -52,7 +47,7 @@ SCHEDULING ([SS8], NP-complete in the strong sense for arbitrary `m`, Garey and 
 Brucker and Knust list `PMPM||C_max` as minimal NP-hard in the strong sense, citing Garey and
 Johnson (1978).
 
-The instances and schedules are those of `MultipurposeParallelTwoMachinesMakespanWanted`
+The instances and schedules are those of `MultipurposeParallelTwoMachinesMakespanDefs`
 (`PMPM2||C_max`) with the number `m` of machines taken from the instance instead of fixed to
 `2`: an MPM job-shop instance (`MPMJobShopInstance` and `MPMWellFormed` of
 `CSLibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsDefs`: `m`, the jobs as lists of
@@ -73,20 +68,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed MPM job-shop instance whose number `m` of
-machines is positive (nonempty machine sets in `{1, …, m}`) and in which every job has exactly
-one operation. -/
-def WellFormed (i : MPMJobShopInstance) : Prop :=
-  MPMWellFormed i.1 i ∧ 0 < i.1 ∧ ∀ job ∈ i.2.1, job.length = 1
-
-open Classical in
-/-- `PMPM||C_max` as a decision problem over bitstrings. -/
-noncomputable def multipurposeParallelMachinesMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := MPMJobShopInstance) x with
-  | some i => decide (WellFormed i ∧ MultipurposeParallelTwoMachinesMakespanFeasible i)
-  | none => false
 
 /-- **`PMPM||C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
