@@ -100546,6 +100546,7 @@
 "MathlibExt.Interpolation.Bezier.deCasteljau_real": "4f1292ad37886fe6",
 "MathlibExt.Interpolation.IsNaturalCubicSpline": "3964ac8d7e8b8064",
 "MathlibExt.Interpolation.exists_isNaturalCubicSpline_and_eqOn": "e23025e95f7f27f6",
+"MathlibExt.Interpolation.integral_sq_iteratedDerivWithin_le_of_isNaturalCubicSpline": "0425a9cb68009923",
 "MathlibExt.Interpolation.isNaturalCubicSpline_iff": "d4fd94465f1de290",
 "MathlibExt.IsConeAtOrigin": "13149ea2aaf6e5dd",
 "MathlibExt.IsConeAtOrigin.image_linearIsometryEquiv": "b5395a8b64ae9113",
