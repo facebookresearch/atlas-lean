@@ -95412,6 +95412,7 @@
 "MathlibExt.GameTheory.StablePaths.Instance.IsStable": "f1470e9ce9a1640b",
 "MathlibExt.GameTheory.StablePaths.Instance.isStable_iff": "edb46c7707c6d97c",
 "MathlibExt.GameTheory.StablePaths.Instance.mem_permitted_destination_iff": "c104e3f781f55f12",
+"MathlibExt.GameTheory.StablePaths.stablePaths_specification": "541216f774ba227c",
 "MathlibExt.GameTheory.StableSemialgebraicIsomorphism.IsStablyIsomorphic": "36a9a964597ffb18",
 "MathlibExt.GameTheory.StableSemialgebraicIsomorphism.IsStablyIsomorphic.nonempty_iff": "1536dbeb6786c6d1",
 "MathlibExt.GameTheory.StableSemialgebraicIsomorphism.IsStablyIsomorphic.of_homeomorphism": "364289bb4d4eb15b",
