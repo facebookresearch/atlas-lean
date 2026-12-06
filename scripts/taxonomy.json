@@ -22838,6 +22838,7 @@
   "WantedExt/Biology/CriticalFitnessLILWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Stochastic, evolutionary and interacting population models"},
   "WantedExt/Biology/EqualDiffusionStabilityWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems"},
   "WantedExt/Biology/ExpectedAdditiveFractionWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
+  "WantedExt/Biology/FitnessScorePruningWanted": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Branch-and-bound global alignment"},
   "WantedExt/Biology/ForcedLinearRecurrencePeriodicOrbitWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/FunctionalConnectivityPreservingRewiringWanted": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Degree-preserving randomization of signed directed networks", "folder": "degree-preserving-randomization-of-signed-directed-networks"},
   "WantedExt/Biology/FuzzyKnnSpikeGraphWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
