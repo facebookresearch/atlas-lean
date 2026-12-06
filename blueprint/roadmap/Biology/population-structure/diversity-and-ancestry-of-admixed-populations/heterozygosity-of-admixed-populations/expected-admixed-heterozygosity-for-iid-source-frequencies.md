@@ -1,6 +1,6 @@
 # Expected admixed heterozygosity for independent, identically distributed sources
 
-In the setting of [admixed heterozygosity](admixed-heterozygosity-decomposition-and-lower-bound.md), let the source frequency vectors $p_1, \dots, p_K$ be independent and identically distributed random vectors in $\Delta^{J-1}$, and fix $\gamma \in \Delta^{K-1}$. Then
+In the setting of [admixed heterozygosity](admixed-heterozygosity-decomposition-and-lower-bound.md), let the source frequency vectors $p_1, \dots, p_K$ be independent and identically distributed random vectors in $\Delta^{J-1}$ (no rank condition is assumed), and fix $\gamma \in \Delta^{K-1}$. Then
 
 $$\mathbb E[H_{\mathrm{adm}}(\gamma)] = \mathbb E[H_1] + \Big(1 - \sum_{k=1}^{K}\gamma_k^2\Big)\sum_{j=1}^{J}\operatorname{Var}[p_{1j}] ,$$
 
@@ -23,4 +23,6 @@ Write $\mu_j = \mathbb E[p_{1j}]$ and $v_j = \operatorname{Var}[p_{1j}]$. By ind
 
 ## Sources
 
-- S. M. Boca, L. Huang and N. A. Rosenberg, "On the heterozygosity of an admixed population", *Journal of Mathematical Biology* 81 (2020), 1217–1250, <https://doi.org/10.1007/s00285-020-01531-9> (PMC7710588), Appendix 3: Proposition 13 and Corollaries 14–15 (subsection "IID allele frequency vectors"), and the symmetric Dirichlet moments and Corollary 16 (subsection "IID allele frequency vectors from a symmetric Dirichlet distribution").
+- S. M. Boca, L. Huang and N. A. Rosenberg, "On the heterozygosity of an admixed population", *Journal of Mathematical Biology* 81 (2020), 1217–1250, <https://doi.org/10.1007/s00285-020-01531-9>; locators refer to the author manuscript [PMC7710588](https://pmc.ncbi.nlm.nih.gov/articles/PMC7710588/), [Appendix 3](https://pmc.ncbi.nlm.nih.gov/articles/PMC7710588/#APP3):
+    - in the subsection [IID allele frequency vectors](https://pmc.ncbi.nlm.nih.gov/articles/PMC7710588/#S21): [Proposition 13](https://pmc.ncbi.nlm.nih.gov/articles/PMC7710588/#P139), with the identity displayed [here](https://pmc.ncbi.nlm.nih.gov/articles/PMC7710588/#M207), whose proof uses only Equation 8; [Corollary 14](https://pmc.ncbi.nlm.nih.gov/articles/PMC7710588/#P142); and [Corollary 15](https://pmc.ncbi.nlm.nih.gov/articles/PMC7710588/#P144), with the maximizer and maximal value displayed [here](https://pmc.ncbi.nlm.nih.gov/articles/PMC7710588/#M217) and [here](https://pmc.ncbi.nlm.nih.gov/articles/PMC7710588/#M218);
+    - in the subsection [IID allele frequency vectors from a symmetric Dirichlet distribution](https://pmc.ncbi.nlm.nih.gov/articles/PMC7710588/#S22): the symmetric Dirichlet [moments](https://pmc.ncbi.nlm.nih.gov/articles/PMC7710588/#M222) and [Corollary 16](https://pmc.ncbi.nlm.nih.gov/articles/PMC7710588/#P148), with its formulas displayed [here](https://pmc.ncbi.nlm.nih.gov/articles/PMC7710588/#M225).
