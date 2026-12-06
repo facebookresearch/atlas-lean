@@ -1,6 +1,6 @@
 # Doubly exponential rank collapse in pure self-attention
 
-In a depth-$L$ pure multi-head self-attention network without skip connections or MLPs, the rank-one residual $\|\operatorname{res}(X^{(L)})\|_{1,\infty}$ decays doubly exponentially at rate $O(C^{3^L})$ with depth $L$.
+In a depth-$L$ pure multi-head self-attention network without skip connections or MLPs, whenever the initial rank-one residual is small ($4\beta H d_k^{-1/2} \|\operatorname{res}(X^{(0)})\|_{1,\infty}^2 < 1$), the residual $\|\operatorname{res}(X^{(L)})\|_{1,\infty}$ decays doubly exponentially with depth $L$.
 
 Consider a depth-$L$ ($L \ge 1$) pure multi-head self-attention network (without residual connections, layer normalization, or position-wise MLPs) with $H \ge 1$ heads per layer, key dimension $d_k \ge 1$, and layer maps
 
@@ -16,20 +16,20 @@ $$
 \|\operatorname{res}(X^{(L)})\|_{1, \infty} \le \left(\frac{4 \beta H}{\sqrt{d_k}}\right)^{\frac{3^L - 1}{2}} \|\operatorname{res}(X^{(0)})\|_{1, \infty}^{3^L}.
 $$
 
-In particular, whenever $4 \beta H d_k^{-1/2} \|R_0\|_{1, \infty}^2 < 1$ (with $R_0 = \operatorname{res}(X^{(0)})$), the token representations collapse **doubly exponentially** with depth $L$ toward a rank-one matrix of identical tokens, at rate $\exp(-c \cdot 3^L)$. Each attention layer contributes a cubic power $3$ because one factor comes from $\operatorname{res}(X^{(\ell-1)})$ in the value term and two factors come from bounding the row variation of the bilinear score matrix $X^{(\ell-1)} W_{QK} (X^{(\ell-1)})^\top$.
+In particular, whenever $4 \beta H d_k^{-1/2} \|R_0\|_{1, \infty}^2 < 1$ (with $R_0 = \operatorname{res}(X^{(0)})$), the distance $\|\operatorname{res}(X^{(L)})\|_{1, \infty}$ from $X^{(L)}$ to the set of matrices with identical rows decays **doubly exponentially** with depth $L$, at rate $\exp(-c \cdot 3^L)$; this does not by itself give a limit for the common row. Each attention layer contributes a cubic power $3$ because one factor comes from $\operatorname{res}(X^{(\ell-1)})$ in the value term and two factors come from bounding the row variation of the bilinear score matrix $X^{(\ell-1)} W_{QK} (X^{(\ell-1)})^\top$.
 
 ## Depends on
 
 - [Single-head scaled dot-product attention](../softmax-attention-basics/attn.md)
 - [Softmax weights sum to one](../softmax-attention-basics/sum-softmax.md)
-- [Rank-one residual norm for token representations](attention-rank-one-residual-measure.md)
+- [Rank-one residual of token representations](attention-rank-one-residual-measure.md)
 
 ## Proof depends on
 
 - [Single-head scaled dot-product attention](../softmax-attention-basics/attn.md)
 - [Softmax weights sum to one](../softmax-attention-basics/sum-softmax.md)
 - [Attention outputs lie in the convex hull of the values](../softmax-attention-basics/attn-mem-convex-hull.md)
-- [Rank-one residual norm for token representations](attention-rank-one-residual-measure.md)
+- [Rank-one residual of token representations](attention-rank-one-residual-measure.md)
 
 ## Sources
 

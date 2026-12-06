@@ -16,12 +16,12 @@ Consider modifying a depth-$L$ ($L \ge 1$) multi-head self-attention network wit
 
 ## Depends on
 
-- [Rank-one residual norm for token representations](attention-rank-one-residual-measure.md)
+- [Rank-one residual of token representations](attention-rank-one-residual-measure.md)
 - [Doubly exponential rank collapse in pure self-attention](doubly-exponential-rank-collapse-pure-attention.md)
 
 ## Proof depends on
 
-- [Rank-one residual norm for token representations](attention-rank-one-residual-measure.md)
+- [Rank-one residual of token representations](attention-rank-one-residual-measure.md)
 - [Doubly exponential rank collapse in pure self-attention](doubly-exponential-rank-collapse-pure-attention.md)
 
 ## Sources

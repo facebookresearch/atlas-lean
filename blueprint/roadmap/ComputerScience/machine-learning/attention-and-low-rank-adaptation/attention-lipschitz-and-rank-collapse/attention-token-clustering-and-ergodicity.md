@@ -17,7 +17,7 @@ Under the hypotheses of Geshkovski et al. (2025):
    - for every $\beta \ge 0$ whenever $d \ge 3$ (Theorem 6.1);
    - at high temperature (small inverse temperature $\beta \le C / n$, Theorem 4.3; or $\beta \le 1$ when $d = 2$) and at low temperature (large inverse temperature $\beta \ge C n^2$, Theorem 5.1).
 
-The symmetric unnormalized system is a gradient flow on $(\mathbb{S}^{d-1})^n$ whose interaction energy $E_\beta(x) = (2\beta)^{-1} \sum_{i,j} \exp(\beta x_i^\top x_j)$ is strictly increasing along non-stationary trajectories. (Metastable multi-cluster plateaus for large $\beta$ remain a motivating phenomenon studied as Problem 1 in Geshkovski et al.)
+The unnormalized system (USA) is the spherical gradient ascent $\dot{x}_i = \nabla_{x_i} E_\beta(x)$ on $(\mathbb{S}^{d-1})^n$ of the interaction energy $E_\beta(x) = (2\beta n)^{-1} \sum_{i,j} \exp(\beta x_i^\top x_j)$ for $\beta > 0$, and of $E_0(x) = (2n)^{-1} \sum_{i,j} x_i^\top x_j$ for $\beta = 0$; the energy is strictly increasing along non-stationary trajectories. (Metastable multi-cluster plateaus for large $\beta$ remain a motivating phenomenon studied as Problem 1 in Geshkovski et al.)
 
 ## Depends on
 
@@ -34,12 +34,12 @@ The symmetric unnormalized system is a gradient flow on $(\mathbb{S}^{d-1})^n$ w
 A complete expansion formalizes the spherical dynamical-systems analysis of Geshkovski et al. (2025):
 
 1. **Well-posedness on $(\mathbb{S}^{d-1})^n$.** Verify that the projected vector field is smooth on the compact manifold $(\mathbb{S}^{d-1})^n$ and hence defines a unique global flow preserving $\|x_i(t)\|_2 = 1$.
-2. **Gradient-flow structure and Łojasiewicz convergence.** For the unnormalized system (USA), show $\dot{x}_i = \nabla_{x_i} E_\beta(x)$ on $(\mathbb{S}^{d-1})^n$ and prove convergence to critical points via the real-analytic Łojasiewicz inequality.
+2. **Gradient-flow structure and Łojasiewicz convergence.** For the unnormalized system (USA), show $\dot{x}_i = \nabla_{x_i} E_\beta(x)$ on $(\mathbb{S}^{d-1})^n$ with the normalization $(2\beta n)^{-1}$ ($\beta > 0$) or $(2n)^{-1}$ ($\beta = 0$) above (Geshkovski et al., Remark 3.7) and prove convergence to critical points via the real-analytic Łojasiewicz inequality.
 3. **Eliminating non-consensus equilibria for $d \ge 3$ and extreme $\beta$ (Theorems 4.3, 5.1, 6.1 and Lemma 6.4).** Prove open-hemisphere contraction, show that for $d \ge 3$ every non-consensus critical point is a strict saddle with an unstable direction, and apply the stable manifold theorem to obtain almost-everywhere consensus.
 
 ## Background
 
-- [Rank-one residual norm for token representations](attention-rank-one-residual-measure.md): discrete-depth rank-one residual measure for self-attention
+- [Rank-one residual of token representations](attention-rank-one-residual-measure.md): discrete-depth rank-one residual measure for self-attention
 
 ## Sources
 

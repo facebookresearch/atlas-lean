@@ -16,7 +16,7 @@ $$
 \sum_{j=1}^{n} \frac{e^{\beta \langle q, k_j \rangle}}{\sum_{m=1}^{n} e^{\beta \langle q, k_m \rangle}} v_j = \frac{\sum_{j=1}^{n} K_h(q, k_j) \, v_j}{\sum_{m=1}^{n} K_h(q, k_m)}, \qquad K_h(q, k) = \exp\!\left(-\frac{\|q - k\|_2^2}{2 h^2}\right),
 $$
 
-with bandwidth $h = \beta^{-1/2}$. That is, softmax attention with equal-norm keys is identically the **Nadaraya–Watson kernel smoother** with Gaussian RBF kernel $K_h$. More generally, without equal key norms, softmax attention is a kernel smoother with the asymmetric exponential kernel $K(q, k) = e^{\beta \langle q, k \rangle}$ (Tsai et al., 2019; used by Collins et al., 2024 to analyze in-context nonparametric regression).
+with bandwidth $h = \beta^{-1/2}$. That is, softmax attention with equal-norm keys is identically the **Nadaraya–Watson kernel smoother** with Gaussian RBF kernel $K_h$. More generally, without equal key norms, softmax attention is a kernel smoother with the exponential kernel $K(q, k) = e^{\beta \langle q, k \rangle}$ (Tsai et al., 2019; used by Collins et al., 2024 to analyze in-context nonparametric regression).
 
 ## Depends on
 

@@ -10,7 +10,7 @@ $$
 g_n^{(t)}(s) = \sqrt{2n + 1} \, P_n\!\left(\frac{2s}{t} - 1\right), \qquad s \in [0, t], \; n \in \{0, \dots, N - 1\}.
 $$
 
-Given a locally integrable input $u : [0, \infty) \to \mathbb{R}$, the **HiPPO-LegS coefficient vector** $c(t) \in \mathbb{R}^N$ is its $L^2(\mu^{(t)})$-orthogonal projection:
+Given a continuous input $u : [0, \infty) \to \mathbb{R}$ (as in Gu et al., Definition 1), the **HiPPO-LegS coefficient vector** $c(t) \in \mathbb{R}^N$ is its $L^2(\mu^{(t)})$-orthogonal projection:
 
 $$
 c_n(t) = \frac{1}{t} \int_{0}^{t} u(s) \, g_n^{(t)}(s) \, ds, \qquad n \in \{0, \dots, N - 1\}.

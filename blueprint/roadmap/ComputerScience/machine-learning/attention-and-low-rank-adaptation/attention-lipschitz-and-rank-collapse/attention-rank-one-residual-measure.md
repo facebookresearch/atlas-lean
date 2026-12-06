@@ -1,16 +1,16 @@
-# Rank-one residual norm for token representations
+# Rank-one residual of token representations
 
 The rank-one residual $\operatorname{res}(X) = X - \mathbf{1} z_X^\top$ measures how far a token matrix $X \in \mathbb{R}^{n \times d}$ lies from a rank-one matrix with identical token rows, quantifying attention rank collapse.
 
 Let $n \ge 1$ and $d \ge 1$ be integers, let $X \in \mathbb{R}^{n \times d}$ be a sequence representation whose rows $x_1^\top, \dots, x_n^\top \in \mathbb{R}^d$ are token embeddings, and let $\mathbf{1} \in \mathbb{R}^n$ be the all-ones column vector.
 
-For any matrix norm $\|\cdot\|$ on $\mathbb{R}^{n \times d}$ (in particular the composite norm $\|M\|_{1, \infty} = \sqrt{\|M\|_1 \|M\|_\infty}$ used by Dong, Cordonnier, and Loukas, where $\|M\|_1 = \max_j \sum_i |M_{ij}|$ and $\|M\|_\infty = \max_i \sum_j |M_{ij}|$), the **rank-one residual** of $X$ is defined by
+Dong, Cordonnier, and Loukas measure token matrices with the functional $\|M\|_{1, \infty} = \sqrt{\|M\|_1 \|M\|_\infty}$, where $\|M\|_1 = \max_j \sum_i |M_{ij}|$ and $\|M\|_\infty = \max_i \sum_j |M_{ij}|$; this geometric mean of two induced norms is not itself a matrix norm, since it fails the triangle inequality. The **rank-one residual** of $X$ is
 
 $$
-\operatorname{res}(X) = X - \mathbf{1} z_X^\top, \qquad z_X \in \arg\min_{z \in \mathbb{R}^d} \|X - \mathbf{1} z^\top\|.
+\operatorname{res}(X) = X - \mathbf{1} z_X^\top, \qquad z_X \in \arg\min_{z \in \mathbb{R}^d} \|X - \mathbf{1} z^\top\|_{1, \infty}.
 $$
 
-In the Frobenius norm, the minimizer is uniquely the empirical token mean $z_X = \frac{1}{n} X^\top \mathbf{1}$, giving $\operatorname{res}_F(X) = (I_n - \mathbf{1}\mathbf{1}^\top / n) X$.
+For a genuine matrix norm $\|\cdot\|$ on $\mathbb{R}^{n \times d}$, the residual for that norm is defined the same way, with $\|\cdot\|$ in place of $\|\cdot\|_{1, \infty}$.
 
 We have $\operatorname{res}(X) = 0$ if and only if all $n$ token rows of $X$ are identical ($x_1 = \dots = x_n$), i.e. $X$ has rank at most $1$ with constant columns. Moreover, for every row-stochastic attention matrix $P \in \mathbb{R}^{n \times n}$ ($P \mathbf{1} = \mathbf{1}$), $P(\mathbf{1} z^\top) = \mathbf{1} z^\top$, so the rank-one subspace $\{ \mathbf{1} z^\top : z \in \mathbb{R}^d \}$ is invariant under every self-attention head.
 
