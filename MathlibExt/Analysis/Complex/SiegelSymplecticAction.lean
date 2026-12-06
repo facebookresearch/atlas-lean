@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Complex.SiegelUpperHalfSpace
+public import MathlibExt.LinearAlgebra.Matrix.ComplexifiedQuadraticForm
 
 /-!
 # The action of the symplectic group on the Siegel upper half space
@@ -55,23 +56,14 @@ section QuadraticForm
 
 variable {n : Type*} [Fintype n]
 
-/-- For a real square matrix `Y` and a complex vector `v = x + i y`, the real part of
-`v^* Y v` is `ᵗx Y x + ᵗy Y y`. -/
-theorem re_star_dotProduct_map_ofReal_mulVec (Y : Matrix n n ℝ) (v : n → ℂ) :
-    (star v ⬝ᵥ Y.map ((↑) : ℝ → ℂ) *ᵥ v).re =
-      (fun i ↦ (v i).re) ⬝ᵥ Y *ᵥ (fun i ↦ (v i).re) +
-        (fun i ↦ (v i).im) ⬝ᵥ Y *ᵥ (fun i ↦ (v i).im) := by
-  simp only [dotProduct, mulVec, Finset.mul_sum, Complex.re_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  simp only [Pi.star_apply, Matrix.map_apply, Complex.mul_re, Complex.mul_im, Complex.star_def,
-    Complex.conj_re, Complex.conj_im, Complex.ofReal_re, Complex.ofReal_im]
-  ring
+@[deprecated (since := "2026-12-06")]
+alias re_star_dotProduct_map_ofReal_mulVec := Matrix.re_star_dotProduct_map_ofReal_mulVec
 
 /-- For a positive definite real matrix `Y` and a nonzero complex vector `v`,
 `Re(v^* Y v) > 0`. -/
 theorem re_star_dotProduct_map_ofReal_mulVec_pos {Y : Matrix n n ℝ} (hY : Y.PosDef)
     {v : n → ℂ} (hv : v ≠ 0) : 0 < (star v ⬝ᵥ Y.map ((↑) : ℝ → ℂ) *ᵥ v).re := by
-  rw [re_star_dotProduct_map_ofReal_mulVec]
+  rw [Matrix.re_star_dotProduct_map_ofReal_mulVec]
   have hpos := (posDef_iff_dotProduct_mulVec.mp hY).2
   have hnn := (posSemidef_iff_dotProduct_mulVec.mp hY.posSemidef).2
   simp only [star_trivial] at hpos hnn
@@ -279,7 +271,7 @@ theorem smul_mem_upperHalfSpace_of_mem_Sp {γ : Matrix (Fin g ⊕ Fin g) (Fin g 
     rw [hsymm.apply]
   set M := γ.toBlocks₂₁.map (Int.cast : ℤ → ℂ) * τ + γ.toBlocks₂₂.map (Int.cast : ℤ → ℂ)
   set xC : Fin g → ℂ := fun i ↦ (x i : ℂ) with hxC
-  have hre := re_star_dotProduct_map_ofReal_mulVec ((smul γ τ).map Complex.im) xC
+  have hre := Matrix.re_star_dotProduct_map_ofReal_mulVec ((smul γ τ).map Complex.im) xC
   simp only [hxC, Complex.ofReal_re, Complex.ofReal_im] at hre
   simp only [star_trivial]
   rw [show (fun _ : Fin g ↦ (0 : ℝ)) = 0 from rfl, mulVec_zero, dotProduct_zero, add_zero,
