@@ -7,7 +7,9 @@ Let $s_1$ and $s_2$ be [IMP states](../operational-semantics-of-imp/state.md).
 
 **Proof.** Induction on $a$ and on $b$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [IMP program states](../operational-semantics-of-imp/state.md)
 - [Evaluation of IMP arithmetic expressions](../operational-semantics-of-imp/eval.md)
