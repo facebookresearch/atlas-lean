@@ -24762,6 +24762,7 @@
   "WantedExt/ComputerScience/HindleyMilnerPrincipalSchemesWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Hindley–Milner type inference"},
   "WantedExt/ComputerScience/IntegerHullBitSizeWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Termination analysis"},
   "WantedExt/ComputerScience/LeftoverHashLemmaWanted": {"to": "ComputerScience/cryptography", "title": "Randomness extraction"},
+  "WantedExt/ComputerScience/LinearConstraintLoopsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Termination analysis"},
   "WantedExt/ComputerScience/LinkCutTreeAmortizedWanted": {"to": "ComputerScience/data-structures/disjoint-sets-and-dynamic-trees", "title": "Link-cut tree"},
   "WantedExt/ComputerScience/MachineLearning/CalibratedHallucinationWanted": {"to": "ComputerScience/machine-learning", "title": "Calibrated language models"},
   "WantedExt/ComputerScience/MarkedFibonacciHeapWanted": {"to": "ComputerScience/data-structures/heaps", "title": "Fibonacci heap"},
