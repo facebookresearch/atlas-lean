@@ -34219,6 +34219,7 @@
 "Cslib.Crypto.Privacy.differentiallyPrivate_pi_advanced": "7ca3b215d8dd5e6f",
 "Cslib.Crypto.Privacy.differentiallyPrivate_transfer": "dbd1ee7f13a3858e",
 "Cslib.Crypto.Privacy.differentiallyPrivate_zero_iff_le_smul": "59f50ae8f53619de",
+"Cslib.Crypto.Privacy.discreteLaplace_characterization": "973869f80cdf4406",
 "Cslib.Crypto.Privacy.expMechProb": "77a0f8ee9b52f19d",
 "Cslib.Crypto.Privacy.expMechProb_le_exp_mul": "891fc091e061c9ac",
 "Cslib.Crypto.Privacy.expMechWeight": "cd100547910207b1",
