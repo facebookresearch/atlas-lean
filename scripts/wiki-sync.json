@@ -29874,6 +29874,7 @@
 "Cslib.CodingTheory.ReedSolomon.KeySolver.ofChoice": "6ab7613ecb2405e6",
 "Cslib.CodingTheory.ReedSolomon.card_eval_eq_zero_le": "253a95f9d94782ca",
 "Cslib.CodingTheory.ReedSolomon.code": "1a7ed10ae16d9817",
+"Cslib.CodingTheory.ReedSolomon.correlatedAgreement_of_proximity": "c72e8bb1da743423",
 "Cslib.CodingTheory.ReedSolomon.decode": "3d080ade76c7a58b",
 "Cslib.CodingTheory.ReedSolomon.decode_encode_add": "b23a8b994fce99c1",
 "Cslib.CodingTheory.ReedSolomon.decode_eq_none_iff": "bcd0d60f3d9eab21",
