@@ -9,7 +9,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import WantedExt.Biology.ElementaryModesWanted
-import all WantedExt.Biology.ElementaryModesWanted
 public import Mathlib.Analysis.Convex.Extreme
 
 /-! # Elementary flux modes under enzyme-pool constraints -/
@@ -21,24 +20,38 @@ namespace WantedExt.Biology.EnzymeConstraintsWanted
 open WantedExt.Biology.ElementaryModesWanted
 open scoped BigOperators
 
-/-- A finite irreversible network with positive kinetics and nonnegative enzyme-pool weights.
-The types `X_E` and `X_I` specify the allowed external and internal concentrations. -/
+/-- A network of `m` metabolites and reactions `0, …, r` (reaction `r` the objective) with
+stoichiometric matrix `N`, turnover numbers `k_cat,j > 0`, saturation functions
+`f_j(x_E, x_I) > 0` of the external concentrations `x_E ∈ X_E` and the internal concentrations
+`x_I ∈ X_I`, and `K` enzyme pools with weights `w_{kj} ≥ 0`. -/
 structure EnzymeModel (m r K : ℕ) (X_E X_I : Type*) where
+  /-- The stoichiometric matrix: entry `(i, j)` is the net amount of metabolite `i` made by
+  reaction `j`. -/
   N : Matrix (Fin m) (Fin (r + 1)) ℝ
+  /-- The turnover number `k_cat,j` of the enzyme of reaction `j`. -/
   kcat : Fin (r + 1) → ℝ
+  /-- The saturation `f_j(x_E, x_I)` of reaction `j` at external concentrations `x_E` and internal
+  concentrations `x_I`. -/
   saturation : X_E → X_I → Fin (r + 1) → ℝ
+  /-- The weight `w_{kj}` of the enzyme of reaction `j` in pool `k`. -/
   weight : Fin K → Fin (r + 1) → ℝ
+  /-- Every turnover number is positive. -/
   kcat_pos : ∀ j, 0 < kcat j
+  /-- Every saturation is positive. -/
   saturation_pos : ∀ x_E x_I j, 0 < saturation x_E x_I j
+  /-- Every pool weight is nonnegative. -/
   weight_nonneg : ∀ k j, 0 ≤ weight k j
 
-/-- Enzyme concentrations required to realize a flux at the chosen concentrations. -/
+/-- The enzyme levels `e_j = v_j / (k_cat,j f_j(x_E, x_I))` of a flux `v` at concentrations
+`x_E`, `x_I`. -/
 noncomputable def enzymeLevels {m r K : ℕ} {X_E X_I : Type*}
     (S : EnzymeModel m r K X_E X_I) (x_E : X_E) (x_I : X_I)
     (v : Fin (r + 1) → ℝ) : Fin (r + 1) → ℝ :=
   fun j => v j / (S.kcat j * S.saturation x_E x_I j)
 
-/-- Steady-state flux, enzyme kinetics, and all enzyme-pool inequalities. -/
+/-- `(v, e)` is feasible at concentrations `x_E`, `x_I`: `v` lies in the flux cone of `N` with
+every reaction irreversible (`N v = 0` and `v ≥ 0`), `e ≥ 0`, `v_j = e_j k_cat,j f_j(x_E, x_I)`
+for every reaction `j`, and `∑_j w_{kj} e_j ≤ 1` for every pool `k`. -/
 def IsFeasible {m r K : ℕ} {X_E X_I : Type*}
     (S : EnzymeModel m r K X_E X_I) (x_E : X_E) (x_I : X_I)
     (v e : Fin (r + 1) → ℝ) : Prop :=
@@ -46,38 +59,44 @@ def IsFeasible {m r K : ℕ} {X_E X_I : Type*}
     (∀ j, v j = e j * S.kcat j * S.saturation x_E x_I j) ∧
     ∀ k, ∑ j, S.weight k j * e j ≤ 1
 
-/-- Global maximization of the last reaction, with external concentrations fixed. -/
+/-- `(v, e)` is feasible at `x_E`, `x_I`, and its objective flux `v_r` is at least `v'_r` for
+every `(v', e')` feasible at the same `x_E` and any internal concentrations `x_I'`. -/
 def IsOptimal {m r K : ℕ} {X_E X_I : Type*}
     (S : EnzymeModel m r K X_E X_I) (x_E : X_E) (x_I : X_I)
     (v e : Fin (r + 1) → ℝ) : Prop :=
   IsFeasible S x_E x_I v e ∧
     ∀ x_I' v' e', IsFeasible S x_E x_I' v' e' → v' (Fin.last r) ≤ v (Fin.last r)
 
-/-- A finite linear combination of mode representatives. -/
+/-- The linear combination `∑_i c_i V_i` of the vectors `V_i` with coefficients `c_i`. -/
 noncomputable def modeCombination {a r : ℕ}
     (V : Fin a → Fin (r + 1) → ℝ) (c : Fin a → ℝ) : Fin (r + 1) → ℝ :=
   fun j => ∑ i, c i * V i j
 
-/-- Pool fractions per unit objective flux for normalized objective-carrying modes. -/
+/-- The costs `d_{ik} = ∑_j w_{kj} V_{ij} / (k_cat,j f_j(x_E, x_I))` of the vectors `V_i` in
+the pools `k` at concentrations `x_E`, `x_I`. -/
 noncomputable def modeCost {m r K a : ℕ} {X_E X_I : Type*}
     (S : EnzymeModel m r K X_E X_I) (x_E : X_E) (x_I : X_I)
     (V : Fin a → Fin (r + 1) → ℝ) : Fin a → Fin K → ℝ :=
   fun i k => ∑ j, S.weight k j * V i j / (S.kcat j * S.saturation x_E x_I j)
 
-/-- Nonnegative mode coefficients satisfying the pool inequalities. -/
+/-- The coefficient vectors `c` with `c_i ≥ 0` for every `i` and `∑_i d_{ik} c_i ≤ 1` for every
+pool `k`. -/
 def coefficientPolyhedron {a K : ℕ} (d : Fin a → Fin K → ℝ) : Set (Fin a → ℝ) :=
   {c | (∀ i, 0 ≤ c i) ∧ ∀ k, ∑ i, d i k * c i ≤ 1}
 
-/-- Maximization of total objective-carrying mode coefficients at fixed concentrations. -/
+/-- `c` lies in the coefficient polyhedron of `d` (`coefficientPolyhedron`) and maximizes
+`∑_i c_i` over it. -/
 def IsLPOptimal {a K : ℕ} (d : Fin a → Fin K → ℝ) (c : Fin a → ℝ) : Prop :=
   c ∈ coefficientPolyhedron d ∧
     ∀ z ∈ coefficientPolyhedron d, ∑ i, z i ≤ ∑ i, c i
 
-/-- Modes with strictly positive coefficients. -/
+/-- The indices `i` with `c_i > 0`. -/
 noncomputable def positiveSupport {a : ℕ} (c : Fin a → ℝ) : Finset (Fin a) :=
   Finset.univ.filter (fun i => 0 < c i)
 
-/-- Globally optimal coefficients, including modes with zero objective flux. -/
+/-- `p = (p₁, p₂)` has nonnegative entries and, for some internal concentrations `x_I`, the flux
+`v = ∑_i p₁ᵢ V_i + ∑_i p₂ᵢ U_i` with its enzyme levels (`enzymeLevels`) is optimal (`IsOptimal`)
+at `x_E`, `x_I`. -/
 def IsOptimalCombination {m r K a b : ℕ} {X_E X_I : Type*}
     (S : EnzymeModel m r K X_E X_I) (x_E : X_E)
     (V : Fin a → Fin (r + 1) → ℝ) (U : Fin b → Fin (r + 1) → ℝ)
@@ -99,8 +118,6 @@ weights and fluxes are nonnegative; uniqueness concerns the full combination, in
 `hattained` explicitly assumes a global maximum exists. Arbitrary positive saturation functions
 do not imply its existence. No sparsity or pool-activation assertion is made for general
 non-vertex optima. Equality of cost vectors at the chosen concentrations is EFM equivalence.
-`hElementaryModes` assumes the statement recorded by the wanted elementary-mode/extreme-ray
-prerequisite, without treating that prerequisite as a proved theorem.
 
 Sources: D. H. de Groot, C. van Boxtel, R. Planqué, F. J. Bruggeman, and B. Teusink,
 "The number of active metabolic pathways is bounded by the number of cellular constraints at
@@ -111,7 +128,6 @@ maximal specific rate carry flux through an elementary flux mode", FEBS Journal 
 1547–1555, https://doi.org/10.1111/febs.12722. -/
 public theorem_wanted optimalFlux_uses_at_most_enzymeConstraints
     (m r K a b : ℕ) (X_E X_I : Type*) (S : EnzymeModel m r K X_E X_I) (x_E : X_E)
-    (hElementaryModes : ProofWanted.Stmt (elementaryModes_split_iff m (r + 1) S.N ∅))
     (V : Fin a → Fin (r + 1) → ℝ) (U : Fin b → Fin (r + 1) → ℝ)
     (hV : ∀ i, IsElementaryMode (fluxCone S.N Set.univ) (V i) ∧ V i (Fin.last r) = 1)
     (hU : ∀ i, IsElementaryMode (fluxCone S.N Set.univ) (U i) ∧ U i (Fin.last r) = 0)
