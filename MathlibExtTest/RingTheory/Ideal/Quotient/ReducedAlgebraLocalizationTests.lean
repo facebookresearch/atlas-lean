@@ -36,6 +36,23 @@ private theorem eps_class : q e = 0 :=
 
 example : e ≠ 0 := fun h ↦ one_ne_zero (congrArg TrivSqZeroExt.snd h)
 
+private theorem eps_half_ne_zero : IsLocalization.mk' S e m ≠ 0 := by
+  intro h
+  obtain ⟨s, hs⟩ := (IsLocalization.mk'_eq_zero_iff e m).mp h
+  obtain ⟨n, hn⟩ := s.property
+  have hsnd := congrArg TrivSqZeroExt.snd hs
+  change TrivSqZeroExt.snd ((s : D) * e) = 0 at hsnd
+  rw [← hn, DualNumber.snd_mul, TrivSqZeroExt.fst_pow] at hsnd
+  change (2 : ℤ) ^ n * 1 + TrivSqZeroExt.snd ((2 : D) ^ n) * 0 = 0 at hsnd
+  exact pow_ne_zero n (by norm_num : (2 : ℤ) ≠ 0)
+    (by simpa only [mul_one, mul_zero, add_zero] using hsnd)
+
+example : IsLocalization.mk' S e m ≠ 0 ∧
+    localizationReductionMap (R := ℤ) M S T (IsLocalization.mk' S e m) = 0 :=
+  ⟨eps_half_ne_zero, (localizationReductionMap_mk' (R := ℤ) M S T e m).trans (by
+    change IsLocalization.mk' T (q e) mq = 0
+    rw [eps_class, IsLocalization.mk'_zero])⟩
+
 private theorem perturbed_class : q (3 + e) = q 3 := by
   rw [map_add, eps_class, add_zero]
 
