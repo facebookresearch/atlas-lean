@@ -11,7 +11,6 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fin.Basic
-public import MathlibExt.GameTheory.BackwardInduction
 public import MathlibExt.GameTheory.StrategicGame
 
 /-!
@@ -30,11 +29,9 @@ period; the E-state counts remaining antibiotic doses. The continuous diagnostic
 been coarsened to high/low at threshold `T`: `F T` is the probability of a low signal and
 `pH` (`pL`) the induced posterior of a high (low) signal. Effectiveness per dose is `α`;
 `r1` and `r2` are the utilities of a bacterial infection without and with effective
-treatment. In the source `F`, `pH` and `pL` arise as the distribution function and the
-conditional expectations `E[p | p ≥ T]` and `E[p | p < T]` of a strictly positive
-continuous density on `[0,1]`; the wanted theorem below imposes the posterior bounds this
-construction guarantees (`0 ≤ pL < T ≤ pH ≤ 1`) as hypotheses. The equilibrium condition
-uses only these coarsened parameters. -/
+treatment. In the source `F`, `pH` and `pL` arise as the distribution function and the conditional
+expectations `E[p | p ≥ T]` and `E[p | p < T]` of a strictly positive continuous density on
+`[0,1]`. -/
 structure DichotomousGame where
   α : ℝ
   r1 : ℝ
@@ -77,31 +74,36 @@ treated posterior times effectiveness `k * α` times the utility gain `r2 - r1`,
 def immediate (G : DichotomousGame) (σ : Fin 2 → ℕ → TreatRule) (i : Fin 2) (k : ℕ) : ℝ :=
   treatProb G σ i k * treatPost G σ i k * (k : ℝ) * G.α * (G.r2 - G.r1)
 
-/-- Probability both physicians treat in E-state `k` (independent signals), so the next
-E-state is `k - 2`. -/
+/-- The probability `q₀(k) q₁(k)` that both physicians treat in E-state `k` (independent
+signals), where `qᵢ(k)` is physician `i`'s treatment probability; the next E-state is `k - 2`. -/
 def probBoth (G : DichotomousGame) (σ : Fin 2 → ℕ → TreatRule) (k : ℕ) : ℝ :=
   treatProb G σ 0 k * treatProb G σ 1 k
 
-/-- Probability exactly one physician treats in E-state `k`, so the next E-state is
+/-- The probability `q₀(k) (1 - q₁(k)) + q₁(k) (1 - q₀(k))` that exactly one physician treats in
+E-state `k`, where `qᵢ(k)` is physician `i`'s treatment probability; the next E-state is
 `k - 1`. -/
 def probOne (G : DichotomousGame) (σ : Fin 2 → ℕ → TreatRule) (k : ℕ) : ℝ :=
   treatProb G σ 0 k * (1 - treatProb G σ 1 k) +
     treatProb G σ 1 k * (1 - treatProb G σ 0 k)
 
-/-- Probability neither physician treats in E-state `k`, so the E-state stays at `k`. -/
+/-- The probability `(1 - q₀(k)) (1 - q₁(k))` that neither physician treats in E-state `k`, where
+`qᵢ(k)` is physician `i`'s treatment probability; the E-state stays at `k`. -/
 def probNone (G : DichotomousGame) (σ : Fin 2 → ℕ → TreatRule) (k : ℕ) : ℝ :=
   (1 - treatProb G σ 0 k) * (1 - treatProb G σ 1 k)
 
-/-- One backward-induction step: physician `i`'s value in E-state `k` given his values
-`vSub1` and `vSub2` in E-states `k - 1` and `k - 2`, solving the Bellman equation for the
-self-loop in which neither physician treats. -/
+/-- One step of the recursion for physician `i`'s value in E-state `k`, given values `v₁` and
+`v₂` in E-states `k - 1` and `k - 2`: `(uᵢ(k) + P₁(k) v₁ + P₂(k) v₂) / (1 - P₀(k))`, where
+`uᵢ(k)` is the immediate payoff and `P₂`, `P₁`, `P₀` are the probabilities that both, exactly
+one and neither physician treats. This solves the Bellman equation for the self-loop in which
+neither treats. -/
 noncomputable def bellmanStep (G : DichotomousGame) (σ : Fin 2 → ℕ → TreatRule)
     (i : Fin 2) (k : ℕ) (vSub1 vSub2 : ℝ) : ℝ :=
   (immediate G σ i k + probOne G σ k * vSub1 + probBoth G σ k * vSub2) /
     (1 - probNone G σ k)
 
-/-- Physician `i`'s expected total payoff from E-state `k` under the stationary profile `σ`,
-by backward induction from the terminal E-state `0` (value `0`, where the game ends). -/
+/-- Physician `i`'s expected total payoff `vᵢ(k)` from E-state `k` under the stationary profile
+`σ`: `vᵢ(0) = 0` (the game ends), `vᵢ(1)` is the recursion step at `k = 1` with `v₁ = v₂ = vᵢ(0)`,
+and `vᵢ(n + 2)` is the step at `k = n + 2` with `v₁ = vᵢ(n + 1)` and `v₂ = vᵢ(n)`. -/
 noncomputable def totalValue (G : DichotomousGame) (σ : Fin 2 → ℕ → TreatRule)
     (i : Fin 2) : ℕ → ℝ
   | 0 => 0
@@ -119,12 +121,9 @@ noncomputable def continuationGame (G : DichotomousGame) (k : ℕ) :
 every E-state. -/
 def highOnlyProfile : Fin 2 → ℕ → TreatRule := fun _ _ => .highOnly
 
-/-- Markov perfection: `σ` is a Nash equilibrium of every E-state continuation game, i.e.
-no physician gains from any unilateral deviation to another stationary Markov rule from
-any E-state `0, …, M`. This is subgame perfection across E-states, the stochastic-game
-analogue of `MathlibExt.GameTheory.PerfectInfoGame.Profile.IsSubgamePerfect`; its
-backward-induction analysis is the listed prerequisite
-`MathlibExt.GameTheory.PerfectInfoGame.Profile.exists_isBackwardInduction_isSubgamePerfect`. -/
+/-- Markov perfection: `σ` is a Nash equilibrium of every E-state continuation game, that is,
+no physician gains from any unilateral deviation to another stationary Markov rule from any
+E-state `0, …, M`. -/
 def IsMarkovPerfect (G : DichotomousGame) (M : ℕ) (σ : Fin 2 → ℕ → TreatRule) : Prop :=
   ∀ k : Fin (M + 1), (continuationGame G k.val).IsNash σ
 
@@ -133,20 +132,15 @@ the dichotomous signal, the symmetric profile in which both physicians treat onl
 high-signal patients in every E-state is a Markov perfect equilibrium if and only if the
 gap between the two posteriors is at least the prior probability of infection,
 `pH - pL ≥ P(B)`. The condition involves only the information structure (`pH`, `pL`,
-`F T`), not the utilities, the effectiveness levels or the depletion rate. Hypotheses `hα`
-(positive effectiveness per dose), `hq0`/`hq1` (interior coarsening threshold, from the
-source's strictly positive continuous density) and `hM` (nontrivial initial E-state)
-supply the source's standard conditions omitted from the terse page. Hypotheses `hpL`,
-`hLT`, `hTH` and `hpH1` constrain `pH` and `pL` to genuine induced posteriors,
-`0 ≤ pL < T ≤ pH ≤ 1`, as implied by the source's construction of `pH` and `pL` as the
-conditional expectations `E[p | p ≥ T]` and `E[p | p < T]` of a strictly positive
-continuous density on `[0,1]`; they give `0 < pH` and `pL ≤ pH`, which the source's
-Claim 8 (strictly increasing values) needs.
+`F T`), not the utilities, the effectiveness levels or the depletion rate. The hypotheses are
+`α > 0`, `r1 < r2`, `M ≥ 1`, `0 < F(T) < 1`, and `0 ≤ pL < T ≤ pH ≤ 1` for the posteriors, which
+the source obtains as the conditional expectations `E[p | p ≥ T]` and `E[p | p < T]` of a
+strictly positive continuous density on `[0,1]`.
 
 Sources: M. Diamant, S. Baruch, E. Kassem, K. Muhsen, D. Samet, M. Leshno, U. Obolski,
 "A game theoretic approach reveals that discretizing clinical information can reduce
 antibiotic misuse", Nature Communications 12:1148 (2021), Methods (model, Eqs (4)–(5),
-(11)–(17)), Theorems 2, 4, 6 and 9, Claim 8 and Eq (1),
+(11)–(17)), Theorem 9 and Claim 8,
 https://doi.org/10.1038/s41467-021-21088-5, PMCID PMC7895914. -/
 public theorem_wanted highOnlyProfile_isMarkovPerfect_iff (G : DichotomousGame) (M : ℕ)
     (hα : 0 < G.α) (hr : G.r1 < G.r2) (hM : 1 ≤ M)
