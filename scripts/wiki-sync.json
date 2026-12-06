@@ -110817,6 +110817,7 @@
 "MathlibExt.Probability.UniformLawsWanted.uniformDeviation": "42bbb8f435dfd486",
 "MathlibExt.Probability.UniformLawsWanted.uniformDeviation_le_integral_uniformDeviation_add": "f87f52d58c885689",
 "MathlibExt.Probability.UniformLawsWanted.uniformDeviation_le_two_mul_rademacherComplexity_add": "70c0398adf61fe33",
+"MathlibExt.Probability.UniformRandomInjection.all_mem_le_pow": "151ce4fcd2607c0d",
 "MathlibExt.Probability.VaradhanIntegralLemma.coe_le_inv_mul_log_iff": "85ccbf0144bd980e",
 "MathlibExt.Probability.VaradhanIntegralLemma.inv_mul_log_le_coe_iff": "3413eac953347195",
 "MathlibExt.Probability.VaradhanIntegralLemma.le_liminf_log_lintegral_exp": "2cd1b7dd938249be",
