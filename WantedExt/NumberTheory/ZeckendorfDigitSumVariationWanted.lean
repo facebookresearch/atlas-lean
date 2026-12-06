@@ -25,6 +25,8 @@ public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Independence.Basic
 public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCondZeros
 public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckAdicVariationCountLe
+public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCylinder
+public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckendorfVariationDensityTail
 
 /-!
 # Variation of the Zeckendorf sum of digits
@@ -49,8 +51,14 @@ paper's algorithm, and the block decomposition `Δ^{(r)} = ∑ X_i^{(r)}`. The r
 `zeckOdometer_invariant_measure_cond_zeros` on the invariant measure is not stated here: it is
 proved in
 `MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCondZeros`.
+The result `zeckOdometer_invariant_measure_cylinder` on the invariant measure is not stated here
+either: it is proved in
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCylinder`.
 The result `zeckAdicVariation_count_le` is not stated here either: it is proved in
 `MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckAdicVariationCountLe`.
+
+The result `zeckendorf_variation_density_tail` is not stated here either: it is proved in
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckendorfVariationDensityTail`.
 -/
 
 namespace MetaMathlibExt
@@ -112,23 +120,6 @@ public theorem_wanted zeckendorf_variation_density_exists_moments (r : ℕ) :
         (μ d)) ∧
       (∀ k : ℕ, Summable fun d : ℤ => |(d : ℝ)| ^ k * μ d) ∧
       ∑' d : ℤ, (d : ℝ) * μ d = 0
-
-/-- **Geometric negative tail of the Zeckendorf variation densities.** For $n \in \mathbb{N}$ let
-$s(n)$ be the number of terms in the Zeckendorf representation of $n$, and let $\varphi$ be the
-golden ratio. Let $r \in \mathbb{N}$ and let $\mu : \mathbb{Z} \to \mathbb{R}$ be such that for
-every $d \in \mathbb{Z}$ the set $\{n \in \mathbb{N} : s(n + r) - s(n) = d\}$ has natural density
-$\mu(d)$. Then there is $D \in \mathbb{Z}$ such that $\mu(d - 1) = \mu(d)/\varphi^2$ for every
-integer $d \le D$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Corollary 1 (`jis-2024-24.3.2-cor-1`) and its restatement in Section 5
-(`jis-2024-24.3.2-cor-unnumbered-1`). -/
-public theorem_wanted zeckendorf_variation_density_tail (r : ℕ) (μ : ℤ → ℝ)
-    (hμ : ∀ d : ℤ, Set.HasDensity
-        {n : ℕ | ((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length = d}
-        (μ d)) :
-    ∃ D : ℤ, ∀ d ≤ D, μ (d - 1) = μ d / Real.goldenRatio ^ 2
 
 
 /-! ### The Zeckendorf-adic odometer -/
@@ -248,24 +239,6 @@ An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Inte
 public theorem_wanted zeckOdometer_uniquely_ergodic :
     ∃! μ : Measure (ℕ → Bool),
       IsProbabilityMeasure μ ∧ μ zeckAdicᶜ = 0 ∧ MeasurePreserving zeckOdometer μ μ
-
-/-- **Mass of a cylinder under the invariant measure.** Let
-$\mathbb{X} \subseteq \{0,1\}^{\mathbb{N}}$ be the set of Zeckendorf-adic integers (sequences
-with $x_0 = x_1 = 0$ and no two consecutive ones), let $T$ be the Zeckendorf odometer, and let
-$\varphi$ be the golden ratio. Let $\mu$ be a probability measure on $\{0,1\}^{\mathbb{N}}$ with
-$\mu(\mathbb{X}^c) = 0$ that is preserved by $T$. Let $\ell \ge 2$ and $y \in \mathbb{X}$, and let
-$C = \{x : x_i = y_i \text{ for } 2 \le i \le \ell\}$ be the cylinder of the digits
-$y_\ell \cdots y_2$. Then $\mu(C) = 1/\varphi^\ell$ if $y_\ell = 1$, and
-$\mu(C) = 1/\varphi^{\ell - 1}$ if $y_\ell = 0$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Proposition 15 (`jis-2024-24.3.2-prop-15`), cylinder formula. -/
-public theorem_wanted zeckOdometer_invariant_measure_cylinder (μ : Measure (ℕ → Bool))
-    [IsProbabilityMeasure μ] (hX : μ zeckAdicᶜ = 0) (hT : MeasurePreserving zeckOdometer μ μ)
-    {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {y : ℕ → Bool} (hy : y ∈ zeckAdic) :
-    μ {x | ∀ i, 2 ≤ i → i ≤ ℓ → x i = y i} =
-      ENNReal.ofReal (1 / Real.goldenRatio ^ (if y ℓ = true then ℓ else ℓ - 1))
 
 /-- **Mixing of the Zeckendorf digits under the invariant measure.** Let
 $\mathbb{X} \subseteq \{0,1\}^{\mathbb{N}}$ be the set of Zeckendorf-adic integers (sequences

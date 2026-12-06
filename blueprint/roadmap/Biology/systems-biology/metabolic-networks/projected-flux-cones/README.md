@@ -4,6 +4,9 @@ Projecting the steady-state flux cone of a metabolic network onto the coordinate
 
 - [Projected cone elementary modes are projected elementary modes](projected-cone-elementary-modes-are-projected-elementary-modes.md)
 - [Elementary flux patterns are supports of projected cone elementary modes](elementary-flux-patterns-are-supports-of-projected-cone-elementary-modes.md)
+- [Is Flux Pattern](is-flux-pattern.md)
+- [Is Elementary Flux Pattern](is-elementary-flux-pattern.md)
+- [Is Projected Cone Elementary Mode](is-projected-cone-elementary-mode.md)
 - [Flux Cone](flux-cone.md)
 - [Projected Flux Cone](projected-flux-cone.md)
 - [Is Elementary Mode](is-elementary-mode.md)
