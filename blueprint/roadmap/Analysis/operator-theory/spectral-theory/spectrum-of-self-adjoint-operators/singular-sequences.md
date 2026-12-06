@@ -27,12 +27,14 @@ In the other direction an ordinary resolvent point has a fortiori an inverse mod
 
 The two-sided inverse is important. For instance the isometry $S:e_n\mapsto e_{2n}$ on $\ell^2(\{1,2,\ldots\})$ has no approximate zero eigenvectors, yet its class has no right inverse. Indeed projecting $SB-I$ onto the odd coordinates gives minus the projection onto that infinite-dimensional space, which is not compact. Thus this identification with the Calkin spectrum cannot be asserted for an arbitrary bounded operator. For self-adjoint compact perturbations the [invariance already proved in the quotient](../../../not-yet-classified/essential-spectrum/essential-spectrum-add-compact.md) is also visible from (2): the same weakly null sequence still works.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Spectrum in the Calkin quotient](../../../not-yet-classified/essential-spectrum/essential-spectrum.md)
 - [Approximate eigenvalue](../approximate-point-spectrum/is-approximate-eigenvalue.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Invertibility of the shifted Calkin class](../../../not-yet-classified/essential-spectrum/not-mem-essential-spectrum-iff-is-unit.md)
 - [Compact operators send weakly null sequences to norm-null sequences](../../compact-and-fredholm/complete-continuity-of-compact-operators/tendsto-apply-of-is-compact-operator-of-2.md)
