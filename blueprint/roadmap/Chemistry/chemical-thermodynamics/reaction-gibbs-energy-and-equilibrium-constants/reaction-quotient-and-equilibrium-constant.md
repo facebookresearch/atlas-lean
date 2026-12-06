@@ -24,17 +24,13 @@ it is compared with.
 
 Undergraduate chemical thermodynamics; the quotient enters the Nernst equation of galvanic cells and the electrochemical equilibrium constants of redox reactions.
 
-## Depends on
-
-- [Chemical potential in terms of relative activity](chemical-potential-in-terms-of-relative-activity.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A definition. The logarithmic form follows from $\ln\prod a_i^{\nu_i}=\sum\nu_i\ln a_i$ for positive $a_i$. That, under the stated hypotheses, every state of reaction equilibrium of a given reaction at a given $T$ has the same quotient is a theorem, [the standard reaction Gibbs energy and the equilibrium constant](standard-reaction-gibbs-energy-and-equilibrium-constant.md); the definition of $K$ presupposes such a state.
+
+Statement prerequisites:
+
+- [Chemical potential in terms of relative activity](chemical-potential-in-terms-of-relative-activity.md)
 
 ## Sources
 
