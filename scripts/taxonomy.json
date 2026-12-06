@@ -24878,6 +24878,7 @@
   "WantedExt/Geometry/NewlanderNirenbergWanted": {"to": "Geometry/complex-and-symplectic-geometry", "title": "Newlander–Nirenberg theorem"},
   "WantedExt/Geometry/OptimalMoebiusWanted": {"to": "Geometry/curves-and-surfaces", "title": "Optimal paper Möbius band"},
   "WantedExt/Geometry/PicksTheoremWanted": {"to": "Geometry/discrete-geometry", "title": "Pick's theorem"},
+  "WantedExt/Geometry/PitotWanted": {"to": "Geometry/euclidean-geometry/polygons", "title": "Tangential and bicentric quadrilaterals"},
   "WantedExt/Geometry/PlatonicClassificationWanted": {"to": "Geometry/discrete-geometry", "title": "Platonic solids and regular polytopes"},
   "WantedExt/Geometry/Polyhedra/EulerPolyhedronFormulaWanted": {"to": "Geometry/discrete-geometry", "title": "Euler's polyhedron formula"},
   "WantedExt/Geometry/Polytope/FaceNumbersWanted": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Face numbers of convex polytopes"},

@@ -96328,6 +96328,7 @@
 "MathlibExt.Geometry.PicksTheoremWanted.Geometry.PicksTheorem.latPoly": "cb41a5e3f585e376",
 "MathlibExt.Geometry.PicksTheoremWanted.Geometry.PicksTheorem.pick": "3d1166d0e358f4fd",
 "MathlibExt.Geometry.PicksTheoremWanted.Geometry.PicksTheorem.toPlane": "5272977abaca0f01",
+"MathlibExt.Geometry.PitotWanted.exists_incircle_iff_opposite_dist_add_eq": "c6974176b8c7d6d4",
 "MathlibExt.Geometry.PlaneSpanningTreePartitionOpenGardenProblem37086Wanted.InGeneralPosition": "017a4ac1024ae588",
 "MathlibExt.Geometry.PlaneSpanningTreePartitionOpenGardenProblem37086Wanted.IsPlaneSpanningTreePartition": "95c569458e45c8d7",
 "MathlibExt.Geometry.PlaneSpanningTreePartitionOpenGardenProblem37086Wanted.planeSpanningTreePartition": "a3dbbb21b649ae65",
