@@ -16,6 +16,8 @@ An interpolation function computes that bit of the secret key from the public da
 
 ## Expansion
 
+Separate two proof prerequisites: the short threshold-Frege refutations of the split formulas, with their shared auxiliary variables (§§4–5 and §7, proof of Lemma 5.1), and the reduction invoked on p. 1943 to pass from computing the shared secret to factoring Blum integers. Neither prerequisite is the interpolation theorem itself.
+
 - *Automatability (a corollary).* Under the same factoring assumption, Bonet, Pitassi and Raz conclude in §6 (p. 1951) that “$\mathrm{TC}^0$-Frege as well as any system that can polynomially simulate $\mathrm{TC}^0$-Frege is not automatizable.”
 - *Proof of the implication.* The step from failure of feasible interpolation to nonautomatizability is Theorem 1.1 (p. 1941). Its statement does not list a closure hypothesis. In the proof, a satisfying assignment for the right-hand part is substituted into the joint refutation to obtain a short refutation of the left-hand part. That step needs [closure under restrictions](automatability-implies-interpolation.md); it is not a further hypothesis in the quoted corollary.
 - *Uniformity.*

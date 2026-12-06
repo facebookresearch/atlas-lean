@@ -10,6 +10,8 @@ An $\mathrm{AC}^0$ translation has the same interpolation function as $DH_m$. So
 
 ## Expansion
 
+Give the two stages of the proof their own statements: the polynomial-size threshold-Frege refutations of $DH_m$ used in Theorem 7.1 (p. 65), and the bounded-depth translation for polylogarithmic fan-in (Theorem 6.1, p. 59). Specify the input length and the proof-size bound in each; the identification of $m$ with $(\log n)^k$ belongs to their application.
+
 - *Automatability (a corollary).* Under the same Diffie–Hellman assumption, the source also concludes that bounded-depth Frege is not automatable. The [restriction argument](automatability-implies-interpolation.md) uses closure under substituting constants into a refutation; this is a step from the interpolation result, not a hypothesis of Theorem 7.1.
 - *Strength of the hypothesis.* The hypothesis concerns circuits, so it is nonuniform. It is stronger than the polynomial-size hardness assumed by Bonet, Pitassi and Raz for $\mathrm{TC}^0$-Frege.
 - *Other systems.* The source also notes that every system that p-simulates bounded-depth Frege, such as Frege or extended Frege, then lacks feasible interpolation.
