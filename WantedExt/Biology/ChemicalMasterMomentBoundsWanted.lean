@@ -47,7 +47,7 @@ def momentMatrixIndices (n d : ℕ) : Finset (Fin n → ℕ) :=
     (fun β => 2 * (∑ i, β i) ≤ d)
 
 /-- Localizing-matrix index set: multi-indices with `2 * |β| + 1 ≤ d`,
-i.e. `|β| ≤ ⌊(d-1)/2⌋`, stated so the set is empty when `d = 0`. -/
+i.e. `|β| ≤ ⌊(d-1)/2⌋`. -/
 def localMatrixIndices (n d : ℕ) : Finset (Fin n → ℕ) :=
   (Fintype.piFinset fun _ : Fin n => Finset.range (d + 1)).filter
     (fun β => 2 * (∑ i, β i) + 1 ≤ d)
@@ -86,9 +86,8 @@ def IsStationarySolution {n m : ℕ} (crn : StochasticCRN (Fin n) (Fin m))
     ∑ j ∈ Finset.univ.filter (fun j => crn.network.prod j ≤ x),
       π (crn.network.unfire j x) * crn.propensity j (crn.network.unfire j x)
 
-/-- The polynomial `g_α(x) = s(x) * Qx^α
-= ∑ j, b j x * ((x + v_j)^α - x^α)`, where `v_j = prod j - src j` is the net
-stoichiometric vector of reaction `j`. The shifted monomial is
+/-- The polynomial `g_α(x) = ∑ j, b j x * ((x + v_j)^α - x^α)`, where
+`v_j = prod j - src j` is the net stoichiometric vector of reaction `j`. The shifted monomial is
 `∏ i, (X i + C (prod - src))^α i`. -/
 noncomputable def gPoly {n m : ℕ} (N : ReactionNetwork (Fin n) (Fin m))
     (b : Fin m → MvPolynomial (Fin n) ℝ) (α : Fin n → ℕ) :
@@ -127,16 +126,14 @@ def spectrahedron {n m : ℕ} (N : ReactionNetwork (Fin n) (Fin m))
     Matrix.PosSemidef (momentMatrix y d) ∧
     ∀ i, Matrix.PosSemidef (localMatrix y d i)}
 
-/-- The SDP lower bound `L^{d'}_f = inf {f^T y : y ∈ E^{d'}}`, in `EReal` since
-the feasible values need not be bounded below. -/
+/-- The SDP lower bound `L^{d'}_f = inf {f^T y : y ∈ E^{d'}}`, in `EReal`. -/
 noncomputable def lowerBound {n m : ℕ} (N : ReactionNetwork (Fin n) (Fin m))
     (b : Fin m → MvPolynomial (Fin n) ℝ) (s : MvPolynomial (Fin n) ℝ)
     (d_b d_s : ℕ) (f : MvPolynomial (Fin n) ℝ) (d : ℕ) : EReal :=
   sInf {v : EReal | ∃ y ∈ spectrahedron N b s d_b d_s d,
     v = (dotTrunc (fun β => polyCoeff f β) y d : EReal)}
 
-/-- The SDP upper bound `U^{d'}_f = sup {f^T y : y ∈ E^{d'}}`, in `EReal` since
-the feasible values need not be bounded above. -/
+/-- The SDP upper bound `U^{d'}_f = sup {f^T y : y ∈ E^{d'}}`, in `EReal`. -/
 noncomputable def upperBound {n m : ℕ} (N : ReactionNetwork (Fin n) (Fin m))
     (b : Fin m → MvPolynomial (Fin n) ℝ) (s : MvPolynomial (Fin n) ℝ)
     (d_b d_s : ℕ) (f : MvPolynomial (Fin n) ℝ) (d : ℕ) : EReal :=
