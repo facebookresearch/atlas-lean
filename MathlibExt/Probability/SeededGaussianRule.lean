@@ -41,7 +41,10 @@ namespace MathlibExt.Probability
 open MeasureTheory ProbabilityTheory FiniteKernelLearner
 open scoped ENNReal
 
-/-- A rule with deterministic actions and unit-vector output after its seed is fixed. -/
+/-- A seeded rule for `T` labelled rows in dimension `d` with `2 ^ M` active states. For each
+seed `ξ` it gives the initial action `initial ξ`, taken before any row is read; the transition
+`transition ξ i q y`, the action taken in active state `q` on reading the labelled row `y` at
+time `i + 1`; and the unit-vector output `output ξ t` for each time–state tag `t`. -/
 structure SeededGaussianRule (Ξ : Type*) (d M T : ℕ) where
   /-- Time-zero decision before a row is read. -/
   initial : Ξ → Action M
@@ -103,8 +106,8 @@ variable [MeasurableSpace Ξ]
 tagged output are a.e.-measurable under `ρ`; each transition is a.e.-measurable under `ρ` times
 the reference law of a standard Gaussian row with an independent Lebesgue label (a reference
 law, not the observation law); the estimate for each fixed signal is a.e.-measurable under `ρ`
-times the Gaussian row law; and the estimate is a.e.-measurable jointly in the signal under
-`sphereLaw d` times that product. -/
+times the law of `T` independent standard Gaussian rows; and the estimate is a.e.-measurable
+jointly in the signal under `sphereLaw d` times that product. -/
 structure Admissible (K : SeededGaussianRule Ξ d M T) (ρ : Measure Ξ) : Prop where
   initial : AEMeasurable K.initial ρ
   transition : ∀ i q, AEMeasurable (fun z : Ξ × Observation d ↦ K.transition z.1 i q z.2)
@@ -116,8 +119,8 @@ structure Admissible (K : SeededGaussianRule Ξ d M T) (ρ : Measure Ξ) : Prop 
     ((sphereLaw d).prod (ρ.prod (SubsphereRegression.FixedStream.rowsLaw (Row d) T)))
 
 /-- Mass of the fixed-signal success event `{arccos ⟪s, ŝ⟫ ≤ ε}`, where `ŝ` is the estimate
-from the exactly labelled rows, under `ρ` times the standard Gaussian row law. It is the outer
-measure when the event is not measurable. -/
+from the exactly labelled rows, under `ρ` times the law of `T` independent standard Gaussian
+rows. It is the outer measure when the event is not measurable. -/
 noncomputable def fixedSuccess (K : SeededGaussianRule Ξ d M T) (ρ : Measure Ξ)
     [IsProbabilityMeasure ρ] (ε : ℝ) (s : UnitSphere d) : ℝ≥0∞ :=
   (ρ.prod (SubsphereRegression.FixedStream.rowsLaw (Row d) T))
@@ -125,8 +128,8 @@ noncomputable def fixedSuccess (K : SeededGaussianRule Ξ d M T) (ρ : Measure �
 
 /-- Mass of the success event `{arccos ⟪s, ŝ⟫ ≤ ε}`, where `ŝ` is the estimate from the exactly
 labelled rows, with the signal `s` drawn from `sphereLaw d`, under `sphereLaw d` times `ρ` times
-the standard Gaussian row law. It is the outer measure when the event is not measurable. The
-sphere prior is normalized in positive dimension. -/
+the law of `T` independent standard Gaussian rows. It is the outer measure when the event is not
+measurable. The sphere prior is normalized in positive dimension. -/
 noncomputable def sphereSuccess (K : SeededGaussianRule Ξ d M T) (ρ : Measure Ξ)
     [IsProbabilityMeasure ρ] (ε : ℝ) : ℝ≥0∞ :=
   ((sphereLaw d).prod (ρ.prod (SubsphereRegression.FixedStream.rowsLaw (Row d) T)))
