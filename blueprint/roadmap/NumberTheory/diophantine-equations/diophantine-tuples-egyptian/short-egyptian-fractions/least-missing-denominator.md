@@ -9,7 +9,9 @@ $$
 v(k)\le 1+k^{2^{k-1}}.
 $$
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Denominator bound for exact expansions](../denominator-le-pow-in-expansion-one.md)
 

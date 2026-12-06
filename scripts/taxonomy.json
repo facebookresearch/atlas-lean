@@ -25797,6 +25797,7 @@
   "WantedExt/NumberTheory/ShiftedBehrendSequenceErdosProblem26Wanted": {"to": "NumberTheory/arithmetic-functions/special-integer-classes", "title": "Behrend sequences"},
   "WantedExt/NumberTheory/ShiftedReciprocalSumIrrationalErdosProblem266Wanted": {"to": "NumberTheory/diophantine-approximation/transcendence-irrationality", "title": "Irrationality of arithmetic series"},
   "WantedExt/NumberTheory/ShiftedZetaMomentsAMR117Problem0006Wanted": {"to": "NumberTheory/zeta-l-functions/riemann-zeta", "title": "Moments and subconvexity of the zeta function"},
+  "WantedExt/NumberTheory/ShortEgyptianFractionsMissingDenominatorWanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Short Egyptian fractions"},
   "WantedExt/NumberTheory/SierpinskiMersenneWanted": {"to": "NumberTheory/primes-primality/special-primes", "title": "Sierpiński and Riesel numbers"},
   "WantedExt/NumberTheory/SierpinskiRieselRepdigitsWanted": {"to": "NumberTheory/primes-primality/special-primes", "title": "Sierpiński and Riesel numbers"},
   "WantedExt/NumberTheory/SignSequenceDiscrepancyErdosProblem67Wanted": {"to": "NumberTheory/arithmetic-functions/multiplicative-functions", "title": "Completely multiplicative functions"},

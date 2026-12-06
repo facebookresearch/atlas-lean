@@ -58819,6 +58819,7 @@
 "EgyptianFraction.expansionLengths": "e52e01523a8e40be",
 "EgyptianFraction.leastMissingDenominator": "93ebc582df7c8c54",
 "EgyptianFraction.leastMissingDenominator_eq_of_gap": "39cc8a14a4c3cad9",
+"EgyptianFraction.least_missing_denominator_semantics": "eb90bea8854b1176",
 "EgyptianFraction.least_missing_denominator_spec": "510d395b4b6c3255",
 "EgyptianFraction.mem_exactExpansionDenominators_iff": "584143b9b35b6a70",
 "EgyptianFraction.one_expansions_finite_and_bounded": "cc74e4016c6350d7",
