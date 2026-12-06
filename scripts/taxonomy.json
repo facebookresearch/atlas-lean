@@ -22987,6 +22987,7 @@
   "WantedExt/Biology/Ecology/SmithFretwellWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
   "WantedExt/Biology/Ecology/TreeGrassFireWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/Ecology/ZeroDeterminantStrategyWanted": {"to": "Biology/population-dynamics", "title": "Zero-determinant strategies in iterated games"},
+  "WantedExt/Biology/EigenRotationWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/Epidemiology/AgeStructuredSIRVaccinationWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
   "WantedExt/Biology/Epidemiology/TimeModulatedHawkesWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/EpisodeSupportWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Omics, imaging and network data analysis"},
