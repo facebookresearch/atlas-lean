@@ -35,8 +35,6 @@ parent and offspring, half sibs, grandparent and grandchild, and uncle and nephe
 * `Pedigree.ibdPairs`, `Pedigree.ibdIndicator`, `Pedigree.ibdCoeff`: the number of IBD pairs
   of gene copies, the indicators `k̆_m` and the probabilities `k_m`.
 * `Pedigree.actualRelationship`: the actual relationship `R̆ = k̆₂ + k̆₁ / 2`.
-* `Pedigree.fullSibs`, `Pedigree.halfSibs`, `Pedigree.grandparentGrandchild`,
-  `Pedigree.uncleNephew`: the pedigrees of the examples.
 
 ## Main results
 
@@ -54,9 +52,15 @@ parent and offspring, half sibs, grandparent and grandchild, and uncle and nephe
   outcome, so each copy of `i` is IBD to at most one copy of `j`.
 * At `r` completely linked loci every gene copy is inherited through the same Mendelian coin at
   all loci: the coin outcomes at the loci have the law of `ω ↦ (ω, …, ω)` under the coin law.
-* The examples count coin outcomes with `decide +kernel`, after rewriting `Pedigree.origin`, a
-  well-founded recursion, to an explicit formula for pedigrees whose grandparents are founders.
-  Pedigrees of at most six individuals keep each count at no more than `4 ^ 6` outcomes.
+* `Pedigree.coinLaw` is the law of the Mendelian coins alone. `Pedigree.geneDropMeasure`
+  (`Domains.Biology.StatisticalGenetics.KinshipIBD`) draws the same uniform coins together with a
+  reference allele for every founder copy; the IBD indicators here depend on the coins only.
+* The examples live on the undocumented pedigrees `Pedigree.fullSibs`, `Pedigree.halfSibs`,
+  `Pedigree.grandparentGrandchild` and `Pedigree.uncleNephew`, in which the individuals not named
+  as children are founders. They count coin outcomes with `decide +kernel`, after rewriting
+  `Pedigree.origin`, a well-founded recursion, to an explicit formula for pedigrees whose
+  grandparents are founders. Pedigrees of at most six individuals keep each count at no more than
+  `4 ^ 6` outcomes.
 
 ## References
 
@@ -87,13 +91,15 @@ instance (n : ℕ) : IsProbabilityMeasure (coinLaw n) := by
 variable (P : Pedigree n)
 
 /-- **Number of IBD pairs of gene copies.** For individuals $i$ and $j$ of a pedigree and a coin
-outcome $\omega$, the number of pairs $(a, b)$ of a gene copy $a$ of $i$ and a gene copy $b$ of
-$j$ that descend from the same founder copy under $\omega$, that is, are identical by descent.
+outcome $\omega$, the number of pairs $(a, b)$ of a gene copy $a$ of $i$ and a gene copy $b$ of $j$
+that descend from the same founder copy under $\omega$, that is, are identical by descent.
 
-Source: introduced here, to count the pairs of alleles that two individuals share identical by
-descent, as in W. G. Hill and B. S. Weir, *Variation in actual relationship as a consequence of
-Mendelian sampling and linkage*, Genet. Res. 93 (2011) 47–64, numbering of the author manuscript on
-PubMed Central, PMC3070763 (the version read): Section 2(i). -/
+The source's version: Hill and Weir consider two non-inbred individuals, which share zero, one or
+two pairs of alleles identical by descent at a locus.
+
+Source: introduced here; W. G. Hill and B. S. Weir, *Variation in actual relationship as a
+consequence of Mendelian sampling and linkage*, Genet. Res. 93 (2011) 47–64, numbering of the author
+manuscript on PubMed Central, PMC3070763 (the version read): Section 2(i). -/
 def ibdPairs (i j : Fin n) (ω : Coins n) : ℕ :=
   (Finset.univ.filter fun ab : Fin 2 × Fin 2 => P.origin ω (i, ab.1) = P.origin ω (j, ab.2)).card
 
@@ -102,10 +108,12 @@ $\omega$, the indicator $\breve k_m(\omega)$, equal to $1$ if exactly $m$ of the
 gene copy of $i$ and a gene copy of $j$ are identical by descent under $\omega$, and to $0$
 otherwise.
 
+The source's version: Hill and Weir define the indicators $\breve k_m$ of sharing exactly $m$ pairs
+of alleles identical by descent for two non-inbred individuals.
+
 Source: W. G. Hill and B. S. Weir, *Variation in actual relationship as a consequence of Mendelian
 sampling and linkage*, Genet. Res. 93 (2011) 47–64, numbering of the author manuscript on PubMed
-Central, PMC3070763 (the version read): Section 2(i), the indicators $\breve k_m$ of sharing exactly
-$m$ pairs of alleles identical by descent, which they define for two non-inbred individuals. -/
+Central, PMC3070763 (the version read): Section 2(i). -/
 noncomputable def ibdIndicator (i j : Fin n) (m : Fin 3) (ω : Coins n) : ℝ :=
   if P.ibdPairs i j ω = m then 1 else 0
 
@@ -114,22 +122,25 @@ expectation $k_m = E(\breve k_m)$ of the IBD-sharing indicator under the gene-dr
 coins: the probability that exactly $m$ of the four pairs of a gene copy of $i$ and a gene copy of
 $j$ are identical by descent.
 
+The source's version: Hill and Weir define the probabilities $k_m$, the expected values of the
+$\breve k_m$, for two non-inbred individuals; they depend on the pedigree.
+
 Source: W. G. Hill and B. S. Weir, *Variation in actual relationship as a consequence of Mendelian
 sampling and linkage*, Genet. Res. 93 (2011) 47–64, numbering of the author manuscript on PubMed
-Central, PMC3070763 (the version read): Section 2(i), the probabilities $k_m$, the expected values
-of the $\breve k_m$, which they define for two non-inbred individuals. -/
+Central, PMC3070763 (the version read): Section 2(i). -/
 noncomputable def ibdCoeff (i j : Fin n) (m : Fin 3) : ℝ :=
   ∫ ω, P.ibdIndicator i j m ω ∂coinLaw n
 
-/-- **Actual relationship at one locus.** For individuals $i$ and $j$ and a coin outcome
-$\omega$, the actual relationship
-$\breve R(\omega) = \breve k_2(\omega) + \tfrac12 \breve k_1(\omega)$, in terms of the IBD-sharing
-indicators.
+/-- **Actual relationship at one locus.** For individuals $i$ and $j$ and a coin outcome $\omega$,
+the actual relationship $\breve R(\omega) = \breve k_2(\omega) + \tfrac12 \breve k_1(\omega)$, in
+terms of the IBD-sharing indicators.
 
-Source: W. G. Hill and B. S. Weir, *Variation in actual relationship as a consequence of
-Mendelian sampling and linkage*, Genet. Res. 93 (2011) 47–64, numbering of the author manuscript on
-PubMed Central, PMC3070763 (the version read): Section 2(i), the actual relationship $\breve R$,
-which they define for two non-inbred individuals. -/
+The source's version: Hill and Weir define the actual relationship $\breve R$ for two non-inbred
+individuals.
+
+Source: W. G. Hill and B. S. Weir, *Variation in actual relationship as a consequence of Mendelian
+sampling and linkage*, Genet. Res. 93 (2011) 47–64, numbering of the author manuscript on PubMed
+Central, PMC3070763 (the version read): Section 2(i). -/
 noncomputable def actualRelationship (i j : Fin n) (ω : Coins n) : ℝ :=
   P.ibdIndicator i j 2 ω + P.ibdIndicator i j 1 ω / 2
 
@@ -498,13 +509,14 @@ where the individuals not named as children are founders:
   full sibs, children of two founders, and the child of the other with a further founder, have
   $k_1 = k_0 = \tfrac12$ and $\operatorname{SD}(\breve R) = \tfrac14$.
 
+The source's version: Hill and Weir state these results for two non-inbred individuals, with
+$k_0, k_1, k_2$ the probabilities, which depend on the pedigree, of sharing zero, one or two pairs
+of alleles identical by descent, and list the values of the examples in Table 1; they note that the
+single-locus results also apply if the loci are completely linked.
+
 Source: W. G. Hill and B. S. Weir, *Variation in actual relationship as a consequence of Mendelian
 sampling and linkage*, Genet. Res. 93 (2011) 47–64, numbering of the author manuscript on PubMed
-Central, PMC3070763 (the version read): Section 2(i), Equation (1) and Table 1. Their version is for
-two non-inbred individuals, with $k_0, k_1, k_2$ the probabilities of sharing zero, one or two pairs
-of alleles identical by descent, which depend on the pedigree; they note that the single-locus
-results also apply if the loci are completely linked. Here only $j$ needs to be non-inbred, and the
-probabilities come from gene dropping on the pedigree. -/
+Central, PMC3070763 (the version read): Section 2(i), Equation (1) and Table 1. -/
 theorem variance_actualRelationship (P : Pedigree n) {i j : Fin n} (hj : P.inbreeding j = 0) :
     (∀ ω, ∃! m : Fin 3, P.ibdIndicator i j m ω = 1) ∧
     (∀ m, Var[P.ibdIndicator i j m; coinLaw n] = P.ibdCoeff i j m * (1 - P.ibdCoeff i j m)) ∧
