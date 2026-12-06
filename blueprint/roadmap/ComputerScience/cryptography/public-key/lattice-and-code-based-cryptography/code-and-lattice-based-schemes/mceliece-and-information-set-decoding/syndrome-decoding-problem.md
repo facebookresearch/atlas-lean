@@ -8,7 +8,7 @@ Let $1 \le k < n$ and $1 \le t \le n$ be integers, and let $r = n - k$. Denote b
 - **Decision Syndrome Decoding** ($\mathrm{DSD}(n, k, t)$): distinguish the distribution $(H, H e^{\mathsf T})$ from $(H, u)$ where $u \leftarrow \mathbb{F}_2^r$ is uniform and independent of $H$.
 - **Goppa Code Indistinguishability**: for parameter families $(n(\lambda), m(\lambda), t(\lambda))$ with $r = m t < n$, distinguish the scrambled (or systematic) parity-check matrix of a uniformly random irreducible binary Goppa code $\Gamma(L, g)$ from a uniformly random full-rank binary parity-check matrix of the same dimensions.
 
-Worst-case binary syndrome decoding is NP-complete (Berlekamp–McEliece–van Tilborg, 1978); cryptographic assumptions posit that $\mathrm{SD}(n, k, t)$ and Goppa indistinguishability are hard on average for polynomial-time (classical or quantum) adversaries in the cryptographically relevant weight regime.
+The decision version of binary syndrome decoding is NP-complete (Berlekamp–McEliece–van Tilborg, 1978, Theorem 1); cryptographic assumptions posit that $\mathrm{SD}(n, k, t)$ and Goppa indistinguishability are hard on average for polynomial-time (classical or quantum) adversaries in the cryptographically relevant weight regime.
 
 ## Depends on
 
