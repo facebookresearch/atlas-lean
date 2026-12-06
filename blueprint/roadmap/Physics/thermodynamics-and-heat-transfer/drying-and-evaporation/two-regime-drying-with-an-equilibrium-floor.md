@@ -12,10 +12,6 @@ In particular $X_0=X_c$ has no interior switch and requires no matching with an 
 $X_0=X_{\mathrm{eq}}$ is constant. Initial moisture below equilibrium is outside this drying-only statement.
 The constant and linear falling-rate laws are stipulated empirical models; the cited source describes the drying regimes, not these exact rate constants.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - *AENG 252* (drying and storage engineering), Lecture 5, drying rate periods, critical and equilibrium moisture content, <http://eagri.org/eagri50/AENG252/lec14.html>.
