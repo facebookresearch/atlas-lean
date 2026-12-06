@@ -54,7 +54,8 @@ variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C] [BraidedCat
 
 local notation "D[" a "]" => higherInfinitesimalsTuple R k a
 
-private theorem pow_idealOfVars_le_ker_aeval {T : C} (x : T ⟶ D[n]) :
+/-- On a tuple of order `k`, evaluation kills the `(k+1)`-st power of the ideal of variables. -/
+theorem pow_idealOfVars_le_ker_aeval {T : C} (x : T ⟶ D[n]) :
     MvPolynomial.idealOfVars (Fin n) (T ⟶ R) ^ (k + 1) ≤
       RingHom.ker (MvPolynomial.aeval (fun i ↦ x ≫ coord R k n i)).toRingHom := by
   rw [MvPolynomial.pow_idealOfVars_eq_span, Ideal.span_le]
