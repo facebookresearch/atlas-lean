@@ -35,12 +35,32 @@ private theorem decreasing_eval_ne_zero :
 private theorem increasing_realRooted :
     (((increasing.map Polynomial.C + Matrix.of fun _ _ => Polynomial.X).permanent :
       Polynomial ℝ).map (algebraMap ℝ ℂ)).IsRealRooted := by
-  apply isRealRooted_permanent_add_X_of_monotone
-  intro j
-  rw [Fin.monotone_iff_le_succ]
-  intro i
-  fin_cases i
-  fin_cases j <;> norm_num [increasing]
+  have hperms : (Finset.univ : Finset (Equiv.Perm (Fin 2))) = {1, Equiv.swap 0 1} := by decide
+  have hne : (1 : Equiv.Perm (Fin 2)) ≠ Equiv.swap 0 1 := by decide
+  have hexpand :
+      (increasing.map Polynomial.C + Matrix.of fun _ _ => Polynomial.X).permanent =
+        (-1 + Polynomial.X) * (2 + Polynomial.X) +
+          (2 + Polynomial.X) * (1 + Polynomial.X) := by
+    simp [Matrix.permanent, hperms, hne, Fin.prod_univ_two, increasing, Polynomial.C_ofNat]
+  have hfact : ((increasing.map Polynomial.C + Matrix.of fun _ _ => Polynomial.X).permanent :
+      Polynomial ℝ).map (algebraMap ℝ ℂ)
+      = Polynomial.C 2 * Polynomial.X * (Polynomial.X + Polynomial.C 2) := by
+    have h2 : (algebraMap ℝ ℂ) (2 : ℝ) = 2 := by simp
+    rw [hexpand]
+    simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_X, Polynomial.map_neg,
+      Polynomial.map_one, Polynomial.map_C, Polynomial.map_ofNat, h2, Polynomial.C_ofNat]
+    ring_nf
+  rw [hfact]
+  have hC2 : (Polynomial.C (2 : ℂ)) ≠ 0 := Polynomial.C_ne_zero.mpr (by norm_num)
+  have hX : (Polynomial.X : Polynomial ℂ) ≠ 0 := Polynomial.X_ne_zero
+  have hXC : (Polynomial.X + Polynomial.C (2 : ℂ)) ≠ 0 :=
+    (Polynomial.monic_X_add_C (2 : ℂ)).ne_zero
+  intro z hz
+  rw [Polynomial.roots_mul (mul_ne_zero (mul_ne_zero hC2 hX) hXC),
+    Polynomial.roots_mul (mul_ne_zero hC2 hX), Polynomial.roots_C,
+    Polynomial.roots_X, Polynomial.roots_X_add_C] at hz
+  simp only [Multiset.zero_add, Multiset.mem_add, Multiset.mem_singleton] at hz
+  rcases hz with rfl | rfl <;> norm_num
 
 /-- This concrete application has a root, so the real-rootedness check is nonvacuous. -/
 private theorem increasing_zero_mem_roots :
@@ -63,9 +83,9 @@ private theorem increasing_zero_mem_roots :
 /-- For zero rows and columns the permanent is the constant polynomial one. -/
 private theorem empty_realRooted :
     (1 : Polynomial ℂ).IsRealRooted := by
-  let A : Matrix (Fin 0) (Fin 0) ℝ := fun i _ => Fin.elim0 i
-  simpa only [Matrix.permanent_isEmpty, Polynomial.map_one] using
-    isRealRooted_permanent_add_X_of_monotone A (fun j => Fin.elim0 j)
+  intro z hz
+  rw [Polynomial.roots_one] at hz
+  exact (Multiset.notMem_zero z hz).elim
 
 /-- The identity matrix is outside the increasing-column hypothesis. -/
 private theorem identity_not_monotone :
