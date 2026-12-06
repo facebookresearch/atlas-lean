@@ -8,7 +8,7 @@ Consider Perturbed Gradient Descent $\mathrm{PGD}(x_0, \ell, \rho, \varepsilon, 
 
 - if $\|\nabla f(x_t)\|_2 \le g_{\mathrm{thres}}$ and more than $t_{\mathrm{thres}}$ steps have passed since the last perturbation, it records $\tilde{x} = x_t$ and replaces $x_t$ by $\tilde{x} + \xi_t$ with $\xi_t \sim \operatorname{Unif}(B_r(0))$;
 - if exactly $t_{\mathrm{thres}}$ steps have passed since the last perturbation and $f(x_t) - f(\tilde{x}) > -f_{\mathrm{thres}}$, it stops and returns $\tilde{x}$;
-- otherwise it takes the step $x_{t+1} = x_t - \eta \nabla f(x_t)$.
+- then, unless it stopped, it takes the step $x_{t+1} = x_t - \eta \nabla f(x_t)$.
 
 Then there is an absolute constant $c_{\max}$ such that for every $\delta > 0$, every $\varepsilon \le \ell^2 / \rho$, every upper bound $\Delta_f \ge f(x_0) - f^*$ and every constant $c \le c_{\max}$, with probability at least $1 - \delta$, PGD returns an $(\varepsilon, \sqrt{\rho \varepsilon})$-second-order stationary point ($\|\nabla f(x)\|_2 \le \varepsilon$ and $\lambda_{\min}(\nabla^2 f(x)) \ge -\sqrt{\rho \varepsilon}$) and terminates within
 

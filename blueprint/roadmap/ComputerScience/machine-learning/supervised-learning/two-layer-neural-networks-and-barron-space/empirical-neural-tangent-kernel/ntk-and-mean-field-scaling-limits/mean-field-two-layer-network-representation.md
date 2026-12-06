@@ -16,7 +16,7 @@ $$
 f_{\mu_m}(x) = \frac{1}{m} \sum_{j=1}^{m} \Phi(\theta_j, x).
 $$
 
-Given a data distribution $\mathcal{D}$ on $\mathcal{X} \times \mathbb{R}$ with $\mathbb{E}[y^2] < \infty$ and squared loss, the population risk functional is defined for every $\mu$ with $\int_\Theta \mathbb{E}[\Phi(\theta, x)^2]\, d\mu(\theta) < \infty$ by
+Given a data distribution $\mathcal{D}$ on $\mathcal{X} \times \mathbb{R}$ and squared loss, the page assumes $\mathbb{E}[y^2] < \infty$ and defines the population risk functional for every $\mu$ with $\int_\Theta \mathbb{E}[\Phi(\theta, x)^2]\, d\mu(\theta) < \infty$ by
 
 $$
 R(\mu) = \frac{1}{2} \mathbb{E}_{(x, y) \sim \mathcal{D}}\bigl[(f_\mu(x) - y)^2\bigr] = \frac{1}{2} \mathbb{E}[y^2] + \int_{\Theta} V(\theta)\, d\mu(\theta) + \frac{1}{2} \int_{\Theta \times \Theta} U(\theta, \theta')\, d\mu(\theta)\, d\mu(\theta'),
