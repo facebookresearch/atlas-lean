@@ -52,8 +52,6 @@ D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algori
 
 namespace MetaMathlibExt.Complexity.NPComplete.PartitionIntoFourCyclesPlanar
 
-
-
 open MetaMathlibExt.Complexity.NPComplete.PartitionIntoIsomorphicSubgraphs
   (PartitionIntoIsomorphicSubgraphsInstance Graph PartitionIntoIsomorphicSubgraphsFeasible)
 
