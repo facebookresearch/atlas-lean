@@ -2249,6 +2249,7 @@
   "WantedExt/Logic/PseudointersectionHierarchyAMR133Problem0046Wanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Pseudo-intersection and tower numbers"},
   "WantedExt/Logic/QuantifiedAnnouncementsCommonKnowledgeWanted": {"to": "Logic/modal-logic", "title": "Epistemic logic"},
   "WantedExt/Logic/StepwiseRemovalWanted": {"to": "Logic/modal-logic", "title": "Modal logics of model change"},
+  "WantedExt/Logic/StrategyLogicImperfectInformationWanted": {"to": "Logic/temporal-logic", "title": "Strategy logic"},
   "WantedExt/Logic/TreeIterationEqualLevelWanted": {"to": "Logic/model-theory", "title": "Undecidable theories"},
   "WantedExt/ModelTheory/AdditivePolynomialsDiophantineAIMLogicProblem118Wanted": {"to": "Logic/model-theory", "title": "Diophantine definability with additive polynomials"},
   "WantedExt/ModelTheory/AlmostAllFiniteGroupsTheoryKourovka18Problem18Wanted": {"to": "Logic/model-theory", "title": "Theory of almost all finite groups"},
