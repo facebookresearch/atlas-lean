@@ -12,7 +12,9 @@ The weighted mass is $M[g]=\int_0^\infty|g(t)|V(t)\,dt$. When absolutely converg
 
 The order-zero series above is the even-power form of the linked definition. The Laplace identity comes from integrating its nonnegative series term by term. In the second difference defining $V$, the constant and linear terms cancel. Since $c\ge40$ gives $a\ge2$, convexity of $\alpha\mapsto\alpha^k$ on $[0,\infty)$ makes every coefficient with $k\ge2$ nonnegative in (2.13). The quadratic term is $8\pi^4t^2$, which gives the lower bound for $t\ge0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Modified Bessel function of order zero](../../../Analysis/special-functions/elementary-transcendental-functions/modified-bessel-functions-of-the-first-kind/modified-bessel-i-zero.md).
 
