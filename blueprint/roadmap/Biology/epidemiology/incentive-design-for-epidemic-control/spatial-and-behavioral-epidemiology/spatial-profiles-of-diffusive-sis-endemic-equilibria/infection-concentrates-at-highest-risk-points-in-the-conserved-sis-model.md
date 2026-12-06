@@ -4,7 +4,7 @@ On $(0, L)$ with homogeneous Neumann boundary conditions, consider the mass-acti
 
 $$S_t - d_S S_{xx} = -\beta(x) S I + \gamma(x) I, \qquad I_t - d_I I_{xx} = \beta(x) S I - \gamma(x) I,$$
 
-with positive constants $d_S, d_I$ and positive Hölder continuous $\beta, \gamma$ on $[0, L]$. The total population $N = \int_0^L (S + I)\,dx$ is conserved. An endemic equilibrium (EE) is a positive solution of the steady-state system with $\int_0^L (S + I)\,dx = N$. Let
+with positive constants $d_S, d_I$ and positive Hölder continuous $\beta, \gamma$ on $[0, L]$. The total population is $N = \int_0^L (S + I)\,dx$. An endemic equilibrium (EE) is a positive solution of the steady-state system with $\int_0^L (S + I)\,dx = N$. Let
 
 $$k(x) = \frac{\gamma(x)}{\beta(x)}, \qquad k_{\min} = \min_{[0, L]} k, \qquad \Theta_k = \{x \in [0, L] : k(x) = k_{\min}\},$$
 
@@ -19,11 +19,11 @@ $$-\hat I_{xx} = \frac{\beta(x)}{d_S}(\hat a - \hat I)\hat I \ \text{ in } (\var
 
 and the constant $\hat a > 0$ is determined by the integral constraint.
 
-Thus, when infected individuals barely move, the susceptible density flattens to the minimum risk value and all of the infection mass $N - L k_{\min}$ sits on the highest-risk set.
+Thus, when infected individuals barely move, the susceptible density flattens to the minimum risk value, and in the two cases above all of the infection mass $N - L k_{\min}$ sits on the highest-risk set.
 
 ## Expansion
 
-Adding the steady-state equations gives $(d_S S + d_I I)_{xx} = 0$ with Neumann data, so $d_S S + d_I I$ is a constant. Wherever $I$ stays of order one this forces $S$ to a constant; the $I$ equation $-d_I I_{xx} = \beta(S - k) I$ with $d_I \to 0$ then rules out positive mass where $S > k$, and a sub/super-solution comparison shows $S$ cannot stay above $k_{\min}$. Mass conservation gives the total infected mass $N - L k_{\min}$, which concentrates where $k = k_{\min}$. On an interval of highest risk, writing $S = (C - d_I I)/d_S$ and dividing the $I$ equation by $d_I$ gives the logistic limit problem with $\hat a = \lim (C - d_S k_{\min})/d_I$. This sharpens an earlier result that only gave $\min k \le \hat S \le \max k$ and an unidentified limiting Radon measure.
+Adding the steady-state equations gives $(d_S S + d_I I)_{xx} = 0$ with Neumann data, so $d_S S + d_I I$ is a constant. Wherever $I$ stays of order one this forces $S$ to a constant; the $I$ equation $-d_I I_{xx} = \beta(S - k) I$ with $d_I \to 0$ then rules out positive mass where $S > k$, and a sub/super-solution comparison shows $S$ cannot stay above $k_{\min}$. Mass conservation gives the total infected mass $N - L k_{\min}$, which concentrates where $k = k_{\min}$. On an interval of highest risk, writing $S = (C - d_I I)/d_S$ and dividing the $I$ equation by $d_I$ gives the logistic limit problem.
 
 ## Sources
 
