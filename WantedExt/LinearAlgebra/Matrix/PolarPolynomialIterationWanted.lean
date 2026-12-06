@@ -13,6 +13,7 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.Normed
 public import MathlibExt.LinearAlgebra.Matrix.Factorizations.Polar
 public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialIteration
+public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialIterationPolarNewtonSchulzNormalized
 
 /-!
 # Singular-value calculus and convergence of odd polar iterations
@@ -47,20 +48,6 @@ public theorem_wanted tendsto_polarNewtonSchulz_iterate_of_compact_svd
     (V : Matrix (Fin n) (Fin r) ℝ) (s : Fin r → ℝ) (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
     (hX : X = U * diagonal s * Vᵀ) (hs : ∀ i, s i ∈ Ioo 0 (Real.sqrt 3)) :
     Tendsto (fun k : ℕ => (polarNewtonSchulz^[k]) X) atTop (𝓝 X.polarFactor)
-
-open scoped Matrix.Norms.Frobenius in
-/-- Dividing a nonzero matrix by its Frobenius norm puts every positive singular value in
-$(0,1]$ and preserves its canonical polar factor. The cubic Newton–Schulz iteration started
-from this normalized matrix converges to the original canonical factor. This follows from
-the singular-value reduction in *The Polar Express*, arXiv:2505.16932v5, §2, together with
-the Frobenius bound on each singular value. -/
-public theorem_wanted polarNewtonSchulz_normalized (G : Matrix (Fin m) (Fin n) ℝ) (hG₀ : G ≠ 0)
-    (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ) (s : Fin r → ℝ)
-    (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) (hG : G = U * diagonal s * Vᵀ)
-    (hs : ∀ i, 0 < s i) :
-    let X : Matrix (Fin m) (Fin n) ℝ := ‖G‖⁻¹ • G
-    (∀ i, s i / ‖G‖ ∈ Ioc 0 1) ∧ X.polarFactor = G.polarFactor ∧
-      Tendsto (fun k : ℕ => (polarNewtonSchulz^[k]) X) atTop (𝓝 G.polarFactor)
 
 open scoped Matrix.Norms.L2Operator in
 /-- Let $m,n\ge 1$ be integers and $0<l\le u$. Among real $m\times n$ matrices whose full
