@@ -6,9 +6,10 @@ sampling; let $p_j$, $q_j = 1 - p_j$, $p_k$ and $q_k = 1 - p_k$ be the allele fr
 
 $$D_{jk} = \mathrm{freq}(P_jP_k)\,\mathrm{freq}(Q_jQ_k) - \mathrm{freq}(P_jQ_k)\,\mathrm{freq}(Q_jP_k)$$
 
-its linkage disequilibrium. After the census the population undergoes selection, in which $Q_j$ and $P_j$ have the
-relative fitnesses $(1 - s_j/2) : (1 + s_j/2)$, $Q_k$ and $P_k$ the relative fitnesses $(1 - s_k/2) : (1 + s_k/2)$,
-and fitnesses multiply between the loci, and then random mating and meiosis, which produce haploid propagules. The
+its [linkage disequilibrium](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md). After the
+census the population undergoes selection, in which $Q_j$ and $P_j$ have the relative fitnesses
+$(1 - s_j/2) : (1 + s_j/2)$, $Q_k$ and $P_k$ the relative fitnesses $(1 - s_k/2) : (1 + s_k/2)$, and fitnesses
+multiply between the loci, and then random mating and meiosis, which produce haploid propagules. The
 propagules' chromosome frequencies are deterministic: they are the frequencies with the allele frequencies and
 linkage disequilibrium
 
@@ -28,6 +29,9 @@ Otto call $1 \pm s_j/2$ and $1 \pm s_k/2$ relative fitnesses and $r_{jk}$ a reco
 
 ## Depends on
 
+- [Linkage disequilibrium of a two-locus gamete law](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq.md)
+- [Haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)
+- [Random mating with recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md)
 - [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
 
 ## Remarks
@@ -36,10 +40,12 @@ The life cycle, the fitnesses, the census and the sampling are those of Barton a
 assumes either that the population is haploid or that fitnesses in a diploid population are multiplicative within
 as well as between loci (Barton and Otto, p. 2356). The formulas for $p_j^*$, $p_k^*$, $D_{jk}^*$ and $\bar W$ are
 their (A1), (A2a) and (A2b), with $p_k^*$ obtained from (A2a) by interchanging $j$ and $k$, as they say, and the
-terms $\zeta_j$, $\zeta_k$ and $\zeta_{jk}$ for the perturbations caused by sampling left out; they call these
-equations exact and valid for strong selection and strong linkage disequilibrium
-(p. 2367), and they describe the sampling as following a multinomial distribution as in the standard Wright–Fisher
-model (p. 2368). Compare
+terms $\zeta_j$, $\zeta_k$ and $\zeta_{jk}$ for the perturbations caused by sampling left out. They print (A2a) and
+(A2b) among three-locus recursions whose other equations, (A2c)–(A2e), follow a modifier of recombination at a
+third locus $i$, to linear order in its small effect $\delta r_{j,k|i}$; (A1), (A2a) and (A2b) as printed contain no
+term in the modifier, and the page takes them without the modifier's equations. They call these equations exact
+and valid for strong selection and strong linkage disequilibrium (p. 2367), and they describe the sampling as
+following a multinomial distribution as in the standard Wright–Fisher model (p. 2368). Compare
 [A finite haploid selection–recombination Wright–Fisher chain](two-locus-finite-wright-fisher-with-selection-an.md).
 
 With multiplicative fitnesses, selection does not create linkage disequilibrium where none exists initially, so in
