@@ -213,7 +213,8 @@ example : EvalPA (twoHoles.plug tt) tt :=
 
 example : ApproxPA (tt : Tm [] Ty.o) tt := ApproxPA.refl _
 
-/-! The predecessor and the zero test in the standard model: strict, undefined predecessor at `0`. -/
+/-! The predecessor and the zero test in the standard model: both strict, and the predecessor is
+undefined at `0`. -/
 
 example (η : Env []) : denote pred η (Part.some 0) = Part.none := by
   show predFun (Part.some 0) = Part.none
