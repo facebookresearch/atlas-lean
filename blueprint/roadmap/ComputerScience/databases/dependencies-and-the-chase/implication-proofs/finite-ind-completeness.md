@@ -4,12 +4,14 @@ Over a finite schema and a countably infinite value domain, let $F$ be a set of 
 
 To see why finite instances suffice, start with one source row for $\sigma$: give its $m$ selected positions distinct markers and all unselected positions a default value different from the markers. Leave all other extents empty. For a missing witness to an IND of $F$, copy the required coordinates into a new target row and use the default elsewhere. There are only finitely many possible rows over these $m+1$ values, so adding missing witnesses stops at a finite instance satisfying $F$. By induction on insertions, any ordered selection of marker positions in a generated row has a derivation of its inclusion from the corresponding positions of the seed: use IND1 at the seed, then IND2 and IND3 at a copied row. A target witness for the seed at termination therefore yields a derivation of $\sigma$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Syntax of an inclusion dependency](../ind.md)
 - [Finite implication of dependencies](../finitely-implies.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [A joint witness for a projected row](../holds-in-iff-exists-row.md)
 - [Finite extents and finite active domain](../is-finite-iff-finite-active-domain.md)

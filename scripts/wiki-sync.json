@@ -35294,6 +35294,7 @@
 "Cslib.Databases.HoldsBefore": "4adfde0949a9d17a",
 "Cslib.Databases.IND": "990c88fe0d2b197e",
 "Cslib.Databases.IND.HoldsIn": "71fa3f593d7ac0c2",
+"Cslib.Databases.IND.finite_completeness": "f68870faf5d88913",
 "Cslib.Databases.IND.holdsIn_iff_exists_row": "925ed6b4f0815753",
 "Cslib.Databases.IND.holdsIn_refl": "21452c69fe84203b",
 "Cslib.Databases.IND.holdsIn_reindex": "ca9ca2d089ba2db1",
