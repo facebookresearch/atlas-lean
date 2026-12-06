@@ -8,14 +8,6 @@ $$y = \frac{b(A_1^2+A_2^2)}{2} + aA_1\cos\omega_1t + aA_2\cos\omega_2t + \frac{b
 
 If $\omega_1,\omega_2>0$ and the numbers $0,\omega_1,\omega_2,2\omega_1,2\omega_2,\omega_1+\omega_2,|\omega_1-\omega_2|$ are pairwise distinct, this is, after the terms with zero coefficient are omitted, the unique expansion of $y$ as a finite sum of cosines of distinct nonnegative frequencies with nonzero real coefficients, so each signed coefficient is the amplitude of that spectral line, and its absolute value the line's magnitude. A cubic term gives $(A\cos\omega t)^3 = \tfrac{A^3}{4}(3\cos\omega t+\cos3\omega t)$, so a symmetric (odd) nonlinearity produces only odd harmonics of a single tone.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Expand the square with $\cos^2\theta = \tfrac12(1+\cos2\theta)$ and $2\cos\alpha\cos\beta = \cos(\alpha+\beta)+\cos(\alpha-\beta)$. Uniqueness follows from the linear independence of $\cos\nu t$ for distinct $\nu\ge0$ (their mean products over long times vanish). The energy of a periodic tone splits over its harmonics by Parseval's theorem for Fourier series.
