@@ -28,8 +28,8 @@ Write `V = v (1 - (1 - q) ^ n)`. This file proves:
   reserves `r ≥ 0`, is `V`, attained at the reserve `v`. This is the finite-top location theorem
   `anonymousReserveBenchmark_eq_iSup_tops` with the single top `v`. A reserve above `v` earns `0`.
 * `isGreatest_iid_finiteTriangular_optimalRevenue`: over `IsBayesianAdmissible` mechanisms, the
-  greatest expected revenue is `V`, attained by posting `v` to the buyers in any fixed order. This
-  is `isGreatest_finiteTriangular_optimalRevenue` with constant tops, and the geometric sum.
+  greatest expected revenue is `V`. This is `isGreatest_finiteTriangular_optimalRevenue` with
+  constant tops, and the geometric sum.
 * `rawOptimalRevenue_iid_finiteTriangular`: the same value for the raw i.i.d. optimum
   `BulowKlemperer.rawOptimalRevenue μ n`. For identical laws `IsRawAdmissible` and
   `IsBayesianAdmissible` are the same class (`isBayesianAdmissible_const_iff`).
@@ -45,10 +45,12 @@ atom these differ: a reserve equal to the common value `v` sells in `anonymousRe
 ## Sources
 
 * Y. Jin, P. Lu, Z. G. Tang and T. Xiao, "Tight revenue gaps among simple mechanisms",
-  arXiv:1804.00480v2 (2020): Lemma 1 (`OPT = SPM` on finite triangular instances, Appendix B) and
-  Lemma 9 (a finite top is a best anonymous reserve, Appendix E). *SIAM J. Comput.* 49(5) (2020).
-* The i.i.d. specialization and the value `v (1 - (1 - q) ^ n)` are worked in the course's
-  Unit 15 (Proposition 15.2(b)); they are not quoted from the source.
+  *SIAM J. Comput.* 49(5) (2020), 927–958; arXiv:1804.00480v2: Lemma 1 (`OPT = SPM` on finite
+  triangular instances, Appendix B) and Lemma 9 (a finite top is a best anonymous reserve,
+  Appendix E).
+* The i.i.d. specialization and the value `v (1 - (1 - q) ^ n)` are worked in Unit 15
+  (Proposition 15.2(b)) of the course *Simple versus optimal mechanisms*; they are not quoted
+  from the source.
 -/
 
 @[expose] public section
@@ -78,15 +80,16 @@ private theorem reserveTops_const [Nonempty (Fin n)] {k : ReserveBuyer} (hk : k.
   exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨Classical.arbitrary _, h⟩⟩
 
 /-- **The geometric sum.** `∑_{k < n} v q (1 - q)^k = v (1 - (1 - q)^n)`, with no division. -/
-theorem sum_geom_top (n : ℕ) (v q : ℝ) :
+private theorem sum_geom_top (n : ℕ) (v q : ℝ) :
     ∑ i : Fin n, v * q * (1 - q) ^ (i : ℕ) = v * (1 - (1 - q) ^ n) := by
   rw [Fin.sum_univ_eq_sum_range (fun k => v * q * (1 - q) ^ k) n, ← Finset.mul_sum]
   have hg := geom_sum_mul (1 - q) n
   linear_combination (-v) * hg
 
-/-- **Ties buy at the top.** For identical finite triangular buyers, the second-price auction
-with anonymous reserve `v` earns `v (1 - (1 - q) ^ n)`: it sells at `v` whenever some value
-reaches `v`, ties included, and no value exceeds `v`. -/
+/-- **Ties buy at the top.** For `n ≥ 1` buyers with independent values, each with the same law `μ`
+satisfying `IsFiniteTriangularLawWith μ v q`, the second-price auction with anonymous reserve `v`
+earns `v (1 - (1 - q) ^ n)`: it sells at `v` whenever some value reaches `v`, ties included, and no
+value exceeds `v`. -/
 theorem anonymousReserveRevenue_iid_top [Nonempty (Fin n)]
     (h : IsFiniteTriangularLawWith μ v q) :
     anonymousReserveRevenue (fun _ : Fin n => μ) v = ENNReal.ofReal (v * (1 - (1 - q) ^ n)) := by
@@ -107,8 +110,9 @@ theorem anonymousReserveRevenue_iid_top [Nonempty (Fin n)]
   have hI : (μ (Iio v)).toReal = 1 - q := by rw [← measureReal_def, h.real_Iio_top]
   simp only [hI, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
-/-- **The anonymous-reserve benchmark of identical finite triangular buyers** is
-`v (1 - (1 - q) ^ n)`, the revenue of the reserve `v`. -/
+/-- **The anonymous-reserve benchmark of identical finite triangular buyers.** For `n ≥ 1` buyers
+with independent values, each with the same law `μ` satisfying `IsFiniteTriangularLawWith μ v q`,
+the anonymous reserve benchmark is `v (1 - (1 - q) ^ n)`. -/
 theorem anonymousReserveBenchmark_iid [Nonempty (Fin n)] (h : IsFiniteTriangularLawWith μ v q) :
     anonymousReserveBenchmark (fun _ : Fin n => μ) = ENNReal.ofReal (v * (1 - (1 - q) ^ n)) := by
   have := h.isProbabilityMeasure
@@ -117,14 +121,18 @@ theorem anonymousReserveBenchmark_iid [Nonempty (Fin n)] (h : IsFiniteTriangular
   rw [anonymousReserveBenchmark_eq_iSup_tops hlaw (fun _ => hne) (reserveTops_nonneg hlaw),
     reserveTops_const htops, Finset.iSup_singleton, anonymousReserveRevenue_iid_top h]
 
-/-- **The reserve `v` attains the benchmark.** -/
+/-- **The reserve `v` attains the benchmark.** For `n ≥ 1` buyers with independent values, each with
+the same law `μ` satisfying `IsFiniteTriangularLawWith μ v q`, the anonymous reserve revenue at the
+reserve `v` equals the anonymous reserve benchmark. -/
 theorem anonymousReserveRevenue_iid_top_eq_benchmark [Nonempty (Fin n)]
     (h : IsFiniteTriangularLawWith μ v q) :
     anonymousReserveRevenue (fun _ : Fin n => μ) v =
       anonymousReserveBenchmark (fun _ : Fin n => μ) := by
   rw [anonymousReserveRevenue_iid_top h, anonymousReserveBenchmark_iid h]
 
-/-- **A reserve above the top earns nothing.** -/
+/-- **A reserve above the top earns nothing.** For `n ≥ 1` buyers with independent values, each with
+the same law `μ` satisfying `IsFiniteTriangularLawWith μ v q`, every reserve `r > v` has anonymous
+reserve revenue `0`. -/
 theorem anonymousReserveRevenue_iid_of_top_lt [Nonempty (Fin n)]
     (h : IsFiniteTriangularLawWith μ v q) {r : ℝ} (hr : v < r) :
     anonymousReserveRevenue (fun _ : Fin n => μ) r = 0 := by
@@ -135,9 +143,10 @@ theorem anonymousReserveRevenue_iid_of_top_lt [Nonempty (Fin n)]
   rw [reserveTops_const htops, Finset.mem_singleton] at hw
   exact hw ▸ hr
 
-/-- **The Bayesian optimum of identical finite triangular buyers** is `v (1 - (1 - q) ^ n)`: it is
-the greatest expected revenue over `IsBayesianAdmissible` mechanisms, attained by posting `v` to
-the buyers in index order. Here `n = 0` is allowed (the value is `0`). -/
+/-- **The Bayesian optimum of identical finite triangular buyers.** For `n` buyers with
+independent values, each with the same law `μ` satisfying `IsFiniteTriangularLawWith μ v q`,
+`v (1 - (1 - q) ^ n)` is the greatest expected revenue over `IsBayesianAdmissible` mechanisms.
+Here `n = 0` is allowed (the value is `0`). -/
 theorem isGreatest_iid_finiteTriangular_optimalRevenue (h : IsFiniteTriangularLawWith μ v q) :
     IsGreatest {R | ∃ p x, IsBayesianAdmissible (fun _ : Fin n => μ) p x ∧
         ∫ t, ∑ i, x t i ∂Measure.pi (fun _ : Fin n => μ) = R}
@@ -160,13 +169,21 @@ theorem rawOptimalRevenue_iid_finiteTriangular (h : IsFiniteTriangularLawWith μ
   exact bayesianOptimalRevenue_eq_of_isLUB
     (isGreatest_iid_finiteTriangular_optimalRevenue (n := n) h).isLUB
 
-/-- **Unit 15, Proposition 15.2(b): `OPT = AR` for identical finite triangular buyers.** -/
+/-- **`OPT = AR` for identical finite triangular buyers.** For `n ≥ 1` buyers with independent
+values, each with the same law `μ` satisfying `IsFiniteTriangularLawWith μ v q`, the raw i.i.d.
+optimum `BulowKlemperer.rawOptimalRevenue μ n` equals the anonymous reserve benchmark.
+
+Source: Unit 15, Proposition 15.2(b) of the course *Simple versus optimal mechanisms*, which
+specializes Lemmas 1 and 9 of Jin, Lu, Tang and Xiao (*SIAM J. Comput.* 49(5) (2020), 927–958;
+arXiv:1804.00480v2) to identical buyers. -/
 theorem rawOptimalRevenue_eq_anonymousReserveBenchmark_iid [Nonempty (Fin n)]
     (h : IsFiniteTriangularLawWith μ v q) :
     BulowKlemperer.rawOptimalRevenue μ n = anonymousReserveBenchmark (fun _ : Fin n => μ) := by
   rw [rawOptimalRevenue_iid_finiteTriangular h, anonymousReserveBenchmark_iid h]
 
-/-- With a positive top the common value is positive and finite, and `OPT / AR = 1`. -/
+/-- For `n ≥ 1` buyers with independent values, each with the same law `μ` satisfying
+`IsFiniteTriangularLawWith μ v q` and `0 < v`, the anonymous reserve benchmark is positive and
+finite, and `OPT / AR = 1`. -/
 theorem rawOptimalRevenue_div_ar_iid [Nonempty (Fin n)] (h : IsFiniteTriangularLawWith μ v q)
     (hv : 0 < v) :
     0 < anonymousReserveBenchmark (fun _ : Fin n => μ) ∧
