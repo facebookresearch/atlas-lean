@@ -13,14 +13,6 @@ A lossy channel system is a finite-state control that communicates through unbou
 
 A *computation* is an infinite sequence $\gamma_1 \gamma_2 \cdots$ of global states with $\gamma_1$ initial such that each $\gamma_{i+1}$ is a successor of $\gamma_i$, or $\gamma_i$ has no successor and $\gamma_{i+1} = \gamma_i$ (a deadlocked state is repeated forever).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Without the loss steps the model is that of communicating finite-state machines with perfect FIFO channels, which is Turing powerful. With losses, reachability of a finite set of global states or control states, safety properties and eventuality properties without fairness are decidable (Abdulla and Jonsson, 1993), which is why the undecidable problems for this model concern infinite behavior or probability.
