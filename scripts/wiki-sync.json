@@ -61088,6 +61088,7 @@
 "FormalGroup.StrictIso.toLawIso": "18d43126bcbd666a",
 "FormalGroup.existsUnique_height": "d9a229eee221ddb7",
 "FormalGroup.exists_pos_order_nSeries_eq_pow": "467bbc6d177737b3",
+"FormalGroup.exists_strict_lawIso_series_eq_iff": "b3b317fb3f15dc19",
 "FormalGroup.hasSubst_nSeries": "1898a2d58b9fc6b5",
 "FormalGroup.height": "5e3ea86e0e58a92b",
 "FormalGroup.height_additive": "33cb92ce72b559e1",
