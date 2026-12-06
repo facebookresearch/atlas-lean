@@ -30,6 +30,9 @@
 - [Stationary distribution of a primitive chain has full support](stationary-pos.md)
 - [Perron-Frobenius for primitive stochastic matrices](perron-frobenius-primitive.md)
 
-- [Strong law for finite irreducible Markov chains, including periodic chains](strong-law-for-additive-functionals-of-finite-ir.md)
+- [Geometric return tail for a finite irreducible Markov chain](geometric-return-tail-for-a-finite-irreducible-markov-chain.md)
+- [Stationary law from a return cycle](stationary-law-from-a-return-cycle.md)
+- [Occupation strong law for a finite irreducible Markov chain](occupation-strong-law-for-a-finite-irreducible-markov-chain.md)
 
 - [Bridge between finite-chain encodings](bridge-between-finite-chain-encodings.md)
+- [Harmonic vectors of a finite irreducible stochastic matrix are constant](exists-const-of-mul-vec-eq-self.md)

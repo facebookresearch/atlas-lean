@@ -14,4 +14,5 @@ Compact and finite-rank operators, Schauder's theorem, complete continuity, Hilb
 - [Riesz–Schauder theory](riesz-schauder-theory/README.md)
 - [Schauder's theorem on compact adjoints](schauder-s-theorem-on-compact-adjoints/README.md)
 - [Spectrum of compact operators](spectrum-of-compact-operators/README.md)
+- [Regularization of ill-posed linear equations](regularization-of-ill-posed-linear-equations/README.md)
 - [The kernel of a compact operator on a nonseparable Hilbert space is nonseparable](not-separable-space-ker-of-is-compact-op.md)

@@ -1,16 +1,17 @@
 /-
-Copyright (c) 2026 Tsutomu Okano. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Tsutomu Okano
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
+
 module
 public import Mathlib.CategoryTheory.Adjunction.Quadruple
 public import Mathlib.CategoryTheory.Limits.Preserves.Finite
 
 /-!
 # Cohesive adjoint strings
-
-Adapted from `SyntheticGeometry/Cohesive/Basic.lean`.
 
 The chosen functors form an ordinary adjoint quadruple
 `π₀ ⊣ disc ⊣ Γ ⊣ codisc`. The pieces functor `π₀` preserves finite products,
