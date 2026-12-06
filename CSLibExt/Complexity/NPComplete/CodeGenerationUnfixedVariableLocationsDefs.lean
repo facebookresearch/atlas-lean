@@ -26,7 +26,7 @@ of `f`?
 The instructions are indexed by `Fin n`, `0`-based (index `j` is `I_{j+1}`), and the variables
 by `Fin m`; `f` is a function on `Fin n ⊕ Fin m`. The instance lists `g(I₁), …, g(Iₙ)`, so
 its length is `n`: `(0, j)` is the instruction `I_{j+1}` and `(1, j)` the variable `j`. As in
-`CodeGenerationWithAddressExpressionsWanted` ([PO7]), the second byte of a two-byte instruction
+`CodeGenerationWithAddressExpressionsDefs` ([PO7]), the second byte of a two-byte instruction
 must also lie in `{1, …, M}` (`f(Iᵢ) + 1 ≤ M`), so that the total memory required is at most
 `M` as the question demands; the source's "i.e." condition leaves this implicit for the
 instruction stored last.

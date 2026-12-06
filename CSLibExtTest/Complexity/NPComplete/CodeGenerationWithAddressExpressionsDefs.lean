@@ -31,7 +31,7 @@ example : addressValue [(2, 0, 2)] (fun _ => 1) ⟨0, by decide⟩ = -1 := by de
 example : addressValue [(1, 0, 3)] (fun _ => 1) ⟨0, by decide⟩ = 4 ∧
     addressValue [(0, 0, 0)] (fun _ => 1) ⟨0, by decide⟩ = 1 := by decide
 
-/-- With `C = 5` the jump back from `1` to `5`, a difference of `-4`, is short. -/
+/-- With `C = 5` the forward jump from `1` to `5`, a difference of `-4`, is short. -/
 private theorem constFive_five_feasible :
     CodeGenerationWithAddressExpressionsFeasible (constFive 5) :=
   ⟨fun _ => 1, by decide, by decide, by decide, fun x => by fin_cases x; exact Or.inl (by decide)⟩

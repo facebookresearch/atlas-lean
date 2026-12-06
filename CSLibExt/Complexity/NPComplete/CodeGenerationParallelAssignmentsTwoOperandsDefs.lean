@@ -24,8 +24,9 @@ This is CODE GENERATION FOR PARALLEL ASSIGNMENTS
 (`WantedExt.Complexity.NPComplete.CodeGenerationParallelAssignmentsWanted`) restricted to
 operand sets of at most two variables. The instance type
 `CodeGenerationParallelAssignmentsInstance` and the question
-`CodeGenerationParallelAssignmentsFeasible` are those of that module, used directly; `WellFormed`
-is that module's well-formedness strengthened by the restriction.
+`CodeGenerationParallelAssignmentsFeasible` are those of
+`CSLibExt.Complexity.NPComplete.CodeGenerationParallelAssignmentsDefs`, used directly;
+`WellFormed` is that module's well-formedness strengthened by the restriction.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
