@@ -22,12 +22,18 @@ import Mathlib.Tactic.Ring
 /-!
 # Floor rescaling of polynomial-exponential sequences
 
-Put `m = ⌊s n⌋` for `s = log a / log b` and `0 < a < b < 1`. The exponential
+Let $0 < a < b < 1$, $c, d > 0$ and $\mu \in \mathbb{R}$, put $s = \log a / \log b$, and let
+$f, g : \mathbb{N} \to \mathbb{R}$ satisfy $f(n) \sim c\, n^{-\mu} a^{-n}$ and
+$g(m) \sim d\, m^{-\mu} b^{-m}$. Put $m = \lfloor s n \rfloor$. The exponential
 factors match at the *real* index `s n`, not in general at `m`. Thus the quotient
 `f n / g m` must be multiplied by `b ^ (s n - m)` to have limit `(c/d) s^μ`.
 The exponent is the fractional part, not its negative. The uncorrected quotient
 is bounded above and away from zero, and both sequences have the same root limit
 when the roots are taken with respect to the original index `n`.
+
+Source: E. Y. Jin and C. M. Reidys, *Irreducibility in RNA structures*, arXiv:0902.3784 (2009),
+Proposition 1 and equation (7.4) in its proof, with the leading constants and the fractional-part
+factor restored.
 -/
 
 open Asymptotics Filter
@@ -55,11 +61,8 @@ private theorem quotient_one (hc : 0 < c) (ha : 0 < a) (hf : f ~[atTop] profile 
   exact (isEquivalent_iff_tendsto_one hne).mp hf
 
 private theorem eventually_pos (hc : 0 < c) (ha : 0 < a) (hf : f ~[atTop] profile c μ a) :
-    ∀ᶠ n in atTop, 0 < f n := by
-  have hpos : ∀ᶠ n in atTop, 0 < f n / profile c μ a n :=
-    (quotient_one hc ha hf) (Ioi_mem_nhds (zero_lt_one : (0 : ℝ) < 1))
-  filter_upwards [hpos, eventually_gt_atTop (0 : ℕ)] with n hq hn
-  simpa only [zero_mul] using (lt_div_iff₀ (profile_pos (μ := μ) hc ha hn)).mp hq
+    ∀ᶠ n in atTop, 0 < f n :=
+  hf.eventually_pos ((eventually_gt_atTop 0).mono fun _ hn => profile_pos hc ha hn)
 
 private theorem scale_facts (ha : 0 < a) (hab : a < b) (hb : b < 1)
     (hs : s = Real.log a / Real.log b) : 1 < s ∧ Real.log b * s = Real.log a := by
@@ -70,25 +73,9 @@ private theorem scale_facts (ha : 0 < a) (hab : a < b) (hb : b < 1)
   · rw [hs]
     field_simp [hlog.ne]
 
-private theorem scaled_atTop (hs : 0 < s) :
-    Tendsto (fun n : ℕ => s * (n : ℝ)) atTop atTop :=
-  tendsto_natCast_atTop_atTop.const_mul_atTop hs
-
-private theorem floor_atTop (hs : 0 < s) :
-    Tendsto (fun n : ℕ => ⌊s * n⌋₊) atTop atTop :=
-  tendsto_nat_floor_atTop.comp (scaled_atTop hs)
-
 private theorem floor_div_index (hs : 0 < s) :
-    Tendsto (fun n : ℕ => (⌊s * n⌋₊ : ℝ) / n) atTop (𝓝 s) := by
-  have hx := scaled_atTop hs
-  have he : (fun n : ℕ => (⌊s * n⌋₊ : ℝ)) ~[atTop] (fun n : ℕ => s * n) :=
-    isEquivalent_nat_floor.comp_tendsto hx
-  have h : Tendsto (fun n : ℕ => (⌊s * n⌋₊ : ℝ) / (s * n)) atTop (𝓝 1) :=
-    (isEquivalent_iff_tendsto_one (hx.eventually_ne_atTop 0)).mp he
-  have h' := h.mul_const s
-  rw [one_mul] at h'
-  refine h'.congr fun n => ?_
-  rw [mul_comm s (n : ℝ), ← div_div, div_mul_cancel₀ _ hs.ne']
+    Tendsto (fun n : ℕ => (⌊s * n⌋₊ : ℝ) / n) atTop (𝓝 s) :=
+  (tendsto_nat_floor_mul_div_atTop hs.le).comp tendsto_natCast_atTop_atTop
 
 private theorem model_cancellation (ha : 0 < a) (hb : 0 < b) (hd : 0 < d)
     (hlog : Real.log b * s = Real.log a) {n m : ℕ} (hn : 0 < n) (hm : 0 < m) :
@@ -109,9 +96,16 @@ private theorem model_cancellation (ha : 0 < a) (hb : 0 < b) (hd : 0 < d)
   field_simp [hd.ne', (pow_pos hb m).ne', (Real.rpow_pos_of_pos hb (s * n - m)).ne',
     (Real.rpow_pos_of_pos hn' μ).ne', (Real.rpow_pos_of_pos hm' μ).ne']
 
-/-- **Fractional-part correction.** For `0 < a < b < 1`, rescale by `s = log a / log b`.
-Multiplying the quotient at `m = ⌊s n⌋` by `b` to the fractional part `s n - m` gives a
-limit of `(c/d) s^μ`. No convergence of the fractional parts is required. -/
+/-- **Fractional-part correction.**
+Let $0 < a < b < 1$, $c, d > 0$ and $\mu \in \mathbb{R}$, put $s = \log a / \log b$, and let
+$f, g : \mathbb{N} \to \mathbb{R}$ satisfy $f(n) \sim c\, n^{-\mu} a^{-n}$ and
+$g(m) \sim d\, m^{-\mu} b^{-m}$. Then
+$\frac{f(n)}{g(\lfloor s n \rfloor)}\, b^{\,s n - \lfloor s n \rfloor} \to \frac{c}{d}\, s^{\mu}$
+as $n \to \infty$. No convergence of the fractional parts is required.
+
+Source: E. Y. Jin and C. M. Reidys, *Irreducibility in RNA structures*, arXiv:0902.3784 (2009),
+Proposition 1 and equation (7.4) in its proof, with the leading constants and the fractional-part
+factor restored. -/
 public theorem tendsto_corrected_ratio (ha : 0 < a) (hab : a < b) (hb : b < 1)
     (hc : 0 < c) (hd : 0 < d) (hs : s = Real.log a / Real.log b)
     (hf : f ~[atTop] profile c μ a) (hg : g ~[atTop] profile d μ b) :
@@ -120,7 +114,7 @@ public theorem tendsto_corrected_ratio (ha : 0 < a) (hab : a < b) (hb : b < 1)
   obtain ⟨hs1, hlog⟩ := scale_facts ha hab hb hs
   have hs0 := zero_lt_one.trans hs1
   let m (n : ℕ) := ⌊s * n⌋₊
-  have hm : Tendsto m atTop atTop := floor_atTop hs0
+  have hm : Tendsto m atTop atTop := tendsto_nat_floor_mul_atTop s hs0
   have he : (fun n => f n / g (m n)) ~[atTop]
       (fun n => profile c μ a n / profile d μ b (m n)) := hf.div (hg.comp_tendsto hm)
   have hne : ∀ᶠ n in atTop, profile c μ a n / profile d μ b (m n) ≠ 0 := by
@@ -139,8 +133,12 @@ public theorem tendsto_corrected_ratio (ha : 0 < a) (hab : a < b) (hb : b < 1)
   filter_upwards [eventually_gt_atTop (0 : ℕ), hm.eventually_gt_atTop 0, hne] with n hn hmn hQ
   rw [← model_cancellation ha (ha.trans hab) hd hlog hn hmn, ← mul_assoc, div_mul_cancel₀ _ hQ]
 
-/-- **Uncorrected comparison.** Eventually the sampled denominator is positive and the
-uncorrected quotient lies between `K/2` and `2K/b`, where `K = (c/d) s^μ`. -/
+/-- **Uncorrected comparison.**
+Let $0 < a < b < 1$, $c, d > 0$ and $\mu \in \mathbb{R}$, put $s = \log a / \log b$, and let
+$f, g : \mathbb{N} \to \mathbb{R}$ satisfy $f(n) \sim c\, n^{-\mu} a^{-n}$ and
+$g(m) \sim d\, m^{-\mu} b^{-m}$. Put $K = \frac{c}{d}\, s^{\mu}$. Then
+eventually $g(\lfloor s n \rfloor) > 0$ and
+$K/2 < f(n) / g(\lfloor s n \rfloor) < 2K/b$. -/
 public theorem eventually_ratio_bounds (ha : 0 < a) (hab : a < b) (hb : b < 1)
     (hc : 0 < c) (hd : 0 < d) (hs : s = Real.log a / Real.log b)
     (hf : f ~[atTop] profile c μ a) (hg : g ~[atTop] profile d μ b) :
@@ -158,7 +156,8 @@ public theorem eventually_ratio_bounds (ha : 0 < a) (hab : a < b) (hb : b < 1)
   have huppTail : ∀ᶠ n in atTop, u n < 2 * K :=
     hlim (Iio_mem_nhds (show K < 2 * K by linarith))
   filter_upwards [hlowTail, huppTail, eventually_pos hc ha hf,
-    (floor_atTop hs0).eventually (eventually_pos hd hb0 hg)] with n hlo hhi hfn hgn
+    (tendsto_nat_floor_mul_atTop s hs0).eventually (eventually_pos hd hb0 hg)]
+    with n hlo hhi hfn hgn
   let r := s * n - (⌊s * n⌋₊ : ℝ)
   change K / 2 < f n / g ⌊s * n⌋₊ * b ^ r at hlo
   change f n / g ⌊s * n⌋₊ * b ^ r < 2 * K at hhi
@@ -179,7 +178,10 @@ public theorem eventually_ratio_bounds (ha : 0 < a) (hab : a < b) (hb : b < 1)
   · simpa only [mul_one] using mul_le_mul_of_nonneg_left hupp hq
   · exact (mul_le_mul_of_nonneg_left hlow hq).trans_lt hhi
 
-/-- At an integer logarithmic scale, there is no floor error: the quotient itself converges. -/
+/-- **Integer logarithmic scale.** Let $0 < a < b < 1$, $c, d > 0$ and $\mu \in \mathbb{R}$, and
+let $f, g : \mathbb{N} \to \mathbb{R}$ satisfy $f(n) \sim c\, n^{-\mu} a^{-n}$ and
+$g(m) \sim d\, m^{-\mu} b^{-m}$. If $k = \log a / \log b$ is a natural number, then
+$f(n) / g(k n) \to \frac{c}{d}\, k^{\mu}$. -/
 public theorem tendsto_integer_ratio (ha : 0 < a) (hab : a < b) (hb : b < 1)
     (hc : 0 < c) (hd : 0 < d) {k : ℕ} (hk : (k : ℝ) = Real.log a / Real.log b)
     (hf : f ~[atTop] profile c μ a) (hg : g ~[atTop] profile d μ b) :
@@ -224,8 +226,12 @@ private theorem root_of_log_rate {u : ℕ → ℝ} (ha : 0 < a) (hu : ∀ᶠ n i
   filter_upwards [hu] with n hn
   simp only [Function.comp_apply, Real.rpow_def_of_pos hn, div_eq_mul_inv, one_mul]
 
-/-- **Common root growth at the original index.** The `n`-th roots of `f n` and of
-`g ⌊s n⌋` both tend to `1/a`. The root in the second conclusion is not the `⌊s n⌋`-th root. -/
+/-- **Common root growth at the original index.**
+Let $0 < a < b < 1$, $c, d > 0$ and $\mu \in \mathbb{R}$, put $s = \log a / \log b$, and let
+$f, g : \mathbb{N} \to \mathbb{R}$ satisfy $f(n) \sim c\, n^{-\mu} a^{-n}$ and
+$g(m) \sim d\, m^{-\mu} b^{-m}$. Then
+$f(n)^{1/n} \to 1/a$ and $g(\lfloor s n \rfloor)^{1/n} \to 1/a$; the second root is taken
+with respect to $n$, not $\lfloor s n \rfloor$. -/
 public theorem tendsto_roots (ha : 0 < a) (hab : a < b) (hb : b < 1)
     (hc : 0 < c) (hd : 0 < d) (hs : s = Real.log a / Real.log b)
     (hf : f ~[atTop] profile c μ a) (hg : g ~[atTop] profile d μ b) :
@@ -233,7 +239,7 @@ public theorem tendsto_roots (ha : 0 < a) (hab : a < b) (hb : b < 1)
       Tendsto (fun n : ℕ => (g ⌊s * n⌋₊) ^ ((1 : ℝ) / n)) atTop (𝓝 a⁻¹) := by
   obtain ⟨hs1, hlog⟩ := scale_facts ha hab hb hs
   have hs0 := zero_lt_one.trans hs1
-  have hm := floor_atTop hs0
+  have hm := tendsto_nat_floor_mul_atTop s hs0
   refine ⟨root_of_log_rate ha (eventually_pos hc ha hf) (log_rate hc ha hf),
     root_of_log_rate ha (hm.eventually (eventually_pos hd (ha.trans hab) hg)) ?_⟩
   have H := ((log_rate hd (ha.trans hab) hg).comp hm).mul (floor_div_index hs0)
