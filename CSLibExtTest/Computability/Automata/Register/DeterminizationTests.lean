@@ -25,16 +25,16 @@ example : ¬QFFormula.evalPartial (eqStructure ℕ) (fun _ : Fin 1 => none) 0
   have h0 := hdef 0 (by simp [QFFormula.usedRegs])
   cases h0
 
-/-! ### Concrete Paper Example 2: "the first atom appears again later" (1-DRA) -/
+/-! ### Concrete Paper Example 1: "the first atom appears again later" (1-DRA) -/
 
-/-- States for Example 2 ("the first atom appears again later"). -/
-private inductive Ex2State
+/-- States for Example 1 ("the first atom appears again later"). -/
+private inductive Ex1State
   | start
   | seen
   | matched
   deriving DecidableEq
 
-private instance : Finite Ex2State :=
+private instance : Finite Ex1State :=
   Finite.of_equiv (Fin 3)
     { toFun := fun
         | ⟨0, _⟩ => .start
@@ -53,9 +53,9 @@ private instance : Finite Ex2State :=
         | i + 3, hi => omega
       right_inv := by rintro (_ | _ | _) <;> rfl }
 
-/-- Concrete 1-DRA recognizing Example 2 over equality atoms `ℕ` (unit finite label alphabet):
+/-- Concrete 1-DRA recognizing Example 1 over equality atoms `ℕ` (unit finite label alphabet):
 words whose first atom occurs again at some later position. -/
-private def ex2DRA : RegisterAutomaton (eqStructure ℕ) Unit Ex2State 1 where
+private def ex1DRA : RegisterAutomaton (eqStructure ℕ) Unit Ex1State 1 where
   init := {.start}
   accept := {.matched}
   rules :=
@@ -67,7 +67,7 @@ private def ex2DRA : RegisterAutomaton (eqStructure ℕ) Unit Ex2State 1 where
     refine (Set.finite_singleton _).union ((Set.finite_singleton _).union
       ((Set.finite_singleton _).union (Set.finite_singleton _)))
 
-private theorem ex2DRA_isDeterministic : ex2DRA.IsDeterministic := by
+private theorem ex1DRA_isDeterministic : ex1DRA.IsDeterministic := by
   refine ⟨⟨.start, rfl, fun _ h => h⟩, ?_⟩
   intro t₁ ht₁ t₂ ht₂ hsrc _ hsat
   rcases ht₁ with rfl | rfl | rfl | rfl <;> rcases ht₂ with rfl | rfl | rfl | rfl
@@ -76,37 +76,82 @@ private theorem ex2DRA_isDeterministic : ex2DRA.IsDeterministic := by
     | (cases hsrc; done)
     | (obtain ⟨reg, x, h⟩ := hsat; simp [QFFormula.evalTotal] at h)
 
--- Word `[((), 5), ((), 3), ((), 5)]` is accepted by `ex2DRA`.
-example : [((), 5), ((), 3), ((), 5)] ∈ ex2DRA.language := by
-  let c1 : Config Ex2State ℕ 1 := ⟨.seen, fun _ => some 5⟩
-  let c2 : Config Ex2State ℕ 1 := ⟨.matched, fun _ => some 5⟩
-  have h1 : ex2DRA.Step (Config.init .start) ((), 5) c1 :=
+-- Word `[((), 5), ((), 3), ((), 5)]` is accepted by `ex1DRA`.
+example : [((), 5), ((), 3), ((), 5)] ∈ ex1DRA.language := by
+  let c1 : Config Ex1State ℕ 1 := ⟨.seen, fun _ => some 5⟩
+  let c2 : Config Ex1State ℕ 1 := ⟨.matched, fun _ => some 5⟩
+  have h1 : ex1DRA.Step (Config.init .start) ((), 5) c1 :=
     ⟨⟨.start, (), .top, some 0, .seen⟩, Or.inl rfl, rfl, rfl, rfl,
       ⟨fun _ h => absurd h (Finset.notMem_empty _), trivial⟩,
       funext fun i => by rw [Fin.eq_zero i]; rfl⟩
-  have h2 : ex2DRA.Step c1 ((), 3) c1 :=
+  have h2 : ex1DRA.Step c1 ((), 3) c1 :=
     ⟨⟨.seen, (), .neg (.eq none (some 0)), none, .seen⟩, Or.inr (Or.inl rfl), rfl, rfl, rfl,
       ⟨fun i _ => by rw [Fin.eq_zero i]; rfl, by change (3 : ℕ) ≠ 5; decide⟩, rfl⟩
-  have h3 : ex2DRA.Step c1 ((), 5) c2 :=
+  have h3 : ex1DRA.Step c1 ((), 5) c2 :=
     ⟨⟨.seen, (), .eq none (some 0), none, .matched⟩, Or.inr (Or.inr (Or.inl rfl)),
       rfl, rfl, rfl, ⟨fun i _ => by rw [Fin.eq_zero i]; rfl, rfl⟩, rfl⟩
   exact ⟨c2, ⟨.start, rfl, .cons h1 (.cons h2 (.cons h3 (.nil c2)))⟩, rfl⟩
 
--- Example 2's language is DRA-recognizable, hence its complement is also DRA-recognizable,
--- and its Myhill–Nerode quotient is orbit-finite (Theorem 3).
-example : IsDRARecognizable (eqStructure ℕ) ex2DRA.language :=
-  isDRARecognizable_of_finite Nat.zero_lt_one ex2DRA ex2DRA_isDeterministic
+-- First-letter repetition (Example 1) and last-letter repetition (Example 2) agree on
+-- [5, 3, 5]. These two asymmetric words distinguish their directions.
+private theorem afterFirst {a b c : ℕ} :
+    ∃ m ∈ ex1DRA.reachable [((), a), ((), b), ((), c)],
+      (m.state = .matched ↔ a = b ∨ a = c) := by
+  let cfg (q : Ex1State) : Config Ex1State ℕ 1 := ⟨q, fun _ => some a⟩
+  have start : ex1DRA.Step (Config.init .start) ((), a) (cfg .seen) :=
+    ⟨⟨.start, (), .top, some 0, .seen⟩, Or.inl rfl, rfl, rfl, rfl,
+      ⟨fun _ h => absurd h (Finset.notMem_empty _), trivial⟩,
+      funext fun i => by rw [Fin.eq_zero i]; rfl⟩
+  have hit : ex1DRA.Step (cfg .seen) ((), a) (cfg .matched) :=
+    ⟨⟨.seen, (), .eq none (some 0), none, .matched⟩, Or.inr (Or.inr (Or.inl rfl)),
+      rfl, rfl, rfl, ⟨fun _ _ => rfl, rfl⟩, rfl⟩
+  have miss (x : ℕ) (hx : x ≠ a) : ex1DRA.Step (cfg .seen) ((), x) (cfg .seen) :=
+    ⟨⟨.seen, (), .neg (.eq none (some 0)), none, .seen⟩, Or.inr (Or.inl rfl),
+      rfl, rfl, rfl, ⟨fun _ _ => rfl, hx⟩, rfl⟩
+  have stay (x : ℕ) : ex1DRA.Step (cfg .matched) ((), x) (cfg .matched) :=
+    ⟨⟨.matched, (), .top, none, .matched⟩, Or.inr (Or.inr (Or.inr rfl)),
+      rfl, rfl, rfl, ⟨fun _ h => absurd h (Finset.notMem_empty _), trivial⟩, rfl⟩
+  by_cases hab : a = b
+  · subst b
+    exact ⟨cfg .matched, ⟨.start, rfl, .cons start (.cons hit (.cons (stay c) (.nil _)))⟩,
+      by simp [cfg]⟩
+  by_cases hac : a = c
+  · subst c
+    exact ⟨cfg .matched, ⟨.start, rfl, .cons start (.cons (miss b (Ne.symm hab))
+      (.cons hit (.nil _)))⟩, by simp [cfg]⟩
+  exact ⟨cfg .seen, ⟨.start, rfl, .cons start (.cons (miss b (Ne.symm hab))
+    (.cons (miss c (Ne.symm hac)) (.nil _)))⟩, by simp [cfg, hab, hac]⟩
 
-example : IsDRARecognizable (eqStructure ℕ) ex2DRA.languageᶜ :=
-  (isDRARecognizable_of_finite Nat.zero_lt_one ex2DRA ex2DRA_isDeterministic).compl
+private theorem firstRepeat3 (a b c : ℕ) :
+    [((), a), ((), b), ((), c)] ∈ ex1DRA.language ↔ a = b ∨ a = c := by
+  obtain ⟨m, hm, he⟩ := afterFirst (a := a) (b := b) (c := c)
+  constructor
+  · rintro ⟨m', hm', ha⟩
+    have h := RegisterAutomaton.reachable_subsingleton_of_isDeterministic
+      ex1DRA_isDeterministic _ hm' hm
+    exact he.mp (h ▸ ha)
+  · intro h
+    exact ⟨m, hm, he.mpr h⟩
+
+example : [((), 0), ((), 0), ((), 1)] ∈ ex1DRA.language := (firstRepeat3 0 0 1).mpr (Or.inl rfl)
+
+example : [((), 0), ((), 1), ((), 1)] ∉ ex1DRA.language := by rw [firstRepeat3]; decide
+
+-- Example 1's language is DRA-recognizable, hence its complement is also DRA-recognizable,
+-- and its Myhill–Nerode quotient is orbit-finite (Theorem 3).
+example : IsDRARecognizable (eqStructure ℕ) ex1DRA.language :=
+  isDRARecognizable_of_finite Nat.zero_lt_one ex1DRA ex1DRA_isDeterministic
+
+example : IsDRARecognizable (eqStructure ℕ) ex1DRA.languageᶜ :=
+  (isDRARecognizable_of_finite Nat.zero_lt_one ex1DRA ex1DRA_isDeterministic).compl
 
 example :
-    ∃ hL : IsEquivariantLang (Equiv.Perm ℕ) ex2DRA.language,
-      OrbitFinite (Equiv.Perm ℕ) ℕ (Set.univ : Set (DataNerodeClass ex2DRA.language hL)) := by
-  have hEqv : IsEquivariantLang (Equiv.Perm ℕ) ex2DRA.language := fun π =>
-    ex2DRA.language_equivariant ((RelAut.eqAutEquivPerm ℕ).symm π)
+    ∃ hL : IsEquivariantLang (Equiv.Perm ℕ) ex1DRA.language,
+      OrbitFinite (Equiv.Perm ℕ) ℕ (Set.univ : Set (DataNerodeClass ex1DRA.language hL)) := by
+  have hEqv : IsEquivariantLang (Equiv.Perm ℕ) ex1DRA.language := fun π =>
+    ex1DRA.language_equivariant ((RelAut.eqAutEquivPerm ℕ).symm π)
   exact ⟨hEqv, (draRecognizable_iff_orbitFinite_nerodeClass hEqv).mp
-    (isDRARecognizable_of_finite Nat.zero_lt_one ex2DRA ex2DRA_isDeterministic)⟩
+    (isDRARecognizable_of_finite Nat.zero_lt_one ex1DRA ex1DRA_isDeterministic)⟩
 
 /-! ### Theorem 1 & Theorem 2 end-to-end instantiations -/
 
