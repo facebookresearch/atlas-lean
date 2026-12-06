@@ -12,23 +12,7 @@
 
 ## Remarks
 
-Background from the source that the linked statement does not cover, on the geodesics of BHV tree space; see [Polynomial-time geodesics in tree space (Owen–Provan)](../../inference-and-comparison/phylogenetic-network-identifiability-and-geometry/polynomial-time-geodesics-in-bhv-tree-space-owen-provan-gtp-algorithm.md).
-
-**Geodesic structure.** For trees $X$ and $T$ with no common splits, the geodesic is described by a support $(\mathcal{A},\mathcal{B}) = ((A_1,\dots,A_k),(B_1,\dots,B_k))$, a partition of the splits of $X$ into $A_1,\dots,A_k$ and of $T$ into $B_1,\dots,B_k$ such that each $A_i \cup B_{j}$ for $i > j$ is compatible (condition (P1)), satisfying the ratio-ordering and minimality conditions (P2)–(P3):
-
-$$
-\frac{\|A_1\|}{\|B_1\|} \le \frac{\|A_2\|}{\|B_2\|} \le \cdots \le \frac{\|A_k\|}{\|B_k\|},
-$$
-
-with $\|A\|$ the Euclidean norm of the edge lengths of $A$. The geodesic $\gamma(\lambda)$, $0 \le \lambda \le 1$, then has legs
-
-$$
-\Gamma^i = \Big\{ \gamma(\lambda) : \frac{\|A_i\|}{\|B_i\|} \le \frac{\lambda}{1-\lambda} < \frac{\|A_{i+1}\|}{\|B_{i+1}\|} \Big\}, \qquad i = 0,\dots,k,
-$$
-
-and length $d(X,T) = \big\| (\|A_1\|+\|B_1\|,\dots,\|A_k\|+\|B_k\|) \big\|$.
-
-In the source, a previstal cell is the set of trees $X$ in an orthant for which a given pair $(\mathcal{A}, \mathcal{B})$ is a valid support of the geodesic from $T$ to $X$, and the vistal facets above are their images in squared coordinates. So the combinatorics of all geodesics from a fixed tree, and simultaneously from finitely many fixed trees, is piecewise constant on a polyhedral complex.
+See [Polynomial-time geodesics in tree space (Owen–Provan)](../../inference-and-comparison/phylogenetic-network-identifiability-and-geometry/polynomial-time-geodesics-in-bhv-tree-space-owen-provan-gtp-algorithm.md) for the geodesics of BHV tree space.
 
 ## Expansion
 
@@ -37,4 +21,4 @@ In squared coordinates $\|A_i\|^2$ is a linear function, so the ratio inequaliti
 ## Sources
 
 - Ezra Miller, Megan Owen, J. Scott Provan, "Polyhedral computational geometry for averaging metric phylogenetic trees", *Advances in Applied Mathematics* 68 (2015), 51–91, <https://doi.org/10.1016/j.aam.2015.04.002>.
-- The same, preprint arXiv:1211.7046 (2012), <https://doi.org/10.48550/arXiv.1211.7046>. Theorem 1.2, Section 3 (Propositions 3.5–3.6, Theorems 3.25 and 3.30, Corollary 3.34), in the preprint's numbering.
+- The same, preprint arXiv:1211.7046v2, <https://arxiv.org/abs/1211.7046v2>. Theorem 1.2, Section 3 (Propositions 3.5–3.6, Theorems 3.25 and 3.30, Corollary 3.34), in the preprint's numbering.

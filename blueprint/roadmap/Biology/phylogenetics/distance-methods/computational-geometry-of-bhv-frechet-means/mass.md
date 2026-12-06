@@ -1,3 +1,3 @@
 # Mass
 
-Sum of squared edge lengths when `ξ` is a squared-coordinate vector.
+The sum `∑ e ∈ A, ξ e` of the coordinates of `ξ` over `A`.

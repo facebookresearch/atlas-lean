@@ -1,3 +1,3 @@
 # Squared Tree Space
 
-Squared BHV tree space, embedded in the ambient split-coordinate vector space.
+The range of `square`: the set of the vectors `square X` for `X : TreeSpace n`.
