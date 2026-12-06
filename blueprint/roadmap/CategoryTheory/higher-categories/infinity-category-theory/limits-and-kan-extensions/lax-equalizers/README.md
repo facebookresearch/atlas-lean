@@ -10,3 +10,4 @@ An inserter retains an arrow between the values of two functors, including its c
 - [Equivalences in a lax equalizer are detected in its base](lax-equalizer-equivalence-detection.md)
 - [Lax equalizers of exact functors are stable](stable-lax-equalizer.md)
 - [A presentability criterion for lax equalizers](presentable-lax-equalizer.md)
+- [Symmetric-monoidal structures](symmetric-monoidal-structures/README.md)
