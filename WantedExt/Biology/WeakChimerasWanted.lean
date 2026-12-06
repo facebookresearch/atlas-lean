@@ -27,10 +27,15 @@ namespace WantedExt.Biology.WeakChimerasWanted
 open Filter MeasureTheory
 open scoped Topology Pointwise
 
-/-- Configurations of nonzero complex oscillator coordinates. -/
+/-- Configurations of $n$ oscillators: $n$-tuples of nonzero complex numbers,
+$(\mathbb{C} \setminus \{0\})^n$. -/
 abbrev OscillatorState (n : ℕ) := Fin n → {z : ℂ // z ≠ 0}
 
-/-- Each coordinate average is defined on finite intervals and converges to its frequency. -/
+/-- The configuration $z$ has angular frequency vector $\omega$ for the vector field $F$ and the
+flow $\varphi$ when, for every coordinate $k$, $t \mapsto \operatorname{Im} F_k(\varphi_t z)$ is
+integrable on $[0, T]$ for every $T > 0$ and
+$\frac{1}{T} \int_0^T \operatorname{Im} F_k(\varphi_t z) \, dt \to \omega_k$ as $T \to \infty$.
+Bick (2017), eq. (14), defines it along solutions of $\dot z_k = z_k F_k(z)$. -/
 def HasAngularFrequency {n : ℕ} (F : OscillatorState n → Fin n → ℂ)
     (ϕ : Flow ℝ (OscillatorState n)) (z : OscillatorState n) (ω : Fin n → ℝ) : Prop :=
   (∀ (k : Fin n) (T : ℝ), 0 < T →
@@ -39,7 +44,9 @@ def HasAngularFrequency {n : ℕ} (F : OscillatorState n → Fin n → ℂ)
     Tendsto (fun T : ℝ => (∫ t in (0 : ℝ)..T, (F (ϕ t z) k).im) / T)
       atTop (𝓝 (ω k))
 
-/-- Every point admits closed chains in the set with arbitrarily small jumps and long legs. -/
+/-- Chain recurrence of a set $A$: for every point $z$ of $A$, every $\varepsilon > 0$ and every
+$T > 0$, there is a closed chain in $A$ through $z$ with jumps below $\varepsilon$ and legs of
+duration at least $T$. -/
 def IsChainRecurrent {n : ℕ} (ϕ : Flow ℝ (OscillatorState n))
     (A : Set (OscillatorState n)) : Prop :=
   ∀ z ∈ A, ∀ ε : ℝ, 0 < ε → ∀ T : ℝ, 0 < T →
@@ -47,7 +54,8 @@ def IsChainRecurrent {n : ℕ} (ϕ : Flow ℝ (OscillatorState n))
       x 0 = z ∧ x m = z ∧ (∀ j ≤ m, x j ∈ A) ∧
       ∀ j < m, T ≤ τ j ∧ dist (ϕ (τ j) (x j)) (x (j + 1)) < ε
 
-/-- The instantaneous symmetry group `T(A)`, fixing every configuration in `A`. -/
+/-- The instantaneous symmetry group $T(A)$: the elements of $\Gamma$ fixing every configuration
+in $A$ under the coordinate-permutation action. -/
 def instantaneousSymmetry {n : ℕ} (Γ : Subgroup (Equiv.Perm (Fin n)))
     (A : Set (OscillatorState n)) : Subgroup Γ :=
   letI : MulAction Γ (OscillatorState n) := arrowAction
@@ -59,7 +67,10 @@ def setwiseSymmetry {n : ℕ} (Γ : Subgroup (Equiv.Perm (Fin n)))
   letI : MulAction Γ (OscillatorState n) := arrowAction
   MulAction.stabilizer Γ A
 
-/-- The angular frequency vector `Ω(A) = ∫_A Im F dμ`. -/
+/-- The angular frequency vector $\Omega(A) = \int_A \operatorname{Im} F \, d\mu$. Bick (2017,
+Section 3.1) defines $\Omega(A)$ for a compact invariant set $A$ carrying a unique ergodic
+invariant probability measure $\mu$; here $A$ and $\mu$ are arbitrary and the integral is $0$
+when $\operatorname{Im} F$ is not $\mu$-integrable on $A$. -/
 noncomputable def averageFrequency {n : ℕ} (F : OscillatorState n → Fin n → ℂ)
     (A : Set (OscillatorState n)) (μ : Measure (OscillatorState n)) : Fin n → ℝ :=
   ∫ z in A, (fun k => (F z k).im) ∂μ
@@ -84,9 +95,10 @@ flow satisfy `żₖ = zₖ Fₖ(z)`; flow equivariance records the symmetry of t
 provided by the source's smooth vector field.
 
 A weak chimera is compact, connected (including nonempty), chain-recurrent and invariant.
-Following the source's quasi-regular convention, its frequency isotropy is constrained only at
-points where the angular frequency vector exists: for every such vector, the stabilizer is
-strictly between the identity subgroup and the whole group. Convergence at every point is not
+Its frequency isotropy is constrained only at points where the angular frequency vector exists:
+for every such vector, the stabilizer is strictly between the identity subgroup and the whole
+group. This plays the role of the source's convention of evaluating averages at quasi-regular
+points (Bick 2017, Section 2.3). Convergence at every point is not
 required. Continuity of `F` supplies continuous observables on the compact invariant set.
 
 For a compact invariant set carrying a unique ergodic invariant probability measure, the
