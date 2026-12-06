@@ -19,7 +19,9 @@ namespace MathlibExt.Logic.LTLPercentageOperatorsWanted
 
 universe u v
 
-/-- Percentage expressions serve as atoms of the existing LTL syntax. -/
+/-- Atoms of LTL with percentage operators: a letter `a`; `Mφ` (majority in the past) and
+`Hφ` (exactly half in the past) for a formula `φ`; and `MF a` (the letter `a` is the most
+frequent in the past) for a letter `a`. -/
 inductive PercentageAtom (Atom : Type u) : Type u where
   | letter (a : Atom)
   | majority (φ : Cslib.LTL.Formula (PercentageAtom Atom))
@@ -29,7 +31,8 @@ inductive PercentageAtom (Atom : Type u) : Type u where
 /-- LTL syntax with recursive past-counting expressions. -/
 abbrev Formula (Atom : Type u) := Cslib.LTL.Formula (PercentageAtom Atom)
 
-/-- The three separately admitted percentage operators. -/
+/-- The three percentage operators, each admitted separately: majority in the past `M`,
+exactly half in the past `H`, and most frequent letter `MF`. -/
 inductive Operator where
   | majority
   | half
@@ -89,7 +92,14 @@ def ModelChecking {Atom : Type u} {State : Type v} (S : Satisfaction Atom)
   ValidKripke K ∧ InFragment Atom op φ ∧
     ∃ (n : ℕ) (w : Fin (n + 1) → Set Atom), FiniteTrace K n w ∧ WordSatisfies S w φ
 
-/-- Finite-word semantic clauses and the boundary identities for past counting. -/
+/-- The clauses of the finite-word semantics, for a word `w` with positions `0, …, n` and a
+position `i`, where `#φ(i)` counts the positions `j < i` satisfying `φ`: `w, i ⊨ a` iff
+`a ∈ wᵢ`; negation and conjunction are Boolean; `F φ` holds iff `φ` holds at some `j` with
+`i ≤ j ≤ n`, and `G φ` iff `φ` holds at every such `j`; `M φ` holds iff `i ≤ 2 #φ(i)`;
+`H φ` holds iff `2 #φ(i) = i`; `MF a` holds iff `#b(i) ≤ #a(i)` for every letter `b`.
+It also includes the identities `#φ(0) = 0`, that `M φ` and `H φ` hold at position `0`,
+that `H φ` holds only at even positions, and that `H φ` holds iff both `M φ` and `M ¬φ`
+hold. -/
 structure SemanticsLaws {Atom : Type u} (S : Satisfaction Atom) : Prop where
   letter {n : ℕ} (w : Fin (n + 1) → Set Atom) (i : Fin (n + 1)) (a : Atom) :
     S n w i (.atom (.letter a)) ↔ a ∈ w i
@@ -124,7 +134,8 @@ structure SemanticsLaws {Atom : Type u} (S : Satisfaction Atom) : Prop where
 /-- **LTL with percentage operators over finite words.** For a countably infinite alphabet,
 supply position satisfaction with the atom, Boolean, inclusive-finally, majority-in-the-past,
 exactly-half-in-the-past, and most-frequent-letter clauses in `SemanticsLaws`.
-Counts exclude the current position; doubling the count expresses half exactly at odd positions.
+Counts exclude the current position; Half is stated as `2 #φ(i) = i`, so it never holds at
+odd positions.
 The zero-position, parity, and two-majorities identities are included.
 
 `InFragment Atom none` is LTL_F; `InFragment Atom (some op)` adds only the chosen operator,

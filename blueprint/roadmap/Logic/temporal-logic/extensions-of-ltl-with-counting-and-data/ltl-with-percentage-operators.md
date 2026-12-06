@@ -14,14 +14,18 @@ for formulas $\varphi$ and letters $\sigma \in \mathrm{AP}$: majority in the pas
 
 **Problems.** A [Kripke structure](../temporal-specification/kripke-structures-with-initial-states.md) has a finite set of states, a set of initial states, a total transition relation and a labelling of each state by a finite subset of $\mathrm{AP}$ (Section 2.3 of the source); its traces are the finite words labelling finite paths from initial states. *Satisfiability* asks whether a formula has a finite model word; *model checking* asks whether some trace of a given Kripke structure satisfies a given formula.
 
-## Expansion
-
-The formula $\mathbf{G}(r \leftrightarrow \neg g) \wedge \mathbf{G}\,\mathbf{M}r \wedge \mathbf{G}\mathbf{F}(g \wedge \mathbf{M}g)$ holds on words in which every request $r$ is eventually matched by a grant $g$ and every grant by a request, a non-regular language. Frequency LTL of Bollig, Decker and Leucker uses more expressive operators with until; its claimed undecidability proof was found to be flawed.
-
-Statement prerequisites:
+## Depends on
 
 - [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
 - [Kripke structures with initial states](../temporal-specification/kripke-structures-with-initial-states.md)
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+The formula $\mathbf{G}(r \leftrightarrow \neg g) \wedge \mathbf{G}\,\mathbf{M}r \wedge \mathbf{G}\mathbf{F}(g \wedge \mathbf{M}g)$ holds on words in which every request $r$ is eventually matched by a grant $g$ and every grant by a request, a non-regular language. Frequency LTL of Bollig, Decker and Leucker uses more expressive operators with until; its claimed undecidability proof was found to be flawed.
 
 ## Sources
 
