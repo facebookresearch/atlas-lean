@@ -13,4 +13,5 @@ How can one tell that a subset of Euclidean three-space is a smooth sheet, and w
 - [First partial derivative of a surface chart](chart-partial-u.md)
 - [Second partial derivative of a surface chart](chart-partial-v.md)
 - [Smooth regular surface chart](is-surface-chart.md)
+- [Tangent plane of a smooth embedded surface](tangent-plane-eq-span.md)
 - [Affine tangent plane](affine-tangent-plane.md)
