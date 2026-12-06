@@ -5,11 +5,13 @@ python3 scripts/bump/test_pinned_bump.py
 """
 
 import contextlib
+import functools
 import hashlib
 import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -23,6 +25,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import pinned_bump
 from pinned_bump import GitHub, apply_pin_edits, current_tag, load_config, select_target
+
+
+@functools.cache
+def gnu_realpath_m() -> bool:
+    """Whether the `realpath` on PATH takes GNU's `-m`, as the workflows' Ubuntu runners' does."""
+    try:
+        return subprocess.run(["realpath", "-m", "/"], capture_output=True).returncode == 0
+    except OSError:
+        return False
+
+
+# A stand-in for GNU `realpath -m` where `realpath` lacks `-m` (the BSD one, as on macOS). As GNU's
+# does, it resolves the symlinks of the part of each path that exists, `..` included, and lets the
+# rest be missing.
+REALPATH_STAND_IN = f"""#!/bin/sh
+[ "$1" = -m ] || {{ echo "realpath stand-in: only -m is supported" >&2; exit 2; }}
+shift
+exec {shlex.quote(sys.executable)} -c \\
+  'import os, sys; print("\\n".join(os.path.realpath(p) for p in sys.argv[1:]))' "$@"
+"""
 
 CONFIG = {
     "toolchain_repo": "leanprover/lean4",
@@ -2660,7 +2682,8 @@ class GuardWorkflowApiReadTests(unittest.TestCase):
         stderr of `command`, the job log (fd 3), the gh calls, the sleeps and
         the guard tree."""
         with tempfile.TemporaryDirectory() as tmp:
-            fake = Path(tmp)
+            # Resolved, as the runners' /tmp is: `realpath -m` resolves the guard tree's own path too.
+            fake = Path(tmp).resolve()
             bin_dir = fake / "bin"
             bin_dir.mkdir()
             fakes = {"gh": self.FAKE_GH,
@@ -2669,6 +2692,8 @@ class GuardWorkflowApiReadTests(unittest.TestCase):
                      "timeout": '#!/usr/bin/env bash\nshift 2\nexec "$@"\n',
                      # The clock that rate-limit resets are measured against.
                      "date": f'#!/usr/bin/env bash\necho {NOW}\n'}
+            if not gnu_realpath_m():
+                fakes["realpath"] = REALPATH_STAND_IN
             if awk_fails:
                 fakes["awk"] = "#!/usr/bin/env bash\nexit 2\n"
             if cat_fails:
