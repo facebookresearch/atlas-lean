@@ -5,7 +5,7 @@ With $d$, $h$, $Q_d^{\mathrm{réd}}$, $a(q)$, $M$, $\gamma$, $U$ and the integra
 
 $$J_1 \le c_4 \frac{h^2}{\sqrt U} \Bigl(\Bigl|\log \frac{dM}{U}\Bigr| + 3\Bigr)^4.$$
 
-Oesterlé's Proposition 1 a) (p. 317) gives the value $c_4 = M/96$.
+Oesterlé's Proposition 1 a) (p. 317) gives the value $c_4 = M/96$, but the coefficient bound printed in its proof fails at $\ell = 0$: p. 317 bounds the coefficient of degree $\ell$ of the polynomial $P$ below ($0 \le \ell \le 3$) by $C_4^\ell 3^{4 - \ell}$, which is $81$ at $\ell = 0$, while that coefficient is $\approx 107.74$. The argument below proves $c_4 = M/72$.
 
 The argument. Writing $\Gamma(s + \frac12)^2$ as the double integral $\iint e^{-u_1 - u_2} (u_1 u_2)^{s - 1/2} du_1 du_2$ and using Fubini,
 $J_1 = h^2 d^{-1/2} M^{1/2} \iint e^{-u_1 - u_2} (u_1 u_2)^{-1/2} \bigl[\int x^s s^2 (s - \frac12)^{-5} \frac{ds}{2\pi i}\bigr]_{x = dM u_1 u_2/U} du$,
