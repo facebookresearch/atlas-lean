@@ -24,6 +24,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Independence.Basic
 public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCondZeros
+public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCylinder
 
 /-!
 # Variation of the Zeckendorf sum of digits
@@ -44,10 +45,12 @@ digit sequences `ℕ → Bool` indexed from `2`), the odometer `T(x) = x + 1` (`
 `x + r = T^[r] x`), its invariant measure `ℙ` (any `T`-invariant probability measure on
 `ℕ → Bool` carried by `𝕏`; it is unique by Proposition 15), and the variation
 `Δ^{(r)} = lim_k Δ_k^{(r)}` on `𝕏`, the Rokhlin towers and new-information zones `NIZ_k` of the
-paper's algorithm, and the block decomposition `Δ^{(r)} = ∑ X_i^{(r)}`. The result
-`zeckOdometer_invariant_measure_cond_zeros` on the invariant measure is not stated here: it is
-proved in
-`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCondZeros`.
+paper's algorithm, and the block decomposition `Δ^{(r)} = ∑ X_i^{(r)}`. The results
+`zeckOdometer_invariant_measure_cond_zeros` and `zeckOdometer_invariant_measure_cylinder` on the
+invariant measure are not stated here: they are proved in
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCondZeros` and
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCylinder`,
+respectively.
 -/
 
 namespace MetaMathlibExt
@@ -245,24 +248,6 @@ An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Inte
 public theorem_wanted zeckOdometer_uniquely_ergodic :
     ∃! μ : Measure (ℕ → Bool),
       IsProbabilityMeasure μ ∧ μ zeckAdicᶜ = 0 ∧ MeasurePreserving zeckOdometer μ μ
-
-/-- **Mass of a cylinder under the invariant measure.** Let
-$\mathbb{X} \subseteq \{0,1\}^{\mathbb{N}}$ be the set of Zeckendorf-adic integers (sequences
-with $x_0 = x_1 = 0$ and no two consecutive ones), let $T$ be the Zeckendorf odometer, and let
-$\varphi$ be the golden ratio. Let $\mu$ be a probability measure on $\{0,1\}^{\mathbb{N}}$ with
-$\mu(\mathbb{X}^c) = 0$ that is preserved by $T$. Let $\ell \ge 2$ and $y \in \mathbb{X}$, and let
-$C = \{x : x_i = y_i \text{ for } 2 \le i \le \ell\}$ be the cylinder of the digits
-$y_\ell \cdots y_2$. Then $\mu(C) = 1/\varphi^\ell$ if $y_\ell = 1$, and
-$\mu(C) = 1/\varphi^{\ell - 1}$ if $y_\ell = 0$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Proposition 15 (`jis-2024-24.3.2-prop-15`), cylinder formula. -/
-public theorem_wanted zeckOdometer_invariant_measure_cylinder (μ : Measure (ℕ → Bool))
-    [IsProbabilityMeasure μ] (hX : μ zeckAdicᶜ = 0) (hT : MeasurePreserving zeckOdometer μ μ)
-    {ℓ : ℕ} (hℓ : 2 ≤ ℓ) {y : ℕ → Bool} (hy : y ∈ zeckAdic) :
-    μ {x | ∀ i, 2 ≤ i → i ≤ ℓ → x i = y i} =
-      ENNReal.ofReal (1 / Real.goldenRatio ^ (if y ℓ = true then ℓ else ℓ - 1))
 
 /-- **Mixing of the Zeckendorf digits under the invariant measure.** Let
 $\mathbb{X} \subseteq \{0,1\}^{\mathbb{N}}$ be the set of Zeckendorf-adic integers (sequences
