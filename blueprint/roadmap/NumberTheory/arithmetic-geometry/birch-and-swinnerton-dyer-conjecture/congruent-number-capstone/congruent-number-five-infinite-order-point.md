@@ -34,16 +34,14 @@ Since $\gcd(1681, 144) = \gcd(41^2, 12^2) = 1$, $x(2P)$ is not an integer. By Na
 
 ## Depends on
 
-- [Torsion subgroup of the congruent-number elliptic curve](congruent-number-curve-torsion.md), contrasting the torsion subgroup of $E_5$ with the infinite-order point $P$
 - [A positive integer n is congruent iff the curve y^2 = x^3 − n^2 x has a rational point with y ≠ 0](../../../../AlgebraicGeometry/elliptic-curves/congruent-number-elliptic-curve.md), for the congruent-number elliptic curve $E_5$ and its right-triangle correspondence
 - [Mordell–Weil rank of an elliptic curve](../../mordell-weil-rank-of-an-elliptic-curve.md), for $\operatorname{rk} E_5(\mathbb{Q}) \ge 1$
-- [Nagell–Lutz theorem](../mordell-weil-and-descent/nagell-lutz-discriminant-divisibility.md), for the integrality criterion ruling out finite order
 - [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for the root number $w(E_5) = -1$ and vanishing of $L(E_5, 1)$
 - [Gross–Zagier–Kolyvagin, rank-one implication](../../rank-eq-one-of-simple-zero-l-series.md), for the analytic-rank-one conclusion when $L'(E_5, 1) \ne 0$
 
 ## Proof depends on
 
-- [Nagell–Lutz theorem](../mordell-weil-and-descent/nagell-lutz-discriminant-divisibility.md), for the Nagell–Lutz criterion excluding non-integral torsion points
+- [Nagell–Lutz: y^2 divides 4A^3 + 27B^2](../mordell-weil-and-descent/nagell-lutz-discriminant-divisibility.md), for the Nagell–Lutz criterion excluding non-integral torsion points
 - [Nagell–Lutz integrality](../../../diophantine-equations/higher-degree-equations/generalized-fruit-equation/short-weierstrass-torsion-integral.md), for the integrality clause applied to $2P$
 - [A positive integer n is congruent iff the curve y^2 = x^3 − n^2 x has a rational point with y ≠ 0](../../../../AlgebraicGeometry/elliptic-curves/congruent-number-elliptic-curve.md), converting $P = (-4, 6)$ to the right triangle $(3/2, 20/3, 41/6)$
 - [Gross–Zagier–Kolyvagin, rank-one implication](../../rank-eq-one-of-simple-zero-l-series.md), linking $L(E_5, 1) = 0, L'(E_5, 1) \ne 0$ to $\operatorname{rk} E_5(\mathbb{Q}) = 1$
@@ -51,5 +49,5 @@ Since $\gcd(1681, 144) = \gcd(41^2, 12^2) = 1$, $x(2P)$ is not an integer. By Na
 ## Sources
 
 - Neal Koblitz, [*Introduction to Elliptic Curves and Modular Forms*](https://doi.org/10.1007/978-1-4612-0909-6), 2nd ed., GTM 97, Springer, 1993, Chapter I, §§1, 9, pp. 1–7, 42–46.
-- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter III, §2, and Chapter VIII, Theorem VIII.7.1 and Corollary VIII.7.2, pp. 53–59, 239–241.
+- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter III, §2, and Chapter VIII, Theorem VIII.7.1 and Corollary VIII.7.2, pp. 53–59, 240–241.
 - Jerrold B. Tunnell, [*A classical Diophantine problem and modular forms of weight $3/2$*](https://doi.org/10.1007/BF01389327), Invent. Math. 72 (1983), 323–334.

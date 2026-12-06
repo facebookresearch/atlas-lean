@@ -45,7 +45,6 @@ Hence $|\operatorname{Sel}^{(2)}(E_1/\mathbb{Q})| = 4$, forcing $|E_1(\mathbb{Q}
 - [Néron differential and real period of an elliptic curve over Q](../invariants-and-conjecture/neron-differential-and-real-period.md), for $\Omega_{E_1}$
 - [Local Tamagawa number of an elliptic curve](../invariants-and-conjecture/local-tamagawa-number.md), for $c_2(E_1)$
 - [Elliptic regulator of an elliptic curve over a number field](../mordell-weil-and-descent/elliptic-regulator.md), for $R_{E_1/\mathbb{Q}} = 1$
-- [Strong Birch and Swinnerton-Dyer conjecture](../invariants-and-conjecture/strong-bsd-conjecture.md), for the leading-coefficient relation tested at $E_1$
 
 ## Proof depends on
 
@@ -61,5 +60,5 @@ Hence $|\operatorname{Sel}^{(2)}(E_1/\mathbb{Q})| = 4$, forcing $|E_1(\mathbb{Q}
 
 ## Sources
 
-- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter X, §1 (Proposition X.1.4) and §6 (pp. 316–321, 344–347).
+- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter X, Proposition X.6.1(b) (the bound $\operatorname{rk} \le 2\nu(2D) - 1 = 1$ for $D = -1$).
 - Neal Koblitz, [*Introduction to Elliptic Curves and Modular Forms*](https://doi.org/10.1007/978-1-4612-0909-6), 2nd ed., GTM 97, Springer, 1993, Chapter I, §9, and Chapter II, §5, pp. 42–46, 86–92.

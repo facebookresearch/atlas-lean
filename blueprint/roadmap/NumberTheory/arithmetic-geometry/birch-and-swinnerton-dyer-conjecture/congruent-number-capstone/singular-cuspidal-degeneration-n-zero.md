@@ -1,6 +1,6 @@
-# Singular cuspidal degeneration y^2 = x^3 and failure of the BSD framework
+# The nonsingular points of the cuspidal cubic y^2 = x^3 form the group (Q, +)
 
-Setting $n = 0$ in $y^2 = x^3 - n^2 x$ gives the singular cuspidal cubic $E_0 \colon y^2 = x^3$ with $\Delta(E_0) = 0$; the chord-and-tangent law fails at the cusp $(0, 0)$, and its nonsingular locus $E_0^{\mathrm{ns}}(\mathbb{Q}) \cong (\mathbb{Q}, +)$ is not finitely generated, destroying Mordell–Weil and BSD.
+Setting $n = 0$ in $y^2 = x^3 - n^2 x$ gives the singular cuspidal cubic $E_0 \colon y^2 = x^3$ with $\Delta(E_0) = 0$; the chord-and-tangent law fails at the cusp $(0, 0)$, and its nonsingular locus $E_0^{\mathrm{ns}}(\mathbb{Q})$ is a group isomorphic to $(\mathbb{Q}, +)$, which is not finitely generated.
 
 Consider the degenerate specialization $n = 0$ of the congruent-number family $E_n \colon y^2 = x^3 - n^2 x$, namely the projective plane cubic $E_0 \colon Y^2 Z = X^3$ over $\mathbb{Q}$ (affine equation $y^2 = x^3$, distinguished point at infinity $O = (0 : 1 : 0)$). Then:
 
@@ -13,7 +13,7 @@ $$
 $$
 
 with inverse $\varphi^{-1}(0) = O$ and $\varphi^{-1}(t) = (t^{-2}, t^{-3})$ for $t \in \mathbb{Q}^\times$;
-4. because $(\mathbb{Q}, +)$ is not finitely generated, the Mordell–Weil theorem fails for $E_0^{\mathrm{ns}}(\mathbb{Q})$, and the nonsingularity hypothesis $\Delta \ne 0$ is necessary for the elliptic-curve group law, canonical height regulator, minimal-model reduction, Hasse–Weil Euler product, and Birch and Swinnerton-Dyer framework.
+4. $(\mathbb{Q}, +)$ is not finitely generated, so neither is $E_0^{\mathrm{ns}}(\mathbb{Q})$.
 
 ## Proof sketch
 
@@ -27,9 +27,8 @@ Thus three distinct nonsingular points are collinear if and only if $t_1 + t_2 +
 
 ## Depends on
 
-- [A positive integer n is congruent iff the curve y^2 = x^3 − n^2 x has a rational point with y ≠ 0](../../../../AlgebraicGeometry/elliptic-curves/congruent-number-elliptic-curve.md), for the congruent-number family $y^2 = x^3 - n^2 x$
-- [Mordell Weil](../../../../AlgebraicGeometry/not-yet-classified/mordell-weil.md), contrasting finite generation of nonsingular elliptic curves with $E_0^{\mathrm{ns}}(\mathbb{Q})$
-- [Strong Birch and Swinnerton-Dyer conjecture](../invariants-and-conjecture/strong-bsd-conjecture.md), highlighting the nonsingularity prerequisite of the BSD framework
+- [Is Cusp](../../../../AlgebraicGeometry/elliptic-curves/weierstrass-curves/is-cusp.md)
+- [Singular points of Weierstrass cubics](../../../../AlgebraicGeometry/elliptic-curves/weierstrass-curves/singular-points-of-weierstrass-cubic.md)
 - [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md), for the additive group structure $(\mathbb{Q}, +)$
 
 ## Proof depends on

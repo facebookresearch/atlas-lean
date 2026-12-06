@@ -25,5 +25,5 @@ Here $E(\mathbb{Q}_p) = \mathcal{E}(\mathbb{Z}_p)$ by the Néron mapping propert
 
 ## Sources
 
-- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter VII, §6, pp. 200–201, and Appendix C, §16.5, p. 453.
+- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter VII, §6, pp. 200–201, and Appendix C, the notation preceding Conjecture C.16.5, p. 451.
 - Joseph H. Silverman, [*Advanced Topics in the Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-1-4612-0851-8), GTM 151, Springer, 1994, Chapter IV, §9, Corollary IV.9.2, p. 363.

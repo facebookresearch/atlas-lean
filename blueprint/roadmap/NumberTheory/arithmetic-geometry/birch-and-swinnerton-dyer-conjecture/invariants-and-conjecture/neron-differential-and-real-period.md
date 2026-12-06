@@ -32,5 +32,4 @@ where $E(\mathbb{R})^0$ is the connected component of the identity and $c_\infty
 
 ## Sources
 
-- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter III, §1, Chapter VIII, §8, and Appendix C, §16.5, pp. 42–45, 244–246, 453–454.
-- Andrew Wiles, [*The Birch and Swinnerton-Dyer Conjecture*](https://www.claymath.org/wp-content/uploads/2022/05/birchswin.pdf), in *The Millennium Prize Problems*, Clay Mathematics Institute / AMS, 2006, pp. 31–44, §1.
+- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter III, §1, Chapter VIII, §8, and Appendix C, the notation preceding Conjecture C.16.5, pp. 42–45, 244–246, 451.

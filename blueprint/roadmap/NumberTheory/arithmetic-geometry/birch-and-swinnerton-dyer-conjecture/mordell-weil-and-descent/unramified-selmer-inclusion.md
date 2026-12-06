@@ -5,8 +5,11 @@ For an elliptic curve $E$ over a number field $K$ and an integer $n \ge 1$, ever
 Let $K$ be a number field, let $E$ be an elliptic curve over $K$, and let $n \ge 1$ be a positive integer. Let $S$ be a finite set of places of $K$ containing all archimedean places, all finite places at which $E$ has bad reduction, and all finite places dividing $n$. Let $G_{K, S}$ denote the Galois group of the maximal algebraic extension of $K$ unramified outside $S$, and let $H^1(G_K, E[n]; S)$ be the subgroup of classes in $H^1(G_K, E[n])$ whose restriction to the inertia group $I_v \subseteq G_{K_v}$ is trivial for every place $v \notin S$. Then
 
 $$
-\operatorname{Sel}^{(n)}(E/K) \subseteq H^1(G_K, E[n]; S) = \operatorname{im}\bigl(H^1(G_{K, S}, E[n]) \hookrightarrow H^1(G_K, E[n])\bigr).
+\operatorname{Sel}^{(n)}(E/K) \subseteq H^1(G_K, E[n]; S).
 $$
+
+
+This is the elliptic-curve case of item 4 of [Selmer groups of abelian varieties](../../cassels-tate-pairing/selmer-groups-of-abelian-varieties.md).
 
 ## Proof sketch
 
@@ -25,4 +28,4 @@ Let $\xi \in \operatorname{Sel}^{(n)}(E/K)$ and let $v \notin S$. By definition 
 
 ## Sources
 
-- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter VIII, Proposition VIII.1.5, pp. 210–211, and Chapter X, Theorem X.4.2, pp. 332–333.
+- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter X, Lemma X.4.3 (p. 333) for $H^1(G_K, E[n]; S)$ and Corollary X.4.4 (p. 334).

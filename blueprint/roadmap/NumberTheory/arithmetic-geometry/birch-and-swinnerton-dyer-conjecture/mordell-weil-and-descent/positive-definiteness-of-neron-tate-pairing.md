@@ -26,4 +26,4 @@ Let $q(v) = \frac{1}{2} \langle v, v \rangle_E$ be the quadratic form extending 
 
 ## Sources
 
-- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter VIII, §9, Lemma VIII.9.5 and Proposition VIII.9.6, pp. 253–254.
+- Joseph H. Silverman, [*The Arithmetic of Elliptic Curves*](https://doi.org/10.1007/978-0-387-09494-6), 2nd ed., GTM 106, Springer, 2009, Chapter VIII, §9, Lemma VIII.9.5 and Proposition VIII.9.6, pp. 251–252.

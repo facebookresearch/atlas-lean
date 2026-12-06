@@ -21,12 +21,11 @@ For general squarefree $n \ge 1$, let $p$ be any odd prime with $p \nmid 2n$ and
 ## Depends on
 
 - [A positive integer n is congruent iff the curve y^2 = x^3 − n^2 x has a rational point with y ≠ 0](../../../../AlgebraicGeometry/elliptic-curves/congruent-number-elliptic-curve.md), for the congruent-number elliptic curve $E_n : y^2 = x^3 - n^2 x$
-- [Nagell–Lutz theorem](../mordell-weil-and-descent/nagell-lutz-discriminant-divisibility.md), for the Nagell–Lutz criterion used in torsion determination
 
 ## Proof depends on
 
 - [A positive integer n is congruent iff the curve y^2 = x^3 − n^2 x has a rational point with y ≠ 0](../../../../AlgebraicGeometry/elliptic-curves/congruent-number-elliptic-curve.md), for the equation $y^2 = x^3 - n^2 x$ and its $2$-torsion points
-- [Nagell–Lutz theorem](../mordell-weil-and-descent/nagell-lutz-discriminant-divisibility.md), giving the direct proof for $n = 1$
+- [Nagell–Lutz: y^2 divides 4A^3 + 27B^2](../mordell-weil-and-descent/nagell-lutz-discriminant-divisibility.md), giving the direct proof for $n = 1$
 - [Dirichlet density of primes in an arithmetic progression](../../../distribution-of-primes/primes-in-progressions/dirichlet-density-primes-arithmetic-prog.md), supplying infinitely many primes $p \equiv 3 \pmod{4}$ coprime to $2n$
 - [Néron–Ogg–Shafarevich criterion, easy direction](../../../../AlgebraicGeometry/elliptic-curves/good-reduction-torsion-unramified.md), for reduction of torsion at primes of good reduction
 - [Minimal discriminant of an elliptic curve over a number field](../../../../AlgebraicGeometry/elliptic-curves/reduction-of-elliptic-curves/minimal-discriminant.md), showing $E_n$ has good reduction at all odd primes $p \nmid n$
