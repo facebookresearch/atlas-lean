@@ -78814,6 +78814,7 @@
 "MathlibExt.Analysis.InnerProductSpace.CompactOperatorAdjoint.isCompactOperator_adjoint": "68a22ac36fa777b6",
 "MathlibExt.Analysis.InnerProductSpace.CompactOperatorAdjoint.isCompactOperator_adjoint_iff": "ea1686cf179535da",
 "MathlibExt.Analysis.InnerProductSpace.CompactOperatorAdjoint.isCompactOperator_adjoint_of_finiteRank": "1a6a82e981e1ce25",
+"MathlibExt.Analysis.InnerProductSpace.CompactOperatorSingularValueExpansion.exists_singular_value_expansion": "7c5af3b22be67970",
 "MathlibExt.Analysis.InnerProductSpace.CompactSelfAdjointDeflation.exists_next_eigenvector_of_finite_eigenvectors": "74b2dc5addef21e5",
 "MathlibExt.Analysis.InnerProductSpace.CompactSelfAdjointDeflation.exists_next_eigenvector_of_invariant": "48d43de71caa4900",
 "MathlibExt.Analysis.InnerProductSpace.CompactSelfAdjointFiniteEigenvalues.finite_eigenvalues_of_ge": "78d66498b6b421ca",
