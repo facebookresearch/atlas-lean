@@ -21,18 +21,13 @@ doi:10.1016/S0167-5060(08)70743-X (`1|r_j|ΣC_j` is NP-hard in the strong sense)
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.TotalCompletionTimeWithReleaseTimesWanted
+public import CSLibExt.Complexity.NPComplete.TwoProcessorReleaseTotalCompletionDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorReleaseTotalCompletion
-
-open TotalCompletionTimeWithReleaseTimes (TotalCompletionTimeWithReleaseTimesInstance Task
-  taskLength releaseTime)
 
 /-!
 # TWO PARALLEL MACHINES WITH RELEASE DATES, TOTAL COMPLETION TIME `P2|r_i|ΣC_i` is NP-complete
@@ -48,7 +43,7 @@ single-machine problem `1|r_i|ΣC_i`, which Lenstra, Rinnooy Kan and Brucker pro
 strong sense.
 
 Encoding. The jobs and the bound are an instance of `1|r_j|ΣC_j`
-(`TotalCompletionTimeWithReleaseTimesWanted`: one pair `(p_i, r_i)` per job, the jobs are
+(`TotalCompletionTimeWithReleaseTimesDefs`: one pair `(p_i, r_i)` per job, the jobs are
 `Fin n`, and the bound `K`), whose well-formedness (positive processing times, `0 < K`) is
 reused. A schedule gives each job a start time `σ(i) ≥ r_i` and a machine `μ(i) ∈ {0, 1}`; two
 different jobs on the same machine occupy disjoint intervals. This is
@@ -62,41 +57,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Some two-machine schedule (start times `σ`, machines `μ`) processes two different jobs on
-the same machine in disjoint intervals, starts every job no earlier than its release date, and
-has total completion time `∑_i (σ(i) + p_i)` at most `K`. -/
-def TwoProcessorReleaseTotalCompletionFeasible (i : TotalCompletionTimeWithReleaseTimesInstance) :
-    Prop :=
-  ∃ (σ : Task i → ℕ) (μ : Task i → Fin 2),
-    (∀ t t', t ≠ t' → μ t = μ t' →
-      σ t + taskLength i t ≤ σ t' ∨ σ t' + taskLength i t' ≤ σ t) ∧
-    (∀ t, releaseTime i t ≤ σ t) ∧
-    ∑ t, (σ t + taskLength i t) ≤ i.2
+/-- **TWO PARALLEL MACHINES WITH RELEASE DATES, TOTAL COMPLETION TIME `P2|r_i|ΣC_i` belongs to
+NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorReleaseTotalCompletion_mem_NP :
+    twoProcessorReleaseTotalCompletionDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- `P2|r_i|ΣC_i` as a decision problem over bitstrings. -/
-noncomputable def twoProcessorReleaseTotalCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TotalCompletionTimeWithReleaseTimesInstance) x with
-  | some i => decide (TotalCompletionTimeWithReleaseTimes.WellFormed i ∧
-      TwoProcessorReleaseTotalCompletionFeasible i)
-  | none => false
+/-- **SAT reduces to TWO PARALLEL MACHINES WITH RELEASE DATES, TOTAL COMPLETION TIME
+`P2|r_i|ΣC_i`.** The reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- **TWO PARALLEL MACHINES WITH RELEASE DATES, TOTAL COMPLETION TIME `P2|r_i|ΣC_i` is
-NP-complete.** Source: Brucker and Knust, *Complexity results for scheduling problems*; Lenstra,
-Rinnooy Kan and Brucker (1977) for `1|r_j|ΣC_j`. -/
-public theorem_wanted twoProcessorReleaseTotalCompletion_npComplete :
-    twoProcessorReleaseTotalCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorReleaseTotalCompletionDec
+For the underlying NP-hardness result: Brucker and Knust, *Complexity results for scheduling
+problems*; Lenstra, Rinnooy Kan and Brucker (1977) for `1|r_j|ΣC_j`. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorReleaseTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorReleaseTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorReleaseTotalCompletion

@@ -10,6 +10,8 @@ module
 
 public import CSLibExt.Algorithms.Lean.Approximation.MaxCut
 import Mathlib.Data.Fin.VecNotation
+import Mathlib.Algebra.Field.Rat
+import Mathlib.Tactic.FieldSimp
 
 /-!
 # MAX-CUT tests
@@ -47,5 +49,29 @@ example : ∑ x : Fin 2 → Bool, cutCount (⊤ : SimpleGraph (Fin 2)) x = 2 := 
 /-- `(true, false)` is locally optimal, so the local-search bound gives `1 ≤ 2 * 1`. -/
 example : (⊤ : SimpleGraph (Fin 2)).edgeFinset.card ≤ 2 * cutCount ⊤ ![true, false] :=
   locally_optimal_cut_ge ⊤ ![true, false] (by decide)
+
+/-- The triangle: the eight assignments cut `12 = 2 ^ (3 - 1) * 3` edges in total, an average of
+`3/2`. -/
+example : ∑ x : Fin 3 → Bool, cutCount (⊤ : SimpleGraph (Fin 3)) x = 12 := by
+  rw [sum_cutCount]
+  decide
+
+/-- The triangle's maximum cut is `2`, attained by `(false, true, false)`; no assignment cuts all
+three edges. -/
+example : cutCount (⊤ : SimpleGraph (Fin 3)) ![false, true, false] = 2 ∧
+    ∀ x : Fin 3 → Bool, cutCount (⊤ : SimpleGraph (Fin 3)) x ≤ 2 := by
+  decide
+
+/-- From `sum_cutCount`: on a graph with at least one vertex, the average cut over all `2 ^ |V|`
+assignments is `|E| / 2`. -/
+example {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (hV : 0 < Fintype.card V) :
+    ((∑ x : V → Bool, cutCount G x : ℕ) : ℚ) / 2 ^ Fintype.card V = G.edgeFinset.card / 2 := by
+  rw [sum_cutCount]
+  obtain ⟨k, hk⟩ : ∃ k, Fintype.card V = k + 1 := ⟨Fintype.card V - 1, by omega⟩
+  rw [hk, Nat.add_sub_cancel]
+  push_cast
+  rw [pow_succ]
+  field_simp
 
 end Cslib.Algorithms.Lean.MaxCut

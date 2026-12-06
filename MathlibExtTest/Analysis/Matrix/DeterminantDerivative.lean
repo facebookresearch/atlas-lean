@@ -9,6 +9,8 @@ module
 
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Complex.Basic
+import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Tactic.FinCases
 import MathlibExt.Analysis.Matrix.DeterminantDerivative
 
 open scoped Matrix.Norms.Elementwise
@@ -34,3 +36,9 @@ example (M : Matrix (Fin 3) (Fin 3) ℝ) :
     deriv (fun s : ℝ => (1 + s • M).det) 0 =
       Matrix.trace ((1 : Matrix (Fin 3) (Fin 3) ℝ).adjugate * M) := by
   rw [(Matrix.hasDerivAt_det_one_add_smul M).deriv, Matrix.adjugate_one, Matrix.one_mul]
+
+-- The determinant of `t ↦ !![t, 1; 0, t]`, whose entries are differentiable, is differentiable.
+example (t₀ : ℝ) :
+    DifferentiableAt ℝ (fun t : ℝ => (!![t, 1; 0, t] : Matrix (Fin 2) (Fin 2) ℝ).det) t₀ := by
+  refine DifferentiableAt.matrix_det fun i j => ?_
+  fin_cases i <;> fin_cases j <;> simp

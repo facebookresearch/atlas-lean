@@ -20,6 +20,7 @@ NP-complete, citing Champseix, Galby, Munaro and Ries.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -75,11 +76,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`) and edge list. -/
@@ -100,8 +99,9 @@ def IsOneBendPath (P : BendPath) : Prop :=
   P.1 ≠ P.2.2 ∧
     ((P.1.2 = P.2.1.2 ∧ P.2.1.1 = P.2.2.1) ∨ (P.1.1 = P.2.1.1 ∧ P.2.1.2 = P.2.2.2))
 
-/-- The interior points of the path on the grid refined by a factor of `2`: the refined grid
-points of the doubled path other than its doubled endpoints. -/
+/-- For a triple `P = (a, c, b)` of points of `ℕ × ℕ`, with `double` doubling both coordinates:
+the points of `ℕ × ℕ` lying between `double a` and `double c` in both coordinates, or between
+`double c` and `double b` in both coordinates, other than `double a` and `double b`. -/
 def interiorPoints (P : BendPath) : Set (ℕ × ℕ) :=
   pathPoints (double P.1, double P.2.1, double P.2.2) \ {double P.1, double P.2.2}
 
@@ -126,12 +126,18 @@ noncomputable def bOneCPGRecognitionDec :
   | some i => decide (WellFormed i ∧ BOneCPGRecognitionFeasible i)
   | none => false
 
-/-- **`B₁`-CPG GRAPH RECOGNITION is NP-complete.** Source: Champseix, Galby, Munaro and Ries
-(2021), Theorem 9; ISGCI, class `gc_1338`. -/
-public theorem_wanted bOneCPGRecognition_npComplete :
-    bOneCPGRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L bOneCPGRecognitionDec
+/-- **`B₁`-CPG GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted bOneCPGRecognition_mem_NP :
+    bOneCPGRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to `B₁`-CPG GRAPH RECOGNITION.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Champseix, Galby, Munaro and Ries (2021), Theorem 9; ISGCI,
+class `gc_1338`. -/
+public theorem_wanted satDec_polyManyOneRed_bOneCPGRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec bOneCPGRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.BOneCPGRecognition
