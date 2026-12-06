@@ -21010,6 +21010,7 @@
 "Cslib.Algorithms.Lean.Geometry.anySegmentsIntersect": "5de7adc34af7edb8",
 "Cslib.Algorithms.Lean.Geometry.anySegmentsIntersect_ret_eq_true_iff": "f5e91e25e361ace1",
 "Cslib.Algorithms.Lean.Geometry.anySegmentsIntersect_time_le": "35fa3d3b3657f318",
+"Cslib.Algorithms.Lean.Geometry.arrangement_of_lines": "3c72e6a8a29829e1",
 "Cslib.Algorithms.Lean.Geometry.bruteMin": "c88f603dda9ef09a",
 "Cslib.Algorithms.Lean.Geometry.bruteMin_time": "11b97d74047b7072",
 "Cslib.Algorithms.Lean.Geometry.chainScan": "90d71ae9a40b13ed",
