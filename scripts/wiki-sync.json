@@ -166574,6 +166574,8 @@
 "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeScore": "9684fcfccb86c717",
 "WantedExt.Biology.IBDHaplotypeScoreWanted.haplotypeScore_spec": "732be4b8b29b2135",
 "WantedExt.Biology.IndependentGammaRatesWanted.independent_gamma_rates_laws": "81e4f849c4d88ff4",
+"WantedExt.Biology.InteractionRatesReplicatorWanted.focalFertility": "f09fc06402df7a76",
+"WantedExt.Biology.InteractionRatesReplicatorWanted.interaction_rates_replicator_and_density_attraction": "59aaa663b27d0b89",
 "WantedExt.Biology.IntergeneIndelImbalanceWanted.ActsOn": "49f19e4b45a23deb",
 "WantedExt.Biology.IntergeneIndelImbalanceWanted.AlgStep": "caa345501d8b6671",
 "WantedExt.Biology.IntergeneIndelImbalanceWanted.IsAlgRun": "9ae604df46308f70",
