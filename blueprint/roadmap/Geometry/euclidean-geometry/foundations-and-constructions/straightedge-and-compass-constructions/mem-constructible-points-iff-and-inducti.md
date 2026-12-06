@@ -17,3 +17,7 @@ it (the collapsing compass). Euclid, *Elements*, Book I, Proposition 2, construc
 segment from a given point, so the collapsing compass and the distance-transfer convention yield
 the same constructible points after finitely many moves, though not the same single move. Since
 $S$ is a `Finset`, $2 \le S.card$ says that $S$ contains at least two distinct points.
+
+## Sources
+
+- Thomas W. Judson (remixed by Oscar Levin), *Abstract Algebra: Theory and Applications, Remixed!*, §8.1.3, for constructions from the unit seed; Vladimir Uspenskiy and Alexander Shen, *Algorithms and Geometric Constructions*, §2, for constructions from a finite configuration of points; Euclid, *Elements*, Book I, Proposition 2 (D. E. Joyce's guide); Godfried Toussaint, *The Mathematical Intelligencer* 15(3) (1993), 12–23.
