@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.JQPotential
-import all MathlibExt.GameTheory.MechanismDesign.JQPotentialDiminish
+import MathlibExt.GameTheory.MechanismDesign.JQPotentialDiminish
 import Mathlib.Tactic.Linarith
 
 /-! # Subtracting from the pricing potential across prices
@@ -71,8 +71,8 @@ theorem monotoneOn_of_antitoneOn_pricingPotential {S : Set ℝ} (hS : S ⊆ Ioi 
   have hX1 : 1 ≤ Real.exp (pricingPotential F y - D) := Real.one_le_exp (by linarith [hD y hy])
   have hXX : Real.exp (pricingPotential F y - D) ≤ Real.exp (pricingPotential F x - D) :=
     Real.exp_le_exp.2 (by linarith [hanti hx hy hxy])
-  rw [(eq_div_exp_of_eq hx0 (hF0 x hx) (hF1 x hx) (hD x hx) (hF' x hx)).2.2,
-    (eq_div_exp_of_eq (hS hy) (hF0 y hy) (hF1 y hy) (hD y hy) (hF' y hy)).2.2,
+  rw [eq_div_exp_pricingPotential_sub hx0 (hF0 x hx) (hF1 x hx) (hD x hx) (hF' x hx),
+    eq_div_exp_pricingPotential_sub (hS hy) (hF0 y hy) (hF1 y hy) (hD y hy) (hF' y hy),
     div_le_div_iff₀ (by linarith) (by linarith)]
   nlinarith
 
@@ -88,7 +88,8 @@ theorem eq_one_of_eq_pricingPotential (hp : 0 < p) (hF0 : 0 < F p) (hF1 : F p �
     (hD : D = pricingPotential F p)
     (hF' : F' p = p * F p / (p * Real.exp (-D) + (p - 1) * F p * (1 - Real.exp (-D)))) :
     F' p = 1 := by
-  rw [(eq_div_exp_of_eq hp hF0 hF1 hD.le hF').2.2, hD, sub_self, Real.exp_zero, add_sub_cancel_left]
+  rw [eq_div_exp_pricingPotential_sub hp hF0 hF1 hD.le hF', hD, sub_self, Real.exp_zero,
+    add_sub_cancel_left]
   exact div_self hp.ne'
 
 end MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant

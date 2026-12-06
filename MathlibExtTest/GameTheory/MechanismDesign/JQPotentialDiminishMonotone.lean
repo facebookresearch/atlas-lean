@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.MechanismDesign.JQPotentialDiminishMonotone
+import MathlibExt.GameTheory.MechanismDesign.JQPotentialDiminish
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
@@ -126,6 +127,49 @@ example : dim (-Real.log 2) 1 (F₀ 1) = 1 / 6 ∧ dim (-Real.log 2) 2 (F₀ 2) 
   refine ⟨?_, ?_, monotoneOn_dim_neg (show (0 : ℝ) < 1 by norm_num)
     (show (0 : ℝ) < 2 by norm_num) (by norm_num), ?_, ?_⟩ <;>
   · rw [dim_neg_log_two (by norm_num)]; norm_num [F₀]
+
+/-! ### The value formula, through an ordinary import -/
+
+/-- `eq_div_exp_pricingPotential_sub` with the negative decrement `-log 2`: the potential `log 3`
+gives `e^{log 3 + log 2} = 6`, so the value is `p / (p + 5)`. -/
+theorem formula_neg {p : ℝ} (hp : 0 < p) : dim (-Real.log 2) p (F₀ p) = p / (p + 5) := by
+  refine (eq_div_exp_pricingPotential_sub (F := F₀) (F' := fun p => dim (-Real.log 2) p (F₀ p))
+    hp (F₀_mem hp).1 (F₀_mem hp).2 (by
+      rw [pot_F₀ hp]
+      have h2 := Real.log_pos (show (1 : ℝ) < 2 by norm_num)
+      have h3 := Real.log_pos (show (1 : ℝ) < 3 by norm_num)
+      linarith) rfl).trans ?_
+  rw [pot_F₀ hp, sub_neg_eq_add, ← Real.log_mul (by norm_num) (by norm_num),
+    Real.exp_log (by norm_num)]
+  congr 1
+  ring
+
+/-- `eq_div_exp_pricingPotential_sub` with the positive decrement `log (3/2)`:
+`e^{log 3 - log (3/2)} = 2`, so the value is `p / (p + 1)`. -/
+theorem formula_pos {p : ℝ} (hp : 0 < p) : dim (Real.log (3 / 2)) p (F₀ p) = p / (p + 1) := by
+  refine (eq_div_exp_pricingPotential_sub (F := F₀)
+    (F' := fun p => dim (Real.log (3 / 2)) p (F₀ p)) hp (F₀_mem hp).1 (F₀_mem hp).2
+    (by rw [pot_F₀ hp]; exact log_three_halves_le) rfl).trans ?_
+  rw [pot_F₀ hp, ← Real.log_div (by norm_num) (by norm_num), Real.exp_log (by norm_num)]
+  congr 1
+  ring
+
+-- The formula agrees with the direct computations at the price `2`: `2/7` and `2/3`.
+example : dim (-Real.log 2) 2 (F₀ 2) = 2 / 7 ∧ dim (Real.log (3 / 2)) 2 (F₀ 2) = 2 / 3 := by
+  rw [formula_neg (by norm_num), formula_pos (by norm_num)]
+  norm_num
+
+-- Control: the sign of `∆` in the exponent matters. With `e^{Ψ + ∆}` the value at the price `2`
+-- would be `2 / (9/2 + 1) = 4/11`, not `2/3`.
+example : ¬ (dim (Real.log (3 / 2)) 2 (F₀ 2) =
+    2 / (Real.exp (Real.log 3 + Real.log (3 / 2)) + 2 - 1)) := by
+  rw [dim_two, ← Real.log_mul (by norm_num) (by norm_num), Real.exp_log (by norm_num)]
+  norm_num
+
+-- Control: a negative decrement lowers the value at each price; it is `2/7`, not the old `1/2`.
+example : ¬ (dim (-Real.log 2) 2 (F₀ 2) = F₀ 2) := by
+  rw [formula_neg (by norm_num)]
+  norm_num [F₀]
 
 /-! ### No effect and full removal -/
 
