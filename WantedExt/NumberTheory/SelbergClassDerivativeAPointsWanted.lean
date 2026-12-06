@@ -19,13 +19,15 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.LSeries.Basic
 public import MathlibExt.NumberTheory.SelbergClassFunction
+public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsHasSumLogDerivZero
 
 /-!
 # a-points of derivatives of functions in the Selberg class
 
 Statements from M. P. Chaudhary, Salem Guiben, Kamel Mazhouda and Mohammed Mekkaoui,
 *On the a-Points of the kth Derivative of an L-Function in the Selberg Class*,
-INTEGERS 24 (2024), Article A11.
+INTEGERS 24 (2024), Article A11. The statement `SelbergClassFunction.hasSum_logDeriv_zero` is
+proved in `MathlibExt.NumberTheory.SelbergClassDerivativeAPointsHasSumLogDerivZero`.
 
 `SelbergClassFunction` records the axioms of Section 2 of the paper together with the data
 `Q_F`, `λ_j`, `μ_j`, `ω` of a functional equation. The derivative `F^(k)` is
@@ -33,8 +35,10 @@ INTEGERS 24 (2024), Article A11.
 (`analyticOrderNatAt` of `F^(k) - a`).
 
 Lemmas 1, 3 and 4 fail as printed for `F = 1` and `a = 0` (then `F^(k)` vanishes
-identically and every point is a `0`-point); they are stated under the hypothesis that
-`a ≠ 0` or `F` has a nonzero Dirichlet coefficient `a(n)` with `n ≥ 2`, the setting of the
+identically and every point is a `0`-point); they are stated (Lemma 1 as
+`SelbergClassFunction.hasSum_logDeriv_zero`, proved in
+`MathlibExt.NumberTheory.SelbergClassDerivativeAPointsHasSumLogDerivZero`) under the hypothesis
+that `a ≠ 0` or `F` has a nonzero Dirichlet coefficient `a(n)` with `n ≥ 2`, the setting of the
 proofs (the paper's own proof of Lemma 1 treats `a ≠ 0` and cites Šimenas, who works with
 nonconstant `F`, for `a = 0`).
 -/
@@ -207,36 +211,6 @@ public theorem_wanted SelbergClassFunction.logDeriv_aPoint_partialFraction
             (analyticOrderNatAt (fun z ↦ iteratedDeriv k F.toFun z - a) ρ : ℂ) / (s - ρ)‖ ≤
         C * Real.log s.im
 
-
-/-- **Expansion of the logarithmic derivative of the k-th derivative (Lemma 6, zeros case).**
-Let $F$ be a function in the Selberg class with Dirichlet coefficients $a(n)$, write $F^{(k)}$ for
-the $k$-th derivative of $F$, let $k \ge 1$, and let $\ell \ge 2$ be such that $a(\ell) \ne 0$
-and $a(n) = 0$ for $2 \le n < \ell$. Then there is a real number $E$ such that for every
-$s \in \mathbb{C}$ with $\operatorname{Re} s \ge E$,
-
-$$\frac{F^{(k+1)}(s)}{F^{(k)}(s)} = \sum_{l \ge 0} \sum_{n_0, \dots, n_l}
-\left(\frac{-1}{a(\ell) (\log \ell)^k}\right)^{l+1} (\log n_0)^{k+1} (\log n_1 \cdots \log n_l)^k
-\frac{\ell^{(l+1)s} a(n_0) \cdots a(n_l)}{(n_0 \cdots n_l)^s},$$
-
-where the inner sum runs over the natural numbers $n_0 \ge \ell$ and $n_1, \dots, n_l \ge \ell + 1$,
-and the sum over all pairs of $l$ and $(n_0, \dots, n_l)$ converges absolutely.
-
-Source: M. P. Chaudhary, Salem Guiben, Kamel Mazhouda and Mohammed Mekkaoui, *On the a-Points
-of the kth Derivative of an L-Function in the Selberg Class*, INTEGERS 24 (2024), Article A11,
-Lemma 6 (`integers-2024-A11-lem-6`). -/
-public theorem_wanted SelbergClassFunction.hasSum_logDeriv_zero (F : SelbergClassFunction)
-    (k : ℕ) (hk : 1 ≤ k) (ℓ : ℕ) (hℓ : 2 ≤ ℓ) (hℓF : F.coeff ℓ ≠ 0)
-    (hmin : ∀ n, 2 ≤ n → n < ℓ → F.coeff n = 0) :
-    ∃ E : ℝ, ∀ s : ℂ, E ≤ s.re →
-      HasSum (fun p : (Σ l : ℕ, Fin (l + 1) → ℕ) ↦
-          if ℓ ≤ p.2 0 ∧ ∀ i : Fin p.1, ℓ + 1 ≤ p.2 i.succ then
-            (-1 / (F.coeff ℓ * (Real.log ℓ : ℂ) ^ k)) ^ (p.1 + 1) *
-              (Real.log (p.2 0 : ℝ) : ℂ) ^ (k + 1) *
-              (∏ i : Fin p.1, (Real.log (p.2 i.succ : ℝ) : ℂ) ^ k) *
-              (ℓ : ℂ) ^ (((p.1 + 1 : ℕ) : ℂ) * s) *
-              (∏ i, F.coeff (p.2 i)) / ∏ i, ((p.2 i : ℕ) : ℂ) ^ s
-          else 0)
-        (iteratedDeriv (k + 1) F.toFun s / iteratedDeriv k F.toFun s)
 
 /-- **Asymptotic count of a-points of derivatives in the Selberg class.** Let $F$ be a function in
 the Selberg class with conductor $Q$, Gamma-factor scalings $\lambda_1, \dots, \lambda_r$ and
