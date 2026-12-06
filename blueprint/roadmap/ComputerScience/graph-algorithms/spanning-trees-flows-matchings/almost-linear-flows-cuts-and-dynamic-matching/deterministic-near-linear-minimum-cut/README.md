@@ -1,7 +1,5 @@
 # Deterministic Near-Linear Minimum Cut
 
-- [Is Tree Packing](is-tree-packing.md)
-- [Tree Packing Value](tree-packing-value.md)
 - [Fractional spanning tree packings and the packing value](fractional-spanning-tree-packing.md)
 - [Cuts that k-respect a spanning tree](cuts-k-respecting-a-spanning-tree.md)
 - [Contractions preserving all non-trivial minimum cuts of a simple graph](nontrivial-mincut-preserving-contraction.md)

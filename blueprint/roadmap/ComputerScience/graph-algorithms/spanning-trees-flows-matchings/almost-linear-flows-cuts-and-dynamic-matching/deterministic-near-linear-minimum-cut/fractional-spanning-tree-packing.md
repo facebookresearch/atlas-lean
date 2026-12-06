@@ -8,9 +8,7 @@ $$
 
 Its *value* is $\sum_{T} y_T$, and the *packing number* $\tau(G)$ is the maximum value of a tree packing; it is finite and attained because $|V| \ge 2$ gives every spanning tree an edge, whereas for $|V| = 1$ the edgeless tree could carry unbounded weight. For unweighted multigraphs an integral packing is a family of edge-disjoint spanning trees.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Spanning tree](../../../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
 
