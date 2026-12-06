@@ -77,6 +77,7 @@
 - [Causal Log Lik](causal-log-lik.md)
 - [Profile likelihood of a single causal variant from association z-scores](profile-likelihood-of-a-single-causal-variant.md)
 - [Multivariate adaptive shrinkage](multivariate-adaptive-shrinkage/README.md)
+- [Conditional Posterior](conditional-posterior.md)
 - [Conditional posterior of association with a second disease](conditional-posterior-of-association-with-a-second-disease.md)
 - [Functionally informed prior causal probabilities (PolyFun)](functionally-informed-prior-causal-probabilities-polyfun.md)
 - [PAINTOR: annotation-informed fine-mapping of causal variants across loci](paintor-annotation-informed-fine-mapping.md)

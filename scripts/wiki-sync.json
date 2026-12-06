@@ -165977,6 +165977,8 @@
 "WantedExt.Biology.ConcordanceWanted.isConcordant_iff_forall_isInjective": "8d6bf3c12899f973",
 "WantedExt.Biology.ConcordanceWanted.speciesFormationRate": "e74d88b7924606b8",
 "WantedExt.Biology.ConcordanceWanted.stoichiometricSubspace": "b140cc81036654cb",
+"WantedExt.Biology.ConditionalAssociationWanted.conditionalPosterior": "e71a8d8787bf6a82",
+"WantedExt.Biology.ConditionalAssociationWanted.conditionalPosterior_eq": "e23b2b30b686a2ce",
 "WantedExt.Biology.ConflictFreeRowSplitsWanted.ArithmeticProgram": "43744f6029b10bcc",
 "WantedExt.Biology.ConflictFreeRowSplitsWanted.BinaryMatrixMultiplicationExponent": "9574287a31f1994d",
 "WantedExt.Biology.ConflictFreeRowSplitsWanted.EncodesBranching": "44436ffddeb077fb",
