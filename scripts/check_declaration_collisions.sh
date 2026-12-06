@@ -79,4 +79,26 @@ try:
 except audit.AuditFailure as error:
     sys.exit(f"FAIL [declaration collisions]: {error}")
 PY
+# This one process imports every module of the audited libraries, over 40,000 of them, and
+# Lean maps five files of each module it loads (.olean, .olean.private, .olean.server, .ir and
+# .ir.sig): with Lean, Mathlib and the other dependencies, about 260,000 memory mappings in
+# December 2026, growing by about 9,000 a day. Past the per-process limit (vm.max_map_count;
+# Linux's default is 65,530, a GitHub runner's 262,144) the import panics, out of memory. A
+# GitHub Actions runner lets the job use sudo without a password, so raise the limit there;
+# elsewhere the check leaves the machine's settings alone.
+if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+  map_count="$(sysctl -n vm.max_map_count 2>/dev/null)" || map_count=
+  if [[ ! "$map_count" =~ ^[0-9]+$ ]]; then
+    echo "warning [declaration collisions]: could not read vm.max_map_count; the import may" \
+      "run out of memory mappings" >&2
+  elif ((map_count < 1048576)); then
+    if sudo -n sysctl -q -w vm.max_map_count=1048576; then
+      echo "note [declaration collisions]: raised vm.max_map_count from $map_count to" \
+        "$(sysctl -n vm.max_map_count 2>/dev/null || echo unknown)"
+    else
+      echo "warning [declaration collisions]: could not raise vm.max_map_count from" \
+        "$map_count; the import may run out of memory mappings" >&2
+    fi
+  fi
+fi
 lake env lean --run scripts/check_declaration_collisions.lean "$modules"

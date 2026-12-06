@@ -26,4 +26,5 @@
 - [Collision pair of a two-to-one hash](is-collision.md)
 - [Walking up two paths in lockstep](find-collision-aux.md)
 - [Finding a collision from a forged inclusion proof](find-collision.md)
+- [Two-path collision extraction](find-collision-aux-complete.md)
 - [Constructive soundness of Merkle inclusion proofs](verify-sound-find-collision.md)
