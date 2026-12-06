@@ -18,9 +18,11 @@ import Mathlib.Tactic.NormNum
   hypotheses of part 1 of `drift_prevents_blowUp` hold (`ξ_critical = 1/2 < 1`), so the predator
   density in the additional-food patch tends to infinity.
 * With `ε₁ = 1`, `ξ = 1`, `α = 1`, `δ₁ = 1/4` and `q₁ = 1/2`, `ε₁ ξ / (1 + α ξ) = 1/2 < 3/4 =
-  δ₁ + q₁`, so part 2 bounds both predator densities, although
-  `max (1, ε₁ ξ / (1 + α ξ)) = 1 > δ₁ + q₁`, so the source's condition fails. For these food
-  parameters, `(x + ξ) / (1 + x + α ξ) ≤ ξ / (1 + α ξ)` fails at `x = 1`.
+  δ₁ + q₁`, so part 2 bounds the predator density `y₁` of every solution with
+  `x₁(0), y₁(0) > 0`, whatever the densities in the crop field, and
+  `drift_keeps_predators_positive_and_bounded` keeps both predator densities positive and
+  bounded, although `max (1, ε₁ ξ / (1 + α ξ)) = 1 > δ₁ + q₁`, so the source's condition fails.
+  For these food parameters, `(x + ξ) / (1 + x + α ξ) ≤ ξ / (1 + α ξ)` fails at `x = 1`.
 -/
 
 namespace DomainsTest.Biology.Ecology.TwoPatchAdditionalFood
@@ -90,8 +92,12 @@ example : ¬ max 1 (p₂.ε₁ * p₂.ξ / (1 + p₂.α * p₂.ξ)) < p₂.δ₁
 example : ¬ ((1 : ℝ) + p₂.ξ) / (1 + 1 + p₂.α * p₂.ξ) ≤ p₂.ξ / (1 + p₂.α * p₂.ξ) := by
   norm_num [p₂]
 
+example (z : ℝ → Fin 4 → ℝ) (hz : p₂.IsSolution z) (h₀ : 0 < z 0 0) (h₁ : 0 < z 0 1) :
+    ∃ M : ℝ, ∀ t, 0 ≤ t → |z t 1| ≤ M :=
+  drift_prevents_blowUp.2 p₂ (by norm_num [p₂]) z hz h₀ h₁
+
 example (z : ℝ → Fin 4 → ℝ) (hz : p₂.IsSolution z) (h0 : ∀ i, 0 < z 0 i) :
     ∃ M : ℝ, ∀ t, 0 ≤ t → 0 < z t 1 ∧ z t 1 ≤ M ∧ 0 < z t 3 ∧ z t 3 ≤ M :=
-  drift_prevents_blowUp.2 p₂ (by norm_num [p₂]) z hz h0
+  drift_keeps_predators_positive_and_bounded p₂ (by norm_num [p₂]) z hz h0
 
 end DomainsTest.Biology.Ecology.TwoPatchAdditionalFood
