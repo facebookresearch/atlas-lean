@@ -45,7 +45,7 @@ example : double.IsSpanningTree {Sum.inl ()} := by
   · have h : fromEdgeSet (double.ends '' {Sum.inl ()}) = pathGraph 2 := by
       ext a b
       rw [Set.image_singleton, ends_inl, fromEdgeSet_adj, Set.mem_singleton_iff, pathGraph_adj]
-      fin_cases a <;> fin_cases b <;> simp [Sym2.eq_iff]
+      fin_cases a <;> fin_cases b <;> simp
     rw [h]
     exact isTree_pathGraph_add_one 1
   · simp
@@ -60,7 +60,7 @@ example : ¬ double.IsSpanningTree Set.univ := by
 private theorem edgesWithin_eq_empty {S : Set (Fin 2)} (hS : S ⊂ Set.univ) :
     double.edgesWithin S = ∅ := by
   ext e
-  simp only [edgesWithin, Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+  simp only [edgesWithin, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
   intro h
   apply hS.ne
   ext v
