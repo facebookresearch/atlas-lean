@@ -16,6 +16,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF3SqDivF1SqTwoDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF9DivF1TwoDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineOddGeneratingFunction
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineThirtyTwoMulAddTwentyFive
 
 /-!
 # Congruences for `(ℓ, k)`-regular partitions
@@ -29,6 +30,8 @@ The 2-dissection `f9_div_f1_two_dissection` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKF9DivF1TwoDissection`.
 The theorem `regularPartitionCount_four_nine_odd_generatingFunction` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineOddGeneratingFunction`.
+The theorem `regularPartitionCount_four_nine_thirtyTwo_mul_add_twentyFive` is proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularPartitionsLKRegularPartitionCountFourNineThirtyTwoMulAddTwentyFive`.
 
 `b_{ℓ,k}(n)` counts the partitions of `n` with no part divisible by `ℓ` or by `k`. The paper
 writes `f_k = (q^k; q^k)_∞`, which is `qEulerProduct k` (written `𝔣 k` below). Eta-quotient
@@ -88,16 +91,6 @@ Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of In
 28 (2025), Article 25.6.1, Theorem 14 (`jis-2025-25.6.1-thm-14`). -/
 public theorem_wanted regularPartitionCount_four_nine_sixteen_mul_add_thirteen (n : ℕ) :
     regularPartitionCount 4 9 (16 * n + 13) ≡ 0 [MOD 4]
-
-/-- **$b_{4,9}(32n + 25)$ is divisible by $4$.** Let $b_{4,9}(n)$ be the number of partitions of
-$n$ with no part divisible by $4$ or by $9$. For every natural number $n$,
-$b_{4,9}(32n + 25) \equiv 0 \pmod 4$.
-
-Source: Manjil P. Saikia and James A. Sellers, *Generalizing Recent Results of Kathiravan,
-Majumdar, Sangale, and Srinivas on `(ℓ, k)`-regular Partitions*, Journal of Integer Sequences
-28 (2025), Article 25.6.1, Theorem 15 (`jis-2025-25.6.1-thm-15`). -/
-public theorem_wanted regularPartitionCount_four_nine_thirtyTwo_mul_add_twentyFive (n : ℕ) :
-    regularPartitionCount 4 9 (32 * n + 25) ≡ 0 [MOD 4]
 
 end
 
