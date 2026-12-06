@@ -62,7 +62,7 @@ Let `f : ℝ → ℝ` be periodic with frequency `ω₀ > 0` (period `T = 2π / 
 whose total variation over one period `[-T/2, T/2]` is at most `V`. Then the
 mean-square error of the truncation to the first `m ≥ 1` harmonics satisfies
 `εₘ² = ‖f - fₘ‖₂² ≤ V² / (π ω₀ m)`. In particular the describing-function
-(first-harmonic) error obeys `ε₁² ≤ V² / (π ω)`.
+(first-harmonic) error obeys `ε₁² ≤ V² / (π ω₀)`.
 The bound `V : ℝ≥0` is finite, so the hypothesis is the source's
 bounded-variation setting, in which the Fourier integrals are genuine.
 
