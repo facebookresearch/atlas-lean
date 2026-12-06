@@ -17,10 +17,10 @@ Mathematics of Operations Research 1 (1976), 117-129, doi:10.1287/moor.1.2.117.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.FlowShopSchedulingDefs
+import CSLibExt.Complexity.NPComplete.FlowShopScheduling.Hardness
+import CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership
 
 @[expose] public section
 
@@ -56,44 +56,19 @@ NP-completeness is stated in the same form as the proved results in
 `CSLibExt.Computability.Complexity.Karp`: membership in
 `MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
 reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+(`Cslib.CookLevin.PolyManyOneRed`). Membership is proved in
+`CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership` (a polynomial-time verifier for
+schedules) and NP-hardness in `CSLibExt.Complexity.NPComplete.FlowShopScheduling.Hardness` (a
+reduction from the three-processor problem of `CSLibExt.Computability.Complexity.Karp.FlowShop`).
 -/
-
-/-- An instance: the number of processors `m`, one list of task lengths
-`(l(t_1[j]), …, l(t_m[j]))` per job `j`, and the deadline `D`. -/
-abbrev FlowShopSchedulingInstance := ℕ × List (List ℕ) × ℕ
-
-/-- The length `l(t_i[j])` of the task of job `j` on processor `i`. -/
-def len (i : FlowShopSchedulingInstance) (p : Fin i.1) (j : Fin i.2.1.length) : ℕ :=
-  (i.2.1.getD j []).getD p 0
-
-/-- Well-formedness of an instance: `0 < m`, every job has `m` tasks, and `0 < D`. -/
-def WellFormed (i : FlowShopSchedulingInstance) : Prop :=
-  0 < i.1 ∧ (∀ job ∈ i.2.1, job.length = i.1) ∧ 0 < i.2.2
-
-/-- Some schedule `σ p j` (start of job `j`'s task on processor `p`) ends every task by `D`,
-runs one task at a time on each processor, and runs each job's tasks in processor order. -/
-def FlowShopSchedulingFeasible (i : FlowShopSchedulingInstance) : Prop :=
-  ∃ σ : Fin i.1 → Fin i.2.1.length → ℕ,
-    (∀ p j, σ p j + len i p j ≤ i.2.2) ∧
-    (∀ p j k, j ≠ k → σ p j + len i p j ≤ σ p k ∨ σ p k + len i p k ≤ σ p j) ∧
-    ∀ (p : Fin i.1) (hp : p.1 + 1 < i.1) j, σ p j + len i p j ≤ σ ⟨p.1 + 1, hp⟩ j
-
-open Classical in
-/-- FLOW-SHOP SCHEDULING as a decision problem over bitstrings. -/
-noncomputable def flowShopSchedulingDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := FlowShopSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ FlowShopSchedulingFeasible i)
-  | none => false
 
 /-- **FLOW-SHOP SCHEDULING is NP-complete.** Source: Garey and Johnson (1979), [SS15];
 Garey, Johnson and Sethi (1976). -/
-public theorem_wanted flowShopScheduling_npComplete :
+public theorem flowShopScheduling_npComplete :
     flowShopSchedulingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
       ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
         L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L flowShopSchedulingDec
+          Cslib.CookLevin.PolyManyOneRed L flowShopSchedulingDec :=
+  ⟨flowShopScheduling_mem_NP, flowShopScheduling_npHard⟩
 
 end MetaMathlibExt.Complexity.NPComplete.FlowShopScheduling
