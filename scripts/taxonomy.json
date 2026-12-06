@@ -13832,6 +13832,7 @@
   "Domains/Biology/Phylogenetics/TreeOfBlobs": {"to": "Biology/coalescent-theory", "title": "Level-1 network identifiability"},
   "Domains/Biology/Phylogenetics/TrinucleotideRates": {"to": "Biology/detecting-selection", "title": "Site-specific conservation scores from rate scaling", "folder": "site-specific-conservation-scores-from-rate-scaling"},
   "Domains/Biology/Phylogenetics/TwoGenomeMixtureJaccard": {"to": "Biology/bioinformatics/string-indexes-sketches-and-sequence-complexity", "title": "FracMinHash sketching"},
+  "Domains/Biology/Physiology/MinuteAlveolarVentilation": {"to": "Biology/physiology/respiration", "title": "Minute ventilation and alveolar ventilation"},
   "Domains/Biology/PopulationGenetics/ADMIXTOOLS": {"to": "Biology/population-structure/f-statistics", "title": "ABBA–BABA test and f-statistic estimators"},
   "Domains/Biology/PopulationGenetics/Admixture/ConditionalNegDef": {"to": "Biology/population-structure/f-statistics", "title": "Inner-product geometry and realizability of f-statistics"},
   "Domains/Biology/PopulationGenetics/Admixture/ConstrainedFit": {"to": "Biology/population-structure/admixture-graph-models", "title": "Fitting admixture graphs by least squares"},
