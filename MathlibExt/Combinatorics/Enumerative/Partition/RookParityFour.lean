@@ -27,38 +27,31 @@ open RookParity (shape shape_injective exists_shape shape_transpose
 
 private abbrev FixedDiagram := RookParity.FixedDiagram 4
 
+/-- A self-conjugate diagram `μ` has the staircase `HasStaircase k μ` if and only if, for every
+row index `i < (k + 1) / 2`, row `i` has more than `k - 1 - i` cells. -/
+private theorem hasStaircase_iff_half_rows {μ : YoungDiagram} (hm : μ.transpose = μ) (k : ℕ) :
+    HasStaircase k μ ↔ ∀ i : Fin ((k + 1) / 2), k - 1 - (i : ℕ) < μ.rowLen i := by
+  constructor
+  · intro h i
+    exact mem_iff_lt_rowLen.mp (h i (k - 1 - i) (by omega))
+  · intro h i j hij
+    by_cases hle : i ≤ j
+    · have hi : k - 1 - i < μ.rowLen i := h ⟨i, by omega⟩
+      exact mem_iff_lt_rowLen.mpr (by omega)
+    · have hj : k - 1 - j < μ.rowLen j := h ⟨j, by omega⟩
+      rw [← hm, mem_transpose]
+      exact mem_iff_lt_rowLen.mpr (show i < μ.rowLen j by omega)
+
 private theorem rook_four (μ : YoungDiagram) (hm : μ.transpose = μ) :
     boardMaxRookNumber μ.cells = 4 ↔
       (4 ≤ μ.rowLen 0 ∧ 3 ≤ μ.rowLen 1) ∧
         ¬(5 ≤ μ.rowLen 0 ∧ 4 ≤ μ.rowLen 1 ∧ 3 ≤ μ.rowLen 2) := by
-  have swap (i j : ℕ) : (j, i) ∈ μ → (i, j) ∈ μ := by
-    intro h
-    rw [← hm, mem_transpose]
-    exact h
-  have h4 : HasStaircase 4 μ ↔ 4 ≤ μ.rowLen 0 ∧ 3 ≤ μ.rowLen 1 := by
-    constructor
-    · intro h
-      exact ⟨mem_iff_lt_rowLen.mp (h 0 3 rfl), mem_iff_lt_rowLen.mp (h 1 2 rfl)⟩
-    · rintro ⟨h0, h1⟩ i j hij
-      have small (a b : ℕ) (hab : a ≤ b) (hs : a + b + 1 = 4) : (a, b) ∈ μ := by
-        apply mem_iff_lt_rowLen.mpr
-        have ha : a = 0 ∨ a = 1 := by omega
-        rcases ha with rfl | rfl <;> omega
-      exact if h : i ≤ j then small i j h hij else swap i j (small j i (by omega) (by omega))
-  have h5 : HasStaircase 5 μ ↔ 5 ≤ μ.rowLen 0 ∧ 4 ≤ μ.rowLen 1 ∧ 3 ≤ μ.rowLen 2 := by
-    constructor
-    · intro h
-      exact ⟨mem_iff_lt_rowLen.mp (h 0 4 rfl), mem_iff_lt_rowLen.mp (h 1 3 rfl),
-        mem_iff_lt_rowLen.mp (h 2 2 rfl)⟩
-    · rintro ⟨h0, h1, h2⟩ i j hij
-      have small (a b : ℕ) (hab : a ≤ b) (hs : a + b + 1 = 5) : (a, b) ∈ μ := by
-        apply mem_iff_lt_rowLen.mpr
-        have ha : a = 0 ∨ a = 1 ∨ a = 2 := by omega
-        rcases ha with rfl | rfl | rfl <;> omega
-      exact if h : i ≤ j then small i j h hij else swap i j (small j i (by omega) (by omega))
   rw [show boardMaxRookNumber μ.cells = 4 ↔ 4 ≤ boardMaxRookNumber μ.cells ∧
     ¬5 ≤ boardMaxRookNumber μ.cells by omega, le_boardMaxRookNumber_iff_hasStaircase,
-    le_boardMaxRookNumber_iff_hasStaircase, h4, h5]
+    le_boardMaxRookNumber_iff_hasStaircase, hasStaircase_iff_half_rows hm,
+    hasStaircase_iff_half_rows hm]
+  simp [Fin.forall_fin_succ]
+  omega
 
 private theorem rook_shape_two (a b : ℕ) (hl : [a, b].SortedGE) :
     boardMaxRookNumber (shape [a, b] hl).cells = 4 ↔ 2 ≤ a ∧ 1 ≤ b := by
@@ -126,6 +119,19 @@ private def evenDiagram (s : ℕ) (hs : 6 < s) (j : Fin (s / 2)) : FixedDiagram 
   mkFixed [a, b] hsort (by dsimp [a, b]; have := j.isLt; omega)
     ((rook_shape_two _ _ _).mpr ⟨h₁, h₂⟩)
 
+/-- Every self-conjugate diagram `z` of size `n > 16` with max-rook number four is
+`shape l hl` for a sorted list `l` with `l.length * l.length + 2 * l.sum = n`, of length two
+for even `n` and three for odd `n`; in particular that shape has max-rook number four. -/
+private theorem exists_list_of_fixed {n : ℕ} (hn : 16 < n) (z : FixedDiagram n) :
+    ∃ (l : List ℕ) (hl : l.SortedGE), l.length = 2 + n % 2 ∧ l.length * l.length + 2 * l.sum = n ∧
+      boardMaxRookNumber (shape l hl).cells = 4 ∧ shape l hl = z.1.1 := by
+  obtain ⟨l, hl, hlen, he⟩ :=
+    exists_rankFour_shape ((RookParity.mem_fixedDiagram_iff _).mp z.2) z.1.2.2
+      (by rw [z.1.2.1]; omega)
+  have hsize := (card_shape l hl).symm.trans (congrArg YoungDiagram.card he |>.trans z.1.2.1)
+  refine ⟨l, hl, ?_, hsize, he ▸ z.1.2.2, he⟩
+  rcases hlen with h | h <;> rw [h] at hsize ⊢ <;> omega
+
 private theorem card_even (s : ℕ) (hs : 6 < s) : Nat.card (FixedDiagram (4 + 2 * s)) = s / 2 := by
   have hb : Function.Bijective (evenDiagram s hs) := by
     constructor
@@ -136,16 +142,9 @@ private theorem card_even (s : ℕ) (hs : 6 < s) : Nat.card (FixedDiagram (4 + 2
       apply Fin.ext
       simpa using congrArg (fun z : List ℕ => z.getD 1 0) hp
     · intro z
-      obtain ⟨l, hl, hlen, he⟩ :=
-        exists_rankFour_shape ((RookParity.mem_fixedDiagram_iff _).mp z.2) z.1.2.2
-          (by rw [z.1.2.1]; omega)
-      have hsize := (card_shape l hl).symm.trans (congrArg YoungDiagram.card he |>.trans z.1.2.1)
-      obtain ⟨a, b, rfl⟩ := List.length_eq_two.mp (show l.length = 2 by
-        rcases hlen with h | h
-        · exact h
-        · rw [h] at hsize
-          omega)
-      have hrook := (rook_shape_two a b hl).mp (he ▸ z.1.2.2)
+      obtain ⟨l, hl, hlen, hsize, hrook, he⟩ := exists_list_of_fixed (by omega) z
+      obtain ⟨a, b, rfl⟩ := List.length_eq_two.mp (show l.length = 2 by omega)
+      replace hrook := (rook_shape_two a b hl).mp hrook
       have hsorted := hl.pairwise
       simp at hsorted
       simp only [List.length_cons, List.length_nil, List.sum_cons, List.sum_nil] at hsize
@@ -164,16 +163,9 @@ private theorem card_odd (s : ℕ) (hs : 3 < s) : Nat.card (FixedDiagram (9 + 2 
   let _ : Subsingleton (FixedDiagram (9 + 2 * s)) := by
     apply subsingleton_of_forall_eq z₀
     intro z
-    obtain ⟨l, hl, hlen, he⟩ :=
-      exists_rankFour_shape ((RookParity.mem_fixedDiagram_iff _).mp z.2) z.1.2.2
-        (by rw [z.1.2.1]; omega)
-    have hsize := (card_shape l hl).symm.trans (congrArg YoungDiagram.card he |>.trans z.1.2.1)
-    obtain ⟨a, b, c, rfl⟩ := List.length_eq_three.mp (show l.length = 3 by
-      rcases hlen with h | h
-      · rw [h] at hsize
-        omega
-      · exact h)
-    have hrook := (rook_shape_three a b c hl).mp (he ▸ z.1.2.2)
+    obtain ⟨l, hl, hlen, hsize, hrook, he⟩ := exists_list_of_fixed (by omega) z
+    obtain ⟨a, b, c, rfl⟩ := List.length_eq_three.mp (show l.length = 3 by omega)
+    replace hrook := (rook_shape_three a b c hl).mp hrook
     have hsorted := hl.pairwise
     simp at hsorted
     simp only [List.length_cons, List.length_nil, List.sum_cons, List.sum_nil] at hsize

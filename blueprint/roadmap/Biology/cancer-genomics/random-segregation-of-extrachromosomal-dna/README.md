@@ -29,3 +29,14 @@
 - [`dM₂/dt = M₁`](has-deriv-within-at-moment-two.md)
 - [The copy-number variance grows linearly](copy-number-variance-eq.md)
 - [From one cell with one copy](moment-of-single.md)
+
+## Quasi-stationary copy-number law under chromosome missegregation
+
+- [Missegregation generator](generator.md)
+- [Viable transition matrix](transition.md)
+- [Characteristic polynomials of the missegregation generator](poly.md)
+- [Quasi-stationary weights](weight.md)
+- [Quasi-stationary copy-number law](quasi-stationary.md)
+- [Copy-number law among viable cells](viable-law.md)
+- [Expected number of viable cells, one chromosome type](viable-count.md)
+- [Expected number of viable cells, independent chromosome types](viable-count-prod.md)

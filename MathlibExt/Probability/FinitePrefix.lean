@@ -93,6 +93,20 @@ theorem law_succ (n : ℕ) (q : List Token → PMF Token) :
         (fun a => PMF.map (fun w => a :: w) (law n (fun p => q (a :: p)))) := by
   rfl
 
+/-- THM: one-step cons mass, the inductive heart of the product formula. -/
+theorem mass_cons (n : ℕ) (q : List Token → PMF Token) (a : Token)
+    (w : List Token) :
+    (law (n + 1) q) (a :: w) =
+      q [] a * (law n (fun p => q (a :: p))) w := by
+  have houter : (∑' x, q [] x * (PMF.map (fun u => x :: u) (law n (fun p => q (x :: p)))) (a :: w))
+      = q [] a * (PMF.map (fun u => a :: u) (law n (fun p => q (a :: p)))) (a :: w) := by
+    refine tsum_eq_single a (fun x hx => ?_)
+    show q [] x * (PMF.map (fun u => x :: u) (law n (fun p => q (x :: p)))) (a :: w) = 0
+    rw [map_cons_apply_ne _ _ _ _ hx, mul_zero]
+  rw [law_succ]
+  simp only [PMF.bind_apply]
+  rw [houter, map_cons_apply_eq]
+
 /-- THM: words of the wrong length have mass zero. -/
 theorem law_apply_eq_zero_of_length_ne (n : ℕ) (q : List Token → PMF Token)
     {w : List Token} (hw : w.length ≠ n) :
@@ -115,28 +129,7 @@ theorem law_apply_eq_zero_of_length_ne (n : ℕ) (q : List Token → PMF Token)
       have hz : (law n (fun p => q (a :: p))) w' = 0 := by
         apply ih
         exact hlen
-      rw [law_succ]
-      simp only [PMF.bind_apply]
-      rw [ENNReal.tsum_eq_zero]
-      intro x
-      by_cases hx : x = a
-      · subst hx
-        rw [map_cons_apply_eq, hz, mul_zero]
-      · rw [map_cons_apply_ne _ _ _ _ hx, mul_zero]
-
-/-- THM: one-step cons mass, the inductive heart of the product formula. -/
-theorem mass_cons (n : ℕ) (q : List Token → PMF Token) (a : Token)
-    (w : List Token) :
-    (law (n + 1) q) (a :: w) =
-      q [] a * (law n (fun p => q (a :: p))) w := by
-  have houter : (∑' x, q [] x * (PMF.map (fun u => x :: u) (law n (fun p => q (x :: p)))) (a :: w))
-      = q [] a * (PMF.map (fun u => a :: u) (law n (fun p => q (a :: p)))) (a :: w) := by
-    refine tsum_eq_single a (fun x hx => ?_)
-    show q [] x * (PMF.map (fun u => x :: u) (law n (fun p => q (x :: p)))) (a :: w) = 0
-    rw [map_cons_apply_ne _ _ _ _ hx, mul_zero]
-  rw [law_succ]
-  simp only [PMF.bind_apply]
-  rw [houter, map_cons_apply_eq]
+      rw [mass_cons, hz, mul_zero]
 
 /-- THM (proposed public symbol `mass_prefix_match`): product word mass.
 

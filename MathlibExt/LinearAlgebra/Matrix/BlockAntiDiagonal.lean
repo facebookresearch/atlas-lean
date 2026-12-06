@@ -39,6 +39,9 @@ graph: an edge goes from `i : m` to `j : n` when `L i j > 0`, and from `j : n` t
 * `Matrix.exists_pos_eigenvector_mul_of_isIrreducible_fromBlocks_zero₁₁_zero₂₂`: if
   `[[0, L], [M, 0]]` is irreducible, then `L M` and `M L` have entrywise positive right and left
   eigenvectors for the eigenvalue `ρ([[0, L], [M, 0]])²`.
+* `Matrix.spectralRadius_eq_of_perron`: the spectral radius of a nonnegative real matrix with a
+  positive eigenvector for an eigenvalue `r > 0` that bounds the modulus of every complex
+  eigenvalue is `r`; `Matrix.IsIrreducible.perron_frobenius` gives such an eigenpair.
 
 Here `ρ` is the spectral radius `spectralRadius ℂ`, the largest modulus of a complex eigenvalue, and
 a real matrix is read as a complex one through `Matrix.map (algebraMap ℝ ℂ)`, as in
@@ -221,9 +224,16 @@ end SpectralRadius
 
 section Eigenvector
 
--- The spectral radius of a nonnegative matrix with a Perron–Frobenius pair `(r, v)`, as
--- `Matrix.IsIrreducible.perron_frobenius` gives it, is `r`.
-private theorem spectralRadius_eq_of_perron [DecidableEq m] [Nonempty m] {K : Matrix m m ℝ}
+/-- **Spectral radius from a Perron–Frobenius eigenpair.** Let `K` be a real square matrix, with
+rows and columns indexed by a nonempty finite type, whose entries are nonnegative. If a real
+`r > 0` and a vector `v` with every `v i > 0` satisfy `K v = r v`, and every complex number `μ`
+with `det (μ I - K_ℂ) = 0` has `‖μ‖ ≤ r`, where `K_ℂ` is `K` with its entries read as complex
+numbers and `I` is the identity matrix, then the spectral radius of `K`,
+`spectralRadius ℂ (K.map (algebraMap ℝ ℂ))`, is `r` (as `ENNReal.ofReal r`).
+`Matrix.IsIrreducible.perron_frobenius` gives such `r` and `v` for every irreducible `K`.
+
+Source: standard; not stated in the cited source. -/
+theorem spectralRadius_eq_of_perron [DecidableEq m] [Nonempty m] {K : Matrix m m ℝ}
     (hK : ∀ i j, 0 ≤ K i j) {r : ℝ} {v : m → ℝ} (hr : 0 < r) (hv : ∀ i, 0 < v i)
     (hKv : K *ᵥ v = r • v)
     (hbound : ∀ μ : ℂ, (μ • (1 : Matrix m m ℂ) - K.map Complex.ofReal).det = 0 → ‖μ‖ ≤ r) :
