@@ -15,24 +15,35 @@ public import Mathlib.Tactic.Ring
 public import MathlibExt.NumberTheory.GenLeonardo
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.NumberTheory.GenLeonardoRecurrence
 
 /-!
-# Alternating binomial identities for generalized Leonardo numbers
+# Binomial identities for generalized Leonardo numbers
 
 For an integer `k`, let `L_{k,n} = genLeonardo k n` and `M_{k,n} = genLeonardoCompanion k n`.
+For all natural numbers `n` and `r`, the ordinary binomial convolutions at offset `r` give
+`L_{k,2n+r} - k * (2^n - 1)` and `M_{k,2n+r} - 2 * k * (2^n - 1)`, respectively
+(`genLeonardo_binomial_sum`). The paper takes `k` positive for `L` and nonnegative for `M`;
+the same proof works over the integers with no restriction on the sign of `k`.
+
 For all natural numbers `n ≥ 1` and `r`,
 `∑ i ∈ Finset.range (n + 1), C(n,i) (-1)^(n-i) L_{k,2i+r} = L_{k,n+r} + k` and
 `∑ i ∈ Finset.range (n + 1), C(n,i) (-1)^(n-i) M_{k,2i+r} = M_{k,n+r} + 2k`
 (`genLeonardo_binomial_alternating`).
 
-The shifted sequences `L_{k,n} + k` and `M_{k,n} + 2 * k` both satisfy the Fibonacci
-recurrence, for which the step-two alternating binomial transform is the shift by the order;
-the constant shifts contribute nothing since alternating Pascal row sums vanish for `n ≥ 1`.
+The shifted sequences `L_{k,n} + k` and `M_{k,n} + 2 * k` both satisfy the Fibonacci recurrence.
+For that recurrence, Pascal's identity reduces an ordinary binomial sum of order `n + 1` to
+sums of order `n` at adjacent offsets. Removing the shift uses the row sum `2^n`. For the
+step-two alternating transform the constant shifts contribute nothing since alternating Pascal
+row sums vanish for `n ≥ 1`.
 
 ## References
 
 * Kantaphon Kuhapatanakul, *Note on the Generalized Leonardo Numbers*, The Fibonacci Quarterly 62
-  (2024), no. 3, 201–207, Theorem 3.3, the source of the statement.
+  (2024), no. 3, 201–207, Theorem 3.1(i)–(ii) (pp. 204–205) and Theorem 3.3 (p. 206).
+  <https://www.fq.math.ca/Papers/62-3/kuhapatanakul05292024.pdf>
+* Thomas Koshy, *Fibonacci and Lucas Numbers with Applications*, Wiley (2001), p. 162, cited by
+  Kuhapatanakul for the Fibonacci and Lucas binomial identities underlying Theorem 3.1.
 -/
 
 namespace MetaMathlibExt
@@ -151,8 +162,7 @@ private theorem alt_choose_sum_zero (n : ℕ) (hn : 1 ≤ n) :
 private theorem genLeonardo_add_rec (k : ℤ) (n : ℕ) :
     genLeonardo k (n + 2) + k
       = (genLeonardo k (n + 1) + k) + (genLeonardo k n + k) := by
-  have hL : genLeonardo k (n + 2) = genLeonardo k (n + 1) + genLeonardo k n + k := rfl
-  rw [hL]
+  rw [genLeonardo_rec]
   ring
 
 /-- The shifted dual sequence `M_{k,n} + 2 * k` satisfies the Fibonacci recurrence. -/
@@ -161,31 +171,63 @@ private theorem genLeonardoCompanion_add_rec (k : ℤ) :
       = (genLeonardoCompanion k (n + 1) + 2 * k)
         + (genLeonardoCompanion k n + 2 * k) := by
   intro n
-  cases n with
-  | zero =>
-    change genLeonardoCompanion k 2 + 2 * k
-      = (genLeonardoCompanion k 1 + 2 * k) + (genLeonardoCompanion k 0 + 2 * k)
-    have hM0 : genLeonardoCompanion k 0 = 1 - k := rfl
-    have hM1 : genLeonardoCompanion k 1 = genLeonardo k 0 + genLeonardo k 2 := rfl
-    have hM2 : genLeonardoCompanion k 2 = genLeonardo k 1 + genLeonardo k 3 := rfl
-    have hL0 : genLeonardo k 0 = 1 := rfl
-    have hL1 : genLeonardo k 1 = 1 := rfl
-    have hL3 : genLeonardo k 3 = genLeonardo k 2 + genLeonardo k 1 + k := rfl
-    linear_combination hM2 - hM1 - hM0 + hL3 + 2 * hL1 - hL0
-  | succ n =>
-    have h2 : genLeonardoCompanion k (n + 1 + 2)
-      = genLeonardo k (n + 2) + genLeonardo k (n + 4) := rfl
-    have h1 : genLeonardoCompanion k (n + 1 + 1)
-      = genLeonardo k (n + 1) + genLeonardo k (n + 3) := rfl
-    have h0 : genLeonardoCompanion k (n + 1)
-      = genLeonardo k n + genLeonardo k (n + 2) := rfl
-    have g2 : genLeonardo k (n + 4)
-      = genLeonardo k (n + 3) + genLeonardo k (n + 2) + k := rfl
-    have g1 : genLeonardo k (n + 2)
-      = genLeonardo k (n + 1) + genLeonardo k n + k := rfl
-    linear_combination h2 - h1 - h0 + g2 + g1
+  rw [genLeonardoCompanion_rec]
+  ring
+
+private theorem sum_fib_rec (A : ℕ → ℤ) (hA : ∀ m, A (m + 2) = A (m + 1) + A m)
+    (n r : ℕ) :
+    ∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * A (i + r) = A (2 * n + r) := by
+  induction n generalizing r with
+  | zero => simp
+  | succ n ih =>
+    calc
+      _ = (∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * A (i + r)) +
+          ∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * A (i + (r + 1)) := by
+        simpa only [Nat.add_assoc, Nat.add_comm 1 r] using
+          Finset.sum_choose_succ_mul (fun i _ => A (i + r)) n
+      _ = A (2 * (n + 1) + r) := by
+        rw [ih r, ih (r + 1), show 2 * (n + 1) + r = 2 * n + r + 2 by omega, hA,
+          show 2 * n + (r + 1) = 2 * n + r + 1 by omega, add_comm]
+
+private theorem sum_affine_fib_rec (A : ℕ → ℤ) (c : ℤ)
+    (hA : ∀ m, A (m + 2) + c = (A (m + 1) + c) + (A m + c)) (n r : ℕ) :
+    ∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * A (i + r) =
+      A (2 * n + r) - c * (2 ^ n - 1) := by
+  have hrow : ∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) = 2 ^ n := by
+    exact_mod_cast Nat.sum_range_choose n
+  have h := sum_fib_rec (fun m => A m + c) hA n r
+  simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, hrow] at h
+  linear_combination h
+
+/-- If `A (m + 2) + c = (A (m + 1) + c) + (A m + c)` for all `m`, then for `1 ≤ n` the
+alternating binomial sum of `A` with step two equals `A (n + r) + c`. -/
+private theorem alt_sum_affine_fib_rec (A : ℕ → ℤ) (c : ℤ)
+    (hA : ∀ m, A (m + 2) + c = (A (m + 1) + c) + (A m + c)) (n r : ℕ) (hn : 1 ≤ n) :
+    ∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * (-1) ^ (n - i) * A (2 * i + r) =
+      A (n + r) + c := by
+  have h := alt_sum_fib_rec (fun m => A m + c) hA n r
+  simp only [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, alt_choose_sum_zero n hn] at h
+  linear_combination h
 
 @[expose] public section
+
+/-- **Binomial convolution identities for generalized Leonardo numbers.** Let $k$ be an integer,
+and let $L_{k,n}$ and $M_{k,n}$ denote the generalized Leonardo numbers and the dual generalized
+Leonardo numbers. For all natural numbers $n$ and $r$,
+$$\sum_{i=0}^{n} \binom{n}{i} L_{k,i+r} = L_{k,2n+r} - k\,(2^n - 1)$$
+and
+$$\sum_{i=0}^{n} \binom{n}{i} M_{k,i+r} = M_{k,2n+r} - 2k\,(2^n - 1).$$
+
+Source: Kuhapatanakul, *Note on the Generalized Leonardo Numbers*, Fibonacci
+Quarterly (2024), Theorem 3.1 (i),(ii)
+(`fq-2024-kuhapatanakul05292024-thm-3.1`). -/
+public theorem genLeonardo_binomial_sum (k : ℤ) (n r : ℕ) :
+    (∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * genLeonardo k (i + r)
+      = genLeonardo k (2 * n + r) - k * (2 ^ n - 1)) ∧
+    (∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * genLeonardoCompanion k (i + r)
+      = genLeonardoCompanion k (2 * n + r) - 2 * k * (2 ^ n - 1)) :=
+  ⟨sum_affine_fib_rec (genLeonardo k) k (genLeonardo_add_rec k) n r,
+    sum_affine_fib_rec (genLeonardoCompanion k) (2 * k) (genLeonardoCompanion_add_rec k) n r⟩
 
 /-- **Alternating binomial identities for generalized Leonardo numbers.** Let $k$ be an integer,
 and let $L_{k,n}$ and $M_{k,n}$ denote the generalized Leonardo numbers and the dual generalized
@@ -205,51 +247,10 @@ public theorem genLeonardo_binomial_alternating (k : ℤ) (n r : ℕ)
       = genLeonardo k (n + r) + k) ∧
     (∑ i ∈ Finset.range (n + 1),
         (Nat.choose n i : ℤ) * (-1) ^ (n - i) * genLeonardoCompanion k (2 * i + r)
-      = genLeonardoCompanion k (n + r) + 2 * k) := by
-  have hzero := alt_choose_sum_zero n hn
-  constructor
-  · have hmain : (∑ i ∈ Finset.range (n + 1),
-          (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i) * (genLeonardo k (2 * i + r) + k))
-        = genLeonardo k (n + r) + k :=
-      alt_sum_fib_rec (fun m => genLeonardo k m + k) (genLeonardo_add_rec k) n r
-    have hterm : ∀ i : ℕ, (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)
-          * genLeonardo k (2 * i + r)
-        = (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i) * (genLeonardo k (2 * i + r) + k)
-          - k * ((Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)) := by
-      intro i
-      ring
-    have hsplit : (∑ i ∈ Finset.range (n + 1),
-          (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i) * genLeonardo k (2 * i + r))
-        = (∑ i ∈ Finset.range (n + 1),
-            (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i) * (genLeonardo k (2 * i + r) + k))
-          - k * (∑ i ∈ Finset.range (n + 1),
-            (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)) := by
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl (fun i _ => hterm i)
-    rw [hsplit, hmain, hzero, mul_zero, sub_zero]
-  · have hmain : (∑ i ∈ Finset.range (n + 1),
-          (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)
-            * (genLeonardoCompanion k (2 * i + r) + 2 * k))
-        = genLeonardoCompanion k (n + r) + 2 * k :=
-      alt_sum_fib_rec (fun m => genLeonardoCompanion k m + 2 * k)
-        (genLeonardoCompanion_add_rec k) n r
-    have hterm : ∀ i : ℕ, (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)
-          * genLeonardoCompanion k (2 * i + r)
-        = (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)
-            * (genLeonardoCompanion k (2 * i + r) + 2 * k)
-          - (2 * k) * ((Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)) := by
-      intro i
-      ring
-    have hsplit : (∑ i ∈ Finset.range (n + 1),
-          (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i) * genLeonardoCompanion k (2 * i + r))
-        = (∑ i ∈ Finset.range (n + 1),
-            (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)
-              * (genLeonardoCompanion k (2 * i + r) + 2 * k))
-          - (2 * k) * (∑ i ∈ Finset.range (n + 1),
-            (Nat.choose n i : ℤ) * (-1 : ℤ) ^ (n - i)) := by
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl (fun i _ => hterm i)
-    rw [hsplit, hmain, hzero, mul_zero, sub_zero]
+      = genLeonardoCompanion k (n + r) + 2 * k) :=
+  ⟨alt_sum_affine_fib_rec (genLeonardo k) k (genLeonardo_add_rec k) n r hn,
+    alt_sum_affine_fib_rec (genLeonardoCompanion k) (2 * k) (genLeonardoCompanion_add_rec k) n r
+      hn⟩
 
 end
 

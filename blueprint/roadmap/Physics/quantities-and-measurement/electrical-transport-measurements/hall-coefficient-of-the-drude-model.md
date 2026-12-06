@@ -24,14 +24,6 @@ $$
 
 Hence a measured $R_H$ determines the product $nq = 1/R_H$, so the sign of $q$ (as $n > 0$) and, when the carrier charge's magnitude $|q|$ is known, the density $n = 1/(|q|\,|R_H|)$. The single-carrier model predicts no magnetoresistance. With $q = -e$ this is $R_H = -1/(ne)$. Positive measured $R_H$ in some materials lies outside the free-electron picture and needs band theory (holes).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Setting the time derivative to zero gives $q(\mathbf E + \mathbf v \times \mathbf B) = m\mathbf v/\tau$; substituting $\mathbf v = \mathbf j/(nq)$ and solving for $\mathbf E$ gives the displayed identity. With $\mathbf j = j_x\hat{\mathbf x}$ and $\hat{\mathbf x} \times \hat{\mathbf z} = -\hat{\mathbf y}$, $\mathbf j \times \mathbf B = -j_xB\,\hat{\mathbf y}$, which gives the components.

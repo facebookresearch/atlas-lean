@@ -379,6 +379,18 @@ theorem not_pcp_nil : ¬PCP ([] : List (Domino α)) := by
   obtain ⟨d, rest, rfl⟩ := List.exists_cons_of_ne_nil hne
   exact absurd (hmem d List.mem_cons_self) (by simp)
 
+/-- **PCP solvability by a first domino and a tail.** A list `P` of dominoes has a PCP solution
+if and only if there are a domino `d` and a list `s` such that all dominoes in `d :: s` occur
+in `P` and the concatenated top and bottom words of `d :: s` agree. -/
+theorem pcp_iff_exists_domino_cons (P : List (Domino α)) :
+    PCP P ↔ ∃ d s, (∀ b ∈ d :: s, b ∈ P) ∧ top (d :: s) = bottom (d :: s) := by
+  constructor
+  · rintro ⟨s, hne, hm, he⟩
+    obtain ⟨d, t, rfl⟩ := List.exists_cons_of_ne_nil hne
+    exact ⟨d, t, hm, he⟩
+  · rintro ⟨d, s, hm, he⟩
+    exact ⟨d :: s, List.cons_ne_nil _ _, hm, he⟩
+
 theorem nonemptyWords_and_mpcp_iff_pcp_reduce (P : List (Domino α)) :
     NonemptyWords P ∧ MPCP P ↔ PCP (reduce P) := by
   by_cases h : NonemptyWords P
