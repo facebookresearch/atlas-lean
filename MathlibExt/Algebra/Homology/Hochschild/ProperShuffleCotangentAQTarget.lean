@@ -26,10 +26,11 @@ sends `m ⊗ (b ⊗ dp)` to `(b • m) ⊗ dp`, retaining the specified carrier 
 coefficient cotangent target.
 
 The comparison is natural in algebra maps over `B` and identifies their simplicial coefficient
-cotangent diagrams. For the polynomial resolution of `B`, additive normalization identifies
-this diagram with the ground restriction of `M ⊗[B] L_{B/k}`. The Dold–Kan comparison gives a
-homotopy equivalence with its alternating-face complex, and scalar restriction identifies its
-homology with the ground module underlying André–Quillen homology.
+cotangent diagrams. For the polynomial resolution of `B`, the normalized Moore chain complex
+of this diagram is isomorphic to the ground restriction of `M ⊗[B] L_{B/k}`. The Dold–Kan
+comparison gives a homotopy equivalence between this chain complex and the diagram's
+alternating-face complex. Scalar restriction identifies homology of the ground complex with
+the ground module underlying André–Quillen homology `D_n(B/k; M)`.
 -/
 
 @[expose] public section
@@ -48,7 +49,6 @@ variable (k : Type u) [CommRing k] [Algebra ℚ k] (B : CommAlgCat.{max u v} k)
 
 attribute [local instance] coefficientModule coefficientCommutes coefficientTower
   scalarAugmentation_epi
-attribute [local instance_reducible] CommAlgCat.cotangentAlgebra CommAlgCat.cotangentScalarTower
 attribute [local instance] CommAlgCat.cotangentAlgebra CommAlgCat.cotangentScalarTower
 
 /-- The scalar tower of a coefficient module along an augmentation.
@@ -167,7 +167,9 @@ theorem nativeGroundCoefficientFunctor_map_D {P Q : Over B} (f : P ⟶ Q) (m : M
         m ⊗ₜ[B] ((1 : B) ⊗ₜ[Q.left] KaehlerDifferential.D k Q.left (f.left.hom p)) := by
   change m ⊗ₜ[B] (CommAlgCat.cotangentMap k B f).hom
       ((1 : B) ⊗ₜ[P.left] KaehlerDifferential.D k P.left p) = _
-  exact congrArg (fun x => m ⊗ₜ[B] x) (CommAlgCat.cotangentMap_tensor k B f 1 p)
+  have hTensor := CommAlgCat.cotangentMap_tensor k B f (1 : B) p
+  dsimp only [CommAlgCat.cotangentTensor] at hTensor
+  exact congrArg (fun x : B ⊗[Q.left] KaehlerDifferential k Q.left => m ⊗ₜ[B] x) hTensor
 
 /-- The proper-quotient augmentation into a coefficient cotangent tensor.
 
@@ -210,7 +212,7 @@ theorem cotangentMap_D {P Q : Over B} (f : P ⟶ Q) (m : M) (p : P.left) :
   have hmap : ((map k B M f).f 0).hom z =
       (rawPositiveRelations k Q.left M 1).mkQ
         (m ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => f.left.hom p)) := by
-    exact (quotientLinearMap_mkQ k f.left.hom (LinearMap.id : M →ₗ[k] M) 1
+    exact (map_mkQ k B M f 0
       (m ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 1 => p))).trans
         (congrArg (rawPositiveRelations k Q.left M 1).mkQ
           (ModuleCat.Algebra.Hochschild.linearMap_tprod

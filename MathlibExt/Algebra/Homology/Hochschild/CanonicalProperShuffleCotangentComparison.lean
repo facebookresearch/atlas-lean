@@ -77,11 +77,6 @@ this is the carrier of the `p`th iterated polynomial-power object of `B`. It is
 the generator type presenting degree `p` of the canonical polynomial resolution. -/
 abbrev polynomialVariables (p : ℕ) : Type (max u v) := (CommAlgCat.polynomialPower k p).obj B
 
-/-- An alternative name for the generator carrier of polynomial level `p`.
-
-This is the carrier of `T^p(B)`, the variable type for the free algebra `T^(p+1)(B)`. -/
-abbrev «variables» (p : ℕ) : Type (max u v) := polynomialVariables k B p
-
 /-- Each polynomial column augmentation is a quasi-isomorphism.
 
 The free polynomial presentation on the carrier of `T^p(B)` supplies the column theorem. -/
@@ -126,12 +121,13 @@ def totalMap : totalComplex k B M ⟶ cotangentTotalComplex k B M :=
 The polynomial column theorem and first-quadrant total comparison prove this assertion. -/
 instance totalMap_quasiIso : _root_.QuasiIso (totalMap k B M) := by
   exact simplicialTotalMap_quasiIso_of_polynomialPresentations k B M (resolution k B)
-    («variables» k B) (fun p => CommAlgCat.polynomialResolutionObjIso k B p)
+    (polynomialVariables k B) (fun p => CommAlgCat.polynomialResolutionObjIso k B p)
 
 /-- The isomorphism on degree-`n` homology induced by the total cotangent comparison. -/
 def totalHomologyIso (n : ℕ) :
     (totalComplex k B M).homology n ≅ (cotangentTotalComplex k B M).homology n :=
-  _root_.isoOfQuasiIsoAt (totalMap k B M) n
+  simplicialTotalHomologyIso_of_polynomialPresentations k B M (resolution k B)
+    (polynomialVariables k B) (fun p => CommAlgCat.polynomialResolutionObjIso k B p) n
 
 /-- The forward homology isomorphism is the homology map of the total comparison. -/
 theorem totalHomologyIso_hom (n : ℕ) :
