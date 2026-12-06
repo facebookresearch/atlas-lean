@@ -7,5 +7,6 @@ Two-period General Equilibrium with Incomplete markets (GEI): sequential budget 
 - [No-arbitrage and non-unique state prices under market incompleteness](no-arbitrage-and-non-unique-state-prices-under-incompleteness.md)
 - [Hart's non-existence obstruction for real-asset incomplete markets](hart-non-existence-with-real-assets.md)
 - [Duffie–Shafer generic existence of real-asset incomplete-markets equilibrium](duffie-shafer-generic-existence-of-gei-equilibrium.md)
+- [Geanakoplos–Polemarchakis economy with numeraire assets](geanakoplos-polemarchakis-numeraire-asset-economy.md)
 - [Constrained Pareto efficiency in incomplete-markets economies](constrained-pareto-efficiency-in-gei.md)
 - [Geanakoplos–Polemarchakis generic constrained suboptimality of incomplete markets](geanakoplos-polemarchakis-generic-constrained-suboptimality.md)
