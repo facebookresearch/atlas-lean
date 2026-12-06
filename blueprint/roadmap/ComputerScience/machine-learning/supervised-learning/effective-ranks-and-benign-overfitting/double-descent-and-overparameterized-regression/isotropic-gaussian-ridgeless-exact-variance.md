@@ -4,14 +4,14 @@ For isotropic Gaussian covariates and Gaussian noise, minimum-norm least squares
 
 Let $n, p \ge 1$, let $x_1, \dots, x_n, x_0 \sim \mathcal{N}(0, I_p)$ be i.i.d., and let $y_i = \langle x_i, \beta^* \rangle + \varepsilon_i$ where $\beta^* \in \mathbb{R}^p$ and $\varepsilon_1, \dots, \varepsilon_n \sim \mathcal{N}(0, \sigma^2)$ ($\sigma > 0$) are i.i.d. and independent of $X$.
 
-Then the unconditional expected excess risk $R(\hat{\beta}_{\mathrm{MN}})$ equals $\mathbb{E}[\|\hat{\beta}_{\mathrm{MN}} - \beta^*\|_2^2]$ (noting that total squared prediction risk adds the irreducible noise $\sigma^2$) and satisfies the exact finite-sample formula:
+Then the total test risk $\mathbb{E}[(y_0 - \langle x_0, \hat{\beta}_{\mathrm{MN}} \rangle)^2]$, for a test pair $(x_0, y_0)$ from the same model independent of the training data, satisfies the exact finite-sample formula (Belkin, Hsu and Xu, Theorem 1, with all features used):
 
 $$
-R(\hat{\beta}_{\mathrm{MN}}) =
+\mathbb{E}\bigl[(y_0 - \langle x_0, \hat{\beta}_{\mathrm{MN}} \rangle)^2\bigr] =
 \begin{cases}
-\sigma^2 \dfrac{p}{n - p - 1}, & \text{if } p \le n - 2, \\[8pt]
+\sigma^2 \left(1 + \dfrac{p}{n - p - 1}\right), & \text{if } p \le n - 2, \\[8pt]
 +\infty, & \text{if } p \in \{n - 1,\, n,\, n + 1\}, \\[8pt]
-\|\beta^*\|_2^2 \left(1 - \dfrac{n}{p}\right) + \sigma^2 \dfrac{n}{p - n - 1}, & \text{if } p \ge n + 2.
+\|\beta^*\|_2^2 \left(1 - \dfrac{n}{p}\right) + \sigma^2 \left(1 + \dfrac{n}{p - n - 1}\right), & \text{if } p \ge n + 2.
 \end{cases}
 $$
 

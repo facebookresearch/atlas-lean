@@ -2,7 +2,7 @@
 
 As $n, p \to \infty$ with aspect ratio $p / n \to \gamma \in (0, \infty) \setminus \{1\}$, the excess risk of isotropic ridgeless regression converges almost surely to $\sigma^2 \gamma/(1-\gamma)$ for $\gamma < 1$ and $r^2(1-1/\gamma) + \sigma^2/(\gamma-1)$ for $\gamma > 1$.
 
-Consider a sequence of linear regression problems with $n, p \to \infty$ and aspect ratio $p / n \to \gamma \in (0, \infty) \setminus \{1\}$. Suppose the entries of $X \in \mathbb{R}^{n \times p}$ are i.i.d. mean-zero, unit-variance random variables with finite $(4 + \delta)$-th moment for some $\delta > 0$ (finite fourth moment suffices for $\gamma < 1$; alternatively, uniformly bounded moments of all orders), the noise vector $\varepsilon$ has independent mean-zero entries of variance $\sigma^2 > 0$, and the deterministic true parameter satisfies $\|\beta^*\|_2^2 = r^2 \ge 0$.
+Consider a sequence of linear regression problems with $n, p \to \infty$ and aspect ratio $p / n \to \gamma \in (0, \infty) \setminus \{1\}$. Suppose the entries of $X \in \mathbb{R}^{n \times p}$ are i.i.d. mean-zero, unit-variance random variables with finite $(4 + \delta)$-th moment for some $\delta > 0$ (finite fourth moment suffices for $\gamma < 1$; alternatively, uniformly bounded moments of all orders), the noise vector $\varepsilon$ is independent of $X$ and has independent mean-zero entries of variance $\sigma^2 > 0$, and the deterministic true parameter satisfies $\|\beta^*\|_2^2 = r^2 \ge 0$.
 
 Then the conditional excess risk $R_X(\hat{\beta}_{\mathrm{MN}}; \beta^*)$ converges almost surely to the deterministic double-descent curve
 
