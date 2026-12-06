@@ -1,6 +1,7 @@
 # Explicit and graph-based codes
 
 - [Bipartite Tanner codes on regular bipartite multigraphs](bipartite-tanner-code.md)
+- [Justesen Code](justesen-code-2.md)
 - [Wozencraft encodings and Justesen codes](justesen-code.md)
 - [Regular words and the regular syndrome decoding problem](regular-syndrome-decoding.md)
 - [Distance of Justesen codes; Justesen codes are asymptotically good](justesen-codes-are-asymptotically-good.md)
@@ -19,3 +20,4 @@
 - [First Wozencraft block](wozencraft-encode-left.md)
 - [Second Wozencraft block](wozencraft-encode-right.md)
 - [Equality of Wozencraft encodings](wozencraft-encode-eq-iff.md)
+- [Wozencraft Encode](wozencraft-encode-2.md)
