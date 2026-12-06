@@ -248,4 +248,40 @@ example : ∃ (s t : source.val.obj (op leftOpen)) (k : (kernel f).val.obj (op l
       (congrArg (fun z : source.val.obj (op leftOpen) ↦ source.val.map i.op z)
         (hk.trans (sub_zero s).symm))⟩
 
+/-- The actual representatives on arrows retaining the two side points read `1` and `0` by
+native coimage factorization. The same factorization excludes a global representative. -/
+example : (¬ ∃ s : source.val.obj (op whole), π.hom.hom.app (op whole) s = global) ∧
+    ∀ side : Bool, ∃ (V : Opens space) (i : V ⟶ whole)
+      (hV : (if side then b else a) ∈ V) (s : source.val.obj (op V)),
+      π.hom.hom.app (op V) s = (Abelian.coimage f).val.map i.op global ∧
+      s ⟨false, commonPoint V hV⟩ = (if side then 0 else 1) := by
+  have hfac (U : Opens space) (s : source.val.obj (op U)) :
+      toTarget.val.app (op U) (π.hom.hom.app (op U) s) = f.val.app (op U) s :=
+    congrArg (fun k : source ⟶ target ↦ k.val.app (op U) s)
+      (Abelian.coimage_image_factorisation f)
+  constructor
+  · rintro ⟨s, hs⟩
+    have h := (hfac whole s).symm.trans
+      ((congrArg (toTarget.val.app (op whole)) hs).trans global_readback)
+    exact indicator_not_in_range ⟨s, h⟩
+  · obtain ⟨K, hK, hlift⟩ := ModuleObj.internalCoimageπ_exists_local_sections
+      site scalarSheaf f whole global
+    intro side
+    let p : space := if side then b else a
+    obtain ⟨V, i, hi, hV⟩ := (Opens.mem_grothendieckTopology space).mp hK p (Set.mem_univ p)
+    obtain ⟨s, hs⟩ := hlift i hi
+    refine ⟨V, i, hV, s, hs, ?_⟩
+    have hrestrict : toTarget.val.app (op V) ((Abelian.coimage f).val.map i.op global) =
+        target.val.map i.op (leftIndicator whole) :=
+      (PresheafOfModules.naturality_apply toTarget.val i.op global).trans
+        (congrArg (fun z : target.val.obj (op whole) ↦ target.val.map i.op z) global_readback)
+    have happ : f.val.app (op V) s = target.val.map i.op (leftIndicator whole) :=
+      (hfac V s).symm.trans ((congrArg (toTarget.val.app (op V)) hs).trans hrestrict)
+    let x : SidesOver V := ⟨side, hV⟩
+    have hmap : (f.val.app (op V) s) x = s ⟨false, commonPoint V hV⟩ := rfl
+    have hindicator : (target.val.map i.op (leftIndicator whole)) x =
+        (if side then 0 else 1) := rfl
+    exact hmap.symm.trans ((congrArg (fun z : target.val.obj (op V) ↦ z x) happ).trans
+      hindicator)
+
 end InternalModuleCoimageLocalTests
