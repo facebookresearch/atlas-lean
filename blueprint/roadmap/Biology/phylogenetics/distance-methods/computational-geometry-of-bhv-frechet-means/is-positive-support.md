@@ -1,5 +1,8 @@
 # Is Positive Support
 
-Positive-ratio support blocks, after removing common splits and splits compatible with
-all splits of the other tree (Miller–Owen–Provan, Section 1.2 and Remark 1.5).
-The omitted edge lengths interpolate linearly. The last condition is (P1).
+Positive-ratio support blocks `A = (A₁, …, A_k)`, `B = (B₁, …, B_k)` for the source tree `T`
+and the orthant index set `E`: every block is nonempty; the `A i` together are the splits
+`e ∈ E` incompatible with some split `f` of positive length in `T`; the `B i` together are the
+splits `f` of positive length in `T` incompatible with some `e ∈ E`; the `A i` are pairwise
+disjoint, and so are the `B i`; and (P1): for `j < i`, every split of `A i` is compatible with
+every split of `B j` (Miller–Owen–Provan, Theorem 1.2 and Remark 1.5, arXiv numbering).
