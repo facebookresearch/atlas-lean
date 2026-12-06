@@ -40,9 +40,7 @@ noncomputable def profileLogLik {Psi Om Y : Type*} (logLik : (Psi × Om) → Y �
     (y : Y) (psi : Psi) : ℝ :=
   sSup (Set.range (fun om : Om => normLogLik logLik y (psi, om)))
 
-/-- `Ω*(ψ; y)`: the set of nuisance values attaining the profile supremum. This may
-be empty or contain several tied maximizers; the profile-wise prediction set below
-propagates every tied maximizer and is empty where `Ω*` is. -/
+/-- `Ω*(ψ; y)`: the set of nuisance values attaining the profile supremum. -/
 noncomputable def profileAttainers {Psi Om Y : Type*} (logLik : (Psi × Om) → Y → ℝ)
     (y : Y) (psi : Psi) : Set Om :=
   {om | normLogLik logLik y (psi, om) = profileLogLik logLik y psi}
@@ -69,9 +67,7 @@ noncomputable def predSet {Psi Om Y α : Type*} (logLik : (Psi × Om) → Y → 
   f '' confSet logLik y lstar
 
 /-- Profile-wise prediction set `P_q^ψ(y)` for one partition `(ψ, ω)`: predictions
-`f(ψ, ω)` with `ψ` in the profile confidence set and `ω` a tied profile maximizer.
-This is the image of the profile confidence set only where the nuisance supremum is
-attained; the source assumes that throughout. -/
+`f(ψ, ω)` with `ψ` in the profile confidence set and `ω` a tied profile maximizer. -/
 noncomputable def profilePredSet {Psi Om Y α : Type*} (logLik : (Psi × Om) → Y → ℝ)
     (y : Y) (lstar : ℝ) (f : (Psi × Om) → α) : Set α :=
   {z : α | ∃ psi om, psi ∈ profileConfSet logLik y lstar ∧
@@ -81,13 +77,12 @@ noncomputable def profilePredSet {Psi Om Y α : Type*} (logLik : (Psi × Om) →
 data-generating parameter `th0`, the prediction set covers the true prediction at
 least as often as the confidence set covers the true parameter:
 `Pr_th0(f(th0) ∈ P_q) ≥ Pr_th0(th0 ∈ C_q)`. This transfers whatever coverage `C_q`
-has, with no identifiability hypothesis; it gives nominal coverage `q` only where
-`C_q` itself has coverage at least `q`, as Wilks' theorem provides asymptotically
-under its regularity conditions. The prediction set is nonempty whenever a maximum
+has, with no identifiability hypothesis. The prediction set is nonempty whenever a maximum
 likelihood estimate exists and `0 ≤ DeltaP`, since then the estimate lies in `C_q`.
 
 Source: M. J. Simpson and O. J. Maclaren, "Making predictions using poorly
-identified mathematical models", Bulletin of Mathematical Biology (2024),
+identified mathematical models", Bulletin of Mathematical Biology (2024), Section 1
+("coverage for predictions is at least as good as coverage for parameters"),
 equations (8)–(10) and Sections 2.2–2.3,
 https://doi.org/10.1007/s11538-024-01294-0, PMCID PMC11129983. -/
 public theorem_wanted coverage_transfer {Psi Om Y α : Type*} [MeasurableSpace Y]
