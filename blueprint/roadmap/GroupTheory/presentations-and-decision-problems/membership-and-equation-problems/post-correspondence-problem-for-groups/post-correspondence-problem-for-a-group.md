@@ -10,16 +10,20 @@ $$
 
 The (kernel-based) Post correspondence problem asks: is the quotient $\mathrm{Eq}(g, h) / (\ker g \cap \ker h)$ trivial? Equivalently, is there no solution, where a *solution* is an element $x \in \mathrm{Eq}(g, h) \setminus (\ker g \cap \ker h)$? A yes answer thus means that no solution exists. The binary version restricts to instances with $|\Sigma| = 2$, and for a class $\mathfrak{X}$ of recursively presented groups, the problem for $\mathfrak{X}$ restricts to instances with $\Gamma \in \mathfrak{X}$.
 
-## Expansion
-
-When $g$ or $h$ is injective, $\ker g \cap \ker h$ is trivial and the problem asks for a non-trivial $x$ with $g(x) = h(x)$, as in the classical Post correspondence problem for free monoids. When neither map is injective and $\Sigma$ has at least two letters, $\ker g \cap \ker h$ contains the non-trivial subgroup $[\ker g, \ker h]$, so $\mathrm{Eq}(g, h)$ is never trivial, and quotienting by the common kernel discards these elementary solutions. The classical Post correspondence problem for free monoids is undecidable, while its binary version is decidable (Ehrenfeucht, Karhumäki and Rozenberg).
-
-Statement prerequisites:
+## Depends on
 
 - [Group](../../../group-basics/group.md)
 - [Recursively presented group](../../../orderable-groups/word-problem-for-orderable-groups/is-recursively-presented.md)
 - [Kernel of a homomorphism from a group](../../../group-basics/group-homomorphism-kernel.md)
 - [Quotient group by a normal subgroup](../../../group-basics/quotient-group.md)
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+When $g$ or $h$ is injective, $\ker g \cap \ker h$ is trivial and the problem asks for a non-trivial $x$ with $g(x) = h(x)$, as in the classical Post correspondence problem for free monoids. When neither map is injective and $\Sigma$ has at least two letters, $\ker g \cap \ker h$ contains the non-trivial subgroup $[\ker g, \ker h]$, so $\mathrm{Eq}(g, h)$ is never trivial, and quotienting by the common kernel discards these elementary solutions. The classical Post correspondence problem for free monoids is undecidable, while its binary version is decidable (Ehrenfeucht, Karhumäki and Rozenberg).
 
 ## Sources
 

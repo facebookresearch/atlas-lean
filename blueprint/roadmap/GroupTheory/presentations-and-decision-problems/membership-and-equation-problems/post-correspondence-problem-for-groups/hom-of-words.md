@@ -1,3 +1,3 @@
 # Hom Of Words
 
-The homomorphism whose generator images are the supplied presentation words.
+The homomorphism sending each source generator to the value in `G` of its supplied word.

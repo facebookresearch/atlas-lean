@@ -4,6 +4,7 @@ Post's correspondence problem for a group asks, for two homomorphisms from a fre
 
 - [Presented Instance](presented-instance.md)
 - [Hom Of Words](hom-of-words.md)
+- [Kernel-based Post correspondence problem for a group](post-correspondence-problem.md)
 - [Post correspondence problem for a group](post-correspondence-problem-for-a-group.md)
 - [The binary Post correspondence problem for torsion-free hyperbolic groups is undecidable](binary-pcp-torsion-free-hyperbolic-undecidable.md)
 - [Instance](instance.md)
