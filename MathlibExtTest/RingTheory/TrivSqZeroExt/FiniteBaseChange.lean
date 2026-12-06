@@ -55,8 +55,7 @@ example (t : ZMod 2 ⊗[ℤ] W ℤ) :
 
 example : RingHom.ker ((fstHom ℤ ℤ (Fin 2 → ℤ)).baseChangeAugmentation
     (ZMod 2)).toRingHom ^ 2 = ⊥ :=
-  AlgHom.ker_baseChangeAugmentation_pow_eq_bot _ _ (finiteBasis ℤ (Fin 2)) none
-    (fun z ↦ (finiteBasis_repr_none z).symm) 2 (kerIdeal_sq ℤ (Fin 2 → ℤ))
+  AlgHom.ker_baseChangeAugmentation_pow_eq_bot _ _ 2 (kerIdeal_sq ℤ (Fin 2 → ℤ))
 
 /-- Projection to the second axis picks the coefficient `7`, not the constant `3` or first
 coefficient `5`. -/
