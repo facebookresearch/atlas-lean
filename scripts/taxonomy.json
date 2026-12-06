@@ -27150,6 +27150,7 @@
   "WantedExt/GroupTheory/EventualSolvableSubgroupConjugateIntersectionWanted": {"to": "GroupTheory/permutation-groups/finite-permutation-groups", "title": "Intersections of conjugate soluble subgroups"},
   "WantedExt/GroupTheory/ExponentNilpotentLengthKourovka3Problem26Wanted": {"to": "GroupTheory/soluble-finite-groups", "title": "Nilpotent length and exponent"},
   "WantedExt/GroupTheory/FStarGroupMinimalConditionKourovka7Problem42Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Minimal condition on subgroups"},
+  "WantedExt/GroupTheory/FiniteCyclicSemidirectConjugateImagesWanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Semidirect products and split extensions"},
   "WantedExt/GroupTheory/FiniteGroupsQuasiIdentityBasisKourovka6Problem43Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Quasivarieties of groups"},
   "WantedExt/GroupTheory/FiniteLatticeSubgroupLatticeEmbeddingKourovka5Problem3Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Embedding lattices in subgroup lattices"},
   "WantedExt/GroupTheory/FiniteSimpleGroupsBoundedExponentKourovka1Problem21Wanted": {"to": "GroupTheory/finite-simple-groups", "title": "Finite simple groups of bounded exponent"},
