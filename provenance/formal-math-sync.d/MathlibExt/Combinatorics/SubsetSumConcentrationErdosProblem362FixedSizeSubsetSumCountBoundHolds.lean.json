@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/SubsetSumConcentrationErdosProblem362FixedSizeSubsetSumCountBoundHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c9f961b1a4ef21b24f2917569e5d2effbd876dbba4851cdf11989c89d1c85c12", "rationale": "Moved `fixedSizeSubsetSumCountBound` from WantedExt/Combinatorics/SubsetSumConcentrationErdosProblem362Wanted.lean when `fixedSizeSubsetSumCountBound_holds` was proved, preserving their names, definitions and statements."}
+  ]
+}
