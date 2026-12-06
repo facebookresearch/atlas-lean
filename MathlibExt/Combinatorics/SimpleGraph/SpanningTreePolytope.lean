@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.SimpleGraph.EdgeIndexedMultigraph
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Set.Card
 
 /-! # The spanning tree polytope of an edge-indexed multigraph
