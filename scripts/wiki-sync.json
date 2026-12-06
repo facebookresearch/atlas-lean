@@ -111047,6 +111047,7 @@
 "MathlibExt.QuantumInformation.ShorFactoringWanted.IsShorOutput": "3c2208cca7cdb886",
 "MathlibExt.QuantumInformation.ShorFactoringWanted.shorBits": "1c17a6e9283d1252",
 "MathlibExt.QuantumInformation.ShorFactoringWanted.shor_factoring": "6e04eb950593a6a8",
+"MathlibExt.RepresentationTheory.CoinductionNormWanted.resCoindUnit_comp_coindResCounit": "fece1948c20333ff",
 "MathlibExt.RepresentationTheory.FourierPlancherel.plancherel": "71f5f6c330c8d850",
 "MathlibExt.RepresentationTheory.FourierPlancherel.sum_finrank_mul_character": "9e5f90f0bafeec3c",
 "MathlibExt.RepresentationTheory.FourierPlancherel.trace_fourier_mul_fourier": "ede2401f479e08cb",

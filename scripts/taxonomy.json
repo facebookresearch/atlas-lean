@@ -2270,6 +2270,7 @@
   "WantedExt/Probability/SymmetricGroupRandomWalkShared": {"to": "Probability/markov-chains", "title": "Card shuffling and cutoff"},
   "WantedExt/QuantumInformation/PauliTwirlWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Clifford group"},
   "WantedExt/QuantumInformation/ProjectorSatisfiabilityWanted": {"to": "QuantumInformation/quantum-foundations", "title": "Quantum logic"},
+  "WantedExt/RepresentationTheory/CoinductionNormWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Cohomology of profinite groups"},
   "WantedExt/StatisticalMechanics/LatticeGasIsingCorrespondenceWanted": {"to": "StatisticalMechanics/spin-models", "title": "Lattice spin models"},
   "WantedExt/TheoryOfComputation/AaronsonAmbainisWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Forrelation and BQP versus PH"},
   "WantedExt/TheoryOfComputation/AlternatingQuantumFiniteAutomataWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
