@@ -164960,6 +164960,7 @@
 "WantedExt.Analysis.IsingChainTransferMatrixWanted.reducedCoupling": "a379f1f042194933",
 "WantedExt.Analysis.IsingChainTransferMatrixWanted.transferMatrix": "fec67cbab9c2b18d",
 "WantedExt.Analysis.LinearQuadraticInfiniteHorizonWanted.continuous_lqr_infinite_horizon": "17e7a87ade6e671c",
+"WantedExt.Analysis.MatrixPowersWanted.tendsto_pow_zero_iff_spectralRadius_lt_one": "5964401a4ce0828b",
 "WantedExt.Analysis.Optimization.BarzilaiBorweinWanted.raydan_tendsto_gradient": "081f545d362c63c5",
 "WantedExt.Analysis.Optimization.FletcherReevesWanted.fletcherReeves_liminf_norm_gradient": "cf58a7d1cfa41a88",
 "WantedExt.Analysis.SpectralProjectorsWanted.spectral_projectors": "649dd2849ea19316",
