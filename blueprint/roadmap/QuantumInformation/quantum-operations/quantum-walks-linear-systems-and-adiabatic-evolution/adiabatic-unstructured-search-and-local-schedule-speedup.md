@@ -2,7 +2,7 @@
 
 The adiabatic search Hamiltonian $H(s) = (1-s)(I - |u\rangle\langle u|) + s(I - |m\rangle\langle m|)$ on $\mathbb{C}^N$ has spectral gap $\Delta(s) = \sqrt{1 - 4(1 - 1/N)s(1-s)}$, with minimum $1/\sqrt{N}$ at $s = 1/2$.
 
-Let $N \ge 2$, let $|m\rangle \in \mathbb{C}^N$ be a marked basis state, let $|u\rangle = \frac{1}{\sqrt{N}}\sum_{x=0}^{N-1} |x\rangle$ be the uniform superposition, and consider the adiabatic search Hamiltonian on $[0, 1]$:
+Let $n \ge 1$ and $N = 2^n$, let $|m\rangle \in \mathbb{C}^N$ be a marked basis state, let $|u\rangle = \frac{1}{\sqrt{N}}\sum_{x=0}^{N-1} |x\rangle$ be the uniform superposition, and consider the adiabatic search Hamiltonian on $[0, 1]$:
 
 $$
 H(s) = (1 - s)\bigl(I - |u\rangle\langle u|\bigr) + s\bigl(I - |m\rangle\langle m|\bigr).

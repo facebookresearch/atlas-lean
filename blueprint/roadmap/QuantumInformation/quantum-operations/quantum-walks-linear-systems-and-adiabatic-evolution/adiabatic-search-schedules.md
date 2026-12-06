@@ -2,7 +2,7 @@
 
 With the linear interpolation, the rigorous adiabatic theorem bounds the adiabatic search error by $C N/\tau$ for total time $\tau$, so the evolution needs time of order $N$.
 
-Let $N \ge 2$, let $|m\rangle \in \mathbb{C}^N$ be a marked basis state, let $|u\rangle = \frac{1}{\sqrt{N}}\sum_{x=0}^{N-1} |x\rangle$ be the uniform superposition, let $H_0 = I - |u\rangle\langle u|$ and $H_1 = I - |m\rangle\langle m|$, and let $g(s)$ be the gap between the two lowest eigenvalues of $(1 - s) H_0 + s H_1$, whose minimum is $g_{\min} = N^{-1/2}$.
+Let $n \ge 1$ and $N = 2^n$, let $|m\rangle \in \mathbb{C}^N$ be a marked basis state, let $|u\rangle = \frac{1}{\sqrt{N}}\sum_{x=0}^{N-1} |x\rangle$ be the uniform superposition, let $H_0 = I - |u\rangle\langle u|$ and $H_1 = I - |m\rangle\langle m|$, and let $g(s)$ be the gap between the two lowest eigenvalues of $(1 - s) H_0 + s H_1$, whose minimum is $g_{\min} = N^{-1/2}$.
 
 For a schedule $f : [0, 1] \to [0, 1]$ and a total time $\tau > 0$, let $\psi_\tau$ solve $i\,\frac{d}{dt}\psi_\tau(t) = H_f(t/\tau)\,\psi_\tau(t)$ on $[0, \tau]$ with $\psi_\tau(0) = |u\rangle$, where $H_f(s) = (1 - f(s)) H_0 + f(s) H_1$, and call $\bigl\|(I - |m\rangle\langle m|)\,\psi_\tau(\tau)\bigr\|$ its adiabatic error.
 
