@@ -79,9 +79,19 @@ private theorem oneReplacement_value : oneReplacement = (TrivSqZeroExt.inr (18 :
 
 private theorem word_equations (w : Fin 3 → Bool) :
     (∏ j, raised (w j)) = wordCorrection raised correction w := by
-  apply sub_eq_zero.mp
-  rw [← prod_sub_eq_sub_wordCorrection square_zero]
-  simpa only [corrected] using base_cubics w
+  have h₀ : (Finset.univ : Finset (Fin 3)).erase 0 = {1, 2} := by decide
+  have h₁ : (Finset.univ : Finset (Fin 3)).erase 1 = {0, 2} := by decide
+  have h₂ : (Finset.univ : Finset (Fin 3)).erase 2 = {0, 1} := by decide
+  rw [Fin.prod_univ_succ, Fin.prod_univ_two, ← mul_assoc,
+    wordCorrection, Fin.sum_univ_succ, Fin.sum_univ_two]
+  change raised (w 0) * raised (w 1) * raised (w 2) =
+    (correction (w 0) : A) * (∏ l ∈ Finset.univ.erase (0 : Fin 3), raised (w l)) +
+    ((correction (w 1) : A) * (∏ l ∈ Finset.univ.erase (1 : Fin 3), raised (w l)) +
+      (correction (w 2) : A) * (∏ l ∈ Finset.univ.erase (2 : Fin 3), raised (w l)))
+  rw [h₀, h₁, h₂, Finset.prod_pair (by decide : (1 : Fin 3) ≠ 2),
+    Finset.prod_pair (by decide : (0 : Fin 3) ≠ 2),
+    Finset.prod_pair (by decide : (0 : Fin 3) ≠ 1)]
+  cases w 0 <;> cases w 1 <;> cases w 2 <;> apply TrivSqZeroExt.ext <;> decide
 
 private theorem mixed_correction : wordCorrection raised correction mixed =
     oneReplacement + oneReplacement := by
@@ -109,6 +119,16 @@ example : quotientTuple false * quotientTuple false ≠ 0 := by
     exact hz
   have hf := RingHom.mem_ker.mp hm
   exact (by decide : (3 : B) * 3 ≠ 0) hf
+
+example : ∃ t : Bool → I, ∀ w : Fin 3 → Bool,
+    (∏ j, raised (w j)) = wordCorrection raised t w :=
+  (exists_word_zero_lift_iff 2 square_zero quotientTuple raised raised_projects).mp
+    ⟨base, fun _ ↦ rfl, base_cubics⟩
+
+example : raised false - base false = (DualNumber.eps : A) ∧ raised true - base true = 0 := by
+  constructor
+  · exact add_sub_cancel_left _ _
+  · exact add_sub_cancel_left _ _
 
 example : ∃ b : Bool → A, (∀ i, mk I (b i) = quotientTuple i) ∧
     ∀ w : Fin 3 → Bool, (∏ j, b (w j)) = 0 :=
