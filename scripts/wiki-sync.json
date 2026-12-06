@@ -167604,6 +167604,7 @@
 "WantedExt.Physics.secondPartial": "f8075ad4ef57e746",
 "WantedExt.Physics.sigmaSymbol": "94a19ffc135e0597",
 "WantedExt.Physics.spin_exchange_identity": "a890dc5d654f042a",
+"WantedExt.Physics.stormer_verlet_harmonic_oscillator": "3d2257b750bac65b",
 "WantedExt.Physics.symmetricTwoState_decay_amplitudes": "284b1969374a80c8",
 "WantedExt.Physics.tangentPoint_rotationCurve": "65fd52d5723d4ef0",
 "WantedExt.Physics.thinLens_magnification": "62787e80ae6c1571",
