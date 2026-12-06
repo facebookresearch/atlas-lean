@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Statistics.RecursiveIndependence
 public import MathlibExt.Probability.Statistics.RecursiveIndependenceConsistency
+public import MathlibExt.Probability.Statistics.RecursiveIndependenceMarginal
 public import CSLibExt.MachineLearning.GraphicalModels.DSeparation
 public import Mathlib.Probability.Kernel.CondDistrib
 

@@ -30,8 +30,10 @@ theorem, the marginal clause needs no context-invariance assumption.
 * `IsCWT.map_restrict`: for a probability law on the product of finitely many standard Borel
   spaces, composition and weak transitivity pass to the marginal law of every block.
 * `isPCWT_marginal`: for a probability law on the product of finitely many finite standard Borel
-  spaces that is PCWT with respect to counting measure on each coordinate, the marginal law of
-  every block is PCWT with respect to counting measure.
+  spaces that is PCWT with respect to counting measure on each coordinate (every joint cell has
+  positive mass, and the law satisfies composition and weak transitivity), the marginal law of
+  every block is PCWT with respect to counting measure. This is the marginal claim of Theorem 5
+  for positive finite tables; the positivity of the marginal is derived here.
 
 ## Implementation notes
 
@@ -43,7 +45,9 @@ distributions of an image law (`condDistrib_map`).
 Reference: J. M. Peña, R. Nilsson, J. Björkegren and J. Tegnér, *Identifying the relevant nodes
 without learning the model*, Proceedings of the Twenty-Second Conference on Uncertainty in
 Artificial Intelligence (UAI 2006), numbering of arXiv:1206.6847v1 (the version read): Section 4,
-Theorem 5 and its proof.
+Theorem 5 and the first step of its proof, for composition and weak transitivity of a marginal and
+for block independence in it. The positivity of the marginal of a positive finite table is derived
+here.
 -/
 
 @[expose] public section
@@ -221,12 +225,10 @@ private lemma pi_count_eq_zero_iff {ι : Type*} [Fintype ι] {α : ι → Type*}
   have := measure_mono_null (Set.singleton_subset_iff.2 hx) h
   simp [Measure.pi_singleton] at this
 
-variable [∀ i, Finite (E i)]
-
 -- On finitely many finite standard Borel coordinate spaces, a probability law is PCWT with respect
 -- to counting measure on each coordinate exactly when every joint cell has positive mass and the
 -- law satisfies composition and weak transitivity.
-theorem isPCWT_count_iff (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ] :
+theorem isPCWT_count_iff [∀ i, Finite (E i)] (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ] :
     IsPCWT μ (fun _ => Measure.count) ↔ (∀ x, μ {x} ≠ 0) ∧ IsCWT μ := by
   refine ⟨fun h => ⟨fun x hx => Set.singleton_ne_empty x (pi_count_eq_zero_iff.1 (h.2.1 hx)),
     h.2.2⟩, fun h => ⟨fun s hs => by rw [pi_count_eq_zero_iff.1 hs]; simp, fun s hs => ?_, h.2⟩⟩
@@ -235,20 +237,14 @@ theorem isPCWT_count_iff (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ] :
   obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.2 hne
   exact h.1 x (measure_mono_null (Set.singleton_subset_iff.2 hx) hs)
 
-/-- **PCWT laws of finite tables have PCWT marginals.** Let `μ` be a probability law on the
-product of finitely many finite standard Borel spaces `E i` that is PCWT with respect to counting
-measure on each coordinate: every joint cell has positive mass, and `μ` satisfies composition and
-weak transitivity. Then for every block `K` of coordinates, the marginal law of the coordinates in
-`K` is PCWT with respect to counting measure on each of them. This is the marginal clause of Peña
-et al., Theorem 5, for positive finite tables, together with the positivity of the marginal:
-retaining an arbitrary block preserves PCWT, and no context-invariance assumption is needed.
-Counting measure on each coordinate makes positivity a requirement on every joint cell.
+variable [∀ i, Fintype (E i)]
 
-Source: J. M. Peña, R. Nilsson, J. Björkegren and J. Tegnér, *Identifying the relevant nodes
-without learning the model*, Proceedings of the Twenty-Second Conference on Uncertainty in
-Artificial Intelligence (UAI 2006), numbering of arXiv:1206.6847v1 (the version read): Section 4,
-Theorem 5, first claim (composition and weak transitivity of the marginal); the positivity of the
-marginal is derived here. -/
+-- The statement, docstring and `Fintype` binder are those of the wanted statement this theorem
+-- proves; the finiteness of the coordinate spaces is used only in proofs.
+set_option linter.unusedFintypeInType false in
+/-- Marginal clause of Peña et al., Theorem 5, for positive finite tables. Retaining an
+arbitrary block preserves PCWT; no context-invariance assumption is needed. Counting measure
+on each coordinate makes positivity a requirement on every joint cell. -/
 theorem isPCWT_marginal (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ]
     (h : IsPCWT μ (fun _ => Measure.count)) (K : Finset V) :
     IsPCWT (μ.map K.restrict) (fun _ => Measure.count) := by
