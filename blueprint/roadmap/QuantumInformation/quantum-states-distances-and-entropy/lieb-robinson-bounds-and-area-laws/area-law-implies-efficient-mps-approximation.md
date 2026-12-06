@@ -22,7 +22,7 @@ Conversely, a von Neumann ($\alpha = 1$) area law alone does not guarantee polyn
 
 ## Proof sketch
 
-Let $p_j = \lambda_j^{(k)}$ sorted nonincreasingly, and fix $D \ge 1$ and $\alpha \in (0, 1)$. Because $p_D \ge p_j$ for all $j > D$ and $D p_D^\alpha \le \sum_{j=1}^D p_j^\alpha \le \sum_j p_j^\alpha = e^{(1-\alpha) S_\alpha}$, we have $p_D \le (e^{(1-\alpha)S_\alpha}/D)^{1/\alpha}$. Therefore $\sum_{j > D} p_j = \sum_{j > D} p_j^{1-\alpha} p_j^\alpha \le p_D^{1-\alpha} \sum_j p_j^\alpha \le \bigl(e^{(1-\alpha)S_\alpha}/D\bigr)^{(1-\alpha)/\alpha} e^{(1-\alpha)S_\alpha} = \exp\bigl(\frac{1-\alpha}{\alpha}(S_\alpha - \ln D)\bigr)$. Summing the per-cut truncation errors over the $N - 1$ sequential canonical-form SVD projections gives $\||\psi\rangle - |\psi_D\rangle\|_2^2 \le 2 \sum_{k=1}^{N-1} \varepsilon_k(D)$.
+Let $p_j = \lambda_j^{(k)}$ sorted nonincreasingly, and fix $D \ge 1$ and $\alpha \in (0, 1)$. Because $p_D \ge p_j$ for all $j > D$ and $D p_D^\alpha \le \sum_{j=1}^D p_j^\alpha \le \sum_j p_j^\alpha = e^{(1-\alpha) S_\alpha}$, we have $p_D \le (e^{(1-\alpha)S_\alpha}/D)^{1/\alpha}$. Therefore $\sum_{j > D} p_j = \sum_{j > D} p_j^{1-\alpha} p_j^\alpha \le p_D^{1-\alpha} \sum_j p_j^\alpha \le \bigl(e^{(1-\alpha)S_\alpha}/D\bigr)^{(1-\alpha)/\alpha} e^{(1-\alpha)S_\alpha} = \exp\bigl(\frac{1-\alpha}{\alpha}(S_\alpha - \ln D)\bigr)$, slightly weaker than Lemma 2, which has $\ln(D/(1-\alpha))$ in place of $\ln D$. Summing the per-cut truncation errors over the $N - 1$ sequential canonical-form SVD projections gives $\||\psi\rangle - |\psi_D\rangle\|_2^2 \le 2 \sum_{k=1}^{N-1} \varepsilon_k(D)$.
 
 ## Depends on
 
