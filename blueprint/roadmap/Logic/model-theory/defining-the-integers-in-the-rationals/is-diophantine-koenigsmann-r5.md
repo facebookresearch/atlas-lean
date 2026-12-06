@@ -1,4 +1,4 @@
-# Koenigsmann's Remark 8(b) for $R^{(5)}$
+# Koenigsmann's Remark 8(b) for $R^{\lbrack 5\rbrack}$
 
 The set
 $\{(p, x) \in \mathbb{Q}^\times \times \mathbb{Q} \mid x \in R^{[5]}_p\}$, as the points
