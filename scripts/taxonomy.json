@@ -22793,6 +22793,7 @@
   "WantedExt/Biology/CooptimalTranscriptAbundanceWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
   "WantedExt/Biology/CorrelatedCumulativeIncidenceWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/CorrelatedUnaffectedTraitPowerWanted": {"to": "Biology/quantitative-genetics", "title": "Informative trait selection for multitrait QTL mapping"},
+  "WantedExt/Biology/CountMatrixCoordinateStorageWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/CrossBasisExposureLagResponseWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/DelayedViscoelasticWanted": {"to": "Biology/systems-biology", "title": "Cell and tissue dynamics"},
   "WantedExt/Biology/DepthCharacterizationWanted": {"to": "Biology/coalescent-theory", "title": "Multispecies coalescent"},

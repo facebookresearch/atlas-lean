@@ -165703,6 +165703,7 @@
 "WantedExt.Biology.CorrelatedUnaffectedTraitPowerWanted.jointPower_tendsto_one": "bc84160ab762d48e",
 "WantedExt.Biology.CorrelatedUnaffectedTraitPowerWanted.noncentralFMeasure": "ee811bb2753f907d",
 "WantedExt.Biology.CorrelatedUnaffectedTraitPowerWanted.singleTraitNoncentrality": "00f2f12a370baff9",
+"WantedExt.Biology.CountMatrixCoordinateStorageWanted.coordinateStorage": "bb8555e996ff915b",
 "WantedExt.Biology.CriticalBirthDeathSampleWanted.BirthDeathNoise": "08e80098598e9fab",
 "WantedExt.Biology.CriticalBirthDeathSampleWanted.conditionedLaw": "3a76b3f16517c341",
 "WantedExt.Biology.CriticalBirthDeathSampleWanted.genealogy": "64cc7c482980b5fa",
