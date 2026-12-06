@@ -115,3 +115,78 @@ example (x : Red (PB aug evalTwo)) :
 example (x : PB (reductionMap aug) (reductionMap evalTwo)) :
     reductionPullbackComparison aug evalTwo (positiveEquiv.symm x) = x :=
   positiveEquiv.apply_symm_apply x
+
+private abbrev DoubleDual := CommAlgCat.of ℚ (DualNumber (DualNumber ℚ))
+
+private def outerAug : DoubleDual ⟶ Dual :=
+  ofHom (TrivSqZeroExt.fstHom ℚ (DualNumber ℚ) (DualNumber ℚ))
+
+private theorem outerAug_surjective : Function.Surjective outerAug := by
+  intro x
+  exact ⟨TrivSqZeroExt.inl x, rfl⟩
+
+private theorem outerAug_nil_kernel (a : DoubleDual) (ha : outerAug a = 0) : IsNilpotent a := by
+  change a.fst = 0 at ha
+  refine ⟨2, ?_⟩
+  rw [pow_two]
+  apply TrivSqZeroExt.ext <;> simp [ha]
+
+private def liftedEps : DoubleDual := TrivSqZeroExt.inl (DualNumber.eps : DualNumber ℚ)
+
+private theorem liftedEps_nilpotent : IsNilpotent liftedEps :=
+  eps_nilpotent.map (TrivSqZeroExt.inlHom (DualNumber ℚ) (DualNumber ℚ))
+
+private def correctedLeft : DoubleDual := 1 + DualNumber.eps
+private def uncorrectedLeft : DoubleDual := correctedLeft + liftedEps
+
+private theorem correctedLeft_aug : outerAug correctedLeft = 1 := by
+  change (TrivSqZeroExt.fstHom ℚ (DualNumber ℚ) (DualNumber ℚ)) (1 + DualNumber.eps) = 1
+  rw [map_add, map_one]
+  change (1 : DualNumber ℚ) + 0 = 1
+  exact add_zero _
+
+private theorem discrepancy : outerAug uncorrectedLeft - atZero 1 = DualNumber.eps := by
+  change outerAug.hom (correctedLeft + liftedEps) - atZero.hom 1 = _
+  rw [map_add, map_one]
+  change outerAug correctedLeft + (DualNumber.eps : DualNumber ℚ) - 1 = _
+  rw [correctedLeft_aug, add_sub_cancel_left]
+
+example : outerAug uncorrectedLeft - atZero 1 ≠ 0 := by
+  rw [discrepancy]
+  exact eps_ne_zero
+
+example : outerAug liftedEps = outerAug uncorrectedLeft - atZero 1 ∧ IsNilpotent liftedEps :=
+  ⟨discrepancy.symm, liftedEps_nilpotent⟩
+
+private def outerReducedPair : PB (reductionMap outerAug) (reductionMap atZero) :=
+  ⟨(Ideal.Quotient.mk (nilradical DoubleDual) uncorrectedLeft,
+    Ideal.Quotient.mk (nilradical Line) 1), by
+    change Ideal.Quotient.mk (nilradical Dual) (outerAug uncorrectedLeft) =
+      Ideal.Quotient.mk (nilradical Dual) (atZero 1)
+    apply Ideal.Quotient.eq.mpr
+    exact mem_nilradical.mpr (discrepancy.symm ▸ eps_nilpotent)⟩
+
+private def outerCorrectedPair : PB outerAug atZero :=
+  ⟨(correctedLeft, 1), by
+    change outerAug correctedLeft = atZero.hom 1
+    rw [correctedLeft_aug, map_one]⟩
+
+example : (reductionPullbackEquiv outerAug atZero outerAug_surjective outerAug_nil_kernel).symm
+    outerReducedPair = Ideal.Quotient.mk (nilradical (PB outerAug atZero)) outerCorrectedPair := by
+  let raw : PB outerAug atZero := ⟨(uncorrectedLeft - liftedEps, 1), by
+    change outerAug.hom (uncorrectedLeft - liftedEps) = atZero.hom 1
+    rw [map_sub]
+    change outerAug uncorrectedLeft - DualNumber.eps = atZero 1
+    rw [← discrepancy, sub_sub_cancel]⟩
+  have h : (reductionPullbackEquiv outerAug atZero outerAug_surjective outerAug_nil_kernel).symm
+      outerReducedPair = Ideal.Quotient.mk (nilradical (PB outerAug atZero)) raw :=
+    reductionPullbackEquiv_symm_of_correction outerAug atZero outerAug_surjective
+      outerAug_nil_kernel outerReducedPair uncorrectedLeft liftedEps 1 rfl
+      liftedEps_nilpotent discrepancy.symm
+  have hpair : raw = outerCorrectedPair := Subtype.ext (by
+    change (correctedLeft + liftedEps - liftedEps, (1 : Line)) = (correctedLeft, 1)
+    rw [add_sub_cancel_right])
+  have hclass : Ideal.Quotient.mk (nilradical (PB outerAug atZero)) raw =
+      Ideal.Quotient.mk (nilradical (PB outerAug atZero)) outerCorrectedPair := by
+    rw [hpair]
+  exact h.trans hclass
