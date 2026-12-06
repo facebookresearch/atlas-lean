@@ -30,8 +30,10 @@ a wave instability.
 
 ## References
 
-* E. Villar-Sepúlveda and A. R. Champneys, *General conditions for Turing and wave instabilities
-  in reaction–diffusion systems*, J. Math. Biol. 86 (2023), 39, Section 3.
+* E. Villar-Sepúlveda and A. R. Champneys, *General conditions for Turing and wave instabilities in
+  reaction–diffusion systems*, J. Math. Biol. 86 (2023), 39, Section 3: Lemma 8 (two components) and
+  Proposition 1 (three components, where its proof finds the neutral mode). The nonreal pair with
+  positive real part for three components is derived here.
 -/
 
 @[expose] public section
@@ -84,9 +86,15 @@ at which `J - μ D` has a nonreal pair of eigenvalues with positive real part.
 instance to `J = [[1, 0, 1], [0, 2, 1], [8, -27, -6]]`, whose characteristic polynomial is
 `(z + 1)³`, with `i₁, i₂` the first two indices.)
 
+The source proves (i) (Lemma 8) and the neutral-mode part of (ii) (Proposition 1 and its proof,
+which take `D_{i₁} = D_{i₂} = 0` and find `μ*` with Lemmas 9 and 11), and it states (Proposition 1)
+that, in its sense of a wave instability (a pure imaginary pair), three is the minimal number of
+components. The crossing in (ii), and for `n = 3` in (iii) the nonreal pair of eigenvalues with
+positive real part and the example `J`, are derived here.
+
 Source: E. Villar-Sepúlveda and A. R. Champneys, "General conditions for Turing and wave
-instabilities in reaction–diffusion systems", J. Math. Biol. 86 (2023), 39, Section 3,
-Lemmas 8–11 and Proposition 1, https://doi.org/10.1007/s00285-023-01870-3. -/
+instabilities in reaction–diffusion systems", J. Math. Biol. 86 (2023), 39, Section 3, Lemmas 8–11,
+Proposition 1 and its proof (pp. 13–16), https://doi.org/10.1007/s00285-023-01870-3. -/
 public theorem_wanted waveInstability_needs_three_components :
     (∀ J : Matrix (Fin 2) (Fin 2) ℝ, J.IsHurwitz →
       ∀ du dv k : ℝ, 0 ≤ du → 0 ≤ dv → k ≠ 0 →
