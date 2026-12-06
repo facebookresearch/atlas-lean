@@ -69,38 +69,39 @@ def pat3412 : Fin 4 → Fin 4 := ![2, 3, 0, 1]
 $\{0, 1, 2, 3\}$ to itself sending $0 \mapsto 2$, $1 \mapsto 0$, $2 \mapsto 1$ and $3 \mapsto 3$. -/
 def pat3124 : Fin 4 → Fin 4 := ![2, 0, 1, 3]
 
+/-- **Occurrences from adjacent comparisons.** A permutation `σ` contains the pattern
+`π : Fin (m + 1) → Fin (m + 1)` if there are positions `v 0, …, v m` with `v i < v (i + 1)` for
+every `i < m` whose values `σ (v i)` compare exactly as the values `π i`. -/
+private theorem hasPattern_of_lt_succ {n m : ℕ} (σ : Equiv.Perm (Fin n))
+    (π : Fin (m + 1) → Fin (m + 1)) (v : Fin (m + 1) → Fin n)
+    (hv : ∀ i : Fin m, v i.castSucc < v i.succ) (h : ∀ i j, σ (v i) < σ (v j) ↔ π i < π j) :
+    HasPattern σ π :=
+  ⟨v, fun _ _ hij => Fin.strictMono_iff_lt_succ.mpr hv hij, h⟩
+
 /-- **Occurrences of $321$.** This pattern occurs exactly when three increasing positions
 have strictly decreasing values. -/
 theorem hasPattern_pat321_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     HasPattern σ pat321 ↔ ∃ a b c, a < b ∧ b < c ∧ σ c < σ b ∧ σ b < σ a := by
-  rw [hasPattern_iff_exists_orderEmbedding]
   constructor
-  · rintro ⟨e, h⟩
-    exact ⟨e 0, e 1, e 2, e.strictMono (by decide), e.strictMono (by decide),
+  · rintro ⟨e, he, h⟩
+    exact ⟨e 0, e 1, e 2, he 0 1 (by decide), he 1 2 (by decide),
       (h 2 1).2 (by decide), (h 1 0).2 (by decide)⟩
   · rintro ⟨a, b, c, hab, hbc, hcb, hba⟩
-    have he : StrictMono (![a, b, c] : Fin 3 → Fin n) :=
-      Fin.strictMono_iff_lt_succ.mpr (by intro i; fin_cases i <;> assumption)
-    refine ⟨OrderEmbedding.ofStrictMono _ he, ?_⟩
-    intro i j
-    fin_cases i <;> fin_cases j <;> simp [pat321] <;> omega
+    exact hasPattern_of_lt_succ σ pat321 ![a, b, c] (by intro i; fin_cases i <;> assumption)
+      (by intro i j; fin_cases i <;> fin_cases j <;> simp [pat321] <;> omega)
 
 /-- **Occurrences of $4123$.** This pattern occurs exactly when four increasing positions
 have values whose last three are increasing and all below the first. -/
 theorem hasPattern_pat4123_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     HasPattern σ pat4123 ↔
       ∃ a b c d, a < b ∧ b < c ∧ c < d ∧ σ b < σ c ∧ σ c < σ d ∧ σ d < σ a := by
-  rw [hasPattern_iff_exists_orderEmbedding]
   constructor
-  · rintro ⟨e, h⟩
-    exact ⟨e 0, e 1, e 2, e 3, e.strictMono (by decide), e.strictMono (by decide),
-      e.strictMono (by decide), (h 1 2).2 (by decide), (h 2 3).2 (by decide), (h 3 0).2 (by decide)⟩
+  · rintro ⟨e, he, h⟩
+    exact ⟨e 0, e 1, e 2, e 3, he 0 1 (by decide), he 1 2 (by decide),
+      he 2 3 (by decide), (h 1 2).2 (by decide), (h 2 3).2 (by decide), (h 3 0).2 (by decide)⟩
   · rintro ⟨a, b, c, d, hab, hbc, hcd, hbc', hcd', hda⟩
-    have he : StrictMono (![a, b, c, d] : Fin 4 → Fin n) :=
-      Fin.strictMono_iff_lt_succ.mpr (by intro i; fin_cases i <;> assumption)
-    refine ⟨OrderEmbedding.ofStrictMono _ he, ?_⟩
-    intro i j
-    fin_cases i <;> fin_cases j <;> simp [pat4123] <;> omega
+    exact hasPattern_of_lt_succ σ pat4123 ![a, b, c, d] (by intro i; fin_cases i <;> assumption)
+      (by intro i j; fin_cases i <;> fin_cases j <;> simp [pat4123] <;> omega)
 
 end
 
@@ -116,11 +117,8 @@ private theorem has231_iff {n : ℕ} (σ : Perm n) :
     exact ⟨e 0, e 1, e 2, he 0 1 (by decide), he 1 2 (by decide),
       (h 2 0).2 (by decide), (h 0 1).2 (by decide)⟩
   · rintro ⟨a, b, c, hab, hbc, hca, hab'⟩
-    have he : StrictMono (![a, b, c] : Fin 3 → Fin n) :=
-      Fin.strictMono_iff_lt_succ.mpr (by intro i; fin_cases i <;> assumption)
-    refine ⟨_, fun _ _ h => he h, ?_⟩
-    intro i j
-    fin_cases i <;> fin_cases j <;> simp [pat231] <;> omega
+    exact hasPattern_of_lt_succ σ pat231 ![a, b, c] (by intro i; fin_cases i <;> assumption)
+      (by intro i j; fin_cases i <;> fin_cases j <;> simp [pat231] <;> omega)
 
 private theorem has3124_iff {n : ℕ} (σ : Perm n) :
     HasPattern σ pat3124 ↔
@@ -131,11 +129,8 @@ private theorem has3124_iff {n : ℕ} (σ : Perm n) :
       he 2 3 (by decide), (h 1 2).2 (by decide), (h 2 0).2 (by decide),
       (h 0 3).2 (by decide)⟩
   · rintro ⟨a, b, c, d, hab, hbc, hcd, hbc', hca, had⟩
-    have he : StrictMono (![a, b, c, d] : Fin 4 → Fin n) :=
-      Fin.strictMono_iff_lt_succ.mpr (by intro i; fin_cases i <;> assumption)
-    refine ⟨_, fun _ _ h => he h, ?_⟩
-    intro i j
-    fin_cases i <;> fin_cases j <;> simp [pat3124] <;> omega
+    exact hasPattern_of_lt_succ σ pat3124 ![a, b, c, d] (by intro i; fin_cases i <;> assumption)
+      (by intro i j; fin_cases i <;> fin_cases j <;> simp [pat3124] <;> omega)
 
 private abbrev Avoids {n : ℕ} (σ : Perm n) := ¬ HasPattern σ pat231 ∧ ¬ HasPattern σ pat3124
 
