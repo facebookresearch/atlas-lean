@@ -15,4 +15,4 @@ Then the rational-moment vector `z` satisfies the moment equations
 
 ## Sources
 
-- Juan Kuntz, Philipp Thomas, Guy-Bart Stan and Mauricio Barahona, "Bounding the stationary distributions of the chemical master equation via mathematical programming", The Journal of Chemical Physics 151 (2019), 034109, https://doi.org/10.1063/1.5100670; numbering as in arXiv:1702.05468, https://arxiv.org/abs/1702.05468: Assumption 1, Lemmas 3 and 5.
+- Juan Kuntz, Philipp Thomas, Guy-Bart Stan and Mauricio Barahona, "Bounding the stationary distributions of the chemical master equation via mathematical programming", The Journal of Chemical Physics 151 (2019), 034109, https://doi.org/10.1063/1.5100670; numbering as in arXiv:1702.05468v4, https://arxiv.org/abs/1702.05468v4: Assumption 1, Lemmas 3 and 5.

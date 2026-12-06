@@ -170,8 +170,8 @@ Then the rational-moment vector `z` satisfies the moment equations
 Source: Juan Kuntz, Philipp Thomas, Guy-Bart Stan and Mauricio Barahona,
 "Bounding the stationary distributions of the chemical master equation via
 mathematical programming", The Journal of Chemical Physics 151 (2019), 034109,
-https://doi.org/10.1063/1.5100670; numbering as in arXiv:1702.05468,
-https://arxiv.org/abs/1702.05468: Assumption 1, Lemmas 3 and 5. -/
+https://doi.org/10.1063/1.5100670; numbering as in arXiv:1702.05468v4,
+https://arxiv.org/abs/1702.05468v4: Assumption 1, Lemmas 3 and 5. -/
 theorem_wanted rationalMomentVec_mem_spectrahedron {n m : ℕ}
     (crn : StochasticCRN (Fin n) (Fin m)) (S : Set (Fin n → ℕ))
     (b : Fin m → MvPolynomial (Fin n) ℝ) (s : MvPolynomial (Fin n) ℝ)
@@ -203,14 +203,14 @@ Let `f` be a polynomial of degree `d_f` with `d_s ≤ d_f ≤ d`. With
 `L^{d'}_f = inf {f^T y : y ∈ E^{d'}}` and `U^{d'}_f = sup {f^T y : y ∈ E^{d'}}` the semidefinite
 programs over the spectrahedra `E^{d'}`, the bounds tighten monotonically around the true moment:
 `L^{d_f}_f ≤ L^{d_f+1}_f ≤ ⋯ ≤ L^d_f ≤ ⟨f/s⟩ ≤ U^d_f ≤ ⋯ ≤ U^{d_f}_f` (Corollary 6). The bounds hold
-for every stationary solution and need not converge to the true moment. The chain starts at `d_f`
-with `d_s ≤ d_f`, the source's order convention.
+for every stationary solution. The chain starts at `d_f` with `d_s ≤ d_f`, the source's order
+convention.
 
 Source: Juan Kuntz, Philipp Thomas, Guy-Bart Stan and Mauricio Barahona,
 "Bounding the stationary distributions of the chemical master equation via
 mathematical programming", The Journal of Chemical Physics 151 (2019), 034109,
-https://doi.org/10.1063/1.5100670; numbering as in arXiv:1702.05468,
-https://arxiv.org/abs/1702.05468: Assumption 1, Lemmas 3 and 5, Corollary 6. -/
+https://doi.org/10.1063/1.5100670; numbering as in arXiv:1702.05468v4,
+https://arxiv.org/abs/1702.05468v4: Assumption 1, Lemmas 3 and 5, Corollary 6. -/
 theorem_wanted monotone_moment_bounds {n m : ℕ}
     (crn : StochasticCRN (Fin n) (Fin m)) (S : Set (Fin n → ℕ))
     (b : Fin m → MvPolynomial (Fin n) ℝ) (s : MvPolynomial (Fin n) ℝ)

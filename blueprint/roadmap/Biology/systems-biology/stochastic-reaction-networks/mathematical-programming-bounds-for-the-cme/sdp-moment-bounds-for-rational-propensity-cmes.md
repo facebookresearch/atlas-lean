@@ -14,7 +14,7 @@ where $\mathbf{s}$ is the coefficient vector of $s$, $[M_d^0(y)]_{\alpha\beta} =
 
 $$L_f^{d_f} \le L_f^{d_f+1} \le \dots \le L_f^{d} \le \Big\langle \frac{f}{s}\Big\rangle_\pi \le U_f^{d} \le \dots \le U_f^{d_f+1} \le U_f^{d_f} .$$
 
-The bounds tighten as the order grows but need not converge to the true moment; they hold for every stationary solution, including networks with several. They rest on the outer approximation $z \in \mathcal{E}^d$ of Lemmas 3 and 5.
+The bounds tighten as the order grows; they hold for every stationary solution, including networks with several. They rest on the outer approximation $z \in \mathcal{E}^d$ of Lemmas 3 and 5.
 
 ## Expansion
 
@@ -22,4 +22,4 @@ Stationarity means $\langle Qh\rangle_\pi = 0$ for test functions $h$ whose gene
 
 ## Sources
 
-- Juan Kuntz, Philipp Thomas, Guy-Bart Stan and Mauricio Barahona, "Bounding the stationary distributions of the chemical master equation via mathematical programming", The Journal of Chemical Physics 151 (2019), 034109, <https://doi.org/10.1063/1.5100670>; numbering as in arXiv:1702.05468: Assumption 1, Lemmas 3 and 5, Corollary 6.
+- Juan Kuntz, Philipp Thomas, Guy-Bart Stan and Mauricio Barahona, "Bounding the stationary distributions of the chemical master equation via mathematical programming", The Journal of Chemical Physics 151 (2019), 034109, <https://doi.org/10.1063/1.5100670>; numbering as in arXiv:1702.05468v4: Assumption 1, Lemmas 3 and 5, Corollary 6.
