@@ -8,9 +8,9 @@ The **single-sample enrichment score** of $S$ in that sample is the integrated d
 
 $$\mathrm{ES}(S) = \sum_{k=1}^{N} \big( F_S(k) - F_{S^c}(k) \big).$$
 
-Both $F_S$ and $F_{S^c}$ are nondecreasing with $F_S(N) = F_{S^c}(N) = 1$, so $\mathrm{ES}(S)$ is a signed area between two curves that start at or above $0$ and end at $1$: it is positive when the genes of $S$ sit near the top of the rank list and negative when they sit near the bottom.
-
 ## Remarks
+
+Both $F_S$ and $F_{S^c}$ are nondecreasing with $F_S(N) = F_{S^c}(N) = 1$, so $\mathrm{ES}(S)$ is a signed area between two curves that start at or above $0$ and end at $1$: it is positive when the genes of $S$ sit near the top of the rank list and negative when they sit near the bottom.
 
 Unlike the classical enrichment statistic, which compares two phenotype groups, this score is computed from the absolute expression ranks of one sample, so it is defined for a single profile. The variant used in practice weights the running sum by a power of the rank-ordered expression values; the unweighted form above is the one described for the stromal and immune signatures below.
 

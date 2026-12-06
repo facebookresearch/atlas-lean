@@ -47,6 +47,8 @@ Each release has one bump owner: a maintainer, or an agent working for one, on
 a machine that keeps a warm build of the bump branch. A cold build of every
 library takes about 45 minutes on 48 cores, and an incremental one after a
 merge of main a few minutes. A maintainer decides when to queue the bump.
+Auto-merge queues a ready bump as soon as it is approved, so keep the bump a
+draft, or hold a change request on it, until step 6.
 
 ## Steps
 
