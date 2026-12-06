@@ -1,4 +1,4 @@
-# $R^{(3)}_p$ is a semilocal ring
+# $R^{\lbrack 3\rbrack}_p$ is a semilocal ring
 
 For $p \in \mathbb{Q}^\times$,
 $R^{[3]}_p = \bigcap_{\ell \in \Delta_{-1,-p} \cap \Delta_{2,-p}} \mathbb{Z}_{(\ell)}$.
