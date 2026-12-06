@@ -25292,6 +25292,7 @@
   "WantedExt/NumberTheory/AlternatingSeriesContinuedFractionWanted": {"to": "NumberTheory/continued-fractions-expansions", "title": "Continued fractions of alternating series"},
   "WantedExt/NumberTheory/AmicableWanted": {"to": "NumberTheory/arithmetic-functions/divisor-totient-functions", "title": "Average and divisibility of the divisor sum"},
   "WantedExt/NumberTheory/AnalyticRankOneWanted": {"to": "NumberTheory/arithmetic-geometry", "title": "Elliptic curves of analytic rank one"},
+  "WantedExt/NumberTheory/ArithmeticFrobeniusRootsOfUnityWanted": {"to": "NumberTheory/algebraic-number-theory/galois-representations", "title": "Deligne–Serre theorem on weight one forms"},
   "WantedExt/NumberTheory/ArithmeticFunction/BiunitaryTriperfectWanted": {"to": "NumberTheory/arithmetic-functions/perfect-numbers", "title": "Biunitary triperfect numbers"},
   "WantedExt/NumberTheory/ArithmeticFunction/ConsecutiveSquareSumsAdditiveUniquenessWanted": {"to": "NumberTheory/arithmetic-functions/multiplicative-functions", "title": "Additive uniqueness of multiplicative functions"},
   "WantedExt/NumberTheory/ArithmeticFunction/ExplicitMertensBoundWanted": {"to": "NumberTheory/arithmetic-functions/multiplicative-functions", "title": "Explicit bounds for Möbius sums"},

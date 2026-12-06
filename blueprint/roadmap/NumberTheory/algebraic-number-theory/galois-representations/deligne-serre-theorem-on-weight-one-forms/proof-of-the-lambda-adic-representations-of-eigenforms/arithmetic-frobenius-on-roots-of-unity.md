@@ -15,13 +15,11 @@ $\eta = \sigma(\zeta)\, \zeta^{-p} \ne 1$ satisfies $\eta^m = 1$, so $\sum_{i < 
 $m = \sum_{i < m} (1 - \eta^i)$ is a multiple of $1 - \eta$ in $A$. As $m$ is prime to $p$, it is a unit of $A$, so is
 $1 - \eta$, and $\sigma(\zeta) - \zeta^p = -\zeta^p (1 - \eta)$ is a unit, not in $\mathfrak{m}_A$: a contradiction.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Frobenius conjugacy class](../../../../../RingTheory/ramification/frobenius-elements/conjugacy-class-of-the-arithmetic-frobenius-at-a/arith-frob-conj-class.md), for the arithmetic Frobenius elements
-
-## Proof depends on
-
-This node has no prerequisites.
 
 ## Sources
 

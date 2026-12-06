@@ -14,3 +14,5 @@ primitive forms, and in the second it is the direct sum of two characters.
 
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
   [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): Théorème 6.1, p. 520, and Remarque 6.2, p. 521.
+
+- [Restrict mem arith Frob Conj Class](restrict-mem-arith-frob-conj-class.md)
