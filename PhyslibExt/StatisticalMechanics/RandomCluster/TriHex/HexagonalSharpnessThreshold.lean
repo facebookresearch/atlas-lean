@@ -264,6 +264,11 @@ lemma hexagonalNormalizedThetaPrime_nonneg
     (hexagonalOuterInnerThetaPrime_nonneg n hn q beta hq hbeta)
     (hexagonalSharpConstant_pos beta0).le
 
+/-- At `n = 0` the normalized crossing probability is the constant `1 / c(β₀)`, for every `β`. -/
+private lemma hexagonalNormalizedTheta_zero (q beta0 beta : Real) :
+    hexagonalNormalizedTheta q beta0 0 beta = 1 / hexagonalSharpConstant beta0 := by
+  rw [hexagonalNormalizedTheta, hexagonalOuterInnerTheta_zero]
+
 lemma hexagonalNormalizedTheta_mono_beta
     (n : Nat) (q beta0 y x : Real) (hq : 1 <= q)
     (hy : 0 < y) (hyx : y <= x) :
@@ -271,7 +276,7 @@ lemma hexagonalNormalizedTheta_mono_beta
       hexagonalNormalizedTheta q beta0 n x := by
   by_cases hn0 : n = 0
   · subst n
-    simp [hexagonalNormalizedTheta, hexagonalOuterInnerTheta]
+    rw [hexagonalNormalizedTheta_zero, hexagonalNormalizedTheta_zero]
   have hn : 1 <= n := Nat.one_le_iff_ne_zero.mpr hn0
   let f := hexagonalNormalizedTheta q beta0 n
   let f' := hexagonalNormalizedThetaPrime q beta0 n
@@ -358,12 +363,21 @@ lemma hexagonalThresholdSet_bddBelow (q beta0 : Real) :
   rw [hlimsup] at hmem
   linarith
 
+/-- At `n = 0` the threshold function is the constant `1 / c(β₀)`, for every `β`. -/
+private lemma hexagonalThresholdTheta_zero (q beta0 beta : Real) :
+    hexagonalThresholdTheta q beta0 0 beta = 1 / hexagonalSharpConstant beta0 := by
+  by_cases hbeta : beta <= 0
+  · simp [hexagonalThresholdTheta, hbeta]
+  · rw [hexagonalThresholdTheta_of_pos 0 q beta0 beta (lt_of_not_ge hbeta),
+      hexagonalNormalizedTheta_zero]
+
 lemma hexagonalThresholdTheta_nonneg
     (n : Nat) (q beta0 beta : Real) (hq : 1 <= q) :
     0 <= hexagonalThresholdTheta q beta0 n beta := by
   by_cases hbeta : beta <= 0
   · by_cases hn0 : n = 0
-    · rw [hexagonalThresholdTheta, ite_eq_left hbeta, ite_eq_left hn0]
+    · subst n
+      rw [hexagonalThresholdTheta_zero]
       exact (div_pos one_pos (hexagonalSharpConstant_pos beta0)).le
     · rw [hexagonalThresholdTheta, ite_eq_left hbeta, ite_eq_right hn0]
   · rw [hexagonalThresholdTheta_of_pos n q beta0 beta (lt_of_not_ge hbeta)]
@@ -376,7 +390,8 @@ lemma hexagonalThresholdTheta_le_invConstant
       1 / hexagonalSharpConstant beta0 := by
   by_cases hbeta : beta <= 0
   · by_cases hn0 : n = 0
-    · rw [hexagonalThresholdTheta, ite_eq_left hbeta, ite_eq_left hn0]
+    · subst n
+      rw [hexagonalThresholdTheta_zero]
     · rw [hexagonalThresholdTheta, ite_eq_left hbeta, ite_eq_right hn0]
       exact (div_pos one_pos (hexagonalSharpConstant_pos beta0)).le
   · rw [hexagonalThresholdTheta_of_pos n q beta0 beta (lt_of_not_ge hbeta)]
@@ -393,8 +408,7 @@ lemma hexagonalThresholdTheta_mono_beta
   by_cases ha : a <= 0
   · by_cases hn0 : n = 0
     · subst n
-      simp [hexagonalThresholdTheta, ha, hb, hexagonalNormalizedTheta,
-        hexagonalOuterInnerTheta]
+      rw [hexagonalThresholdTheta_zero, hexagonalThresholdTheta_zero]
     · rw [hexagonalThresholdTheta, ite_eq_left ha, ite_eq_right hn0,
         hexagonalThresholdTheta, ite_eq_right hb]
       exact hexagonalNormalizedTheta_nonneg n q beta0 b hq (lt_of_not_ge hb)
@@ -416,12 +430,6 @@ lemma hexagonalThresholdSig_pos
     (n : Nat) (hn : 1 <= n) (q beta0 beta : Real) (hq : 1 <= q) :
     0 < IntegrationSubcritical.Sig
       (hexagonalThresholdTheta q beta0) n beta := by
-  have hzero : hexagonalThresholdTheta q beta0 0 beta =
-      1 / hexagonalSharpConstant beta0 := by
-    by_cases hbeta : beta <= 0
-    · simp [hexagonalThresholdTheta, hbeta]
-    · simp [hexagonalThresholdTheta, hbeta, hexagonalNormalizedTheta,
-        hexagonalOuterInnerTheta]
   have hsum : hexagonalThresholdTheta q beta0 0 beta <=
       IntegrationSubcritical.Sig
         (hexagonalThresholdTheta q beta0) n beta := by
@@ -429,7 +437,7 @@ lemma hexagonalThresholdSig_pos
     apply Finset.single_le_sum
       (fun k _ => hexagonalThresholdTheta_nonneg k q beta0 beta hq)
     simpa using (show 0 < n by omega)
-  rw [hzero] at hsum
+  rw [hexagonalThresholdTheta_zero] at hsum
   exact (div_pos zero_lt_one (hexagonalSharpConstant_pos beta0)).trans_le hsum
 
 lemma hexagonalThresholdSig_le_linear
@@ -483,9 +491,8 @@ lemma hexagonalOuterInner_subcritical_decay_of_threshold
       by_cases hn0 : n = 0
       · subst n
         have hf0 : hexagonalNormalizedTheta q beta0 0 =
-            fun _ => 1 / hexagonalSharpConstant beta0 := by
-          funext z
-          simp [hexagonalNormalizedTheta, hexagonalOuterInnerTheta]
+            fun _ => 1 / hexagonalSharpConstant beta0 :=
+          funext fun z => hexagonalNormalizedTheta_zero q beta0 z
         rw [hf0]
         simpa [f', hexagonalNormalizedThetaPrime,
           hexagonalOuterInnerThetaPrime, hexagonalOuterInnerTheta] using
@@ -494,76 +501,39 @@ lemma hexagonalOuterInner_subcritical_decay_of_threshold
           (Nat.one_le_iff_ne_zero.mpr hn0) q beta0 x hq (hinterval x hx)
     refine hnorm.congr_of_eventuallyEq ?_
     filter_upwards [Ioi_mem_nhds (hinterval x hx)] with z hz
-    have hz0 : 0 < z := hz
-    simp [f, hexagonalThresholdTheta, not_le.mpr hz0]
+    exact hexagonalThresholdTheta_of_pos n q beta0 z hz
   have hfnn : ∀ n : Nat, ∀ x ∈ Set.Icc (beta - 2 * delta) beta,
-      0 <= f n x := by
-    intro n x hx
-    rw [show f n x = hexagonalNormalizedTheta q beta0 n x by
-      simp [f, hexagonalThresholdTheta, not_le.mpr (hinterval x hx)]]
-    exact hexagonalNormalizedTheta_nonneg n q beta0 x hq (hinterval x hx)
+      0 <= f n x :=
+    fun n x _ => hexagonalThresholdTheta_nonneg n q beta0 x hq
   have hfM : ∀ n : Nat, ∀ x ∈ Set.Icc (beta - 2 * delta) beta,
-      f n x <= M := by
-    intro n x hx
-    rw [show f n x = hexagonalNormalizedTheta q beta0 n x by
-      simp [f, hexagonalThresholdTheta, not_le.mpr (hinterval x hx)]]
-    exact hexagonalNormalizedTheta_le_invConstant n q beta0 x hq
-      (hinterval x hx)
+      f n x <= M :=
+    fun n x _ => hexagonalThresholdTheta_le_invConstant n q beta0 x hq
   have hfmono : ∀ k : Nat, ∀ ⦃y x⦄,
       y ∈ Set.Icc (beta - 2 * delta) beta →
       x ∈ Set.Icc (beta - 2 * delta) beta → y <= x →
-      f k y <= f k x := by
-    intro k y x hy hx hyx
-    rw [show f k y = hexagonalNormalizedTheta q beta0 k y by
-      simp [f, hexagonalThresholdTheta, not_le.mpr (hinterval y hy)]]
-    rw [show f k x = hexagonalNormalizedTheta q beta0 k x by
-      simp [f, hexagonalThresholdTheta, not_le.mpr (hinterval x hx)]]
-    exact hexagonalNormalizedTheta_mono_beta k q beta0 y x hq
-      (hinterval y hy) hyx
+      f k y <= f k x :=
+    fun k y x _ _ hyx => hexagonalThresholdTheta_mono_beta k q beta0 y x hq hyx
   have hSpos : ∀ n : Nat, 1 <= n →
       ∀ x ∈ Set.Icc (beta - 2 * delta) beta,
-        0 < IntegrationSubcritical.Sig f n x := by
-    intro n hn x hx
-    rw [show IntegrationSubcritical.Sig f n x =
-        IntegrationSubcritical.Sig (hexagonalNormalizedTheta q beta0) n x by
-      simpa [f] using hexagonalThresholdSig_of_pos n q beta0 x
-        (hinterval x hx)]
-    exact hexagonalNormalizedSig_pos n hn q beta0 x hq (hinterval x hx)
+        0 < IntegrationSubcritical.Sig f n x :=
+    fun n hn x _ => hexagonalThresholdSig_pos n hn q beta0 x hq
   have hdiff : ∀ n : Nat, 1 <= n →
       ∀ x ∈ Set.Icc (beta - 2 * delta) beta,
         ((n : Real) / IntegrationSubcritical.Sig f n x) * f n x <=
           f' n x := by
     intro n hn x hx
-    rw [show IntegrationSubcritical.Sig f n x =
-        IntegrationSubcritical.Sig (hexagonalNormalizedTheta q beta0) n x by
-      simpa [f] using hexagonalThresholdSig_of_pos n q beta0 x
-        (hinterval x hx)]
-    rw [show f n x = hexagonalNormalizedTheta q beta0 n x by
-      simp [f, hexagonalThresholdTheta, not_le.mpr (hinterval x hx)]]
+    rw [hexagonalThresholdSig_of_pos n q beta0 x (hinterval x hx),
+      show f n x = hexagonalNormalizedTheta q beta0 n x from
+        hexagonalThresholdTheta_of_pos n q beta0 x (hinterval x hx)]
     exact hexagonalNormalizedTheta_differential n hn q x beta0 hq
       (hinterval x hx) (hx.2.trans hbeta0)
-  have hbetapos : 0 < beta := hleft.trans (by linarith [hdelta])
   have hSbeta : ∀ n : Nat, 2 <= n →
-      0 < IntegrationSubcritical.Sig f n beta := by
-    intro n hn
-    rw [show IntegrationSubcritical.Sig f n beta =
-        IntegrationSubcritical.Sig
-          (hexagonalNormalizedTheta q beta0) n beta by
-      simpa [f] using hexagonalThresholdSig_of_pos n q beta0 beta hbetapos]
-    exact hexagonalNormalizedSig_pos n (by omega) q beta0 beta hq hbetapos
+      0 < IntegrationSubcritical.Sig f n beta :=
+    fun n hn => hexagonalThresholdSig_pos n (by omega) q beta0 beta hq
   have hlinear : ∀ n : Nat,
-      IntegrationSubcritical.Sig f n beta <= C * (n : Real) := by
-    intro n
-    unfold IntegrationSubcritical.Sig
-    calc
-      ∑ k ∈ Finset.range n, f k beta <=
-          ∑ _k ∈ Finset.range n, C := by
-        apply Finset.sum_le_sum
-        intro k hk
-        exact (hfM k beta ⟨by linarith [hdelta], le_rfl⟩).trans hMC
-      _ = C * (n : Real) := by
-        rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-        ring
+      IntegrationSubcritical.Sig f n beta <= C * (n : Real) :=
+    fun n => (hexagonalThresholdSig_le_linear n q beta0 beta hq).trans
+      (mul_le_mul_of_nonneg_right hMC (Nat.cast_nonneg n))
   have hbdd := BetaThresholdBound.btb_bddAbove_ratio_of_linear
     (fun n => IntegrationSubcritical.Sig f n beta) C hC hSbeta hlinear
   have hbddSet : BddBelow (BetaThresholdBound.thresholdSet
