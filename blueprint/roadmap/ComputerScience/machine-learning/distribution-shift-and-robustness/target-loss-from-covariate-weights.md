@@ -20,11 +20,9 @@ For the course exercise, replace the continuous feature law by masses on a finit
 
 Let the forecast be identically zero and use squared error. If the source sees only $x=a$, a target-only $x=b$ can have all labels zero or all one with identical source evidence. If both populations put all mass at $a$ but the label changes from always zero to always one, every weight is one and target risk changes from zero to one. Support alone is not enough.
 
-## Depends on
+## Expansion
 
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 - [Change of measure for importance weights](../bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/integral-weight-mul.md), applied to the source conditional mean loss on the feature space.
 

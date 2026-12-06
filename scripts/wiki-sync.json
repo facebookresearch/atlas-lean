@@ -45214,6 +45214,7 @@
 "Cslib.MachineLearning.Sampling.integral_isEstimate": "ce9eb8cc9d99c6d5",
 "Cslib.MachineLearning.Sampling.integral_isEstimate_of_integrable": "90ed8e9e9fe47e8c",
 "Cslib.MachineLearning.Sampling.integral_isEstimate_rnDeriv": "ea92a98431e3d17a",
+"Cslib.MachineLearning.Sampling.integral_loss_eq_integral_density_ratio_mul": "2a53ddf2adb6b5b6",
 "Cslib.MachineLearning.Sampling.integral_mcEstimate": "7a42f2ebc4e2dbac",
 "Cslib.MachineLearning.Sampling.integral_mcEstimate_of_integrable": "3b5aa84b1d4d4b50",
 "Cslib.MachineLearning.Sampling.integral_weight_mul": "e94dd3f4bffba677",
