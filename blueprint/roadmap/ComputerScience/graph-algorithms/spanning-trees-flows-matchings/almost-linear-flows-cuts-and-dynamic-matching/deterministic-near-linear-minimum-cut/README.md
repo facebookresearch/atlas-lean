@@ -1,6 +1,10 @@
 # Deterministic Near-Linear Minimum Cut
 
 - [Fractional spanning tree packings and the packing value](fractional-spanning-tree-packing.md)
+- [Boundary](boundary.md)
+- [KRespects](krespects.md)
+- [Cut Weight](cut-weight.md)
+- [Is Minimum Two Respecting Cut Weight](is-minimum-two-respecting-cut-weight.md)
 - [Cuts that k-respect a spanning tree](cuts-k-respecting-a-spanning-tree.md)
 - [Contractions preserving all non-trivial minimum cuts of a simple graph](nontrivial-mincut-preserving-contraction.md)
 - [Spanning tree packings of value at least half the edge connectivity](tree-packing-half-edge-connectivity.md)
