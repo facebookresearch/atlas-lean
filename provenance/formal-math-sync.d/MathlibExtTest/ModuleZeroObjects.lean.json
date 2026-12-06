@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/ModuleZeroObjects.lean",
+      "disposition": "diverged",
+      "published_sha256": "2ad132b1f41dc54a64b7d9639529bca2569011c0ba1866446bc2bf9f061d3bb4",
+      "rationale": "New public constructor clients derive a full module isomorphism and zero-module property from an arbitrary zero carrier.",
+      "backport": "pending"
+    }
+  ]
+}
