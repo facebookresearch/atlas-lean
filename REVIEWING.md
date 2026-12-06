@@ -163,10 +163,11 @@ batch: don't ask it for them
 ([Lean pull requests and graph pull requests](CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)).
 It carries what the batch cannot write, so check:
 
-- that each docstring it adds or changes opens with exactly what its declaration
-  states, every hypothesis and convention that changes the meaning, and says
-  where anything else it states comes from: the batch makes pages from
-  docstrings, and no later review compares those pages with the Lean;
+- that each docstring it adds or changes states exactly what its declaration
+  states, every hypothesis and convention that changes the meaning, with its
+  source's credit and any limit on it, and makes no mathematical claim beyond
+  the declaration: the batch makes pages from docstrings, and no later review
+  compares those pages with the Lean;
 - that its `Graph:` line names every planned page it proves, fixes or extends,
   compound ones included, and, when it brings in work of unmerged pull requests,
   their article ids and lines, and none of a pull request that has merged into

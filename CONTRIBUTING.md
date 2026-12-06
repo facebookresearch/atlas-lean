@@ -371,15 +371,17 @@ requests name.
   out, with a note, one for a module whose pages are already outside the topic
   it names: moving them is a graph pull request's. Leave
   `scripts/taxonomy.json` as it is.
-- **A docstring states what its declaration states.** Open the docstring of
-  each documented declaration the pull request adds or changes with exactly
-  what the declaration states, every hypothesis and convention that changes the
-  meaning ([Writing pages](docs/BLUEPRINT.md#writing-pages)), and say where
-  anything else it states comes from: a credit to its source, or a limit such as
-  "derived here" for a clause the Lean proves; a wanted statement, whose Lean
-  proves nothing yet, says "The source does not prove …" instead. The batch
-  makes the declaration's page from its docstring, and no later review compares
-  that page with the Lean.
+- **A docstring states what its declaration states.** Give the docstring of each
+  documented declaration the pull request adds or changes exactly what the
+  declaration states, every hypothesis and convention that changes the meaning
+  ([Writing pages](docs/BLUEPRINT.md#writing-pages)), and its source's credit,
+  limited where the source does not cover a clause: "derived here" for a clause
+  the Lean proves, or, in a wanted statement, whose Lean proves nothing yet,
+  "The source does not prove …". It makes no mathematical claim beyond the
+  declaration: the batch makes the declaration's page from its docstring, which
+  becomes the page's statement, and no later review compares that page with the
+  Lean. What the source claims beyond the declaration may go under the page's
+  `## Remarks` later, as Writing pages says.
 - **A renamed, moved or removed declaration keeps its pages.** In the same pull
   request, point each link to it at its successor, keeping every article id. A
   link that is only a reference may instead be removed: the page keeps its own
