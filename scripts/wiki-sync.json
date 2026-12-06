@@ -34495,6 +34495,7 @@
 "Cslib.Crypto.PublicKey.DHSecurity.uniformOfFintype_map_prodMap_left": "275b2f89603e2cda",
 "Cslib.Crypto.PublicKey.DHSecurity.uniformOfFintype_map_prodMap_right": "be36cf2a9fe6c9d4",
 "Cslib.Crypto.PublicKey.DHSecurity.uniformOfFintype_map_third": "e4c6eee134c032d5",
+"Cslib.Crypto.PublicKey.DualRegev.exists_scheme": "352c695739850ea0",
 "Cslib.Crypto.PublicKey.EavAdversary": "a922efe219b1ed6d",
 "Cslib.Crypto.PublicKey.ElGamal.Adversary": "af139a86beca8dd1",
 "Cslib.Crypto.PublicKey.ElGamal.Adversary.toPubCPA": "1ba524b14ee6e2b7",

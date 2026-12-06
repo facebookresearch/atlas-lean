@@ -8,7 +8,9 @@ $$
 
 Decryption rounds $c_0 - \langle e, b \rangle$ to the nearest multiple of $2^{w-1}$. The public key is a preimage-sampleable function: $e \mapsto e^{\mathsf T} A$ with trapdoor-based Gaussian preimage sampling gives the GPV identity-based and signature schemes.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Learning with errors](../../hardness-assumptions/learning-with-errors.md)
 - [Half-modulus encoding of a bit tolerates errors below $q/4$](../lattice-trapdoors/half-modulus-bit-decoding.md)
