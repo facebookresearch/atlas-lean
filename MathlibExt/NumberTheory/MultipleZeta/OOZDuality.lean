@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import Mathlib.LinearAlgebra.Finsupp.Supported
 public import Mathlib.RingTheory.PowerSeries.Inverse
+public import MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoQuasiShuffle
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Nat.Choose.Sum
@@ -30,7 +31,12 @@ change of basis.
 The OOZ-to-Bradley–Zhao map is a bijection on the rational linear combinations of
 indices that are empty or have first entry at least two and all remaining entries
 positive. On each such word it is the identity plus a combination of admissible
-words of strictly smaller weight (the sum of the entries).
+words of strictly smaller weight (the sum of the entries). On the same indices,
+OOZ evaluation agrees with Bradley–Zhao evaluation after this map. The OOZ-to-SZ map $V$ is
+likewise a bijection on rational linear combinations of indices that are empty or
+have first entry at least one, with zero entries allowed after the first. On each
+such index it is the identity plus a combination of admissible indices of strictly
+smaller weight.
 
 For any number $r \ge 0$ of blocks with positive entries $k_j, d_j$, the coefficient of $q^N$
 in the Schlesinger–Zudilin qMZV of $(k_1, \{0\}^{d_1-1}, \dots, k_r, \{0\}^{d_r-1})$ is a sum
@@ -46,19 +52,20 @@ Moving the letters across the pairing reverses the word and exchanges `p` and `y
 ## References
 
 * Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-  pp. 1–41, Theorem 4 (SZ generating series) and Theorem 5 (word and block formulations
-  of SZ duality).
-* Benjamin Brindle, same article, Proposition 12(i), p. 23 (the bijectivity of the
-  OOZ-to-Bradley–Zhao map).
+  pp. 1–41, Theorems 4 and 5 (SZ generating series and SZ duality), and Proposition 12(i)–(ii),
+  p. 23 (the bijectivity of $U$ and $V$, and their evaluation identities with Bradley–Zhao
+  and Schlesinger–Zudilin qMZVs, respectively). <https://math.colgate.edu/~integers/y6/y6.pdf>
 * Kurusch Ebrahimi-Fard, Dominique Manchon, and Johannes Singer, *Duality and
   (q-)multiple zeta values*, Advances in Mathematics 298 (2016), pp. 254–285,
-  Proposition 5.7, https://doi.org/10.1016/j.aim.2016.04.015.
+  Proposition 5.7(1) and (3), https://doi.org/10.1016/j.aim.2016.04.015.
 * Benjamin Brindle, *Dualities of q-analogs of multiple zeta values*, Master's thesis,
   University of Hamburg (2021), Theorem 2.9 (the source of Theorem 4).
 * Jianqiang Zhao, *Uniform Approach to Double Shuffle and Duality Relations of Various
   q-Analogs of Multiple Zeta Values via Rota–Baxter Algebras*, in *Periods in Quantum
   Field Theory and Arithmetic*, Springer Proceedings in Mathematics & Statistics 314
   (2020), pp. 259–292, Theorem 8.3 (SZ duality).
+* The Bradley–Zhao conversion adapts the Schlesinger–Zudilin proofs `eval_tail` and
+  `conversion` in this module.
 -/
 
 open PowerSeries
@@ -163,6 +170,10 @@ public noncomputable def oozQMZVPartial : List ℕ → ℕ → ℚ⟦X⟧
   | [], _ => 1
   | k :: ks, M => ∑ m ∈ Finset.Ioo 0 M, ((1 - X ^ m)⁻¹) ^ k * oozQMZVPartial ks m
 
+/-- **Empty partial OOZ sum.** The partial OOZ sum at the empty index is $1$ for every cutoff
+`M`. -/
+public theorem oozQMZVPartial_nil (M : ℕ) : oozQMZVPartial [] M = 1 := rfl
+
 /-- **Ohno–Okuda–Zudilin q-multiple zeta values.** For an index $(k_1, \dots, k_r)$ of natural
 numbers with $r \ge 1$, the (extended) Ohno–Okuda–Zudilin qMZV is the formal power series in $q$
 over $\mathbb{Q}$
@@ -178,6 +189,15 @@ public noncomputable def oozQMZV : List ℕ → ℚ⟦X⟧
   | [] => 1
   | k :: ks => PowerSeries.mk fun N =>
       coeff N (∑ m ∈ Finset.Ioo 0 (N + 1), X ^ m * ((1 - X ^ m)⁻¹) ^ k * oozQMZVPartial ks m)
+
+/-- **Coefficients of a nonempty OOZ-qMZV.** The degree-`N` coefficient at `k :: w` is the
+coefficient of the same degree in the sum over `0 < m ≤ N` of $q^m/(1-q^m)^k$ times the partial
+OOZ sum for `w` at cutoff `m`. -/
+public theorem coeff_oozQMZV_cons (N k : ℕ) (w : List ℕ) :
+    coeff N (oozQMZV (k :: w)) =
+      coeff N (∑ m ∈ Finset.Ioo 0 (N + 1),
+        X ^ m * ((1 - X ^ m)⁻¹) ^ k * oozQMZVPartial w m) := by
+  simp only [oozQMZV, coeff_mk]
 
 /-- **The OOZ-qMZV of the empty index.** The Ohno–Okuda–Zudilin qMZV of the empty index is $1$:
 $\zeta_q^{\mathrm{OOZ}}(\varnothing) = 1$.
@@ -195,7 +215,7 @@ Article A6, Definition of OOZ-qMZVs. -/
 public theorem coeff_zero_oozQMZV_cons (k : ℕ) (ks : List ℕ) :
     coeff 0 (oozQMZV (k :: ks)) = 0 := by
   have h : Finset.Ioo 0 1 = ∅ := by decide
-  simp [oozQMZV, h]
+  simp [coeff_oozQMZV_cons, h]
 
 /-- **Block indices for Schlesinger–Zudilin qMZVs.** For a list of pairs of natural numbers
 $(k_1, d_1), \dots, (k_r, d_r)$, the block index is the index
@@ -305,6 +325,9 @@ public noncomputable def oozToSZ : List ℕ → (List ℕ →₀ ℚ)
   | [] => Finsupp.single [] 1
   | a :: k => ∑ n ∈ Finset.Icc 1 a,
       (((a - 1).choose (n - 1) : ℕ) : ℚ) • (oozToSZTail k).mapDomain (List.cons n)
+
+/-- **The map $V$ fixes the empty index.** Its image is the empty index with coefficient $1$. -/
+public theorem oozToSZ_nil : oozToSZ [] = Finsupp.single [] 1 := rfl
 
 /-- **The map $V$ fixes $py$.** The map $V$ from OOZ to SZ words sends the word $py$ (the index
 $(1)$) to itself with coefficient $1$: $V(py) = py$.
@@ -490,20 +513,23 @@ private lemma binomial_head (b m : ℕ) (hm : 0 < m) :
   unfold geom
   ring
 
-private lemma eval_cons (n M : ℕ) (t : List ℕ →₀ ℚ) :
-    Finsupp.linearCombination ℚ ((fun w => szQMZVPartial w M) ∘ List.cons n) t =
-      ∑ m ∈ Ioo 0 M, geom m ^ n *
-        Finsupp.linearCombination ℚ (fun w => szQMZVPartial w m) t := by
-  simp only [Finsupp.linearCombination_apply, Finsupp.sum, Function.comp_apply, szQMZVPartial,
-    smul_sum, mul_sum, mul_smul_comm, geom]
+private lemma eval_cons {S : List ℕ → ℕ → ℚ⟦X⟧} {W : ℕ → ℕ → ℚ⟦X⟧}
+    (hS : ∀ n w M, S (n :: w) M = ∑ m ∈ Ioo 0 M, W n m * S w m)
+    (n M : ℕ) (t : List ℕ →₀ ℚ) :
+    Finsupp.linearCombination ℚ ((fun w => S w M) ∘ List.cons n) t =
+      ∑ m ∈ Ioo 0 M, W n m * Finsupp.linearCombination ℚ (fun w => S w m) t := by
+  simp only [Finsupp.linearCombination_apply, Finsupp.sum, Function.comp_apply, hS,
+    smul_sum, mul_sum, mul_smul_comm]
   rw [sum_comm]
 
-private lemma eval_blocks (s : Finset ℕ) (c : ℕ → ℚ) (t : List ℕ →₀ ℚ) (M : ℕ) :
-    Finsupp.linearCombination ℚ (fun w => szQMZVPartial w M)
+private lemma eval_blocks {S : List ℕ → ℕ → ℚ⟦X⟧} {W : ℕ → ℕ → ℚ⟦X⟧}
+    (hS : ∀ n w M, S (n :: w) M = ∑ m ∈ Ioo 0 M, W n m * S w m)
+    (s : Finset ℕ) (c : ℕ → ℚ) (t : List ℕ →₀ ℚ) (M : ℕ) :
+    Finsupp.linearCombination ℚ (fun w => S w M)
         (∑ n ∈ s, c n • t.mapDomain (List.cons n)) =
-      ∑ m ∈ Ioo 0 M, (∑ n ∈ s, c n • geom m ^ n) *
-        Finsupp.linearCombination ℚ (fun w => szQMZVPartial w m) t := by
-  simp only [map_sum, map_smul, Finsupp.linearCombination_mapDomain, eval_cons,
+      ∑ m ∈ Ioo 0 M, (∑ n ∈ s, c n • W n m) *
+        Finsupp.linearCombination ℚ (fun w => S w m) t := by
+  simp only [map_sum, map_smul, Finsupp.linearCombination_mapDomain, eval_cons hS,
     smul_sum, sum_mul, smul_mul_assoc]
   rw [sum_comm]
 
@@ -513,7 +539,7 @@ private lemma eval_tail (ks : List ℕ) (M : ℕ) :
   induction ks generalizing M with
   | nil => simp [oozToSZTail, szQMZVPartial, oozQMZVPartial]
   | cons b ks ih =>
-    rw [oozToSZTail, eval_blocks, oozQMZVPartial]
+    rw [oozToSZTail, eval_blocks szQMZVPartial_cons, oozQMZVPartial]
     apply sum_congr rfl
     intro m hm
     rw [binomial_tail b m (mem_Ioo.mp hm).1, ih]
@@ -521,7 +547,7 @@ private lemma eval_tail (ks : List ℕ) (M : ℕ) :
 private lemma conversion (k : List ℕ) (hk : ∀ a ∈ k.head?, 1 ≤ a) :
     Finsupp.linearCombination ℚ szQMZV (oozToSZ k) = oozQMZV k := by
   cases k with
-  | nil => simp [oozToSZ, szQMZV_nil, oozQMZV_nil]
+  | nil => simp [oozToSZ_nil, szQMZV_nil, oozQMZV_nil]
   | cons a ks =>
     obtain ⟨b, rfl⟩ : ∃ b, a = b + 1 := by
       have := hk a (by simp)
@@ -531,7 +557,7 @@ private lemma conversion (k : List ℕ) (hk : ∀ a ∈ k.head?, 1 ≤ a) :
         coeff N (Finsupp.linearCombination ℚ szQMZV z) =
           coeff N (Finsupp.linearCombination ℚ (fun w => szQMZVPartial w (N + 1)) z) := by
       simp [Finsupp.linearCombination_apply, Finsupp.sum, szQMZV]
-    rw [h, oozQMZV, coeff_mk, oozToSZ, eval_blocks]
+    rw [h, oozQMZV, coeff_mk, oozToSZ, eval_blocks szQMZVPartial_cons]
     congr 1
     apply sum_congr rfl
     intro m hm
@@ -587,6 +613,19 @@ private lemma szWord_szBlockIndex_dual (kd : List (ℕ × ℕ))
   rw [szWord_szBlockIndex kd (fun p hp => (hkd p hp).2), szWord_szBlockIndex _ hd]
   simp [-List.map_reverse, List.reverse_flatMap, List.map_flatMap, List.flatMap_map,
     Function.comp_def]
+
+/-- **OOZ-qMZVs via SZ-qMZVs.** Write $\zeta_q^{\mathrm{OOZ}}$ and $\zeta_q^{\mathrm{SZ}}$ for the
+Ohno–Okuda–Zudilin and Schlesinger–Zudilin qMZVs. Let $k = (k_1, \dots, k_r)$ be an index of
+natural numbers that is empty or has $k_1 \ge 1$ (the entries $k_2, \dots, k_r$ may be $0$).
+Write the image of $k$ under the map $V$ from OOZ to SZ indices as a $\mathbb{Q}$-linear
+combination $V(k) = \sum_w c_w \, w$ of indices. Then
+$\zeta_q^{\mathrm{OOZ}}(k) = \sum_w c_w \, \zeta_q^{\mathrm{SZ}}(w)$.
+
+Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
+Proposition 12 (ii) (`integers-2024-A6-prop-12`). -/
+public theorem oozQMZV_eq_sum_szQMZV_oozToSZ (k : List ℕ) (hk₁ : ∀ a ∈ k.head?, 1 ≤ a) :
+    oozQMZV k = (oozToSZ k).sum fun w c => c • szQMZV w := by
+  simpa only [Finsupp.linearCombination_apply] using (conversion k hk₁).symm
 
 /-- **Schlesinger–Zudilin duality.** Let $\zeta_q^{SZ}$ denote the Schlesinger–Zudilin qMZV, let
 $(k_1, d_1), \dots, (k_r, d_r)$ be pairs of natural numbers with $k_j \ge 1$ and $d_j \ge 1$
@@ -741,14 +780,107 @@ public theorem oozToBZ_two : oozToBZ [2] = Finsupp.single [2] 1 := by
 
 end
 
-private lemma binomial_cons_triangular (lo b : ℕ) (w : List ℕ) (f g : List ℕ →₀ ℚ)
-    (hlo : 1 ≤ lo) (hb : lo ≤ b) (hdiag : f w = 1)
-    (hsupp : ∀ v, f v ≠ 0 → (∀ a ∈ v, 1 ≤ a) ∧ (v = w ∨ v.sum < w.sum))
+private noncomputable abbrev bzPartial (w : List ℕ) (M : ℕ) : ℚ⟦X⟧ :=
+  qMZVPartial (w.map fun k => (k, Polynomial.X ^ (k - 1))) M
+
+private noncomputable abbrev bzWeight (n m : ℕ) : ℚ⟦X⟧ :=
+  ((X : ℚ⟦X⟧) ^ m) ^ (n - 1) * ((1 - X ^ m)⁻¹) ^ n
+
+private lemma bzPartial_cons (n : ℕ) (w : List ℕ) (M : ℕ) :
+    bzPartial (n :: w) M = ∑ m ∈ Finset.Ioo 0 M, bzWeight n m * bzPartial w m := by
+  simp only [bzPartial, List.map_cons, qMZVPartial_cons, bzWeight, map_pow, Polynomial.aeval_X]
+
+/- Shifting the BZ letter by `i` multiplies its weight by `geom m ^ i`. Thus both the head
+and tail transformations use the existing binomial expansion with a different base letter. -/
+private lemma binomial_bz (lo b m : ℕ) (hlo : 1 ≤ lo) (hm : 0 < m) :
+    ∑ n ∈ Finset.Icc lo (lo + b), (b.choose (n - lo) : ℚ) • bzWeight n m =
+      ((X : ℚ⟦X⟧) ^ m) ^ (lo - 1) * ((1 - X ^ m)⁻¹) ^ (lo + b) := by
+  have hW (i : ℕ) : bzWeight (lo + i) m = geom m ^ i * bzWeight lo m := by
+    have he : lo + i - 1 = i + (lo - 1) := by omega
+    simp only [bzWeight, he, pow_add, geom, mul_pow]
+    ring
+  have hs : Finset.Ico lo (lo + b + 1) = Finset.Icc lo (lo + b) :=
+    Finset.Ico_succ_right_eq_Icc lo (lo + b)
+  rw [← hs, Finset.sum_Ico_eq_sum_range, show lo + b + 1 - lo = b + 1 by omega]
+  simp_rw [Nat.add_sub_cancel_left, hW, ← smul_mul_assoc]
+  rw [← Finset.sum_mul, binomial_tail b m hm]
+  simp only [bzWeight, pow_add]
+  ring
+
+private lemma eval_bz_tail (w : List ℕ) (hw : ∀ a ∈ w, 1 ≤ a) (M : ℕ) :
+    Finsupp.linearCombination ℚ (fun v => bzPartial v M) (oozToBZTail w) =
+      oozQMZVPartial w M := by
+  induction w generalizing M with
+  | nil => simp [oozToBZTail, oozQMZVPartial_nil, bzPartial, qMZVPartial_nil]
+  | cons a w ih =>
+    obtain ⟨b, rfl⟩ : ∃ b, a = 1 + b := ⟨a - 1, by have := hw a (by simp); omega⟩
+    rw [oozToBZTail, eval_blocks bzPartial_cons, oozQMZVPartial]
+    apply Finset.sum_congr rfl
+    intro m hm
+    rw [Nat.add_sub_cancel_left, binomial_bz 1 b m (by decide) (Finset.mem_Ioo.mp hm).1,
+      ih (fun a ha => hw a (List.mem_cons_of_mem _ ha))]
+    simp
+
+private lemma coeff_bz_evaluation (k : List ℕ) (N : ℕ) :
+    coeff N ((oozToBZ k).sum fun w c => c • bzQMZV w) =
+      coeff N (Finsupp.linearCombination ℚ (fun w => bzPartial w (N + 1)) (oozToBZ k)) := by
+  simp only [Finsupp.linearCombination_apply, Finsupp.sum, map_sum, map_smul]
+  apply Finset.sum_congr rfl
+  intro w hw
+  congr 1
+  apply coeff_bzQMZV_eq_coeff_partial _ ?_ (Nat.lt_succ_self N)
+  cases w with
+  | nil => simp
+  | cons n w =>
+    intro j hj
+    have he : n = j := by simpa using hj
+    subst j
+    have hn := Finsupp.mem_support_iff.mp hw
+    cases k with
+    | nil => simp [oozToBZ_nil] at hn
+    | cons a k =>
+      rw [oozToBZ_cons_apply] at hn
+      by_cases h : n ∈ Finset.Icc 2 a
+      · exact (Finset.mem_Icc.mp h).1
+      · simp [h] at hn
+
+/-- **OOZ-qMZVs of admissible indices via BZ-qMZVs.** Write $\zeta_q^{\mathrm{OOZ}}$ and
+$\zeta_q^{\mathrm{BZ}}$ for the Ohno–Okuda–Zudilin and Bradley–Zhao qMZVs. Let
+$k = (k_1, \dots, k_r)$ be an index of natural numbers with all $k_i \ge 1$ and, when $r \ge 1$,
+$k_1 \ge 2$ (the empty index is allowed). Write the image of $k$ under the map $U$ from OOZ to BZ
+indices as a $\mathbb{Q}$-linear combination $U(k) = \sum_w c_w \, w$ of indices. Then
+$\zeta_q^{\mathrm{OOZ}}(k) = \sum_w c_w \, \zeta_q^{\mathrm{BZ}}(w)$.
+
+On admissible indices $\zeta_q^{\mathrm{OOZ}}$ is the restricted OOZ-qMZV
+$\zeta_q^{\mathrm{OBZ}}$ of the source.
+
+Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
+Proposition 12 (i) (`integers-2024-A6-prop-12`). -/
+public theorem oozQMZV_eq_sum_bzQMZV_oozToBZ (k : List ℕ) (hk : ∀ a ∈ k, 1 ≤ a)
+    (hk₁ : ∀ a ∈ k.head?, 2 ≤ a) :
+    oozQMZV k = (oozToBZ k).sum fun w c => c • bzQMZV w := by
+  ext N
+  rw [coeff_bz_evaluation]
+  cases k with
+  | nil => simp [oozQMZV_nil, oozToBZ_nil, bzPartial, qMZVPartial_nil]
+  | cons a w =>
+    obtain ⟨b, rfl⟩ : ∃ b, a = 2 + b := ⟨a - 2, by have := hk₁ a (by simp); omega⟩
+    rw [coeff_oozQMZV_cons, oozToBZ, eval_blocks bzPartial_cons]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro m hm
+    rw [Nat.add_sub_cancel_left, binomial_bz 2 b m (by decide) (Finset.mem_Ioo.mp hm).1,
+      eval_bz_tail w (fun a ha => hk a (List.mem_cons_of_mem _ ha))]
+    simp
+
+private lemma binomial_cons_triangular (minEntry lo b : ℕ) (w : List ℕ)
+    (f g : List ℕ →₀ ℚ) (hlo : minEntry ≤ lo) (hb : lo ≤ b) (hdiag : f w = 1)
+    (hsupp : ∀ v, f v ≠ 0 → (∀ a ∈ v, minEntry ≤ a) ∧ (v = w ∨ v.sum < w.sum))
     (hcoeff : ∀ v, g v = match v with
       | [] => 0
       | n :: v => if n ∈ Finset.Icc lo b then (((b - lo).choose (n - lo) : ℕ) : ℚ) • f v else 0) :
     g (b :: w) = 1 ∧ ∀ v, g v ≠ 0 →
-      ((∀ a ∈ v, 1 ≤ a) ∧ ∀ a ∈ v.head?, lo ≤ a) ∧
+      ((∀ a ∈ v, minEntry ≤ a) ∧ ∀ a ∈ v.head?, lo ≤ a) ∧
         (v = b :: w ∨ v.sum < (b :: w).sum) := by
   refine ⟨?_, ?_⟩
   · simp only [hcoeff, ite_eq_left (Finset.mem_Icc.mpr ⟨hb, le_rfl⟩), Nat.choose_self,
@@ -773,21 +905,32 @@ private lemma binomial_cons_triangular (lo b : ℕ) (w : List ℕ) (f g : List �
           · exact Or.inr (by simpa using Nat.add_lt_add_right hlt w.sum)
         · exact Or.inr (by simpa using Nat.add_lt_add_of_le_of_lt hnb hlt)
 
-private lemma oozToBZTail_triangular (w : List ℕ) (hw : ∀ a ∈ w, 1 ≤ a) :
-    oozToBZTail w w = 1 ∧ ∀ v, oozToBZTail w v ≠ 0 →
-      (∀ a ∈ v, 1 ≤ a) ∧ (v = w ∨ v.sum < w.sum) := by
+private lemma binomial_tail_triangular (lo : ℕ) (T : List ℕ → List ℕ →₀ ℚ)
+    (hnil : T [] = Finsupp.single [] 1)
+    (hcons : ∀ b w v, T (b :: w) v = match v with
+      | [] => 0
+      | n :: v => if n ∈ Finset.Icc lo b then (((b - lo).choose (n - lo) : ℕ) : ℚ) • T w v else 0)
+    (w : List ℕ) (hw : ∀ a ∈ w, lo ≤ a) :
+    T w w = 1 ∧ ∀ v, T w v ≠ 0 →
+      (∀ a ∈ v, lo ≤ a) ∧ (v = w ∨ v.sum < w.sum) := by
   induction w with
   | nil =>
-    refine ⟨by simp [oozToBZTail_apply], fun v hv => ?_⟩
-    cases v with
-    | nil => simp
-    | cons n v => exact (hv (oozToBZTail_apply [] (n :: v))).elim
+    refine ⟨by simp [hnil], fun v hv => ?_⟩
+    have : v = [] := by simpa [hnil, Finsupp.single_apply, Ne.symm] using hv
+    subst v
+    simp
   | cons b w ih =>
     have hb := hw b (by simp)
     obtain ⟨hdiag, hsupp⟩ := ih (fun a ha => hw a (List.mem_cons_of_mem b ha))
-    obtain ⟨hd, hs⟩ := binomial_cons_triangular 1 b w (oozToBZTail w) (oozToBZTail (b :: w))
-      le_rfl hb hdiag hsupp (fun v => by cases v <;> exact oozToBZTail_apply (b :: w) _)
+    obtain ⟨hd, hs⟩ := binomial_cons_triangular lo lo b w (T w) (T (b :: w))
+      le_rfl hb hdiag hsupp (hcons b w)
     exact ⟨hd, fun v hv => ⟨(hs v hv).1.1, (hs v hv).2⟩⟩
+
+private lemma oozToBZTail_triangular (w : List ℕ) (hw : ∀ a ∈ w, 1 ≤ a) :
+    oozToBZTail w w = 1 ∧ ∀ v, oozToBZTail w v ≠ 0 →
+      (∀ a ∈ v, 1 ≤ a) ∧ (v = w ∨ v.sum < w.sum) :=
+  binomial_tail_triangular 1 oozToBZTail rfl
+    (fun b w v => by cases v <;> exact oozToBZTail_apply (b :: w) _) w hw
 
 private lemma oozToBZ_triangular (w : List ℕ)
     (hw : (∀ a ∈ w, 1 ≤ a) ∧ ∀ a ∈ w.head?, 2 ≤ a) :
@@ -803,8 +946,82 @@ private lemma oozToBZ_triangular (w : List ℕ)
     have hb := hw.2 b (by simp)
     obtain ⟨hdiag, hsupp⟩ := oozToBZTail_triangular w
       (fun a ha => hw.1 a (List.mem_cons_of_mem b ha))
-    exact binomial_cons_triangular 2 b w (oozToBZTail w) (oozToBZ (b :: w))
+    exact binomial_cons_triangular 1 2 b w (oozToBZTail w) (oozToBZ (b :: w))
       (by decide) hb hdiag hsupp (oozToBZ_cons_apply b w)
+
+private lemma bijOn_linearCombination_of_triangular (A : Set (List ℕ))
+    (T : List ℕ → List ℕ →₀ ℚ)
+    (hT : ∀ w ∈ A, T w w = 1 ∧ ∀ v, T w v ≠ 0 → v ∈ A ∧ (v = w ∨ v.sum < w.sum)) :
+    Set.BijOn (Finsupp.linearCombination ℚ T)
+      (Finsupp.supported ℚ ℚ A) (Finsupp.supported ℚ ℚ A) := by
+  let S := Finsupp.supported ℚ ℚ A
+  let L := Finsupp.linearCombination ℚ T
+  change Set.BijOn L (S : Set _) (S : Set _)
+  have hbasis (w : List ℕ) (hw : w ∈ A) : Finsupp.single w 1 ∈ S :=
+    Finsupp.single_mem_supported ℚ 1 hw
+  refine ⟨?_, ?_, ?_⟩
+  · have hmap : S.map L ≤ S := by
+      change Submodule.map (Finsupp.linearCombination ℚ T) (Finsupp.supported ℚ ℚ A) ≤ S
+      rw [← Finsupp.span_image_eq_map_linearCombination, Submodule.span_le]
+      rintro _ ⟨w, hw, rfl⟩
+      exact (Finsupp.mem_supported ℚ _).2 fun _ hv =>
+        ((hT w hw).2 _ (Finsupp.mem_support_iff.mp hv)).1
+    exact fun x hx => hmap ⟨x, hx, rfl⟩
+  · intro x hx y hy hxy
+    let z := x - y
+    have hz : z ∈ S := S.sub_mem hx hy
+    have hLz : L z = 0 := by rw [show z = x - y from rfl, map_sub, hxy, sub_self]
+    by_contra hne
+    -- At a maximal-weight word of the difference, only the diagonal contributes.
+    obtain ⟨w, hw, hmax⟩ := Finset.exists_max_image z.support List.sum
+      (Finsupp.support_nonempty_iff.mpr (sub_ne_zero.mpr hne))
+    have hcoeff : L z w = z w := by
+      change (Finsupp.linearCombination ℚ T z) w = z w
+      rw [Finsupp.linearCombination_apply, Finsupp.sum_apply, Finsupp.sum,
+        Finset.sum_eq_single_of_mem w hw]
+      · have hw' := (Finsupp.mem_supported ℚ z).mp hz hw
+        simp [Finsupp.smul_apply, (hT w hw').1]
+      · intro v hv hne'
+        have hz' : T v w = 0 := by
+          by_contra hnonzero
+          have hv' := (Finsupp.mem_supported ℚ z).mp hz hv
+          rcases ((hT v hv').2 w hnonzero).2 with heq | hlt
+          · exact hne' heq.symm
+          · exact (not_lt_of_ge (hmax v hv)) hlt
+        simp [Finsupp.smul_apply, hz']
+    exact (Finsupp.mem_support_iff.mp hw) (by simpa [hLz] using hcoeff.symm)
+  · have hsingle (w : List ℕ) : w ∈ A → Finsupp.single w 1 ∈ S.map L := by
+      induction w using (measure (List.sum : List ℕ → ℕ)).wf.induction with
+      | h w ih =>
+        intro hw
+        have hgen : T w ∈ S.map L :=
+          ⟨Finsupp.single w 1, hbasis w hw, by simp [L]⟩
+        -- The error on a basis word belongs to the span of previously lifted words.
+        let lower : Set (List ℕ) := {v | v ∈ A ∧ v.sum < w.sum}
+        have hspan : Finsupp.supported ℚ ℚ lower ≤ S.map L := by
+          rw [Finsupp.supported_eq_span_single, Submodule.span_le]
+          rintro _ ⟨v, hv, rfl⟩
+          exact ih v hv.2 hv.1
+        have hrem : T w - Finsupp.single w 1 ∈ Finsupp.supported ℚ ℚ lower := by
+          rw [Finsupp.mem_supported]
+          intro v hv
+          have hnv := Finsupp.mem_support_iff.mp hv
+          have hne : v ≠ w := by
+            intro heq
+            subst v
+            exact hnv (by simp [(hT w hw).1])
+          have hn : T w v ≠ 0 := by
+            simpa [Finsupp.sub_apply, Finsupp.single_eq_of_ne hne] using hnv
+          obtain ⟨ha, heq | hlt⟩ := (hT w hw).2 v hn
+          · exact (hne heq).elim
+          · exact ⟨ha, hlt⟩
+        simpa using (S.map L).sub_mem hgen (hspan hrem)
+    have hsurj : S ≤ S.map L := by
+      change Finsupp.supported ℚ ℚ A ≤ S.map L
+      rw [Finsupp.supported_eq_span_single, Submodule.span_le]
+      rintro _ ⟨w, hw, rfl⟩
+      exact hsingle w hw
+    exact fun y hy => hsurj hy
 
 /-- **The map $U$ is a bijection on combinations of admissible indices.** Call an index
 $(k_1, \dots, k_r)$ of natural numbers admissible if all $k_i \ge 1$ and, when $r \ge 1$,
@@ -817,76 +1034,43 @@ Proposition 12 (i) (`integers-2024-A6-prop-12`). -/
 public theorem bijOn_linearCombination_oozToBZ :
     Set.BijOn (Finsupp.linearCombination ℚ oozToBZ)
       (Finsupp.supported ℚ ℚ {w : List ℕ | (∀ a ∈ w, 1 ≤ a) ∧ ∀ a ∈ w.head?, 2 ≤ a})
-      (Finsupp.supported ℚ ℚ {w : List ℕ | (∀ a ∈ w, 1 ≤ a) ∧ ∀ a ∈ w.head?, 2 ≤ a}) := by
-  let W : Set (List ℕ) := {w | (∀ a ∈ w, 1 ≤ a) ∧ ∀ a ∈ w.head?, 2 ≤ a}
-  let S := Finsupp.supported ℚ ℚ W
-  let U := Finsupp.linearCombination ℚ oozToBZ
-  change Set.BijOn U (S : Set _) (S : Set _)
-  have hbasis (w : List ℕ) (hw : w ∈ W) : Finsupp.single w 1 ∈ S :=
-    Finsupp.single_mem_supported ℚ 1 hw
-  refine ⟨?_, ?_, ?_⟩
-  · have hmap : S.map U ≤ S := by
-      change Submodule.map (Finsupp.linearCombination ℚ oozToBZ) (Finsupp.supported ℚ ℚ W) ≤ S
-      rw [← Finsupp.span_image_eq_map_linearCombination, Submodule.span_le]
-      rintro _ ⟨w, hw, rfl⟩
-      exact (Finsupp.mem_supported ℚ _).2 fun _ hv =>
-        ((oozToBZ_triangular w hw).2 _ (Finsupp.mem_support_iff.mp hv)).1
-    exact fun x hx => hmap ⟨x, hx, rfl⟩
-  · intro x hx y hy hxy
-    let z := x - y
-    have hz : z ∈ S := S.sub_mem hx hy
-    have hUz : U z = 0 := by rw [show z = x - y from rfl, map_sub, hxy, sub_self]
-    by_contra hne
-    -- At a maximal-weight word of the difference, only the diagonal contributes.
-    obtain ⟨w, hw, hmax⟩ := Finset.exists_max_image z.support List.sum
-      (Finsupp.support_nonempty_iff.mpr (sub_ne_zero.mpr hne))
-    have hcoeff : U z w = z w := by
-      change (Finsupp.linearCombination ℚ oozToBZ z) w = z w
-      rw [Finsupp.linearCombination_apply, Finsupp.sum_apply, Finsupp.sum,
-        Finset.sum_eq_single_of_mem w hw]
-      · have hw' := (Finsupp.mem_supported ℚ z).mp hz hw
-        simp [Finsupp.smul_apply, (oozToBZ_triangular w hw').1]
-      · intro v hv hne'
-        have hz' : oozToBZ v w = 0 := by
-          by_contra hnonzero
-          have hv' := (Finsupp.mem_supported ℚ z).mp hz hv
-          rcases ((oozToBZ_triangular v hv').2 w hnonzero).2 with heq | hlt
-          · exact hne' heq.symm
-          · exact (not_lt_of_ge (hmax v hv)) hlt
-        simp [Finsupp.smul_apply, hz']
-    exact (Finsupp.mem_support_iff.mp hw) (by simpa [hUz] using hcoeff.symm)
-  · have hsingle (w : List ℕ) : w ∈ W → Finsupp.single w 1 ∈ S.map U := by
-      induction w using (measure (List.sum : List ℕ → ℕ)).wf.induction with
-      | h w ih =>
-        intro hw
-        have hgen : oozToBZ w ∈ S.map U :=
-          ⟨Finsupp.single w 1, hbasis w hw, by simp [U]⟩
-        -- The error on a basis word belongs to the span of previously lifted words.
-        let lower : Set (List ℕ) := {v | v ∈ W ∧ v.sum < w.sum}
-        have hspan : Finsupp.supported ℚ ℚ lower ≤ S.map U := by
-          rw [Finsupp.supported_eq_span_single, Submodule.span_le]
-          rintro _ ⟨v, hv, rfl⟩
-          exact ih v hv.2 hv.1
-        have hrem : oozToBZ w - Finsupp.single w 1 ∈ Finsupp.supported ℚ ℚ lower := by
-          rw [Finsupp.mem_supported]
-          intro v hv
-          have hnv := Finsupp.mem_support_iff.mp hv
-          have hne : v ≠ w := by
-            intro heq
-            subst v
-            exact hnv (by simp [(oozToBZ_triangular w hw).1])
-          have hn : oozToBZ w v ≠ 0 := by
-            simpa [Finsupp.sub_apply, Finsupp.single_eq_of_ne hne] using hnv
-          obtain ⟨ha, heq | hlt⟩ := (oozToBZ_triangular w hw).2 v hn
-          · exact (hne heq).elim
-          · exact ⟨ha, hlt⟩
-        simpa using (S.map U).sub_mem hgen (hspan hrem)
-    have hsurj : S ≤ S.map U := by
-      change Finsupp.supported ℚ ℚ W ≤ S.map U
-      rw [Finsupp.supported_eq_span_single, Submodule.span_le]
-      rintro _ ⟨w, hw, rfl⟩
-      exact hsingle w hw
-    exact fun y hy => hsurj hy
+      (Finsupp.supported ℚ ℚ {w : List ℕ | (∀ a ∈ w, 1 ≤ a) ∧ ∀ a ∈ w.head?, 2 ≤ a}) :=
+  bijOn_linearCombination_of_triangular _ oozToBZ oozToBZ_triangular
+
+private lemma oozToSZ_triangular (w : List ℕ) (hw : ∀ a ∈ w.head?, 1 ≤ a) :
+    oozToSZ w w = 1 ∧ ∀ v, oozToSZ w v ≠ 0 →
+      (∀ a ∈ v.head?, 1 ≤ a) ∧ (v = w ∨ v.sum < w.sum) := by
+  cases w with
+  | nil =>
+      refine ⟨by simp [oozToSZ], fun v hv => ?_⟩
+      have h : v = [] := by
+        by_contra h
+        exact hv (by rw [oozToSZ, Finsupp.single_eq_of_ne h])
+      subst v
+      simp
+  | cons b w =>
+      have hb : 1 ≤ b := hw b (by simp)
+      have htail := binomial_tail_triangular 0 oozToSZTail rfl
+        (fun b w v => by
+          simpa only [oozToSZTail, Nat.range_succ_eq_Icc_zero, Nat.sub_zero] using
+            binomial_cons_apply 0 b (oozToSZTail w) v) w (fun a _ => Nat.zero_le a)
+      obtain ⟨hd, hs⟩ := binomial_cons_triangular 0 1 b w (oozToSZTail w) (oozToSZ (b :: w))
+        (Nat.zero_le 1) hb htail.1 htail.2 (binomial_cons_apply 1 b (oozToSZTail w))
+      exact ⟨hd, fun v hv => ⟨(hs v hv).1.2, (hs v hv).2⟩⟩
+
+/-- **The map $V$ is a bijection on combinations of SZ-admissible indices.** Call an index
+$(k_1, \dots, k_r)$ of natural numbers SZ-admissible if it is empty or $k_1 \ge 1$ (the entries
+$k_2, \dots, k_r$ may be $0$). Extend the map $V$ from OOZ to SZ indices $\mathbb{Q}$-linearly to
+finite $\mathbb{Q}$-linear combinations of indices. This extension maps the set of
+$\mathbb{Q}$-linear combinations of SZ-admissible indices bijectively onto itself.
+
+Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
+Proposition 12 (ii) (`integers-2024-A6-prop-12`). -/
+public theorem bijOn_linearCombination_oozToSZ :
+    Set.BijOn (Finsupp.linearCombination ℚ oozToSZ)
+      (Finsupp.supported ℚ ℚ {w : List ℕ | ∀ a ∈ w.head?, 1 ≤ a})
+      (Finsupp.supported ℚ ℚ {w : List ℕ | ∀ a ∈ w.head?, 1 ≤ a}) :=
+  bijOn_linearCombination_of_triangular _ oozToSZ oozToSZ_triangular
 
 section Partitions
 

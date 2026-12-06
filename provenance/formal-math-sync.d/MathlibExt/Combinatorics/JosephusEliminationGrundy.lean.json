@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/JosephusEliminationGrundy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "204347c338a6d47189b000542250c3812370186c9eab372dd028caa10579d854", "rationale": "Derived in part from the formal-math lineage of WantedExt/Combinatorics/MaximumNimJosephusWanted.lean: the simulator, its examples and proved API move with their original bodies, statements, and docstrings. Theorem 2 is newly proved in ATLAS from the two circle relabelings and the existing floor-rule Maximum Nim reductions. Primary source: Shoei Takahashi, Hikaru Manabe, and Ryohei Miyadera, Maximum Nim and the Josephus Problem, INTEGERS 24 (2024), Article G5, Theorem 2, pp. 7–10."}
+  ]
+}

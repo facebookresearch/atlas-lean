@@ -25,5 +25,5 @@ Induction on the finite expression using rational constants, field operations an
 ## Sources
 
 - Joseph Lipman, [*Notes and Exercises on Constructibility*](https://www.math.purdue.edu/~jlipman/553-F09/constructibility-notes.pdf), Purdue MA 553, Fall 2009, p. 2, Theorem 2 and its corollary on the degree over $\mathbb Q$.
-- Thomas W. Judson, [*Abstract Algebra: Theory and Applications, Remixed!*](https://openmathbooks.org/aatar/section-constructions.html), §8.1.3, Theorem 8.7 and the field-extension tower law.
+- Thomas W. Judson, [*Abstract Algebra: Theory and Applications, Remixed!*](https://openmathbooks.org/aatar/section-constructions.html), remixed by Oscar Levin, Annual Remixed Edition 2020, §8.1.3, Theorem 8.7 and the field-extension tower law.
 - J. S. Milne, *Fields and Galois Theory*, course notes, version 5.10 (2022), <https://www.jmilne.org/math/CourseNotes/FT.pdf>, Chapter 1, section "Constructions with straight-edge and compass": Lemma 1.36 (the constructible numbers, defined there by straightedge and compass, are closed under the field operations and under square roots of positive elements, so they contain the constructible real numbers of this page), Theorem 1.37 and Corollary 1.38.

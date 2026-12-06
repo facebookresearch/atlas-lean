@@ -120,3 +120,4 @@
 - [`P|intree; r_i; p_i = 1|C_max` is NP-complete](parallel-machines-in-tree-release-makesp-4.md)
 - [MULTIPROCESSOR SCHEDULING WITH SPEED FACTORS belongs to NP to SAT reduces to PREEMPTIVE SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME for every fixed number `m ≥ 2` of processors (`Pm|pmtn|Σw_iC_i`)](part-01/README.md)
 - [PREEMPTIVE SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME belongs to NP to SAT reduces to UNIFORM PARALLEL MACHINE SCHEDULING, total weighted completion time (`Qm||Σw_iC_i`), for every fixed number `m ≥ 2` of machines](part-02/README.md)
+- [PARALLEL PROCESSOR TOTAL FLOW TIME](parallel-processor-total-flow-time/README.md)

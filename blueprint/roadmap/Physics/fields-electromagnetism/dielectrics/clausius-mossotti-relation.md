@@ -12,14 +12,6 @@ $$\kappa - 1 = \frac{N\alpha}{1 - N\alpha/3}, \qquad \text{equivalently} \qquad 
 
 If $N\alpha = 3$, no pair $(P, E)$ with $E \ne 0$ satisfies the local-field relation. As $N\alpha \to 0$, $\kappa - 1 = N\alpha + O((N\alpha)^2)$, the dilute-gas value.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The local-field relation reads $P(1 - N\alpha/3) = N\alpha\epsilon_0 E$. For $N\alpha \ne 3$ divide; for $N\alpha = 3$ it forces $E = 0$. With $x = N\alpha$, $\kappa = (3 + 2x)/(3 - x)$, so $\kappa + 2 = 9/(3 - x)$ and $\kappa - 1 = 3x/(3 - x)$. The factor $1/3$ is the field of a uniformly polarized sphere removed to make a spherical hole around the molecule; that cavity-field computation, Eqs. (11.22)–(11.25) of the source, is the physical hypothesis here.

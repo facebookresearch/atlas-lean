@@ -19,3 +19,5 @@ Predation, competition and mutualism between species: Lotka–Volterra and preda
 - [Optimal diet choice and multi-prey functional response](optimal-diet-choice-and-multi-prey-functional-response/README.md)
 - [Long transients in consumer–resource systems](long-transients-in-consumer-resource-systems/README.md)
 - [Stoichiometric producer–grazer models](stoichiometric-producer-grazer-models/README.md)
+- [Maximum-entropy species abundance distributions](maximum-entropy-species-abundance-distributions/README.md)
+- [Poissonized prediction of unsampled species coverage](poissonized-prediction-of-unsampled-species-coverage/README.md)

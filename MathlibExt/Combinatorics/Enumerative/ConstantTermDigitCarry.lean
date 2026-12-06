@@ -15,7 +15,7 @@ import Mathlib.Algebra.BigOperators.ModEq
 # Carry decomposition for shifted sums of Laurent constant terms
 
 Split the shifts at the first carry out of the last base-`p` digit. Below the split,
-use the small-last-digit congruence. Above it, the carry increments `m`, replaces
+use the digit-append law without a carry. Above it, the carry increments `m`, replaces
 its trailing block of `p - 1` digits by zeros, and leaves a new last digit.
 
 ## References
@@ -30,29 +30,66 @@ namespace MetaMathlibExt
 
 open LaurentPolynomial
 
-private theorem coeff_pow_zero (α β γ : ℤ) : (linearLaurent α β γ ^ 0).coeff 0 = 1 := by
-  simp [AddMonoidAlgebra.one_def, -single_eq_C_mul_T]
-
-/-- The digit product for a nonzero exponent begins with its least significant digit. -/
-private theorem constantTerm_append_digit (α β γ : ℤ) {p : ℕ} (hp : p.Prime) (u d : ℕ)
-    (hd : d < p) :
-    let a := fun r : ℕ => (linearLaurent α β γ ^ r).coeff 0
-    a (u * p + d) ≡ a u * a d [ZMOD p] := by
-  intro a
-  have digits (v : ℕ) : a v ≡ ((p.digits v).map a).prod [ZMOD p] :=
-    (constantTerm_linearLaurent_pow_digits α β γ 0 0 p v hp).1
-  by_cases hz : u * p + d = 0
-  · have hu : u = 0 := (Nat.mul_eq_zero.mp (by omega : u * p = 0)).resolve_right hp.ne_zero
-    have hd' : d = 0 := by omega
-    simp [hu, hd', a, coeff_pow_zero]
-  have hdiv : (u * p + d) / p = u := by
-    rw [Nat.mul_comm u p, Nat.mul_add_div hp.pos, Nat.div_eq_of_lt hd, Nat.add_zero]
-  have hmod : (u * p + d) % p = d := by
-    rw [Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt hd]
-  have h := digits (u * p + d)
-  rw [Nat.digits_eq_cons_digits_div hp.one_lt hz, hdiv, hmod, List.map_cons, List.prod_cons,
-    mul_comm (a d)] at h
-  exact h.trans ((digits u).symm.mul_right _)
+private theorem linearCombination_digit_decomposition_of_append_digit
+    (a : ℕ → ℤ) (a_zero : a 0 = 1) (c : ℕ → ℤ) (h p q m k n₀ n : ℕ)
+    (hp : p.Prime) (hph : h < p) (hm : m < p - 1) (hn₀ : n₀ < p)
+    (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + n₀)
+    (digit : ∀ u d, d < p → a (u * p + d) ≡ a u * a d [ZMOD p]) :
+    let b := fun r : ℕ => ∑ i ∈ Finset.range (h + 1), c i * a (r + i)
+    let C := min h (p - n₀ - 1)
+    b n ≡ a q *
+      (a m * a (p - 1) ^ k *
+          (∑ i ∈ Finset.range (C + 1), c i * a (n₀ + i)) +
+        a (m + 1) *
+          (∑ i ∈ Finset.Icc (p - n₀) h, c i * a (i - (p - n₀))))
+      [ZMOD p] := by
+  intro b C
+  have hCp : C ≤ p - n₀ - 1 := min_le_right ..
+  have hlow := (linearCombination_no_carry_of_append_digit c C p q m k n₀ n
+    hp (by omega) (by omega) hn a_zero digit).1
+  let highDigits (j : ℕ) := (q * p + m) * p ^ j + (p ^ j - 1)
+  have hdisj : Disjoint (Finset.range (C + 1)) (Finset.Icc (p - n₀) h) := by
+    rw [Finset.disjoint_left]
+    intro i hi hj
+    have hi' := Finset.mem_range.mp hi
+    have hj' := (Finset.mem_Icc.mp hj).1
+    dsimp only [C] at hi'
+    omega
+  have hunion : Finset.range (C + 1) ∪ Finset.Icc (p - n₀) h = Finset.range (h + 1) := by
+    ext i
+    simp only [Finset.mem_union, Finset.mem_range, Finset.mem_Icc]
+    dsimp only [C]
+    omega
+  let u := (q * p + m + 1) * p ^ k
+  have hpow : 1 ≤ p ^ k := Nat.one_le_pow k p hp.pos
+  have hu : highDigits k + 1 = u := by
+    dsimp only [highDigits, u]
+    rw [Nat.add_one_mul]
+    omega
+  -- After the carry the entire trailing block is zero.
+  have hzero : a u ≡ a (q * p + m + 1) [ZMOD p] := by
+    simpa only [u, Nat.add_zero, a_zero, mul_one] using
+      digitAppend_mul_pow_add hp.pos a_zero digit k (q * p + m + 1) 0 (pow_pos hp.pos _)
+  have hhigh : a u ≡ a q * a (m + 1) [ZMOD p] := by
+    exact hzero.trans (by simpa only [Nat.add_assoc] using digit q (m + 1) (by omega))
+  have hcarry : (∑ i ∈ Finset.Icc (p - n₀) h, c i * a (n + i)) ≡ a q * a (m + 1) *
+      (∑ i ∈ Finset.Icc (p - n₀) h, c i * a (i - (p - n₀))) [ZMOD p] := by
+    rw [Finset.mul_sum]
+    apply Int.ModEq.sum
+    intro i hi
+    have ⟨hstart, hend⟩ := Finset.mem_Icc.mp hi
+    have hi' : n₀ + i = p + (i - (p - n₀)) := by omega
+    have hshift : n + i = u * p + (i - (p - n₀)) := by
+      rw [show n = highDigits k * p + n₀ from hn, Nat.add_assoc, hi', ← Nat.add_assoc,
+        ← Nat.add_one_mul, hu]
+    rw [hshift]
+    have hterm : a (u * p + (i - (p - n₀))) ≡
+        a q * a (m + 1) * a (i - (p - n₀)) [ZMOD p] :=
+      (digit u _ (by omega)).trans (hhigh.mul_right _)
+    simpa only [mul_left_comm] using hterm.mul_left (c i)
+  dsimp only [b]
+  rw [← hunion, Finset.sum_union hdisj]
+  simpa only [C, mul_add, mul_assoc] using hlow.add hcarry
 
 /-- **Digit decomposition of shifted sums of constant terms modulo a prime.** Let $\alpha, \beta,
 \gamma$ be integers with $\alpha \ne 0$ or $\gamma \ne 0$, let $a_r$ be the constant term of
@@ -82,57 +119,46 @@ public theorem constantTermLinearCombination_digit_decomposition
           (∑ i ∈ Finset.Icc (p - n₀) h, c i * a (i - (p - n₀))))
       [ZMOD p] := by
   intro a b C
-  have hCh : C ≤ h := min_le_left ..
-  have hCp : C ≤ p - n₀ - 1 := min_le_right ..
-  -- The initial segment ends before any carry, even when it is the entire range.
-  have hlow := (constantTermLinearCombination_small_last_digit α β γ hdegree c
-    C p q m k n₀ n hp (hCh.trans_lt hph) hm hn₀ hmne (by omega) hn).1
-  have hdisj : Disjoint (Finset.range (C + 1)) (Finset.Icc (p - n₀) h) := by
-    rw [Finset.disjoint_left]
-    intro i hi hj
-    have hi' := Finset.mem_range.mp hi
-    have hj' := (Finset.mem_Icc.mp hj).1
-    omega
-  have hunion : Finset.range (C + 1) ∪ Finset.Icc (p - n₀) h = Finset.range (h + 1) := by
-    ext i
-    simp only [Finset.mem_union, Finset.mem_range, Finset.mem_Icc]
-    dsimp [C]
-    omega
-  -- After the carry, the trailing block consists of zero digits.
-  have hzero (v j : ℕ) : a (v * p ^ j) ≡ a v [ZMOD p] := by
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [pow_succ, ← Nat.mul_assoc]
-      exact (by
-        simpa only [Nat.add_zero, a, coeff_pow_zero, mul_one] using
-          constantTerm_append_digit α β γ hp (v * p ^ j) 0 hp.pos :
-          a (v * p ^ j * p) ≡ a (v * p ^ j) [ZMOD p]).trans ih
-  let u := (q * p + m + 1) * p ^ k
-  have hpow : 1 ≤ p ^ k := Nat.one_le_pow k p hp.pos
-  have hu : (q * p + m) * p ^ k + (p ^ k - 1) + 1 = u := by
-    dsimp only [u]
-    rw [Nat.add_one_mul]
-    omega
-  have hhigh : a u ≡ a q * a (m + 1) [ZMOD p] :=
-    (hzero _ _).trans (constantTerm_append_digit α β γ hp q (m + 1) (by omega))
-  have hcarry : (∑ i ∈ Finset.Icc (p - n₀) h, c i * a (n + i)) ≡ a q * a (m + 1) *
-      (∑ i ∈ Finset.Icc (p - n₀) h, c i * a (i - (p - n₀))) [ZMOD p] := by
-    rw [Finset.mul_sum]
-    apply Int.ModEq.sum
-    intro i hi
-    have ⟨hstart, hend⟩ := Finset.mem_Icc.mp hi
-    have hi' : n₀ + i = p + (i - (p - n₀)) := by omega
-    have hshift : n + i = u * p + (i - (p - n₀)) := by
-      rw [hn, Nat.add_assoc, hi', ← Nat.add_assoc, ← Nat.add_one_mul, hu]
-    rw [hshift]
-    have hd : i - (p - n₀) < p := by omega
-    have hterm : a (u * p + (i - (p - n₀))) ≡
-        a q * a (m + 1) * a (i - (p - n₀)) [ZMOD p] :=
-      (constantTerm_append_digit α β γ hp u _ hd).trans (hhigh.mul_right _)
-    simpa only [mul_left_comm] using hterm.mul_left (c i)
-  dsimp only [b]
-  rw [← hunion, Finset.sum_union hdisj]
-  simpa only [mul_add, mul_assoc] using hlow.add hcarry
+  -- Preserve the source's named degree assumption; the append law is valid more generally.
+  have _ := hdegree
+  have hzero : a 0 = 1 := by
+    simp only [a, pow_zero, AddMonoidAlgebra.coeff_one_zero]
+  exact linearCombination_digit_decomposition_of_append_digit a hzero c h p q m k n₀ n
+    hp hph (by omega) hn₀ hn (linearLaurent_append_digit α β γ hp)
+
+/-- **Two-shift carry formula for central trinomial coefficients.** For integers $a$ and $b$,
+let $T_r$ be the generalized central trinomial coefficient with parameters $a,b$. Let $p>2$ be
+prime and let $n$ be obtained by appending the base-$p$ digit $m<p-1$, then $k$ digits equal to
+$p-1$, then $d<p$ to $q$. For integer coefficients $c_0,c_1,c_2$, set $s=p-d$ and
+$C=\min(2,s-1)$. Let $H(s)$ be $c_1+b c_2$ if $s=1$, $c_2$ if $s=2$, and zero otherwise. Then
+$$
+\sum_{i=0}^2 c_i T_{n+i} \equiv
+T_q \left(T_m T_{p-1}^k \sum_{i=0}^C c_i T_{d+i} + T_{m+1} H(s)\right) \pmod p.
+$$
+This is the symmetric, two-shift case of Kohen's Lemma 1 (pp. 9–10), with the carried factor
+evaluated at digits $0$ and $1$. -/
+public theorem centralTrinomial_two_shift_digit_decomposition
+    (a b : ℤ) (c : ℕ → ℤ) (p q m k d n : ℕ) (hp : p.Prime) (hp2 : 2 < p)
+    (hm : m < p - 1) (hd : d < p)
+    (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + d) :
+    let T := centralTrinomial a b
+    let s := p - d
+    (∑ i ∈ Finset.range 3, c i * T (n + i)) ≡
+      T q * (T m * T (p - 1) ^ k * (∑ i ∈ Finset.range (min 2 (s - 1) + 1), c i * T (d + i)) +
+        T (m + 1) * (if s = 1 then c 1 + c 2 * b else if s = 2 then c 2 else 0)) [ZMOD p] := by
+  intro T s
+  have hzero : T 0 = 1 := centralTrinomial_zero a b
+  have hone : T 1 = b := centralTrinomial_one a b
+  have hcarry : (∑ i ∈ Finset.Icc s 2, c i * T (i - s)) =
+      (if s = 1 then c 1 + c 2 * b else if s = 2 then c 2 else 0) := by
+    by_cases h₁ : s = 1
+    · simp [h₁, show Finset.Icc (1 : ℕ) 2 = {1, 2} by decide, hzero, hone]
+    by_cases h₂ : s = 2
+    · simp [h₂, hzero]
+    have hs : 2 < s := by dsimp only [s]; omega
+    rw [Finset.Icc_eq_empty_of_lt hs, Finset.sum_empty, ite_eq_right h₁, ite_eq_right h₂]
+  rw [← hcarry]
+  exact linearCombination_digit_decomposition_of_append_digit T hzero c 2 p q m k d n
+    hp hp2 hm hd hn (centralTrinomial_append_digit a b hp)
 
 end MetaMathlibExt

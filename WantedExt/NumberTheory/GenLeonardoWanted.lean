@@ -16,94 +16,14 @@ public import Mathlib.Tactic.Ring
 public import MathlibExt.NumberTheory.GenLeonardo
 public import WantedExt.NumberTheory.LeonardoPWanted
 public import MathlibExt.NumberTheory.GenLeonardoGenLeonardoBinomialAlternating
+public import MathlibExt.NumberTheory.GenLeonardoEqLeonardoPKOne
+public import MathlibExt.NumberTheory.GenLeonardoRecurrence
+public import MathlibExt.NumberTheory.GenLeonardoEvenBinomial
+public import MathlibExt.NumberTheory.GenLeonardoGenLeonardoBinomialSteps
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Generalized Leonardo numbers as Leonardo $p$-numbers with $p = 1$.** For all natural numbers
-$k$ and $n$, the generalized Leonardo number $L_{k,n}$ equals the generalized Leonardo $p$-number
-$\mathcal{L}_{1,k}(n)$; both sequences start with $1, 1$ and satisfy the recurrence
-$a_{n+2} = a_{n+1} + a_n + k$.
-
-Source: Kuhapatanakul, *Note on the Generalized Leonardo Numbers*,
-Fibonacci Quarterly 62.3 (2024), introduction; Kusrini, Putra, and
-Kuhapatanakul, *On Generalized Leonardo p-Numbers*, Journal of
-Integer Sequences 27 (2024), Article 24.4.6. -/
-public theorem_wanted genLeonardo_eq_leonardoPK_one (k n : ℕ) :
-    genLeonardo (k : ℤ) n
-      = MathlibExt.NumberTheory.LeonardoPWanted.leonardoPK 1 k n
-
-/-- **Product of a generalized Leonardo number and its dual.** Let $k$ be an integer, and let
-$L_{k,n}$ and $M_{k,n}$ denote the generalized Leonardo numbers and the dual generalized Leonardo
-numbers. For every natural number $n$,
-$$L_{k,n} M_{k,n} = (k+1) L_{k,2n+1} - k L_{k,n+3} + k\,(2k+1).$$
-
-Source: Kuhapatanakul, *Note on the Generalized Leonardo Numbers*, Fibonacci
-Quarterly (2024), Theorem 2.2 (`fq-2024-kuhapatanakul05292024-thm-2.2`). -/
-public theorem_wanted genLeonardo_mul_companion (k : ℤ) (n : ℕ) :
-    genLeonardo k n * genLeonardoCompanion k n
-      = (k + 1) * genLeonardo k (2 * n + 1) - k * genLeonardo k (n + 3)
-        + k * (2 * k + 1)
-
-/-- **Cross-product identity for generalized Leonardo numbers.** Let $k$ be an integer, and let
-$L_{k,n}$ and $M_{k,n}$ denote the generalized Leonardo numbers and the dual generalized Leonardo
-numbers. For every natural number $n \ge 1$,
-$$L_{k,n} M_{k,n+1} - L_{k,n+1} M_{k,n-1} = (k+1) L_{k,2n} - k L_{k,n} + k.$$
-
-Source: Kuhapatanakul, *Note on the Generalized Leonardo Numbers*, Fibonacci
-Quarterly (2024), Theorem 2.3 (`fq-2024-kuhapatanakul05292024-thm-2.3`). -/
-public theorem_wanted genLeonardo_cross (k : ℤ) (n : ℕ) (hn : 1 ≤ n) :
-    genLeonardo k n * genLeonardoCompanion k (n + 1)
-        - genLeonardo k (n + 1) * genLeonardoCompanion k (n - 1)
-      = (k + 1) * genLeonardo k (2 * n) - k * genLeonardo k n + k
-
-
-/-- **Even-order binomial identities for generalized Leonardo numbers.** Let $k$ be an integer,
-and let $L_{k,n}$ and $M_{k,n}$ denote the generalized Leonardo numbers and the dual generalized
-Leonardo numbers. For all natural numbers $m$ and $r$,
-$$\sum_{i=0}^{2m} \binom{2m}{i} L_{k,2i+r} = 5^m L_{k,2m+r} + k\,(5^m - 2^{2m})$$
-and
-$$\sum_{i=0}^{2m} \binom{2m}{i} M_{k,2i+r} = 5^m M_{k,2m+r} + 2k\,(5^m - 2^{2m}).$$
-
-The paper's Theorem 3.2 also states identities of odd order $n$; as printed they are false (at
-$k = n = 1$, $r = 0$ the first odd identity reads $4 = 6$).
-
-Source: Kuhapatanakul, *Note on the Generalized Leonardo Numbers*, Fibonacci
-Quarterly (2024), Theorem 3.2, even case
-(`fq-2024-kuhapatanakul05292024-thm-3.2`). -/
-public theorem_wanted genLeonardo_binomial_sum_two_mul (k : ℤ) (m r : ℕ) :
-    (∑ i ∈ Finset.range (2 * m + 1),
-        (Nat.choose (2 * m) i : ℤ) * genLeonardo k (2 * i + r)
-      = 5 ^ m * genLeonardo k (2 * m + r) + k * (5 ^ m - 2 ^ (2 * m))) ∧
-    (∑ i ∈ Finset.range (2 * m + 1),
-        (Nat.choose (2 * m) i : ℤ) * genLeonardoCompanion k (2 * i + r)
-      = 5 ^ m * genLeonardoCompanion k (2 * m + r) + 2 * k * (5 ^ m - 2 ^ (2 * m)))
-
-/-- **Binomial identities with steps three and four for generalized Leonardo numbers.** Let $k$ be
-an integer, and let $L_{k,n}$ and $M_{k,n}$ denote the generalized Leonardo numbers and the dual
-generalized Leonardo numbers. For all natural numbers $n$ and $r$,
-$$\sum_{i=0}^{n} \binom{n}{i} L_{k,3i+r} = 2^n L_{k,2n+r},$$
-$$\sum_{i=0}^{n} \binom{n}{i} M_{k,3i+r} = 2^n M_{k,2n+r},$$
-$$\sum_{i=0}^{n} \binom{n}{i} L_{k,4i+r} = 3^n L_{k,2n+r} + k\,(3^n - 2^n),$$
-and
-$$\sum_{i=0}^{n} \binom{n}{i} M_{k,4i+r} = 3^n M_{k,2n+r} + 2k\,(3^n - 2^n).$$
-
-Part (iv) of the paper's Theorem 3.4 prints the last term of the fourth identity as
-$k\,(3^n - 2^n)$, which is false at $k = n = 1$, $r = 0$; the coefficient $2k$ is the correct one,
-as in parts (ii) of Theorems 3.1–3.3.
-
-Source: Kuhapatanakul, *Note on the Generalized Leonardo Numbers*, Fibonacci
-Quarterly (2024), Theorem 3.4 (`fq-2024-kuhapatanakul05292024-thm-3.4`). -/
-public theorem_wanted genLeonardo_binomial_steps (k : ℤ) (n r : ℕ) :
-    (∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * genLeonardo k (3 * i + r)
-      = 2 ^ n * genLeonardo k (2 * n + r)) ∧
-    (∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * genLeonardoCompanion k (3 * i + r)
-      = 2 ^ n * genLeonardoCompanion k (2 * n + r)) ∧
-    (∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * genLeonardo k (4 * i + r)
-      = 3 ^ n * genLeonardo k (2 * n + r) + k * (3 ^ n - 2 ^ n)) ∧
-    (∑ i ∈ Finset.range (n + 1), (Nat.choose n i : ℤ) * genLeonardoCompanion k (4 * i + r)
-      = 3 ^ n * genLeonardoCompanion k (2 * n + r) + 2 * k * (3 ^ n - 2 ^ n))
 
 end
 

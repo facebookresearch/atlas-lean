@@ -37,10 +37,15 @@ namespace MathlibExt.Algebra.WeightedHawaiiConjectureAMR21Problem0018Wanted
 
 open Polynomial
 
-/-- Shapiro's Conjecture 11 ("Hawaiian" conjecture for `G₁`): for every real polynomial `p` of
-degree `k ≥ 2` all of whose real zeros are simple (`p.roots.Nodup`; non-real zeros are
-arbitrary), the number of real zeros of `G₁ = (k - 1) (p')² - k p p''` is at most the number of
-non-real zeros of `p`, both counted with multiplicity. -/
+/-- Shapiro's Conjecture 11, Conjecture 1.4 of Katkova, Tyaglov and Vishnyakova ("Hawaiian"
+conjecture for `G₁`): for every real polynomial `p` of degree `k ≥ 2` all of whose real zeros are
+simple (`p.roots.Nodup`; non-real zeros are arbitrary), the number of real zeros of
+`G₁ = (k - 1) (p')² - k p p''` is at most the number of non-real zeros of `p`, both counted with
+multiplicity.
+Source: B. Shapiro, Problems around polynomials: the good, the bad and the ugly..., Arnold Math. J.
+1 (2015), arXiv:1503.05295, Conjecture 11, (1.10); O. Katkova, M. Tyaglov and A. Vishnyakova, Some
+generalizations of the Hawaii conjecture and beyond, Complex Anal. Oper. Theory 19 (2025), DOI
+10.1007/s11785-025-01664-z, arXiv:2406.00686, Conjecture 1.4, (1.8). -/
 def weightedHawaiiConjecture : Prop :=
   ∀ p : ℝ[X], 2 ≤ p.natDegree → p.roots.Nodup →
     Multiset.card (((p.natDegree : ℝ) - 1) • derivative p ^ 2 -
@@ -48,21 +53,18 @@ def weightedHawaiiConjecture : Prop :=
       Multiset.card ((p.map (algebraMap ℝ ℂ)).roots.filter fun z => z.im ≠ 0)
 
 /--
-Resolved false: for `p(x) = (x² + a²)(x + a²)(x - 1)` with `a ∉ {-1, 0, 1}` (degree 4, simple real
-zeros `-a²` and `1`, non-real zeros `±ia`), Tyaglov and Atia show `(4/3) H_{3/4}[p] = [(a - 1)x -
-a(a + 1)]² [(a + 1)x + a(a - 1)]²` with `G₁ = 4 H_{3/4}[p]`, so `G₁` has four real zeros counted
-with multiplicity against two non-real zeros of `p`; Katkova, Tyaglov and Vishnyakova give
-counterexamples in every degree `n ≥ 5`. Source: B. Shapiro, Problems around polynomials: the good,
-the bad and the ugly..., Arnold Math. J. 1 (2015), arXiv:1503.05295, Conjecture 11 (B. Shapiro);
-resolution: M. Tyaglov and M. J. Atia, On the number of non-real zeroes of a homogeneous
-differential polynomial and a generalisation of the Laguerre inequalities, J. Math. Anal. Appl. 494
-(2021), no. 2, 124652, DOI 10.1016/j.jmaa.2020.124652; O. Katkova, M. Tyaglov and A. Vishnyakova,
-Some generalizations of the Hawaii conjecture and beyond, Complex Anal. Oper. Theory 19 (2025), DOI
-10.1007/s11785-025-01664-z, arXiv:2406.00686, Theorem C of Katkova–Tyaglov–Vishnyakova (attributed
-to Tyaglov–Atia and reproved in their §3): for p(x) = (x² + a²)(x + a²)(x - 1), a ∉ {-1, 0, 1},
-(4/3) H_{3/4}[p] = [(a - 1)x - a(a + 1)]² [(a + 1)x + a(a - 1)]² has Z_R = 4 > 2 = Z_C(p), where
-H_κ[p] = κ(p′)² - p p″, so that G₁ = 4 H_{3/4}[p] in degree 4; their Proposition 2.1: p(x) = (x -
-1)ⁿ + (x + 1)ⁿ is a counterexample for every n ≥ 5, https://doi.org/10.1016/j.jmaa.2020.124652.
+Resolved false: `p(x) = (x² + 4)(x + 4)(x - 1)` has degree 4, simple real zeros `-4` and `1`, and at
+most two non-real zeros, while `G₁ = 3(p′)² - 4 p p″ = 3(x - 6)²(3x + 2)²` has four real zeros
+counted with multiplicity, so the conjecture fails for `p`.
+Source: B. Shapiro, Problems around polynomials: the good, the bad and the ugly..., Arnold Math. J.
+1 (2015), arXiv:1503.05295, Conjecture 11; O. Katkova, M. Tyaglov and A. Vishnyakova, Some
+generalizations of the Hawaii conjecture and beyond, Complex Anal. Oper. Theory 19 (2025), DOI
+10.1007/s11785-025-01664-z, arXiv:2406.00686, Conjecture 1.4 (B. Shapiro); resolution: M. Tyaglov
+and M. J. Atia, On the number of non-real zeroes of a homogeneous differential polynomial and a
+generalisation of the Laguerre inequalities, J. Math. Anal. Appl. 494 (2021), no. 2, 124652, DOI
+10.1016/j.jmaa.2020.124652, the count of four real zeros (Katkova–Tyaglov–Vishnyakova, Theorem C,
+for their quartic (2.1) with `a = 2`); and Katkova–Tyaglov–Vishnyakova, §3, (3.16), the
+factorisation, as `G₁ = 4 H_{3/4}[p]` with `H_κ[p] = κ(p′)² - p p″` (1.2).
 -/
 public theorem weightedHawaiiConjecture_refuted : ¬ weightedHawaiiConjecture := by
   classical

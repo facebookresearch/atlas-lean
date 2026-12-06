@@ -28,34 +28,6 @@ vanishes modulo `p`, the reflection follows directly from the constant term.
 
 namespace MetaMathlibExt
 
-namespace generalizedMotzkin_mod_prime_symmetry
-
-open LaurentPolynomial
-
--- When the off-center coefficient vanishes, only the constant part of each factor remains.
-private theorem cast_motzkin_of_cast_a_eq_zero (a b : ℤ) (p n : ℕ)
-    (ha : (a : ZMod p) = 0) : (generalizedMotzkin a b n : ZMod p) = (b : ZMod p) ^ n := by
-  let reduce := AddMonoidAlgebra.mapRingHom ℤ (Int.castRingHom (ZMod p))
-  have hmap : reduce (trinomialLaurent a b) = C (b : ZMod p) := by
-    unfold trinomialLaurent
-    rw [← single_eq_C_mul_T a (-1), ← single_eq_C_mul_T a 1, ← single_eq_C b]
-    simp only [reduce, map_add, AddMonoidAlgebra.mapRingHom_single]
-    simp only [single_eq_C_mul_T, T_zero, mul_one]
-    change C (a : ZMod p) * T (-1) + C (b : ZMod p) + C (a : ZMod p) * T 1 = _
-    simp [ha]
-  have htwo : reduce (T 2) = (T 2 : LaurentPolynomial (ZMod p)) := by
-    change reduce (AddMonoidAlgebra.single 2 (1 : ℤ)) = AddMonoidAlgebra.single 2 1
-    simp only [reduce, AddMonoidAlgebra.mapRingHom_single, map_one]
-  change (Int.castRingHom (ZMod p)) ((trinomialLaurent a b ^ n * (1 - T 2)).coeff 0) = _
-  rw [← AddMonoidAlgebra.coeff_mapRingHom]
-  change (reduce (trinomialLaurent a b ^ n * (1 - T 2))).coeff 0 = _
-  rw [map_mul, map_pow, hmap, map_sub, map_one, htwo, mul_sub, mul_one,
-    ← (C (R := ZMod p)).map_pow, ← single_eq_C_mul_T,
-    AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply, C_apply, AddMonoidAlgebra.coeff_single]
-  norm_num [Finsupp.single_apply]
-
-end generalizedMotzkin_mod_prime_symmetry
-
 /-- **Reflection symmetry of generalized Motzkin numbers modulo $p$.** For integers $a$, $b$ let
 $M_r$ be the constant term of $(a x^{-1} + b + a x)^r (1 - x^2)$, the generalized Motzkin number.
 Let $p > 3$ be a prime and $k$ a natural number with $k \le (p - 3)/2$. Then
@@ -89,7 +61,7 @@ public theorem generalizedMotzkin_mod_prime_symmetry
   change M (p - 3 - k) = D ^ e * M k
   by_cases ha : (a : ZMod p) = 0
   · have hcast (i : ℕ) : M i = (b : ZMod p) ^ i :=
-      generalizedMotzkin_mod_prime_symmetry.cast_motzkin_of_cast_a_eq_zero a b p i ha
+      cast_motzkin_of_cast_a_eq_zero a b p i ha
     have hD : D = (b : ZMod p) ^ 2 := by simp [D, ha]
     rw [hcast, hcast, hD, ← pow_mul, ← pow_add]
     congr 1

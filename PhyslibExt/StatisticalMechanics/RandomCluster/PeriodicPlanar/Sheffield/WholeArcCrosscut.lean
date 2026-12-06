@@ -198,63 +198,6 @@ lemma jec_rayParity_eq_along_walk {a x y : Site 2}
       exact (jec_localConstancy loop hxy hx hy).trans
         (ih (fun w hw => hdisj w (by simp [hw])))
 
-/-- A lattice crosscut from `![α, c]` to `![α, d]` in the half-plane `{α ≤ x₀}` and left of `β`
-meets every walk in the half-plane from `![α, e]` (`c < e < d`) to a point `![β, f]`. -/
-lemma halfPlane_walks_intersect
-    (alpha c d e beta f : Int) (hce : c < e) (hed : e < d)
-    (crosscut : (hypercubicLattice 2).Walk ![alpha, c] ![alpha, d])
-    (escape : (hypercubicLattice 2).Walk ![alpha, e] ![beta, f])
-    (hcrossLeft : ∀ z, z ∈ crosscut.support -> alpha <= z 0)
-    (hcrossRight : ∀ z, z ∈ crosscut.support -> z 0 < beta)
-    (hescapeLeft : ∀ z, z ∈ escape.support -> alpha <= z 0) :
-    ∃ z, z ∈ crosscut.support ∧ z ∈ escape.support := by
-  by_contra hnone
-  push Not at hnone
-  have hcd : c <= d := (hce.trans hed).le
-  let ret := halfPlaneReturnPath alpha c d hcd
-  let loop : (hypercubicLattice 2).Walk ![alpha, c] ![alpha, c] :=
-    crosscut.append ret
-  have hescapeCross : ∀ z, z ∈ escape.support ->
-      z ∉ crosscut.support := by
-    intro z hzE hzC
-    exact hnone z hzC hzE
-  have hescapeRet : ∀ z, z ∈ escape.support -> z ∉ ret.support := by
-    intro z hzE hzR
-    rcases mem_halfPlaneReturnPath_of_coord_ge alpha c d hcd hzR
-        (hescapeLeft z hzE) with rfl | rfl
-    · exact hnone _ crosscut.end_mem_support hzE
-    · exact hnone _ crosscut.start_mem_support hzE
-  have hescapeLoop : ∀ z, z ∈ escape.support -> z ∉ loop.support := by
-    intro z hzE
-    change z ∉ (crosscut.append ret).support
-    rw [Walk.mem_support_append_iff]
-    push Not
-    exact ⟨hescapeCross z hzE, hescapeRet z hzE⟩
-  have hstartOdd : ¬ Even (jec_rayCount ![alpha, e] loop) := by
-    change ¬ Even (jec_rayCount ![alpha, e] (crosscut.append ret))
-    rw [jec_rayCount_append]
-    have hcrossZero : jec_rayCount ![alpha, e] crosscut = 0 := by
-      apply jec_rayCount_eq_zero_of_right
-      intro z hz
-      simpa using hcrossLeft z hz
-    rw [hcrossZero, jec_rayCount_halfPlaneReturnPath alpha c d e hcd hce hed]
-    decide
-  have halphaBeta : alpha < beta := by
-    have := hcrossRight _ crosscut.start_mem_support
-    simpa using this
-  have hendEven : Even (jec_rayCount ![beta, f] loop) := by
-    change Even (jec_rayCount ![beta, f] (crosscut.append ret))
-    apply jec_ray_even_far
-    intro z hz
-    rw [Walk.mem_support_append_iff] at hz
-    rcases hz with hz | hz
-    · have := hcrossRight z hz
-      simpa using this
-    · have := halfPlaneReturnPath_coord_le alpha c d hcd hz
-      simp only [Matrix.cons_val_zero]
-      omega
-  exact hstartOdd ((jec_rayParity_eq_along_walk loop escape hescapeLoop).2 hendEven)
-
 /-- A lattice crosscut of the half-plane meets every half-plane walk from a root between its
 endpoints to a point lying to its right, above it, or below it. -/
 lemma halfPlane_walks_intersect_of_endpoint_outside
@@ -339,6 +282,19 @@ lemma halfPlane_walks_intersect_of_endpoint_outside
       exact ⟨0, by norm_num⟩
   exact hstartOdd
     ((jec_rayParity_eq_along_walk loop escape hescapeLoop).2 hendEven)
+
+/-- A lattice crosscut from `![α, c]` to `![α, d]` in the half-plane `{α ≤ x₀}` and left of `β`
+meets every walk in the half-plane from `![α, e]` (`c < e < d`) to a point `![β, f]`. -/
+lemma halfPlane_walks_intersect
+    (alpha c d e beta f : Int) (hce : c < e) (hed : e < d)
+    (crosscut : (hypercubicLattice 2).Walk ![alpha, c] ![alpha, d])
+    (escape : (hypercubicLattice 2).Walk ![alpha, e] ![beta, f])
+    (hcrossLeft : ∀ z, z ∈ crosscut.support -> alpha <= z 0)
+    (hcrossRight : ∀ z, z ∈ crosscut.support -> z 0 < beta)
+    (hescapeLeft : ∀ z, z ∈ escape.support -> alpha <= z 0) :
+    ∃ z, z ∈ crosscut.support ∧ z ∈ escape.support :=
+  halfPlane_walks_intersect_of_endpoint_outside alpha c d e beta f hce hed crosscut escape
+    hcrossLeft hescapeLeft (Or.inl hcrossRight)
 
 end Lattice
 
