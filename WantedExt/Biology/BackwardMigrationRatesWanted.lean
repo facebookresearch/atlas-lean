@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.PopulationGenetics.Coalescent.AncestralHazards
 public import MathlibExt.Probability.Process.PoissonPointProcess
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import Mathlib.Probability.HasLaw
@@ -22,36 +23,26 @@ namespace WantedExt.Biology.BackwardMigrationRatesWanted
 
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal unitInterval
-
-/-- A coalescence in one species, or a backward migration between distinct species. -/
-abbrev Event (K : Type*) := K ⊕ {p : K × K // p.1 ≠ p.2}
+open Domains.Biology.PopulationGenetics.Coalescent.AncestralHazards (Channel backwardRate eventRate)
 
 /-- Forward migrants per unit time; `m` is an emigration fraction. -/
 def forwardFlow {K : Type*} (ν : K → ℝ → ℝ) (m : K → K → ℝ → ℝ)
     (k j : K) (t : ℝ) : ℝ := m k j t * ν k t
 
-/-- Backward `k → j` uses the forward immigrants `j → k`. -/
-noncomputable def backwardRate {K : Type*} (ν : K → ℝ → ℝ) (m : K → K → ℝ → ℝ)
-    (k j : K) (t : ℝ) : ℝ := forwardFlow ν m j k t / ν k t
-
-/-- Rates while the current lineage counts remain fixed; sizes use pairwise rate `1 / ν`. -/
-noncomputable def eventRate {K : Type*} (ν : K → ℝ → ℝ) (m : K → K → ℝ → ℝ)
-    (l : K → ℕ) : Event K → ℝ → ℝ
-  | .inl k, t => (Nat.choose (l k) 2 : ℝ) / ν k t
-  | .inr p, t => (l p.1.1 : ℝ) * backwardRate ν m p.1.1 p.1.2 t
-
-/-- Density of finite waiting times for a clock started at backward time `τ`. -/
+/-- For a rate `h` and start `τ`, the waiting-time density `h (τ + w) * exp (-∫ s in τ..τ + w, h s)`. -/
 noncomputable def waitingDensity (h : ℝ → ℝ) (τ w : ℝ) : ℝ :=
   h (τ + w) * Real.exp (-(∫ s in τ..τ + w, h s))
 
-/-- Generalized hazard inversion. An unattained threshold, and endpoint noise, give `∞`. -/
+/-- For `u ∈ (0, 1)`, the least `w ≥ 0` with `-log (1 - u) ≤ ∫ s in τ..τ + w, h s`, and `∞` if
+there is none; `∞` for `u ∈ {0, 1}`. -/
 noncomputable def inverseWaiting (h : ℝ → ℝ) (τ : ℝ) (u : unitInterval) : ℝ≥0∞ :=
   if 0 < (u : ℝ) ∧ (u : ℝ) < 1 then
     sInf {v | ∃ w : ℝ, 0 ≤ w ∧ v = ENNReal.ofReal w ∧
       -Real.log (1 - (u : ℝ)) ≤ ∫ s in τ..τ + w, h s}
   else ∞
 
-/-- First point at or after `τ`, with `∞` when the process has no such point. -/
+/-- The waiting time from `τ` to the first point of `η` at or after `τ` (the least `t - τ` with
+`η [τ, t] ≠ 0`); `∞` if there is none. -/
 noncomputable def firstWaiting (τ : ℝ) (η : Measure ℝ) : ℝ≥0∞ :=
   sInf {v | ∃ t : ℝ, τ ≤ t ∧ v = ENNReal.ofReal (t - τ) ∧ η (Icc τ t) ≠ 0}
 
@@ -68,22 +59,24 @@ noncomputable def windowLaw (h : ℝ → ℝ) (τ T : ℝ)
 
 /-- Independent continuous uniforms, one for each competing event. -/
 noncomputable def noiseLaw (K : Type*) [Fintype K] [DecidableEq K] :
-    Measure (Event K → unitInterval) := Measure.pi fun _ => volume
+    Measure (Channel K → unitInterval) := Measure.pi fun _ => volume
 
 /-- The smallest waiting time; if every clock is infinite it is infinite too. -/
-noncomputable def nextWaiting {K : Type*} (w : Event K → ℝ≥0∞) : ℝ≥0∞ :=
+noncomputable def nextWaiting {K : Type*} (w : Channel K → ℝ≥0∞) : ℝ≥0∞ :=
   ⨅ e, w e
 
 /-- Choose a finite earliest event, with arbitrary tie breaking; `none` means no event. -/
-noncomputable def nextEvent {K : Type*} (w : Event K → ℝ≥0∞) : Option (Event K) := by
+noncomputable def nextEvent {K : Type*} (w : Channel K → ℝ≥0∞) : Option (Channel K) := by
   classical
   exact if he : ∃ e, w e = nextWaiting w ∧ w e < ∞ then some he.choose else none
 
-/-- Migration rate on an interval with affine emigration and population-size functions. -/
+/-- `(a₁ + b₁ t)(a₂ + b₂ t) / (a₃ + b₃ t)`, the backward rate when the emigration fraction, the
+source size and the receiving size are affine (Eq. (5)). -/
 noncomputable def linearMigrationRate (a₁ b₁ a₂ b₂ a₃ b₃ t : ℝ) : ℝ :=
   (a₁ + b₁ * t) * (a₂ + b₂ * t) / (a₃ + b₃ * t)
 
-/-- The polynomial when the receiving population size is constant. -/
+/-- `(b₁ b₂ / a₃) X² + ((a₁ b₂ + b₁ a₂) / a₃) X + a₁ a₂ / a₃`, the expansion of
+`(a₁ + b₁ X)(a₂ + b₂ X) / a₃`. -/
 noncomputable def constantSizePolynomial (a₁ b₁ a₂ b₂ a₃ : ℝ) : Polynomial ℝ :=
   Polynomial.C (b₁ * b₂ / a₃) * Polynomial.X ^ 2 +
     Polynomial.C ((a₁ * b₂ + b₁ * a₂) / a₃) * Polynomial.X +
@@ -118,9 +111,9 @@ def_wanted backwardMigrationRates (K : Type*) [Fintype K] [DecidableEq K]
     (hm : ∀ k j t, 0 ≤ t → 0 ≤ m k j t)
     (hνmeas : ∀ k, Measurable (ν k))
     (hmmeas : ∀ k j, Measurable (m k j))
-    (hloc : ∀ (l : K → ℕ) (e : Event K) (τ T : ℝ), 0 ≤ τ → τ ≤ T →
+    (hloc : ∀ (l : K → ℕ) (e : Channel K) (τ T : ℝ), 0 ≤ τ → τ ≤ T →
       IntegrableOn (eventRate ν m l e) (Icc τ T)) :
-    {P : (K → ℕ) → ℝ → Measure (Event K → Measure ℝ) //
+    {P : (K → ℕ) → ℝ → Measure (Channel K → Measure ℝ) //
       (∀ (l : K → ℕ) (τ : ℝ) (hτ : 0 ≤ τ),
         IsProbabilityMeasure (P l τ) ∧
         iIndepFun (fun e η => η e) (P l τ) ∧
@@ -142,13 +135,13 @@ def_wanted backwardMigrationRates (K : Type*) [Fintype K] [DecidableEq K]
               (∫ s in τ..τ + w, h s) = -Real.log (1 - (u : ℝ))) ∧
             (inverseWaiting h τ u = ∞ ↔
               ¬∃ w : ℝ, 0 ≤ w ∧ -Real.log (1 - (u : ℝ)) ≤ ∫ s in τ..τ + w, h s))) ∧
-        (∀ u : Event K → unitInterval,
+        (∀ u : Channel K → unitInterval,
           let w := fun e => inverseWaiting (eventRate ν m l e) τ (u e)
           match nextEvent w with
           | none => ∀ e, w e = ∞
           | some e => w e = nextWaiting w ∧ w e < ∞ ∧ ∀ j, w e ≤ w j)) ∧
       iIndepFun (fun e u => (u e : ℝ)) (noiseLaw K) ∧
-      (∀ e : Event K, HasLaw (fun u => (u e : ℝ))
+      (∀ e : Channel K, HasLaw (fun u => (u e : ℝ))
         (volume.restrict (Ioo (0 : ℝ) 1)) (noiseLaw K)) ∧
       (∀ (k j : K) (a₁ b₁ a₂ b₂ a₃ b₃ L R : ℝ),
         (∀ t ∈ Icc L R, m j k t = a₁ + b₁ * t ∧
