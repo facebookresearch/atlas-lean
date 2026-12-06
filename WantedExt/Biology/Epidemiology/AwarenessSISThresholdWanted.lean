@@ -6,7 +6,14 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.ODE.Basic
+public import Mathlib.Order.Monotone.Basic
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+
+/-!
 # Epidemic threshold of SIS with contact, local and global awareness
 
 An SIS infection spreads on an uncorrelated network with degree distribution `P` over the
@@ -23,34 +30,22 @@ infected node, the heterogeneous mean-field equations are
 `dρ_k/dt = -ρ_k + λ k ψ(k) (1 - ρ_k) Θ (1 - αΘ) (1 - βρ)
   - λα ψ(k) (1 - ρ_k) (1 - βρ) Θ (1 - Θ)`,
 
-with `ρ = ∑_k P(k) ρ_k` (`awarenessField`, with `γ = 1` built in).
+with `ρ = ∑_k P(k) ρ_k`.
 
 With `⟨k²ψ(k)⟩ > α⟨kψ(k)⟩`, the infection-free equilibrium `ρ ≡ 0` is locally
 asymptotically stable if `λ < λc` and unstable if `λ > λc`, where
-`λc = ⟨k⟩ / (⟨k²ψ(k)⟩ - α⟨kψ(k)⟩)` (`threshold`). In particular `λc` does not depend on
-the global awareness `β` (it is not an argument of `threshold`), is strictly increasing in
-the local awareness `α` on its domain in `[0, 1]`, and for `α = 0`, `ψ ≡ 1` reduces to the
-classical threshold `λc = ⟨k⟩ / ⟨k²⟩`. The linear-algebra fact used for the Jacobian at
-the infection-free equilibrium is the rank-one perturbation formula for the determinant of
-a diagonal matrix plus a rank-one term. All of these are the conjuncts of the single
-`epidemic_threshold` below.
+`λc = ⟨k⟩ / (⟨k²ψ(k)⟩ - α⟨kψ(k)⟩)`. In particular `λc` does not depend on the global
+awareness `β`, is strictly increasing in the local awareness `α` on its domain in `[0, 1]`,
+and for `α = 0`, `ψ ≡ 1` reduces to the classical threshold `λc = ⟨k⟩ / ⟨k²⟩`.
 
 The degree distribution `P`, the nonemptiness of the degree range and `λ ≥ 0` are the
-source's standing assumptions, made explicit in `AwarenessSIS` and `hlam`; the critical case
-`λ = λc` is not covered, as in the source.
+source's standing assumptions; the critical case `λ = λc` is not covered, as in the source.
 
 Sources: Q. Wu, X. Fu, M. Small, X.-J. Xu, "The impact of awareness on epidemic spreading
 in networks", Chaos 22 (2012) 013101, Section II (admission rate, Eq. 2; mean-field
 equations, Eq. 9) and Section III (Lemma 1, Jacobian `J₀`, threshold Eq. 11),
 https://doi.org/10.1063/1.3673573.
 -/
-module
-
-public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.ODE.Basic
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import Mathlib.Order.Monotone.Basic
-public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
 @[expose] public section
 
@@ -58,7 +53,8 @@ namespace WantedExt.Biology.Epidemiology.AwarenessSISThresholdWanted
 
 open Filter Topology
 
-/-- Mean degree `⟨k⟩ = ∑ k, P k * k` over the degrees `1, …, n`. -/
+/-- Mean degree `⟨k⟩ = ∑_k k P(k)` over the degrees `k = 1, …, n` (the degree class
+`k : Fin n` has degree `k + 1`). -/
 noncomputable def meanDegree (n : ℕ) (P : Fin n → ℝ) : ℝ :=
   ∑ k, P k * ((k.val : ℝ) + 1)
 
@@ -66,7 +62,8 @@ noncomputable def meanDegree (n : ℕ) (P : Fin n → ℝ) : ℝ :=
 noncomputable def prevalence (n : ℕ) (P : Fin n → ℝ) (ρ : Fin n → ℝ) : ℝ :=
   ∑ k, P k * ρ k
 
-/-- Edge-weighted prevalence `Θ = (∑ k, k * P k * ρ k) / ⟨k⟩`. -/
+/-- Edge-weighted prevalence `Θ = (∑_k k P(k) ρ_k) / ⟨k⟩` over the degrees `k = 1, …, n`
+(the degree class `k : Fin n` has degree `k + 1`). -/
 noncomputable def edgePrevalence (n : ℕ) (P : Fin n → ℝ) (ρ : Fin n → ℝ) : ℝ :=
   (∑ k, ((k.val : ℝ) + 1) * P k * ρ k) / meanDegree n P
 
@@ -81,16 +78,17 @@ noncomputable def awarenessField (n : ℕ) (P : Fin n → ℝ) (ψ : ℕ → ℝ
   (-ρ k) + lam * deg * ψ (k.val + 1) * (1 - ρ k) * Θ * (1 - α * Θ) * (1 - β * ρbar)
     - lam * α * ψ (k.val + 1) * (1 - ρ k) * (1 - β * ρbar) * Θ * (1 - Θ)
 
-/-- The moment `⟨k²ψ(k)⟩ = ∑ k, P k * k² * ψ k`. -/
+/-- The moment `⟨k²ψ(k)⟩ = ∑_k P(k) k² ψ(k)` over the degrees `k = 1, …, n`
+(the degree class `k : Fin n` has degree `k + 1`). -/
 noncomputable def degSqPsiMoment (n : ℕ) (P : Fin n → ℝ) (ψ : ℕ → ℝ) : ℝ :=
   ∑ k, P k * ((k.val : ℝ) + 1) ^ 2 * ψ (k.val + 1)
 
-/-- The moment `⟨kψ(k)⟩ = ∑ k, P k * k * ψ k`. -/
+/-- The moment `⟨kψ(k)⟩ = ∑_k P(k) k ψ(k)` over the degrees `k = 1, …, n`
+(the degree class `k : Fin n` has degree `k + 1`). -/
 noncomputable def degPsiMoment (n : ℕ) (P : Fin n → ℝ) (ψ : ℕ → ℝ) : ℝ :=
   ∑ k, P k * ((k.val : ℝ) + 1) * ψ (k.val + 1)
 
-/-- The epidemic threshold `λc = ⟨k⟩ / (⟨k²ψ(k)⟩ - α⟨kψ(k)⟩)` (Eq. 11 of the source).
-It takes no `β`: the threshold does not depend on the global awareness. -/
+/-- The epidemic threshold `λc = ⟨k⟩ / (⟨k²ψ(k)⟩ - α⟨kψ(k)⟩)` (Eq. 11 of the source). -/
 noncomputable def threshold (n : ℕ) (P : Fin n → ℝ) (ψ : ℕ → ℝ) (α : ℝ) : ℝ :=
   meanDegree n P / (degSqPsiMoment n P ψ - α * degPsiMoment n P ψ)
 
@@ -108,14 +106,17 @@ structure AwarenessSIS (n : ℕ) (P : Fin n → ℝ) (ψ : ℕ → ℝ) (α β :
   alpha_mem : α ∈ Set.Icc (0 : ℝ) 1
   beta_mem : β ∈ Set.Icc (0 : ℝ) 1
 
-/-- Lyapunov stability of `e` for the solutions of `x' = F x` on `[0, ∞)` staying in `D`. -/
+/-- Lyapunov stability of `e` for the solutions of `x' = F x` on `[0, ∞)` staying in `D`: for
+every `ε > 0` there is `δ > 0` such that every such solution with `‖x(0) - e‖ < δ` has
+`‖x(t) - e‖ < ε` for all `t ≥ 0`. -/
 def LyapunovStable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (F : V → V) (D : Set V) (e : V) : Prop :=
   ∀ ε > 0, ∃ δ > 0, ∀ x : ℝ → V, IsIntegralCurveOn x (fun _ => F) (Set.Ici 0) →
     (∀ t, 0 ≤ t → x t ∈ D) → dist (x 0) e < δ → ∀ t, 0 ≤ t → dist (x t) e < ε
 
-/-- Local asymptotic stability of `e`: Lyapunov stability plus attraction of the solutions
-staying in `D` that start in some ball around `e`. -/
+/-- Local asymptotic stability of `e`: Lyapunov stability, and some `δ > 0` such that every
+solution of `x' = F x` on `[0, ∞)` staying in `D` with `‖x(0) - e‖ < δ` tends to `e` as
+`t → ∞`. -/
 def LocallyAsymptoticallyStable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (F : V → V) (D : Set V) (e : V) : Prop :=
   LyapunovStable F D e ∧ ∃ δ > 0, ∀ x : ℝ → V,
@@ -132,8 +133,8 @@ Fu, Small and Xu (2012), threshold Eq. 11: with `⟨k²ψ(k)⟩ > α⟨kψ(k)⟩
 `0 ≤ λ` (`hlam`), `ρ ≡ 0` is an equilibrium of the mean-field equations (Eq. 9); it is
 locally asymptotically stable in `[0, 1]ⁿ` if `λ < λc` and unstable if `λ > λc`; `λc`
 is strictly increasing in `α` on its domain in `[0, 1]`; for `α = 0`, `ψ ≡ 1` it is the
-classical threshold `⟨k⟩ / ⟨k²⟩`; and the determinant of a diagonal matrix plus a
-rank-one term is `∏ υ_i + ∑_i σ_i l_i ∏_{m ≠ i} υ_m` (Lemma 1). `λc` takes no `β`.
+classical threshold `⟨k⟩ / ⟨k²⟩`. Stability and instability concern the solutions that stay
+in `[0, 1]ⁿ`.
 
 Source: Wu, Fu, Small and Xu (2012), Sections II–III. -/
 theorem_wanted epidemic_threshold (n : ℕ) (P : Fin n → ℝ) (ψ : ℕ → ℝ)
@@ -147,9 +148,6 @@ theorem_wanted epidemic_threshold (n : ℕ) (P : Fin n → ℝ) (ψ : ℕ → �
     StrictMonoOn (threshold n P ψ)
       {α | α ∈ Set.Icc (0 : ℝ) 1 ∧ α * degPsiMoment n P ψ < degSqPsiMoment n P ψ} ∧
     threshold n P (fun _ => 1) 0
-      = meanDegree n P / (∑ k, P k * ((k.val : ℝ) + 1) ^ 2) ∧
-    ∀ (υ σ l : Fin n → ℝ),
-      Matrix.det (fun i j : Fin n => (if i = j then υ i else 0) + σ i * l j)
-        = (∏ i, υ i) + ∑ i, σ i * l i * ∏ m ∈ Finset.univ.erase i, υ m
+      = meanDegree n P / (∑ k, P k * ((k.val : ℝ) + 1) ^ 2)
 
 end WantedExt.Biology.Epidemiology.AwarenessSISThresholdWanted
