@@ -22,14 +22,6 @@ $$
 
 The current involves the kinetic momentum $-i\hbar\nabla-qA$, not the canonical momentum $-i\hbar\nabla$; this is Feynman's distinction between the two kinds of momentum, and it makes $J$ invariant under [gauge transformations](gauge-covariance-of-the-schrodinger-equation.md). Integrating the continuity equation over a region shows that probability leaves it only through its boundary. In one dimension without fields and for a stationary state, $J$ is constant in $x$, which is the conservation of current across a potential step.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Write $D=-i\hbar\nabla-qA$ and $L\psi=\frac1{2m}D\cdot D\psi+q\varphi\psi$. Then $\partial_t\rho=2\operatorname{Re}(\overline\psi\,\partial_t\psi)=\frac2\hbar\operatorname{Im}(\overline\psi\,L\psi)$, and $\operatorname{Im}(\overline\psi\,q\varphi\psi)=0$ because $\varphi$ is real. Since $\overline{D\psi}=i\hbar\nabla\overline\psi-qA\overline\psi$, the product rule gives the pointwise identity
