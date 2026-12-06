@@ -22981,6 +22981,7 @@
   "WantedExt/Biology/Ecology/ColeParadoxWanted": {"to": "Biology/population-dynamics", "title": "Life tables"},
   "WantedExt/Biology/Ecology/EigenvalueSensitivityWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/Ecology/FisherReproductiveValueWanted": {"to": "Biology/population-dynamics", "title": "Life tables"},
+  "WantedExt/Biology/Ecology/FundamentalMatrixMomentsWanted": {"to": "Biology/population-dynamics", "title": "Life tables"},
   "WantedExt/Biology/Ecology/FurstenbergKestenWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/Ecology/HamiltonForceOfSelectionWanted": {"to": "Biology/population-dynamics", "title": "Life tables"},
   "WantedExt/Biology/Ecology/HawkDoveWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
