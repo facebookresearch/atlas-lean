@@ -2,7 +2,9 @@
 
 Let $K$ be a convex polygon in $\mathbb{R}^2$ with $m$ vertices, stored as an array in cyclic order, and let $p$ be a point outside $K$. Each of the two lines through $p$ that support $K$ (pass through a vertex of $K$ with $K$ on one side) can be computed with $O(\log m)$ orientation tests, by a variant of binary search over the vertex array.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Direction of three points](../orientation-and-segment-intersection-tests/direction.md)
 
