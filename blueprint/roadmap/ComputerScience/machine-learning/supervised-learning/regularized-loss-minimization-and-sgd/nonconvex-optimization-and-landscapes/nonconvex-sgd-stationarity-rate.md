@@ -35,16 +35,6 @@ Consider the stochastic gradient recursion $x_{t+1} = x_t - \gamma_t g(x_t, \xi_
 - [Pointwise unbiased stochastic gradient oracle](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/nonconvex-stochastic-gradients/pointwise-unbiased-stochastic-gradient-oracle.md)
 - [Nonconvex ABC expected smoothness](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/nonconvex-stochastic-gradients/nonconvex-abc-expected-smoothness.md)
 
-## Expansion
-
-When $\Delta_0 > 0$, taking $\tilde{D} = D_f$ in part 2 gives the tuned bound
-
-$$
-\mathbb{E}\bigl[\|\nabla f(x_R)\|_2^2\bigr] \le \frac{2 L \Delta_0}{T} + 2 \sigma \sqrt{\frac{2 L \Delta_0}{T}},
-$$
-
-a consequence of Corollary 2.2 rather than a statement of it.
-
 ## Sources
 
 - S. Ghadimi and G. Lan, *Stochastic first- and zeroth-order methods for nonconvex stochastic programming*, SIAM Journal on Optimization 23(4) (2013), 2341–2368, Theorem 2.1 and Corollary 2.2. <https://doi.org/10.1137/120880811>
