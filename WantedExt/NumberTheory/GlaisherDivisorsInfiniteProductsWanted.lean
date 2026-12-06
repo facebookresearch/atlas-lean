@@ -23,6 +23,7 @@ public import MathlibExt.RingTheory.PowerSeries.PowerRecursion
 public import MathlibExt.RingTheory.PowerSeries.PowerRecursionZPow
 public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorProduct
 public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorPowRecursion
+public import MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherPartitionRecurrences
 
 /-!
 # Glaisher's divisors and infinite products: wishlist
@@ -38,6 +39,9 @@ hypothesis. Glaisher's divisor functions `d_A, …, d_G` and `σ̄₃`, `σ̃₃
 sums displayed in the paper's introduction; they are written inline below (local
 notation), with the paper's convention `σ(r) = 0` unless `r` is a positive integer.
 Infinite sums over `j` are truncated at a bound past which every term vanishes.
+
+The theorem `MetaMathlibExt.glaisher_partition_recurrences` is proved in
+`MathlibExt.NumberTheory.GlaisherDivisorsInfiniteProductsGlaisherPartitionRecurrences`.
 -/
 
 open PowerSeries
@@ -124,34 +128,6 @@ public theorem_wanted glaisher_divisors_series_divisor_recurrences (n : ℕ) :
     (n : ℤ) * ((Set.ncard {k : ℕ | k * (k + 1) / 2 = n} : ℕ) : ℤ) =
       ∑ i ∈ Finset.Icc 1 n, (dF i) * ((Set.ncard {k : ℕ | k * (k + 1) / 2 = n - i} : ℕ) : ℤ) ∧
     (n : ℤ) * pd n = ∑ i ∈ Finset.Icc 1 n, (dG i) * pd (n - i)
-
-/-- **Recurrences for partitions into even or distinct parts and for overpartitions.** Let $n$
-be a natural number. Let $p_e(m)$, $p_o(m)$ and $p_d(m)$ be the numbers of partitions of $m$
-into even parts, into odd parts and into distinct parts, and let $\bar p(m)$ be the number of
-overpartitions of $m$. For a positive integer $m$, write $\sigma(m)$ for the sum of the divisors
-of $m$, $\sigma(m/2)$ for $\sigma$ evaluated at $m/2$ when $m$ is even and for $0$ when $m$ is
-odd, $d_B(m)$ and $d_C(m)$ for the sums of the odd and of the even divisors of $m$, $d_D(m)$ for
-the sum of the divisors $d$ of $m$ with $m/d$ odd, and $d_G(m) = \sum_{d \mid m} (-1)^{m/d-1} d$.
-Then, with every sum running over $1 \le i \le n$,
-$n\,p_e(n) = \sum_i d_C(i)\,p_e(n-i) = 2\sum_i \sigma(i/2)\,p_e(n-i)$,
-$n\,p_d(n) = \sum_i d_B(i)\,p_o(n-i) = \sum_i d_G(i)\,p_d(n-i) =
-\sum_i (\sigma(i) - 2\sigma(i/2))\,p_d(n-i)$, and
-$n\,\bar p(n) = 2\sum_i d_D(i)\,\bar p(n-i) = 2\sum_i (\sigma(i) - \sigma(i/2))\,\bar p(n-i)$.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 10
-(`jis-2024-24.1.6-thm-10`). -/
-public theorem_wanted glaisher_partition_recurrences (n : ℕ) :
-    ((n : ℤ) * pe n = ∑ i ∈ Finset.Icc 1 n, (dC i) * pe (n - i) ∧
-      ∑ i ∈ Finset.Icc 1 n, (dC i) * pe (n - i) =
-        2 * ∑ i ∈ Finset.Icc 1 n, (σdiv 2 i) * pe (n - i)) ∧
-    ((n : ℤ) * pd n = ∑ i ∈ Finset.Icc 1 n, (dB i) * po (n - i) ∧
-      ∑ i ∈ Finset.Icc 1 n, (dB i) * po (n - i) = ∑ i ∈ Finset.Icc 1 n, (dG i) * pd (n - i) ∧
-      ∑ i ∈ Finset.Icc 1 n, (dG i) * pd (n - i) =
-        ∑ i ∈ Finset.Icc 1 n, ((σ₁ i) - 2 * σdiv 2 i) * pd (n - i)) ∧
-    ((n : ℤ) * pbar n = 2 * ∑ i ∈ Finset.Icc 1 n, (dD i) * pbar (n - i) ∧
-      2 * ∑ i ∈ Finset.Icc 1 n, (dD i) * pbar (n - i) =
-        2 * ∑ i ∈ Finset.Icc 1 n, ((σ₁ i) - σdiv 2 i) * pbar (n - i))
 
 /-- **Recurrences for sums of squares and sums of triangular numbers.** Let $m \ge 1$ be an
 integer. For $n \ge 0$, let $r_m(n)$ be the number of $x \in \mathbb{Z}^m$ with
