@@ -1,0 +1,120 @@
+{
+  "schema": "finite-cube-cut-prerequisites-source/v1",
+  "scope": "Original ordered finite tensor cubes, proper retained-cut geometry, and the constructed simplicial latching index and colimit comparisons.",
+  "provenance": "Original mathematical sources adapted into Atlas with source author attribution and exact body/postimage hashes. These rows do not assert a shared upstream pin.",
+  "body_hash_definition": "SHA-256 starting at the first module declaration, or at the first import for a classic source.",
+  "qualification": {
+    "lean": "4.36.0",
+    "production_sources": 8,
+    "public_clients": 1,
+    "type_axiom_readbacks": 19,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "compiler": "Shared bounded SDK36 compiler: one thread, 8192 MiB, kernel checking, hasSorry rejected, warnings as errors.",
+    "full_build": "Delegated to Atlas CI."
+  },
+  "sources": [
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Unbiased/OrderedTensor.lean",
+      "original_source_sha256": "803846cbde884b78a5fe20683a1101516d5e3fdd7cd3de3b8495bf810afe8824",
+      "original_body_sha256": "803846cbde884b78a5fe20683a1101516d5e3fdd7cd3de3b8495bf810afe8824",
+      "published_sha256": "c81e1ef3656395badbf300fe466fbbab4e11b6ad8bd3bedd32c56a095c6576af",
+      "published_body_sha256": "803846cbde884b78a5fe20683a1101516d5e3fdd7cd3de3b8495bf810afe8824",
+      "lean_lines": 137,
+      "original_author_lines": [],
+      "adaptation": "Original module body retained with the required Meta header and SDK36 module visibility."
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplexCategory/RezkSharpDegeneracyCuts.lean",
+      "original_source_sha256": "3a8f7b4f75b56e701bd15722edfaa2f24b95fc602a74c9f49930d84d45947fc3",
+      "original_body_sha256": "5ae5a8d66a2ecc0153a510f2c19e2384b580620eb6de3f5489a109e7de4b3837",
+      "published_sha256": "2408084e7360386c642069e75e0fa517c0e4d5151539d4cac0dafd990d4c9d16",
+      "published_body_sha256": "5ae5a8d66a2ecc0153a510f2c19e2384b580620eb6de3f5489a109e7de4b3837",
+      "lean_lines": 235,
+      "original_author_lines": [
+        "Author: @toskua"
+      ],
+      "adaptation": "Original module body retained with the required Meta header and SDK36 module visibility."
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplexCategory/IntervalRepresentation.lean",
+      "original_source_sha256": "e48328cb827a310e71e4fd081a3ee02948c1422a8d19c5e788e469da170d5c40",
+      "original_body_sha256": "395bb41e12e3f4d00d2442ca6512dd2bba47e8cd124c242c1155ef39b65ffdef",
+      "published_sha256": "49ad911eda6ecbb6d75067479758b61f3c7e935fd22b93e3bb89cbf0126e7673",
+      "published_body_sha256": "395bb41e12e3f4d00d2442ca6512dd2bba47e8cd124c242c1155ef39b65ffdef",
+      "lean_lines": 235,
+      "original_author_lines": [
+        "Author: @toskua"
+      ],
+      "adaptation": "Original module body retained with the required Meta header and SDK36 module visibility."
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplicialSet/ProperSubsetCutData.lean",
+      "original_source_sha256": "929a5e092e788fd2374d01130bf2f323e0bcef533cd1195940790ce5f9a662ce",
+      "original_body_sha256": "11c960c018144f78ca535e1e9145907293f5695953b276c78d0e5929c564dbe0",
+      "published_sha256": "b64f6d0e7d6b09bff9bee0ffbf2cdd94f18a02f17ff8928bbdf8447cc4a3d9fb",
+      "published_body_sha256": "620a46b2193033df71c356a7f01ad7bd2d7bb7bd15fc2b13ef7acfd60713813c",
+      "lean_lines": 221,
+      "original_author_lines": [
+        "Author: @toskua"
+      ],
+      "adaptation": "Original finite proper-cut index and diagram maps retained; the Fintype predicate is supplied explicitly for SDK36 inference; required Meta header added."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/FiniteCube.lean",
+      "original_source_sha256": "a54e747571f388e6ebd8b6ce568cabc61cae6bcc639c89e5862da67c8bc624d3",
+      "original_body_sha256": "a54e747571f388e6ebd8b6ce568cabc61cae6bcc639c89e5862da67c8bc624d3",
+      "published_sha256": "f95b7a00c0e88b0d7b712146f32fb5a884b43765b78aa056aba10f926da92461",
+      "published_body_sha256": "e380cf566dd445922f6352b790f81f27a5049b68ee1a1cf240cc5292b98a4a76",
+      "lean_lines": 482,
+      "original_author_lines": [],
+      "adaptation": "Original ordered subset geometry, family/tensor cube maps, and boundary universal property extracted. Direct OrderedTensor import replaces unrelated OfSymmetric infrastructure; all retained maps and dimension-zero data are unchanged."
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplexCategory/OrderedCutsToNativeLatchingIndex.lean",
+      "original_source_sha256": "2333a19da50c2f8cfe624b1f2db194092d78cbe66220dfef9084b0b77cec2fad",
+      "original_body_sha256": "cbafa479df565d9a4b7f353ebce14fb37dbe75bf668d864fdad46516bb552ae5",
+      "published_sha256": "a1943f9ca666611d0f43eb469c2067761c749148bfc241e6199f1cb7ac1e97ce",
+      "published_body_sha256": "27ee3b614b6f0e26932b1ac9923c135896731cbb375b0c4d241d271991933314",
+      "lean_lines": 207,
+      "original_author_lines": [
+        "Author: @toskua"
+      ],
+      "adaptation": "Original module body retained with the required Meta header and SDK36 module visibility."
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplexCategory/NativeLatchingCutIndexEquivalence.lean",
+      "original_source_sha256": "45f626a711bc26861cb67c1710bd858e7f5f8da77e25eebc1ac43b68a369b12b",
+      "original_body_sha256": "d9278ef6899f1b4aef2c6d90acbf247589c0d583ed5a136f3d43f60891d7fe11",
+      "published_sha256": "63b65893decf02048c2500d791c0ab02193e7664ea0d17fa65b570d1b9d06576",
+      "published_body_sha256": "d5fc45999820a672046fb86e9b1d7f4f2268625a01e0df58783c7d562cacf48c",
+      "lean_lines": 176,
+      "original_author_lines": [
+        "Author: @toskua"
+      ],
+      "adaptation": "Original module body retained with the required Meta header and SDK36 module visibility."
+    },
+    {
+      "path": "MathlibExt/AlgebraicTopology/SimplexCategory/OrderedCutNativeLatchingColimit.lean",
+      "original_source_sha256": "908a36ce29634bfe8e125ff81e6ca6962696ef4484acaab81cf7341122d75faf",
+      "original_body_sha256": "a9080e8f1ffef4b28fea23b9fc292ebb09cb7a4f1294b050239952fb5c2694c8",
+      "published_sha256": "783b524e93438545d473f238d6c0ec54052edd002885b1a252be331d2fd97c77",
+      "published_body_sha256": "1c4655f70303bdf38b686fb29f2763414163fe6dc14dcb9c5f98e617255b0f4a",
+      "lean_lines": 159,
+      "original_author_lines": [
+        "Author: @toskua"
+      ],
+      "adaptation": "Original module body retained with the required Meta header and SDK36 module visibility."
+    },
+    {
+      "path": "MathlibExtTest/CategoryTheory/Monoidal/FiniteCubeCutContracts.lean",
+      "provenance_kind": "new-public-client",
+      "published_sha256": "d00f1df77ffb838aee345c9fb3bac3c5fc1fe259079fb2385b6e2292ac094239",
+      "lean_lines": 79,
+      "purpose": "All-coordinate tensor maps, proper subsets in infinite ambient types, index round trips, original cut legs, simplicial naturality and degree zero."
+    }
+  ]
+}
