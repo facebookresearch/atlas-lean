@@ -13,3 +13,4 @@
 - [Smooth isometric immersion of a closed surface into Euclidean four-space](closed-surface-isometric-immersion-in-four-space.md)
 
 - [A smooth metric on a square with no local isometric immersion in three-space](smooth-local-metric-no-immersion-in-three-space.md)
+- [Lifting an immersed curve through a real projective blow-up](lifting-a-curve-through-the-real-blow-up.md)
