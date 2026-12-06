@@ -22728,6 +22728,7 @@
   "WantedExt/Analysis/WirsingConstantWanted": {"to": "NumberTheory/continued-fractions-expansions", "title": "Gauss–Kuzmin–Wirsing operator"},
   "WantedExt/Biology/AhoTreeCharacterizationWanted": {"to": "Biology/phylogenetics", "title": "Best match graphs and orthology"},
   "WantedExt/Biology/AnisotropicParallelLinesWanted": {"to": "Biology/pattern-formation", "title": "Chemotaxis, collective alignment and reaction-diffusion wavetrains"},
+  "WantedExt/Biology/AsymptomaticContactProcessWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/AsynchronousHIndexCorenessWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/AttractorsReachabilityWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Time-delay Boolean networks"},
   "WantedExt/Biology/AutocatalyticZymogenActivationWanted": {"to": "Biology/systems-biology/parameter-estimation-for-dynamic-models", "title": "Model reduction and identifiability"},
