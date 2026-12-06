@@ -63,3 +63,8 @@
 - [Cascade transcript from its first message](transcript-eq-scanl.md)
 - [Membership in the generator set](mem-generators-iff.md)
 - [Security as absence of a cancelling word](secure-iff-no-product.md)
+- [Term](term.md)
+- [Inference Rule](inference-rule.md)
+- [Instantiate](instantiate-2.md)
+- [Derivation](derivation.md)
+- [Intruder Deduction Problem](intruder-deduction-problem.md)
