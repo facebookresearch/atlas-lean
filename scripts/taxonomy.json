@@ -22690,6 +22690,7 @@
   "WantedExt/Analysis/SpecialFunctions/ChristolHypergeometricIntegralityWanted": {"to": "Analysis/special-functions/hypergeometric-functions", "title": "Christol's criterion for N-integrality of hypergeometric series"},
   "WantedExt/Analysis/SpecialFunctions/RamanujanMasterTheoremWanted": {"to": "Analysis/harmonic-analysis/integral-transforms", "title": "Ramanujan's master theorem"},
   "WantedExt/Analysis/SpectralProjectorsWanted": {"to": "Analysis/numerical-analysis", "title": "Eigenvalue error bounds"},
+  "WantedExt/Analysis/SubspaceIterationWanted": {"to": "Analysis/numerical-analysis", "title": "Eigenvalue error bounds"},
   "WantedExt/Analysis/SupremumOfSelectorProcessesWanted": {"to": "Probability/high-dimensional-probability", "title": "Suprema of selector and empirical processes"},
   "WantedExt/Analysis/TenMartiniWanted": {"to": "Analysis/operator-theory/spectral-theory", "title": "Almost Mathieu operator"},
   "WantedExt/Analysis/TuranPowerSumLowerBoundErdosProblem519Wanted": {"to": "Analysis/inequalities", "title": "Turán's power sum method"},
