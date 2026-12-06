@@ -34,3 +34,19 @@ Functions on R^n: partial derivatives, gradients, Jacobians, Hessians, implicit 
 - [Poincaré lemma for differential forms](poincar-lemma-for-differential-forms/README.md)
 
 - [Poincare lemma for differential forms](poincare-lemma-for-differential-forms/README.md)
+
+- [Is Star Shaped](is-star-shaped.md)
+
+- [Chart Domain model space](chart-domain-model-space.md)
+
+- [Chart Form model space apply](chart-form-model-space-apply.md)
+
+- [Eval CLM](eval-clm.md)
+
+- [Interval Integrable radial](interval-integrable-radial.md)
+
+- [Radial Homotopy](radial-homotopy.md)
+
+- [Radial Homotopy apply](radial-homotopy-apply.md)
+
+- [Seg](seg.md)

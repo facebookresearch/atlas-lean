@@ -27,12 +27,14 @@ $$
 
 Integrating gives its value at $1$ minus its value at $0$. For $k\ge1$ these are $\omega_x(v_1,\ldots,v_k)$ and zero. For functions, integrate the derivative of $f(h_t(x))$ instead. For example, on the plane with centre $0$, $K_2(dx\wedge dy)=(x\,dy-y\,dx)/2$; differentiating recovers the area form, including its sign.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Smooth forms on an open set, in the identity chart](../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/smooth-forms.md)
 - [Exterior differentiation, in the identity chart](../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/exterior-derivative.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Evaluation of the exterior derivative on fixed vectors](../../calculus-in-normed-spaces/exterior-derivative-on-fixed-vectors.md)
 - [Smoothness of fixed-interval integrals](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/smoothness-of-fixed-interval-integrals.md)
