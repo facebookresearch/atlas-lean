@@ -58,8 +58,7 @@ example :
       ∀ a, 1 / 10 + ∑ y, ∑ s, w s y * L s (π y) ≤ ∑ y, ∑ s, w s y * L s a) ∧
     (∃ a : Fin 2, (∀ a', ∑ y, ∑ s, w s y * L s a ≤ ∑ y, ∑ s, w s y * L s a') ∧
       ∀ π : Fin 2 → Fin 2, ∑ y, ∑ s, w s y * L s a ≤ 1 / 10 + ∑ y, ∑ s, w s y * L s (π y)) := by
-  obtain ⟨-, hbuy, hskip⟩ := break_even_price w L (1 / 10)
-  exact ⟨hbuy.2 breakEvenPrice_eq.ge, hskip.2 breakEvenPrice_eq.le⟩
+  exact (break_even_price w L (1 / 10)).2.2.2 breakEvenPrice_eq.symm
 
 -- Negative witness: at the fee `1/5`, above the break-even price, no plan that buys is optimal.
 example : ¬ ∃ π : Fin 2 → Fin 2, (∀ π' : Fin 2 → Fin 2, 1 / 5 + ∑ y, ∑ s, w s y * L s (π y) ≤
