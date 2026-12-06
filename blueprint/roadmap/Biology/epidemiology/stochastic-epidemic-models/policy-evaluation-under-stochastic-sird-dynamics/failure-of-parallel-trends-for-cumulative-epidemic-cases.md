@@ -10,13 +10,13 @@ $$\sum_{s=t^*}^{t}\Bigl\{E\bigl[E[\Delta C_s(0) \mid F_{t^*-1}, D = 1] \bigm| D 
 
 relative to $\mathrm{ATT}^C_t$. The bias is zero when the distribution of the pre-policy epidemic state $F_{t^*-1}$ is the same in treated and untreated locations (or new cases do not depend on it), and non-zero in general otherwise.
 
-## Depends on
-
-- [Unconfoundedness of policy effects under stochastic SIRD dynamics](unconfoundedness-of-policy-effects-under-stochastic-sird-dynamics.md)
-
 ## Expansion
 
 Telescoping the change in cumulative cases and conditioning each increment on $F_{t^*-1}$ gives the first identity. In an SIRD model new cases are a nonlinear function of current susceptibles and infecteds, not a location fixed effect plus a common time trend; locations that adopt a policy typically do so because they have more current cases, so their untreated case growth differs systematically. Difference-in-differences can therefore be severely biased, while conditioning on the pre-policy state is valid.
+
+Statement prerequisites:
+
+- [Unconfoundedness of policy effects under stochastic SIRD dynamics](unconfoundedness-of-policy-effects-under-stochastic-sird-dynamics.md)
 
 ## Sources
 
