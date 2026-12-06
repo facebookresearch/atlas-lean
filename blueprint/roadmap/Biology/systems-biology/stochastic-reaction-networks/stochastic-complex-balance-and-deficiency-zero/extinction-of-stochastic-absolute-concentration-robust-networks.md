@@ -1,8 +1,10 @@
 # Extinction of stochastic absolute-concentration-robust networks
 
-**Absolute concentration robustness (ACR).** A deterministic mass-action system has ACR in species $X_i$ if $X_i$ takes the same value at every positive equilibrium. The [Shinar–Feinberg theorem](../../chemical-reaction-network-theory/absolute-concentration-robustness-shinar-feinberg.md) gives ACR in $X_i$ under the hypotheses of the corollary below.
+**Corollary (extinction of ACR networks; Anderson–Enciso–Johnston).** Let a conservative network satisfy the hypotheses of the Shinar–Feinberg theorem: deficiency one, a positive equilibrium of its deterministic mass-action model for some rate constants, and two non-terminal complexes $y_1, y_2$ that differ only in $X_i$, say $y_1 - y_2 = k e_i$ with $k > 0$. Then, for every choice of stoichiometrically admissible kinetics, the stochastic model undergoes an **extinction event**: from every state $x$ the chain can reach, by reactions that can fire, a state $x'$ such that every non-terminal complex is turned off at every state reachable from $x'$.
 
-**Corollary (extinction of ACR networks; Anderson–Enciso–Johnston).** Let a conservative network satisfy the hypotheses of the Shinar–Feinberg theorem: deficiency one, a positive equilibrium of its deterministic mass-action model for some rate constants, and two non-terminal complexes $y_1, y_2$ that differ only in $X_i$, say $y_1 - y_2 = k e_i$ with $k > 0$. Then, for every choice of stoichiometrically admissible kinetics, the stochastic model undergoes an **extinction event**: from every state $x$ the chain can reach, by reactions that can fire, a state $x'$ such that every non-terminal complex is turned off at every state reachable from $x'$. Since the network is conservative, the chain moves on a finite set, so this is the same as absorption, with probability one, in a set of states at which every non-terminal complex is turned off: the reactions that sustain robustness can no longer fire.
+## Context
+
+**Absolute concentration robustness (ACR).** A deterministic mass-action system has ACR in species $X_i$ if $X_i$ takes the same value at every positive equilibrium.
 
 When absorption is slow relative to the observation window, the quasi-stationary behavior is the subject of [Poisson limit of absolute-concentration-robust species](poisson-limit-of-absolute-concentration-robust-species.md).
 
@@ -13,6 +15,10 @@ When absorption is slow relative to the observation window, the quasi-stationary
 ## Proof sketch
 
 Since $y_2 \le y_1$ componentwise, $y_1$ is dominated by $y_2$ in the source's sense (written $y_1 \ll y_2$ there, meaning $y_{2,j} \le y_{1,j}$ for every species $j$), so the cited theorem (Theorem 3.2 of Anderson, Enciso and Johnston) applies: every non-terminal complex is turned off at every positive recurrent state. The network is conservative, so the chain lives on a finite set and is eventually absorbed in a closed communication class, all of whose states are positive recurrent. In that class no non-terminal complex can react.
+
+## Remarks
+
+The source's claims beyond the statement above. The [Shinar–Feinberg theorem](../../chemical-reaction-network-theory/absolute-concentration-robustness-shinar-feinberg.md) gives ACR in $X_i$ under the hypotheses of the corollary (Section 3, Theorem 3.1). Since the network is conservative, the chain moves on a finite set, so the extinction event is the same as absorption, with probability one, in a set of states at which every non-terminal complex is turned off: the reactions that sustain robustness can no longer fire (Section 3.1, the absorption statement after Theorem 3.2).
 
 ## Sources
 
