@@ -10,14 +10,6 @@ $$\Phi^{\Delta}_f(T)=\sum_{x\ \text{leaf}} f\big(\delta_T(x)\big)=\sum_{i=1}^{n}
 
 For $n=1$, $\Phi^{\Delta}_f(T)=f(0)$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Unlike the clade size sequence, $\Delta(T)$ always has $n$ entries. With $f(\delta)=\delta$ the metaconcept is the Sackin index $S(T)=\sum_x\delta_T(x)$, see [Minimal and maximal Sackin index for given numbers of leaves and inner vertices](../sackin-and-colless-building-blocks/sackin-index-with-fixed-numbers-of-inner-vertices/extremal-sackin-index-for-given-leaf-and-inner-vertex-counts.md). In the source the function of a metaconcept is defined on $\mathbb{R}_{\ge c}$, where $c$ is the smallest first entry of the sorted sequence over the trees considered. Section 2.1 (p. 8) notes that for $n\ge2$ the minimal leaf depth is $1$, so $c=1$. The hypotheses on $f$ in the leaf depth results are therefore conditions on $\mathbb{R}_{\ge1}$. For $n=1$ the single tree is one vertex of depth $0$ (pp. 3–4), so $c=0$ and the value is $f(0)$, as in the source's Proposition 3.36. This is why $f$ is defined here on $\mathbb{R}_{\ge0}$. The values can be negative, so the results state the extremal conditions directly.
