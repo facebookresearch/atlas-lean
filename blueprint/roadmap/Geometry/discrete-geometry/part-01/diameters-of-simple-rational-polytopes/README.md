@@ -7,3 +7,6 @@
 - [Is there no uniform polynomial Hirsch bound for simple rational polytopes?](polynomial-hirsch-bound-refuted.md)
 
 - [Is there large face-move distance at prescribed dimension and facet excess?](prescribed-dimension-and-facet-excess.md)
+
+- [Comparing face-move and ordinary graph distances](face-move-distance-comparison.md)
+- [Face Move Graph](face-move-graph.md)
