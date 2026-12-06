@@ -26533,6 +26533,7 @@
   "WantedExt/Topology/HopfInvariantOneWanted": {"to": "Topology/algebraic-topology/homotopy-theory", "title": "Hopf invariant one"},
   "WantedExt/Topology/KnotGroupEpimorphismsOWR2089Problem001Wanted": {"to": "Topology/knot-theory", "title": "Knot groups"},
   "WantedExt/Topology/LazardPolynomialityWanted": {"to": "Topology/algebraic-topology/complex-oriented-cohomology", "title": "Graded polynomiality of the Lazard ring"},
+  "WantedExt/Topology/LocalCoefficientSystemsWanted": {"to": "Topology/algebraic-topology/homology-cohomology", "title": "Local coefficient systems"},
   "WantedExt/Topology/Manifold/ScottishBook29Wanted": {"to": "Topology/manifolds-geometric-topology", "title": "Homeomorphism and diffeomorphism groups of spheres"},
   "WantedExt/Topology/ManolescuTriangulationWanted": {"to": "Topology/manifolds-geometric-topology", "title": "Triangulation conjecture"},
   "WantedExt/Topology/MengerNotHurewiczSetOfRealsAMR134Problem0002Wanted": {"to": "Topology/general-topology", "title": "Selection principles"},
