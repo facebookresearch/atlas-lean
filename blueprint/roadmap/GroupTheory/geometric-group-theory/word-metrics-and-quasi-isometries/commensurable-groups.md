@@ -4,17 +4,15 @@ Two groups $G$ and $H$ are **commensurable** if they have finite-index subgroups
 
 Commensurable groups are weakly commensurable (take $N$ and $M$ trivial). This is commensurability of abstract groups, not the relative notion for two subgroups of one group.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Subgroup](../../group-basics/subgroup.md)
 - [Normal subgroup](../../group-basics/normal-subgroup.md)
 - [Quotient group by a normal subgroup](../../group-basics/quotient-group.md)
 - [Index of a subgroup](../../group-basics/cosets-index-and-normality/subgroup-index.md)
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

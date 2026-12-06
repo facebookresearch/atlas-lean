@@ -25025,6 +25025,7 @@
   "WantedExt/GroupTheory/AbelianNormalOrderPGroupKourovka20Problem76Wanted": {"to": "GroupTheory/finite-p-groups", "title": "Abelian subgroups of p-groups"},
   "WantedExt/GroupTheory/AbnormalSupersolubleFactorizationKourovka19Problem100Wanted": {"to": "GroupTheory/soluble-finite-groups", "title": "Abnormal supersoluble factorizations"},
   "WantedExt/GroupTheory/AbsoluteProfiniteRigidityWanted": {"to": "GroupTheory/profinite-and-topological-groups", "title": "Profinite rigidity"},
+  "WantedExt/GroupTheory/AbstractCommensurabilityWanted": {"to": "GroupTheory/geometric-group-theory", "title": "Word metrics and quasi-isometries"},
   "WantedExt/GroupTheory/AdoIwasawaWanted": {"to": "Algebra/nonassociative-algebras", "title": "Ado's theorem"},
   "WantedExt/GroupTheory/AlmostRegularAutomorphismDerivedLengthKourovka14Problem96Wanted": {"to": "GroupTheory/automorphisms/fixed-points-of-automorphisms", "title": "Almost regular automorphisms of p-groups"},
   "WantedExt/GroupTheory/AlmostSimpleGeneratorNumberKourovka11Problem27Wanted": {"to": "GroupTheory/generation", "title": "Generator number of almost simple groups"},

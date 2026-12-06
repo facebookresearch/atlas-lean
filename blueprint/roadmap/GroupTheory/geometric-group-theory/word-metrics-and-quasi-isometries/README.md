@@ -22,6 +22,8 @@ Word metrics of finitely generated groups, their independence of the finite gene
 - [Quasi-isometric finitely generated groups](quasi-isometric-finitely-generated-groups.md)
 - [A finite-index subgroup is quasi-isometric to the ambient group](finite-index-subgroups-are-quasi-isometric-to-the-group.md)
 - [A quotient by a finite normal subgroup is quasi-isometric to the group](quotients-by-finite-normal-subgroups-are-quasi-isometric.md)
+- [Commensurable](commensurable.md)
+- [Weakly Commensurable](weakly-commensurable-2.md)
 - [Commensurable and weakly commensurable groups](commensurable-groups.md)
 - [Weakly commensurable groups are quasi-isometric](weakly-commensurable-groups-are-quasi-isometric.md)
 - [A finitely generated group is quasi-isometric to a finite group if and only if it is finite](groups-quasi-isometric-to-a-finite-group.md)
