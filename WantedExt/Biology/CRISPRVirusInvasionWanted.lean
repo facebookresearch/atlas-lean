@@ -83,7 +83,7 @@ orthant.
 
 Source: F. S. Berezovskaya, Y. I. Wolf, E. V. Koonin and G. P. Karev,
 "Pseudo-chaotic oscillations in CRISPR-virus coevolution predicted by bifurcation analysis",
-Biological Direct 9:13 (2014), Model (1), immunity function (3), and Statement 1,
+Biology Direct 9:13 (2014), Model (1), immunity function (3), and Statement 1,
 https://doi.org/10.1186/1745-6150-9-13. -/
 public theorem_wanted equilibrium_classification (a b d e l M s : ℝ) (p : ℝ → ℝ)
     (ha : 0 ≤ a) :
