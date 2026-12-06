@@ -9,40 +9,35 @@ LICENSE file in the root directory of this source tree.
 /-
 # Central extension
 
-A group extension `1 → N → E → G → 1` is central when the image of `N` lies in
-the center of `E`. The wanted theorem says that such an extension has abelian kernel.
+The canonical predicate `S.IsCentral` says that the kernel of the projection
+is contained in the center of the total group. Exactness identifies that
+kernel with the image of the inclusion, giving the equivalent image formulation.
+The wanted theorem says that such an extension has abelian kernel.
 -/
 
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.GroupTheory.GroupExtension.Defs
-public import Mathlib.GroupTheory.Subgroup.Center
+public import MathlibExt.GroupTheory.CentralExtension
 
 @[expose] public section
 
 namespace MathlibExt.GroupTheory.CentralExtensionWanted
 
 /-!
-A group extension `S : GroupExtension N E G` is central when
-`S.inl.range ≤ Subgroup.center E` (J. S. Milne, Group Theory, version 4.01 (2025), Chapter 3,
-"Extensions of groups", p. 50, https://www.jmilne.org/math/CourseNotes/GT.pdf). The wanted
-theorem `central_extension_abelian_kernel` says that the kernel `N` of a central extension is
-commutative.
+For `S : GroupExtension N E G`, the imported predicate `GroupExtension.IsCentral S`
+is `S.rightHom.ker ≤ Subgroup.center E`. The exactness identity
+`S.range_inl_eq_ker_rightHom` makes this equivalent to
+`S.inl.range ≤ Subgroup.center E`. The wanted theorem
+`central_extension_abelian_kernel` states that `N` is commutative.
+
+References: C. A. Weibel, *The K-book*, Chapter III, Definition 5.3.1;
+J. S. Milne, *Group Theory*, version 4.01 (2025), Chapter 3, "Extensions of groups".
 -/
-
-/-- **Central extension.** A group extension `1 → N → E → G → 1` is *central* when the image
-`ι(N)` of the inclusion `ι : N → E` is contained in the center `Z(E)` of `E`.
-
-Source: J. S. Milne, Group Theory, version 4.01 (2025), Chapter 3, "Extensions of groups",
-p. 50, https://www.jmilne.org/math/CourseNotes/GT.pdf. -/
-def IsCentral {N E G : Type*} [Group N] [Group E] [Group G]
-    (S : GroupExtension N E G) : Prop :=
-  S.inl.range ≤ Subgroup.center E
 
 /-- **A central extension has abelian kernel.** If `1 → N → E → G → 1` is a central group
 extension, then `N` is commutative. -/
 public theorem_wanted central_extension_abelian_kernel {N E G : Type*} [Group N] [Group E]
-    [Group G] (S : GroupExtension N E G) (h : IsCentral S) : IsMulCommutative N
+    [Group G] (S : GroupExtension N E G) (h : S.IsCentral) : IsMulCommutative N
 
 end MathlibExt.GroupTheory.CentralExtensionWanted
