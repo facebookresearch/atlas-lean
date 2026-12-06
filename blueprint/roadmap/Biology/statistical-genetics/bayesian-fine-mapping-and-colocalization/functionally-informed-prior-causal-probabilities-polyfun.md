@@ -14,14 +14,14 @@ so prior causal probabilities are proportional to per-SNP heritabilities. In a l
 
 **Estimation.** Per-SNP heritabilities are estimated with the stratified LD-score model $\operatorname{var}[\beta_i \mid a_i] = \sum_c \tau_c a_{ic}$, fitting $\tau$ by minimizing $\sum_i(\chi^2_i - n\sum_c \tau_c\ell(i,c) - nb - 1)^2$ with an $L_2$ penalty, where $\ell(i,c) = \sum_j r_{ij}^2 a_{jc}$. To be robust to misspecification, SNPs are then grouped into bins of similar estimated per-SNP heritability and each SNP is assigned its bin's re-estimated heritability divided by the bin size, a piecewise-constant approximation of $\operatorname{var}[\beta_i \mid a_i]$. Enrichments are estimated on the odd (even) chromosomes and applied to the even (odd) ones, and bin heritabilities exclude the target chromosome, to avoid winner's curse.
 
-## Depends on
-
-- [Stratified LD-score regression](../ld-score-regression-and-summary-statistics/stratified-ld-score-regression/integral-chi-sq-of-annot.md)
-- [Posterior inclusion probability](pip.md)
-
 ## Expansion
 
 Let $c_i = \mathbf 1[\beta_i \ne 0]$. By the law of total variance, $\operatorname{var}[\beta_i \mid a_i] = \mathbb E[\operatorname{var}(\beta_i \mid a_i, c_i)] + \operatorname{var}(\mathbb E[\beta_i \mid a_i, c_i])$; the second term vanishes because the conditional mean is $0$ in both cases, and the first equals $P(c_i = 1 \mid a_i)\,\sigma^2_c$. Using genome-wide data rather than only significant loci lets many annotations be weighted, and in 49 UK Biobank traits functionally informed priors with SuSiE gave over 32% more variants with posterior inclusion probability above $0.95$ than SuSiE with uniform priors.
+
+Statement prerequisites:
+
+- [Stratified LD-score regression](../ld-score-regression-and-summary-statistics/stratified-ld-score-regression/integral-chi-sq-of-annot.md)
+- [Posterior inclusion probability](pip.md)
 
 ## Sources
 
