@@ -8,6 +8,10 @@ Let $\mathcal T$ be a labelled transition system whose type $S$ of states is fin
 
 Since each step of the product reads the system state it leaves, a lasso of the counterexample automaton consists of a finite path of $\mathcal T$ from an initial state and a cycle of $\mathcal T$ of length at least one, together with a run of the tableau automaton over the states visited that reaches an accepting state and returns to it along the cycle; $u$ lists the states of $\mathcal T$ at the steps of the path and $u'$ those at the steps of the cycle. Such a lasso exists exactly when some run of $\mathcal T$ fails to satisfy $\varphi$, and the ultimately periodic run $u\,u'u'u'\cdots$ read along it is such a run.
 
+## Remarks
+
+Vardi (§4.2) takes a finite-state program $P=(W,w_0,R,V)$ with one initial state $w_0$ and a total transition relation $R$. Its automaton $A_P$ reads the valuations $V(w)\in 2^{\mathit{Prop}}$, rather than the states $w$. In that setting $P$ satisfies $\varphi$ exactly when $L_\omega(A_P)\cap L_\omega(A_{\neg\varphi})=\varnothing$.
+
 ## Sources
 
 - M. Y. Vardi, "An automata-theoretic approach to linear temporal logic", in *Logics for Concurrency: Structure versus Automata*, LNCS 1043, Springer 1996, pp. 238-266. Numbering from the author's posted version (https://www.cs.rice.edu/~vardi/papers/banff94rj.pdf), which may differ from the published text. Section 2.4, Proposition 13 and its proof (a Büchi automaton accepts some word iff an accepting state reachable from a start state is reachable from itself by a nonempty path), and Section 4.2 (a finite-state program satisfies an LTL formula $\varphi$ iff no computation of the program is accepted by the automaton of $\neg\varphi$). The source assumes a total transition relation, a single initial state and computations over the alphabet $2^{\mathit{Prop}}$; the statement above needs none of these.
