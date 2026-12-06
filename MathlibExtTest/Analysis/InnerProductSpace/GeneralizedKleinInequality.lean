@@ -26,10 +26,13 @@ open MathlibExt.Analysis.InnerProductSpace.GeneralizedKleinInequality Matrix
 # Tests for the generalized Klein inequality
 
 For `f x = x ^ 2` and `f' x = 2 * x` the theorem reads
-`re tr(2 B (A - B)) ≤ re tr(A ^ 2) - re tr(B ^ 2)`. On the plane `EuclideanSpace ℂ (Fin 2)`,
-for the commuting diagonal operators `A = diag(1, 3)` and `B = diag(0, 2)`, its left side is
-`2 * 0 * (1 - 0) + 2 * 2 * (3 - 2) = 4` and its right side is `(1 + 9) - (0 + 4) = 6`, computed
-here from the matrices; for `A = B` both sides are `0`.
+`re tr(2 B (A - B)) ≤ re tr(A ^ 2) - re tr(B ^ 2)`. On the plane `EuclideanSpace ℂ (Fin 2)`, for
+commuting diagonal operators `A = diag(a 0, a 1)` and `B = diag(b 0, b 1)` with real entries, both
+sides are computed from the matrices: the right side minus the left is
+`(a 0 - b 0) ^ 2 + (a 1 - b 1) ^ 2`, so in this case the inequality is the nonnegativity of a sum
+of squares. For `A = diag(1, 3)` and `B = diag(0, 2)` the left side is
+`2 * 0 * (1 - 0) + 2 * 2 * (3 - 2) = 4` and the right side is `(1 + 9) - (0 + 4) = 6`; for `A = B`
+both sides are `0`.
 
 For `f x = x * log x`, convex on `[0, ∞)` with derivative `log x + 1` at every `x > 0`, the theorem
 applies with `S = [0, ∞)` to `0 ≤ A` and to `B` with positive spectrum, although `f` has no
@@ -148,18 +151,25 @@ private theorem rhs_diag (a b : Fin 2 → ℝ) :
   simp only [diag, op, ← map_pow, diagonal_pow, trace_op, trace_diagonal, Fin.sum_univ_two]
   simp [← Complex.ofReal_pow]
 
-/-- For `A = diag(1, 3)` and `B = diag(0, 2)`, `klein_sq` compares `4` with `6`. -/
-example : (4 : ℝ) ≤ 6 := by
-  have h := klein_sq (isSelfAdjoint_diag ![1, 3]) (isSelfAdjoint_diag ![0, 2])
-  rw [lhs_diag, rhs_diag] at h
-  norm_num at h ⊢
+/-- For diagonal `A` and `B`, the right side of `klein_sq` minus its left side is
+`(a 0 - b 0) ^ 2 + (a 1 - b 1) ^ 2`: in this commuting case the theorem for `x ^ 2` is the
+nonnegativity of a sum of squares. -/
+example (a b : Fin 2 → ℝ) :
+    (RCLike.re (LinearMap.trace ℂ _ (diag a ^ 2).toLinearMap) -
+        RCLike.re (LinearMap.trace ℂ _ (diag b ^ 2).toLinearMap)) -
+      RCLike.re (LinearMap.trace ℂ _ (((2 : ℝ) • diag b).toLinearMap ∘ₗ
+        (diag a - diag b).toLinearMap)) = (a 0 - b 0) ^ 2 + (a 1 - b 1) ^ 2 := by
+  rw [lhs_diag, rhs_diag]
+  ring
 
+/-- For `A = diag(1, 3)` and `B = diag(0, 2)` the left side of `klein_sq` is `4`. -/
 example :
     RCLike.re (LinearMap.trace ℂ _ (((2 : ℝ) • diag ![0, 2]).toLinearMap ∘ₗ
       (diag ![1, 3] - diag ![0, 2]).toLinearMap)) = 4 := by
   rw [lhs_diag]
   norm_num
 
+/-- For `A = diag(1, 3)` and `B = diag(0, 2)` the right side of `klein_sq` is `6`. -/
 example :
     RCLike.re (LinearMap.trace ℂ _ (diag ![1, 3] ^ 2).toLinearMap) -
       RCLike.re (LinearMap.trace ℂ _ (diag ![0, 2] ^ 2).toLinearMap) = 6 := by

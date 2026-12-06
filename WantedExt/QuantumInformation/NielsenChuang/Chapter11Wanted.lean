@@ -1,5 +1,5 @@
 /-
-# Nielsen and Chuang, Chapter 11: entropy and convexity statements from AxQM
+# Nielsen and Chuang, Chapter 11: a unitary-design statement from AxQM
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -13,32 +13,32 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-Attribution and modification notice (Apache License 2.0, Section 4): the statements below are
-taken from Axiomatic-AI/AxQM at commit 2ccf167efca86eb5164f1df8cedb72b84626b479 (branch
-`independent`), "AxQM, a proof-synthesis benchmark for quantum computing and quantum
-information, Copyright (c) 2026 Axiomatic AI", whose source files carry the header "Copyright
-(c) 2026 Axiomatic_AI. All rights reserved. Released under Apache 2.0 license as described in
-the file LICENSE. Authors: Winston Yin, Frank Koppens." File:
+Attribution and modification notice (Apache License 2.0, Section 4): the statement below is taken
+from Axiomatic-AI/AxQM at commit 2ccf167efca86eb5164f1df8cedb72b84626b479 (branch `independent`),
+"AxQM, a proof-synthesis benchmark for quantum computing and quantum information, Copyright (c)
+2026 Axiomatic AI", whose source files carry the header "Copyright (c) 2026 Axiomatic_AI. All
+rights reserved. Released under Apache 2.0 license as described in the file LICENSE. Authors:
+Winston Yin, Frank Koppens." File:
 `AxQM/ToMathlib/Analysis/InnerProductSpace/DepolarizingTwirl.lean`. (The statement taken from
 `AxQM/ToMathlib/Analysis/InnerProductSpace/GeneralizedKleinInequality.lean`, the generalized Klein
 inequality of Problem 11.1, is proved as
-`MathlibExt.Analysis.InnerProductSpace.GeneralizedKleinInequality.generalized_klein_inequality`.)
-AxQM's NOTICE file
-states that each task is a Lean 4 statement of a result or exercise from *Quantum Computation
-and Quantum Information* by Michael A. Nielsen and Isaac L. Chuang (Cambridge University Press),
-cited by item number, that the book is not reproduced and no passage of it is quoted, and that
-rights in the book remain with its rights holders; the attribution notices of that NOTICE file
-that pertain to this file are reproduced in `WantedExt/Sources/AxQM.md`. Changes made: each
-`theorem … := sorry` became a Batteries `theorem_wanted`, renamed to the unqualified name shown
-and placed in namespace `MathlibExt.QuantumInformation.NielsenChuang.Chapter11Wanted` (the
-source namespace is opened instead of entered); each statement keeps its source context in its
-own section; `import`s are replaced by `public import Mathlib`. Mathematical statements are
-unchanged.
+`MathlibExt.Analysis.InnerProductSpace.GeneralizedKleinInequality.generalized_klein_inequality`,
+which this module imports.) AxQM's NOTICE file states that each task is a Lean 4 statement of a
+result or exercise from *Quantum Computation and Quantum Information* by Michael A. Nielsen and
+Isaac L. Chuang (Cambridge University Press), cited by item number, that the book is not reproduced
+and no passage of it is quoted, and that rights in the book remain with its rights holders; the
+attribution notices of that NOTICE file that pertain to this file are reproduced in
+`WantedExt/Sources/AxQM.md`. Changes made: the `theorem … := sorry` became a Batteries
+`theorem_wanted`, renamed to the unqualified name shown and placed in namespace
+`MathlibExt.QuantumInformation.NielsenChuang.Chapter11Wanted` (the source namespace is opened
+instead of entered); the statement keeps its source context in its own section; `import`s are
+replaced by `public import Mathlib`. The mathematical statement is unchanged.
 -/
 module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib
+public import MathlibExt.Analysis.InnerProductSpace.GeneralizedKleinInequality
 
 @[expose] public section
 
