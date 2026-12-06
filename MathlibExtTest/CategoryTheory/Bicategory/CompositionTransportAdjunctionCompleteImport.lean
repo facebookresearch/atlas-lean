@@ -34,18 +34,18 @@ universe u v w u₂ v₂ w₂
 
 section OriginalCaps
 variable {B : Type u} [Bicategory.{w, v} B] {a b : B}
-  {f f′ : a ⟶ b} {g g′ : b ⟶ a}
+  {f f1 : a ⟶ b} {g g1 : b ⟶ a}
 
-example (J : f ⊣ g) (i : g′ ≅ g) :
+example (J : f ⊣ g) (i : g1 ≅ g) :
     (J.ofIsoRight i).unit = J.unit ≫ f ◁ i.inv := rfl
 
-example (J : f ⊣ g) (i : g′ ≅ g) :
+example (J : f ⊣ g) (i : g1 ≅ g) :
     (J.ofIsoRight i).counit = i.hom ▷ f ≫ J.counit := rfl
 
-example (J : f ⊣ g) (i : f ≅ f′) :
+example (J : f ⊣ g) (i : f ≅ f1) :
     (J.ofIsoLeft i).unit = J.unit ≫ i.hom ▷ g := rfl
 
-example (J : f ⊣ g) (i : f ≅ f′) :
+example (J : f ⊣ g) (i : f ≅ f1) :
     (J.ofIsoLeft i).counit = g ◁ i.inv ≫ J.counit := rfl
 end OriginalCaps
 
