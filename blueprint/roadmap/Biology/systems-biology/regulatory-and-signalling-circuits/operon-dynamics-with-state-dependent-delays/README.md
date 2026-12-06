@@ -11,3 +11,4 @@ Goodwin-type models of transcription, translation and effector production in whi
 - [Has Threshold Delays](has-threshold-delays.md)
 - [Has Dynamics](has-dynamics.md)
 - [Has Goodwin Dynamics](has-goodwin-dynamics.md)
+- [Goodwin operon model with state-dependent transcription and translation delays](goodwin-operon-model-and-reductions.md)
