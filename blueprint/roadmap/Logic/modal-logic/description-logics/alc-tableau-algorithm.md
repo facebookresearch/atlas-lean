@@ -9,7 +9,9 @@ Use the ALC [concepts](../alc-description-logic/concept.md), [interpretations](.
 
 A finite set of ABoxes is consistent if one of its members is. An ABox is *complete* if no rule applies to it, contains a *clash* if $\{P(x), \neg P(x)\} \subseteq \mathcal A$ for some individual $x$ and concept name $P$, and is *closed* if it contains a clash and *open* otherwise. Here $\top$ and $\bot$ are read as abbreviations of $P \sqcup \neg P$ and $P \sqcap \neg P$ for a concept name $P$. The algorithm applies rules in arbitrary order until none applies and answers "satisfiable" if the resulting set contains an open ABox, "unsatisfiable" otherwise. Started from a single ABox in negation normal form instead of $\{C_0(x_0)\}$, the same rules test ABox consistency.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Concept](../alc-description-logic/concept.md)
 - [Interpretation](../alc-description-logic/interpretation.md)
