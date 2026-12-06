@@ -6,7 +6,9 @@ For every $k \times k$ permutation matrix $P$ there is a constant $c_P$ such tha
 
 Let $f(n)$ be the maximum number of ones, and partition a $P$-avoiding matrix into $(n/k^2)^2$ blocks of size $k^2 \times k^2$. A block is *wide* if it has ones in at least $k$ columns and *tall* if it has ones in at least $k$ rows. A block column with $k\binom{k^2}{k}$ or more wide blocks would contain, by the pigeonhole principle, $k$ wide blocks with ones in the same $k$ columns, from which a copy of $P$ can be picked; so each block column has fewer than $k\binom{k^2}{k}$ wide blocks, and likewise each block row has fewer than $k\binom{k^2}{k}$ tall blocks. The matrix of nonzero blocks also avoids $P$, and a block that is neither wide nor tall has at most $(k-1)^2$ ones, so $f(n) \le (k-1)^2 f(n/k^2) + 2k^3\binom{k^2}{k}\, n$, hence $f(n) = O(n)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Classical pattern containment in a sequence](../../../../Combinatorics/permutations/permutation-patterns/cyclic-pattern-avoiding-stack-sorting/contains-pattern-seq.md)
 
