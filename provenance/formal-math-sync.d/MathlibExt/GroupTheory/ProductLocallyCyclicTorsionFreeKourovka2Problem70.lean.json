@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/GroupTheory/ProductLocallyCyclicTorsionFreeKourovka2Problem70.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "17aa2669db96d37f1111f8083167b2b2e3ef511817fd4176b30bd3049bfc781d", "rationale": "Moved `IsLocallyCyclicSubgroup`, `IsTorsionFreeSubgroup`, `productLocallyCyclicHasNormalSubgroup` from WantedExt/GroupTheory/ProductLocallyCyclicTorsionFreeKourovka2Problem70Wanted.lean when `productLocallyCyclicHasNormalSubgroup_holds` was proved, preserving their names, definitions and statements."}
+    {"path": "MathlibExt/GroupTheory/ProductLocallyCyclicTorsionFreeKourovka2Problem70.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c95a05f0091703b18f95bd0d25fd3635281b3d1ea1aea6e5d7c60fee5cf7b662", "rationale": "Moved `IsLocallyCyclicSubgroup`, `IsTorsionFreeSubgroup`, `productLocallyCyclicHasNormalSubgroup` from WantedExt/GroupTheory/ProductLocallyCyclicTorsionFreeKourovka2Problem70Wanted.lean when `productLocallyCyclicHasNormalSubgroup_holds` was proved, preserving their names, definitions and statements."}
   ]
 }
