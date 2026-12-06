@@ -20,9 +20,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.CrosswordPuzzleConstructionWanted
+public import CSLibExt.Complexity.NPComplete.CrosswordPuzzleConstructionNoBlankSquaresDefs
 
 @[expose] public section
 
@@ -47,8 +45,9 @@ columns: the question asks for an `n × n` array of letters whose rows (left to 
 columns (top to bottom) are words of `W`.
 
 The instance, the matrix encoding, `WellFormed` and the question are those of
-`CrosswordPuzzleConstruction` ([GP14]); this module adds the restriction that every entry of
-`A` is `0` (`false`) to well-formedness.
+`CrosswordPuzzleConstruction` ([GP14]);
+`CSLibExt.Complexity.NPComplete.CrosswordPuzzleConstructionNoBlankSquaresDefs` adds the restriction
+that every entry of `A` is `0` (`false`) to well-formedness.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -60,21 +59,6 @@ NP-completeness is stated in the same form as the proved results in
 reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
-
-/-- Well-formedness of an instance: a well-formed CROSSWORD PUZZLE CONSTRUCTION instance in
-which every entry of `A` is `0`. -/
-def WellFormed (i : CrosswordPuzzleConstructionInstance) : Prop :=
-  CrosswordPuzzleConstruction.WellFormed i ∧ ∀ row ∈ i.2.2, ∀ a ∈ row, a = false
-
-open Classical in
-/-- CROSSWORD PUZZLE CONSTRUCTION with no blank squares as a decision problem over
-bitstrings. -/
-noncomputable def crosswordPuzzleConstructionNoBlankSquaresDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CrosswordPuzzleConstructionInstance) x with
-  | some i => decide (WellFormed i ∧ CrosswordPuzzleConstructionFeasible i)
-  | none => false
 
 /-- **CROSSWORD PUZZLE CONSTRUCTION with no blank squares is NP-complete.** Source: Garey and
 Johnson (1979), [GP14], comment; Lewis and Papadimitriou (1978). -/
