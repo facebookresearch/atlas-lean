@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.PartsNotTwoModFourT
 public import MathlibExt.Combinatorics.Enumerative.Partition.PentagonalRecurrenceParity
 public import MathlibExt.Combinatorics.Enumerative.Partition.MercaSignedTriangularSum
 public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsDistinctPartsBipartitionEqSumPartitionTriangular
+public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEvenEqSumOverpartition
 
 /-!
 # Linear relations for overpartitions into odd parts (statements)
@@ -45,6 +46,8 @@ Corollary 5 is proved in
 `distinctPartsBipartition_eq_sum_partition_triangular` is proved, and
 `distinctPartsBipartitionCount` is defined, in
 `MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsDistinctPartsBipartitionEqSumPartitionTriangular`.
+`overpartitionOdd_even_eq_sum_overpartition` is proved in
+`MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEvenEqSumOverpartition`.
 -/
 
 namespace MetaMathlibExt
@@ -123,23 +126,6 @@ public theorem_wanted overpartitionOdd_odd_eq_two_mul_sum_overpartition (n : ℕ
     overpartitionOddPartsCount (2 * n + 1) =
       2 * ∑ k ∈ (Finset.range (n + 1)).filter (fun k => 2 * k * (k + 1) ≤ n),
         Nat.card (Nat.Overpartition (n - 2 * k * (k + 1)))
-
-/-- **Overpartitions of even numbers into odd parts.** Let $\mathrm{po}(m)$ be the number of
-overpartitions of $m$ into odd parts and $\overline{p}(m)$ the number of overpartitions of $m$.
-For every natural number $n$,
-$\mathrm{po}(2n) = \overline{p}(n) + 2 \sum_k \overline{p}(n - 2k^2)$, the sum running over
-the integers $k \ge 1$ with $2k^2 \le n$.
-
-The sum cannot start at $k = 0$: at $n = 0$ that would give
-$\overline{p}(0) + 2 \, \overline{p}(0) = 3$, whereas $\mathrm{po}(0) = 1$.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Theorem 10 (`integers-2026-A60-thm-10`). -/
-public theorem_wanted overpartitionOdd_even_eq_sum_overpartition (n : ℕ) :
-    overpartitionOddPartsCount (2 * n) =
-      Nat.card (Nat.Overpartition n) +
-        2 * ∑ k ∈ (Finset.Icc 1 n).filter (fun k => 2 * k ^ 2 ≤ n),
-          Nat.card (Nat.Overpartition (n - 2 * k ^ 2))
 
 /-- **Overpartitions into odd parts from partitions with no part congruent to 2 modulo 4.**
 Let $\mathrm{po}(m)$ be the number of overpartitions of $m$ into odd parts and $P_2(m)$ the
