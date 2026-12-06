@@ -80315,6 +80315,7 @@
 "MathlibExt.Analysis.Numerical.FivePointLaplacian.IsDiscreteDirichletSolution": "3edce47bbae5bb95",
 "MathlibExt.Analysis.Numerical.FivePointLaplacian.boundaryMesh": "47bc1084386a706d",
 "MathlibExt.Analysis.Numerical.FivePointLaplacian.closedMesh": "0edab9aa0cb616c1",
+"MathlibExt.Analysis.Numerical.FivePointLaplacian.exists_rowMajor_dirichletMatrix": "ad3725994c6afde7",
 "MathlibExt.Analysis.Numerical.FivePointLaplacian.fivePointLaplacian": "7c49c9947e8157e0",
 "MathlibExt.Analysis.Numerical.FivePointLaplacian.fivePointLaplacian_apply": "b84c6fd44e604c5b",
 "MathlibExt.Analysis.Numerical.FivePointLaplacian.fivePointLaplacian_apply_restrict": "4fcf8ab41d307461",
