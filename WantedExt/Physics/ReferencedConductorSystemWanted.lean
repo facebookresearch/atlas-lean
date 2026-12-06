@@ -31,14 +31,17 @@ abbrev Space := EuclideanSpace ℝ (Fin 3)
 
 abbrev Tensor := Matrix (Fin 3) (Fin 3) ℝ
 
-/-- Local `C¹` defining functions are negative inside the domain; their normalized gradients
-specify the outward unit normal. -/
+/-- `U` has `C¹` boundary with outward unit normal field `ν`: every frontier point `x` has an
+open neighbourhood `W` and a `C¹` function `ρ` on `W` with `ρ(x) = 0`, `∇ρ(x) ≠ 0` and
+`U ∩ W = {y ∈ W : ρ(y) < 0}`, and `ν(x)` is the normalized gradient `∇ρ(x) / |∇ρ(x)|`. -/
 def HasC1BoundaryWithNormal (U : Set Space) (ν : Space → Space) : Prop :=
   ∀ x ∈ frontier U, ∃ (W : Set Space) (ρ : Space → ℝ),
     IsOpen W ∧ x ∈ W ∧ ContDiffOn ℝ 1 ρ W ∧ ρ x = 0 ∧ gradient ρ x ≠ 0 ∧
       (∀ y ∈ W, y ∈ U ↔ ρ y < 0) ∧ ν x = ‖gradient ρ x‖⁻¹ • gradient ρ x
 
-/-- `none` refers to infinity; `some G` refers to a grounded enclosure. -/
+/-- A valid reference for the conductors `K`: `none` (the reference at infinity) always
+qualifies, and `some G` (a grounded enclosure) qualifies exactly when `G` is bounded and open,
+has `C¹` boundary with an outward normal field, and contains every `Kᵢ`. -/
 def IsReference {n : ℕ} (K : Fin n → Set Space) (reference : Option (Set Space)) : Prop :=
   match reference with
   | none => True
@@ -49,8 +52,7 @@ def region {n : ℕ} (K : Fin n → Set Space) (reference : Option (Set Space)) 
   (match reference with | none => univ | some G => G) \ ⋃ i, K i
 
 /-- Positive Newtonian capacity in its variational form: the Dirichlet energies of smooth,
-compactly supported functions at least one on `K` have a positive lower bound.
-The choice of a positive normalization factor does not affect this predicate. -/
+compactly supported functions at least one on `K` have a positive lower bound. -/
 def HasPositiveNewtonianCapacity (K : Set Space) : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ u : Space → ℝ, ContDiff ℝ ∞ u → HasCompactSupport u →
     (∀ x ∈ K, 1 ≤ u x) → c ≤ ∫ x, ‖gradient u x‖ ^ 2
@@ -67,8 +69,10 @@ def IsPermittivity (Ω : Set Space) (reference : Option (Set Space))
         ∀ x ∈ closure Ω, R ≤ ‖x‖ → ε x = ε₀ • (1 : Tensor)
     | some _ => True
 
-/-- Derivatives on the closure are taken within the dielectric region. The coordinate sum is
-`div (ε ∇φ)`. The two exterior bounds express the stated big-O decay. -/
+/-- An admissible potential for conductor potentials `V`: `φ` is `C²` in the dielectric region
+`Ω` and `C¹` on its closure, `div (ε ∇φ) = 0` in `Ω`, and `φ = Vᵢ` on each conductor boundary.
+For the reference at infinity, `φ = O(1/|x|)` and `∇φ = O(1/|x|²)`; for a grounded enclosure,
+`φ = 0` on its boundary. Derivatives on the closure are taken within `Ω`. -/
 def IsAdmissible {n : ℕ} (K : Fin n → Set Space) (reference : Option (Set Space))
     (ε : Space → Tensor) (φ : Space → ℝ) (V : Fin n → ℝ) : Prop :=
   let Ω := region K reference
@@ -100,8 +104,10 @@ bounded open `C¹` enclosure containing all conductors.
 The permittivity is `C¹` on the closure of the dielectric region, symmetric, bounded, and
 uniformly positive definite; at infinity it equals `ε₀ I`, `ε₀ > 0`, outside a ball.
 Admissible real potentials are `C²` in the region and `C¹` on its closure, solve
-`div (ε ∇φ) = 0`, and equal the conductor constants `Vᵢ` on their boundaries. They and their
-gradients decay respectively as `O(|x|⁻¹)` and `O(|x|⁻²)` at infinity, or vanish on the enclosure.
+`div (ε ∇φ) = 0`, and equal the conductor constants `Vᵢ` on their boundaries. At infinity they
+and their gradients decay as `O(|x|⁻¹)` and `O(|x|⁻²)`; for a grounded enclosure, the potential
+vanishes on its boundary. Green, Art. 4, states the homogeneous case, in which the potentials
+satisfy Laplace's equation; the tensor equation generalises it.
 
 The charges are `Qᵢ = -∫∂Kᵢ ν · ε ∇φ dS`, with `ν` pointing out of the conductor and
 `dS = μHE[2]`, the normalized Euclidean surface measure. These are free surface charges: the
