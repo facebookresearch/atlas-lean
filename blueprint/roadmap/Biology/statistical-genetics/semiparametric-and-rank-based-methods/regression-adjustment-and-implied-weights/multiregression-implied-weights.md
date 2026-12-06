@@ -14,13 +14,13 @@ and $\sum_{i:Z_i=1} w_i^{\mathrm{MRI}}(x) = \sum_{i:Z_i=0} w_i^{\mathrm{MRI}}(x)
 
 As with the single regression, the weights are outcome-free and so belong to the design stage of a study. If $n_t S_t = n_c S_c$ the URI weights coincide with $w^{\mathrm{MRI}}(\bar X)$.
 
-## Depends on
-
-- [Implied weights of the single-regression treatment-effect estimator](uniregression-implied-weights.md)
-
 ## Expansion
 
 Within the treated group the fitted value at $x$ is $\hat m_1(x) = \bar Y_t + (x - \bar X_t)^\top S_t^{-1}\sum_{Z_i=1}(X_i - \bar X_t)Y_i^{\mathrm{obs}}$, which is $\sum_{Z_i=1} w_i^{\mathrm{MRI}}(x) Y_i^{\mathrm{obs}}$. The same holds for controls. Averaging $\hat m_1 - \hat m_0$ over the sample is evaluation at $\bar X$ by linearity, giving the ATE form; averaging over treated units gives evaluation at $\bar X_t$ and, since $\hat m_1(X_i)$ averages to $\bar Y_t$ there, the ATT form.
+
+Statement prerequisites:
+
+- [Implied weights of the single-regression treatment-effect estimator](uniregression-implied-weights.md)
 
 ## Sources
 
