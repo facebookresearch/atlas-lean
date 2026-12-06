@@ -9,7 +9,6 @@ Continuous-time Lévy processes, multivariate Lévy–Khintchine uniqueness, Poi
 - [Sample-path variation of Lévy processes](variation-and-activity-classification-of-levy-paths.md)
 - [Jump activity of Lévy processes](jump-activity-of-levy-paths.md)
 - [Subordinators and the Lévy–Khintchine Laplace exponent](subordinators-and-laplace-exponent.md)
-- [Bochner subordination of a Lévy process](bochner-subordination-of-levy-processes.md)
 - [$\alpha$-stable Lévy processes and self-similarity](alpha-stable-levy-processes-and-scaling.md)
 - [Weak convergence in $C([0,1])$ and $D([0,1])$ via Prokhorov tightness](prokhorov-tightness-bridge-c-and-d.md)
 - [Functional limit theorem in $D([0,1])$ for domains of attraction of stable laws](stable-functional-limit-theorem-in-skorokhod-space.md)
