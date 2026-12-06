@@ -15,9 +15,9 @@ public import CSLibExt.Complexity.NPComplete.UnificationForFinitelyPresentedAlge
 /-!
 # MATCHING FOR FINITELY PRESENTED ALGEBRAS: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.MatchingForFinitelyPresentedAlgebrasWanted` uses, moved here from
-that module so that its proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.MatchingForFinitelyPresentedAlgebrasWanted` use, moved here from
+that module so that their proofs can import them from `CSLibExt`.
 
 UNIFICATION FOR FINITELY PRESENTED ALGEBRAS ([AN17],
 `UnificationForFinitelyPresentedAlgebrasWanted`) restricted to instances in which only one of

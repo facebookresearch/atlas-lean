@@ -16,9 +16,9 @@ public import Mathlib.Algebra.Order.Field.Rat
 /-!
 # EXPECTED RETRIEVAL COST: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.ExpectedRetrievalCostWanted` uses, moved here from that module so
-that its proof can import them from `CSLibExt`. `ExpectedRetrievalCostFixedSectorsDefs` builds on
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.ExpectedRetrievalCostWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`. `ExpectedRetrievalCostFixedSectorsDefs` builds on
 them.
 
 INSTANCE: a set `R` of records, a rational probability `p(r) ∈ [0, 1]` for each `r ∈ R`, with

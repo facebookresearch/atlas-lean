@@ -15,9 +15,9 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 /-!
 # DISCRETE TIME-COST TRADEOFF: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.DiscreteTimeCostTradeoffWanted` uses, moved here from that module
-so that its proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.DiscreteTimeCostTradeoffWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
 
 INSTANCE (De, Dunne, Ghosh, and Wells): a project network of `n` activities in activity-on-node
 representation, with two dummy activities for the start and the finish of the project and the

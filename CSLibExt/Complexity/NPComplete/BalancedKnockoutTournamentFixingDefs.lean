@@ -14,9 +14,9 @@ public import MathlibExt.Computability.Complexity
 /-!
 # TOURNAMENT FIXING (balanced knockout tournaments): definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.BalancedKnockoutTournamentFixingWanted` uses, moved here from that
-module so that its proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.BalancedKnockoutTournamentFixingWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
 
 The TOURNAMENT FIXING PROBLEM (TFP). INSTANCE: a player set `N = [n]` with `n = 2^c` for some
 integer `c`, a deterministic pairwise comparison matrix `P` (for distinct players `j` and `k`,

@@ -17,9 +17,9 @@ public import Mathlib.Combinatorics.SimpleGraph.Prod
 /-!
 # FIVE CELLS: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.FiveCellsWanted` uses, moved here from that module so that its
-proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.FiveCellsWanted` use, moved here from that module so that their
+proofs can import them from `CSLibExt`.
 
 INSTANCE: a rectangular grid of cells whose number of cells is a multiple of five, some of whose
 cells contain numbers.

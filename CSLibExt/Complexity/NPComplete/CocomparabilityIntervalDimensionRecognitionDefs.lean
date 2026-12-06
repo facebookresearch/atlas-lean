@@ -18,9 +18,9 @@ public import Mathlib.Order.Defs.Unbundled
 /-!
 # RECOGNITION OF CO-COMPARABILITY GRAPHS OF POSETS OF INTERVAL DIMENSION d: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.CocomparabilityIntervalDimensionRecognitionWanted` uses, moved here
-from that module so that its proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.CocomparabilityIntervalDimensionRecognitionWanted` use, moved here
+from that module so that their proofs can import them from `CSLibExt`.
 
 For a fixed integer `d ≥ 3`: INSTANCE: a graph `G = (V, E)`. QUESTION: is `G` the
 co-comparability graph of a poset of interval dimension at most `d`, i.e. is the complement of

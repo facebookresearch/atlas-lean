@@ -17,9 +17,9 @@ public import CSLibExt.Complexity.NPComplete.NonTautologyDefs
 /-!
 # EXISTENTIAL PRESBURGER ARITHMETIC: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.ExistentialPresburgerArithmeticWanted` uses, moved here from that
-module so that its proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.ExistentialPresburgerArithmeticWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
 
 INSTANCE: a closed existential formula `∃ y₀ ⋯ ∃ y_{k-1} L` of Presburger arithmetic, where
 `L` is quantifier-free: a Boolean combination, with `¬`, `∧`, `∨` and `→`, of atomic formulas

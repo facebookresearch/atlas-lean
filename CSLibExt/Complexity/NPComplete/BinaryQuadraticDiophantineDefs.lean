@@ -15,9 +15,9 @@ public import Mathlib.Algebra.Ring.Int.Defs
 /-!
 # BINARY QUADRATIC DIOPHANTINE EQUATIONS: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.BinaryQuadraticDiophantineWanted` uses, moved here from that module
-so that its proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.BinaryQuadraticDiophantineWanted` use, moved here from that module
+so that their proofs can import them from `CSLibExt`.
 
 INSTANCE: integers `a, b, c, d, e, f`. QUESTION: are there nonnegative integers `x₁, x₂` with
 `a x₁² + b x₁ x₂ + c x₂² + d x₁ + e x₂ + f = 0`?

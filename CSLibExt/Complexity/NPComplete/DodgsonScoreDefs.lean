@@ -15,9 +15,9 @@ public import MathlibExt.GameTheory.SocialChoice.CondorcetCycle
 /-!
 # DODGSON SCORE: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.DodgsonScoreWanted` uses, moved here from that module so that its
-proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.DodgsonScoreWanted` use, moved here from that module so that their
+proofs can import them from `CSLibExt`.
 
 INSTANCE: a set `C` of candidates, a candidate `c ∈ C`, a multiset `V` of voters' preference
 orders on `C` (strict, transitive and complete; coded as a list), and a positive integer `k`.

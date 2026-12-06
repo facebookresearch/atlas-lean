@@ -15,9 +15,9 @@ public import CSLibExt.Complexity.NPComplete.BkVPGRecognitionDefs
 /-!
 # B₁-EPG GRAPH RECOGNITION: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.BOneEPGRecognitionWanted` uses, moved here from that module so that
-its proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.BOneEPGRecognitionWanted` use, moved here from that module so that
+their proofs can import them from `CSLibExt`.
 
 INSTANCE: a graph `G = (V, E)`.
 QUESTION: is `G` a single-bend graph (a `B₁`-EPG graph), i.e. the edge-intersection graph of

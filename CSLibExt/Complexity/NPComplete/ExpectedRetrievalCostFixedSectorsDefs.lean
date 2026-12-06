@@ -15,9 +15,9 @@ public import CSLibExt.Complexity.NPComplete.ExpectedRetrievalCostDefs
 /-!
 # EXPECTED RETRIEVAL COST with a fixed number of sectors: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectorsWanted` uses, moved here from that
-module so that its proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectorsWanted` use, moved here from that
+module so that their proofs can import them from `CSLibExt`.
 
 For a fixed number `m ≥ 2` of sectors:
 INSTANCE: a set `R` of records, a rational probability `p(r) ∈ [0, 1]` for each `r ∈ R`, with
@@ -27,10 +27,11 @@ into disjoint subsets `R₁, R₂, …, Rₘ` such that, if `p(Rᵢ) = ∑_{r �
 `m - i + j - 1` if `1 ≤ j ≤ i ≤ m`, then the sum over all ordered pairs `i, j`, `1 ≤ i, j ≤ m`,
 of `p(Rᵢ) · p(Rⱼ) · d(i, j)` is at most `K`?
 
-This is EXPECTED RETRIEVAL COST (`MetaMathlibExt.Complexity.NPComplete.ExpectedRetrievalCost`)
-with the number of sectors a constant `m` of the problem rather than part of the instance; one
-`theorem_wanted`, in `WantedExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectorsWanted`,
-states NP-completeness for every fixed `m ≥ 2`. The allocation (a surjective map
+This is EXPECTED RETRIEVAL COST (`MetaMathlibExt.Complexity.NPComplete.ExpectedRetrievalCost`) with
+the number of sectors a constant `m` of the problem rather than part of the instance; two
+`theorem_wanted` statements, in
+`WantedExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectorsWanted`, state for every fixed
+`m ≥ 2` membership in NP and a reduction from SAT. The allocation (a surjective map
 `f : R → Fin m`, `Rᵢ = f⁻¹(i)`, so every block of the partition is nonempty) and its cost
 (`retrievalCost`) are the parent's.
 

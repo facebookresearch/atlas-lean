@@ -16,9 +16,9 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 /-!
 # PLANAR SUPPORT OF A HYPERGRAPH (PLANAR VENN DIAGRAM): definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.HypergraphPlanarSupportWanted` uses, moved here from that module so
-that its proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.HypergraphPlanarSupportWanted` use, moved here from that module so
+that their proofs can import them from `CSLibExt`.
 
 INSTANCE: a hypergraph `H = (V, C)`.
 QUESTION: is there a planar graph `G = (V, E)` such that every hyperedge `c ∈ C` induces a

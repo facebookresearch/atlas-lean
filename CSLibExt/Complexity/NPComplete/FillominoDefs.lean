@@ -17,9 +17,9 @@ public import Mathlib.Combinatorics.SimpleGraph.Prod
 /-!
 # FILLOMINO: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.FillominoWanted` uses, moved here from that module so that its
-proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.FillominoWanted` use, moved here from that module so that their
+proofs can import them from `CSLibExt`.
 
 Yato (2003, Section 3.3) states the rules of Fillomino:
 * "A problem is given as a rectangular grid, with some cells filled with positive integers. The

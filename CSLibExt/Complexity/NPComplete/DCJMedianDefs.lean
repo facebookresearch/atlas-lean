@@ -17,9 +17,9 @@ public import MathlibExt.Computability.Complexity
 /-!
 # DCJ MEDIAN (multichromosomal genomes): definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.DCJMedianWanted` uses, moved here from that module so that its
-proof can import them from `CSLibExt`.
+These are the definitions that the `theorem_wanted` statements of
+`WantedExt.Complexity.NPComplete.DCJMedianWanted` use, moved here from that module so that their
+proofs can import them from `CSLibExt`.
 
 INSTANCE: three genomes `Π₁, Π₂, Π₃` on a common set of `n` genes, each given as a set of
 adjacencies, and an integer `K`.
