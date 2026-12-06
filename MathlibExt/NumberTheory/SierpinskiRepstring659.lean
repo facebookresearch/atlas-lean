@@ -41,6 +41,11 @@ private theorem repstring_659_mul (t : ℕ) :
   rw [repstring_eq_mul_geomSum (by decide), mul_assoc]
   exact congrArg (659 * ·) (geom_sum_mul_of_one_le (x := (4096 : ℕ)) (by decide) t)
 
+/-- If `t ≡ s [MOD m]` and `s < m`, then `t = s + m * (t / m)`. -/
+private theorem eq_add_mul_div_of_modEq {t s m : ℕ} (ht : t ≡ s [MOD m]) (hs : s < m) :
+    t = s + m * (t / m) := by
+  rw [← Nat.mod_eq_of_lt hs, ← (ht : t % m = s % m), Nat.mod_add_div]
+
 -- The modulus includes the denominator. Since it is even, the cycle starts at power one.
 private theorem pow_modEq_of_repstring_length {t s : ℕ} (hs : 0 < s) (hslt : s < 2730)
     (ht : t ≡ s [MOD 2730]) : 4096 ^ t ≡ 4096 ^ s [MOD 11184810 * 4095] := by
@@ -52,9 +57,7 @@ private theorem pow_modEq_of_repstring_length {t s : ℕ} (hs : 0 < s) (hslt : s
       rw [pow_succ', mul_assoc]
       exact (ih.mul_left _).trans hperiod
   have ht' : t = s - 1 + (2730 * (t / 2730) + 1) := by
-    have hrem : t % 2730 = s % 2730 := ht
-    rw [Nat.mod_eq_of_lt hslt] at hrem
-    have hdiv := Nat.mod_add_div t 2730
+    have hdiv := eq_add_mul_div_of_modEq ht hslt
     omega
   calc
     4096 ^ t = 4096 ^ (s - 1) * ((4096 ^ 2730) ^ (t / 2730) * 4096) := by
@@ -82,20 +85,26 @@ private theorem two_pow_modEq {p : ℕ} (hperiod : 2 ^ 24 ≡ 1 [MOD p]) (n : �
   _ ≡ 2 ^ (n % 24) [MOD p] := by
     simpa only [one_pow, mul_one] using (hperiod.pow (n / 24)).mul_left (2 ^ (n % 24))
 
+/-- If `241 < a < 11184810`, `a` is odd and `k ≡ a [MOD 11184810]`, then `k` is odd, and for
+every `n` each cover prime `p ∈ [3, 5, 7, 13, 17, 241]` is a prime with `p < k` and
+`k * 2 ^ n ≡ a * 2 ^ (n % 24) [MOD p]`. -/
+private theorem odd_and_cover_modEq {k a : ℕ} (ha : 241 < a) (ham : a < 11184810) (hao : Odd a)
+    (hk : k ≡ a [MOD 11184810]) : Odd k ∧ ∀ n, ∀ p ∈ [3, 5, 7, 13, 17, 241],
+      p.Prime ∧ p < k ∧ k * 2 ^ n ≡ a * 2 ^ (n % 24) [MOD p] := by
+  have hdiv := eq_add_mul_div_of_modEq hk ham
+  refine ⟨Nat.odd_iff.mpr (by have := Nat.odd_iff.mp hao; omega), fun n p hp => ?_⟩
+  obtain ⟨hprime, hpmax, hpm, hperiod⟩ := cover_prime_data p hp
+  exact ⟨hprime, by omega, (hk.of_dvd hpm).mul (two_pow_modEq hperiod n)⟩
+
 private theorem isSierpinskiNumber_of_cover {k a : ℕ} (ha : 241 < a) (ham : a < 11184810)
     (hao : Odd a) (hk : k ≡ a [MOD 11184810])
     (hcover : ∀ r : Fin 24, ∃ p ∈ [3, 5, 7, 13, 17, 241], a * 2 ^ (r : ℕ) + 1 ≡ 0 [MOD p]) :
     IsSierpinskiNumber k := by
-  have hodd : k % 2 = a % 2 := hk.of_dvd (by decide : 2 ∣ 11184810)
-  refine isSierpinskiNumber_of_proper_divisors
-    (Nat.odd_iff.mpr (hodd.trans (Nat.odd_iff.mp hao))) (fun n _ => ?_)
+  obtain ⟨hodd, hcongr⟩ := odd_and_cover_modEq ha ham hao hk
+  refine isSierpinskiNumber_of_proper_divisors hodd (fun n _ => ?_)
   obtain ⟨p, hp, hzero⟩ := hcover ⟨n % 24, Nat.mod_lt _ (by decide)⟩
-  obtain ⟨hprime, hpmax, hpm, hperiod⟩ := cover_prime_data p hp
-  have hmod := (hk.of_dvd hpm).mul (two_pow_modEq hperiod n)
+  obtain ⟨hprime, hpk, hmod⟩ := hcongr n p hp
   have hdvd := Nat.modEq_zero_iff_dvd.mp ((hmod.add_right 1).trans hzero)
-  have hrem : k % 11184810 = a % 11184810 := hk
-  rw [Nat.mod_eq_of_lt ham] at hrem
-  have hak : a ≤ k := hrem ▸ Nat.mod_le k 11184810
   exact ⟨p, hprime.two_le,
     by have := Nat.le_mul_of_pos_right k (by positivity : 0 < 2 ^ n); omega, hdvd⟩
 
@@ -103,15 +112,10 @@ private theorem isRieselNumber_of_cover {k a : ℕ} (ha : 242 ≤ a) (ham : a < 
     (hao : Odd a) (hk : k ≡ a [MOD 11184810])
     (hcover : ∀ r : Fin 24, ∃ p ∈ [3, 5, 7, 13, 17, 241], a * 2 ^ (r : ℕ) ≡ 1 [MOD p]) :
     IsRieselNumber k := by
-  have hodd : k % 2 = a % 2 := hk.of_dvd (by decide : 2 ∣ 11184810)
-  refine isRieselNumber_of_proper_divisors
-    (Nat.odd_iff.mpr (hodd.trans (Nat.odd_iff.mp hao))) (fun n hn => ?_)
+  obtain ⟨hodd, hcongr⟩ := odd_and_cover_modEq ha ham hao hk
+  refine isRieselNumber_of_proper_divisors hodd (fun n hn => ?_)
   obtain ⟨p, hp, hone⟩ := hcover ⟨n % 24, Nat.mod_lt _ (by decide)⟩
-  obtain ⟨hprime, hpmax, hpm, hperiod⟩ := cover_prime_data p hp
-  have hmod := (hk.of_dvd hpm).mul (two_pow_modEq hperiod n)
-  have hak : a ≤ k := calc
-    a = k % 11184810 := (Nat.mod_eq_of_lt ham).symm.trans hk.symm
-    _ ≤ k := Nat.mod_le _ _
+  obtain ⟨hprime, hpk, hmod⟩ := hcongr n p hp
   have hlarge : 2 * k ≤ k * 2 ^ n := by
     rw [Nat.mul_comm 2 k]
     exact Nat.mul_le_mul_left k (Nat.le_self_pow (by omega : n ≠ 0) 2)
@@ -135,19 +139,13 @@ public theorem isSierpinskiNumber_repstring_659 {t : ℕ}
 
 private theorem repstring_41_modEq {b t : ℕ} (hb : b ≡ 87 [MOD 11184810])
     (ht : t ≡ 59 [MOD 120]) : repstring b 41 0 t ≡ 10675607 [MOD 11184810] := by
-  have hbmin : 87 ≤ b := by
-    have hrem : b % 11184810 = 87 % 11184810 := hb
-    rw [Nat.mod_eq_of_lt (by decide : 87 < 11184810)] at hrem
-    exact hrem ▸ Nat.mod_le b _
+  have hbdiv := eq_add_mul_div_of_modEq hb (by decide)
   have hdigits := Nat.digits_of_lt b 41 (by decide) (by omega)
   have hplace : b ^ (0 + (Nat.digits b 41).length) = b := by simp [hdigits]
   rw [repstring_eq_mul_geomSum (by rw [hplace]; omega), hplace]
   have hbase : (∑ i ∈ Finset.range t, b ^ i) ≡ ∑ i ∈ Finset.range t, 87 ^ i [MOD 11184810] :=
     Nat.ModEq.sum fun i _ => hb.pow i
-  have htlen : t = 59 + 120 * (t / 120) := by
-    have hrem : t % 120 = 59 % 120 := ht
-    rw [Nat.mod_eq_of_lt (by decide : 59 < 120)] at hrem
-    simpa only [hrem] using (Nat.mod_add_div t 120).symm
+  have htlen : t = 59 + 120 * (t / 120) := eq_add_mul_div_of_modEq ht (by decide)
   -- Multiply the block by 87^59 before reducing; 87 is not a unit modulo the full modulus.
   have hblock : 87 ^ 59 * (∑ i ∈ Finset.range 120, 87 ^ i) ≡ 0 [MOD 11184810] := by
     decide +kernel

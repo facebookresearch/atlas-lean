@@ -8,13 +8,25 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Topology.EMetricSpace.Lipschitz
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Linarith
 
-/-! # Barbălat's lemma for a convergent improper integral -/
+/-! # Barbălat's lemma for a convergent improper integral
+
+`tendsto_zero_of_uniformContinuousOn_Ici_of_integral_tendsto` is Barbălat's lemma for a
+uniformly continuous function whose improper integral converges.
+`tendsto_zero_of_hasDerivAt_of_uniformContinuousOn` and
+`tendsto_zero_of_hasDerivAt_of_lipschitzOnWith` are its forms for the uniformly continuous or
+Lipschitz derivative of a convergent function. The hypothesis on the derivative cannot be dropped:
+for `t > 0`, `F(t) = sin(t²) / t` tends to `0` as `t → ∞`, while
+`F'(t) = 2 cos(t²) - sin(t²) / t²` does not.
+-/
 
 open Filter MeasureTheory Set
-open scoped Topology
+open scoped NNReal Topology
 
 namespace MetaMathlibExt
 
@@ -81,6 +93,36 @@ theorem tendsto_zero_of_uniformContinuousOn_Ici_of_integral_tendsto
     nlinarith only [hsmall₁, hhi]
   · apply (mul_lt_mul_iff_right₀ hδ).mp
     nlinarith only [hsmall₂, hlo]
+
+/-- **Barbălat's lemma for the uniformly continuous derivative of a convergent function.** Let
+`F, g : ℝ → ℝ`. If `F(t)` converges to a finite limit as `t → ∞`, `F` has derivative `g(t)` at every
+`t ≥ 0` (two-sided at `t = 0`), and `g` is uniformly continuous on `[0, ∞)`, then `g(t) → 0` as
+`t → ∞`.
+
+Source: derived here from `tendsto_zero_of_uniformContinuousOn_Ici_of_integral_tendsto`, since
+`∫₀ᵗ g = F(t) - F(0)`. -/
+theorem tendsto_zero_of_hasDerivAt_of_uniformContinuousOn {F g : ℝ → ℝ} {c : ℝ}
+    (hF : Tendsto F atTop (𝓝 c)) (hd : ∀ t, 0 ≤ t → HasDerivAt F (g t) t)
+    (hg : UniformContinuousOn g (Ici 0)) : Tendsto g atTop (𝓝 0) := by
+  refine tendsto_zero_of_uniformContinuousOn_Ici_of_integral_tendsto hg (L := c - F 0) ?_
+  refine (hF.sub_const (F 0)).congr' ?_
+  filter_upwards [eventually_ge_atTop 0] with t ht
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (f := F)]
+  · intro x hx
+    rw [uIcc_of_le ht] at hx
+    exact hd x hx.1
+  · exact (hg.continuousOn.mono fun x hx => by
+      rw [uIcc_of_le ht] at hx; exact hx.1).intervalIntegrable
+
+/-- **Barbălat's lemma for the Lipschitz derivative of a convergent function.** Let
+`F, g : ℝ → ℝ`. If `F(t)` converges to a finite limit as `t → ∞`, `F` has derivative `g(t)` at every
+`t ≥ 0` (two-sided at `t = 0`), and `g` is Lipschitz on `[0, ∞)`, then `g(t) → 0` as `t → ∞`.
+
+Source: derived here from `tendsto_zero_of_hasDerivAt_of_uniformContinuousOn`. -/
+theorem tendsto_zero_of_hasDerivAt_of_lipschitzOnWith {F g : ℝ → ℝ} {c : ℝ} {K : ℝ≥0}
+    (hF : Tendsto F atTop (𝓝 c)) (hd : ∀ t, 0 ≤ t → HasDerivAt F (g t) t)
+    (hg : LipschitzOnWith K g (Ici 0)) : Tendsto g atTop (𝓝 0) :=
+  tendsto_zero_of_hasDerivAt_of_uniformContinuousOn hF hd hg.uniformContinuousOn
 
 end
 

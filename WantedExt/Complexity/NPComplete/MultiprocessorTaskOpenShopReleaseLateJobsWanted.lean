@@ -24,10 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Fintype.Card
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopReleaseLateJobsDefs
 
 @[expose] public section
 
@@ -50,7 +47,7 @@ which no operation of job `i` starts, and a due date `d_i ∈ ℤ₀⁺` for eac
 there a feasible schedule in which at most `K` jobs are late, i.e. have `C_i > d_i`, where `C_i`
 is the completion time of job `i` (that of its last operation)?
 
-The MPT open shop is that of `MultiprocessorTaskOpenShopPrecedenceMakespanWanted`
+The MPT open shop is that of `MultiprocessorTaskOpenShopPrecedenceMakespanDefs`
 (`OMPT|prec; p_ij = 1|C_max`), reused here: the stage machine sets and their well-formedness
 `StagesWellFormed` (at least one stage, machine indices below `m`, pairwise different sets), the
 unit-job condition `UnitJobs`, the open-shop schedule `IsMPTOpenShopSchedule` with unit
@@ -62,7 +59,7 @@ With integer data, integer start times lose no generality. Binary encoding of al
 problem is NP-complete in the strong sense).
 
 OMPT is Brucker's stage model (*Scheduling Algorithms*, Chapter 11), as in the base module
-`MultiprocessorTaskOpenShopPrecedenceMakespanWanted`: as in the MPT flow shop, every job has one
+`MultiprocessorTaskOpenShopPrecedenceMakespanDefs`: as in the MPT flow shop, every job has one
 task per stage `j`, and the task of stage `j` needs the processor set `μ_j`. Brucker states the
 polynomial cases of the class as `OMPT|p_ij = 1; stages = r|…`, with the number `r` of stages as a
 parameter, and his algorithm for them fixes, for each order of the stages, how many jobs pass the
@@ -86,45 +83,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the number of machines `m`, the stage machine sets `[μ_1, …, μ_r]`, the jobs
-(job `i` listed by its processing times `(p_i1, …, p_ir)` and the pair `(r_i, d_i)` of release
-date and due date), and the bound `K`. -/
-abbrev MultiprocessorTaskOpenShopReleaseLateJobsInstance :=
-  ℕ × List (List ℕ) × List (List ℕ × (ℕ × ℕ)) × ℕ
-
-/-- The release date `r_i` of job `i`. -/
-def releaseDate (i : MultiprocessorTaskOpenShopReleaseLateJobsInstance)
-    (j : Fin i.2.2.1.length) : ℕ :=
-  (i.2.2.1.get j).2.1
-
-/-- The due date `d_i` of job `i`. -/
-def dueDate (i : MultiprocessorTaskOpenShopReleaseLateJobsInstance)
-    (j : Fin i.2.2.1.length) : ℕ :=
-  (i.2.2.1.get j).2.2
-
-/-- Well-formedness of an instance: the machine environment is well formed
-(`StagesWellFormed`), and every job has `r` unit processing times (`UnitJobs`). -/
-def WellFormed (i : MultiprocessorTaskOpenShopReleaseLateJobsInstance) : Prop :=
-  StagesWellFormed i.1 i.2.1 ∧ UnitJobs i.2.1.length (i.2.2.1.map Prod.fst)
-
-/-- Some MPT open-shop schedule of the unit-time jobs starts no operation of a job before its
-release date and has at most `K` late jobs (`d_j < C_j`). -/
-def MultiprocessorTaskOpenShopReleaseLateJobsFeasible
-    (i : MultiprocessorTaskOpenShopReleaseLateJobsInstance) : Prop :=
-  ∃ σ : Fin i.2.2.1.length → Fin i.2.1.length → ℕ,
-    IsMPTOpenShopSchedule i.2.1 (fun _ _ => 1) σ ∧ (∀ j s, releaseDate i j ≤ σ j s) ∧
-      (Finset.univ.filter fun j => dueDate i j < completionTime (fun _ _ => 1) σ j).card ≤
-        i.2.2.2
-
-open Classical in
-/-- `OMPT|r_i; p_ij = 1|∑ U_i` as a decision problem over bitstrings. -/
-noncomputable def multiprocessorTaskOpenShopReleaseLateJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultiprocessorTaskOpenShopReleaseLateJobsInstance) x with
-  | some i => decide (WellFormed i ∧ MultiprocessorTaskOpenShopReleaseLateJobsFeasible i)
-  | none => false
 
 /-- **`OMPT|r_i; p_ij = 1|∑ U_i` belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

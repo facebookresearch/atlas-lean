@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
+public import MathlibExt.Combinatorics.BinaryMatrix
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Data.Set.Card
 
@@ -380,9 +381,10 @@ theorem withNormal_some {κ : Type} (M : Matrix ι κ Bool) (i : ι) (p : κ) :
     withNormal M (some i) p = M i p :=
   rfl
 
+-- The column support `Matrix.colSupport M p`, under this module's name.
 /-- **Cells of a binary column**: the cells `i` with `M i p = true`. -/
 def colSet [Fintype ι] {κ : Type} (M : Matrix ι κ Bool) (p : κ) : Finset ι :=
-  univ.filter fun i => M i p = true
+  M.colSupport p
 
 /-- **Four gametes with a normal row**: two columns of `withNormal M` show all four gametes
 `(0,0), (0,1), (1,0), (1,1)` exactly when cells of `M` show `(1,0)`, `(0,1)` and `(1,1)` in these

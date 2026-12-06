@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Dynamics.SymbolicDynamics.TreeShift.Shadowing
+import Mathlib.Tactic.NormNum.Pow
 
 /-! Tests for finite pseudo-orbit tracing on configurations over a free monoid. -/
 
@@ -118,3 +119,32 @@ private theorem empty_has_tracing : FinitePseudoOrbitTracing (∅ : Set (FreeMon
   have hX : IsTreeShift (∅ : Set (FreeMonoid (Fin 1) → ℕ)) :=
     (isTreeShift_iff _).2 ⟨isClosed_empty, fun _ _ hx => hx.elim⟩
   exact finitePseudoOrbitTracing_of_topologicallyStable _ hX empty_stable (fun t => t.property.elim)
+
+-- Trees that agree at the root but differ at the single child word have distance 1/4.
+private def childDiff : FreeMonoid (Fin 1) → ℕ := fun w => if w.toList = [0] then 1 else 0
+
+private theorem childDiff_agrees_below_one : PrefixClose 1 zeros childDiff := by
+  intro w hw
+  have hw0 : w = [] := List.length_eq_zero_iff.mp (Nat.lt_one_iff.mp hw)
+  subst hw0
+  rfl
+
+private theorem childDiff_disagrees_at_one : ¬ PrefixClose 2 zeros childDiff := by
+  intro h
+  have h2 := h [0] (by decide)
+  simp [zeros, childDiff] at h2
+
+private theorem child_difference_distance : prefixDist zeros childDiff = 1 / 4 := by
+  have hle : prefixDist zeros childDiff ≤ 1 / 4 := by
+    have h := (prefixDist_le_iff 1 zeros childDiff).2 childDiff_agrees_below_one
+    have h4 : (2 : ℝ) ^ (-((1 : ℕ) : ℤ) - 1) = 1 / 4 := by norm_num
+    rwa [h4] at h
+  have hge : 1 / 4 ≤ prefixDist zeros childDiff := by
+    by_contra hlt
+    have hlt : prefixDist zeros childDiff < 1 / 4 := lt_of_not_ge hlt
+    have hlt2 : prefixDist zeros childDiff < (2 : ℝ) ^ (-(2 : ℤ)) := by
+      have h4 : (2 : ℝ) ^ (-(2 : ℤ)) = 1 / 4 := by norm_num
+      rw [h4]
+      exact hlt
+    exact childDiff_disagrees_at_one (prefixClose_of_prefixDist_lt 2 zeros childDiff hlt2)
+  exact le_antisymm hle hge

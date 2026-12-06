@@ -44,117 +44,83 @@ ratio form applies these two bounds to `z / ρ₂` and `z / ρ₁`, which are ro
 polynomials with nondecreasing coefficients `aₖ ρ₂ᵏ` and nonincreasing coefficients `aₖ ρ₁ᵏ`.
 -/
 
+namespace MetaMathlibExt
+
+/-- Multiplying `∑_{i ≤ n} bᵢ zⁱ` by `1 - z` telescopes it to
+`b₀ + ∑_{i < n} (bᵢ₊₁ - bᵢ) zⁱ⁺¹ - bₙ zⁿ⁺¹`. -/
+private theorem one_sub_mul_sum_range_mul_pow {R : Type*} [CommRing R] (b : ℕ → R) (z : R)
+    (n : ℕ) :
+    (1 - z) * ∑ i ∈ Finset.range (n + 1), b i * z ^ i =
+      b 0 + ∑ i ∈ Finset.range n, (b (i + 1) - b i) * z ^ (i + 1) - b n * z ^ (n + 1) := by
+  induction n with
+  | zero =>
+    rw [Finset.sum_range_one, Finset.sum_range_zero]
+    ring
+  | succ n ih =>
+    rw [Finset.sum_range_succ, mul_add, ih,
+      Finset.sum_range_succ (fun i => (b (i + 1) - b i) * z ^ (i + 1))]
+    ring
+
+end MetaMathlibExt
+
 namespace MathlibExt.Analysis.Complex.EnestromKakeya
+
+/-- At a root `z` of `c₀ + c₁ z + ⋯ + cₙ zⁿ` with real coefficients `cₖ`, multiplying by `1 - z`
+gives `cₙ zⁿ⁺¹ = c₀ + ∑_{k < n} (cₖ₊₁ - cₖ) zᵏ⁺¹`. -/
+private theorem mul_pow_succ_eq_of_sum_eq_zero (c : ℕ → ℝ) (z : ℂ) (n : ℕ)
+    (hsum : ∑ k ∈ Finset.range (n + 1), ((c k : ℝ) : ℂ) * z ^ k = 0) :
+    ((c n : ℝ) : ℂ) * z ^ (n + 1)
+      = ((c 0 : ℝ) : ℂ) + ∑ k ∈ Finset.range n, (((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1) := by
+  have hid := MetaMathlibExt.one_sub_mul_sum_range_mul_pow (fun k => ((c k : ℝ) : ℂ)) z n
+  rw [hsum, mul_zero] at hid
+  push_cast
+  linear_combination hid
+
+/-- If `0 ≤ c₀ ≤ c₁ ≤ ⋯ ≤ cₙ` are real numbers with `cₙ ≠ 0`, every complex root `z` of
+`c₀ + c₁ z + ⋯ + cₙ zⁿ` satisfies `‖z‖ ≤ 1`. -/
+private theorem norm_le_one_of_sum_eq_zero_of_monotone {n : ℕ} (c : ℕ → ℝ) (h0 : 0 ≤ c 0)
+    (hne : c n ≠ 0) (hmono : ∀ k < n, c k ≤ c (k + 1)) (z : ℂ)
+    (hsum : ∑ k ∈ Finset.range (n + 1), ((c k : ℝ) : ℂ) * z ^ k = 0) :
+    ‖z‖ ≤ 1 := by
+  have hd : ∀ i ∈ Finset.range n, 0 ≤ c (i + 1) - c i := fun i hi =>
+    sub_nonneg.2 (hmono i (Finset.mem_range.1 hi))
+  have htel : ∑ i ∈ Finset.range n, (c (i + 1) - c i) = c n - c 0 := Finset.sum_range_sub c n
+  -- The leading coefficient is nonzero and at least `c 0 ≥ 0`.
+  have hcn : 0 < c n := by
+    have : 0 ≤ c n - c 0 := htel ▸ Finset.sum_nonneg hd
+    exact lt_of_le_of_ne (by linarith) hne.symm
+  refine not_lt.1 fun hlt => ?_
+  have key := mul_pow_succ_eq_of_sum_eq_zero c z n hsum
+  have h1 : 1 ≤ ‖z‖ := hlt.le
+  have hbound : c n * ‖z‖ ^ (n + 1) ≤ c n * ‖z‖ ^ n := by
+    calc c n * ‖z‖ ^ (n + 1) = ‖(c n : ℂ) * z ^ (n + 1)‖ := by
+          rw [norm_mul, norm_pow, Complex.norm_of_nonneg hcn.le]
+      _ = ‖(c 0 : ℂ) + ∑ i ∈ Finset.range n, ((c (i + 1) - c i : ℝ) : ℂ) * z ^ (i + 1)‖ := by
+          rw [key]
+      _ ≤ ‖(c 0 : ℂ)‖ + ∑ i ∈ Finset.range n, ‖((c (i + 1) - c i : ℝ) : ℂ) * z ^ (i + 1)‖ :=
+          (norm_add_le _ _).trans (add_le_add le_rfl (norm_sum_le _ _))
+      _ = c 0 + ∑ i ∈ Finset.range n, (c (i + 1) - c i) * ‖z‖ ^ (i + 1) := by
+          rw [Complex.norm_of_nonneg h0]
+          congr 1
+          refine Finset.sum_congr rfl fun i hi => ?_
+          rw [norm_mul, norm_pow, Complex.norm_of_nonneg (hd i hi)]
+      _ ≤ c 0 * ‖z‖ ^ n + ∑ i ∈ Finset.range n, (c (i + 1) - c i) * ‖z‖ ^ n := by
+          gcongr with i hi
+          · exact le_mul_of_one_le_right h0 (one_le_pow₀ h1)
+          · exact hd i hi
+          · exact Finset.mem_range.1 hi
+      _ = c n * ‖z‖ ^ n := by rw [← Finset.sum_mul, htel]; ring
+  have h2 : ‖z‖ ^ (n + 1) ≤ ‖z‖ ^ n := le_of_mul_le_mul_left hbound hcn
+  have h3 : ‖z‖ ^ n < ‖z‖ ^ (n + 1) := pow_lt_pow_right₀ hlt (Nat.lt_succ_self n)
+  linarith
 
 private theorem upper_of_mono {n : ℕ} (hn : 1 ≤ n) (c : ℕ → ℝ)
     (hpos : ∀ k, k ≤ n → 0 < c k)
     (hmono : ∀ k, k < n → c k ≤ c (k + 1))
     (z : ℂ)
     (hsum : ∑ k ∈ Finset.range (n + 1), ((c k : ℝ) : ℂ) * z ^ k = 0) :
-    ‖z‖ ≤ 1 := by
-  by_contra hnge
-  have hlt : (1 : ℝ) < ‖z‖ := lt_of_not_ge hnge
-  have hz1 : (1 : ℝ) ≤ ‖z‖ := le_of_lt hlt
-  have hpos0 : 0 < c 0 := hpos 0 (by omega)
-  have hposn : 0 < c n := hpos n le_rfl
-  have htele_aux : ∀ m : ℕ, ∑ k ∈ Finset.range m, (c (k + 1) - c k) = c m - c 0 := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih => rw [Finset.sum_range_succ, ih]; ring
-  have htele : ∑ k ∈ Finset.range n, (c (k + 1) - c k) = c n - c 0 := htele_aux n
-  have key : ((c n : ℝ) : ℂ) * z ^ (n + 1)
-      = ((c 0 : ℝ) : ℂ) + ∑ k ∈ Finset.range n, (((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1) := by
-    have hS0 : z * (∑ k ∈ Finset.range (n + 1), ((c k : ℝ) : ℂ) * z ^ k)
-        - (∑ k ∈ Finset.range (n + 1), ((c k : ℝ) : ℂ) * z ^ k) = 0 := by
-      rw [hsum]
-      simp
-    rw [Finset.mul_sum] at hS0
-    have hexpand : (∑ k ∈ Finset.range (n + 1), z * (((c k : ℝ) : ℂ) * z ^ k))
-        = ∑ k ∈ Finset.range (n + 1), ((c k : ℝ) : ℂ) * z ^ (k + 1) := by
-      apply Finset.sum_congr rfl
-      intro k _
-      ring
-    rw [hexpand] at hS0
-    have hsplit1 : ∑ k ∈ Finset.range (n + 1), ((c k : ℝ) : ℂ) * z ^ (k + 1)
-        = (∑ k ∈ Finset.range n, ((c k : ℝ) : ℂ) * z ^ (k + 1))
-          + ((c n : ℝ) : ℂ) * z ^ (n + 1) := by
-      exact Finset.sum_range_succ _ _
-    have hsplit2 : ∑ k ∈ Finset.range (n + 1), ((c k : ℝ) : ℂ) * z ^ k
-        = (∑ k ∈ Finset.range n, ((c (k + 1) : ℝ) : ℂ) * z ^ (k + 1))
-          + ((c 0 : ℝ) : ℂ) := by
-      rw [Finset.sum_range_succ']
-      simp only [pow_zero, mul_one]
-    rw [hsplit1, hsplit2] at hS0
-    have hsum_eq : ∑ k ∈ Finset.range n, (((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1)
-        = (∑ k ∈ Finset.range n, ((c (k + 1) : ℝ) : ℂ) * z ^ (k + 1))
-          - (∑ k ∈ Finset.range n, ((c k : ℝ) : ℂ) * z ^ (k + 1)) := by
-      rw [← Finset.sum_sub_distrib]
-      apply Finset.sum_congr rfl
-      intro k _
-      rw [Complex.ofReal_sub]
-      ring
-    linear_combination hS0 - hsum_eq
-  have hnorm_key : ‖((c n : ℝ) : ℂ) * z ^ (n + 1)‖
-      ≤ ‖((c 0 : ℝ) : ℂ)‖
-        + ∑ k ∈ Finset.range n, ‖(((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1)‖ := by
-    rw [key]
-    calc ‖((c 0 : ℝ) : ℂ) + ∑ k ∈ Finset.range n, (((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1)‖
-        ≤ ‖((c 0 : ℝ) : ℂ)‖ + ‖∑ k ∈ Finset.range n, (((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1)‖ :=
-          norm_add_le _ _
-      _ ≤ ‖((c 0 : ℝ) : ℂ)‖
-          + ∑ k ∈ Finset.range n, ‖(((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1)‖ := by
-          gcongr
-          exact norm_sum_le _ _
-  have e1 : ‖((c n : ℝ) : ℂ)‖ = c n := by
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hposn]
-  have e0 : ‖((c 0 : ℝ) : ℂ)‖ = c 0 := by
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hpos0]
-  have eDiff : ∀ k ∈ Finset.range n, ‖(((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1)‖
-      = (c (k + 1) - c k) * ‖z‖ ^ (k + 1) := by
-    intro k hk
-    rw [norm_mul, norm_pow]
-    have hle : c k ≤ c (k + 1) := hmono k (Finset.mem_range.mp hk)
-    have hnn : (0 : ℝ) ≤ c (k + 1) - c k := sub_nonneg.mpr hle
-    have hnorm : ‖(((c (k + 1) - c k : ℝ)) : ℂ)‖ = c (k + 1) - c k := by
-      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hnn]
-    rw [hnorm]
-  have hnorm2 : c n * ‖z‖ ^ (n + 1)
-      ≤ c 0 + ∑ k ∈ Finset.range n, (c (k + 1) - c k) * ‖z‖ ^ (k + 1) := by
-    have h := hnorm_key
-    rw [norm_mul, norm_pow, e1, e0, Finset.sum_congr rfl eDiff] at h
-    exact h
-  have hpow_le : ∀ k ∈ Finset.range n, (c (k + 1) - c k) * ‖z‖ ^ (k + 1)
-      ≤ (c (k + 1) - c k) * ‖z‖ ^ n := by
-    intro k hk
-    have hmem : k < n := Finset.mem_range.mp hk
-    have hle : c k ≤ c (k + 1) := hmono k hmem
-    have hnn : (0 : ℝ) ≤ c (k + 1) - c k := sub_nonneg.mpr hle
-    apply mul_le_mul_of_nonneg_left _ hnn
-    apply pow_le_pow_right₀ hz1 (by omega : k + 1 ≤ n)
-  have hsum_le : ∑ k ∈ Finset.range n, (c (k + 1) - c k) * ‖z‖ ^ (k + 1)
-      ≤ ∑ k ∈ Finset.range n, (c (k + 1) - c k) * ‖z‖ ^ n := Finset.sum_le_sum hpow_le
-  have hfactor : ∑ k ∈ Finset.range n, (c (k + 1) - c k) * ‖z‖ ^ n
-      = (c n - c 0) * ‖z‖ ^ n := by
-    rw [← Finset.sum_mul]
-    rw [htele]
-  have h1le : (1 : ℝ) ≤ ‖z‖ ^ n := one_le_pow₀ hz1
-  have hc0le : c 0 ≤ c 0 * ‖z‖ ^ n := by
-    calc c 0 = c 0 * 1 := by ring
-      _ ≤ c 0 * ‖z‖ ^ n := by
-          apply mul_le_mul_of_nonneg_left h1le (le_of_lt hpos0)
-  have hfinal : c n * ‖z‖ ^ (n + 1) ≤ c n * ‖z‖ ^ n := by
-    calc c n * ‖z‖ ^ (n + 1)
-        ≤ c 0 + ∑ k ∈ Finset.range n, (c (k + 1) - c k) * ‖z‖ ^ (k + 1) := hnorm2
-      _ ≤ c 0 + ∑ k ∈ Finset.range n, (c (k + 1) - c k) * ‖z‖ ^ n := by gcongr
-      _ = c 0 + (c n - c 0) * ‖z‖ ^ n := by rw [hfactor]
-      _ ≤ c 0 * ‖z‖ ^ n + (c n - c 0) * ‖z‖ ^ n := by gcongr
-      _ = c n * ‖z‖ ^ n := by ring
-  have hpow_le' : ‖z‖ ^ (n + 1) ≤ ‖z‖ ^ n :=
-    le_of_mul_le_mul_left hfinal hposn
-  have hlt' : ‖z‖ ^ n < ‖z‖ ^ (n + 1) :=
-    pow_lt_pow_right₀ hlt (Nat.lt_succ_self n)
-  linarith
+    ‖z‖ ≤ 1 :=
+  norm_le_one_of_sum_eq_zero_of_monotone c (hpos 0 (by omega)).le (hpos n le_rfl).ne' hmono z hsum
 
 private theorem lower_of_anti {n : ℕ} (hn : 1 ≤ n) (c : ℕ → ℝ)
     (hpos : ∀ k, k ≤ n → 0 < c k)
@@ -173,38 +139,7 @@ private theorem lower_of_anti {n : ℕ} (hn : 1 ≤ n) (c : ℕ → ℝ)
     | zero => simp
     | succ m ih => rw [Finset.sum_range_succ, ih]; ring
   have htele : ∑ k ∈ Finset.range n, (c k - c (k + 1)) = c 0 - c n := htele_aux n
-  have key : ((c n : ℝ) : ℂ) * z ^ (n + 1)
-      = ((c 0 : ℝ) : ℂ) + ∑ k ∈ Finset.range n, (((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1) := by
-    have hS0 : z * (∑ k ∈ Finset.range (n + 1), ((c k : ℝ) : ℂ) * z ^ k)
-        - (∑ k ∈ Finset.range (n + 1), ((c k : ℝ) : ℂ) * z ^ k) = 0 := by
-      rw [hsum]
-      simp
-    rw [Finset.mul_sum] at hS0
-    have hexpand : (∑ k ∈ Finset.range (n + 1), z * (((c k : ℝ) : ℂ) * z ^ k))
-        = ∑ k ∈ Finset.range (n + 1), ((c k : ℝ) : ℂ) * z ^ (k + 1) := by
-      apply Finset.sum_congr rfl
-      intro k _
-      ring
-    rw [hexpand] at hS0
-    have hsplit1 : ∑ k ∈ Finset.range (n + 1), ((c k : ℝ) : ℂ) * z ^ (k + 1)
-        = (∑ k ∈ Finset.range n, ((c k : ℝ) : ℂ) * z ^ (k + 1))
-          + ((c n : ℝ) : ℂ) * z ^ (n + 1) := by
-      exact Finset.sum_range_succ _ _
-    have hsplit2 : ∑ k ∈ Finset.range (n + 1), ((c k : ℝ) : ℂ) * z ^ k
-        = (∑ k ∈ Finset.range n, ((c (k + 1) : ℝ) : ℂ) * z ^ (k + 1))
-          + ((c 0 : ℝ) : ℂ) := by
-      rw [Finset.sum_range_succ']
-      simp only [pow_zero, mul_one]
-    rw [hsplit1, hsplit2] at hS0
-    have hsum_eq : ∑ k ∈ Finset.range n, (((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1)
-        = (∑ k ∈ Finset.range n, ((c (k + 1) : ℝ) : ℂ) * z ^ (k + 1))
-          - (∑ k ∈ Finset.range n, ((c k : ℝ) : ℂ) * z ^ (k + 1)) := by
-      rw [← Finset.sum_sub_distrib]
-      apply Finset.sum_congr rfl
-      intro k _
-      rw [Complex.ofReal_sub]
-      ring
-    linear_combination hS0 - hsum_eq
+  have key := mul_pow_succ_eq_of_sum_eq_zero c z n hsum
   have key2 : ((c 0 : ℝ) : ℂ)
       = ((c n : ℝ) : ℂ) * z ^ (n + 1)
         - ∑ k ∈ Finset.range n, (((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1) := by
@@ -466,21 +401,6 @@ namespace MetaMathlibExt
 
 open Polynomial
 
-/-- Multiplying `∑_{i ≤ n} bᵢ zⁱ` by `1 - z` telescopes it to
-`b₀ + ∑_{i < n} (bᵢ₊₁ - bᵢ) zⁱ⁺¹ - bₙ zⁿ⁺¹`. -/
-private theorem one_sub_mul_sum_range_mul_pow {R : Type*} [CommRing R] (b : ℕ → R) (z : R)
-    (n : ℕ) :
-    (1 - z) * ∑ i ∈ Finset.range (n + 1), b i * z ^ i =
-      b 0 + ∑ i ∈ Finset.range n, (b (i + 1) - b i) * z ^ (i + 1) - b n * z ^ (n + 1) := by
-  induction n with
-  | zero =>
-    rw [Finset.sum_range_one, Finset.sum_range_zero]
-    ring
-  | succ n ih =>
-    rw [Finset.sum_range_succ, mul_add, ih,
-      Finset.sum_range_succ (fun i => (b (i + 1) - b i) * z ^ (i + 1))]
-    ring
-
 /-- **Eneström–Kakeya theorem.** Let $a_0 + a_1 x + \cdots + a_n x^n$ be a nonzero real
 polynomial of degree $n$ with $0 \le a_0 \le a_1 \le \cdots \le a_n$. Then every complex root $z$
 of this polynomial satisfies $|z| \le 1$.
@@ -494,45 +414,10 @@ theorem norm_le_one_of_aeval_eq_zero_of_monotone_coeff
     (z : ℂ) (hz : aeval z p = 0) : ‖z‖ ≤ 1 := by
   set n := p.natDegree
   set a := p.coeff
-  have hd : ∀ i ∈ Finset.range n, 0 ≤ a (i + 1) - a i := fun i hi =>
-    sub_nonneg.2 (hmono i (Finset.mem_range.1 hi))
-  have htel : ∑ i ∈ Finset.range n, (a (i + 1) - a i) = a n - a 0 := Finset.sum_range_sub a n
-  -- The leading coefficient is nonzero and at least `a 0 ≥ 0`.
-  have han : 0 < a n := by
-    have hne : a n ≠ 0 := leadingCoeff_ne_zero.2 hp
-    have : 0 ≤ a n - a 0 := htel ▸ Finset.sum_nonneg hd
-    exact lt_of_le_of_ne (by linarith) hne.symm
-  refine not_lt.1 fun hlt => ?_
   have hsum : ∑ i ∈ Finset.range (n + 1), (a i : ℂ) * z ^ i = 0 := by
     rw [aeval_eq_sum_range] at hz
     simpa [Algebra.smul_def] using hz
-  have hid := one_sub_mul_sum_range_mul_pow (fun i => (a i : ℂ)) z n
-  rw [hsum, mul_zero] at hid
-  have key : (a n : ℂ) * z ^ (n + 1) =
-      (a 0 : ℂ) + ∑ i ∈ Finset.range n, ((a (i + 1) - a i : ℝ) : ℂ) * z ^ (i + 1) := by
-    push_cast
-    linear_combination hid
-  have h1 : 1 ≤ ‖z‖ := hlt.le
-  have hbound : a n * ‖z‖ ^ (n + 1) ≤ a n * ‖z‖ ^ n := by
-    calc a n * ‖z‖ ^ (n + 1) = ‖(a n : ℂ) * z ^ (n + 1)‖ := by
-          rw [norm_mul, norm_pow, Complex.norm_of_nonneg han.le]
-      _ = ‖(a 0 : ℂ) + ∑ i ∈ Finset.range n, ((a (i + 1) - a i : ℝ) : ℂ) * z ^ (i + 1)‖ := by
-          rw [key]
-      _ ≤ ‖(a 0 : ℂ)‖ + ∑ i ∈ Finset.range n, ‖((a (i + 1) - a i : ℝ) : ℂ) * z ^ (i + 1)‖ :=
-          (norm_add_le _ _).trans (add_le_add le_rfl (norm_sum_le _ _))
-      _ = a 0 + ∑ i ∈ Finset.range n, (a (i + 1) - a i) * ‖z‖ ^ (i + 1) := by
-          rw [Complex.norm_of_nonneg h0]
-          congr 1
-          refine Finset.sum_congr rfl fun i hi => ?_
-          rw [norm_mul, norm_pow, Complex.norm_of_nonneg (hd i hi)]
-      _ ≤ a 0 * ‖z‖ ^ n + ∑ i ∈ Finset.range n, (a (i + 1) - a i) * ‖z‖ ^ n := by
-          gcongr with i hi
-          · exact le_mul_of_one_le_right h0 (one_le_pow₀ h1)
-          · exact hd i hi
-          · exact Finset.mem_range.1 hi
-      _ = a n * ‖z‖ ^ n := by rw [← Finset.sum_mul, htel]; ring
-  have h2 : ‖z‖ ^ (n + 1) ≤ ‖z‖ ^ n := le_of_mul_le_mul_left hbound han
-  have h3 : ‖z‖ ^ n < ‖z‖ ^ (n + 1) := pow_lt_pow_right₀ hlt (Nat.lt_succ_self n)
-  linarith
+  exact MathlibExt.Analysis.Complex.EnestromKakeya.norm_le_one_of_sum_eq_zero_of_monotone
+    a h0 (leadingCoeff_ne_zero.2 hp) hmono z hsum
 
 end MetaMathlibExt

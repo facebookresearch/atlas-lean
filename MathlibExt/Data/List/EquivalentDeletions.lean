@@ -216,19 +216,15 @@ theorem contiguity_of_equivalent_deletions (r : List α) (ℓ : ℕ) :
     have hb : Nat.findGreatest Q (r.length - ℓ) ≤ r.length - ℓ := Nat.findGreatest_le _
     obtain ⟨-, hdb⟩ : Q (Nat.findGreatest Q (r.length - ℓ)) :=
       Nat.findGreatest_spec (m := j) (by omega) ⟨le_rfl, rfl⟩
-    have hPa := (take_append_drop_eq_iff haj hj).1 hda
-    have hPb := (take_append_drop_eq_iff hjb (by omega)).1 hdb.symm
+    have hab := haj.trans hjb
+    have hdab := hda.trans hdb.symm
     refine ⟨Nat.find hlo, Nat.findGreatest Q (r.length - ℓ), by omega, haj, hjb,
-      fun k hk => ⟨fun h => ?_, fun ⟨hak, hkb⟩ => ?_⟩, fun k hak hkb => ?_⟩
+      fun k hk => ⟨fun h => ?_, fun ⟨hak, hkb⟩ => ?_⟩,
+      (take_append_drop_eq_iff hab (by omega)).1 hdab⟩
     · rcases le_total k j with hkj | hjk
       · exact ⟨Nat.find_min' hlo ⟨hkj, h⟩, hkj.trans hjb⟩
       · exact ⟨haj.trans hjk, Nat.le_findGreatest (by omega) ⟨hjk, h⟩⟩
-    · rcases le_total k j with hkj | hjk
-      · exact (take_append_drop_eq_iff hkj hj).2 fun p hkp hpj => hPa p (hak.trans hkp) hpj
-      · exact ((take_append_drop_eq_iff hjk hk).2 fun p hjp hpk => hPb p hjp (by omega)).symm
-    · rcases lt_or_ge k j with hkj | hjk
-      · exact hPa k hak hkj
-      · exact hPb k hjk hkb
+    · exact (between _ _ hab (by omega) hdab k hak hkb).2.trans hdb
   · rcases le_total i k with hik | hki
     · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hik
       exact ⟨m, block_add m hk ((take_append_drop_eq_iff hik hk).1 h)⟩
