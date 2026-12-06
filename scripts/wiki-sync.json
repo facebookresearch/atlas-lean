@@ -167375,6 +167375,7 @@
 "WantedExt.QuantumInformation.ProjectorSatisfiabilityWanted.projectorClass_isPartialBooleanAlgebra": "828edcb4d412e6db",
 "WantedExt.QuantumInformation.ProjectorSatisfiabilityWanted.satWeak_eq_satStrong_of_closedUnderCollapse": "7d2eb391d333ab8b",
 "WantedExt.QuantumInformation.pauliTwirl_eq_pauliChannel": "5a00a0b0fa477594",
+"WantedExt.RingTheory.DedekindHasseWanted.isPrincipalIdealRing_iff_exists_dedekindHasseNorm": "86dfd08a08eb448f",
 "WantedExt.RingTheory.MiracleFlatnessWanted.miracleFlatness": "bdce2b30a5650384",
 "WantedExt.RingTheory.SemiperfectCrystallinePeriodRings.completedWittPDFrobenius": "18b258afda90d965",
 "WantedExt.RingTheory.SemiperfectCrystallinePeriodRings.universalWittPDEnvelope": "f03e2712cddc4dd3",
