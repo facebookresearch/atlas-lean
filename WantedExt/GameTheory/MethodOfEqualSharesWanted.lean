@@ -29,7 +29,10 @@ def IsMESPrice {V C : Type*} [Fintype V] [DecidableEq C]
     (A : V → Finset C) (b : V → ℝ) (c : C) (ρ : ℝ) : Prop :=
   IsLeast {r : ℝ | 0 ≤ r ∧ (∑ i, if c ∈ A i then min (b i) r else 0) = 1} ρ
 
-/-- One MES round, allowing any tie between candidates with the smallest price. -/
+/-- One MES round at selected set `W` and balances `b`: `c` is unselected (`c ∉ W`) and
+affordable (`IsMESAffordable A b c`), `ρ` is its MES price (`IsMESPrice A b c ρ`), and
+`ρ ≤ r` for every unselected affordable candidate `d` and every MES price `r` of `d`, so `c`
+minimizes the price over the unselected affordable candidates; ties are allowed. -/
 def IsMESStep {V C : Type*} [Fintype V] [DecidableEq C]
     (A : V → Finset C) (W : Finset C) (b : V → ℝ)
     (c : C) (ρ : ℝ) : Prop :=
@@ -37,7 +40,10 @@ def IsMESStep {V C : Type*} [Fintype V] [DecidableEq C]
     ∀ d : C, d ∉ W → IsMESAffordable A b d →
       ∀ r : ℝ, IsMESPrice A b d r → ρ ≤ r
 
-/-- States reachable from the empty set and equal initial budgets by legal MES rounds. -/
+/-- Reachable MES states. The empty selection with every voter's balance equal to `k / |V|`
+is reachable; if `(W, b)` is reachable and `IsMESStep A W b c ρ`, then `(insert c W, b')` is
+reachable, where `b' i = b i - min (b i) ρ` for each supporter `i` of `c` (`c ∈ A i`) and
+`b' i = b i` for every other voter. -/
 inductive IsMESRun {V C : Type*} [Fintype V] [DecidableEq C]
     (A : V → Finset C) (k : ℕ) : Finset C → (V → ℝ) → Prop
   | initial : IsMESRun A k ∅ (fun _ => (k : ℝ) / Fintype.card V)
@@ -46,7 +52,9 @@ inductive IsMESRun {V C : Type*} [Fintype V] [DecidableEq C]
       IsMESRun A k (insert c W)
         (fun i => b i - if c ∈ A i then min (b i) ρ else 0)
 
-/-- A terminal MES output: no unselected candidate remains affordable. -/
+/-- A terminal MES output: `W` is an MES output if there is a balance vector `b` with
+`IsMESRun A k W b` (so `(W, b)` is reachable) at which no candidate outside `W` is
+affordable. -/
 def IsMESOutput {V C : Type*} [Fintype V] [DecidableEq C]
     (A : V → Finset C) (k : ℕ) (W : Finset C) : Prop :=
   ∃ b : V → ℝ, IsMESRun A k W b ∧
@@ -79,9 +87,7 @@ A terminal output exists, and every such output has at most `k` members and is p
 in the common-budget payment-certificate sense. In particular, empty ballots give the
 empty output. The nonempty-electorate assumption makes the initial budget division valid.
 The voter types, ballots, and committee sets follow `resoluteApprovalCommittee`; MES may
-return fewer than `k` candidates. Completion to exactly `k` seats is a separate operation,
-for example sequential Phragmén from the leftover budgets, followed by arbitrary filling
-once no further candidate is approved by any voter.
+return fewer than `k` candidates.
 
 Sources: D. Peters and P. Skowron, *Proportionality and the Limits of Welfarism*, EC 2020,
 arXiv:1911.11747 (Rule X and priceability); D. Peters, G. Pierczyński and P. Skowron,
