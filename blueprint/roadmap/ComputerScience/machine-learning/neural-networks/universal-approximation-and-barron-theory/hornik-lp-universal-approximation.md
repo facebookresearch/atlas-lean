@@ -1,8 +1,8 @@
 # Hornik's $L^p$ universal approximation theorem
 
-Single-hidden-layer feedforward networks with any bounded, nonconstant activation function are dense in $L^p(\mu)$ for every $1 \le p < \infty$ and every finite Borel measure $\mu$ on $\mathbb{R}^k$.
+Single-hidden-layer feedforward networks with any bounded activation function that is not almost everywhere constant are dense in $L^p(\mu)$ for every $1 \le p < \infty$ and every finite Borel measure $\mu$ on $\mathbb{R}^k$.
 
-Let $k \ge 1$ be an integer, let $1 \le p < \infty$, and let $\mu$ be any finite nonnegative Borel measure on $\mathbb{R}^k$ (no compact-support assumption is required). Let $\psi : \mathbb{R} \to \mathbb{R}$ be Borel measurable, bounded, and nonconstant.
+Let $k \ge 1$ be an integer, let $1 \le p < \infty$, and let $\mu$ be any finite nonnegative Borel measure on $\mathbb{R}^k$ (no compact-support assumption is required). Let $\psi : \mathbb{R} \to \mathbb{R}$ be Borel measurable and bounded, and not Lebesgue-almost-everywhere equal to a constant.
 
 Let $\Sigma(\psi)$ denote the vector space of finite single-hidden-layer feedforward networks
 

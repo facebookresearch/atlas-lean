@@ -22,7 +22,7 @@ $$
 \Gamma_{C, B_r} = \{ f : B_r \to \mathbb{R} \mid C_{f, B_r} \le C \}.
 $$
 
-When $f$ is defined on $\mathbb{R}^d$ with integrable Fourier transform $\hat{f}$, taking $d\tilde{F}(\omega) = \hat{f}(\omega)\, d\omega$ gives
+When $f$ is defined on $\mathbb{R}^d$ with integrable Fourier transform $\hat{f}$ and $f$ agrees at every point of $B_r$ with its inverse Fourier integral $x \mapsto \int e^{i\langle \omega, x \rangle} \hat{f}(\omega)\, d\omega$ (for instance, $f$ is the continuous representative), taking $d\tilde{F}(\omega) = \hat{f}(\omega)\, d\omega$ gives
 
 $$
 C_{f, B_r} \le \int_{\mathbb{R}^d} \|\omega\|_2 |\hat{f}(\omega)| \, d\omega.

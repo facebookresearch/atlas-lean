@@ -29,5 +29,5 @@ In particular, for constant width $n_1 = \dots = n_L = n \ge n_0$, the bound sim
 
 ## Sources
 
-- T. Serra, C. Tjandraatmadja, and S. Ramalingam, *Bounding and counting linear regions of deep neural networks*, Proceedings of the 35th International Conference on Machine Learning (ICML 2018), PMLR 80, 4558–4567, Theorem 1. <https://proceedings.mlr.press/v80/serra18b.html>
+- T. Serra, C. Tjandraatmadja, and S. Ramalingam, *Bounding and counting linear regions of deep neural networks*, Proceedings of the 35th International Conference on Machine Learning (ICML 2018), PMLR 80, 4558–4567, §3 (the product bound, credited there to Montúfar (2017)) and Theorem 1 (the tighter sum bound). <https://proceedings.mlr.press/v80/serra18b.html>
 - M. Raghu, B. Poole, J. Kleinberg, S. Ganguli, and J. Sohl-Dickstein, *On the expressive power of deep neural networks*, Proceedings of the 34th International Conference on Machine Learning (ICML 2017), PMLR 70, 2847–2854, Theorem 1 (constant-width $O(n^{L n_0})$ bound). <https://proceedings.mlr.press/v70/raghu17a.html>
