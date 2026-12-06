@@ -6,3 +6,7 @@
 - [1/e-competitive secretary algorithm on unit-capacity partition matroids](partition-matroid-secretary.md)
 - [Truthful online mechanism for unit-demand agents from price sampling](price-sampling-truthful-mechanism.md)
 - [Mass of an arrival order](arrival-law-apply.md)
+- [Instance](instance-2.md)
+- [Arrival Order](arrival-order-2.md)
+- [Strategy](strategy.md)
+- [Model](model.md)
