@@ -2240,6 +2240,7 @@
   "WantedExt/Logic/ALCSCCPlusPlusWanted": {"to": "Logic/modal-logic", "title": "Description logics"},
   "WantedExt/Logic/ActionLogic": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
   "WantedExt/Logic/AssociativeNormalModalLogicWanted": {"to": "Logic/modal-logic", "title": "Undecidable modal logics"},
+  "WantedExt/Logic/LambekCalculusWithRelevantModalityWanted": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
   "WantedExt/Logic/PositiveRelevantWanted": {"to": "Logic/propositional-logic", "title": "Undecidable substructural calculi"},
   "WantedExt/Logic/PseudointersectionHierarchyAMR133Problem0046Wanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Pseudo-intersection and tower numbers"},
   "WantedExt/Logic/StepwiseRemovalWanted": {"to": "Logic/modal-logic", "title": "Modal logics of model change"},
