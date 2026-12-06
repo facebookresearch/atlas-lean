@@ -18,11 +18,13 @@ The Wikipedia article labels the vertices counterclockwise; with unoriented angl
 
 Johnson proves existence and uniqueness by showing that such a point lies on three circles, each through two vertices and tangent to a side at one of them, which meet in a single interior point (§433), and derives the formula for $\cot \omega$ from the feet of the perpendiculars to a side (§434). The tangent–chord angle theorem behind the first step is a Mathlib result, in oriented form, listed in the [triangle geometry reading guide](../reading-guide.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None among the graph's pages: the statement uses only the triangle and unoriented angles, which it defines, and the interior of the triangle, which it names.
 
-## Proof depends on
+Proof prerequisites:
 
 None among the graph's pages; the proof sketch above names the classical facts and the Mathlib results the proof uses.
 
