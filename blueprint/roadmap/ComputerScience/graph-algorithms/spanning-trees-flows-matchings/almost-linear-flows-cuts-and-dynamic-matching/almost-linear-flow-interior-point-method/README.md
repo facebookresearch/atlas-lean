@@ -11,6 +11,7 @@
 - [With Return Head](with-return-head.md)
 - [With Return Capacity](with-return-capacity.md)
 - [Return Cost](return-cost.md)
+- [Integral minimum-cost flow setup and maximum-flow specialization](maximum-flow-specialization.md)
 - [Integral minimum-cost flow instances with polynomially bounded data](integral-min-cost-flow-instance.md)
 - [Deterministic flow rounding without increasing the cost](deterministic-costed-flow-rounding.md)
 - [Random cost perturbation makes a near-optimal flow round to an optimal integral flow](isolation-perturbation-rounding.md)
