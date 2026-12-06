@@ -24,6 +24,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Independence.Basic
 public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCondZeros
+public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckNIZCountSmallValues
 
 /-!
 # Variation of the Zeckendorf sum of digits
@@ -48,6 +49,8 @@ paper's algorithm, and the block decomposition `Δ^{(r)} = ∑ X_i^{(r)}`. The r
 `zeckOdometer_invariant_measure_cond_zeros` on the invariant measure is not stated here: it is
 proved in
 `MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCondZeros`.
+The result `zeckNIZ_count_small_values` is not stated here either: it is proved in
+`MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckNIZCountSmallValues`.
 -/
 
 namespace MetaMathlibExt
@@ -489,24 +492,6 @@ public theorem_wanted zeckNIZ_variation_shift {r ℓ k : ℕ} (hℓ : 2 ≤ ℓ)
       ∀ i, 2 ≤ i → i ≤ k - 1 → x i = y i}, zeckAdicVariation r x = d) :
     ∀ x ∈ zeckAdic ∩ {x | x (k + 3) = false ∧ x (k + 2) = false ∧ x (k + 1) = true ∧
       x k = false ∧ ∀ i, 2 ≤ i → i ≤ k - 1 → x i = y i}, zeckAdicVariation r x = d - 1
-
-/-- **Exactly $2r$ new-information cylinders carry each small value.** Let $r \ge 1$, and let
-$F_n$ denote the $n$-th Fibonacci number ($F_1 = F_2 = 1$). There is an integer $D$ such that for
-every integer $d \le D$ there are exactly $2r$ pairs $(k, v)$ of natural numbers with
-$v < F_{k+2}$ such that the Zeckendorf digit sequence $i(v)$ of $v$ lies in the new-information
-zone $\mathrm{NIZ}_k$ (for the shift $r$) and the variation $\Delta^{(r)}$ satisfies
-$\Delta^{(r)}(i(v)) = d$.
-
-A pair $(k, v)$ stands for the cylinder of order $k$ whose name is the Zeckendorf expansion of
-$v$, so the $2r$ cylinders may have equal orders.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Proposition 37 (`jis-2024-24.3.2-prop-37`). -/
-public theorem_wanted zeckNIZ_count_small_values {r : ℕ} (hr : 1 ≤ r) :
-    ∃ D : ℤ, ∀ d ≤ D,
-      {p : ℕ × ℕ | p.2 < Nat.fib (p.1 + 2) ∧ zeckAdicOfNat p.2 ∈ zeckNIZ r p.1 ∧
-        zeckAdicVariation r (zeckAdicOfNat p.2) = d}.encard = 2 * r
 
 /-! ### Mixing of the block actions -/
 
