@@ -4,7 +4,7 @@ For i.i.d. continuous Pareto($\alpha, x_{\min}$) observations, the log-excesses 
 
 ## Statement
 
-Let $x_{\min} > 0$ and $\alpha > 1$, and let $X_1, \dots, X_n$ be i.i.d. continuous random variables with density $p_\alpha(x) = \frac{\alpha - 1}{x_{\min}}(x / x_{\min})^{-\alpha}$ on $[x_{\min}, \infty)$. Put $S_n = \sum_{i=1}^n \ln(X_i / x_{\min})$ (almost surely strictly positive) and $\hat{\alpha}_n = 1 + n / S_n$. Then the variables $Y_i = \ln(X_i / x_{\min})$ are i.i.d. $\mathrm{Exp}(\alpha - 1)$, so $S_n \sim \mathrm{Gamma}(n, \alpha - 1)$ and $2(\alpha - 1) S_n \sim \chi^2_{2n}$ (equivalently, $\hat{\alpha}_n - 1$ follows an inverse-gamma law with shape $n$ and scale $n(\alpha - 1)$).
+Let $x_{\min} > 0$ and $\alpha > 1$, and let $X_1, \dots, X_n$ be i.i.d. continuous random variables with density $p_\alpha(x) = \frac{\alpha - 1}{x_{\min}}(x / x_{\min})^{-\alpha}$ on $[x_{\min}, \infty)$. Put $S_n = \sum_{i=1}^n \ln(X_i / x_{\min})$ (almost surely strictly positive) and $\hat{\alpha}_n = 1 + n / S_n$. Then the variables $Y_i = \ln(X_i / x_{\min})$ are i.i.d. $\mathrm{Exp}(\alpha - 1)$, so $S_n \sim \mathrm{Gamma}(n, \alpha - 1)$ and $(\hat{\alpha}_n - 1)/n$ has an inverse-gamma distribution with shape $n$ and scale $\alpha - 1$.
 
 ## Proof idea
 
