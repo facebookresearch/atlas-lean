@@ -29,6 +29,8 @@ public import MathlibExt.NumberTheory.NegativePellEvenQuotientGcd
 public import MathlibExt.NumberTheory.RationalBisectorParametrization
 public import MathlibExt.NumberTheory.NegativePellAdditionFormulas
 public import MathlibExt.NumberTheory.GeneralPellBisectorsExistsStrictlyPrimitiveDvdIffSplit
+public import MathlibExt.NumberTheory.GeneralPellBisectorsStrictPrimitiveExponentLeClassNumber
+public import MathlibExt.NumberTheory.GeneralPellBisectorsStrictlyPrimitivePow
 
 namespace MetaMathlibExt
 
@@ -66,31 +68,6 @@ public theorem_wanted bisector_equation_int_solution (a b c : ℤ) (hab : |a| �
             s * negPellF 2 (2 * n))
           (a, b, c) = t ∨ (b, a, c) = t)
 
-
-open Classical in
-/-- **Primes with strictly primitive representations.** For an integer $d$, $S(d)$ is the set of
-primes $p$ for which there is an integer $l > 0$ such that $|x^2 - d y^2| = p^l$ has a strictly
-primitive integral solution, that is, integers $x, y$ with $x$ and $d y$ coprime.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Notation 2
-(`integers-2024-A111-thm-8`). -/
-def strictPrimitivePrimes (d : ℤ) : Set ℕ :=
-  {p | p.Prime ∧ ∃ l : ℕ, 0 < l ∧ ∃ x y : ℤ,
-    IsCoprime x (d * y) ∧ |x ^ 2 - d * y ^ 2| = (p : ℤ) ^ l}
-
-open Classical in
-/-- **Strictly primitive exponent.** Let $d$ be an integer and $p$ a natural number, and let
-$S(d)$ be the set of primes $q$ for which $|x^2 - d y^2| = q^l$ has a strictly primitive integral
-solution (integers $x, y$ with $x$ and $d y$ coprime) for some integer $l > 0$. If $p \in S(d)$,
-then $l_p$ is the least integer $l > 0$ such that $|x^2 - d y^2| = p^l$ has a strictly primitive
-integral solution; if $p \notin S(d)$, then $l_p = 0$.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Notation 2
-(`integers-2024-A111-cor-1`). -/
-noncomputable def strictPrimitiveExponent (d : ℤ) (p : ℕ) : ℕ :=
-  if h : p ∈ strictPrimitivePrimes d then Nat.find h.2 else 0
 
 open Classical in
 /-- **Vanishing of the strictly primitive exponent.** Let $d$ be an integer and let $S(d)$ be the
@@ -168,25 +145,6 @@ theorem strictPrimitiveExponent_two_seven : strictPrimitiveExponent 2 7 = 1 := b
     Nat.find_min' hp.2 ⟨Nat.one_pos, 3, 1, ⟨1, -1, by norm_num⟩, by norm_num⟩
   omega
 
-/-- **Powers of strictly primitive solutions.** Let $d > 1$ be a square-free integer, $p$ an odd
-prime, and $m, n > 0$ natural numbers. Write elements of $\mathbb{Z}[\sqrt{d}]$ as $u + v\sqrt{d}$
-with integers $u, v$, and let $N(u + v\sqrt{d}) = u^2 - d v^2$ be the norm. If
-$a = u + v\sqrt{d}$ satisfies $|N(a)| = p^m$ with $u$ and $d v$ coprime, then
-$a^n = u' + v'\sqrt{d}$ satisfies $|N(a^n)| = p^{mn}$ with $u'$ and $d v'$ coprime; that is, $a^n$
-gives a strictly primitive solution of $|x^2 - d y^2| = p^{mn}$.
-
-The source states this without $p \ne 2$, and it fails for $p = 2$: for $d = 3$ and
-$a = 1 + \sqrt{3}$ we have $N(a) = -2$, but $a^2 = 4 + 2\sqrt{3}$ and $\gcd(4, 6) = 2$. The sign
-$\pm$ in the source's equation (14) is dropped.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 3(b)
-(`integers-2024-A111-prop-3`). -/
-public theorem_wanted strictlyPrimitive_pow (d : ℤ) (hd : 1 < d) (hsq : Squarefree d) (p : ℕ)
-    (hp : p.Prime) (hp2 : p ≠ 2) (m n : ℕ) (hm : 0 < m) (hn : 0 < n) (a : ℤ√d)
-    (ha : IsCoprime a.re (d * a.im)) (hN : |a.norm| = (p : ℤ) ^ m) :
-    IsCoprime (a ^ n).re (d * (a ^ n).im) ∧ |(a ^ n).norm| = (p : ℤ) ^ (m * n)
-
 /-- **Strictly primitive primes are the split primes.** Let $d > 1$ be a square-free integer, let
 $K$ be any number field of degree $2$ over $\mathbb{Q}$ containing an element $s$ with $s^2 = d$,
 and let $\mathcal{O}_K$ be its ring of integers. Suppose that $d \equiv 1 \pmod 8$, or that
@@ -232,29 +190,6 @@ public theorem_wanted strictPrimitivePrimes_eq_split_insert_two (d : ℤ) (hd : 
     strictPrimitivePrimes d = insert 2
       {p : ℕ | p.Prime ∧
         ((Ideal.span {(p : ℤ)}).primesOver (NumberField.RingOfIntegers K)).ncard = 2}
-
-/-- **The strictly primitive exponent is at most the class number.** Let $d > 1$ be a squarefree
-integer with $d \equiv 2$ or $d \equiv 3 \pmod 4$, and let $K$ be a number field of degree $2$
-containing a square root of $d$ (so $K \cong \mathbb{Q}(\sqrt{d})$). Let $S(d)$ be the set of
-primes $p$ for which $|x^2 - d y^2| = p^l$ has a strictly primitive integral solution ($x$ and
-$d y$ coprime) for some integer $l > 0$, and for $p \in S(d)$ let $l_p$ be the least such $l$.
-Then $l_p \le h_K$ for every $p \in S(d)$, where $h_K$ is the class number of $K$.
-
-The source states this for all squarefree $d > 1$ except $d \equiv 1 \pmod 4$ with $p = 2$. For
-$d \equiv 5 \pmod 8$ that is false: $\mathbb{Q}(\sqrt{37})$ has class number $1$, but $l_3 = 3$
-for $d = 37$, since $8^2 - 37 \cdot 1^2 = 27$ while $|x^2 - 37 y^2| = 3$ and $|x^2 - 37 y^2| = 9$
-have no strictly primitive solutions (the elements of norm $\pm 3$ and $\pm 9$ generating
-primitive ideals are $(5 \pm \sqrt{37}) / 2$ and $(31 \pm 5\sqrt{37}) / 2$ times units, and all
-units lie in $\mathbb{Z}[\sqrt{37}]$).
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Corollary 1
-(`integers-2024-A111-cor-1`). -/
-public theorem_wanted strictPrimitiveExponent_le_classNumber (d : ℤ) (hd : 1 < d)
-    (hsq : Squarefree d) (hd4 : d % 4 = 2 ∨ d % 4 = 3) (K : Type*) [Field K] [NumberField K]
-    (hK : Module.finrank ℚ K = 2) (s : K) (hs : s ^ 2 = d) (p : ℕ)
-    (hp : p ∈ strictPrimitivePrimes d) :
-    strictPrimitiveExponent d p ≤ NumberField.classNumber K
 
 end
 
