@@ -16,6 +16,7 @@ NP-complete", Journal of Computational Biology 5 (1998), 27-40, doi:10.1089/cmb.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.HPFoldingWanted
@@ -41,19 +42,26 @@ case) on the cubic lattice: the instance type `HPFolding.HPFoldingInstance`, the
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `HPFolding.hpFoldingDec 3` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `HPFolding.hpFoldingDec 3` from SAT (`Cslib.CookLevin.satDec`), which is already proved
+NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
+reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 -/
 
-/-- **PROTEIN FOLDING IN THE 3D HP MODEL is NP-complete.** Source: Berger and Leighton
-(1998). -/
-public theorem_wanted hpFolding3D_npComplete :
-    HPFolding.hpFoldingDec 3 ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (HPFolding.hpFoldingDec 3)
+/-- **PROTEIN FOLDING IN THE 3D HP MODEL belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted hpFolding3D_mem_NP :
+    HPFolding.hpFoldingDec 3 ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PROTEIN FOLDING IN THE 3D HP MODEL.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Berger and Leighton (1998). -/
+public theorem_wanted satDec_polyManyOneRed_hpFolding3D :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (HPFolding.hpFoldingDec 3)
 
 end MetaMathlibExt.Complexity.NPComplete.HPFolding3D

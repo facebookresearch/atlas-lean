@@ -84,12 +84,14 @@ theorem jointMass_nonneg {n : ℕ} (m : FiniteRiskModel n) (e : Bool)
     · exact (m.risk_mem e u).1.le
   exact mul_nonneg (mul_nonneg hp hmass) hd
 
+private theorem mass_sum {n : ℕ} (m : FiniteRiskModel n) (e : Bool) :
+    ∑ u, m.mass e u = 1 := (m.confounderLaw e).total_of_fintype
+
 /-- The joint law is normalized. -/
 theorem jointMass_sum {n : ℕ} (m : FiniteRiskModel n) :
     ∑ e, ∑ u, ∑ d, m.jointMass e u d = 1 := by
   simp only [Fintype.sum_bool, jointMass_sum_outcome, ← Finset.mul_sum]
-  have hsum (e : Bool) : ∑ u, m.mass e u = 1 := (m.confounderLaw e).total_of_fintype
-  simp only [hsum, mul_one, armProb, Bool.false_eq_true, ↓reduceIte]
+  simp only [mass_sum, mul_one, armProb, Bool.false_eq_true, ↓reduceIte]
   rw [add_comm, sub_add_cancel]
 
 /-- Marginal confounder masses are strictly positive. -/
@@ -103,19 +105,24 @@ theorem marginalMass_pos {n : ℕ} (m : FiniteRiskModel n) (u : Fin (n + 1)) :
 noncomputable def observedRisk {n : ℕ} (m : FiniteRiskModel n) (e : Bool) : ℝ :=
   ∑ u, m.risk e u * m.mass e u
 
-/-- The observed risk in each arm is positive. -/
-theorem observedRisk_pos {n : ℕ} (m : FiniteRiskModel n) (e : Bool) :
-    0 < m.observedRisk e := by
+private theorem crossRisk_pos {n : ℕ} (m : FiniteRiskModel n) (e a : Bool) :
+    0 < ∑ u, m.risk e u * m.mass a u := by
   apply Finset.sum_pos'
-  · exact fun u _ => mul_nonneg (m.risk_mem e u).1.le ((m.confounderLaw e).weights_nonneg u)
-  · have hp : ∃ u, 0 < m.mass e u := by
+  · exact fun u _ => mul_nonneg (m.risk_mem e u).1.le
+      ((m.confounderLaw a).weights_nonneg u)
+  · have hp : ∃ u, 0 < m.mass a u := by
       by_contra! h
-      have hz (u : Fin (n + 1)) : (m.confounderLaw e).weights u = 0 :=
-        le_antisymm (h u) ((m.confounderLaw e).weights_nonneg u)
-      have hn := (m.confounderLaw e).total_of_fintype
+      have hz (u : Fin (n + 1)) : m.mass a u = 0 :=
+        le_antisymm (h u) ((m.confounderLaw a).weights_nonneg u)
+      have hn := mass_sum m a
       simp [hz] at hn
     obtain ⟨u, hu⟩ := hp
     exact ⟨u, Finset.mem_univ _, mul_pos (m.risk_mem e u).1 hu⟩
+
+/-- The observed risk in each arm is positive. -/
+theorem observedRisk_pos {n : ℕ} (m : FiniteRiskModel n) (e : Bool) :
+    0 < m.observedRisk e :=
+  crossRisk_pos m e e
 
 /-- The observed risk ratio. -/
 noncomputable def observedRR {n : ℕ} (m : FiniteRiskModel n) : ℝ :=
@@ -159,23 +166,6 @@ noncomputable def confoundingRR {n : ℕ} (m : FiniteRiskModel n) : ℝ :=
 /-- Observed divided by the risk ratio standardized to arm `e`. -/
 noncomputable def armConfoundingRR {n : ℕ} (m : FiniteRiskModel n) (e : Bool) : ℝ :=
   m.observedRR / m.armStandardizedRR e
-
-private theorem mass_sum {n : ℕ} (m : FiniteRiskModel n) (e : Bool) :
-    ∑ u, m.mass e u = 1 := (m.confounderLaw e).total_of_fintype
-
-private theorem crossRisk_pos {n : ℕ} (m : FiniteRiskModel n) (e a : Bool) :
-    0 < ∑ u, m.risk e u * m.mass a u := by
-  apply Finset.sum_pos'
-  · exact fun u _ => mul_nonneg (m.risk_mem e u).1.le
-      ((m.confounderLaw a).weights_nonneg u)
-  · have hp : ∃ u, 0 < m.mass a u := by
-      by_contra! h
-      have hz (u : Fin (n + 1)) : m.mass a u = 0 :=
-        le_antisymm (h u) ((m.confounderLaw a).weights_nonneg u)
-      have hn := mass_sum m a
-      simp [hz] at hn
-    obtain ⟨u, hu⟩ := hp
-    exact ⟨u, Finset.mem_univ _, mul_pos (m.risk_mem e u).1 hu⟩
 
 theorem observedRR_pos {n : ℕ} (m : FiniteRiskModel n) : 0 < m.observedRR :=
   div_pos (m.observedRisk_pos true) (m.observedRisk_pos false)
