@@ -11,3 +11,4 @@ Elliptic-curve discrete logarithms, signatures and key agreement on elliptic cur
 - [Negating a non-adjacent form](neg.md)
 - [The right-to-left algorithm computes a non-adjacent form](is-naf-naf.md)
 - [The signed expansion `((3a) - (a)) / 2` is a non-adjacent form](is-naf-three-mul-sub-digits.md)
+- [Solutions of the elliptic-curve discrete logarithm problem](exists-lt-add-order-of-zsmul-eq-iff-mod.md)

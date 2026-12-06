@@ -26,6 +26,11 @@ are for a fixed but arbitrary choice of parameters; the learned map includes any
 We compare each negative coordinate with the simultaneously clamped state, then apply integral
 Grönwall to the largest deficit. This does not require a strict outward derivative at a zero,
 a globally Lipschitz product, or an extension of the given solution past its interval.
+
+A field that is Lipschitz only on bounded sets is handled by clamping the state coordinatewise
+into a cube that contains the solution's values on a compact time interval: the clamped field is
+globally Lipschitz, points inward on the faces of the orthant, and agrees with the field along
+the solution there (`preserves_nonnegative_of_lipschitzOnWith_of_inward`).
 -/
 
 noncomputable section
@@ -216,5 +221,71 @@ theorem gatedField_preserves_nonnegative_of_inward_of_tendsto [DecidableEq ι]
   gatedField_preserves_nonnegative_of_inward_of_face_zero hI hf hin hN hU
     (fun y _ i hi => gate_eq_zero_of_lipschitzWith_of_coord_eq_zero_of_tendsto hN y i hi (hlim y i))
     hx ha h₀
+
+/-- **Orthant invariance for fields Lipschitz on bounded sets.** Take finitely many real
+coordinates, an order-connected time set `I` and a solution `x` of `x' = f t x` on `I`
+(derivatives taken within `I`) that is nonnegative at a time `a ∈ I`. Assume that for every
+compact time interval `[s, u] ⊆ I` and every radius `R`, the fields `f t` at the times
+`t ∈ [s, u]` are Lipschitz with one constant on the closed ball of radius `R` about `0` of the
+sup norm, and that `f t` points inward on every face of the nonnegative orthant
+(`0 ≤ f t y i` when `y ≥ 0` and `y i = 0`). Then `x b` is nonnegative at every later time
+`b ∈ I`.
+
+Source: derived here. -/
+theorem preserves_nonnegative_of_lipschitzOnWith_of_inward {f : ℝ → (ι → ℝ) → ι → ℝ}
+    {I : Set ℝ} (hI : OrdConnected I)
+    (hf : ∀ s ∈ I, ∀ u ∈ I, s ≤ u → ∀ R : ℝ, ∃ L, ∀ t ∈ Icc s u,
+      LipschitzOnWith L (f t) (Metric.closedBall 0 R))
+    (hin : ∀ t ∈ I, ∀ y : ι → ℝ, (∀ j, 0 ≤ y j) → ∀ i, y i = 0 → 0 ≤ f t y i)
+    {x : ℝ → ι → ℝ} (hx : ∀ t ∈ I, HasDerivWithinAt x (f t (x t)) I t)
+    {a : ℝ} (ha : a ∈ I) (h₀ : ∀ i, 0 ≤ x a i) :
+    ∀ b ∈ I, a ≤ b → ∀ i, 0 ≤ x b i := by
+  intro b hb hab
+  have hsub : Icc a b ⊆ I := hI.out ha hb
+  have hxc : ContinuousOn x (Icc a b) := fun t ht => (hx t (hsub ht)).continuousWithinAt.mono hsub
+  obtain ⟨R₀, hR₀⟩ := isCompact_Icc.exists_bound_of_continuousOn hxc
+  set R := max R₀ 0 with hRdef
+  have hR : 0 ≤ R := le_max_right _ _
+  have hxR : ∀ t ∈ Icc a b, ‖x t‖ ≤ R := fun t ht => (hR₀ t ht).trans (le_max_left _ _)
+  obtain ⟨L, hL⟩ := hf a ha b hb hab R
+  -- Clamp each coordinate to `[-R, R]`: a `1`-Lipschitz map onto the closed ball of radius `R`.
+  let c : (ι → ℝ) → ι → ℝ := fun y j => max (-R) (min R (y j))
+  have hc_mem : ∀ y, c y ∈ Metric.closedBall (0 : ι → ℝ) R := fun y => by
+    rw [mem_closedBall_zero_iff]
+    refine (pi_norm_le_iff_of_nonneg hR).2 fun j => ?_
+    rw [Real.norm_eq_abs, abs_le]
+    exact ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩
+  have hc_eq : ∀ y : ι → ℝ, ‖y‖ ≤ R → c y = y := fun y hy => by
+    funext j
+    have h := (norm_le_pi_norm y j).trans hy
+    rw [Real.norm_eq_abs, abs_le] at h
+    simp only [c, min_eq_right h.2, max_eq_right h.1]
+  have hc_lip : LipschitzWith 1 c := LipschitzWith.mk_one fun y z => by
+    refine (dist_pi_le_iff dist_nonneg).2 fun j => ?_
+    calc dist (c y j) (c z j) ≤ dist (y j) (z j) := by
+          simpa using ((LipschitzWith.id.const_min R).const_max (-R)).dist_le_mul (y j) (z j)
+      _ ≤ dist y z := dist_le_pi_dist y z j
+  let g : ℝ → (ι → ℝ) → ι → ℝ := fun t y => f t (c y)
+  have hg : ∀ t ∈ Icc a b, LipschitzWith L (g t) := fun t ht => by
+    have h := lipschitzOnWith_univ.mp
+      ((hL t ht).comp hc_lip.lipschitzOnWith (fun y _ => hc_mem y))
+    rw [mul_one] at h
+    exact h
+  have hgin : ∀ t ∈ Icc a b, ∀ y : ι → ℝ, (∀ j, 0 ≤ y j) → ∀ i, y i = 0 → 0 ≤ g t y i := by
+    intro t ht y hy i hi
+    refine hin t (hsub ht) (c y) (fun j => le_max_of_le_right (le_min hR (hy j))) i ?_
+    simp only [c, hi, min_eq_right hR, max_eq_right (neg_nonpos.mpr hR)]
+  have hxg : ∀ t ∈ Icc a b,
+      HasDerivWithinAt x (gatedField g (fun _ => 0) (fun _ => 0) t (x t)) (Icc a b) t := by
+    intro t ht
+    have h : gatedField g (fun _ => 0) (fun _ => 0) t (x t) = f t (x t) := by
+      funext i
+      simp only [gatedField, g, hc_eq _ (hxR t ht), Pi.zero_apply, mul_zero, add_zero]
+    rw [h]
+    exact (hx t (hsub ht)).mono hsub
+  exact gatedField_preserves_nonnegative_of_inward_of_face_zero (G := 0) (H := 0) ordConnected_Icc
+    (fun s hs u hu _ => ⟨L, fun t ht => hg t ⟨hs.1.trans ht.1, ht.2.trans hu.2⟩⟩)
+    hgin (LipschitzWith.const 0) (LipschitzWith.const 0) (fun _ _ _ _ => rfl) hxg
+    (left_mem_Icc.mpr hab) h₀ b (right_mem_Icc.mpr hab) hab
 
 end MathlibExt.Analysis.ODE
