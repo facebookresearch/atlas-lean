@@ -70,3 +70,11 @@ For the compact-support topic: Tau Ceti Project, [differential geometry roadmap]
 - [Tangent spaces and point derivations](tangent-spaces-and-point-derivations/README.md)
 
 - [Tensoriality of operators on sections](tensoriality-of-operators-on-sections/README.md)
+
+- [Is Outward](is-outward.md)
+
+- [Is Smooth Orientation](is-smooth-orientation.md)
+
+- [Basis Sign](basis-sign.md)
+
+- [Inward Differential](inward-differential.md)
