@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.PersonalizedReserveLower
 public import MathlibExt.GameTheory.MechanismDesign.VirtualRevenueSupport
+import MathlibExt.GameTheory.MechanismDesign.VirtualWelfare
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Topology.Order.LeftRight
 import Mathlib.Tactic.Linarith
@@ -392,7 +393,7 @@ theorem integral_weight_mul_interim_eq {f : Fin n → ℝ → ℝ} (hfm : ∀ j,
   set Lam := Measure.pi fun _ : Fin n => unitLaw with hLam
   set F : (Fin n → ℝ) → Fin n → ℝ := fun u j => f j (u j) with hF
   have hFm : Measurable F := Measurable.of_eval fun j => (hfm j).comp (measurable_pi_apply j)
-  have hmp := ExAnteRelaxation.measurePreserving_update_pi' (fun _ : Fin n => unitLaw) i
+  have hmp := SingleParameter.measurePreserving_update_pi (fun _ : Fin n => unitLaw) i
   set G : (Fin n → ℝ) → ℝ := fun u => w (u i) * h (F u) with hG
   have hbound : ∀ a b, ‖w a * h b‖ ≤ ‖w a‖ := fun a b => by
     rw [norm_mul]
@@ -436,20 +437,13 @@ end Quantile
 variable {n : ℕ} [Nonempty (Fin n)]
 
 omit [Nonempty (Fin n)] in
-/-- Marginalization in the order "own value outside". -/
+/-- Marginalization in the order "own value outside": the case `ι = Fin n` of
+`SingleParameter.integral_eq_integral_integral_update`. -/
 theorem integral_eq_integral_interim (ν : Fin n → Measure ℝ) [∀ j, IsProbabilityMeasure (ν j)]
     (i : Fin n) {g : (Fin n → ℝ) → ℝ} (hg : Integrable g (Measure.pi ν)) :
     ∫ t, g t ∂(Measure.pi ν) =
-      ∫ z, (∫ b, g (Function.update b i z) ∂(Measure.pi ν)) ∂(ν i) := by
-  have hmp := ExAnteRelaxation.measurePreserving_update_pi' ν i
-  have hF : Integrable (fun p : (Fin n → ℝ) × ℝ => g (Function.update p.1 i p.2))
-      ((Measure.pi ν).prod (ν i)) := hmp.integrable_comp_of_integrable hg
-  have hfm : AEStronglyMeasurable g
-      (((Measure.pi ν).prod (ν i)).map (fun p : (Fin n → ℝ) × ℝ => Function.update p.1 i p.2)) := by
-    rw [hmp.map_eq]; exact hg.aestronglyMeasurable
-  conv_lhs => rw [← hmp.map_eq]
-  rw [integral_map hmp.measurable.aemeasurable hfm]
-  exact integral_prod_symm _ hF
+      ∫ z, (∫ b, g (Function.update b i z) ∂(Measure.pi ν)) ∂(ν i) :=
+  SingleParameter.integral_eq_integral_integral_update ν i hg
 
 omit [Nonempty (Fin n)] in
 /-- **Per-bidder upper bound** for a mechanism of the general class. -/
@@ -476,9 +470,9 @@ theorem integral_payment_le_virtualRevenue_interim (ν : Fin n → Measure ℝ)
     calc interimAlloc (Measure.pi ν) p i t ≤ ∫ _ : Fin n → ℝ, (1 : ℝ) ∂(Measure.pi ν) :=
           integral_mono hint (integrable_const _) fun b => (hp _ i).2
       _ = 1 := by simp
-  have hmp := ExAnteRelaxation.measurePreserving_update_pi' ν i
   have hF : Integrable (fun q : (Fin n → ℝ) × ℝ => x (Function.update q.1 i q.2) i)
-      ((Measure.pi ν).prod (ν i)) := hmp.integrable_comp_of_integrable hx
+      ((Measure.pi ν).prod (ν i)) :=
+    (SingleParameter.measurePreserving_update_pi ν i).integrable_comp_of_integrable hx
   have hP : Integrable (interimPayment (Measure.pi ν) x i) (ν i) := hF.integral_prod_right
   have hub := integral_payment_le_virtualRevenue_of_le h0 hreg hIC hQ hIR hP
     (M := 1) fun t ht => (hQ t ht).2
@@ -979,9 +973,9 @@ theorem integral_payment_le_virtualRevenue_carrier (ν : Fin n → Measure ℝ)
     calc interimAlloc (Measure.pi ν) p i t ≤ ∫ _ : Fin n → ℝ, (1 : ℝ) ∂(Measure.pi ν) :=
           integral_mono hint (integrable_const _) fun b => (hp _ i).2
       _ = 1 := by simp
-  have hmp := ExAnteRelaxation.measurePreserving_update_pi' ν i
   have hF : Integrable (fun q : (Fin n → ℝ) × ℝ => x (Function.update q.1 i q.2) i)
-      ((Measure.pi ν).prod (ν i)) := hmp.integrable_comp_of_integrable hx
+      ((Measure.pi ν).prod (ν i)) :=
+    (SingleParameter.measurePreserving_update_pi ν i).integrable_comp_of_integrable hx
   have hP : Integrable (interimPayment (Measure.pi ν) x i) (ν i) := hF.integral_prod_right
   have hub := integral_payment_le_virtualRevenue_support_of_le h0 hreg hS hIC
     (fun t _ => hQ t) hIR hP zero_le_one (fun t _ => (hQ t).2)
