@@ -15,7 +15,9 @@ The recurrence stops extrapolating as soon as the current approximation contains
 
 ## Proof depends on
 
-- [The least fixed point lies below every prefixed point](../../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/lfp-le.md). While the test fails, each step strictly increases, since the widening bounds both arguments. Monotonicity makes the successive images increasing, and the widening chain condition rules out perpetual strict increase.
+- [The least fixed point lies below every prefixed point](../../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/lfp-le.md): it suffices to reach the guard $F(u_n)\le u_n$. The widening bounds make $u_n$ increasing, and each failed guard gives a **strict** increase: equality would already imply $F(u_n)\le u_n$.
+
+To apply the chain condition, suppose the guard never holds. Use the input sequence $x_0=\bot$, $x_{n+1}=F(u_n)$. Its first inequality uses bottom; the rest use monotonicity of $F$. The sequence widened from these inputs is precisely $u_n$, by induction and the failed guards. It cannot be strict at every step. Therefore some guard holds, and the deterministic guarded recurrence repeats that value forever. The conclusion is a prefixed point, not necessarily a fixed point of $F$.
 
 ## Sources
 
