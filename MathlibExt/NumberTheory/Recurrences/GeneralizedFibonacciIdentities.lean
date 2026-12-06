@@ -86,6 +86,14 @@ theorem generalizedFibonacci_binet (p : ℝ) (W : ℕ → ℝ)
     Real.sqrt (p ^ 2 + 4) by ring]
   ring
 
+/-- A sequence `X : ℤ → ℝ` with `X (k + 2) = p * X (k + 1) + X k` for every integer `k` also
+satisfies `X k = p * X (k - 1) + X (k - 2)` for every integer `k`. -/
+private theorem rec_sub_two {X : ℤ → ℝ} {p : ℝ} (hX : ∀ k : ℤ, X (k + 2) = p * X (k + 1) + X k)
+    (k : ℤ) : X k = p * X (k - 1) + X (k - 2) := by
+  have h := hX (k - 2)
+  rw [sub_add_cancel, show k - 2 + 1 = k - 1 by ring] at h
+  exact h
+
 /-- **Mixed identity for generalized Fibonacci sequences.** Let $p$ be a real number and let
 $W, F : \mathbb{Z} \to \mathbb{R}$ satisfy $W_{k+2} = p W_{k+1} + W_k$ and
 $F_{k+2} = p F_{k+1} + F_k$ for every integer $k$, with $F_0 = 0$ and $F_1 = 1$. Then for all
@@ -99,18 +107,10 @@ theorem generalizedFibonacci_mixed_identity (p : ℝ) (W F : ℤ → ℝ)
       = p * (F ((k + 1) - 2) * W (n - 2) - F ((k + 1) - 3) * W (n - 1))
         + (F (k - 2) * W (n - 2) - F (k - 3) * W (n - 1)) := by
     intro k
-    have hFk : F k = p * F (k - 1) + F (k - 2) := by
-      have h := hFrec (k - 2)
-      have e0 : (k - 2) + 2 = k := by ring
-      have e1 : (k - 2) + 1 = k - 1 := by ring
-      rw [e0, e1] at h
-      exact h
+    have hFk : F k = p * F (k - 1) + F (k - 2) := rec_sub_two hFrec k
     have hFk1 : F (k - 1) = p * F (k - 2) + F (k - 3) := by
-      have h := hFrec (k - 3)
-      have e0 : (k - 3) + 2 = k - 1 := by ring
-      have e1 : (k - 3) + 1 = k - 2 := by ring
-      rw [e0, e1] at h
-      exact h
+      rw [rec_sub_two hFrec (k - 1)]
+      ring_nf
     have e1 : (k + 2) - 2 = k := by ring
     have e2 : (k + 2) - 3 = k - 1 := by ring
     have e3 : (k + 1) - 2 = k - 1 := by ring
@@ -123,11 +123,8 @@ theorem generalizedFibonacci_mixed_identity (p : ℝ) (W F : ℤ → ℝ)
         + ((-1 : ℝ) ^ (k - 1) * W (n - k + 1)) := by
     intro k
     have hW : W (n - k + 1) = p * W (n - k) + W (n - k - 1) := by
-      have h := hWrec (n - k - 1)
-      have e0 : (n - k - 1) + 2 = n - k + 1 := by ring
-      have e1 : (n - k - 1) + 1 = n - k := by ring
-      rw [e0, e1] at h
-      exact h
+      rw [rec_sub_two hWrec (n - k + 1)]
+      ring_nf
     have hm1 : (k + 2 : ℤ) - 1 = (k - 1) + 2 := by ring
     have hm2 : (k + 1 : ℤ) - 1 = (k - 1) + 1 := by ring
     have eW1 : n - (k + 2 : ℤ) + 1 = n - k - 1 := by ring
@@ -145,23 +142,17 @@ theorem generalizedFibonacci_mixed_identity (p : ℝ) (W F : ℤ → ℝ)
     ring
   have hFm1 : F (-1) = 1 := by
     have h := hFrec (-1)
-    have e0 : (-1 : ℤ) + 2 = 1 := by ring
-    have e1 : (-1 : ℤ) + 1 = 0 := by ring
-    rw [e0, e1, hF0, hF1] at h
+    norm_num [hF0, hF1] at h
     linarith
   have hFm2 : F (-2) = -p := by
     have h := hFrec (-2)
-    have e0 : (-2 : ℤ) + 2 = 0 := by ring
-    have e1 : (-2 : ℤ) + 1 = -1 := by ring
-    rw [e0, e1, hF0, hFm1] at h
+    norm_num [hF0, hFm1] at h
     linarith
   have hFm3 : F (-3) = 1 + p ^ 2 := by
     have h := hFrec (-3)
-    have e0 : (-3 : ℤ) + 2 = -1 := by ring
-    have e1 : (-3 : ℤ) + 1 = -2 := by ring
-    rw [e0, e1, hFm1, hFm2] at h
-    have hsq : p * (-p) = -p ^ 2 := by ring
+    norm_num [hFm1, hFm2] at h
     linarith [h]
+  have hWn : W n = p * W (n - 1) + W (n - 2) := rec_sub_two hWrec n
   have hG0 : F ((0 : ℤ) - 2) * W (n - 2) - F ((0 : ℤ) - 3) * W (n - 1)
       = (-1 : ℝ) ^ ((0 : ℤ) - 1) * W (n - (0 : ℤ) + 1) := by
     have e1 : (0 : ℤ) - 2 = -2 := by ring
@@ -172,17 +163,8 @@ theorem generalizedFibonacci_mixed_identity (p : ℝ) (W F : ℤ → ℝ)
     have hz : ((-1 : ℝ) ^ (-1 : ℤ)) = -1 := by simp
     rw [hz]
     have hWn1 : W (n + 1) = p * W n + W (n - 1) := by
-      have h := hWrec (n - 1)
-      have e0 : (n - 1) + 2 = n + 1 := by ring
-      have e1' : (n - 1) + 1 = n := by ring
-      rw [e0, e1'] at h
-      exact h
-    have hWn : W n = p * W (n - 1) + W (n - 2) := by
-      have h := hWrec (n - 2)
-      have e0 : (n - 2) + 2 = n := by ring
-      have e1' : (n - 2) + 1 = n - 1 := by ring
-      rw [e0, e1'] at h
-      exact h
+      rw [rec_sub_two hWrec (n + 1)]
+      ring_nf
     rw [hWn1, hWn]
     ring
   have hG1 : F ((1 : ℤ) - 2) * W (n - 2) - F ((1 : ℤ) - 3) * W (n - 1)
@@ -193,12 +175,6 @@ theorem generalizedFibonacci_mixed_identity (p : ℝ) (W F : ℤ → ℝ)
     have e4 : n - (1 : ℤ) + 1 = n := by ring
     rw [e1, e2, e3, e4, hFm1, hFm2]
     simp only [one_mul, neg_mul, sub_neg_eq_add, zpow_ofNat, pow_zero]
-    have hWn : W n = p * W (n - 1) + W (n - 2) := by
-      have h := hWrec (n - 2)
-      have e0 : (n - 2) + 2 = n := by ring
-      have e1' : (n - 2) + 1 = n - 1 := by ring
-      rw [e0, e1'] at h
-      exact h
     linarith [hWn]
   have hGrec' : ∀ k : ℤ, (fun mm : ℤ => F (mm - 2) * W (n - 2) - F (mm - 3) * W (n - 1)) (k + 2)
       = p * (fun mm : ℤ => F (mm - 2) * W (n - 2) - F (mm - 3) * W (n - 1)) (k + 1)

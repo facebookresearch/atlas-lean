@@ -13,7 +13,7 @@ conditioning on $X,\tilde X>\eta_X$ and $Y,\tilde Y>\eta_Y$, and the signal mass
 1. *(Consistency.)* If $\displaystyle\sup_{\eta_X,\eta_Y} V(\eta_X,\eta_Y)\,T^2(\eta_X,\eta_Y) \gg \frac{\log\log n}{n}$, then $\Delta$ rejects $H_0$ with probability tending to one.
 2. *(Optimality.)* There is a constant $c>0$ such that every level-$\alpha$ test has an alternative $F$ with $\sup V\,T^2\ge c\,\frac{\log\log n}{n}$ under which it accepts $H_0$ with probability tending to $1-\alpha$.
 
-So the detection boundary for signal-level colocalization is of order $\log\log n/n$ in the product of signal mass and squared concordance, and $\tau^*$ (and its geometric-grid approximation $\tau^*_{\rm app}$) attains it.
+So the detection boundary for signal-level colocalization is of order $\log\log n/n$ in the product of signal mass and squared concordance, and the full statistic $\tau^*$ attains it.
 
 ## Depends on
 
@@ -22,6 +22,8 @@ So the detection boundary for signal-level colocalization is of order $\log\log 
 ## Proof sketch
 
 At the right thresholds roughly $nV$ pixels are in the signal region, and the standardized Kendall tau there is about $\sqrt{nV}\,T$ up to a constant, so detection needs $nVT^2$ to dominate the null maximum of the scanned statistic. Under $H_0$ that maximum is $O_P(\sqrt{\log\log n})$. The proof splits the threshold pairs by expected signal count $n(1-t)(1-s)$: pairs with at most order $\log\log n$ expected points cannot produce a large standardized value; for pairs with more than $\log^2 n$ expected points a nearly geometric grid of thresholds captures the maximum; and the intermediate range is handled with weighted empirical-process bounds of law-of-the-iterated-logarithm type for the marginal and joint tail counts. This gives the consistency half. A matching construction of weak positive dependence at an unknown signal threshold shows that no level-$\alpha$ test detects below $c\log\log n/n$.
+
+Section III-B, after Eq. (6), remarks that the grid-restricted test retains the asymptotic property under condition (3). Theorem 1 is stated for the full scan; equality of finite-sample power is not asserted.
 
 ## Sources
 
