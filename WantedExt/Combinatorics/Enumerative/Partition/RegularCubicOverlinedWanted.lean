@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularCubicOverlined
+public import MathlibExt.Combinatorics.Enumerative.Partition.RegularCubicOverlinedRegularCubicOverlinedCountThreePrimeModTwelve
 
 /-!
 # Congruences for `ℓ`-regular cubic partitions with odd parts overlined (statements)
@@ -97,28 +98,6 @@ public theorem_wanted regularCubicOverlinedCount_mod_four (k n : ℕ) :
       (1 ≤ k → (4 : ℤ) ∣ regularCubicOverlinedCount (2 * k + 1) (4 * n + 2)) ∧
       (0 < k → (4 : ℤ) ∣ regularCubicOverlinedCount (4 * k) (4 * n + 2)) ∧
       (0 < k → (4 : ℤ) ∣ regularCubicOverlinedCount (4 * k + 1) (4 * n + 3))
-
-/-- **Congruences modulo 12 for 3-regular cubic partitions with odd parts overlined.** Let
-$a_3(n)$ be the number of $3$-regular cubic partitions of $n$ with odd parts overlined, and let
-$f_k = \prod_{m \ge 1} (1 - q^{km})$. Let $p \ge 5$ be a prime with Legendre symbol
-$\left(\frac{-6}{p}\right) = -1$, and let $\delta \ge 0$. Then for every $n \ge 0$,
-$$a_3\left(8p^{2\delta} n + \frac{10p^{2\delta} - 1}{3}\right) \equiv 6c_n \pmod{12},$$
-where $c_n$ is the coefficient of $q^n$ in $f_4 f_6$, and for all $n \ge 0$ and all $t$ with
-$1 \le t \le p - 1$,
-$$a_3\left(8p^{2\delta+2} n + 8p^{2\delta+1} t + \frac{10p^{2\delta+2} - 1}{3}\right)
-\equiv 0 \pmod{12}.$$
-The divisions by $3$ are exact.
-
-Source: Pujashree Buragohain and Nipen Saikia, *Some New Congruences for l-Regular Cubic
-Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, Theorem 6,
-eqs. (26), (27) (`integers-2024-A101-thm-6`). -/
-public theorem_wanted regularCubicOverlinedCount_three_prime_mod_twelve (p : ℕ) [Fact p.Prime]
-    (hp : 5 ≤ p) (hleg : legendreSym p (-6) = -1) (δ : ℕ) :
-    (∀ n : ℕ, regularCubicOverlinedCount 3 (8 * p ^ (2 * δ) * n + (10 * p ^ (2 * δ) - 1) / 3) ≡
-        6 * coeff n (𝔣 4 * 𝔣 6) [ZMOD 12]) ∧
-      ∀ n t : ℕ, 1 ≤ t → t ≤ p - 1 →
-        regularCubicOverlinedCount 3 (8 * p ^ (2 * δ + 2) * n + 8 * p ^ (2 * δ + 1) * t +
-          (10 * p ^ (2 * δ + 2) - 1) / 3) ≡ 0 [ZMOD 12]
 
 /-- **Congruences modulo 18 and 12 for 3-regular cubic partitions with odd parts overlined.**
 Let $a_3(n)$ be the number of $3$-regular cubic partitions of $n$ with odd parts overlined.
