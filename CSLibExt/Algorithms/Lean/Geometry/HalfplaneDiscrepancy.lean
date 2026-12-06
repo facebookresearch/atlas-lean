@@ -132,10 +132,11 @@ private theorem rangeMass_compl (P : Finset (ℝ × ℝ)) (hP : P.Nonempty) (s :
   rw [eq_sub_iff_add_eq, ← add_div, div_eq_iff hpos, one_mul, add_comm, ← Nat.cast_add, hsum]
 
 /-- For a nonempty finite sample `P` and a measurable set `s`, the complement `sᶜ` has the same
-discrepancy as `s`: the area and the sample fraction of `sᶜ` are one minus those of `s`, so their
-signed difference changes sign. -/
+discrepancy as `s`. -/
 theorem rangeDiscrepancy_compl (P : Finset (ℝ × ℝ)) (hP : P.Nonempty) {s : Set (ℝ × ℝ)}
     (hs : MeasurableSet s) : rangeDiscrepancy P sᶜ = rangeDiscrepancy P s := by
+  -- The area and the sample fraction of `sᶜ` are one minus those of `s`, so their signed
+  -- difference changes sign and its absolute value is unchanged.
   simp only [rangeDiscrepancy, measureReal_compl hs, probReal_univ, rangeMass_compl P hP]
   rw [sub_sub_sub_cancel_left, abs_sub_comm]
 
