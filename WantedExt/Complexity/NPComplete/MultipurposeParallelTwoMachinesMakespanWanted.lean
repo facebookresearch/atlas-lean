@@ -32,9 +32,6 @@ public import CSLibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesMake
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesMakespan
 
-open MultiPurposeJobShopThreeJobs
-  (MPMJobShopInstance Operation opLength IsMPMJobShopSchedule MPMWellFormed)
-
 /-!
 # TWO-MACHINE MULTIPURPOSE-MACHINE SCHEDULING (PMPM2||Cmax) is NP-complete
 

@@ -33,9 +33,6 @@ public import CSLibExt.Complexity.NPComplete.ChainsUnitParallelBatchingLateJobsD
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChainsUnitParallelBatchingLateJobs
 
-open MetaMathlibExt.Complexity.NPComplete.TardyTasksUnitChains
-  (TardyTasksUnitChainsInstance Task deadline Prec)
-
 /-!
 # PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣU_i` is NP-complete
 

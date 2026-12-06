@@ -32,9 +32,6 @@ public import CSLibExt.Complexity.NPComplete.PreemptiveParallelFixedMachinesWeig
 
 namespace MetaMathlibExt.Complexity.NPComplete.PreemptiveParallelFixedMachinesWeightedCompletionTime
 
-open SchedulingToMinimizeWeightedCompletionTime
-  (SchedulingToMinimizeWeightedCompletionTimeInstance)
-
 /-!
 # PREEMPTIVE SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME on `m` processors, `m ≥ 2` fixed,
 is NP-complete

@@ -33,9 +33,6 @@ public import CSLibExt.Complexity.NPComplete.UniformMachinesReleaseMakespanDefs
 
 namespace MetaMathlibExt.Complexity.NPComplete.UniformMachinesReleaseMakespan
 
-open MetaMathlibExt.Complexity.NPComplete.MultiprocessorSchedulingSpeedFactors
-  (MultiprocessorSchedulingSpeedFactorsInstance toMultiprocessorScheduling speed)
-
 /-!
 # UNIFORM PARALLEL MACHINE SCHEDULING with release dates is NP-complete
 

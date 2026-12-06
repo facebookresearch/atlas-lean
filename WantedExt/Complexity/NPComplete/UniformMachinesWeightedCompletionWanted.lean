@@ -36,11 +36,6 @@ public import CSLibExt.Complexity.NPComplete.UniformMachinesWeightedCompletionDe
 
 namespace MetaMathlibExt.Complexity.NPComplete.UniformMachinesWeightedCompletion
 
-open MetaMathlibExt.Complexity.NPComplete.MultiprocessorSchedulingSpeedFactors
-  (MultiprocessorSchedulingSpeedFactorsInstance toMultiprocessorScheduling)
-open MetaMathlibExt.Complexity.NPComplete.UniformMachinesReleaseMakespan
-  (completion IsNonOverlapping)
-
 /-!
 # UNIFORM PARALLEL MACHINE SCHEDULING, total weighted completion time, is NP-complete
 

@@ -61,8 +61,9 @@ example : WellFormed (twoJobs 1 3 2) ∧
   refine ⟨by unfold WellFormed; decide, ?_⟩
   simp [fixedIntervalSchedulingEligibleMachinesDec, bitDecode_bitEncode, overlapping_infeasible]
 
-/-- Malformed but feasible: an empty interval `[2, 2)` conflicts with nothing and can be
-scheduled, and the decision problem rejects the instance only through `WellFormed`. -/
+/-- Malformed but feasible: an empty interval `[2, 2)` does not conflict with the other job in
+this example and can be scheduled, and the decision problem rejects the instance only through
+`WellFormed`. -/
 example : FixedIntervalSchedulingEligibleMachinesFeasible (twoJobs 2 2 2) ∧
     fixedIntervalSchedulingEligibleMachinesDec (bitEncode (twoJobs 2 2 2)) = false := by
   have hw : ¬ WellFormed (twoJobs 2 2 2) := by unfold WellFormed; decide

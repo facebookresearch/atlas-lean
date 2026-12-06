@@ -35,10 +35,6 @@ public import CSLibExt.Complexity.NPComplete.ChainsUnitParallelBatchingWeightedC
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChainsUnitParallelBatchingWeightedCompletion
 
-open MetaMathlibExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTime
-  (TwoProcessorTreePrecedenceCompletionTimeInstance
-    TwoProcessorTreePrecedenceCompletionTimeFeasible)
-
 /-!
 # PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|Σw_iC_i` is NP-complete
 

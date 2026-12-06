@@ -29,9 +29,6 @@ public import CSLibExt.Complexity.NPComplete.MultiprocessorSchedulingSpeedFactor
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultiprocessorSchedulingSpeedFactors
 
-open MetaMathlibExt.Complexity.NPComplete.MultiprocessorScheduling
-  (MultiprocessorSchedulingInstance Task taskLength)
-
 /-!
 # MULTIPROCESSOR SCHEDULING WITH SPEED FACTORS is NP-complete
 

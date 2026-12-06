@@ -76,7 +76,8 @@ example : UniformMachinesWeightedLateJobsFeasible (unit 2 2 2) := by
     simp only [toMultiprocessorScheduling, List.length_replicate] at hk
     interval_cases k <;> simp [dueDate]
 
-/-- On one machine one of the two jobs completes at `2`, late, and its weight `2` exceeds `1`. -/
+/-- On one machine one of the two jobs completes at `2` or later, late, and its weight `2` exceeds
+`1`. -/
 private theorem two_late : ¬ UniformMachinesWeightedLateJobsFeasible (unit 2 1 2) := by
   rintro ⟨μ, S, hno, hS, hK⟩
   have hμ : μ ⟨0, by decide⟩ = μ ⟨1, by decide⟩ :=

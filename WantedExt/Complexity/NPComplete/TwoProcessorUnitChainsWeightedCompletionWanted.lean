@@ -27,10 +27,6 @@ public import CSLibExt.Complexity.NPComplete.TwoProcessorUnitChainsWeightedCompl
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitChainsWeightedCompletion
 
-open TwoProcessorTreePrecedenceCompletionTime
-  (TwoProcessorTreePrecedenceCompletionTimeInstance Prec IsInTree IsOutTree
-    TwoProcessorTreePrecedenceCompletionTimeFeasible)
-
 /-!
 # TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME is NP-complete
 

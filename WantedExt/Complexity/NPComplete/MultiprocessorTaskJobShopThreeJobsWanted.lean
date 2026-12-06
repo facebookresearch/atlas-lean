@@ -31,9 +31,6 @@ public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskJobShopThreeJobsD
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskJobShopThreeJobs
 
-open MetaMathlibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobs
-  (MPMJobShopInstance Operation opLength eligible MPMWellFormed)
-
 /-!
 # MULTIPROCESSOR-TASK JOB SHOP JMPT3|n=3|Cmax is NP-complete
 

@@ -27,11 +27,6 @@ public import CSLibExt.Complexity.NPComplete.UnboundedParallelBatchingWeightedLa
 
 namespace MetaMathlibExt.Complexity.NPComplete.UnboundedParallelBatchingWeightedLateJobs
 
-open UnboundedParallelBatchingReleaseWeightedTardiness
-  (UnboundedParallelBatchingReleaseWeightedTardinessInstance)
-open UnboundedParallelBatchingReleaseWeightedLateJobs
-  (UnboundedParallelBatchingReleaseWeightedLateJobsFeasible)
-
 /-!
 # UNBOUNDED PARALLEL-BATCHING WEIGHTED NUMBER OF LATE JOBS (1|p-batch|Σw_iU_i) is NP-complete
 

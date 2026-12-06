@@ -31,9 +31,6 @@ public import CSLibExt.Complexity.NPComplete.PreemptiveWeightedCompletionTimeDef
 
 namespace MetaMathlibExt.Complexity.NPComplete.PreemptiveWeightedCompletionTime
 
-open MetaMathlibExt.Complexity.NPComplete.SchedulingToMinimizeWeightedCompletionTime
-  (SchedulingToMinimizeWeightedCompletionTimeInstance Task taskLength weight)
-
 /-!
 # PREEMPTIVE SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME is NP-complete
 

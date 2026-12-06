@@ -27,10 +27,6 @@ public import CSLibExt.Complexity.NPComplete.TwoProcessorChainsTotalCompletionTi
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorChainsTotalCompletionTime
 
-open TwoProcessorTreePrecedenceCompletionTime
-  (TwoProcessorTreePrecedenceCompletionTimeInstance IsInTree IsOutTree
-    TwoProcessorTreePrecedenceCompletionTimeFeasible)
-
 /-!
 # TWO-PROCESSOR CHAINS SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME is NP-complete
 

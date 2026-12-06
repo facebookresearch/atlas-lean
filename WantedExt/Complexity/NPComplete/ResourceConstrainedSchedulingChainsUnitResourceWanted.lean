@@ -29,11 +29,6 @@ public import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingChains
 
 namespace MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedSchedulingChainsUnitResource
 
-open MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedSchedulingPrecedenceZeroOrBound
-  (PrecedenceResourceSchedulingInstance PrecedenceWellFormed PrecedenceFeasible)
-open MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedSchedulingForestPrecedence
-  (ImmediatePredecessor)
-
 /-!
 # RESOURCE CONSTRAINED SCHEDULING with two processors, chains and a unit resource is NP-complete
 

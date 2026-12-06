@@ -28,9 +28,6 @@ public import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingPreced
 
 namespace MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedSchedulingPrecedenceZeroOrBound
 
-open MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling
-  (ResourceConstrainedSchedulingInstance Task req bound running)
-
 /-!
 # RESOURCE CONSTRAINED SCHEDULING with precedence and 0-or-B requirements is NP-complete
 

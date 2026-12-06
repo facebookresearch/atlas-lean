@@ -6,7 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-
 /-
 # MULTIPROCESSOR-TASK OPEN SHOP OMPT|n=3|Cmax is NP-complete
 
@@ -31,9 +30,6 @@ public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopThreeJobs
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopThreeJobs
-
-open MetaMathlibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobs
-  (MPMJobShopInstance Operation opLength eligible MPMWellFormed)
 
 /-!
 # MULTIPROCESSOR-TASK OPEN SHOP OMPT|n=3|Cmax is NP-complete

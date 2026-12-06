@@ -27,10 +27,6 @@ public import CSLibExt.Complexity.NPComplete.UnboundedParallelBatchingWeightedTa
 
 namespace MetaMathlibExt.Complexity.NPComplete.UnboundedParallelBatchingWeightedTardiness
 
-open UnboundedParallelBatchingReleaseWeightedTardiness
-  (UnboundedParallelBatchingReleaseWeightedTardinessInstance
-    UnboundedParallelBatchingReleaseWeightedTardinessFeasible)
-
 /-!
 # UNBOUNDED PARALLEL-BATCHING WEIGHTED TARDINESS (1|p-batch|Σw_iT_i) is NP-complete
 
