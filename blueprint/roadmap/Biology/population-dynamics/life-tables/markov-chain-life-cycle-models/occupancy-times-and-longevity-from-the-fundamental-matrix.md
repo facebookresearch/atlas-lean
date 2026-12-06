@@ -4,10 +4,6 @@
 
 **Proposition.** For the *fundamental matrix* $N = (I - U)^{-1}$, $N_{ij}$ is the expected number of time steps spent in stage $i$ by an individual starting in stage $j$.
 
-## Expansion
-
-$N = \sum_{t \ge 0} U^t$, and $(U^t)_{ij}$ is the probability that an individual starting in stage $j$ is in stage $i$ at time $t$; summing over $t$ gives the expected number of time steps in stage $i$.
-
 ## Informally uses
 
 - [Invertibility of $1 - U$](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-unit-one-sub-of-spectral-radius-lt-on.md)
