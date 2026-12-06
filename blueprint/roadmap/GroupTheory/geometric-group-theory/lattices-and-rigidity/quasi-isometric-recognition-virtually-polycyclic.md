@@ -4,7 +4,7 @@ Let finitely generated groups $P,J$ be coarsely equivalent in the group-differen
 
 ## Depends on
 
-- [Polycyclic series](../group-rings/projective-modules-over-group-rings/is-polycyclic.md), group-difference coarse equivalence and uniform lattice realization.
+- [Polycyclic series](../../group-rings/projective-modules-over-group-rings/is-polycyclic.md), group-difference coarse equivalence and uniform lattice realization.
 
 ## Proof depends on
 
