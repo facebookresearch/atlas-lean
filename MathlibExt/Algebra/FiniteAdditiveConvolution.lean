@@ -93,7 +93,7 @@ $p \boxplus_3 q$.
   $1 / \Phi_n(p \boxplus_n q) \ge 1 / \Phi_n(p) + 1 / \Phi_n(q)$ for all monic real-rooted $p$
   and $q$ of degree $n$. Appendix B.4, J. Garza Vargas, N. Srivastava and Z. Stier, *The finite
   free Stam inequality*, calls $\Phi_n(p)$ the finite free Fisher information of a real-rooted
-  $p$ (p. 34) and states the inequality for every degree $n$ as Theorem B.1 (p. 33). The proofs
+  $p$ and states the inequality for every degree $n$ as Theorem B.1. The proofs
   here, for $n = 2$ and $n = 3$, are direct.
 -/
 
@@ -244,7 +244,7 @@ multiplicity, $1 / \Phi(p) + 1 / \Phi(q) \le 1 / \Phi(p \boxplus_2 q)$, read in 
 nonnegative reals.
 
 Source: J. Garza Vargas, N. Srivastava and Z. Stier, *The finite free Stam inequality*, Appendix B.4
-of M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026, unrefereed), Theorem B.1 (p. 33),
+of M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026, unrefereed), Theorem B.1,
 https://arxiv.org/abs/2602.05192v2, which states the inequality for monic real-rooted $p$ and $q$ of
 every degree $n$; this is its case $n = 2$.
 -/
@@ -451,7 +451,7 @@ multiplicity, $1 / \Phi(p) + 1 / \Phi(q) \le 1 / \Phi(p \boxplus_3 q)$, read in 
 nonnegative reals.
 
 Source: J. Garza Vargas, N. Srivastava and Z. Stier, *The finite free Stam inequality*, Appendix B.4
-of M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026, unrefereed), Theorem B.1 (p. 33),
+of M. Abouzaid et al., *First Proof*, arXiv:2602.05192v2 (2026, unrefereed), Theorem B.1,
 https://arxiv.org/abs/2602.05192v2, which states the inequality for monic real-rooted $p$ and $q$ of
 every degree $n$; this is its case $n = 3$.
 -/
