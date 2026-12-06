@@ -97,10 +97,10 @@ def seededSignature (L : Signature.{u, v} σ) : Signature.{u, v} σ where
 abbrev Ground (L : Signature.{u, v} σ) (s : σ) :=
   Term (seededSignature L) (fun _ => Empty) [] s
 
-/-- The ground term denoted by a nullary symbol, not by an arbitrary compound term. -/
+/-- The ground term denoted by a nullary symbol. -/
 def seedTerm {s} (a : SeedFunction L [] s) : Ground L s := .app a (fun i => Fin.elim0 i)
 
-/-- Every sort has an eligible seed; when the sort already has constants, only those qualify. -/
+/-- Every sort has an eligible seed. -/
 theorem seed_exists (L : Signature.{u, v} σ) (s : σ) : Nonempty (SeedFunction L [] s) := by
   by_cases h : Nonempty (L.Functions [] s)
   · exact h.elim fun a => ⟨.original a⟩
@@ -120,8 +120,9 @@ inductive Slot (F : List (Clause L V)) : σ → Type (max u v w) where
   | var (k : Fin F.length) {s} (x : V s) : Slot F s
   | arg {s} (p : Position L s) : Slot F s
 
-/-- A variable is active only when it occurs in the clause; an argument slot belongs to a
-free symbol. Ambient variable names that never occur are not variables of the system. -/
+/-- A clause variable is active when it occurs in its clause; an argument slot is active when
+its symbol is uninterpreted. Ambient variable names that never occur are not variables of the
+system. -/
 def Slot.Active {F : List (Clause L V)} (U : FreeSymbols L) {s} : Slot F s → Prop
   | .var k x => ∃ p, ⟨s, p, .free x⟩ ∈ F[k].sites
   | .arg p => p.isFree U
