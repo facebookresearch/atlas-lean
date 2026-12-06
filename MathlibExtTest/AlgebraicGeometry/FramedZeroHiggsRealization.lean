@@ -25,7 +25,6 @@ open GeneralLinearFrameSchemes HodgeModuliSchemes FixedParameterLambdaModuli
 open AlgebraicLambdaConnections
 
 open RelativeDifferentialForms LineBundleTaskContracts
-open WantedExt.AlgebraicGeometry.AdmissibleRelativeLambdaFamiliesWanted
 
 section
 
