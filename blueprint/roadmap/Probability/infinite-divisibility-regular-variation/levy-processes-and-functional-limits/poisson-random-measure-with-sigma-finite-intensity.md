@@ -5,8 +5,6 @@ Let $(E, \mathcal{E}, \mu)$ be a $\sigma$-finite measure space. A **Poisson rand
 1. for every $A \in \mathcal{E}$, $N(A)$ is Poisson distributed with mean $\mu(A)$ when $\mu(A) < \infty$, and $N(A) = \infty$ almost surely when $\mu(A) = \infty$;
 2. for pairwise disjoint $A_1, \dots, A_k \in \mathcal{E}$, the random variables $N(A_1), \dots, N(A_k)$ are independent.
 
-The intensities $\operatorname{Leb} \otimes \nu$ of the jumps of a Lévy process and $\operatorname{Leb} \otimes n$ of Brownian excursions are $\sigma$-finite but infinite.
-
 ## Depends on
 
 None.

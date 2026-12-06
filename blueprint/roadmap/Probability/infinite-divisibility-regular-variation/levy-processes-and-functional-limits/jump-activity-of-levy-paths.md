@@ -4,11 +4,12 @@ Let $X = (X_t)_{t \ge 0}$ be an $\mathbb{R}^d$-valued Lévy process with generat
 
 ## Depends on
 
-- [Sample-path variation of Lévy processes](variation-and-activity-classification-of-levy-paths.md)
+- [Lévy process and characteristic exponent](levy-process-definition.md)
+- [Multivariate Lévy–Khintchine representation and uniqueness of the generating triplet](levy-khintchine-uniqueness-and-multivariate.md)
 
 ## Proof depends on
 
-None.
+- [Lévy–Itô path decomposition](levy-ito-path-decomposition.md)
 
 ## Sources
 
