@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/Probability/BerryEsseenConstantWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f0a2c558df5f2bf75f20d7e06078d82e2b56ebd813bafdfa7dbcece1ca6933e1", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993); move the left/right CDF proposition and proved theorem to MathlibExt and re-export them. Also: Move the proved `esseenBernoulliAsymptoticLowerBound_holds` to MathlibExt/Probability/BerryEsseenConstantEsseenBernoulliAsymptoticLowerBoundHolds.lean and re-export it here.", "upstream_sha256": "7d257a728288949760150a11105b7d881ba3b176c5dce154300ff668a1680994"}
+  ]
+}
