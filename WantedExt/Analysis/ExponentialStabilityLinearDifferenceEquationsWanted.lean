@@ -30,6 +30,11 @@ matrix norm; every trajectory `A ^ k * x` tends to zero; and every solution of
 the norm. Every positive rate below one and strictly above all eigenvalue moduli is
 admissible.
 
+Sontag, Proposition C.5.1(2), states that every solution of the real or complex
+difference equation tends to zero if and only if every eigenvalue has modulus less than
+one; the exponential bound, its independence of the norm and the admissible rates are
+refinements of that equivalence.
+
 `RCLike` covers both scalar fields; eigenvalues are taken after the canonical embedding
 into `ℂ`, including for real matrices. A real seminorm separating zero represents an
 arbitrary matrix norm, without requiring submultiplicativity. The eigenvalue-wise rate

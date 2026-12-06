@@ -1,14 +1,17 @@
 # Exponential stability of linear difference equations
 
-Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$, let $A \in \mathbb{K}^{n \times n}$ and fix any norm on $\mathbb{K}^{n \times n}$. The following are equivalent:
+Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$, let $A \in \mathbb{K}^{n \times n}$ with $n \ge 0$, and fix any norm $\|\cdot\|$ on the real vector space $\mathbb{K}^{n \times n}$. The following are equivalent:
 
-1. every complex eigenvalue of $A$ has modulus less than $1$ ($A$ is **convergent**, or discrete-time Hurwitz, also called a Schur matrix);
+1. every complex eigenvalue of $A$ has modulus less than $1$;
 2. there are $M > 0$ and $0 \le r < 1$ with $\|A^k\| \le M r^k$ for every $k \ge 0$;
-3. $A^k x \to 0$ as $k \to \infty$ for every $x \in \mathbb{K}^n$; equivalently, every solution of $\xi(t + 1) = A \xi(t)$ tends to $0$.
+3. $A^k x \to 0$ as $k \to \infty$ for every $x \in \mathbb{K}^n$;
+4. every solution of $\xi(k + 1) = A \xi(k)$ tends to $0$.
 
-Condition 2 does not depend on the norm, since all norms on $\mathbb{K}^{n \times n}$ are equivalent. Moreover, in condition 2 any $r$ strictly between the largest eigenvalue modulus and $1$ can be used.
+Moreover, condition 2 holds for one norm on $\mathbb{K}^{n \times n}$ if and only if it holds for every norm, and when condition 1 holds, every $r$ with $0 < r < 1$ that exceeds the modulus of every eigenvalue of $A$ admits an $M > 0$ with $\|A^k\| \le M r^k$ for every $k \ge 0$.
 
-Sontag's proof of 1 $\Leftrightarrow$ 3: by the Jordan form, for $k \ge n$ each entry of $A^k$ is a finite linear combination of terms $c\, k^i \lambda^k$ with $\lambda$ a nonzero eigenvalue of $A$ and $i < n$ (Jordan blocks for the eigenvalue $0$ are nilpotent and contribute nothing once $k \ge n$); these tend to $0$ under condition 1, and indeed are $O(r^k)$ for every $r$ larger than all $|\lambda|$, which gives 1 $\Rightarrow$ 2. Conversely, if $|\lambda| \ge 1$ for an eigenvalue $\lambda$ with eigenvector $v$, then $A^k v = \lambda^k v$ does not tend to $0$, and for real $A$ its real or imaginary part is a real solution that does not. Finally 2 $\Rightarrow$ 3 is immediate.
+## Remarks
+
+Sontag (Proposition C.5.1, part 2) proves that every solution of the real or complex difference equation $\xi(k + 1) = A \xi(k)$ tends to $0$ if and only if every eigenvalue of $A$ has modulus less than $1$, and (Definition C.5.2) calls such a matrix *convergent*, or discrete-time Hurwitz. His proof uses the Jordan form (Lemma A.3.2): for $k \ge n$, each entry of $A^k$ is a finite linear combination of terms $c\, k^i \lambda^k$ with $\lambda$ a nonzero eigenvalue of $A$ and $i < n$; conversely, an eigenvector of an eigenvalue of modulus at least $1$ gives a solution that does not tend to $0$. The exponential bound of condition 2, its independence of the norm and the admissible rates are refinements that Sontag does not state.
 
 ## Expansion
 
