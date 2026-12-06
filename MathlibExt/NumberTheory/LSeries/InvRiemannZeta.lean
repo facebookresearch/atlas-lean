@@ -32,11 +32,14 @@ namespace MetaMathlibExt
 
 open Complex Filter Topology Asymptotics
 
--- The reciprocal of the Riemann zeta function, with the value `0` at the pole `s = 1`.
+/-- The reciprocal of the Riemann zeta function, extended by `0` at the pole of `ζ`:
+`invRiemannZeta s = 1/ζ(s)` for `s ≠ 1`, and `invRiemannZeta 1 = 0`. -/
 noncomputable def invRiemannZeta (w : ℂ) : ℂ := if w = 1 then 0 else (riemannZeta w)⁻¹
 
--- `1/ζ`, extended by `0` at `s = 1`, has derivative `1` at `s = 1`: by Mathlib's
--- `inv_riemannZeta_sub_sub_isBigO`, `1/ζ(s) - (s - 1) = O((s - 1)²)` near `1`.
+/-- **The derivative of `1/ζ` at `s = 1`.** The function `1/ζ(s)`, extended by `0` at the pole
+of `ζ`, `s = 1` (`invRiemannZeta`), has derivative `1` at `s = 1`.
+
+Source: Mathlib's `inv_riemannZeta_sub_sub_isBigO`, `1/ζ(s) - (s - 1) = O((s - 1)²)` near `1`. -/
 theorem hasDerivAt_invRiemannZeta_one : HasDerivAt invRiemannZeta 1 1 := by
   rw [hasDerivAt_iff_isLittleO]
   have hsq : (fun s : ℂ => (s - 1) ^ 2) =o[𝓝[≠] 1] fun s => s - 1 := by
@@ -53,9 +56,9 @@ theorem hasDerivAt_invRiemannZeta_one : HasDerivAt invRiemannZeta 1 1 := by
   · simp [invRiemannZeta]
   · simpa [invRiemannZeta, hs1] using hs hs1
 
-/-- **Holomorphy of `1/ζ` near `Re s ≥ 1`.** The function `1/ζ(s)`, extended by `0` at its pole
-`s = 1` (`invRiemannZeta`), is holomorphic on an open set containing the closed half-plane
-`Re s ≥ 1`.
+/-- **Holomorphy of `1/ζ` near `Re s ≥ 1`.** The function `1/ζ(s)`, extended by `0` at the pole
+of `ζ`, `s = 1` (`invRiemannZeta`), is holomorphic on an open set containing the closed
+half-plane `Re s ≥ 1`.
 
 Source: `ζ` is holomorphic away from its simple pole at `s = 1` with residue `1`, and does not
 vanish on `Re s ≥ 1` (Hadamard and de la Vallée Poussin); in Mathlib as
@@ -89,12 +92,14 @@ theorem differentiableOn_invRiemannZeta :
     · exact (((differentiableAt_riemannZeta hw1).inv hw0).congr_of_eventuallyEq
         (hloc w hw1)).differentiableWithinAt
 
--- `deriv invRiemannZeta 1 = 1`.
+/-- The derivative of `invRiemannZeta` at `s = 1` is `1`, by `hasDerivAt_invRiemannZeta_one`. -/
 theorem deriv_invRiemannZeta_one : deriv invRiemannZeta 1 = 1 :=
   hasDerivAt_invRiemannZeta_one.deriv
 
--- `1/ζ`, extended by `0` at `1`, grows at most polynomially in the strips `1 ≤ Re s ≤ σ₁`
--- away from the real axis (`exists_norm_inv_riemannZeta_le_rpow`).
+/-- **Polynomial growth of `1/ζ` near `Re s ≥ 1`.** For every `σ₁` there are `C, A ≥ 0` with
+`‖invRiemannZeta s‖ ≤ C |Im s|^A` whenever `1 ≤ Re s ≤ σ₁` and `|Im s| ≥ 2`.
+
+Source: `exists_norm_inv_riemannZeta_le_rpow`, since `invRiemannZeta s = 1/ζ(s)` for `s ≠ 1`. -/
 theorem exists_norm_invRiemannZeta_le_rpow (σ₁ : ℝ) :
     ∃ C A : ℝ, 0 ≤ C ∧ 0 ≤ A ∧ ∀ w : ℂ, 1 ≤ w.re → w.re ≤ σ₁ → 2 ≤ |w.im| →
       ‖invRiemannZeta w‖ ≤ C * |w.im| ^ A := by
