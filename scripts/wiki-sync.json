@@ -167341,6 +167341,7 @@
 "WantedExt.Biology.SteadyStateDataConsistencyWanted.measMatrix": "d8099355cffa5a52",
 "WantedExt.Biology.SteadyStateDataConsistencyWanted.semidefiniteRelaxation_dataConsistency": "c3f9509e30ff0219",
 "WantedExt.Biology.SteadyStateDataConsistencyWanted.xOf": "d9ffded91aea3316",
+"WantedExt.Biology.StrictlyPositiveEigenfunctionalWanted.exists_strictly_positive_eigenfunctional": "cf2cd9593d9cd198",
 "WantedExt.Biology.SupervisedPCAWanted.hsic_maximization": "08d9b5bfab67fbc0",
 "WantedExt.Biology.SupportTreeRankingWanted.Completes": "8513a3e9723f2b0a",
 "WantedExt.Biology.SupportTreeRankingWanted.HasLinearDelay": "7addebcb320e9e81",

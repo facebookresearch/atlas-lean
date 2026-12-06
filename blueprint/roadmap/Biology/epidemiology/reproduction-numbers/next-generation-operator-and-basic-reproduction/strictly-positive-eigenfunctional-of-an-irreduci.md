@@ -13,7 +13,9 @@ A positive spectral radius of a compact operator is a pole of its resolvent, and
 functional on `L¹(Ω, μ)` is strictly positive exactly when its density is positive almost
 everywhere.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The basic reproduction ratio `R₀`](generation-growth.md)
 - [Is Positive](is-positive.md)
