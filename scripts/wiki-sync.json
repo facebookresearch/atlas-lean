@@ -20820,6 +20820,7 @@
 "Cslib.Algorithms.Lean.Geometry.CurveReparameterization.id": "8ff146a5179078fd",
 "Cslib.Algorithms.Lean.Geometry.CurveReparameterization.id_apply": "f56db24fdad62066",
 "Cslib.Algorithms.Lean.Geometry.DavenportSchinzel.IsDavenportSchinzel": "f780e89450ae7bd5",
+"Cslib.Algorithms.Lean.Geometry.DavenportSchinzel.davenportSchinzel_spec": "e0f27f8a5f52745b",
 "Cslib.Algorithms.Lean.Geometry.DavenportSchinzel.extremalLength": "cf8c757716ab561e",
 "Cslib.Algorithms.Lean.Geometry.DavenportSchinzel.inverseAckermann": "b676d1364abcef1e",
 "Cslib.Algorithms.Lean.Geometry.DavenportSchinzel.inverseAckermannLevel": "d417a457c2b15453",
