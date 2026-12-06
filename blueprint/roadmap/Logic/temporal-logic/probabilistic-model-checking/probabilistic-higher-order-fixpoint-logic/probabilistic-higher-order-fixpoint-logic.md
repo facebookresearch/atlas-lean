@@ -10,14 +10,12 @@ $$
 
 with $J$ of the form $> r$ or $\ge r$ for rational $r \in [0, 1]$, excluding the trivial bounds $> 1$ and $\ge 0$ (Section 2.2 of the source), restricted to well-typed formulas. A formula of type $\mathrm{Prop}$ denotes a function $S \to [0, 1]$: $p$ is the indicator of $\rho(p)$, $\vee$ and $\wedge$ are pointwise maximum and minimum, $[\varphi]_J$ is $1$ where the value of $\varphi$ lies in $J$ and $0$ elsewhere, $\square\varphi$, $\lozenge\varphi$ and $\bigcirc\varphi$ are the minimum, maximum and $P$-weighted average of the value of $\varphi$ over the successors ($P(s, s') > 0$), and $\mu$, $\nu$ are least and greatest fixpoints of monotone functions on the domains of their types, $\lambda$ and application being function abstraction and application. The *order* of a formula is the largest order of a type in its typing derivation; order-0 PHFL is the $\mu^p$-calculus. For a closed formula $\varphi$ of type $\mathrm{Prop}$, $M \models \varphi$ iff the value of $\varphi$ at $s_{\mathrm{in}}$ is $1$, and the *model-checking problem* asks, given $M$ and $\varphi$, whether $M \models \varphi$; as an input, $M$ is given by finite tables with rational transition probabilities.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Discrete-time Markov chains](../discrete-time-markov-chains.md)
 - [Formulas of the modal μ-calculus](../../../modal-logic/modal-calculus/mu-formula.md)
-
-## Proof depends on
-
-None.
 
 ## Remarks
 
