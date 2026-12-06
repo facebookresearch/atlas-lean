@@ -47,7 +47,10 @@ theorem mapComp_naturality_both {a b c : D}
   rw [PrelaxFunctor.map₂_comp, Category.assoc, hRight,
     ← Category.assoc, hLeft, Category.assoc]
 
-/-- The same actual comparison at complete explicitly transported composite images. -/
+/-- For prescribed composites `hs : f ≫ g = p` and `hs' : f' ≫ g' = p'`,
+`P.map₂ (eqToHom hs.symm ≫ ((alpha ▷ g) ≫ (f' ◁ beta)) ≫ eqToHom hs') ≫
+(P.mapComp' f' g' p' hs').hom` equals
+`(P.mapComp' f g p hs).hom ≫ (P.map₂ alpha ▷ P.map g) ≫ (P.map f' ◁ P.map₂ beta)`. -/
 theorem mapComp'_naturality_both {a b c : D}
     {f f' : a ⟶ b} {g g' : b ⟶ c} (alpha : f ⟶ f') (beta : g ⟶ g')
     (p : a ⟶ c) (p' : a ⟶ c) (hs : f ≫ g = p) (hs' : f' ≫ g' = p') :
