@@ -15,17 +15,13 @@ with $\sin\beta/\beta := 1$ at $\beta = 0$, so $F(0) = 1$. Consequently:
 
 **Limitations.** The formula is a scalar diffraction approximation, not a consequence of Maxwell's equations without further assumptions: it ignores polarization and the field's behaviour at the slit edges (good for $a\gg\lambda$), omits the obliquity factor (good at small angles), and needs the far-field condition $L\gg(d+a)^2/\lambda$. An ideal coherent point source gives full contrast; a source of finite extent radiating incoherently, or limited temporal coherence, can reduce it (see [fringe visibility](fringe-visibility-of-two-partially-coherent-beams.md)).
 
-## Depends on
-
-- [Wavenumber k = 2π/λ](../frequency-wavenumber-and-wavelength/wavenumber.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Each slit contributes $\int_{c-a/2}^{c+a/2}e^{-iky\sin\theta}dy = a\,e^{-ikc\sin\theta}\sin\beta/\beta$ with $c = \pm d/2$, and $e^{i\delta/2}+e^{-i\delta/2} = 2\cos(\delta/2)$. Items 1 to 3 read off the factors; at a fringe maximum the fringe factor has zero derivative and value $1$, so $F'$ equals the envelope's derivative. The fringe factor is the $N = 2$ case of the intensity of $N$ equally phased coherent sources, and the envelope is the single-slit Fraunhofer pattern.
+
+Statement prerequisites:
+
+- [Wavenumber k = 2π/λ](../frequency-wavenumber-and-wavelength/wavenumber.md)
 
 ## Sources
 

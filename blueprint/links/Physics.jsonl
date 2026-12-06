@@ -4534,7 +4534,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-mechanics/electronic-models-in-solids/localized-carrier-transport/mott-variable-range-hopping-law.md"}], "id": "af_8773cf9804e1dd65ac321234", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-mechanics/electronic-models-in-solids/README.md"}], "id": "af_b2037f84afd9023a738c49b2", "extensions": {"org.autoform": {"navigation": "topic"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/waves-and-acoustics/two-path-interference/README.md"}], "id": "af_bef6c2a186c722a4eb928bf8"}
-{"subject": [{"type": "generic", "uri": "../roadmap/Physics/waves-and-acoustics/two-path-interference/fraunhofer-pattern-of-two-finite-width-slits.md"}], "id": "af_2c10254d1b86fd6ce5bf5d5c", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Physics/waves-and-acoustics/two-path-interference/fraunhofer-pattern-of-two-finite-width-slits.md"}], "id": "af_2c10254d1b86fd6ce5bf5d5c", "object": [{"location": {"declaration": "WantedExt.Physics.twoSlit_fraunhofer_pattern"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/waves-and-acoustics/two-path-interference/fringe-visibility-of-two-partially-coherent-beams.md"}], "id": "af_4e4ba79b3bf4576709af1c7d", "object": [{"location": {"declaration": "MathlibExt.Physics.fringe_visibility"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-theory-and-statistics/README.md"}], "id": "af_807709d93afd324076b962fa"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/quantum-theory-and-statistics/canonical-quantization/README.md"}], "id": "af_64b33e16fc24485042a8621b"}
