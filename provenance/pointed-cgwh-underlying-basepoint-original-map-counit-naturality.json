@@ -1,0 +1,26 @@
+{
+  "production_paths": [
+    "MathlibExt/AlgebraicTopology/TopologicalSpace/ModelCategory/PointedCGWHUnderlyingBasepointOriginalMapCounitNaturality.lean"
+  ],
+  "test_paths": [
+    "MathlibExtTest/AlgebraicTopology/PointedCGWHUnderlyingBasepointOriginalMapCounitNaturalityClient.lean"
+  ],
+  "public_parent": "https://github.com/facebookresearch/atlas-lean/pull/20967",
+  "public_providers": [
+    "https://github.com/facebookresearch/atlas-lean/pull/18593",
+    "https://github.com/facebookresearch/atlas-lean/pull/19505",
+    "https://github.com/facebookresearch/atlas-lean/pull/19564",
+    "https://github.com/facebookresearch/atlas-lean/pull/19606",
+    "https://github.com/facebookresearch/atlas-lean/pull/19779",
+    "https://github.com/facebookresearch/atlas-lean/pull/20645",
+    "https://github.com/facebookresearch/atlas-lean/pull/20761",
+    "https://github.com/facebookresearch/atlas-lean/pull/20859",
+    "https://github.com/facebookresearch/atlas-lean/pull/20967"
+  ],
+  "public_sources": [
+    "M. Hovey, Model Categories, Lemma 1.3.10."
+  ],
+  "source_credit": "Original model-category formalization contributors; existing license retained. Uses the functoriality of the chosen cofibrant replacement and the naturality of the original counit.",
+  "proof_scope": "For pointed CGWH spaces and the original Under.costar ⊣ Under.forget adjunction: the original counit map from the free pointed space on the chosen cofibrant replacement is natural at the point-set level on every original pointed map; the derived free pointed space of a projected underlying map is the projection of the free pointed image of the chosen replacement map; the original counit word square is the projection of the literal square; and the actual and iterated/horn derived points of both sides of the word square are the projected curries of the two sides of the literal square through the respective original-to-derived comparisons. No enriched invariance is asserted.",
+  "validation": "The two Lean files pass focused Lean 4.36 checks on the receiving imports. Ten axiom readbacks use only standard Lean axioms."
+}
