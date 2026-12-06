@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/model-theory/undecidable-theories/theories-of-fields/sentence-code.md"}], "id": "af_81b4adf9a5332bfa6d50509f", "extensions": {"org.atlas-wiki": {"kind": "def"}}, "object": [{"location": {"declaration": "FirstOrder.Language.Theory.FiniteAlphabet.codeSentence"}}]}
