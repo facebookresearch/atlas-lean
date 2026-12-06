@@ -12,7 +12,9 @@ $\mathcal{C}_T(A, B) = \mathcal{C}(A, TB)$, identities $\eta_A$, and composite $
 inclusion of values and $f^*$ as "evaluate, then apply $f$"; examples in sets are partiality $TA = A + \{\bot\}$, nondeterminism $TA = \mathcal{P}_{\mathrm{fin}}(A)$, side effects
 $TA = (A \times S)^S$, exceptions $TA = A + E$ and continuations $TA = R^{(R^A)}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Category](../../../../CategoryTheory/categories-and-functors/category.md)
 

@@ -14812,6 +14812,7 @@
 "CategoryTheory.iteratedPair_left_comparison": "e46911ad1e1b857b",
 "CategoryTheory.iteratedPair_rightUnit_comparison": "ce5d78d3e6cc72bf",
 "CategoryTheory.iteratedPair_right_comparison": "56f1fa7821aa7554",
+"CategoryTheory.kleisliCategory_spec": "915a11da2ce65e10",
 "CategoryTheory.leftDerivedDegreeFunctor": "f713dcb14a4d14d0",
 "CategoryTheory.leftDerivedDegreeFunctor_map": "b532c6d4a35d4436",
 "CategoryTheory.leftDerivedDegreeFunctor_obj": "5863ba859e21210f",
