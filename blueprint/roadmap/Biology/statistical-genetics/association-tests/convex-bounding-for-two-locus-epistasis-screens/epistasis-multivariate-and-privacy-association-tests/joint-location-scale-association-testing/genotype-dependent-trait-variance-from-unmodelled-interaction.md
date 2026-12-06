@@ -10,17 +10,17 @@ $$\sigma_g^2 = \operatorname{Var}(Y \mid G = g) = (\beta_E + \beta_{GE}\,g)^2 + 
 
 Hence the genotype-specific variances are unequal whenever $\beta_{GE} \ne 0$, even if $\beta_G = 0$, and the working model $Y = \beta_0 + \beta_G G + \varepsilon_G$ is heteroscedastic.
 
-## Depends on
-
-Its statement uses only the notions recalled above.
-
-## Proof depends on
-
-Its proof consists of the steps listed under Expansion.
-
 ## Expansion
 
 Conditionally on $G = g$, $Y - \beta_0 - \beta_G g = (\beta_E + \beta_{GE}g)E + \varepsilon$, a sum of independent terms with variances $(\beta_E+\beta_{GE}g)^2\operatorname{Var}(E)$ and $1$. A variance difference across genotypes is therefore a footprint of interaction with an unobserved factor, which motivates scale tests (Levene's test across genotype groups) as a screen for interacting loci, and joint location-scale tests that keep power when the main effect is small.
+
+Statement prerequisites:
+
+Its statement uses only the notions recalled above.
+
+Proof prerequisites:
+
+Its proof consists of the steps listed under Expansion.
 
 ## Sources
 
