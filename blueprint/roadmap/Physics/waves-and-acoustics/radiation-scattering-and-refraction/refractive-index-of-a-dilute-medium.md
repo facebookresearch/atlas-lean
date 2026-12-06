@@ -8,14 +8,6 @@ $$n(\omega) = 1 + \sum_j\frac{N_jq_j^2}{2\varepsilon_0m_j}\,\frac{1}{\omega_j^2-
 
 **Properties.** Write $n = n' - in''$. Then $n'' = \sum_j\frac{N_jq_j^2}{2\varepsilon_0m_j}\frac{\gamma_j\omega}{(\omega_j^2-\omega^2)^2+\gamma_j^2\omega^2}\ge0$, and a plane wave $e^{i\omega(t-nz/c)}$ has phase speed $c/n'$ and intensity decaying as $e^{-2\omega n''z/c}$. For $\gamma_j = 0$, $\omega$ below every $\omega_j$ and some $N_jq_j\ne0$, $n'>1$ and $dn'/d\omega>0$ (normal dispersion). For free charges ($\omega_j = \gamma_j = 0$) $n = 1-\omega_p^2/(2\omega^2)$ with $\omega_p^2 = \sum_jN_jq_j^2/(\varepsilon_0m_j)$, the first-order form of $n^2 = 1-\omega_p^2/\omega^2$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The model adds to the incident wave the field radiated by a thin sheet of driven oscillators, whose amplitude per unit thickness is proportional to $N$ times the oscillator response; to first order in $N$ this is a phase delay, which is the index above. Its validity condition $|n-1|\ll1$ excludes dense media, where the local field correction (Clausius–Mossotti) is needed. With this time convention, $n''=-\operatorname{Im}n$ is a sum of nonnegative terms. An undamped species contributes zero away from resonance.
