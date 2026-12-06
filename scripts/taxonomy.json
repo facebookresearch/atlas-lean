@@ -2348,6 +2348,7 @@
   "WantedExt/TheoryOfComputation/SahlqvistCorrespondenceWanted": {"to": "Logic/modal-logic", "title": "Sahlqvist formulas"},
   "WantedExt/TheoryOfComputation/SearchProblemsWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Search problems and TFNP"},
   "WantedExt/TheoryOfComputation/SetCoverSmallPartitionGadgetWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Approximation hardness of classical problems"},
+  "WantedExt/TheoryOfComputation/ShiftedPartialDerivativesWanted": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Shifted Partial Derivative Lower Bounds"},
   "WantedExt/TheoryOfComputation/SimpleSetExistence": {"to": "TheoryOfComputation/computability", "title": "Halting problem and Rice's theorem"},
   "WantedExt/TheoryOfComputation/SmallSetExpansionWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "SDP Optimality and Approximation Resistance"},
   "WantedExt/TheoryOfComputation/StrassenAsymptoticSpectrumWanted": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Laser Method and Tensor Barriers"},

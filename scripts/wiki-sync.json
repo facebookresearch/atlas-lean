@@ -30124,6 +30124,7 @@
 "Cslib.Complexity.Algebraic.RankMethodBarrier.rank_le_mul_tensorRank": "e862e3d325155d68",
 "Cslib.Complexity.Algebraic.RankMethodBarrier.rank_le_of_pure_rank_le": "cc143956f688c94b",
 "Cslib.Complexity.Algebraic.RankMethodBarrier.trilinear_rank_le_of_pure_rank_le": "9ef67befca69ffca",
+"Cslib.Complexity.Algebraic.ShiftedPartialDerivativesWanted.shifted_partials_dim": "e7e68c08884182df",
 "Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted.almanDuanVassilevskaWilliamsXuXuZhou2024Upper": "bcddb38c6412fa6d",
 "Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted.almanVassilevskaWilliams2020Upper": "fe73241b1ebeca72",
 "Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted.biniCapovaniRomaniLotti1979Upper": "01a1b3a711d7259f",

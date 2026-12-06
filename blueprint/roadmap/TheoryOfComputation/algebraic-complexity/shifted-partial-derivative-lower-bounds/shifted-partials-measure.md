@@ -8,7 +8,9 @@ $$
 
 It is subadditive: $\mathrm{SP}_{k,\ell}(f + g) \le \mathrm{SP}_{k,\ell}(f) + \mathrm{SP}_{k,\ell}(g)$, and the trivial upper bound is $\binom{n + \ell + d - k - 1}{n - 1}$ for $f$ homogeneous of degree $d$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Arithmetic circuit](../arithmetic-circuits/arithmetic-circuit.md)
 
