@@ -32,8 +32,9 @@ open scoped BigOperators
 /-- The sharp-peak/plateau fitness of a binary word `u ∈ {0,1}^ℓ` (`false` read as `0`): `δ`
 at the all-zero word, `σ` on the middle Hamming class (words with `ℓ/2` ones; `⌊ℓ/2⌋` for odd
 `ℓ`, which nothing uses), and `1` elsewhere. The landscape is used only at positive even
-lengths, so the two classes are disjoint. Berger–Cerf (Hypothesis 1.24) take `δ, σ ≥ 1` and `ℓ`
-even. -/
+lengths, so the two classes are disjoint; at `ℓ = 0` or `1` the all-zero word is also in the
+`⌊ℓ/2⌋` class, and the `δ` case takes precedence. Berger–Cerf take `ℓ` even (Section 1.7) and
+`δ, σ ≥ 1` (Hypothesis 1.24). -/
 noncomputable def sharpPeakPlateauFitness {ℓ : ℕ} (δ σ : ℝ) (u : Fin ℓ → Bool) : ℝ := by
   classical
   exact if u = (fun _ ↦ false) then δ
@@ -50,7 +51,8 @@ noncomputable def mutationKernel {ℓ : ℕ} (q : ℝ) (u v : Fin ℓ → Bool) 
 mutation-selection matrix, for fitness `f` with values `δ`, `σ`, `1` and the mutation kernel `M`
 with per-site probability `q`: `x(u) ≥ 0`, `∑_u x(u) = 1`, `λ = ∑_u f(u) x(u)` and
 `λ x(v) = ∑_u x(u) f(u) M(u, v)` for every `v` (`x` a left eigenvector with eigenvalue its mean
-fitness `λ`, as in Berger–Cerf (1.1)). -/
+fitness `λ`, as in Berger–Cerf (1.1)–(1.2)). Berger–Cerf assume a mutation matrix with positive
+entries, here `q ∈ ]0, 1[`. -/
 def IsSharpPeakPlateauEquilibrium {ℓ : ℕ} (δ σ q mean : ℝ)
     (x : (Fin ℓ → Bool) → ℝ) : Prop :=
   (∀ u, 0 ≤ x u) ∧ (∑ u, x u) = 1 ∧
@@ -64,13 +66,13 @@ noncomputable def plateauMass {ℓ : ℕ} (x : (Fin ℓ → Bool) → ℝ) : ℝ
   exact ∑ u, if hammingDist u (fun _ ↦ false) = ℓ / 2 then x u else 0
 
 /-- For real `a` and natural `n`, `k`, the `k`-th term `(a n)^{2k} / (2^{2k} (k!)^2)` of the
-inner series in Berger–Cerf (1.27). -/
+inner series in Berger–Cerf (1.27). Berger–Cerf use this term with `a > 0` and `n ≥ 1`. -/
 noncomputable def plateauSeriesTerm (a : ℝ) (n k : ℕ) : ℝ :=
   (a * n) ^ (2 * k) / ((2 : ℝ) ^ (2 * k) * (k.factorial : ℝ) ^ 2)
 
 /-- `Λ` is a plateau eigenvalue: `Λ > 1`, each inner series converges, and
 `∑_{n ≥ 1} e^{-a n} Λ^{-n} ∑_{k ≥ 0} (a n)^{2k} / (2^{2k} (k!)^2) = 1 / (σ - 1)`, the equation
-(1.27) of Berger–Cerf. -/
+(1.27) of Berger–Cerf. Berger–Cerf state (1.27) for `a > 0` and `σ > 1`. -/
 def IsPlateauEigenvalue (a σ Λ : ℝ) : Prop :=
   1 < Λ ∧ (∀ n : ℕ, Summable (plateauSeriesTerm a (n + 1))) ∧
     HasSum (fun n : ℕ ↦ Real.exp (-a * (n + 1)) / Λ ^ (n + 1) *
