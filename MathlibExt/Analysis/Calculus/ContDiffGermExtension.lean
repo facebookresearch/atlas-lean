@@ -23,7 +23,8 @@ open Filter
 open scoped Topology
 
 /-- On a real normed space admitting smooth bumps, a vector-valued `C^n` function on an
-open neighborhood `s` of `x` agrees near `x` with a globally `C^n` function. -/
+open neighborhood `s` of `x` agrees near `x` with a globally `C^n` function. The order is
+`n ∈ ℕ ∪ {∞}` (`n : ℕ∞`), not the analytic order `ω`. -/
 theorem ContDiffOn.exists_contDiff_eventuallyEq {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [HasContDiffBump E]
     [NormedAddCommGroup F] [NormedSpace ℝ F]
