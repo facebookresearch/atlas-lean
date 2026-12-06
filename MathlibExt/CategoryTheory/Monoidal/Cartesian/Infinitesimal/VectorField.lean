@@ -55,7 +55,7 @@ abbrev FlowFamily (M P : C) :=
   {X : M ⊗ (D ⊗ P) ⟶ M // (M ◁ zeroAt zero P) ≫ X = fst M P}
 
 /-- A family of infinitesimal transformations is a map `D ⊗ P ⟶ M^M` restricting at `zero`
-to the family constantly equal to `id_M`. This definition does not require invertibility. -/
+to the family constantly equal to `id_M`. -/
 abbrev TransformationFamily (M P : C) [Closed M] :=
   {X : D ⊗ P ⟶ (ihom M).obj M // zeroAt zero P ≫ X = toUnit P ≫ MonoidalClosed.id M}
 
@@ -82,9 +82,9 @@ private theorem zeroAt_interchange (M P : C) :
   · simp [tensorInterchange, zeroAt]
   · apply CartesianMonoidalCategory.hom_ext <;> simp [tensorInterchange, zeroAt]
 
-/-- A family of sections is equivalently a family of maps `(m, d, p) ↦ X(m,d,p)` with
+/-- For a closed `D`, families of sections correspond to maps `(m, d, p) ↦ X(m,d,p)` with
 `X(m,zero,p) = m`. The forward map uncurries and swaps the first two factors; the inverse
-swaps them back and curries. Only `D` needs to be closed. -/
+swaps them back and curries. -/
 def flowEquiv : FieldFamily zero M P ≃ FlowFamily zero M P :=
   (pathEquiv zero (fst M P)).trans <|
     ((tensorInterchange D M).app P).symm.homCongr (Iso.refl M) |>.subtypeEquiv (fun q ↦ by
@@ -153,9 +153,9 @@ theorem transformationEquiv_symm_reindex [Closed M] {P' : C} (k : P' ⟶ P)
   apply Subtype.ext
   rw [Equiv.apply_symm_apply, transformationEquiv_reindex, Equiv.apply_symm_apply]
 
-/-- A section `M ⟶ M^D` is equivalently a map `M ⊗ D ⟶ M` restricting to `𝟙 M` at
-`zero`. The forward map uncurries and swaps the factors, and the inverse swaps them back and
-curries. Only `D` needs to be closed. -/
+/-- For a closed `D`, sections `M ⟶ M^D` correspond to maps `M ⊗ D ⟶ M` restricting to
+`𝟙 M` at `zero`. The correspondence uncurries and swaps the factors, with inverse given by
+swapping them back and currying. -/
 def fieldFlowEquiv (M : C) : VectorField zero M ≃
     {q : M ⊗ D ⟶ M // lift (𝟙 M) (toUnit M ≫ zero) ≫ q = 𝟙 M} :=
   (pathEquiv zero (𝟙 M)).trans <|

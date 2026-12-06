@@ -29,16 +29,18 @@ variable {C : Type u} [Category.{v} C] [CartesianMonoidalCategory C]
   {D M N : C} [Closed D] (zero : 𝟙_ C ⟶ D)
 
 example (f : M ⟶ N) :
-    (ihom D).map ((ihom D).map f) ≫ (flip D).hom.app N =
-      (flip D).hom.app M ≫ (ihom D).map ((ihom D).map f) :=
-  (flip D).hom.naturality f
+    (ihom D).map ((ihom D).map f) ≫ (ihomInterchange D D).hom.app N =
+      (ihomInterchange D D).hom.app M ≫ (ihom D).map ((ihom D).map f) :=
+  (ihomInterchange D D).hom.naturality f
 
-example : (flip D).hom.app M ≫ (flip D).hom.app M = 𝟙 _ := flip_sq M
+example : (ihomInterchange D D).hom.app M ≫ (ihomInterchange D D).hom.app M = 𝟙 _ := flip_sq M
 
-example : (flip D).hom.app M ≫ (outerProjection zero).app M = (innerProjection zero).app M :=
+example :
+    (ihomInterchange D D).hom.app M ≫ (outerProjection zero).app M = (innerProjection zero).app M :=
   flip_outerProjection zero M
 
-example : (flip D).hom.app M ≫ (innerProjection zero).app M = (outerProjection zero).app M :=
+example :
+    (ihomInterchange D D).hom.app M ≫ (innerProjection zero).app M = (outerProjection zero).app M :=
   flip_innerProjection zero M
 
 end General
@@ -47,12 +49,12 @@ end General
 private def paths : (PUnit : Type) ⟶ (ihom (Bool : Type)).obj ((ihom (Bool : Type)).obj ℕ) :=
   ↾fun _ ↦ ↾fun outer ↦ ↾fun inner ↦ (if outer then 10 else 0) + (if inner then 1 else 0)
 
-example : uncurry (uncurry (paths ≫ (flip (Bool : Type)).hom.app ℕ))
+example : uncurry (uncurry (paths ≫ (ihomInterchange (Bool : Type) Bool).hom.app ℕ))
     (true, (false, PUnit.unit)) = 10 := by
   rw [ihomInterchange_hom_uncurry]
   rfl
 
-example : uncurry (uncurry (paths ≫ (flip (Bool : Type)).inv.app ℕ))
+example : uncurry (uncurry (paths ≫ (ihomInterchange (Bool : Type) Bool).inv.app ℕ))
     (false, (true, PUnit.unit)) = 1 := by
   rw [ihomInterchange_inv_uncurry]
   rfl

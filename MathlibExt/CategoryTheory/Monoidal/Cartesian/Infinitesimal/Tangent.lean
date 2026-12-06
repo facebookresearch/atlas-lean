@@ -14,9 +14,9 @@ public import MathlibExt.CategoryTheory.Monoidal.Closed.PointwiseRing
 /-!
 # The tangent bundle of a pointed closed object
 
-In a Cartesian monoidal category, a global point `zero : 𝟙_ C ⟶ D` of a closed object `D`
-determines the functor `T = ihom D`. Evaluating at `zero` gives its bundle projection; constant
-paths give a natural section. No algebraic structure on the parameter object `D` is needed.
+In a Cartesian monoidal category, the tangent-path functor of a closed object `D` is
+`T = ihom D`. A chosen global point `zero : 𝟙_ C ⟶ D` gives the bundle projection by evaluation
+at `zero`. Constant paths give a natural section.
 
 ## References
 

@@ -14,10 +14,9 @@ public import MathlibExt.CategoryTheory.Monoidal.Closed.InternalHomInterchange
 /-!
 # The flip of the second tangent object
 
-For a pointed closed object `D` in a Cartesian monoidal category, the two maps `T²M ⟶ TM`
-are evaluation at zero in either copy of `D`. The internal-Hom interchange gives a natural
-involution on `T²M`; it exchanges these two maps. No assumption about a subobject of `D ⊗ D`
-is needed for the flip.
+For a closed object `D` with a chosen point in a Cartesian monoidal category, the two maps
+`T²M ⟶ TM` evaluate at that point in either copy of `D`. The internal-Hom interchange
+`ihomInterchange D D` is a natural involution on `T²M` that exchanges these maps.
 -/
 
 @[expose] public section
@@ -43,12 +42,9 @@ def outerProjection : ihom D ⋙ ihom D ⟶ ihom D :=
 def innerProjection : ihom D ⋙ ihom D ⟶ ihom D :=
   Functor.whiskerRight (projection zero) (ihom D)
 
-/-- The natural flip of `T² = ihom D ⋙ ihom D` exchanges the two `D` coordinates. It is induced
-by the Cartesian symmetry, and requires only that `D` be closed. -/
-abbrev flip (D : C) [Closed D] : ihom D ⋙ ihom D ≅ ihom D ⋙ ihom D := ihomInterchange D D
-
-/-- The two directions of the flip agree: the symmetry of `D ⊗ D` is its own inverse. -/
-theorem flip_hom_eq_inv (M : C) : (flip D).hom.app M = (flip D).inv.app M := by
+/-- The forward and inverse components of the second-tangent interchange agree. -/
+theorem flip_hom_eq_inv (M : C) :
+    (ihomInterchange D D).hom.app M = (ihomInterchange D D).inv.app M := by
   apply uncurry_injective
   apply uncurry_injective
   have hf := ihomInterchange_hom_uncurry D D (𝟙 ((ihom D).obj ((ihom D).obj M)))
@@ -58,18 +54,20 @@ theorem flip_hom_eq_inv (M : C) : (flip D).hom.app M = (flip D).inv.app M := by
 
 /-- Applying the flip twice is the identity. -/
 @[reassoc (attr := simp)]
-theorem flip_sq (M : C) : (flip D).hom.app M ≫ (flip D).hom.app M = 𝟙 _ := by
+theorem flip_sq (M : C) :
+    (ihomInterchange D D).hom.app M ≫ (ihomInterchange D D).hom.app M = 𝟙 _ := by
   calc
-    _ = (flip D).hom.app M ≫ (flip D).inv.app M :=
-      congrArg (fun e ↦ (flip D).hom.app M ≫ e) (flip_hom_eq_inv M)
+    _ = (ihomInterchange D D).hom.app M ≫ (ihomInterchange D D).inv.app M :=
+      congrArg (fun e ↦ (ihomInterchange D D).hom.app M ≫ e) (flip_hom_eq_inv M)
     _ = _ := Iso.hom_inv_id_app _ _
 
 /-- The flip followed by outer evaluation at `zero` is inner evaluation at `zero`. -/
 @[reassoc (attr := simp)]
 theorem flip_outerProjection (M : C) :
-    (flip D).hom.app M ≫ (outerProjection zero).app M = (innerProjection zero).app M := by
+    (ihomInterchange D D).hom.app M ≫ (outerProjection zero).app M =
+      (innerProjection zero).app M := by
   let TT := (ihom D).obj ((ihom D).obj M)
-  change (flip D).hom.app M ≫ (projection zero).app ((ihom D).obj M) =
+  change (ihomInterchange D D).hom.app M ≫ (projection zero).app ((ihom D).obj M) =
     (ihom D).map ((projection zero).app M)
   apply uncurry_injective
   rw [comp_projection, uncurry_natural_left]
@@ -91,7 +89,8 @@ theorem flip_outerProjection (M : C) :
 /-- The flip followed by inner evaluation at `zero` is outer evaluation at `zero`. -/
 @[reassoc (attr := simp)]
 theorem flip_innerProjection (M : C) :
-    (flip D).hom.app M ≫ (innerProjection zero).app M = (outerProjection zero).app M := by
+    (ihomInterchange D D).hom.app M ≫ (innerProjection zero).app M =
+      (outerProjection zero).app M := by
   rw [← flip_outerProjection zero M, flip_sq_assoc]
 
 end CategoryTheory.PointedTangent
