@@ -12,6 +12,14 @@ $$
 
 then there is a Boolean function $g : \{-1, 1\}^n \to \{-1, 1\}$ depending on at most $J$ coordinates with $\Pr_{x \sim U_n}[f(x) \ne g(x)] \le (1 + o(1))\varepsilon$, where $o(1) \to 0$ as $\varepsilon \to 0$.
 
+## Expansion
+
+Split the statement along the structure of Part III of Kindler's thesis:
+
+1. *Biased FKN theorem*: state and prove the biased FKN theorem of Chapter 15 as its own planned page.
+2. *High-frequency FKN theorem*: state and prove Theorem 16.1 as its own planned page.
+3. *Junta approximation*: derive Theorem 12.3, with its $(1 + o(1))\varepsilon$ bound and coordinate count $J(k)$, from Theorem 16.1.
+
 ## Depends on
 
 - [Fourier–Walsh coefficient under the uniform measure](../../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
