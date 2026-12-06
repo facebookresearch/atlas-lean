@@ -1,12 +1,12 @@
 # Duality of the diffusive contact process with open boundaries
 
-**Model.** On the chain $\Lambda_N = \{1,\dots,N\}$ each site is healthy ($\eta_x = 0$) or infected ($\eta_x = 1$). The *open diffusive contact process* (DCP) has generator
+**Model.** On the chain $\Lambda_N = \{1,\dots,N\}$, $N \ge 1$, each site is healthy ($\eta_x = 0$) or infected ($\eta_x = 1$). The *open diffusive contact process* (DCP) has generator
 
 $$
 \mathcal{L}^{\mathrm{DCP}} = \mathcal{L}_- + \mathcal{L}^{\mathrm{CP}} + \mathcal{D}\,\mathcal{L}^{\mathrm{SSEP}} + \mathcal{L}_+,
 $$
 
-where $\mathcal{L}^{\mathrm{CP}}$ is the contact process (a healthy site is infected at rate $\lambda$ times its number of infected neighbours, an infected site recovers at rate $1$), $\mathcal{L}^{\mathrm{SSEP}}$ is the symmetric simple exclusion process (infected individuals move to a healthy neighbouring site at rate $1$ per bond, scaled by $\mathcal{D} > 0$), and the boundaries are reservoirs: site $1$ is infected at rate $\alpha$ when healthy and cured at rate $\gamma$ when infected, site $N$ is infected at rate $\delta$ and cured at rate $\beta$.
+where $\mathcal{L}^{\mathrm{CP}}$ is the contact process (a healthy site is infected at rate $\lambda$ times its number of infected neighbours, an infected site recovers at rate $1$), $\mathcal{L}^{\mathrm{SSEP}}$ is the symmetric simple exclusion process (infected individuals move to a healthy neighbouring site at rate $1$ per bond, scaled by $\mathcal{D} > 0$), and the boundaries are reservoirs: site $1$ is infected at rate $\alpha$ when healthy and cured at rate $\gamma$ when infected, site $N$ is infected at rate $\delta$ and cured at rate $\beta$. The rates are positive: $\lambda > 0$, $\mathcal{D} > 0$ and $\alpha, \gamma, \beta, \delta > 0$.
 
 **Statement.** The open DCP is dual to a *purely absorbing* contact process $(\xi_t)$ on $\Omega_N^{\mathrm{dual}} = \mathbb{N}_0 \times \{0,1\}^{\Lambda_N} \times \mathbb{N}_0$, where the extra coordinates $\xi_0, \xi_{N+1}$ count particles absorbed in sinks at sites $0$ and $N+1$. The duality function is
 
