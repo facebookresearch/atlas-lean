@@ -9,13 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.MonoidAlgebra.MapDomain
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Int.ModEq
 public import Mathlib.Data.Matrix.Basis
 public import Mathlib.Data.ZMod.Basic
 public import MathlibExt.Data.Set.Density
 public import MathlibExt.NumberTheory.ConstantTermLinearRepresentation
+public import MathlibExt.NumberTheory.ConstantTermLinearRepresentationStep
+public import MathlibExt.NumberTheory.ConstantTermZeroDensity
 public import MathlibExt.NumberTheory.LaurentCartierCongruence
 
 namespace MetaMathlibExt
@@ -28,39 +29,6 @@ constant term `ct[f]` is `f.coeff 0`. Kohen's array `a^n_k = coef_{-k}[P^n]` is
 `(P ^ n).coeff (-k)`. The paper's index box `T = [-m, m]^r` is
 `Fintype.piFinset fun _ => Finset.Icc (-m) m`. Definitions follow Kohen's arXiv
 version (arXiv:2503.21988v1, Sections 1, 2 and 5), which matches the journal records. -/
-
-/-- **Occurrence of a sequence factor at a position.** Let $s = (s_n)_{n \ge 0}$ be a sequence and
-let $i$, $\ell$ and $i'$ be natural numbers. The factor of $s$ of length $\ell$ starting at
-position $i$ occurs at position $i'$ when $s_{i'+t} = s_{i+t}$ for every natural number $t < \ell$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Definition 1. -/
-public def SeqFactorOccursAt {α : Type*} (s : ℕ → α) (i ℓ i' : ℕ) : Prop :=
-  ∀ t < ℓ, s (i' + t) = s (i + t)
-
-/-- **Recurrent sequence.** A sequence $s : \mathbb{N} \to \alpha$ is recurrent if every
-occurrence of a factor is followed by a later occurrence: for all $i, \ell \in \mathbb{N}$ there
-is $j > 0$ such that $s(i + j + t) = s(i + t)$ for every $t < \ell$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-definition before Proposition 19. -/
-public def IsRecurrentSeq {α : Type*} (s : ℕ → α) : Prop :=
-  ∀ i ℓ : ℕ, ∃ j, 0 < j ∧ SeqFactorOccursAt s i ℓ (i + j)
-
-/-- **Uniformly recurrent sequence.** A sequence $s : \mathbb{N} \to \alpha$ is uniformly
-recurrent if for every factor $w$ there is a constant $C_w$ such that every occurrence of $w$ is
-followed by another occurrence at distance at most $C_w$: for all $i, \ell \in \mathbb{N}$ there
-is $C \in \mathbb{N}$ such that for every $i'$ with $s(i' + t) = s(i + t)$ for all $t < \ell$,
-there is $j$ with $0 < j \le C$ and $s(i' + j + t) = s(i + t)$ for all $t < \ell$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Definition 1. -/
-public def IsUniformlyRecurrentSeq {α : Type*} (s : ℕ → α) : Prop :=
-  ∀ i ℓ : ℕ, ∃ C, ∀ i', SeqFactorOccursAt s i ℓ i' →
-    ∃ j, 0 < j ∧ j ≤ C ∧ SeqFactorOccursAt s i ℓ (i' + j)
 
 /-- **Linearly recurrent sequence.** A sequence $s = (s_n)_{n \in \mathbb{N}}$ with values in a
 set $\alpha$ is linearly recurrent if there is $K \in \mathbb{N}$ such that for all
@@ -90,19 +58,6 @@ public theorem IsLinearlyRecurrentSeq.isUniformlyRecurrentSeq {α : Type*} {s : 
   · exact ⟨1, fun _ _ => ⟨1, one_pos, le_rfl, fun t ht => absurd ht (Nat.not_lt_zero t)⟩⟩
   · exact ⟨K * ℓ, fun i' hi' => hK i ℓ hℓ i' hi'⟩
 
-/-- **Uniformly recurrent sequences are recurrent.** Every uniformly recurrent sequence
-$s : \mathbb{N} \to \alpha$, with values in any type $\alpha$, is recurrent.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Definition 1. -/
-public theorem IsUniformlyRecurrentSeq.isRecurrentSeq {α : Type*} {s : ℕ → α}
-    (h : IsUniformlyRecurrentSeq s) : IsRecurrentSeq s := by
-  intro i ℓ
-  obtain ⟨C, hC⟩ := h i ℓ
-  obtain ⟨j, hj, -, hocc⟩ := hC i fun _ _ => rfl
-  exact ⟨j, hj, hocc⟩
-
 /-- **Constant sequences are linearly recurrent.** For every set $\alpha$ and every $c \in \alpha$,
 the constant sequence $n \mapsto c$ on $\mathbb{N}$ is linearly recurrent.
 
@@ -113,107 +68,8 @@ public theorem isLinearlyRecurrentSeq_const {α : Type*} (c : α) :
     IsLinearlyRecurrentSeq fun _ : ℕ => c :=
   ⟨1, fun _ ℓ hℓ _ _ => ⟨1, one_pos, by omega, fun _ _ => rfl⟩⟩
 
-/-! ### Section 2: the Rowland–Zeilberger congruence and the degree bound -/
-
-/-- **Degree bound for the Rowland–Zeilberger states.** Let $p$ be a prime and let $P$ and $Q$
-be Laurent polynomials in $r$ variables with integer coefficients. Write $\deg F$ for the largest
-absolute value of an exponent of a variable occurring in $F$, and $\Lambda_p$ for the operator
-that keeps the terms whose exponents are all multiples of $p$ and substitutes $x_s^p \mapsto x_s$.
-For every finite list $k_1, \dots, k_n$ of natural numbers with each $k_t < p$, starting from $Q$
-and applying $R \mapsto \Lambda_p(P^{k_t} R)$ for $t = 1, \dots, n$ in turn gives a Laurent
-polynomial of degree at most $\max(\deg P - 1, \deg Q)$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Lemma 4 (`jis-2026-26.4.2-lem-4`). -/
-public theorem_wanted laurentDeg_foldl_laurentCartier_le {r p : ℕ} (hp : p.Prime)
-    (P Q : AddMonoidAlgebra ℤ (Fin r → ℤ)) (ks : List ℕ) (hks : ∀ k ∈ ks, k < p) :
-    laurentDeg (ks.foldl (fun R k => laurentCartier p (P ^ k * R)) Q) ≤
-      max (laurentDeg P - 1) (laurentDeg Q)
-
-/-! ### Section 3: the linear representation mod `p` -/
-
-/-- **Kohen's linear representation step modulo $p$.** Let $p$ be a prime, let $P$ be a Laurent
-polynomial in $r$ variables with integer coefficients, and write $\deg P$ for the largest absolute
-value of an exponent of a single variable in a monomial occurring in $P$ ($0$ if $P = 0$). Let $m$
-be a natural number with $\deg P \le m + 1$. Write $T = [-m, m]^r \subseteq \mathbb{Z}^r$ and
-$[x^e]F$ for the coefficient of $x^e$ in a Laurent polynomial $F$. Then for every natural number
-$k < p$, every natural number $n$ and every $i \in T$,
-$$[x^{-i}]P^{pn+k} \equiv \sum_{j \in T} [x^{pj - i}]P^k \cdot [x^{-j}]P^n \pmod{p}.$$
-
-With Kohen's $a^n_i = [x^{-i}]P^n$, $\gamma(k) = (a^k_{i-pj})_{i,j \in T}$ and
-$V(n) = (a^n_i)_{i \in T}$, this is the entrywise form of $\gamma(k) V(n) = V(pn + k)$ over
-$\mathbb{F}_p$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Lemma 9 (`jis-2026-26.4.2-lem-9`). -/
-public theorem_wanted coeff_pow_modEq_sum_gamma_mul_V {r p : ℕ} (hp : p.Prime)
-    (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) (m : ℕ) (hm : laurentDeg P ≤ m + 1) (k : ℕ)
-    (hk : k < p) (n : ℕ) (i : Fin r → ℤ)
-    (hi : i ∈ Fintype.piFinset fun _ : Fin r => Finset.Icc (-(m : ℤ)) m) :
-    (P ^ (p * n + k)).coeff (-i) ≡
-      ∑ j ∈ Fintype.piFinset (fun _ : Fin r => Finset.Icc (-(m : ℤ)) m),
-        (P ^ k).coeff (p • j - i) * (P ^ n).coeff (-j) [ZMOD p]
-
 /-! ### Section 4: classification mod `p` -/
 
-/-- **Divisibility of constant terms of powers is decided on a bounded prefix.** Let $p$ be a
-prime, let $r$ and $d$ be natural numbers, and write $\operatorname{ct}[F]$ for the constant term
-of a Laurent polynomial $F$ and $\deg F$ for the largest absolute value of an exponent of a single
-variable in a monomial occurring in $F$ ($0$ if $F = 0$). There is a natural number $B$ such that
-for every Laurent polynomial $P$ in $r$ variables with integer coefficients and $\deg P \le d$, if
-$p$ divides $\operatorname{ct}[P^n]$ for some natural number $n$, then $p$ divides
-$\operatorname{ct}[P^{n_0}]$ for some natural number $n_0 < B$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Proposition 12 (`jis-2026-26.4.2-prop-12`). -/
-public theorem_wanted exists_bound_constantTerm_pow_dvd {p : ℕ} (hp : p.Prime) (r d : ℕ) :
-    ∃ B : ℕ, ∀ P : AddMonoidAlgebra ℤ (Fin r → ℤ), laurentDeg P ≤ d →
-      (∃ n, (p : ℤ) ∣ (P ^ n).coeff 0) → ∃ n₀ < B, (p : ℤ) ∣ (P ^ n₀).coeff 0
-
-/-- **Density-one zeros of constant terms modulo $p$.** Let $p$ be a prime, let $P$ be a Laurent
-polynomial in $r$ variables with integer coefficients, write $\operatorname{ct}[F]$ for the
-constant term of a Laurent polynomial $F$, and suppose that $p$ divides $\operatorname{ct}[P^n]$
-for some natural number $n$. Then for every Laurent polynomial $Q$ in $r$ variables with integer
-coefficients, the set of natural numbers $n$ with $p \mid \operatorname{ct}[P^n Q]$ has natural
-density $1$; for every natural number $L$ there is a natural number $i$ such that
-$p \mid \operatorname{ct}[P^{i+t} Q]$ for all $t < L$; and either
-$p \mid \operatorname{ct}[P^n Q]$ for every $n$, or the sequence of residues
-$\operatorname{ct}[P^n Q] \bmod p$ in $\mathbb{Z}/p\mathbb{Z}$ is not uniformly recurrent.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Theorem 14 (`jis-2026-26.4.2-thm-14`). -/
-public theorem_wanted constantTerm_zero_density_mod_prime {r p : ℕ} (hp : p.Prime)
-    (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) (hP : ∃ n, (p : ℤ) ∣ (P ^ n).coeff 0)
-    (Q : AddMonoidAlgebra ℤ (Fin r → ℤ)) :
-    ({n : ℕ | (p : ℤ) ∣ (P ^ n * Q).coeff 0} : Set ℕ).HasDensity 1 ∧
-      (∀ L : ℕ, ∃ i, ∀ t < L, (p : ℤ) ∣ (P ^ (i + t) * Q).coeff 0) ∧
-      ((∀ n, (p : ℤ) ∣ (P ^ n * Q).coeff 0) ∨
-        ¬ IsUniformlyRecurrentSeq fun n => ((P ^ n * Q).coeff 0 : ZMod p))
-
-/-- **Return to the initial coefficient vector modulo $p$.** Let $p$ be a prime, let
-$m \in \mathbb{N}$, and let $P$ be a Laurent polynomial with integer coefficients in variables
-$x_1, \dots, x_r$ with $\deg P \le m + 1$, where $\deg P$ is the largest absolute value of an
-exponent of a single variable in a monomial occurring in $P$ (and $0$ if $P = 0$). Let
-$T = \{-m, \dots, m\}^r$. Then there is $t_0 \in \mathbb{N}$ such that for every $n \in \mathbb{N}$
-for which $p$ does not divide the constant term of $P^n$, there is $j < p^{t_0}$ such that for
-every $i \in T$ the coefficient of $x^{-i}$ in $P^{p^{t_0} n + j}$ is congruent modulo $p$ to $1$
-if $i = 0$ and to $0$ otherwise.
-
-Equivalently, writing $V(n)$ for the vector of coefficients of $x^{-i}$ in $P^n$, $i \in T$,
-reduced modulo $p$, the block $V(p^{t_0} n), \dots, V(p^{t_0} n + p^{t_0} - 1)$ contains $V(0)$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Proposition 15 (`jis-2026-26.4.2-prop-15`). -/
-public theorem_wanted exists_sigma_pow_V_contains_V_zero {r p : ℕ} (hp : p.Prime)
-    (P : AddMonoidAlgebra ℤ (Fin r → ℤ)) (m : ℕ) (hm : laurentDeg P ≤ m + 1) :
-    ∃ t₀ : ℕ, ∀ n : ℕ, ¬ (p : ℤ) ∣ (P ^ n).coeff 0 → ∃ j < p ^ t₀,
-      ∀ i ∈ Fintype.piFinset (fun _ : Fin r => Finset.Icc (-(m : ℤ)) m),
-        (P ^ (p ^ t₀ * n + j)).coeff (-i) ≡ if i = 0 then 1 else 0 [ZMOD p]
 
 /-- **Linear recurrence of constant terms modulo $p$.** Let $p$ be a prime and let $P, Q$ be
 Laurent polynomials with integer coefficients in $r$ variables; write $\operatorname{ct}[f]$ for
@@ -257,119 +113,8 @@ public theorem_wanted isLinearlyRecurrentSeq_combination_mod_prime_iff {r p ℓ 
         ({n : ℕ | F (fun i => ((P ^ (n + k i) * Q i).coeff 0 : ZMod p)) = F 0} :
           Set ℕ).HasDensity 1)
 
-/-- **Recurrence of constant-term sequences modulo a prime.** Let $p$ be a prime and let $P$ and
-$Q$ be Laurent polynomials in $r$ variables with integer coefficients; write $\mathrm{ct}[F]$ for
-the constant term of a Laurent polynomial $F$. If $p \nmid \mathrm{ct}[P^{n_0}]$ for some
-$n_0 > 0$, then the sequence of residues $(\mathrm{ct}[P^n Q] \bmod p)_{n \ge 0}$ in
-$\mathbb{Z}/p\mathbb{Z}$ is recurrent.
+/-! ### Section 5: prime powers -/
 
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Proposition 19 (`jis-2026-26.4.2-prop-19`). -/
-public theorem_wanted isRecurrentSeq_constantTerm_mod_prime {r p : ℕ} (hp : p.Prime)
-    (P Q : AddMonoidAlgebra ℤ (Fin r → ℤ))
-    (hP : ∃ n₀, 0 < n₀ ∧ ¬ (p : ℤ) ∣ (P ^ n₀).coeff 0) :
-    IsRecurrentSeq fun n => ((P ^ n * Q).coeff 0 : ZMod p)
-
-/-! ### Section 5: prime powers
-
-`P̃` is any integer Laurent polynomial with `P^{p^{a-1}}(x) ≡ P̃(x^{p^ℓ}) (mod p^a)`
-coefficientwise; the substitution `x ↦ x^q` is `AddMonoidAlgebra.mapDomain (q • ·)`. The paper
-takes `ℓ` as large as possible; the statements below hold for every such pair `(ℓ, P̃)`. -/
-
-/-- **Degree bound for the Rowland–Zeilberger states mod $p^a$.** Let $p$ be a prime, let $a$
-be a natural number, and let $\tilde P$ and $Q_0$ be Laurent polynomials in $r$ variables with
-coefficients in $\mathbb{Z}/p^a\mathbb{Z}$. Write $\deg F$ for the largest absolute value of an
-exponent of a variable occurring in $F$, and $\Lambda_p$ for the operator that keeps the terms
-whose exponents are all multiples of $p$ and substitutes $x_s^p \mapsto x_s$. For every finite
-list $k_1, \dots, k_n$ of natural numbers with each $k_t < p$, starting from $Q_0$ and applying
-$Q \mapsto \Lambda_p(\tilde P^{k_t} Q)$ for $t = 1, \dots, n$ in turn gives a Laurent polynomial
-of degree at most $\max(\deg \tilde P - 1, \deg Q_0)$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Lemma 25 (`jis-2026-26.4.2-lem-25`). -/
-public theorem_wanted laurentDeg_foldl_laurentCartier_le_zmod {r p a : ℕ} (hp : p.Prime)
-    (Pt Q₀ : AddMonoidAlgebra (ZMod (p ^ a)) (Fin r → ℤ)) (ks : List ℕ)
-    (hks : ∀ k ∈ ks, k < p) :
-    laurentDeg (ks.foldl (fun R k => laurentCartier p (Pt ^ k * R)) Q₀) ≤
-      max (laurentDeg Pt - 1) (laurentDeg Q₀)
-
-/-- **Kohen's linear representation step modulo $p^a$.** Let $p$ be a prime, let $a$ be a natural
-number, and let $\tilde P$ be a Laurent polynomial in $r$ variables with integer coefficients such
-that $\tilde P^p \equiv \tilde P(x^p) \pmod{p^a}$ coefficientwise, where $\tilde P(x^p)$ is
-obtained from $\tilde P$ by replacing each monomial $x^e$ with $x^{pe}$. Write $\deg \tilde P$ for
-the largest absolute value of an exponent of a single variable in a monomial occurring in
-$\tilde P$ ($0$ if $\tilde P = 0$). Let $m$ be a natural number with $\deg \tilde P \le m + 1$,
-and write $T = [-m, m]^r \subseteq \mathbb{Z}^r$ and $[x^e]F$ for the coefficient of $x^e$ in a
-Laurent polynomial $F$. Then for every natural number $k < p$, every natural number $n$ and every
-$i \in T$,
-$$
-[x^{-i}]\tilde P^{pn+k} \equiv
-\sum_{j \in T} [x^{pj - i}]\tilde P^k \cdot [x^{-j}]\tilde P^n \pmod{p^a}.
-$$
-
-This is the entrywise form of Kohen's step $\tilde\gamma(k) \tilde V(n) = \tilde V(pn + k)$ over
-$\mathbb{Z}/p^a\mathbb{Z}$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Lemma 28 (`jis-2026-26.4.2-lem-28`). -/
-public theorem_wanted coeff_tilde_pow_modEq_sum_gamma_mul_V {r p a : ℕ} (hp : p.Prime)
-    (Pt : AddMonoidAlgebra ℤ (Fin r → ℤ))
-    (hPt : ∀ j, (Pt ^ p).coeff j ≡
-      (AddMonoidAlgebra.mapDomain (fun j => p • j) Pt).coeff j [ZMOD (p : ℤ) ^ a])
-    (m : ℕ) (hm : laurentDeg Pt ≤ m + 1) (k : ℕ) (hk : k < p) (n : ℕ) (i : Fin r → ℤ)
-    (hi : i ∈ Fintype.piFinset fun _ : Fin r => Finset.Icc (-(m : ℤ)) m) :
-    (Pt ^ (p * n + k)).coeff (-i) ≡
-      ∑ j ∈ Fintype.piFinset (fun _ : Fin r => Finset.Icc (-(m : ℤ)) m),
-        (Pt ^ k).coeff (p • j - i) * (Pt ^ n).coeff (-j) [ZMOD (p : ℤ) ^ a]
-
-/-- **Density-one zeros of constant terms modulo $p^a$.** Let $p$ be a prime, let $a$ be a natural
-number, and let $\tilde P$ be a Laurent polynomial in $r$ variables with integer coefficients such
-that $\tilde P^p \equiv \tilde P(x^p) \pmod{p^a}$ coefficientwise, where $\tilde P(x^p)$ is
-obtained from $\tilde P$ by replacing each monomial $x^e$ with $x^{pe}$. Write
-$\operatorname{ct}[F]$ for the constant term of a Laurent polynomial $F$, and suppose that $p$
-divides $\operatorname{ct}[\tilde P^{n_0}]$ for some natural number $n_0$. Then for every
-Laurent polynomial $Q$ in $r$ variables with integer coefficients, the set of natural numbers $n$
-such that $p^a$ divides $\operatorname{ct}[\tilde P^n Q]$ has natural density $1$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Lemma 31 (`jis-2026-26.4.2-lem-31`). -/
-public theorem_wanted constantTerm_tilde_zero_density {r p a : ℕ} (hp : p.Prime)
-    (Pt : AddMonoidAlgebra ℤ (Fin r → ℤ))
-    (hPt : ∀ j, (Pt ^ p).coeff j ≡
-      (AddMonoidAlgebra.mapDomain (fun j => p • j) Pt).coeff j [ZMOD (p : ℤ) ^ a])
-    (h : ∃ n₀, (p : ℤ) ∣ (Pt ^ n₀).coeff 0) (Q : AddMonoidAlgebra ℤ (Fin r → ℤ)) :
-    ({n : ℕ | (p : ℤ) ^ a ∣ (Pt ^ n * Q).coeff 0} : Set ℕ).HasDensity 1
-
-/-- **Return to the initial coefficient vector modulo $p^a$.** Let $p$ be a prime, let
-$a, m \in \mathbb{N}$, and let $\tilde P$ be a Laurent polynomial with integer coefficients in
-variables $x_1, \dots, x_r$ such that for every $j \in \mathbb{Z}^r$ the coefficients of $x^j$ in
-$\tilde P(x_1, \dots, x_r)^p$ and in $\tilde P(x_1^p, \dots, x_r^p)$ are congruent modulo $p^a$.
-Suppose $\deg \tilde P \le m + 1$, where $\deg \tilde P$ is the largest absolute value of an
-exponent of a single variable in a monomial occurring in $\tilde P$ (and $0$ if $\tilde P = 0$),
-and let $T = \{-m, \dots, m\}^r$. Then there is $t_0 \in \mathbb{N}$ such that for every
-$n \in \mathbb{N}$ for which $p$ does not divide the constant term of $\tilde P^n$, there is
-$j < p^{t_0}$ such that for every $i \in T$ the coefficient of $x^{-i}$ in
-$\tilde P^{p^{t_0} n + j}$ is congruent modulo $p^a$ to $1$ if $i = 0$ and to $0$ otherwise.
-
-Equivalently, writing $\tilde V(n)$ for the vector of coefficients of $x^{-i}$ in $\tilde P^n$,
-$i \in T$, reduced modulo $p^a$, some $\tilde V(p^{t_0} n + j)$ with $j < p^{t_0}$ equals
-$\tilde V(0)$. This is the analogue modulo $p^a$ of Proposition 15.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Proposition 32 (`jis-2026-26.4.2-prop-32`). -/
-public theorem_wanted exists_sigma_pow_V_contains_V_zero_tilde {r p a : ℕ} (hp : p.Prime)
-    (Pt : AddMonoidAlgebra ℤ (Fin r → ℤ))
-    (hPt : ∀ j, (Pt ^ p).coeff j ≡
-      (AddMonoidAlgebra.mapDomain (fun j => p • j) Pt).coeff j [ZMOD (p : ℤ) ^ a])
-    (m : ℕ) (hm : laurentDeg Pt ≤ m + 1) :
-    ∃ t₀ : ℕ, ∀ n : ℕ, ¬ (p : ℤ) ∣ (Pt ^ n).coeff 0 → ∃ j < p ^ t₀,
-      ∀ i ∈ Fintype.piFinset (fun _ : Fin r => Finset.Icc (-(m : ℤ)) m),
-        (Pt ^ (p ^ t₀ * n + j)).coeff (-i) ≡ if i = 0 then 1 else 0 [ZMOD (p : ℤ) ^ a]
 
 /-- **Linear recurrence of constant terms modulo $p^a$.** Let $p$ be a prime, let $a \ge 1$, and
 let $P, Q$ be Laurent polynomials with integer coefficients in $r$ variables; write
@@ -418,20 +163,6 @@ public theorem_wanted isLinearlyRecurrentSeq_combination_mod_primePow_iff {r p a
       ((∃ n, (p : ℤ) ∣ (P ^ n).coeff 0) →
         ({n : ℕ | F (fun i => ((P ^ (n + k i) * Q i).coeff 0 : ZMod (p ^ a))) = F 0} :
           Set ℕ).HasDensity 1)
-
-/-- **Recurrence of constant-term sequences modulo a prime power.** Let $p$ be a prime, let
-$a \ge 1$, and let $P$ and $Q$ be Laurent polynomials in $r$ variables with integer coefficients;
-write $\mathrm{ct}[F]$ for the constant term of a Laurent polynomial $F$. If
-$p \nmid \mathrm{ct}[P^{n_0}]$ for some $n_0 > 0$, then the sequence of residues
-$(\mathrm{ct}[P^n Q] \bmod p^a)_{n \ge 0}$ in $\mathbb{Z}/p^a\mathbb{Z}$ is recurrent.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Proposition 35 (`jis-2026-26.4.2-prop-35`). -/
-public theorem_wanted isRecurrentSeq_constantTerm_mod_primePow {r p a : ℕ} (hp : p.Prime)
-    (ha : 0 < a) (P Q : AddMonoidAlgebra ℤ (Fin r → ℤ))
-    (hP : ∃ n₀, 0 < n₀ ∧ ¬ (p : ℤ) ∣ (P ^ n₀).coeff 0) :
-    IsRecurrentSeq fun n => ((P ^ n * Q).coeff 0 : ZMod (p ^ a))
 
 end
 

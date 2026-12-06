@@ -3,14 +3,14 @@
 The mixed (two-site) inhibition mechanism adds to competitive inhibition a dead-end step $ES + I \rightleftharpoons ESI$: the inhibitor binds both the free enzyme and the enzyme–substrate complex, and neither inhibitor complex makes product. It is one mechanism with mixed kinetics, not the only one.
 
 Take the seven species $S, I, E, ES, EI, ESI, P$ with concentrations $s, i, e, c, y, z, p$, and the
-[chemical reaction network](../../../../../Dynamics/smooth-dynamics/reaction-network.md) with the seven
+[chemical reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with the seven
 reactions
 
 $$E + S \xrightarrow{k_1} ES, \quad ES \xrightarrow{k_{-1}} E + S, \quad ES \xrightarrow{k_2} E + P, \quad E + I \xrightarrow{k_3} EI, \quad EI \xrightarrow{k_{-3}} E + I, \quad ES + I \xrightarrow{k_4} ESI, \quad ESI \xrightarrow{k_{-4}} ES + I,$$
 
 with real rate constants; in the model $k_1, k_2, k_3, k_{-3}, k_4, k_{-4} > 0$ and $k_{-1} \ge 0$.
 This page chooses the restricted mechanism with no step $EI + S \rightleftharpoons ESI$ and no product-forming step from $ESI$. These exclusions are modelling assumptions: the inhibitor competes with substrate for free enzyme and binds a separate site on $ES$. The
-[mass-action vector field](../../../../../Dynamics/smooth-dynamics/mass-action-field.md) gives
+[mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md) gives
 
 $$s' = -k_1 e s + k_{-1} c, \qquad i' = -k_3 e i + k_{-3} y - k_4 c i + k_{-4} z, \qquad p' = k_2 c,$$
 
@@ -26,16 +26,6 @@ Special cases: $k_4 = k_{-4} = 0$ with $z \equiv 0$ is the
 is the uncompetitive mechanism $E + S \rightleftharpoons ES \to E + P$,
 $ES + I \rightleftharpoons ESI$.
 
-## Depends on
-
-- [Chemical reaction network](../../../../../Dynamics/smooth-dynamics/reaction-network.md)
-- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/mass-action-field.md)
-- [Michaelis constant](../michaelis-constant.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The enzyme forms $E, ES, EI, ESI$ are joined by the binding steps $E$–$ES$, $E$–$EI$ and $ES$–$ESI$
@@ -44,6 +34,12 @@ a cycle; that mechanism is a different model and is not covered here. Mixed inhi
 arise from mechanisms in which the inhibitor binds only the active site, for example tight-binding
 inhibition analysed with free and total inhibitor confused, or enzymes with a slow isomerization
 step.
+
+Statement prerequisites:
+
+- [Chemical reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
+- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
+- [Michaelis constant](../michaelis-constant.md)
 
 ## Sources
 

@@ -53,10 +53,22 @@ Put `e = c₀ - d₀`, `w = ∑ eᵐ zᵐ = (1 - e z)⁻¹` and `φ = -z w = z /
    `integralDivX h ∘ φ = integralDivX (w · (h ∘ φ))` for every `h` with zero constant term.
 3. By induction along the recursion of `LandenData.polylogRev`, steps 1 and 2 give the
    generalized Landen connection formula `Li_k(g; (β, γ); φ) = Li_k(g̃; (β, γ); z)` for every
-   list `k` (a private lemma below).
+   list `k`, provided `g₁, …, gₛ` are invertible. The public theorem
+   `generalizedMultiplePolylog_landen_connection` states this for the blocks of a composition.
+   Unlike the source, it also allows `s = 0`, an empty index and a singular `g₀`: the empty index
+   gives zero, and when `c₀ + d₀ = 0` the two summands of the initial form cancel, so the recursion
+   gives zero for both data sets.
 4. A computation with `eᵗ e⁻ᵗ = 1` shows `φ(z(t)) = z(-t)`. Hence
    `Li_{k↑}(g̃; z(t)) = Li_{k↑}(g; z(-t))`, and differentiating `F(-t)` multiplies the coefficient
    of `tⁿ` in `d/dt F` by `(-1)^{n+1}`.
+
+## References
+
+* Ken Kamano, *A Generalization of the Landen Connection Formula and Generalized Poly-Bernoulli
+  Numbers*, INTEGERS 24 (2024), Article A77, pp. 1–12, Section 2, Theorem 2 (Equation (8)),
+  Section 3.1, Theorem 3, and Section 4, Theorem 5 (in the reading established by its proof).
+* The proof of `generalizedMultiplePolylog_landen_connection` uses this module's existing
+  `generalizedPolyBernoulliC_landen.subst_polylogRev`.
 -/
 
 open PowerSeries
@@ -557,9 +569,7 @@ private theorem subst_polylogRev_tildeData (D : LandenData)
       (tildeData D).polylogRev β γ l := by
   have hφ := hasSubst_neg_X_mul (mk fun m => (D.c₀ - D.d₀) ^ m)
   induction l using LandenData.polylogRev.induct with
-  | case1 =>
-    rw [LandenData.polylogRev, LandenData.polylogRev, ← coe_substAlgHom hφ, map_zero]
-  | case2 tail =>
+  | case1 | case2 =>
     rw [LandenData.polylogRev, LandenData.polylogRev, ← coe_substAlgHom hφ, map_zero]
   | case3 =>
     rw [LandenData.polylogRev, LandenData.polylogRev, subst_integralDivX,
@@ -570,11 +580,7 @@ private theorem subst_polylogRev_tildeData (D : LandenData)
     · rw [landenFormSeries, map_sub, ← coeff_zero_eq_constantCoeff_apply,
         ← coeff_zero_eq_constantCoeff_apply]
       simp [linearFractionalPoleSeries]
-  | case4 r rs ih =>
-    rw [LandenData.polylogRev, LandenData.polylogRev, subst_integralDivX, subst_mul hφ, ih,
-      ← mul_assoc, mul_subst_formSeries D hD]
-    rw [map_mul, constantCoeff_polylogRev, mul_zero]
-  | case5 n rs ih =>
+  | case4 r rs ih | case5 n rs ih =>
     rw [LandenData.polylogRev, LandenData.polylogRev, subst_integralDivX, subst_mul hφ, ih,
       ← mul_assoc, mul_subst_formSeries D hD]
     rw [map_mul, constantCoeff_polylogRev, mul_zero]
@@ -587,7 +593,9 @@ private theorem subst_polylogRev (D : LandenData)
       D.tilde.polylogRev β γ l :=
   subst_polylogRev_tildeData D hD β γ l
 
-private theorem constantCoeff_landenExpVariable (D : LandenData) :
+/-- **Constant coefficient of the Landen exponential variable.** For any Landen data $D$,
+including when $c_0+d_0=0$, the exponential substitution series has constant coefficient zero. -/
+public theorem _root_.MetaMathlibExt.constantCoeff_landenExpVariable (D : LandenData) :
     constantCoeff (landenExpVariable D) = 0 := by
   simp [landenExpVariable]
 
@@ -651,6 +659,29 @@ private theorem coeff_derivative_rescale_neg_one (F : ℝ⟦X⟧) (n : ℕ) :
 
 end generalizedPolyBernoulliC_landen
 
+/-- **Generalized Landen connection formula.** Let $g = (g_0, g_1, \dots, g_s)$ be Landen data,
+where $g_0$ has rows $(1, -1)$ and $(c_0, d_0)$ and each $g_i$ ($1 \le i \le s$) has rows
+$(a_i, b_i)$ and $(c_i, d_i)$ with $a_i d_i - b_i c_i \ne 0$. Let $\tilde g$ be the transformed
+data: $\tilde g_0$ has rows $(1, -1)$ and $(-d_0, -c_0)$, and $\tilde g_i = M g_i$, where $M$ is
+the matrix with rows $(1, 0)$ and $(c_0 - d_0, -1)$. For all $\beta, \gamma \in \mathbb{R}^s$ and
+every finite (possibly empty) sequence $\mathbf{k}$ of positive integers,
+$\mathrm{Li}_{\mathbf{k}}(g; (\beta, \gamma); \frac{z}{(c_0 - d_0) z - 1}) =
+\mathrm{Li}_{\mathbf{k}}(\tilde g; (\beta, \gamma); z)$ in $\mathbb{R}[[z]]$, where
+$\frac{z}{(c_0 - d_0) z - 1} = -\sum_{n \ge 0} (c_0 - d_0)^n z^{n+1}$ is substituted for $z$.
+
+The paper also assumes $g_0 \in \mathrm{GL}_2(\mathbb{R})$, that is $c_0 + d_0 \ne 0$; this is not
+needed. The invertibility of the $g_i$ is needed: with $a_i = c_i = 0$ the identity fails.
+
+Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
+Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Theorem 2,
+Identity (8). -/
+public theorem generalizedMultiplePolylog_landen_connection (D : LandenData)
+    (hD : ∀ i, D.a i * D.d i - D.b i * D.c i ≠ 0) (β γ : Fin D.s → ℝ) {n : ℕ}
+    (k : Composition n) :
+    subst (-(X * mk fun m => (D.c₀ - D.d₀) ^ m)) (generalizedMultiplePolylog D β γ k.blocks) =
+      generalizedMultiplePolylog D.tilde β γ k.blocks :=
+  generalizedPolyBernoulliC_landen.subst_polylogRev D hD β γ k.blocks.reverse
+
 /-- **Landen formula for generalized poly-Bernoulli numbers $C_n$.** Let
 $g = (g_0, g_1, \dots, g_s)$ be Landen data whose matrices $g_1, \dots, g_s$ are invertible, where
 $(c_0, d_0)$ is the bottom row of $g_0$. Let $\tilde g$ be the transformed data: $\tilde g_0$ has
@@ -688,7 +719,7 @@ public theorem generalizedPolyBernoulliC_landen (D : LandenData)
       (-1 : ℝ) ^ (n + 1) * (n.factorial * coeff n (derivative (subst (landenExpVariable D)
         (generalizedMultiplePolylog D.tilde β γ (k.blocks.modifyLast (· + 1)))))) := by
   have hz : HasSubst (landenExpVariable D) := HasSubst.of_constantCoeff_zero'
-    (generalizedPolyBernoulliC_landen.constantCoeff_landenExpVariable D)
+    (constantCoeff_landenExpVariable D)
   have hφ := generalizedPolyBernoulliC_landen.hasSubst_neg_X_mul
     (mk fun j => (D.c₀ - D.d₀) ^ j)
   -- The generalized Landen connection formula: `Li(g̃; z) = Li(g; φ(z))`.
@@ -747,17 +778,13 @@ private theorem polylogRev_tilde (β₁ β₂ γ₁ γ₂ : ℝ) (l : List ℕ) 
     (tildeData classicalData).polylogRev ![β₁, β₂] ![γ₁, γ₂] l =
       -classicalData.polylogRev ![β₁, β₁ - β₂] ![γ₁, γ₁ - γ₂] l := by
   induction l using LandenData.polylogRev.induct with
-  | case1 => simp only [LandenData.polylogRev.eq_1, neg_zero]
-  | case2 tail => simp only [LandenData.polylogRev.eq_2, neg_zero]
+  | case1 | case2 => simp only [LandenData.polylogRev, neg_zero]
   | case3 =>
     rw [LandenData.polylogRev.eq_3, LandenData.polylogRev.eq_3, ← integralDivX_neg]
     norm_num [classicalData, tildeData, landenFormSeries,
       linearFractionalPoleSeries_zero_right, pole_neg_one_neg_one]
-  | case4 r rs ih =>
-    rw [LandenData.polylogRev.eq_4, LandenData.polylogRev.eq_4, formSeries_tilde, ih, mul_neg,
-      integralDivX_neg]
-  | case5 n rs ih =>
-    rw [LandenData.polylogRev.eq_5, LandenData.polylogRev.eq_5, formSeries_tilde, ih, mul_neg,
+  | case4 r rs ih | case5 n rs ih =>
+    rw [LandenData.polylogRev, LandenData.polylogRev, formSeries_tilde, ih, mul_neg,
       integralDivX_neg]
 
 end generalizedMultiplePolylog_landen_connection_classical
