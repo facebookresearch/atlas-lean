@@ -31,8 +31,6 @@ because $U_r'$ is strictly decreasing and $p_j \ge 0, y_j^* \le C_j$. [LaSalle's
 ## Depends on
 
 - [Kelly network utility maximization primal and dual decomposition](network-utility-maximization-primal-and-dual.md)
-- [Global stability of Kelly's primal congestion control algorithm](kelly-primal-congestion-control-stability.md)
-- [Global stability of Kelly's dual shadow-price congestion control algorithm](kelly-dual-congestion-control-stability.md)
 
 ## Proof depends on
 

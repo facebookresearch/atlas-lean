@@ -30,7 +30,6 @@ $$
 
 - [Network model and feasible rate allocations](../fairness-of-rate-allocations/network-model-and-feasible-rate-allocations.md)
 - [Proportional fairness maximizes the sum of logarithms](../fairness-of-rate-allocations/proportional-fairness-maximizes-the-sum-of-logarithms.md)
-- [Utility-fair rate allocations](../fairness-of-rate-allocations/utility-fair-rate-allocations.md)
 
 ## Proof depends on
 

@@ -18,6 +18,10 @@ Moreover, at any time $t_0$ in equilibrium, the node states $X_1(t_0), \dots, X_
 
 Consider the time-reversed network in which each type-$i$ customer traverses its route in reverse order $r(i, S(i)), \dots, r(i, 1)$ at arrival rate $\nu_i$, with each node $j$ operating under its isolated time-reversed dynamics. Because every isolated node $j$ is quasireversible at the route-induced arrival rates $\alpha_j(i, s) = \nu_i$, its isolated departure rate of class $(i, s)$ from every state matches its arrival rate $\nu_i$, and the node-level balance equations combine across all $J$ nodes to satisfy Kelly's lemma for the product measure $\pi = \prod_{j=1}^J \pi_j$ against the reversed network generator. Hence $\pi$ is stationary and the exiting streams are independent Poisson processes.
 
+## Remarks
+
+The [Jackson network](../../../Probability/queueing-theory/product-form-networks/jackson-networks.md) is the case of exponential single-class stations, and [Burke's output theorem](../../../Probability/queueing-theory/markovian-queues/burke-s-output-theorem.md) gives the Poisson departures of a single $M/M/1$ station; the [BCMP networks](../../../Probability/queueing-theory/product-form-networks/bcmp-networks.md) node collects the further product-form extensions.
+
 ## Depends on
 
 - [Quasireversible Markovian queue](quasireversible-queue.md)
@@ -25,6 +29,7 @@ Consider the time-reversed network in which each type-$i$ customer traverses its
 ## Proof depends on
 
 - [Quasireversible Markovian queue](quasireversible-queue.md)
+- [Rate criterion for quasireversibility](quasireversibility-rate-criterion.md)
 
 ## Sources
 
