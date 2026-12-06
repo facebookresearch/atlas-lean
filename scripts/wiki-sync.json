@@ -106640,6 +106640,7 @@
 "MathlibExt.Probability.PACBayes.abs_risk_sub_empiricalRisk_le": "b116061726320fc2",
 "MathlibExt.Probability.PACBayes.catoni_pacBayes": "24edc161e35d2c88",
 "MathlibExt.Probability.PACBayes.empiricalRisk_mem_Icc": "11e251ef1cd49ae3",
+"MathlibExt.Probability.PACBayes.gibbsPosterior_oracle_inequalities": "69232f6062de8dad",
 "MathlibExt.Probability.PACBayes.integral_exp_mul_sub_le": "e048dc2d48981ff2",
 "MathlibExt.Probability.PACBayes.integral_pi_exp_le": "a330727afb44cbc0",
 "MathlibExt.Probability.PACBayes.lintegral_pi_lintegral_exp_le": "84c829695587846a",
