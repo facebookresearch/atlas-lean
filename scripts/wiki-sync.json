@@ -111064,6 +111064,7 @@
 "MathlibExt.RepresentationTheory.FourierTransformFiniteGroup.map_convPow": "3003f2a73f53b0de",
 "MathlibExt.RepresentationTheory.FourierTransformFiniteGroup.nontrivial_of_isIrreducible": "5acbb064a7d2170d",
 "MathlibExt.RepresentationTheory.FourierTransformFiniteGroup.sum_conv": "4a7e33d8fbb024a9",
+"MathlibExt.RepresentationTheory.RestrictionThroughShapiroWanted.map_subtype_eq_map_unit_comp_coindIso": "a402ec480e329f39",
 "MathlibExt.RingTheory.AdicCompletionMaps.Map": "389044be2d265ea9",
 "MathlibExt.RingTheory.AdicCompletionMaps.Map.ext": "65477e5fd020e9aa",
 "MathlibExt.RingTheory.AdicCompletionMaps.quotientMap": "0306542256bb15f0",
