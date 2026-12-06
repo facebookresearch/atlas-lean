@@ -1,4 +1,5 @@
 # Edge Transmission Probability
 
-Probability that an exponential transmission clock rings before recovery.
-At zero transmission rate, transmission never occurs.
+For rates $\tau$ and $\gamma$, the probability that an exponential transmission clock of rate
+$\tau$ rings before an independent exponential recovery clock of rate $\gamma$. At zero
+transmission rate, transmission never occurs.
