@@ -4,3 +4,13 @@ Coinfection models in which a long-term primary disease (an SIS process with dem
 
 - [Approximate aggregation of the primary–opportunistic coinfection model](approximate-aggregation-of-the-primary-opportunistic-coinfection-model.md)
 - [Invasion threshold and bistability in the aggregated coinfection model](invasion-threshold-and-bistability-in-the-aggregated-coinfection-model.md)
+- [Parameters](parameters.md)
+- [Fast Fraction](fast-fraction.md)
+- [Slow Field](slow-field.md)
+- [Full Field](full-field.md)
+- [Averaged Coefficients](averaged-coefficients.md)
+- [Averaged Coefficients](averaged-coefficients-2.md)
+- [Reduced Field](reduced-field.md)
+- [Aggregate](aggregate.md)
+- [Lift State](lift-state.md)
+- [Is Asymptotically Stable](is-asymptotically-stable.md)
