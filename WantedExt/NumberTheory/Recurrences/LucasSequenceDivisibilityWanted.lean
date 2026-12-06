@@ -29,6 +29,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLuc
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityStrongOddRank
 public import MathlibExt.NumberTheory.Recurrences.LucasOddMultipleDivisibility
 public import MathlibExt.NumberTheory.Recurrences.LucasDiscriminantCoprimality
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasUCompositeOfDiscrPos
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsStrongLucasPseudoprime
 
 /-! # Divisibility and parity lemmas for Lucas sequences
@@ -50,23 +51,6 @@ notions
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Composite terms of Lucas sequences with positive discriminant.** Let $U = U(P, Q)$ be the
-Lucas sequence with integer parameters $P \ne 0$ and $Q \ne 0$ such that $\gcd(P, Q) = 1$ and
-$D = P^2 - 4Q > 0$, and let $m \ge 5$ be an odd integer. If $m$ is not prime, then $U_m$ is
-composite; and $U_{2m}/P$ is always composite. Here an integer $N$ is composite when $|N| > 1$
-and $|N|$ is not prime.
-
-Since $D > 0$, the conditions $P \ne 0$ and $Q \ne 0$ say that $U$ is nondegenerate. The quotient
-$U_{2m}/P$ is an integer because $P \mid U_{2m}$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Corollary 4.2 (`integers-2025-A107-cor-4-2`). -/
-public theorem_wanted lucasU_composite_of_discr_pos
-    (L : LucasSequenceParams) (hcop : Int.gcd L.p L.q = 1) (hP : L.p ≠ 0)
-    (hD : 0 < L.p ^ 2 - 4 * L.q) (m : ℕ) (hm5 : 5 ≤ m) (hm : Odd m) :
-    (¬ m.Prime → 1 < (lucasU L m).natAbs ∧ ¬ (lucasU L m).natAbs.Prime) ∧
-      (1 < (lucasU L (2 * m) / L.p).natAbs ∧ ¬ (lucasU L (2 * m) / L.p).natAbs.Prime)
 
 /-- **Pseudoprime candidates from a Lucas sequence.** Let $U = U(P, Q)$ be the Lucas sequence with
 integer parameters $P \ne 0$ and $Q \ne 0$ such that $\gcd(P, Q) = 1$ and $D = P^2 - 4Q > 0$.
