@@ -14,28 +14,6 @@ Let $I > 0$ be cumulative anthropogenic carbon emissions producing atmospheric c
 
 - [Bounds and asymptotic airborne fraction under multi-reservoir impulse response](cumulative-emissions-and-airborne-fraction.md)
 
-## Expansion
-
-Derived here, not stated in the cited sources:
-
-**Exact Matthews factorization.** Whenever $\Delta C_A > 0$ and $I > 0$,
-
-$$
-\mathrm{TCRE} = \frac{\Delta T}{I} = \frac{\Delta T}{\Delta C_A} \cdot \frac{\Delta C_A}{I} = \mathrm{CCR}_{\mathrm{atm}} \cdot \mathrm{AF},
-$$
-
-where $\mathrm{CCR}_{\mathrm{atm}} = \Delta T / \Delta C_A$ is the warming per unit atmospheric carbon anomaly and $\mathrm{AF} = \Delta C_A / I$ is the [cumulative airborne fraction](cumulative-emissions-and-airborne-fraction.md).
-
-**Marginal TCRE under logarithmic forcing and constant climate resistance.** Suppose transient warming obeys the linear climate-resistance relation $\Delta T = \Delta F / \rho_{\mathrm{eff}}$ (where $\rho_{\mathrm{eff}} = \lambda + \kappa > 0$ combines radiative feedback $\lambda$ and ocean heat uptake efficiency $\kappa$) with logarithmic $\mathrm{CO}_2$ radiative forcing $\Delta F = \alpha_F \ln(C_A / C_0)$ ($\alpha_F > 0$), and $C_A(I) > 0$ is differentiable on an emission interval $J$. Then
-
-$$
-\frac{d(\Delta T)}{dI} = \frac{\alpha_F}{\rho_{\mathrm{eff}}\,C_A(I)}\,\frac{dC_A}{dI}.
-$$
-
-Consequently, the marginal TCRE $d(\Delta T)/dI$ is constant on $J$ (equal to a constant $k > 0$) if and only if the marginal airborne fraction satisfies $\frac{dC_A}{dI} = \frac{k\,\rho_{\mathrm{eff}}}{\alpha_F}\,C_A(I)$ on $J$.
-
-Physically, weakening oceanic buffering via the [increasing Revelle factor](revelle-factor-carbonate-approximation-and-saturation.md) and positive [climate–carbon feedback gain](friedlingstein-climate-carbon-feedback-gain.md) increases $dC_A/dI$ as $C_A$ grows, partially compensating the $1/C_A$ radiative saturation.
-
 ## Sources
 
 - H. D. Matthews, N. P. Gillett, P. A. Stott, and K. Zickfeld, *The proportionality of global warming to cumulative carbon emissions*, Nature 459 (2009), 829–832, [DOI:10.1038/nature08047](https://doi.org/10.1038/nature08047).
