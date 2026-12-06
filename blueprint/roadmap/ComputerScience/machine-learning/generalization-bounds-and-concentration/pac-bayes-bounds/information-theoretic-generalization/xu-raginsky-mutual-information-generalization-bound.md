@@ -2,7 +2,7 @@
 
 If the loss $\ell(w, Z)$ is $\sigma$-sub-Gaussian under $Z \sim \mu$ for every fixed hypothesis $w$, then the expected generalization error of any learning algorithm is bounded in magnitude by $\sqrt{2 \sigma^2 I(S; W) / n}$.
 
-Let $n \ge 1$, let $S = (Z_1, \dots, Z_n) \sim \mu^{\otimes n}$ be an i.i.d. sample, and let $P_{W \mid S}$ be a randomized learning algorithm outputting $W \in \mathcal{W}$. Suppose there exists $\sigma \ge 0$ such that for every fixed $w \in \mathcal{W}$, the random variable $\ell(w, Z)$ with $Z \sim \mu$ is $\sigma$-sub-Gaussian:
+Let $n \ge 1$, let $S = (Z_1, \dots, Z_n) \sim \mu^{\otimes n}$ be an i.i.d. sample, and let $P_{W \mid S}$ be a randomized learning algorithm outputting $W \in \mathcal{W}$. Suppose there exists $\sigma > 0$ such that for every fixed $w \in \mathcal{W}$, the random variable $\ell(w, Z)$ with $Z \sim \mu$ is $\sigma$-sub-Gaussian:
 
 $$
 \log \mathbb{E}_{Z \sim \mu}\Bigl[\exp\Bigl(\lambda \bigl(\ell(w, Z) - L_\mu(w)\bigr)\Bigr)\Bigr] \le \frac{\lambda^2 \sigma^2}{2} \qquad \text{for all } \lambda \in \mathbb{R}.

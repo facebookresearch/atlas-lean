@@ -2,7 +2,7 @@
 
 Replacing whole-sample mutual information $I(S; W)$ by the average of per-example terms $\frac{1}{n} \sum_{i=1}^n \sqrt{2 \sigma^2 I(W; Z_i)}$ never loosens the Xu–Raginsky expected generalization bound.
 
-Let $n \ge 1$, let $S = (Z_1, \dots, Z_n) \sim \mu^{\otimes n}$, and let $P_{W \mid S}$ be a randomized learning algorithm. Assume that for the independent copy $(\bar{W}, \bar{Z}) \sim P_W \otimes \mu$, $\ell(\bar{W}, \bar{Z})$ is $\sigma$-sub-Gaussian for some $\sigma \ge 0$.
+Let $n \ge 1$, let $S = (Z_1, \dots, Z_n) \sim \mu^{\otimes n}$, and let $P_{W \mid S}$ be a randomized learning algorithm. Assume that for the independent copy $(\bar{W}, \bar{Z}) \sim P_W \otimes \mu$, $\ell(\bar{W}, \bar{Z})$ is $\sigma$-sub-Gaussian for some $\sigma > 0$. Mutual information is measured in nats.
 
 Then the expected generalization error satisfies the **individual-sample mutual-information (ISMI)** bound
 

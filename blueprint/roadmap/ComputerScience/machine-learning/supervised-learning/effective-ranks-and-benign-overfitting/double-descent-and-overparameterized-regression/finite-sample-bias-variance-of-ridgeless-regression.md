@@ -2,7 +2,7 @@
 
 Conditioned on the design matrix $X$, the out-of-sample excess squared risk of the minimum-norm interpolator splits into a squared projection-bias term plus a noise-variance trace term $\sigma^2 \operatorname{tr}((X^+)^\top \Sigma X^+)$.
 
-Let $n, p \ge 1$, let $X \in \mathbb{R}^{n \times p}$ be a design matrix, and suppose $y = X \beta^* + \varepsilon$ where $\beta^* \in \mathbb{R}^p$ is fixed and the noise vector $\varepsilon \in \mathbb{R}^n$ satisfies $\mathbb{E}[\varepsilon \mid X] = 0$ and $\operatorname{Cov}(\varepsilon \mid X) = \sigma^2 I_n$ ($\sigma \ge 0$). Let a test covariate $x_0 \in \mathbb{R}^p$ independent of $(X, \varepsilon)$ satisfy $\mathbb{E}[x_0] = 0$ and $\operatorname{Cov}(x_0) = \Sigma \succeq 0$.
+Let $n, p \ge 1$ and let $(x_i, y_i)$, $i = 1, \dots, n$, be i.i.d. with $x_i \sim P_x$ of mean zero and covariance $\Sigma$, and $y_i = \langle x_i, \beta^* \rangle + \varepsilon_i$ with $\beta^* \in \mathbb{R}^p$ fixed and noise $\varepsilon_i$ independent of $x_i$, of mean zero and variance $\sigma^2$. Let $X \in \mathbb{R}^{n \times p}$ have rows $x_i$, let $\hat{\Sigma} = X^\top X / n$, and let the test covariate $x_0 \sim P_x$ be independent of the training data.
 
 Define the conditional out-of-sample excess risk of $\hat{\beta}_{\mathrm{MN}} = X^+ y$ by
 
@@ -10,7 +10,7 @@ $$
 R_X(\hat{\beta}_{\mathrm{MN}}; \beta^*) = \mathbb{E}_{x_0, \varepsilon}\Bigl[\bigl(\langle x_0, \hat{\beta}_{\mathrm{MN}} - \beta^* \rangle\bigr)^2 \,\Big|\, X\Bigr].
 $$
 
-Let $P_X = X^+ X \in \mathbb{R}^{p \times p}$ be the orthogonal projection onto the row space of $X$. Then
+Let $\Pi = I_p - \hat{\Sigma}^+ \hat{\Sigma}$ be the orthogonal projection onto the null space of $X$. Then
 
 $$
 R_X(\hat{\beta}_{\mathrm{MN}}; \beta^*) = B_X(\hat{\beta}_{\mathrm{MN}}; \beta^*) + V_X(\hat{\beta}_{\mathrm{MN}}),
@@ -19,10 +19,8 @@ $$
 where the bias and variance components are given exactly by
 
 $$
-B_X(\hat{\beta}_{\mathrm{MN}}; \beta^*) = (\beta^*)^\top (I_p - P_X) \Sigma (I_p - P_X) \beta^*, \qquad V_X(\hat{\beta}_{\mathrm{MN}}) = \sigma^2 \operatorname{tr}\bigl((X^+)^\top \Sigma X^+\bigr).
+B_X(\hat{\beta}_{\mathrm{MN}}; \beta^*) = (\beta^*)^\top \Pi\, \Sigma\, \Pi\, \beta^*, \qquad V_X(\hat{\beta}_{\mathrm{MN}}) = \frac{\sigma^2}{n} \operatorname{tr}\bigl(\hat{\Sigma}^+ \Sigma\bigr).
 $$
-
-When $\Sigma = I_p$ and $X$ has full column rank ($p \le n$), $P_X = I_p$ so $B_X = 0$ and $V_X = \sigma^2 \operatorname{tr}((X^\top X)^{-1})$. When $\Sigma = I_p$ and $X$ has full row rank ($p \ge n$), $V_X = \sigma^2 \operatorname{tr}((X X^\top)^{-1})$.
 
 ## Depends on
 
