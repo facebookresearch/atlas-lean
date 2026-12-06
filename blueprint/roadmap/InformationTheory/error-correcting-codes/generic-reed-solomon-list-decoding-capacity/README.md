@@ -16,3 +16,5 @@
 - [Alrabiah-Guruswami-Li: randomly punctured RS codes achieve capacity over linear-size fields](random-reed-solomon-codes-list-decodable-over-linear-fields.md)
 - [Brakensiek-Dhar-Gopi-Zhang: random AG codes achieve capacity over constant-size fields](algebraic-geometry-codes-achieve-list-decoding-capacity.md)
 - [Random linear codes achieve list-decoding capacity with optimal list size O(1/epsilon)](random-linear-codes-list-decodable-with-optimal-list-size.md)
+- [MDS generators satisfy the GM-MDS condition](admissible-of-mds-generator.md)
+- [Maximal minors of the generic matrix of a GM-MDS pattern](det-generic-submatrix-ne-zero.md)

@@ -16,6 +16,7 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [Adaptive-contact SAIS on multilayer networks](adaptive-contact-sais-on-multilayer-networks/README.md)
 - [Information-dependent vaccination with asymptomatic carriers](information-dependent-vaccination-with-asymptomatic-carriers/README.md)
 - [Quarantine and hospitalization intervention models](quarantine-and-hospitalization-intervention-models/README.md)
+- [Robust feedback control of uncertain SIRD models](robust-feedback-control-of-uncertain-sird-models/README.md)
 - [Optimal control of epidemics](optimal-control-of-epidemics/README.md)
 - [Behavioral quarantine and vaccination with distributed delay](behavioral-quarantine-and-vaccination-with-distributed-delay/README.md)
 - [Delayed HIV/AIDS model with education campaigns](delayed-hiv-aids-model-with-education-campaigns/README.md)
@@ -26,5 +27,6 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [SAIRS model with asymptomatic transmission and vaccination](sairs-model-with-asymptomatic-transmission-and-vaccination/README.md)
 
 - [Number needed to vaccinate](number-needed-to-vaccinate/README.md)
+- [Opinion-driven risk perception in SIS epidemics](opinion-driven-risk-perception-in-sis-epidemics/README.md)
 - [SIR epidemic control under an ICU constraint](sir-epidemic-control-under-an-icu-constraint/README.md)
 - [Vaccination priority in multi-group epidemics](vaccination-priority-in-multi-group-epidemics/README.md)
