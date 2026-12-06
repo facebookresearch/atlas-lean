@@ -10,11 +10,7 @@ First show that decoding this encoding returns $C$ at every in-range coordinate:
 
 For rows $(2,0,0),(0,3,0)$ in one specimen, the records are $(1,1,2),(2,2,3)$. Both calculations give $(2,3,0)$. Duplicate the first record and an accumulator returns $4$ in the first column instead of $2$. Forget the shape and the trailing all-zero column cannot be recovered.
 
-## Depends on
-
-None.
-
-## Proof depends on
+Proof prerequisites:
 
 None (format definition).
 
