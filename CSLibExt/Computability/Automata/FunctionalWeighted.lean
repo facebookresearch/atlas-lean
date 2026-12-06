@@ -32,7 +32,9 @@ controller wins for a threshold `ν ≥ 0` when every play ends and has value ab
 
 Words are lists, and the undefined value is the bottom element of `WithBot ℚ`. Runs exist only
 on nonempty words, so the empty word has value `⊥`. The definitions do not need the alphabet to
-be finite; the states form a `Fintype`, so a word has finitely many runs.
+be finite; to enumerate all run values of a word, the states form a `Fintype`, so that a word
+has finitely many runs. Filiot, Gentilini and Raskin, Theorem 5.1, prove realizability undecidable for
+functional Sum-, Avg- and Ratio-automata.
 
 ## References
 
@@ -159,15 +161,14 @@ def runValues {V : Measure} (A : MeasureAutomaton V Sig terminal Q) (w : List Si
 /-- **Quantitative language of an automaton.** $L_A(w) = \max\{v \mid (w, v) \in R_A\}$, with
 $\max \emptyset = \bot$, the undefined value, which lies below every rational. Filiot,
 Gentilini and Raskin, §2, define it on words $\sigma_0 \cdots \sigma_{n-1} \dashv$ with no
-$\dashv$ among the $\sigma_i$; here $w$ ranges over all lists, and the other lists, the empty
-word included, have no accepting run and the value $\bot$. -/
+$\dashv$ among the $\sigma_i$; here $w$ ranges over all lists. -/
 def quantLang {V : Measure} (A : MeasureAutomaton V Sig terminal Q) (w : List Sig) :
     WithBot ℚ :=
   (A.runValues w).max
 
 /-- **Functional weighted automaton.** For every word $w$, $|\{v \mid (w, v) \in R_A\}| \le 1$.
-Filiot, Gentilini and Raskin, §2, state this for words $\sigma_0 \cdots \sigma_{n-1} \dashv$;
-here $w$ ranges over all lists, which adds nothing, as the other lists have no accepting run. -/
+Filiot, Gentilini and Raskin, §2, require a nonterminal prefix followed by the terminal symbol;
+here the bound is required for every list. -/
 def Functional {V : Measure} (A : MeasureAutomaton V Sig terminal Q) : Prop :=
   ∀ w, (A.runValues w).card ≤ 1
 
@@ -316,8 +317,7 @@ and a rational threshold $\nu \ge 0$, there is one controller strategy such that
 environment strategy, the play, in which the environment and the controller alternate letters,
 the environment first, stops (the controller plays $\dashv$) and its outcome has value $L_A$
 strictly above $\nu$. Filiot, Gentilini and Raskin, §5, pose the problem for a weighted automaton
-and a threshold $\nu \ge 0$, and prove it undecidable for functional Sum-, Avg- and
-Ratio-automata. -/
+and a threshold $\nu \ge 0$. -/
 def Realizable {V : Measure} (G : GameAutomaton SigI SigO stop Q V.Weight) (ν : ℚ≥0) : Prop :=
   ∃ sO, IsWinning G ν sO
 
