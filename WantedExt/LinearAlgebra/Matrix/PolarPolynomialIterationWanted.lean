@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialFixedPoints
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.Normed
 public import MathlibExt.LinearAlgebra.Matrix.Factorizations.Polar
@@ -101,14 +102,6 @@ public theorem_wanted tendsto_polarClassicalQuintic_iterate (X : Matrix (Fin m) 
     Tendsto (fun k : ℕ => (oddPolarPolynomialEval polarClassicalQuintic)^[k] X) atTop
       (𝓝 X.polarFactor)
 
-/-- For the Jordan coefficients printed in *The Polar Express*, arXiv:2505.16932v5, §1.2,
-$p(1)=701/1000$. Hence the canonical polar factor of a nonzero real rectangular input is not
-fixed by the matrix update and cannot be the limit of its exact iteration. This is a deduction
-from the coefficient values and continuity, not a claim about Muon training. -/
-public theorem_wanted polarPrintedJordanQuintic_iterate_not_tendsto_polarFactor
-    (X : Matrix (Fin m) (Fin n) ℝ) (hX : X ≠ 0) :
-    ¬ Tendsto (fun k : ℕ => (oddPolarPolynomialEval polarPrintedJordanQuintic)^[k] X) atTop
-      (𝓝 X.polarFactor)
 
 /-- The interval $(0,\sqrt 3)$ is sufficient, not necessary, for the scalar cubic iteration
 to converge to $1$. An initial $x>\sqrt 3$ with $x^3-3x-4=0$ maps to $-2$ and then to $1$.

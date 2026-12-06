@@ -2,7 +2,9 @@
 
 - [The Kassel–Reutenauer coefficients $a_{n,i}$](kassel-reutenauer-coeff.md)
 - [Kassel–Reutenauer polynomial](kassel-reutenauer-poly.md)
+- [Monomial coefficients of the Kassel–Reutenauer polynomial](coeff-kassel-reutenauer-poly.md)
 - [Partial sums of the monic Chebyshev polynomials](chebyshev-cpartial-sum.md)
+- [Monomial coefficients of a Chebyshev partial sum](coeff-chebyshev-cpartial-sum.md)
 - [Small values of the coefficients $a_{n,i}$](kassel-reutenauer-coeff-small.md)
 - [The first Kassel–Reutenauer polynomial](kassel-reutenauer-poly-one.md)
 - [The Kassel–Reutenauer polynomial $\bar P_2$](kassel-reutenauer-poly-two.md)

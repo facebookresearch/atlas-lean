@@ -1,12 +1,13 @@
 # ALC ABox consistency is PSPACE-complete
 
-Deciding whether an ALC ABox is consistent with respect to the empty TBox, in the sense of [ALC syntax, semantics and reasoning tasks](../alc-syntax-semantics-and-reasoning-tasks.md), is complete for [PSPACE](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md) under [polynomial-time many-one reductions](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md); consequently the instance problem for ALC without a TBox is PSPACE-complete as well.
+Deciding whether an ALC ABox is consistent with respect to the empty TBox, in the sense of [ABox consistency](../alc-description-logic/consistent.md), is complete for [PSPACE](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md) under [polynomial-time many-one reductions](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md); consequently the instance problem for ALC without a TBox is PSPACE-complete as well.
 
 **Proof idea.** Apply the tableau rules first only to the individuals of the input ABox (pre-completion), then forget the role assertions and test, for each individual, the conjunction of its concept assertions for satisfiability in polynomial space. Hardness follows from that of concept satisfiability, as $C$ is satisfiable exactly when the ABox $\{C(a)\}$ is consistent.
 
 ## Depends on
 
-- [ALC syntax, semantics and reasoning tasks](../alc-syntax-semantics-and-reasoning-tasks.md)
+- [Consistent](../alc-description-logic/consistent.md)
+- [Entails](../alc-description-logic/entails.md)
 - [Polynomial space for decision problems](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)
 - [Polynomial-time many-one reduction](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 

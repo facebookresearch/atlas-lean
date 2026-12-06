@@ -1,0 +1,41 @@
+# Undergraduate computational omics: what did we count?
+
+One cell contributes ten observations; another contributes two. Should they have equal votes? Follow one invented table from the measurement label to a plot and a comparison. The answer depends on whether the question is about a cell, a counted item or a donor.
+
+**Entry.** Introductory genetics (what a measured molecular feature is), linear algebra (rows, columns and sums), and probability (sampling uniformly from a finite set). **Exit.** Be able to label a matrix and its sampling units, normalize a nonempty row, pool counts before normalization, choose the correct denominator and explain why a plot or a list of small p-values is not a biological mechanism. These are the entry skills for the [graduate course](graduate.md).
+
+**Curriculum.** [UC San Diego’s CS/bioinformatics major](https://cse.ucsd.edu/undergraduate/bs-computer-science-bioinformatics) and its [Fall 2021 checklist, lower and upper divisions](https://cse.ucsd.edu/sites/default/files/undergraduate/CS27%20FA21%20Checklist.pdf) put MATH 18 linear algebra alongside BICD 100 genetics and MATH 186 probability and statistics; see the [MATH 186 syllabus](https://mathweb.ucsd.edu/~gptesler/186/syllabus.html). [Stanford BIOS 221/Stats 155, Tentative Syllabus](https://web.stanford.edu/class/bios221/about.html), motivates working from a generative example through visualization to inference. This is a reading route, not a list of either institution’s degree requirements.
+
+## 1. Identify the unit before comparing two entries
+
+Label an invented matrix $C_{ij}$ with a sample row $i$ and a generic feature column $j$. For single-cell data a row can be a cell within a specimen from a donor; a bulk row can summarize a whole tissue specimen. A donor can supply more than one specimen. Counting the rows therefore does not count the biological replicates. In an epigenomic layer, columns might count observations in regions, or instead record a fraction with its own denominator. A cancer specimen can contain a mixture of cell populations. Those examples describe what was measured, not a diagnosis.
+
+**Exercise.** Two cells come from one specimen and another specimen comes from the same donor. How many independent donors have been added by the second specimen? None. A count is a number of observations; concentration is amount per volume. Doubling the number of counted items need not double concentration. Do not sum entries across layers merely because their column numbers agree. See [Holmes and Huber, §8.3, Count data](https://web.stanford.edu/class/bios221/book/08-chap.html#sec-countdata-counttable).
+
+## 2. Compare profiles without mistaking depth for abundance
+
+After unit 1, take one layer with a fixed feature set. Let $t_i=\sum_j C_{ij}$. For $K>0$ and $t_i>0$, the [scaled row sums to $K$](../../zinb-wave-factor-model-for-single-cell-counts/single-cell-and-bulk-expression-analysis/single-cell-count-normalization-and-graph-clustering/sum-normalize-count-depth-size-factor.md): sum $K C_{ij}/t_i$ over $j$. Rows $(9,1)$ and $(18,2)$ both give $(90,10)$ at $K=100$. A hypothetical absolute doubling and a doubling of observation depth cannot be told apart by those profiles. Conversely, increasing only feature B can make the fraction of A fall while the count of A stays fixed. See [§8.4.2, Normalization](https://web.stanford.edu/class/bios221/book/08-chap.html#sec-countdata-normalization).
+
+## 3. Choose between a typical cell and a typical counted item
+
+After unit 2, [sum the original counts within a specimen](specimen-counts.md). Do not sum proportions and call them counts. A specimen’s share for feature A is a [depth-weighted mean of the cell shares](depth-weighted-fraction.md); a uniformly selected cell instead gives every cell the same weight. Both summarize the observed table. Neither automatically describes a uniformly selected donor.
+
+**Worked capstone, first pass.** Cells $(9,1)$ and $(1,1)$ from specimen U have depths $10$ and $2$. A fair draw of a cell gives expected fraction $(9/10+1/2)/2=7/10$. Pooling yields $(10,2)$, so a fair draw from the twelve observed items gives probability $10/12=5/6$. To derive the second quantity, give the cells weights $10/12$ and $2/12$: their contributions are $9/12$ and $1/12$. Remove the positive-depth hypothesis by replacing the second cell with $(0,0)$. The pooled share is now $9/10$, but the mean of the two cell fractions is undefined. Label the missing fraction; do not plot it as zero.
+
+## 4. Decide what can be paired
+
+After unit 3, let $x_d,y_d$ be the same feature summary in two specimens of donor $d$, on the same scale. With $n>0$ complete pairs, the mean within-donor difference is $\sum_d(y_d-x_d)/n$. By distributing the sum this equals the difference of the two means on **those same donors**. With unmatched groups one can describe a difference of group means, but cannot reconstruct the individual differences or their spread. Cells do not become extra donor pairs: the [within-donor covariance](../../../../../Probability/linear-models-multivariate/random-intercept-models-and-the-design-effect/covariance-same-donor.md) need not vanish.
+
+**Worked capstone, second pass.** Suppose a second tissue from U’s donor has pooled counts $(3,3)$. Its A share minus the first tissue’s is $1/2-5/6=-1/3$. If instead it comes from an unrelated donor, the same subtraction is a descriptive between-specimen difference, not a within-donor change. Neither calculation says that changing a feature would change tissue identity.
+
+## 5. Explore many features, then define the family being tested
+
+After unit 4, sketch points $(t_i,C_{iA})$, then $(t_i,C_{iA}/t_i)$ for positive depths. Label specimens and use separate panels for layers with different units. With the capstone’s first two rows the normalized points are $(10,9/10)$ and $(2,1/2)$; a two-point pattern is not a population trend. [§3.7, Scatterplots](https://web.stanford.edu/class/bios221/book/03-chap.html#sec-graphics-2d) and [§3.10, Heatmaps](https://web.stanford.edu/class/bios221/book/03-chap.html#heatmaps) give two views of the same table.
+
+A null hypothesis specifies what “no difference” means for one feature. Choose a statistic and what counts as at least as extreme before seeing the data. A p-value is the probability, under the specified null model, of a result at least as extreme as the observed one. It is not the probability that the null hypothesis is true. A valid p-value is small only rarely when its null is true: for example, a cutoff of $1/20$ must be crossed (including equality) with probability at most $1/20$. See [§6.3, The five steps of hypothesis testing](https://web.stanford.edu/class/bios221/book/06-chap.html#sec-fivesteps).
+
+Fix $m>0$ hypotheses **before** inspecting the results. If each true-null p-value satisfies $P(p\le t)\le t$ for $0\le t\le1$, [testing each at $q/m$](../../../../../Probability/hypothesis-testing/bonferroni-correction/measure-bonferroni-familywise-error-le.md) gives probability at most $q$ of any false rejection for $0\le q\le1$: add the true-null probabilities by the union bound. For $m=2$ and $q=1/10$ use $1/20$ per test. Dropping the adjustment gives $1-(9/10)^2=19/100$ under two independent uniform nulls. This is family-wise error, not the expected false fraction among rejections; the [graduate route](graduate.md) asks the latter question. See [§6.8.1, Bonferroni method](https://web.stanford.edu/class/bios221/book/06-chap.html#bonferroni-method).
+
+## Frontier exercise: does the choice of unit matter in a particular archive?
+
+**Empirical question**, motivated by [Squair et al. (2021), Results and Fig. 1](https://doi.org/10.1038/s41467-021-25960-2). In an already aggregated, non-identifying tissue archive, would switching from equal-cell to pooled-count summaries reverse a descriptive tissue ordering? The algebra permits it but cannot decide it for that archive. Specimen-level totals together with cell-count and sum-of-within-cell-fractions summaries by specimen suffice to compute the two orderings for the same donor set. Report both and the missing groups. No new experiment, biological intervention or theorem is needed to decide that finite-data question.
