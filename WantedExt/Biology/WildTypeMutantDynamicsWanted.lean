@@ -17,8 +17,9 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 
 namespace WantedExt.Biology.WildTypeMutantDynamicsWanted
 
-/-- Constant replication and clearance dynamics without back mutation, with fidelity `q = 1 - u`:
-the linear map `(x, y) ↦ (x (b q^{m+n} - a), x b q^m (1 - q^n) + y (b q^m - a))`, with matrix
+/-- **Mutagenesis operator.** Constant replication and clearance dynamics without back mutation,
+with fidelity `q = 1 - u`: the linear map
+`(x, y) ↦ (x (b q^{m+n} - a), x b q^m (1 - q^n) + y (b q^m - a))`, with matrix
 `[[b q^{m+n} - a, 0], [b q^m (1 - q^n), b q^m - a]]`. The coordinates are wild-type and mutant
 abundances, respectively. -/
 def mutagenesisOperator (a b u : ℝ) (m n : ℕ) : (ℝ × ℝ) →L[ℝ] ℝ × ℝ :=
@@ -27,9 +28,10 @@ def mutagenesisOperator (a b u : ℝ) (m n : ℕ) : (ℝ × ℝ) →L[ℝ] ℝ �
     ((b * q ^ m * (1 - q ^ n)) • ContinuousLinearMap.fst ℝ ℝ ℝ +
       (b * q ^ m - a) • ContinuousLinearMap.snd ℝ ℝ ℝ)
 
-/-- The unique global solution `z : ℝ → ℝ × ℝ` of the initial-value problem `z' = A z`,
-`z(0) = (1, 0)`, with `A` the mutagenesis operator: one wild type and no mutants at time `0`. It is
-supplied by global existence and uniqueness for homogeneous linear ODEs. -/
+/-- **Mutagenesis trajectory.** The unique global solution `z : ℝ → ℝ × ℝ` of the initial-value
+problem `z' = A z`, `z(0) = (1, 0)`, with `A` the mutagenesis operator: one wild type and no
+mutants at time `0`. It is supplied by global existence and uniqueness for homogeneous linear
+ODEs. -/
 noncomputable def mutagenesisTrajectory (a b u : ℝ) (m n : ℕ) : ℝ → ℝ × ℝ :=
   Classical.choose
     (ODE.existsUnique_hasDerivAt_eq_continuousLinearMap
