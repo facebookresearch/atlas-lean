@@ -28,18 +28,22 @@ $$
 \sum_{i=1}^L n_i \ln(p_i) = \left(\sum_{i=1}^L n_i\right)\ln p_L - (\ln T) \sum_{i=1}^L (L - i) n_i
 $$
 
-differs from $N \ln p_L$ by only $O(N \ln T / (T - 1))$, yielding $p_L = O(e^{-b(\ln 2)^2})$ and $R_{\mathrm{Monkey}} = O(e^{-b(\ln 2)^2})$.
+equals $-(\ln 2)^2 b N$ at a tight budget. Since $(\ln T)\sum_{i=1}^L (L - i) n_i \le N (\ln T) \sum_{j \ge 0} j \frac{T - 1}{T} T^{-j} = O(N \ln T / (T - 1))$ and $N \ge \sum_{i=1}^L n_i \ge N/2$, this gives $\ln p_L \le -(\ln 2)^2 b \frac{N}{\sum_i n_i} + O\bigl(\frac{\ln T}{T - 1}\bigr) \le -(\ln 2)^2 b + O(1)$, so $p_L = O(e^{-b(\ln 2)^2})$ and $R_{\mathrm{Monkey}} = O(e^{-b(\ln 2)^2})$.
 
 ## Depends on
 
 - [Log-structured merge-tree model and leveled versus tiered compaction](lsm-tree-leveled-and-tiered-compaction-model.md)
 - [Bloom filter](../../data-structures/hashing/bloom-filter/bloom-filter.md)
 - [Exponential approximation of the Bloom filter false-positive rate](../../data-structures/hashing/bloom-filter/exp-approx.md)
+- [The optimal number of hash functions](../../data-structures/hashing/bloom-filter/exp-approx-optimal.md)
+- [Exponential approximation at the optimal number of hash functions](../../data-structures/hashing/bloom-filter/exp-approx-at-optimum.md)
 
 ## Proof depends on
 
 - [Log-structured merge-tree model and leveled versus tiered compaction](lsm-tree-leveled-and-tiered-compaction-model.md)
 - [Exponential approximation of the Bloom filter false-positive rate](../../data-structures/hashing/bloom-filter/exp-approx.md)
+- [The optimal number of hash functions](../../data-structures/hashing/bloom-filter/exp-approx-optimal.md)
+- [Exponential approximation at the optimal number of hash functions](../../data-structures/hashing/bloom-filter/exp-approx-at-optimum.md)
 
 ## Sources
 

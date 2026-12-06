@@ -8,7 +8,7 @@ Consider the [external-memory model](../../memory-hierarchy-algorithms/external-
 - for $\varepsilon \in (0, 1)$, internal nodes (except the root) have degree $\Theta(B^\varepsilon)$ and store $\Theta(B^\varepsilon)$ pivots together with an update buffer of size $\Theta(B - B^\varepsilon) = \Theta(B)$ inside $O(1)$ blocks (at the endpoint $\varepsilon = 1$, buffers vanish and the structure reduces to a standard [B-tree](btree-external-memory-io-and-write-amplification.md)); and
 - updates enter the root buffer and flush downward in batches to the child receiving the most buffered messages whenever a node's buffer overflows.
 
-**Theorem (Brodal and Fagerberg, Section 3.4).** With the top $O(M)$ entries held in internal memory, a $B^\varepsilon$-tree ($\varepsilon \in (0, 1]$) supports:
+**Theorem (Bender et al. 2015, Table 1; with the top-of-tree caching of Brodal and Fagerberg, Section 3.1).** With the top $O(M)$ entries held in internal memory, a $B^\varepsilon$-tree ($\varepsilon \in (0, 1]$) supports:
 
 **1. Point and range queries.** Worst-case point queries in
 
@@ -36,7 +36,6 @@ $$
 
 ## Depends on
 
-- [Brodal–Fagerberg update-query I/O lower bound for external-memory dictionaries](brodal-fagerberg-update-query-io-lower-bound.md)
 - [External-memory B-tree I/O complexity and random-write amplification](btree-external-memory-io-and-write-amplification.md)
 
 ## Proof depends on
@@ -46,5 +45,5 @@ $$
 
 ## Sources
 
-- G. S. Brodal and R. Fagerberg, "Lower Bounds for External Memory Dictionaries", *Proceedings of the 14th Annual ACM-SIAM Symposium on Discrete Algorithms (SODA '03)*, 2003, pp. 546–554, [https://cs.au.dk/~gerth/papers/soda03.pdf](https://cs.au.dk/~gerth/papers/soda03.pdf), Section 3.4.
-- M. A. Bender, M. Farach-Colton, W. Jannen, R. Johnson, B. C. Kuszmaul, D. E. Porter, J. Yuan and Y. Zhan, "An Introduction to $B^\varepsilon$-Trees and Write-Optimization", *USENIX ;login:* 40(5):22–28, 2015, [https://www.usenix.org/publications/login/october-2015-vol-40-no-5/bender](https://www.usenix.org/publications/login/october-2015-vol-40-no-5/bender), Section "How $B^\varepsilon$-Trees Work".
+- G. S. Brodal and R. Fagerberg, "Lower Bounds for External Memory Dictionaries", *Proceedings of the 14th Annual ACM-SIAM Symposium on Discrete Algorithms (SODA '03)*, 2003, pp. 546–554, [https://cs.au.dk/~gerth/papers/soda03.pdf](https://cs.au.dk/~gerth/papers/soda03.pdf), Section 3.1 (caching the top of the tree) and Section 3.4 (B-trees with buffers, whose bounds are stated with degree $\Theta(\delta/\log N)$).
+- M. A. Bender, M. Farach-Colton, W. Jannen, R. Johnson, B. C. Kuszmaul, D. E. Porter, J. Yuan and Y. Zhan, "An Introduction to $B^\varepsilon$-Trees and Write-Optimization", *USENIX ;login:* 40(5):22–28, 2015, <https://www.usenix.org/publications/login/oct15/bender>, sections "$B^\varepsilon$-trees" and "Performance Analysis", Table 1.

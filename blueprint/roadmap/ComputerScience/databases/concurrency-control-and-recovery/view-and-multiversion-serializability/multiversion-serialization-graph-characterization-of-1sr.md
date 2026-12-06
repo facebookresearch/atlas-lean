@@ -2,7 +2,7 @@
 
 A multiversion database history is one-copy serializable if and only if there exists a version order on the written versions of every data item for which the resulting multiversion serialization graph is acyclic.
 
-Let $H$ be a finite multiversion history over committed transactions $\mathcal{T}$ (augmented with initial transaction $T_0$ creating version $x_0$ for every item $x$, and with each transaction $T_i$ writing at most one version $x_i$ of any item $x$ and reading some previously written version $x_j$ on each read $r_i[x_j]$). Recall that $H$ is *one-copy serializable* (1SR) if it has the same reads-from relation as some serial single-version history over $\mathcal{T}$ (see [decidability of one-copy serializability](../one-copy-serializability-of-finite-histories-is-decidable.md)). A *version order* $\ll$ for $H$ is a family of total orders $\ll_x$ on all versions of each item $x$ created by committed transactions in $H$ (with $x_0$ least).
+Let $H$ be a finite multiversion history over committed transactions $\mathcal{T}$ (augmented with initial transaction $T_0$ creating version $x_0$ for every item $x$, and with each transaction $T_i$ writing at most one version $x_i$ of any item $x$ and reading some previously written version $x_j$ on each read $r_i[x_j]$). Recall that $H$ is *one-copy serializable* (1SR) if it has the same reads-from relation as some serial single-version history over $\mathcal{T}$ (see [multiversion histories and one-copy serializability](../remaining-clauses-of-multiversion-histories-and-one-copy-ser.md)). A *version order* $\ll$ for $H$ is a family of total orders $\ll_x$ on all versions of each item $x$ created by committed transactions in $H$ (with $x_0$ least).
 
 Given a version order $\ll$, the *multiversion serialization graph* $\mathrm{MVSG}(H, \ll)$ is the directed graph on vertices $\mathcal{T}$ containing:
 
@@ -20,12 +20,12 @@ Given a version order $\ll$, the *multiversion serialization graph* $\mathrm{MVS
 
 ## Depends on
 
-- [One-copy serializability of finite histories is decidable](../one-copy-serializability-of-finite-histories-is-decidable.md)
+- [Multiversion histories and one-copy serializability](../remaining-clauses-of-multiversion-histories-and-one-copy-ser.md)
 - [Reads-from relation, final writes, and view equivalence of schedules](reads-from-final-writes-and-view-equivalence.md)
 
 ## Proof depends on
 
-- [One-copy serializability of finite histories is decidable](../one-copy-serializability-of-finite-histories-is-decidable.md)
+- [Multiversion histories and one-copy serializability](../remaining-clauses-of-multiversion-histories-and-one-copy-ser.md)
 - [Reads-from relation, final writes, and view equivalence of schedules](reads-from-final-writes-and-view-equivalence.md)
 
 ## Sources

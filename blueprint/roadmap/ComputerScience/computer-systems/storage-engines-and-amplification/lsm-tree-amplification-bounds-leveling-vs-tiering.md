@@ -23,7 +23,6 @@ In leveling, as level $i$ fills from $0$ to $T M_{i-1}$ via $T$ sequential batch
 ## Depends on
 
 - [Log-structured merge-tree model and leveled versus tiered compaction](lsm-tree-leveled-and-tiered-compaction-model.md)
-- [External-memory B-tree I/O complexity and random-write amplification](btree-external-memory-io-and-write-amplification.md)
 
 ## Proof depends on
 
@@ -31,5 +30,5 @@ In leveling, as level $i$ fills from $0$ to $T M_{i-1}$ via $T$ sequential batch
 
 ## Sources
 
-- N. Dayan, M. Athanassoulis and S. Idreos, "Monkey: Optimal Navigable Key-Value Store", *Proceedings of ACM SIGMOD '17*, 2017, pp. 79–94, [doi:10.1145/3035918.3064054](https://doi.org/10.1145/3035918.3064054), Section 4.2, Equations (3) and (10).
+- N. Dayan, M. Athanassoulis and S. Idreos, "Monkey: Optimal Navigable Key-Value Store", *Proceedings of ACM SIGMOD '17*, 2017, pp. 79–94, [doi:10.1145/3035918.3064054](https://doi.org/10.1145/3035918.3064054), Section 4.1, Equation (3), and Section 4.2, Equation (10).
 - C. Luo and M. J. Carey, "LSM-Based Storage Techniques: A Survey", *The VLDB Journal* 29(1):393–418, 2020, [doi:10.1007/s00778-019-00555-y](https://doi.org/10.1007/s00778-019-00555-y), Section 2.3, Table 1.

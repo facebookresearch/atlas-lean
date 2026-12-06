@@ -8,10 +8,9 @@ $$
 \mathrm{MOP}(u) = \bigwedge_{p \in \mathrm{Path}(n_0, u)} f_p(\iota).
 $$
 
-**Theorem (Kam and Ullman, 1977).**
+**Theorem (Kam and Ullman, 1977, Theorem 7).** There exists a finite-height monotone dataflow framework $(L, \wedge, F)$—specifically, integer constant propagation over finitely many program variables—for which no algorithm takes an arbitrary flow-graph instance $(G, M)$ and computes $\mathrm{MOP}(u)$ at every node $u$ of $G$.
 
-1. **Undecidability of MOP (Theorem 7).** There exists a finite-height monotone dataflow framework $(L, \wedge, F)$—specifically, integer constant propagation over finitely many program variables—for which no algorithm takes an arbitrary flow-graph instance $(G, M)$ and computes $\mathrm{MOP}(u)$ at every node $u$ of $G$.
-2. **Consequence for compiler analysis.** Computing the maximum fixed point $\mathrm{MFP}(u)$ via Kildall's iterative work-list algorithm is always decidable on finite-height monotone frameworks and safely approximates $\mathrm{MOP}(u)$ ($\mathrm{MFP}(u) \le \mathrm{MOP}(u)$ in the meet convention), whereas computing $\mathrm{MOP}(u)$ exactly is undecidable in general for non-distributive analyses.
+By contrast, the [work-list algorithm](../../programming-language-semantics/static-analysis/monotone-frameworks-and-the-worklist-algorithm.md) terminates on finite-height monotone frameworks and computes the maximum fixed point, which safely approximates the MOP solution ([MOP versus the fixed point](../../programming-language-semantics/static-analysis/meet-over-all-paths-versus-the-fixed-point.md)); so for non-distributive analyses the fixed point is computable while the MOP solution is not.
 
 ## Proof sketch
 
@@ -21,10 +20,12 @@ Reduce from the *Modified Post Correspondence Problem* (MPCP) over a decimal dig
 
 - [Monotone frameworks and the work-list algorithm](../../programming-language-semantics/static-analysis/monotone-frameworks-and-the-worklist-algorithm.md)
 - [The meet-over-all-paths solution versus the fixed-point solution](../../programming-language-semantics/static-analysis/meet-over-all-paths-versus-the-fixed-point.md)
+- [Constant propagation, constant folding and definite initialization](../../programming-language-semantics/static-analysis/constant-propagation-constant-folding-and.md)
 
 ## Proof depends on
 
 - [The meet-over-all-paths solution versus the fixed-point solution](../../programming-language-semantics/static-analysis/meet-over-all-paths-versus-the-fixed-point.md)
+- [MPCP is undecidable](../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-mpcp.md)
 
 ## Sources
 

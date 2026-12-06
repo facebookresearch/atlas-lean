@@ -12,7 +12,7 @@ $$
 
 Decomposing $\prec_{\mathrm{seq}}$ by the first differing outer-loop level $\ell \in \{1, \dots, d_{ST}\}$ (plus the loop-independent case $\vec{i}_{1..d_{ST}} = \vec{j}_{1..d_{ST}}$) represents $\mathcal{P}_{S,T}(r_1, r_2)$ as a finite disjoint union of convex integer polytopes.
 
-**Distance and direction vectors.** When $S$ and $T$ share a common $d$-deep loop nest ($d \le d_{ST}$), the *dependence distance vector* of a dependent pair $(\vec{i}, \vec{j})$ is $\vec{d} = \vec{j}_{1..d} - \vec{i}_{1..d} \in \mathbb{Z}^d$, which is lexicographically nonnegative ($\vec{d} \succeq_{\mathrm{lex}} \vec{0}$, and strictly positive $\vec{d} \succ_{\mathrm{lex}} \vec{0}$ for every loop-carried dependence). The *direction vector* records at each level $\ell$ the symbol `<` when $i_\ell < j_\ell$ (i.e., $d_\ell > 0$), `=` when $i_\ell = j_\ell$ ($d_\ell = 0$), and `>` when $i_\ell > j_\ell$ ($d_\ell < 0$).
+**Distance and direction vectors.** Over all $d_{ST}$ loops common to $S$ and $T$, the *dependence distance vector* of a dependent pair $(\vec{i}, \vec{j})$ is $\vec{d} = \vec{j}_{1..d_{ST}} - \vec{i}_{1..d_{ST}} \in \mathbb{Z}^{d_{ST}}$, which is lexicographically nonnegative ($\vec{d} \succeq_{\mathrm{lex}} \vec{0}$, and strictly positive $\vec{d} \succ_{\mathrm{lex}} \vec{0}$ for every loop-carried dependence). The *direction vector* records at each level $\ell$ the symbol `<` when $i_\ell < j_\ell$ (i.e., $d_\ell > 0$), `=` when $i_\ell = j_\ell$ ($d_\ell = 0$), and `>` when $i_\ell > j_\ell$ ($d_\ell < 0$).
 
 ## Depends on
 
