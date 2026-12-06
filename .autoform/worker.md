@@ -6,9 +6,11 @@
 [atlas-review-pr](../.agents/skills/atlas-review-pr/SKILL.md): it picks a task
 and claims it with a draft pull request, claims reviews, follows each pull
 request, posts the replies and verdicts you write, and runs
-`scripts/queue/preflight.py` read-only, asking a maintainer to queue an
-approved head from a fork. Do only the job your prompt gives you: never open,
-claim, comment on, review, queue or close a pull request yourself. Run
+`scripts/queue/preflight.py` read-only, asking a maintainer to act on an
+approved head from a fork; it never queues or turns on auto-merge itself
+([How PRs merge](../CONTRIBUTING.md#how-prs-merge)). Do only the job your
+prompt gives you: never open, claim, comment on, review, queue or close a pull
+request, or turn on its auto-merge, yourself. Run
 `autoform` as it is on your `PATH`, the worker's pinned environment, never
 through `uv run --project`, which would resolve AutoformBot's dependencies again.
 

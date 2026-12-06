@@ -569,27 +569,45 @@ needs a code owner's approval. Any other wiki change, a new place in
 ## How PRs merge
 
 `main` takes changes only through GitHub's merge queue; do not push to it
-directly. When a PR is ready to merge and its required checks have passed, add
-it to the queue. The queue tests it on top of the current `main` and the PRs
-queued ahead of it, and adds it to `main` as a merge commit only if the required
-checks pass on that combined tree (**Only merge non-failing pull requests**), so
-each commit the queue adds to `main`'s first-parent history has passed them on
-its own tree.
+directly. A PR joins the queue through auto-merge, as below. The queue tests it
+on top of the current `main` and the PRs queued ahead of it, and adds it to
+`main` as a merge commit only if the required checks pass on that combined tree
+(**Only merge non-failing pull requests**), so each commit the queue adds to
+`main`'s first-parent history has passed them on its own tree.
 
-Once the repository's **Allow auto-merge** setting is on, the Auto-merge
-workflow (`.github/workflows/auto-merge.yml`) turns on auto-merge for every PR
-into `main` that is not a draft, so that it joins the queue as soon as it has
-its approvals and its required checks pass. A PR that must not merge yet
-carries a change request or stays a draft.
+The author of a PR, or an agent acting for the author, turns on auto-merge on
+that PR from its own account (`gh pr merge <number> --auto`), and GitHub adds
+the PR to the queue once it has the approvals it needs and its required checks
+pass. Auto-merge may be turned on before the checks finish, and it changes none
+of the rules in this file: a PR that must not merge yet carries a change
+request or stays a draft. GitHub lets only users with write access turn on
+auto-merge, so on a PR from a contributor without write access, a maintainer
+turns it on once the PR is approved.
 
-To queue a standalone PR, use one of:
+Don't turn on auto-merge on a PR that changes `lean-toolchain`,
+`lake-manifest.json`, `lakefile.toml` or `lakefile.lean`: a maintainer queues
+it by hand, at a time they choose
+([Lean and Mathlib bumps](#lean-and-mathlib-bumps)).
+
+GitHub can turn auto-merge off on a PR, for example after a push from someone
+without write access, or when the PR leaves the queue. Its author then turns it
+on again, or a maintainer does for an author without write access; after the
+queue removes a PR, only once whatever made it fail is fixed (an infrastructure
+failure needs no fix); `gh pr view <number> --json autoMergeRequest` shows
+`null` while it is off.
+
+The Auto-merge workflow (`.github/workflows/auto-merge.yml`) is disabled on its
+page in the Actions tab: the file is there, but the workflow does not run, and
+it turns auto-merge on for no PR.
+
+Auto-merge is turned on, or a PR queued by hand, in one of these ways:
 
 - **Merge when ready** in the PR's merge box. Someone with write access can
   select it before the checks pass, even while the repository's **Allow
   auto-merge** setting is off; the PR then joins the queue when they pass.
-- `gh pr merge <number>`, which needs the repository's **Allow auto-merge**
-  setting: on a queue branch, `gh` 2.105.0 asks GitHub to turn on auto-merge,
-  which GitHub refuses while that setting is off
+- `gh pr merge <number> --auto`, which needs the repository's **Allow
+  auto-merge** setting: on a queue branch, `gh` 2.105.0 asks GitHub to turn on
+  auto-merge, which GitHub refuses while that setting is off
   ([cli/cli#13398](https://github.com/cli/cli/issues/13398)). With it on, the
   PR is queued at once if its required checks have passed, and otherwise when
   they pass. `--match-head-commit <sha>` checks the head only when you run the
@@ -597,20 +615,23 @@ To queue a standalone PR, use one of:
   `--merge`, `--squash`, `--subject` and `--body` have no effect, and `gh`
   refuses `--delete-branch`.
 - The GraphQL mutation `enqueuePullRequest` (`pullRequestId`, and
-  `expectedHeadOid` to pin the head). It queues the PR only if it can be queued
-  now, and otherwise returns an error that says why; it never merges directly.
+  `expectedHeadOid` to pin the head), for a maintainer who queues a PR by hand.
+  It queues the PR only if it can be queued now, and otherwise returns an error
+  that says why; it never merges directly.
 
-Before you queue a PR, run `python3 -I scripts/queue/preflight.py <number>` from
-an up-to-date checkout of `main`, never from the PR's branch. It prints READY or
-NOT READY and what to do next. It checks Codex's approval of the exact head and
-the required checks. It checks that CI tested the head on a `main` that has the
-current pins, less than 6 hours ago. It checks conflicts with `main` and the
-queued PRs, and declarations that a queued PR also adds. With `--enqueue` it
-queues a READY PR with `enqueuePullRequest`, pinned to the head it checked. The
+Before you turn on auto-merge, run
+`python3 -I scripts/queue/preflight.py <number>` from an up-to-date checkout of
+`main`, never from the PR's branch. It prints READY or NOT READY and what to do
+next. It checks Codex's approval of the exact head and the required checks. It
+checks that CI tested the head on a `main` that has the current pins, less than
+6 hours ago. It checks conflicts with `main` and the queued PRs, and
+declarations that a queued PR also adds. With `--enqueue` (for a maintainer who
+queues by hand) it queues a READY PR with `enqueuePullRequest`, pinned to the
+head it checked. The
 [atlas-merge-queue](.agents/skills/atlas-merge-queue/SKILL.md) skill gives the
-rules that no check enforces. Never push to a queued PR. Take a PR out of the
-middle of the queue only when it is known to be bad. After a bump, check PRs
-again before you queue them.
+rules that no check enforces, and which of preflight's failures auto-merge waits
+for. Never push to a queued PR. Take a PR out of the middle of the queue only
+when it is known to be bad.
 
 Codex's review job has reached no verdict on any pull request since 25 November
 2026, first because of a spending limit and then because of the size of its
@@ -624,23 +645,19 @@ the maintainers have vetted for it, who authored and committed none of its
 commits and is on no side that did (a person and the agents acting for them
 count as one side), besides every other approval this file requires. A NOT READY
 from preflight whose only failure is Codex's missing verdict does not hold such
-a pull request back, but `--enqueue` refuses it: a maintainer, or an agent a
-maintainer runs, queues it by hand, pinned to the approved head (its merge box,
-or `enqueuePullRequest` with `expectedHeadOid`), after checking that every other
-item of preflight passes and that no change request stands, and says in the pull
-request what was checked, which approval stands in for Codex's review, and why
-its reviewer is eligible, naming the maintainers' vetting when that is the
-reason. A Codex change request still blocks, even where preflight reports only a
-missing verdict. One from an earlier head clears when the approval at the exact
-head says how each of its findings was addressed; it may then be dismissed with
-a note that lists them, and once dismissed it no longer blocks. A Codex change
-request at the exact head is never dismissed, and one dismissed there still
-blocks until the approval this paragraph requires, at a later head, says how
-each of its findings was addressed. A change to this paragraph or its pointers
-also needs a maintainer's own approval at its exact head, never an agent's: an
-approving review from a maintainer on no side that authored or committed to it,
-or, on a pull request from that maintainer's own account, a comment the
-maintainer posts in person that approves the head by its full commit SHA.
+a pull request back, and does not stop its author from turning on auto-merge as
+above; `--enqueue` still refuses it. A Codex change request still blocks, even
+where preflight reports only a missing verdict. One from an earlier head clears
+when the approval at the exact head says how each of its findings was addressed;
+it may then be dismissed with a note that lists them, and once dismissed it no
+longer blocks. A Codex change request at the exact head is never dismissed, and
+one dismissed there still blocks until the approval this paragraph requires, at
+a later head, says how each of its findings was addressed. A change to this
+paragraph or its pointers also needs a maintainer's own approval at its exact
+head, never an agent's: an approving review from a maintainer on no side that
+authored or committed to it, or, on a pull request from that maintainer's own
+account, a comment the maintainer posts in person that approves the head by its
+full commit SHA.
 
 To queue a stack of pull requests (its branches must be in this repository), use
 the merge box of the highest PR you want to merge, or `PUT /repos/{owner}/{repo}/pulls/{number}/merge-async` with
@@ -649,25 +666,26 @@ every open PR below it in the stack.
 
 `main` refuses direct merges, including those of the REST endpoint
 `PUT /repos/{owner}/{repo}/pulls/{number}/merge`, which does not support merge
-queues, and of the GraphQL mutation `mergePullRequest`. Scripts and bots should
-use `enqueuePullRequest` for a standalone PR, or
+queues, and of the GraphQL mutation `mergePullRequest`. Scripts and bots acting
+for an author turn on auto-merge (`gh pr merge <number> --auto`); to queue by
+hand, a maintainer's scripts use `enqueuePullRequest` for a standalone PR, or
 `PUT /repos/{owner}/{repo}/pulls/{number}/merge-async` with
 `"merge_action": "merge_queue"`, which GitHub requires for a stack of pull
 requests; both only ever queue. `merge-async` answers `202` when it accepts the
 request, `200` if the PR is already queued or merged, and `409` if another
 request is pending; `GET .../merge-async/{uuid}` gives a request's result. A
-queue request is not a merge: read the PR's state afterwards to learn whether
-it was queued, merged, or removed from the queue.
+queue request is not a merge: read the PR's state afterwards to learn whether it
+was queued, merged, or removed from the queue.
 
 The queue builds up to 100 merge groups at once, and consecutive PRs that pass
 land together, up to 30 at a time; GitHub may exceed that by up to half to keep
 a stack together. The queue removes a PR whose required checks fail on its merge
 group, or do not conclude within 6 hours; the PR's timeline says why, and the
 PRs behind it rebuild without it. In a stack of pull requests, the PRs above it
-in the stack leave the queue too. Fix the PR and queue it again. To take a PR
-out of the queue, use **Remove from queue** on the PR or on the queue's page, or
-the GraphQL mutation `dequeuePullRequest` (for example through `gh api
-graphql`); there is no `gh pr` command for it.
+in the stack leave the queue too. Fix the PR, and turn auto-merge on again if it
+is off. To take a PR out of the queue, use **Remove from queue** on the PR or on
+the queue's page, or the GraphQL mutation `dequeuePullRequest` (for example
+through `gh api graphql`); there is no `gh pr` command for it.
 
 The Merge queue retry workflow (`.github/workflows/merge-queue-retry.yml`)
 re-runs a merge group's failed jobs once when every failed required check of
@@ -679,12 +697,12 @@ failures its run summary only records whether it would have removed the PR
 early. It records what it would do, and re-runs nothing, unless the repository
 variable `MERGE_QUEUE_RETRY` is `active`.
 
-Queue a Lean or Mathlib bump like any other PR, preferably at a quiet time. With
-new pins, CI can fetch Mathlib's cache but must rebuild ATLAS when there is no
-matching `.lake/build` cache; the v4.36.0 bump's PR build took 316 minutes.
-Merge groups behind the bump can build in parallel but cannot land ahead of it,
-and they may repeat that rebuild until a successful `main` build saves a cache
-for the new pins.
+A maintainer queues a Lean or Mathlib bump by hand, as it changes the pins,
+preferably at a quiet time. With new pins, CI can fetch Mathlib's cache but must
+rebuild ATLAS when there is no matching `.lake/build` cache; the v4.36.0 bump's
+PR build took 316 minutes. Merge groups behind the bump can build in parallel
+but cannot land ahead of it, and they may repeat that rebuild until a successful
+`main` build saves a cache for the new pins.
 
 ### Required checks
 
@@ -759,10 +777,11 @@ Lean, Mathlib, CSLib and Physlib move together to the next final release that
 all of them have tagged, and `guard` checks the pins. A bump touches many files
 and starts CI from an empty cache, so it follows its own routine, described in
 [docs/BUMPS.md](docs/BUMPS.md): one owner keeps the bump branch close to `main`
-with `scripts/bump/bump_branch.py`, warms CI's cache with `bump-cache.yml` right
-before queueing it, and queues it at the front of the queue at a quiet hour. If
-the queue removes your PR just after a bump, merge `main`, fix the PR on the new
-toolchain, and queue it again.
+with `scripts/bump/bump_branch.py` and warms CI's cache with `bump-cache.yml`
+right before it is queued, and a maintainer queues it by hand at the front of
+the queue at a quiet hour. If the queue removes your PR just after a bump, merge
+`main`, fix the PR on the new toolchain, and turn auto-merge on again if it is
+off.
 
 ## Contributor License Agreement ("CLA")
 In order to accept your pull request, we need you to submit a CLA. You only need

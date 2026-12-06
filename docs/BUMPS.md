@@ -46,9 +46,10 @@ Physlib, has tagged it.
 Each release has one bump owner: a maintainer, or an agent working for one, on
 a machine that keeps a warm build of the bump branch. A cold build of every
 library takes about 45 minutes on 48 cores, and an incremental one after a
-merge of main a few minutes. A maintainer decides when to queue the bump.
-Auto-merge queues a ready bump as soon as it is approved, so keep the bump a
-draft, or hold a change request on it, until step 6.
+merge of main a few minutes. A maintainer queues the bump by hand and decides
+when. Like every pull request that changes `lean-toolchain`,
+`lake-manifest.json`, `lakefile.toml` or `lakefile.lean`, it never gets
+auto-merge ([How PRs merge](../CONTRIBUTING.md#how-prs-merge)).
 
 ## Steps
 
@@ -189,10 +190,10 @@ draft, or hold a change request on it, until step 6.
      any; an evicted entry is one explanation. A new dispatch helps the next
      run, not one already building.
 
-6. **Queue it at the front of the queue.** Queue it right after a merge of main
-   whose required checks passed, at a quiet hour: 11:00 to 13:00 UTC merges
-   about 4 to 7 pull requests an hour, 00:00 to 09:00 UTC 13 to 18. Queue it
-   with `jump`, pinned to the head you checked:
+6. **Queue it at the front of the queue.** A maintainer queues it by hand,
+   right after a merge of main whose required checks passed, at a quiet hour:
+   11:00 to 13:00 UTC merges about 4 to 7 pull requests an hour, 00:00 to 09:00
+   UTC 13 to 18. Queue it with `jump`, pinned to the head you checked:
 
    ```sh
    gh api graphql -f query='
@@ -206,8 +207,9 @@ draft, or hold a change request on it, until step 6.
    The bump's merge group is then main plus the bump, and every group already
    building is rebuilt on top of it. Jumping restarts those builds, so do it
    about once a month, not more. It needs the "Jump to the front of the queue"
-   permission. Without it, queue the bump normally once the queue is short. If
-   main conflicts with the bump before its checks pass, go back to step 4.
+   permission. Without it, queue the bump without `jump` once the queue is
+   short. If main conflicts with the bump before its checks pass, go back to
+   step 4.
 
 7. **After it merges.** Dispatch Blueprint Pages on main once:
 
@@ -224,17 +226,17 @@ draft, or hold a change request on it, until step 6.
 
    The queue removes any pull request whose merge group fails on the new
    toolchain, and its timeline says why. Its author merges main, fixes it, and
-   queues it again. Post the common fixes on the bump pull request so they are
-   easy to find.
+   turns auto-merge on again if GitHub turned it off. Post the common fixes on
+   the bump pull request so they are easy to find.
 
    A pull request whose CI ran before the bump merged has not been tested on the
-   new toolchain. Merge main into it and wait for CI and Codex before you queue
-   it again. Preflight reports such a head as stale; run main's copy of it from
-   a clean checkout of main, as the
+   new toolchain. Merge main into it and wait for CI and Codex. Preflight
+   reports such a head as stale; run main's copy of it from a clean checkout of
+   main, as the
    [atlas-merge-queue](../.agents/skills/atlas-merge-queue/SKILL.md) skill
-   shows, never the copy on the pull request's branch. Don't queue stale heads
-   in bulk. Each one that fails makes every merge group behind it fail and
-   rebuild until the queue removes it.
+   shows, never the copy on the pull request's branch. Each such head that
+   fails in the queue makes every merge group behind it fail and rebuild until
+   the queue removes it.
 
 ## Contributors and agents
 
@@ -246,4 +248,5 @@ pull request that was queued behind the bump and fails is removed from the
 queue, not merged. Watch for that and fix it as in step 7. While the bump is
 queued, `scripts/queue/preflight.py` reports any other pull request whose CI
 has not run on the new pins as not ready. Once the bump has merged, merge main
-into your branch, wait for CI and Codex, and queue it then.
+into your branch and wait for CI and Codex; auto-merge queues it once the new
+head is approved and its checks pass.

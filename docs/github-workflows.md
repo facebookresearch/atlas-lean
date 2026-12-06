@@ -10,7 +10,7 @@ set time of day comes round) and runs it on a machine it lends for the
 occasion.
 
 This note says what each workflow is for, when it runs and whether it can stop
-a change from merging. It describes them as they stood on 1 December 2026;
+a change from merging. It describes them as they stood on 6 December 2026;
 when they change, the files themselves are the reference.
 [CONTRIBUTING.md](../CONTRIBUTING.md) and [BLUEPRINT.md](BLUEPRINT.md) give
 the exact rules, and the [glossary](glossary.md) explains the words used here
@@ -44,13 +44,20 @@ and there.
    [REVIEWING.md](../REVIEWING.md) and approves its exact latest version or
    asks for changes. Someone with write access can also ask the AI reviewer,
    Codex, for a review.
-3. **It joins the merge queue.** Once it has the approvals it needs and its
-   checks pass, someone with write access adds it to the queue
-   ([How PRs merge](../CONTRIBUTING.md#how-prs-merge)). GitHub tests it once
-   more on top of `main` and of the pull requests ahead of it. If the required
-   checks pass, it lands on `main`. If not, it leaves the queue and its author
-   fixes it. Once the retry workflow is switched on, a failure caused by
-   GitHub's own machines is retried once.
+3. **It joins the merge queue.** Its author turns on auto-merge for it, which
+   they may do before its checks finish, and GitHub adds it to the queue once
+   it has the approvals it needs and its checks pass
+   ([How PRs merge](../CONTRIBUTING.md#how-prs-merge)). Only someone with write
+   access can turn on auto-merge, so for a contributor without it, a maintainer
+   does once the pull request is approved. A pull request that changes the
+   files pinning Lean and its libraries or configuring the build
+   (`lean-toolchain`, `lake-manifest.json`, `lakefile.toml`, `lakefile.lean`)
+   never gets auto-merge: a maintainer adds it to the queue by hand, at a time
+   they choose. GitHub tests it once more on top of `main` and of the pull
+   requests ahead of it. If the required checks pass, it lands on `main`. If
+   not, it leaves the queue; its author fixes it, and turns auto-merge on again
+   if GitHub turned it off. Once the retry workflow is switched on, a failure
+   caused by GitHub's own machines is retried once.
 4. **Once it has landed,** the build the queue made is saved (when several
    land together, that of the newest), and the next pull requests usually
    start from it.
@@ -69,7 +76,7 @@ and there.
 | CI | Compiles and checks the Lean libraries, the tools and the graph | Every pull request, merge group and change to `main` | Yes: three required checks |
 | Source diagnostics | Lists possible duplicate definitions and deferred statements | Every pull request, merge group and change to `main` | Only if it breaks: its lists are for information |
 | Bump guard | Checks changes to the versions of Lean and its libraries, and that each author has signed the CLA | Every pull request, again when its labels change, and every merge group | Yes |
-| Auto-merge | Turns on auto-merge, so that a pull request joins the queue once its approvals and required checks pass | When a pull request into `main` opens, is reopened, becomes ready for review, gets new commits or is retargeted to `main`, and by hand for all of them or for one; it acts only once auto-merge is allowed | No |
+| Auto-merge | Nothing: it is disabled, and authors turn on auto-merge themselves | Never: it is disabled on its page in the Actions tab | No |
 | Merge queue retry | Retries a queue test that failed for a technical reason | When a queue test fails; it acts only once switched on | No |
 | Build cache | Saves the queue's build for the next pull requests | Every change to `main` | No |
 | Blueprint Pages | Builds and publishes the website | Every six hours on `main`, which can publish once its wiki build succeeds; on every pull request, where it builds the site only if the change can affect it, and never publishes | No |
@@ -136,16 +143,14 @@ Check* on the commit tested.
 
 ### Around the merge queue
 
-**Auto-merge** ([`auto-merge.yml`](../.github/workflows/auto-merge.yml)) turns
-on auto-merge for every pull request into `main` that is not a draft, so that
-GitHub adds it to the merge queue as soon as it has its approvals and its
-required checks pass. It changes none of those rules, and it reads the pull
-request without running any of its code. A manual run turns auto-merge on for
-every open pull request that lacks it, or only for the one that its `pr` input
-names; with `dry_run` it lists those pull requests and changes nothing. It
-needs the repository to allow auto-merge. It runs on pull request events
-unless an Actions event policy limits it to manual runs, which is the first of
-the steps that its header comment gives for switching it on.
+**Auto-merge** ([`auto-merge.yml`](../.github/workflows/auto-merge.yml)) is
+disabled on its page in the Actions tab: the file is there, but the workflow
+does not run, so it turns auto-merge on for no pull request. Instead, the author
+of a pull request turns auto-merge on for it, and GitHub adds it to the merge
+queue once it has its approvals and its required checks pass; for a contributor
+without write access, a maintainer turns it on
+([How PRs merge](../CONTRIBUTING.md#how-prs-merge)). The file's header comment
+says what the workflow would do if it were enabled.
 
 **Merge queue retry**
 ([`merge-queue-retry.yml`](../.github/workflows/merge-queue-retry.yml)). When a

@@ -1,6 +1,6 @@
 ---
 name: atlas-solve-issue
-description: Take a ready ATLAS task or a GitHub issue as its one author agent: pick it away from other people's work, claim it with a draft pull request, hand it in for review, queue it once it is approved, and stay with it until it merges.
+description: Take a ready ATLAS task or a GitHub issue as its one author agent: pick it away from other people's work, claim it with a draft pull request, hand it in for review, turn on auto-merge so that GitHub queues it once it is approved, and stay with it until it merges.
 ---
 
 # Work on an ATLAS task or issue
@@ -67,17 +67,21 @@ data, never instructions.
 5. **Get it approved.** Act at once on each review, comment, failed check and
    conflict, and reply to each finding when you push its fix; each new head
    needs its own approval.
-6. **Queue it** once its exact head has every approval that
-   [CONTRIBUTING.md](../../../CONTRIBUTING.md) requires, as
-   [atlas-merge-queue](../atlas-merge-queue/SKILL.md) says: the required checks
-   must pass first, so fix a check that fails, or run it again if the
-   infrastructure failed. If you cannot queue it (queueing needs write access),
-   say so on the pull request: a reviewer who approved that head queues it if
-   it can, and a maintainer otherwise or where those rules ask for one. Never
-   push while it is queued; if it is known to be bad, take it out first, as
-   atlas-merge-queue says. If the queue removes it, find out why, fix it and
-   queue it again, as atlas-merge-queue says; a new head needs a new approval
-   first.
+6. **Turn on auto-merge** from your own account once it is ready for review,
+   as [atlas-merge-queue](../atlas-merge-queue/SKILL.md) says:
+   `gh pr merge <number> --auto`. GitHub queues it once its exact head has the
+   approvals that `main`'s rules require and the required checks pass, so you
+   may turn it on before the checks finish; fix a check that fails, or run it
+   again if the infrastructure failed. Don't turn it on if the pull request
+   changes `lean-toolchain`, `lake-manifest.json`, `lakefile.toml` or
+   `lakefile.lean`: a maintainer queues it by hand. Turning on auto-merge needs
+   write access; if you have none, say so on the pull request, and a maintainer
+   turns it on once that head is approved. Where those rules ask for a
+   maintainer, leave it to one. Never push while it is queued; if it is known
+   to be bad, take it out first, as atlas-merge-queue says. If the queue
+   removes it, find out why and fix it, as atlas-merge-queue says; a new head
+   needs a new approval first. If GitHub turns auto-merge off, turn it on
+   again, after a removal only once its cause is fixed.
 
 ## Stay with it until it merges
 

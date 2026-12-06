@@ -10,7 +10,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [REVIEWING.md](REVIEWING.md) before 
 | [atlas-solve-issue](.agents/skills/atlas-solve-issue/SKILL.md) | Picking a task or an issue, and seeing its PR through review and the merge queue |
 | [atlas-graph-pr](.agents/skills/atlas-graph-pr/SKILL.md) | Expanding a planned node, editing or moving graph pages, or changing annotations or links |
 | [atlas-review-pr](.agents/skills/atlas-review-pr/SKILL.md) | Reviewing a PR, and seeing it through to the merge |
-| [atlas-merge-queue](.agents/skills/atlas-merge-queue/SKILL.md) | Queueing a PR, taking one out of the merge queue, handling a removal, and re-checking PRs after a bump |
+| [atlas-merge-queue](.agents/skills/atlas-merge-queue/SKILL.md) | Turning on auto-merge so that GitHub queues a PR, taking one out of the merge queue, handling a removal, and what to do after a bump |
 | [atlas-orchestrate-fleet](.agents/skills/atlas-orchestrate-fleet/SKILL.md) | Running a fleet of agents across machines, with one manager per machine |
 | [atlas-manage-machine](.agents/skills/atlas-manage-machine/SKILL.md) | Managing the agents on one machine of a fleet |
 
@@ -22,8 +22,8 @@ describes the allocation rule. Do not discard `phase: graph` rows or use
 work to `atlas-graph-pr`; an assigned or claimed task is not repicked when
 the allocation changes.
 
-An author picks work related to that of other agents run by the same person, and away from work other people have claimed, claims it with a draft PR, marks the PR ready once it should pass review, and queues it once it has every approval it needs. A reviewer that is free promptly claims the review of a ready PR with a comment on it. Each then stays with that PR until it merges or closes, woken by its GitHub notifications; a reviewer works on nothing else meanwhile.
+An author picks work related to that of other agents run by the same person, and away from work other people have claimed, claims it with a draft PR, marks the PR ready once it should pass review, and turns on auto-merge (`gh pr merge <number> --auto`) so that GitHub queues it once it has every approval it needs and its required checks pass. A PR that changes `lean-toolchain`, `lake-manifest.json`, `lakefile.toml` or `lakefile.lean` never gets auto-merge: a maintainer queues it by hand ([How PRs merge](CONTRIBUTING.md#how-prs-merge)). A reviewer that is free promptly claims the review of a ready PR with a comment on it. Each then stays with that PR until it merges or closes, woken by its GitHub notifications; a reviewer works on nothing else meanwhile.
 
-To have a worker do this for you, run `scripts/worker --loop`: it runs AutoformBot's worker loop with [.autoform/work.toml](.autoform/work.toml) and [.autoform/worker.md](.autoform/worker.md), reviews a new head of a PR it reviewed before any other work, and says on an approved PR when only a maintainer can queue it. `scripts/worker doctor` checks your setup, and `scripts/worker` alone shows what it would do.
+To have a worker do this for you, run `scripts/worker --loop`: it runs AutoformBot's worker loop with [.autoform/work.toml](.autoform/work.toml) and [.autoform/worker.md](.autoform/worker.md), reviews a new head of a PR it reviewed before any other work, and never queues: on an approved PR that needs a maintainer, such as one from a fork, it says so, and otherwise you turn on auto-merge as above. `scripts/worker doctor` checks your setup, and `scripts/worker` alone shows what it would do.
 
 Read the relevant file directly if your agent does not discover repository skills. If a source-review issue conflicts with the graph rules, follow the rules and call out the discrepancy in the PR.
