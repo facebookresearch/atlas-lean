@@ -51,9 +51,7 @@ public import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPosition
 
 Statements from Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position
 in Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5
-(arXiv:2410.12173, TeX source read for the definitions). The theorem
-`letterPosition_diff_codings_iff_fibonacci` is proved in
-`MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPositionDiffCodingsIffFibonacci`.
+(arXiv:2410.12173, TeX source read for the definitions).
 
 Conventions. An infinite binary word `w = ℓ₀ ℓ₁ ℓ₂ ⋯` is a function `ℕ → Bool`, with the
 letter `a` encoded as `true` and `b` as `false`. The paper's `𝒲` (both letters occur
