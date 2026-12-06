@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Epidemiology.SEPIAModel
+import Mathlib.Tactic.Ring
 
 /-! # Tests for the SEPIA compartmental model -/
 
