@@ -59,10 +59,11 @@ and the question are those of PARTITION INTO CLIQUES
 (`PartitionIntoCliques.PartitionIntoCliquesInstance`, `PartitionIntoCliques.Graph`,
 `PartitionIntoCliques.WellFormed`, `PartitionIntoCliques.PartitionIntoCliquesFeasible`: a block map
 `c : V → Fin k` for some `k ≤ K` whose blocks are cliques; empty blocks are allowed and harmless);
-this module adds claw-freeness to well-formedness. Claw-freeness is MathlibExt's
-`SimpleGraph.IsClawFree` (from `MathlibExt.Combinatorics.SimpleGraph.ClawFreeIndependencePoly`, as
-in `PolarityClawFreeWanted`): no vertex `c` with three distinct, pairwise non-adjacent neighbours
-`l₁, l₂, l₃`, equivalently (`SimpleGraph.isClawFree_iff_not_isIndContained`) no induced `K₁,₃`.
+`PartitionIntoCliquesClawFreeDefs` adds claw-freeness to well-formedness. Claw-freeness is
+MathlibExt's `SimpleGraph.IsClawFree` (from
+`MathlibExt.Combinatorics.SimpleGraph.ClawFreeIndependencePoly`, as in `PolarityClawFreeWanted`): no
+vertex `c` with three distinct, pairwise non-adjacent neighbours `l₁, l₂, l₃`, equivalently
+(`SimpleGraph.isClawFree_iff_not_isIndContained`) no induced `K₁,₃`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

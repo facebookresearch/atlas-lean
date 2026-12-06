@@ -61,9 +61,9 @@ def withPattern (m : ℕ) (hs : List (ℕ × ℕ)) (i : PerfectHPackingInstance)
     PartitionIntoIsomorphicSubgraphs.PartitionIntoIsomorphicSubgraphsInstance :=
   (i.1, i.2, m, hs)
 
-/-- A pattern `H = (m, hs)` for which the theorem is stated: `hs` is a simple edge list on
-`Fin m` (no duplicate edges in either orientation, no self-loops, endpoints in range), and `H`
-has a connected component with at least 3 vertices. -/
+/-- A pattern `H = (m, hs)` for which the statements of `PerfectHPackingWanted` are stated: `hs` is
+a simple edge list on `Fin m` (no duplicate edges in either orientation, no self-loops, endpoints in
+range), and `H` has a connected component with at least 3 vertices. -/
 def ValidPattern (m : ℕ) (hs : List (ℕ × ℕ)) : Prop :=
   (hs.Nodup ∧ ∀ e ∈ hs, e.1 < m ∧ e.2 < m ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ hs) ∧
     ∃ c : (Cslib.Complexity.Karp.edgeGraph m hs).ConnectedComponent, 3 ≤ c.supp.ncard

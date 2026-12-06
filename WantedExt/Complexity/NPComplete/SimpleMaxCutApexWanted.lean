@@ -50,7 +50,7 @@ covers graphs not contractible to `K₅`; apex graphs are the next step.
 This is the restriction of SIMPLE MAX CUT ([ND16]; MAXIMUM CUT with unit weights,
 `CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question already counts edges) to apex
 graphs, with `K` positive as in [ND16]. The instance, the simple-edge-list conditions and the
-question are those of that module, reused here, as in
+question are those of that module, reused in `SimpleMaxCutApexDefs`, as in
 `WantedExt.Complexity.NPComplete.SimpleMaxCutDegreeThreeWanted`. `G - v` is the subgraph
 induced on the other vertices (`SimpleGraph.induce`), and planarity is the shared MathlibExt
 predicate `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing, equivalent to planarity

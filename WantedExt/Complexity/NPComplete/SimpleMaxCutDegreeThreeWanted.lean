@@ -40,8 +40,8 @@ at least `K` edges of `E` have one endpoint in `V₁` and one endpoint in `V₂`
 This is the restriction of MAXIMUM CUT with unit weights
 (`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question already counts edges) to
 graphs of maximum degree 3. The instance, the simple-edge-list conditions, and the question
-are those of that module, reused here; the degree bound uses Mathlib's `SimpleGraph.degree`
-on `Cslib.Complexity.Karp.edgeGraph`.
+are those of that module, reused in `SimpleMaxCutDegreeThreeDefs`; the degree bound uses Mathlib's
+`SimpleGraph.degree` on `Cslib.Complexity.Karp.edgeGraph`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
