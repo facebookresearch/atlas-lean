@@ -1,5 +1,17 @@
 # Contextual Bandits and Bellman Complexity Measures
 
+- [History](history.md)
+- [History Policy](history-policy.md)
+- [Dynamics](dynamics.md)
+- [Append History](append-history.md)
+- [History Law](history-law.md)
+- [Contextual Decision Process](contextual-decision-process.md)
+- [Action Value Function](action-value-function.md)
+- [Continuation](continuation.md)
+- [Reactive Policy](reactive-policy.md)
+- [Hybrid Policy](hybrid-policy.md)
+- [Tested Law](tested-law.md)
+- [Bellman Factorizes](bellman-factorizes.md)
 - [Contextual decision processes and Bellman rank](bellman-rank.md)
 - [Eluder dimension](eluder-dimension.md)
 - [Eluder dimension of linear models](eluder-dimension-of-linear-models.md)
