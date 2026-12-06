@@ -12,7 +12,9 @@ With $\Sigma^{*\checkmark} = \Sigma^* \cup \{ s ^\frown \langle \checkmark \rang
 
 A process $P$ of a labelled transition system is represented in $\mathcal{N}$ by $(\mathrm{failures}_\bot(P), \mathrm{divergences}(P))$. Failures-divergences refinement is reverse containment, $(F, D) \sqsubseteq_{FD} (F', D')$ if and only if $F \supseteq F'$ and $D \supseteq D'$, and its least element is $\bot_{\mathcal{N}} = (\Sigma^{*\checkmark} \times \mathcal{P}(\Sigma^{\checkmark}), \Sigma^{*\checkmark})$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Traces, failures and divergences of a process](traces-failures-and-divergences-of-a-process.md)
 
