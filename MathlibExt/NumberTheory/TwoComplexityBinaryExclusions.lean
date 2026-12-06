@@ -26,15 +26,19 @@ through existing set bits. Thus the exclusion also works when exponents coincide
 for a positive even number with at least five distinct powers in its binary expansion, the
 2-complexity is at least its real base-2 logarithm plus two. The binary exclusions and the
 sum-of-two-powers formula also give the exact 2-complexity of $2^m \cdot 6^r$ for natural numbers
-$m$ and $1 \le r \le 7$.
+$m$ and $r$ with $1 \le r \le 7$. For natural numbers $m$ and $r$ with $8 \le r \le 9$, the
+2-complexity is between $m + 3r - 1$ and $m + 3r$.
 
 ## References
 
 * Pengcheng Zhang, *The 2-Complexity of Even Positive Integers*, INTEGERS 24 (2024),
   Article A109, pp. 1–11, Corollaries 3 and 4 (the five-power clause is in Corollary 4, p. 9).
   For the powers of six, see Proposition 5 (p. 9) and Theorem 2(1) (p. 2), using Lemma 3
-  and Corollaries 2 and 4.
+  and Corollaries 2 and 4. The shared estimates for binary shifts also give the bounds for
+  powers of ten in Proposition 6 (pp. 9–10).
   <https://math.colgate.edu/~integers/y109/y109.pdf>
+* ATLAS: the shifted-power estimates generalize the private proofs in
+  `MathlibExt.NumberTheory.TwoComplexityTenPowFive`.
 -/
 
 set_option autoImplicit false
@@ -95,6 +99,18 @@ public theorem not_twoComplexity_forms_of_four_lt_bitIndices_length {m n : ℕ}
     · exact hsum [m, m - 3, a, a - 1] (by simp) (by simpa [add_assoc] using heq)
     · exact hsum [m, m - 5, m - 6, m - 7] (by simp) (by simpa [add_assoc] using heq)
 
+private theorem logb_two_add_two_le_of_four_lt_bitIndices_length {n : ℕ}
+    (h2n : 2 ∣ n) (hn : 1 ≤ n) (hbits : 4 < n.bitIndices.length) :
+    Real.logb 2 n + 2 ≤ (complexityL 2 n : ℝ) := by
+  let m := Nat.log 2 n
+  obtain ⟨hpow, hform⟩ := not_twoComplexity_forms_of_four_lt_bitIndices_length (m := m) hbits
+  have hlo : 2 ^ m < n := by
+    refine lt_of_le_of_ne (Nat.pow_log_le_self 2 (by omega)) ?_
+    intro heq
+    rw [← heq, Nat.bitIndices_two_pow] at hbits
+    simp at hbits
+  exact logb_two_add_two_le m n h2n hn hlo (Nat.lt_pow_succ_log_self (by decide) n).le hpow hform
+
 /-- **Lower bound for the 2-complexity of even sums of five or more distinct powers of two.**
 Write $\|n\|_2$ for the 2-complexity of $n$. Let $n \ge 1$ be an even natural number and let $S$
 be a finite set of natural numbers with at least five elements such that $n = \sum_{e \in S} 2^e$.
@@ -114,23 +130,48 @@ public theorem logb_two_add_two_le_of_five_powers (n : ℕ)
   have hbits : 4 < n.bitIndices.length := by
     rw [hsum, Nat.bitIndices_sum_map_two_pow s.sortedLT_sort, Finset.length_sort]
     exact hcard
-  let m := Nat.log 2 n
-  obtain ⟨hpow, hform⟩ := not_twoComplexity_forms_of_four_lt_bitIndices_length (m := m) hbits
-  have hlo : 2 ^ m < n := by
-    refine lt_of_le_of_ne (Nat.pow_log_le_self 2 (by omega)) ?_
-    intro heq
-    rw [← heq, Nat.bitIndices_two_pow] at hbits
-    simp at hbits
-  exact logb_two_add_two_le m n h2n hn hlo (Nat.lt_pow_succ_log_self (by decide) n).le hpow hform
+  exact logb_two_add_two_le_of_four_lt_bitIndices_length h2n hn hbits
 
-private theorem canBuild_six_pow (r : ℕ) (hr : 1 ≤ r) : CanBuild 2 (3 * r) (6 ^ r) := by
-  have h6 : CanBuild 2 3 6 := (CanBuild.base.mul CanBuild.base).add CanBuild.base
-  induction r with
-  | zero => omega
-  | succ r ih =>
-    cases r with
-    | zero => simpa using h6
-    | succ r => simpa only [pow_succ, Nat.mul_succ] using (ih (by omega)).mul h6
+-- A strict bound on the logarithm rules out the next integer cost as well.
+private theorem add_succ_le_complexityL_of_logb_two {e n c : ℕ} (h : 2 ^ e < n)
+    (hle : Real.logb 2 n + c ≤ (complexityL 2 n : ℝ)) : e + c + 1 ≤ complexityL 2 n := by
+  have hpos := (Nat.two_pow_pos _).trans h
+  have hlog : (e : ℝ) < Real.logb 2 n := by
+    rw [Real.lt_logb_iff_rpow_lt (by norm_num) (by exact_mod_cast hpos), Real.rpow_natCast]
+    exact_mod_cast h
+  exact_mod_cast (show (e : ℝ) + c < (complexityL 2 n : ℝ) by linarith)
+
+/-- **A lower bound after a binary shift.** Let $m$, $d$ and $n$ be natural numbers. If $n$ is
+even, has at least five set bits, and exceeds $2^d$, then the 2-complexity of $2^m n$ is at least
+$m + d + 3$. -/
+public theorem le_complexityL_two_pow_mul_of_four_lt_bitIndices_length (m d n : ℕ)
+    (h2n : 2 ∣ n) (hlo : 2 ^ d < n) (hbits : 4 < n.bitIndices.length) :
+    m + d + 3 ≤ complexityL 2 (2 ^ m * n) := by
+  have hlo' : 2 ^ (m + d) < 2 ^ m * n := by
+    rw [pow_add]
+    exact Nat.mul_lt_mul_of_pos_left hlo (Nat.two_pow_pos m)
+  have hbits' : 4 < (2 ^ m * n).bitIndices.length := by
+    rwa [Nat.bitIndices_two_pow_mul, List.length_map]
+  have hle := logb_two_add_two_le_of_four_lt_bitIndices_length
+    (dvd_mul_of_dvd_right h2n _) ((Nat.two_pow_pos _).trans hlo') hbits'
+  exact add_succ_le_complexityL_of_logb_two (c := 2) hlo' (by exact hle)
+
+/-- **An upper bound for shifted powers.** Let $m$, $r$, $k$ and $n$ be natural numbers with
+$r \ge 1$. If $n$ can be built with $k$ copies of two, then $2^m n^r$ has 2-complexity at most
+$m + kr$. -/
+public theorem complexityL_two_pow_mul_pow_le_of_canBuild {k n : ℕ} (h : CanBuild 2 k n)
+    (m r : ℕ) (hr : 1 ≤ r) : complexityL 2 (2 ^ m * n ^ r) ≤ m + k * r := by
+  have hpow : CanBuild 2 (k * r) (n ^ r) := by
+    induction r, hr using Nat.le_induction with
+    | base => simpa only [mul_one, pow_one] using h
+    | succ r _ ih => simpa only [Nat.mul_succ, pow_succ] using ih.mul h
+  apply complexityL_min_le
+  cases m with
+  | zero => simpa only [pow_zero, one_mul, zero_add] using hpow
+  | succ m => exact (canBuild_max 2 (m + 1) (by decide) (by omega)).1.mul hpow
+
+private theorem canBuild_six : CanBuild 2 3 6 :=
+  (CanBuild.base.mul CanBuild.base).add CanBuild.base
 
 /-- **The 2-complexity of $2^m \cdot 6^r$ for $1 \le r \le 7$.** Write $\|n\|_2$ for the
 $2$-complexity of $n$. For all natural numbers $m$ and $r$ with $1 \le r \le 7$, one has
@@ -142,57 +183,29 @@ public theorem complexityL_two_pow_mul_six_pow_eq (m r : ℕ)
     (hr1 : 1 ≤ r) (hr2 : r ≤ 7) :
     complexityL 2 (2 ^ m * 6 ^ r) = m + 3 * r := by
   by_cases hr : 3 ≤ r
-  · apply le_antisymm
-    · apply complexityL_min_le
-      have h := canBuild_six_pow r hr1
-      cases m with
-      | zero => simpa only [pow_zero, one_mul, zero_add] using h
-      | succ m => exact (canBuild_max 2 (m + 1) (by decide) (by omega)).1.mul h
-    · let n := 2 ^ m * 6 ^ r
-      let s : ℕ := if r ≤ 4 then 1 else 2
-      let d := 3 * r - s - 1
-      -- The needed logarithmic offset is one for r = 3, 4 and two for r = 5, 6, 7.
-      have hlo : 2 ^ (m + d) < n := by
-        dsimp only [n]
+  · refine le_antisymm (complexityL_two_pow_mul_pow_le_of_canBuild canBuild_six m r hr1) ?_
+    have heven : 2 ∣ (6 : ℕ) ^ r := dvd_pow (by decide) (by omega)
+    by_cases hs : r ≤ 4
+    · let d := 3 * r - 2
+      have hlo : 2 ^ (m + d) < 2 ^ m * 6 ^ r := by
         rw [pow_add]
         apply Nat.mul_lt_mul_of_pos_left _ (Nat.two_pow_pos m)
-        dsimp only [d, s]
+        dsimp only [d]
         interval_cases r <;> decide
-      have hhi : n ≤ 2 ^ (m + d + 1) := by
-        dsimp only [n]
-        rw [add_assoc, pow_add]
-        apply Nat.mul_le_mul_left
-        dsimp only [d, s]
+      have hbits : 2 < (2 ^ m * 6 ^ r).bitIndices.length := by
+        rw [Nat.bitIndices_two_pow_mul, List.length_map]
         interval_cases r <;> decide
-      have heven : 2 ∣ n := dvd_mul_of_dvd_right (dvd_pow (by decide) (by omega)) _
-      have hpos : 0 < n := (Nat.two_pow_pos _).trans hlo
-      have hlower : Real.logb 2 n + s ≤ (complexityL 2 n : ℝ) := by
-        dsimp only [s]
-        split_ifs with hs
-        · have hbits : 2 < n.bitIndices.length := by
-            dsimp only [n]
-            rw [Nat.bitIndices_two_pow_mul, List.length_map]
-            interval_cases r <;> decide
-          rw [Nat.cast_one]
-          apply logb_two_add_one_le n heven hpos
+      have hbound := logb_two_add_one_le _ (dvd_mul_of_dvd_right heven _)
+        ((Nat.two_pow_pos _).trans hlo) (by
           rintro ⟨a, b, _, heq⟩
           rw [heq] at hbits
-          exact hbits.not_ge (by simpa using length_bitIndices_sum_two_pow_le [a, b])
-        · rw [Nat.cast_ofNat]
-          have hbits : 4 < n.bitIndices.length := by
-            dsimp only [n]
-            rw [Nat.bitIndices_two_pow_mul, List.length_map]
-            have : 5 ≤ r := by omega
-            interval_cases r <;> decide
-          obtain ⟨hpow, hform⟩ := not_twoComplexity_forms_of_four_lt_bitIndices_length hbits
-          exact logb_two_add_two_le (m + d) n heven hpos hlo hhi hpow hform
-      have hlog : ((m + d : ℕ) : ℝ) < Real.logb 2 n := by
-        rw [Real.lt_logb_iff_rpow_lt (by norm_num) (by exact_mod_cast hpos), Real.rpow_natCast]
-        exact_mod_cast hlo
-      have hcost : m + d + s < complexityL 2 n := by
-        exact_mod_cast (show (((m + d : ℕ) : ℝ) + s) < (complexityL 2 n : ℝ) by linarith)
-      have hs : s ≤ 2 := by dsimp only [s]; split_ifs <;> decide
-      change m + 3 * r ≤ complexityL 2 n
+          exact hbits.not_ge (by simpa using length_bitIndices_sum_two_pow_le [a, b]))
+      have hcost := add_succ_le_complexityL_of_logb_two (c := 1) hlo (by simpa using hbound)
+      dsimp only [d] at hcost
+      omega
+    · let d := 3 * r - 3
+      have hcost := le_complexityL_two_pow_mul_of_four_lt_bitIndices_length m d (6 ^ r) heven
+        (by dsimp only [d]; interval_cases r <;> decide) (by interval_cases r <;> decide)
       dsimp only [d] at hcost
       omega
   · have hr' : r = 1 ∨ r = 2 := by omega
@@ -207,5 +220,24 @@ public theorem complexityL_two_pow_mul_six_pow_eq (m r : ℕ)
       rw [hn]
       simpa only [← Nat.add_assoc] using
         complexityL_pow_add_pow 2 (m + 5) (m + 2) (by decide) (by omega) (by omega)
+
+/-- **Bounds for the 2-complexity of $2^m \cdot 6^r$ when $8 \le r \le 9$.** Write $\|n\|_2$ for
+the $2$-complexity of $n$. For all natural numbers $m$ and $r$ with $8 \le r \le 9$, one has
+$m + 3r - 1 \le \|2^m \cdot 6^r\|_2 \le m + 3r$.
+
+Source: Pengcheng Zhang, "The 2-Complexity of Even Positive
+Integers", Proposition 5 and Theorem 2. -/
+public theorem complexityL_two_pow_mul_six_pow_bounds
+    (m r : ℕ) (hr1 : 8 ≤ r) (hr2 : r ≤ 9) :
+    m + 3 * r - 1 ≤ complexityL 2 (2 ^ m * 6 ^ r) ∧
+      complexityL 2 (2 ^ m * 6 ^ r) ≤ m + 3 * r
+    := by
+  refine ⟨?_, complexityL_two_pow_mul_pow_le_of_canBuild canBuild_six m r (by omega)⟩
+  let d := 3 * r - 4
+  have heven : 2 ∣ (6 : ℕ) ^ r := dvd_pow (by decide) (by omega)
+  have hcost := le_complexityL_two_pow_mul_of_four_lt_bitIndices_length m d (6 ^ r) heven
+    (by dsimp only [d]; interval_cases r <;> decide) (by interval_cases r <;> decide)
+  dsimp only [d] at hcost
+  omega
 
 end MathlibExt.NumberTheory.TwoComplexityWanted

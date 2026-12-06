@@ -35,47 +35,28 @@ namespace MathlibExt.NumberTheory.SuperMZumkellerWanted
 
 open Finset
 
+/-- For any decidable proposition `c`, the sum of the `e ≤ 4 * m` such that `e % 4 ∈ {0, 1}` holds
+exactly when `c` holds is `m * (4 * m + 1)`. -/
+private theorem sum_ite_range_iff (m : ℕ) (c : Prop) [Decidable c] :
+    ∑ e ∈ Finset.range (4 * m + 1),
+      (if (e % 4 = 0 ∨ e % 4 = 1) ↔ c then e else 0) = m * (4 * m + 1) := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    have hstep : 4 * (m + 1) + 1 = (4 * m + 1) + 4 := by ring
+    rw [hstep, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_succ, ih]
+    by_cases hc : c <;> simp [hc] <;> ring
+
 private theorem sum_ite_good_range (m : ℕ) :
     ∑ e ∈ Finset.range (4 * m + 1),
       (if e % 4 = 0 ∨ e % 4 = 1 then e else 0) = m * (4 * m + 1) := by
-  induction m with
-  | zero => decide
-  | succ m ih =>
-    have hstep : 4 * (m + 1) + 1 = (4 * m + 1) + 4 := by ring
-    rw [hstep]
-    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-      Finset.sum_range_succ]
-    have h1 : (if (4 * m + 1) % 4 = 0 ∨ (4 * m + 1) % 4 = 1 then 4 * m + 1 else 0)
-        = 4 * m + 1 := ite_eq_left (Or.inr (by omega))
-    have h2 : (if (4 * m + 2) % 4 = 0 ∨ (4 * m + 2) % 4 = 1 then 4 * m + 2 else 0)
-        = 0 := ite_eq_right (by omega)
-    have h3 : (if (4 * m + 3) % 4 = 0 ∨ (4 * m + 3) % 4 = 1 then 4 * m + 3 else 0)
-        = 0 := ite_eq_right (by omega)
-    have h4 : (if (4 * m + 4) % 4 = 0 ∨ (4 * m + 4) % 4 = 1 then 4 * m + 4 else 0)
-        = 4 * m + 4 := ite_eq_left (Or.inl (by omega))
-    rw [h1, h2, h3, h4, ih]
-    ring
+  simpa using sum_ite_range_iff m True
 
 private theorem sum_ite_not_good_range (m : ℕ) :
     ∑ e ∈ Finset.range (4 * m + 1),
       (if ¬(e % 4 = 0 ∨ e % 4 = 1) then e else 0) = m * (4 * m + 1) := by
-  induction m with
-  | zero => decide
-  | succ m ih =>
-    have hstep : 4 * (m + 1) + 1 = (4 * m + 1) + 4 := by ring
-    rw [hstep]
-    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
-      Finset.sum_range_succ]
-    have h1 : (if ¬((4 * m + 1) % 4 = 0 ∨ (4 * m + 1) % 4 = 1) then 4 * m + 1 else 0)
-        = 0 := ite_eq_right (by omega)
-    have h2 : (if ¬((4 * m + 2) % 4 = 0 ∨ (4 * m + 2) % 4 = 1) then 4 * m + 2 else 0)
-        = 4 * m + 2 := ite_eq_left (by omega)
-    have h3 : (if ¬((4 * m + 3) % 4 = 0 ∨ (4 * m + 3) % 4 = 1) then 4 * m + 3 else 0)
-        = 4 * m + 3 := ite_eq_left (by omega)
-    have h4 : (if ¬((4 * m + 4) % 4 = 0 ∨ (4 * m + 4) % 4 = 1) then 4 * m + 4 else 0)
-        = 0 := ite_eq_right (by omega)
-    rw [h1, h2, h3, h4, ih]
-    ring
+  simpa using sum_ite_range_iff m False
 
 private def goodResidue (d p : ℕ) : Prop := d.factorization p % 4 = 0 ∨ d.factorization p % 4 = 1
 
@@ -87,119 +68,49 @@ private theorem sum_filter_good_prime_pow (q m : ℕ) (hq : q.Prime) :
     ∑ a ∈ (q ^ (4 * m)).divisors.filter (fun a => goodResidue a q),
       a.factorization q = m * (4 * m + 1) := by
   rw [Finset.sum_filter, Nat.sum_divisors_prime_pow hq]
-  have hpt : ∀ x : ℕ, (if goodResidue (q ^ x) q then (q ^ x).factorization q else 0)
-      = (if x % 4 = 0 ∨ x % 4 = 1 then x else 0) := by
-    intro x
-    have hfx : (q ^ x).factorization q = x := Nat.factorization_pow_self hq
-    simp only [goodResidue, hfx]
-  exact (Finset.sum_congr rfl (fun x _ => hpt x)).trans (sum_ite_good_range m)
+  simpa only [goodResidue, Nat.factorization_pow_self hq] using sum_ite_good_range m
 
 private theorem sum_filter_not_good_prime_pow (q m : ℕ) (hq : q.Prime) :
     ∑ a ∈ (q ^ (4 * m)).divisors.filter (fun a => ¬goodResidue a q),
       a.factorization q = m * (4 * m + 1) := by
   rw [Finset.sum_filter, Nat.sum_divisors_prime_pow hq]
-  have hpt : ∀ x : ℕ, (if ¬goodResidue (q ^ x) q then (q ^ x).factorization q else 0)
-      = (if ¬(x % 4 = 0 ∨ x % 4 = 1) then x else 0) := by
-    intro x
-    have hfx : (q ^ x).factorization q = x := Nat.factorization_pow_self hq
-    simp only [goodResidue, hfx]
-  exact (Finset.sum_congr rfl (fun x _ => hpt x)).trans (sum_ite_not_good_range m)
+  simpa only [goodResidue, Nat.factorization_pow_self hq] using sum_ite_not_good_range m
+
+/-- Adding the indicator of a decidable proposition `g` to `R` gives an even number exactly when
+`g` holds iff `R` is odd. -/
+private theorem add_ite_mod_two_eq_zero_iff (R : ℕ) (g : Prop) [Decidable g] :
+    (R + (if g then 1 else 0)) % 2 = 0 ↔ (g ↔ R % 2 = 1) := by
+  have hodd : Odd (if g then (1 : ℕ) else 0) ↔ g := by
+    by_cases hg : g <;> simp [hg, Nat.odd_iff]
+  rw [← Nat.even_iff, Nat.add_comm R, Nat.even_add', hodd, Nat.odd_iff]
 
 private theorem inner_sum_even_pos (q m R : ℕ) (hq : q.Prime) (hR : R % 2 = 0) :
     (∑ a ∈ (q ^ (4 * m)).divisors,
       (if (R + (if goodResidue a q then 1 else 0)) % 2 = 0 then a.factorization q
         else 0)) = m * (4 * m + 1) := by
-  have hiff : ∀ a : ℕ, ((R + (if goodResidue a q then 1 else 0)) % 2 = 0) ↔
-      ¬goodResidue a q := by
-    intro a
-    by_cases h : goodResidue a q
-    · rw [ite_eq_left h]
-      have hfalse : ¬(R + 1) % 2 = 0 := by omega
-      simp [hfalse, h]
-    · rw [ite_eq_right h]
-      simp [hR, h]
-  have hsum : (∑ a ∈ (q ^ (4 * m)).divisors,
-        (if (R + (if goodResidue a q then 1 else 0)) % 2 = 0 then a.factorization q
-          else 0))
-      = ∑ a ∈ (q ^ (4 * m)).divisors.filter (fun a => ¬goodResidue a q),
-        a.factorization q := by
-    rw [Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro a _
-    simp only [hiff a]
-  exact hsum.trans (sum_filter_not_good_prime_pow q m hq)
+  rw [← Finset.sum_filter]
+  simpa [add_ite_mod_two_eq_zero_iff, hR] using sum_filter_not_good_prime_pow q m hq
 
 private theorem inner_sum_even_neg (q m R : ℕ) (hq : q.Prime) (hR : R % 2 = 0) :
     (∑ a ∈ (q ^ (4 * m)).divisors,
       (if ¬(R + (if goodResidue a q then 1 else 0)) % 2 = 0 then a.factorization q
         else 0)) = m * (4 * m + 1) := by
-  have hiff : ∀ a : ℕ, (¬(R + (if goodResidue a q then 1 else 0)) % 2 = 0) ↔
-      goodResidue a q := by
-    intro a
-    by_cases h : goodResidue a q
-    · rw [ite_eq_left h]
-      have hfalse : ¬(R + 1) % 2 = 0 := by omega
-      simp [hfalse, h]
-    · rw [ite_eq_right h]
-      simp [hR, h]
-  have hsum : (∑ a ∈ (q ^ (4 * m)).divisors,
-        (if ¬(R + (if goodResidue a q then 1 else 0)) % 2 = 0 then a.factorization q
-          else 0))
-      = ∑ a ∈ (q ^ (4 * m)).divisors.filter (fun a => goodResidue a q),
-        a.factorization q := by
-    rw [Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro a _
-    simp only [hiff a]
-  exact hsum.trans (sum_filter_good_prime_pow q m hq)
+  rw [← Finset.sum_filter]
+  simpa [add_ite_mod_two_eq_zero_iff, hR] using sum_filter_good_prime_pow q m hq
 
 private theorem inner_sum_odd_pos (q m R : ℕ) (hq : q.Prime) (hR : R % 2 = 1) :
     (∑ a ∈ (q ^ (4 * m)).divisors,
       (if (R + (if goodResidue a q then 1 else 0)) % 2 = 0 then a.factorization q
         else 0)) = m * (4 * m + 1) := by
-  have hiff : ∀ a : ℕ, ((R + (if goodResidue a q then 1 else 0)) % 2 = 0) ↔
-      goodResidue a q := by
-    intro a
-    by_cases h : goodResidue a q
-    · rw [ite_eq_left h]
-      have htrue : (R + 1) % 2 = 0 := by omega
-      simp [htrue, h]
-    · rw [ite_eq_right h]
-      simp [hR, h]
-  have hsum : (∑ a ∈ (q ^ (4 * m)).divisors,
-        (if (R + (if goodResidue a q then 1 else 0)) % 2 = 0 then a.factorization q
-          else 0))
-      = ∑ a ∈ (q ^ (4 * m)).divisors.filter (fun a => goodResidue a q),
-        a.factorization q := by
-    rw [Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro a _
-    simp only [hiff a]
-  exact hsum.trans (sum_filter_good_prime_pow q m hq)
+  rw [← Finset.sum_filter]
+  simpa [add_ite_mod_two_eq_zero_iff, hR] using sum_filter_good_prime_pow q m hq
 
 private theorem inner_sum_odd_neg (q m R : ℕ) (hq : q.Prime) (hR : R % 2 = 1) :
     (∑ a ∈ (q ^ (4 * m)).divisors,
       (if ¬(R + (if goodResidue a q then 1 else 0)) % 2 = 0 then a.factorization q
         else 0)) = m * (4 * m + 1) := by
-  have hiff : ∀ a : ℕ, (¬(R + (if goodResidue a q then 1 else 0)) % 2 = 0) ↔
-      ¬goodResidue a q := by
-    intro a
-    by_cases h : goodResidue a q
-    · rw [ite_eq_left h]
-      have htrue : (R + 1) % 2 = 0 := by omega
-      simp [htrue, h]
-    · rw [ite_eq_right h]
-      simp [hR, h]
-  have hsum : (∑ a ∈ (q ^ (4 * m)).divisors,
-        (if ¬(R + (if goodResidue a q then 1 else 0)) % 2 = 0 then a.factorization q
-          else 0))
-      = ∑ a ∈ (q ^ (4 * m)).divisors.filter (fun a => ¬goodResidue a q),
-        a.factorization q := by
-    rw [Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro a _
-    simp only [hiff a]
-  exact hsum.trans (sum_filter_not_good_prime_pow q m hq)
+  rw [← Finset.sum_filter]
+  simpa [add_ite_mod_two_eq_zero_iff, hR] using sum_filter_not_good_prime_pow q m hq
 
 private def splitSet (S : ℕ) : Finset ℕ :=
   (S ^ 4).divisors.filter fun d =>
@@ -349,48 +260,29 @@ private theorem sum_factorization_mem_primeFactors (S q : ℕ) (hS : S ≠ 0)
     intro g
     rw [hdiv, Finset.sum_image hcop.mul_injOn_divisors, Finset.sum_product,
       Finset.sum_comm]
-  have hsplit : splitSet S = (S ^ 4).divisors.filter
-      (fun d => ((S ^ 4).primeFactors.filter (goodResidue d)).card % 2 = 0) := rfl
-  have hA_eq : (∑ d ∈ splitSet S, d.factorization q)
+  have hsum_parity : ∀ (C : ℕ → Prop) [DecidablePred C],
+      (∑ d ∈ (S ^ 4).divisors.filter
+        (fun d => C (((S ^ 4).primeFactors.filter (goodResidue d)).card)), d.factorization q)
       = ∑ b ∈ M.divisors, ∑ a ∈ Q.divisors,
-        (if ((M.primeFactors.filter (goodResidue b)).card
-            + (if goodResidue a q then 1 else 0)) % 2 = 0 then a.factorization q
+        (if C ((M.primeFactors.filter (goodResidue b)).card
+            + (if goodResidue a q then 1 else 0)) then a.factorization q
           else 0) := by
-    rw [hsplit, Finset.sum_filter, hsum2]
+    intro C _
+    rw [Finset.sum_filter, hsum2]
     apply Finset.sum_congr rfl
     intro b hb
     apply Finset.sum_congr rfl
     intro a ha
     simp only [hfactmul a ha b hb, hcnt a ha b hb]
   have hsdiff : (S ^ 4).divisors \ splitSet S = (S ^ 4).divisors.filter
-      (fun d => ¬((S ^ 4).primeFactors.filter (goodResidue d)).card % 2 = 0) := by
-    rw [hsplit]
-    ext d
-    simp only [Finset.mem_sdiff, Finset.mem_filter]
-    by_cases hd : d ∈ (S ^ 4).divisors <;> simp [hd]
-  have hC_eq : (∑ d ∈ (S ^ 4).divisors \ splitSet S, d.factorization q)
-      = ∑ b ∈ M.divisors, ∑ a ∈ Q.divisors,
-        (if ¬((M.primeFactors.filter (goodResidue b)).card
-            + (if goodResidue a q then 1 else 0)) % 2 = 0 then a.factorization q
-          else 0) := by
-    rw [hsdiff, Finset.sum_filter, hsum2]
-    apply Finset.sum_congr rfl
-    intro b hb
-    apply Finset.sum_congr rfl
-    intro a ha
-    simp only [hfactmul a ha b hb, hcnt a ha b hb]
-  rw [hA_eq, hC_eq, hQ4]
+      (fun d => ¬((S ^ 4).primeFactors.filter (goodResidue d)).card % 2 = 0) :=
+    (Finset.filter_not _ _).symm
+  rw [hsdiff, splitSet, hsum_parity (· % 2 = 0), hsum_parity (fun n => ¬n % 2 = 0), hQ4]
   apply Finset.sum_congr rfl
   intro b hb
-  by_cases hER : Even ((M.primeFactors.filter (goodResidue b)).card)
-  · have hR : ((M.primeFactors.filter (goodResidue b)).card) % 2 = 0 :=
-      Nat.even_iff.mp hER
-    rw [inner_sum_even_pos q m _ hq hR, inner_sum_even_neg q m _ hq hR]
-  · have hO : Odd ((M.primeFactors.filter (goodResidue b)).card) :=
-      (Nat.even_or_odd _).resolve_left hER
-    have hR : ((M.primeFactors.filter (goodResidue b)).card) % 2 = 1 :=
-      Nat.odd_iff.mp hO
-    rw [inner_sum_odd_pos q m _ hq hR, inner_sum_odd_neg q m _ hq hR]
+  rcases Nat.mod_two_eq_zero_or_one ((M.primeFactors.filter (goodResidue b)).card) with hR | hR
+  · rw [inner_sum_even_pos q m _ hq hR, inner_sum_even_neg q m _ hq hR]
+  · rw [inner_sum_odd_pos q m _ hq hR, inner_sum_odd_neg q m _ hq hR]
 
 private theorem exists_split_fourth_pow (S : ℕ) :
     ∃ A : Finset ℕ, A ⊆ (S ^ 4).divisors ∧

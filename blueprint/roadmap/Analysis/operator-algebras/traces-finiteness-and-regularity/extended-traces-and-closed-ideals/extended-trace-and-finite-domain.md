@@ -10,7 +10,7 @@ The closure in this formula is a closure of sets. The additive, star-algebra and
 
 ## Depends on
 
-- [C*-algebra](../../cstar-algebra.md).
+- [C*-algebra](../../cstar-foundations/cstar-algebra.md).
 
 ## Sources
 

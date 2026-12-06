@@ -24,6 +24,7 @@ public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDIrrationalAvoid
 public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDOverlapDenNeTwo
 public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDOverlapHalfOddDen
 public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDOverlapCoprimeDen
+public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPOverlapOfOneLtGcd
 
 /-!
 # The union of two arithmetic progressions is not an MSTD set
@@ -34,6 +35,8 @@ Article A58. The statement `MetaMathlibExt.not_isMSTDSet_intervalAP_overlap_half
 `MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPOverlapHalf`.
 The statement `MetaMathlibExt.not_isMSTDSet_intervalAP_nat_of_two_mul_sub_one_le` is in
 `MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPNatOfTwoMulSubOneLe`.
+The statement `MetaMathlibExt.not_isMSTDSet_intervalAP_overlap_of_one_lt_gcd` is proved in
+`MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPOverlapOfOneLtGcd`.
 
 A finite set `A ⊆ ℝ` is an MSTD (more sums than differences) set when `|A + A| > |A - A|`. The
 paper normalizes the first progression to `I_n = {0, 1, …, n - 1}` and the second to
@@ -49,23 +52,6 @@ open Pointwise
 
 @[expose] public section
 
-/-- **An interval and a later progression with non-integer start and small step are not MSTD.**
-Let $n \ge 3$ and $m$ be natural numbers, let $x > n - 1$ be a real number that is not a natural
-number, and let $d = s + p/q$, where $s, p, q$ are natural numbers with $0 < p < q$ and
-$\gcd(p, q) = 1$. Suppose that $m \ge q$ and $qd \le n - 1$. Write
-$I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$. Then
-$I_n \cup J(x, m, d)$ is not an MSTD set.
-
-Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
-with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 13
-(`integers-2026-A58-lem-13`). -/
-public theorem_wanted not_isMSTDSet_intervalAP_real_rat_diff_of_le (n m : ℕ) (x d : ℝ) (hn : 3 ≤ n)
-    (hxN : x ∉ Set.range ((↑) : ℕ → ℝ))
-    (s p q : ℕ) (hp : 0 < p) (hpq : p < q) (hcop : Nat.Coprime p q)
-    (hd : d = s + (p : ℝ) / q)
-    (hqd : q * d ≤ (n : ℝ) - 1) (hx : (n : ℝ) - 1 < x) (hm : q ≤ m) :
-    ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m d)
-
 /-- **Interval plus integer progression starting inside the interval is not MSTD.** Let
 $I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$, as finite
 sets of reals. For natural numbers $n \ge 3$, $m \ge 2$, $d \ge 2$ and $x \le n - 1$, the set
@@ -79,23 +65,6 @@ public theorem_wanted not_isMSTDSet_intervalAP_nat_of_le_sub_one (n m d x : ℕ)
     (hx : x ≤ n - 1) :
     ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet (x : ℝ) m (d : ℝ))
 
-
-/-- **An interval and an overlapping progression whose denominators share a factor are not MSTD.**
-Let $n \ge 3$ and $m \ge 2$ be natural numbers, and let $s_1, s_2, p_1, p_2, q_1, q_2$ be natural
-numbers with $p_1 > 0$, $p_2 > 0$, $\gcd(p_1, q_1) = \gcd(p_2, q_2) = 1$ and $\gcd(q_1, q_2) > 1$.
-Let $x = s_1 + p_1/q_1$ and $d = s_2 + p_2/q_2$, where a fraction with denominator $0$ is read as
-$0$, and suppose that $x < n - 1 < d$. Write $I_n = \{0, 1, \dots, n - 1\}$ and
-$J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$. Then $I_n \cup J(x, m, d)$ is not an MSTD set.
-
-Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
-with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 21
-(`integers-2026-A58-lem-21`). -/
-public theorem_wanted not_isMSTDSet_intervalAP_overlap_of_one_lt_gcd (n m : ℕ) (x d : ℝ)
-    (s₁ s₂ p₁ p₂ q₁ q₂ : ℕ) (hn : 3 ≤ n) (hm : 2 ≤ m)
-    (hp₁ : 0 < p₁) (hp₂ : 0 < p₂) (hc₁ : Nat.Coprime p₁ q₁) (hc₂ : Nat.Coprime p₂ q₂)
-    (hl : 1 < Nat.gcd q₁ q₂) (hx : x = s₁ + (p₁ : ℝ) / q₁) (hd : d = s₂ + (p₂ : ℝ) / q₂)
-    (hx₁ : x < (n : ℝ) - 1) (hdn : (n : ℝ) - 1 < d) :
-    ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m d)
 
 
 /-- **Two overlapping progressions with rational ratios, outside two open cases, are not MSTD.**
