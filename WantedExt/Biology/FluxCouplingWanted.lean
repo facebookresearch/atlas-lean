@@ -94,7 +94,7 @@ then reactions `i` and `j` are fully coupled if and only if there is a nonzero
 
 Sources: A. Larhlimi, L. David, J. Selbig and A. Bockmayr, "F2C2: a fast tool
 for the computation of flux coupling in genome-scale metabolic networks", BMC
-Bioinformatics 13 (2012) 57, Eq. (1), Definitions 1–3 and Lemma 1,
+Bioinformatics 13 (2012) 57, Eq. (1), Definitions 1–2 and Lemma 1,
 https://doi.org/10.1186/1471-2105-13-57; A. P. Burgard, E. V. Nikolaev,
 C. H. Schilling and C. D. Maranas, "Flux coupling analysis of genome-scale
 metabolic network reconstructions", Genome Research 14 (2004) 301–312,

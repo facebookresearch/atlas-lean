@@ -4,12 +4,7 @@ A metabolic network is a pair $(S, \mathrm{Irr})$ with stoichiometric matrix $S 
 
 $$C = \{ v \in \mathbb{R}^n : S v = 0,\ v_i \ge 0 \text{ for all } i \in \mathrm{Irr} \}.$$
 
-A reaction $i$ is **blocked** if $v_i = 0$ for all $v \in C$. For unblocked reactions $i, j$:
-
-- $i \xrightarrow{=0} j$ (**directional coupling**) if $v_i = 0 \Rightarrow v_j = 0$ for all $v \in C$;
-- $i \xleftrightarrow{=0} j$ (**partial coupling**) if $v_i = 0 \Leftrightarrow v_j = 0$ for all $v \in C$;
-- $i \backsim j$ (**full coupling**) if there is $\lambda \ne 0$ with $v_j = \lambda v_i$ for all $v \in C$;
-- $i \mapsto j$ (**uncoupling witness**) if some $v \in C$ has $v_i = 0$ and $v_j \ne 0$.
+A reaction $i$ is **blocked** if $v_i = 0$ for all $v \in C$. Unblocked reactions $i, j$ are **fully coupled**, $i \backsim j$, if there is $\lambda \ne 0$ with $v_j = \lambda v_i$ for all $v \in C$.
 
 **Lemma (kernel test).** Suppose no reaction of $(S, \mathrm{Irr})$ is blocked. Then $i \backsim j$ if and only if there is $\lambda \ne 0$ with $v_i = \lambda v_j$ for every $v \in \ker S$.
 
