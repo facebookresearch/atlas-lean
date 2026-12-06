@@ -167,8 +167,8 @@ variable (U us δ ζ : ℝ) (m : ℕ)
 /-- **The grid.** For reals `U`, `us` and naturals `m`, `k`,
 `gridPoint U us m k = U - k (U - us)/m`. Under `GridParams` (`us < U`, `m > 0`) the points
 `u 0 = U > u 1 > ⋯ > u m = us` are evenly spaced by `(U - us)/m`. For `m = 0`, with division by
-zero taken as zero, every point is `U`; `GridParams` excludes it. If `us < U` and `m > 0`,
-indices `k > m` give points below `us`. Here `us` is the level price `u*`. -/
+zero taken as zero, every point is `U`; `GridParams` excludes it. Here `us` is the level price
+`u*`. -/
 noncomputable def gridPoint (k : ℕ) : ℝ := U - k * ((U - us) / m)
 
 /-- **The base increment of grid bidder `k`.** For reals `U`, `us` and naturals `m`, `k`,
