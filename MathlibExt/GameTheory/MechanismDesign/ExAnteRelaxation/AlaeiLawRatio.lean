@@ -14,26 +14,27 @@ import Mathlib.Tactic.Linarith
 
 @[expose] public section
 
-/-! # The anonymous-pricing benchmark and the exact ratio `ρ`
+/-! # The sharp ex ante to anonymous-pricing ratio
 
-For independent laws `ν i` on `[0, ∞)`, the anonymous-pricing benchmark is the supremum of the
-actual expected receipt over all common prices:
+`anonymousPricingRevenue` takes the real `sSup` of all common-price receipt integrals against the
+product of the supplied measures. It is zero by convention for an unbounded range, not a real least
+upper bound in that case. For a finite family of independent nonnegative regular probability laws
+the range is bounded above, so the definition is the least upper bound of expected receipts.
 
-`AP(ν) = sup_p ∫ anonymousReceipt p d(∏ ν)`   (`anonymousPricingRevenue`).
+For these laws the ex ante relaxation is at most `ρ` times anonymous pricing. The mechanism
+corollaries bound the expected total payment of each given feasible mechanism with measurable
+allocations, integrable payments, and truthful reporting and participation on full-measure
+carriers. The slice version also requires integrability at every report in each carrier.
 
-* `bddAbove_expectedAnonymousRevenue`: for regular laws the receipts are bounded, so `AP` is a
-  true least upper bound. Its finiteness follows from the regular-law bound for nonnegative
-  prices and nonpositivity of revenue at negative prices.
-* `integral_sum_payment_le_alaeiRho_mul_anonymousPricingRevenue_support`: a mechanism that is
-  incentive compatible and individually rational only among the support reports of each bidder
-  (`SupportEnvelope`) earns at most `ρ · AP(ν)`. The `…_of_slices` form adds integrability of the
-  payment slice at every support report, under which the interim rules are ordinary expectations.
-* `isLUB_exAnteRevenue_div_anonymousPricingRevenue`: over all finite families of independent
-  regular laws on `[0, ∞)` with `0 < AP`, the ratio `EAR / AP` has least upper bound
-  `ρ = 1 + V(Q⁻¹(1))`. The upper bound is `EAR ≤ ρ AP` by cross-multiplication; the lower bound
-  uses the triangular grid laws of `AlaeiLawLower`, for which `1 - δ ≤ AP ≤ 1`.
+Across the families with positive anonymous-pricing benchmark, the least upper bound of the
+ratios of the ex ante relaxation to that benchmark is `ρ`. Finite triangular families approach
+this bound; a maximizing family is not asserted.
 
-Whether the supremum is attained by some finite family is not decided here.
+Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis and Y. Yuan, “Optimal auctions
+vs. anonymous pricing,” arXiv:1507.02615v1, Theorem 1.1 (p. 2). Section 2, equations (2) and
+(3), writes the per-instance benchmarks as maxima. Here both are suprema; no maximizing
+price or allocation of sale probabilities is assumed. The constant is the symbolic `1 +
+V(Q⁻¹(1))` with threshold above one. In this library `Real.exp 1 < alaeiRho`.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
@@ -48,13 +49,19 @@ open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **The anonymous-pricing benchmark**: the supremum over common prices of the actual expected
-receipt. -/
+/-- For a finite family of measures this is the real `sSup` of the integrals of
+`anonymousReceipt` against the product measure over all real common prices. For probability
+marginals these are expected receipts. If the range is unbounded above the result is zero by
+convention, not a least upper bound. Boundedness for nonnegative regular probability laws is
+proved separately. -/
 noncomputable def anonymousPricingRevenue (ν : ι → Measure ℝ) : ℝ :=
   sSup (range fun p : ℝ => ∫ v, anonymousReceipt p v ∂Measure.pi ν)
 
-/-- The nonnegative offers are bounded for regular buyers; a negative offer can only have
-nonpositive revenue. This gives a finite upper bound for the full range of prices. -/
+/-- For a finite family of independent probability laws on `[0, ∞)` with concave raw revenue
+curves on `(0, 1]`, the common-price expected receipts are bounded above over all real
+prices. Nonnegative offers use the regular-law bound and negative offers earn nonpositive
+receipts. The range is nonempty, so its real supremum is a least upper bound, not
+necessarily a maximum. -/
 theorem bddAbove_expectedAnonymousRevenue (ν : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)]
     (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i)) :
     BddAbove (range fun p : ℝ => ∫ v, anonymousReceipt p v ∂Measure.pi ν) := by
@@ -71,12 +78,23 @@ theorem bddAbove_expectedAnonymousRevenue (ν : ι → Measure ℝ) [∀ i, IsPr
     unfold anonymousReceipt
     split_ifs <;> linarith
 
+/-- For a finite family of independent probability laws on `[0, ∞)` with concave raw revenue
+curves on `(0, 1]`, the expected receipt at each real common price is at most the real
+common-price benchmark. -/
 theorem expectedAnonymousRevenue_le_anonymousPricingRevenue (ν : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     (p : ℝ) : ∫ v, anonymousReceipt p v ∂Measure.pi ν ≤ anonymousPricingRevenue ν :=
   le_csSup (bddAbove_expectedAnonymousRevenue ν h0 hreg) ⟨p, rfl⟩
 
-/-- **`EAR ≤ ρ · AP`** for regular laws on `[0, ∞)`. -/
+/-- For a finite family of independent probability laws on `[0, ∞)` with concave raw revenue
+curves on `(0, 1]`, the ex ante relaxation is at most `ρ` times the common-price benchmark.
+Neither supremum must be attained and the comparison does not divide by the benchmark.
+
+Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis and Y. Yuan, “Optimal auctions
+vs. anonymous pricing,” arXiv:1507.02615v1, Theorem 1.1 (p. 2). Section 2, equations (2) and
+(3), writes the per-instance benchmarks as maxima. Here both are suprema; no maximizing
+price or allocation of sale probabilities is assumed. The constant is the symbolic `1 +
+V(Q⁻¹(1))` with threshold above one. In this library `Real.exp 1 < alaeiRho`. -/
 theorem exAnteRevenue_le_alaeiRho_mul_anonymousPricingRevenue (ν : ι → Measure ℝ)
     [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i)) :
     exAnteRevenue (fun i => revenueCurve (ν i)) ≤ alaeiRho * anonymousPricingRevenue ν :=
@@ -87,9 +105,15 @@ theorem exAnteRevenue_le_alaeiRho_mul_anonymousPricingRevenue (ν : ι → Measu
 
 variable [DecidableEq ι]
 
-/-- **`OPT ≤ ρ · AP` with incentive compatibility on the support only.** Each bidder's interim
-rules need only be incentive compatible and individually rational among the reports of a set
-`S i` carrying `ν i`. -/
+/-- For a finite family of independent probability laws on `[0, ∞)` with concave raw revenue
+curves on `(0, 1]`, consider a single-item mechanism with measurable allocations in `[0,1]`
+whose sum is at most one at every profile, and signed payments integrable against the
+product law. In each full-measure carrier every true type prefers its truthful report to
+every alternative report in the carrier and has nonnegative truthful interim utility. The
+expected sum of this mechanism’s payments is at most `ρ` times the real common-price
+benchmark. Joint integrability gives integrable slices only almost everywhere; a
+nonintegrable payment slice in the incentive conditions has Bochner integral zero by
+convention. -/
 theorem integral_sum_payment_le_alaeiRho_mul_anonymousPricingRevenue_support
     (ν : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) {S : ι → Set ℝ} (hS : ∀ i, ν i (S i)ᶜ = 0)
@@ -112,8 +136,14 @@ theorem integral_sum_payment_le_alaeiRho_mul_anonymousPricingRevenue_support
     (fun i _ _ _ hq hcq => raw_revenueCurve_majorizes (ν i) hq hcq) hbdd).trans
     (exAnteRevenue_revenueCurve_le_alaeiRho_mul ν h0 hreg hM)
 
-/-- **The faithful form.** As above, with the payment slice integrable at every support report,
-so that every interim payment in `hIC` and `hIR` is the expected payment of that report. -/
+/-- For a finite family of independent probability laws on `[0, ∞)` with concave raw revenue
+curves on `(0, 1]`, consider a single-item mechanism with measurable allocations in `[0,1]`
+whose sum is at most one at every profile, and signed payments integrable against the
+product law. In each full-measure carrier every true type prefers its truthful report to
+every alternative report in the carrier and has nonnegative truthful interim utility. Also
+assume that the payment slice at every own report in the carrier is integrable, so its
+interim payment is an expectation. The expected sum of this mechanism’s payments is at most
+`ρ` times the real common-price benchmark. No incentives outside the carriers are asserted. -/
 theorem integral_sum_payment_le_alaeiRho_mul_anonymousPricingRevenue_support_of_slices
     (ν : ι → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0)
     (hreg : ∀ i, IsRegular (ν i)) {S : ι → Set ℝ} (hS : ∀ i, ν i (S i)ᶜ = 0)
@@ -132,8 +162,16 @@ theorem integral_sum_payment_le_alaeiRho_mul_anonymousPricingRevenue_support_of_
 
 /-! ### The exact ratio -/
 
-/-- The ratios `EAR / AP` of finite families of independent regular laws on `[0, ∞)` with
-positive (and, by `bddAbove_expectedAnonymousRevenue`, finite) anonymous-pricing benchmark. -/
+/-- The set of ex ante to anonymous-pricing ratios for finite families of independent,
+nonnegative, regular probability laws with positive anonymous-pricing benchmark. Both
+per-instance benchmarks are suprema. The denominator is finite by the regular-law bound;
+zero denominators are excluded.
+
+Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis and Y. Yuan, “Optimal auctions
+vs. anonymous pricing,” arXiv:1507.02615v1, Theorem 1.1 (p. 2). Section 2, equations (2) and
+(3), writes the per-instance benchmarks as maxima. Here both are suprema; no maximizing
+price or allocation of sale probabilities is assumed. The constant is the symbolic `1 +
+V(Q⁻¹(1))` with threshold above one. In this library `Real.exp 1 < alaeiRho`. -/
 def exAnteToAnonymousRatios : Set ℝ :=
   {x | ∃ (n : ℕ) (ν : Fin n → ProbabilityMeasure ℝ),
     (∀ i, (ν i : Measure ℝ) (Iio 0) = 0) ∧ (∀ i, IsRegular (ν i : Measure ℝ)) ∧
@@ -146,11 +184,14 @@ section Grid
 variable {U us δ ζ : ℝ} {m : ℕ} (H : GridParams U us δ ζ m)
 include H
 
+/-- For the `m + 1` independent triangular buyers of a `GridParams` instance, the supremum of
+the common-price expected receipts is at most one. No price attaining one is required. -/
 theorem GridParams.anonymousPricingRevenue_le_one :
     anonymousPricingRevenue (fun i => (H.law i : Measure ℝ)) ≤ 1 :=
   csSup_le (range_nonempty _) (by rintro _ ⟨p, rfl⟩; exact H.expectedAnonymousRevenue_le_one p)
 
-/-- The top bidder alone gives `AP ≥ 1 - δ > 0`. -/
+/-- The common-price benchmark of the finite triangular buyers in a `GridParams` instance is
+strictly positive. This allows division by that benchmark. -/
 theorem GridParams.anonymousPricingRevenue_pos :
     0 < anonymousPricingRevenue (fun i => (H.law i : Measure ℝ)) := by
   have hv := H.value_pos 0
@@ -173,9 +214,16 @@ theorem GridParams.anonymousPricingRevenue_pos :
 
 end Grid
 
-/-- **Theorem 1.1 of Alaei et al. for actual laws.** Over all finite families of independent
-regular laws on `[0, ∞)` with positive anonymous-pricing benchmark, the least upper bound of
-`EAR / AP` is `ρ = 1 + V(Q⁻¹(1))`. -/
+/-- The least upper bound of the ratios `EAR / AP` over all finite families of independent,
+nonnegative regular probability laws with positive `AP` is `ρ`. The numerator is the ex ante
+relaxation, not the optimal auction’s revenue. The result does not assert that a finite
+family achieves the ratio.
+
+Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis and Y. Yuan, “Optimal auctions
+vs. anonymous pricing,” arXiv:1507.02615v1, Theorem 1.1 (p. 2). Section 2, equations (2) and
+(3), writes the per-instance benchmarks as maxima. Here both are suprema; no maximizing
+price or allocation of sale probabilities is assumed. The constant is the symbolic `1 +
+V(Q⁻¹(1))` with threshold above one. In this library `Real.exp 1 < alaeiRho`. -/
 theorem isLUB_exAnteRevenue_div_anonymousPricingRevenue :
     IsLUB exAnteToAnonymousRatios alaeiRho := by
   constructor
