@@ -15,14 +15,12 @@ public import MathlibExt.CategoryTheory.FundamentalTopos
 /-!
 # The fundamental theorem of topos theory
 
-This module re-exports the proved statement `fundamental_topos_theory`, together
-with `IsTopos`, which moved with it, from
-`MathlibExt.CategoryTheory.FundamentalTopos`, along with its other imports
-`Batteries.Util.ProofWanted` and `Mathlib`.
-
 `fundamental_topos_theory`: the slice category `E/X` of an elementary topos `E`
 is again an elementary topos. The trusted helper `IsTopos` (a non-hole) bundles
-the four Mathlib classes that make up "elementary topos".
+the four Mathlib classes that make up "elementary topos". This module re-exports
+`fundamental_topos_theory`, which is proved in
+`MathlibExt.CategoryTheory.FundamentalTopos`, and `IsTopos` from that module,
+along with its other imports `Batteries.Util.ProofWanted` and `Mathlib`.
 
 Category-(b) candidate from §54 of the Knill survey.
 -/
