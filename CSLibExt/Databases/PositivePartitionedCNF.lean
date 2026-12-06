@@ -64,11 +64,11 @@ theorem satisfies_iff_isVertexCover (E : Fin m → Fin n → Bool) (a : Fin m �
 def count (E : Fin m → Fin n → Bool) : ℕ :=
   (Finset.univ.filter fun a => Satisfies E a).card
 
-/-- The model count equals the number of vertex covers, not just the number of minimum covers.
-The inverse sends a cover to its characteristic function on the whole vertex set. -/
+/-- The model count equals the number of vertex covers, not just the number of minimum covers. -/
 theorem count_eq_card_vertexCovers (E : Fin m → Fin n → Bool) :
     count E = Nat.card {c : Set (Fin m ⊕ Fin n) // (graph E).IsVertexCover c} := by
   classical
+  -- The inverse sends a cover to its characteristic function on the whole vertex set.
   let equiv : {a // Satisfies E a} ≃ {c : Set (Fin m ⊕ Fin n) // (graph E).IsVertexCover c} :=
     { toFun := fun a => ⟨{v | a.val v = true}, (satisfies_iff_isVertexCover E _).1 a.property⟩
       invFun := fun c => ⟨fun v => decide (v ∈ c.val), (satisfies_iff_isVertexCover E _).2 (by
