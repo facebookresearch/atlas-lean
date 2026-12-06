@@ -10,6 +10,7 @@ Neutrality statistics built from the site-frequency spectrum, such as Tajima's $
 - [Tajima's D can have positive mean while its numerator has mean zero](../mean-and-asymptotic-normality-of-tajima-s-d/exists-integral-tajima-d-ne.md)
 - [Distribution of the pairwise coalescence time in the island model](../../coalescent-theory/structured-coalescent/island-coalescence-time-distribution.md)
 - [Inverse instantaneous coalescence rate of a pairwise coalescence time](../../coalescent-theory/inverse-instantaneous-coalescence-rate/iicr-of-a-pairwise-coalescence-time.md)
+- [Pairwise coalescence time under a variable population size](../../coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/pair-coalescence-time-under-variable-size.md)
 
 ## Expansion
 
