@@ -33819,6 +33819,7 @@
 "Cslib.Crypto.Identification.SigmaProtocol.derive_language_properties": "7e8747de9f2b8cb8",
 "Cslib.Crypto.Identification.SigmaProtocol.derive_planGame": "c37e20f79c28b4b4",
 "Cslib.Crypto.Identification.SigmaProtocol.derive_properties": "b342412115287198",
+"Cslib.Crypto.Identification.SigmaProtocol.derive_properties_wanted": "651cf5f2d91e20c6",
 "Cslib.Crypto.Identification.SigmaProtocol.derive_rel_iff": "557d2b6cc026b439",
 "Cslib.Crypto.Identification.SigmaProtocol.derive_respond": "c481987e577169f6",
 "Cslib.Crypto.Identification.SigmaProtocol.derive_specialHVZK": "1e1c57cb614f3834",
