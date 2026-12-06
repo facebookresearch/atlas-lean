@@ -103958,6 +103958,7 @@
 "MathlibExt.Order.ScottContinuity.GraphModel.subset_graph_app": "fb9e0ceeaad3cc79",
 "MathlibExt.Order.StrictTotalOrder": "c88c5e451c3c71ae",
 "MathlibExt.Order.StrictTotalOrder.ext": "2ed9b9bc413ae974",
+"MathlibExt.Order.WeakOrderStrictTotalOrderWanted.weak_order_strict_total_order": "a4b8992a54a2efb6",
 "MathlibExt.Probability.AbsoluteSpectralGap.MeanZeroVector": "822ce99ddb419a17",
 "MathlibExt.Probability.AbsoluteSpectralGap.absRayleigh": "d7fe39198bc0dd09",
 "MathlibExt.Probability.AbsoluteSpectralGap.absRayleigh_eq": "3c91401a6cb967e6",

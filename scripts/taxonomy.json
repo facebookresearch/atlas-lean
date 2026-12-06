@@ -25819,6 +25819,7 @@
   "WantedExt/NumberTheory/ZeckendorfDigitSumVariationWanted": {"to": "NumberTheory/digits-numeration/numeration-automatic", "title": "Zeckendorf sum of digits"},
   "WantedExt/NumberTheory/ZetaStrideSeriesWanted": {"to": "NumberTheory/zeta-l-functions/riemann-zeta", "title": "Stride series for zeta and eta values"},
   "WantedExt/NumberTheory/ZetaSubconvexityBoundsWanted": {"to": "NumberTheory/zeta-l-functions/riemann-zeta", "title": "Moments and subconvexity of the zeta function"},
+  "WantedExt/Order/WeakOrderStrictTotalOrderWanted": {"to": "Order/ordered-sets", "title": "Strict total orders"},
   "WantedExt/Physics/AllowedBetaSpectrumWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Fermi statistics and beta spectra"},
   "WantedExt/Physics/BareSlabCriticalityWanted": {"to": "Physics/nuclear-reactor-physics", "title": "One-group criticality of a bare slab reactor"},
   "WantedExt/Physics/BetatronConditionWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetostatics and induction"},
