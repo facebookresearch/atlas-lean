@@ -10,17 +10,13 @@ Let $m,\omega_0,\gamma>0$, $F_0\ne0$ real and $\omega>0$. The steady-state solut
 
 For the free motion, the energy $\mathcal E = \tfrac12 m(\dot x^2+\omega_0^2x^2)$ decays at the rate $\dot{\mathcal E} = -m\gamma\dot x^2$: this is the [energy dissipation of the damped oscillator](energy-dissipation.md) with damping coefficient $c = m\gamma$ and stiffness $k = m\omega_0^2$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Amplitude of the forced damped oscillator's steady state](damped-oscillator-amplitude.md)
-
 ## Expansion
 
 The amplitude page, in its convention with damping rate written $\gamma/2$, gives $|\hat x|$; then $\langle F\dot x\rangle = \tfrac12\mathrm{Re}(F_0\overline{i\omega\hat x}) = m\gamma\omega^2|\hat x|^2/2$. The maximum is at $\omega_0$ because $P(\omega)\propto\gamma/((\omega_0^2/\omega-\omega)^2+\gamma^2)$. Half power means $(\omega_0^2-\omega^2)^2 = \gamma^2\omega^2$, i.e. $\omega^2\mp\gamma\omega-\omega_0^2 = 0$, whose positive roots are $\omega_\pm$.
+
+Proof prerequisites:
+
+- [Amplitude of the forced damped oscillator's steady state](damped-oscillator-amplitude.md)
 
 ## Sources
 

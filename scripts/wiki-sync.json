@@ -167548,6 +167548,7 @@
 "WantedExt.Physics.coupledInductors_energy": "78a5fd744df2f52c",
 "WantedExt.Physics.dAlembert_sphere": "8452e4d0914fbd87",
 "WantedExt.Physics.dalambertian": "4536ce94d7f4e808",
+"WantedExt.Physics.dampedOscillator_absorbedPower": "5ef2f1f23773a56b",
 "WantedExt.Physics.darcy_law_hydraulic_head": "4291e930f55128b8",
 "WantedExt.Physics.diracDown": "96c4c654b8216a3a",
 "WantedExt.Physics.diracUp": "7e49bfc61fd354df",
