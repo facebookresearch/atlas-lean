@@ -25825,6 +25825,7 @@
   "CSLibExt/Computability/Complexity/QMA/IdealPOVM": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Local Hamiltonian problem"},
   "CSLibExt/Computability/Complexity/QMA/KFoldCircuit": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "CSLibExt/Computability/Complexity/QMA/KFoldThreshold": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
+  "CSLibExt/Computability/Complexity/QMA/QCMA": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "CSLibExt/Computability/Complexity/QMA/ThresholdAmplification": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "CSLibExt/Computability/Complexity/QMA/ThresholdOperator": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "CSLibExt/Computability/Complexity/QuantumGates/CircuitModel": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
