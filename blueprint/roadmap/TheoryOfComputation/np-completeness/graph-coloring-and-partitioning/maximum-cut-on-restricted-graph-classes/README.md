@@ -115,3 +115,4 @@
 - [GROUND STATE OF A PLANAR SPIN GLASS IN A MAGNETIC FIELD as a decision problem](planar-spin-glass-field-dec.md)
 - [GROUND STATE OF A PLANAR SPIN GLASS IN A MAGNETIC FIELD is NP-complete](planar-spin-glass-field-np-complete.md)
 - [SIMPLE MAX CUT on apex graphs belongs to NP to SAT reduces to SIMPLE MAX CUT on co-bipartite graphs](part-01/README.md)
+- [3D ISING SPIN GLASS GROUND STATE](3d-ising-spin-glass-ground-state/README.md)

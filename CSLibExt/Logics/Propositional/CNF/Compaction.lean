@@ -65,21 +65,25 @@ theorem boundedClauseLength_compact_iff (formula : CNF) (k : Nat) :
       ∀ clause ∈ formula, clause.length ≤ k := by
   simp [compact]
 
+/-- A name occurs in the deduplicated list of literal names of a formula exactly when it is one
+of the formula's variables. -/
+private theorem mem_dedup_names_iff (formula : CNF) (x : Nat) :
+    x ∈ (formula.flatMap fun clause => clause.map Prod.fst).dedup ↔ x ∈ formula.vars := by
+  simp [CNF.mem_vars]
+
 /-- Compaction preserves the absence of duplicate clauses. -/
 theorem nodup_compact_iff (formula : CNF) :
     formula.compact.Nodup ↔ formula.Nodup := by
   let L := (formula.flatMap fun clause => clause.map Prod.fst).dedup
   let rename := fun literal : Nat × Bool => (L.idxOf literal.1, literal.2)
   change (formula.map fun clause => clause.map rename).Nodup ↔ formula.Nodup
-  have hmem (x : Nat) : x ∈ L ↔ x ∈ formula.vars := by
-    simp [L, CNF.mem_vars]
   have mapBack (clause : CNFClause) (hclause : clause ∈ formula) :
       (clause.map rename).map (fun literal => (L.getD literal.1 0, literal.2)) = clause := by
     rw [List.map_map]
     conv_rhs => rw [← List.map_id clause]
     refine List.map_congr_left fun literal hliteral => ?_
     have hlt : L.idxOf literal.1 < L.length := List.idxOf_lt_length_iff.mpr
-      (hmem literal.1 |>.mpr <| CNF.mem_vars.mpr
+      (mem_dedup_names_iff formula literal.1 |>.mpr <| CNF.mem_vars.mpr
         ⟨clause, hclause, literal.2, hliteral⟩)
     simp [rename, List.getElem?_eq_getElem hlt]
   constructor
@@ -88,21 +92,22 @@ theorem nodup_compact_iff (formula : CNF) :
     refine hnodup.map_on fun clause hclause other hother heq => ?_
     rw [← mapBack clause hclause, ← mapBack other hother, heq]
 
+/-- The deduplicated list of literal names of a formula has one entry per variable of the
+formula. -/
+private theorem length_dedup_names (formula : CNF) :
+    (formula.flatMap fun clause => clause.map Prod.fst).dedup.length = formula.vars.card := by
+  rw [← List.toFinset_card_of_nodup (List.nodup_dedup _)]
+  congr 1
+  ext x
+  exact List.mem_toFinset.trans (mem_dedup_names_iff formula x)
+
 /-- The variables of a compacted formula are exactly its dense initial range. -/
 theorem vars_compact (formula : CNF) :
     formula.compact.vars = Finset.range formula.vars.card := by
   let L := (formula.flatMap fun clause => clause.map Prod.fst).dedup
-  have hmem (x : Nat) : x ∈ L ↔ x ∈ formula.vars := by
-    simp [L, CNF.mem_vars]
-  have hnodup : L.Nodup := by
-    dsimp [L]
-    exact List.nodup_dedup _
-  have htoFinset : L.toFinset = formula.vars := by
-    ext x
-    simp [hmem]
-  have hlength : L.length = formula.vars.card := by
-    rw [← htoFinset]
-    exact (List.toFinset_card_of_nodup hnodup).symm
+  have hmem (x : Nat) : x ∈ L ↔ x ∈ formula.vars := mem_dedup_names_iff formula x
+  have hnodup : L.Nodup := List.nodup_dedup _
+  have hlength : L.length = formula.vars.card := length_dedup_names formula
   ext j
   rw [Finset.mem_range]
   constructor
@@ -155,17 +160,9 @@ theorem modelCount_compact (formula : CNF) :
     formula.compact.modelCount = formula.modelCount := by
   classical
   let L := (formula.flatMap fun clause => clause.map Prod.fst).dedup
-  have hmem (x : Nat) : x ∈ L ↔ x ∈ formula.vars := by
-    simp [L, CNF.mem_vars]
-  have hnodup : L.Nodup := by
-    dsimp [L]
-    exact List.nodup_dedup _
-  have htoFinset : L.toFinset = formula.vars := by
-    ext x
-    simp [hmem]
-  have hlength : L.length = formula.vars.card := by
-    rw [← htoFinset]
-    exact (List.toFinset_card_of_nodup hnodup).symm
+  have hmem (x : Nat) : x ∈ L ↔ x ∈ formula.vars := mem_dedup_names_iff formula x
+  have hnodup : L.Nodup := List.nodup_dedup _
+  have hlength : L.length = formula.vars.card := length_dedup_names formula
   let pos0 : {x // x ∈ formula.vars} → Fin formula.vars.card := fun x =>
     ⟨L.idxOf x.1, by
       rw [← hlength]
@@ -213,9 +210,7 @@ theorem modelCount_compact (formula : CNF) :
       CNF.mem_vars.mpr ⟨clause, hclause, literal.2, hliteral⟩
     have hidx : L.idxOf literal.1 ∈ formula.compact.vars := by
       rw [vars_compact]
-      exact Finset.mem_range.mpr (by
-        rw [← hlength]
-        exact List.idxOf_lt_length_iff.mpr (hmem literal.1 |>.mpr hx))
+      exact Finset.mem_range.mpr (pos0 ⟨literal.1, hx⟩).isLt
     simp only [L] at hidx ⊢
     rw [CNFLiteral.satisfies_def, CNFLiteral.satisfies_def]
     simp only [hx, hidx, dite_true]

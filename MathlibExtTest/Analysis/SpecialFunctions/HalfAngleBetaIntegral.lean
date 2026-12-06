@@ -81,6 +81,23 @@ example : (∫ x in (0 : ℝ)..π,
   norm_num [gammaBinom, Complex.cpow_neg]
   ring
 
+-- Evaluate the sine square directly, then compare with the complex binomial expression.
+private theorem integral_sin_half_cpow_two :
+    (∫ x in (0 : ℝ)..Real.pi, (Real.sin (x / 2) : ℂ) ^ (2 : ℂ)) = (Real.pi : ℂ) / 2 := by
+  have h : (∫ x in (0 : ℝ)..Real.pi, Real.sin (x / 2) ^ 2) = Real.pi / 2 := by
+    rw [intervalIntegral.integral_comp_div (fun t : ℝ ↦ Real.sin t ^ 2) (by norm_num),
+      zero_div, integral_sin_sq]
+    simp [Real.cos_pi_div_two, smul_eq_mul]
+    ring
+  have hpow (x : ℝ) : (Real.sin (x / 2) : ℂ) ^ (2 : ℂ) =
+      ((Real.sin (x / 2) ^ (2 : ℕ) : ℝ) : ℂ) := by
+    rw [Complex.ofReal_pow]
+    exact Complex.cpow_natCast _ 2
+  simp only [hpow, intervalIntegral.integral_ofReal, h, Complex.ofReal_div, Complex.ofReal_ofNat]
+
+example : (2 : ℂ) ^ (-(2 : ℂ)) * Real.pi * gammaBinom 2 (2 / 2) = (Real.pi : ℂ) / 2 := by
+  rw [← integral_sin_half_cpow 2 (by norm_num), integral_sin_half_cpow_two]
+
 -- For sine exponent one, the antiderivative gives the whole-angle integral directly.
 private theorem cos_pow_mul_sin_fixture (m : ℕ) :
     (∫ x in (0 : ℝ)..π, (Real.cos x : ℂ) ^ m * (Real.sin x : ℂ) ^ (1 : ℂ)) =

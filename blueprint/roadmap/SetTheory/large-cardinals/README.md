@@ -2,6 +2,7 @@
 
 Cardinals with strong closure or reflection properties, such as inaccessible, Mahlo, weakly compact and measurable cardinals, whose existence cannot be proved in ZFC.
 
+- [Extender models](extender-models/README.md)
 - [Inaccessible cardinals](inaccessible-cardinals/README.md)
 - [Mahlo cardinals](mahlo-cardinals/README.md)
 - [Normal measures and ultrapowers](measures-and-ultrapowers/README.md)

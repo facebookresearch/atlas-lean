@@ -27,7 +27,8 @@ namespace CuspForm
 variable {N : ℕ} {k : ℤ}
 
 -- A nonempty open subset of the upper half-plane has positive hyperbolic volume.
-lemma volume_pos_of_isOpen {U : Set ℍ} (hU : IsOpen U) (hne : U.Nonempty) : 0 < volume U := by
+lemma volume_pos_of_isOpen_of_nonempty {U : Set ℍ} (hU : IsOpen U) (hne : U.Nonempty) :
+    0 < volume U := by
   rw [UpperHalfPlane.volume_eq_lintegral, setLIntegral_pos_iff (by fun_prop)]
   have hU' : IsOpen (UpperHalfPlane.coe '' U) := UpperHalfPlane.isOpenEmbedding_coe.isOpenMap U hU
   have hsub : UpperHalfPlane.coe '' U ⊆
@@ -134,6 +135,6 @@ theorem petersson_self_pos [NeZero N] {f : CuspForm (CongruenceSubgroup.Gamma0 N
       exact Set.mem_iUnion.2 ⟨QuotientGroup.mk 1, Set.smul_mem_smul_set
         (ModularGroup.fdo_subset_fd hτfd)⟩
   refine lt_of_lt_of_le ?_ (measure_mono hsub)
-  exact volume_pos_of_isOpen (hWo.smul _) ⟨_, Set.smul_mem_smul_set ⟨hτ₀, hfτ₀⟩⟩
+  exact volume_pos_of_isOpen_of_nonempty (hWo.smul _) ⟨_, Set.smul_mem_smul_set ⟨hτ₀, hfτ₀⟩⟩
 
 end CuspForm

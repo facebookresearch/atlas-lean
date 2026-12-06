@@ -4,28 +4,18 @@ Topics added since this subject's fields were last revised.
 
 ## [Part 1 of 10](part-01/README.md)
 
-- [Batch Reactor](part-01/batch-reactor/README.md)
 - [Building Envelope](part-01/building-envelope/README.md)
-- [Calibration Ports](part-01/calibration-ports/README.md)
 - [Cell Transmission](part-01/cell-transmission/README.md)
 
 ## [Part 2 of 10](part-02/README.md)
 
 - [Characteristic Speed](part-02/characteristic-speed/README.md)
-- [Conditional Failure Events](part-02/conditional-failure-events/README.md)
 - [Conduction Ports](part-02/conduction-ports/README.md)
-- [Control Bridge](part-02/control-bridge/README.md)
 - [Cumulative Inventory](part-02/cumulative-inventory/README.md)
-
-## [Part 3 of 10](part-03/README.md)
-
-- [Design Sensitivity](part-03/design-sensitivity/README.md)
-- [Drying](part-03/drying/README.md)
 
 ## [Part 4 of 10](part-04/README.md)
 
 - [Exit Time](part-04/exit-time/README.md)
-- [Flowsheets](part-04/flowsheets/README.md)
 - [Fundamental Diagram](part-04/fundamental-diagram/README.md)
 - [Humidity Ratio](part-04/humidity-ratio/README.md)
 - [Ideal Airfoil Models](part-04/ideal-airfoil-models/README.md)
@@ -36,14 +26,7 @@ Topics added since this subject's fields were last revised.
 
 ## [Part 6 of 10](part-06/README.md)
 
-- [Miner Damage](part-06/miner-damage/README.md)
 - [Moving Front](part-06/moving-front/README.md)
-- [Physical Failure Events](part-06/physical-failure-events/README.md)
-
-## [Part 7 of 10](part-07/README.md)
-
-- [Reactive Balance](part-07/reactive-balance/README.md)
-- [Reservoir Balance](part-07/reservoir-balance/README.md)
 
 ## [Part 8 of 10](part-08/README.md)
 
@@ -56,7 +39,6 @@ Topics added since this subject's fields were last revised.
 ## [Part 9 of 10](part-09/README.md)
 
 - [Traveling Wave](part-09/traveling-wave/README.md)
-- [Uncertainty Propagation](part-09/uncertainty-propagation/README.md)
 - [Vapor Series](part-09/vapor-series/README.md)
 - [Vehicle Accounting](part-09/vehicle-accounting/README.md)
 - [Ventilation Balance](part-09/ventilation-balance/README.md)
@@ -65,6 +47,8 @@ Topics added since this subject's fields were last revised.
 
 ## [Part 10 of 10](part-10/README.md)
 
+- [Flux Port Sign Bridge](part-10/flux-port-sign-bridge/README.md)
+- [Grounded Kron Bridge](part-10/grounded-kron-bridge/README.md)
 - [Porous Storage](part-10/porous-storage/README.md)
 - [Zone Quadratic Dissipation](part-10/zone-quadratic-dissipation/README.md)
 - [Zone Thermal Plant](part-10/zone-thermal-plant/README.md)

@@ -20,6 +20,8 @@ public import MathlibExt.Combinatorics.Enumerative.CarlitzTypeQPolynomials
 public import MathlibExt.Combinatorics.Enumerative.ConsecutiveBernoulliNumbers
 public import MathlibExt.Combinatorics.Enumerative.QFallingFactorialSums
 public import MathlibExt.Combinatorics.Enumerative.CarlitzTypeSymbolicRecurrence
+public import MathlibExt.Combinatorics.Enumerative.CarlitzTypeQPolynomialsExtendedCarlitzBetaEqTsum
+public import MathlibExt.Combinatorics.Enumerative.CarlitzTypeQPolynomialsTendstoQInterpolantDivQBracket
 
 namespace MetaMathlibExt
 
@@ -27,62 +29,6 @@ open Filter Finset Topology
 
 @[expose] public section
 
-/-- **Characterization of Carlitz-type sequences.** Let $q > 0$ with $q \ne 1$ be real and write
-$[x] = (q^x - 1)/(q - 1)$. A sequence of functions $T_n : \mathbb{R} \to \mathbb{R}$ is
-Carlitz-type with some associated real sequence $(a_k)$ if and only if for every natural $n$ and
-every real $x$, $T_n(x) = \sum_{k=0}^{n} \binom{n}{k} T_k(0) q^{kx} [x]^{n-k}$.
-
-This is a $q$-analogue of the characterization of Appell sequences.
-
-Source: Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
-Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, Theorem 2.1
-(`integers-2026-A85-thm-2-1`). -/
-public theorem_wanted isCarlitzType_iff_sum_choose (q : ℝ) (hq0 : 0 < q) (hq1 : q ≠ 1)
-    (T : ℕ → ℝ → ℝ) :
-    (∃ a, IsCarlitzTypeWith q T a) ↔
-      ∀ n x, T n x = ∑ k ∈ range (n + 1),
-        (n.choose k : ℝ) * T k 0 * q ^ ((k : ℝ) * x) * qBracket q x ^ (n - k)
-
-/-- **Sums of $q^{rk} [k]^{n-d}$ via Carlitz-type sequences.** Let $q > 0$ with $q \ne 1$, let
-$[x] = (q^x - 1)/(q - 1)$, and let $r$, $d$ and $n$ be natural numbers with $r \ge 1$, $d \le r$
-and $d \le n$. Write $(k)_d = k(k-1)\cdots(k-d+1)$ for the falling factorial (with $(k)_0 = 1$).
-Let $T_m(x)$ ($m \in \mathbb{N}$, $x \in \mathbb{R}$) be the Carlitz-type sequence with associated
-sequence $a_k = (q - 1)^{d-1} (k)_d / [k + r - d]$, that is,
-$$T_m(x) = (q - 1)^{-m} \sum_{k=0}^{m} (-1)^{m-k} \binom{m}{k} a_k q^{kx}$$
-for all $m$ and all real $x$. Then for every natural number $N$,
-$$\sum_{k=0}^{N-1} q^{rk} [k]^{n-d} = \frac{q^{(r-d)N} T_n(N) - T_n(0)}{(n)_d},$$
-where $0^0 = 1$.
-
-Source: Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
-Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, Theorem 2.4
-(`integers-2026-A85-thm-2-4`). -/
-public theorem_wanted sum_qpow_mul_qBracket_pow_sub (q : ℝ) (hq0 : 0 < q) (hq1 : q ≠ 1)
-    (r d n N : ℕ) (hr : 0 < r) (hdr : d ≤ r) (hdn : d ≤ n) (T : ℕ → ℝ → ℝ)
-    (hT : IsCarlitzTypeWith q T fun k =>
-      (q - 1) ^ ((d : ℤ) - 1) * (k.descFactorial d : ℝ) / qBracket q ((k + r - d : ℕ) : ℝ)) :
-    ∑ k ∈ range N, q ^ (r * k) * qBracket q k ^ (n - d) =
-      (q ^ ((r - d) * N) * T n N - T n 0) / (n.descFactorial d : ℝ)
-
-
-/-- **Series for the extended Carlitz $q$-Bernoulli numbers.** Let $0 < q < 1$, write
-$[x] = (q^x - 1)/(q - 1)$, and let $\beta_n^{(r)} = \beta_n^{(r)}(0)$ be the extended Carlitz
-$q$-Bernoulli numbers. For every natural number $n \ge 1$,
-$\beta_n^{(0)} = -n \sum_{k=0}^{\infty} q^k [k]^{n-1} + (1 - q)^{-n}$, and for every natural number
-$r \ge 1$,
-$$
-\beta_n^{(r)} = -n \sum_{k=0}^{\infty} q^{(r+1)k} [k]^{n-1} +
-r (1 - q) \sum_{k=0}^{\infty} q^{rk} [k]^n.
-$$
-
-Source: Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
-Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, Theorem 2.11
-(`integers-2026-A85-thm-2-11`). -/
-public theorem_wanted extendedCarlitzBeta_eq_tsum (q : ℝ) (hq0 : 0 < q) (hq1 : q < 1)
-    (r n : ℕ) (hn : 0 < n) :
-    extendedCarlitzBetaPoly q r n 0 =
-      if r = 0 then -n * ∑' k : ℕ, q ^ k * qBracket q k ^ (n - 1) + ((1 - q) ^ n)⁻¹
-      else -n * ∑' k : ℕ, q ^ ((r + 1) * k) * qBracket q k ^ (n - 1) +
-        r * (1 - q) * ∑' k : ℕ, q ^ (r * k) * qBracket q k ^ n
 
 /-- **Bernoulli numbers as a limit as $q \to 1^-$.** Let $r \ge 1$ and $n \ge 1$ be integers and,
 for real $q$ and $x$, write $[x] = (q^x - 1)/(q - 1)$. Then, as $q$ tends to $1$ from below,
@@ -96,46 +42,6 @@ public theorem_wanted tendsto_tsum_qBracket_bernoulli (r n : ℕ) (hr : 0 < r) (
     Tendsto (fun q : ℝ => ∑' k : ℕ,
         ((r : ℝ) * q ^ (r * k) - ((n : ℝ) + r) * q ^ ((r + 1) * k)) * qBracket q k ^ (n - 1))
       (𝓝[<] 1) (𝓝 (bernoulli n : ℝ))
-
-/-- **Limit of the $q$-power-sum interpolant at $0$: first closed form.** Let $q > 0$ with
-$q \ne 1$, let $r \ge 1$ and $k \ge 0$ be integers, and for real $x$ write
-$[x] = (q^x - 1)/(q - 1)$, $[x]_m = [x][x-1]\cdots[x-m+1]$ (with $[x]_0 = 1$) and
-$[k]! = [1][2]\cdots[k]$. Let $P$ be a real polynomial such that
-$P(q^N) = q^{k(k-1)/2} \sum_{i=0}^{N-1} q^{ir} [i]_k$ for every positive integer $N$. Then
-$P(q^x)/[x]$ tends, as $x \to 0$ with $x \ne 0$, to
-$$(-1)^k [k]! \sum_{i=0}^{r-1} \frac{q^{ik} [r-1]_i}{[k+r]_{i+1}}.$$
-
-Source: Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
-Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, Corollary 2.15
-(`integers-2026-A85-cor-2-15`). -/
-public theorem_wanted tendsto_qInterpolant_div_qBracket (q : ℝ) (hq0 : 0 < q) (hq1 : q ≠ 1)
-    (r k : ℕ) (hr : 0 < r) (P : Polynomial ℝ)
-    (hP : ∀ N : ℕ, 0 < N → P.eval (q ^ N) = q ^ (k * (k - 1) / 2) *
-      ∑ i ∈ range N, q ^ (i * r) * ∏ j ∈ range k, qBracket q ((i : ℝ) - j)) :
-    Tendsto (fun x : ℝ => P.eval (q ^ x) / qBracket q x) (𝓝[≠] 0)
-      (𝓝 ((-1 : ℝ) ^ k * (∏ j ∈ range k, qBracket q ((j : ℝ) + 1)) *
-        ∑ i ∈ range r, q ^ (i * k) * (∏ j ∈ range i, qBracket q ((r : ℝ) - 1 - j)) /
-          ∏ j ∈ range (i + 1), qBracket q (((k + r : ℕ) : ℝ) - j)))
-
-/-- **Partial fraction decomposition of $q^{kx}$ over a $q$-falling factorial.** Let $q > 0$ with
-$q \ne 1$, let $[x] = (q^x - 1)/(q - 1)$, write $[m]! = [1][2]\cdots[m]$ (with $[0]! = 1$) and
-$\binom{k}{i}_q = [k]!/([i]!\,[k-i]!)$. Then for every natural number $k$ and every real number
-$x \notin \{0, 1, \dots, k\}$,
-$$\frac{q^{kx}}{[x][x-1]\cdots[x-k]} = \frac{1}{[k]!} \sum_{i=0}^{k} (-1)^{k-i} \binom{k}{i}_q
-\frac{q^{(k^2+k)/2 + (i^2-i)/2}}{[x-i]}.$$
-
-Source: Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
-Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, Proposition 2.16
-(`integers-2026-A85-prop-2-16`). -/
-public theorem_wanted qpow_div_qFalling_partial_fractions (q : ℝ) (hq0 : 0 < q) (hq1 : q ≠ 1)
-    (k : ℕ) (x : ℝ) (hx : ∀ i : ℕ, i ≤ k → x ≠ i) :
-    q ^ ((k : ℝ) * x) / ∏ j ∈ range (k + 1), qBracket q (x - j) =
-      (∏ j ∈ range k, qBracket q ((j : ℝ) + 1))⁻¹ * ∑ i ∈ range (k + 1),
-        (-1 : ℝ) ^ (k - i) *
-          ((∏ j ∈ range k, qBracket q ((j : ℝ) + 1)) /
-            ((∏ j ∈ range i, qBracket q ((j : ℝ) + 1)) *
-              ∏ j ∈ range (k - i), qBracket q ((j : ℝ) + 1))) *
-          q ^ ((k ^ 2 + k) / 2 + (i ^ 2 - i) / 2) / qBracket q (x - i)
 
 /-- **Second closed form of a limit of $q$-interpolated falling-factorial sums.** Let $q > 0$
 with $q \ne 1$, let $[x] = (q^x - 1)/(q - 1)$, write $[x]_m = [x][x-1]\cdots[x-m+1]$ and
@@ -198,24 +104,6 @@ public theorem_wanted extendedCarlitzBeta_eq_sum_qStirling (q : ℝ) (hq0 : 0 < 
             q ^ (((i * (i + 1) / 2 : ℕ) : ℝ) - ((i * (r - 1) : ℕ) : ℝ)) /
               ((∏ j ∈ range (r - 1 - i), qBracket q ((j : ℝ) + 1)) *
                 qBracket q ((k + i + 1 : ℕ) : ℝ))
-
-/-- **Carlitz $q$-Bernoulli numbers via $q$-Stirling numbers.** Let $q > 0$ with $q \ne 1$, write
-$[x] = (q^x - 1)/(q - 1)$, $[x]_k = [x][x - 1] \cdots [x - k + 1]$ and $[k]! = [1][2] \cdots [k]$
-(empty products are $1$), and let $\beta_n = \beta_n(0)$ be Carlitz's $q$-Bernoulli numbers. If
-real numbers $S_q(m,k)$ satisfy $[x]^m = \sum_{k=0}^{m} q^{k(k-1)/2} S_q(m,k) [x]_k$ for every
-natural number $m$ and every real $x$ (this is the defining identity of Carlitz's $q$-Stirling
-numbers of the second kind), then for every natural number $n$,
-$\beta_n + q \beta_{n+1} = \sum_{k=0}^{n} (-1)^k \frac{[k]!}{[k+2]} S_q(n,k)$.
-
-Source: Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
-Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, Corollary 2.18
-(`integers-2026-A85-cor-2-18`). -/
-public theorem_wanted carlitzBeta_add_mul_succ_eq_sum_qStirling (q : ℝ) (hq0 : 0 < q)
-    (hq1 : q ≠ 1) (n : ℕ) (S : ℕ → ℕ → ℝ)
-    (hS : ∀ (m : ℕ) (x : ℝ), qBracket q x ^ m = ∑ k ∈ range (m + 1),
-      q ^ (k * (k - 1) / 2) * S m k * ∏ j ∈ range k, qBracket q (x - j)) :
-    carlitzBetaPoly q n 0 + q * carlitzBetaPoly q (n + 1) 0 = ∑ k ∈ range (n + 1),
-      (-1 : ℝ) ^ k * (∏ j ∈ range k, qBracket q ((j : ℝ) + 1)) / qBracket q ((k : ℝ) + 2) * S n k
 
 end
 

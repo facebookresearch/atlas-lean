@@ -8,6 +8,7 @@ Dynamics of biochemical reaction networks and gene regulatory circuits: mass-act
 - [Gene regulatory network dynamics](gene-regulatory-network-dynamics/README.md)
 - [Stochastic reaction networks](stochastic-reaction-networks/README.md)
 - [Chemical reaction network theory](chemical-reaction-network-theory/README.md)
+- [Chemical reaction networks: Gillespie direct method (abstract)](chemical-reaction-networks-gillespie-direct-meth/README.md)
 
 - [Reaction network structure and dynamics](reaction-network-structure/README.md)
 - [Molecular computation](molecular-computation/README.md)
@@ -27,3 +28,8 @@ Dynamics of biochemical reaction networks and gene regulatory circuits: mass-act
 - [Actin–myosin bistability of lamellipodia](actin-myosin-bistability-of-lamellipodia/README.md)
 - [Nucleated polymerization models of prion strains](nucleated-polymerization-models-of-prion-strains/README.md)
 - [Structured cell-cycle models](structured-cell-cycle-models/README.md)
+- [Cell and tissue dynamics](cell-and-tissue-dynamics/README.md)
+
+## Further mathematical reading
+
+- [Observability, structural identifiability and profile likelihood in systems-biology models](systems-biology-reading-guide.md)

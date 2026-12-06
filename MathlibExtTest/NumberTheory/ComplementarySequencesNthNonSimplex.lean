@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Analysis.SpecialFunctions.Pow.NthRootLemmas
 import MathlibExt.NumberTheory.ComplementarySequencesNthNonSimplex
 
 /-!
@@ -63,3 +64,40 @@ example : (nthNonValue (fun j => (j + 2 - 1).choose 2) 2 : ℤ) = 4 ∧
     (nthNonValue_simplex 3 (by decide) 2 (by decide)).trans (by decide),
     (nthNonValue_simplex 7 (by decide) 4 (by decide)).trans (by decide),
     (nthNonValue_simplex 9 (by decide) 6 (by decide)).trans (by decide)⟩
+
+-- The first four 15-simplex numbers are 1, 16, 136 and 816. Within their gaps,
+-- the first, fourth and 765th non-values have respectively 1, 1 and 3 excluded predecessors.
+example : nthNonValue (fun j => (j + 15 - 1).choose 15) 1 = 2 ∧
+    nthNonValue (fun j => (j + 15 - 1).choose 15) 4 = 5 ∧
+    nthNonValue (fun j => (j + 15 - 1).choose 15) 765 = 768 := by
+  let f (j : ℕ) := (j + 15 - 1).choose 15
+  have hf : StrictMono f := by
+    apply strictMono_nat_of_lt_succ
+    intro j
+    change (j + 14).choose 15 < (j + 1 + 14).choose 15
+    rw [show j + 1 + 14 = (j + 14) + 1 by omega,
+      Nat.choose_succ_left (j + 14) 15 (by decide)]
+    have h : 0 < (j + 14).choose (15 - 1) := Nat.choose_pos (by omega)
+    omega
+  have h0 : f 0 = 0 := by decide
+  have h1 : nthNonValue f 1 = 1 + 1 := nthNonValue_of_gap hf h0 (t := 1) (by decide) (by decide)
+  have h4 : nthNonValue f 4 = 4 + 1 := nthNonValue_of_gap hf h0 (t := 1) (by decide) (by decide)
+  have h765 : nthNonValue f 765 = 765 + 3 :=
+    nthNonValue_of_gap hf h0 (t := 3) (by decide) (by decide)
+  exact ⟨h1, h4, h765⟩
+
+-- The same three inputs exercise the first, third, and second branches, in that order.
+example : (nthNonValue (fun j => (j + 15 - 1).choose 15) 1 : ℤ) = 2 ∧
+    (nthNonValue (fun j => (j + 15 - 1).choose 15) 4 : ℤ) = 5 ∧
+    (nthNonValue (fun j => (j + 15 - 1).choose 15) 765 : ℤ) = 768 := by
+  have hR (n R : ℕ) (hl : R ^ 15 ≤ (15 : ℕ).factorial * n)
+      (hu : (15 : ℕ).factorial * n < (R + 1) ^ 15) :
+      Nat.nthRoot 15 ((15 : ℕ).factorial * n) = R := Nat.nthRoot_eq_of_le_of_lt hl hu
+  have h1 := nthNonValue_simplex_le_fifteen 15 (by decide) (by decide) 1 (by decide)
+  have h4 := nthNonValue_simplex_le_fifteen 15 (by decide) (by decide) 4 (by decide)
+  have h765 := nthNonValue_simplex_le_fifteen 15 (by decide) (by decide) 765 (by decide)
+  rw [hR 1 6 (by decide) (by decide)] at h1
+  rw [hR 4 7 (by decide) (by decide)] at h4
+  rw [hR 765 10 (by decide) (by decide)] at h765
+  simp only [Nat.choose_eq_descFactorial_div_factorial] at h1 h4 h765 ⊢
+  exact ⟨h1.trans (by decide), h4.trans (by decide), h765.trans (by decide)⟩

@@ -43,13 +43,6 @@ formalized). -/
 
 
 
-/-- Property-P sequences have density zero. -/
-def densityZeroOfP : Prop :=
-  ∀ (A : ℕ → ℕ) (_ : StrictMono A) (_ : HasPropertyP (Set.range A)),
-    Tendsto (fun j => (A j / j : ℝ)) atTop atTop
-
-
-
 /-- Property-Q sequences of squarefree numbers exist with density
 exactly `6 / π ^ 2`. -/
 def sharpDensityQ : Prop :=
@@ -57,24 +50,6 @@ def sharpDensityQ : Prop :=
     (∀ j, Squarefree (A j)) ∧
     HasPropertyQ (Set.range A) ∧
     Tendsto (fun j : ℕ ↦ (j / A j : ℝ)) atTop (𝓝 (6 / Real.pi ^ 2))
-
-/--
-Resolved true: All four formalized targets are proved by van Doorn and Tao (arXiv:2512.01087,
-Theorems 1-3): every sequence with property P has density zero (densityZeroOfP), with the
-density allowed to tend to zero arbitrarily slowly (arbitrarilySlowP); every sequence with
-property Q has upper density at most 6/π^2 (upperDensityQ); and a squarefree sequence with
-property Q has density exactly 6/π^2 (sharpDensityQ). erdosproblems.com/1102 (checked
-2026-10-22) lists the problem as solved; whether 2^n ± 1 or n! ± 1 have property P is open there
-and is not formalized (see gaps). This target holds: Theorem 1(i): if A = {a_1 < a_2 < ...} has
-property P then a_j / j tends to infinity. Source: van Doorn and Tao [vDTa25] (growth rates for
-P and Q), per erdosproblems.com/1102, https://www.erdosproblems.com/1102; W. van Doorn and T.
-Tao, Growth rates of sequences governed by the squarefree properties of its translates,
-arXiv:2512.01087 (2025), https://arxiv.org/abs/2512.01087. Moved from
-`OpenConjectures/NumberTheory/ErdosProblem1102`.
--/
-public theorem_wanted densityZeroOfP_holds : densityZeroOfP
-
-
 
 /--
 Resolved true: All four formalized targets are proved by van Doorn and Tao (arXiv:2512.01087,

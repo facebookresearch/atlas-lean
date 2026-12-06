@@ -6,3 +6,4 @@ Biochemical systems whose signed species graph admits a consistent spin assignme
 - [Consistency deficit and MAX-CUT](consistency-deficit-and-max-cut.md)
 - [Characteristic-based feedback theorems for monotone input-output systems](characteristic-based-feedback-theorems-for-monotone-io-systems.md)
 - [Loss- and gain-of-function mutations as operators on stoichiometric compatibility classes](loss-and-gain-of-function-mutations-as-operators-on-stoichiometric-compatibility-classes.md)
+- [Synthesis–degradation dynamics on Laplacian digraphs](synthesis-degradation-dynamics-on-laplacian-digraphs/README.md)

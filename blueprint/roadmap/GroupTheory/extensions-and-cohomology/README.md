@@ -8,6 +8,7 @@ Extensions and complements (Schur–Zassenhaus), splitting of extensions, homolo
 - [Complements of minimal normal subgroups](complements-of-minimal-normal-subgroups/README.md)
 - [Dimension of first cohomology groups](dimension-of-first-cohomology-groups/README.md)
 - [Extensions of the additive group of a division ring](extensions-of-the-additive-group-of-a-division-r/README.md)
+- [Finiteness of extensions by lattices](finiteness-of-extensions-by-lattices/README.md)
 - [Homology of finitely generated metabelian groups](homology-of-finitely-generated-metabelian-groups/README.md)
 - [Integrable groups](integrable-groups/README.md)
 - [Ranks in elementary abelian extensions](ranks-in-elementary-abelian-extensions/README.md)

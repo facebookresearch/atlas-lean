@@ -4,15 +4,15 @@ In the rooted binary tree of Kingman's coalescent on $n \ge 3$ labelled leaves, 
 
 $$\mu_{n+1} = 1 + \mu_n\Bigl(1 - \frac2n\Bigr), \qquad \sigma^2_{n+1} = \sigma^2_n\Bigl(1 - \frac4n\Bigr) + \frac{2\mu_n}{n}\Bigl(1 - \frac{2\mu_n}{n}\Bigr),$$
 
-with solutions $\mu_n = n/3$ for $n \ge 3$ and $\sigma^2_n = 2n/45$ for $n \ge 5$; they also derive the asymptotic normality of the cherry count from an urn representation. Since only the topology enters, the same values hold for the time-changed coalescent of any deterministic population-size history. The [Cherry Count](../../not-yet-classified/cherry-distribution/cherry-count.md) page counts the cherries of an unrooted tree, a different object, and is not used here. The expected total length of the external branches, those ending at a leaf, is $2$ for every $n \ge 2$: it is the case $i = 1$ of the expected length $2/i$ of the branches subtending $i$ sample copies.
+with solutions $\mu_n = n/3$ for $n \ge 3$ and $\sigma^2_n = 2n/45$ for $n \ge 5$; they also derive the asymptotic normality of the cherry count from an urn representation. Since only the topology enters, the same values hold for the time-changed coalescent of any deterministic population-size history. The [Cherry Count](../../phylogenetics/tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/cherry-count.md) page counts the cherries of an unrooted tree, a different object, and is not used here. The expected total length of the external branches, those ending at a leaf, is $2$ for every $n \ge 2$: it is the case $i = 1$ of the expected length $2/i$ of the branches subtending $i$ sample copies.
 
 ## Depends on
 
-- [Expected block counts weighted by coalescence times sum to $2/i$](../expected-site-frequency-spectrum/sum-block-count-mul-inv-choose-two.md)
+- [Expected block counts weighted by coalescence times sum to $2/i$](../site-frequency-spectrum/expected-site-frequency-spectrum/sum-block-count-mul-inv-choose-two.md)
 
 ## Proof depends on
 
-- [Random-joining law on block-size lists](../expected-site-frequency-spectrum/random-joining.md)
+- [Random-joining law on block-size lists](../site-frequency-spectrum/expected-site-frequency-spectrum/random-joining.md)
 
 ## Expansion
 

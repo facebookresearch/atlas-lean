@@ -56,37 +56,6 @@ namespace MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesWanted
 
 open MetaMathlibExt (powOmega unitaryConv multiplicativeOfPrimePowers)
 
-/-- **Shifted sums of (a, b)-Lucas numbers weighted by powers of -b.** Let $a, b$ be complex
-numbers with $b \ne 0$, and let $(F_n)$ and $(L_n)$ be the $(a, b)$-Fibonacci and
-$(a, b)$-Lucas numbers. Then for all integers $m, n \ge 0$,
-$$\sum_{i=0}^{n} (-b)^{n-i} L_{2(i+m)+1} = F_{2(n+m)+2} + (-1)^n b^{n+1} F_{2m},$$
-and this sum also equals $F_{n+m+1} L_{n+m+1} + (-1)^n b^{n+1} F_m L_m$. If moreover $m \ge 1$,
-then
-$$\sum_{i=0}^{n} (-b)^{n-i} L_{2(i+m)} = F_{2(n+m)+1} + (-1)^n b^{n+1} F_{2m-1},$$
-and this sum also equals $F_{n+m+1} L_{n+m} + (-1)^n b^{n+1} F_m L_{m-1}$.
-
-Source: Emil Daniel Schwab, "Fibonacci Numbers
-via Dirichlet Convolution and Lucas Numbers via
-Unitary Convolution", Theorem 5(b). -/
-theorem_wanted sum_neg_b_pow_lucasAB_shift (a b : ℂ) (hb : b ≠ 0)
-    (m n : ℕ) :
-    (∑ i ∈ Finset.range (n + 1),
-        (-b) ^ (n - i) * lucasAB a b (2 * (i + m) + 1) =
-      fibAB a b (2 * (n + m) + 2) +
-        (-1) ^ n * b ^ (n + 1) * fibAB a b (2 * m) ∧
-    ∑ i ∈ Finset.range (n + 1),
-        (-b) ^ (n - i) * lucasAB a b (2 * (i + m) + 1) =
-      fibAB a b (n + m + 1) * lucasAB a b (n + m + 1) +
-        (-1) ^ n * b ^ (n + 1) * fibAB a b m * lucasAB a b m) ∧
-    (1 ≤ m →
-      ∑ i ∈ Finset.range (n + 1),
-          (-b) ^ (n - i) * lucasAB a b (2 * (i + m)) =
-        fibAB a b (2 * (n + m) + 1) +
-          (-1) ^ n * b ^ (n + 1) * fibAB a b (2 * m - 1) ∧
-      ∑ i ∈ Finset.range (n + 1),
-          (-b) ^ (n - i) * lucasAB a b (2 * (i + m)) =
-        fibAB a b (n + m + 1) * lucasAB a b (n + m) +
-          (-1) ^ n * b ^ (n + 1) * fibAB a b m * lucasAB a b (m - 1))
 
 /-- **Lemma 6**: `H_m^{a,b}((-b)ⁿ, 0) = (-1)ⁿ b^{n+1} F_{m-1}^{a,b}`,
 stated for `m + 1` (every `m ≥ 1`) and, for `b ≠ 0`, at

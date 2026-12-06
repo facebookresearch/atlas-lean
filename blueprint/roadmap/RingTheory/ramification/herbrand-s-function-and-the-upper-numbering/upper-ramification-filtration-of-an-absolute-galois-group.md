@@ -41,8 +41,9 @@ the union of the closed subgroups $G_K^v$, $v > 0$, need not be closed, and the 
   in section 3 of chapter IV of [Se2], where they are denoted $G^u_{\mathbb{Q}_p}$ (except that there,
   $G^{-1}_{\mathbb{Q}_p} = G_{\mathbb{Q}_p}$ whereas we have $I_p^{-1} = I_p$)"; the printed union is corrected above.
 - A. Abbes and T. Saito, "Ramification of local fields with imperfect residue fields", *Amer. J. Math.* 124 (2002),
-  read in the authors' text at <https://arxiv.org/abs/math/0010103v2>: §3, p. 6, Theorem 3.3 (the filtration is
-  separated), Definition 3.4, and Proposition 3.7 1) ("For a rational number $0 < a \le 1$, $G^a$ is the inertia
+  read in the authors' text at <https://arxiv.org/abs/math/0010103v2>: §2, Definition 2.3 (a separated filtration);
+  §3, p. 6, Theorem 3.3 (the filtration is separated), Definition 3.4, Definition 3.6
+  ($G^{a+} = \overline{\bigcup_{b > a} G^b}$ over rational $b$, so $G^{1+}$ is the closure of $\bigcup_{a > 1} G^a$), and Proposition 3.7 1) ("For a rational number $0 < a \le 1$, $G^a$ is the inertia
   subgroup of $G$, and $G^{1+}$ is the wild inertia subgroup") and 3) (for a perfect residue field the filtration
   "coincides with the classical upper numbering ramification filtration shifted by one"), for a general $K$, with the
   classical index $v = a - 1$.

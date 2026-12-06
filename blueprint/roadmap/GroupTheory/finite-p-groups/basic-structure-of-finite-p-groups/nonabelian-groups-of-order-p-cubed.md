@@ -16,6 +16,7 @@ This node is still to be broken down into the steps of the classification.
 - [Abelian group](../../group-basics/abelian-group.md), for the nonabelian condition
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md), for the cyclic factors
 - [Order of an element of a group](../../orders-and-spectra/element-orders/order-of-an-element.md), for the element orders that distinguish the two groups
+- [Group given by generators and relations](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presented-group.md), for the presentations
 
 ## Proof depends on
 

@@ -1,6 +1,6 @@
 # Stratification inflation scales linearly with sample size
 
-**Setting.** Work in the LD-score model with constant stratification: $N$ individuals, $M$ markers, SNP heritability $h^2$, and a stratification term $a = s^2\bigl(\tfrac1N\sum_i X_{ij} c_i\bigr)^2$, the same for every marker $j$ (the squared covariance of the standardized genotypes with the stratification axis $c$, scaled by its effect $s$), so that the [mean expected association statistic](../../ld-score-regression/mean-integral-chi-sq-strat-of-const.md) is
+**Setting.** Work in the LD-score model with constant stratification: $N$ individuals, $M$ markers, SNP heritability $h^2$, and a stratification term $a = s^2\bigl(\tfrac1N\sum_i X_{ij} c_i\bigr)^2$, the same for every marker $j$ (the squared covariance of the standardized genotypes with the stratification axis $c$, scaled by its effect $s$), so that the [mean expected association statistic](../../ld-score-regression-and-summary-statistics/ld-score-regression/mean-integral-chi-sq-strat-of-const.md) is
 
 $$\lambda(N) = \frac{1}{M}\sum_{j=1}^{M} \mathbb{E}\chi^2_j = 1 - h^2 + N\Bigl(\frac{h^2}{M}\bar\ell + a\Bigr),$$
 
@@ -20,7 +20,7 @@ Both the polygenic signal and the stratification bias enter the expected $\chi^2
 
 ## Depends on
 
-- [Mean association statistic with constant stratification](../../ld-score-regression/mean-integral-chi-sq-strat-of-const.md)
+- [Mean association statistic with constant stratification](../../ld-score-regression-and-summary-statistics/ld-score-regression/mean-integral-chi-sq-strat-of-const.md)
 - [Population genomic-control factor of the LD-score model](lambda-gc.md)
 
 ## Sources

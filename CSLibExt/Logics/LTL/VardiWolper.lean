@@ -147,11 +147,9 @@ end SafetyExt
 
 /-- **Büchi automata for the general safety fragment.** Every general safety
 formula has a nondeterministic Büchi automaton with finitely many states and
-with the same ω-language, as a corollary of the full tableau recognizer. The
-stronger safety-automaton form of O. Kupferman and M. Y. Vardi, "Model
-checking of safety properties", Formal Methods in System Design 19 (2001),
-291-314, with all states accepting, is not proved here; it remains a wanted
-statement (`LTLSafetyAutomatonWanted`). -/
+with the same ω-language, as a corollary of the full tableau recognizer.
+`Cslib.LTL.SafetyAutomatonWanted.safety_automaton_wanted` gives one with all
+states accepting. -/
 theorem safety_general_buchi {Atom : Type*} (ψ : SafetyExt Atom) :
     ∃ (S : Type) (_ : Finite S) (a : Automata.NA.Buchi S (Set Atom)),
       Automata.ωAcceptor.language a = Word.language (fun s a => a ∈ s) ψ.toLTL :=
