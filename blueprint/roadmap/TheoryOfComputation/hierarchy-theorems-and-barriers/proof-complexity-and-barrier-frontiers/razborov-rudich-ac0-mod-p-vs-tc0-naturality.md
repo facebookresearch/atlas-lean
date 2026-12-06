@@ -16,15 +16,15 @@ For part 1, Razborov and Rudich (Sections 3–4) show that the Razborov–Smolen
 
 - [Razborov-Rudich: the natural proofs barrier](../natural-proofs-barrier/razborov-rudich-natural-proofs.md)
 - [Natural property](../natural-proofs-barrier/natural-property.md)
-- [Smolensky's theorem: MOD_q is not in AC0[p]](../../circuit-complexity/constant-depth-circuit-lower-bounds/smolensky-s-theorem-mod-q-is-not-in-ac0-p.md)
+- [Smolensky's theorem: MOD_q is not in AC0\[p\]](../../circuit-complexity/constant-depth-circuit-lower-bounds/smolensky-s-theorem-mod-q-is-not-in-ac0-p.md)
 - [The Naor–Reingold function is a PRF under DDH](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-function-constructions/naor-reingold-prf-security-under-ddh.md)
 
 ## Proof depends on
 
 - [Razborov-Rudich: the natural proofs barrier](../natural-proofs-barrier/razborov-rudich-natural-proofs.md)
 - [Natural property](../natural-proofs-barrier/natural-property.md)
-- [Smolensky's theorem: MOD_q is not in AC0[p]](../../circuit-complexity/constant-depth-circuit-lower-bounds/smolensky-s-theorem-mod-q-is-not-in-ac0-p.md)
-- [Razborov–Smolensky polynomial approximation of AC0[p]](../../circuit-complexity/constant-depth-circuit-lower-bounds/razborovsmolensky-polynomial-approximation-of.md)
+- [Smolensky's theorem: MOD_q is not in AC0\[p\]](../../circuit-complexity/constant-depth-circuit-lower-bounds/smolensky-s-theorem-mod-q-is-not-in-ac0-p.md)
+- [Razborov–Smolensky polynomial approximation of AC0\[p\]](../../circuit-complexity/constant-depth-circuit-lower-bounds/razborovsmolensky-polynomial-approximation-of.md)
 - [The Naor–Reingold function is a PRF under DDH](../../../ComputerScience/cryptography/symmetric-key/pseudorandom-function-constructions/naor-reingold-prf-security-under-ddh.md)
 
 ## Sources
