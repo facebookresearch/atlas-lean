@@ -8,14 +8,6 @@ $$\Phi^{\mathcal{B}}_f(T)=\sum_{v\ \text{inner}} f\big(b_T(v)\big)=\sum_{i=1}^{n
 
 For $n=1$ the sum is empty and $\Phi^{\mathcal{B}}_f(T)=0$. Properties of $f$ such as being increasing or convex are understood on $\mathbb{R}_{\ge0}$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 With $f(b)=b$ the metaconcept is the [Colless index](../tree-balance-indices/colless-index.md), and with $f(b)=b^2$ it is the quadratic Colless index, see [Extremal values and moments of the quadratic Colless index](../../combinatorial-phylogenetics/quadratic-colless-index/extremal-values-and-moments-of-the-quadratic-colless-index.md); $b^2$ is strictly increasing and strictly convex on $\mathbb{R}_{\ge0}$, although not increasing on $\mathbb{R}$. The values of $\Phi^{\mathcal{B}}_f$ can be negative (for instance when $f\equiv-1$), so the extremal results in this folder state the caterpillar and fully balanced conditions directly instead of appealing to the [balance and imbalance index axioms](../tree-balance-indices/axioms-of-tree-balance-indices/balance-and-imbalance-index-axioms.md), whose statistics take nonnegative values.
