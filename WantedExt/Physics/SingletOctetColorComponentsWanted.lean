@@ -28,7 +28,7 @@ Use the standard Gell-Mann matrices `λᵃ`, with `Tᵃ = λᵃ / 2` and `T_F = 
 `tr(Tᵃ Tᵇ) = T_F δᵃᵇ`. For complex color amplitudes `S` and `O : Fin 8 → ℂ`, the normalized
 components are `S I₃ / √3` and `∑ a, Oᵃ Tᵃ / √T_F`. They lie respectively in the scalar line
 and the traceless subspace, which are complementary and have complex dimensions one and eight.
-Their squared trace norms are `conj(S) S` and `∑ a, conj(Oᵃ) Oᵃ`, and the components are
+Their squared Hilbert–Schmidt norms are `conj(S) S` and `∑ a, conj(Oᵃ) Oᵃ`, and the components are
 orthogonal. The representation equivalence gives a unique expansion with these amplitudes;
 the singlet action is trivial and the octet action is matrix conjugation on the traceless
 component. The indices count color dimensions, not flavors.

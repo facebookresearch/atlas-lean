@@ -19,6 +19,14 @@ $$
 
 The residual has trace zero and is orthogonal to $u$. These are complementary orthogonal projections of ranks one and eight. Color rotations act by $X\mapsto UXU^\dagger$; they preserve both $I_3$ and the trace, so they commute with the projections. For example, $P_1(E_{11})=I_3/3$ and $P_8(E_{11})=\operatorname{diag}(2,-1,-1)/3$, whereas $E_{12}$ belongs entirely to the octet.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - D. Tong, [*The Standard Model*](https://www.damtp.cam.ac.uk/user/tong/sm/standardmodel.pdf), §3.1.4, Eq. (3.25), for the singlet–adjoint decomposition of the quark–antiquark color representation.
