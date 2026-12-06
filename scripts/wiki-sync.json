@@ -21128,6 +21128,7 @@
 "Cslib.Algorithms.Lean.Geometry.voronoiClosedEdge_sdiff_subset_vertices": "7e59255d51f5823b",
 "Cslib.Algorithms.Lean.Geometry.voronoiDiagram": "6e71af16ca75c21e",
 "Cslib.Algorithms.Lean.Geometry.voronoiDiagram_eq_iInter": "bd69d0b211ddef0b",
+"Cslib.Algorithms.Lean.Geometry.voronoiDiagram_spec": "02824b365193021c",
 "Cslib.Algorithms.Lean.Geometry.voronoiEdge": "253d90055a12e472",
 "Cslib.Algorithms.Lean.Geometry.voronoiNearestSites": "5eb2545937d41f91",
 "Cslib.Algorithms.Lean.Geometry.voronoiVertices": "26bb93b4a2be34d3",
