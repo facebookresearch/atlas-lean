@@ -29660,6 +29660,7 @@
 "Cslib.CodingTheory.Clifford.phaseAt_mem_unitaryGroup": "4d4f03894876bc8d",
 "Cslib.CodingTheory.Clifford.projective_eq_iff": "c3d7cf4aa26fe842",
 "Cslib.CodingTheory.Clifford.scalarPhaseHom": "c505e67321d71a53",
+"Cslib.CodingTheory.CliffordGroupWanted.clifford_group_on_n_qubits": "1810ee2c8c8f572a",
 "Cslib.CodingTheory.FoldableLinearCode": "5ed1d1a116cc94a4",
 "Cslib.CodingTheory.FoldableLinearCode.encode_injective": "cea6b95c9aa034bf",
 "Cslib.CodingTheory.FoldableLinearCode.encode_pair": "7d3bca4056f1c383",
