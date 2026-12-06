@@ -20,13 +20,15 @@ $\operatorname{N}(D)$ is positive, and taking logarithms gives $2 \log \operator
 If $d = 0$, then $D^2 = 0$, so $D = 0$ as $\mathcal{O}$ is a domain, $\operatorname{N}(D) = 0 = 0^n$,
 and both logarithms are $\log 0 = 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Absolute norm of an ideal](../../../../RingTheory/dedekind-domains/ideal-absolute-norm.md)
 - [Integral closure of ℤ in a field and the ring of integers of a number
   field](../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The absolute norm of a principal
   ideal](../../../../RingTheory/dedekind-domains/ideal-absolute-norm-principal.md), for
