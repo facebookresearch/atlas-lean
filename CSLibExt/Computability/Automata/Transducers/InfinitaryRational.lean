@@ -53,7 +53,9 @@ instance {L : Type*} [Primcodable L] : Primcodable (BuchiTable L) :=
 def states {L : Type*} (t : BuchiTable L) : Finset ℕ :=
   (t.initial :: (t.finalStates ++ t.edges.map Prod.fst ++ t.edges.map (fun e => e.2.2))).toFinset
 
-/-- Interpret the table as CSLib's finite-state, one-initial-state Büchi automaton. -/
+/-- The Büchi automaton of the table: its states are the state names the table mentions, its
+start state is the one named `initial`, its accepting states are those named in `finalStates`,
+and it moves from `p` to `q` on the label `l` exactly when `(p, l, q)` is an edge. -/
 def toBuchi {L : Type*} (t : BuchiTable L) : NA.Buchi (↥t.states) L where
   start := {q | q.val = t.initial}
   accept := {q | q.val ∈ t.finalStates}
@@ -77,7 +79,8 @@ def Realizes {A B : Type*} (t : BuchiTransducer A B) (x : ωSequence A) (y : ωS
   ∃ labels : ωSequence (List A × List B), ωAcceptor.Accepts t.toBuchi labels ∧
     (labels.map Prod.fst).Spells x ∧ (labels.map Prod.snd).Spells y
 
-/-- An infinitary rational relation is realized by some finite two-tape Büchi transducer. -/
+/-- For finite alphabets `A` and `B`, an infinitary rational relation is one realized by some
+finite two-tape Büchi transducer. -/
 def IsInfinitaryRational {A B : Type*} [Finite A] [Finite B]
     (r : ωSequence A → ωSequence B → Prop) : Prop :=
   ∃ t : BuchiTransducer A B, ∀ x y, r x y ↔ t.Realizes x y
@@ -100,8 +103,8 @@ def image {A B : Type*} (t : BuchiTransducer A B) : Set (ωSequence B) :=
 def Functional {A B : Type*} (t : BuchiTransducer A B) : Prop :=
   ∀ ⦃x y z⦄, t.Realizes x y → t.Realizes x z → y = z
 
-/-- The partial function of a functional transducer, defined only on its domain. The choice
-selects the unique mathematical output; it is not an algorithm on infinite words. -/
+/-- The partial function of a functional transducer, defined on its domain: it sends each input
+of the domain to its unique output. -/
 noncomputable def value {A B : Type*} (t : BuchiTransducer A B) (_ : t.Functional)
     (x : t.domain) : ωSequence B := Classical.choose x.property
 
@@ -123,8 +126,9 @@ theorem isOmegaRational_value {A B : Type*} [Finite A] [Finite B]
     exact ⟨hx, (value_eq_iff h ⟨x, hx⟩ y).mpr hxy⟩
 
 /-- Points of continuity, in the ambient input space. The function itself has the subspace
-topology on its domain: inputs outside the domain never enter the continuity test. CSLib's
-stream topology is the product of discrete letters, equivalently the prefix-metric topology. -/
+topology on its domain: inputs outside the domain never enter the continuity test. The space of
+infinite words has the product topology of discrete letters, equivalently the prefix-metric
+topology. -/
 def continuitySet {A B : Type*} (t : BuchiTransducer A B) (h : t.Functional) : Set (ωSequence A) :=
   Subtype.val '' {x : t.domain | ContinuousAt (t.value h) x}
 
