@@ -233,4 +233,45 @@ example : (S.tensorEval W two (product.val x)).fst = (factors product).1.val two
   rw [native_at_two, body_at_two.1, residual_at_two]
   norm_num
 
+-- Reassemble the predicted factors and evaluate their native product on the coordinate.
+example : S.tensorEval W two
+    ((coefficientFixedAutOfFactors aug (smoothCartesianEquivTrans g h) (v * c)).val x) =
+      TrivSqZeroExt.inl (8 : ℝ) + (29 : ℝ) • (ε : W) := by
+  have hbody : smoothCartesianEquivTrans g h = affineEquiv 2 4 (by norm_num) := by
+    apply Subtype.ext
+    apply Equiv.ext
+    intro z
+    rw [smoothCartesianEquivTrans_apply]
+    apply WithLp.ofLp_injective 2
+    funext i
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    change affine 1 3 (affine 2 1 z) 0 = affine 2 4 z 0
+    simp only [affine_coord, one_mul]
+    ring
+  have hread : (v * c).val.toAlgHom x = x + ((classify (v * c)).toAdd 0).val := by
+    have hs := shift_x ((classify (v * c)).toAdd)
+    change (classify.symm (classify (v * c))).val x = _ at hs
+    rw [MulEquiv.symm_apply_apply] at hs
+    exact hs
+  have hoff : S.tensorEval W two ((classify (v * c)).toAdd 0).val =
+      (29 / 2 : ℝ) • (ε : W) := by
+    rw [map_mul, toAdd_mul]
+    have hv : (classify v).toAdd = linear := by
+      unfold v
+      rw [MulEquiv.apply_symm_apply]
+      rfl
+    rw [hv]
+    change S.tensorEval W two ((linear 0).val + ((classify c).toAdd 0).val) = _
+    rw [map_add, conjugated_quadratic]
+    have hx : coord.val two = 2 := by change (two - 0) 0 = 2; simp [two]
+    simp only [linear, epsilonOffset, Subalgebra.tensorEval_tmul, hx, ← add_smul]
+    norm_num
+  rw [coefficientFixedAutOfFactors_val, AlgEquiv.mul_apply, hbody]
+  rw [affine_pull 2 4 (by norm_num)]
+  change S.tensorEval W two ((v * c).val.toAlgHom ((2 : ℝ) • x + algebraMap ℝ A 4)) = _
+  have hfour : algebraMap ℝ W (4 : ℝ) = TrivSqZeroExt.inl (4 : ℝ) := rfl
+  simp only [map_add, map_smul, AlgHom.commutes, hread, eval_x, hoff, hfour]
+  ext <;> norm_num [two]
+
 end CartesianBodyOffsetProductTest
