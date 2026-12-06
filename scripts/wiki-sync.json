@@ -64955,6 +64955,7 @@
 "InformationTheory.quantizedConditionalEntropy_const": "19663ae8fce81e37",
 "InformationTheory.quantizedConditionalEntropy_singleton": "8977490efe7b457c",
 "InformationTheory.selfInformationNatsZeroExtension": "c7b5b7d050a9c716",
+"InformationTheory.serialCRCDetectsShortBursts": "23365ed1f8115fe0",
 "InformationTheory.shannonEntropy": "e2c5c7686eb3408e",
 "InformationTheory.shannonEntropyNats": "4fc5033e125ba3e7",
 "InformationTheory.shannonEntropyNats_eq_mul_log_two": "6978388dfa785d5a",
