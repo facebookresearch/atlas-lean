@@ -22807,6 +22807,7 @@
   "WantedExt/Biology/CriticalBirthDeathSampleWanted": {"to": "Biology/coalescent-theory", "title": "Kingman's coalescent and Watterson's estimator"},
   "WantedExt/Biology/EqualDiffusionStabilityWanted": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems"},
   "WantedExt/Biology/ForcedLinearRecurrencePeriodicOrbitWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
+  "WantedExt/Biology/FossilizedBirthDeathWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/FuzzyKnnSpikeGraphWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/GaltonWatsonImmigrationCoalescenceWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/GammaGompertzMakehamWanted": {"to": "Biology/population-dynamics", "title": "Life tables"},
