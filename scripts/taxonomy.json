@@ -25848,6 +25848,7 @@
   "WantedExt/Physics/EnergyFunctionConservationWanted": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Noether symmetries and conservation"},
   "WantedExt/Physics/FermiDiracOccupationWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Fermi statistics and beta spectra"},
   "WantedExt/Physics/FringeVisibilityWanted": {"to": "Physics/waves-and-acoustics", "title": "Two-path interference"},
+  "WantedExt/Physics/GeometricIntrinsicStoppingFractionsWanted": {"to": "Physics/quantities-and-measurement", "title": "Radiation metrology"},
   "WantedExt/Physics/GravitationalLensMagnificationWanted": {"to": "Physics/astrophysics", "title": "Gravitational lensing"},
   "WantedExt/Physics/GrayAtmosphereEddingtonWanted": {"to": "Physics/astrophysics", "title": "Radiation and observation"},
   "WantedExt/Physics/GriffithEnergyBalanceWanted": {"to": "Physics/elasticity-and-structures", "title": "Isotropic elastic energy"},
