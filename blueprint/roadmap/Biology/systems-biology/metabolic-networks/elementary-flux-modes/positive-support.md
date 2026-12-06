@@ -1,3 +1,3 @@
 # Positive Support
 
-Modes with strictly positive coefficients.
+The indices `i` with `c_i > 0`.

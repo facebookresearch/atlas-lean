@@ -1,3 +1,4 @@
 # Enzyme Levels
 
-Enzyme concentrations required to realize a flux at the chosen concentrations.
+The enzyme levels `e_j = v_j / (k_cat,j f_j(x_E, x_I))` of a flux `v` at concentrations
+`x_E`, `x_I`.
