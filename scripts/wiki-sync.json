@@ -151617,6 +151617,7 @@
 "SimpleGraph.johnsonGraph": "85226f5a384cc5df",
 "SimpleGraph.johnsonGraph_adj_iff": "4c7d0ad4735ab124",
 "SimpleGraph.kCore": "8cc59734d72f9866",
+"SimpleGraph.laterProcessedNeighborsConcentration": "1c8b249ae9873ab1",
 "SimpleGraph.le_bookNumber": "c4f4eeacb1a7f212",
 "SimpleGraph.le_hypercubeTuranNumber": "bfe7e887eeadfbe4",
 "SimpleGraph.le_inducedGraph": "0b4967acce9fda94",
