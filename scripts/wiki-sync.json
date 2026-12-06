@@ -79761,6 +79761,7 @@
 "MathlibExt.Analysis.LPBarrier.objective_lt_of_certificate": "f4393a26f9dbc734",
 "MathlibExt.Analysis.LPBarrier.objective_sub_eq_sum_of_certificate": "45a8c11c74112046",
 "MathlibExt.Analysis.LPBarrier.positiveFeasible": "065308083a383b5b",
+"MathlibExt.Analysis.LagrangeInterpolationDifferentiationWanted.derivWithin_eq_lagrange_sum_add_remainder": "59133f8d0f99ef45",
 "MathlibExt.Analysis.LagrangeLebesgueSubintervalErdosProblem1153Wanted.lebesgueFunctionLowerBoundOnSubintervals": "2417ab8d15370a1c",
 "MathlibExt.Analysis.LagrangeLebesgueSubintervalErdosProblem1153Wanted.lebesgueFunctionLowerBoundOnSubintervals_holds": "f61b47c69dfff2d7",
 "MathlibExt.Analysis.LemniscateAreaLowerBoundErdosProblem116Wanted.lemniscateAreaLogLowerBound": "9cd81c679246a4f0",
