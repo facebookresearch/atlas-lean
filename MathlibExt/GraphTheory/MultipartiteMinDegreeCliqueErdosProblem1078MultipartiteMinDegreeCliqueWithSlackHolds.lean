@@ -28,7 +28,7 @@ Haxell and Szabó provide the sharp-threshold context.
 
 Sources:
 - T. F. Bloom, Erdős Problems, Problem #1078, https://www.erdosproblems.com/1078.
-- P. E. Haxell, A note on vertex list colouring, Combin. Probab. Comput. (2001), 345-347.
+- P. E. Haxell, A note on vertex list colouring, Combin. Probab. Comput. 10 (2001), 345–347.
 - P. E. Haxell and T. Szabó, Odd independent transversals are odd,
   Combin. Probab. Comput. 15 (2006).
 -/
@@ -38,17 +38,6 @@ Sources:
 namespace MathlibExt.GraphTheory.MultipartiteMinDegreeCliqueErdosProblem1078Wanted
 
 open Finset SimpleGraph
-
-/-!
-Source: T. F. Bloom, Erdős Problems, Problem #1078, https://www.erdosproblems.com/1078 (status
-PROVED). UnsolvedMath record UM-30007155 (`EP-1078`), dataset ulamai/UnsolvedMath v1.8.0.
-
-The vertex set is `Fin r × Fin n` with no edges inside a part, `r ≥ 2` and `n ≥ 1` (for `n = 0` the
-hypothesis is vacuous and there is no clique). The page records that Bollobás, Erdős and Szemerédi
-proved `r - 3/2` best possible, so the `o(1)` slack tends to `0` as `r → ∞`.
-`multipartiteMinDegreeCliqueWithSlack` states the problem with a positive slack `ε r → 0` below
-`(r - 3/2) n`; `multipartiteMinDegreeClique` is its slack-free case, Haxell's theorem.
--/
 
 /-- Erdős Problem 1078 with its `o(1)` slack (Bollobás, Erdős and Szemerédi): for some positive
 `ε r` tending to `0` as `r → ∞`, every `r`-partite graph with `n ≥ 1` vertices in each part (vertex
