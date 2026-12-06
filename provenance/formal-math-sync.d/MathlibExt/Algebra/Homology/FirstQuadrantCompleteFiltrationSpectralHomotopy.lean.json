@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/FirstQuadrantCompleteFiltrationSpectralHomotopy.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "0164ff8eea5c73a3dddfd266c0e46455719b12da634b82b9a9c1c55c67785b63",
+      "rationale": "Preserves the original homotopy-invariance statements and functors for complete-filtration triangulated and abelian spectral objects, using the actual native interval maps and partialTotalSpectralObject. All endpoint and connecting maps, original preadditive or abelian hypotheses, independent universes, author and license notices, and options are retained. The native cone functor identity and composition proofs compare the same original interval objects at the proper definition transparency, without altering object assignments, maps or category worlds.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "683833d168c4b79899198b0ab82714af7cb780403a6a7a586270cdef08a1fcd1"
+    }
+  ]
+}

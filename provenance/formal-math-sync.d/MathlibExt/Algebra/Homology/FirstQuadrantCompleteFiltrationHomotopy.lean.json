@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/FirstQuadrantCompleteFiltrationHomotopy.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "6544c37f21f68748b3e97c3fd81c1ebd8831d9dc28d0f44fe9c752e05429e3f7",
+      "rationale": "Retains the signed vertical total homotopy and its finite/completed-stage restrictions, strict transition and total-inclusion compatibility, and the generic cone homotopy with both endpoint map squares and all component compatibility equations. The lower-cone proof uses explicit adjacent degrees m and k with m+1=k, substitutes k before forming the dependent cone terms, and invokes the existing reassociated inclusion law. The caller supplies the original (n-1)+1=n arithmetic equality. All public statements, maps, shifted signs, object/morphism worlds, original option values, notices and clients are preserved; no output or zero-object premise is added. In the shifted lower-cone calculation, native negative-composition and associativity laws identify the same existing map before postcomposition.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "c094d2025f82bca88478e7b7b2e645051850007130dbac5ba1263d41ce35f085"
+    }
+  ]
+}
