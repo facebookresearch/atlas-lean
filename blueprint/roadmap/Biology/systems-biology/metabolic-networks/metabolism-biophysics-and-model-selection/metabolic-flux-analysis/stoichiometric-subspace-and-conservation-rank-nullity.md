@@ -12,7 +12,7 @@ For a metabolic network with stoichiometric matrix $S \in \mathbb{R}^{m \times r
 
 ## Depends on
 
-- [Feasible fluxes of flux balance analysis](../../systems-biology/stochastic-mass-action-metabolic-control-and-flu/fba-feasible.md)
+None.
 
 ## Proof depends on
 

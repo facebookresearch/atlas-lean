@@ -12,20 +12,20 @@ In a pointed irreversible metabolic flux cone, an inclusion-minimal set of react
 
 $$S^\top u + z \ge e_t.$$
 
-Consequently, $M \subseteq R$ is a minimal cut set for $t$ if and only if $M = \operatorname{supp}(z)$ for a solution $(u, z) \in \mathbb{R}^m \times \mathbb{R}_{\ge 0}^r$ of $S^\top u + z \ge e_t$ whose $z$-support is inclusion-minimal (equivalently, the $z$-support of an elementary flux mode with $\lambda > 0$ of the dual homogeneous system $S^\top u + z - s - \lambda e_t = 0$, $z, s, \lambda \ge 0$, whose $z$-support is inclusion-minimal among all such modes; Ballerstein et al. 2012, Theorem 1).
+Consequently, $M \subseteq R$ is a minimal cut set for $t$ if and only if $M = \operatorname{supp}(z)$ for a solution $(u, z) \in \mathbb{R}^m \times \mathbb{R}_{\ge 0}^r$ of $S^\top u + z \ge e_t$ whose $z$-support is inclusion-minimal (equivalently, the $z$-support of an elementary flux mode with $\lambda > 0$ of the dual homogeneous system $S^\top u + z - s - \lambda e_t = 0$, $z, s, \lambda \ge 0$, whose $z$-support is inclusion-minimal among all such modes; Ballerstein et al. 2012, Sec. 2.2, systems (3)–(4)). This dual system is a sign-restricted variant of Ballerstein et al.'s, in which the block written $z$ here is free in sign; restricting it to $z \ge 0$ is valid for the split irreversible network.
 
 ## Depends on
 
-- [Minkowski–Weyl generation of pointed metabolic flux cones](minkowski-weyl-decomposition-of-pointed-flux-cones.md)
-- [Flux Cone](../../systems-biology/metabolic-networks/elementary-flux-modes/flux-cone.md)
-- [Elementary modes are the extreme rays of the split flux cone](../../systems-biology/metabolic-networks/elementary-flux-modes/elementary-modes-are-extreme-rays-of-the-split-flux-cone.md)
+- [Conformal sums of elementary vectors in polyhedral cones](../../conformal-decomposition-into-elementary-vectors/conformal-sums-of-elementary-vectors-in-polyhedral-cones.md)
+- [Flux Cone](../../elementary-flux-modes/flux-cone.md)
+- [Elementary modes are the extreme rays of the split flux cone](../../elementary-flux-modes/elementary-modes-are-extreme-rays-of-the-split-flux-cone.md)
 
 ## Proof depends on
 
-- [Minkowski–Weyl generation of pointed metabolic flux cones](minkowski-weyl-decomposition-of-pointed-flux-cones.md)
-- [Elementary modes are the extreme rays of the split flux cone](../../systems-biology/metabolic-networks/elementary-flux-modes/elementary-modes-are-extreme-rays-of-the-split-flux-cone.md)
+- [Conformal sums of elementary vectors in polyhedral cones](../../conformal-decomposition-into-elementary-vectors/conformal-sums-of-elementary-vectors-in-polyhedral-cones.md)
+- [Elementary modes are the extreme rays of the split flux cone](../../elementary-flux-modes/elementary-modes-are-extreme-rays-of-the-split-flux-cone.md)
 
 ## Sources
 
 - S. Klamt and E. D. Gilles, "Minimal cut sets in biochemical reaction networks", *Bioinformatics* 20(2) (2004), 226–234, Sec. 2 (Definitions and Theorem on hitting sets of elementary modes). <https://doi.org/10.1093/bioinformatics/btg395>
-- K. Ballerstein, A. von Kamp, S. Klamt, and U.-U. Haus, "Minimal cut sets in a metabolic network are elementary modes in a dual network", *Bioinformatics* 28(3) (2012), 381–387, Sec. 2, Theorem 1. <https://doi.org/10.1093/bioinformatics/btr674>
+- K. Ballerstein, A. von Kamp, S. Klamt, and U.-U. Haus, "Minimal cut sets in a metabolic network are elementary modes in a dual network", *Bioinformatics* 28(3) (2012), 381–387, Sec. 2.2, systems (3)–(4) (with Lemma 1 and Theorem 2, Farkas's lemma). <https://doi.org/10.1093/bioinformatics/btr674>
