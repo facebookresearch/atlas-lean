@@ -41,7 +41,3 @@ The algebraic starting point is the definition of [a one-dimensional formal grou
 - [Graded polynomiality of the Lazard ring](graded-polynomiality-of-the-lazard-ring/README.md)
 
 - [Universal formal group laws](universal-formal-group-laws/README.md)
-
-- [Has Height](has-height.md)
-
-- [N Series](n-series.md)
