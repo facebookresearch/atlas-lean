@@ -96,3 +96,43 @@ example :
         ((infinitesimalShape.obj Y).map aug.op.op reducedPoint) :=
   formallyEtaleShapeUnitEquiv_symm_natural A aug nilradical_nilpotent
     nilradical_complex reducedPoint
+
+/-- Reindexing the reconstructed dual-number section augments its explicit value at `I`. -/
+example :
+    let z := Y.map aug.op.op
+      ((formallyEtaleShapeUnitEquiv A B nilradical_nilpotent).symm reducedPoint)
+    z.down.unop Complex.I = -Complex.I := by
+  dsimp only
+  rw [lift_readback]
+  change Complex.conjAe Complex.I = -Complex.I
+  exact Complex.conj_I
+
+private def conjugation : A ⟶ A := ofHom Complex.conjAe.toAlgHom
+
+private theorem restricted_reducedPoint :
+    (infinitesimalShape.obj Y).map aug.op.op reducedPoint =
+      (shapeUnit.app Y).app (op (op A)) (ULift.up conjugation.op) := by
+  apply ULift.ext
+  apply Quiver.Hom.unop_inj
+  apply CommAlgCat.hom_ext
+  apply AlgHom.ext
+  intro z
+  change reductionMap aug (Ideal.Quotient.mk (nilradical B)
+      (TrivSqZeroExt.inl (Complex.conjAe z))) =
+    Ideal.Quotient.mk (nilradical A) (Complex.conjAe z)
+  exact reductionMap_mk aug (TrivSqZeroExt.inl (Complex.conjAe z))
+
+/-- The independently restricted point is the quotient of conjugation, whose lift reads `-I`. -/
+example :
+    let z := (formallyEtaleShapeUnitEquiv A A nilradical_complex).symm
+      ((infinitesimalShape.obj Y).map aug.op.op reducedPoint)
+    z.down.unop Complex.I = -Complex.I := by
+  dsimp only
+  let e := formallyEtaleShapeUnitEquiv A A nilradical_complex
+  have h : e.symm ((infinitesimalShape.obj Y).map aug.op.op reducedPoint) =
+      ULift.up conjugation.op :=
+    (congrArg e.symm restricted_reducedPoint).trans (e.symm_apply_apply _)
+  rw [h]
+  exact Complex.conj_I
+
+example : -Complex.I ≠ 0 := neg_ne_zero.mpr Complex.I_ne_zero
