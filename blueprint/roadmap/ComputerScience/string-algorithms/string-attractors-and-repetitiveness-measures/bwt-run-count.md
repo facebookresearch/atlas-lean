@@ -2,7 +2,9 @@
 
 For a string $T$ with an appended unique smallest sentinel, let $\mathrm{BWT}(T)$ be its Burrows–Wheeler transform. The measure $r(T)$ is the number of maximal runs of equal letters in $\mathrm{BWT}(T)$. A row $j$ of the BWT matrix is a *run start* if $j = 1$ or $\mathrm{BWT}[j] \ne \mathrm{BWT}[j-1]$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Burrows–Wheeler transform](../burrows-wheeler-transform-and-fm-index/bwt.md)
 
