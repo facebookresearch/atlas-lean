@@ -20,14 +20,16 @@ namespace WantedExt.Biology.PoissonCusumWanted
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
-/-- Count CUSUM with reference `k`, initially zero. Coordinate `y n` is the source
-observation `y_{n+1}`; the statistic at time `n` uses the first `n` observations. -/
+/-- The count CUSUM with reference value `k`: `C 0 = 0` and
+`C (n + 1) = max 0 (C n + y n - k)`. Coordinate `y n` is the source observation `y_{n+1}`, so
+the statistic at time `n` uses the first `n` observations. -/
 noncomputable def countCusum (k : ℝ) : ℕ → (ℕ → ℕ) → ℝ
   | 0 => fun _ => 0
   | n + 1 => fun y => max 0 (countCusum k n y + (y n : ℝ) - k)
 
-/-- EWMA, initially zero, with forgetting factor `γ`. Coordinate `y n` is the source
-observation `y_{n+1}`. The statistical interpretation uses `0 < γ ≤ 1`. -/
+/-- The EWMA statistic with forgetting factor `γ`: `z 0 = 0` and
+`z (n + 1) = γ * y n + (1 - γ) * z n`. Coordinate `y n` is the source observation
+`y_{n+1}`. -/
 noncomputable def ewma (γ : ℝ) : ℕ → (ℕ → ℕ) → ℝ
   | 0 => fun _ => 0
   | n + 1 => fun y => γ * (y n : ℝ) + (1 - γ) * ewma γ n y
@@ -45,10 +47,12 @@ The hypothesis `0 < μ₀`, implicit in the finite Poisson likelihood-ratio form
 here; together with `μ₀ < μ₁` it excludes the zero-mean boundary. Mutual absolute continuity
 of the Poisson laws is a conclusion, not an additional assumption on the means.
 
-Sources: C. I. Siettos and L. Russo, "Mathematical modeling of infectious disease dynamics"
-(2013), section "Statistical-Based Methods for Epidemic Surveillance",
-https://doi.org/10.4161/viru.24041; E. S. Page, "Continuous inspection schemes",
-Biometrika 41 (1954), 100–115, https://doi.org/10.2307/2333009. -/
+Source: C. I. Siettos and L. Russo, "Mathematical modeling of infectious disease dynamics",
+Virulence 4 (2013), 295–306, https://doi.org/10.4161/viru.24041, section "Statistical-Based
+Methods for Epidemic Surveillance", subsection "Statistical process control methods including
+cumulative sum (CUSUM) charts and exponentially weighted moving average (EWMA)-based methods":
+the CUSUM recursion and alarm, the likelihood-ratio reference value and its Poisson form, and
+the EWMA recursion and alarm. -/
 public theorem_wanted poissonCusum_likelihoodRatio (μ₀ μ₁ : ℝ≥0)
     (hμ₀ : 0 < μ₀) (hμ₁ : μ₀ < μ₁) (h γ : ℝ) (hh : 0 < h)
     (hγ₀ : 0 < γ) (hγ₁ : γ ≤ 1) :
