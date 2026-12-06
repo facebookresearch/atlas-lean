@@ -2094,6 +2094,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-observables/README.md"}], "id": "af_886de86233466e1b910c3ce1"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-observables/binary-projected-mass.md"}], "id": "af_a7cfa79b40f87b5363f0b070", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-observables/distance-modulus.md"}], "id": "af_bf256138a849535f2c60b828", "object": [{"location": {"declaration": "WantedExt.Physics.distance_modulus"}}]}
+{"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-observables/flux-limited-survey-accessible-volume.md"}], "id": "af_c031c71252ac405596100809", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-observables/trigonometric-parallax.md"}], "id": "af_a20ee242e891322016f93b6b", "object": [{"location": {"declaration": "WantedExt.Physics.parallax_distance"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-structure/README.md"}], "id": "af_2e94e72f08c8bbd52ef69e38", "extensions": {"org.autoform": {"navigation": "module"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-structure/central-pressure-lower-bound.md"}], "id": "af_b603ccb9512fa8a67e4010d5", "object": [{"location": {"declaration": "WantedExt.Physics.central_pressure_lower_bound"}}]}
