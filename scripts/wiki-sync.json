@@ -166622,6 +166622,7 @@
 "WantedExt.Biology.LogarithmicDisentanglingBoundWanted.logarithmic_disentangling_bound": "a6474febd3b482d6",
 "WantedExt.Biology.LogarithmicDisentanglingBoundWanted.rootedDisentanglingNumber": "36002df7026b792b",
 "WantedExt.Biology.LogarithmicDisentanglingBoundWanted.unrootedRestriction": "5b4c975701efc11c",
+"WantedExt.Biology.LogisticDisplacementWanted.logisticDisplacement_differentialReporting": "2a80ba51d6411d02",
 "WantedExt.Biology.LooplessFluxWanted.ContainsLoop": "2fca3734f4521763",
 "WantedExt.Biology.LooplessFluxWanted.not_containsLoop_iff_certificates": "66ad410996e5a932",
 "WantedExt.Biology.LooplessFluxWanted.signPattern_alternative": "43fb189d2c77cef8",

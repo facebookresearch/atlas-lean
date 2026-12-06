@@ -22883,6 +22883,7 @@
   "WantedExt/Biology/LifetimeReproductiveOutputWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/LocalCommonReactionPathWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Stochastic simulation in a growing volume"},
   "WantedExt/Biology/LogarithmicDisentanglingBoundWanted": {"to": "Biology/phylogenetics/substitution-models", "title": "Disentangling number of tree mixtures"},
+  "WantedExt/Biology/LogisticDisplacementWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Transmission advantage of an emerging variant"},
   "WantedExt/Biology/LooplessFluxWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Thermodynamic loop law in constraint-based models", "folder": "thermodynamic-loop-law-in-constraint-based-models"},
   "WantedExt/Biology/LtiTransferIdentifiabilityWanted": {"to": "Biology/systems-biology/parameter-estimation-for-dynamic-models", "title": "Model reduction and identifiability"},
   "WantedExt/Biology/MashMixturePriorWanted": {"to": "Biology/statistical-genetics", "title": "Bayesian fine-mapping and colocalization"},
