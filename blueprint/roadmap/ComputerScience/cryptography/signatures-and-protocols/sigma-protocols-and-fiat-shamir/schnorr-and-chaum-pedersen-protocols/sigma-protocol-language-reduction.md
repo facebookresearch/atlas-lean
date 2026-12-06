@@ -6,7 +6,9 @@ Let $R$ and $R'$ be relations, and let $f : X \times Y \to X'$ and $g : Y \to Y'
 
 Conversations of $P$ are conversations of $P'$ on the mapped statement, so acceptance and the simulated distribution transfer verbatim; condition (i) supplies valid witnesses for the honest prover.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [A Sigma protocol](../../zero-knowledge-proofs/sigma-protocol.md)
 - [Completeness of a Sigma protocol](../../zero-knowledge-proofs/complete.md)

@@ -33839,6 +33839,7 @@
 "Cslib.Crypto.Identification.SigmaProtocol.exists_witness_of_verify_of_verify": "0ba1c21d862c2295",
 "Cslib.Crypto.Identification.SigmaProtocol.guessing_impersonator_succeeds": "f0e7505e0d3e8649",
 "Cslib.Crypto.Identification.SigmaProtocol.honestTranscript": "352d36164b825be6",
+"Cslib.Crypto.Identification.SigmaProtocol.languageReduction": "50c61a9c2a3a6c16",
 "Cslib.Crypto.Identification.SigmaProtocol.planGame": "959258b464aa1c88",
 "Cslib.Crypto.Identification.SigmaProtocol.realViewDist": "4405e795a9ecbf86",
 "Cslib.Crypto.Identification.SigmaProtocol.rel_ext_of_derive_verify_of_verify": "b7f23d7b54c3cff7",
