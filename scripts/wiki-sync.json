@@ -34237,6 +34237,7 @@
 "Cslib.Crypto.Privacy.laplaceMechanism": "78371190c3ca68ce",
 "Cslib.Crypto.Privacy.laplaceMechanism_differentiallyPrivate": "215912ff0589c0af",
 "Cslib.Crypto.Privacy.laplaceMechanism_pi_differentiallyPrivate": "73a7f427cc19271d",
+"Cslib.Crypto.Privacy.matrix_factorization_sensitivity": "5967b202908bb156",
 "Cslib.Crypto.Privacy.maxColumnL2Norm": "a77ec41fa19da610",
 "Cslib.Crypto.Privacy.optUtility": "e06772e2d55dad15",
 "Cslib.Crypto.Privacy.query_matrix_l1_sensitivity": "0613543e0357952f",
