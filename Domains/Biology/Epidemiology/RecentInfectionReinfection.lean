@@ -42,7 +42,7 @@ hazard `κ` from `T`; until then they are in the latent pool.
 * R. M. G. J. Houben and P. J. Dodd, *The global burden of latent tuberculosis infection: a
   re-estimation using mathematical modelling*, PLoS Medicine 13(10) (2016) e1002152,
   <https://doi.org/10.1371/journal.pmed.1002152>: Methods; Results, "Current Burden of LTBI and
-  End TB Strategy Targets"; and S1 Text, Methods.
+  End TB Strategy Targets"; and S1 Text, Methods, p. 10.
 -/
 
 @[expose] public section
@@ -83,7 +83,7 @@ infection within the window from the cumulative hazard up to `T - w`, the fracti
 infection until then, and from `T - w` to `T`, the fraction of these then infected (Methods), as
 in part 1. For an infection or reinfection within the window they integrate over the window an
 incidence of infection in which previously infected people are infected at `α` times the hazard,
-for a hazard ratio `α` (S1 Text, Methods); the result is not the formula of part 2. With no
+for a hazard ratio `α` (S1 Text, Methods, p. 10); the result is not the formula of part 2. With no
 transmission after 2014 and a remote activation rate of 0.15% per year, they report a disease
 incidence from the latent pools of 16.5 per 100,000 per year in 2035, when about 11% of the
 population would still be infected (Results, "Current Burden of LTBI and End TB Strategy
@@ -93,7 +93,7 @@ Source: R. M. G. J. Houben and P. J. Dodd, "The global burden of latent tubercul
 re-estimation using mathematical modelling", PLoS Medicine 13(10) (2016) e1002152 (the version
 read): Methods; Results, "Current Burden of LTBI and End TB Strategy Targets"; and S1 Text,
 Methods, "Infection with M.tb for the first time within 2 years" and "Infection or re-infection
-with M.tb within 2 years". Parts 2 to 4 are derived here. -/
+with M.tb within 2 years", p. 10. Parts 2 to 4 are derived here. -/
 theorem recent_infection_and_reinfection {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {hazard : ℝ → ℝ} (hnonneg : ∀ u, 0 ≤ hazard u)
     (hloc : LocallyIntegrable hazard) {a w T ρ κ : ℝ} (hw : 0 < w) (hwa : w ≤ a)
