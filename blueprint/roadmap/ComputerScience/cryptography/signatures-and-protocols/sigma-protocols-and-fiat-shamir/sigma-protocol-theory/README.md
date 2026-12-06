@@ -1,6 +1,7 @@
 # Sigma Protocols: Efficiency, Composition and Soundness
 
 - [Efficient special soundness, efficient special HVZK and computational special HVZK](efficient-sigma-protocol-notions.md)
+- [Guessing Impersonation Game](guessing-impersonation-game.md)
 - [Generic guessing impersonation against Sigma protocols](sigma-guessing-attack.md)
 - [Language reductions transfer soundness of Sigma protocols](sigma-language-reductions.md)
 - [The generic linear Sigma protocol](generic-linear-sigma-protocol.md)
