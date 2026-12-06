@@ -44,8 +44,7 @@ example (a b c : B) :
     CompositionTransport.original a b c = legacyOriginal a b c := by
   apply Functor.hext (fun X => by
     dsimp only [CompositionTransport.original, horizontalCompFunctor, Functor.uncurry,
-      Bicategory.precomposing, Bicategory.precomp, legacyOriginal]
-    rfl)
+      Bicategory.precomposing, Bicategory.precomp, legacyOriginal])
   intro X Y η
   dsimp only [CompositionTransport.original, horizontalCompFunctor, Functor.uncurry,
     Bicategory.precomposing, Bicategory.precomp, legacyOriginal]
