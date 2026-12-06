@@ -1,17 +1,12 @@
 # Property of Baire from determinacy
 
-Let `Γ` be a family of subsets of Baire space
-`ℕ^ℕ`, closed under preimages by Borel maps `ℕ^ℕ → ℕ^ℕ`, all of whose members are determined.
-Then every member of `Γ` has the property of Baire (S. Banach and S. Mazur, Problem 43 of the
-Scottish Book; J. C. Oxtoby, *The Banach–Mazur game and Banach category theorem*, Ann. of Math.
-Stud. 39 (1957); Moschovakis, *Descriptive Set Theory*, 2nd ed., AMS 2009, 6A.13–6A.16).
+Let $X=\mathbb N^{\mathbb N}$ have its usual product topology. Let $\Gamma$ be a family of subsets of $X$ closed under preimages by every Borel measurable map $X\to X$. If the game with payoff $B$ is determined for each $B\in\Gamma$, then every $S\in\Gamma$ has the property of Baire.
 
-The proof uses the Banach–Mazur game, in which the players choose shrinking basic open sets. Player II wins it exactly when the set is meagre, and player I wins exactly when the set is comeagre in some basic open set (Banach; Oxtoby; Moschovakis 6A.14). Applying this to the set minus the union of the basic open sets in which it is comeagre gives the property of Baire (6A.15).
+## Sources
 
-The family of all subsets of `ℕ^ℕ` satisfies the closure hypothesis, but there the determinacy hypothesis is the axiom of determinacy, which contradicts the axiom of choice ([the axiom of determinacy contradicts choice](../non-determined-games/not-forall-determined.md)).
+- Y. N. Moschovakis, [*Descriptive Set Theory*](https://www.math.ucla.edu/~ynm/lectures/dst2009/dst2009.pdf), 2nd ed., AMS, 2009, Exercises 6A.13-6A.16, pp. 226-227.
+- [`MathlibExt.SetTheory.DeterminacyWanted.baireMeasurableSet_of_determined`](https://github.com/facebookresearch/atlas-lean/blob/0da66c1f084735bec7271ba9366a689fd3509d33/MathlibExt/SetTheory/Determinacy/BaireProperty.lean#L297).
 
-Any family satisfying the closure hypothesis that contains a set other than `∅` and `ℕ^ℕ` contains every Borel set. A non-trivial instance therefore needs [Martin's Borel determinacy](../borel-and-analytic-determinacy/determined-of-measurable-set-borel.md), by which the Borel sets form such a family.
-
-## Background
+## Related topics
 
 - [Banach–Mazur game theorem](../../../Topology/descriptive-set-theory/banach-mazur-game/banach-mazur-winning-strategy-characteri.md): the characterisation of the winners of the Banach–Mazur game, recorded there for intervals of the reals.
