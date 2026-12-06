@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Data.EReal.Operations
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 
 @[expose] public section
@@ -56,8 +57,8 @@ noncomputable def logRatio {α : Type*} (joint q : α → ℝ≥0) (u : α) : �
 /-- The variational free energy
 $F(q, y) = \int \ln(q(u) / p(y, u)) \, (q \cdot \mu)(du)$, the integral of the log ratio against
 the recognition law $q \cdot \mu$, taken in $[-\infty, +\infty]$ as the integral of its positive
-part minus the integral of its negative part, each in $[0, \infty]$. It is defined independently
-of KL divergence. -/
+part minus the integral of its negative part, each in $[0, \infty]$, with
+$\infty - \infty = -\infty$, as in `EReal`. It is defined independently of KL divergence. -/
 noncomputable def freeEnergy {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (joint q : α → ℝ≥0) : EReal :=
   ((∫⁻ u, ENNReal.ofReal (logRatio joint q u) ∂(densityMeasure μ q)) : EReal) -
@@ -86,10 +87,10 @@ noncomputable def entropy {α : Type*} [MeasurableSpace α]
  base measure. Integrability of the two log expectations gives the finite energy–entropy formula.
 
  Comparing recognition densities, including members of any parametric family, orders free energy
- exactly as it orders posterior KL divergence. The gradient-flow clause covers a scalar variational
- parameter only, while the source's flow is in the vector of variational parameters; it assumes
- finite free energy throughout the family and the stated derivatives, and both free energy and KL
- have instantaneous derivative `-c * g^2`. It asserts no convergence.
+ exactly as it orders posterior KL divergence. The gradient-flow clause is stated for a vector of
+ `k` variational parameters in `ℝᵏ`: it assumes finite free energy throughout the family, a
+ gradient `g` of the free energy at the current parameter and the flow `λ̇ = -c g`, and then both
+ free energy and KL have instantaneous derivative `-c ‖g‖²`. It asserts no convergence.
  In Gaussian latent coordinates,
  the mean and covariance parameters are recognition moments; they are exact conditional posterior
  moments when the bound is attained. A restricted Gaussian family need not attain it.
@@ -131,15 +132,17 @@ public theorem_wanted variationalFreeEnergy_bound {α : Type*} [MeasurableSpace 
         (freeEnergy μ joint q = (surprise : EReal) →
           (∫ u, X u ∂R) = m ∧
           ∀ i j, covariance (fun u => X u i) (fun u => X u j) R = S i j))) ∧
-    (∀ (family : ℝ → α → ℝ≥0),
-      (∀ s, IsRecognitionDensity μ joint (family s)) →
-      (∀ s, freeEnergy μ joint (family s) ≠ ⊤) →
-      ∀ (param : ℝ → ℝ) (t g c : ℝ), 0 < c →
-        HasDerivAt (fun s => (freeEnergy μ joint (family s)).toReal) g (param t) →
-        HasDerivAt param (-c * g) t →
-        HasDerivAt (fun s => (freeEnergy μ joint (family (param s))).toReal) (-c * g ^ 2) t ∧
+    (∀ (k : ℕ) (family : EuclideanSpace ℝ (Fin k) → α → ℝ≥0),
+      (∀ l, IsRecognitionDensity μ joint (family l)) →
+      (∀ l, freeEnergy μ joint (family l) ≠ ⊤) →
+      ∀ (param : ℝ → EuclideanSpace ℝ (Fin k)) (g : EuclideanSpace ℝ (Fin k)) (t c : ℝ),
+        0 < c →
+        HasGradientAt (fun l => (freeEnergy μ joint (family l)).toReal) g (param t) →
+        HasDerivAt param (-c • g) t →
+        HasDerivAt (fun s => (freeEnergy μ joint (family (param s))).toReal)
+          (-c * ‖g‖ ^ 2) t ∧
         HasDerivAt (fun s => (klDiv (densityMeasure μ (family (param s))) R).toReal)
-          (-c * g ^ 2) t ∧
-        -c * g ^ 2 ≤ 0)
+          (-c * ‖g‖ ^ 2) t ∧
+        -c * ‖g‖ ^ 2 ≤ 0)
 
 end WantedExt.Biology.VariationalFreeEnergyWanted
