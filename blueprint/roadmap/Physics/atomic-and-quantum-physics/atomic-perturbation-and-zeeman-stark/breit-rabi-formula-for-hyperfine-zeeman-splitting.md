@@ -36,11 +36,11 @@ Exact analytical benchmark for alkali ground states ($n^2 S_{1/2}$: hydrogen, ru
 
 ## Depends on
 
-- [Weak-field anomalous Zeeman splitting and Landé $g$-factor](anomalous-zeeman-effect-and-lande-g-factor.md)
+None.
 
 ## Proof depends on
 
-- [Weak-field anomalous Zeeman splitting and Landé $g$-factor](anomalous-zeeman-effect-and-lande-g-factor.md)
+None.
 
 ## Expansion
 

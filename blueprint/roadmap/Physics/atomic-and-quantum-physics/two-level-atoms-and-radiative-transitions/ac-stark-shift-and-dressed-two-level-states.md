@@ -31,7 +31,6 @@ Physical mechanism behind optical dipole traps and optical lattices in ultracold
 ## Depends on
 
 - [Rabi formula for a rotating two-level drive](../../quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/quantum-dynamics-and-matter/two-state-systems/rabi-formula-for-a-rotating-two-level-drive.md)
-- [Bloch sphere representation and unitary torque equation of a two-level atom](bloch-sphere-and-unitary-two-level-precession.md)
 
 ## Proof depends on
 

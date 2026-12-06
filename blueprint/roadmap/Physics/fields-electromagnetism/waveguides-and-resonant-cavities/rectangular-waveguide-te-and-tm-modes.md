@@ -26,7 +26,6 @@ Generalizes the single $\mathrm{TE}_{10}$ waveguide mode to the full rectangular
 ## Depends on
 
 - [TE10 dispersion relation](../electromagnetic-fields-and-waves/te10-mode-of-a-rectangular-waveguide/te10-dispersion.md)
-- [Phase, group and front velocity for the dispersion relation $\omega^2 = c^2k^2 + \omega_c^2$](../electromagnetic-radiation-foundations/phase-group-and-front-velocity-above-a-cutoff.md)
 
 ## Proof depends on
 

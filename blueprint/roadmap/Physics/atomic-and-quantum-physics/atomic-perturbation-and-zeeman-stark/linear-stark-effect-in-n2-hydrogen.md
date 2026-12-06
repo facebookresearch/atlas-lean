@@ -40,5 +40,5 @@ Factor $\langle 2,0,0|r\cos\theta|2,1,0\rangle$ into its radial and angular inte
 
 ## Sources
 
-- J. J. Sakurai and J. Napolitano, *Modern Quantum Mechanics*, 3rd ed. (Cambridge University Press, 2020), Section 5.2, pp. 308–311, [doi.org](https://doi.org/10.1017/9781108587280).
+- J. J. Sakurai and J. Napolitano, *Modern Quantum Mechanics*, 3rd ed. (Cambridge University Press, 2020), Section 5.2.1, pp. 303–305, [doi.org](https://doi.org/10.1017/9781108587280).
 - L. D. Landau and E. M. Lifshitz, *Quantum Mechanics (Non-Relativistic Theory)*, 3rd ed. (Pergamon, 1977), Section 77, pp. 285–289.

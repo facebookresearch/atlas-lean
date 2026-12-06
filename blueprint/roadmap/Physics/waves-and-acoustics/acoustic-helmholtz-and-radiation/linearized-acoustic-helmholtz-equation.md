@@ -28,7 +28,6 @@ Continuum acoustic foundation connecting compressible gas dynamics to time-harmo
 
 ## Depends on
 
-- [Speed of sound in an ideal gas](../sound-in-gases/speed-of-sound-in-an-ideal-gas.md)
 - [The travelling wave A cos(kx − ckt) solves the wave equation](../travelling-wave-solutions-of-the-wave-equation/wave-travelling-solves.md)
 
 ## Proof depends on

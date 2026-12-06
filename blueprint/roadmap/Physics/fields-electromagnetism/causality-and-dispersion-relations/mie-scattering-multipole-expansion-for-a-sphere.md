@@ -1,6 +1,6 @@
 # Mie multipole scattering theory for a homogeneous dielectric sphere
 
-Exact plane-wave electromagnetic scattering by a homogeneous sphere of arbitrary size parameter $x = ka > 0$ and relative refractive index $m$ decomposes into vector spherical harmonic partial waves with Mie coefficients $a_n, b_n$, giving exact extinction and scattering cross sections that recover Rayleigh scattering as $x \to 0$.
+Exact plane-wave electromagnetic scattering by a homogeneous sphere of arbitrary size parameter $x = ka > 0$ and relative refractive index $m$ decomposes into vector spherical harmonic partial waves with Mie coefficients $a_n, b_n$, giving exact extinction and scattering cross sections that recover Rayleigh scattering as $x \to 0$ when $n m^2 + n + 1 \ne 0$ for every $n \ge 1$.
 
 **Theorem (Lorenz–Mie).** Consider a homogeneous nonmagnetic sphere of radius $a > 0$ and complex refractive index $m = \sqrt{\varepsilon_r}$ ($\operatorname{Im} m \ge 0$, $m \ne 0$) in vacuum illuminated by a monochromatic plane wave of wavenumber $k > 0$ and size parameter $x = ka > 0$. Define the Riccati–Bessel functions $\psi_n(z) = z j_n(z)$ and $\xi_n(z) = z h_n^{(1)}(z)$ ($n \ge 1$), where $j_n$ and $h_n^{(1)}$ are the spherical Bessel and Hankel functions of the first kind.
 
@@ -16,7 +16,7 @@ $$
 \sigma_{\mathrm{ext}} = \frac{2\pi}{k^2}\sum_{n=1}^{\infty} (2n + 1)\operatorname{Re}(a_n + b_n), \qquad \sigma_{\mathrm{sca}} = \frac{2\pi}{k^2}\sum_{n=1}^{\infty} (2n + 1)\big(|a_n|^2 + |b_n|^2\big).
 $$
 
-As $x \to 0^+$ at fixed $m \ne \pm i\sqrt{2}$, the electric dipole term $a_1 = -i\frac{2}{3}x^3\frac{m^2 - 1}{m^2 + 2} + O(x^5)$ dominates all other multipoles ($b_1 = O(x^5)$, $a_n = O(x^{2n+1})$), recovering the quasistatic Rayleigh cross section $\sigma_{\mathrm{Ray}}$.
+As $x \to 0^+$ at fixed $m$ with $n m^2 + n + 1 \ne 0$ for every $n \ge 1$ (that is, $\varepsilon_r \notin \{-2, -3/2, -4/3, \dots\}$), the electric dipole term $a_1 = -i\frac{2}{3}x^3\frac{m^2 - 1}{m^2 + 2} + O(x^5)$ dominates all other multipoles ($b_1 = O(x^5)$, $a_n = O(x^{2n+1})$), recovering the quasistatic Rayleigh cross section $\sigma_{\mathrm{Ray}}$.
 
 ## Context
 

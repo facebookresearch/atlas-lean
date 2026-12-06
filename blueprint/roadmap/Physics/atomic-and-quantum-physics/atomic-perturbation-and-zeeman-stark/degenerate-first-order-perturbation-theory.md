@@ -20,11 +20,11 @@ Essential finite-dimensional spectral tool for atomic Zeeman and linear Stark sp
 
 ## Depends on
 
-- [First-order energy correction](../../../Chemistry/quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/pert-e1.md)
+None.
 
 ## Proof depends on
 
-- [First-order energy correction](../../../Chemistry/quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/pert-e1.md)
+None.
 
 ## Expansion
 

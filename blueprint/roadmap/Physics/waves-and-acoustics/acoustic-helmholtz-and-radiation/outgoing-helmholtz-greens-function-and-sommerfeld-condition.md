@@ -34,11 +34,11 @@ With the $e^{-i\omega t}$ time convention, $e^{ikr}/r$ propagates outward ($kr -
 
 ## Depends on
 
-- [Linearized acoustic wave equation, Helmholtz equation and characteristic impedance](linearized-acoustic-helmholtz-equation.md)
+None.
 
 ## Proof depends on
 
-- [Linearized acoustic wave equation, Helmholtz equation and characteristic impedance](linearized-acoustic-helmholtz-equation.md)
+None.
 
 ## Expansion
 

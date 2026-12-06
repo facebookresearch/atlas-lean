@@ -38,6 +38,6 @@ Spin independence forces $\langle m_s'|m_s\rangle = \delta_{m_s', m_s}$. Azimuth
 
 ## Sources
 
-- C. J. Foot, *Atomic Physics* (Oxford University Press, 2005), Sections 1.7 and 7.6, [Oxford Academic](https://global.oup.com/academic/product/atomic-physics-9780198506966).
+- C. J. Foot, *Atomic Physics* (Oxford University Press, 2005), Section 2.2 (selection rules and parity) and Sections 1.7 and 7.6, [Oxford Academic](https://global.oup.com/academic/product/atomic-physics-9780198506966).
 - J. J. Sakurai and J. Napolitano, *Modern Quantum Mechanics*, 3rd ed. (Cambridge University Press, 2020), Sections 3.11 and 5.8, [doi.org](https://doi.org/10.1017/9781108587280).
 - R. Loudon, *The Quantum Theory of Light*, 3rd ed. (Oxford University Press, 2000), Section 4.10.
