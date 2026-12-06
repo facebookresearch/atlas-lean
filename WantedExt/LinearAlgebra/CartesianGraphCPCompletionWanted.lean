@@ -39,15 +39,14 @@ namespace CartesianGraphCPCompletion
 variable {p y x r : ℕ}
 
 open Classical in
-/-- For two path axes and an arbitrary finite simple graph on the third axis, the Cartesian
-product Laplacian is a Kronecker sum. Its quadratic form on a CP fit counts the squared jump
-once per undirected edge (the oriented sum counts it twice). The same number is a sum over
-*pairs of components* of three Hadamard products of factor Grams; cross-component terms are
-retained. These identities of the regularizer do not require nonnegativity of the factors. -/
+/-- For finite simple graphs on all three axes, the Cartesian product Laplacian is a Kronecker
+sum, and the Dirichlet energy of a CP fit is a sum over *pairs of components* of three Hadamard
+products of factor Grams; cross-component terms are retained. These identities of the
+regularizer do not require nonnegativity of the factors. The source's two path axes are an
+instance. -/
 theorem_wanted cartesian_lapMatrix_and_cp_energy (Gp : SimpleGraph (Fin p))
+    (Gy : SimpleGraph (Fin y)) (Gx : SimpleGraph (Fin x))
     (A : Factor p r) (B : Factor y r) (C : Factor x r) :
-    let Gx := SimpleGraph.pathGraph x
-    let Gy := SimpleGraph.pathGraph y
     let G := Gx □ (Gy □ Gp)
     let Lx := Gx.lapMatrix ℝ
     let Ly := Gy.lapMatrix ℝ
@@ -63,7 +62,6 @@ theorem_wanted cartesian_lapMatrix_and_cp_energy (Gp : SimpleGraph (Fin p))
     let Θx := Cᵀ * (Lx * C)
     let z := fit A B C
     G.lapMatrix ℝ = Lx ⊗ₖ (Iy ⊗ₖ Ip) + Ix ⊗ₖ (Ly ⊗ₖ Ip) + Ix ⊗ₖ (Iy ⊗ₖ Lp) ∧
-      energy G z = (∑ u, ∑ v, if G.Adj u v then (z u - z v) ^ 2 else 0) / 2 ∧
       energy G z = ∑ s, ∑ t, (Θp ⊙ Φy ⊙ Φx + Φp ⊙ Θy ⊙ Φx + Φp ⊙ Φy ⊙ Θx) s t
 
 open Classical in
