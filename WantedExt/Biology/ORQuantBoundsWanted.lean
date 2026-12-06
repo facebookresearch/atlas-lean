@@ -100,7 +100,8 @@ def orQuantProgram {V E : Type} (vertices : List V) (arcs : List (ArcRecord V E)
 /-- **Max-flow bounds on good flow over all decompositions (OR-Quant).** In a finite DAG
 with distinct source `s` and sink `t`, nonnegative real arc loads `f`, and conservation
 away from the terminals, the attainable good-flow values form the closed interval
-`[U - maximumAvoidingFlow, maximumFirstHitFlow]`, with both endpoints attained.
+`[U - maximumAvoidingFlow, maximumFirstHitFlow]`, where `U` is the net outflow of `f` at `s`
+(the total flow, since no arc enters `s`), with both endpoints attained.
 The source/sink convention is explicit: no arc enters `s` and no arc leaves `t`.
 A strictly increasing natural-number rank expresses acyclicity. Existing walk
 and traversal-volume definitions therefore describe paths and edge-membership loads;
