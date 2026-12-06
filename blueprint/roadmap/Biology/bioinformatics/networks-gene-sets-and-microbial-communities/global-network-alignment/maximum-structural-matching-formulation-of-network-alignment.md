@@ -11,6 +11,7 @@ The alignment graph $A$ is the complete bipartite graph on $V_1 \cup V_2$ with e
 $$s(M) = \sum_{(i,j)\in M} \sigma(i,j) + \sum_{\{(i,j),(k,l)\} \subseteq M,\ (i,j) \neq (k,l)} \tau(i,j,k,l).$$
 
 **Theorem.**
+
 1. Pairwise global network alignment is NP-hard.
 2. Network alignments correspond one-to-one to matchings in $A$, by $a \mapsto M_a = \{(i,a(i)) : i \in D(a)\}$, and $s(a) = s(M_a)$. So the problem is the maximum structural matching problem.
 3. Let $P$ be the set of unordered pairs of distinct alignment edges. With binary variables $x_{ij}$ for alignment edges and $y_{ijkl}$ for $\{(i,j),(k,l)\} \in P$, the maximum score equals the optimal value of the integer linear program
