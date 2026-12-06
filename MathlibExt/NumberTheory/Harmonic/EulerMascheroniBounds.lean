@@ -10,6 +10,9 @@ module
 
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import MathlibExt.NumberTheory.Harmonic.EulerMascheroniDecimal
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Tactic.FieldSimp
 
 /-!
 # Explicit error bounds for harmonic numbers
@@ -27,6 +30,12 @@ pointwise bounds below are the explicit estimates behind it. The limit
 Both bounds follow by sandwiching `Hₙ - log n` between the two Euler–Mascheroni
 sequences: `Hₙ - log (n + 1) < γ < Hₙ - log n`, whose gap is
 `log (n + 1) - log n ≤ 1 / n`.
+
+To second order, `|Hₙ - log n - γ - 1 / (2 n)| ≤ 1 / n²` for `n ≥ 1`
+(`abs_harmonic_sub_log_sub_eulerMascheroniConstant_sub_le`), from the bounds
+`0 < Hₙ - log (n + 1/2) - γ < 7 / (24 (2n + 1) (2n + 3))`
+(`harmonic_sub_log_add_half_sub_eulerMascheroniConstant_mem_Ioo`) and
+`|log (1 + y) - y| ≤ 2 y²` for `0 < y ≤ 1/2`.
 -/
 
 @[expose] public section
@@ -101,5 +110,53 @@ theorem abs_harmonic_floor_sub_log_sub_eulerMascheroniConstant_le {x : ℝ} (hx 
     nlinarith
   rw [abs_le]
   constructor <;> linarith
+
+/-- **Harmonic numbers to second order.** For every natural number `n ≥ 1`, with
+`H_n = ∑_{k=1}^{n} 1 / k` and `γ` the Euler–Mascheroni constant,
+`|H_n - log n - γ - 1 / (2 n)| ≤ 1 / n²`. -/
+theorem abs_harmonic_sub_log_sub_eulerMascheroniConstant_sub_le {n : ℕ} (hn : 1 ≤ n) :
+    |(harmonic n : ℝ) - log n - eulerMascheroniConstant - 1 / (2 * n)| ≤ 1 / (n : ℝ) ^ 2 := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  obtain ⟨h1, h2⟩ := harmonic_sub_log_add_half_sub_eulerMascheroniConstant_mem_Ioo hn
+  -- `log (n + 1/2) - log n = log (1 + y)` with `y = 1 / (2 n) ∈ (0, 1/2]`.
+  set y : ℝ := 1 / (2 * n) with hy
+  have hy0 : 0 < y := by positivity
+  have hy1 : y ≤ 1 / 2 := by
+    rw [hy, div_le_div_iff₀ (by positivity) (by norm_num)]
+    linarith
+  have hlog : log (n + 1 / 2) - log n = log (1 + y) := by
+    rw [← log_div (by positivity) hn0.ne']
+    congr 1
+    rw [hy]
+    field_simp
+  have hly : |log (1 + y) - y| ≤ 2 * y ^ 2 := by
+    have h := abs_log_sub_add_sum_range_le (x := -y) (by rw [abs_neg, abs_of_pos hy0]; linarith) 1
+    simp only [Finset.range_one, Finset.sum_singleton, zero_add, pow_one, Nat.cast_zero, div_one,
+      sub_neg_eq_add, abs_neg, abs_of_pos hy0] at h
+    have hden : y ^ 2 / (1 - y) ≤ 2 * y ^ 2 := by
+      rw [div_le_iff₀ (by linarith)]
+      nlinarith [sq_nonneg y]
+    calc |log (1 + y) - y| = |-y + log (1 + y)| := by ring_nf
+      _ ≤ y ^ (1 + 1) / (1 - y) := h
+      _ = y ^ 2 / (1 - y) := by norm_num
+      _ ≤ 2 * y ^ 2 := hden
+  have hy2 : 2 * y ^ 2 = 1 / (2 * (n : ℝ) ^ 2) := by
+    rw [hy]; field_simp
+  have h7 : 7 / (24 * (2 * (n : ℝ) + 1) * (2 * n + 3)) ≤ 1 / (2 * (n : ℝ) ^ 2) := by
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith
+  have hsplit : (harmonic n : ℝ) - log n - eulerMascheroniConstant - 1 / (2 * n) =
+      ((harmonic n : ℝ) - log (n + 1 / 2) - eulerMascheroniConstant) + (log (1 + y) - y) := by
+    rw [← hlog, hy]; ring
+  rw [hsplit]
+  calc |((harmonic n : ℝ) - log (n + 1 / 2) - eulerMascheroniConstant) + (log (1 + y) - y)|
+      ≤ |(harmonic n : ℝ) - log (n + 1 / 2) - eulerMascheroniConstant| + |log (1 + y) - y| :=
+        abs_add_le _ _
+    _ ≤ 7 / (24 * (2 * (n : ℝ) + 1) * (2 * n + 3)) + 1 / (2 * (n : ℝ) ^ 2) := by
+        rw [abs_of_pos h1]
+        linarith
+    _ ≤ 1 / (2 * (n : ℝ) ^ 2) + 1 / (2 * (n : ℝ) ^ 2) := by linarith
+    _ = 1 / (n : ℝ) ^ 2 := by field_simp; ring
 
 end Real

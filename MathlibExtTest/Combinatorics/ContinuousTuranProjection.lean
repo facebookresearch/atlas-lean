@@ -88,3 +88,45 @@ example (P : Set (Fin 2 → ℝ)) : 2 * opxD 1 2 (Fin.init '' P) ≤ opxD 2 2 P 
 -- Projection from one dimension to zero dimensions is also in the public API.
 example (P : Set (Fin 1 → ℝ)) : 2 * opxD 0 2 (Fin.init '' P) ≤ opxD 1 2 P :=
   mul_opxD_init_le 2 P
+
+-- The equality applies to the empty pattern at any side length and dimension.
+example {d : ℕ} (n : ℝ) :
+    opxD (d + 1) n ∅ = n * opxD d n (Fin.init '' (∅ : Set (Fin (d + 1) → ℝ))) :=
+  opxD_eq_mul_opxD_init n ⟨0, by simp⟩
+
+-- A negative side length still permits a zero-dimensional projected ambient cube.
+example (p : Fin 1 → ℝ) :
+    opxD 1 (-2) {p} = (-2 : ℝ) * opxD 0 (-2) (Fin.init '' ({p} : Set (Fin 1 → ℝ))) :=
+  opxD_eq_mul_opxD_init (d := 0) (-2) (P := {p}) ⟨p (Fin.last 0), by simp⟩
+
+example {P : Set (Fin 2 → ℝ)} (hP : ∃ z, ∀ p ∈ P, p (Fin.last 1) = z) :
+    opxD 2 (-2) P = (-2 : ℝ) * opxD 1 (-2) (Fin.init '' P) :=
+  opxD_eq_mul_opxD_init (-2) hP
+
+example (p : Fin 1 → ℝ) : opxD 1 0 {p} = 0 := by
+  rw [opxD_eq_mul_opxD_init (d := 0) 0 (P := {p}) ⟨p (Fin.last 0), by simp⟩, zero_mul]
+
+example {P : Set (Fin 2 → ℝ)} (hP : ∃ z, ∀ p ∈ P, p (Fin.last 1) = z) : opxD 2 0 P = 0 := by
+  rw [opxD_eq_mul_opxD_init 0 hP, zero_mul]
+
+-- At height seven, the two points have a gap of three in the retained coordinate.
+-- The projected extremal number in the length-two interval is two, so the area is four.
+example :
+    let p := Fin.snoc (fun _ : Fin 1 => (3 : ℝ)) 7
+    let q := Fin.snoc (fun _ : Fin 1 => (0 : ℝ)) 7
+    opxD 2 2 {p, q} = 4 := by
+  intro p q
+  have hp : p ∈ ({p, q} : Set (Fin 2 → ℝ)) := by simp
+  have hq : q ∈ ({p, q} : Set (Fin 2 → ℝ)) := by simp
+  have hP : ∃ z, ∀ x ∈ ({p, q} : Set (Fin 2 → ℝ)), x (Fin.last 1) = z := by
+    refine ⟨7, ?_⟩
+    intro x hx
+    rcases (show x = p ∨ x = q by simpa only [mem_insert_iff, mem_singleton_iff] using hx) with
+      rfl | rfl <;> simp only [p, q, Fin.snoc_last]
+  have hgap : (2 : ℝ) < Fin.init p (0 : Fin 1) - Fin.init q 0 := by
+    simp only [p, q, Fin.init, Fin.snoc_castSucc]
+    norm_num
+  have h := opxD_eq_pow_of_lt_sub (by norm_num)
+    (mem_image_of_mem Fin.init hp) (mem_image_of_mem Fin.init hq) 0 hgap
+  rw [opxD_eq_mul_opxD_init 2 hP, h]
+  norm_num

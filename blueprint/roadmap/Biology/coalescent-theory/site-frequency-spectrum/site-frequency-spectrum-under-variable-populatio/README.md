@@ -1,5 +1,13 @@
 # Site frequency spectrum under variable population size
 
+- [Window](window.md)
+- [History](history.md)
+- [Is Pair Time Law](is-pair-time-law.md)
+- [Sample Law](sample-law.md)
+- [Count Event](count-event.md)
+- [Window Factor](window-factor.md)
+- [Waiting Times](waiting-times.md)
+- [Sample Law](sample-law-2.md)
 - [Griffiths–Tavaré kernel](sfs-kernel.md)
 - [Expected site frequency spectrum under variable population size](variable-sfs.md)
 - [Expected SFS under a variable population size](integral-sfs-of-indep.md)
