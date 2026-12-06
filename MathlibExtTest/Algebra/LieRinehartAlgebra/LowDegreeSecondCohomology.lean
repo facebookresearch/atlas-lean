@@ -70,6 +70,59 @@ example : (show TwoCochain ℚ Plane from
   exact (congrArg (fun ω : TwoCochain ℚ Plane ↦ ω ![ex, ey])
     (iCycles_ofClosedTwo area area_closed)).trans area_value
 
+private abbrev planeComplex := secondCochainShortComplex ℚ (A := ℚ) (L := Plane)
+
+private lemma plane_d₁₂_zero : planeComplex.f = 0 := by
+  have h : ∀ α : OneCochain ℚ Plane, d₁₂ ℚ α = 0 := by
+    intro α
+    apply twoCochain_ext
+    intro x y
+    simp only [d₁₂_apply, planeAnchor, planeBracket, map_zero, sub_zero, zero_apply]
+  apply ModuleCat.hom_ext
+  exact LinearMap.ext (fun α ↦ h (show OneCochain ℚ Plane from α))
+
+private lemma twice_area_closed : d₂₃ ℚ ((2 : ℚ) • area) = 0 := by
+  rw [map_smul, area_closed, smul_zero]
+
+private def coordinateValue (z : planeComplex.cycles) : ℚ :=
+  (show TwoCochain ℚ Plane from planeComplex.iCycles z) ![ex, ey]
+
+-- With no boundaries, the homology projection keeps the two cycle values distinct.
+example :
+    let z₁ := ofClosedTwo area area_closed
+    let z₂ := ofClosedTwo ((2 : ℚ) • area) twice_area_closed
+    coordinateValue z₁ = 1 ∧ coordinateValue z₂ = 2 ∧
+      planeComplex.homologyπ z₁ ≠ 0 ∧ planeComplex.homologyπ z₂ ≠ 0 ∧
+      planeComplex.homologyπ z₁ ≠ planeComplex.homologyπ z₂ := by
+  dsimp only
+  have h₀ : coordinateValue 0 = 0 := by
+    unfold coordinateValue
+    rw [map_zero]
+    rfl
+  have h₁ : coordinateValue (ofClosedTwo area area_closed) = 1 :=
+    (congrArg (fun ω : TwoCochain ℚ Plane ↦ ω ![ex, ey])
+      (iCycles_ofClosedTwo area area_closed)).trans area_value
+  have h₂ : coordinateValue (ofClosedTwo ((2 : ℚ) • area) twice_area_closed) = 2 := by
+    calc
+      _ = ((2 : ℚ) • area) ![ex, ey] :=
+        congrArg (fun ω : TwoCochain ℚ Plane ↦ ω ![ex, ey]) (iCycles_ofClosedTwo _ _)
+      _ = _ := by rw [smul_apply, area_value, smul_eq_mul, mul_one]
+  have := ShortComplex.isIso_homologyπ planeComplex plane_d₁₂_zero
+  have injectiveπ := (ModuleCat.mono_iff_injective planeComplex.homologyπ).1 inferInstance
+  refine ⟨h₁, h₂, ?_, ?_, ?_⟩
+  · intro h
+    have hv := congrArg coordinateValue (injectiveπ (h.trans (map_zero _).symm))
+    rw [h₁, h₀] at hv
+    exact one_ne_zero hv
+  · intro h
+    have hv := congrArg coordinateValue (injectiveπ (h.trans (map_zero _).symm))
+    rw [h₂, h₀] at hv
+    norm_num at hv
+  · intro h
+    have hv := congrArg coordinateValue (injectiveπ h)
+    rw [h₁, h₂] at hv
+    norm_num at hv
+
 end Abelian
 
 section Polynomial
