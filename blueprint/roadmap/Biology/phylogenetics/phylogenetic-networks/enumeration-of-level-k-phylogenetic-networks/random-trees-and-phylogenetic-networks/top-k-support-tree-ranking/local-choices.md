@@ -1,4 +1,5 @@
 # Local Choices
 
 Local choices are the distinct restrictions of support trees to a maximal trail.
-By the source's structure theorem these are precisely its local admissible arc sets.
+For a tree-based network these are precisely the trail's local admissible arc sets
+(Hayamizu and Makino, Theorem 3.1); this definition does not state that.
