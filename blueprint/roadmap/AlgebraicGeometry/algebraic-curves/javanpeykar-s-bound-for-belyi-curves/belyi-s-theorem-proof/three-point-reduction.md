@@ -12,17 +12,6 @@ constructs; the proof sketch follows that construction (see Sources). His second
 the same construction can be made with all critical values of $q$ in $\{0, 1, \infty\}$, is the
 page "Critical values of the three-point reduction" in this folder.
 
-## Depends on
-
-- [The polynomial $c \, z^m (1 - z)^n$ of Köck's Lemma 3.6](../belyi-polynomial.md), for
-  the polynomials $q_1$
-
-## Proof depends on
-
-- [Values and derivative of the polynomial $c \, z^m (1 - z)^n$](../belyi-polynomial-spec.md), for
-  $q_1(0) = q_1(1) = 0$ and $q_1(\frac{m}{m+n}) = 1$, so that $q_1$ maps $0$, $\frac{m}{m+n}$, $1$
-  and $\infty$ onto $\{0, 1, \infty\}$
-
 ## Proof sketch
 
 Induction on the number $r$ of elements of $T$:
