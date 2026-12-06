@@ -6,7 +6,6 @@
 - [Cost](cost.md)
 - [Is Optimal Value](is-optimal-value.md)
 - [Is Minimum Cost Flow](is-minimum-cost-flow.md)
-- [Aggregate](aggregate.md)
 - [Is Edge STFlow](is-edge-stflow.md)
 - [With Return Tail](with-return-tail.md)
 - [With Return Head](with-return-head.md)
