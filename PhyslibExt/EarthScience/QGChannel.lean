@@ -53,19 +53,23 @@ open Set
 /-- A real field `f t x y` of time and two spatial coordinates. -/
 abbrev Field := ℝ → ℝ → ℝ → ℝ
 
-/-- The joint spacetime representative used to express regularity and identify the periodic ends. -/
+/-- The field as a function of one point of spacetime: `joint f (t, x, y) = f t x y`. -/
 def joint (f : Field) (p : ℝ × ℝ × ℝ) : ℝ := f p.1 p.2.1 p.2.2
 
-/-- The time derivative with position held fixed. -/
+/-- The time derivative `∂f/∂t` with position held fixed, taken to be `0` where `f` is not
+differentiable in `t`. -/
 def dt (f : Field) : Field := fun t x y ↦ deriv (fun s ↦ f s x y) t
 
-/-- The zonal derivative with time and meridional position held fixed. -/
+/-- The zonal derivative `∂f/∂x` with time and meridional position held fixed, taken to be `0`
+where `f` is not differentiable in `x`. -/
 def dx (f : Field) : Field := fun t x y ↦ deriv (fun z ↦ f t z y) x
 
-/-- The meridional derivative with time and zonal position held fixed. -/
+/-- The meridional derivative `∂f/∂y` with time and zonal position held fixed, taken to be `0`
+where `f` is not differentiable in `y`. -/
 def dy (f : Field) : Field := fun t x y ↦ deriv (f t x) y
 
-/-- Joint `C³` regularity on an open neighborhood of the spacetime channel. -/
+/-- Joint `C³` regularity near the spacetime channel: there is an open set `U ⊆ ℝ³` containing
+`I × [0, Lx] × [0, Ly]` on which `(t, x, y) ↦ ψ t x y` is `C³`. -/
 def SmoothNear (I : Set ℝ) (Lx Ly : ℝ) (ψ : Field) : Prop :=
   ∃ U : Set (ℝ × ℝ × ℝ), IsOpen U ∧ I ×ˢ (Icc 0 Lx ×ˢ Icc 0 Ly) ⊆ U ∧
     ContDiffOn ℝ 3 (joint ψ) U
@@ -81,8 +85,9 @@ at every time in `I`. -/
 def ZeroWalls (I : Set ℝ) (Lx Ly : ℝ) (ψ : Field) : Prop :=
   ∀ t ∈ I, ∀ x ∈ Icc 0 Lx, ψ t x 0 = 0 ∧ ψ t x Ly = 0
 
-/-- Single-layer potential vorticity: the spatial Laplacian minus the deformation term,
-plus planetary vorticity `β y`. -/
+/-- Single-layer potential vorticity `q = ψ_xx + ψ_yy − ψ / Ld² + β y`: the spatial Laplacian
+minus the deformation term, plus planetary vorticity `β y`, with the derivatives of `dx` and
+`dy`. -/
 def potentialVorticity (Ld β : ℝ) (ψ : Field) : Field := fun t x y ↦
   dx (dx ψ) t x y + dy (dy ψ) t x y - ψ t x y / Ld ^ 2 + β * y
 
@@ -93,19 +98,21 @@ def transportResidual (ψ q : Field) : Field := fun t x y ↦
 
 /-! ## B. Area integrals and wall traces -/
 
-/-- Total channel energy: one half the area integral of the squared spatial gradient plus
-`ψ²/Ld²`. The integrals have the unnormalized Lebesgue area measure. -/
+/-- Total channel energy `(1/2) ∫₀^Lx ∫₀^Ly (ψ_x² + ψ_y² + ψ²/Ld²) dy dx`, an iterated
+interval integral, each integral taken to be `0` when its integrand is not integrable. -/
 def energy (Lx Ly Ld : ℝ) (ψ : Field) (t : ℝ) : ℝ :=
   (∫ x in 0..Lx, ∫ y in 0..Ly,
     (dx ψ t x y) ^ 2 + (dy ψ t x y) ^ 2 + (ψ t x y) ^ 2 / Ld ^ 2) / 2
 
-/-- Total channel potential enstrophy: one half the area integral of the square of the full
-potential vorticity, including its planetary contribution. -/
+/-- Total channel potential enstrophy `(1/2) ∫₀^Lx ∫₀^Ly q² dy dx` of the full potential
+vorticity, planetary contribution included, an iterated interval integral, each integral taken
+to be `0` when its integrand is not integrable. -/
 def enstrophy (Lx Ly Ld β : ℝ) (ψ : Field) (t : ℝ) : ℝ :=
   (∫ x in 0..Lx, ∫ y in 0..Ly, (potentialVorticity Ld β ψ t x y) ^ 2) / 2
 
-/-- For a smooth extension with zero wall values, the ambient time and zonal derivatives exist
-and equal zero on both walls, including at the zonal endpoints. -/
+/-- For an open time set `I`, `0 < Lx`, `0 ≤ Ly` and a streamfunction that is `C³` near the
+channel and vanishes on both walls, the ambient time and zonal derivatives exist and equal zero
+on both walls, including at the zonal endpoints. -/
 lemma wall_derivatives {I : Set ℝ} {Lx Ly : ℝ} {ψ : Field} (hI : IsOpen I) (hLx : 0 < Lx)
     (hLy : 0 ≤ Ly) (hs : SmoothNear I Lx Ly ψ) (hw : ZeroWalls I Lx Ly ψ)
     {t x y : ℝ} (ht : t ∈ I) (hx : x ∈ Icc 0 Lx) (hy : y = 0 ∨ y = Ly) :
@@ -134,7 +141,8 @@ lemma wall_derivatives {I : Set ℝ} {Lx Ly : ℝ} {ψ : Field} (hI : IsOpen I) 
     exact hamb.hasDerivAt.congr_deriv
       ((uniqueDiffOn_Icc hLx x hx).eq_deriv _ hamb.hasDerivAt.hasDerivWithinAt hzero)
 
-/-- Net zonal transport across a fixed cross-section is zero: integrating `−ψ_y` gives the
+/-- For `0 < Ly` and a streamfunction that is `C³` near the channel and vanishes on both walls,
+the net zonal transport across a fixed cross-section is zero: integrating `−ψ_y` gives the
 streamfunction on the lower wall minus its value on the upper wall. -/
 lemma zonal_transport_eq_zero {I : Set ℝ} {Lx Ly : ℝ} {ψ : Field} (hLy : 0 < Ly)
     (hs : SmoothNear I Lx Ly ψ) (hw : ZeroWalls I Lx Ly ψ) {t x : ℝ} (ht : t ∈ I)
