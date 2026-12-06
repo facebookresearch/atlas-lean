@@ -26,10 +26,6 @@ for each successive transit, every new blood volume starting at $P_v$.
 In the source this equation is coupled to an air-side advection–diffusion equation along the acinar airways through the
 exchange flux per unit length $Q_S = T_t(P_bO_2)\,(P_AO_2 - P_bO_2)$; that coupled transport model is not stated here.
 
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - A. J. Swan and M. H. Tawhai, "Evidence for minimal oxygen heterogeneity in the healthy human pulmonary acinus", *Journal of Applied Physiology* 110(2) (2011), 528–537, <https://doi.org/10.1152/japplphysiol.00888.2010>; published version (PubMed Central <https://pmc.ncbi.nlm.nih.gov/articles/PMC3043789/>), Methods, "Gas exchange": Equation 2 (blood oxygen equation, after Ben-Tal), Equation 3 (exchange flux per unit length), Equation 4 (transfer factor, after Weibel and coauthors), Equation 5 ($\theta$, after Staub and coauthors) and the paragraph after Equation 2 (blood moves into the capillary bed instantaneously, remains stationary for the transit time of the red blood cell, and is then replaced by new blood with $P_bO_2$ equal to mixed venous blood); Appendix A, Equations 11–15 (derivation of Equation 2 from the dissolved and bound oxygen content and the flux $T_t(P_bO_2)\,(P_AO_2 - P_bO_2)$, and the remark that the erythrocyte component of $T_t$ is a function of the saturation, so that $T_t$ decreases as blood $P_bO_2$ increases). The paper's numerical finding of small intra-acinar oxygen heterogeneity is not stated here.
