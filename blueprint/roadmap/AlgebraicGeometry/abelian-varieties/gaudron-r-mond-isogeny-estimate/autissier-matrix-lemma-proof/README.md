@@ -21,7 +21,6 @@ inequality and Parseval's formula.
 - [Bound for the mean logarithm of the periodized Gaussian](mean-logarithm-of-the-periodized-gaussian.md)
 - [First minimum of the imaginary part on Siegel's fundamental domain](first-minimum-on-siegel-s-fundamental-domain.md)
 - [Jensen's inequality and Parseval's formula for the norm of the theta function](jensen-and-parseval-for-the-theta-norm.md)
-- [The injectivity diameter of a reduced period matrix](injectivity-diameter-in-coordinates.md)
 - [The real inequality behind the simplified matrix lemma](real-inequality-for-the-matrix-lemma.md)
 - [Autissier's invariant of a principally polarized complex abelian variety](invariant-i.md)
 - [Bost's bound by integrals of theta functions](bost-theta-integral-bound.md)
