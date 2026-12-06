@@ -50,8 +50,6 @@ doi:10.1137/0205048.
 
 namespace MetaMathlibExt.Complexity.NPComplete.DirectedTwoCommodityIntegralFlow
 
-
-
 open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted
 
 /-- An instance: vertex count `n` (vertices `0, ..., n - 1`), arc records `(u, v, c)` (arc from

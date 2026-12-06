@@ -40,7 +40,6 @@ given as a list of rows, each row a list of natural numbers, and a natural numbe
 bound). -/
 abbrev AsymmetricTspInstance := ℕ × List (List ℕ) × ℕ
 
-
 /-- **Length of a tour in the asymmetric TSP.** Let $w$ be a weight matrix, given as a list of rows
 of natural numbers, and let $t = (t_0, \dots, t_{L-1})$ be a list of natural numbers. The length
 of the tour $t$ under $w$ is $\sum_{j=0}^{L-1} w_{t_j, t_{(j+1) \bmod L}}$, the sum of the weights
@@ -50,7 +49,6 @@ particular the empty tour has length $0$. -/
 def TourLength (w : List (List ℕ)) (tour : List ℕ) : ℕ :=
   ((List.range tour.length).map (fun j =>
     (w.getD (tour.getD j 0) []).getD (tour.getD ((j + 1) % tour.length) 0) 0)).sum
-
 
 /-- **Well-formed asymmetric TSP instances.** An asymmetric TSP instance $(n, w, B)$, with $n$ the
 number of cities, $w$ the weight matrix and $B$ the bound, is well formed when $n > 0$, $w$ has

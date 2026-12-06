@@ -14,8 +14,7 @@ public import Mathlib.Data.Finset.Card
 public import CSLibExt.Complexity.NPComplete.PathWithForbiddenPairsDefs
 
 /-!
-# PATH WITH FORBIDDEN PAIRS with disjoint pairs, on acyclic digraphs of in- and out-degree
-at most 2: definitions
+# PATH WITH FORBIDDEN PAIRS (disjoint pairs, acyclic, in- and out-degree ≤ 2): definitions
 
 The definitions that the statements of
 `WantedExt.Complexity.NPComplete.PathWithDisjointForbiddenPairsWanted` use, moved here so that their
