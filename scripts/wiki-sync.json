@@ -164918,6 +164918,7 @@
 "WantedExt.AlgebraicGeometry.UntiltingDivisors.relativePeriodCompletion": "be0cbd983673f10b",
 "WantedExt.AlgebraicGeometry.UntiltingDivisors.scalarLift": "d22bc461f0196d84",
 "WantedExt.AlgebraicGeometry.UntiltingDivisors.untiltTiltComparison": "d7133745832c8d9a",
+"WantedExt.AlgebraicGeometry.VeryAmpleStructureSheafWanted.subsingleton_of_veryAmple_structureSheaf": "08ff9fc2d4a9110d",
 "WantedExt.AlgebraicGeometry.VirtualLocalizationSources.actual_equivariant_virtual_geometry": "98296b40138aac3b",
 "WantedExt.AlgebraicGeometry.VirtualLocalizationSources.actual_fixed_bundle_source": "959ea42ad86ad6f8",
 "WantedExt.AlgebraicGeometry.VirtualLocalizationSources.actual_fixed_chow_isomorphism": "92904bde2ce77c8c",

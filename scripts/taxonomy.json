@@ -22568,6 +22568,7 @@
   "WantedExt/AlgebraicGeometry/SeshadriConstantWanted": {"to": "AlgebraicGeometry/birational-geometry", "title": "Seshadri constants of points in the plane"},
   "WantedExt/AlgebraicGeometry/TopologicalReconstructionWanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Topological reconstruction of varieties"},
   "WantedExt/AlgebraicGeometry/TropicalVarietyWanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Tropical varieties"},
+  "WantedExt/AlgebraicGeometry/VeryAmpleStructureSheafWanted": {"to": "AlgebraicGeometry/abelian-varieties", "title": "Isogenies of abelian varieties over a field"},
   "WantedExt/AlgebraicGeometry/WeilConjecturesWanted": {"to": "AlgebraicGeometry/arithmetic-geometry", "title": "Weil conjectures"},
   "WantedExt/Analysis/AMR22Problem2017Wanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Hayman admissibility"},
   "WantedExt/Analysis/AMR22Problem4015Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Zeros of random sign polynomials"},
