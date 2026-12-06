@@ -22,3 +22,8 @@
 ## The coefficient algebra as a right module over itself
 
 - [Self Module](self-module.md)
+
+## Additional APIs
+
+- [Right factor on a complete tensor presentation](map-right-operator.md)
+- [Right factor on pure presentation vectors](map-right-operator-pure.md)

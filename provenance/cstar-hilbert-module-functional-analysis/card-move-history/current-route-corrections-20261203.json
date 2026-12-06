@@ -1,0 +1,395 @@
+{
+  "source_head": "2f77ae17a302a5e1bc0b675554f216606040cc58",
+  "pre_group_source_head": "51e1a123f819c510c4d69bdc4dac2c894303d307",
+  "Main": "0ac80de362fa5465052be098351d9d73906a1634",
+  "draft_fragment": "scripts/card-moves.d/20261130T140459Z-pr7628-duplicate-results.jsonl",
+  "draft_fragment_absent_from_Main": true,
+  "original_archive": "provenance/cstar-hilbert-module-functional-analysis/card-move-history/20261130T140459Z-pr7628-duplicate-results-original-2f77.jsonl",
+  "original_sha256": "f25ecc4afe2fe00bce194081c21daee7f224ba3ea11b81d6368653d39d8b75d9",
+  "corrected_sha256": "f0821d81bb86ff29ed2a77cd656e51ab96820dcad32440926fdfc609d85339bd",
+  "corrections": [
+    {
+      "line": 78,
+      "statement": "af_8824a77451fc79ab97e01adb",
+      "original_FQN": "CStarModule.DenselyDefinedRightPartialOperator.mem_adjointDomain_iff",
+      "original_pre_group_head": "51e1a123f819c510c4d69bdc4dac2c894303d307",
+      "original_raw_row": {
+        "subject": [
+          {
+            "type": "generic",
+            "uri": "../roadmap/Analysis/not-yet-classified/rectangular-adjoint/mem-adjoint-domain-iff.md"
+          }
+        ],
+        "id": "af_8824a77451fc79ab97e01adb",
+        "object": [
+          {
+            "location": {
+              "declaration": "CStarModule.DenselyDefinedRightPartialOperator.mem_adjointDomain_iff"
+            }
+          }
+        ],
+        "extensions": {
+          "org.atlas-wiki": {
+            "from": "docstring"
+          }
+        }
+      },
+      "old_replaced_by": "af_b0ccb808123e8816dea659b1",
+      "new_replaced_by": "af_3c6a38e0a67618f4d1aa35e4",
+      "canonical_current_raw_row": {
+        "subject": [
+          {
+            "type": "generic",
+            "uri": "../roadmap/Analysis/not-yet-classified/rectangular-adjoint/mem-adjoint-domain-iff.md"
+          }
+        ],
+        "id": "af_3c6a38e0a67618f4d1aa35e4",
+        "object": [
+          {
+            "location": {
+              "declaration": "CStarModule.DenselyDefinedRightPartialOperator.mem_adjointDomain_iff"
+            }
+          }
+        ],
+        "extensions": {
+          "org.atlas-wiki": {
+            "from": "docstring"
+          }
+        }
+      },
+      "canonical_Main_raw_row": {
+        "subject": [
+          {
+            "type": "generic",
+            "uri": "../roadmap/Analysis/not-yet-classified/rectangular-adjoint/mem-adjoint-domain-iff.md"
+          }
+        ],
+        "id": "af_3c6a38e0a67618f4d1aa35e4",
+        "object": [
+          {
+            "location": {
+              "declaration": "CStarModule.DenselyDefinedRightPartialOperator.mem_adjointDomain_iff"
+            }
+          }
+        ],
+        "extensions": {
+          "org.atlas-wiki": {
+            "from": "docstring"
+          }
+        }
+      },
+      "page": "blueprint/roadmap/Analysis/not-yet-classified/rectangular-adjoint/mem-adjoint-domain-iff.md",
+      "current_page_sha256": "917623adcbe9e6f705f6c7c7ecccdb155d566a8a17c46a1e64d3d03f51200d4b",
+      "Main_page_sha256": "917623adcbe9e6f705f6c7c7ecccdb155d566a8a17c46a1e64d3d03f51200d4b",
+      "before_line_sha256": "3423ded82679a95dbcc8c1e4fff24620e68d0ef70f4fdc7fe26e203180847e29",
+      "after_line_sha256": "b14cb8242a61c806fa9e792d7da7d736e41a0b35a1fbfde7b33f8970c0e1b0a9"
+    },
+    {
+      "line": 79,
+      "statement": "af_7e07daf3463f18118c77366e",
+      "original_FQN": "CStarModule.DenselyDefinedRightPartialOperator.adjointValue_right_smul",
+      "original_pre_group_head": "51e1a123f819c510c4d69bdc4dac2c894303d307",
+      "original_raw_row": {
+        "subject": [
+          {
+            "type": "generic",
+            "uri": "../roadmap/Analysis/not-yet-classified/rectangular-adjoint/adjoint-value-right-smul.md"
+          }
+        ],
+        "id": "af_7e07daf3463f18118c77366e",
+        "object": [
+          {
+            "location": {
+              "declaration": "CStarModule.DenselyDefinedRightPartialOperator.adjointValue_right_smul"
+            }
+          }
+        ],
+        "extensions": {
+          "org.atlas-wiki": {
+            "from": "docstring"
+          }
+        }
+      },
+      "old_replaced_by": "af_ce68bb18e50f787712abcb8b",
+      "new_replaced_by": "af_cb7fc15d7c1ff778dcc165be",
+      "canonical_current_raw_row": {
+        "subject": [
+          {
+            "type": "generic",
+            "uri": "../roadmap/Analysis/not-yet-classified/rectangular-adjoint/adjoint-value-right-smul.md"
+          }
+        ],
+        "id": "af_cb7fc15d7c1ff778dcc165be",
+        "object": [
+          {
+            "location": {
+              "declaration": "CStarModule.DenselyDefinedRightPartialOperator.adjointValue_right_smul"
+            }
+          }
+        ],
+        "extensions": {
+          "org.atlas-wiki": {
+            "from": "docstring"
+          }
+        }
+      },
+      "canonical_Main_raw_row": {
+        "subject": [
+          {
+            "type": "generic",
+            "uri": "../roadmap/Analysis/not-yet-classified/rectangular-adjoint/adjoint-value-right-smul.md"
+          }
+        ],
+        "id": "af_cb7fc15d7c1ff778dcc165be",
+        "object": [
+          {
+            "location": {
+              "declaration": "CStarModule.DenselyDefinedRightPartialOperator.adjointValue_right_smul"
+            }
+          }
+        ],
+        "extensions": {
+          "org.atlas-wiki": {
+            "from": "docstring"
+          }
+        }
+      },
+      "page": "blueprint/roadmap/Analysis/not-yet-classified/rectangular-adjoint/adjoint-value-right-smul.md",
+      "current_page_sha256": "5c470d2f97263a7cb4e796f1baf60b8dd7dd991ebe2c9dd3e98a727db05dd0d8",
+      "Main_page_sha256": "5c470d2f97263a7cb4e796f1baf60b8dd7dd991ebe2c9dd3e98a727db05dd0d8",
+      "before_line_sha256": "55112b809d575bb57f883da6e7acfc31a8bf486976606209005aaabca5db48db",
+      "after_line_sha256": "31fa1473bee2a744c1f29ea589f486add8b6aed7633e2bdcd43a20ccba91528f"
+    },
+    {
+      "line": 80,
+      "statement": "af_abe91749021ef0e6649f7a2b",
+      "original_FQN": "CStarModule.DenselyDefinedRightPartialOperator.adjointValue_spec",
+      "original_pre_group_head": "51e1a123f819c510c4d69bdc4dac2c894303d307",
+      "original_raw_row": {
+        "subject": [
+          {
+            "type": "generic",
+            "uri": "../roadmap/Analysis/not-yet-classified/rectangular-adjoint/adjoint-value-spec.md"
+          }
+        ],
+        "id": "af_abe91749021ef0e6649f7a2b",
+        "object": [
+          {
+            "location": {
+              "declaration": "CStarModule.DenselyDefinedRightPartialOperator.adjointValue_spec"
+            }
+          }
+        ],
+        "extensions": {
+          "org.atlas-wiki": {
+            "from": "docstring"
+          }
+        }
+      },
+      "old_replaced_by": "af_d826f495b7d4cc9728e04d5e",
+      "new_replaced_by": "af_a8dde36c20771926ad73cb7b",
+      "canonical_current_raw_row": {
+        "subject": [
+          {
+            "type": "generic",
+            "uri": "../roadmap/Analysis/not-yet-classified/rectangular-adjoint/adjoint-value-spec.md"
+          }
+        ],
+        "id": "af_a8dde36c20771926ad73cb7b",
+        "object": [
+          {
+            "location": {
+              "declaration": "CStarModule.DenselyDefinedRightPartialOperator.adjointValue_spec"
+            }
+          }
+        ],
+        "extensions": {
+          "org.atlas-wiki": {
+            "from": "docstring"
+          }
+        }
+      },
+      "canonical_Main_raw_row": {
+        "subject": [
+          {
+            "type": "generic",
+            "uri": "../roadmap/Analysis/not-yet-classified/rectangular-adjoint/adjoint-value-spec.md"
+          }
+        ],
+        "id": "af_a8dde36c20771926ad73cb7b",
+        "object": [
+          {
+            "location": {
+              "declaration": "CStarModule.DenselyDefinedRightPartialOperator.adjointValue_spec"
+            }
+          }
+        ],
+        "extensions": {
+          "org.atlas-wiki": {
+            "from": "docstring"
+          }
+        }
+      },
+      "page": "blueprint/roadmap/Analysis/not-yet-classified/rectangular-adjoint/adjoint-value-spec.md",
+      "current_page_sha256": "cda262a7123a7aaf9b35123a8748ff4f51cc0cfe10935bf37aae37467627e40a",
+      "Main_page_sha256": "cda262a7123a7aaf9b35123a8748ff4f51cc0cfe10935bf37aae37467627e40a",
+      "before_line_sha256": "9f88aec456e44faca2df69f729e146e262c27a0c8435fcf7ac7edb396de0e3d3",
+      "after_line_sha256": "4f3857b37a0ae9913c26a48f50b1561c856e872568b57ac5a52944a04817d91f"
+    },
+    {
+      "line": 84,
+      "statement": "af_b90b50f26e290aab5f0c9c89",
+      "original_FQN": "ScalarRight.norm_apply",
+      "original_pre_group_head": "51e1a123f819c510c4d69bdc4dac2c894303d307",
+      "original_raw_row": {
+        "subject": [
+          {
+            "type": "generic",
+            "uri": "../roadmap/Analysis/not-yet-classified/scalar-right/norm-apply.md"
+          }
+        ],
+        "id": "af_b90b50f26e290aab5f0c9c89",
+        "object": [
+          {
+            "location": {
+              "declaration": "ScalarRight.norm_apply"
+            }
+          }
+        ],
+        "extensions": {
+          "org.atlas-wiki": {
+            "from": "docstring"
+          }
+        }
+      },
+      "old_replaced_by": "af_48712e998e6bd21c61bb390b",
+      "new_replaced_by": "af_f74f0bc5dce014f5b7594ff7",
+      "canonical_current_raw_row": {
+        "subject": [
+          {
+            "type": "generic",
+            "uri": "../roadmap/Analysis/not-yet-classified/scalar-right/norm-apply.md"
+          }
+        ],
+        "id": "af_f74f0bc5dce014f5b7594ff7",
+        "object": [
+          {
+            "location": {
+              "declaration": "ScalarRight.norm_apply"
+            }
+          }
+        ],
+        "extensions": {
+          "org.atlas-wiki": {
+            "from": "docstring"
+          }
+        }
+      },
+      "canonical_Main_raw_row": {
+        "subject": [
+          {
+            "type": "generic",
+            "uri": "../roadmap/Analysis/not-yet-classified/scalar-right/norm-apply.md"
+          }
+        ],
+        "id": "af_f74f0bc5dce014f5b7594ff7",
+        "object": [
+          {
+            "location": {
+              "declaration": "ScalarRight.norm_apply"
+            }
+          }
+        ],
+        "extensions": {
+          "org.atlas-wiki": {
+            "from": "docstring"
+          }
+        }
+      },
+      "page": "blueprint/roadmap/Analysis/not-yet-classified/scalar-right/norm-apply.md",
+      "current_page_sha256": "be347bfb7e0fdf00a38e6de0f25608c80ea07bf8c8a5bf8b3fe861507f81a965",
+      "Main_page_sha256": "be347bfb7e0fdf00a38e6de0f25608c80ea07bf8c8a5bf8b3fe861507f81a965",
+      "before_line_sha256": "bf91479ad38dd35858a99bbfd092555c9cafa8a6f61d330779dad43cd5579720",
+      "after_line_sha256": "b07a60fcbea09eda4f0bb48c06dc057f8bab804c86b76113a3488c518373bada"
+    },
+    {
+      "line": 85,
+      "statement": "af_1b575d904d84455cf95a73b8",
+      "original_FQN": "ScalarRight.op_smul_apply",
+      "original_pre_group_head": "51e1a123f819c510c4d69bdc4dac2c894303d307",
+      "original_raw_row": {
+        "subject": [
+          {
+            "type": "generic",
+            "uri": "../roadmap/Analysis/not-yet-classified/scalar-right/op-smul-apply.md"
+          }
+        ],
+        "id": "af_1b575d904d84455cf95a73b8",
+        "object": [
+          {
+            "location": {
+              "declaration": "ScalarRight.op_smul_apply"
+            }
+          }
+        ],
+        "extensions": {
+          "org.atlas-wiki": {
+            "from": "docstring"
+          }
+        }
+      },
+      "old_replaced_by": "af_bfe2cae150cd0d13059930bb",
+      "new_replaced_by": "af_c27dee3a522a7068db5832a3",
+      "canonical_current_raw_row": {
+        "subject": [
+          {
+            "type": "generic",
+            "uri": "../roadmap/Analysis/not-yet-classified/scalar-right/op-smul-apply.md"
+          }
+        ],
+        "id": "af_c27dee3a522a7068db5832a3",
+        "object": [
+          {
+            "location": {
+              "declaration": "ScalarRight.op_smul_apply"
+            }
+          }
+        ],
+        "extensions": {
+          "org.atlas-wiki": {
+            "from": "docstring"
+          }
+        }
+      },
+      "canonical_Main_raw_row": {
+        "subject": [
+          {
+            "type": "generic",
+            "uri": "../roadmap/Analysis/not-yet-classified/scalar-right/op-smul-apply.md"
+          }
+        ],
+        "id": "af_c27dee3a522a7068db5832a3",
+        "object": [
+          {
+            "location": {
+              "declaration": "ScalarRight.op_smul_apply"
+            }
+          }
+        ],
+        "extensions": {
+          "org.atlas-wiki": {
+            "from": "docstring"
+          }
+        }
+      },
+      "page": "blueprint/roadmap/Analysis/not-yet-classified/scalar-right/op-smul-apply.md",
+      "current_page_sha256": "91a089f50c8443f3aa34e3343e6c902347ba5d80200b932d59a279c7c024aa87",
+      "Main_page_sha256": "91a089f50c8443f3aa34e3343e6c902347ba5d80200b932d59a279c7c024aa87",
+      "before_line_sha256": "06902b299ccf68c58d6f38933a9b39b54f803d2cf2618e36462e89458c047114",
+      "after_line_sha256": "632b48eac51aa62c6d1b3b57a1c44d65c4c4d160cff7a18e4b712bbf6c323070"
+    }
+  ],
+  "grouped_successors": "scripts/card-moves.d/20261203T081018Z-pr7628-exact-grouped-id-successors.jsonl",
+  "grouped_successors_sha256": "cccca09be5975fcff36c78da3accfc4257c290ec6fe5fdf81ce423e8dbc2d846",
+  "original_record_and_source_scope_unchanged": true
+}

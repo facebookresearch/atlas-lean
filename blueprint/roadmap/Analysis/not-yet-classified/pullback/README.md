@@ -32,3 +32,10 @@
 - [Uniqueness of the universal pullback map](lift-unique.md)
 - [Common value homomorphism of a pullback](common-map.md)
 - [Diagonal section into a pullback](diagonal.md)
+
+## Additional APIs
+
+- [Extension of a precomposed Busby map](pullback-3.md)
+- [Middle algebra of the precomposed extension](pullback-middle.md)
+- [Comparison of Busby pullback algebras](pullback-middle-map.md)
+- [Morphism of pullback extensions](pullback-hom.md)
