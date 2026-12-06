@@ -14,7 +14,9 @@ The following are background properties of a projection-valued measure, rather t
 
 For $x,y\in H$, the associated finite scalar measure is $\mu_{x,y}(E)=\langle x,P(E)y\rangle$, with inner product linear in the second argument. In particular $\mu_x=\mu_{x,x}$ is positive and $\mu_x(X)=\|x\|^2$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Bounded Hilbert adjoints](../bounded-operators/hilbert-adjoint-operator.md)
 - [Positive bounded operators](../bounded-operators/positive-operator-hilbert.md)
