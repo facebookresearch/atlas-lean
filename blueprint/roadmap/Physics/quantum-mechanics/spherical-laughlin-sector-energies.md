@@ -23,7 +23,9 @@ $$
 
 with natural-number subtraction in the sector index. In the charge–neutral results $Q=3(n-1)$ and $n\ge2$, so the neighboring sector indices are available at the *same* flux.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 Finite complex Euclidean spaces, signed exterior occupation coordinates, orthogonal complements, and real infima.
 
