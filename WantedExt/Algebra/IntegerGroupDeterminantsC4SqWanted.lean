@@ -23,6 +23,7 @@ public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductClasses
 public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductTwoPower
 public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqParity
 public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqBasicMembers
+public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqOddMemIntegerGroupDeterminantsC4Sq
 
 /-!
 # Integer group determinants for `C₄ × C₄` (Yamaguchi–Yamaguchi)
@@ -65,18 +66,6 @@ public theorem c4Sq_notation_single :
   · ext <;> simp [c4SqBeta, c4SqAlpha, c4SqD, sq]
   · ext <;> simp [c4SqGamma, c4SqAlpha, c4SqD, sq]
 
-/-- **The exceptional set $A$ for $C_4^2$.** Let $P$ be the set of positive primes
-$p \equiv 5 \pmod 8$. The set $A \subseteq \mathbb{Z}$ consists of all products
-$(8k - 3)(8l - 3)(8m - 3)(8n - 3)$ with $k, l, m, n \in \mathbb{Z}$ such that $8l - 3$,
-$8m - 3$ and $8n - 3$ lie in $P$ and $k + l \not\equiv m + n \pmod 2$.
-
-Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
-C_4^2*, INTEGERS 24 (2024), Article A30, Theorem 1 (definition of `A`). -/
-public def c4SqExceptionalSet : Set ℤ :=
-  {z | ∃ k l m n : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ 8 * m - 3 ∈ primesFiveModEight ∧
-    8 * n - 3 ∈ primesFiveModEight ∧ ¬ k + l ≡ m + n [ZMOD 2] ∧
-    z = (8 * k - 3) * (8 * l - 3) * (8 * m - 3) * (8 * n - 3)}
-
 /-- **The exceptional set $A$ contains $1625$.** Let $P$ be the set of positive primes
 $p \equiv -3 \pmod 8$ and $A$ the set of products $(8k-3)(8l-3)(8m-3)(8n-3)$ with
 $k, l, m, n \in \mathbb{Z}$, $8l-3, 8m-3, 8n-3 \in P$ and $k + l \not\equiv m + n \pmod 2$.
@@ -87,19 +76,6 @@ C_4^2*, INTEGERS 24 (2024), Article A30, Theorem 1 (definition of `A`). -/
 public theorem mem_c4SqExceptionalSet_1625 : (1625 : ℤ) ∈ c4SqExceptionalSet :=
   ⟨1, 1, 1, 2, five_thirteen_mem_primesFiveModEight.1, five_thirteen_mem_primesFiveModEight.1,
     five_thirteen_mem_primesFiveModEight.2, by decide, by norm_num⟩
-
-/-- **Odd integer group determinants of $C_4 \times C_4$.** Let $C_4$ be the cyclic group of
-order $4$, $S(C_4^2)$ the set of integer group determinants of $C_4 \times C_4$ and $P$ the set
-of positive primes $p \equiv -3 \pmod 8$, and let $A$ be the set of products
-$(8k-3)(8l-3)(8m-3)(8n-3)$ with $k, l, m, n \in \mathbb{Z}$, $8l-3, 8m-3, 8n-3 \in P$ and
-$k + l \not\equiv m + n \pmod 2$. Every odd $z \in S(C_4^2)$ is of the form $16m + 1$ for some
-integer $m$ or lies in $A$.
-
-Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
-C_4^2*, INTEGERS 24 (2024), Article A30, Lemma 8 (`integers-2024-A30-lem-8`). -/
-public theorem_wanted odd_mem_integerGroupDeterminants_c4Sq {z : ℤ}
-    (hz : z ∈ integerGroupDeterminants (Fin 4 × Fin 4)) (hodd : Odd z) :
-    (∃ m : ℤ, z = 16 * m + 1) ∨ z ∈ c4SqExceptionalSet
 
 /-- **Even integer group determinants of $C_4 \times C_4$.** Let $C_4$ be the cyclic group of
 order $4$, $S(C_4^2)$ the set of integer group determinants of $C_4 \times C_4$ and $P$ the set
