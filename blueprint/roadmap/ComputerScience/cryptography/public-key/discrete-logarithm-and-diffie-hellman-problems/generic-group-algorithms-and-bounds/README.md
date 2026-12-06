@@ -1,6 +1,17 @@
 # Generic Group Algorithms and Lower Bounds
 
 - [Generic group oracle with labelings](generic-group-oracle.md)
+- [Step](step.md)
+- [Orbit](orbit.md)
+- [Floyd Run](floyd-run.md)
+- [First Repeat](first-repeat.md)
+- [Cycle Start](cycle-start.md)
+- [Meeting Index](meeting-index.md)
+- [Difference](difference.md)
+- [Factor Index](factor-index.md)
+- [Factor Output](factor-output.md)
+- [Uniform Mean](uniform-mean.md)
+- [Random Map Law](random-map-law.md)
 - [Pollard's rho factoring with Floyd cycle detection](pollard-rho-factoring.md)
 - [Baby-step giant-step computes generic discrete logarithms](baby-step-giant-step.md)
 - [Recursive discrete logarithm in groups of prime-power order](recursive-discrete-log-prime-power.md)
