@@ -43,7 +43,7 @@ stationary state with `x > 0` on that simplex.
     `L < log (r + μ S (r - 1)) / (-log (1 - μ))`;
   * the first-order thresholds `L* = log r / μ` and `L*_S = log (r + μ S (r - 1)) / μ` satisfy
     `L* ≤ L*_S` for `S ≥ 0`, with equality iff `S = 0`; `L*_S` is strictly increasing in `S ≥ 0`
-    and in `r > 1`, and `L*_S ≤ log (r + S (r - 1)) / μ`.
+    and in `r > 1`, and `L*_S ≤ log (r + S (r - 1)) / μ` for `S ≥ 0`.
 
 ## Implementation notes
 
@@ -88,8 +88,9 @@ and `a`, the equations `ẋ = r q x - Φ x`, `ẏ = q y + a x z + a y z - Φ y` 
 state `(x, y, z)` with `x > 0`, `y ≥ 0`, `z ≥ 0` and `x + y + z = 1`.
 
 Source: introduced here, for the stationary equations of S. Rajamani et al., J. Am. Chem. Soc.
-132 (2010), 5880–5885 (Supporting Information, equations (9) and (10), p. S6); the module notes
-give the source's version. -/
+132 (2010), 5880–5885 (Supporting Information, equations (9) and (10), p. S6), which are stated
+there for a master rate `r ≥ 1` and a perfect-copy probability `q` (p. S4) and a completion rate
+`a` (p. S6). -/
 def HasPositiveMasterState (r q a : ℝ) : Prop :=
   ∃ x y z : ℝ, 0 < x ∧ 0 ≤ y ∧ 0 ≤ z ∧ x + y + z = 1 ∧
     r * q * x - (r * x + y) * x = 0 ∧
