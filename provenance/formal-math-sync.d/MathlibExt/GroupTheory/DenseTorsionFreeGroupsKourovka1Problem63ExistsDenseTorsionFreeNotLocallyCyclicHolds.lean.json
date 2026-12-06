@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GroupTheory/DenseTorsionFreeGroupsKourovka1Problem63ExistsDenseTorsionFreeNotLocallyCyclicHolds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fe73d7435effd551a5e7448121ab7284095a6d288fa5468831e4845c926eee7c", "rationale": "Moved `IsIsolated`, `IsDense`, `IsLocallyCyclic`, `existsDenseTorsionFreeNotLocallyCyclic` from WantedExt/GroupTheory/DenseTorsionFreeGroupsKourovka1Problem63Wanted.lean when `existsDenseTorsionFreeNotLocallyCyclic_holds` was proved, preserving their names, definitions and statements."}
+  ]
+}
