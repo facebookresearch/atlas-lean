@@ -29,7 +29,9 @@ At a single price `p > 0` with `0 < F(p) ≤ 1` this file shows:
   Only the upper bound on `∆` is assumed, so for `∆ < 0` the potential increases;
 * `mem_Icc_of_le_pricingPotential`: if `0 ≤ ∆ ≤ Ψ(p, F)`, the closed form lies in `[F(p), 1]`, so
   lowering the potential does not lower the value at that price. Lemma 16.2 compares the new and
-  old monopoly quantiles at the unchanged monopoly price; this bound is pointwise.
+  old monopoly quantiles at the unchanged monopoly price; this bound is pointwise;
+* `eq_div_exp_pricingPotential_sub`: if `∆ ≤ Ψ(p, F)`, the closed form equals
+  `p / (e^{Ψ(p, F) - ∆} + p - 1)`.
 
 `pricingPotential_sub_iff` (`JQPotentialUpdate`) is an equivalence: for `p > 1`, `∆ ≥ 0` and old
 and new values both in `(0, 1]`, the potential identity holds exactly when the new value is the
@@ -67,6 +69,25 @@ private lemma eq_div_exp_of_eq {F F' : ℝ → ℝ} {p D : ℝ} (hp : 0 < p) (hF
     ring
   refine ⟨hE, hX, ?_⟩
   rw [hF', hden, mul_comm (F p), mul_div_mul_right _ _ hF0.ne']
+
+/-- **The updated value in terms of the potential.** Let `p > 0`, `0 < F(p) ≤ 1` and
+`∆ ≤ Ψ(p, F)`, where `Ψ(p, F) = pricingPotential F p`, and let
+`F'(p) = p F(p) / (p e^{-∆} + (p - 1) F(p) (1 - e^{-∆}))`. Then
+`F'(p) = p / (e^{Ψ(p, F) - ∆} + p - 1)`.
+
+The decrement `∆` may be negative. In DIMINISH, Jin, Lu, Qi, Tang and Xiao subtract a buyer's
+assigned nonnegative decrement from its CDF potential for `0 < p ≤ ū`; here the statement is
+pointwise, for any price `p > 0` and any function `F`. It evaluates the given closed form; it does
+not invert the potential, which need not be injective outside `(0, 1]`, and it does not construct
+a probability law.
+
+Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Algorithm 3, lines 4 and 8 (the potential
+identity), and the proof of Lemma 38, Appendix I (its rearrangement). -/
+theorem eq_div_exp_pricingPotential_sub (hp : 0 < p) (hF0 : 0 < F p) (hF1 : F p ≤ 1)
+    (hD : D ≤ pricingPotential F p)
+    (hF' : F' p = p * F p / (p * Real.exp (-D) + (p - 1) * F p * (1 - Real.exp (-D)))) :
+    F' p = p / (Real.exp (pricingPotential F p - D) + p - 1) :=
+  (eq_div_exp_of_eq hp hF0 hF1 hD hF').2.2
 
 /-- **Subtracting `∆` from the potential at one price.** Let `p > 0`, `0 < F(p) ≤ 1` and
 `∆ ≤ Ψ(p, F)`, and let `F'(p) = p F(p) / (p e^{-∆} + (p - 1) F(p) (1 - e^{-∆}))`. Then
