@@ -17,7 +17,7 @@ vertex. D-separation (`DSeparated`, over trails that may revisit vertices) satis
 
 * composition (`DSeparated.union_right`): if `S` d-separates `A` from `B` and from `C`, then it
   d-separates `A` from `B ∪ C`;
-* weak transitivity (`DSeparated.weak_transitivity`): if `S` and `insert k S` both d-separate `A`
+* weak transitivity (`DSeparated.weak_transitivity`): if `S` and `S ∪ {k}` both d-separate `A`
   from `B`, then `S` d-separates `A` from `{k}` or `{k}` from `B`.
 
 Neither needs `G` to be acyclic, nor any disjointness of `A`, `B`, `S` and `k`.
@@ -25,8 +25,8 @@ Neither needs `G` to be acyclic, nor any disjointness of `A`, `B`, `S` and `k`.
 For weak transitivity, suppose that trails from `A` to `k` and from `k` to `B` are active given
 `S`. Cut the first at its first visit to `k` and the second at its last visit to `k`, and join
 them at `k`. If `k` is not a collider at the junction, the joined trail is active given `S`. If it
-is, the joined trail is active given `insert k S`, since `k` then occurs on it only at the
-junction, where it is its own descendant in `insert k S`.
+is, the joined trail is active given `S ∪ {k}`, since `k` then occurs on it only at the
+junction, where it is its own descendant in `S ∪ {k}`.
 
 ## Main results
 
@@ -91,7 +91,7 @@ private theorem activeFrom_iff_initActive {S : Finset V} {u w : V} (t : Trail G 
   rw [h]
   simp only [Trail.next, Trail.TailActive, posActive_none, and_true]
 
-/-- The last vertex of an active trail is outside the conditioning set. -/
+-- The last vertex of an active trail is outside the conditioning set.
 private theorem notMem_of_isActive {S : Finset V} {u w : V} {t : Trail G u w}
     (ht : Trail.IsActive S t) : w ∉ S :=
   ((activeFrom_iff_initActive t).1 ht).2
@@ -185,7 +185,7 @@ theorem DSeparated.union_right {A B C : Set V} {S : Finset V} (hB : DSeparated G
   · exact hC a ha b hb
 
 /-- **D-separation is weakly transitive.** In a digraph `G`, let `A` and `B` be sets of vertices,
-`S` a finite set of vertices and `k` a vertex. If both `S` and `insert k S` d-separate `A` from
+`S` a finite set of vertices and `k` a vertex. If both `S` and `S ∪ {k}` d-separate `A` from
 `B`, then `S` d-separates `A` from `{k}` or `{k}` from `B`.
 
 Source: derived here. Peña, Nilsson, Björkegren and Tegnér (Proc. UAI 2006, numbering of
