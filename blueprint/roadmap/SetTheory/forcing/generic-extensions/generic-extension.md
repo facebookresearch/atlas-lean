@@ -22,6 +22,14 @@ with $v$ a $P$-name and $p \in P$, defined by recursion on rank inside the groun
 - [Relativization and transitive models of set theory](../../axiomatic-set-theory/transitive-models-and-absoluteness/relativization-and-transitive-models.md)
 - [ZFC: Zermelo–Fraenkel set theory with the axiom of choice](../../axiomatic-set-theory/zermelo-fraenkel-axioms/zfc-axioms.md)
 
+## Proof depends on
+
+- [Membership induction in ZF](../../axiomatic-set-theory/zermelo-fraenkel-axioms/foundation-equivalent-to-epsilon-induction.md): evaluating the canonical name gives $\check x^G=x$ (Koepke, Lemma 48).
+
+## Expansion
+
+Separate the two recursions. Valuation of names uses well-founded recursion in the ambient universe with the filter $G$ as a parameter; it does not require $G\in M$. To obtain $\check x$ and $\dot G$ **in the ground model**, use recursion there with the forcing notion as a parameter. Koepke, §6, Theorems 32 and 34 give the conditions for agreement of recursive terms with their interpretations in a transitive model; §8, Lemma 51 uses this for the filter name. Membership induction in Lemma 48 verifies a value after the name is constructed, not the existence of the name in $M$.
+
 ## Sources
 
 - Peter Koepke, *Models of Set Theory I*, lecture notes, University of Bonn, summer semester 2013,
