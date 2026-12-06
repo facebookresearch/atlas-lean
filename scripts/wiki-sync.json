@@ -94938,6 +94938,7 @@
 "MathlibExt.GameTheory.PotentialGame.isExactPotential_iff_root": "b75a57b71a337428",
 "MathlibExt.GameTheory.PotentialGame.isGeneralizedOrdinalPotential_iff_forall_update": "693430601d09dd4b",
 "MathlibExt.GameTheory.PotentialGame.isOrdinalPotential_iff_forall_eq_off": "88ed8752df14e9f5",
+"MathlibExt.GameTheory.PotentialGame.isPureNash_and_priceOfStability_le_of_potential_bounds": "6d888403d4707620",
 "MathlibExt.GameTheory.PotentialGame.isPureNash_cost_iff_isNash": "e187ca5afac2c23e",
 "MathlibExt.GameTheory.PotentialGame.isPureNash_iff_isNash_ofCost": "6dad6b8e91518a58",
 "MathlibExt.GameTheory.PotentialGame.isPureNash_iff_root": "0927b4b719f5c716",
