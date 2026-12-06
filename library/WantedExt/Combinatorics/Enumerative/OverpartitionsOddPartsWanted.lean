@@ -25,6 +25,7 @@ public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpar
 public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEqSumOverpartitionSquare
 public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddTriangularSumEqDistincts
 public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEvenEqSumOverpartition
+public import MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddOddEqTwoMulSumOverpartition
 
 /-!
 # Linear relations for overpartitions into odd parts (statements)
@@ -61,6 +62,8 @@ Corollary 5 is proved in
 `MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddTriangularSumEqDistincts`.
 `overpartitionOdd_even_eq_sum_overpartition` is proved in
 `MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddEvenEqSumOverpartition`.
+`overpartitionOdd_odd_eq_two_mul_sum_overpartition` is proved in
+`MathlibExt.Combinatorics.Enumerative.OverpartitionsOddPartsOverpartitionOddOddEqTwoMulSumOverpartition`.
 -/
 
 namespace MetaMathlibExt
@@ -81,22 +84,6 @@ public theorem distinctEvenParts_distinctOddParts_partsNotTwoModFour_bipartition
     distinctEvenPartsCount 0 = 1 ∧ distinctOddPartsCount 0 = 1 ∧
       partsNotTwoModFourCount 0 = 1 ∧ distinctPartsBipartitionCount 0 = 1 := by
   decide
-
-/-- **Overpartitions of odd numbers into odd parts.** Let $\mathrm{po}(m)$ be the number of
-overpartitions of $m$ into odd parts and $\overline{p}(m)$ the number of overpartitions of $m$.
-For every natural number $n$,
-$\mathrm{po}(2n+1) = 2 \sum_k \overline{p}(n - 2k(k+1))$, the sum running over the natural
-numbers $k$ with $2k(k+1) \le n$.
-
-With the partition function $p$ in place of $\overline{p}$ the identity fails at $n = 1$.
-
-Source: Deepthi G. and S. Chandankumar, *Linear Relations for Overpartitions into Odd
-Parts*, INTEGERS 26 (2026), Article A60, Theorem 9 (`integers-2026-A60-thm-9`). -/
-public theorem_wanted overpartitionOdd_odd_eq_two_mul_sum_overpartition (n : ℕ) :
-    overpartitionOddPartsCount (2 * n + 1) =
-      2 * ∑ k ∈ (Finset.range (n + 1)).filter (fun k => 2 * k * (k + 1) ≤ n),
-        Nat.card (Nat.Overpartition (n - 2 * k * (k + 1)))
-
 
 end
 
