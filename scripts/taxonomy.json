@@ -25836,6 +25836,7 @@
   "WantedExt/NumberTheory/SuperMZumkellerWanted": {"to": "NumberTheory/arithmetic-functions/perfect-numbers", "title": "Zumkeller numbers"},
   "WantedExt/NumberTheory/SylvesterExtremalGrowthErdosProblem315Wanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Sylvester's sequence"},
   "WantedExt/NumberTheory/TakagiDyadicIdentitiesWanted": {"to": "Analysis/real-functions/continuity-and-functional-equations", "title": "Takagi function"},
+  "WantedExt/NumberTheory/TeichmullerExpansionWanted": {"to": "NumberTheory/algebraic-number-theory/galois-representations", "title": "p-adic Hodge theory"},
   "WantedExt/NumberTheory/TeraiTypeExponentialEquationWanted": {"to": "NumberTheory/diophantine-equations/exponential-diophantine", "title": "Terai's conjecture"},
   "WantedExt/NumberTheory/ThirdOrderPrimePowersWanted": {"to": "NumberTheory/linear-recurrences/diophantine-recurrences", "title": "Recurrence terms that are not sums of two prime powers"},
   "WantedExt/NumberTheory/ThreeIntegersSymmetricSquaresWanted": {"to": "NumberTheory/diophantine-equations/higher-degree-equations", "title": "Integer triples with square symmetric functions"},

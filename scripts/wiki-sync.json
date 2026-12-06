@@ -103804,6 +103804,7 @@
 "MathlibExt.NumberTheory.SylvesterExtremalGrowthErdosProblem315Wanted.sylvesterExtremalLiminf_holds": "10570c101f9a1a3d",
 "MathlibExt.NumberTheory.SylvesterExtremalGrowthErdosProblem315Wanted.sylvesterPred": "f9ee27836f8d5bcb",
 "MathlibExt.NumberTheory.SylvesterExtremalGrowthErdosProblem315Wanted.vardiConstant": "c0692e032c16b9a7",
+"MathlibExt.NumberTheory.TeichmullerExpansionWanted.teichmuller_expansion": "a4b25fbdbb4b5037",
 "MathlibExt.NumberTheory.ThreeIntegersSymmetricSquaresWanted.HasSquareElementarySymmetricFunctions": "a5be4124936d98f3",
 "MathlibExt.NumberTheory.ThreeIntegersSymmetricSquaresWanted.HasSquareElementarySymmetricFunctionsℚ": "8c0fe17d35216380",
 "MathlibExt.NumberTheory.ThreeIntegersSymmetricSquaresWanted.IsSumTwoNonzeroSquaresℤ": "e6fb622ac2713d88",

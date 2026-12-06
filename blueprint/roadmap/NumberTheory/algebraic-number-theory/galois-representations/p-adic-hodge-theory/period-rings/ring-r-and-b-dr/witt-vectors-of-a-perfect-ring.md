@@ -6,11 +6,9 @@ $$a = \sum_{n \ge 0} p^n \bigl[a_n^{p^{-n}}\bigr],$$
 
 the series converging for the $p$-adic topology of $W(A)$. Consequently every element of $W(A)$ can be written as $\sum_{n \ge 0} p^n [x_n]$ for a unique sequence $(x_n)_{n \ge 0}$ of elements of $A$, namely $x_n = a_n^{p^{-n}}$. Moreover, the projection $(a_0, a_1, \dots) \mapsto (a_0, \dots, a_{n-1})$ induces an isomorphism $W(A)/p^n W(A) \cong W_n(A)$ for every $n \ge 1$ (in particular $W(A)/pW(A) \cong A$), and $W(A)$ is separated and complete for the $p$-adic topology.
 
-## Depends on
+## Expansion
 
-None among the pages.
-
-## Proof depends on
+Proof prerequisites:
 
 - The coordinate expansion $(a_0, a_1, \dots) = \sum_{n \ge 0} V^n([a_n])$ in $W(B)$ for any commutative ring $B$, with $V$ the Verschiebung, and the multiplicativity of $x \mapsto [x]$ (Fontaine–Ouyang, Definition 1.35, Proposition 1.36 (2), (1.30)–(1.31)).
 - In characteristic $p$, $V\varphi = \varphi V = p$ on $W(A)$ for the Witt vector Frobenius $\varphi(a_0, a_1, \dots) = (a_0^p, a_1^p, \dots)$ (Lemma 1.37), from $p \cdot (a_0, a_1, \dots) = (0, a_0^p, a_1^p, \dots)$, which follows from the congruence $M(p)_n \equiv X_{n-1}^p \bmod p$ for the Witt polynomials of multiplication by $p$ (Lemma 1.28 (4)). As $A$ is perfect, $\varphi$ is bijective on $W(A)$, so $V^n([a_n]) = p^n \varphi^{-n}([a_n]) = p^n [a_n^{p^{-n}}]$.
