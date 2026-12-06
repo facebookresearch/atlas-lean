@@ -22795,6 +22795,7 @@
   "WantedExt/Biology/Epidemiology/SIRICUViabilityWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models", "folder": "quarantine-and-hospitalization-intervention-models"},
   "WantedExt/Biology/Epidemiology/SISLogisticCutoffWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Moment-closure bounds for the stochastic SIS epidemic", "folder": "moment-closure-bounds-for-the-stochastic-sis-epidemic"},
   "WantedExt/Biology/Epidemiology/SISLogisticExtinctionTimeWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Extinction times in the stochastic SIS logistic epidemic"},
+  "WantedExt/Biology/Epidemiology/SemiDiscreteSISStrongOrderWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Stochastic differential equation models"},
   "WantedExt/Biology/Epidemiology/SISRecruitmentFreeBoundaryWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
   "WantedExt/Biology/Epidemiology/ThresholdDelayEpidemicWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
   "WantedExt/Biology/CriticalBirthDeathSampleWanted": {"to": "Biology/coalescent-theory", "title": "Kingman's coalescent and Watterson's estimator"},
