@@ -1,5 +1,7 @@
 # Dynamic Min-Ratio Cycle Data Structures
 
+- [Edge Stretch](edge-stretch.md)
+- [Is Low Stretch](is-low-stretch.md)
 - [Edge stretch with respect to a spanning tree and edge lengths](edge-stretch-wrt-spanning-tree.md)
 - [Alon-Karp-Peleg-West spanning trees of subpolynomial average stretch](akpw-low-stretch-spanning-trees.md)
 - [Stretch of an edge with respect to a rooted spanning forest](rooted-forest-edge-stretch.md)
