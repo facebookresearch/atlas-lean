@@ -32,8 +32,11 @@ def NeighborAllowed {V A : Type*} [Fintype V] [DecidableEq V] (ν : A → ℕ)
     s.molecule.explicitDegree u < ν (s.molecule.atomType u) ∧
     ¬s.molecule.graph.Adj v u ∧ v ≠ u ∧ u ∉ s.closed
 
-/-- The corrected label mask is nonzero: the neighbour passes its mask and the bond order
-fits the residual budgets at both endpoints. -/
+/-- The corrected label mask is nonzero: the neighbour passes its mask and the bond order `ℓ`
+fits the residual budgets at both endpoints, `ℓ ≤ min(bᵥ* − bᵥ, bᵤ* − bᵤ)`. This corrects the
+label mask printed in Liu et al., §5.2, immediately after (3), whose target-only test
+`bᵤ* − bᵤ ≤ ℓ` permits order three when one unit of valence is left at both otherwise eligible
+endpoints. -/
 def LabelAllowed {V A : Type*} [Fintype V] [DecidableEq V] (ν : A → ℕ)
     (s : State V A) (v u : V) (k : BondOrder) : Prop :=
   NeighborAllowed ν s v u ∧
@@ -59,20 +62,17 @@ its atom-type budget. This applies to any admissible seed, including a typed nod
 edges. Initial admissibility is necessary because stopping or returning at step zero cannot
 repair an inadmissible seed.
 
-Every neighbour passing its mask admits a single bond under the corrected label mask. Thus,
-when allowed orders have positive sampling weights, the separately normalized order softmax
-has a positive normalizer. For an open current node, `Step.stop` is always available; a positive
-stop weight makes the neighbour normalizer positive.
+Every neighbour passing its mask admits a single bond under the corrected label mask.
 
 The reversed step relation is well founded, so no infinite run exists. Each addition occupies
 a previously absent pair, and each stop permanently closes an open node; both resources are
-finite. In the source's processing queue each node is processed once. After termination,
-remaining valence may be filled with single-bonded hydrogens under the hydrogen convention.
+finite. Liu et al., §5.2, fill the remaining valence with single-bonded hydrogens after
+termination; `MolecularGraph.saturate_explicitDegree` is that saturation step.
 
 The two-sided order bound is an original correction to the printed label mask, whose target
 residual inequality has the opposite direction and does not constrain the source residual.
 The relation records allowed choices, independent of their separately normalized sampling
-weights, and forgets the processing queue; every run respecting these masks projects to it.
+weights, and forgets the processing queue.
 
 Source: Qi Liu, Miltiadis Allamanis, Marc Brockschmidt and Alexander L. Gaunt,
 *Constrained Graph Variational Autoencoders for Molecule Design*, Advances in Neural Information
