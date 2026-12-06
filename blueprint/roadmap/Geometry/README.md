@@ -28,7 +28,12 @@ isometry-invariant valuations on convex bodies in $\mathbb{R}^n$ form a space of
 [Euclidean geometry](euclidean-geometry/README.md) runs from
 [triangle geometry](euclidean-geometry/triangle-geometry/README.md) to
 [isometries and crystallographic groups](euclidean-geometry/isometries-and-symmetry/README.md), with the 17 wallpaper
-groups and the 230 space groups. On the smooth side, [Riemannian and Finsler geometry](riemannian-geometry/README.md)
+groups and the 230 space groups.
+
+For smooth manifolds of arbitrary finite dimension, start with [differential topology](differential-topology/README.md).
+[Synthetic differential geometry](synthetic-differential-geometry/README.md) instead studies
+infinitesimal geometry in categories and toposes, together with its well-adapted smooth models.
+[Riemannian and Finsler geometry](riemannian-geometry/README.md)
 has the [Hopf–Rinow theorem](riemannian-geometry/hopf-rinow-theorem/README.md), the
 [sphere theorem](riemannian-geometry/sphere-theorem/README.md) for compact simply connected strictly quarter-pinched
 manifolds and [Mostow rigidity](riemannian-geometry/mostow-rigidity-theorem/README.md) for lattices in
@@ -36,6 +41,7 @@ $\mathrm{PO}(n, 1)$ with $n \ge 3$, and [curves and surfaces](curves-and-surface
 [Fáry–Milnor theorem](curves-and-surfaces/f-ry-milnor-theorem/README.md) that a knot of total curvature at most $4\pi$
 is unknotted.
 
+- [Affine and projective geometry](affine-and-projective-geometry/README.md)
 - [Euclidean geometry](euclidean-geometry/README.md)
 - [Convex geometry](convex-geometry/README.md)
 - [Packings and coverings](packings-and-coverings/README.md)
@@ -44,5 +50,6 @@ is unknotted.
 - [Differential geometry of curves and surfaces](curves-and-surfaces/README.md)
 - [Riemannian and Finsler geometry](riemannian-geometry/README.md)
 - [Differential topology](differential-topology/README.md)
+- [Synthetic differential geometry](synthetic-differential-geometry/README.md)
 - [Complex and symplectic geometry](complex-and-symplectic-geometry/README.md)
 - [Not yet classified](not-yet-classified/README.md)

@@ -46,22 +46,14 @@ open StatMech StatMech.OSSS
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-theorem bkt_lhs_eq_level1_of_degree1 {p : ℝ} (φ : ConfigSpace ι → Bool) (u : ℝ)
-    (hdeg : ∀ S : Finset ι, 2 ≤ S.card → ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S = 0) :
-    (∑ S : Finset ι, 4 * (S.card : ℝ) * (1 - u) ^ (S.card - 1)
-        * (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2)
-      = 4 * ∑ S ∈ univ.filter (fun S : Finset ι => S.card = 1),
-          (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2 := by
-  set c := fun S : Finset ι => (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2 with hc
-  have hRHS : 4 * ∑ S ∈ univ.filter (fun S : Finset ι => S.card = 1), c S
-      = ∑ S ∈ univ.filter (fun S : Finset ι => S.card = 1),
-          4 * (S.card : ℝ) * (1 - u) ^ (S.card - 1) * c S := by
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro S hS
-    rw [Finset.mem_filter] at hS
-    rw [hS.2, Nat.cast_one, show (1 : ℕ) - 1 = 0 from rfl, pow_zero]; ring
-  rw [hRHS]
+omit [DecidableEq ι] in
+/-- For coefficients `c : Finset ι → ℝ` and `u : ℝ` with `(1 - u) ^ (|S| - 1) * c S = 0` whenever
+`2 ≤ |S|`, the weighted sum `∑ S, 4 |S| (1 - u) ^ (|S| - 1) c S` equals `4 ∑_{|S| = 1} c S`. -/
+private lemma bkt_weighted_sum_eq_level1 (c : Finset ι → ℝ) (u : ℝ)
+    (h : ∀ S : Finset ι, 2 ≤ S.card → (1 - u) ^ (S.card - 1) * c S = 0) :
+    (∑ S : Finset ι, 4 * (S.card : ℝ) * (1 - u) ^ (S.card - 1) * c S)
+      = 4 * ∑ S ∈ univ.filter (fun S : Finset ι => S.card = 1), c S := by
+  rw [Finset.mul_sum]
   rw [← Finset.sum_filter_add_sum_filter_not univ (fun S : Finset ι => S.card = 1)
       (fun S => 4 * (S.card : ℝ) * (1 - u) ^ (S.card - 1) * c S)]
   have hcompl : (∑ S ∈ univ.filter (fun S : Finset ι => ¬ S.card = 1),
@@ -69,13 +61,33 @@ theorem bkt_lhs_eq_level1_of_degree1 {p : ℝ} (φ : ConfigSpace ι → Bool) (u
     apply Finset.sum_eq_zero
     intro S hS
     rw [Finset.mem_filter] at hS
-    have hne : S.card ≠ 1 := hS.2
     rcases Nat.lt_or_ge S.card 2 with hlt | hge
     · have hc0 : S.card = 0 := by omega
       rw [hc0]; simp
-    · have hcS0 : c S = 0 := by simp only [hc]; rw [hdeg S hge]; ring
-      rw [hcS0]; ring
+    · rw [mul_assoc, h S hge, mul_zero]
   rw [hcompl, add_zero]
+  apply Finset.sum_congr rfl; intro S hS
+  rw [Finset.mem_filter] at hS
+  rw [hS.2, Nat.cast_one, show (1 : ℕ) - 1 = 0 from rfl, pow_zero]; ring
+
+theorem bkt_lhs_eq_level1_of_degree1 {p : ℝ} (φ : ConfigSpace ι → Bool) (u : ℝ)
+    (hdeg : ∀ S : Finset ι, 2 ≤ S.card → ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S = 0) :
+    (∑ S : Finset ι, 4 * (S.card : ℝ) * (1 - u) ^ (S.card - 1)
+        * (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2)
+      = 4 * ∑ S ∈ univ.filter (fun S : Finset ι => S.card = 1),
+          (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2 := by
+  set c := fun S : Finset ι => (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2 with hc
+  exact bkt_weighted_sum_eq_level1 c u (fun S hS => by simp only [hc]; rw [hdeg S hS]; ring)
+
+/-- For `0 < p < 1`, the degree-weighted Fourier mass `∑ S, 4 |S| ĉ(S)²` of the indicator `f` of
+`φ` equals `4 p (1 - p)` times the total influence of `f` under the `p`-biased measure; this is
+`dtr_full_weight_eq` with the factor `4` moved inside the sum. -/
+private lemma bkt_fourierWeight_eq_totalInfl {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+    (φ : ConfigSpace ι → Bool) :
+    (∑ S : Finset ι, 4 * (S.card : ℝ) * (ptn_coeff p (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2)
+      = 4 * p * (1 - p)
+        * totalInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) := by
+  simpa only [Finset.mul_sum, mul_assoc] using dtr_full_weight_eq hp0 hp1 φ
 
 theorem bkt_level1_endpoint_zero {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (φ : ConfigSpace ι → Bool) :
     4 * ∑ S ∈ univ.filter (fun S : Finset ι => S.card = 1),
@@ -84,21 +96,7 @@ theorem bkt_level1_endpoint_zero {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (φ : Con
         * totalInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) := by
   set f := fun ω : ConfigSpace ι => if φ ω then (1 : ℝ) else 0 with hf
   set c := fun S : Finset ι => (ptn_coeff p f S) ^ 2 with hc
-  have hσ2 : (ptn_sigma p) ^ 2 = p * (1 - p) := ptn_sigma_sq hp0 hp1
-  have hσ2pos : (0:ℝ) < (ptn_sigma p) ^ 2 := pow_pos (ptn_sigma_pos hp0 hp1) 2
-  have hfull : (∑ S : Finset ι, 4 * (S.card : ℝ) * c S)
-      = 4 * p * (1 - p) * totalInfl (OSSS.bernoulliWeight p) f := by
-    have hppos : (0:ℝ) < p * (1 - p) := by nlinarith
-    have heq : totalInfl (OSSS.bernoulliWeight p) f
-        = (1 / (p * (1 - p))) * ∑ S : Finset ι, (S.card : ℝ) * c S := by
-      rw [ptn_totalInfl_eq_fourierWeight hp0 hp1, hσ2]
-    rw [heq]
-    rw [Finset.mul_sum, Finset.mul_sum]
-    apply Finset.sum_congr rfl; intro S _
-    rw [show 4 * p * (1 - p) * (1 / (p * (1 - p)) * ((S.card : ℝ) * c S))
-        = (4 * ((p * (1 - p)) / (p * (1 - p)))) * ((S.card : ℝ) * c S) from by ring]
-    rw [div_self (ne_of_gt hppos)]; ring
-  rw [← hfull]
+  rw [← bkt_fourierWeight_eq_totalInfl hp0 hp1 φ]
   rw [Finset.mul_sum]
   calc (∑ S ∈ univ.filter (fun S : Finset ι => S.card = 1), 4 * c S)
       = ∑ S ∈ univ.filter (fun S : Finset ι => S.card = 1), 4 * (S.card : ℝ) * c S := by
@@ -208,7 +206,6 @@ theorem bkt_master_endpoint_zero [Nonempty ι] {p : ℝ} (hp0 : 0 < p) (hp1 : p 
   set f := fun ω : ConfigSpace ι => if φ ω then (1 : ℝ) else 0 with hf
   set c := fun S : Finset ι => (ptn_coeff p f S) ^ 2 with hc
   have hσ2 : (ptn_sigma p) ^ 2 = p * (1 - p) := ptn_sigma_sq hp0 hp1
-  have hppos : (0:ℝ) < p * (1 - p) := by nlinarith
   rw [show (0:ℝ) / (2 - 0) = 0 by norm_num, Real.rpow_zero, one_mul]
   have hLHS : (∑ S : Finset ι, 4 * (S.card : ℝ) * (1 - (0:ℝ)) ^ (S.card - 1) * c S)
       = ∑ S : Finset ι, 4 * (S.card : ℝ) * c S := by
@@ -217,15 +214,7 @@ theorem bkt_master_endpoint_zero [Nonempty ι] {p : ℝ} (hp0 : 0 < p) (hp1 : p 
   rw [hLHS]
   rw [show 4 * (ptn_sigma p) ^ 2 * totalInfl (OSSS.bernoulliWeight p) f
       = 4 * p * (1 - p) * totalInfl (OSSS.bernoulliWeight p) f from by rw [hσ2]; ring]
-  apply le_of_eq
-  have heq : totalInfl (OSSS.bernoulliWeight p) f
-      = (1 / (p * (1 - p))) * ∑ S : Finset ι, (S.card : ℝ) * c S := by
-    rw [ptn_totalInfl_eq_fourierWeight hp0 hp1, hσ2]
-  rw [heq, Finset.mul_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl; intro S _
-  rw [show 4 * p * (1 - p) * (1 / (p * (1 - p)) * ((S.card : ℝ) * c S))
-      = (4 * ((p * (1 - p)) / (p * (1 - p)))) * ((S.card : ℝ) * c S) from by ring]
-  rw [div_self (ne_of_gt hppos)]; ring
+  exact (bkt_fourierWeight_eq_totalInfl hp0 hp1 φ).le
 
 theorem bkt_master_endpoint_one [Nonempty ι] {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     (φ : ConfigSpace ι → Bool) :
@@ -239,25 +228,8 @@ theorem bkt_master_endpoint_one [Nonempty ι] {p : ℝ} (hp0 : 0 < p) (hp1 : p <
   set T := totalInfl (OSSS.bernoulliWeight p) f with hT
   set c := fun S : Finset ι => (ptn_coeff p f S) ^ 2 with hc
   have hσ2 : (ptn_sigma p) ^ 2 = p * (1 - p) := ptn_sigma_sq hp0 hp1
-  have hLHS : (∑ S : Finset ι, 4 * (S.card : ℝ) * (1 - (1:ℝ)) ^ (S.card - 1) * c S)
-      = 4 * ∑ S ∈ univ.filter (fun S : Finset ι => S.card = 1), c S := by
-    rw [Finset.mul_sum]
-    rw [← Finset.sum_filter_add_sum_filter_not univ (fun S : Finset ι => S.card = 1)
-        (fun S => 4 * (S.card : ℝ) * (1 - (1:ℝ)) ^ (S.card - 1) * c S)]
-    have hcompl : (∑ S ∈ univ.filter (fun S : Finset ι => ¬ S.card = 1),
-          4 * (S.card : ℝ) * (1 - (1:ℝ)) ^ (S.card - 1) * c S) = 0 := by
-      apply Finset.sum_eq_zero; intro S hS
-      rw [Finset.mem_filter] at hS
-      rcases Nat.lt_or_ge S.card 2 with hlt | hge
-      · have hc0 : S.card = 0 := by omega
-        rw [hc0]; simp
-      · have hge1 : 1 ≤ S.card - 1 := by omega
-        rw [show (1:ℝ) - 1 = 0 by norm_num, zero_pow (by omega : S.card - 1 ≠ 0)]; ring
-    rw [hcompl, add_zero]
-    apply Finset.sum_congr rfl; intro S hS
-    rw [Finset.mem_filter] at hS
-    rw [hS.2, Nat.cast_one, show (1 : ℕ) - 1 = 0 from rfl, pow_zero]; ring
-  rw [hLHS]
+  rw [bkt_weighted_sum_eq_level1 c 1
+    (fun S hS => by rw [sub_self, zero_pow (by omega : S.card - 1 ≠ 0), zero_mul])]
   rw [show (1:ℝ) / (2 - 1) = 1 by norm_num, Real.rpow_one]
   rw [show δ * (4 * (ptn_sigma p) ^ 2 * T) = 4 * p * (1 - p) * δ * T from by rw [hσ2]; ring]
   exact bkt_level1_endpoint_one hp0 hp1 φ

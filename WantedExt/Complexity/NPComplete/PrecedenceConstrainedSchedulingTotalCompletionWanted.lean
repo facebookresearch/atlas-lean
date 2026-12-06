@@ -24,11 +24,9 @@ citing Lenstra and Rinnooy Kan 1978).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import WantedExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingTotalCompletionDefs
 
 @[expose] public section
 
@@ -47,7 +45,7 @@ completed); and an integer bound `K`. QUESTION: is there a feasible schedule who
 completion time `Σ_i C_i` is at most `K`, where `C_i` is the completion time of job `i`?
 
 This is `P|prec;p_i=1|ΣC_i` in the three-field notation. The instance data are those of
-PRECEDENCE CONSTRAINED SCHEDULING ([SS9], `PrecedenceConstrainedSchedulingWanted`, the same
+PRECEDENCE CONSTRAINED SCHEDULING ([SS9], `PrecedenceConstrainedSchedulingDefs`, the same
 machines, unit jobs and precedence relation with a common deadline in place of the bound on
 `Σ_i C_i`), reused unchanged: the job lengths (all `1`), `m`, the listed pairs `(t, t')` with
 `t` preceding `t'`, and a last number, here the bound `K`. Its well-formedness is reused as
@@ -61,37 +59,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Some schedule on `m` identical machines that obeys the precedence constraints has total
-completion time `Σ_t (σ(t) + l(t))` at most `K`. -/
-def PrecedenceConstrainedSchedulingTotalCompletionFeasible
-    (i : PrecedenceConstrainedSchedulingInstance) : Prop :=
-  ∃ σ : Task i → ℕ, (∀ u, (running i σ u).card ≤ i.2.1) ∧
-    (∀ t t', Prec i t t' → σ t + taskLength i t ≤ σ t') ∧
-    (∑ t, (σ t + taskLength i t)) ≤ i.2.2.2
+/-- **PRECEDENCE CONSTRAINED SCHEDULING with total completion time (`P|prec;p_i=1|ΣC_i`) belongs
+to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted precedenceConstrainedSchedulingTotalCompletion_mem_NP :
+    precedenceConstrainedSchedulingTotalCompletionDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- `P|prec;p_i=1|ΣC_i` as a decision problem over bitstrings. -/
-noncomputable def precedenceConstrainedSchedulingTotalCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PrecedenceConstrainedSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ PrecedenceConstrainedSchedulingTotalCompletionFeasible i)
-  | none => false
+/-- **SAT reduces to PRECEDENCE CONSTRAINED SCHEDULING with total completion time
+(`P|prec;p_i=1|ΣC_i`).** The reduction is polynomial-time and preserves the decision on every bit
+string.
 
-/-- **PRECEDENCE CONSTRAINED SCHEDULING with total completion time (`P|prec;p_i=1|ΣC_i`) is
-NP-complete.** Source: Lenstra and Rinnooy Kan (1978); Graham, Lawler, Lenstra and Rinnooy Kan
-(1979), Section 4.2.2. -/
-public theorem_wanted precedenceConstrainedSchedulingTotalCompletion_npComplete :
-    precedenceConstrainedSchedulingTotalCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L precedenceConstrainedSchedulingTotalCompletionDec
+For the underlying NP-hardness result: Lenstra and Rinnooy Kan (1978); Graham, Lawler, Lenstra and
+Rinnooy Kan (1979), Section 4.2.2. -/
+public theorem_wanted satDec_polyManyOneRed_precedenceConstrainedSchedulingTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec precedenceConstrainedSchedulingTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingTotalCompletion

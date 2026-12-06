@@ -73,6 +73,14 @@ private theorem fv_subset_names (he : HasType K.ctx e τ) : e.fv ⊆ K.names := 
   obtain ⟨σ, hσ⟩ := Option.isSome_iff_exists.mp (he.fv_subset y hy)
   exact List.mem_toFinset.mpr (Ctx.mem_names_of_lookup hσ)
 
+/-- If $v$ is typed in the initial context and $b$ and $v$ are well formed, then the bound names
+of $b$ avoid the free names of $v$, and `b[z := v]` is well formed. -/
+private theorem subst_wf {z : String} {b v : Expr} (hv : HasType K.ctx v τ) (hb : K.WF b)
+    (hvwf : K.WF v) : Disjoint b.bv v.fv ∧ K.WF (b[z := v]) := by
+  have hd : Disjoint b.bv v.fv := Finset.disjoint_of_subset_right (fv_subset_names hv) hb
+  exact ⟨hd, Finset.disjoint_of_subset_left (Expr.bv_subst_subset hd)
+    (Finset.disjoint_union_left.mpr ⟨hb, hvwf⟩)⟩
+
 /-- **Subject reduction.** Let $\delta$ agree with the signature $K$. If a well-formed expression
 $e$ has type $\tau$ in the initial context and $e$ reduces to $e'$, then $e'$ is well formed and
 has type $\tau$ in the initial context. -/
@@ -84,19 +92,13 @@ theorem Step.preservation (hK : K.Agrees δ) (he : HasType K.ctx e τ) (hwf : K.
     obtain ⟨τ₁', τ₂', heq, hb⟩ := hasType_lam_iff.mp h₁
     cases heq
     simp only [WF, Expr.bv, Finset.disjoint_union_left, Finset.disjoint_insert_left] at hwf
-    have hd : Disjoint b.bv v.fv :=
-      Finset.disjoint_of_subset_right (fv_subset_names h₂) hwf.1.2
-    refine ⟨HasType.subst_mono (lookup_eq_none_of_not_mem hwf.1.1) h₂ hb hd, ?_⟩
-    exact Finset.disjoint_of_subset_left (Expr.bv_subst_subset hd)
-      (Finset.disjoint_union_left.mpr ⟨hwf.1.2, hwf.2⟩)
+    obtain ⟨hd, hwf'⟩ := subst_wf (z := z) h₂ hwf.1.2 hwf.2
+    exact ⟨HasType.subst_mono (lookup_eq_none_of_not_mem hwf.1.1) h₂ hb hd, hwf'⟩
   | @letV z v b hv =>
     obtain ⟨τ₁, h₁, h₂⟩ := hasType_let_iff.mp he
     simp only [WF, Expr.bv, Finset.disjoint_insert_left, Finset.disjoint_union_left] at hwf
-    have hd : Disjoint b.bv v.fv :=
-      Finset.disjoint_of_subset_right (fv_subset_names h₁) hwf.2.2
-    refine ⟨HasType.subst_gen (lookup_eq_none_of_not_mem hwf.1) h₁ h₂ hd, ?_⟩
-    exact Finset.disjoint_of_subset_left (Expr.bv_subst_subset hd)
-      (Finset.disjoint_union_left.mpr ⟨hwf.2.2, hwf.2.1⟩)
+    obtain ⟨hd, hwf'⟩ := subst_wf (z := z) h₁ hwf.2.2 hwf.2.1
+    exact ⟨HasType.subst_gen (lookup_eq_none_of_not_mem hwf.1) h₁ h₂ hd, hwf'⟩
   | delta hδ => exact ⟨hK.preserve hδ he hwf, hK.wf hδ hwf⟩
   | appL _ ih =>
     obtain ⟨τ₁, h₁, h₂⟩ := hasType_app_iff.mp he
@@ -150,16 +152,21 @@ private theorem headArgs_var_apps (c : String) (args : List Expr) :
   rw [headArgs_apps]
   simp [headArgs]
 
+/-- An expression equal to a constant application has that constant as head and those
+arguments. -/
+private theorem headArgs_of_var_apps_eq {c : String} {args : List Expr} {e : Expr}
+    (h : (Expr.var c).apps args = e) : headArgs e = (.var c, args) :=
+  h ▸ headArgs_var_apps c args
+
 /-- A constant application that is an application splits off its last argument. -/
 private theorem var_apps_eq_app {c : String} {args : List Expr} {e₁ e₂ : Expr}
     (h : (Expr.var c).apps args = .app e₁ e₂) :
     ∃ args₀, args = args₀ ++ [e₂] ∧ e₁ = (Expr.var c).apps args₀ := by
-  have := congrArg headArgs h
-  rw [headArgs_var_apps] at this
+  have := headArgs_of_var_apps_eq h
   simp only [headArgs, Prod.mk.injEq] at this
-  refine ⟨(headArgs e₁).2, this.2, ?_⟩
+  refine ⟨(headArgs e₁).2, this.2.symm, ?_⟩
   calc e₁ = (headArgs e₁).1.apps (headArgs e₁).2 := (apps_headArgs e₁).symm
-    _ = (Expr.var c).apps (headArgs e₁).2 := by rw [← this.1]
+    _ = (Expr.var c).apps (headArgs e₁).2 := by rw [this.1]
 
 /-- Values, case by case. -/
 private theorem isValue_iff : K.IsValue e ↔
@@ -224,30 +231,21 @@ theorem IsValue.not_step (hK : K.Agrees δ) (hv : K.IsValue e) : ¬ K.Step δ e 
     rcases isValue_iff.mp hv with ⟨_, h, -⟩ | ⟨_, _, h⟩ | ⟨c, args, h, -⟩
     · cases h
     · cases h
-    · obtain ⟨args₀, -, h'⟩ := var_apps_eq_app h.symm
-      have := congrArg headArgs h'
-      rw [headArgs_var_apps] at this
-      simp [headArgs] at this
+    · simpa [headArgs] using headArgs_of_var_apps_eq h.symm
   | letV _ =>
     rcases isValue_iff.mp hv with ⟨_, h, -⟩ | ⟨_, _, h⟩ | ⟨c, args, h, -⟩
     · cases h
     · cases h
-    · have := congrArg headArgs h
-      rw [headArgs_var_apps] at this
-      simp [headArgs] at this
+    · simpa [headArgs] using headArgs_of_var_apps_eq h.symm
   | delta hδ =>
     obtain ⟨c, args, rfl, hc, hctor, hlen, -⟩ := hK.redex hδ
     rcases isValue_iff.mp hv with ⟨z, h, hz⟩ | ⟨_, _, h⟩ | ⟨c', args', h, -, -, hlen'⟩
-    · have := congrArg headArgs h
-      rw [headArgs_var_apps] at this
+    · have := headArgs_of_var_apps_eq h
       simp only [headArgs, Prod.mk.injEq, Expr.var.injEq] at this
       exact hz (this.1 ▸ hc)
-    · have := congrArg headArgs h
-      rw [headArgs_var_apps] at this
-      simp [headArgs] at this
-    · have := congrArg headArgs h
-      rw [headArgs_var_apps, headArgs_var_apps] at this
-      simp only [Prod.mk.injEq, Expr.var.injEq] at this
+    · simpa [headArgs] using headArgs_of_var_apps_eq h
+    · have := headArgs_of_var_apps_eq h
+      simp only [headArgs_var_apps, Prod.mk.injEq, Expr.var.injEq] at this
       obtain ⟨rfl, rfl⟩ := this
       rcases hlen' with ⟨h₁, -⟩ | ⟨-, h₂⟩
       · exact hctor h₁
@@ -273,9 +271,7 @@ theorem IsValue.not_step (hK : K.Agrees δ) (hv : K.IsValue e) : ¬ K.Step δ e 
     rcases isValue_iff.mp hv with ⟨_, h, -⟩ | ⟨_, _, h⟩ | ⟨c, args, h, -⟩
     · cases h
     · cases h
-    · have := congrArg headArgs h
-      rw [headArgs_var_apps] at this
-      simp [headArgs] at this
+    · simpa [headArgs] using headArgs_of_var_apps_eq h.symm
 
 /-- **Type soundness.** Let $K$ be a signature, with finitely many constants, and let $\delta$
 agree with it. If a well-formed expression $e$ has type $\tau$ in the initial context, then every

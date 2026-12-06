@@ -44,6 +44,9 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.UnitaryConvolution
 public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentities
 public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesConvolutionLucasABFibAB
 public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesConvolutionSpecializations
+public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesSumNegOnePowKLucasAB
+public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesSumNegBPowLucasAB
+public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesSumNegOnePowFib
 
 set_option autoImplicit false
 
@@ -53,92 +56,6 @@ namespace MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesWanted
 
 open MetaMathlibExt (powOmega unitaryConv multiplicativeOfPrimePowers)
 
-/-- **Sums of (a, b)-Lucas numbers weighted by powers of -b.** Let $a, b$ be complex numbers
-with $b \ne 0$, and let $(F_n)$ and $(L_n)$ be the $(a, b)$-Fibonacci and $(a, b)$-Lucas
-numbers. Then for every integer $n \ge 0$,
-$$\sum_{i=0}^{n} (-b)^{n-i} L_{2i+1} = F_{2n+2}
-\quad\text{and}\quad \sum_{i=0}^{n} (-b)^{n-i} L_{2i} = F_{2n+1} + (-b)^n.$$
-
-Source: Emil Daniel Schwab, "Fibonacci Numbers
-via Dirichlet Convolution and Lucas Numbers via
-Unitary Convolution", Theorem 5(a). -/
-theorem_wanted sum_neg_b_pow_lucasAB (a b : ℂ) (hb : b ≠ 0)
-    (n : ℕ) :
-    (∑ i ∈ Finset.range (n + 1),
-        (-b) ^ (n - i) * lucasAB a b (2 * i + 1) =
-      fibAB a b (2 * n + 2)) ∧
-    (∑ i ∈ Finset.range (n + 1),
-        (-b) ^ (n - i) * lucasAB a b (2 * i) =
-      fibAB a b (2 * n + 1) + (-b) ^ n)
-
-/-- **Shifted sums of (a, b)-Lucas numbers weighted by powers of -b.** Let $a, b$ be complex
-numbers with $b \ne 0$, and let $(F_n)$ and $(L_n)$ be the $(a, b)$-Fibonacci and
-$(a, b)$-Lucas numbers. Then for all integers $m, n \ge 0$,
-$$\sum_{i=0}^{n} (-b)^{n-i} L_{2(i+m)+1} = F_{2(n+m)+2} + (-1)^n b^{n+1} F_{2m},$$
-and this sum also equals $F_{n+m+1} L_{n+m+1} + (-1)^n b^{n+1} F_m L_m$. If moreover $m \ge 1$,
-then
-$$\sum_{i=0}^{n} (-b)^{n-i} L_{2(i+m)} = F_{2(n+m)+1} + (-1)^n b^{n+1} F_{2m-1},$$
-and this sum also equals $F_{n+m+1} L_{n+m} + (-1)^n b^{n+1} F_m L_{m-1}$.
-
-Source: Emil Daniel Schwab, "Fibonacci Numbers
-via Dirichlet Convolution and Lucas Numbers via
-Unitary Convolution", Theorem 5(b). -/
-theorem_wanted sum_neg_b_pow_lucasAB_shift (a b : ℂ) (hb : b ≠ 0)
-    (m n : ℕ) :
-    (∑ i ∈ Finset.range (n + 1),
-        (-b) ^ (n - i) * lucasAB a b (2 * (i + m) + 1) =
-      fibAB a b (2 * (n + m) + 2) +
-        (-1) ^ n * b ^ (n + 1) * fibAB a b (2 * m) ∧
-    ∑ i ∈ Finset.range (n + 1),
-        (-b) ^ (n - i) * lucasAB a b (2 * (i + m) + 1) =
-      fibAB a b (n + m + 1) * lucasAB a b (n + m + 1) +
-        (-1) ^ n * b ^ (n + 1) * fibAB a b m * lucasAB a b m) ∧
-    (1 ≤ m →
-      ∑ i ∈ Finset.range (n + 1),
-          (-b) ^ (n - i) * lucasAB a b (2 * (i + m)) =
-        fibAB a b (2 * (n + m) + 1) +
-          (-1) ^ n * b ^ (n + 1) * fibAB a b (2 * m - 1) ∧
-      ∑ i ∈ Finset.range (n + 1),
-          (-b) ^ (n - i) * lucasAB a b (2 * (i + m)) =
-        fibAB a b (n + m + 1) * lucasAB a b (n + m) +
-          (-1) ^ n * b ^ (n + 1) * fibAB a b m * lucasAB a b (m - 1))
-
-/-- **Alternating sums of Fibonacci and Lucas numbers.** Let $(F_n)$ and $(L_n)$ be the
-Fibonacci and Lucas numbers, that is, the $(1, 1)$-Fibonacci and $(1, 1)$-Lucas numbers, viewed
-as complex numbers. Then for every integer $n \ge 0$,
-$$\sum_{i=0}^{n} (-1)^i F_{2i} = \frac{(-1)^n L_{2n+1} - 1}{5}, \qquad
-\sum_{i=0}^{n} (-1)^i L_{2i} = (-1)^n F_{2n+1} + 1,$$
-$$\sum_{i=0}^{n} (-1)^i F_{2i+1} = \frac{(-1)^n L_{2n+2} + 2}{5}, \qquad
-\sum_{i=0}^{n} (-1)^i L_{2i+1} = (-1)^n F_{2n+2}.$$
-
-Source: Emil Daniel Schwab, "Fibonacci Numbers
-via Dirichlet Convolution and Lucas Numbers via
-Unitary Convolution", Theorem 10(b). -/
-theorem_wanted sum_neg_one_pow_fib (n : ℕ) :
-    (∑ i ∈ Finset.range (n + 1), (-1 : ℂ) ^ i * fibAB 1 1 (2 * i) =
-      ((-1) ^ n * lucasAB 1 1 (2 * n + 1) - 1) / 5) ∧
-    (∑ i ∈ Finset.range (n + 1), (-1 : ℂ) ^ i * lucasAB 1 1 (2 * i) =
-      (-1) ^ n * fibAB 1 1 (2 * n + 1) + 1) ∧
-    (∑ i ∈ Finset.range (n + 1),
-        (-1 : ℂ) ^ i * fibAB 1 1 (2 * i + 1) =
-      ((-1) ^ n * lucasAB 1 1 (2 * n + 2) + 2) / 5) ∧
-    (∑ i ∈ Finset.range (n + 1),
-        (-1 : ℂ) ^ i * lucasAB 1 1 (2 * i + 1) =
-      (-1) ^ n * fibAB 1 1 (2 * n + 2))
-
-/-- **Alternating sums of even-indexed k-Lucas numbers.** Let $k$ be a complex number, and let
-$(F_{k,n})$ and $(L_{k,n})$ be the $k$-Fibonacci and $k$-Lucas numbers, that is, the
-$(k, 1)$-Fibonacci and $(k, 1)$-Lucas numbers. Then for all integers $m \ge 1$ and $n \ge 0$,
-$$\sum_{i=0}^{n} (-1)^i L_{k,2(i+m)} = (-1)^n F_{k,2(n+m)+1} + F_{k,2m-1}.$$
-
-Source: Emil Daniel Schwab, "Fibonacci Numbers
-via Dirichlet Convolution and Lucas Numbers via
-Unitary Convolution", Corollary 9. -/
-theorem_wanted sum_neg_one_pow_k_lucasAB (k : ℂ) (m n : ℕ)
-    (hm : 1 ≤ m) :
-    ∑ i ∈ Finset.range (n + 1),
-        (-1 : ℂ) ^ i * lucasAB k 1 (2 * (i + m)) =
-      (-1) ^ n * fibAB k 1 (2 * (n + m) + 1) + fibAB k 1 (2 * m - 1)
 
 /-- **Lemma 6**: `H_m^{a,b}((-b)ⁿ, 0) = (-1)ⁿ b^{n+1} F_{m-1}^{a,b}`,
 stated for `m + 1` (every `m ≥ 1`) and, for `b ≠ 0`, at

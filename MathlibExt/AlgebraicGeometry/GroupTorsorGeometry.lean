@@ -100,10 +100,9 @@ def QuotientIso.comp {T : Over S} {P Q R : QuotientObject G W T}
   iso := f.iso ≪≫ g.iso
   over := by simp only [Iso.trans_hom, Category.assoc, g.over, f.over]
   equivariant := by
-    change γ[G,P.torsor.total] ≫ (f.iso.hom ≫ g.iso.hom) =
-      (G ◁ (f.iso.hom ≫ g.iso.hom)) ≫ γ[G,R.torsor.total]
-    rw [← Category.assoc, f.equivariant, Category.assoc, g.equivariant,
-      ← Category.assoc, ← whiskerLeft_comp]
+    have : IsModHom G f.iso.hom := ⟨f.equivariant⟩
+    have : IsModHom G g.iso.hom := ⟨g.equivariant⟩
+    exact IsModHom.smul_hom (f := f.iso.hom ≫ g.iso.hom)
   target := by simp only [Iso.trans_hom, Category.assoc, g.target, f.target]
 
 def QuotientIso.symm {T : Over S} {P Q : QuotientObject G W T}
@@ -111,12 +110,8 @@ def QuotientIso.symm {T : Over S} {P Q : QuotientObject G W T}
   iso := f.iso.symm
   over := by rw [← f.over]; simp
   equivariant := by
-    apply (cancel_mono f.iso.hom).1
-    change (γ[G,Q.torsor.total] ≫ f.iso.inv) ≫ f.iso.hom =
-      ((G ◁ f.iso.inv) ≫ γ[G,P.torsor.total]) ≫ f.iso.hom
-    rw [Category.assoc, f.iso.inv_hom_id, Category.comp_id,
-      Category.assoc, f.equivariant, ← Category.assoc, ← whiskerLeft_comp,
-      f.iso.inv_hom_id, whiskerLeft_id, Category.id_comp]
+    have : IsModHom G f.iso.hom := ⟨f.equivariant⟩
+    exact IsModHom.smul_hom (f := f.iso.inv)
   target := by rw [← f.target]; simp
 
 instance quotientCategory (T : Over S) : Category (QuotientObject G W T) where
@@ -162,12 +157,9 @@ def reindexObject {T T' : Over S} (P : QuotientObject G W T) (f : T' ⟶ T)
   torsor := R.torsor
   map := R.original G ≫ P.map
   equivariant := by
-    have ha : γ[G,R.torsor.total] ≫ R.original G =
-        (G ◁ R.original G) ≫ γ[G,P.torsor.total] := R.action
-    change γ[G,R.torsor.total] ≫ (R.original G ≫ P.map) =
-      (G ◁ (R.original G ≫ P.map)) ≫ γ[G,W]
-    rw [← Category.assoc, ha, Category.assoc, P.equivariant,
-      ← Category.assoc, ← whiskerLeft_comp]
+    have : IsModHom G (R.original G) := ⟨R.action⟩
+    have : IsModHom G P.map := ⟨P.equivariant⟩
+    exact IsModHom.smul_hom (f := R.original G ≫ P.map)
 
 /-- The diagonal action is computed on both actual scheme components. -/
 def diagonalAction {T : Over S} (P : QuotientObject G W T) :
