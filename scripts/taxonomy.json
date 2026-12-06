@@ -22777,6 +22777,7 @@
   "WantedExt/Biology/CancerGenomics/TypeGraphHittingTimeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
   "WantedExt/Biology/CancerGenomics/UniversalCloneSizeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
   "WantedExt/Biology/CompetitionConsistentDelayedLogisticWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/CompositionalBiasWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Compositional and microbiome data"},
   "WantedExt/Biology/ComputationalBiology/AlignmentScorePhaseTransitionWanted": {"to": "Probability/laws-of-large-numbers", "title": "Longest matching subsequences"},
   "WantedExt/Biology/ComputationalBiology/CenterStarWanted": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Multiple sequence alignment"},
   "WantedExt/Biology/ComputationalBiology/ChenSteinPoissonApproximationWanted": {"to": "Probability/central-limit-theorems", "title": "Chen–Stein Poisson approximation"},
