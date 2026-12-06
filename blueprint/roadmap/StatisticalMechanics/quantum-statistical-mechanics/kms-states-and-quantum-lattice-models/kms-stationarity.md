@@ -2,7 +2,7 @@
 
 Every $(\tau, \beta)$-KMS state is automatically time-invariant.
 
-Let $(\mathcal{A}, \tau)$ be a unital $C^*$-dynamical system and fix $\beta \in \mathbb{R} \setminus \{0\}$. Let $K_\beta(\tau)$ denote the set of all $(\tau, \beta)$-KMS states on $\mathcal{A}$, equipped with the weak* topology on the dual $\mathcal{A}^*$.
+Let $(\mathcal{A}, \tau)$ be a unital $C^*$-dynamical system and fix $\beta \in \mathbb{R} \setminus \{0\}$. Let $K_\beta(\tau)$ denote the set of all $(\tau, \beta)$-KMS states on $\mathcal{A}$.
 
 **Theorem (Bratteli–Robinson).** Every $\omega \in K_\beta(\tau)$ is $\tau$-invariant:
 

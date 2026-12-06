@@ -1,8 +1,8 @@
 # Lieb–Yngvason ground-state energy asymptotics of a dilute 3D Bose gas
 
-For a three-dimensional gas of $N$ bosons interacting through a nonnegative, radial, finite-range pair potential of scattering length $a > 0$, the ground-state energy per particle in the dilute limit $\rho a^3 \to 0$ is asymptotically $4\pi a \rho$.
+For a three-dimensional gas of $N$ bosons interacting through a nonnegative, radial pair potential of scattering length $a > 0$, the ground-state energy per particle in the dilute limit $\rho a^3 \to 0$ is asymptotically $4\pi a \rho$.
 
-Let $v : \mathbb{R}^3 \to [0, +\infty)$ be a real-valued, nonnegative, radial, measurable pair potential with $\int_R^\infty v(r) r^2\,dr < \infty$ for some $R$ (in particular, of finite range), with positive $s$-wave scattering length $a = a(v) > 0$. In units with $\hbar^2 / (2m) = 1$, consider the $N$-boson Hamiltonian on the symmetric subspace $L^2_{\mathrm{sym}}([0, L]^{3N})$:
+Let $v : \mathbb{R}^3 \to [0, +\infty)$ be a real-valued, nonnegative, radial, measurable pair potential with $\int_R^\infty v(r) r^2\,dr < \infty$ for some $R$ (for example, any potential of finite range), with positive $s$-wave scattering length $a = a(v) > 0$. In units with $\hbar^2 / (2m) = 1$, consider the $N$-boson Hamiltonian on the symmetric subspace $L^2_{\mathrm{sym}}([0, L]^{3N})$:
 
 $$
 H_{N,L} = -\sum_{i=1}^{N} \Delta_{x_i} + \sum_{1 \le i < j \le N} v(x_i - x_j),

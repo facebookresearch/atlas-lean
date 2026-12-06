@@ -17,7 +17,7 @@ Let $(\mathcal{A}, \tau)$ be a unital $C^*$-dynamical system and fix $\beta \in 
 
 ## Proof depends on
 
-- [Stationarity of KMS states](kms-stationarity-and-simplex-structure.md): every KMS state is $\tau$-invariant
+- [Stationarity of KMS states](kms-stationarity.md): every KMS state is $\tau$-invariant
 - [Existence of a unit cyclic vector in the GNS space](../../../Analysis/operator-algebras/gns-construction/exists-gns-cyclic-vector.md): GNS cyclic representation $\pi_\omega$ and its bicommutant $\pi_\omega(\mathcal{A})''$
 
 ## Expansion

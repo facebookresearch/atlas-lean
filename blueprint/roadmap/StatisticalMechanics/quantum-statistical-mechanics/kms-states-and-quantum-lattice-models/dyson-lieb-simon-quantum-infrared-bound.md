@@ -2,7 +2,11 @@
 
 For the quantum Heisenberg antiferromagnet on $\mathbb{Z}^d$ ($d \ge 3$), quantum reflection positivity yields an infrared bound on the Duhamel two-point function and proves long-range Néel order at low temperature for $S \ge 1$ in $d \ge 3$ and $S = 1/2$ in sufficiently high $d$.
 
-Consider the nearest-neighbor spin-$S$ quantum Heisenberg antiferromagnet $H_L = \sum_{\{x, y\}} \mathbf{S}_x \cdot \mathbf{S}_y$ on the periodic hypercubic torus $\mathbb{T}_L^d$ of even side $L \ge 2$ ($d \ge 3$, $S \in \frac{1}{2}\mathbb{N}_{\ge 1}$), at inverse temperature $\beta > 0$. For $k \in \mathbb{T}_L^{*d}$, let $\hat{S}^3(k) = |\mathbb{T}_L^d|^{-1/2} \sum_x e^{-i k \cdot x} S_x^3$ and let $E(k) = \sum_{j=1}^d (1 - \cos k_j)$, with staggered momentum $\pi_d = (\pi, \dots, \pi)$.
+Consider the nearest-neighbor spin-$S$ quantum Heisenberg antiferromagnet $H_L = \sum_{\{x, y\}} \mathbf{S}_x \cdot \mathbf{S}_y$ on the periodic hypercubic torus $\mathbb{T}_L^d$ of even side $L \ge 2$ ($d \ge 3$, $S \in \frac{1}{2}\mathbb{N}_{\ge 1}$), at inverse temperature $\beta > 0$. For $k \in \mathbb{T}_L^{*d}$, let $\hat{S}^3(k) = |\mathbb{T}_L^d|^{-1/2} \sum_x e^{-i k \cdot x} S_x^3$ and let $E(k) = \sum_{j=1}^d (1 - \cos k_j)$, with staggered momentum $\pi_d = (\pi, \dots, \pi)$. With $Z = \operatorname{tr} e^{-\beta H_L}$, the thermal expectation is $\langle A \rangle_\beta = \langle A \rangle_{\mathbb{T}_L^d; \beta} = Z^{-1} \operatorname{tr}(A e^{-\beta H_L})$, and the Duhamel two-point function (Dyson–Lieb–Simon, eq. (16)) is
+
+$$
+(X, Y)_\beta = Z^{-1} \int_0^1 \operatorname{tr}\big(e^{-s\beta H_L} X^* e^{-(1-s)\beta H_L} Y\big)\, ds.
+$$
 
 **Theorem (Dyson–Lieb–Simon, 1978).**
 
@@ -23,8 +27,6 @@ whenever $d \ge 3$ and $S \ge 1$, or $S = 1/2$ and $d$ is sufficiently large (an
 ## Depends on
 
 - [Quantum Heisenberg and Fermi–Hubbard lattice Hamiltonians](quantum-spin-and-hubbard-lattice-hamiltonians.md): quantum Heisenberg lattice Hamiltonian
-- [Quantum reflection positivity and Gaussian domination](quantum-reflection-positivity-and-gaussian-domination.md): quantum reflection positivity and Gaussian domination
-
 ## Proof depends on
 
 - [Quantum reflection positivity and Gaussian domination](quantum-reflection-positivity-and-gaussian-domination.md): Gaussian domination inequality for staggered spin gradients

@@ -5,7 +5,7 @@ C*-dynamical systems, the Kubo–Martin–Schwinger equilibrium condition, equiv
 - [C*-dynamical system and analytic elements](cstar-dynamical-system.md)
 - [Kubo–Martin–Schwinger (KMS) state on a C*-dynamical system](kms-state-condition.md)
 - [Finite-dimensional KMS states coincide with Gibbs states](finite-dimensional-kms-equals-gibbs.md)
-- [Stationarity of KMS states](kms-stationarity-and-simplex-structure.md)
+- [Stationarity of KMS states](kms-stationarity.md)
 - [Choquet simplex structure and factor extremal KMS states](kms-simplex-and-factor-states.md)
 - [Quantum Heisenberg and Fermi–Hubbard lattice Hamiltonians](quantum-spin-and-hubbard-lattice-hamiltonians.md)
 - [Quantum reflection positivity and Gaussian domination](quantum-reflection-positivity-and-gaussian-domination.md)
