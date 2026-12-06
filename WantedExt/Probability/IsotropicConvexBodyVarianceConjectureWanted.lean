@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 /-
 # The variance conjecture for convex bodies (general and isotropic forms)
 
-Mini-Workshop: Perspectives in High-Dimensional Probability and Convexity (2018), Oberwolfach
-Reports, DOI 10.4171/owr/2017/10, pp. 499--526.
+Mini-Workshop: Perspectives in High-Dimensional Probability and Convexity, Oberwolfach Rep. 14
+(2017), no. 1, 499–526, doi:10.4171/owr/2017/10.
 -/
 module
 
@@ -53,7 +53,7 @@ def conjecture : Prop :=
       C * (⨆ θ : {θ : Rn n // ‖θ‖ = 1}, uniformMean K fun x => inner ℝ x θ.1 ^ 2) *
         uniformMean K fun x => ‖x‖ ^ 2
 
-/-- The isotropic case (the Oberwolfach report's statement): for `X` uniform on an isotropic convex
+/-- The isotropic case of the Oberwolfach report's statement: for `X` uniform on an isotropic convex
 body `K ⊂ ℝⁿ` (volume `1`, so expectations are plain integrals over `K`),
 `Var |X|² ≤ C sup_{θ ∈ S^{n-1}} E⟨X, θ⟩² E|X|²` with one absolute constant `C`. -/
 def conjectureIsotropic : Prop :=
