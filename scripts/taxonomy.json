@@ -27173,6 +27173,7 @@
   "WantedExt/GroupTheory/InfiniteGroupPrimeOrderSubgroupsKourovka2Problem73Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Quasi-finite groups"},
   "WantedExt/GroupTheory/InfiniteIndexMaximalSubgroupSLZKourovka2Problem55Wanted": {"to": "GroupTheory/linear-groups/subgroups-of-linear-groups", "title": "Maximal subgroups of linear groups"},
   "WantedExt/GroupTheory/InfiniteSimpleNotTwoGeneratedKourovka6Problem44Wanted": {"to": "GroupTheory/generation", "title": "Generator numbers of infinite simple groups"},
+  "WantedExt/GroupTheory/InnerAutomorphismsWanted": {"to": "GroupTheory/automorphisms", "title": "Inner automorphisms and characteristic subgroups"},
   "WantedExt/GroupTheory/InsolubleMinimalNormalComplementKourovka3Problem59Wanted": {"to": "GroupTheory/extensions-and-cohomology", "title": "Complements of minimal normal subgroups"},
   "WantedExt/GroupTheory/InvariantPrimeIndexSeriesSupersolubleKourovka4Problem71Wanted": {"to": "GroupTheory/soluble-finite-groups", "title": "Supersolubility criteria"},
   "WantedExt/GroupTheory/InvolutionClassesCommutatorSubgroupKourovka5Problem13Wanted": {"to": "GroupTheory/finite-simple-groups", "title": "Commutators of classes of involutions"},
