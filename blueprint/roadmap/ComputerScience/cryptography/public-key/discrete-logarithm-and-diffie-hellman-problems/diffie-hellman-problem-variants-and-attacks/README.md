@@ -2,6 +2,7 @@
 
 - [Cyclic and prime-order group families](cyclic-group-families.md)
 - [Gap computational Diffie–Hellman assumption](gap-cdh-assumption.md)
+- [Cdh List Game](cdh-list-game.md)
 - [Under CDH, no efficient adversary lists the Diffie–Hellman value among polynomially many candidates](list-cdh-hardness.md)
 - [Under CDH the inverse group order is negligible](cdh-implies-inverse-order-negligible.md)
 - [DDH does not hold in the even-order group $\mathbb{Z}_p^*$](ddh-fails-in-even-order-groups.md)
