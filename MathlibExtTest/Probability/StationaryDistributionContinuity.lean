@@ -31,8 +31,6 @@ import Mathlib.Topology.Algebra.GroupWithZero
   distribution.
 -/
 
-set_option autoImplicit false
-
 open Matrix Filter Topology MathlibExt.Probability
 
 namespace MathlibExtTest.Probability.StationaryDistributionContinuity
