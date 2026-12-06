@@ -185,7 +185,7 @@ structure OpCode where
 /-- The wDCJ from `g` to `g'` is the one the code `o` describes: it cuts the two distinct
 adjacencies `ab` and `cd` of `g`, where `a, b, c, d` are the extremities with numbers `o.a`,
 `o.b`, `o.c`, `o.d`, joins `ac` and `bd`, and gives `ac` the size `o.size₁` and `bd` the size
-`o.size₂`. Since a wDCJ keeps all other sizes, `g'` is determined by `g` and `o`. -/
+`o.size₂`. -/
 def IsCodedWDCJ (g g' : WeightedGraph N) (o : OpCode) : Prop :=
   IsWDCJ g g' ∧ ∃ a b c d : Fin (2 * N), (a : ℕ) = o.a ∧ (b : ℕ) = o.b ∧ (c : ℕ) = o.c ∧
     (d : ℕ) = o.d ∧ g.1.Adj a b ∧ g.1.Adj c d ∧ s(a, b) ≠ s(c, d) ∧
@@ -223,8 +223,7 @@ def AlgStep (p : WeightedGraph N × WeightedGraph N) (o : OpCode)
 /-- `ps` is the run of Algorithm 1 from `(g, h)` performing the operations coded by `ops`: it
 starts at `(g, h)`, has one more pair than `ops` has codes, each pair is obtained from the
 previous one by the step (`AlgStep`) coded by the corresponding element of `ops`, and in the last
-pair the two genomes coincide, so the breakpoint graph has only balanced trivial cycles and both
-loops of the algorithm have ended. -/
+pair the two genomes coincide. -/
 def IsAlgRun (g h : WeightedGraph N) (ops : List OpCode)
     (ps : List (WeightedGraph N × WeightedGraph N)) : Prop :=
   ps.head? = some (g, h) ∧ ps.length = ops.length + 1 ∧
@@ -233,8 +232,7 @@ def IsAlgRun (g h : WeightedGraph N) (ops : List OpCode)
 open Classical in
 /-- The scenario from `g₁` to `g₂` given by a run `ps` of Algorithm 1: the successive first
 genomes, then the successive second genomes in reverse order, with repetitions of consecutive
-equal genomes removed. It applies the operations on `g₁` in order and then the inverses of those
-on `g₂` in reverse order. -/
+equal genomes removed. -/
 noncomputable def forwardScenario (ps : List (WeightedGraph N × WeightedGraph N)) :
     List (WeightedGraph N) :=
   (ps.map Prod.fst ++ (ps.map Prod.snd).reverse).destutter (· ≠ ·)
