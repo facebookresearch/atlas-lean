@@ -52,6 +52,11 @@ example : normalizedPayoff Udom 0 1 = 3 / 5 ∧ normalizedPayoff Udom 0 2 = 7 / 
     normalizedPayoff Udom 1 2 = 4 / 5 := by
   norm_num [normalizedPayoff_apply, Udom]
 
+-- In the static game, strategy `1` strictly dominates strategy `0`.
+example : ∀ j, Udom 0 j < Udom 1 j := by
+  intro j
+  fin_cases j <;> norm_num [Udom]
+
 private theorem Udom_isDominant : IsDominant Udom 0 := by
   intro j hj
   fin_cases j
