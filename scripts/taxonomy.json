@@ -22863,6 +22863,7 @@
   "WantedExt/Biology/StatisticalGenetics/CaseOnlyInteractionWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/StatisticalGenetics/CohenKappaWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/StatisticalGenetics/ConditionalLogisticMatchedSetsWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
+  "WantedExt/Biology/StatisticalGenetics/EMBayesianLassoWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Multi-locus GWAS by screening and EM Bayesian LASSO", "folder": "multi-locus-gwas-by-screening-and-em-bayesian-lasso"},
   "WantedExt/Biology/StatisticalGenetics/GchromVARWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/StatisticalGenetics/GoodTuringWanted": {"to": "Probability/statistical-estimation", "title": "Capture–recapture and species richness"},
   "WantedExt/Biology/StatisticalGenetics/HaploidDosageEmissionWanted": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Lander–Green multipoint pedigree likelihood"},
