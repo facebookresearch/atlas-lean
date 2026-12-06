@@ -81661,6 +81661,7 @@
 "MathlibExt.Analysis.SineIntegral.sineIntegral_zero": "ef3d6ea12fa9dad2",
 "MathlibExt.Analysis.SineIntegral.tendsto_sineIntegral_atTop": "e9152684c3242d95",
 "MathlibExt.Analysis.SineIntegral.tendsto_sineIntegral_mul_atTop": "bfde9cc5853e025d",
+"MathlibExt.Analysis.SingleModeDirichletHeatWanted.single_mode_solution": "eb5a310545ee848e",
 "MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem.E": "3ed73ee193f350c9",
 "MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem.IsWeakDeriv": "f82f41aba08570b1",
 "MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem.MemHolder": "87ddcbedf5026c9f",
