@@ -30,9 +30,10 @@ applied before the incidence response. -/
 noncomputable def resistanceResponse (ν : Measure ℝ) (y : ℝ) : ℝ :=
   ∫ m in Ici 0, doseResponse (max (y - m) 0) ∂ν
 
-/-- Onset of infectiousness for a host infected at `r` with resistance `m`.
-The first-reaching convention distinguishes onset from later equality on a dose plateau;
-zero resistance gives immediate onset. -/
+/-- A host infected at time $r \ge 0$ with resistance $m \ge 0$ becomes infective at time
+$t \ge r$: the dose $\int_r^t I(s)\,ds$ accumulated from the force of infection $I$ equals $m$ at
+$t$ and stays below $m$ on $[r, t)$. The first-reaching convention distinguishes onset from later
+equality on a dose plateau; zero resistance gives immediate onset. -/
 def BecomesInfectiveAt (I : ℝ → ℝ) (r m t : ℝ) : Prop :=
   0 ≤ r ∧ 0 ≤ m ∧ r ≤ t ∧ (∫ s in r..t, I s) = m ∧
     ∀ u ∈ Ico r t, (∫ s in r..u, I s) < m
@@ -56,7 +57,9 @@ noncomputable def cumulativeLimit (J : ℝ → ℝ) : ℝ≥0∞ :=
 noncomputable def finalSusceptibles (S₀ : ℝ) (Jinf : ℝ≥0∞) : ℝ :=
   if Jinf = ⊤ then 0 else S₀ * Real.exp (-Jinf.toReal)
 
-/-- The basic reproduction number without resistance; it may be infinite. -/
+/-- The basic reproduction number without resistance,
+$\mathcal R_0 = S_0 \int_0^\infty P(a) \kappa(a)\,da$, as a value in $[0, \infty]$: negative values
+of $S_0$ and of $P(a) \kappa(a)$ count as $0$, and it is infinite when the integral diverges. -/
 noncomputable def basicReproductionNumber (S₀ : ℝ) (P κ : ℝ → ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal S₀ * ∫⁻ a in Ici 0, ENNReal.ofReal (P a * κ a)
 
