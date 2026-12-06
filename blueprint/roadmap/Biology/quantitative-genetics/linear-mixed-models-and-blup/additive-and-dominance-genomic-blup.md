@@ -14,13 +14,13 @@ Partitioning markers into annotation bins $k$ (additive) and $l$ (dominance) rep
 
 **Proposition (confounding with two genotype classes).** If at every marker only two genotype classes occur in the sample (as in hybrids that all share one inbred parent, which are either homozygous for the tester allele or heterozygous), then each column satisfies $z_j = a_j x_j + c_j\mathbf 1$ for constants $a_j, c_j$, so $Z = XA + \mathbf 1 c^\top$ with $A$ diagonal. Hence $Z\gamma = X(A\gamma) + \mathbf 1(c^\top\gamma)$: dominance marker effects are a reparametrization of additive effects plus an intercept, and additive and dominance effects are not separately identifiable from $g$.
 
-## Depends on
-
-- [BLUP is the conditional expectation](cond-exp-mixed-model.md)
-
 ## Expansion
 
 The kernel form follows from $\operatorname{Var}(X\beta) = XX^\top\sigma_u^2/m$ and $\operatorname{Var}(Z\gamma) = ZZ^\top\sigma_w^2/m$, and the BLUPs of $u$ and $w$ are the conditional expectations $G\sigma_u^2 V^{-1}(g - Q\delta)$ and $D\sigma_w^2 V^{-1}(g - Q\delta)$ with $V = G\sigma_u^2 + D\sigma_w^2 + I\sigma_\varepsilon^2$. Projecting out the fixed effects removes the part of each kernel's diagonal explained by $Q$, which is why the adjusted diagonals enter the variance proportions. For the confounding statement, a column taking only two values $\{x_0, x_1\}$ has a heterozygosity indicator that is an affine function of it, since any function on a two-point set is affine; the same holds for an intercept absorbed by $Q$. Ramstein et al. (2020) fit the dominance model only in the panel with several testers for this reason, and report that adding dominance and functional enrichments improved prediction of agronomic traits in hybrid maize.
+
+Statement prerequisites:
+
+- [BLUP is the conditional expectation](cond-exp-mixed-model.md)
 
 ## Sources
 
