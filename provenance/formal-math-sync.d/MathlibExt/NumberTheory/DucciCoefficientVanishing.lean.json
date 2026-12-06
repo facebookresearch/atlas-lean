@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/DucciCoefficientVanishing.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "5d59991ab17650cf8cfbdac10e03e872e2579aa91e2ae00295448d3ba449bfa2", "rationale": "Move and prove the Ducci coefficient vanishing theorem from WantedExt/NumberTheory/DucciSequenceWanted.lean without changing its statement or name."}
+  ]
+}

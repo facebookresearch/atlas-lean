@@ -89,6 +89,36 @@ lemma otc_delta_eq (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
   rw [integral_const]
   simp
 
+/-- For measurable `G` with `|G| ≤ 1` and any constant `c`, the difference
+`∫ G * truncInd (t+1) - c * ∫ truncInd (t+1)` over the cube disintegrates over the head block as
+`∫ A, truncHead A * ((∫ B, G (acp_join t A B)) - c)`. -/
+private lemma otc_integral_mul_truncInd_sub (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
+    (f : ConfigSpace E → ℝ) (t : ℕ)
+    {G : (Fin n → ℝ) → ℝ} (hGm : Measurable G) (hG1 : ∀ U, |G U| ≤ 1) (c : ℝ) :
+    (∫ U, G U * truncInd μ σ f U (t+1) ∂(cube n)) - c * ∫ U, truncInd μ σ f U (t+1) ∂(cube n)
+      = ∫ A, acp_truncHead μ σ f t A
+          * ((∫ B, G (acp_join t A B) ∂(ubfTail n t)) - c) ∂(ubfHead n t) := by
+  have hjm : Measurable (fun p : ({i : Fin n // (i : ℕ) < t} → ℝ) × ({i : Fin n // ¬ (i : ℕ) < t}
+      → ℝ) => G (acp_join t p.1 p.2)) :=
+    hGm.comp (ubfSplit n t).symm.measurable
+  have hinnerm : Measurable (fun A : {i : Fin n // (i : ℕ) < t} → ℝ =>
+      ∫ B, G (acp_join t A B) ∂(ubfTail n t)) :=
+    hjm.stronglyMeasurable.integral_prod_right'.measurable
+  have hinner : Integrable (fun A => acp_truncHead μ σ f t A
+      * ∫ B, G (acp_join t A B) ∂(ubfTail n t)) (ubfHead n t) := by
+    refine ContinuousFKG.integrable_of_bdd _
+      ((acp_measurable_truncHead μ σ f t).mul hinnerm) (C := 1 * 1) (fun A => ?_)
+    rw [abs_mul]
+    refine mul_le_mul (acp_truncHead_le_one μ σ f t A) ?_ (abs_nonneg _) (by norm_num)
+    simpa [Real.norm_eq_abs] using norm_integral_le_of_norm_le_const (μ := ubfTail n t) (C := 1)
+      (Filter.Eventually.of_forall fun B => (Real.norm_eq_abs _).trans_le (hG1 (acp_join t A B)))
+  have hconst : Integrable (fun A => acp_truncHead μ σ f t A * c) (ubfHead n t) :=
+    (ContinuousFKG.integrable_of_bdd _ (acp_measurable_truncHead μ σ f t)
+      (acp_truncHead_le_one μ σ f t)).mul_const c
+  simp_rw [mul_comm (G _) (truncInd μ σ f _ (t+1)), mul_sub]
+  rw [otc_factor_step μ σ f t hGm hG1, otc_delta_eq μ σ f t, mul_comm c, ← integral_mul_const,
+    integral_sub hinner hconst]
+
 lemma otc_diag_component (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     {f : ConfigSpace E → ℝ} (hfC : ∀ ω, |f ω| ≤ 1) (t : ℕ) (e : E) (s : ℕ)
     (hs : ∀ (A : {i : Fin n // (i : ℕ) < t} → ℝ),
@@ -97,17 +127,9 @@ lemma otc_diag_component (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ 
     (∫ U, fiberDiag μ σ f e s U * truncInd μ σ f U (t+1) ∂(cube n))
       = Lindeberg.mean μ (fun ω => f ω * Lindeberg.coord e ω)
           * ∫ U, truncInd μ σ f U (t+1) ∂(cube n) := by
-  set Mfe := Lindeberg.mean μ (fun ω => f ω * Lindeberg.coord e ω) with hMfe
-  rw [show (∫ U, fiberDiag μ σ f e s U * truncInd μ σ f U (t+1) ∂(cube n))
-        = ∫ U, truncInd μ σ f U (t+1) * fiberDiag μ σ f e s U ∂(cube n) from by
-    apply integral_congr_ae; apply Filter.Eventually.of_forall; intro U; simp only [mul_comm]]
-  rw [otc_factor_step μ σ f t (acp_measurable_fiberDiag μ σ e s)
-    (fun U => acp_fiberDiag_le_one μ σ hfC e s U)]
-  rw [show (fun A => acp_truncHead μ σ f t A
-        * (∫ B, fiberDiag μ σ f e s (acp_join t A B) ∂(ubfTail n t)))
-      = (fun A => acp_truncHead μ σ f t A * Mfe) from by
-    funext A; rw [hs A]]
-  rw [integral_mul_const, otc_delta_eq μ σ f t, mul_comm]
+  rw [← sub_eq_zero, otc_integral_mul_truncInd_sub μ σ f t (acp_measurable_fiberDiag μ σ e s)
+    (acp_fiberDiag_le_one μ σ hfC e s)]
+  simp [hs]
 
 lemma otc_cross_component (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     {f : ConfigSpace E → ℝ} (hfC : ∀ ω, |f ω| ≤ 1) (t : ℕ) (e : E) (s₁ s₂ : ℕ)
@@ -117,46 +139,10 @@ lemma otc_cross_component (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃
     Lindeberg.mean μ f * Lindeberg.mean μ (Lindeberg.coord e)
         * ∫ U, truncInd μ σ f U (t+1) ∂(cube n)
       ≤ ∫ U, fiberCross μ σ f e s₁ s₂ U * truncInd μ σ f U (t+1) ∂(cube n) := by
-  set Mf := Lindeberg.mean μ f with hMf
-  set Mc := Lindeberg.mean μ (Lindeberg.coord e) with hMc
-  rw [show (∫ U, fiberCross μ σ f e s₁ s₂ U * truncInd μ σ f U (t+1) ∂(cube n))
-        = ∫ U, truncInd μ σ f U (t+1) * fiberCross μ σ f e s₁ s₂ U ∂(cube n) from by
-    apply integral_congr_ae; apply Filter.Eventually.of_forall; intro U; simp only [mul_comm]]
-  rw [otc_factor_step μ σ f t (acp_measurable_fiberCross μ σ e s₁ s₂)
-    (fun U => acp_fiberCross_le_one μ σ hfC e s₁ s₂ U)]
-  rw [otc_delta_eq μ σ f t]
-  rw [show Mf * Mc * ∫ A, acp_truncHead μ σ f t A ∂(ubfHead n t)
-        = ∫ A, acp_truncHead μ σ f t A * (Mf * Mc) ∂(ubfHead n t) from by
-    rw [integral_mul_const, mul_comm]]
-  have hinnerm : Measurable (fun A : {i : Fin n // (i : ℕ) < t} → ℝ =>
-      ∫ B, fiberCross μ σ f e s₁ s₂ (acp_join t A B) ∂(ubfTail n t)) := by
-    have hjm : Measurable (fun p : ({i : Fin n // (i : ℕ) < t} → ℝ) × ({i : Fin n // ¬ (i : ℕ) < t}
-        → ℝ) =>
-        fiberCross μ σ f e s₁ s₂ (acp_join t p.1 p.2)) :=
-      (acp_measurable_fiberCross μ σ e s₁ s₂).comp (ubfSplit n t).symm.measurable
-    exact hjm.stronglyMeasurable.integral_prod_right'.measurable
-  refine integral_mono ?_ ?_ (fun A => ?_)
-  · refine ContinuousFKG.integrable_of_bdd _
-      ((acp_measurable_truncHead μ σ f t).mul measurable_const) (C := 1 * |Mf * Mc|)
-      (fun A => ?_)
-    rw [abs_mul]
-    exact mul_le_mul (acp_truncHead_le_one μ σ f t A) le_rfl (abs_nonneg _) (by norm_num)
-  · refine ContinuousFKG.integrable_of_bdd _
-      ((acp_measurable_truncHead μ σ f t).mul hinnerm) (C := 1 * 1) (fun A => ?_)
-    rw [abs_mul]
-    refine mul_le_mul (acp_truncHead_le_one μ σ f t A) ?_ (abs_nonneg _) (by norm_num)
-    calc |∫ B, fiberCross μ σ f e s₁ s₂ (acp_join t A B) ∂(ubfTail n t)|
-        ≤ ∫ B, |fiberCross μ σ f e s₁ s₂ (acp_join t A B)| ∂(ubfTail n t) :=
-          abs_integral_le_integral_abs
-      _ ≤ ∫ B, (1:ℝ) ∂(ubfTail n t) :=
-          integral_mono (ContinuousFKG.integrable_of_bdd _
-            (((acp_measurable_fiberCross μ σ e s₁ s₂).comp (ubfSplit n t).symm.measurable).comp
-              (measurable_const.prodMk measurable_id)).abs
-            (fun B => by rw [abs_abs]; exact acp_fiberCross_le_one μ σ hfC e s₁ s₂ _))
-            (integrable_const 1)
-            (fun B => acp_fiberCross_le_one μ σ hfC e s₁ s₂ _)
-      _ = 1 := by simp
-  · exact mul_le_mul_of_nonneg_left (hs A) (otc_truncHead_nonneg μ σ f t A)
+  rw [← sub_nonneg, otc_integral_mul_truncInd_sub μ σ f t (acp_measurable_fiberCross μ σ e s₁ s₂)
+    (acp_fiberCross_le_one μ σ hfC e s₁ s₂)]
+  exact integral_nonneg fun A =>
+    mul_nonneg (otc_truncHead_nonneg μ σ f t A) (sub_nonneg.mpr (hs A))
 
 /-! ## A. Reduction -/
 
