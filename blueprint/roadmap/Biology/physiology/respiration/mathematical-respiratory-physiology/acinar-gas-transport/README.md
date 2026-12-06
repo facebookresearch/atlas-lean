@@ -12,5 +12,8 @@ from simulations that oxygen partial pressure varies little within a healthy aci
 
 - [Per-branch transport equations of oxygen and carbon dioxide in a symmetric lung tree](per-branch-transport-equations-of-oxygen-and-carbon-dioxide-in-a-symmetric-lung-tree.md)
 - [Stationarity condition for minimal ventilation power at fixed oxygen uptake](stationarity-condition-for-minimal-ventilation-power-at-fixed-oxygen-uptake.md)
+- [Membrane Permeability](membrane-permeability.md)
+- [Unscreened Perimeter Length](unscreened-perimeter-length.md)
+- [Acinus Peclet Number](acinus-peclet-number.md)
 - [Unscreened perimeter length and acinus Péclet number](unscreened-perimeter-length-and-acinus-peclet-number.md)
 - [Capillary blood oxygen equation of an alveolated-acinus model](capillary-blood-oxygen-equation-of-an-alveolated-acinus-model.md)
