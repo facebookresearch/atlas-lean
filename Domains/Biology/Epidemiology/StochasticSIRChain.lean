@@ -1494,6 +1494,20 @@ theorem sirInv_zero (hx₀ : (x₀.1 : ℕ) + x₀.2 ≤ N) (he₁ : ∀ n, 0 < 
   · simp only [internal₁, arrival, Finset.range_zero, Finset.sum_empty, le_refl]
   · simp only [internal₂, arrival, Finset.range_zero, Finset.sum_empty, le_refl]
 
+/-- A positive infection rate `β S I / N` of the SIR chain at `y` forces `S ≥ 1`. -/
+private theorem sirChannels_one_le_fst_of_rate₁_pos {y : SIRState N}
+    (h : 0 < (sirChannels β γ N).rate₁ y) : 1 ≤ (y.1 : ℕ) := by
+  by_contra hS
+  have : (y.1 : ℕ) = 0 := by omega
+  simp [sirChannels, this] at h
+
+/-- A positive recovery rate `γ I` of the SIR chain at `y` forces `I ≥ 1`. -/
+private theorem sirChannels_one_le_snd_of_rate₂_pos {y : SIRState N}
+    (h : 0 < (sirChannels β γ N).rate₂ y) : 1 ≤ (y.2 : ℕ) := by
+  by_contra hI
+  have : (y.2 : ℕ) = 0 := by omega
+  simp [sirChannels, this] at h
+
 theorem sirInv_succ (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (he₁ : ∀ n, 0 < e₁ n) (he₂ : ∀ n, 0 < e₂ n)
     {n : ℕ} (ih : SIRInv β γ N x₀ e₁ e₂ n) : SIRInv β γ N x₀ e₁ e₂ (n + 1) := by
   obtain ⟨k₁, k₂, hS, hI, hSI, hu₁, hu₂, hτ₁, hτ₂, hA₁, hA₂, hr₁, hr₂⟩ := ih
@@ -1517,10 +1531,7 @@ theorem sirInv_succ (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (he₁ : ∀ n, 0 < e₁ n
   rw [hdur]
   rcases hK.jump_cases hq hr₁ hr₂ with ⟨h1, ha⟩ | ⟨h1, h2, hb⟩ | ⟨h1, h2, ha, hb, htie⟩
   · -- an infection
-    have hS1 : 1 ≤ (y.1 : ℕ) := by
-      by_contra h
-      have : (y.1 : ℕ) = 0 := by omega
-      simp [K, sirChannels, this] at ha
+    have hS1 : 1 ≤ (y.1 : ℕ) := sirChannels_one_le_fst_of_rate₁_pos ha
     have hI1 : (y.2 : ℕ) + 1 ≤ N := by omega
     have hhold : K.hold y c.1 = c.1.1 / K.rate₁ y := by simp [hold, h1]
     simp only [next, nextClock, hq, h1, ↓reduceIte, hhold]
@@ -1538,10 +1549,7 @@ theorem sirInv_succ (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (he₁ : ∀ n, 0 < e₁ n
     · rw [hu₁]; exact he₁ _
     · rw [sub_pos, mul_div_assoc', div_lt_iff₀ ha, mul_comm _ (K.rate₁ y)]; exact h1
   · -- a recovery
-    have hI1 : 1 ≤ (y.2 : ℕ) := by
-      by_contra h
-      have : (y.2 : ℕ) = 0 := by omega
-      simp [K, sirChannels, this] at hb
+    have hI1 : 1 ≤ (y.2 : ℕ) := sirChannels_one_le_snd_of_rate₂_pos hb
     have hhold : K.hold y c.1 = c.1.2 / K.rate₂ y := by simp [hold, h1, h2]
     simp only [next, nextClock, hq, h1, h2, ↓reduceIte, hhold]
     refine ⟨k₁, k₂ + 1, ?_, ?_, ?_, hu₁, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -1558,14 +1566,8 @@ theorem sirInv_succ (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (he₁ : ∀ n, 0 < e₁ n
     · rw [sub_pos, mul_div_assoc', div_lt_iff₀ hb, mul_comm _ (K.rate₂ y)]; exact h2
     · rw [hu₂]; exact he₂ _
   · -- an infection and a recovery at the same instant
-    have hS1 : 1 ≤ (y.1 : ℕ) := by
-      by_contra h
-      have : (y.1 : ℕ) = 0 := by omega
-      simp [K, sirChannels, this] at ha
-    have hI1 : 1 ≤ (y.2 : ℕ) := by
-      by_contra h
-      have : (y.2 : ℕ) = 0 := by omega
-      simp [K, sirChannels, this] at hb
+    have hS1 : 1 ≤ (y.1 : ℕ) := sirChannels_one_le_fst_of_rate₁_pos ha
+    have hI1 : 1 ≤ (y.2 : ℕ) := sirChannels_one_le_snd_of_rate₂_pos hb
     have hhold : K.hold y c.1 = c.1.1 / K.rate₁ y := by simp [hold, h1, h2]
     simp only [next, nextClock, hq, h1, h2, ↓reduceIte, hhold]
     refine ⟨k₁ + 1, k₂ + 1, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -1597,24 +1599,15 @@ theorem sir_next_potential (hβ : 0 ≤ β) (hγ : 0 ≤ γ) {y : SIRState N}
   set K := sirChannels β γ N
   have hK : K.IsValid := sirChannels_isValid hβ hγ N
   rcases hK.jump_cases hy hr₁ hr₂ with ⟨h1, ha⟩ | ⟨h1, h2, hb⟩ | ⟨h1, h2, ha, hb, -⟩
-  · have hS1 : 1 ≤ (y.1 : ℕ) := by
-      by_contra h
-      have : (y.1 : ℕ) = 0 := by omega
-      simp [K, sirChannels, this] at ha
+  · have hS1 : 1 ≤ (y.1 : ℕ) := sirChannels_one_le_fst_of_rate₁_pos ha
     simp only [next, hy, h1, ↓reduceIte]
     simp only [K, sirChannels]
     omega
-  · have hI1 : 1 ≤ (y.2 : ℕ) := by
-      by_contra h
-      have : (y.2 : ℕ) = 0 := by omega
-      simp [K, sirChannels, this] at hb
+  · have hI1 : 1 ≤ (y.2 : ℕ) := sirChannels_one_le_snd_of_rate₂_pos hb
     simp only [next, hy, h1, h2, ↓reduceIte]
     simp only [K, sirChannels]
     omega
-  · have hS1 : 1 ≤ (y.1 : ℕ) := by
-      by_contra h
-      have : (y.1 : ℕ) = 0 := by omega
-      simp [K, sirChannels, this] at ha
+  · have hS1 : 1 ≤ (y.1 : ℕ) := sirChannels_one_le_fst_of_rate₁_pos ha
     simp only [next, hy, h1, h2, ↓reduceIte]
     simp only [K, sirChannels]
     omega
@@ -1737,58 +1730,52 @@ theorem sir_timeChange (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hx₀ : (x₀.1 : ℕ)
       K.internal₂ p m + K.rate₂ (K.config m p).1 * (t - K.eventTime p m) :=
     integral_realPath K.rate₂ x₀ c hact habs hdur hmn ht₁ hle
   -- the clocks have not reached their next arrivals
-  have hgap₁ : K.rate₁ (K.config m p).1 * (t - K.eventTime p m) < (K.config m p).2.1.1 := by
-    rcases (hK.rate₁_nonneg (K.config m p).1).lt_or_eq with ha | ha
-    · rcases hmn.lt_or_eq with hlt | heq
-      · have hb := hK.hold_bounds (hact m hlt) hr₁ hr₂
-        have hd : K.dur (K.config m p).1 (K.config m p).2.1 =
+  -- a channel of rate `0 ≤ a ≤ totalRate` and residual `r > 0`, with `a * hold ≤ r` while
+  -- the chain is not absorbed, does not ring by time `t`
+  have hgap : ∀ a r : ℝ, 0 ≤ a → a ≤ K.totalRate (K.config m p).1 → 0 < r →
+      (m < n → a * K.hold (K.config m p).1 (K.config m p).2.1 ≤ r) →
+      a * (t - K.eventTime p m) < r := by
+    intro a r ha htot hr hbound
+    rcases hmn.lt_or_eq with hlt | heq
+    · rcases ha.lt_or_eq with ha | ha
+      · have hd : K.dur (K.config m p).1 (K.config m p).2.1 =
             K.hold (K.config m p).1 (K.config m p).2.1 := by simp [dur, hact m hlt]
         have := ht₂ hlt
         rw [eventTime_succ, hd] at this
-        calc _ < K.rate₁ (K.config m p).1 * K.hold (K.config m p).1 (K.config m p).2.1 :=
+        calc a * (t - K.eventTime p m) < a * K.hold (K.config m p).1 (K.config m p).2.1 :=
               mul_lt_mul_of_pos_left (by linarith) ha
-          _ ≤ _ := hb.2.1
-      · exfalso
-        have h0 : K.totalRate (K.config m p).1 = 0 := by rw [heq]; exact habs
-        have := hK.rate₂_nonneg (K.config m p).1
-        simp only [totalRate] at h0
-        linarith
-    · rw [← ha, zero_mul]; exact hr₁
-  have hgap₂ : K.rate₂ (K.config m p).1 * (t - K.eventTime p m) < (K.config m p).2.1.2 := by
-    rcases (hK.rate₂_nonneg (K.config m p).1).lt_or_eq with hb' | hb'
-    · rcases hmn.lt_or_eq with hlt | heq
-      · have hb := hK.hold_bounds (hact m hlt) hr₁ hr₂
-        have hd : K.dur (K.config m p).1 (K.config m p).2.1 =
-            K.hold (K.config m p).1 (K.config m p).2.1 := by simp [dur, hact m hlt]
-        have := ht₂ hlt
-        rw [eventTime_succ, hd] at this
-        calc _ < K.rate₂ (K.config m p).1 * K.hold (K.config m p).1 (K.config m p).2.1 :=
-              mul_lt_mul_of_pos_left (by linarith) hb'
-          _ ≤ _ := hb.2.2
-      · exfalso
-        have h0 : K.totalRate (K.config m p).1 = 0 := by rw [heq]; exact habs
-        have := hK.rate₁_nonneg (K.config m p).1
-        simp only [totalRate] at h0
-        linarith
-    · rw [← hb', zero_mul]; exact hr₂
+          _ ≤ r := hbound hlt
+      · rw [← ha, zero_mul]; exact hr
+    · rw [heq, habs] at htot
+      rw [le_antisymm htot ha, zero_mul]; exact hr
+  have hgap₁ : K.rate₁ (K.config m p).1 * (t - K.eventTime p m) < (K.config m p).2.1.1 :=
+    hgap (K.rate₁ (K.config m p).1) (K.config m p).2.1.1 (hK.rate₁_nonneg _)
+      (le_add_of_nonneg_right (hK.rate₂_nonneg _)) hr₁
+      (fun hlt => (hK.hold_bounds (hact m hlt) hr₁ hr₂).2.1)
+  have hgap₂ : K.rate₂ (K.config m p).1 * (t - K.eventTime p m) < (K.config m p).2.1.2 :=
+    hgap (K.rate₂ (K.config m p).1) (K.config m p).2.1.2 (hK.rate₂_nonneg _)
+      (le_add_of_nonneg_left (hK.rate₁_nonneg _)) hr₂
+      (fun hlt => (hK.hold_bounds (hact m hlt) hr₁ hr₂).2.2)
   have htm : 0 ≤ t - K.eventTime p m := sub_nonneg.mpr ht₁
+  -- a clock whose internal time `u ≥ arrival e k` advances by `a (t - eventTime) ≥ 0` without
+  -- reaching `arrival e (k + 1)` has counted `k` arrivals
+  have hcount : ∀ (e : ℕ → ℝ) (k : ℕ) (u a : ℝ), (∀ j, 0 < e j) → 0 ≤ a →
+      arrival e k ≤ u → u + a * (t - K.eventTime p m) < arrival e (k + 1) →
+      clockCount e (u + a * (t - K.eventTime p m)).toNNReal = k := by
+    intro e k u a he ha h₁ h₂
+    have h0 : 0 ≤ a * (t - K.eventTime p m) := mul_nonneg ha htm
+    have harr : 0 ≤ arrival e k := Finset.sum_nonneg fun j _ => (he j).le
+    exact clockCount_eq he ((harr.trans h₁).trans (le_add_of_nonneg_right h0))
+      (h₁.trans (le_add_of_nonneg_right h0)) h₂
   have hc₁ : clockCount e₁ (infectionClock β N (sirS β γ N x₀ e₁ e₂) (sirI β γ N x₀ e₁ e₂) t) =
       k₁ := by
     rw [infectionClock, hint₁]
-    have h0 : 0 ≤ K.rate₁ (K.config m p).1 * (t - K.eventTime p m) :=
-      mul_nonneg (hK.rate₁_nonneg _) htm
-    have harr : 0 ≤ arrival e₁ k₁ :=
-      Finset.sum_nonneg fun j _ => (he₁ j).le
-    exact clockCount_eq he₁ ((harr.trans hA₁).trans (le_add_of_nonneg_right h0))
-      (hA₁.trans (le_add_of_nonneg_right h0)) (by linarith)
+    exact hcount e₁ k₁ (K.internal₁ p m) (K.rate₁ (K.config m p).1) he₁ (hK.rate₁_nonneg _) hA₁
+      (by linarith)
   have hc₂ : clockCount e₂ (recoveryClock γ (sirI β γ N x₀ e₁ e₂) t) = k₂ := by
     rw [recoveryClock, hint₂]
-    have h0 : 0 ≤ K.rate₂ (K.config m p).1 * (t - K.eventTime p m) :=
-      mul_nonneg (hK.rate₂_nonneg _) htm
-    have harr : 0 ≤ arrival e₂ k₂ :=
-      Finset.sum_nonneg fun j _ => (he₂ j).le
-    exact clockCount_eq he₂ ((harr.trans hA₂).trans (le_add_of_nonneg_right h0))
-      (hA₂.trans (le_add_of_nonneg_right h0)) (by linarith)
+    exact hcount e₂ k₂ (K.internal₂ p m) (K.rate₂ (K.config m p).1) he₂ (hK.rate₂_nonneg _) hA₂
+      (by linarith)
   rw [hc₁, hc₂]
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [hXS]
