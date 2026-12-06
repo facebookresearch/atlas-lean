@@ -18,7 +18,9 @@ strictly smaller than the average carrying capacity unless `K` is constant (the 
 deleterious). Elaydi and Sacker proved the first conjecture and, with Kon and Kocic
 independently, the second; Stević (2006) gave a short proof of the second. This module re-exports
 the map, orbit, and proved periodic-attractor theorem from
-`Domains.Biology.Ecology.BevertonHoltCushingHenson`. The other two statements below remain wanted.
+`Domains.Biology.Ecology.BevertonHoltCushingHenson`, and the second theorem `periodic_average_lt`
+from `Domains.Biology.Ecology.BevertonHoltCushingHensonPeriodicAverage`. The other statement
+below remains wanted.
 
 Sources: J. M. Cushing and S. M. Henson, "A periodically forced Beverton–Holt equation",
 J. Difference Equ. Appl. 8 (2002) 1119–1120; S. Elaydi and R. J. Sacker, "Nonautonomous
@@ -36,6 +38,7 @@ public import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Domains.Biology.Ecology.BevertonHoltCushingHenson
+public import Domains.Biology.Ecology.BevertonHoltCushingHensonPeriodicAverage
 
 @[expose] public section
 
@@ -52,18 +55,5 @@ Source: Elaydi and Sacker (2005, J. Difference Equ. Appl.), §1. -/
 public theorem_wanted tendsto_orbit_const {ν K x₀ : ℝ} (hν : 1 < ν) (hK : 0 < K)
     (hx₀ : 0 < x₀) :
     Tendsto (orbit ν (fun _ => K) x₀) atTop (𝓝 K)
-
-/-- **Second Cushing–Henson theorem** (Elaydi and Sacker 2005; Kon 2004; Kocic 2005; Stević
-2006, Theorem 1.3). For `ν > 1`, `p ≥ 1`, a `p`-periodic sequence of carrying capacities
-`K_t > 0`, and `x₀ > 0` whose Beverton–Holt orbit is `p`-periodic, the average of that positive
-`p`-periodic solution over a period is at most the average carrying capacity, and strictly
-smaller whenever `K` is not constant.
-
-Sources: Cushing and Henson (2002), Conjecture 2; Stević (2006), Theorem 1.3. -/
-public theorem_wanted periodic_average_lt {ν : ℝ} (hν : 1 < ν) {p : ℕ} (hp : 0 < p)
-    {K : ℕ → ℝ} (hK : ∀ t, 0 < K t) (hKp : Function.Periodic K p) {x₀ : ℝ} (hx₀ : 0 < x₀)
-    (hper : Function.Periodic (orbit ν K x₀) p) :
-    (∑ t ∈ range p, orbit ν K x₀ t) / p ≤ (∑ t ∈ range p, K t) / p ∧
-      ((∃ s t, K s ≠ K t) → (∑ t ∈ range p, orbit ν K x₀ t) / p < (∑ t ∈ range p, K t) / p)
 
 end WantedExt.Biology.Ecology.BevertonHoltCushingHensonWanted
