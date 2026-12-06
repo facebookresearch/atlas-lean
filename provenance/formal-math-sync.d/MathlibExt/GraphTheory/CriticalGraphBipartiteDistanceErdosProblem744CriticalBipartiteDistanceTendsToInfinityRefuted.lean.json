@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GraphTheory/CriticalGraphBipartiteDistanceErdosProblem744CriticalBipartiteDistanceTendsToInfinityRefuted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f55fde67a01cb0419ad7d86e0574b47cbaedfa838d32fbdd60d7124b412fa621", "rationale": "Moved `criticalBipartiteDistanceTendsToInfinity` from WantedExt/GraphTheory/CriticalGraphBipartiteDistanceErdosProblem744Wanted.lean when `criticalBipartiteDistanceTendsToInfinity_refuted` was proved, preserving their names, definitions and statements."}
+  ]
+}

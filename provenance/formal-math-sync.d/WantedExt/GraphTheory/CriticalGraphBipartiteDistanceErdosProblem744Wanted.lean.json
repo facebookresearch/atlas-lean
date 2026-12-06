@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "WantedExt/GraphTheory/CriticalGraphBipartiteDistanceErdosProblem744Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "019f7756fdbb73d47b0461831c4fca118cb14969dabce765799317212a81fc02", "rationale": "Move the logarithmic lower bound refutation and its three definitions into MathlibExt and re-export them here; retain the two sibling statements unchanged. Also: Move the proved `criticalBipartiteDistanceTendsToInfinity_refuted` to MathlibExt/GraphTheory/CriticalGraphBipartiteDistanceErdosProblem744CriticalBipartiteDistanceTendsToInfinityRefuted.lean and re-export it here.", "upstream_sha256": "a335810cf2d6d63caae5b45e31af66e11d7eb6e4e8f01c2b770de31d6f8f78d5"}
+  ]
+}
