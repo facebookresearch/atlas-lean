@@ -26,7 +26,7 @@ proved as `sum_pi_subgroup_zmod_eq_natCard_iff` in
 source's `DecidablePred` instance on `AddSubgroup.pi`. The statement taken from
 `AxQM/ToMathlib/NumberTheory/DiophantineApproximation/LegendreSharp.lean`, that Theorem 5.1 fails
 when read with its non-strict hypothesis, is proved as `not_forall_exists_convs_eq_of_abs_sub_le` in
-`MathlibExt/NumberTheory/DiophantineApproximation/LegendreSharp.lean`.)
+`MathlibExt/NumberTheory/DiophantineApproximation/LegendreSharp.lean`, which this file imports.)
 AxQM's NOTICE file states that each task is
 a Lean 4 statement of a result or exercise from *Quantum Computation and Quantum Information* by
 Michael A. Nielsen and Isaac L. Chuang (Cambridge University Press), cited by item number, that
@@ -42,6 +42,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib
+public import MathlibExt.NumberTheory.DiophantineApproximation.LegendreSharp
 
 @[expose] public section
 
