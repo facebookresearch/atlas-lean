@@ -41,7 +41,8 @@ that a value accepts the price `p`, `v(q) = quantilePrice μ q` for the price at
 * The half-line case `[a, ∞)`, with `S(p) = 1 - ∫_a^p g` for `p ≥ a`:
   `hasDerivAt_revenueCurve_of_density_Ici`, `revenueCurve_one_of_density_Ici`,
   `isRegular_iff_of_density_Ici` and `isRegular_of_monotoneOn_hazard_Ici`. No moment of `μ` is
-  assumed; the normalization `∫_a^∞ g = 1` follows from `μ` being a probability law.
+  assumed. (Remark, not stated by a declaration: `∫_a^∞ g = 1` follows from `μ` being a
+  probability law.)
 
 In both cases the lower support end `a` may be negative.
 
@@ -204,11 +205,10 @@ private lemma continuousAt_quantilePrice (hI : IsOpen I) (hIc : I.OrdConnected)
     linarith
 
 /-- **The slope of the revenue curve at a price with a positive density.** For a probability
-law, let `I` be an open
-interval on which the acceptance probability `S(p) = μ [p, ∞)` has derivative `-g(p)`
-with `g(p) > 0`. Then for every `p ∈ I`, at the quantile `q = S(p)`:
+law, let `I` be an open interval on which the acceptance probability `S(p) = μ [p, ∞)` has
+derivative `-g(p)` with `g(p) > 0`. Then for every `p ∈ I`, at the quantile `q = S(p)`:
 
-* the quantile price is `p`, `quantilePrice μ q = p`;
+* the quantile price is `p`, that is, `v(q) = p`;
 * the quantile price has derivative `-1/g(p)`, the inverse-function step `v'(q) = -1/g(v(q))`;
 * the revenue curve `P(q) = q v(q)` has derivative `p - S(p)/g(p)`, the virtual value at `p`.
 
@@ -252,13 +252,15 @@ private theorem acceptProb_mem_Ioo_of_hasDerivAt (hI : IsOpen I) (hIc : I.OrdCon
 
 /-- **The virtual-value slope at every interior quantile.** Let `S(p) = μ [p, ∞)` for a
 probability law μ. On an open interval `I`, assume `S` has derivative `-g(p)` with `g(p) > 0`
-at every `p ∈ I`, and its image covers `(0, 1)`. For each `0 < q < 1`, its quantile price `v`
-belongs to `I`, it sells with probability `q`, and the raw revenue curve has derivative `v -
-q/g(v)` there.
+at every `p ∈ I`, and assume the image `S(I)` contains `(0, 1)`. For each `0 < q < 1`, its
+quantile price `v` belongs to `I`, it sells with probability `q`, and the raw revenue curve has
+derivative `v - q/g(v)` there.
 
 Source: Jin, Lu, Qi, Tang and Xiao, “Tight approximation ratio of anonymous pricing”
-(arXiv:1811.00763v1), §§2.2–2.3, for the relation between virtual values and quantile
-revenue. The endpoint statements here use the library’s raw curve. -/
+(arXiv:1811.00763v1), §2.3, state for regular laws that the virtual value at `r(q)/q` is the
+right derivative of the revenue-quantile curve. The two-sided derivative from a density, without
+assuming regularity, is proved here. Myerson, “Optimal auction design”, 1981, (5.1), for the
+virtual value. -/
 theorem hasDerivAt_revenueCurve_of_surjOn_acceptProb (hI : IsOpen I) (hIc : I.OrdConnected)
     (hd : ∀ p ∈ I, HasDerivAt (acceptProb μ) (-g p) p) (hg : ∀ p ∈ I, 0 < g p)
     (hsurj : ∀ q ∈ Ioo (0 : ℝ) 1, ∃ p ∈ I, acceptProb μ p = q) {q : ℝ}
@@ -273,13 +275,15 @@ theorem hasDerivAt_revenueCurve_of_surjOn_acceptProb (hI : IsOpen I) (hIc : I.Or
 
 /-- **Interior concavity and virtual values.** Let `S(p) = μ [p, ∞)` for a probability law μ. On
 an open interval `I`, assume `S` has derivative `-g(p)` with `g(p) > 0` at every `p ∈ I`, and
-its image covers `(0, 1)`. The raw revenue curve is concave on the open quantile interval
-`(0, 1)` exactly when `p ↦ p - S(p)/g(p)` is nondecreasing on `I`. This declaration alone
+assume the image `S(I)` contains `(0, 1)`. The raw revenue curve is concave on the open quantile
+interval `(0, 1)` exactly when `p ↦ p - S(p)/g(p)` is nondecreasing on `I`. This declaration
 makes no claim at the endpoints.
 
 Source: Jin, Lu, Qi, Tang and Xiao, “Tight approximation ratio of anonymous pricing”
-(arXiv:1811.00763v1), §§2.2–2.3, for the relation between virtual values and quantile
-revenue. The endpoint statements here use the library’s raw curve. -/
+(arXiv:1811.00763v1), §§2.2–2.3, define regularity by a nondecreasing virtual value and state,
+as a standard fact, that it is equivalent to a continuous concave revenue-quantile curve on
+`[0, 1]`. This interior form, for a positive derivative of the acceptance probability, is proved
+here. -/
 theorem concaveOn_revenueCurve_iff_of_hasDerivAt_acceptProb (hI : IsOpen I) (hIc : I.OrdConnected)
     (hd : ∀ p ∈ I, HasDerivAt (acceptProb μ) (-g p) p) (hg : ∀ p ∈ I, 0 < g p)
     (hsurj : ∀ q ∈ Ioo (0 : ℝ) 1, ∃ p ∈ I, acceptProb μ p = q) :
@@ -359,17 +363,18 @@ private lemma eqOn_virtualValue (hf1 : ∫ t in a..b, g t = 1)
   fun p hp => by
     simp only [SingleParameter.virtualValue, hS p (Ioo_subset_Icc_self hp)]
 
-/-- **Course Proposition 5.3, compact case: the slope is the virtual value.** Let `μ` be a
-probability
-law with a continuous density `g` on `[a, b]`, `a < b`, positive on `(a, b)`: the acceptance
-probability is `S(p) = 1 - ∫_a^p g` for `p ∈ [a, b]` and `∫_a^b g = 1`, so `μ` has no mass outside
-`[a, b]` and no atom. Then for every quantile `q ∈ (0, 1)` the quantile price `v(q)` lies in
-`(a, b)`, sells with probability exactly `q`, and the revenue curve has derivative
-`P'(q) = φ(v(q))`, where `φ = SingleParameter.virtualValue g a b` is Myerson's virtual value
+/-- **The slope is the virtual value, compact case.** Let `μ` be a probability law and `g` a
+function continuous on `[a, b]`, `a < b`, and positive on `(a, b)`, with `∫_a^b g = 1` and
+acceptance probability `S(p) = 1 - ∫_a^p g` for `p ∈ [a, b]`. Then for every quantile
+`q ∈ (0, 1)` the quantile price `v(q)` lies in `(a, b)`, sells with probability exactly `q`, and
+the revenue curve has derivative `P'(q) = φ(v(q))`, where `φ` is Myerson's virtual value
 `φ(p) = p - (1 - ∫_a^p g)/g(p)`.
 
 Source: Jin, Lu, Qi, Tang and Xiao, “Tight approximation ratio of anonymous pricing”
-(arXiv:1811.00763v1), §2.3; Myerson, “Optimal auction design”, 1981, (5.1). -/
+(arXiv:1811.00763v1), §2.3, state for regular laws that the virtual value at `r(q)/q` is the
+right derivative of the revenue-quantile curve. The two-sided derivative from a density, without
+assuming regularity, is proved here. Myerson, “Optimal auction design”, 1981, (5.1), for the
+virtual value. -/
 theorem hasDerivAt_revenueCurve_of_density_Icc (hab : a < b) (hgc : ContinuousOn g (Icc a b))
     (hg : ∀ p ∈ Ioo a b, 0 < g p)
     (hf1 : ∫ t in a..b, g t = 1) (hS : ∀ p ∈ Icc a b, acceptProb μ p = 1 - ∫ t in a..p, g t) {q : ℝ}
@@ -413,8 +418,8 @@ inclusive survival probability satisfies `S(p) = 1 - ∫ₐᵖ g` for `p ∈ [a,
 lower endpoint `a` may be negative. No derivative at `1` is asserted.
 
 Source: Jin, Lu, Qi, Tang and Xiao, “Tight approximation ratio of anonymous pricing”
-(arXiv:1811.00763v1), §§2.2–2.3, for the relation between virtual values and quantile
-revenue. The endpoint statements here use the library’s raw curve. -/
+(arXiv:1811.00763v1), §§2.2–2.3, as background on virtual values and the revenue-quantile curve.
+The paper does not state this endpoint identification; it is proved here. -/
 theorem revenueCurve_one_of_density_Icc (hab : a < b) (hgc : ContinuousOn g (Icc a b))
     (hg : ∀ p ∈ Ioo a b, 0 < g p)
     (hf1 : ∫ t in a..b, g t = 1) (hS : ∀ p ∈ Icc a b, acceptProb μ p = 1 - ∫ t in a..p, g t) :
@@ -450,15 +455,18 @@ theorem revenueCurve_one_of_density_Icc (hab : a < b) (hgc : ContinuousOn g (Icc
   rw [one_mul] at h
   exact h
 
-/-- **Regularity and virtual values (course Proposition 5.3).** Let μ be a probability law, `a <
-b`, and `g` continuous on `[a, b]` and positive on `(a, b)`. Assume its integral from `a` to
-`b` is one and the inclusive survival probability satisfies `S(p) = 1 - ∫ₐᵖ g` for `p ∈ [a,
-b]`. The raw revenue curve is concave on `(0, 1]` (`IsRegular μ`) if and only if the virtual
-value `p ↦ p - S(p)/g(p)` is nondecreasing on `(a, b)`.
+/-- **Regularity and virtual values, compact case.** Let μ be a probability law, `a < b`, and `g`
+continuous on `[a, b]` and positive on `(a, b)`. Assume its integral from `a` to `b` is one and
+the inclusive survival probability satisfies `S(p) = 1 - ∫ₐᵖ g` for `p ∈ [a, b]`. The law is
+regular, that is, its raw revenue curve is concave on `(0, 1]`, if and only if the virtual value
+`p ↦ p - S(p)/g(p)` is nondecreasing on `(a, b)`. With the half-line case, this is
+Proposition 5.3 of Unit 5 of the repository's course on simple versus optimal mechanisms.
 
 Source: Jin, Lu, Qi, Tang and Xiao, “Tight approximation ratio of anonymous pricing”
-(arXiv:1811.00763v1), §§2.2–2.3, for the relation between virtual values and quantile
-revenue. The endpoint statements here use the library’s raw curve. -/
+(arXiv:1811.00763v1), §§2.2–2.3, define regularity by a nondecreasing virtual value and state,
+as a standard fact, that it is equivalent to a continuous concave revenue-quantile curve on
+`[0, 1]`. The equivalence for a density on an interval, with concavity on `(0, 1]`, is proved here.
+-/
 theorem isRegular_iff_of_density_Icc (hab : a < b) (hgc : ContinuousOn g (Icc a b))
     (hg : ∀ p ∈ Ioo a b, 0 < g p)
     (hf1 : ∫ t in a..b, g t = 1) (hS : ∀ p ∈ Icc a b, acceptProb μ p = 1 - ∫ t in a..p, g t) :
@@ -552,16 +560,18 @@ private lemma surj_Ici (hgc : ContinuousOn g (Ici a))
   rw [hSa] at hpq
   exact hq.2.ne hpq.symm
 
-/-- **Course Proposition 5.3, half-line case: the slope is the virtual value.** Let `μ` be a
-probability
-law with a continuous density `g` on `[a, ∞)`, positive on `(a, ∞)`: the acceptance probability is
-`S(p) = 1 - ∫_a^p g` for `p ≥ a`. No moment of `μ` is assumed, and `∫_a^∞ g = 1` follows from `μ`
-being a probability law. Then for every quantile `q ∈ (0, 1)` the quantile price `v(q)` exceeds
-`a`, sells with probability exactly `q`, and the revenue curve has derivative
-`P'(q) = v(q) - (1 - ∫_a^{v(q)} g) / g(v(q))`, Myerson's virtual value at `v(q)`.
+/-- **The slope is the virtual value, half-line case.** Let `μ` be a probability law and `g` a
+function continuous on `[a, ∞)` and positive on `(a, ∞)`, with acceptance probability
+`S(p) = 1 - ∫_a^p g` for `p ≥ a`. No moment of `μ` is assumed. Then for every quantile
+`q ∈ (0, 1)` the quantile price `v(q)` exceeds `a`, sells with probability exactly `q`, and the
+revenue curve has derivative `P'(q) = v(q) - (1 - ∫_a^{v(q)} g) / g(v(q))`, Myerson's virtual
+value at `v(q)`.
 
 Source: Jin, Lu, Qi, Tang and Xiao, “Tight approximation ratio of anonymous pricing”
-(arXiv:1811.00763v1), §2.3; Myerson, “Optimal auction design”, 1981, (5.1). -/
+(arXiv:1811.00763v1), §2.3, state for regular laws that the virtual value at `r(q)/q` is the
+right derivative of the revenue-quantile curve. The two-sided derivative from a density, without
+assuming regularity, is proved here. Myerson, “Optimal auction design”, 1981, (5.1), for the
+virtual value. -/
 theorem hasDerivAt_revenueCurve_of_density_Ici (hgc : ContinuousOn g (Ici a))
     (hg : ∀ p ∈ Ioi a, 0 < g p)
     (hS : ∀ p ∈ Ici a, acceptProb μ p = 1 - ∫ t in a..p, g t) {q : ℝ}
@@ -603,8 +613,8 @@ equals `a`, and the curve tends to `a` from the left. The lower endpoint `a` may
 No derivative at `1` is asserted.
 
 Source: Jin, Lu, Qi, Tang and Xiao, “Tight approximation ratio of anonymous pricing”
-(arXiv:1811.00763v1), §§2.2–2.3, for the relation between virtual values and quantile
-revenue. The endpoint statements here use the library’s raw curve. -/
+(arXiv:1811.00763v1), §§2.2–2.3, as background on virtual values and the revenue-quantile curve.
+The paper does not state this endpoint identification; it is proved here. -/
 theorem revenueCurve_one_of_density_Ici (hgc : ContinuousOn g (Ici a))
     (hg : ∀ p ∈ Ioi a, 0 < g p)
     (hS : ∀ p ∈ Ici a, acceptProb μ p = 1 - ∫ t in a..p, g t) :
@@ -639,15 +649,18 @@ theorem revenueCurve_one_of_density_Ici (hgc : ContinuousOn g (Ici a))
   rw [one_mul] at h
   exact h
 
-/-- **Regularity and virtual values (course Proposition 5.3).** Let μ be a probability law and
-`g` continuous on `[a, ∞)` and positive on `(a, ∞)`, with inclusive survival probability
-`S(p) = 1 - ∫ₐᵖ g` for all `p ≥ a`. No moment hypothesis is required. The raw revenue curve
-is concave on `(0, 1]` (`IsRegular μ`) if and only if the virtual value `p ↦ p - S(p)/g(p)`
-is nondecreasing on `(a, ∞)`.
+/-- **Regularity and virtual values, half-line case.** Let μ be a probability law and `g`
+continuous on `[a, ∞)` and positive on `(a, ∞)`, with inclusive survival probability
+`S(p) = 1 - ∫ₐᵖ g` for all `p ≥ a`. No moment hypothesis is required. The law is regular, that
+is, its raw revenue curve is concave on `(0, 1]`, if and only if the virtual value
+`p ↦ p - S(p)/g(p)` is nondecreasing on `(a, ∞)`. With the compact case, this is Proposition 5.3
+of Unit 5 of the repository's course on simple versus optimal mechanisms.
 
 Source: Jin, Lu, Qi, Tang and Xiao, “Tight approximation ratio of anonymous pricing”
-(arXiv:1811.00763v1), §§2.2–2.3, for the relation between virtual values and quantile
-revenue. The endpoint statements here use the library’s raw curve. -/
+(arXiv:1811.00763v1), §§2.2–2.3, define regularity by a nondecreasing virtual value and state,
+as a standard fact, that it is equivalent to a continuous concave revenue-quantile curve on
+`[0, 1]`. The equivalence for a density on an interval, with concavity on `(0, 1]`, is proved here.
+-/
 theorem isRegular_iff_of_density_Ici (hgc : ContinuousOn g (Ici a))
     (hg : ∀ p ∈ Ioi a, 0 < g p)
     (hS : ∀ p ∈ Ici a, acceptProb μ p = 1 - ∫ t in a..p, g t) :

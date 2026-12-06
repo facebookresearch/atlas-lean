@@ -22,6 +22,8 @@ import Mathlib.Analysis.Calculus.TangentCone.Real
 * The equal-revenue law with density `x⁻²` on `[1, ∞)`, which has no finite mean:
   `v(q) = 1 / q`, `P(q) = 1` and `P'(q) = 0 = φ(v(q))`; its virtual value is `0`, so `P` is
   concave on `(0, 1)`, while its hazard `1 / p` decreases.
+* The uniform law on `[0, 2]` with `I = (0, 1)`: `S(I)` misses `1/5`, whose quantile price `8/5`
+  lies outside `I`, so the image hypothesis is on `S(I)`.
 * The uniform law on `[-1, 1]`, with a negative lower end: regular, `v(1) = -1`, `P(1) = -1`.
 * The right endpoint: `v(1)` is the lower end of the support and `P` is left-continuous at `1`,
   and both laws are regular (`IsRegular`, concavity on `(0, 1]`). The uniform curve has no
@@ -165,6 +167,26 @@ example {b : ℝ} (hb : 0 < b) :
   have e1 := (uniqueDiffWithinAt_Ici (1 : ℝ)).eq_deriv _ hr (hasDerivWithinAt_const _ _ 0)
   have e2 := (uniqueDiffWithinAt_Iic (1 : ℝ)).eq_deriv _ hl hD.hasDerivWithinAt
   linarith
+
+/-! ### The hypothesis is on the image `S(I)` -/
+
+/-- **`S(I)` must contain `(0, 1)`, not just the image of `S` over all prices.** For the uniform
+law on `[0, 2]` and `I = (0, 1)`, the acceptance probability is `S(p) = 1 - p/2` on `[0, 2]`, so
+`S(I) = (1/2, 1)` misses `q = 1/5`, and the quantile price of `1/5` is `8/5`, outside `I`. So `hasDerivAt_revenueCurve_of_surjOn_acceptProb` cannot be applied with this `I`,
+and its conclusion `v(q) ∈ I` fails at `q = 1/5`. -/
+example :
+    haveI := isProbabilityMeasure_unif (b := 2) (by norm_num)
+    (¬ ∃ p ∈ Ioo (0 : ℝ) 1, acceptProb (unif 2) p = 1 / 5) ∧
+      quantilePrice (unif 2) (1 / 5) = 8 / 5 ∧ quantilePrice (unif 2) (1 / 5) ∉ Ioo (0 : ℝ) 1 := by
+  have := isProbabilityMeasure_unif (b := 2) (by norm_num)
+  have hv : quantilePrice (unif 2) (1 / 5) = 8 / 5 := by
+    rw [(uniform_slope (b := 2) (by norm_num) (q := 1 / 5) ⟨by norm_num, by norm_num⟩).1]
+    norm_num
+  refine ⟨?_, hv, by rw [hv]; norm_num⟩
+  rintro ⟨p, hp, hS⟩
+  rw [acceptProb_unif (by norm_num) ⟨hp.1.le, by linarith [hp.2]⟩, intervalIntegral.integral_const,
+    smul_eq_mul, sub_zero] at hS
+  linarith [hp.2]
 
 /-! ### A negative lower end: the uniform law on `[-1, 1]` -/
 
