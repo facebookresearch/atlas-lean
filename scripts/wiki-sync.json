@@ -167204,6 +167204,7 @@
 "WantedExt.Chemistry.pariserParrPopleModel": "0377edae162dacd6",
 "WantedExt.EarthScience.field_water_budget_capped_losses": "f81875adac2c7d28",
 "WantedExt.EarthScience.multispecies_transport_conserved_combinations": "68d0567ae592a814",
+"WantedExt.Geometry.LinearProgrammingValueDifferentiabilityWanted.lp_optimal_dual_eq_gradient_and_unique": "c5c85478ae7eb509",
 "WantedExt.Geometry.PlaneUnitDistance.exists_seven_coloring": "cc9f623d72200ff5",
 "WantedExt.Geometry.TriangleAreaAfterProjectiveNormalizationWanted.triangleAreaAfterProjectiveNormalization": "ff9aface16f88f8f",
 "WantedExt.GraphTheory.CompleteBipartiteOrdinaryCrossing.completeBipartiteOrdinaryCrossingNumber": "1dbab8faa09396a1",
