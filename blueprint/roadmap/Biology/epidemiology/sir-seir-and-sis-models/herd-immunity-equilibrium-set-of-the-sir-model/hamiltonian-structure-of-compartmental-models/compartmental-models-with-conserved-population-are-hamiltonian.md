@@ -16,7 +16,7 @@ $$\{x^\mu, x^\nu\} = 0 \quad (\mu, \nu \le M-1), \qquad \{x^\mu, x^M\} = f^\mu(x
 
 That is, $\dot x^\mu = \{x^\mu, H\}$ for every $\mu$.
 
-For the generalized SIR model $\dot S = -\beta S I + \varphi_1(S, I)$, $\dot I = \beta S I - \alpha I + \varphi_2(S, I)$, $\dot R = \alpha I - \varphi_1 - \varphi_2$, which contains SIRS, vaccination and vital-dynamics variants, this gives $H = S + I + R$ with $\{S, I\} = 0$, $\{S, R\} = -\beta S I + \varphi_1$, $\{I, R\} = -\alpha I + \beta S I + \varphi_2$ (Proposition 1 of the source).
+For the generalized SIR model $\dot S = -\beta S I + \varphi_1(S, I)$, $\dot I = \beta S I - \alpha I + \varphi_2(S, I)$, $\dot R = \alpha I - \varphi_1 - \varphi_2$, this gives $H = S + I + R$ with $\{S, I\} = 0$, $\{S, R\} = -\beta S I + \varphi_1$, $\{I, R\} = -\alpha I + \beta S I + \varphi_2$ (Proposition 1 of the source).
 
 ## Expansion
 

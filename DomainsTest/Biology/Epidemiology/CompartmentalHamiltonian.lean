@@ -1,0 +1,34 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Domains.Biology.Epidemiology.CompartmentalHamiltonian
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
+
+open Domains.Biology.Epidemiology.CompartmentalHamiltonian
+
+namespace DomainsTest.Biology.Epidemiology.CompartmentalHamiltonian
+
+/-- The distinguished compartment has a zero bracket with itself. -/
+example (n : ℕ) (f : (Fin n → ℝ) → (Fin (n + 1) → ℝ)) (x : Fin (n + 1) → ℝ) :
+    poissonMatrix n f x (Fin.last n) (Fin.last n) = 0 := by
+  simp [poissonMatrix]
+
+/-- The bracket of a nondistinguished compartment with the distinguished one is its rate. -/
+example (n : ℕ) (f : (Fin n → ℝ) → (Fin (n + 1) → ℝ)) (x : Fin (n + 1) → ℝ) (μ : Fin n) :
+    poissonMatrix n f x μ.castSucc (Fin.last n) = f (Fin.init x) μ.castSucc := by
+  simp [poissonMatrix, Fin.castSucc_ne_last]
+
+/-- The total population of two compartments holding `1` and `2` is `3`. -/
+example : hamiltonian 2 ![1, 2] = 3 := by
+  norm_num [hamiltonian, Fin.sum_univ_two]
+
+end DomainsTest.Biology.Epidemiology.CompartmentalHamiltonian

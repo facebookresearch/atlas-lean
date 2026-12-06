@@ -26053,6 +26053,7 @@
   "Domains/Biology/Epidemiology/BreedingSiteControlGame": {"to": "Biology/epidemiology/behavior-and-control", "title": "Behavior driven mosquito control"},
   "Domains/Biology/Epidemiology/CauseOfDeathEnvelope": {"to": "Biology/epidemiology", "title": "Burden, surveillance and intervention effects"},
   "Domains/Biology/Epidemiology/CoColonizationSIS": {"to": "Biology/epidemiology", "title": "Multi-strain co-colonization SIS model"},
+  "Domains/Biology/Epidemiology/CompartmentalHamiltonian": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Herd-immunity equilibrium set of the SIR model"},
   "Domains/Biology/Epidemiology/CrossHazardProportionality": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Comparative age-period-cohort analysis"},
   "Domains/Biology/Epidemiology/CumulativeHazardPrevalence": {"to": "Biology/epidemiology", "title": "Burden, surveillance and intervention effects"},
   "Domains/Biology/Epidemiology/DelayLikelihood": {"to": "Biology/epidemiology", "title": "Burden, surveillance and intervention effects"},
