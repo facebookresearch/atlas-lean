@@ -41,10 +41,10 @@ give a different threshold: a family of distinct sets of size exactly `w` contai
 `r`-sunflower if its size is strictly greater than `(2 ^ 10 * r * logb 2 (w * r)) ^ w`.
 
 The result below compares real numbers: at coefficient `2 ^ 14`, the base-1.9 expression
-strictly exceeds the uniform threshold, even at `r = 3`, `w = 2`. To deduce sunflower
-existence one also needs the uniform theorem and a reduction to uniform families: pad each
-member to width `w` with its own fresh elements (ALWZ, §1.1). Restriction recovers each
-member, and no fresh point belongs to an intersection of two or more distinct padded members.
+strictly exceeds the uniform threshold, even at `r = 3`, `w = 2`. The theorem of
+ALWZ itself is `ImprovedBoundsSunflowerLemma.theorem_1_4` in the namespace
+`MathlibExt.Combinatorics.ImprovedBoundsSunflowerLemmaWanted`. It combines this comparison with
+`SunflowerLemma.exists_isDeltaSystem_of_log_pow_lt_card`, a bound for members of size at most `w`.
 -/
 
 @[expose] public section

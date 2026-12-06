@@ -16,10 +16,13 @@ public import MathlibExt.NumberTheory.GeneralizedTribonacciBasis
 public import MathlibExt.NumberTheory.DivisibilityRunsGibonacciNumberEqFib
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.Floor.Semifield
+import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Order.Interval.Finset.Nat
+import MathlibExt.NumberTheory.DivisorSummatoryAsymptotic
 
 /-!
-# Exact formula for the length-two run count
+# Exact formula and asymptotics for the length-two run count
 
 For every natural number `B`, let `S(B) = ∑ m ∈ Finset.Icc 1 B, (2 * (B / m) + 1)` and let
 `A_B(2)` be the number of integer tuples `(x, y, a, b, c) ∈ [-B, B]^5` with `(x, y) ≠ (0, 0)`
@@ -27,9 +30,16 @@ and `(a, b, c) ≠ (0, 0, 0)` that have a divisibility run of length at least `2
 `S(B) = 2 * ∑ m ∈ Finset.Icc 1 B, B / m + B` and
 `A_B(2) = 4 * (2 * B + 1) * S(B)^2 - 4 * B^2`.
 
-Source: Smirnov, *Finite Divisibility Runs Between Generalized Fibonacci and
-Tribonacci Sequences*, INTEGERS 26 (2026), Article A122, Proposition 5
-(`integers-2026-A122-prop-5`).
+For $B \ge 2$, the exact formula and Dirichlet's divisor-sum estimate yield
+$A_B(2) = 32 B^3 (\log B)^2 + O(B^3 \log B)$.
+
+## References
+
+* Nicholas Smirnov, *Finite Divisibility Runs Between Generalized Fibonacci and Tribonacci
+  Sequences*, INTEGERS 26 (2026), Article A122, pp. 1–13, Proposition 5 (p. 7).
+  https://math.colgate.edu/~integers/aa122/aa122.pdf
+* Tom M. Apostol, *Introduction to Analytic Number Theory*, Springer, 1976, Theorem 3.3,
+  for Dirichlet's estimate, formalized as `MetaMathlibExt.divisor_summatory_asymptotic`.
 -/
 
 @[expose] public section
@@ -316,5 +326,103 @@ public theorem divRunCount_two (B : ℕ) :
     rw [hdecomp, hclosed, divRunCount_two.double_sum, hS, divRunCount_two.sum_ne_one]
     push_cast
     ring
+
+/-- **Asymptotics of the length-two run count.** There is a real constant $K$ such that for every
+natural number $B \ge 2$ the number $A_B(2)$ of integer tuples $(x, y, a, b, c) \in [-B, B]^5$
+with $(x, y) \ne (0, 0)$ and $(a, b, c) \ne (0, 0, 0)$ that have a divisibility run of length at
+least $2$ satisfies $|A_B(2) - 32 B^3 (\log B)^2| \le K B^3 \log B$; that is,
+$A_B(2) = 32 B^3 (\log B)^2 + O(B^3 \log B)$.
+
+Source: Smirnov, *Finite Divisibility Runs Between Generalized Fibonacci and
+Tribonacci Sequences*, INTEGERS 26 (2026), Article A122, Proposition 5
+(`integers-2026-A122-prop-5`). -/
+public theorem divRunCount_two_asymptotic :
+    ∃ K : ℝ, ∀ B : ℕ, 2 ≤ B →
+      |(divRunCount B 2 : ℝ) - 32 * (B : ℝ) ^ 3 * Real.log B ^ 2|
+        ≤ K * (B : ℝ) ^ 3 * Real.log B := by
+  obtain ⟨C, hC⟩ := divisor_summatory_asymptotic
+  let c : ℝ := |C| + |2 * Real.eulerMascheroniConstant - 1|
+  let M : ℝ := 2 * c + 1
+  refine ⟨12 * M * (4 + 2 * M) + 20, fun B hB => ?_⟩
+  let b : ℝ := B
+  let l : ℝ := Real.log b
+  let D : ℝ := (∑ m ∈ Finset.Icc 1 B, B / m : ℕ)
+  let S : ℝ := (∑ m ∈ Finset.Icc 1 B, (2 * (B / m) + 1) : ℕ)
+  have hb₂ : 2 ≤ b := by
+    dsimp only [b]
+    exact_mod_cast hB
+  have hb₀ : 0 ≤ b := by linarith
+  have hb₁ : 1 ≤ b := by linarith
+  have hM : 0 ≤ M := by dsimp [M, c]; positivity
+  have hlhalf : 1 / 2 ≤ l := by
+    have h := Real.log_le_log (by norm_num : (0 : ℝ) < 2) hb₂
+    dsimp only [l]
+    linarith only [h, Real.log_two_gt_d9]
+  have hl₀ : 0 ≤ l := by linarith
+  have hlb : l ≤ b := (Real.log_le_sub_one_of_pos (by linarith : 0 < b)).trans (by linarith)
+  -- Convert Dirichlet's divisor-sum estimate to a bound linear in the box size.
+  have hDiv : (∑ m ∈ Finset.Icc 1 B, (m.divisors.card : ℝ)) = D := by
+    have hnat : ∑ m ∈ Finset.Icc 1 B, m.divisors.card = ∑ m ∈ Finset.Icc 1 B, B / m := by
+      rw [show Finset.Icc 1 B = Finset.Ioc 0 B from Finset.Icc_add_one_left_eq_Ioc 0 B]
+      simpa only [ArithmeticFunction.sigma_zero_apply] using
+        ArithmeticFunction.sum_Ioc_sigma0_eq_sum_div B
+    dsimp only [D]
+    exact_mod_cast hnat
+  have hDir := hC b hb₁
+  have hfloor : ⌊b⌋₊ = B := Nat.floor_natCast B
+  rw [hfloor, hDiv] at hDir
+  have hsqrt : Real.sqrt b ≤ b := Real.sqrt_le_self_iff.mpr (Or.inr hb₁)
+  have hD : |D - b * l| ≤ c * b := calc
+    _ ≤ |D - (b * l + (2 * Real.eulerMascheroniConstant - 1) * b)| +
+          |(2 * Real.eulerMascheroniConstant - 1) * b| := by
+      convert abs_add_le (D - (b * l + (2 * Real.eulerMascheroniConstant - 1) * b))
+        ((2 * Real.eulerMascheroniConstant - 1) * b) using 2; ring
+    _ ≤ |C| * b + |(2 * Real.eulerMascheroniConstant - 1) * b| := by
+      refine add_le_add (hDir.trans ?_) le_rfl
+      exact (mul_le_mul_of_nonneg_right (le_abs_self C) (Real.sqrt_nonneg b)).trans
+        (mul_le_mul_of_nonneg_left hsqrt (abs_nonneg C))
+    _ = c * b := by rw [abs_mul, abs_of_nonneg hb₀]; dsimp only [c]; ring
+  have hS : S = 2 * D + b := by
+    dsimp only [S, D, b]
+    exact_mod_cast (divRunCount_two B).1
+  have hcount : (divRunCount B 2 : ℝ) = 4 * (2 * b + 1) * S ^ 2 - 4 * b ^ 2 := by
+    dsimp only [b, S]
+    exact_mod_cast (divRunCount_two B).2
+  have hS₀ : 0 ≤ S := Nat.cast_nonneg _
+  have herr : |S - 2 * b * l| ≤ M * b := calc
+    _ = |2 * (D - b * l) + b| := by rw [hS]; congr 1; ring
+    _ ≤ 2 * |D - b * l| + b := by
+      simpa only [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), abs_of_nonneg hb₀]
+        using abs_add_le (2 * (D - b * l)) b
+    _ ≤ M * b := by dsimp [M]; linarith
+  have hplus : S + 2 * b * l ≤ (4 + 2 * M) * b * l := by
+    have hl : M * b ≤ 2 * (M * b) * l := by
+      nlinarith only [mul_nonneg (mul_nonneg hM hb₀) (show 0 ≤ l - 1 / 2 by linarith)]
+    linarith only [(abs_le.mp herr).2, hl]
+  have hcoef : 4 * (2 * b + 1) ≤ 12 * b := by linarith
+  have hbl : 1 ≤ b * l := by nlinarith only [mul_nonneg (by linarith : 0 ≤ b - 2) hl₀, hlhalf]
+  rw [hcount]
+  change |4 * (2 * b + 1) * S ^ 2 - 4 * b ^ 2 - 32 * b ^ 3 * l ^ 2| ≤
+    (12 * M * (4 + 2 * M) + 20) * b ^ 3 * l
+  rw [show 4 * (2 * b + 1) * S ^ 2 - 4 * b ^ 2 - 32 * b ^ 3 * l ^ 2 =
+    4 * (2 * b + 1) * (S - 2 * b * l) * (S + 2 * b * l) +
+      16 * b ^ 2 * l ^ 2 + -(4 * b ^ 2) by ring]
+  calc
+    _ ≤ |4 * (2 * b + 1) * (S - 2 * b * l) * (S + 2 * b * l)| +
+        |16 * b ^ 2 * l ^ 2| + |-(4 * b ^ 2)| :=
+      (abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)
+    _ ≤ (12 * b) * (M * b) * ((4 + 2 * M) * b * l) +
+        16 * b ^ 2 * (b * l) + 4 * b ^ 2 * (b * l) := by
+      rw [abs_mul, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 4 * (2 * b + 1)),
+        abs_of_nonneg (by positivity : 0 ≤ S + 2 * b * l),
+        abs_of_nonneg (by positivity : 0 ≤ 16 * b ^ 2 * l ^ 2),
+        abs_neg, abs_of_nonneg (by positivity : 0 ≤ 4 * b ^ 2)]
+      refine add_le_add (add_le_add ?_ ?_) ?_
+      · gcongr
+      · have hsq : l ^ 2 ≤ b * l := by
+          simpa only [pow_two] using mul_le_mul_of_nonneg_right hlb hl₀
+        exact mul_le_mul_of_nonneg_left hsq (by positivity)
+      · simpa only [mul_one] using mul_le_mul_of_nonneg_left hbl (by positivity : 0 ≤ 4 * b ^ 2)
+    _ = _ := by ring
 
 end MetaMathlibExt

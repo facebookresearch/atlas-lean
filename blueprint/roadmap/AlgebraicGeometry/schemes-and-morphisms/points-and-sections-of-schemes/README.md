@@ -6,3 +6,4 @@
 - [Density of rational points over an algebraically closed field](dense-set-of-exists-section-of-is-alg-cl.md)
 - [Morphisms are determined by their values on rational points](ext-of-forall-comp-eq-of-is-alg-closed.md)
 - [Surjective morphisms of finite type lift rational points](exists-comp-eq-of-surjective-of-locally.md)
+- [Points and sections of schemes](is-fraction-ring-stalk-of-closure-mem-ir.md)

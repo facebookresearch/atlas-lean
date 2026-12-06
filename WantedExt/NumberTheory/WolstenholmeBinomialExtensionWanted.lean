@@ -49,41 +49,6 @@ open Polynomial
 
 @[expose] public section
 
-/-- **Congruences for $\binom{tp}{p}$ modulo $p^5$, $p^6$ and $p^7$.** Let $p \ge 11$ be a prime
-and $t$ a natural number. Write $H_{p-1}^{(r)} = \sum_{j=1}^{p-1} 1/j^r$ for the harmonic number of
-order $r$ and $H_{p-1}(1, 1) = \sum_{1 \le i < j \le p-1} 1/(ij)$. For rational numbers $x$, $y$
-and a natural number $s$, write $x \equiv y \pmod{p^s}$ when $x = y$ or $v_p(x - y) \ge s$, where
-$v_p$ is the $p$-adic valuation on $\mathbb{Q}$. Then
-$$\binom{tp}{p} \equiv t + (-t^5 + 2t^4 - t^2) \, p \, H_{p-1}^{(1)} +
-t^3 (t-1)^2 p^2 H_{p-1}(1, 1) \pmod{p^7},$$
-$$\binom{tp}{p} \equiv t + (-t^5 + 2t^4 - t^2) \, p \, H_{p-1}^{(1)} -
-\frac{t^3 (t-1)^2}{2} \, p^2 H_{p-1}^{(2)} \pmod{p^6},$$
-and
-$$\binom{tp}{p} \equiv t + t^2 (t-1) \, p \, H_{p-1}^{(1)} \pmod{p^5}.$$
-
-The double sum $H_{p-1}(1, 1)$ is taken over $i < j$; under this reading the first two
-congruences agree modulo $p^6$.
-
-Source: Walid Kehila, *An Extension of Wolstenholme's Theorem by Binomial
-Coefficients*, INTEGERS 26 (2026), Article A32, Theorem 10
-(`integers-2026-A32-thm-10`). -/
-public theorem_wanted choose_mul_prime_prime_harmonic_congr (p t : ℕ) (hp : p.Prime)
-    (hp11 : 11 ≤ p) :
-    let H1 : ℚ := higherHarmonic (p - 1) 1
-    let H2 : ℚ := higherHarmonic (p - 1) 2
-    let H11 : ℚ := ∑ j ∈ Finset.Icc 1 (p - 1), ∑ i ∈ Finset.Ico 1 j, 1 / ((i : ℚ) * j)
-    let T : ℚ := t
-    let B : ℚ := ((t * p).choose p : ℚ)
-    (B - (T + (-T ^ 5 + 2 * T ^ 4 - T ^ 2) * p * H1 + T ^ 3 * (T - 1) ^ 2 * p ^ 2 * H11) = 0 ∨
-        7 ≤ padicValRat p
-          (B - (T + (-T ^ 5 + 2 * T ^ 4 - T ^ 2) * p * H1 + T ^ 3 * (T - 1) ^ 2 * p ^ 2 * H11))) ∧
-      (B - (T + (-T ^ 5 + 2 * T ^ 4 - T ^ 2) * p * H1 - T ^ 3 * (T - 1) ^ 2 / 2 * p ^ 2 * H2) = 0 ∨
-        6 ≤ padicValRat p
-          (B - (T + (-T ^ 5 + 2 * T ^ 4 - T ^ 2) * p * H1 -
-            T ^ 3 * (T - 1) ^ 2 / 2 * p ^ 2 * H2))) ∧
-      (B - (T + T ^ 2 * (T - 1) * p * H1) = 0 ∨
-        5 ≤ padicValRat p (B - (T + T ^ 2 * (T - 1) * p * H1)))
-
 /-! ### Higher `p`-adic mean value theorem -/
 
 /-! ### The general congruence for `binom(np, kp)` -/
@@ -162,28 +127,6 @@ public theorem_wanted ringChoose_mul_prime_sub_congr_cprime (p m k : ℕ) (n : �
 
 /-! ### Explicit congruences modulo `p^3`, ..., `p^7` -/
 
-/-- **The congruence for $\binom{np}{kp}$ modulo $p^3$.** Let $p \ge 5$ be a prime, let $k$ be a
-natural number and let $n$ be an integer. For an integer $x$ and a natural number $r$ write
-$\binom{x}{r} = x(x-1)\cdots(x-r+1)/r!$, and let $v_p$ be the $p$-adic valuation on
-$\mathbb{Q}$. Let
-$$
-X = \binom{np}{kp} - \binom{n}{k} - \frac{k(n-k)}{2} \binom{n}{k} \left(\binom{2p}{p} - 2\right).
-$$
-Then either $X = 0$, or $\binom{n}{3} \ne 0$ and $v_p(X) \ge 3 + v_p\big(\binom{n}{3}\big)$; that
-is, $X \equiv 0 \pmod{p^{3+v_p(\binom{n}{3})}}$, and $X = 0$ when $\binom{n}{3} = 0$.
-
-The paper allows $n \in \mathbb{Z}_p$; only integers $n$ are covered here.
-
-Source: Walid Kehila, *An Extension of Wolstenholme's Theorem by Binomial
-Coefficients*, INTEGERS 26 (2026), Article A32, Proposition 2
-(`integers-2026-A32-prop-2`). -/
-public theorem_wanted ringChoose_mul_prime_sub_congr_pow_three (p k : ℕ) (n : ℤ) (hp : p.Prime)
-    (hp5 : 5 ≤ p) :
-    let C : ℤ → ℕ → ℚ := fun x r => ((Ring.choose x r : ℤ) : ℚ)
-    let X : ℚ := C (n * p) (k * p) - C n k -
-      (k : ℚ) * (n - k) / 2 * C n k * (((2 * p).choose p : ℚ) - 2)
-    X = 0 ∨ (C n 3 ≠ 0 ∧ 3 + padicValRat p (C n 3) ≤ padicValRat p X)
-
 /-- **The congruence for $\binom{np}{kp}$ modulo $p^4$ via $\binom{2p}{p}$ alone.** Let
 $p \ge 7$ be a prime, let $k$ be a natural number and let $n$ be an integer. For an integer $x$
 and a natural number $r$ write $\binom{x}{r} = x(x-1)\cdots(x-r+1)/r!$, and let $v_p$ be the
@@ -208,37 +151,6 @@ public theorem_wanted ringChoose_mul_prime_sub_congr_pow_four_two_mul (p k : ℕ
     let X : ℚ := C (n * p) (k * p) - C n k -
       (n : ℚ) * k * (n - k) / 4 * C n k * (((2 * p).choose p : ℚ) - 2)
     X = 0 ∨ 4 + padicValRat p (C n 4) ≤ padicValRat p X
-
-/-- **The congruence for $\binom{np}{kp}$ modulo $p^5$.** Let $p \ge 11$ be a prime, let $k$ be a
-natural number and let $n$ be an integer. For an integer $x$ and a natural number $r$ write
-$\binom{x}{r} = x(x-1)\cdots(x-r+1)/r!$, and let $v_p$ be the $p$-adic valuation on
-$\mathbb{Q}$. Put $C_{00} = -(k^2 - kn + 2n^2 - 15n + 35)/6$, $C_{21} = (n-4)(n-3)/2$,
-$C_{31} = (n-2)(4-n)/3$, $C_{41} = (2k^2 - 2kn + n^2 - 3n + 4)/12$ and
-$C_{42} = (n-k-1)(k-1)/12$, and let
-$$
-X = \binom{np}{kp} - \binom{n}{k} - \frac{k(n-k)}{2} \binom{n}{k} \Big(C_{00} +
-C_{21} \binom{2p}{p} + C_{31} \binom{3p}{p} + C_{41} \binom{4p}{p} + C_{42} \binom{4p}{2p}\Big).
-$$
-Then either $X = 0$, or $\binom{n}{5} \ne 0$ and $v_p(X) \ge 5 + v_p\big(\binom{n}{5}\big)$; that
-is, $X \equiv 0 \pmod{p^{5+v_p(\binom{n}{5})}}$, and $X = 0$ when $\binom{n}{5} = 0$.
-
-The paper allows $n \in \mathbb{Z}_p$; only integers $n$ are covered here.
-
-Source: Walid Kehila, *An Extension of Wolstenholme's Theorem by Binomial
-Coefficients*, INTEGERS 26 (2026), Article A32, Proposition 4
-(`integers-2026-A32-prop-4`). -/
-public theorem_wanted ringChoose_mul_prime_sub_congr_pow_five (p k : ℕ) (n : ℤ) (hp : p.Prime)
-    (hp11 : 11 ≤ p) :
-    let C : ℤ → ℕ → ℚ := fun x r => ((Ring.choose x r : ℤ) : ℚ)
-    let b : ℕ → ℕ → ℚ := fun j i => ((j * p).choose (i * p) : ℚ)
-    let N : ℚ := n
-    let K : ℚ := k
-    let X : ℚ := C (n * p) (k * p) - C n k -
-      K * (N - K) / 2 * C n k *
-        (-(K ^ 2 - K * N + 2 * N ^ 2 - 15 * N + 35) / 6 + (N - 4) * (N - 3) / 2 * b 2 1 +
-          (N - 2) * (4 - N) / 3 * b 3 1 + (2 * K ^ 2 - 2 * K * N + N ^ 2 - 3 * N + 4) / 12 * b 4 1 +
-          (N - K - 1) * (K - 1) / 12 * b 4 2)
-    X = 0 ∨ (C n 5 ≠ 0 ∧ 5 + padicValRat p (C n 5) ≤ padicValRat p X)
 
 /-- **The congruence for $\binom{np}{kp}$ modulo $p^6$.** Let $p \ge 11$ be a prime, let $k$ be a
 natural number and let $n$ be an integer. For an integer $x$ and a natural number $r$ write

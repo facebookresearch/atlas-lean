@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Computability/TuringMachine/Cleanup.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b511e3f5a83b1066110a85b12129c47fd21f800054631fc714d02a489d11468f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "765d69dc9b7a333d99ad85d29186c5366b8279ff0a7f72cd5c40d261f377d7a3"}
+  ]
+}

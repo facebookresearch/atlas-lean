@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/BonseSequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a62110f40026f094de48dce94c6ab9205138a59b5a2544590d1e0d8290216db3", "rationale": "Moved from WantedExt/NumberTheory/BonseSequenceWanted.lean when the non-Bonse criterion was proved, preserving the names and statements. The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/BonseSequenceWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the Bonse sufficient condition in the same module, preserving its statement and docstring from the wanted declaration. The backport is still owed. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
+  ]
+}

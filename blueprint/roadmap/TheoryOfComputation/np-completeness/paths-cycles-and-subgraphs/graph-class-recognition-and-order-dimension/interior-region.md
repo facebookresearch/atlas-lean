@@ -1,3 +1,4 @@
 # Interior of a rectangle
 
-The open region $(x_1, x_2) \times (y_1, y_2)$.
+The interior of a rectangle `(x₁, x₂, y₁, y₂)` with real coordinates: the open region
+`(x₁, x₂) × (y₁, y₂)` of `ℝ × ℝ`.

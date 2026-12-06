@@ -231,12 +231,19 @@ def rfp_RootedArmDivergence (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) : Prop 
       x ≠ y → Connected d ω x y → rank x < rank y →
       ¬ fsp_sameArm ω y (b x) (b y))
 
-lemma rfp_rootedSingleCutSeparation_of_armDivergence (ω : ConfigSpace (Sym2 (Site d)))
-    (n : ℕ) (h : rfp_RootedArmDivergence ω n) :
-    fcc_RootedSingleCutSeparation ω n := by
-  obtain ⟨b, rank, hbdata, hrank, hdiv⟩ := h
-  refine ⟨b, rank, hbdata, hrank, ?_⟩
-  intro x hxbox htri y hybox htriy hxy hconn hlt
+/-- Rooted arm divergence is equivalent to rooted single-cut separation. Both conditions use the
+same witnesses: for each trifurcation `x` in the box `B_n`, `b x` lies in `B_n`, is connected to
+`x`, and has an infinite cluster after all trifurcations in `B_n` are removed. The `rank`
+distinguishes distinct connected trifurcations in `B_n`. For each such pair `x`, `y` with
+`rank x < rank y`, the ends `b x` and `b y` lie in different arms at `y` if and only if they are
+disconnected after removing `y`. -/
+private lemma rfp_rootedArmDivergence_iff_rootedSingleCutSeparation (ω : ConfigSpace (Sym2 (Site d)))
+    (n : ℕ) : rfp_RootedArmDivergence ω n ↔ fcc_RootedSingleCutSeparation ω n := by
+  refine exists_congr fun b => exists_congr fun rank => ?_
+  refine and_congr_right fun hbdata => and_congr_right fun _ => ?_
+  refine forall₂_congr fun x hxbox => forall_congr' fun htri => ?_
+  refine forall₂_congr fun y hybox => forall_congr' fun htriy => ?_
+  refine forall_congr' fun _ => forall_congr' fun hconn => forall_congr' fun _ => ?_
   have hyT : y ∈ tfc_trifFinset ω n := tfc_mem_trifFinset.mpr ⟨hybox, htriy⟩
   have hbxnotin : b x ∉ tfc_trifFinset ω n :=
     stac_infiniteCluster_notMem (tfc_trifFinset ω n) ω (hbdata x hxbox htri).2.2
@@ -246,8 +253,13 @@ lemma rfp_rootedSingleCutSeparation_of_armDivergence (ω : ConfigSpace (Sym2 (Si
   have hne_y_by : y ≠ b y := fun heq => hbynotin (heq ▸ hyT)
   have hy_bx : Connected d ω y (b x) := hconn.symm.trans (hbdata x hxbox htri).2.1
   have hy_by : Connected d ω y (b y) := (hbdata y hybox htriy).2.1
-  exact fsp_sep_of_notSameArm ω hy_bx hne_y_bx hy_by hne_y_by
-    (hdiv x hxbox htri y hybox htriy hxy hconn hlt)
+  exact ⟨fsp_sep_of_notSameArm ω hy_bx hne_y_bx hy_by hne_y_by,
+    fcc_notSameArm_of_singleCut ω hy_bx hne_y_bx hy_by hne_y_by⟩
+
+lemma rfp_rootedSingleCutSeparation_of_armDivergence (ω : ConfigSpace (Sym2 (Site d)))
+    (n : ℕ) (h : rfp_RootedArmDivergence ω n) :
+    fcc_RootedSingleCutSeparation ω n :=
+  (rfp_rootedArmDivergence_iff_rootedSingleCutSeparation ω n).1 h
 
 lemma rfp_rootedArmDivergence_of_noTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hno : ∀ x, x ∈ box d n → ¬ IsTrifurcation d ω x) :
@@ -308,23 +320,10 @@ lemma rfp_rootedArmDivergence_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : �
     (hcy : ∀ i, lx (b (y i)) = i)
     {j₀ : Fin 3} (hcx : lx (b x₀) = j₀)
     (hcentral : ly j₀ (b x₀) ≠ ly j₀ (b (y j₀))) :
-    rfp_RootedArmDivergence ω n := by
-  obtain ⟨b', rank, hbdata', hrank, hsep⟩ :=
-    fcc_rootedSingleCutSeparation_of_claw ω n x₀ y lx ly hx0box htri0 hydata hyinj hlyf hGstar
-      hsingle b hbdata hcy hcx hcentral
-  refine ⟨b', rank, hbdata', hrank, ?_⟩
-  intro x hxbox htri y' hy'box htriy' hxy hconn hlt
-  have hy'T : y' ∈ tfc_trifFinset ω n := tfc_mem_trifFinset.mpr ⟨hy'box, htriy'⟩
-  have hbxnotin : b' x ∉ tfc_trifFinset ω n :=
-    stac_infiniteCluster_notMem (tfc_trifFinset ω n) ω (hbdata' x hxbox htri).2.2
-  have hbynotin : b' y' ∉ tfc_trifFinset ω n :=
-    stac_infiniteCluster_notMem (tfc_trifFinset ω n) ω (hbdata' y' hy'box htriy').2.2
-  have hne_y_bx : y' ≠ b' x := fun heq => hbxnotin (heq ▸ hy'T)
-  have hne_y_by : y' ≠ b' y' := fun heq => hbynotin (heq ▸ hy'T)
-  have hy_bx : Connected d ω y' (b' x) := hconn.symm.trans (hbdata' x hxbox htri).2.1
-  have hy_by : Connected d ω y' (b' y') := (hbdata' y' hy'box htriy').2.1
-  exact fcc_notSameArm_of_singleCut ω hy_bx hne_y_bx hy_by hne_y_by
-    (hsep x hxbox htri y' hy'box htriy' hxy hconn hlt)
+    rfp_RootedArmDivergence ω n :=
+  (rfp_rootedArmDivergence_iff_rootedSingleCutSeparation ω n).2
+    (fcc_rootedSingleCutSeparation_of_claw ω n x₀ y lx ly hx0box htri0 hydata hyinj hlyf hGstar
+      hsingle b hbdata hcy hcx hcentral)
 
 lemma rfp_rootedSpanningForest_of_coverArmDivergence (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hcov : fcc_ThreeArmCover ω n) (hdiv : rfp_RootedArmDivergence ω n) :
