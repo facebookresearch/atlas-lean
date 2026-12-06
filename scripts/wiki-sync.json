@@ -3890,6 +3890,7 @@
 "CSLibExt.MachineLearning.GeneralizationBounds.risk": "0d9403aef8b29506",
 "CSLibExt.MachineLearning.GeneralizationBounds.risk_approximation_estimation_decomposition": "6ed710ed349ac999",
 "CSLibExt.MachineLearning.GeneralizationBounds.risk_le_add_two_mul_of_forall_abs_sub_le": "f514fd8fcd8b8a00",
+"CSLibExt.MachineLearning.GeneralizationBounds.sampleCompressionValidationRisk": "16b3f721b084aa39",
 "CSLibExt.MachineLearning.GeneralizationBounds.sampleCompression_generalization": "3c4341830f0b2bc5",
 "CSLibExt.MachineLearning.GeneralizationBounds.sgmIterate": "9763b9c8c707dd24",
 "CSLibExt.MachineLearning.GeneralizationBounds.sgmOutput": "072b75de8f54a470",
