@@ -26,7 +26,7 @@ where $\mathrm{hz}_A(\beta)$ is the homozygosity of amino acid $A$, the quantity
 
 For $i\in B\subseteq A$ the Radon–Nikodym derivative is $dr/dr^M=N^\beta(A)\,r_B/q_A$. Summing $r_B\log(N^\beta(A)r_B/q_A)$ over $B\subseteq A$ and $A\in\alpha$ gives $h(\alpha,q)-h(\beta,r)+\sum_A q_A\log N^\beta(A)$, which is $\Delta^q(\beta,r)$. The $\chi^2$ bound follows by expanding $\sum_B r^M_B\,(dr/dr^M-1)^2$. Because $q$ is held fixed, $\Delta$ removes amino-acid composition and compares synonymous codon bias across chromosomes; the maximum entropy step is Jensen's inequality for the concave map $x\mapsto -x\log x$ on each amino-acid block.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Gibbs' inequality](../../../../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/sum-mul-log-div-nonneg.md)
 
