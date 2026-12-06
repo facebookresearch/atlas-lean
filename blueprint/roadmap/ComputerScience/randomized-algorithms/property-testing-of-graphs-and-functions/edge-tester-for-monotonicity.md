@@ -6,7 +6,9 @@ For $f : \{0,1\}^n \to \{0,1\}$ let an edge $\{x, x \oplus e_i\}$ with $x_i = 0$
 
 Sorting operators: for each direction $i$, swapping the values on violated edges in direction $i$ does not increase the number of violated edges in other directions. Applying them for all directions makes $f$ monotone after changing at most $2$ values per violated edge, so the distance is at most $2 \cdot \#\text{violated}/2^n$, which yields the bound up to the constant in the number of edges $n 2^{n-1}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Relative Hamming distance on the Boolean cube](../../../TheoryOfComputation/pcp-and-inapproximability/blum-luby-rubinfeld-linearity-test/bool-dist.md)
 
