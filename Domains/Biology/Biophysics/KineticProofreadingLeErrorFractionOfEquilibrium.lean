@@ -23,12 +23,12 @@ equilibrium identities, leaving a positive product.
 
 Sources: J. J. Hopfield, "Kinetic proofreading: a new mechanism for reducing errors in
 biosynthetic processes requiring high specificity", Proc. Natl. Acad. Sci. USA 71 (1974)
-4135–4139, Eqs. [1]–[6]; Eqs. [9]–[10] for the driven scheme, which is not stated.
+4135–4139, Eqs. [4]–[6].
 -/
 
 @[expose] public section
 
-namespace WantedExt.Biology.Biophysics.KineticProofreadingWanted
+namespace Domains.Biology.Biophysics.KineticProofreading
 
 /-- The error fraction of scheme [4] (Eq. [5]). -/
 noncomputable def errorFraction (kC kD kOnC kOnD m' m lC lD l'C l'D W : ℝ) : ℝ :=
@@ -77,4 +77,4 @@ public theorem le_errorFraction_of_equilibrium (kOn kC kD m' lC lD l' W : ℝ) (
   apply (div_le_div_iff₀ hkD (mul_pos hd hA)).mpr
   exact sub_nonneg.mp (hid.symm ▸ le_of_lt (mul_pos (mul_pos hW hgap) hfactor))
 
-end WantedExt.Biology.Biophysics.KineticProofreadingWanted
+end Domains.Biology.Biophysics.KineticProofreading
