@@ -890,7 +890,7 @@ public theorem secondOrderGenValue_lucasU (p : ℤ) (hp : p ≠ 0) :
     · refine ⟨n, ?_⟩
       rw [hU n, hU (n + 1)]
       simpa using hk
-    · -- `m = -(n + 1)` with `m ≠ -1`, so `n ≥ 1`. Then `G(A_{-n-1} / A_{-n}) = G(A_{n-1} / A_n)`!
+    · -- `m = -(n + 1)` with `m ≠ -1`, so `n ≥ 1`. Then `G(A_{-n-1} / A_{-n}) = G(A_n / A_{n+1})`.
       have hn1 : 1 ≤ n := by
         by_contra h0
         have : n = 0 := by omega
