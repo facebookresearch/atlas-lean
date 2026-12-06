@@ -7,4 +7,4 @@ collects the terms that do not depend on the doses, `A` and `B` are the exposure
 
 ## Sources
 
-- Kidane, Motayed and Wang (2026), "Optimal chemo–immunotherapy scheduling", arXiv:2609.11213, Section 3.
+- Kidane, Motayed and Wang (2026), "Optimal chemo–immunotherapy scheduling", Discrete and Continuous Dynamical Systems - B 38, 280–302; arXiv:2609.11213, Section 3.

@@ -6,4 +6,4 @@ treatment channel with exposure weight `a` and switching potential `φ`:
 
 ## Sources
 
-- Kidane, Motayed and Wang (2026), "Optimal chemo–immunotherapy scheduling", arXiv:2609.11213, Section 3.
+- Kidane, Motayed and Wang (2026), "Optimal chemo–immunotherapy scheduling", Discrete and Continuous Dynamical Systems - B 38, 280–302; arXiv:2609.11213, Section 3.

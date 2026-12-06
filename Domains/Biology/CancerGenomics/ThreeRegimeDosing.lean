@@ -38,7 +38,7 @@ treatment channel with exposure weight `a` and switching potential `φ`:
 `a w + φ w / (1 + w)`, with the convention `x / 0 = 0`.
 
 Source: Kidane, Motayed and Wang (2026), "Optimal chemo–immunotherapy scheduling",
-arXiv:2609.11213, Section 3. -/
+Discrete and Continuous Dynamical Systems - B 38, 280–302; arXiv:2609.11213, Section 3. -/
 noncomputable def channelObjective (a φ w : ℝ) : ℝ :=
   a * w + φ * w / (1 + w)
 
@@ -47,7 +47,7 @@ noncomputable def channelObjective (a φ w : ℝ) : ℝ :=
 `-1 + √(-φ / a)`.
 
 Source: Kidane, Motayed and Wang (2026), "Optimal chemo–immunotherapy scheduling",
-arXiv:2609.11213, Proposition 1. -/
+Discrete and Continuous Dynamical Systems - B 38, 280–302; arXiv:2609.11213, Proposition 1. -/
 noncomputable def optimalDose (a φ m : ℝ) : ℝ :=
   if -a ≤ φ then 0
   else if φ ≤ -a * (1 + m) ^ 2 then m
@@ -63,7 +63,8 @@ of: `w ∈ [0, m]`; `w` minimizes `f` on `[0, m]`; `w = 0` if `φ ≥ -a`; if
 the derivative of `f` has derivative `-2 φ / (1 + q)³`.
 
 Source: Kidane, Motayed and Wang (2026), "Optimal chemo–immunotherapy scheduling",
-arXiv:2609.11213, Proposition 1 and its proof. -/
+Discrete and Continuous Dynamical Systems - B 38, 280–302; arXiv:2609.11213, Proposition 1
+and its proof. -/
 def ChannelMinimizerSpec (a φ m : ℝ) : Prop :=
   let w := optimalDose a φ m
   w ∈ Set.Icc 0 m ∧
@@ -88,7 +89,7 @@ collects the terms that do not depend on the doses, `A` and `B` are the exposure
 `Φu` and `Φv` the switching potentials.
 
 Source: Kidane, Motayed and Wang (2026), "Optimal chemo–immunotherapy scheduling",
-arXiv:2609.11213, Section 3. -/
+Discrete and Continuous Dynamical Systems - B 38, 280–302; arXiv:2609.11213, Section 3. -/
 noncomputable def hamiltonian (C A B Φu Φv : ℝ) (dose : ℝ × ℝ) : ℝ :=
   C + channelObjective A Φu dose.1 + channelObjective B Φv dose.2
 
