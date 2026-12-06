@@ -35,8 +35,8 @@ at two interstitial-fluid sites, each exchanging passively with plasma via
 `C1 = C2 = CP = 0` before `t = 0`. Parameters are uniquely identifiable from an
 output if distinct parameter values give distinct outputs.
 
-With a single site, the rate and `CP` are not uniquely identifiable from one profile
-alone: every nonzero site profile also arises from a different plasma profile.
+With a single site, every nonzero site profile also arises, for some rate, from a different
+plasma profile.
 With both sites, `k1`, `k2` and `CP` are uniquely identifiable from the ordered
 pair `(C1, C2)` among parameter values with `k1 ≠ k2` and `C1 ≠ C2`: two such
 parameter sets giving the same pair coincide. The zero input gives zero outputs for
@@ -45,7 +45,9 @@ every pair of rates, and under `k1 ≠ k2` the profiles differ exactly when `CP 
 The plasma profile carries no regularity hypothesis, so it may jump at onset as in
 the source's bolus and sum-of-exponentials profiles; the site profiles are
 continuous with zero initial values and satisfy the exchange equation as a right
-derivative at every time.
+derivative at every time. Erdal et al. state Theorem 2 for the profiles of their Eq. (2);
+here any plasma profile is allowed, the exchange equation is read as a right derivative, and
+the single-site part is stated for every nonzero output.
 
 Source: M. K. Erdal, T. E. Kippin, J. P. Hespanha, K. W. Plaxco, "Methods of
 estimating plasma pharmacokinetics from minimally invasive, high temporal resolution
