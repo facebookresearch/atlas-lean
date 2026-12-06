@@ -41,9 +41,11 @@ stochastic monotonicity of the binomial family in its success probability.
 * W. Feller, *An Introduction to Probability Theory and Its Applications*, vol. I, 3rd ed.,
   Wiley (1968) (the binomial distribution).
 * T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, *Moran-type bounds for the fixation
-  probability in a frequency-dependent Wright–Fisher model*, arXiv:1609.00838 (2016), proof of
-  Proposition 3.6(ii) (the binomial distribution functions decrease in the success
-  probability).
+  probability in a frequency-dependent Wright–Fisher model*, J. Math. Biol. 76 (2018), 1–35,
+  <https://doi.org/10.1007/s00285-017-1137-2>, a proof step of Theorem 5 (Section 5.2): its
+  coupling realises binomial variables with success probabilities `η ≤ ξ` as sums of Bernoulli
+  indicators of the same uniform variables, so that the binomial laws increase stochastically in
+  the success probability.
 -/
 
 @[expose] public section
@@ -128,8 +130,9 @@ theorem hasDerivAt_sum_binomial_mul (n : ℕ) (h : ℕ → ℝ) (p : ℝ) :
 `p ↦ ∑_{j=0}^{n} C(n, j) p^j (1 - p)^(n - j) h j` is monotone on `[0, 1]`: the binomial laws
 increase in the usual stochastic order as the success probability increases.
 
-Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, arXiv:1609.00838 (2016),
-proof of Proposition 3.6(ii), for the binomial distribution functions; derived here from Abel
+Source: T. Chumley, O. Aydogmus, A. Matzavinos and A. Roitershtein, J. Math. Biol. 76 (2018),
+1–35, a proof step of Theorem 5 (Section 5.2), whose coupling orders binomial variables with
+ordered success probabilities; derived here from Abel
 summation and the monotonicity of the upper tails (`ProbabilityTheory.monotoneOn_binomTail`). -/
 theorem monotoneOn_sum_binomial_mul {n : ℕ} {h : ℕ → ℝ} (hmono : ∀ k < n, h k ≤ h (k + 1)) :
     MonotoneOn
