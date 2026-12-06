@@ -28,20 +28,27 @@ readings (standard, `…_of_slices`, `…_carrier`; see "Mechanism classes" belo
 
 ## Main results
 
+Below, `Rev(p, x) = ∫ ∑ᵢ xᵢ` is the expected revenue of one mechanism `(p, x)` of the class;
+each statement bounds that number for every such mechanism (no supremum over mechanisms is
+formed).
+
 * `integral_sum_payment_le_two_mul_eagerReserve`: if each bidder's revenue curve attains its
-  maximum on `(0, 1]` at a largest maximizer `m i`, then
-  `OPT ≤ 2 · Rev(eagerReserve n r)` with `r i = quantilePrice (ν i) (m i)`, a monopoly price.
-* `exists_monopolyReserve_two_mul`, `exists_monopolyReserve_two_mul_of_bounded`: such monopoly
-  reserves exist whenever every monopoly revenue is attained, in particular for bounded supports
-  (stated for the standard reading).
+  maximum on `(0, 1]` and `m i` is its largest maximizing quantile, then
+  `Rev(p, x) ≤ 2 · Rev(eagerReserve n r)` with `r i = quantilePrice (ν i) (m i)`, the price at
+  the largest maximizing quantile. That price is a monopoly price; it need not be the largest
+  monopoly price.
+* `exists_monopolyReserve_two_mul`, `exists_monopolyReserve_two_mul_of_bounded`: such reserves
+  exist whenever every monopoly revenue is attained, in particular for bounded supports; one
+  reserve vector serves every mechanism of the standard reading.
 * `exists_reserve_two_mul_add` (standard reading), `exists_reserve_two_mul_add_of_slices`,
-  `exists_reserve_two_mul_add_carrier`: for every law and `ε > 0`, some reserve vector `r ≥ 0`
-  gives `OPT ≤ 2 · Rev(r) + ε`.
+  `exists_reserve_two_mul_add_carrier`: for every mechanism of the class and every `ε > 0`, some
+  reserve vector `r ≥ 0` gives `Rev(p, x) ≤ 2 · Rev(eagerReserve n r) + ε`.
 * `integral_sum_payment_le_two_mul_personalizedReserveBenchmark`:
-  `OPT ≤ 2 · personalizedReserveBenchmark (Measure.pi ν)`, a genuine supremum of expected
-  revenues (`isLUB_personalizedReserveBenchmark_of_isRegular`). The benchmark need not be
-  attained by any reserve vector: the nonattainment test proves this for one bidder with a
-  concrete regular law that has no monopoly price. No general nonattainment statement is made.
+  `Rev(p, x) ≤ 2 · personalizedReserveBenchmark (Measure.pi ν)`, the supremum of eager-reserve
+  revenues over reserve vectors `r ≥ 0` (`isLUB_personalizedReserveBenchmark_of_isRegular`). The
+  benchmark need not be attained by any reserve vector: the nonattainment test proves this for one
+  bidder with a concrete regular law that has no monopoly price. No general nonattainment
+  statement is made.
 
 ## Relation to Hartline and Roughgarden
 
@@ -68,8 +75,10 @@ They are not the paper's theorem.
   `gᵢ ≤ price`, `gᵢ ≥ 0` above the reserve and `gᵢ > 0` only above it
   (`integral_sum_payment_le_two_mul_add_of_virtualBound`).
 * With a monopoly quantile, `gᵢ = Rᵢ'`. On an atom the price is constant on a quantile interval
-  and the revenue curve is linear there; taking the *largest* maximizer makes the sign condition
-  hold on an atom straddling the monopoly quantile (`rightSlope_nonneg_of_reserve_le`). Without a
+  and the revenue curve is linear there; taking the *largest* maximizing quantile makes the sign
+  condition hold, at every interior quantile other than that maximizer, on an atom straddling it
+  (`rightSlope_nonneg_of_reserve_le`; at the maximizer itself the right slope can be negative, a
+  single quantile that the almost-everywhere conditions ignore). Without a
   monopoly quantile the revenue curve is antitone (`antitoneOn_revenueCurve_of_not_attained`),
   `gᵢ` drops `Rᵢ'` below the sale quantile of a large reserve, and the error vanishes as the
   reserve grows (`exists_reserve_error_lt`).
@@ -82,7 +91,7 @@ They are not the paper's theorem.
 -/
 
 open MeasureTheory Set Filter Topology
-open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw (rightSlope)
+open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw (rightSlope quantileLaw)
 open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 open MathlibExt.GameTheory.MechanismDesign.SingleParameter (interimAlloc interimPayment
   truthfulUtility IsIncentiveCompatibleOn)
@@ -95,6 +104,8 @@ section Slopes
 
 variable {g : ℝ → ℝ}
 
+/-- For `g` concave on `(0, 1]`, `0 < u < 1` and `u < z ≤ 1`, the chord slope from `u` to `z` is
+at most the right slope of `g` at `u`. -/
 theorem slope_le_rightSlope (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) g) {u z : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1)
     (huz : u < z) (hz : z ≤ 1) : (g z - g u) / (z - u) ≤ rightSlope g u := by
   have hd := hasDerivWithinAt_rightSlope hg hu
@@ -108,6 +119,8 @@ theorem slope_le_rightSlope (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) g) {u z : ℝ}
   rw [slope_def_field]
   exact h
 
+/-- For `g` concave on `(0, 1]`, `0 < u < 1` and `0 < w < u`, the right slope of `g` at `u` is
+at most the chord slope from `w` to `u`. -/
 theorem rightSlope_le_slope (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) g) {w u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1)
     (hw : 0 < w) (hwu : w < u) : rightSlope g u ≤ (g u - g w) / (u - w) := by
   have hd := hasDerivWithinAt_rightSlope hg hu
@@ -125,7 +138,8 @@ section Bidder
 
 variable {μ : Measure ℝ} [IsProbabilityMeasure μ]
 
-/-- **The virtual value is at most the value**, at every interior quantile. -/
+/-- **The virtual value is at most the value.** For a regular probability law on `[0, ∞)` and
+`0 < u < 1`, the right slope of the revenue curve at `u` is at most `quantilePrice μ u`. -/
 theorem rightSlope_le_quantilePrice (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) {u : ℝ}
     (hu : u ∈ Ioo (0 : ℝ) 1) : rightSlope (revenueCurve μ) u ≤ quantilePrice μ u := by
   set R := revenueCurve μ
@@ -151,6 +165,8 @@ theorem rightSlope_le_quantilePrice (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) 
 variable {m : ℝ}
 
 omit [IsProbabilityMeasure μ] in
+/-- For a regular law and a maximizing quantile `m ∈ (0, 1]` of its revenue curve, the right slope
+is nonnegative at every `u ∈ (0, 1)` with `u < m`. -/
 theorem rightSlope_nonneg_of_lt_max (hreg : IsRegular μ) (hm : m ∈ Ioc (0 : ℝ) 1)
     (hmax : ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve μ q ≤ revenueCurve μ m) {u : ℝ}
     (hu : u ∈ Ioo (0 : ℝ) 1) (hum : u < m) : 0 ≤ rightSlope (revenueCurve μ) u := by
@@ -160,6 +176,8 @@ theorem rightSlope_nonneg_of_lt_max (hreg : IsRegular μ) (hm : m ∈ Ioc (0 : �
   linarith
 
 omit [IsProbabilityMeasure μ] in
+/-- For a regular law and a maximizing quantile `m ∈ (0, 1]` of its revenue curve, the right slope
+is nonpositive at every `u ∈ (0, 1)` with `m < u`. -/
 theorem rightSlope_nonpos_of_max_lt (hreg : IsRegular μ) (hm : m ∈ Ioc (0 : ℝ) 1)
     (hmax : ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve μ q ≤ revenueCurve μ m) {u : ℝ}
     (hu : u ∈ Ioo (0 : ℝ) 1) (hmu : m < u) : rightSlope (revenueCurve μ) u ≤ 0 := by
@@ -168,8 +186,13 @@ theorem rightSlope_nonpos_of_max_lt (hreg : IsRegular μ) (hm : m ∈ Ioc (0 : �
     div_nonpos_of_nonpos_of_nonneg (by linarith [hmax u ⟨hu.1, hu.2.le⟩]) (by linarith)
   linarith
 
-/-- **Sign condition.** With the largest maximizer `m` and reserve `quantilePrice μ m`, a
-quantile whose price reaches the reserve has a nonnegative virtual value. -/
+/-- **Sign condition.** Let `m ∈ (0, 1]` be the largest maximizing quantile of a regular revenue
+curve and take the reserve `quantilePrice μ m`. At every `u ∈ (0, 1)` with `u ≠ m` whose price
+reaches the reserve (`quantilePrice μ m ≤ quantilePrice μ u`), the right slope is nonnegative.
+The exclusion `u ≠ m` is needed: for the triangular law with top value `1` and scale `1`, the
+revenue curve is `min(q, 1 - q)`, its largest maximizer is `1/2`, the price there equals the
+reserve, and the right slope there is `-1`. The factor-two proof uses this condition only almost
+everywhere, so the single quantile `m` does not matter there. -/
 theorem rightSlope_nonneg_of_reserve_le (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ)
     (hm : m ∈ Ioc (0 : ℝ) 1) (hmax : ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve μ q ≤ revenueCurve μ m)
     (hstrict : ∀ q ∈ Ioc (0 : ℝ) 1, m < q → revenueCurve μ q < revenueCurve μ m) {u : ℝ}
@@ -185,8 +208,9 @@ theorem rightSlope_nonneg_of_reserve_le (h0 : μ (Iio 0) = 0) (hreg : IsRegular 
     rw [revenueCurve, revenueCurve, heq] at hlt
     nlinarith
 
-/-- **Positivity condition.** A positive virtual value occurs only at quantiles whose price
-reaches the reserve. -/
+/-- **Positivity condition.** Let `m ∈ (0, 1]` be a maximizing quantile of a regular revenue curve.
+At every `u ∈ (0, 1)` with `u ≠ m` and a positive right slope, the price reaches the reserve:
+`quantilePrice μ m ≤ quantilePrice μ u`. -/
 theorem reserve_le_of_rightSlope_pos (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ)
     (hm : m ∈ Ioc (0 : ℝ) 1) (hmax : ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve μ q ≤ revenueCurve μ m)
     {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) (hum : u ≠ m) (hpos : 0 < rightSlope (revenueCurve μ) u) :
@@ -195,7 +219,8 @@ theorem reserve_le_of_rightSlope_pos (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ)
   · exact antitoneOn_quantilePrice h0 ⟨hu.1, hu.2.le⟩ hm h.le
   · exact absurd (rightSlope_nonpos_of_max_lt hreg hm hmax hu h) (not_le.mpr hpos)
 
-/-- The revenue curve of a regular law is continuous within `(0, 1]`. -/
+/-- The revenue curve of a regular probability law on `[0, ∞)` is continuous within `(0, 1]` at
+every point of `(0, 1]`. -/
 theorem continuousWithinAt_revenueCurve (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) {q : ℝ}
     (hq : q ∈ Ioc (0 : ℝ) 1) : ContinuousWithinAt (revenueCurve μ) (Ioc 0 1) q := by
   rcases eq_or_lt_of_le hq.2 with h | h
@@ -205,8 +230,9 @@ theorem continuousWithinAt_revenueCurve (h0 : μ (Iio 0) = 0) (hreg : IsRegular 
   · exact ((continuousOn_revenueCurve_Ioo hreg).continuousAt
       (Ioo_mem_nhds hq.1 h)).continuousWithinAt
 
-/-- **A largest maximizer exists** when the supremum of a regular revenue curve on `(0, 1]` is
-attained. -/
+/-- **A largest maximizing quantile exists** when a regular revenue curve attains its supremum on
+`(0, 1]`: some `m ∈ (0, 1]` maximizes it there and every larger quantile in `(0, 1]` earns
+strictly less. -/
 theorem exists_largest_maximizer (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) {m₀ : ℝ}
     (hm₀ : m₀ ∈ Ioc (0 : ℝ) 1) (hmax₀ : ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve μ q ≤ revenueCurve μ m₀) :
     ∃ m ∈ Ioc (0 : ℝ) 1, (∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve μ q ≤ revenueCurve μ m) ∧
@@ -233,7 +259,9 @@ theorem exists_largest_maximizer (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) {m�
   have : q ≤ m := le_csSup hbdd ⟨hq, heq⟩
   linarith
 
-/-- **Bounded support: the supremum is attained.** -/
+/-- **Bounded support: the supremum is attained.** If no price above `B` sells
+(`acceptProb μ p = 0` for `p > B`), the regular revenue curve has a maximizing quantile in
+`(0, 1]`. -/
 theorem exists_maximizer_of_bounded (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) {B : ℝ}
     (hB : ∀ p, B < p → acceptProb μ p = 0) :
     ∃ m₀ ∈ Ioc (0 : ℝ) 1, ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve μ q ≤ revenueCurve μ m₀ := by
@@ -271,7 +299,10 @@ theorem exists_maximizer_of_bounded (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) 
     exact ⟨1, ⟨one_pos, le_rfl⟩, fun q hq =>
       (hpos q hq).trans (revenueCurve_nonneg_of_mem h0 ⟨one_pos, le_rfl⟩)⟩
 
-/-- The monopoly reserve of a largest maximizer is a monopoly price. -/
+/-- **The price at a maximizing quantile is a monopoly price.** If `m ∈ (0, 1]` maximizes the
+revenue curve on `(0, 1]`, then `p * acceptProb μ p ≤ quantilePrice μ m * acceptProb μ
+(quantilePrice μ m)` for every price `p`. This holds for every maximizing quantile, not only the
+largest. -/
 theorem mul_acceptProb_le_quantilePrice_max (h0 : μ (Iio 0) = 0) {m : ℝ}
     (hm : m ∈ Ioc (0 : ℝ) 1)
     (hmax : ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve μ q ≤ revenueCurve μ m) (p : ℝ) :
@@ -285,9 +316,8 @@ theorem mul_acceptProb_le_quantilePrice_max (h0 : μ (Iio 0) = 0) {m : ℝ}
   · exact (mul_acceptProb_le_revenueCurve.trans
       (hmax _ ⟨h, acceptProb_le_one p⟩)).trans hrhs
 
-/-- **Without a monopoly quantile the revenue curve is antitone.** If the supremum of a regular
-revenue curve on `(0, 1]` is not attained, the curve is antitone there (its supremum is its limit
-at quantile `0+`). -/
+/-- **Without a monopoly quantile the revenue curve is antitone.** If a regular revenue curve does
+not attain its supremum on `(0, 1]`, it is antitone on `(0, 1]`. -/
 theorem antitoneOn_revenueCurve_of_not_attained (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ)
     (hna : ¬ ∃ m₀ ∈ Ioc (0 : ℝ) 1, ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve μ q ≤ revenueCurve μ m₀) :
     AntitoneOn (revenueCurve μ) (Ioc 0 1) := by
@@ -326,6 +356,8 @@ theorem antitoneOn_revenueCurve_of_not_attained (h0 : μ (Iio 0) = 0) (hreg : Is
     linarith
 
 omit [IsProbabilityMeasure μ] in
+/-- If a regular revenue curve is antitone on `(0, 1]`, its right slope is nonpositive at every
+`u ∈ (0, 1)`. -/
 theorem rightSlope_nonpos_of_antitoneOn (hreg : IsRegular μ)
     (hanti : AntitoneOn (revenueCurve μ) (Ioc 0 1)) {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
     rightSlope (revenueCurve μ) u ≤ 0 := by
@@ -337,7 +369,9 @@ theorem rightSlope_nonpos_of_antitoneOn (hreg : IsRegular μ)
     div_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith [hu.1])
   linarith
 
-/-- High reserves make the virtual surplus they forgo small. -/
+/-- **High reserves forgo little virtual surplus.** For a regular probability law on `[0, ∞)` and
+`ε > 0` there is `K₁` such that every reserve `K ≥ K₁` gives
+`-∫_0^{acceptProb μ K} rightSlope (revenueCurve μ) < ε`. -/
 theorem exists_reserve_error_lt (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) {ε : ℝ} (hε : 0 < ε) :
     ∃ K₁, ∀ K, K₁ ≤ K →
       -(∫ q in (0 : ℝ)..acceptProb μ K, rightSlope (revenueCurve μ) q) < ε := by
@@ -360,17 +394,19 @@ theorem exists_reserve_error_lt (h0 : μ (Iio 0) = 0) (hreg : IsRegular μ) {ε 
 
 end Bidder
 
-/-! ### Quantile space -/
+/-! ### Quantile space
+
+Quantiles are uniform on `(0, 1]`: the existing law `RevenueCurveLaw.quantileLaw`, defined as
+Lebesgue measure restricted to `Ioc 0 1`, with its probability instance. No second law is
+introduced. `quantileLaw` agrees, as a measure, with `SingleItemPricing.unitUniform` (the
+restriction to `Ico 0 1`) because the two sets differ only by the Lebesgue-null endpoints; those
+two are not definitionally equal. -/
 
 section Quantile
 
 variable {n : ℕ}
 
-/-- The uniform law on `(0, 1]`. -/
-noncomputable abbrev unitLaw : Measure ℝ := volume.restrict (Ioc (0 : ℝ) 1)
-
-instance : IsProbabilityMeasure unitLaw := ⟨by simp [Real.volume_Ioc]⟩
-
+/-- Composing coordinatewise maps with `Function.update` updates the composed profile. -/
 theorem update_comp {f : Fin n → ℝ → ℝ} (u : Fin n → ℝ) (i : Fin n) (q : ℝ) :
     (fun j => f j (Function.update u i q j)) = Function.update (fun j => f j (u j)) i (f i q) := by
   funext j
@@ -381,19 +417,24 @@ theorem update_comp {f : Fin n → ℝ → ℝ} (u : Fin n → ℝ) (i : Fin n) 
 variable (ν : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)]
 
 omit [∀ i, IsProbabilityMeasure (ν i)] in
-/-- **Quantile transport.** Let `f j` be measurable with law `ν j` under the uniform law and
-`h` a measurable rule bounded by `1`. Then a weighted interim allocation over quantiles is an
-expectation over independent uniform quantiles. -/
+/-- **Quantile transport.** Let each `f j` be measurable, with `Measure.pi ν` the image of the
+product of copies of `quantileLaw` under `u ↦ (f j (u j))ⱼ`. Let `h` be measurable with
+`|h t| ≤ 1` everywhere, and let the weight `w` be integrable for `quantileLaw`.
+Then `∫ w(q) · (∫ h(t with coordinate i set to f i q) d(Measure.pi ν)) dq` over `q ∈ (0, 1]`
+equals `∫ w(uᵢ) · h((f j (u j))ⱼ)` over independent uniform quantiles `u`. Both the bound on `h`
+and the integrability of `w` are used: with `w q = 1 / q`, which is not integrable, and a rule
+`h` with values `±1` whose interim mean is `q`, the left side is `1` while the joint integrand
+`w(uᵢ) h(...)` has no expectation. -/
 theorem integral_weight_mul_interim_eq {f : Fin n → ℝ → ℝ} (hfm : ∀ j, Measurable (f j))
-    (hμ : Measure.pi ν = (Measure.pi fun _ : Fin n => unitLaw).map fun u j => f j (u j))
+    (hμ : Measure.pi ν = (Measure.pi fun _ : Fin n => quantileLaw).map fun u j => f j (u j))
     {h : (Fin n → ℝ) → ℝ} (hhm : Measurable h) (hh1 : ∀ t, |h t| ≤ 1) {w : ℝ → ℝ}
-    (hw : Integrable w unitLaw) (i : Fin n) :
-    ∫ q, w q * (∫ t, h (Function.update t i (f i q)) ∂(Measure.pi ν)) ∂unitLaw =
-      ∫ u, w (u i) * h (fun j => f j (u j)) ∂(Measure.pi fun _ : Fin n => unitLaw) := by
-  set Lam := Measure.pi fun _ : Fin n => unitLaw with hLam
+    (hw : Integrable w quantileLaw) (i : Fin n) :
+    ∫ q, w q * (∫ t, h (Function.update t i (f i q)) ∂(Measure.pi ν)) ∂quantileLaw =
+      ∫ u, w (u i) * h (fun j => f j (u j)) ∂(Measure.pi fun _ : Fin n => quantileLaw) := by
+  set Lam := Measure.pi fun _ : Fin n => quantileLaw with hLam
   set F : (Fin n → ℝ) → Fin n → ℝ := fun u j => f j (u j) with hF
   have hFm : Measurable F := Measurable.of_eval fun j => (hfm j).comp (measurable_pi_apply j)
-  have hmp := SingleParameter.measurePreserving_update_pi (fun _ : Fin n => unitLaw) i
+  have hmp := SingleParameter.measurePreserving_update_pi (fun _ : Fin n => quantileLaw) i
   set G : (Fin n → ℝ) → ℝ := fun u => w (u i) * h (F u) with hG
   have hbound : ∀ a b, ‖w a * h b‖ ≤ ‖w a‖ := fun a b => by
     rw [norm_mul]
@@ -401,7 +442,7 @@ theorem integral_weight_mul_interim_eq {f : Fin n → ℝ → ℝ} (hfm : ∀ j,
     calc ‖w a‖ * ‖h b‖ ≤ ‖w a‖ * 1 := by gcongr
       _ = ‖w a‖ := mul_one _
   have hwi : Integrable (fun u : Fin n → ℝ => w (u i)) Lam :=
-    (measurePreserving_eval (fun _ : Fin n => unitLaw) i).integrable_comp_of_integrable hw
+    (measurePreserving_eval (fun _ : Fin n => quantileLaw) i).integrable_comp_of_integrable hw
   have hGi : Integrable G Lam :=
     hwi.mono (hwi.aestronglyMeasurable.mul (hhm.comp hFm).aestronglyMeasurable)
       (ae_of_all _ fun u => hbound _ _)
@@ -413,12 +454,12 @@ theorem integral_weight_mul_interim_eq {f : Fin n → ℝ → ℝ} (hfm : ∀ j,
     simp only [hG, hK, Function.update_self]
     rw [show F (Function.update p.1 i p.2) = Function.update (F p.1) i (f i p.2) from
       update_comp (f := f) p.1 i p.2]
-  have hKi : Integrable K (Lam.prod unitLaw) := by
+  have hKi : Integrable K (Lam.prod quantileLaw) := by
     rw [← hKeq]; exact hmp.integrable_comp_of_integrable hGi
   -- integrate out
-  have h1 : ∫ u, G u ∂Lam = ∫ p, K p ∂(Lam.prod unitLaw) := by
+  have h1 : ∫ u, G u ∂Lam = ∫ p, K p ∂(Lam.prod quantileLaw) := by
     rw [← hKeq]
-    have e : ∫ u, G u ∂Lam = ∫ u, G u ∂((Lam.prod unitLaw).map
+    have e : ∫ u, G u ∂Lam = ∫ u, G u ∂((Lam.prod quantileLaw).map
         (fun p : (Fin n → ℝ) × ℝ => Function.update p.1 i p.2)) := by rw [hLam, hmp.map_eq]
     rw [e, integral_map hmp.measurable.aemeasurable
       (by rw [hLam, hmp.map_eq]; exact hGi.aestronglyMeasurable)]
@@ -446,7 +487,12 @@ theorem integral_eq_integral_interim (ν : Fin n → Measure ℝ) [∀ j, IsProb
   SingleParameter.integral_eq_integral_integral_update ν i hg
 
 omit [Nonempty (Fin n)] in
-/-- **Per-bidder upper bound** for a mechanism of the general class. -/
+/-- **Per-bidder upper bound, standard reading.** Let bidder `i`'s law `ν i` be a regular
+probability law on `[0, ∞)`, let `p` be measurable with values in `[0, 1]`, and let `x · i` be
+integrable for `Measure.pi ν`. If the interim rules of bidder `i` are incentive compatible on every
+`[0, b]` (all types and reports in `[0, ∞)`) and individually rational at type `0`, then bidder
+`i`'s expected payment is at most `limitAtZero (revenueCurve (ν i))` plus
+`∫_{(0, 1]} rightSlope (revenueCurve (ν i)) q · interimAlloc … i (quantilePrice (ν i) q) dq`. -/
 theorem integral_payment_le_virtualRevenue_interim (ν : Fin n → Measure ℝ)
     [∀ j, IsProbabilityMeasure (ν j)] {i : Fin n} (h0 : ν i (Iio 0) = 0) (hreg : IsRegular (ν i))
     {p x : (Fin n → ℝ) → Fin n → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
@@ -480,19 +526,23 @@ theorem integral_payment_le_virtualRevenue_interim (ν : Fin n → Measure ℝ)
   rw [integral_eq_integral_interim ν i hx]
   exact hub
 
-/-- **Abstract combination.** Reserves `r` (at least the bottom of each support) and weights
-`g i` on quantiles that dominate the virtual values `rightSlope (R i)` and satisfy the three
-pointwise conditions give `OPT ≤ 2 · Rev(eager) + ∑ e i`, where `e i` bounds how much the weight
-`g i` overstates bidder `i`'s virtual surplus in the eager auction. The mechanism enters only
-through its feasibility and the per-bidder virtual-revenue upper bound `hupper`. -/
+/-- **Abstract combination.** Let the laws `ν i` be regular probability laws on `[0, ∞)` and take
+reserves `0 ≤ r i` with `quantilePrice (ν i) 1 ≤ r i`. Let each weight `g i` be integrable for
+`quantileLaw` and satisfy, at `quantileLaw`-almost every quantile `q`:
+`rightSlope (R i) q ≤ g i q`; `r i ≤ quantilePrice (ν i) q → 0 ≤ g i q`;
+`0 < g i q → r i ≤ quantilePrice (ν i) q`; and `g i q ≤ quantilePrice (ν i) q`.
+Let `e i` bound how much `g i` overstates bidder `i`'s virtual surplus in the eager auction
+(`he`). For a comparator mechanism `(p, x)` with measurable allocations in `[0, 1]`, total
+allocation at most `1`, integrable payments `x · i`, and the per-bidder upper bound `hupper`, its
+expected revenue satisfies `∫ ∑ᵢ xᵢ ≤ 2 · eagerReserveRevenue (Measure.pi ν) r + ∑ᵢ e i`. -/
 theorem integral_sum_payment_le_two_mul_add_of_virtualBound (ν : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     {r : Fin n → ℝ} (hr0 : 0 ≤ r) (hr1 : ∀ i, quantilePrice (ν i) 1 ≤ r i)
-    (g : Fin n → ℝ → ℝ) (hgi : ∀ i, Integrable (g i) unitLaw)
-    (hgR : ∀ i, ∀ᵐ q ∂unitLaw, rightSlope (revenueCurve (ν i)) q ≤ g i q)
-    (hA : ∀ i, ∀ᵐ q ∂unitLaw, r i ≤ quantilePrice (ν i) q → 0 ≤ g i q)
-    (hB : ∀ i, ∀ᵐ q ∂unitLaw, 0 < g i q → r i ≤ quantilePrice (ν i) q)
-    (hC : ∀ i, ∀ᵐ q ∂unitLaw, g i q ≤ quantilePrice (ν i) q)
+    (g : Fin n → ℝ → ℝ) (hgi : ∀ i, Integrable (g i) quantileLaw)
+    (hgR : ∀ i, ∀ᵐ q ∂quantileLaw, rightSlope (revenueCurve (ν i)) q ≤ g i q)
+    (hA : ∀ i, ∀ᵐ q ∂quantileLaw, r i ≤ quantilePrice (ν i) q → 0 ≤ g i q)
+    (hB : ∀ i, ∀ᵐ q ∂quantileLaw, 0 < g i q → r i ≤ quantilePrice (ν i) q)
+    (hC : ∀ i, ∀ᵐ q ∂quantileLaw, g i q ≤ quantilePrice (ν i) q)
     (e : Fin n → ℝ)
     (he : ∀ i, ∫ q in Ioc (0 : ℝ) 1, g i q *
         interimAlloc (Measure.pi ν) (eagerReserve n r).alloc i (quantilePrice (ν i) q) ≤
@@ -512,21 +562,21 @@ theorem integral_sum_payment_le_two_mul_add_of_virtualBound (ν : Fin n → Meas
   set L : Fin n → ℝ := fun i => limitAtZero (R i) with hL
   have hnn : ∀ i, ∀ q ∈ Ioc (0 : ℝ) 1, 0 ≤ R i q := fun i q hq =>
     revenueCurve_nonneg_of_mem (h0 i) hq
-  have hRint : ∀ i, Integrable (rightSlope (R i)) unitLaw := fun i =>
+  have hRint : ∀ i, Integrable (rightSlope (R i)) quantileLaw := fun i =>
     integrableOn_rightSlope (hreg i) (hnn i)
   -- measurable versions of the quantile prices
-  have hae : ∀ i, AEMeasurable (quantilePrice (ν i)) unitLaw := fun i =>
+  have hae : ∀ i, AEMeasurable (quantilePrice (ν i)) quantileLaw := fun i =>
     aemeasurable_restrict_of_antitoneOn measurableSet_Ioc (antitoneOn_quantilePrice (h0 i))
   set f : Fin n → ℝ → ℝ := fun i => (hae i).mk with hfdef
   have hfm : ∀ i, Measurable (f i) := fun i => (hae i).measurable_mk
-  have hfeq : ∀ i, quantilePrice (ν i) =ᵐ[unitLaw] f i := fun i => (hae i).ae_eq_mk
-  have hmap : ∀ i, unitLaw.map (f i) = ν i := fun i => by
+  have hfeq : ∀ i, quantilePrice (ν i) =ᵐ[quantileLaw] f i := fun i => (hae i).ae_eq_mk
+  have hmap : ∀ i, Measure.map (f i) quantileLaw = ν i := fun i => by
     rw [← Measure.map_congr (hfeq i)]; exact map_quantilePrice_restrict_Ioc (h0 i)
-  have : ∀ i, SigmaFinite (unitLaw.map (f i)) := fun i => by rw [hmap i]; infer_instance
-  have hμ : μ = (Measure.pi fun _ : Fin n => unitLaw).map fun u j => f j (u j) := by
+  have : ∀ i, SigmaFinite (Measure.map (f i) quantileLaw) := fun i => by rw [hmap i]; infer_instance
+  have hμ : μ = (Measure.pi fun _ : Fin n => quantileLaw).map fun u j => f j (u j) := by
     rw [Measure.pi_map_pi (fun i => (hfm i).aemeasurable)]
     simp only [hmap, hμdef]
-  set Lam := Measure.pi fun _ : Fin n => unitLaw with hLam
+  set Lam := Measure.pi fun _ : Fin n => quantileLaw with hLam
   set F : (Fin n → ℝ) → Fin n → ℝ := fun u j => f j (u j) with hF
   have hFm : Measurable F := Measurable.of_eval fun j => (hfm j).comp (measurable_pi_apply j)
   have habs_p : ∀ i t, |p t i| ≤ 1 := fun i t => by
@@ -534,7 +584,7 @@ theorem integral_sum_payment_le_two_mul_add_of_virtualBound (ν : Fin n → Meas
   have habs_V : ∀ i t, |V.alloc t i| ≤ 1 := fun i t => by
     have := eagerReserve_alloc_mem_Icc (r := r) t i
     rw [abs_le]; constructor <;> linarith [this.1, this.2]
-  have htrans : ∀ i {w : ℝ → ℝ}, Integrable w unitLaw → ∀ {h : (Fin n → ℝ) → ℝ}, Measurable h →
+  have htrans : ∀ i {w : ℝ → ℝ}, Integrable w quantileLaw → ∀ {h : (Fin n → ℝ) → ℝ}, Measurable h →
       (∀ t, |h t| ≤ 1) →
       ∫ q in Ioc (0 : ℝ) 1, w q * (∫ t, h (Function.update t i (quantilePrice (ν i) q)) ∂μ) =
         ∫ u, w (u i) * h (F u) ∂Lam := by
@@ -544,10 +594,10 @@ theorem integral_sum_payment_le_two_mul_add_of_virtualBound (ν : Fin n → Meas
     filter_upwards [hfeq i] with q hq
     rw [hq]
   -- integrability in quantile space
-  have hcomp : ∀ i {w : ℝ → ℝ}, Integrable w unitLaw →
+  have hcomp : ∀ i {w : ℝ → ℝ}, Integrable w quantileLaw →
       Integrable (fun u : Fin n → ℝ => w (u i)) Lam := fun i w hw =>
-    (measurePreserving_eval (fun _ : Fin n => unitLaw) i).integrable_comp_of_integrable hw
-  have hprod_int : ∀ i {w : ℝ → ℝ}, Integrable w unitLaw → ∀ {h : (Fin n → ℝ) → ℝ},
+    (measurePreserving_eval (fun _ : Fin n => quantileLaw) i).integrable_comp_of_integrable hw
+  have hprod_int : ∀ i {w : ℝ → ℝ}, Integrable w quantileLaw → ∀ {h : (Fin n → ℝ) → ℝ},
       Measurable h → (∀ t, |h t| ≤ 1) → Integrable (fun u => w (u i) * h (F u)) Lam := by
     intro i w hw h hhm hh1
     refine (hcomp i hw).mono ((hcomp i hw).aestronglyMeasurable.mul
@@ -571,7 +621,7 @@ theorem integral_sum_payment_le_two_mul_add_of_virtualBound (ν : Fin n → Meas
     refine integral_mono_ae (hprod_int i (hRint i) (h := fun t => p t i) (hpm i) (habs_p i))
       (hprod_int i (hgi i) (h := fun t => p t i) (hpm i) (habs_p i)) ?_
     have h1 := hgR i
-    have hmp := measurePreserving_eval (fun _ : Fin n => unitLaw) i
+    have hmp := measurePreserving_eval (fun _ : Fin n => quantileLaw) i
     rw [← hmp.map_eq] at h1
     filter_upwards [ae_of_ae_map hmp.measurable.aemeasurable h1] with u hu
     exact mul_le_mul_of_nonneg_right hu (hp _ i).1
@@ -609,11 +659,11 @@ theorem integral_sum_payment_le_two_mul_add_of_virtualBound (ν : Fin n → Meas
       g i (u i) ≤ quantilePrice (ν i) (u i) := by
     rw [ae_all_iff]
     intro i
-    have h1 : ∀ᵐ s ∂unitLaw, quantilePrice (ν i) s = f i s ∧
+    have h1 : ∀ᵐ s ∂quantileLaw, quantilePrice (ν i) s = f i s ∧
         (r i ≤ quantilePrice (ν i) s → 0 ≤ g i s) ∧ (0 < g i s → r i ≤ quantilePrice (ν i) s) ∧
         g i s ≤ quantilePrice (ν i) s := by
       filter_upwards [hfeq i, hA i, hB i, hC i] with s h1 h2 h3 h4 using ⟨h1, h2, h3, h4⟩
-    have hmp := measurePreserving_eval (fun _ : Fin n => unitLaw) i
+    have hmp := measurePreserving_eval (fun _ : Fin n => quantileLaw) i
     rw [← hmp.map_eq] at h1
     exact ae_of_ae_map hmp.measurable.aemeasurable h1
   have hpt : (fun u => ∑ i, g i (u i) * p (F u) i) ≤ᵐ[Lam]
@@ -655,7 +705,19 @@ theorem integral_sum_payment_le_two_mul_add_of_virtualBound (ν : Fin n → Meas
   rw [hsumx]
   linarith
 
-/-- **Hartline–Roughgarden, single item, raw-regular laws with a monopoly quantile.** -/
+/-- **Factor two at monopoly quantiles, given per-bidder upper bounds.** Let the laws `ν i` be
+regular probability laws on `[0, ∞)`, and let `m i ∈ (0, 1]` be the largest maximizing quantile of
+bidder `i`'s revenue curve (`hmax`, `hstrict`). For a mechanism `(p, x)` with measurable
+allocations in `[0, 1]`, total allocation at most `1`, integrable payments and the per-bidder
+upper bound `hupper` (an assumed inequality, which each IC/IR reading below supplies), its
+expected revenue is at most `2 · eagerReserveRevenue (Measure.pi ν) r` with
+`r i = quantilePrice (ν i) (m i)`, the price at the largest maximizing quantile.
+
+Source version: Hartline and Roughgarden (EC 2009, §3.2, Theorem 3.7) prove that, in matroid
+environments with independent regular valuations having continuous densities positive on an
+interval support, VCG with monopoly reserves `φᵢ⁻¹(0)` is a 2-approximation to the optimal
+expected revenue. This statement is a single-item version for raw-regular laws (concave raw
+revenue curve on `(0, 1]`), which allows atoms and unbounded supports; it is not their theorem. -/
 theorem integral_sum_payment_le_two_mul_eagerReserve_of_virtualBound (ν : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     {m : Fin n → ℝ} (hm : ∀ i, m i ∈ Ioc (0 : ℝ) 1)
@@ -669,9 +731,9 @@ theorem integral_sum_payment_le_two_mul_eagerReserve_of_virtualBound (ν : Fin n
         interimAlloc (Measure.pi ν) p i (quantilePrice (ν i) q)) :
     ∫ t, ∑ i, x t i ∂(Measure.pi ν) ≤
       2 * eagerReserveRevenue (Measure.pi ν) (fun i => quantilePrice (ν i) (m i)) := by
-  have hgood : ∀ i, ∀ᵐ q ∂unitLaw, q ∈ Ioo (0 : ℝ) 1 ∧ q ≠ m i := fun i => by
-    have hne1 : ∀ᵐ s ∂unitLaw, s ≠ 1 := ae_restrict_of_ae (by rw [ae_iff]; simp)
-    have hnem : ∀ᵐ s ∂unitLaw, s ≠ m i := ae_restrict_of_ae (by rw [ae_iff]; simp)
+  have hgood : ∀ i, ∀ᵐ q ∂quantileLaw, q ∈ Ioo (0 : ℝ) 1 ∧ q ≠ m i := fun i => by
+    have hne1 : ∀ᵐ s ∂quantileLaw, s ≠ 1 := ae_restrict_of_ae (by rw [ae_iff]; simp)
+    have hnem : ∀ᵐ s ∂quantileLaw, s ≠ m i := ae_restrict_of_ae (by rw [ae_iff]; simp)
     filter_upwards [ae_restrict_mem measurableSet_Ioc, hne1, hnem] with s hs h1 h2
     exact ⟨⟨hs.1, lt_of_le_of_ne hs.2 h1⟩, h2⟩
   have h := integral_sum_payment_le_two_mul_add_of_virtualBound ν h0 hreg
@@ -689,9 +751,10 @@ theorem integral_sum_payment_le_two_mul_eagerReserve_of_virtualBound (ν : Fin n
     0 (fun i => by simp) hpm hp hfeas hx hupper
   simpa using h
 
-/-- **High reserve, error bound.** If bidder `i`'s virtual values are nonpositive, its reserve is
-`K ≥ 0` and `s = P(vᵢ ≥ K)`, then the weight `1[q > s] · Rᵢ'(q)` overstates bidder `i`'s eager
-virtual surplus by at most `-∫_0^s Rᵢ'`. -/
+/-- **High reserve, error bound.** Let bidder `i`'s law be regular on `[0, ∞)` with nonpositive
+right slope at every interior quantile, take reserves `r ≥ 0` and `s = acceptProb (ν i) (r i)`.
+Then, against bidder `i`'s interim allocation in the eager auction, the weight
+`1[q > s] · Rᵢ'(q)` gives at most the weight `Rᵢ'` plus `-∫_0^s Rᵢ'`. -/
 theorem integral_indicator_mul_interimAlloc_le (ν : Fin n → Measure ℝ)
     [∀ j, IsProbabilityMeasure (ν j)] {i : Fin n} (h0 : ν i (Iio 0) = 0) (hreg : IsRegular (ν i))
     (hnp : ∀ q ∈ Ioo (0 : ℝ) 1, rightSlope (revenueCurve (ν i)) q ≤ 0) {r : Fin n → ℝ}
@@ -724,7 +787,7 @@ theorem integral_indicator_mul_interimAlloc_le (ν : Fin n → Measure ℝ)
     rw [hQeq, hQeq]
     exact measureReal_mono fun b hb => mem_winSet_of_le hr0 hb hzz'
   have hnn : ∀ x ∈ Ioc (0 : ℝ) 1, 0 ≤ R x := fun x hx => revenueCurve_nonneg_of_mem h0 hx
-  have hRint : Integrable (rightSlope R) unitLaw := integrableOn_rightSlope hreg hnn
+  have hRint : Integrable (rightSlope R) quantileLaw := integrableOn_rightSlope hreg hnn
   have hs01 : s ∈ Icc (0 : ℝ) 1 := ⟨acceptProb_nonneg _, acceptProb_le_one _⟩
   have hprice_lt : ∀ q ∈ Ioc (0 : ℝ) 1, s < q → quantilePrice (ν i) q < r i := by
     intro q hq hsq
@@ -740,22 +803,22 @@ theorem integral_indicator_mul_interimAlloc_le (ν : Fin n → Measure ℝ)
     · rw [indicator_of_mem hq', hQzero _ (hprice_lt q hq hq'), mul_zero]
     · rw [indicator_of_notMem hq', zero_mul]
   -- the right side dominates the truncated virtual surplus
-  have hQpm : AEStronglyMeasurable (fun q => Q (quantilePrice (ν i) q)) unitLaw :=
+  have hQpm : AEStronglyMeasurable (fun q => Q (quantilePrice (ν i) q)) quantileLaw :=
     (hQmono.measurable.comp_aemeasurable
       (aemeasurable_restrict_of_antitoneOn measurableSet_Ioc
         (antitoneOn_quantilePrice h0))).aestronglyMeasurable
-  have hprod : Integrable (fun q => rightSlope R q * Q (quantilePrice (ν i) q)) unitLaw := by
+  have hprod : Integrable (fun q => rightSlope R q * Q (quantilePrice (ν i) q)) quantileLaw := by
     refine hRint.mono (hRint.aestronglyMeasurable.mul hQpm) (ae_of_all _ fun q => ?_)
     rw [norm_mul]
     have : ‖Q (quantilePrice (ν i) q)‖ ≤ 1 := by
       rw [Real.norm_eq_abs, abs_of_nonneg (hQ01 _).1]; exact (hQ01 _).2
     calc ‖rightSlope R q‖ * ‖Q (quantilePrice (ν i) q)‖ ≤ ‖rightSlope R q‖ * 1 := by gcongr
       _ = _ := mul_one _
-  have hind : Integrable ((Iic s).indicator (rightSlope R)) unitLaw :=
+  have hind : Integrable ((Iic s).indicator (rightSlope R)) quantileLaw :=
     hRint.indicator measurableSet_Iic
-  have hne1 : ∀ᵐ q ∂unitLaw, q ≠ 1 := ae_restrict_of_ae (by rw [ae_iff]; simp)
-  have hmono : ∫ q, (Iic s).indicator (rightSlope R) q ∂unitLaw ≤
-      ∫ q, rightSlope R q * Q (quantilePrice (ν i) q) ∂unitLaw := by
+  have hne1 : ∀ᵐ q ∂quantileLaw, q ≠ 1 := ae_restrict_of_ae (by rw [ae_iff]; simp)
+  have hmono : ∫ q, (Iic s).indicator (rightSlope R) q ∂quantileLaw ≤
+      ∫ q, rightSlope R q * Q (quantilePrice (ν i) q) ∂quantileLaw := by
     refine integral_mono_ae hind hprod ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioc, hne1] with q hq hq1
     have hqo : q ∈ Ioo (0 : ℝ) 1 := ⟨hq.1, lt_of_le_of_ne hq.2 hq1⟩
@@ -765,7 +828,7 @@ theorem integral_indicator_mul_interimAlloc_le (ν : Fin n → Measure ℝ)
       have h2 := hQ01 (quantilePrice (ν i) q)
       nlinarith [h2.1, h2.2]
     · rw [indicator_of_notMem hqs, hQzero _ (hprice_lt q hq (not_le.mp hqs)), mul_zero]
-  have hint : ∫ q, (Iic s).indicator (rightSlope R) q ∂unitLaw =
+  have hint : ∫ q, (Iic s).indicator (rightSlope R) q ∂quantileLaw =
       ∫ q in (0 : ℝ)..s, rightSlope R q := by
     have hset : Ioc (0 : ℝ) 1 ∩ Iic s = Ioc 0 s := by
       ext q
@@ -773,17 +836,23 @@ theorem integral_indicator_mul_interimAlloc_le (ν : Fin n → Measure ℝ)
       constructor
       · rintro ⟨⟨h1, _⟩, h3⟩; exact ⟨h1, h3⟩
       · rintro ⟨h1, h2⟩; exact ⟨⟨h1, h2.trans hs01.2⟩, h2⟩
-    rw [intervalIntegral.integral_of_le hs01.1, setIntegral_indicator measurableSet_Iic, hset]
-  change ∫ q, (Ioi s).indicator (rightSlope R) q * Q (quantilePrice (ν i) q) ∂unitLaw ≤
-    ∫ q, rightSlope R q * Q (quantilePrice (ν i) q) ∂unitLaw + -(∫ q in (0 : ℝ)..s, rightSlope R q)
-  rw [hlhs]
+    rw [quantileLaw, intervalIntegral.integral_of_le hs01.1,
+      setIntegral_indicator measurableSet_Iic, hset]
+  change ∫ q, (Ioi s).indicator (rightSlope R) q * Q (quantilePrice (ν i) q) ∂quantileLaw ≤
+    ∫ q, rightSlope R q * Q (quantilePrice (ν i) q) ∂quantileLaw +
+      -(∫ q in (0 : ℝ)..s, rightSlope R q)
+  rw [show ∫ q, (Ioi s).indicator (rightSlope R) q * Q (quantilePrice (ν i) q) ∂quantileLaw = 0
+    from hlhs]
   linarith
 
-/-- **Approximate monopoly reserves, arbitrary raw-regular laws.** For independent raw-regular
-value laws on `[0, ∞)` (atoms, unbounded supports and infinite means allowed, no monopoly price
-assumed) and a mechanism satisfying the per-bidder virtual-revenue bound, for every `ε > 0` some
-reserve vector `r ≥ 0` gives `OPT ≤ 2 · Rev(eager auction with reserves r) + ε`. Bidders with a
-monopoly price get their (largest) monopoly reserve; the others get one large reserve. -/
+/-- **Approximate reserves, arbitrary raw-regular laws.** Let the laws `ν i` be regular probability
+laws on `[0, ∞)` (atoms, unbounded supports and infinite means allowed, no monopoly price
+assumed). For this comparator mechanism `(p, x)` (measurable allocations in `[0, 1]`, total
+allocation at most `1`, integrable payments, and the assumed per-bidder upper bound `hupper`) and
+each `ε > 0`, some `r ≥ 0` gives `∫ ∑ᵢ xᵢ ≤ 2 · eagerReserveRevenue (Measure.pi ν) r + ε`. The
+statement does not expose the coordinates of `r` and asserts no single witness for a supremum over
+mechanisms. The proof chooses, for a bidder whose revenue curve attains its supremum, the price at
+its largest maximizing quantile, and for the others one common large reserve. -/
 theorem exists_reserve_two_mul_add_of_virtualBound (ν : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     {p x : (Fin n → ℝ) → Fin n → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
@@ -807,7 +876,7 @@ theorem exists_reserve_two_mul_add_of_virtualBound (ν : Fin n → Measure ℝ)
   have hnp : ∀ i, ¬ A i → ∀ q ∈ Ioo (0 : ℝ) 1, rightSlope (revenueCurve (ν i)) q ≤ 0 :=
     fun i hi q hq => rightSlope_nonpos_of_antitoneOn (hreg i)
       (antitoneOn_revenueCurve_of_not_attained (h0 i) (hreg i) hi) hq
-  have hRint : ∀ i, Integrable (rightSlope (revenueCurve (ν i))) unitLaw := fun i =>
+  have hRint : ∀ i, Integrable (rightSlope (revenueCurve (ν i))) quantileLaw := fun i =>
     integrableOn_rightSlope (hreg i) fun q hq => revenueCurve_nonneg_of_mem (h0 i) hq
   -- choose a high reserve for the bidders without a monopoly price
   have hεn : 0 < ε / (n + 1) := by positivity
@@ -840,9 +909,9 @@ theorem exists_reserve_two_mul_add_of_virtualBound (ν : Fin n → Measure ℝ)
     else (Ioi (acceptProb (ν i) (r i))).indicator (rightSlope (revenueCurve (ν i))) with hgdef
   set e : Fin n → ℝ := fun i => if A i then 0
     else -(∫ q in (0 : ℝ)..acceptProb (ν i) (r i), rightSlope (revenueCurve (ν i)) q) with hedef
-  have hgood : ∀ i, ∀ᵐ q ∂unitLaw, q ∈ Ioo (0 : ℝ) 1 ∧ (A i → q ≠ m i) := fun i => by
-    have hne1 : ∀ᵐ s ∂unitLaw, s ≠ 1 := ae_restrict_of_ae (by rw [ae_iff]; simp)
-    have hnem : ∀ᵐ s ∂unitLaw, s ≠ m i := ae_restrict_of_ae (by rw [ae_iff]; simp)
+  have hgood : ∀ i, ∀ᵐ q ∂quantileLaw, q ∈ Ioo (0 : ℝ) 1 ∧ (A i → q ≠ m i) := fun i => by
+    have hne1 : ∀ᵐ s ∂quantileLaw, s ≠ 1 := ae_restrict_of_ae (by rw [ae_iff]; simp)
+    have hnem : ∀ᵐ s ∂quantileLaw, s ≠ m i := ae_restrict_of_ae (by rw [ae_iff]; simp)
     filter_upwards [ae_restrict_mem measurableSet_Ioc, hne1, hnem] with s hs h1 h2
     exact ⟨⟨hs.1, lt_of_le_of_ne hs.2 h1⟩, fun _ => h2⟩
   have hmain := integral_sum_payment_le_two_mul_add_of_virtualBound ν h0 hreg hr0 hr1 g
@@ -907,7 +976,9 @@ theorem exists_reserve_two_mul_add_of_virtualBound (ν : Fin n → Measure ℝ)
 
 /-! ### Benchmark form -/
 
-/-- From approximate reserves to the personalized-reserve benchmark. -/
+/-- **From approximate reserves to the benchmark.** For regular probability laws on `[0, ∞)` and a
+real number `A`, if every `ε > 0` admits `r ≥ 0` with `A ≤ 2 · eagerReserveRevenue (Measure.pi ν)
+r + ε`, then `A ≤ 2 · personalizedReserveBenchmark (Measure.pi ν)`. -/
 theorem le_two_mul_personalizedReserveBenchmark_of_forall (ν : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     {A : ℝ} (hA : ∀ ε : ℝ, 0 < ε → ∃ r : Fin n → ℝ, 0 ≤ r ∧
@@ -948,7 +1019,12 @@ constraints almost everywhere) is a different set of hypotheses; no equivalence 
 class and the ones here is claimed. -/
 
 omit [Nonempty (Fin n)] in
-/-- **Carrier upper bound** for one bidder. -/
+/-- **Per-bidder upper bound, carrier reading.** Let bidder `i`'s law `ν i` be a regular probability
+law on `[0, ∞)`, let `p` be measurable with values in `[0, 1]`, let `x · i` be integrable for
+`Measure.pi ν`, and let `S` satisfy `ν i Sᶜ = 0`. If no type in `S` gains by reporting another type
+of `S` and truthful interim utility is nonnegative on `S`, then bidder `i`'s expected payment is
+at most `limitAtZero (revenueCurve (ν i))` plus
+`∫_{(0, 1]} rightSlope (revenueCurve (ν i)) q · interimAlloc … i (quantilePrice (ν i) q) dq`. -/
 theorem integral_payment_le_virtualRevenue_carrier (ν : Fin n → Measure ℝ)
     [∀ j, IsProbabilityMeasure (ν j)] {i : Fin n} (h0 : ν i (Iio 0) = 0) (hreg : IsRegular (ν i))
     {p x : (Fin n → ℝ) → Fin n → ℝ} (hpm : ∀ i, Measurable fun t => p t i)
@@ -992,9 +1068,19 @@ variable (ν : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)] (h0 :
 
 include h0 hreg hpm hp hfeas hx
 
-/-- **Hartline–Roughgarden factor two, single item, raw-regular laws with monopoly quantiles**
-(our extension of HR, EC 2009, Theorem 3.7, single item, to raw-regular laws with atoms and
-unbounded support). Standard reading of incentive compatibility. -/
+/-- **Factor two at monopoly quantiles, standard reading.** Let the laws `ν i` be regular
+probability laws on `[0, ∞)` and let `m i ∈ (0, 1]` be the largest maximizing quantile of bidder
+`i`'s revenue curve. For a mechanism `(p, x)` with measurable allocations in `[0, 1]`, total
+allocation at most `1` and integrable payments, whose interim rules are incentive compatible for
+all types and reports in `[0, ∞)` and individually rational at type `0`, the expected revenue is
+at most `2 · eagerReserveRevenue (Measure.pi ν) r` with `r i = quantilePrice (ν i) (m i)`, the
+price at the largest maximizing quantile.
+
+Source version: Hartline and Roughgarden (EC 2009, §3.2, Theorem 3.7) prove that, in matroid
+environments with independent regular valuations having continuous densities positive on an
+interval support, VCG with monopoly reserves `φᵢ⁻¹(0)` is a 2-approximation to the optimal
+expected revenue. This statement is a single-item version for raw-regular laws (concave raw
+revenue curve on `(0, 1]`), which allows atoms and unbounded supports; it is not their theorem. -/
 theorem integral_sum_payment_le_two_mul_eagerReserve {m : Fin n → ℝ}
     (hm : ∀ i, m i ∈ Ioc (0 : ℝ) 1)
     (hmax : ∀ i, ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve (ν i) q ≤ revenueCurve (ν i) (m i))
@@ -1009,7 +1095,11 @@ theorem integral_sum_payment_le_two_mul_eagerReserve {m : Fin n → ℝ}
     hfeas hx fun i => integral_payment_le_virtualRevenue_interim ν (h0 i) (hreg i) hpm hp (hx i)
       (hIC i) (hIR i)
 
-/-- **Approximate monopoly reserves**, standard reading. -/
+/-- **Approximate reserves, standard reading.** For regular probability laws on `[0, ∞)` and a
+mechanism `(p, x)` of the class (measurable allocations in `[0, 1]`, total at most `1`,
+integrable payments, interim incentive compatibility for all types and reports in `[0, ∞)`,
+individual rationality at type `0`): for every `ε > 0` there is `r ≥ 0` with
+`∫ ∑ᵢ xᵢ ≤ 2 · eagerReserveRevenue (Measure.pi ν) r + ε`. -/
 theorem exists_reserve_two_mul_add
     (hIC : ∀ i b, IsIncentiveCompatibleOn (interimAlloc (Measure.pi ν) p i)
       (interimPayment (Measure.pi ν) x i) 0 b)
@@ -1021,9 +1111,12 @@ theorem exists_reserve_two_mul_add
     (fun i => integral_payment_le_virtualRevenue_interim ν (h0 i) (hreg i) hpm hp (hx i)
       (hIC i) (hIR i)) hε
 
-/-- **OPT ≤ 2 · PR for arbitrary raw-regular laws** (our extension; benchmark form). Standard
-reading. The benchmark need not be attained by a reserve vector (see the nonattainment test for
-one concrete law). -/
+/-- **Benchmark form, standard reading.** For regular probability laws on `[0, ∞)`, every mechanism
+`(p, x)` of the standard reading (measurable allocations in `[0, 1]`, total at most `1`,
+integrable payments, interim incentive compatibility for all types and reports in `[0, ∞)`,
+individual rationality at type `0`) has `∫ ∑ᵢ xᵢ ≤ 2 · personalizedReserveBenchmark
+(Measure.pi ν)`. The benchmark need not be attained by a reserve vector (see the nonattainment test
+for one concrete law). -/
 theorem integral_sum_payment_le_two_mul_personalizedReserveBenchmark
     (hIC : ∀ i b, IsIncentiveCompatibleOn (interimAlloc (Measure.pi ν) p i)
       (interimPayment (Measure.pi ν) x i) 0 b)
@@ -1033,7 +1126,12 @@ theorem integral_sum_payment_le_two_mul_personalizedReserveBenchmark
   le_two_mul_personalizedReserveBenchmark_of_forall ν h0 hreg fun _ hε =>
     exists_reserve_two_mul_add ν h0 hreg hpm hp hfeas hx hIC hIR hε
 
-/-- **Economic reading, monopoly reserves.** Payment slices integrable at every legal report. -/
+/-- **Factor two at monopoly quantiles, slice reading.** As
+`integral_sum_payment_le_two_mul_eagerReserve`, for a mechanism whose payment slice is integrable
+at every report `s ≥ 0` (`HasIntegrableReportSlices … (fun _ => Ici 0)`), with interim incentive
+compatibility for all types and reports in `[0, ∞)` and individual rationality at type `0`: the
+expected revenue is at most `2 · eagerReserveRevenue (Measure.pi ν) r` with `r i` the price at
+the largest maximizing quantile of bidder `i`. The slice hypothesis is not used by the proof. -/
 theorem integral_sum_payment_le_two_mul_eagerReserve_of_slices {m : Fin n → ℝ}
     (hm : ∀ i, m i ∈ Ioc (0 : ℝ) 1)
     (hmax : ∀ i, ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve (ν i) q ≤ revenueCurve (ν i) (m i))
@@ -1047,7 +1145,10 @@ theorem integral_sum_payment_le_two_mul_eagerReserve_of_slices {m : Fin n → �
       2 * eagerReserveRevenue (Measure.pi ν) (fun i => quantilePrice (ν i) (m i)) :=
   integral_sum_payment_le_two_mul_eagerReserve ν h0 hreg hpm hp hfeas hx hm hmax hstrict hIC hIR
 
-/-- **Economic reading, benchmark form.** -/
+/-- **Benchmark form, slice reading.** For a mechanism of the slice reading (payment slices
+integrable at every report `s ≥ 0`, interim incentive compatibility for all types and reports in
+`[0, ∞)`, individual rationality at type `0`), `∫ ∑ᵢ xᵢ ≤ 2 · personalizedReserveBenchmark
+(Measure.pi ν)`. -/
 theorem integral_sum_payment_le_two_mul_personalizedReserveBenchmark_of_slices
     (_hslices : SingleItemPricing.HasIntegrableReportSlices (Measure.pi ν) x (fun _ => Ici 0))
     (hIC : ∀ i b, IsIncentiveCompatibleOn (interimAlloc (Measure.pi ν) p i)
@@ -1058,7 +1159,11 @@ theorem integral_sum_payment_le_two_mul_personalizedReserveBenchmark_of_slices
   integral_sum_payment_le_two_mul_personalizedReserveBenchmark ν h0 hreg hpm hp hfeas hx
     hIC hIR
 
-/-- **Carrier reading, monopoly reserves.** -/
+/-- **Factor two at monopoly quantiles, carrier reading.** For carriers `S i` with
+`ν i (S i)ᶜ = 0`, a mechanism (measurable allocations in `[0, 1]`, total at most `1`, integrable
+payments) whose interim rules are incentive compatible for types and reports in `S i` and
+individually rational on `S i` earns at most `2 · eagerReserveRevenue (Measure.pi ν) r` with `r i`
+the price at the largest maximizing quantile of bidder `i`. -/
 theorem integral_sum_payment_le_two_mul_eagerReserve_carrier {m : Fin n → ℝ}
     (hm : ∀ i, m i ∈ Ioc (0 : ℝ) 1)
     (hmax : ∀ i, ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve (ν i) q ≤ revenueCurve (ν i) (m i))
@@ -1075,7 +1180,9 @@ theorem integral_sum_payment_le_two_mul_eagerReserve_carrier {m : Fin n → ℝ}
     hfeas hx fun i => integral_payment_le_virtualRevenue_carrier ν (h0 i) (hreg i) hpm hp (hx i)
       (hS i) (hIC i) (hIR i)
 
-/-- **Carrier reading, benchmark form.** -/
+/-- **Benchmark form, carrier reading.** For carriers `S i` with `ν i (S i)ᶜ = 0`, a mechanism
+whose interim rules are incentive compatible for types and reports in `S i` and individually
+rational on `S i` has `∫ ∑ᵢ xᵢ ≤ 2 · personalizedReserveBenchmark (Measure.pi ν)`. -/
 theorem integral_sum_payment_le_two_mul_personalizedReserveBenchmark_carrier
     {S : Fin n → Set ℝ} (hS : ∀ i, ν i (S i)ᶜ = 0)
     (hIC : ∀ i, ∀ s ∈ S i, ∀ t ∈ S i, t * interimAlloc (Measure.pi ν) p i s -
@@ -1089,7 +1196,10 @@ theorem integral_sum_payment_le_two_mul_personalizedReserveBenchmark_carrier
       (fun i => integral_payment_le_virtualRevenue_carrier ν (h0 i) (hreg i) hpm hp (hx i)
         (hS i) (hIC i) (hIR i)) hε
 
-/-- **Carrier reading, approximate monopoly reserves.** -/
+/-- **Approximate reserves, carrier reading.** For carriers `S i` with `ν i (S i)ᶜ = 0` and a
+mechanism whose interim rules are incentive compatible for types and reports in `S i` and
+individually rational on `S i`: for every `ε > 0` there is `r ≥ 0` with
+`∫ ∑ᵢ xᵢ ≤ 2 · eagerReserveRevenue (Measure.pi ν) r + ε`. -/
 theorem exists_reserve_two_mul_add_carrier
     {S : Fin n → Set ℝ} (hS : ∀ i, ν i (S i)ᶜ = 0)
     (hIC : ∀ i, ∀ s ∈ S i, ∀ t ∈ S i, t * interimAlloc (Measure.pi ν) p i s -
@@ -1103,7 +1213,11 @@ theorem exists_reserve_two_mul_add_carrier
     (fun i => integral_payment_le_virtualRevenue_carrier ν (h0 i) (hreg i) hpm hp (hx i)
       (hS i) (hIC i) (hIR i)) hε
 
-/-- **Economic reading, approximate monopoly reserves.** -/
+/-- **Approximate reserves, slice reading.** For a mechanism whose payment slices are integrable
+at every report `s ≥ 0`, with interim incentive compatibility for all types and reports in
+`[0, ∞)` and individual rationality at type `0`: for every `ε > 0` there is `r ≥ 0` with
+`∫ ∑ᵢ xᵢ ≤ 2 · eagerReserveRevenue (Measure.pi ν) r + ε`. The slice hypothesis is not used by the
+proof. -/
 theorem exists_reserve_two_mul_add_of_slices
     (_hslice : SingleItemPricing.HasIntegrableReportSlices (Measure.pi ν) x (fun _ => Ici 0))
     (hIC : ∀ i b, IsIncentiveCompatibleOn (interimAlloc (Measure.pi ν) p i)
@@ -1114,8 +1228,12 @@ theorem exists_reserve_two_mul_add_of_slices
       ∫ t, ∑ i, x t i ∂(Measure.pi ν) ≤ 2 * eagerReserveRevenue (Measure.pi ν) r + ε :=
   exists_reserve_two_mul_add ν h0 hreg hpm hp hfeas hx hIC hIR hε
 
-/-- **Carrier reading with genuine expectations on the carrier, monopoly reserves.** Payment
-slices are integrable at every report in `S i`. -/
+/-- **Factor two at monopoly quantiles, carrier reading with slices.** For carriers `S i` with
+`ν i (S i)ᶜ = 0`, payment slices integrable at every report in `S i`
+(`HasIntegrableReportSlices … S`), and interim rules incentive compatible for types and reports in
+`S i` and individually rational on `S i`, the expected revenue is at most
+`2 · eagerReserveRevenue (Measure.pi ν) r` with `r i` the price at the largest maximizing quantile
+of bidder `i`. The slice hypothesis is not used by the proof. -/
 theorem integral_sum_payment_le_two_mul_eagerReserve_carrier_of_slices {m : Fin n → ℝ}
     (hm : ∀ i, m i ∈ Ioc (0 : ℝ) 1)
     (hmax : ∀ i, ∀ q ∈ Ioc (0 : ℝ) 1, revenueCurve (ν i) q ≤ revenueCurve (ν i) (m i))
@@ -1132,7 +1250,10 @@ theorem integral_sum_payment_le_two_mul_eagerReserve_carrier_of_slices {m : Fin 
   integral_sum_payment_le_two_mul_eagerReserve_carrier ν h0 hreg hpm hp hfeas hx hm hmax hstrict
     hS hIC hIR
 
-/-- **Carrier reading with genuine expectations on the carrier, benchmark form.** -/
+/-- **Benchmark form, carrier reading with slices.** For carriers `S i` with `ν i (S i)ᶜ = 0`,
+payment slices integrable at every report in `S i`, and interim rules incentive compatible for
+types and reports in `S i` and individually rational on `S i`,
+`∫ ∑ᵢ xᵢ ≤ 2 · personalizedReserveBenchmark (Measure.pi ν)`. -/
 theorem integral_sum_payment_le_two_mul_personalizedReserveBenchmark_carrier_of_slices
     {S : Fin n → Set ℝ} (hS : ∀ i, ν i (S i)ᶜ = 0)
     (_hslice : SingleItemPricing.HasIntegrableReportSlices (Measure.pi ν) x S)
@@ -1149,12 +1270,14 @@ end Standard
 
 /-! ### Packaged: attained monopoly revenue, bounded supports -/
 
-/-- **Monopoly reserves earn half of the optimum when every monopoly revenue is attained.** There
-are reserves `r i ≥ 0`, each a monopoly price of bidder `i` (no posted price earns more from bidder
-`i` alone), such that every mechanism of the class in the standard reading earns at most twice the
-eager auction with reserves `r`. This packaged form supplies only the standard reading; for the
-other readings, apply `integral_sum_payment_le_two_mul_eagerReserve_of_slices`, `…_carrier` or
-`…_carrier_of_slices` to the largest maximizers from `exists_largest_maximizer`. -/
+/-- **Monopoly reserves when every monopoly revenue is attained.** For regular probability laws on
+`[0, ∞)` whose revenue curves attain their suprema on `(0, 1]`, there are reserves `r i ≥ 0`,
+each a monopoly price of bidder `i` (no posted price earns more from bidder `i` alone; the proof
+takes the price at the largest maximizing quantile), such that every mechanism of the standard
+reading earns at most `2 · eagerReserveRevenue (Measure.pi ν) r`. The same `r` serves every such
+mechanism. This packaged form supplies only the standard reading; for the other readings, apply
+`integral_sum_payment_le_two_mul_eagerReserve_of_slices`, `…_carrier` or `…_carrier_of_slices`
+to the largest maximizing quantiles from `exists_largest_maximizer`. -/
 theorem exists_monopolyReserve_two_mul (ν : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (ν i)]
     (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     (hatt : ∀ i, ∃ m₀ ∈ Ioc (0 : ℝ) 1, ∀ q ∈ Ioc (0 : ℝ) 1,
@@ -1182,10 +1305,11 @@ theorem exists_monopolyReserve_two_mul (ν : Fin n → Measure ℝ) [∀ i, IsPr
   exact integral_sum_payment_le_two_mul_eagerReserve ν h0 hreg hpm hp hfeas hx hm hmax hstrict
     hIC hIR
 
-/-- **Bounded supports.** For independent raw-regular laws with bounded supports (atoms allowed,
-in particular top atoms), monopoly reserves exist and earn at least half of the optimum of every
-mechanism of the class in the standard reading (the only reading this packaged form supplies;
-see `exists_monopolyReserve_two_mul`). -/
+/-- **Bounded supports.** For independent regular laws on `[0, ∞)` with bounded supports (atoms
+allowed, in particular top atoms), there are reserves `r i ≥ 0`, each a monopoly price of bidder
+`i`, such that every mechanism of the standard reading earns at most
+`2 · eagerReserveRevenue (Measure.pi ν) r` (the only reading this packaged form supplies; see
+`exists_monopolyReserve_two_mul`). -/
 theorem exists_monopolyReserve_two_mul_of_bounded (ν : Fin n → Measure ℝ)
     [∀ i, IsProbabilityMeasure (ν i)] (h0 : ∀ i, ν i (Iio 0) = 0) (hreg : ∀ i, IsRegular (ν i))
     (hB : ∀ i, ∃ B, ∀ p, B < p → acceptProb (ν i) p = 0) :
