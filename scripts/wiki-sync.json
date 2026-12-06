@@ -94880,6 +94880,7 @@
 "MathlibExt.GameTheory.PolynomialCongestionGame.socialCost_le_degreeFactor_of_isPureNash": "0e0493623b34db7b",
 "MathlibExt.GameTheory.PolynomialCongestionGame.socialCost_le_of_isPureNash_of_polynomial": "c7f63175e48b7e0f",
 "MathlibExt.GameTheory.PolynomialCongestionGame.socialCost_nonneg_of_polynomial": "dafb11f3220d29a7",
+"MathlibExt.GameTheory.PotentialDecompositionWanted.exists_exactPotential_iff_coordination_add_dummy": "f5ee6108c1a2e473",
 "MathlibExt.GameTheory.PotentialGame.CongestionGame": "22ebc4bcdc9905c8",
 "MathlibExt.GameTheory.PotentialGame.CongestionGame.cost": "ef408bf0869db963",
 "MathlibExt.GameTheory.PotentialGame.CongestionGame.cost_le_cost_update_singleton_iff": "d743d9f16b75f611",
