@@ -80,7 +80,7 @@ def CausallyConnected {S ρ : Type*} (N : ReactionNetwork S ρ) [Fintype S]
   ∃ r, a ∈ Support N r ∧ b ∈ Products N r
 
 /-- `C` is a cycle: its species are exactly the vertices of a directed causal loop
-`a₁ → a₂ → ⋯ → aₙ → a₁` (`n = 1` allowed, as a self-loop). -/
+`a₁ → a₂ → ⋯ → aₙ → a₁` (`n = 1` allowed, as a self-loop); the `aᵢ` need not be distinct. -/
 def IsCycle {S ρ : Type*} (N : ReactionNetwork S ρ) [Fintype S] (C : Finset S) : Prop :=
   ∃ (n : ℕ) (a : Fin (n + 1) → S),
     (∀ s, s ∈ C ↔ ∃ i, a i = s) ∧
