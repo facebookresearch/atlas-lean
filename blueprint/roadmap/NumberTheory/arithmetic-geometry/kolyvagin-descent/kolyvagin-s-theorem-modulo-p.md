@@ -24,7 +24,8 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [The Heegner point of an elliptic curve over an imaginary quadratic field](../heegner-points-on-x0-n/heegner-point-of-an-elliptic-curve.md), for $y_K$
-- [Selmer groups and the torsion of the Shafarevich–Tate group of an abelian variety](../cassels-tate-pairing/selmer-groups-of-abelian-varieties.md), for $S^{(p)}(K, E)$ and $\delta$
+- [The Shafarevich–Tate and Selmer groups of an abelian variety](../cassels-tate-pairing/selmer-and-shafarevich-tate-groups-of-abelian-varieties/selmer-and-shafarevich-tate-groups.md), for $S^{(p)}(K, E)$
+- [The Selmer exact sequence](../cassels-tate-pairing/selmer-and-shafarevich-tate-groups-of-abelian-varieties/selmer-exact-sequence.md), for $\delta$
 - [The mod-$p$ Galois representation](../../../AlgebraicGeometry/elliptic-curves/galois-action-on-torsion-points/gal-rep.md), for the hypothesis $\operatorname{Gal}(\mathbb{Q}(E_p)/\mathbb{Q}) \cong \mathrm{GL}_2(\mathbb{Z}/p\mathbb{Z})$
 
 ## Proof depends on
