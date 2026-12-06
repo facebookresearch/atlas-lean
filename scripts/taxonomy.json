@@ -1729,6 +1729,7 @@
   "WantedExt/Analysis/ErdosProblem1047Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
   "WantedExt/Analysis/ErdosProblem1048Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
   "WantedExt/Analysis/HybridExecutionGluingWanted": {"to": "Analysis/control-theory", "title": "Hybrid systems"},
+  "WantedExt/Analysis/HybridExecutionsWanted": {"to": "Analysis/control-theory", "title": "Hybrid systems"},
   "WantedExt/Analysis/IntegrableKernelBoundedSignalConvolutionWanted": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Convolution of an integrable kernel with a bounded signal"},
   "WantedExt/Analysis/IsingChainTransferMatrixWanted": {"to": "StatisticalMechanics/exact-solutions", "title": "Exact solutions and duality"},
   "WantedExt/Analysis/NaturalCubicSplineWanted": {"to": "Analysis/numerical-analysis", "title": "Polynomial and spline interpolation"},
