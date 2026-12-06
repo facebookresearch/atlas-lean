@@ -23019,6 +23019,7 @@
 "Cslib.Algorithms.Lean.MoserTardos.VariableModel.executionLog": "20790ddb844d45f3",
 "Cslib.Algorithms.Lean.MoserTardos.VariableModel.holds_iff_mem_bad_of_agrees": "9f0801f8988a34a6",
 "Cslib.Algorithms.Lean.MoserTardos.VariableModel.run": "efce06edf873f662",
+"Cslib.Algorithms.Lean.MoserTardos.VariableModel.run_specification": "ccf00277108949db",
 "Cslib.Algorithms.Lean.MoserTardos.resamplingTableMeasure": "140509cc1392b226",
 "Cslib.Algorithms.Lean.MultipleChoiceKnapsack.IsSelection": "a391649fd98f57f1",
 "Cslib.Algorithms.Lean.MultipleChoiceKnapsack.Item": "7b9f23f9a4badba2",
