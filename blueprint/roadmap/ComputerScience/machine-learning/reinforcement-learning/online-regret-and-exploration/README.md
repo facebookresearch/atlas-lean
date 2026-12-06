@@ -2,6 +2,13 @@
 
 Learning to act in an unknown finite MDP from the learner's own trajectories: regret in episodic and average-reward settings, optimistic algorithms and the variance techniques behind their sharp bounds, lower bounds (matched up to logarithmic factors for episodic regret), and reward-free exploration.
 
+- [Trajectory probability](traj-prob.md)
+- [Trajectory return](traj-reward.md)
+- [Value of a Markov policy](policy-value.md)
+- [Action value of a Markov policy](policy-action-value.md)
+- [Optimal value](optimal-value-2.md)
+- [Optimal action value](optimal-action-value-2.md)
+- [Stationary episodic Markov decision process](is-stationary-2.md)
 - [Episodic Markov decision process with stage-dependent transitions](episodic-mdp-with-stage-dependent-transitions.md)
 - [Online episodic learning and regret](online-episodic-learning-and-regret.md)
 - [Law of total variance for episodic returns](law-of-total-variance-for-episodic-returns.md)
