@@ -2,7 +2,7 @@
 
 A uniform axonal conduction delay in weak synaptic coupling shifts a non-constant averaged phase-interaction function rigidly by the delay time, causing in-phase synchrony to switch stability whenever the delay crosses a sign-changing zero of $H'$.
 
-**Theorem.** Consider two identical weakly coupled neural oscillators with $T$-periodic limit cycle $x_0(t)$ and uniform axonal conduction delay $\tau \ge 0$ in the coupling:
+**Theorem.** Consider two identical weakly coupled neural oscillators with $T$-periodic limit cycle $x_0(t)$, coupling strength $0 < \varepsilon \ll 1$, and uniform axonal conduction delay $\tau \ge 0$ in the coupling:
 
 $$
 \dot{x}_1(t) = F(x_1(t)) + \varepsilon G\bigl(x_1(t),\, x_2(t - \tau)\bigr), \qquad \dot{x}_2(t) = F(x_2(t)) + \varepsilon G\bigl(x_2(t),\, x_1(t - \tau)\bigr).
