@@ -18,13 +18,13 @@ $$
 
 So the root-to-leaf differences are identifiable; adding those offsets turns the problem into the clock-like case, where the rooted triple topologies (hence the rooted species tree) are identified.
 
-## Depends on
-
-- [Species tree](../../../../coalescent-theory/multispecies-coalescent/species-tree.md)
-
 ## Expansion
 
 On $\mathscr{E}_I$ the gene-tree cherry is $\{x, y\}$, so $z$ attaches above the most recent common ancestor of $x$ and $y$, and $\delta_{xz} - \delta_{yz}$ equals the difference of the rate-weighted lengths from that ancestor down to $x$ and to $y$; the source shows that its conditional expectation is the species-tree offset $\Delta_{xy}$. Knowing all offsets, one corrects the gene metrics to an ultrametric, from which the rooted triple topologies and therefore the rooted species tree are identified.
+
+Statement prerequisites:
+
+- [Species tree](../../../../coalescent-theory/multispecies-coalescent/species-tree.md)
 
 ## Sources
 
