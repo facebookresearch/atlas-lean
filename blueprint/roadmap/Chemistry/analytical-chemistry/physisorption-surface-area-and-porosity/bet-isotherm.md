@@ -29,14 +29,6 @@ consequences.
 
 Undergraduate level. BET analysis of N2 (77 K) or Ar (87 K) isotherms is often used to report apparent surface areas of porous frameworks where a defensible BET range exists. For measured isotherms the BET plot is only approximately linear, over a selected range (often 0.05 ≤ x ≤ 0.30 for Type II and IVa isotherms); the report treats C < 2 (Type III or V isotherms) as outside the method and large C as a sign of high-energy sites or narrow micropores.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 For $0 < x < 1$, multiplying the rational form by $(1-x)/x$ gives $n(1-x)/x = n_mC/(1 - x + Cx)$, which is positive
