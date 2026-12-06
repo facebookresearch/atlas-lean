@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "51480e1df90c79bd91c4c15f49259de8f90cfeb8ca08c6ca4305be7687f39c5a", "rationale": "Moved `IsConeLatticePoint`, `IsHilbertBasisElement`, `hilbertBasis` from WantedExt/Combinatorics/WeightedProjectiveSimplexIDPWanted.lean when `almostIDP_exactly_two_height_two` was proved, preserving their names, definitions and statements."}
-  ]
-}

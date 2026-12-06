@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.WeightedProjectiveSimplexReflexive
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Tactic.IntervalCases
@@ -16,8 +16,9 @@ import Mathlib.Tactic.IntervalCases
 /-!
 # Hilbert basis elements of height greater than one
 
-This module defines cone lattice points and Hilbert basis elements, and studies the two
-height-two exceptions for the weights `(1^{2n-1}, 3n, 10n, 15n)` when `n ≥ 2`.
+This module studies the two height-two Hilbert basis elements for the weights
+`(1^{2n-1}, 3n, 10n, 15n)` when `n ≥ 2`, using the cone lattice points and Hilbert basis
+elements defined in `MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis`.
 
 ## References
 
@@ -29,54 +30,6 @@ height-two exceptions for the weights `(1^{2n-1}, 3n, 10n, 15n)` when `n ≥ 2`.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Lattice points of the cone over a polytope.** For a set $P \subseteq \mathbb{R}^n$, a pair
-$(t, w)$ with $t \in \mathbb{N}$ and $w \in \mathbb{Z}^n$ is a lattice point of the cone over $P$
-when $w$ is a lattice point of the dilate $tP = \{t y : y \in P\}$.
-
-For a convex polytope $P$ the slice of the cone over $P$ at height $t$ is $tP$, so this describes
-the lattice points of the cone height by height, as in the definition of the integer
-decomposition property.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public def IsConeLatticePoint {n : ℕ} (P : Set (Fin n → ℝ))
-    (a : ℕ × (Fin n → ℤ)) : Prop := IsLatticePoint (polytopeDilate a.1 P) a.2
-
-/-- **Hilbert basis elements of the cone over a polytope.** Let $P \subseteq \mathbb{R}^n$. A pair
-$a = (t, w)$ with $t \in \mathbb{N}$ and $w \in \mathbb{Z}^n$ is a Hilbert basis element of the
-cone over $P$ when $a$ is a lattice point of that cone (that is, $w$ is a lattice point of
-$tP = \{t y : y \in P\}$), $a \ne 0$, and $a$ is irreducible: whenever $a = b + c$ with $b$ and
-$c$ lattice points of the cone over $P$, we have $b = 0$ or $c = 0$.
-
-For a lattice polytope the cone is pointed, and its irreducible lattice points are exactly the
-minimal generating set, the Hilbert basis, of the monoid of lattice points of the cone.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public def IsHilbertBasisElement {n : ℕ} (P : Set (Fin n → ℝ))
-    (a : ℕ × (Fin n → ℤ)) : Prop :=
-  IsConeLatticePoint P a ∧ a ≠ 0 ∧
-    ∀ b c : ℕ × (Fin n → ℤ), IsConeLatticePoint P b → IsConeLatticePoint P c →
-      a = b + c → b = 0 ∨ c = 0
-
-/-- **Hilbert basis of the cone over a polytope.** For $P \subseteq \mathbb{R}^n$, call a pair
-$(t, w) \in \mathbb{N} \times \mathbb{Z}^n$ a cone lattice point of $P$ when $w$ is a lattice point
-of the dilate $tP = \{t y : y \in P\}$. The Hilbert basis of $P$ is the set of nonzero cone
-lattice points $a$ of $P$ that are irreducible: whenever $a = b + c$ with $b$ and $c$ cone
-lattice points of $P$, one of $b$ and $c$ is zero.
-
-For a nonempty lattice polytope $P$ the cone lattice points form a positive monoid, whose
-irreducible nonzero elements are exactly its minimal generating set, so this is then an equivalent
-formulation of the usual Hilbert basis.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public def hilbertBasis {n : ℕ} (P : Set (Fin n → ℝ)) : Set (ℕ × (Fin n → ℤ)) :=
-  {a | IsHilbertBasisElement P a}
 
 private def tailVector (n : ℕ) (u v w : ℤ) : Fin (2 * n + 2) → ℤ := fun i =>
   if i.val = 2 * n - 1 then u else if i.val = 2 * n then v
