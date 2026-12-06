@@ -15,7 +15,9 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 # Quarantine–isolation model with face-mask use
 
 The population partition, infection force and nine equations of Ngonghala et al. (2020),
-with the stated susceptible-only equilibrium line.
+with the stated susceptible-only equilibrium line. Only disease-induced deaths change the living
+population: summing the nine equations gives
+`N' = -(δ_u I_u + δ_a I_a + δ_h I_h + δ_icu I_icu)`, with no recruitment or migration.
 -/
 
 @[expose] public section
@@ -43,8 +45,8 @@ structure State where
   /-- Recovered individuals. -/
   R : ℝ
 
-/-- The living population `N`, partitioned into the nine compartments. Disease-induced
-deaths can decrease this total; closure excludes recruitment and migration. -/
+/-- The living population `N = S_u + S_q + E_u + E_q + I_u + I_a + I_h + I_icu + R`, the sum of
+the nine compartments. -/
 def population (x : State) : ℝ :=
   x.Su + x.Sq + x.Eu + x.Eq + x.Iu + x.Ia + x.Ih + x.Iicu + x.R
 
@@ -53,7 +55,11 @@ def State.Nonnegative (x : State) : Prop :=
   0 ≤ x.Su ∧ 0 ≤ x.Sq ∧ 0 ≤ x.Eu ∧ 0 ≤ x.Eq ∧ 0 ≤ x.Iu ∧
     0 ≤ x.Ia ∧ 0 ≤ x.Ih ∧ 0 ≤ x.Iicu ∧ 0 ≤ x.R
 
-/-- Parameters of the quarantine–isolation model with face-mask use. -/
+/-- Parameters of the quarantine–isolation model with face-mask use: the contact rate `β`, mask
+coverage `c_M` and efficacy `ε_M`, relative infectiousness `η_a` and `η_h`, quarantine efficacy
+`θ_q`, infection probability `p`, fractions `q`, `r`, `f_1`, `f_2`, residual susceptibility `θ_j`,
+and the rates `ψ_q`, `σ_u`, `σ_q`, `α_u`, `φ_u`, `σ_a`, `ν_h`, `γ_u`, `γ_h`, `γ_a`, `γ_icu`,
+`δ_u`, `δ_h`, `δ_a` and `δ_icu`. -/
 structure Params where
   /-- Effective contact rate. -/
   β : ℝ
@@ -110,8 +116,11 @@ structure Params where
   /-- Disease-induced mortality rate of intensive-care cases. -/
   δicu : ℝ
 
-/-- Epidemiological parameter bounds. The three progression fractions are `f1`, `f2` and
-`1 - f1 - f2`; their consistency requires `f1 + f2 ≤ 1`. -/
+/-- Admissible parameters: `c_M, ε_M, θ_q, p ∈ (0, 1]`; `η_a, η_h ∈ (0, 1)`;
+`q, r, f_1, f_2, θ_j ∈ [0, 1]` with `f_1 + f_2 ≤ 1`, so that the three progression fractions
+`f_1`, `f_2` and `1 - f_1 - f_2` are nonnegative; and the sixteen rates `β`, `ψ_q`, `σ_u`, `σ_q`,
+`α_u`, `φ_u`, `σ_a`, `ν_h`, `γ_u`, `γ_h`, `γ_a`, `γ_icu`, `δ_u`, `δ_h`, `δ_a`, `δ_icu` are
+nonnegative. -/
 structure Params.Admissible (P : Params) : Prop where
   maskCoverage : P.cM ∈ Set.Ioc 0 1
   maskEfficacy : P.εM ∈ Set.Ioc 0 1
@@ -132,13 +141,20 @@ structure Params.Admissible (P : Params) : Prop where
 noncomputable def mixingPopulation (P : Params) (x : State) : ℝ :=
   population x - P.θq * (x.Eq + x.Ih + x.Iicu)
 
-/-- Force of infection. Epidemiological trajectories below require a positive denominator;
-the formula uses Lean's total division outside that domain. -/
+/-- The force of infection
+`λ = β (1 - ε_M c_M) (I_u + η_a I_a + η_h I_h) / (N - θ_q (E_q + I_h + I_icu))`, with the
+convention `x / 0 = 0` when the mixing population in the denominator is `0`. -/
 noncomputable def forceOfInfection (P : Params) (x : State) : ℝ :=
   P.β * (1 - P.εM * P.cM) * (x.Iu + P.ηa * x.Ia + P.ηh * x.Ih) /
     mixingPopulation P x
 
-/-- The nine right-hand sides of Ngonghala et al. (2020), Eq. (2.1). -/
+/-- The nine right-hand sides of Ngonghala et al. (2020), Eq. (2.1), with `λ` the force of
+infection: `S_u' = -((1 - p) + (1 - q) p + q p) λ S_u + ψ_q S_q`,
+`S_q' = (1 - p) λ S_u - (θ_j λ + ψ_q) S_q`, `E_u' = (1 - q) p λ S_u - (σ_u + α_u) E_u`,
+`E_q' = q p λ S_u + α_u E_u + θ_j λ S_q - σ_q E_q`, `I_u' = f_1 σ_u E_u - (γ_u + φ_u + δ_u) I_u`,
+`I_a' = (1 - f_1 - f_2) σ_u E_u + (1 - r) σ_q E_q - (γ_a + σ_a + δ_a) I_a`,
+`I_h' = f_2 σ_u E_u + r σ_q E_q + φ_u I_u + σ_a I_a - (γ_h + ν_h + δ_h) I_h`,
+`I_icu' = ν_h I_h - (γ_icu + δ_icu) I_icu` and `R' = γ_u I_u + γ_h I_h + γ_a I_a + γ_icu I_icu`. -/
 noncomputable def field (P : Params) (x : State) : State :=
   let infection :=  forceOfInfection P x
   { Su := -((1 - P.p) + (1 - P.q) * P.p + P.q * P.p) * infection * x.Su + P.ψq * x.Sq
@@ -183,7 +199,7 @@ structure IsSolution (P : Params) (x : ℝ → State) : Prop where
 def diseaseFree (s0 : ℝ) : State :=
   ⟨s0, 0, 0, 0, 0, 0, 0, 0, 0⟩
 
-/-- The quarantine–isolation model with face-mask use has the line of disease-free equilibria
+/-- The quarantine–isolation model with face-mask use has a line of disease-free equilibria
 `(S_u(0), 0, …, 0)`: for every admissible parameter set and `S_u(0) > 0`, all nine rates vanish
 there and the constant trajectory satisfies the nine equations. The model is `field` with
 the population partition `population` and the force `forceOfInfection`; `IsSolution` specifies
