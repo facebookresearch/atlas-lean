@@ -126124,6 +126124,8 @@
 "MetaMathlibExt.ComplexityTheory.sup_mem_P": "271bcb27e0cfded2",
 "MetaMathlibExt.ComputablePred.and": "1d81939f341c4f44",
 "MetaMathlibExt.ComputablePred.or": "42599a4c74437618",
+"MetaMathlibExt.ComputerScience.DegreePlusOneListColoringWanted.degreePlusOneListColoring_specification": "7215a5ebde0ec96f",
+"MetaMathlibExt.ComputerScience.DegreePlusOneListColoringWanted.residualPalette": "dd3bcfad4b50761a",
 "MetaMathlibExt.CongClosure": "3cd1accbd222bb23",
 "MetaMathlibExt.CongruentForms.congruent_forms_coeff_recurrence_transfer": "b2dcbbb205be4622",
 "MetaMathlibExt.ConnellParameters": "c3e043c38ce9b285",
