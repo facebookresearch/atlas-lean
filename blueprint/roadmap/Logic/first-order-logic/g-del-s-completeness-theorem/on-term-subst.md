@@ -8,6 +8,8 @@ variables in $\gamma$. Then $h$ applied to the term obtained from $s$ by substit
 each variable $b$ equals the term obtained from $h(s)$ by substituting $h(g(b))$ for each
 variable $b$.
 
+The formal statement takes the function symbols of $L'$ in the same universe as those of $L$, and likewise for the relation symbols, and it takes $\beta$ and $\gamma$ in one common universe.
+
 ## Sources
 
-- D. van Dalen, *Logic and Structure*, 5th ed., Springer 2013, §3.1.
+- [`Cslib.Logic.FOL.onTerm_subst`](https://github.com/facebookresearch/atlas-lean/blob/cea07bb7e6be6836c82c7ec09c0f8c3d71703f45/CSLibExt/Logics/FirstOrder/CompletenessUncountable.lean#L389-L398), the exact formal statement and proof.
