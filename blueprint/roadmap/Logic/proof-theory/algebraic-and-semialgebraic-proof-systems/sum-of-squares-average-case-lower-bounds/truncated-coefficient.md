@@ -1,3 +1,4 @@
 # Truncated Coefficient
 
-Fourier coefficient retained precisely when its vertex support meets the cutoff.
+The coefficient `(ω / n) ^ |V(T) ∪ S|` when `|V(T) ∪ S| ≤ τ`, and `0` otherwise, where
+`V(T)` is the vertex set touched by `T`.

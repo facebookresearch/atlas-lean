@@ -1,41 +1,24 @@
 # Pseudo-calibration
 
-Pseudo-calibration builds a candidate Sum-of-Squares pseudo-expectation $\tilde{\mathbb{E}}_G$ for a random graph $G$ by matching, on simple low-degree tests $f(G, x)$, its average over $G(n, 1/2)$ with the expectation under a planted distribution; for planted clique this fixes the low-degree Fourier coefficients of $G \mapsto \tilde{\mathbb{E}}_G$.
+The truncated pseudo-calibrated planted clique moments have the Fourier coefficients of the planted law on every retained term and zero beyond the vertex cutoff, so their average over $G(n, 1/2)$ fools every test whose terms satisfy the degree bound and the cutoff.
 
-Let $G(n, 1/2)$ be the Erdős-Rényi distribution and $G(n, 1/2, \omega)$ the planted distribution of pairs $(G, x)$ obtained as follows: sample $G_0 \sim G(n, 1/2)$, put each vertex into a set $K \subseteq [n]$ independently with probability $\omega/n$, let $G$ be $G_0$ with all edges inside $K$ added, and let $x \in \{0,1\}^n$ be the indicator of $K$. The planted clique $K$ has *expected* size $\omega$; it is this independent-inclusion law that gives the moments $(\omega/n)^{|V(T) \cup S|}$ below (a clique of size exactly $\omega$ gives different moments, e.g. $\omega(\omega - 1)/(n(n-1))$ for $\mathbb{E}[x_i x_j]$). The informal **pseudo-calibration** desideratum for a family of linear maps $p \mapsto \tilde{\mathbb{E}}_G\, p$ on polynomials of degree at most $d$ in $x$ is
+Let the edge characters $\chi_T$, the monomials $x_S$ with $|S| \le d$, the null average over $G(n, 1/2)$, the planted expectation over $G(n, 1/2, \omega)$, the truncated coefficients, the moments $\tilde{\mathbb{E}}_G[x_S]$ and the linear pseudo-expectation be as in [character](character.md), [monomial](monomial.md), [null mean](null-mean.md), [planted mean](planted-mean.md), [truncated coefficient](truncated-coefficient.md), [moment](moment.md) and [pseudo-expectation](pseudo-expectation.md), with $V(T)$ the set of vertices touched by $T$. Let $n > 0$ and $0 \le \omega \le n$.
 
-$$
-\mathbb{E}_{G \sim G(n,1/2)} \, \tilde{\mathbb{E}}_G\, f_G = \mathbb{E}_{(G,x) \sim G(n,1/2,\omega)} \, f_G(x)
-$$
+**Theorem (Barak, Hopkins, Kelner, Kothari, Moitra and Potechin).**
 
-for every simple function $f = f(G, x)$, i.e. every $f$ that is a low-degree polynomial both in the entries of the adjacency matrix of $G$ and in $x$. What "low degree" means is fixed by the truncation in the construction below, which attains the equation only for the test terms it retains.
+1. For every $S$ with $|S| \le d$ and every set $T$ of edges, the Fourier coefficient of $G \mapsto \tilde{\mathbb{E}}_G[x_S]$ at $T$ is $\mathbb{E}_{(G,x) \sim G(n,1/2,\omega)} [\chi_T(G) \, x_S]$ if $|V(T) \cup S| \le \tau$, and $0$ otherwise; the planted expectation $\mathbb{E}_{(G,x) \sim G(n,1/2,\omega)} [\chi_T(G) \, x_S]$ equals $(\omega/n)^{|V(T) \cup S|}$; and the average over $G \sim G(n, 1/2)$ of $\tilde{\mathbb{E}}_G[x_S] \, \chi_T(G)$ equals the truncated coefficient of $(S, T)$.
 
-**The pseudo-calibrated planted clique moments.** Encode $G$ by $g_e \in \{\pm 1\}$ for $e \in \binom{[n]}{2}$ and let $\chi_T = \prod_{e \in T} g_e$ for $T \subseteq \binom{[n]}{2}$, with $V(T)$ the set of vertices touched by $T$. For degree $d$, clique size $\omega$ and truncation $\tau$, define for each $S \subseteq [n]$ with $|S| \le d$
-
-$$
-\widehat{\tilde{\mathbb{E}}[x_S]}(T) = \mathbb{E}_{(G,x) \sim G(n,1/2,\omega)} [\chi_T(G) \, x_S] \quad \text{if } |V(T) \cup S| \le \tau, \qquad \text{and } 0 \text{ otherwise},
-$$
-
-and $\tilde{\mathbb{E}}[x_S] = \sum_{T} \widehat{\tilde{\mathbb{E}}[x_S]}(T) \, \chi_T(G)$, extended linearly to all multilinear polynomials of degree at most $d$. Here $\widehat{\tilde{\mathbb{E}}[x_S]}(T)$ is the normalized Fourier coefficient of $G \mapsto \tilde{\mathbb{E}}_G[x_S]$ on the cube $\{\pm 1\}^{\binom{[n]}{2}}$, and for retained $T$ (those with $|V(T) \cup S| \le \tau$) the planted law above gives the value $(\omega/n)^{|V(T) \cup S|}$.
-
-**Exact fooling.** Write a test as $f_G(x) = \sum_S c_S(G) \, x_S$ with $c_S(G) = \sum_T \widehat{c_S}(T) \, \chi_T(G)$, so that $f$ is a combination of test terms $x_S \chi_T$. If every test term with $\widehat{c_S}(T) \ne 0$ satisfies $|S| \le d$ and the vertex cutoff $|V(T) \cup S| \le \tau$, then
+2. **Exact fooling.** Write a test as $f_G(x) = \sum_S c_S(G) \, x_S$ with $c_S(G) = \sum_T \widehat{c_S}(T) \, \chi_T(G)$, so that $f$ is a combination of test terms $x_S \chi_T$. If every test term with $\widehat{c_S}(T) \ne 0$ satisfies $|S| \le d$ and the vertex cutoff $|V(T) \cup S| \le \tau$, then
 
 $$
 \mathbb{E}_{G \sim G(n,1/2)} \, \tilde{\mathbb{E}}_G\, f_G = \mathbb{E}_{(G,x) \sim G(n,1/2,\omega)} \, f_G(x) .
 $$
 
-The cutoff counts vertices, not edges: for $S = \emptyset$ and $T$ a matching of $\lfloor \tau/2 \rfloor + 1$ edges, the test $\chi_T$ has edge degree at most $\tau$ but touches more than $\tau$ vertices; its pseudo-calibrated average is $0$, while its planted expectation $(\omega/n)^{|V(T)|}$ is positive.
+The cutoff counts vertices, not edges: for $S = \emptyset$ and $T$ a matching of $\lfloor \tau/2 \rfloor + 1$ edges, the test $\chi_T$ has edge degree at most $\tau$ but touches more than $\tau$ vertices; its pseudo-calibrated average is $0$, while its planted expectation $(\omega/n)^{|V(T)|}$ is positive when $\omega > 0$.
 
-## Proof sketch
+## Remarks
 
-The motivation is Bayesian: a computationally bounded party cannot tell $G(n, 1/2)$ from the planted model, so its best-effort estimates of conditional expectations should be calibrated against the planted distribution on simple tests. The informal desideratum implies that every simple strong constraint (a function vanishing on all planted cliques) has pseudo-expectation $0$, and also many weak constraints, for example that a high-degree vertex is more likely to be in the clique. Earlier planted clique pseudo-expectations satisfied the strong constraints but violate such weak ones already at degree four, while for random 3-XOR pseudo-calibration reproduces Grigoriev's construction. Exact fooling follows by expanding $c_S$ in the Fourier basis and using orthogonality of the characters $\chi_T$; the truncated operator attains the desideratum exactly only for the retained terms. In the regime $\omega = n^{1/2 - \epsilon}$ with $\epsilon \in (0, 1/2)$, $\epsilon \ge C \log\log n / \log n$ and $C d/\epsilon \le \tau \le (\epsilon/C) \log n$ for a sufficiently large constant $C$, with high probability $\tilde{\mathbb{E}}[1] = 1 \pm n^{-\Omega(\epsilon)}$ and $\tilde{\mathbb{E}}[\sum_i x_i] = \omega (1 \pm n^{-\Omega(\epsilon)})$; and always $\tilde{\mathbb{E}}[x_S] = 0$ whenever $S$ is not a clique of $G$. Positivity of the moment matrix is the hard part and is proved by an approximate factorization over ribbons and graphical matrices.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Planted clique model, search and detection problems](../../../../GraphTheory/random-graphs/planted-clique/planted-clique-model.md)
-- [Fourier coefficient on the Boolean cube](../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-analysis-on-the-boolean-cube/bool-fourier-coeff.md)
+The source plants a clique of exactly $\omega$ vertices in §2.1; its Lemma 5.2 uses the independent-inclusion law, which gives the moments in item 1. About the pseudo-calibration condition (2.2) of §2.1, the authors write that "(2.2) implies that for every simple strong constraint of the clique problem— a function f such that f (G, x) = 0 for every x that is a characteristic vector of an ω-clique in G— it must hold that ẼG fG = 0. But even beyond these “strong constraints”, (2.2) implies that the pseudo-expectation satisfies many weak constraints as well, such as the fact that a vertex of high degree is more likely to be in the clique" (§2.1, numbering of arXiv:1604.03084v2). In the parameter regime of §5, their Lemma 5.4 reads "With high probability, Ẽ[1] = 1 ± n^{−Ω(ε)} and Ẽ[∑_{i∈[n]} x_i] = ω · (1 ± n^{−Ω(ε)})", and their Lemma 5.5 reads "With probability 1, if S ⊆ [n] of size at most d is not a clique in G, then Ẽ[x_S] = 0."
 
 ## Sources
 
