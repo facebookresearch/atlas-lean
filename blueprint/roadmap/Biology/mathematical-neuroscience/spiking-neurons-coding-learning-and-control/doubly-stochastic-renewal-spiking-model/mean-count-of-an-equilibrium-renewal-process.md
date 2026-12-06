@@ -4,8 +4,6 @@ Let the inter-event intervals be independent positive random variables with a co
 
 $$\mathbb{E}(N_T) = \frac{T}{\mu}\qquad\text{for every } T \ge 0.$$
 
-The identity is exact at every window length, not only as $T\to\infty$. It depends on the equilibrium start: in the ordinary renewal process the waiting time to the first event has the density $f$ of every later interval, not $(1-F)/\mu$.
-
 ## Depends on
 
 - [Renewal processes](../../../../Probability/point-processes/renewal-processes/renewal-processes.md)
@@ -23,6 +21,10 @@ $$\int_{[0,\infty)}e^{-st}\,dM(t)=\sum_{r\ge1}\hat f_1(s)\hat f(s)^{r-1}=\frac1{
 
 At $s=k+1$ for $k=0,1,2,\dots$, the finite measures $e^{-t}\,dM(t)$ and $e^{-t}\,dt/\mu$ on $[0,\infty)$ have equal transforms at every nonnegative integer $k$, so they are equal. Hence $dM=dt/\mu$. As the first event time has a density, $M(0)=0$, and so $M(T)=T/\mu$.
 
+## Remarks
+
+The identity is exact at every window length, not only as $T\to\infty$, and the proof uses the equilibrium start. In the ordinary renewal process the time origin is an event, and the waiting time to the first event after it has the density $f$ of every later interval, not $(1-F)/\mu$.
+
 ## Sources
 
-- C. Aghamohammadi, C. Chandrasekaran and T. A. Engel, *A doubly stochastic renewal framework for partitioning spiking variability*, Nature Communications 16 (2025), 8656, Supplementary Information, Supplementary Note 1.1: Definition 1 (ordinary and equilibrium renewal processes) and the proof of Theorem 1, Eqs. (4)–(7) and (9), which give the exact mean using only the mean of $f$. <https://doi.org/10.1038/s41467-025-63821-4> (PMCID: PMC12484930)
+- C. Aghamohammadi, C. Chandrasekaran and T. A. Engel, *A doubly stochastic renewal framework for partitioning spiking variability*, Nature Communications 16 (2025), 8656, Eq. (9) in Methods, "Partitioning variability". <https://doi.org/10.1038/s41467-025-63821-4> (PMCID: PMC12484930) Its Supplementary Note 1.1 gives Definition 1 (pp. 1–2), which defines the ordinary and the equilibrium renewal processes and gives the first interval of the equilibrium process its own density; Eq. (6) (p. 3), the Laplace transform $(1-\hat f(s))/(\mu s)$ of that density; and the proof of Theorem 1, Eqs. (2), (4)–(7) and (9) (pp. 2–4), in which the moments of $f$ enter only through the mean in Eq. (6).
