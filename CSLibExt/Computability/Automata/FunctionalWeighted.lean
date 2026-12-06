@@ -33,8 +33,8 @@ controller wins for a threshold `ν ≥ 0` when every play ends and has value ab
 Words are lists, and the undefined value is the bottom element of `WithBot ℚ`. Runs exist only
 on nonempty words, so the empty word has value `⊥`. The definitions do not need the alphabet to
 be finite; to enumerate all run values of a word, the states form a `Fintype`, so that a word
-has finitely many runs. Filiot, Gentilini and Raskin, Theorem 5.1, prove realizability undecidable for
-functional Sum-, Avg- and Ratio-automata.
+has finitely many runs. Filiot, Gentilini and Raskin, Theorem 5.1, prove realizability
+undecidable for functional Sum-, Avg- and Ratio-automata.
 
 ## References
 
