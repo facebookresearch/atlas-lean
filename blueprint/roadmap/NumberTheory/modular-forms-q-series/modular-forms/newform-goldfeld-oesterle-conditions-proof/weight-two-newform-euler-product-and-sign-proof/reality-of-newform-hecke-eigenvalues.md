@@ -22,4 +22,5 @@ For a newform the values of $a_p$ at the primes $p \mid N$, which are real too, 
 
 ## Sources
 
-- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §2.1 (pp. 312–313), [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
+- Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §2.1 (pp. 312–313), for the setting; it does not state this result, [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
+- W. Stein, *Newforms and Euler Products*, Math 252 lecture notes, 11/10/2003, §11.1, Proposition 11.1.4 (Petersson) (p. 95): "If $p \nmid N$, then $\langle f|T_p, g\rangle = \langle f, g|T_p\rangle$", the self-adjointness the proof rests on; Stein does not state the reality of the $a_p$, https://wstein.org/edu/Fall2003/252/lectures/11-10-03/11-10-03.pdf
