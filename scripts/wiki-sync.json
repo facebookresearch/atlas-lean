@@ -165962,7 +165962,7 @@
 "WantedExt.Biology.SingleCausalProfileLikelihoodWanted.causalLogLik": "3775e13d1e222519",
 "WantedExt.Biology.SingleCausalProfileLikelihoodWanted.causalLogLik_profile": "b7821ed4fef395a7",
 "WantedExt.Biology.SingleCausalProfileLikelihoodWanted.causalMean": "8351d7475549f001",
-"WantedExt.Biology.StandardizedRiskDifferenceWanted.standardizedRiskDifference_eq_weighted_stratumRiskDifferences": "7c959267d772c051",
+"WantedExt.Biology.StandardizedRiskDifferenceWanted.standardizedRiskDifference_eq_weighted_stratumRiskDifferences": "44d39340afa60f80",
 "WantedExt.Biology.StatisticalGenetics.BerksonBiasWanted.admissionProb": "621448a58f35977f",
 "WantedExt.Biology.StatisticalGenetics.BerksonBiasWanted.admission_ratios": "9733e014d9f609f7",
 "WantedExt.Biology.StatisticalGenetics.BerksonBiasWanted.diseaseSetProb": "8b51b9911b8fdc94",
