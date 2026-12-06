@@ -22895,6 +22895,7 @@
   "WantedExt/Biology/PartitionedDStatisticWanted": {"to": "Biology/population-structure", "title": "Clustering, introgression tests and scenario choice", "folder": "clustering-introgression-tests-and-scenario-choice"},
   "WantedExt/Biology/PassiveDonnanEquilibriumWanted": {"to": "Biology/systems-biology", "title": "Two-compartment pump–leak model"},
   "WantedExt/Biology/PhenotypePartitionBayesFactorWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
+  "WantedExt/Biology/PhylogeographicDiffusionWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/PolyaAeppliFellerWanted": {"to": "Biology/coalescent-theory", "title": "Ancestral lineage counting and Tavaré's formula"},
   "WantedExt/Biology/PooledProportionWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Genomic data analysis"},
   "WantedExt/Biology/PopulationFokkerPlanckWanted": {"to": "Biology/mathematical-neuroscience", "title": "Fokker–Planck population density of integrate-and-fire neurons", "folder": "fokker-planck-population-density-of-integrate-and-fire-neurons"},
