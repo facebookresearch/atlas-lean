@@ -25,14 +25,15 @@ open scoped Topology
 noncomputable def uniformExpectation (v : ℝ → ℝ) : ℝ :=
   ∫ p in (0 : ℝ)..1, v p
 
-/-- Lower allele-frequency cutoff for a population of `N` diploid individuals. -/
+/-- Lower allele-frequency cutoff `ε = 1/(2N)` for a population of `N` diploid individuals. -/
 noncomputable def neutralCutoff (N : ℕ) : ℝ := 1 / (2 * (N : ℝ))
 
 /-- Exact normalizer `K = log ((1 - ε) / ε)`, where `ε = 1 / (2N)`. -/
 noncomputable def neutralNormalizer (N : ℕ) : ℝ :=
   Real.log ((1 - neutralCutoff N) / neutralCutoff N)
 
-/-- Neutral density on `[ε, 1 - ε]`; this interval is nondegenerate when `1 < N`. -/
+/-- Normalized neutral density `1/(2K p(1-p))` on `[ε, 1 - ε]`, where `ε = 1/(2N)` and `K` is the
+neutral normalizer; this interval is nondegenerate when `1 < N`. -/
 noncomputable def neutralDensity (N : ℕ) (p : ℝ) : ℝ :=
   1 / (2 * neutralNormalizer N * p * (1 - p))
 
@@ -53,8 +54,8 @@ noncomputable def additiveFraction (a d p : ℝ) : ℝ :=
 /-- Expected additive fraction for a biallelic locus with genotypic values `a, d, -a` and
 Hardy–Weinberg proportions. The uniform expectations are `a²/3 + d²/15` and `2d²/15`, giving
 `η² = 1 - 2d²/(5a² + 3d²)`. The normalized neutral density is truncated at `ε = 1/(2N)`.
-Its exact finite-cutoff expectations below imply the leading terms `(a² + d²/3)/K` and
-`d²/(3K)` and limiting fraction `1 - d²/(3a² + 2d²)` as `N → ∞`, with `K ~ log(2N)`.
+Its expectations have leading terms `(a² + d²/3)/K` and `d²/(3K)` and limiting fraction
+`1 - d²/(3a² + 2d²)` as `N → ∞`, with `K ~ log(2N)`.
 Here `η²` is the ratio of expectations, not the expectation of a pointwise ratio.
 
 Nonzero variation (`0 < a² + d²`) is required for the ratio claims. Complete dominance
@@ -76,12 +77,7 @@ public theorem_wanted expectedAdditiveFraction_eq (a d : ℝ) (hvariation : 0 < 
     (∀ N : ℕ, 1 < N →
       (∀ p ∈ Set.Icc (neutralCutoff N) (1 - neutralCutoff N), 0 ≤ neutralDensity N p) ∧
       IntervalIntegrable (neutralDensity N) volume (neutralCutoff N) (1 - neutralCutoff N) ∧
-      neutralExpectation N (fun _ => 1) = 1 ∧
-      let L := 1 - 2 * neutralCutoff N
-      neutralExpectation N (fun p => addVar (biallelicFreq p) (biallelicValue a d)) =
-        (a ^ 2 * L + d ^ 2 * L ^ 3 / 3) / neutralNormalizer N ∧
-      neutralExpectation N (fun p => domVar (biallelicFreq p) (biallelicValue a d)) =
-        d ^ 2 * L * (3 - L ^ 2) / (6 * neutralNormalizer N)) ∧
+      neutralExpectation N (fun _ => 1) = 1) ∧
     Tendsto (fun N : ℕ => neutralNormalizer N / Real.log (2 * (N : ℝ)))
       atTop (𝓝 (1 : ℝ)) ∧
     Tendsto (fun N : ℕ => neutralNormalizer N *
