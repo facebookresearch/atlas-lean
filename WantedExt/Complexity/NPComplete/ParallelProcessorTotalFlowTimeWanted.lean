@@ -21,17 +21,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.TotalCompletionTimeWithReleaseTimesWanted
+public import CSLibExt.Complexity.NPComplete.ParallelProcessorTotalFlowTimeDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ParallelProcessorTotalFlowTime
-
-open TotalCompletionTimeWithReleaseTimes (TotalCompletionTimeWithReleaseTimesInstance Task
-  taskLength releaseTime)
 
 /-!
 # PARALLEL PROCESSOR TOTAL FLOW TIME is NP-complete
@@ -44,7 +38,7 @@ that each processor runs at most one task at a time and every task starts no ear
 release time, with total flow time `∑_{t ∈ T} (f(t)₁ + l(t) - r(t)) ≤ K`?
 
 The tasks are listed as pairs `(l(t), r(t))`; the task type, lengths and release times are
-reused from `TotalCompletionTimeWithReleaseTimesWanted` (the case `m = 1` with total completion
+reused from `TotalCompletionTimeWithReleaseTimesDefs` (the case `m = 1` with total completion
 time `∑ (σ(t) + l(t))`). A schedule is a start time `σ(t)` and a processor `p(t) ∈ Fin m` for
 each task, where two different tasks on the same processor do not overlap. The flow time of a
 task is its completion time minus its release time, `σ(t) + l(t) - r(t)` (natural-number
@@ -63,40 +57,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the tasks as pairs `(l(t), r(t))`, the number `m` of processors, and `K`. -/
-abbrev ParallelProcessorTotalFlowTimeInstance := List (ℕ × ℕ) × ℕ × ℕ
-
-/-- The tasks with their lengths and release times, as an instance of the one-processor problem
-(the bound component is `K`). -/
-abbrev tasks (i : ParallelProcessorTotalFlowTimeInstance) :
-    TotalCompletionTimeWithReleaseTimesInstance :=
-  (i.1, i.2.2)
-
-/-- Well-formedness of an instance: every length and every release time is positive, `m` is
-positive, and `K` is positive. -/
-def WellFormed (i : ParallelProcessorTotalFlowTimeInstance) : Prop :=
-  (∀ x ∈ i.1, 0 < x.1 ∧ 0 < x.2) ∧ 0 < i.2.1 ∧ 0 < i.2.2
-
-/-- Some `m`-processor schedule (start times `σ`, processors `p`) runs at most one task at a
-time on each processor, starts every task no earlier than its release time, and has total flow
-time `∑ₜ (σ(t) + l(t) - r(t))` at most `K`. -/
-def ParallelProcessorTotalFlowTimeFeasible (i : ParallelProcessorTotalFlowTimeInstance) :
-    Prop :=
-  ∃ (σ : Task (tasks i) → ℕ) (p : Task (tasks i) → Fin i.2.1),
-    (∀ t t', t ≠ t' → p t = p t' →
-      σ t + taskLength (tasks i) t ≤ σ t' ∨ σ t' + taskLength (tasks i) t' ≤ σ t) ∧
-    (∀ t, releaseTime (tasks i) t ≤ σ t) ∧
-    ∑ t, (σ t + taskLength (tasks i) t - releaseTime (tasks i) t) ≤ i.2.2
-
-open Classical in
-/-- PARALLEL PROCESSOR TOTAL FLOW TIME as a decision problem over bitstrings. -/
-noncomputable def parallelProcessorTotalFlowTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ParallelProcessorTotalFlowTimeInstance) x with
-  | some i => decide (WellFormed i ∧ ParallelProcessorTotalFlowTimeFeasible i)
-  | none => false
 
 /-- **PARALLEL PROCESSOR TOTAL FLOW TIME belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
