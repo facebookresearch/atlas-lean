@@ -65,13 +65,14 @@ private def homToSolution (f : A →ₐ[k] B) : {x : σ → B // IsSolution equa
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_range_self i)),
       map_zero, map_zero]⟩
 
+variable {equations}
+
 /-- Given a polynomial quotient presentation of a commutative `k`-algebra `A`, unital
 `k`-algebra homomorphisms from `A` to a commutative `k`-algebra `B` are equivalent to the
 solutions in `B` of its defining equations. A homomorphism gives the images of the chosen
 generators; the inverse evaluates polynomials at the tuple and descends through the quotient. -/
-def algHomEquivOfQuotient (equations : I → MvPolynomial σ k)
-    (e : (MvPolynomial σ k ⧸ Ideal.span (Set.range equations)) ≃ₐ[k] A) (B : Type*)
-    [CommRing B] [Algebra k B] : (A →ₐ[k] B) ≃ {x : σ → B // IsSolution equations x} where
+def algHomEquivOfQuotient (B : Type*) [CommRing B] [Algebra k B] :
+    (A →ₐ[k] B) ≃ {x : σ → B // IsSolution equations x} where
   toFun := homToSolution equations e
   invFun x := (solutionLift equations x.1 x.2).comp e.symm.toAlgHom
   left_inv f := by
@@ -92,7 +93,7 @@ def algHomEquivOfQuotient (equations : I → MvPolynomial σ k)
 /-- The tuple corresponding to a homomorphism assigns each variable the image of its class
 under the presentation isomorphism followed by the homomorphism. -/
 @[simp] theorem algHomEquivOfQuotient_apply (f : A →ₐ[k] B) (i : σ) :
-    (algHomEquivOfQuotient equations e B f).1 i = f (e (Ideal.Quotient.mk _ (X i))) := by
+    (algHomEquivOfQuotient e B f).1 i = f (e (Ideal.Quotient.mk _ (X i))) := by
   change (homToSolution equations e f).1 i = _
   rfl
 
@@ -100,16 +101,16 @@ under the presentation isomorphism followed by the homomorphism. -/
 representative at that solution. -/
 @[simp] theorem algHomEquivOfQuotient_symm_apply_mk (x : {x : σ → B // IsSolution equations x})
     (p : MvPolynomial σ k) :
-    (algHomEquivOfQuotient equations e B).symm x (e (Ideal.Quotient.mk _ p)) = aeval x.1 p := by
+    (algHomEquivOfQuotient e B).symm x (e (Ideal.Quotient.mk _ p)) = aeval x.1 p := by
   change solutionLift equations x.1 x.2 (e.symm (e (Ideal.Quotient.mk _ p))) = _
   rw [e.symm_apply_apply, solutionLift_mk]
 
 /-- The common-zero classification is natural in the target commutative `k`-algebra:
 postcomposing a homomorphism acts on its solution tuple coordinatewise. -/
 theorem algHomEquivOfQuotient_natural (f : A →ₐ[k] B) (g : B →ₐ[k] D) :
-    algHomEquivOfQuotient equations e D (g.comp f) =
-      ⟨g ∘ (algHomEquivOfQuotient equations e B f).1,
-        (algHomEquivOfQuotient equations e B f).2.map g⟩ := by
+    algHomEquivOfQuotient e D (g.comp f) =
+      ⟨g ∘ (algHomEquivOfQuotient e B f).1,
+        (algHomEquivOfQuotient e B f).2.map g⟩ := by
   apply Subtype.ext
   funext i
   simp
@@ -130,13 +131,12 @@ linear combination given by the corresponding product's structure constants. -/
   | .inl () => 1 - ∑ j, C (b.repr 1 j) * X j
   | .inr (i, j) => X i * X j - ∑ l, C (b.repr (b i * b j) l) * X l
 
-/-- If the first vector of a finite basis of a commutative `k`-algebra is `1`, its unit
-relation is `1 - X 0`. -/
-theorem algebraPresentationRelations_unit_of_apply_zero_eq_one {n : ℕ}
-    (b : Basis (Fin (n + 1)) k A) (h : b 0 = 1) :
-    b.algebraPresentationRelations (.inl ()) = 1 - X 0 := by
+/-- If the vector of a finite basis at `i₀` is the algebra unit, the unit relation is
+`1 - X i₀`. -/
+theorem algebraPresentationRelations_unit_of_eq_one {i₀ : ι} (h : b i₀ = 1) :
+    b.algebraPresentationRelations (.inl ()) = 1 - X i₀ := by
   classical
-  simp [algebraPresentationRelations, ← h, Basis.repr_self, Finsupp.single_apply, eq_comm]
+  simp [algebraPresentationRelations, ← h, Basis.repr_self, Finsupp.single_apply]
 
 private theorem basis_isSolution : IsSolution b.algebraPresentationRelations b := by
   rintro (⟨⟩ | ⟨i, j⟩) <;>
@@ -215,20 +215,19 @@ theorem algebraPresentationEquiv_symm_apply (a : A) :
   rw [← aeval_linearCombination, b.aeval_gen]
   rfl
 
-/-- For a finite basis starting with `1`, an augmentation that kills the other basis vectors
-sends each polynomial class to its evaluation at `(1, 0, …, 0)`. This applies without a
-nilpotence assumption on the augmentation ideal. -/
-theorem algebraPresentationEquiv_augmentation_mk {n : ℕ} (b : Basis (Fin (n + 1)) k A)
-    (ε : A →ₐ[k] k) (h₀ : b 0 = 1) (hε : ∀ i : Fin n, ε (b i.succ) = 0)
-    (p : MvPolynomial (Fin (n + 1)) k) :
-    ε (b.algebraPresentationEquiv (Ideal.Quotient.mk _ p)) =
-      aeval (fun i ↦ if i = 0 then (1 : k) else 0) p := by
+/-- If the vector of a finite basis at `i₀` is `1` and the augmentation kills the other
+basis vectors, the augmentation of the class of `p` is `aeval (Pi.single i₀ 1) p`, its
+value at the tuple that is `1` at `i₀` and `0` elsewhere. -/
+theorem algebraPresentationEquiv_augmentation_mk [DecidableEq ι] {i₀ : ι} (ε : A →ₐ[k] k)
+    (h₀ : b i₀ = 1) (hε : ∀ i, i ≠ i₀ → ε (b i) = 0) (p : MvPolynomial ι k) :
+    ε (b.algebraPresentationEquiv (Ideal.Quotient.mk _ p)) = aeval (Pi.single i₀ (1 : k)) p := by
   rw [b.algebraPresentationEquiv_mk, comp_aeval_apply]
-  have h : (fun i ↦ ε (b i)) = (fun i ↦ if i = 0 then (1 : k) else 0) := by
+  have h : (fun i ↦ ε (b i)) = Pi.single i₀ (1 : k) := by
     funext i
-    refine Fin.cases ?_ (fun j ↦ ?_) i
-    · simp [h₀]
-    · simp [hε]
+    by_cases hi : i = i₀
+    · subst i
+      simp [h₀]
+    · simp [hi, hε i hi]
   rw [h]
 
 /-- The finite basis and its multiplication and unit relations form an `Algebra.Presentation`

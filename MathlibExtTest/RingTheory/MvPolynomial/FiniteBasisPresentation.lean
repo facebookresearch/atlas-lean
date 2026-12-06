@@ -13,7 +13,6 @@ import Mathlib.Algebra.DualNumber
 import Mathlib.Data.ZMod.Basic
 import Mathlib.LinearAlgebra.Basis.Prod
 import Mathlib.LinearAlgebra.StdBasis
-import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import MathlibExt.RingTheory.MvPolynomial.FiniteBasisPresentation
@@ -40,7 +39,7 @@ private abbrev Q := MvPolynomial Bool ℤ ⧸ Ideal.span (Set.range equations)
 private abbrev cls (p : MvPolynomial Bool ℤ) : Q := Ideal.Quotient.mk _ p
 
 private def toInt : Q →ₐ[ℤ] ℤ :=
-  (algHomEquivOfQuotient equations (AlgEquiv.refl : Q ≃ₐ[ℤ] Q) ℤ).symm root
+  (algHomEquivOfQuotient (AlgEquiv.refl : Q ≃ₐ[ℤ] Q) ℤ).symm root
 
 /-- Both equations are used, and the induced map evaluates representatives, not just variables. -/
 example : toInt (cls (X false ^ 2 + C 3 * X true)) = -5 := by
@@ -48,19 +47,19 @@ example : toInt (cls (X false ^ 2 + C 3 * X true)) = -5 := by
   change toInt (cls polynomial) = -5
   have h : toInt (cls polynomial) = aeval root.1 polynomial := by
     simpa only [toInt, AlgEquiv.coe_refl, id_eq] using
-      algHomEquivOfQuotient_symm_apply_mk equations (AlgEquiv.refl : Q ≃ₐ[ℤ] Q) root polynomial
+      algHomEquivOfQuotient_symm_apply_mk (AlgEquiv.refl : Q ≃ₐ[ℤ] Q) root polynomial
   rw [h]
   norm_num [polynomial, root]
 
 /-- Recover the chosen root by taking the generator images of the induced homomorphism. -/
-example : algHomEquivOfQuotient equations (AlgEquiv.refl : Q ≃ₐ[ℤ] Q) ℤ toInt = root :=
-  (algHomEquivOfQuotient equations (AlgEquiv.refl : Q ≃ₐ[ℤ] Q) ℤ).apply_symm_apply root
+example : algHomEquivOfQuotient (AlgEquiv.refl : Q ≃ₐ[ℤ] Q) ℤ toInt = root :=
+  (algHomEquivOfQuotient (AlgEquiv.refl : Q ≃ₐ[ℤ] Q) ℤ).apply_symm_apply root
 
 private def reduceModTwo : ℤ →ₐ[ℤ] ZMod 2 := Algebra.ofId ℤ _
 
 /-- Postcomposition reduces the same two root coordinates modulo two. -/
 example :
-    algHomEquivOfQuotient equations (AlgEquiv.refl : Q ≃ₐ[ℤ] Q) (ZMod 2) (reduceModTwo.comp toInt) =
+    algHomEquivOfQuotient (AlgEquiv.refl : Q ≃ₐ[ℤ] Q) (ZMod 2) (reduceModTwo.comp toInt) =
       ⟨fun i ↦ if i then 1 else 0, by
         have h := root.2.map reduceModTwo
         have hroot : reduceModTwo ∘ root.1 = (fun i : Bool ↦ if i then 1 else 0) := by
@@ -70,8 +69,8 @@ example :
         exact h⟩ := by
   rw [algHomEquivOfQuotient_natural]
   apply Subtype.ext
-  have h := (algHomEquivOfQuotient equations (AlgEquiv.refl : Q ≃ₐ[ℤ] Q) ℤ).apply_symm_apply root
-  rw [show algHomEquivOfQuotient equations (AlgEquiv.refl : Q ≃ₐ[ℤ] Q) ℤ toInt = root from h]
+  have h := (algHomEquivOfQuotient (AlgEquiv.refl : Q ≃ₐ[ℤ] Q) ℤ).apply_symm_apply root
+  rw [show algHomEquivOfQuotient (AlgEquiv.refl : Q ≃ₐ[ℤ] Q) ℤ toInt = root from h]
   funext i
   cases i <;> decide
 
@@ -113,12 +112,9 @@ example : prodEquiv (Ideal.Quotient.mk _ (X 0 + X 1)) = 1 := by
 
 private abbrev flippedBasis := productBasis.reindex (Equiv.swap (0 : Fin 2) 1)
 
-private abbrev productClassify :=
-  algHomEquivOfQuotient productBasis.algebraPresentationRelations prodEquiv ℤ
+private abbrev productClassify := algHomEquivOfQuotient prodEquiv ℤ
 
-private abbrev flippedClassify :=
-  algHomEquivOfQuotient flippedBasis.algebraPresentationRelations
-    flippedBasis.algebraPresentationEquiv ℤ
+private abbrev flippedClassify := algHomEquivOfQuotient flippedBasis.algebraPresentationEquiv ℤ
 
 private def secondProjection : (Fin 2 → ℤ) →ₐ[ℤ] ℤ :=
   Pi.evalAlgHom ℤ (fun _ : Fin 2 ↦ ℤ) 1
@@ -135,31 +131,28 @@ example : (productClassify secondProjection).1 0 = 0 ∧
 
 private abbrev k₂ := ZMod 2
 
-private abbrev dualProdBasis : Basis (Fin 2) k₂ (k₂ × k₂) :=
-  ((Basis.singleton (Fin 1) k₂).prod (Basis.singleton (Fin 1) k₂)).reindex finSumFinEquiv
+private abbrev dualProdBasis : Basis (Fin 1 ⊕ Fin 1) k₂ (k₂ × k₂) :=
+  (Basis.singleton (Fin 1) k₂).prod (Basis.singleton (Fin 1) k₂)
 
-private def dualBasis : Basis (Fin 2) k₂ (DualNumber k₂) := dualProdBasis
+private def dualBasis : Basis (Fin 1 ⊕ Fin 1) k₂ (DualNumber k₂) := dualProdBasis
 
-@[simp] private theorem dualBasis_zero : dualBasis 0 = 1 := by
-  change dualProdBasis 0 = (1, 0)
-  rw [Basis.reindex_apply, show (0 : Fin 2) = Fin.castAdd 1 (0 : Fin 1) from rfl,
-    finSumFinEquiv_symm_apply_castAdd, Basis.prod_apply, Sum.elim_inl, Function.comp_apply,
-    Basis.singleton_apply]
+@[simp] private theorem dualBasis_inl : dualBasis (.inl 0) = 1 := by
+  change dualProdBasis (.inl 0) = (1, 0)
+  rw [Basis.prod_apply, Sum.elim_inl, Function.comp_apply, Basis.singleton_apply]
   rfl
 
-@[simp] private theorem dualBasis_one : dualBasis 1 = DualNumber.eps := by
-  change dualProdBasis 1 = (0, 1)
-  rw [Basis.reindex_apply, show (1 : Fin 2) = Fin.natAdd 1 (0 : Fin 1) from rfl,
-    finSumFinEquiv_symm_apply_natAdd, Basis.prod_apply, Sum.elim_inr, Function.comp_apply,
-    Basis.singleton_apply]
+@[simp] private theorem dualBasis_inr : dualBasis (.inr 0) = DualNumber.eps := by
+  change dualProdBasis (.inr 0) = (0, 1)
+  rw [Basis.prod_apply, Sum.elim_inr, Function.comp_apply, Basis.singleton_apply]
   rfl
 
-/-- The first basis vector is the unit of the characteristic-two dual numbers. -/
-example : dualBasis.algebraPresentationRelations (.inl ()) = 1 - X 0 :=
-  dualBasis.algebraPresentationRelations_unit_of_apply_zero_eq_one dualBasis_zero
+/-- The unit relation uses the actual left summand of the product basis. -/
+example : dualBasis.algebraPresentationRelations (.inl ()) = 1 - X (.inl 0) :=
+  dualBasis.algebraPresentationRelations_unit_of_eq_one dualBasis_inl
 
-/-- The epsilon-square relation is literally `X 1 * X 1`, also in characteristic two. -/
-example : dualBasis.algebraPresentationRelations (.inr (1, 1)) = X 1 * X 1 := by
+/-- The epsilon-square relation uses the right summand, also in characteristic two. -/
+example : dualBasis.algebraPresentationRelations (.inr (.inr 0, .inr 0)) =
+    X (.inr 0) * X (.inr 0) := by
   simp [Module.Basis.algebraPresentationRelations]
 
 private abbrev dualEquiv := dualBasis.algebraPresentationEquiv
@@ -167,24 +160,31 @@ private abbrev dualEquiv := dualBasis.algebraPresentationEquiv
 private abbrev augmentation : DualNumber k₂ →ₐ[k₂] k₂ := TrivSqZeroExt.fstHom k₂ k₂ k₂
 
 private def augmentationTuple :
-    {x : Fin 2 → k₂ // IsSolution dualBasis.algebraPresentationRelations x} :=
-  algHomEquivOfQuotient _ dualEquiv k₂ augmentation
+    {x : Fin 1 ⊕ Fin 1 → k₂ // IsSolution dualBasis.algebraPresentationRelations x} :=
+  algHomEquivOfQuotient dualEquiv k₂ augmentation
 
-/-- The chosen augmentation kills the nilpotent basis vector in the presented algebra. -/
-example : augmentation (dualEquiv (Ideal.Quotient.mk _ (X 0 + X 1))) = 1 := by
-  rw [dualBasis.algebraPresentationEquiv_augmentation_mk augmentation dualBasis_zero (by
-    intro i
-    fin_cases i
-    exact congrArg augmentation dualBasis_one)]
+/-- The right coordinate contributes zero to augmentation, without reindexing the basis. -/
+example : augmentation (dualEquiv (Ideal.Quotient.mk _ (X (.inl 0) + X (.inr 0)))) = 1 := by
+  rw [dualBasis.algebraPresentationEquiv_augmentation_mk augmentation dualBasis_inl (by
+    rintro (i | i) hi
+    · fin_cases i
+      exact (hi rfl).elim
+    · fin_cases i
+      exact congrArg augmentation dualBasis_inr)]
   simp
 
-/-- The augmentation has first coordinate `1` and epsilon coordinate `0`. -/
-example : augmentationTuple.1 0 = 1 ∧ augmentationTuple.1 1 = 0 := by
+/-- The augmentation has unit coordinate `1` and epsilon coordinate `0`. -/
+example : augmentationTuple.1 (.inl 0) = 1 ∧ augmentationTuple.1 (.inr 0) = 0 := by
   simp [augmentationTuple, TrivSqZeroExt.fstHom_apply]
 
+/-- The quotient inverse sends epsilon to the right generator in the actual product basis. -/
+example : dualEquiv.symm (DualNumber.eps : DualNumber k₂) = Ideal.Quotient.mk _ (X (.inr 0)) := by
+  apply dualEquiv.injective
+  simp
+
 /-- The lifted map kills epsilon, rather than returning the identity of the dual numbers. -/
-example : (algHomEquivOfQuotient _ dualEquiv (DualNumber k₂)).symm
-    (algHomEquivOfQuotient _ dualEquiv (DualNumber k₂)
+example : (algHomEquivOfQuotient dualEquiv (DualNumber k₂)).symm
+    (algHomEquivOfQuotient dualEquiv (DualNumber k₂)
       ((Algebra.ofId k₂ (DualNumber k₂)).comp augmentation)) (DualNumber.eps : DualNumber k₂) =
     0 := by
   rw [Equiv.symm_apply_apply]
