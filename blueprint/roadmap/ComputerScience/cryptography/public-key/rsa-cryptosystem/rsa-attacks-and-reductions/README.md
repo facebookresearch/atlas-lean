@@ -1,6 +1,9 @@
 # RSA Attacks and Reductions
 
 - [BLS signatures](bls-signatures.md)
+- [Is Nth Residue](is-nth-residue.md)
+- [Uniform Nth Residue](uniform-nth-residue.md)
+- [Dcr Advantage](dcr-advantage.md)
 - [Decisional composite residuosity (DCR) assumption](decisional-composite-residuosity.md)
 - [Fermat factoring of RSA moduli with close primes](fermat-factoring-close-primes.md)
 - [Shamir's trick: a common root from coprime exponents](shamir-trick-common-root.md)
