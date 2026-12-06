@@ -72,7 +72,7 @@ example : lineComplex.d 1 2 (1 : CoordinateRing ℤ 1 (Fin 1)) ≠ 0 := by
 -- The positive-degree composite also vanishes on the same cochain with nonzero first differential.
 example : lineComplex.d 2 3 (lineComplex.d 1 2 (1 : CoordinateRing ℤ 1 (Fin 1))) = 0 :=
   congrArg (fun f : lineComplex.X 1 ⟶ lineComplex.X 3 ↦ f (1 : CoordinateRing ℤ 1 (Fin 1)))
-    (raw_d_squared ℤ (Fin 1) 1)
+    (HomologicalComplex.d_comp_d lineComplex 1 2 3)
 
 -- The actual degree-one codegeneracy kills a nonzero displacement, unlike the constant cochain.
 example : codegeneracySubstitution ℤ (Fin 1) (n := 0) 0 displacement = 0 := by
@@ -100,6 +100,38 @@ example : displacement ≠ 0 := by
   rw [lift_coord, map_zero] at hε
   have hz := congrArg TrivSqZeroExt.snd hε
   norm_num [testEdge] at hz
+
+private def testTriangle (v : Fin 3) (j : Fin 1) : DualNumber ℤ :=
+  testEdge (![0, 1, 0] v) j
+
+private lemma testTriangle_based : IsBasedPairwise testTriangle :=
+  ⟨fun _ ↦ rfl, fun _ _ _ _ ↦ testEdge_based.difference_mul _ _ _ _⟩
+
+private abbrev affineEdgeCochain : CoordinateRing ℤ 1 (Fin 1) := 1 + displacement
+
+private lemma affineFaceValue (i : Fin 3) :
+    lift (R := ℤ) (testTriangle_based.rebase i.succAbove) affineEdgeCochain =
+      ![1 - DualNumber.eps, 1, 1 + DualNumber.eps] i := by
+  rw [map_add, map_one, lift_coord]
+  fin_cases i
+  · change (1 : DualNumber ℤ) + (0 - DualNumber.eps) = 1 - DualNumber.eps
+    simp [sub_eq_add_neg]
+  · change (1 : DualNumber ℤ) + (0 - 0) = 1
+    simp
+  · change (1 : DualNumber ℤ) + (DualNumber.eps - 0) = 1 + DualNumber.eps
+    simp
+
+private abbrev signedTriangleEval : DualNumber ℤ :=
+  ∑ i : Fin 3, (-1 : ℤ) ^ (i : ℕ) •
+    lift (R := ℤ) (testTriangle_based.rebase i.succAbove) affineEdgeCochain
+
+-- On (0, ε, 0) the zero-dropping face gives 1 − ε, not 1.
+example : lift (R := ℤ) testTriangle_based (lineComplex.d 1 2 affineEdgeCochain) = 1 ∧
+    signedTriangleEval = 1 := by
+  have hsum : signedTriangleEval = 1 := by
+    simp only [signedTriangleEval, Fin.sum_univ_three, affineFaceValue]
+    norm_num
+  exact ⟨(lift_raw_d ℤ (Fin 1) testTriangle_based affineEdgeCochain).trans hsum, hsum⟩
 
 private def labelToSecond (_ : Fin 1) : Fin 2 := 1
 
