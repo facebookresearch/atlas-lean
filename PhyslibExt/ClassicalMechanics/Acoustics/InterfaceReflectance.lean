@@ -21,8 +21,8 @@ import Mathlib.Tactic.Positivity
 Two homogeneous lossless fluids with densities `ρ₁, ρ₂ > 0` and sound speeds `c₁, c₂ > 0` have
 characteristic acoustic impedances `Z₁ = ρ₁ c₁` and `Z₂ = ρ₂ c₂`. For a plane wave at normal
 incidence on their flat interface, the intensity reflectance, the reflected intensity over the
-incident intensity at the interface, is `((Z₂ - Z₁) / (Z₂ + Z₁))²`. It vanishes exactly when the
-impedances match, whatever the densities, and for positive impedances it lies in `[0, 1)`.
+incident intensity at the interface, is `((Z₂ - Z₁) / (Z₂ + Z₁))²`. For positive impedances it
+vanishes exactly when they match, whatever the densities, and it lies in `[0, 1)`.
 
 ## ii. Key results
 
@@ -45,8 +45,14 @@ Hinrichs define the acoustic impedance of a medium of density `ρ` and speed of 
 `Z = ρ v` (equation (17.38)), and the intensity reflection coefficient of the boundary between two
 media of impedances `Z₁` and `Z₂` as `a = (Z₂ - Z₁)² / (Z₁ + Z₂)²` (equation (17.39)), "the ratio
 of the intensity of the reflected wave relative to the incident (transmitted) wave". Their media
-are tissues, water, air, bone and a transducer crystal, with positive tabulated impedances
-(Table 17.5).
+are tissues, water, air, bone and barium titanate, a transducer material, with positive tabulated
+impedances (Table 17.5).
+
+For real impedances, `intensityReflectance Z₁ Z₂` is the square of
+`PhyslibExt.Circuits.PassiveLoadReflection.resistiveReflection Z₂ Z₁`, the reflection coefficient
+of a resistive load `Z₂` on a line of characteristic impedance `Z₁`, which is also the value of the
+complex `PhyslibExt.Circuits.LineWaveTermination.reflectionCoefficient` at that real load. This
+module imports neither; a test checks the first equality.
 
 ## v. References
 
@@ -69,8 +75,8 @@ namespace Acoustics
 with `x / 0 = 0` when `Z₁ + Z₂ = 0`.
 
 Source: introduced here, for the intensity reflection coefficient of P. P. Urone, R. Hinrichs,
-*College Physics 2e*, OpenStax (2022), Section 17.7, equation (17.39); the module notes give the
-source's version. -/
+*College Physics 2e*, OpenStax (2022) (the version read), Section 17.7, equation (17.39); the
+module notes give the source's version. -/
 noncomputable def intensityReflectance (Z₁ Z₂ : ℝ) : ℝ :=
   ((Z₂ - Z₁) / (Z₂ + Z₁)) ^ 2
 
@@ -78,11 +84,10 @@ noncomputable def intensityReflectance (Z₁ Z₂ : ℝ) : ℝ :=
 
 /-- **Matched impedances reflect nothing.** For every real `Z`, `intensityReflectance Z Z = 0`.
 
-Source: P. P. Urone, R. Hinrichs, *College Physics 2e*, OpenStax (2022) (the version read),
-Section 17.7, after equation (17.39): "A reflection coefficient of zero (corresponding to total
-transmission and no reflection) occurs when the acoustic impedances of the two media are the
-same." -/
-theorem intensityReflectance_self (Z : ℝ) : intensityReflectance Z Z = 0 := by
+Source: derived here. P. P. Urone, R. Hinrichs, *College Physics 2e*, OpenStax (2022) (the
+version read), Section 17.7, after equation (17.39), write that a reflection coefficient of zero
+"occurs when the acoustic impedances of the two media are the same". -/
+lemma intensityReflectance_self (Z : ℝ) : intensityReflectance Z Z = 0 := by
   simp [intensityReflectance]
 
 /-- **The reflectance vanishes exactly at an impedance match.** If `0 < Z₁ + Z₂`, then
@@ -91,7 +96,7 @@ theorem intensityReflectance_self (Z : ℝ) : intensityReflectance Z Z = 0 := by
 Source: derived here. P. P. Urone, R. Hinrichs, *College Physics 2e*, OpenStax (2022) (the
 version read), Section 17.7, after equation (17.39), write that a reflection coefficient of zero
 "occurs when the acoustic impedances of the two media are the same". -/
-theorem intensityReflectance_eq_zero_iff {Z₁ Z₂ : ℝ} (h : 0 < Z₁ + Z₂) :
+lemma intensityReflectance_eq_zero_iff {Z₁ Z₂ : ℝ} (h : 0 < Z₁ + Z₂) :
     intensityReflectance Z₁ Z₂ = 0 ↔ Z₁ = Z₂ := by
   have hne : Z₂ + Z₁ ≠ 0 := by linarith
   constructor
@@ -107,7 +112,7 @@ theorem intensityReflectance_eq_zero_iff {Z₁ Z₂ : ℝ} (h : 0 < Z₁ + Z₂)
 then `intensityReflectance Z₁ Z₂ ∈ [0, 1)`.
 
 Source: derived here, from `|Z₂ - Z₁| < Z₂ + Z₁` for positive impedances. -/
-theorem intensityReflectance_mem_Ico {Z₁ Z₂ : ℝ} (h₁ : 0 < Z₁) (h₂ : 0 < Z₂) :
+lemma intensityReflectance_mem_Ico {Z₁ Z₂ : ℝ} (h₁ : 0 < Z₁) (h₂ : 0 < Z₂) :
     intensityReflectance Z₁ Z₂ ∈ Set.Ico 0 1 := by
   have hs : 0 < Z₂ + Z₁ := by linarith
   refine ⟨sq_nonneg _, ?_⟩
