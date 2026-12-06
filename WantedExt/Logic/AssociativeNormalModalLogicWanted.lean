@@ -17,11 +17,14 @@ public import CSLibExt.Logic.AssociativeNormalModalLogicEffectiveEquivalenceOfIs
 /-!
 # Associative normal modal logic
 
-Algebraic semantics for the existing binary-diamond language and Boolean semigroups.
-Syntactic normality, algebraic evaluation and validity, and effective translations between
-formulas and equations are now defined in
-`CSLibExt.Logic.AssociativeNormalModalLogicEffectiveEquivalenceOfIsAssociativeNormal`, and
-`effectiveEquivalence_of_isAssociativeNormal` is proved there.
+Variety validity, decidability on codes, the powerset-union frame, and statements about
+associative normal modal logics for the existing binary-diamond language and Boolean semigroups.
+The definitions `IsNormal`, `associativityAxiom`, `IsAssociativeNormal`, `propositionalEval`,
+`substitute`, `algebraEval`, `AlgebraValid`, `InVariety`, `Equation`, `EquationalTheory`,
+`formulaToEquation`, `equationToFormula`, `formulaCode`, `equationCode` and
+`EffectiveEquivalence` are defined in
+`CSLibExt.Logic.AssociativeNormalModalLogicEffectiveEquivalenceOfIsAssociativeNormal`, and the
+theorem `effectiveEquivalence_of_isAssociativeNormal` is proved there.
 -/
 
 @[expose] public section
