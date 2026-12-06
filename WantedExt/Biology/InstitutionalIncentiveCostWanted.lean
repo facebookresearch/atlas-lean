@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Dynamics.InstitutionalIncentiveCost
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 
 /-! # Expected cost of institutional incentives in finite populations -/
@@ -20,56 +20,16 @@ namespace WantedExt.Biology.InstitutionalIncentiveCostWanted
 
 open Filter Topology
 open scoped ContDiff
-
-/-- The cooperator-minus-defector payoff difference in the donation game. -/
-noncomputable def donationPayoffDifference (N : ℕ) (b c : ℝ) : ℝ :=
-  -(c + b / ((N : ℝ) - 1))
-
-/-- The cooperator-minus-defector payoff difference in the public goods game. -/
-noncomputable def publicGoodsPayoffDifference (N n : ℕ) (r c : ℝ) : ℝ :=
-  -c * (1 - r * ((N : ℝ) - n) / ((n : ℝ) * ((N : ℝ) - 1)))
-
-/-- A Fermi step from physical state `i.val + 1`; `up = true` adds a cooperator. -/
-noncomputable def fermiStep (N : ℕ) (β δ θ : ℝ) (i : Fin (N - 1))
-    (up : Bool) : ℝ :=
-  let k : ℝ := (i.val : ℝ) + 1
-  k * ((N : ℝ) - k) / (N : ℝ) ^ 2 /
-    (1 + Real.exp ((if up then -β else β) * (δ + θ)))
-
-/-- The transient Fermi matrix, including holding probabilities. Index `i` represents
-`i.val + 1` cooperators; transitions to absorbing states `0` and `N` are omitted. -/
-noncomputable def transientMatrix (N : ℕ) (β δ θ : ℝ) :
-    Matrix (Fin (N - 1)) (Fin (N - 1)) ℝ :=
-  fun i j =>
-    if i = j then 1 - fermiStep N β δ θ i true - fermiStep N β δ θ i false
-    else if j.val = i.val + 1 then fermiStep N β δ θ i true
-    else if i.val = j.val + 1 then fermiStep N β δ θ i false
-    else 0
-
-/-- The fundamental matrix `(I - U)⁻¹` of the transient states. -/
-noncomputable def fundamentalMatrix (N : ℕ) (β δ θ : ℝ) :
-    Matrix (Fin (N - 1)) (Fin (N - 1)) ℝ :=
-  (1 - transientMatrix N β δ θ)⁻¹
-
-/-- Expected total incentive cost when the initial cooperator count is equally likely
-to be `1` or `N - 1`. `reward = true` pays each cooperator, and `reward = false` pays for
-punishing each defector. The value for `N < 2` is an auxiliary extension by zero. -/
-noncomputable def expectedCost (reward : Bool) (N : ℕ) (β δ θ : ℝ) : ℝ :=
-  if hN : 2 ≤ N then
-    let first : Fin (N - 1) := ⟨0, by omega⟩
-    let last : Fin (N - 1) := ⟨N - 2, by omega⟩
-    let F := fundamentalMatrix N β δ θ
-    θ * ∑ i : Fin (N - 1), (F first i + F last i) / 2 *
-      (if reward then (i.val : ℝ) + 1 else (N : ℝ) - ((i.val : ℝ) + 1))
-  else 0
+open Domains.Biology.Dynamics.InstitutionalIncentiveCost
 
 /-- **Expected cost of institutional reward and punishment.** For either incentive,
 the Fermi birth–death chain has constant payoff difference `δ < 0`, selection intensity
 `β ≥ 0`, and population size `N ≥ 2`. Mutants arise equally from either absorbing state.
 Writing `H_N = harmonic (N - 1)`, the expected cost is smooth on all real incentives,
-lies between `N² θ (H_N + 1/(N-1))/2` and `N(N-1) θ (H_N+1)` for `θ ≥ 0`, has the
-displayed donation and public-goods large-population limits for fixed `θ > 0`, and tends
-to `N² θ H_N` as `β → 0`.
+lies between `N² θ (H_N + 1/(N-1))/2` and `N(N-1) θ (H_N+1)` for `θ ≥ 0`, and tends to
+`N² θ H_N` as `β → 0` for `θ ≥ 0`. For fixed `θ > 0`, the cost divided by
+`N² θ (ln N + γ)/2` tends to `1 + exp (-β |θ - c|)` in the donation game and to
+`1 + exp (-β |θ - c(1-r/n)|)` in the public goods game as `N → ∞`.
 
 The nonnegative-incentive restriction preserves the cost inequalities; strict positivity
 in the normalized limits excludes division by zero. The donation game assumes `b > c > 0`.
@@ -77,11 +37,13 @@ The public goods game assumes fixed group size `n ≥ 2`, `1 < r < n`, and `c > 
 its populations eventually satisfy `N ≥ n`. Smoothness refers to the real extension of
 the cost, whereas the weak-selection limit uses physical incentives `θ ≥ 0`.
 
-Source: Manh Hong Duong and The Anh Han, "Cost efficiency of institutional incentives in
-finite populations", arXiv:2103.01131, Section 2 and Theorem 3.1(1)–(4),
-https://doi.org/10.48550/arXiv.2103.01131. The public-goods limit uses
-`1 + exp (-β |θ - c(1-r/n)|)`, following the limit of `exp (β(θ+δ))` in the proof of
-Proposition 1.11. The printed expression in Theorem 3.1(3), equation (11),
+Source: Manh Hong Duong and The Anh Han, "Cost efficiency of institutional incentives for
+promoting cooperation in finite populations", Proc. R. Soc. A 477 (2021), 20210568,
+https://doi.org/10.1098/rspa.2021.0568: §2(b) (the cost, and smoothness, shown in its
+electronic supplementary material) and Theorem 3.1 (I)–(III), equations (3.2)–(3.4). The
+public-goods limit uses `1 + exp (-β |θ - c(1-r/n)|)`, following the limit of
+`exp (β(θ+δ))` in the proof of Proposition 1.11 of arXiv:2103.01131v1. The printed expression
+in Theorem 3.1(II), equation (3.3) (Theorem 3.1(3), equation (11), in arXiv v1),
 `1 + exp (-β |θ-c|) exp (βcr/n)`, agrees with it only when `θ ≤ c(1-r/n)`. -/
 public theorem_wanted expectedCost_smooth_bounds_limits (reward : Bool) :
     (∀ (N : ℕ) (hN : 2 ≤ N) (β δ : ℝ) (hβ : 0 ≤ β) (hδ : δ < 0),
