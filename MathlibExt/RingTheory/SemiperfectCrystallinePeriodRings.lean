@@ -132,7 +132,14 @@ private theorem frobenius_padicScalar (p : ℕ) [Fact p.Prime] (R : Type) [CommR
   unfold padicScalars
   rw [RingHom.comp_apply, ← WittVector.map_frobenius, WittVector.frobenius_zmodp]
 
-/-- Extend the original Witt Frobenius through the universal PD hull. -/
+/-- For a prime `p` and a semiperfect ring `R` of characteristic `p`, let `A` be a universal
+divided-power envelope of the surjection `W(R♭) → R`, with structure map `ι : W(R♭) → A`. The
+Frobenius of the hull is the divided-power endomorphism `φ` of `A` with `φ ∘ ι = ι ∘ F`, where `F`
+is the Witt vector Frobenius: it is the morphism that initiality of `A` gives to `A` viewed as an
+envelope through `ι ∘ F`.
+
+Source: P. Scholze and J. Weinstein, *Moduli of p-divisible groups*, Camb. J. Math. 1 (2013),
+Proposition 4.1.3. -/
 public noncomputable def universalWittPDFrobenius
     (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] [CharP R p]
     (hR : IsSemiperfect p R) (A : UniversalEnvelope p R) : HullFrobenius (A := A) := by
