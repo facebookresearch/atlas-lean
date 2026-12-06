@@ -42,10 +42,12 @@ Changes from the source files named above:
   declarations; `rowSum` and its lemmas, `hasSum_rowSum_pnat`, `hasSum_comp_affine`, `piece` and
   its lemmas, `wpTerm_eq`, `rowSum_zero`, `hasSum_rows`, `hasSum_wpTerm`, the norm lemmas and
   `norm_wpCoeff_le` are dropped.
-* Made private: `latticePt`, `latticePt_mem`, `latticePt_injective`, `latticeEquiv`,
+* Made private: `latticePt`, `latticeEquiv` (now from Mathlib's `PeriodPair.latticeBasis`),
   `hasSum_wpTorsion` (as `hasSum_wpInt`), `wpTorsion_add_smul` (as `wpInt_add_smul`),
-  `denomSL_ne_zero`, `vecMul_apply_zero`, `vecMul_apply_one`, `latticePt_smul` and `vecMulEquiv`.
-  Dropped: `linearIndependent_tau_one`, `periodPair`, `periodPair_ω₁` and `periodPair_ω₂` (for
+  `denomSL_ne_zero` (now from Mathlib's `UpperHalfPlane.denom_ne_zero`), `vecMul_apply_zero`,
+  `vecMul_apply_one`, `latticePt_smul` and `vecMulEquiv`. Dropped: `latticePt_mem` and
+  `latticePt_injective` (for `PeriodPair.latticeBasis`), `linearIndependent_tau_one`,
+  `periodPair`, `periodPair_ω₁` and `periodPair_ω₂` (for
   `WLight.periodPairOfTau`), `torsionPoint`, `latticeEquiv_apply`, `wpTorsion_eq_tsum`,
   `torsionPoint_sub_latticePt`, `latticePt_sub_ne_zero`, `exists_vecMul_eq_add_smul_of_mem_Gamma`
   and `wpTorsion_vecMul_of_mem_Gamma` (for the private `wpInt_eq_of_cast_eq` and
@@ -86,8 +88,9 @@ For `v ≠ 0` this file shows that `weierstrassTorsion N v` is a modular form of
   `weierstrassTorsion N v ∣[2] γ = weierstrassTorsion N (v γ)` for `γ ∈ SL₂(ℤ)`.
 * `WLight.weierstrassTorsionMF`: `weierstrassTorsion N v` as an element of
   `ModularForm Γ(N) 2`.
-* `WLight.weierstrassTorsionCoeff`, `WLight.hasSum_weierstrassTorsion_qExpansion`: the expansion
-  `weierstrassTorsion N v τ = ∑_{r ≥ 0} c_r q_N ^ r`, with divisor sums as coefficients.
+* `WLight.weierstrassTorsionCoeff`, `WLight.hasSum_weierstrassTorsion_qExpansion`: the divisor
+  sums `c_r = weierstrassTorsionCoeff N v r` and, for `N ≥ 1` and a nonzero label `v`, the
+  expansion `weierstrassTorsion N v τ = ∑_{r ≥ 0} c_r q_N ^ r` with `q_N = exp (2πiτ / N)`.
 * `WLight.coeff_qExpansion_weierstrassTorsionMF`: the `c_r` are the coefficients of the
   `q`-expansion of width `N` of the modular form.
 
@@ -97,9 +100,9 @@ Holomorphy on the upper half-plane and boundedness at `i∞` come from
 `ModularForm.weierstrassP_torsion_qExpansion_package`. The `q`-expansion is derived from the closed
 form in `ModularForm.weierstrassP_qExpansion_package`: its first term is expanded as a geometric
 series and its double series is reindexed and regrouped by `r = d k`. The transformation law comes
-from the lattice sum `PeriodPair.hasSum_weierstrassP`, as `γ = !![a, b; c, d]` maps the lattice
-`ℤτ + ℤ` onto `(cτ + d)⁻¹ (ℤτ + ℤ)`; with it, boundedness at `i∞` gives boundedness at every cusp,
-since `v γ ≠ 0`.
+from the lattice sum `PeriodPair.hasSum_weierstrassP`, as for `γ = !![a, b; c, d]` the lattice
+`ℤ(γ • τ) + ℤ` of `γ • τ` is `(cτ + d)⁻¹ (ℤτ + ℤ)`; with the law, boundedness at `i∞` gives
+boundedness at every cusp, since `v γ ≠ 0`.
 
 ## References
 
@@ -124,40 +127,17 @@ section Lattice
 /-- The lattice point `x₀ τ + x₁` of `ℤτ + ℤ`. -/
 private def latticePt (x : Fin 2 → ℤ) (τ : ℍ) : ℂ := (x 0 : ℂ) * τ + x 1
 
-private lemma latticePt_mem (x : Fin 2 → ℤ) (τ : ℍ) :
-    latticePt x τ ∈ (periodPairOfTau τ).lattice :=
-  PeriodPair.mem_lattice.mpr ⟨x 0, x 1, by simp [latticePt]⟩
-
-private lemma latticePt_injective (τ : ℍ) :
-    Function.Injective fun x : Fin 2 → ℤ ↦ latticePt x τ := by
-  intro x y h
-  simp only [latticePt] at h
-  have him := congrArg Complex.im h
-  have hre := congrArg Complex.re h
-  simp only [Complex.add_im, Complex.mul_im, Complex.intCast_re, Complex.intCast_im, zero_mul,
-    add_zero, Complex.add_re, Complex.mul_re, sub_zero] at him hre
-  have h0 : x 0 = y 0 := by
-    have : ((x 0 : ℝ) - y 0) * τ.im = 0 := by
-      rw [sub_mul]
-      simpa [UpperHalfPlane.coe_im] using sub_eq_zero.mpr him
-    rcases mul_eq_zero.mp this with h1 | h1
-    · exact_mod_cast sub_eq_zero.mp h1
-    · exact absurd h1 τ.im_pos.ne'
-  have h1 : x 1 = y 1 := by
-    rw [h0] at hre
-    exact_mod_cast add_left_cancel hre
-  funext i
-  fin_cases i
-  · exact h0
-  · exact h1
-
-/-- The parametrization `ℤ² ≃ ℤτ + ℤ`, `x ↦ x₀ τ + x₁`. -/
+/-- The parametrization `ℤ² ≃ ℤτ + ℤ`, `x ↦ x₀ τ + x₁`, by coordinates in Mathlib's basis
+`PeriodPair.latticeBasis` of the lattice, which is `(τ, 1)` for `periodPairOfTau τ`. -/
 private def latticeEquiv (τ : ℍ) : (Fin 2 → ℤ) ≃ (periodPairOfTau τ).lattice :=
-  Equiv.ofBijective (fun x ↦ ⟨latticePt x τ, latticePt_mem x τ⟩) <| by
-    refine ⟨fun x y h ↦ latticePt_injective τ (congrArg Subtype.val h), ?_⟩
-    rintro ⟨l, hl⟩
-    obtain ⟨m, n, hmn⟩ := PeriodPair.mem_lattice.mp hl
-    exact ⟨![m, n], Subtype.ext (by simpa [latticePt] using hmn)⟩
+  (periodPairOfTau τ).latticeBasis.equivFun.symm.toEquiv
+
+@[simp]
+private lemma coe_latticeEquiv (τ : ℍ) (x : Fin 2 → ℤ) :
+    (latticeEquiv τ x : ℂ) = latticePt x τ := by
+  simp [latticeEquiv, latticePt, Module.Basis.equivFun_symm_apply, Fin.sum_univ_two,
+    PeriodPair.latticeBasis_zero, PeriodPair.latticeBasis_one, periodPairOfTau_ω₁,
+    periodPairOfTau_ω₂]
 
 /-- `℘(ℤτ + ℤ; (x₀ τ + x₁) / N)` for an integer vector `x`. -/
 private def wpInt (N : ℕ) (x : Fin 2 → ℤ) (τ : ℍ) : ℂ :=
@@ -166,8 +146,9 @@ private def wpInt (N : ℕ) (x : Fin 2 → ℤ) (τ : ℍ) : ℂ :=
 /-- The lattice sum for `wpInt`. -/
 private lemma hasSum_wpInt (N : ℕ) (x : Fin 2 → ℤ) (τ : ℍ) :
     HasSum (fun y : Fin 2 → ℤ ↦
-      1 / (latticePt x τ / N - latticePt y τ) ^ 2 - 1 / latticePt y τ ^ 2) (wpInt N x τ) :=
-  (Equiv.hasSum_iff (latticeEquiv τ)).mpr (PeriodPair.hasSum_weierstrassP _ _)
+      1 / (latticePt x τ / N - latticePt y τ) ^ 2 - 1 / latticePt y τ ^ 2) (wpInt N x τ) := by
+  simpa [Function.comp_def, wpInt] using
+    (Equiv.hasSum_iff (latticeEquiv τ)).mpr (PeriodPair.hasSum_weierstrassP _ (latticePt x τ / N))
 
 /-- `wpInt N x` depends only on `x` modulo `N`. -/
 private lemma wpInt_add_smul (N : ℕ) (x w : Fin 2 → ℤ) (τ : ℍ) :
@@ -180,7 +161,7 @@ private lemma wpInt_add_smul (N : ℕ) (x w : Fin 2 → ℤ) (τ : ℍ) :
         Int.cast_natCast]
       field_simp
       ring
-    rw [wpInt, wpInt, h]
+    rw [wpInt, wpInt, h, ← coe_latticeEquiv τ w]
     exact PeriodPair.weierstrassP_add_coe _ _ (latticeEquiv τ w)
 
 /-- Two integer vectors that agree modulo `N` give the same value. -/
@@ -193,22 +174,10 @@ private lemma wpInt_eq_of_cast_eq {N : ℕ} {x y : Fin 2 → ℤ}
     simp [Int.mul_ediv_cancel' (hdvd i)]
   rw [hy, wpInt_add_smul]
 
-/-- The automorphy factor `cτ + d` of `γ ∈ SL₂(ℤ)` does not vanish on the upper half-plane. -/
-private lemma denomSL_ne_zero (γ : SL(2, ℤ)) (τ : ℍ) : ((γ 1 0 : ℂ) * τ + γ 1 1) ≠ 0 := by
-  intro h
-  have him := congrArg Complex.im h
-  have hc : γ 1 0 = 0 := by
-    have : (γ 1 0 : ℝ) * τ.im = 0 := by simpa using him
-    rcases mul_eq_zero.mp this with h1 | h1
-    · exact_mod_cast h1
-    · exact absurd h1 τ.im_pos.ne'
-  have hd : γ 1 1 = 0 := by
-    have hre := congrArg Complex.re h
-    simp only [hc, Int.cast_zero, zero_mul, zero_add, Complex.intCast_re, Complex.zero_re] at hre
-    exact_mod_cast hre
-  have hdet := γ.det_coe
-  rw [Matrix.det_fin_two, hc, hd] at hdet
-  simp at hdet
+/-- The automorphy factor `cτ + d` of `γ ∈ SL₂(ℤ)` does not vanish on the upper half-plane:
+Mathlib's `UpperHalfPlane.denom_ne_zero`, through `ModularGroup.denom_apply`. -/
+private lemma denomSL_ne_zero (γ : SL(2, ℤ)) (τ : ℍ) : ((γ 1 0 : ℂ) * τ + γ 1 1) ≠ 0 :=
+  ModularGroup.denom_apply γ τ ▸ UpperHalfPlane.denom_ne_zero _ τ
 
 private lemma vecMul_apply_zero (x : Fin 2 → ℤ) (γ : SL(2, ℤ)) :
     (x ᵥ* (γ : Matrix (Fin 2) (Fin 2) ℤ)) 0 = x 0 * γ 0 0 + x 1 * γ 1 0 := by
@@ -298,12 +267,9 @@ theorem weierstrassTorsion_slash (v : Fin 2 → ZMod N) (γ : SL(2, ℤ)) :
     weierstrassTorsion N v ∣[(2 : ℤ)] γ = weierstrassTorsion N (labelVecMul N v γ) := by
   funext τ
   have hD := denomSL_ne_zero γ τ
-  rw [SL_slash_apply, weierstrassTorsion_smul]
-  have hden : denom (SpecialLinearGroup.toGL ((SpecialLinearGroup.map (Int.castRingHom ℝ)) γ))
-      τ = (γ 1 0 : ℂ) * τ + γ 1 1 := by
-    simp [denom]
-  rw [hden, _root_.zpow_neg, zpow_two, ← sq, mul_comm (((γ 1 0 : ℂ) * τ + γ 1 1) ^ 2), mul_assoc,
-    mul_inv_cancel₀ (pow_ne_zero 2 hD), mul_one]
+  rw [SL_slash_apply, weierstrassTorsion_smul, ModularGroup.denom_apply, _root_.zpow_neg, zpow_two,
+    ← sq, mul_comm (((γ 1 0 : ℂ) * τ + γ 1 1) ^ 2), mul_assoc, mul_inv_cancel₀ (pow_ne_zero 2 hD),
+    mul_one]
 
 omit [NeZero N] in
 private lemma labelVecMul_of_mem_Gamma (v : Fin 2 → ZMod N) {γ : SL(2, ℤ)} (hγ : γ ∈ Γ(N)) :
@@ -369,12 +335,16 @@ end Form
 
 section Coeff
 
-/-- The coefficients of the expansion of `weierstrassTorsion N v` in powers of
-`q_N = exp (2πiτ / N)`. Write `ζ = exp (2πi / N)` and `a₂ = (v 1).val`. The constant term is
-`1 / 12 + ζ ^ a₂ / (1 - ζ ^ a₂) ^ 2` if `v 0 = 0` and `1 / 12` otherwise; for `r ≥ 1` the
-coefficient is the sum over the divisors `d` of `r` of `r / d` times
-`ζ ^ (a₂ (r / d))` if `d ≡ v 0`, plus `ζ ^ (-a₂ (r / d))` if `d ≡ -v 0`, minus `2` if `d ≡ 0`,
-the congruences being modulo `N`. -/
+/-- The divisor sums `c_r` attached to a level `N` and a label `v : Fin 2 → ZMod N`, defined for
+every `N` and `v`.
+
+Write `ζ = exp (2πi / N)` and `a₂ = (v 1).val`. The constant term is
+`c_0 = 1 / 12 + ζ ^ a₂ / (1 - ζ ^ a₂) ^ 2` if `v 0 = 0` and `c_0 = 1 / 12` otherwise, with the
+convention `x / 0 = 0` (the denominator vanishes when `v = 0`, and for every `v` when `N = 0`, as
+then `ζ = 1`). For `r ≥ 1`,
+`c_r = ∑_{d ∣ r} (r / d) (ε₊(d) ζ ^ (a₂ (r / d)) + ε₋(d) ζ ^ (-a₂ (r / d)) - 2 ε₀(d))`, where `d`
+runs over the positive divisors of `r`, and `ε₊(d)`, `ε₋(d)` and `ε₀(d)` are `1` when `d ≡ v 0`,
+`d ≡ -v 0` and `d ≡ 0` (mod `N`) respectively, and `0` otherwise. -/
 @[expose] def weierstrassTorsionCoeff (N : ℕ) (v : Fin 2 → ZMod N) (r : ℕ) : ℂ :=
   if r = 0 then
     1 / 12 + if v 0 = 0 then
