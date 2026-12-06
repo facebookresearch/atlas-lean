@@ -509,11 +509,11 @@ there are constants $c, C > 0$ with $c\,n^{3/2} \le H(n) \le C\,n^{3/2}$ for all
 $n$. The upper bound is due to Erdős, and the lower bound to Erdős and Spencer.
 
 Source: P. Erdős and J. Spencer, Imbalances in k-colorations, Networks 1 (1971/72), no. 4, 379–385,
-doi:10.1002/net.3230010407, Section 1 and its Theorem (the case k = 2), which credits the upper
-bound to P. Erdős, Ramsey és Van der Waerden tételével kapcsolatos kombinatorikai kérdésekről (On
-combinatorial questions connected with a theorem of Ramsey and van der Waerden), Mat. Lapok 14
-(1963), 29–37, Theorem II; T. F. Bloom, Erdős Problems, Problem #1028,
-https://www.erdosproblems.com/1028; formal-conjectures ErdosProblems/1028.lean,
+doi:10.1002/net.3230010407, Section 1 and its Theorem (the case k = 2); for the upper bound,
+P. Erdős, Ramsey és Van der Waerden tételével kapcsolatos kombinatorikai kérdésekről (On
+combinatorial problems concerning a theorem of Ramsey and van der Waerden), Mat. Lapok 14 (1963),
+29–37, Theorem II; T. F. Bloom, Erdős Problems, Problem #1028, https://www.erdosproblems.com/1028;
+formal-conjectures ErdosProblems/1028.lean,
 https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1028.lean.
 -/
 public theorem thetaGrowth_holds : thetaGrowth := by
