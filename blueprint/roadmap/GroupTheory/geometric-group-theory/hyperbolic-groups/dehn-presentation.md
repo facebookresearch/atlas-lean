@@ -7,13 +7,11 @@ Let $S$ be a finite set and let $S^{-1}$ be a set of formal inverses of its elem
 
 It presents the group $\langle S\mid u_jv_j^{-1}\ (j=1,\dots,n)\rangle$. For example, with $\varepsilon$ the empty word, the pairs $(xx^{-1},\varepsilon)$, $(x^{-1}x,\varepsilon)$, $(yy^{-1},\varepsilon)$, $(y^{-1}y,\varepsilon)$ form a Dehn presentation on $\{x,y\}$ of the free group of rank $2$, while the single pair $(xyx^{-1}y^{-1},\varepsilon)$ is not a Dehn presentation of $\mathbb{Z}^2$: the word $yxy^{-1}x^{-1}$ represents the identity and does not contain $xyx^{-1}y^{-1}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Group given by generators and relations](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presented-group.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
