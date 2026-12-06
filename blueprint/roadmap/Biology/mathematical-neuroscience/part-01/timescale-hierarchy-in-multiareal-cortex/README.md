@@ -1,4 +1,4 @@
-# Timescale hierarchy in multiareal cortical networks
+# Timescale hierarchy in multiareal cortex
 
 - [Local Matrix](local-matrix.md)
 - [Sim Matrix](sim-matrix.md)
