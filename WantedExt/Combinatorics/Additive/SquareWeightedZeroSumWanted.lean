@@ -31,6 +31,7 @@ public import MathlibExt.Combinatorics.Additive.SquareWeightedOddTwoValuation
 public import MathlibExt.Combinatorics.Additive.SquareWeightedFourTermPattern
 public import MathlibExt.Combinatorics.Additive.SquareWeightedConsecutiveOddTwoPower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumSquareSetConstantsEvenSquare
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumWeightedConsecutiveConstantSquareSetOddSquareLeNine
 
 namespace MetaMathlibExt
 
@@ -114,19 +115,6 @@ public theorem_wanted squareSet_constants_nonsquare_even_twoValuation (n : ℕ)
     (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
       weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) = 3 ∧
       weightedConsecutiveConstant n (squareSet n) = 3
-
-/-- **Consecutive square-weighted constant of an odd square is at most nine.** For every odd
-natural number $n \ge 2$ that is a perfect square, the consecutive $S(n)$-weighted zero-sum
-constant satisfies $C_{S(n)} \le 9$, where $S(n)$ is the set of nonzero squares of
-$\mathbb{Z}/n\mathbb{Z}$.
-
-The hypothesis $n \ge 2$ is the paper's standing convention.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 31. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_oddSquare_le_nine (n : ℕ)
-    (hn : 2 ≤ n) (hnOdd : Odd n) (hsquare : IsSquare n) :
-    weightedConsecutiveConstant n (squareSet n) ≤ 9
 
 /-- **Square-weighted consecutive constant of $p^r$ for prime $p \ge 7$ and even $r \ge 4$ is at
 most five.** Let $p \ge 7$ be a prime and $r \ge 4$ an even natural number. Write $S(p^r)$ for the
