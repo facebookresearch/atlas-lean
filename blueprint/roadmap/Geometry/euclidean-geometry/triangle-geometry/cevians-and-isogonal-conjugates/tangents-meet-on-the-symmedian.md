@@ -8,11 +8,13 @@ The hypothesis on the angle at $A$ is needed: the two tangents are parallel exac
 
 The first proof in the Wikipedia *Symmedian* article reflects $AT$ in the bisector, lets it meet $BC$ at $M'$, and shows $|BM'| = |M'C|$ with the law of sines in the triangles around $AT$ and $AM'$, using $|TB| = |TC|$ and the tangent–chord angles at $B$ and $C$. The law of sines and the tangent–chord angle theorem are Mathlib results, the latter in oriented form, listed in the [triangle geometry reading guide](../reading-guide.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None among the graph's pages: the statement uses only the circumcircle and its tangent lines, which it names, and the median and reflection in the internal bisector, which it defines.
 
-## Proof depends on
+Proof prerequisites:
 
 None among the graph's pages; the proof sketch above names the classical facts and the Mathlib results the proof uses.
 
