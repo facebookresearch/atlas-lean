@@ -14,7 +14,7 @@ For $n=3$ every split is trivial and the star tree displays all of them, so $U(3
 
 *Odd $n=2m+1$.* The same chain decomposition has $\binom nm$ chains, and the trees are formed by pairing chains through a perfect matching (or a matching with one unmatched vertex) in a connected vertex-transitive graph on the $m$-sets, which gives $\lceil\frac12\binom nm\rceil$ trees; Kummer's theorem shows that $\binom nm$ is odd exactly when $n+1$ is a power of $2$, which is when the ceiling matters.
 
-The normalized incompatibility of a split system, the minimal number of trees needed to display it divided by $U(|X|)$, compares the incompatibility of split networks built on different numbers of taxa; that it lies in $(0, 1]$ is stated on [Normalized incompatibility lies in (0, 1]](normalized-incompatibility-lies-in-0-1.md).
+The normalized incompatibility of a split system, the minimal number of trees needed to display it divided by $U(|X|)$, compares the incompatibility of split networks built on different numbers of taxa; that it lies in $(0, 1]$ is stated on [Normalized incompatibility lies in (0, 1\]](normalized-incompatibility-lies-in-0-1.md).
 
 ## Sources
 
