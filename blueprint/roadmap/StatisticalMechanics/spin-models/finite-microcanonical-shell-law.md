@@ -8,15 +8,9 @@ $$
 
 Thus a microstate is the argument of the probability function, while a shell is a set of such arguments. The constraint is exact equality of energies, not an energy window. If $u$ is unattained there is no uniform probability law on that shell; this definition supplies no such law.
 
-## Normalization and entropy
+## Entropy
 
-The masses are nonnegative, and their sum is $g_u(1/g_u)=1$. For any subset $B\subseteq X$, summing the masses in $B$ gives $\mu_u(B)=|B\cap A_u|/g_u$. In particular $\mu_u(A_u)=1$, even when a single state in that shell has mass much smaller than one. Summing the Gibbs entropy with $k_B>0$ and $0\log 0=0$ gives
-
-$$
--k_B\sum_{x\in X}\mu_u(x)\log\mu_u(x)=k_B\log g_u.
-$$
-
-For a singleton shell this is zero. A shell of $g_u>1$ states has positive entropy even though its energy is certain. Choosing this uniform law for an isolated equilibrium preparation is a physical postulate; the normalization and entropy calculation follow from the specified law.
+With real weights and $0\log 0=0$, the Shannon entropy of $\mu_u$ is $\log g_u$ in nats.
 
 ## Expansion
 
@@ -26,7 +20,11 @@ None. The definition uses only a finite energy map, the cardinality of one nonem
 
 Proof prerequisites:
 
-- [Shannon entropy of a finite distribution](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/shannon-entropy.md): multiply the entropy in nats by $k_B$.
+- [Shannon entropy of a finite distribution](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/shannon-entropy.md): the entropy in nats.
+
+## Remarks
+
+The source's claims beyond the statement above. Tong defines the entropy of the shell with Boltzmann's constant, $S = k_B \log \Omega(E)$ (§1.2.1, equation (1.2)), and the entropy of a probability distribution $p(n)$ over the states as $S = -k_B \sum_n p(n) \log p(n)$ (§1.3.3, equation (1.30)).
 
 ## Sources
 
