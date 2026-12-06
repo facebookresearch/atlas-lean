@@ -8,14 +8,6 @@ Setting. $(V, g)$ is a real vector space of dimension at least two with a time-o
 2. If $\xi$ is future-directed timelike, then $E_\xi(p) > 0$ for every nonzero future-directed causal $p$.
 3. If $\xi \neq 0$ is future-directed null, then $E_\xi(p) \ge 0$ for every future-directed causal $p$, with equality for $p \neq 0$ exactly when $p$ is a positive multiple of $\xi$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 For part 1 fix a future-directed unit timelike $u$ and write $\xi = \alpha u + w$ with $w \perp u$; then $g(\xi, \xi) = -\alpha^2 + |w|^2 > 0$ gives $|w| > |\alpha|$. For $t \in (|\alpha|/|w|, 1)$ the vector $p = u + t\, w/|w|$ is future-directed timelike and $g(p, \xi) = -\alpha + t |w| > 0$. Parts 2 and 3 are the reversed Cauchy–Schwarz inequality for causal vectors in the same time cone. In a stationary spacetime with Killing field $\xi$, $E_\xi(p)$ is conserved along geodesics with momentum $p$. In the ergoregion of a Kerr black hole $\xi$ is spacelike, so a particle there can carry negative conserved energy; Penrose's process splits an incoming body so that one fragment falls in with negative energy and the other escapes with more energy than the original. The total extractable energy is bounded by the [irreducible mass](kerr-irreducible-mass.md).
