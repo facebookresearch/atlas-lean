@@ -2343,6 +2343,7 @@
   "WantedExt/TheoryOfComputation/SafraDeterminizationWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity automata"},
   "WantedExt/TheoryOfComputation/SahlqvistCorrespondenceWanted": {"to": "Logic/modal-logic", "title": "Sahlqvist formulas"},
   "WantedExt/TheoryOfComputation/SearchProblemsWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Search problems and TFNP"},
+  "WantedExt/TheoryOfComputation/SemigroupFreenessWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Matrix and dynamical systems"},
   "WantedExt/TheoryOfComputation/SetCoverSmallPartitionGadgetWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Approximation hardness of classical problems"},
   "WantedExt/TheoryOfComputation/SimpleSetExistence": {"to": "TheoryOfComputation/computability", "title": "Halting problem and Rice's theorem"},
   "WantedExt/TheoryOfComputation/SmallSetExpansionWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "SDP Optimality and Approximation Resistance"},
