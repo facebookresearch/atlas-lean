@@ -24,6 +24,20 @@ A plan for a statement that no refereed source proves.
 
 Prove the two growth formulations equivalent by dominating each fixed polynomial by a strictly larger power and choosing an integer exponent above a given real exponent for the converse. Do not replace eventual domination by an infinite subsequence.
 
+### Growth reformulation for a fixed sequence
+
+Let $a_n$ be a fixed real sequence indexed by the positive integers. In these two formulations, each threshold may depend on the exponent or the [polynomial](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) being tested, but the sequence may not change.
+
+Suppose $n^q\le a_n$ eventually for every real $q$. Fix a real polynomial $p$ and choose a natural number $k$ strictly greater than its degree (take any positive $k$ if $p=0$). By [Mathlib, `Polynomial.isLittleO_atTop_of_degree_lt`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Polynomial/Basic.lean#L79-L85), the polynomial is little-o of $X^k$ at $+\infty$. In particular, for all sufficiently large positive integers $n$,
+
+$$
+p(n)\le |p(n)|\le \tfrac12 n^k < n^k.
+$$
+
+The first hypothesis at exponent $k$ gives $n^k\le a_n$ eventually. Taking the larger of the two thresholds yields $p(n)<a_n$ for all sufficiently large $n$.
+
+Conversely, suppose $p(n)<a_n$ eventually for every real polynomial $p$. Given a real $q$, choose a natural number $k\ge q$ and apply that hypothesis to $p=X^k$. For $n\ge1$, [monotonicity in the real exponent](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Pow/Real.lean#L617-L619) and [agreement with natural powers](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Pow/Real.lean#L61) give $n^q\le n^k$. Thus $n^q\le n^k<a_n$ eventually. This compares the two growth conditions; it does not establish either condition for polytope diameters.
+
 ## Sources
 
 - F. Santos, "A counterexample to the Hirsch conjecture", *Annals of Mathematics* (2) 176 (2012), 383–412, Section 1 (Lemma 1.1, the bounds of Kalai–Kleitman and of Barnette and Larman, Conjecture 1.3), <https://doi.org/10.4007/annals.2012.176.1.7>. The refereed version of the preprint cited next. Locators and quotations are those of arXiv:1006.2814v3. Its reference 25 is G. Kalai and D. J. Kleitman, "A quasi-polynomial bound for the diameter of graphs of polyhedra", *Bulletin of the American Mathematical Society* 26 (1992), 315–316.
