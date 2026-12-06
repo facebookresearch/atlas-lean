@@ -36623,6 +36623,7 @@
 "Cslib.Distributed.RotatingCoordinator.ArticleRun": "e81afe385f4e0aff",
 "Cslib.Distributed.RotatingCoordinator.ArticleRun.legalPrefix": "a3bc3d1a0d6bab9b",
 "Cslib.Distributed.RotatingCoordinator.ArticleRun.uniformSafety": "96d5b0fc5009e5c7",
+"Cslib.Distributed.RotatingCoordinator.ArticleRun.uniformSafety_allTimes": "e4aaada92de92b49",
 "Cslib.Distributed.RotatingCoordinator.Decides": "cee04bca74a86cb6",
 "Cslib.Distributed.RotatingCoordinator.Event": "e231f9159c112ea4",
 "Cslib.Distributed.RotatingCoordinator.Event.rb": "c0e69eb1d2fdff27",
