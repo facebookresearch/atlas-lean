@@ -4,6 +4,7 @@ A generative model for the number of somatic mutations expected in an arbitrary 
 positions, combining an uncertain kilobase-scale regional rate with a nucleotide-context
 distribution over positions.
 
+- [Regional Mutation Null](regional-mutation-null.md)
 - [Gamma-Poisson model of mutation counts in a region](gamma-poisson-model-of-mutation-counts-in-a-region.md)
 
 - [Localized hypermutation (kataegis)](localized-hypermutation-kataegis/README.md)

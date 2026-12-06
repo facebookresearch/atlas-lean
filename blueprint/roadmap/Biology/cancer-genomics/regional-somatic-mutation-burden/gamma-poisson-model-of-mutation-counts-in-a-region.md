@@ -21,11 +21,13 @@ the context probabilities. An excess of observed mutations over this null is evi
 selection on the set $I$; the $p$-value is the upper tail of the distribution, and the $p$-value for
 a union of regions is obtained by convolving their negative binomial distributions.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Negative binomial mass function with real shape](../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/neg-binomial-pmf.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Greenwood–Yule](../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/gamma-poisson-mixture/poisson-mixture-real-gamma-measure.md)
 - [Mean parametrization of the negative binomial law](../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/negative-binomial/neg-binomial-real-eq-neg-binomial-pmf.md)

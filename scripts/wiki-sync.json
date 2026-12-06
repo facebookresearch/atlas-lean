@@ -166571,6 +166571,8 @@
 "WantedExt.Biology.GammaGompertzMakehamWanted.individualHazard": "9741adf409a3f08a",
 "WantedExt.Biology.GammaGompertzMakehamWanted.individualSurvival": "f46683e8894f3444",
 "WantedExt.Biology.GammaGompertzMakehamWanted.marginalHazard": "17c24ca966ee7d8a",
+"WantedExt.Biology.GammaPoissonMutationCountsWanted.gamma_poisson_mutation_counts": "fd577b762fe80c25",
+"WantedExt.Biology.GammaPoissonMutationCountsWanted.regionalMutationNull": "3eacb1fd4527bb00",
 "WantedExt.Biology.GeneralizedMatrixDecompositionWanted.DistinctPositiveSingularValues": "a062299ba674698d",
 "WantedExt.Biology.GeneralizedMatrixDecompositionWanted.EquivalentComponents": "be46ce3c9ff38135",
 "WantedExt.Biology.GeneralizedMatrixDecompositionWanted.LeadingTriplets": "a5b83532df500f02",
