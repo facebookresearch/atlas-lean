@@ -9,3 +9,8 @@ How can one tell that a subset of Euclidean three-space is a smooth sheet, and w
 - [Reading lengths from a pair of parameters](length-in-parameters.md)
 - [Unsigned area on one patch and across charts](unsigned-area.md)
 - [Normal lines with and without a global choice of side](normal-lines-and-sides.md)
+- [Tangent vectors of a surface](tangent-vectors.md)
+- [First partial derivative of a surface chart](chart-partial-u.md)
+- [Second partial derivative of a surface chart](chart-partial-v.md)
+- [Smooth regular surface chart](is-surface-chart.md)
+- [Affine tangent plane](affine-tangent-plane.md)
