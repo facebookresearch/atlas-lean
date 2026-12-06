@@ -9,7 +9,7 @@ $$\Psi(x) = \frac{\dot{P}(x)}{P(x)} = \sum_{i=1}^n p_i \bigl(r_i + (A x)_i\bigr)
 **Theorem (Hofbauer–Hutson average Lyapunov permanence).**
 
 1. **General criterion:** If there exists $p \in \mathbb{R}_{>0}^n$ such that for every $x \in \partial \mathbb{R}_{\ge 0}^n$ (with $\|x\| \le M$) there exists $T > 0$ with $\int_0^T \Psi(\phi_t(x))\, dt > 0$ (equivalently, $\int \Psi\, d\mu > 0$ for every ergodic invariant Borel probability measure $\mu$ supported on the compact boundary attractor), then the system is permanent.
-2. **Boundary-equilibrium linear inequality test:** If every $\omega$-limit set on $\partial \mathbb{R}_{\ge 0}^n$ consists only of boundary equilibria (e.g., when boundary subcommunities have no periodic orbits or heteroclinic cycles) and there exists $p \in \mathbb{R}_{>0}^n$ with $\sum_{i=1}^n p_i(r_i + (A \bar{x})_i) > 0$ at every boundary equilibrium $\bar{x} \in \partial \mathbb{R}_{\ge 0}^n$, then the system is permanent.
+2. **Boundary-equilibrium linear inequality test:** If every $\omega$-limit set on $\partial \mathbb{R}_{\ge 0}^n$ consists only of boundary equilibria and there exists $p \in \mathbb{R}_{>0}^n$ with $\sum_{i=1}^n p_i(r_i + (A \bar{x})_i) > 0$ at every boundary equilibrium $\bar{x} \in \partial \mathbb{R}_{\ge 0}^n$, then the system is permanent.
 
 ## Depends on
 
