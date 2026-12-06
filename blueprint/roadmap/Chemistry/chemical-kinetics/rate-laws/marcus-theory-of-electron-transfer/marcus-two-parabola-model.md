@@ -20,14 +20,6 @@ equilibrium configuration; it also equals $G_D(d_A)-G_D(d_D)$. $-\Delta G^\circ$
 
 Graduate physical chemistry. The model underlies electron-transfer rates in solution, at electrodes and in electronically conducting molecular solids and frameworks.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 A model definition; the equal-curvature (linear-response) assumption makes the two parabolas translates of each other, which is what gives the quadratic barrier law.
