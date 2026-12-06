@@ -23,6 +23,7 @@ public import MathlibExt.NumberTheory.GeneralizedHarmonicGamma
 public import MathlibExt.NumberTheory.Harmonic.HyperharmonicAsymptotic
 public import MathlibExt.NumberTheory.PowerLogSumAsymptotics
 public import MathlibExt.NumberTheory.HyperharmonicPrimeSumsSumPrimesPowMulAlternatingHyperharmonicTypeIIIIsEquivalent
+public import MathlibExt.NumberTheory.HyperharmonicPrimeSumsSumPowMulAlternatingHyperharmonicTypeIIIsEquivalent
 
 /-!
 # Sums over primes II (statements)
@@ -38,6 +39,8 @@ This module re-exports the asymptotics of `H_n^{(p,r)}` and `H_n^{(p,r,2)}` from
 `MathlibExt.NumberTheory.AlternatingHyperharmonicTypeIIISquarefree`.
 `sum_primes_pow_mul_alternatingHyperharmonic_typeIII_isEquivalent` is proved in
 `MathlibExt.NumberTheory.HyperharmonicPrimeSumsSumPrimesPowMulAlternatingHyperharmonicTypeIIIIsEquivalent`.
+`sum_pow_mul_alternatingHyperharmonic_typeII_isEquivalent` is proved in
+`MathlibExt.NumberTheory.HyperharmonicPrimeSumsSumPowMulAlternatingHyperharmonicTypeIIIsEquivalent`.
 -/
 
 namespace MetaMathlibExt
@@ -552,56 +555,6 @@ public theorem_wanted sum_squarefreeKPrime_pow_mul_alternatingHyperharmonic_type
         (x : ℝ) ^ (α + m * (y - 1) + 1) * Real.log (Real.log x) ^ ((m * (y - 1) + 1) * (k - 1)) /
         (((2 * (y - 1).factorial : ℕ) : ℝ) ^ m * ((k - 1).factorial : ℝ) ^ (m * (y - 1) + 1) *
           ((α + m * (y - 1) + 1 : ℕ) : ℝ) * Real.log x ^ (m * (y - 1) + 1)))
-
-/-- **Prime- and squarefree-weighted power sums of type II alternating hyperharmonic numbers.**
-Let $\alpha, m, q, k, r \ge 1$ be integers. Let $p_\ell$ be the $\ell$-th prime ($p_1 = 2$) and
-$p_{\ell,k}$ the $\ell$-th squarefree number with exactly $k$ prime factors. Let
-$H_n^{(q,r,2)}$ be the signed iterated partial sum of order $r$, with constant signs, of the
-alternating generalized harmonic numbers $\bar H_n^{(q)} = \sum_{j=1}^{n} (-1)^{j-1} j^{-q}$, and
-let $\bar\zeta$ be the alternating zeta function ($\bar\zeta(1) = \log 2$). Put
-$E = m(r-1) + 1$ and $A = \alpha + E$. Then, as the natural number $x$ tends to infinity,
-$$\sum_{\ell=1}^{x} p_\ell^\alpha \bigl(H_\ell^{(q,r,2)}\bigr)^m \sim
-\frac{\bar\zeta(q)^m x^A (\log x)^\alpha}{((r-1)!)^m A},$$
-$$\sum_{\substack{1 \le \ell \le x \\ p_\ell \le x}} p_\ell^\alpha \bigl(H_\ell^{(q,r,2)}\bigr)^m
-\sim \frac{\bar\zeta(q)^m x^A}{((r-1)!)^m A (\log x)^E},$$
-$$\sum_{\ell=1}^{x} p_{\ell,k}^\alpha \bigl(H_\ell^{(q,r,2)}\bigr)^m \sim
-\frac{((k-1)!)^\alpha \bar\zeta(q)^m x^A (\log x)^\alpha}
-{((r-1)!)^m A (\log \log x)^{\alpha(k-1)}},$$
-$$\sum_{\substack{1 \le \ell \le x \\ p_{\ell,k} \le x}} p_{\ell,k}^\alpha
-\bigl(H_\ell^{(q,r,2)}\bigr)^m \sim
-\frac{\bar\zeta(q)^m x^A (\log \log x)^{E(k-1)}}{((r-1)!)^m ((k-1)!)^E A (\log x)^E}.$$
-
-Source: Rusen Li, *Sums over Primes II*, Journal of Integer Sequences 27 (2024),
-Article 24.4.1, Theorem 14 (`jis-2024-24.4.1-thm-14`). -/
-public theorem_wanted sum_pow_mul_alternatingHyperharmonic_typeII_isEquivalent
-    {α m q k r : ℕ}
-    (hα : 1 ≤ α) (hm : 1 ≤ m) (hq : 1 ≤ q) (hk : 1 ≤ k) (hr : 1 ≤ r) :
-    let pr : ℕ → ℕ := fun l => Nat.nth Nat.Prime (l - 1)
-    let pk : ℕ → ℕ := fun l =>
-      Nat.nth (fun t => Squarefree t ∧ t.primeFactors.card = k) (l - 1)
-    let HII := fun (s : ℝ) (r n : ℕ) =>
-      signedIteratedPartialSum false (alternatingGeneralizedHarmonic s) r n
-    ((fun x : ℕ => ∑ l ∈ Icc 1 x,
-        (pr l : ℝ) ^ α * (HII q (r) l) ^ m) ~[atTop]
-      fun x : ℕ => alternatingZeta q ^ m * (x : ℝ) ^ (α + m * (r - 1) + 1) * Real.log x ^ (α) /
-        (((r - 1).factorial : ℝ) ^ m * ((α + m * (r - 1) + 1 : ℕ) : ℝ))) ∧
-    ((fun x : ℕ => ∑ l ∈ (Icc 1 x).filter (fun l => pr l ≤ x),
-        (pr l : ℝ) ^ α * (HII q (r) l) ^ m) ~[atTop]
-      fun x : ℕ => alternatingZeta q ^ m * (x : ℝ) ^ (α + m * (r - 1) + 1) /
-        (((r - 1).factorial : ℝ) ^ m * ((α + m * (r - 1) + 1 : ℕ) : ℝ) *
-          Real.log x ^ (m * (r - 1) + 1))) ∧
-    ((fun x : ℕ => ∑ l ∈ Icc 1 x,
-        (pk l : ℝ) ^ α * (HII q (r) l) ^ m) ~[atTop]
-      fun x : ℕ => ((k - 1).factorial : ℝ) ^ α * alternatingZeta q ^ m *
-        (x : ℝ) ^ (α + m * (r - 1) + 1) * Real.log x ^ (α) /
-        (((r - 1).factorial : ℝ) ^ m * ((α + m * (r - 1) + 1 : ℕ) : ℝ) *
-          Real.log (Real.log x) ^ (α * (k - 1)))) ∧
-    ((fun x : ℕ => ∑ l ∈ (Icc 1 x).filter (fun l => pk l ≤ x),
-        (pk l : ℝ) ^ α * (HII q (r) l) ^ m) ~[atTop]
-      fun x : ℕ => alternatingZeta q ^ m *
-        (x : ℝ) ^ (α + m * (r - 1) + 1) * Real.log (Real.log x) ^ ((m * (r - 1) + 1) * (k - 1)) /
-        (((r - 1).factorial : ℝ) ^ m * ((k - 1).factorial : ℝ) ^ (m * (r - 1) + 1) *
-          ((α + m * (r - 1) + 1 : ℕ) : ℝ) * Real.log x ^ (m * (r - 1) + 1)))
 
 
 end
