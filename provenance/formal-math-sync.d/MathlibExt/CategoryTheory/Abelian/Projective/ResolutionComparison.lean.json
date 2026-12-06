@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Abelian/Projective/ResolutionComparison.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3a67b05ccc2ca643cf1ce645429bf4c1292213236a73f1a615301da166968b58", "rationale": "Keep the bundled identity, composition and transport maps of projective resolutions under the original zero-object/zero-morphism hypotheses; only comparison lifting uses Abelian C. Additive functor transport retains preadditive categories and the original preservation assumptions, without adding abelianness. Remove the two backward-transparency compatibility directives. Use the native single-zero component equation explicitly for liftHom, and unfold the native mapped-resolution complex/augmentation dictionary for its Hom constructor. Preserve all maps, declaration names, universes, source notices and public type signatures.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "e7ae35c006743fc1df0a1f570acbf4eb4d206804a3d33d33988d43a47492a76b"}
+  ]
+}
