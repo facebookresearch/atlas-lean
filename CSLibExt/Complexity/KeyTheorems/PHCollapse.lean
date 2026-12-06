@@ -35,9 +35,13 @@ open MetaMathlibExt.ComplexityTheory
 open Cslib.Complexity Turing Function TM2Program BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 
-private abbrev Bits := List Bool
+-- Raw bit strings. This abbreviation and the helpers `polyConst`, `polyFromRaw`, `polyDecode`,
+-- `polyEncode`, `polySize` and `polyLengthLe` are public, without pages, for reuse in other
+-- modules.
+abbrev Bits := List Bool
 
-private theorem polyConst (y : Bits) : IsPolyTime (fun _ : Bits => y) := by
+-- A constant map on raw bit strings is polynomial-time.
+theorem polyConst (y : Bits) : IsPolyTime (fun _ : Bits => y) := by
   let step (_ : Unit) (_ : Bool) : Unit × Bits := ((), [])
   have he : scan step (fun _ => y) () = fun _ => y := by
     funext x
@@ -47,7 +51,9 @@ private theorem polyConst (y : Bits) : IsPolyTime (fun _ : Bits => y) := by
   rw [← he]
   exact polyScan _ _ _
 
-private theorem polyFromRaw {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+-- A polynomial-time map on raw bit strings that agrees with `g` on encodings makes `g`
+-- polynomial-time.
+theorem polyFromRaw {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {f : Bits → β} (hf : IsPolyTime f) {g : α → β}
     (he : ∀ a, f (bitEncode a) = g a) : IsPolyTime g := by
   obtain ⟨m⟩ := hf
@@ -58,13 +64,15 @@ private theorem polyFromRaw {α β : Type} [BitstringEncoding α] [BitstringEnco
   simp only [Function.comp_apply, id_eq, he] at ht
   exact ht
 
-private theorem polyDecode {α : Type} [BitstringEncoding α] {f : Bits → α}
+-- A map into an encoded type is polynomial-time when writing out its encoding is.
+theorem polyDecode {α : Type} [BitstringEncoding α] {f : Bits → α}
     (hf : IsPolyTime (fun s => bitEncode (f s))) : IsPolyTime f := by
   obtain ⟨m⟩ := Preimage.raw_computable hf
   let n : TM2ComputableInPolyTime id bitEncode f := { m with outputsFun := m.outputsFun }
   exact tm2ComputableInPolyTime_comp DenseSAT.DecodeBits.computable n
 
-private theorem polyEncode {α : Type} [BitstringEncoding α] :
+-- Writing out an encoding as a raw bit string is polynomial-time.
+theorem polyEncode {α : Type} [BitstringEncoding α] :
     IsPolyTime (bitEncode (α := α)) := by
   let m := DenseSAT.EncodeBits.computable
   exact ⟨{ m with outputsFun := fun a => m.outputsFun (bitEncode a) }⟩
@@ -298,7 +306,8 @@ private theorem sizeFinish (cs : List ℕ) (n m : ℕ) (v : Bool) :
     | c k => cases k <;> rfl
   exact ((hr.le le_rfl).trans (hc.trans (hf.le le_rfl))).mono (by simp; omega)
 
-private theorem polySize (p : Polynomial ℕ) :
+-- The unary word of length `p.eval x.length` is computable in polynomial time.
+theorem polySize (p : Polynomial ℕ) :
     IsPolyTime (fun x : Bits => List.replicate (p.eval x.length) false) := by
   obtain ⟨q, hq⟩ := IsPoly.hornT (coeffs p) (IsPoly.const 0)
   let machine : TM2ComputableInPolyTime id id
@@ -384,7 +393,8 @@ private theorem lengthRun (b w : Bits) (v : Bool) :
       simpa only [List.length_cons, Nat.succ_le_succ_iff, Nat.add_comm,
         Nat.add_left_comm, Nat.add_assoc] using (step.le le_rfl).trans ht
 
-private theorem polyLengthLe :
+-- Comparing the lengths of two bit strings is polynomial-time.
+theorem polyLengthLe :
     IsPolyTime (fun q : Bits × Bits => decide (q.2.length ≤ q.1.length)) := by
   apply Host.isPolyTime_verifier (c := lengthComp) (cX := false) (cW := true)
     (gX := id) (gW := id) (start := 0) (yes := 1) (no := 2)
