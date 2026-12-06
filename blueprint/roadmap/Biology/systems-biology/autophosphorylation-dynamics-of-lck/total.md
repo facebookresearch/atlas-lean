@@ -1,3 +1,4 @@
 # Total
 
-Conserved total concentration in the explicit example of Section 5.
+The conserved total `X = x₁ + x₂ + y`, fixed to `X = 3/2` as in Kreusser and Rendall's
+explicit example (Section 5).
