@@ -80,7 +80,8 @@ theorem signedPearson_mem_Icc {x y : ι → ℝ} {r : ℝ} (hr : signedPearson? 
     simpa only [abs_of_pos hp] using (sq_le_sq.mp (hcs.trans_eq hs.symm))
   · simp [signedPearson?, hp] at hr
 
-/-- Score a vector against the prediction obtained by fitting that vector itself. -/
+/-- The refitted score of `x`: `signedPearson? x y` when `fit x = some y`, and `none` when the fit
+fails. -/
 noncomputable def refittedScore? (fit : (ι → ℝ) → Option (ι → ℝ)) (x : ι → ℝ) : Option ℝ :=
   (fit x).bind (signedPearson? x)
 
@@ -98,7 +99,8 @@ theorem refittedScore_isSome_iff (fit : (ι → ℝ) → Option (ι → ℝ)) (x
 
 variable {I : ℕ}
 
-/-- The inclusive upper-tail fraction of a nonempty family of scores, with no pseudocount. -/
+/-- The inclusive upper-tail fraction of `I > 0` scores `d` at threshold `t`, with no pseudocount:
+`#{j | t ≤ d j} / I`. -/
 noncomputable def rawUpperTail (_hI : 0 < I) (t : ℝ) (d : Fin I → ℝ) : ℝ :=
   empCDF (fun j => -d j) (-t)
 
@@ -168,8 +170,8 @@ theorem empiricalPValue_eq_rawUpperTail_iff (hI : 0 < I) (t : ℝ) (d : Fin I �
     rw [he, h, sub_self, zero_div]
 
 open Classical in
-/-- Lift the raw tail to partial scores. A missing observation or even one missing draw makes
-the entire comparison undefined. Only the successful branch extracts the draw scores. -/
+/-- The raw upper tail of partial scores: `some (rawUpperTail t d)` when the observed score
+`t` and every draw score `d j` exist, and `none` otherwise. -/
 noncomputable def completeUpperTail? (hI : 0 < I) (t : Option ℝ) (d : Fin I → Option ℝ) :
     Option ℝ :=
   t.bind fun r =>
@@ -196,8 +198,9 @@ theorem completeUpperTail_eq_none_iff (hI : 0 < I) (t : Option ℝ) (d : Fin I �
         | some s => rfl
       simp [completeUpperTail?, h, hn]
 
-/-- Refit the same partial reconstruction on each supplied input, then take the raw upper tail.
-`Fin I` retains multiplicities. Neither a draw generator nor a replacement rule is assumed. -/
+/-- The refitted upper tail: `some (rawUpperTail t d)` when the observed refitted score
+`t = refittedScore? fit x` and every draw's refitted score `d j = refittedScore? fit (draw j)`
+exist, and `none` otherwise. `Fin I` retains multiplicities; no draw generator is assumed. -/
 noncomputable def refittedUpperTail? (hI : 0 < I) (fit : (ι → ℝ) → Option (ι → ℝ))
     (x : ι → ℝ) (draw : Fin I → ι → ℝ) : Option ℝ :=
   completeUpperTail? hI (refittedScore? fit x) fun j => refittedScore? fit (draw j)
