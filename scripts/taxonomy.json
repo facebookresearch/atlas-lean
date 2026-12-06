@@ -2130,6 +2130,7 @@
   "WantedExt/Geometry/MonochromaticRectanglesAllAreasErdosProblem189Wanted": {"to": "Geometry/discrete-geometry", "title": "Monochromatic rectangles of every area"},
   "WantedExt/Geometry/ObtuseAngleAmongPointsErdosProblem224Wanted": {"to": "Geometry/discrete-geometry", "title": "Obtuse angles among points in high dimension"},
   "WantedExt/Geometry/OrdinaryLinesGrowthErdosProblem210Wanted": {"to": "Geometry/discrete-geometry", "title": "Growth of the number of ordinary lines"},
+  "WantedExt/Geometry/OutwardFirstBoundaryOrientationWanted": {"to": "Geometry/differential-topology", "title": "Stokes theorem on manifolds with boundary"},
   "WantedExt/Geometry/PlaneSpanningTreePartitionOpenGardenProblem37086Wanted": {"to": "Geometry/discrete-geometry", "title": "Partitioning complete geometric graphs into plane trees"},
   "WantedExt/Geometry/PolarCovarianceDeterminantOWR16637Problem002Wanted": {"to": "Geometry/convex-geometry", "title": "Extremal volume and area bounds"},
   "WantedExt/Geometry/PolygonExtensionComplexityOpenGardenProblem37341Wanted": {"to": "Geometry/convex-geometry", "title": "Linear programming"},
