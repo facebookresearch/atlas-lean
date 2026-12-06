@@ -67,8 +67,10 @@ def UniversalIntegrability (p : ℝ) : Prop :=
   ∀ (Omega : Set ℂ) (phi : ℂ → ℂ),
     IsConformalEquivToUnitDisk Omega phi → DerivativeIntegrable Omega phi p
 
-/-- Brennan's conjecture: the derivative of a conformal map from a simply connected planar
-domain onto the unit disk is `p`-integrable throughout the conjectured sharp range. -/
+/-- Brennan's conjecture: for every `p` with `4 / 3 < p < 4`, the derivative of every conformal map
+from an open, simply connected `Omega ⊆ ℂ` with at least two distinct boundary points in the
+extended complex plane onto the open unit disk is `p`-integrable over `Omega`
+(`UniversalIntegrability p`). -/
 def conjecture : Prop :=
   ∀ p : ℝ, 4 / 3 < p → p < 4 → UniversalIntegrability p
 
@@ -118,8 +120,10 @@ def bertilssonHistoricalLowerBound : Prop :=
 def conjecturalEndpointEquality : Prop :=
   B_Bre = (4 : EReal)
 
-/-- The change-of-variables identity behind the source's trivial `p = 2`
-row: the derivative-square area integral equals the area `pi` of the disk. -/
+/-- The change-of-variables identity behind the source's trivial `p = 2` row: for every open, simply
+connected `Omega ⊆ ℂ` with at least two distinct boundary points in the extended complex plane and
+every conformal map `phi` of `Omega` onto the open unit disk (`IsConformalEquivToUnitDisk`), the
+derivative-square area integral over `Omega` equals the area `pi` of the disk. -/
 def conformalDerivativeSquareIntegral : Prop :=
   ∀ (Omega : Set ℂ) (phi : ℂ → ℂ),
     IsConformalEquivToUnitDisk Omega phi →
@@ -149,9 +153,8 @@ known range to `4 / 3 < p < p0` for some `p0 > 3`, as Bertilsson's thesis report
 same page credits the close-to-convex case to Dahlberg and Lewis (integrability for
 `4 / 3 < p < 4`), and the thesis gives the range `4 / 3 < p < 3.421` (§7.3, p. 101). OpenAI's
 preprint "Brennan's conjecture and sharp inverse-square integral means" (24 September 2026, released
-in the openai/math repository, not peer reviewed) claims the conjecture, and the preprint of Binder,
-Ivrii, Prause and Smirnov (16 October 2026, not peer reviewed) claims a shorter proof of a stronger
-statement.
+in the openai/math repository, unrefereed) claims the conjecture, and the preprint of Binder, Ivrii,
+Prause and Smirnov (16 October 2026, unrefereed) claims a shorter proof of a stronger statement.
 
 Source: D. Bertilsson, On Brennan's conjecture in conformal mapping, doctoral thesis, Royal
 Institute of Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan, The
@@ -234,9 +237,9 @@ The statement that `B_Bre = 4`, the endpoint equality (`conjecturalEndpointEqual
 
 Optimization Problems record 67a (at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`, 26 September
 2026) calls `B_Bre = 4` "the conjectural endpoint". OpenAI's preprint "Brennan's conjecture and
-sharp inverse-square integral means" (24 September 2026, released in the openai/math repository, not
-peer reviewed) claims Brennan's conjecture. For the Koebe function the integral diverges when
-`q ≥ 4`, as Bertilsson's thesis notes.
+sharp inverse-square integral means" (24 September 2026, released in the openai/math repository,
+unrefereed) claims Brennan's conjecture. For the Koebe function the integral diverges when `q ≥ 4`,
+as Bertilsson's thesis notes.
 
 Source: Optimization Problems record 67a (`optimizationproblems/constants/67a.md` at commit
 `2c1968cd520b60f1cf3cf50749f7285e800e4e15`), description; D. Bertilsson, On Brennan's conjecture in
