@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.CancerGenomics.ThreeRegimeDosing
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Topology.Order.LocalExtr
@@ -18,41 +19,7 @@ public import Mathlib.Topology.Order.LocalExtr
 
 namespace WantedExt.Biology.ThreeRegimeDosingWanted
 
-/-- Control-dependent contribution from one saturating treatment channel. -/
-noncomputable def channelObjective (a φ w : ℝ) : ℝ :=
-  a * w + φ * w / (1 + w)
-
-/-- Dose selected by the zero, interior, and maximum regimes. At a zero bound,
-the two endpoint thresholds coincide and both endpoint prescriptions give zero. -/
-noncomputable def optimalDose (a φ m : ℝ) : ℝ :=
-  if -a ≤ φ then 0
-  else if φ ≤ -a * (1 + m) ^ 2 then m
-  else -1 + Real.sqrt (-φ / a)
-
-/-- Feasibility, minimization, threshold cases, and the interior refinement for a channel.
-The derivative identities are restricted to the admissible interval. Local-minimum
-uniqueness quantifies over that interval, including its endpoints. -/
-def ChannelMinimizerSpec (a φ m : ℝ) : Prop :=
-  let w := optimalDose a φ m
-  w ∈ Set.Icc 0 m ∧
-  IsMinOn (channelObjective a φ) (Set.Icc 0 m) w ∧
-  (-a ≤ φ → w = 0) ∧
-  (-a * (1 + m) ^ 2 < φ ∧ φ < -a →
-    w = -1 + Real.sqrt (-φ / a) ∧
-    w ∈ Set.Ioo 0 m ∧
-    HasDerivAt (channelObjective a φ) 0 w ∧
-    0 < deriv (deriv (channelObjective a φ)) w ∧
-    IsLocalMinOn (channelObjective a φ) (Set.Icc 0 m) w ∧
-    ∀ q ∈ Set.Icc 0 m,
-      IsLocalMinOn (channelObjective a φ) (Set.Icc 0 m) q → q = w) ∧
-  (φ ≤ -a * (1 + m) ^ 2 → w = m) ∧
-  (∀ q ∈ Set.Icc 0 m,
-    HasDerivAt (channelObjective a φ) (a + φ / (1 + q) ^ 2) q ∧
-    HasDerivAt (deriv (channelObjective a φ)) (-2 * φ / (1 + q) ^ 3) q)
-
-/-- Hamiltonian at a fixed state and costate; `C` collects all terms independent of dose. -/
-noncomputable def hamiltonian (C A B Φu Φv : ℝ) (dose : ℝ × ℝ) : ℝ :=
-  C + channelObjective A Φu dose.1 + channelObjective B Φv dose.2
+open Domains.Biology.CancerGenomics.ThreeRegimeDosing
 
 /-- Pointwise Hamiltonian minimization for chemotherapy and immunotherapy with
 Michaelis–Menten saturation. The model has tumor burden `x`, immune density `y`,
