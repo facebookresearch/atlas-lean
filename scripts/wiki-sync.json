@@ -47439,6 +47439,7 @@
 "Cslib.Security.AccessControl.ChineseWall.company_eq_or_sanitized_of_writePermitted": "bcc7288fb9f286f2",
 "Cslib.Security.AccessControl.ChineseWall.exists_granted_transition_of_empty_row": "358d9b9637de25e6",
 "Cslib.Security.AccessControl.ChineseWall.model": "d6dc7355a674b388",
+"Cslib.Security.AccessControl.ChineseWall.sanitizedWriteAccess": "363c3525b60d9166",
 "Cslib.Security.AccessControl.HRU.Command": "13cab44f34bf5601",
 "Cslib.Security.AccessControl.HRU.Command.Holds": "cc39b3fde2ecfd28",
 "Cslib.Security.AccessControl.HRU.Command.Leaks": "546272530dd634ff",
