@@ -5,12 +5,14 @@ Finite-dimensional Hamiltonian simulation, Lie–Trotter and Suzuki fractal prod
 - [Finite-dimensional Hamiltonian simulation problem and query models](hamiltonian-simulation-problem.md)
 - [Higher-order Suzuki fractal product formulas](suzuki-fractal-product-formulas.md)
 - [Variation-of-parameters representation for product-formula error](bch-integral-representation-and-trotter-error-variation-of-parameters.md)
+- [Additive form of Trotter error](additive-form-of-trotter-error.md)
 - [First-order Lie–Trotter multi-term commutator error bound](first-order-trotter-commutator-error-bound.md)
 - [Second-order Suzuki commutator error bound](second-order-suzuki-commutator-error-bound.md)
 - [Higher-order product-formula commutator scaling](higher-order-product-formula-commutator-scaling.md)
 - [Single-qubit Lie–Trotter versus Suzuki error for H = X + Z](worked-capstone-single-qubit-trotter-suzuki-comparison.md)
 - [qDRIFT randomized compiler for Hamiltonian simulation](qdrift-randomized-hamiltonian-simulation.md)
 - [No-fast-forwarding theorem for sparse Hamiltonian simulation](no-fast-forwarding-theorem-for-hamiltonian-simulation.md)
+- [Precision lower bound for sparse Hamiltonian simulation](precision-lower-bound-for-sparse-hamiltonian-simulation.md)
 
 ## Related topics
 
