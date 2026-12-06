@@ -22,4 +22,3 @@ Stochastic and game-theoretic models of evolution and of populations inside host
 - [Ecological, stochastic and evolutionary population models](ecological-stochastic-and-evolutionary-models/README.md)
 - [Evolutionary dynamics](evolutionary-dynamics/README.md)
 - [Stochastic, structured and harvested populations](stochastic-structured-and-harvested-populations/README.md)
-- [Virus reproduction number split between tumour and normal cells](reproduction-number-split.md)
