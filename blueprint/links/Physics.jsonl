@@ -2089,7 +2089,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-energy-transport/README.md"}], "id": "af_8b2e3a1161edd1e8341c1a30"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-energy-transport/eddington-luminosity.md"}], "id": "af_7dba57571f69b0eee79e40db", "object": [{"location": {"declaration": "WantedExt.Physics.eddington_luminosity"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-energy-transport/eddington-standard-model.md"}], "id": "af_598b513fb06a936ac1dc97e8", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
-{"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-energy-transport/homology-mass-luminosity-and-lifetime.md"}], "id": "af_e8699549328fa521281e42ad", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-energy-transport/homology-mass-luminosity-and-lifetime.md"}], "id": "af_e8699549328fa521281e42ad", "object": [{"location": {"declaration": "WantedExt.Physics.homology_mass_luminosity"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-energy-transport/schwarzschild-convection-criterion.md"}], "id": "af_e7bb020079dfa7f238ffe88c", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-observables/README.md"}], "id": "af_886de86233466e1b910c3ce1"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/stellar-observables/binary-projected-mass.md"}], "id": "af_a7cfa79b40f87b5363f0b070", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
