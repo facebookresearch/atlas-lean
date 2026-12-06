@@ -91,6 +91,22 @@ example : ¬ WellFormed (([loopQ], [([0, 1], [(0, [0, 1])])]) :
       UnionOfConjunctiveQueriesContainmentInstance) := by
   constructor <;> (unfold WellFormed union₁ union₂ toCQ; decide)
 
+/-- The containment `{R(x, x)} ⊆ {R(x, y)}` also holds for the unions embedded as queries with
+constants, and the reversed containment fails there too. -/
+example :
+    Cslib.Databases.ConjunctiveQueries.WithConstants.UContained
+        ([toCQ loopQ].map Cslib.Databases.ConjunctiveQueries.WithConstants.ofCQ)
+        ([toCQ edgeQ].map Cslib.Databases.ConjunctiveQueries.WithConstants.ofCQ) ∧
+      ¬ Cslib.Databases.ConjunctiveQueries.WithConstants.UContained
+        ([toCQ edgeQ].map Cslib.Databases.ConjunctiveQueries.WithConstants.ofCQ)
+        ([toCQ loopQ].map Cslib.Databases.ConjunctiveQueries.WithConstants.ofCQ) := by
+  refine ⟨(unionContained_iff_uContained _ _).1 fun D σ Q hQ hs => ?_, fun h =>
+    edge_loop_infeasible ((unionContained_iff_uContained _ _).2 h)⟩
+  simp only [List.mem_singleton] at hQ
+  subst hQ
+  obtain ⟨τ, hτ, hh⟩ := loop_in_edge D σ hs
+  exact ⟨toCQ edgeQ, by simp, τ, hτ, hh⟩
+
 /-- A lone continuation bit is a truncated instance encoding. -/
 example : unionOfConjunctiveQueriesContainmentDec [true] = false := by
   have h : bitDecode (α := UnionOfConjunctiveQueriesContainmentInstance) [true] = none := rfl

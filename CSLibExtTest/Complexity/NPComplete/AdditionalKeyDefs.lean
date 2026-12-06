@@ -12,7 +12,6 @@ import CSLibExt.Complexity.NPComplete.AdditionalKeyDefs
 namespace MetaMathlibExt.Complexity.NPComplete.AdditionalKey
 
 open MetaMathlibExt.BitstringEncoding (bitDecode bitDecode_bitEncode bitEncode)
-open MetaMathlibExt.Complexity.NPComplete.PrimeAttributeName (attrs)
 
 /-- The decision problem accepts an encoded instance exactly when it is well formed and feasible. -/
 private theorem dec_bitEncode (i : AdditionalKeyInstance) :

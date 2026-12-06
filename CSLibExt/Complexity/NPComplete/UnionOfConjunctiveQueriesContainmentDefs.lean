@@ -11,13 +11,15 @@ module
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Databases.ConjunctiveQueries
+public import CSLibExt.Databases.ConjunctiveQueryCores
 
 /-!
 # UNION OF CONJUNCTIVE QUERIES CONTAINMENT: definitions
 
 The definitions that the statements of
 `WantedExt.Complexity.NPComplete.UnionOfConjunctiveQueriesContainmentWanted` use, moved here
-unchanged so that their proofs can import them.
+unchanged so that their proofs can import them. `unionContained_iff_uContained` identifies
+`UnionContained` with CSLibExt's containment of unions of queries with constants.
 
 INSTANCE: two unions of conjunctive queries `U₁ = Q₁ ∪ ⋯ ∪ Qₖ` and `U₂ = Q'₁ ∪ ⋯ ∪ Q'ₗ`
 (`k, l ≥ 1`) over one relational schema, all heads of the same arity.
@@ -82,6 +84,29 @@ This reads `U₁(D) ⊆ U₂(D)` for the answer-set semantics. -/
 def UnionContained (U₁ U₂ : List CQ) : Prop :=
   ∀ (D : DB) (σ : Assign), ∀ Q ∈ U₁, Satisfies D Q σ →
     ∃ Q' ∈ U₂, ∃ τ : Assign, Satisfies D Q' τ ∧ Q'.head.map τ = Q.head.map σ
+
+/-- **Containment of unions as queries with constants.** `UnionContained U₁ U₂` holds exactly
+when the unions, embedded by `WithConstants.ofCQ` as queries with constants, satisfy
+`WithConstants.UContained`, whose characterizations `WithConstants.ucontained_iff` and
+`WithConstants.ucontained_iff_hom` then apply. -/
+theorem unionContained_iff_uContained (U₁ U₂ : List CQ) :
+    UnionContained U₁ U₂ ↔
+      WithConstants.UContained (U₁.map WithConstants.ofCQ) (U₂.map WithConstants.ofCQ) := by
+  constructor
+  · rintro h D t ⟨_, hq, ht⟩
+    obtain ⟨Q, hQ, rfl⟩ := List.mem_map.1 hq
+    rw [WithConstants.answers_ofCQ] at ht
+    obtain ⟨σ, hσ, rfl⟩ := ht
+    obtain ⟨Q', hQ', τ, hτ, he⟩ := h D σ Q hQ hσ
+    exact ⟨_, List.mem_map.2 ⟨Q', hQ', rfl⟩, by
+      rw [WithConstants.answers_ofCQ]; exact ⟨τ, hτ, he⟩⟩
+  · intro h D σ Q hQ hσ
+    obtain ⟨_, hq', ht⟩ := h D ⟨_, List.mem_map.2 ⟨Q, hQ, rfl⟩, by
+      rw [WithConstants.answers_ofCQ]; exact ⟨σ, hσ, rfl⟩⟩
+    obtain ⟨Q', hQ', rfl⟩ := List.mem_map.1 hq'
+    rw [WithConstants.answers_ofCQ] at ht
+    obtain ⟨τ, hτ, he⟩ := ht
+    exact ⟨Q', hQ', τ, hτ, he⟩
 
 /-- Well-formedness of an instance: both unions have at least one conjunctive query, all heads
 have the same arity, every relation name occurs with one arity in the atoms of all the queries,
