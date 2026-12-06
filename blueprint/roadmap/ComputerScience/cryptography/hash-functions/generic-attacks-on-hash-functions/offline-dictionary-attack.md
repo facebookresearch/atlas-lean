@@ -6,7 +6,9 @@ Let $H$ be a hash function (given as an oracle) and $D$ a dictionary of candidat
 
 The true password is in $D$, so the search stops at or before it.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Adaptive oracle algorithms](../../security-games/oracle-algorithms/oracle-comp.md)
 
