@@ -29,7 +29,9 @@ formula gives the logarithm of the density approximation, not the logarithm of t
 
 Reference: J. D. Silver, M. E. Ritchie and G. K. Smyth, *Microarray background correction:
 maximum likelihood estimation for the normal–exponential convolution*, Biostatistics 10
-(2009), §§2.2–2.3.
+(2009), §2.2. For `α > 0` and `θ < 1/α`, `cumulant` is the cumulant generating function of the
+sum of independent normal and exponential summands, and `tiltedScale` is the mean of the
+exponential summand after tilting by `θ`.
 -/
 
 @[expose] public section
@@ -42,7 +44,7 @@ namespace MathlibExt.Probability
 /-- The second-order tilted density formula at `x` for a function `K` and a tilt `t`:
 `exp(K(t) - t x) / √(2π H) · exp(ρ₄ / 8 - 5 ρ₃² / 24)`, where `H = K''(t)` and
 `ρᵣ = K⁽ʳ⁾(t) / (√H)ʳ`. Its value is `0` when `H ≤ 0`, since the square root of a nonpositive number
-is `0` and a quotient by `0` is `0`. -/
+is `0` and a quotient by `0` is `0`. Source: Silver, Ritchie and Smyth (2009), §2.2. -/
 noncomputable def secondOrderTilt (K : ℝ → ℝ) (t x : ℝ) : ℝ :=
   let H := iteratedDeriv 2 K t
   let ρ (r : ℕ) := iteratedDeriv r K t / (Real.sqrt H) ^ r
@@ -50,15 +52,13 @@ noncomputable def secondOrderTilt (K : ℝ → ℝ) (t x : ℝ) : ℝ :=
 
 namespace NormalExponential
 
-/-- The function `K(θ) = μθ + vθ²/2 - log(1 - αθ)`. For `α > 0` and `θ < 1/α` it is the cumulant
-generating function of the sum of independent normal (mean `μ`, variance `v`) and exponential (mean
-`α`) summands. For `θ ≥ 1/α` the formula still gives a value, with `log(1 - αθ) = log |1 - αθ|`, and
-`log 0 = 0` at `θ = 1/α`. -/
+/-- The function `K(θ) = μθ + vθ²/2 - log(1 - αθ)`. For `θ ≥ 1/α` the formula still gives a value,
+with `log(1 - αθ) = log |1 - αθ|`, and `log 0 = 0` at `θ = 1/α`. Source: Silver, Ritchie and
+Smyth (2009), §2.2. -/
 noncomputable def cumulant (μ v α θ : ℝ) : ℝ :=
   μ * θ + v * θ ^ 2 / 2 - Real.log (1 - α * θ)
 
-/-- The function `q(θ) = α / (1 - αθ)`, with value `0` at `θ = 1/α`. For `α > 0` and `θ < 1/α` it is
-the mean of the exponential summand after tilting by `θ`. -/
+/-- The function `q(θ) = α / (1 - αθ)`, with value `0` at `θ = 1/α`. -/
 noncomputable def tiltedScale (α θ : ℝ) : ℝ := α / (1 - α * θ)
 
 private theorem denom_pos {α t : ℝ} (ha : 0 < α) (ht : t < 1 / α) : 0 < 1 - α * t := by
@@ -136,7 +136,8 @@ theorem iteratedDeriv_add_three (n : ℕ) (μ v : ℝ) {α t : ℝ} (ha : 0 < α
     ring
 
 /-- With `y = x - μ`, the number `t̂ = (v + αy - √((v - αy)² + 4vα²)) / (2vα)`, the smaller root of
-`vα t² - (v + αy) t + (y - α) = 0` when `v, α > 0`. Its value is `0` when `v = 0` or `α = 0`. -/
+`vα t² - (v + αy) t + (y - α) = 0` when `v, α > 0`. Its value is `0` when `v = 0` or `α = 0`.
+Source: Silver, Ritchie and Smyth (2009), §2.2. -/
 noncomputable def saddlepoint (μ v α x : ℝ) : ℝ :=
   let y := x - μ
   (v + α * y - Real.sqrt ((v - α * y) ^ 2 + 4 * v * α ^ 2)) / (2 * v * α)
@@ -241,7 +242,7 @@ theorem saddlepoint_iff (μ x : ℝ) {v α t : ℝ} (hv : 0 < v) (ha : 0 < α) :
 
 /-- The second-order tilted formula (`secondOrderTilt`) for the normal–exponential function `K` at
 the saddlepoint `t̂`: the saddlepoint approximation to the density at `x`. The definition assumes
-nothing about `v` and `α`. -/
+nothing about `v` and `α`. Source: Silver, Ritchie and Smyth (2009), §2.2. -/
 noncomputable def densityApprox (μ v α x : ℝ) : ℝ :=
   secondOrderTilt (cumulant μ v α) (saddlepoint μ v α x) x
 
