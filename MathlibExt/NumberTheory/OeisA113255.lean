@@ -6,6 +6,23 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+The private helpers `b`, `a_step_six`, `b_square_step` and `a_odd_eq_square`
+are adapted from `lean/OeisA113249FamilyFC.lean` in
+KitaKen1/oeis-a113249-family-square-terms-lean at revision
+9b999db08344184285e8050c2722c845fd5f5309.
+Author: KitaKen1, as recorded in that commit's metadata.
+Copyright holder: not specified in the source file or repository license.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+
+The definitions `a` and `conjecture` originate in
+`FormalConjectures/OEIS/113255.lean` in google-deepmind/formal-conjectures,
+as cited below at revision main.
+Copyright 2026 The Formal Conjectures Authors.
+Authors: The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+-/
+
 module
 
 public import Mathlib.Algebra.Group.Even
@@ -16,14 +33,21 @@ import Mathlib.Tactic.Ring
 /-!
 # OEIS A113255
 
-The sequence `a` has square odd-indexed terms. We prove this by comparing
-the third-order recurrences of the odd subsequence and the squares of a
-second-order integer sequence.
+The sequence `a` has square odd-indexed terms. The proof follows the recorded
+identity `a (2m+1) = b_m^2`, where `b_0 = 2`, `b_1 = 73` and
+`b_{m+2} = -4 b_{m+1} - 81 b_m`, by comparing the third-order recurrences
+of the odd subsequence and the squares of this second-order integer sequence.
 
 Source record `FC-OeisA113255`, ported from FormalConjectures
 `OEIS/113255.lean` and checked against oeis.org/A113255. Fourth-order
-recurrence (`m = 9` family member); odd-indexed terms are perfect
-squares. Source: OEIS A113255 (C. Dement, 2005), https://oeis.org/A113255.
+recurrence (`m = 9` family member); odd-indexed terms are perfect squares.
+
+References:
+* OEIS A113255 (C. Dement, 2005), https://oeis.org/A113255.
+* Public Lean proof, theorem `oeis_a113255_conjecture_solved`:
+  https://github.com/KitaKen1/oeis-a113249-family-square-terms-lean/blob/9b999db08344184285e8050c2722c845fd5f5309/lean/OeisA113249FamilyFC.lean#L126-L134
+* formal-conjectures `OEIS/113255.lean`:
+  https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/OEIS/113255.lean
 -/
 
 @[expose] public section
