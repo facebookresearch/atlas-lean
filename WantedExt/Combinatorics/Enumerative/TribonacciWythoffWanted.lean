@@ -25,6 +25,8 @@ public import MathlibExt.Combinatorics.Enumerative.TrithoffRowNumber
 public import MathlibExt.Combinatorics.InfiniteWord.Tribonacci
 public import MathlibExt.NumberTheory.TribonacciSequenceWithInitialValues001
 public import MathlibExt.Combinatorics.Enumerative.ExtraTribFiniteInversion
+public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTendstoTrithoffFirstColumnDiv
+public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciSuccRecordOfPartialSum
 public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciSuccRecordEventuallyContains
 
 /-!
@@ -32,8 +34,11 @@ public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciSu
 
 Statement-only targets from Chen, Ge, Kalashnikov, Kim, Liang, Lubashev, Qian, Raghavan,
 Taycher, Wang and Khovanova, *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*. The theorem `MetaMathlibExt.tribonacciSucc_record_eventually_contains`
-from the same paper is proved in
+Tribonacci Numbers*. The theorem `MetaMathlibExt.tendsto_trithoff_first_column_div` is proved
+in `MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTendstoTrithoffFirstColumnDiv`.
+The theorem `MetaMathlibExt.tribonacciSucc_record_of_partial_sum` is proved in
+`MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciSuccRecordOfPartialSum`.
+The theorem `MetaMathlibExt.tribonacciSucc_record_eventually_contains` is proved in
 `MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciSuccRecordEventuallyContains`.
 Tribonacci numbers are `MetaMathlibExt.tribonacci`
 (`T₀ = T₁ = 0`, `T₂ = 1`), the Tribonacci word is `InfiniteWord.tribonacciWord`
@@ -114,24 +119,6 @@ public theorem_wanted tribonacci_succ_sub_mul_sign_changes (α : ℝ)
     ¬ (∀ i < 3, 0 < (tribonacci (n + i + 1) : ℝ) - α * tribonacci (n + i)) ∧
       ¬ (∀ i < 3, (tribonacci (n + i + 1) : ℝ) - α * tribonacci (n + i) < 0)
 
-/-- **Growth of the first column of the Trithoff array.** Let $\alpha$ be a real number with
-$\alpha^3 = \alpha^2 + \alpha + 1$, and let $a_0 < a_1 < a_2 < \cdots$ be the positive integers
-that have a Tribonacci representation with least significant digit $1$, in increasing order
-(the first column of the Trithoff array, OEIS A003265). Then $a_r / (r + 1)$ tends to
-$\alpha / (\alpha - 1)$ as $r \to \infty$.
-
-The limit equals $(\alpha^2 + 1) / 2$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Proposition 6 (`jis-2025-25.5.4-prop-6`). -/
-public theorem_wanted tendsto_trithoff_first_column_div (α : ℝ)
-    (hα : α ^ 3 = α ^ 2 + α + 1) :
-    Filter.Tendsto
-      (fun r : ℕ => (Nat.nth (fun n => 0 < n ∧ ∃ w, IsTribonacciRepr w n ∧ w.getD 0 0 = 1) r
-        : ℝ) / (r + 1))
-      Filter.atTop (nhds (α / (α - 1)))
-
 /-- **Fibternary multiples.** Every positive integer $n$ has a positive multiple $m$ that is
 Fibternary: the base-$3$ digits of $m$ are all $0$ or $1$, and no two consecutive digits
 of $m$ are both $1$.
@@ -174,34 +161,6 @@ Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
 Section 6.1. -/
 public theorem tribonacciValue_one_zero_three_zero : tribonacciValue [0, 3, 0, 1] = 13 := by
   decide
-
-/-- **Partial sums along the positive and negative indices are records.** Let $T_n$ be the
-Tribonacci numbers ($T_0 = T_1 = 0$, $T_2 = 1$, $T_{n+3} = T_{n+2} + T_{n+1} + T_n$) and let
-$\alpha$ be a real number with $\alpha^3 = \alpha^2 + \alpha + 1$. For each $n$ fix a Tribonacci
-representation $R(n) = (r_0, r_1, \dots, r_{\ell-1})$ of $n$: digits in $\{0, 1\}$ with no three
-consecutive ones and $n = \sum_i r_i T_{i+3}$. Let $\mathrm{out}(n) = \sum_i r_i T_{i+4}$ be the
-Tribonacci successor of $n$. Call $n$ a positive record if $n > 0$ and
-$\mathrm{out}(m) - \alpha m < \mathrm{out}(n) - \alpha n$ for every $m < n$, and a negative
-record if $n > 0$ and $\mathrm{out}(n) - \alpha n < \mathrm{out}(m) - \alpha m$ for every
-$m < n$. Let $P(1) < P(2) < \cdots$ list the indices $i$ with $T_{i+1} - \alpha T_i > 0$, and
-$Q(1) < Q(2) < \cdots$ those with $T_{i+1} - \alpha T_i < 0$. Then for every $k \ge 2$ the
-number $T_{P(2)} + \cdots + T_{P(k)}$ is a positive record and $T_{Q(2)} + \cdots + T_{Q(k)}$ is
-a negative record.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Proposition 4, part 2 and its negative analogue (`jis-2025-25.5.4-prop-4`). -/
-public theorem_wanted tribonacciSucc_record_of_partial_sum (α : ℝ)
-    (hα : α ^ 3 = α ^ 2 + α + 1) (R : ℕ → List ℕ) (hR : ∀ n, IsTribonacciRepr (R n) n)
-    (j : ℕ) (hj : 1 ≤ j) :
-    (let n := (∑ s ∈ Finset.range j,
-        tribonacci (Nat.nth (fun i => 0 < (tribonacci (i + 1) : ℝ) - α * tribonacci i) (s + 1)));
-      0 < n ∧ ∀ m < n, (tribonacciValue (0 :: R m) : ℝ) - α * m <
-        tribonacciValue (0 :: R n) - α * n) ∧
-    (let n := (∑ s ∈ Finset.range j,
-        tribonacci (Nat.nth (fun i => (tribonacci (i + 1) : ℝ) - α * tribonacci i < 0) (s + 1)));
-      0 < n ∧ ∀ m < n, (tribonacciValue (0 :: R n) : ℝ) - α * n <
-        tribonacciValue (0 :: R m) - α * m)
 
 /-- **Wall, seed and pre-seed of the Trithoff array via the Tribonacci word.** Let
 $f_1 < f_2 < \cdots$ be the positive integers whose Tribonacci representation ends in $1$ (the

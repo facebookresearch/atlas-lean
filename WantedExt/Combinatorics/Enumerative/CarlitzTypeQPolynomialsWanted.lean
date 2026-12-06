@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.Enumerative.CarlitzTypeQPolynomials
 public import MathlibExt.Combinatorics.Enumerative.ConsecutiveBernoulliNumbers
 public import MathlibExt.Combinatorics.Enumerative.QFallingFactorialSums
 public import MathlibExt.Combinatorics.Enumerative.CarlitzTypeSymbolicRecurrence
+public import MathlibExt.Combinatorics.Enumerative.CarlitzTypeQPolynomialsExtendedCarlitzBetaEqTsum
 public import MathlibExt.Combinatorics.Enumerative.CarlitzTypeQPolynomialsTendstoQInterpolantDivQBracket
 
 namespace MetaMathlibExt
@@ -28,26 +29,6 @@ open Filter Finset Topology
 
 @[expose] public section
 
-
-/-- **Series for the extended Carlitz $q$-Bernoulli numbers.** Let $0 < q < 1$, write
-$[x] = (q^x - 1)/(q - 1)$, and let $\beta_n^{(r)} = \beta_n^{(r)}(0)$ be the extended Carlitz
-$q$-Bernoulli numbers. For every natural number $n \ge 1$,
-$\beta_n^{(0)} = -n \sum_{k=0}^{\infty} q^k [k]^{n-1} + (1 - q)^{-n}$, and for every natural number
-$r \ge 1$,
-$$
-\beta_n^{(r)} = -n \sum_{k=0}^{\infty} q^{(r+1)k} [k]^{n-1} +
-r (1 - q) \sum_{k=0}^{\infty} q^{rk} [k]^n.
-$$
-
-Source: Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
-Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, Theorem 2.11
-(`integers-2026-A85-thm-2-11`). -/
-public theorem_wanted extendedCarlitzBeta_eq_tsum (q : ℝ) (hq0 : 0 < q) (hq1 : q < 1)
-    (r n : ℕ) (hn : 0 < n) :
-    extendedCarlitzBetaPoly q r n 0 =
-      if r = 0 then -n * ∑' k : ℕ, q ^ k * qBracket q k ^ (n - 1) + ((1 - q) ^ n)⁻¹
-      else -n * ∑' k : ℕ, q ^ ((r + 1) * k) * qBracket q k ^ (n - 1) +
-        r * (1 - q) * ∑' k : ℕ, q ^ (r * k) * qBracket q k ^ n
 
 /-- **Bernoulli numbers as a limit as $q \to 1^-$.** Let $r \ge 1$ and $n \ge 1$ be integers and,
 for real $q$ and $x$, write $[x] = (q^x - 1)/(q - 1)$. Then, as $q$ tends to $1$ from below,
