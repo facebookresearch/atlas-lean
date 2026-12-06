@@ -32,7 +32,7 @@ $$
 
 ## Remarks
 
-- *Identification with the model's exponents (attributed, not proved here).* Reading $\nu$ and $\gamma$ above as the critical exponents of the $O(N)$ model in $d = 4 - \epsilon$, together with $\eta = O(\epsilon^2)$ (the anomalous dimension vanishes at one loop and is not a quantity of the $(r, u)$ flow), is the $\epsilon$-expansion result for the interacting theory, due to Wilson and Fisher.
+- *Identification with the model's exponents (attributed; a perturbative result).* Reading $\nu$ and $\gamma$ above as the critical exponents of the $O(N)$ model in $d = 4 - \epsilon$, together with $\eta = O(\epsilon^2)$ (the anomalous dimension vanishes at one loop and is not a quantity of the $(r, u)$ flow), is the $\epsilon$-expansion result for the interacting theory, due to Wilson and Fisher.
 
 ## Depends on
 

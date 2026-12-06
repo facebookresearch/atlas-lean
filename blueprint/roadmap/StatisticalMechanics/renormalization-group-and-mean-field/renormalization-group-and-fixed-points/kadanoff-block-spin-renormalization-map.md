@@ -13,7 +13,7 @@ $$
 so that the infinite-volume free-energy density $f(K)$ obeys the fundamental RG transformation law
 
 $$
-f(K) = g_b(K) + b^{-d}\, f\big(\mathcal{R}_b(K)\big),
+f(K) = g_b(K) + b^{-d}\, f\big(\mathcal{R}_b(K)\big).
 $$
 
 A point $K^* \in \mathcal{D}$ with $\mathcal{R}_b(K^*) = K^*$ is an *RG fixed point*.

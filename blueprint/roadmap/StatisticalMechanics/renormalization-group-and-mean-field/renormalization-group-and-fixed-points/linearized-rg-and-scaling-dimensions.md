@@ -26,11 +26,6 @@ for every $n \ge 1$.
 - [Kadanoff block-spin renormalization-group transformation](kadanoff-block-spin-renormalization-map.md): RG map $\mathcal{R}_b$, fixed point $K^*$, and free-energy shift identity
 - [Critical-exponent scaling and hyperscaling identities](../landau-ginzburg-and-critical-scaling/thermodynamic-scaling-and-hyperscaling-identities.md): critical-exponent formulas in terms of $(y_t, y_h, d)$
 
-## Proof depends on
-
-- [Kadanoff block-spin renormalization-group transformation](kadanoff-block-spin-renormalization-map.md): iterated free-energy shift recursion along $\mathcal{R}_b^k K$
-- [Critical-exponent scaling and hyperscaling identities](../landau-ginzburg-and-critical-scaling/thermodynamic-scaling-and-hyperscaling-identities.md): extraction of critical exponents from homogeneity
-
 ## Sources
 
 - K. G. Wilson and J. Kogut, "The renormalization group and the $\epsilon$ expansion", *Physics Reports* 12 (1974), 75–199, §4, [doi:10.1016/0370-1573(74)90023-4](https://doi.org/10.1016/0370-1573(74)90023-4).
