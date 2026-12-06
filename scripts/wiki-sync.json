@@ -94818,6 +94818,7 @@
 "MathlibExt.GameTheory.Nucleolus.prenucleolus": "934bb038b166fe87",
 "MathlibExt.GameTheory.Nucleolus.prenucleolus_subset_preimputations": "2854b5f1067b17f1",
 "MathlibExt.GameTheory.Nucleolus.properCoalitions": "66ff8f570a233602",
+"MathlibExt.GameTheory.OptimisticHedge.optimisticHedge": "a156ee01c83774a5",
 "MathlibExt.GameTheory.PerfectInfoChanceGame": "59623c807c16d6f2",
 "MathlibExt.GameTheory.PerfectInfoChanceGame.IsBackwardInduction": "c320cf6e4f88936b",
 "MathlibExt.GameTheory.PerfectInfoChanceGame.IsSubgamePerfect": "630ac2877d43e8f9",
