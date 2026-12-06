@@ -36,22 +36,6 @@ Thus $\|\pi^{(n)}\|_2^2 \to 0$ if and only if $\max_i \pi_i^{(n)} \to 0$, provin
 - [DeGroot opinions converge to consensus](../../../Probability/not-yet-classified/part-04/de-groot/tendsto-degroot-opinion-consensus.md)
 - [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
 
-## Expansion
-
-Derived here, not stated in the cited sources:
-
-(**$L^2$ wisdom criterion for unbounded signals.**) The consensus error variance satisfies
-
-$$
-\sigma_{\min}^2 \sum_{i=1}^n \bigl(\pi_i^{(n)}\bigr)^2 \le \mathbb{E}\bigl[(B_n - \mu)^2\bigr] \le \sigma_{\max}^2 \sum_{i=1}^n \bigl(\pi_i^{(n)}\bigr)^2.
-$$
-
-Consequently, $B_n \to \mu$ in $L^2$ (hence in probability) as $n \to \infty$ if and only if the maximal eigenvector influence vanishes:
-
-$$
-\lim_{n \to \infty} \max_{1 \le i \le n} \pi_i^{(n)} = 0.
-$$
-
 ## Sources
 
 - B. Golub and M. O. Jackson, ["Naive learning in social networks and the wisdom of crowds"](https://doi.org/10.1257/mic.2.1.112), *American Economic Journal: Microeconomics* 2 (2010), no. 1, 112–149, Proposition 1, Lemma 1, and Proposition 2.

@@ -26,14 +26,6 @@ First suppose $C \subseteq V \setminus S$ is nonempty and strictly $(1 - q)$-coh
 
 - [Networked coordination game and contagion threshold](../../../GameTheory/noncooperative-games/potential-games/network-contagion-and-influence/networked-coordination-game-and-contagion-threshold.md)
 
-## Expansion
-
-Derived here, not stated in the cited sources:
-
-- The characterization holds verbatim for locally finite graphs with finite seed sets.
-- Whenever $A_\infty \ne V$, the surviving non-adopter set $V \setminus A_\infty$ is the unique largest strictly $(1 - q)$-cohesive subset of $V \setminus S$.
-- Under the opposite tie-breaking rule, where $v$ adopts $B$ only when $|N_G(v) \cap A_t| > q \deg_G(v)$, strict $(1 - q)$-cohesiveness is replaced by weak $(1 - q)$-cohesiveness $|N_G(v) \cap C| \ge (1 - q) \deg_G(v)$.
-
 ## Sources
 
 - D. Easley and J. Kleinberg, [*Networks, Crowds, and Markets*](https://doi.org/10.1017/CBO9780511761942), Cambridge University Press, 2010, Chapter 19, Section 19.3 (exact finite-graph progressive threshold characterization).

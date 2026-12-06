@@ -42,18 +42,6 @@ holds identically. Dropping all off-diagonal nonnegative terms and retaining the
 
 - [Hegselmann–Krause bounded-confidence opinion model](hegselmann-krause-bounded-confidence-model.md)
 
-## Expansion
-
-Derived here, not stated in the cited sources:
-
-Summing the one-step inequality over $t$ gives
-
-$$
-\sum_{t=0}^\infty \sum_{i=1}^n \|x_i(t + 1) - x_i(t)\|_2^2 \le \frac{1}{4} E(x(0)) < \infty,
-$$
-
-so $\lim_{t \to \infty} \|x_i(t + 1) - x_i(t)\|_2 = 0$ for every agent $i$.
-
 ## Sources
 
 - A. Bhattacharyya, M. Braverman, B. Chazelle, and H. L. Nguyen, ["On the convergence of the Hegselmann–Krause system"](https://doi.org/10.1145/2422436.2422446), *Proceedings of the 4th Conference on Innovations in Theoretical Computer Science (ITCS 2013)*, ACM, 2013, pp. 61–66, Section 4, Theorem 4.3.

@@ -27,12 +27,6 @@ Each updated point $x_i(t + 1)$ is a convex combination of $\{x_j(t) : j \in N_i
 
 - [Hegselmann–Krause bounded-confidence opinion model](hegselmann-krause-bounded-confidence-model.md)
 
-## Expansion
-
-Derived here, not stated in the cited sources:
-
-For opinions in $\mathbb{R}^d$ with $d \ge 2$, items 1 and 2 hold with the same proof: each updated point $x_i(t + 1)$ is a convex combination of $\{x_j(t) : j \in N_i(t)\}$.
-
 ## Sources
 
 - J. Lorenz, ["A stabilization theorem for dynamics of continuous opinions"](https://doi.org/10.1016/j.physa.2005.02.086), *Physica A* 355 (2005), no. 1, 217–223, Section 2.

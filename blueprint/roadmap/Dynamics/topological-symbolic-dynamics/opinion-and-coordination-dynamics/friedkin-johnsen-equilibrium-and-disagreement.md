@@ -35,13 +35,6 @@ Because $W\mathbf{1} = \mathbf{1}$, $(I - \Lambda)\mathbf{1} = (I - \Lambda W)\m
 
 - [Friedkin–Johnsen stubborn-agent opinion model](friedkin-johnsen-opinion-model.md)
 
-## Expansion
-
-Derived here, not stated in the cited sources:
-
-- The convergence in item 2 has rate $O((\rho(\Lambda W) + \varepsilon)^t)$ for every $\varepsilon > 0$.
-- $x^*$ is constant if and only if $(I - \Lambda) u$ is proportional to $(I - \Lambda)\mathbf{1}$, that is, all stubborn agents with $\lambda_j < 1$ share a common anchor value (Hegselmann and Krause 2002, Result 3, say this in words under the hypotheses of their appendix theorem).
-
 ## Sources
 
 - N. E. Friedkin and E. C. Johnsen, ["Social influence and opinions"](https://doi.org/10.1080/0022250X.1990.9990069), *Journal of Mathematical Sociology* 15 (1990), no. 3–4, 193–206.
