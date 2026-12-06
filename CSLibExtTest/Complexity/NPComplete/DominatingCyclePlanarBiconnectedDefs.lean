@@ -22,6 +22,25 @@ private theorem dec_bitEncode (i : DominatingSetInstance) :
     dominatingCyclePlanarBiconnectedDec (bitEncode i) = true ↔ WellFormed i ∧ DominatingCycleFeasible i := by
   simp [dominatingCyclePlanarBiconnectedDec, bitDecode_bitEncode]
 
+/-- A graph on two vertices has no cycle, since a cycle visits at least three vertices. -/
+example : ¬ DominatingCycleFeasible ((2, [(0, 1)], 5) : DominatingSet.DominatingSetInstance) := by
+  rintro ⟨c, -, -⟩
+  have h3 := c.isCycle.three_le_length
+  have hle := c.isCycle.support_nodup.length_le_card
+  simp [SimpleGraph.Walk.length_support] at hle
+  omega
+
+/-- The bound `0` is malformed. -/
+example :
+    dominatingCyclePlanarBiconnectedDec (bitEncode ((3, [], 0) : DominatingSet.DominatingSetInstance)) = false := by
+  have hw : ¬ WellFormed ((3, [], 0) : DominatingSet.DominatingSetInstance) := fun h => absurd h.2.1 (by decide)
+  simp [dominatingCyclePlanarBiconnectedDec, bitDecode_bitEncode, hw]
+
+/-- A graph on one vertex is not `2`-vertex-connected, so it is malformed. -/
+example : ¬ WellFormed ((1, [], 1) : DominatingSet.DominatingSetInstance) := by
+  rintro ⟨-, -, -, h, -⟩
+  simp at h
+
 /-- The triangle `0 - 1 - 2`, with bound `3`. -/
 private abbrev triangle : DominatingSetInstance := (3, [(0, 1), (1, 2), (0, 2)], 3)
 
