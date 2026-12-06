@@ -42,7 +42,7 @@ both sides vanish.
 - [Inhomogeneous minimum and the first minimum of the inverse matrix](inhomogeneous-minimum-and-first-minimum-of-the-inverse.md)
 - [Distance to the integer lattice for a positive definite matrix](distance-to-the-integer-lattice.md),
   for $\psi_Y$
-- [Inhomogeneous minimum of a positive definite matrix](inhomogeneous-minimum.md), for $\mu(Y)$
+- [Inhomogeneous minimum of a positive definite matrix](../../../../LinearAlgebra/positive-definite-matrices/lattice-minima-of-positive-definite-matrices/inhomogeneous-minimum.md), for $\mu(Y)$
 
 ## Sources
 
