@@ -10,7 +10,9 @@ where all $a_i$ and $b_j$ are nonzero nonunits of $R$, $a_1 \mid a_2 \mid \cdots
 
 One proof first identifies the torsion submodule of $M$ with $R/(a_1) \oplus \cdots \oplus R/(a_k)$, so that $M/M_{\mathrm{tors}} \cong R^r \cong R^s$ and $r = s$ by the invariant basis number property. For the torsion part, for each irreducible $p$ and each $j \ge 0$ the quotient $p^j T / p^{j+1} T$ of $T = M_{\mathrm{tors}}$ is a vector space over the field $R/(p)$, a field because $(p)$ is a nonzero prime ideal, $p$ being prime in the unique factorization domain $R$, whose dimension is the number of indices $i$ with $p^{j+1} \mid a_i$; these numbers determine the exponent of $p$ in every $a_i$ and hence, by unique factorization, each ideal $(a_i)$. Over $\mathbb{Z}$ this is the uniqueness of the invariant factors of a finitely generated abelian group.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Principal ideal ring and principal ideal domain](../../RingTheory/factorization-domains/principal-ideal-ring.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../rings-and-fields/domain.md)
@@ -18,7 +20,7 @@ One proof first identifies the torsion submodule of $M$ with $R/(a_1) \oplus \cd
 - [Ideal of a ring](../../RingTheory/commutative-rings/ideal.md)
 - [Quotient module](quotient-module.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Torsion submodule](torsion-submodule.md)
 - [Nonzero commutative rings have invariant basis number](../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/invariant-basis-number-of-nontrivial-of.md)
