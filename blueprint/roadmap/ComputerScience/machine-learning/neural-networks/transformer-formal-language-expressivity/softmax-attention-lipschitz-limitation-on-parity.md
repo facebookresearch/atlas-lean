@@ -10,9 +10,13 @@ Consider a fixed-depth ($L \ge 1$) softmax transformer encoder over $\{0, 1\}^n$
     \bigl\|y^{(L)}_n(w) - y^{(L)}_n(w')\bigr\| \le \frac{C}{n}.
     $$
 
-    A scalar output $T(w) = r(y^{(L)}_n(w))$ inherits the bound $|T(w) - T(w')| \le \mathrm{Lip}(r)\, C / n$ only when the output map $r$ is Lipschitz; a discontinuous threshold readout can turn an arbitrarily small change into a unit jump.
+    A scalar output $T(w) = r(y^{(L)}_n(w))$ inherits the bound $|T(w) - T(w')| \le \mathrm{Lip}(r)\, C / n$ when the output map $r$ is Lipschitz.
 
-2. **Asymptotic cross-entropy limitations (Hahn, Theorem 6).** Under the next-symbol prediction distributions of Hahn (2020, Section 6), Hahn's Theorem 6 states, in its printed convergence wording, that as $n \to \infty$ such transformers cannot predict $\mathrm{PARITY}$ better than the unigram baseline, and that on $\mathrm{Dyck}_2$ their cross-entropy stays at least a positive constant above the optimal entropy. This is a limitation on attainable prediction, not equality for every parameter setting.
+2. **Asymptotic cross-entropy limitations (Hahn, Theorem 6).** Under the next-symbol prediction distributions of Hahn (2020, Section 6), as $n \to \infty$ such transformers cannot predict $\mathrm{PARITY}$ better than the unigram baseline, and that on $\mathrm{Dyck}_2$ their cross-entropy stays at least a positive constant above the optimal entropy. This is a limitation on attainable prediction, not equality for every parameter setting.
+
+## Remarks
+
+- Hahn, Theorem 6, as printed: "As $n \to \infty$, cross-entropy on predicting the next symbol converges to unigram chance level (Parity), or is at least separated from the optimal cross-entropy by some constant $\epsilon > 0$ (2Dyck)." It is printed as a convergence statement.
 
 ## Depends on
 

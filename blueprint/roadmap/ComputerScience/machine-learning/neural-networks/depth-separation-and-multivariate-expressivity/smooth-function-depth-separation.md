@@ -1,8 +1,8 @@
 # Depth-width separation for the Euclidean ball and smooth functions
 
-Approximating the Euclidean unit-ball indicator in $\mathbb{R}^d$ requires exponential width at depth two, while depth three suffices, while univariate $x^2$ needs $\Omega(\varepsilon^{-1/2})$ neurons at depth two.
+Approximating the Euclidean unit-ball indicator in $\mathbb{R}^d$ requires exponential width at depth two, while depth three suffices, and $k$-piece approximants of a quadratic with leading coefficient $p_2$ have squared error at least $p_2^2/(180 k^4)$.
 
-Let $d \ge 2$ be an integer and let $\sigma : \mathbb{R} \to \mathbb{R}$ be an activation; Safran and Shamir's Assumptions 1 and 2 on $\sigma$ (which include ReLU) are imposed where stated.
+Let $d \ge 2$ be an integer and let $\sigma : \mathbb{R} \to \mathbb{R}$ be an activation; Assumptions 1 and 2 of Eldan and Shamir on $\sigma$, as used by Safran and Shamir (they include ReLU), are imposed where stated.
 
 1. **Ball-indicator lower bound (Safran and Shamir, Theorem 1).** Under Assumptions 1 and 2, there are universal constants $c_1, c_2 > 0$ such that for sufficiently large $d$, every nonsingular matrix $A$, every vector $b$ and every $r > 0$, with $f(x) = \mathbf{1}\{\|A x + b\|_2 \le r\}$, there is a continuous probability distribution $\gamma$ on $\mathbb{R}^d$ such that every 2-layer network $h$ with activation $\sigma$ and width at most $c_1 e^{c_1 d}$ satisfies
 
@@ -39,7 +39,7 @@ Let $d \ge 2$ be an integer and let $\sigma : \mathbb{R} \to \mathbb{R}$ be an a
 
 A complete expansion separates the two regimes:
 
-1. **Piecewise-linear $L^2$ lower bound and the width bound for $x^2$ (Theorem 9).** Prove that on any interval of length $h$ the best affine approximation to a quadratic with leading coefficient $p_2$ has squared $L^2$ error $p_2^2 h^5 / 180$, and sum over the $k$ pieces with Hölder's inequality. A 2-layer ReLU network of width $m$ is piecewise affine with at most $m + 1$ pieces, so for $x \mapsto x^2$ its squared error is at least $1/(180 (m+1)^4)$; taking a square root, $L^2([0,1])$ error at most $\varepsilon$ needs width $\Omega(\varepsilon^{-1/2})$, compared with depth and size $O(\ln(1/\varepsilon))$ for a deep ReLU network.
+1. **Piecewise-linear $L^2$ lower bound (Theorem 9).** Prove that on any interval of length $h$ the best affine approximation to a quadratic with leading coefficient $p_2$ has squared $L^2$ error $p_2^2 h^5 / 180$, and sum over the $k$ pieces with Hölder's inequality.
 2. **Ball-indicator lower and 3-layer upper bounds (Theorems 1 and 2).** Express the Eldan–Shamir hard function as a linear combination of rescaled Euclidean-ball indicators to deduce the $\ge c_2 / d^4$ 2-layer lower bound, and construct the 3-layer network approximating $\|x\|_2^2$ followed by a threshold.
 
 ## Sources

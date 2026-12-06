@@ -6,7 +6,7 @@ Let $\mathcal{L} \subseteq \Sigma^+$ be any formal language recognized by a fixe
 
 Then $\mathcal{L}$ belongs to non-uniform $\mathsf{AC}^0$ (Hao, Angluin, and Frank, Theorem 1): there exists a family of constant-depth, polynomial-size Boolean circuits of unbounded fan-in $\mathsf{AND}$ and $\mathsf{OR}$ gates and unary $\mathsf{NOT}$ gates deciding membership of length-$n$ strings in $\mathcal{L}$. In particular this holds for restricted UHAT, and their Corollary 2 lists languages outside these classes.
 
-By contrast, for **average-hard (saturated) attention** (AHAT), which distributes weight uniformly across all positions attaining the maximum attention score, Hao, Angluin and Frank's Proposition 1 compares restricted UHAT with AHAT: AHAT recognizes $\mathrm{MAJORITY} \notin \mathsf{AC}^0$, by a construction they credit to Pérez et al. Merrill, Sabharwal and Smith (2022, Theorem 5) place AHAT$(\mathbb{F})$ transformers whose internal functions are **size-preserving** within non-uniform $\mathsf{TC}^0$.
+By contrast, for **average-hard (saturated) attention** (AHAT), which distributes weight uniformly across all positions attaining the maximum attention score, Hao, Angluin and Frank's Proposition 1 compares restricted UHAT with AHAT: AHAT recognizes $\mathrm{MAJORITY} \notin \mathsf{AC}^0$, by a construction they credit to Pérez et al. (their §4.4) Merrill, Sabharwal and Smith (2022, Theorem 5) place AHAT$(\mathbb{F})$ transformers whose internal functions are **size-preserving** within non-uniform $\mathsf{TC}^0$.
 
 ## Depends on
 
