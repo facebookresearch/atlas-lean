@@ -4,7 +4,9 @@ Let $K \subseteq \mathbb{R}^N$ be a compact convex set, let $\Phi : K \to \mathb
 
 For metrical task systems on a tree, $K$ is a convex body whose first coordinates range over the probability distributions on the states, $c(t)$ is the current task's service cost vector on those coordinates (and $0$ on the others), and the algorithm pays the service cost $\int \langle c(t), x(t) \rangle\, dt$ plus the movement of $x$ in a norm that equals the transportation distance between the induced distributions. The $k$-server algorithm is a separate instance: there $K$ is an assignment polytope of anti-server coordinates, a request at a leaf $\ell$ is the constant cost $c(t) = e_{\ell}$ on the anti-server coordinate of $\ell$, and the dynamics are stopped as soon as that coordinate has been driven down far enough for the request to be served.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Bregman divergence (prox-function) of a distance-generating function](../../../Analysis/convex-analysis-and-variations/mirror-descent/bregman.md)
 

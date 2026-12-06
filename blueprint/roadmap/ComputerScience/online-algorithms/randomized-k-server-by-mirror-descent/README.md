@@ -1,5 +1,8 @@
 # Randomized k-Server via Multiscale Entropic Mirror Descent
 
+- [Hessian](hessian.md)
+- [Normal Cone](normal-cone.md)
+- [Is Continuous Time Mirror Descent](is-continuous-time-mirror-descent.md)
 - [Continuous-time mirror descent for online covering](continuous-mirror-descent-dynamics.md)
 - [Bregman-divergence potential for mirror descent](bregman-potential-inequality.md)
 - [The randomized k-server conjecture](randomized-k-server-conjecture.md)
