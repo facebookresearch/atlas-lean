@@ -138,17 +138,44 @@ private theorem v_X : v.val (X 2) = T (u.val (X 3)) :=
   coefficientMapOffsets_coordinate (aug 3) (aug 2) coeff coeff_aug
     (b 3) (b 2) (bound 3) (bound 2) u 0
 
--- The body remains 2, the weighted merge is 2*4 + 3*5, and the second row vanishes.
-example : (S.tensorEval (W 2) two (v.val (X 2))).fst = 2 ∧
+example : v.val (X 2) = T (X 3 + δ) := by
+  rw [v_X, u_X]
+
+private theorem v_X_fromOffsets : v.val (X 2) = X 2 + T δ := by
+  have h := identityBodyAutOffsetEquiv_apply_val (aug 2) (augmentationUnitBasis (aug 2) (b 2))
+    (bound 2) v 0
+  change ((O 2 v).toAdd 0).val = v.val (X 2) - X 2 at h
+  rw [show O 2 v = Multiplicative.ofAdd (fun j ↦ Q ((O 3 u).toAdd j)) from
+    (O 2).apply_symm_apply _] at h
+  change T ((O 3 u).toAdd 0).val = v.val (X 2) - X 2 at h
+  rw [show O 3 u = Multiplicative.ofAdd offsets from (O 3).apply_symm_apply _] at h
+  exact (eq_add_of_sub_eq h.symm).trans (add_comm (T δ) (X 2))
+
+-- The target offset reconstruction preserves the body and evaluates the mapped tensor directly.
+private theorem direct_read : (S.tensorEval (W 2) two (v.val (X 2))).fst = 2 ∧
     (S.tensorEval (W 2) two (v.val (X 2))).snd 0 = 23 ∧
     (S.tensorEval (W 2) two (v.val (X 2))).snd 1 = 0 := by
-  rw [v_X]
-  rw [show S.tensorEval (W 2) two (T (u.val (X 3))) =
-      coeff (S.tensorEval (W 3) two (u.val (X 3))) from
-    AlgHom.congr_fun (S.tensorEval_comp_map_coeff coeff two) _]
-  rw [u_X]
+  rw [v_X_fromOffsets, map_add]
+  rw [show S.tensorEval (W 2) two (T δ) = coeff (S.tensorEval (W 3) two δ) from
+    AlgHom.congr_fun (S.tensorEval_comp_map_coeff coeff two) δ]
   norm_num [coeff, merge, X, δ, e, coord, increment, two, Subalgebra.tensorEval_tmul,
     smul_eq_mul, Pi.single_apply]
+
+private theorem target_field_read (j : Fin 2) :
+    (fields 2 v).toAdd j two 0 = (S.tensorEval (W 2) two (v.val (X 2))).snd j := by
+  rw [identityBodyVectorFieldFamilyEquiv_apply, repr_snd]
+  change (S.tensorEval (W 2) two ((O 2 v).toAdd 0).val).snd j = _
+  rw [identityBodyAutOffsetEquiv_apply_val]
+  change (S.tensorEval (W 2) two (v.val (X 2) - X 2)).snd j = _
+  rw [map_sub, TrivSqZeroExt.snd_sub, Pi.sub_apply]
+  have hzero : (S.tensorEval (W 2) two (X 2)).snd j = 0 := by
+    simp [X]
+  rw [hzero, sub_zero]
+
+example : (S.tensorEval (W 2) two (v.val (X 2))).fst = 2 ∧
+    (fields 2 v).toAdd 0 two 0 = 23 ∧ (fields 2 v).toAdd 1 two 0 = 0 := by
+  rw [target_field_read, target_field_read]
+  exact direct_read
 
 -- The matrix comparison reads the same two target fields from the actual target automorphism.
 example (j : Fin 2) : (fields 2 v).toAdd j two 0 = if j = 0 then 23 else 0 := by
