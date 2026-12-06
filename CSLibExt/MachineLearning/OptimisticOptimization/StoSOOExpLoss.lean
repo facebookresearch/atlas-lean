@@ -367,19 +367,23 @@ Then, with probability at least `1 - 2δ`, the returned point `x(n)` has loss (`
 the outer measure for a set not known to be measurable; `γ ^ h` is a natural power, and the other
 powers are real powers.
 
-The sources' statement is corrected here. The sources state this bound only in expectation
-(`integral_loss_le_of_eq_mul_pow`); in the 2013 paper it is the step of the proof of Corollary 1
-(p. 24) that reads: "By Theorem 1, we have that in the event ξ, the regret of StoSOO is at most: R_n
-≤ 2ε + w(min{h(n) − 1, h_ε, h_max}) ≤ 2ε + w(h_ε) + w(min{h(n) − 1, h_max}) ≤ (2 + 1/γ)ε +
-cγ^{√(n/k) min{0.5/C,1}−2}", for StoSOO "run with parameters k, h_max = √(n/k), and δ > 0" (p. 24).
-The step rests on the paper's Theorem 1, whose published argument does not establish it for StoSOO;
-the loss of StoSOO (`measureReal_loss_le_ge`) replaces it. With its threshold `2 ε (K H m) ^ (1/2)`
-in place of `ε`, the term `w(h_ε)` is less than `2 ε (K H m) ^ (1/2) / γ` rather than `ε / γ`; with
-its count `4 C k H` in place of `C (k + 1) h_max`, `h(n) - 1 ≥ (n / k) ^ (1/2) / (4 C) - 2`, which
-replaces the exponent `√(n/k) min{0.5/C, 1} − 2`; and its event has probability at least `1 - 2δ`
-rather than `1 − δ`, for rewards in `[0, 1]` rather than `|r_t| ≤ 1` (see `measureReal_loss_le_ge`).
-The depth `√(n/k)` need not be an integer: here `H = ⌊(n / k) ^ (1/2)⌋`, with the hypothesis
-`4 K H m ≤ k` of the loss of StoSOO; a run has `H ≥ 1` (`IsRun.one_le_maxDepth`).
+The sources' statement is corrected here. The sources' numbered statements give this bound only in
+expectation (`integral_loss_le_of_eq_mul_pow`), and their proofs state it on the event of accurate
+estimates. In the 2013 paper it is the step of the proof of Corollary 1 (p. 24) that reads: "By
+Theorem 1, we have that in the event ξ, the regret of StoSOO is at most: R_n ≤ 2ε + w(min{h(n) − 1,
+h_ε, h_max}) ≤ 2ε + w(h_ε) + w(min{h(n) − 1, h_max}) ≤ (2 + 1/γ)ε + cγ^{√(n/k) min{0.5/C,1}−2}", for
+StoSOO "run with parameters k, h_max = √(n/k), and δ > 0" (p. 24). In the monograph (HAL
+version hal-00747575v5) it is the step of the proof of Theorem 4.7 (p. 81) that bounds "the loss of
+StoSOO in the event ξ" by "(1 + 1/γ)ε + cγ^{√m min(1/C,1)−2}". These steps rest on the paper's
+Theorem 1 and on the monograph's Theorem 4.6 applied to StoSOO with `m = n/k`, whose published
+arguments do not establish them for StoSOO; the loss of StoSOO (`measureReal_loss_le_ge`) replaces
+them. With its threshold `2 ε (K H m) ^ (1/2)` in place of `ε`, the term `w(h_ε)` is less than
+`2 ε (K H m) ^ (1/2) / γ` rather than `ε / γ`; with its count `4 C k H` in place of
+`C (k + 1) h_max`, `h(n) - 1 ≥ (n / k) ^ (1/2) / (4 C) - 2`, which replaces the exponent
+`√(n/k) min{0.5/C, 1} − 2`; and its event has probability at least `1 - 2δ` rather than `1 − δ`, for
+rewards in `[0, 1]` rather than `|r_t| ≤ 1` (see `measureReal_loss_le_ge`). The depth `√(n/k)` need
+not be an integer: here `H = ⌊(n / k) ^ (1/2)⌋`, with the hypothesis `4 K H m ≤ k` of the loss of
+StoSOO; a run has `H ≥ 1` (`IsRun.one_le_maxDepth`).
 
 The numbers `c > 0` and `0 < γ ≤ 1` follow from the bound on the diameters, and `C ≥ 1` from the
 near-optimality condition applied to the maximizer alone; `γ = 1` is allowed. The bound holds for
@@ -469,10 +473,14 @@ reads: "Assume there exists a semi-metric ℓ such that Assumptions 1, 2, 3, 4 h
 diameter (measured with ℓ) of the cells decrease exponentially fast, i.e. δ(h) = cγ^h for some c > 0
 and γ < 1. Assume that the ν/2-near-optimality dimension is d = 0 (and write C the corresponding
 constant). Then the expected loss of StoSOO run with parameters k, h_max(t) = √(t/k), and η > 0, is
-bounded as: E[r_n] ≤ (2 + 1/γ)√(log(n²/η)/(2k)) + cγ^{√(n/k) min(1/C,1)−1} + η. (4.6)" Both rest on
-the loss bounds of the sources for StoSOO, the 2013 paper's Theorem 1 and the monograph's
-Theorem 4.6 applied to StoSOO, which the published arguments do not establish for StoSOO; the loss
-of StoSOO (`measureReal_loss_le_ge`) replaces them, and the high-probability bound
+bounded as: E[r_n] ≤ (2 + 1/γ)√(log(n²/η)/(2k)) + cγ^{√(n/k) min(1/C,1)−1} + η. (4.6)" Its proof
+(p. 81) takes "ε = √(2 log(n²/η)/k)", which is `2 (log (n² / η) / (2 k)) ^ (1/2)`, and "at least m =
+n/k rounds (node expansions)", and ends, on the event ξ, with "(1 + 1/γ)ε + cγ^{√m min(1/C,1)−2}":
+the factor `2 + 2/γ` in front of `(log (n² / η) / (2 k)) ^ (1/2)` and the exponent
+`√(n/k) min(1/C, 1) − 2`, where the statement has `2 + 1/γ` and `− 1`. Both rest on the loss bounds
+of the sources for StoSOO, the 2013 paper's Theorem 1 and the monograph's Theorem 4.6 applied to
+StoSOO, which the published arguments do not establish for StoSOO; the loss of StoSOO
+(`measureReal_loss_le_ge`) replaces them, and the high-probability bound
 (`measureReal_loss_le_of_eq_mul_pow`) says what this changes: the factor `2 + 1/γ` becomes
 `2 + 2 (K H m) ^ (1/2) / γ`, the exponent becomes `(n / k) ^ (1/2) / (4 C) - 2`, the depth is
 `H = ⌊(n / k) ^ (1/2)⌋`, with `4 K H m ≤ k`, and the event of accurate estimates has probability at
@@ -603,14 +611,15 @@ The sources' statement is corrected here. The 2013 paper's Corollary 2 (p. 24) r
 choice k = n/log³(n) and δ = 1/√n, we have: E[R_n] = O(log²(n)/√n).", and its proof says: "Now for n
 bigger than a quantity exponential in C/log(1/γ), the second term in (10) becomes negligible and the
 upper bound for this choice follows." The monograph's Theorem 4.7 (HAL version hal-00747575v5,
-p. 81) adds: "In particular, for the choice k = n/(log n)³ and η = 1/√n, we have
-E[r_n] = O((log n)²/√n)." Both follow from the bounds in expectation that the expected loss
+p. 81) adds: "In particular, for the choice k = n/(log n)³ and η = 1/√n, we have E[r_n] =
+O((log n)²/√n)." Both follow from the bounds in expectation that the expected loss
 (`integral_loss_le_of_eq_mul_pow`) replaces. With its factor `2 + 2 (K H m) ^ (1/2) / γ` and
 `H ≤ (n / k) ^ (1/2) ≤ (log n) ^ (3/2)`, the first term `A` carries the factor
-`(K m) ^ (1/2) (log n) ^ (3/4)`, which the sources' `(log n) ^ 2 / n ^ (1/2)` does not. Here `k` is
-the integer `⌈n / (log n) ^ 3⌉`, the hypothesis `4 K H m ≤ k` of the expected loss follows from the
-explicit threshold `n ≥ 4` and `4 K m (log n) ^ (9/2) ≤ n`, and the second term is kept in the bound
-rather than neglected.
+`(K m) ^ (1/2) (log n) ^ (3/4)`, which the sources' `(log n) ^ 2 / n ^ (1/2)` does not. The 2013
+paper gives no explicit bound for its "quantity exponential in C/log(1/γ)". Here `k` is the integer
+`⌈n / (log n) ^ 3⌉`, the hypothesis `4 K H m ≤ k` of the expected loss follows from the explicit
+threshold `n ≥ 4` and `4 K m (log n) ^ (9/2) ≤ n`, which is this formalization's, and the second
+term is kept in the bound rather than neglected.
 
 Informally, for fixed `K`, `c`, `C` and `0 < γ < 1`, the term `B` decreases faster than every power
 of `n`, and with `m = 1`, for distinct centers of the nodes of depth at most `H - 1`, the bound is
