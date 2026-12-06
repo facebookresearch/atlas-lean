@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/RepetendTable/PrimePowerValuation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "45f8e5b909d47b700448dbf7b27f64b828b27c0d41b554a16dfa6e2879865b6e", "rationale": "Moved the valuation statement from WantedExt/NumberTheory/RepetendTableWanted.lean when proved, preserving its name, named binders, statement and docstring. The proof and module move are specific to ATLAS; the docstring restatement from #987 still awaits backport. Also: Prove `pow_modEq_pow_of_modEq_six` here with the wanted name, statement and docstring unchanged. Also: Reuse Mathlib’s modular-exponent lemma for the final exponent reduction. Also: Prove Lemma 9 using the cyclotomic valuation and the square-zero expansion of Table 11."}
+  ]
+}

@@ -21,6 +21,8 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectAbundancySurp
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSum
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumNotIsEulerPrimeOfMod165Eq
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumPrimitiveNondeficientPrimeReciprocalSumGe
+public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumOddPerfectPrimeReciprocalSumLeOfGcdFifteen
+public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectPrimeReciprocalSumPrimitiveNondeficientPrimeReciprocalSumLtOfSingleOddExponent
 
 /-! # Prime reciprocal sums of odd perfect and primitive non-deficient numbers
 
@@ -103,24 +105,6 @@ public theorem_wanted oddPerfect_factorization_five_eq_one_of_dvd
     (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) (h165 : 165 ∣ n) :
     n.factorization 5 = 1
 
-/-- **Cohen–Hagis–Suryanarayana bounds on the prime reciprocal sum of an odd perfect number.**
-Let $n$ be an odd perfect number and $T(n) = \sum_{p \mid n} 1/p$, the sum over the primes $p$
-dividing $n$. If $\gcd(15, n) = 1$ then $T(n) \le 0.693148$; if $\gcd(15, n) = 3$ then
-$T(n) \le 0.657304$; if $\gcd(15, n) = 5$ then $T(n) \le 0.678036$; and if $\gcd(15, n) = 15$
-then $T(n) \le 0.673770$.
-
-The source table also gives lower bounds, which are not stated here.
-
-Source: Joshua Zelinsky, *The Sum of the Reciprocals of the Prime Divisors of an Odd
-Perfect or Odd Primitive Non-deficient Number*, INTEGERS 25 (2025), Article A59,
-Proposition 1, Table 1 (`integers-2025-A59-prop-1`). -/
-public theorem_wanted oddPerfect_primeReciprocalSum_le_of_gcd_fifteen
-    (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) :
-    (Nat.gcd 15 n = 1 → ∑ p ∈ n.primeFactors, (1 : ℝ) / p ≤ 0.693148) ∧
-      (Nat.gcd 15 n = 3 → ∑ p ∈ n.primeFactors, (1 : ℝ) / p ≤ 0.657304) ∧
-      (Nat.gcd 15 n = 5 → ∑ p ∈ n.primeFactors, (1 : ℝ) / p ≤ 0.678036) ∧
-      (Nat.gcd 15 n = 15 → ∑ p ∈ n.primeFactors, (1 : ℝ) / p ≤ 0.673770)
-
 /-- **Suryanarayana's bounds on the prime product of an odd perfect number.** Let $n$ be an odd
 perfect number and $H(n) = \prod_{p \mid n} p/(p-1)$, the product over the primes $p$ dividing $n$.
 If $\gcd(15, n) = 1$ then $H(n) \le 2.014754$; if $\gcd(15, n) = 3$ then $H(n) \le 2.096234$;
@@ -136,23 +120,6 @@ public theorem_wanted oddPerfect_abundancySup_le_of_gcd_fifteen
       (Nat.gcd 15 n = 3 → abundancySup n ≤ 2.096234) ∧
       (Nat.gcd 15 n = 5 → abundancySup n ≤ 2.031002) ∧
       (Nat.gcd 15 n = 15 → abundancySup n ≤ 2.165439)
-
-/-- **Upper bound on the prime reciprocal sum of a primitive non-deficient number with one odd
-exponent.** Let $n$ be a primitive non-deficient number with least prime factor $p_1 \ge 11$,
-and let $t$ be a prime factor of $n$ such that the exponent of $t$ in $n$ is odd and the exponent
-of every other prime factor of $n$ is even. Suppose $2 p_1 \le t + 2$, and let
-$T(n) = \sum_{p \mid n} 1/p$, the sum over the primes $p$ dividing $n$. Then
-$T(n) < \log 2 - \frac{11}{50 p_1^2}$.
-
-Source: Joshua Zelinsky, *The Sum of the Reciprocals of the Prime Divisors of an Odd
-Perfect or Odd Primitive Non-deficient Number*, INTEGERS 25 (2025), Article A59,
-Proposition 4 (`integers-2025-A59-prop-4`). -/
-public theorem_wanted primitiveNondeficient_primeReciprocalSum_lt_of_single_odd_exponent
-    (n t : ℕ) (hn : IsPrimitiveNondeficient n) (ht : t ∈ n.primeFactors)
-    (htodd : Odd (n.factorization t))
-    (heven : ∀ p ∈ n.primeFactors, p ≠ t → Even (n.factorization p))
-    (h11 : 11 ≤ n.minFac) (hpt : 2 * n.minFac ≤ t + 2) :
-    ∑ p ∈ n.primeFactors, (1 : ℝ) / p < Real.log 2 - 11 / (50 * (n.minFac : ℝ) ^ 2)
 
 /-- **Lower bound on the prime reciprocal sum of an odd primitive non-deficient number.** Let $n$
 be an odd primitive non-deficient number with least prime factor $p_1$, let
