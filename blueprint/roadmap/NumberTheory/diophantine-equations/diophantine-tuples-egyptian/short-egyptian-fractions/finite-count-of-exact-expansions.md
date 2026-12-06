@@ -10,7 +10,9 @@ $$
 
 The case $k=0$ is allowed: there is no empty expansion of $1$ and $0^0=1$ in the bound.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Denominator bound in a fixed-length expansion](../denominator-le-pow-in-expansion-one.md)
 
