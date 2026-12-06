@@ -1,6 +1,6 @@
 # Equivalence of MMSE denoising, score prediction, and noise prediction
 
-Under additive Gaussian noise $\tilde{X} = X + \sigma Z$ ($\sigma > 0$), minimizing denoising MSE, score-matching loss, and $\varepsilon$-prediction loss are algebraically identical objectives differing only by positive factors of $\sigma^2$.
+Under additive Gaussian noise $\tilde{X} = X + \sigma Z$ ($\sigma > 0$), the minimizers of the denoising MSE, score-matching and $\varepsilon$-prediction risks correspond: $D^* = y + \sigma^2 s^*$ and $\varepsilon^* = -\sigma s^*$.
 
 Let $d \ge 1$, let $\sigma > 0$, let $X \sim q_0$ be a random vector on $\mathbb{R}^d$ with finite second moment $\mathbb{E}[\|X\|_2^2] < \infty$, and let $\tilde{X} = X + \sigma Z$ where $Z \sim \mathcal{N}(0, I_d)$ is independent of $X$.
 
