@@ -57,11 +57,9 @@ imitation function with `f'(x) > 0` for every `x`, twice continuously differenti
 every large enough population size `N` there is a `3 × 3` payoff matrix `A` with the following
 property. For each selection intensity `β`, let `ρ i j = fixation f β N (matrixAdvantage A N i j)`
 be the fixation probability of a single `i` mutant in a resident `j` population of the pairwise
-comparison process, and let `z(β)` be the stationary distribution of the embedded chain
-`embeddedChain μ ρ`: `z(β) ≥ 0`, `∑ i, z(β) i = 1` and `z(β) ᵥ* embeddedChain μ ρ = z(β)`. As
-`f' > 0` makes `f` strictly increasing (`strictMono_of_deriv_pos`), it exists and is unique by
-`Domains.Biology.Ecology.PairwiseComparisonRanking.existsUnique_stationary_matrix_game`. Then
-`z(0)` is the uniform distribution `(1/3, 1/3, 1/3)`, `z(β)` tends to it as `β → ∞`, and two
+comparison process, and let `z(β)` be a stationary distribution of the embedded chain
+`embeddedChain μ ρ`: `z(β) ≥ 0`, `∑ i, z(β) i = 1` and `z(β) ᵥ* embeddedChain μ ρ = z(β)`.
+Then `z(0)` is the uniform distribution `(1/3, 1/3, 1/3)`, `z(β)` tends to it as `β → ∞`, and two
 strategies `i`, `j` change rank at `β*`: for some `ε > 0`, `z(β) i < z(β) j` for
 `β* - ε < β < β*` and `z(β) j < z(β) i` for `β* < β < β* + ε`.
 
@@ -69,7 +67,7 @@ Wu, García, Hauert and Traulsen state Theorem 1 for strictly increasing, twice 
 imitation functions (Results, "Games with three strategies"); their Methods assume `g'(x) > 0`
 for every `x`, continuous differentiability, twice continuous for the proof of Theorem 1, and
 the limits `0` at `-∞` and `1` at `∞`, and the proof uses `g' > 0` (Supporting Information,
-Section 5.1, Lemma 1). These are the hypotheses here.
+Section 5.1, Lemma 1).
 
 Source: B. Wu, J. García, C. Hauert and A. Traulsen, "Extrapolating weak selection in
 evolutionary games", PLoS Comput. Biol. 9 (2013) e1003381, Results, "Games with three

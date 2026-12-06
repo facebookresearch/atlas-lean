@@ -33,7 +33,7 @@ function `σ(x) = 1 / (1 + e^{-x})` satisfies `σ(x) / σ(-x) = e^x`.
 Source: B. Wu, J. García, C. Hauert and A. Traulsen, "Extrapolating weak selection in
 evolutionary games", PLoS Comput. Biol. 9 (2013) e1003381, Results, "Games with two strategies",
 which states `g₁(x) / g₁(-x) = exp(x)` for the Fermi imitation function
-`g₁(x) = 1 / (1 + exp(-x))`; the proof here is from `Real.sigmoid_mul_rexp_neg`. -/
+`g₁(x) = 1 / (1 + exp(-x))`. -/
 theorem sigmoid_div_sigmoid_neg (x : ℝ) : sigmoid x / sigmoid (-x) = exp x := by
   rw [← sigmoid_mul_rexp_neg, exp_neg]
   have := sigmoid_pos x

@@ -237,7 +237,7 @@ probability for every real `x` (Results, first paragraph) with `f'(x) > 0` for e
 
 Source: B. Wu, J. García, C. Hauert and A. Traulsen, "Extrapolating weak selection in
 evolutionary games", PLoS Comput. Biol. 9 (2013) e1003381, Supporting Information, Section 2,
-Eqs. (3) and (4); the limit is `MathlibExt.Probability.BirthDeathChain.tendsto_pow_apply_last`. -/
+Eqs. (3) and (4). -/
 theorem tendsto_fixation (hf : ∀ x, 0 < f x) (hf1 : ∀ x, f x ≤ 1) (hN : N ≠ 0) (β : ℝ)
     (Δ : ℕ → ℝ) :
     Matrix.of (prob (upStep f β N Δ) (downStep f β N Δ) N) ∈ rowStochastic ℝ (Fin (N + 1)) ∧
@@ -342,8 +342,7 @@ for `i ≠ j`. Then
 
 Source: B. Wu, J. García, C. Hauert and A. Traulsen, "Extrapolating weak selection in
 evolutionary games", PLoS Comput. Biol. 9 (2013) e1003381, Methods (uniqueness of the stationary
-distribution when all transitions between states are possible); here from
-`MathlibExt.Probability.AbelResolvent.existsUnique_stationary_of_reachable`. -/
+distribution when all transitions between states are possible). -/
 theorem existsUnique_stationary_embeddedChain [Nonempty ι] {μ : ℝ} (hμ0 : 0 < μ) (hμ1 : μ ≤ 1)
     {ρ : ι → ι → ℝ} (hρ : ∀ i j, i ≠ j → 0 < ρ i j ∧ ρ i j ≤ 1) :
     embeddedChain μ ρ ∈ rowStochastic ℝ ι ∧
