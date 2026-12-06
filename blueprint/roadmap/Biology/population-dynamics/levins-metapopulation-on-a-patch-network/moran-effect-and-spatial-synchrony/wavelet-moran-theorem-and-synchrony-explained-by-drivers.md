@@ -17,13 +17,13 @@ $$\{|r^{(h)}_\sigma|\}_t = c_\sigma^2 \Big[\sum_{k} |\beta_k|^2 \{|r^{(k)}_\sigm
 
 The first sum is the synchrony each driver would produce alone; the cross terms are interaction effects between Moran drivers. They are positive when the drivers' synchronous fluctuations, shifted by the phases of the $\beta_k$, arrive in phase at the response (reinforcement) and negative when they arrive out of phase (cancellation); destroying cross-driver phase relationships by surrogate randomization removes them.
 
-## Depends on
-
-- [Moran theorem for linear autoregressive populations](moran-theorem-for-linear-autoregressive-populations.md)
-
 ## Expansion
 
 The theorem is a timescale-specific analogue of the classical Moran theorem: in the linear model the response transform is the driver combination plus local noise, the mean field averages the local noise away across locations, and the remaining synchronous part is the model mean field scaled by how strongly the model accounts for the response, which is what the coherence measures. In the analysed plankton data, long-timescale synchrony of a phytoplankton colour index was largely explained by a temperature (climatic) driver and a zooplankton grazer (top-down) driver whose phase relationships made their effects reinforce, so that interaction terms contributed substantially. A two-driver synthetic example shows the cross term changing sign as the phase offset between the drivers passes a quarter cycle.
+
+Statement prerequisites:
+
+- [Moran theorem for linear autoregressive populations](moran-theorem-for-linear-autoregressive-populations.md)
 
 ## Sources
 
