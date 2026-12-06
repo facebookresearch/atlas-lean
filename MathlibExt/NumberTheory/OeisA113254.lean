@@ -34,6 +34,9 @@ family of recurrences and records the conjecture that the odd-indexed terms of e
 family are squares (see A113249). The auxiliary sequence and recurrence proof are adapted from a
 Lean proof in FormalConjectures/OEIS/113254.wip.lean of a fork of formal-conjectures,
 https://github.com/mo271/formal-conjectures/blob/a32396489dcb8f86c3549b93aa358ac6a10a3a1f/FormalConjectures/OEIS/113254.wip.lean#L130.
+The proof was found by the AlphaProof Nexus agent (arXiv:2605.22763); its output is
+APNOutputs/OEIS/oeis_113254_conjecture_0.lean in google-deepmind/alphaproof-nexus-results at commit
+42f344cfa9d57154f36e6b9bef1f71760a438c54.
 -/
 
 @[expose] public section
