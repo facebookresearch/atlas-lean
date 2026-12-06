@@ -30,7 +30,8 @@ def IsNonzeroCirculation {V E : Type*} [Fintype E] [DecidableEq V]
 noncomputable def circulationLength {E : Type*} [Fintype E] (ℓ Δ : E → ℝ) : ℝ :=
   ∑ e, |ℓ e * Δ e|
 
-/-- The minimum-ratio objective, used only for nonzero circulations with positive lengths. -/
+/-- The minimum-ratio objective `(∑ e, g e * Δ e) / (∑ e, |ℓ e * Δ e|)`, used only for nonzero
+circulations with positive lengths. -/
 noncomputable def circulationRatio {E : Type*} [Fintype E] (g ℓ Δ : E → ℝ) : ℝ :=
   (∑ e, g e * Δ e) / circulationLength ℓ Δ
 
