@@ -12,7 +12,9 @@ The definition is well posed: when both intersections are nonempty, $(A \cap Y_i
 
 **Definition (partial terrace).** Two species trees $T_1, T_2$ on $X$ lie on one **partial terrace** if $T_1|_{Y_j} = T_2|_{Y_j}$ for every $j$ in some nonempty $J \subseteq \{1, \dots, k\}$, and on one **full terrace** if this holds with $J = \{1, \dots, k\}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Unrooted binary phylogenetic tree](../../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/unrooted-binary-tree.md)
 
