@@ -103,6 +103,21 @@ def dualConfigHomeomorph (edgeDual : E ≃ F) : ConfigSpace E ≃ₜ ConfigSpace
 
 variable [Countable E] [Countable F]
 
+/-- Let `edgeDual` be a bijection between countable edge types. If each `muDual n` is the image of
+`mu n` under the induced configuration duality and `mu` converges weakly to `nu`, then `muDual`
+converges weakly to the image of `nu` under the same map. -/
+private lemma weakConvergesTo_dual_of_finite_exchange
+    (edgeDual : E ≃ F)
+    {mu : ℕ → ProbabilityMeasure (ConfigSpace E)}
+    {muDual : ℕ → ProbabilityMeasure (ConfigSpace F)}
+    {nu : ProbabilityMeasure (ConfigSpace E)}
+    (hfinite : ∀ n, muDual n = (mu n).map (dualConfigEquiv edgeDual))
+    (hmu : WeakConvergesTo mu nu) :
+    WeakConvergesTo muDual (nu.map (dualConfigEquiv edgeDual)) := by
+  rw [funext hfinite]
+  exact ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous
+    mu nu hmu (continuous_dualConfigEquiv edgeDual)
+
 /-- If the dual measures are the images of the primal ones under configuration duality, then so are
 their weak limits. -/
 lemma weakLimit_dual_of_finite_exchange
@@ -116,19 +131,8 @@ lemma weakLimit_dual_of_finite_exchange
     (hmu : WeakConvergesTo mu nu)
     (hdual : WeakConvergesTo muDual nuDual) :
     nuDual = nu.map
-      (dualConfigEquiv edgeDual) := by
-  have hmapped : WeakConvergesTo
-      (fun n => (mu n).map
-        (dualConfigEquiv edgeDual))
-      (nu.map (dualConfigEquiv edgeDual)) :=
-    ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous
-      mu nu hmu (continuous_dualConfigEquiv edgeDual)
-  have hseq : (fun n => (mu n).map
-      (dualConfigEquiv edgeDual)) = muDual := by
-    funext n
-    exact (hfinite n).symm
-  rw [hseq] at hmapped
-  exact tendsto_nhds_unique hdual hmapped
+      (dualConfigEquiv edgeDual) :=
+  tendsto_nhds_unique hdual (weakConvergesTo_dual_of_finite_exchange edgeDual hfinite hmu)
 
 lemma weakLimit_dual_event
     (edgeDual : E ≃ F)
@@ -176,21 +180,8 @@ lemma exists_common_weak_dual_limits
       nuDual = nu.map
         (dualConfigEquiv edgeDual) := by
   obtain ⟨nu, phi, hphi, hmu⟩ := CompactSpace.tendsto_subseq mu
-  let nuDual := nu.map
-    (dualConfigEquiv edgeDual)
-  have hmapped : WeakConvergesTo
-      (fun n => (mu (phi n)).map
-        (dualConfigEquiv edgeDual))
-      nuDual :=
-    ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous
-      (fun n => mu (phi n)) nu hmu (continuous_dualConfigEquiv edgeDual)
-  have hseq : (fun n => (mu (phi n)).map
-      (dualConfigEquiv edgeDual)) =
-      (fun n => muDual (phi n)) := by
-    funext n
-    exact (hfinite (phi n)).symm
-  rw [hseq] at hmapped
-  exact ⟨phi, nu, nuDual, hphi, hmu, hmapped, rfl⟩
+  exact ⟨phi, nu, nu.map (dualConfigEquiv edgeDual), hphi, hmu,
+    weakConvergesTo_dual_of_finite_exchange edgeDual (fun n => hfinite (phi n)) hmu, rfl⟩
 
 /-! ## C. Buffered infinite-volume measures -/
 

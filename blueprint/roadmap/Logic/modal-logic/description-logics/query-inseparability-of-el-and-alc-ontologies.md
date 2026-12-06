@@ -2,7 +2,7 @@
 
 Deciding whether an EL ontology answers every conjunctive query over a given signature at least as well as an ALC ontology, or whether the two give the same answers, is undecidable, both for knowledge bases and for TBoxes queried with arbitrary data.
 
-**Setting.** A knowledge base (KB) $\mathcal K=(\mathcal T,\mathcal A)$ of a description logic consists of a TBox $\mathcal T$ and an ABox $\mathcal A$ (see [ALC syntax and semantics](../alc-syntax-semantics-and-reasoning-tasks.md)); $\mathcal{EL}$ is the fragment of $\mathcal{ALC}$ with only conjunction, $\top$ and existential restrictions. A *conjunctive query* (CQ) $q(\mathbf x)=\exists\mathbf y\,\varphi(\mathbf x,\mathbf y)$ is a conjunction of concept and role atoms; it is *rooted* (an rCQ) if every variable is connected to an answer variable. For a class $\mathcal Q$ of queries, a signature $\Sigma$ of concept and role names and consistent knowledge bases $\mathcal K_1$ and $\mathcal K_2$ (Definition 12 of the source), $\mathcal K_1$ *$\Sigma$-$\mathcal Q$ entails* $\mathcal K_2$ if, for every query in $\mathcal Q$ over $\Sigma$, its certain answers over $\mathcal K_2$ are among its certain answers over $\mathcal K_1$; the two KBs are *$\Sigma$-$\mathcal Q$ inseparable* if each entails the other. For TBoxes and $\Theta=(\Sigma_1,\Sigma_2)$, $\mathcal T_1$ *$\Theta$-$\mathcal Q$ entails* $\mathcal T_2$ if for every ABox $\mathcal A$ over $\Sigma_1$ (consistent with both TBoxes), $(\mathcal T_1,\mathcal A)$ $\Sigma_2$-$\mathcal Q$ entails $(\mathcal T_2,\mathcal A)$, and inseparability is again mutual entailment.
+**Setting.** A knowledge base (KB) $\mathcal K=(\mathcal T,\mathcal A)$ of a description logic consists of a TBox $\mathcal T$ and an ABox $\mathcal A$ (see the ALC [TBox](../alc-description-logic/tbox.md) and [ABox](../alc-description-logic/abox.md)); $\mathcal{EL}$ is the fragment of $\mathcal{ALC}$ with only conjunction, $\top$ and existential restrictions. A *conjunctive query* (CQ) $q(\mathbf x)=\exists\mathbf y\,\varphi(\mathbf x,\mathbf y)$ is a conjunction of concept and role atoms; it is *rooted* (an rCQ) if every variable is connected to an answer variable. For a class $\mathcal Q$ of queries, a signature $\Sigma$ of concept and role names and consistent knowledge bases $\mathcal K_1$ and $\mathcal K_2$ (Definition 12 of the source), $\mathcal K_1$ *$\Sigma$-$\mathcal Q$ entails* $\mathcal K_2$ if, for every query in $\mathcal Q$ over $\Sigma$, its certain answers over $\mathcal K_2$ are among its certain answers over $\mathcal K_1$; the two KBs are *$\Sigma$-$\mathcal Q$ inseparable* if each entails the other. For TBoxes and $\Theta=(\Sigma_1,\Sigma_2)$, $\mathcal T_1$ *$\Theta$-$\mathcal Q$ entails* $\mathcal T_2$ if for every ABox $\mathcal A$ over $\Sigma_1$ (consistent with both TBoxes), $(\mathcal T_1,\mathcal A)$ $\Sigma_2$-$\mathcal Q$ entails $(\mathcal T_2,\mathcal A)$, and inseparability is again mutual entailment.
 
 **Theorem (Botoeva, Lutz, Ryzhikov, Wolter and Zakharyaschev).** For $\mathcal Q\in\{\mathrm{CQ},\mathrm{rCQ}\}$:
 
@@ -13,7 +13,11 @@ By contrast, inseparability between $\mathcal{ALC}$ KBs becomes decidable, and 2
 
 ## Depends on
 
-- [ALC syntax, semantics and reasoning tasks](../alc-syntax-semantics-and-reasoning-tasks.md)
+- [Concept](../alc-description-logic/concept.md)
+- [Interpretation](../alc-description-logic/interpretation.md)
+- [TBox](../alc-description-logic/tbox.md)
+- [ABox](../alc-description-logic/abox.md)
+- [Consistent](../alc-description-logic/consistent.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

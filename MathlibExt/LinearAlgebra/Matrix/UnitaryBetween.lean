@@ -148,6 +148,26 @@ theorem isUnitaryBetween_iff_mem_unitaryGroup {U : Matrix n n R} :
     · have h2 : U * star U = 1 := mem_unitaryGroup_iff.mp h
       rwa [Matrix.star_eq_conjTranspose] at h2
 
+/-- Let `out`, `inp` be finite index types, with decidable equality on `inp`. If a complex
+`out × inp` matrix `A` is an isometry, `Aᴴ*A = 1`, then its Euclidean linear map
+`Matrix.toEuclideanLin A` preserves norms.
+-/
+private theorem IsIsometry.norm_toEuclideanLin [Fintype out] [Fintype inp] [DecidableEq inp]
+    {A : Matrix out inp ℂ} (hA : IsIsometry A) (x : EuclideanSpace ℂ inp) :
+    ‖Matrix.toEuclideanLin A x‖ = ‖x‖ := by
+  classical
+  have hAdj : (Matrix.toEuclideanLin A).adjoint ∘ₗ Matrix.toEuclideanLin A = LinearMap.id := by
+    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
+    calc Matrix.toEuclideanLin Aᴴ ∘ₗ Matrix.toEuclideanLin A =
+        Matrix.toEuclideanLin (Aᴴ * A) := (Matrix.toLpLin_mul_same 2 Aᴴ A).symm
+      _ = LinearMap.id := by rw [hA]; simp
+  let u := (Matrix.toEuclideanLin A).toContinuousLinearMap
+  have hu : u.adjoint.comp u = 1 := by
+    ext y : 1
+    rw [← LinearMap.adjoint_toContinuousLinearMap]
+    exact LinearMap.congr_fun hAdj y
+  exact (ContinuousLinearMap.norm_map_iff_adjoint_comp_self u).mpr hu x
+
 /-- Let `out`, `inp` be finite index types with decidable equality, and let `V`, `W` be complex `out ×
 inp` matrices satisfying `Vᴴ*V = Wᴴ*W = 1`. There exists a square unitary matrix `U` on `out` with
 `U*V = W`. Either index type may be empty.
@@ -193,92 +213,10 @@ public theorem exists_unitary_mul_eq_of_isometry
     have : FiniteDimensional ℂ Eq := inferInstance
     let aLin : Eq →ₗ[ℂ] Er := Matrix.toEuclideanLin V
     let bLin : Eq →ₗ[ℂ] Er := Matrix.toEuclideanLin W
-    have haAdj : aLin.adjoint ∘ₗ aLin = 1 := by
-      have h1 : Matrix.toEuclideanLin (Vᴴ * V) =
-          Matrix.toEuclideanLin Vᴴ ∘ₗ Matrix.toEuclideanLin V := by
-        calc Matrix.toEuclideanLin (Vᴴ * V) =
-            Matrix.toLpLin 2 2 (Vᴴ * V) := rfl
-          _ = Matrix.toLpLin 2 2 Vᴴ ∘ₗ Matrix.toLpLin 2 2 V := by
-            rw [Matrix.toLpLin_mul_same]
-          _ = Matrix.toEuclideanLin Vᴴ ∘ₗ Matrix.toEuclideanLin V := rfl
-      have h2 : Matrix.toEuclideanLin Vᴴ = aLin.adjoint := by
-        simp only [aLin]
-        rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
-      have h3 : Matrix.toEuclideanLin (Vᴴ * V) =
-          Matrix.toEuclideanLin (1 : Matrix inp inp ℂ) := by rw [hV]
-      have h4 : Matrix.toEuclideanLin (1 : Matrix inp inp ℂ) =
-          LinearMap.id := by simp
-      calc aLin.adjoint ∘ₗ aLin =
-          Matrix.toEuclideanLin Vᴴ ∘ₗ Matrix.toEuclideanLin V := by rw [← h2]
-        _ = Matrix.toEuclideanLin (Vᴴ * V) := h1.symm
-        _ = Matrix.toEuclideanLin (1 : Matrix inp inp ℂ) := h3
-        _ = 1 := h4
-    have hbAdj : bLin.adjoint ∘ₗ bLin = 1 := by
-      have h1 : Matrix.toEuclideanLin (Wᴴ * W) =
-          Matrix.toEuclideanLin Wᴴ ∘ₗ Matrix.toEuclideanLin W := by
-        calc Matrix.toEuclideanLin (Wᴴ * W) =
-            Matrix.toLpLin 2 2 (Wᴴ * W) := rfl
-          _ = Matrix.toLpLin 2 2 Wᴴ ∘ₗ Matrix.toLpLin 2 2 W := by
-            rw [Matrix.toLpLin_mul_same]
-          _ = Matrix.toEuclideanLin Wᴴ ∘ₗ Matrix.toEuclideanLin W := rfl
-      have h2 : Matrix.toEuclideanLin Wᴴ = bLin.adjoint := by
-        simp only [bLin]
-        rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
-      have h3 : Matrix.toEuclideanLin (Wᴴ * W) =
-          Matrix.toEuclideanLin (1 : Matrix inp inp ℂ) := by rw [hW]
-      have h4 : Matrix.toEuclideanLin (1 : Matrix inp inp ℂ) =
-          LinearMap.id := by simp
-      calc bLin.adjoint ∘ₗ bLin =
-          Matrix.toEuclideanLin Wᴴ ∘ₗ Matrix.toEuclideanLin W := by rw [← h2]
-        _ = Matrix.toEuclideanLin (Wᴴ * W) := h1.symm
-        _ = Matrix.toEuclideanLin (1 : Matrix inp inp ℂ) := h3
-        _ = 1 := h4
-    have haInner : ∀ x y : Eq, ⟪aLin x, aLin y⟫_ℂ = ⟪x, y⟫_ℂ := by
-      intro x y
-      have hEq : aLin.adjoint (aLin y) = y := by
-        calc aLin.adjoint (aLin y) = (aLin.adjoint ∘ₗ aLin) y := rfl
-          _ = (1 : Eq →ₗ[ℂ] Eq) y := by rw [haAdj]
-          _ = y := rfl
-      calc ⟪aLin x, aLin y⟫_ℂ = ⟪x, aLin.adjoint (aLin y)⟫_ℂ :=
-          (LinearMap.adjoint_inner_right aLin x (aLin y)).symm
-        _ = ⟪x, y⟫_ℂ := by rw [hEq]
-    have hbInner : ∀ x y : Eq, ⟪bLin x, bLin y⟫_ℂ = ⟪x, y⟫_ℂ := by
-      intro x y
-      have hEq : bLin.adjoint (bLin y) = y := by
-        calc bLin.adjoint (bLin y) = (bLin.adjoint ∘ₗ bLin) y := rfl
-          _ = (1 : Eq →ₗ[ℂ] Eq) y := by rw [hbAdj]
-          _ = y := rfl
-      calc ⟪bLin x, bLin y⟫_ℂ = ⟪x, bLin.adjoint (bLin y)⟫_ℂ :=
-          (LinearMap.adjoint_inner_right bLin x (bLin y)).symm
-        _ = ⟪x, y⟫_ℂ := by rw [hEq]
-    have haNorm : ∀ x : Eq, ‖aLin x‖ = ‖x‖ := by
-      intro x
-      have hSelf : ⟪aLin x, aLin x⟫_ℂ = ⟪(x : Eq), x⟫_ℂ := haInner x x
-      have h1 : RCLike.re ⟪aLin x, aLin x⟫_ℂ = ‖aLin x‖ ^ 2 := by
-        rw [inner_self_eq_norm_sq]
-      have h2 : RCLike.re (⟪(x : Eq), x⟫_ℂ) = ‖(x : Eq)‖ ^ 2 := by
-        rw [inner_self_eq_norm_sq]
-      have hEq : ‖aLin x‖ ^ 2 = ‖(x : Eq)‖ ^ 2 := by
-        calc ‖aLin x‖ ^ 2 = RCLike.re ⟪aLin x, aLin x⟫_ℂ := h1.symm
-          _ = RCLike.re ⟪(x : Eq), x⟫_ℂ := by rw [hSelf]
-          _ = ‖(x : Eq)‖ ^ 2 := h2
-      nlinarith [norm_nonneg (aLin x), norm_nonneg (x : Eq)]
-    have hbNorm : ∀ x : Eq, ‖bLin x‖ = ‖x‖ := by
-      intro x
-      have hSelf : ⟪bLin x, bLin x⟫_ℂ = ⟪(x : Eq), x⟫_ℂ := hbInner x x
-      have h1 : RCLike.re ⟪bLin x, bLin x⟫_ℂ = ‖bLin x‖ ^ 2 := by
-        rw [inner_self_eq_norm_sq]
-      have h2 : RCLike.re (⟪(x : Eq), x⟫_ℂ) = ‖(x : Eq)‖ ^ 2 := by
-        rw [inner_self_eq_norm_sq]
-      have hEq : ‖bLin x‖ ^ 2 = ‖(x : Eq)‖ ^ 2 := by
-        calc ‖bLin x‖ ^ 2 = RCLike.re ⟪bLin x, bLin x⟫_ℂ := h1.symm
-          _ = RCLike.re ⟪(x : Eq), x⟫_ℂ := by rw [hSelf]
-          _ = ‖(x : Eq)‖ ^ 2 := h2
-      nlinarith [norm_nonneg (bLin x), norm_nonneg (x : Eq)]
     let aIso : Eq →ₗᵢ[ℂ] Er :=
-      { toLinearMap := aLin, norm_map' := haNorm }
+      { toLinearMap := aLin, norm_map' := IsIsometry.norm_toEuclideanLin hV }
     let bIso : Eq →ₗᵢ[ℂ] Er :=
-      { toLinearMap := bLin, norm_map' := hbNorm }
+      { toLinearMap := bLin, norm_map' := IsIsometry.norm_toEuclideanLin hW }
     let S : Submodule ℂ Er := LinearMap.range aIso.toLinearMap
     let T : Submodule ℂ Er := LinearMap.range bIso.toLinearMap
     let aEquiv : Eq ≃ₗᵢ[ℂ] S := aIso.equivRange
@@ -324,10 +262,8 @@ public theorem exists_unitary_mul_eq_of_isometry
         rw [Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
       have hMul : Matrix.toEuclideanLin (Uᴴ * U) = LinearMap.id := by
         calc Matrix.toEuclideanLin (Uᴴ * U) =
-            Matrix.toLpLin 2 2 (Uᴴ * U) := rfl
-          _ = Matrix.toLpLin 2 2 Uᴴ ∘ₗ Matrix.toLpLin 2 2 U := by
-            rw [Matrix.toLpLin_mul_same]
-          _ = Matrix.toEuclideanLin Uᴴ ∘ₗ Matrix.toEuclideanLin U := rfl
+            Matrix.toEuclideanLin Uᴴ ∘ₗ Matrix.toEuclideanLin U :=
+              Matrix.toLpLin_mul_same 2 Uᴴ U
           _ = (Matrix.toEuclideanLin U).adjoint ∘ₗ Matrix.toEuclideanLin U := by
             rw [hStar]
           _ = eEquiv.toLinearMap.adjoint ∘ₗ eEquiv.toLinearMap := by rw [hULin]
@@ -346,10 +282,8 @@ public theorem exists_unitary_mul_eq_of_isometry
     have hMul : U * V = W := by
       have hMap : Matrix.toEuclideanLin (U * V) = Matrix.toEuclideanLin W := by
         calc Matrix.toEuclideanLin (U * V) =
-            Matrix.toLpLin 2 2 (U * V) := rfl
-          _ = Matrix.toLpLin 2 2 U ∘ₗ Matrix.toLpLin 2 2 V := by
-            rw [Matrix.toLpLin_mul_same]
-          _ = Matrix.toEuclideanLin U ∘ₗ Matrix.toEuclideanLin V := rfl
+            Matrix.toEuclideanLin U ∘ₗ Matrix.toEuclideanLin V :=
+              Matrix.toLpLin_mul_same 2 U V
           _ = eEquiv.toLinearMap ∘ₗ aLin := by rw [hULin]
           _ = ext.toLinearMap ∘ₗ aLin := by rw [heEquivCoe]
           _ = bLin := hExtComp

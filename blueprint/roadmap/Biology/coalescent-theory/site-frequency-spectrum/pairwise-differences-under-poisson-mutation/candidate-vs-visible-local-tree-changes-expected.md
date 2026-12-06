@@ -14,7 +14,7 @@ A visible change is a breakpoint $b$ with $G_b \ne G_{b-}$. Pathwise, every visi
 
 ## Proof depends on
 
-- [A Markov kernel run on a Poisson clock is a pure-jump Markov process](../../../../Probability/markov-chains/construction-of-markov-chains/uniformized-pure-jump-markov-process-on-a-polish.md)
+- [Expected marked ring count at a stopping time](../../../../Probability/markov-chains/construction-of-markov-chains/expected-marked-jump-count-at-a-stopping-time.md)
 - [Finitely many breakpoints and a jointly measurable local-tree field](finitely-many-breakpoints-and-a-jointly-measurab.md)
 
 ## Expansion

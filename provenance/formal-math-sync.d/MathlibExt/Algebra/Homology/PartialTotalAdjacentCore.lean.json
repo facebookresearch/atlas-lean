@@ -1,0 +1,3 @@
+{"rows": [
+  {"path": "MathlibExt/Algebra/Homology/PartialTotalAdjacentCore.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ed66e18ce57334bdf925388269564e0e13cc45e06a5a65b6cb85500bda9857de", "rationale": "The partial-total adjacent-stage charts retain their original maps, statements, proof bodies, worlds and source credits. Mathematical docstrings now state the exact upper/lower chart, cochain-extension and interval-component equations, including common-endpoint transport before the successor lower chart.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "4ea0564d8bf4654fcf0b320537159f18643bf834db50fe67885f24f4f90821e6"}
+]}
