@@ -43,14 +43,15 @@ abbrev Edge (I : Input) := Fin I.2.2.2.2.length
 does not change the supplied label. -/
 def source (I : Input) : I.Vertex := Fin.ofNat (I.1 + 1) I.2.1
 
-/-- The common sink. -/
+/-- The common sink: the input's sink label, reduced modulo bound + 1 to a vertex (unchanged
+on well-formed inputs). -/
 def sink (I : Input) : I.Vertex := Fin.ofNat (I.1 + 1) I.2.2.1
 
-/-- The tail of an original arc. -/
+/-- The tail of arc `e`: the first entry of the `e`-th input arc, reduced modulo bound + 1. -/
 def tail (I : Input) (e : I.Edge) : I.Vertex :=
   Fin.ofNat (I.1 + 1) (I.2.2.2.2.get e).1
 
-/-- The head of an original arc. -/
+/-- The head of arc `e`: the second entry of the `e`-th input arc, reduced modulo bound + 1. -/
 def head (I : Input) (e : I.Edge) : I.Vertex :=
   Fin.ofNat (I.1 + 1) (I.2.2.2.2.get e).2.1
 
@@ -129,7 +130,8 @@ paths has polynomial output size. Rational costs reduce to the source's integer
 cost model by positive scaling. Nonnegativity permits removal of circulations
 without increasing flow cost; the algorithm selects a minimum flow consisting
 entirely of the returned paths, including when zero-cost circulations exist.
-Feasibility means that a common source-to-sink path exists.
+Feasibility means that a common source-to-sink path exists. The source states its delays as
+integers with no sign condition (Section 2); its min-cost-flow step needs nonnegative costs.
 
 Source: A. Fabrikant, C. Papadimitriou and K. Talwar, "The Complexity of Pure Nash
 Equilibria", Proceedings of STOC (2004), Theorem 2. -/

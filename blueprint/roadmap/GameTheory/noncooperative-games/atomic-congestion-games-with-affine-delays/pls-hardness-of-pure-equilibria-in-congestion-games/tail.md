@@ -1,3 +1,3 @@
 # Tail
 
-The tail of an original arc.
+The tail of arc `e`: the first entry of the `e`-th input arc, reduced modulo bound + 1.

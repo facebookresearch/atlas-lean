@@ -6,15 +6,13 @@ In a symmetric network congestion game, where all $k$ players choose paths betwe
 
 Rosenthal's potential of a profile equals $\sum_e \sum_{j=1}^{x_e} d_e(j)$, which is the cost of the corresponding integral flow in the expanded graph because nondecreasing delays make the cheapest use of the parallel copies take them in order. A minimum-cost flow therefore minimizes the potential globally, and its decomposition into $k$ paths is a pure Nash equilibrium since potential minimizers are equilibria.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Congestion game](../../potential-games/congestion-game.md)
 - [Rosenthal's potential](../../potential-games/potential.md)
 - [Pure Nash equilibrium](../../potential-games/is-pure-nash.md)
 
-Proof prerequisites:
+## Proof depends on
 
 - [Rosenthal's theorem](../../potential-games/is-exact-potential-potential.md)
 
