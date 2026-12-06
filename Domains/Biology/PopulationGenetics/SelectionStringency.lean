@@ -27,8 +27,10 @@ the fitness effects `Y i` are independent, exponential of rate `rlow` for the le
 `rhigh` for the fitter one. The outcome is the maximum fitness `M` of the `n` mutants
 (`maxFitness`).
 
-* `P(M ≤ t) = F_{rlow}(t + Δx)^{nlow} F_{rhigh}(t)^{n - nlow}`, with `F_r` the distribution
-  function of the exponential law of rate `r`.
+For `n ≥ 1` mutants:
+
+* `P(M ≤ t) = F_{rlow}(t + Δx)^{nlow} F_{rhigh}(t)^{n - nlow}` for every real `t`, with `F_r` the
+  distribution function of the exponential law of rate `r`.
 * With a common rate `r`, the fitter parent alone (`nlow = 0`) gives
   `E[M] = (1 + 1/2 + ⋯ + 1/n) / r`. Realizing every split on the same effects `Y i`,
   `M` for `nlow` is at most `M` for `nlow = 0` everywhere, so its distribution function is at
@@ -77,13 +79,11 @@ open MathlibExt.Biology.PopulationGenetics.Coalescent.SFSFuCovariance (harm)
 
 /-- **Maximum fitness of the mutants in the two-parent model.** For a real number $\Delta x$, a
 natural number $n_{\mathrm{low}}$ and real functions $Y_0, \dots, Y_{n-1}$ on a set $\Omega$, the
-maximum fitness of $n$ mutants, the first $n_{\mathrm{low}}$ of the less-fit parent, of fitness
-$-\Delta x$, and the others of the fitter parent, of fitness $0$, with fitness effects $Y_i$, is
-at each point $\omega$
+function
 
 $$M(\omega) = \max_{i < n} \big(Y_i(\omega) - \Delta x \cdot [i < n_{\mathrm{low}}]\big),$$
 
-with the maximum over no mutants read as $0$.
+with the maximum over no index read as $0$.
 
 Source: B. A. Alpay and M. M. Desai, *Effects of selection stringency on the outcomes of directed
 evolution*, PLoS ONE 19 (2024) e0311438 (the published version, read on PubMed Central,
