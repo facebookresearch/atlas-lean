@@ -6,7 +6,9 @@ Let $M = (f, p)$ be a direct quasilinear mechanism with outcome rule $f$ and pay
 
 Truthfulness forces two reports with the same outcome to pay the same, which defines $\pi$ on the range; incentive compatibility is then exactly the statement that the chosen outcome maximizes utility at these prices.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Incentive compatibility (quasi-linear, dominant strategies)](../vickrey-clarke-groves-mechanisms/is-incentive-compatible.md)
 - [Dominant-strategy incentive compatibility](../revelation-principle/is-dominant-strategy-incentive-compatibl.md)
