@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-[OWR-4792-011] Amenability of Thompson's Group F.
+Amenability of Thompson's Group F.
 
 Is Thompson's group F amenable; equivalently, does it support a finitely
 additive translation-invariant probability measure?
@@ -28,21 +28,25 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.GroupTheory.ThompsonGroupFAmenableWanted
 
-/-! Source record `OWR-4792-011`. -/
-
 open CannonFloydParry (ThompsonGroupF)
 
-/-- [OWR-4792-011] Thompson's group `F` is amenable (canonical Følner
+/-- The statement that Thompson's group `F` is amenable (canonical Følner
 predicate `IsAmenable`). -/
 def conjecture : Prop := _root_.IsAmenable ThompsonGroupF
 
 /--
-Claimed not to hold (unrefereed): F is nonamenable. Kourovka 12.20: 'No, it is not amenable (AI solution confirmed
-by S.-H. Kim and Y. Lodha)'. This records external mathematics; no external Lean proof was
-replayed or imported by this migration. Source: Sang-hyun Kim and Yash Lodha, A note on the
-proof of nonamenability of F (2026), https://arxiv.org/abs/2610.18360; The Kourovka Notebook,
-21st edition, arXiv:1401.0300v50 (2 November 2026), https://arxiv.org/abs/1401.0300v50. Moved
-from `OpenConjectures/GroupTheory/ThompsonGroupFAmenable`.
+The negation of `conjecture`, as a statement: Thompson's group `F` is not amenable, in the sense of
+the Følner predicate `IsAmenable`.
+
+Cannon, Floyd and Parry (1996) report that Geoghegan conjectured in 1979 that `F` is not amenable,
+and that "it is still unknown whether or not F is amenable": J. W. Cannon, W. J. Floyd and W. R.
+Parry, *Introductory notes on Richard Thompson's groups*, Enseign. Math. (2) 42 (1996), 215–256, §4,
+p. 227.
+
+OpenAI's preprint *Thompson's group F is nonamenable* (OpenAI Math Release, 23 September 2026), an
+unrefereed manuscript, claims in its main theorem that `F` is not amenable; S.-h. Kim and Y. Lodha,
+*A note on the proof of nonamenability of F*, arXiv:2610.18360 (2026), an unrefereed preprint, give
+an exposition of that proof.
 -/
 public theorem_wanted conjecture_refuted : ¬ conjecture
 
