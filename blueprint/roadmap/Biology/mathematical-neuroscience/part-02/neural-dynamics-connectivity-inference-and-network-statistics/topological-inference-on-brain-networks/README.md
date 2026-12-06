@@ -1,5 +1,7 @@
 # Topological inference on brain networks
 
-Weighted brain connectivity networks can be compared without choosing a single edge threshold by tracking Betti numbers across all thresholds (a graph filtration). Because these curves are monotone step functions, a Kolmogorov–Smirnov-type distance between them has an exactly computable null distribution, avoiding permutation resampling; applied to monozygotic versus dizygotic twin correlation networks it tests heritability of network topology.
+A complete graph on a fixed set of nodes with distinct positive edge weights can be examined at every edge threshold at once: keeping the edges whose weight exceeds the threshold gives a nested family of graphs, a graph filtration. Along it the number of connected components and the number of independent cycles change monotonically, one edge at a time. Two such curves are compared by the largest difference between them, which is attained on the pooled grid of zero and the edge weights of both networks.
 
-- [Kolmogorov–Smirnov test on Betti curves of a graph filtration](kolmogorov-smirnov-test-on-betti-curves-of-a-graph-filtration.md)
+- [Graph filtration of a weighted complete graph](graph-filtration-of-a-weighted-complete-graph.md)
+- [Monotonicity of Betti numbers along a graph filtration](monotonicity-of-betti-numbers-along-a-graph-filtration.md)
+- [Kolmogorov–Smirnov distance between Betti curves of two graph filtrations](kolmogorov-smirnov-test-on-betti-curves-of-a-graph-filtration.md)
