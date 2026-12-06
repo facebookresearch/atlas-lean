@@ -38,17 +38,23 @@ namespace MetaMathlibExt
 open Complex
 open scoped LSeries.notation
 
--- The coefficients of `Σ_{q ∈ R} a(q)^{-s}`.
+/-- For a finite set `R` of triples `q = (a, b, c)`, `b⁰_n` is the number of `q ∈ R` with
+`a(q) = n`. When every leading coefficient `a(q)` is positive, the `b⁰_n` with `n ≥ 1` are the
+coefficients of `Σ_{q ∈ R} a(q)^{-s}`. -/
 noncomputable def reducedFormsFirstCoeffs (R : Finset (ℤ × ℤ × ℤ)) (n : ℕ) : ℝ :=
   ∑ q ∈ R, if q.1 = (n : ℤ) then 1 else 0
 
--- The coefficients of
--- `B(s) = Σ_{q ∈ R} (a(q)^{-s} + Σ_{(m, n), n ≥ 1, gcd(m, n) = 1} q(m, n)^{-s})`.
+/-- The number `b_n`: `b⁰_n` plus, summed over `q ∈ R`, the number of pairs `(x, y)` of coprime
+integers with `y > 0` and `q(x, y) = n`; an infinite set of such pairs counts as zero
+(`Nat.card`). For positive-definite integral forms (`a > 0` and `b² - 4ac < 0`) every such set
+is finite, and the `b_n` are the coefficients of
+`B(s) = Σ_{q ∈ R} (a(q)^{-s} + Σ_{(m, n), n ≥ 1, gcd(m, n) = 1} q(m, n)^{-s})`. -/
 noncomputable def reducedFormsCoeffs (R : Finset (ℤ × ℤ × ℤ)) (n : ℕ) : ℝ :=
   reducedFormsFirstCoeffs R n + ∑ q ∈ R, (Nat.card {p : ℤ × ℤ //
     0 < p.2 ∧ IsCoprime p.1 p.2 ∧ binaryFormValue q p.1 p.2 = n} : ℝ)
 
--- The coefficients of `ζ(2s)²`.
+/-- The coefficients `z_n` of `ζ(2s)²`: the Dirichlet convolution of the indicator of the squares
+with itself. -/
 noncomputable def zetaTwoSqCoeffs : ℕ → ℝ :=
   (fun n => if IsSquare n then (1 : ℝ) else 0) ⍟ (fun n => if IsSquare n then (1 : ℝ) else 0)
 
@@ -60,7 +66,8 @@ private theorem ofReal_convolution (f g : ℕ → ℝ) :
   funext n
   simp only [LSeries.convolution_def, ofReal_sum, ofReal_mul]
 
--- `Σ_{n square} n^{-s} = ζ(2s)` for `Re s > 1/2`.
+/-- `Σ_{n square} n^{-s} = ζ(2s)` for `Re s > 1/2`: the terms of the L-series of the indicator of
+the squares sum to `ζ(2s)`. -/
 theorem hasSum_squares {s : ℂ} (hs : 1 / 2 < s.re) :
     HasSum (LSeries.term (fun n => ((if IsSquare n then (1 : ℝ) else 0 : ℝ) : ℂ)) s)
       (riemannZeta (2 * s)) := by

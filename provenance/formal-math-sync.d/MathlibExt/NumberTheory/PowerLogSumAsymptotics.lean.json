@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/PowerLogSumAsymptotics.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "23f3934469caac4ba4466125506eeedb225b1daf36138d5dd01a4429c3a38486", "rationale": "Move and prove Li’s power-logarithm sum asymptotics, preserving the statement and docstring. Also: Reuse Mathlib’s logarithm theorem for asymptotic equivalence."}
+  ]
+}

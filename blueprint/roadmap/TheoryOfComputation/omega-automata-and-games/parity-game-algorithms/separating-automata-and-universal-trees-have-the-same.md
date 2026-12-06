@@ -1,6 +1,6 @@
 # Separating automata and universal trees have the same size
 
-Let $d$ be even, padding an odd maximal priority by an unused even one. An $(n, d)$-[separating](separating-automata-for-parity-games.md) safety automaton yields an $(n, d/2)$-[universal tree](universal-trees.md)
+Let $d$ be even, padding an odd maximal priority by an unused even one. An $(n, d)$-[separating](separating-automata-for-parity-games.md) safety automaton yields an $(n, d/2)$-[universal tree](ordered-and-universal-trees/universal-trees.md)
 with as many leaves as the automaton has states, and conversely an $(n, d/2)$-universal tree yields an $(n, d)$-separating deterministic
 safety automaton with as many states as the tree has leaves. Every known quasipolynomial approach to solving parity games by
 play summaries, progress measures or register games can be cast as a separating automaton, so this equivalence relates their
@@ -9,7 +9,7 @@ sizes (Czerwiński, Daviaud, Fijalkow, Jurdziński, Lazić and Parys).
 ## Depends on
 
 - [Separating automata for parity games](separating-automata-for-parity-games.md)
-- [Universal trees](universal-trees.md)
+- [Universal trees](ordered-and-universal-trees/universal-trees.md)
 
 ## Sources
 
