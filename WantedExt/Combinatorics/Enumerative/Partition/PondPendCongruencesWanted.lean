@@ -14,6 +14,8 @@ public import Mathlib.Data.Nat.ModEq
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesQEulerProductPowPrimePowCongruence
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPondCountCongruences
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPondCountInfiniteFamily
+public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPendCountTwentySevenMulAddNineteen
+public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2SqDivF1Dissection
 
 /-!
 # Congruences for POND and PEND partitions
@@ -36,15 +38,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 local notation "𝔣" => qEulerProduct
-
-/-- **Congruence modulo 3 for PEND partitions of 27n + 19.** Let $\mathrm{pend}(m)$ be the
-number of PEND partitions of $m$. For every natural number $n$,
-$\mathrm{pend}(27n + 19) \equiv 0 \pmod{3}$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 2 (`jis-2024-24.4.7-thm-2`). -/
-public theorem_wanted pendCount_twentySeven_mul_add_nineteen (n : ℕ) :
-    pendCount (27 * n + 19) ≡ 0 [MOD 3]
 
 /-- **Internal congruence modulo 3 for POND partitions.** Let $\mathrm{pond}(m)$ be the number
 of POND partitions of $m$. For every natural number $n$,
@@ -131,21 +124,6 @@ public theorem_wanted one_div_f1_f2_dissection :
       + 3 * X ^ 2 * 𝔣 1 * 𝔣 2 * 𝔣 3 ^ 2 * 𝔣 6 ^ 2 * 𝔣 9 ^ 6 * 𝔣 18 ^ 6
       - 2 * X ^ 3 * 𝔣 1 * 𝔣 2 * 𝔣 3 ^ 3 * 𝔣 6 * 𝔣 9 ^ 3 * 𝔣 18 ^ 9
       + 4 * X ^ 4 * 𝔣 1 * 𝔣 2 * 𝔣 3 ^ 4 * 𝔣 18 ^ 12
-
-/-- **3-dissection of $f_2^2 / f_1$.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ denote the
-Euler products in $\mathbb{Z}[[q]]$. Then
-$f_2^2 f_3 f_9 f_{18} = f_1 f_6 f_9^3 + q f_1 f_3 f_{18}^3$.
-
-Since each $f_k$ with $k \ge 1$ has constant term $1$, dividing both sides by
-$f_1 f_3 f_9 f_{18}$ shows that this is equivalent to
-$f_2^2 / f_1 = f_6 f_9^2 / (f_3 f_{18}) + q f_{18}^2 / f_9$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Lemma 10 (`jis-2024-24.4.7-lem-10`). -/
-public theorem_wanted f2_sq_div_f1_dissection :
-    𝔣 2 ^ 2 * 𝔣 3 * 𝔣 9 * 𝔣 18 =
-      𝔣 1 * 𝔣 6 * 𝔣 9 ^ 3
-      + X * 𝔣 1 * 𝔣 3 * 𝔣 18 ^ 3
 
 /-- **3-dissection of $f_2 / f_1^2$.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ denote the
 Euler products in $\mathbb{Z}[[q]]$. Then
