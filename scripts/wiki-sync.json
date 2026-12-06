@@ -111011,6 +111011,7 @@
 "MathlibExt.QuantumInformation.Foundations.isConsistentGPTTransformations_iff": "9a1869bee73c8bab",
 "MathlibExt.QuantumInformation.Foundations.isSinglePartyGPT_of_cones": "164012d29f910506",
 "MathlibExt.QuantumInformation.Foundations.word_mem_generatedStateSpace": "f44eb6ef4cf083cf",
+"MathlibExt.QuantumInformation.GilbertVarshamovFamilyWanted.exists_le_minDist_of_uniform_family": "174bc268dd84449e",
 "MathlibExt.QuantumInformation.MutuallyUnbiasedBasesSixWanted.IsMUBFamily": "a8a090463522c5dc",
 "MathlibExt.QuantumInformation.MutuallyUnbiasedBasesSixWanted.IsMUBPair": "3d10bf7b349a1dc1",
 "MathlibExt.QuantumInformation.MutuallyUnbiasedBasesSixWanted.IsMaxMUBNumberSix": "0f11552b23104901",
