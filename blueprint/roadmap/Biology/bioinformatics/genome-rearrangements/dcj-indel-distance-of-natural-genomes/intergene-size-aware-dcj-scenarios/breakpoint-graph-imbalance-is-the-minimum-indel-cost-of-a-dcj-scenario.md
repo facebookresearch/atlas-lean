@@ -8,13 +8,13 @@
 2. Every valid wDCJ scenario with indels has cost $c(g_1, g_2) \ge I(BG(g_1, g_2))$.
 3. An $O(n \log n)$ algorithm, repeatedly applying a steady wDCJ to the neighbours of a minimum-weight edge and then balancing trivial cycles by indels, outputs a valid scenario of cost exactly $I(BG(g_1, g_2))$. Hence the minimum indel cost among DCJ-optimal scenarios equals the breakpoint graph imbalance.
 
-## Depends on
-
-- [Double-cut-and-join distance formula](../../double-cut-and-join-distance/dcj-distance.md)
-
 ## Expansion
 
 A pair $(e, f)$ of $g_1$-edges in a cycle $C$, splitting it into paths $P_1, P_2$ with $W = w(e) + w(f)$, is bounded when each $P$ satisfies $I(P) \ge -W$ if $I(C) \ge 0$ and $I(P) \le 0$ if $I(C) \le 0$; this is exactly the condition under which $W$ can be split between the two new edges so that the two new cycles have imbalances of the same sign as $C$, preserving the total absolute imbalance. Since a wDCJ preserves total weight, indels are the only way to remove imbalance, giving the lower bound; the minimum-weight-edge rule always finds a bounded pair, so the bound is attained.
+
+Statement prerequisites:
+
+- [Double-cut-and-join distance formula](../../double-cut-and-join-distance/dcj-distance.md)
 
 ## Sources
 
