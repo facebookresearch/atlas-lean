@@ -5,9 +5,11 @@ $\mathbb Q\otimes A(G)\simeq\prod_{[H]}\mathbb Q$ sends the primitive
 idempotent $e_H^G$ to the indicator of the subgroup conjugacy class $[H]$.
 These are all the nonzero primitive idempotents. They satisfy
 the Gluck–Yoshida formula
+
 $$
 e_H^G=\frac{1}{|N_G(H)|}\sum_{J\leq H}|J|\,\mu(J,H)[G/J],
 $$
+
 where the sum runs over actual subgroups of $H$. Here $\mu$ is the
 Möbius function of the subgroup lattice.
 

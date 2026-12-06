@@ -4,9 +4,11 @@ Let $G$ be finite and let $f\in C(G)$. Write $f(K)$ for $f([K])$ and use
 the Möbius function $\mu$ of the finite poset of **all** subgroups of $G$,
 not the poset of conjugacy classes. The coefficient of $[G/H]$ in the
 unique rational orbit expansion with marks $f$ is
+
 $$
 c_{[H]}=\frac{1}{|N_G(H)/H|}\sum_{H\leq K\leq G}\mu(H,K)f(K).
 $$
+
 In particular $f$ is the mark of an integral virtual $G$-set if and only
 if the numerator is divisible by $|N_G(H)/H|$ at every $H$. For an actual
 action with marks $f$, the numerator counts the points whose stabilizer is
@@ -32,7 +34,7 @@ orbit coefficients is integral.
 
 ## Proof depends on
 
-- [An orbit is in bijection with the cosets of the stabilizer](../orbit-in-bijection-with-cosets-of-stabilizer.md)
+- [An orbit is in bijection with the cosets of the stabilizer](../../group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md)
 
 ## Sources
 

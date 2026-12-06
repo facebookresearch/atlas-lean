@@ -4,10 +4,12 @@ Let $G$ be finite and $H,K\leq G$. For a finite left $H$-set $X$, use the
 balanced quotient $G\times_H X$ with $(gh,x)\sim(g,hx)$ and let
 $\operatorname{ind}_H^G:A(H)\to A(G)$ be its additive extension. For an element
 $a\in A(H)$, the $K$-mark of $\operatorname{ind}_H^G a$ is
+
 $$
 m_G(\operatorname{ind}_H^G a)([K])
   =\sum_{gH\in(G/H)^K} m_H(a)([g^{-1}Kg]).
 $$
+
 The subgroup on the right is in $H$, and its $H$-conjugacy class does not
 depend on the representative $g$.
 
@@ -38,7 +40,7 @@ count extends by additivity to virtual actions. This is not a multiplicative nor
 
 ## Proof depends on
 
-- [An orbit is in bijection with the cosets of the stabilizer](../orbit-in-bijection-with-cosets-of-stabilizer.md)
+- [An orbit is in bijection with the cosets of the stabilizer](../../group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md)
 
 ## Sources
 

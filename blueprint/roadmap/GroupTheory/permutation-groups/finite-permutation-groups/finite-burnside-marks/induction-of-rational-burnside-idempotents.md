@@ -2,9 +2,11 @@
 
 For finite $G$ and subgroups $L\leq H\leq G$, rational additive induction
 acts on the primitive idempotent $e_L^H$ by
+
 $$
 \operatorname{ind}_H^G e_L^H=[N_G(L):N_H(L)]\,e_L^G.
 $$
+
 This is an identity of rational virtual sets. The scalar records the
 normalizer index: additive induction does not in general preserve
 idempotents.

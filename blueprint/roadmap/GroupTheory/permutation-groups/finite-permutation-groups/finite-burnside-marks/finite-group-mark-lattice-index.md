@@ -2,16 +2,20 @@
 
 For a finite group $G$ the mark homomorphism $m_G:A(G)\to C(G)$ is injective.
 Its image has index
+
 $$
 [C(G):m_G(A(G))]=\prod_{[H]} |N_G(H)/H|,
 $$
+
 the product over subgroup conjugacy classes. With representatives
 $H_1,\ldots,H_r$ in order of nondecreasing cardinality, the matrix with
 row $i$ indexed by the fixed subgroup $H_i$ and column $j$ by the orbit
 $G/H_j$ has entries
+
 $$
 M_{ij}=|\{gH_j: g^{-1}H_i g\leq H_j\}|.
 $$
+
 It is upper triangular with $M_{ii}=|N_G(H_i)/H_i|$.
 
 ## Proof sketch
@@ -33,11 +37,13 @@ in reverse order, obtaining the product of the numbers of residues.
 
 - [The mark homomorphism of finite group actions](finite-set-mark-homomorphism.md)
 - [Normalizer of a subset of a group](../../../conjugacy-classes/conjugation-and-the-class-equation/normalizer.md)
+- [Subgroup index](../../../group-basics/cosets-index-and-normality/subgroup-index.md)
 
 ## Proof depends on
 
-- [The orbits of a group action partition the set acted on](../orbits-partition.md)
-- [An orbit is in bijection with the cosets of the stabilizer](../orbit-in-bijection-with-cosets-of-stabilizer.md)
+- [The orbits of a group action partition the set acted on](../../group-actions/orbits-partition.md)
+- [An orbit is in bijection with the cosets of the stabilizer](../../group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md)
+- [The index of a subgroup of full rank as a determinant](../../../../NumberTheory/algebraic-number-theory/discriminants-ramification/orders-in-number-fields/det-to-matrix-ne-zero-and-nat-card-quoti.md)
 
 ## Sources
 
