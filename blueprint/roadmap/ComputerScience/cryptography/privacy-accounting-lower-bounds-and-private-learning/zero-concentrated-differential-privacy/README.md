@@ -1,6 +1,7 @@
 # Zero-Concentrated Differential Privacy
 
 - [Zero Concentrated Differentially Private](zero-concentrated-differentially-private.md)
+- [Privacy-loss characterization of zCDP](zero-concentrated-differentially-private-2.md)
 - [Zero-concentrated differential privacy](zero-concentrated-dp.md)
 - [Approximate zero-concentrated differential privacy](approximate-zcdp.md)
 - [The Gaussian mechanism satisfies zCDP with parameter sensitivity squared over twice the variance](gaussian-mechanism-zcdp.md)
