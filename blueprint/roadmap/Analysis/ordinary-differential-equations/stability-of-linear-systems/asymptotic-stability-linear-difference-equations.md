@@ -10,7 +10,9 @@ Condition 2 does not depend on the norm, since all norms on $\mathbb{K}^{n \time
 
 Sontag's proof of 1 $\Leftrightarrow$ 3: by the Jordan form, for $k \ge n$ each entry of $A^k$ is a finite linear combination of terms $c\, k^i \lambda^k$ with $\lambda$ a nonzero eigenvalue of $A$ and $i < n$ (Jordan blocks for the eigenvalue $0$ are nilpotent and contribute nothing once $k \ge n$); these tend to $0$ under condition 1, and indeed are $O(r^k)$ for every $r$ larger than all $|\lambda|$, which gives 1 $\Rightarrow$ 2. Conversely, if $|\lambda| \ge 1$ for an eigenvalue $\lambda$ with eigenvector $v$, then $A^k v = \lambda^k v$ does not tend to $0$, and for real $A$ its real or imaginary part is a real solution that does not. Finally 2 $\Rightarrow$ 3 is immediate.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md): the entries of $A^k$ as combinations of $k^i \lambda^k$.
 
