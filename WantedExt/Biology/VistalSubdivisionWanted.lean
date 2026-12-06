@@ -116,7 +116,8 @@ def IsPolyhedralCone {n : ℕ} (C : Set (Coordinates n)) : Prop :=
 /-- A finite polyhedral subdivision of squared BHV space: finitely many cells, each a polyhedral
 cone; their union is `squaredTreeSpace n`; every exposed face of a cell is a cell; the
 intersection of two cells is an exposed face of each; and every cell lies in some natural
-orthant `orthant E` (Miller–Owen–Provan, Definitions 3.27–3.29, arXiv:1211.7046v2 numbering). -/
+orthant `orthant E` (Miller–Owen–Provan, Definitions 3.27 and 3.29, arXiv:1211.7046v2
+numbering). -/
 def IsVistalSubdivision {n : ℕ} (cells : Set (Set (Coordinates n))) : Prop :=
   cells.Finite ∧
     (∀ C ∈ cells, IsPolyhedralCone C) ∧
@@ -130,11 +131,8 @@ source tree, vistal cells form a finite polyhedral subdivision in squared coordi
 refining the natural orthants. For every finite source family, intersections in common
 orthants, together with the empty face, form a subdivision with the same properties.
 
-The model uses interior splits on `Fin (n + 1)`, including distinguished leaf `0`.
-Common splits and splits compatible with the other tree are treated by linear interpolation;
-positive-ratio blocks satisfy (P1)–(P3). Taking all faces includes the support signatures and
-zero-coordinate strata. The empty face and the empty source family are allowed; the latter
-has the natural orthant complex including the empty face.
+The model uses interior splits on `Fin (n + 1)`, including distinguished leaf `0`. The empty
+face and the empty source family are allowed.
 
 Source: Ezra Miller, Megan Owen and J. Scott Provan, "Polyhedral computational geometry for
 averaging metric phylogenetic trees", Advances in Applied Mathematics 68 (2015), 51–91,
