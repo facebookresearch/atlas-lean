@@ -12,8 +12,6 @@ public import MathlibExt.RepresentationTheory.Homological.ContCohomology.Discret
 public import MathlibExt.RepresentationTheory.Homological.ContCohomology.LongExactSequence
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
 public import Mathlib.Topology.AlexandrovDiscrete
-import all MathlibExt.RepresentationTheory.Homological.ContCohomology.DiscreteGroupCochains
-import all MathlibExt.RepresentationTheory.Homological.ContCohomology.DiscreteGroupComparison
 
 /-!
 # The connecting map of continuous cohomology of a discrete group
@@ -86,21 +84,7 @@ namespace TopRep
 universe u
 
 variable {k G : Type u} [CommRing k] [TopologicalSpace k] [Group G] [TopologicalSpace G]
-  [IsTopologicalGroup G]
-
--- Evaluation at tuples commutes with the resolution maps: `(f ∘ c) (t) = f (c (t))`.
-private theorem evalAt_resolutionMap {X Y : TopRep.{u, u, u} k G} (f : X ⟶ Y) :
-    ∀ (m : ℕ) (c : resolutionX X m) (t : Fin m → G),
-      evalAt Y m ((ContinuousCohomology.resolutionMap (.id G) f m).hom c) t =
-        f.hom (evalAt X m c t)
-  | 0, _, _ => rfl
-  | m + 1, c, t => by
-      change evalAt Y m ((ContinuousCohomology.resolutionMap (.id G) f m).hom (c (t 0)))
-        (Fin.tail t) = _
-      rw [evalAt_resolutionMap]
-      rfl
-
-variable [DiscreteTopology G]
+  [IsTopologicalGroup G] [DiscreteTopology G]
 
 -- The cochain isomorphism is natural in the representation.
 private theorem homogeneousCochainsIso_hom_naturality {X Y : TopRep.{u, u, u} k G} (f : X ⟶ Y) :
@@ -108,7 +92,12 @@ private theorem homogeneousCochainsIso_hom_naturality {X Y : TopRep.{u, u, u} k 
       (homogeneousCochainsIso X).hom ≫
         (groupCohomology.cochainsFunctor k G).map ((toRepFunctor k G).map f) := by
   ext n c g
-  exact evalAt_resolutionMap f (n + 1) c.1 (Fin.partialProd g)
+  change ModuleCat.Hom.hom (((ContinuousCohomology.cochainsModuleCatFunctor k G).map f).f n ≫
+      (homogeneousCochainsIso Y).hom.f n) c g = ModuleCat.Hom.hom
+        ((homogeneousCochainsIso X).hom.f n ≫
+          ((groupCohomology.cochainsFunctor k G).map ((toRepFunctor k G).map f)).f n) c g
+  rw [homogeneousCochainsIso_hom_f, homogeneousCochainsIso_hom_f]
+  exact homogeneousCochainsLinearEquiv_naturality f n c g
 
 -- The isomorphism between the forgotten continuous cochains of a short complex of topological
 -- representations and the inhomogeneous cochains of the underlying short complex of
@@ -154,9 +143,9 @@ theorem δ_comp_discreteIso_hom {S : ShortComplex (TopRep.{u, u, u} k G)} (hS : 
     (map_cochainsModuleCatFunctor_shortExact hS)
     (groupCohomology.map_cochainsFunctor_shortExact hS.shortExact_map_toRepFunctor) i j hij
   have e₁ : (discreteIso S.X₁ j).hom = (toModuleCatHomologyIso S.X₁ j).hom ≫
-      HomologicalComplex.homologyMap (cochainsShortComplexIso S).hom.τ₁ j := rfl
+      HomologicalComplex.homologyMap (cochainsShortComplexIso S).hom.τ₁ j := discreteIso_hom S.X₁ j
   have e₃ : (discreteIso S.X₃ i).hom = (toModuleCatHomologyIso S.X₃ i).hom ≫
-      HomologicalComplex.homologyMap (cochainsShortComplexIso S).hom.τ₃ i := rfl
+      HomologicalComplex.homologyMap (cochainsShortComplexIso S).hom.τ₃ i := discreteIso_hom S.X₃ i
   rw [e₁, e₃, δ]
   exact comp_aux _ _ _ _ _ _ h
 
