@@ -564,7 +564,9 @@
      {"slug": "well-adapted-models", "title": "Well-adapted models", "description": "C∞-rings and smooth loci, the axioms relating synthetic differential geometry to smooth manifolds, and particular well-adapted models, including the Cahiers topos and Dubuc's topos. Model-specific statements stay here rather than in the general categorical layers."},
      {"slug": "algebraic-analytic-and-super-models", "title": "Algebraic, analytic and super models", "description": "Models of the Kock–Lawvere axioms that are not built from C∞-rings: functor categories on finitely presented algebras and the Zariski topos, analytic rings and analytic models, and models of synthetic supergeometry."}
     ]},
-    {"slug": "complex-and-symplectic-geometry", "title": "Complex and symplectic geometry", "description": "Manifolds with complex, almost complex, symplectic or contact structures, Riemann surfaces, and integrable Hamiltonian systems, with sheaves of holomorphic functions and forms on complex manifolds, and currents and Kähler classes on compact complex manifolds. Currents of integration and the Poincaré–Lelong formula used by L² methods are under birational geometry.", "msc": ["53D05", "53D35", "37J35", "32Q60", "30F10"], "subfields": []}
+    {"slug": "complex-and-symplectic-geometry", "title": "Complex and symplectic geometry", "description": "Manifolds with complex, almost complex, symplectic or contact structures, Riemann surfaces, and integrable Hamiltonian systems, with sheaves of holomorphic functions and forms on complex manifolds, and currents and Kähler classes on compact complex manifolds. Currents of integration and the Poincaré–Lelong formula used by L² methods are under birational geometry.", "msc": ["53D05", "53D35", "37J35", "32Q60", "30F10"], "subfields": [
+     {"slug": "symplectic-and-contact-topology", "title": "Symplectic and contact topology", "description": "Symplectic manifolds, local normal forms, Hamiltonian dynamics and symplectic reduction, symplectic rigidity and Hofer geometry, pseudoholomorphic curves and Gromov–Witten theory, Floer homology and Fukaya categories, and contact topology."}
+    ]}
    ]
   },
   "GraphTheory": {
@@ -22758,6 +22760,7 @@
   "WantedExt/Biology/Biophysics/WeaklyReversiblePositiveSteadyStateWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Weakly reversible deficiency-zero realizations"},
   "WantedExt/Biology/BlackSigatokaBackwardBifurcationWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Backward bifurcation from mate-limited spore production", "folder": "backward-bifurcation-from-mate-limited-spore-production"},
   "WantedExt/Biology/BloodOxygenContentWanted": {"to": "Biology/physiology/respiration", "title": "Oxygen content of blood"},
+  "WantedExt/Biology/BoltzmannFluxDistributionWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Boltzmann flux distributions"},
   "WantedExt/Biology/CPMAWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/CRISPRVirusInvasionWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/CancerGenomics/BiasedVoterStackedLatticeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
@@ -22875,6 +22878,7 @@
   "WantedExt/Biology/GreensFunctionRatiosWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Stochastic models, estimation and inference"},
   "WantedExt/Biology/GrindrodFitnessGradientWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/HierarchicalMethylationIdentifiabilityWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
+  "WantedExt/Biology/HierarchicalPoissonContactsWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/IBDHaplotypeScoreWanted": {"to": "Biology/statistical-genetics/family-based-and-pedigree-methods", "title": "Relationship inference from IBD sharing"},
   "WantedExt/Biology/IndependentGammaRatesWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Constrained tree merging and skyline models"},
   "WantedExt/Biology/IntergeneIndelImbalanceWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "DCJ-indel distance of natural genomes"},
@@ -22934,6 +22938,7 @@
   "WantedExt/Biology/RatioDependentPredatorPreyWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/RecombinationLoadWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Fitness landscapes"},
   "WantedExt/Biology/RedoxThresholdWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Within-host, microbial and prebiotic population models", "folder": "within-host-microbial-and-prebiotic-models"},
+  "WantedExt/Biology/ReproductionNumberRatioWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Transmission advantage of an emerging variant"},
   "WantedExt/Biology/ProjectedElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
   "WantedExt/Biology/SIRDPolicyUnconfoundednessWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Policy evaluation under stochastic SIRD dynamics"},
   "WantedExt/Biology/PrionCompetitiveExclusionWanted": {"to": "Biology/systems-biology", "title": "Nucleated polymerization models of prion strains"},
@@ -23051,6 +23056,7 @@
   "WantedExt/Biology/WeightedEfficiencyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/WicksellKibbleBetaValueWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
   "WantedExt/Biology/WrightFisherCriticalCurveWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
+  "WantedExt/Biology/ZeroRangeChemotaxisWanted": {"to": "Biology/pattern-formation", "title": "Nonlocal taxis and its local limit"},
   "WantedExt/CategoryTheory/FundamentalToposWanted": {"to": "CategoryTheory/topos-theory", "title": "Elementary toposes"},
   "WantedExt/Chemistry/PariserParrPopleModelWanted": {"to": "Chemistry/quantum-chemistry-and-spectroscopy", "title": "Hartree–Fock theory"},
   "WantedExt/Combinatorics/AcceleratedZeckendorfGameWanted": {"to": "GameTheory/combinatorial-games", "title": "Accelerated Zeckendorf game"},
