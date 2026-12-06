@@ -6,11 +6,11 @@ $$b_{L,R}(x)=\sqrt{\frac{rs}{r+s}}\log\frac{g_L(x)}{g_R(x)}.$$
 
 A common positive rescaling of the parts cancels; interchanging the two children negates the coordinate. The coordinate compares group geometric means, not the sums of the groups. Both groups must be positive on every part used in the logarithm. This definition does not prescribe a replacement for zero counts, and orthogonality of balance coordinates does not imply statistical independence.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Strictly positive compositions](../../../../../Probability/linear-models-multivariate/centred-log-ratio-transform-of-compositional-dat/pos-composition.md)
-
-## Proof depends on
 
 ## Sources
 
