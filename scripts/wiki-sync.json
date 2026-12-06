@@ -110830,6 +110830,7 @@
 "MathlibExt.Probability.XorConstruction.xorLaw": "2032fdde609fb3a8",
 "MathlibExt.Probability.XorConstruction.xorLaw_apply": "77422bf387d75ac0",
 "MathlibExt.Probability.XorConstruction.xorSeed": "a2ace743854942c9",
+"MathlibExt.Probability.XorLemmaWanted.totalVariationDist_xorLaw": "e38ec561b299a3ae",
 "MathlibExt.Probability.archimedeanCopula": "674223e468e3a6fc",
 "MathlibExt.Probability.archimedeanCopula_comm": "f556af2dcb110d6c",
 "MathlibExt.Probability.brayCurtis": "849e5a235231eadf",
