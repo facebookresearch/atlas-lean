@@ -22,5 +22,7 @@ Radiation risk estimation when doses come from a Monte Carlo dosimetry system wh
 - [Covariance Work](covariance-work.md)
 - [Efficient Work](efficient-work.md)
 - [Direct Work](direct-work.md)
+- [SUMA-corrected variance for the Poisson excess relative risk model](poisson-err-suma-corrected-variance.md)
+- [Efficient computation of the transformed dose covariance](suma-covariance-computation.md)
 - [Poisson excess relative risk model and the SUMA dose-error model](poisson-excess-relative-risk-model-and-suma-corrected-variance.md)
 - [Asymptotic law of the dose slope under shared multiplicative error](asymptotic-law-of-the-dose-slope-under-shared-multiplicative-error.md)
