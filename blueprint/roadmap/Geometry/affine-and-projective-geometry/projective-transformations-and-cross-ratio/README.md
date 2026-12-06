@@ -9,6 +9,7 @@ Projective frames, projectivities and the projective linear group, cross-ratios 
 - [Projective invariance and characterization of cross-ratio](projective-invariance-of-cross-ratio.md)
 - [Harmonic conjugates and the complete quadrangle construction](harmonic-conjugates-and-complete-quadrangle.md)
 - [Collineations and semilinear isomorphisms](collineation-and-semilinear-map.md)
+- [Map of projective spaces induced by a semilinear map](map-of-projective-spaces-induced-by-a-semilinear-map.md)
 - [Fundamental theorem of projective geometry](fundamental-theorem-of-projective-geometry.md)
 - [Nondegenerate projective conic and pole-polar duality](nondegenerate-projective-conic.md)
 - [Steiner's theorem on projective generation of conics](steiner-generation-of-conics.md)

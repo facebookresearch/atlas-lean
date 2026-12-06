@@ -14,12 +14,15 @@ are collinear. (When additionally no vertex of one triangle lies on a side of th
 
 - [Veblen–Young projective space](veblen-young-projective-space.md)
 - [Projective space of a vector space over a division ring](projective-space-of-a-vector-space.md)
+- [Lattice of projective subspaces of a Veblen–Young space](lattice-of-projective-subspaces.md)
+- [Synthetic projective plane](synthetic-projective-plane.md)
 
 ## Proof depends on
 
 - [Veblen–Young projective space](veblen-young-projective-space.md)
 - [Projective space of a vector space over a division ring](projective-space-of-a-vector-space.md)
 - [Principle of projective duality](principle-of-projective-duality.md)
+- [Lattice of projective subspaces of a Veblen–Young space](lattice-of-projective-subspaces.md)
 
 ## Sources
 

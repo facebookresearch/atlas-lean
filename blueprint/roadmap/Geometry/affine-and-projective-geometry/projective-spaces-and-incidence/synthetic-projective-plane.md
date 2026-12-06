@@ -1,24 +1,16 @@
 # Synthetic projective plane
 
-A synthetic projective plane is an incidence structure $(\mathcal{P}, \mathcal{L}, I)$ of points and lines in which every two distinct points lie on a unique line, every two distinct lines meet in a unique point, and there exist four points with no three collinear.
+A projective plane is a configuration of points and lines in which any two distinct points lie on a common line, any two distinct lines meet in a point, two points lie on at most one common line, no line contains every point, no point lies on every line, and some three points and three lines are in general position.
 
-Let $\mathcal{P}$ and $\mathcal{L}$ be disjoint sets and let $I \subseteq \mathcal{P} \times \mathcal{L}$ be an incidence relation. The triple $(\mathcal{P}, \mathcal{L}, I)$ is a **projective plane** if the following axioms hold:
+Let $P$ and $L$ be sets of points and lines with an incidence relation $p \in l$. The pair $(P, L)$ is a **projective plane** if:
 
-1. For all distinct $P, Q \in \mathcal{P}$, there exists a unique line $\ell \in \mathcal{L}$ such that $(P, \ell) \in I$ and $(Q, \ell) \in I$.
-2. For all distinct $\ell, m \in \mathcal{L}$, there exists a unique point $P \in \mathcal{P}$ such that $(P, \ell) \in I$ and $(P, m) \in I$.
-3. There exist four pairwise distinct points $A, B, C, D \in \mathcal{P}$ such that no line $\ell \in \mathcal{L}$ is incident with three of them.
-
-From these axioms every line is incident with at least three distinct points, and every point is incident with at least three distinct lines. If one line has finite cardinality $q + 1$ with $q \ge 2$, then every line has $q + 1$ points, every point lies on $q + 1$ lines, and $|\mathcal{P}| = |\mathcal{L}| = q^2 + q + 1$; the integer $q$ is the **order** of the finite projective plane.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+1. for every line $l$ there is a point $p \notin l$, and for every point $p$ there is a line $l$ with $p \notin l$;
+2. if $p_1, p_2 \in l_1$ and $p_1, p_2 \in l_2$, then $p_1 = p_2$ or $l_1 = l_2$;
+3. any two distinct lines $l_1 \ne l_2$ have a point lying on both, and any two distinct points $p_1 \ne p_2$ lie on a common line;
+4. there are points $p_1, p_2, p_3$ and lines $l_1, l_2, l_3$ with $p_1 \notin l_2$, $p_1 \notin l_3$, $p_2 \notin l_1$, $p_2 \in l_2$, $p_2 \in l_3$, $p_3 \notin l_1$, $p_3 \in l_2$ and $p_3 \notin l_3$.
 
 ## Sources
 
 - R. Hartshorne, *Foundations of Projective Geometry*, W. A. Benjamin, 1967, Ch. 1, §1, pp. 4–7.
 - H. S. M. Coxeter, [*Projective Geometry*](https://doi.org/10.1007/978-1-4612-6385-2), 2nd ed., Springer, 1987, Ch. 2, §2.1, pp. 13–15.
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, `Configuration.ProjectivePlane` <https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/Configuration.lean>.
