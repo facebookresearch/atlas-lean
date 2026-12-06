@@ -182,4 +182,64 @@ example : S.tensorEval W five ((backward.val.val.comp forward.val.val) x) =
   simp only [map_sub, map_smul, map_one, map_mul, backward_e, backward_x, map_add, eval_e, eval_x]
   ext <;> norm_num [five, DualNumber.snd_mul]
 
+private def smoothTensor (k : E → E) (hk : ContDiff ℝ ∞ k) : A →ₐ[ℝ] A :=
+  Algebra.TensorProduct.map (smoothPullback k hk) (AlgHom.id ℝ W)
+
+private theorem smoothTensor_comp_id (k l : E → E) (hk : ContDiff ℝ ∞ k)
+    (hl : ContDiff ℝ ∞ l) (hkl : Function.LeftInverse l k) :
+    (smoothTensor k hk).comp (smoothTensor l hl) = AlgHom.id ℝ A := by
+  apply Algebra.TensorProduct.ext'
+  intro f w
+  simp only [smoothTensor, AlgHom.comp_apply, Algebra.TensorProduct.map_tmul, AlgHom.id_apply]
+  have hs : smoothPullback k hk (smoothPullback l hl f) = f := by
+    apply Subtype.ext
+    funext z
+    rw [smoothPullback_apply, smoothPullback_apply, hkl z]
+  rw [hs]
+
+-- Tensor the two inverse ordinary pullbacks with the coefficient identity.
+private def affineEquiv : A ≃ₐ[ℝ] A :=
+  AlgEquiv.ofAlgHom (smoothTensor g hg) (smoothTensor h hh)
+    (smoothTensor_comp_id g h hg hh leftBody) (smoothTensor_comp_id h g hh hg rightBody)
+
+private theorem affineEquiv_fixed :
+    affineEquiv.toAlgHom.comp Algebra.TensorProduct.includeRight =
+      Algebra.TensorProduct.includeRight := by
+  apply AlgHom.ext
+  intro w
+  change smoothTensor g hg ((1 : S) ⊗ₜ[ℝ] w) = (1 : S) ⊗ₜ[ℝ] w
+  simp [smoothTensor]
+
+private def extractedBody (φ : CoefficientFixedMap 1 1 W) : E → E :=
+  familyBody aug (coefficientFixedCoordinateEquiv basis aug 1 bound φ)
+
+private theorem extracted_smoothTensor (k : E → E) (hk : ContDiff ℝ ∞ k)
+    (hf : (smoothTensor k hk).comp Algebra.TensorProduct.includeRight =
+      Algebra.TensorProduct.includeRight) (z : E) (i : Fin 1) :
+    extractedBody ⟨smoothTensor k hk, hf⟩ z i = k z i := by
+  unfold extractedBody
+  rw [familyBody_apply, coefficientFixedCoordinateEquiv_apply]
+  simp only [smoothTensor, Algebra.TensorProduct.map_tmul,
+    Subalgebra.tensorEval_tmul, smoothPullback_apply, map_smul, map_one, smul_eq_mul, mul_one]
+  change (k z - 0) i = k z i
+  rw [sub_zero]
+
+-- Both extracted legs move the chosen points. The converse gives the two return trips and
+-- the inverse's fixation of the nonzero coefficient tensor.
+example : ∃ hf : affineEquiv.symm.toAlgHom.comp Algebra.TensorProduct.includeRight =
+        Algebra.TensorProduct.includeRight,
+    let G := extractedBody ⟨affineEquiv.toAlgHom, affineEquiv_fixed⟩
+    let H := extractedBody ⟨affineEquiv.symm.toAlgHom, hf⟩
+    affineEquiv.symm e = e ∧ G two 0 = 5 ∧ H five 0 = 2 ∧
+      H (G two) 0 = 2 ∧ G (H five) 0 = 5 := by
+  obtain ⟨hf, hleft, hright⟩ :=
+    familyBody_inverse_of_coefficientFixedEquiv aug bound basis affineEquiv affineEquiv_fixed
+  refine ⟨hf, AlgHom.congr_fun hf (ε : W), ?_, ?_, ?_, ?_⟩
+  · exact (extracted_smoothTensor g hg affineEquiv_fixed two 0).trans (by
+      rw [g_coord]; norm_num [two])
+  · exact (extracted_smoothTensor h hh hf five 0).trans (by
+      rw [h_coord]; norm_num [five])
+  · exact (congrArg (fun z : E ↦ z 0) (hleft two)).trans (by simp [two])
+  · exact (congrArg (fun z : E ↦ z 0) (hright five)).trans (by simp [five])
+
 end CartesianFirstOrderInverseOverBodyTest
