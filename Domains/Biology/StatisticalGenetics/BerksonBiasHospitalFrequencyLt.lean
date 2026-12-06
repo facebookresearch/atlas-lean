@@ -44,7 +44,7 @@ data", Biometrics Bull. 2 (1946) 47–53; reprinted Int. J. Epidemiol. 43 (2014)
 
 @[expose] public section
 
-namespace WantedExt.Biology.StatisticalGenetics.BerksonBiasWanted
+namespace Domains.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyLt
 
 open Domains.Biology.StatisticalGenetics.BerksonFiniteSelection
   (diseaseSetProb hospitalMass hospitalFrequency hospitalFrequency_eq_sum_erase)
@@ -376,4 +376,4 @@ public theorem hospitalFrequency_lt (p t : ι → ℝ) (t₀ : ℝ) (hp0 : ∀ i
   rw [hfreq1, hfreq2, div_lt_div_iff₀ hD1 hD2, ← sub_neg, hcross]
   exact neg_lt_zero.mpr hM
 
-end WantedExt.Biology.StatisticalGenetics.BerksonBiasWanted
+end Domains.Biology.StatisticalGenetics.BerksonBiasHospitalFrequencyLt
