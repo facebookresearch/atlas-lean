@@ -622,7 +622,8 @@
      {"slug": "braid-and-artin", "title": "Braid and Artin groups", "description": "Braid groups, pure braid groups and Artin–Tits groups of Coxeter matrices: endomorphisms, roots, conjugators and conjugacy questions."}
     ]},
     {"slug": "geometric-group-theory", "title": "Geometric group theory", "description": "Large-scale and analytic properties of finitely generated groups: growth, word-hyperbolic groups and their quotients, amenability and Følner sets, elementary amenable groups, property (T), soficity and permutation stability.", "msc": ["20F65", "20F67", "20F69", "43A07"], "subfields": [
-     {"slug": "branch-and-thompson-groups", "title": "Branch, automaton and Thompson groups", "description": "Groups acting on rooted trees, branch and just-infinite groups of intermediate growth, finite-state (automaton) groups, and Thompson's group F and its piecewise-linear relatives."}
+     {"slug": "branch-and-thompson-groups", "title": "Branch, automaton and Thompson groups", "description": "Groups acting on rooted trees, branch and just-infinite groups of intermediate growth, finite-state (automaton) groups, and Thompson's group F and its piecewise-linear relatives."},
+     {"slug": "lattices-and-rigidity", "title": "Lattices and rigidity", "description": "Discrete subgroups and lattices in Lie groups, Fuchsian and Kleinian groups, Kazhdan property (T), Borel density, Mostow strong rigidity, Margulis superrigidity and normal subgroup theorems, and coarse recognition of solvable lattices."}
     ]},
     {"slug": "orderable-groups", "title": "Orderable groups", "description": "Left-, right- and bi-orderable groups: spaces of orders, generalized torsion, unique product groups, relatively convex subgroups, orderability of homeomorphism groups and amalgams, and decision problems for orderable groups.", "msc": ["06F15", "20F60"], "subfields": []},
     {"slug": "varieties-and-equations", "title": "Varieties, quasivarieties and equations", "description": "Groups defined by laws and quasi-identities: varieties, relatively free groups, test ranks, quasivarieties and their lattices, Hall's verbal conjectures, plus equations over groups, equationally Noetherian groups, geometric equivalence and elementary theories of groups.", "msc": ["20E10", "20F70", "03C60"], "subfields": [
@@ -17500,7 +17501,7 @@
   "MathlibExt/GroupTheory/SimpleGroupCharacterValuesKourovka11Problem97": {"to": "GroupTheory/characters-of-finite-groups", "title": "Character values of simple groups"},
   "MathlibExt/GroupTheory/SimpleGroupOrderSixty": {"to": "GroupTheory/finite-simple-groups", "title": "Composition series and the Holder program"},
   "MathlibExt/GroupTheory/SkewBraceLeftOrderableKourovka19Problem49": {"to": "GroupTheory/orderable-groups", "title": "Left-orderable skew braces"},
-  "MathlibExt/GroupTheory/SmallDisplacement": {"to": "GroupTheory/geometric-group-theory", "title": "Small-displacement subgroups (compactness step of the Margulis lemma)"},
+  "MathlibExt/GroupTheory/SmallDisplacement": {"to": "GroupTheory/geometric-group-theory/lattices-and-rigidity", "title": "Small-displacement subgroups (compactness step of the Margulis lemma)"},
   "MathlibExt/GroupTheory/SmallSubsetsSeparatedKourovka17Problem102": {"to": "GroupTheory/combinatorics-in-groups", "title": "Separated subsets of groups"},
   "MathlibExt/GroupTheory/SimpleGroupPrimeSpectrumSubgroupKourovka11Problem64": {"to": "GroupTheory/orders-and-spectra", "title": "Subgroups with all prime divisors of a simple group"},
   "MathlibExt/GroupTheory/SigmaNilpotent": {"to": "GroupTheory/soluble-finite-groups", "title": "σ-solubility, σ-nilpotency and σ-subnormality"},
@@ -27184,7 +27185,7 @@
   "WantedExt/GroupTheory/InvolutionTransitiveAutomorphismSolubleKourovka7Problem31Wanted": {"to": "GroupTheory/automorphisms/automorphism-groups", "title": "Automorphism groups of 2-groups transitive on involutions"},
   "WantedExt/GroupTheory/IsolatedSubgroupCentralizersKourovka5Problem11Wanted": {"to": "GroupTheory/orders-and-spectra", "title": "Prime graphs and isolated subgroups"},
   "WantedExt/GroupTheory/JohnsonPresentationsInfiniteKourovka8Problem10Wanted": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Finite generation and presentation"},
-  "WantedExt/GroupTheory/KleinianLatticeSurfaceSubgroupAMR109Problem0244Wanted": {"to": "GroupTheory/geometric-group-theory", "title": "Surface subgroups of Kleinian groups"},
+  "WantedExt/GroupTheory/KleinianLatticeSurfaceSubgroupAMR109Problem0244Wanted": {"to": "GroupTheory/geometric-group-theory/lattices-and-rigidity", "title": "Surface subgroups of Kleinian groups"},
   "WantedExt/GroupTheory/LIdealLatticeTheoryKourovka5Problem20Wanted": {"to": "GroupTheory/orderable-groups", "title": "Elementary theory of l-ideal lattices"},
   "WantedExt/GroupTheory/LatticeIsomorphismTorsionFreeKourovka5Problem69Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Lattice isomorphisms of groups"},
   "WantedExt/GroupTheory/LeftOrderableVanishingBoundedCohomologyAMR120Problem0008Wanted": {"to": "GroupTheory/orderable-groups", "title": "Bounded cohomology of left-orderable groups"},
@@ -27283,7 +27284,7 @@
   "WantedExt/GroupTheory/SimpleTwoThreeGeneratedCardinalityKourovka4Problem60Wanted": {"to": "GroupTheory/generation", "title": "(2,3)-generation of groups"},
   "WantedExt/GroupTheory/SingularBraidDesingularizationAMR10Problem1223Wanted": {"to": "GroupTheory/presentations-and-decision-problems/braid-and-artin", "title": "Singular braid monoids"},
   "WantedExt/GroupTheory/SkewFieldFiniteLinearSolubleKourovka3Problem14Wanted": {"to": "GroupTheory/linear-groups/subgroups-of-linear-groups", "title": "Jordan's theorem on finite linear groups"},
-  "WantedExt/GroupTheory/SmallCriticalExponentVirtuallyFreeAMR10Problem0506Wanted": {"to": "GroupTheory/geometric-group-theory", "title": "Kleinian groups of small critical exponent"},
+  "WantedExt/GroupTheory/SmallCriticalExponentVirtuallyFreeAMR10Problem0506Wanted": {"to": "GroupTheory/geometric-group-theory/lattices-and-rigidity", "title": "Kleinian groups of small critical exponent"},
   "WantedExt/GroupTheory/SolubleMinNormalUncountableKourovka5Problem60Wanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Minimal condition on subgroups"},
   "WantedExt/GroupTheory/SolubleProductMinimaxKourovka9Problem54Wanted": {"to": "GroupTheory/factorized-groups", "title": "Products of minimax groups"},
   "WantedExt/GroupTheory/SolubleVarietyNotFinitelyGeneratedKourovka5Problem43Wanted": {"to": "GroupTheory/varieties-and-equations/varieties-of-groups", "title": "Generation of varieties of groups"},
