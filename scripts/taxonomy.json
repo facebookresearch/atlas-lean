@@ -27151,6 +27151,7 @@
   "WantedExt/GroupTheory/DenseTorsionFreeGroupsKourovka1Problem63Wanted": {"to": "GroupTheory/subgroup-embedding", "title": "Isolated subgroups of torsion-free groups"},
   "WantedExt/GroupTheory/DiffeomorphismCriticalRegularityAMR120Problem0012Wanted": {"to": "GroupTheory/orderable-groups", "title": "Group actions on one-manifolds"},
   "WantedExt/GroupTheory/DinilpotentDerivedLengthKourovka5Problem17Wanted": {"to": "GroupTheory/factorized-groups", "title": "Derived length of products of nilpotent groups"},
+  "WantedExt/GroupTheory/DirectProductNormalSubgroupsWanted": {"to": "GroupTheory/group-basics", "title": "Products and standard examples"},
   "WantedExt/GroupTheory/DirectSquareGeneratorsKourovka6Problem46Wanted": {"to": "GroupTheory/generation", "title": "The minimum number of generators of a group"},
   "WantedExt/GroupTheory/EAutomorphismAlgebraicKourovka3Problem7Wanted": {"to": "GroupTheory/automorphisms/automorphism-groups", "title": "Algebraic automorphisms of groups"},
   "WantedExt/GroupTheory/EventualSolvableSubgroupConjugateIntersectionWanted": {"to": "GroupTheory/permutation-groups/finite-permutation-groups", "title": "Intersections of conjugate soluble subgroups"},

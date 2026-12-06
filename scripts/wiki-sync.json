@@ -97920,6 +97920,7 @@
 "MathlibExt.GroupTheory.DirectProductFactorCardinalityKourovka21Problem58Wanted.IsDirectProduct": "7720411bb3283509",
 "MathlibExt.GroupTheory.DirectProductFactorCardinalityKourovka21Problem58Wanted.existsInfiniteGroupStableFactors": "b9ed88049424a8f8",
 "MathlibExt.GroupTheory.DirectProductFactorCardinalityKourovka21Problem58Wanted.existsInfiniteGroupStableFactors_refuted": "6399fdc66b196c45",
+"MathlibExt.GroupTheory.DirectProductNormalSubgroupsWanted.multiplication_isomorphism_iff": "cc4fa54bb6740622",
 "MathlibExt.GroupTheory.DirectSquareGeneratorsKourovka6Problem46Wanted.directSquareSameGeneratorNumber": "f81a19695f92a948",
 "MathlibExt.GroupTheory.DirectSquareGeneratorsKourovka6Problem46Wanted.directSquareSameGeneratorNumber_refuted": "a7d757452acc0c6c",
 "MathlibExt.GroupTheory.DivisionRingExtensionSplitKourovka18Problem76Wanted.divisionRingMultiplicationExtensionsSplit": "18d6fe47bcc93d9e",

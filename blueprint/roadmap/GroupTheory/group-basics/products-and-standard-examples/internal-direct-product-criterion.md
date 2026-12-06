@@ -8,14 +8,16 @@ Let $H_1$ and $H_2$ be subgroups of a group $G$. The map $H_1 \times H_2 \to G$,
 
 When conditions 2 and 3 hold, [every element of $H_1$ commutes with every element of $H_2$](commuting-elements-of-disjoint-normal-subgroups.md); this makes the map a homomorphism, condition 2 makes it injective and condition 1 makes it surjective.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Direct product of two groups](direct-product-of-groups.md)
 - [Normal subgroup](../normal-subgroup.md)
 - [Subgroup](../subgroup.md)
 - [Isomorphism of groups](../homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Elements of two normal subgroups with trivial intersection commute](commuting-elements-of-disjoint-normal-subgroups.md)
 - [A homomorphism from a group is injective if and only if its kernel is trivial](../homomorphisms-and-isomorphism-theorems/injective-iff-trivial-kernel.md)
