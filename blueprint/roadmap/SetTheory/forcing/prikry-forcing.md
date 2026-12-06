@@ -23,12 +23,18 @@ cardinal is preserved; this uses a measurable cardinal in the ground model, not 
 - [Normal ultrafilter](../large-cardinals/measures-and-ultrapowers/normal-ultrafilter.md)
 - [The generic model theorem](generic-extensions/generic-model-theorem.md)
 
+## Proof depends on
+
+- [The forcing theorem](generic-extensions/forcing-theorem.md)
+
+Also needed: homogeneity for colourings of finite subsets of a measure-one set into fewer than $\kappa$ colours (Sinapova, Lemma 1, stated there without proof; [Rowbottom's theorem](../large-cardinals/measures-and-ultrapowers/rowbottom-theorem.md) is the two-colour case), and the $\kappa^+$-chain condition with the preservation of cardinals $\ge \kappa^+$ (Sinapova, Lemma 3 and Corollary 4); an argument for ccc forcing alone does not suffice.
+
 ## Expansion
 
 A sound expansion uses that every measurable cardinal carries a normal measure
 ([measurable iff normal ultrafilter](../large-cardinals/measures-and-ultrapowers/measurable-iff-normal-ultrafilter.md)),
 that normal measures are closed under diagonal intersections
-([normal ultrafilters extend the club filter](../large-cardinals/measures-and-ultrapowers/normal-ultrafilters-extend-the-club-filter.md)),
+([diagonal intersections in a normal measure](../large-cardinals/measures-and-ultrapowers/normal-measure-diagonal-intersection.md)),
 and adds pages for: the homogeneity lemma for colourings $F\colon A^{<\omega} \to \tau$ with
 $\tau < \kappa$ and $A \in U$ (Sinapova, Lemma 1), which extends
 [Rowbottom's theorem](../large-cardinals/measures-and-ultrapowers/rowbottom-theorem.md) from two
