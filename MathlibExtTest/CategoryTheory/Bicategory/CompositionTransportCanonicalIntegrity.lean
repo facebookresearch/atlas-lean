@@ -42,13 +42,19 @@ private def legacyOriginal (a b c : B) : (a ⟶ b) × (b ⟶ c) ⥤ (a ⟶ c) wh
 
 example (a b c : B) :
     CompositionTransport.original a b c = legacyOriginal a b c := by
-  apply Functor.hext (fun _ => rfl)
+  apply Functor.hext (fun X => by
+    dsimp only [CompositionTransport.original, horizontalCompFunctor, Functor.uncurry,
+      Bicategory.precomposing, Bicategory.precomp, legacyOriginal]
+    rfl)
   intro X Y η
+  dsimp only [CompositionTransport.original, horizontalCompFunctor, Functor.uncurry,
+    Bicategory.precomposing, Bicategory.precomp, legacyOriginal]
   rfl
 
 example (a b c : B) {X Y : (a ⟶ b) × (b ⟶ c)} (η : X ⟶ Y) :
     (CompositionTransport.original a b c).map η =
-      η.1 ▷ X.2 ≫ Y.1 ◁ η.2 :=
-  rfl
+      η.1 ▷ X.2 ≫ Y.1 ◁ η.2 := by
+  dsimp only [CompositionTransport.original]
+  exact horizontalCompFunctor_map a b c η.1 η.2
 
 end CategoryTheory.Bicategory.CompositionTransport.CanonicalIntegrity
