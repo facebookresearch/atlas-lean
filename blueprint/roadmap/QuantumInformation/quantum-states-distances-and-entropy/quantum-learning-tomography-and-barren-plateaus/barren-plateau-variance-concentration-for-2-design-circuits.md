@@ -31,22 +31,6 @@ Write $\partial_{\theta_k} C = i \operatorname{Tr}\bigl(U_+^\dagger O U_+ [U_- \
 
 - [Second-moment Weingarten formula for unitary 2-designs](second-moment-weingarten-formula-for-unitary-2-designs.md)
 
-## Expansion
-
-Derived here, not stated in the source: the exact (not only leading-order) variances. Write $O_0 = O - \frac{\operatorname{Tr}(O)}{d} I$ and $V_{k,0} = V_k - \frac{\operatorname{Tr}(V_k)}{d} I$ for the traceless parts. Whenever $U_+$ forms a unitary $2$-design on $U(d)$ ($d = 2^n \ge 2$) and $U_-$ is arbitrary (or symmetrically when $U_-$ forms a $2$-design),
-
-$$
-\operatorname{Var}_{\boldsymbol{\theta}}\!\left[\frac{\partial C(\boldsymbol{\theta})}{\partial \theta_k}\right] = \frac{\operatorname{Tr}(O_0^2)}{d^2 - 1}\,\mathbb{E}_{U_-}\!\Bigl[\operatorname{Tr}\bigl(-[U_- \rho_0 U_-^\dagger, V_{k,0}]^2\bigr)\Bigr] \le \frac{4\,\operatorname{Tr}(O_0^2)\,\|V_{k,0}\|^2}{d^2 - 1}.
-$$
-
-When both $U_-$ and $U_+$ are independent unitary $2$-designs on $U(d)$, the exact gradient variance is
-
-$$
-\operatorname{Var}_{\boldsymbol{\theta}}\!\left[\frac{\partial C(\boldsymbol{\theta})}{\partial \theta_k}\right] = \frac{2\,d}{(d^2 - 1)^2}\,\operatorname{Tr}(O_0^2)\,\operatorname{Tr}(V_{k,0}^2)\,\left(\operatorname{Tr}(\rho_0^2) - \frac{1}{d}\right).
-$$
-
-In particular, for a pure state $\rho_0 = |\psi_0\rangle\langle\psi_0|$ ($\operatorname{Tr}(\rho_0^2) = 1$), a Pauli generator $V_k$ ($\operatorname{Tr}(V_{k,0}^2) = d$), and a Pauli observable $O$ ($\operatorname{Tr}(O_0^2) = d$), $\operatorname{Var}[\partial_{\theta_k} C] = \frac{2 d^2}{(d^2 - 1)(d + 1)} = \Theta(2^{-n})$.
-
 ## Sources
 
 - J. R. McClean, S. Boixo, V. N. Smelyanskiy, R. Babbush and H. Neven, *Barren plateaus in quantum neural network training landscapes*, Nature Commun. 9 (2018), 4812, Results and Supplementary Note 1. <https://doi.org/10.1038/s41467-018-07090-4>
