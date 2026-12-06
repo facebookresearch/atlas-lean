@@ -47,13 +47,17 @@ each move from it.
 
 ## Implementation notes
 
-* Fearnley and Fijalkow define `◁_p` and `δ_t` for a tree of height `h` and `p ∈ {1, …, d}`, with
-  `d = 2h`, and the operator `O_t` and progress measures for parity games with priorities in
-  `{1, …, d}` on their edges. The definitions here take every tree, every `h`, every natural `p`
-  and every parity game, and agree with theirs where theirs are defined: a truncation keeps the
-  first `h - ⌊p/2⌋` directions of a leaf, none when `⌊p/2⌋ ≥ h`, which for a leaf of `h`
-  directions and `1 ≤ p ≤ d` are the coordinates `D_q` with odd `q ≥ p`. The theorem needs no
-  height assumption.
+* Fearnley and Fijalkow work with a tree of height `h`, whose leaves have `h` directions, indexed
+  by the odd numbers below `d = 2h` from the root down as `(D_{d-1}, D_{d-3}, …, D_1)`. They define
+  `◁_p` and `δ_t` for `p ∈ {1, …, d}`, and the operator `O_t` and progress measures for parity
+  games with priorities in `{1, …, d}` on their edges. The definitions here take every tree, every
+  `h`, every natural `p` and every parity game, and agree with theirs where theirs are defined: a
+  truncation keeps the first `h - ⌊p/2⌋` directions of a leaf, none when `⌊p/2⌋ ≥ h`, which for a
+  leaf of `h` directions and `1 ≤ p ≤ d` are the coordinates `D_q` with odd `q ≥ p`. The theorem
+  needs no height assumption.
+* The least values in `δ_t` and `O_t`, and the largest in `O_t`, exist: `y ◁_p ⊤` for every `y`,
+  every position of a `Cslib.Games.ParityGame` has a move, and a tree has finitely many leaves, so
+  the leaves and `⊤` form a finite linear order.
 * `Cslib.Games.ParityGame` puts priorities on positions; each move from a position `u` carries the
   priority of `u`, so a play meets the same priorities as with priorities on positions.
 * Fearnley and Fijalkow define a progress measure as a map `μ` with `O_t(μ) ≤ μ`, and unfold that
@@ -84,18 +88,16 @@ end
 
 /-- **Leaves of an ordered tree.** The leaves of a tree `t`, each given by the list of its
 directions: the positions, counted from `0`, of the children taken from the root down to the leaf.
-They are ordered lexicographically, which orders them from left to right. For a tree of height
-`h` every leaf has `h` directions; with `d = 2h`, they are indexed by the odd numbers below `d`,
-from the root down, as `(D_{d-1}, D_{d-3}, …, D_1)`.
+They are ordered lexicographically, which orders them from left to right.
 
 Source: N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to Algorithms*, Cambridge
 University Press, 2026, numbering of arXiv:2305.10546v2 (the version read), Chapter 2
 (J. Fearnley and N. Fijalkow, "Parity games"), Section 2.5, "Ordering the leaves", p. 84. -/
 abbrev Leaf (t : Tree) : Type := {ℓ : List ℕ // ℓ ∈ t.leafPaths}
 
--- The relation `◁_p` between direction lists, for trees of height `h`: the first `h - ⌊p/2⌋`
--- directions, which for a leaf of `h` directions are the coordinates `D_q` with odd `q ≥ p`
--- (`d = 2h`), compare strictly for odd `p` and non-strictly for even `p`.
+-- The relation `◁_p` between direction lists, `h` being meant as the height of the tree: the
+-- first `h - ⌊p/2⌋` directions, which for a leaf of `h` directions are the coordinates `D_q` with
+-- odd `q ≥ p` (`d = 2h`), compare strictly for odd `p` and non-strictly for even `p`.
 def TruncRel (h p : ℕ) (ℓ ℓ' : List ℕ) : Prop :=
   if p % 2 = 1 then ℓ.take (h - p / 2) < ℓ'.take (h - p / 2)
   else ℓ.take (h - p / 2) ≤ ℓ'.take (h - p / 2)
@@ -104,13 +106,11 @@ instance (h p : ℕ) (ℓ ℓ' : List ℕ) : Decidable (TruncRel h p ℓ ℓ') :
   unfold TruncRel
   infer_instance
 
-/-- **The relations `◁_p` on the leaves of an ordered tree.** For a tree `t` of height `h` and a
-number `p`, the relation `◁_p` on the leaves of `t` and a top element `⊤` above them holds for
+/-- **The relations `◁_p` on the leaves of an ordered tree.** For a tree `t` and numbers `h` and
+`p`, the relation `◁_p` on the leaves of `t` and a top element `⊤` above them holds for
 `y ◁_p y'` when `y' = ⊤`, or when `y` and `y'` are leaves `ℓ` and `ℓ'` whose truncations to their
 first `h - ⌊p/2⌋` directions (none when `⌊p/2⌋ ≥ h`) satisfy `ℓ_{≥p} < ℓ'_{≥p}` for odd `p` and
-`ℓ_{≥p} ≤ ℓ'_{≥p}` for even `p`, in the lexicographic order. With `d = 2h` and `1 ≤ p ≤ d`, these
-truncations keep the coordinates `D_q` with odd `q ≥ p`; in particular `◁_d` holds between any two
-leaves, and `⊤ ◁_p ⊤` for every `p`.
+`ℓ_{≥p} ≤ ℓ'_{≥p}` for even `p`, in the lexicographic order.
 
 Source: N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to Algorithms*, Cambridge
 University Press, 2026, numbering of arXiv:2305.10546v2 (the version read), Chapter 2
@@ -203,9 +203,9 @@ theorem LeafRel.of_le_left {t : Tree} {h p : ℕ} {y y' a : WithTop t.Leaf}
 
 /-! ### The step function `δ_t` -/
 
-/-- **The step function `δ_t` of an ordered tree.** For a tree `t` of height `h`, a leaf of `t` or
-the top element `y`, and a number `p`, `δ_t(y, p)` is the least `y'`, among the leaves of `t`
-(ordered from left to right) and `⊤` above them, with `y ◁_p y'`; it exists since `y ◁_p ⊤`.
+/-- **The step function `δ_t` of an ordered tree.** For a tree `t`, numbers `h` and `p`, and `y`
+a leaf of `t` or the top element `⊤`, `δ_t(y, p)` is the least `y'`, among the leaves of `t`
+(ordered from left to right) and `⊤` above them, with `y ◁_p y'`.
 
 Source: N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to Algorithms*, Cambridge
 University Press, 2026, numbering of arXiv:2305.10546v2 (the version read), Chapter 2
@@ -250,12 +250,11 @@ theorem treeStepValues_nonempty (μ : V → WithTop t.Leaf) (u : V) :
   let ⟨v, hv⟩ := G.serial u
   ⟨_, v, hv, rfl⟩
 
-/-- **The progress operator of a parity game over an ordered tree.** For a parity game, a tree `t`
-of height `h` and a map `μ` from positions to the leaves of `t` and the top element `⊤`, the map
+/-- **The progress operator of a parity game over an ordered tree.** For a parity game, a tree `t`,
+a number `h` and a map `μ` from positions to the leaves of `t` and the top element `⊤`, the map
 `O_t(μ)` takes a position `u` of Eve (the even player) to the least value of `δ_t(μ(v), p)` over
 the moves from `u` to `v`, and a position `u` of Adam (the odd player) to the largest, where `p`
-is the priority of `u`: the priority of a position is read as the priority of each move from it.
-These values exist, as every position has a move and there are finitely many leaves.
+is the priority of `u`.
 
 Source: N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to Algorithms*, Cambridge
 University Press, 2026, numbering of arXiv:2305.10546v2 (the version read), Chapter 2
@@ -265,12 +264,11 @@ noncomputable def treeProgressOperator (μ : V → WithTop t.Leaf) (u : V) : Wit
   | .even => wellFounded_lt.min (G.treeStepValues t h μ u) (G.treeStepValues_nonempty t h μ u)
   | .odd => wellFounded_gt.min (G.treeStepValues t h μ u) (G.treeStepValues_nonempty t h μ u)
 
-/-- **Progress measures over an ordered tree.** For a parity game and a tree `t` of height `h`, a
+/-- **Progress measures over an ordered tree.** For a parity game, a tree `t` and a number `h`, a
 progress measure over `t` is a map `μ` from positions to the leaves of `t` and the top element `⊤`
 such that, for every position `u` with priority `p`, some move from `u` to a position `v` has
 `μ(v) ◁_p μ(u)` if Eve (the even player) owns `u`, and every move from `u` to a position `v` has
-`μ(v) ◁_p μ(u)` if Adam (the odd player) owns `u`. The priority of a position is read as the
-priority of each move from it.
+`μ(v) ◁_p μ(u)` if Adam (the odd player) owns `u`.
 
 Source: N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to Algorithms*, Cambridge
 University Press, 2026, numbering of arXiv:2305.10546v2 (the version read), Chapter 2
@@ -321,14 +319,15 @@ private theorem treeProgressOperator_le_iff_of_odd (μ : V → WithTop t.Leaf) {
     obtain ⟨v, hv, hval⟩ := wellFounded_gt.min_mem (G.treeStepValues t h μ u) _
     exact hval ▸ hall v hv
 
-/-- **Progress measures are the pre-fixed points of the progress operator.** For a parity game and
-a tree `t` of height `h`, a map `μ` from positions to the leaves of `t` and the top element `⊤` is a
-progress measure over `t` exactly when it is a pre-fixed point of the progress operator `O_t`,
+/-- **Progress measures are the pre-fixed points of the progress operator.** For a parity game, a
+tree `t` and a number `h`, a map `μ` from positions to the leaves of `t` and the top element `⊤` is
+a progress measure over `t` exactly when it is a pre-fixed point of the progress operator `O_t`,
 `O_t(μ) ≤ μ` for the pointwise order, and `O_t` is monotone for that order. The priority of a
 position is read as the priority of each move from it.
 
-Source's version: Fearnley and Fijalkow state this for parity games with priorities in
-`{1, …, 2h}` on their edges, where a progress measure is defined as a pre-fixed point of `O_t`.
+Source's version: Fearnley and Fijalkow state this for a tree of height `h` and parity games with
+priorities in `{1, …, 2h}` on their edges, where a progress measure is defined as a pre-fixed point
+of `O_t`.
 
 Source: N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to Algorithms*, Cambridge
 University Press, 2026, numbering of arXiv:2305.10546v2 (the version read), Chapter 2
