@@ -21,6 +21,7 @@ Shape statistics of rooted trees: balance indices and their metaconcepts, extrem
 - [Phase-type diversification models](phase-type-diversification-models/README.md)
 - [B2 entropy balance index](b2-entropy-balance-index/README.md)
 - [Cherries and pitchforks under the Ford model](cherries-and-pitchforks-under-the-ford-model/README.md)
+- [Ford's alpha model](ford-s-alpha-model/README.md)
 - [Evolutionary rate under the Yule-Brownian-motion model](evolutionary-rate-under-the-yule-brownian-motion-model/README.md)
 - [Multitype birth death phylodynamics](multitype-birth-death-phylodynamics/README.md)
 - [Multitype pure-birth tree model](multitype-pure-birth-tree-model/README.md)
