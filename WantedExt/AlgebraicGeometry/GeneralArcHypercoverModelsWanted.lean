@@ -28,9 +28,6 @@ namespace MathlibExt.AlgebraicGeometry.GeneralArcHypercoverModels
 open _root_.CategoryTheory _root_.CategoryTheory.Limits
 open GeneralArcCoverModels
 
-/-- Native finite relative products assemble the original cover's full Čech simplicial object. -/
-def_wanted native_qcqs_cech {X Y : QcqsScheme} (f : Y ⟶ X) [HasFiniteProducts (Over X)] : CechSource f
-
 /-- The actual lower-degree relative matching limits exist for every degree of a qcqs simplicial over-object. -/
 def_wanted native_qcqs_matching_limits {X : QcqsScheme} (H : SimplicialObject (Over X)) :
   ∀ n : ℕ, HasLimit (matchingDiagram H n)
