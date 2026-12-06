@@ -33,10 +33,11 @@ open scoped Topology
 
 /-- **Reproduction-number ratio from a growth-rate difference.** Let a resident
 variant and a new variant grow exponentially at rates `r₁` and `r₂ = r₁ + Δr`,
-sharing the same generation-interval distribution `g`. By the Euler–Lotka
-relation each reproduction number is `Rᵥ = 1 / M_g(-rᵥ)`, so the multiplicative
-transmission advantage is `R₂ / R₁ = M_g(-r₁) / M_g(-r₂)`. For a fixed
-generation interval `g = δ_T` this is `e ^ (Δr * T)`, independent of `r₁`. For
+sharing the same generation-interval distribution `g`, any probability distribution on the
+real line whose moment generating function `M_g` is finite at `-r₁` and `-r₂`. By the
+Euler–Lotka relation each reproduction number is `Rᵥ = 1 / M_g(-rᵥ)`, so the multiplicative
+transmission advantage is `R₂ / R₁ = M_g(-r₁) / M_g(-r₂)`. For a fixed generation
+interval `g = δ_T`, `T` any real number, this is `e ^ (Δr * T)`, independent of `r₁`. For
 a gamma generation interval with shape `α > 0` and rate `β > 0` (mean
 `T = α / β`), with `r₁, r₂ > -β`, the ratio is
 `((1 + r₂ / β) / (1 + r₁ / β)) ^ α = exp (α * log ((β + r₂) / (β + r₁)))
@@ -46,14 +47,10 @@ as `(r₁, Δr) → 0`, so the fixed-interval formula is a good approximation wh
 growth rates are small compared with `β`. For fixed `Δr ≠ 0` the gamma ratio
 takes distinct values as `r₁` varies over its domain.
 
-The general ratio assumes finite moment generating functions (the source's
-integrability condition). The page's remark that a shorter generation interval
-could explain the same `Δr` with a smaller increase in `R` is informal
-discussion and is not stated.
-
 Sources: N. G. Davies, S. Abbott, R. C. Barnard, et al., "Estimated
 transmissibility and impact of SARS-CoV-2 lineage B.1.1.7 in England", Science
-372 (2021) eabg3055, https://doi.org/10.1126/science.abg3055; J. Wallinga,
+372 (2021) eabg3055, "Measuring the new variant's growth rate" and Materials and methods,
+"Competitive advantage and increased growth rate", https://doi.org/10.1126/science.abg3055; J. Wallinga,
 M. Lipsitch, "How generation intervals shape the relationship between growth
 rates and reproductive numbers", Proc. R. Soc. B 274 (2007) 599–604,
 https://doi.org/10.1098/rspb.2006.3754. -/
