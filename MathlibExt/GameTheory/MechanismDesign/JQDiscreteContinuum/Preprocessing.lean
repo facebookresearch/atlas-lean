@@ -51,8 +51,6 @@ same infimum, approached from the left and not attained.
   every `p > 1`.
 * `stepSize_pos`, `stepSize_lt`: `0 < ∆* < δ*`, given `1 < v* ≤ γ*` and `0 < κ* ≤ 1` as premises
   (part of Lemma 13; the bounds on `v*` and `κ*` are not proved here).
-* `one_sub_prod_le_sum_one_sub`: `1 - ∏ zᵢ ≤ ∑ (1 - zᵢ)` on `[0, 1]`, used for the objective
-  bounds of `JQDiscreteContinuum.NearOptimality`.
 -/
 
 @[expose] public section
@@ -282,25 +280,5 @@ theorem stepSize_lt {v γ κ δ : ℝ} (hv : 1 < v) (hvγ : v ≤ γ) (hκ1 : κ
     _ = δ := one_mul δ
 
 /-! ### A product inequality -/
-
-/-- **One minus a product of numbers in `[0, 1]`.** For a finite family `zᵢ ∈ [0, 1]`,
-`1 - ∏ zᵢ ≤ ∑ (1 - zᵢ)`. For independent draws, the product is the probability of the joint
-event when each `zᵢ` is its marginal event probability. Its complement is “some value is at
-least `x`” if `zᵢ = Pr[Vᵢ < x]`, or “some value exceeds `x`” if `zᵢ = Pr[Vᵢ ≤ x]`. -/
-theorem one_sub_prod_le_sum_one_sub {ι : Type*} (s : Finset ι) {z : ι → ℝ}
-    (hz : ∀ i ∈ s, z i ∈ Icc (0 : ℝ) 1) : 1 - ∏ i ∈ s, z i ≤ ∑ i ∈ s, (1 - z i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert j s hj ih =>
-    rw [Finset.prod_insert hj, Finset.sum_insert hj]
-    have ih' := ih fun i hi => hz i (Finset.mem_insert_of_mem hi)
-    have hP0 : 0 ≤ ∏ i ∈ s, z i :=
-      Finset.prod_nonneg fun i hi => (hz i (Finset.mem_insert_of_mem hi)).1
-    have hP1 : ∏ i ∈ s, z i ≤ 1 := Finset.prod_le_one₀
-      (fun i hi => (hz i (Finset.mem_insert_of_mem hi)).1)
-      (fun i hi => (hz i (Finset.mem_insert_of_mem hi)).2)
-    have hzj := hz j (Finset.mem_insert_self j s)
-    nlinarith [mul_nonneg (sub_nonneg.2 hzj.2) (sub_nonneg.2 hP1)]
 
 end MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum

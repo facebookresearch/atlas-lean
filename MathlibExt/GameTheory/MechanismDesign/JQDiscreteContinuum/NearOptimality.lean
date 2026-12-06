@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.Preprocessing
+import MathlibExt.GameTheory.MechanismDesign.AnonymousPricingOptimalBoundGeneral
 
 /-! # Objective loss of the preprocessing step (JQ §5.2, Lemmas 14–15)
 
@@ -49,6 +50,14 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 open AnonymousPricingConstant
 
 variable {ι : Type*}
+
+-- Apply the existing union bound to the complementary event probabilities.
+private theorem product_tail_le (s : Finset ι) {z : ι → ℝ}
+    (hz : ∀ i ∈ s, z i ∈ Icc (0 : ℝ) 1) : 1 - ∏ i ∈ s, z i ≤ ∑ i ∈ s, (1 - z i) := by
+  have hcancel (i : ι) : 1 - (1 - z i) = z i := by ring
+  simpa only [hcancel] using SingleItemPricing.one_sub_prod_one_sub_le_sum s
+    (t := fun i => 1 - z i) (fun i hi => sub_nonneg.mpr (hz i hi).2)
+    (fun i hi => sub_le_self _ (hz i hi).1)
 
 /-! ### Lemma 14: dilation of prices by `1 + ε` -/
 
@@ -141,7 +150,7 @@ theorem integral_tail_le_two_mul (s : Finset ι) {D : ι → ℝ → ℝ} {a : �
       ≤ ∫ x in Ioi u, ∑ i ∈ s, (1 - D i x) := by
         refine integral_mono_of_nonneg (ae_of_all _ fun x => ?_)
           (integrable_finsetSum _ hint) (ae_of_all _ fun x =>
-            one_sub_prod_le_sum_one_sub s fun i hi => hD i hi x)
+            product_tail_le s fun i hi => hD i hi x)
         have : ∏ i ∈ s, D i x ≤ 1 :=
           Finset.prod_le_one₀ (fun i hi => (hD i hi x).1) (fun i hi => (hD i hi x).2)
         simp only [Pi.zero_apply]
@@ -184,7 +193,7 @@ private theorem integral_tail_le_exp_sub_one (s : Finset ι) {D : ι → ℝ →
   calc ∫ y in Ioi x, (1 - ∏ i ∈ s, D i y)
       ≤ ∫ y in Ioi x, ∑ i ∈ s, (1 - D i y) := by
         refine integral_mono_of_nonneg (ae_of_all _ fun y => ?_) (integrable_finsetSum _ hint)
-          (ae_of_all _ fun y => one_sub_prod_le_sum_one_sub s fun i hi => hD i hi y)
+          (ae_of_all _ fun y => product_tail_le s fun i hi => hD i hi y)
         have : ∏ i ∈ s, D i y ≤ 1 :=
           Finset.prod_le_one₀ (fun i hi => (hD i hi y).1) (fun i hi => (hD i hi y).2)
         simp only [Pi.zero_apply]
@@ -238,7 +247,7 @@ private theorem integral_virtualObjective_le (s : Finset ι) {D : ι → ℝ →
     refine (integrable_finsetSum _ hint).mono' hGm.aestronglyMeasurable
       (ae_of_all _ fun y => ?_)
     rw [Real.norm_of_nonneg (hG01 y).1]
-    exact one_sub_prod_le_sum_one_sub s fun i hi => hD i hi y
+    exact product_tail_le s fun i hi => hD i hi y
   have hint0 : IntegrableOn G (Ioi 0) := by
     rw [← Ioc_union_Ioi_eq_Ioi (show (0 : ℝ) ≤ 2 by norm_num)]
     exact hint02.union hint2
