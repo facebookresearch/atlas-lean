@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 import FormalizedPapers.ComputerScience.IETF.RFC9309Robots.Access
 
 /-! Boundary cases on which implementations can diverge from the RFC. They pin the model's reading;
-they are not implementation oracles. IMPLEMENTATION.md explains each. -/
+they are not implementation oracles. -/
 
 set_option autoImplicit false
 

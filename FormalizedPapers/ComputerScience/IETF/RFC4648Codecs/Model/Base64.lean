@@ -6,11 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `folly/detail/base64_detail/Base64Constants.h`, `folly/detail/base64_detail/Base64Common.h` and `folly/detail/base64_detail/Base64Scalar.h` from folly (https://github.com/meta/folly), commit `96786bdfde5c1b46b042f9c76879cc908c639599`, distributed under the Apache License, Version 2.0 by Meta Platforms, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 /-!
 # folly base64: the scalar path
 
 Transcribed from `folly/detail/base64_detail/Base64Constants.h`, `Base64Common.h` and
-`Base64Scalar.h` (citations in IMPLEMENTATION.md). A pointer range becomes a list; a store into
+`Base64Scalar.h`, at the folly commit named in the credit block above. A pointer range becomes a list; a store into
 `uint8_t` or `char` is `UInt8.ofNat` (reduction mod 256); the `int` arithmetic of the C++
 expressions is `Nat` arithmetic (no value here is negative or above `2^16`). A decoder returns
 `(is_success, written)`, where `written` is every octet the C++ writes, also on failure.

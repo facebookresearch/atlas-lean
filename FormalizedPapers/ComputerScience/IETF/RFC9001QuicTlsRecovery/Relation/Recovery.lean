@@ -13,8 +13,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC9001QuicTlsRecovery.Model.Recove
 # Relation: RTT estimation, loss detection, PTO and persistent congestion
 
 Where mvfst follows RFC 9002 the theorems are universally quantified; where it does not,
-each divergence has a concrete kernel-checked witness. Classifications are in
-IMPLEMENTATION.md.
+each divergence has a concrete kernel-checked witness.
 -/
 
 namespace Quic9002.Relation

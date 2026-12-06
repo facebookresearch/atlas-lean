@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `fizz/extensions/delegatedcred/DelegatedCredentialUtils.cpp`, `fizz/extensions/delegatedcred/PeerDelegatedCredential-inl.h`, `fizz/extensions/delegatedcred/DelegatedCredentialFactory.cpp`, `fizz/record/Types.h`, `fizz/record/Types.cpp` and `fizz/protocol/Certificate.cpp` from Fizz (https://github.com/facebookincubator/fizz), commit `b5e2f12e37a62dd7982c00b921bf69753aafa1bb`, distributed under the BSD License by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC5869Hkdf.Spec.DelegatedCredential
 
 /-!
@@ -15,8 +21,7 @@ Transcribed from Fizz's `extensions/delegatedcred/DelegatedCredentialUtils.cpp`
 (`checkExtensions`, `prepareSignatureBuffer`, `checkCredentialTimeValidity`),
 `PeerDelegatedCredential-inl.h` (`verify`), `DelegatedCredentialFactory.cpp`
 (`makeCredential`), `Types.cpp`/`Types.h` (`getExtension<DelegatedCredential>`) and
-`protocol/Certificate.cpp` (`certverify::prepareSignData`). IMPLEMENTATION.md lists revisions
-and line ranges. Time points are seconds; X.509 parsing and signature verification are inputs.
+`protocol/Certificate.cpp` (`certverify::prepareSignData`). The credit block above names the revision. Time points are seconds; X.509 parsing and signature verification are inputs.
 
 A received credential goes through `getExtension` (decoding, `Decoded`), `makeCredential` when the
 Certificate arrives, then `verify`'s credential checks (`verifyCredential`) at the

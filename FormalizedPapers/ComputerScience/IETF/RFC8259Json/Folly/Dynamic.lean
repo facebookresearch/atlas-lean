@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `folly/json/json_pointer.cpp`, `folly/json/dynamic.cpp`, `folly/json/dynamic-inl.h` and `folly/json/json.cpp` from folly (https://github.com/meta/folly), commit `e835c86aa0b44b3082e53464c5a55c119f7eabce`, distributed under the Apache License, Version 2.0 by Meta Platforms, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC8259Json.Spec.Pointer
 import FormalizedPapers.ComputerScience.IETF.RFC8259Json.Spec.MergePatch
 import FormalizedPapers.ComputerScience.IETF.RFC8259Json.Spec.Serialize
@@ -15,8 +21,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC8259Json.Spec.Serialize
 `json::escapeString`
 
 Transcribed from `folly/json/json_pointer.cpp`, `folly/json/dynamic.cpp`,
-`folly/json/dynamic-inl.h` and `folly/json/json.cpp` (pinned lines in
-IMPLEMENTATION.md). A `dynamic` object is an F14 map with unique keys; a
+`folly/json/dynamic-inl.h` and `folly/json/json.cpp` (at the folly commit named in the credit block above). A `dynamic` object is an F14 map with unique keys; a
 member list in insertion order stands for it, and the theorems about these
 models assume unique names where the map would guarantee them.
 -/

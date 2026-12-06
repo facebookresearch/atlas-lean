@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `quic/state/StreamData.h`, `quic/state/stream/StreamSendHandlers.cpp` and `quic/state/stream/StreamReceiveHandlers.cpp` from mvfst (https://github.com/meta/mvfst), commit `89cc37426bbabfbd47aebc0d79e58f2f5399ca75`, distributed under the MIT License by Meta Platforms, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicWire.Code
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicCodec.Model.QuicInteger
 
@@ -14,7 +20,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC9000QuicCodec.Model.QuicInteger
 
 The send and receive states of `quic/state/StreamData.h` and the transitions of the
 handlers in `quic/state/stream/StreamSendHandlers.cpp` and
-`quic/state/stream/StreamReceiveHandlers.cpp` (lines in IMPLEMENTATION.md). The data
+`quic/state/stream/StreamReceiveHandlers.cpp` . The data
 conditions a handler tests are the Boolean arguments of its event: `allDelivered` is
 `allBytesTillFinAcked(stream) || allReliableDataDelivered`, `reliableDone` the
 `minReliableSizeAcked` test of `sendRstAckSMHandler`, `allReceived` the

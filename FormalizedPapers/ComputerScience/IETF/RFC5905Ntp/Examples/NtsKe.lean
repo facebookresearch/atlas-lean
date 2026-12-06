@@ -11,7 +11,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC5905Ntp.Relation.NtsKe
 /-!
 # NTS-KE request validation and record framing examples (RFC 8915 §4)
 
-The `divergence_*` examples are the RFC divergences IMPLEMENTATION.md classifies.
+The `divergence_*` examples are RFC divergences.
 -/
 
 namespace NtpTest.NtsKe

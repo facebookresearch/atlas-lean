@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `folly/Uri.cpp`, `folly/Uri.h`, `folly/Range.h`, `folly/Conv.h`, `folly/Conv.cpp` and `folly/String.h` from folly (https://github.com/meta/folly), commit `e835c86aa0b44b3082e53464c5a55c119f7eabce`, distributed under the Apache License, Version 2.0 by Meta Platforms, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC3986Uri.Spec.Syntax
 
 /-!
@@ -13,7 +19,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC3986Uri.Spec.Syntax
 
 Transcribes the decision logic of folly's hand-written URI parser
 (`Uri::tryFromString`, `parseHostAndPort`, `Uri::hostname`) and its
-percent-escaping templates. Pinned source lines are in IMPLEMENTATION.md.
+percent-escaping templates. The credit block above names the pinned sources.
 
 Representation: `std::string_view::find(c)` and `StringPiece::find` return the
 index of the first `c`; the model takes the same prefix and suffix with

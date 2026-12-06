@@ -6,10 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `folly/Unicode.cpp` from folly (https://github.com/meta/folly), commit `96786bdfde5c1b46b042f9c76879cc908c639599`, distributed under the Apache License, Version 2.0 by Meta Platforms, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 /-!
 # folly `Unicode.cpp`
 
-Transcribed from `folly/Unicode.cpp` (citations in IMPLEMENTATION.md). `uint32_t` values here stay
+Transcribed from `folly/Unicode.cpp`. `uint32_t` values here stay
 below `2^26`, so `Nat` arithmetic is exact; `fst` is an `unsigned char`, so each shift is reduced
 mod 256. A decoder result is `some (code point, bytes consumed)`, or `none` where the C++
 throws. The skipping decoder is modeled on non-empty ranges.

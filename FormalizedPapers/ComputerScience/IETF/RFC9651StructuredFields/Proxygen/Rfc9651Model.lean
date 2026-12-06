@@ -6,13 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `proxygen/lib/http/structuredheaders/StructuredFieldsDecoder.cpp` from Proxygen (https://github.com/meta/proxygen), commit `296a88e237ee58965518b43b3784924a59b0b794`, distributed under the BSD License by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9651StructuredFields.Spec.Parse
 
 /-!
 # Model: Proxygen `StructuredFieldsDecoder` (RFC 9651)
 
-Transcription of `proxygen/lib/http/structuredheaders/StructuredFieldsDecoder.cpp` (IMPLEMENTATION.md cites
-lines). The decoder holds the input and
+Transcription of `proxygen/lib/http/structuredheaders/StructuredFieldsDecoder.cpp` (the credit block above names the source file and commit). The decoder holds the input and
 a cursor `pos_`; here every function takes the remaining input and returns the parsed value with
 the remaining input, or the `DecodeError` the C++ returns. The C++ `decodeList`,
 `decodeDictionary` and `decodeItem` write into a caller-supplied object (appending list members,

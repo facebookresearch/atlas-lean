@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `quic/codec/PacketNumberCipher.cpp`, `quic/codec/Types.h`, `quic/codec/Decode.cpp` and `quic/codec/QuicReadCodec.cpp` from mvfst (https://github.com/meta/mvfst), commit `89cc37426bbabfbd47aebc0d79e58f2f5399ca75`, distributed under the MIT License by Meta Platforms, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9001QuicTlsRecovery.Spec.HeaderProtection
 
 /-!
@@ -14,7 +20,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC9001QuicTlsRecovery.Spec.HeaderP
 Transcribed from mvfst `quic/codec/PacketNumberCipher.cpp` (`cipherHeader`,
 `decipherHeader` and the long and short wrappers), the masks of `quic/codec/Types.h`,
 `parsePacketNumberLength` of `quic/codec/Decode.cpp`, and the header form dispatch and
-sample extraction of `quic/codec/QuicReadCodec.cpp` (line ranges: IMPLEMENTATION.md). The
+sample extraction of `quic/codec/QuicReadCodec.cpp`. The
 mask comes from the opaque `PacketNumberCipher::mask(sample)`, a 16-byte array of which the
 code reads the first 5 bytes, and the send path passes `pnLength` writable packet number
 bytes. On shorter lists the Lean functions are

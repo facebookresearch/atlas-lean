@@ -6,15 +6,23 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `akd_core/src/ecvrf/ecvrf_impl.rs` from akd (https://github.com/meta/akd), commit `43a60ccf7dfdd8f4b628186410e871192adaf65b`, distributed under the MIT License or the Apache License, Version 2.0 by Meta Platforms, Inc. and affiliates.
+
+- `src/edwards.rs` and `src/field.rs` from curve25519-dalek (https://github.com/dalek-cryptography/curve25519-dalek), commit `5312a0311ec40df95be953eacfa8a11b9a34bc54`, distributed under the BSD 3-Clause License by Isis Lovecruft and Henry de Valence.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9381Ecvrf.Spec.Decode
 
 /-!
 # akd's `interpret_hash_value_as_a_point`
 
 A transcription of `interpret_hash_value_as_a_point` in akd v0.13.0
-(`akd_core/src/ecvrf/ecvrf_impl.rs`, lines 268-281; IMPLEMENTATION.md pins the commit). The
+(`akd_core/src/ecvrf/ecvrf_impl.rs`, lines 268-281, at the commit named in the credit block above). The
 function rejects a hard-coded set of non-canonical encodings, then calls curve25519-dalek's
-`CompressedEdwardsY::decompress` of curve25519-dalek 4 (read at release 4.1.3; IMPLEMENTATION.md).
+`CompressedEdwardsY::decompress` of curve25519-dalek 4 (read at release 4.1.3; the credit block above names the commit).
 That decoder departs from RFC 8032 twice: `FieldElement::from_bytes` reads `y` modulo `p` instead
 of failing step 1, and step 2 negates the nonnegative root by the sign bit without step 4's
 rejection of `x = 0` with sign bit 1. `decodeDalek` transcribes those two steps over the field

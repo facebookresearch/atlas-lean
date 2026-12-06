@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `quic/state/QuicStateFunctions.cpp`, `quic/state/AckHandlers.cpp`, `quic/loss/QuicLossFunctions.h`, `quic/loss/QuicLossFunctions.cpp` and `quic/QuicConstants.h` from mvfst (https://github.com/meta/mvfst), commit `a53d98a904db82930a35cb0832313aec15e414e0`, distributed under the MIT License by Meta Platforms, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9001QuicTlsRecovery.Bytes
 
 /-!
@@ -16,7 +22,7 @@ Transcribed from mvfst `quic/state/QuicStateFunctions.cpp` (`updateRtt`),
 call in `updateCongestionControllerForAck`), `quic/loss/QuicLossFunctions.{h,cpp}`
 (`calculatePTO`, `computeLossTimerDeadline`, `calculateAlarmDuration`, `detectLossPackets`,
 `processOutstandingsForLoss`, `isPersistentCongestion`) and the defaults of
-`quic/QuicConstants.h` (line ranges: IMPLEMENTATION.md). Durations are natural numbers of
+`quic/QuicConstants.h`. Durations are natural numbers of
 microseconds and time points microseconds on a common clock. `std::chrono::microseconds` is a
 signed 64-bit count, so the model is the source only while values and intermediates stay
 below 2^63: `srtt * 7` needs srtt below 1.3·10^18 µs, and the backoff `pto * 2^31` needs a

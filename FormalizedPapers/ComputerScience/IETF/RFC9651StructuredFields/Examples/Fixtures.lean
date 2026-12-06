@@ -10,11 +10,11 @@ import FormalizedPapers.ComputerScience.IETF.RFC9651StructuredFields.Examples.Fi
 
 /-! Transcribed from the HTTPWG structured-field-tests
 (https://github.com/httpwg/structured-field-tests) at commit
-`fffc1e5851698afa13c26323f4492b9327d2cb6e`: every record with a `raw` member (211 records) of binary.json,
+`fffc1e5851698afa13c26323f4492b9327d2cb6e`: every record with a `raw` member (211 records) from the files at the root of the repository: binary.json,
 boolean.json, date.json, dictionary.json, display-string.json, examples.json, item.json, list.json,
 listlist.json, number.json, param-dict.json, param-list.json, param-listlist.json, string.json and
 token.json. Field lines are joined with `, `; decimals become thousandths, binary values octets and
-Display Strings their UTF-8 octets. COVERAGE.md lists the SHA-256 of each file at that commit. -/
+Display Strings their UTF-8 octets. COVERAGE.md lists the SHA-256 of each file at that commit. The tests are distributed under the BSD License by the IETF Trust. -/
 
 namespace StructuredFieldsTest
 open StructuredFields

@@ -23,7 +23,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC8259Json.Examples.Support
 # folly `parseJson`: what it accepts beyond RFC 8259, and its limits
 
 Each `Spec.accepts … = false` beside a folly result is a kernel-checked
-divergence witness (IMPLEMENTATION.md, divergence table).
+divergence witness.
 -/
 
 namespace Rfc8259JsonTest.FollyTests

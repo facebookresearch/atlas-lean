@@ -6,13 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `fizz/crypto/Hmac.cpp` and `fizz/crypto/Hkdf.cpp` from Fizz (https://github.com/facebookincubator/fizz), commit `b5e2f12e37a62dd7982c00b921bf69753aafa1bb`, distributed under the BSD License by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC5869Hkdf.Spec.Hkdf
 
 /-!
 # Fizz HMAC and HKDF (model)
 
-Transcribed from Fizz's `crypto/Hmac.cpp` and `crypto/Hkdf.cpp`; IMPLEMENTATION.md lists the
-revision and line ranges. A `Status` error becomes `Failure.error`. A failed `FIZZ_CHECK*`
+Transcribed from Fizz's `crypto/Hmac.cpp` and `crypto/Hkdf.cpp`; The credit block above names the revision. A `Status` error becomes `Failure.error`. A failed `FIZZ_CHECK*`
 aborts the process and becomes `Failure.check`. Writing past a fixed-size `std::array` is
 undefined behavior and becomes `Failure.undefined`. A thrown C++ exception becomes
 `Failure.exception`. The streaming `Hasher` (`hash_update`

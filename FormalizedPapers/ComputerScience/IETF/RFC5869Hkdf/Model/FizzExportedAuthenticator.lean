@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `fizz/extensions/exportedauth/ExportedAuthenticator.cpp` and `fizz/record/Types-inl.h` from Fizz (https://github.com/facebookincubator/fizz), commit `b5e2f12e37a62dd7982c00b921bf69753aafa1bb`, distributed under the BSD License by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC5869Hkdf.Model.FizzHkdf
 import FormalizedPapers.ComputerScience.IETF.RFC5869Hkdf.Spec.ExportedAuthenticator
 
@@ -15,7 +21,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC5869Hkdf.Spec.ExportedAuthentica
 Transcribed from Fizz's `extensions/exportedauth/ExportedAuthenticator.cpp`
 (`makeAuthenticator`, `validate`, `getSignatureScheme`, `getEmptyAuthenticator`,
 `computeTranscript`, `getFinishedData`) and `record/Types-inl.h` (`encodeHandshake` of a
-`CertificateVerify`). IMPLEMENTATION.md lists revisions and line ranges. Handshake decoding is
+`CertificateVerify`). The credit block above names the revision. Handshake decoding is
 outside the model: the Certificate is its encoded octets, and a decoded CertificateVerify is its
 `algorithm` and `signature` (`Received`), which `validate` re-encodes for the Finished transcript.
 -/

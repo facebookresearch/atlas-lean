@@ -6,10 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `folly/IPAddressV6.cpp` from folly (https://github.com/meta/folly), commit `96786bdfde5c1b46b042f9c76879cc908c639599`, distributed under the Apache License, Version 2.0 by Meta Platforms, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 /-!
 # folly `IPAddressV6.cpp`: modified EUI-64 and `ip6.arpa` names
 
-Transcribed from `folly/IPAddressV6.cpp` (citations in IMPLEMENTATION.md). Addresses are their
+Transcribed from `folly/IPAddressV6.cpp`. Addresses are their
 16 octets and names their bytes. `fromInverseArpaName` returns `none` where the C++ throws.
 -/
 

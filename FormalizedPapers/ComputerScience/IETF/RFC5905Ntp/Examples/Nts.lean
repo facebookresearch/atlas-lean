@@ -25,8 +25,7 @@ def placeholder (n : Nat) : ExtField := ⟨0x0304, zeros n⟩
 /-- An authenticator with a 16-octet nonce and a 16-octet ciphertext. -/
 def auth16 : ExtField := ⟨0x0404, [0, 16, 0, 16] ++ zeros 32⟩
 
-/-- Identifier, cookie, placeholders, authenticator (the order chrony sends, per the external
-evidence in IMPLEMENTATION.md), with two valid placeholders and one of the wrong length:
+/-- Identifier, cookie, placeholders, authenticator (the order chrony sends), with two valid placeholders and one of the wrong length:
 accepted, authenticator at index 5, two valid placeholders counted. -/
 theorem chrony_scan : scan [uid, cookie, placeholder 100, placeholder 100, placeholder 96, auth16] =
     .ok (⟨zeros 32, zeros 100, 2, true, true⟩, 5) := by decide

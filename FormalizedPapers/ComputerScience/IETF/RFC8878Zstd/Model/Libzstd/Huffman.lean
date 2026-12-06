@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `lib/common/entropy_common.c` from libzstd (https://github.com/meta/zstd), commit `f8745da6ff1ad1e7bab384bd1f9d742439278e99`, distributed under the BSD License by Meta Platforms, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC8878Zstd.Bytes
 
 /-!

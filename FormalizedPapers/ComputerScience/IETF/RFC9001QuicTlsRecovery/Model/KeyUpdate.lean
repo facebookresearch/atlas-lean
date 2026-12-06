@@ -6,6 +6,14 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `quic/codec/QuicReadCodec.cpp`, `quic/api/QuicTransportFunctions.cpp` and `quic/client/handshake/ClientHandshake.cpp` from mvfst (https://github.com/meta/mvfst), commit `a53d98a904db82930a35cb0832313aec15e414e0`, distributed under the MIT License by Meta Platforms, Inc. and affiliates.
+
+- `fizz/crypto/KeyDerivation.cpp` and `fizz/record/Types-inl.h` from Fizz (https://github.com/facebookincubator/fizz), commit `b5e2f12e37a62dd7982c00b921bf69753aafa1bb`, distributed under the BSD License by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9001QuicTlsRecovery.Spec.KeyUpdate
 
 /-!
@@ -15,7 +23,7 @@ Transcribed from mvfst `quic/codec/QuicReadCodec.cpp` (`oneRttReadCipherToUse`, 
 update after decryption, `canInitiateKeyUpdate`, `advanceOneRttReadPhase`),
 `quic/api/QuicTransportFunctions.cpp` (`maybeInitiateKeyUpdate`, the per-phase packet count
 in `updateConnection`) and the client's key installation in
-`quic/client/handshake/ClientHandshake.cpp` (line ranges: IMPLEMENTATION.md). Ciphers are
+`quic/client/handshake/ClientHandshake.cpp`. Ciphers are
 abstracted to their presence, and a received packet is modeled only once it has
 authenticated with the cipher selected for it (a failed decryption changes no state); the
 Key Phase bit is `KeyPhaseZero = false`, `KeyPhaseOne = true`.

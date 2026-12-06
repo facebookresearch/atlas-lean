@@ -6,6 +6,14 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `proxygen/lib/http/codec/compress/HeaderTable.cpp`, `proxygen/lib/http/codec/compress/HeaderTable.h` and `proxygen/lib/http/codec/compress/HPACKHeader.h` from Proxygen (https://github.com/meta/proxygen), commit `d195bf2e25f7149e9b63a549a395013b1abe180c`, distributed under the BSD License by Facebook, Inc. and affiliates.
+
+- `proxygen/lib/http/codec/compress/QPACKDecoder.cpp` (the `QPACKHeaderTable` override and decoder validity checks) from Proxygen (https://github.com/meta/proxygen), commit `296a88e237ee58965518b43b3784924a59b0b794`, distributed under the BSD License by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9204QpackHttp3.Spec.Table
 import FormalizedPapers.ComputerScience.IETF.RFC9204QpackHttp3.Model.Ric
 
@@ -18,7 +26,7 @@ RFC9113Http2Hpack development, exported here: `ProxygenH2.Model.Table`, `headerB
 the ring buffer (`table_`, `head_`, `length()`, `toInternal`/`toExternal`) abstracted as the
 newest-first list. That development transcribes HeaderTable.cpp, HeaderTable.h and HPACKHeader.h
 at proxygen `d195bf2e25f7`, and the three files have the same git blobs at this package's pin
-(IMPLEMENTATION.md lists them), so the transcription is the pinned code. This module adds the
+, so the transcription is the pinned code. This module adds the
 decoder's `QPACKHeaderTable` override of `evict`, `insertCount_`, and the reference checks of
 `QPACKDecoder::isValid` and `QPACKHeaderTable::isValid` with their `int64_t` and `uint32_t`
 arithmetic; a decoder table has no names index and tracks no references.

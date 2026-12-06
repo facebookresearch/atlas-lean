@@ -6,13 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `lib/decompress/zstd_decompress.c` from libzstd (https://github.com/meta/zstd), commit `f8745da6ff1ad1e7bab384bd1f9d742439278e99`, distributed under the BSD License by Meta Platforms, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC8878Zstd.Bytes
 
 /-!
 # Model: libzstd 1.5.7 frame header and frame-size walk
 
 A transcription of the libzstd decoder's frame-layer functions at the pinned revision
-(IMPLEMENTATION.md gives file and line for every definition):
+(the credit block above names the source file):
 
 * `ZSTD_frameHeaderSize_internal`, `ZSTD_getFrameHeader_advanced` (format `ZSTD_f_zstd1`),
   `ZSTD_getFrameContentSize`;
@@ -23,8 +29,7 @@ Widths: `size_t` and `U64` are 64-bit; every value below stays far under 2^64 ex
 `Frame_Content_Size`, which is read as a 64-bit value and kept as a `Nat` below 2^64.
 `readSkippableFrameSize` adds two `U32` values with wraparound; that sum is modeled modulo
 2^32. The legacy-format path (`ZSTD_LEGACY_SUPPORT`) is not modeled: the model is a build
-without legacy support (`ZSTD_LEGACY_SUPPORT=0`), and IMPLEMENTATION.md records that exclusion
-as a modeling boundary. Buffers are never null: the source's `src == NULL` error for a
+without legacy support (`ZSTD_LEGACY_SUPPORT=0`), and that exclusion is a modeling boundary. Buffers are never null: the source's `src == NULL` error for a
 positive `srcSize` (`ZSTD_getFrameHeader_advanced`) has no counterpart. Error codes are the
 `ZSTD_ErrorCode` names the source returns.
 -/

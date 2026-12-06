@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `ntp/ntske/records.go` and `ntp/ntske/server.go` from meta/time (https://github.com/meta/time), commit `d92aa261e0560976eb0452011c710e35799c91d4`, distributed under the Apache License, Version 2.0 by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC5905Ntp.Spec.NtsKe
 import FormalizedPapers.ComputerScience.IETF.RFC5905Ntp.Model.Nts
 
@@ -16,8 +22,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC5905Ntp.Model.Nts
 separately, since it makes the same two checks and writes the same octets as `MarshalRecords`
 on a one-element list) and, from
 `ntp/ntske/server.go`, `readMessage`, `validateRequest`, `buildResponse`'s record layout,
-`exporterContext` and the cookie-count and AEAD defaults, at the revision
-IMPLEMENTATION.md pins. `uint16` bit operations are `Nat` bit operations on values below
+`exporterContext` and the cookie-count and AEAD defaults, at the revision named in the credit block above. `uint16` bit operations are `Nat` bit operations on values below
 2^16. The TLS stream is the list of octets the client sends; `io.ReadFull` fails when
 fewer octets remain than it asks for.
 -/

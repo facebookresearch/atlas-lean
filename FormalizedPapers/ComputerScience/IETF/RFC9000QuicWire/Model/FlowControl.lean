@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `quic/flowcontrol/QuicFlowController.cpp`, `quic/state/QuicStreamFunctions.cpp` and `quic/state/stream/StreamStateFunctions.cpp` from mvfst (https://github.com/meta/mvfst), commit `89cc37426bbabfbd47aebc0d79e58f2f5399ca75`, distributed under the MIT License by Meta Platforms, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicWire.Code
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicWire.Model.StreamStates
 
@@ -18,7 +24,7 @@ Transcribed from `quic/flowcontrol/QuicFlowController.cpp`
 `generateMaxDataFrame`), `quic/state/QuicStreamFunctions.cpp`
 (`appendDataToReadBufferCommon` up to its flow control update, and the crypto
 `appendDataToReadBuffer` limit) and `quic/state/stream/StreamStateFunctions.cpp`
-(`onResetQuicStream`). Line numbers are in IMPLEMENTATION.md. Abstractions:
+(`onResetQuicStream`). Abstractions:
 
 - the stream and connection fields are arguments and results; the read buffer, its
   range limits (`kMaxStreamReadBufferRanges`, a local INTERNAL_ERROR) and the app-facing

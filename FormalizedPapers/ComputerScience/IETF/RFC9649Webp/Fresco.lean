@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `imagepipeline-base/src/main/java/com/facebook/imageutils/WebpUtil.kt`, `imagepipeline-base/src/main/java/com/facebook/imagepipeline/image/EncodedImage.java` and `fbcore/src/main/java/com/facebook/common/memory/PooledByteBufferInputStream.java` from Fresco (https://github.com/meta/fresco), commit `c9e6a0d4424d196e6ac707aa970be4f2ed8703a6`, distributed under the MIT License by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9649Webp.Spec
 
 /-!

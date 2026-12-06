@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `ntp/protocol/nts/authenticator.go`, `ntp/protocol/nts/aead.go`, `ntp/ntske/keystore.go` and `ntp/responder/server/nts.go` from meta/time (https://github.com/meta/time), commit `d92aa261e0560976eb0452011c710e35799c91d4`, distributed under the Apache License, Version 2.0 by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC5905Ntp.Model.Packet
 import FormalizedPapers.ComputerScience.IETF.RFC5905Ntp.Spec.Nts
 
@@ -14,8 +20,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC5905Ntp.Spec.Nts
 
 `ntp/protocol/nts/authenticator.go` (authenticator body), the nonce checks of
 `ntp/protocol/nts/aead.go`, the cookie framing of `ntp/ntske/keystore.go`, and
-`processNTSRequest` in `ntp/responder/server/nts.go`, at the revision IMPLEMENTATION.md
-pins. Cryptography is abstract: the keystore's cookie opening and the AEAD's open and
+`processNTSRequest` in `ntp/responder/server/nts.go`, at the revision named in the credit block above. Cryptography is abstract: the keystore's cookie opening and the AEAD's open and
 seal are parameters, so a theorem holds for every keystore and cipher.
 -/
 

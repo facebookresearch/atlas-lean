@@ -95,14 +95,14 @@ structure Parsed where
   data : List Char
   deriving DecidableEq, Repr
 
-/-- A URL component whose percent-decoded octets form an RFC 2045 token. -/
+/-- A URL component whose decoded octets still validate as an RFC 2045 token. -/
 def escapedToken (s : List Char) : Bool :=
   match percentDecode s with
   | some d => isTokenOctets d
   | none => false
 
 /-- `attribute "=" value`, each URL-escaped: the decoded attribute is a token, and the value
-is token characters and escapes of US-ASCII octets (`escapedValue`). -/
+is token characters and escapes of US-ASCII octets (`escapedValue`). An `=` inside the value must be written `%3D`: `splitOn` splits on every `=`, and a literal `=` is rejected by `escapedValue`. -/
 def parseParam (p : List Char) : Option (List Char × List Char) :=
   match splitOn '=' p with
   | [a, v] => if escapedToken a && escapedValue v then some (a, v) else none
@@ -110,7 +110,7 @@ def parseParam (p : List Char) : Option (List Char × List Char) :=
 
 /-- `[ type "/" subtype ]`: the empty string or a `type "/" subtype` pair whose decoded parts are
 tokens. Whether the type is a registered or extension type (RFC 2045 §5.1, the IANA media type
-registry) is not checked. -/
+registry) is not checked. The type and the subtype are separated by exactly one `/`: a second `/` makes `splitOn` return more than two parts, which the `[t, st]` pattern rejects. -/
 def parseMediaType (m : List Char) : Option (Option (List Char × List Char)) :=
   if m.isEmpty then some none
   else match splitOn '/' m with

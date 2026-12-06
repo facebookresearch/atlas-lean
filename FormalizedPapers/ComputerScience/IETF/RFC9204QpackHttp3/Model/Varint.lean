@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `quic/codec/QuicInteger.cpp` and `quic/folly_utils/Utils.cpp`, which have the same git blobs at both commits from mvfst (https://github.com/meta/mvfst), commit ``89cc37426bbabfbd47aebc0d79e58f2f5399ca75` and `a53d98a904db82930a35cb0832313aec15e414e0``, distributed under the MIT License by Meta Platforms, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9204QpackHttp3.Spec.Varint
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicCodec.Model.QuicInteger
 
@@ -18,7 +24,7 @@ Proxygen's parsers call `quic::follyutils::decodeQuicInteger(cursor, atMost)` (m
 a `ContiguousReadCursor`: only the logged length (`totalLength()` for `remaining()`) and the pull
 after the same `canAdvance` check (`pull` for `tryPull`) differ. `Model.decodeQuicInteger` is
 therefore the RFC9000QuicCodec transcription `Quic.Mvfst.decodeQuicInteger`, with the advanced
-cursor dropped; IMPLEMENTATION.md records the file identity at the two mvfst pins.
+cursor dropped; The two files have the same git blobs at mvfst commits `89cc37426bbabfbd47aebc0d79e58f2f5399ca75` and `a53d98a904db82930a35cb0832313aec15e414e0`.
 -/
 
 set_option autoImplicit false

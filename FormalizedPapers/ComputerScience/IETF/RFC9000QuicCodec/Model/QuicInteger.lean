@@ -6,11 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `quic/codec/QuicInteger.h` and `quic/codec/QuicInteger.cpp` from mvfst (https://github.com/meta/mvfst), commit `89cc37426bbabfbd47aebc0d79e58f2f5399ca75`, distributed under the MIT License by Meta Platforms, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 /-!
 # mvfst `QuicInteger` (model)
 
 Transcribed from `quic/codec/QuicInteger.h` and `QuicInteger.cpp` at mvfst commit
-`89cc37426bba`; IMPLEMENTATION.md maps each definition to source lines.
+`89cc37426bba` (full commit in the credit block above).
 
 Abstractions: a `ContiguousReadCursor` is the list of its unread bytes; the
 encoder's `BufOp` is `writeBE`, as at every codec call site; a failed `MVCHECK`

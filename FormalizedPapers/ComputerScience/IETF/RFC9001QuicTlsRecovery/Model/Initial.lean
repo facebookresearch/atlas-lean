@@ -6,6 +6,14 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `quic/handshake/HandshakeLayer.h`, `quic/handshake/HandshakeLayer.cpp`, `quic/handshake/CryptoFactory.cpp`, `quic/fizz/handshake/FizzCryptoFactory.cpp`, `quic/fizz/handshake/FizzRetryIntegrityTagGenerator.cpp` and `quic/codec/QuicPacketBuilder.cpp` from mvfst (https://github.com/meta/mvfst), commit `a53d98a904db82930a35cb0832313aec15e414e0`, distributed under the MIT License by Meta Platforms, Inc. and affiliates.
+
+- `fizz/crypto/Crypto.h`, `fizz/record/Types.h`, `fizz/record/Types-inl.h`, `fizz/crypto/KeyDerivation.cpp`, `fizz/client/handshake/FizzClientHandshake.cpp` and `fizz/server/handshake/FizzServerHandshake.cpp` from Fizz (https://github.com/facebookincubator/fizz), commit `b5e2f12e37a62dd7982c00b921bf69753aafa1bb`, distributed under the BSD License by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9001QuicTlsRecovery.Spec.Initial
 
 /-!
@@ -16,7 +24,7 @@ Transcribed from mvfst `quic/handshake/HandshakeLayer.{h,cpp}`,
 `quic/fizz/handshake/FizzRetryIntegrityTagGenerator.cpp`, the `PseudoRetryPacketBuilder` and
 `encodeLongHeaderHelper` of `quic/codec/QuicPacketBuilder.cpp` and `getNextTrafficSecret` of
 the Fizz client and server handshakes, plus Fizz's `expandLabel`, `encodeHkdfLabel` and
-`createIV` (revisions and line ranges: IMPLEMENTATION.md). HKDF and AES-128-GCM are the
+`createIV` (revisions are named in the credit block above). HKDF and AES-128-GCM are the
 spec's opaque functions, shared by both sides; mvfst's Initial derivations use SHA-256
 (`TLS_AES_128_GCM_SHA256`), which the model assumes by passing the same opaque HKDF.
 -/

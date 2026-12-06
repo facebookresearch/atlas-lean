@@ -6,12 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `ntp/protocol/packet.go` and `ntp/protocol/extension_fields.go` from meta/time (https://github.com/meta/time), commit `d92aa261e0560976eb0452011c710e35799c91d4`, distributed under the Apache License, Version 2.0 by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC5905Ntp.Model.ExtField
 
 /-!
 # Model: facebook/time `ntp/protocol/packet.go` and `ntp.go`
 
-Transcribed at the revision IMPLEMENTATION.md pins. `uint32` header words are `Nat`: `readHeader`
+Transcribed at the revision named in the credit block above. `uint32` header words are `Nat`: `readHeader`
 produces values below 2^32 and `putHeader` writes the low 32 bits, as `PutUint32` of a
 `uint32` does. `int8` poll and precision are kept as their octets (`byte(p.Poll)`,
 `int8(src[2])` are bit casts). `time.Time` is abstracted to `t.UnixNano()`, an `int64`.

@@ -6,14 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `quic/codec/Decode.cpp` from mvfst (https://github.com/meta/mvfst), commit `89cc37426bbabfbd47aebc0d79e58f2f5399ca75`, distributed under the MIT License by Meta Platforms, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicWire.Code
 import FormalizedPapers.ComputerScience.IETF.RFC9000QuicCodec.Model.QuicInteger
 
 /-!
 # mvfst frame decoders (model)
 
-Transcribed from `quic/codec/Decode.cpp`; each
-definition names its source lines in IMPLEMENTATION.md. Abstractions:
+Transcribed from `quic/codec/Decode.cpp`. Abstractions:
 
 - the packet payload is one contiguous buffer, so the `ContiguousReadCursor` over
   `queue.front()` and the `BufQueue` both see the list of unread bytes;

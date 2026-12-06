@@ -6,6 +6,12 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `fizz/crypto/hpke/Hkdf.h`, `fizz/crypto/hpke/Hkdf.cpp`, `fizz/crypto/hpke/Hpke.h`, `fizz/crypto/hpke/Hpke.cpp`, `fizz/crypto/hpke/Context.h`, `fizz/crypto/hpke/Context.cpp`, `fizz/crypto/hpke/DHKEM.h`, `fizz/crypto/hpke/DHKEM.cpp`, `fizz/crypto/hpke/Utils.h`, `fizz/crypto/hpke/Utils.cpp` and `fizz/protocol/ech/Encryption.cpp` from Fizz (https://github.com/facebookincubator/fizz), commit `b5e2f12e37a62dd7982c00b921bf69753aafa1bb`, distributed under the BSD License by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC5869Hkdf.Model.FizzHkdf
 import FormalizedPapers.ComputerScience.IETF.RFC5869Hkdf.Spec.Hpke
 import FormalizedPapers.ComputerScience.IETF.RFC9001QuicTlsRecovery.Model.Initial
@@ -16,8 +22,7 @@ import FormalizedPapers.ComputerScience.IETF.RFC9001QuicTlsRecovery.Model.Initia
 Transcribed from Fizz's `crypto/hpke/{Hkdf,Hpke,Context,DHKEM,Utils}.{h,cpp}` and Fizz ECH
 (`protocol/ech/Encryption.cpp`), the caller that builds a `DHKEM`. `crypto/aead/CryptoUtil.h`'s
 `createIV` is not transcribed again: it is `Quic9002.Mvfst.createIV` from `RFC9001QuicTlsRecovery`,
-modeled at the same Fizz commit. IMPLEMENTATION.md lists revisions, line ranges and the other
-callers.
+modeled at the same Fizz commit. The credit block above names the revision.
 
 Abstractions: the AEAD is opaque (only the nonce it is given is modeled), key exchange is a
 `Spec.Hpke.DhGroup`, and `folly::IOBuf::prependChain` on a chain head appends.

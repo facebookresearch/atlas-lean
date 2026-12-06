@@ -6,13 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `folly/json/json.cpp` from folly (https://github.com/meta/folly), commit `e835c86aa0b44b3082e53464c5a55c119f7eabce`, distributed under the Apache License, Version 2.0 by Meta Platforms, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC8259Json.Spec.Parse
 
 /-!
 # Model: folly `parseJson` (strict defaults and the non-JSON5 options)
 
-Transcribed from `folly/json/json.cpp` (see IMPLEMENTATION.md for the pinned
-lines). Input is a list of Unicode scalar values: on valid UTF-8 the parser
+Transcribed from `folly/json/json.cpp` (at the folly commit named in the credit block above). Input is a list of Unicode scalar values: on valid UTF-8 the parser
 inspects only ASCII bytes, and every byte of a multibyte character is at least
 0x80, which it copies inside strings and rejects elsewhere, so its decisions
 on bytes and on characters agree. U+0000 stands for the NUL byte.

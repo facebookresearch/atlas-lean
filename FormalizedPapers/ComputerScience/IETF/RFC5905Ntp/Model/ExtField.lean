@@ -6,12 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `ntp/protocol/extension_fields.go` from meta/time (https://github.com/meta/time), commit `d92aa261e0560976eb0452011c710e35799c91d4`, distributed under the Apache License, Version 2.0 by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC5905Ntp.Spec.ExtField
 
 /-!
 # Model: facebook/time `ntp/protocol/extension_fields.go` and the trailer split
 
-Transcribed at the revision IMPLEMENTATION.md pins. Slices are octet lists and Go `int` lengths are
+Transcribed at the revision named in the credit block above. Slices are octet lists and Go `int` lengths are
 `Nat` (no length here comes near 2^63). `uint16` fields go through `beBytes 2`, which
 truncates as Go's conversion does. The `for len(b) > 0` loop takes a fuel argument;
 `b.length` is enough because each iteration consumes at least 4 octets.

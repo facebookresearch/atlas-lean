@@ -6,12 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/- Adapted code in this file is derived from the following source code:
+
+- `ntp/protocol/nts/aessiv.go` from meta/time (https://github.com/meta/time), commit `d92aa261e0560976eb0452011c710e35799c91d4`, distributed under the Apache License, Version 2.0 by Facebook, Inc. and affiliates.
+
+This notice records the external source code adapted in this file. -/
+
 import FormalizedPapers.ComputerScience.IETF.RFC5905Ntp.Spec.Siv
 
 /-!
 # Model: facebook/time `ntp/protocol/nts/aessiv` (`cmac.go`, `aessiv.go`)
 
-At the revision IMPLEMENTATION.md pins. `E` is `c.bc.Encrypt` (AES under the S2V key),
+At the revision named in the credit block above. `E` is `c.bc.Encrypt` (AES under the S2V key),
 abstract. In-place loops over a 16-octet block are written as functions: `mulByX`'s
 iteration `i` reads `block[i]` and `block[i+1]`, which no earlier iteration wrote.
 `subtle.XORBytes` XORs the common prefix of its inputs (`xorB`).
