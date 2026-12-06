@@ -314,6 +314,16 @@ def PPoly : DecisionComplexityClass :=
     ∃ R : List Bool × List Bool → Bool, IsPolyTime R ∧
     ∀ x, L x ↔ R (x, advice x.length) = true}
 
+/-- **coNP with polynomial advice.** The class coNP/poly consists of the decision problems $L$
+for which there are a polynomial $p$ with natural-number coefficients, bitstrings
+$a_0, a_1, a_2, \ldots$ with $|a_n| \le p(n)$ for every $n$, and a language $B$ in coNP such that
+for every bitstring $x$, $L(x) = B(\langle x, a_{|x|} \rangle)$, where
+$\langle \cdot, \cdot \rangle$ is the canonical encoding of a pair of bitstrings. -/
+def coNPPoly : DecisionComplexityClass :=
+  {L | ∃ (p : Polynomial ℕ) (a : ℕ → List Bool) (B : DecisionProblem), B ∈ coNP ∧
+    (∀ n, (a n).length ≤ p.eval n) ∧
+    ∀ x, L x = B (MetaMathlibExt.BitstringEncoding.bitEncode (x, a x.length))}
+
 /-- **The counting class $\#P$.** A function $f$ from bitstrings to natural numbers is in
 $\#P$ when there are a polynomial $p$ with natural-number coefficients and a
 polynomial-time computable Boolean function $R$ on pairs of bitstrings such that for every

@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.Parameterized.PermutationConsensus
+public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Machines.Turing.MultiTape.Basic
 
@@ -16,7 +17,10 @@ public import CSLibExt.Computability.Machines.Turing.MultiTape.Basic
 # Complexity of median and closest permutations
 
 Cunha, Sau and Souza, *On the complexity of the median and closest permutation problems*,
-Sections 2–4 and Table 1, doi:10.1186/s13015-024-00269-z. MEDIAN sums distances and
+arXiv:2311.17224 v1, Sections 2–4, Appendices A–B and Table 1 (published as
+doi:10.1186/s13015-024-00269-z). The source's results cover its four move metrics and its
+breakpoint distance; the `.breakpoint` metric here is a different count (see `breakpoints`),
+so for it the kernel statements below are not the source's. MEDIAN sums distances and
 CLOSEST takes their maximum. Fixing the number of input rows is different from
 parameterizing by the objective bound. Here `d` in a threshold decision is an input,
 not a supplied certificate of the unknown optimum. The optimum is the least feasible
@@ -63,8 +67,8 @@ public theorem_wanted median_iff_six_closest (a b c s : List ℕ)
 
 /-- The explicit six-component construction is a polynomial-time reduction on the
 entire binary language, including no-instances. Each of the three rows contains each
-original twice, so the sum threshold `t` becomes the radius `2*t`. In particular the
-three-input slice of BLOCK-INTERCHANGE CLOSEST is NP-hard. -/
+original twice, so the sum threshold `t` becomes the radius `2*t`. Together with
+`sat_to_blockMedianThree`, the three-input slice of BLOCK-INTERCHANGE CLOSEST is NP-hard. -/
 public theorem_wanted tripleMap_reduces :
     IsPolyTime tripleMap ∧ ∀ w,
       language (.moves .blockInterchange) .median (some 3) w =
@@ -86,7 +90,9 @@ def HasPolynomialKernel (m : Metric) (o : Objective) : Prop :=
       (bitEncode out).length ≤ p.eval d ∧ out.2 ≤ p.eval d
 
 /-- Polynomial decision kernels for all five MEDIAN metrics, with no bound on the
-number of input permutations except that imposed by the actual encoding. -/
+number of input permutations except that imposed by the actual encoding. The source states
+this for its four move metrics and its own breakpoint distance; for `.breakpoint`, whose
+count differs from the source's, it is stated here without a source. -/
 public theorem_wanted median_polynomialKernel (m : Metric) : HasPolynomialKernel m .median
 
 /-- A common framed adjacency is retained by some median under block interchange or
@@ -109,17 +115,12 @@ public theorem_wanted closest_time (m : Move)
         tm.Computes w [language (.moves m) .closest none w] ∧
           tm.RunsInTime w (p.eval w.length * (d + 2) ^ (c * (d + 1)))
 
-/-- Languages decidable by coNP with polynomial advice. The advice may depend on the
-length alone, has polynomial bit length, and is supplied to one uniform coNP language
-via the canonical encoding of a pair of bitstrings. -/
-def coNPPoly : DecisionComplexityClass :=
-  {L | ∃ (p : Polynomial ℕ) (a : ℕ → List Bool) (B : DecisionProblem), B ∈ coNP ∧
-    (∀ n, (a n).length ≤ p.eval n) ∧ ∀ x, L x = B (bitEncode (x, a x.length))}
-
 /-- For each of the five CLOSEST decisions, a polynomial kernel for the radius implies
 `NP ⊆ coNP/poly`. This is not an unconditional impossibility result, and does not rule
-out the fixed-parameter algorithms. -/
+out the fixed-parameter algorithms. The source states this for its four move metrics and its
+own breakpoint distance; for `.breakpoint`, whose count differs from the source's, it is stated
+here without a source. -/
 public theorem_wanted closest_kernel_implies_advice (m : Metric) :
-    HasPolynomialKernel m .closest → NP ⊆ coNPPoly
+    HasPolynomialKernel m .closest → NP ⊆ Cslib.Complexity.Classes.coNPPoly
 
 end Cslib.Complexity.PermutationConsensus
