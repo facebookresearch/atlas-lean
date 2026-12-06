@@ -8,11 +8,13 @@ The forward implication is Pitot's theorem: the two tangent segments from each v
 
 Proof sketch of the converse: the bisectors of the angles at $B$ and $C$ meet at the center of a circle tangent to $AB$, $BC$ and $CD$; if $DA$ were not tangent, the tangent from $A$ meets the line $CD$ at a point $E \ne D$, Pitot's theorem for $ABCE$ and the hypothesis give $|ED| = \bigl||EA| - |DA|\bigr|$, so $A$, $D$, $E$ would be collinear and, as $A$ is not on the line $CD$, $E = D$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None among the pages; convexity and inscribed circles are defined in the statement.
 
-## Proof depends on
+Proof prerequisites:
 
 None among the pages; the forward direction uses the equal tangent segments from a point to a circle, which Mathlib proves, and the converse the construction in the proof sketch.
 
