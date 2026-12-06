@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Data.Fintype.Order
 import Mathlib.Data.Set.BooleanAlgebra
 import MathlibExt.Order.ImplicativeStructure
 
@@ -54,10 +55,76 @@ private theorem sets_least {X : Type*} (a b : Set X) :
   rw [← sets_app a b]
   exact (sets X).isLeast_app a b
 
+-- Boolean implication on the two-element lattice; application gives meet.
+private def boolImpOp (b c : Bool) : Bool := (!b || c)
+
+private def boolImp : ImplicativeStructure Bool where
+  imp := boolImpOp
+  imp_antitone c := by
+    intro a b h
+    cases a <;> cases b
+    · simp [boolImpOp]
+    · simp [boolImpOp]
+    · exact absurd h (by decide)
+    · simp [boolImpOp]
+  imp_sInf b s := by
+    cases b with
+    | false =>
+      have htop : sInf (boolImpOp false '' s) = true := by
+        apply eq_top_iff.mpr
+        apply le_sInf
+        rintro y ⟨c, hc, rfl⟩
+        simp [boolImpOp]
+      simp [boolImpOp, htop]
+    | true =>
+      have htrue : ∀ c : Bool, boolImpOp true c = c := fun c => by simp [boolImpOp]
+      have himg : boolImpOp true '' s = s := by
+        ext y
+        simp only [Set.mem_image]
+        constructor
+        · rintro ⟨c, hc, rfl⟩
+          rw [htrue]
+          exact hc
+        · intro hy
+          exact ⟨y, hy, (htrue y).symm⟩
+      rw [himg]
+      simp [boolImpOp]
+
+private theorem boolImp_app (a b : Bool) : boolImp.app a b = (a && b) := by
+  show sInf {c : Bool | a ≤ boolImpOp b c} = (a && b)
+  cases a <;> cases b
+  · have hset : {c : Bool | false ≤ boolImpOp false c} = Set.univ := by
+      ext c
+      simp [boolImpOp]
+    rw [hset, sInf_univ]
+    rfl
+  · have hset : {c : Bool | false ≤ boolImpOp true c} = Set.univ := by
+      ext c
+      simp [boolImpOp]
+    rw [hset, sInf_univ]
+    rfl
+  · have hset : {c : Bool | true ≤ boolImpOp false c} = Set.univ := by
+      ext c
+      simp [boolImpOp]
+    rw [hset, sInf_univ]
+    rfl
+  · have hset : {c : Bool | true ≤ boolImpOp true c} = {true} := by
+      ext c
+      cases c <;> simp [boolImpOp]
+    rw [hset, sInf_singleton]
+    rfl
+
 private def rightProjection : ImplicativeStructure Prop where
   imp _ c := c
   imp_antitone _ _ _ _ := le_rfl
   imp_sInf _ s := by rw [show (fun c : Prop => c) = id from rfl, Set.image_id]
+
+-- Application in the two-element lattice of subsets of a singleton type.
+private theorem unit_sets_app_top : (sets Unit).app Set.univ Set.univ = Set.univ := by
+  simp [sets_app]
+
+private theorem unit_sets_app_bot : (sets Unit).app Set.univ ∅ = ∅ := by
+  simp [sets_app]
 
 private theorem rightProjection_app (a b : Prop) : rightProjection.app a b = a :=
   (rightProjection.gc_app_imp b).l_eq.mpr fun _ => Iff.rfl

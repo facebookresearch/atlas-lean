@@ -14,6 +14,7 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 - [Selfish routing and the price of anarchy](selfish-routing-and-the-price-of-anarchy/README.md)
 - [Singleton congestion games](singleton-congestion-games/README.md)
 - [Stackelberg commitment](stackelberg-commitment/README.md)
+- [Support enumeration](support-enumeration/README.md)
 - [Atomic congestion games with affine delays](atomic-congestion-games-with-affine-delays/README.md)
 - [No-regret dynamics](no-regret-dynamics/README.md)
 - [Price of anarchy](price-of-anarchy/README.md)
@@ -33,6 +34,7 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 - [Polynomial-time verification of (approximate) equilibria](polynomial-time-verification-of-equilibria.md)
 - [Optimal mixed strategy to commit to (two-player normal form)](optimal-mixed-strategy-to-commit-to.md)
 - [Commitment is worth at least any Nash equilibrium](commitment-is-worth-at-least-any-nash-equilibrium.md)
+- [Simultaneous-move games: a semester course](simultaneous-move-games-course/README.md)
 
 ## Related topics
 
