@@ -117,6 +117,15 @@ theorem DualAdvance.mem_iff {Δ Ξ : Context} (h : DualAdvance Δ Ξ) (x : Key) 
     · intro hx
       exact Or.inr (Or.inr hx)
 
+/-- If x is neither e nor its opposite, the dual update preserves lookup at the opposite of x. -/
+private theorem dual_update_lookup_opposite_other (Δ : Context) (e x : Key) (c : Capability)
+    (s : Protocol) (hx : x ≠ e) (hp : x ≠ e.opposite) :
+    ((Δ.insert e ⟨c.rank, s⟩).insert e.opposite ⟨c.rank, s.dual⟩).lookup x.opposite =
+      Δ.lookup x.opposite := by
+  have opposite_involutive : Function.Involutive Key.opposite := Key.opposite_opposite
+  exact dual_update_lookup_other Δ e x.opposite c s
+    (mt opposite_involutive.eq_iff.mp hp) (opposite_involutive.injective.ne hx)
+
 /-- From a compatible initial interface, updating both subjects to dual
 continuations preserves compatibility independently of process typing. -/
 theorem dual_update_compatible {Δ : Context} (h : Compatible Δ)
@@ -137,14 +146,8 @@ theorem dual_update_compatible {Δ : Context} (h : Compatible Δ)
       cases hu
       cases hv
       simp [Capability.dual, Protocol.dual_dual]
-    · have hxe : x.opposite ≠ e := fun he => hp (by
-        have ht := congrArg Key.opposite he
-        simpa only [Key.opposite_opposite] using ht)
-      have hxp : x.opposite ≠ e.opposite := fun he => hx (by
-        have ht := congrArg Key.opposite he
-        simpa only [Key.opposite_opposite] using ht)
-      rw [dual_update_lookup_other Δ e x c s hx hp] at hu
-      rw [dual_update_lookup_other Δ e x.opposite c s hxe hxp] at hv
+    · rw [dual_update_lookup_other Δ e x c s hx hp] at hu
+      rw [dual_update_lookup_opposite_other Δ e x c s hx hp] at hv
       exact h x u v hu hv
 
 /-- A faithful matched update retains compatibility if the initial
@@ -171,14 +174,8 @@ theorem dual_update_balanced {Δ : Context} (h : Balanced Δ)
       cases hu
       rw [Key.opposite_opposite, dual_update_lookup_subject]
       simp [Capability.dual, Protocol.dual_dual]
-    · have hxe : x.opposite ≠ e := fun he => hp (by
-        have ht := congrArg Key.opposite he
-        simpa only [Key.opposite_opposite] using ht)
-      have hxp : x.opposite ≠ e.opposite := fun he => hx (by
-        have ht := congrArg Key.opposite he
-        simpa only [Key.opposite_opposite] using ht)
-      rw [dual_update_lookup_other Δ e x c s hx hp] at hu
-      rw [dual_update_lookup_other Δ e x.opposite c s hxe hxp]
+    · rw [dual_update_lookup_other Δ e x c s hx hp] at hu
+      rw [dual_update_lookup_opposite_other Δ e x c s hx hp]
       exact h x u hu
 
 /-- Faithful subject advancement retains balance if the initial external

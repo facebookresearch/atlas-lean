@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.LinearAlgebra.Matrix.HyperFibonacciToeplitz
 public import MathlibExt.LinearAlgebra.Matrix.PositiveMinors
 public import MathlibExt.NumberTheory.Recurrences.GeneralizedHyperFibonacci
 public import MathlibExt.NumberTheory.Recurrences.HyperFibonacciBinomial
@@ -72,20 +73,6 @@ public theorem_wanted generalizedHyperFibonacci_hankel_det (p a b : ℤ) (r n : 
     (Matrix.of fun i j : Fin (r + 2) =>
         generalizedHyperFibonacci p a b r (n + i + j)).det =
       (-1) ^ (n + 1 + (r + 3) / 2) * p ^ (n * r + r ^ 2) * b ^ r * (a ^ 2 + p * a * b - b ^ 2)
-
-/-- **Eventual positivity of hyper-Fibonacci Toeplitz determinants.** Let $p, a, b$ be integers
-with $p \ge 1$, $a \ge 0$ and $b > 0$, and let $W^{(r)}_{p,n}$ denote the generalized
-hyper-Fibonacci numbers. For every natural number $m \ge 1$ there is a natural number $N$ such
-that for every $n \ge N$ the $m \times m$ Toeplitz matrix with entry $W^{(m-1)}_{p,n+i-j}$ in row
-$i$ and column $j$ ($0 \le i, j < m$) has positive determinant.
-
-Source: Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of
-Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer
-Sequences 29 (2026), Article 26.2.5, Theorem 8 (`jis-2026-26.2.5-thm-8`). -/
-public theorem_wanted generalizedHyperFibonacci_toeplitz_det_eventually_pos (p a b : ℤ)
-    (hp : 1 ≤ p) (ha : 0 ≤ a) (hb : 0 < b) (m : ℕ) (hm : 1 ≤ m) :
-    ∃ N : ℕ, ∀ n ≥ N, 0 < (Matrix.of fun i j : Fin m =>
-      generalizedHyperFibonacci p a b (m - 1) (n + i - j)).det
 
 /-- **Eventual positivity of lower-order hyper-Fibonacci Toeplitz determinants.** Let $p, a, b$ be
 integers with $p \ge 1$, $a \ge 0$ and $b > 0$, and let $W^{(r)}_{p,n}$ denote the generalized

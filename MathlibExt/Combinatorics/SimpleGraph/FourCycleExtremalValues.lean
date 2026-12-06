@@ -160,6 +160,15 @@ private lemma arcs_le (S T : Finset V) (h : ∀ x ∈ S, #(G.neighborFinset x �
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 private lemma triangleGraph_le : triangleGraph G ≤ G := fun _ _ h => h.1
 
+/-- In a finite four-cycle-free graph, the oriented edges inside a vertex set `S` number at most
+twice the extremal number of the four-cycle on `#S` vertices. -/
+private lemma arcs_le_extremal (hf : (cycleGraph 4).Free G) (S : Finset V) :
+    arcs G S S ≤ 2 * extremalNumber #S (cycleGraph 4) := by
+  have hfree : (cycleGraph 4).Free (G.induce (S : Set V)) :=
+    fun h => hf (h.trans ⟨Copy.induce G (S : Set V)⟩)
+  rw [arcs_self, ← Fintype.card_coe S]
+  exact Nat.mul_le_mul_left 2 (card_edgeFinset_le_extremalNumber hfree)
+
 -- Partition at a root into the root, its neighbors, and the remaining vertices.
 private lemma root_counts (hf : (cycleGraph 4).Free G) (v : V)
     (ih : ∀ k < Fintype.card V, extremalNumber k (cycleGraph 4) ≤ bound k) :
@@ -193,15 +202,10 @@ private lemma root_counts (hf : (cycleGraph 4).Free G) (v : V)
   have total := expand univ
   rw [arcs_univ, G.sum_degrees_eq_twice_card_edges, one, inter_univ, arcs_univ, arcs_univ,
     rootSum, hrSum] at total
-  have hfree : (cycleGraph 4).Free (G.induce (R : Set V)) :=
-    fun h => hf (h.trans ⟨Copy.induce G _⟩)
-  have he := card_edgeFinset_le_extremalNumber hfree
-  rw [show Fintype.card (R : Set V) = #R from Fintype.card_coe R] at he
   have hlt := G.degree_lt_card_verts v
-  have hupper := he.trans (ih #R (by omega))
-  rw [hr] at hupper
+  have hu := (arcs_le_extremal G hf R).trans (Nat.mul_le_mul_left 2 (ih #R (by omega)))
+  rw [hr] at hu
   have ht := arcs_self G N
-  have hu := arcs_self G R
   refine ⟨arcs G R N, ?_, rootSum, ?_⟩
   · rw [← hr]
     apply arcs_le
@@ -507,20 +511,13 @@ private def vertexMask (n : ℕ) : ℕ :=
 private def vertices (n : ℕ) : Finset (Fin 21) := univ.filter fun v => (vertexMask n).testBit v.val
 
 private lemma lower (n : Fin 21) : bound n ≤ extremalNumber n (cycleGraph 4) := by
-  let S := vertices n
-  let G := witnessGraph (13 < n.val)
   have size : ∀ i : Fin 21, #(vertices i) = i.val := by decide +kernel
   have edges : ∀ i : Fin 21, arcs (witnessGraph (13 < i.val)) (vertices i) (vertices i) =
       2 * bound i := by
     simp only [arcs, neighborFinset_eq_filter]
     decide +kernel
-  have hf : (cycleGraph 4).Free (G.induce (S : Set (Fin 21))) :=
-    fun h => witness_free _ (h.trans ⟨Copy.induce G _⟩)
-  have h := card_edgeFinset_le_extremalNumber hf
-  rw [show Fintype.card (S : Set (Fin 21)) = n.val from (Fintype.card_coe S).trans (size n)] at h
-  have hc := arcs_self G S
-  change arcs G S S = 2 * _ at hc
-  have he : arcs G S S = 2 * bound n := edges n
+  have h := arcs_le_extremal (witnessGraph (13 < n.val)) (witness_free (13 < n.val)) (vertices n)
+  rw [edges n, size n] at h
   omega
 
 /-- **Extremal numbers of the four-cycle up to twenty vertices.** For a natural number $n$, let
