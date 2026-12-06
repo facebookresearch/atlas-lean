@@ -132,10 +132,11 @@ def HasPositiveBranches : SpeciationTree → Prop
   | .node s l r => 0 < s ∧ HasPositiveBranches l ∧ HasPositiveBranches r
 
 /-- The phase-type waiting-time law on `ℝ`: Lebesgue measure with density
-`phaseTypeDensity α Q` on `[0, ∞)` and zero elsewhere. Under `IsValidPH` this
-is the probability law of the absorption time `Z ~ PH(α, Q)` (Definitions 1-2);
-the wanted theorem identifies its distribution function, survival function,
-density and mean with the matrix-exponential formulas. -/
+`phaseTypeDensity α Q` on `[0, ∞)` and zero elsewhere. The wanted theorem
+identifies its distribution function, survival function, density and mean with the
+matrix-exponential formulas. In the source (Theorem 1) these formulas describe the
+absorption time `Z ~ PH(α, Q)` of a continuous-time Markov chain; that
+identification is not stated here. -/
 noncomputable def phaseTypeMeasure {n : ℕ} (α : Fin n → ℝ)
     (Q : Matrix (Fin n) (Fin n) ℝ) : Measure ℝ :=
   volume.withDensity fun z => if 0 ≤ z then ENNReal.ofReal (phaseTypeDensity α Q z) else 0
@@ -158,8 +159,10 @@ noncomputable def treeLikelihood {n : ℕ} (α : Fin n → ℝ)
 /-- Branch-length likelihood from a waiting-time law `μ`: an internal stem
 contributes the law's density (`measureDensity`) at its length and a pendant
 stem the law's tail probability `μ.real (Set.Ioi s)` (censoring: the pendant
-waiting time exceeds its observed length). Under `IsValidPH` with
-`μ = phaseTypeMeasure α Q` this equals `treeLikelihood` (Theorem 1). -/
+waiting time exceeds its observed length). The wanted theorem
+`phaseType_branchLength_likelihood` states that, under `IsValidPH` with
+`μ = phaseTypeMeasure α Q`, this equals `treeLikelihood` for a tree with positive
+branches (`HasPositiveBranches`); this definition does not state it. -/
 noncomputable def treeLikelihoodFromMeasure (μ : Measure ℝ) :
     SpeciationTree → ℝ
   | .leaf s => μ.real (Set.Ioi s)
@@ -186,23 +189,26 @@ noncomputable def forestLikelihood {n : ℕ} (α : Fin n → ℝ)
   (F.map (treeLikelihood α Q)).prod
 
 /-- Joint likelihood of a forest from a waiting-time law: the product of the
-measure-based tree likelihoods. Under `IsValidPH` this equals
-`forestLikelihood` (independent trees multiply). -/
+measure-based tree likelihoods. The wanted theorem
+`phaseType_branchLength_likelihood` states that, under `IsValidPH` with
+`μ = phaseTypeMeasure α Q`, this equals `forestLikelihood` for a forest whose trees all
+have positive branches (independent trees multiply); this definition does not state it. -/
 noncomputable def forestLikelihoodFromMeasure (μ : Measure ℝ)
     (F : List SpeciationTree) : ℝ :=
   (F.map (treeLikelihoodFromMeasure μ)).prod
 
 /-- **Branch-length likelihood under phase-type waiting times to speciation.**
-For `Z ~ PH(α, Q)` with `IsValidPH α Q`, the waiting-time law `phaseTypeMeasure`
-is a probability measure with distribution function `phaseTypeCDF`, survival
-function `phaseTypeSurvival`, density `phaseTypeDensity` (as the derivative of
+For `IsValidPH α Q`, the waiting-time law `phaseTypeMeasure` is a probability
+measure with distribution function `phaseTypeCDF` and survival function
+`phaseTypeSurvival` at nonnegative times, density `phaseTypeDensity` (as the derivative of
 the distribution function at positive times) and mean `phaseTypeMean`.
 For a tree `T` with positive branches, internal lengths `b₁, …, bₖ` and pendant
 lengths `b̃₁, …, b̃ℓ` with `k = ℓ - 1`, the likelihood is
 `∏ᵢ α e^{Qbᵢ} q × ∏ⱼ α e^{Qb̃ⱼ} 1`, identified with the measure-based likelihood
 (densities and censored tail probabilities); with tip permutations counted it
 is multiplied by `(ℓ - 1)!`. Independent trees multiply, and independent
-pendant waiting times jointly survive with the product of survivals. Every
+pendant waiting times jointly survive with the product of survivals at nonnegative
+lengths. Every
 Coxian representation with positive rates is a valid phase-type representation,
 and with one exponential phase (`Q = -λ`) the likelihood is the Yule
 branch-length likelihood `∏ᵢ λ e^{-λbᵢ} ∏ⱼ e^{-λb̃ⱼ}`.
