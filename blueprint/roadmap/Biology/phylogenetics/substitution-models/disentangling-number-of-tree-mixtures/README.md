@@ -6,3 +6,4 @@ How many leaves are needed to tell apart two multisets of phylogenetic trees, a 
 - [Unrooted Restriction](unrooted-restriction.md)
 - [Rooted Disentangling Number](rooted-disentangling-number.md)
 - [Disentangling Number](disentangling-number.md)
+- [Logarithmic disentangling bound](logarithmic-disentangling-bound.md)
