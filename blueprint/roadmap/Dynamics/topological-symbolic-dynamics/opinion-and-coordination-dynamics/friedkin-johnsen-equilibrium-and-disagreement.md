@@ -13,9 +13,9 @@ Let $W \in \mathbb{R}^{n \times n}$ ($n \ge 1$) be row-stochastic, let $\Lambda 
     \lim_{t \to \infty} x(t) = x^* = (I - \Lambda W)^{-1}(I - \Lambda) u = V u,
     $$
 
-    with convergence rate $O((\rho(\Lambda W) + \varepsilon)^t)$ for every $\varepsilon > 0$. In particular, every equilibrium coordinate lies in the innate range $\min_j u_j \le x_i^* \le \max_j u_j$.
+    In particular, every equilibrium coordinate lies in the innate range $\min_j u_j \le x_i^* \le \max_j u_j$.
 
-3. (**Persistent disagreement.**) Unlike DeGroot consensus, $x^*$ need not be constant: if two stubborn agents $a, b$ have $\lambda_a = \lambda_b = 0$ and $u_a \ne u_b$, then $x_a^* = u_a \ne u_b = x_b^*$, and more generally $x^*$ is constant if and only if $(I - \Lambda) u$ is proportional to $(I - \Lambda)\mathbf{1}$ (i.e., all stubborn agents with $\lambda_j < 1$ share a common anchor value).
+3. (**Persistent disagreement.**) Unlike DeGroot consensus, $x^*$ need not be constant: if two stubborn agents $a, b$ have $\lambda_a = \lambda_b = 0$ and $u_a \ne u_b$, then $x_a^* = u_a \ne u_b = x_b^*$.
 
 ## Proof idea
 
@@ -34,6 +34,13 @@ Because $W\mathbf{1} = \mathbf{1}$, $(I - \Lambda)\mathbf{1} = (I - \Lambda W)\m
 ## Proof depends on
 
 - [Friedkin–Johnsen stubborn-agent opinion model](friedkin-johnsen-opinion-model.md)
+
+## Expansion
+
+Derived here, not stated in the cited sources:
+
+- The convergence in item 2 has rate $O((\rho(\Lambda W) + \varepsilon)^t)$ for every $\varepsilon > 0$.
+- $x^*$ is constant if and only if $(I - \Lambda) u$ is proportional to $(I - \Lambda)\mathbf{1}$, that is, all stubborn agents with $\lambda_j < 1$ share a common anchor value (Hegselmann and Krause 2002, Result 3, say this in words under the hypotheses of their appendix theorem).
 
 ## Sources
 

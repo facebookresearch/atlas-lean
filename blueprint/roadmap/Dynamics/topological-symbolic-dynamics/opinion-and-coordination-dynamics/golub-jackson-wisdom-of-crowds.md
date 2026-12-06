@@ -1,6 +1,6 @@
 # Golub–Jackson wisdom of crowds in DeGroot learning
 
-For primitive row-stochastic DeGroot matrices $T^{(n)}$ with stationary probability vectors $\pi^{(n)}$ and independent noisy signals of common mean $\mu$ and bounded positive variances, the DeGroot consensus limit $\pi^{(n)} \cdot x^{(n)}$ converges to $\mu$ in $L^2$ if and only if $\max_i \pi_i^{(n)} \to 0$ (and likewise in probability when signals lie in $[0, 1]$).
+For primitive row-stochastic DeGroot matrices $T^{(n)}$ with stationary probability vectors $\pi^{(n)}$ and independent noisy signals of common mean $\mu$ and bounded positive variances, the DeGroot consensus limit $\pi^{(n)} \cdot x^{(n)}$ of signals in $[0, 1]$ converges to $\mu$ in probability if and only if $\max_i \pi_i^{(n)} \to 0$.
 
 ## Statement
 
@@ -8,19 +8,7 @@ For each integer $n \ge 1$, let $T^{(n)} \in \mathbb{R}^{n \times n}$ be a primi
 
 By DeGroot convergence, for each $n$ the belief vector $(T^{(n)})^t x^{(n)}$ converges as $t \to \infty$ to the consensus value $B_n = \sum_{i=1}^n \pi_i^{(n)} x_i^{(n)}$. Then:
 
-1. (**Exact $L^2$ wisdom criterion.**) The consensus error variance satisfies
-
-    $$
-    \sigma_{\min}^2 \sum_{i=1}^n \bigl(\pi_i^{(n)}\bigr)^2 \le \mathbb{E}\bigl[(B_n - \mu)^2\bigr] \le \sigma_{\max}^2 \sum_{i=1}^n \bigl(\pi_i^{(n)}\bigr)^2.
-    $$
-
-    Consequently, $B_n \to \mu$ in $L^2$ (hence in probability) as $n \to \infty$ if and only if the maximal eigenvector influence vanishes:
-
-    $$
-    \lim_{n \to \infty} \max_{1 \le i \le n} \pi_i^{(n)} = 0.
-    $$
-
-2. (**Convergence in probability under bounded signals.**) If the independent signals $x_i^{(n)}$ take values in $[0, 1]$ with $\mathbb{E}[x_i^{(n)}] = \mu$ and $\operatorname{Var}(x_i^{(n)}) \ge \sigma_{\min}^2 > 0$, then $B_n \xrightarrow{\mathbb{P}} \mu$ as $n \to \infty$ if and only if $\max_{1 \le i \le n} \pi_i^{(n)} \to 0$.
+(**Convergence in probability under bounded signals**, Golub and Jackson, Lemma 1.) If the independent signals $x_i^{(n)}$ take values in $[0, 1]$ with $\mathbb{E}[x_i^{(n)}] = \mu$ and $\operatorname{Var}(x_i^{(n)}) \ge \sigma_{\min}^2 > 0$, then $B_n \xrightarrow{\mathbb{P}} \mu$ as $n \to \infty$ if and only if $\max_{1 \le i \le n} \pi_i^{(n)} \to 0$.
 
 ## Proof idea
 
@@ -47,6 +35,22 @@ Thus $\|\pi^{(n)}\|_2^2 \to 0$ if and only if $\max_i \pi_i^{(n)} \to 0$, provin
 
 - [DeGroot opinions converge to consensus](../../../Probability/not-yet-classified/part-04/de-groot/tendsto-degroot-opinion-consensus.md)
 - [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
+
+## Expansion
+
+Derived here, not stated in the cited sources:
+
+(**$L^2$ wisdom criterion for unbounded signals.**) The consensus error variance satisfies
+
+$$
+\sigma_{\min}^2 \sum_{i=1}^n \bigl(\pi_i^{(n)}\bigr)^2 \le \mathbb{E}\bigl[(B_n - \mu)^2\bigr] \le \sigma_{\max}^2 \sum_{i=1}^n \bigl(\pi_i^{(n)}\bigr)^2.
+$$
+
+Consequently, $B_n \to \mu$ in $L^2$ (hence in probability) as $n \to \infty$ if and only if the maximal eigenvector influence vanishes:
+
+$$
+\lim_{n \to \infty} \max_{1 \le i \le n} \pi_i^{(n)} = 0.
+$$
 
 ## Sources
 

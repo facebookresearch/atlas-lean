@@ -16,13 +16,7 @@ $$
 E(x) - E(x') \ge 4 \sum_{i=1}^n \|x_i' - x_i\|_2^2 \ge 0.
 $$
 
-In particular, $E(x(t))$ is nonincreasing,
-
-$$
-\sum_{t=0}^\infty \sum_{i=1}^n \|x_i(t + 1) - x_i(t)\|_2^2 \le \frac{1}{4} E(x(0)) < \infty,
-$$
-
-and $\lim_{t \to \infty} \|x_i(t + 1) - x_i(t)\|_2 = 0$ for every agent $i$.
+In particular, $E(x(t))$ is nonincreasing.
 
 ## Proof idea
 
@@ -47,6 +41,18 @@ holds identically. Dropping all off-diagonal nonnegative terms and retaining the
 ## Proof depends on
 
 - [Hegselmann–Krause bounded-confidence opinion model](hegselmann-krause-bounded-confidence-model.md)
+
+## Expansion
+
+Derived here, not stated in the cited sources:
+
+Summing the one-step inequality over $t$ gives
+
+$$
+\sum_{t=0}^\infty \sum_{i=1}^n \|x_i(t + 1) - x_i(t)\|_2^2 \le \frac{1}{4} E(x(0)) < \infty,
+$$
+
+so $\lim_{t \to \infty} \|x_i(t + 1) - x_i(t)\|_2 = 0$ for every agent $i$.
 
 ## Sources
 
