@@ -1,8 +1,20 @@
 # Bounds and asymptotic airborne fraction under multi-reservoir impulse response
 
-Under a linear multi-reservoir carbon-cycle impulse response, the cumulative airborne fraction always lies between $a_0$ and $1$, decays to $a_0$ under constant emissions, and converges to the strictly higher Laplace-transform limit $r\int_0^\infty e^{-ru} G(u)\,du \in (a_0, 1)$ under exponentially growing emissions.
+Under a linear multi-reservoir carbon-cycle impulse response, the cumulative airborne fraction is the ratio of the atmospheric carbon anomaly to cumulative emissions.
 
 Let $G(t) = a_0 + \sum_{i=1}^m a_i e^{-t/\tau_i}$ be a [multi-reservoir carbon impulse response function](multi-reservoir-carbon-impulse-response.md) ($a_0 \ge 0$, $a_i, \tau_i > 0$, $a_0 + \sum_{i=1}^m a_i = 1$). For any continuous nonnegative emission trajectory $E : [0, \infty) \to [0, \infty)$ with positive cumulative emissions $I(T) = \int_0^T E(s)\,ds > 0$, define the **cumulative airborne fraction** $\mathrm{AF}(T) = \Delta C_A(T) / I(T)$.
+
+## Depends on
+
+- [Linear multi-reservoir carbon-cycle impulse response function](multi-reservoir-carbon-impulse-response.md)
+
+## Proof depends on
+
+- [Linear multi-reservoir carbon-cycle impulse response function](multi-reservoir-carbon-impulse-response.md)
+
+## Expansion
+
+Derived here, not stated in the cited sources:
 
 **Universal bounds.** Because $a_0 \le G(u) \le 1$ for all $u \ge 0$ and $E(s) \ge 0$, every trajectory satisfies $a_0 \le \mathrm{AF}(T) \le 1$.
 
@@ -21,14 +33,6 @@ $$
 $$
 
 which is strictly increasing in the emission growth rate $r > 0$.
-
-## Depends on
-
-- [Linear multi-reservoir carbon-cycle impulse response function](multi-reservoir-carbon-impulse-response.md)
-
-## Proof depends on
-
-- [Linear multi-reservoir carbon-cycle impulse response function](multi-reservoir-carbon-impulse-response.md)
 
 ## Sources
 

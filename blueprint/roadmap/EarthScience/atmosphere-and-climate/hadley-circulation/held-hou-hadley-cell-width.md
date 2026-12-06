@@ -1,8 +1,22 @@
 # Held–Hou formula for the meridional width of the Hadley cell
 
-In the small-angle Boussinesq Held–Hou model, continuity and equal-area energy conservation uniquely determine the Hadley-cell poleward boundary $\varphi_H = \sqrt{5 g H \Delta_H / (3 \Omega^2 a^2)}$, equatorial cooling, and the tropical heating-to-cooling crossover latitude $\varphi_H / \sqrt{5}$.
+In the small-angle Boussinesq Held–Hou model, the poleward boundary $arphi_H$ of the Hadley cell is fixed by continuity with radiative equilibrium at $arphi_H$ and by the equal-area closure.
 
 Let $\Omega, a, g, H, \theta_0, \Delta_H > 0$, set $A = \Omega^2 a^2 / (2 g H) > 0$, and let $(\theta_M(0), \varphi_H)$ with $\varphi_H > 0$ satisfy the [Held–Hou equal-area closure](held-hou-equal-area-closure.md) for the [angular-momentum-conserving profile](axisymmetric-angular-momentum-thermal-wind.md) $\theta_M(\varphi) = \theta_M(0) - \theta_0 A \varphi^4$ and radiative equilibrium $\theta_E(\varphi) = \theta_{E0} - \theta_0 \Delta_H \varphi^2$.
+
+## Depends on
+
+- [Angular-momentum-conserving potential-temperature profile of a Hadley cell](axisymmetric-angular-momentum-thermal-wind.md)
+- [Held–Hou equal-area closure for the axisymmetric Hadley cell](held-hou-equal-area-closure.md)
+
+## Proof depends on
+
+- [Angular-momentum-conserving potential-temperature profile of a Hadley cell](axisymmetric-angular-momentum-thermal-wind.md)
+- [Held–Hou equal-area closure for the axisymmetric Hadley cell](held-hou-equal-area-closure.md)
+
+## Expansion
+
+Derived here, not stated in the cited sources:
 
 **Unique cell width.** Continuity at $\varphi_H$ fixes the normalized equatorial offset $C = (\theta_M(0) - \theta_{E0})/\theta_0$, and the equal-area integral yields a single equation for $\varphi_H^2$:
 
@@ -31,16 +45,6 @@ $$
 which changes sign uniquely inside $(0, \varphi_H)$ at $\varphi_* = \varphi_H / \sqrt{5}$: the atmosphere experiences net heating ($\theta_M < \theta_E$, ascent) on $[0, \varphi_H/\sqrt{5})$ and net cooling ($\theta_M > \theta_E$, subsidence) on $(\varphi_H/\sqrt{5}, \varphi_H)$.
 
 For Earth-like values ($g = 9.81\,\mathrm{m\,s^{-2}}$, $H = 10\,\mathrm{km}$, $\Delta_H = 1/3$, $\Omega a \approx 465\,\mathrm{m\,s^{-1}}$), the formula yields $\varphi_H \approx 0.50\,\mathrm{rad} \approx 29^\circ$.
-
-## Depends on
-
-- [Angular-momentum-conserving potential-temperature profile of a Hadley cell](axisymmetric-angular-momentum-thermal-wind.md)
-- [Held–Hou equal-area closure for the axisymmetric Hadley cell](held-hou-equal-area-closure.md)
-
-## Proof depends on
-
-- [Angular-momentum-conserving potential-temperature profile of a Hadley cell](axisymmetric-angular-momentum-thermal-wind.md)
-- [Held–Hou equal-area closure for the axisymmetric Hadley cell](held-hou-equal-area-closure.md)
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Revelle buffer factor from closed carbonate alkalinity equilibrium
 
-In the ideal closed carbonate–water seawater system at fixed alkalinity, temperature, and salinity, adding dissolved inorganic carbon strictly increases hydrogen-ion concentration and yields a Revelle buffer factor strictly greater than $1$.
+In the ideal closed carbonate–water seawater system at fixed alkalinity, temperature and salinity, the Revelle buffer factor is the logarithmic sensitivity of $p\mathrm{CO}_2$ to dissolved inorganic carbon.
 
 Let $K_1, K_2, K_w > 0$ be dissociation constants, let $C = \mathrm{DIC} > 0$ be total dissolved inorganic carbon, let $A_0 \in \mathbb{R}$ be fixed total alkalinity, and let $h = h(C) > 0$ be the unique hydrogen-ion root of the [alkalinity equation](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-unique-root.md)
 
@@ -9,6 +9,25 @@ $$
 $$
 
 where the [three carbonate species](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/carbonate-species-sum.md) include dissolved aqueous carbon dioxide $[\mathrm{CO}_2^*] = C h^2 / Z(h)$ proportional to atmospheric $p\mathrm{CO}_2$ via [Henry's law](../../../Chemistry/solutions-and-aqueous-equilibria/henry-s-law/henry-doubling.md).
+
+The **Revelle buffer factor** is the logarithmic sensitivity of $p\mathrm{CO}_2$ (equivalently $[\mathrm{CO}_2^*]$) to $\mathrm{DIC}$ at fixed alkalinity, $R := (\partial \ln p\mathrm{CO}_2 / \partial \ln \mathrm{DIC})_{\mathrm{Alk}}$.
+
+## Depends on
+
+- [The alkalinity equation has exactly one positive root](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-unique-root.md)
+- [Alkalinity is strictly decreasing in the hydrogen-ion concentration](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-strict-anti-on.md)
+- [The three carbonate species sum to the total dissolved carbon](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/carbonate-species-sum.md)
+- [Doubling the partial pressure doubles the dissolved concentration](../../../Chemistry/solutions-and-aqueous-equilibria/henry-s-law/henry-doubling.md)
+
+## Proof depends on
+
+- [The alkalinity equation has exactly one positive root](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-unique-root.md)
+- [Alkalinity is strictly decreasing in the hydrogen-ion concentration](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-strict-anti-on.md)
+- [The three carbonate species sum to the total dissolved carbon](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/carbonate-species-sum.md)
+
+## Expansion
+
+Derived here, not stated in the cited sources:
 
 **Acidification derivative.** Differentiating $\mathrm{Alk}(h, C)$ gives $\partial_C \mathrm{Alk} = (K_1 h + 2 K_1 K_2)/Z(h) > 0$ and
 
@@ -29,19 +48,6 @@ R := \left(\frac{\partial \ln p\mathrm{CO}_2}{\partial \ln \mathrm{DIC}}\right)_
 $$
 
 Because $R > 1$ (typically $R \approx 10$ in pre-industrial surface seawater), a $10\%$ fractional rise in atmospheric $p\mathrm{CO}_2$ increases equilibrium surface oceanic $\mathrm{DIC}$ by only about $1\%$.
-
-## Depends on
-
-- [The alkalinity equation has exactly one positive root](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-unique-root.md)
-- [Alkalinity is strictly decreasing in the hydrogen-ion concentration](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-strict-anti-on.md)
-- [The three carbonate species sum to the total dissolved carbon](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/carbonate-species-sum.md)
-- [Doubling the partial pressure doubles the dissolved concentration](../../../Chemistry/solutions-and-aqueous-equilibria/henry-s-law/henry-doubling.md)
-
-## Proof depends on
-
-- [The alkalinity equation has exactly one positive root](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-unique-root.md)
-- [Alkalinity is strictly decreasing in the hydrogen-ion concentration](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-strict-anti-on.md)
-- [The three carbonate species sum to the total dissolved carbon](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/carbonate-species-sum.md)
 
 ## Sources
 
