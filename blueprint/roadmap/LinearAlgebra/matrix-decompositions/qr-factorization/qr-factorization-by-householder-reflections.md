@@ -6,11 +6,13 @@ $$H_s \cdots H_2 H_1 A = R$$
 
 is upper triangular. So $A = QR$ with the orthogonal $m \times m$ matrix $Q = H_1 H_2 \cdots H_s$. The $i$-th step chooses $u_i$ so that the reflection maps the subcolumn $A(i{:}m, i)$ of the current matrix to a multiple of the first unit vector, and applying it to the trailing $(m - i + 1) \times (n - i + 1)$ submatrix costs about $4(m - i + 1)(n - i + 1)$ floating-point operations. The whole factorization, with $Q$ kept implicitly as the vectors $u_i$, therefore costs about $\sum_i 4(m - i + 1)(n - i + 1) \approx 2n^2 m - \tfrac23 n^3$ operations. All of this is exact arithmetic; the backward stability of the method in floating-point arithmetic is a separate result, which needs a rounding model.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [A Householder reflection maps a vector to a multiple of the first unit vector](householder-reflection-maps-a-vector-to-a-multiple-of-e1.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [A Householder reflection maps a vector to a multiple of the first unit vector](householder-reflection-maps-a-vector-to-a-multiple-of-e1.md)
 
