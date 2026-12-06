@@ -447,8 +447,8 @@ additional-food predator–pest model:
 
 The source's version: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee state part 1, as
 `(x(t), y(t)) → (0, ∞)` for every solution from a positive initial point, under `β - δ α > 0` and
-`ξ > δ / (β - δ α)` alone, for `α > 0`; their proof assumes `β > δ`. Their conclusion, under the
-three hypotheses of part 1, is `infiniteTime_blowUp_of_lt`.
+`ξ > δ / (β - δ α)` alone; their proof assumes `β > δ`. Their conclusion, under the three
+hypotheses of part 1, is `infiniteTime_blowUp_of_lt`.
 
 Source: R. D. Parshad, S. Wickramasooriya, K. Antwi-Fordjour and A. Banerjee, "Additional food
 causes predators to explode — unless the predators compete", Internat. J. Bifur. Chaos 33 (2023)
@@ -497,15 +497,15 @@ a curve whose derivative at every `t ≥ 0` is the field, two-sided at `t = 0`
 (`Params.IsSolution`), with `x(0) > 0` and `y(0) > 0` has `(x(t), y(t)) → (0, ∞)` as `t → ∞`:
 `x(t) → 0` and `y(t) → ∞`.
 
-The source's version: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee state this for
-`α > 0` under `β - δ α > 0` and `ξ > δ / (β - δ α)` alone, and their proof begins "WLOG β > δ".
+The source's version: Parshad, Wickramasooriya, Antwi-Fordjour and Banerjee state this under
+`β - δ α > 0` and `ξ > δ / (β - δ α)` alone, and their proof begins "WLOG β > δ".
 Without `β > δ` the conclusion fails: part 3 of `infiniteTime_blowUp` gives parameters satisfying
 the other two hypotheses for which a solution with positive initial densities has a bounded
 predator density.
 
 Source: R. D. Parshad, S. Wickramasooriya, K. Antwi-Fordjour and A. Banerjee, "Additional food
 causes predators to explode — unless the predators compete", Internat. J. Bifur. Chaos 33 (2023)
-2350034, arXiv:2208.00153, Section 2.4, Theorem 2.2, with the hypothesis `β > δ` of its proof. -/
+2350034, arXiv:2208.00153v1, Section 2.4, Theorem 2.2, with the hypothesis `β > δ` of its proof. -/
 theorem infiniteTime_blowUp_of_lt (p : Params) (h₁ : 0 < p.β - p.δ * p.α)
     (h₂ : p.δ / (p.β - p.δ * p.α) < p.ξ) (h₃ : p.δ < p.β) (z : ℝ → ℝ × ℝ) (hz : p.IsSolution z)
     (h₀₁ : 0 < (z 0).1) (h₀₂ : 0 < (z 0).2) :
