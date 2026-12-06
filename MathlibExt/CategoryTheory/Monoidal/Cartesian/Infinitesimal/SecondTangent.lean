@@ -52,7 +52,7 @@ theorem flip_hom_eq_inv (M : C) :
   simp only [Category.id_comp] at hf hi
   rw [hf, hi, ← SymmetricCategory.braiding_swap_eq_inv_braiding]
 
-/-- Applying the flip twice is the identity. -/
+/-- Composing the component at `M` of `ihomInterchange D D` with itself gives the identity. -/
 @[reassoc (attr := simp)]
 theorem flip_sq (M : C) :
     (ihomInterchange D D).hom.app M ≫ (ihomInterchange D D).hom.app M = 𝟙 _ := by
@@ -61,7 +61,8 @@ theorem flip_sq (M : C) :
       congrArg (fun e ↦ (ihomInterchange D D).hom.app M ≫ e) (flip_hom_eq_inv M)
     _ = _ := Iso.hom_inv_id_app _ _
 
-/-- The flip followed by outer evaluation at `zero` is inner evaluation at `zero`. -/
+/-- The component at `M` of `ihomInterchange D D` followed by outer evaluation at `zero`
+is inner evaluation at `zero`. -/
 @[reassoc (attr := simp)]
 theorem flip_outerProjection (M : C) :
     (ihomInterchange D D).hom.app M ≫ (outerProjection zero).app M =
@@ -86,7 +87,8 @@ theorem flip_outerProjection (M : C) :
   · simp [zeroAt, Category.assoc]
   · apply CartesianMonoidalCategory.hom_ext <;> simp [zeroAt, Category.assoc]
 
-/-- The flip followed by inner evaluation at `zero` is outer evaluation at `zero`. -/
+/-- The component at `M` of `ihomInterchange D D` followed by inner evaluation at `zero`
+is outer evaluation at `zero`. -/
 @[reassoc (attr := simp)]
 theorem flip_innerProjection (M : C) :
     (ihomInterchange D D).hom.app M ≫ (innerProjection zero).app M =
