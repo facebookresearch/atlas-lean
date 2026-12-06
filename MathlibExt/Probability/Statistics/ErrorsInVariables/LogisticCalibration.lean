@@ -124,7 +124,7 @@ noncomputable def linearCalibration (μx ρ w : ℝ) : ℝ :=
 
 /-- **Rare-event calibration with a linear calibration function.** If
 `X | W = w ~ N(μx + ρ (w - μx), τ²)`, the log-linear risk induces a log-linear model in `w` with
-the attenuated slope `ρ β`; regressing on the calibrated covariate `linearCalibration μx ρ w`
+slope `ρ β`, for any real `ρ`; regressing on the calibrated covariate `linearCalibration μx ρ w`
 instead recovers the slope `β` (`integral_exp_affine_gaussianReal`). -/
 theorem integral_exp_affine_linearCalibration (α β μx ρ w : ℝ) (τ2 : ℝ≥0) :
     ∫ x, exp (α + β * x) ∂gaussianReal (linearCalibration μx ρ w) τ2 =
@@ -351,8 +351,10 @@ theorem abs_discriminantSlope_add_lt (μ₀ μ₁ : ℝ) (hμ : μ₀ ≠ μ₁)
     abs_of_pos (by linarith : 0 < v + vu)]
   exact div_lt_div_of_pos_left (abs_pos.2 (sub_ne_zero.2 hμ.symm)) hv (by linarith)
 
-/-- The true and the naive logistic lines cross where the log odds equal the prior log odds,
-at the midpoint `(μ₀ + μ₁) / 2` of the class means, whatever the variance. -/
+/-- At the midpoint `(μ₀ + μ₁) / 2` of the class means, the logistic line
+`discriminantIntercept p μ₀ μ₁ v + discriminantSlope μ₀ μ₁ v * x` of the normal discriminant model
+takes the value `log (p / (1 - p))` (the prior log odds when `0 < p < 1`), for all real `p`, `μ₀`,
+`μ₁` and `v`. -/
 theorem discriminantIntercept_add_slope_mul_midpoint (p μ₀ μ₁ v : ℝ) :
     discriminantIntercept p μ₀ μ₁ v + discriminantSlope μ₀ μ₁ v * ((μ₀ + μ₁) / 2) =
       log (p / (1 - p)) := by

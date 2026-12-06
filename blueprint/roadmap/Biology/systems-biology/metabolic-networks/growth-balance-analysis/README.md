@@ -4,3 +4,6 @@ Explicit growth, flux and proteome equations for balanced exponential growth und
 
 - [Growth equation of a balanced growth state](growth-equation-of-a-balanced-growth-state.md)
 - [Balance equation of optimal density-constrained growth](balance-equation-of-optimal-density-constrained-growth.md)
+- [Flux-fraction formulation of growth balance analysis](flux-fraction-formulation-of-growth-balance-analysis.md)
+- [Density-constrained balanced-growth states correspond to feasible flux fractions](balanced-growth-states-correspond-to-feasible-flux-fractions.md)
+- [Balance equations at a KKT point of flux-fraction growth optimization](balance-equations-at-a-kkt-point-of-flux-fraction-growth-optimization.md)

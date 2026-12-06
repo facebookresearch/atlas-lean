@@ -38,3 +38,8 @@ be distilled, while mixtures of stabilizer states give no advantage.
 - D. Gottesman, *An introduction to quantum error correction and fault-tolerant quantum computation*, Proceedings of Symposia in Applied Mathematics 68 (2010), arXiv:0904.2557, Section 4.
 - B. Eastin and E. Knill, *Restrictions on transversal encoded quantum gate sets*, Phys. Rev. Lett. 102 (2009), 110502, arXiv:0811.4262.
 - S. Bravyi and A. Kitaev, *Universal quantum computation with ideal Clifford gates and noisy ancillas*, Phys. Rev. A 71 (2005), 022316, arXiv:quant-ph/0403025.
+
+
+- [A transversal gate keeps a local error in its group](conj-transpose-preserves-group.md)
+
+- [Entrywise test for transversality](is-transversal-gate-iff-entries.md)

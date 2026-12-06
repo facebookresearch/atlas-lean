@@ -275,7 +275,7 @@ lemma tsum_norm_ons_decFormalBucketTerm_le_loopSum
 lemma ons_summable_norm_decFormalBucketTerm
     (L : ℕ) [Fact (2 < L)]
     (decWeight : ons_DecEdge L → ℂ) (a b : Fin 2)
-    (q : ℝ) (hq : 0 ≤ q)
+    (q : ℝ)
     (hall : ∀ edge, ‖decWeight edge‖ ≤ 1)
     (hext : ∀ d, ‖decWeight s(d, ons_dartRev L d)‖ ≤ q)
     (hcard : (Fintype.card (ons_Dart L) : ℝ) * q < 1) :
@@ -283,6 +283,7 @@ lemma ons_summable_norm_decFormalBucketTerm
       ∑' m : ons_DecEdge L →₀ ℕ,
         ‖ons_decFormalBucketTerm L ons_turnRoot
           (ons_spinPhase L a) (ons_spinPhase L b) decWeight r m‖ := by
+  have hq : 0 ≤ q := (norm_nonneg _).trans (hext ((0, 0), 0))
   let M := ons_KWmatDecorationWeightedPhase L decWeight ons_turnRoot
     (ons_spinPhase L a) (ons_spinPhase L b)
   have hentry : ∀ d₂ d₁, ‖M d₂ d₁‖ ≤ q :=
@@ -337,7 +338,7 @@ lemma ons_summable_norm_decFormalBucketTerm_fixed
 lemma ons_summable_norm_decFormalBucketTerm_product
     (L : ℕ) [Fact (2 < L)]
     (decWeight : ons_DecEdge L → ℂ) (a b : Fin 2)
-    (q : ℝ) (hq : 0 ≤ q)
+    (q : ℝ)
     (hall : ∀ edge, ‖decWeight edge‖ ≤ 1)
     (hext : ∀ d, ‖decWeight s(d, ons_dartRev L d)‖ ≤ q)
     (hcard : (Fintype.card (ons_Dart L) : ℝ) * q < 1) :
@@ -350,12 +351,12 @@ lemma ons_summable_norm_decFormalBucketTerm_product
     exact ons_summable_norm_decFormalBucketTerm_fixed L
       ons_turnRoot (ons_spinPhase L a) (ons_spinPhase L b) decWeight r
   · exact ons_summable_norm_decFormalBucketTerm
-      L decWeight a b q hq hall hext hcard
+      L decWeight a b q hall hext hcard
 
 lemma ons_summable_decFormalBucketTerm_product
     (L : ℕ) [Fact (2 < L)]
     (decWeight : ons_DecEdge L → ℂ) (a b : Fin 2)
-    (q : ℝ) (hq : 0 ≤ q)
+    (q : ℝ)
     (hall : ∀ edge, ‖decWeight edge‖ ≤ 1)
     (hext : ∀ d, ‖decWeight s(d, ons_dartRev L d)‖ ≤ q)
     (hcard : (Fintype.card (ons_Dart L) : ℝ) * q < 1) :
@@ -364,7 +365,7 @@ lemma ons_summable_decFormalBucketTerm_product
         (ons_spinPhase L a) (ons_spinPhase L b) decWeight p.1 p.2 :=
   Summable.of_norm <|
     ons_summable_norm_decFormalBucketTerm_product
-      L decWeight a b q hq hall hext hcard
+      L decWeight a b q hall hext hcard
 
 /-! ## C. Evaluation of the logarithm and root -/
 
@@ -411,7 +412,7 @@ lemma ons_decFormalLog_evalTerm_eq_bucketTsum
 lemma ons_MvSeriesEvalSummable_decFormalLog
     (L : ℕ) [Fact (2 < L)]
     (decWeight : ons_DecEdge L → ℂ) (a b : Fin 2)
-    (q : ℝ) (hq : 0 ≤ q)
+    (q : ℝ)
     (hall : ∀ edge, ‖decWeight edge‖ ≤ 1)
     (hext : ∀ d, ‖decWeight s(d, ons_dartRev L d)‖ ≤ q)
     (hcard : (Fintype.card (ons_Dart L) : ℝ) * q < 1) :
@@ -424,7 +425,7 @@ lemma ons_MvSeriesEvalSummable_decFormalLog
   have hnorm : Summable fun p : ℕ × (ons_DecEdge L →₀ ℕ) ↦
       ‖term p.1 p.2‖ := by
     exact ons_summable_norm_decFormalBucketTerm_product
-      L decWeight a b q hq hall hext hcard
+      L decWeight a b q hall hext hcard
   have hnormScaled : Summable fun p : ℕ × (ons_DecEdge L →₀ ℕ) ↦
       ‖-term p.1 p.2 / 2‖ := by
     have hdiv := hnorm.div_const 2
@@ -450,7 +451,7 @@ lemma ons_MvSeriesEvalSummable_decFormalLog
 lemma ons_mvSeriesEval_decFormalLog
     (L : ℕ) [Fact (2 < L)]
     (decWeight : ons_DecEdge L → ℂ) (a b : Fin 2)
-    (q : ℝ) (hq : 0 ≤ q)
+    (q : ℝ)
     (hall : ∀ edge, ‖decWeight edge‖ ≤ 1)
     (hext : ∀ d, ‖decWeight s(d, ons_dartRev L d)‖ ≤ q)
     (hcard : (Fintype.card (ons_Dart L) : ℝ) * q < 1) :
@@ -468,7 +469,7 @@ lemma ons_mvSeriesEval_decFormalLog
       (ons_spinPhase L a) (ons_spinPhase L b) decWeight r m
   have hterm : Summable (Function.uncurry term) :=
     ons_summable_decFormalBucketTerm_product
-      L decWeight a b q hq hall hext hcard
+      L decWeight a b q hall hext hcard
   have hscaled : Summable (Function.uncurry fun r m ↦ -term r m / 2) :=
     hterm.neg.div_const 2
   unfold ons_mvSeriesEval
@@ -539,7 +540,7 @@ lemma ons_mvSeriesEval_decFormalLog
 lemma ons_mvSeriesEval_decFormalRoot
     (L : ℕ) [Fact (2 < L)]
     (decWeight : ons_DecEdge L → ℂ) (a b : Fin 2)
-    (q : ℝ) (hq : 0 ≤ q)
+    (q : ℝ)
     (hall : ∀ edge, ‖decWeight edge‖ ≤ 1)
     (hext : ∀ d, ‖decWeight s(d, ons_dartRev L d)‖ ≤ q)
     (hcard : (Fintype.card (ons_Dart L) : ℝ) * q < 1) :
@@ -556,14 +557,14 @@ lemma ons_mvSeriesEval_decFormalRoot
       (ons_decFormalLog_hasSubst L ons_turnRoot
         (ons_spinPhase L a) (ons_spinPhase L b))
       (ons_MvSeriesEvalSummable_decFormalLog
-        L decWeight a b q hq hall hext hcard),
-    ons_mvSeriesEval_decFormalLog L decWeight a b q hq hall hext hcard]
+        L decWeight a b q hall hext hcard),
+    ons_mvSeriesEval_decFormalLog L decWeight a b q hall hext hcard]
   rfl
 
 lemma ons_MvSeriesEvalSummable_decFormalRoot
     (L : ℕ) [Fact (2 < L)]
     (decWeight : ons_DecEdge L → ℂ) (a b : Fin 2)
-    (q : ℝ) (hq : 0 ≤ q)
+    (q : ℝ)
     (hall : ∀ edge, ‖decWeight edge‖ ≤ 1)
     (hext : ∀ d, ‖decWeight s(d, ons_dartRev L d)‖ ≤ q)
     (hcard : (Fintype.card (ons_Dart L) : ℝ) * q < 1) :
@@ -577,13 +578,13 @@ lemma ons_MvSeriesEvalSummable_decFormalRoot
     (ons_decFormalLog_hasSubst L ons_turnRoot
       (ons_spinPhase L a) (ons_spinPhase L b))
     (ons_MvSeriesEvalSummable_decFormalLog
-      L decWeight a b q hq hall hext hcard)
+      L decWeight a b q hall hext hcard)
 
 lemma ons_detWalkRoot_eq_decoratedFullWeightedSpinSum_of_formal
     (L : ℕ) [Fact (2 < L)]
     (hformal : ons_decoratedFormalKacWardIdentity L)
     (decWeight : ons_DecEdge L → ℂ) (a b : Fin 2)
-    (q : ℝ) (hq : 0 ≤ q)
+    (q : ℝ)
     (hall : ∀ edge, ‖decWeight edge‖ ≤ 1)
     (hext : ∀ d, ‖decWeight s(d, ons_dartRev L d)‖ ≤ q)
     (hcard : (Fintype.card (ons_Dart L) : ℝ) * q < 1) :
@@ -592,7 +593,7 @@ lemma ons_detWalkRoot_eq_decoratedFullWeightedSpinSum_of_formal
           (ons_spinPhase L a) (ons_spinPhase L b)) =
       ons_decoratedFullWeightedSpinSum L decWeight a b := by
   rw [← ons_mvSeriesEval_decFormalRoot
-      L decWeight a b q hq hall hext hcard,
+      L decWeight a b q hall hext hcard,
     ons_decoratedFormalKacWardIdentity_eval L hformal]
 
 end StatMech.Onsager

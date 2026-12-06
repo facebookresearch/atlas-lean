@@ -20,11 +20,9 @@ Mathematics of Operations Research 1 (1976), 117-129, doi:10.1287/moor.1.2.117.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.FlowShopSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.TwoProcessorFlowShopMeanFlowTimeDefs
 
 @[expose] public section
 
@@ -38,7 +36,7 @@ INSTANCE: a set `J` of jobs, each job `j ∈ J` consisting of `m = 2` tasks `t_1
 `K ∈ ℤ⁺`. QUESTION: is there a flow-shop schedule for `J` such that the sum, over all `j ∈ J`,
 of `σ_m(j) + l(t_m[j])` is at most `K`?
 
-This is FLOW-SHOP SCHEDULING ([SS15], `FlowShopSchedulingWanted`) with `m = 2` and the goal
+This is FLOW-SHOP SCHEDULING ([SS15], `FlowShopScheduling`) with `m = 2` and the goal
 of meeting the overall deadline replaced by a bound `K` on the sum of the jobs' completion
 times (Garey and Johnson's comment to [SS15]; the mean flow time is that sum divided by `|J|`).
 The instance type `FlowShopScheduling.FlowShopSchedulingInstance`, the task lengths
@@ -56,47 +54,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: the parent's (`0 < m`, every job has `m` tasks, `0 < K`)
-and `m = 2`. -/
-def WellFormed (i : FlowShopScheduling.FlowShopSchedulingInstance) : Prop :=
-  FlowShopScheduling.WellFormed i ∧ i.1 = 2
+/-- **TWO-PROCESSOR FLOW-SHOP MEAN FLOW TIME belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorFlowShopMeanFlowTime_mem_NP :
+    twoProcessorFlowShopMeanFlowTimeDec ∈ Cslib.Complexity.NP
 
-/-- Some schedule `σ p j` (start of job `j`'s task on processor `p`) is one-to-one on each
-processor, runs one task at a time on each processor and each job's tasks in processor order,
-and the sum over all jobs of the completion times on the last processor is at most `K`. -/
-def TwoProcessorFlowShopMeanFlowTimeFeasible
-    (i : FlowShopScheduling.FlowShopSchedulingInstance) : Prop :=
-  ∃ σ : Fin i.1 → Fin i.2.1.length → ℕ,
-    (∀ p, Function.Injective (σ p)) ∧
-    (∀ p j k, j ≠ k →
-      σ p j + FlowShopScheduling.len i p j ≤ σ p k ∨
-        σ p k + FlowShopScheduling.len i p k ≤ σ p j) ∧
-    (∀ (p : Fin i.1) (hp : p.1 + 1 < i.1) j,
-      σ p j + FlowShopScheduling.len i p j ≤ σ ⟨p.1 + 1, hp⟩ j) ∧
-    ∀ p : Fin i.1, p.1 + 1 = i.1 → ∑ j, (σ p j + FlowShopScheduling.len i p j) ≤ i.2.2
+/-- **SAT reduces to TWO-PROCESSOR FLOW-SHOP MEAN FLOW TIME.** The reduction is polynomial-time
+and preserves the decision on every bit string.
 
-open Classical in
-/-- TWO-PROCESSOR FLOW-SHOP MEAN FLOW TIME as a decision problem over bitstrings. -/
-noncomputable def twoProcessorFlowShopMeanFlowTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := FlowShopScheduling.FlowShopSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ TwoProcessorFlowShopMeanFlowTimeFeasible i)
-  | none => false
-
-/-- **TWO-PROCESSOR FLOW-SHOP MEAN FLOW TIME is NP-complete.** Source: Garey and Johnson
-(1979), [SS15], comment; Garey, Johnson and Sethi (1976). -/
-public theorem_wanted twoProcessorFlowShopMeanFlowTime_npComplete :
-    twoProcessorFlowShopMeanFlowTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorFlowShopMeanFlowTimeDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS15], comment; Garey, Johnson
+and Sethi (1976). -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorFlowShopMeanFlowTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorFlowShopMeanFlowTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorFlowShopMeanFlowTime

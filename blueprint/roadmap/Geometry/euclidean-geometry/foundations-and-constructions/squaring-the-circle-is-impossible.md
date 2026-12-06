@@ -26,5 +26,5 @@ Every constructible real number is algebraic over $\mathbb Q$. Hermite–Lindema
 
 ## Sources
 
-- Thomas W. Judson, [*Abstract Algebra: Theory and Applications, Remixed!*](https://openmathbooks.org/aatar/section-constructions-conc.html), §8.7.1 “Doubling the Cube and Squaring the Circle”, paragraph “Squaring the circle”.
+- Thomas W. Judson, [*Abstract Algebra: Theory and Applications, Remixed!*](https://openmathbooks.org/aatar/section-constructions-conc.html), remixed by Oscar Levin, Annual Remixed Edition 2020, §8.7.1 “Doubling the Cube and Squaring the Circle”, paragraph “Squaring the circle”.
 - Joseph Lipman, [*Notes and Exercises on Constructibility*](https://www.math.purdue.edu/~jlipman/553-F09/constructibility-notes.pdf), Purdue MA 553, Fall 2009, p. 2, Theorem 2 and its corollary.
