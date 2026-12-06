@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Real.Basic
 public import Mathlib.Order.Interval.Set.Basic
+import Mathlib.Tactic.Ring
 
 /-!
 # The SEPIA compartmental model
