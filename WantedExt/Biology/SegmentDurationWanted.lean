@@ -21,13 +21,15 @@ namespace WantedExt.Biology.SegmentDurationWanted
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators
 
-/-- A ladder state `i` has `i.val + 1` occupied positions remaining. `none` is the
-exit, which emits no position. Entry may skip directly to any of the `N` states. -/
+/-- The ladder step on the states `0, …, N - 1` and the exit `none`, which emits no position:
+the exit goes to itself, state `0` goes to the exit, and state `i` goes to state `i - 1` for
+`1 ≤ i < N`. -/
 def ladderStep (N : ℕ) : Option (Fin N) → Option (Fin N)
   | none => none
   | some i => if h : 0 < i.val then some ⟨i.val - 1, by omega⟩ else none
 
-/-- First exit time of the ladder, counting the entry position. -/
+/-- The first time the ladder, entered at state `i`, reaches the exit, counting the entry
+position. -/
 noncomputable def ladderDuration (N : ℕ) (i : Fin N) : ℕ :=
   (hittingAfter (fun n x => (ladderStep N)^[n] x) {none} 0 (some i)).untopD 0
 
@@ -46,30 +48,31 @@ noncomputable def counterStep {S : Type*} (Q : S → PMF S) (ν : S → PMF ℕ)
   if 1 < x.2 then PMF.pure (x.1, x.2 - 1)
   else (Q x.1).bind fun s => (ν s).map fun d => (s, d)
 
-/-- Duration of `r` consecutive self-looping states. Each `g i` counts failures
-before exit, so state `i` occupies `g i + 1` positions. -/
+/-- The total duration `∑ᵢ (gᵢ + 1)` of `r` consecutive self-looping states, where `gᵢ` counts
+the failures before exit from state `i`, so that state `i` occupies `gᵢ + 1` positions. -/
 def chainDuration (r : ℕ) (g : Fin r → ℕ) : ℕ := ∑ i, (g i + 1)
 
-/-- Independent geometric dwell times, pushed forward to total occupied duration.
-For the intended chain interpretation require `r ≥ 1` and `0 < p < 1`. -/
+/-- The law of the total duration `∑ᵢ (gᵢ + 1)` when the `r` failure counts `gᵢ` are independent
+and geometric with success (exit) probability `p`. For the intended chain interpretation require
+`r ≥ 1` and `0 < p < 1`. -/
 noncomputable def chainDurationLaw (r : ℕ) (p : unitInterval) : Measure ℕ :=
   Measure.map (chainDuration r) (Measure.pi fun _ : Fin r => geometricMeasure p)
 
 /-- **Expressiveness of segment-duration models.** Every probability law supported
-within `{1, …, N}`, with `N ≥ 1`, is represented exactly by an entry-skip ladder of
-`N` non-self-looping states and by a sampled, decrementing duration counter. Zero
-weights are allowed. The entry law is a vector indexed by `Fin N`: exactly `N`
-duration weights (with one normalization constraint), giving a concrete linear
-parameter bound. Counters can use any positive-integer entry law, including a
-fixed duration, a finite window, or a geometric duration. At segment boundaries
-the biological-state marginal is exactly the original transition kernel `Q`;
-only the counter configuration is augmented, not the biological state graph.
+within `{1, …, N}`, with `N ≥ 1`, is represented exactly by a ladder of `N`
+non-self-looping states, whose entry may skip directly to any of them, and by a sampled,
+decrementing duration counter. Zero weights are allowed. The entry law is a vector indexed by
+`Fin N`: exactly `N` duration weights, with one normalization constraint. Counters can use any
+positive-integer entry law, including a fixed duration, a finite window, or a geometric
+duration. At segment boundaries the biological-state marginal is exactly the original
+transition kernel `Q`; only the counter configuration is augmented, not the biological state
+graph.
 
 A chain of `r ≥ 1` self-looping states with common exit probability `0 < p < 1`
 has negative-binomial duration mass `choose(d - 1, r - 1) * p^r * (1 - p)^(d - r)`
 for `d ≥ r`, mean `r / p`, and a mode at least `r`. Its support is unbounded,
 so it cannot equal any finite-window law. The case `r = 1` has geometric mass
-`p * (1 - p)^(d - 1)`, mean `1 / p`, and mode `1`.
+`p * (1 - p)^(d - 1)` for `d ≥ 1`, mean `1 / p`, and mode `1`.
 
 Sources: S. M. Reynolds, L. Käll, M. E. Riffle, J. A. Bilmes and W. S. Noble,
 "Transmembrane topology and signal peptide prediction using dynamic bayesian networks"
