@@ -10,7 +10,9 @@ $$R_N \to \frac{\theta}{2} K_\sigma = \frac{\theta \sigma}{1 - e^{-2\sigma}} \qu
 
 where $K_\sigma$ is the [slope constant](../wright-fisher-diffusion/kimura-slope.md). By the [probability current of the Poisson random field density](current-prf-density.md), the limiting rate $\theta K_\sigma/2$ is the current $\sigma F(x) - \frac{1}{2} F'(x)$ of the [Poisson random field density](prf-density.md) $\varphi_{\theta,\sigma}$ at every $x \in (0, 1)$, where $F(y) = y(1 - y)\, \varphi_{\theta,\sigma}(y)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Martingale problem for the Wright–Fisher diffusion](../fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md)
 - [Kimura's fixation probability, process form](../fixation-and-absorption-in-the-wright-fisher-dif/measure-real-fixation.md)
@@ -19,7 +21,7 @@ where $K_\sigma$ is the [slope constant](../wright-fisher-diffusion/kimura-slope
 - [Sawyer–Hartl Poisson random field density](prf-density.md)
 - [Probability current of the Poisson random field density](current-prf-density.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Scaled new-mutant limit at fixed α, closed-form version](../fixation-and-absorption-in-the-wright-fisher-dif/tendsto-nat-cast-mul-one-div-of-kimura-f.md)
 - [Neutral fixation probability equals the initial frequency](../wright-fisher-diffusion/kimura-fixation-neutral.md)

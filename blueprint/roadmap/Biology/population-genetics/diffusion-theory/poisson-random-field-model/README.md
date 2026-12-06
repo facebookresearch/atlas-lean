@@ -31,6 +31,8 @@
 - [Expected number of sites derived in the whole neutral sample](expected-sfs-neutral-self.md)
 - [Expected number of segregating sites in a neutral sample](sum-expected-sfs-neutral.md)
 - [Expected pairwise diversity of a neutral sample is θ](sum-pairwise-diversity-expected-sfs-neut.md)
+- [Eventual Fixation Count](eventual-fixation-count.md)
+- [Fixation Rate](fixation-rate.md)
 - [The non-equilibrium allele frequency spectrum](tendsto-expected-field.md)
 
 - [Stationary Poisson random fields](stationary-poisson-random-fields/README.md)
