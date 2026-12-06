@@ -8,13 +8,15 @@ with the additive bound uniform in $T_0$ and $X$. The lower bound holds for ever
 
 The initial reshaping costs $O(n)$ **primitive operations**, not just $O(n)$ rotations. Sweep the right spine from the root: when the current spine node has a left child, move to that child and rotate it above its parent, lengthening the spine by one; otherwise advance right, or stop if there is no right child. There are at most $n-1$ rotations and at most $n-1$ right advances. This produces the all-right path with the pointer at its last node. Start from that position and reverse the sweep for the target tree: a right advance is undone by a parent move, and a left move followed by a rotation is undone by a right move followed by a rotation. This ends at the target's root with only $O(n)$ additional operations.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Strict search trees on a fixed key set](tree.md)
 - [The binary search tree access model](the-binary-search-tree-access-model.md)
 - [Offline minimum BST cost](is-offline-minimum.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Attainment of the offline minimum](exists-offline-minimum.md)
 - [Legal pointer steps](step.md)
