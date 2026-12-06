@@ -66,15 +66,16 @@ noncomputable def recMap (a b c : ℝ) (τ : ℕ) (x y : ℝ) : ℝ :=
 /-- The critical delay `τ_c = log (a / b) / log (1 + b)`. -/
 noncomputable def tauCrit (a b : ℝ) : ℝ := Real.log (a / b) / Real.log (1 + b)
 
-/-- The positive equilibrium `z̃₊`:
+/-- The candidate equilibrium `z̃₊`, which `critical_delay` states is the unique positive
+equilibrium exactly when `τ < ⌈τ_c⌉`:
 `(-b (2 β - 1) + √(b² (2 β - 1)² + 4 b (a - b β) (β - 1))) / (2 c (β - 1))`. -/
 noncomputable def posEq (a b c : ℝ) (τ : ℕ) : ℝ :=
   (-b * (2 * beta b τ - 1) +
     Real.sqrt (b ^ 2 * (2 * beta b τ - 1) ^ 2 + 4 * b * (a - b * beta b τ) * (beta b τ - 1))) /
     (2 * c * (beta b τ - 1))
 
-/-- `z` solves the delayed recurrence: `z_{t+τ} = H(z_{t+τ-1}, z_t)` for all `t`.
-With `s = t + τ - 1` this is the page's `z_{s+1} = H(z_s, z_{s-τ+1})`. -/
+/-- `z` solves the delayed recurrence: `z_{t+τ} = H(z_{t+τ-1}, z_t)` for all `t`. For `τ ≥ 1`,
+with `s = t + τ - 1`, this is the model's recurrence `z_{s+1} = H(z_s, z_{s-τ+1})`. -/
 def IsSolution (a b c : ℝ) (τ : ℕ) (z : ℕ → ℝ) : Prop :=
   ∀ t, z (t + τ) = recMap a b c τ (z (t + τ - 1)) (z t)
 
