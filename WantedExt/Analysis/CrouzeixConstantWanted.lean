@@ -104,14 +104,15 @@ The statement that the Crouzeix constant is at least `2`: `2 ≤ crouzeixConstan
 `M` on the numerical range `W(A) = {v† A v | ‖v‖ = 1}` with `‖p(A)‖ ≤ C * M`, where `‖·‖` is the
 Euclidean operator norm.
 
-Crouzeix (2007, §1) writes, of the smallest constants `Q` and `Qcb` for scalar and matrix-valued
-polynomials of square matrices of every size: "we have 2 ≤ Q ≤ Qcb ≤ 11.08. The lower bound is
-attained by the polynomial p(z) = z and the matrix A = `[[0, 2], [0, 0]]`, in which case W(A) is the
-unit disk."
+Crouzeix and Palencia (2017, §1; read in arXiv:1702.00668v1, p. 1), whose `C_Ω` is the best constant
+of B. and F. Delyon for a convex domain `Ω`, write: "Their work has inspired the conjecture [4]
+`Q := sup_Ω C_Ω = 2` and it has been shown in [5] that `2 ≤ Q ≤ 11.08`." There [5] is Crouzeix
+(2007).
 
-Source: M. Crouzeix, Numerical range and functional calculus in Hilbert space, J. Funct. Anal. 244
-(2007), no. 2, 668–690, doi:10.1016/j.jfa.2006.10.013, §1, read in the author's copy,
-https://perso.univ-rennes1.fr/michel.crouzeix/publis/Nacta4.pdf.
+Source: M. Crouzeix and C. Palencia, The numerical range is a (1+√2)-spectral set, SIAM J. Matrix
+Anal. Appl. 38 (2017), no. 2, 649–655, doi:10.1137/17M1116672, §1, read in arXiv:1702.00668v1 (The
+numerical range as a spectral set), p. 1; M. Crouzeix, Numerical range and functional calculus in
+Hilbert space, J. Funct. Anal. 244 (2007), no. 2, 668–690, doi:10.1016/j.jfa.2006.10.013.
 -/
 public theorem_wanted Crouzeix2007LowerBound_holds : Crouzeix2007LowerBound
 
