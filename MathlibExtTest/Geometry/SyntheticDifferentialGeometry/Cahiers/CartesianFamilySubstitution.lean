@@ -188,21 +188,20 @@ private theorem mixed_value_without_shift :
     (((1 + δ) * coefficient).snd).snd = 1 := by
   norm_num [δ, coefficient, DualNumber.snd_mul]
 
-set_option maxHeartbeats 1000000 in
-example : (shiftFamily.comp squareFamily) input = substitutedFamily input ∧
-    ¬ IsUnit coefficient ∧
-    (S.tensorEval W parameterOne ((shiftFamily.comp squareFamily) input)).snd.snd = 3 ∧
-    (S.tensorEval W parameterOne (substitutedFamily input)).snd.snd = 3 ∧
-    S.tensorEval W parameterOne (substitutedFamily input) ≠ (1 + δ) * coefficient := by
-  have hinput : (shiftFamily.comp squareFamily) input = substitutedFamily input :=
-    @compare_on_tensor W ((Unit ⊕ Unit) ⊕ (Unit ⊕ Unit)) inferInstance inferInstance
-      inferInstance basis aug horder hlarger shiftTuple squareTuple input
-  refine ⟨hinput, coefficient_not_unit, ?_, ?_, ?_⟩
-  · rw [eval_composite_input, mixed_value]
-  · rw [eval_substituted_input, mixed_value]
-  · intro h
-    have hm := congrArg (fun z : W ↦ z.snd.snd) h
-    rw [eval_substituted_input, mixed_value, mixed_value_without_shift] at hm
-    norm_num at hm
+example : (shiftFamily.comp squareFamily) input = substitutedFamily input :=
+  @compare_on_tensor W ((Unit ⊕ Unit) ⊕ (Unit ⊕ Unit)) inferInstance inferInstance
+    inferInstance basis aug horder hlarger shiftTuple squareTuple input
+
+example : (S.tensorEval W parameterOne ((shiftFamily.comp squareFamily) input)).snd.snd = 3 := by
+  rw [eval_composite_input, mixed_value]
+
+example : (S.tensorEval W parameterOne (substitutedFamily input)).snd.snd = 3 := by
+  rw [eval_substituted_input, mixed_value]
+
+example : S.tensorEval W parameterOne (substitutedFamily input) ≠ (1 + δ) * coefficient := by
+  intro h
+  have hm := congrArg (fun z : W ↦ z.snd.snd) h
+  rw [eval_substituted_input, mixed_value, mixed_value_without_shift] at hm
+  norm_num at hm
 
 end CartesianFamilySubstitutionTest
