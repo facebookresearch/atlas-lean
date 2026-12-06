@@ -22598,6 +22598,7 @@
   "WantedExt/Analysis/ConicDualityWanted": {"to": "Analysis/convex-analysis-and-variations", "title": "Lagrange duality"},
   "WantedExt/Analysis/ConnectedLemniscateDerivativeErdosProblem115Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
   "WantedExt/Analysis/ConnectedLemniscateRadiusTwoErdosProblem1046Wanted": {"to": "Analysis/complex-analysis/zeros-of-polynomials", "title": "Lemniscates of polynomials"},
+  "WantedExt/Analysis/ConsistencyStabilityConvergenceWanted": {"to": "Analysis/numerical-analysis", "title": "Numerical boundary value problems"},
   "WantedExt/Analysis/ContinuumLimsupConstantWanted": {"to": "Analysis/complex-analysis/entire-functions", "title": "Growth of entire functions along continua"},
   "WantedExt/Analysis/Control/FeedbackCapabilityWanted": {"to": "Analysis/control-theory", "title": "Capability and limits of feedback"},
   "WantedExt/Analysis/Control/NonlinearControlWanted": {"to": "Analysis/control-theory", "title": "Nonlinear controllability and stabilisation"},

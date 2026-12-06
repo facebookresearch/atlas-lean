@@ -8,10 +8,6 @@ Consequently, for a family of such discretizations indexed by $h \to 0$: if it i
 
 The proof is $U_h - u_h = L_h^{-1}(L_h U_h - f_h)$. Consistency is measured in the norm of $Y_h$ and convergence in that of $X_h$, and stability links the two; the choice of norms decides which statements can be proved. For the five-point Laplacian with maximum norms and $U_h$ the restriction of the exact solution, the stability constant is at most $1/8$.
 
-## Depends on
-
-## Proof depends on
-
 ## Related topics
 
 - [Convergence of the five-point Laplacian](convergence-of-the-five-point-laplacian.md): the model instance.
