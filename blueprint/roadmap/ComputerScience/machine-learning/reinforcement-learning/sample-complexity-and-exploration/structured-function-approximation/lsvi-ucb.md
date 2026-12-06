@@ -24,18 +24,14 @@ For $k = 1$ the sums are empty, so $\Lambda^1_h = \lambda I$ and $w^1_h = 0$. Th
 
 **Cost.** The algorithm stores $\Lambda_h$, $w_h$, the observed rewards and the features $\{\phi(x^k_h, a)\}_{a \in \mathcal{A}}$, which is $O(d^2 H + dAT)$ space with $T = KH$ and $A = |\mathcal{A}|$. With Sherman–Morrison updates of $(\Lambda^k_h)^{-1}$, the source's count is $O(d^2 A K)$ time per step, dominated by the maxima over $a$ in the regression targets, so $O(d^2 A K T)$ in total. The running time does not depend on $|\mathcal{S}|$.
 
-## Depends on
-
-- [Ridge estimate](../../../supervised-learning/least-squares-ridge-and-lasso-regression/ridge-estimate.md)
-- [Ridge objective](../../../supervised-learning/least-squares-ridge-and-lasso-regression/ridge.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The procedure is least-squares value iteration (replace the unknown Bellman backup by ridge regression on sampled next states) with a linear-bandit style bonus $\beta \lVert \phi \rVert_{(\Lambda^k_h)^{-1}}$; truncation at $H$ keeps the estimates at most $H$ (it does not make them nonnegative). The guarantee of the algorithm is on the [regret page](regret-of-lsvi-ucb-in-linear-mdps.md); there the source sets $\lambda = 1$ and $\beta = c\,dH\sqrt{\log(2dT/p)}$.
+
+Statement prerequisites:
+
+- [Ridge estimate](../../../supervised-learning/least-squares-ridge-and-lasso-regression/ridge-estimate.md)
+- [Ridge objective](../../../supervised-learning/least-squares-ridge-and-lasso-regression/ridge.md)
 
 ## Sources
 
