@@ -8,6 +8,10 @@ Then there exists a constant $C = C(E, F, \mu, p) > 0$ such that every continuou
 
 $$\|u\|_{L^{p'}(\mu)} \le C \|Du\|_{L^p(\mu)}.$$
 
+## Remarks
+
+The source's version (Evans, §5.6.1, Theorem 1): assume $1 \le p < n$. There is a constant $C$, depending only on $p$ and $n$, such that $\|u\|_{L^{p^*}(\mathbb{R}^n)} \le C \|Du\|_{L^p(\mathbb{R}^n)}$ for all $u \in C^1_c(\mathbb{R}^n)$, where $p^* = np/(n - p)$. The statement above generalizes it to a finite-dimensional $E$ with a Haar measure and $F$-valued $u$.
+
 In dimension $n = 3$ with $p = 2$ and $F = \mathbb{C}$, the critical conjugate exponent is $p' = 6$, yielding the $\dot{H}^1(\mathbb{R}^3) \hookrightarrow L^6(\mathbb{R}^3)$ embedding $\|u\|_{L^6(\mathbb{R}^3)} \le C_3 \|\nabla u\|_{L^2(\mathbb{R}^3)}$.
 
 ## Sources

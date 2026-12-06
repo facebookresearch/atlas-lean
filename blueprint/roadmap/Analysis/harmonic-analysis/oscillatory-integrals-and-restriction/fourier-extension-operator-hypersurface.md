@@ -17,6 +17,7 @@ Consequently, for exponents $1 \le p, q \le \infty$ with Hölder conjugates $p',
 ## Depends on
 
 - [Fourier transform on the Schwartz space](../fourier-transform/fourier-transform-clm.md)
+- [Hausdorff measure](../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md)
 
 ## Proof depends on
 

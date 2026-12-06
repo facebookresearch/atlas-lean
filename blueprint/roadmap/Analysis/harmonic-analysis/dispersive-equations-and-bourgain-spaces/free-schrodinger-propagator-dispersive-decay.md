@@ -1,6 +1,6 @@
 # Free Schrödinger propagator and dispersive $L^1$ to $L^\infty$ decay
 
-The free Schrödinger group $e^{it\Delta}$ on $\mathbb{R}^d$ ($d \ge 1$) is unitary on $L^2(\mathbb{R}^d)$ and satisfies the sharp dispersive decay estimate $\|e^{it\Delta} u_0\|_{L^\infty} \le (4\pi |t|)^{-d/2} \|u_0\|_{L^1}$ for $t \neq 0$.
+The free Schrödinger group $e^{it\Delta}$ on $\mathbb{R}^d$ ($d \ge 1$) is unitary on $L^2(\mathbb{R}^d)$ and satisfies the dispersive decay estimate $\|e^{it\Delta} u_0\|_{L^\infty} \le (4\pi |t|)^{-d/2} \|u_0\|_{L^1}$ for $t \neq 0$.
 
 Let $d \ge 1$. On the Schwartz space $\mathcal{S}(\mathbb{R}^d)$, define the free Schrödinger propagator $e^{it\Delta}$ for $t \in \mathbb{R}$ by the Fourier multiplier
 
@@ -18,7 +18,7 @@ $$\|e^{it\Delta} u_0\|_{L^\infty(\mathbb{R}^d)} \le (4\pi |t|)^{-d/2} \|u_0\|_{L
 
 and interpolation with $L^2$ unitarity gives for all $2 \le p \le \infty$ (with $1/p + 1/p' = 1$)
 
-$$\|e^{it\Delta} u_0\|_{L^p(\mathbb{R}^d)} \le (4\pi |t|)^{-d(1/2 - 1/p)} \|u_0\|_{L^{p'}(\mathbb{R}^d)}.$$
+$$\|e^{it\Delta} u_0\|_{L^p(\mathbb{R}^d)} \lesssim_{d,p} |t|^{-d(1/2 - 1/p)} \|u_0\|_{L^{p'}(\mathbb{R}^d)}.$$
 
 ## Depends on
 
@@ -30,6 +30,10 @@ $$\|e^{it\Delta} u_0\|_{L^p(\mathbb{R}^d)} \le (4\pi |t|)^{-d(1/2 - 1/p)} \|u_0\
 - [Fourier transform on the Schwartz space](../fourier-transform/fourier-transform-clm.md)
 - [Fourier inversion formula](../fourier-transform/fourier-inv-fourier-eq.md)
 - [Convolution theorem](../fourier-transform/convolution-theorem.md)
+
+## Expansion
+
+Derived here, not stated in the source: Riesz–Thorin interpolation between the $L^1 \to L^\infty$ bound and $L^2$ unitarity gives the explicit constant, $\|e^{it\Delta} u_0\|_{L^p(\mathbb{R}^d)} \le (4\pi |t|)^{-d(1/2 - 1/p)} \|u_0\|_{L^{p'}(\mathbb{R}^d)}$.
 
 ## Sources
 

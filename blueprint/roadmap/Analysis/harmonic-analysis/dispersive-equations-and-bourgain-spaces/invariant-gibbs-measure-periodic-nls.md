@@ -20,7 +20,7 @@ where $g_n = X_n + i Y_n$ with $(X_n, Y_n)_{n \in \mathbb{Z}}$ independent stand
 
 $$d\rho(u) = Z^{-1} \mathbf{1}_{\{\|u\|_{L^2(\mathbb{T})} \le B\}} \exp\left(-\frac{\sigma}{p} \int_{\mathbb{T}} |u(x)|^p\,dx\right) d\mu_0(u).$$
 
-2. **Almost-sure global well-posedness and invariance (Bourgain):** There exists a measurable set $\Sigma \subseteq \bigcap_{s < 1/2} H^s(\mathbb{T})$ with $\rho(\Sigma) = 1$ such that for every $u_0 \in \Sigma$ and every $s < 1/2$, the Cauchy problem has a unique global solution $\Phi_t(u_0) \in C(\mathbb{R}; H^s(\mathbb{T}))$ (obtained as the limit of finite-dimensional Galerkin truncations in $X^{s,b}$), and $\rho(\Phi_t^{-1}(E)) = \rho(E)$ for every Borel set $E$ and all $t \in \mathbb{R}$.
+2. **Almost-sure global well-posedness and invariance (Bourgain):** There exists a measurable set $\Sigma \subseteq \bigcap_{s < 1/2} H^s(\mathbb{T})$ with $\rho(\Sigma) = 1$ such that for every $u_0 \in \Sigma$ and every $s < 1/2$, the Cauchy problem has a global solution $\Phi_t(u_0) \in C(\mathbb{R}; H^s(\mathbb{T}))$, unique in the $X^{s,b}$ restriction space of the local theory (obtained as the limit of finite-dimensional Galerkin truncations in $X^{s,b}$), and $\rho(\Phi_t^{-1}(E)) = \rho(E)$ for every Borel set $E$ and all $t \in \mathbb{R}$.
 
 ## Depends on
 
