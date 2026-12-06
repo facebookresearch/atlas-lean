@@ -33,7 +33,8 @@ def originalAssociator (a b c d : B) :
   NatIso.ofComponents (fun f => α_ f.1.1 f.1.2 f.2) (by
     intro f g η
     dsimp only [Functor.comp_map, Functor.prod_map, Functor.id_map, Functor.comp_obj,
-      Functor.prod_obj, Functor.id_obj, original, CategoryTheory.prod.associator_obj,
+      Functor.prod_obj, Functor.id_obj, original, Functor.uncurry,
+      Bicategory.precomposing, Bicategory.precomp, CategoryTheory.prod.associator_obj,
       CategoryTheory.prod.associator_map]
     simp only [comp_whiskerRight, whiskerLeft_comp, Category.assoc]
     rw [associator_naturality_right, associator_naturality_middle_assoc,
@@ -46,7 +47,7 @@ variable (d : Data (B := B))
 def leftIterationChart (a b c e : Obj d) :
     (original a.value b.value c.value).prod (𝟭 (c ⟶ e)) ⋙ original a.value c.value e.value ≅
       (d.composition a.value b.value c.value).prod (𝟭 (c ⟶ e)) ⋙ d.composition a.value c.value e.value :=
-  CategoryTheory.CompositionChoicePasting.paste
+  NatIso.hcomp
     (NatIso.prod (d.comparison a.value b.value c.value) (Iso.refl (𝟭 (c ⟶ e))))
     (d.comparison a.value c.value e.value)
 
@@ -57,7 +58,7 @@ def rightIterationChart (a b c e : Obj d) :
     CategoryTheory.prod.associator (a ⟶ b) (b ⟶ c) (c ⟶ e) ⋙
       (𝟭 (a ⟶ b)).prod (d.composition b.value c.value e.value) ⋙ d.composition a.value b.value e.value :=
   Functor.isoWhiskerLeft (CategoryTheory.prod.associator (a ⟶ b) (b ⟶ c) (c ⟶ e))
-    (CategoryTheory.CompositionChoicePasting.paste
+    (NatIso.hcomp
       (NatIso.prod (Iso.refl (𝟭 (a ⟶ b))) (d.comparison b.value c.value e.value))
       (d.comparison a.value b.value e.value))
 
@@ -73,7 +74,7 @@ def associatorNatIso (a b c e : Obj d) :
 theorem leftIterationChart_app (a b c e : Obj d) (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ e) :
     (leftIterationChart d a b c e).app ((f,g),h) = leftChart d f g h := by
   apply Iso.ext
-  change (CategoryTheory.CompositionChoicePasting.paste
+  change (NatIso.hcomp
     (NatIso.prod (d.comparison a.value b.value c.value) (Iso.refl (𝟭 (c ⟶ e))))
     (d.comparison a.value c.value e.value)).hom.app ((f,g),h) = (leftChart d f g h).hom
   rw [CategoryTheory.CompositionChoicePasting.paste_hom_app]
@@ -88,7 +89,7 @@ theorem leftIterationChart_app (a b c e : Obj d) (f : a ⟶ b) (g : b ⟶ c) (h 
 theorem rightIterationChart_app (a b c e : Obj d) (f : a ⟶ b) (g : b ⟶ c) (h : c ⟶ e) :
     (rightIterationChart d a b c e).app ((f,g),h) = rightChart d f g h := by
   apply Iso.ext
-  change (CategoryTheory.CompositionChoicePasting.paste
+  change (NatIso.hcomp
     (NatIso.prod (Iso.refl (𝟭 (a ⟶ b))) (d.comparison b.value c.value e.value))
     (d.comparison a.value b.value e.value)).hom.app (f,(g,h)) = (rightChart d f g h).hom
   rw [CategoryTheory.CompositionChoicePasting.paste_hom_app]
