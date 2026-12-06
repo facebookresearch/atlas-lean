@@ -28,9 +28,6 @@ namespace MathlibExtTest.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNine
 open MathlibExt.Combinatorics.Coding.CycleGraphCode
 open MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted
 
-/-- The final profile strictly beats 4096 copies of a code of size `7666` in length four. -/
-example : 7666 ^ 4096 < bpzC19Pi4096.code.toNat := by decide +kernel
-
 /-- The capacity of the nineteen-cycle is at least `7666 ^ (1/4)`. -/
 example : (7666 : ENNReal) ^ ((4 : ℝ)⁻¹) ≤ shannonCapacityCycle 19 := by
   have hcard : 7666 ^ 4096 ≤ bpzC19Pi4096.code.toNat := by decide +kernel

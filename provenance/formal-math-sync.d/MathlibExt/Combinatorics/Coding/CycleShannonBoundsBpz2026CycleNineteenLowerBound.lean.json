@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "MathlibExt/Combinatorics/Coding/CycleShannonBoundsBpz2026CycleNineteenLowerBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "310f940ae8a105b49c0d079ee91054148eac309415e130c5e1fc3480ec9eb3ff", "rationale": "Moved `bpzC19Pi1`, `bpzC19Pi4096` from WantedExt/Combinatorics/Coding/CycleShannonBoundsWanted.lean when `bpz2026CycleNineteenLowerBound` was proved, preserving their names, definitions and statements."}
+    {"path": "MathlibExt/Combinatorics/Coding/CycleShannonBoundsBpz2026CycleNineteenLowerBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "339c9646504809a63bee387da8340cbf21a1da49e2ba40a2e7bb80df9d49c604", "rationale": "Moved `bpz2026CycleNineteenLowerBound` from WantedExt/Combinatorics/Coding/CycleShannonBoundsWanted.lean when it was proved, preserving its name, statement and docstring; it follows from `bpz2026CycleNineteenConstruction`, which defines the profiles."}
   ]
 }

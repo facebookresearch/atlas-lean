@@ -18,6 +18,7 @@ public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwen
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyThreeConstruction
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsLovasz1979UpperBound
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsMathewOstergard2017LowerBound
+public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenConstruction
 public import MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound
 
 /-!
@@ -31,8 +32,10 @@ integer profiles below perform only arithmetic, using `BPZProfile`, `BPZProfile.
 not supply independent sets or prove that a profile comes from a valid tuple. The
 twenty-one-cycle lower bound `bpz2026CycleTwentyOneLowerBound` is proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyOneLowerBound`. The
-nineteen-cycle profiles `bpzC19Pi1` and `bpzC19Pi4096` are defined in, and the nineteen-cycle
-lower bound `bpz2026CycleNineteenLowerBound` is proved in,
+nineteen-cycle construction `bpz2026CycleNineteenConstruction` is proved in
+`MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenConstruction`, and the
+nineteen-cycle profiles `bpzC19Pi1` and `bpzC19Pi4096` are defined there; the nineteen-cycle
+lower bound `bpz2026CycleNineteenLowerBound` is proved in
 `MathlibExt.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleNineteenLowerBound`.
 
 Source: Optimization Problems, constant 9a, pinned at
@@ -280,15 +283,6 @@ for the $15$-cycle and has exactly $\max(c, 0)$ elements.
 Source: BPZ, arXiv:2607.29681, fifteen-cycle construction in dimension 4096. -/
 theorem_wanted bpz2026CycleFifteenConstruction :
   ∃ A : Finset (Fin 4096 → ZMod 15), IsCycleCode 15 A ∧ A.card = bpzC15Pi1024.code.toNat
-
-/-- **Buys–Polak–Zuiddam code for the nineteen-cycle in dimension 16384.** Let $c$ be the code
-coordinate of the $4096$-block nineteen-cycle profile $\pi_{4096}$ of Buys–Polak–Zuiddam. There
-is a finite set of words of length $16384$ over $\mathbb{Z}/19\mathbb{Z}$ that is an independent
-code for the $19$-cycle and has exactly $\max(c, 0)$ elements.
-
-Source: BPZ, arXiv:2607.29681, nineteen-cycle construction in dimension 16384. -/
-theorem_wanted bpz2026CycleNineteenConstruction :
-  ∃ A : Finset (Fin 16384 → ZMod 19), IsCycleCode 19 A ∧ A.card = bpzC19Pi4096.code.toNat
 
 /-- **Buys–Polak–Zuiddam lower bound for the capacity of the 13-cycle.** Let $c$ be the code
 coordinate of BPZ's final seventy-two-block thirteen-cycle profile, and let $M = \max(c, 0)$.
