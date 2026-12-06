@@ -8,5 +8,6 @@ Periodic honeycomb and kagome one-particle operators, their band eigenvalues and
 - [Triangular Lattice](triangular-lattice.md)
 - [Kagome Sites](kagome-sites.md)
 - [Kagome Graph](kagome-graph.md)
+- [Kagome nearest-neighbour tight-binding model](kagome-tight-binding.md)
 - [Kagome nearest-neighbour tight-binding model](kagome-nearest-neighbour-tight-binding-model.md)
 - [Kagome flat band](kagome-flat-band.md)
