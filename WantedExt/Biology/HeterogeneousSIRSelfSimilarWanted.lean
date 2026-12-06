@@ -89,7 +89,7 @@ structure IsHeterogeneousSolution (β₀ β₁ γ N : ℝ) (μ₀ D : ℝ → �
 
 /-- **Gaussian self-similar reduction of the heterogeneous SIR model (existence form).** Assume the
 diffusion satisfies `σ² / 2 = D(t) ≥ 0` independently of the trait `a`, the transmission rate is
-quadratic, `β(a) = β₀ + β₁ a²` with `β₀, β₁ ≥ 0`, the background drift is linear,
+quadratic, `β(a) = β₀ + β₁ a²` with `β₀, β₁ ≥ 0`, and the background drift is linear,
 `μ_b(t, a) = -μ₀(t) a`. Then, for every
 admissible initial state — compartment values `S0, I0, R0 ≥ 0` and a positive initial Gaussian scale
 `lam0 > 0` — there exist trajectories `(S, λ, I, R)` matching those values, with `λ > 0` on
