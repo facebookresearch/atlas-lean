@@ -532,12 +532,12 @@ private theorem integral_poly (G : List ℚ) {j : ℕ} (hj : 1 ≤ j) :
 
 /-- **Rational enclosure of the anonymous-pricing constant.** Define
 `C* = 2 + ∫₁^∞ (1 - exp(-Q(x))) dx` using `AnonymousPricingConstant.Q`. Then
-`2.620155 ≤ C* < 2.620165`. Two polynomial bounds for the integrand on `x > 1` give the
-inequalities after exact integration. The endpoints are rational bounds, not claimed values
-of the constant or of any auction's revenue.
+`2.620155 ≤ C* < 2.620165`. These are bounds for `C*`, not for the integral alone, and do not
+assert an auction revenue or approximation theorem.
 
 Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Theorem 1, for the definition of `C*`.
-The enclosure is derived here for Unit 12, Exercise 12.1 of *Simple versus optimal mechanisms*. -/
+The proof integrates polynomial bounds on `x > 1` for Unit 12, Problem 12.1 of
+*Simple versus optimal mechanisms*. -/
 theorem cStar_mem : (2.620155 : ℝ) ≤ cStar ∧ cStar < 2.620165 := by
   obtain ⟨hIu, hVu⟩ := integral_poly (quotPoly lowPoly.tail) le_rfl
   obtain ⟨hIl, hVl⟩ := integral_poly (quotPoly upPoly.tail) le_rfl
@@ -559,11 +559,11 @@ theorem cStar_mem : (2.620155 : ℝ) ≤ cStar ∧ cStar < 2.620165 := by
   constructor <;> norm_num <;> linarith
 
 /-- **The integral constant rounds to `2.62016` at five decimal places.** Here `C*` is the
-constant `cStar` defined by the improper integral in `AnonymousPricingConstant`.
-The integer nearest `10⁵ C*` is `262016`. This is a rounding result, not the equality
-`C* = 2.62016`.
+constant `cStar`, equal to two plus the improper integral in `AnonymousPricingConstant`.
+Mathlib's `round (10⁵ C*)` is the integer `262016`; `round` rounds a half-integer toward the
+larger integer. This is a rounding result, not the equality `C* = 2.62016`.
 
-Source: Unit 12, Exercise 12.1 of *Simple versus optimal mechanisms*. The integral is from
+Source: Unit 12, Problem 12.1 of *Simple versus optimal mechanisms*. The integral is from
 Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Theorem 1; this rounding follows from
 `cStar_mem`. -/
 theorem round_cStar_mul : round (cStar * 10 ^ 5) = 262016 := by
@@ -571,14 +571,15 @@ theorem round_cStar_mul : round (cStar * 10 ^ 5) = 262016 := by
   rw [round_eq, Int.floor_eq_iff]
   constructor <;> push_cast <;> linarith
 
-/-- **`C* < 2.6202 < e < ρ`, and `ρ` exceeds `C*` by more than `0.08`**, where `ρ` is
-`C* = cStar`, `e = Real.exp 1` and `ρ = ExAnteRelaxation.alaeiRho`. The comparison uses the
-rational enclosure `cStar_mem`, Mathlib's lower bound on `e`, and the independent bounds
-`ExAnteRelaxation.exp_one_lt_alaeiRho` and `ExAnteRelaxation.alaeiRho_mem`.
+/-- **`C* < 2.6202 < e < ρ`, and `ρ` exceeds `C*` by more than `0.08`.** Here
+`C* = cStar`, `e = Real.exp 1`, and `ρ = ExAnteRelaxation.alaeiRho`. These are statements
+about three real numbers, not about revenue ratios in a particular auction.
 
-Source: Unit 12, Exercise 12.1 of *Simple versus optimal mechanisms*. The integral definition
+Source: Unit 12, Problem 12.1 of *Simple versus optimal mechanisms*. The integral definition
 is from Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Theorem 1; `ρ` is the author-version
-constant of Alaei et al., arXiv:1507.02615v1. The numerical separation is proved here. -/
+constant of Alaei et al., arXiv:1507.02615v1. The proof combines `cStar_mem`, Mathlib's lower
+bound on `e`, and the independent bounds `ExAnteRelaxation.exp_one_lt_alaeiRho` and
+`ExAnteRelaxation.alaeiRho_mem`. -/
 theorem cStar_lt_exp_one_lt_alaeiRho :
     cStar < 2.6202 ∧ (2.6202 : ℝ) < Real.exp 1 ∧ Real.exp 1 < ExAnteRelaxation.alaeiRho ∧
       (0.08 : ℝ) < ExAnteRelaxation.alaeiRho - cStar := by
