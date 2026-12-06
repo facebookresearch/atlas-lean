@@ -9,7 +9,9 @@ witnesses entangled across the $k$ registers: the acceptance operators of the co
 accepting copies is analysed through the tensor power of the single-copy acceptance operator, whose eigenvalues are at
 most $s(n)$, not by assuming independent witness blocks.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [QMA for promise problems](local-hamiltonian-problem/qmapromise.md)
 - [Polynomial-time computable functions](../complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
