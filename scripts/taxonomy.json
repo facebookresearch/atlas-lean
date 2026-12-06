@@ -21284,6 +21284,7 @@
   "MathlibExt/QuantumInformation/Finite/QuantumFourierTransformDFT": {"to": "ComputerScience/quantum-algorithms", "title": "Shor's order-finding algorithm"},
   "MathlibExt/QuantumInformation/Finite/TransversalGate": {"to": "QuantumInformation/quantum-error-correction", "title": "Fault-tolerant gates"},
   "MathlibExt/QuantumInformation/Finite/TsirelsonTight": {"to": "QuantumInformation/quantum-foundations", "title": "Tsirelson's bound"},
+  "MathlibExt/QuantumInformation/Foundations/PartialBooleanAlgebra": {"to": "QuantumInformation/quantum-foundations", "title": "Quantum logic"},
   "MathlibExt/QuantumInformation/Foundations/SinglePartyGPT": {"to": "QuantumInformation/quantum-foundations", "title": "Generalized probabilistic theories"},
   "MathlibExt/QuantumInformation/StateDependentNorm": {"to": "QuantumInformation/quantum-foundations", "title": "States and Measurements on Operator Algebras"},
   "MathlibExt/RepresentationTheory/AbsolutelyIrreducible": {"to": "RepresentationTheory/representations-of-groups", "title": "Absolutely irreducible representations"},
