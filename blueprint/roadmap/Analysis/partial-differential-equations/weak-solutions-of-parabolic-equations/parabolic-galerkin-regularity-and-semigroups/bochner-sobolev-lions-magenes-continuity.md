@@ -34,4 +34,4 @@ In particular, initial traces $u(0) \in L^2(U)$ are well defined for weak parabo
 ## Sources
 
 - [L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS, 2010](https://doi.org/10.1090/gsm/019), Section 5.9.2, Theorem 3 (More calculus), pp. 303–305.
-- [J.-L. Lions and E. Magenes, *Non-Homogeneous Boundary Value Problems and Applications*, Vol. I, Springer, 1972](https://doi.org/10.1007/978-3-642-65217-2), Chapter 1, Theorem 3.1, p. 19.
+- J.-L. Lions and E. Magenes, *Non-Homogeneous Boundary Value Problems and Applications*, Vol. I, Springer, 1972, Chapter 1, Theorem 3.1, p. 19.
