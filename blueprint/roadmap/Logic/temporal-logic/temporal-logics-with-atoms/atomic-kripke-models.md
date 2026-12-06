@@ -6,13 +6,11 @@ An atomic Kripke model is a Kripke model whose states, transitions and labelling
 
 **Definition.** For an equivariant set $P$ of basic propositions, an *atomic Kripke model* $\mathcal K = \langle K, \to, \models\rangle$ consists of a set with atoms $K$, a finitely supported transition relation $\to \subseteq K \times K$ and a finitely supported relation $\models \subseteq K \times P$; it is *orbit-finite* if $K$ is, and *deterministic* if every state has exactly one successor.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Kripke model](../../modal-logic/kripke-semantics/kripke-model.md)
-
-## Proof depends on
-
-None.
 
 ## Remarks
 
