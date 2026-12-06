@@ -18,7 +18,7 @@ import Mathlib.Tactic.FieldSimp
 The tent curve `min (2q) (2 (1 - q))` is nondecreasing on `[0, 1/2]` and linear from `(1/2, 1)` to
 `(1, 0)`. Cut at `z = 1/4`, where it is `1/2`:
 * the objective inequality for this one buyer, through the public theorem;
-* the source's form with a special buyer of scale `r₀ = 1/2`, so that `r₀ + r(1/4) = 1`:
+* the normalized full-tail inequality with a special buyer of scale `r₀ = 1/2`, so that `r₀ + r(1/4) = 1`:
   `r₀ + r(0) + ∫ (1 - (1 - Pr[Φ ≥ x])) ≤ 1 + ∫ (1 - (1 - Pr[Φ̃ ≥ x]))`, with `r(0) = 0`.
 -/
 
@@ -70,12 +70,45 @@ theorem tent_objective :
     (fun _ => by norm_num [tent]) (fun _ => by norm_num) (fun _ => by norm_num)
     (fun _ => tent_mono) (fun _ => tent_lin) (fun _ => by norm_num) (fun _ => by norm_num)
 
-/-- The source's form with a special buyer of scale `1/2`: `1/2 + r(1/4) = 1`. -/
+/-- The normalized full-tail inequality, with special-buyer scale `1/2` and `1/2 + r(1/4) = 1`.
+Both integrals here run above zero, not above one as in the source's equation (19). -/
 example : (1 / 2 : ℝ) + tent 0 + ∫ x in Ioi 0, (1 - (1 - (virtualLaw tent).real (Ici x))) ≤
     1 + ∫ x in Ioi 0, (1 - (1 - (virtualLaw (shift tent (1 / 2) (1 / 4))).real (Ici x))) := by
   have h := tent_objective
   simp only [Finset.univ_unique, Finset.sum_singleton, Finset.prod_singleton] at h
   rw [tent_quarter] at h
+  linarith
+
+-- Restricting the full, nonnegative loss to x > 1 recovers the cutoff used in (19).
+-- Adding the special buyer's endpoint revenue alone does not change an integral's domain.
+example : (1 / 2 : ℝ) + tent 0 + ∫ x in Ioi 1, (virtualLaw tent).real (Ici x) ≤
+    1 + ∫ x in Ioi 1, (virtualLaw (shift tent (1 / 2) (1 / 4))).real (Ici x) := by
+  let G := fun x : ℝ => (virtualLaw tent).real (Ici x)
+  let H := fun x : ℝ => (virtualLaw (shift tent (1 / 2) (1 / 4))).real (Ici x)
+  have hsc := concaveOn_shift tent_concave (a := (1 / 2 : ℝ)) (z := 1 / 4)
+    (by norm_num) (by norm_num) (by norm_num) tent_mono
+  have hcc := continuousOn_shift tent_cont (a := (1 / 2 : ℝ)) (z := 1 / 4)
+    (by norm_num) (by norm_num) (by norm_num)
+  have hG : IntegrableOn G (Ioi 0) := integrableOn_virtualLaw_real_Ici tent_concave tent_cont
+  have hH : IntegrableOn H (Ioi 0) := integrableOn_virtualLaw_real_Ici hsc hcc
+  have hsub : Ioi (1 : ℝ) ⊆ Ioi 0 := Ioi_subset_Ioi zero_le_one
+  have hpos : ∀ x ∈ Ioi (0 : ℝ), 0 ≤ G x - H x := by
+    intro x hx
+    apply sub_nonneg.mpr
+    dsimp [G, H]
+    rw [virtualLaw_real_Ici hsc, virtualLaw_real_Ici tent_concave]
+    exact virtualQuantile_shift_le tent_concave (by norm_num) (by norm_num) (by norm_num)
+      tent_mono hx
+  have hrestrict : (∫ x in Ioi 1, (G x - H x)) ≤ ∫ x in Ioi 0, (G x - H x) :=
+    setIntegral_mono_set (hG.sub hH) ((ae_restrict_iff' measurableSet_Ioi).2
+      (ae_of_all _ fun x hx => hpos x hx)) (ae_of_all _ fun _ hx => hsub hx)
+  rw [integral_sub (hG.mono_set hsub) (hH.mono_set hsub), integral_sub hG hH] at hrestrict
+  have hfull := tent_objective
+  simp only [Finset.univ_unique, Finset.sum_singleton, Finset.prod_singleton,
+    sub_sub_cancel, tent_quarter, tent_zero, zero_add] at hfull
+  change (1 / 2 : ℝ) + tent 0 + (∫ x in Ioi 1, G x) ≤ 1 + ∫ x in Ioi 1, H x
+  change (∫ x in Ioi 0, G x) ≤ 1 / 2 + ∫ x in Ioi 0, H x at hfull
+  rw [tent_zero]
   linarith
 
 #print axioms sum_add_integral_virtualLaw_le_shift

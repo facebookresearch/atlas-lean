@@ -27,8 +27,12 @@ part of the largest virtual value for independent buyers.
 value at `0` is `0`, and counting the revenue terms `rᵢ(zᵢ)` instead of `rᵢ(0)`, does not lower the
 objective:
 `∑ᵢ rᵢ(0) + ∫ (1 - ∏ᵢ (1 - Pr[Φᵢ ≥ x])) ≤ ∑ᵢ rᵢ(zᵢ) + ∫ (1 - ∏ᵢ (1 - Pr[Φ̃ᵢ ≥ x]))`.
-In Lemma 8 the revenue terms `rᵢ(zᵢ)` go to the special buyer: for a parameter `r₀` with
-`r₀ + ∑ᵢ rᵢ(zᵢ) = 1`, adding `r₀` to both sides gives the source's Analysis II.
+In Lemma 8 the source uses the monopoly quantiles and the cuts selected by Algorithm 4,
+with `r₀ + ∑ᵢ rᵢ(zᵢ) = 1`. The separate value-one buyer of §3.1 makes equation (19) in
+Appendix C.3 an inequality for the loss integrated over `(1, ∞)`, not `(0, ∞)`. The old product
+tail minus the shifted product tail is nonnegative pointwise on `(0, ∞)`. Its integral over
+`(1, ∞)` is therefore at most its full integral. Restriction and endpoint normalization together
+give (19); normalization alone does not change the lower limit.
 
 The proof compares the integrands pointwise (`Pr[Φ̃ᵢ ≥ x] ≤ Pr[Φᵢ ≥ x]` for `x > 0`,
 `virtualQuantile_shift_le`) and integrates the difference exactly
@@ -180,8 +184,12 @@ with `0 < aᵢ < 1`, and let `0 ≤ zᵢ ≤ aᵢ`. Then
 `∑ᵢ rᵢ(zᵢ) + ∫_{(0,∞)} (1 - ∏ᵢ (1 - Pr[Φ̃ᵢ ≥ x])) dx`, where `Φᵢ` and `Φ̃ᵢ` have the virtual laws
 of `rᵢ` and `shift rᵢ aᵢ zᵢ`.
 
-Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Lemma 8, Analysis II (Appendix C.3),
-where `r₀ + ∑ᵢ rᵢ(zᵢ) = 1` and the terms `rᵢ(zᵢ)` join the special buyer’s endpoint revenue. -/
+Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Lemma 8, Analysis II (Appendix C.3).
+The paper uses monopoly quantiles and Algorithm 4's cuts, with `r₀ + ∑ᵢ rᵢ(zᵢ) = 1`. Its
+separate value-one buyer (§3.1) gives equation (19) a lower integration limit of one. The old
+product tail minus the shifted product tail is nonnegative on `(0, ∞)`, so restricting that loss
+to `(1, ∞)` can only reduce it; under the endpoint normalization the full-tail inequality shown
+here therefore implies (19). -/
 theorem sum_add_integral_virtualLaw_le_shift {n : ℕ} {r : Fin n → ℝ → ℝ} {a z : Fin n → ℝ}
     (hr : ∀ i, ConcaveOn ℝ (Icc 0 1) (r i)) (hc : ∀ i, ContinuousOn (r i) (Icc 0 1))
     (h0 : ∀ i, 0 ≤ r i 0) (ha0 : ∀ i, 0 < a i) (ha1 : ∀ i, a i < 1)
