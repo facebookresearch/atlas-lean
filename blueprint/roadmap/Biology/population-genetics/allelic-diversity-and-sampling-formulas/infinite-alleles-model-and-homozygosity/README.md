@@ -11,7 +11,7 @@
 - [Kimura–Crow limit](tendsto-eq-homozygosity.md)
 - [Limit $\theta/(1+\theta)$ of the equilibrium heterozygosity](tendsto-one-sub-eq-homozygosity.md)
 
-- [Identity in state under the stepwise mutation model](stepwise-mutation-model-homozygosity.md)
+- [Identity in state of two genes under the stepwise mutation model](identity-in-state-under-stepwise-mutation.md)
 
 - [Stationary identity by descent in the circular stepping-stone model](circular-stepping-stone-model-exact-stationary-i.md)
 
