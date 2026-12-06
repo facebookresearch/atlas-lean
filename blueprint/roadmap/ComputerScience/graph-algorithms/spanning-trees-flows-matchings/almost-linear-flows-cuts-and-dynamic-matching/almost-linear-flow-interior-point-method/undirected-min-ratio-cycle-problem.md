@@ -8,7 +8,9 @@ $$
 
 When $G$ is a forest its only circulation is $\mathbf{0}$, the ratio is undefined, and the answer is that no cycle exists. The problem is undirected: coordinates of $\mathbf{\Delta}$ may have either sign, so the optimum is at most $0$ (replace $\mathbf{\Delta}$ by $-\mathbf{\Delta}$); it is attained, since the ratio is invariant under positive scaling and the circulations with $\|\mathbf{L}\mathbf{\Delta}\|_1 = 1$ form a compact set. For $\kappa \in (0, 1]$, a circulation $\mathbf{\Delta}$ is a $\kappa$-approximate minimum-ratio cycle if its ratio is at most $\kappa$ times the optimum. It is an undirected analogue of the minimum cycle mean problem, which minimizes the average cost of a directed cycle.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Oriented incidence matrix of a multigraph](../../../../../GraphTheory/algebraic-graph-theory/part-01/oriented-incidence-matrices/oriented-incidence.md)
 
