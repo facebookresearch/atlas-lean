@@ -43,10 +43,8 @@ def rtreeClusters {X : Type*} [DecidableEq X] : RTree X → List (Finset X)
   | .leaf x => [{x}]
   | .node _ l _ r => (rtreeLeafset l ∪ rtreeLeafset r) :: (rtreeClusters l ++ rtreeClusters r)
 
-/-- The split set of an unrooted tree: both sides of the bipartition induced by every edge.
-All rooted representations of one unrooted leaf-labelled phylogeny — differing by child
-swaps or by the choice of root edge — have the same split set, so reconstruction success
-and maximum-likelihood output are stated with this quotient. -/
+/-- The split set of an unrooted tree `T`: for every leaf-label set `C` in `rtreeClusters` of
+`T.left` or of `T.right`, both `C` and its complement `Cᶜ`. -/
 def utreeSplitSet {n : ℕ} (T : UTree (Fin n)) : Finset (Finset (Fin n)) :=
   ((rtreeClusters T.left ++ rtreeClusters T.right).flatMap fun C => [C, Cᶜ]).toFinset
 
@@ -60,7 +58,7 @@ def utreeEdgeLengths {X : Type*} (T : UTree X) : List ℝ :=
   T.len :: (rtreeEdgeLengths T.left ++ rtreeEdgeLengths T.right)
 
 /-- A phylogeny on `n` taxa: an unrooted binary tree whose leaf labels are exactly the
-elements of `Fin n`, each occurring once. Every internal vertex then has degree three. -/
+elements of `Fin n`, each occurring once. -/
 def IsPhylogeny {n : ℕ} (T : UTree (Fin n)) : Prop :=
   T.labels.Nodup ∧ ∀ a : Fin n, a ∈ T.labels
 
@@ -70,9 +68,7 @@ def regPhylo (f g Δ : ℝ) (n : ℕ) : Set (UTree (Fin n)) :=
   {T | IsPhylogeny T ∧
     ∀ w ∈ utreeEdgeLengths T, f ≤ w ∧ w ≤ g ∧ ∃ m : ℕ, w = (m : ℝ) * Δ}
 
-/-- The Kesten–Stigum threshold `g* = ln √2`. On a binary tree with branch length `g`, the
-second eigenvalue `θ = e^{-g}` of the transition matrix satisfies `2θ² > 1` exactly when
-`g < g*`. -/
+/-- The Kesten–Stigum threshold `g* = ln √2`. -/
 noncomputable def kestenStigumThreshold : ℝ := Real.log (Real.sqrt 2)
 
 /-- Flip probability along an edge of weight `w` under the two-state symmetric
@@ -90,12 +86,15 @@ noncomputable def boolPMF (p : ℝ) : PMF Bool :=
       (sub_nonneg.mpr (min_le_right _ _)), add_sub_cancel]
     exact ENNReal.ofReal_eq_one.mpr rfl)
 
-/-- State at the child end of an edge of weight `w`, given the parent state `b`. -/
+/-- The law of the state at the child end of an edge of weight `w`, given the parent state
+`b`: `b` flipped with probability `cfnFlip w = (1 - e^{-w}) / 2`. -/
 noncomputable def edgeStep (w : ℝ) (b : Bool) : PMF Bool :=
   (boolPMF (cfnFlip w)).bind fun flip => PMF.pure (b.xor flip)
 
-/-- Cavender–Farris–Neyman distribution over full leaf-label assignments on a rooted
-subtree, given the state at its root. Each side contributes the states of its own leaves. -/
+/-- Given the state `b` at the root of a rooted subtree, the law of its leaf states: a leaf
+takes `b`; at a node with children `l` and `r` on edges of weights `a` and `b'`, each child's
+state is drawn by `edgeStep` from `b`, and the leaves of `l` and of `r` take their states from
+those subtrees' laws, drawn independently. -/
 noncomputable def rtreeLeafLaw {X : Type*} [DecidableEq X] (t : RTree X) (b : Bool) :
     PMF (X → Bool) :=
   match t with
@@ -108,9 +107,9 @@ noncomputable def rtreeLeafLaw {X : Type*} [DecidableEq X] (t : RTree X) (b : Bo
     PMF.pure fun x => if x ∈ l.leaves.map Prod.fst then fl x else fr x
 
 /-- The Cavender–Farris–Neyman leaf-state distribution `𝓓_l[T]`: a uniform state in
-`{-1, +1}` (here `Bool`) at the root, propagated toward the leaves with per-edge flip
-probability `cfnFlip`, projected to the leaf labels. The root is placed at the root edge;
-the source shows the choice of root does not affect this distribution. -/
+`{-1, +1}` (here `Bool`) at the root of `T.left`, and the state at the root of `T.right` drawn
+by `edgeStep` across the edge of weight `T.len`; each side's leaves then take their states
+from `rtreeLeafLaw`, drawn independently. -/
 noncomputable def leafLaw {X : Type*} [DecidableEq X] (T : UTree X) : PMF (X → Bool) :=
   (boolPMF (1 / 2)).bind fun bl =>
   (edgeStep T.len bl).bind fun br =>
@@ -124,8 +123,7 @@ noncomputable def datasetLaw {n : ℕ} (T : UTree (Fin n)) (k : ℕ) :
   Measure.pi fun _ : Fin k => (leafLaw T).toMeasure
 
 /-- A phylogenetic reconstruction method: for each leaf count `n` and sequence length `k`,
-a map from alignments to leaf-labelled topologies, recorded as split sets. Every output
-type is inhabited (by the empty split set), including at leaf counts with no phylogeny. -/
+a map from alignments to leaf-labelled topologies, recorded as split sets. -/
 abbrev ReconMethod : Type :=
   ∀ (n k : ℕ), (Fin k → (Fin n → Bool)) → Finset (Finset (Fin n))
 
@@ -140,16 +138,15 @@ leaf count `n`: every regular phylogeny is reconstructed with probability at lea
 def SolvesWith (Ψ : ReconMethod) (f g Δ δ : ℝ) (n k : ℕ) : Prop :=
   ∀ T ∈ regPhylo f g Δ n, successProb Ψ T k ≥ 1 - δ
 
-/-- The negative log-likelihood `ℒ_T` of an alignment (the source's (2)), totalized where
-Lean's `Real.log` and `ENNReal.toReal` are. -/
+/-- The negative log-likelihood `ℒ_T(data) = -∑ᵢ log P_T(data i)` of an alignment, with
+`P_T = leafLaw T` and `log 0 = 0` (the source's (2)). -/
 noncomputable def negLogLik {n k : ℕ} (T : UTree (Fin n))
     (data : Fin k → (Fin n → Bool)) : ℝ :=
   -∑ i, Real.log ((leafLaw T) (data i)).toReal
 
 /-- A maximum-likelihood estimator over `𝕐^{(n)}_{f,g}[Δ]` at leaf counts `2 ≤ n`: it
 outputs the split set of a minimizer of the negative log-likelihood, breaking ties
-arbitrarily. Below two leaves there is no regular phylogeny, so the estimator is
-unconstrained there. -/
+arbitrarily, and is unconstrained below two leaves. -/
 def IsMaxLikelihood (Ψ : ReconMethod) (f g Δ : ℝ) : Prop :=
   ∀ (n k : ℕ) (data : Fin k → (Fin n → Bool)), 2 ≤ n →
     ∃ T ∈ regPhylo f g Δ n, Ψ n k data = utreeSplitSet T ∧
@@ -162,16 +159,16 @@ where `g*` is the Kesten–Stigum threshold. For every maximum-likelihood estima
 (a minimizer of the likelihood over `𝕐^{(n)}_{f,g}[Δ]`, ties broken arbitrarily),
 `⌈κ * log n⌉₊` i.i.d. sites suffice to solve the reconstruction problem at every leaf
 count `n ≥ 2` when `g < g*`, for some constant `κ`, and `n ^ K` sites suffice when
-`g ≥ g*`, for some `K : ℕ`. The hypotheses that `f` and `g` are multiples of `Δ` and
-that `δ < 1` are the source's standing assumptions (Definitions 2.2 and 2.4).
+`g ≥ g*`, for some `K : ℕ`. That `f` and `g` are multiples of `Δ` is the source's standing
+assumption (Definition 2.2); the source fixes a small `δ > 0`, here `0 < δ < 1`.
 Reconstruction success is compared up to unrooted leaf-labelled isomorphism via split
-sets. (Background, not formalized: the logarithmic rate is optimal up to constants for
-any method.)
+sets.
 
 Source: S. Roch and A. Sly, "Phase transition in the sample complexity of
 likelihood-based phylogeny inference", arXiv:1508.01964 (2015), Section 1 (prior bounds,
 Steel's conjecture and the Kesten–Stigum threshold), Section 2 (Definitions 2.1–2.4,
-equation (2), Theorem 1), Section 3 (combinatorial-vs-statistical distance bound),
+equation (2), Theorem 1), Section 2.3 (combinatorial-vs-statistical distance bound,
+Lemma 1),
 https://doi.org/10.48550/arXiv.1508.01964. Published version: Probability Theory and
 Related Fields 169 (2017), 3–62, https://doi.org/10.1007/s00440-017-0793-x. -/
 public theorem_wanted mlSeqLength_kestenStigum
