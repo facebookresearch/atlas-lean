@@ -1,12 +1,14 @@
 # Circle Borel geometric fixed points recover relative finite Tate
 
 For a prime $p$, let $q:B\mathbb T\to B(\mathbb T/C_p)$ be the quotient map and let $Y$ be any spectrum with continuous circle action. With $U_G$ the underlying Borel functor and $\beta_{\mathbb T}$ its right adjoint for the finite-family circle category, there is a natural equivalence
+
 $$
 U_{\mathbb T/C_p}\Phi^{C_p}\beta_{\mathbb T}Y\simeq
 \operatorname{cofib}\big(q_!Y\xrightarrow{\mathrm{Nm}_q}q_*Y\big)
 =Y^{tC_p}
 \quad\text{in }\operatorname{Fun}(B(\mathbb T/C_p),\mathrm{Sp}).
 $$
+
 In particular, the map $U_{\mathbb T/C_p}\Phi^{C_p}X\to(U_{\mathbb T}X)^{tC_p}$ is obtained by applying $U_{\mathbb T/C_p}\Phi^{C_p}$ to the unit $X\to\beta_{\mathbb T}U_{\mathbb T}X$. The $\mathbb T/C_p$-action on the right is the one from the quotient map $q$.
 
 ## Proof sketch
