@@ -11,12 +11,6 @@ Artstein-Avidan, Karasev and Ostrover prove, for the products $K\times K^\circ\s
 ## Depends on
 The standard symplectic form, open capacity ball and smooth topological embedding, and the interiors of the body and its polar.
 
-## Proof depends on
-A capacity obstruction for $c>4$ and a matching embedding construction from a nonsmooth symmetric body and its polar.
-
-## Expansion
-State non-squeezing or the suitable capacity bound in this normalization, construct the subcritical embeddings first for the smooth model, and justify extension by approximation without asserting that the supremum is attained.
-
 ## Sources
 
 - S. Artstein-Avidan, R. Karasev and Y. Ostrover, "From symplectic measurements to the Mahler conjecture", *Duke Math. J.* 163 (2014), 2003–2022, <https://doi.org/10.1215/00127094-2794999>. Locators and quotations are those of arXiv:1303.4197v2, <https://arxiv.org/abs/1303.4197>.

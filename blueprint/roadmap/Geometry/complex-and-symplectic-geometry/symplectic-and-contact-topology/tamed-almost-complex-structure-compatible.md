@@ -4,7 +4,7 @@ Let $X$ be a compact connected Hausdorff second-countable smooth real four-manif
 
 The statement that every such $J$ which is tamed by a symplectic form is compatible with some symplectic form is Donaldson's tamed-to-compatible question.
 
-The question keeps the same $J$; it does not prescribe the cohomology class of the compatible form or assume that $J$ is integrable.
+The question keeps the same $J$; it does not prescribe the cohomology class of the compatible form or assume that $J$ is integrable. The page assumes that $X$ is connected, Hausdorff and second-countable.
 
 ## Remarks
 
@@ -20,14 +20,6 @@ OpenAI's manuscript "Taming implies compatibility on four-manifolds" (October 6,
 
 - [Exterior derivative model](../weinstein-conjecture/is-exterior-derivative.md)
 - Smooth alternating tangent forms, pullback closure, fibrewise nondegeneracy, smooth almost-complex structures.
-
-## Proof depends on
-
-- Construction of a closed positive $J$-invariant form under the taming hypothesis.
-
-## Expansion
-
-Identify the chartwise and intrinsic exterior derivatives, then factor the construction so the closure, $J$-invariance and strict positivity are proved for the same form.
 
 ## Sources
 

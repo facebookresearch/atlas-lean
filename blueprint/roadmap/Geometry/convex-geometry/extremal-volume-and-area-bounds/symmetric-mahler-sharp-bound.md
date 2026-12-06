@@ -2,7 +2,7 @@
 
 Let $n\geq1$ and let $K\subseteq\mathbb R^n$ be compact, convex, symmetric about the origin and have nonempty interior. Write $K^\circ=\{y:\sum_{i=1}^n y_ix_i\leq1\text{ for every }x\in K\}$ for its polar body, and $|K|$, $|K^\circ|$ for their coordinate Lebesgue volumes.
 
-Mahler's conjecture asserts that $|K|\,|K^\circ|\geq4^n/n!$ for every such $K$ and every $n\ge1$.
+The symmetric Mahler conjecture asserts that $|K|\,|K^\circ|\geq4^n/n!$ for every such $K$ and every $n\ge1$.
 
 ## Remarks
 
@@ -14,14 +14,6 @@ OpenAI's manuscript "The symmetric Mahler conjecture and its equality cases" (Se
 
 ## Depends on
 - [Polar set](../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set.md).
-
-The coordinate dot product and measure must agree with their Euclidean model; symmetry and interior nonemptiness put the origin in the interior.
-
-## Proof depends on
-A sharp factorial-normalized lower bound, not merely an absolute positive base smaller than $4$.
-
-## Expansion
-Expose the dimension-dependent lower-bound argument and check its base case and volume transformations. Separate the lower bound from classification of the equality cases.
 
 ## Sources
 

@@ -2,7 +2,7 @@
 
 Let $Q=\{[z]\in\mathbb CP^4:\sum_{i=0}^4z_i^2=0\}$, with the Fubini–Study form restricted to $Q$. In the unit isotropic cone model, horizontal lifts $v$ satisfy $\sum\overline z_i v_i=\sum z_i v_i=0$, and $\omega(v,w)=2\operatorname{Im}\sum\overline v_iw_i$. A Hamiltonian diffeomorphism $\phi$ of $Q$ is the time-one map of a Hamiltonian path, specified by smooth forward and inverse lifts of the isotopy to the unit cone, equivariant under phase, with smooth phase-invariant Hamiltonian and $\iota_{X_t}\omega=dH_t$ on horizontal vectors, starting at the identity and projecting to $\phi$ at time one. Fixed points may be degenerate.
 
-The statement that every Hamiltonian diffeomorphism $\phi$ of $Q$ satisfies $|\mathrm{Fix}(\phi)|\ge\mathrm{Crit}(Q)$ and $|\mathrm{Fix}(\phi)|\ge CL(Q,\mathbb Q)$ is the case of $Q$ of Conjectures 1.4 and 1.6 in Golovko's survey of variants of Arnold's conjecture.
+The statement that every Hamiltonian diffeomorphism $\phi$ of $Q$ satisfies $|\mathrm{Fix}(\phi)|\ge\mathrm{Crit}(Q)$ and $|\mathrm{Fix}(\phi)|\ge CL(Q,\mathbb Q)$ is the case of $Q$ of Conjectures 1.4 and 1.6 in Golovko's survey of variants of Arnold's conjecture. The page assumes rational coefficients for the cup length.
 
 Here $\mathrm{Crit}(Q)$ is the least number of critical points of a smooth real function on $Q$, and $CL(Q,\mathbb Q)$ is the largest $k+1$ for which there are classes $\alpha_1,\dots,\alpha_k\in H^{\ge1}(Q;\mathbb Q)$ with $\alpha_1\cup\cdots\cup\alpha_k\ne0$.
 

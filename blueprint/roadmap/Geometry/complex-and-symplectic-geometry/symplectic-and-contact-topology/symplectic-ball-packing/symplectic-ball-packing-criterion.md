@@ -16,15 +16,6 @@ OpenAI's manuscript "Symplectic Ball Packings in Higher Dimensions" (September 2
 
 - Standard symplectic balls and neighborhood-wise symplectic embeddings.
 
-## Proof depends on
-
-- [Necessary inequalities](symplectic-ball-packing-necessary-inequalities.md)
-- Construct a packing of neighborhoods under both strict inequalities.
-
-## Expansion
-
-Use exactly the same capacity and closed-image model in both directions; give the construction separately from necessity.
-
 ## Sources
 
 - K. Siegel and Y. Yao, "On symplectic packing problems in higher dimensions", *Math. Ann.* 392 (2025), 5361–5392, <https://doi.org/10.1007/s00208-025-03221-7>. Locators and quotations are those of arXiv:2312.13224v1, <https://arxiv.org/abs/2312.13224>.
