@@ -20,14 +20,6 @@ where $s$ is a sum of squares and the $g_i, h_j$ are arbitrary polynomials, with
 
 The two forms differ at a fixed degree budget. Writing $f = 0$ as the inequalities $f \ge 0$ and $-f \ge 0$ gives $f$ the multiplier $q_+ - q_-$ with $q_\pm \in \Sigma^2_{d - \deg f}$, and since sums of squares have even degree this has degree at most $2\lfloor (d - \deg f)/2 \rfloor$: for $f = x_1$ and $d = 2$ the multiplier must be a constant, whereas the equational form allows the term $x_2 \cdot x_1$. A statement about SoS degree on equations names the form it uses.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Noah Fleming, Pravesh Kothari, Toniann Pitassi, "Semialgebraic proofs and efficient algorithm design", *Foundations and Trends in Theoretical Computer Science* 14(1-2), 2019, https://doi.org/10.1561/0400000086; numbering of ECCC report TR19-106, revision 3, 2020 (Definitions 3.54 and 3.55 and the complexity measures after them: the inequality form with sum-of-squares multipliers).
