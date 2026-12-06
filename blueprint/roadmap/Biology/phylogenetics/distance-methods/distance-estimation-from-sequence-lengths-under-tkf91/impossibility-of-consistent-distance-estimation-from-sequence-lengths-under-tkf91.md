@@ -14,7 +14,7 @@ $$
 
 Rescale time so that $\mu=1$. Along a branch of length $t$, each of the $M$ initial sites independently leaves a geometric-like family of descendants whose total has mean $\beta(\lambda,t)=e^{-(1-\lambda)t}$ and variance $\sigma^2(\lambda,t)=\frac{1+\lambda}{1-\lambda}e^{-(1-\lambda)t}\big(1-e^{-(1-\lambda)t}\big)$, both bounded away from $0$ and $\infty$ as $\lambda\to1$ for fixed $t$. With the root length $M$ of order $1/(1-\lambda)$, a Berry–Esseen bound uniform in $\lambda$ shows each leaf length is approximately normal with mean $M\beta$ and spread $\sigma\sqrt M$. Since $\beta\to1$ as $\lambda\to1$ for any fixed $t$, the two heights produce leaf-length distributions whose centres differ by $o(\sigma\sqrt M)$, and explicit local lower bounds on the transition probabilities over windows of width $\sqrt M$ give a uniform overlap between $\mathcal L_1$ and $\mathcal L_2$. Lengths alone therefore carry asymptotically too little information about divergence time, in contrast with full sequences, from which TKF91 parameters and phylogeny are identifiable.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Berry–Esseen theorem](../../../../Probability/central-limit-theorems/berry-esseen-theorem/berry-esseen-bound/berry-esseen.md)
 
