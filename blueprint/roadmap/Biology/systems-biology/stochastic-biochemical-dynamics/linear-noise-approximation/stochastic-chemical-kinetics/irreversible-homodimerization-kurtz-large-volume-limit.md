@@ -17,14 +17,14 @@ $$\lim_{V \to \infty} \mathbb{P}\left(\sup_{0 \le t \le T} \left|\frac{N_A^V(t)}
 ## Depends on
 
 - [Irreversible homodimerization reaction network](irreversible-homodimerization-network.md)
-- [Stochastic mass-action propensity at system size N](../../../../Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/mass-action-propensity.md)
-- [Kurtz's law of large numbers for stochastic mass-action kinetics](../../../../Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/tendsto-measure-deviation-mass-action.md)
+- [Stochastic mass-action propensity at system size N](../../../../../Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/mass-action-propensity.md)
+- [Kurtz's law of large numbers for stochastic mass-action kinetics](../../../../../Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/tendsto-measure-deviation-mass-action.md)
 
 ## Proof depends on
 
 - [Irreversible homodimerization reaction network](irreversible-homodimerization-network.md)
-- [Stochastic mass-action propensity at system size N](../../../../Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/mass-action-propensity.md)
-- [Kurtz's law of large numbers for stochastic mass-action kinetics](../../../../Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/tendsto-measure-deviation-mass-action.md)
+- [Stochastic mass-action propensity at system size N](../../../../../Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/mass-action-propensity.md)
+- [Kurtz's law of large numbers for stochastic mass-action kinetics](../../../../../Chemistry/chemical-kinetics/kurtz-s-law-of-large-numbers-for-reaction-networ/tendsto-measure-deviation-mass-action.md)
 
 ## Sources
 

@@ -14,7 +14,7 @@ subject to an initial probability distribution $P(\cdot, 0) = \mu_0$ with $\sum_
 
 ## Depends on
 
-- [Chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
+- [Chemical reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
 
 ## Proof depends on
 

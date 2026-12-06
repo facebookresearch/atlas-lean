@@ -19,12 +19,12 @@ and for a heterodimerization propensity proportional to $X_i X_j$ ($i \ne j$),
 
 $$\mathbb{E}[X_i X_j] - \mathbb{E}[X_i]\,\mathbb{E}[X_j] = \operatorname{Cov}(X_i, X_j).$$
 
-So the mean equation closes onto the mass-action ODE at time $t$ exactly when these gaps vanish at $t$; for example, the homodimer gap is zero when $X_i(t)$ is Poisson.
+So if these gaps vanish at time $t$, the mean equation agrees there with the mass-action vector field; for example, the homodimer gap is zero when $X_i(t)$ is Poisson.
 
 ## Depends on
 
 - [Chemical master equation for stochastic reaction networks](chemical-master-equation.md)
-- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
+- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Proof depends on
 

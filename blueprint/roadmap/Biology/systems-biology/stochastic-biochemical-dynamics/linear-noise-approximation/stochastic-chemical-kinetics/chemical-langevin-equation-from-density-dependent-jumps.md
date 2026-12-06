@@ -15,7 +15,7 @@ Equivalently, its drift vector is $F(x) = \sum_{j=1}^r \zeta_j \rho_j(x)$ and it
 ## Depends on
 
 - [Chemical master equation for stochastic reaction networks](chemical-master-equation.md)
-- [Linear noise approximation of density-dependent reaction networks](../linear-noise-approximation/linear-noise-approximation-of-density-dependent-reaction-networks.md)
+- [Linear noise approximation of density-dependent reaction networks](../linear-noise-approximation-of-density-dependent-reaction-networks.md)
 
 ## Proof depends on
 

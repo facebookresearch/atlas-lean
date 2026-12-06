@@ -1,42 +1,27 @@
-# Validity criterion and Padé approximation of the total QSSA
+# Tzafriri's validity parameter and the Padé approximant of the total QSSA
 
-The total QSSA complex root $c_{\mathrm{tQSS}}(\bar{s})$ lies in $[0, \min(e_0, \bar{s})]$ for all $\bar{s} \ge 0$, its Padé approximant $e_0 \bar{s} / (e_0 + K_M + \bar{s})$ bounds it from below, and the Borghans–de Boer–Segel parameter $\varepsilon_{\mathrm{BdBS}}$ gives a sufficient condition for its validity.
+Tzafriri's parameter, whose smallness is a sufficient condition for the uniform validity of the total quasi-steady-state approximation, is bounded by a constant that does not depend on the enzyme or substrate concentrations.
 
-**Setting.** Consider the total-substrate Michaelis–Menten system with $k_1, k_2 > 0$, $k_{-1} \ge 0$, $K_M = (k_{-1} + k_2)/k_1 > 0$, catalytic constant $K_c = k_2 / k_1 > 0$, total enzyme $e_0 > 0$, and initial total substrate $s_0 > 0$. Define the **Padé approximant** and the **Borghans–de Boer–Segel parameter** by
+**Setting.** Consider the [total-substrate Michaelis–Menten system](total-substrate-michaelis-menten-system.md) with $k_1, k_2 > 0$, $k_{-1} \ge 0$ and $K_M = (k_{-1} + k_2)/k_1 > 0$, total enzyme $e_0 > 0$ and total substrate $s_T = s(0) + c(0) > 0$. Following Ciliberto et al., define the **Padé approximant** of the total QSSA complex concentration (Eq. (5)), so named by Borghans, de Boer and Segel, and **Tzafriri's parameter**
 
-$$c_{\mathrm{Pad\acute{e}}}(\bar{s}) = \frac{e_0 \bar{s}}{e_0 + K_M + \bar{s}}, \qquad \varepsilon_{\mathrm{BdBS}} = \frac{K_c\, e_0}{(e_0 + K_M + s_0)^2}.$$
+$$c_{\mathrm{Pad\acute{e}}}(\bar{s}) = \frac{e_0 \bar{s}}{K_M + e_0 + \bar{s}}, \qquad \varepsilon(e_0, s_T) = \frac{k_2}{2 k_1 s_T}\left(\frac{1}{\sqrt{1 - r}} - 1\right), \quad r = \frac{4 e_0 s_T}{(K_M + e_0 + s_T)^2}.$$
 
-The condition $\varepsilon_{\mathrm{BdBS}} \ll 1$ is the sufficient condition for the validity of the tQSSA derived by Borghans, de Boer and Segel (1996), in the form given by Kumar and Josić (2011, eq. (2.14)). It is not Tzafriri's parameter.
+Tzafriri derived $\varepsilon(e_0, s_T) \ll 1$ as a sufficient condition for the uniform validity of the tQSSA (Ciliberto et al., Eq. (3)).
 
-**Theorem (Bounds of the tQSSA).**
+**Theorem (Tzafriri, as stated by Ciliberto et al., Eq. (4)).** For all $e_0, s_T > 0$,
 
-1. **Discriminant positivity and physical bounds:** For every $\bar{s} \ge 0$,
+$$\varepsilon(e_0, s_T) \le \varepsilon(K_M, 0) = \frac{1}{4}\left(1 + \frac{k_{-1}}{k_2}\right)^{-1},$$
 
-$$(e_0 + K_M + \bar{s})^2 - 4 e_0 \bar{s} = (e_0 - \bar{s})^2 + 2 K_M(e_0 + \bar{s}) + K_M^2 > 0,$$
-
-and $0 \le c_{\mathrm{tQSS}}(\bar{s}) \le \min(e_0, \bar{s})$ with strict inequalities for $\bar{s} > 0$.
-
-2. **Padé comparison:** Defining $\eta(\bar{s}) = 4 e_0 \bar{s} / (e_0 + K_M + \bar{s})^2 \in [0, 1)$, one has
-
-$$c_{\mathrm{tQSS}}(\bar{s}) = \frac{2}{1 + \sqrt{1 - \eta(\bar{s})}}\, c_{\mathrm{Pad\acute{e}}}(\bar{s}),$$
-
-hence for every $\bar{s} > 0$,
-
-$$c_{\mathrm{Pad\acute{e}}}(\bar{s}) \le c_{\mathrm{tQSS}}(\bar{s}) < 2\, c_{\mathrm{Pad\acute{e}}}(\bar{s}),$$
-
-with $c_{\mathrm{tQSS}} / c_{\mathrm{Pad\acute{e}}} \to 1$ as $\eta \to 0$.
+where $\varepsilon(K_M, 0)$ is the limit of $\varepsilon(K_M, s_T)$ as $s_T \to 0^+$.
 
 ## Depends on
 
 - [Total-substrate reformulation of Michaelis–Menten kinetics](total-substrate-michaelis-menten-system.md)
-- [Segel–Slemrod small parameter](../michaelis-menten-kinetics-and-the-quasi-steady-s/the-michaelis-menten-qssa-contract-small-paramet/qssa-epsilon.md)
 
 ## Proof depends on
 
-- [Total-substrate reformulation of Michaelis–Menten kinetics](total-substrate-michaelis-menten-system.md)
+None.
 
 ## Sources
 
-- J. A. M. Borghans, R. J. de Boer, and L. A. Segel, "Extending the quasi-steady state approximation by changing variables", *Bulletin of Mathematical Biology* 58(1) (1996), 43–63, Secs. 2–3, Eqs. (11)–(18). <https://doi.org/10.1007/bf02458281>
-- A. Kumar and K. Josić, "Reduced models of networks of coupled enzymatic reactions", arXiv:1101.1104 (2011), eq. (2.14). <https://arxiv.org/abs/1101.1104>
-- A. R. Tzafriri, "Michaelis–Menten kinetics at high enzyme concentrations", *Bulletin of Mathematical Biology* 65(6) (2003), 1111–1129, Sec. 2, Eqs. (14)–(25). <https://doi.org/10.1016/S0092-8240(03)00059-4>
+- C. Ciliberto, F. Capuani and J. J. Tyson, "Modeling networks of coupled enzymatic reactions using the total quasi-steady state approximation", *PLoS Computational Biology* 3(3) (2007), e45, section "The Total QSSA for Enzyme-Catalyzed Reactions", Eqs. (3)–(5). <https://doi.org/10.1371/journal.pcbi.0030045>
