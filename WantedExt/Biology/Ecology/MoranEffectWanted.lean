@@ -47,21 +47,25 @@ namespace WantedExt.Biology.Ecology.MoranEffectWanted
 
 open MeasureTheory ProbabilityTheory
 
-/-- Pearson correlation coefficient of two real-valued random variables:
-`Cov(X, Y) / √(Var X * Var Y)`. Mathlib provides `variance` and `covariance` but no
-correlation primitive, so this is defined here for the Moran statement. -/
+-- Mathlib provides `variance` and `covariance` but no correlation primitive, so this is
+-- defined here for the Moran statement.
+/-- Pearson correlation coefficient of two real random variables,
+$\operatorname{Cov}(X, Y) / \sqrt{\operatorname{Var} X \, \operatorname{Var} Y}$, taken to be $0$
+when $\operatorname{Var} X \, \operatorname{Var} Y = 0$. -/
 noncomputable def correlation {Ω : Type*} [MeasurableSpace Ω] (X Y : Ω → ℝ)
     (μ : Measure Ω) : ℝ :=
   cov[X, Y; μ] / Real.sqrt (Var[X; μ] * Var[Y; μ])
 
 /-- **Moran theorem for linear autoregressive populations** (Moran 1953) with the
-**interacting-drivers corollary** (Sheppard et al. 2019, Appendix S1). Two populations with
-identical linear density dependence satisfy, in the stationary regime,
-`Var xₙ = σₙ² / (1 - a²)`, `Cov(x₁, x₂) = c₁₂ / (1 - a²)` and
+**interacting-drivers corollary** (Sheppard et al. 2019, Appendix S1). Let
+`xₙ(t+1) = a xₙ(t) + εₙ(t)`, `n = 1, 2`, with `|a| < 1`, where the noise vectors
+`(ε₁(t), ε₂(t))`, `t ∈ ℤ`, are i.i.d. with mean zero, variances `σₙ² > 0` and covariance
+`c₁₂`, and let `x` have mean zero and time-independent variances and cross-covariance (the
+stationary regime). Then `Var xₙ = σₙ² / (1 - a²)`, `Cov(x₁, x₂) = c₁₂ / (1 - a²)` and
 `Corr(x₁(t), x₂(t)) = Corr(ε₁(t), ε₂(t))`. If moreover each driver is a combination
 `εₙ = u αₙ + w βₙ` of mean-zero variables with `(α₁, α₂, β₁, β₂)(t)` i.i.d. over `t`,
 then `Var εₙ` expands by covariance bilinearity and `Corr(x₁, x₂)` is the displayed
-quotient, whose cross-covariance interaction terms can raise or lower the synchrony.
+quotient.
 
 Sources: P. A. P. Moran, Austral. J. Zool. 1 (1953), 291-298; L. W. Sheppard et al., PLoS
 Comput. Biol. 15 (2019), e1006744, https://doi.org/10.1371/journal.pcbi.1006744. -/
