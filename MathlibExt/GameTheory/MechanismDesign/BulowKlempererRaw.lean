@@ -18,13 +18,20 @@ import Mathlib.Tactic.Linarith
 For independent bidders with a common nonnegative law and a concave raw revenue curve,
 no-reserve Vickrey with one extra bidder earns at least the revenue of every feasible Bayesian
 incentive-compatible, interim individually rational mechanism in the stated class. Neither
-absolute continuity nor a finite first moment is required. The payoff comparison is in
+absolute continuity nor a finite first moment is required. The revenue comparison is in
 expectation and need not be strict. This version of the independent-private-value
 Bulow–Klemperer theorem (Bulow and Klemperer 1996; Roughgarden, CS364A Lecture 6,
 Theorem 4.1) uses raw regularity and allows atoms, laws without a density, and infinite
 means. It does not automatically extend the compact-report mechanism class: it requires
 integrable payment slices at every nonnegative report and incentive compatibility for
 almost every true type against every such report.
+
+## References
+
+* J. Bulow and P. Klemperer, "Auctions versus negotiations", *American Economic Review* 86(1)
+  (1996), 180–194, Section II.
+* T. Roughgarden, *CS364A: Algorithmic Game Theory*, Stanford University, Fall 2013,
+  Lecture 6, Theorem 4.1 (the independent-private-value, single-item comparison).
 -/
 
 @[expose] public section
@@ -47,8 +54,20 @@ variable {ν : Measure ℝ} [IsProbabilityMeasure ν]
 local notation "law" m => Measure.pi (fun _ : Fin m => ν)
 local notation "quantiles" m => Measure.pi (fun _ : Fin m => quantileLaw)
 
-/-- Participation and feasibility for a nonnegative report domain. The `∀ᵐ ... ∀ report`
-condition may not be replaced with a statement that is only almost everywhere in pairs. -/
+/-- **Admissible mechanisms with nonnegative reports.** For `m` bidders, write `P` for the
+product of `m` copies of `ν`. An allocation `p` and payment rule `x` satisfy these conditions:
+
+* Each `t ↦ p t i` is measurable. At every profile, `0 ≤ p t i ≤ 1` and `∑ i, p t i ≤ 1`.
+* Each `t ↦ x t i` is integrable under `P`, as is `t ↦ x (Function.update t i s) i` for every
+  nonnegative report `s`.
+* For each bidder and `ν`-almost every true type, truthful reporting gives at least the interim
+  utility of **every** nonnegative report against truthful others (Bayesian incentive
+  compatibility). A condition holding only almost everywhere in type–report pairs is weaker.
+* For each bidder and `ν`-almost every true type, truthful interim utility is nonnegative
+  (interim individual rationality).
+
+The incentive and participation conditions use the interim allocations and payments under `P`.
+The law and regularity hypotheses of the revenue comparison are separate from this structure. -/
 structure IsRawAdmissible (ν : Measure ℝ) (m : ℕ) (p x : (Fin m → ℝ) → Fin m → ℝ) : Prop where
   measurable_alloc : ∀ i, Measurable fun t => p t i
   alloc_mem : ∀ t i, p t i ∈ Set.Icc (0 : ℝ) 1
@@ -224,8 +243,19 @@ private theorem rawRevenue_le_of_alwaysSell (h0 : ν (Set.Iio 0) = 0) (hr : IsRe
       rw [integral_vickreyPrice_eq_rawSlope ν h0 hr n]
       exact congrArg _ (integral_highest_rawSlope ν h0 hr n)
 
-/-- Law-level Bulow–Klemperer for a raw-regular i.i.d. law, including unbounded values and
-atoms allowed by raw regularity. The expected comparison is weak and permits equality. -/
+/-- **One extra bidder bounds the mechanism's expected revenue.** Let `ν` be a probability law
+on `ℝ` with `ν (Iio 0) = 0`, whose raw revenue curve `q ↦ q * quantilePrice ν q` is concave on
+`(0, 1]`. For any number `n` of bidders and any allocation and payment rules `(p, x)` satisfying
+`IsRawAdmissible ν n`, the expected total payment under `n` independent draws from `ν` is at most
+the expected `vickreyPrice` in the no-reserve second-price auction with `n + 1` independent draws
+from the same law. This is an inequality of expectations, not of payments at every profile.
+It permits equality and does not assume a density or a finite marginal mean.
+
+Source: J. Bulow and P. Klemperer, "Auctions versus negotiations", *American Economic Review*
+86(1) (1996), 180–194, Section II; T. Roughgarden, *CS364A: Algorithmic Game Theory*, Stanford
+University, Fall 2013, Lecture 6, Theorem 4.1. These are sources for the competition comparison;
+here the law assumption is raw quantile-curve concavity and the mechanism class has the
+nonnegative report and integrability conditions in `IsRawAdmissible`. -/
 theorem raw_bulowKlemperer {n : ℕ} (h0 : ν (Set.Iio 0) = 0) (hr : IsRegular ν)
     {p x : (Fin n → ℝ) → Fin n → ℝ} (hM : IsRawAdmissible ν n p x) :
     (∫ t, ∑ i, x t i ∂(law n)) ≤ ∫ t, vickreyPrice t ∂(law (n+1)) := by
