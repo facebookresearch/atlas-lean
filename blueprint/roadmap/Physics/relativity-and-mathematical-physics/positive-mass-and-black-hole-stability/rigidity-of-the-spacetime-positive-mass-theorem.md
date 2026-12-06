@@ -1,22 +1,16 @@
 # Rigidity of the spacetime positive mass theorem
 
-A complete asymptotically flat spin initial data set obeying the dominant energy condition with vanishing ADM energy on some end embeds in Minkowski spacetime.
+A three-dimensional asymptotically flat initial data set obeying the dominant energy condition with vanishing ADM energy on some end embeds in Minkowski spacetime.
 
 ## Statement
 
-Let $(M, g, k)$ be a complete smooth asymptotically flat $n$-dimensional initial data set ($n \ge 3$) whose underlying manifold $M$ is spin (every orientable $3$-manifold is automatically spin). Define the matter energy density $\mu$ and momentum density $1$-form $J$ from the Einstein constraint operators by
+Let $(\Sigma, g, K)$ be a smooth initial data set on a $3$-manifold $\Sigma = \Sigma_{\mathrm{int}} \cup \bigcup_{i=1}^{I} \Sigma_i$ ($I < \infty$) with $\Sigma_{\mathrm{int}}$ compact and each end $\Sigma_i$ diffeomorphic to $\mathbb{R}^3 \setminus B(R_i)$, on which, for some $C > 0$ and $\alpha > \frac{1}{2}$ and with $r = |x|$,
 
 $$
-2\mu = R(g) + (\operatorname{tr}_g k)^2 - |k|_g^2, \qquad J = -\operatorname{div}_g k + d(\operatorname{tr}_g k).
+|g_{ij} - \delta_{ij}| + |r\,\partial_k g_{ij}| + |r\,K_{ij}| \le C r^{-\alpha}.
 $$
 
-Assume $(\mu, J) \in L^1(M)$ and the **dominant energy condition** holds pointwise everywhere on $M$:
-
-$$
-\mu \ge |J|_g.
-$$
-
-If the ADM energy $E = m_{\mathrm{ADM}}(g)$ vanishes on some end, then the ADM momentum $P = 0$, $\mu = 0$, $J = 0$, and $(M, g, k)$ isometrically embeds as a spacelike hypersurface with second fundamental form $k$ in $(n+1)$-dimensional flat Minkowski spacetime $\mathbb{R}^{1, n}$.
+Let $2\rho = R(g) + K^2 - K^{ij}K_{ij}$ and $J^k = D_l(K^{kl} - K g^{kl})$, and suppose that $\sqrt{g_{ij} J^i J^j} \le \rho \le C(1 + r)^{-3-\epsilon}$ for some $\epsilon > 0$. If the ADM energy $m$ of one of the ends vanishes, then $\rho \equiv J^i \equiv 0$, and there is an isometric embedding of $\Sigma$ into Minkowski spacetime $(\mathbb{R}^4, \eta)$ for which $K_{ij}$ is the extrinsic curvature of the image; the image is an asymptotically flat Cauchy surface of $(\mathbb{R}^4, \eta)$.
 
 ## Depends on
 
@@ -29,5 +23,4 @@ If the ADM energy $E = m_{\mathrm{ADM}}(g)$ vanishes on some end, then the ADM m
 
 ## Sources
 
-- R. Beig and P. T. Chruściel, "Killing vectors in asymptotically flat space-times. I. Asymptotically translational Killing vectors and the rigid positive energy theorem", *Journal of Mathematical Physics* 37 (1996), 1939–1961. https://doi.org/10.1063/1.531497, Theorem 1.3 (rigidity in the equality case $E = |P|$ and $E = 0$).
-- D. A. Lee, *Geometric Relativity*, Graduate Studies in Mathematics 201, AMS, 2019. https://doi.org/10.1090/gsm/201, Chapter 5, §§5.1–5.3, Theorem 5.2 (complete exposition of Witten's proof and rigidity).
+- R. Beig and P. T. Chruściel, "Killing vectors in asymptotically flat space-times. I. Asymptotically translational Killing vectors and the rigid positive energy theorem", *Journal of Mathematical Physics* 37 (1996), 1939–1961. https://doi.org/10.1063/1.531497, Theorem 4.1 (p. 19 of gr-qc/9510015v3).

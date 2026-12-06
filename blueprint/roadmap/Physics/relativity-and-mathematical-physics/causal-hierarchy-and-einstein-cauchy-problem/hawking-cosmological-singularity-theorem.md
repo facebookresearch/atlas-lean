@@ -2,7 +2,7 @@
 
 A spacetime obeying the timelike convergence condition that contains a compact spacelike hypersurface with uniformly negative future expansion $\theta \le -c < 0$ is future timelike geodesically incomplete, with an explicit proper-time upper bound.
 
-Let $(M, g)$ be a connected smooth time-oriented Lorentzian manifold of dimension $n \ge 2$ and signature $(-, +, \dots, +)$. Let $\Sigma \subset M$ be a smooth spacelike hypersurface without boundary with future-directed unit normal field $u$. The future expansion of $\Sigma$ is $\theta = \operatorname{tr}_{\bar g} k = \nabla_a u^a$, where $k(X, Y) = g(\nabla_X u, Y)$ is the second fundamental form of $\Sigma$ (so $\theta < 0$ means future-converging, and $\theta > 0$ means future-expanding).
+Let $(M, g)$ be a connected smooth time-oriented Lorentzian manifold of dimension $4$ and signature $(-, +, \dots, +)$. Let $\Sigma \subset M$ be a smooth spacelike hypersurface without boundary with future-directed unit normal field $u$. The future expansion of $\Sigma$ is $\theta = \operatorname{tr}_{\bar g} k = \nabla_a u^a$, where $k(X, Y) = g(\nabla_X u, Y)$ is the second fundamental form of $\Sigma$ (so $\theta < 0$ means future-converging, and $\theta > 0$ means future-expanding).
 
 **Theorem (Hawking 1967).** Assume that:
 
@@ -15,10 +15,10 @@ $$
 
 Then:
 
-- In case (a) (compact achronal spacelike $\Sigma$, without assuming $\Sigma$ is Cauchy), $(M, g)$ is future timelike geodesically incomplete: every future-directed timelike curve remaining inside the future Cauchy development $D^+(\Sigma)$ has proper length at most $(n - 1)/c$, and at least one future-inextendible timelike geodesic normal to $\Sigma$ is incomplete.
-- In case (b) ($\Sigma$ a smooth spacelike Cauchy hypersurface), every future-directed timelike curve starting on $\Sigma$ has proper length at most $(n - 1)/c$, so every future-directed timelike geodesic orthogonal to $\Sigma$ is future incomplete with length at most $(n - 1)/c$.
+- In case (a) (compact achronal spacelike $\Sigma$, without assuming $\Sigma$ is Cauchy), $(M, g)$ is future timelike geodesically incomplete: every future-directed timelike curve remaining inside the future Cauchy development $D^+(\Sigma)$ has proper length at most $3/c$, and at least one future-inextendible timelike geodesic normal to $\Sigma$ is incomplete.
+- In case (b) ($\Sigma$ a smooth spacelike Cauchy hypersurface), every future-directed timelike curve starting on $\Sigma$ has proper length at most $3/c$, so every future-directed timelike geodesic orthogonal to $\Sigma$ is future incomplete with length at most $3/c$.
 
-By time-reversal ($u \mapsto -u$, $\theta \mapsto -\theta$), if $\theta(p) \ge c > 0$ everywhere on a compact or Cauchy spacelike slice $\Sigma$ (a uniformly expanding universe), then $(M, g)$ is past timelike geodesically incomplete with proper-time bound $(n - 1)/c$.
+By time-reversal ($u \mapsto -u$, $\theta \mapsto -\theta$), if $\theta(p) \ge c > 0$ everywhere on a compact or Cauchy spacelike slice $\Sigma$ (a uniformly expanding universe), then $(M, g)$ is past timelike geodesically incomplete with proper-time bound $3/c$.
 
 ## Depends on
 
