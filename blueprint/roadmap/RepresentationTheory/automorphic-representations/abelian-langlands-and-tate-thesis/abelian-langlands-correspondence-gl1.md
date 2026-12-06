@@ -1,16 +1,16 @@
 # Abelian Langlands correspondence for GL₁
 
-For any number field $K$, the global reciprocity isomorphism $r_K \colon C_K \xrightarrow{\sim} W_K^{\mathrm{ab}}$ induces a canonical bijection between continuous one-dimensional complex representations of $W_K$ and continuous quasicharacters of $\mathrm{GL}_1(K) \backslash \mathrm{GL}_1(\mathbb{A}_K)$ preserving all local and global $L$- and $\varepsilon$-factors.
+For any number field $K$, the global reciprocity isomorphism $r_K \colon C_K \xrightarrow{\sim} W_K^{\mathrm{ab}}$ induces a canonical bijection between continuous one-dimensional complex representations of $W_K$ and continuous quasicharacters of $\mathrm{GL}_1(K) \backslash \mathrm{GL}_1(\mathbb{A}_K)$ that preserves the local $L$- and $\varepsilon$-factors at the finite places.
 
-Let $K$ be a number field with global Weil group $W_K$, idele class group $C_K = \mathrm{GL}_1(K) \backslash \mathrm{GL}_1(\mathbb{A}_K)$, and local Weil groups $W_{K_v}$ at all places $v$ of $K$. Fix a nontrivial continuous additive character $\psi = \prod_v \psi_v$ of $\mathbb{A}_K / K$.
+Let $K$ be a number field with global Weil group $W_K$, idele class group $C_K = \mathrm{GL}_1(K) \backslash \mathrm{GL}_1(\mathbb{A}_K)$, and local Weil groups $W_{K_v}$ at the finite places $v$ of $K$. Fix a nontrivial continuous additive character $\psi = \prod_v \psi_v$ of $\mathbb{A}_K / K$.
 
 **Theorem (Abelian Langlands correspondence for $\mathrm{GL}_1$).**
 
-1. **Local correspondence.** At every place $v$ of $K$ (archimedean or non-archimedean), composition with the local reciprocity isomorphism $r_{K_v} \colon K_v^\times \xrightarrow{\sim} W_{K_v}^{\mathrm{ab}}$ defines a canonical bijection
+1. **Local correspondence.** At every finite place $v$ of $K$, composition with the local reciprocity isomorphism $r_{K_v} \colon K_v^\times \xrightarrow{\sim} W_{K_v}^{\mathrm{ab}}$ defines a canonical bijection
 
     $$\mathrm{rec}_{1,v} \colon \mathrm{Hom}_{\mathrm{cont}}(\mathrm{GL}_1(K_v), \mathbb{C}^\times) \xrightarrow{\;\sim\;} \mathrm{Hom}_{\mathrm{cont}}(W_{K_v}, \mathbb{C}^\times), \qquad \chi_v \longmapsto \chi_v \circ r_{K_v}^{-1},$$
 
-    under which $\chi_v$ is unramified at a finite place $v$ if and only if $\mathrm{rec}_{1,v}(\chi_v)$ is trivial on the inertia subgroup $I_{K_v}$, and the local Weil $L$- and $\varepsilon$-factors agree with the Tate local factors:
+    under which $\chi_v$ is unramified if and only if $\mathrm{rec}_{1,v}(\chi_v)$ is trivial on the inertia subgroup $I_{K_v}$, and the local Weil $L$- and $\varepsilon$-factors agree with the Tate local factors:
 
     $$L(s, \mathrm{rec}_{1,v}(\chi_v)) = L_v(s, \chi_v), \qquad \varepsilon(s, \mathrm{rec}_{1,v}(\chi_v), \psi_v) = \varepsilon(s, \chi_v, \psi_v).$$
 
@@ -18,20 +18,16 @@ Let $K$ be a number field with global Weil group $W_K$, idele class group $C_K =
 
     $$\mathrm{rec}_1 \colon \mathrm{Hom}_{\mathrm{cont}}(\mathrm{GL}_1(K) \backslash \mathrm{GL}_1(\mathbb{A}_K), \mathbb{C}^\times) \xrightarrow{\;\sim\;} \mathrm{Hom}_{\mathrm{cont}}(W_K, \mathbb{C}^\times), \qquad \chi \longmapsto \chi \circ r_K^{-1},$$
 
-    that is locally compatible at every place $v$ (i.e. $\mathrm{rec}_1(\chi) \circ \iota_w = \mathrm{rec}_{1,v}(\chi_v)$) and matches the global completed Weil $L$-function and root number with the completed Hecke $L$-function of Tate's thesis:
-
-    $$\Lambda(s, \mathrm{rec}_1(\chi)) = \Lambda(s, \chi), \qquad \varepsilon(s, \mathrm{rec}_1(\chi)) = \varepsilon(s, \chi).$$
-
-    In particular, continuous finite-order characters of $\mathrm{Gal}(\bar{K}/K)$ correspond to finite-order idele class characters, yielding Artin's theorem that one-dimensional Artin $L$-functions equal Hecke $L$-functions and satisfy meromorphic continuation and functional equation.
+    that is locally compatible at every finite place $v$ (i.e. $\mathrm{rec}_1(\chi) \circ \iota_w = \mathrm{rec}_{1,v}(\chi_v)$).
 
 Normalization note: because $\mathbb{C}^\times$ is abelian, every continuous homomorphism $W_K \to \mathbb{C}^\times$ factors uniquely through the Hausdorff abelianization $W_K^{\mathrm{ab}} = W_K / \overline{[W_K, W_K]}$; the geometric-Frobenius normalization of $r_{K_v}$ sends a uniformizer $\varpi_v$ to a geometric Frobenius element so that $\mathrm{rec}_{1,v}(\chi_v)(\mathrm{Frob}_v) = \chi_v(\varpi_v)$.
 
 ## Depends on
 
 - [Global Weil group of a number field](global-weil-group-of-a-number-field.md), for the global Weil group $W_K$, its abelianization $C_K \cong W_K^{\mathrm{ab}}$, and local-global maps
-- [Global functional equation and meromorphic continuation of Hecke L-functions](global-functional-equation-hecke-l-functions.md), for completed Hecke $L$-functions and global root numbers
 - [Global reciprocity law](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reciprocity-law/global-reciprocity-law.md), for global Artin reciprocity
 - [Local class field theory: the local Artin map](../../../NumberTheory/p-adic-numbers/local-class-field-theory.md), for local Artin reciprocity
+- [L- and ε-factors of pairs for GLₙ and of Weil–Deligne representations](../../reductive-groups-over-local-fields/representations-of-p-adic-gl-n/l-and-epsilon-factors-of-pairs.md), for the local Weil $L$- and $\varepsilon$-factors
 
 ## Proof depends on
 

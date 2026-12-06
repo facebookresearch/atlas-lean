@@ -36,6 +36,6 @@ Break this frontier theorem into: (1) definition of the complex torus $\Psi(M)$ 
 
 ## Sources
 
-- J. N. Bernstein (rédigé par P. Deligne), "Le 'centre' de Bernstein", in *Représentations des groupes réductifs sur un corps local*, Travaux en Cours, Hermann, Paris, 1984, pp. 1–32, Proposition 2.10 and Théorème 2.13 ([WorldCat](https://search.worldcat.org/title/11916204)).
-- J.-F. Dat, "Finitude pour les représentations lisses de groupes p-adiques", J. Inst. Math. Jussieu 8 (2009), 261–333, §1–§2 ([DOI](https://doi.org/10.1017/S1474748008000182)).
+- J. N. Bernstein (rédigé par P. Deligne), "Le 'centre' de Bernstein", in *Représentations des groupes réductifs sur un corps local*, Travaux en Cours, Hermann, Paris, 1984, pp. 1–32, Proposition 2.10 and Théorème 2.13.
+- J.-F. Dat, "Finitude pour les représentations lisses de groupes p-adiques", J. Inst. Math. Jussieu 8 (2009), 261–333, §1–§2.
 - C. J. Bushnell and G. Henniart, *The Local Langlands Conjecture for GL(2)*, Grundlehren der mathematischen Wissenschaften 335, Springer, 2006, Chapter 1, §1.3 ([DOI](https://doi.org/10.1007/3-540-31511-X)).

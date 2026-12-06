@@ -22,6 +22,7 @@ Why the unramified hypothesis cannot be removed: the Satake bijection classifies
 - [Borel–Casselman theorem on Iwahori-fixed vectors](../representations-of-p-adic-reductive-groups/borel-casselman-theorem.md), for the criterion that $V^K \ne 0$ forces an embedding into an unramified principal series
 - [Cuspidal representations and Jacquet's embedding theorem](../representations-of-p-adic-reductive-groups/cuspidal-representations-and-jacquet-embedding.md), for vanishing of the Jacquet module of supercuspidal representations
 - [Smooth and admissible representations of p-adic groups](../representations-of-p-adic-reductive-groups/smooth-representations-of-p-adic-groups.md), for smooth representations and $K$-invariants
+- [Classification of irreducible smooth representations of GL₂ over a non-archimedean local field](gl2-local-classification-and-steinberg.md), for the Steinberg representation $\mathrm{St}_2$
 
 ## Proof depends on
 
