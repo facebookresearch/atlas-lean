@@ -10,13 +10,9 @@ $$\mathbb{U} = \sum_{j=1}^{\omega} E_{jj} \otimes U_j, \quad \mathbb{F} = \sum_{
 
 $$\tilde U = K^{\top}\mathbb{D}\,K\,\mathbb{U}, \qquad \tilde F = K^{\top}\mathbb{H}\,K\,\mathbb{F}, \qquad \tilde A = \tilde U + \tilde F.$$
 
-## Expansion
+## Context
 
 Reading $\tilde U$ from right to left: $\mathbb{U}$ applies the age-specific stage transitions within each age class; $K$ regroups the vector so that ages are listed within stages; $\mathbb{D}$ advances each stage's age distribution; $K^{\top}$ restores the original grouping. Fertility is handled in the same way, with $\mathbb{H}$ assigning newborns to age classes.
-
-- [The vec-permutation matrix transposes and is orthogonal](vec-perm-spec.md): $\operatorname{vec}(N^{\top}) = K \operatorname{vec} N$ and $K^{\top} K = K K^{\top} = I$.
-- [Block-Leslie form of the age-by-stage projection matrix](age-stage-projection-block-leslie.md), for unit age advancement with offspring in the first age class.
-- [Age and stage marginals of the population vector](age-stage-marginals.md), from Roth's identity $\operatorname{vec}(R N C) = (C^{\top} \otimes R)\operatorname{vec} N$, which is Mathlib's `Matrix.kronecker_mulVec_vec`.
 
 ## Sources
 
