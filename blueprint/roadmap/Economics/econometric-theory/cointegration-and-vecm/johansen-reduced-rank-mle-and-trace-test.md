@@ -41,7 +41,7 @@ with corresponding eigenvectors $\hat{v}_1, \dots, \hat{v}_p$ normalized by $\ha
 ## Proof depends on
 
 - [Granger representation theorem and vector error-correction equivalence](granger-representation-theorem-vecm.md)
-- [Functional CLT for martingale difference arrays in D([0,1])](../../../Probability/central-limit-theorems/aldous-s-tightness-criterion-and-the-functional/tendsto-in-distribution-array-step-proce.md)
+- [Functional CLT for martingale difference arrays in D(\[0,1\])](../../../Probability/central-limit-theorems/aldous-s-tightness-criterion-and-the-functional/tendsto-in-distribution-array-step-proce.md)
 
 ## Expansion
 

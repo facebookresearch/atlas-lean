@@ -23,7 +23,7 @@ so $\hat{\beta}_T - \beta = O_p(T^{-1})$ (**$T$-superconsistency**, and in parti
 
 - [Granger representation theorem and vector error-correction equivalence](granger-representation-theorem-vecm.md)
 - [Ordinary least-squares estimator](../../../Probability/linear-models-multivariate/ordinary-least-squares/sampling-properties-of-the-ordinary-least-square/ols-estimator.md)
-- [Functional CLT for martingale difference arrays in D([0,1])](../../../Probability/central-limit-theorems/aldous-s-tightness-criterion-and-the-functional/tendsto-in-distribution-array-step-proce.md)
+- [Functional CLT for martingale difference arrays in D(\[0,1\])](../../../Probability/central-limit-theorems/aldous-s-tightness-criterion-and-the-functional/tendsto-in-distribution-array-step-proce.md)
 - [Continuous mapping theorem, integral form](../../../Probability/convergence-of-measures/continuous-mapping-theorem/continuous-mapping.md)
 
 ## Sources
