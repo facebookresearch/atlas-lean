@@ -1,9 +1,13 @@
 # Geometric theories and topologies
 
-Geometric formulas and geometric theories of a first-order language, Lawvere–Tierney topologies
-on an elementary topos with their closure operators and sheaves, Boolean toposes, and the
-double-negation topology.
+Many-sorted first-order languages and their interpretations, homomorphisms and models in a topos,
+geometric formulas and geometric theories, Lawvere–Tierney topologies on an elementary topos with
+their closure operators and sheaves, Boolean toposes, and the double-negation topology.
 
+- [Many-sorted first-order languages, terms and formulas](many-sorted-first-order-language.md)
+- [Interpretations of a first-order language in a topos](interpretations-of-a-first-order-language-in-a-topos.md)
+- [Homomorphisms of interpretations](homomorphisms-of-interpretations.md)
+- [Models of a theory in a topos](models-of-a-theory-in-a-topos.md)
 - [Geometric formulas and geometric theories](geometric-formula.md)
 - [Lawvere–Tierney topology](lawvere-tierney-topology.md)
 - [Double negation is a Lawvere–Tierney topology](double-negation-topology.md)
