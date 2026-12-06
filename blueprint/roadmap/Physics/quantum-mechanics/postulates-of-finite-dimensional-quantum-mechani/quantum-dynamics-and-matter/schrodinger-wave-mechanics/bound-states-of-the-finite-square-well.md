@@ -16,14 +16,6 @@ Put $z_0=a\sqrt{2mV_0}/\hbar$, and for $-V_0<E<0$ put $z=a\sqrt{2m(E+V_0)}/\hbar
 
 In particular a well of any depth and width has a bound ground state, which is even, and a second bound state exists exactly when $z_0>\pi/2$. As $z_0$ grows, $z_j\to j\pi/2$ and the levels $E_j+V_0=\hbar^2z_j^2/(2ma^2)$ approach those of the infinite well of width $2a$. Feynman discusses qualitatively why only discrete energies give solutions that stay bounded far from a potential well. The matching conditions of item 2, the interval containing each level, the existence of an even ground state and the threshold $z_0>\pi/2$ for the first odd state follow Tong's treatment; the count in item 3 combines those intervals.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Outside the well, with $\kappa=\sqrt{-2mE}/\hbar$, the square-integrable solutions are $Ce^{-\kappa|x|}$ on each side when $E<0$, and none exist for $E\ge0$, where the solutions are bounded oscillations or affine functions; for $E\le-V_0$ the solution inside is a combination of real exponentials or an affine function, and matching value and derivative at $\pm a$ with decaying exponentials outside is impossible. Inside, $\psi=\alpha\cos(kx)+\beta\sin(kx)$ with $k=z/a$. Since $V$ is even, $\psi(-x)$ is again a bound state, and uniqueness of the decaying solution outside, up to a factor, makes the space one-dimensional, hence spanned by an even or an odd function. Matching $\psi'/\psi$ at $x=a$ gives $k\tan(ka)=\kappa$ for even and $-k\cot(ka)=\kappa$ for odd states, that is item 2 with $(ka)^2+(\kappa a)^2=z_0^2$. On each interval $(n\pi,n\pi+\tfrac\pi2)$ the function $z\tan z$ increases from $0$ to $+\infty$, on each interval $(n\pi+\tfrac\pi2,(n+1)\pi)$ the function $-z\cot z$ does, both are negative on the other quarter periods, and $\sqrt{z_0^2-z^2}$ decreases from its value at the left end to $0$ at $z_0$; so each interval whose left end is below $z_0$ contains exactly one solution and the others none. There are $\lceil2z_0/\pi\rceil$ such intervals.
