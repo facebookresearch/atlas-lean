@@ -34522,6 +34522,7 @@
 "Cslib.Crypto.PublicKey.ElGamal.scheme": "679ed5d46b0d9647",
 "Cslib.Crypto.PublicKey.ElGamal.scheme_correct": "1bc9480c73042692",
 "Cslib.Crypto.PublicKey.ElGamal.toElGamal": "0acaba6cf1303f60",
+"Cslib.Crypto.PublicKey.EllipticCurveDiscreteLog.exists_lt_addOrderOf_zsmul_eq_iff_modEq": "1ab4437077a70fa2",
 "Cslib.Crypto.PublicKey.EllipticCurveDoubleAdd.two_nsmul_add_of_X_ne": "edd529dc0c912679",
 "Cslib.Crypto.PublicKey.EqualLength": "2b43ab6237ef712c",
 "Cslib.Crypto.PublicKey.GoldwasserMicali.IsKey": "9b0c79082cd9e19a",
