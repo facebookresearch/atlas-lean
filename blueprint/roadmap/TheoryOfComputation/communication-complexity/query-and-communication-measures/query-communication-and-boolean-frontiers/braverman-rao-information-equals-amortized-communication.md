@@ -35,4 +35,4 @@ Decompose the Braverman–Rao characterization into four components:
 
 ## Sources
 
-- M. Braverman and A. Rao, "Information equals amortized communication", *IEEE Transactions on Information Theory* 60(10):6058–6069, 2014 (STOC 2011), Theorem 1.4, [https://doi.org/10.1109/TIT.2014.2347282](https://doi.org/10.1109/TIT.2014.2347282).
+- M. Braverman and A. Rao, "Information equals amortized communication", *IEEE Transactions on Information Theory* 60(10):6058–6069, 2014 (conference version in FOCS 2011, pp. 748–757, doi:10.1109/FOCS.2011.86), Theorem 1.4, [https://doi.org/10.1109/TIT.2014.2347282](https://doi.org/10.1109/TIT.2014.2347282).

@@ -25,4 +25,3 @@ Because $\mathrm{Rot}_G$ and $\mathrm{Rot}_H$ are involutions, $\mathrm{Rot}_{G 
 ## Sources
 
 - E. Rozenman and S. Vadhan, "Derandomized squaring of graphs", *Proceedings of APPROX–RANDOM 2005*, LNCS 3624, pp. 436–447, 2005, Definition 3.1, [https://doi.org/10.1007/11538462_37](https://doi.org/10.1007/11538462_37).
-- S. P. Vadhan, *Pseudorandomness*, Foundations and Trends in Theoretical Computer Science 7(1–3):1–336, 2012, Section 4.3, [https://doi.org/10.1561/0400000010](https://doi.org/10.1561/0400000010).

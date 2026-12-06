@@ -38,5 +38,4 @@ At level $j$, splitting the length-$2^j$ program into two length-$2^{j-1}$ halve
 
 ## Sources
 
-- R. Impagliazzo, N. Nisan, and A. Wigderson, "Pseudorandomness for network algorithms", *Proceedings of the 26th Annual ACM Symposium on Theory of Computing (STOC)*, pp. 356–364, 1994, Theorem 1, [https://doi.org/10.1145/195058.195190](https://doi.org/10.1145/195058.195190).
-- S. P. Vadhan, *Pseudorandomness*, Foundations and Trends in Theoretical Computer Science 7(1–3):1–336, 2012, Chapter 4, [https://doi.org/10.1561/0400000010](https://doi.org/10.1561/0400000010).
+- R. Impagliazzo, N. Nisan, and A. Wigderson, "Pseudorandomness for network algorithms", *Proceedings of the 26th Annual ACM Symposium on Theory of Computing (STOC)*, pp. 356–364, 1994, Theorem 3, [https://doi.org/10.1145/195058.195190](https://doi.org/10.1145/195058.195190).

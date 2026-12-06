@@ -18,19 +18,17 @@ $$
 k + d - m \ge 2 \log_2(1 / \varepsilon) - O(1)
 $$
 
-(and for strong extractors, $k - m \ge 2 \log_2(1 / \varepsilon) - O(1)$). Both bounds are tight up to additive constants by non-constructive probabilistic existence.
-
 ## Proof
 
 Interpret $\mathrm{Ext}$ as a bipartite multigraph between $N = 2^n$ source vertices (left) and $M = 2^m$ output vertices (right) of left degree $D = 2^d$. To prove the seed-length bound under $D \le M / 2$, pick a random balanced test set $T \subseteq \{0,1\}^m$ of size $M/2$ and count left vertices $x$ whose neighborhood bias $|\Gamma(x) \cap T| / D - 1/2$ exceeds $\varepsilon$: by binomial anti-concentration at scale $1/\sqrt{D}$, if $D < c \varepsilon^{-2} (n - k)$ then there exists $T$ for which at least $2^k$ left vertices exceed bias $\varepsilon$; applying the definition of a $(k, \varepsilon)$-extractor to the flat distribution on those $2^k$ vertices gives a contradiction. The entropy-loss bound under $D \le M/4$ follows analogously by bounding second moments of neighbor counts in $T$ against $2^k D / M$.
 
 ## Depends on
 
-- [Leftover hash lemma as a strong extractor](../derandomization/leftover-hash-lemma-as-a-strong-extractor.md)
+- [Guessing probability, min-entropy and collision probability](../../../ComputerScience/cryptography/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Proof depends on
 
-- [Leftover hash lemma as a strong extractor](../derandomization/leftover-hash-lemma-as-a-strong-extractor.md)
+- [Guessing probability, min-entropy and collision probability](../../../ComputerScience/cryptography/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Sources
 

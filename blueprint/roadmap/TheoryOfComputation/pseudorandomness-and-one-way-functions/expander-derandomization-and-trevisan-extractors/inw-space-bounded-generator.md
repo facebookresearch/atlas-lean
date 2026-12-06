@@ -28,4 +28,3 @@ Choosing each $H_j$ to be an explicit $(2^{s_{j-1}}, 2^{d_j}, \lambda_j)$-expand
 ## Sources
 
 - R. Impagliazzo, N. Nisan, and A. Wigderson, "Pseudorandomness for network algorithms", *Proceedings of the 26th Annual ACM Symposium on Theory of Computing (STOC)*, pp. 356–364, 1994, Section 3, [https://doi.org/10.1145/195058.195190](https://doi.org/10.1145/195058.195190).
-- S. P. Vadhan, *Pseudorandomness*, Foundations and Trends in Theoretical Computer Science 7(1–3):1–336, 2012, Chapter 4, [https://doi.org/10.1561/0400000010](https://doi.org/10.1561/0400000010).

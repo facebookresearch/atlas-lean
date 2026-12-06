@@ -34,7 +34,7 @@ $$
 
 ## Depends on
 
-- [KKL inequality with constant $2$ at $p = 1/2$](../../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/a-damped-kkl-inequality-under-p-biased-measures/fpe-kkl-gain-at-half.md)
+None.
 
 ## Proof depends on
 

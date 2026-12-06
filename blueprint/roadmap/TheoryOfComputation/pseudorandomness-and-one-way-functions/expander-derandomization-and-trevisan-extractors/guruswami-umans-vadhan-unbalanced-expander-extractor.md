@@ -10,7 +10,7 @@ $$
 d = O\bigl(\log(n / \varepsilon)\bigr), \qquad m \ge (1 - \alpha) k,
 $$
 
-matching the Radhakrishnan–Ta-Shma seed-length lower bound up to constant factors whenever $n - k = n^{\Omega(1)}$ (and within a logarithmic factor for larger $k$).
+matching the Radhakrishnan–Ta-Shma seed-length lower bound up to constant factors whenever $n - k = n^{\Omega(1)}$.
 
 ## Expansion
 
@@ -24,10 +24,12 @@ Decompose the Guruswami–Umans–Vadhan construction into four reusable modules
 ## Depends on
 
 - [Leftover hash lemma as a strong extractor](../derandomization/leftover-hash-lemma-as-a-strong-extractor.md)
+- [Guessing probability, min-entropy and collision probability](../../../ComputerScience/cryptography/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Proof depends on
 
 - [Leftover hash lemma as a strong extractor](../derandomization/leftover-hash-lemma-as-a-strong-extractor.md)
+- [Guessing probability, min-entropy and collision probability](../../../ComputerScience/cryptography/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Background
 

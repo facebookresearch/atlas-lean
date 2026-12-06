@@ -1,43 +1,26 @@
-# Kindler–Safra low-degree junta approximation theorem
+# Kindler–Safra junta approximation theorem
 
-Every Boolean function $f : \{-1, 1\}^n \to \{-1, 1\}$ whose Fourier weight above degree $k$ is at most $\varepsilon$ is $O(\varepsilon)$-close to a Boolean function of Fourier degree at most $k$, and hence to a $k \cdot 2^{k-1}$-junta.
+Every Boolean function whose Fourier weight above degree $k$ is $\varepsilon$ is $(1 + o(1))\varepsilon$-close to a junta on a number of coordinates depending only on $k$.
 
 ## Statement
 
-For every integer $k \ge 1$, there exist constants $C_k, \varepsilon_k > 0$ such that if a Boolean function $f : \{-1, 1\}^n \to \{-1, 1\}$ satisfies
+For every integer $k \ge 1$ there is $J = J(k)$ such that the following holds. If a Boolean function $f : \{-1, 1\}^n \to \{-1, 1\}$ satisfies
 
 $$
-\mathbf{W}^{> k}[f] = \sum_{|S| > k} \widehat{f}(S)^2 \le \varepsilon
+\mathbf{W}^{> k}[f] = \sum_{|S| > k} \widehat{f}(S)^2 = \varepsilon,
 $$
 
-for some $\varepsilon \in (0, \varepsilon_k]$, then there exists a Boolean function $g : \{-1, 1\}^n \to \{-1, 1\}$ of Fourier degree at most $k$ (and therefore depending on at most $k \cdot 2^{k-1}$ coordinates by the Nisan–Szegedy degree-junta theorem) such that
-
-$$
-\Pr_{x \sim U_n}[f(x) \ne g(x)] \le C_k \, \varepsilon.
-$$
-
-For $k = 1$, this recovers the Friedgut–Kalai–Naor (FKN) theorem that near-linear Boolean functions are $O(\varepsilon)$-close to dictators or constants.
-
-## Expansion
-
-Decompose the Kindler–Safra theorem into four modular steps:
-
-1. *Nisan–Szegedy degree-junta bound*: prove that every Boolean function of exact Fourier degree at most $k$ has at most $k \cdot 2^{k-1}$ relevant variables.
-2. *Low-degree rounding*: let $f^{\le k}$ be the degree-$k$ truncation of $f$; prove using Bonami–Beckner hypercontractivity that $\|(f^{\le k})^2 - 1\|_2 = O_k(\sqrt{\varepsilon})$.
-3. *Induction on $k$ via random restrictions*: isolate influential variables using Bourgain's / Friedgut's junta machinery and verify that the rounded function $\operatorname{sgn}(f^{\le k})$ has degree at most $k$ once $\varepsilon \le \varepsilon_k$.
-4. *Distance bound*: bound $\Pr[f \ne g]$ linearly in $\varepsilon$ using the exact degree-$k$ granularity $2^{1 - k}$ of $\pm 1$-valued Boolean Fourier coefficients.
+then there is a Boolean function $g : \{-1, 1\}^n \to \{-1, 1\}$ depending on at most $J$ coordinates with $\Pr_{x \sim U_n}[f(x) \ne g(x)] \le (1 + o(1))\varepsilon$, where $o(1) \to 0$ as $\varepsilon \to 0$.
 
 ## Depends on
 
-- [Friedgut–Kalai–Naor (FKN) Theorem](../../../../Combinatorics/boolean-functions/structure-theorems-for-boolean-functions/fkn-theorem.md)
-- [Friedgut's Junta Theorem](../../../../Combinatorics/boolean-functions/structure-theorems-for-boolean-functions/friedgut-junta-theorem.md)
+- [Fourier–Walsh coefficient under the uniform measure](../../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
 
 ## Proof depends on
 
+- [Fourier–Walsh coefficient under the uniform measure](../../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
 - [Bourgain's Fourier tail bound for low-influence Boolean functions](bourgain-fourier-tail-bound.md)
 - [Hypercontractivity Theorem (Bonami–Beckner)](../../../../Probability/concentration-inequalities/bonami-beckner-hypercontractivity/hypercontractivity-theorem.md)
-- [Friedgut–Kalai–Naor (FKN) Theorem](../../../../Combinatorics/boolean-functions/structure-theorems-for-boolean-functions/fkn-theorem.md)
-- [Friedgut's Junta Theorem](../../../../Combinatorics/boolean-functions/structure-theorems-for-boolean-functions/friedgut-junta-theorem.md)
 
 ## Background
 
@@ -45,5 +28,4 @@ Decompose the Kindler–Safra theorem into four modular steps:
 
 ## Sources
 
-- G. Kindler, *Property Testing, PCP, and Juntas*, Ph.D. thesis, Tel Aviv University, 2002, Chapter 3, [https://www.cs.huji.ac.il/~gkindler/papers/thesis.pdf](https://www.cs.huji.ac.il/~gkindler/papers/thesis.pdf).
-- R. O'Donnell, *Analysis of Boolean Functions*, Cambridge University Press, 2014, [https://doi.org/10.1017/CBO9781139814782](https://doi.org/10.1017/CBO9781139814782).
+- G. Kindler, *Property Testing, PCP, and Juntas*, Ph.D. thesis, Tel Aviv University, 2002, Part III, Theorem 12.3 (proved through Theorem 16.1), [https://www.cs.huji.ac.il/~gkindler/papers/thesis.pdf](https://www.cs.huji.ac.il/~gkindler/papers/thesis.pdf).
