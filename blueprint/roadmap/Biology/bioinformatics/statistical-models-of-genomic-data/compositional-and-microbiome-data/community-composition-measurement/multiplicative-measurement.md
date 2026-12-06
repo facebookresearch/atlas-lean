@@ -6,11 +6,11 @@ $$o_i=\frac{a_i b_i}{\sum_{j\in I}a_j b_j}.$$
 
 Thus two proportional efficiency vectors give exactly the same observation. If $p_i=a_i/\sum_j a_j$ is the underlying proportion, the observed-to-underlying proportion ratio is $o_i/p_i=b_i/\sum_j p_j b_j$. Its denominator can differ between samples even when every efficiency stays fixed. The formula describes expected measurement distortion in a deterministic model, not the distribution of finite read counts.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Closure of a positive composition to total one](../../../../../Probability/linear-models-multivariate/centred-log-ratio-transform-of-compositional-dat/closure-op.md)
-
-## Proof depends on
 
 ## Sources
 
