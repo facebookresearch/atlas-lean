@@ -77967,6 +77967,7 @@
 "MathlibExt.Analysis.ExponentialFrameOpenDenseOWR720Problem012Wanted.IsExponentialFrame": "338c692cadd78e7e",
 "MathlibExt.Analysis.ExponentialFrameOpenDenseOWR720Problem012Wanted.openDenseExponentialFrame": "372fae0fb3158639",
 "MathlibExt.Analysis.ExponentialFrameOpenDenseOWR720Problem012Wanted.openDenseExponentialFrame_holds": "28b26db3884cc631",
+"MathlibExt.Analysis.ExponentialStabilityWanted.isHurwitz_iff_exponential_stability": "918eede0ef82fcd5",
 "MathlibExt.Analysis.FabryGapMinimumModulusErdosProblem516Wanted.fabryGapMinModulusLimsup": "820eea1647fe0082",
 "MathlibExt.Analysis.FabryGapMinimumModulusErdosProblem516Wanted.fabryGapMinModulusLimsup_holds": "d89b8d6d47c2dd5a",
 "MathlibExt.Analysis.FatouJuliaWanted.ComplexAnalysis.FatouJuliaProblem.FilledJulia": "fd47434934730522",

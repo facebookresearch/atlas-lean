@@ -10,11 +10,13 @@ Condition 2 does not depend on the norm, since all norms on $\mathbb{R}^n$ are e
 
 1 $\Rightarrow$ 2 is the [exponential decay of a Hurwitz semigroup](../lyapunov-s-indirect-method/exists-norm-exp-smul-mul-vec-le.md), stated there for the maximum norm, and 2 $\Rightarrow$ 3 is immediate since $\xi(t) = e^{tA} \xi(0)$. For 3 $\Rightarrow$ 1 (and directly for 2 $\Rightarrow$ 1), let $\lambda = a + i b$ be an eigenvalue of $A$ with complex eigenvector $v$; then $e^{tA} v = e^{\lambda t} v$, so $|e^{tA} v| = e^{at} |v|$. If $a \ge 0$ this does not tend to $0$, and the real or imaginary part of $e^{tA} v$ is a real solution that does not tend to $0$; under condition 2 the same identity gives $e^{at} \le M' e^{-ct}$ for a constant $M'$, so $a \le -c < 0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Hurwitz matrix](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-hurwitz.md): the definition used in condition 1.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Exponential decay of a Hurwitz semigroup](../lyapunov-s-indirect-method/exists-norm-exp-smul-mul-vec-le.md): the implication 1 $\Rightarrow$ 2.
 
