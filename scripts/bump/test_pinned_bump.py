@@ -93,10 +93,18 @@ class FakeGitHub(GitHub):
         }
 
     def tags(self, slug):
+        self.tag_calls.append(slug)
         return [{"name": t, "commit": {"sha": SHAS[(slug, t)]}} for t in self._tags.get(slug, [])]
 
     def tag_sha(self, slug, tag):
+        self.tag_calls.append(slug)
         return SHAS.get((slug, tag))
+
+    @property
+    def tag_calls(self):
+        # Every tag lookup, by repository: each stands for an API read of
+        # the repository's tags in the real client.
+        return self.__dict__.setdefault("_tag_calls", [])
 
     def successful_master_build_run(self, slug, sha):
         return self._run_id
@@ -119,6 +127,22 @@ class FakeGitHub(GitHub):
 
     def close_pr(self, number, comment):
         raise AssertionError("close_pr should not be called in these tests")
+
+
+class CountingGitHub(FakeGitHub):
+    """FakeGitHub with the real tag lookups, over an `api` that serves the
+    fixture tags and records every path it is asked for."""
+
+    tags = GitHub.tags
+    tag_sha = GitHub.tag_sha
+
+    def api(self, path):
+        self.__dict__.setdefault("api_paths", []).append(path)
+        match = re.fullmatch(r"repos/(.+)/tags\?per_page=100", path)
+        if not match:
+            raise AssertionError(f"unexpected API read: {path}")
+        return [{"name": tag, "commit": {"sha": sha}}
+                for (slug, tag), sha in SHAS.items() if slug == match.group(1)]
 
 
 MODULE_SOURCES = {
@@ -406,7 +430,8 @@ class GuardTests(unittest.TestCase):
                    config_malformed_doc=None, config_malformed_pin=False,
                    config_add_nonmatching_doc=False, config_bad_doc_regex=False,
                    config_unresolved_sha=False, config_bad_group_ref=False,
-                   config_missing_doc_file=False, config_bad_pin_regex=False):
+                   config_missing_doc_file=False, config_bad_pin_regex=False,
+                   unrelated=None, counting=False):
         repo_root = Path(__file__).resolve().parent.parent.parent
         real_config = load_config(repo_root)
         # Physlib is already pinned here; REPL must really be new in these fixtures.
@@ -431,8 +456,9 @@ class GuardTests(unittest.TestCase):
         for dep in real_config["deps"]:
             upstream[(dep["repo"], SHAS[(dep["repo"], "v4.35.0")])] = \
                 upstream_manifest(["batteries", "Qq"])
-        client = FakeGitHub(
+        client = (CountingGitHub if counting else FakeGitHub)(
             tags={}, upstream=upstream, module_sources=MODULE_SOURCES)
+        self.guard_client = client
         if missing_toolchain_tag:
             orig_tag_sha = client.tag_sha
             client.tag_sha = lambda slug, tag: (
@@ -580,7 +606,7 @@ class GuardTests(unittest.TestCase):
             (pr / "scripts" / "bump" / "pinned_deps.json").write_text(
                 json.dumps(pr_config, indent=2, sort_keys=True))
             write_tree(base, "v4.35.0", config=real_config)
-            write_tree(pr, "v4.35.0" if same_pin else "v4.36.0",
+            write_tree(pr, "v4.35.0" if same_pin or unrelated else "v4.36.0",
                        tamper_toolchain=tamper_toolchain,
                        tamper_transitive=tamper_transitive, config=real_config)
             if scope_repoint:
@@ -674,6 +700,10 @@ class GuardTests(unittest.TestCase):
             for tree in (base, pr):
                 with open(tree / "README.md", "a", encoding="utf-8") as f:
                     f.write("https://github.com/leanprover/lean4/releases/tag/v4.35.0\n")
+            if unrelated in ("readme_missing_unlisted", "readme_missing_everywhere"):
+                (pr / "README.md").unlink()
+                if unrelated == "readme_missing_everywhere":
+                    (base / "README.md").unlink()
             if migration != "absent":
                 write_migration_ledgers(
                     base, mathlib_sha=SHAS[("leanprover-community/mathlib4", "v4.35.0")],
@@ -706,7 +736,15 @@ class GuardTests(unittest.TestCase):
             (base / "scripts").mkdir(exist_ok=True)
             (base / pin_policy["path"]).write_text(real_policy)
             shas = {d["name"]: SHAS[(d["repo"], "v4.36.0")] for d in real_config["deps"]}
-            if same_pin:
+            if unrelated:
+                (pr / "scripts").mkdir(exist_ok=True)
+                policy = real_policy
+                if unrelated == "policy_break":
+                    # A pin-policy edit that leaves the mathlib rev rule nothing to match.
+                    policy = "\n".join(line for line in policy.splitlines()
+                                       if 'mathlib.get("rev")' not in line) + "\n"
+                (pr / pin_policy["path"]).write_text(policy)
+            elif same_pin:
                 # Same-pin: the pin-policy file may be restructured
                 # (e.g. a new dep's constants); the guard skips the
                 # bump-only exact check, so an added comment must pass.
@@ -760,7 +798,13 @@ class GuardTests(unittest.TestCase):
             # stale README (left at the old pin) or a tampered one
             # (expected text plus an unrelated edit) must fail. At the
             # same pin, doc edits are unrestricted: an added line passes.
-            if same_pin:
+            if unrelated in ("readme_break", "readme_break_unlisted"):
+                # A doc edit that leaves a doc replacement rule nothing to match.
+                readme = pr / "README.md"
+                readme.write_text(readme.read_text().replace("Lean-v4.35.0", "Lean"))
+            elif unrelated:
+                pass
+            elif same_pin:
                 with open(pr / "README.md", "a", encoding="utf-8") as f:
                     f.write("\nPhyslibExt documentation.\n")
             elif missing_doc:
@@ -773,7 +817,17 @@ class GuardTests(unittest.TestCase):
                     readme += "\nUnrelated doc edit.\n"
                 (pr / "README.md").write_text(readme)
             changed = Path(tmp) / "changed.txt"
-            if changed_guard_only:
+            if unrelated:
+                changed_lines = {
+                    "clean": ["blueprint/roadmap/Example/page.md"],
+                    "readme_break": ["README.md"],
+                    "readme_break_unlisted": ["blueprint/roadmap/Example/page.md"],
+                    "readme_missing_unlisted": ["blueprint/roadmap/Example/page.md"],
+                    "readme_missing_everywhere": ["blueprint/roadmap/Example/page.md"],
+                    "policy_break": [real_config["pin_policy"]["path"]],
+                    "config": ["scripts/bump/pinned_deps.json"],
+                }[unrelated]
+            elif changed_guard_only:
                 changed_lines = ["scripts/bump/pinned_bump.py"]
                 if changed_guard_test:
                     changed_lines.append("scripts/bump/test_pinned_bump.py")
@@ -907,6 +961,53 @@ class GuardTests(unittest.TestCase):
         # Guard-code-only PRs get normal review; they must not fail
         # their own guard run.
         self.assertEqual(self._run_guard(changed_guard_only=True), 0)
+
+    # A pull request that changes no pin file, no config and no file a
+    # replacement rule rewrites makes no tag lookup: each costs an API read
+    # of the installation's budget, on every merge group and pull request.
+    def test_guard_unrelated_change_makes_no_tag_lookup(self):
+        self.assertEqual(self._run_guard(unrelated="clean"), 0)
+        self.assertEqual(self.guard_client.tag_calls, [])
+        self.assertEqual(self._run_guard(unrelated="clean", counting=True), 0)
+        self.assertEqual(self.guard_client.__dict__.get("api_paths", []), [])
+
+    def test_guard_fails_readme_only_rule_break(self):
+        self.assertEqual(self._run_guard(unrelated="readme_break"), 1)
+        self.assertTrue(self.guard_client.tag_calls)
+
+    def test_guard_fails_unlisted_readme_rule_break(self):
+        # The changed-file list does not name README.md, but its bytes
+        # differ from the merge base: the rules still run.
+        self.assertEqual(self._run_guard(unrelated="readme_break_unlisted"), 1)
+
+    def test_guard_fails_missing_rule_target(self):
+        # A doc target the pull request deletes without listing it, or one
+        # neither tree has, still fails the rule check.
+        for unrelated in ("readme_missing_unlisted", "readme_missing_everywhere"):
+            with self.subTest(unrelated=unrelated):
+                self.assertEqual(self._run_guard(unrelated=unrelated), 1)
+
+    def test_guard_fails_policy_only_rule_break(self):
+        self.assertEqual(self._run_guard(unrelated="policy_break"), 1)
+        self.assertTrue(self.guard_client.tag_calls)
+
+    def test_guard_config_only_change_looks_up_tags(self):
+        # Only pinned_deps.json changes, no file a rule rewrites: the rules
+        # still run, and a rule that matches nothing fails.
+        self.assertEqual(self._run_guard(unrelated="config", config_add_doc=True), 0)
+        self.assertTrue(self.guard_client.tag_calls)
+        self.assertEqual(
+            self._run_guard(unrelated="config", config_add_nonmatching_doc=True), 1)
+
+    def test_guard_reads_each_repository_tags_once(self):
+        for kwargs in ({}, {"same_pin": True}, {"changed_only_config": True,
+                                                "config_add_doc": True}):
+            with self.subTest(**kwargs):
+                self.assertEqual(self._run_guard(counting=True, **kwargs), 0)
+                paths = self.guard_client.__dict__.get("api_paths", [])
+                self.assertTrue(paths)
+                self.assertEqual(len(paths), len(set(paths)), paths)
+
 
     def test_config_paths_union_and_defensive(self):
         # Union of base + PR paths; malformed entries skipped, never raised.
@@ -2491,6 +2592,17 @@ class GitHubApiRetryTests(unittest.TestCase):
         _, _, _, err = self.call((1, http_answer(500), b"50%\r\nfine"), self.OK)
         self.assertEqual(err.count("\n"), 1)
         self.assertIn("50%25%0D%0Afine", err)
+
+    def test_tags_reads_once_and_returns_a_copy(self):
+        # The per-run tag cache must not be changed through what it returns.
+        client = CountingGitHub(tags={})
+        slug = "leanprover-community/mathlib4"
+        first = client.tags(slug)
+        for entry in first:
+            entry["commit"]["sha"] = "0" * 40
+        first.clear()
+        self.assertEqual(client.tag_sha(slug, "v4.35.0"), SHAS[(slug, "v4.35.0")])
+        self.assertEqual(client.api_paths, [f"repos/{slug}/tags?per_page=100"])
 
 
 class UpstreamConfigFilesTests(unittest.TestCase):

@@ -10,6 +10,8 @@
 - [Non-isomorphic simple modules stay apart after extension of scalars](subsingleton-of-surjective-base-change.md)
 - [The Brauer–Nesbitt theorem over an algebraically closed field, semisimple multiplicity form](multiplicity-eq-of-charpoly-eq.md)
 - [The Brauer–Nesbitt theorem over an algebraically closed field: equal composition factors](exists-equiv-composition-series-of-charp.md)
+- [Equal characteristic polynomials on a spanning set, over any field](charpoly-eq-of-charpoly-eq-of-span-eq-to.md)
+- [The Brauer–Nesbitt theorem for semisimple modules](nonempty-linear-equiv-of-charpoly-eq.md)
 - [The endomorphisms of a finite simple module form a field](is-field-end.md)
 - [An element acting as the identity on one simple module and as zero on another](exists-smul-eq-self-and-smul-eq-zero.md)
 - [An element acting as the identity on one module and as zero on another separates their subquotients](subsingleton-of-linear-equiv-of-smul-eq.md)

@@ -99,6 +99,15 @@ theorem stommel_exchange_sign {k alpha beta dT dS : ℝ} (hk : 0 < k) :
       exact absurd h (not_lt_of_ge hnn)
     · exact fun h => mul_neg_of_pos_of_neg hk h
 
+/-- Total salt derivative: if `S1' = f1 / V1` and `S2' = f2 / V2` at `t`, with `V1, V2 ≠ 0`,
+then `V1 * S1 + V2 * S2` has derivative `f1 + f2` at `t`. -/
+private theorem total_salt_hasDerivAt {V1 V2 f1 f2 : ℝ} {S1 S2 : ℝ → ℝ} {t : ℝ}
+    (hV1 : V1 ≠ 0) (hV2 : V2 ≠ 0)
+    (h1 : HasDerivAt S1 (f1 / V1) t) (h2 : HasDerivAt S2 (f2 / V2) t) :
+    HasDerivAt (fun t => V1 * S1 t + V2 * S2 t) (f1 + f2) t := by
+  have h := (h1.const_mul V1).add (h2.const_mul V2)
+  rwa [mul_div_cancel₀ _ hV1, mul_div_cancel₀ _ hV2] at h
+
 /-- **Closed two-box overturning loop** (Stommel 1961). The transport `q` carries the volume
 flux `|q|` from one box to the other along one branch and back along the other, so with
 upwind (donor-box) salinities each box receives `|q|` times the other box's salinity and loses
@@ -111,15 +120,10 @@ theorem overturning_total_salt_deriv {V1 V2 q F1 F2 : ℝ} {S1 S2 : ℝ → ℝ}
     (h1 : HasDerivAt S1 ((|q| * S2 t - |q| * S1 t) / V1 + F1 / V1) t)
     (h2 : HasDerivAt S2 ((|q| * S1 t - |q| * S2 t) / V2 + F2 / V2) t) :
     HasDerivAt (fun t => V1 * S1 t + V2 * S2 t) (F1 + F2) t := by
-  have hV1' : V1 ≠ 0 := ne_of_gt hV1
-  have hV2' : V2 ≠ 0 := ne_of_gt hV2
-  have h := (h1.const_mul V1).add (h2.const_mul V2)
-  have heq : V1 * ((|q| * S2 t - |q| * S1 t) / V1 + F1 / V1) +
-      V2 * ((|q| * S1 t - |q| * S2 t) / V2 + F2 / V2) = F1 + F2 := by
-    field_simp
-    ring
-  rw [heq] at h
-  exact h
+  refine (total_salt_hasDerivAt (f1 := |q| * S2 t - |q| * S1 t + F1)
+    (f2 := |q| * S1 t - |q| * S2 t + F2) hV1.ne' hV2.ne'
+    (by rwa [add_div]) (by rwa [add_div])).congr_deriv ?_
+  ring
 
 /-- One directed upwind edge between the boxes (generic scalar transport, not the closed
 overturning loop), for volumes `V1, V2 > 0`: box 1 loses `q * S1` if `q >= 0` (flow 1 to 2) and
@@ -134,14 +138,10 @@ theorem one_edge_upwind_total_salt_deriv {V1 V2 q F1 F2 : ℝ} {S1 S2 : ℝ → 
     (h1 : HasDerivAt S1 ((if 0 ≤ q then -q * S1 t else -q * S2 t) / V1 + F1 / V1) t)
     (h2 : HasDerivAt S2 ((if 0 ≤ q then q * S1 t else q * S2 t) / V2 + F2 / V2) t) :
     HasDerivAt (fun t => V1 * S1 t + V2 * S2 t) (F1 + F2) t := by
-  have hV1' : V1 ≠ 0 := ne_of_gt hV1
-  have hV2' : V2 ≠ 0 := ne_of_gt hV2
-  have h := (h1.const_mul V1).add (h2.const_mul V2)
-  have heq : V1 * ((if 0 ≤ q then -q * S1 t else -q * S2 t) / V1 + F1 / V1) +
-      V2 * ((if 0 ≤ q then q * S1 t else q * S2 t) / V2 + F2 / V2) = F1 + F2 := by
-    by_cases hq : 0 ≤ q <;> simp [hq] <;> field_simp <;> ring
-  rw [heq] at h
-  exact h
+  refine (total_salt_hasDerivAt (f1 := (if 0 ≤ q then -q * S1 t else -q * S2 t) + F1)
+    (f2 := (if 0 ≤ q then q * S1 t else q * S2 t) + F2) hV1.ne' hV2.ne'
+    (by rwa [add_div]) (by rwa [add_div])).congr_deriv ?_
+  split_ifs <;> ring
 
 /-- Flow-reversal boundary `q = 0`: there is no advective exchange (in the closed loop and on
 a single edge alike), so for volumes `V1, V2 > 0` the total salt changes only through
@@ -151,12 +151,6 @@ theorem overturning_total_salt_deriv_zero_q {V1 V2 F1 F2 : ℝ} {S1 S2 : ℝ →
     (h1 : HasDerivAt S1 (F1 / V1) t)
     (h2 : HasDerivAt S2 (F2 / V2) t) :
     HasDerivAt (fun t => V1 * S1 t + V2 * S2 t) (F1 + F2) t := by
-  have hV1' : V1 ≠ 0 := ne_of_gt hV1
-  have hV2' : V2 ≠ 0 := ne_of_gt hV2
-  have h := (h1.const_mul V1).add (h2.const_mul V2)
-  have heq : V1 * (F1 / V1) + V2 * (F2 / V2) = F1 + F2 := by
-    field_simp
-  rw [heq] at h
-  exact h
+  exact total_salt_hasDerivAt hV1.ne' hV2.ne' h1 h2
 
 end EarthScience
