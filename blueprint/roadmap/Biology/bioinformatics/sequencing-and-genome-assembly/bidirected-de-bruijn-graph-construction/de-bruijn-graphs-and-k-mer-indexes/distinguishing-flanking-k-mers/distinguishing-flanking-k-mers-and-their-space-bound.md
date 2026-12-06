@@ -8,7 +8,7 @@ Fix $k$ and the alphabet $\Sigma = \{A, C, G, T\}$. Let $U$ be the compacted de 
 
 ## Depends on
 
-- [De Bruijn multigraph of a string](../../../de-bruijn-graph-genome-assembly/de-bruijn-edges.md)
+- [Compacted de Bruijn graph and unitigs](../../../de-bruijn-graph-genome-assembly/compacted-de-bruijn-graph-and-unitigs.md)
 
 ## Expansion
 

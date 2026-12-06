@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Crypto.PPML.DReLUFromMSB
+public import CSLibExt.Crypto.PPML.ShareDivision
 public import Mathlib.Data.ZMod.Basic
 
 /-!
@@ -33,7 +34,9 @@ fixed bit of the lift exactly when `n + 1` is a power of two: it is bit `1` for 
 For every `n > 0`, `drelu a` says whether core's signed residue `Int.bmod a.val n` is
 nonnegative; `Int.bmod` reads the residues from `(n + 1) / 2` on as negative. At `n = 2 ^ ℓ` it is
 two's-complement decoding (`BitVec.toInt_ofNat'`), so there `drelu` agrees with the DReLU of
-`Cslib.Crypto.PPML.DReLUFromMSB`.
+`Cslib.Crypto.PPML.DReLUFromMSB`. For every `n`, `drelu a` also says that the sign indicator
+`1{a.val ≥ (n + 1) / 2}` of `Cslib.Crypto.PPML.ShareDivision` (`ShareDivision.negBit`) is `0`, as
+both use the threshold `(n + 1) / 2` (`drelu_eq_decide_negBit_eq_zero`).
 
 This is arithmetic correctness of the case split, not a construction or a security proof of the
 comparison protocols that evaluate it.
@@ -142,6 +145,14 @@ theorem drelu_eq_decide_bmod_nonneg {n : ℕ} [NeZero n] (a : ZMod n) :
   have h := a.val_lt
   have hmod : (a.val : ℤ) % (n : ℤ) = a.val := Int.emod_eq_of_lt (by omega) (by omega)
   rw [drelu, Int.bmod_def, hmod, decide_eq_decide]
+  split_ifs <;> omega
+
+-- For every `n`, `drelu a` says that the sign indicator `1{a.val ≥ (n + 1) / 2}` of
+-- `Cslib.Crypto.PPML.ShareDivision` (`ShareDivision.negBit`) is `0`: both use the threshold
+-- `(n + 1) / 2`.
+theorem drelu_eq_decide_negBit_eq_zero {n : ℕ} (a : ZMod n) :
+    drelu a = decide (ShareDivision.negBit a = 0) := by
+  rw [drelu, ShareDivision.negBit, ShareDivision.ceilHalf, decide_eq_decide]
   split_ifs <;> omega
 
 -- At `n = 2 ^ ℓ`, `drelu` agrees with two's-complement DReLU (`DReLUFromMSB.drelu`) on every

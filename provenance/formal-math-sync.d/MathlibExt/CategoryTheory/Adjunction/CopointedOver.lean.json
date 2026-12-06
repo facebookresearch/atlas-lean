@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/Adjunction/CopointedOver.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "68734800d2c66694c4fed289dad30039e6392ef8d41763aba471a9a6c538a0f1", "rationale": "Reflow only the lines rejected by the pinned Lean 4.36 strict style checks. Declaration and proof tokens, documentation wording and attribution are unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "efb0b86f464b1cd2243085ad50810fd0ac3c0d07", "upstream_sha256": "728ab010973c892a585c1380c25a9af04fff17a4aaf3cd25b3408e74b2585245"}
+  ]
+}

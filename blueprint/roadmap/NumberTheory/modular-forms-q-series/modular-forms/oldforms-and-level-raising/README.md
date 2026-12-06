@@ -23,3 +23,9 @@
 ## The Atkin-Lehner main lemma
 
 - [Atkin-Lehner main lemma](mem-i-sup-range-rescale-lin-of-q-coeff-e.md)
+
+## Old and new subspaces of cusp forms on `Γ₀(N)`
+
+- [Old Submodule Gamma0](old-submodule-gamma0.md)
+- [New Submodule Gamma0](new-submodule-gamma0.md)
+- [Is Gamma0 Newform](is-gamma0-newform.md)
