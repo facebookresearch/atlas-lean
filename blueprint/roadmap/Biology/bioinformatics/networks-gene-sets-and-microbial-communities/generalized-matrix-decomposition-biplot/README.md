@@ -2,6 +2,17 @@
 
 Microbial community data are usually compared through non-Euclidean dissimilarities such as UniFrac, which ordinary SVD biplots cannot accommodate. The generalized matrix decomposition is a kernel-weighted SVD whose low-rank fit is measured in a norm defined by sample and variable similarity kernels; its right vectors give a biplot that displays sample clustering under the chosen dissimilarity together with the taxa driving it.
 
+- [Weighted Squared Norm](weighted-squared-norm.md)
+- [Feasible](feasible.md)
+- [Reconstruction](reconstruction.md)
+- [GMDSolution](gmdsolution.md)
+- [Leading Triplets](leading-triplets.md)
+- [Distinct Positive Singular Values](distinct-positive-singular-values.md)
+- [Equivalent Components](equivalent-components.md)
+- [Biplot Projection](biplot-projection.md)
+- [Centering Matrix](centering-matrix.md)
+- [Distance Kernel](distance-kernel.md)
+- [Squared Row Distances](squared-row-distances.md)
 - [Generalized matrix decomposition and the GMD biplot](generalized-matrix-decomposition-and-the-gmd-biplot.md)
 - [Weighted Frob Sq eq frob Sq sqrt](weighted-frob-sq-eq-frob-sq-sqrt.md)
 - [Rank whiten of pos Def](rank-whiten-of-pos-def.md)
