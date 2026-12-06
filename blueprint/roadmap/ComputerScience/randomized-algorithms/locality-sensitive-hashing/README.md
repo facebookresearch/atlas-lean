@@ -12,3 +12,5 @@
 - [AND-construction](and-hash.md)
 - [Banding candidate event](band-candidate.md)
 - [Banding probability](banding-prob.md)
+- [Sim Hash](sim-hash.md)
+- [Has Sim Hash Collision Law](has-sim-hash-collision-law.md)

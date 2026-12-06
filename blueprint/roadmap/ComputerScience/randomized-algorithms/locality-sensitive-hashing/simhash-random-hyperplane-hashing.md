@@ -12,12 +12,14 @@ which is $1 - \arccos\langle u, v\rangle/\pi$ for unit vectors. Hence SimHash is
 
 The bits disagree exactly when the threshold $0$ lies between $\langle u, r\rangle$ and $\langle v, r\rangle$, i.e. when the random hyperplane separates $u$ and $v$, which by Sheppard's formula has probability $\theta/\pi$. Sensitivity follows from monotonicity of $\theta \mapsto 1 - \theta/\pi$ and of $\arccos$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Locality-sensitive hash families](locality-sensitive-hash-families.md)
 - [A random hyperplane separates two unit vectors with probability angle over π](../../../Probability/distributions/continuous/multivariate-normal-distribution/sheppard-formula/std-gaussian-sign-ne.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [A random hyperplane separates two unit vectors with probability angle over π](../../../Probability/distributions/continuous/multivariate-normal-distribution/sheppard-formula/std-gaussian-sign-ne.md)
 
