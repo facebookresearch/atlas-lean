@@ -21,6 +21,7 @@ public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantUpperBoundYKLBM
 public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantLowerBoundS1958Holds
 public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantUpperBoundH2016Holds
 public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantUpperBoundGGSWT2025AlphaEvolveHolds
+public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantUpperBoundHauglandUnpublished1993Holds
 
 @[expose] public section
 
@@ -32,9 +33,9 @@ Source: Optimization Problems, Constant 1b, frozen at commit
 `1c51678108c90a2e841e1b49fa97940e4e1870324e1d949ddcb5b4345a0153ec`.
 The source gives an optimization problem with known bounds and a known discrete
 equivalence, but no supported exact-value conjecture. The half, $5/12$, $0.4$, Haugland 1996,
-$0.380926$, $0.380876$ and AlphaEvolve $0.380924$ upper bounds, the quarter lower bound, and the
-Moser lower bound are proved in MathlibExt. The remaining claims are explicit `theorem_wanted`
-declarations.
+$0.380926$, $0.380876$, AlphaEvolve $0.380924$ and Haugland unpublished 1993 $0.385694$ upper
+bounds, the quarter lower bound, and the Moser lower bound are proved in MathlibExt. The
+remaining claims are explicit `theorem_wanted` declarations.
 The decimal payloads are literal source requests, not certified rounded bounds.
 Full primary-paper and numerical-certificate verification remains deferred.
 -/
@@ -108,12 +109,6 @@ Source: Haugland 2016 and the uniform partition clause of Optimization Problems 
 public theorem_wanted continuousDiscreteAsymptoticCharacterization_holds :
   continuousDiscreteAsymptoticCharacterization
 
-/-- **Haugland's unpublished 1993 upper bound for the minimum-overlap constant.** The continuous
-Erdős minimum-overlap constant $C_{1b}$ satisfies $C_{1b} \le 0.385694$.
-
-Source: Haugland, unpublished 1993, recorded by Optimization Problems 1b. -/
-public theorem_wanted upperBound_Haugland_unpublished_1993_holds :
-  upperBound_Haugland_unpublished_1993
 
 /-- **Together AI's 2026 upper bound for the minimum-overlap constant.** The continuous Erdős
 minimum-overlap constant $C_{1b}$ satisfies $C_{1b} \le 0.380871$.
