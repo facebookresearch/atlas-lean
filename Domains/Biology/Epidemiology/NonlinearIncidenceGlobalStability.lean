@@ -322,7 +322,7 @@ model: `e` is Lyapunov stable for the solutions of `x' = F x` on `[0, ∞)`
 The source's version: global asymptotic stability of an equilibrium in the nonnegative orthant.
 
 Source: A. Korobeinikov and P. K. Maini, Math. Med. Biol. 22 (2005) 113–128 (the published version,
-read in the Oxford Research Archive's open copy): Theorem 4.1, p. 123. -/
+read in the Oxford Research Archive's open copy): Theorem 4.1, p. 123, and its proof, p. 124. -/
 def GloballyStable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] (F : V → V)
     (D A : Set V) (e : V) : Prop :=
   (∀ ε > 0, ∃ δ > 0, ∀ x : ℝ → V, IsIntegralCurveOn x (fun _ => F) (Set.Ici 0) →
