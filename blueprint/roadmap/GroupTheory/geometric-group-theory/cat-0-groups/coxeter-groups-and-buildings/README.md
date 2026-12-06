@@ -1,6 +1,6 @@
 # Coxeter groups, the Davis complex, and Tits buildings
 
-Strong exchange and deletion conditions, the Matsumoto–Tits word theorem, the Davis complex and Moussong's theorem that every Coxeter group is $\mathrm{CAT}(0)$, Tits buildings and apartments, Tits systems (BN-pairs) and the Bruhat decomposition, and the building of a BN-pair.
+Strong exchange and deletion conditions, the Matsumoto–Tits word theorem, the Davis complex and Moussong's theorem that every finitely generated Coxeter group is $\mathrm{CAT}(0)$, Tits buildings and apartments, Tits systems (BN-pairs) and the Bruhat decomposition, and the building of a BN-pair.
 
 - [Strong exchange and deletion conditions for Coxeter groups](coxeter-strong-exchange-and-deletion-conditions.md)
 - [Matsumoto–Tits word theorem for Coxeter groups](matsumoto-tits-word-theorem-coxeter-groups.md)

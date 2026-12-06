@@ -1,6 +1,6 @@
 # Matsumoto–Tits word theorem for Coxeter groups
 
-Any two reduced expressions for the same element of a Coxeter system $(W, S)$ are connected solely by finite-order braid moves $(stst\cdots)_{m_{st}} \leftrightarrow (tsts\cdots)_{m_{st}}$ ($m_{st} < \infty$), and any word reduces via braid moves and cancellations $s^2 \to 1$; hence every Coxeter group has a solvable word problem.
+Any two reduced expressions for the same element of a Coxeter system $(W, S)$ are connected solely by finite-order braid moves $(stst\cdots)_{m_{st}} \leftrightarrow (tsts\cdots)_{m_{st}}$ ($m_{st} < \infty$), and any word reduces via braid moves and cancellations $s^2 \to 1$; hence every finitely generated Coxeter group has a solvable word problem.
 
 Let $(W, S)$ be a Coxeter system with Coxeter matrix $(m_{st})_{s, t \in S}$. An **M-operation** (elementary move) on a word over $S$ is either:
 
@@ -17,6 +17,7 @@ Let $(W, S)$ be a Coxeter system with Coxeter matrix $(m_{st})_{s, t \in S}$. An
 
 ## Depends on
 
+- [Solvable word problem](../../../presentations-and-decision-problems/word-problem-for-groups/word-problem-solvable.md)
 - [Strong exchange and deletion conditions for Coxeter groups](coxeter-strong-exchange-and-deletion-conditions.md)
 - [Subgroup](../../../group-basics/subgroup.md)
 - [Braid relation](../../../presentations-and-decision-problems/braid-and-artin/artin-groups/braid-relation.md)

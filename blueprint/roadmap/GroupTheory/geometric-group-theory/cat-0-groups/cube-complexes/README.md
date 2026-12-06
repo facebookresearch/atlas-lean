@@ -6,6 +6,6 @@ Metric cube complexes and Gromov's flag-link criterion, hyperplanes and halfspac
 - [Hyperplanes and halfspaces in CAT(0) cube complexes](hyperplanes-and-halfspaces-in-cat0-cube-complexes.md)
 - [Right-angled Artin groups and the Salvetti complex](right-angled-artin-group-and-salvetti-complex.md)
 - [Haglund–Wise special cube complexes](haglund-wise-special-cube-complex.md)
-- [Local isometric embedding of special cube complexes into RAAG Salvetti complexes](haglund-wise-special-embedding-into-raags.md)
+- [Local isometries of special cube complexes into RAAG Salvetti complexes](haglund-wise-special-embedding-into-raags.md)
 - [Linearity and quasiconvex subgroup separability of virtually special groups](virtually-special-groups-and-separability.md)
 - [Agol's Virtual Special Theorem](agol-virtual-special-theorem.md)
