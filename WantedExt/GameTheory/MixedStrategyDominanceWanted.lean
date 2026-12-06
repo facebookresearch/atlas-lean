@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs
 public import MathlibExt.GameTheory.DominantStrategy
 public import MathlibExt.GameTheory.StrategicGame
+public import MathlibExt.GameTheory.MixedStrategyDominance
 
 /-!
 # Wanted: strict, weak and ε-strict dominance by mixed strategies
@@ -33,38 +34,9 @@ namespace MathlibExt.GameTheory.MixedStrategyDominanceWanted
 open Convexity
 open scoped BigOperators
 
-/-- Strict mixed domination means lower expected cost at every admissible opponent profile. -/
-def IsStrictlyDominatedByMixed {ι : Type*} {S : ι → Type*}
-    [Fintype ι] [DecidableEq ι] [∀ j, Fintype (S j)]
-    (G : StrategicGame ι S) (i : ι) (a : S i) (q : StdSimplex ℝ (S i))
-    (R : ∀ j, Set (S j) := fun _ ↦ Set.univ) : Prop :=
-  ∀ σ : ∀ j, S j, (∀ j ∈ Finset.univ.erase i, σ j ∈ R j) →
-    (∑ b, q.weights b * (-G.payoff i (Function.update σ i b))) <
-      -G.payoff i (Function.update σ i a)
-
-/-- Weak mixed domination means no higher expected cost everywhere, and lower cost somewhere. -/
-def IsWeaklyDominatedByMixed {ι : Type*} {S : ι → Type*}
-    [Fintype ι] [DecidableEq ι] [∀ j, Fintype (S j)]
-    (G : StrategicGame ι S) (i : ι) (a : S i) (q : StdSimplex ℝ (S i))
-    (R : ∀ j, Set (S j) := fun _ ↦ Set.univ) : Prop :=
-  (∀ σ : ∀ j, S j, (∀ j ∈ Finset.univ.erase i, σ j ∈ R j) →
-    (∑ b, q.weights b * (-G.payoff i (Function.update σ i b))) ≤
-      -G.payoff i (Function.update σ i a)) ∧
-  (∃ σ : ∀ j, S j, (∀ j ∈ Finset.univ.erase i, σ j ∈ R j) ∧
-    (∑ b, q.weights b * (-G.payoff i (Function.update σ i b))) <
-      -G.payoff i (Function.update σ i a))
-
-/-- ε-strict mixed domination means expected cost plus `ε` is at most the pure cost everywhere. -/
-def IsEpsilonStrictlyDominatedByMixed {ι : Type*} {S : ι → Type*}
-    [Fintype ι] [DecidableEq ι] [∀ j, Fintype (S j)]
-    (G : StrategicGame ι S) (i : ι) (a : S i) (q : StdSimplex ℝ (S i)) (ε : ℝ)
-    (R : ∀ j, Set (S j) := fun _ ↦ Set.univ) : Prop :=
-  ∀ σ : ∀ j, S j, (∀ j ∈ Finset.univ.erase i, σ j ∈ R j) →
-    (∑ b, q.weights b * (-G.payoff i (Function.update σ i b))) + ε ≤
-      -G.payoff i (Function.update σ i a)
-
-/-- **Pure domination is mixed domination by a point mass.** The three predicates above
-formalize strict, weak and ε-strict domination in a finite cost-minimization game. For
+/-- **Pure domination is mixed domination by a point mass.** The predicates
+`StrategicGame.IsStrictlyDominatedByMixed`, `StrategicGame.IsWeaklyDominatedByMixed` and
+`StrategicGame.IsEpsilonStrictlyDominatedByMixed` formalize strict, weak and ε-strict domination in a finite cost-minimization game. For
 `q = StdSimplex.single b`, they specialize to the corresponding comparisons with the pure
 strategy `b`, including weak domination's strict witness. The same specialization holds
 relative to arbitrary opponent restrictions `R`; the unrestricted case takes every `R j`
@@ -78,15 +50,15 @@ theorem_wanted isDominatedByMixed_single_iff {ι : Type*} {S : ι → Type*}
     [Fintype ι] [DecidableEq ι] [∀ j, Fintype (S j)]
     (G : StrategicGame ι S) (i : ι) (a b : S i) (ε : ℝ)
     (R : ∀ j, Set (S j) := fun _ ↦ Set.univ) :
-    (IsStrictlyDominatedByMixed G i a (StdSimplex.single b) R ↔
+    (G.IsStrictlyDominatedByMixed i a (StdSimplex.single b) R ↔
       ∀ σ : ∀ j, S j, (∀ j ∈ Finset.univ.erase i, σ j ∈ R j) →
         -G.payoff i (Function.update σ i b) < -G.payoff i (Function.update σ i a)) ∧
-    (IsWeaklyDominatedByMixed G i a (StdSimplex.single b) R ↔
+    (G.IsWeaklyDominatedByMixed i a (StdSimplex.single b) R ↔
       (∀ σ : ∀ j, S j, (∀ j ∈ Finset.univ.erase i, σ j ∈ R j) →
         -G.payoff i (Function.update σ i b) ≤ -G.payoff i (Function.update σ i a)) ∧
       (∃ σ : ∀ j, S j, (∀ j ∈ Finset.univ.erase i, σ j ∈ R j) ∧
         -G.payoff i (Function.update σ i b) < -G.payoff i (Function.update σ i a))) ∧
-    (IsEpsilonStrictlyDominatedByMixed G i a (StdSimplex.single b) ε R ↔
+    (G.IsEpsilonStrictlyDominatedByMixed i a (StdSimplex.single b) ε R ↔
       ∀ σ : ∀ j, S j, (∀ j ∈ Finset.univ.erase i, σ j ∈ R j) →
         -G.payoff i (Function.update σ i b) + ε ≤ -G.payoff i (Function.update σ i a))
 
