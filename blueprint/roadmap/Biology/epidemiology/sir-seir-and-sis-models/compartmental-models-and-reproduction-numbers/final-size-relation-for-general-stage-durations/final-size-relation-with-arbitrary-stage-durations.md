@@ -20,13 +20,13 @@ $$1 - Z = e^{-R_0 Z},$$
 
 which has a unique root $Z \in (0, 1)$ if and only if $R_0 > 1$. The relation is identical to the one for the SIR model with exponentially distributed infectious periods: given $R_0$, the expected epidemic size does not depend on the distributions of latent and infectious periods. It can fail under heterogeneous mixing (for example a core group, as for sexually transmitted infections), although it persists for a general class of spatial contact structures.
 
+## Depends on
+
+- [Final-size equation (Kermack–McKendrick 1927)](../../kermack-mckendrick-sir-model/final-size-eq.md)
+
 ## Expansion
 
 Divide $S' = -F S$ by $S$ and integrate over $[0, \infty)$: $\ln(S(0)/S_\infty) = \int_0^\infty F(t)\, dt$. Exchanging the order of integration in $\int_0^\infty \int A(t - s)\, \iota(s)\, ds\, dt$ gives $R_0 \int \iota(s)\, ds / N = R_0 (S(0) - S_\infty)/N$, since each infection contributes its total infectiousness $\int A = R_0$ once, regardless of how that infectiousness is spread over time. Stage structure and duration distributions only reshape $A$, not its integral; with $A(\tau) = \beta e^{-\gamma \tau}$ the model is the SIR model with $R_0 = \beta/\gamma$. For the exact form, integrate over the whole real line instead, using Fubini as above. The uniqueness statement follows from the concavity of $Z \mapsto 1 - e^{-R_0 Z}$, whose slope at $0$ is $R_0$. The practical consequence emphasized by Ma and Earn is that, for an emerging respiratory pathogen, the expected magnitude of the epidemic can be estimated as soon as $R_0$ can be approximated, and improves only with better estimates of $R_0$.
-
-Statement prerequisites:
-
-- [Final-size equation (Kermack–McKendrick 1927)](../../kermack-mckendrick-sir-model/final-size-eq.md)
 
 ## Sources
 

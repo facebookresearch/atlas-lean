@@ -70,7 +70,10 @@ open MeasureTheory Filter Set
 open scoped Topology
 
 /-- The basic reproduction number `R₀ = ∫₀^∞ A(τ) dτ`: the total infectiousness exerted by one
-infected individual over its whole infection history (Ma and Earn 2006; Brauer 2017, §5.1). -/
+infected individual over its whole infection history (Ma and Earn 2006; Brauer 2017, §5.1).
+Here `A` is any real function, and the integral is `0` when `A` is not integrable on `(0, ∞)`.
+Ma and Earn define `R₀ = βT`, with `T` the mean infectious period (Section 6, Theorem 6.1), and
+`R₀ = ∑ βᵢ Tᵢ` for `n` stages (Eq. (14)). -/
 noncomputable def R0 (A : ℝ → ℝ) : ℝ :=
   ∫ τ in Ioi 0, A τ
 
@@ -89,9 +92,9 @@ structure IsSolution (N : ℝ) (A S : ℝ → ℝ) : Prop where
   /-- Susceptibles are infected at the force-of-infection rate. -/
   hasDerivAt_susceptible : ∀ t, HasDerivAt S (-forceOfInfection N A S t * S t) t
 
-/-- **Final-size relation** (Ma and Earn 2006; Brauer 2017, §5.1, Eq. (4)): along a solution of
-the age-of-infection model with `R₀ < ∞`, positive antitone susceptibles of continuous
-integrable derivative, `S(t) → S₀ > 0` as `t → -∞` and `S(t) → S∞ > 0` as `t → ∞`,
+/-- **Final-size relation** (Ma and Earn 2006; Brauer 2017, §5.1, final size relation):
+along a solution of the age-of-infection model with `R₀ < ∞`, positive antitone susceptibles
+of continuous integrable derivative, `S(t) → S₀ > 0` as `t → -∞` and `S(t) → S∞ > 0` as `t → ∞`,
 `ln(S₀/S∞) = R₀ (S₀ - S∞)/N`. Moreover, when `S₀ = N` the attack fraction `Z = 1 - S∞/N`
 satisfies `1 - Z = e^{-R₀ Z}`, and that equation has a unique root in `(0, 1)` if and only
 if `R₀ > 1`.
