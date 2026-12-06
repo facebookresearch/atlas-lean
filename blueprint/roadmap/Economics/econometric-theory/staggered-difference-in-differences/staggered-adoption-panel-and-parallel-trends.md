@@ -11,8 +11,8 @@ A **staggered-adoption panel design** consists of:
     \operatorname{ATT}(g, t) = \mathbb{E}\bigl[Y_{it}(g) - Y_{it}(\infty) \mid G_i = g\bigr], \qquad t \ge g;
     $$
 
-- **no anticipation:** $Y_{it}(g) = Y_{it}(\infty)$ almost surely for all $t < g$;
-- **parallel trends (never-treated comparison):** for every $g \in \mathcal{G} \setminus \{\infty\}$ and every $t \ge 2$,
+- **no anticipation:** $\mathbb{E}\bigl[Y_{it}(g) \mid G_i = g\bigr] = \mathbb{E}\bigl[Y_{it}(\infty) \mid G_i = g\bigr]$ for every $g \in \mathcal{G} \setminus \{\infty\}$ and every $t < g$ (Callaway and Sant'Anna's Assumption 3 with $\delta = 0$, without covariates);
+- **parallel trends (never-treated comparison):** for every $g \in \mathcal{G} \setminus \{\infty\}$ and every $t \ge g$ (their Assumption 4 with $\delta = 0$, without covariates),
 
     $$
     \mathbb{E}\bigl[Y_{it}(\infty) - Y_{i,t-1}(\infty) \mid G_i = g\bigr] = \mathbb{E}\bigl[Y_{it}(\infty) - Y_{i,t-1}(\infty) \mid G_i = \infty\bigr].
