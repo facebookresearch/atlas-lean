@@ -25,14 +25,12 @@ In reverse postorder, every non-back edge $(u, v)$ has $\mathrm{rPostorder}(u) <
 
 - [Monotone frameworks and the work-list algorithm](../../programming-language-semantics/static-analysis/monotone-frameworks-and-the-worklist-algorithm.md)
 - [The meet-over-all-paths solution versus the fixed-point solution](../../programming-language-semantics/static-analysis/meet-over-all-paths-versus-the-fixed-point.md)
-- [Kleene iteration from the bottom stabilizes on a finite partial order](../../programming-language-semantics/dataflow-analysis-by-kleene-iteration/kildall-stabilizes.md)
 
 ## Proof depends on
 
 - [The meet-over-all-paths solution versus the fixed-point solution](../../programming-language-semantics/static-analysis/meet-over-all-paths-versus-the-fixed-point.md)
-- [Kleene iteration from the bottom stabilizes on a finite partial order](../../programming-language-semantics/dataflow-analysis-by-kleene-iteration/kildall-stabilizes.md)
 
 ## Sources
 
-- J. B. Kam and J. D. Ullman, "Global Data Flow Analysis and Iterative Algorithms", *Journal of the ACM* 23(1):158–171, 1976, [doi:10.1145/321921.321938](https://doi.org/10.1145/321921.321938), Sections 2–5, Theorems 1, 2, and 7.
+- J. B. Kam and J. D. Ullman, "Global Data Flow Analysis and Iterative Algorithms", *Journal of the ACM* 23(1):158–171, 1976, [doi:10.1145/321921.321938](https://doi.org/10.1145/321921.321938), Sections 2–5 (Theorems 1 and 2) and Section 7 (Theorem 7, Algorithm MK).
 - M. S. Hecht and J. D. Ullman, "A Simple Algorithm for Global Data Flow Analysis Problems", *SIAM Journal on Computing* 4(4):519–532, 1975, [doi:10.1137/0204044](https://doi.org/10.1137/0204044), Theorem 2.

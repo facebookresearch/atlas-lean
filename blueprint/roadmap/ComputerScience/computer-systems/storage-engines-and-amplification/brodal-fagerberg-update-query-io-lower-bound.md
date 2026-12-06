@@ -29,7 +29,6 @@ For (1), an adversary maintains all inserted elements at nodes of an infinite bi
 ## Depends on
 
 - [The external-memory model](../../memory-hierarchy-algorithms/external-memory-algorithms/the-external-memory-model.md)
-- [External-memory B-tree I/O complexity and random-write amplification](btree-external-memory-io-and-write-amplification.md)
 
 ## Proof depends on
 

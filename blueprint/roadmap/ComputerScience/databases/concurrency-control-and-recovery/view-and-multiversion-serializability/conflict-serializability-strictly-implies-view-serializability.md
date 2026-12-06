@@ -34,4 +34,3 @@ is view serializable (view equivalent to the serial schedule $T_1 \cdot T_2 \cdo
 ## Sources
 
 - G. Weikum and G. Vossen, *Transactional Information Systems: Theory, Algorithms, and the Practice of Concurrency Control and Recovery*, Morgan Kaufmann, 2002, Section 3.8.
-- C. H. Papadimitriou, "The Serializability of Concurrent Database Updates", *Journal of the ACM* 26(4):631–653, 1979, [doi:10.1145/322154.322158](https://doi.org/10.1145/322154.322158), Section 2.

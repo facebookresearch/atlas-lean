@@ -29,7 +29,8 @@ Thus $\mathrm{MVSG}(H_3, \ll)$ contains the $3$-cycle $T_2 \to T_1 \to T_3 \to T
 ## Depends on
 
 - [Multiversion serialization graph characterization of one-copy serializability](multiversion-serialization-graph-characterization-of-1sr.md)
-- [One-copy serializability of finite histories is decidable](../one-copy-serializability-of-finite-histories-is-decidable.md)
+- [Multiversion histories and one-copy serializability](../remaining-clauses-of-multiversion-histories-and-one-copy-ser.md)
+- [Snapshot isolation and the write-skew anomaly](../snapshot-isolation-and-the-write-skew-anomaly.md)
 
 ## Proof depends on
 

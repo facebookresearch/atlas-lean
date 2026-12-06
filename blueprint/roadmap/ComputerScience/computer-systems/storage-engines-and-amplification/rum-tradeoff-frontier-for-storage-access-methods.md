@@ -15,8 +15,8 @@ While the general three-way RUM conjecture across arbitrary storage models remai
 This frontier umbrella node organizes the RUM storage trade-off framework and decomposes into the following atomic components:
 
 - **Unified access-method cost model:** define read overhead, update overhead, and disk/RAM space overhead over a common I/O and bit-memory model.
-- **LSM-tree design-space Pareto theorems:** prove exact conditions under which $B^\varepsilon$-trees, Monkey-tuned LSM-trees, and Dostoevsky lazy-leveling occupy distinct regions of the $(\mathrm{RO}, \mathrm{UO}, \mathrm{MO})$ frontier (Dayan and Idreos, SIGMOD 2018).
-- **Space-amplification vs. update/query lower bounds:** identify specific restricted storage models in which provable three-way lower bounds hold across RO, UO, and MO.
+- **The conjecture as posed:** state the RUM conjecture in that cost model, as Athanassoulis et al. (EDBT 2016, Section 3) pose it.
+- **Established trade-off points:** relate the cost model to the leveling/tiering, Monkey and $B^\varepsilon$-tree bounds stated on their own pages.
 
 ## Depends on
 

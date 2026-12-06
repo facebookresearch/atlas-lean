@@ -29,5 +29,5 @@ A total order $\pi$ on $\mathcal{T}$ (extended with $T_0$ first and $T_\infty$ l
 
 ## Sources
 
-- C. H. Papadimitriou, "The Serializability of Concurrent Database Updates", *Journal of the ACM* 26(4):631–653, 1979, [doi:10.1145/322154.322158](https://doi.org/10.1145/322154.322158), Section 2, Theorem 1 and Lemma 2.
+- C. H. Papadimitriou, "The Serializability of Concurrent Database Updates", *Journal of the ACM* 26(4):631–653, 1979, [doi:10.1145/322154.322158](https://doi.org/10.1145/322154.322158), Section 3, Theorem 1 and Lemma 2 (stated for histories without dead transactions, under the paper's final-state equivalence).
 - G. Weikum and G. Vossen, *Transactional Information Systems: Theory, Algorithms, and the Practice of Concurrency Control and Recovery*, Morgan Kaufmann, 2002, Section 3.7.2.

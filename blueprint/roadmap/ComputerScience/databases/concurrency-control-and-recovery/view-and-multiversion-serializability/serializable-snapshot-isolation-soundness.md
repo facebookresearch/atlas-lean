@@ -17,10 +17,13 @@ This frontier umbrella node establishes the soundness of Serializable Snapshot I
 ## Depends on
 
 - [Multiversion serialization graph characterization of one-copy serializability](multiversion-serialization-graph-characterization-of-1sr.md)
-- [One-copy serializability of finite histories is decidable](../one-copy-serializability-of-finite-histories-is-decidable.md)
+- [Multiversion histories and one-copy serializability](../remaining-clauses-of-multiversion-histories-and-one-copy-ser.md)
+- [Snapshot isolation and the write-skew anomaly](../snapshot-isolation-and-the-write-skew-anomaly.md)
 
 ## Proof depends on
 
+- [Dangerous structures in non-serializable SI histories](../dangerous-structures-characterize-si-non-serializability.md)
+- [Snapshot isolation and the write-skew anomaly](../snapshot-isolation-and-the-write-skew-anomaly.md)
 - [Multiversion serialization graph characterization of one-copy serializability](multiversion-serialization-graph-characterization-of-1sr.md)
 
 ## Sources

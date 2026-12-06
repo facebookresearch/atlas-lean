@@ -32,5 +32,5 @@ If $(\vec{i}, \vec{j})$ is a loop-carried dependent pair, then $\vec{d} = \vec{j
 
 ## Sources
 
-- L. Lamport, "The Parallel Execution of DO Loops", *Communications of the ACM* 17(2):83–93, 1974, [doi:10.1145/360827.360844](https://doi.org/10.1145/360827.360844), Section "The Hyperplane Method", Theorem 1.
+- L. Lamport, "The Parallel Execution of DO Loops", *Communications of the ACM* 17(2):83–93, 1974, [doi:10.1145/360827.360844](https://doi.org/10.1145/360827.360844), Section I, subsection "The Hyperplane Theorem" (the unnumbered Hyperplane Concurrency Theorem, with rule (C2) as the sufficient condition).
 - M. E. Wolf and M. S. Lam, "A Loop Transformation Theory and an Algorithm to Maximize Parallelism", *IEEE Transactions on Parallel and Distributed Systems* 2(4):452–471, 1991, [doi:10.1109/71.97902](https://doi.org/10.1109/71.97902), Section IV.
