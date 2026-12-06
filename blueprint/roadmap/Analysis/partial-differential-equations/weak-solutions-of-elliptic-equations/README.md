@@ -37,6 +37,8 @@ $H^1_0(U)$ for Poisson's equation; and interior $H^2$ regularity.
 - [Elements of H¹₀(0, 1) as primitives of square-integrable derivatives](weak-h10.md)
 - [Weak solutions of steady diffusion on (0, 1) exist and are unique](weak-diffusion-exists-unique.md)
 - [Integration by parts of a primitive against a function of H¹₀(0, 1)](weak-diffusion-ibp.md)
+- [Hilbert's nineteenth problem: analyticity of solutions of regular variational problems](hilbert-s-nineteenth-problem/README.md): regularity of minimizers of variational integrals
+- [Hilbert's twentieth problem: the general problem of boundary values](hilbert-s-twentieth-problem/README.md): existence of minimizers with given boundary values
 
 ## Related topics
 

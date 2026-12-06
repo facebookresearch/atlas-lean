@@ -11,6 +11,7 @@ Classical algebraic geometry of affine and projective varieties: hypersurfaces a
 - [Equimultiplicity of μ-constant families](equimultiplicity-of-constant-families/README.md)
 - [Factoriality of nodal hypersurfaces in four-dimensional projective space](factoriality-of-nodal-hypersurfaces-in-four-dime/README.md)
 - [Fields of definition of algebraic sets](fields-of-definition-of-algebraic-sets/README.md)
+- [Hilbert's fifteenth problem: rigorous foundation of Schubert's enumerative calculus](hilbert-s-fifteenth-problem/README.md)
 - [Line arrangements in the projective plane](line-arrangements-in-the-projective-plane/README.md)
 - [Multiplicity of a hypersurface at a point](multiplicity-of-a-hypersurface-at-a-point/README.md)
 - [Regular functions on algebraic sets](regular-functions-on-algebraic-sets/README.md)

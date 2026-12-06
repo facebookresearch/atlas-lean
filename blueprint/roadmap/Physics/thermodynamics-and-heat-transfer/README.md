@@ -15,6 +15,7 @@ Thermodynamic states and balances, power and refrigeration cycles, exergy, and c
 
 - [Coupled heat and moisture transport](coupled-heat-and-moisture-transport/README.md)
 - [Boltzmann equation and the H-theorem](boltzmann-equation-and-the-h-theorem/README.md)
+- [Hilbert's sixth problem: mathematical treatment of the axioms of physics](hilbert-s-sixth-problem/README.md)
 - [Foundations of statistical mechanics](foundations-of-statistical-mechanics/README.md)
 - [Kinetic theory, fluctuations and transport](kinetic-theory-fluctuations-and-transport/README.md)
 - [Cylindrical insulation](cylindrical-insulation/README.md)

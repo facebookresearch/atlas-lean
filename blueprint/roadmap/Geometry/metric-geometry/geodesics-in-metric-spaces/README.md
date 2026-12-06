@@ -20,6 +20,7 @@
 - [Proper Space iff](proper-space-iff.md)
 - [Proper Space iff weakly Locally Compact Space](proper-space-iff-weakly-locally-compact.md)
 - [Induced length metric and length spaces](induced-length-metric-and-length-spaces/README.md): the distance obtained as the infimum of lengths of paths, and the spaces where it equals the given distance.
+- [Hilbert's fourth problem: geometries in which straight lines are shortest](hilbert-s-fourth-problem/README.md): the metrics on open sets of projective space whose geodesics are the straight lines
 
 ## Related topics
 
