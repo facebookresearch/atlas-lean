@@ -16,6 +16,9 @@ public import MathlibExt.NumberTheory.Digits.BasePhiLucasFib
 public import WantedExt.NumberTheory.Digits.BasePhiRepresentationsWanted
 public import MathlibExt.NumberTheory.Digits.BasePhiRepresentations
 public import MathlibExt.NumberTheory.Digits.BasePhiLucasSplitting
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoEndBlockOneZerosOne
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiRecursiveStructure
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiLucasBorderCodes
 
 /-!
 # The structure of base phi expansions
@@ -190,53 +193,6 @@ public theorem_wanted generalizedBeatty_diff_eq_fibInf (p q r : ℤ) :
       (∀ n : ℕ, 1 ≤ n → v (n + 1) - v n = if fibInf (n - 1) then b else a) →
         ∃ r' : ℤ, ∀ n : ℕ, 1 ≤ n → v n = generalizedBeatty (a - b) (2 * b - a) r' n
 
-/-- **For $m \ge 2$, no base phi expansion has end block $1\,0^{2m}\,1$.** Let $m \ge 2$, let $N$
-be a natural number and let $S$ be a base phi expansion of $N$, given as the set of positions of
-its digits $1$. Then the digits $d_{2m+1} d_{2m} \cdots d_1 d_0$ at positions $2m+1, \dots, 0$ are
-not $1\,0^{2m}\,1$: it is not the case that $2m+1 \in S$, $0 \in S$ and no $i$ with
-$1 \le i \le 2m$ lies in $S$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 6 (`integers-2024-A24-lem-6`). -/
-public theorem_wanted basePhi_no_end_block_one_zeros_one (m : ℕ) (hm : 2 ≤ m) (N : ℕ)
-    (S : Finset ℤ) (hS : IsBasePhiExpansion N S) :
-    ¬ HasDigitBlock S (2 * m + 1) (1 :: List.replicate (2 * m) 0 ++ [1])
-
-
-/-- **Border words and codes of Lucas numbers.** Let $n \ge 1$, and write $F_k$ for the Fibonacci
-numbers and $L_k$ for the Lucas numbers. Let $S_1, S_2, S_3, S_4$ be base phi expansions (sets
-of positions of the digits $1$) of $L_{2n}$, $L_{2n+1}$, $L_{2n+1} + 1$ and $L_{2n+2} - 1$
-respectively, and let $S_k^-$ be the set of negative positions in $S_k$. Then
-$S_1^- = \{-2n\}$, $S_2^- = \{-2j : 1 \le j \le n\}$,
-$S_3^- = \{-2n-2\} \cup \{1 - 2j : 1 \le j \le n\}$ and $S_4^- = \{-2n-2\}$; that is, the
-negative parts $\beta^-$ of these numbers are the words $0^{2n-2}01$, $(01)^n$, $(10)^n 01$ and
-$0^{2n}01$. Moreover $\sum_{i \in S_1^-} F_{i+2n} = 0$,
-$\sum_{i \in S_2^-} F_{i+2n} = F_{2n-1} - 1$, $\sum_{i \in S_3^-} F_{i+2n+2} = F_{2n+2} - 1$
-and $\sum_{i \in S_4^-} F_{i+2n+2} = 0$.
-
-In the paper's notation, with $\gamma^-(N)$ the word $\beta^-(N)$ with its final $01$ removed,
-this says $\gamma^-(L_{2n}) = 0^{2n-2}$, $\gamma^-(L_{2n+1}) = (01)^{n-1}$,
-$\gamma^-(L_{2n+1}+1) = (10)^n$ and $\gamma^-(L_{2n+2}-1) = 0^{2n}$, and that the codes $C(N)$
-of the words $\gamma^-(N)$, which equal $\sum_{i \in \beta^-(N)} F_{i+2j}$ when $\beta^-(N)$
-has length $2j$, are $C(L_{2n}) = 0$, $C(L_{2n+1}) = F_{2n-1} - 1$,
-$C(L_{2n+1}+1) = F_{2n+2} - 1$ and $C(L_{2n+2}-1) = 0$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 10 (`integers-2024-A24-lem-10`). -/
-public theorem_wanted basePhi_lucas_border_codes (n : ℕ) (hn : 1 ≤ n) (S₁ S₂ S₃ S₄ : Finset ℤ)
-    (h₁ : IsBasePhiExpansion (lucasNumber (2 * n)) S₁)
-    (h₂ : IsBasePhiExpansion (lucasNumber (2 * n + 1)) S₂)
-    (h₃ : IsBasePhiExpansion (lucasNumber (2 * n + 1) + 1) S₃)
-    (h₄ : IsBasePhiExpansion (lucasNumber (2 * n + 2) - 1) S₄) :
-    S₁.filter (· < 0) = {-(2 * n : ℤ)} ∧
-    S₂.filter (· < 0) = (Finset.Icc 1 n).image (fun j : ℕ => -(2 * j : ℤ)) ∧
-    S₃.filter (· < 0) =
-      insert (-(2 * n + 2 : ℤ)) ((Finset.Icc 1 n).image (fun j : ℕ => 1 - (2 * j : ℤ))) ∧
-    S₄.filter (· < 0) = {-(2 * n + 2 : ℤ)} ∧
-    ∑ i ∈ S₁.filter (· < 0), Nat.fib (i + 2 * n).toNat = 0 ∧
-    ∑ i ∈ S₂.filter (· < 0), Nat.fib (i + 2 * n).toNat = Nat.fib (2 * n - 1) - 1 ∧
-    ∑ i ∈ S₃.filter (· < 0), Nat.fib (i + 2 * n + 2).toNat = Nat.fib (2 * n + 2) - 1 ∧
-    ∑ i ∈ S₄.filter (· < 0), Nat.fib (i + 2 * n + 2).toNat = 0
 
 /-- **The digit blocks $10 \cdot 1$ and $00 \cdot 1$ around the radix point.** Let $\varphi$ be the
 golden ratio, let $N \ge 1$ and let $S$ be a base phi expansion of $N$, with digits $d_i$
@@ -340,50 +296,6 @@ public theorem_wanted basePhi_positive_part_eq_zeckendorf (N : ℕ) (S : Finset 
       ((Nat.zeckendorf
           (N + ((Finset.Icc 1 N).filter (fun n => generalizedBeatty 3 1 1 n < N)).card)).map
         (fun k : ℕ => (k : ℤ) - 2)).toFinset
-
-/-- **Recursive structure theorem for base phi expansions, part (A).** Let $n \ge 2$ and let $L_j$
-be the Lucas numbers; $k$ denotes a natural number, and base phi expansions are given as sets of
-positions of digits $1$.
-(I) If $1 \le k \le L_{2n-2} - 1$, $T$ is a base phi expansion of $L_{2n-1} + k$ and $S$ is a base
-phi expansion of $L_{2n+1} + k$, then $2n-1 \in T$, $2n-2 \notin T$, $1-2n \notin T$, $-2n \in T$
-and $S = (T \setminus \{2n-1, -2n\}) \cup \{2n+1, 1-2n, -2n-2\}$.
-(K) If $1 \le k \le L_{2n-2} - 1$, $T$ is a base phi expansion of $L_{2n-1} + k$ and $S$ is a base
-phi expansion of $L_{2n+1} + L_{2n-1} + k$, then $2n-1 \in T$, $2n-2 \notin T$, $1-2n \notin T$,
-$-2n \in T$ and $S = (T \setminus \{-2n\}) \cup \{2n+1, -2n-2\}$.
-(J) If $0 \le k \le L_{2n-3}$, $T$ is a base phi expansion of $L_{2n-2} + k$ and $S$ is a base phi
-expansion of $L_{2n+1} + L_{2n-2} + k$, then $2n-2 \in T$, $2n-3 \notin T$, $3-2n \notin T$,
-$2-2n \in T$ and $S = (T \setminus \{2-2n\}) \cup \{2n+1, 1-2n, -2n-2\}$.
-
-In the paper's word notation, where $\beta(M)$ is the expansion of $M$ written as a word of digits
-(with $\cdot$ between positions $0$ and $-1$) and $(10)^{-1}$, $(01)^{-1}$ cancel a leading $10$
-and a trailing $01$, these are
-$\beta(L_{2n+1}+k) = 1000\,(10)^{-1}\,\beta(L_{2n-1}+k)\,(01)^{-1}\,1001$,
-$\beta(L_{2n+1}+L_{2n-1}+k) = 1010\,(10)^{-1}\,\beta(L_{2n-1}+k)\,(01)^{-1}\,0001$ and
-$\beta(L_{2n+1}+L_{2n-2}+k) = 10010\,(10)^{-1}\,\beta(L_{2n-2}+k)\,(01)^{-1}\,001001$. The
-source's ranges $k \le L_{2n} - 1$ for (I) and (K) and $k \le L_{2n-1}$ for (J) are too wide: for
-$n = 2$ and $k = 3$, $\beta(L_3 + 3) = \beta(7) = 10000 \cdot 0001$ has no digit $1$ at
-position $3$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Theorem 2 (`integers-2024-A24-thm-2`). -/
-public theorem_wanted basePhi_recursive_structure (n : ℕ) (T S : Finset ℤ) :
-    (2 ≤ n → ∀ k, 1 ≤ k → k + 1 ≤ lucasNumber (2 * n - 2) →
-      IsBasePhiExpansion (lucasNumber (2 * n - 1) + k) T →
-      IsBasePhiExpansion (lucasNumber (2 * n + 1) + k) S →
-        (2 * n - 1 : ℤ) ∈ T ∧ (2 * n - 2 : ℤ) ∉ T ∧ (1 - 2 * n : ℤ) ∉ T ∧ -(2 * n : ℤ) ∈ T ∧
-          S = insert (2 * n + 1 : ℤ) (insert (1 - 2 * n : ℤ) (insert (-2 * n - 2 : ℤ)
-            ((T.erase (2 * n - 1 : ℤ)).erase (-(2 * n : ℤ)))))) ∧
-    (2 ≤ n → ∀ k, 1 ≤ k → k + 1 ≤ lucasNumber (2 * n - 2) →
-      IsBasePhiExpansion (lucasNumber (2 * n - 1) + k) T →
-      IsBasePhiExpansion (lucasNumber (2 * n + 1) + lucasNumber (2 * n - 1) + k) S →
-        (2 * n - 1 : ℤ) ∈ T ∧ (2 * n - 2 : ℤ) ∉ T ∧ (1 - 2 * n : ℤ) ∉ T ∧ -(2 * n : ℤ) ∈ T ∧
-        S = insert (2 * n + 1 : ℤ) (insert (-2 * n - 2 : ℤ) (T.erase (-(2 * n : ℤ))))) ∧
-    (2 ≤ n → ∀ k, k ≤ lucasNumber (2 * n - 3) →
-      IsBasePhiExpansion (lucasNumber (2 * n - 2) + k) T →
-      IsBasePhiExpansion (lucasNumber (2 * n + 1) + lucasNumber (2 * n - 2) + k) S →
-        (2 * n - 2 : ℤ) ∈ T ∧ (2 * n - 3 : ℤ) ∉ T ∧ (3 - 2 * n : ℤ) ∉ T ∧ (2 - 2 * n : ℤ) ∈ T ∧
-          S = insert (2 * n + 1 : ℤ) (insert (1 - 2 * n : ℤ) (insert (-2 * n - 2 : ℤ)
-            (T.erase (2 - 2 * n : ℤ)))))
 
 /-- **Recursive structure of base phi expansions on Lucas intervals.** Let $n \ge 1$, let $L_k$ be
 the Lucas numbers, and for $j \ge 0$ let $\Lambda_{2j}$ be the set of natural numbers in

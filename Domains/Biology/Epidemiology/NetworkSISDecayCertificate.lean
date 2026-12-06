@@ -17,7 +17,6 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import MathlibExt.Analysis.ODE.InvariantRegions
-import MathlibExt.Analysis.ODE.RectangularInvariant
 
 /-!
 # Decay-rate certificates for the network SIS and two-class COVID-19 models
@@ -55,6 +54,11 @@ as "some complex eigenvalue of `P` has real part greater than `-α`".
   `λ_max(β A - γ I) > -α`, there is an initial state with entries in `(0, 1]`, from which a solution
   exists, such that along every solution from it no combination `v ⬝ x(t)` with `v` positive decays
   at rate `α`.
+* `decay_rate_certificate_and_converse`: both parts at once, for `A` irreducible or a single
+  location with `a ≥ 0`, on any finite index type, `β ≥ 0` and `γ ≥ 0`: if
+  `λ_max(β A - γ I) ≤ -α`, the decay of the left Perron combination from every time `t₀ ≥ 0`, and
+  if `λ_max(β A - γ I) > -α`, an initial state with entries in `(0, 1]` from which no positive
+  combination decays at rate `α`.
 * `covid_exists_decay_of_forall_re_le`: for the two-class model `IsCovidSolution` with an
   irreducible `A` on a nonempty index type, `β_a ≥ 0`, `β_s > 0`, `ε > 0`, nonnegative initial data,
   a time `t₀ ≥ 0` with every `s_i(t₀) > 0` and `λ_max(M(s(t₀))) ≤ -α` for the matrix `covidMatrix`,
@@ -70,7 +74,7 @@ susceptible fractions have decreased. The Perron data of `A` give a left and a r
 identifies their eigenvalue with `λ_max(β A - γ I)`. For the converse, the initial state is a small
 multiple `ε w` of the right Perron eigenvector `w` of `A`: there the derivative of
 `v ⬝ x(t) - e^{-α t} (v ⬝ x(0))` at `t = 0` is positive. Solutions from `[0, 1]ⁿ` exist by
-`MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc`. The two-class model keeps its fractions
+`LevinsNetwork.exists_isSolution_and_lipschitzOnWith`. The two-class model keeps its fractions
 nonnegative by `MetaMathlibExt.orthant_invariant_of_boundary_nonneg`, and the hypotheses `β_s > 0`
 and `ε > 0`, with the irreducibility of `A` and `s(t₀) > 0`, make `M(s(t₀))` support-irreducible.
 
@@ -224,32 +228,6 @@ theorem decay_of_vecMul_eq_smul {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i 
       (Finset.sum_nonneg fun j _ => mul_nonneg (hC i j) (hbox s hs j).1))
   linarith
 
-omit [DecidableEq ι] in
-/-- The network SIS model has a solution on `[0, ∞)` from every initial state in `[0, 1]ⁿ`. -/
-private theorem exists_isSolution {C : Matrix ι ι ℝ} {e : ι → ℝ} (hC : ∀ i j, 0 ≤ C i j)
-    (he : ∀ i, 0 ≤ e i) {x₀ : ι → ℝ} (hx₀ : ∀ i, x₀ i ∈ Icc 0 1) :
-    ∃ x : ℝ → ι → ℝ, LevinsNetwork.IsSolution C e x ∧ x 0 = x₀ := by
-  have hF : ContDiff ℝ 1 (LevinsNetwork.field C e) := by
-    refine contDiff_pi.2 fun i => ?_
-    simp only [LevinsNetwork.field, mulVec, dotProduct]
-    fun_prop
-  obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
-    (isCompact_Icc : IsCompact (Icc (0 : ι → ℝ) 1)) hF.locallyLipschitz.locallyLipschitzOn
-  have hin : ∀ y ∈ Icc (0 : ι → ℝ) 1, ∀ i,
-      (y i = (0 : ι → ℝ) i → 0 ≤ LevinsNetwork.field C e y i) ∧
-        (y i = (1 : ι → ℝ) i → LevinsNetwork.field C e y i ≤ 0) := by
-    intro y hy i
-    constructor
-    · intro hyi
-      simp only [LevinsNetwork.field, hyi, Pi.zero_apply, sub_zero, one_mul, mul_zero]
-      exact Finset.sum_nonneg fun j _ => mul_nonneg (hC i j) (hy.1 j)
-    · intro hyi
-      simp only [LevinsNetwork.field, hyi, Pi.one_apply, sub_self, zero_mul, zero_sub, mul_one]
-      exact neg_nonpos.2 (he i)
-  obtain ⟨x, hx0, -, hx⟩ := MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc
-    (fun _ => zero_le_one) hK hin 0 (x₀ := x₀) ⟨fun i => (hx₀ i).1, fun i => (hx₀ i).2⟩
-  exact ⟨x, ⟨fun t ht => hx t ht⟩, hx0⟩
-
 /-- A function vanishing at `0` with positive derivative there is positive just after `0`. -/
 private theorem exists_pos_of_hasDerivAt {g : ℝ → ℝ} {D : ℝ} (hg : HasDerivAt g D 0)
     (hD : 0 < D) (h0 : g 0 = 0) : ∃ t > 0, 0 < g t := by
@@ -344,8 +322,8 @@ theorem exists_not_decay_of_lt_re [Nonempty ι] {A : Matrix ι ι ℝ} (hA : A.I
   have hC : ∀ i j, 0 ≤ (β • A) i j := fun i j => mul_nonneg hβ (hA.nonneg i j)
   have hx₀ : ∀ i, 0 < (ε • w) i ∧ (ε • w) i ≤ 1 := fun i =>
     ⟨mul_pos hε (hw i), (mul_le_mul_of_nonneg_left (hwM i) hε.le).trans hεM⟩
-  refine ⟨ε • w, hx₀, exists_isSolution hC (fun _ => hγ) fun i => ⟨(hx₀ i).1.le, (hx₀ i).2⟩,
-    fun x hx hx0 v hv => ?_⟩
+  refine ⟨ε • w, hx₀, (LevinsNetwork.exists_isSolution_and_lipschitzOnWith hC fun _ => hγ).1 _
+    fun i => ⟨(hx₀ i).1.le, (hx₀ i).2⟩, fun x hx hx0 v hv => ?_⟩
   have hfield : ∀ i, LevinsNetwork.field (β • A) (fun _ => γ) (ε • w) i =
       ε * w i * (lam - ε * (β * ρ) * w i) := by
     intro i
@@ -377,6 +355,127 @@ theorem exists_not_decay_of_lt_re [Nonempty ι] {A : Matrix ι ι ℝ} (hA : A.I
     linarith
   obtain ⟨t, ht, hpos⟩ := exists_pos_of_hasDerivAt (hL.sub hE) hD (by simp)
   exact ⟨t, ht, by simp only [Pi.sub_apply] at hpos; linarith⟩
+
+/-- **Decay-rate certificate for the network SIS model and its converse.** Let `A` be a mixing
+matrix on a finite index type of locations that is irreducible (its entries are nonnegative and
+every location reaches every location along a path of positive length through positive entries)
+or has a single location, with entry `a ≥ 0` (a single location is strongly connected under the
+convention that a single vertex is, whatever its entry; there `β A - γ I` is the number
+`β a - γ`). Let `β ≥ 0` be the transmission rate, `γ ≥ 0` the recovery rate and `α` a real
+number. Write `λ_max(β A - γ I) ≤ -α` for "every complex eigenvalue `μ` of `β A - γ I` has
+`Re μ ≤ -α`" and `λ_max(β A - γ I) > -α` for "some complex eigenvalue `μ` of `β A - γ I` has
+`Re μ > -α`" (the Perron root `λ_max` of a matrix with nonnegative off-diagonal entries is the
+largest real part of its eigenvalues). The solutions are those of the network SIS model
+`x_i' = (1 - x_i) ∑_j β a_ij x_j - γ x_i` on `[0, ∞)`, and a combination `v ⬝ x(t)` decays at rate
+`α` from time `t₀` when `v ⬝ x(t) ≤ e^{-α (t - t₀)} (v ⬝ x(t₀))` for all `t ≥ t₀`.
+
+1. If `λ_max(β A - γ I) ≤ -α`, there are a real `r` and a vector `v` with positive entries such
+   that `vᵀ (β A - γ I) = r vᵀ` and every complex eigenvalue of `β A - γ I` has real part at most
+   `r` (`v` is the left Perron eigenvector and `r = λ_max(β A - γ I)`), and along every solution
+   `x` with `x(0) ∈ [0, 1]ⁿ`, `v ⬝ x(t)` decays at rate `α` from every time `t₀ ≥ 0`.
+2. If `λ_max(β A - γ I) > -α`, there is an initial state `x₀` with `0 < x₀ i ≤ 1` for every `i`
+   from which a solution exists, such that along every solution `x` from `x₀` and for every
+   vector `v` with positive entries, `v ⬝ x(t)` does not decay at rate `α` from time `0`:
+   `v ⬝ x(t) > e^{-α t} (v ⬝ x(0))` for some `t > 0`.
+
+Neither `α ≥ 0` nor a nonempty set of locations is assumed: with no location, part 1 holds
+trivially and part 2 is vacuous.
+
+Source: Q. Ma, Y.-Y. Liu and A. Olshevsky, "Optimal Lockdown for Pandemic Control",
+arXiv:2010.12923v4 (2022), Supplementary Information, Section 4.3, Proposition 4.1 (part 1: its
+first part; part 2: its converse part) for the model (4.4), with Lemma 4.3 for the Perron
+eigenvector. The source's Section 3 defines decay at rate `α` beginning at `t₀` by
+"y(t) ≤ y(t0)e−αt for all t ≥ t0"; its proof of Proposition 4.1 bounds the derivative of
+`v ⬝ x(t)` by `-α (v ⬝ x(t))`, which gives the factor `e^{-α (t - t₀)}` used here. For an
+irreducible `A` the two parts are `exists_decay_of_forall_re_le` and `exists_not_decay_of_lt_re`;
+the single location is proved here directly. -/
+theorem decay_rate_certificate_and_converse {A : Matrix ι ι ℝ}
+    (hA : A.IsIrreducible ∨ (Subsingleton ι ∧ ∀ i j, 0 ≤ A i j)) {β γ α : ℝ} (hβ : 0 ≤ β)
+    (hγ : 0 ≤ γ) :
+    ((∀ μ ∈ spectrum ℂ ((β • A - γ • (1 : Matrix ι ι ℝ)).map (algebraMap ℝ ℂ)),
+        μ.re ≤ -α) →
+      ∃ (r : ℝ) (v : ι → ℝ), (∀ i, 0 < v i) ∧ v ᵥ* (β • A - γ • 1) = r • v ∧
+        (∀ μ ∈ spectrum ℂ ((β • A - γ • (1 : Matrix ι ι ℝ)).map (algebraMap ℝ ℂ)),
+          μ.re ≤ r) ∧
+        ∀ x : ℝ → ι → ℝ, LevinsNetwork.IsSolution (β • A) (fun _ => γ) x →
+          (∀ i, x 0 i ∈ Icc 0 1) → ∀ t₀ t, 0 ≤ t₀ → t₀ ≤ t →
+            v ⬝ᵥ x t ≤ exp (-(α * (t - t₀))) * v ⬝ᵥ x t₀) ∧
+    ((∃ μ ∈ spectrum ℂ ((β • A - γ • (1 : Matrix ι ι ℝ)).map (algebraMap ℝ ℂ)),
+        -α < μ.re) →
+      ∃ x₀ : ι → ℝ, (∀ i, 0 < x₀ i ∧ x₀ i ≤ 1) ∧
+        (∃ x : ℝ → ι → ℝ, LevinsNetwork.IsSolution (β • A) (fun _ => γ) x ∧ x 0 = x₀) ∧
+        ∀ x : ℝ → ι → ℝ, LevinsNetwork.IsSolution (β • A) (fun _ => γ) x → x 0 = x₀ →
+          ∀ v : ι → ℝ, (∀ i, 0 < v i) → ∃ t > 0, exp (-(α * t)) * v ⬝ᵥ x 0 < v ⬝ᵥ x t) := by
+  rcases isEmpty_or_nonempty ι with hι | hι
+  · refine ⟨fun _ => ⟨0, 0, isEmptyElim, Subsingleton.elim _ _, by simp,
+      fun x _ _ t₀ t _ _ => by simp [dotProduct]⟩, fun ⟨μ, hμ, _⟩ => by simp at hμ⟩
+  rcases hA with hA | ⟨hsub, hA0⟩
+  · exact ⟨exists_decay_of_forall_re_le hA hβ hγ, exists_not_decay_of_lt_re hA hβ hγ⟩
+  obtain ⟨i₀⟩ := id hι
+  have hall : ∀ i, i = i₀ := fun i => Subsingleton.elim i i₀
+  have hsum : ∀ f : ι → ℝ, ∑ i, f i = f i₀ := fun f => Fintype.sum_subsingleton f i₀
+  have hM : (β • A - γ • (1 : Matrix ι ι ℝ)).map (algebraMap ℝ ℂ) =
+      algebraMap ℂ (Matrix ι ι ℂ) ((β * A i₀ i₀ - γ : ℝ) : ℂ) := by
+    ext i j
+    rw [hall i, hall j]
+    simp [Matrix.algebraMap_matrix_apply]
+  have hsp : spectrum ℂ ((β • A - γ • (1 : Matrix ι ι ℝ)).map (algebraMap ℝ ℂ)) =
+      {((β * A i₀ i₀ - γ : ℝ) : ℂ)} := by
+    rw [hM]
+    exact spectrum.scalar_eq _
+  refine ⟨fun h => ?_, fun ⟨μ, hμ, hlt⟩ => ?_⟩
+  · have hr : β * A i₀ i₀ - γ ≤ -α := by
+      have h0 := h _ (by rw [hsp]; exact Set.mem_singleton _)
+      rwa [Complex.ofReal_re] at h0
+    have hW : (fun _ => (1 : ℝ)) ᵥ* (β • A - γ • 1) = (β * A i₀ i₀ - γ) • fun _ => (1 : ℝ) := by
+      ext j
+      rw [hall j]
+      simp [Matrix.vecMul, dotProduct, hsum]
+    refine ⟨β * A i₀ i₀ - γ, fun _ => 1, fun _ => one_pos, hW, fun μ hμ => ?_,
+      fun x hx hx0 t₀ t ht₀ ht =>
+        decay_of_vecMul_eq_smul hA0 hβ hγ (fun _ => zero_le_one) hW hr hx hx0 ht₀ ht⟩
+    rw [hsp, Set.mem_singleton_iff] at hμ
+    simp [hμ]
+  · rw [hsp, Set.mem_singleton_iff] at hμ
+    rw [hμ, Complex.ofReal_re] at hlt
+    set D := β * A i₀ i₀ - γ + α with hD_def
+    have hD : 0 < D := by linarith
+    set K := β * A i₀ i₀ + 1 with hK_def
+    have hβa : 0 ≤ β * A i₀ i₀ := mul_nonneg hβ (hA0 i₀ i₀)
+    have hK : 0 < K := by linarith
+    set ε := min 1 (D / (2 * K)) with hε_def
+    have hε : 0 < ε := lt_min one_pos (by positivity)
+    have hε1 : ε ≤ 1 := min_le_left _ _
+    have hεK : ε * (β * A i₀ i₀) ≤ D / 2 := by
+      have h1 : ε * K ≤ D / 2 :=
+        calc ε * K ≤ D / (2 * K) * K := mul_le_mul_of_nonneg_right (min_le_right _ _) hK.le
+          _ = D / 2 := by field_simp
+      have : ε * (β * A i₀ i₀) ≤ ε * K := mul_le_mul_of_nonneg_left (by linarith) hε.le
+      linarith
+    have hC : ∀ i j, 0 ≤ (β • A) i j := fun i j => mul_nonneg hβ (hA0 i j)
+    refine ⟨fun _ => ε, fun _ => ⟨hε, hε1⟩,
+      (LevinsNetwork.exists_isSolution_and_lipschitzOnWith hC fun _ => hγ).1 _
+        fun _ => ⟨hε.le, hε1⟩, fun x hx hx0 v hv => ?_⟩
+    have hfield : ∀ i, LevinsNetwork.field (β • A) (fun _ => γ) (fun _ => ε) i =
+        ε * (β * A i₀ i₀ - γ - ε * (β * A i₀ i₀)) := by
+      intro i
+      rw [hall i]
+      simp only [LevinsNetwork.field, Matrix.mulVec, dotProduct, hsum, Matrix.smul_apply,
+        smul_eq_mul]
+      ring
+    have hL : HasDerivAt (fun s => v ⬝ᵥ x s)
+        (v ⬝ᵥ LevinsNetwork.field (β • A) (fun _ => γ) (x 0)) 0 := hx.hasDerivAt_sum v le_rfl
+    have hE : HasDerivAt (fun t => exp (-(α * t)) * v ⬝ᵥ x 0) (-α * v ⬝ᵥ x 0) 0 := by
+      simpa using (((hasDerivAt_id (0 : ℝ)).const_mul α).neg.exp).mul_const (v ⬝ᵥ x 0)
+    have key : v ⬝ᵥ LevinsNetwork.field (β • A) (fun _ => γ) (fun _ => ε) -
+        -α * v ⬝ᵥ (fun _ => ε) = v i₀ * ε * (D - ε * (β * A i₀ i₀)) := by
+      simp only [dotProduct, hfield, hsum, hD_def]
+      ring
+    have hDpos : 0 < v ⬝ᵥ LevinsNetwork.field (β • A) (fun _ => γ) (x 0) - -α * v ⬝ᵥ x 0 := by
+      rw [hx0, key]
+      exact mul_pos (mul_pos (hv i₀) hε) (by linarith)
+    obtain ⟨t, ht, hpos⟩ := exists_pos_of_hasDerivAt (hL.sub hE) hDpos (by simp)
+    exact ⟨t, ht, by simp only [Pi.sub_apply] at hpos; linarith⟩
 
 /-! ### The two-class COVID-19 network model -/
 
