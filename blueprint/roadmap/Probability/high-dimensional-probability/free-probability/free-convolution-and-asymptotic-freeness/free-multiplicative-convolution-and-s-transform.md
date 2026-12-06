@@ -19,13 +19,16 @@ on a common neighborhood of $0$.
 ## Depends on
 
 - [Free independence](../is-freely-independent.md)
-- [$C^*$-probability space and Voiculescu's analytic $R$-transform](c-star-probability-space-and-analytic-r-transform.md)
+- [$C^*$-probability space](c-star-probability-space-and-analytic-r-transform.md)
+- [Spectral distribution of a self-adjoint element](spectral-distribution-of-a-self-adjoint-element.md)
 
 ## Proof depends on
 
 - [Free independence](../is-freely-independent.md)
 - [Free cumulants of a moment sequence](../free-cumulant.md)
-- [$C^*$-probability space and Voiculescu's analytic $R$-transform](c-star-probability-space-and-analytic-r-transform.md)
+- [$C^*$-probability space](c-star-probability-space-and-analytic-r-transform.md)
+- [Spectral distribution of a self-adjoint element](spectral-distribution-of-a-self-adjoint-element.md)
+- [Voiculescu's analytic $R$-transform](analytic-r-transform.md)
 
 ## Sources
 

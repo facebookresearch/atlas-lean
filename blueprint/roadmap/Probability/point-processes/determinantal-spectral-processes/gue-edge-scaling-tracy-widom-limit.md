@@ -20,17 +20,17 @@ The analogous edge rescaling for GOE converges to the orthogonal Tracy–Widom l
 
 ## Depends on
 
-- [GUE Hermite determinantal kernel and the Gaudin–Mehta sine-kernel bulk limit](gue-hermite-kernel-and-gaudin-mehta-sine-limit.md)
+- [Determinantal structure of GUE eigenvalues with the Hermite kernel](gue-hermite-kernel-and-gaudin-mehta-sine-limit.md)
 - [Airy kernel and the GUE Tracy–Widom distribution $F_2$](airy-kernel-and-tracy-widom-f2-distribution.md)
 - [Fredholm determinant formula for gap probabilities of determinantal point processes](fredholm-determinant-gap-probability.md)
 
 ## Proof depends on
 
-- [GUE Hermite determinantal kernel and the Gaudin–Mehta sine-kernel bulk limit](gue-hermite-kernel-and-gaudin-mehta-sine-limit.md)
+- [Determinantal structure of GUE eigenvalues with the Hermite kernel](gue-hermite-kernel-and-gaudin-mehta-sine-limit.md)
 - [Airy kernel and the GUE Tracy–Widom distribution $F_2$](airy-kernel-and-tracy-widom-f2-distribution.md)
 - [Fredholm determinant formula for gap probabilities of determinantal point processes](fredholm-determinant-gap-probability.md)
 
 ## Sources
 
-- G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge Studies in Advanced Mathematics 118, Cambridge University Press (2010), [Cambridge University Press](https://doi.org/10.1017/CBO9780511801334), Chapter 3, Section 3.1, Theorem 3.1.4 and Section 3.7, Theorem 3.7.2.
+- G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge Studies in Advanced Mathematics 118, Cambridge University Press (2010), [Cambridge University Press](https://doi.org/10.1017/CBO9780511801334), Chapter 3, Section 3.1, Theorem 3.1.4 and Section 3.7, Lemma 3.7.2.
 - C. A. Tracy and H. Widom, *Level-spacing distributions and the Airy kernel*, Comm. Math. Phys. 159 (1994), 151–174, [Project Euclid](https://projecteuclid.org/euclid.cmp/1104254495).

@@ -22,5 +22,5 @@ Adding the confining Ornstein–Uhlenbeck drift $-\frac{1}{2}\lambda_i(t)\,dt$ d
 
 ## Sources
 
-- G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge Studies in Advanced Mathematics 118, Cambridge University Press (2010), [Cambridge University Press](https://doi.org/10.1017/CBO9780511801334), Chapter 4, Section 4.3, Equation (4.3.1).
+- G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge Studies in Advanced Mathematics 118, Cambridge University Press (2010), [Cambridge University Press](https://doi.org/10.1017/CBO9780511801334), Chapter 4, Section 4.3, Equation (4.3.3).
 - F. J. Dyson, *A Brownian-motion model for the eigenvalues of a random matrix*, J. Math. Phys. 3 (1962), 1191–1198, [AIP](https://doi.org/10.1063/1.1703862).

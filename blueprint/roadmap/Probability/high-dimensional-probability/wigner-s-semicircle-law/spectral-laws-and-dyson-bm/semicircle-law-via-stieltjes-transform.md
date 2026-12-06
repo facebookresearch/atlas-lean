@@ -14,23 +14,24 @@ $$
 m_\sigma(z)^2 + z\, m_\sigma(z) + 1 = 0, \qquad m_\sigma(z) = \frac{-z + \sqrt{z^2 - 4}}{2},
 $$
 
-taking the analytic branch of $\sqrt{z^2 - 4}$ on $\mathbb{C} \setminus [-2, 2]$ asymptotic to $z$ as $|z| \to \infty$ (so $m_\sigma(z) \sim -1/z$), which is the Stieltjes transform of the semicircle distribution $\sigma$. Consequently, $\mu_N \to \sigma$ weakly in probability (and almost surely when the entries are drawn from a fixed infinite array with finite variance).
+taking the analytic branch of $\sqrt{z^2 - 4}$ on $\mathbb{C} \setminus [-2, 2]$ asymptotic to $z$ as $|z| \to \infty$ (so $m_\sigma(z) \sim -1/z$), which is the Stieltjes transform of the semicircle distribution $\sigma$. Consequently, $\mu_N \to \sigma$ weakly in probability (and almost surely when the entries are drawn from a fixed infinite array with finite variance, which is [Wigner's semicircle law](../wigner-semicircle.md) in the i.i.d. case).
 
 ## Depends on
 
 - [Empirical spectral measure of a Hermitian matrix](../empirical-spectral-measure-herm.md)
 - [Semicircle distribution defined by its density](../semicircle-real.md)
 - [Wigner's semicircle law](../wigner-semicircle.md)
-- [Stieltjes transform, Stieltjes–Perron inversion, and weak-convergence criterion](stieltjes-transform-and-inversion.md)
+- [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md)
 
 ## Proof depends on
 
 - [Empirical spectral measure of a Hermitian matrix](../empirical-spectral-measure-herm.md)
 - [Semicircle distribution defined by its density](../semicircle-real.md)
 - [Concentration of linear spectral statistics](../concentration-trace-lipschitz.md)
-- [Stieltjes transform, Stieltjes–Perron inversion, and weak-convergence criterion](stieltjes-transform-and-inversion.md)
+- [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md)
+- [Stieltjes–Perron inversion and the weak-convergence criterion](stieltjes-perron-inversion-and-weak-convergence.md)
 
 ## Sources
 
-- G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge Studies in Advanced Mathematics 118, Cambridge University Press (2010), [Cambridge University Press](https://doi.org/10.1017/CBO9780511801334), Chapter 2, Section 2.4, Theorem 2.4.2 (pp. 60–68).
+- G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge Studies in Advanced Mathematics 118, Cambridge University Press (2010), [Cambridge University Press](https://doi.org/10.1017/CBO9780511801334), Chapter 2, Section 2.4 (the proof of Wigner's Theorem 2.1.1 by Stieltjes transforms, Subsections 2.4.1 and 2.4.2).
 - Z. Bai and J. W. Silverstein, *Spectral Analysis of Large Dimensional Random Matrices*, 2nd ed., Springer Series in Statistics, Springer (2010), [Springer](https://link.springer.com/book/10.1007/978-1-4419-0661-8), Chapter 2, Theorem 2.5 and Section 2.4.

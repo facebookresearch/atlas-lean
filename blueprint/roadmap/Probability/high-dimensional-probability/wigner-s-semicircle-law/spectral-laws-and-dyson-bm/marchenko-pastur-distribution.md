@@ -16,11 +16,11 @@ $$
 
 ## Depends on
 
-- [Stieltjes transform, Stieltjes–Perron inversion, and weak-convergence criterion](stieltjes-transform-and-inversion.md)
+- [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md)
 
 ## Proof depends on
 
-- [Stieltjes transform, Stieltjes–Perron inversion, and weak-convergence criterion](stieltjes-transform-and-inversion.md)
+- [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md)
 
 ## Sources
 
