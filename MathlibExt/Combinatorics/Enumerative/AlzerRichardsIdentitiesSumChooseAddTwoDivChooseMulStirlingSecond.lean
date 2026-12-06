@@ -78,6 +78,12 @@ private theorem bernoulli_sq :
   linear_combination bernoulliPowerSeries ℚ * hderiv -
     (bernoulliPowerSeries ℚ + derivative (bernoulliPowerSeries ℚ)) * hB
 
+/-- The `r`-th coefficient of `bernoulliPowerSeries ℚ`, multiplied by `r!`, is `B_r`. -/
+private theorem factorial_mul_coeff_bernoulliPowerSeries (r : ℕ) :
+    (r.factorial : ℚ) * coeff r (bernoulliPowerSeries ℚ) = bernoulli r := by
+  simp [bernoulliPowerSeries]
+  field_simp
+
 private theorem factorial_mul_coeff_bernoulli_sq (r : ℕ) (hr : 1 ≤ r) :
     (r.factorial : ℚ) * coeff r ((bernoulliPowerSeries ℚ) ^ 2) =
       (1 - r) * bernoulli r - r * bernoulli (r - 1) := by
@@ -87,14 +93,8 @@ private theorem factorial_mul_coeff_bernoulli_sq (r : ℕ) (hr : 1 ≤ r) :
     simp only [Nat.add_sub_cancel, Nat.cast_succ]
     rw [bernoulli_sq, map_sub, map_sub, coeff_succ_X_mul, coeff_succ_X_mul,
       coeff_derivative]
-    have h1 : ((s + 1).factorial : ℚ) * coeff (s + 1) (bernoulliPowerSeries ℚ) =
-        bernoulli (s + 1) := by
-      simp [bernoulliPowerSeries]
-      field_simp
-    have h0 : (s.factorial : ℚ) * coeff s (bernoulliPowerSeries ℚ) =
-        bernoulli s := by
-      simp [bernoulliPowerSeries]
-      field_simp
+    have h1 := factorial_mul_coeff_bernoulliPowerSeries (s + 1)
+    have h0 := factorial_mul_coeff_bernoulliPowerSeries s
     simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ] at h1 ⊢
     linear_combination -(s : ℚ) * h1 - ((s : ℚ) + 1) * h0
 
@@ -204,24 +204,20 @@ public theorem sum_choose_add_two_div_choose_mul_stirlingSecond {n : ℕ} (hn : 
   have hfactor : (bernoulliPowerSeries ℚ) ^ 2 * (1 - expTail) ^ (n + 1) =
       ((bernoulliPowerSeries ℚ) ^ 2 * g ^ (n + 1)) * X ^ (n + 1) := by
     rw [hshift, mul_pow, mul_assoc]
-  have hcoeff (r : ℕ) : (r.factorial : ℚ) * coeff r (bernoulliPowerSeries ℚ) =
-      bernoulli r := by
-    simp [bernoulliPowerSeries]
-    field_simp
   have hB0 : constantCoeff (bernoulliPowerSeries ℚ) = 1 := by
     simp [bernoulliPowerSeries]
   constructor
   · intro r hr1 hr2
     rw [sum_eq_coeff, hfactor, map_add, map_sub, coeff_mul_X_pow',
       ite_eq_right (by omega), coeff_natCast_mul]
-    have h1 := hcoeff r
+    have h1 := factorial_mul_coeff_bernoulliPowerSeries r
     have h2 := factorial_mul_coeff_bernoulli_sq r hr1
     push_cast
     linear_combination -h2 + ((n : ℚ) + 1) * h1
   · rw [sum_eq_coeff, hfactor, map_add, map_sub, coeff_mul_X_pow', ite_eq_left le_rfl,
       Nat.sub_self, coeff_zero_eq_constantCoeff_apply, map_mul, map_pow, map_pow, hg, hB0,
       coeff_natCast_mul]
-    have h1 := hcoeff (n + 1)
+    have h1 := factorial_mul_coeff_bernoulliPowerSeries (n + 1)
     have h2 := factorial_mul_coeff_bernoulli_sq (n + 1) (by omega)
     simp only [Nat.add_sub_cancel] at h2
     push_cast at h1 h2 ⊢

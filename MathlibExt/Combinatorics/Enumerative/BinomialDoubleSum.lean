@@ -132,6 +132,15 @@ private theorem inner_boundary_even (n k : ℕ) (h : 2 * k = n + 2) :
     · next h0 => omega
     · next _ => exact Nat.choose_self _
 
+/-- For all `N r : ℕ`, the sum over `k ∈ range (r + 1)` of `(N + 1 - k).choose (k - 1)`, with the
+`k = 0` term replaced by `0`, equals the sum over `j ∈ range r` of `(N - j).choose j`: drop the
+zero term and shift the index by one. -/
+private theorem sum_shift_choose (N r : ℕ) :
+    (∑ k ∈ Finset.range (r + 1), (if k = 0 then (0:ℕ) else (N + 1 - k).choose (k - 1)))
+      = ∑ j ∈ Finset.range r, (N - j).choose j := by
+  rw [Finset.sum_range_succ']
+  simp
+
 private theorem S_add_two (n : ℕ) :
     (∑ k ∈ Finset.range ((n + 2) / 2 + 1),
       ∑ q ∈ Finset.range (n + 2 - 2 * k + 1), (n + 2 - k).choose q)
@@ -150,13 +159,7 @@ private theorem S_add_two (n : ℕ) :
       intro k hk
       simp only [Finset.mem_range] at hk
       exact inner_pascal (m + m) k (by omega)
-    have hsum : (∑ k ∈ Finset.range (m + 1),
-          (∑ q ∈ Finset.range (m + m + 2 - 2 * k + 1), (m + m + 2 - k).choose q))
-        = (∑ k ∈ Finset.range (m + 1),
-          (2 * (∑ q ∈ Finset.range (m + m + 1 - 2 * k + 1), (m + m + 1 - k).choose q)
-            + (if k = 0 then (0:ℕ) else (m + m + 1 - k).choose (k - 1)))) :=
-      Finset.sum_congr rfl hper
-    rw [hsum, Finset.sum_add_distrib, ← Finset.mul_sum]
+    rw [Finset.sum_congr rfl hper, Finset.sum_add_distrib, ← Finset.mul_sum]
     have htop := inner_boundary_even (m + m) (m + 1) (by omega)
     rw [htop.1]
     have hfib := fib_eq_trunc_range_choose (m + m)
@@ -165,31 +168,7 @@ private theorem S_add_two (n : ℕ) :
       rw [Nat.add_sub_cancel]
       exact Nat.choose_self m
     rw [eTop] at hfib
-    have hci : (∑ k ∈ Finset.range (m + 1),
-          (if k = 0 then (0:ℕ) else (m + m + 1 - k).choose (k - 1)))
-        = ∑ j ∈ Finset.range m, ((m + m) - j).choose j := by
-      have hstep : ∀ j ∈ Finset.range m,
-          (if j + 1 = 0 then (0:ℕ) else (m + m + 1 - (j + 1)).choose (j + 1 - 1))
-          = ((m + m) - j).choose j := by
-        intro j _
-        have e1 : m + m + 1 - (j + 1) = (m + m) - j := by omega
-        have e2 : j + 1 - 1 = j := by omega
-        split
-        · next h => omega
-        · next _ => rw [e1, e2]
-      have hcc : (∑ j ∈ Finset.range m,
-            (if j + 1 = 0 then (0:ℕ) else (m + m + 1 - (j + 1)).choose (j + 1 - 1)))
-          = ∑ j ∈ Finset.range m, ((m + m) - j).choose j :=
-        Finset.sum_congr rfl hstep
-      have hpeel : (∑ k ∈ Finset.range (m + 1),
-            (if k = 0 then (0:ℕ) else (m + m + 1 - k).choose (k - 1)))
-          = (∑ j ∈ Finset.range m,
-              (if j + 1 = 0 then (0:ℕ) else (m + m + 1 - (j + 1)).choose (j + 1 - 1)))
-            + (if (0:ℕ) = 0 then (0:ℕ) else (m + m + 1 - 0).choose (0 - 1)) :=
-        Finset.sum_range_succ' _ _
-      rw [hpeel, hcc]
-      simp
-    rw [hci, add_assoc, ← hfib]
+    rw [sum_shift_choose (m + m) m, add_assoc, ← hfib]
   · have eR : (2 * m + 1 + 2) / 2 + 1 = m + 2 := by omega
     have eR' : (2 * m + 1 + 1) / 2 + 1 = m + 2 := by omega
     have eF : (2 * m + 1) / 2 + 1 = m + 1 := by omega
@@ -204,40 +183,10 @@ private theorem S_add_two (n : ℕ) :
       · exact inner_pascal (2 * m + 1) k h2k
       · have h2ke : 2 * k = (2 * m + 1) + 1 := by omega
         exact inner_boundary_odd (2 * m + 1) k h2ke
-    have hsum : (∑ k ∈ Finset.range (m + 2),
-          (∑ q ∈ Finset.range (2 * m + 1 + 2 - 2 * k + 1), (2 * m + 1 + 2 - k).choose q))
-        = (∑ k ∈ Finset.range (m + 2),
-          (2 * (∑ q ∈ Finset.range (2 * m + 1 + 1 - 2 * k + 1), (2 * m + 1 + 1 - k).choose q)
-            + (if k = 0 then (0:ℕ) else (2 * m + 1 + 1 - k).choose (k - 1)))) :=
-      Finset.sum_congr rfl hper
-    rw [hsum, Finset.sum_add_distrib, ← Finset.mul_sum]
+    rw [Finset.sum_congr rfl hper, Finset.sum_add_distrib, ← Finset.mul_sum]
     have hfib := fib_eq_trunc_range_choose (2 * m + 1)
     rw [eF] at hfib
-    have hci : (∑ k ∈ Finset.range (m + 2),
-          (if k = 0 then (0:ℕ) else (2 * m + 1 + 1 - k).choose (k - 1)))
-        = ∑ j ∈ Finset.range (m + 1), ((2 * m + 1) - j).choose j := by
-      have hstep : ∀ j ∈ Finset.range (m + 1),
-          (if j + 1 = 0 then (0:ℕ) else (2 * m + 1 + 1 - (j + 1)).choose (j + 1 - 1))
-          = ((2 * m + 1) - j).choose j := by
-        intro j _
-        have e1 : 2 * m + 1 + 1 - (j + 1) = (2 * m + 1) - j := by omega
-        have e2 : j + 1 - 1 = j := by omega
-        split
-        · next h => omega
-        · next _ => rw [e1, e2]
-      have hcc : (∑ j ∈ Finset.range (m + 1),
-            (if j + 1 = 0 then (0:ℕ) else (2 * m + 1 + 1 - (j + 1)).choose (j + 1 - 1)))
-          = ∑ j ∈ Finset.range (m + 1), ((2 * m + 1) - j).choose j :=
-        Finset.sum_congr rfl hstep
-      have hpeel : (∑ k ∈ Finset.range (m + 2),
-            (if k = 0 then (0:ℕ) else (2 * m + 1 + 1 - k).choose (k - 1)))
-          = (∑ j ∈ Finset.range (m + 1),
-              (if j + 1 = 0 then (0:ℕ) else (2 * m + 1 + 1 - (j + 1)).choose (j + 1 - 1)))
-            + (if (0:ℕ) = 0 then (0:ℕ) else (2 * m + 1 + 1 - 0).choose (0 - 1)) :=
-        Finset.sum_range_succ' _ _
-      rw [hpeel, hcc]
-      simp
-    rw [hci, hfib]
+    rw [sum_shift_choose (2 * m + 1) (m + 1), hfib]
 
 /--
 **A binomial double sum equal to a power of two minus a Fibonacci number.** For every natural

@@ -14,6 +14,7 @@
 - [Translation of a numbered first letter](tbz-to-sz-cons-some.md)
 - [The map $V_{TBZ}$ from SZ indices to TBZ words](sz-to-tbz.md)
 - [The map $V_{TBZ}$ on the index $(1)$](sz-to-tbz-one.md)
+- [Coefficients of the SZ-to-TBZ translation](sz-to-tbz-apply.md)
 - [TBZ-qMZVs in the SZ model](tbz-qmzv-eq-sum-sz-qmzv-tbz-to-sz.md)
 - [SZ-qMZVs in the TBZ model](sz-qmzv-eq-sum-tbz-qmzv-sz-to-tbz.md)
 - [Duality for TBZ-qMZVs](tbz-qmzv-eq-sum-tbz-qmzv-sz-to-tbz-sz-du.md)

@@ -113,22 +113,18 @@ nonpositive for all pairwise distinct `o, x, y`. It holds for `β, h ≥ 0` by `
 def GHSSignDominance (β h : ℝ) (o : V) : Prop :=
   ∀ x y : V, o ≠ x → o ≠ y → x ≠ y → eg_ursell3 G β h o x y ≤ 0
 
+/-- The third Ursell function is symmetric in its first two sites:
+`u₃(o, x, y) = u₃(x, o, y)`. -/
+private lemma gc_ursell_swap_first (β h : ℝ) (o x y : V) :
+    eg_ursell3 G β h o x y = eg_ursell3 G β h x o y := by
+  unfold eg_ursell3
+  simp only [mul_left_comm (spin _ o) (spin _ x), mul_comm (spin _ o) (spin _ x)]
+  ring
+
 lemma gc_ursell_xeqy_nonpos (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h) (o x : V) (hox : o ≠ x) :
     eg_ursell3 G β h o x x ≤ 0 := by
-  have hsq : eg_ursell3 G β h o x x
-      = -2 * isingExpectation G β h (fun s => spin s x) * cov2 G β h o x := by
-    unfold eg_ursell3 cov2
-    have h1 : isingExpectation G β h (fun s => spin s o * (spin s x * spin s x))
-        = isingExpectation G β h (fun s => spin s o) := by
-      congr 1; funext s; rw [spin_sq, mul_one]
-    have h2 : isingExpectation G β h (fun s => spin s x * spin s x) = 1 :=
-      expectation_spin_mul_self G β h x
-    rw [h1, h2]; ring
-  rw [hsq]
-  have hspin : 0 ≤ isingExpectation G β h (fun s => spin s x) :=
-    expectation_spin_nonneg G β h hβ hh x
-  have hcov : 0 ≤ cov2 G β h o x := cov2_nonneg G β h hβ hh o x hox
-  nlinarith [mul_nonneg hspin hcov]
+  rw [gc_ursell_swap_first G β h o x x, ghc_ursell_swap G β h x o x]
+  exact ghc_ursell_nonpos_degenerate G β h hβ hh x o hox.symm
 
 lemma gc_ursell_nonpos_of_signDominance (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h) (o : V)
     (hsd : GHSSignDominance G β h o) (x y : V) :
