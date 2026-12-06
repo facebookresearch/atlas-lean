@@ -16983,6 +16983,7 @@
   "MathlibExt/Geometry/Euclidean/SpiralSimilarityCenter": {"to": "Geometry/euclidean-geometry/circles-and-conics", "title": "Similarity and homothety"},
   "MathlibExt/Geometry/Euclidean/SteinerLehmus": {"to": "Geometry/euclidean-geometry/triangle-geometry", "title": "The Steiner–Lehmus theorem"},
   "MathlibExt/Geometry/Euclidean/StraightedgeAndCompass": {"to": "Geometry/euclidean-geometry/foundations-and-constructions", "title": "Straightedge-and-compass constructions"},
+  "MathlibExt/Geometry/Euclidean/StraightedgeAndCompassClosure": {"to": "Geometry/euclidean-geometry/foundations-and-constructions", "title": "Straightedge-and-compass constructions"},
   "MathlibExt/Geometry/Euclidean/StraightedgeAndCompassMarking": {"to": "Geometry/euclidean-geometry/foundations-and-constructions", "title": "Straightedge-and-compass constructions"},
   "MathlibExt/Geometry/Euclidean/SylvesterGallai": {"to": "Geometry/discrete-geometry", "title": "Sylvester–Gallai theorem"},
   "MathlibExt/Geometry/Euclidean/SymmedianPoint": {"to": "Geometry/euclidean-geometry/triangle-geometry", "title": "Cevians and isogonal conjugates"},
