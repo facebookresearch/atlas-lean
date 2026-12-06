@@ -164856,6 +164856,7 @@
 "WantedExt.Analysis.Optimization.BarzilaiBorweinWanted.raydan_tendsto_gradient": "081f545d362c63c5",
 "WantedExt.Analysis.Optimization.FletcherReevesWanted.fletcherReeves_liminf_norm_gradient": "cf58a7d1cfa41a88",
 "WantedExt.Analysis.SpectralProjectorsWanted.spectral_projectors": "649dd2849ea19316",
+"WantedExt.Analysis.StormerVerletWanted.stormerVerlet_specification": "e99566e48cfc633e",
 "WantedExt.Biology.AhoTreeCharacterizationWanted.Explains": "6c0cdb64bb13266e",
 "WantedExt.Biology.AhoTreeCharacterizationWanted.IsBestMatchGraph": "91d46f48374936b5",
 "WantedExt.Biology.AhoTreeCharacterizationWanted.LeastResolved": "16f6d10401531c9e",
