@@ -1,5 +1,5 @@
 {
   "rows": [
-    {"path": "WantedExt/CategoryTheory/FundamentalToposWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "94ceaf7f8ae3146a0b22363558f44c5001d2392138a6364e1472f9af714dfedd", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: Move the proved `fundamental_topos_theory` to MathlibExt/CategoryTheory/FundamentalTopos.lean and re-export it here.", "upstream_sha256": "2c6635ac0322262f80a758e0b3e3ce4f7160b99e99331e2b03e0af721969e9e6"}
+    {"path": "WantedExt/CategoryTheory/FundamentalToposWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d94294d5d7176b6f0c9ddfb289e92d1137563c0f7996e8af67b2fb71c2e1eb83", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: Move the proved `fundamental_topos_theory` to MathlibExt/CategoryTheory/FundamentalTopos.lean and re-export it here.", "upstream_sha256": "2c6635ac0322262f80a758e0b3e3ce4f7160b99e99331e2b03e0af721969e9e6"}
   ]
 }

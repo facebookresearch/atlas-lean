@@ -18,9 +18,9 @@ public import MathlibExt.CategoryTheory.FundamentalTopos
 `fundamental_topos_theory`: the slice category `E/X` of an elementary topos `E`
 is again an elementary topos. The trusted helper `IsTopos` (a non-hole) bundles
 the four Mathlib classes that make up "elementary topos". This module re-exports
-`fundamental_topos_theory`, which is proved in
-`MathlibExt.CategoryTheory.FundamentalTopos`, and `IsTopos` from that module,
-along with its other imports `Batteries.Util.ProofWanted` and `Mathlib`.
+`fundamental_topos_theory`, proved in `MathlibExt.CategoryTheory.FundamentalTopos`,
+together with `IsTopos`, which moved with it, along with its other imports
+`Batteries.Util.ProofWanted` and `Mathlib`.
 
 Category-(b) candidate from §54 of the Knill survey.
 -/
