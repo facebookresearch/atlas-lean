@@ -17,8 +17,6 @@ Recall that $\pi$ is **dihedral** (monomial) if there exists a nontrivial quadra
 
 ## Expansion
 
-That the local lift at every place is compatible with local Langlands parameters is not settled by a source checked at review, so it is kept out of the statement.
-
 Break into: (1) local symmetric-square lifting at every archimedean and non-archimedean place $v$ and matching of local $L$- and $\varepsilon$-factors with Shimura / Rankin–Selberg twists; (2) analytic continuation, boundedness in vertical strips, and functional equation of the twisted symmetric-square $L$-functions $L(s, \pi, \mathrm{Sym}^2 \otimes \chi)$ via factoring $L(s, \pi \times \tilde{\pi} \otimes \chi)$ into $L(s, \chi)$ and $L(s, \mathrm{Ad}(\pi) \otimes \chi)$; (3) pole analysis characterizing dihedral $\pi$ by a pole of $L(s, \mathrm{Ad}(\pi) \otimes \eta)$ at $s = 1$; and (4) application of the $\mathrm{GL}_3$ Jacquet–Piatetski-Shapiro–Shalika converse theorem.
 
 ## Depends on

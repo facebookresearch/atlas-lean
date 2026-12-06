@@ -10,12 +10,6 @@ Let $K$ be a number field and let $n \ge 2$ be an integer. Let $\pi = \bigotimes
 
 ## Expansion
 
-The sharp form below is stated in Cogdell–Piatetski-Shapiro (1999) but is not settled by a source checked at review, so it is kept out of the statement:
-
-1. **Sharp $(n - 2)$-twist form.** Assume moreover that $n \ge 3$ and that every local component $\pi_v$ is generic. Fix any finite set $S$ of finite places of $K$ (possibly empty) and a fixed idele class character $\eta$ of $K$. Suppose that $L(s, \pi \times \tau)$ is nice for every cuspidal automorphic representation $\tau$ of $\mathrm{GL}_m(\mathbb{A}_K)$ ($1 \le m \le n - 2$) that is unramified at all places in $S$ (twisted by $\eta$ if $S \ne \varnothing$). Then there exists an automorphic representation $\Pi$ of $\mathrm{GL}_n(\mathbb{A}_K)$ (a **quasi-automorphic** lift) such that $\Pi_v \cong \pi_v$ for all $v \notin S$ (and if $S = \varnothing$, $\pi$ itself is a cuspidal automorphic representation).
-
-Note on the sharp bound $n - 2$: reducing the required twist rank from $n - 1$ to $n - 2$ is what makes functorial lifts such as Kim–Shahidi's $\mathrm{GL}_2 \times \mathrm{GL}_3 \to \mathrm{GL}_6$ ($n - 2 = 4$) and Kim's exterior square $\bigwedge^2 \colon \mathrm{GL}_4 \to \mathrm{GL}_6$ (from which $\mathrm{Sym}^4 \colon \mathrm{GL}_2 \to \mathrm{GL}_5$ is extracted via decomposing $\bigwedge^2(\mathrm{Sym}^3\pi)$ as $(\mathrm{Sym}^4\pi \otimes \omega_\pi) \boxplus \omega_\pi^3$) accessible from Langlands–Shahidi $L$-functions.
-
 Break into: (1) construction of the mirabolic Fourier–Whittaker candidate $\varphi_W(g)$ invariant under the mirabolic subgroup $P_n(K)$ and the dual candidate $\tilde{\varphi}_W$; (2) identification of the global Rankin–Selberg integral against cusp forms $\tau$ on $\mathrm{GL}_m$ ($1 \le m \le n - 2$) via spectral decomposition on $\mathrm{GL}_{n-1}$; (3) proof of the identity $\varphi_W(g) = \tilde{\varphi}_W(g)$ on the double-coset support via Mellin inversion and the $(n-2)$ functional equations; (4) generation of $\mathrm{GL}_n(K)$ by $P_n(K)$ and the long Weyl element $w_n$ to conclude left $\mathrm{GL}_n(K)$-invariance; and (5) passing from $S \ne \varnothing$ (congruence-level invariance) to an automorphic representation $\Pi$ agreeing outside $S$.
 
 ## Depends on

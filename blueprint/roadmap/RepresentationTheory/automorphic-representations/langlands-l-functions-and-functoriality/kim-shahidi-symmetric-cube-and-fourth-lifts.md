@@ -14,12 +14,6 @@ Let $K$ be a number field and let $\pi = \bigotimes'_v \pi_v$ be a cuspidal auto
 
 ## Expansion
 
-The following refinements are stated in Kim–Shahidi (2002), Kim (2003) and Blomer–Brumley (2011) but are not settled by a source checked at review, so they are kept out of the statement:
-
-1. The transfers match unramified Satake parameters at every unramified finite place and local Langlands parameters at all archimedean places.
-2. $\mathrm{Sym}^3(\pi)$ is cuspidal unless $\pi$ is dihedral or tetrahedral (of $A_4$-type), and $\mathrm{Sym}^4(\pi)$ is cuspidal unless $\pi$ is dihedral, tetrahedral, or octahedral (of $S_4$-type).
-3. The bound of item 3 holds over every number field $K$ at every unramified finite place $v$, with $q_v$ in place of $p$ (Blomer–Brumley), and at every real archimedean place the Laplace eigenvalue $\lambda$ of a Maass cusp form satisfies $\lambda \ge 1/4 - (7/64)^2 = 975/4096$.
-
 Break into: (1) Kim–Shahidi functoriality of the Rankin–Selberg product $\mathrm{GL}_2 \times \mathrm{GL}_3 \to \mathrm{GL}_6$ using the exceptional group $E_6$ in the Langlands–Shahidi method and the $\mathrm{GL}_6$ converse theorem; (2) extraction of $\mathrm{Sym}^3(\pi)$ on $\mathrm{GL}_4$ from decomposing $\pi \boxtimes \mathrm{Sym}^2(\pi)$ as $\mathrm{Sym}^3(\pi) \boxplus (\pi \otimes \omega_\pi)$; (3) Kim's exterior-square transfer $\bigwedge^2 \colon \mathrm{GL}_4 \to \mathrm{GL}_6$ via $E_7$ and extraction of $\mathrm{Sym}^4(\pi)$ on $\mathrm{GL}_5$; (4) cuspidality criteria for $\mathrm{Sym}^3$ and $\mathrm{Sym}^4$ via Kim–Shahidi (Duke Math. J. 2002); and (5) applying Luo–Rudnick–Sarnak for $\mathrm{GL}_5$ to $\mathrm{Sym}^4(\pi)$ to obtain $3/26$, refined to $7/64$ by Kim–Sarnak (over $\mathbb{Q}$) and Blomer–Brumley (over general $K$).
 
 ## Depends on
