@@ -63,9 +63,10 @@ The proof of instability does not linearize the map, as Veller and Rajpaul do. F
 fixed point `p`, the function `V(q) = ∑_i p_i log q_i` does not increase along orbits whose
 shares are positive (`lyapunov_competitiveMap_le`, from `log x ≤ x - 1` and
 `∑_i p_i (Ũ q)_i = 1/2` when `∑_i q_i = 1`), and `V(q) < V(p)` for every other state `q` with
-positive shares (Gibbs' inequality, `Real.sum_mul_log_div_nonneg_eq_zero_iff`). So no orbit from a
-state of `Δ³` with positive shares other than `p` converges to `p`
-(`not_tendsto_of_isFixedPt_of_pos`).
+positive shares (the strict Gibbs inequality, `Real.sum_mul_log_lt_sum_mul_log_of_ne`). So no
+orbit from a state of `Δ³` with positive shares other than `p` converges to `p`
+(`not_tendsto_of_isFixedPt_of_pos`), and `p` is not evolutionarily stable
+(`not_isLocallyAttractingOn_of_isFixedPt_of_pos`).
 
 ## References
 
@@ -239,7 +240,8 @@ theorem iterate_eq_zero (U : Matrix (Fin 3) (Fin 3) ℝ) {p : EuclideanSpace ℝ
     rw [iterate_succ_apply']
     exact competitiveMap_eq_zero U ih
 
--- The change of the share of type `i` in one period: `p_i ∑_j (2 ũ_ij - 1) p_j`.
+-- For `∑_i p_i = 1`, the change of the share of type `i` in one period is
+-- `p_i ∑_j (2 ũ_ij - 1) p_j`.
 theorem competitiveMap_sub {p : EuclideanSpace ℝ (Fin 3)} (hp : ∑ i, p i = 1) (i : Fin 3) :
     competitiveMap U p i - p i = p i * ∑ j, (2 * normalizedPayoff U i j - 1) * p j := by
   rw [competitiveMap_apply]
@@ -313,7 +315,8 @@ private theorem eq_zero_or_eq_zero_of_edge {a b u : ℝ} (hab : a + b = 1) (hu :
   · exact mul_eq_zero.1 h1
   · exact absurd (by linarith : u = 1 / 2) hu
 
--- A fixed point of the simplex with a zero share is a pure state.
+-- For positive payoffs with `u_ij ≠ u_ji` for `i ≠ j`, a fixed point of the simplex with a zero
+-- share is a pure state.
 theorem exists_eq_single_of_isFixedPt_of_eq_zero (hU : ∀ i j, 0 < U i j)
     (hne : ∀ i j, i ≠ j → U i j ≠ U j i) {p : EuclideanSpace ℝ (Fin 3)} (hp : p ∈ simplex)
     (hfix : IsFixedPt (competitiveMap U) p) {k : Fin 3} (hk : p k = 0) :
@@ -556,7 +559,8 @@ theorem isFixedPt_iff_of_isDominant (hU : ∀ i j, 0 < U i j)
 
 /-! ### No dominant type -/
 
--- With no dominant type the contests are cyclic, in one of the two orientations.
+-- For positive payoffs with `u_ij ≠ u_ji` for `i ≠ j`, if no type is dominant the contests are
+-- cyclic, in one of the two orientations.
 theorem cyclic_of_forall_not_isDominant (hU : ∀ i j, 0 < U i j)
     (hne : ∀ i j, i ≠ j → U i j ≠ U j i) (h : ∀ i, ¬ IsDominant U i) :
     (1 / 2 < normalizedPayoff U 0 1 ∧ 1 / 2 < normalizedPayoff U 1 2 ∧
@@ -709,7 +713,8 @@ theorem isFixedPt_of_forall_eq_half {q : EuclideanSpace ℝ (Fin 3)}
   rw [competitiveMap_apply, hq i]
   ring
 
-theorem ne_single_of_forall_pos {q : EuclideanSpace ℝ (Fin 3)} (hq : ∀ i, 0 < q i) (i : Fin 3) :
+private theorem ne_single_of_forall_pos {q : EuclideanSpace ℝ (Fin 3)} (hq : ∀ i, 0 < q i)
+    (i : Fin 3) :
     q ≠ EuclideanSpace.single i 1 := by
   intro h
   obtain ⟨j, hj⟩ : ∃ j : Fin 3, j ≠ i := ⟨i + 1, by fin_cases i <;> decide⟩
@@ -770,24 +775,6 @@ theorem lyapunov_competitiveMap_le (hU : ∀ i j, 0 < U i j) {p q : EuclideanSpa
   rw [Finset.sum_add_distrib]
   linarith
 
--- Gibbs' inequality: `∑ p_i log q_i < ∑ p_i log p_i` for distinct states with positive shares.
-private theorem sum_mul_log_lt {p q : EuclideanSpace ℝ (Fin 3)} (hp : ∑ i, p i = 1)
-    (hppos : ∀ i, 0 < p i) (hq : ∑ i, q i = 1) (hqpos : ∀ i, 0 < q i) (hne : q ≠ p) :
-    ∑ i, p i * Real.log (q i) < ∑ i, p i * Real.log (p i) := by
-  obtain ⟨h0, hiff⟩ := Real.sum_mul_log_div_nonneg_eq_zero_iff (fun i => p i) (fun i => q i)
-    (fun i => (hppos i).le) (fun i => (hqpos i).le) (fun i h => absurd h (hqpos i).ne')
-    (by rw [hp, hq])
-  have hne0 : ∑ i, p i * Real.log (p i / q i) ≠ 0 := fun h =>
-    hne (PiLp.ext fun i => ((hiff.1 h) i).symm)
-  have hpos : 0 < ∑ i, p i * Real.log (p i / q i) := lt_of_le_of_ne h0 (Ne.symm hne0)
-  have hsplit : ∑ i, p i * Real.log (p i / q i) =
-      ∑ i, p i * Real.log (p i) - ∑ i, p i * Real.log (q i) := by
-    rw [← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun i _ => by
-      rw [Real.log_div (hppos i).ne' (hqpos i).ne']
-      ring
-  linarith
-
 -- For positive payoffs and a fixed point `p` of the simplex with positive shares, the orbit of
 -- every other state of the simplex with positive shares does not converge to `p`.
 theorem not_tendsto_of_isFixedPt_of_pos (hU : ∀ i j, 0 < U i j) {p : EuclideanSpace ℝ (Fin 3)}
@@ -815,7 +802,10 @@ theorem not_tendsto_of_isFixedPt_of_pos (hU : ∀ i j, 0 < U i j) {p : Euclidean
     exact ((Real.continuousAt_log (hppos i).ne').tendsto).comp
       (tendsto_iff_forall_apply.1 htend i)
   have h1 : V p ≤ V q := le_of_tendsto' hlim hdec
-  have h2 : V q < V p := sum_mul_log_lt hp.2 hppos hq.2 hqpos hne
+  have h2 : V q < V p :=
+    Real.sum_mul_log_lt_sum_mul_log_of_ne (p := fun i => p i) (q := fun i => q i)
+      (fun i => (hppos i).le) (fun i => (hqpos i).le) (fun i h => absurd h (hqpos i).ne')
+      (by rw [hp.2, hq.2]) fun h => hne (PiLp.ext fun i => (congrFun h i).symm)
   linarith
 
 theorem exists_near_not_tendsto (hU : ∀ i j, 0 < U i j) {p : EuclideanSpace ℝ (Fin 3)}
@@ -853,6 +843,16 @@ theorem exists_near_not_tendsto (hU : ∀ i j, 0 < U i j) {p : EuclideanSpace �
   simp only [abs_neg, abs_zero, sq_abs]
   nlinarith
 
+-- For positive payoffs, a fixed point `p` of the simplex with positive shares is not locally
+-- attracting relative to the simplex, that is, not evolutionarily stable.
+theorem not_isLocallyAttractingOn_of_isFixedPt_of_pos (hU : ∀ i j, 0 < U i j)
+    {p : EuclideanSpace ℝ (Fin 3)} (hp : p ∈ simplex) (hppos : ∀ i, 0 < p i)
+    (hfix : IsFixedPt (competitiveMap U) p) :
+    ¬ IsLocallyAttractingOn (competitiveMap U) simplex p := by
+  rintro ⟨δ, hδ, h⟩
+  obtain ⟨q, hq, hd, hnt⟩ := exists_near_not_tendsto hU hp hppos hfix hδ
+  exact hnt (h q hq hd)
+
 /-! ### The theorem -/
 
 /-- **Fixed points, dominance and instability of the purely competitive map.** Let `U = (u_ij)` be
@@ -876,11 +876,13 @@ than `δ` from `p` (`IsLocallyAttractingOn T Δ³ p`). Then:
    `q ∈ Δ³` at Euclidean distance less than `ε` from `p` has an orbit `T^n q` that does not
    converge to `p`.
 
-Veller and Rajpaul's Theorem 3 assumes `ũ_12 > 1/2`, `ũ_13 < 1/2` and `ũ_23 > 1/2`, and they
-note that a permutation of the indices gives the other case with no dominant type. Correction:
-their Theorem 2 states that a dominant `e_i` is globally attracting, which by their Definition 3
-means that the orbit of every state other than the other fixed points converges to `e_i`; the
-last part of clause 2 gives the states whose orbits converge to `e_i`.
+Veller and Rajpaul's Theorem 3 assumes `ũ_12 > 1/2`, `ũ_13 < 1/2` and `ũ_23 > 1/2` (their
+types 1, 2, 3 are 0, 1, 2 here), and they note that a permutation of the indices gives the other
+case with no dominant type. Correction: their Theorem 2 states that a dominant `e_i` is globally
+attracting, which by their Definition 3 means that the orbit of every state other than the other
+fixed points converges to `e_i`. This fails for the states with `p_i = 0` other than the two
+pure states with `p_i = 0`, whose share `p_i` stays `0` along the orbit; the last part of
+clause 2 gives the states whose orbits converge to `e_i`.
 
 Source: C. Veller and V. Rajpaul, *Phys. Rev. E* 86(4) (2012) 041907, numbering of
 arXiv:1208.2583v2 (the version read): Section III.B, Definitions 1–3 and Theorems 1–4. -/
@@ -902,7 +904,7 @@ theorem fixedPoints_dominance_instability (hU : ∀ i j, 0 < U i j)
     ∀ p ∈ simplex, (∀ i, 0 < p i) → IsFixedPt (competitiveMap U) p →
       ∀ ε > 0, ∃ q ∈ simplex, dist q p < ε ∧
         ¬ Tendsto (fun n => (competitiveMap U)^[n] q) atTop (𝓝 p) := by
-  -- non-pure fixed points of the simplex are interior
+  -- under `hU` and `hne`, the non-pure fixed points of the simplex are interior
   have hint : ∀ p ∈ simplex, (∀ i, p ≠ EuclideanSpace.single i 1) →
       IsFixedPt (competitiveMap U) p → ∀ i, 0 < p i := by
     intro p hp hnp hfix i
