@@ -14,7 +14,7 @@ $$n_0 > \max(n_1, \dots, n_k),$$
 
 that is, the most frequent value of $b_j$ is $0$. For weights $w_j$ attached to the variants, the weighted version requires the total weight of the valid variants to exceed the total weight of every group of variants sharing a nonzero bias.
 
-Under ZEMPA the mode of the ratio estimands $\{\beta_{Rj}\}$ is the causal effect $\beta$, even when most variants are invalid.
+Under ZEMPA the mode of the ratio estimands $\{\beta_{Rj}\}$ is the causal effect $\beta$, even when most variants are invalid; under the weighted version the weighted mode of the ratio estimands is $\beta$.
 
 ## Expansion
 
