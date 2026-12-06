@@ -5,6 +5,15 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/194.lean` (google-deepmind/formal-conjectures):
+the statement of `conjecture` (from `theorem erdos_194`).
+Copyright The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+-/
 module
 
 public import Mathlib.Basic.Real.Basic
@@ -236,7 +245,9 @@ private theorem real_chaotic_order :
   exact hchaos (B.repr a i) (B.repr b i) (B.repr c i) (by simpa only [two_mul] using hs i)
     hab hbc
 
-/-- **Conjecture refuted.** -/
+/-- **Conjecture refuted.** It is false that every strict total order on the reals contains a
+monotone arithmetic progression of every length at least three. The proof gives a counterexample
+at length three. -/
 public theorem conjecture_refuted : ¬ conjecture := by
   intro h
   obtain ⟨r, hr, hchaos⟩ := real_chaotic_order
