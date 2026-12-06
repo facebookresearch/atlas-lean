@@ -40,7 +40,8 @@ no coprimality of $P$ and $Q$ is needed.
 
 namespace MetaMathlibExt
 
-private theorem lucasU_two (L : LucasSequenceParams) : lucasU L 2 = L.p := by
+/-- **Second Lucas term.** For integer parameters $P$ and $Q \ne 0$, $U_2 = P$. -/
+public theorem lucasU_two (L : LucasSequenceParams) : lucasU L 2 = L.p := by
   rw [lucasU_add_two L 0, lucasU_zero, lucasU_one, mul_one, mul_zero, sub_zero]
 
 /-- **Lucas sequences under negation of the first parameter.** For integers $P$ and $Q \ne 0$ and
@@ -119,7 +120,8 @@ private theorem lucasV_growth_of_pos (L : LucasSequenceParams) (hp : 0 < L.p)
     (by rw [lucasV_zero]; decide) (by rwa [lucasV_one])
     (by rw [lucasV_zero, lucasV_one, mul_comm L.p 2])
 
-private theorem lucasU_three (L : LucasSequenceParams) : lucasU L 3 = L.p ^ 2 - L.q := by
+/-- **Third Lucas term.** For integer parameters $P$ and $Q \ne 0$, $U_3 = P^2 - Q$. -/
+public theorem lucasU_three (L : LucasSequenceParams) : lucasU L 3 = L.p ^ 2 - L.q := by
   rw [lucasU_add_two L 1, lucasU_two, lucasU_one, pow_two, mul_one]
 
 private theorem three_le_abs_lucasU_three (L : LucasSequenceParams) (hP : L.p ≠ 0)
@@ -138,6 +140,17 @@ private theorem three_le_abs_lucasU_three (L : LucasSequenceParams) (hP : L.p �
       nlinarith only [hq, mul_nonneg (sub_nonneg.mpr h₂) (show 0 ≤ |L.p| + 2 by omega),
         show L.q ≤ -1 by omega]
   · omega
+
+/-- For integer parameters with $P \le 0$, $P \ne 0$, $Q \ne 0$ and $P^2 - 4Q > 0$, the negated
+parameters $(-P, Q)$ satisfy $-P > 0$ and $(-P)^2 - 4Q > 0$, and for every $n$,
+$|U_n(-P, Q)| = |U_n(P, Q)|$ and $|V_n(-P, Q)| = |V_n(P, Q)|$. -/
+private theorem neg_p_pos_and_abs_lucas_eq (L : LucasSequenceParams) (hp : ¬ 0 < L.p)
+    (hP : L.p ≠ 0) (hD : 0 < L.p ^ 2 - 4 * L.q) :
+    0 < -L.p ∧ 0 < (-L.p) ^ 2 - 4 * L.q ∧
+      (∀ n, |lucasU ⟨-L.p, L.q, L.q_ne_zero⟩ n| = |lucasU L n|) ∧
+      ∀ n, |lucasV ⟨-L.p, L.q, L.q_ne_zero⟩ n| = |lucasV L n| := by
+  refine ⟨by omega, by rwa [neg_sq], fun n => ?_, fun n => ?_⟩ <;>
+    simp [lucasU_lucasV_neg_p, abs_mul]
 
 /-- **Growth and positivity of Lucas sequences with positive discriminant.** Let $P, Q$ be
 integers with $P \neq 0$, $Q \neq 0$ and $D = P^2 - 4Q > 0$, and let $U = U(P, Q)$ and
@@ -176,15 +189,9 @@ public theorem lucas_abs_strictMono_of_discr_pos
     by_cases hp : 0 < L.p
     · obtain ⟨hu, hv, _⟩ := positive L hp hD
       exact ⟨hu, hv⟩
-    · let M : LucasSequenceParams := ⟨-L.p, L.q, L.q_ne_zero⟩
-      have hp' : 0 < M.p := by change 0 < -L.p; omega
-      have hd' : 0 < M.p ^ 2 - 4 * M.q := by simpa only [M, neg_sq] using hD
-      have hu (j : ℕ) : |lucasU M j| = |lucasU L j| := by
-        rw [(lucasU_lucasV_neg_p L j).1, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
-      have hv (j : ℕ) : |lucasV M j| = |lucasV L j| := by
-        rw [(lucasU_lucasV_neg_p L j).2, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
-      exact ⟨by simpa only [hu] using (positive M hp' hd').1,
-        by simpa only [hv] using (positive M hp' hd').2.1⟩
+    · obtain ⟨hp', hd', hu, hv⟩ := neg_p_pos_and_abs_lucas_eq L hp hP hD
+      have hM := positive ⟨-L.p, L.q, L.q_ne_zero⟩ hp' hd'
+      exact ⟨by simpa only [hu] using hM.1, by simpa only [hv] using hM.2.1⟩
   exact ⟨growth.1, growth.2, fun hp => (positive L hp hD).2.2,
     three_le_abs_lucasU_three L hP hD⟩
 
@@ -217,17 +224,9 @@ public theorem not_lucasU_dvd_lucasU_of_lt
     exact fun h => (not_le_of_gt hkn') (Int.le_of_dvd hk h)
   by_cases hp : 0 < L.p
   · exact positiveCase L hp hD
-  · let M : LucasSequenceParams := ⟨-L.p, L.q, L.q_ne_zero⟩
-    have hp' : 0 < M.p := by change 0 < -L.p; omega
-    have hd' : 0 < M.p ^ 2 - 4 * M.q := by
-      change 0 < (-L.p) ^ 2 - 4 * L.q
-      simpa only [neg_sq] using hD
-    have habs (j : ℕ) : (lucasU M j).natAbs = (lucasU L j).natAbs := by
-      change (lucasU ⟨-L.p, L.q, L.q_ne_zero⟩ j).natAbs = _
-      rw [(lucasU_lucasV_neg_p L j).1]
-      simp [Int.natAbs_mul]
+  · obtain ⟨hp', hd', hu, -⟩ := neg_p_pos_and_abs_lucas_eq L hp hP hD
     intro h
-    apply positiveCase M hp' hd'
-    exact Int.natAbs_dvd_natAbs.mp (by simpa only [habs] using Int.natAbs_dvd_natAbs.mpr h)
+    apply positiveCase ⟨-L.p, L.q, L.q_ne_zero⟩ hp' hd'
+    rwa [← abs_dvd_abs, hu n, hu k, abs_dvd_abs]
 
 end MetaMathlibExt

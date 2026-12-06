@@ -11,6 +11,7 @@
 - [Mem cyclic Edges endpoints](mem-cyclic-edges-endpoints.md)
 - [Map fst cyclic Edges Aux](map-fst-cyclic-edges-aux.md)
 - [Map fst cyclic Edges](map-fst-cyclic-edges.md)
+- [Map snd cyclic Edges Aux](map-snd-cyclic-edges-aux.md)
 - [Mem edges of mem hole](mem-edges-of-mem-hole.md)
 - [Boundary eq](boundary-eq.md)
 - [Subset hole Union of mem](subset-hole-union-of-mem.md)
@@ -19,6 +20,7 @@
 
 ## General-position consequences
 
+- [Length filter incident edges le](length-filter-incident-edges-le.md)
 - [Edge x ne of gp](edge-x-ne-of-gp.md)
 
 ## Maximal vertical free extensions (index-free specification)

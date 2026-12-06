@@ -244,18 +244,20 @@ open scoped Topology
 private noncomputable def kernel (N : ℕ) (z : ℂ) : ℝ :=
   z.re * Complex.normSq (∑ j ∈ range N, (z ^ 2) ^ j)
 
+/-- For `‖z‖ = 1`, any upper bound `b` on `‖∑ j ∈ range N, (z ^ 2) ^ j‖ ^ 2` gives the lower
+bound `-b ≤ kernel N z`. -/
+private lemma kernel_ge_of_norm_sq_le {z : ℂ} (hz : ‖z‖ = 1) {N : ℕ} {b : ℝ}
+    (h : ‖∑ j ∈ range N, (z ^ 2) ^ j‖ ^ 2 ≤ b) : -b ≤ kernel N z := by
+  have hre := neg_le_of_abs_le ((Complex.abs_re_le_norm z).trans_eq hz)
+  rw [kernel, Complex.normSq_eq_norm_sq]
+  nlinarith [mul_nonneg (sub_nonneg.mpr hre) (sq_nonneg ‖∑ j ∈ range N, (z ^ 2) ^ j‖)]
+
 private lemma kernel_ge_neg_sq {z : ℂ} (hz : ‖z‖ = 1) (N : ℕ) :
     -(N : ℝ)^2 ≤ kernel N z := by
-  have hre : -1 ≤ z.re := by
-    have hh := Complex.abs_re_le_norm z
-    rw [hz, abs_le] at hh
-    exact hh.1
   have hnorm : ‖∑ j ∈ range N, (z ^ 2) ^ j‖ ≤ N := by
     refine (norm_sum_le _ _).trans ?_
     simp [norm_pow, hz]
-  rw [kernel, Complex.normSq_eq_norm_sq]
-  have hsq := pow_le_pow_left₀ (norm_nonneg _) hnorm 2
-  nlinarith [mul_nonneg (sub_nonneg.mpr hre) (sq_nonneg ‖∑ j ∈ range N, (z ^ 2) ^ j‖)]
+  exact kernel_ge_of_norm_sq_le hz (pow_le_pow_left₀ (norm_nonneg _) hnorm 2)
 
 private lemma kernel_ge_of_tendsto {z : ℕ → ℂ} {w : ℂ} {N : ℕ → ℕ}
     (hz : ∀ n, ‖z n‖ = 1) (hw : w ≠ -1) (hc : Tendsto z atTop (𝓝 w))
@@ -298,13 +300,7 @@ private lemma kernel_ge_of_tendsto {z : ℕ → ℂ} {w : ℂ} {N : ℕ → ℕ}
     apply hB'.le.trans
     gcongr
     exact le_self_pow₀ hlarge (by decide)
-  have hre : -1 ≤ (z n).re := by
-    have hh := Complex.abs_re_le_norm (z n)
-    rw [hz, abs_le] at hh
-    exact hh.1
-  rw [kernel, Complex.normSq_eq_norm_sq]
-  change -ε * (N n : ℝ)^2 ≤ (z n).re * ‖S‖^2
-  nlinarith [mul_nonneg (sub_nonneg.mpr hre) (sq_nonneg ‖S‖)]
+  simpa only [neg_mul] using kernel_ge_of_norm_sq_le (hz n) hBound
 
 private noncomputable def phase (z : Circle × Circle) : AddChar (ℤ × ℤ) ℂ where
   toFun x := (z.1 : ℂ)^x.1 * (z.2 : ℂ)^x.2

@@ -35,24 +35,30 @@ open scoped ENNReal BigOperators
 
 variable {α β γ δ : Type*}
 
-private theorem prodJoint_mass (p : PMF α) (q : PMF β) (x : α) (y : β) :
-    prodJoint p q (x, y) = p x * q y := by
+/-- Drawing `a` from `p` and then `y` from `K a`, the pair `(a, y)` has mass `p a * K a y`. -/
+private theorem bind_map_prodMk_apply (p : PMF α) (K : α → PMF β) (a : α) (y : β) :
+    (p.bind fun a ↦ (K a).map fun y ↦ (a, y)) (a, y) = p a * K a y := by
   classical
-  rw [prodJoint, PMF.bind_apply, tsum_eq_single x]
-  · congr 1
-    rw [PMF.map_apply, tsum_eq_single y]
-    · simp
-    · intro z hz
-      simp [Ne.symm hz]
-  · intro x' hx
-    simp [PMF.map_apply, Ne.symm hx]
+  rw [PMF.bind_apply, tsum_eq_single a]
+  · rw [PMF.map_apply, tsum_eq_single y] <;> simp +contextual [eq_comm]
+  · intro a' ha'
+    simp [PMF.map_apply, Ne.symm ha']
 
-private theorem prodJoint_fst (p : PMF α) (q : PMF β) :
-    (prodJoint p q).map Prod.fst = p := by
-  simp only [prodJoint, PMF.map_bind, PMF.map_comp, Function.comp_def]
-  change (p.bind fun x ↦ q.map (Function.const β x)) = p
+private theorem prodJoint_mass (p : PMF α) (q : PMF β) (x : α) (y : β) :
+    prodJoint p q (x, y) = p x * q y :=
+  bind_map_prodMk_apply p (fun _ ↦ q) x y
+
+/-- Drawing `a` from `p` and then `y` from `K a`, the first coordinate of `(a, y)` has law `p`. -/
+private theorem bind_map_prodMk_fst (p : PMF α) (K : α → PMF β) :
+    (p.bind fun a ↦ (K a).map fun y ↦ (a, y)).map Prod.fst = p := by
+  simp only [PMF.map_bind, PMF.map_comp, Function.comp_def]
+  change (p.bind fun a ↦ (K a).map (Function.const β a)) = p
   simp only [PMF.map_const]
   exact PMF.bind_pure p
+
+private theorem prodJoint_fst (p : PMF α) (q : PMF β) :
+    (prodJoint p q).map Prod.fst = p :=
+  bind_map_prodMk_fst p fun _ ↦ q
 
 private theorem prodJoint_snd (p : PMF α) (q : PMF β) :
     (prodJoint p q).map Prod.snd = q := by
@@ -93,24 +99,12 @@ noncomputable def uniformChannelJoint (W : Bool → PMF α) : PMF (Bool × α) :
   (fairBit).bind fun b ↦ (W b).map fun y ↦ (b, y)
 
 private theorem uniformChannelJoint_fst (W : Bool → PMF α) :
-    (uniformChannelJoint W).map Prod.fst = fairBit := by
-  simp only [uniformChannelJoint, PMF.map_bind, PMF.map_comp, Function.comp_def]
-  change ((fairBit).bind fun b ↦ (W b).map (Function.const α b)) = fairBit
-  simp only [PMF.map_const]
-  exact PMF.bind_pure fairBit
+    (uniformChannelJoint W).map Prod.fst = fairBit :=
+  bind_map_prodMk_fst fairBit W
 
 private theorem uniformChannelJoint_apply (W : Bool → PMF α) (b : Bool) (y : α) :
     uniformChannelJoint W (b, y) = (2 : ℝ≥0∞)⁻¹ * W b y := by
-  classical
-  rw [uniformChannelJoint, PMF.bind_apply, tsum_eq_single b]
-  · rw [fairBit_apply]
-    congr 1
-    rw [PMF.map_apply, tsum_eq_single y]
-    · simp
-    · intro z hz
-      simp [Ne.symm hz]
-  · intro b' hb'
-    simp [PMF.map_apply, Ne.symm hb']
+  rw [uniformChannelJoint, bind_map_prodMk_apply, fairBit_apply]
 
 /-- The polar change of coordinates on two bits. Applying it twice is the identity. -/
 def polarBits : Bool × Bool ≃ Bool × Bool where
