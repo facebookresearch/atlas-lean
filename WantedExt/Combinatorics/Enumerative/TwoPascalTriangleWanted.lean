@@ -48,11 +48,10 @@ Journal of Integer Sequences 28 (2025), Article 25.3.5.
 
 The paper's 2-binomial coefficient `binom(n, k)_2` (the entries of the 2-Pascal triangle) is
 the coefficient of `X^k` in `(1 + X + X^2)^n`, i.e. `MetaMathlibExt.trinomialCoefficient n k`;
-the record of Theorem 3 identifies it through its extraction formula, proved as
-`MetaMathlibExt.trinomialCoefficient_eq_coeff_sqrt` in
-`MathlibExt.Combinatorics.Enumerative.TwoPascalTriangleTrinomialCoefficientEqCoeffSqrt`. Where
-the paper lets an integer lower index be negative, the coefficient is `0`; statements spell this
-out with an `if`.
+the record of Theorem 3 identifies it through its extraction formula, proved in
+`MathlibExt.Combinatorics.Enumerative.TwoPascalTriangleTrinomialCoefficientEqCoeffSqrt` as
+`trinomialCoefficient_eq_coeff_sqrt`. Where the paper lets an integer lower index be negative,
+the coefficient is `0`; statements spell this out with an `if`.
 -/
 
 open PowerSeries
