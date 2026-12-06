@@ -87,10 +87,92 @@ example : (resolutionBar transported).map (SimplexCategory.δ (1 : Fin 3)).op
   rw [resolutionBar_map_δ_op, barFaceApp_of_middle (k := (0 : Fin 1)) (by rfl)]
   rfl
 
-example : (resolutionBar transported).map (SimplexCategory.σ (0 : Fin 1)).op
-    (none : Option (ULift Bool)) = none := by
-  rw [resolutionBar_map_σ_op]
+-- At degree two, the same triple-option input distinguishes outer from inner multiplication.
+example : (resolutionBar transported).map (SimplexCategory.δ (0 : Fin 3)).op
+    (some none : Option (Option (Option (ULift Bool)))) = none := by
+  rw [resolutionBar_map_δ_op, barFaceApp_of_val_zero (by rfl)]
   rfl
+
+example :
+    let input : ULift.{1} (Option (Option (Option Bool))) := ULift.up (some none)
+    let face := (SimplexCategory.δ (1 : Fin 3)).op
+    ((raiseTypes.map ((resolutionBar boolean).map face)) ≫
+        (changeOption.resolutionDegreeIso boolean 1).hom) input = some none ∧
+      ((changeOption.resolutionDegreeIso boolean 2).hom ≫ (resolutionBar transported).map face)
+        input = some none := by
+  let input : ULift.{1} (Option (Option (Option Bool))) := ULift.up (some none)
+  let face := (SimplexCategory.δ (1 : Fin 3)).op
+  have square := congrArg
+    (fun g : ULift.{1} (Option (Option (Option Bool))) ⟶ Option (Option (ULift.{1} Bool)) ↦
+      g input) (changeOption.resolutionDegreeIso_face boolean 1 (1 : Fin 3))
+  have targetPath :
+      ((changeOption.resolutionDegreeIso boolean 2).hom ≫ (resolutionBar transported).map face)
+        input = some none := by
+    change (resolutionBar transported).map face
+      ((changeOption.resolutionDegreeIso boolean 2).hom input) = some none
+    have value : (changeOption.resolutionDegreeIso boolean 2).hom input = some none := by
+      simp only [StrongEMBaseChange.resolutionDegreeIso, changeOption_comparison]
+      rfl
+    rw [value, show face = (SimplexCategory.δ (1 : Fin 3)).op from rfl,
+      resolutionBar_map_δ_op, barFaceApp_of_middle (k := (0 : Fin 1)) (by rfl)]
+    rfl
+  exact ⟨square.trans targetPath, targetPath⟩
+
+-- The degeneracy inserts the unit inside the outer option, so both paths preserve `none`.
+example :
+    let input : ULift.{1} (Option Bool) := ULift.up none
+    let degeneracy := (SimplexCategory.σ (0 : Fin 1)).op
+    ((raiseTypes.map ((resolutionBar boolean).map degeneracy)) ≫
+        (changeOption.resolutionDegreeIso boolean 1).hom) input = none ∧
+      ((changeOption.resolutionDegreeIso boolean 0).hom ≫
+        (resolutionBar transported).map degeneracy) input = none := by
+  have square := congrArg
+    (fun g : ULift.{1} (Option Bool) ⟶ Option (Option (ULift.{1} Bool)) ↦ g (ULift.up none))
+    (changeOption.resolutionDegreeIso_degeneracy boolean 0 (0 : Fin 1))
+  have targetPath :
+      ((changeOption.resolutionDegreeIso boolean 0).hom ≫
+        (resolutionBar transported).map (SimplexCategory.σ (0 : Fin 1)).op)
+          (ULift.up none) = none := by
+    change (resolutionBar transported).map (SimplexCategory.σ (0 : Fin 1)).op
+      ((changeOption.resolutionDegreeIso boolean 0).hom (ULift.up none)) = _
+    rw [StrongEMBaseChange.resolutionDegreeIso_zero_hom, changeOption_comparison,
+      resolutionBar_map_σ_op]
+    rfl
+  exact ⟨square.trans targetPath, targetPath⟩
+
+private def constantFalse : boolean ⟶ boolean where
+  f := ↾fun _ ↦ false
+  h := by ext x; cases x <;> rfl
+
+example : constantFalse ≠ 𝟙 boolean := by
+  intro equality
+  have h := congrArg (fun f : boolean ⟶ boolean ↦ f.f true) equality
+  cases h
+
+example :
+    let nativeBar := resolutionAugmentedFunctor (T := source)
+    let sourceBar := nativeBar ⋙ SimplicialObject.Augmented.whiskeringObj Type (Type 1) raiseTypes
+    let targetBar := changeOption.lift ⋙ resolutionAugmentedFunctor (T := target)
+    let comparison := changeOption.resolutionAugmentedNatIso.hom.app boolean
+    let degree := op (SimplexCategory.mk 0)
+    let input : ULift.{1} (Option Bool) := ULift.up (some true)
+    (sourceBar.map constantFalse ≫ comparison).left.app degree input = some (ULift.up false) ∧
+      (comparison ≫ targetBar.map constantFalse).left.app degree input = some (ULift.up false) := by
+  let e := changeOption.resolutionAugmentedNatIso.hom
+  let sourceBar := resolutionAugmentedFunctor (T := source) ⋙
+    SimplicialObject.Augmented.whiskeringObj Type (Type 1) raiseTypes
+  let targetBar := changeOption.lift ⋙ resolutionAugmentedFunctor (T := target)
+  have square := congrArg (fun g : sourceBar.obj boolean ⟶ targetBar.obj boolean ↦
+    g.left.app (op (SimplexCategory.mk 0)) (ULift.up (some true))) (e.naturality constantFalse)
+  have targetPath : (e.app boolean ≫
+      (changeOption.lift ⋙ resolutionAugmentedFunctor (T := target)).map constantFalse).left.app
+        (op (SimplexCategory.mk 0)) (ULift.up (some true)) = some (ULift.up false) := by
+    change (resolutionHom (changeOption.lift.map constantFalse)).left.app
+      (op (SimplexCategory.mk 0))
+      ((changeOption.resolutionDegreeIso boolean 0).hom (ULift.up (some true))) = _
+    rw [degreeZero_some, resolutionHom_left]
+    rfl
+  exact ⟨square.trans targetPath, targetPath⟩
 
 example : (resolutionAugmented transported).hom.app (op (SimplexCategory.mk 0))
     (none : Option (ULift Bool)) = ULift.up false := by
