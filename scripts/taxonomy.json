@@ -2257,6 +2257,7 @@
   "WantedExt/ModelTheory/SquarelikeDiscriminatingGroupKourovka15Problem86Wanted": {"to": "Logic/model-theory", "title": "Squarelike and discriminating groups"},
   "WantedExt/ModelTheory/SubsemigroupLatticeFreeGroupKourovka2Problem81Wanted": {"to": "Logic/model-theory", "title": "Subsemigroup lattices of free groups"},
   "WantedExt/ModelTheory/WreathProductElementaryEquivalenceKourovka2Problem20Wanted": {"to": "Logic/model-theory", "title": "Elementary equivalence of wreath products"},
+  "WantedExt/Probability/DistributionDistinguishingWanted": {"to": "Probability/foundations", "title": "Distributional Problems and Rewinding"},
   "WantedExt/Probability/RandomSignSequenceShared": {"to": "Probability/laws-of-large-numbers", "title": "Random sign sequences"},
   "WantedExt/Probability/SymmetricGroupRandomWalkShared": {"to": "Probability/markov-chains", "title": "Card shuffling and cutoff"},
   "WantedExt/QuantumInformation/PauliTwirlWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Clifford group"},
