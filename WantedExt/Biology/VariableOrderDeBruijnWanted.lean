@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.Assembly.DeBruijn
+public import CSLibExt.Bioinformatics.Assembly.VariableOrderDeBruijn
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.List.Infix
@@ -22,10 +23,7 @@ set_option autoImplicit false
 namespace WantedExt.Biology.VariableOrderDeBruijnWanted
 
 open Cslib.Bioinformatics.Assembly.DeBruijn
-
-/-- Keep the last `k` symbols of a node label. -/
-def shorter {α : Type*} (v : List α) (k : ℕ) : List α :=
-  v.drop (v.length - k)
+open Cslib.Bioinformatics.Assembly.VariableOrderDeBruijn (shorter lastchar)
 
 /-- Labelled matrix rows, including terminal dummies, using edge-word length `K + 1`. -/
 def rowEdges {α : Type*} (K : ℕ) (rows : List (List α)) :
@@ -61,9 +59,6 @@ def backward {α : Type*} [DecidableEq α] (K : ℕ) (sentinel : α)
   (((rowEdges K rows).filter fun e =>
     e.2 ≠ some sentinel ∧ shorter e.1.2 v.length = v).map
     fun e => shorter e.1.1 v.length).toFinset
-
-/-- The last symbol of a label; the order-zero label has none. -/
-def lastchar {α : Type*} (v : List α) : Option α := v.getLast?
 
 /-- Select a maximum-order extension; `none` as the edge label denotes the wildcard. -/
 noncomputable def maxlen {α : Type*} [DecidableEq α] (K : ℕ) (sentinel : α)
