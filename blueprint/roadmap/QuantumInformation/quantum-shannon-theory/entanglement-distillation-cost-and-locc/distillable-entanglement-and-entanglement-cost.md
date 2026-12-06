@@ -1,6 +1,6 @@
 # Distillable entanglement, entanglement cost and extremal monotone bounds
 
-Distillable entanglement $E_D(\rho)$ and entanglement cost $E_C(\rho)$ are the optimal asymptotic LOCC rates for extracting ebits from $\rho^{\otimes n}$ and diluting ebits into $\rho^{\otimes n}$; every normalized asymptotically continuous monotone satisfies $E_D \le E^\infty \le E_C$, in particular $E_D \le E_{\mathrm{sq}} \le E_C$.
+Distillable entanglement $E_D(\rho)$ and entanglement cost $E_C(\rho)$ are the optimal asymptotic LOCC rates for extracting ebits from $\rho^{\otimes n}$ and diluting ebits into $\rho^{\otimes n}$; every LOCC-monotone, convex, asymptotically continuous, normalized and partially additive function lies between them, and in particular $E_D \le E_{\mathrm{sq}} \le E_C$.
 
 Let $\mathcal{H}_A, \mathcal{H}_B$ be finite-dimensional complex Hilbert spaces of positive dimensions $d_A = \dim \mathcal{H}_A \ge 1$ and $d_B = \dim \mathcal{H}_B \ge 1$, and let $\rho$ be a density operator on $\mathcal{H}_A \otimes \mathcal{H}_B$. Denote by $\Phi_M = |\Phi_M\rangle\langle\Phi_M|$ the maximally entangled state of Schmidt rank $M \ge 1$.
 
@@ -8,17 +8,17 @@ Let $\mathcal{H}_A, \mathcal{H}_B$ be finite-dimensional complex Hilbert spaces 
 - The *distillable entanglement* $E_D(\rho)$ (in ebits per copy) is the supremum of rates $R \ge 0$ for which there exist LOCC channels $\Lambda_n : \mathcal{L}((\mathcal{H}_A \otimes \mathcal{H}_B)^{\otimes n}) \to \mathcal{L}(\mathbb{C}^{M_n} \otimes \mathbb{C}^{M_n})$ with $M_n = 2^{\lfloor R n \rfloor}$ such that $\lim_{n \to \infty} \frac{1}{2}\|\Lambda_n(\rho^{\otimes n}) - \Phi_{M_n}\|_1 = 0$.
 - The *entanglement cost* $E_C(\rho)$ (in ebits per copy) is the infimum of rates $R \ge 0$ for which there exist LOCC channels $\Gamma_n : \mathcal{L}(\mathbb{C}^{K_n} \otimes \mathbb{C}^{K_n}) \to \mathcal{L}((\mathcal{H}_A \otimes \mathcal{H}_B)^{\otimes n})$ with $K_n = 2^{\lceil R n \rceil}$ such that $\lim_{n \to \infty} \frac{1}{2}\|\Gamma_n(\Phi_{K_n}) - \rho^{\otimes n}\|_1 = 0$.
 
-**(2) Extremal monotone sandwich and squashed-entanglement bound.** (Horodecki–Horodecki–Horodecki 2000; Christandl–Winter 2004, Propositions 5 and 10) Every normalized, asymptotically continuous entanglement monotone $E$ whose regularization $E^\infty(\rho) = \lim_{n \to \infty} \frac{1}{n} E(\rho^{\otimes n})$ exists satisfies
+**(2) Extremal monotone sandwich and squashed-entanglement bound.** (Horodecki–Horodecki–Horodecki 2000; Christandl–Winter 2004, Propositions 5 and 10) Every function $E$ on bipartite states that is nonincreasing under LOCC, convex, asymptotically continuous, normalized and partially additive, $E(\rho^{\otimes n}) = n E(\rho)$ for all $n \ge 1$, satisfies
 
 $$
-0 \le E_D(\rho) \le E^\infty(\rho) \le E_C(\rho) \le \min(\log_2 d_A, \log_2 d_B).
+E_D(\rho) \le E(\rho) \le E_C(\rho).
 $$
 
-Because squashed entanglement $E_{\mathrm{sq}}$ is normalized, asymptotically continuous, and strictly additive ($E_{\mathrm{sq}}^\infty = E_{\mathrm{sq}}$), it obeys $E_D(\rho) \le E_{\mathrm{sq}}(\rho) \le E_C(\rho)$ for every bipartite state $\rho$.
+Squashed entanglement $E_{\mathrm{sq}}$ obeys $E_D(\rho) \le E_{\mathrm{sq}}(\rho) \le E_C(\rho)$ for every bipartite state $\rho$, and $0 \le E_D(\rho) \le E_C(\rho) \le \min(\log_2 d_A, \log_2 d_B)$.
 
-## Proof sketch
+## Expansion
 
-For any achievable distillation protocol $\Lambda_n(\rho^{\otimes n}) \approx \Phi_{M_n}$ with trace-distance error $\varepsilon_n \to 0$, LOCC monotonicity and asymptotic continuity of $E$ yield $\frac{1}{n} E(\rho^{\otimes n}) \ge \frac{1}{n} E(\Lambda_n(\rho^{\otimes n})) = \frac{1}{n} E(\Phi_{M_n}) - o(1) = R - o(1)$, giving $E_D(\rho) \le E^\infty(\rho)$. Symmetrically, for any dilution protocol $\Gamma_n(\Phi_{K_n}) \approx \rho^{\otimes n}$, LOCC monotonicity and asymptotic continuity give $R + o(1) = \frac{1}{n} E(\Phi_{K_n}) \ge \frac{1}{n} E(\Gamma_n(\Phi_{K_n})) = \frac{1}{n} E(\rho^{\otimes n}) - o(1)$, yielding $E^\infty(\rho) \le E_C(\rho)$. Specializing to $E = E_{\mathrm{sq}}$ (whose additivity gives $E_{\mathrm{sq}}^\infty = E_{\mathrm{sq}}$) gives $E_D \le E_{\mathrm{sq}} \le E_C$.
+A variant, derived here and not stated in the cited sources: every normalized, asymptotically continuous entanglement monotone $E$ whose regularization $E^\infty(\rho) = \lim_{n \to \infty} \frac{1}{n} E(\rho^{\otimes n})$ exists satisfies $E_D(\rho) \le E^\infty(\rho) \le E_C(\rho)$. For any achievable distillation protocol $\Lambda_n(\rho^{\otimes n}) \approx \Phi_{M_n}$ with trace-distance error $\varepsilon_n \to 0$, LOCC monotonicity and asymptotic continuity of $E$ yield $\frac{1}{n} E(\rho^{\otimes n}) \ge \frac{1}{n} E(\Lambda_n(\rho^{\otimes n})) = \frac{1}{n} E(\Phi_{M_n}) - o(1) = R - o(1)$, giving $E_D(\rho) \le E^\infty(\rho)$. Symmetrically, for any dilution protocol $\Gamma_n(\Phi_{K_n}) \approx \rho^{\otimes n}$, LOCC monotonicity and asymptotic continuity give $R + o(1) = \frac{1}{n} E(\Phi_{K_n}) \ge \frac{1}{n} E(\Gamma_n(\Phi_{K_n})) = \frac{1}{n} E(\rho^{\otimes n}) - o(1)$, yielding $E^\infty(\rho) \le E_C(\rho)$. Specializing to $E = E_{\mathrm{sq}}$, whose additivity gives $E_{\mathrm{sq}}^\infty = E_{\mathrm{sq}}$, recovers $E_D \le E_{\mathrm{sq}} \le E_C$.
 
 ## Depends on
 

@@ -10,7 +10,7 @@ $$
 \Lambda = \sum_{k \in K} \mathcal{E}_k \otimes \mathcal{F}_k.
 $$
 
-Inductively, $\mathrm{LOCC}_r$ ($r \ge 1$) consists of channels realized by $r$ alternating rounds of local instruments conditioned on all prior classical outcomes, $\mathrm{LOCC} = \bigcup_{r \ge 1} \mathrm{LOCC}_r$ is the set of finite-round LOCC channels, and $\overline{\mathrm{LOCC}}$ is its closure in diamond norm.
+**(1′) The instrument hierarchy.** (Chitambar et al. 2014, Sections 2.2–2.3) Following the source, the classes are defined for quantum instruments, with finitely many outcomes, from $\mathcal{L}(\mathcal{H}_A \otimes \mathcal{H}_B)$ to $\mathcal{L}(\mathcal{H}_{A'} \otimes \mathcal{H}_{B'})$; a channel is the one-outcome case. $\mathrm{LOCC}_r$ ($r \ge 1$) consists of the instruments realized by $r$ alternating rounds of local instruments, each conditioned on all prior classical outcomes; $\mathrm{LOCC} = \bigcup_{r \ge 1} \mathrm{LOCC}_r$ is the set of finite-round LOCC instruments (unbounded LOCC); and $\overline{\mathrm{LOCC}}$ is its closure.
 
 **(2) Separable operations and strict inclusions.** A channel lies in $\mathrm{SEP}$ (*separable operations*) if it admits a product-Kraus representation $\Lambda(X) = \sum_j (A_j \otimes B_j) X (A_j^* \otimes B_j^*)$ with $\sum_j A_j^* A_j \otimes B_j^* B_j = I$. Every LOCC channel lies in $\mathrm{SEP}$ and maps separable states to separable states. For nontrivial bipartite dimensions (e.g., $\min(d_A, d_B) \ge 3$, and for $\mathrm{LOCC}_1 \subsetneq \mathrm{LOCC}$ already when $\min(d_A, d_B) \ge 2$), the hierarchy
 
@@ -18,7 +18,7 @@ $$
 \mathrm{LOCC}_1 \subsetneq \mathrm{LOCC} \subsetneq \overline{\mathrm{LOCC}} \subsetneq \mathrm{SEP}
 $$
 
-is strict at the level of quantum instruments (Chitambar et al. 2014, Section 2.3, equation (3), and Section 4), whereas all classes collapse to local operations when $d_A = 1$ or $d_B = 1$.
+is strict for quantum instruments on a sufficiently large finite outcome set (Chitambar et al. 2014, Section 2.3, equation (3), and Section 4). If one party has trivial input and trivial output spaces (for example $d_A = \dim \mathcal{H}_{A'} = 1$), every class consists of the local operations of the other party.
 
 ## Depends on
 

@@ -1,6 +1,6 @@
 # Holevo–Schumacher–Westmoreland (HSW) classical capacity theorem
 
-The classical capacity $C(\Phi)$ of any finite-dimensional quantum channel $\Phi$ equals its regularized Holevo capacity: $C(\Phi) = \lim_{n \to \infty} \frac{1}{n}\chi(\Phi^{\otimes n})$, achieved by product-state random coding with joint typicality decoding and upper-bounded by Holevo's theorem.
+The classical capacity $C(\Phi)$ of any finite-dimensional quantum channel $\Phi$ equals its regularized Holevo capacity: $C(\Phi) = \lim_{n \to \infty} \frac{1}{n}\chi(\Phi^{\otimes n})$, achieved by random coding with codewords that are products across blocks of channel uses, allowing entanglement within each block, with joint typicality decoding, and upper-bounded by Holevo's theorem.
 
 Let $\Phi : \mathcal{L}(\mathcal{H}_A) \to \mathcal{L}(\mathcal{H}_B)$ be a quantum channel between finite-dimensional complex Hilbert spaces of positive dimensions, and let $C(\Phi)$ be its operational classical capacity (the supremum of rates $R \ge 0$ achievable with vanishing maximal error probability over $n$-use block codes as $n \to \infty$).
 

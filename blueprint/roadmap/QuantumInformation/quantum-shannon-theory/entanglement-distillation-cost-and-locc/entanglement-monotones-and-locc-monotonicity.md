@@ -1,14 +1,20 @@
 # Entanglement monotones, LOCC monotonicity and asymptotic continuity
 
-An entanglement measure $E$ on bipartite quantum states is an entanglement monotone if it vanishes on separable states and is nonincreasing under LOCC channels (strongly, on average under selective LOCC instruments); a monotone may further be normalized and asymptotically continuous.
+An entanglement monotone in Vidal's sense does not increase on average under local instruments within LOCC and does not increase when information about measurement outcomes is lost; a monotone may further be normalized and asymptotically continuous.
 
 Let $E$ be a family of functions assigning a real number $E(\rho_{AB}) \ge 0$ to every density operator $\rho_{AB}$ on finite-dimensional bipartite Hilbert spaces $\mathcal{H}_A \otimes \mathcal{H}_B$ ($d_A, d_B \ge 1$).
 
-**(1) Entanglement monotone axioms.** (Vidal 2000, Section 2; Horodecki et al. 2009, Section XV) Call $E$ an *entanglement monotone* if: (a) $E(\rho) = 0$ for every separable state $\rho$; and (b) $E(\Lambda(\rho)) \le E(\rho)$ for every LOCC channel $\Lambda$ (in particular, $E$ is invariant under local unitaries $U_A \otimes U_B$). Call $E$ a *strong entanglement monotone* if, for every selective LOCC instrument outputting state $\sigma_k = \mathcal{M}_k(\rho)/p_k$ with probability $p_k = \operatorname{Tr}(\mathcal{M}_k(\rho)) > 0$,
+**(1) Entanglement monotones.** (Vidal 2000, Section II.B) Call $E$ an *entanglement monotone* if it satisfies:
+
+- (C1) for every local instrument $\{\mathcal{M}_k\}$ applied by either party, with outcome states $\sigma_k = \mathcal{M}_k(\rho)/p_k$ of probability $p_k = \operatorname{Tr}(\mathcal{M}_k(\rho)) > 0$,
 
 $$
-\sum_{k : p_k > 0} p_k\, E(\sigma_k) \le E(\rho).
+\sum_{k : p_k > 0} p_k\, E(\sigma_k) \le E(\rho);
 $$
+
+- (C2) convexity: $E\bigl(\sum_k p_k \sigma_k\bigr) \le \sum_k p_k E(\sigma_k)$ for every finite ensemble $\{(p_k, \sigma_k)\}$, so forgetting which outcome occurred does not increase $E$.
+
+Horodecki et al. (2009, Section XV) also require $E(\rho) = 0$ for every separable state $\rho$.
 
 **(2) Normalization and asymptotic continuity.** Call $E$ *normalized* if $E(|\Phi_d\rangle\langle\Phi_d|) = \log_2 d$ for every $d \ge 1$, and *asymptotically continuous* if for all sequences of states $\rho_n, \sigma_n$ on spaces of dimension $d_n = d_{A,n} d_{B,n} \ge 2$ with $\frac{1}{2}\|\rho_n - \sigma_n\|_1 \to 0$,
 
@@ -16,7 +22,7 @@ $$
 \lim_{n \to \infty} \frac{\bigl|E(\rho_n) - E(\sigma_n)\bigr|}{\log_2 d_n} = 0.
 $$
 
-Every convex strong entanglement monotone satisfies deterministic LOCC monotonicity $E(\sum_k p_k \sigma_k) \le \sum_k p_k E(\sigma_k) \le E(\rho)$.
+Every entanglement monotone is nonincreasing under LOCC channels: by (C1) and (C2), $E(\sum_k p_k \sigma_k) \le \sum_k p_k E(\sigma_k) \le E(\rho)$ for each local step, and induction over the rounds gives $E(\Lambda(\rho)) \le E(\rho)$; in particular $E$ is invariant under local unitaries $U_A \otimes U_B$.
 
 ## Depends on
 

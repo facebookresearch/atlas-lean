@@ -2,7 +2,7 @@
 
 A bipartite pure state $|\psi\rangle \in \mathcal{H}_A \otimes \mathcal{H}_B$ can be transformed deterministically into another pure state $|\phi\rangle$ by LOCC if and only if the vector $\lambda(\psi)$ of squared Schmidt coefficients of $|\psi\rangle$ is majorized by $\lambda(\phi)$: $\lambda(\psi) \prec \lambda(\phi)$.
 
-Let $\mathcal{H}_A, \mathcal{H}_B$ be finite-dimensional complex Hilbert spaces of positive dimensions $d_A, d_B \ge 1$ and set $d = \min(d_A, d_B)$. For any unit vector $|\psi\rangle \in \mathcal{H}_A \otimes \mathcal{H}_B$, let $\lambda^\downarrow(\psi) = (\lambda_1^\downarrow(\psi), \dots, \lambda_d^\downarrow(\psi))$ denote the eigenvalues of the reduced state $\rho_A^\psi = \operatorname{Tr}_B(|\psi\rangle\langle\psi|)$ sorted in nonincreasing order (padded with zeros to length $d$).
+Let $\mathcal{H}_A, \mathcal{H}_B$ be finite-dimensional complex Hilbert spaces of positive dimensions $d_A, d_B \ge 1$ and set $d = \min(d_A, d_B)$. For any unit vector $|\psi\rangle \in \mathcal{H}_A \otimes \mathcal{H}_B$, let $\lambda^\downarrow(\psi) = (\lambda_1^\downarrow(\psi), \dots, \lambda_d^\downarrow(\psi))$ denote the nonzero eigenvalues of the reduced state $\rho_A^\psi = \operatorname{Tr}_B(|\psi\rangle\langle\psi|)$ (the squared Schmidt coefficients, at most $d$ of them) sorted in nonincreasing order and padded with zeros to length $d$.
 
 (Nielsen 1999, Theorem 1; Nielsen–Chuang 2010, Theorem 12.15; Watrous 2018, Section 6.2.1, Theorem 6.33) A deterministic LOCC protocol converts $|\psi\rangle\langle\psi|$ to $|\phi\rangle\langle\phi|$ (in fact via a one-way protocol in $\mathrm{LOCC}_1$) if and only if $\lambda(\psi) \prec \lambda(\phi)$, meaning
 
