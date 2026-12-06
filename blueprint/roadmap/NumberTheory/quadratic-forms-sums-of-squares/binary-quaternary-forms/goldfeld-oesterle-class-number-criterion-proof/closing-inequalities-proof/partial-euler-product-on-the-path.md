@@ -13,6 +13,8 @@ $$|G(U, s)| \le \alpha_4 \prod_{p \in P_U(d)} (1 - p^{-1/4})^{-2} \, |G(U, 1)|, 
 in particular, as $\operatorname{Re} s \ge 1 - \eta \ge 3/4$ on $\Delta$,
 $\sup_{s \in \Delta} |G(U, s)|/|G(U, 1)| \le \alpha_4 \prod_{p \in P_U(d)} (1 - p^{-1/4})^{-2}$ (Oesterlé's (3.5.4)).
 
+Oesterlé prints the product in (3.5.4) over $P(d)$ (p. 318); this page takes the primes of $P(d)$ below $U$, $G(U, \cdot)$ being the product of the $G_p$ with $p < U$ only.
+
 ## Proof
 
 For $p \in P_U(d)$ and $\operatorname{Re} s \ge 3/4$, $|G_p(s)| \le (1 + p^{-1/4})^2$ and $|G_p(1)| \ge (1 - p^{-1/2})^2$, whose ratio is
