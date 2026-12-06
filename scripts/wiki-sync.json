@@ -45548,6 +45548,7 @@
 "Cslib.MachineLearning.sum_plackettLuce": "96416c47938deacd",
 "Cslib.MachineLearning.sum_softmax": "e801e5b28137154b",
 "Cslib.MarkedPlaceTransitionNet": "c066b55703ca2a6b",
+"Cslib.MaxProductCKYWanted.max_product_cky_score": "d605e7044e10bade",
 "Cslib.McNaughtonWanted.mcNaughton_wanted": "8b5c26c971479337",
 "Cslib.Modal.Atomic.AtomicKripkeModel": "ff453a47e93aa540",
 "Cslib.Modal.Atomic.AtomicKripkeModel.IsDeterministic": "63ce29d01a87f144",
