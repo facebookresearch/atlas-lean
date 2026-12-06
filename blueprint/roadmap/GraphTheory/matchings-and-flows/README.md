@@ -20,4 +20,6 @@ Matchings and factors in graphs, stable matchings, and flows in networks, includ
 - [Properties of the Top Trading Cycles Mechanism](top-trading-cycles-mechanism-properties/README.md)
 - [Structure of Stable Matchings](stable-matching-structure-and-polytopes/README.md)
 - [Edges in maximum matchings](edges-in-maximum-matchings/README.md)
+- [Matching total dual integrality, b-matchings, and odd-cut separation](tutte-berge-blossom-and-b-matchings/README.md)
+- [T-joins, dijoins, arborescences, and multicommodity flows](t-joins-dijoins-and-network-flows/README.md)
 - [Gallai-Edmonds Structure and Blossoms](gallai-edmonds-structure-and-blossoms/README.md)
