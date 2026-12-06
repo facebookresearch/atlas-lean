@@ -61,9 +61,9 @@ For a probability measure `P`, a real random variable `z` and real `β`, `α`, `
 
 Expectations are Bochner integrals, which are `0` for non-integrable functions. Item 1 for `I₀ ≥ 0`
 and item 2 also take the expectations of the nonnegative random variables in `[0, ∞]`, as lower
-Lebesgue integrals of `ENNReal.ofReal` of them, which are `∞` exactly when the random variable is
-not integrable. "Mean `0`" is read as `Integrable z P` and `∫ ω, z ω ∂P = 0`, and "not almost surely
-constant" as `¬∃ c, z =ᵐ[P] fun _ => c`. Item 2 rests on the strict Jensen inequality
+Lebesgue integrals of `ENNReal.ofReal` of them, which may be `∞`. "Mean `0`" is read as
+`Integrable z P` and `∫ ω, z ω ∂P = 0`, and "not almost surely constant" as
+`¬∃ c, z =ᵐ[P] fun _ => c`. Item 2 rests on the strict Jensen inequality
 `ProbabilityTheory.ofReal_exp_mul_integral_lt_lintegral` and the uniform case on
 `MeasureTheory.pdf.IsUniform.mgf_of_Icc_neg_one_one`. In item 4 the weights are any reals, and
 `β̃_k` divides by `S̄(t)`, which is why the identities are stated where `S̄(t) ≠ 0`; when the
