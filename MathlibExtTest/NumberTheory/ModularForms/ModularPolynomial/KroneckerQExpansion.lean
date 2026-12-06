@@ -19,3 +19,12 @@ example (p : ℕ) [Fact p.Prime] (data : ModularPolynomialData p) :
       (coeffMap (Int.castRingHom (ZMod p)) jqInt ^ p) = 0 := by
   rw [data.map_eval₂_jqInt_zmod p]
   simp
+
+/-- The integral Laurent expansion of `j` starts with `q⁻¹`. -/
+example : jqInt.coeff (-1) = 1 := by
+  have h := congrArg (HahnSeries.coeff · (-1)) coeffMap_jqInt
+  simp only [coeffMap_coeff, coeff_jq_neg_one] at h
+  simpa using h
+
+/-- It maps to the rational Laurent expansion `jq`. -/
+example : coeffMap (Int.castRingHom ℚ) jqInt = jq := coeffMap_jqInt
