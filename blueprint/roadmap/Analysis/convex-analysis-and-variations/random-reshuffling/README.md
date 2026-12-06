@@ -9,10 +9,8 @@ every such subset is the prefix set of exactly $k!(N-k)!$ permutations of
 the $N$ labels. The sampling identities below apply to this prefix even
 when distinct labels have the same vector value.
 
-- [Label](label.md)
-- [Order](order.md)
-- [Order List](order-list.md)
-- [Order Prefix](order-prefix.md)
+- [Order prefix](order-prefix.md)
+- [Conditional law of the next reshuffling order](epoch-iteration.md)
 - [Random reshuffling epoch iteration](reshuffling-epoch-iteration.md)
 - [Random reshuffling reference prefix at a minimizer](reference-prefix-at-minimizer.md)
 - [Mean of a vector sample without replacement](vector-sample-mean-without-replacement.md)

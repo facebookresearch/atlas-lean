@@ -32,9 +32,7 @@ are used without replacement within an epoch, but an order may recur in
 another epoch. When $n=1$, the only order has $\pi_t(0)=1$ and the epoch
 consists of one step, $x_{t+1}=x_t-\gamma\nabla f_1(x_t)$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Gradient of a function on Euclidean coordinate space](../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md) for the component gradients.
 - [Uniformly random rearrangement of a list](../../../ComputerScience/randomized-algorithms/average-case-running-time/uniform-permutation.md) for the per-epoch sampling law, not the recurrence at a prescribed order.
