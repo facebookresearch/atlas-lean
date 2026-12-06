@@ -16,9 +16,11 @@ Two positive steady states on the same toric variety differ by $\ln x^2 - \ln x^
 
 ## Remarks
 
-The source's claims beyond the statement above:
+The source's claims beyond the statement above.
 
-- Under condition (C1), positive steady states, when they exist, form the monomially parametrized set $\tilde x \cdot t^{A}$ (Theorem 3.11, numbering as in arXiv:1102.1590).
+> "Consider a chemical reaction system that satisfies Conditions 3.1, 3.4, and 3.6. Let $A \in \mathbb{Z}^{w \times s}$ be a matrix of maximal rank $w$ such that $\ker(A)$ equals the span of all the differences $y_{j_2} - y_{j_1}$ for $j_1, j_2 \in I_j$, where $1 \le j \le d$. For $1 \le i \le s$, we let $A_i$ denote the $i$-th column of $A$. Let $\tilde x \in \mathbb{R}^s_{>0}$ be a positive steady state of the chemical reaction system. Then all positive solutions $x \in \mathbb{R}^s_{>0}$ to the binomial system (3.1) can be written as $x = (\tilde x_1 t^{A_1}, \tilde x_2 t^{A_2}, \ldots, \tilde x_s t^{A_s})$ (3.7) for some $t \in \mathbb{R}^w_{>0}$ (where we are using the standard notation for multinomial exponents)."
+
+(arXiv:1102.1590v2, Theorem 3.11, p. 9.)
 
 ## Sources
 
