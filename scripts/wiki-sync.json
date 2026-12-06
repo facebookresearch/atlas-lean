@@ -101029,6 +101029,7 @@
 "MathlibExt.Logic.AIMLogicProblem65Wanted.ElementarilyEquivalentToRat": "98a45733b6a97f2e",
 "MathlibExt.Logic.AIMLogicProblem65Wanted.conjecture": "3aa1ade9e3dd4f87",
 "MathlibExt.Logic.AIMLogicProblem65Wanted.conjecture_holds": "3ff2405894ec927a",
+"MathlibExt.Logic.AbstractReductionSystemWanted.abstract_reduction_system_characterizations": "068c49178d35bbc2",
 "MathlibExt.Logic.BackAndForth.DuplicatorWin": "e20f80d6619ddd28",
 "MathlibExt.Logic.BackAndForth.DuplicatorWin.mono": "17a9b21c22840b54",
 "MathlibExt.Logic.BackAndForth.DuplicatorWin.symm": "40def701ff20727c",
