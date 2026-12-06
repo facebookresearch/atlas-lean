@@ -12,13 +12,11 @@ $$
 
 phases, using $s \le n/2$.
 
-## Expansion
-
-Statement prerequisites:
+## Depends on
 
 - [Augmenting path](../berge-s-lemma/is-augmenting-walk.md)
 
-Proof prerequisites:
+## Proof depends on
 
 - [Augmenting after a shortest augmentation (Hopcroft–Karp, Theorem 2)](../berge-s-lemma/length-add-card-inter-le.md)
 - [A short augmenting path exists (Hopcroft–Karp, Corollary 2)](../berge-s-lemma/exists-is-augmenting-walk-length-le.md)
