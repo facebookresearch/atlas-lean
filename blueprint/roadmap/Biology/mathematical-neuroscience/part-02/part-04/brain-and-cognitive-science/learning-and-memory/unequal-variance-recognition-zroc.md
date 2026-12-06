@@ -109,11 +109,13 @@ Here the old-item distribution is wider than the new-item distribution ($\sigma^
 - **What the model does and does not imply.** The theorem says only that the zROC is linear and how the line encodes the model parameters. It does not predict any particular slope. Observed recognition zROC slopes are empirical, and they vary across studies, materials and participants.
 - **Fit to data.** A departure from linearity beyond sampling uncertainty challenges this Gaussian model; curvature in a finite sample alone is not a population-level contradiction.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Standard normal cumulative distribution](../../../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Standard normal cumulative distribution](../../../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
 
