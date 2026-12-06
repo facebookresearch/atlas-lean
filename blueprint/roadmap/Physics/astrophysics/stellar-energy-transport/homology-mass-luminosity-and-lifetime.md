@@ -32,14 +32,6 @@ The stars are homologous: $r_2(x)/r_1(x) = R_2/R_1$ for every $x \in (0, 1]$.
 
 The ratios are stated on the open interval: at $x=0$ both radii vanish, and at $x=1$ both pressures vanish, so those ratios would be $0/0$ at the respective endpoints. Homology is a strong assumption that real stellar sequences only approximate; with a Kramers opacity the luminosity picks up a weak radius dependence, $L \propto \mu^{7.5}M^{5.5}R^{-0.5}$. Within these assumptions the lifetime falls as $M^{-2}$ at fixed composition and opacity.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Differentiating $r_2 = (R_2/R_1)r_1$ in mass conservation gives the density ratio. Hydrostatic equilibrium and homology give $dP_2/dx = (M_2/M_1)^2(R_2/R_1)^{-4}\,dP_1/dx$ on $(0, 1)$; integrating from $x$ to $1$ with $P_1(1) = P_2(1) = 0$ gives the pressure ratio (without the surface condition the two pressures could differ by a constant). The ideal-gas law then gives the temperature ratio, a constant $c_T$. Since $T_2^4 = c_T^4T_1^4$, the diffusion equations give $l_2/l_1 = c_T^4(M_1/M_2)(\kappa_1/\kappa_2)(R_2/R_1)^4$ on $(0, 1)$, which simplifies to the stated ratio; continuity of $l_i$ at $x = 1$ carries it to $L_2/L_1$. Part 2 divides $fqM_i$ by $L_i$.
