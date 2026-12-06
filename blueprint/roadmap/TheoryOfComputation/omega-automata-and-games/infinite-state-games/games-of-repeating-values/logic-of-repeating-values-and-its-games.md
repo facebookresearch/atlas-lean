@@ -14,14 +14,12 @@ with $q \in \mathrm{BV}$, $x, y \in \mathrm{DV}$ and $j \in \mathbb{Z}$. A model
 
 Satisfiability of LRV is related to control-state reachability in vector addition systems, and LRV games to games on vector addition systems with states. Single-sided $\mathrm{LRV}[\top, \leftarrow]$ games, with only past obligations, are decidable, by a reduction to single-sided games on vector addition systems with states.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Formulas of linear temporal logic](../../../../Logic/temporal-logic/linear-temporal-logic/formula.md)
 - [Satisfaction of LTL formulas on ω-words](../../../../Logic/temporal-logic/linear-temporal-logic/satisfies.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
