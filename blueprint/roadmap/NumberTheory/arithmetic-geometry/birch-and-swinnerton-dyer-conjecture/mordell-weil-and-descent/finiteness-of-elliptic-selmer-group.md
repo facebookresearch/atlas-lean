@@ -24,6 +24,8 @@ Choose a finite set $S$ of places of $K$ containing all archimedean places, all 
 ## Proof depends on
 
 - [Unramifiedness of the n-Selmer group outside bad places and n](unramified-selmer-inclusion.md), for the inclusion $\operatorname{Sel}^{(n)}(E/K) \subseteq H^1(G_K, E[n]; S)$
+- [Inflation, restriction and conjugation](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/inflation-restriction-and-conjugation.md), for the reduction of Lemma X.4.3 to trivial action
+- [Selmer Group](../../../../RingTheory/not-yet-classified/finite-selmer-group.md), for the finiteness of $K(S, m)$ behind Proposition VIII.1.6
 
 ## Sources
 

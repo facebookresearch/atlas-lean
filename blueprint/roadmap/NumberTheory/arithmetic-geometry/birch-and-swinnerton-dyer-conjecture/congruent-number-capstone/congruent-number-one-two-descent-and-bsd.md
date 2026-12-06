@@ -2,11 +2,11 @@
 
 The congruent-number curve $E_1 \colon y^2 = x^3 - x$ has rank $0$ over $\mathbb{Q}$, and its rational points are its four $2$-torsion points, so $1$ is not a congruent number (Fermat); its $L$-value at $s = 1$ is nonzero.
 
-For the elliptic curve $E_1 \colon y^2 = x^3 - x$ over $\mathbb{Q}$ (which is globally minimal with discriminant $\Delta(E_1) = 64$ and conductor $N = 32$):
+For the elliptic curve $E_1 \colon y^2 = x^3 - x$ over $\mathbb{Q}$:
 
 1. the Mordell–Weil group equals $E_1(\mathbb{Q})_{\mathrm{tors}} = \{O, (0, 0), (1, 0), (-1, 0)\}$, and its rank is $0$;
 2. consequently, $1$ is not a congruent number (there is no rational right triangle of area $1$);
-3. analytically, $L(E_1, 1) = 0.6555143886\ldots \ne 0$, so the analytic rank at $s = 1$ is $0$; furthermore, $E_1$ has Kodaira type $III$ at $2$ with $c_2 = 2$ (and $c_p = 1$ for $p \ge 3$), $R_{E_1/\mathbb{Q}} = 1$, and $|E_1(\mathbb{Q})_{\mathrm{tors}}| = 4$.
+3. analytically, $L(E_1, 1) \ne 0$, so the analytic rank at $s = 1$ is $0$; furthermore, $c_2 = 2$ (and $c_p = 1$ for $p \ge 3$), $R_{E_1/\mathbb{Q}} = 1$, and $|E_1(\mathbb{Q})_{\mathrm{tors}}| = 4$.
 
 ## Proof sketch
 
@@ -27,7 +27,7 @@ has nontrivial solutions over $\mathbb{R}$ and $\mathbb{Q}_2$ (every odd prime $
 - eight pairs have either ($b_1 < 0$ and $b_2 > 0$, making $b_1 z_1^2 - b_2 z_2^2 \le 0$) or ($b_3 < 0$ and $b_1 > 0$, making $b_3 z_3^2 - b_1 z_1^2 \le 0$), and therefore fail over $\mathbb{R}$;
 - the four remaining pairs $(2, 1), (2, 2), (-2, -1), (-2, -2)$ fail over $\mathbb{Q}_2$: assuming a primitive solution $(z_0, z_1, z_2, z_3) \in \mathbb{Z}_2^4$ with $\gcd(z_0, z_1, z_2, z_3) = 1$, inspecting the two equations modulo $2$ and $4$ forces $2 \mid z_0$, then $2 \mid z_2$ (or $z_3$), then $2 \mid z_1$, and finally $2$ divides all four coordinates, contradiction.
 
-Hence $|\operatorname{Sel}^{(2)}(E_1/\mathbb{Q})| = 4$, forcing $|E_1(\mathbb{Q})/2E_1(\mathbb{Q})| = 4$, $\operatorname{rk} E_1(\mathbb{Q}) = 0$ and $E_1(\mathbb{Q}) = E_1(\mathbb{Q})_{\mathrm{tors}}$. Every rational point therefore has $y = 0$, so $1$ is not a congruent number. Cremona's Table 1 lists $E_1$ as the curve 32A2 $= [0, 0, 0, -1, 0]$, with rank $0$, $|T| = 4$, $c_2 = 2$ and Kodaira type $III$; his Table 4 gives $L(f, 1) = 0.6555143886$ for the isogeny class 32A, whose curves share their $L$-function. Shifting $x = x' + 1$ yields $y^2 = x'^3 + 3x'^2 + 2x'$ with $b_2 = 12$, $b_8 = -4$ ($v_2(b_8) = 2 < 3$), so Tate's algorithm at $p = 2$ gives Kodaira type $III$ with $m_2 = 2$ components, $c_2 = 2$, and conductor exponent $f_2 = v_2(\Delta) + 1 - m_2 = 5$ ($N = 32$).
+Hence $|\operatorname{Sel}^{(2)}(E_1/\mathbb{Q})| = 4$, forcing $|E_1(\mathbb{Q})/2E_1(\mathbb{Q})| = 4$, $\operatorname{rk} E_1(\mathbb{Q}) = 0$ and $E_1(\mathbb{Q}) = E_1(\mathbb{Q})_{\mathrm{tors}}$. Every rational point therefore has $y = 0$, so $1$ is not a congruent number. Cremona's Table 1 lists $E_1$ as the curve 32A2 $= [0, 0, 0, -1, 0]$, with rank $0$, $|T| = 4$, $c_2 = 2$ and Kodaira type $III$; his Table 4 gives $L(f, 1) = 0.6555143886$ to 10 decimal places for the isogeny class 32A, whose curves share their $L$-function, so $L(E_1, 1) \ne 0$. The equation of $E_1$ is globally minimal, with discriminant $\Delta(E_1) = 64$. Shifting $x = x' + 1$ yields $y^2 = x'^3 + 3x'^2 + 2x'$ with $b_2 = 12$, $b_8 = -4$ ($v_2(b_8) = 2 < 3$), so Tate's algorithm at $p = 2$ gives Kodaira type $III$ with $m_2 = 2$ components, $c_2 = 2$, and conductor exponent $f_2 = v_2(\Delta) + 1 - m_2 = 5$ ($N = 32$).
 
 ## Depends on
 
