@@ -40,18 +40,18 @@ gives $V^{H}_{\mathrm{step\text{-}IS}}=V_{\mathrm{step\text{-}IS}}$; unrolling t
 
 Jiang and Li describe the two importance-sampling estimates as unbiased for $v^{\pi_1,H}$ and the weighted ones as biased but consistent; the step-wise estimate is the case $\widehat Q\equiv 0$ of the [sequential doubly robust estimator](sequential-doubly-robust-estimator.md). Its [unbiasedness theorem](doubly-robust-estimator-is-unbiased.md) states the required Markov reward model. For unbiasedness the target policy must not depend on the trajectories that are averaged.
 
-## Depends on
+## Expansion
+
+The recursion follows by induction on the number of remaining steps: if $V^{H-t}_{\mathrm{step\text{-}IS}}=\sum_{u=t+1}^{H}\gamma^{u-t-1}\big(\prod_{t'=t+1}^{u}\rho_{t'}\big)r_u$, then $\rho_t(r_t+\gamma V^{H-t}_{\mathrm{step\text{-}IS}})$ is the same sum started at $u=t$. The step-wise estimate weights the reward at step $t$ only by the ratios of the actions taken up to $t$, whereas the trajectory-wise one uses the full product $\rho_{1:H}$ for every reward.
+
+Statement prerequisites:
 
 - [Markov decision process](../../../heuristic-search-and-planning/value-iteration/mdp.md)
 - [Stochastic policy](../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
 
-## Proof depends on
+Proof prerequisites:
 
 None. This page is a definition.
-
-## Expansion
-
-The recursion follows by induction on the number of remaining steps: if $V^{H-t}_{\mathrm{step\text{-}IS}}=\sum_{u=t+1}^{H}\gamma^{u-t-1}\big(\prod_{t'=t+1}^{u}\rho_{t'}\big)r_u$, then $\rho_t(r_t+\gamma V^{H-t}_{\mathrm{step\text{-}IS}})$ is the same sum started at $u=t$. The step-wise estimate weights the reward at step $t$ only by the ratios of the actions taken up to $t$, whereas the trajectory-wise one uses the full product $\rho_{1:H}$ for every reward.
 
 ## Sources
 
