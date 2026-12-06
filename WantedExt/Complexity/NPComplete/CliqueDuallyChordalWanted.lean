@@ -46,14 +46,15 @@ QUESTION: does `G` contain a clique of size `K` or more, that is, a subset `V' �
 
 This is CLIQUE ([GT19]) on the ISGCI class `gc_185`. Dually chordal graphs are those with a
 maximum neighbourhood ordering; the predicate is `IndependentSetDuallyChordal.DuallyChordal`,
-which states ISGCI's definition and is reused here unchanged.
+which states ISGCI's definition and is reused in `CliqueDuallyChordalDefs` unchanged.
 
 The instance type (vertex count `n`, edge list, bound `K`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least `K`
 vertices whose coercion is Mathlib's `SimpleGraph.IsClique`) are those of the edge-list CLIQUE
 statement on `main`, `WantedExt.Complexity.NPComplete.CliqueClawFreeWanted`, whose claw-free
-restriction lives only in its `WellFormed`, which this module does not use. `WellFormed` here
-asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT19]'s instance class), and the class.
+restriction lives only in its `WellFormed`, which `CliqueDuallyChordalDefs` does not use.
+`WellFormed` in `CliqueDuallyChordalDefs` asks for a simple edge list on `Fin n`, `0 < K ≤ |V|`
+([GT19]'s instance class), and the class.
 
 Reduction from CLIQUE: adding a vertex adjacent to all others yields a dually chordal graph (any
 ordering that puts the new vertex last is a maximum neighbourhood ordering, the new vertex being

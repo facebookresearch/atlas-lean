@@ -45,8 +45,8 @@ QUESTION: is `G` `K`-colorable, i.e. is there a function `f : V → {1, 2, ..., 
 
 This is GRAPH K-COLORABILITY ([GT4]) on the ISGCI class `gc_185`. Dually chordal graphs are
 those with a maximum neighbourhood ordering; the predicate is
-`IndependentSetDuallyChordal.DuallyChordal`, which states ISGCI's definition and is reused here
-unchanged.
+`IndependentSetDuallyChordal.DuallyChordal`, which states ISGCI's definition and is reused in
+`GraphColoringDuallyChordalDefs` unchanged.
 
 The instance type (vertex count `n`, edge list, bound `K`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`), the simple-edge-list condition

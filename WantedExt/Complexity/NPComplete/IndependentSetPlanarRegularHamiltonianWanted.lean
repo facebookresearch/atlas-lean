@@ -50,16 +50,16 @@ This is INDEPENDENT SET ([GT20]) restricted to planar `k`-regular Hamiltonian gr
 decision problem for each `k`. The instance type (vertex count `n`, edge list, bound `K`), the
 graph (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least
 `K` vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of the edge-list
-INDEPENDENT SET statement on `main`, `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`,
-whose triangle-free restriction lives only in its `WellFormed`, which this module does not use.
-`WellFormed` here asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT20]'s instance
-class), and the class: planar, the shared MathlibExt predicate `SimpleGraph.IsPlanar` (a
-crossing-free straight-line drawing; by Fáry's theorem this is planarity for finite simple
-graphs, as in `PlanarDegreeFourThreeColorabilityWanted`), `k`-regular, Mathlib's
-`SimpleGraph.IsRegularOfDegree k`, and Hamiltonian, Mathlib's `SimpleGraph.IsHamiltonian`.
-The Hamiltonian cycle is not part of the instance; membership in NP takes `V'` together with a
-Hamiltonian cycle as the certificate, and regularity and planarity are checked in polynomial
-time.
+INDEPENDENT SET statement on `main`,
+`WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`, whose triangle-free restriction
+lives only in its `WellFormed`, which `IndependentSetPlanarRegularHamiltonianDefs` does not use.
+`WellFormed` in `IndependentSetPlanarRegularHamiltonianDefs` asks for a simple edge list on `Fin n`,
+`0 < K ≤ |V|` ([GT20]'s instance class), and the class: planar, the shared MathlibExt predicate
+`SimpleGraph.IsPlanar` (a crossing-free straight-line drawing; by Fáry's theorem this is planarity
+for finite simple graphs, as in `PlanarDegreeFourThreeColorabilityWanted`), `k`-regular, Mathlib's
+`SimpleGraph.IsRegularOfDegree k`, and Hamiltonian, Mathlib's `SimpleGraph.IsHamiltonian`. The
+Hamiltonian cycle is not part of the instance; membership in NP takes `V'` together with a
+Hamiltonian cycle as the certificate, and regularity and planarity are checked in polynomial time.
 
 Fleischner, Sabidussi and Sarvanov prove INDEPENDENT SET NP-complete on planar cubic Hamiltonian
 graphs and, from that, on 4-regular Hamiltonian graphs; Cavallaro's thesis records the planar

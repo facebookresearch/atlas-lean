@@ -58,9 +58,10 @@ certificate, so the problem is in NP.
 The instance, its graph, the planar maximum-degree-`4` well-formedness (a simple edge list,
 MathlibExt's `SimpleGraph.IsPlanar`, every Mathlib `SimpleGraph.degree` at most `4`) and the
 question (`G - S` acyclic for some `|S| ≤ K`) are those of
-`FeedbackVertexSetPlanarMaxDegreeFourWanted` and `FeedbackVertexSetWanted`; this module adds
-bipartiteness (Mathlib's `SimpleGraph.IsBipartite`) and Garey and Johnson's bound `0 < K ≤ |V|`
-([GT7], as in `FeedbackVertexSetPlanarWanted`) to well-formedness.
+`FeedbackVertexSetPlanarMaxDegreeFourWanted` and `FeedbackVertexSetWanted`;
+`FeedbackVertexSetBipartitePlanarMaxDegreeFourDefs` adds bipartiteness (Mathlib's
+`SimpleGraph.IsBipartite`) and Garey and Johnson's bound `0 < K ≤ |V|` ([GT7], as in
+`FeedbackVertexSetPlanarWanted`) to well-formedness.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

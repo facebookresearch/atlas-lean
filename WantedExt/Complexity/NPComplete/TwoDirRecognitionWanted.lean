@@ -42,14 +42,14 @@ most 2 directions in the plane (one segment per vertex, two distinct vertices ad
 their segments share a point)?
 
 Representation. A segment is a closed segment `segPoints σ` between two distinct points with
-integer coordinates (the encoding of `SegmentIntersectionCliqueWanted`, reused here), and the two
-directions are the horizontal and the vertical one. Neither restriction changes the class: an
-invertible linear map of the plane sends any two directions to the two coordinate axes and
-preserves segments and their intersections (a single direction is a special case), and two
-axis-parallel segments meet exactly when certain coordinates compare as `≤` or `=`, so replacing
-the finitely many x-coordinates, and separately the y-coordinates, by their ranks preserves every
-intersection and non-intersection and keeps every segment non-degenerate. Segments of different
-vertices may coincide.
+integer coordinates (the encoding of `SegmentIntersectionCliqueWanted`, reused in
+`TwoDirRecognitionDefs`), and the two directions are the horizontal and the vertical one. Neither
+restriction changes the class: an invertible linear map of the plane sends any two directions to the
+two coordinate axes and preserves segments and their intersections (a single direction is a special
+case), and two axis-parallel segments meet exactly when certain coordinates compare as `≤` or `=`,
+so replacing the finitely many x-coordinates, and separately the y-coordinates, by their ranks
+preserves every intersection and non-intersection and keeps every segment non-degenerate. Segments
+of different vertices may coincide.
 
 Kratochvíl and Matoušek (1989) state that recognizing `k`-DIR graphs is NP-complete for every
 `k ≥ 2`; the proof for 2-DIR graphs is given in Kratochvíl (1994). Membership in NP holds for

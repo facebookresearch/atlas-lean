@@ -42,7 +42,8 @@ This is HAMILTONIAN CIRCUIT ([GT37], stated on `main` as
 `gc_1151`: a bipartite graph `B = (X, Y, E)` is star convex if a tree `T = (X, F)` can be
 defined such that `T` is a star and for every vertex `y ∈ Y` the neighbourhood of `y` induces a
 subtree of `T`. The class predicate is `FeedbackVertexSetStarConvex.IsStarConvex` (from
-`FeedbackVertexSetStarConvexWanted`, whose docstring explains the encoding), reused here.
+`FeedbackVertexSetStarConvexWanted`, whose docstring explains the encoding), reused in
+`HamiltonianCircuitStarConvexDefs`.
 
 ISGCI lists the problem as NP-complete with reference note 1655 (P. Irzhavsky), which reduces
 HAMILTONIAN PATH on bipartite graphs `G = (X, Y, E)`: if `|X| < |Y|`, adding a vertex `x`

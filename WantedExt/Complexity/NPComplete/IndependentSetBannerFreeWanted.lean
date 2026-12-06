@@ -59,10 +59,11 @@ the graph (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Fi
 least `K` vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of the
 edge-list INDEPENDENT SET statement on `main`,
 `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`, whose triangle-free
-restriction lives only in its `WellFormed`, which this module does not use. `WellFormed` here
-asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT20]'s instance class), and the class:
-"`P`-free" means no induced subgraph isomorphic to `P`, Mathlib's `SimpleGraph.IsIndContained`
-(an induced embedding), as in `DominatingSetGirthNineHX85K14FreeWanted`.
+restriction lives only in its `WellFormed`, which `IndependentSetBannerFreeDefs` does not use.
+`WellFormed` in `IndependentSetBannerFreeDefs` asks for a simple edge list on `Fin n`, `0 < K ≤ |V|`
+([GT20]'s instance class), and the class: "`P`-free" means no induced subgraph isomorphic to `P`,
+Mathlib's `SimpleGraph.IsIndContained` (an induced embedding), as in
+`DominatingSetGirthNineHX85K14FreeWanted`.
 
 Poljak's construction gives the reduction from INDEPENDENT SET: replacing every edge of a graph
 with `m` edges by a path of three edges raises the independence number by exactly `m`, and

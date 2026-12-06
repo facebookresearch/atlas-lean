@@ -45,8 +45,8 @@ on `X` that is a star such that, for every `y ∈ Y`, the neighbourhood of `y` i
 (`FeedbackVertexSetStarConvexWanted`, which explains its reading of the definition). The instance
 type, the graph, the well-formedness (a simple graph on `Fin n`, `n ≥ 1`, given by an edge list)
 and the question (a list of all vertices, each once, consecutive vertices adjacent) are those of
-HAMILTONIAN PATH ([GT39], `HamiltonianPathUndirectedWanted`); this module adds the class
-restriction to well-formedness.
+HAMILTONIAN PATH ([GT39], `HamiltonianPathUndirectedWanted`); `HamiltonianPathStarConvexDefs` adds
+the class restriction to well-formedness.
 
 Chen, Lei, Liu, Tang, Wang and Xu prove seven problems, Hamiltonian cycle and Hamiltonian path
 among them, NP-complete for tree convex bipartite graphs even when the associated trees are

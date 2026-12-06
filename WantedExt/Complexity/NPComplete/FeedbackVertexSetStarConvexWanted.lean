@@ -49,14 +49,14 @@ set this is `Connected`, and a connected induced subgraph of a tree is a subtree
 has an empty neighbourhood, which this allows. The star needs a centre in `X`, so `X` is nonempty
 and the graph with no vertices is not star convex.
 
-The instance, its graph, its well-formedness (a simple edge list; this module adds `0 < K`, as
-the cited problem has a positive integer bound) and the question (`G - S`
-acyclic for some `|S| ≤ K`) are those of FEEDBACK VERTEX SET (`FeedbackVertexSetWanted`); this
-module adds the class restriction to well-formedness, as `FeedbackVertexSetBipartiteWanted` does
-for bipartite graphs. Jiang, Liu, Ren and Xu prove that a minimum feedback vertex set of a star
-convex bipartite graph is NP-hard to find. Star convex bipartite graphs are recognized in
-polynomial time, and a feedback vertex set is a polynomial certificate, so the restricted
-problem is in NP.
+The instance, its graph, its well-formedness (a simple edge list; `FeedbackVertexSetStarConvexDefs`
+adds `0 < K`, as the cited problem has a positive integer bound) and the question (`G - S`
+acyclic for some `|S| ≤ K`) are those of FEEDBACK VERTEX SET (`FeedbackVertexSetWanted`);
+`FeedbackVertexSetStarConvexDefs` adds the class restriction to well-formedness, as
+`FeedbackVertexSetBipartiteWanted` does for bipartite graphs. Jiang, Liu, Ren and Xu prove that a
+minimum feedback vertex set of a star convex bipartite graph is NP-hard to find. Star convex
+bipartite graphs are recognized in polynomial time, and a feedback vertex set is a polynomial
+certificate, so the restricted problem is in NP.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

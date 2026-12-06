@@ -55,7 +55,7 @@ question are reused from `PathwidthChordalGraphsWanted`
 (`PathwidthChordalGraphs.PathwidthChordalGraphsInstance`, `PathwidthChordalGraphs.Graph`,
 `PathwidthChordalGraphs.IsPathDecomposition`,
 `PathwidthChordalGraphs.PathwidthChordalGraphsFeasible`, which says only that the pathwidth is at
-most `K`); this module replaces chordality by its own graph class.
+most `K`); `PathwidthDistanceHereditaryGraphsDefs` replaces chordality by its own graph class.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

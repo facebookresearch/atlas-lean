@@ -48,8 +48,8 @@ edge-colored in polynomial time), so the problem with `K` in the input is NP-har
 
 The instance, its well-formedness (a simple edge list on `Fin n`) and the question (a coloring
 of the listed edges with colors `0, …, K - 1` in which edges sharing an endpoint differ) are
-those of `EdgeColoringWanted`. This module adds `0 < K` (Johnson's "positive integer") and the
-restriction that the graph is a line graph, the repository's
+those of `EdgeColoringWanted`. `ChromaticIndexLineGraphsDefs` adds `0 < K` (Johnson's "positive
+integer") and the restriction that the graph is a line graph, the repository's
 `MetaMathlibExt.SimpleGraph.IsLineGraph`: isomorphic to Mathlib's `SimpleGraph.lineGraph` of a
 graph on some `Fin k`. The graph of the instance is `Cslib.Complexity.Karp.edgeGraph`.
 

@@ -41,8 +41,8 @@ there is a vertex `w ∈ V'` with `d(u, w) ≠ d(w, v)`? Díaz, Pottonen, Serna 
 This is METRIC DIMENSION (`MetaMathlibExt.Complexity.NPComplete.MetricDimension`, Garey and
 Johnson's [GT61]) restricted to planar graphs. The instance type, the graph, the
 well-formedness conditions (simple edge list, connected, `0 < K ≤ |V|`) and the question are
-that module's; this module adds only planarity to `WellFormed`. Planarity is the shared
-MathlibExt predicate `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing; by Fáry's
+that module's; `MetricDimensionPlanarDefs` adds only planarity to `WellFormed`. Planarity is the
+shared MathlibExt predicate `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing; by Fáry's
 theorem this is planarity for finite simple graphs).
 
 Encoding: the instance is decoded from a bitstring with the repository's

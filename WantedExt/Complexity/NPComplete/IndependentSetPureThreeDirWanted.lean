@@ -56,12 +56,12 @@ The instance type (vertex count `n`, edge list, bound `K`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least `K`
 vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of
 `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`, whose triangle-free
-restriction lives only in its `WellFormed`, which this module does not use. `WellFormed` here
-asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT20]'s instance class), and that the
-graph is PURE-3-DIR: `PureKDirGraphRecognition.IsPureKDirGraph 3`, the representation of
-`PureKDirGraphRecognitionWanted` (closed non-vertical segments whose slopes lie among 3 reals,
-segments of equal slope pairwise disjoint, two distinct vertices adjacent exactly when their
-segments meet).
+restriction lives only in its `WellFormed`, which `IndependentSetPureThreeDirDefs` does not use.
+`WellFormed` in `IndependentSetPureThreeDirDefs` asks for a simple edge list on `Fin n`,
+`0 < K ≤ |V|` ([GT20]'s instance class), and that the graph is PURE-3-DIR:
+`PureKDirGraphRecognition.IsPureKDirGraph 3`, the representation of `PureKDirGraphRecognitionWanted`
+(closed non-vertical segments whose slopes lie among 3 reals, segments of equal slope pairwise
+disjoint, two distinct vertices adjacent exactly when their segments meet).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

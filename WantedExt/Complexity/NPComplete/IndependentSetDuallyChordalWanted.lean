@@ -63,8 +63,9 @@ The instance type (vertex count `n`, edge list, bound `K`), the graph
 vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of the edge-list
 INDEPENDENT SET statement on `main`,
 `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`, whose triangle-free
-restriction lives only in its `WellFormed`, which this module does not use. `WellFormed` here
-asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT20]'s instance class), and the class.
+restriction lives only in its `WellFormed`, which `IndependentSetDuallyChordalDefs` does not use.
+`WellFormed` in `IndependentSetDuallyChordalDefs` asks for a simple edge list on `Fin n`,
+`0 < K ≤ |V|` ([GT20]'s instance class), and the class.
 
 Reduction from INDEPENDENT SET: adding a vertex adjacent to all others yields a (connected)
 dually chordal graph (any ordering that puts the new vertex last is a maximum neighbourhood

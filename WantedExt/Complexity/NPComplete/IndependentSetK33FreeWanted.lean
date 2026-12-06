@@ -58,8 +58,9 @@ The instance type (vertex count `n`, edge list, bound `K`), the graph
 vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of the edge-list
 INDEPENDENT SET statement on `main`,
 `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`, whose triangle-free
-restriction lives only in its `WellFormed`, which this module does not use. `WellFormed` here
-asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT20]'s instance class), and the class.
+restriction lives only in its `WellFormed`, which `IndependentSetK33FreeDefs` does not use.
+`WellFormed` in `IndependentSetK33FreeDefs` asks for a simple edge list on `Fin n`, `0 < K ≤ |V|`
+([GT20]'s instance class), and the class.
 
 Garey and Johnson record INDEPENDENT SET as NP-complete on cubic planar graphs; by Kuratowski's
 theorem a planar graph has no subgraph homeomorphic to `K_3,3`, so those instances are instances

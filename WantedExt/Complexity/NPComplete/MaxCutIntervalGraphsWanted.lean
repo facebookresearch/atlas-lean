@@ -37,11 +37,12 @@ INSTANCE: an interval graph `G = (V, E)` (simple, undirected) and an integer `k`
 Section 2, decision version of Max Cut; Theorem 1: Max Cut is NP-complete on interval graphs.)
 
 The instance, the simple-edge-list conditions, and the question are those of MAXIMUM CUT
-(`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question counts edges), reused here as
-in `SimpleMaxCutDegreeThreeWanted`. An interval graph is the intersection graph of closed
-intervals on the real line, the repository's `IntervalGraphCompletion.IsIntervalGraph` (also
-used by `AchromaticNumberIntervalGraphsWanted`), applied to `Cslib.Complexity.Karp.edgeGraph`.
-The edge list has no repeated edge, so `|E|` is its length.
+(`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question counts edges), reused in
+`MaxCutIntervalGraphsDefs` as in `SimpleMaxCutDegreeThreeWanted`. An interval graph is the
+intersection graph of closed intervals on the real line, the repository's
+`IntervalGraphCompletion.IsIntervalGraph` (also used by `AchromaticNumberIntervalGraphsWanted`),
+applied to `Cslib.Complexity.Karp.edgeGraph`. The edge list has no repeated edge, so `|E|` is its
+length.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

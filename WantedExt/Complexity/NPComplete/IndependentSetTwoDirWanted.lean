@@ -50,9 +50,9 @@ their segments share a point; that module explains why these representations giv
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least `K`
 vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of the edge-list
 INDEPENDENT SET statement `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`,
-whose triangle-free restriction lives only in its `WellFormed`, which this module does not use.
-`WellFormed` here asks for the simple edge list of `TwoDirRecognition.WellFormed`, the class, and
-`0 < K ≤ |V|` ([GT20]'s instance class).
+whose triangle-free restriction lives only in its `WellFormed`, which `IndependentSetTwoDirDefs`
+does not use. `WellFormed` in `IndependentSetTwoDirDefs` asks for the simple edge list of
+`TwoDirRecognition.WellFormed`, the class, and `0 < K ≤ |V|` ([GT20]'s instance class).
 
 Kratochvíl and Nešetřil's reduction maps a planar graph of maximum degree 4 to a subdivision
 together with a 2-DIR representation of it, so the problem is NP-hard with the graph given

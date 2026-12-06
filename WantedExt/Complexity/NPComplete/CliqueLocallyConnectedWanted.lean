@@ -49,8 +49,9 @@ The instance type (vertex count `n`, edge list, bound `K`), the graph
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least `K`
 vertices whose coercion is Mathlib's `SimpleGraph.IsClique`) are those of the edge-list CLIQUE
 statement on `main`, `WantedExt.Complexity.NPComplete.CliqueClawFreeWanted`, whose claw-free
-restriction lives only in its `WellFormed`, which this module does not use. `WellFormed` here
-asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT19]'s instance class), and the class.
+restriction lives only in its `WellFormed`, which `CliqueLocallyConnectedDefs` does not use.
+`WellFormed` in `CliqueLocallyConnectedDefs` asks for a simple edge list on `Fin n`, `0 < K ≤ |V|`
+([GT19]'s instance class), and the class.
 
 Reduction from CLIQUE on connected graphs (ISGCI note `ref_1506`): for a connected graph `G`
 with at least one vertex, adding a vertex `u` adjacent to all others gives a locally connected

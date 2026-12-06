@@ -41,8 +41,8 @@ Colouring is NP-complete for `k`-regular comparability graphs."
 This is CHROMATIC INDEX of `k`-regular graphs
 (`MetaMathlibExt.Complexity.NPComplete.ChromaticIndexRegular`) restricted to comparability
 graphs. The instance type, the graph, the well-formedness conditions (simple edge list,
-`k`-regular) and the question are that module's; this module adds only the comparability
-condition to `WellFormed`.
+`k`-regular) and the question are that module's; `ChromaticIndexRegularComparabilityDefs` adds only
+the comparability condition to `WellFormed`.
 
 A comparability graph is a graph whose edges are exactly the comparable pairs of some partial
 order on its vertices: `ComparabilityGraphSandwich.IsComparabilityGraph` (from COMPARABILITY

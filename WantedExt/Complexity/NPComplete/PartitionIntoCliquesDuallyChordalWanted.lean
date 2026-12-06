@@ -46,8 +46,8 @@ This is PARTITION INTO CLIQUES ([GT15], `PartitionIntoCliquesDefs`) on the ISGCI
 of `v` if `N[w] ⊆ N[u]` for all `w ∈ N[v]`; a vertex ordering `v₁ … vₙ` is a maximum
 neighbourhood ordering if each `vᵢ` has a maximum neighbour in the subgraph `Gᵢ` induced by
 `vᵢ, …, vₙ`; a graph is dually chordal if it has a maximum neighbourhood ordering. This is
-`IndependentSetDuallyChordal.DuallyChordal` (from `IndependentSetDuallyChordalWanted`), reused
-here.
+`IndependentSetDuallyChordal.DuallyChordal` (from `IndependentSetDuallyChordalWanted`), reused in
+`PartitionIntoCliquesDuallyChordalDefs`.
 
 ISGCI lists Clique cover as NP-complete on dually chordal graphs, with the reduction in its
 reference note 1504: adding to a graph `G` a vertex `v` adjacent to all other vertices gives a
@@ -66,7 +66,7 @@ The instance, the graph, the parent well-formedness condition (a simple edge lis
 (`PartitionIntoCliques.PartitionIntoCliquesInstance`, `PartitionIntoCliques.Graph`,
 `PartitionIntoCliques.WellFormed`, `PartitionIntoCliques.PartitionIntoCliquesFeasible`: a block
 map `c : V → Fin k` for some `k ≤ K` whose blocks are cliques; empty blocks are allowed and
-harmless); this module adds the class to well-formedness.
+harmless); `PartitionIntoCliquesDuallyChordalDefs` adds the class to well-formedness.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

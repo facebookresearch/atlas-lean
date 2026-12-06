@@ -47,10 +47,10 @@ straight-line drawing, which by Fáry's theorem exists exactly for planar graphs
 bound uses Mathlib's `SimpleGraph.degree` (ISGCI class `gc_909`: planar, and every vertex has
 degree at most 4). The instance, its graph, its well-formedness (a simple edge list) and the
 question (`G - S` acyclic for some `|S| ≤ K`) are those of FEEDBACK VERTEX SET
-(`FeedbackVertexSetWanted`); this module adds the class restriction to well-formedness. The
-problem is polynomial for maximum degree `3` (Ueno, Kajitani and Gotoh 1988), so the bound `4`
-is where hardness starts. Planarity and degrees are checked in polynomial time, so the
-restricted problem is in NP.
+(`FeedbackVertexSetWanted`); `FeedbackVertexSetPlanarMaxDegreeFourDefs` adds the class restriction
+to well-formedness. The problem is polynomial for maximum degree `3` (Ueno, Kajitani and Gotoh
+1988), so the bound `4` is where hardness starts. Planarity and degrees are checked in polynomial
+time, so the restricted problem is in NP.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

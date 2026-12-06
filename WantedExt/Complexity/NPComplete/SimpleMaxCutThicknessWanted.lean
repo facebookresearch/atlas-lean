@@ -59,13 +59,13 @@ certificate is the partition of `V` together with the partition `E₁, …, E_k`
 directly and each `Gᵢ` checked by a polynomial-time planarity test.
 
 The instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
-(`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question already counts edges), reused
-here as in `SimpleMaxCutDegreeThreeWanted`, plus `0 < K` as in [ND16]. The restriction is that
-the graph has thickness at most `k`: the question of GRAPH THICKNESS
+(`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question already counts edges), reused in
+`SimpleMaxCutThicknessDefs` as in `SimpleMaxCutDegreeThreeWanted`, plus `0 < K` as in [ND16]. The
+restriction is that the graph has thickness at most `k`: the question of GRAPH THICKNESS
 (`GraphThickness.GraphThicknessFeasible` from
-`WantedExt.Complexity.NPComplete.GraphThicknessWanted`) holds for the same vertex count and
-edge list with the bound `k` (`withThickness`): the edges are split into `k` classes, each
-spanning a planar subgraph on all vertices, with the shared straight-line planarity predicate
+`WantedExt.Complexity.NPComplete.GraphThicknessWanted`) holds for the same vertex count and edge
+list with the bound `k` (`withThickness`): the edges are split into `k` classes, each spanning a
+planar subgraph on all vertices, with the shared straight-line planarity predicate
 `SimpleGraph.IsPlanar` (by Fáry's theorem, planarity for finite simple graphs).
 
 Encoding: the instance is decoded from a bitstring with the repository's

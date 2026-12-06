@@ -46,14 +46,14 @@ connected graph in G."). The instance type (vertex count `n`, edge list, bound `
 (`Cslib.Complexity.Karp.edgeGraph` on `Fin n`) and the question (a `Finset` of at least `K`
 vertices whose coercion is Mathlib's `SimpleGraph.IsIndepSet`) are those of
 `WantedExt.Complexity.NPComplete.TriangleFreeIndependentSetWanted`, whose triangle-free
-restriction lives only in its `WellFormed`, which this module does not use. `WellFormed` here
-asks for a simple edge list on `Fin n`, `0 < K ≤ |V|` ([GT20]'s instance class), and local
-connectivity written as in `LocallyConnectedHamiltonianCircuitWanted`: for every `v`,
-`G.induce (G.neighborSet v)` is `SimpleGraph.Connected`. Mathlib's `Connected` includes
-nonemptiness, so a graph with an isolated vertex is not locally connected here; the reduction
-below never produces isolated vertices, so the hardness holds under either convention for the
-empty neighbourhood. Without isolated vertices `|V| ≤ 2|E|`, so the binary vertex count does not
-make the problem succinct.
+restriction lives only in its `WellFormed`, which `IndependentSetLocallyConnectedDefs` does not use.
+`WellFormed` in `IndependentSetLocallyConnectedDefs` asks for a simple edge list on `Fin n`,
+`0 < K ≤ |V|` ([GT20]'s instance class), and local connectivity written as in
+`LocallyConnectedHamiltonianCircuitWanted`: for every `v`, `G.induce (G.neighborSet v)` is
+`SimpleGraph.Connected`. Mathlib's `Connected` includes nonemptiness, so a graph with an isolated
+vertex is not locally connected here; the reduction below never produces isolated vertices, so the
+hardness holds under either convention for the empty neighbourhood. Without isolated vertices
+`|V| ≤ 2|E|`, so the binary vertex count does not make the problem succinct.
 
 Hardness, as recorded by ISGCI's note [1506]: adding a vertex adjacent to every vertex of a
 connected graph `H` gives a locally connected graph (the new vertex sees `H`, and every other

@@ -47,8 +47,8 @@ graph `G`, is it possible to assign a cyclic `p`-coloring to the nodes of `G`?",
 Shalu and Antony (Section 1) state ACYCLIC COLOURABILITY with input "a graph `G` and a positive
 integer `k`" and record that Kostochka (1978) and Coleman and Cai independently proved it
 NP-complete. Coleman and Cai exclude `p = 1, 2` only because these cases are solvable in
-polynomial time, so the two instance classes give the same complexity; this module follows the
-positive-integer form. An acyclic coloring is the one of
+polynomial time, so the two instance classes give the same complexity; `AcyclicColoringDefs` follows
+the positive-integer form. An acyclic coloring is the one of
 `AcyclicChromaticMaxDegreeErdosProblem797Wanted` (`IsAcyclicColoring`): a proper coloring
 `f : V → Fin K` in which, for all colors `i, j`, the subgraph induced by the vertices of color
 `i` or `j` is acyclic.

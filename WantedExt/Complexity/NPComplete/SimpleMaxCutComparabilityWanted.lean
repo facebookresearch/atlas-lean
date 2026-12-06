@@ -47,13 +47,13 @@ Johnson's 1985 table had left open. Membership in NP: the certificate is the par
 with a transitive orientation of `G`, both checkable in polynomial time.
 
 The instance, the simple-edge-list conditions and the question are those of MAXIMUM CUT
-(`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question already counts edges), reused
-here as in `SimpleMaxCutDegreeThreeWanted`. The restriction is the comparability-graph predicate
-`ComparabilityGraphSandwich.IsComparabilityGraph` from
-`WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted` (some strict partial order `r`
-on the vertices, Mathlib's `IsStrictOrder`, makes two vertices adjacent exactly when they are
-comparable under `r`; Pocai's definition: "u, v ∈ V are adjacent if and only if u ≺ v or
-v ≺ u") applied to `Cslib.Complexity.Karp.edgeGraph`, plus `0 < K` as in [ND16].
+(`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question already counts edges), reused in
+`SimpleMaxCutComparabilityDefs` as in `SimpleMaxCutDegreeThreeWanted`. The restriction is the
+comparability-graph predicate `ComparabilityGraphSandwich.IsComparabilityGraph` from
+`WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted` (some strict partial order `r` on
+the vertices, Mathlib's `IsStrictOrder`, makes two vertices adjacent exactly when they are
+comparable under `r`; Pocai's definition: "u, v ∈ V are adjacent if and only if u ≺ v or v ≺ u")
+applied to `Cslib.Complexity.Karp.edgeGraph`, plus `0 < K` as in [ND16].
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

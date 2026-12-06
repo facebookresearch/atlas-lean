@@ -47,9 +47,9 @@ Kashiwabara and Fujisawa proved NP-completeness (minimum clique number interval 
 The instance type, the path decompositions (`IsPathDecomposition`) and the question
 (`PathwidthChordalGraphsFeasible`: some path decomposition of the graph `edgeGraph n E` has every
 bag of size at most `K + 1`) are those of
-`WantedExt.Complexity.NPComplete.PathwidthChordalGraphsWanted`, reused here; that module states
-the restriction of this problem to chordal graphs, and the only difference here is that
-`WellFormed` does not require chordality.
+`WantedExt.Complexity.NPComplete.PathwidthChordalGraphsWanted`, reused in `PathwidthDefs`; that
+module states the restriction of this problem to chordal graphs, and the only difference here is
+that `WellFormed` does not require chordality.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

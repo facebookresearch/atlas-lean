@@ -38,12 +38,12 @@ and one endpoint in `V₂`? This is SIMPLE MAX CUT restricted to split graphs; B
 Jansen show it NP-complete for split graphs (hence for chordal graphs).
 
 The instance, the simple-edge-list conditions, and the question are those of MAXIMUM CUT
-(`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question counts edges), reused here as
-in `SimpleMaxCutDegreeThreeWanted`. The restriction is the repository's split-graph predicate
-`DominatingSetSplitGraphs.IsSplitGraph` (from `DominatingSetSplitGraphsWanted`: some finite set of
-vertices is a clique and its complement an independent set, with Mathlib's
-`SimpleGraph.IsClique` and `SimpleGraph.IsIndepSet`; either part may be empty) applied to
-`Cslib.Complexity.Karp.edgeGraph`.
+(`CSLibExt.Complexity.NPComplete.MaxCutDefs`, whose question counts edges), reused in
+`MaxCutSplitGraphsDefs` as in `SimpleMaxCutDegreeThreeWanted`. The restriction is the repository's
+split-graph predicate `DominatingSetSplitGraphs.IsSplitGraph` (from
+`DominatingSetSplitGraphsWanted`: some finite set of vertices is a clique and its complement an
+independent set, with Mathlib's `SimpleGraph.IsClique` and `SimpleGraph.IsIndepSet`; either part may
+be empty) applied to `Cslib.Complexity.Karp.edgeGraph`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
