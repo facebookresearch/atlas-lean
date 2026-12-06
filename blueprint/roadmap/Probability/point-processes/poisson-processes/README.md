@@ -16,6 +16,9 @@
 - [Arrival counts of exponential interarrivals are Poisson](has-law-count.md)
 - [Ae interarrival pos](ae-interarrival-pos.md)
 - [Successive arrival times](arrival-time-succ.md)
+- [Strictly increasing arrival times](arrival-time-strict-mono.md)
+- [Hitting time of a counting process](hitting-time.md)
+- [The counting process reaches `k` at the `k`-th arrival](hitting-time-count.md)
 - [Counting process starts at zero almost surely](ae-count-zero.md)
 - [Counting process has nondecreasing paths almost surely](ae-count-monotone.md)
 
@@ -37,3 +40,11 @@
 - [Compensated and exponential martingales of a Poisson process](poisson-process-martingales.md)
 - [Inhomogeneous Poisson processes by a deterministic time change](inhomogeneous-poisson-processes-by-deterministic.md)
 - [Functional law of large numbers for the unit Poisson process](functional-lln-and-clt-for-the-unit-poisson-proc.md)
+
+## Interarrival times of a Poisson process
+
+- [Interarrival times of a counting process](interarrival.md)
+- [Hitting times as arrival times](arrival-time-interarrival.md)
+- [Independent interarrival times of a Poisson process](i-indep-fun-interarrival.md)
+- [Exponential interarrival times of a Poisson process](has-law-interarrival.md)
+- [Gamma law of the hitting times of a Poisson process](has-law-hitting-time.md)
