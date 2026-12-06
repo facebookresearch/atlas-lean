@@ -89,8 +89,8 @@ maximum `M` on the numerical range `W(A) = {v† A v | ‖v‖ = 1}` with `‖p(
 the Euclidean operator norm; `crouzeixConstant` is the infimum in `[0, ∞]` of the admissible
 constants.
 
-Crouzeix and Palencia (2017) write: "It is shown that the numerical range of a linear operator on a
-Hilbert space is a (complete) (1+√2)-spectral set."
+Crouzeix and Palencia (2017, abstract) write: "It is shown that the numerical range of a linear
+operator on a Hilbert space is a (complete) (1+√2)-spectral set."
 
 Source: M. Crouzeix and C. Palencia, The numerical range is a (1+√2)-spectral set, SIAM J. Matrix
 Anal. Appl. 38 (2017), no. 2, 649–655, doi:10.1137/17M1116672.
@@ -98,27 +98,20 @@ Anal. Appl. 38 (2017), no. 2, 649–655, doi:10.1137/17M1116672.
 public theorem_wanted CrouzeixConstantIsLeast_holds : CrouzeixConstantIsLeast
 
 /--
-Claimed to hold (unrefereed): Two independent proofs, expert verification including Crouzeix, and a
-machine-checked proof of a stronger (matrix-valued) statement; every registered target is a true
-inequality or equality under these results. This records external mathematics; no external Lean
-proof was replayed or imported by this migration. This target is claimed to hold (unrefereed): Registered target
-Crouzeix2007LowerBound: Target: scalar polynomials, n x n complex matrices, all n > 0, Euclidean
-operator norm, attained max over W(A), ENNReal inf of admissible constants. Sources prove
-||p(A)|| <= 2 max_{W(A)} |p| for every bounded Hilbert-space operator (hence all matrices); the
-2x2 nilpotent Jordan block with p(z)=z gives the classical lower bound 2, so 2 is admissible and
-least. Two independent proofs, expert verification including Crouzeix, and a machine-checked
-proof of a stronger (matrix-valued) statement; every registered target is a true inequality or
-equality under these results. Does not rest on the Lean proof: named experts including Crouzeix
-verified Jin's proof and an independent human proof exists. The formalization retains its
-partial-scope classification. Source: E. Lorist, F. L. Schwenninger, A solution to Crouzeix's
-conjecture, arXiv:2608.03841 (v2, 17 Aug 2026); S. Jin, The Numerical Range Is a 2-Spectral Set,
-Preprints.org 202607.1919 (v4), https://arxiv.org/abs/2608.03841; Published Lean statement and
-solution interface for CrouzeixConstant,
-https://raw.githubusercontent.com/openai/math/main/lean/ComparatorChallenges/CompleteCrouzeix.lean;
-SIAM News, Townsend and Greenbaum, The Neurosurgery Resident Who Proved Crouzeix's Conjecture,
-https://www.siam.org/publications/siam-news/articles/the-neurosurgery-resident-who-proved-crouzeix-s-conjecture/;
-Wikipedia, Crouzeix's conjecture, https://en.wikipedia.org/wiki/Crouzeix%27s_conjecture. Moved
-from `OpenConjectures/Analysis/CrouzeixConstant`.
+The statement that the Crouzeix constant is at least `2`: `2 ≤ crouzeixConstant`, where
+`crouzeixConstant` is the infimum in `[0, ∞]` of the finite constants `C` such that for every
+`n > 0`, every complex `n × n` matrix `A` and every complex polynomial `p`, `|p|` attains a maximum
+`M` on the numerical range `W(A) = {v† A v | ‖v‖ = 1}` with `‖p(A)‖ ≤ C * M`, where `‖·‖` is the
+Euclidean operator norm.
+
+Crouzeix (2007, §1) writes, of the smallest constants `Q` and `Qcb` for scalar and matrix-valued
+polynomials of square matrices of every size: "we have 2 ≤ Q ≤ Qcb ≤ 11.08. The lower bound is
+attained by the polynomial p(z) = z and the matrix A = `[[0, 2], [0, 0]]`, in which case W(A) is the
+unit disk."
+
+Source: M. Crouzeix, Numerical range and functional calculus in Hilbert space, J. Funct. Anal. 244
+(2007), no. 2, 668–690, doi:10.1016/j.jfa.2006.10.013, §1, read in the author's copy,
+https://perso.univ-rennes1.fr/michel.crouzeix/publis/Nacta4.pdf.
 -/
 public theorem_wanted Crouzeix2007LowerBound_holds : Crouzeix2007LowerBound
 
@@ -129,8 +122,8 @@ The statement that the Crouzeix constant is at most `1 + √2`: `crouzeixConstan
 `M` on the numerical range `W(A) = {v† A v | ‖v‖ = 1}` with `‖p(A)‖ ≤ C * M`, where `‖·‖` is the
 Euclidean operator norm.
 
-Crouzeix and Palencia (2017) write: "It is shown that the numerical range of a linear operator on a
-Hilbert space is a (complete) (1+√2)-spectral set."
+Crouzeix and Palencia (2017, abstract) write: "It is shown that the numerical range of a linear
+operator on a Hilbert space is a (complete) (1+√2)-spectral set."
 
 Source: M. Crouzeix and C. Palencia, The numerical range is a (1+√2)-spectral set, SIAM J. Matrix
 Anal. Appl. 38 (2017), no. 2, 649–655, doi:10.1137/17M1116672.
@@ -146,7 +139,8 @@ Euclidean operator norm. This is the upper bound claimed by Jin (2026).
 
 Malman, Mashreghi, O'Loughlin and Ransford (2025, §1.3.2) write: "The standing conjecture of
 Crouzeix [...] is that the bound holds with K = 2. This bound is presently known to hold in the case
-H being of dimension 2".
+H being of dimension 2, and has been established by Crouzeix in [2]", their reference [2] being
+Crouzeix (2004).
 
 S. Jin, The Numerical Range Is a 2-Spectral Set, Preprints.org 202607.1919 (v1 27 July 2026,
 v4 7 August 2026, marked there "This version is not peer-reviewed"), and E. Lorist and F. L.
@@ -169,7 +163,8 @@ Euclidean operator norm. This is the upper bound claimed by Lorist and Schwennin
 
 Malman, Mashreghi, O'Loughlin and Ransford (2025, §1.3.2) write: "The standing conjecture of
 Crouzeix [...] is that the bound holds with K = 2. This bound is presently known to hold in the case
-H being of dimension 2".
+H being of dimension 2, and has been established by Crouzeix in [2]", their reference [2] being
+Crouzeix (2004).
 
 S. Jin, The Numerical Range Is a 2-Spectral Set, Preprints.org 202607.1919 (v1 27 July 2026,
 v4 7 August 2026, marked there "This version is not peer-reviewed"), and E. Lorist and F. L.
@@ -192,7 +187,8 @@ Euclidean operator norm.
 
 Malman, Mashreghi, O'Loughlin and Ransford (2025, §1.3.2) write: "The standing conjecture of
 Crouzeix [...] is that the bound holds with K = 2. This bound is presently known to hold in the case
-H being of dimension 2".
+H being of dimension 2, and has been established by Crouzeix in [2]", their reference [2] being
+Crouzeix (2004).
 
 S. Jin, The Numerical Range Is a 2-Spectral Set, Preprints.org 202607.1919 (v1 27 July 2026,
 v4 7 August 2026, marked there "This version is not peer-reviewed"), and E. Lorist and F. L.
