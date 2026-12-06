@@ -73,8 +73,11 @@ defining iteration `y ↦ p * B * y + c` converges to that solution from any
 starting vector.
 
 The hypotheses `0 < n` and `0 < L` (nonempty gene set and tissue set) and the
-block structure of `A` and `C` are the source's setup, supplied here since the
-terse page states them as ambient assumptions.
+block structure of `A` and `C` are the page's setup, made explicit. The source's
+Theorem 1 asserts convergence of the centralities of Eqs 5-10 for an undirected
+network, and its proof takes `A + C` to be row stochastic; the hypothesis
+`ρ(M) ≤ 1`, the versatility equation and uniqueness make this statement a more
+general form of it.
 
 Source: T. Kumar, R. Sethuraman, S. Mitra, B. Ravindran, M. Narayanan,
 "MultiCens: Multilayer network centrality measures to uncover molecular
