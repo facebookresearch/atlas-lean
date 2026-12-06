@@ -62,6 +62,32 @@ example : S.tensorEvalPi (∀ i, Coeff i) assembled false false = (6 : ℤ) ∧
     rw [S.tensorEvalPi_piRight_apply Coeff, assembled, AlgEquiv.apply_symm_apply, eval_piece]
   exact ⟨h false false, h true true⟩
 
+private def slotValues (integer : ℤ) (modular : ZMod 5) : (i : Bool) → Coeff i
+  | false => integer
+  | true => modular
+
+private theorem assembled_eq_sum :
+    assembled = (algebraMap ℤ S 2) ⊗ₜ slotValues 3 0 + (algebraMap ℤ S 3) ⊗ₜ slotValues 0 3 := by
+  apply (Algebra.TensorProduct.piRight ℤ ℤ S Coeff).injective
+  simp only [assembled, AlgEquiv.apply_symm_apply, map_add, Algebra.TensorProduct.piRight_tmul]
+  funext i
+  cases i
+  · simp [pieces, slotValues]
+    exact TensorProduct.tmul_zero (R := ℤ) ℤ (algebraMap ℤ S 3)
+  · simp [pieces, slotValues]
+    exact TensorProduct.tmul_zero (R := ℤ) (ZMod 5) (algebraMap ℤ S 2)
+
+-- Direct evaluation of the two supported pure tensors reads both coefficients of the assembly.
+example : S.tensorEvalPi (∀ i, Coeff i) assembled false false = (6 : ℤ) ∧
+    S.tensorEvalPi (∀ i, Coeff i) assembled true true = (4 : ZMod 5) := by
+  rw [assembled_eq_sum]
+  constructor <;> simp only [Subalgebra.tensorEvalPi_apply, map_add, Subalgebra.tensorEval_tmul,
+    Pi.add_apply, Pi.smul_apply]
+  · change (2 : ℤ) • (3 : ℤ) + (3 : ℤ) • (0 : ℤ) = 6
+    decide
+  · change (2 : ℤ) • (0 : ZMod 5) + (3 : ℤ) • (3 : ZMod 5) = 4
+    decide
+
 example : (fun _ : Bool ↦ desired) ∈ Set.range (S.tensorEvalPi (∀ i, Coeff i)) := by
   apply (S.mem_range_tensorEvalPi_pi_iff Coeff _).mpr
   intro i
