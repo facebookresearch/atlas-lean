@@ -23,10 +23,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import WantedExt.Complexity.NPComplete.F3UnitChainsLateJobsWanted
+public import CSLibExt.Complexity.NPComplete.F3UnitChainsWeightedCompletionDefs
 
 @[expose] public section
 
@@ -46,7 +43,7 @@ then `j` cannot start before `i` is completed. `C_i` is the completion time of t
 of job `i`. Each job has a weight `w_i`. Given an integer `K`, the question is whether some
 feasible schedule has total weighted completion time `Σw_iC_i ≤ K`.
 
-The chain conditions and the schedule predicate are those of `F3UnitChainsLateJobsWanted`
+The chain conditions and the schedule predicate are those of `F3UnitChainsLateJobsDefs`
 (`F3|p_ij=1;chains|ΣU_i`). Binary encoding of all numbers.
 
 Encoding: the instance is decoded from a bitstring with the repository's
@@ -57,29 +54,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance `(w, chains, K)`: the weights `w_i` of the jobs `0, …, n - 1` (`n` is the length of
-the list), the chain arcs `(i, j)` (job `i` immediately precedes job `j`), and the bound `K`. -/
-abbrev F3UnitChainsWeightedCompletionInstance := List ℕ × List (ℕ × ℕ) × ℕ
-
-/-- Well-formedness: the arcs form chains on the jobs (`F3UnitChainsLateJobs.ChainsWellFormed`). -/
-def WellFormed (i : F3UnitChainsWeightedCompletionInstance) : Prop :=
-  ChainsWellFormed i.1.length i.2.1
-
-/-- Some feasible schedule (`F3UnitChainsLateJobs.IsSchedule`) has total weighted completion time
-at most `K`, with `C_j = S j 2 + 1`. -/
-def F3UnitChainsWeightedCompletionFeasible (i : F3UnitChainsWeightedCompletionInstance) : Prop :=
-  ∃ S : Fin i.1.length → Fin 3 → ℕ, IsSchedule i.1.length i.2.1 S ∧
-    ∑ j, i.1.get j * (S j 2 + 1) ≤ i.2.2
-
-open Classical in
-/-- `F3|p_ij=1;chains|Σw_iC_i` as a decision problem over bitstrings. -/
-noncomputable def f3UnitChainsWeightedCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := F3UnitChainsWeightedCompletionInstance) x with
-  | some i => decide (WellFormed i ∧ F3UnitChainsWeightedCompletionFeasible i)
-  | none => false
 
 /-- **FLOW SHOP `F3|p_ij=1;chains|Σw_iC_i` belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
