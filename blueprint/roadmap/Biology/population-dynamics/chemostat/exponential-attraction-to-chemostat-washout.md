@@ -29,9 +29,9 @@ entry above. The conclusion follows from the
 [linearized stability principle](../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md) applied to the right-hand side, which is smooth near
 $(0, S_f)$ because $K_s + S > 0$ there.
 
-## Depends on
+## Expansion
 
-## Proof depends on
+Proof prerequisites:
 
 - [Chemostat equilibria and the washout threshold](chemostat-equilibria-and-washout.md), for washout as a steady state
 - [Linearized stability principle](../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md), for exponential decay at an equilibrium with Hurwitz linearization
