@@ -22928,6 +22928,7 @@
   "WantedExt/Biology/Ecology/ZeroDeterminantStrategyWanted": {"to": "Biology/population-dynamics", "title": "Zero-determinant strategies in iterated games"},
   "WantedExt/Biology/Epidemiology/AgeStructuredSIRVaccinationWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
   "WantedExt/Biology/Epidemiology/TimeModulatedHawkesWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
+  "WantedExt/Biology/EpisodeSupportWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Omics, imaging and network data analysis"},
   "WantedExt/Biology/Ecology/BevertonHoltCushingHensonWanted": {"to": "Biology/population-dynamics", "title": "Logistic growth equation"},
   "WantedExt/Biology/Ecology/ColeParadoxWanted": {"to": "Biology/population-dynamics", "title": "Life tables"},
   "WantedExt/Biology/Ecology/EigenvalueSensitivityWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
