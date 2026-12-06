@@ -6,8 +6,6 @@
 - [Limiting pitchfork variance under Ford's alpha model](limiting-pitchfork-variance-under-fords-alpha-model.md)
 - [Sign of the limiting cherry–pitchfork covariance under Ford's alpha model](sign-of-the-limiting-cherry-pitchfork-covariance-under-fords-alpha-model.md)
 - [Exact joint distribution and moments of cherry and pitchfork counts under the Ford model](exact-joint-distribution-of-cherry-and-pitchfork-counts-under-the-ford-model.md)
-- [Phylo Tree](phylo-tree.md)
-- [Leaf Count](leaf-count.md)
 - [Cherry Count](cherry-count.md)
 - [Pitchfork Count](pitchfork-count.md)
 - [Edge Pos](edge-pos.md)
