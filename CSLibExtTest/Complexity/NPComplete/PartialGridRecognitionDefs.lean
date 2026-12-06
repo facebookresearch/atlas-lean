@@ -35,13 +35,16 @@ private abbrev c4 : UnitLengthTreeGridEmbeddingInstance := (4, [(0, 1), (1, 2), 
 /-- The 4-cycle is the unit square `(0, 0), (1, 0), (1, 1), (0, 1)` of the grid. -/
 private theorem c4_feasible : UnitLengthTreeGridEmbeddingFeasible c4 := by
   let f : Fin 4 → StatMech.Lattice.Site 2 := ![![0, 0], ![1, 0], ![1, 1], ![0, 1]]
+  have hadj : ∀ a b : Fin 4, (a ≠ b ∧ (((a : ℕ), (b : ℕ)) ∈ c4.2 ∨ ((b : ℕ), (a : ℕ)) ∈ c4.2)) →
+      (f a 0 - f b 0).natAbs + (f a 1 - f b 1).natAbs = 1 := by
+    decide
+  have hinj : ∀ a b : Fin 4, f a 0 = f b 0 → f a 1 = f b 1 → a = b := by
+    decide
   refine ⟨⟨⟨f, fun {a b} h => ?_⟩, fun a b h => ?_⟩⟩
   · rw [graph_adj] at h
     rw [StatMech.Lattice.hypercubicLattice_adj, Fin.sum_univ_two]
-    fin_cases a <;> fin_cases b <;> simp_all [f]
-  · have h0 := congrFun h 0
-    have h1 := congrFun h 1
-    fin_cases a <;> fin_cases b <;> simp_all [f]
+    exact hadj a b h
+  · exact hinj a b (congrFun h 0) (congrFun h 1)
 
 /-- Adjacent sites of the lattice have coordinate sums of different parity. -/
 private theorem parity_of_adj (x y : StatMech.Lattice.Site 2)
