@@ -37,13 +37,17 @@ noncomputable def ancestors {n : ℕ} (p : Fin (n + 1) → Fin (n + 1))
   classical
   exact Finset.univ.filter (fun j => ∃ k ≤ n, (p^[k]) i = j.succ)
 
-/-- Mean-spacing birth times, with the first mutation at time zero. -/
+/-- Mean-spacing birth times: the `k`-th birth in the order `μ` is at time `(k - 1)/θ`, so the
+first mutation is at time zero. -/
 noncomputable def birthTime {n : ℕ} (μ : Equiv.Perm (Fin n)) (θ : ℝ)
     (i : Fin n) : ℝ :=
   ((position μ i.succ : ℝ) - 1) / θ
 
-/-- The source's ancestral fitness estimate; division and logarithms are totalized outside
-the parameter domain of the wanted statement. -/
+/-- The ancestral fitness estimate `f_i = 1 - θ ∑_j log((ε/(1-ε)) a_{p_j}/a_j) / (n - μ_j + 1)`,
+summed over the non-normal ancestors `j` of `i` (`i` included), where `μ_j` is the position of `j`
+and `p_j` its parent; the normal clone gets `1`. Skums, Tsyvina and Zelikovsky (2019, Eq. (8))
+define it for `θ > 0`, `0 < ε < 1`, positive abundances and an order agreeing with the tree;
+elsewhere `log x` means `log |x|`, `log 0 = 0` and `x / 0 = 0`. -/
 noncomputable def fitnessEstimate {n : ℕ} (p : Fin (n + 1) → Fin (n + 1))
     (μ : Equiv.Perm (Fin n)) (θ ε : ℝ) (a : Fin (n + 1) → ℕ)
     (i : Fin (n + 1)) : ℝ :=
@@ -51,8 +55,8 @@ noncomputable def fitnessEstimate {n : ℕ} (p : Fin (n + 1) → Fin (n + 1))
     Real.log (ε / (1 - ε) * ((a (p j.succ) : ℝ) / (a j.succ : ℝ))) /
       ((n : ℝ) - (position μ j.succ : ℝ) + 1)
 
-/-- Product density of independent normal rates with mean `θ` and standard deviation `ν`.
-The Gaussian API takes variance, here `ν²`. -/
+/-- The product of the normal densities with mean `θ` and standard deviation `ν` (variance
+`ν²`) at the rates `rᵢ`: the likelihood of independent normal rates. -/
 noncomputable def rateLikelihood {n : ℕ} (θ ν : ℝ) (r : Fin n → ℝ) : ℝ :=
   ∏ i, ProbabilityTheory.gaussianPDFReal θ ⟨ν ^ 2, sq_nonneg ν⟩ (r i)
 
@@ -61,16 +65,20 @@ noncomputable def nextTime {n : ℕ} (μ : Equiv.Perm (Fin n)) (t : Fin n → �
     (τ : ℝ) (i : Fin n) : ℝ :=
   if h : (μ i).val + 1 < n then t (μ.symm ⟨(μ i).val + 1, h⟩) else τ
 
-/-- Auxiliary two-clone trajectory, with `true` the child and `false` its parent.
-This trajectory ignores later births when inferring a relative fitness. -/
+/-- Shares of a child and its parent under the two-type replicator equation with constant
+fitnesses `u` (child) and `v` (parent), starting from child share `ε`: the child's share at time
+`t` is `ε e^{ut} / ((1-ε) e^{vt} + ε e^{ut})` and the parent's is the rest (Eq. (11) of the
+source, for `0 < ε < 1`). Later births are ignored. -/
 noncomputable def twoClonePath (ε u v : ℝ) (t : ℝ) (b : Bool) : ℝ :=
   let child := ε * Real.exp (u * t)
   let parent := (1 - ε) * Real.exp (v * t)
   if b then child / (parent + child) else parent / (parent + child)
 
-/-- The mean-spacing fitting conditions: modal normal rates, Poisson-mean intervals,
-normal fitness one, and observed child/parent ratios fitted by auxiliary two-clone dynamics.
-No Poisson probability at a nonintegral mean is asserted. -/
+/-- The mean-spacing fitting conditions: positive rates that maximize the normal rate
+likelihood, the first birth at time zero, each interval to the next birth (or to the sampling
+time `τ`) equal to its Poisson mean `1/rᵢ`, normal fitness one, and each observed child share
+`a_i/(a_i + a_{p_i})` fitted at time `τ - tᵢ` by the two-clone shares, which solve the replicator
+equation. No Poisson probability at a nonintegral mean is asserted. -/
 def HeuristicFit {n : ℕ} (p : Fin (n + 1) → Fin (n + 1))
     (μ : Equiv.Perm (Fin n)) (θ ν ε : ℝ) (a : Fin (n + 1) → ℕ)
     (r t : Fin n → ℝ) (τ : ℝ) (f : Fin (n + 1) → ℝ) : Prop :=
@@ -83,17 +91,19 @@ def HeuristicFit {n : ℕ} (p : Fin (n + 1) → Fin (n + 1))
     twoClonePath ε (f i.succ) (f (p i.succ)) (τ - t i) true =
       (a i.succ : ℝ) / ((a i.succ : ℝ) + (a (p i.succ) : ℝ))
 
-/-- State just before a birth, starting from an entirely normal population.
-`z k` is the trajectory after chronological birth `k`, in local time. -/
+/-- The state just before the birth of mutation `i`: the all-normal state before the first
+birth, otherwise the trajectory after the previous birth at local time `1/θ`, where `z k` is the
+trajectory after the `k`-th birth in local time. -/
 noncomputable def beforeBirth {n : ℕ} (μ : Equiv.Perm (Fin n)) (θ : ℝ)
     (z : Fin n → ℝ → Fin (n + 1) → ℝ) (i : Fin n) (j : Fin (n + 1)) : ℝ :=
   if (μ i).val = 0 then
     if j = 0 then 1 else 0
   else z ⟨(μ i).val - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) (μ i).isLt⟩ (1 / θ) j
 
-/-- Constant-fitness interval solutions with mutation resets. Each `z k` extends its
-interval as an auxiliary solution; different intervals are not glued differentiably.
-Likelihoods use the parent's abundance immediately before the mutation. -/
+/-- Constant-fitness interval solutions with mutation resets: each `z k` solves the replicator
+equation with fitnesses `f`, and at each birth a fraction `ε` of the parent's abundance just before
+it becomes the child, the parent keeping `1 - ε`. Different intervals are not glued
+differentiably. -/
 def IntervalModel {n : ℕ} (p : Fin (n + 1) → Fin (n + 1))
     (μ : Equiv.Perm (Fin n)) (θ ε : ℝ) (f : Fin (n + 1) → ℝ)
     (z : Fin n → ℝ → Fin (n + 1) → ℝ) : Prop :=
@@ -104,12 +114,17 @@ def IntervalModel {n : ℕ} (p : Fin (n + 1) → Fin (n + 1))
       else if j = p i.succ then (1 - ε) * beforeBirth μ θ z i j
       else beforeBirth μ θ z i j
 
-/-- Remaining mutation likelihood, evaluated using the mean-spacing interval model. -/
+/-- The product over the mutations of the parent's abundance just before each birth, read from
+`z`: the all-normal state before the first birth, otherwise the previous trajectory at local time
+`1/θ`. For the interval model at the times of Eq. (7) and the fitnesses of Eq. (8), this is the
+source's mutation likelihood, a factor of Eq. (4). -/
 noncomputable def mutationLikelihood {n : ℕ} (p : Fin (n + 1) → Fin (n + 1))
     (μ : Equiv.Perm (Fin n)) (θ : ℝ) (z : Fin n → ℝ → Fin (n + 1) → ℝ) : ℝ :=
   ∏ i, beforeBirth μ θ z i (p i.succ)
 
-/-- Remaining mutation log-likelihood, Eq. (13). -/
+/-- The sum over the mutations of the logarithm of the parent's abundance just before each
+birth, read from `z` as in `mutationLikelihood`. For the interval model at the times of Eq. (7)
+and the fitnesses of Eq. (8), this is Eq. (13) of the source. -/
 noncomputable def mutationLogLikelihood {n : ℕ} (p : Fin (n + 1) → Fin (n + 1))
     (μ : Equiv.Perm (Fin n)) (θ : ℝ) (z : Fin n → ℝ → Fin (n + 1) → ℝ) : ℝ :=
   ∑ i, Real.log (beforeBirth μ θ z i (p i.succ))
@@ -117,7 +132,7 @@ noncomputable def mutationLogLikelihood {n : ℕ} (p : Fin (n + 1) → Fin (n + 
 /-- **Closed-form clone fitness from a compatible mutation order, under the mean-spacing
 approximation (Proposition 1).** On a finite rooted mutation tree with at least one mutation,
 positive observed counts, `θ,ν > 0`, and `0 < ε < 1`, the heuristic fitting conditions uniquely
-give rates `θ`, birth times `(μᵢ - 1)/θ`, sampling time `n/θ`, and the ancestral logarithmic
+give rates `θ`, birth times `μ i/θ`, sampling time `n/θ`, and the ancestral logarithmic
 fitness formula `fitnessEstimate`, normalized by `f₀ = 1`. Ancestors include the clone itself.
 The remaining durations are positive. The residual mutation likelihood is evaluated with
 these fitnesses and times in interval-local replicator dynamics with birth resets; its
