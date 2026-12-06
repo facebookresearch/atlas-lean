@@ -140,4 +140,73 @@ example : read forward 0 * read forward 1 ≠ read reverse 0 * read reverse 1 :=
   rw [forward_word, hr]
   decide
 
+/-! The second substitution uses the same Boolean parameter as the first. -/
+
+private abbrev BoolMatrix := Matrix (Fin 2) (Fin 2) ((Bool : Type) ⟶ R)
+
+private def parameter (enabled : Bool) : T ⟶ (Bool : Type) := ↾fun _ ↦ enabled
+private def boolA : BoolMatrix := fun i j ↦ ↾fun _ ↦ upper i j
+private def boolB : BoolMatrix := fun i j ↦
+  ↾fun enabled ↦ (if enabled then lower else (1 : ScalarMatrix)) i j
+
+private def evalAt (enabled : Bool) : ((Bool : Type) ⟶ R) →+* R where
+  toFun f := f enabled
+  map_zero' := rfl
+  map_one' := rfl
+  map_add' _ _ := rfl
+  map_mul' _ _ := rfl
+
+private def actAt (enabled : Bool) (matrix : BoolMatrix) (x : T ⟶ D) : T ⟶ D :=
+  CartesianMonoidalCategory.lift (parameter enabled) x ≫ linearSubstitutionMap R 2 Bool matrix
+
+private theorem read_actAt (enabled : Bool) (matrix : BoolMatrix) (x : T ⟶ D) :
+    read (actAt enabled matrix x) = (matrix.map (evalAt enabled)).mulVec (read x) := by
+  funext i
+  have h := congrArg evaluation
+    (lift_linearSubstitutionMap_coord R 2 (parameter enabled) matrix x i)
+  have hparam (f : (Bool : Type) ⟶ R) :
+      evaluation (parameter enabled ≫ f) = evalAt enabled f := rfl
+  simpa only [read, actAt, Category.assoc, Matrix.mulVec_apply_eq_sum, Matrix.map_apply,
+    map_sum, map_mul, hparam] using h
+
+private def pairedAt (enabled : Bool) : T ⟶ D :=
+  CartesianMonoidalCategory.lift (parameter enabled) input ≫
+    CartesianMonoidalCategory.lift (fst (Bool : Type) D) (linearSubstitutionMap R 2 Bool boolA) ≫
+      linearSubstitutionMap R 2 Bool boolB
+
+private abbrev productAt (enabled : Bool) := actAt enabled (boolB * boolA) input
+
+example (enabled : Bool) : pairedAt enabled = productAt enabled := by
+  unfold pairedAt productAt actAt
+  rw [linearSubstitutionMap_comp R 2 Bool boolA boolB]
+
+private theorem pairedAt_as_act (enabled : Bool) :
+    pairedAt enabled = actAt enabled boolB (actAt enabled boolA input) := by
+  unfold pairedAt actAt
+  rw [← Category.assoc, CartesianMonoidalCategory.comp_lift, CartesianMonoidalCategory.lift_fst]
+
+private theorem pairedAt_values (enabled : Bool) :
+    (read (pairedAt enabled) 0, read (pairedAt enabled) 1) =
+      if enabled then (24, 15) else (24, 21) := by
+  rw [pairedAt_as_act, read_actAt, read_actAt, read_input]
+  cases enabled <;> decide
+
+private theorem productAt_values (enabled : Bool) :
+    (read (productAt enabled) 0, read (productAt enabled) 1) =
+      if enabled then (24, 15) else (24, 21) := by
+  rw [productAt, read_actAt, Matrix.map_mul, read_input]
+  cases enabled <;> decide
+
+example : read (pairedAt true) 1 ≠ read (pairedAt false) 1 := by
+  have ht : read (pairedAt true) 1 = 15 := congrArg Prod.snd (pairedAt_values true)
+  have hf : read (pairedAt false) 1 = 21 := congrArg Prod.snd (pairedAt_values false)
+  rw [ht, hf]
+  decide
+
+example : read (productAt true) 1 ≠ read (productAt false) 1 := by
+  have ht : read (productAt true) 1 = 15 := congrArg Prod.snd (productAt_values true)
+  have hf : read (productAt false) 1 = 21 := congrArg Prod.snd (productAt_values false)
+  rw [ht, hf]
+  decide
+
 end HigherTupleLinearSubstitutionCompositionTest
