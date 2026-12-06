@@ -110,8 +110,9 @@ Source: Daniel B. Cooney, Fernando W. Rossine, Dylan H. Morris and Simon A. Levi
 Selection", Bulletin of Mathematical Biology 84 (2022), 109,
 https://doi.org/10.1007/s11538-022-01062-y, Proposition 2.2 (from Theorems 2.1 and 2.2);
 preprint arXiv:2109.09357 (2021), https://doi.org/10.48550/arXiv.2109.09357. The general
-convergence theorem is Theorem 1.2 of D. B. Cooney and Y. Mori, arXiv:2104.00392v3, published in
-Journal of Mathematical Biology 85 (2022), article 12. -/
+convergence theorems are Theorems 1.2 and 1.8 and Proposition 5.3 of D. B. Cooney and Y. Mori, in
+the numbering of arXiv:2104.00392v3, published in Journal of Mathematical Biology 85 (2022),
+article 12. -/
 theorem_wanted fastSlow_protocell_longTime {s η lam θ : ℝ}
     (μ₀ : Measure ℝ) (μ : ℝ → Measure ℝ)
     (hs : 0 < s) (hη : η ∈ Set.Ico (0 : ℝ) 1) (hlam : 0 < lam) (hθ : 0 < θ)

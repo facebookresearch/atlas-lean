@@ -25,4 +25,4 @@ This is the general multilevel replicator result for $\partial_t f = \partial_x[
 ## Sources
 
 - Daniel B. Cooney, Fernando W. Rossine, Dylan H. Morris and Simon A. Levin, "A PDE Model for Protocell Evolution and the Origin of Chromosomes via Multilevel Selection", *Bulletin of Mathematical Biology* 84 (2022), 109, <https://doi.org/10.1007/s11538-022-01062-y>, Proposition 2.2 (from Theorems 2.1 and 2.2). Preprint version: arXiv:2109.09357 (2021), <https://doi.org/10.48550/arXiv.2109.09357>.
-- D. B. Cooney and Y. Mori, *Journal of Mathematical Biology* 85 (2022), article 12; Theorem 1.2 (the general convergence theorem) in the numbering of arXiv:2104.00392v3.
+- D. B. Cooney and Y. Mori, *Journal of Mathematical Biology* 85 (2022), article 12; Theorems 1.2 and 1.8 and Proposition 5.3 (the general convergence theorems) in the numbering of arXiv:2104.00392v3.
