@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Mathlib.Probability.CDF
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.ConditionalProbability
@@ -20,31 +21,33 @@ For independent SNPs `j = 1, …, p`, the exposure GWAS reports
 `β̂_Xj ~ N(β_Xj, σ_Xj²)` with known `σ_Xj`. Selecting SNPs by
 `|β̂_Xj / σ_Xj| > λ` and reusing `β̂_Xj` overestimates `|β_Xj|`
 (winner's curse): conditional on selection, `β̂_Xj` follows a truncated
-Gaussian law whose mean is not `β_Xj`.
+Gaussian law whose mean differs from `β_Xj` unless `β_Xj = 0`.
 
 Drawing independent pseudo-noise `Z_j ~ N(0, η²)` and selecting
 `S_λ = {j : |β̂_Xj / σ_Xj + Z_j| > λ}` with `s_λ = |S_λ|` removes the curse.
 With `φ, Φ` the standard normal density and distribution function and
 `A_{j,±} = -β̂_Xj / (σ_Xj η) ± λ / η`, the Rao–Blackwellized estimator
 `β̂_Xj,RB = β̂_Xj - (σ_Xj / η) (φ(A_+) - φ(A_-)) / (1 - Φ(A_+) + Φ(A_-))`
-is unbiased for `β_Xj` conditional on selection, with plug-in variance
+is unbiased for `β_Xj` conditional on selection, and
 `σ̂²_Xj,RB = σ²_Xj [1 - (A_+ φ(A_+) - A_- φ(A_-)) / (η² (1 - Φ(A_+) + Φ(A_-)))
-+ ((φ(A_+) - φ(A_-)) / (1 - Φ(A_+) + Φ(A_-)))² / η²]`.
++ ((φ(A_+) - φ(A_-)) / (1 - Φ(A_+) + Φ(A_-)))² / η²]`
+has conditional mean, given selection, equal to the conditional variance of `β̂_Xj,RB`.
 The denominator `1 - Φ(A_+) + Φ(A_-)` is the selection probability
 `P(j ∈ S_λ | β̂_Xj)`. The recommended default is `η = 0.5`.
 
 The formalization fixes one SNP (subscripts dropped); the SNPs are independent.
-It supplies the standard hypotheses the page leaves implicit: positive `σ`
-and `η`, a nonnegative selection cutoff `λ ≥ 0`, measurability of the estimate
-and the pseudo-noise, integrability of the estimator and of the plug-in variance
-under the conditional law, square-integrability of the estimator, and positive
-selection probability.
+Its supplied hypotheses are `σ > 0`, `η > 0`, `λ ≥ 0` and measurability of the
+estimate and the pseudo-noise. `φ` is `gaussianPDFReal 0 1` and `Φ` is
+`cdf (gaussianReal 0 1)`.
 
 Sources: Z. Xie, W. Zhang, J. Wang, C. Wu, "Winner's Curse Free Robust
 Mendelian Randomization with Summary Data", Journal of the American Statistical
 Association (2026), Section 2 (winner's curse bias) and Section 3.2 (randomized
 instrument selection and the Rao–Blackwellized estimator and its variance),
-https://doi.org/10.1080/01621459.2025.2587321, building on Ma, Wang and Wu (2023).
+https://doi.org/10.1080/01621459.2025.2587321; X. Ma, J. Wang, C. Wu, "Breaking the
+winner's curse in Mendelian randomization: Rerandomized inverse variance weighted estimator",
+Annals of Statistics 51(1) (2023), 211–232, https://doi.org/10.1214/22-AOS2247, Lemmas 1
+and 3 (numbering of arXiv:2302.10470).
 -/
 
 @[expose] public section
@@ -54,52 +57,40 @@ namespace WantedExt.Biology.RaoBlackwellExposureWanted
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal
 
-/-- The standard normal density `φ(t) = exp(-t² / 2) / √(2π)`. -/
-noncomputable def stdNormalPDF (t : ℝ) : ℝ :=
-  Real.exp (-t ^ 2 / 2) / Real.sqrt (2 * Real.pi)
-
-/-- The standard normal distribution function `Φ`, as the `N(0, 1)` mass of `Iic t`. -/
-noncomputable def stdNormalCDF (t : ℝ) : ℝ :=
-  (gaussianReal 0 1 (Iic t)).toReal
-
 /-- The upper rescaled selection cutoff `A₊ = -x / (ση) + λ / η` for an observed
 exposure estimate `x`, known standard error `σ`, randomization scale `η`, and
-threshold `λ`. Division is totalized (division by zero equals zero); the theorem
-assumes `σ > 0` and `η > 0`. -/
+threshold `λ`, with `x / 0 = 0`; `rao_blackwell_exposure_unbiased` assumes `σ > 0`
+and `η > 0`. -/
 noncomputable def cutPlus (σ η lam x : ℝ) : ℝ := -x / (σ * η) + lam / η
 
-/-- The lower rescaled selection cutoff `A₋ = -x / (ση) - λ / η`. Division is
-totalized; the theorem assumes `σ > 0` and `η > 0`. -/
+/-- The lower rescaled selection cutoff `A₋ = -x / (ση) - λ / η`, with `x / 0 = 0`;
+`rao_blackwell_exposure_unbiased` assumes `σ > 0` and `η > 0`. -/
 noncomputable def cutMinus (σ η lam x : ℝ) : ℝ := -x / (σ * η) - lam / η
 
 /-- The conditional selection probability `1 - Φ(A₊) + Φ(A₋)` given the exposure
 estimate `x`; this is the denominator of the Rao–Blackwellized estimator.
 For `λ ≥ 0` this equals the `N(0, η²)` mass of the selection slice
-(see the theorem); for `λ < 0` the two tails overlap and the formula
+(`rao_blackwell_exposure_unbiased`); for `λ < 0` the two tails overlap and the formula
 double-counts. -/
 noncomputable def selectionProb (σ η lam x : ℝ) : ℝ :=
-  1 - stdNormalCDF (cutPlus σ η lam x) + stdNormalCDF (cutMinus σ η lam x)
+  1 - cdf (gaussianReal 0 1) (cutPlus σ η lam x) + cdf (gaussianReal 0 1) (cutMinus σ η lam x)
 
 /-- The Rao–Blackwellized exposure estimate
 `β̂_RB = x - (σ / η) (φ(A₊) - φ(A₋)) / (1 - Φ(A₊) + Φ(A₋))`. -/
 noncomputable def raoBlackwellEstimate (σ η lam x : ℝ) : ℝ :=
-  x - σ / η * (stdNormalPDF (cutPlus σ η lam x) - stdNormalPDF (cutMinus σ η lam x)) /
-    selectionProb σ η lam x
+  x - σ / η * (gaussianPDFReal 0 1 (cutPlus σ η lam x) -
+    gaussianPDFReal 0 1 (cutMinus σ η lam x)) / selectionProb σ η lam x
 
-/-- The plug-in variance of the Rao–Blackwellized exposure estimate,
+/-- An estimate of the conditional variance of `raoBlackwellEstimate` given selection,
 `σ² [1 - (A₊ φ(A₊) - A₋ φ(A₋)) / (η² (1 - Φ(A₊) + Φ(A₋)))
-+ ((φ(A₊) - φ(A₋)) / (1 - Φ(A₊) + Φ(A₋)))² / η²]`.
-Its conditional expectation given selection is the conditional variance of
-`raoBlackwellEstimate` (see the theorem). -/
++ ((φ(A₊) - φ(A₋)) / (1 - Φ(A₊) + Φ(A₋)))² / η²]`,
+unbiased by `rao_blackwell_exposure_unbiased`; it can be negative. -/
 noncomputable def raoBlackwellVariance (σ η lam x : ℝ) : ℝ :=
-  σ ^ 2 * (1 - (cutPlus σ η lam x * stdNormalPDF (cutPlus σ η lam x) -
-      cutMinus σ η lam x * stdNormalPDF (cutMinus σ η lam x)) / η ^ 2 /
+  σ ^ 2 * (1 - (cutPlus σ η lam x * gaussianPDFReal 0 1 (cutPlus σ η lam x) -
+      cutMinus σ η lam x * gaussianPDFReal 0 1 (cutMinus σ η lam x)) / η ^ 2 /
       selectionProb σ η lam x +
-    ((stdNormalPDF (cutPlus σ η lam x) - stdNormalPDF (cutMinus σ η lam x)) /
+    ((gaussianPDFReal 0 1 (cutPlus σ η lam x) - gaussianPDFReal 0 1 (cutMinus σ η lam x)) /
       selectionProb σ η lam x) ^ 2 / η ^ 2)
-
-/-- The recommended default randomization scale `η = 0.5` (Xie et al., Section 3.2). -/
-noncomputable def defaultRandomization : ℝ := 1 / 2
 
 /-- The randomized selection event `{ω | |X ω / σ + Z ω| > λ}` for an exposure
 estimate `X` and pseudo-noise `Z`: the selected set `S_λ` at one SNP. -/
@@ -115,11 +106,15 @@ conditional on selection; the denominator `selectionProb σ η lam x` equals
 the selection probability given `X = x`, that is, the `N(0, η²)` mass of the
 selection slice; and the plug-in variance `raoBlackwellVariance` has
 conditional expectation given selection equal to the conditional variance of
-the estimator. The recommended default is `η = 0.5` (`defaultRandomization`).
+the estimator. The recommended default is `η = 0.5`.
 
 Source: Z. Xie, W. Zhang, J. Wang, C. Wu, "Winner's Curse Free Robust Mendelian
 Randomization with Summary Data", Journal of the American Statistical Association
-(2026), Sections 2 and 3.2, https://doi.org/10.1080/01621459.2025.2587321. -/
+(2026), Sections 2 and 3.2, https://doi.org/10.1080/01621459.2025.2587321;
+X. Ma, J. Wang, C. Wu, "Breaking the winner's curse in Mendelian randomization:
+Rerandomized inverse variance weighted estimator", Annals of Statistics 51(1) (2023), 211–232,
+https://doi.org/10.1214/22-AOS2247, Lemmas 1 and 3 (numbering of arXiv:2302.10470), for the
+first and third conjuncts. -/
 theorem_wanted rao_blackwell_exposure_unbiased {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P]
     (X Z : Ω → ℝ) (β σ η lam : ℝ)
@@ -127,14 +122,7 @@ theorem_wanted rao_blackwell_exposure_unbiased {Ω : Type*} [MeasurableSpace Ω]
     (hX : HasLaw X (gaussianReal β ⟨σ ^ 2, sq_nonneg σ⟩) P)
     (hZ : HasLaw Z (gaussianReal 0 ⟨η ^ 2, sq_nonneg η⟩) P)
     (hindep : IndepFun X Z P)
-    (hmeasX : Measurable X) (hmeasZ : Measurable Z)
-    (hpos : 0 < P (selectedSet X Z σ lam))
-    (hint : Integrable (fun ω => raoBlackwellEstimate σ η lam (X ω))
-      (cond P (selectedSet X Z σ lam)))
-    (hmem : MemLp (fun ω => raoBlackwellEstimate σ η lam (X ω)) 2
-      (cond P (selectedSet X Z σ lam)))
-    (hintVar : Integrable (fun ω => raoBlackwellVariance σ η lam (X ω))
-      (cond P (selectedSet X Z σ lam))) :
+    (hmeasX : Measurable X) (hmeasZ : Measurable Z) :
     (∫ ω, raoBlackwellEstimate σ η lam (X ω) ∂(cond P (selectedSet X Z σ lam)) = β) ∧
     (∀ x : ℝ, selectionProb σ η lam x =
       ((gaussianReal 0 ⟨η ^ 2, sq_nonneg η⟩) {z : ℝ | |x / σ + z| > lam}).toReal) ∧
