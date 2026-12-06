@@ -9,7 +9,6 @@ module
 
 public import Cslib.Algorithms.Lean.TimeM
 public import MathlibExt.Algebra.MvPolynomial.EqPolynomial
-import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # The table of equality-polynomial values
@@ -39,10 +38,20 @@ free. The first stage multiplies the entry $1$ by $1 - r_0$ and by $r_0$; Thaler
 leaves out these two products and counts $12$ multiplications for $s = 3$, where this count is
 $14$ multiplications and $3$ subtractions.
 
+## Implementation notes
+
+Thaler's memoization procedure (proof of Lemma 3.8, p. 31, and Figure 3.3, p. 32 of the
+manuscript cited below), which he credits to Vu, Setty, Blumberg and Walfish (IEEE Symposium on
+Security and Privacy, 2013), works over a finite field $\mathbb{F}$ with coordinates numbered
+from $1$; its stage $j$ sets $A^{(j)}[(w_1, \dots, w_j)]$ to
+$A^{(j-1)}[(w_1, \dots, w_{j-1})] \cdot (w_j r_j + (1 - w_j)(1 - r_j))$.
+`eqTable` performs the same doubling over any commutative ring, with coordinates numbered from $0$.
+
 ## References
 
-* J. Thaler, *Proofs, Arguments, and Zero-Knowledge*, manuscript of 18 July 2023: Lemma 3.6
-  (p. 29), and Lemma 3.8 (p. 31) with Figure 3.3 (p. 32).
+* J. Thaler, *Proofs, Arguments, and Zero-Knowledge*, Foundations and Trends in Privacy and
+  Security 4 (2022) 117–660, numbering of the manuscript of 18 July 2023 on the author's homepage
+  (the version read): Lemma 3.6 (p. 29), and Lemma 3.8 (p. 31) with Figure 3.3 (p. 32).
 -/
 
 @[expose] public section
@@ -72,11 +81,9 @@ computes the list $t$ for $(r_0, \dots, r_{s-1})$, then $d = 1 - r_s$ at a cost 
 returns the list that replaces each entry $v$ of $t$ by the two entries $v d$ and $v r_s$, in
 order, at a cost of two for each entry of $t$.
 
-Source: J. Thaler, *Proofs, Arguments, and Zero-Knowledge*, manuscript of 18 July 2023, proof
-of Lemma 3.8, p. 31, and Figure 3.3, p. 32: the memoization procedure, whose stage $j$ builds
-$A^{(j)}[(w_1, \dots, w_j)] = A^{(j-1)}[(w_1, \dots, w_{j-1})] \cdot (w_j r_j + (1 - w_j)(1 - r_j))$
-over a finite field, credited there to Vu, Setty, Blumberg and Walfish (IEEE Symposium on
-Security and Privacy, 2013). -/
+Source: J. Thaler, *Proofs, Arguments, and Zero-Knowledge*, Foundations and Trends in Privacy and
+Security 4 (2022) 117–660, numbering of the manuscript of 18 July 2023 on the author's homepage
+(the version read): proof of Lemma 3.8, p. 31, and Figure 3.3, p. 32. -/
 def eqTable : (s : ℕ) → (Fin s → F) → TimeM ℕ (List F)
   | 0, _ => pure [1]
   | s + 1, r => do
@@ -131,16 +138,6 @@ theorem expand_time (d c : F) (t : List F) : (expand d c t).time = 2 * t.length 
   | nil => rfl
   | cons v t ih => simp [expand, ih]; ring
 
--- Appending a coordinate multiplies the value of the equality polynomial by one factor.
-theorem eval_eqPolynomial_snoc {s : ℕ} (r : Fin (s + 1) → F) (b : Fin s → Bool) (c : Bool) :
-    eval (Sum.elim r fun i => bit F (Fin.snoc (α := fun _ => Bool) b c i))
-        (eqPolynomial F (Fin (s + 1))) =
-      eval (Sum.elim (Fin.init r) fun i => bit F (b i)) (eqPolynomial F (Fin s)) *
-        (if c then r (Fin.last s) else 1 - r (Fin.last s)) := by
-  rw [eval_eqPolynomial, eval_eqPolynomial, Fin.prod_univ_castSucc]
-  simp only [Sum.elim_inl, Sum.elim_inr, Fin.snoc_castSucc, Fin.snoc_last, Fin.init]
-  cases c <;> simp [bit]
-
 -- The table lists the values of the equality polynomial in the order of `cube s`.
 theorem eqTable_ret (s : ℕ) (r : Fin s → F) :
     (eqTable s r).ret =
@@ -178,11 +175,12 @@ $\{0, 1\}^s$ exactly once (in lexicographic order, $b_0$ most significant). Coun
 each subtraction or multiplication in $F$, the computation costs exactly
 $2^{s+1} + s - 2 \le 3 \cdot 2^s$.
 
-Source: J. Thaler, *Proofs, Arguments, and Zero-Knowledge*, manuscript of 18 July 2023, proof
-of Lemma 3.8, p. 31, which builds the table of the values
-$\chi_w(r) = \prod_{i=1}^{v} \bigl(r_i w_i + (1 - r_i)(1 - w_i)\bigr)$, $w \in \{0, 1\}^v$, by this
-memoization in time $O(2^v)$, for a positive integer $v$ and $r \in F^v$ over a finite field $F$,
-crediting Vu, Setty, Blumberg and Walfish. -/
+Source: J. Thaler, *Proofs, Arguments, and Zero-Knowledge*, Foundations and Trends in Privacy and
+Security 4 (2022) 117–660, numbering of the manuscript of 18 July 2023 on the author's homepage
+(the version read): proof of Lemma 3.8, p. 31, which builds the table of the values
+$\chi_w(r) = \prod_{i=1}^{v} \bigl(r_i w_i + (1 - r_i)(1 - w_i)\bigr)$ (Equation (3.2), p. 29),
+$w \in \{0, 1\}^v$, by this memoization in time $O(2^v)$, for a positive integer $v$ and
+$r \in \mathbb{F}^v$ over a finite field $\mathbb{F}$, crediting Vu, Setty, Blumberg and Walfish. -/
 theorem eqTable_spec (s : ℕ) (r : Fin s → F) :
     (eqTable s r).ret =
         (cube s).map (fun b => eval (Sum.elim r fun i => bit F (b i)) (eqPolynomial F (Fin s))) ∧

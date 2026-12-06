@@ -24,7 +24,8 @@ example : eval (Sum.elim ![1, 0] ![1, 0]) (eqPolynomial ℚ (Fin 2)) = 1 := by
   simp
 
 example : eval (Sum.elim ![1, 0] ![0, 1]) (eqPolynomial ℚ (Fin 2)) = 0 := by
-  rw [eval_eqPolynomial_eq_ite (fun i => by fin_cases i <;> simp) (fun i => by fin_cases i <;> simp)]
+  rw [eval_eqPolynomial_eq_ite (fun i => by fin_cases i <;> simp)
+    (fun i => by fin_cases i <;> simp)]
   simp [funext_iff, Fin.forall_fin_two]
 
 -- Off the cube it takes other values: `(2·0 + (1 - 2)(1 - 0)) (3·1 + (1 - 3)(1 - 1)) = -3`.
