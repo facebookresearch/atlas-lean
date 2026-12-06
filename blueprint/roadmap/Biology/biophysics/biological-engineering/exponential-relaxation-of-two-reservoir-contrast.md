@@ -8,9 +8,9 @@ $$
 d(t)=d(0)e^{-kt},\qquad c_1(t)=\bar c+\frac{V_2}{V_1+V_2}d(t),\qquad c_2(t)=\bar c-\frac{V_1}{V_1+V_2}d(t).
 $$
 
-Subtracting the two concentration balances gives $d'=-kd$, so the derivative of $e^{kt}d(t)$ is zero. The amount budget gives $V_1c_1(t)+V_2c_2(t)=(V_1+V_2)\bar c$. Solving these two linear equations gives the displayed pair. Conversely the pair has the prescribed initial values and satisfies both balances. Each concentration lies between its starting value and $\bar c$, so it remains nonnegative.
+Subtracting the two concentration balances gives $d'=-kd$, so the derivative of $e^{ks}d(s)$ is zero at every $s>0$. For each $t>0$ this function is continuous on $[0,t]$, at zero because of the right derivative there, so the mean value theorem makes it constant on $[0,t]$. For the total amount, put $N_i=V_ic_i$. The balances become those of the two-compartment amount budget with no input or elimination and exchange rate constants $k_{12}=G/V_1$ and $k_{21}=G/V_2$, so $k=k_{12}+k_{21}$. For $t>0$ and $0<\varepsilon<t$, the budget applied on $[0,t-\varepsilon]$ to the amounts shifted by $\varepsilon$, which have two-sided derivatives there, gives the same total $N_1+N_2$ at $\varepsilon$ and at $t$. The right derivatives at zero make the total right-continuous at zero, so letting $\varepsilon\to0$ gives $V_1c_1(t)+V_2c_2(t)=(V_1+V_2)\bar c$. Solving these two linear equations gives the displayed pair. Conversely the pair has the prescribed initial values and satisfies both balances. Each concentration lies between its starting value and $\bar c$, so it remains nonnegative.
 
-For $G>0$, both concentrations approach $\bar c$. If $d(0)\ne0$, its sign persists at every finite time. If $d(0)=0$, both concentrations stay equal for every $G$. If $G=0$, they each stay at their own initial value, even when these differ. The smaller reservoir undergoes the larger absolute concentration change whenever there is nonzero transfer.
+For $G>0$, both concentrations approach $\bar c$. If $d(0)\ne0$, its sign persists at every finite time. If $d(0)=0$, both concentrations stay equal for every $G$. If $G=0$, they each stay at their own initial value, even when these differ. When the volumes differ, the smaller reservoir undergoes the larger absolute concentration change whenever there is nonzero transfer; equal volumes give equal changes.
 
 ## Depends on
 
@@ -21,6 +21,7 @@ For $G>0$, both concentrations approach $\bar c$. If $d(0)\ne0$, its sign persis
 - [Closed passive tracer exchange](closed-two-reservoir-passive-tracer-exchange.md)
 - [Two-compartment amount budget](../../pharmacokinetics/two-compartment-pharmacokinetics/two-compartment-budget.md)
 - [A decaying exponential tends to zero](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
 
 ## Sources
 
