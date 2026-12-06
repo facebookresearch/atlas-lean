@@ -153,7 +153,8 @@ theorem homology_three_nonzero_four_zero_of_dimension_four
       IsZero (((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj J).homology 4) := by
   have h3 := not_isZero_homology_map_of_rightDerived_cycles F J (-1) hJ 4 (by omega) hR
   have h3' : ¬IsZero (((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj J).homology 3) := by
-    simpa only [show (-1 : ℤ) + (4 : ℤ) = (3 : ℤ) by omega] using h3
+    have hdegree : (-1 : ℤ) + (4 : ℤ) = (3 : ℤ) := by omega
+    exact hdegree ▸ h3
   exact ⟨h3', isZero_homology_four_of_dimension_four F J hJ hF⟩
 
 /-- The strict dimension-four bound above -1 excludes degree three. -/

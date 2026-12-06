@@ -36,22 +36,12 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
 
 -- The internal expression is exactly the existing four-arrow comparison;
 -- no shift, restriction, or injective-resolution construction is replaced.
-private def tailCoefficientComparisonIso (F : C ⥤ D) [F.Additive]
+private abbrev tailCoefficientComparisonIso (F : C ⥤ D) [F.Additive]
     (J : CochainComplex C ℤ) (b : ℤ) (k : ℕ) :
     ((F.mapHomologicalComplex (.up ℕ)).obj
       ((J⟦b⟧).restriction ComplexShape.embeddingUpNat)).homology (k + 1) ≅
         ((F.mapHomologicalComplex (.up ℤ)).obj J).homology (b + ((k + 1 : ℕ) : ℤ)) :=
-  (HomologicalComplex.homologyFunctor D (.up ℕ) (k + 1)).mapIso
-      ((HomologicalComplex.restrictionFunctorCompMapIso
-        ComplexShape.embeddingUpNat F).app (J⟦b⟧)) ≪≫
-    ((F.mapHomologicalComplex (.up ℤ)).obj (J⟦b⟧)).restrictionHomologyIso
-      ComplexShape.embeddingUpNat k (k + 1) (k + 2) (by simp) (by simp)
-      (i' := (k : ℤ)) (j' := ((k + 1 : ℕ) : ℤ)) (k' := ((k + 2 : ℕ) : ℤ))
-      rfl rfl rfl (by simp) (by simp [add_assoc]) ≪≫
-    (HomologicalComplex.homologyFunctor D (.up ℤ) ((k + 1 : ℕ) : ℤ)).mapIso
-      ((F.mapCochainComplexShiftIso b).app J) ≪≫
-    ((CochainComplex.ShiftSequence.shiftIso D b ((k + 1 : ℕ) : ℤ)
-      (b + ((k + 1 : ℕ) : ℤ)) rfl).app ((F.mapHomologicalComplex (.up ℤ)).obj J))
+  mapTranslatedTailHomologyIso F J b k
 
 private lemma tailCoefficientComparisonIso_naturality (α : F ⟶ G)
     (J : CochainComplex C ℤ) (b : ℤ) (k : ℕ) :
@@ -88,12 +78,12 @@ private lemma tailCoefficientComparisonIso_naturality (α : F ⟶ G)
   have h₃ := congrArg (fun f =>
       (HomologicalComplex.homologyFunctor D (.up ℤ) ((k + 1 : ℕ) : ℤ)).map f)
     (NatTrans.shift_app_comm (α.mapHomologicalComplex (.up ℤ)) b J).symm
-  simp only [Functor.map_comp, Functor.mapHomologicalComplex_commShiftIso_eq] at h₃
   have h₄ := (CochainComplex.ShiftSequence.shiftIso D b ((k + 1 : ℕ) : ℤ)
     (b + ((k + 1 : ℕ) : ℤ)) rfl).hom.naturality
       ((α.mapHomologicalComplex (.up ℤ)).app J)
   simp only [Functor.comp_map] at h₄
-  simp only [tailCoefficientComparisonIso, Iso.trans_hom, Functor.mapIso_hom,
+  simp only [tailCoefficientComparisonIso, mapTranslatedTailHomologyIso,
+    Iso.trans_hom, Functor.mapIso_hom,
     Category.assoc]
   rw [reassoc_of% h₁, reassoc_of% h₂, reassoc_of% h₃, h₄]
 
@@ -124,6 +114,18 @@ lemma mapHomologyIsoRightDerivedCyclesOfExactTail_coefficient_naturality
         rw [InjectiveResolution.rightDerived_app_eq α I (k + 1)]
         simp only [Category.assoc, Iso.inv_hom_id_assoc]
       have ht := tailCoefficientComparisonIso_naturality α J b k
+      have htI : (HomologicalComplex.homologyFunctor D (.up ℕ) (k + 1)).map
+          ((α.mapHomologicalComplex (.up ℕ)).app I.cocomplex) ≫
+          (tailCoefficientComparisonIso G J b k).hom =
+        (tailCoefficientComparisonIso F J b k).hom ≫
+          (HomologicalComplex.homologyFunctor D (.up ℤ)
+            (b + ((k + 1 : ℕ) : ℤ))).map
+              ((α.mapHomologicalComplex (.up ℤ)).app J) := by
+        change (HomologicalComplex.homologyFunctor D (.up ℕ) (k + 1)).map
+          ((α.mapHomologicalComplex (.up ℕ)).app
+            ((J⟦b⟧).restriction ComplexShape.embeddingUpNat)) ≫
+            (tailCoefficientComparisonIso G J b k).hom = _
+        exact ht
       have htinv : (HomologicalComplex.homologyFunctor D (.up ℤ)
           (b + ((k + 1 : ℕ) : ℤ))).map
             ((α.mapHomologicalComplex (.up ℤ)).app J) ≫
@@ -132,9 +134,31 @@ lemma mapHomologyIsoRightDerivedCyclesOfExactTail_coefficient_naturality
           (HomologicalComplex.homologyFunctor D (.up ℕ) (k + 1)).map
             ((α.mapHomologicalComplex (.up ℕ)).app I.cocomplex) := by
         apply (cancel_mono (tailCoefficientComparisonIso G J b k).hom).1
-        simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-        rw [ht]
-        simp only [Iso.inv_hom_id_assoc]
+        calc
+          ((HomologicalComplex.homologyFunctor D (.up ℤ)
+              (b + ((k + 1 : ℕ) : ℤ))).map
+                ((α.mapHomologicalComplex (.up ℤ)).app J) ≫
+                (tailCoefficientComparisonIso G J b k).inv) ≫
+                (tailCoefficientComparisonIso G J b k).hom =
+              (HomologicalComplex.homologyFunctor D (.up ℤ)
+                (b + ((k + 1 : ℕ) : ℤ))).map
+                  ((α.mapHomologicalComplex (.up ℤ)).app J) := by
+            rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+          _ = (tailCoefficientComparisonIso F J b k).inv ≫
+              ((tailCoefficientComparisonIso F J b k).hom ≫
+                (HomologicalComplex.homologyFunctor D (.up ℤ)
+                  (b + ((k + 1 : ℕ) : ℤ))).map
+                    ((α.mapHomologicalComplex (.up ℤ)).app J)) := by
+            rw [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+          _ = (tailCoefficientComparisonIso F J b k).inv ≫
+              ((HomologicalComplex.homologyFunctor D (.up ℕ) (k + 1)).map
+                ((α.mapHomologicalComplex (.up ℕ)).app I.cocomplex) ≫
+                  (tailCoefficientComparisonIso G J b k).hom) :=
+            congrArg (fun a ↦ (tailCoefficientComparisonIso F J b k).inv ≫ a) htI.symm
+          _ = ((tailCoefficientComparisonIso F J b k).inv ≫
+              (HomologicalComplex.homologyFunctor D (.up ℕ) (k + 1)).map
+                ((α.mapHomologicalComplex (.up ℕ)).app I.cocomplex)) ≫
+              (tailCoefficientComparisonIso G J b k).hom := (Category.assoc _ _ _).symm
       change (HomologicalComplex.homologyFunctor D (.up ℤ)
         (b + ((k + 1 : ℕ) : ℤ))).map
           ((α.mapHomologicalComplex (.up ℤ)).app J) ≫

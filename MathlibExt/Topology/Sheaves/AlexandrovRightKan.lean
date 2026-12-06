@@ -51,7 +51,9 @@ instance sheaf_principals_isRightKanExtension (F : TopCat.Sheaf C (TopCat.of X))
       𝟙 ((opOp X ⋙ B.op) ⋙ F.obj) := by
     ext x
     rfl
-  simpa only [Functor.whiskerLeft_id', Category.comp_id, hα, hP] using h
+  have h' : F.obj.IsRightKanExtension (𝟙 ((opOp X ⋙ B.op) ⋙ F.obj)) := by
+    simpa only [Functor.whiskerLeft_id', Category.comp_id, hα] using h
+  exact hP ▸ h'
 
 /-- The native pointwise Kan cone of a sheaf is limiting at every open. -/
 def isLimit_sheafPrincipalKanCone (F : TopCat.Sheaf C (TopCat.of X)) (U : Opens X) :
