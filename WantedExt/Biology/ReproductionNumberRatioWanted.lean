@@ -50,7 +50,8 @@ takes distinct values as `r₁` varies over its domain.
 Sources: N. G. Davies, S. Abbott, R. C. Barnard, et al., "Estimated
 transmissibility and impact of SARS-CoV-2 lineage B.1.1.7 in England", Science
 372 (2021) eabg3055, "Measuring the new variant's growth rate" and Materials and methods,
-"Competitive advantage and increased growth rate", https://doi.org/10.1126/science.abg3055; J. Wallinga,
+"Competitive advantage and increased growth rate", https://doi.org/10.1126/science.abg3055;
+J. Wallinga,
 M. Lipsitch, "How generation intervals shape the relationship between growth
 rates and reproductive numbers", Proc. R. Soc. B 274 (2007) 599–604,
 https://doi.org/10.1098/rspb.2006.3754. -/
