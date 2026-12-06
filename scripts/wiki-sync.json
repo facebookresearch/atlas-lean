@@ -23034,6 +23034,7 @@
 "Cslib.Algorithms.Lean.MultipleChoiceKnapsack.packingTable_eq": "4cb1a21d42478b8e",
 "Cslib.Algorithms.Lean.MultipleChoiceKnapsack.totalValue": "d4fdf2460f810f27",
 "Cslib.Algorithms.Lean.MultipleChoiceKnapsack.totalWeight": "67d32d630c0a450a",
+"Cslib.Algorithms.Lean.Numerical.OnlineNormalizer.computes_softmax_normalizer": "63927b5417b5feda",
 "Cslib.Algorithms.Lean.Numerical.PartialPivotLU.Factors": "174c0cc061636051",
 "Cslib.Algorithms.Lean.Numerical.PartialPivotLU.abs_factor_lower_le_one": "6bef48b8c639f98b",
 "Cslib.Algorithms.Lean.Numerical.PartialPivotLU.columnMax_factor_upper_le": "e27ebe642aad11e9",

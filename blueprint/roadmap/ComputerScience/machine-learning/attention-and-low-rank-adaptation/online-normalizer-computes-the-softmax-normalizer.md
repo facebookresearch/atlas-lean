@@ -8,11 +8,13 @@ Then $m_V = \max_k x_k$ and $d_V = \sum_{j=1}^V e^{x_j - m_V}$. Consequently $e^
 
 The source starts from $m_0 = -\infty$, $d_0 = 0$; its first step gives the values $m_1, d_1$ above, so the statement is the same with real initial values. The statement is about exact real arithmetic; it says nothing about rounding.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Softmax](softmax-attention-basics/softmax.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Softmax](softmax-attention-basics/softmax.md)
 
