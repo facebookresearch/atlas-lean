@@ -9,6 +9,12 @@ Koepke's proof starts from a nonprincipal $\kappa$-complete ultrafilter $U$ on $
 - [Measurable cardinal](../measurable-cardinal.md)
 - [Normal ultrafilter](normal-ultrafilter.md)
 
+## Proof depends on
+
+- [Normal ultrafilter](normal-ultrafilter.md): verify normality of the measure obtained by pushing the given ultrafilter forward.
+
+The construction uses well-foundedness of $<_U$ for a countably complete ultrafilter and a function of $U$-rank exactly $\kappa$ (Koepke, §21, Lemmas 172 and 174).
+
 ## Sources
 
 - P. Koepke, *Set Theory*, lecture notes, University of Bonn, winter semester 2018/19, <https://www.math.uni-bonn.de/ag/logik/teaching/2018WS/set_theory/current_scriptum.pdf>: Section 21, Lemma 170, Definition 171, Lemmas 172 and 174, Definition 175 and Theorem 176, with the proof of the claims (1)–(4) before it.
