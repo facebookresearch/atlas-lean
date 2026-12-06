@@ -58,3 +58,8 @@ example (Y : ι → FiniteEtaleOver X) :
 example (Y : ι → FiniteEtaleOver X) :
     (∐ Y).left ≅ ∐ fun i ↦ (Y i).left :=
   PreservesCoproduct.iso (MorphismProperty.Over.forget finiteEtale ⊤ X ⋙ Over.forget X) Y
+
+-- The finite-morphism lemma needs no étaleness: a `Fin 3` family of finite maps.
+example (Y : Fin 3 → Scheme.{u}) (f : ∀ i, Y i ⟶ X) (hf : ∀ i, IsFinite (f i)) :
+    IsFinite (Sigma.desc f) :=
+  IsFinite.sigmaDesc f hf
