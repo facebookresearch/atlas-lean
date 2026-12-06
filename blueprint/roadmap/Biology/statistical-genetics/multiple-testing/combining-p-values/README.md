@@ -10,7 +10,6 @@
 
 ## Merging Function
 
-- [p-value merging function](is-merging-function.md)
 - [Precise p-value merging function](is-precise-merging-function.md)
 - [Asymptotically precise family of p-value merging functions](is-asymptotically-precise-family.md)
 - [p-value merging functions through the worst case over dependence](is-merging-function-iff-merging-sup-le.md)

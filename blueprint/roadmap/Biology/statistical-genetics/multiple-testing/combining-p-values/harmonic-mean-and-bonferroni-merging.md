@@ -18,6 +18,8 @@ Then $a^H_K M_{-1,K}$ is a precise merging function, $a^H_K \le e \ln K$, and $a
 
 - [p-value merging functions](p-value-merging-function.md)
 - [Merging p-values by generalized means](generalized-mean-merging-functions.md)
+- [Precise p-value merging function](is-precise-merging-function.md)
+- [Asymptotically precise family of p-value merging functions](is-asymptotically-precise-family.md)
 
 ## Expansion
 
