@@ -9,3 +9,4 @@ The exit-path simplicial set retains the direction in which paths leave strata. 
 - [Stratified realization–singular adjunction](stratified-realization-singular-adjunction.md)
 - [Fibres of the exit-path simplicial set](exit-path-stratum-fibre.md)
 - [Equivalences between exit paths](exit-path-equivalence-criterion.md)
+- [Constructible sheaves and singular shape](constructible-sheaf-inputs/README.md)
