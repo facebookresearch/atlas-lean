@@ -22906,6 +22906,7 @@
   "WantedExt/Biology/QuinticHopfWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Neural circuits, dynamics and computation"},
   "WantedExt/Biology/RangeRSIRCriticalProbabilityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/RecombinationLoadWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Fitness landscapes"},
+  "WantedExt/Biology/ReducedCoordinatesWanted": {"to": "Biology/systems-biology", "title": "Stochastic mass action, metabolic control and flux balance"},
   "WantedExt/Biology/ProjectedElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},
   "WantedExt/Biology/SIRDPolicyUnconfoundednessWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "Policy evaluation under stochastic SIRD dynamics"},
   "WantedExt/Biology/PrionCompetitiveExclusionWanted": {"to": "Biology/systems-biology", "title": "Nucleated polymerization models of prion strains"},
