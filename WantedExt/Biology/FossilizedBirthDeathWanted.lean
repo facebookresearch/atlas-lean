@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Data.Set.Operations
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -23,11 +23,12 @@ open MeasureTheory
 speciation rate `λ` and extinction rate `μ`. -/
 noncomputable def netDiversification (lam mu : ℝ) : ℝ := lam - mu
 
-/-- Turnover `ν = μ / λ`, the extinction rate relative to speciation. -/
+/-- Turnover `ν = μ / λ`, the extinction rate relative to speciation (`0` when `λ = 0`, by the
+convention `x / 0 = 0`). -/
 noncomputable def turnover (lam mu : ℝ) : ℝ := mu / lam
 
 /-- Fossil-sampling proportion `s = ψ / (μ + ψ)` for extinction rate `μ`
-and fossil-sampling rate `ψ`. -/
+and fossil-sampling rate `ψ` (`0` when `μ + ψ = 0`, by the convention `x / 0 = 0`). -/
 noncomputable def fossilSamplingProp (mu psi : ℝ) : ℝ := psi / (mu + psi)
 
 /-- Birth–death rate triples `(λ, μ, ψ)` with `λ > μ > 0` and `ψ ≥ 0`,
@@ -46,15 +47,16 @@ noncomputable def diversificationParams (p : ℝ × ℝ × ℝ) : ℝ × ℝ × 
     fossilSamplingProp p.2.1 p.2.2)
 
 /-- Speciation rate recovered from diversification parameters,
-`λ = d / (1 - ν)`. -/
+`λ = d / (1 - ν)` (`0` when `ν = 1`, by the convention `x / 0 = 0`). -/
 noncomputable def speciationOfParams (d nu : ℝ) : ℝ := d / (1 - nu)
 
 /-- Extinction rate recovered from diversification parameters,
-`μ = ν * d / (1 - ν)`. -/
+`μ = ν * d / (1 - ν)` (`0` when `ν = 1`, by the convention `x / 0 = 0`). -/
 noncomputable def extinctionOfParams (d nu : ℝ) : ℝ := nu * d / (1 - nu)
 
 /-- Fossil-sampling rate recovered from diversification parameters,
-`ψ = s * μ / (1 - s)` with `μ` the recovered extinction rate. -/
+`ψ = s * μ / (1 - s)` with `μ` the recovered extinction rate (`0` when `s = 1`, by the
+convention `x / 0 = 0`). -/
 noncomputable def fossilRateOfParams (d nu s : ℝ) : ℝ :=
   s * extinctionOfParams d nu / (1 - s)
 
@@ -69,10 +71,8 @@ For `λ > μ > 0` and `ψ ≥ 0`, the map
 `s = ψ / (μ + ψ)` is a bijection onto
 `(0, ∞) × (0, 1) × [0, 1)`, with inverse
 `λ = d / (1 - ν)`, `μ = ν * d / (1 - ν)` and `ψ = s * μ / (1 - s)`.
-Moreover `s` is the probability that a lineage leaves a fossil sample
-before it goes extinct when only fossil sampling (rate `ψ`) and extinction
-(rate `μ`) compete: for `μ > 0` and `ψ ≥ 0` it equals the competing-exponentials
-integral `∫ t in Set.Ioi 0, ψ * Real.exp (-(μ + ψ) * t)`.
+Moreover, for `μ > 0` and `ψ ≥ 0`, `s` equals the integral
+`∫ t in Set.Ioi 0, ψ * Real.exp (-(μ + ψ) * t)`.
 The full fossilized birth–death process also carries an extant sampling
 probability `ρ ∈ (0, 1]` and an origin time `x₀ > 0`, which play no role
 in this parameterization.
@@ -80,19 +80,13 @@ in this parameterization.
 Source: A. Gavryushkina, T. A. Heath, D. T. Ksepka, T. Stadler, D. Welch,
 A. J. Drummond, "Bayesian total-evidence dating reveals the recent crown
 radiation of penguins", Systematic Biology (2017), Methods, "Modeling the
-Speciation Process", Eq. (2), and Results (diversification parameters and the
-comparison without sampled ancestors),
-https://doi.org/10.1093/sysbio/syw060. -/
+Speciation Process", Eq. (2), which defines `d`, `ν` and `s`; the bijection and its inverse
+follow from these definitions, https://doi.org/10.1093/sysbio/syw060. -/
 public theorem_wanted diversification_bijection :
     Set.BijOn diversificationParams birthDeathDomain diversificationCodomain ∧
       (∀ p ∈ birthDeathDomain, birthDeathRates (diversificationParams p) = p) ∧
       (∀ q ∈ diversificationCodomain,
         diversificationParams (birthDeathRates q) = q) ∧
-      (∀ lam mu psi : ℝ, 0 < mu → mu < lam → 0 ≤ psi →
-        lam = netDiversification lam mu / (1 - turnover lam mu) ∧
-        mu = turnover lam mu * netDiversification lam mu /
-          (1 - turnover lam mu) ∧
-        psi = fossilSamplingProp mu psi * mu / (1 - fossilSamplingProp mu psi)) ∧
       ∀ mu psi : ℝ, 0 < mu → 0 ≤ psi →
         fossilSamplingProp mu psi =
           ∫ t in Set.Ioi (0 : ℝ), psi * Real.exp (-(mu + psi) * t)

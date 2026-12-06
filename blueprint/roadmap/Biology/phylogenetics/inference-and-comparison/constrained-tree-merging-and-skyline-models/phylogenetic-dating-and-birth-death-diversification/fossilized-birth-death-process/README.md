@@ -12,6 +12,7 @@ A tree prior for dated phylogenies of extant and fossil taxa. Lineages speciate 
 - [Extinction Of Params](extinction-of-params.md)
 - [Fossil Rate Of Params](fossil-rate-of-params.md)
 - [Birth Death Rates](birth-death-rates.md)
+- [Fossilized birth–death diversification parameterization, Eq. (2)](diversification-bijection.md)
 - [Fossilized birth–death process and its diversification parameterization](fossilized-birth-death-process-and-its-diversification-parameterization.md)
 - [Total-evidence posterior with stratigraphic age ranges](total-evidence-posterior-with-stratigraphic-age-ranges.md)
 - [Identifiability of the time-dependent fossilized birth–death model](identifiability-of-the-time-dependent-fossilized-birth-death-model.md)
