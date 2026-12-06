@@ -1,3 +1,4 @@
 # Component Energy
 
-Squared factor weights of one component, as required by half-normal priors.
+The sum of the squared weights of column `k` of `W` and row `k` of `H`, the quantity
+the half-normal priors penalize.

@@ -24,13 +24,18 @@ open Cslib.Bioinformatics.MutationalSignatures.ARDNMF
 /-- A trait and its direction: `true` is positive and `false` is negative. -/
 abbrev SignedTrait (T : ℕ) := Fin T × Bool
 
-/-- Effect estimates are already aligned to the disease-risk allele. The sample size is
-the study's mean sample size for each trait, and standard errors are variant-specific. -/
+/-- The association of variant `m` with trait `t`: the z-score `β / se` divided by `√n`,
+where `β` is aligned to the disease-risk allele, `se` is the variant-specific standard error
+and `n` is the study's mean sample size for the trait. The domain is `se > 0` and `n > 0`;
+where `se = 0` or `n ≤ 0` a denominator is `0` and the value is `0`. Udler et al. (2018),
+Materials and methods, "bNMF clustering". -/
 noncomputable def associations {M T : ℕ} (beta se : Fin M → Fin T → ℝ)
     (n : Fin T → ℝ) (m : Fin M) (t : Fin T) : ℝ :=
   (beta m t / se m t) / Real.sqrt (n t)
 
-/-- Positive and negative association columns, indexed separately for each trait. -/
+/-- The sign split of the associations `Z`: for each trait `t`, the positive column
+`max(Z_t, 0)` and the negative column `max(−Z_t, 0)`, that is, the negative z-scores multiplied
+by `−1` and zero otherwise. Udler et al. (2018), Materials and methods, "bNMF clustering". -/
 noncomputable def signSplit {M T : ℕ} (Z : Fin M → Fin T → ℝ)
     (m : Fin M) (d : SignedTrait T) : ℝ :=
   if d.2 then max (Z m d.1) 0 else max (-Z m d.1) 0
@@ -49,23 +54,28 @@ noncomputable def squaredError {M T K : ℕ} (X : Fin M → SignedTrait T → �
     (p : Factors M T K) : ℝ :=
   ∑ m, ∑ d, (X m d - recon p.1 p.2.1 m d) ^ 2
 
-/-- Squared factor weights of one component, as required by half-normal priors. -/
+/-- The sum of the squared weights of column `k` of `W` and row `k` of `H`, the quantity
+the half-normal priors penalize. -/
 noncomputable def componentEnergy {M T K : ℕ} (p : Factors M T K) (k : Fin K) : ℝ :=
   (∑ m, p.1 m k ^ 2) + ∑ d, p.2.1 k d ^ 2
 
-/-- Twice the log-variance coefficient for half-normal factors and an inverse-gamma
-hyperprior of shape `a`: `M + 2T + 2a + 2`. -/
+/-- Twice the log-variance coefficient for `M` variants and `T` traits (`2T` signed-trait
+columns), half-normal factors and an inverse-gamma hyperprior of shape `a`:
+`M + 2T + 2a + 2`. -/
 def relevanceDenominator (M T : ℕ) (a : ℝ) : ℝ :=
   (M : ℝ) + 2 * (T : ℝ) + 2 * a + 2
 
-/-- The half-normal variance update is the existing relevance formula applied to squared
-weights, with inverse-gamma scale `b` and denominator `M + 2T + 2a + 2`. -/
+/-- The updated variance `(‖W_k‖² + ‖H_k‖² + 2b) / (M + 2T + 2a + 2)` for inverse-gamma
+shape `a` and scale `b`: Tan–Févotte's relevance update with the half-normal regulariser
+`‖x‖²/2`. -/
 noncomputable def varianceUpdate {M T K : ℕ} (a b : ℝ) (p : Factors M T K)
     (k : Fin K) : ℝ :=
   relevance (fun m k => p.1 m k ^ 2) (fun k d => p.2.1 k d ^ 2)
     (2 * b) (relevanceDenominator M T a) k
 
-/-- The lower bound of a component's updated variance. -/
+/-- The floor `2b / (M + 2T + 2a + 2)`, Tan–Févotte's `b / c` with `c = (M + 2T)/2 + a + 1`.
+When `M + 2T + 2a + 2 > 0` it bounds the updated variance from below, as the squared weights
+are nonnegative. -/
 noncomputable def varianceFloor (M T : ℕ) (a b : ℝ) : ℝ :=
   2 * b / relevanceDenominator M T a
 
@@ -77,8 +87,9 @@ noncomputable def objective {M T K : ℕ} (X : Fin M → SignedTrait T → ℝ)
     ((componentEnergy p k + 2 * b) / (2 * p.2.2 k) +
       (relevanceDenominator M T a / 2) * Real.log (p.2.2 k))
 
-/-- Conditional half-normal density with only its constant `sqrt(2 / pi)` omitted.
-Its domain is `x ≥ 0`, `lambda > 0`. -/
+/-- Conditional half-normal density `lambda^(-1/2) exp(-x² / (2 lambda))`, with `lambda` the
+variance of the underlying normal and only the constant `sqrt(2 / pi)` omitted. Its domain is
+`x ≥ 0`, `lambda > 0`. -/
 noncomputable def halfNormalKernel (lambda x : ℝ) : ℝ :=
   Real.exp (-x ^ 2 / (2 * lambda) - Real.log lambda / 2)
 
@@ -87,8 +98,9 @@ Its domain is `lambda > 0`, for shape `a > 0` and scale `b > 0`. -/
 noncomputable def inverseGammaKernel (a b lambda : ℝ) : ℝ :=
   Real.exp (-(a + 1) * Real.log lambda - b / lambda)
 
-/-- Gaussian likelihood times conditionally independent half-normal factor priors and
-independent inverse-gamma hyperpriors. Constants independent of the factors are omitted;
+/-- Gaussian likelihood with noise variance `phi`, times conditionally independent
+half-normal factor priors with shared variances `lambda_k` and independent inverse-gamma
+hyperpriors of shape `a` and scale `b`. Constants independent of the factors are omitted;
 the factors range over `Admissible`. -/
 noncomputable def posteriorKernel {M T K : ℕ} (X : Fin M → SignedTrait T → ℝ)
     (phi a b : ℝ) (p : Factors M T K) : ℝ :=
@@ -103,7 +115,8 @@ noncomputable def activeComponents {M T K : ℕ} (a b : ℝ)
   classical
   exact Finset.univ.filter fun k => varianceFloor M T a b < p.2.2 k
 
-/-- Frequency of a surviving cluster count in a finite family of restart fits. -/
+/-- The number of restart fits, in a finite family, whose surviving cluster count is
+`count`. -/
 noncomputable def countFrequency {M T K R : ℕ} (a b : ℝ)
     (runs : Fin R → Factors M T K) (count : ℕ) : ℕ := by
   classical
@@ -117,7 +130,8 @@ noncomputable def topWeights {ι : Type*} [Fintype ι] (q : ℕ) (weight : ι �
   exact Finset.univ.filter fun i => (Finset.univ.filter fun j => weight i < weight j).card < q
 
 /-- Restart fits, the retained restart, and each component's variant and signed-trait
-interpretations. Pruned components have empty interpretations. -/
+interpretations. In an output meeting the specification of `bayesianNMFClustering`, pruned
+components have empty interpretations. -/
 abbrev ClusteringOutput (M T K R : ℕ) :=
   (Fin R → Factors M T K) × Fin R ×
     (Fin K → Finset (Fin M)) × (Fin K → Finset (SignedTrait T))
@@ -128,16 +142,19 @@ errors and positive trait-wise mean study sizes give `Z = (beta / se) / sqrt(n)`
 each trait into positive and negative directions gives nonnegative `X` and recovers `Z`
 exactly by subtraction.
 
-Each realized random initialization in the finite, nonempty family `starts` yields an
-admissible local MAP fit of `X ≈ W H` with objective no greater than its starting value.
+Each realized random initialization in the finite, nonempty family `starts`, with
+nonnegative factors and positive variances, yields an admissible local MAP fit of `X ≈ W H`
+with objective no greater than its starting value.
 Here MAP fits are local optima of the nonconvex posterior, as in the random-restart fitting
 procedure. Gaussian noise has variance `phi > 0`; independent half-normal factor entries
 share variance `lambda_k`, with independent inverse-gamma hyperpriors of shape `a > 0`
 and scale `b > 0`. Up to constants independent of the factors, the posterior is
-`posteriorKernel = exp(-objective)`, where the objective has squared Frobenius loss and
+`posteriorKernel = exp(-objective)`, where the objective has the loss term `SE / (2 phi)`,
+with `SE` the squared Frobenius reconstruction error, and
 `(energy_k + 2b) / (2 lambda_k) + ((M + 2T) / 2 + a + 1) log(lambda_k)` per component.
 
-The variance update uses squared weights in `relevance`. Variances reach their floor
+Each component variance is a fixed point of the relevance update
+`(energy_k + 2b) / (M + 2T + 2a + 2)`. Variances reach their floor
 `2b / (M + 2T + 2a + 2)` precisely for zero components, which are discarded without
 changing the reconstruction. The retained run has a most frequently selected surviving
 cluster count and the greatest posterior among runs with that count. Modal counts and

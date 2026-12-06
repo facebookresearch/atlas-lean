@@ -1,4 +1,5 @@
 # Clustering Output
 
 Restart fits, the retained restart, and each component's variant and signed-trait
-interpretations. Pruned components have empty interpretations.
+interpretations. In an output meeting the specification of `bayesianNMFClustering`, pruned
+components have empty interpretations.
