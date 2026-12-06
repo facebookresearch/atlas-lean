@@ -185,6 +185,29 @@ example : ∃ t : (image f).val.obj (op whole),
   · exact congrArg (fun z : target.val.obj (op rightOpen) ↦
       z ⟨true, by change b ≠ a; decide⟩) (hread true)
 
+/-- The native image section has the prescribed global inclusion, and naturality of that
+inclusion gives the two concrete values on the proper opens. -/
+example : ∃ t : (image f).val.obj (op whole),
+    (image.ι f).val.app (op whole) t = leftIndicator whole ∧
+    ((F.map (image.ι f)).hom.hom.app (op leftOpen)
+      ((image f).val.map (intoWhole false).op t)) ⟨false, by change a ≠ b; decide⟩ = 1 ∧
+    ((F.map (image.ι f)).hom.hom.app (op rightOpen)
+      ((image f).val.map (intoWhole true).op t)) ⟨true, by change b ≠ a; decide⟩ = 0 := by
+  obtain ⟨t, ht, _⟩ := ModuleObj.existsUnique_internalImageSection site scalarSheaf f whole
+    (leftIndicator whole) locallyLiftable
+  have hread (side : Bool) :
+      (image.ι f).val.app (op (branch side)) ((image f).val.map (intoWhole side).op t) =
+        target.val.map (intoWhole side).op (leftIndicator whole) :=
+    (PresheafOfModules.naturality_apply (image.ι f).val (intoWhole side).op t).trans
+      (congrArg (fun s : target.val.obj (op whole) ↦ target.val.map (intoWhole side).op s) ht)
+  refine ⟨t, ht, ?_, ?_⟩
+  · let x : SidesOver leftOpen := ⟨false, by change a ≠ b; decide⟩
+    have hleft : target.val.map (intoWhole false).op (leftIndicator whole) x = 1 := rfl
+    exact (congrArg (fun s : target.val.obj (op leftOpen) ↦ s x) (hread false)).trans hleft
+  · let x : SidesOver rightOpen := ⟨true, by change b ≠ a; decide⟩
+    have hright : target.val.map (intoWhole true).op (leftIndicator whole) x = 0 := rfl
+    exact (congrArg (fun s : target.val.obj (op rightOpen) ↦ s x) (hread true)).trans hright
+
 private abbrev doubled : source ⟶ target := f + f
 
 /-- An odd value on the proper left open is excluded from the actual image of the doubled map. -/
