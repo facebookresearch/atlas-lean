@@ -4,7 +4,8 @@ Continuum determinantal point processes and Fredholm gap probabilities, the GUE 
 
 - [Continuum determinantal point process](continuum-determinantal-point-process.md)
 - [Fredholm determinant formula for gap probabilities of determinantal point processes](fredholm-determinant-gap-probability.md)
-- [GUE Hermite determinantal kernel and the Gaudin–Mehta sine-kernel bulk limit](gue-hermite-kernel-and-gaudin-mehta-sine-limit.md)
+- [Determinantal structure of GUE eigenvalues with the Hermite kernel](gue-hermite-kernel-and-gaudin-mehta-sine-limit.md)
+- [Gaudin–Mehta sine-kernel limit of the GUE kernel at the origin](gaudin-mehta-sine-kernel-limit.md)
 - [Airy kernel and the GUE Tracy–Widom distribution $F_2$](airy-kernel-and-tracy-widom-f2-distribution.md)
 - [Tracy–Widom edge scaling limit for the Gaussian unitary ensemble](gue-edge-scaling-tracy-widom-limit.md)
 - [Edge universality for Wigner matrices (Tracy–Widom $F_1$ and $F_2$)](wigner-edge-universality-tracy-widom.md)

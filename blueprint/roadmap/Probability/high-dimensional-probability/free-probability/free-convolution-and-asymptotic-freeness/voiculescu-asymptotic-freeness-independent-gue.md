@@ -15,7 +15,8 @@ where $s_1, \dots, s_m$ are standard semicircular elements such that $\{s_1\}, \
 - [Free independence](../is-freely-independent.md)
 - [Wigner's semicircle law](../../wigner-s-semicircle-law/wigner-semicircle.md)
 - [The free central limit theorem](../free-central-limit.md)
-- [$C^*$-probability space and Voiculescu's analytic $R$-transform](c-star-probability-space-and-analytic-r-transform.md)
+- [$C^*$-probability space](c-star-probability-space-and-analytic-r-transform.md)
+- [Spectral distribution of a self-adjoint element](spectral-distribution-of-a-self-adjoint-element.md)
 
 ## Proof depends on
 
@@ -23,10 +24,11 @@ where $s_1, \dots, s_m$ are standard semicircular elements such that $\{s_1\}, \
 - [Wigner's semicircle law](../../wigner-s-semicircle-law/wigner-semicircle.md)
 - [The free cumulants of the semicircle law](../free-cumulant-semicircle.md)
 - [Concentration of linear spectral statistics](../../wigner-s-semicircle-law/concentration-trace-lipschitz.md)
-- [$C^*$-probability space and Voiculescu's analytic $R$-transform](c-star-probability-space-and-analytic-r-transform.md)
+- [$C^*$-probability space](c-star-probability-space-and-analytic-r-transform.md)
+- [Spectral distribution of a self-adjoint element](spectral-distribution-of-a-self-adjoint-element.md)
 
 ## Sources
 
 - D. Voiculescu, *Limit laws for random matrices and free products*, Invent. Math. 104 (1991), 201–220, Theorem 2.2, [Springer](https://doi.org/10.1007/BF01245072).
-- G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge Studies in Advanced Mathematics 118, Cambridge University Press (2010), [Cambridge University Press](https://doi.org/10.1017/CBO9780511801334), Chapter 5, Section 5.4, Theorem 5.4.2 and Theorem 5.4.5 (pp. 377–385).
+- G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge Studies in Advanced Mathematics 118, Cambridge University Press (2010), [Cambridge University Press](https://doi.org/10.1017/CBO9780511801334), Chapter 5, Section 5.4, Theorem 5.4.2 and Theorem 5.4.5.
 - J. A. Mingo and R. Speicher, *Free Probability and Random Matrices*, Fields Institute Monographs 35, Springer (2017), [Springer](https://link.springer.com/book/10.1007/978-1-4939-6942-5), Chapter 4, Theorem 4.1.6.

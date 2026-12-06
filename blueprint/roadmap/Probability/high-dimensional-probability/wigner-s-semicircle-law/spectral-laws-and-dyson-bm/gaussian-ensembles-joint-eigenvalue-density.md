@@ -22,5 +22,5 @@ with normalizing constant $Z_{N,\beta} > 0$ evaluated explicitly by Selberg's in
 
 ## Sources
 
-- G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge Studies in Advanced Mathematics 118, Cambridge University Press (2010), [Cambridge University Press](https://doi.org/10.1017/CBO9780511801334), Chapter 2, Section 2.5, Theorem 2.5.2 (p. 71; rescaled by $N^{-1/2}$ from the unnormalized ensemble).
+- G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge Studies in Advanced Mathematics 118, Cambridge University Press (2010), [Cambridge University Press](https://doi.org/10.1017/CBO9780511801334), Chapter 2, Section 2.5, Theorem 2.5.2 (rescaled by $N^{-1/2}$ from the unnormalized ensemble).
 - T. Tao, *Topics in Random Matrix Theory*, Graduate Studies in Mathematics 132, American Mathematical Society (2012), [AMS](https://doi.org/10.1090/gsm/132), Chapter 2, Section 2.6, Proposition 2.6.2.

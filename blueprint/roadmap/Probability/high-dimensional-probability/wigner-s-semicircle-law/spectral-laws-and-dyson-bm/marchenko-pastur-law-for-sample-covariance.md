@@ -13,13 +13,14 @@ Let $\mu_{S_n} = p_n^{-1} \sum_{i=1}^{p_n} \delta_{\lambda_i(S_n)}$ be the empir
 ## Depends on
 
 - [Empirical spectral measure of a Hermitian matrix](../empirical-spectral-measure-herm.md)
-- [Stieltjes transform, Stieltjes–Perron inversion, and weak-convergence criterion](stieltjes-transform-and-inversion.md)
+- [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md)
 - [Marchenko–Pastur distribution and its Stieltjes transform](marchenko-pastur-distribution.md)
 
 ## Proof depends on
 
 - [Empirical spectral measure of a Hermitian matrix](../empirical-spectral-measure-herm.md)
-- [Stieltjes transform, Stieltjes–Perron inversion, and weak-convergence criterion](stieltjes-transform-and-inversion.md)
+- [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md)
+- [Stieltjes–Perron inversion and the weak-convergence criterion](stieltjes-perron-inversion-and-weak-convergence.md)
 - [Marchenko–Pastur distribution and its Stieltjes transform](marchenko-pastur-distribution.md)
 
 ## Sources

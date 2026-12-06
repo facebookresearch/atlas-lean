@@ -19,7 +19,8 @@ with $F_1$ for real symmetric and $F_2$ for complex Hermitian ensembles, matchin
 ## Proof depends on
 
 - [Wigner's semicircle law via the Stieltjes transform and Schur complement](../../high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/semicircle-law-via-stieltjes-transform.md)
-- [Non-collision of Dyson Brownian motion and matrix Brownian motion eigenvalues](../../high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/dyson-non-collision-and-matrix-brownian-motion.md)
+- [Strong well-posedness and non-collision of Dyson Brownian motion](../../high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/dyson-non-collision-and-matrix-brownian-motion.md)
+- [Eigenvalues of matrix Brownian motion follow Dyson Brownian motion](../../high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/dyson-brownian-motion-of-matrix-eigenvalues.md)
 - [Tracy–Widom edge scaling limit for the Gaussian unitary ensemble](gue-edge-scaling-tracy-widom-limit.md)
 
 ## Expansion

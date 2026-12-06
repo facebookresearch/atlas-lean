@@ -25,4 +25,4 @@ $$
 ## Sources
 
 - J. B. Hough, M. Krishnapur, Y. Peres, and B. Virág, *Zeros of Gaussian Analytic Functions and Determinantal Point Processes*, University Lecture Series 51, American Mathematical Society (2009), [AMS](https://doi.org/10.1090/ulect/051), Chapter 4, Section 4.2, Proposition 4.2.15.
-- G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge Studies in Advanced Mathematics 118, Cambridge University Press (2010), [Cambridge University Press](https://doi.org/10.1017/CBO9780511801334), Chapter 3, Section 3.4, Lemma 3.4.5.
+- G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge Studies in Advanced Mathematics 118, Cambridge University Press (2010), [Cambridge University Press](https://doi.org/10.1017/CBO9780511801334), Chapter 4, Section 4.2, Lemma 4.2.16 (with all $z_\ell = 0$; for the GUE kernel, Chapter 3, Section 3.2, Lemma 3.2.4).

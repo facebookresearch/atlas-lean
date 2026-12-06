@@ -11,12 +11,14 @@ $$
 ## Depends on
 
 - [Empirical spectral measure of a Hermitian matrix](../empirical-spectral-measure-herm.md)
-- [Logarithmic potential and Girko's Hermitization method](logarithmic-potential-and-girko-hermitization.md)
+- [Logarithmic potential of a planar probability measure](logarithmic-potential-and-girko-hermitization.md)
 
 ## Proof depends on
 
 - [Empirical spectral measure of a Hermitian matrix](../empirical-spectral-measure-herm.md)
-- [Logarithmic potential and Girko's Hermitization method](logarithmic-potential-and-girko-hermitization.md)
+- [Logarithmic potential of a planar probability measure](logarithmic-potential-and-girko-hermitization.md)
+- [Girko's Hermitization identity](girko-hermitization-identity.md)
+- [The logarithmic potential recovers its measure](laplacian-of-the-logarithmic-potential.md)
 - [Marchenko–Pastur theorem for sample covariance matrices](marchenko-pastur-law-for-sample-covariance.md)
 
 ## Expansion

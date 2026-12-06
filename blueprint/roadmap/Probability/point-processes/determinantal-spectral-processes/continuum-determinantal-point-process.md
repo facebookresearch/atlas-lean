@@ -12,8 +12,7 @@ By the Macchi–Soshnikov existence theorem, if the integral operator $\mathcal{
 
 ## Depends on
 
-- [Finite positive-contraction determinantal laws are strongly Rayleigh](../determinantal-and-rayleigh-laws/finite-positive-contraction-law.md)
-- [A unique determinantal law for a countable positive-contraction kernel](../determinantal-and-rayleigh-laws/countable-positive-contraction-law.md)
+None.
 
 ## Proof depends on
 
