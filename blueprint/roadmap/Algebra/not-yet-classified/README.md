@@ -292,3 +292,6 @@ Topics added since this subject's fields were last revised.
 ## Additional APIs
 
 - [Finite Cuntz families by binary leaf splitting](finite/README.md)
+
+- [Universe Scalar Restriction](universe-scalar-restriction/README.md)
+- [Universe Tensor Exactness](universe-tensor-exactness/README.md)

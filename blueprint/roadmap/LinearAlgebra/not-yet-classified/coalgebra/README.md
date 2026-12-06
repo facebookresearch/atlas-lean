@@ -1,0 +1,15 @@
+# Coalgebra
+
+- [Signed Insertion](../../multilinear-algebra/the-exterior-coproduct-and-its-counit/signed-insertion.md)
+- [Signed Insertion comp self](../../multilinear-algebra/the-exterior-coproduct-and-its-counit/signed-insertion-comp-self.md)
+- [Coproduct](../../multilinear-algebra/the-exterior-coproduct-and-its-counit/coproduct.md)
+- [Coproduct ι mul](../../multilinear-algebra/the-exterior-coproduct-and-its-counit/coproduct-mul.md)
+- [Augmentation](augmentation.md)
+- [Tensor Parity](../../multilinear-algebra/the-exterior-coproduct-and-its-counit/tensor-parity.md)
+- [Coproduct involute](../../multilinear-algebra/the-exterior-coproduct-and-its-counit/coproduct-involute.md)
+- [Coproduct coassoc apply](../../multilinear-algebra/the-exterior-coproduct-and-its-counit/coproduct-coassoc-apply.md)
+- [Augmentation r Tensor coproduct](../../multilinear-algebra/the-exterior-coproduct-and-its-counit/r-tensor-algebra-map-inv-coproduct.md)
+- [Augmentation l Tensor coproduct](../../multilinear-algebra/the-exterior-coproduct-and-its-counit/l-tensor-algebra-map-inv-coproduct.md)
+- [Ι is Primitive](../../multilinear-algebra/the-exterior-coproduct-and-its-counit/is-primitive.md)
+- [Involute map apply](../../multilinear-algebra/the-exterior-coproduct-and-its-counit/involute-map-apply.md)
+- [Coproduct naturality](../../multilinear-algebra/the-exterior-coproduct-and-its-counit/coproduct-naturality.md)
