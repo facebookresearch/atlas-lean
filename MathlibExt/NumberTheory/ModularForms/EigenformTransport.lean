@@ -209,8 +209,8 @@ theorem tensorToForm_injective [NeZero N] [IsDomain O] [IsPrincipalIdealRing O]
 `q`-coefficients. -/
 theorem qCoeff_sub (f g : ModularForm (Gamma1 N) k) (n : ℕ) :
     qCoeff ⇑(f - g) n = qCoeff f n - qCoeff g n := by
-  rw [sub_eq_add_neg, ← neg_one_smul ℂ g, DeligneSerre67.qCoeff_add, qCoeff_smul]
-  ring
+  simp only [qCoeff, FunLike.coe_sub,
+    ModularForm.qExpansion_sub one_pos (one_mem_strictPeriods_Gamma1 N) f g, map_sub]
 
 /-- Let `R ⊆ ℂ` be a discrete valuation ring and `g ≠ 0` a modular form on `Γ₁(N)` of weight `k`
 with every `q`-coefficient in `R`. Then there is `c ≠ 0` in `ℂ` such that every `q`-coefficient of
