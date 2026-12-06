@@ -24,10 +24,6 @@ satisfy $X_1 - X_2 = G$ and produce identical projections $A x_1 = A x_2 = (1, 1
 
 - [Two-by-two orthogonal projection operator](two-by-two-orthogonal-projection-operator.md)
 
-## Remarks
-
-Derived here, not stated in the sources: for any positive incident photon intensities $I_0 \in \mathbb{R}_{>0}^4$, the induced independent-Poisson [photon observation law](../photon-observation-law/photon-law.md) is not injective on $\mathbb{R}_{\ge 0}^4$, by [non-identification from a kernel direction](../photon-observation-law/photon-not-identify-of-kernel.md) with $x = x_1$ and $v = -g$.
-
 ## Sources
 
 - G. T. Herman and A. Kuba (eds.), *Discrete Tomography: Foundations, Algorithms, and Applications*, Birkhäuser (1999), Chapter 1 (Ryser switching component $\begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix}$ and non-uniqueness from two orthogonal projections), <https://doi.org/10.1007/978-1-4612-1568-4>.
