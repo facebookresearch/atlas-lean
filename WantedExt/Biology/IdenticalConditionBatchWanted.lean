@@ -17,11 +17,12 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 namespace WantedExt.Biology.IdenticalConditionBatchWanted
 
 /-- In a finite-sample additive model, the three real design columns are ordered as intercept,
-condition and batch, and fitted means are `X.mulVec β`. If the intercept column is `1` and the
-condition and batch columns are identical, the design matrix has rank less than three.
-Moreover, every nonzero transfer `t` from the batch coefficient to the condition coefficient
-preserves all fitted means, keeps the intercept fixed, and changes both separate coefficients.
-Thus the condition and batch effects cannot be separately identified.
+condition and batch, and the linear predictor (the mean on the model's scale) is `X.mulVec β`.
+If the intercept column is `1` and the condition and batch columns are identical, the design
+matrix has rank less than three. Moreover, every nonzero transfer `t` from the batch coefficient
+to the condition coefficient preserves the linear predictor at every sample, keeps the
+intercept fixed, and changes both separate coefficients. Thus the condition and batch effects
+cannot be separately identified.
 
 Sources: Love, Anders and Huber, DESeq2 1.46.0, "Model matrix not full rank", subsection
 "Linear combinations"
