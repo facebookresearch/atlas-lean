@@ -2,7 +2,9 @@
 
 A symmetric cipher has *plaintext integrity* if every efficient adversary with an encryption oracle wins the following game with negligible probability: it outputs a ciphertext $c$ whose decryption is a message $m \ne \bot$ that was never submitted to the encryption oracle. This is weaker than ciphertext integrity, which also counts new ciphertexts of previously encrypted messages.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Ciphertext integrity](../../security-games/generic-security-games/ctxt-game.md)
 - [Private-key encryption scheme](../../security-games/generic-security-games/symm-enc-scheme.md)
