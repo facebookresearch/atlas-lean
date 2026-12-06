@@ -17,7 +17,7 @@ public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 # Profile-likelihood confidence sets and profile-wise prediction sets
 
 Normalized and profile log-likelihoods, the full-likelihood and profile
-confidence sets, and the full-likelihood, profile-wise and PWA prediction sets,
+confidence sets, and the full-likelihood and profile-wise prediction sets,
 with the coverage-transfer proposition for the full-likelihood prediction set.
 -/
 
@@ -28,8 +28,8 @@ namespace WantedExt.Biology.ProfileLikelihoodPredictionWanted
 open MeasureTheory
 
 /-- Normalized log-likelihood `ℓ̂(θ; y) = ℓ(θ; y) - sup ℓ(·; y)`: the log-likelihood
-at `θ` minus its supremum over the parameter space. The page assumes this supremum
-is finite; `sSup` totalizes the definition off that hypothesis. -/
+at `θ` minus its supremum over the parameter space, where the supremum of a set that is
+not bounded above is read as `0`. -/
 noncomputable def normLogLik {Psi Om Y : Type*} (logLik : (Psi × Om) → Y → ℝ)
     (y : Y) (th : Psi × Om) : ℝ :=
   logLik th y - sSup (Set.range (fun th' => logLik th' y))
@@ -47,9 +47,8 @@ noncomputable def profileAttainers {Psi Om Y : Type*} (logLik : (Psi × Om) → 
     (y : Y) (psi : Psi) : Set Om :=
   {om | normLogLik logLik y (psi, om) = profileLogLik logLik y psi}
 
-/-- Likelihood threshold `ℓ* = -Δ / 2`, where `Δ` is the `q`-quantile of the
-chi-squared distribution on the relevant degrees of freedom. Mathlib has no
-chi-squared distribution, so the quantile is taken as a parameter. -/
+/-- Likelihood threshold `ℓ* = -Δ / 2` for a real `Δ`. In the source, `Δ` is the
+`q`-quantile of the chi-squared distribution on the relevant degrees of freedom. -/
 noncomputable def likThreshold (Delta : ℝ) : ℝ := -Delta / 2
 
 /-- Full-likelihood confidence set `C_q(y) = {θ : ℓ̂(θ; y) ≥ ℓ*_p}`. -/
@@ -78,12 +77,6 @@ noncomputable def profilePredSet {Psi Om Y α : Type*} (logLik : (Psi × Om) →
   {z : α | ∃ psi om, psi ∈ profileConfSet logLik y lstar ∧
     om ∈ profileAttainers logLik y psi ∧ f (psi, om) = z}
 
-/-- Profile-wise analysis (PWA) prediction set: the union over a family of interest
-parameters, each member the profile-wise prediction set of one partition (for
-instance all pairs of components). The partitions are heterogeneous, so the family
-is given as sets. -/
-def pwaPredSet {J α : Type*} (S : J → Set α) : Set α := ⋃ j, S j
-
 /-- **Coverage transfer for the full-likelihood prediction set.** For every
 data-generating parameter `th0`, the prediction set covers the true prediction at
 least as often as the confidence set covers the true parameter:
@@ -91,10 +84,7 @@ least as often as the confidence set covers the true parameter:
 has, with no identifiability hypothesis; it gives nominal coverage `q` only where
 `C_q` itself has coverage at least `q`, as Wilks' theorem provides asymptotically
 under its regularity conditions. The prediction set is nonempty whenever a maximum
-likelihood estimate exists, since then the estimate lies in `C_q`; this uses that
-the chi-squared quantile is nonnegative (`0 ≤ DeltaP`), which the page leaves
-implicit. No measurability hypothesis is needed: Mathlib measures are monotone on
-all sets.
+likelihood estimate exists and `0 ≤ DeltaP`, since then the estimate lies in `C_q`.
 
 Source: M. J. Simpson and O. J. Maclaren, "Making predictions using poorly
 identified mathematical models", Bulletin of Mathematical Biology (2024),
