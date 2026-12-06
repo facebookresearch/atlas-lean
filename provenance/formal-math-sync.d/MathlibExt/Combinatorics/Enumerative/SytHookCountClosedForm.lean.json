@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/SytHookCountClosedForm.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5831a110ab30536144743816f8528fb167b78a3eed40894cf357e443c414d843", "rationale": "Prove Chen’s hook tableau closed formula from the adjusted Motzkin generating function, Catalan ballot coefficients, and parity reindexing; move the original wanted declaration without changing its statement or docstring."}
+  ]
+}

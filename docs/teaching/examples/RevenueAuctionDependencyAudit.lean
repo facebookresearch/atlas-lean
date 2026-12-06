@@ -1,0 +1,141 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+import MathlibExt.GameTheory.MechanismDesign.AllocationLottery
+import MathlibExt.GameTheory.MechanismDesign.CyclicImplementability
+import MathlibExt.GameTheory.MechanismDesign.FiniteBundleRevenue
+import MathlibExt.GameTheory.MechanismDesign.FiniteIndependentGoodsRevenue
+import MathlibExt.GameTheory.MechanismDesign.FiniteMenuChoice
+import MathlibExt.GameTheory.MechanismDesign.FiniteMonopolyRevenue
+import MathlibExt.GameTheory.MechanismDesign.FiniteRevenueCertificate
+import MathlibExt.GameTheory.MechanismDesign.FiniteRevenueCertificate.ThreeType
+import MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram
+import MathlibExt.GameTheory.MechanismDesign.FiniteSupportMenuRevenue
+import MathlibExt.GameTheory.MechanismDesign.IndependentGoodsRevenue
+import MathlibExt.GameTheory.MechanismDesign.MeasurableSellingMechanism
+import MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue
+import MathlibExt.GameTheory.MechanismDesign.ScalarSellingRevenue
+import MathlibExt.GameTheory.MechanismDesign.SocialChoiceMonotonicity
+import MathlibExt.GameTheory.MechanismDesign.TaxationPrinciple
+import MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue
+import MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.ScalarBenchmarks
+import MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.TwoBidder
+import MathlibExt.GameTheory.MechanismDesign.TwoGoodPrices
+
+/-! # Transitive axiom audit for the revenue-auction proof matrix -/
+
+#print axioms MathlibExt.GameTheory.MechanismDesign.AllocationLottery.exists_same_marginals_different_expectedValue
+#print axioms MathlibExt.GameTheory.MechanismDesign.AllocationLottery.expectedValue_iConvexComb
+#print axioms MathlibExt.GameTheory.MechanismDesign.AllocationLottery.expectedValue_ofAdditive
+#print axioms MathlibExt.GameTheory.MechanismDesign.AllocationLottery.expectedValue_single
+#print axioms MathlibExt.GameTheory.MechanismDesign.AllocationLottery.sum_marginal_le_one
+#print axioms MathlibExt.GameTheory.MechanismDesign.BundleValuation.ofAdditive
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteBundleRevenue.brev_le_opt
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteBundleRevenue.srev_le_opt
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteBundleRevenue.srev_ofAdditive
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteMenu.direct_hasTaxationMenus
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteMenu.direct_isDominantStrategyIncentiveCompatible
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteMenu.direct_utility_nonneg
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteMenu.payment_le_select_of_utility_eq
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteMenu.select_eq_iff
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteMonopolyRevenue.allocation_monotone
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteMonopolyRevenue.exists_optimal_postedMechanism
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteMonopolyRevenue.exists_optimal_postedPrice
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteMonopolyRevenue.exists_threshold_mixture_bound
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteMonopolyRevenue.expectedPayment_le_of_postedRevenue_le
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteMonopolyRevenue.expectedPayment_postedPayment
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteMonopolyRevenue.fixedRivals_incentiveCompatible
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteMonopolyRevenue.postedPrice_incentiveCompatible
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteMonopolyRevenue.postedRevenue
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.UpperCertificate
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.UpperCertificate.objective_le_bound
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.bayesOPT
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.bayesRows_eq_zero_of_sliceMass_eq_zero
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.bayes_isGreatest_of_certificate
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.conditionalWeight_probability
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.exPostOPT
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.exPost_isGreatest_of_certificate
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.exists_bayesFeasible_revenue_iff
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.exists_exPostFeasible_revenue_iff
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.ofMechanism_toMechanism
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.toMechanism
+#print axioms MathlibExt.GameTheory.MechanismDesign.FiniteRevenueProgram.utilityRow_apply
+#print axioms MathlibExt.GameTheory.MechanismDesign.MeasurableSellingMechanism.coe_optimalRevenue
+#print axioms MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.Menu.exists_compress_of_ae_mem
+#print axioms MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.Menu.revenue_le
+#print axioms MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.bundleRevenue_twoAxisLaw
+#print axioms MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.deterministicRevenue_le
+#print axioms MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.exists_menu_dominating_payment_on
+#print axioms MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.iSup_expectedRevenue_eq_menuRevenue_of_ae_mem
+#print axioms MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.menuRevenue_le
+#print axioms MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.menuRevenue_one
+#print axioms MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.menuRevenue_twoAxisLaw
+#print axioms MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.optimalRevenue_eq_menuRevenue_of_ae_mem
+#print axioms MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.price_le_bundleValue_of_isChoice
+#print axioms MathlibExt.GameTheory.MechanismDesign.MenuSizeRevenue.twoAxisLaw_approaches_two
+#print axioms MathlibExt.GameTheory.MechanismDesign.SocialChoiceMonotonicity.IsCyclicallyMonotone
+#print axioms MathlibExt.GameTheory.MechanismDesign.SocialChoiceMonotonicity.IsCyclicallyMonotone.exists_dsic
+#print axioms MathlibExt.GameTheory.MechanismDesign.SocialChoiceMonotonicity.IsCyclicallyMonotone.isWeaklyMonotone
+#print axioms MathlibExt.GameTheory.MechanismDesign.SocialChoiceMonotonicity.isCyclicallyMonotone_iff_bounded_cycles
+#print axioms MathlibExt.GameTheory.MechanismDesign.SocialChoiceMonotonicity.isCyclicallyMonotone_iff_exists_dsic
+#print axioms MathlibExt.GameTheory.MechanismDesign.SocialChoiceMonotonicity.isCyclicallyMonotone_of_dsic
+#print axioms MathlibExt.GameTheory.MechanismDesign.Taxation.payment_eq_of_outcome_eq
+#print axioms MathlibExt.GameTheory.MechanismDesign.Taxation.taxationPrinciple_iff
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.bayesOPT_eq
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.brev
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.brev_le
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.brev_lt_physical
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.bundle_auction_le
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.bundle_auction_lt_physical
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.bundle_first_le
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.bundle_optimum
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.bundle_second_le
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.bundle_slice_le
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.charge
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.chosen_beats
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.deterministic_revenue
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.exPostOPT_eq
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.gets
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.item_first_le
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.item_second_le
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.item_slice_le
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.jointAverage_flip
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.jointMass
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.jointMass_sum
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.lotteryPoint_lt_opt
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.lottery_revenue
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.mean_leftoverCount
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.offer_truthful
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.optimal_revenue
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.physical_dsic
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.physical_gap
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.physical_no_double
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.physical_realized_ir
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.physical_revenue
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.physical_second_revenue
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.revenueCertificate
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.revenueCertificate_bound
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.revenue_le
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.separate_auction_le
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.separate_auction_lt_physical
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.separate_optimum
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.srev
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.srev_le
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.srev_lt_physical
+#print axioms MathlibExt.GameTheory.MechanismDesign.ThreeTypeRevenue.utility_table
+#print axioms MathlibExt.GameTheory.MechanismDesign.TwoGoodPrices.exists_greatest_bundle
+#print axioms MathlibExt.GameTheory.MechanismDesign.TwoGoodPrices.exists_greatest_separate
+#print axioms MathlibExt.GameTheory.MechanismDesign.TwoGoodPrices.separate_eq_marginal_sum
+#print axioms MathlibExt.GameTheory.MechanismDesign.disjoint_allocationBundle
+#print axioms MathlibExt.GameTheory.MechanismDesign.finite_iSup_expectedRevenue_prod_le_two_separateRevenue
+#print axioms MathlibExt.GameTheory.MechanismDesign.finite_optimalRevenue_prod_le_two_separateRevenue
+#print axioms MathlibExt.GameTheory.MechanismDesign.firstGoodSlice
+#print axioms MathlibExt.GameTheory.MechanismDesign.iSup_expectedRevenue_prod_le_two_separateRevenue
+#print axioms MathlibExt.GameTheory.MechanismDesign.optimalRevenue_prod_le_two_separateRevenue
+#print axioms MathlibExt.GameTheory.MechanismDesign.scalar_optimalRevenue_eq_monopolyRevenue
+#print axioms MathlibExt.GameTheory.MechanismDesign.separateRevenue_eq_add
+#print axioms MathlibExt.GameTheory.MechanismDesign.twoGood_marginals_realizable

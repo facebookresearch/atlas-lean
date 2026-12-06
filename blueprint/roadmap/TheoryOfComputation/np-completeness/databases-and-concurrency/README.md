@@ -15,6 +15,7 @@ Relational database design and querying (keys, prime attributes, normal forms, c
 - [Containment of unions of conjunctive queries](containment-of-unions-of-conjunctive-queries/README.md)
 - [k-anonymity](k-anonymity/README.md)
 - [Minimum cardinality key](minimum-cardinality-key/README.md)
+- [Relational database design and query problems](relational-database-design-and-query-problems/README.md)
 - [Storage, registers and deadlock](storage-registers-and-deadlock/README.md)
 
 - [Keys of a relation instance](keys-of-a-relation-instance/README.md)

@@ -320,6 +320,14 @@ lemma dBasic_algebraMap (g : A) (a : A) :
   exact KaehlerDifferential.dOfLocalization_algebraMap (R := R)
     (ht := (inferInstance : IsLocalizedModule.Away g (toOpenₗ f g))) g (toOpenₗ f g) a
 
+/-- Restriction along an inclusion `V ≤ U` of opens of `Spec A` sends the image of `a : A` in
+`Γ(Spec A, U)` to its image in `Γ(Spec A, V)`. -/
+private lemma presheaf_map_algebraMap {U V : (Spec A).Opens} (h : V ≤ U) (a : A) :
+    (Spec A).presheaf.map (homOfLE h).op (algebraMap A Γ(Spec A, U) a) =
+      algebraMap A Γ(Spec A, V) a := by
+  exact ConcreteCategory.congr_hom
+    (StructureSheaf.algebraMap_self_map (R := ↥A) (op V) (op U) (homOfLE h).op) a
+
 lemma dBasic_naturality {g g' : A} (j : bo g' ⟶ bo g) (s : Γ(Spec A, bo g)) :
     (tildeΩ f).presheaf.map j.op (dBasic f g s) = dBasic f g' ((Spec A).presheaf.map j.op s) := by
   let := f.hom.toAlgebra
@@ -334,12 +342,7 @@ lemma dBasic_naturality {g g' : A} (j : bo g' ⟶ bo g) (s : Γ(Spec A, bo g)) :
     (ht' := (inferInstance : IsLocalizedModule.Away g' (toOpenₗ f g'))) g (toOpenₗ f g)
     (toOpenₗ f g') ((Spec A).presheaf.map j.op).hom ?_ ((tildeΩ f).presheaf.map j.op).hom ?_ ?_
     (Scheme.Modules.isSMulRegular_of_le_basicOpen j.le) s
-  · intro a
-    change (((ΓSpecIso A).inv ≫ (Spec A).presheaf.map (homOfLE le_top).op) ≫
-      (Spec A).presheaf.map j.op) a =
-        ((ΓSpecIso A).inv ≫ (Spec A).presheaf.map (homOfLE le_top).op) a
-    rw [Category.assoc, ← Functor.map_comp]
-    rfl
+  · exact presheaf_map_algebraMap j.le
   · intro s n
     exact (tildeΩ f).val.map_smul j.op s n
   · intro x
@@ -383,13 +386,17 @@ lemma dSheaf_restrict (U : (Spec A).Opens) (g : A) (h : bo g ≤ U) (s : Γ(Spec
   rw [← dSheaf_app_bo]
   exact (congr($((dSheaf f).naturality (homOfLE h).op).hom s)).symm
 
+/-- Every point `p` of an open `U` of `Spec A` lies in a basic open `D(g) ≤ U`. -/
+private lemma exists_bo_le {U : (Spec A).Opens} {p : Spec A} (hp : p ∈ U) :
+    ∃ g : A, p ∈ bo g ∧ bo g ≤ U := by
+  exact Set.exists_range_iff.mp (Opens.isBasis_iff_nbhd.mp isBasis_bo hp)
+
 lemma tildeΩ_ext {U : (Spec A).Opens} {x y : Γ(tildeΩ f, U)}
     (h : ∀ (g : A) (hg : bo g ≤ U), (tildeΩ f).presheaf.map (homOfLE hg).op x =
       (tildeΩ f).presheaf.map (homOfLE hg).op y) : x = y := by
   apply TopCat.Presheaf.IsSheaf.section_ext (tildeΩ f).isSheaf
   intro p hp
-  obtain ⟨_, ⟨_, ⟨g, rfl⟩, rfl⟩, hpg, hgU : bo g ≤ U⟩ :=
-    isBasis_bo.exists_subset_of_mem_open hp U.2
+  obtain ⟨g, hpg, hgU⟩ := exists_bo_le hp
   exact ⟨bo g, hgU, hpg, h g hgU⟩
 
 -- The derivation `𝒪_{Spec A} → Ω[A⁄R]^~`, vanishing on `R`.
@@ -469,8 +476,7 @@ instance isLocallyInjective_mT :
   equalizerSieve_mem {U} x y hxy := by
     rw [Opens.mem_grothendieckTopology]
     intro p hp
-    obtain ⟨_, ⟨_, ⟨g, rfl⟩, rfl⟩, hpg, hgU : bo g ≤ U.unop⟩ :=
-      isBasis_bo.exists_subset_of_mem_open hp U.unop.2
+    obtain ⟨g, hpg, hgU⟩ := exists_bo_le hp
     refine ⟨bo g, homOfLE hgU, ?_, hpg⟩
     apply (mT_app_bo_bijective f g).1
     have h1 := PresheafOfModules.naturality_apply (mT f) (homOfLE hgU).op x
@@ -483,8 +489,7 @@ instance isLocallySurjective_mT :
   imageSieve_mem {U} t := by
     rw [Opens.mem_grothendieckTopology]
     intro p hp
-    obtain ⟨_, ⟨_, ⟨g, rfl⟩, rfl⟩, hpg, hgU : bo g ≤ U⟩ :=
-      isBasis_bo.exists_subset_of_mem_open hp U.2
+    obtain ⟨g, hpg, hgU⟩ := exists_bo_le hp
     refine ⟨bo g, homOfLE hgU, ?_, hpg⟩
     obtain ⟨s, hs⟩ := (mT_app_bo_bijective f g).2 ((tildeΩ f).presheafOfModulesOfCommRing.map
       (homOfLE hgU).op t)
@@ -562,14 +567,7 @@ lemma dSheaf_top_algebraMap (a : A) :
   apply tildeΩ_ext
   intro g hg
   rw [dSheaf_restrict]
-  have : (Spec A).presheaf.map (homOfLE hg).op (algebraMap A Γ(Spec A, ⊤) a) =
-      algebraMap A Γ(Spec A, bo g) a := by
-    change (((ΓSpecIso A).inv ≫ (Spec A).presheaf.map (homOfLE le_top).op) ≫
-      (Spec A).presheaf.map (homOfLE hg).op) a =
-        ((ΓSpecIso A).inv ≫ (Spec A).presheaf.map (homOfLE le_top).op) a
-    rw [Category.assoc, ← Functor.map_comp]
-    rfl
-  rw [this, dBasic_algebraMap]
+  rw [presheaf_map_algebraMap hg, dBasic_algebraMap]
   exact (congr($(tilde.toOpen_res (CommRingCat.KaehlerDifferential f) _ _ (homOfLE hg)).hom
     (CommRingCat.KaehlerDifferential.d a))).symm
 
@@ -612,10 +610,7 @@ lemma kaehlerSpecΓIso_hom_d (a : A) :
       ((Spec.map f).kaehlerDerivation.d (X := op ⊤) ((ΓSpecIso A).inv a)) =
         CommRingCat.KaehlerDifferential.d (f := f) a := by
   have h1 : (ΓSpecIso A).inv a = algebraMap A Γ(Spec A, ⊤) a := by
-    rw [IsAffineOpen.algebraMap_Spec_obj]
-    change _ = ((Spec A).presheaf.map (𝟙 _)) _
-    rw [CategoryTheory.Functor.map_id]
-    rfl
+    exact ConcreteCategory.congr_hom (Scheme.ΓSpecIso_inv A) a
   have h2 : (Spec.map f).kaehlerDerivation.d (X := op ⊤) ((ΓSpecIso A).inv a) =
       (unitη f).app (op ⊤) (CommRingCat.KaehlerDifferential.d ((ΓSpecIso A).inv a)) :=
     (Hom.kaehlerDerivation_d (Spec.map f) ⊤ _).trans rfl

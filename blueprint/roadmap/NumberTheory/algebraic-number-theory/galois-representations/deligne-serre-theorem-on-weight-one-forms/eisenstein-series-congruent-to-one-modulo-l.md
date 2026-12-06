@@ -15,7 +15,7 @@ $(k + n, \varepsilon)$ on $\Gamma_0(N)$ with coefficients in $\mathcal{O}_\lambd
 coefficient by coefficient, and its weight satisfies $k + n \equiv k \pmod{\ell - 1}$.
 
 This is the step 6.9 of Deligne–Serre's proof of
-[the representations modulo λ attached to eigenforms modulo λ](representations-mod-lambda-of-eigenforms-mod-lambda.md),
+[the representations modulo λ attached to eigenforms modulo λ](proof-of-the-representations-mod-lambda/representations-mod-lambda-of-eigenforms-mod-lambda.md),
 which brings a form of weight $1$ to weight $1 + n \ge 2$ without changing it modulo $\lambda$ or changing $k$ modulo
 $\ell - 1$; they cite Swinnerton-Dyer for the congruence $E_n \equiv 1 \pmod{\ell}$.
 
@@ -36,6 +36,9 @@ $\ell \in \mathfrak{m}_\lambda$, the maximal ideal of $\mathcal{O}_\lambda$, eac
 $\mathfrak{m}_\lambda$, so this coefficient lies in $\mathcal{O}_\lambda$ and is congruent to $a_m$ modulo $\lambda$.
 Finally $k + n \equiv k \pmod{\ell - 1}$ since $\ell - 1 \mid n$.
 
+The argument uses of $\mathcal{O}_\lambda$ only that it is a local subring of $\mathbb{C}$ whose maximal ideal contains
+$\ell$, and the second assertion holds for every such ring $\mathcal{O}$ in place of $\mathcal{O}_\lambda$.
+
 ## Depends on
 
 - [Modular forms of type (k, ε) on Γ₀(N)](modular-forms-of-type-k-epsilon.md), for the forms $f$ and $f \cdot E_n$ of types $(k, \varepsilon)$ and $(k + n, \varepsilon)$
@@ -43,17 +46,6 @@ Finally $k + n \equiv k \pmod{\ell - 1}$ since $\ell - 1 \mid n$.
 ## Proof depends on
 
 - [Von Staudt–Clausen theorem](../../../special-numbers/bernoulli-numbers/identities-for-bernoulli-numbers/von-staudt-clausen.md), for $\ell B_n \equiv -1 \pmod{\ell}$ in the classical proof of the first assertion from the Bernoulli-number formula for the $c_m$
-
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- the first assertion, which `ModularForm.eisenstein_qCoeff_p_integral_dvd` (the coefficients $c_m$, $m \ge 1$) and
-  Mathlib's `EisensteinSeries.E_qExpansion_coeff_zero` (the constant term $c_0 = 1$) state for `ModularForm.E`;
-- the product of a modular form of type $(k, \varepsilon)$ on $\Gamma_0(N)$ and a modular form of weight $n$ on
-  $\mathrm{SL}_2(\mathbb{Z})$: a modular form of type $(k + n, \varepsilon)$ on $\Gamma_0(N)$, whose $q$-expansion is the
-  product of their $q$-expansions, which with the first assertion gives the congruence $f \cdot E_n \equiv f$
-  (mod $\lambda$).
 
 ## Sources
 
