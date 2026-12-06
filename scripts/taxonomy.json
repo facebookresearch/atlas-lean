@@ -22877,6 +22877,7 @@
   "WantedExt/Biology/SteadyStateDataConsistencyWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Semidefinite classification of parameter regions"},
   "WantedExt/Biology/SuprathresholdOrnsteinUhlenbeckWanted": {"to": "Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control", "title": "Single-neuron dynamics and excitability"},
   "WantedExt/Biology/ThreeReactionJacobianOrientationWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Oscillatory cores of reaction networks"},
+  "WantedExt/Biology/TractorRegressionWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/SwitchingLotkaVolterraWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/TKF91TreeWanted": {"to": "Biology/phylogenetics/substitution-models", "title": "Models, alignment and identifiability"},
   "WantedExt/Biology/TreeHMMSpectralWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
