@@ -1,6 +1,10 @@
 # Contextual Bandits and Bellman Complexity Measures
 
 - [Contextual decision processes and Bellman rank](bellman-rank.md)
+- [Dependent](dependent.md)
+- [Independent](independent.md)
+- [Admissible](admissible.md)
+- [Eluder Dimension](eluder-dimension-2.md)
 - [Eluder dimension](eluder-dimension.md)
 - [Contextual decision processes with low Bellman rank are PAC learnable](low-bellman-rank-pac-learnable.md)
 - [Bellman rank of tabular and low-rank MDPs](bellman-rank-examples.md)
