@@ -32,26 +32,30 @@ namespace Cslib.PatternLanguageInclusionWanted
 
 open Cslib.Automata Cslib.Decidability
 
-/-- Applying a substitution to a pattern word: letters are kept, each variable
-is replaced by its image word, and the results are concatenated. A substitution
-is given by its values `f` on variables; the morphism condition `h(a) = a` on
-letters is built in.
+/-- Applying a substitution to a pattern word: letters are kept, each variable is replaced by its
+image word, and the results are concatenated. A substitution is given by its values `f` on
+variables; the morphism condition `h(a) = a` on letters is built in. The source works over a
+nonempty finite terminal alphabet; here `T` is any type.
 Source: D. Nowotka and M. Wiedenhöft, "The equivalence problem of E-pattern
 languages with regular constraints is undecidable", Theoretical Computer
 Science 1083 (2026), article 116126, Section 2 (read in arXiv:2411.07275v1). -/
 public def substWord {T : Type} (f : ℕ → List T) (p : List (T ⊕ ℕ)) : List T :=
   (p.map fun s ↦ Sum.elim (fun a ↦ [a]) f s).flatten
 
-/-- The erasing pattern language `L_E(p)`: the words obtained by applying
-arbitrary substitutions to `p`.
+/-- The erasing pattern language `L_E(p)`: the words obtained by applying arbitrary substitutions to
+`p`. Nowotka and Wiedenhöft work over a nonempty finite terminal alphabet and define this for
+patterns, which are nonempty words; here `T` is any type and `p` any list, so the empty list gives
+the language containing only the empty word.
 Source: D. Nowotka and M. Wiedenhöft, "The equivalence problem of E-pattern
 languages with regular constraints is undecidable", Theoretical Computer
 Science 1083 (2026), article 116126, Section 2 (read in arXiv:2411.07275v1). -/
 public def erasingLanguage {T : Type} (p : List (T ⊕ ℕ)) : Language T :=
   {w | ∃ f : ℕ → List T, substWord f p = w}
 
-/-- The non-erasing pattern language `L_NE(p)`: the words obtained by
-substitutions mapping every variable occurring in `p` to a nonempty word.
+/-- The non-erasing pattern language `L_NE(p)`: the words obtained by substitutions mapping every
+variable occurring in `p` to a nonempty word. Nowotka and Wiedenhöft work over a nonempty finite
+terminal alphabet and define this for patterns, which are nonempty words; here `T` is any type and
+`p` any list, so the empty list gives the language containing only the empty word.
 Source: D. Nowotka and M. Wiedenhöft, "The equivalence problem of E-pattern
 languages with regular constraints is undecidable", Theoretical Computer
 Science 1083 (2026), article 116126, Section 2 (read in arXiv:2411.07275v1). -/
@@ -59,9 +63,10 @@ public def nonErasingLanguage {T : Type} (p : List (T ⊕ ℕ)) : Language T :=
   {w | ∃ f : ℕ → List T,
     (∀ s ∈ p, ∀ x : ℕ, s = Sum.inr x → f x ≠ []) ∧ substWord f p = w}
 
-/-- The regular language constraining variable `x`: the language of the first
-encoded DFA listed for `x` in `C`, or all words when `x` is unconstrained
-(the source's default `r(x) = Σ*`).
+/-- The regular language constraining variable `x`: the language of the first encoded DFA listed for
+`x` in `C`, or all words when `x` is unconstrained (the source's default `r(x) = Σ*`). The source
+assigns each variable a single regular language `r(x)`; here that assignment is encoded by a finite
+list of DFAs, and only the first entry for `x` counts.
 Source: D. Nowotka and M. Wiedenhöft, "The equivalence problem of E-pattern
 languages with regular constraints is undecidable", Theoretical Computer
 Science 1083 (2026), article 116126, Section 2 (read in arXiv:2411.07275v1). -/
@@ -71,9 +76,11 @@ public def constraintLang {T : Type} [DecidableEq T] (C : List (ℕ × EncodedDF
   | some e => e.2.language
   | none => Set.univ
 
-/-- The erasing pattern language with regular constraints `L_E(p, r_p)`: the
-words obtained by `r_p`-valid substitutions, mapping every variable occurring
-in `p` into its constraint language.
+/-- The erasing pattern language with regular constraints `L_E(p, r_p)`: the words obtained by
+`r_p`-valid substitutions, mapping every variable occurring in `p` into its constraint language.
+Nowotka and Wiedenhöft work over a nonempty finite terminal alphabet and define this for patterns,
+which are nonempty words; here `T` is any type and `p` any list, so the empty list gives the
+language containing only the empty word.
 Source: D. Nowotka and M. Wiedenhöft, "The equivalence problem of E-pattern
 languages with regular constraints is undecidable", Theoretical Computer
 Science 1083 (2026), article 116126, Section 2 (read in arXiv:2411.07275v1). -/
@@ -83,9 +90,11 @@ public def erasingConstrainedLanguage {T : Type} [DecidableEq T]
     (∀ s ∈ p, ∀ x : ℕ, s = Sum.inr x → f x ∈ constraintLang C x) ∧
     substWord f p = w}
 
-/-- The non-erasing pattern language with regular constraints `L_NE(p, r_p)`:
-the words obtained by `r_p`-valid substitutions mapping every variable
-occurring in `p` to a nonempty word of its constraint language.
+/-- The non-erasing pattern language with regular constraints `L_NE(p, r_p)`: the words obtained by
+`r_p`-valid substitutions mapping every variable occurring in `p` to a nonempty word of its
+constraint language. Nowotka and Wiedenhöft work over a nonempty finite terminal alphabet and define
+this for patterns, which are nonempty words; here `T` is any type and `p` any list, so the empty
+list gives the language containing only the empty word.
 Source: D. Nowotka and M. Wiedenhöft, "The equivalence problem of E-pattern
 languages with regular constraints is undecidable", Theoretical Computer
 Science 1083 (2026), article 116126, Section 2 (read in arXiv:2411.07275v1). -/
@@ -95,24 +104,27 @@ public def nonErasingConstrainedLanguage {T : Type} [DecidableEq T]
     (∀ s ∈ p, ∀ x : ℕ, s = Sum.inr x → f x ≠ [] ∧ f x ∈ constraintLang C x) ∧
     substWord f p = w}
 
-/-- A pattern as input to the decision problems: a nonempty word over letters
-and variables (source: `Pat_Σ`).
+/-- A pattern as input to the decision problems: a nonempty word over letters and variables (source:
+`Pat_Σ`). The source's terminal alphabet is nonempty and finite; here `T` is any type.
 Source: D. Nowotka and M. Wiedenhöft, "The equivalence problem of E-pattern
 languages with regular constraints is undecidable", Theoretical Computer
 Science 1083 (2026), article 116126, Section 2 (read in arXiv:2411.07275v1). -/
 public abbrev Pattern (T : Type) : Type := {p : List (T ⊕ ℕ) // p ≠ []}
 
-/-- A pattern with regular constraints as input: a pattern plus, for each
-constrained variable, an encoded DFA for its constraint language (source:
-`Pat_{Σ,C_Reg}`; each constraint is given by a finite automaton).
+/-- A pattern with regular constraints as input (source: `Pat_{Σ,C_Reg}`): a nonempty word over
+letters and variables paired with a list of constraints, each a variable with an encoded DFA for its
+constraint language. A variable absent from the list is unconstrained (all words), and the first
+entry for a repeated variable wins (`constraintLang`).
 Source: D. Nowotka and M. Wiedenhöft, "The equivalence problem of E-pattern
 languages with regular constraints is undecidable", Theoretical Computer
 Science 1083 (2026), article 116126, Section 2 (read in arXiv:2411.07275v1). -/
 public abbrev ConstrainedPattern (T : Type) : Type :=
   {p : List (T ⊕ ℕ) // p ≠ []} × List (ℕ × EncodedDFA T)
 
-/-- A terminal-free pattern with regular constraints as input: the pattern word
-uses variables only, so it is a nonempty word over `ℕ` embedded via `Sum.inr`.
+/-- A terminal-free pattern with regular constraints as input: a nonempty word of variables over `ℕ`
+paired with a list of constraints, each a variable with an encoded DFA; a variable absent from the
+list is unconstrained (all words), and the first entry for a repeated variable wins. The word is
+evaluated as a pattern by embedding each variable with `Sum.inr`.
 Source: D. Nowotka and M. Wiedenhöft, "The equivalence problem of E-pattern
 languages with regular constraints is undecidable", Theoretical Computer
 Science 1083 (2026), article 116126, Section 2 (read in arXiv:2411.07275v1). -/

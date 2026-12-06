@@ -1,9 +1,9 @@
 # Subst Word
 
-Applying a substitution to a pattern word: letters are kept, each variable
-is replaced by its image word, and the results are concatenated. A substitution
-is given by its values `f` on variables; the morphism condition `h(a) = a` on
-letters is built in.
+Applying a substitution to a pattern word: letters are kept, each variable is replaced by its
+image word, and the results are concatenated. A substitution is given by its values `f` on
+variables; the morphism condition `h(a) = a` on letters is built in. The source works over a
+nonempty finite terminal alphabet; here `T` is any type.
 
 ## Sources
 

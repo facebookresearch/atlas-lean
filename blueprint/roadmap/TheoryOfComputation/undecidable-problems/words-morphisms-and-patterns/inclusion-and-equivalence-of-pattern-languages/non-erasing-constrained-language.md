@@ -1,8 +1,10 @@
 # Non Erasing Constrained Language
 
-The non-erasing pattern language with regular constraints `L_NE(p, r_p)`:
-the words obtained by `r_p`-valid substitutions mapping every variable
-occurring in `p` to a nonempty word of its constraint language.
+The non-erasing pattern language with regular constraints `L_NE(p, r_p)`: the words obtained by
+`r_p`-valid substitutions mapping every variable occurring in `p` to a nonempty word of its
+constraint language. Nowotka and Wiedenhöft work over a nonempty finite terminal alphabet and define
+this for patterns, which are nonempty words; here `T` is any type and `p` any list, so the empty
+list gives the language containing only the empty word.
 
 ## Sources
 

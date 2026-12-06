@@ -1,8 +1,9 @@
 # Constrained Pattern
 
-A pattern with regular constraints as input: a pattern plus, for each
-constrained variable, an encoded DFA for its constraint language (source:
-`Pat_{Σ,C_Reg}`; each constraint is given by a finite automaton).
+A pattern with regular constraints as input (source: `Pat_{Σ,C_Reg}`): a nonempty word over
+letters and variables paired with a list of constraints, each a variable with an encoded DFA for its
+constraint language. A variable absent from the list is unconstrained (all words), and the first
+entry for a repeated variable wins (`constraintLang`).
 
 ## Sources
 
