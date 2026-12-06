@@ -70,7 +70,7 @@ example (n : ℕ) (hn : 1 ≤ n) :
     show lucasNumber 2 = 3 from rfl]
   norm_num
 
--- The case `n = 2` with `m = 1`: the three compositions of `2` give `F₅ = 5`.
+-- The case `n = 2` with `m = 1`: the two compositions of `2` give `F₅ = 5`.
 example : (Nat.fib 5 : ℂ) = (4 + 2 * Complex.I) / (-1 + Complex.I) ^ 2 *
     ∑ c : Composition 2, (-(-1 + Complex.I) ^ 2 / (4 + 2 * Complex.I)) ^ (2 - c.length) *
       ∏ i : Fin c.length, (Complex.I * (c.blocksFun i : ℂ) - 1) := by
