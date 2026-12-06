@@ -1,4 +1,5 @@
 # Is Plateau Eigenvalue
 
-A plateau eigenvalue greater than `1`, with convergent inner series and the outer series
-summing to `1 / (σ - 1)`. The outer index `n + 1` starts at `1`; the inner index starts at `0`.
+`Λ` is a plateau eigenvalue: `Λ > 1`, each inner series converges, and
+`∑_{n ≥ 1} e^{-a n} Λ^{-n} ∑_{k ≥ 0} (a n)^{2k} / (2^{2k} (k!)^2) = 1 / (σ - 1)`, the equation
+(1.27) of Berger–Cerf.
