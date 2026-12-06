@@ -26474,6 +26474,7 @@
   "WantedExt/TheoryOfComputation/UniqueGamesConjectureWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Pcp constructions"},
   "WantedExt/TheoryOfComputation/UniversalTreeWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity game algorithms"},
   "WantedExt/TheoryOfComputation/VanBenthemCharacterisationWanted": {"to": "Logic/modal-logic", "title": "Bisimulation"},
+  "WantedExt/TheoryOfComputation/VisiblyPushdownWanted": {"to": "TheoryOfComputation/context-free-languages", "title": "Visibly pushdown languages"},
   "WantedExt/TheoryOfComputation/WLIdentificationEXPTIMEWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Weisfeiler–Leman complexity"},
   "WantedExt/TheoryOfComputation/WS1SDecidabilityWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Decidability of WS1S"},
   "WantedExt/TheoryOfComputation/ZielonkaSolverWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity game algorithms"},
