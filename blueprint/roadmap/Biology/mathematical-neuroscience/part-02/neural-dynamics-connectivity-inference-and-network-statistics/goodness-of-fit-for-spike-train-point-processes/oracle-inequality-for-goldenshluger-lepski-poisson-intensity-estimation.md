@@ -12,14 +12,14 @@ $$E\|\hat\lambda^{GL}_n - \lambda\|_2^2 \le C_1\inf_{h\in\mathcal H}\Big\{\|K_h\
 
 with $C_1$ depending on $\|K\|_1, \eta$ and $C_2$ on $\delta, \eta, \|K\|_1, \|K\|_2, \|\lambda\|_1, \|\lambda\|_\infty$. In particular, for $\mathcal H = \{1/D : 1 \le D \le \lfloor \delta n \rfloor\}$ and a kernel $K$ of order at least $r$, if the $r$-th derivative of $\lambda$ is in $L^2$, the estimator attains the rate $n^{-2r/(2r+1)}$ without knowing $r$.
 
-## Depends on
-
-- [Poisson process](../../../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
-- [Superposition](../../../../../Probability/point-processes/poisson-processes/add.md)
-
 ## Expansion
 
 $A(h)$ estimates the bias of bandwidth $h$ by comparing doubly smoothed and singly smoothed estimates, after subtracting the stochastic fluctuation level of each comparison; $\mathrm{pen}(h)$ is a data-driven version of the standard deviation, since $\|K\|_2^2N^{a,n}([0,T_{\max}])/(n^2h)$ is unbiased for the variance term. Concentration inequalities for Poisson functionals control the suprema uniformly over the at most $\delta n$ bandwidths, which is why the remainder is $O(n^{-1})$. The estimates feed the cumulated time-rescaling test, whose plug-in condition requires the intensity to be estimated at a rate faster than $p^{-1/2}$ on a disjoint sample; for Hawkes processes the analogous role is played by least-squares and Lasso estimates of the spontaneous rate and interaction functions.
+
+Statement prerequisites:
+
+- [Poisson process](../../../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
+- [Superposition](../../../../../Probability/point-processes/poisson-processes/add.md)
 
 ## Sources
 
