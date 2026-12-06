@@ -164,8 +164,9 @@ theorem infinite_setOfPred_exists_isPrime_ne_bot_absNorm_eq {K : Type*} [Field K
   have hle' := hB hmem
   omega
 
-/-- For `n ≥ 1`, the prime norm `quadPrimeNorm K n` is the `(n - 1)`-st element of the
-set of prime ideal norms. -/
+/-- For every `n`, the prime norm `quadPrimeNorm K (n + 1)`, the `(n + 1)`-st smallest absolute
+norm of a nonzero prime ideal, is `Nat.nth` of the set of these norms at `n` (`Nat.nth` counts
+from `0`). -/
 theorem quadPrimeNorm_succ_eq_nth {K : Type*} [Field K] [NumberField K] (n : ℕ) :
     quadPrimeNorm K (n + 1) =
       Nat.nth (fun x => ∃ P : Ideal (𝓞 K), P.IsPrime ∧ P ≠ ⊥ ∧ Ideal.absNorm P = x) n := by
