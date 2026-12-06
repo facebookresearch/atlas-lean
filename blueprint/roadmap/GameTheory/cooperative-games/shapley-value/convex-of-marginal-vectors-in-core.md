@@ -6,7 +6,9 @@ Let $N$ be a finite nonempty set of players and let $v$ be a cooperative game wi
 
 Fix coalitions $S$ and $T$, and take an order of arrival that lists first the players of $S \cap T$, then those of $T \setminus S$, then those of $S \setminus T$, then the remaining players; let $m$ be its marginal vector. The marginal contributions telescope: the players of $S \cap T$ receive $v(S \cap T)$ in total, since $v(\emptyset) = 0$, and the players of $S \setminus T$, who arrive right after all of $T$, receive $v(S \cup T) - v(T)$ in total. The core inequality for $S$ then gives $v(S) \le \sum_{i \in S} m_i = v(S \cap T) + v(S \cup T) - v(T)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cooperative game with transferable utility](coop-game.md)
 - [Core allocation](../bondareva-shapley-theorem/is-core-allocation.md)
