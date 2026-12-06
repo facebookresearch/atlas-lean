@@ -38,7 +38,9 @@ namespace WantedExt.Biology.StatisticalGenetics.ZeroModalPleiotropyWanted
 open MathlibExt.Biology.StatisticalGenetics.MendelianRandomization (ratioEstimate)
 
 /-- The horizontal pleiotropic bias `b_j = α_j / βX_j` of variant `j`. With
-`βX_j ≠ 0` and `βY_j = β * βX_j + α_j`, the ratio estimand is `β + b_j`. -/
+`βX_j ≠ 0` and `βY_j = β * βX_j + α_j`, the ratio estimand is `β + b_j`.
+Hartwig, Davey Smith and Bowden (2017) define `b_j` for `βX_j ≠ 0`; here `b_j = 0`
+when `βX_j = 0`. -/
 noncomputable def pleiotropyBias {ι : Type*} (βX α : ι → ℝ) (j : ι) : ℝ :=
   α j / βX j
 
@@ -61,7 +63,11 @@ def ZEMPA {ι : Type*} [Fintype ι] (b : ι → ℝ) : Prop :=
   IsMode b 0
 
 /-- The weighted ZEMPA: the total weight of the valid variants strictly exceeds
-the total weight of every group sharing a nonzero bias. -/
+the total weight of every group sharing a nonzero bias. Every nonzero value is
+compared, a value that no variant takes counting as a group of total weight `0`, so
+the valid variants' total weight is also positive. Hartwig, Davey Smith and Bowden
+(2017) state it for positive weights (the standardized inverse-variance weights of
+their Equation (5), or `1 / L`) as `w_0 > max (w_1, …, w_k)`. -/
 def WeightedZEMPA {ι : Type*} [Fintype ι] (w b : ι → ℝ) : Prop :=
   IsWeightedMode w b 0
 
