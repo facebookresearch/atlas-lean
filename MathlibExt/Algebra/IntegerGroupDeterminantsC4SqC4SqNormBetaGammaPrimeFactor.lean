@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductClasses
 import Mathlib.NumberTheory.SumTwoSquares
-import Mathlib.RingTheory.Int.Basic
 import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqNormProduct
 import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqC4SqDCrossTermsModFour
 
@@ -27,12 +26,13 @@ hypotheses make the four quantities there even; halving them gives
 Lemma 5 of the reference turns the hypothesis on `b₀b₂ + b₁b₃ + c₀c₂ + c₁c₃` into
 `d₀d₂ + d₄d₆ + d₁d₃ + d₅d₇` odd, and since `B` is odd, `E + F` has the same parity; hence
 `2t + 1 ≡ 5 (mod 8)`. Since `ββ̄γγ̄` is the norm of `βγ`, `2t + 1` is a sum of two squares, and
-such a number that is `5` modulo `8` is a prime `p ≡ 5 (mod 8)` times an odd integer.
+Corollary 3 of the reference (`sq_add_sq_eq_mul_of_mod_eight`) writes such a number that is `5`
+modulo `8` as a prime `p ≡ 5 (mod 8)` times an odd integer.
 
 ## References
 
 * Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for C_4^2*,
-  INTEGERS 24 (2024), Article A30 (arXiv:2211.01597), Lemma 18.
+  INTEGERS 24 (2024), Article A30 (arXiv:2211.01597), Lemma 18 and Corollary 3.
 -/
 
 namespace MetaMathlibExt
@@ -49,62 +49,6 @@ private theorem sq_add_sq_of_four_mul {x y T : ℤ} (h : x ^ 2 + y ^ 2 = 4 * T) 
   refine ⟨r, s, mul_left_cancel₀ (by norm_num : (4 : ℤ) ≠ 0) ?_⟩
   rw [← h]
   ring
-
-/-- A sum of two squares that is `5` modulo `8` is a prime `p ≡ 5 (mod 8)` times an odd
-integer. The argument repeats that of the private Gaussian-norm instance of Corollary 3 in
-`MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductClasses`. -/
-private theorem prime_five_mod_eight_mul_odd {r s : ℤ} (h : (r ^ 2 + s ^ 2) % 8 = 5) :
-    ∃ p ∈ primesFiveModEight, ∃ m : ℤ, r ^ 2 + s ^ 2 = p * (2 * m + 1) := by
-  let n := r.natAbs ^ 2 + s.natAbs ^ 2
-  have hn : (n : ℤ) = r ^ 2 + s ^ 2 := by
-    simp only [n, Nat.cast_add, Nat.cast_pow, Int.natCast_natAbs, sq_abs]
-  have hn₅' : n % 8 = 5 := by omega
-  have hn₅ : (n : ZMod 8) = 5 := by
-    simpa using (ZMod.natCast_eq_natCast_iff' n 5 8).mpr hn₅'
-  obtain ⟨g, b, hnFac, hb⟩ := Nat.eq_sq_add_sq_iff_eq_sq_mul.mp
-    (show ∃ x y : ℕ, n = x ^ 2 + y ^ 2 from ⟨_, _, rfl⟩)
-  have hnot : ¬ 2 ∣ g ^ 2 * b := by rw [← hnFac]; omega
-  have hg : g % 2 = 1 := by
-    by_contra h
-    have hd : 2 ∣ g := by omega
-    exact hnot (dvd_mul_of_dvd_left (dvd_pow hd (by decide : 2 ≠ 0)) _)
-  have hbodd : ¬ 2 ∣ b := fun h => hnot (dvd_mul_of_dvd_right h _)
-  have hb₀ : b ≠ 0 := by rintro rfl; exact hbodd (dvd_zero 2)
-  have hgSq : (g : ZMod 8) ^ 2 = 1 := by
-    have oddSq : ∀ x : ZMod 8, x.val % 2 = 1 → x ^ 2 = 1 := by decide
-    exact oddSq _ (by rw [ZMod.val_natCast]; omega)
-  have hb₅ : (b : ZMod 8) = 5 := by
-    simpa only [Nat.cast_mul, Nat.cast_pow, hgSq, one_mul] using
-      (show ((g ^ 2 * b : ℕ) : ZMod 8) = 5 from hnFac ▸ hn₅)
-  have hex : ∃ p ∈ b.primeFactors, p % 8 = 5 := by
-    by_contra! hnone
-    have hall : ∀ p ∈ b.primeFactors, (p : ZMod 8) ^ b.factorization p = 1 := by
-      intro p hp
-      have hpOdd : ¬ 2 ∣ p := fun h => hbodd (h.trans (Nat.dvd_of_mem_primeFactors hp))
-      have hpFour := Nat.mod_four_ne_three_of_mem_primeFactors_of_isSquare_neg_one hp hb
-      have hpOne : p % 8 = 1 := by have := hnone p hp; omega
-      rw [show (p : ZMod 8) = 1 by exact (ZMod.natCast_eq_natCast_iff' p 1 8).mpr hpOne,
-        one_pow]
-    have hb₁ : (b : ZMod 8) = 1 := by
-      rw [Nat.prod_primeFactors_pow_factorization hb₀, Nat.cast_prod]
-      simp only [Nat.cast_pow]
-      exact Finset.prod_eq_one hall
-    exact (by decide : (5 : ZMod 8) ≠ 1) (hb₅.symm.trans hb₁)
-  obtain ⟨p, hp, hp₅⟩ := hex
-  obtain ⟨q, hq⟩ := (Nat.dvd_of_mem_primeFactors hp).trans (show b ∣ n from by
-    rw [hnFac]; exact dvd_mul_left _ _)
-  have hqOdd : q % 2 = 1 := by
-    have hnOdd : Odd n := Nat.odd_iff.mpr (by omega)
-    rw [hq] at hnOdd
-    exact Nat.odd_iff.mp (Nat.odd_mul.mp hnOdd).2
-  have hpMem : (p : ℤ) ∈ primesFiveModEight :=
-    ⟨by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).pos,
-      Int.prime_iff_natAbs_prime.mpr (by simpa using Nat.prime_of_mem_primeFactors hp),
-      by omega⟩
-  refine ⟨p, hpMem, (q : ℤ) / 2, ?_⟩
-  rw [← hn, hq, Nat.cast_mul]
-  congr 1
-  omega
 
 /-- If `B² - 4E²` is odd, then so is `B`. -/
 private theorem odd_of_odd_sq_sub_four_mul_sq {B E : ℤ} (h : Odd (B ^ 2 - 4 * E ^ 2)) :
@@ -231,7 +175,7 @@ public theorem c4Sq_norm_beta_gamma_prime_factor (a : Fin 4 × Fin 4 → ℤ)
       (x := (c4SqBeta a * c4SqGamma a).re) (y := (c4SqBeta a * c4SqGamma a).im)
       (by rw [← mul_assoc]; norm_num at hnorm ⊢; linear_combination hnorm)
     exact sq_add_sq_of_four_mul hxy
-  obtain ⟨p, hp, m, hm⟩ := prime_five_mod_eight_mul_odd (r := r) (s := s) (by omega)
-  exact ⟨p, hp, m, by rw [ht, ← hrs, hm]; ring⟩
+  obtain ⟨k, l, hl, hkl⟩ := sq_add_sq_eq_mul_of_mod_eight r s (by unfold Int.ModEq; omega)
+  exact ⟨8 * l - 3, hl, 4 * k, by rw [ht, ← hrs, hkl]; ring⟩
 
 end MetaMathlibExt
