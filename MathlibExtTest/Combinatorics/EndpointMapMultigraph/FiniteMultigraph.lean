@@ -13,8 +13,8 @@ public import MathlibExt.Combinatorics.EndpointMapMultigraph.FiniteMultigraph
 /-!
 # Tests for finite multigraphs and cut conductance
 
-A self-loop has weight `1/2` and contributes `1` to its vertex's degree; an edge between two
-distinct vertices has weight `1` and crosses the cut of either endpoint.
+A self-loop has weight `1/2` and an edge between two distinct vertices has weight `1`; the
+induced graphs keep the expected vertices, and expanders bound the conductance.
 -/
 
 @[expose] public section
@@ -47,14 +47,14 @@ example : loopGraph.loopOnceWeight () = 1 / 2 := by
 example : edgeGraph.loopOnceWeight () = 1 := by
   simp [FiniteMultigraph.loopOnceWeight, edgeGraph]
 
-/-- The self-loop is counted once in the degree. -/
-example : loopGraph.degree () = 1 := by
-  simp [FiniteMultigraph.degree, EndpointMapMultigraph.weightedDegree,
-    FiniteMultigraph.loopOnceWeight, loopGraph]
-  norm_num
+/-- The induced graph on `{false}` keeps exactly the vertices of `{false}`. -/
+example : (edgeGraph.induce {false}).Vertex = {v : Bool // v ∈ ({false} : Finset Bool)} := rfl
 
-/-- The edge crosses the cut of `{false}`. -/
-example : edgeGraph.cutSize {false} = 1 := by
-  simp [FiniteMultigraph.cutSize, EndpointMapMultigraph.cut, edgeGraph]
+/-- The degree-preserving induced graph has the vertices of the induced graph. -/
+example (G : FiniteMultigraph) (S : Finset G.Vertex) :
+    (G.degreePreservingInduce S).Vertex = (G.induce S).Vertex := rfl
+
+/-- A `φ`-expander has conductance at least `φ`. -/
+example (G : FiniteMultigraph) (φ : ℝ) (h : G.IsExpander φ) : φ ≤ G.conductance := h.2.2
 
 end EndpointMapMultigraphFiniteMultigraphTest

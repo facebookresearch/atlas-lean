@@ -2,8 +2,9 @@
 
 Cut conductance and expansion use the loop-once degrees and positive-volume cuts of
 `EndpointMapMultigraph.FiniteMultigraph`. For every finite undirected multigraph, the degree
-equals the number of incident edges, including each self-loop once. At each vertex of `S`, the number of added self-loops is
-`deg_G(v) - deg_{G[S]}(v)`, so the completed induced graph preserves the original degree.
+equals the number of incident edges, including each self-loop once. At each vertex of `S`, the
+number of added self-loops is `deg_G(v) - deg_{G[S]}(v)`, so the completed induced graph
+preserves the original degree.
 Its conductance is at most that of the ordinary induced graph. Both conductances use the
 empty-cut-family value `1`; isolated vertices are not positive-volume cuts. Near expansion
 counts all cut edges in the original graph, including edges leaving the enclosing set.
