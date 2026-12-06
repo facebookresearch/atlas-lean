@@ -114,6 +114,8 @@
 - [Dudbridge's variance explained by a cross-trait polygenic score](dudbridge-cross-trait-polygenic-score-r2.md)
 - [First principal component of polygenic scores across thresholding settings (PRS-PCA)](first-principal-component-of-thresholded-polygenic-scores.md)
 - [lassosum: the LASSO from summary statistics with a shrunk reference LD matrix](lassosum-summary-statistic-lasso.md)
+- [Point Normal Prior](point-normal-prior.md)
+- [Posterior Causal Probability](posterior-causal-probability.md)
 - [Posterior mean marker effect under a point-normal prior without linkage disequilibrium](ldpred-point-normal-posterior-mean-without-ld.md)
 - [PRS-CSx: coupled continuous shrinkage prior for cross-population polygenic prediction](prs-csx-coupled-continuous-shrinkage-prior.md)
 - [Sampling law of marginal effect estimates in a linkage-disequilibrium region](sampling-law-of-regional-marginal-effect-estimates.md)
