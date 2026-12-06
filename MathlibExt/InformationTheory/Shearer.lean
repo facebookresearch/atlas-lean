@@ -191,6 +191,28 @@ private theorem shearerMarginal_tower {n : ℕ} {α : Type*} [Fintype α] [Decid
   refine Finset.sum_congr rfl (fun x _ => ?_)
   rw [hcomp x]
 
+/-- A fiber sum dominates each of its terms. -/
+private theorem fiber_le {β γ : Type*} [Fintype β] [DecidableEq γ]
+    (f : β → γ) (w : β → ℝ) (hw : ∀ x, 0 ≤ w x) (x : β) (z : γ) (h : f x = z) :
+    w x ≤ ∑ y : β, if f y = z then w y else 0 := by
+  calc w x = (if f x = z then w x else 0) := by simp [h]
+    _ ≤ (∑ y : β, if f y = z then w y else 0) := by
+      apply Finset.single_le_sum _ (Finset.mem_univ x)
+      intro i _
+      split_ifs with hh
+      · exact hw i
+      · exact le_refl 0
+
+/-- For a nonnegative `μ` and coordinate sets `T ⊆ S`, the `S`-marginal of `μ` at `y` is at most
+the `T`-marginal of `μ` at the restriction of `y` to `T`. -/
+private theorem shearerMarginal_le_restrict {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
+    (μ : (Fin n → α) → ℝ) (hμ : ∀ x, 0 ≤ μ x) (S T : Finset (Fin n)) (hTS : T ⊆ S)
+    (y : ↥S → α) :
+    shearerMarginal μ S y ≤ shearerMarginal μ T (fun t : ↥T => y ⟨t.val, hTS t.property⟩) := by
+  rw [shearerMarginal_tower μ S T hTS]
+  exact fiber_le (fun y' : ↥S → α => fun t : ↥T => y' ⟨t.val, hTS t.property⟩)
+    (shearerMarginal μ S) (shearerMarginal_nonneg μ hμ S) y _ rfl
+
 /-- **Monotonicity of marginal entropy.** Let $\alpha$ be a finite set, $n$ a natural number, and
 $\mu$ a real-valued function on $\alpha^n$ with $\mu(x) \ge 0$ for all $x$. If $T \subseteq S$
 are sets of coordinates in $\{0, \dots, n-1\}$, then the marginal entropy of $\mu$ on $T$ is at
@@ -226,17 +248,8 @@ theorem shearerMarginalEntropy_mono {n : ℕ} {α : Type*} [Fintype α] [Decidab
         (fun t : ↥T => y ⟨t.val, hTS t.property⟩) = z →
         shearerMarginal μ S y ≤ shearerMarginal μ T z := by
       intro y hyz
-      calc shearerMarginal μ S y
-          = (if (fun t : ↥T => y ⟨t.val, hTS t.property⟩) = z
-              then shearerMarginal μ S y else 0) := by simp [hyz]
-        _ ≤ ∑ y' : (↥S → α), (if (fun t : ↥T => y' ⟨t.val, hTS t.property⟩) = z
-              then shearerMarginal μ S y' else 0) := by
-            apply Finset.single_le_sum _ (Finset.mem_univ y)
-            intro i _
-            split_ifs with h
-            · exact hPSnn i
-            · exact le_refl 0
-        _ = shearerMarginal μ T z := (shearerMarginal_tower μ S T hTS z).symm
+      rw [← hyz]
+      exact shearerMarginal_le_restrict μ hμ S T hTS y
     have hper_y : ∀ y : (↥S → α),
         (fun t : ↥T => y ⟨t.val, hTS t.property⟩) = z →
         shearerMarginal μ S y * Real.log (shearerMarginal μ S y)
@@ -268,18 +281,6 @@ theorem shearerMarginalEntropy_mono {n : ℕ} {α : Type*} [Fintype α] [Decidab
   rw [hsplit]
   apply neg_le_neg
   exact Finset.sum_le_sum (fun z _ => hper z)
-
-/-- A fiber sum dominates each of its terms. -/
-private theorem fiber_le {β γ : Type*} [Fintype β] [DecidableEq γ]
-    (f : β → γ) (w : β → ℝ) (hw : ∀ x, 0 ≤ w x) (x : β) (z : γ) (h : f x = z) :
-    w x ≤ ∑ y : β, if f y = z then w y else 0 := by
-  calc w x = (if f x = z then w x else 0) := by simp [h]
-    _ ≤ (∑ y : β, if f y = z then w y else 0) := by
-      apply Finset.single_le_sum _ (Finset.mem_univ x)
-      intro i _
-      split_ifs with hh
-      · exact hw i
-      · exact le_refl 0
 
 /-- Restriction from `A ∪ B` to `A`. -/
 private def shearerResL {n : ℕ} {α : Type*} (A B : Finset (Fin n))
@@ -353,6 +354,24 @@ private theorem shearerGlue_mid {n : ℕ} {α : Type*} (A B : Finset (Fin n))
   calc u ⟨m.val, hmA⟩ = shearerResDL A B u m := rfl
     _ = t m := by rw [hu]
 
+/-- For coordinate sets `T ⊆ S`, weighting `log` of the `T`-marginal at the restriction of `z`
+by the `S`-marginal at `z` and summing over `z` gives `∑_y P_T(y) log P_T(y)`. -/
+private theorem sum_marginal_mul_log_restrict {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
+    (μ : (Fin n → α) → ℝ) (S T : Finset (Fin n)) (hTS : T ⊆ S) :
+    ∑ z : ↥S → α, shearerMarginal μ S z
+        * Real.log (shearerMarginal μ T (fun t : ↥T => z ⟨t.val, hTS t.property⟩))
+      = ∑ y : ↥T → α, shearerMarginal μ T y * Real.log (shearerMarginal μ T y) := by
+  calc ∑ z : ↥S → α, shearerMarginal μ S z
+        * Real.log (shearerMarginal μ T (fun t : ↥T => z ⟨t.val, hTS t.property⟩))
+      = ∑ y : ↥T → α, (∑ z : ↥S → α, if (fun t : ↥T => z ⟨t.val, hTS t.property⟩) = y
+          then shearerMarginal μ S z else 0) * Real.log (shearerMarginal μ T y) :=
+        (sum_fiber_mul (fun z : ↥S → α => fun t : ↥T => z ⟨t.val, hTS t.property⟩)
+          (shearerMarginal μ S) (fun y => Real.log (shearerMarginal μ T y))).symm
+    _ = ∑ y : ↥T → α, shearerMarginal μ T y * Real.log (shearerMarginal μ T y) := by
+        apply Finset.sum_congr rfl
+        intro y _
+        rw [← shearerMarginal_tower μ S T hTS y]
+
 /-- **Submodularity of marginal entropy.** Let $\alpha$ be a finite set, $n$ a natural number,
 and $\mu$ a probability mass function on $\alpha^n$, that is, $\mu(x) \ge 0$ for all $x$ and
 $\sum_{x \in \alpha^n} \mu(x) = 1$. Writing $H_S$ for the marginal entropy of $\mu$ on a set
@@ -372,16 +391,15 @@ theorem shearerMarginalEntropy_submodular {n : ℕ} {α : Type*} [Fintype α] [D
     fun v => shearerMarginal_nonneg μ hμ B v
   have hPCnn : ∀ t : ↥(A ∩ B) → α, 0 ≤ shearerMarginal μ (A ∩ B) t :=
     fun t => shearerMarginal_nonneg μ hμ (A ∩ B) t
-  have hPA : ∀ u : ↥A → α, shearerMarginal μ A u
-      = ∑ z : ↥(A ∪ B) → α, if shearerResL A B z = u then shearerMarginal μ (A ∪ B) z else 0 :=
-    fun u => shearerMarginal_tower μ (A ∪ B) A Finset.subset_union_left u
-  have hPB : ∀ v : ↥B → α, shearerMarginal μ B v
-      = ∑ z : ↥(A ∪ B) → α, if shearerResR A B z = v then shearerMarginal μ (A ∪ B) z else 0 :=
-    fun v => shearerMarginal_tower μ (A ∪ B) B Finset.subset_union_right v
-  have hPC : ∀ t : ↥(A ∩ B) → α, shearerMarginal μ (A ∩ B) t
-      = ∑ z : ↥(A ∪ B) → α, if shearerResI A B z = t then shearerMarginal μ (A ∪ B) z else 0 :=
-    fun t => shearerMarginal_tower μ (A ∪ B) (A ∩ B)
-      (fun x hx => Finset.mem_union.mpr (Or.inl (Finset.mem_inter.mp hx).1)) t
+  have hleA : ∀ z : ↥(A ∪ B) → α,
+      shearerMarginal μ (A ∪ B) z ≤ shearerMarginal μ A (shearerResL A B z) :=
+    shearerMarginal_le_restrict μ hμ (A ∪ B) A Finset.subset_union_left
+  have hleB : ∀ z : ↥(A ∪ B) → α,
+      shearerMarginal μ (A ∪ B) z ≤ shearerMarginal μ B (shearerResR A B z) :=
+    shearerMarginal_le_restrict μ hμ (A ∪ B) B Finset.subset_union_right
+  have hleC : ∀ z : ↥(A ∪ B) → α,
+      shearerMarginal μ (A ∪ B) z ≤ shearerMarginal μ (A ∩ B) (shearerResI A B z) :=
+    shearerMarginal_le_restrict μ hμ (A ∪ B) (A ∩ B) Finset.inter_subset_union
   have hPCA : ∀ t : ↥(A ∩ B) → α, shearerMarginal μ (A ∩ B) t
       = ∑ u : ↥A → α, if shearerResDL A B u = t then shearerMarginal μ A u else 0 :=
     fun t => shearerMarginal_tower μ A (A ∩ B) Finset.inter_subset_left t
@@ -598,30 +616,12 @@ theorem shearerMarginalEntropy_submodular {n : ℕ} {α : Type*} [Fintype α] [D
     intro z hz
     have hpos : 0 < shearerMarginal μ (A ∪ B) z :=
       lt_of_le_of_ne (hPnn z) (Ne.symm hz)
-    have hA : shearerMarginal μ A (shearerResL A B z) ≠ 0 := by
-      have hle : shearerMarginal μ (A ∪ B) z ≤ shearerMarginal μ A (shearerResL A B z) := by
-        calc shearerMarginal μ (A ∪ B) z
-            ≤ (∑ y : ↥(A ∪ B) → α, if shearerResL A B y = shearerResL A B z
-                then shearerMarginal μ (A ∪ B) y else 0) :=
-              fiber_le _ _ hPnn z _ rfl
-          _ = shearerMarginal μ A (shearerResL A B z) := (hPA _).symm
-      exact ne_of_gt (lt_of_lt_of_le hpos hle)
-    have hB : shearerMarginal μ B (shearerResR A B z) ≠ 0 := by
-      have hle : shearerMarginal μ (A ∪ B) z ≤ shearerMarginal μ B (shearerResR A B z) := by
-        calc shearerMarginal μ (A ∪ B) z
-            ≤ (∑ y : ↥(A ∪ B) → α, if shearerResR A B y = shearerResR A B z
-                then shearerMarginal μ (A ∪ B) y else 0) :=
-              fiber_le _ _ hPnn z _ rfl
-          _ = shearerMarginal μ B (shearerResR A B z) := (hPB _).symm
-      exact ne_of_gt (lt_of_lt_of_le hpos hle)
-    have hC : shearerMarginal μ (A ∩ B) (shearerResI A B z) ≠ 0 := by
-      have hle : shearerMarginal μ (A ∪ B) z ≤ shearerMarginal μ (A ∩ B) (shearerResI A B z) := by
-        calc shearerMarginal μ (A ∪ B) z
-            ≤ (∑ y : ↥(A ∪ B) → α, if shearerResI A B y = shearerResI A B z
-                then shearerMarginal μ (A ∪ B) y else 0) :=
-              fiber_le _ _ hPnn z _ rfl
-          _ = shearerMarginal μ (A ∩ B) (shearerResI A B z) := (hPC _).symm
-      exact ne_of_gt (lt_of_lt_of_le hpos hle)
+    have hA : shearerMarginal μ A (shearerResL A B z) ≠ 0 :=
+      ne_of_gt (lt_of_lt_of_le hpos (hleA z))
+    have hB : shearerMarginal μ B (shearerResR A B z) ≠ 0 :=
+      ne_of_gt (lt_of_lt_of_le hpos (hleB z))
+    have hC : shearerMarginal μ (A ∩ B) (shearerResI A B z) ≠ 0 :=
+      ne_of_gt (lt_of_lt_of_le hpos (hleC z))
     have hQeq : shearerQ μ A B z
         = shearerMarginal μ A (shearerResL A B z) * shearerMarginal μ B (shearerResR A B z)
           / shearerMarginal μ (A ∩ B) (shearerResI A B z) := by
@@ -631,46 +631,17 @@ theorem shearerMarginalEntropy_submodular {n : ℕ} {α : Type*} [Fintype α] [D
     exact div_ne_zero (mul_ne_zero hA hB) hC
   have reindexA : (∑ z : ↥(A ∪ B) → α, shearerMarginal μ (A ∪ B) z
         * Real.log (shearerMarginal μ A (shearerResL A B z)))
-      = ∑ u : ↥A → α, shearerMarginal μ A u * Real.log (shearerMarginal μ A u) := by
-    calc (∑ z : ↥(A ∪ B) → α, shearerMarginal μ (A ∪ B) z
-          * Real.log (shearerMarginal μ A (shearerResL A B z)))
-        = ∑ u : ↥A → α, (∑ x : ↥(A ∪ B) → α, if shearerResL A B x = u
-            then shearerMarginal μ (A ∪ B) x else 0) * Real.log (shearerMarginal μ A u) := by
-          exact (sum_fiber_mul (shearerResL A B) (shearerMarginal μ (A ∪ B))
-            (fun u => Real.log (shearerMarginal μ A u))).symm
-      _ = ∑ u : ↥A → α, shearerMarginal μ A u * Real.log (shearerMarginal μ A u) := by
-          apply Finset.sum_congr rfl
-          intro u _
-          rw [← hPA u]
+      = ∑ u : ↥A → α, shearerMarginal μ A u * Real.log (shearerMarginal μ A u) :=
+    sum_marginal_mul_log_restrict μ (A ∪ B) A Finset.subset_union_left
   have reindexB : (∑ z : ↥(A ∪ B) → α, shearerMarginal μ (A ∪ B) z
         * Real.log (shearerMarginal μ B (shearerResR A B z)))
-      = ∑ v : ↥B → α, shearerMarginal μ B v * Real.log (shearerMarginal μ B v) := by
-    calc (∑ z : ↥(A ∪ B) → α, shearerMarginal μ (A ∪ B) z
-          * Real.log (shearerMarginal μ B (shearerResR A B z)))
-        = ∑ v : ↥B → α, (∑ x : ↥(A ∪ B) → α, if shearerResR A B x = v
-            then shearerMarginal μ (A ∪ B) x else 0) * Real.log (shearerMarginal μ B v) := by
-          exact (sum_fiber_mul (shearerResR A B) (shearerMarginal μ (A ∪ B))
-            (fun v => Real.log (shearerMarginal μ B v))).symm
-      _ = ∑ v : ↥B → α, shearerMarginal μ B v * Real.log (shearerMarginal μ B v) := by
-          apply Finset.sum_congr rfl
-          intro v _
-          rw [← hPB v]
+      = ∑ v : ↥B → α, shearerMarginal μ B v * Real.log (shearerMarginal μ B v) :=
+    sum_marginal_mul_log_restrict μ (A ∪ B) B Finset.subset_union_right
   have reindexC : (∑ z : ↥(A ∪ B) → α, shearerMarginal μ (A ∪ B) z
         * Real.log (shearerMarginal μ (A ∩ B) (shearerResI A B z)))
       = ∑ t : ↥(A ∩ B) → α, shearerMarginal μ (A ∩ B) t
-          * Real.log (shearerMarginal μ (A ∩ B) t) := by
-    calc (∑ z : ↥(A ∪ B) → α, shearerMarginal μ (A ∪ B) z
-          * Real.log (shearerMarginal μ (A ∩ B) (shearerResI A B z)))
-        = ∑ t : ↥(A ∩ B) → α, (∑ x : ↥(A ∪ B) → α, if shearerResI A B x = t
-            then shearerMarginal μ (A ∪ B) x else 0)
-            * Real.log (shearerMarginal μ (A ∩ B) t) := by
-          exact (sum_fiber_mul (shearerResI A B) (shearerMarginal μ (A ∪ B))
-            (fun t => Real.log (shearerMarginal μ (A ∩ B) t))).symm
-      _ = ∑ t : ↥(A ∩ B) → α, shearerMarginal μ (A ∩ B) t
-          * Real.log (shearerMarginal μ (A ∩ B) t) := by
-          apply Finset.sum_congr rfl
-          intro t _
-          rw [← hPC t]
+          * Real.log (shearerMarginal μ (A ∩ B) t) :=
+    sum_marginal_mul_log_restrict μ (A ∪ B) (A ∩ B) Finset.inter_subset_union
   have hlogQ : (∑ z : ↥(A ∪ B) → α,
         shearerMarginal μ (A ∪ B) z * Real.log (shearerQ μ A B z))
       = (∑ u : ↥A → α, shearerMarginal μ A u * Real.log (shearerMarginal μ A u))
@@ -685,13 +656,7 @@ theorem shearerMarginalEntropy_submodular {n : ℕ} {α : Type*} [Fintype α] [D
             * Real.log (shearerMarginal μ (A ∩ B) (shearerResI A B z)) := by
       intro z
       by_cases hCz : shearerMarginal μ (A ∩ B) (shearerResI A B z) = 0
-      · have hle : shearerMarginal μ (A ∪ B) z
-            ≤ shearerMarginal μ (A ∩ B) (shearerResI A B z) := by
-          calc shearerMarginal μ (A ∪ B) z
-              ≤ (∑ y : ↥(A ∪ B) → α, if shearerResI A B y = shearerResI A B z
-                  then shearerMarginal μ (A ∪ B) y else 0) :=
-                fiber_le _ _ hPnn z _ rfl
-            _ = shearerMarginal μ (A ∩ B) (shearerResI A B z) := (hPC _).symm
+      · have hle := hleC z
         have hPz : shearerMarginal μ (A ∪ B) z = 0 := by
           rw [hCz] at hle
           exact le_antisymm hle (hPnn z)
@@ -707,24 +672,10 @@ theorem shearerMarginalEntropy_submodular {n : ℕ} {α : Type*} [Fintype α] [D
           simp
         · have hplt : 0 < shearerMarginal μ (A ∪ B) z :=
             lt_of_le_of_ne (hPnn z) (Ne.symm hPz)
-          have hAle : shearerMarginal μ (A ∪ B) z
-              ≤ shearerMarginal μ A (shearerResL A B z) := by
-            calc shearerMarginal μ (A ∪ B) z
-                ≤ (∑ y : ↥(A ∪ B) → α, if shearerResL A B y = shearerResL A B z
-                    then shearerMarginal μ (A ∪ B) y else 0) :=
-                  fiber_le _ _ hPnn z _ rfl
-              _ = shearerMarginal μ A (shearerResL A B z) := (hPA _).symm
-          have hBle : shearerMarginal μ (A ∪ B) z
-              ≤ shearerMarginal μ B (shearerResR A B z) := by
-            calc shearerMarginal μ (A ∪ B) z
-                ≤ (∑ y : ↥(A ∪ B) → α, if shearerResR A B y = shearerResR A B z
-                    then shearerMarginal μ (A ∪ B) y else 0) :=
-                  fiber_le _ _ hPnn z _ rfl
-              _ = shearerMarginal μ B (shearerResR A B z) := (hPB _).symm
           have hA : shearerMarginal μ A (shearerResL A B z) ≠ 0 :=
-            ne_of_gt (lt_of_lt_of_le hplt hAle)
+            ne_of_gt (lt_of_lt_of_le hplt (hleA z))
           have hB : shearerMarginal μ B (shearerResR A B z) ≠ 0 :=
-            ne_of_gt (lt_of_lt_of_le hplt hBle)
+            ne_of_gt (lt_of_lt_of_le hplt (hleB z))
           have hAmul : shearerMarginal μ A (shearerResL A B z)
               * shearerMarginal μ B (shearerResR A B z) ≠ 0 :=
             mul_ne_zero hA hB
