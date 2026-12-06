@@ -24775,6 +24775,7 @@
   "WantedExt/ComputerScience/IntegerHullBitSizeWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Termination analysis"},
   "WantedExt/ComputerScience/LeftoverHashLemmaWanted": {"to": "ComputerScience/cryptography", "title": "Randomness extraction"},
   "WantedExt/ComputerScience/LinkCutTreeAmortizedWanted": {"to": "ComputerScience/data-structures/disjoint-sets-and-dynamic-trees", "title": "Link-cut tree"},
+  "WantedExt/ComputerScience/MSCGraphsWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
   "WantedExt/ComputerScience/MachineLearning/CalibratedHallucinationWanted": {"to": "ComputerScience/machine-learning", "title": "Calibrated language models"},
   "WantedExt/ComputerScience/MarkedFibonacciHeapWanted": {"to": "ComputerScience/data-structures/heaps", "title": "Fibonacci heap"},
   "WantedExt/ComputerScience/MaxDiCutBetaWanted": {"to": "ComputerScience/approximation-algorithms", "title": "Semidefinite Rounding for Two-Variable CSPs"},
