@@ -35,7 +35,7 @@ Let $(M, \omega, T^k, \mu)$ be a compact connected $2n$-dimensional Hamiltonian 
 
 ## Sources
 
-- J. J. Duistermaat and G. J. Heckman, *On the variation in the cohomology of the symplectic form of the reduced phase space*, Invent. Math. 69 (1982), 259–268, Theorem 1.1 and Corollary 2.2, [doi:10.1007/BF01399506](https://doi.org/10.1007/BF01399506).
+- J. J. Duistermaat and G. J. Heckman, *On the variation in the cohomology of the symplectic form of the reduced phase space*, Invent. Math. 69 (1982), 259–268, Proposition 3.2 and Corollary 3.3, p. 266, [doi:10.1007/BF01399506](https://doi.org/10.1007/BF01399506).
 - D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, 3rd ed., Oxford University Press, 2017, [doi:10.1093/oso/9780198794899.001.0001](https://doi.org/10.1093/oso/9780198794899.001.0001), §5.5 (Duistermaat–Heckman theorem).
 - A. Cannas da Silva, *Lectures on Symplectic Geometry*, Lecture Notes in Mathematics 1764, Springer, 2001, [doi:10.1007/978-3-540-45330-7](https://doi.org/10.1007/978-3-540-45330-7), §30.1–30.3 (Duistermaat–Heckman measure and variation of symplectic volume); Section 30.2, Proposition 30.7 and Theorem 30.8 (variation of the cohomology class), read in the author's posted copy, <https://people.math.ethz.ch/~acannas/Papers/lsg.pdf>.
 - G. Heckman, "Recollections of Hans Duistermaat", *Nieuw Archief voor Wiskunde* (5) 11 (2010), no. 4, 240–241, p. 241 (the theorem of Duistermaat and Heckman's 1982 article), <https://www.math.ru.nl/~heckman/naw5-2010-11-4-240.pdf>.
