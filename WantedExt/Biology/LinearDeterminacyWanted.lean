@@ -31,14 +31,16 @@ partial order on vectors. -/
 def StronglyPositive (n : ℕ) (v : Fin (n + 1) → ℝ) : Prop :=
   ∀ i, 0 < v i
 
-/-- The mode matrix for positive diagonal diffusion coefficients `d`. -/
+/-- The mode matrix `J + μ² diag(d)` of a matrix `J` (the Jacobian at `0` in the theorem),
+diffusion coefficients `d` and a mode parameter `μ`. -/
 noncomputable def modeMatrix (n : ℕ) (J : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (d : Fin (n + 1) → ℝ) (μ : ℝ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
   J + μ ^ 2 • diagonal d
 
 /-- A nonempty ordered partition gives a Frobenius form. A diagonal shift makes each
-irreducible Metzler block nonnegative. Its positive block eigenvectors identify `γ` as the
-principal eigenvalue of that block, for every nonnegative mode parameter. -/
+irreducible Metzler block nonnegative. For every `μ ≥ 0`, `γ b μ` is an eigenvalue of block `b`
+of the mode matrix with a strictly positive eigenvector (by the Perron–Frobenius theorem it is
+the block's principal eigenvalue; that is not proved here). -/
 def IsFrobeniusData (n k : ℕ) (J : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (d : Fin (n + 1) → ℝ) (block : Fin (n + 1) → Fin (k + 1))
     (γ : Fin (k + 1) → ℝ → ℝ) : Prop :=
@@ -52,8 +54,8 @@ def IsFrobeniusData (n k : ℕ) (J : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (modeMatrix n J d μ).submatrix (fun i : {i // block i = b} => i.val)
       (fun i : {i // block i = b} => i.val) *ᵥ w = γ b μ • w
 
-/-- The variational speed of a block. Extended reals retain the value `−∞` for a stable
-block whose quotient is unbounded below as the mode parameter tends to zero. -/
+/-- The linear speed of block `b`: the infimum over `μ > 0` of `γ b μ / μ`, in the extended
+reals (it is `−∞` when the quotient is unbounded below). -/
 noncomputable def linearSpeed (k : ℕ) (γ : Fin (k + 1) → ℝ → ℝ)
     (b : Fin (k + 1)) : EReal :=
   sInf {c : EReal | ∃ μ : ℝ, 0 < μ ∧ c = ((γ b μ / μ : ℝ) : EReal)}
@@ -62,9 +64,10 @@ noncomputable def linearSpeed (k : ℕ) (γ : Fin (k + 1) → ℝ → ℝ)
 noncomputable def fastestLinearSpeed (k : ℕ) (γ : Fin (k + 1) → ℝ → ℝ) : EReal :=
   sSup (Set.range (linearSpeed k γ))
 
-/-- Bounded classical solutions on nonnegative time, continuous up to time zero and
-with values in the invariant order interval. Spatial derivatives and the time derivative
-are required at positive times. -/
+/-- `p` is a bounded classical solution for `t ≥ 0` of `p_t = f(p) + D p_xx` with
+`D = diag(d)`. It is continuous up to `t = 0` with values in `[0, β]`, and for `t > 0` it is
+twice differentiable in `x`, with continuous derivatives, and differentiable in `t`, where the
+equation holds. -/
 def IsSolution (n : ℕ) (f : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ)
     (d β : Fin (n + 1) → ℝ) (p : ℝ → ℝ → Fin (n + 1) → ℝ) : Prop :=
   ContinuousOn (fun tx : ℝ × ℝ => p tx.1 tx.2) (Set.Ici 0 ×ˢ Set.univ) ∧
@@ -85,9 +88,9 @@ def IsAdmissibleInitialData (n : ℕ) (β η : Fin (n + 1) → ℝ) (L : ℝ)
   (∀ x, p₀ x ∈ Set.Icc 0 β) ∧
   ∃ a : ℝ, ∀ x ∈ Set.Icc a (a + L), η ≤ p₀ x
 
-/-- The slowest speed: every species approaches its upper equilibrium inside the slower
-cone, and some species decays outside the faster cone. Suprema are componentwise real
-suprema; bounded nonnegative profiles have supremum zero on an empty cone. -/
+/-- `c` is the slowest spreading speed of `p`: for every `ε > 0`, as `t → ∞`,
+`sup_{|x| ≤ (c − ε)t} (β_i − p_i(t, x)) → 0` for every `i`, and
+`sup_{|x| ≥ (c + ε)t} p_i(t, x) → 0` for some `i` (real suprema, `0` on an empty set). -/
 def IsSlowestSpreadingSpeed (n : ℕ) (β : Fin (n + 1) → ℝ)
     (p : ℝ → ℝ → Fin (n + 1) → ℝ) (c : ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε →
@@ -98,9 +101,10 @@ def IsSlowestSpreadingSpeed (n : ℕ) (β : Fin (n + 1) → ℝ)
       sSup {y : ℝ | ∃ x : ℝ, (c + ε) * t ≤ |x| ∧ y = p t x i})
       atTop (𝓝 0)
 
-/-- The fastest speed: every species decays outside the faster cone, and some species
-has positive limsup of its interior infimum. Extended-real infima give an empty interior
-cone the value `+∞`, so the clause is vacuous when `ε` exceeds the speed. -/
+/-- `c` is the fastest spreading speed of `p`: for every `ε > 0`,
+`sup_{|x| ≥ (c + ε)t} p_i(t, x) → 0` as `t → ∞` for every `i`, and
+`limsup_{t → ∞} inf_{|x| ≤ (c − ε)t} p_i(t, x) > 0` for some `i` (infima in the extended reals,
+`+∞` on an empty set). -/
 def IsFastestSpreadingSpeed (n : ℕ) (p : ℝ → ℝ → Fin (n + 1) → ℝ)
     (c : ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε →
@@ -126,14 +130,15 @@ Smoothness means `C∞`, encoded by `ContDiff ℝ ∞ f` with the `ContDiff` sco
 The finite nonempty species and block sets are indexed by `Fin (n + 1)` and `Fin (k + 1)`.
 The first block is indexed by `0`. Block eigenvectors are supplied in `IsFrobeniusData`;
 `ζ₀` and the refinement's `ζ` are eigenvectors of the full mode matrix. The strict separation
-`γ b 0 < γ 0 0` for later blocks in (I) excludes independent tied blocks and identifies `ζ₀`
-with the source's first-block eigenvector up to positive scaling. In this setting, (II)
-implies strong positivity of the corresponding full-system eigenvector used in the refinement.
-Vector limits are componentwise. The source's bounded classical solution setting includes
-continuity at time zero and the invariant interval. “Sufficiently long” is quantified by a
+`γ b 0 < γ 0 0` for later blocks in (I) excludes independent tied blocks; it identifies `ζ₀`
+with the source's first-block eigenvector up to positive scaling, and with it (II) implies
+strong positivity of the corresponding full-system eigenvector used in the refinement (neither
+fact is proved here).
+Vector limits are componentwise. The declaration's encoding of the source's setting uses
+bounded classical solutions, continuous at time zero, in the invariant interval. “Sufficiently long” is quantified by a
 length depending on the positive lower seed `η`, before quantifying over the translated
-initial interval and solutions. Extended reals preserve possibly infinite block infima and
-the empty-interior infimum convention in the source's speed characterization.
+initial interval and solutions. Extended reals preserve possibly infinite block infima,
+with the usual convention for infima over an empty interior.
 
 Sources: H. F. Weinberger, M. A. Lewis and B. Li, "Analysis of linear determinacy for spread
 in cooperative models", Journal of Mathematical Biology 45 (2002), 183–218,

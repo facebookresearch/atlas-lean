@@ -1,5 +1,6 @@
 # Is Solution
 
-Bounded classical solutions on nonnegative time, continuous up to time zero and
-with values in the invariant order interval. Spatial derivatives and the time derivative
-are required at positive times.
+`p` is a bounded classical solution for `t ≥ 0` of `p_t = f(p) + D p_xx` with
+`D = diag(d)`. It is continuous up to `t = 0` with values in `[0, β]`, and for `t > 0` it is
+twice differentiable in `x`, with continuous derivatives, and differentiable in `t`, where the
+equation holds.

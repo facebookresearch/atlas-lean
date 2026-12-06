@@ -1,5 +1,5 @@
 # Is Slowest Spreading Speed
 
-The slowest speed: every species approaches its upper equilibrium inside the slower
-cone, and some species decays outside the faster cone. Suprema are componentwise real
-suprema; bounded nonnegative profiles have supremum zero on an empty cone.
+`c` is the slowest spreading speed of `p`: for every `ε > 0`, as `t → ∞`,
+`sup_{|x| ≤ (c − ε)t} (β_i − p_i(t, x)) → 0` for every `i`, and
+`sup_{|x| ≥ (c + ε)t} p_i(t, x) → 0` for some `i` (real suprema, `0` on an empty set).
