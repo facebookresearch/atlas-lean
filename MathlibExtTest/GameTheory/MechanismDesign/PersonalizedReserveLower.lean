@@ -10,7 +10,9 @@ module
 
 import MathlibExt.GameTheory.MechanismDesign.PersonalizedReserveLower
 import MathlibExt.GameTheory.MechanismDesign.TriangularValueLaw
+import MathlibExt.GameTheory.MechanismDesign.UniformTwoReserve
 import all MathlibExtTest.GameTheory.MechanismDesign.VirtualRevenueBound
+import Mathlib.Tactic.FinCases
 
 /-! # Client for the eager lower virtual-revenue inequality
 
@@ -21,7 +23,13 @@ the whole virtual revenue sits in the term `limitAtZero = 1` at quantile `0`. Wi
 least `1`, which shows that the `limitAtZero` term is not vacuous. Only this lower bound is
 proved here: the client neither computes the expected payment nor claims that every profile pays
 `1`. For this law the limit is attained: every posted price `p ≥ 1` earns exactly
-`limitAtZero = 1`.
+`limitAtZero = 1`, and the endpoint identity `revenueCurve 1 = limitAtZero + ∫_0^1 rightSlope`
+is `1 = 1 + 0`.
+
+The other blocks test the hypotheses and conventions of the pages: a negative reserve (bidder
+`0`'s `bigBid` loses and a winning bid pays more than its threshold), a measure of mass `2` on
+one bidder's bid (winning mass `2`, payment integral `2`), the inclusive and strict tails at a
+triangular law's top atom, and the quantile form for independent triangular bidders.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -142,6 +150,101 @@ example (θ : Fin 3 → TriParam) (i : Fin 3) :
     (isRegular_triLaw _) (quantilePrice_triLaw_one_le _)
     (integrable_eagerReserve_pay_of_isRegular _ (fun j => triLaw_Iio_zero _)
       (fun j => isRegular_triLaw _) hr i)
+
+/-! ### The reserve vector must be nonnegative
+
+With reserves `(-10, 0)` and bids `(0, 1)`, bidder `0`'s `bigBid` is `-8` and loses, its
+threshold is `0`, and its bid `2` wins and pays `1`. So `bigBid_mem_winSet` and
+`price_eq_eagerThreshold` need every reserve, not only bidder `0`'s, to be nonnegative. -/
+
+private theorem filteredBid_neg (z : ℝ) :
+    filteredBid ![-10, 0] (Function.update ![0, 1] 0 z) =
+      ![if -10 ≤ z then z else -1, 1] := by
+  funext j
+  fin_cases j <;> simp [filteredBid]
+
+example :
+    bigBid ![-10, 0] ![0, 1] 0 = -8 ∧ bigBid ![-10, 0] ![0, 1] 0 ∉ winSet ![-10, 0] ![0, 1] 0 ∧
+      eagerThreshold ![-10, 0] ![0, 1] 0 = 0 ∧ (2 : ℝ) ∈ winSet ![-10, 0] ![0, 1] 0 ∧
+      eagerPrice ![-10, 0] (Function.update ![0, 1] 0 2) = 1 := by
+  have hbig : bigBid ![-10, 0] ![0, 1] 0 = -8 := by
+    simp [bigBid, Fin.sum_univ_two]
+    norm_num
+  refine ⟨hbig, ?_, ?_, ?_, ?_⟩
+  · rw [hbig]
+    rintro ⟨-, hw⟩
+    norm_num [eagerWinner, filteredBid_neg, vickreyWinner_finTwo] at hw
+  · rw [eagerThreshold, hbig]
+    norm_num [eagerPrice, eagerWinner, filteredBid_neg, vickreyWinner_finTwo, vickreyPrice_finTwo]
+  · refine ⟨⟨0, by norm_num⟩, ?_⟩
+    norm_num [eagerWinner, filteredBid_neg, vickreyWinner_finTwo]
+  · norm_num [eagerPrice, eagerWinner, filteredBid_neg, vickreyWinner_finTwo, vickreyPrice_finTwo]
+
+/-! ### A finite measure that is not a probability
+
+One bidder with reserve `1` and the measure `δ₂ + δ₂` of total mass `2` on its bid: the
+winning set has mass `2`, and the payment integral is `2`, the threshold `1` times that mass. -/
+
+private theorem winSet_one : winSet (fun _ : Fin 1 => (1 : ℝ)) 0 0 = Ici 1 := by
+  ext z
+  change Wins _ (Function.update 0 0 z) 0 ↔ 1 ≤ z
+  constructor
+  · rintro ⟨⟨j, hj⟩, -⟩
+    simpa [Fin.eq_zero j] using hj
+  · intro hz
+    exact ⟨⟨0, by simpa using hz⟩, Subsingleton.elim _ _⟩
+
+example :
+    (Measure.dirac (2 : ℝ) + Measure.dirac 2).real (winSet (fun _ : Fin 1 => (1 : ℝ)) 0 0) = 2 ∧
+      ∫ z, (eagerReserve 1 fun _ => (1 : ℝ)).pay (Function.update 0 0 z) 0
+        ∂(Measure.dirac (2 : ℝ) + Measure.dirac 2) = 2 := by
+  have hr : (0 : Fin 1 → ℝ) ≤ fun _ => 1 := fun _ => zero_le_one
+  have hmass : (Measure.dirac (2 : ℝ) + Measure.dirac 2).real
+      (winSet (fun _ : Fin 1 => (1 : ℝ)) 0 0) = 2 := by
+    rw [winSet_one, measureReal_def, add_apply, Measure.dirac_apply' _ measurableSet_Ici]
+    norm_num [Set.indicator]
+  have hτ : eagerThreshold (fun _ : Fin 1 => (1 : ℝ)) 0 0 = 1 := by
+    rw [eagerThreshold, eagerPrice]
+    refine max_eq_left (vickreyPrice_le_of_forall zero_le_one fun j hj => ?_)
+    exact absurd (Subsingleton.elim j _) hj
+  refine ⟨hmass, ?_⟩
+  rw [integral_eagerReserve_pay_update hr, hτ, hmass, one_mul]
+
+/-! ### Inclusive and strict tails at an atom
+
+At the top value `v` of a triangular law, an atom, the inclusive tail `[v, ∞)` has the atom mass
+`r / (v + r) > 0`, while the strict tail `(v, ∞)` has mass `0`. Both threshold bounds apply, with
+different winning masses. -/
+
+example (θ : TriParam) :
+    0 < acceptProb (triLaw θ) θ.v ∧ (triLaw θ).real (Ioi θ.v) = 0 ∧
+      limitAtZero (revenueCurve (triLaw θ)) +
+          ∫ q in (0 : ℝ)..acceptProb (triLaw θ) θ.v, rightSlope (revenueCurve (triLaw θ)) q ≤
+        θ.v * acceptProb (triLaw θ) θ.v ∧
+      limitAtZero (revenueCurve (triLaw θ)) +
+          ∫ q in (0 : ℝ)..(triLaw θ).real (Ioi θ.v), rightSlope (revenueCurve (triLaw θ)) q ≤
+        θ.v * (triLaw θ).real (Ioi θ.v) := by
+  refine ⟨?_, ?_, limitAtZero_add_integral_le_mul_acceptProb (triLaw_Iio_zero θ)
+    (isRegular_triLaw θ) (quantilePrice_triLaw_one_le θ),
+    limitAtZero_add_integral_le_mul_Ioi (triLaw_Iio_zero θ) (isRegular_triLaw θ)
+      (quantilePrice_triLaw_one_le θ)⟩
+  · rw [acceptProb_triLaw, ite_eq_right (lt_irrefl _), max_eq_left θ.v_pos.le]
+    exact div_pos θ.r_pos (by linarith [θ.v_pos, θ.r_pos])
+  · rw [← compl_Iic, measureReal_compl measurableSet_Iic]
+    simp only [measureReal_def]
+    rw [triLaw_Iic_toReal θ θ.v_pos, ite_eq_right (lt_irrefl _), measure_univ]
+    norm_num
+
+/-! ### The endpoint identity for the equal-revenue law
+
+`revenueCurve_one_eq` at the equal-revenue law: the right slope integrates to `0`, so the endpoint
+term `limitAtZero = 1` is all of `revenueCurve 1 = 1`. -/
+
+example : revenueCurve equalRevenue 1 = 1 ∧ limitAtZero (revenueCurve equalRevenue) = 1 ∧
+    revenueCurve equalRevenue 1 = limitAtZero (revenueCurve equalRevenue) +
+      ∫ q in (0 : ℝ)..1, rightSlope (revenueCurve equalRevenue) q :=
+  ⟨revenueCurve_equalRevenue ⟨one_pos, le_rfl⟩, limitAtZero_equalRevenue,
+    revenueCurve_one_eq equalRevenue_Iio_zero isRegular_equalRevenue⟩
 
 /-! ### Axiom guards -/
 
