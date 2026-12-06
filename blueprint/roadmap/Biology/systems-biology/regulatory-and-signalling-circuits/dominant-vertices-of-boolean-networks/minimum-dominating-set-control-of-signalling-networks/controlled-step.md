@@ -1,7 +1,7 @@
 # Controlled Step
 
-The controlled one-step map `F`: a node of `U` moves to its node control, while a
-node outside `U` applies its local map to the current state with every value coming
-from `U` replaced by the corresponding edge control. Since each local map depends
-only on in-neighbours (`hlocal` in the theorem below), the replacement only matters
-along edges leaving `U`.
+The controlled one-step map `F` for a set `U` of nodes, local maps `f i : ℝ^n → ℝ`, a state
+`a ∈ ℝ^n` and a control `u`: a node `i` of `U` moves to its node control `u_node i`, while a
+node `i` outside `U` applies `f i` to `a` with each value `a j` for `j ∈ U` replaced by the
+edge control `u_edge j i`. When each local map depends only on the node's in-neighbours, the
+replacement only matters along edges leaving `U`.
