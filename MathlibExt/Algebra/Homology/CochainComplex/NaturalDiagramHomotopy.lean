@@ -141,7 +141,10 @@ def map (P : C ⥤ D) [P.Additive] (h : NaturalDiagramHomotopy α β) :
       (Functor.whiskerRight β (P.mapHomologicalComplex c)) where
   app i := P.mapHomotopy (h.app i)
   naturality f n m := by
-    simpa only [Functor.map_comp] using P.congr_map (h.naturality f n m)
+    simpa only [Functor.comp_obj, Functor.comp_map,
+      Functor.mapHomologicalComplex_obj_X, Functor.mapHomologicalComplex_map_f,
+      Functor.mapHomotopy_hom, Functor.map_comp] using
+      P.congr_map (h.naturality f n m)
 
 /-- The coefficient image retains the image of each actual component. -/
 theorem map_hom (P : C ⥤ D) [P.Additive] (h : NaturalDiagramHomotopy α β)

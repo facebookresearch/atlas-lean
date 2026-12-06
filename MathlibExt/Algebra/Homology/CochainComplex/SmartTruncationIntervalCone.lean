@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Algebra.Homology.CochainComplex.SmartTruncationFiltration
 public import Mathlib.Algebra.Homology.HomotopyCategory.MappingCone
+public import MathlibExt.Algebra.Homology.HomotopyCofiber
 
 /-!
 # Native relative cones of smart-truncation intervals
@@ -102,9 +103,11 @@ def smartTruncLEIntervalConeMap (f : K ⟶ L) {a b : ℤ} (hab : a ≤ b) :
 theorem smartTruncLEIntervalConeMap_id (K : CochainComplex C ℤ)
     {a b : ℤ} (hab : a ≤ b) :
     smartTruncLEIntervalConeMap (𝟙 K) hab = 𝟙 (smartTruncLEIntervalCone K hab) := by
-  unfold smartTruncLEIntervalConeMap
-  rw [smartTruncLEIntervalArrowMap_id,
-    HomologicalComplex.homotopyCofiber.mapArrowHom_id]
+  let H := HomologicalComplex.homotopyCofiberFunctor
+    (C := C) (c := ComplexShape.up ℤ) smartIntervalPredecessor
+  change H.map (smartTruncLEIntervalArrowMap (𝟙 K) hab) =
+    𝟙 (H.obj (smartTruncLEIntervalArrow K hab))
+  rw [smartTruncLEIntervalArrowMap_id, Functor.map_id]
 
 /-- The native relative maps preserve composite ambient maps. -/
 @[reassoc]
@@ -112,9 +115,11 @@ theorem smartTruncLEIntervalConeMap_comp (f : K ⟶ L) (g : L ⟶ M)
     {a b : ℤ} (hab : a ≤ b) :
     smartTruncLEIntervalConeMap (f ≫ g) hab =
       smartTruncLEIntervalConeMap f hab ≫ smartTruncLEIntervalConeMap g hab := by
-  unfold smartTruncLEIntervalConeMap
-  rw [smartTruncLEIntervalArrowMap_comp,
-    HomologicalComplex.homotopyCofiber.mapArrowHom_comp]
+  let H := HomologicalComplex.homotopyCofiberFunctor
+    (C := C) (c := ComplexShape.up ℤ) smartIntervalPredecessor
+  change H.map (smartTruncLEIntervalArrowMap (f ≫ g) hab) =
+    H.map (smartTruncLEIntervalArrowMap f hab) ≫ H.map (smartTruncLEIntervalArrowMap g hab)
+  rw [smartTruncLEIntervalArrowMap_comp, Functor.map_comp]
 
 /-- Native interval cones form a functor of the ambient unbounded complex. -/
 def smartTruncLEIntervalConeFunctor {a b : ℤ} (hab : a ≤ b) :
