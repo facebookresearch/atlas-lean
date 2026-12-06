@@ -1,5 +1,7 @@
 # Fairness and Approximation of Maximum Nash Welfare
 
+- [Is Binary](is-binary.md)
+- [Desired Goods](desired-goods.md)
 - [Binary additive valuations](binary-additive-valuations.md)
 - [Local swap inequality at a maximum Nash welfare allocation](mnw-local-swap-inequality.md)
 - [Approximation ratio for the Nash social welfare objective](nash-social-welfare-approximation-ratio.md)
