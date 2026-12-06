@@ -4,7 +4,9 @@
 - TOPP 30: [The extremal edge count for thrackles](the-extremal-edge-count-for-thrackles.md)
 - TOPP 34: [Subdividing pseudosegments for extension](subdividing-pseudosegments-for-extension.md)
 - TOPP 39: [Extremal unit and distinct distances](extremal-unit-and-distinct-distances.md)
-- TOPP 44: [Three-coloring great-circle arrangements](three-coloring-great-circle-arrangements.md)
+- [Arrangement graph of simple great circles](simple-great-circle-arrangement-graph.md)
+- [Great-circle crossings and adjacency of zonotope facets](great-circle-graph-and-zonotope-facets.md)
+- TOPP 44 (open question): [The great-circle three-colorability question](great-circle-three-colorability-question.md)
 - TOPP 45: [Minimum size of a universal planar point set](minimum-size-of-a-universal-planar-point-set.md)
 - TOPP 46: [Two-bend drawings on the cubic lattice](two-bend-drawings-on-the-cubic-lattice.md)
 - [TOPP 51](https://topp.openproblem.net/p51): [Planar graphs have 3D grid drawings of linear volume](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/linear-layouts-and-grid-drawings/planar-graphs-have-linear-volume-grid-dr-2.md).
