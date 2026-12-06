@@ -83,7 +83,8 @@ susceptibles breathing at rate `p > 0` for time `t > 0`, let the inhaled quanta 
 Then the probability that a susceptible is infected (inhales at least one
 quantum) is `P = 1 - exp(-Iqpt/Q)` for every susceptible; a unit dose infects with
 probability `1 - e⁻¹`, the defining property of a quantum; the expected number of new
-cases among the `S` susceptibles (the expected number of `i` with `N i ≥ 1`) is `S * P`; and a target `P⋆ ∈ (0, 1)` is met exactly when
+cases among the `S` susceptibles (the expected number of `i` with `N i ≥ 1`) is
+`S * P`; and a target `P⋆ ∈ (0, 1)` is met exactly when
 `Q ≥ Iqpt/(-ln(1 - P⋆))`.
 Sources: H. Dai, B. Zhao, Building Simulation 13 (2020),
 <https://doi.org/10.1007/s12273-020-0703-5>; E. C. Riley, G. Murphy, R. L. Riley, Am. J.
