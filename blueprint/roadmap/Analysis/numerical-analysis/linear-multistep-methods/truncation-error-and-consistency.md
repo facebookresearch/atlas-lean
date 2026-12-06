@@ -10,7 +10,9 @@ The method is *consistent with a given initial value problem* $y' = f(x, y)$, $y
 
 Consistency with one problem says little about the method: for $y' = 0$, $y(0) = 0$, whose solution is $0$, every method has $T_n = 0$, including $y_{n+1} + y_n = h f(x_n, y_n)$, which is not consistent.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Linear multistep method](linear-multistep-method.md)
 
