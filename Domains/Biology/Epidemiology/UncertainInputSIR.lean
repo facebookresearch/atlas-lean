@@ -12,7 +12,7 @@ public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Probability.Moments.Basic
 public import Domains.Biology.Epidemiology.SIR
 import Domains.Biology.Epidemiology.SIRExistence
-import MathlibExt.Probability.Distributions.Uniform
+import MathlibExt.Probability.Distributions.UniformMGF
 import MathlibExt.Probability.Moments.StrictJensenMGF
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 

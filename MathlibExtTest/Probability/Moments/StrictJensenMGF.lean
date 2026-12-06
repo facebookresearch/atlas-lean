@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Probability.Moments.StrictJensenMGF
 import MathlibExt.Probability.Distributions.Uniform
+import MathlibExt.Probability.Distributions.UniformMGF
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
