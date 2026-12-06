@@ -2,6 +2,7 @@
 
 Quantitative rules for choosing a de Bruijn assembly graph and for estimating how many genomic copies each contig represents, the inputs to bridging repeats with paired or long reads.
 
+- [Graph Score](graph-score-2.md)
 - [k-mer size selection score for assembly graphs](k-mer-size-selection-score-for-assembly-graphs.md)
 - [Read-depth multiplicity of assembly-graph contigs](read-depth-multiplicity-of-assembly-graph-contigs.md)
 - [Sequence comparison, assembly and genome graphs](sequence-comparison-and-assembly/README.md)
