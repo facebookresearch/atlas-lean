@@ -45,14 +45,6 @@ The squared offsets sum to $10000\ \mathrm m^2$. A reported distance of $100$ m 
 
 This is a local straight-line model. Instrument calibration, atmospheric refraction, curvature, target/instrument heights and projection scale reductions are omitted. Grid north and magnetic north are not silently substituted for the declared north. For measurement uncertainty, follow [first-order covariance propagation](../../../Physics/quantities-and-measurement/propagation-of-measurement-uncertainty/measurement-function-linearized-variance.md); it is exact for the linearization, not for a general nonlinear observation map.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Penn State GEOG 160, [§5.5 “Land Surveying and Conventional Techniques for Measuring Positions on the Earth's Surface”](https://courses.ems.psu.edu/geog160/node/1926), §§5.5.1–5.5.3: azimuth convention, measuring distance, and combining angle and distance observations.
