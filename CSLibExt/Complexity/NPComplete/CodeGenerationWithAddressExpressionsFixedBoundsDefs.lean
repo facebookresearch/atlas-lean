@@ -27,7 +27,8 @@ This is [PO7] (`WantedExt.Complexity.NPComplete.CodeGenerationWithAddressExpress
 with `B` and `C` no longer part of the instance but fixed at the values the [PO7] comment
 names, `B = 128` and `C = 127`. The expression encoding, its well-formedness and the question
 (including the requirement that a two-byte instruction's second byte also lies in
-`{1, …, M}`) are those of that module, applied to `(g, 128, 127, M)`.
+`{1, …, M}`) are those of `CSLibExt.Complexity.NPComplete.CodeGenerationWithAddressExpressionsDefs`,
+applied to `(g, 128, 127, M)`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding` (numbers in binary). Undecodable bitstrings, and

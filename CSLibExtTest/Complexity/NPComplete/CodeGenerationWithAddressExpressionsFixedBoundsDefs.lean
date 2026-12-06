@@ -28,7 +28,7 @@ example (i : CodeGenerationWithAddressExpressionsFixedBoundsInstance) :
 /-- The fixed bounds are `B = 128` and `C = 127`. -/
 example : withBounds (const 5) = ([(3, 0, 5)], 128, 127, 1) := rfl
 
-/-- A jump from `1` back to `127`, a difference of `-126`, is short. -/
+/-- A forward jump from `1` to `127`, a difference of `-126`, is short. -/
 private theorem const_short_feasible :
     CodeGenerationWithAddressExpressionsFixedBoundsFeasible (const 127) :=
   ⟨fun _ => 1, by decide, by decide, by decide, fun x => by fin_cases x; exact Or.inl (by decide)⟩

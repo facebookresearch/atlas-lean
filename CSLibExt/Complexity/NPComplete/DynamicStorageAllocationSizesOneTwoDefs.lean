@@ -26,8 +26,9 @@ if `I(a) ∩ I(a')` is nonempty then either `d(a) ≤ r(a')` or `d(a') ≤ r(a)`
 This is the restriction of [SR2] DYNAMIC STORAGE ALLOCATION
 (`WantedExt.Complexity.NPComplete.DynamicStorageAllocationWanted`) to item sizes `1` and `2`.
 The instance type, the base well-formedness, the storage intervals and the question are those
-of the parent, reused unchanged (items are a list of records `(s(a), r(a), d(a))`, the last
-condition is required for distinct items, and `r(a) < d(a)` is not required, as in the source);
+of `CSLibExt.Complexity.NPComplete.DynamicStorageAllocationDefs`, reused unchanged (items are a
+list of records `(s(a), r(a), d(a))`, the last condition is required for distinct items, and
+`r(a) < d(a)` is not required, as in the source);
 this module adds only the restriction `s(a) ∈ {1, 2}` to `WellFormed`. Garey and Johnson state
 the problem NP-complete in the strong sense under this restriction, so the binary encoding of
 the times and of `D` does not matter.

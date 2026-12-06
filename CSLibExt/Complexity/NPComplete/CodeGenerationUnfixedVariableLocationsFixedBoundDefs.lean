@@ -25,7 +25,8 @@ This is [PO8] (`WantedExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLoc
 with `B` no longer part of the instance but fixed at the value the [PO8] comment names,
 `B = 31`. The encoding of `V` and `g`, its well-formedness and the question (including the
 requirement that a two-byte instruction's second byte also lies in `{1, …, M}`) are those of
-that module, applied to `(m, g, 31, M)`.
+`CSLibExt.Complexity.NPComplete.CodeGenerationUnfixedVariableLocationsDefs`, applied to
+`(m, g, 31, M)`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
