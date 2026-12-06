@@ -29,6 +29,15 @@ Existence and uniqueness of the linear value satisfying efficiency, symmetry,
 and the null-player axiom, via unanimity games and Möbius inversion on the
 Boolean lattice.
 
+The unanimity games (`unanimity`), the Möbius coefficients (`mobiusCoeff`), Möbius inversion
+(`mobius_inversion`) and the unanimity expansion of a game (`game_expansion`) are public, for
+reuse by other characterizations such as the additive one in `ShapleyValueAxioms`.
+
+The Möbius coefficient `mobiusCoeff v T` is defined at every finite coalition `T` of any player
+type. On a finite player set, every game has a finite expansion in the unanimity games of the
+nonempty coalitions with these coefficients (`game_expansion`). The coefficients at nonempty
+indices in such an expansion are unique (`mobiusCoeff_unique` in `ShapleyValueAxioms`).
+
 Source: L. S. Shapley, "A Value for n-Person Games," Contributions to the
 Theory of Games II, Annals of Mathematics Studies 28, Princeton University
 Press (1953), 307--317; modern DOI `10.1515/9781400881970-018`.
@@ -147,9 +156,13 @@ def SatisfiesNullPlayerAxiom (φ : CoopGame Player →ₗ[ℝ] (Player → ℝ))
 -- Classical decidability for the subset tests in unanimity-game statements.
 attribute [local instance] Classical.propDecidable
 
-/-- Unanimity game: worth 1 iff `T ⊆ S` (zero game when `T = ∅`, since the
-constant-1 function is not normalized). -/
-private noncomputable def unanimity (T : Finset Player) : CoopGame Player := by
+/-- **Unanimity game.** For a finite coalition `T`, the unanimity game `u_T` gives worth `1` to
+every coalition `S` with `T ⊆ S` and worth `0` to every other coalition. For `T = ∅` the
+constant function `1` is not normalized, so `unanimity ∅` is defined to be the zero game.
+
+These are the games `v_T` of M. J. Osborne and A. Rubinstein, *A Course in Game Theory*, MIT
+Press (1994), proof of Proposition 293.1 (p. 293), indexed there by nonempty coalitions. -/
+noncomputable def unanimity (T : Finset Player) : CoopGame Player := by
   classical
   exact if h : T = ∅ then 0
   else
@@ -160,31 +173,38 @@ private noncomputable def unanimity (T : Finset Player) : CoopGame Player := by
       exact Finset.coe_eq_empty.mp (Set.subset_empty_iff.mp hsub)⟩
 
 omit [Fintype Player] in
-private theorem unanimity_zero : unanimity (∅ : Finset Player) = 0 := by
+/-- The unanimity game of the empty coalition is the zero game. -/
+theorem unanimity_zero : unanimity (∅ : Finset Player) = 0 := by
   simp [unanimity]
 
 omit [Fintype Player] in
-private theorem unanimity_charFun {T : Finset Player} (hT : T ≠ ∅) (S : Set Player) :
+/-- The worth of a coalition `S` in the unanimity game of a nonempty coalition `T` is `1` if
+`T ⊆ S` and `0` otherwise. -/
+theorem unanimity_charFun {T : Finset Player} (hT : T ≠ ∅) (S : Set Player) :
     (unanimity T).charFun S = if (T : Set Player) ⊆ S then (1 : ℝ) else 0 := by
   classical
   simp [unanimity, dite_eq_right hT]
 
 omit [DecidableEq Player] [Fintype Player] in
-private theorem charFun_add (v w : CoopGame Player) (S : Set Player) :
+/-- Worths add under addition of games. -/
+theorem charFun_add (v w : CoopGame Player) (S : Set Player) :
     (v + w).charFun S = v.charFun S + w.charFun S :=
   rfl
 
 omit [DecidableEq Player] [Fintype Player] in
-private theorem charFun_smul (c : ℝ) (v : CoopGame Player) (S : Set Player) :
+/-- Worths scale under scalar multiplication of games. -/
+theorem charFun_smul (c : ℝ) (v : CoopGame Player) (S : Set Player) :
     (c • v).charFun S = c * v.charFun S :=
   rfl
 
 omit [DecidableEq Player] [Fintype Player] in
-private theorem charFun_zero (S : Set Player) : (0 : CoopGame Player).charFun S = 0 :=
+/-- Every coalition has worth `0` in the zero game. -/
+theorem charFun_zero (S : Set Player) : (0 : CoopGame Player).charFun S = 0 :=
   rfl
 
 omit [DecidableEq Player] [Fintype Player] in
-private theorem charFun_sum {ι : Type*} (s : Finset ι)
+/-- Worths of a finite sum of games are the sums of the worths. -/
+theorem charFun_sum {ι : Type*} (s : Finset ι)
     (F : ι → CoopGame Player)
     (S : Set Player) :
     (∑ T ∈ s, F T).charFun S = ∑ T ∈ s, (F T).charFun S := by
@@ -193,12 +213,14 @@ private theorem charFun_sum {ι : Type*} (s : Finset ι)
   | empty => simp [charFun_zero]
   | insert _ _ ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, charFun_add, ih]
 
-/-- Möbius coefficient of `v` at `T`. -/
-private noncomputable def mobiusCoeff (v : CoopGame Player) (T : Finset Player) : ℝ :=
+/-- **Möbius coefficient** (Harsanyi dividend) of a game `v` at a finite coalition `T`, for any
+player type: `∑_{R ⊆ T} (-1)^{|T| - |R|} v(R)`, a finite sum over the subcoalitions of `T`. -/
+noncomputable def mobiusCoeff (v : CoopGame Player) (T : Finset Player) : ℝ :=
   ∑ R ∈ T.powerset, (-1 : ℝ) ^ (T.card - R.card) * v.charFun ↑R
 
 omit [DecidableEq Player] [Fintype Player] in
-private theorem mobiusCoeff_empty (v : CoopGame Player) : mobiusCoeff v ∅ = 0 := by
+/-- The Möbius coefficient at the empty coalition is `0`. -/
+theorem mobiusCoeff_empty (v : CoopGame Player) : mobiusCoeff v ∅ = 0 := by
   simp [mobiusCoeff, Finset.powerset_empty, Finset.coe_empty, v.empty]
 
 omit [Fintype Player] in
@@ -273,8 +295,9 @@ private theorem inner_mobius_sum (S R : Finset Player) (hR : R ∈ S.powerset) :
   simp only [hiff]
 
 omit [DecidableEq Player] [Fintype Player] in
-/-- Möbius inversion on the subset lattice. -/
-private theorem mobius_inversion (v : CoopGame Player) (S : Finset Player) :
+/-- **Möbius inversion on the subset lattice.** The worth of a finite coalition `S` is the sum of
+the Möbius coefficients of its subcoalitions. -/
+theorem mobius_inversion (v : CoopGame Player) (S : Finset Player) :
     v.charFun ↑S = ∑ T ∈ S.powerset, mobiusCoeff v T := by
   classical
   have hTeq : ∀ T ∈ S.powerset, T.powerset = S.powerset.filter (fun R => R ⊆ T) := by
@@ -318,8 +341,10 @@ private theorem mobius_inversion (v : CoopGame Player) (S : Finset Player) :
         Finset.sum_congr rfl hinner
     _ = v.charFun ↑S := hfinal
 
-/-- Every game is a combination of unanimity games with Möbius coefficients. -/
-private theorem game_expansion (v : CoopGame Player) :
+/-- **Unanimity expansion.** On a finite player set, every game is the combination of the
+unanimity games of the nonempty coalitions with its Möbius coefficients:
+`v = ∑_{T ≠ ∅} c_T(v) • u_T`. -/
+theorem game_expansion (v : CoopGame Player) :
     v = ∑ T ∈ Finset.univ.powerset.filter (fun T => T ≠ ∅),
       mobiusCoeff v T • unanimity T := by
   classical
@@ -366,7 +391,8 @@ private theorem game_expansion (v : CoopGame Player) :
   exact (Finset.sum_subset hsub0 hzero).symm
 
 omit [Fintype Player] in
-private theorem unanimity_null_of_not_mem {T : Finset Player} (hT : T ≠ ∅) {i : Player}
+/-- A player outside a nonempty coalition `T` is a null player of the unanimity game of `T`. -/
+theorem unanimity_null_of_not_mem {T : Finset Player} (hT : T ≠ ∅) {i : Player}
     (hi : i ∉ T) : IsNullPlayer (unanimity T) i := by
   classical
   intro S _
@@ -424,7 +450,10 @@ private theorem unanimity_swap_invariant {T : Finset Player} (hT : T ≠ ∅) {i
       exact ⟨(Equiv.swap i j).symm t, hsS, Equiv.apply_symm_apply _ _⟩
   rw [hiff]
 
-private theorem forced_unanimity (φ : CoopGame Player →ₗ[ℝ] (Player → ℝ))
+/-- **Forced payoffs in a unanimity game.** A linear value that is efficient, symmetric and gives
+nothing to null players pays `1 / |T|` to each member of a nonempty coalition `T` in the
+unanimity game of `T`, and `0` to every other player. -/
+theorem forced_unanimity (φ : CoopGame Player →ₗ[ℝ] (Player → ℝ))
     (heff : IsEfficient φ) (hsymm : IsSymmetric φ)
     (hnull : SatisfiesNullPlayerAxiom φ)
     (T : Finset Player) (hT : T ≠ ∅) (i : Player) :
@@ -510,7 +539,8 @@ private theorem shapley_uniqueness (φ₁ φ₂ : CoopGame Player →ₗ[ℝ] (P
   rw [hagree]
 
 omit [DecidableEq Player] [Fintype Player] in
-private theorem mobiusCoeff_add (v w : CoopGame Player) (T : Finset Player) :
+/-- Möbius coefficients are additive in the game. -/
+theorem mobiusCoeff_add (v w : CoopGame Player) (T : Finset Player) :
     mobiusCoeff (v + w) T = mobiusCoeff v T + mobiusCoeff w T := by
   unfold mobiusCoeff
   rw [← Finset.sum_add_distrib]
@@ -519,7 +549,8 @@ private theorem mobiusCoeff_add (v w : CoopGame Player) (T : Finset Player) :
   rw [charFun_add, mul_add]
 
 omit [DecidableEq Player] [Fintype Player] in
-private theorem mobiusCoeff_smul (c : ℝ) (v : CoopGame Player) (T : Finset Player) :
+/-- Möbius coefficients are homogeneous in the game. -/
+theorem mobiusCoeff_smul (c : ℝ) (v : CoopGame Player) (T : Finset Player) :
     mobiusCoeff (c • v) T = c * mobiusCoeff v T := by
   unfold mobiusCoeff
   rw [Finset.mul_sum]

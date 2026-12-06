@@ -25,20 +25,20 @@ $$
 
 The bound holds for every initial state, including states far from equilibrium; this uniformity is what von Neumann's quantum ergodic theorem needs. Units with $\hbar = 1$ are used; restoring $\hbar$ rescales time only.
 
-## Depends on
-
-- [Time evolution by a Hermitian Hamiltonian is unitary](../../quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/unitary-time-evolution.md)
-
-## Proof depends on
-
-- [Time evolution by a Hermitian Hamiltonian is unitary](../../quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/unitary-time-evolution.md)
-
 ## Expansion
 
 Expanding in the eigenbasis, $X(t) = \|P\psi_t\|^2 - d/D = a + \sum_{\alpha \neq \beta} z_{\alpha\beta} e^{i(E_\alpha - E_\beta)t}$ with $a = \sum_\alpha |c_\alpha|^2 (P_{\alpha\alpha} - d/D)$ real and $z_{\alpha\beta} = \overline{c_\alpha} c_\beta P_{\alpha\beta}$, using $\sum_\alpha |c_\alpha|^2 = 1$. The time average of $e^{i\omega t}$ is $1$ if $\omega = 0$ and $0$ otherwise. Since the eigenvalues are distinct, the linear terms average to zero, which gives part 1. In $X(t)^2$ the term with indices $(\alpha, \beta), (\alpha', \beta')$, both off-diagonal, survives only if $E_\alpha - E_\beta = E_{\beta'} - E_{\alpha'}$, which without resonances forces $(\alpha', \beta') = (\beta, \alpha)$, and then $z_{\alpha\beta} z_{\beta\alpha} = |c_\alpha|^2 |c_\beta|^2 |P_{\alpha\beta}|^2$. The bound follows from $a^2 \le \max_\alpha (P_{\alpha\alpha} - d/D)^2$ (a weighted average) and $\sum_{\alpha \neq \beta} |c_\alpha|^2 |c_\beta|^2 \le 1$. The needed lemma is the time average of a finite trigonometric sum.
 
+Statement prerequisites:
+
+- [Time evolution by a Hermitian Hamiltonian is unitary](../../quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/unitary-time-evolution.md)
+
+Proof prerequisites:
+
+- [Time evolution by a Hermitian Hamiltonian is unitary](../../quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/unitary-time-evolution.md)
+
 ## Sources
 
 - J. von Neumann, "Beweis des Ergodensatzes und des H-Theorems in der neuen Mechanik", *Zeitschrift für Physik* 57 (1929), 30–70. [doi:10.1007/BF01339852](https://doi.org/10.1007/BF01339852)
-- J. von Neumann, "Proof of the ergodic theorem and the H-theorem in quantum mechanics", translated by R. Tumulka, *The European Physical Journal H* 35 (2010), 201–237; arXiv:1003.2133v2. [doi:10.1140/epjh/e2010-00008-5](https://doi.org/10.1140/epjh/e2010-00008-5)
+- J. von Neumann, "Proof of the ergodic theorem and the H-theorem in quantum mechanics", translated by R. Tumulka, *The European Physical Journal H* 35 (2010), 201–237; arXiv:1003.2133v2, §2.3, Eqs. (72)–(78), with the bound at (79)–(82) (the translation's numbering). [doi:10.1140/epjh/e2010-00008-5](https://doi.org/10.1140/epjh/e2010-00008-5)
 - S. Goldstein, J. L. Lebowitz, R. Tumulka and N. Zanghì, "Long-time behavior of macroscopic quantum systems", *The European Physical Journal H* 35 (2010), 173–200, equations (15)–(20); arXiv:1003.2129v2. [doi:10.1140/epjh/e2010-00007-7](https://doi.org/10.1140/epjh/e2010-00007-7)

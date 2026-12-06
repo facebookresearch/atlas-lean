@@ -54,6 +54,11 @@ and access to `gpt-6.2-sol`. It checks the source-only shell sandbox before judg
 Sol run separate from earlier Sonnet runs when comparing scores over time.
 Its tests run in preflight; repository CI never calls the judge.
 
+`scripts/llm_metrics.py` is the self-contained successor of both scripts, one subcommand per metric:
+`llm_metrics.py statement-quality ...` (as `quality_review.py`) and `llm_metrics.py tau-ceti prepare|judge|report ...`
+(as `quality_eval.py`), with the same options, judges and outputs. It imports neither script. Both scripts stay
+until the switch; until then, make a change to a metric in both places.
+
 For the reproducible, opt-in Tau Ceti quality evaluation of maintained Atlas
 libraries, see [`QUALITY_EVAL.md`](QUALITY_EVAL.md). Its deterministic tests run
 in preflight; model inference is never launched by repository CI.
