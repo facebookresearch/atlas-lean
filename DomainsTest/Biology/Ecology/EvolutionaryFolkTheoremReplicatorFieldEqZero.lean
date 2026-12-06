@@ -48,7 +48,7 @@ private theorem halfHalf_nash : IsNash hawkDove halfHalf :=
 
 -- The interior Nash equilibrium is a rest point, by the theorem ...
 example : replicatorField hawkDove halfHalf = 0 :=
-  IsNash.replicatorField_eq_zero halfHalf_nash
+  Domains.Biology.Ecology.EvolutionaryFolkTheorem.replicatorField_eq_zero_of_isNash halfHalf_nash
 
 -- ... and by direct computation.
 example : replicatorField hawkDove halfHalf = 0 := by
@@ -75,7 +75,7 @@ private theorem defect_nash : IsNash prisonersDilemma defect :=
 
 -- The boundary Nash equilibrium is a rest point, by the theorem ...
 example : replicatorField prisonersDilemma defect = 0 :=
-  IsNash.replicatorField_eq_zero defect_nash
+  Domains.Biology.Ecology.EvolutionaryFolkTheorem.replicatorField_eq_zero_of_isNash defect_nash
 
 -- ... and by direct computation.
 example : replicatorField prisonersDilemma defect = 0 := by
