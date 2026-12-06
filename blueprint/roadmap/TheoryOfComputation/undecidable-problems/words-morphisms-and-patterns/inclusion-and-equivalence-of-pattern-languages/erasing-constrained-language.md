@@ -1,8 +1,10 @@
 # Erasing Constrained Language
 
-The erasing pattern language with regular constraints `L_E(p, r_p)`: the
-words obtained by `r_p`-valid substitutions, mapping every variable occurring
-in `p` into its constraint language.
+The erasing pattern language with regular constraints `L_E(p, r_p)`: the words obtained by
+`r_p`-valid substitutions, mapping every variable occurring in `p` into its constraint language.
+Nowotka and Wiedenhöft work over a nonempty finite terminal alphabet and define this for patterns,
+which are nonempty words; here `T` is any type and `p` any list, so the empty list gives the
+language containing only the empty word.
 
 ## Sources
 

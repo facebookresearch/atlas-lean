@@ -1,7 +1,7 @@
 # Pattern
 
-A pattern as input to the decision problems: a nonempty word over letters
-and variables (source: `Pat_Σ`).
+A pattern as input to the decision problems: a nonempty word over letters and variables (source:
+`Pat_Σ`). The source's terminal alphabet is nonempty and finite; here `T` is any type.
 
 ## Sources
 

@@ -1,7 +1,9 @@
 # Terminal Free Constrained Pattern
 
-A terminal-free pattern with regular constraints as input: the pattern word
-uses variables only, so it is a nonempty word over `ℕ` embedded via `Sum.inr`.
+A terminal-free pattern with regular constraints as input: a nonempty word of variables over `ℕ`
+paired with a list of constraints, each a variable with an encoded DFA; a variable absent from the
+list is unconstrained (all words), and the first entry for a repeated variable wins. The word is
+evaluated as a pattern by embedding each variable with `Sum.inr`.
 
 ## Sources
 

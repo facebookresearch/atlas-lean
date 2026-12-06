@@ -1,7 +1,9 @@
 # Non Erasing Language
 
-The non-erasing pattern language `L_NE(p)`: the words obtained by
-substitutions mapping every variable occurring in `p` to a nonempty word.
+The non-erasing pattern language `L_NE(p)`: the words obtained by substitutions mapping every
+variable occurring in `p` to a nonempty word. Nowotka and Wiedenhöft work over a nonempty finite
+terminal alphabet and define this for patterns, which are nonempty words; here `T` is any type and
+`p` any list, so the empty list gives the language containing only the empty word.
 
 ## Sources
 
