@@ -166918,6 +166918,8 @@
 "WantedExt.Biology.PassiveDonnanEquilibriumWanted.volume": "09d4d9c5f766e4bc",
 "WantedExt.Biology.PassiveDonnanEquilibriumWanted.volumeRate": "d1a2be323b8339ad",
 "WantedExt.Biology.PassiveDonnanEquilibriumWanted.xi": "d990bdac80af1050",
+"WantedExt.Biology.PeriodicLogisticWanted.IsForwardSolution": "db665ba205afbd26",
+"WantedExt.Biology.PeriodicLogisticWanted.periodic_logistic": "6ac81bacefab43c8",
 "WantedExt.Biology.PhenotypePartitionBayesFactorWanted.PartitionDensities": "f4832bfc81ad4cbf",
 "WantedExt.Biology.PhenotypePartitionBayesFactorWanted.TraitPartition": "d13e269c7804553d",
 "WantedExt.Biology.PhenotypePartitionBayesFactorWanted.assocLikelihood": "05f4639e663aab30",
