@@ -19532,6 +19532,7 @@
 "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.isOfflineMinimum_nil_iff": "9553b4b689a0169f",
 "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.isOfflineMinimum_replicate_iff_cost_eq": "bbb2a7dd1cbb8814",
 "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.isOfflineMinimum_static_bounds": "c84b234fd12fc86f",
+"Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.isOfflineMinimum_static_cost_bounds": "5bf9c69be9c6a132",
 "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.reshapesWithin_six_mul_pred": "ef6ca7e9ea6a3afa",
 "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.serves_exists": "382fd19ef0f0e4df",
 "Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.serves_replicate_nil_of_root": "01a832a600fd9b08",
