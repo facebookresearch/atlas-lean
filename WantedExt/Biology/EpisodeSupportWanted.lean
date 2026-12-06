@@ -25,7 +25,7 @@ parent-to-child inclusions, and `J` consists of direct positive episode annotati
 The first component of the report for `c` is its episode support: episodes annotated to some
 descendant of `c`, including `c` itself via a path of length zero. The second component is the
 cardinality of that support, counting each episode once regardless of how many annotations or
-paths qualify. Subtype vertices keep every hierarchy path inside `C`.
+paths qualify. `H` relates only elements of `C`, so every hierarchy path stays in `C`.
 
 Sources: Peng, Jiang and Radivojac, "Enumerating consistent sub-graphs of directed acyclic graphs",
 §§3.1–3.3, https://pmc.ncbi.nlm.nih.gov/articles/PMC6022688/, for parent-to-child orientation and
