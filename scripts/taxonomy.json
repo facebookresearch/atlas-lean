@@ -25885,6 +25885,7 @@
   "WantedExt/Physics/CoupledInductorEnergyWanted": {"to": "Physics/fields-electromagnetism", "title": "Magnetostatics and induction"},
   "WantedExt/Physics/DAlembertSphereWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
   "WantedExt/Physics/DarcyLawHydraulicHeadWanted": {"to": "Physics/fluid-mechanics", "title": "Flow in porous media"},
+  "WantedExt/Physics/DebyeScreeningWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/DiracQuantumPoissonBracketWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Canonical quantization"},
   "WantedExt/Physics/DistanceModulusWanted": {"to": "Physics/astrophysics", "title": "Stellar observables"},
   "WantedExt/Physics/DopplerBroadenedLineWanted": {"to": "Physics/quantities-and-measurement", "title": "Spectral and diffraction observables"},

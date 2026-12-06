@@ -167590,6 +167590,7 @@
 "WantedExt.Physics.dAlembert_sphere": "8452e4d0914fbd87",
 "WantedExt.Physics.dalambertian": "4536ce94d7f4e808",
 "WantedExt.Physics.darcy_law_hydraulic_head": "4291e930f55128b8",
+"WantedExt.Physics.debye_screening": "7af8a910b473ae66",
 "WantedExt.Physics.diracDown": "96c4c654b8216a3a",
 "WantedExt.Physics.diracUp": "7e49bfc61fd354df",
 "WantedExt.Physics.dirac_quantum_poissonBracket_identity": "8e1f4ec1b73e8ddb",
