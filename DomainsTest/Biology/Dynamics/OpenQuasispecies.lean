@@ -19,10 +19,10 @@ Two types, each replicating into either type with probability `1/2`, with death 
 `γ = 1`.
 
 * With replication rates `2`, `D⁻¹ Q M` has the entries `1` and the eigenvector `(1, 1)` with
-  eigenvalue `2`: there is a nonzero nonnegative steady state, and every such steady state has
-  total size `ln 2` and mean fitness `2`; there is exactly one with total size `ln 2`, and not
-  exactly one with total size `ln 3`; and the bound `∑_i m_i ≤ 4` gives total size at most
-  `ln 4`.
+  eigenvalue `2`, which bounds the modulus of every complex eigenvalue: there is exactly one
+  nonzero nonnegative steady state with total size `ln 2`, and not exactly one with total size
+  `ln 3`; every such steady state has total size `ln 2` and mean fitness `2`; and the bound
+  `∑_i m_i ≤ 4` gives total size at most `ln 4`.
 * With replication rates `1/4`, the eigenvalue is `1/4 < 1`, and there is no nonzero nonnegative
   steady state.
 -/
@@ -53,10 +53,11 @@ theorem perron (c : ℝ) :
   simp only [mulVec, dotProduct, Fin.sum_univ_two, entries, Pi.smul_apply, smul_eq_mul]
   fin_cases i <;> simp
 
--- Replication rates `2`: a nonzero nonnegative steady state exists, since `2 > 1`.
-example : ∃ u : Fin 2 → ℝ, (∀ i, 0 ≤ u i) ∧ u ≠ 0 ∧ field Q ![2, 2] ![1, 1] 1 u = 0 := by
+-- Replication rates `2`: the eigenvalue `2` bounds the modulus of every complex eigenvalue.
+example : ∀ μ ∈ spectrum ℂ ((diagonal (![1, 1] : Fin 2 → ℝ)⁻¹ * (Q * diagonal ![2, 2])).map
+    (algebraMap ℝ ℂ)), ‖μ‖ ≤ 2 := by
   obtain ⟨-, -, h⟩ := steady_state_perron (Q := Q) (m := ![2, 2]) (d := ![1, 1]) hQ hd one_pos
-  exact (h (fun i j => by rw [entries]; norm_num) 2 _ hd (perron 2)).2.2.1.2 (by norm_num)
+  exact (h (fun i j => by rw [entries]; norm_num) 2 _ hd (perron 2)).1.2
 
 -- Every nonzero nonnegative steady state has total size `ln 2` and mean fitness `2`.
 example (u : Fin 2 → ℝ) (hu : ∀ i, 0 ≤ u i) (hu0 : u ≠ 0)
