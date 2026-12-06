@@ -12,12 +12,14 @@ The $j$-th hybrid replaces the first $j$ bits of the word by zeros; $\mathcal{B}
 
 Adjacent hybrids differ in one coordinate, and the challenge splice realizes either hybrid exactly; average over the random coordinate and apply the hybrid argument on both words.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [CPA security of public-key encryption families](../../../security-games/asymptotic-security/pub-cpasecure.md)
 - [Homomorphic encryption: correctness and compactness](../homomorphic-encryption-correctness-and.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Hybrid argument](../../../security-games/games-and-advantages/advantage-le-sum.md)
 
