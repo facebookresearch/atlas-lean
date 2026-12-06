@@ -11,7 +11,9 @@ Two questions are attached to this notion, and they are distinct.
 
 Tango trees (Demaine, Harmon, Iacono and Pătraşcu, 2007) are $O(\log \log n)$-competitive online BST algorithms. Iacono's 2013 survey records that neither question had been resolved. Guo, Pettie, Skora and Wan (2026 preprint) prove that the Greedy binary search tree is $2^{O(\sqrt{\log \log n})}$-competitive, the first bound $f(n) = o(\log n)$ on its competitive ratio, and record that Greedy is widely conjectured to be $O(1)$-competitive. Their competitive ratio may grow with $n$, while dynamic optimality as defined here requires a constant factor. This page states the notion and both questions and asserts neither.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Strict search trees on a fixed key set](tree.md)
 - [The binary search tree access model](the-binary-search-tree-access-model.md)
@@ -19,7 +21,7 @@ Tango trees (Demaine, Harmon, Iacono and Pătraşcu, 2007) are $O(\log \log n)$-
 - [BST access strategies](strategy.md)
 - [Online prefix dependence](online.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Attainment of the offline minimum](exists-offline-minimum.md)
 - [Legal pointer steps](step.md)
