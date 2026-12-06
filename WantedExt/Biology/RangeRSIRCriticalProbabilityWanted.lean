@@ -38,30 +38,36 @@ def rangeGraph (d : ℕ) (R : ℤ) : SimpleGraph (Fin d → ℤ) where
     intro x h
     exact h.1 rfl⟩
 
-/-- `p_c(R)V(R) - 1`, with `V(R) = (2R+1)^d - 1` for nonnegative integer ranges.
-`criticalProb` uses independent Bernoulli bonds. On this countable translation-invariant
-lattice its critical point is also that for an infinite cluster at the origin, hence for
-survival of the discrete-time SIR epidemic with one initial infective there: each infective
-tries each susceptible neighbour once, independently with probability `p`, then is removed. -/
+/-- `p_c(R)V(R) - 1`, with `V(R) = (2R+1)^d - 1` for nonnegative integer ranges, where
+`p_c(R)` is the critical probability for an infinite open cluster in independent Bernoulli
+bond percolation on the range-`R` graph. Background, not proved here: on this countable
+translation-invariant lattice `p_c(R)` is also the critical point for an infinite cluster at
+the origin, hence (Hong, Section 2.1) the survival threshold of the discrete-time SIR epidemic
+with one initial infective, in which each infective tries each susceptible neighbour once,
+independently with probability `p`, then is removed. -/
 noncomputable def criticalCorrection (d : ℕ) (R : ℤ) : ℝ :=
   MathlibExt.Probability.ProductBondPercolation.criticalProb (rangeGraph d R) *
     ((2 * (R : ℝ) + 1) ^ d - 1) - 1
 
-/-- The real probability that the sum of the first `k` increments lies in `[-1,1]^d`.
-The increments are indexed from zero; their laws and independence are supplied in the theorem. -/
+/-- The probability that `Y₀ + ⋯ + Y_{k-1}`, the sum of the first `k` of the random vectors
+`Y₀, Y₁, …` in `ℝ^d`, lies in `[-1,1]^d`. No law or independence of the `Yⱼ` is assumed. -/
 noncomputable def returnProbability {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (Y : ℕ → Ω → (Fin d → ℝ)) (k : ℕ) : ℝ :=
   P.real {ω | (∑ j ∈ Finset.range k, Y j ω) ∈ Set.Icc (-1) 1}
 
-/-- Term `k+1` of Hong's series: `floor((k+3)/2)` times the return probability after
-`k+1` steps. Natural-number division gives the displayed floor exactly. -/
+/-- Term `k+1` of the series defining Hong's constant: `⌊(k+3)/2⌋` times the probability that
+the sum of the first `k+1` increments lies in `[-1,1]^d`, for any random increments in any
+dimension `d`. Hong's series (1.5) has `U_k = Y_1 + ⋯ + Y_k` with `Y_i` i.i.d. uniform on
+`[-1,1]^d`, for `d ≥ 5`. -/
 noncomputable def collisionTerm {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (Y : ℕ → Ω → (Fin d → ℝ)) (k : ℕ) : ℝ :=
   (((k + 3) / 2 : ℕ) : ℝ) * returnProbability P Y (k + 1)
 
-/-- Hong's constant: `b₄ = 9/(2π²)`; otherwise `2⁻ᵈ` times the collision series,
-starting with one step. For independent uniform cube increments the series converges in
-dimensions five and six, as recorded in the wanted conclusion. -/
+/-- `9/(2π²)` in dimension four; in any other dimension `d`, `2⁻ᵈ` times the sum of the series
+terms above, starting with one step, for any random increments. Hong defines `b_d` by (1.5)
+for `d ≥ 5`, with i.i.d. increments uniform on `[-1,1]^d`, and sets `b₄ = 9/(2π²)`. For such
+increments the series converges in dimensions five and six; this is not proved here, and is
+the first conclusion of the wanted lower bound. -/
 noncomputable def collisionConstant {Ω : Type*} [MeasurableSpace Ω]
     (d : ℕ) (P : Measure Ω) (Y : ℕ → Ω → (Fin d → ℝ)) : ℝ :=
   if d = 4 then 9 / (2 * Real.pi ^ 2)
