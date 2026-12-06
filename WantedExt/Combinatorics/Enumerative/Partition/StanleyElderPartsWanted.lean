@@ -25,11 +25,10 @@ The two classical results quoted in the introduction of Shruti Sharma and Amande
 `n`-color divisor-sum corollaries whose objects the records define (the rest are listed as
 blocked in the audit table).
 
-The paper's generating-function theorems (Theorems 3-12, stated "for `|q| < 1`") are stated as
-identities of formal power series in `ℚ⟦X⟧`, with `q = X`, infinite sums and products taken in
-the coefficientwise (`PowerSeries.WithPiTopology`) topology and `(1 ∓ q^k)⁻¹` the power-series
-inverse. The generating function for the total number of parts of `n`-color partitions,
-`MetaMathlibExt.nColor_totalParts_generatingFunction`, is proved in
+The paper's generating-function theorems stated in this module (among Theorems 3-12, stated
+"for `|q| < 1`") are stated as identities of formal power series in `ℚ⟦X⟧`, with `q = X`,
+infinite sums and products taken in the coefficientwise (`PowerSeries.WithPiTopology`) topology
+and `(1 ∓ q^k)⁻¹` the power-series inverse. `nColor_totalParts_generatingFunction` is proved in
 `MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderPartsNColorTotalPartsGeneratingFunction`.
 -/
 
