@@ -103,8 +103,7 @@ def likelihood {m : ℕ} (w : Fin m → ℝ) (S : Finset (Fin m)) : ℝ := ∏ i
 def ZigZagAdjacent {n m : ℕ} (a : Fin m → Fin n × Fin n) (i j : Fin m) : Prop :=
   i ≠ j ∧ ((a i).1 = (a j).1 ∨ (a i).2 = (a j).2)
 
-/-- The arc components under zig-zag adjacency, which are the maximal zig-zag trails
-in a binary network. -/
+/-- The arc components under zig-zag adjacency. -/
 noncomputable def zigZagComponents {n m : ℕ} (a : Fin m → Fin n × Fin n) :
     Finset (Finset (Fin m)) := by
   classical
@@ -112,7 +111,7 @@ noncomputable def zigZagComponents {n m : ℕ} (a : Fin m → Fin n × Fin n) :
     Finset.univ.filter fun j => Relation.ReflTransGen (ZigZagAdjacent a) i j
 
 /-- The lexicographically least traversal of a component, among permutations whose
-consecutive arcs share a head or tail. On binary networks every component has such a traversal. -/
+consecutive arcs share a head or tail, or the empty list when no such traversal exists. -/
 noncomputable def trailOrder {n m : ℕ} (a : Fin m → Fin n × Fin n)
     (Z : Finset (Fin m)) : List (Fin m) := by
   classical
@@ -131,7 +130,8 @@ def incidenceVector {m : ℕ} (Z : List (Fin m)) (S : Finset (Fin m)) : List ℕ
   Z.map fun i => if i ∈ S then 1 else 0
 
 /-- Local choices are the distinct restrictions of support trees to a maximal trail.
-By the source's structure theorem these are precisely its local admissible arc sets. -/
+For a tree-based network these are precisely the trail's local admissible arc sets
+(Hayamizu and Makino, Theorem 3.1); this definition does not state that. -/
 noncomputable def localChoices {n m : ℕ} (a : Fin m → Fin n × Fin n) (r : Fin n)
     (Z : List (Fin m)) : Finset (Finset (Fin m)) :=
   (supportTrees a r).image fun S => S ∩ Z.toFinset
@@ -261,11 +261,11 @@ outputs the first `k` support trees in descending product likelihood, breaking l
 lexicographic trail incidence vectors and global ties by lexicographic local-rank vectors,
 with delay `O(m)` and total cost `O(k m)`, where `m` is the number of network arcs.
 The trail ordering and traversal are fixed canonically from the arc indices; Section 4 of the
-source allows an ordered decomposition and a traversal of each trail. The same uniform bound
-is achievable for arbitrary distinct support-tree listing. Every support tree has at least
-`m / 2` arcs, so every algorithm writing `k` such trees explicitly takes at least `k m / 2`
-instructions. Together these bounds give optimal `Θ(k m)` cost for both tasks. The programs
-and the positive upper-bound constant precede every input binder.
+source allows an ordered decomposition and a traversal of each trail. Arbitrary distinct
+support-tree listing is achievable in total cost `O(k m)`. Every support tree has `Ω(m)` arcs,
+so every algorithm writing `k` such trees explicitly takes `Ω(k m)` instructions. Together
+these bounds give optimal `Θ(k m)` cost for both tasks. The programs and the positive
+constant `C` of every bound precede every input binder.
 
 Internal vertices have degree pairs `(1, 2)` or `(2, 1)`; the root has outdegree `1` or `2`.
 Arc weights lie in `(0, 1]` and are independent input parameters, with no normalization
@@ -282,13 +282,15 @@ public theorem_wanted exists_linearDelay_supportTreeRanking :
       ∀ (n m x : ℕ) (a : Fin m → Fin n × Fin n) (r : Fin n) (label : Fin x → Fin n),
         IsBinaryNetwork a r label → IsTreeBased a r →
         ∀ w : Fin m → ℝ, (∀ i, 0 < w i ∧ w i ≤ 1) →
-          (∀ S, IsSupportTree a r S → m ≤ 2 * S.card) ∧
+          (∀ S, IsSupportTree a r S → m ≤ C * S.card) ∧
           ∀ k : ℕ, k ≤ (supportTrees a r).card →
             (∃ L, IsTopK a r w k L ∧ HasLinearDelay C ranking a r w L) ∧
-            (∃ L, L.length = k ∧ IsListing a r L ∧ HasLinearDelay C listing a r w L) ∧
+            (∃ L, L.length = k ∧ IsListing a r L ∧
+              ∃ time : Fin (L.length + 1) → ℕ, Completes listing a r w L time ∧
+                time (Fin.last L.length) ≤ C * k * m) ∧
             ∀ (P : List RankingInstr) (t : ℕ) (L : List (Finset (Fin m))),
               IsListing a r L → L.length = k →
               (rankingRun P (networkInput a r) w t).outputRev.reverse = outputTokens L →
-              k * m ≤ 2 * t
+              k * m ≤ C * t
 
 end WantedExt.Biology.SupportTreeRankingWanted
