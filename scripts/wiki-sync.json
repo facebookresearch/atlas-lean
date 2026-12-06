@@ -91388,6 +91388,7 @@
 "MathlibExt.Complexity.DenseHypergraphPerfectMatchingOWR1386Problem015Wanted.denseHypergraphPerfectMatchingInP_holds": "f29cf28c782e3734",
 "MathlibExt.Complexity.DenseHypergraphPerfectMatchingOWR1386Problem015Wanted.perfectMatchingProblem": "04a2a8d2d2ef326b",
 "MathlibExt.Complexity.ForrelationPromise": "57e4d3d3f072e896",
+"MathlibExt.Complexity.ForrelationWanted.forrelation_specification": "e692e671b5ca31df",
 "MathlibExt.Complexity.HashCounting.hash_count_identity": "06feb1ad94e2fbce",
 "MathlibExt.Complexity.HypergraphKCutFixedKAMR29Problem0056Wanted.hypergraphKCutDec": "e9ee8f6aa55babca",
 "MathlibExt.Complexity.HypergraphKCutFixedKAMR29Problem0056Wanted.hypergraphKCutInP": "7f562f5a26851a02",
