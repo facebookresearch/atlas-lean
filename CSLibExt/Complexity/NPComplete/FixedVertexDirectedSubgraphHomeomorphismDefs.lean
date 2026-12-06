@@ -29,14 +29,14 @@ passes through a prescribed vertex `m w` other than its two ends, and two differ
 no vertex other than prescribed ones (the paths are internally vertex-disjoint)?
 
 Johnson's column records the classification of Fortune, Hopcroft and Wyllie: the problem is
-polynomial-time solvable if all arcs of `H` share a common tail, or all share a common head; for
-all other fixed `H` it is NP-complete. The theorem below states the NP-complete half for every
-fixed pattern without repeated arcs or loops: one decision problem per pattern `(k, A_H)`, and
-the hypotheses say that no `r` is the tail of every arc and no `r` is the head of every arc (with
-`r : ℕ`, so the empty pattern counts as a star and is excluded). The case where `H` is two
-disjoint arcs is `DirectedTwoDisjointConnectingPathsDefs`, whose directed-path predicate
-`IsDirectedPath` (distinct vertices, first `s`, last `t`, an arc from each vertex to the next) is
-reused here.
+polynomial-time solvable if all arcs of `H` share a common tail, or all share a common head; for all
+other fixed `H` it is NP-complete. The statements of
+`FixedVertexDirectedSubgraphHomeomorphismWanted` state the NP-complete half for every fixed pattern
+without repeated arcs or loops: one decision problem per pattern `(k, A_H)`, and the hypotheses say
+that no `r` is the tail of every arc and no `r` is the head of every arc (with `r : ℕ`, so the empty
+pattern counts as a star and is excluded). The case where `H` is two disjoint arcs is
+`DirectedTwoDisjointConnectingPathsDefs`, whose directed-path predicate `IsDirectedPath` (distinct
+vertices, first `s`, last `t`, an arc from each vertex to the next) is reused here.
 
 The vertices of `G` are `0, ..., n - 1`, its arcs a list of ordered pairs without repetitions or
 loops (as in `DirectedTwoDisjointConnectingPathsDefs`), and `m` is the list

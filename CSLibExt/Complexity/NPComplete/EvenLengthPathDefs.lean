@@ -43,13 +43,6 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `evenLengthPathDec` in `Cslib.Complexity.NP`, and a
-polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `evenLengthPathDec` from
-SAT (`Cslib.CookLevin.satDec`), which is already proved NP-complete.
-`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
-NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
-
 Source:
 D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 3 (1982),
 381-395, doi:10.1016/0196-6774(82)90032-3 (problem [3] EVEN LENGTH PATH);
