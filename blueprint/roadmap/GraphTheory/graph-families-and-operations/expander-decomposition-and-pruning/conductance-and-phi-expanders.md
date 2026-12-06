@@ -10,7 +10,9 @@ and the conductance $\Phi_G$ of $G$ is the minimum of $\Phi_G(S)$ over all such 
 
 For $S \subseteq V$, $G[S]$ is the induced subgraph, and $G\{S\}$ is obtained from $G[S]$ by attaching $\deg_G(v) - \deg_{G[S]}(v)$ self-loops at every $v \in S$, so that $\deg_{G\{S\}}(v) = \deg_G(v)$. Since adding self-loops only increases volumes, $\Phi_{G[S]} \ge \Phi_{G\{S\}}$. A set $A \subseteq V$ is *nearly $\varphi$-expanding in $G$* if $\delta_G(T) \ge \varphi \cdot \mathrm{vol}_G(T)$ for every $T \subseteq A$ with $\mathrm{vol}_G(T) \le \mathrm{vol}_G(A)/2$ (cut edges leaving $A$ count).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Volume of a vertex set](../../algebraic-graph-theory/part-02/conductance-and-cheeger-s-inequality/volume.md)
 - [Weighted degree](../../algebraic-graph-theory/part-02/conductance-and-cheeger-s-inequality/weighted-degree.md)
