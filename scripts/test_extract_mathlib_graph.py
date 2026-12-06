@@ -975,5 +975,138 @@ class PlacementEntryFolder(unittest.TestCase):
 
 
 
+def write_shard(path: Path, rows: list[dict]) -> Path:
+    path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
+    return path
+
+
+class DumpMerge(unittest.TestCase):
+    def test_preserves_every_field_and_identical_gzip(self) -> None:
+        rows = [
+            {"name": "Ω", "signature": "Ω : ∀ x, P x\n", "type": ["A", "β"],
+             "value": ["proof.private", "A"], "prop": True, "doc": "multi\nline", "extra": {"x": None}},
+            {"name": "A.norm", "signature": None, "type": [], "value": [], "private": True},
+            {"name": "α", "signature": "α : Type", "type": ["U"], "value": ["body"]},
+            {"name": "A", "signature": "A : Prop", "type": ["Z"], "value": ["proof"], "class": False},
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            targets = [write_shard(root / "s0", [rows[0], rows[3]]),
+                       write_shard(root / "s1", [rows[2], rows[1]])]
+            expected = sorted(rows, key=lambda row: row["name"])
+            golden, output = root / "golden.gz", root / "output.gz"
+            graph.write_jsonl_gz(golden, expected)
+            count = graph.merge_dump_shards(targets, output, root, max_chunk_rows=1, max_chunk_bytes=100,
+                                            max_open_runs=2)
+            self.assertEqual(count, len(rows))
+            self.assertEqual(output.read_bytes(), golden.read_bytes())
+            self.assertEqual(list(graph.read_jsonl(output)), expected)
+
+    def test_duplicate_across_runs_preserves_previous_output(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            output = root / "old.gz"
+            output.write_bytes(b"previous complete dump")
+            targets = [write_shard(root / "s0", [{"name": "z"}, {"name": "a"}]),
+                       write_shard(root / "s1", [{"name": "a"}])]
+            with self.assertRaisesRegex(SystemExit, "the shards wrote a constant twice"):
+                graph.merge_dump_shards(targets, output, root, max_chunk_rows=1)
+            self.assertEqual(output.read_bytes(), b"previous complete dump")
+            self.assertFalse(any(p.name.startswith(".old.gz.") for p in root.iterdir()))
+
+    def test_duplicate_within_one_shard_publishes_nothing(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            output = root / "output.gz"
+            target = write_shard(root / "s0", [{"name": "a"}, {"name": "a"}])
+            with self.assertRaisesRegex(SystemExit, "the shards wrote a constant twice"):
+                graph.merge_dump_shards([target], output, root, max_chunk_rows=1)
+            self.assertFalse(output.exists())
+
+    def test_malformed_later_input_preserves_previous_output(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            output = root / "old.gz"
+            output.write_bytes(b"old")
+            good = write_shard(root / "good", [{"name": "a"}])
+            bad = root / "bad"
+            bad.write_text('{"name": "b"}\nnot-json\n', encoding="utf-8")
+            with self.assertRaises(json.JSONDecodeError):
+                graph.merge_dump_shards([good, bad], output, root, max_chunk_rows=1)
+            self.assertEqual(output.read_bytes(), b"old")
+
+    def test_empty_input_matches_existing_empty_dump(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            golden, output = root / "golden.gz", root / "output.gz"
+            graph.write_jsonl_gz(golden, [])
+            self.assertEqual(graph.merge_dump_shards([], output, root), 0)
+            self.assertEqual(output.read_bytes(), golden.read_bytes())
+
+    def test_a_row_larger_than_buffer_is_kept_whole(self) -> None:
+        rows = [{"name": "big", "signature": "λ : " + "ξ" * 10000, "type": ["a"] * 20},
+                {"name": "a", "value": ["all", "proof", "dependencies"]}]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            target = write_shard(root / "s0", rows)
+            output = root / "output.gz"
+            self.assertEqual(graph.merge_dump_shards([target], output, root, max_chunk_bytes=32), 2)
+            self.assertEqual(list(graph.read_jsonl(output)), sorted(rows, key=lambda row: row["name"]))
+
+
+class DumpDriver(unittest.TestCase):
+    def test_all_shards_import_the_complete_list_and_relay_progress(self) -> None:
+        modules = ["MathlibExt.A", "Domains.B", "WantedExt.C"]
+        calls = []
+        logs = io.StringIO()
+
+        def process(args, *, cwd, stdout, stderr):
+            self.assertEqual(stderr, graph.subprocess.PIPE)
+            listing = Path(args[-4])
+            self.assertEqual(listing.read_text().splitlines(), modules)
+            self.assertEqual(args[-3], graph.V2_KEEP)
+            index, shards = int(args[-2]), int(args[-1])
+            self.assertEqual(shards, 3)
+            calls.append(index)
+            payload = {"name": f"d{2-index}", "module": modules[index], "type": ["Mathlib.x"],
+                       "value": ["proof"], "signature": "full signature", "doc": None}
+            stdout.write((json.dumps(payload) + "\n").encode())
+            message = f"[mathlib-dump {index}/3] selected 1 constants\n".encode()
+
+            def wait():
+                self.assertIn(message.decode(), logs.getvalue())
+                return 0
+
+            return SimpleNamespace(stderr=io.BytesIO(message), wait=wait)
+
+        with tempfile.TemporaryDirectory() as temp, redirect_stderr(logs):
+            root = Path(temp)
+            output = root / "output.gz"
+            with patch.object(graph.subprocess, "Popen", side_effect=process):
+                facts = graph.run_dump(modules, graph.V2_KEEP, 3, 2, output, root)
+            self.assertEqual(sorted(calls), [0, 1, 2])
+            self.assertEqual(facts["rows"], 3)
+            self.assertEqual(facts["modules"], 3)
+            self.assertEqual(facts["keep"], graph.V2_KEEP.split(","))
+            self.assertEqual(facts["shards"], 3)
+            self.assertEqual(facts["jobs"], 2)
+            self.assertEqual([r["name"] for r in graph.read_jsonl(output)], ["d0", "d1", "d2"])
+
+    def test_failed_shard_preserves_old_output_and_reports_tail(self) -> None:
+        def process(args, *, cwd, stdout, stderr):
+            stdout.write(b'{"name":"partial"}\n')
+            return SimpleNamespace(stderr=io.BytesIO(b"actual exporter failure\n"), wait=lambda: 7)
+
+        with tempfile.TemporaryDirectory() as temp, redirect_stderr(io.StringIO()):
+            root = Path(temp)
+            output = root / "old.gz"
+            output.write_bytes(b"old full dump")
+            with patch.object(graph.subprocess, "Popen", side_effect=process):
+                with self.assertRaisesRegex(RuntimeError, "exit code 7.*",):
+                    graph.run_dump(["MathlibExt.A"], graph.V2_KEEP, 1, 1, output, root)
+            self.assertEqual(output.read_bytes(), b"old full dump")
+
+
+
 if __name__ == "__main__":
     unittest.main()
