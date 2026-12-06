@@ -17,7 +17,7 @@ with $B = \log\bigl(D_N/(\delta D_{N-1})\bigr)$ and $C = \log\bigl(\delta D_{N-1
 
 ## Remarks
 
-The normal threshold $t'_\alpha \approx n(1-D_N) + z_{1-\alpha}\sqrt{n D_N(1-D_N)}$ is the source's level-$\alpha$ threshold. A data owner can evaluate it from $N$ and the site-frequency distribution to see how many correct yes answers a beacon can return before membership becomes detectable.
+The source's level-$\alpha$ threshold is the normal threshold of item 3, which it writes $t'_\alpha \approx n(1-D_N) + z_{1-\alpha}\sqrt{n D_N(1-D_N)}$; item 3's $t'_n$ is the exact threshold. A data owner can evaluate it from $N$ and the site-frequency distribution to see how many correct yes answers a beacon can return before membership becomes detectable.
 
 ## Expansion
 
