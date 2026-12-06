@@ -73,7 +73,7 @@
     },
     {
       "path": "MathlibExt/Algebra/Homology/ChainComplex/ProjectiveShortComplexComparison.lean",
-      "published_sha256": "55c390bd7a0ba10935727474618539543133ab2f24849575ecc2ce99e1a33602",
+      "published_sha256": "e61cbee85081e785c166c99bfff2de794f561ec1a55847ff2aa7a2c4d275812d",
       "classification": "authored general construction/proof using native Mathlib and existing Atlas APIs",
       "has_imported_legacy_origin_row": false
     },
