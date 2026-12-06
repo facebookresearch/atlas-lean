@@ -386,7 +386,8 @@ python -m unittest \
   scripts.test_blueprint_workflow \
   scripts.test_blueprint_taxonomy \
   scripts.test_card_pages \
-  scripts.test_cards
+  scripts.test_cards \
+  scripts.test_check_pages
 ```
 
 Render from a dedicated checkout that excludes `v1/` and `Atlas/`, as the
@@ -443,6 +444,72 @@ publishing a partial graph. The ordinary repository CI remains the authority
 for the libraries' build and trust-policy checks; it also imports the same modules
 together (`scripts/check_declaration_collisions.sh`), so a pull request that adds a
 colliding declaration fails there.
+
+### Checking a pull request's pages
+
+`scripts/check_pages.py` checks, in seconds to a few minutes, what a change does
+to the pages, annotation rows, move-ledger fragments and linked Lean declarations
+it touches, without the Lean build or the site that the wiki job needs. It reads
+both commits from Git's objects only and runs nothing of them, and it reports
+only what the change introduces: a problem the base already had is left out. On
+your branch, once your work is committed (it reads commits, not the working
+tree), with the Python environment above:
+
+```sh
+python3 scripts/check_pages.py --base "$(git merge-base origin/main HEAD)"
+```
+
+A reviewer checks a pull request from an up-to-date checkout of `main`, whose
+scripts run, over the pull request's merge commit, whose first parent is the
+base it merges into:
+
+```sh
+git fetch https://github.com/facebookresearch/atlas-lean.git "pull/<number>/merge"
+python3 scripts/check_pages.py --base FETCH_HEAD^1 --head FETCH_HEAD
+```
+
+`--files PATH...` (or `--files -`, one path a line on standard input) keeps only
+the changed paths listed and the findings about them, for a branch that changes
+many pages in one go. `--report FILE` writes the findings as JSON. It prints the
+first 100 findings, errors first, then how many pages, rows, ledger rows and Lean
+modules it checked and how long it took, and exits 1 on an error and 2 when it
+cannot run.
+
+Errors are what the site's build fails on or publishes broken, on the pages and
+rows the change touches: a page Autoform's check of what the site may publish
+refuses, so the site shows it as typed; a math delimiter that does not pair; a
+link on a changed page, as the site renders it, to a file the head lacks or to
+an anchor its target does not have; a page left as it was that links to a page
+the change deletes or moves, or to a heading it removes; a links line that is no
+JSON object, or no strict JSON (a key given twice, `NaN`), a row with `kind` or
+`status`, an id that is missing, malformed or on two rows, a page with no row or
+with two, a row of a removed page left behind, two rows crediting one
+declaration, and an article id that disappears without a row of a new
+move-ledger fragment retiring it; the move ledger as `check the graph` checks
+it, each chain of moves against the head's tree, and every change of address or
+id since the base reconciled with the new fragments' rows, as the card check
+does (`an article keeps its id`); and a Lean declaration the change removes or
+renames that a row still credits. Warnings: a page or folder the change adds
+that its folder page does not list; a new folder whose name is longer than 48
+characters or not ASCII, or is its title's slug but for
+`generate_wiki.slugify`'s cut at 48 characters or the letters it drops that are
+not ASCII; a card the change touches whose folder breaks the [card
+rules](cards.md#a-card-is-a-folder) that need no build; a math span on a changed
+page that opens or closes on a space; a docstring the change adds or edits whose
+page the next graph-sync batch would write with such a span or delimiter; a page
+whose declaration's statement or docstring the change edits while it leaves the
+page as it was, where a definition's, a structure's, a class's or an inductive
+type's statement is its value, fields or constructors too, but for the proofs in
+them (a definition's value that a tactic block builds is no proof), and names
+are compared up to their namespaces; and a page over 250 KB, or with a paragraph
+longer than 20,000 characters or with more than 3,000 links, which it does not
+read.
+
+It does not replace the site's build: what needs the compiled Lean (dependencies,
+`lean-facts`, the strict card check against the extraction, `autoform check`) and
+the rendered site as a whole stay that build's and `check the graph`'s. It reads
+rows with the checkout's annotation reader and renders with the checkout's
+`mkdocs.yml`, so run it from `main`.
 
 ## The Mathlib layer
 
