@@ -1,6 +1,10 @@
 # CBC-MAC and MAC Security Notions
 
 - [CBC-MAC](cbc-mac.md)
+- [Counter Queries](counter-queries.md)
+- [Counter Reduction](counter-reduction.md)
+- [Counter Game](counter-game.md)
+- [Nonce Respecting](nonce-respecting.md)
 - [Counter-stateful MACs from nonce-based MACs](counter-stateful-mac-from-nonce-mac.md)
 - [MAC security with verification queries](mac-security-with-verification-queries.md)
 - [PRF-based MACs resist verification queries without a multiplicative loss](prf-mac-with-verification-queries.md)

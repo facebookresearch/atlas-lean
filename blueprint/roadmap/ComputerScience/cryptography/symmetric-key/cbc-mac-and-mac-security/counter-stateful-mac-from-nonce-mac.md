@@ -6,7 +6,9 @@ Let a nonce-based MAC be secure against adversaries that never repeat a nonce in
 
 The counter never repeats, so the signing queries of the stateful scheme are nonce-respecting queries of the nonce-based scheme, and a forgery for the stateful scheme is one for the nonce-based scheme.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Message authentication code](../../security-games/generic-security-games/macscheme.md)
 - [MAC forgery experiment](../../security-games/generic-security-games/mac-game.md)
