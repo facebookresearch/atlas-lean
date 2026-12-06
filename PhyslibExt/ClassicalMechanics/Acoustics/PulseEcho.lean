@@ -69,8 +69,10 @@ namespace Acoustics
 
 Source: derived here. P. P. Urone, R. Hinrichs, *College Physics 2e*, OpenStax (2022) (the
 version read), Section 17.7, Figure 17.42, write that "the time for echoes to return is directly
-proportional to the distance of the reflector"; the module overview gives the sources'
-statements. -/
+proportional to the distance of the reflector", and J. C. Lacefield, "Ultrasound imaging",
+Chapter 13 of D. R. Dance et al. (eds.), *Diagnostic Radiology Physics: A Handbook for Teachers and
+Students*, International Atomic Energy Agency (2014), Section 13.2.3, p. 317, counts "the round
+trip pulse travel time to and from the maximum depth". -/
 lemma pulse_echo_depth {c t d : ℝ} (hc : 0 < c) : t = d / c + d / c ↔ d = c * t / 2 := by
   have hc' : c ≠ 0 := hc.ne'
   constructor
