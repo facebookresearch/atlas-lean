@@ -8,14 +8,6 @@ $$\langle aq^2\rangle = \frac{1}{2\beta} = \frac{k_BT}{2}.$$
 
 More generally, if $H(\mathbf q,z) = \mathbf q^{\mathsf T}A\mathbf q+K(z)$ with $A$ symmetric positive definite of size $n$, then $\langle\mathbf q^{\mathsf T}A\mathbf q\rangle = nk_BT/2$. Examples: the translational kinetic energy of a molecule averages $\tfrac32k_BT$; a one-dimensional classical harmonic oscillator averages $k_BT$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The density factorises, and $\int aq^2e^{-\beta aq^2}dq\big/\int e^{-\beta aq^2}dq = 1/(2\beta)$ by differentiating $\log\int e^{-\beta aq^2}dq = \tfrac12\log(\pi/(\beta a))$ in $\beta$. The matrix case reduces to this by diagonalising $A$. Quantised oscillators violate equipartition: the mean energy above the ground state, $\hbar\omega/(e^{\hbar\omega/k_BT}-1)$, is below $k_BT$ and tends to $0$ as $T\to0$; with the zero-point energy kept, the mean energy $(\hbar\omega/2)\coth(\hbar\omega/2k_BT)$ tends to $\hbar\omega/2$ instead (Physics 127a notes, Eq. (14)). This is the origin of frozen degrees of freedom.
