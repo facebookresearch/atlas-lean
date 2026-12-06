@@ -24,15 +24,19 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexStabilization
 public import MathlibExt.Geometry.LatticePointEnumerator
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexSupportReflexive
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexMultiplicityBounds
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo
 
 /-!
 # The integer decomposition property and weighted projective space simplices (statements)
 
 Statement-only targets from Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and
 Liam Solus, *The Integer Decomposition Property and Weighted Projective Space Simplices*, for the
-simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. IDP, reflexivity, the Ehrhart function and
-the `h*`-polynomial are defined geometrically (not by the paper's number-theoretic criteria), so
-Theorems 1, 4 and 5 relate independent notions.
+simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. The theorem
+`almostIDP_exactly_two_height_two` is proved in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo`, where
+`IsConeLatticePoint`, `IsHilbertBasisElement` and `hilbertBasis` are defined. IDP, reflexivity,
+the Ehrhart function and the `h*`-polynomial are defined geometrically (not by the paper's
+number-theoretic criteria), so Theorems 1, 4 and 5 relate independent notions.
 -/
 
 namespace MetaMathlibExt
@@ -341,54 +345,6 @@ public theorem_wanted stabilization_eventually_not_unimodal_coefficients_one_or_
         (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 1 ∨
           (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 2
 
-/-- **Lattice points of the cone over a polytope.** For a set $P \subseteq \mathbb{R}^n$, a pair
-$(t, w)$ with $t \in \mathbb{N}$ and $w \in \mathbb{Z}^n$ is a lattice point of the cone over $P$
-when $w$ is a lattice point of the dilate $tP = \{t y : y \in P\}$.
-
-For a convex polytope $P$ the slice of the cone over $P$ at height $t$ is $tP$, so this describes
-the lattice points of the cone height by height, as in the definition of the integer
-decomposition property.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public def IsConeLatticePoint {n : ℕ} (P : Set (Fin n → ℝ))
-    (a : ℕ × (Fin n → ℤ)) : Prop := IsLatticePoint (polytopeDilate a.1 P) a.2
-
-/-- **Hilbert basis elements of the cone over a polytope.** Let $P \subseteq \mathbb{R}^n$. A pair
-$a = (t, w)$ with $t \in \mathbb{N}$ and $w \in \mathbb{Z}^n$ is a Hilbert basis element of the
-cone over $P$ when $a$ is a lattice point of that cone (that is, $w$ is a lattice point of
-$tP = \{t y : y \in P\}$), $a \ne 0$, and $a$ is irreducible: whenever $a = b + c$ with $b$ and
-$c$ lattice points of the cone over $P$, we have $b = 0$ or $c = 0$.
-
-For a lattice polytope the cone is pointed, and its irreducible lattice points are exactly the
-minimal generating set, the Hilbert basis, of the monoid of lattice points of the cone.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public def IsHilbertBasisElement {n : ℕ} (P : Set (Fin n → ℝ))
-    (a : ℕ × (Fin n → ℤ)) : Prop :=
-  IsConeLatticePoint P a ∧ a ≠ 0 ∧
-    ∀ b c : ℕ × (Fin n → ℤ), IsConeLatticePoint P b → IsConeLatticePoint P c →
-      a = b + c → b = 0 ∨ c = 0
-
-/-- **Hilbert basis of the cone over a polytope.** For $P \subseteq \mathbb{R}^n$, call a pair
-$(t, w) \in \mathbb{N} \times \mathbb{Z}^n$ a cone lattice point of $P$ when $w$ is a lattice point
-of the dilate $tP = \{t y : y \in P\}$. The Hilbert basis of $P$ is the set of nonzero cone
-lattice points $a$ of $P$ that are irreducible: whenever $a = b + c$ with $b$ and $c$ cone
-lattice points of $P$, one of $b$ and $c$ is zero.
-
-For a nonempty lattice polytope $P$ the cone lattice points form a positive monoid, whose
-irreducible nonzero elements are exactly its minimal generating set, so this is then an equivalent
-formulation of the usual Hilbert basis.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public def hilbertBasis {n : ℕ} (P : Set (Fin n → ℝ)) : Set (ℕ × (Fin n → ℤ)) :=
-  {a | IsHilbertBasisElement P a}
-
 /-- **Homogenized vertices of a weighted simplex.** For weights $q = (q_1, \dots, q_n)$, the
 homogenized vertex set is the subset of $\mathbb{N} \times \mathbb{Z}^n$ consisting of the
 point $(1, -q) = (1, (-q_1, \dots, -q_n))$ and the points $(1, e_i)$ for $i = 1, \dots, n$, where
@@ -444,19 +400,6 @@ public theorem_wanted almostIDP_hilbertBasis (n : ℕ) (hn : 2 ≤ n) :
     hilbertBasis (weightedSimplex (almostIDPWeights n)) =
       homogenizedWeightedVertices (almostIDPWeights n) ∪
         Set.range (exceptionalHilbertColumn n)
-
-/-- **Exactly two Hilbert basis elements of height two.** Let $n \ge 2$ and let
-$q(n) = (1^{2n-1}, 3n, 10n, 15n)$, that is, $2n - 1$ ones followed by $3n$, $10n$, $15n$. Write the
-elements of the Hilbert basis of the cone over the weighted projective simplex $\Delta_{(1,q(n))}$
-as pairs $(k, w)$ with height $k \in \mathbb{N}$ and $w \in \mathbb{Z}^{2n+2}$. Exactly two elements
-of this Hilbert basis have height $k > 1$, and every element of height $k > 1$ has height $k = 2$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 13. -/
-public theorem_wanted almostIDP_exactly_two_height_two (n : ℕ) (hn : 2 ≤ n) :
-    Set.ncard {a ∈ hilbertBasis (weightedSimplex (almostIDPWeights n)) | 1 < a.1} = 2 ∧
-    ∀ a ∈ hilbertBasis (weightedSimplex (almostIDPWeights n)), 1 < a.1 → a.1 = 2
 
 /-- **The $h^*$-polynomial of $\Delta_{(1,q(n))}$ factors.** Let $n \ge 2$, let
 $q(n) = (1^{2n-1}, 3n, 10n, 15n)$, that is, $2n - 1$ ones followed by $3n$, $10n$, $15n$, and let
