@@ -37920,6 +37920,7 @@
 "Cslib.InformationRetrieval.rsj_eq_bimWeight": "9d2fea6419ae2b24",
 "Cslib.InformationRetrieval.rsj_eq_zero_iff": "b25c51efc68a9d7a",
 "Cslib.InformationRetrieval.rsj_neg_iff": "59d62b2a9a5049df",
+"Cslib.InformationRetrieval.rsj_self_eq_neg_log_and_neg": "55786ec025886faf",
 "Cslib.InformationRetrieval.tendsto_bm25TermScore_nhdsGT_zero": "f4e4ceb61aef5556",
 "Cslib.InformationRetrieval.tendsto_sum_bm25TermScore_coeff": "26664e26aea808d6",
 "Cslib.InformationRetrieval.tendsto_sum_bm25TermScore_nhdsGT_zero": "c39c237787590309",
