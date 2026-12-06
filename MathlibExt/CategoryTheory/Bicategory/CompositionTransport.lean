@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 import Mathlib.CategoryTheory.Bicategory.Functor.Pseudofunctor
 import Mathlib.CategoryTheory.Products.Basic
+import Mathlib.CategoryTheory.Functor.Currying
 
 /-!
 # Composition transport in a genuine bicategory
@@ -27,17 +28,8 @@ namespace CategoryTheory.Bicategory.CompositionTransport
 variable {B : Type u} [Bicategory.{w,v} B]
 
 /-- The original bicategorical horizontal composition as an ordinary bifunctor. -/
-def original (a b c : B) : (a ⟶ b) × (b ⟶ c) ⥤ (a ⟶ c) where
-  obj f := f.1 ≫ f.2
-  map {f g} η := η.1 ▷ f.2 ≫ g.1 ◁ η.2
-  map_id f := by simp
-  map_comp {f g h} η θ := by
-    change (η.1 ≫ θ.1) ▷ f.2 ≫ h.1 ◁ (η.2 ≫ θ.2) =
-      (η.1 ▷ f.2 ≫ g.1 ◁ η.2) ≫ (θ.1 ▷ g.2 ≫ h.1 ◁ θ.2)
-    simp only [Bicategory.comp_whiskerRight, Bicategory.whiskerLeft_comp, Category.assoc]
-    have hx := Bicategory.whisker_exchange θ.1 η.2
-    simpa only [Category.assoc] using congrArg
-      (fun k => η.1 ▷ f.2 ≫ k ≫ h.1 ◁ θ.2) hx.symm
+def original (a b c : B) : (a ⟶ b) × (b ⟶ c) ⥤ (a ⟶ c) :=
+  Functor.uncurry.obj (Bicategory.precomposing a b c)
 
 /-- Actual replacement composition functors with natural comparisons from original composition. -/
 structure Data where
