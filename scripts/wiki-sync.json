@@ -46407,6 +46407,7 @@
 "Cslib.PlaceTransitionNet.fire?_eq_some_iff": "bb8378d07fdd2922",
 "Cslib.PlaceTransitionNet.marking_finite_basis": "4f17ccf38d87c6e9",
 "Cslib.PlaceTransitionNet.notMem_postset_iff": "2698d21ac926c251",
+"Cslib.PlaceTransitionNet.ofWeightedArcs": "52c7c208f37840c8",
 "Cslib.PlaceTransitionNet.postset": "de0a36209d750c91",
 "Cslib.PlaceTransitionNet.preset": "c34910efac44b30e",
 "Cslib.PlaceTransitionNet.run?": "a95d0571a0af1ac4",
