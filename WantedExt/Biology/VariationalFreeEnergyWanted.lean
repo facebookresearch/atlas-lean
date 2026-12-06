@@ -20,7 +20,9 @@ namespace WantedExt.Biology.VariationalFreeEnergyWanted
 open MeasureTheory ProbabilityTheory InformationTheory
 open scoped ENNReal NNReal
 
-/-- The law represented by a nonnegative, finite-valued density. -/
+/-- The measure $q \cdot \mu$ with density $q$ with respect to the base measure $\mu$, for a
+nonnegative, finite-valued density $q$: it assigns $\int_A q \, d\mu$ to a measurable set $A$. It
+is a probability measure exactly when $\int q \, d\mu = 1$. -/
 noncomputable def densityMeasure {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (q : α → ℝ≥0) : Measure α :=
   μ.withDensity fun u => (q u : ℝ≥0∞)
@@ -30,7 +32,9 @@ noncomputable def evidence {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (joint : α → ℝ≥0) : ℝ≥0∞ :=
   ∫⁻ u, (joint u : ℝ≥0∞) ∂μ
 
-/-- The posterior density when the evidence is positive and finite. -/
+/-- The posterior density $r(u) = p(y, u) / p(y)$, the joint density divided by the evidence
+$p(y) = \int p(y, u) \, \mu(du)$; it is $0$ when the evidence is $0$ or $\infty$, and the posterior
+density when the evidence is positive and finite. -/
 noncomputable def posteriorDensity {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (joint : α → ℝ≥0) (u : α) : ℝ≥0 :=
   joint u / (evidence μ joint).toNNReal
@@ -42,25 +46,33 @@ def IsRecognitionDensity {α : Type*} [MeasurableSpace α]
   Measurable q ∧ (∫⁻ u, (q u : ℝ≥0∞) ∂μ) = 1 ∧
     densityMeasure μ q ≪ densityMeasure μ (posteriorDensity μ joint)
 
-/-- The log ratio on the support of the recognition law. Values at zero densities are irrelevant
- under the absolute continuity assumption. -/
+/-- The log ratio $\ln(q(u) / p(y, u))$ of the recognition density to the joint density, with
+$x / 0 = 0$ and $\ln 0 = 0$; it is $0$ where either density vanishes, which under absolute
+continuity with respect to the posterior law happens only on a null set of the recognition
+law. -/
 noncomputable def logRatio {α : Type*} (joint q : α → ℝ≥0) (u : α) : ℝ :=
   Real.log ((q u : ℝ) / (joint u : ℝ))
 
-/-- Variational free energy, defined independently of KL divergence by the signed log-ratio
- integral. The negative part is finite under the hypotheses of `variationalFreeEnergy_bound`,
- so this value lies in `(-∞, +∞]`, including infinite divergence. -/
+/-- The variational free energy
+$F(q, y) = \int \ln(q(u) / p(y, u)) \, (q \cdot \mu)(du)$, the integral of the log ratio against
+the recognition law $q \cdot \mu$, taken in $[-\infty, +\infty]$ as the integral of its positive
+part minus the integral of its negative part, each in $[0, \infty]$. It is defined independently
+of KL divergence. -/
 noncomputable def freeEnergy {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (joint q : α → ℝ≥0) : EReal :=
   ((∫⁻ u, ENNReal.ofReal (logRatio joint q u) ∂(densityMeasure μ q)) : EReal) -
     ((∫⁻ u, ENNReal.ofReal (-logRatio joint q u) ∂(densityMeasure μ q)) : EReal)
 
-/-- Expected negative log likelihood plus negative log prior; used only when integrable. -/
+/-- The energy $U = -\int (\ln p(y \mid u) + \ln p(u)) \, (q \cdot \mu)(du)$, the expected
+negative log likelihood plus negative log prior under the recognition law $q \cdot \mu$, with
+$\ln 0 = 0$; the integral is taken to be $0$ when the integrand is not integrable. -/
 noncomputable def energy {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (likelihood prior q : α → ℝ≥0) : ℝ :=
   -∫ u, Real.log (likelihood u : ℝ) + Real.log (prior u : ℝ) ∂(densityMeasure μ q)
 
-/-- Recognition entropy; used only when the log density is integrable. -/
+/-- The recognition entropy $S = -\int \ln q(u) \, (q \cdot \mu)(du)$ under the recognition law
+$q \cdot \mu$, with $\ln 0 = 0$; the integral is taken to be $0$ when the integrand is not
+integrable. -/
 noncomputable def entropy {α : Type*} [MeasurableSpace α]
     (μ : Measure α) (q : α → ℝ≥0) : ℝ :=
   -∫ u, Real.log (q u : ℝ) ∂(densityMeasure μ q)
@@ -74,8 +86,9 @@ noncomputable def entropy {α : Type*} [MeasurableSpace α]
  base measure. Integrability of the two log expectations gives the finite energy–entropy formula.
 
  Comparing recognition densities, including members of any parametric family, orders free energy
- exactly as it orders posterior KL divergence. The scalar-parameter gradient-flow instance assumes
- finite free energy throughout the family and the stated derivatives; both free energy and KL
+ exactly as it orders posterior KL divergence. The gradient-flow clause covers a scalar variational
+ parameter only, while the source's flow is in the vector of variational parameters; it assumes
+ finite free energy throughout the family and the stated derivatives, and both free energy and KL
  have instantaneous derivative `-c * g^2`. It asserts no convergence.
  In Gaussian latent coordinates,
  the mean and covariance parameters are recognition moments; they are exact conditional posterior
