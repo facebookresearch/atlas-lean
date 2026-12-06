@@ -4,4 +4,9 @@ An age-structured contact matrix has entry $(a, \alpha)$ equal to the mean numbe
 
 - [Hierarchical Poisson model of location-specific contact counts](hierarchical-poisson-model-of-location-specific-contact-counts.md)
 - [Demographic projection of location-specific contact matrices](demographic-projection-of-location-specific-contact-matrices.md)
+- [Entry Sum](entry-sum.md)
+- [Setting Weight](setting-weight.md)
+- [Adequate Contact Matrix](adequate-contact-matrix.md)
+- [Force Of Infection](force-of-infection.md)
+- [Infection Matrix](infection-matrix.md)
 - [Adequate contact matrix as a setting-weighted combination](adequate-contact-matrix-as-a-setting-weighted-combination.md)

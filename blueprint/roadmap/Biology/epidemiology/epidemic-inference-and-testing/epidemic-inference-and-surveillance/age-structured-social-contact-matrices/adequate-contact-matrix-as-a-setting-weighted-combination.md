@@ -23,13 +23,13 @@ $$R_0 = \rho(K) = \frac{\beta}{\gamma}\, \rho(M),$$
 the spectral radius of the contact matrix scaled by $\beta / \gamma$;
 - under fully homogeneous mixing, $M_{ab} = c\, N_b / N$ with $N = \sum_b N_b$, which has rank one and $\rho(M) = c$, recovering the classical $R_0 = \beta c / \gamma$.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
 ## Expansion
 
 The homogeneous-within-unit assumption replaces unavailable contact diaries by census information on household composition, school attendance and employment, and the resulting matrices reproduce the strong age assortativity and the parent–child secondary diagonals seen in diary surveys. Baseline proportions for influenza-like illness are $r_H = 0.30$, $r_S = 0.18$, $r_W = 0.19$ and $r_C = 0.33$. The similarity argument for $R_0$ shows that rescaling class sizes does not change the threshold once $M$ is fixed; what changes $R_0$ across countries is the structure of $M$ itself, which inherits each country's demography.
+
+Statement prerequisites:
+
+- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Sources
 
