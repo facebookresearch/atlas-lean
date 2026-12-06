@@ -22731,6 +22731,7 @@
   "WantedExt/Biology/Biophysics/WeaklyReversiblePositiveSteadyStateWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Weakly reversible deficiency-zero realizations"},
   "WantedExt/Biology/BlackSigatokaBackwardBifurcationWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Backward bifurcation from mate-limited spore production", "folder": "backward-bifurcation-from-mate-limited-spore-production"},
   "WantedExt/Biology/BloodOxygenContentWanted": {"to": "Biology/physiology/respiration", "title": "Oxygen content of blood"},
+  "WantedExt/Biology/BrayCurtisWanted": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Variant edges in bidirected pangenome graphs"},
   "WantedExt/Biology/CPMAWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/CancerGenomics/BiasedVoterStackedLatticeWanted": {"to": "Biology/cancer-genomics", "title": "Driver mutations in a two-type branching process"},
   "WantedExt/Biology/CancerGenomics/BiomarkerSheddingSDEWanted": {"to": "Biology/cancer-genomics", "title": "Immune extinction threshold models"},
