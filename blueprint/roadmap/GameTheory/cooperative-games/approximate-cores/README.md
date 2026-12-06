@@ -9,3 +9,4 @@
 - [A partition gives balanced coalition weights](is-balanced-weights-indicator.md)
 - [The `1`-core is the ordinary core](is-gamma-core-one-iff-is-core-allocation.md)
 - [Game balancedness can be checked on families with zero empty weight](is-balanced-iff-forall-is-balanced-weigh.md)
+- [Cost Sharing Game Definitions](cost-sharing-game-definitions.md)
