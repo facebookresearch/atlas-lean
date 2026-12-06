@@ -14,11 +14,10 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # Periodic orbit of a periodically forced linear difference equation
 
-For `p`-periodic matrix and forcing sequences `Υ` and `Λ`, the linear recurrence
-`x (t + 1) = Υ t *ᵥ x t + Λ t` has a unique `p`-periodic solution when the
+For nonnegative `p`-periodic matrix and forcing sequences `Υ` and `Λ`, the linear
+recurrence `x (t + 1) = Υ t *ᵥ x t + Λ t` has a unique `p`-periodic solution when the
 monodromy matrix `Φ = Φ (p, 0)` has spectral radius below one, every solution
-converges to it geometrically, and the periodic orbit is nonnegative for
-nonnegative data.
+converges to it geometrically, and the periodic orbit is nonnegative.
 -/
 
 @[expose] public section
@@ -46,13 +45,12 @@ def IsSolution (η : ℕ) (Υ : ℕ → Matrix (Fin η) (Fin η) ℝ) (Λ : ℕ 
   ∀ (t : ℕ), x (t + 1) = Υ t *ᵥ x t + Λ t
 
 /-- **Periodic orbit of a periodically forced linear difference equation.**
-Let `p ≥ 1` and let `Υ (t)` be an `η × η` real matrix and `Λ (t)` a real `η`-vector,
-both `p`-periodic. If every eigenvalue of the monodromy matrix `Φ = Φ (p, 0)` lies
+Let `p ≥ 1` and let `Υ (t)` be a nonnegative `η × η` real matrix and `Λ (t)` a nonnegative
+real `η`-vector, both `p`-periodic. If every eigenvalue of the monodromy matrix `Φ = Φ (p, 0)` lies
 strictly inside the unit circle, i.e. `ρ (Φ) < 1`, then the system
 `x (t + 1) = Υ t *ᵥ x t + Λ t` has a unique `p`-periodic solution `x⋆` with initial
 value `x⋆ 0 = (1 - Φ)⁻¹ *ᵥ ∑ s ∈ Finset.range p, Φ (p, s + 1) *ᵥ Λ s`, every solution
-satisfies `x t - x⋆ t → 0` geometrically as `t → ∞`, and `x⋆ ≥ 0` whenever
-`Υ ≥ 0` and `Λ ≥ 0`.
+satisfies `x t - x⋆ t → 0` geometrically as `t → ∞`, and `x⋆ ≥ 0`.
 
 The spectral radius is that of the complexification,
 `spectralRadius ℂ (Φ.map (algebraMap ℝ ℂ))`, and `(1 - Φ)⁻¹` is `Matrix.inv`,
@@ -66,6 +64,8 @@ theorem_wanted forced_linear_recurrence_periodic_orbit
     (η p : ℕ) (hp : 1 ≤ p)
     (Υ : ℕ → Matrix (Fin η) (Fin η) ℝ) (Λ : ℕ → (Fin η → ℝ))
     (hΥ : ∀ (t : ℕ), Υ (t + p) = Υ t) (hΛ : ∀ (t : ℕ), Λ (t + p) = Λ t)
+    (hΥ_nonneg : ∀ (t : ℕ) (i j : Fin η), 0 ≤ Υ t i j)
+    (hΛ_nonneg : ∀ (t : ℕ) (i : Fin η), 0 ≤ Λ t i)
     (hρ : spectralRadius ℂ ((monodromy η Υ p).map (algebraMap ℝ ℂ)) < 1) :
     ∃ xstar : ℕ → (Fin η → ℝ),
       IsSolution η Υ Λ xstar ∧ Function.Periodic xstar p ∧
@@ -74,9 +74,7 @@ theorem_wanted forced_linear_recurrence_periodic_orbit
       (∀ x : ℕ → (Fin η → ℝ), IsSolution η Υ Λ x →
         ∃ C r : ℝ, 0 ≤ C ∧ 0 ≤ r ∧ r < 1 ∧
           ∀ (t : ℕ) (i : Fin η), |x t i - xstar t i| ≤ C * r ^ t) ∧
-      ((∀ (t : ℕ) (i j : Fin η), 0 ≤ Υ t i j) →
-        (∀ (t : ℕ) (i : Fin η), 0 ≤ Λ t i) →
-          ∀ (t : ℕ) (i : Fin η), 0 ≤ xstar t i) ∧
+      (∀ (t : ℕ) (i : Fin η), 0 ≤ xstar t i) ∧
       ∀ y : ℕ → (Fin η → ℝ), IsSolution η Υ Λ y → Function.Periodic y p → y = xstar
 
 end WantedExt.Biology.ForcedLinearRecurrencePeriodicOrbitWanted
