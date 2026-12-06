@@ -22941,6 +22941,7 @@
   "WantedExt/Biology/StatisticalGenetics/PearsonAitkenLawleySelectionWanted": {"to": "Biology/quantitative-genetics", "title": "Optimal selection indices"},
   "WantedExt/Biology/StatisticalGenetics/PopulationAttributableFractionWanted": {"to": "Biology/epidemiology", "title": "Burden, surveillance and intervention effects"},
   "WantedExt/Biology/StatisticalGenetics/PrsCsShrinkageTpbWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
+  "WantedExt/Biology/StatisticalGenetics/SelectedCovarianceBlocksWanted": {"to": "Biology/quantitative-genetics", "title": "Optimal selection indices"},
   "WantedExt/Biology/SteadyStateDataConsistencyWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Semidefinite classification of parameter regions"},
   "WantedExt/Biology/SupervisedPCAWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "ZINB-WaVE factor model for single-cell counts"},
   "WantedExt/Biology/SupportTreeRankingWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
