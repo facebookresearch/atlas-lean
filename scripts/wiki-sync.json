@@ -61515,6 +61515,7 @@
 "Group.sum_of_element_orders_eq_sum_divisors": "41e7b1d3be6b1a22",
 "Group.sum_of_element_orders_eq_three_of_card_eq_two": "665d405a96028272",
 "Group.sum_of_element_orders_pos": "18e41d78654d3fbc",
+"Group.sum_of_element_orders_prod_le": "882c07c4990f3fc1",
 "GroupExtension.Equiv.toHom": "7cd836f2167bcc88",
 "GroupExtension.Hom": "8f9a5aa9c2294af9",
 "GroupExtension.Hom.comp": "27a08a4aa2b788d0",
