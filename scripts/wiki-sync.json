@@ -166532,6 +166532,7 @@
 "WantedExt.Biology.TumourBurdenRadiationWanted.rate": "8ae16c50a98ead85",
 "WantedExt.Biology.TumourBurdenRadiationWanted.tStar": "7199cc06d4cde188",
 "WantedExt.Biology.TumourBurdenRadiationWanted.tumour_burden_exponential_kill": "8ee674df0f592000",
+"WantedExt.Biology.WaughBirthDeathInterchangeWanted.waugh_birth_death_interchange": "73a9c3789a013535",
 "WantedExt.Biology.WrightFisherClassDependent.IsInvariantOccupancyLaw": "2154a1e1c530b0a0",
 "WantedExt.Biology.WrightFisherClassDependent.Occupancy": "989abed2c75312da",
 "WantedExt.Biology.WrightFisherClassDependent.classProportion": "ad65dfbabe467fd3",
