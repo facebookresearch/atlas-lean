@@ -13,6 +13,7 @@ public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 public import MathlibExt.NumberTheory.MockThetaCoefficients
 public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissection
+public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductCubePDissection
 
 /-!
 # Coefficients of the mock theta functions `v(q)`, `σ(q)`, `λ(q)`
@@ -20,7 +21,9 @@ public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissecti
 Statements from Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of
 Some Mock Theta Functions*, INTEGERS 25 (2025), Article A72. The statement
 `eulerProduct_p_dissection` is proved in
-`MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissection`.
+`MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissection`, and the statement
+`eulerProduct_cube_p_dissection` is proved in
+`MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductCubePDissection`.
 
 `f_k = (q^k; q^k)_∞` is `qEulerProduct k`, written `𝔣 k` (the paper's `ℓ_k`). Quotients of
 Euler products use `invOfUnit` (every `f_k`, `k ≥ 1`, has constant coefficient `1`);
@@ -37,29 +40,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 local notation "𝔣" => qEulerProduct
-
-/-- **The $p$-dissection of $f_1^3$.** Let $p$ be an odd prime and, for $k \ge 1$, let
-$f_k = \prod_{m \ge 1} (1 - q^{km})$. Then, as integer power series,
-$$
-f_1^3 = \sum_{k=0,\ k \ne (p-1)/2}^{p-1} (-1)^k q^{k(k+1)/2}
-\sum_{n \ge 0} (-1)^n (2pn + 2k + 1) q^{pn(pn+2k+1)/2} +
-p (-1)^{(p-1)/2} q^{(p^2-1)/8} f_{p^2}^3.
-$$
-Moreover, $(k^2 + k)/2 \not\equiv (p^2 - 1)/8 \pmod p$ for every integer $k$ with
-$0 \le k \le p - 1$ and $k \ne (p-1)/2$.
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Lemma 3 (`integers-2025-A72-lem-3`). -/
-public theorem_wanted eulerProduct_cube_p_dissection (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) :
-    𝔣 1 ^ 3 =
-        ∑ k ∈ (Finset.range p).erase ((p - 1) / 2),
-          (-1) ^ k * X ^ (k * (k + 1) / 2) *
-            PowerSeries.mk (fun e => ∑ n ∈ Finset.range (e + 1),
-              if p * n * (p * n + 2 * k + 1) / 2 = e then
-                (-1) ^ n * ((2 * p * n + 2 * k + 1 : ℕ) : ℤ) else 0) +
-          (p : ℤ⟦X⟧) * (-1) ^ ((p - 1) / 2) * X ^ ((p ^ 2 - 1) / 8) * 𝔣 (p ^ 2) ^ 3 ∧
-      ∀ k ∈ (Finset.range p).erase ((p - 1) / 2),
-        ¬ (k ^ 2 + k) / 2 ≡ (p ^ 2 - 1) / 8 [MOD p]
 
 /-- **Generating function for the odd-indexed coefficients of $v(q)$.** Let $P_v(n)$ be the
 coefficient of $q^n$ in the eighth-order mock theta function $v(q)$, and for $k \ge 1$ let
