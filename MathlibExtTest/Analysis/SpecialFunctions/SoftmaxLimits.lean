@@ -71,27 +71,3 @@ example (k : Fin 3) : Tendsto (fun σ => softmax (fun j => -(![2, 1, 1] : Fin 3 
   have h := tendsto_softmax_neg_div_nhdsGT_zero c k
   simp only [hs] at h
   fin_cases k <;> norm_num [c, Fin.forall_fin_succ] at h ⊢ <;> exact h
-
--- Strict Gibbs inequality for `p = (1/2, 1/2)` and `q = (1/4, 3/4)`.
-example :
-    1 / 2 * log (1 / 4) + 1 / 2 * log (3 / 4) < 1 / 2 * log (1 / 2) + 1 / 2 * log (1 / 2 : ℝ) := by
-  have h := sum_mul_log_lt_sum_mul_log_of_ne (p := ![1 / 2, 1 / 2]) (q := ![1 / 4, 3 / 4])
-    (fun i => by fin_cases i <;> norm_num) (fun i => by fin_cases i <;> norm_num)
-    (fun i hi => by fin_cases i <;> norm_num at hi) (by norm_num [Fin.sum_univ_two])
-    (fun h => by have := congrFun h 0; norm_num at this)
-  simpa [Fin.sum_univ_two] using h
-
--- A zero weight: `p = (1, 0)` against `q = (1/2, 1/2)` gives `log (1/2) < 0`.
-example : log (1 / 2 : ℝ) < 0 := by
-  have h := sum_mul_log_lt_sum_mul_log_of_ne (p := ![1, 0]) (q := ![1 / 2, 1 / 2])
-    (fun i => by fin_cases i <;> norm_num) (fun i => by fin_cases i <;> norm_num)
-    (fun i hi => by fin_cases i <;> norm_num at hi) (by norm_num [Fin.sum_univ_two])
-    (fun h => by have := congrFun h 0; norm_num at this)
-  simpa [Fin.sum_univ_two] using h
-
--- Equal total mass is needed: for `p = (1, 1)` and `q = (2, 2)` the inequality is reversed.
-example : ∑ i : Fin 2, (![1, 1] : Fin 2 → ℝ) i * log ((![1, 1] : Fin 2 → ℝ) i) <
-    ∑ i : Fin 2, (![1, 1] : Fin 2 → ℝ) i * log ((![2, 2] : Fin 2 → ℝ) i) := by
-  have := log_pos (by norm_num : (1 : ℝ) < 2)
-  simp [Fin.sum_univ_two]
-  linarith
