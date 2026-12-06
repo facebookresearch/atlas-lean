@@ -8,7 +8,7 @@ $$
 W = (2\Pi - I)\, U.
 $$
 
-(Low–Chuang 2019, Lemma 4 and Theorem 1) For each eigenstate $|\lambda\rangle$ of $H$, set $a_\lambda = \lambda / \alpha \in [-1, 1]$ and $|0_\lambda\rangle = |0^a\rangle \otimes |\lambda\rangle$. If $|a_\lambda| = 1$, then $W|0_\lambda\rangle = a_\lambda |0_\lambda\rangle$ spans a $1$-dimensional invariant subspace. If $|a_\lambda| < 1$, define the orthogonal unit vector
+(Low–Chuang 2019, Theorem 2 and Corollary 9, numbered as in arXiv:1610.06546) For each eigenstate $|\lambda\rangle$ of $H$, set $a_\lambda = \lambda / \alpha \in [-1, 1]$ and $|0_\lambda\rangle = |0^a\rangle \otimes |\lambda\rangle$. If $|a_\lambda| = 1$, then $W|0_\lambda\rangle = a_\lambda |0_\lambda\rangle$ spans a $1$-dimensional invariant subspace. If $|a_\lambda| < 1$, define the orthogonal unit vector
 
 $$
 |0_\lambda^\perp\rangle = \frac{(I - \Pi)\, U |0_\lambda\rangle}{\sqrt{1 - a_\lambda^2}} \perp |0_\lambda\rangle.
@@ -36,4 +36,4 @@ Since $U |0_\lambda\rangle = \Pi U |0_\lambda\rangle + (I - \Pi) U |0_\lambda\ra
 
 ## Sources
 
-- G. H. Low and I. L. Chuang, *Hamiltonian simulation by qubitization*, Quantum 3 (2019), 163, Section 3, Lemma 4 and Theorem 1. <https://doi.org/10.22331/q-2019-07-12-163>
+- G. H. Low and I. L. Chuang, *Hamiltonian simulation by qubitization*, Quantum 3 (2019), 163, Theorem 2 and Corollary 9 (numbered as in arXiv:1610.06546). <https://doi.org/10.22331/q-2019-07-12-163>

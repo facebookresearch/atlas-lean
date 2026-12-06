@@ -2,7 +2,7 @@
 
 Truncating the Jacobi–Anger series $\cos(\tau x) = J_0(\tau) + 2\sum_{k \ge 1}(-1)^k J_{2k}(\tau) T_{2k}(x)$ and $\sin(\tau x) = 2\sum_{k \ge 0}(-1)^k J_{2k+1}(\tau) T_{2k+1}(x)$ at degree about $r(e|\tau|/2, 5\varepsilon/4)$ approximates them within $\varepsilon$ on $[-1, 1]$.
 
-Let $\tau \in \mathbb{R} \setminus \{0\}$ and $\varepsilon \in (0, 1/2)$. For $t > 0$ and $\delta \in (0, 1)$, let $r(t, \delta) \ge t$ denote the unique real solution of $\delta = (t / r)^r$ (Gilyén–Su–Low–Wiebe 2019, arXiv:1806.01838v1, Lemma 59), which satisfies $r(t, \delta) = \Theta\bigl(t + \frac{\ln(1/\delta)}{\ln(e + \ln(1/\delta)/t)}\bigr)$.
+Let $\tau \in \mathbb{R} \setminus \{0\}$ and $\varepsilon \in (0, 1/e)$. For $t > 0$ and $\delta \in (0, 1)$, let $r(t, \delta) \ge t$ denote the unique real solution of $\delta = (t / r)^r$ (Gilyén–Su–Low–Wiebe 2019, arXiv:1806.01838v1, Lemma 59), which satisfies $r(t, \delta) = \Theta\bigl(t + \frac{\ln(1/\delta)}{\ln(e + \ln(1/\delta)/t)}\bigr)$.
 
 (Low–Chuang 2017; Gilyén–Su–Low–Wiebe 2019, arXiv:1806.01838v1, Lemma 57) For $x \in [-1, 1]$, the Bessel–Chebyshev Jacobi–Anger series
 

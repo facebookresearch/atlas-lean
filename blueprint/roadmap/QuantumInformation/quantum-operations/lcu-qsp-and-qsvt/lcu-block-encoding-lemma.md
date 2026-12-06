@@ -12,6 +12,8 @@ $$
 \Bigl\|A - \alpha\beta\bigl(\langle 0^{a+b}| \otimes I_{\mathcal{H}}\bigr)\, W\, \bigl(|0^{a+b}\rangle \otimes I_{\mathcal{H}}\bigr)\Bigr\| \le \alpha\,\varepsilon_1 + \beta\,\varepsilon_2.
 $$
 
+Gilyén–Su–Low–Wiebe state the error as $\alpha\varepsilon_1 + \alpha\beta\varepsilon_2$, which the bound above implies when $\alpha \ge 1$; the bound $\alpha\varepsilon_1 + \beta\varepsilon_2$ is the one the proof sketch below gives.
+
 In the exact case ($\varepsilon_1 = \varepsilon_2 = 0$, $U_j$ unitary with $\alpha = 1$, $a = 0$, $y_j > 0$), this recovers the exact $(\sum_j y_j, b, 0)$-block-encoding of $\sum_j y_j U_j$.
 
 ## Proof sketch

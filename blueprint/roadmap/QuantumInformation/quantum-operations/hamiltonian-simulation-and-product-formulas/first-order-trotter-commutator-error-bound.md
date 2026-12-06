@@ -2,7 +2,7 @@
 
 For $H = \sum_{\gamma=1}^{\Gamma} H_\gamma$ Hermitian, the first-order Lie–Trotter formula satisfies $\|S_1(t) - e^{-itH}\| \le \frac{t^2}{2}\alpha_{\mathrm{comm}}^{(1)}$ in terms of pairwise commutators, achieving error $\varepsilon$ in $r = O(\alpha_{\mathrm{comm}}^{(1)} t^2 / \varepsilon)$ steps.
 
-Let $H = \sum_{\gamma=1}^{\Gamma} H_\gamma$ ($\Gamma \ge 1$) be a finite sum of Hermitian matrices on a finite-dimensional complex Hilbert space, let $t \in \mathbb{R}$, and define the first-order commutator norm
+Let $H = \sum_{\gamma=1}^{\Gamma} H_\gamma$ ($\Gamma \ge 1$) be a finite sum of Hermitian matrices on a finite-dimensional complex Hilbert space, let $t \ge 0$, and define the first-order commutator norm
 
 $$
 \alpha_{\mathrm{comm}}^{(1)} = \sum_{\gamma_1 = 1}^{\Gamma} \left\| \left[ \sum_{\gamma_2 = \gamma_1 + 1}^{\Gamma} H_{\gamma_2},\; H_{\gamma_1} \right] \right\|.
@@ -29,12 +29,12 @@ Apply the variation-of-parameters identity to $S_1(t)$. Differentiating $S_1(s)$
 ## Depends on
 
 - [Higher-order Suzuki fractal product formulas](suzuki-fractal-product-formulas.md)
-- [Error bound for the r-step Lie–Trotter product](../../../Analysis/operator-algebras/exponential-limits-and-the-lie-trotter-formula/lie-trotter-error-bounds/norm-trotter-step-pow-sub-exp-le.md)
 
 ## Proof depends on
 
 - [Variation-of-parameters representation for product-formula error](bch-integral-representation-and-trotter-error-variation-of-parameters.md)
 - [A Lie–Trotter step is exact for commuting matrices](../../../Analysis/operator-algebras/exponential-limits-and-the-lie-trotter-formula/lie-trotter-error-bounds/trotter-step-of-commute.md)
+- [Telescoping estimate for differences of powers in a normed ring](../../../Analysis/operator-algebras/exponential-limits-and-the-lie-trotter-formula/norm-pow-sub-pow-le.md)
 
 ## Sources
 

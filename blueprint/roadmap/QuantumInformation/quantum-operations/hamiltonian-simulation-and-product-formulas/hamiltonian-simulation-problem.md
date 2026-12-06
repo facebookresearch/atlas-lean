@@ -11,17 +11,10 @@ Let $\mathcal{H}$ be a finite-dimensional complex Hilbert space of positive dime
 - *Sparse matrix oracle:* $H$ is $s$-sparse (at most $s$ nonzero entries per row/column) with max-norm $\|H\|_{\max} = \max_{j,k} |H_{jk}|$, accessed via column-index and matrix-entry unitaries.
 - *Block-encoding:* $H$ is embedded in the top-left block of a unitary $U$ with normalization factor $\alpha \ge \|H\|$, as $(\langle 0^a| \otimes I) U (|0^a\rangle \otimes I) = H/\alpha$.
 
-Note that spectral-norm error $\|V - U(t)\| \le \varepsilon$ implies half-diamond-norm channel error $\frac{1}{2}\|\mathcal{V} - \mathcal{U}_t\|_\diamond \le \varepsilon$ (since $\frac{1}{2}\|V\rho V^\dagger - U\rho U^\dagger\|_1 \le \|V - U\|$ for every state $\rho$ on $\mathcal{H}_R \otimes \mathcal{H}$).
-
 ## Depends on
 
 - [Time evolution by a Hermitian Hamiltonian is unitary](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/unitary-time-evolution.md)
 - [Block encoding](../../../ComputerScience/quantum-algorithms/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/is-block-encoding.md)
-
-## Proof depends on
-
-- [Trace norm and trace distance](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/trace-norm-and-trace-distance.md)
-- [Time evolution by a Hermitian Hamiltonian is unitary](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/unitary-time-evolution.md)
 
 ## Sources
 

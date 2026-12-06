@@ -41,4 +41,4 @@ Jordan's lemma on the two pairs of projectors $(\Pi, U^\dagger \tilde{\Pi} U)$ a
 
 ## Sources
 
-- A. Gilyén, Y. Su, G. H. Low and N. Wiebe, *Quantum singular value transformation and beyond: exponential improvements for quantum matrix arithmetics*, Proc. 51st ACM STOC (2019), 193–204, Theorems 17 and 2. <https://doi.org/10.1145/3313276.3316366>
+- A. Gilyén, Y. Su, G. H. Low and N. Wiebe, *Quantum singular value transformation and beyond: exponential improvements for quantum matrix arithmetics*, Proc. 51st ACM STOC (2019), 193–204, Definition 2 and Theorem 17. <https://doi.org/10.1145/3313276.3316366>

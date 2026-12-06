@@ -10,7 +10,7 @@ $$
 \Omega\!\left(\frac{\log(1/\varepsilon)}{\log\log(1/\varepsilon)}\right)
 $$
 
-oracle queries. Combined with (1), any general sparse-Hamiltonian simulation algorithm requires $\Omega\bigl(t + \frac{\log(1/\varepsilon)}{\log\log(1/\varepsilon)}\bigr)$ queries, matched in both regimes by QSVT's $O\bigl(\alpha|t| + \frac{\log(1/\varepsilon)}{\log(e + \log(1/\varepsilon)/(\alpha|t|))}\bigr)$ query complexity.
+oracle queries.
 
 ## Proof sketch
 
