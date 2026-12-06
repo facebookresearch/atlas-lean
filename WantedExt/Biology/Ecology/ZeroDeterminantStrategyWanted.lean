@@ -52,6 +52,4 @@ namespace WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 
 open Matrix Set
 
-
-
 end WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted

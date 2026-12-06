@@ -24,7 +24,8 @@ public import Domains.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore
 # In the Prisoner's Dilemma X can fix any score of Y
 
 This module proves that for `T > R > P > S` and every `σ ∈ [P, R]` there is a memory-one
-strategy fixing Y's long-run score at `σ` (`exists_strategy_fixing_score`). Y's payoffs
+strategy fixing Y's long-run score at `σ` (`exists_strategy_fixing_score`, in the namespace
+`Domains.Biology.Ecology.ZeroDeterminantStrategyExistsStrategyFixingScore`). Y's payoffs
 `payoffY` come from `Domains.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore`.
 Memory-one strategies `IsStrategy`, Y's view `yView`, the Markov matrix `markovMatrix`,
 stationary distributions `IsStationary`, the columns `pTilde` and `qTilde` and the Press–Dyson
@@ -37,9 +38,9 @@ dominate any evolutionary opponent", Proc. Natl. Acad. Sci. USA 109 (2012) 10409
 
 @[expose] public section
 
-namespace WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+namespace Domains.Biology.Ecology.ZeroDeterminantStrategyExistsStrategyFixingScore
 
-open Matrix Set
+open Matrix Set WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 
 private theorem markov_sum (p q : Fin 4 → ℝ) (s : Fin 4) :
     markovMatrix p q s 0 + markovMatrix p q s 1 = p s := by
@@ -241,4 +242,4 @@ public theorem exists_strategy_fixing_score {R S T P : ℝ} (hTR : R < T) (hRP :
     rw [hsum4] at hlin
     linarith [hlin]
 
-end WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+end Domains.Biology.Ecology.ZeroDeterminantStrategyExistsStrategyFixingScore
