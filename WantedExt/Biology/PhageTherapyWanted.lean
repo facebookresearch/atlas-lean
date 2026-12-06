@@ -23,7 +23,8 @@ abbrev State := Fin 5 → ℝ
 /-- Normalized injection rates `(ρ_S/ρ_max, ρ_R/ρ_max)`. -/
 abbrev Control := Fin 2 → ℝ
 
-/-- Dimensional parameters of the phage therapy model. -/
+/-- The fourteen real parameters `r`, `r_R`, `μ`, `φ`, `β`, `ω`, `ε`, `α`, `K_C`, `K_D`, `P_C`,
+`K_I`, `K_N` and `ρ_max` of the phage therapy model. -/
 structure Params where
   r : ℝ
   rRes : ℝ
@@ -40,7 +41,8 @@ structure Params where
   KN : ℝ
   rhoMax : ℝ
 
-/-- Biological parameter domain, including the mutation probability and positive denominators. -/
+/-- The parameter conditions `r, r_R, φ, β, ε, α ≥ 0`, `0 ≤ μ ≤ 1`, and
+`ω, K_C, K_D, P_C, K_I, K_N, ρ_max > 0`. -/
 def Params.IsValid (p : Params) : Prop :=
   0 ≤ p.r ∧ 0 ≤ p.rRes ∧ p.mu ∈ Icc 0 1 ∧ 0 ≤ p.phi ∧ 0 ≤ p.beta ∧
     0 < p.omega ∧ 0 ≤ p.epsilon ∧ 0 ≤ p.alpha ∧ 0 < p.KC ∧ 0 < p.KD ∧
@@ -59,8 +61,13 @@ noncomputable def Params.q (p : Params) : ℝ := p.rhoMax / p.PC
 noncomputable def Params.infectionRate (p : Params) (z : ℝ) : ℝ :=
   p.psi * z / (1 + z)
 
-/-- The five scaled equations, in the coordinate order of `State`, with unscaled time.
-Bacterial lysis has coefficient `φ P_C`, whereas phage production uses `ψ = φ K_D`. -/
+/-- The five scaled equations, in the coordinate order of `State`, with unscaled time. With
+`b = x₀ + x₁`, `g = 1 - b / k_CD` and `m = ε K_I x₃ / (1 + b)`:
+`x₀' = r x₀ g (1 - μ) - x₀ φ P_C x₂ / (1 + x₂) - m x₀`,
+`x₁' = r_R x₁ g + μ r x₀ g - x₁ φ P_C x₄ / (1 + x₄) - m x₁`,
+`x₂' = β x₀ ℐ(x₂) - ψ x₀ x₂ - ω x₂ + q u₀`,
+`x₃' = α x₃ (1 - x₃) b / (b + K_N / K_D)`, and
+`x₄' = β x₁ ℐ(x₄) - ψ x₁ x₄ - ω x₄ + q u₁`. -/
 noncomputable def Params.field (p : Params) (u : Control) (x : State) : State :=
   let b := x 0 + x 1
   let g := 1 - b / p.kCD
@@ -76,17 +83,18 @@ noncomputable def Params.field (p : Params) (u : Control) (x : State) : State :=
 /-- The nonnegative control simplex: the combined injection rate is at most `ρ_max`. -/
 def U : Set Control := {u | 0 ≤ u 0 ∧ 0 ≤ u 1 ∧ u 0 + u 1 ≤ 1}
 
-/-- The common upper bound for the two dimensionless phage densities. -/
+/-- The number `B = (q + β ψ k_CD) / ω`. -/
 noncomputable def Params.phageBound (p : Params) : ℝ :=
   (p.q + p.beta * p.psi * p.kCD) / p.omega
 
-/-- The nonnegative region with the coupled bacterial bound and the immune and phage bounds. -/
+/-- The set `Ω` of states `x` with every `xᵢ ≥ 0`, `x₀ + x₁ ≤ k_CD`, `x₂ ≤ B`, `x₃ ≤ 1` and
+`x₄ ≤ B`, where `B = phageBound`. -/
 def Params.omegaSet (p : Params) : Set State :=
   {x | (∀ i, 0 ≤ x i) ∧ x 0 + x 1 ≤ p.kCD ∧ x 2 ≤ p.phageBound ∧
     x 3 ≤ 1 ∧ x 4 ≤ p.phageBound}
 
-/-- Integral solution on `[0,T]`. Explicit integrability and the integral identity describe
-absolutely continuous trajectories satisfying all five equations almost everywhere. -/
+/-- Integral solution on `[0, T]`: `s ↦ F(u(s), x(s))` is integrable on `[0, T]`, and
+`x(t) = x(0) + ∫₀ᵗ F(u(s), x(s)) ds` for all `t ∈ [0, T]`, where `F = field`. -/
 def Params.IsSolution (p : Params) (u : ℝ → Control) (x : ℝ → State) (T : ℝ) : Prop :=
   IntervalIntegrable (fun s => p.field (u s) (x s)) volume 0 T ∧
     ∀ t ∈ Icc 0 T, x t = x 0 + ∫ s in 0..t, p.field (u s) (x s)
@@ -99,7 +107,7 @@ at most `(q + β ψ kCD)/ω`, and its normalized immune response stays at most `
 The biological sign assumptions are explicit in `IsValid`: kinetic rates are nonnegative,
 capacities, maximal dosing and phage decay are positive, and the mutation probability lies in
 `[0,1]`. Controls are represented up to Lebesgue null sets. The integral solution formulation
-allows measurable controls and enforces absolute continuity. Arbitrary finite horizons express
+allows measurable controls. Arbitrary finite horizons express
 invariance throughout a solution's lifetime.
 
 Source: G. Li, C. Y. Leung, Y. Wardi et al., "Optimizing the timing and composition of therapeutic
