@@ -1,3 +1,5 @@
 # Is Prophet Instance
 
-The coordinate laws of the joint measure are the known reward distributions.
+A prophet instance: `μ` is a probability law on reward vectors whose coordinates are
+independent and almost surely nonnegative, whose maximum is integrable, and whose expected
+maximum is strictly positive.
