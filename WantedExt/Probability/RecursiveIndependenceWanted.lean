@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Statistics.RecursiveIndependence
 public import MathlibExt.Probability.Statistics.RecursiveIndependenceConditional
 public import MathlibExt.Probability.Statistics.RecursiveIndependenceConsistency
+public import MathlibExt.Probability.Statistics.RecursiveIndependenceMarginal
 public import CSLibExt.MachineLearning.GraphicalModels.DSeparation
 public import Mathlib.Probability.Kernel.CondDistrib
 
@@ -23,10 +24,9 @@ BMC Bioinformatics 8 (2007), 150, Eq. (2), Theorems 1–3 and Supplement 1.
 Peña, Nilsson, Björkegren and Tegnér, *Identifying the Relevant Nodes Without Learning
 the Model*, Proc. UAI (2006), arXiv:1206.6847, Theorem 5, give a sufficient condition for
 pointwise closure under conditioning:
-the full remaining vector has the same independencies in every stratum. The closure statement
-below uses strictly positive finite discrete laws. Theorem 6 of that reference concerns
-Lebesgue measure on multinomial DAG parameters; it is not a statement about draws of the
-conditioning coordinates and is not formalized here.
+the full remaining vector has the same independencies in every stratum. Theorem 6 of that
+reference concerns Lebesgue measure on multinomial DAG parameters; it is not a statement about
+draws of the conditioning coordinates and is not formalized here.
 -/
 
 @[expose] public section
@@ -67,19 +67,5 @@ theorem_wanted isPCWT_of_faithful (μ : Measure (∀ i, E i)) [IsProbabilityMeas
     (h₂ : Measure.pi ν ≪ μ) (G : Digraph V) (hG : G.IsAcyclic)
     (hf : ∀ A B S : Finset V, Disjoint A B → Disjoint A S → Disjoint B S →
       (BlockCI μ A B S ↔ DSeparated G (A : Set V) (B : Set V) S)) : IsPCWT μ ν
-
-section FiniteTables
-
-variable [Nonempty V] [∀ i, Fintype (E i)] [∀ i, Nonempty (E i)]
-  [∀ i, DiscreteMeasurableSpace (E i)]
-
-/-- Marginal clause of Peña et al., Theorem 5, for positive finite tables. Retaining an
-arbitrary block preserves PCWT; no context-invariance assumption is needed. Counting measure
-on each coordinate makes positivity a requirement on every joint cell. -/
-theorem_wanted isPCWT_marginal (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ]
-    (h : IsPCWT μ (fun _ => Measure.count)) (K : Finset V) :
-    IsPCWT (μ.map K.restrict) (fun _ => Measure.count)
-
-end FiniteTables
 
 end MathlibExt.Probability.RecursiveIndependence
