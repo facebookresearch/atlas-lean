@@ -91,7 +91,7 @@
     },
     {
       "path": "MathlibExt/Algebra/Homology/ChainComplex/ProjectiveEndpointComparisonClass.lean",
-      "published_sha256": "687f03aa82b55c0a9f2675c3118550713d0e4c8375524b89afa507062984f103",
+      "published_sha256": "25788984e065adf6c88bbc948c311a2bc7093037324a643fc757183fbb5f68eb",
       "classification": "authored general construction/proof using native Mathlib and existing Atlas APIs",
       "has_imported_legacy_origin_row": false
     },
