@@ -24,11 +24,14 @@ second condition of an ESS then holds vacuously, so the theorem follows from the
 stability of every ESS,
 `Domains.Biology.Ecology.BoundaryESSStability.isAsymptoticallyStable_of_isESS`.
 
+## Main definitions
+
+* `IsStrictNash`: `p` is a strict Nash equilibrium of `A`.
+
 ## Main results
 
-* `WantedExt.Biology.Ecology.EvolutionaryFolkTheoremWanted.IsStrictNash.asymptoticallyStable`:
-  for every payoff matrix, a strict Nash equilibrium is Lyapunov stable on `Δ` and attracts every
-  solution that starts in `Δ` close enough to it.
+* `IsStrictNash.asymptoticallyStable`: for every payoff matrix, a strict Nash equilibrium is
+  Lyapunov stable on `Δ` and attracts every solution that starts in `Δ` close enough to it.
 
 ## References
 
@@ -39,10 +42,11 @@ stability of every ESS,
   point).
 -/
 
-namespace WantedExt.Biology.Ecology.EvolutionaryFolkTheoremWanted
+namespace Domains.Biology.Ecology.EvolutionaryFolkTheoremAsymptoticallyStable
 
 open Matrix Filter Topology
 open WantedExt.Biology.Ecology.BoundaryESSStabilityWanted
+open WantedExt.Biology.Ecology.EvolutionaryFolkTheoremWanted (IsLyapunovStable)
 
 variable {ι : Type*} [Fintype ι]
 
@@ -75,4 +79,4 @@ public theorem IsStrictNash.asymptoticallyStable {A : Matrix ι ι ℝ} {p : ι 
     Domains.Biology.Ecology.BoundaryESSStability.isAsymptoticallyStable_of_isESS h.isESS
   exact ⟨⟨hp, hstable⟩, hattract⟩
 
-end WantedExt.Biology.Ecology.EvolutionaryFolkTheoremWanted
+end Domains.Biology.Ecology.EvolutionaryFolkTheoremAsymptoticallyStable
