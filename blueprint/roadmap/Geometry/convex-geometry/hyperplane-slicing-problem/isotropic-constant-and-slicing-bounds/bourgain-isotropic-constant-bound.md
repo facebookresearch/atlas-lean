@@ -6,11 +6,13 @@ There exists an absolute constant $C > 0$ such that for every integer $n \ge 2$ 
 
 $$L_K \le C n^{1/4} \log n.$$
 
-Equivalently, by the Milman–Pajor equivalence, every convex body $K \subset \mathbb{R}^n$ ($n \ge 2$) of volume $1$ admits a hyperplane $H$ through its barycenter with
+## Expansion
+
+Derived from this page and the Milman–Pajor equivalence, and not stated in this form by the cited source: every convex body $K \subset \mathbb{R}^n$ ($n \ge 2$) of volume $1$ admits a hyperplane $H$ through its barycenter with
 
 $$\mathrm{vol}_{n-1}(K \cap H) \ge \frac{c}{n^{1/4} \log n}$$
 
-for an absolute constant $c > 0$. Bourgain's proof combines the Brunn–Minkowski inequality, covering-number (entropy) estimates for sections of $K$ in the Euclidean metric, and a maximal-type Gaussian comparison to bound the volume ratio against a Euclidean ball of radius $\sqrt{n} L_K$.
+for an absolute constant $c > 0$.
 
 ## Depends on
 
