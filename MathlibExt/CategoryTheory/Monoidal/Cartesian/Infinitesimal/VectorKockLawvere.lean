@@ -231,8 +231,8 @@ theorem vectorKockLawvere_iff :
   ⟨fun h ↦ (isIso_moduleAffineMap_iff M ιD).1 h.isIso_moduleAffineMap,
     fun h ↦ ⟨(isIso_moduleAffineMap_iff M ιD).2 h⟩⟩
 
-/-- The value at the zero infinitesimal of the affine comparison is its constant coordinate.
-This identity does not assume vector Kock–Lawvere. -/
+/-- Evaluating the canonical module affine comparison at `0_D` gives the first projection
+`fst M M : M ⊗ M ⟶ M`. -/
 @[reassoc (attr := simp)]
 theorem moduleAffineMap_comp_evalAt_zero :
     αᵥ ≫ evalAt (firstOrderInfinitesimals.zero R) M = fst M M := by
@@ -246,7 +246,8 @@ namespace VectorKockLawvere
 
 variable [VectorKockLawvere R M]
 
-/-- The vector Kock–Lawvere isomorphism, whose forward map is the literal affine comparison. -/
+/-- For a vector Kock–Lawvere module `M`, the isomorphism `M ⊗ M ≅ M^D` whose forward map
+sends `(a, b)` to `d ↦ a + ι(d) • b`. -/
 def affineIso : M ⊗ M ≅ (ihom D).obj M := asIso αᵥ
 
 /-- The constant part is the first coordinate of the inverse of the affine comparison. -/
@@ -321,7 +322,9 @@ def affineLinearEquiv (T : C) :
       ModObj.comp_smul, _root_.smul_add, smul_smul]
     rw [mul_comm (fst D T ≫ ιD)]
 
-/-- The literal principal-part morphism is internal linear over scalars held constant on `D`. -/
+/-- For a vector Kock–Lawvere module `M`, the `R`-module morphism from `M^D` with scalars
+constant on `D` to `M` given by the second projection of the inverse affine comparison:
+`f ↦ b` where `f(d) = a + ι(d) • b`. -/
 def principalPartHom :
     letI := constantScalarModule D R M
     (⟨(ihom D).obj M⟩ : ModuleObjCat R) ⟶ (⟨M⟩ : ModuleObjCat R) := by
@@ -349,8 +352,8 @@ theorem affineIso_inv_natural {N : C} [ModuleObj R N] [VectorKockLawvere R N]
   simp [affineIso]
 
 variable {R M} in
-/-- The literal principal-part morphism commutes with postcomposition by internal linear maps
-between modules satisfying vector Kock–Lawvere. -/
+/-- Postcomposing a path by an internal linear map between vector Kock–Lawvere modules sends
+its principal part to the image of that part under the same linear map. -/
 @[reassoc]
 theorem principalPart_natural {N : C} [ModuleObj R N] [VectorKockLawvere R N]
     (g : M ⟶ N) [IsModuleObjHom R g] :
