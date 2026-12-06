@@ -7,6 +7,7 @@ Mathematical economics studies accounting identities, markets, decisions and the
 - [Producer theory](producer-theory/README.md)
 - [Partial equilibrium and public economics](partial-equilibrium-and-public-economics/README.md)
 - [Imperfect competition](imperfect-competition/README.md)
+- [Information economics and contracts](information-economics-and-contracts/README.md)
 - [General equilibrium and input–output analysis](general-equilibrium/README.md)
 - [International economics](international-economics/README.md)
 - [Labor markets and income distribution](labor-and-distribution/README.md)
