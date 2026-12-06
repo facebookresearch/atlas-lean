@@ -32,6 +32,8 @@ public import MathlibExt.Combinatorics.RefinedBridgeScheduleLowerBound
 public import MathlibExt.Combinatorics.BridgeTorchWeights
 public import MathlibExt.Combinatorics.BridgeTorchGeneralizationsIsAdmissibleBagForwardCrossingsOfSingleReturns
 public import MathlibExt.Combinatorics.BridgeTorchAdmissibleBagLowerBound
+public import MathlibExt.Combinatorics.BridgeTorchGeneralizationsExistsOptimalScheduleThreeFastestReturns
+public import MathlibExt.Combinatorics.BridgeTorchGeneralizationsBridgeTimeTwoLeastTripsOfFastest
 
 set_option autoImplicit false
 
@@ -42,20 +44,6 @@ namespace BridgeTorchGeneralizations
 @[expose] public section
 
 open Finset
-
-/-- **Right bank after a sequence of crossings.** Let $n$ be a natural number and let
-$\tau = (A_1, \dots, A_k)$ be a finite sequence of finite sets of natural numbers. The right bank
-after $\tau$ is the set of those $p \in \{1, \dots, n\}$ for which the number of indices $i$ with
-$p \in A_i$ is odd.
-
-When $\tau$ is a prefix of a schedule for the people $1, \dots, n$, these are the people who have
-crossed an odd number of times, so they stand on the right bank.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Lemma 9. -/
-def rightBank (n : ℕ) (τ : List (Finset ℕ)) : Finset ℕ :=
-  (Finset.Icc 1 n).filter fun p => Odd (τ.countP fun A => decide (p ∈ A))
 
 /-- **A four-person schedule of total time 11.** For the people $1, 2, 3, 4$ on a bridge of
 capacity $2$, the crossings $\{1,2\}$ forward, $\{1\}$ back, $\{1,3\}$ forward, $\{1\}$ back,
@@ -96,36 +84,6 @@ theorem forwardCrossings_returnCrossings_rightBank_example :
       returnCrossings ([{1, 2}, {1}, {1, 3}, {1}, {1, 4}] : List (Finset ℕ)) = [{1}, {1}] ∧
       rightBank 4 [{1, 2}, {1}] = {2} := by
   decide
-
-/-- **Fewest crossings of the fastest person in an optimal schedule.** For bridge capacity $2$
-and $n \ge 1$ people $1, \dots, n$ (person $i$ has crossing time $i$), the least number $a(n)$
-of crossings that include person $1$, taken over all optimal schedules (complete schedules
-whose total time equals the optimal crossing time $T(n)$), is $a(n) = 2\lceil n/2 \rceil - 1$.
-Crossings in both directions are counted.
-
-This reads the paper's $a(n)$ as a minimum over optimal schedules (the paper discusses the
-non-uniqueness of optimal schedules); over all schedules the minimum would be $1$.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Proposition 6 (`jis-2026-26.5.6-prop-6`). -/
-public theorem_wanted bridgeTime_two_least_trips_of_fastest (n : ℕ) (hn : 1 ≤ n) :
-    IsLeast {a | ∃ σ, IsBridgeSchedule 2 n σ ∧ scheduleCost σ = bridgeTime 2 n ∧
-        σ.countP (fun A => decide (1 ∈ A)) = a} (2 * ((n + 1) / 2) - 1)
-
-/-- **Optimal capacity-3 schedules with fastest single returns.** Let $n \ge 1$ and consider the
-people $1, \dots, n$, person $i$ having crossing time $i$, on a bridge of capacity $3$ with one
-torch. Then some schedule has total time equal to the optimal crossing time $T_3(n)$ and the
-following property: every return (a crossing at an odd position, counting from $0$) carries a
-single person $p$, and $p \le q$ for every person $q$ on the right bank just before that return.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Lemma 9 (`jis-2026-26.5.6-lem-9`). -/
-public theorem_wanted exists_optimal_schedule_three_fastest_returns (n : ℕ) (hn : 1 ≤ n) :
-    ∃ σ, IsBridgeSchedule 3 n σ ∧ scheduleCost σ = bridgeTime 3 n ∧
-      ∀ (i : ℕ) (hi : i < σ.length), Odd i →
-        ∃ p, σ[i] = {p} ∧ ∀ q ∈ rightBank n (σ.take i), p ≤ q
 
 /-- **Closed form for capacity three.** Let $T_3(n)$ be the optimal crossing time of $n$ people
 with crossing times $1, \dots, n$ on a bridge of capacity $3$ with one torch. For every
