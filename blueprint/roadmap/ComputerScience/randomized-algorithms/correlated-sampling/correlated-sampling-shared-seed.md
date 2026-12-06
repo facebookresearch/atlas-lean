@@ -8,7 +8,9 @@ Two parties hold distributions $P$ and $Q$ on a finite set $\Omega$ and share an
 
 The first point of an i.i.d. sequence lying in a region of positive probability is distributed as one point conditioned on the region; under the graph of $P$ its first coordinate has law $P$. If the first point under the graph of $\max(P, Q)$ lies under $\min(P, Q)$, both parties output it; the two regions have areas $(1 + \delta)/|\Omega|$ and $(1 - \delta)/|\Omega|$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Total variation distance of functions on a finite set](../../../Probability/markov-chains/mixing-times-of-markov-chains/tv-dist.md)
 
