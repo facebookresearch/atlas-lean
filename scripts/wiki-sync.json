@@ -80507,6 +80507,7 @@
 "MathlibExt.Analysis.ODE.Caratheodory.matrix_sSup_norm_sub_le": "1acc31ad42feac7c",
 "MathlibExt.Analysis.ODE.Caratheodory.matrix_variationOfConstants": "b42b60fbd747ce75",
 "MathlibExt.Analysis.ODE.Caratheodory.variationOfConstants": "569dbcce1ade4a79",
+"MathlibExt.Analysis.ODE.Caratheodory.well_posedness": "83170f5d83782315",
 "MathlibExt.Analysis.ODE.CauchyPeanoWanted.cauchy_peano_exists": "17dd71237b9d671a",
 "MathlibExt.Analysis.ODE.CompactSublevelLaSalleWanted.compact_sublevel_forward_invariance_lasalle": "3491510a398a5100",
 "MathlibExt.Analysis.ODE.ComparisonBounds.abs_le_of_decay": "b6fc8f731484e8a7",
