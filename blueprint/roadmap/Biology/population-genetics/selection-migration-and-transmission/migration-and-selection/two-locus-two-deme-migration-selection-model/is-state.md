@@ -1,6 +1,5 @@
-# Is State
+# State space
 
-The state space: states whose four gamete frequencies are nonnegative in
-each deme, with the disequilibrium coordinate agreeing with `linkageDiseq` of
-the gamete law (an identity on this parametrization, recorded so the state
-space refers to the same constant).
+The states whose four gamete frequencies are nonnegative in each deme
+and whose coordinate `D_k` is the linkage disequilibrium `x_(A₁B₁,k) - p_k q_k` of those
+gamete frequencies (which holds for every state).

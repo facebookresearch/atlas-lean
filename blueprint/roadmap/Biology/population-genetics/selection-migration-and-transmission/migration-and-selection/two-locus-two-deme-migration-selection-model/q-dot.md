@@ -1,5 +1,4 @@
-# Q Dot
+# Induced derivative of `q_k`
 
-Time derivative of the `B₁` frequency `q k` induced by the gamete field:
-the sum of the field over gametes carrying `B₁`. For a trajectory `X(t)` with
-`Ẋ = gameteField`, `d/dt q k = qDot`.
+The time derivative of the `B₁` frequency `q_k`
+induced by the gamete field: the sum of the field over the gametes carrying `B₁`.
