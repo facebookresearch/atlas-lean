@@ -9,3 +9,5 @@
 - [SEQIJR model with education, quarantine and isolation controls](seqijr-model-with-education-quarantine-and-isolation-controls/README.md)
 - [Control reproduction number of a home-quarantine model with asymptomatic and diagnosed classes](control-reproduction-number-of-a-home-quarantine-model-with-asymptomatic-and-diagnosed-classes.md)
 - [Feature-dependent optimal quarantine duration](feature-dependent-optimal-quarantine-duration/README.md)
+- [New Infection Matrix](new-infection-matrix.md)
+- [Transfer Matrix](transfer-matrix.md)
