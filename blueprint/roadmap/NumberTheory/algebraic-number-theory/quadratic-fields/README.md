@@ -9,6 +9,7 @@ Gaussian, Eisenstein and ℤ[√d] integers, prime factorization there, imaginar
 - [Quadratic orders over the integers](quadratic-orders-over-the-integers/README.md)
 - [Gaussian primes](gaussian-primes/README.md)
 - [Schatunowsky-type theorems](schatunowsky-type-theorems/README.md)
+- [Split Prime Class Number Bound](split-prime-class-number-bound/README.md)
 - [The ring ℤ\[√−2\]](the-ring-2/README.md)
 - [Degree of a singular modulus](finrank-adjoin-j-function-eq-gauss-class.md)
 - [Units of the golden ratio ring](units-of-the-golden-ratio-ring/README.md)

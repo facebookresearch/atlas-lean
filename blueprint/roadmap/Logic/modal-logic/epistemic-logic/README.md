@@ -52,7 +52,6 @@ Kripke models of knowledge for several agents and their formulas, common knowled
 - [CAL](cal.md)
 - [Realize At](realize-at.md)
 - [Realize](realize.md)
-- [Satisfiable](satisfiable.md)
 - [Valid](valid-2.md)
 
 ## Related topics

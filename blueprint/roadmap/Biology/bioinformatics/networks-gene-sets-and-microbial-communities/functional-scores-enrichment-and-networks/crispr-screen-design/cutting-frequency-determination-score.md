@@ -4,13 +4,15 @@ Fix a guide RNA of length $L = 20$ paired to a candidate genomic site. Let $M \s
 
 **Definition.** The cutting frequency determination score of the guide–site pair is
 
-$$\mathrm{CFD} \;=\; a_{\mathrm{PAM}} \prod_{p \in M} a(p, t_p) \;\in\; [0, 1],$$
+$$\mathrm{CFD} \;=\; a_{\mathrm{PAM}} \prod_{p \in M} a(p, t_p),$$
 
-with the empty product equal to $1$, so a perfectly matched site with a canonical motif scores $1$ and every mismatch can only lower the score.
+with the empty product equal to $1$.
 
-**Interpretation.** The score is the activity predicted by assuming that mismatches act independently and multiplicatively on cutting frequency, with no interaction between positions and no dependence on the number of mismatches beyond the product. It is monotone: adding a mismatch multiplies the score by a factor in $[0,1]$, so $\mathrm{CFD}$ is nonincreasing under enlarging $M$.
+**Interpretation.** The score is the activity predicted by assuming that mismatches act independently and multiplicatively on cutting frequency, with no interaction between positions and no dependence on the number of mismatches beyond the product.
 
 ## Remarks
+
+$\mathrm{CFD} \in [0, 1]$. A perfectly matched site with a canonical motif scores $1$ and every mismatch can only lower the score. It is monotone: adding a mismatch multiplies the score by a factor in $[0,1]$, so $\mathrm{CFD}$ is nonincreasing under enlarging $M$.
 
 The off-target burden of a guide is summarized by counting sites in score tiers, for instance $\mathrm{CFD} = 1$, $0.2 \le \mathrm{CFD} < 1$, $0.05 \le \mathrm{CFD} < 0.2$ and $\mathrm{CFD} < 0.05$.
 

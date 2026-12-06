@@ -68,6 +68,7 @@
 - [Buys–Polak–Zuiddam one-block profile for the 23-cycle](bpz-c23-pi1.md)
 - [Buys–Polak–Zuiddam 512-block profile for the 23-cycle](bpz-c23-pi512.md)
 - [Buys–Polak–Zuiddam code for the eleven-cycle in dimension 174](bpz2026-cycle-eleven-construction.md)
+- [Code size from the final squaring](bpz-c11-pi58-code-to-nat.md)
 - [Buys–Polak–Zuiddam code for the 13-cycle in length 432](bpz2026-cycle-thirteen-construction.md)
 - [Buys–Polak–Zuiddam code for the fifteen-cycle in dimension 4096](bpz2026-cycle-fifteen-construction.md)
 - [Buys–Polak–Zuiddam code for the nineteen-cycle in dimension 16384](bpz2026-cycle-nineteen-construction.md)

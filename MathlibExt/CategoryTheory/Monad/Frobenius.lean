@@ -1,12 +1,9 @@
 /-
-Copyright (c) 2026. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
 
-/-
-Adapted from the original `CategoryTheory/Monad/Frobenius.lean`
-formalization by toskua.
-The source copyright and Apache 2.0 notice above are retained.
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
 
 module

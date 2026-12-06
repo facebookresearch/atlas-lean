@@ -38,6 +38,17 @@ namespace MathlibExt.Analysis.SpecificLimits.DiscountedTruncationCertificate
 
 open MathlibExt.DiscountedSum
 
+/-- For a real discount factor `β` with `0 ≤ β < 1`, the discounted value of the constant
+real reward `c` minus its `T`-period truncation is `c * β ^ T / (1 - β)`. -/
+private theorem discountedValue_sub_truncatedValue_const {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1)
+    (c : ℝ) (T : ℕ) :
+    discountedValue β (fun _ => c) - truncatedValue β (fun _ => c) T = c * β ^ T / (1 - β) := by
+  unfold discountedValue truncatedValue
+  rw [tsum_mul_right, tsum_geometric_of_lt_one hβ0 hβ1, ← Finset.sum_mul, geom_sum_eq hβ1.ne]
+  have hβ1' : β - 1 ≠ 0 := (sub_neg.mpr hβ1).ne
+  field_simp
+  ring
+
 /-- Certified numerical example (Atlas roadmap M15.T03): for discount factor
 `β = 1/2`, constant reward `1`, and truncation `T = 5`, the truncation error is
 exactly `(1/2)^5 / (1 - 1/2) = 1/16`. This is a concrete instance of the general
@@ -45,15 +56,8 @@ discounted-truncation bound (M11.T03 / `MathlibExt.DiscountedSum`), not a
 restatement of it. -/
 theorem discounted_truncation_certificate_half_five :
     |discountedValue (1 / 2) (fun _ => 1) - truncatedValue (1 / 2) (fun _ => 1) 5| = 1 / 16 := by
-  unfold discountedValue truncatedValue
-  have h0 : (0 : ℝ) ≤ 1 / 2 := by norm_num
-  have h1 : (1 / 2 : ℝ) < 1 := by norm_num
-  have hgeo : ∑' n : ℕ, (1 / 2 : ℝ) ^ n = (1 - 1 / 2)⁻¹ :=
-    tsum_geometric_of_lt_one h0 h1
-  have hfin : ∑ t ∈ Finset.range 5, (1 / 2 : ℝ) ^ t = 31 / 16 := by
-    norm_num [Finset.sum_range_succ]
-  simp only [mul_one]
-  rw [hgeo, hfin]
+  rw [discountedValue_sub_truncatedValue_const (by norm_num : (0 : ℝ) ≤ 1 / 2)
+    (by norm_num : (1 / 2 : ℝ) < 1)]
   norm_num
 
 /-- Certified numerical example (Atlas roadmap M15.T03): for discount factor
@@ -61,16 +65,8 @@ theorem discounted_truncation_certificate_half_five :
 exactly `2 * (1/3)^3 / (1 - 1/3) = 1/9`. -/
 theorem discounted_truncation_certificate_third_three :
     |discountedValue (1 / 3) (fun _ => 2) - truncatedValue (1 / 3) (fun _ => 2) 3| = 1 / 9 := by
-  unfold discountedValue truncatedValue
-  have h0 : (0 : ℝ) ≤ 1 / 3 := by norm_num
-  have h1 : (1 / 3 : ℝ) < 1 := by norm_num
-  have hgeo : ∑' n : ℕ, (1 / 3 : ℝ) ^ n = (1 - 1 / 3)⁻¹ :=
-    tsum_geometric_of_lt_one h0 h1
-  have htsum : ∑' t, (1 / 3 : ℝ) ^ t * 2 = (1 - 1 / 3)⁻¹ * 2 := by
-    rw [tsum_mul_right, hgeo]
-  have hfin : ∑ t ∈ Finset.range 3, (1 / 3 : ℝ) ^ t * 2 = 26 / 9 := by
-    norm_num [Finset.sum_range_succ]
-  rw [htsum, hfin]
+  rw [discountedValue_sub_truncatedValue_const (by norm_num : (0 : ℝ) ≤ 1 / 3)
+    (by norm_num : (1 / 3 : ℝ) < 1)]
   norm_num
 
 end MathlibExt.Analysis.SpecificLimits.DiscountedTruncationCertificate
