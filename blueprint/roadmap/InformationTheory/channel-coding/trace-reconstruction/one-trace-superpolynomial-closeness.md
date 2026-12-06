@@ -1,20 +1,25 @@
-# Superpolynomial closeness of one-trace laws
+# The one-trace closeness question for trace reconstruction
 
-Given fixed $0<q<1$ and distinct length-$n$ binary words $x,y$, let $P_x,P_y$ be the laws of the complete surviving lists from independent deletion of each bit with probability $q$. Set $d_n(q)=\inf_{x\ne y}\tfrac12\sum_{|w|\le n}|P_x(w)-P_y(w)|$ where $w$ runs over binary lists, including the empty list. For every fixed $C>0$, $n^Cd_n(q)\to0$ as $n\to\infty$. The infimum is a finite minimum for $n\ge1$; the real infimum of the empty set at $n=0$ is taken to be zero and does not affect the limit.
+Fix $q\in(0,1)$. For a word $x\in\{0,1\}^n$ let $\Delta x$ be the law of the trace of $x$, obtained by deleting each bit of $x$ independently with probability $q$ and concatenating the remaining bits; it is a probability measure on the words of length at most $n$. For $n\ge1$ let $d_n$ be the least total variation distance $d_{\mathrm{TV}}(\Delta x,\Delta y)$ over pairs of distinct words $x,y\in\{0,1\}^n$.
 
-**Conventions.** Use the finite deletion-mask pushforward to complete lists and total variation, rather than one-bit or position-revealing statistics.
+The *one-trace closeness question* asks whether $n^Cd_n\to0$ as $n\to\infty$ for every $C>0$.
+
+## Remarks
+
+**The source's formulation.** Holden and Lyons: "Our main question is the following: How many traces are needed to reconstruct $x$ with high probability? A closely related question is, given strings $x$ and $y$, how many traces are needed to determine whether the input string was $x$ or $y$." (Section 1), and "In general, the number of samples required to distinguish two probability measures is related to, but not determined by, the total variation distance between those measures" (Section 1). They write $\Delta x$ for "the law of the trace we obtain when applying the deletion channel with deletion probability $q$ to $x$". The page states the closely related question for the total variation distance of single traces.
+
+**Known bounds.** For two explicit words $x_n\ne y_n$, Holden and Lyons prove: "For all $q \in (0,1)$, there is a constant $C > 0$ such that for all $n \ge 1$, the total variation distance $d_{\mathrm{TV}}(\Delta x_n, \Delta y_n)$ between $\Delta x_n$ and $\Delta y_n$ satisfies $C^{-1}n^{-3/4}(\log n)^{-1/2} \le d_{\mathrm{TV}}(\Delta x_n, \Delta y_n) \le Cn^{-3/4}$." (Proposition 1.4).
 
 ## Depends on
 
 - [Binary deletion experiment and trace sample budgets](deletion-experiment.md)
 
-## Expansion
+## Related topics
 
-Construct the hard word pairs at fixed deletion probability with arbitrarily high polynomial closeness. Record the full random trace distribution of those pairs and prove the quantitative total-variation estimate on the whole trace alphabet before deriving each asymptotic exponent.
+- [The polynomial-sample question for trace reconstruction](superpolynomial-sample-complexity.md)
+- [The superpolynomial-sample question with varying deletion probability](varying-noise-sample-lower-bound.md)
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TraceReconstruction.lean#L74-L78)
-- [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/122.md)
-- [Accompanying manuscript: Quantitative lower bounds for trace reconstruction](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/quantitative-lower-bounds-for-trace-reconstruction-September-24-2026/paper.pdf)
-- [Background: Nazarov and Peres, *Trace reconstruction with exp(O(n^{1/3})) samples* (2017)](https://arxiv.org/abs/1612.03599)
+- Nina Holden, Russell Lyons, "Lower bounds for trace reconstruction", *Annals of Applied Probability* 30(2) (2020), 503–525, <https://doi.org/10.1214/19-AAP1506>, with its erratum, which corrects the proof of Lemma 3.1, <https://doi.org/10.1214/22-AAP1827>. The refereed version of the preprint cited next. Locators and quotations are those of arXiv:1808.02336v2.
+- Nina Holden, Russell Lyons, "Lower bounds for trace reconstruction", preprint arXiv:1808.02336v2 (2019), Section 1 and Proposition 1.4, <https://arxiv.org/abs/1808.02336>.

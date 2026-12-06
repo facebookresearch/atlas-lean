@@ -1,8 +1,8 @@
 # Trace reconstruction
 
-- [Superpolynomial closeness of one-trace laws](one-trace-superpolynomial-closeness.md)
-- [Superpolynomial trace sample complexity at fixed deletion probability](superpolynomial-sample-complexity.md)
-- [A trace-reconstruction lower bound with varying deletion probability](varying-noise-sample-lower-bound.md)
+- [The one-trace closeness question for trace reconstruction](one-trace-superpolynomial-closeness.md)
+- [The polynomial-sample question for trace reconstruction](superpolynomial-sample-complexity.md)
+- [The superpolynomial-sample question with varying deletion probability](varying-noise-sample-lower-bound.md)
 
 - [Binary deletion experiment and trace sample budgets](deletion-experiment.md)
 - [Length trace Of Mask le](length-trace-of-mask-le.md)
