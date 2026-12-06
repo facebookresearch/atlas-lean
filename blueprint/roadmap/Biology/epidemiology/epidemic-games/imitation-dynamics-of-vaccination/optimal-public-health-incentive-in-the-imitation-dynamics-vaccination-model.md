@@ -21,13 +21,13 @@ Here
 
 $$H = -c_I\beta S I - \eta u + \lambda_S(-\beta S I - xS) + \lambda_I(\beta S I - \gamma I) + \lambda_x\, k x(1-x)\bigl(-r_v + r_i m I + f(u)\bigr).$$
 
-For linear $f(u) = \xi u$ the control is bang–bang, as a consequence of the maximum condition: the switching function is $\xi \lambda_x k x(1-x) - \eta$.
+For linear $f(u) = \xi u$ the maximum condition gives $u^*(t) = u_{\max}$ where the switching function $\xi \lambda_x k x(1-x) - \eta$ is positive and $u^*(t) = 0$ where it is negative; where it vanishes, every effort in $[0, u_{\max}]$ maximizes $H$.
 
-**Remark.** Two examples of the source lie outside this theorem. For $f(u) = \xi u^2$ the source gives the candidate $u_k^* = \eta/\bigl(2\xi\lambda_x k x^*(1-x^*)\bigr)$, but this $f$ is convex, not concave. For linear incentive $f(u) = \xi u$ with quadratic cost $\eta u^2$ in $J$ (the variant of the source's Theorem 2), the source gives
+**Remark.** Two examples of the source lie outside this theorem. For $f(u) = \xi u^2$ the source gives the candidate $u_k^* = \eta/\bigl(2\xi\lambda_x k x^*(1-x^*)\bigr)$, but this $f$ is convex, not concave. For linear incentive $f(u) = \xi u$ with quadratic cost $\eta u^2$ in $J$, the maximum condition gives
 
 $$u^*(t) = \min\Bigl\{u_{\max},\ \max\Bigl\{0,\ \frac{\xi\, \lambda_x(t)\, k\, x^*(t)(1 - x^*(t))}{2\eta}\Bigr\}\Bigr\},$$
 
-which concerns a different objective.
+which concerns a different objective; the source's Theorem 2 states this case for its extended model (13), as $u^* = \min\{u_k^*, u_{\max}\}$.
 
 The factor $x(1-x)$ shows that effort is worth most when vaccinating behaviour is most divided ($x$ near $1/2$) and worthless when the population is nearly unanimous, because imitation then has no one to copy or no one left to convert.
 
