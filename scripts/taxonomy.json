@@ -25848,6 +25848,7 @@
   "WantedExt/Physics/ElectricDipolePotentialWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/EmptyCavityFieldWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
   "WantedExt/Physics/EnergyFunctionConservationWanted": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Noether symmetries and conservation"},
+  "WantedExt/Physics/EquipartitionWanted": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Kinetic theory, fluctuations and transport"},
   "WantedExt/Physics/FermiDiracOccupationWanted": {"to": "Physics/quantum-theory-and-statistics", "title": "Fermi statistics and beta spectra"},
   "WantedExt/Physics/FringeVisibilityWanted": {"to": "Physics/waves-and-acoustics", "title": "Two-path interference"},
   "WantedExt/Physics/GravitationalLensMagnificationWanted": {"to": "Physics/astrophysics", "title": "Gravitational lensing"},
