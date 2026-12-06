@@ -47,6 +47,8 @@ public import WantedExt.NumberTheory.LeonardoPWanted
 public import MathlibExt.NumberTheory.LeonardoPTilingsCardLeonardoPTilings
 public import MathlibExt.NumberTheory.LucasLeonardoPHyperIncomplete
 public import MathlibExt.NumberTheory.LucasLeonardoBraceletCount
+public import MathlibExt.NumberTheory.LeonardoPHomogeneous
+public import MathlibExt.NumberTheory.LeonardoPHyperSplit
 
 namespace MetaMathlibExt
 
@@ -54,39 +56,7 @@ namespace MetaMathlibExt
 
 open MathlibExt.NumberTheory.LeonardoPWanted
 
-/-- **Homogeneous recurrence for the Leonardo $p$-numbers.** Let $p \ge 1$ and write
-$\mathcal{L}_{p,n}$ for the Leonardo $p$-number $\mathcal{L}_{p,p}(n)$, the generalized Leonardo
-$p$-number with $k = p$. Then $\mathcal{L}_{p,n} = \mathcal{L}_{p,n-1} + \mathcal{L}_{p,n-p} -
-\mathcal{L}_{p,n-2p-1}$ for every $n \ge 2p + 1$, $\mathcal{L}_{p,i} = 1$ for every $i \le p$,
-and $\mathcal{L}_{p,p+j} = (j + 1) + jp$ for every $j$ with $1 \le j \le p$.
 
-Source: Amine Belkhir and Elif Tan, *Combinatorial Insights into Leonardo `p`-Numbers and
-Lucas-Leonardo `p`-Numbers*, INTEGERS 25 (2025), Article A57, Proposition 2. -/
-public theorem_wanted leonardoPK_self_homogeneous (p : ℕ) (hp : 1 ≤ p) :
-    (∀ n, 2 * p + 1 ≤ n →
-      leonardoPK p p n =
-        leonardoPK p p (n - 1) + leonardoPK p p (n - p) - leonardoPK p p (n - 2 * p - 1)) ∧
-    (∀ i, i ≤ p → leonardoPK p p i = 1) ∧
-    (∀ j, 1 ≤ j → j ≤ p → leonardoPK p p (p + j) = (j : ℤ) + 1 + j * p)
-
-/-- **Leonardo p-numbers split into incomplete and hyper parts.** For natural numbers $p \ge 1$,
-$n > p$ and $k \ge 1$, let $N = n + (p + 1)k$. Then
-$$
-\mathcal{L}_{p,N} = \mathcal{L}_{p,N}(k - 1) + \mathcal{L}^{(k)}_{p,n} + p \binom{n + k}{k},
-$$
-where $\mathcal{L}_{p,N}$ is the Leonardo $p$-number (the generalized Leonardo $p$-numbers with
-additive constant $p$: $\mathcal{L}_{p,m} = 1$ for $m \le p$ and
-$\mathcal{L}_{p,m} = \mathcal{L}_{p,m-1} + \mathcal{L}_{p,m-p-1} + p$ for $m > p$),
-$\mathcal{L}_{p,N}(k - 1)$ is the incomplete Leonardo $p$-number and $\mathcal{L}^{(k)}_{p,n}$ is
-the hyper Leonardo $p$-number.
-
-Source: Amine Belkhir and Elif Tan, *Combinatorial Insights into Leonardo `p`-Numbers and
-Lucas-Leonardo `p`-Numbers*, INTEGERS 25 (2025), Article A57, Proposition 11. -/
-public theorem_wanted leonardoPK_eq_incomplete_add_hyper (p n k : ℕ) (hp : 1 ≤ p)
-    (hn : p < n) (hk : 1 ≤ k) :
-    leonardoPK p p (n + (p + 1) * k) =
-      incompleteLeonardoP p (n + (p + 1) * k) (k - 1) + hyperLeonardoP p n k +
-        p * ((n + k).choose k : ℤ)
 
 
 /-- **Recurrence for incomplete Lucas-Leonardo p-numbers.** For natural numbers $p \ge 1$,
@@ -106,25 +76,6 @@ public theorem_wanted incompleteLucasLeonardoP_succ (p n k : ℕ) (hp : 1 ≤ p)
     incompleteLucasLeonardoP p n (k + 1) =
       incompleteLucasLeonardoP p (n - 1) (k + 1) + incompleteLucasLeonardoP p (n - p - 1) k +
         p
-
-/-- **Binomial sum identity for incomplete Lucas-Leonardo p-numbers.** For natural numbers
-$p \ge 1$, $n$, $r$ and $k$ with $n \ge p + r$ and $k \le \lfloor (n - p - r)/(p + 1) \rfloor$,
-the incomplete Lucas-Leonardo $p$-numbers $R_{p,m}(j)$ satisfy, as rational numbers,
-$$
-\sum_{i=0}^{r} \binom{r}{i} R_{p,n+pi}(k + i) + (2^r - 1) p = R_{p,n+(p+1)r}(k + r).
-$$
-
-The paper prints the range as $0 \le n \le \lfloor (n - p - r)/(p + 1) \rfloor$; the first $n$
-is read as $k$, as in Proposition 7.
-
-Source: Amine Belkhir and Elif Tan, *Combinatorial Insights into Leonardo `p`-Numbers and
-Lucas-Leonardo `p`-Numbers*, INTEGERS 25 (2025), Article A57, Proposition 18. -/
-public theorem_wanted sum_choose_mul_incompleteLucasLeonardoP (p n r k : ℕ) (hp : 1 ≤ p)
-    (hnr : p + r ≤ n) (hk : k ≤ (n - p - r) / (p + 1)) :
-    ∑ i ∈ Finset.range (r + 1),
-        (r.choose i : ℚ) * incompleteLucasLeonardoP p (n + p * i) (k + i) +
-        ((2 : ℚ) ^ r - 1) * p =
-      incompleteLucasLeonardoP p (n + (p + 1) * r) (k + r)
 
 end
 

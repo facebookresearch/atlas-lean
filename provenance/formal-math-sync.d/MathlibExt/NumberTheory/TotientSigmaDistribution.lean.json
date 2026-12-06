@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/TotientSigmaDistribution.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eee877d0ef14f35f602477e0822fb77f4f2ef882bf8aed5025330d0af3128a6f", "rationale": "Moved the wanted counting statement from WantedExt/NumberTheory/TotientSigmaDistributionWanted.lean after proving it, preserving its full name and statement. Also: Document the counting argument and credit the Pollack–Pomerance sieve. Also: Prove the fixed-threshold bound for the totient of the divisor sum using power decay in the third iterated logarithm. Also: Derive the strict five-logarithm exception bound using a positive monotone threshold and a finite initial segment."}
+  ]
+}

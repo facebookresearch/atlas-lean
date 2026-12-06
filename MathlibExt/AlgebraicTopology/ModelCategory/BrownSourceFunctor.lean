@@ -12,12 +12,17 @@ module
 public import Mathlib.AlgebraicTopology.ModelCategory.BrownLemma
 
 /-!
-# Brown's lemma for contravariant functors
+# Brown's lemma for source and target functors
 
 A functor `F : Cᵒᵖ ⥤ D` between model categories sends weak equivalences
 between cofibrant objects to weak equivalences if it sends every trivial
 cofibration to a weak equivalence. The proof uses the cofibrant Brown
-factorization and its section.
+factorization and its section. Dually, a covariant functor that sends trivial fibrations to weak
+equivalences sends weak equivalences between fibrant objects to weak equivalences.
+
+## References
+
+* K. S. Brown, *Abstract homotopy theory and generalized sheaf cohomology* (1973).
 -/
 
 @[expose] public section
@@ -50,6 +55,23 @@ theorem sourceFunctor_weak_of_trivialCofibrations
   let _ : WeakEquivalence (F.map h.p.op) := weakEquivalence_of_postcomp_of_fac hps'
   have hfac : p.op = h.p.op ≫ h.i.op := congrArg Quiver.Hom.op h.fac.symm
   rw [hfac, F.map_comp]
+  infer_instance
+
+/-- A functor sending trivial fibrations to weak equivalences also sends weak equivalences
+between fibrant objects to weak equivalences. -/
+theorem targetFunctor_weak_of_trivialFibrations
+    (F : C ⥤ D)
+    (hF : ∀ {X Y : C} (p : X ⟶ Y) [Fibration p] [WeakEquivalence p],
+      WeakEquivalence (F.map p))
+    {X Y : C} (p : X ⟶ Y) [WeakEquivalence p] [IsFibrant X] [IsFibrant Y] :
+    WeakEquivalence (F.map p) := by
+  let h : FibrantBrownFactorization p := Classical.choice inferInstance
+  let _ : WeakEquivalence (F.map h.p) := hF h.p
+  let _ : WeakEquivalence (F.map h.r) := hF h.r
+  have hir : F.map h.i ≫ F.map h.r = 𝟙 (F.obj X) := by
+    rw [← F.map_comp, h.i_r, F.map_id]
+  let _ : WeakEquivalence (F.map h.i) := weakEquivalence_of_postcomp_of_fac hir
+  rw [← h.fac, F.map_comp]
   infer_instance
 
 end HomotopicalAlgebra

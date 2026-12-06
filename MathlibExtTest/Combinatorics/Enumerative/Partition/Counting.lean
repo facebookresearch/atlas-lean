@@ -105,3 +105,53 @@ example :
 #print axioms mul_card_eq_sum
 
 end Nat.Partition
+
+namespace MetaMathlibExt
+
+open Finset
+
+-- Enumerate the partitions explicitly: Mathlib's `univ` is not suitable for `decide` here.
+private def partitionsFive : Finset (Nat.Partition 5) :=
+  { ⟨{5}, by decide, by decide⟩,
+    ⟨{4, 1}, by decide, by decide⟩,
+    ⟨{3, 2}, by decide, by decide⟩,
+    ⟨{3, 1, 1}, by decide, by decide⟩,
+    ⟨{2, 2, 1}, by decide, by decide⟩,
+    ⟨{2, 1, 1, 1}, by decide, by decide⟩,
+    ⟨{1, 1, 1, 1, 1}, by decide, by decide⟩ }
+
+private theorem partitionsFive_eq_univ : partitionsFive = univ := by
+  apply Finset.eq_of_subset_of_card_le (subset_univ _)
+  rw [Finset.card_univ, Nat.Partition.card_five]
+  decide
+
+-- Among the seven partitions of 5, only 2 + 2 + 1 fails initial 2-repetitions.
+example : ((univ : Finset (Nat.Partition 5)).filter fun p =>
+    ∀ j ∈ p.parts, 2 ≤ p.parts.count j → ∀ i ∈ Ico 1 j, 2 ≤ p.parts.count i).card = 6 := by
+  rw [← partitionsFive_eq_univ]
+  decide
+
+-- Only 4 + 1 has a part divisible by 4.
+private theorem partitionsFive_not_dvd : ((univ : Finset (Nat.Partition 5)).filter fun p =>
+    ∀ a ∈ p.parts, ¬ 4 ∣ a).card = 6 := by
+  rw [← partitionsFive_eq_univ]
+  decide
+
+-- Only 1 + 1 + 1 + 1 + 1 exceeds the multiplicity bound of 3.
+example : ((univ : Finset (Nat.Partition 5)).filter fun p =>
+    ∀ a ∈ p.parts, p.parts.count a ≤ 3).card = 6 := by
+  rw [← partitionsFive_eq_univ]
+  decide
+
+-- The empty partition belongs to all three classes.
+example : ((univ : Finset (Nat.Partition 0)).filter fun p =>
+    ∀ j ∈ p.parts, 2 ≤ p.parts.count j → ∀ i ∈ Ico 1 j, 2 ≤ p.parts.count i).card = 1 := by
+  simp
+
+-- Client: transfer the independently computed count of parts not divisible by 4.
+example : ((univ : Finset (Nat.Partition 5)).filter fun p =>
+    ∀ j ∈ p.parts, 2 ≤ p.parts.count j → ∀ i ∈ Ico 1 j, 2 ≤ p.parts.count i).card = 6 := by
+  rw [(card_initialRepetitions_eq_card_not_dvd_eq_card_count_le 5 2 (by decide)).1]
+  exact partitionsFive_not_dvd
+
+end MetaMathlibExt
