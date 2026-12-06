@@ -1,3 +1,4 @@
 # Is Bistable
 
-Coexistence of an asymptotically stable origin and a positive stable equilibrium.
+Bistability of the quintic radial field with parameters $\lambda$ and $\beta$: the origin and
+some positive equilibrium are both asymptotically stable.

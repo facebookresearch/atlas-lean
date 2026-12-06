@@ -1,3 +1,4 @@
 # Polar Trajectory
 
-The planar trajectory associated to an amplitude and a uniformly rotating phase.
+The planar trajectory $z(t) = r(t) e^{i(\omega_0 t + \varphi_0)}$ of an amplitude $r$ with a
+uniformly rotating phase.
