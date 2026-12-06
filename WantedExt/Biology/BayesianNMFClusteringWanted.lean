@@ -28,7 +28,8 @@ abbrev SignedTrait (T : ℕ) := Fin T × Bool
 where `β` is aligned to the disease-risk allele, `se` is the variant-specific standard error
 and `n` is the study's mean sample size for the trait. The domain is `se > 0` and `n > 0`;
 where `se = 0` or `n ≤ 0` a denominator is `0` and the value is `0`. Udler et al. (2018),
-Materials and methods, "bNMF clustering". -/
+Materials and methods: the alignment to the risk allele is from "Variant and trait selection",
+and the scaling by the square root of the study size from "bNMF clustering". -/
 noncomputable def associations {M T : ℕ} (beta se : Fin M → Fin T → ℝ)
     (n : Fin T → ℝ) (m : Fin M) (t : Fin T) : ℝ :=
   (beta m t / se m t) / Real.sqrt (n t)
@@ -66,16 +67,16 @@ def relevanceDenominator (M T : ℕ) (a : ℝ) : ℝ :=
   (M : ℝ) + 2 * (T : ℝ) + 2 * a + 2
 
 /-- The updated variance `(‖W_k‖² + ‖H_k‖² + 2b) / (M + 2T + 2a + 2)` for inverse-gamma
-shape `a` and scale `b`: Tan–Févotte's relevance update with the half-normal regulariser
-`‖x‖²/2`. -/
+shape `a` and scale `b`, where `W_k` is column `k` of `W` and `H_k` is row `k` of `H`:
+Tan–Févotte's relevance update with the half-normal regulariser `‖x‖²/2`. -/
 noncomputable def varianceUpdate {M T K : ℕ} (a b : ℝ) (p : Factors M T K)
     (k : Fin K) : ℝ :=
   relevance (fun m k => p.1 m k ^ 2) (fun k d => p.2.1 k d ^ 2)
     (2 * b) (relevanceDenominator M T a) k
 
 /-- The floor `2b / (M + 2T + 2a + 2)`, Tan–Févotte's `b / c` with `c = (M + 2T)/2 + a + 1`.
-When `M + 2T + 2a + 2 > 0` it bounds the updated variance from below, as the squared weights
-are nonnegative. -/
+(Remark, not stated by any declaration here: when `M + 2T + 2a + 2 > 0` it bounds the updated
+variance from below, as the squared weights are nonnegative.) -/
 noncomputable def varianceFloor (M T : ℕ) (a b : ℝ) : ℝ :=
   2 * b / relevanceDenominator M T a
 
