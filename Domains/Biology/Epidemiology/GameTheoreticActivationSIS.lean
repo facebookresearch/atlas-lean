@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
+import MathlibExt.Analysis.SpecificLimits.QuadraticDecrease
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Data.Finset.Max
@@ -29,31 +30,31 @@ import Mathlib.Tactic.Positivity
 The degree-based mean-field (DBMF) approximation of the activity-driven SIS epidemic follows the
 infected fraction `x_d` of the nodes of each degree class `d`, of degree `deg_d` and fraction
 `m_d` of the nodes, with prevalence `x̄ = ∑_t m_t x_t`. When nodes decide whether to activate by
-comparing the benefit of activation with the expected loss `L` upon infection, in the limit of
-fully rational nodes and with infected nodes never activating, a susceptible node of class `d`
-activates exactly when `x̄ ≤ 1 / (L β deg_d)`. The resulting closed-loop dynamics
-(`Params.closedLoopMap`) is a variable-structure system:
-`x_d ↦ (1 - δ) x_d + (1 - x_d) β deg_d x̄` when `x̄ ≤ 1 / (L β deg_d)`, and `x_d ↦ (1 - δ) x_d`
-otherwise. This file studies its equilibria and their stability, through the always-active
-dynamics on a set `S` of classes (`Params.alwaysActiveMap`) and the prevalence `x̄**(S)` of its
-endemic equilibrium (`Params.endemicPrevalence`).
+comparing the benefit of activation with the expected loss `L` upon infection, fully rational
+susceptible nodes of class `d` activate when `x̄ ≤ 1 / (L β deg_d)`, and infected nodes never
+activate. The resulting closed-loop dynamics (`ActivationParams.closedLoopMap`) is a
+variable-structure system: `x_d ↦ (1 - δ) x_d + (1 - x_d) β deg_d x̄` when `x̄ ≤ 1 / (L β deg_d)`,
+and `x_d ↦ (1 - δ) x_d` otherwise. This file studies its equilibria and their stability, through
+the always-active dynamics on a set `S` of classes (`ActivationParams.alwaysActiveMap`) and the
+prevalence `x̄**(S)` of its endemic equilibrium (`ActivationParams.endemicPrevalence`).
 
 ## Main results
 
-* `homogeneous_closedLoop`: for a single class of degree `d`, with `0 < δ ≤ 1`, `β > 0`, `L > 0`,
-  `d > 0` and `β d ≤ 1`: if `δ ≥ β d`, `0` is the only equilibrium in `[0, 1]` and attracts it
-  stably; if `δ < β d` and `x* = 1 - δ / (β d)` is at most the threshold `θ = 1 / (L β d)`, the
-  equilibria are `0` and `x*`, which attracts `(0, 1]`, is locally asymptotically stable if
-  `x* < θ` and is not Lyapunov stable if `x* = θ`; if `δ < β d` and `x* > θ`, every orbit from
-  `(0, 1]` oscillates around `θ`, eventually in `((1 - δ) θ, x*)`, and does not converge.
+* `homogeneous_closedLoop`: for a single class of degree `d` and mass `1`, with `0 < δ ≤ 1`,
+  `β > 0`, `L > 0`, `d > 0` and `β d ≤ 1`: if `δ ≥ β d`, `0` is the only equilibrium in `[0, 1]`
+  and attracts it stably; if `δ < β d` and `x* = 1 - δ / (β d)` is at most the threshold
+  `θ = 1 / (L β d)`, the equilibria are `0` and `x*`, which attracts `(0, 1]`, is locally
+  asymptotically stable if `x* < θ` and is not Lyapunov stable if `x* = θ`; if `δ < β d` and
+  `x* > θ`, every orbit from `(0, 1]` oscillates around `θ`, eventually in `((1 - δ) θ, x*)`, and
+  does not converge.
 * `closedLoop_disease_free`: for classes with `∑_d m_d = 1`, `0 < δ ≤ 1`, `β > 0`, positive
   degrees with `β deg_d ≤ 1` and positive `m_d`: if `δ ≥ β ∑_d m_d deg_d`, then `0` is the only
   equilibrium in the box `[0, 1]^ι`, and it is Lyapunov stable and attracts the box.
 * `closedLoop_endemic_iff`: for classes ordered by strictly increasing positive degrees
   `d_1 < ⋯ < d_p`, with `δ, β, L > 0`, positive `m_d` and `δ < β ∑_d m_d deg_d`, and `d_r` the
   largest class with `x̄**(D_r) ≤ 1 / (L β d_r)`: there is an equilibrium other than `0` in the box
-  exactly when `d_r = d_p` or `x̄**(D_r) > 1 / (L β d_{r+1})`, and it is then the endemic
-  equilibrium of the always-active dynamics on `D_r = {d_1, …, d_r}`, extended by `0`.
+  exactly when `d_r = d_p` or `x̄**(D_r) > 1 / (L β d_{r+1})`; it is then unique, it is an
+  equilibrium of the always-active dynamics on `D_r = {d_1, …, d_r}`, and it vanishes above `d_r`.
 * `closedLoop_eq_zero_of_forall_lt`: when no class `d_r` as above exists, `0` is the only
   equilibrium in the box.
 * `alwaysActive_equilibria` and `endemicPrevalence_mono`: the equilibria of the always-active
@@ -61,19 +62,29 @@ endemic equilibrium (`Params.endemicPrevalence`).
 
 ## Implementation notes
 
-The closed-loop dynamics is not an instance of the DBMF map of
-`Domains.Biology.Epidemiology.ActivityDrivenSIS`: it is the limit taken in the source, which sets
-the activation probabilities of the infected nodes to `0`, replaces `n / (n - 1)` by `1`, and makes
-the activation of the susceptible nodes depend on the state. The degrees are positive reals; the
-ordered statements take a linearly ordered type of classes with strictly increasing degrees, and
-`D_j` is `classesUpTo j`. The always-active dynamics on `S` is a map of all of `ℝ^ι`, with the
-classes outside `S` inactive, so that its equilibria vanish off `S` and restrict to those of the
-source's dynamics on `S` alone. The prevalence `x̄**(S)` is defined as the largest prevalence of an
-equilibrium in the box; it is `0` or the prevalence of the endemic equilibrium, which is the unique
-positive root `s` of `∑_{t ∈ S} m_t β deg_t / (δ + β deg_t s) = 1`. Stability is in the sense of
-`MathlibExt.Dynamics.FixedPointStability`, relative to the box. The disease-free result uses the
-prevalence as a Lyapunov function: whatever the activation decisions, it drops by at least
-`β d_min x̄²` in one step, where `d_min` is the smallest degree.
+* **The model.** The closed-loop dynamics is not an instance of the DBMF map of
+  `Domains.Biology.Epidemiology.ActivityDrivenSIS`. It is the dynamics (4.9) that the source adopts
+  after its limit `λ → ∞`: it sets the activation probabilities of the infected nodes to `0`,
+  replaces `n / (n - 1)` by `1`, and makes the activation of the susceptible nodes depend on the
+  state. At `x̄ = 1 / (L β deg_d)` the class activates, as in (4.9); the source's limit (4.8)
+  activates with probability `1/2` there.
+* **Hypotheses compared with the source.** The degrees are positive reals, where the source's are
+  integers in `{1, …, d_max}`, and `β ≤ 1` is never assumed. The disease-free result allows classes
+  with equal degrees and holds for every `L`. The endemic results and Propositions 4.7 and 4.8 need
+  neither `δ ≤ 1` nor `β d_p ≤ 1`. The ordered statements take a linearly ordered type of classes
+  with strictly increasing degrees, and `D_j` is `classesUpTo j`.
+* **Stability.** The source does not define stability. "Asymptotically stable with domain of
+  attraction `A`" is read as Lyapunov stability relative to the box, in the sense of
+  `MathlibExt.Dynamics.FixedPointStability`, together with the convergence of every orbit from
+  `A`. The asymptotic stability statements of Proposition 4.7 are not formalized here.
+* **The always-active dynamics.** On `S` it is a map of all of `ℝ^ι`, with the classes outside `S`
+  inactive, so that its equilibria vanish off `S` and restrict to those of the source's dynamics on
+  `S` alone. The prevalence `x̄**(S)` is defined as the largest prevalence of an equilibrium in the
+  box. For positive parameters it is `0` or the prevalence of the endemic equilibrium, the unique
+  positive root `s` of `∑_{t ∈ S} m_t β deg_t / (δ + β deg_t s) = 1` (`alwaysActive_equilibria`).
+* **Proofs.** The disease-free result uses the prevalence as a Lyapunov function: whatever the
+  activation decisions, it drops by at least `β d_min x̄²` in one step, where `d_min` is the
+  smallest degree, so it tends to `0` by `tendsto_zero_of_le_sub_mul_sq`.
 
 ## References
 
@@ -91,20 +102,19 @@ open scoped Topology
 
 namespace Domains.Biology.Epidemiology.GameTheoreticActivationSIS
 
-/-- **Parameters of the activity-driven SIS epidemic under game-theoretic activation.** For a
-type `ι` of degree classes: the parameters `β` and `δ`, read as the infection probability along an
-edge and the recovery probability; the parameter `L`, read as the loss upon infection; and, for
-each class `d`, the degree `deg d` of its nodes and the parameter `m d`, read as the fraction of
-the nodes in class `d`. Any values are allowed; each theorem states the hypotheses it uses.
+/-- **Parameters of the activity-driven SIS epidemic under game-theoretic activation.** For a type
+`ι` of degree classes: the parameters `β` and `δ`, read as the infection probability along an edge
+and the recovery probability; the parameter `L`, read as the loss upon infection; and, for each
+class `d`, the degree `deg d` of its nodes and the parameter `m d`, read as the fraction of the
+nodes in class `d`. Any values are allowed.
 
-Source: introduced here, for the parameters of the closed-loop dynamics (4.9) of A. R. Hota,
-T. Sneh and K. Gupta, "Impacts of game-theoretic activation on epidemic spread over dynamical
-networks", SIAM Journal on Control and Optimization 60 (2022), S92–S118, numbering of
-arXiv:2011.00445v2 (the version read), §4.3.2, which are stated there for `β, δ ∈ [0, 1]`
-(Definition 4.1), a loss `L ∈ ℝ₊` upon infection (Section 3), the set `D ⊂ {1, 2, …, d_max}` of
-the degrees of the nodes, and the proportions `m_d` of the nodes of degree `d`, with
-`∑_d m_d = 1` (Section 2). -/
-structure Params (ι : Type*) where
+Source: introduced here, for the parameters of the closed-loop dynamics (4.9) of A. R. Hota, T. Sneh
+and K. Gupta, "Impacts of game-theoretic activation on epidemic spread over dynamical networks",
+SIAM Journal on Control and Optimization 60 (2022), S92–S118, numbering of arXiv:2011.00445v2 (the
+version read), §4.3.2, which are stated there for `β, δ ∈ [0, 1]` (Definition 4.1), a loss `L ∈ ℝ₊`
+upon infection (Section 3), the set `D ⊂ {1, 2, …, d_max}` of the degrees of the nodes, and the
+proportions `m_d` of the nodes of degree `d`, with `∑_d m_d = 1` (Section 2). -/
+structure ActivationParams (ι : Type*) where
   /-- The parameter `β`, read as the infection probability along an edge. -/
   β : ℝ
   /-- The parameter `δ`, read as the recovery probability. -/
@@ -119,29 +129,30 @@ structure Params (ι : Type*) where
 -- The classes `D_j = {t | t ≤ j}` up to class `j`, for linearly ordered classes.
 def classesUpTo {ι : Type*} [Fintype ι] [LinearOrder ι] (j : ι) : Finset ι := {t | t ≤ j}
 
-namespace Params
+namespace ActivationParams
 
-variable {ι : Type*} (P : Params ι)
+variable {ι : Type*} (P : ActivationParams ι)
 
 -- The prevalence `x̄ = ∑_t m_t x_t`.
 def prevalence [Fintype ι] (x : ι → ℝ) : ℝ := ∑ t, P.m t * x t
 
--- The activation threshold `1 / (L β deg_d)` of class `d` (`a / 0 = 0`).
+-- The activation threshold `1 / (L β deg_d)` of class `d`, with `x / 0` read as `0`.
 noncomputable def threshold (d : ι) : ℝ := 1 / (P.L * P.β * P.deg d)
 
 /-- **The closed-loop DBMF dynamics under game-theoretic activation.** For parameters `P` and
 `x : ι → ℝ`, read as the infected fractions `x_d` of the classes, with prevalence
 `x̄ = ∑_t m_t x_t`, the next state has entries `(1 - δ) x_d + (1 - x_d) β deg_d x̄` if
-`x̄ ≤ 1 / (L β deg_d)` and `(1 - δ) x_d` otherwise, with `a / 0 = 0`: the susceptible nodes of
-class `d` activate exactly when the prevalence is at most `1 / (L β deg_d)`, and infected nodes
+`x̄ ≤ 1 / (L β deg_d)` and `(1 - δ) x_d` otherwise, with `x / 0` read as `0`: the susceptible nodes
+of class `d` activate exactly when the prevalence is at most `1 / (L β deg_d)`, and infected nodes
 never activate. The map is defined on all of `ℝ^ι`.
 
-Source: introduced here, for the closed-loop dynamics (4.9) of A. R. Hota, T. Sneh and
-K. Gupta, "Impacts of game-theoretic activation on epidemic spread over dynamical networks",
-SIAM Journal on Control and Optimization 60 (2022), S92–S118, numbering of arXiv:2011.00445v2
-(the version read), §4.3.2, which is stated there for the infected proportions `x_d(k)` of the
-nodes of each degree `d ∈ D`, `β, δ ∈ [0, 1]` and `L ∈ ℝ₊`, in the limit `λ → ∞` of the quantal
-response activation probabilities (4.7) with an activation cost `c > 1` of the infected nodes. -/
+Source: introduced here, for the closed-loop dynamics (4.9) of A. R. Hota, T. Sneh and K. Gupta,
+"Impacts of game-theoretic activation on epidemic spread over dynamical networks", SIAM Journal on
+Control and Optimization 60 (2022), S92–S118, numbering of arXiv:2011.00445v2 (the version read),
+§4.3.2, which is stated there for the infected proportions `x_d(k)` of the nodes of each degree
+`d ∈ D`, `β, δ ∈ [0, 1]` and `L ∈ ℝ₊`, as the dynamics the source adopts in place of the limit (4.8)
+of its quantal response dynamics (4.6) as `λ → ∞`, with an activation cost `c > 1` of the infected
+nodes; that limit activates with probability `1/2` when `x̄(k) = 1 / (L β d)`. -/
 noncomputable def closedLoopMap [Fintype ι] (x : ι → ℝ) : ι → ℝ := fun d =>
   (1 - P.δ) * x d +
     if P.prevalence x ≤ P.threshold d then (1 - x d) * (P.β * P.deg d * P.prevalence x) else 0
@@ -163,16 +174,16 @@ set `D' ⊆ D` alone, `x_d(k + 1) = (1 - δ) x_d(k) + (1 - x_d(k)) β d ∑_{t �
 noncomputable def alwaysActiveMap (S : Finset ι) (x : ι → ℝ) : ι → ℝ := fun d =>
   (1 - P.δ) * x d + if d ∈ S then (1 - x d) * (P.β * P.deg d * ∑ t ∈ S, P.m t * x t) else 0
 
-/-- **Endemic prevalence of the always-active dynamics on a set of classes.** For parameters `P`
-and a finite set `S` of classes, the largest prevalence `∑_{t ∈ S} m_t x_t` of an equilibrium `x`
-in the box `[0, 1]^ι` of the always-active dynamics on `S` (`alwaysActiveMap`): `0` when `0` is
-the only equilibrium there, and the prevalence of the endemic equilibrium otherwise.
+/-- **Endemic prevalence of the always-active dynamics on a set of classes.** For parameters `P` and
+a finite set `S` of classes, the largest prevalence `∑_{t ∈ S} m_t x_t` of an equilibrium `x` in the
+box `[0, 1]^ι` of the always-active dynamics on `S` (`alwaysActiveMap`).
 
-Source: introduced here, for the prevalence `x̄**(D')` of Hota, Sneh and Gupta (2022), SIAM
-Journal on Control and Optimization 60, S92–S118, numbering of arXiv:2011.00445v2 (the version
-read), equation (4.11), which is stated there as `0` if `δ ≥ β ∑_{d ∈ D'} m_d d` and as the
-prevalence `x̄*(D') = ∑_{d ∈ D'} m_d x*_d(D')` of the endemic equilibrium `x*(D')` of (4.10)
-otherwise, for `δ, β ∈ (0, 1]` (Proposition 4.7). -/
+Source: introduced here, for the prevalence `x̄**(D_j)` of Hota, Sneh and Gupta (2022), SIAM Journal
+on Control and Optimization 60, S92–S118, numbering of arXiv:2011.00445v2 (the version read),
+equation (4.11), which is stated there for the sets `D_j = {d_1, …, d_j}` of the `j` smallest
+degrees, as `0` if `δ ≥ β ∑_{d ∈ D_j} m_d d` and as the prevalence
+`x̄*(D_j) = ∑_{d ∈ D_j} m_d x*_d(D_j)` of the endemic equilibrium `x*(D_j)` of (4.10) otherwise, for
+`δ, β ∈ (0, 1]` (Proposition 4.7). -/
 noncomputable def endemicPrevalence (S : Finset ι) : ℝ :=
   sSup ((fun x => ∑ t ∈ S, P.m t * x t) '' {x | x ∈ Icc (0 : ι → ℝ) 1 ∧ P.alwaysActiveMap S x = x})
 
@@ -544,61 +555,31 @@ private theorem prevalence_closedLoop_le (h : Pos P) (hDF : P.β * ∑ d, P.m d 
         P.β * P.prevalence x * ∑ d, P.m d * P.deg d * x d := rfl
     _ ≤ _ := by nlinarith
 
-/- A nonnegative sequence with `s (k + 1) ≤ s k - c s k ^ 2`, `c > 0`, tends to `0`. -/
-private theorem tendsto_zero_of_le_sub_sq {s : ℕ → ℝ} {c : ℝ} (hc : 0 < c) (h0 : ∀ k, 0 ≤ s k)
-    (hs : ∀ k, s (k + 1) ≤ s k - c * s k ^ 2) : Tendsto s atTop (𝓝 0) := by
-  have hanti : Antitone s := antitone_nat_of_succ_le fun k => by
-    nlinarith [hs k, sq_nonneg (s k)]
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  have hex : ∃ N, s N < ε := by
-    by_contra hcon
-    push Not at hcon
-    have hce : 0 < c * ε ^ 2 := by positivity
-    have hlin : ∀ k : ℕ, s k ≤ s 0 - k * (c * ε ^ 2) := by
-      intro k
-      induction k with
-      | zero => simp
-      | succ k ih =>
-        have h1 := hs k
-        have h2 : ε ^ 2 ≤ s k ^ 2 := pow_le_pow_left₀ hε.le (hcon k) 2
-        push_cast
-        nlinarith
-    obtain ⟨k, hk⟩ := exists_nat_gt (s 0 / (c * ε ^ 2))
-    rw [div_lt_iff₀ hce] at hk
-    linarith [hlin k, h0 k]
-  obtain ⟨N, hN⟩ := hex
-  refine ⟨N, fun k hk => ?_⟩
-  rw [Real.dist_eq, sub_zero, abs_of_nonneg (h0 k)]
-  exact lt_of_le_of_lt (hanti hk) hN
-
 end ClosedLoop
 
-end Params
+end ActivationParams
 
 /-! ### Main results -/
 
-open Params
+open ActivationParams
 
 section General
 
-variable {ι : Type*} [DecidableEq ι] (P : Params ι)
+variable {ι : Type*} [DecidableEq ι] (P : ActivationParams ι)
 
-/-- **Equilibria of the always-active dynamics.** Let `P` have `δ > 0`, `β > 0`, and
-`deg d > 0` and `m d > 0` for every class `d`, and let `S` be a finite set of classes. If
+/-- **Equilibria of the always-active activity-driven SIS dynamics.** Let `P` have `δ > 0`, `β > 0`,
+and `deg d > 0` and `m d > 0` for every class `d`, and let `S` be a finite set of classes. If
 `δ ≥ β ∑_{t ∈ S} m_t deg_t`, then `0` is the only equilibrium of the always-active dynamics on `S`
-(`alwaysActiveMap`) in the box `[0, 1]^ι`. Otherwise it has exactly one equilibrium `x*` in the
-box other than `0`. Every such equilibrium `x*` has `0 < x*_d < 1` for `d ∈ S` and `x*_d = 0`
-for `d ∉ S`, and its prevalence `∑_{t ∈ S} m_t x*_t` is `x̄**(S)` (`endemicPrevalence`).
+(`alwaysActiveMap`) in the box `[0, 1]^ι`. Otherwise it has exactly one equilibrium `x*` in the box
+other than `0`. Every such equilibrium `x*` has `0 < x*_d < 1` for `d ∈ S` and `x*_d = 0` for
+`d ∉ S`, and its prevalence `∑_{t ∈ S} m_t x*_t` is `x̄**(S)` (`endemicPrevalence`).
 
-Source: A. R. Hota, T. Sneh and K. Gupta (2022), SIAM Journal on Control and Optimization 60,
-S92–S118, numbering of arXiv:2011.00445v2 (the version read), Proposition 4.7, its statements on the
-equilibria, which it makes for the dynamics (4.10) on the classes of `D'` alone, whose equilibria
-are those here restricted to `S`, and for `δ, β ∈ (0, 1]` and `β d ∑_{t ∈ D'} m_t ≤ 1` for `d ∈ D'`,
-which are not needed here. The proposition also states that `0` is then asymptotically stable with
-domain of attraction `[0, 1]^{|D'|}`, and that `x*` is asymptotically stable with domain of
-attraction `[0, 1]^{|D'|} \ {0}` if moreover `δ + β d ∑_{t ∈ D'} m_t ≤ 1` for `d ∈ D'`; these are
-not formalized here. -/
+Source: Hota, Sneh and Gupta (2022), SIAM Journal on Control and Optimization 60, S92–S118,
+numbering of arXiv:2011.00445v2 (the version read), Proposition 4.7, for the dynamics (4.10) on the
+classes of `D'` alone, with `δ, β ∈ (0, 1]` and `β d ∑_{t ∈ D'} m_t ≤ 1` for `d ∈ D'`. The
+proposition also states that `0` is then asymptotically stable with domain of attraction
+`[0, 1]^{|D'|}`, and that `x*` is asymptotically stable with domain of attraction
+`[0, 1]^{|D'|} \ {0}` if moreover `δ + β d ∑_{t ∈ D'} m_t ≤ 1` for `d ∈ D'`. -/
 theorem alwaysActive_equilibria (hδ : 0 < P.δ) (hβ : 0 < P.β) (hdeg : ∀ d, 0 < P.deg d)
     (hm : ∀ d, 0 < P.m d) (S : Finset ι) :
     (P.β * ∑ t ∈ S, P.m t * P.deg t ≤ P.δ →
@@ -628,16 +609,15 @@ theorem alwaysActive_equilibria (hδ : 0 < P.δ) (hβ : 0 < P.β) (hdeg : ∀ d,
     simp only [eqm, hd, ↓reduceIte]
     exact ⟨div_pos hnum hden, (div_lt_one hden).2 (by linarith [h.δ_pos])⟩
 
-/-- **The endemic prevalence grows with the set of classes.** Let `P` have `δ > 0`, `β > 0`, and
-`deg d > 0` and `m d > 0` for every class `d`, and let `S ⊆ T` be finite sets of classes. If the
-always-active dynamics on `S` (`alwaysActiveMap`) has an equilibrium in the box `[0, 1]^ι` other
-than `0`, so does the one on `T`; and `x̄**(S) ≤ x̄**(T)` (`endemicPrevalence`).
+/-- **The always-active endemic prevalence grows with the set of classes.** Let `P` have `δ > 0`,
+`β > 0`, and `deg d > 0` and `m d > 0` for every class `d`, and let `S ⊆ T` be finite sets of
+classes. If the always-active dynamics on `S` (`alwaysActiveMap`) has an equilibrium in the box
+`[0, 1]^ι` other than `0`, so does the one on `T`; and `x̄**(S) ≤ x̄**(T)` (`endemicPrevalence`).
 
-Source: A. R. Hota, T. Sneh and K. Gupta (2022), SIAM Journal on Control and Optimization 60,
-S92–S118, numbering of arXiv:2011.00445v2 (the version read), Proposition 4.8, which states it for
-an endemic state of the dynamics (4.10) on `D'`, where `x̄**(D') = x̄*(D')`, and for `δ, β ∈ (0, 1]`
-and `β d ∑_{t ∈ D} m_t ≤ 1` for `d ∈ D`, which are not needed here; when the dynamics on `S` has no
-endemic state, `x̄**(S) = 0` and the inequality is immediate. -/
+Source: Hota, Sneh and Gupta (2022), SIAM Journal on Control and Optimization 60, S92–S118,
+numbering of arXiv:2011.00445v2 (the version read), Proposition 4.8, which states it for `D' ⊆ D`
+when the dynamics (4.10) on `D'` has an endemic state, with `δ, β ∈ (0, 1]` and
+`β d ∑_{t ∈ D} m_t ≤ 1` for `d ∈ D`. -/
 theorem endemicPrevalence_mono (hδ : 0 < P.δ) (hβ : 0 < P.β) (hdeg : ∀ d, 0 < P.deg d)
     (hm : ∀ d, 0 < P.m d) {S T : Finset ι} (hST : S ⊆ T) :
     ((∃ x ∈ Icc (0 : ι → ℝ) 1, x ≠ 0 ∧ P.alwaysActiveMap S x = x) →
@@ -650,19 +630,18 @@ theorem endemicPrevalence_mono (hδ : 0 < P.δ) (hβ : 0 < P.β) (hdeg : ∀ d, 
 
 end General
 
-/-- **Disease-free equilibrium of the closed-loop dynamics.** Let `P` have `0 < δ ≤ 1`, `β > 0`,
-and `deg d > 0`, `β deg_d ≤ 1` and `m d > 0` for every class `d`, with `∑_d m_d = 1`, and let
-`δ ≥ β ∑_d m_d deg_d`. Then, whatever `L`, `0` is the only equilibrium of the closed-loop dynamics
-`g` (`closedLoopMap`) in the box `[0, 1]^ι`, and it is asymptotically stable relative to the box
-with domain of attraction the box: it is Lyapunov stable relative to the box
+/-- **Disease-free equilibrium of the SIS epidemic under game-theoretic activation.** Let `P` have
+`0 < δ ≤ 1`, `β > 0`, and `deg d > 0`, `β deg_d ≤ 1` and `m d > 0` for every class `d`, with
+`∑_d m_d = 1`, and let `δ ≥ β ∑_d m_d deg_d`. Then, whatever `L`, `0` is the only equilibrium of the
+closed-loop dynamics `g` (`closedLoopMap`) in the box `[0, 1]^ι`, and it is asymptotically stable
+relative to the box with domain of attraction the box: it is Lyapunov stable relative to the box
 (`IsLyapunovStableOn`), and every orbit `k ↦ g^[k] x` starting in the box tends to `0`.
 
-Source: A. R. Hota, T. Sneh and K. Gupta (2022), SIAM Journal on Control and Optimization 60,
-S92–S118, numbering of arXiv:2011.00445v2 (the version read), Theorem 4.9, item 1, for `β, δ ∈ (0,
-1]`, distinct integer degrees `d_1 < ⋯ < d_p` and `β d_p ≤ 1`; here the degrees may be any positive
-reals and need not be distinct, and `β ≤ 1` is not assumed. The source calls `0` asymptotically
-stable with region of attraction `[0, 1]^p` without defining stability; it is read here as above. -/
-theorem closedLoop_disease_free {ι : Type*} [Fintype ι] (P : Params ι) (hδ : 0 < P.δ)
+Source: Hota, Sneh and Gupta (2022), SIAM Journal on Control and Optimization 60, S92–S118,
+numbering of arXiv:2011.00445v2 (the version read), Theorem 4.9, item 1, for `β, δ ∈ (0, 1]` and
+integer degrees `d_1 < ⋯ < d_p` with `β d_p ≤ 1`, which calls `0` asymptotically stable with region
+of attraction `[0, 1]^p` without defining stability. -/
+theorem closedLoop_disease_free {ι : Type*} [Fintype ι] (P : ActivationParams ι) (hδ : 0 < P.δ)
     (hδ1 : P.δ ≤ 1) (hβ : 0 < P.β) (hdeg : ∀ d, 0 < P.deg d) (hβdeg : ∀ d, P.β * P.deg d ≤ 1)
     (hm : ∀ d, 0 < P.m d) (hm1 : ∑ d, P.m d = 1)
     (hDF : P.β * ∑ d, P.m d * P.deg d ≤ P.δ) :
@@ -743,7 +722,7 @@ theorem closedLoop_disease_free {ι : Type*} [Fintype ι] (P : Params ι) (hδ :
     push Not at hge
     nlinarith [mul_le_mul_of_nonneg_left hge (hm d₁).le]
   · have hs : Tendsto (fun k => P.prevalence (P.closedLoopMap^[k] x)) atTop (𝓝 0) :=
-      tendsto_zero_of_le_sub_sq hc (fun k => prevalence_nonneg h (horbit x hx k)) (hsucc x hx)
+      tendsto_zero_of_le_sub_mul_sq hc (fun k => prevalence_nonneg h (horbit x hx k)) (hsucc x hx)
     refine tendsto_pi_nhds.2 fun d => ?_
     refine squeeze_zero (fun k => (horbit x hx k).1 d) (fun k => ?_)
       ((hs.div_const (P.m d)).congr' (Eventually.of_forall fun _ => rfl) |>.trans (by simp))
@@ -752,7 +731,7 @@ theorem closedLoop_disease_free {ι : Type*} [Fintype ι] (P : Params ι) (hδ :
 
 section Ordered
 
-variable {ι : Type*} [Fintype ι] [LinearOrder ι] {P : Params ι}
+variable {ι : Type*} [Fintype ι] [LinearOrder ι] {P : ActivationParams ι}
 
 omit [Fintype ι] [LinearOrder ι] in
 private theorem threshold_pos (h : Pos P) (hL : 0 < P.L) (d : ι) : 0 < P.threshold d :=
@@ -868,23 +847,23 @@ private theorem closedLoop_fixed_of (h : Pos P) (hL : 0 < P.L) (hmono : StrictMo
 
 end Ordered
 
-/-- **Endemic equilibrium of the closed-loop dynamics.** Let `P` have `δ > 0`, `β > 0`, `L > 0`,
-and `m d > 0` for every class `d`, and positive degrees strictly increasing along the linearly
-ordered classes, `d_1 < ⋯ < d_p`; let `δ < β ∑_d m_d deg_d`. Write `D_j` for the classes up to
-`d_j` (`classesUpTo`), `θ_d = 1 / (L β deg_d)` (`threshold`), and `x̄**(D_j)` for the endemic
-prevalence of the always-active dynamics on `D_j` (`endemicPrevalence`). Let `d_r` be the largest
-class with `x̄**(D_r) ≤ θ_{d_r}`. Then the closed-loop dynamics (`closedLoopMap`) has an
-equilibrium other than `0` in the box `[0, 1]^ι` if and only if `d_r = d_p`, or
-`θ_{d_j} < x̄**(D_r)` for every class `d_j > d_r`; as `θ` decreases along the classes, the second
-condition says `x̄**(D_r) ∈ (θ_{d_{r+1}}, θ_{d_r}]`. In that case, the equilibria other than `0` in
-the box of the closed-loop dynamics are those of the always-active dynamics on `D_r`
-(`alwaysActiveMap`). By `alwaysActive_equilibria` there is exactly one, `x*_cl`, equal to the
-endemic equilibrium `x*(D_r)` on `D_r` and to `0` on the classes `d > d_r`.
+/-- **Endemic equilibrium of the SIS epidemic under game-theoretic activation.** Let `P` have
+`δ > 0`, `β > 0`, `L > 0`, and `m d > 0` for every class `d`, and positive degrees strictly
+increasing along the linearly ordered classes, `d_1 < ⋯ < d_p`; let `δ < β ∑_d m_d deg_d`. Write
+`D_j` for the classes up to `d_j` (`classesUpTo`), `θ_d = 1 / (L β deg_d)` (`threshold`), and
+`x̄**(D_j)` for the endemic prevalence of the always-active dynamics on `D_j` (`endemicPrevalence`).
+Let `d_r` be the largest class with `x̄**(D_r) ≤ θ_{d_r}`. Then the closed-loop dynamics
+(`closedLoopMap`) has an equilibrium other than `0` in the box `[0, 1]^ι` if and only if
+`d_r = d_p`, or `θ_{d_j} < x̄**(D_r)` for every class `d_j > d_r`; as `θ` decreases along the
+classes, the second condition says `x̄**(D_r) ∈ (θ_{d_{r+1}}, θ_{d_r}]`. In that case it has exactly
+one such equilibrium `x*_cl`; the equilibria other than `0` in the box of the closed-loop dynamics
+are those of the always-active dynamics on `D_r` (`alwaysActiveMap`); and `x*_cl` is positive on the
+classes of `D_r` and `0` on the classes `d > d_r`.
 
-Source: A. R. Hota, T. Sneh and K. Gupta (2022), SIAM Journal on Control and Optimization 60,
-S92–S118, numbering of arXiv:2011.00445v2 (the version read), Theorem 4.9, item 2, for `β, δ ∈ (0,
-1]`, distinct integer degrees and `β d_p ≤ 1`, hypotheses not needed here. -/
-theorem closedLoop_endemic_iff {ι : Type*} [Fintype ι] [LinearOrder ι] (P : Params ι)
+Source: Hota, Sneh and Gupta (2022), SIAM Journal on Control and Optimization 60, S92–S118,
+numbering of arXiv:2011.00445v2 (the version read), Theorem 4.9, item 2, for `β, δ ∈ (0, 1]`,
+integer degrees and `β d_p ≤ 1`. -/
+theorem closedLoop_endemic_iff {ι : Type*} [Fintype ι] [LinearOrder ι] (P : ActivationParams ι)
     (hδ : 0 < P.δ) (hβ : 0 < P.β) (hL : 0 < P.L) (hdeg : ∀ d, 0 < P.deg d)
     (hmono : StrictMono P.deg) (hm : ∀ d, 0 < P.m d)
     (hend : P.δ < P.β * ∑ d, P.m d * P.deg d) {r : ι}
@@ -893,8 +872,10 @@ theorem closedLoop_endemic_iff {ι : Type*} [Fintype ι] [LinearOrder ι] (P : P
     ((∃ x ∈ Icc (0 : ι → ℝ) 1, x ≠ 0 ∧ P.closedLoopMap x = x) ↔
       (∀ j, j ≤ r) ∨ ∀ j, r < j → P.threshold j < P.endemicPrevalence (classesUpTo r)) ∧
     (((∀ j, j ≤ r) ∨ ∀ j, r < j → P.threshold j < P.endemicPrevalence (classesUpTo r)) →
+      (∃! x, x ∈ Icc (0 : ι → ℝ) 1 ∧ x ≠ 0 ∧ P.closedLoopMap x = x) ∧
       ∀ x ∈ Icc (0 : ι → ℝ) 1, x ≠ 0 →
-        (P.closedLoopMap x = x ↔ P.alwaysActiveMap (classesUpTo r) x = x)) := by
+        (P.closedLoopMap x = x ↔ P.alwaysActiveMap (classesUpTo r) x = x) ∧
+        (P.closedLoopMap x = x → (∀ d, d ≤ r → 0 < x d) ∧ ∀ d, r < d → x d = 0)) := by
   have h : Pos P := ⟨hδ, hβ, hdeg, hm⟩
   have hcond_of : ((∀ j, j ≤ r) ∨
       ∀ j, r < j → P.threshold j < P.endemicPrevalence (classesUpTo r)) →
@@ -919,33 +900,56 @@ theorem closedLoop_endemic_iff {ι : Type*} [Fintype ι] [LinearOrder ι] (P : P
         linarith
     subst hkr
     exact ⟨hfixk, fun j hj => by rw [hek]; exact hkj j hj⟩
-  refine ⟨⟨fun ⟨x, hbox, hx0, hfix⟩ => Or.inr (hnec x hbox hx0 hfix).2, fun hc => ?_⟩,
+  have hiff : ((∀ j, j ≤ r) ∨
+      ∀ j, r < j → P.threshold j < P.endemicPrevalence (classesUpTo r)) →
+      ∀ x ∈ Icc (0 : ι → ℝ) 1, x ≠ 0 →
+        (P.closedLoopMap x = x ↔ P.alwaysActiveMap (classesUpTo r) x = x) :=
     fun hc x hbox hx0 => ⟨fun hfix => (hnec x hbox hx0 hfix).1,
-      closedLoop_fixed_of h hL hmono hr (hcond_of hc) hbox hx0⟩⟩
-  have hpos : 0 < P.endemicPrevalence (classesUpTo r) := by
-    by_cases hlast : ∀ j, j ≤ r
-    · have huniv : classesUpTo r = Finset.univ :=
-        Finset.eq_univ_of_forall fun t => mem_classesUpTo.2 (hlast t)
-      rw [huniv]
-      exact (endemicPrevalence_pos_iff h _).2 hend
-    · push Not at hlast
-      obtain ⟨j, hj⟩ := hlast
-      exact (threshold_pos h hL j).trans (hcond_of hc j hj)
-  obtain ⟨x, hbox, hx0, hfix⟩ :=
-    (exists_fixed_iff h _).2 ((endemicPrevalence_pos_iff h _).1 hpos)
-  exact ⟨x, hbox, hx0, closedLoop_fixed_of h hL hmono hr (hcond_of hc) hbox hx0 hfix⟩
+      closedLoop_fixed_of h hL hmono hr (hcond_of hc) hbox hx0⟩
+  have hexists : ((∀ j, j ≤ r) ∨
+      ∀ j, r < j → P.threshold j < P.endemicPrevalence (classesUpTo r)) →
+      ∃ x ∈ Icc (0 : ι → ℝ) 1, x ≠ 0 ∧ P.closedLoopMap x = x := by
+    intro hc
+    have hpos : 0 < P.endemicPrevalence (classesUpTo r) := by
+      by_cases hlast : ∀ j, j ≤ r
+      · have huniv : classesUpTo r = Finset.univ :=
+          Finset.eq_univ_of_forall fun t => mem_classesUpTo.2 (hlast t)
+        rw [huniv]
+        exact (endemicPrevalence_pos_iff h _).2 hend
+      · push Not at hlast
+        obtain ⟨j, hj⟩ := hlast
+        exact (threshold_pos h hL j).trans (hcond_of hc j hj)
+    obtain ⟨x, hbox, hx0, hfix⟩ :=
+      (exists_fixed_iff h _).2 ((endemicPrevalence_pos_iff h _).1 hpos)
+    exact ⟨x, hbox, hx0, closedLoop_fixed_of h hL hmono hr (hcond_of hc) hbox hx0 hfix⟩
+  refine ⟨⟨fun ⟨x, hbox, hx0, hfix⟩ => Or.inr (hnec x hbox hx0 hfix).2, hexists⟩,
+    fun hc => ?_⟩
+  obtain ⟨x, hbox, hx0, hfix⟩ := hexists hc
+  refine ⟨⟨x, ⟨hbox, hx0, hfix⟩, fun y ⟨hybox, hy0, hyfix⟩ => ?_⟩,
+    fun y hybox hy0 => ⟨hiff hc y hybox hy0, fun hyfix => ?_⟩⟩
+  · have hx' := (hiff hc x hbox hx0).1 hfix
+    have hy' := (hiff hc y hybox hy0).1 hyfix
+    rw [fixed_eq_eqm h hybox hy', fixed_eq_eqm h hbox hx',
+      ← endemicPrevalence_of_fixed h hybox hy' hy0, ← endemicPrevalence_of_fixed h hbox hx' hx0]
+  · have hy' := (hiff hc y hybox hy0).1 hyfix
+    obtain ⟨hpos, hzero, -⟩ := (alwaysActive_equilibria P hδ hβ hdeg hm _).2.2 y hybox hy0 hy'
+    exact ⟨fun d hd => (hpos d (mem_classesUpTo.2 hd)).1,
+      fun d hd => hzero d fun hmem => absurd (mem_classesUpTo.1 hmem) (not_le.2 hd)⟩
 
-/-- **Without an activating class there is no endemic equilibrium.** Let `P` have `δ > 0`,
-`β > 0`, `L > 0`, and `m d > 0` for every class `d`, and positive degrees strictly increasing
-along the linearly ordered classes, and let `θ_d < x̄**(D_d)` for every class `d`, with `D_d`,
-`θ_d` and `x̄**` as in `closedLoop_endemic_iff`, so that no class `d_r` as there exists. Then `0`
-is the only equilibrium in the box `[0, 1]^ι` of the closed-loop dynamics (`closedLoopMap`).
+/-- **No endemic equilibrium under game-theoretic activation without an activating class.** Let `P`
+have `δ > 0`, `β > 0`, `L > 0`, and `m d > 0` for every class `d`, and positive degrees strictly
+increasing along the linearly ordered classes. Write `D_d` for the classes up to `d`
+(`classesUpTo`), `θ_d = 1 / (L β deg_d)` (`threshold`), and `x̄**(D_d)` for the endemic prevalence
+of the always-active dynamics on `D_d` (`endemicPrevalence`), and let `θ_d < x̄**(D_d)` for every
+class `d`, so that no class `d_r` has `x̄**(D_r) ≤ θ_{d_r}`. Then `0` is the only equilibrium in the
+box `[0, 1]^ι` of the closed-loop dynamics (`closedLoopMap`).
 
-Source: derived here, not stated in the source: Theorem 4.9 of A. R. Hota, T. Sneh and K. Gupta
-(2022), SIAM Journal on Control and Optimization 60, S92–S118, numbering of arXiv:2011.00445v2 (the
-version read), takes the largest degree `d_r` with `x̄**(D_r) ≤ 1/(Lβd_r)` without treating the case
-where there is none. -/
-theorem closedLoop_eq_zero_of_forall_lt {ι : Type*} [Fintype ι] [LinearOrder ι] (P : Params ι)
+Source: derived here, not stated in the source: Theorem 4.9 of Hota, Sneh and Gupta (2022), SIAM
+Journal on Control and Optimization 60, S92–S118, numbering of arXiv:2011.00445v2 (the version
+read), takes the largest degree `d_r` with `x̄**(D_r) ≤ 1/(Lβd_r)` without treating the case where
+there is none. -/
+theorem closedLoop_eq_zero_of_forall_lt {ι : Type*} [Fintype ι] [LinearOrder ι]
+    (P : ActivationParams ι)
     (hδ : 0 < P.δ) (hβ : 0 < P.β) (hL : 0 < P.L) (hdeg : ∀ d, 0 < P.deg d)
     (hmono : StrictMono P.deg) (hm : ∀ d, 0 < P.m d)
     (hnone : ∀ j, P.threshold j < P.endemicPrevalence (classesUpTo j)) :
@@ -1248,14 +1252,14 @@ private theorem dist_hmap_le (hδ : 0 < δ) (hdc : δ < c) {y : ℝ} (hy : y ∈
   nlinarith [abs_nonneg (y - (1 - δ / c))]
 
 /- The closed-loop map of one class of mass `1`, read on the single coordinate. -/
-private theorem closedLoopMap_unit {P : Params Unit} (hm : P.m () = 1) (x : Unit → ℝ) :
+private theorem closedLoopMap_unit {P : ActivationParams Unit} (hm : P.m () = 1) (x : Unit → ℝ) :
     P.closedLoopMap x = fun _ => hmap P.δ (P.β * P.deg ()) (P.threshold ()) (x ()) := by
   have hp : P.prevalence x = x () := by simp [prevalence, hm]
   funext u
   cases u
   simp only [closedLoopMap, hp, hmap]
 
-private theorem iterate_unit {P : Params Unit} (hm : P.m () = 1) (x : Unit → ℝ) (k : ℕ) :
+private theorem iterate_unit {P : ActivationParams Unit} (hm : P.m () = 1) (x : Unit → ℝ) (k : ℕ) :
     P.closedLoopMap^[k] x =
       fun _ => (hmap P.δ (P.β * P.deg ()) (P.threshold ()))^[k] (x ()) := by
   induction k with
@@ -1281,11 +1285,15 @@ private theorem eq_const_unit {x : Unit → ℝ} {a : ℝ} : x = (fun _ => a) �
 
 end Homogeneous
 
-/-- **The closed-loop dynamics with one degree.** Let `P` have a single class (`ι = Unit`) of
-degree `d = deg ()` and mass `m () = 1`, with `0 < δ ≤ 1`, `β > 0`, `L > 0`, `d > 0` and `β d ≤ 1`.
-Write `g` for the closed-loop dynamics (`closedLoopMap`), `θ = 1 / (L β d)` for the activation
-threshold (`threshold`), and `x* = 1 - δ / (β d)`; a state is read through its single coordinate,
-so the box `[0, 1]^Unit` is `[0, 1]`.
+-- The endemic level `x* = 1 - δ / (β d)` of a single class of degree `d = deg ()`.
+noncomputable def ActivationParams.endemicLevel (P : ActivationParams Unit) : ℝ :=
+  1 - P.δ / (P.β * P.deg ())
+
+/-- **The SIS epidemic under game-theoretic activation with one degree.** Let `P` have a single
+class (`ι = Unit`) of degree `d = deg ()` and mass `m () = 1`, with `0 < δ ≤ 1`, `β > 0`, `L > 0`,
+`d > 0` and `β d ≤ 1`. Write `g` for the closed-loop dynamics (`closedLoopMap`), `θ = 1 / (L β d)`
+for the activation threshold (`threshold`), and `x* = 1 - δ / (β d)` (`endemicLevel`); a state is
+read through its single coordinate, so the box `[0, 1]^Unit` is `[0, 1]`.
 
 1. If `δ ≥ β d`, then `0` is the only equilibrium of `g` in the box, it is Lyapunov stable relative
    to the box (`IsLyapunovStableOn`), and every orbit `k ↦ g^[k] x` starting in the box tends to
@@ -1300,30 +1308,31 @@ so the box `[0, 1]^Unit` is `[0, 1]`.
    and so does `x_k > θ`; from some `k` on, `(1 - δ) θ < x_k < x*`; and the orbit does not
    converge.
 
-Source: A. R. Hota, T. Sneh and K. Gupta (2022), SIAM Journal on Control and Optimization 60,
-S92–S118, numbering of arXiv:2011.00445v2 (the version read), Proposition 4.6, for `β, δ ∈ (0, 1]`,
-an integer degree `d` and `β d ≤ 1`. It calls `0` asymptotically stable with domain of attraction
-`[0, 1]` in case 1, and `x*` stable with domain of attraction `(0, 1]` in case 2, without defining
-stability; they are read here as above. In case 3 it states that `θ` acts as a sliding surface for
-`x_d(k)`, from the monotonicity on each side of `θ` (its proof, Appendix A.3.1). Derived here, and
-not stated in the source, are the instability of `x*` when `x* = θ`, and in case 3 the crossings of
-`θ`, the band `((1 - δ) θ, x*)` and the absence of a limit. -/
-theorem homogeneous_closedLoop (P : Params Unit) (hδ : 0 < P.δ) (hδ1 : P.δ ≤ 1) (hβ : 0 < P.β)
+Source: Hota, Sneh and Gupta (2022), SIAM Journal on Control and Optimization 60, S92–S118,
+numbering of arXiv:2011.00445v2 (the version read), Proposition 4.6, for `β, δ ∈ (0, 1]`, an integer
+degree `d` and `β d ≤ 1`, without a definition of stability. Its case 2 states that `x*` is stable
+with domain of attraction `(0, 1]` for every `x* ≤ θ`, which fails at `x* = θ`. In case 3 it states
+that `θ` acts as a sliding surface for `x_d(k)`, from the monotonicity on each side of `θ` (Appendix
+A.3.1), and the discussion after the proposition says that `x_d(k)` oscillates around the threshold.
+The instability of `x*` when `x* = θ`, the band `((1 - δ) θ, x*)` and the absence of a limit are
+derived here. -/
+theorem homogeneous_closedLoop (P : ActivationParams Unit) (hδ : 0 < P.δ) (hδ1 : P.δ ≤ 1)
+    (hβ : 0 < P.β)
     (hL : 0 < P.L) (hdeg : 0 < P.deg ()) (hβd : P.β * P.deg () ≤ 1) (hm : P.m () = 1) :
     (P.β * P.deg () ≤ P.δ →
       (∀ x ∈ Icc (0 : Unit → ℝ) 1, P.closedLoopMap x = x ↔ x = 0) ∧
         IsLyapunovStableOn P.closedLoopMap (Icc 0 1) 0 ∧
         ∀ x ∈ Icc (0 : Unit → ℝ) 1, Tendsto (fun k => P.closedLoopMap^[k] x) atTop (𝓝 0)) ∧
-    (P.δ < P.β * P.deg () → 1 - P.δ / (P.β * P.deg ()) ≤ P.threshold () →
+    (P.δ < P.β * P.deg () → P.endemicLevel ≤ P.threshold () →
       (∀ x ∈ Icc (0 : Unit → ℝ) 1,
-        P.closedLoopMap x = x ↔ x = 0 ∨ x = fun _ => 1 - P.δ / (P.β * P.deg ())) ∧
+        P.closedLoopMap x = x ↔ x = 0 ∨ x = fun _ => P.endemicLevel) ∧
       (∀ x ∈ Icc (0 : Unit → ℝ) 1, 0 < x () → Tendsto (fun k => P.closedLoopMap^[k] x) atTop
-        (𝓝 fun _ => 1 - P.δ / (P.β * P.deg ()))) ∧
-      (1 - P.δ / (P.β * P.deg ()) < P.threshold () → IsLocallyAsymptoticallyStableOn
-        P.closedLoopMap (Icc 0 1) fun _ => 1 - P.δ / (P.β * P.deg ())) ∧
-      (1 - P.δ / (P.β * P.deg ()) = P.threshold () →
-        ¬ IsLyapunovStableOn P.closedLoopMap (Icc 0 1) fun _ => 1 - P.δ / (P.β * P.deg ()))) ∧
-    (P.δ < P.β * P.deg () → P.threshold () < 1 - P.δ / (P.β * P.deg ()) →
+        (𝓝 fun _ => P.endemicLevel)) ∧
+      (P.endemicLevel < P.threshold () → IsLocallyAsymptoticallyStableOn
+        P.closedLoopMap (Icc 0 1) fun _ => P.endemicLevel) ∧
+      (P.endemicLevel = P.threshold () →
+        ¬ IsLyapunovStableOn P.closedLoopMap (Icc 0 1) fun _ => P.endemicLevel)) ∧
+    (P.δ < P.β * P.deg () → P.threshold () < P.endemicLevel →
       (∀ x ∈ Icc (0 : Unit → ℝ) 1, P.closedLoopMap x = x ↔ x = 0) ∧
       ∀ x ∈ Icc (0 : Unit → ℝ) 1, 0 < x () →
         (∀ k, (P.threshold () < P.closedLoopMap^[k] x () →
@@ -1333,8 +1342,9 @@ theorem homogeneous_closedLoop (P : Params Unit) (hδ : 0 < P.δ) (hδ1 : P.δ �
         (∀ N, ∃ k ≥ N, P.closedLoopMap^[k] x () ≤ P.threshold ()) ∧
         (∀ N, ∃ k ≥ N, P.threshold () < P.closedLoopMap^[k] x ()) ∧
         (∀ᶠ k in atTop, (1 - P.δ) * P.threshold () < P.closedLoopMap^[k] x () ∧
-          P.closedLoopMap^[k] x () < 1 - P.δ / (P.β * P.deg ())) ∧
+          P.closedLoopMap^[k] x () < P.endemicLevel) ∧
         ¬ ∃ ℓ, Tendsto (fun k => P.closedLoopMap^[k] x) atTop (𝓝 ℓ)) := by
+  unfold ActivationParams.endemicLevel
   have hc : 0 < P.β * P.deg () := mul_pos hβ hdeg
   have hθ : 0 < P.threshold () := one_div_pos.2 (mul_pos (mul_pos hL hβ) hdeg)
   have hpos : Pos P := ⟨hδ, hβ, fun u => by cases u; exact hdeg,
