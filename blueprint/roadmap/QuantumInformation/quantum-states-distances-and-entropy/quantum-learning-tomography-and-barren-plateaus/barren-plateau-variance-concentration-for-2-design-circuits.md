@@ -10,7 +10,7 @@ $$
 \mathbb{E}_{\boldsymbol{\theta}}\!\left[\frac{\partial C(\boldsymbol{\theta})}{\partial \theta_k}\right] = 0.
 $$
 
-**(2) Exponentially vanishing gradient variance.** (McClean–Boixo–Smelyanskiy–Babbush–Neven 2018, Results and Supplementary Note 1) With $d = 2^n$, the source gives the following leading-order expressions for the gradient variance:
+**(2) Exponentially vanishing gradient variance.** (McClean–Boixo–Smelyanskiy–Babbush–Neven, arXiv:1803.11173v1, main text and Appendix I) With $d = 2^n$, the source gives the following leading-order expressions for the gradient variance:
 
 - if $U_+$ forms a unitary $2$-design and $U_-$ does not, $\operatorname{Var}[\partial_{\theta_k} C] = -\frac{\operatorname{Tr}(O^2)}{2^{2n}}\operatorname{Tr}\bigl\langle [V_k, U_- \rho_0 U_-^\dagger]^2 \bigr\rangle_{U_-}$;
 - if $U_-$ forms a unitary $2$-design and $U_+$ does not, $\operatorname{Var}[\partial_{\theta_k} C] = -\frac{\operatorname{Tr}(\rho_0^2)}{2^{2n}}\operatorname{Tr}\bigl\langle [V_k, U_+^\dagger O U_+]^2 \bigr\rangle_{U_+}$;
@@ -33,4 +33,4 @@ Write $\partial_{\theta_k} C = i \operatorname{Tr}\bigl(U_+^\dagger O U_+ [U_- \
 
 ## Sources
 
-- J. R. McClean, S. Boixo, V. N. Smelyanskiy, R. Babbush and H. Neven, *Barren plateaus in quantum neural network training landscapes*, Nature Commun. 9 (2018), 4812, Results and Supplementary Note 1. <https://doi.org/10.1038/s41467-018-07090-4>
+- J. R. McClean, S. Boixo, V. N. Smelyanskiy, R. Babbush and H. Neven, *Barren plateaus in quantum neural network training landscapes*, arXiv:1803.11173v1 (2018), main text and Appendix I (the variance formulas cited here); published in Nature Commun. 9 (2018), 4812, whose Eqs. (7) and (16)–(18) state them with different normalization. <https://arxiv.org/abs/1803.11173v1>

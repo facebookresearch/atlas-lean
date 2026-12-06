@@ -1,6 +1,6 @@
 # Lower bound for collective quantum state tomography
 
-Collective quantum state tomography of rank-$r$ states on $\mathbb{C}^d$ to trace distance $\varepsilon/2$ needs $\Omega\bigl(dr / (\varepsilon^2 \ln(d/(r\varepsilon)))\bigr)$ copies, and $\Omega(d^2/\varepsilon^2)$ copies for full-rank states.
+Collective quantum state tomography of rank-$r$ states on $\mathbb{C}^d$ to trace distance $\varepsilon/2$ needs $\Omega\bigl(dr(1-\varepsilon)^2 / (\varepsilon^2 \ln(d/(r\varepsilon)))\bigr)$ copies, and $\Omega(d^2(1-\varepsilon)^2/\varepsilon^2)$ copies for full-rank states.
 
 Let $\varepsilon, \eta \in (0, 1)$ and let $1 \le r \le d$.
 
