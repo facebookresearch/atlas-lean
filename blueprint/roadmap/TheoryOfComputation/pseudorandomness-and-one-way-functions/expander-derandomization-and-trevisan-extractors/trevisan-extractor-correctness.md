@@ -18,7 +18,7 @@ $$
 
 ## Proof
 
-Fix any statistical test $T : \{0,1\}^m \to \{0,1\}$ and call a source $x \in \{0,1\}^n$ *bad* if $|\Pr_Y[T(\mathrm{Ext}(x, Y)) = 1] - \Pr[T(U_m) = 1]| > \varepsilon$. By Yao's hybrid argument (Trevisan, Lemma 10), for each bad $x$ there exist a hybrid index $i \in [m]$, a sign bit, and fixed values for the bits of $Y$ outside $S_i$ together with the lookup tables of $\overline{x}(y|_{S_j})$ for $j < i$ (at most $(i - 1) 2^a \le m \cdot 2^a$ advice bits) defining a next-bit predictor $P$ whose output agrees with $\mathrm{Enc}(x)$ on at least a $1/2 + \varepsilon / m$ fraction of $\{0,1\}^\ell$. Counting choices of $i$ ($\log_2 m$ bits), sign/complement bits ($2$ bits), and the advice string ($m \cdot 2^a$ bits) yields at most $2^{m \cdot 2^a + \log_2 m + 2}$ distinct predictors. By list decodability (Lemma 6 and Lemma 11), each predictor covers at most $L \le (m / \varepsilon)^2$ bad sources, so the total number of bad sources is at most
+Fix any statistical test $T : \{0,1\}^m \to \{0,1\}$ and call a source $x \in \{0,1\}^n$ *bad* if $|\Pr_Y[T(\mathrm{Ext}(x, Y)) = 1] - \Pr[T(U_m) = 1]| > \varepsilon$. By Yao's hybrid argument (Trevisan, Lemma 10), for each bad $x$ there exist a hybrid index $i \in [m]$, a sign bit, and fixed values for the bits of $Y$ outside $S_i$ together with the lookup tables of $\overline{x}(y|_{S_j})$ for $j < i$ ($(i - 1) 2^a$ bits) and the $m - i$ fixed later outputs ($m - i$ bits), defining a next-bit predictor $P$ whose output agrees with $\mathrm{Enc}(x)$ on at least a $1/2 + \varepsilon / m$ fraction of $\{0,1\}^\ell$. Counting choices of $i$ and the advice ($\log_2 m + (i - 1)2^a + (m - i) < \log_2 m + m \cdot 2^a$ bits, as in Trevisan's proof of Lemma 10) and sign/complement bits ($2$ bits) yields at most $2^{m \cdot 2^a + \log_2 m + 2}$ distinct predictors. By list decodability (Lemma 6 and Lemma 11), each predictor covers at most $L \le (m / \varepsilon)^2$ bad sources, so the total number of bad sources is at most
 
 $$
 2^{2 + 3\log_2 m + 2\log_2(1/\varepsilon) + m \cdot 2^a} = 2^{(2 + 3\log_2(m/\varepsilon)) + m \cdot 2^a - \log_2(1/\varepsilon)} < \varepsilon \cdot 2^k,
@@ -29,11 +29,13 @@ using $m \cdot 2^a \le k/2$ and $2 + 3\log_2(m/\varepsilon) < k/2$. Since $H_\in
 ## Depends on
 
 - [Trevisan's seeded randomness extractor construction](trevisan-extractor-construction.md)
+- [Guessing probability, min-entropy and collision probability](../../../ComputerScience/cryptography/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Proof depends on
 
 - [Trevisan's seeded randomness extractor construction](trevisan-extractor-construction.md)
 - [Nisan–Wigderson generator](../derandomization/nisanwigderson-generator.md)
+- [Guessing probability, min-entropy and collision probability](../../../ComputerScience/cryptography/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Sources
 

@@ -4,7 +4,7 @@ In any $D$-regular $(N, D, \lambda)$-expander, every vertex subset $S$ of densit
 
 ## Statement
 
-Let $G = (V, E)$ be a $D$-regular graph on $N \ge 1$ vertices with normalized second-largest eigenvalue magnitude at most $\lambda \in [0, 1]$ (an $(N, D, \lambda)$-expander). For every subset $S \subseteq V$ of size $|S| = \alpha N$ ($\alpha \in [0, 1]$), let $e(S, S)$ count ordered adjacent pairs $(u, v) \in S \times S$ (twice the number of undirected edges inside $S$). Then
+Let $G = (V, E)$ be a $D$-regular graph on $N \ge 1$ vertices with normalized second-largest eigenvalue magnitude at most $\lambda \in [0, 1]$ (an $(N, D, \lambda)$-expander). For every subset $S \subseteq V$ of size $|S| = \alpha N$ ($\alpha \in [0, 1]$), let $e(S, S) = \mathbf{1}_S^\top A \mathbf{1}_S = \#\{(u, i) \in S \times [D] : \mathrm{Rot}_G(u, i)_1 \in S\}$, where the adjacency matrix $A$ counts parallel edges and loops with multiplicity. Then
 
 $$
 \bigl|e(S, S) - \alpha^2 D N\bigr| \le \lambda D N \alpha (1 - \alpha).

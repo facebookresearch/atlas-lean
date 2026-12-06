@@ -4,7 +4,7 @@ Taking a length-$O(k)$ random walk on an explicit power-of-two-degree spectral e
 
 ## Statement
 
-Let $L$ be a language decided by a randomized algorithm $A(x; \omega)$ using $r = r(|x|) \ge 1$ random bits with two-sided error at most $1/3$ on every input $x$. Given an explicit family of $(2^r, D, \lambda)$-expanders on vertex set $\{0,1\}^r$ with power-of-two constant degree $D = 2^b$ ($b \ge 1$) and constant $\lambda \le 1/10$ (padding $r$ by $O(1)$ bits if needed to match the vertex-set size of an explicit zig-zag expander family), there is a constant $c > 0$ such that for every integer $k \ge 1$, the majority vote of $A(x; v_1), \dots, A(x; v_t)$ along a uniformly random walk $(v_1, \dots, v_t)$ of length $t = \lceil c k \rceil$ decides $L$ with error at most $2^{-k}$ using $r + (t - 1) b = r + O(k)$ uniform random bits.
+Let $L$ be a language decided by a randomized algorithm $A(x; \omega)$ using $r = r(|x|) \ge 1$ random bits with two-sided error at most $1/3$ on every input $x$. Given an explicit family of $(2^{r'}, D, \lambda)$-expanders on vertex set $\{0,1\}^{r'}$ with $r \le r' \le r + O(1)$, power-of-two constant degree $D = 2^b$ ($b \ge 1$) and constant $\lambda \le 1/10$, there is a constant $c > 0$ such that for every integer $k \ge 1$, the majority vote of $A(x; v_1), \dots, A(x; v_t)$ along a uniformly random walk $(v_1, \dots, v_t)$ of length $t = \lceil c k \rceil$ decides $L$ with error at most $2^{-k}$ using $r' + (t - 1) b = r + O(k)$ uniform random bits.
 
 ## Proof
 
@@ -32,4 +32,4 @@ for $t = \lceil c k \rceil$ with a sufficiently large absolute constant $c > 0$.
 ## Sources
 
 - R. Impagliazzo and D. Zuckerman, "How to recycle random bits", *Proceedings of the 30th Annual IEEE Symposium on Foundations of Computer Science (FOCS)*, pp. 248–253, 1989, [https://doi.org/10.1109/SFCS.1989.63486](https://doi.org/10.1109/SFCS.1989.63486).
-- S. Hoory, N. Linial, and A. Wigderson, "Expander graphs and their applications", *Bulletin of the American Mathematical Society* 43(4):439–561, 2006, Section 3.3, Theorem 3.11, [https://doi.org/10.1090/S0273-0979-06-01126-8](https://doi.org/10.1090/S0273-0979-06-01126-8).
+- S. Hoory, N. Linial, and A. Wigderson, "Expander graphs and their applications", *Bulletin of the American Mathematical Society* 43(4):439–561, 2006, Section 3.3.1, [https://doi.org/10.1090/S0273-0979-06-01126-8](https://doi.org/10.1090/S0273-0979-06-01126-8).
