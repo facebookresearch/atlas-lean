@@ -42880,6 +42880,8 @@
 "Cslib.Logic.QuantifiedPL.Formula.subst_imp": "af99731fbc3ebb9c",
 "Cslib.Logic.QuantifiedPL.Formula.subst_or": "91f7133ad46ae3f9",
 "Cslib.Logic.QuantifiedPL.Formula.subst_var": "115ba12ba5b9b62f",
+"Cslib.Logic.ResKWanted.ResKProofSystem": "bf2b0334aeabfe47",
+"Cslib.Logic.ResKWanted.resKProofSystem": "b000a5c75061ad89",
 "Cslib.Logic.S2S.Formula": "a66a19d0cecea6cb",
 "Cslib.Logic.S2S.Formula.Realize": "d283d9f0af3eca2f",
 "Cslib.Logic.S2S.Formula.mem_treeLanguage": "0ad29f68dafb0841",
