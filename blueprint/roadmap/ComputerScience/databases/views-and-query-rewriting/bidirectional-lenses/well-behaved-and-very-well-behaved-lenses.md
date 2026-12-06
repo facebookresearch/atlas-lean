@@ -22,14 +22,6 @@ Examples, with $C = \text{string} \times \text{int}$ and $A = \text{string}$:
 - $l{\nearrow}(s, n) = s$, with $l{\searrow}(s, (s', n)) = (s, n)$ if $s = s'$ and $(s, n+1)$ otherwise (a version counter), is well behaved but not very well behaved: two successive changes add $2$ to the counter, one direct change adds $1$.
 - With $C = \text{string}$ and $A = \text{string} \times \text{int}$, $l{\nearrow} s = (s, 0)$ and $l{\searrow}((s', n), s) = s'$ satisfies GetPut but not PutGet, since the number in the view is lost.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - [J. N. Foster, M. B. Greenwald, J. T. Moore, B. C. Pierce and A. Schmitt, "Combinators for bidirectional tree transformations: a linguistic approach to the view-update problem", *ACM Transactions on Programming Languages and Systems* 29(3), Article 17, 2007](https://doi.org/10.1145/1232420.1232424): Section 3, Definition 3.1 (lenses), Definition 3.2 (well-behaved lenses; GetPut and PutGet; the three examples), the PutPut law and very well-behaved lenses, Definition 3.3 (totality) and footnote 3 (well-behavedness is trivial without totality)
