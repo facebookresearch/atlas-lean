@@ -42,8 +42,10 @@ The undocumented `comparableSites` and `differences` are `ℓ` and `d`, and
 `sequencedAncestor α κ seq n i` moves at most `n` cases up the chain above `i` and returns the
 first sequenced case it meets, with the number of generations between it and `i`; the definition
 takes `n` to be the number of cases. In a transmission tree no case is above itself, so the cases
-above `i` are distinct and fewer than the cases, and the walk reaches all of them. The undocumented
-`geneticPseudoLikelihood_eq_some` unfolds the definition.
+above `i` are distinct and fewer than the cases, and the walk reaches all of them. For an `α`
+that is not a tree, the chain can come back to `i`: if it meets no other sequenced case first,
+`i` is then compared with itself. The undocumented `geneticPseudoLikelihood_eq_some` unfolds the
+definition.
 
 ## References
 
@@ -85,21 +87,22 @@ of generations of infection separating them, and `seq i` its pathogen sequence (
 not been sequenced), with a symbol of `β` at each position where it can be compared and `none`
 at the others. For sequences `s` and `t`, let `ℓ(s, t)` be the number of positions comparable
 between them, where both have a symbol, and `d(s, t)` the number of those at which they differ.
-For `μ`, the probability that a site mutates in one generation of infection, the genetic
-pseudo-likelihood of the ancestry of a sequenced case `i` is
+For a real `μ`, read as the probability that a site mutates in one generation of infection when
+`0 ≤ μ ≤ 1`, the genetic pseudo-likelihood of the ancestry of a sequenced case `i` is
 
   `Ω¹_i = μ ^ d(s_i, s_j) * (1 - μ) ^ (k * ℓ(s_i, s_j) - d(s_i, s_j))`,
 
-where `j` is the nearest sequenced case of the chain `α i, α (α i), …` above `i`, looking at
-most as many cases up as `ι` has, and `k` is the number of generations between `i` and `j`, the
-sum of `κ` over `i` and the cases of the chain between `i` and `j`; so `j = α i` and `k = κ i`
-when `α i` is sequenced. It has no value (`none`) when `i` is not sequenced or no case it looks
-at is.
+where the case `j` and the number `k` of generations come from the walk up the chain of closest
+sampled ancestors from `i`, which looks at most as many cases up as `ι` has: if `α i` is
+sequenced, then `j = α i` and `k = κ i`; otherwise `j` and `k'` come from the walk from `α i`,
+and `k = κ i + k'`. It has no value (`none`) when `i` is not sequenced or the walk meets no
+sequenced case.
 
 The source's version: Jombart et al. define the genetic pseudo-likelihood of case `i` "as the
 probability of observing the genetic differences between the sequence `s_i` and the ancestral
 sequence `s_{α_i}` with `i` and `α_i` being separated by `κ_i` generations", where `α_i` is "the
-index of the most recent sampled ancestor of case `i`" and `κ_i ≥ 1`; assuming that "all sites
+index of the most recent sampled ancestor of case `i`", `κ_i ≥ 1`, and `μ` is "one single mutation
+rate (μ), measured per site and per generation of infection"; assuming that "all sites
 mutate independently" and no reverse mutations, it is
 `μ ^ d(s_i, s_{α_i}) (1 - μ) ^ (κ_i × l(s_i, s_{α_i}) - d(s_i, s_{α_i}))`, where `d` gives "the
 number of mutations" and `l` "the number of nucleotide positions which can be compared between
