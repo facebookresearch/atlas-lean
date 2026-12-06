@@ -26446,6 +26446,7 @@
   "WantedExt/SetTheory/Determinacy/RegularityWanted": {"to": "SetTheory/determinacy", "title": "Regularity of sets of reals from determinacy"},
   "WantedExt/SetTheory/DiamondSuslinWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Consequences of diamond"},
   "WantedExt/SetTheory/InfinitaryCombinatorics/FiniteDeltaSystemWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Delta systems"},
+  "WantedExt/StatisticalMechanics/FeynmanKacChordCurrentsWanted": {"to": "StatisticalMechanics/nonequilibrium-fluctuation-relations", "title": "Current fluctuation theorems"},
   "WantedExt/Statistics/OptimalCircleEmbeddingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
   "WantedExt/TheoryOfComputation/BusyBeaverWanted": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
   "WantedExt/TheoryOfComputation/CoCStrongNormalizationWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Calculus of constructions"},

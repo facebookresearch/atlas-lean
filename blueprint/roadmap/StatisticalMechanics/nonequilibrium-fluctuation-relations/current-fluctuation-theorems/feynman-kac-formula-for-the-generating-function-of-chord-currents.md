@@ -8,7 +8,9 @@ $$E_\nu\bigl[e^{-\lambda \cdot G(t)}\bigr] = \sum_{\omega_0, \omega'} \nu(\omega
 
 Andrieux and Gaspard (Section III, Eqs. (40)–(46)) derive it for the chord currents in the stationary state: the function $F_t(\omega) = E_\omega[e^{-\lambda \cdot G(t)}]$ satisfies $\frac{d}{dt} F_t = \hat L_\lambda F_t$ with $F_0 = 1$ (their Eq. (45)), where $\hat L_\lambda$ is the transpose of $L_\lambda$, and averaging over the stationary law gives their Eq. (46). Faggionato and Di Pietro (Section 5.1, Eqs. (5.1)–(5.2)) prove the analogous identity, $E_\nu[e^{-\sum_i \lambda_i W^{(i)}(t)}] = (\nu, e^{t\mathcal L_\lambda} \mathbf 1)$, for every initial distribution $\nu$ and the functionals $W^{(i)}$ of their Section 2, which add the weight $\ln\frac{k^{(i)}(\sigma,\sigma')}{k^{(i)}(\sigma',\sigma)}$ (their (2.3)) at each jump along an $i$-labelled edge, by expanding $E_\sigma[\,\cdot\,]$ over the first time interval $[0, \varepsilon]$ with the Markov property.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Schnakenberg Network](current-fluctuation-theorem/schnakenberg-network.md)
 - [Increment](current-fluctuation-theorem/increment.md)
@@ -16,7 +18,7 @@ Andrieux and Gaspard (Section III, Eqs. (40)–(46)) derive it for the chord cur
 - [Rate matrix](../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
 - [Path law of a finite continuous-time Markov chain with a random start](../../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/ctmc-path-measure.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [First step and remaining steps of the continuous-time chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-map-first.md)
 - [First-jump decomposition](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path-eq-ite.md)
