@@ -46,6 +46,8 @@ explicitly declared domains, and this file declares none.
 ## ii. Key results
 
 * `IsHomogeneousDegreeOne.fderiv_apply_self`: Euler's identity `fderiv ℝ f x x = f x`.
+* `IsHomogeneousDegreeOne.eq_fderiv_zero`: differentiability at the origin forces `f` to equal
+  its derivative there.
 * `IsHomogeneousDegreeOne.sum_mul_deriv_axis`: Euler's identity in coordinates,
   `∑ i, x i * deriv (fun t => f (x + t • Pi.single i 1)) 0 = f x`.
 * `IsHomogeneousDegreeOne.fderiv_fderiv_apply_self`: the differentiated Euler identity
@@ -84,6 +86,12 @@ W. Rudin, Principles of Mathematical Analysis, 3rd ed., Ch. 9. -/
 def IsHomogeneousDegreeOne {n : ℕ} (f : (Fin n → ℝ) → ℝ) : Prop :=
   ∀ t : ℝ, 0 < t → ∀ x : Fin n → ℝ, f (t • x) = t * f x
 
+theorem IsHomogeneousDegreeOne.apply_zero {n : ℕ} {f : (Fin n → ℝ) → ℝ}
+    (hf : IsHomogeneousDegreeOne f) : f 0 = 0 := by
+  have h := hf 2 (by norm_num) (0 : Fin n → ℝ)
+  simp only [smul_zero] at h
+  linarith
+
 /-! ## B. Euler's identity -/
 
 /-- **Euler's homogeneous function theorem**: a positively homogeneous function of degree one
@@ -98,6 +106,29 @@ theorem IsHomogeneousDegreeOne.fderiv_apply_self {n : ℕ} {f : (Fin n → ℝ) 
   have hhom : (fun t : ℝ => f (t • x)) =ᶠ[𝓝 1] fun t => id t • f x :=
     (eventually_gt_nhds one_pos).mono fun t ht => hf t ht x
   simpa using hx.hasFDerivAt.apply_self_eq_smul_of_eventuallyEq (hasDerivAt_id 1) hhom
+
+/-- If a positively homogeneous function of degree one is differentiable at the origin, it is the
+linear map given by its derivative there. -/
+theorem IsHomogeneousDegreeOne.eq_fderiv_zero {n : ℕ} {f : (Fin n → ℝ) → ℝ}
+    (hf : IsHomogeneousDegreeOne f) (h0 : DifferentiableAt ℝ f 0) :
+    ∀ x, f x = fderiv ℝ f 0 x := by
+  intro x
+  let g : ℝ → ℝ := fun t => f (t • x)
+  have hg : HasDerivAt g (fderiv ℝ f 0 x) 0 := by
+    simpa [g, Function.comp_def] using
+      h0.hasFDerivAt.comp_hasDerivAt_of_eq 0
+        ((hasDerivAt_id (0 : ℝ)).smul_const x) (by simp)
+  have hconstant :
+      (fun t : ℝ => t⁻¹ • (g (0 + t) - g 0)) =ᶠ[𝓝[>] 0] fun _ => f x := by
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    have ht0 : 0 < t := by simpa using ht
+    simp only [zero_add, g, zero_smul]
+    rw [hf t ht0 x, hf.apply_zero]
+    simp only [sub_zero, smul_eq_mul]
+    field_simp [ne_of_gt ht0]
+  exact
+    (tendsto_nhds_unique (hg.tendsto_slope_zero_right.congr' hconstant)
+      tendsto_const_nhds).symm
 
 /-- **Euler's homogeneous function theorem**, coordinate form: the coordinates of `x` weighted by
 the axis-slice partial derivatives of `f` at `x` sum to `f x`. The `i`-th axis-slice partial

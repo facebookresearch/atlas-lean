@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialClosedForm
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialLogConcavity
 public import MathlibExt.LinearAlgebra.Matrix.NonnegativeMinors
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialGamma
+public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialMinusculePolynomialAIsRealRooted
 
 /-!
 # Minuscule polynomials of type A
@@ -33,18 +34,6 @@ namespace MetaMathlibExt
 open Polynomial Filter Topology
 
 @[expose] public section
-
-/-- **Real-rootedness of the minuscule polynomials.** For every natural number $n$, the type-A
-minuscule polynomial $N_n$, viewed as a complex polynomial, is real-rooted: every element of its
-multiset of roots is real.
-
-The paper states this for positive $n$; for $n \le 1$ the polynomial $N_n$ is $0$, whose multiset
-of roots is taken to be empty.
-
-Source: Ding and Zeng, *Some New Results on the Minuscule Polynomials of Type A*, Journal of
-Integer Sequences 28 (2025), Article 25.1.2, Theorem 5 (first part). -/
-public theorem_wanted minusculePolynomialA_isRealRooted (n : ℕ) :
-    ((minusculePolynomialA n).map (algebraMap ℚ ℂ)).IsRealRooted
 
 /-- **Interlacing of consecutive minuscule polynomials.** Let $n \ge 2$. There are nonzero real
 numbers $c, d$ and real numbers $r_0 \le \dots \le r_{n-1}$ and $s_0 \le \dots \le s_{n-2}$ such
