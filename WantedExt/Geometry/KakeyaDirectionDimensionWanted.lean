@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `OWR-13750336-006`
 # The general Kakeya dimension conjecture: dim E ≥ dim D + 1
 
 Oberwolfach Reports, Report 25/2023 (DOI 10.4171/OWR/2023/25).
@@ -34,20 +33,29 @@ def conjecture : Prop :=
   ∀ (n : ℕ) (E : Set (EuclideanSpace ℝ (Fin n))), (segmentDirections E).Nonempty →
     dimH (segmentDirections E) + 1 ≤ dimH E
 
--- Carried source audit `OWR-13750336-006` (see the Moved/ record).
-
 /--
-The general Kakeya conjecture `conjecture`: for every `n` and every `E ⊆ ℝⁿ` whose set
+`conjecture` in full, as a statement: for every `n` and every `E ⊆ ℝⁿ` whose set
 `segmentDirections E` of unit-segment directions is nonempty,
 `dimH (segmentDirections E) + 1 ≤ dimH E`.
 
-This is open. Keleti and Máthé's General Kakeya conjecture (Conjecture 1.3) is this inequality
-for line segments of any length; they proved it equivalent to the Kakeya conjecture
-(Theorem 1.4), which they reported in 2023 as true for `n = 2` (Davies) and open for `n ≥ 3`.
-Guth, Wang and Zahl have since published a proof of the Kakeya set conjecture in `ℝ³`. OpenAI's
-manuscript "Local smoothing for the Euclidean wave equation" (25 October 2026, released in the
-openai/math repository, not peer reviewed) claims that every subset of `ℝⁿ` containing a unit
-line segment in each direction has Hausdorff dimension `n` (Corollary 9.1).
+Keleti and Máthé's General Kakeya conjecture (Conjecture 1.3) is this inequality for line segments
+of any length. They write that "the equivalence of Conjecture 1.3 and the Kakeya conjecture actually
+follows from" their Theorem 1.4: "For every n ≥ 2 there exist a compact Besicovitch set B ⊂ ℝⁿ and a
+closed set F ⊂ ℝⁿ that contains a line in every direction such that dimH B = dimH F and the
+following holds. If E is an arbitrary subset of ℝⁿ and D is a non-empty set of directions such that
+E contains a line segment in every direction of D, then dimH E ≥ dimH B − (n − 1 − dimH D)." Their
+Kakeya conjecture, that every set containing a unit line segment in every direction has Hausdorff
+dimension `n`, they reported in 2023 as true for `n = 2` (Davies) and open for `n ≥ 3`. Guth, Wang
+and Zahl (2027, Remark 1.2; read in arXiv:2601.14411v2) have since proved that "every Besicovitch
+set in ℝ³ has Minkowski and Hausdorff dimension 3", a Besicovitch set being, in their Section 1
+(read in arXiv:2601.14411v2), a compact set that contains a unit line segment pointing in every
+direction. Theorem 1.4 of Keleti and Máthé with n = 3, together with Guth, Wang and Zahl's
+Remark 1.2 (Mathematika 2027), gives the statement for n = 3. Guth's Séminaire Bourbaki exposé
+(April 2026; quoted from arXiv:2604.03416v1, introduction) writes of the Kakeya conjecture for
+Hausdorff dimension: "In dimension n ≥ 4, the conjecture is currently open." OpenAI's manuscript
+"Local smoothing for the Euclidean wave equation" (25 October 2026, released in the openai/math
+repository, unrefereed) claims that every subset of `ℝⁿ` containing a unit line segment in each
+direction has Hausdorff dimension `n` (Corollary 9.1).
 
 Source: Oberwolfach Report 25/2023, p. 1421 (General Kakeya Conjecture),
 https://doi.org/10.4171/OWR/2023/25; T. Keleti and A. Máthé, Equivalences between different
@@ -58,8 +66,9 @@ Kakeya problem, Proc. Cambridge Philos. Soc. 69 (1971), 417–421,
 https://doi.org/10.1017/S0305004100046867;
 L. Guth, H. Wang and J. Zahl, 'A streamlined proof of the Kakeya set conjecture in ℝ³',
 Mathematika 73(1) (2027), e70138, Remark 1.2 (from Theorem 1.1), https://doi.org/10.1112/mtk.70138
-(arXiv:2601.14411); OpenAI, Local smoothing for the Euclidean wave equation (manuscript,
-25 October 2026), Corollary 9.1.
+(arXiv:2601.14411); L. Guth, The Kakeya conjecture, after Wang and Zahl, Séminaire Bourbaki exposé
+(April 2026), quoted from arXiv:2604.03416v1, introduction; OpenAI, Local smoothing for the
+Euclidean wave equation (manuscript, 25 October 2026), Corollary 9.1.
 -/
 public theorem_wanted conjecture_holds : conjecture
 
