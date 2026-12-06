@@ -47531,6 +47531,7 @@
 "Cslib.Security.InformationFlow.forall_lowEquiv_eqOn_iff_sup_le": "0672ec0fcd5b1cf5",
 "Cslib.Security.InformationFlow.forall_lowEquiv_update_iff_le": "50f57cdf15708322",
 "Cslib.Security.InformationFlow.initialKnowledge": "476b8b9d9228c355",
+"Cslib.Security.InformationFlow.latticeBasedAccessControl": "5893451172f87c93",
 "Cslib.Security.InformationFlow.locationTracesCompatible_iff": "fae293280c898f6c",
 "Cslib.Security.InformationFlow.lowEquiv_equivalence": "d80968c8cfd66127",
 "Cslib.Security.InformationFlow.mem_initialKnowledge_assign_high_iff": "1f9a8319271f6334",

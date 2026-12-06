@@ -11,7 +11,9 @@ may run subjects at any label dominated by the clearance. The mandatory rules ar
 Information therefore flows only upward in the lattice; the lattice of labels is that of
 [security levels](../information-flow/security-levels-policies-and-low-equivalence.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Security levels, policies and low equivalence](../information-flow/security-levels-policies-and-low-equivalence.md)
 
