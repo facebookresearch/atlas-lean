@@ -8,11 +8,13 @@ are collinear. The line through them is the Newton–Gauss line.
 
 The three midpoints are pairwise distinct, since two diagonals with a common midpoint would make a parallelogram with two pairs of parallel sides among the four lines. For a convex quadrilateral that is not a parallelogram, the line through the midpoints of its two diagonals is its Newton line, the Newton–Gauss line of the complete quadrilateral its side lines form when no two of them are parallel.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None among the pages; the complete quadrilateral and its diagonals are defined in the statement.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Menelaus's theorem](../../triangle-geometry/menelaus-s-theorem/menelaus.md): applied once to a triangle cut by one of the lines and once, in converse form, to the triangle of the midpoints of the sides of that triangle.
 
