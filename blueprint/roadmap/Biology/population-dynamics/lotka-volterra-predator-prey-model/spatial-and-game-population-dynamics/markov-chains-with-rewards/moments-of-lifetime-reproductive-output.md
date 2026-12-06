@@ -1,22 +1,16 @@
 # Moments of lifetime reproductive output in a Markov chain with rewards
 
-**Setting.** An individual life cycle is a finite-state, discrete-time absorbing Markov chain with $\tau$ transient (living) states and $\alpha$ absorbing (dead) states, $s = \tau + \alpha$. Its column-stochastic transition matrix is
+**Setting.** An individual life cycle is a finite-state, discrete-time absorbing Markov chain with $\tau \ge 1$ transient (living) states and $\alpha \ge 1$ absorbing (dead) states, $s = \tau + \alpha$. Its column-stochastic transition matrix is
 
 $$P = \begin{pmatrix} U & 0 \\ M & I_\alpha \end{pmatrix},$$
 
-where $U$ ($\tau \times \tau$) holds the transition probabilities among living states, $M$ ($\alpha \times \tau$) the probabilities of dying from each living state, and the spectral radius of $U$ is strictly less than $1$, so death occurs with probability $1$. Every transition $j \to i$ out of a living state $j$ carries a random reproductive *reward* $r_{ij}$ (offspring produced on that step), drawn independently of everything else given the transition; the dead accumulate nothing. Let $R_k$ be the $s \times s$ matrix with entries $(R_k)_{ij} = \mathbb E[r_{ij}^k]$, let $Z = (I_\tau \ \ 0_{\tau \times \alpha})$, let $\tilde R_k = Z R_k Z^{\mathsf T}$ be its living-to-living block, let $N = (I_\tau - U)^{-1}$ be the fundamental matrix, and let $\circ$ denote the entrywise product. The *lifetime reproductive output* (LRO) of an individual is the sum of the rewards it collects until absorption; write $\tilde\rho_k$ for the $\tau$-vector whose $j$-th entry is the $k$-th moment of the remaining LRO of an individual currently in living state $j$.
+where $U$ ($\tau \times \tau$) holds the transition probabilities among living states, $M$ ($\alpha \times \tau$) the probabilities of dying from each living state, and the spectral radius of $U$ is strictly less than $1$, so death occurs with probability $1$. Every transition $j \to i$ out of a living state $j$ carries a random reproductive *reward* $r_{ij}$ (offspring produced on that step), drawn independently of everything else given the transition, with finite moments of every positive order; the reward on the fatal transition counts, and the dead accumulate nothing. Let $R_k$ be the $s \times s$ matrix with entries $(R_k)_{ij} = \mathbb E[r_{ij}^k]$, let $Z = (I_\tau \ \ 0_{\tau \times \alpha})$, let $\tilde R_k = Z R_k Z^{\mathsf T}$ be its living-to-living block, let $N = (I_\tau - U)^{-1}$ be the fundamental matrix, and let $\circ$ denote the entrywise product. The *lifetime reproductive output* (LRO) of an individual is the sum of the rewards it collects until absorption; write $\tilde\rho_k$ for the $\tau$-vector whose $j$-th entry is the $k$-th moment of the remaining LRO of an individual currently in living state $j$.
 
-**Theorem.** For every $m \ge 1$,
+**Theorem.** Almost every life ends in a dead state, every power of the LRO is integrable, $I_\tau - U$ is invertible with inverse $N$, and for every $m \ge 1$,
 
 $$\tilde\rho_1 = N^{\mathsf T} Z\,(P \circ R_1)^{\mathsf T} \mathbf 1_s,$$
 
 $$\tilde\rho_m = N^{\mathsf T}\Big[ Z\,(P \circ R_m)^{\mathsf T} \mathbf 1_s + \sum_{k=1}^{m-1} \binom{m}{k} \big(U \circ \tilde R_{m-k}\big)^{\mathsf T} \tilde\rho_k \Big].$$
-
-Consequently the variance, coefficient of variation and Crow's opportunity for selection of LRO, for each starting state, are
-
-$$V = \tilde\rho_2 - \tilde\rho_1 \circ \tilde\rho_1, \qquad \mathrm{CV} = D(\tilde\rho_1)^{-1} \sqrt{V}, \qquad I = \mathrm{CV} \circ \mathrm{CV},$$
-
-with $D(x)$ the diagonal matrix of $x$ and the square root taken entrywise, and the skewness is $\mathrm{Sk} = (\tilde\rho_3 - 3\tilde\rho_2\circ\tilde\rho_1 + 2\tilde\rho_1^{\circ 3}) \circ V^{\circ(-3/2)}$, entrywise. If the life cycle has a single offspring stage, state $1$ ($A = U + F$ with $F = e_1 f^{\mathsf T}$), and the rewards count offspring, $R_1 = \mathbf 1_s (f^{\mathsf T}\ \ 0_{1 \times \alpha})$, then the first moment of LRO from the newborn state is the net reproductive rate $R_0 = \rho\big(F(I - U)^{-1}\big)$: $\tilde\rho_1 = N^{\mathsf T} f$ and $(\tilde\rho_1)_1 = f^{\mathsf T} N e_1 = \rho(FN)$. With several offspring stages, or rewards in another currency, the two differ in general.
 
 ## Expansion
 

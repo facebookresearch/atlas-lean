@@ -33,9 +33,15 @@ attribute [local instance] Matrix.linftyOpNormedRing Matrix.linftyOpNormedAlgebr
 Living and dead states are indexed by the two summands, respectively. -/
 abbrev RewardPath (τ α : ℕ) := ℕ → (Fin τ ⊕ Fin α) × ℝ
 
-/-- Finite path probabilities specify the column-oriented Markov law and independent
-transition-conditional reward draws. The reward at time `t` belongs to the transition
-from `x t.castSucc` to `x t.succ`, including a transition into a dead state. -/
+/-- `μ` is the law of a Markov reward process with column-stochastic transition matrix `P`
+(`P i j` the probability of moving from `j` to `i`) and reward laws `q i j` on the transition from
+`j` to `i`, started in each living state `j`. That is: (1) every `q i j` is a probability measure;
+(2) every `μ j` is a probability measure; (3) `q i a` is the point mass at `0` for every dead
+state `a`, so the dead collect nothing; (4) `∫ r^k ∂q i j < ∞` for every `k ≥ 1` and living `j`;
+(5) for every `n`, states `x₀, …, x_n` and measurable `B₀, …, B_{n-1}`, the probability under `μ j`
+that the path visits `x₀, …, x_n` and the reward at each step `t < n` lies in `B_t` is
+`[x₀ = j] ∏_{t<n} P(x_{t+1}, x_t) q(x_{t+1}, x_t)(B_t)`. The reward at time `t` belongs to the
+transition from `x_t` to `x_{t+1}`, including a transition into a dead state. -/
 def IsRewardProcess {τ α : ℕ}
     (P : Matrix (Fin τ ⊕ Fin α) (Fin τ ⊕ Fin α) ℝ)
     (q : Matrix (Fin τ ⊕ Fin α) (Fin τ ⊕ Fin α) (Measure ℝ))
@@ -53,7 +59,8 @@ def IsRewardProcess {τ α : ℕ}
         ∏ t : Fin n, ENNReal.ofReal (P (x t.succ) (x t.castSucc)) *
           q (x t.succ) (x t.castSucc) (B t))
 
-/-- Rewards are stopped after death; the reward on the fatal transition is retained. -/
+/-- The reward collected at time `t`: `r_t` if the state `x_t` of `ω t = (x_t, r_t)` is living, and
+`0` if it is dead. Rewards stop after death; the reward on the fatal transition is kept. -/
 def collectedReward {τ α : ℕ} (ω : RewardPath τ α) (t : ℕ) : ℝ :=
   match (ω t).1 with
   | Sum.inl _ => (ω t).2
@@ -64,12 +71,14 @@ the reward sequence is not summable. -/
 noncomputable def lifetimeOutput {τ α : ℕ} (ω : RewardPath τ α) : ℝ :=
   ∑' t, collectedReward ω t
 
-/-- Raw moments of the actual accumulated lifetime output, indexed by starting state. -/
+/-- The `k`-th raw moment `ρ_k(j) = ∫ L(ω)^k ∂μ_j` of the lifetime output `L`, for each living
+starting state `j`. -/
 noncomputable def lifetimeMoments {τ α : ℕ}
     (μ : Fin τ → Measure (RewardPath τ α)) (k : ℕ) : Fin τ → ℝ :=
   fun j => ∫ ω, lifetimeOutput ω ^ k ∂μ j
 
-/-- Transition reward moments, with destination index first. -/
+/-- The `k`-th reward moments `R_k(i, j) = ∫ r^k ∂q_{ij}` of the transition from `j` to `i`
+(destination index first). -/
 noncomputable def rewardMoments {τ α : ℕ}
     (q : Matrix (Fin τ ⊕ Fin α) (Fin τ ⊕ Fin α) (Measure ℝ))
     (k : ℕ) : Matrix (Fin τ ⊕ Fin α) (Fin τ ⊕ Fin α) ℝ :=
