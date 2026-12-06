@@ -354,6 +354,22 @@ private lemma sum_log_rate_neg {b : ℝ} [Nonempty ι] (hb : 0 < b) {s : ι → 
     (hs : ∀ i, 0 < s i) : ∑ i, (log b - log (b + s i)) < 0 :=
   sum_neg (fun i _ => sub_neg.2 (log_lt_log hb (by linarith [hs i]))) univ_nonempty
 
+/-- For `a > 0` and counts `kᵢ` indexed by a finite type with some `k i₀ > 0`,
+`a⁻¹ ≤ ∑ᵢ ∑_{j<kᵢ} 1 / (a + j)`: the `j = 0` term of the `i₀` summand. -/
+private lemma inv_le_sum_digammaIncrement {a : ℝ} (ha : 0 < a) {k : ι → ℕ} {i₀ : ι}
+    (hi₀ : 0 < k i₀) : a⁻¹ ≤ ∑ i, digammaIncrement a (k i) := by
+  refine le_trans ?_ (single_le_sum (fun i _ => (digammaIncrement_mem_Icc ha _).1) (mem_univ i₀))
+  rw [digammaIncrement]
+  simpa using single_le_sum (f := fun j : ℕ => (a + j)⁻¹) (fun j _ => by positivity)
+    (mem_range.2 hi₀)
+
+/-- For counts `kᵢ` indexed by a finite type, the summed digamma increment
+`x ↦ ∑ᵢ ∑_{j<kᵢ} 1 / (x + j)` is continuous at every point `a > 0`. -/
+private lemma continuousAt_sum_digammaIncrement {a : ℝ} (ha : 0 < a) (k : ι → ℕ) :
+    ContinuousAt (fun x => ∑ i, digammaIncrement x (k i)) a :=
+  tendsto_finsetSum _ fun i _ => tendsto_finsetSum _ fun j _ =>
+    (continuousAt_id.add continuousAt_const).inv₀ (by positivity : 0 < a + (j : ℝ)).ne'
+
 /-- **At most one shape root.** If one count is positive, then for a fixed rate the shape score
 equation has at most one positive solution. -/
 theorem shapeScore_eq_zero_unique {a a' b : ℝ} (ha : 0 < a) (ha' : 0 < a') {s : ι → ℝ}
@@ -376,13 +392,7 @@ theorem exists_shapeScore_eq_zero {b : ℝ} [Nonempty ι] (hb : 0 < b) {s : ι �
   have ha₁0 : 0 < a₁ := by rw [ha₁]; apply div_pos one_pos; linarith
   have h₁ : 0 < shapeScore a₁ b s k := by
     rw [shapeScore_eq_sum_add]
-    have hle : digammaIncrement a₁ (k i₀) ≤ ∑ i, digammaIncrement a₁ (k i) :=
-      single_le_sum (fun i _ => (digammaIncrement_mem_Icc ha₁0 _).1) (mem_univ i₀)
-    have hge : a₁⁻¹ ≤ digammaIncrement a₁ (k i₀) := by
-      rw [digammaIncrement]
-      have := single_le_sum (f := fun j : ℕ => (a₁ + j)⁻¹) (fun j _ => by positivity)
-        (mem_range.2 hi₀)
-      simpa using this
+    have hge : a₁⁻¹ ≤ ∑ i, digammaIncrement a₁ (k i) := inv_le_sum_digammaIncrement ha₁0 hi₀
     have : a₁⁻¹ = 1 - C := by rw [ha₁, one_div, inv_inv]
     linarith
   set K := ∑ i, (k i : ℝ) with hK
@@ -404,11 +414,8 @@ theorem exists_shapeScore_eq_zero {b : ℝ} [Nonempty ι] (hb : 0 < b) {s : ι �
   have hcont : ContinuousOn (fun a => shapeScore a b s k) (Set.Icc a₁ a₂) := by
     intro a ha
     have ha0 : 0 < a := lt_of_lt_of_le ha₁0 ha.1
-    refine ContinuousAt.continuousWithinAt ?_
-    exact tendsto_finsetSum _ fun i _ => ((tendsto_finsetSum _ fun j _ =>
-      (continuousAt_id.add continuousAt_const).inv₀ (by
-        have : 0 < a + (j : ℝ) := by positivity
-        exact this.ne')).add continuousAt_const).sub continuousAt_const
+    simp only [shapeScore_eq_sum_add]
+    exact ((continuousAt_sum_digammaIncrement ha0 k).add continuousAt_const).continuousWithinAt
   obtain ⟨a, ha, hroot⟩ := intermediate_value_Icc' hlt.le hcont ⟨h₂.le, h₁.le⟩
   exact ⟨a, lt_of_lt_of_le ha₁0 ha.1, hroot⟩
 
@@ -696,13 +703,9 @@ private lemma continuousOn_profileShapeScore (k : ι → ℕ) (hM : 0 ≤ countM
     ContinuousOn (fun a => profileShapeScore a k) (Set.Ioi 0) := by
   intro a ha
   have ha : (0 : ℝ) < a := ha
-  refine ContinuousAt.continuousWithinAt ?_
-  refine (tendsto_finsetSum _ fun i _ => tendsto_finsetSum _ fun j _ =>
-    (continuousAt_id.add continuousAt_const).inv₀ (by
-      have : 0 < a + (j : ℝ) := by positivity
-      exact this.ne')).sub
+  exact ((continuousAt_sum_digammaIncrement ha k).sub
     (continuousAt_const.mul (((continuousAt_id.add continuousAt_const).log
-      (add_pos_of_pos_of_nonneg ha hM).ne').sub (continuousAt_id.log ha.ne')))
+      (add_pos_of_pos_of_nonneg ha hM).ne').sub (continuousAt_id.log ha.ne')))).continuousWithinAt
 
 /-! ### Overdispersion gives a solution of the score equations -/
 
@@ -816,12 +819,7 @@ private lemma exists_profileShapeScore_pos [Nonempty ι] {k : ι → ℕ} (hM : 
     nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Set.Ioi (0 : ℝ)))).exists
   have ha : (0 : ℝ) < a := ha
   refine ⟨a, ha, ?_⟩
-  have hsum : a⁻¹ ≤ ∑ i, digammaIncrement a (k i) := by
-    refine le_trans ?_ (single_le_sum (fun i _ => (digammaIncrement_mem_Icc ha _).1)
-      (mem_univ i₀))
-    rw [digammaIncrement]
-    simpa using single_le_sum (f := fun j : ℕ => (a + j)⁻¹) (fun j _ => by positivity)
-      (mem_range.2 hi₀)
+  have hsum : a⁻¹ ≤ ∑ i, digammaIncrement a (k i) := inv_le_sum_digammaIncrement ha hi₀
   have hprod : g a ≤ a * profileShapeScore a k := by
     have h1 : 1 ≤ a * ∑ i, digammaIncrement a (k i) := by
       have := mul_le_mul_of_nonneg_left hsum ha.le

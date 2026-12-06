@@ -16,9 +16,13 @@ public import Mathlib.Data.Set.Card
 public import MathlibExt.Combinatorics.BlockingWythoff
 public import MathlibExt.Combinatorics.WythoffMexGoldenRatio
 public import MathlibExt.Combinatorics.WythoffTerminalOneMorphic
+public import MathlibExt.Combinatorics.WythoffTerminalKomakHofstadter
+public import MathlibExt.Combinatorics.WythoffTerminalKomakPPositions
 public import MathlibExt.Combinatorics.WythoffTerminalOnePPositions
 public import MathlibExt.Combinatorics.WythoffTerminalPositions
 public import WantedExt.NumberTheory.GeneralizedHofstadterOrderWanted
+public import MathlibExt.Combinatorics.WythoffTerminalPositionsWythoffTerminalNoRedundantMove
+public import MathlibExt.Combinatorics.WythoffTerminalPositionsIsFibonacciAutomaticKomakG
 
 /-!
 # Wythoff's game with terminal positions
@@ -36,64 +40,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **P-positions of Wythoff's game with terminal positions.** Let $\ell \ge 1$. Let $a_n$ be the
-least natural number $m > \ell$ with $m \ne a_i$ and $m \ne b_i$ for all $i < n$, where
-$b_i = a_i + i + \ell + 1$. Let $P$ be the set of positions $(x, y)$ with $x + y \le \ell$,
-together with the pairs $(a_n, b_n)$ and $(b_n, a_n)$ for $n \ge 0$. Then $P$ is stable, meaning
-no move of $K^\ell$ leads from a position of $P$ to a position of $P$, and absorbing, meaning
-from every position outside $P$ some move of $K^\ell$ leads into $P$.
-
-Since the move relation is well founded, a stable and absorbing set is the set of P-positions,
-so the non-terminal P-positions of $K^\ell$ are exactly the pairs $(a_n, b_n)$ and $(b_n, a_n)$.
-
-Source: Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions
-or Blocking Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6,
-Theorem 17 (`jis-2026-26.1.6-thm-17`). -/
-public theorem_wanted wythoffTerminal_pPositions (ℓ : ℕ) (hℓ : 1 ≤ ℓ) :
-    (∀ x y, x ∈ wythoffTerminalPSet ℓ → wythoffTerminalMove ℓ x y →
-        y ∉ wythoffTerminalPSet ℓ) ∧
-      ∀ x, x ∉ wythoffTerminalPSet ℓ →
-        ∃ y, wythoffTerminalMove ℓ x y ∧ y ∈ wythoffTerminalPSet ℓ
-
-/-- **P-positions of Wythoff's game when positions of total at most 2 are terminal.** In the game
-$K^2$ on two piles, a move from a position $(x, y)$ with $x + y > 2$ removes a positive number
-of tokens from one pile or the same positive number from both piles, and no move is allowed
-from a position with $x + y \le 2$. Let $a_n$ be the least integer $m > 2$ that differs from
-$a_i$ and $b_i$ for every $i < n$, and let $b_n = a_n + n + 3$, so that $(a_0, b_0) = (3, 6)$.
-Let $P$ consist of the positions $(x, y)$ with $x + y \le 2$ together with the pairs
-$(a_n, b_n)$ and $(b_n, a_n)$ for $n \ge 0$. Then no move of $K^2$ leads from a position in $P$
-to a position in $P$, and from every position not in $P$ some move of $K^2$ leads into $P$.
-
-Source: Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions
-or Blocking Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6,
-Proposition 16 (`jis-2026-26.1.6-prop-16`). -/
-public theorem_wanted wythoffTerminal_two_pPositions :
-    (∀ x y, x ∈ wythoffTerminalPSet 2 → wythoffTerminalMove 2 x y →
-        y ∉ wythoffTerminalPSet 2) ∧
-      ∀ x, x ∉ wythoffTerminalPSet 2 →
-        ∃ y, wythoffTerminalMove 2 x y ∧ y ∈ wythoffTerminalPSet 2
-
-/-- **Structure of the mex sequences of $K^\ell$.** Let $\ell \ge 1$. Let $a_n$ be the least
-natural number $m > \ell$ with $m \ne a_i$ and $m \ne b_i$ for all $i < n$, where
-$b_i = a_i + i + \ell + 1$ (the mex sequences of the game $K^\ell$). Then $(a_n)$ and $(b_n)$
-are strictly increasing; a natural number $j$ satisfies $j > \ell$ if and only if $j = a_n$ or
-$j = b_n$ for some $n$; $a_n \ne b_m$ for all $n$ and $m$; every $j > \ell$ equals $b_n - a_n$
-for exactly one $n$; and for every $n$, $a_{n+1} - a_n \in \{1, 2\}$,
-$b_{n+1} - b_n \in \{2, 3\}$ and $b_{n+1} - b_n = (a_{n+1} - a_n) + 1$.
-
-Source: Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions
-or Blocking Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6,
-Lemma 18 (`jis-2026-26.1.6-lem-18`). -/
-public theorem_wanted wythoffMex_properties (ℓ : ℕ) (hℓ : 1 ≤ ℓ) :
-    StrictMono (wythoffMexA ℓ) ∧ StrictMono (wythoffMexB ℓ) ∧
-    (∀ j, ℓ < j ↔ (∃ n, wythoffMexA ℓ n = j) ∨ ∃ n, wythoffMexB ℓ n = j) ∧
-    (∀ n m, wythoffMexA ℓ n ≠ wythoffMexB ℓ m) ∧
-    (∀ j, ℓ < j → ∃! n, j = wythoffMexB ℓ n - wythoffMexA ℓ n) ∧
-    (∀ n, wythoffMexA ℓ (n + 1) - wythoffMexA ℓ n ∈ ({1, 2} : Set ℕ) ∧
-      wythoffMexB ℓ (n + 1) - wythoffMexB ℓ n ∈ ({2, 3} : Set ℕ) ∧
-      wythoffMexB ℓ (n + 1) - wythoffMexB ℓ n =
-        wythoffMexA ℓ (n + 1) - wythoffMexA ℓ n + 1)
-
 /-- **Growth of the mex sequences of $K^\ell$.** Let $\ell \ge 1$. Let $a_n$ be the least natural
 number $m > \ell$ with $m \ne a_i$ and $m \ne b_i$ for all $i < n$, where
 $b_i = a_i + i + \ell + 1$ (the mex sequences of the game $K^\ell$), and let
@@ -109,59 +55,6 @@ public theorem_wanted wythoffMex_tendsto_goldenRatio (ℓ : ℕ) (hℓ : 1 ≤ �
       Filter.Tendsto (fun n : ℕ => (wythoffMexB ℓ n : ℝ) / n) Filter.atTop
         (nhds (Real.goldenRatio ^ 2))
 
-
-/-- **Komak's description of the P-positions of $K^2$.** Let $\varphi$ be the golden ratio
-and $g$ the sequence of Komak et al. Let $S$ be the set of pairs $(x, y)$ of natural numbers
-with $x + y \le 2$, together with the pairs
-$(\lfloor n\varphi \rfloor + g(n) - 1, \lfloor n\varphi^2 \rfloor + g(n))$ and
-$(\lfloor n\varphi^2 \rfloor + g(n), \lfloor n\varphi \rfloor + g(n) - 1)$ for all $n \ge 0$.
-In the game $K^2$ (Wythoff's game in which the positions with $x + y \le 2$ are terminal),
-no move leads from a position in $S$ to a position in $S$, and from every position outside
-$S$ some move leads to a position in $S$.
-
-These two properties determine the set of P-positions, so the P-positions of $K^2$ are
-exactly the positions in $S$. The source omits the terminal positions $(0, 0)$ and $(1, 1)$,
-which are P-positions since no move leaves them; they are included here.
-
-Source: Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions
-or Blocking Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6,
-Theorem 2 (`jis-2026-26.1.6-thm-2`). -/
-public theorem_wanted komak_pPositions :
-    let S : Set (ℕ × ℕ) := {p | p.1 + p.2 ≤ 2} ∪ {p | ∃ n : ℕ,
-      p = (⌊(n : ℝ) * Real.goldenRatio⌋₊ + komakG n - 1,
-        ⌊(n : ℝ) * Real.goldenRatio ^ 2⌋₊ + komakG n) ∨
-      p = (⌊(n : ℝ) * Real.goldenRatio ^ 2⌋₊ + komakG n,
-        ⌊(n : ℝ) * Real.goldenRatio⌋₊ + komakG n - 1)}
-    (∀ x y, x ∈ S → wythoffTerminalMove 2 x y → y ∉ S) ∧
-      ∀ x, x ∉ S → ∃ y, wythoffTerminalMove 2 x y ∧ y ∈ S
-
-/-- **Hofstadter recursion for the Komak sequence.** Let $h$ be Hofstadter's $G$-sequence
-(OEIS A005206), given by $h(0) = 0$ and $h(n) = n - h(h(n - 1))$ for $n \ge 1$. The sequence
-$g$ of Komak et al. satisfies $g(0) = 1$, $g(1) = 0$, and for every $n \ge 2$,
-$g(n) = 1 - g(h(n - 1))$ if $h(n - 2) < h(n - 1)$, and $g(n) = 1$ otherwise.
-
-The source prints $g(1) = 1$. With $\varphi$ the golden ratio, $\lfloor \varphi \rfloor = 1 =
-\lfloor 0 \cdot \varphi^2 \rfloor + 1$, so the definition of $g$ gives $g(1) = 1 - g(0) = 0$,
-as in the source's table of values; the value is corrected to $g(1) = 0$.
-
-Source: Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions
-or Blocking Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6,
-Proposition 4 (`jis-2026-26.1.6-prop-4`). -/
-public theorem_wanted komakG_hofstadter :
-    komakG 0 = 1 ∧ komakG 1 = 0 ∧ ∀ n, 2 ≤ n →
-      komakG n = if hofstadterF 2 (n - 2) < hofstadterF 2 (n - 1) then
-        1 - komakG (hofstadterF 2 (n - 1)) else 1
-
-/-- **The Komak sequence $g$ is Fibonacci-automatic.** The sequence $g$ of Komak et al. is
-Fibonacci-automatic.
-
-Only the existence of an automaton is asserted; the explicit automaton that the source draws
-for $g$ is not part of the statement.
-
-Source: Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions
-or Blocking Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6,
-Proposition 6 (`jis-2026-26.1.6-prop-6`). -/
-public theorem_wanted isFibonacciAutomatic_komakG : IsFibonacciAutomatic komakG
 
 /-- **Golden-ratio formula for Wythoff's game with terminal positions up to total 3.** Let
 $\varphi$ be the golden ratio. Let $a_n$ be the least integer greater than $3$ that differs from
@@ -262,43 +155,6 @@ public theorem_wanted wythoffTerminal_three_morphic (n : ℕ) :
     (∃ w : ℕ → Fin 22, IsOmegaLimit f₃ 0 w) ∧
       ∀ w : ℕ → Fin 22, IsOmegaLimit f₃ 0 w →
         g₃ (w (wythoffMexA 3 n - 4)) = true ∧ g₃ (w (wythoffMexB 3 n - 4)) = false
-
-/-- **Larsson's P-positions of Blocking Wythoff Nim with two blocked options.** Let $R_3$
-consist of $(0, 0)$ and, for every $n \ge 0$, the positions $(n, 2n + 1)$, $(2n + 1, n)$,
-$(n, 2n + 2)$ and $(2n + 2, n)$. A Wythoff move from a position of two piles removes a positive
-number of tokens from one pile, or the same positive number from both. Then every position in
-$R_3$ has at most two Wythoff moves to positions in $R_3$, and every position outside $R_3$ has
-at least three Wythoff moves to positions in $R_3$.
-
-Hence $R_3$ is the set of P-positions of $W^3$, Wythoff's game in which the previous player may
-forbid two options.
-
-Source: Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions
-or Blocking Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6,
-Theorem 28 (`jis-2026-26.1.6-thm-28`). -/
-public theorem_wanted blockingWythoff_three_pPositions :
-    (∀ x ∈ larssonSetThree,
-        {y | wythoffTerminalMove 0 x y ∧ y ∈ larssonSetThree}.ncard ≤ 2) ∧
-      ∀ x ∉ larssonSetThree, 3 ≤ {y | wythoffTerminalMove 0 x y ∧ y ∈ larssonSetThree}.ncard
-
-/-- **No redundant move in $K^\ell$ for $1 \le \ell \le 4$.** Let $1 \le \ell \le 4$. Let $a_n$ be
-the least natural number $m > \ell$ with $m \ne a_i$ and $m \ne b_i$ for all $i < n$, where
-$b_i = a_i + i + \ell + 1$, and let $P$ be the set of positions $(x, y)$ with $x + y \le \ell$
-together with the pairs $(a_n, b_n)$ and $(b_n, a_n)$ for $n \ge 0$. Let $v$ be one of the move
-vectors $(i, 0)$, $(0, i)$ or $(i, i)$ with $i > 0$. Then there is a position $p \notin P$ such
-that every move of $K^\ell$ from $p$ to a position $q \in P$ satisfies $p = q + v$.
-
-In other words, once the moves by $v$ are removed from $K^\ell$, the set $P$ is no longer
-absorbing. Since $P$ is the set of P-positions of $K^\ell$ (Theorem 17) and stays stable when
-moves are removed, removing the moves by $v$ changes the set of P-positions.
-
-Source: Antoine Renard and Michel Rigo, *Variants of Wythoff Game With Terminal Positions
-or Blocking Maneuvers*, Journal of Integer Sequences 29 (2026), Article 26.1.6,
-Theorem 30 (`jis-2026-26.1.6-thm-30`). -/
-public theorem_wanted wythoffTerminal_no_redundant_move (ℓ : ℕ) (hℓ₁ : 1 ≤ ℓ) (hℓ₄ : ℓ ≤ 4)
-    (v : ℕ × ℕ) (hv : ∃ i, 0 < i ∧ (v = (i, 0) ∨ v = (0, i) ∨ v = (i, i))) :
-    ∃ x, x ∉ wythoffTerminalPSet ℓ ∧ ∀ y ∈ wythoffTerminalPSet ℓ,
-      wythoffTerminalMove ℓ x y → y.1 + v.1 = x.1 ∧ y.2 + v.2 = x.2
 
 /-- **Blocking Wythoff Nim with one or two blocked options has no redundant move.** Let
 $\varphi$ be the golden ratio. Let $R_2$ consist of $(0, 0)$ and, for every $n \ge 0$, the

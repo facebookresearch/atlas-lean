@@ -27,19 +27,21 @@ import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
-# A code for the twenty-three-cycle in length 2048
+# A code and capacity lower bound for the twenty-three-cycle
 
 Expanding the letters of an independent four-dimensional code for the 21-cycle gives 16501
 words for the 23-cycle. Taking 512 independent blocks and then a subset attains the natural
-part of the code coordinate in the final BPZ profile. This does not construct BPZ's valid tuple.
+part of the code coordinate in the final BPZ profile. Its 2048th root bounds the Shannon
+capacity of the 23-cycle from below. This does not construct BPZ's valid tuple.
 
 ## References
 
 * Pjotr Buys, Sven Polak and Jeroen Zuiddam, *Lean-verified lower bounds for the Shannon capacity
-  of odd cycles*, arXiv:2607.29681v1 (2026), §2, Theorem 1 (the profile product), and §3,
-  "The cycle C23" (the profile and squaring schedule).
+  of odd cycles*, arXiv:2607.29681v1 (2026), §2, Theorem 1 (p. 1, the profile product), and §3,
+  “The cycle $C_{23}$” (p. 3, the profile, squaring schedule, and resulting rate; see also
+  Table 1, p. 2).
 * Yu Gao, *A Recursive Construction Improving the Lower Bound on the Shannon Capacity of $C_7$*,
-  arXiv:2607.27869 (2026), Lemma 4, for the profile product used by BPZ.
+  arXiv:2607.27869 (2026), Lemma 4 (p. 3), for the profile product used by BPZ.
 * The BPZ authors' accompanying Lean formalization, revision
   `aa21eeb12b75b0413d3fa9fb4208b5d0bf2c4d65` of
   https://github.com/spectra-research/shannon-capacity-lean, `ShannonBounds/BaseC23CosetData.lean`,
@@ -176,5 +178,15 @@ theorem bpz2026CycleTwentyThreeConstruction :
     (liftWord_biUnion_isCycleCode C hC)
   rw [card_biUnion_liftWord, hcount]
   decide +kernel
+
+/-- **Buys–Polak–Zuiddam lower bound for the capacity of the 23-cycle.** Let $c$ be the code
+coordinate of BPZ's final twenty-three-cycle profile after nine squarings, and let
+$M = \max(c, 0)$. Then $M^{1/2048}$ is at most the Shannon capacity of the $23$-cycle, as an
+inequality in $[0, \infty]$.
+
+Source: BPZ, arXiv:2607.29681, exact twenty-three-cycle root rate. -/
+theorem bpz2026CycleTwentyThreeLowerBound :
+  ENNReal.rpow (bpzC23Pi512.code.toNat : ENNReal) ((2048 : ℝ)⁻¹) ≤ shannonCapacityCycle 23 :=
+  cycleConstruction_implies_lowerBound 23 2048 _ (by decide) bpz2026CycleTwentyThreeConstruction
 
 end MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted
