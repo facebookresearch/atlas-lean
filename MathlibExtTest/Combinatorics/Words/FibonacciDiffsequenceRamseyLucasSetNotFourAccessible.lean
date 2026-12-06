@@ -50,7 +50,7 @@ example : ∃ c : ℕ+ → Fin 4, ∃ i j : Fin 3,
     fun i j => by_contra (fun hne => hcon ⟨i, j, hne⟩), ?_⟩
   intro i hi
   refine ⟨1, ⟨1, rfl⟩, ?_⟩
-  show ((((i + 1 + 1 : ℕ)) : ℤ)) - ((((i + 1 : ℕ))) : ℤ) = (((1 : ℕ)) : ℤ)
+  change (((i + 1 + 1 : ℕ) : ℤ)) - (((i + 1 : ℕ)) : ℤ) = ((1 : ℕ) : ℤ)
   omega
 
 end MathlibExtTest.Combinatorics.Words.FibonacciDiffsequenceRamseyLucasSetNotFourAccessible

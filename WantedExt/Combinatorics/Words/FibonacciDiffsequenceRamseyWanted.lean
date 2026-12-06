@@ -26,8 +26,8 @@ public import MathlibExt.Combinatorics.Words.FibonacciDiffsequenceRamseyLucasSet
 # Ramsey-type theorems for Fibonacci numbers (statements)
 
 Statement-only targets from William J. Wesley, *Improved Ramsey-Type Theorems for Fibonacci
-Numbers and Other Sequences*, INTEGERS 25 (2025), Article A29. The theorem
-`lucasSet_not_four_accessible` is proved in
+Numbers and Other Sequences*, INTEGERS 25 (2025), Article A29.
+`MetaMathlibExt.lucasSet_not_four_accessible` is proved in
 `MathlibExt.Combinatorics.Words.FibonacciDiffsequenceRamseyLucasSetNotFourAccessible`.
 
 Diffsequences, `r`-accessibility (`IsRAccessible`), `D`-progressions (`IsDAP`) and
@@ -61,8 +61,6 @@ theorem wesleyWords_first_ten :
       (List.range 10).map wesleyWordT =
         [true, false, false, true, true, false, false, true, false, false] := by
   decide
-
-/-! ## Statements -/
 
 end
 
