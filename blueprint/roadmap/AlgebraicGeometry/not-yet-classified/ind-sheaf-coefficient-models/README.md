@@ -6,6 +6,7 @@
 - [Compact As Ordinary](compact-as-ordinary.md)
 - [Additivity of the compact inclusion](compact-as-ordinary-additive.md)
 - [Ordinary Tensor](ordinary-tensor.md)
+- [Vanishing of tensor stalks](ordinary-tensor-stalk-is-zero-iff.md)
 - [Compact Tensor Source](compact-tensor-source.md)
 - [Compact Tensor](compact-tensor.md)
 - [Tensor Generators](tensor-generators.md)

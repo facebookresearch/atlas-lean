@@ -58,13 +58,22 @@ private theorem im_le_norm_sub_real (w : ℂ) (x : ℝ) : w.im ≤ ‖w - x‖ :
     _ ≤ |(w - (x : ℂ)).im| := by simpa using le_abs_self w.im
     _ ≤ _ := abs_im_le_norm _
 
+/-- If `‖z - w‖ ≤ r`, then for every `x : ℝ`, `|z.re - x| ≤ |w.re - x| + r` and
+`w.im - r ≤ z.im`. -/
+private theorem re_im_bounds_of_norm_sub_le {w z : ℂ} {r : ℝ} (x : ℝ) (h : ‖z - w‖ ≤ r) :
+    |z.re - x| ≤ |w.re - x| + r ∧ w.im - r ≤ z.im := by
+  have hr := (abs_re_le_norm (z - w)).trans h
+  have hi := (abs_im_le_norm (z - w)).trans h
+  rw [Complex.sub_re] at hr
+  rw [Complex.sub_im] at hi
+  constructor
+  · linarith [abs_sub_le z.re w.re x]
+  · linarith [neg_abs_le (z.im - w.im)]
+
 private theorem im_pos_of_mem_ball_half {w z : ℂ}
     (hz : z ∈ ball w (w.im / 2)) : w.im / 2 < z.im := by
-  have him := abs_im_le_norm (z - w)
-  rw [Complex.sub_im] at him
   rw [mem_ball, dist_eq_norm] at hz
-  have := neg_abs_le (z.im - w.im)
-  linarith
+  linarith [(re_im_bounds_of_norm_sub_le w.re (le_refl ‖z - w‖)).2]
 
 private theorem inv_sub_real_ne_zero {w : ℂ} (hw : 0 < w.im) (x : ℝ) :
     w - (x : ℂ) ≠ 0 := by
@@ -216,17 +225,15 @@ private theorem cauchy_deriv_bound {f : ℝ → ℝ} (hf : Integrable f)
 private theorem integrable_logKernel {f : ℝ → ℝ} (hf : Integrable f)
     (hs : HasCompactSupport f) {w : ℂ} (hw : 0 < w.im) :
     Integrable (fun x : ℝ => Complex.log (w - (x : ℂ)) * (f x : ℂ)) := by
-  apply (integrableOn_iff_integrable_of_support_subset (s := tsupport f) ?_).mp
-  · have hc : Continuous (fun x : ℝ => Complex.log (w - (x : ℂ))) := by
-      rw [continuous_iff_continuousAt]
-      intro x
-      apply (continuousAt_clog (Or.inr ?_)).comp (by fun_prop)
-      simpa using hw.ne'
-    refine IntegrableOn.continuousOn_mul hc.continuousOn ?_ hs
-    exact (Complex.ofRealCLM.integrable_comp hf).integrableOn
-  · intro x hx
-    by_contra hx'
-    exact hx (by simp [image_eq_zero_of_notMem_tsupport hx'])
+  refine IntegrableOn.integrable_of_forall_notMem_eq_zero (s := tsupport f) ?_
+    fun x hx => by simp [image_eq_zero_of_notMem_tsupport hx]
+  have hc : Continuous (fun x : ℝ => Complex.log (w - (x : ℂ))) := by
+    rw [continuous_iff_continuousAt]
+    intro x
+    apply (continuousAt_clog (Or.inr ?_)).comp (by fun_prop)
+    simpa using hw.ne'
+  refine IntegrableOn.continuousOn_mul hc.continuousOn ?_ hs
+  exact (Complex.ofRealCLM.integrable_comp hf).integrableOn
 
 -- The correction by the height cancels the term involving the real part of the Cauchy
 -- integral in the vertical derivative.
@@ -283,14 +290,8 @@ private theorem primitiveDeriv_le {f : ℝ → ℝ} (hf : Integrable f)
   have hC (z : ℂ) (hz : z ∈ closedBall w (w.im / 4)) :
       |(cauchy f z).im| ≤ Real.pi * L := by
     have hz' : ‖z - w‖ ≤ w.im / 4 := by simpa [dist_eq_norm] using hz
-    have hr := (abs_re_le_norm (z - w)).trans hz'
-    have hi := (abs_im_le_norm (z - w)).trans hz'
-    rw [Complex.sub_re] at hr
-    rw [Complex.sub_im] at hi
-    have hb := (abs_sub_le z.re w.re x).trans (add_le_add hr hcone)
-    apply im_cauchy_le hf hx hL
-    · linarith [neg_abs_le (z.im - w.im)]
-    · linarith [neg_abs_le (z.im - w.im)]
+    obtain ⟨hr, hi⟩ := re_im_bounds_of_norm_sub_le x hz'
+    apply im_cauchy_le hf hx hL <;> linarith
   have hd := cauchy_deriv_bound hf hw (by positivity : 0 < Real.pi * L) hC
   have hi := hC w (mem_closedBall_self (by positivity))
   apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
@@ -474,12 +475,7 @@ private theorem smooth_lifted_lipschitz {f : ℝ → ℝ} (hf : Integrable f)
         0 < z.im ∧ |z.re - y| ≤ z.im / 4 := by
       have hw := hγpos x
       have hz' : ‖z - w‖ < w.im / 16 := by simpa [dist_eq_norm] using hz
-      have hr := (abs_re_le_norm (z - w)).trans_lt hz'
-      have hi := (abs_im_le_norm (z - w)).trans_lt hz'
-      rw [Complex.sub_re] at hr
-      rw [Complex.sub_im] at hi
-      have := abs_sub_le z.re w.re y
-      have := neg_abs_le (z.im - w.im)
+      obtain ⟨hr, hi⟩ := re_im_bounds_of_norm_sub_le y hz'.le
       change 0 < w.im at hw
       constructor <;> linarith
     refine (convex_ball (γ x) ((γ x).im / 16)).lipschitzOnWith_of_nnNorm_hasFDerivWithin_le
@@ -1052,12 +1048,10 @@ private theorem clip_meanOscillation {b : ℝ → ℝ} {B m : ℝ} (hb : Locally
 private theorem integrable_mul_of_bounded_compact {f b : ℝ → ℝ} {M : ℝ}
     (hf : Measurable f) (hs : HasCompactSupport f) (habs : ∀ x, |f x| ≤ M)
     (hb : LocallyIntegrable b) : Integrable (fun x => f x * b x) := by
-  apply (integrableOn_iff_integrable_of_support_subset (s := tsupport f) ?_).mp
-  · exact (hb.integrableOn_isCompact hs).bdd_mul hf.aestronglyMeasurable
-      (ae_of_all _ fun x => by simpa only [Real.norm_eq_abs] using habs x)
-  · intro x hx
-    by_contra hx'
-    exact hx (by simp [image_eq_zero_of_notMem_tsupport hx'])
+  refine IntegrableOn.integrable_of_forall_notMem_eq_zero (s := tsupport f) ?_
+    fun x hx => by simp [image_eq_zero_of_notMem_tsupport hx]
+  exact (hb.integrableOn_isCompact hs).bdd_mul hf.aestronglyMeasurable
+    (ae_of_all _ fun x => by simpa only [Real.norm_eq_abs] using habs x)
 
 private theorem pairing_via_poissonMax {f b : ℝ → ℝ} {T B : ℝ}
     (hf : Measurable f) (hs : HasCompactSupport f) (hT : 0 < T)

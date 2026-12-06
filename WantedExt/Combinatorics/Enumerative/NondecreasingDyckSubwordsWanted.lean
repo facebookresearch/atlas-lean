@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.NondecreasingDyckSubwords
+public import MathlibExt.Combinatorics.Enumerative.DyckDoubleStepCounts
 public import MathlibExt.Combinatorics.Enumerative.NondecreasingDyckSubwordUpPowDown
 
 /-!
@@ -43,59 +44,6 @@ local notation "𝒙" => (PowerSeries.X : PowerSeries (Polynomial ℤ))
 local notation "𝒚" => PowerSeries.C (Polynomial.X : Polynomial ℤ)
 /-- The variable `x` of the univariate generating functions. -/
 local notation "𝒛" => (PowerSeries.X : PowerSeries ℤ)
-
-/-- **Generating functions and closed form for the subwords $UU$ and $DD$ in non-decreasing Dyck
-paths.** Let $w$ be $UU$ or $DD$. For $n \ge 0$ let $\mathcal{D}_n$ be the set of non-decreasing
-Dyck paths of semilength $n$, let $\#_w(P)$ be the number of occurrences of the subword $w$ in a
-path $P$, and let $d_w(n) = \sum_{P \in \mathcal{D}_n} \#_w(P)$. Let
-$F_w(x, y) = \sum_{n \ge 1} \sum_{P \in \mathcal{D}_n} y^{\#_w(P)} x^n$, a power series in $x$
-with coefficients in $\mathbb{Z}[y]$, and $D_w(x) = \sum_{n \ge 0} d_w(n) x^n$ in
-$\mathbb{Z}[[x]]$. Then $(1 - x - 2xy + x^2 y^2) F_w(x, y) = x (1 - xy)$ and
-$(1 - 3x + x^2)^2 D_w(x) = x^2 (1 - x + x^2)$, and for every $n \ge 1$,
-$$10\, d_w(n) = (7 - 10n) F_{2n} + (6n - 5) L_{2n},$$
-where $F_k$ and $L_k$ are the Fibonacci and Lucas numbers ($F_0 = 0$, $F_1 = 1$, $L_0 = 2$,
-$L_1 = 1$).
-
-Source: Flórez, Junes, Montoya, and Ramírez, *Counting Subwords in Non-Decreasing
-Dyck Paths*, Journal of Integer Sequences 28 (2025), Article 25.1.6, Theorem 3
-(`jis-2025-25.1.6-thm-3`). -/
-public theorem_wanted nondecreasingDyck_subword_UU_DD (w : List DyckStep)
-    (hw : w = [U, U] ∨ w = [D, D]) :
-    (1 - 𝒙 - 2 * 𝒙 * 𝒚 + 𝒙 ^ 2 * 𝒚 ^ 2) * nondecreasingDyckSubwordBivariateGF w =
-      𝒙 * (1 - 𝒙 * 𝒚) ∧
-    ((1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2) * nondecreasingDyckSubwordTotalGF w = 𝒛 ^ 2 * (1 - 𝒛 + 𝒛 ^ 2) ∧
-    ∀ n : ℕ, 1 ≤ n →
-      10 * (nondecreasingDyckSubwordTotal w n : ℤ) =
-        (7 - 10 * (n : ℤ)) * (Nat.fib (2 * n) : ℤ) + (6 * (n : ℤ) - 5) * (lucasNumber (2 * n) : ℤ)
-
-/-- **Generating functions and closed form for the subword $UDD$ in non-decreasing Dyck paths.**
-For $n \ge 0$ let $\mathcal{D}_n$ be the set of non-decreasing Dyck paths of semilength $n$, let
-$\#_{UDD}(P)$ be the number of occurrences of the subword $UDD$ in a path $P$, and let
-$d_{UDD}(n) = \sum_{P \in \mathcal{D}_n} \#_{UDD}(P)$. Let
-$F_{UDD}(x, y) = \sum_{n \ge 1} \sum_{P \in \mathcal{D}_n} y^{\#_{UDD}(P)} x^n$, a power series
-in $x$ with coefficients in $\mathbb{Z}[y]$, and $D_{UDD}(x) = \sum_{n \ge 0} d_{UDD}(n) x^n$ in
-$\mathbb{Z}[[x]]$. Then
-$$(1 - 3x + x^2 (2 - y)) (1 - 2x + x^2 (1 - y)) F_{UDD}(x, y) = (1 - x)(1 - 2x)(1 - x(1 - y)) x$$
-and
-$$(1 - 2x)(1 - 3x + x^2)^2 D_{UDD}(x) = (1 - x)(1 - 3x + 2x^2 - x^3) x^2,$$
-and for every $n \ge 2$,
-$$5\, d_{UDD}(n) = (5n - 9) F_{2n} + (5 - 2n) L_{2n} - 5 \cdot 2^{n-2},$$
-where $F_k$ and $L_k$ are the Fibonacci and Lucas numbers ($F_0 = 0$, $F_1 = 1$, $L_0 = 2$,
-$L_1 = 1$).
-
-Source: Flórez, Junes, Montoya, and Ramírez, *Counting Subwords in Non-Decreasing
-Dyck Paths*, Journal of Integer Sequences 28 (2025), Article 25.1.6, Theorem 6
-(`jis-2025-25.1.6-thm-6`). -/
-public theorem_wanted nondecreasingDyck_subword_UDD :
-    ((1 - 3 * 𝒙 + 𝒙 ^ 2 * (2 - 𝒚)) * (1 - 2 * 𝒙 + 𝒙 ^ 2 * (1 - 𝒚)))
-        * nondecreasingDyckSubwordBivariateGF [U, D, D]
-        = (1 - 𝒙) * (1 - 2 * 𝒙) * (1 - 𝒙 * (1 - 𝒚)) * 𝒙 ∧
-    ((1 - 2 * 𝒛) * (1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2) * nondecreasingDyckSubwordTotalGF [U, D, D]
-        = (1 - 𝒛) * (1 - 3 * 𝒛 + 2 * 𝒛 ^ 2 - 𝒛 ^ 3) * 𝒛 ^ 2 ∧
-    ∀ n : ℕ, 2 ≤ n →
-      5 * (nondecreasingDyckSubwordTotal [U, D, D] n : ℤ) =
-        (5 * (n : ℤ) - 9) * (Nat.fib (2 * n) : ℤ) + (-2 * (n : ℤ) + 5) * (lucasNumber (2 * n) : ℤ)
-            - 5 * 2 ^ (n - 2)
 
 /-- **The subword $DDU$ in non-decreasing Dyck paths.** Let $F_{DDU}(x, y)$ and $D_{DDU}(x)$ be
 the bivariate and univariate generating functions of the subword $DDU$ in non-decreasing Dyck

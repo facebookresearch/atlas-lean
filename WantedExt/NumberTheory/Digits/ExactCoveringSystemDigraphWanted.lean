@@ -23,19 +23,26 @@ public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTwoNe
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdNegTwoNegTwoCycles
 public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphNegTwoCyclicResidues
 public import MathlibExt.NumberTheory.Digits.DigitRepresentationsConnectedDigraphs
+public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeTwoCyclicIff
+public import MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdPathLengthToASubOne
 
 /-!
 # Exact covering system digraphs of degree 2
 
 Statements from Dana Neidmann, [*Exact Covering System Digraphs of Degree 2 and
-Non-Standard Binary Representations of Integers*](https://math.colgate.edu/~integers/aa107/aa107.pdf),
+Non-Standard Binary Representations of
+Integers*](https://math.colgate.edu/~integers/aa107/aa107.pdf),
 INTEGERS 26 (2026), Article A107.
 The theorem `ecsd_type_three_relIso` is proved in
 `MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeRelIso`, the
 theorem `ecsd_two_neg_two_descendants` is proved in
-`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTwoNegTwoDescendants`, and the
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTwoNegTwoDescendants`, the
 theorem `ecsd_neg_two_neg_two_cycles` is proved in
-`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdNegTwoNegTwoCycles`.
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdNegTwoNegTwoCycles`, the
+theorem `ecsd_type_three_two_cyclic_iff` is proved in
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdTypeThreeTwoCyclicIff`, and the
+theorem `ecsd_path_length_to_a_sub_one` is proved in
+`MathlibExt.NumberTheory.Digits.ExactCoveringSystemDigraphEcsdPathLengthToASubOne`.
 
 For a representative set `S = {(aᵢ, dᵢ)}` of an exact covering system, the exact
 covering system digraph (ECSD) `G_S` has vertex set `ℤ` and an edge `n → dᵢ n + aᵢ`
@@ -54,7 +61,8 @@ Conventions used below, following Section 1 of the paper:
   up (`IsDigraphCycle`);
 * `ord(g, a)` is `orderOf (g : ZMod a)`.
 
-The finite digit representation criterion is proved in `MathlibExt.NumberTheory.Digits.DigitRepresentationsConnectedDigraphs`.
+The finite digit representation criterion is proved in
+`MathlibExt.NumberTheory.Digits.DigitRepresentationsConnectedDigraphs`.
 -/
 
 namespace MetaMathlibExt
@@ -107,20 +115,6 @@ theorem_wanted ecsd_neg_two_descendant_modEq (a₁ a₂ m n : ℤ) (k : ℕ)
     n ≡ (-2) ^ k * m + a₁ * ((1 - (-2) ^ k) / 3) [ZMOD |a₁ - a₂|]
 
 
-/-- **Cyclic vertices of $G(-2n + 1, -2n + a)$ when $a \equiv 1 \pmod 3$.** Let $a$ be an even
-natural number with $a \equiv 1 \pmod 3$ and let $m$ be an integer. The digraph
-$G(-2n + 1, -2n + a)$ on $\mathbb{Z}$, with an edge $x \to -2x + 1$ and an edge $x \to -2x + a$
-for every integer $x$, has a directed walk of positive length from $m$ back to $m$ if and only
-if $-(a - 1)/3 < m < 2a/3$.
-
-Source: Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
-Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Theorem 11
-(`integers-2026-A107-thm-11`). -/
-theorem_wanted ecsd_type_three_two_cyclic_iff (a : ℕ) (ha : Even a) (ha3 : a % 3 = 1)
-    (m : ℤ) :
-    Relation.TransGen (ecsdAdj ![-2, -2] ![1, (a : ℤ)]) m m ↔
-      -((a : ℤ) - 1) < 3 * m ∧ 3 * m < 2 * a
-
 
 /-- **Cyclic vertices of $G(-2n + 1, -2n + a)$ and their residues when $a \equiv 2 \pmod 3$.** Let
 $a$ be an even integer with $a \equiv 2 \pmod 3$, and call an integer $m$ cyclic if the digraph
@@ -161,23 +155,6 @@ Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Theorem 1
 theorem_wanted ecsd_one_component_iff (a : ℤ) (ha : Even a) :
     (∀ m n : ℤ, Relation.EqvGen (ecsdAdj ![-2, -2] ![1, a]) m n) ↔
       ∃ m : ℕ, a = 1 + 3 ^ m ∨ a = 1 - 3 ^ m
-
-/-- **Shortest walks to $\pm(a - 1)$ in $G(-2n + 1, -2n + a)$.** Let $m \ge 1$ be an integer and
-$a = 1 + 3^m$ or $a = 1 - 3^m$. Then in $G(-2n + 1, -2n + a)$ the least $k \in \mathbb{N}$ such
-that $a - 1$ is a $k$-descendant of $0$ (the end of a directed walk of exactly $k$ edges from
-$0$) is $3^m$, and the least $k$ such that $-(a - 1)$ is a $k$-descendant of $0$ is also $3^m$.
-
-The paper states this for every $a \notin \{0, 2\}$, which is false: for $a = 6$ the shortest
-walk from $0$ to $5$ has $4$ edges. Its proof uses that the cycle through $0$ has $|a - 1|$
-edges, which holds when the digraph has a single component.
-
-Source: Dana Neidmann, *Exact Covering System Digraphs of Degree 2 and Non-Standard
-Binary Representations of Integers*, INTEGERS 26 (2026), Article A107, Theorem 16
-(`integers-2026-A107-thm-16`). -/
-theorem_wanted ecsd_path_length_to_a_sub_one (m : ℕ) (hm : 1 ≤ m) (a : ℤ)
-    (ha : a = 1 + 3 ^ m ∨ a = 1 - 3 ^ m) :
-    IsLeast {k : ℕ | IsKDescendant (ecsdAdj ![-2, -2] ![1, a]) k 0 (a - 1)} (3 ^ m) ∧
-      IsLeast {k : ℕ | IsKDescendant (ecsdAdj ![-2, -2] ![1, a]) k 0 (-(a - 1))} (3 ^ m)
 
 /-- **Degree-2 ECSDs with one component and $0$ on a cycle.** Let $d_1, d_2 \in \{2, -2\}$ and let
 $a_1, a_2$ be integers with $a_1 - a_2$ odd, excluding the case $d_1 = d_2 = -2$ with
