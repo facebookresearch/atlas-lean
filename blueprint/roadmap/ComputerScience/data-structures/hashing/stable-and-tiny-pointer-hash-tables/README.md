@@ -5,6 +5,7 @@
 - [At](at.md)
 - [Key Count](key-count.md)
 - [Load Factor](load-factor.md)
+- [Position-stable hash tables](position-stable-hash-tables.md)
 - [Stable hash tables](stable-hash-table.md)
 - [Front-yard and back-yard hash table design](front-yard-back-yard-paradigm.md)
 - [Tiny pointers and dereference tables](tiny-pointer.md)
