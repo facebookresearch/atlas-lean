@@ -12,14 +12,14 @@ $$\hat\mu_2 = \mu_1 \cdot \frac{S_2 / L_2}{S_1 / L_1}$$
 
 converts a known per-site rate of one class into the rate of the other by equating the observed ratio of counts to the ratio of their expectations. The genealogy, effective population size and sample size cancel from the ratio of expectations; only the class-specific target sizes and the counts are needed. The cancellation concerns the population means, not $\hat\mu_2$ itself: $E[S_2/S_1]$ is in general not $E[S_2]/E[S_1]$, and under the Poisson model $S_1 = 0$ has positive probability, where the estimator is undefined.
 
-## Depends on
-
-- [Expected number of segregating sites](integral-seg-sites.md)
-- [Watterson's estimator is unbiased](watterson-unbiased.md)
-
 ## Expansion
 
 Conditionally on the genealogy, each class places mutations as a Poisson process on the branches with intensity $\mu_c L_c$ per unit branch length, so $E[S_c \mid \text{tree}] = \mu_c L_c L_{\mathrm{tree}}$, and taking expectations gives the identity; equivalently, the expectations of Watterson's estimates $\hat\theta_c = S_c / H_{n-1}$ stand in the ratio $\mu_2 L_2 / (\mu_1 L_1)$. The key assumptions are neutrality of both classes (or equal selection), no recurrent mutation, and that a multi-nucleotide event is counted only when it arose in one generation, which in population data is enforced by keeping adjacent variant pairs whose constituent alleles have identical frequencies. Since a genome has about as many dinucleotide positions as sites ($L_2 \approx L_1$), the derived estimator reduces to $\hat\mu_2 = \mu_1 S_2 / S_1$, which is the source's $\mu_{\mathrm{MNV}} = \mu_{\mathrm{SNV}} \cdot N_{\mathrm{ratio}}$; the source does not make the target sizes explicit. With about $1.2 \times 10^{-8}$ per base per generation for single-nucleotide substitutions, the ratio of adjacent multi-nucleotide variant sites to single-nucleotide variant sites in 125,748 exomes and 15,708 genomes gave about $2.94 \times 10^{-11}$ adjacent multi-nucleotide events per dinucleotide per generation, roughly two thirds of a trio-based estimate; per-pattern rates follow by rescaling with the number of reference dinucleotides of each type and coverage.
+
+Statement prerequisites:
+
+- [Expected number of segregating sites](integral-seg-sites.md)
+- [Watterson's estimator is unbiased](watterson-unbiased.md)
 
 ## Sources
 
