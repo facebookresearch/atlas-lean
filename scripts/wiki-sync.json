@@ -124036,6 +124036,7 @@
 "MetaMathlibExt.Complexity.NPComplete.StableModelExistence.StableModelExistenceInstance": "2732788ae8381b3a",
 "MetaMathlibExt.Complexity.NPComplete.StableModelExistence.reduct": "a750a77e7b4aed9c",
 "MetaMathlibExt.Complexity.NPComplete.StableModelExistence.satDec_polyManyOneRed_stableModelExistence": "efa8499d6104b8b9",
+"MetaMathlibExt.Complexity.NPComplete.StableModelExistence.selfNegation_no_stableModel": "9f464a4ebd8b1b9b",
 "MetaMathlibExt.Complexity.NPComplete.StableModelExistence.stableModelExistenceDec": "0f20b634b4f0bd49",
 "MetaMathlibExt.Complexity.NPComplete.StableModelExistence.stableModelExistence_mem_NP": "c2fbe7e58ad10de9",
 "MetaMathlibExt.Complexity.NPComplete.StableModelExistence.stableModels_self_and_mutual_negation": "9a3e3c5267aad4c0",
