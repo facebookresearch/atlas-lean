@@ -11,10 +11,34 @@ The diagram-category and sheaf branches retain their own model and descent hypot
 
 ## Expansion
 
-Separate diagram-category models, sheafification, and derived descent. Compare concrete
-resolutions with localized functors and state the acyclicity or descent hypotheses needed
-for Čech and hypercover computation. Transfer the coefficient and indexing coherence laws
-with the model-preservation, coefficient and indexing hypotheses stated explicitly.
+Keep ordinary sheaf operations, derived sections and total-model comparison separate.
+
+1. Construct the coefficient, sheafification, diagram and ordinary restriction functors
+   under their own categorical and universe hypotheses. Identify their actual maps on
+   Hom, Ext and connecting classes and prove identity, composition and coefficient
+   naturality. The full abelian-sheaf setting and a quasi-coherent subcategory are distinct
+   applications, with no silent coefficient-universe identification.
+2. Compute derived sections through an actual injective or K-injective model and its
+   augmentation. A representability comparison in degree zero is a starting point for the
+   derived computation, not an assumed cohomology isomorphism in every degree.
+3. Establish commutation with the particular products, kernels, quotients or homology maps
+   used by the total model. Global sections preserves the limits supplied by its right
+   adjoint structure; quotient or homology commutation requires the separate exactness or
+   acyclicity conditions of the model. Do not infer the needed equations from faithfulness
+   or monicity of an unrelated map.
+4. Compare the actual derived-section and total-resolution maps, retaining the coefficient
+   functor, unit, counit, truncation and column-boundary equations. State the descent,
+   model-preservation and convergence hypotheses of the comparison. An ordinary Ext
+   restriction map does not establish agreement with a completed or unbounded total.
+
+## Completion criteria
+
+Each ordinary operation has its actual coefficient and site maps and their naturality
+laws. Each derived computation binds the selected resolution and its unit or augmentation;
+its total comparison proves the actual maps and boundary equations under its own support
+and obstruction hypotheses. Concrete nonsplit and nonidentity coefficient cases are
+computed from raw classes before the model comparison. The diagram, ordinary-sheaf,
+bounded-derived and unbounded-total branches are not counted as interchangeable results.
 
 ## Depends on
 

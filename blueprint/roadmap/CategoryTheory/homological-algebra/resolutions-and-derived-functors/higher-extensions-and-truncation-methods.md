@@ -13,11 +13,33 @@ additional completeness and derived-limit conditions.
 
 ## Expansion
 
-Extend the short-extension comparison to actual sequence maps and higher splicing. Keep
-that classification distinct from truncation filtrations; page identifications require
-their own hypotheses and construction. For each lifting criterion, define the obstruction
-before proving its vanishing equivalent to an actual lift;
-the obstruction class characterizes the existence of a lift.
+Keep higher-extension composition and truncation obstructions as separate results.
+
+1. Define the product of Hom-cochain classes from composition of actual cocycles. Use the
+   differential's Leibniz sign to prove descent modulo boundaries, with integer predecessor
+   degrees even when the extension degrees are nonnegative. Do not define the product by
+   transporting an already-given Ext product.
+2. Lift the second class along the first coefficient resolution's augmentation under the
+   required K-injective or acyclicity hypotheses. Prove independence of the lift and of the
+   representatives, then identify the resulting class with Yoneda splicing and derived
+   composition. The augmentation comparison and its homotopy are constructed data.
+3. Establish coefficient and source naturality for the actual positive-degree class maps.
+   Compute genuine nonsplit classes before applying the comparison, and use nonidentity
+   coefficient maps and a positive-degree product to detect the resulting values. A product
+   in a zero-differential graded cochain object alone is not an Ext calculation.
+4. For truncation towers, construct the actual inclusion, projection and connecting maps.
+   Define the lifting obstruction first and prove, under the stated hypotheses, that its
+   vanishing is equivalent to the existence of a lift. Identify the relevant filtration and
+   spectral-sequence maps rather than assuming the desired comparison isomorphism.
+
+## Completion criteria
+
+The classification and composition results include all endpoint, augmentation, degree and
+coefficient equations and their choice-independence laws. Their value cases contain raw
+nonzero cocycles and independently defined output classes. The truncation result names its
+exact tower and obstruction and proves the comparison of the actual morphisms. Bounded
+truncation results do not discharge completeness or derived-limit hypotheses in the
+unbounded branch.
 
 ## Depends on
 
@@ -28,6 +50,7 @@ the obstruction class characterizes the existence of a lift.
 
 ## Proof depends on
 
+- [Coherent derived comparisons](../homotopy-and-derived-categories/coherent-derived-comparisons.md)
 - [The Hom-cochain comparison with derived Ext](projective-linear-ext-and-derived-category-ext/linear-yoneda-homology-iso-ext.md)
 - [Spectral sequence pages and indexing](../spectral-sequences/pages-and-indexing.md)
 

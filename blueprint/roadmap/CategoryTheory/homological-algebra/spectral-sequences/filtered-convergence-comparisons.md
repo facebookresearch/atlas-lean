@@ -18,16 +18,37 @@ unbounded totals retain their distinct support conditions.
 
 ## Expansion
 
-Reuse the existing degreewise bounded convergence theorem when its hypotheses hold, then
-develop the separate complete and unbounded comparisons. Identify edge
-maps, filtration extensions and the precise comparison criterion. Build multiplicative
-convergence from actual filtered products. Derive the abutment identification instead of
-assuming it, and expose where derived-limit obstructions vanish.
-The complete unbounded branch uses derived inverse systems; finite-diagonal convergence
-retains its separate route.
+Distinguish the degreewise bounded theorem from complete and unbounded comparisons.
+
+1. In the bounded branch, bind the actual filtered complex and the finite-stage total maps.
+   Derive its page, edge and abutment identifications under the precise finite-diagonal or
+   filtration bounds. An abstract isomorphism of page objects does not identify the
+   canonical edge maps of a chosen spectral sequence.
+2. In the complete branch, construct the actual inverse system of cycle images, boundaries
+   and physical quotient maps. Retain both endpoints of every finite interval. A chain
+   homotopy that shifts the resolution coordinate induces an adjacent-window operator;
+   it need not induce a homotopy on the same cut.
+3. Define the relevant derived-limit or Boardman obstruction and establish the hypotheses
+   that make it vanish. Prove that the resulting limiting-page comparison identifies the
+   induced filtration on homology of the specified ordinary or completed total. An
+   upper-half-plane source or a collection of finite-stage comparisons alone does not
+   supply that identification.
+4. Construct filtered products before their multiplicative page and abutment comparisons.
+   Preserve their filtration degrees, differential signs and the two boundary maps in the
+   comparison of adjacent physical windows.
+
+## Completion criteria
+
+The abutment theorem proves the actual comparison map and the exhaustion, separation,
+completeness and obstruction conditions it uses. Its naturality and edge equations refer
+only to the same chosen filtration and total. A two-term contractible disk checks that a
+shifted-window homotopy component and a connecting map can remain nonzero; this case must
+not be treated as a convergence proof. Ordinary bounded totals, completed totals and
+unbounded image towers retain separate criteria.
 
 ## Depends on
 
+- [Derived inverse systems for the complete unbounded branch](../resolutions-and-derived-functors/derived-inverse-systems-and-completion.md)
 - [Filtered complexes](filtered-complexes.md)
 - [Degreewise bounded convergence and extension problems](convergence-and-extensions.md)
 - [The derived category](../homotopy-and-derived-categories/derived-category.md)
@@ -35,7 +56,6 @@ retains its separate route.
 ## Proof depends on
 
 - [Exact couples](exact-couples.md)
-- [Derived inverse systems for the complete unbounded branch](../resolutions-and-derived-functors/derived-inverse-systems-and-completion.md)
 - [Milnor sequences for countable complete towers](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/milnor-sequences-for-derived-limits.md)
 
 ## Sources
