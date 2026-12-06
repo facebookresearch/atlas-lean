@@ -33035,6 +33035,7 @@
 "Cslib.Crypto.CarterWegman.xpolyHash_isDifferenceUnpredictable": "9f8519ef3dc0b9ec",
 "Cslib.Crypto.CarterWegman.xpolyHash_isDifferenceUnpredictable_zmod": "ad7826dd29dffce1",
 "Cslib.Crypto.CarterWegman.xpolyHash_not_isPairwiseUnpredictable": "e988e1cee47e0fe6",
+"Cslib.Crypto.DiscreteLogHash.collAdvantage_le_dlogAdvantage": "7ec0ad419bf984fb",
 "Cslib.Crypto.DiscreteLogHash.collisionResistant_of_dlog": "9da36e2f9c44bef4",
 "Cslib.Crypto.DiscreteLogHash.hashFamily": "d2134c081994b681",
 "Cslib.Crypto.EncryptThenMac.SimState": "96c77e3e9234bc2f",
