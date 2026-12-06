@@ -36,10 +36,6 @@ broken time-reversal symmetry (at $\theta = 0$, the antisymmetric part of $YAY^{
 non-complex-balanced networks the stationary currents decompose only into balanced integer
 hyperflows, which do not give sums of KL divergences of uniform sign.
 
-## Depends on
-
-- [Horn–Jackson inequality](../../complex-balancing-and-the-deficiency-zero-theore/helmholtz-rate-nonpos.md)
-
 ## Expansion
 
 Writing $\hat A = \sum_\alpha \bar\jmath_\alpha (P_\alpha - I_\alpha)$ gives
@@ -53,6 +49,10 @@ same descaling applied to the microstate master equation (with the stationary di
 the fixed point) yields cycle decompositions proving non-negativity of the intrinsic relative-entropy
 decrease and of the housekeeping entropy rate, for networks whose state-space cycles are suitably
 finite.
+
+Statement prerequisites:
+
+- [Horn–Jackson inequality](../../complex-balancing-and-the-deficiency-zero-theore/helmholtz-rate-nonpos.md)
 
 ## Sources
 
