@@ -18,7 +18,9 @@ otherwise, and
 $\sum_{v \in C} \hat f(v) = \sum_u f(u) \sum_{v \in C} \chi(\langle u, v \rangle) = \lvert C \rvert\, W_{C^\perp}(x, y)$, while the left side is
 $W_C(x + (q-1)y,\ x - y)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Linear code](linear-codes/linear-code.md)
 - [Dual code](linear-codes/dual.md)
