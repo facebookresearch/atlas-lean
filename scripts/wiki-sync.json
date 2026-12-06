@@ -166387,6 +166387,7 @@
 "WantedExt.Biology.OneStepControllabilityWanted.controlledStep": "b9fea9f05a9edfe0",
 "WantedExt.Biology.OneStepControllabilityWanted.oneStepControllability_of_minimumDominatingSet": "56beb2d047d1d393",
 "WantedExt.Biology.PairwiseCompetitionWanted.selection_coefficient_pairwise_competition": "9042faf33c7ac3a3",
+"WantedExt.Biology.ParasiteClearanceHalfLifeWanted.parasite_clearance_halfLife": "d876a38dee457fa1",
 "WantedExt.Biology.PartitionedDStatisticWanted.partitionedD": "486fa9d731580edd",
 "WantedExt.Biology.PartitionedDStatisticWanted.sitePatternCount": "9cd59133600cacb5",
 "WantedExt.Biology.PhenotypePartitionBayesFactorWanted.PartitionDensities": "f4832bfc81ad4cbf",
