@@ -194,9 +194,16 @@ def IsValid (N : Network) : Prop :=
 def IsCapacityFeasible (N : Network) (x : Fin N.E → ℚ) : Prop :=
   ∀ e, x e ≤ N.cap e
 
-/-- [OWR-2489-003] Under the no-bottleneck condition, every capacity-feasible
-splittable flow converts to an unsplittable flow overflowing each edge by
-at most `dmax` at no greater cost (the output keeps the relaxed bound). -/
+/-- **Conjecture.** Goemans' *cost-preserving single-source unsplittable-flow conjecture*, in this
+folder's form, asserts that for every network with one source, finitely many vertices and arcs, and
+rational data, namely a capacity and a nonnegative cost on each arc and positive demands, each at a
+sink other than the source and none larger than any capacity, every splittable flow $x$ that meets
+the demands within the capacities has an unsplittable flow $y$ with $y_e \le x_e + d_{\max}$ on
+every arc $e$ and $\sum_e c_e y_e \le \sum_e c_e x_e$. Here a splittable flow is nonnegative on
+every arc and conserves flow, the source sending out the total demand and each sink taking in the
+demands at it; an unsplittable flow routes each demand along a single simple path from the source to
+its sink, its value on an arc being the sum of the demands routed through that arc; $c_e$ is the
+cost of the arc $e$; and $d_{\max}$ is the largest demand. -/
 def conjecture : Prop :=
   ∀ N : Network, IsValid N →
     ∀ x : Fin N.E → ℚ, IsFlow N x → IsCapacityFeasible N x →
@@ -322,16 +329,20 @@ private theorem sixty_le_totalCost_routeLoad (c : Fin 3 → Bool)
   revert c
   decide +kernel
 
-/--
-Resolved false: Refuted: Rybin's 2026 seven-vertex counterexample, Isabelle-verified in the
-Archive of Formal Proofs, has a fractional flow of cost 58 for which every unsplittable flow
-within fractional load plus d_max costs at least 60. This records external mathematics; no
-external Lean proof was replayed or imported by this migration. Source: A. Freitas Ramos, D.
-Barros Hulak, R. J. G. B. de Queiroz, A Formal Counterexample to the Cost-Preserving
-Single-Source Unsplittable Flow Conjecture, Archive of Formal Proofs (2026),
-https://isa-afp.org/entries/Dinitz_Garg_Goemans_Counterexample.html. Moved from
-`OpenConjectures/ComputerScience/UnsplittableFlowConversion`.
--/
+/-- **Conjecture refuted.** The cost-preserving single-source unsplittable-flow conjecture of
+Goemans, in this folder's form, is false: there are a network with one source, finitely many
+vertices and arcs, and rational data, namely a capacity and a nonnegative cost on each arc and
+positive demands, each at a sink other than the source and none larger than any capacity, and a
+splittable flow $x$ that meets the demands within the capacities, such that no unsplittable flow $y$
+has both $y_e \le x_e + d_{\max}$ on every arc $e$ and $\sum_e c_e y_e \le \sum_e c_e x_e$. Here a
+splittable flow is nonnegative on every arc and conserves flow, the source sending out the total
+demand and each sink taking in the demands at it; an unsplittable flow routes each demand along a
+single simple path from the source to its sink, its value on an arc being the sum of the demands
+routed through that arc; $c_e$ is the cost of the arc $e$; and $d_{\max}$ is the largest demand.
+
+Source: A. Freitas Ramos, D. Barros Hulak, R. J. G. B. de Queiroz, A Formal Counterexample to the
+Cost-Preserving Single-Source Unsplittable Flow Conjecture, Archive of Formal Proofs (2026),
+https://isa-afp.org/entries/Dinitz_Garg_Goemans_Counterexample.html. -/
 public theorem conjecture_refuted : ¬ conjecture := by
   intro h
   obtain ⟨y, -, ⟨paths, hpaths, hy⟩, hbound, hcost⟩ :=

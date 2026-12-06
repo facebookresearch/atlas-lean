@@ -6,7 +6,9 @@
 
 Doubling modulo an odd $N$ wraps around exactly when the current value exceeds $N/2$, so the sequence of half bits gives the binary expansion of $x/N$ to precision $2^{-m}$, which determines $x$. The RSA images of $2^k x$ are computable from $y$ by multiplicativity.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [RSA-inversion experiment](../../hardness-assumptions/rsa-game.md)
 - [Malleability of textbook RSA](../../insecurity-of-textbook-rsa/encrypt-mul.md)
