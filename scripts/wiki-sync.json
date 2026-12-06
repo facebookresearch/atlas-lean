@@ -165003,6 +165003,7 @@
 "WantedExt.Biology.AutocatalyticZymogenActivationWanted.qss_error_sq_le": "4498b99fb922c7f7",
 "WantedExt.Biology.AutocatalyticZymogenActivationWanted.refinedRegion": "271f23ebddebcd8e",
 "WantedExt.Biology.AutocatalyticZymogenActivationWanted.singularPerturbationParameter": "80baca5fae4c397a",
+"WantedExt.Biology.BDeuExpansionWanted.bdeuLocalScore_expansion_le": "f8ed57c1e7b59269",
 "WantedExt.Biology.BDeuPurityWanted.IsPureRow": "bb9689ae040ba79d",
 "WantedExt.Biology.BDeuPurityWanted.bdeuLocalScore": "b0b73b36a3e4cfa7",
 "WantedExt.Biology.BDeuPurityWanted.bdeuLocalScore_max_iff_pure": "d173f336cf5d5114",
