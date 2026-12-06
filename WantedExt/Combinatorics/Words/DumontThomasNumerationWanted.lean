@@ -16,6 +16,7 @@ public import MathlibExt.Combinatorics.Words.DumontThomasProperPrefix
 public import MathlibExt.Combinatorics.Words.DumontThomasRepresentationRange
 public import MathlibExt.Combinatorics.Words.DumontThomasRightNumeration
 public import MathlibExt.Combinatorics.Words.DumontThomasSeedAutomatic
+public import MathlibExt.Combinatorics.Words.DumontThomasNumerationDumontThomasRepFibonacciIffFibonacciComplement
 
 namespace MetaMathlibExt
 
@@ -115,26 +116,6 @@ public theorem_wanted dumontThomasRep_iff_strictMono_range {A : Type*} (η : A �
     (∀ n, IsDumontThomasRep η u p n (f n)) ↔
       ((∀ n n', n < n' → ComplementRadixLT (f n) (f n')) ∧
         Set.range f = dumontThomasLanguage η u p ∧ f 0 = [0])
-
-/-- **Fibonacci complement numeration.** Let $\varphi$ be the Fibonacci substitution on
-$\{0, 1\}$, given by $\varphi(0) = 01$ and $\varphi(1) = 0$, and let
-$\gamma : \mathbb{Z} \to \{0, 1\}$ be a two-sided periodic point of $\varphi$ with period $2$
-such that $\gamma_{-1} = 1$ and $\gamma_0 = 0$. Then for every integer $n$ and every finite
-word $w$ over $\mathbb{N}$, $w$ is the Dumont–Thomas complement representation of $n$ for
-$\varphi$, $\gamma$ and period $2$ if and only if $w$ has odd length, every digit of $w$ is
-$0$ or $1$, the word $11$ does not occur in $w$, $w$ starts neither with $000$ nor with $101$,
-and the Fibonacci complement value of $w$ is $n$.
-
-Period $2$ is automatically the least period here, since $\varphi(1) = 0$ does not end in $1$.
-
-Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
-ℤ*, INTEGERS 24 (2024), Article A112, Proposition 9.2. -/
-public theorem_wanted dumontThomasRep_fibonacci_iff_fibonacciComplement (γ : ℤ → Fin 2)
-    (hγ : IsTwoSidedPeriodicPoint (fun a : Fin 2 => if a = 0 then [0, 1] else [0]) γ 2)
-    (hγneg : γ (-1) = 1) (hγ₀ : γ 0 = 0) (n : ℤ) (w : List ℕ) :
-    IsDumontThomasRep (fun a : Fin 2 => if a = 0 then [0, 1] else [0]) γ 2 n w ↔
-      (w.length % 2 = 1 ∧ (∀ d ∈ w, d < 2) ∧ ¬ [1, 1] <:+: w ∧ ¬ [0, 0, 0] <+: w ∧
-        ¬ [1, 0, 1] <+: w ∧ fibonacciComplementValue w = n)
 
 end
 
