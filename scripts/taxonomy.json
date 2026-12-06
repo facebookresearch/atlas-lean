@@ -2088,6 +2088,7 @@
   "WantedExt/ComputerScience/IndexPairsWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Open Addressing Without Reordering"},
   "WantedExt/ComputerScience/MachineLearning/SimulatedAnnealingHajekWanted": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Simulated annealing"},
   "WantedExt/ComputerScience/MailboxSynchronizabilityWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
+  "WantedExt/ComputerScience/MarcusTardosWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Pattern-Avoiding Access in Binary Search Trees"},
   "WantedExt/EarthScience/FieldWaterBudgetCappedLossesWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Agricultural water and nutrient budgets"},
   "WantedExt/EarthScience/MultispeciesTransportConservedCombinationsWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Reactive transport"},
   "WantedExt/GameTheory/BayesianSmoothnessWanted": {"to": "GameTheory/noncooperative-games", "title": "Selfish routing and the price of anarchy"},
