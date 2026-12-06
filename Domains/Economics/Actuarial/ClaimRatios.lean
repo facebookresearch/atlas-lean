@@ -52,8 +52,9 @@ coverage provided during the period, in units of exposure; its number `n` of obs
 and the recorded loss `x_k ≥ 0` of its `k`-th claim for `k < n`, all on a common basis, where a
 claim with a recorded payment of zero has the loss `0`.
 
-The source's version: Werner and Modlin define earned exposures as "the portion of the written
-exposures for which coverage has already been provided as of a certain point in time".
+The source's version: Werner and Modlin write that earned exposures "represent the portion of
+the written exposures for which coverage has already been provided as of a certain point in
+time".
 
 Source: G. Werner and C. Modlin, *Basic Ratemaking*, 5th ed., Casualty Actuarial Society (2016),
 ch. 1, "Basic Insurance Terms", p. 2. -/
@@ -76,9 +77,9 @@ noncomputable def totalLoss (r : ClaimRecord) : ℝ := ∑ k, r.loss k
 /-- **Claim frequency of a class.** For an observed claim record with earned exposure `e` and
 `n` observed claims, the claim frequency `f = n / e`, in claims per unit of exposure.
 
-The source's version: Werner and Modlin define frequency as the number of claims divided by the
-number of exposures, and add: "Normally, the numerator is the number of reported claims and the
-denominator is the number of earned exposures."
+The source's version: Werner and Modlin write that frequency "is normally calculated as" the
+number of claims divided by the number of exposures, and add: "Normally, the numerator is the
+number of reported claims and the denominator is the number of earned exposures."
 
 Source: G. Werner and C. Modlin, *Basic Ratemaking*, 5th ed., Casualty Actuarial Society (2016),
 ch. 1, "Basic Insurance Ratios", p. 7, and ch. 6, "Common Ratios Involving Loss Statistics",
@@ -89,8 +90,8 @@ noncomputable def frequency (r : ClaimRecord) : ℝ := r.count / r.exposure
 losses `x_k`, the loss cost `c = L / e`, where `L = ∑_k x_k` is the total recorded loss (zero for
 a class with no claims), in currency per unit of exposure.
 
-The source's version: Werner and Modlin's pure premium, "also known as loss cost or burning
-cost", is the losses divided by the number of exposures.
+The source's version: Werner and Modlin write that pure premium, "also known as loss cost or
+burning cost", "is calculated as" the losses divided by the number of exposures.
 
 Source: G. Werner and C. Modlin, *Basic Ratemaking*, 5th ed., Casualty Actuarial Society (2016),
 ch. 1, "Basic Insurance Ratios", p. 8, and ch. 6, "Common Ratios Involving Loss Statistics",
@@ -102,8 +103,8 @@ recorded losses `x_k`, the mean severity is `some (L / n)` when `n > 0`, where `
 the total recorded loss, in currency per claim; a class with no claims has no observed mean
 severity, `none`.
 
-The source's version: Werner and Modlin define severity as the losses divided by the number of
-claims.
+The source's version: Werner and Modlin write that severity "is calculated as" the losses
+divided by the number of claims.
 
 Source: G. Werner and C. Modlin, *Basic Ratemaking*, 5th ed., Casualty Actuarial Society (2016),
 ch. 1, "Basic Insurance Ratios", p. 7, and ch. 6, "Common Ratios Involving Loss Statistics",

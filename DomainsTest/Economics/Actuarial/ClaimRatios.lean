@@ -23,6 +23,8 @@ import Mathlib.Tactic.NormNum
   not `600`.
 -/
 
+namespace DomainsTest.Economics.Actuarial.ClaimRatios
+
 open Domains.Economics.Actuarial ClaimRecord
 
 /-- `100` car-years and four claims of `2,000` each. -/
@@ -78,3 +80,5 @@ example : classZero.severity = some 300 := by
   rw [severity_of_pos _ (by norm_num [classZero])]
   show some ((∑ k : Fin 2, (![0, 600] : Fin 2 → ℝ) k) / (2 : ℕ)) = some 300
   norm_num [Fin.sum_univ_two]
+
+end DomainsTest.Economics.Actuarial.ClaimRatios
