@@ -23,4 +23,4 @@ None.
 
 ## Sources
 
-- A. Leverrier, J.-P. Tillich and G. Zémor, *Quantum expander codes*, Proc. 56th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2015), 810–824, Section IV, Algorithm 1. <https://doi.org/10.1109/FOCS.2015.55>
+- A. Leverrier, J.-P. Tillich and G. Zémor, *Quantum expander codes*, Proc. 56th Annual IEEE Symposium on Foundations of Computer Science (FOCS 2015), 810–824, Section 3. <https://doi.org/10.1109/FOCS.2015.55>

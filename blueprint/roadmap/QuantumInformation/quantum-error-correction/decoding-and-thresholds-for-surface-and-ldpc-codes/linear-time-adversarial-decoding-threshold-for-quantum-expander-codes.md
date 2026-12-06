@@ -1,10 +1,10 @@
 # Linear-time adversarial decoding guarantee for quantum expander codes
 
-For a quantum expander code $\mathrm{{HGP}}(H, H)$ built from a two-sided $(\gamma, \delta)$-expander with strong expansion $\delta < 1/6$, the small-set-flip decoder corrects every adversarial $X$- or $Z$-error of weight up to $w_0 = \Omega(\sqrt{n})$ in linear time $O(n)$.
+For a quantum expander code $\mathrm{{HGP}}(H, H)$ built from a two-sided $(\gamma, \delta)$-expander with strong expansion $\delta < 1/6$, the small-set-flip decoder corrects every adversarial $X$- or $Z$-error of weight less than $w_0 = \Omega(\sqrt{n})$ in linear time $O(n)$.
 
 Let $G = (V \cup C, E)$ be a $(d_V, d_C)$-biregular two-sided $(\gamma, \delta)$-expander with $|V| = n_0$, $|C| = m_0$, check weights $d_V, d_C \ge 3$, and expansion parameter $\delta < 1/6$. Let $\mathcal{Q} = \mathrm{{HGP}}(H, H)$ be the associated $[[n, k, d]]$ quantum expander code ($n = n_0^2 + m_0^2$), decoded by the [small-set-flip decoder](small-set-flip-decoding-algorithm.md), which flips a generator-supported subset that strictly lowers the syndrome weight, maximizing the decrease per flipped qubit.
 
-(Leverrier–Tillich–Zémor 2015, Theorem 2 with Lemma 10) For every adversarial $X$- or $Z$-error $E$ of Hamming weight $|E| \le w_0$, where $w_0 = \min(\gamma_A n_A, \gamma_B n_B)/(3(1 + \Delta_B))$ in the notation of their equation (4) ($n_A, n_B$ the sizes, $\gamma_A, \gamma_B$ the expansion parameters and $\Delta_B$ the degree bound of the two factor graphs, here both $G$), the small-set-flip decoder:
+(Leverrier–Tillich–Zémor 2015, Theorem 2 with Lemma 10) For every adversarial $X$- or $Z$-error $E$ of Hamming weight $|E| < w_0$, where $w_0 = \min(\gamma n_0, \gamma m_0)/(3(1 + d_C))$ (their equation (4), with $n_A = |V| = n_0$, $n_B = |C| = m_0$, right degree $\Delta_B = d_C$ and $\gamma_A = \gamma_B = \gamma$), the small-set-flip decoder:
 - always finds an improving generator-supported flip whenever the remaining reduced error $E'$ is nonzero;
 - terminates in at most $O(|E|) \le O(n)$ elementary flips with final residual error lying in the stabilizer group (so decoding succeeds with zero logical error);
 - runs in linear time $O(n)$.
@@ -25,4 +25,4 @@ Because $\delta < 1/6$, every minimal-weight representative $E'$ of the error co
 
 ## Sources
 
-- A. Leverrier, J.-P. Tillich and G. Zémor, *Quantum expander codes*, Proc. 56th Annual IEEE FOCS (2015), 810–824, Lemma 8 and Theorem 9. <https://doi.org/10.1109/FOCS.2015.55>
+- A. Leverrier, J.-P. Tillich and G. Zémor, *Quantum expander codes*, Proc. 56th Annual IEEE FOCS (2015), 810–824, Theorem 2, Lemma 8 and Lemma 10. <https://doi.org/10.1109/FOCS.2015.55>

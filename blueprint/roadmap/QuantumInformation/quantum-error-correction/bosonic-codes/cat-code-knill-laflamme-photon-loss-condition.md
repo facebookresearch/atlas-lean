@@ -18,7 +18,7 @@ Consequently, the remaining Knill–Laflamme condition is $\langle 0_L | a^\dagg
 
 ## Proof sketch
 
-Write the unnormalized Fock projections $P_k|\alpha\rangle = \sum_{m=0}^{\infty} \frac{\alpha^{4m+k}}{\sqrt{(4m+k)!}}|4m+k\rangle$ for $k \in \{0, 1, 2, 3\}$ with squared norms $N_0(\alpha^2) = \frac{1}{2}(\cosh \alpha^2 + \cos \alpha^2)$, $N_1(\alpha^2) = \frac{1}{2}(\sinh \alpha^2 + \sin \alpha^2)$, $N_2(\alpha^2) = \frac{1}{2}(\cosh \alpha^2 - \cos \alpha^2)$, and $N_3(\alpha^2) = \frac{1}{2}(\sinh \alpha^2 - \sin \alpha^2)$ (times $e^{-\alpha^2}$). Since $a|0_L\rangle$ has squared norm $\alpha^2 N_3 / N_0$ and $a|1_L\rangle$ has squared norm $\alpha^2 N_1 / N_2$, equality $N_3 / N_0 = N_1 / N_2$ expands to $(\sinh \alpha^2 - \sin \alpha^2)(\cosh \alpha^2 - \cos \alpha^2) = (\sinh \alpha^2 + \sin \alpha^2)(\cosh \alpha^2 + \cos \alpha^2)$, which simplifies to $\sinh(\alpha^2)\cos(\alpha^2) + \cosh(\alpha^2)\sin(\alpha^2) = 0$, i.e. $\tan(\alpha^2) = -\tanh(\alpha^2)$.
+Write the unnormalized Fock projections $P_k|\alpha\rangle = \sum_{m=0}^{\infty} \frac{\alpha^{4m+k}}{\sqrt{(4m+k)!}}|4m+k\rangle$ for $k \in \{0, 1, 2, 3\}$ with squared norms $N_0(\alpha^2) = \frac{1}{2}(\cosh \alpha^2 + \cos \alpha^2)$, $N_1(\alpha^2) = \frac{1}{2}(\sinh \alpha^2 + \sin \alpha^2)$, $N_2(\alpha^2) = \frac{1}{2}(\cosh \alpha^2 - \cos \alpha^2)$, and $N_3(\alpha^2) = \frac{1}{2}(\sinh \alpha^2 - \sin \alpha^2)$ (times $e^{-\alpha^2}$). Since $a|0_L\rangle$ has squared norm $\alpha^2 N_3 / N_0$ and $a|1_L\rangle$ has squared norm $\alpha^2 N_1 / N_2$, the diagonal condition is the equality $N_3 / N_0 = N_1 / N_2$ of these two norms.
 
 ## Depends on
 

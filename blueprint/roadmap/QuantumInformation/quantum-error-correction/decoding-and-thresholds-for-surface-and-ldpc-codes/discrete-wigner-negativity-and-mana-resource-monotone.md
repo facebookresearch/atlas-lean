@@ -14,7 +14,7 @@ $$
 \mathcal{M}(\rho) = \ln \sum_{\mathbf{u} \in \mathbb{Z}_d^{2n}} \bigl|W_\rho(\mathbf{u})\bigr| \ge 0.
 $$
 
-(Gross 2006; Veitch–Mousavian–Gottesman–Emerson 2014, Theorems 1–3)
+(Gross 2006, Theorem 2; Veitch–Mousavian–Gottesman–Emerson 2014, Section 4.1, Theorems 4 and 5)
 
 **(1) Discrete Hudson theorem and nonnegativity.** A pure state $|\psi\rangle \in (\mathbb{C}^d)^{\otimes n}$ has nonnegative discrete Wigner function ($W_{|\psi\rangle\langle\psi|}(\mathbf{u}) \ge 0$ for all $\mathbf{u}$) if and only if $|\psi\rangle$ is a stabilizer state (Gross 2006); consequently $\mathcal{M}(\rho) = 0$ for every mixture of stabilizer states.
 
@@ -35,5 +35,5 @@ For odd $d$, the phase-point operators satisfy $\operatorname{Tr}(A_{\mathbf{u}}
 
 ## Sources
 
-- D. Gross, *Hudson's theorem for finite-dimensional quantum systems*, J. Math. Phys. 47 (2006), 122107, Theorem 1. <https://doi.org/10.1063/1.2393152>
-- V. Veitch, S. A. Hamed Mousavian, D. Gottesman and J. Emerson, *The resource theory of stabilizer quantum computation*, New J. Phys. 16 (2014), 013009, Section 3, Theorems 1–3. <https://doi.org/10.1088/1367-2630/16/1/013009>
+- D. Gross, *Hudson's theorem for finite-dimensional quantum systems*, J. Math. Phys. 47 (2006), 122107, Theorem 2 (numbering of arXiv:quant-ph/0602001v3). <https://doi.org/10.1063/1.2393152>
+- V. Veitch, S. A. Hamed Mousavian, D. Gottesman and J. Emerson, *The resource theory of stabilizer quantum computation*, New J. Phys. 16 (2014), 013009, Section 4.1, Theorems 4 and 5. <https://doi.org/10.1088/1367-2630/16/1/013009>
