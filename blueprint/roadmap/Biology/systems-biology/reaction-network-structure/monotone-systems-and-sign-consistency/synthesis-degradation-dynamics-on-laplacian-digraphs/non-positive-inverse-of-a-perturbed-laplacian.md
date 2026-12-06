@@ -4,8 +4,6 @@
 
 $$P=\mathcal L(G)-\Delta,\qquad \Delta=\operatorname{diag}(\delta_1,\dots,\delta_n),\ \delta_i\ge0 .$$
 
-If $G$ is strongly connected and $\Delta\ne0$, then $P$ is non-singular; for general $G$ it may be singular.
-
 **Theorem.** Every non-singular perturbed Laplacian has an entrywise non-positive inverse:
 
 $$\big(P^{-1}\big)_{ij}\le0\qquad\text{for all } i,j .$$
@@ -26,4 +24,5 @@ The statement and proof occupy the section on the inverse of non-singular pertur
 
 ## Sources
 
+- I. Mirzaev, D. M. Bortz, *Laplacian Dynamics with Synthesis and Degradation*, Bulletin of Mathematical Biology 77(6) (2015), 1013–1045, <https://doi.org/10.1007/s11538-015-0075-7>. Published version of arXiv:1404.6477, cited next; locators there refer to the arXiv version.
 - I. Mirzaev, D. M. Bortz, *Analytical Equilibrium Solutions of Biochemical Systems with Synthesis and Degradation*, arXiv:1404.6477 (2014). <https://doi.org/10.48550/arXiv.1404.6477>
