@@ -64,8 +64,11 @@ open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 on `(0, 1]`, so that `g(0+) = limitAtZero g` is its right limit at `0`. For `u ∈ (0, 1]` and
 `q ∈ (0, u]`, `g(0+) + (g u - g(0+))/u · q ≤ g q`. The statement does not use `g 0`.
 
-Source: the chord comparison in Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Appendix C.5,
-Figure 10. Here the endpoint is obtained by taking a right limit. -/
+Source: Jin, Lu, Qi, Tang and Xiao, arXiv:1811.00763v1, Appendix C.5, Figure 10. For each
+ordinary buyer with positive intercept, the source chooses a slope `aᵢ` between `1 + r₀(0)`
+and the right derivative of `rᵢ` at zero, and a chord ending at `cᵢ` with that slope.
+It uses `rᵢ(q) ≥ rᵢ(0) + aᵢ q` for `0 ≤ q ≤ cᵢ`. Here the concave function can have any
+assigned value at zero: the intercept is its right limit and `u` is any endpoint in `(0, 1]`. -/
 theorem limitAtZero_add_chord_mul_le {g : ℝ → ℝ} (hg : ConcaveOn ℝ (Ioc (0 : ℝ) 1) g)
     (hnn : ∀ x ∈ Ioc (0 : ℝ) 1, 0 ≤ g x) {u q : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1)
     (hq : q ∈ Ioc 0 u) : limitAtZero g + (g u - limitAtZero g) / u * q ≤ g q := by
@@ -105,18 +108,21 @@ theorem limitAtZero_add_chord_mul_le {g : ℝ → ℝ} (hg : ConcaveOn ℝ (Ioc 
 
 /-- **Lemma 12 for value laws** (Jin, Lu, Qi, Tang and Xiao, Appendix C.5). Let bidders
 `0, …, n` have independent values with probability laws `μ i`. Let the special buyer `0` have
-left CDF `(μ 0).real (Iio p) = p / (p + r₀)` for `p > 0`, with `r₀ ≥ 0`. Let each other bidder
-`i` have a law on `[0, ∞)` whose raw revenue curve `revenueCurve (μ i)` is concave on `(0, 1]`,
-with endpoint `rᵢ(0+) = limitAtZero (revenueCurve (μ i))`. Assume
+left CDF `Pr[V₀ < p] = p / (p + r₀)` for `p > 0`, with `r₀ ≥ 0`. Let the ordinary buyers have
+laws supported on `[0, ∞)` with raw revenue curves `rᵢ` concave on `(0, 1]`; write `rᵢ(0+)`
+for their limits as `q ↓ 0`. Assume
 that `r₀` plus the sum of the ordinary buyers’ endpoints is `1`. For each ordinary buyer with
 `rᵢ(0+) > 0`, assume the chord version of Lemma 6: some `u ∈ (0, 1]` satisfies
 `(rᵢ(u) - rᵢ(0+))/u > 1 + r₀`. If every finite real price `p > 1` earns expected receipt at
 most `1` under the product of these laws (ties buy), then `1/√3 < r₀`.
 
 Source: Y. Jin, P. Lu, Q. Qi, Z. G. Tang and T. Xiao, "Tight approximation ratio of anonymous
-pricing", STOC 2019, arXiv:1811.00763v1, Lemma 12 and Appendix C.5. The source states Lemma 6
-with the right derivative `∂₊rᵢ(0)` and the endpoint `rᵢ(0) = lim_{p→∞} p (1 - Fᵢ(p))`; see the
-module docstring for how the hypotheses here differ. -/
+pricing", STOC 2019, arXiv:1811.00763v1, Lemma 12 and Appendix C.5. In a feasible instance of
+(P0), if the endpoint revenues sum to one and each ordinary buyer with `rᵢ(0) > 0` has right
+derivative `∂₊rᵢ(0) > 1 + r₀(0)`, the paper concludes `r₀(0) > 1/√3`. Its endpoints are
+`rᵢ(0) = lim_{p→∞} p (1 - Fᵢ(p))`; its pricing constraint includes the limiting price at
+infinity. The theorem here uses a finite chord for each positive ordinary endpoint and a
+receipt cap only at finite real `p > 1`. It does not identify the two sets of hypotheses. -/
 theorem inv_sqrt_three_lt_of_receipt_le_one {n : ℕ} (μ : Fin (n + 1) → Measure ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] {r₀ : ℝ} (hr₀ : 0 ≤ r₀)
     (hF₀ : ∀ p > 0, (μ 0).real (Iio p) = p / (p + r₀))
