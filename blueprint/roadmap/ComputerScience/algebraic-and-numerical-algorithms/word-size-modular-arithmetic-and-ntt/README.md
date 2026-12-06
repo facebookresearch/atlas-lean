@@ -8,3 +8,7 @@ Reduction and multiplication modulo single-word moduli, and the fast number-theo
 - [Lazy butterfly $(X,Y)\mapsto(X+Y,\,W(X-Y))$ on redundant residues](lazy-gentleman-sande-butterfly.md)
 - [Lazy butterfly $(X,Y)\mapsto(X+WY,\,X-WY)$ on redundant residues](lazy-cooley-tukey-butterfly.md)
 - [Negacyclic number-theoretic transform by twisting](negacyclic-ntt-by-twisting.md)
+- [Registers](registers.md)
+- [Butterfly](butterfly.md)
+- [Registers](registers-2.md)
+- [Butterfly](butterfly-2.md)
