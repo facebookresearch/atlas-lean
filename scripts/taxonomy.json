@@ -13988,6 +13988,7 @@
   "Domains/Biology/PopulationGenetics/StructuredCoalescent": {"to": "Biology/coalescent-theory", "title": "Structured coalescent"},
   "Domains/Biology/PopulationGenetics/StructuredSweepFixation": {"to": "Biology/detecting-selection", "title": "Sweeps in structured populations"},
   "Domains/Biology/PopulationGenetics/TreeFStatistics": {"to": "Biology/population-structure/f-statistics", "title": "Outgroup f3 and admixed branches"},
+  "Domains/Biology/PopulationGenetics/TruncatedOrderEpistasis": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
   "Domains/Biology/PopulationGenetics/TwoLocusCoalescent": {"to": "Biology/coalescent-theory", "title": "Two-locus coalescent"},
   "Domains/Biology/PopulationGenetics/TwoLocusCoalescentPath": {"to": "Biology/coalescent-theory", "title": "Two-locus coalescent"},
   "Domains/Biology/PopulationGenetics/WrightFStatistics": {"to": "Biology/population-structure", "title": "Wright's F-statistics"},
