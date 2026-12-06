@@ -410,19 +410,28 @@ private theorem encode_decode {n k : ℕ} (e : Fin n ↪o Fin (2 * n)) (h : Good
   change i.val + (downs e i.rev.rev + 1 - 1) = (e i).val
   simp [downs, index_le e i]
 
+/-- Functions `α` and `β` satisfying `Good k` with equal paths `word (encode _)` are equal. -/
+private theorem eq_of_word_encode_eq {n k : ℕ} {α β : Fin n → ℕ} {h : Good k α} {h' : Good k β}
+    (hw : word (encode h) = word (encode h')) : α = β := by
+  simpa only [decode_encode] using congrArg decode (word_injective hw)
+
+/-- For `1 ≤ n`, every `k`-Dyck path `p` of semilength `n` is `word (encode h)` for some
+embedding `e` and some proof `h` that `decode e` satisfies `Good k`. -/
+private theorem exists_encode {n k : ℕ} (hn : 1 ≤ n) {p : Fin (2 * n) → Bool}
+    (hp : IsKDyckPath n k p) : ∃ e, ∃ h : Good k (decode e), word (encode h) = p := by
+  obtain ⟨e, rfl⟩ := exists_word hp
+  exact ⟨e, good_decode hn e hp, by rw [encode_decode]⟩
+
 private theorem card_kDyckPath {n k : ℕ} (hn : 1 ≤ n) :
     descendingNaplesCount n k = (Finset.univ.filter (IsKDyckPath n k)).card := by
   change (parkingSet n k).card = _
   apply Finset.card_bij (fun α hα => word (encode (mem_parkingSet.mp hα)))
   · intro α hα
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, word_encode (mem_parkingSet.mp hα)⟩
-  · intro α hα β hβ heq
-    have he := congrArg decode (word_injective heq)
-    simpa only [decode_encode] using he
+  · exact fun _ _ _ _ heq => eq_of_word_encode_eq heq
   · intro p hp
-    obtain ⟨e, rfl⟩ := exists_word (Finset.mem_filter.mp hp).2
-    have hg := good_decode hn e (Finset.mem_filter.mp hp).2
-    exact ⟨decode e, mem_parkingSet.mpr hg, congrArg word (encode_decode e _)⟩
+    obtain ⟨e, h, rfl⟩ := exists_encode hn (Finset.mem_filter.mp hp).2
+    exact ⟨decode e, mem_parkingSet.mpr h, rfl⟩
 
 private abbrev DecreasingParking (n : ℕ) :=
   {f : Fin n → Fin n // IsParkingFunction n f ∧ Antitone f}
@@ -462,24 +471,13 @@ private noncomputable def classicalParkingPathEquiv {n : ℕ} (hn : 1 ≤ n) :
     DecreasingParking n ≃ {p : Fin (2 * n) → Bool // IsKDyckPath n 0 p} := by
   refine Equiv.ofBijective classicalParkingPath ⟨?_, ?_⟩
   · intro f g h
-    have hw := congrArg Subtype.val h
-    change word (encode ((good_zero_iff_parking f.1 f.2.2).mpr f.2.1)) =
-      word (encode ((good_zero_iff_parking g.1 g.2.2).mpr g.2.1)) at hw
-    have hd := congrArg decode (word_injective hw)
-    rw [decode_encode, decode_encode] at hd
+    have hd := eq_of_word_encode_eq (congrArg Subtype.val h)
     exact Subtype.ext (funext fun i => Fin.ext (by have := congrFun hd i; omega))
   · rintro ⟨p, hp⟩
-    obtain ⟨e, rfl⟩ := exists_word hp
-    have hg := good_decode hn e hp
+    obtain ⟨e, hg, rfl⟩ := exists_encode hn hp
     let f (i : Fin n) : Fin n := ⟨downs e i.rev, Nat.lt_of_succ_le (hg.valid i).2⟩
-    have hdec : (fun i => (f i).val + 1) = decode e := rfl
-    have hgood : Good 0 (fun i => (f i).val + 1) := hdec ▸ hg
-    have ha : Antitone f := fun _ _ h => by
-      have hh := hgood.anti h
-      exact Fin.le_def.mpr (Nat.succ_le_succ_iff.mp hh)
-    refine ⟨⟨f, (good_zero_iff_parking f ha).mp hgood, ha⟩, Subtype.ext ?_⟩
-    have he : encode hgood = e := encode_decode e hg
-    exact congrArg word he
+    have ha : Antitone f := fun _ _ h => Fin.le_def.mpr (Nat.le_of_succ_le_succ (hg.anti h))
+    exact ⟨⟨f, (good_zero_iff_parking f ha).mp hg, ha⟩, rfl⟩
 
 private lemma word_column_iff {n : ℕ} (e : Fin n ↪o Fin (2 * n)) (j : ℕ) :
     (∃ t : Fin (2 * n), word e t = true ∧
@@ -512,7 +510,99 @@ private lemma classicalParkingPath_column_iff {n : ℕ} (f : DecreasingParking n
   simp only [hd]
   exact ⟨fun ⟨i, hi⟩ => ⟨i.rev, Fin.ext hi⟩, fun ⟨i, hi⟩ => ⟨i.rev, by simp [hi]⟩⟩
 
+private theorem classicalParkingPath_peak_iff {n : ℕ} (f : DecreasingParking n) (i j : Fin n) :
+    (∃ t u : Fin (2 * n), t.val = i.rev.val + j.val ∧ u.val = t.val + 1 ∧
+      (classicalParkingPath f).1 t = true ∧ (classicalParkingPath f).1 u = false ∧
+      latticeHeight (classicalParkingPath f).1 t.val = (i.rev.val : ℤ) - j.val) ↔
+      f.1 i = j ∧ ∀ k < i, j < f.1 k := by
+  let hg := (good_zero_iff_parking f.1 f.2.2).mpr f.2.1
+  let e := encode hg
+  change (∃ t u : Fin (2 * n), t.val = i.rev.val + j.val ∧ u.val = t.val + 1 ∧
+    word e t = true ∧ word e u = false ∧
+    latticeHeight (word e) t.val = (i.rev.val : ℤ) - j.val) ↔ _
+  have pos (k : Fin n) : (e k).val = k.val + (f.1 k.rev).val := by
+    change k.val + ((f.1 k.rev).val + 1 - 1) = _
+    omega
+  have height (k : Fin n) : latticeHeight (word e) (e k).val = 2 * (k.val : ℤ) - (e k).val := by
+    rw [height_word _ (e k).isLt.le, before_up, Fin.card_Iio]
+  have posi : (e i.rev).val = i.rev.val + (f.1 i).val := by
+    simpa only [Fin.rev_rev] using pos i.rev
+  constructor
+  · rintro ⟨t, u, ht, hu, hUp, hDown, hh⟩
+    obtain ⟨k, rfl⟩ : ∃ k, e k = t := of_decide_eq_true hUp
+    rw [height] at hh
+    have hk : k = i.rev := Fin.ext (by omega)
+    subst k
+    have hfi : f.1 i = j := Fin.ext (by omega)
+    refine ⟨hfi, fun l hl => ?_⟩
+    apply lt_of_le_of_ne (hfi ▸ f.2.2 hl.le)
+    intro hEq
+    have hli : i.rev.val < l.rev.val := by
+      have hl' : l.val < i.val := hl
+      simp only [Fin.val_rev]
+      omega
+    let r : Fin n := ⟨i.rev.val + 1, by have := l.rev.isLt; omega⟩
+    have hri : r.rev ≤ i := by
+      change r.rev.val ≤ i.val
+      simp only [Fin.val_rev, r]
+      omega
+    have hlr : l ≤ r.rev := by
+      change l.val ≤ r.rev.val
+      simp only [Fin.val_rev, r] at hli ⊢
+      omega
+    have hrj : f.1 r.rev = j := le_antisymm ((f.2.2 hlr).trans hEq.symm.le) (hfi ▸ f.2.2 hri)
+    have hru : e r = u := Fin.ext (by
+      rw [pos, hrj, hu, ht]
+      change i.rev.val + 1 + j.val = _
+      omega)
+    simp only [word, decide_eq_false_iff_not] at hDown
+    exact hDown ⟨r, hru⟩
+  · rintro ⟨hfi, hfirst⟩
+    let t := e i.rev
+    have ht : t.val = i.rev.val + j.val := by simpa only [t, hfi] using posi
+    let u : Fin (2 * n) := ⟨t.val + 1, by have := i.rev.isLt; have := j.isLt; omega⟩
+    refine ⟨t, u, ht, rfl, by simp [t, word], ?_, ?_⟩
+    · simp only [word, decide_eq_false_iff_not]
+      rintro ⟨k, hk⟩
+      have hku : (e k).val = t.val + 1 := congrArg Fin.val hk
+      have hlt : i.rev.val < k.val := by
+        by_contra! h
+        have hh := e.monotone (show k ≤ i.rev from h)
+        change (e k).val ≤ t.val at hh
+        omega
+      have hkrev : k.rev < i := by
+        change k.rev.val < i.val
+        simp only [Fin.val_rev] at hlt ⊢
+        have := k.isLt
+        omega
+      have hjk : j.val < (f.1 k.rev).val := hfirst _ hkrev
+      have H := pos k
+      omega
+    · change latticeHeight (word e) (e i.rev).val = _
+      rw [height]
+      change (e i.rev).val = _ at ht
+      omega
+
 end descendingNaplesCount_eq_card_kDyckPath
+
+open descendingNaplesCount_eq_card_kDyckPath in
+/-- **First occurrences in decreasing parking functions correspond to peaks.** In the usual
+Dyck path encoding of a weakly decreasing parking function, car `i` is the first to prefer `j`
+exactly when the path has an Up step followed by a Down step at the row for `i` and column `j`.
+The initial height of this peak is the number of earlier Up steps minus the number of earlier
+Down steps.
+
+Source: Butler et al., *Lucky Cars and Lucky Spots in Parking Functions*, JIS 29 (2026),
+Article 26.1.1, Equation (2). -/
+public noncomputable def decreasingParkingFirstPreferenceEquivPeak {n : ℕ} (i j : Fin n) :
+    {f : {f : Fin n → Fin n // IsParkingFunction n f ∧ Antitone f} //
+      f.1 i = j ∧ ∀ k < i, j < f.1 k} ≃
+    {p : {p : Fin (2 * n) → Bool // IsKDyckPath n 0 p} //
+      ∃ t u : Fin (2 * n), t.val = i.rev.val + j.val ∧ u.val = t.val + 1 ∧
+        p.1 t = true ∧ p.1 u = false ∧
+        latticeHeight p.1 t.val = (i.rev.val : ℤ) - j.val} :=
+  (classicalParkingPathEquiv (Nat.one_le_of_lt i.isLt)).subtypeEquiv fun f =>
+    (classicalParkingPath_peak_iff f i j).symm
 
 open descendingNaplesCount_eq_card_kDyckPath in
 /-- **Decreasing parking functions with a prescribed preferred spot and Dyck paths.** For
@@ -742,6 +832,43 @@ private theorem strict_add_count {n k : ℕ} :
   exact Finset.card_sdiff_add_card_eq_card hsub
 
 end descendingNaplesCount_eq_choose
+
+open descendingNaplesCount_eq_choose descendingNaplesCount_eq_card_kDyckPath in
+/-- **Strictly $k$-Naples counts and walks touching the floor.** For $n \ge 1$ and $k \ge 1$,
+weakly decreasing strictly $k$-Naples parking functions of length $n$ are counted by the
+$k$-Dyck paths of semilength $n$ that reach height $-k$. -/
+public theorem descendingStrictNaplesCount_eq_card_floor_touching {n k : ℕ} (hn : 1 ≤ n)
+    (hk : 1 ≤ k) :
+    descendingStrictNaplesCount n k = (Finset.univ.filter fun p : Fin (2 * n) → Bool =>
+      IsKDyckPath n k p ∧ ∃ j ≤ 2 * n, latticeHeight p j = -(k : ℤ)).card := by
+  let big := Finset.univ.filter (IsKDyckPath n k)
+  let small := Finset.univ.filter (IsKDyckPath n (k - 1))
+  have hsub : small ⊆ big := by
+    intro p hp
+    have h := (Finset.mem_filter.mp hp).2
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, h.1,
+      fun j hj => (show -(k : ℤ) ≤ -((k - 1 : ℕ) : ℤ) by omega).trans (h.2.1 j hj), h.2.2⟩
+  have hdiff : big \ small = (Finset.univ.filter fun p : Fin (2 * n) → Bool =>
+      IsKDyckPath n k p ∧ ∃ j ≤ 2 * n, latticeHeight p j = -(k : ℤ)) := by
+    ext p
+    simp only [big, small, Finset.mem_sdiff, Finset.mem_filter, Finset.mem_univ, true_and]
+    refine and_congr_right fun hp => ⟨?_, ?_⟩
+    · intro h
+      by_contra htouch
+      apply h
+      refine ⟨hp.1, fun j hj => ?_, hp.2.2⟩
+      have hlo := hp.2.1 j hj
+      have hne : latticeHeight p j ≠ -(k : ℤ) := fun he => htouch ⟨j, hj, he⟩
+      omega
+    · rintro ⟨j, hj, he⟩ hs
+      have hlo := hs.2.1 j hj
+      omega
+  have hcounts := strict_add_count (n := n) (k := k)
+  rw [card_kDyckPath hn, card_kDyckPath hn] at hcounts
+  have h := Finset.card_sdiff_add_card_eq_card hsub
+  rw [hdiff] at h
+  change _ + small.card = big.card at hcounts h
+  omega
 
 open descendingNaplesCount_eq_choose descendingNaplesCount_eq_card_kDyckPath in
 /-- **Counting descending $k$-Naples parking functions.** For all natural numbers $n \ge 1$ and

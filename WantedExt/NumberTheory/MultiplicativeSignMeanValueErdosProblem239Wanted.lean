@@ -43,8 +43,9 @@ def multiplicativeSignMeanConverges : Prop :=
     ∃ L : ℝ, Tendsto (fun N : ℕ => (∑ n ∈ Finset.Icc 1 N, f n) / N) atTop (𝓝 L)
 
 /--
-Resolved true: Wirsing proved that every real-valued multiplicative function with `|f| ≤ 1` has a
-mean value, and Halász generalized this; erdosproblems.com/239 lists the problem as proved. Source:
+Resolved true: Wirsing proved that every multiplicative `f : ℕ → {-1, 1}` has a mean value, and
+Halász generalized this; erdosproblems.com/239 lists the problem as proved. Wirsing's theorem
+covers every real-valued multiplicative function with `|f| ≤ 1` (not proved here). Source:
 T. F. Bloom, Erdős Problems, Problem #239, https://www.erdosproblems.com/239 (status PROVED (LEAN));
 resolution: E. Wirsing, Das asymptotische Verhalten von Summen über multiplikative Funktionen. II,
 Acta Math. Acad. Sci. Hungar. 18 (1967), 411-467, erdosproblems.com/239: proved by Wirsing [Wi67],

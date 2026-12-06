@@ -309,12 +309,8 @@ private lemma horizontal_face_split (p q n : ℕ) (hLow : p + q = n) :
             HomologicalComplex.ιTensorObj
               ((AlgebraicTopology.alternatingFaceMapComplex C).obj X)
               ((AlgebraicTopology.alternatingFaceMapComplex C).obj Y) p q n hLow)) := by
-  have hD :
-      ((AlgebraicTopology.alternatingFaceMapComplex C).obj X).d (p + 1) p =
-        ∑ j : Fin (p + 2), ((-1 : ℤ) ^ j.val) • X.δ j := by
-    simp [AlgebraicTopology.alternatingFaceMapComplex_obj_d,
-      AlgebraicTopology.AlternatingFaceMapComplex.objD]
-  rw [hD]
+  rw [AlgebraicTopology.alternatingFaceMapComplex_obj_d,
+    AlgebraicTopology.AlternatingFaceMapComplex.objD]
   have hTensor := sum_tensor_id (C := C)
     (D := ((AlgebraicTopology.alternatingFaceMapComplex C).obj Y).X q)
     (fun j : Fin (p + 2) ↦ ((-1 : ℤ) ^ j.val) • X.δ j)
@@ -350,12 +346,8 @@ private lemma vertical_face_split (p q n : ℕ) (hLow : p + q = n) :
               HomologicalComplex.ιTensorObj
                 ((AlgebraicTopology.alternatingFaceMapComplex C).obj X)
                 ((AlgebraicTopology.alternatingFaceMapComplex C).obj Y) p q n hLow)) := by
-  have hD :
-      ((AlgebraicTopology.alternatingFaceMapComplex C).obj Y).d (q + 1) q =
-        ∑ k : Fin (q + 2), ((-1 : ℤ) ^ k.val) • Y.δ k := by
-    simp [AlgebraicTopology.alternatingFaceMapComplex_obj_d,
-      AlgebraicTopology.AlternatingFaceMapComplex.objD]
-  rw [hD]
+  rw [AlgebraicTopology.alternatingFaceMapComplex_obj_d,
+    AlgebraicTopology.AlternatingFaceMapComplex.objD]
   have hTensor := id_tensor_sum (C := C)
     (A := ((AlgebraicTopology.alternatingFaceMapComplex C).obj X).X p)
     (fun k : Fin (q + 2) ↦ ((-1 : ℤ) ^ k.val) • Y.δ k)
@@ -371,6 +363,17 @@ private lemma vertical_face_split (p q n : ℕ) (hLow : p + q = n) :
   rw [smul_smul, ← pow_add]
   congr 1
   simp [Fin.val_succ, add_left_comm, add_comm]
+
+omit [Preadditive C] [(curriedTensor C).Additive]
+  [∀ Z : C, ((curriedTensor C).obj Z).Additive] in
+/-- If `F ≫ α = F' ≫ α'` and `G ≫ β = G' ≫ β'`, then `F ⊗ₘ G` followed by
+`(α ⊗ₘ β) ≫ ι` equals `F' ⊗ₘ G'` followed by `(α' ⊗ₘ β') ≫ ι`, for any `ι`. -/
+private lemma tensorHom_comp_tensorHom_comp_eq {P Q A B A' B' U V W : C}
+    {F : P ⟶ A} {G : Q ⟶ B} {α : A ⟶ U} {β : B ⟶ V}
+    {F' : P ⟶ A'} {G' : Q ⟶ B'} {α' : A' ⟶ U} {β' : B' ⟶ V} {ι : U ⊗ V ⟶ W}
+    (hf : F ≫ α = F' ≫ α') (hb : G ≫ β = G' ≫ β') :
+    (F ⊗ₘ G) ≫ ((α ⊗ₘ β) ≫ ι) = (F' ⊗ₘ G') ≫ ((α' ⊗ₘ β') ≫ ι) := by
+  rw [tensorHom_comp_tensorHom_assoc, tensorHom_comp_tensorHom_assoc, hf, hb]
 
 private lemma crossover_component_eq (p q n : ℕ) (h : p + q = n) :
     (frontFace (C := C) X (show (p + 1) + q = n + 1 by omega) ⊗ₘ
@@ -390,36 +393,12 @@ private lemma crossover_component_eq (p q n : ℕ) (h : p + q = n) :
           ((AlgebraicTopology.alternatingFaceMapComplex C).obj Y)
           p q n h) := by
   subst n
-  let KX := (AlgebraicTopology.alternatingFaceMapComplex C).obj X
-  let KY := (AlgebraicTopology.alternatingFaceMapComplex C).obj Y
-  have hf :
-      frontFace (C := C) X (show (p + 1) + q = p + q + 1 by omega) ≫
-          X.δ (⟨p + 1, by omega⟩ : Fin (p + 2)) =
-        frontFace (C := C) X (show p + (q + 1) = p + q + 1 by omega) := by
+  apply tensorHom_comp_tensorHom_comp_eq
+  · simp only [AlgebraicTopology.alternatingFaceMapComplex_obj_X, Category.comp_id]
     simpa only [SimplicialObject.δ] using
       frontFace_last_crossover (C := C) X p q
-  have hb :
-      backFace (C := C) Y (show (p + 1) + q = p + q + 1 by omega) =
-        backFace (C := C) Y (show p + (q + 1) = p + q + 1 by omega) ≫
-          Y.δ (⟨0, by omega⟩ : Fin (q + 2)) :=
-    Y.δ₀Iter_succ' p
-  calc
-    _ = ((frontFace (C := C) X (show (p + 1) + q = p + q + 1 by omega) ≫
-            X.δ (⟨p + 1, by omega⟩ : Fin (p + 2))) ⊗ₘ
-          backFace (C := C) Y (show (p + 1) + q = p + q + 1 by omega)) ≫
-        HomologicalComplex.ιTensorObj KX KY p q (p + q) rfl := by
-      rw [← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom]
-      simp
-      dsimp only [KX, KY]
-    _ = (frontFace (C := C) X (show p + (q + 1) = p + q + 1 by omega) ⊗ₘ
-          (backFace (C := C) Y (show p + (q + 1) = p + q + 1 by omega) ≫
-            Y.δ (⟨0, by omega⟩ : Fin (q + 2)))) ≫
-        HomologicalComplex.ιTensorObj KX KY p q (p + q) rfl := by
-      rw [hf, hb]
-    _ = _ := by
-      rw [← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom]
-      simp
-      dsimp only [KX, KY]
+  · simp only [AlgebraicTopology.alternatingFaceMapComplex_obj_X, Category.comp_id]
+    exact Y.δ₀Iter_succ' p
 
 private lemma horizontal_ordinary_component_eq
     (p q n : ℕ) (hLow : p + q = n) (j : Fin (p + 1)) :
@@ -439,36 +418,11 @@ private lemma horizontal_ordinary_component_eq
           ((AlgebraicTopology.alternatingFaceMapComplex C).obj Y)
           p q n hLow) := by
   subst n
-  let KX := (AlgebraicTopology.alternatingFaceMapComplex C).obj X
-  let KY := (AlgebraicTopology.alternatingFaceMapComplex C).obj Y
-  have hf :
-      frontFace (C := C) X (show (p + 1) + q = p + q + 1 by omega) ≫
-          X.δ (Fin.castSucc j) =
-        X.δ (⟨j.val, by omega⟩ : Fin (p + q + 2)) ≫
-          frontFace (C := C) X (show p + q = p + q by rfl) := by
-    simpa only [SimplicialObject.δ, Fin.val_castSucc] using
+  apply tensorHom_comp_tensorHom_comp_eq
+  · simpa only [SimplicialObject.δ, Fin.val_castSucc] using
       frontFace_comp_delta (C := C) X p q (Fin.castSucc j)
-  have hb :
-      Y.δ (⟨j.val, by omega⟩ : Fin (p + q + 2)) ≫
-          backFace (C := C) Y (show p + q = p + q by rfl) =
-        backFace (C := C) Y (show (p + 1) + q = p + q + 1 by omega) :=
-    Y.δ_δ₀Iter p ⟨j.val, by omega⟩
-  calc
-    _ = ((frontFace (C := C) X (show (p + 1) + q = p + q + 1 by omega) ≫
-            X.δ (Fin.castSucc j)) ⊗ₘ
-          backFace (C := C) Y (show (p + 1) + q = p + q + 1 by omega)) ≫
-        HomologicalComplex.ιTensorObj KX KY p q (p + q) rfl := by
-      rw [← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom]
-      simp
-      dsimp only [KX, KY]
-    _ = ((X.δ (⟨j.val, by omega⟩ : Fin (p + q + 2)) ≫
-            frontFace (C := C) X (show p + q = p + q by rfl)) ⊗ₘ
-          (Y.δ (⟨j.val, by omega⟩ : Fin (p + q + 2)) ≫
-            backFace (C := C) Y (show p + q = p + q by rfl))) ≫
-        HomologicalComplex.ιTensorObj KX KY p q (p + q) rfl := by
-      rw [hf, hb]
-    _ = _ := by
-      rw [← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom]
+  · simp only [AlgebraicTopology.alternatingFaceMapComplex_obj_X, Category.comp_id]
+    exact (Y.δ_δ₀Iter p ⟨j.val, by omega⟩).symm
 
 private lemma vertical_ordinary_component_eq
     (p q n : ℕ) (hLow : p + q = n) (k : Fin (q + 1)) :
@@ -488,37 +442,12 @@ private lemma vertical_ordinary_component_eq
           ((AlgebraicTopology.alternatingFaceMapComplex C).obj Y)
           p q n hLow) := by
   subst n
-  let KX := (AlgebraicTopology.alternatingFaceMapComplex C).obj X
-  let KY := (AlgebraicTopology.alternatingFaceMapComplex C).obj Y
-  have hf :
-      X.δ (⟨p + 1 + k.val, by omega⟩ : Fin (p + q + 2)) ≫
-          frontFace (C := C) X (show p + q = p + q by rfl) =
-        frontFace (C := C) X (show p + (q + 1) = p + q + 1 by omega) := by
+  apply tensorHom_comp_tensorHom_comp_eq
+  · simp only [AlgebraicTopology.alternatingFaceMapComplex_obj_X, Category.comp_id]
     simpa only [SimplicialObject.δ] using
-      delta_comp_frontFace (C := C) X p q k
-  have hb :
-      backFace (C := C) Y (show p + (q + 1) = p + q + 1 by omega) ≫
-          Y.δ (Fin.succ k) =
-        Y.δ (⟨p + 1 + k.val, by omega⟩ : Fin (p + q + 2)) ≫
-          backFace (C := C) Y (show p + q = p + q by rfl) :=
-    (Y.δ_δ₀Iter' (n := q) (m := p + q) (Fin.succ k) p ⟨p + 1 + k.val, by omega⟩ (by omega)
-      (by simp; omega)).symm
-  calc
-    _ = (frontFace (C := C) X (show p + (q + 1) = p + q + 1 by omega) ⊗ₘ
-          (backFace (C := C) Y (show p + (q + 1) = p + q + 1 by omega) ≫
-            Y.δ (Fin.succ k))) ≫
-        HomologicalComplex.ιTensorObj KX KY p q (p + q) rfl := by
-      rw [← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom]
-      simp
-      dsimp only [KX, KY]
-    _ = ((X.δ (⟨p + 1 + k.val, by omega⟩ : Fin (p + q + 2)) ≫
-            frontFace (C := C) X (show p + q = p + q by rfl)) ⊗ₘ
-          (Y.δ (⟨p + 1 + k.val, by omega⟩ : Fin (p + q + 2)) ≫
-            backFace (C := C) Y (show p + q = p + q by rfl))) ≫
-        HomologicalComplex.ιTensorObj KX KY p q (p + q) rfl := by
-      rw [hf, hb]
-    _ = _ := by
-      rw [← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom]
+      (delta_comp_frontFace (C := C) X p q k).symm
+  · exact (Y.δ_δ₀Iter' (n := q) (m := p + q) (Fin.succ k) p ⟨p + 1 + k.val, by omega⟩
+      (by omega) (by simp; omega)).symm
 
 private def faceSplitEquiv (n : ℕ) (p : Fin (n + 1)) :
     Fin (p.val + 1) ⊕ Fin (n - p.val + 1) ≃ Fin (n + 2) :=

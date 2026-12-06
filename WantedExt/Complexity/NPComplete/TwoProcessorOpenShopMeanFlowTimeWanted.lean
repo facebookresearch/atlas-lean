@@ -18,12 +18,9 @@ class `o_nop` (open-shop problems without preemption), Universität Osnabrück (
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Data.Finset.Lattice.Fold
-public import WantedExt.Complexity.NPComplete.OpenShopSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.TwoProcessorOpenShopMeanFlowTimeDefs
 
 @[expose] public section
 
@@ -48,8 +45,8 @@ measured by the sum of the task lengths (NP-complete in the strong sense); Bruck
 classification lists it as minimal strongly NP-hard, citing them.
 
 The instance type, the task lengths `taskLength` and the open-shop schedule `IsOpenShopSchedule` are
-those of OPEN-SHOP SCHEDULING ([SS14], `OpenShopSchedulingWanted`, defined in
-`NoWaitFlowShopSchedulingWanted`): one-processor schedules `σ_i` in the sense of [SS1] (one-to-one,
+those of OPEN-SHOP SCHEDULING ([SS14], `OpenShopSchedulingDefs`, defined in
+`NoWaitFlowShopSchedulingDefs`): one-processor schedules `σ_i` in the sense of [SS1] (one-to-one,
 and `σ_i(j) > σ_i(k)` implies `σ_i(j) ≥ σ_i(k) + l(tᵢ[k])`), the two tasks of each job in disjoint
 intervals, and every task ending by the last component of the instance, which here is the bound `K`
 (the deadline `D` of [SS14] is replaced by the bound on the sum). That deadline condition is implied
@@ -68,40 +65,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: two processors, every job consists of two tasks, and there
-is at least one job. -/
-def WellFormed (i : OpenShopSchedulingInstance) : Prop :=
-  i.1 = 2 ∧ (∀ job ∈ i.2.1, job.length = i.1) ∧ 0 < i.2.1.length
+/-- **TWO-PROCESSOR OPEN-SHOP MEAN FLOW TIME `O2||∑ C_i` belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorOpenShopMeanFlowTime_mem_NP :
+    twoProcessorOpenShopMeanFlowTimeDec ∈ Cslib.Complexity.NP
 
-/-- Some open-shop schedule `σ p j` (start of job `j`'s task on processor `p`), with every task
-ending by `K`, has total completion time `∑_j max_p (σ p j + l(t_p[j]))` at most `K`. -/
-def TwoProcessorOpenShopMeanFlowTimeFeasible (i : OpenShopSchedulingInstance) : Prop :=
-  ∃ σ : Fin i.1 → Fin i.2.1.length → ℕ, IsOpenShopSchedule i σ ∧
-    ∑ j, Finset.univ.sup (fun p => σ p j + taskLength i p j) ≤ i.2.2
+/-- **SAT reduces to TWO-PROCESSOR OPEN-SHOP MEAN FLOW TIME `O2||∑ C_i`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-open Classical in
-/-- TWO-PROCESSOR OPEN-SHOP MEAN FLOW TIME `O2||∑ C_i` as a decision problem over
-bitstrings. -/
-noncomputable def twoProcessorOpenShopMeanFlowTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := OpenShopSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ TwoProcessorOpenShopMeanFlowTimeFeasible i)
-  | none => false
-
-/-- **TWO-PROCESSOR OPEN-SHOP MEAN FLOW TIME `O2||∑ C_i` is NP-complete.** Source: Achugbue
-and Chin (1982); Brucker and Knust, scheduling classification, class `o_nop`. -/
-public theorem_wanted twoProcessorOpenShopMeanFlowTime_npComplete :
-    twoProcessorOpenShopMeanFlowTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorOpenShopMeanFlowTimeDec
+For the underlying NP-hardness result: Achugbue and Chin (1982); Brucker and Knust, scheduling
+classification, class `o_nop`. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorOpenShopMeanFlowTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorOpenShopMeanFlowTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorOpenShopMeanFlowTime

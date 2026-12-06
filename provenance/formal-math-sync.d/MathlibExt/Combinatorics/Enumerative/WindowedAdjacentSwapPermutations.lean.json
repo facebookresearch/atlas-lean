@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/WindowedAdjacentSwapPermutations.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "428cd7d9d0f3afecd901562bd6b7e2df5c212956ae981b52a61706e88242b62c", "rationale": "Prove Allen Theorem 8 by encoding restricted subsets as disjoint adjacent swaps, identifying a widened window with a forbidden gap, and matching subset size with the excedance count."}
+  ]
+}

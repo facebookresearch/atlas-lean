@@ -133,40 +133,17 @@ theorem chainFromInitialArrow_precomp (F : Fin (n + 1) ⥤ C) (e : X ⟶ F.obj 0
     (a : Fin (m + 1) ⥤ Fin (n + 1)) :
     a ⋙ chainFromInitialArrow F e =
       chainFromInitialArrow (a ⋙ F) (e ≫ F.map (homOfLE (Fin.zero_le (a.obj 0)))) := by
-  have obj (i : Fin (m + 1)) : (a ⋙ chainFromInitialArrow F e).obj i =
-      (chainFromInitialArrow (a ⋙ F) (e ≫ F.map (homOfLE (Fin.zero_le (a.obj 0))))).obj i := by
-    apply StructuredArrow.obj_ext ((a ⋙ chainFromInitialArrow F e).obj i)
-      ((chainFromInitialArrow (a ⋙ F) (e ≫ F.map (homOfLE (Fin.zero_le (a.obj 0))))).obj i) rfl
-    change (e ≫ F.map (homOfLE (Fin.zero_le (a.obj i)))) ≫ eqToHom rfl =
-      (e ≫ F.map (homOfLE (Fin.zero_le (a.obj 0)))) ≫ F.map (a.map (homOfLE (Fin.zero_le i)))
-    rw [eqToHom_refl, Category.comp_id, Category.assoc, ← F.map_comp]
-    exact congrArg (fun f => e ≫ F.map f) (Subsingleton.elim _ _)
-  refine Functor.ext obj ?_
-  intro i j f
-  apply Under.UnderMorphism.ext
-  simp only [Under.comp_right, Under.eqToHom_right, Functor.comp_map, chainFromInitialArrow_map]
-  change F.map (a.map f) = eqToHom (rfl : F.obj (a.obj i) = F.obj (a.obj i)) ≫
-    F.map (a.map f) ≫ eqToHom (rfl : F.obj (a.obj j) = F.obj (a.obj j))
-  simp only [eqToHom_refl, Category.comp_id, Category.id_comp]
+  have h : (a ⋙ chainFromInitialArrow F e) ⋙ Under.forget X = a ⋙ F := rfl
+  refine (projectionChain _ _ h).trans (congrArg _ ?_)
+  simp [projectionInitialArrow, chainFromInitialArrow_obj]
 
 /-- Every actual target functor preserves the complete original word and its
 SAME first arrow, with independent category object and Hom universes. -/
 theorem chainFromInitialArrow_post {D : Type u'} [Category.{v'} D]
     (F : Fin (n + 1) ⥤ C) (e : X ⟶ F.obj 0) (G : C ⥤ D) :
     chainFromInitialArrow F e ⋙ Under.post G = chainFromInitialArrow (F ⋙ G) (G.map e) := by
-  have obj (i : Fin (n + 1)) : (chainFromInitialArrow F e ⋙ Under.post G).obj i =
-      (chainFromInitialArrow (F ⋙ G) (G.map e)).obj i := by
-    apply StructuredArrow.obj_ext ((chainFromInitialArrow F e ⋙ Under.post G).obj i)
-      ((chainFromInitialArrow (F ⋙ G) (G.map e)).obj i) rfl
-    change G.map (e ≫ F.map (homOfLE (Fin.zero_le i))) ≫ eqToHom rfl =
-      G.map e ≫ G.map (F.map (homOfLE (Fin.zero_le i)))
-    rw [eqToHom_refl, Category.comp_id, G.map_comp]
-  refine Functor.ext obj ?_
-  intro i j f
-  apply Under.UnderMorphism.ext
-  simp only [Under.comp_right, Under.eqToHom_right]
-  change G.map (F.map f) = eqToHom (rfl : G.obj (F.obj i) = G.obj (F.obj i)) ≫
-    G.map (F.map f) ≫ eqToHom (rfl : G.obj (F.obj j) = G.obj (F.obj j))
-  simp only [eqToHom_refl, Category.comp_id, Category.id_comp]
+  have h : (chainFromInitialArrow F e ⋙ Under.post G) ⋙ Under.forget (G.obj X) = F ⋙ G := rfl
+  refine (projectionChain _ _ h).trans (congrArg _ ?_)
+  exact (Category.comp_id _).trans (congrArg G.map (chainFromInitialArrow_zero F e))
 
 end CategoryTheory.Under
