@@ -19,7 +19,8 @@ Conditioning on fixation is a Doob $h$-transform by the fixation probability $u(
 
 ## Proof depends on
 
-- [Doob h-transform: the Wright–Fisher diffusion conditioned on fixation](../../../fixation-and-absorption-in-the-wright-fisher-dif/doob-h-transform-process-conditioned-on-fixation.md)
+- [Doob h-transform: the Wright–Fisher diffusion conditioned on fixation](../../../fixation-and-absorption-in-the-wright-fisher-dif/conditioned-on-fixation-martingale-problem.md)
+- [Occupation times and mean absorption time conditioned on fixation](../../../fixation-and-absorption-in-the-wright-fisher-dif/occupation-times-conditioned-on-fixation.md)
 
 ## Sources
 
