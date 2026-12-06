@@ -22835,6 +22835,7 @@
   "WantedExt/Biology/ConcordanceWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Multistationarity of extended and semi-open networks"},
   "WantedExt/Biology/ConflictFreeRowSplitsWanted": {"to": "Biology/cancer-genomics", "title": "Minimum uncovering branching"},
   "WantedExt/Biology/ContinuousWagnerWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
+  "WantedExt/Biology/ConvexColoringRecursionWanted": {"to": "Biology/phylogenetics/likelihood-and-parsimony", "title": "Models, estimators and characters on trees"},
   "WantedExt/Biology/CooptimalTranscriptAbundanceWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Intron-cluster splicing quantification"},
   "WantedExt/Biology/CorrelatedCumulativeIncidenceWanted": {"to": "Biology/epidemiology/epidemic-inference-and-testing", "title": "Epidemic inference and surveillance"},
   "WantedExt/Biology/CorrelatedUnaffectedTraitPowerWanted": {"to": "Biology/quantitative-genetics", "title": "Informative trait selection for multitrait QTL mapping"},
