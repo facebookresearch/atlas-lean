@@ -22952,6 +22952,7 @@
   "WantedExt/Biology/RangeRSIRCriticalProbabilityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/RatioDependentPredatorPreyWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/RecombinationLoadWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Fitness landscapes"},
+  "WantedExt/Biology/RecordedPresenceEffectWanted": {"to": "Biology/microbiology", "title": "Microbial genomics: observing another sample"},
   "WantedExt/Biology/RedoxThresholdWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Within-host, microbial and prebiotic population models", "folder": "within-host-microbial-and-prebiotic-models"},
   "WantedExt/Biology/ReproductionNumberRatioWanted": {"to": "Biology/epidemiology/multi-strain-models", "title": "Transmission advantage of an emerging variant"},
   "WantedExt/Biology/ProjectedElementaryModesWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Projected flux cones"},

@@ -19,12 +19,14 @@ Couple the two evaluations by selecting the same subset in both tables. No other
 
 For $N=3,d=0,k=2$, a lone new recording increases expected pan by $2/3$ but cannot increase expected core. For $d=2$ the same flip increases expected core by $2/3$ but cannot increase expected pan. At $k=1$ both changes equal $1/N$. If $k<N$ and the design gives zero mass to subsets containing the edited row, both changes are zero; the cardinality ratios no longer describe the design.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Observed pan and core sizes](../../bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/metagenomics-pan-genomes-and-variant-calling/pan-genome-and-core-genome-curves/pan-and-core-genome-size-curves.md)
 - [Finite-subset average of pan and core](../../bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/metagenomics-pan-genomes-and-variant-calling/pan-genome-and-core-genome-curves/expect-pan-core.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Observed pan and core sizes](../../bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/metagenomics-pan-genomes-and-variant-calling/pan-genome-and-core-genome-curves/pan-and-core-genome-size-curves.md)
 - [Finite-subset average of pan and core](../../bioinformatics/sequencing-and-genome-assembly/variant-edges-in-bidirected-pangenome-graphs/metagenomics-pan-genomes-and-variant-calling/pan-genome-and-core-genome-curves/expect-pan-core.md)

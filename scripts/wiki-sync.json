@@ -167117,6 +167117,7 @@
 "WantedExt.Biology.RatioDependentPredatorPreyWanted.predatorRate": "46e8cec44bafdcdb",
 "WantedExt.Biology.RatioDependentPredatorPreyWanted.preyRate": "28bc928e1e6e0862",
 "WantedExt.Biology.RecombinationLoadWanted.nonoptimal_count_after_recombination_le": "2ea1d70d72725053",
+"WantedExt.Biology.RecordedPresenceEffectWanted.expect_pan_core_single_presence": "c25c1eb95889c833",
 "WantedExt.Biology.RedoxThresholdWanted.Params": "32f4c6af2da3d776",
 "WantedExt.Biology.RedoxThresholdWanted.Params.IsSolution": "b8001bbacf907301",
 "WantedExt.Biology.RedoxThresholdWanted.Params.iron": "e2136d73ac5302c5",
