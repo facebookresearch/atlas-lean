@@ -1753,6 +1753,7 @@
   "WantedExt/Algebra/LinearDeterminantalSquarefreeInitialOWR824Problem003Wanted": {"to": "RingTheory/ideals-and-constructions", "title": "Initial ideals of determinantal ideals"},
   "WantedExt/Algebra/PermutationModuleLoewySeriesKourovka8Problem49Wanted": {"to": "RepresentationTheory/finite-group-representations", "title": "Loewy series of permutation modules"},
   "WantedExt/Algebra/RealZeroAmalgamationOWR17475Problem002Wanted": {"to": "Algebra/zeros-of-polynomials", "title": "Real zero polynomials and amalgamation"},
+  "WantedExt/Algebra/RingsOfMPolynomialsWanted": {"to": "Algebra/polynomials", "title": "Difference equations in sequences"},
   "WantedExt/Algebra/SkewBracePerfectAlmostSimpleKourovka20Problem109Wanted": {"to": "Algebra/nonassociative-algebras", "title": "Skew braces"},
   "WantedExt/Algebra/SpecialAutomorphismReductionOWR1452Problem008Wanted": {"to": "Algebra/polynomials", "title": "Jacobian conjecture and polynomial automorphisms"},
   "WantedExt/Algebra/TensorInvariantPolynomialFourFourEightAMR108Problem0007Wanted": {"to": "RingTheory/invariant-theory", "title": "Invariants of tensor spaces"},
