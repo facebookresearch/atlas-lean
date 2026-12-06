@@ -83,7 +83,7 @@ theorem d₁_totalCoefficientComparisonX (p : I₁) (q : I₂) (n : I₁₂) :
     simp only [Linear.units_smul_comp, Category.assoc,
       ιTotalOrZero_totalCoefficientComparisonX, Functor.map_units_smul,
       Functor.map_comp]
-    all_goals rfl
+    rfl
   · rw [(mapBicomplex Φ K).d₁_eq_zero c₁₂ p q n hp,
       K.d₁_eq_zero c₁₂ p q n hp, zero_comp, Φ.map_zero]
 
@@ -98,7 +98,7 @@ theorem d₂_totalCoefficientComparisonX (p : I₁) (q : I₂) (n : I₁₂) :
     simp only [Linear.units_smul_comp, Category.assoc,
       ιTotalOrZero_totalCoefficientComparisonX, Functor.map_units_smul,
       Functor.map_comp]
-    all_goals rfl
+    rfl
   · rw [(mapBicomplex Φ K).d₂_eq_zero c₁₂ p q n hq,
       K.d₂_eq_zero c₁₂ p q n hq, zero_comp, Φ.map_zero]
 
@@ -111,7 +111,8 @@ theorem totalCoefficientComparisonX_d (n m : I₁₂) :
   intro p q h
   rw [← Category.assoc, ιTotal_totalCoefficientComparisonX, ← Φ.map_comp]
   simp only [total_d, Preadditive.comp_add, ι_D₁, ι_D₂,
-    Functor.map_add, Preadditive.add_comp,
+    Functor.map_add, Preadditive.add_comp]
+  rw [ι_D₁_assoc, ι_D₂_assoc,
     d₁_totalCoefficientComparisonX, d₂_totalCoefficientComparisonX]
 
 /-- Totalize after applying coefficients, then compare with applying
@@ -139,16 +140,18 @@ theorem totalCoefficientComparison_naturality (f : K ⟶ L) :
         totalCoefficientComparison Φ c₁₂ L =
       totalCoefficientComparison Φ c₁₂ K ≫
         (Φ.mapHomologicalComplex c₁₂).map (total.map f c₁₂) := by
-  ext n
+  apply HomologicalComplex.hom_ext
+  intro n
   change (total.map ((mapBicomplexFunctor Φ).map f) c₁₂).f n ≫
       totalCoefficientComparisonX Φ c₁₂ L n =
     totalCoefficientComparisonX Φ c₁₂ K n ≫ Φ.map ((total.map f c₁₂).f n)
   apply total.hom_ext
   intro p q h
   calc
-    _ = Φ.map ((f.f p).f q) ≫ Φ.map (L.ιTotal c₁₂ p q n h) := by
+    _ = ((((mapBicomplexFunctor Φ).map f).f p).f q) ≫
+        Φ.map (L.ιTotal c₁₂ p q n h) := by
       rw [ιTotal_map_assoc, ιTotal_totalCoefficientComparisonX]
-      all_goals rfl
+    _ = Φ.map ((f.f p).f q) ≫ Φ.map (L.ιTotal c₁₂ p q n h) := rfl
     _ = Φ.map ((f.f p).f q ≫ L.ιTotal c₁₂ p q n h) :=
       (Φ.map_comp _ _).symm
     _ = Φ.map (K.ιTotal c₁₂ p q n h ≫ (total.map f c₁₂).f n) := by
@@ -157,19 +160,18 @@ theorem totalCoefficientComparison_naturality (f : K ⟶ L) :
       Φ.map_comp _ _
     _ = _ := by rw [← Category.assoc, ιTotal_totalCoefficientComparisonX]
 
-section PreservedFibers
+section FiniteFibers
 
 variable (K)
-  [∀ n, PreservesColimit
-    (Discrete.functor (K.toGradedObject.mapObjFun
-      (ComplexShape.π c₁ c₂ c₁₂) n)) Φ]
+  [FiniteTotalFibers c₁ c₂ c₁₂]
 
-/-- Preserving the actual fiber coproducts identifies the canonical
-comparison with the inverse of the existing map-total engine. -/
+/-- For finite total fibers, the additive functor earns the coproduct
+preservation needed by the existing per-bicomplex map-total engine. -/
 theorem totalCoefficientComparison_eq_native_inv :
     totalCoefficientComparison Φ c₁₂ K =
       (mapTotalIsoOfHasTotal Φ c₁₂ K).inv := by
-  ext n
+  apply HomologicalComplex.hom_ext
+  intro n
   change totalCoefficientComparisonX Φ c₁₂ K n =
     (mapTotalXIsoOfHasTotal Φ c₁₂ K n).inv
   apply total.hom_ext
@@ -177,24 +179,59 @@ theorem totalCoefficientComparison_eq_native_inv :
   rw [ιTotal_totalCoefficientComparisonX,
     mapped_ιTotal_comp_mapTotalXIsoOfHasTotal_inv]
 
+end FiniteFibers
+
+section PreservedFibers
+
+variable (K)
+  [∀ n, PreservesColimit
+    (Discrete.functor (K.toGradedObject.mapObjFun
+      (ComplexShape.π c₁ c₂ c₁₂) n)) Φ]
+
 /-- The comparison is an isomorphism when the required coproducts are
 preserved. This is derived from preservation, not assumed of the outcome. -/
 instance isIso_totalCoefficientComparison :
     IsIso (totalCoefficientComparison Φ c₁₂ K) := by
-  rw [totalCoefficientComparison_eq_native_inv]
-  infer_instance
+  haveI : ∀ n, IsIso ((totalCoefficientComparison Φ c₁₂ K).f n) := fun n => by
+    letI : HasCoproduct (K.toGradedObject.mapObjFun
+      (ComplexShape.π c₁ c₂ c₁₂) n) := inferInstance
+    letI : HasCoproduct (fun j => Φ.obj (K.toGradedObject.mapObjFun
+        (ComplexShape.π c₁ c₂ c₁₂) n j)) := by
+      change HasCoproduct ((mapBicomplex Φ K).toGradedObject.mapObjFun
+        (ComplexShape.π c₁ c₂ c₁₂) n)
+      infer_instance
+    have h : totalCoefficientComparisonX Φ c₁₂ K n =
+        (PreservesCoproduct.iso Φ (K.toGradedObject.mapObjFun
+          (ComplexShape.π c₁ c₂ c₁₂) n)).inv := by
+      apply total.hom_ext
+      intro p q hpq
+      rw [ιTotal_totalCoefficientComparisonX]
+      change Φ.map (Sigma.ι (K.toGradedObject.mapObjFun
+          (ComplexShape.π c₁ c₂ c₁₂) n) ⟨(p, q), hpq⟩) =
+        Sigma.ι (fun j => Φ.obj (K.toGradedObject.mapObjFun
+          (ComplexShape.π c₁ c₂ c₁₂) n j)) ⟨(p, q), hpq⟩ ≫
+          (PreservesCoproduct.iso Φ (K.toGradedObject.mapObjFun
+            (ComplexShape.π c₁ c₂ c₁₂) n)).inv
+      simpa only [PreservesCoproduct.inv_hom] using
+        (ι_comp_sigmaComparison Φ (K.toGradedObject.mapObjFun
+          (ComplexShape.π c₁ c₂ c₁₂) n) ⟨(p, q), hpq⟩).symm
+    change IsIso (totalCoefficientComparisonX Φ c₁₂ K n)
+    rw [h]
+    infer_instance
+  exact HomologicalComplex.Hom.isIso_of_components _
 
-/-- The existing native map-total isomorphism in comparison-map orientation. -/
+/-- The actual canonical comparison, with its isomorphism earned by preservation
+of the required coproducts, including genuinely infinite total fibers. -/
 def totalCoefficientIso :
     (mapBicomplex Φ K).total c₁₂ ≅
       (Φ.mapHomologicalComplex c₁₂).obj (K.total c₁₂) :=
-  (mapTotalIsoOfHasTotal Φ c₁₂ K).symm
+  asIso (totalCoefficientComparison Φ c₁₂ K)
 
 @[simp]
 theorem totalCoefficientIso_hom :
     (totalCoefficientIso Φ c₁₂ K).hom =
       totalCoefficientComparison Φ c₁₂ K :=
-  (totalCoefficientComparison_eq_native_inv Φ c₁₂ K).symm
+  rfl
 
 end PreservedFibers
 
@@ -209,17 +246,41 @@ variable {E : Type uE} [Category.{vE} E] [Preadditive E]
 /-- Successive coefficient changes compose through their actual canonical
 comparison maps. This needs no preservation hypothesis for either functor. -/
 theorem totalCoefficientComparison_comp :
+    let ε : mapBicomplex Ψ (mapBicomplex Φ K) ≅ mapBicomplex (Φ ⋙ Ψ) K :=
+      (Functor.mapHomologicalComplexCompIso
+        (Functor.mapHomologicalComplexCompIso (Iso.refl (Φ ⋙ Ψ)) c₂) c₁).app K
+    letI : (mapBicomplex (Φ ⋙ Ψ) K).HasTotal c₁₂ := hasTotal_of_iso ε c₁₂
     totalCoefficientComparison (Φ ⋙ Ψ) c₁₂ K =
-      totalCoefficientComparison Ψ c₁₂ (mapBicomplex Φ K) ≫
-        (Ψ.mapHomologicalComplex c₁₂).map (totalCoefficientComparison Φ c₁₂ K) := by
-  ext n
-  change totalCoefficientComparisonX (Φ ⋙ Ψ) c₁₂ K n =
-    totalCoefficientComparisonX Ψ c₁₂ (mapBicomplex Φ K) n ≫
-      Ψ.map (totalCoefficientComparisonX Φ c₁₂ K n)
+      total.map ε.inv c₁₂ ≫
+        totalCoefficientComparison Ψ c₁₂ (mapBicomplex Φ K) ≫
+        (Ψ.mapHomologicalComplex c₁₂).map (totalCoefficientComparison Φ c₁₂ K) ≫
+        (Functor.mapHomologicalComplexCompIso (Iso.refl (Φ ⋙ Ψ)) c₁₂).hom.app
+          (K.total c₁₂) := by
+  let ε : mapBicomplex Ψ (mapBicomplex Φ K) ≅ mapBicomplex (Φ ⋙ Ψ) K :=
+    (Functor.mapHomologicalComplexCompIso
+      (Functor.mapHomologicalComplexCompIso (Iso.refl (Φ ⋙ Ψ)) c₂) c₁).app K
+  letI : (mapBicomplex (Φ ⋙ Ψ) K).HasTotal c₁₂ := hasTotal_of_iso ε c₁₂
+  change totalCoefficientComparison (Φ ⋙ Ψ) c₁₂ K =
+    total.map ε.inv c₁₂ ≫ totalCoefficientComparison Ψ c₁₂ (mapBicomplex Φ K) ≫
+      (Ψ.mapHomologicalComplex c₁₂).map (totalCoefficientComparison Φ c₁₂ K) ≫
+      (Functor.mapHomologicalComplexCompIso (Iso.refl (Φ ⋙ Ψ)) c₁₂).hom.app (K.total c₁₂)
+  apply HomologicalComplex.hom_ext
+  intro n
   apply total.hom_ext
   intro p q h
-  rw [ιTotal_totalCoefficientComparisonX,
-    ← Category.assoc, ιTotal_totalCoefficientComparisonX,
+  change (mapBicomplex (Φ ⋙ Ψ) K).ιTotal c₁₂ p q n h ≫
+      totalCoefficientComparisonX (Φ ⋙ Ψ) c₁₂ K n =
+    (mapBicomplex (Φ ⋙ Ψ) K).ιTotal c₁₂ p q n h ≫
+      (total.map ε.inv c₁₂).f n ≫
+      totalCoefficientComparisonX Ψ c₁₂ (mapBicomplex Φ K) n ≫
+      Ψ.map (totalCoefficientComparisonX Φ c₁₂ K n) ≫ 𝟙 _
+  rw [ιTotal_totalCoefficientComparisonX, ← Category.assoc, ιTotal_map]
+  change Ψ.map (Φ.map (K.ιTotal c₁₂ p q n h)) =
+    (𝟙 _ ≫ (mapBicomplex Ψ (mapBicomplex Φ K)).ιTotal c₁₂ p q n h) ≫
+      totalCoefficientComparisonX Ψ c₁₂ (mapBicomplex Φ K) n ≫
+      Ψ.map (totalCoefficientComparisonX Φ c₁₂ K n) ≫ 𝟙 _
+  simp only [Category.id_comp, Category.comp_id]
+  rw [← Category.assoc, ιTotal_totalCoefficientComparisonX,
     ← Ψ.map_comp, ιTotal_totalCoefficientComparisonX]
 
 end Composition

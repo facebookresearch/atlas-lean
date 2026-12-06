@@ -38,15 +38,12 @@ variable {A : Type uA} [Category.{vA} A] [HasZeroMorphisms A] [HasZeroObject A]
   {B : Type uB} [Category.{vB} B] [HasZeroMorphisms B] [HasZeroObject B]
   (Φ : A ⥤ B) [Φ.PreservesZeroMorphisms]
   {I : Type w} {I' : Type w'} {c : ComplexShape I} {c' : ComplexShape I'}
-  (e : c.Embedding c') [e.IsRelIff] [e.IsTruncGE]
+  (e : c.Embedding c')
   (K : HomologicalComplex A c')
 
-/-- The native inclusion component is the retained-degree chart. -/
-theorem ιStupidTrunc_f_eq_chart {p : I} {i : I'} (hi : e.f p = i) :
-    (K.ιStupidTrunc e).f i = (K.stupidTruncXIso e hi).hom := by
-  change K.ιStupidTruncf e i = _
-  simpa only [stupidTruncXIso, restrictionXIso, Iso.trans_hom] using
-    K.ιStupidTruncf'_eq e hi
+section RetainedDegrees
+
+variable [e.IsRelIff]
 
 /-- The coefficient comparison in one degree of a stupid truncation. -/
 def coefficientStupidTruncXIso (i : I') :
@@ -70,9 +67,22 @@ theorem coefficientStupidTruncXIso_of_mem {p : I} {i : I'} (hi : e.f p = i) :
         (((Φ.mapHomologicalComplex c').obj K).stupidTruncXIso e hi).symm := by
   classical
   have hmem : ∃ p, e.f p = i := ⟨p, hi⟩
-  rw [coefficientStupidTruncXIso, dif_pos hmem]
+  rw [coefficientStupidTruncXIso, dite_eq_left hmem]
   rw [K.congr_stupidTruncXIso e hmem.choose_spec hi,
     ((Φ.mapHomologicalComplex c').obj K).congr_stupidTruncXIso e hmem.choose_spec hi]
+
+end RetainedDegrees
+
+section IncludedTruncation
+
+variable [e.IsTruncGE]
+
+/-- The native inclusion component is the retained-degree chart. -/
+theorem ιStupidTrunc_f_eq_chart {p : I} {i : I'} (hi : e.f p = i) :
+    (K.ιStupidTrunc e).f i = (K.stupidTruncXIso e hi).hom := by
+  change K.ιStupidTruncf e i = _
+  simpa only [stupidTruncXIso, restrictionXIso, Iso.trans_hom] using
+    K.ιStupidTruncf'_eq e hi
 
 /-- The coefficient comparison preserves the original truncation inclusion. -/
 @[reassoc (attr := simp)]
@@ -110,8 +120,9 @@ def coefficientStupidTruncIso :
       _ = (coefficientStupidTruncXIso Φ e K i).hom ≫
           ((((Φ.mapHomologicalComplex c').obj K).ιStupidTrunc e).f i ≫
             Φ.map (K.d i j)) := by
+        have hd : ((Φ.mapHomologicalComplex c').obj K).d i j = Φ.map (K.d i j) := rfl
         rw [Category.assoc,
-          ← (((Φ.mapHomologicalComplex c').obj K).ιStupidTrunc e).comm i j]
+          ← (((Φ.mapHomologicalComplex c').obj K).ιStupidTrunc e).comm i j, hd]
       _ = Φ.map ((K.ιStupidTrunc e).f i) ≫ Φ.map (K.d i j) := by
         rw [← Category.assoc, coefficientStupidTruncXIso_hom_ι]
       _ = Φ.map ((K.stupidTrunc e).d i j) ≫ Φ.map ((K.ιStupidTrunc e).f j) := by
@@ -162,5 +173,7 @@ def coefficientStupidTruncNatIso :
       Φ.mapHomologicalComplex c' ⋙ e.stupidTruncFunctor B :=
   NatIso.ofComponents (fun K => coefficientStupidTruncIso Φ e K)
     (fun f => coefficientStupidTruncIso_naturality Φ e f)
+
+end IncludedTruncation
 
 end HomologicalComplex
