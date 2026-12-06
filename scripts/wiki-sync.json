@@ -20876,6 +20876,7 @@
 "Cslib.Algorithms.Lean.Geometry.DoublyConnectedEdgeList.left": "9e3d9f7609bbe5e2",
 "Cslib.Algorithms.Lean.Geometry.DoublyConnectedEdgeList.leftOfMidpoint": "a22dc05c1ff75d49",
 "Cslib.Algorithms.Lean.Geometry.DoublyConnectedEdgeList.next": "44b68c1159cbb856",
+"Cslib.Algorithms.Lean.Geometry.DoublyConnectedEdgeList.ofSegments": "e86605653c40fe01",
 "Cslib.Algorithms.Lean.Geometry.DoublyConnectedEdgeList.origin": "743a588cbd769da0",
 "Cslib.Algorithms.Lean.Geometry.DoublyConnectedEdgeList.previous": "f3e47622e0816b2c",
 "Cslib.Algorithms.Lean.Geometry.DoublyConnectedEdgeList.signedAreaTwice": "2ba6bbe4a27c70fa",
