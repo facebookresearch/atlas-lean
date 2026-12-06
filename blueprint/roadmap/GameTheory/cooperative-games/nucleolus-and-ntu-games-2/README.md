@@ -10,6 +10,7 @@
 
 ## Uniform relaxation and the least core
 
+- [Strong Epsilon Core](strong-epsilon-core-2.md)
 - [Strong ε-core](strong-epsilon-core.md)
 - [Least core](least-core.md)
 - [The least-core value is attained](the-least-core-value-is-attained.md)
