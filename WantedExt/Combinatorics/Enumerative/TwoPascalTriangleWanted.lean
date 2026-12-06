@@ -38,6 +38,7 @@ public import MathlibExt.NumberTheory.TribonacciSequenceWithInitialValues001
 public import MathlibExt.NumberTheory.TrinomialCoefficient
 public import MathlibExt.Combinatorics.Enumerative.TrinomialCoefficientRationalSeries
 public import MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingProgression
+public import MathlibExt.Combinatorics.Enumerative.TwoPascalTriangleTrinomialCoefficientEqCoeffSqrt
 
 /-!
 # The 2-Pascal triangle (Otmani)
@@ -47,9 +48,11 @@ Journal of Integer Sequences 28 (2025), Article 25.3.5.
 
 The paper's 2-binomial coefficient `binom(n, k)_2` (the entries of the 2-Pascal triangle) is
 the coefficient of `X^k` in `(1 + X + X^2)^n`, i.e. `MetaMathlibExt.trinomialCoefficient n k`;
-the record of Theorem 3 identifies it through its extraction formula, formalized below as
-`trinomialCoefficient_eq_coeff`. Where the paper lets an integer lower index be negative,
-the coefficient is `0`; statements spell this out with an `if`.
+the record of Theorem 3 identifies it through its extraction formula, proved as
+`MetaMathlibExt.trinomialCoefficient_eq_coeff_sqrt` in
+`MathlibExt.Combinatorics.Enumerative.TwoPascalTriangleTrinomialCoefficientEqCoeffSqrt`. Where
+the paper lets an integer lower index be negative, the coefficient is `0`; statements spell this
+out with an `if`.
 -/
 
 open PowerSeries
@@ -58,24 +61,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
-/-- **Trinomial coefficients along lines from a square-root series.** Write
-$\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $x^k$ in $(1+x+x^2)^n$, and
-$[t^m]\,F$ for the coefficient of $t^m$ in a formal power series $F$ over $\mathbb{Q}$. Let $S$
-be a power series over $\mathbb{Q}$ with $S^2 = 1 - 2t - 3t^2$ and $S(0) = 1$. For natural
-numbers $n, a, b, k$ with $2a \le b$,
-$2^{(b-a)k} \binom{n+ak}{n+bk}_2 = [t^{n+bk}]\, S^{-1} (1 - t - S)^{(b-a)k}$.
-
-Equivalently $\binom{n+ak}{n+bk}_2 = [t^n]\, S^{-1}
-\left((1 - t - S)^{b-a} / (2^{b-a} t^b)\right)^k$, the paper's form, which allows integers
-$a$ and $b$.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Theorem 38 (`jis-2025-25.3.5-thm-38`). -/
-public theorem_wanted trinomialCoefficient_eq_coeff_sqrt (n a b k : ℕ) (hab : 2 * a ≤ b)
-    (S : PowerSeries ℚ) (hS : S ^ 2 = 1 - 2 * X - 3 * X ^ 2) (hS0 : constantCoeff S = 1) :
-    2 ^ ((b - a) * k) * (trinomialCoefficient (n + a * k) (n + b * k) : ℚ) =
-      coeff (n + b * k) (S⁻¹ * (1 - X - S) ^ ((b - a) * k))
 
 /-- **Inversion of an implicit Riordan array sum.** Write $[t^m]F$ for the coefficient of $t^m$
 in a power series $F$ and $F'$ for its formal derivative. Let $K$ be a field and let $f$,
