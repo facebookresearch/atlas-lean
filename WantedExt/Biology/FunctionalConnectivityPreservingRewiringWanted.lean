@@ -23,7 +23,8 @@ even when their labels agree. Each side's node set is its endpoint support.
 
 namespace WantedExt.Biology.FunctionalConnectivityPreservingRewiringWanted
 
-/-- The edge set of the bipartite component for the chosen sign. -/
+/-- The edge set of the bipartite component for the chosen sign $\ast$ (`true` for $+$, `false`
+for $-$): $E^\ast = \{(a, b) : (a, b, \ast) \in E\}$. -/
 def bipartiteComponent {α : Type*} [DecidableEq α]
     (edges : Finset (α × α × Bool)) (sign : Bool) : Finset (α × α) :=
   (edges.filter fun e => e.2.2 = sign).image fun e => (e.1, e.2.1)
@@ -40,24 +41,27 @@ def IsBipartiteRewiring {α : Type*} [DecidableEq α]
       (edges.filter fun e => e.2 = v).card) ∧
     rewired ≠ edges
 
-/-- Undo the role relabelling by taking the union of both components' endpoint supports. -/
+/-- Undo the role relabelling by taking the union of both components' endpoint supports: for
+edge sets $E_1, E_2$, the nodes
+$\{a : (a, b) \in E_1 \cup E_2\} \cup \{b : (a, b) \in E_1 \cup E_2\}$. -/
 def reconstructedNodes {α : Type*} [DecidableEq α]
     (positive negative : Finset (α × α)) : Finset α :=
   positive.image Prod.fst ∪ negative.image Prod.fst ∪
     positive.image Prod.snd ∪ negative.image Prod.snd
 
-/-- Reconstruct signed edges from the positive and negative bipartite components. -/
+/-- Reconstruct signed edges from the positive and negative bipartite components: for edge sets
+$E_1, E_2$, the edges $\{(a, b, +) : (a, b) \in E_1\} \cup \{(a, b, -) : (a, b) \in E_2\}$. -/
 def reconstructedEdges {α : Type*} [DecidableEq α]
     (positive negative : Finset (α × α)) : Finset (α × α × Bool) :=
   (positive.image fun e => (e.1, e.2, true)) ∪
     (negative.image fun e => (e.1, e.2, false))
 
-/-- Cardinality of the incoming star of a vertex for the chosen sign. -/
+/-- Cardinality of the incoming star of a vertex for the chosen sign: $|\{(a, v, \ast) \in E\}|$. -/
 def signedInDegree {α : Type*} [DecidableEq α]
     (edges : Finset (α × α × Bool)) (v : α) (sign : Bool) : ℕ :=
   (edges.filter fun e => e.2.1 = v ∧ e.2.2 = sign).card
 
-/-- Cardinality of the outgoing star of a vertex for the chosen sign. -/
+/-- Cardinality of the outgoing star of a vertex for the chosen sign: $|\{(v, b, \ast) \in E\}|$. -/
 def signedOutDegree {α : Type*} [DecidableEq α]
     (edges : Finset (α × α × Bool)) (v : α) (sign : Bool) : ℕ :=
   (edges.filter fun e => e.1 = v ∧ e.2.2 = sign).card
