@@ -28,5 +28,5 @@ These relations obey three fundamental local-to-global properties:
 
 ## Sources
 
-- B. O'Neill, *Semi-Riemannian Geometry With Applications to Relativity*, Pure and Applied Mathematics 103, Academic Press, 1983 (ISBN 978-0-12-526740-3)., Chapter 14, Lemmas 14.1–14.3 (openness of $I^\pm$ and push-up property).
+- B. O'Neill, *Semi-Riemannian Geometry With Applications to Relativity*, Pure and Applied Mathematics 103, Academic Press, 1983 (ISBN 978-0-12-526740-3), Chapter 14, Lemmas 14.1–14.3 (openness of $I^\pm$ and push-up property).
 - S. W. Hawking and G. F. R. Ellis, *The Large Scale Structure of Space-Time*, Cambridge University Press, 1973. https://doi.org/10.1017/CBO9780511524646, Chapter 6, §6.2 (chronological and causal futures on spacetimes).

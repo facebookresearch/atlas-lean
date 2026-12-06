@@ -37,4 +37,4 @@ $$
 
 - S. W. Hawking and G. F. R. Ellis, *The Large Scale Structure of Space-Time*, Cambridge University Press, 1973. https://doi.org/10.1017/CBO9780511524646, Chapter 4, §4.1, eq. (4.26) and Proposition 4.4.3 (timelike Raychaudhuri identity and focal-point bound).
 - R. M. Wald, *General Relativity*, University of Chicago Press, 1984. https://doi.org/10.7208/chicago/9780226870373.001.0001, Chapter 9, §9.2, eq. (9.2.11) and Lemma 9.2.1 (timelike congruence focusing).
-- B. O'Neill, *Semi-Riemannian Geometry With Applications to Relativity*, Pure and Applied Mathematics 103, Academic Press, 1983 (ISBN 978-0-12-526740-3)., Chapter 10, Proposition 10.37 (focal points along normal timelike geodesics).
+- B. O'Neill, *Semi-Riemannian Geometry With Applications to Relativity*, Pure and Applied Mathematics 103, Academic Press, 1983 (ISBN 978-0-12-526740-3), Chapter 10, Proposition 10.37 (focal points along normal timelike geodesics).
