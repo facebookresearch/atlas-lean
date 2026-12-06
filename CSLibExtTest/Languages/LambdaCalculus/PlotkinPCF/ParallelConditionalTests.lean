@@ -16,9 +16,10 @@ import CSLibExt.Languages.LambdaCalculus.PlotkinPCF.Model
 
 Evaluation of small programs; the predecessor of `k_0`, which is stuck, and `Ω`, which diverges,
 both without a value; a program with two different reducts that evaluate to the same constant;
-parallel and sequential or, operationally and in the standard model; the sequential conditional
-recovered from the parallel one; and contexts with holes under binders, including two holes
-under different binders and contexts that separate terms in the operational preorder.
+parallel and sequential or, operationally and in the standard model; predecessor and zero test in
+the standard model; the sequential conditional recovered from the parallel one; and contexts with
+holes under binders, including two holes under the same two binders whose renamings select the outer
+and the inner binder, and contexts that separate terms in the operational preorder.
 -/
 
 namespace Cslib.Languages.LambdaCalculus.PlotkinPCF.Tests
@@ -192,8 +193,8 @@ theorem inner_injective : RenInjective inner := by
     | succ y => cases y
   | succ x => cases x
 
-/-- A context with two holes under different binders, `(λx y. ⊃ [ ]ₓ [ ]ᵧ ff) ff tt`: in the first
-hole the variable of the term is captured by `x`, in the second by `y`. -/
+/-- A context with two holes under the same two binders, `(λx y. ⊃ [ ]ₓ [ ]ᵧ ff) ff tt`: the first
+hole's renaming selects the outer binder `x`, the second's the inner binder `y`. -/
 def twoHoles : Ctx [Ty.o] Ty.o [] Ty.o :=
   .app (.app (.lam (.lam (.app (.app (.app (.term (cond .o)) (.hole outer outer_injective))
     (.hole inner inner_injective)) (.term ff)))) (.term ff)) (.term tt)
@@ -211,5 +212,31 @@ example : EvalPA (twoHoles.plug tt) tt :=
   ⟨.head (.appL .beta) (.head .beta (.single .condTT)), .tt⟩
 
 example : ApproxPA (tt : Tm [] Ty.o) tt := ApproxPA.refl _
+
+/-! The predecessor and the zero test in the standard model: strict, undefined predecessor at `0`. -/
+
+example (η : Env []) : denote pred η (Part.some 0) = Part.none := by
+  show predFun (Part.some 0) = Part.none
+  simp [predFun]
+
+example (η : Env []) : denote pred η (Part.some 3) = Part.some 2 := by
+  show predFun (Part.some 3) = Part.some 2
+  simp [predFun]
+
+example (η : Env []) : denote pred η Part.none = Part.none := by
+  show predFun Part.none = Part.none
+  simp [predFun]
+
+example (η : Env []) : denote isZero η (Part.some 0) = Part.some true := by
+  show isZeroFun (Part.some 0) = Part.some true
+  simp [isZeroFun]
+
+example (η : Env []) : denote isZero η (Part.some 3) = Part.some false := by
+  show isZeroFun (Part.some 3) = Part.some false
+  simp [isZeroFun]
+
+example (η : Env []) : denote isZero η Part.none = Part.none := by
+  show isZeroFun Part.none = Part.none
+  simp [isZeroFun]
 
 end Cslib.Languages.LambdaCalculus.PlotkinPCF.Tests

@@ -55,7 +55,8 @@ function of an application, of the test of `⊃` and of the argument of `(+1)`, 
 and the rules of the parallel conditional `:⊃ L c c → c` for every constant `c` of ground type,
 `:⊃ tt M N → M` and `:⊃ ff M N → N`, with reduction inside each of its three arguments.
 (Plotkin, *LCF considered as a programming language*, rules (I1)–(I6), (II1)–(II3) of Section 2
-and the rules for `:⊃` in Section 4.) -/
+and the rules for `:⊃` in Section 4. Plotkin's immediate reduction relates terms in general; this
+relation and the results below about it are restricted to closed terms.) -/
 inductive Step : {A : Ty} → Tm [] A → Tm [] A → Prop
   | condTT {σ : Ground} {M N : Tm [] (.base σ)} : Step (app (app (app (cond σ) tt) M) N) M
   | condFF {σ : Ground} {M N : Tm [] (.base σ)} : Step (app (app (app (cond σ) ff) M) N) N
@@ -177,9 +178,9 @@ theorem step_cond₂_inv {σ : Ground} {L : Tm [] Ty.o} {M : Tm [] (.base σ)} {
     exact ⟨L', hL, rfl⟩
 
 open Relation in
-/-- **One-step diamond property.** If `M → M₂` and `M → M₃`, then there is a term `M₄` such that
-each of `M₂` and `M₃` either equals `M₄` or reduces to it in one step. (Plotkin, *LCF considered
-as a programming language*, Section 4, the remark after the rules for `:⊃`.) -/
+/-- **One-step diamond property.** For closed terms, if `M → M₂` and `M → M₃`, then there is a term
+`M₄` such that each of `M₂` and `M₃` either equals `M₄` or reduces to it in one step. (Plotkin, *LCF
+considered as a programming language*, Section 4, the remark after the rules for `:⊃`.) -/
 theorem Step.diamond {A : Ty} {t t₁ t₂ : Tm [] A} (h₁ : Step t t₁) (h₂ : Step t t₂) :
     ∃ u, ReflGen Step t₁ u ∧ ReflGen Step t₂ u := by
   induction h₁ with
@@ -378,7 +379,7 @@ theorem Step.diamond {A : Ty} {t t₁ t₂ : Tm [] A} (h₁ : Step t t₁) (h₂
       rcases step_pcond₂_inv h with ⟨L', -, rfl⟩ | ⟨M', -, rfl⟩ <;>
         exact ⟨_, .single (.pcondRight hN), .single (.appL h)⟩
 
-/-- **Reduction of PCF is deterministic.** On terms of Plotkin's PCF, without the parallel
+/-- **Reduction of PCF is deterministic.** On closed terms of Plotkin's PCF, without the parallel
 conditional, immediate reduction is a partial function. (Plotkin, *LCF considered as a programming
 language*, Section 2.) -/
 theorem Step.deterministic {A : Ty} {t t₁ t₂ : Tm [] A} (ht : t.IsSequential) (h₁ : Step t t₁)
@@ -468,8 +469,9 @@ theorem Step.deterministic {A : Ty} {t t₁ t₂ : Tm [] A} (ht : t.IsSequential
     | pcondRight => exact ht.1.1.1.elim
 
 open Relation in
-/-- **Reduction is Church–Rosser.** If `M →* M₂` and `M →* M₃`, then `M₂` and `M₃` reduce to a
-common term. (Plotkin, *LCF considered as a programming language*, Section 4.) -/
+/-- **Reduction is Church–Rosser.** For closed terms, if `M →* M₂` and `M →* M₃`, then `M₂` and
+`M₃` reduce to a common term. (Plotkin, *LCF considered as a programming language*, Section 4,
+states it for terms in general.) -/
 theorem Steps.churchRosser {A : Ty} {t t₁ t₂ : Tm [] A} (h₁ : Steps t t₁) (h₂ : Steps t t₂) :
     Join Steps t₁ t₂ :=
   church_rosser (fun _ _ _ hb hc => (Step.diamond hb hc).imp fun _ h => ⟨h.1, h.2.to_reflTransGen⟩)
@@ -521,24 +523,24 @@ theorem OmegaReduct.not_isGroundConst {σ : Ground} {t : Tm [] (.base σ)} (ht :
     ¬ IsGroundConst t := by
   rcases ht with rfl | rfl <;> nofun
 
-/-- **`Ω` diverges.** The program `Ω_σ = Y_σ (λx. x)` of ground type has no value: it reduces only
-to `(λx. x) Ω_σ` and back. (A stuck program such as `(-1) k_0` also has no value, but it does not
-reduce at all.) -/
+/-- **`Ω` diverges.** The program `Ω_σ = Y_σ (λx. x)` of ground type has no value. -/
 theorem not_evalPA_omega {σ : Ground} (c : Program σ) : ¬ EvalPA (omega (.base σ)) c :=
+  -- Every reduct of `Ω_σ` is `Ω_σ` or `(λx. x) Ω_σ` (`OmegaReduct`), and neither is a constant.
   not_evalPA_of_invariant OmegaReduct (Or.inl rfl) (fun _ _ ht h => ht.step h)
     (fun _ ht => ht.not_isGroundConst) c
 
 /-- The terms that `V ff Ω` reduces to, where `V` is parallel or. -/
-def ParallelOrFFOmegaReduct (t : Tm [] Ty.o) : Prop :=
+private def ParallelOrFFOmegaReduct (t : Tm [] Ty.o) : Prop :=
   t = app (app parallelOr ff) (omega Ty.o) ∨
     t = app (lam (app (app (app (pcond .o) ff) tt) (var .zero))) (omega Ty.o) ∨
     (∃ w, OmegaReduct w ∧ t = app (app (app (pcond .o) ff) tt) w) ∨ OmegaReduct t
 
-/-- **Parallel or with `ff` and a divergent argument diverges.** `V ff Ω` has no value: it reduces
-to `:⊃ ff tt Ω`, whose only reducts come from reducing `Ω` or from the rule `:⊃ ff M N → N`,
-which returns `Ω`. -/
+/-- **Parallel or with `ff` and a divergent argument diverges.** `V ff Ω` has no value, where `V`
+is parallel or. -/
 theorem not_evalPA_parallelOr_ff_omega (c : Program .o) :
     ¬ EvalPA (app (app parallelOr ff) (omega Ty.o)) c := by
+  -- Every reduct of `V ff Ω` is among `ParallelOrFFOmegaReduct`: it reduces to `:⊃ ff tt Ω`,
+  -- whose reducts come from reducing `Ω` or from `:⊃ ff M N → N`, which returns `Ω`.
   refine not_evalPA_of_invariant ParallelOrFFOmegaReduct (Or.inl rfl) ?_ ?_ c
   · rintro t u (rfl | rfl | ⟨w, hw, rfl⟩ | ht) h
     · cases h with
@@ -565,7 +567,7 @@ theorem not_evalPA_parallelOr_ff_omega (c : Program .o) :
     · exact ht.not_isGroundConst
 
 /-- The terms that `(λp q. ⊃ p tt q) Ω tt` reduces to. -/
-def SequentialOrOmegaTTReduct (t : Tm [] Ty.o) : Prop :=
+private def SequentialOrOmegaTTReduct (t : Tm [] Ty.o) : Prop :=
   t = app (app sequentialOr (omega Ty.o)) tt ∨
     t = app (lam (app (app (app (cond .o) (omega Ty.o)) tt) (var .zero))) tt ∨
     ∃ w, OmegaReduct w ∧ t = app (app (app (cond .o) w) tt) tt
@@ -614,7 +616,8 @@ every variable of `Γ` is sent to some variable around each occurrence. The othe
 build terms around the holes: a term without holes, an abstraction, and an application.
 (Plotkin, *LCF considered as a programming language*, Section 2, contexts `C[·, …, ·]`.) -/
 inductive Ctx (Γ : List Ty) (A : Ty) : List Ty → Ty → Type where
-  /-- An occurrence of the hole, in the context `Δ`, with the variables of `Γ` captured by `ρ`. -/
+  /-- An occurrence of the hole, in the context `Δ`; `ρ` renames the variables of `Γ` into the
+  scope at this occurrence, where they may refer to surrounding binders or remain free in `Δ`. -/
   | hole {Δ : List Ty} (ρ : Ren Γ Δ) (hρ : RenInjective ρ) : Ctx Γ A Δ A
   /-- A term without holes. -/
   | term {Δ : List Ty} {B : Ty} : Tm Δ B → Ctx Γ A Δ B
@@ -624,8 +627,9 @@ inductive Ctx (Γ : List Ty) (A : Ty) : List Ty → Ty → Type where
   | app {Δ : List Ty} {B C : Ty} : Ctx Γ A Δ (B ⇒ C) → Ctx Γ A Δ B → Ctx Γ A Δ C
 
 /-- **Filling the holes of a context** with a term `M`, written `C[M]`: each occurrence of the hole
-becomes `M` with its variables renamed as the occurrence says, so that they are captured by the
-binders around it. -/
+becomes `M` with its variables renamed into the scope at that occurrence, as the occurrence says.
+They may refer to binders around the occurrence or remain free in the output context; only for a
+closing context, with output context `[]`, are all of them captured. -/
 def Ctx.plug {Γ : List Ty} {A : Ty} : {Δ : List Ty} → {B : Ty} → Ctx Γ A Δ B → Tm Γ A → Tm Δ B
   | _, _, .hole ρ _, t => t.rename ρ
   | _, _, .term s, _ => s
@@ -635,8 +639,10 @@ def Ctx.plug {Γ : List Ty} {A : Ty} : {Δ : List Ty} → {B : Ty} → Ctx Γ A 
 /-- **The operational preorder of PCF with the parallel conditional.** For terms `M` and `N` of the
 same type in the same context, `M ⊑_PA N` when for every context `C` such that `C[M]` and `C[N]`
 are programs, `Eval_PA (C[M]) = c` implies `Eval_PA (C[N]) = c`. The contexts are those of `Ctx`:
-any number of holes, under any binders. (Plotkin, *LCF considered as a programming language*,
-Section 4, for the language `L_PA`.) -/
+any number of holes, under any binders, filled simultaneously, with a separately chosen injective
+renaming at each occurrence. This is a variant of Plotkin's test (*LCF considered as a programming
+language*, Section 4, for the language `L_PA`), which replaces one term by the other in a program
+context `C[·]`; no equivalence of the two is proved here. -/
 def ApproxPA {Γ : List Ty} {A : Ty} (M N : Tm Γ A) : Prop :=
   ∀ (σ : Ground) (C : Ctx Γ A [] (.base σ)) (c : Program σ),
     EvalPA (C.plug M) c → EvalPA (C.plug N) c

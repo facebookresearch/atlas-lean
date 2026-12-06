@@ -50,7 +50,9 @@ abbrev Ty.o : Ty := .base .o
 /-- The ground type `ι` of natural numbers. -/
 abbrev Ty.ι : Ty := .base .ι
 
-/-- **Variables.** Typed de Bruijn variables over the types of PCF. -/
+/-- **Variables.** Typed de Bruijn variables over the types of PCF: `zero : Var (A :: Γ) A` is the
+newest variable, and `succ x : Var (B :: Γ) A` is the variable `x : Var Γ A` of the older
+context. -/
 abbrev Var := @Stlc.Var Ground
 
 /-- **Terms of PCF with the parallel conditional.** The intrinsically typed terms of `L_PA` of type
