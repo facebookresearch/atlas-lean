@@ -8,7 +8,7 @@ $$
 t_{\mathrm{mix}}^{(n)}(\varepsilon) \ge \bigl(t_{\mathrm{rel}}^{(n)} - 1\bigr) \log\left(\frac{1}{2\varepsilon}\right),
 $$
 
-total-variation cutoff necessarily implies the product condition (although it is not sufficient for general reversible chains without extra structure).
+total-variation cutoff necessarily implies the product condition.
 
 ## Depends on
 
