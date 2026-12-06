@@ -8,4 +8,5 @@ An assembled contig carries several gene-level taxonomic annotations, often scat
 - [Consistent](consistent.md)
 - [Is Reduction](is-reduction.md)
 - [Is Majority](is-majority.md)
+- [Exists minimal Entropy majority subtree reduction](exists-minimal-entropy-majority-subtree.md)
 - [Minimal-entropy reduction to an alpha-majority on a taxonomy tree](minimal-entropy-reduction-to-an-alpha-majority-on-a-taxonomy-tree.md)

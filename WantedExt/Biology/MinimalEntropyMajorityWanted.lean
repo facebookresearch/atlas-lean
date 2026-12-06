@@ -25,7 +25,8 @@ noncomputable def multiplicity {X : Type*} {N : ℕ} (A : Fin N → X) (z : X) :
   classical
   exact (Finset.univ.filter fun i => A i = z).card
 
-/-- Empirical probability of a taxon in the annotation tuple. -/
+/-- The empirical probability of `z` in `A`: the multiplicity of `z` divided by the tuple length
+`N` (`0` for the empty tuple). -/
 noncomputable def empiricalProbability {X : Type*} {N : ℕ}
     (A : Fin N → X) (z : X) : ℝ :=
   (multiplicity A z : ℝ) / (N : ℝ)
@@ -54,10 +55,12 @@ all consistent ancestor reductions having an `α`-majority. An optimum collapses
 annotations in the subtree of its majority taxon to that taxon and leaves every annotation
 outside the subtree unchanged.
 
-The ancestor order has the root below every node, and the ancestors of each node form a
-chain. The subtree at `x` consists of nodes `z` with `x ≤ z`. Entropy uses natural logarithms
-and finite annotation support. The bounds `1 / 2 < α ≤ 1` are the range in Definition 1;
-`N > 0` ensures a nonempty empirical distribution.
+Hanson et al. work on the finite NCBI taxonomy tree; here the ancestor order is any partial
+order with the root below every node in which the ancestors of each node form a chain. The
+subtree at `x` consists of nodes `z` with `x ≤ z`. Entropy uses natural logarithms and finite
+annotation support. The bounds `1 / 2 < α ≤ 1` are the range Hanson et al. give in Section 2.1
+after Definition 2; `N > 0` ensures a nonempty empirical distribution. Hanson et al. state
+Proposition 1 for an arbitrary annotation tuple; this statement assumes the tuple consistent.
 
 Source: N. W. Hanson, K. M. Konwar and S. J. Hallam, "LCA*: an entropy-based measure for
 taxonomic assignment within assembled metagenomes", Bioinformatics 32 (2016), 3535–3542,
