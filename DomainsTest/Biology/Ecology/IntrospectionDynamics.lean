@@ -26,8 +26,9 @@ import Mathlib.Tactic.NormNum
   Press–Dyson matrix vanishes.
 * At `β = 0` every switch has probability `1/2`; a constant path has time average equal to its
   payoff; the kernel for a memory-one player against a reactive player at `β = 100` is a Markov
-  kernel; and the uniform frequency vector is a rest point of the memory dynamics for a constant
-  payoff matrix.
+  kernel; from ALLD (unconditional) against Tit-for-Tat (reactive) the step stays in `U × R`
+  with probability one; and the uniform frequency vector is a rest point of the memory dynamics
+  for a constant payoff matrix.
 -/
 
 open MeasureTheory ProbabilityTheory Matrix
@@ -125,6 +126,13 @@ example (b c : ℝ) (i : Fin 2) (x : (Fin 4 → ℝ) × (Fin 4 → ℝ)) :
 
 example : IsMarkovKernel (introspectionDynamics 1 (1 / 2) 100 ![0, 1]) :=
   isMarkovKernel_introspectionDynamics _ _ _ _
+
+-- An unconditional player using ALLD against a reactive player using Tit-for-Tat.
+example : introspectionDynamics 1 (1 / 2) 100 ![2, 1] (![0, 0, 0, 0], ![1, 0, 1, 0])
+    (introspectionDynamics.memorySpace 2 ×ˢ introspectionDynamics.memorySpace 1)ᶜ = 0 :=
+  introspectionDynamics_memorySpace_compl 1 (1 / 2) 100 ![2, 1]
+    ⟨fun i => by fin_cases i <;> norm_num, rfl, rfl, rfl⟩
+    ⟨fun i => by fin_cases i <;> norm_num, rfl, rfl⟩
 
 example : introspectionDynamics.IsMemoryDynamics (Matrix.of fun _ _ => 1)
     (fun _ => ![1 / 3, 1 / 3, 1 / 3]) := by
