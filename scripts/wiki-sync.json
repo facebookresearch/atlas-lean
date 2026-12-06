@@ -127534,6 +127534,7 @@
 "MetaMathlibExt.QuadratureRule.ExactUpTo": "9c19af8064f799bb",
 "MetaMathlibExt.QuadratureRule.eval": "e9da16947ddf03a0",
 "MetaMathlibExt.QuadratureRule.exactUpTo_iff_moments": "be8acfd371365b6b",
+"MetaMathlibExt.QuadratureRule.specification": "33688ac2d1e53183",
 "MetaMathlibExt.QuadratureWeight": "b864709b9957fa5a",
 "MetaMathlibExt.QuadratureWeight.integrable_eval_mul_weight": "c4d094fdcb19b349",
 "MetaMathlibExt.QuadratureWeight.integrable_mul_weight_of_continuousOn": "db093e3175a191ad",
