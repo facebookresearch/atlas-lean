@@ -391,9 +391,20 @@ def resolutionHomologyMapData (n : ℕ) :
     have hcycle : cycleHom.{w} Z J n (resolutionCyclesMap.{w} Z I J φ n x) =
         cycleHom.{w} Z I n x ≫ φ.hom.f n :=
       cycleHom_resolutionCyclesMap.{w} Z I J φ n x
-    rw [hcycle]
-    exact I.extMk_comp_mk₀ (cycleHom.{w} Z I n x) (n + 1) rfl
-      (cycleHom_condition.{w} Z I n x) φ
+    have hcomp :
+        (cycleHom.{w} Z I n x ≫ φ.hom.f n) ≫ J.cocomplex.d n (n + 1) = 0 := by
+      rw [← hcycle]
+      exact cycleHom_condition.{w} Z J n (resolutionCyclesMap.{w} Z I J φ n x)
+    let P := {a : Z ⟶ J.cocomplex.X n // a ≫ J.cocomplex.d n (n + 1) = 0}
+    let reader : P → Ext.{w} Z Y' n := fun z ↦ J.extMk z.val (n + 1) rfl z.property
+    let z₀ : P :=
+      ⟨cycleHom.{w} Z J n (resolutionCyclesMap.{w} Z I J φ n x),
+        cycleHom_condition.{w} Z J n (resolutionCyclesMap.{w} Z I J φ n x)⟩
+    let z₁ : P := ⟨cycleHom.{w} Z I n x ≫ φ.hom.f n, hcomp⟩
+    have hz : z₀ = z₁ := Subtype.ext hcycle
+    have hmk := congrArg reader hz
+    exact (I.extMk_comp_mk₀ (cycleHom.{w} Z I n x) (n + 1) rfl
+      (cycleHom_condition.{w} Z I n x) φ).trans hmk.symm
 
 /-- The actual derived coefficient map commutes with the small
 resolution-to-Ext comparison. -/

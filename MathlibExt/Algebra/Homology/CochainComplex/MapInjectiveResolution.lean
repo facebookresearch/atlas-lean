@@ -158,8 +158,9 @@ theorem mapInjectiveResolution_inverse_augmentation {Y : C}
         (F.mapDerivedCategoryFactors.inv.app I.cochainComplex ≫
           F.mapDerivedCategory.map (CategoryTheory.inv (DerivedCategory.Q.map I.ι'))) = _
     rw [← Category.assoc, hnat, Category.assoc, ← F.mapDerivedCategory.map_comp]
-    simp only [IsIso.hom_inv_id, Functor.map_id, Category.comp_id,
-      IsIso.hom_inv_id_assoc]
+    simp only [IsIso.hom_inv_id, Functor.map_id, IsIso.hom_inv_id_assoc]
+    exact Category.comp_id
+      (F.mapDerivedCategoryFactors.inv.app ((CochainComplex.singleFunctor C 0).obj Y))
   rw [← Category.assoc, htransport, Category.assoc,
     F.mapDerivedCategoryFactors_inv_app_mapDerivedCategorySingleFunctor_hom_app]
   apply (cancel_epi (DerivedCategory.Q.map a)).1
@@ -221,7 +222,8 @@ theorem mapInjectiveResolution_Qh_reader {Y : C}
         (F.mapInjectiveResolutionTo I J)))
     (F.mapDerivedCategoryFactorsh_hom_app I.cochainComplex)
   rw [hiQ] at hfactor
-  simp only [Category.assoc, Category.comp_id] at hfactor
+  simp only [Category.assoc] at hfactor
+  rw [Category.id_comp] at hfactor
   change F.mapDerivedCategoryFactorsh.hom.app
       ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I.cochainComplex) ≫
         DerivedCategory.Qh.map
