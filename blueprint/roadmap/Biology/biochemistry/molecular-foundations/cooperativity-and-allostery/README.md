@@ -7,3 +7,7 @@ Multisite binding: the Adair binding polynomial, the logarithmic-derivative iden
 - [Hill slope as a ratio of occupancy variances](hill-slope-as-variance-ratio.md)
 - [Monod–Wyman–Changeux concerted allosteric model](mwc-concerted-allosteric-model.md)
 - [Limiting behaviour of the MWC model](limiting-behaviour-of-the-mwc-model.md)
+- [Strictly positive cooperativity of the Monod–Wyman–Changeux model](mwc-positive-cooperativity-theorem.md)
+- [Koshland–Némethy–Filmer sequential allosteric model](knf-sequential-allosteric-model.md)
+- [Cooperativity sign criterion and Hill coefficient of the KNF dimer](knf-dimer-cooperativity-sign-criterion.md)
+- [Wyman linkage reciprocity and heterotropic MWC allostery](wyman-linkage-and-heterotropic-allostery.md)

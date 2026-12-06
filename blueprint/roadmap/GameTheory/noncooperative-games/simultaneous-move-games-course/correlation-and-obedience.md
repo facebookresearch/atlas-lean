@@ -23,7 +23,9 @@ After this unit you can:
 A **recommendation law** is any probability distribution $\psi$ on pure profiles. Nothing requires it to be independent, and nothing yet requires it to be obeyed.
 
 Player $i$, told to play $j$, compares obeying with switching to $k$. The **unconditional obedience inequality** for $(i, j, k)$ is
+
 $$\sum_{s :\ s_i = j} \psi(s)\, \big[u_i(k, s_{-i}) - u_i(s)\big] \le 0.$$
+
 $\psi$ is a **correlated equilibrium** if this holds for every player $i$ and all actions $j, k \in A_i$ (Hart and Mas-Colell 2000, §2, inequality (2.1b); Osborne and Rubinstein, §3.3).
 
 - If $\psi_i(j) = \Pr(s_i = j) > 0$, dividing by it gives the conditional form: told $j$, the expected gain from switching to $k$, given the recommendation, is at most 0.

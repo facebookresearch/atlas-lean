@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.MachineLearning.Bandit.DivergenceDecomposition
-import CSLibExtTest.MachineLearning.Bandit.CanonicalModelTests
+public import CSLibExtTest.MachineLearning.Bandit.CanonicalModelTests
 
 /-!
 # Tests for the divergence decomposition for stochastic bandits
@@ -44,9 +44,10 @@ theorem klDiv_dirac_zero_one : klDiv (Measure.dirac (0 : ℝ)) (Measure.dirac 1)
   have h0 := h (s := {0}) (by simp)
   simp at h0
 
+-- Public, for the tests of the Lai–Robbins lower bound.
 /-- Under the policy that always pulls arm `a`, round `t + 1` chooses arm `i` with probability `1`
 if `i = a` and `0` otherwise. -/
-theorem canonicalLaw_constPolicy_apply {k n : ℕ} (ν : StochasticBandit k) (a i : Fin k)
+public theorem canonicalLaw_constPolicy_apply {k n : ℕ} (ν : StochasticBandit k) (a i : Fin k)
     (t : Fin n) :
     canonicalLaw ν (constPolicy a) n {h | (h t).1 = i} = if i = a then 1 else 0 := by
   have hi : MeasurableSet {p : History k t × Fin k | p.2 = i} :=
