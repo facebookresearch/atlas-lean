@@ -15,8 +15,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 import MathlibExt.Analysis.CStarAlgebra.KadisonSinger.MSS
 import MathlibExt.Analysis.CStarAlgebra.KadisonSinger.RealStable
-import Mathlib.Combinatorics.SimpleGraph.Bipartite
-import Mathlib.Combinatorics.SimpleGraph.Sum
+import MathlibExt.Combinatorics.SimpleGraph.TwoLift
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -335,15 +334,22 @@ private noncomputable def signingValue (s : Fin 2) : ℝ := if s = 0 then 1 else
 private lemma signingValue_zero : signingValue 0 = 1 := by simp [signingValue]
 private lemma signingValue_one : signingValue 1 = -1 := by norm_num [signingValue]
 
-private noncomputable def signedAdj (s : Fin m → Fin 2) : Matrix V V ℝ :=
-  fun v w ↦ if h : G.Adj v w then signingValue (s (indexOfEdge e h)) else 0
+-- The polynomial argument uses numbered edges; the graph API indexes signs by the edges themselves.
+private def edgeSigning (s : Fin m → Fin 2) : G.EdgeLabeling (Fin 2) :=
+  s ∘ e.symm
 
-omit [DecidableEq V] [Fintype V] [DecidableRel G.Adj] in
-private lemma indexOfEdge_symm {v w : V} (h : G.Adj v w) :
-    indexOfEdge e h.symm = indexOfEdge e h := by
-  unfold indexOfEdge
-  congr 1
-  exact Subtype.ext Sym2.eq_swap
+private noncomputable abbrev signedAdj (s : Fin m → Fin 2) : Matrix V V ℝ :=
+  (edgeSigning e s).signedAdjMatrix
+
+omit [DecidableEq V] [Fintype V] in
+private lemma signedAdj_apply (s : Fin m → Fin 2) (v w : V) :
+    signedAdj e s v w = if h : G.Adj v w then signingValue (s (indexOfEdge e h)) else 0 := by
+  change (edgeSigning e s).signedAdjMatrix v w = _
+  rw [(edgeSigning e s).signedAdjMatrix_apply]
+  by_cases h : G.Adj v w
+  · rw [dite_eq_left h, dite_eq_left h]
+    rfl
+  · rw [dite_eq_right h, dite_eq_right h]
 
 private noncomputable def edgeVector (i : Fin m) (b : Fin 2) (v : V) : ℂ :=
   let endpoints := (e i).val.out
@@ -380,11 +386,11 @@ private lemma sum_edgeOuter (s : Fin m → Fin 2) {d : ℕ} (hG : G.IsRegularOfD
     simp only [ite_true, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one]
     change ((edgeIndices e v).card : ℂ) = _
     rw [card_edgeIndices, hG v]
-    simp [signedAdj, Matrix.natCast_apply]
+    simp [signedAdj_apply, Matrix.natCast_apply]
   · simp only [hvw, ite_false, Matrix.scalar_apply, Matrix.diagonal_apply, add_zero]
     by_cases ha : G.Adj v w
     · rw [Finset.sum_eq_single (indexOfEdge e ha)]
-      · simp [indexOfEdge_spec, signedAdj, ha]
+      · simp [indexOfEdge_spec, signedAdj_apply, ha]
       · intro i _ hi
         rw [ite_eq_right]
         rintro ⟨hv, hw⟩
@@ -401,7 +407,7 @@ private lemma sum_edgeOuter (s : Fin m → Fin 2) {d : ℕ} (hG : G.IsRegularOfD
         change s(v, w) ∈ G.edgeSet
         rw [← h]
         exact (e i).prop
-      simp [hi, signedAdj, ha]
+      simp [hi, signedAdj_apply, ha]
 
 private noncomputable def meanOuter (i : Fin m) : Matrix V V ℂ :=
   ∑ b : Fin 2, (1 / 2 : ℝ) • edgeOuter e i b
@@ -548,89 +554,53 @@ private lemma isRoot_neg_of_supported {A : Matrix V V ℝ} (c : G.Coloring (Fin 
       ring]
   rw [Matrix.det_neg, ht, mul_zero]
 
-private def signSubgraph (s : Fin m → Fin 2) (positive : Prop) [Decidable positive] :
-    SimpleGraph V where
-  Adj v w := ∃ h : G.Adj v w, (s (indexOfEdge e h) = 0 ↔ positive)
-  symm.symm v w := by
-    rintro ⟨h, hsign⟩
-    exact ⟨h.symm, by rwa [indexOfEdge_symm]⟩
-  loopless.irrefl v := fun ⟨h, _⟩ ↦ G.loopless.irrefl v h
+-- Sum indices keep the two sheets as matrix blocks for the characteristic-polynomial proof.
+private def sumSheets : V ⊕ V ≃ V × Fin 2 where
+  toFun := Sum.elim (fun v ↦ (v, 0)) (fun v ↦ (v, 1))
+  invFun a := if a.2 = 0 then Sum.inl a.1 else Sum.inr a.1
+  left_inv a := by cases a <;> simp
+  right_inv := by
+    rintro ⟨v, i⟩
+    fin_cases i <;> rfl
 
-private instance signSubgraphDecidableAdj (s : Fin m → Fin 2) (positive : Prop)
-    [Decidable positive] : DecidableRel (signSubgraph e s positive).Adj :=
-  fun v w ↦ inferInstanceAs (Decidable (∃ h : G.Adj v w,
-    (s (indexOfEdge e h) = 0 ↔ positive)))
+private abbrev twoLift (s : Fin m → Fin 2) : SimpleGraph (V ⊕ V) :=
+  (edgeSigning e s).twoLift.comap sumSheets
 
 omit [DecidableEq V] [Fintype V] in
-private lemma adjMatrix_signSubgraph_add (s : Fin m → Fin 2) :
-    (signSubgraph e s True).adjMatrix ℝ + (signSubgraph e s False).adjMatrix ℝ =
+private lemma adjMatrix_labelGraph_add (s : Fin m → Fin 2) :
+    ((edgeSigning e s).labelGraph 0).adjMatrix ℝ + ((edgeSigning e s).labelGraph 1).adjMatrix ℝ =
       G.adjMatrix ℝ := by
   ext v w
+  simp only [Matrix.add_apply, SimpleGraph.adjMatrix_apply,
+    SimpleGraph.EdgeLabeling.labelGraph_adj]
   by_cases ha : G.Adj v w
-  · by_cases hb : s (indexOfEdge e ha) = 0 <;>
-      simp [signSubgraph, SimpleGraph.adjMatrix_apply, ha, hb]
-  · simp [signSubgraph, SimpleGraph.adjMatrix_apply, ha]
-
-omit [DecidableEq V] [Fintype V] in
-private lemma adjMatrix_signSubgraph_sub (s : Fin m → Fin 2) :
-    (signSubgraph e s True).adjMatrix ℝ - (signSubgraph e s False).adjMatrix ℝ =
-      signedAdj e s := by
-  ext v w
-  by_cases ha : G.Adj v w
-  · by_cases hb : s (indexOfEdge e ha) = 0 <;>
-      simp [signSubgraph, SimpleGraph.adjMatrix_apply, ha, hb, signedAdj, signingValue]
-  · simp [signSubgraph, SimpleGraph.adjMatrix_apply, ha, signedAdj]
-
-private def twoLift (s : Fin m → Fin 2) : SimpleGraph (V ⊕ V) :=
-  (signSubgraph e s True).sum (signSubgraph e s True) ⊔
-    (signSubgraph e s False).bipartiteDoubleCover
-
-omit [DecidableEq V] [Fintype V] [DecidableRel G.Adj] in
-private lemma twoLift_adj_iff (s : Fin m → Fin 2) (a b : V ⊕ V) :
-    (twoLift e s).Adj a b ↔
-      (signSubgraph e s (a.isLeft = b.isLeft)).Adj (Sum.elim id id a) (Sum.elim id id b) := by
-  cases a <;> cases b <;> simp [twoLift, signSubgraph]
-
-private instance twoLiftDecidableAdj (s : Fin m → Fin 2) : DecidableRel (twoLift e s).Adj :=
-  fun a b ↦ decidable_of_iff _ (twoLift_adj_iff e s a b).symm
+  · change (if ∃ h : G.Adj v w, s (indexOfEdge e h) = 0 then (1 : ℝ) else 0) +
+        (if ∃ h : G.Adj v w, s (indexOfEdge e h) = 1 then 1 else 0) = _
+    by_cases hb : s (indexOfEdge e ha) = 0
+    · simp [ha, hb]
+    · simp [ha, Fin.eq_one_of_ne_zero _ hb]
+  · simp [ha]
 
 omit [DecidableEq V] [Fintype V] in
 private lemma adjMatrix_twoLift (s : Fin m → Fin 2) :
     (twoLift e s).adjMatrix ℝ = fromBlocks
-      ((signSubgraph e s True).adjMatrix ℝ) ((signSubgraph e s False).adjMatrix ℝ)
-      ((signSubgraph e s False).adjMatrix ℝ) ((signSubgraph e s True).adjMatrix ℝ) := by
-  ext (v | v) (w | w) <;> simp only [Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂,
-    Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂, SimpleGraph.adjMatrix_apply] <;>
-    simp [twoLift]
+      (((edgeSigning e s).labelGraph 0).adjMatrix ℝ)
+      (((edgeSigning e s).labelGraph 1).adjMatrix ℝ)
+      (((edgeSigning e s).labelGraph 1).adjMatrix ℝ)
+      (((edgeSigning e s).labelGraph 0).adjMatrix ℝ) := by
+  ext (v | v) (w | w) <;> rfl
 
 omit [DecidableEq V] [Fintype V] [DecidableRel G.Adj] in
-private lemma colorable_twoLift (s : Fin m → Fin 2) (c : G.Colorable 2) :
-    (twoLift e s).Colorable 2 := by
-  obtain ⟨c⟩ := c
-  refine ⟨SimpleGraph.Coloring.mk (Sum.elim c c) ?_⟩
-  intro a b h
-  have hbase := ((twoLift_adj_iff e s a b).mp h).1
-  cases a <;> cases b <;> exact c.valid hbase
+private lemma colorable_twoLift (s : Fin m → Fin 2) (h : G.Colorable 2) :
+    (twoLift e s).Colorable 2 :=
+  (SimpleGraph.colorable_congr (SimpleGraph.Iso.comap sumSheets (edgeSigning e s).twoLift)).mpr
+    ((edgeSigning e s).isBipartite_twoLift h)
 
 omit [DecidableEq V] in
-private lemma regular_twoLift (s : Fin m → Fin 2) {d : ℕ} (hG : G.IsRegularOfDegree d) :
-    (twoLift e s).IsRegularOfDegree d := by
-  intro a
-  have h := (twoLift e s).adjMatrix_mulVec_const_apply (α := ℝ) (a := 1) (v := a)
-  rw [adjMatrix_twoLift e s, fromBlocks_mulVec] at h
-  have h' (v : V) := congrFun (congrArg (fun A : Matrix V V ℝ ↦
-    A *ᵥ Function.const V 1) (adjMatrix_signSubgraph_add e s)) v
-  simp only [Matrix.add_mulVec, Pi.add_apply,
-    SimpleGraph.adjMatrix_mulVec_const_apply_of_regular hG, mul_one] at h'
-  simp only [SimpleGraph.adjMatrix_mulVec_const_apply, mul_one] at h'
-  have hx : (((twoLift e s).degree a : ℕ) : ℝ) = (d : ℝ) := by
-    cases a with
-    | inl v => simpa [h' v] using h.symm
-    | inr v =>
-      have hv := h' v
-      rw [add_comm] at hv
-      simpa [hv] using h.symm
-  exact_mod_cast hx
+private lemma regular_twoLift (s : Fin m → Fin 2) {d : ℕ} (h : G.IsRegularOfDegree d) :
+    (twoLift e s).IsRegularOfDegree d := fun a ↦
+  ((SimpleGraph.Iso.comap sumSheets (edgeSigning e s).twoLift).degree_eq a).symm.trans
+    ((edgeSigning e s).isRegularOfDegree_twoLift h (sumSheets a))
 
 end GraphPolynomial
 
@@ -655,8 +625,8 @@ private lemma charpoly_fromBlocks_symm {V : Type*} [Fintype V] [DecidableEq V]
 private lemma charpoly_twoLift {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {m : ℕ} (e : Fin m ≃ G.edgeSet) (s : Fin m → Fin 2) :
     ((twoLift e s).adjMatrix ℝ).charpoly = (G.adjMatrix ℝ).charpoly * (signedAdj e s).charpoly := by
-  rw [adjMatrix_twoLift e s, charpoly_fromBlocks_symm, adjMatrix_signSubgraph_add e s,
-    adjMatrix_signSubgraph_sub e s]
+  rw [adjMatrix_twoLift e s, charpoly_fromBlocks_symm, adjMatrix_labelGraph_add e s]
+  rfl
 
 -- This factorization records the multiplicities of the exceptional eigenvalues.
 open Polynomial in
@@ -755,7 +725,8 @@ private lemma ramanujanCharpoly_twoLift {V : Type*} [Fintype V] [DecidableEq V] 
     · have hroot := (mem_roots (signedAdj e s).charpoly_monic.ne_zero).mp ht
       rw [abs_le]
       refine ⟨?_, hs t hroot⟩
-      have hneg := hs (-t) (isRoot_neg_of_supported c (fun v w hw ↦ by simp [signedAdj, hw]) hroot)
+      have hneg := hs (-t) (isRoot_neg_of_supported c
+        (fun v w hw ↦ by simp [signedAdj_apply, hw]) hroot)
       linarith
 
 open Classical in
