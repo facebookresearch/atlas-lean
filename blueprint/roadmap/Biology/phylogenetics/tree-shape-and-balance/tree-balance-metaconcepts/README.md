@@ -13,7 +13,6 @@ Families of tree shape statistics of the form $\Phi^{Seq}_f(T)=\sum_i f(Seq(T)_i
 - [Clade Size](clade-size.md)
 - [Tree Shape](tree-shape.md)
 - [Clade size metaconcept](clade-size-metaconcept.md)
-- [Clade Size Metaconcept](clade-size-metaconcept-2.md)
 - [The caterpillar maximizes the clade size metaconcept on arbitrary trees](csm-caterpillar-maximizes.md)
 - [Maximum value of the clade size metaconcept](csm-maximum-value.md)
 - [Affine clade size metaconcepts and the Sackin index](csm-affine-and-sackin.md)
@@ -24,3 +23,4 @@ Families of tree shape statistics of the form $\Phi^{Seq}_f(T)=\sum_i f(Seq(T)_i
 - [The caterpillar uniquely maximizes convex leaf depth metaconcepts](ldm-caterpillar-maximizes-convex.md)
 - [Binary minimizers of convex leaf depth metaconcepts are the Sackin minimizers](ldm-sackin-minimizers-convex.md)
 - [The star tree minimizes increasing leaf depth metaconcepts](ldm-star-minimizes.md)
+- [Clade Size Metaconcept](clade-size-metaconcept-2.md)
