@@ -13,14 +13,6 @@ The substitution $\sigma$ is *consistent on* a $\mathcal{C}_\sigma$-covered patt
 
 Consistency makes the relative positions of the translated images independent of the paths used; for a non-overlapping substitution these images then form a pattern, so the image of a covered pattern is well defined up to translation (Section 2.5 of the source). For a two-dimensional *domino-complete* substitution, one whose starting patterns are all possible dominoes, consistency is decidable: it holds if and only if it holds on every $2 \times 2$ pattern (Theorem 4.1). For a consistent two-dimensional domino-complete substitution, non-overlapping is decidable by checking finitely many systems of linear equations over the integers (Theorem 4.4), although overlaps can first appear on arbitrarily wide patterns (Example 4.6).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - T. Jolivet and J. Kari, "Consistency of multidimensional combinatorial substitutions", *Theoretical Computer Science* 454:178–188, 2012, doi:[10.1016/j.tcs.2012.03.050](https://doi.org/10.1016/j.tcs.2012.03.050); numbering of arXiv:1112.1841v2: Section 2 (cells and patterns, substitutions, paths, covers and image vectors, consistency and non-overlapping) and Section 4 (decidability for domino-complete substitutions).

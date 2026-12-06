@@ -26499,6 +26499,7 @@
   "WantedExt/Statistics/OptimalCircleEmbeddingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
   "WantedExt/TheoryOfComputation/BusyBeaverWanted": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
   "WantedExt/TheoryOfComputation/CoCStrongNormalizationWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Calculus of constructions"},
+  "WantedExt/TheoryOfComputation/CombinatorialSubstitutionWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Wang tiles"},
   "WantedExt/TheoryOfComputation/IntegerMultiplicationWanted": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Integer multiplication in time O(n log n)"},
   "WantedExt/TheoryOfComputation/RealClosedFieldQEWanted": {"to": "Logic/model-theory", "title": "Quantifier elimination for real closed fields"},
   "WantedExt/TheoryOfComputation/UniqueGamesConjectureWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Pcp constructions"},
