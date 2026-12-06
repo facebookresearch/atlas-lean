@@ -14,7 +14,7 @@ public import Mathlib.Probability.IdentDistrib
 
 @[expose] public section
 
-namespace WantedExt.Biology.TruncatedOrderEpistasisWanted
+namespace Domains.Biology.PopulationGenetics.TruncatedOrderEpistasis
 
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators
@@ -55,4 +55,4 @@ def IsTruncatedOrderEpistasisModel (L n : ℕ) {Ω : Type*} [MeasurableSpace Ω]
     (∀ᵐ ω ∂μ, ∀ s, 0 < KD ω s) ∧
     ∀ᵐ ω ∂μ, ∀ s, -Real.logb 10 (KD ω s) = interactionValue L n β s + ε s ω
 
-end WantedExt.Biology.TruncatedOrderEpistasisWanted
+end Domains.Biology.PopulationGenetics.TruncatedOrderEpistasis
