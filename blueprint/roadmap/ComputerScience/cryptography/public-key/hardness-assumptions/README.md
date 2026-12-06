@@ -75,4 +75,11 @@ The variable-time definitions use [exact fair-bit sampling with a running-time t
 
 - [Black-box constructions and oracle separations](black-box-constructions-and-oracle-separations.md)
 - [No relativizing construction of key agreement from one-way permutations](no-relativizing-construction-of-key-agreement.md)
+- [Bits](bits.md)
+- [Query](query.md)
+- [Program](program.md)
+- [Decode](decode.md)
+- [Black Box](black-box.md)
+- [Run](run.md)
+- [Success](success.md)
 - [Shoup's generic lower bound for discrete logarithms](shoup-s-generic-lower-bound-for-discrete.md)
