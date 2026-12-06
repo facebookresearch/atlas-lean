@@ -54,7 +54,8 @@ be a row-stochastic matrix over a finite type `S`, and `κ` a vector such that e
 with `u ≥ 0`, `∑_s u s = 1` and `u ᵥ* P = u` equals `κ`. Then every real vector `v` with
 `v ᵥ* P = v` equals `(∑_s v s) • κ`.
 
-Source: derived here. -/
+Source: derived here. Compare `MathlibExt.Probability.CesaroLimit.tendsto_inv_smul_sum_range_pow`,
+from which it also follows. -/
 theorem eq_smul_of_vecMul_eq_self [DecidableEq S] {P : Matrix S S ℝ}
     (hP : P ∈ rowStochastic ℝ S) {κ : S → ℝ}
     (huniq : ∀ v : S → ℝ, (∀ s, 0 ≤ v s) → ∑ s, v s = 1 → v ᵥ* P = v → v = κ)
