@@ -34,7 +34,7 @@ The unnormalized system (USA) is the spherical gradient ascent $\dot{x}_i = \nab
 A complete expansion formalizes the spherical dynamical-systems analysis of Geshkovski et al. (2025):
 
 1. **Well-posedness on $(\mathbb{S}^{d-1})^n$.** Verify that the projected vector field is smooth on the compact manifold $(\mathbb{S}^{d-1})^n$ and hence defines a unique global flow preserving $\|x_i(t)\|_2 = 1$.
-2. **Gradient-flow structure and Łojasiewicz convergence.** For the unnormalized system (USA), show $\dot{x}_i = \nabla_{x_i} E_\beta(x)$ on $(\mathbb{S}^{d-1})^n$ with the normalization $(2\beta n)^{-1}$ ($\beta > 0$) or $(2n)^{-1}$ ($\beta = 0$) above (Geshkovski et al., Remark 3.7) and prove convergence to critical points via the real-analytic Łojasiewicz inequality.
+2. **Gradient-flow structure and Łojasiewicz convergence.** For the unnormalized system (USA), show $\dot{x}_i = \nabla_{x_i} E_\beta(x)$ on $(\mathbb{S}^{d-1})^n$ with the normalization $(2\beta n)^{-1}$ ($\beta > 0$) or $(2n)^{-1}$ ($\beta = 0$) above (Geshkovski et al., Remark 3.7 for $\beta > 0$, and the energy $E_0$ of Appendix A for $\beta = 0$) and prove convergence to critical points via the real-analytic Łojasiewicz inequality.
 3. **Eliminating non-consensus equilibria for $d \ge 3$ and extreme $\beta$ (Theorems 4.3, 5.1, 6.1 and Lemma 6.4).** Prove open-hemisphere contraction, show that for $d \ge 3$ every non-consensus critical point is a strict saddle with an unstable direction, and apply the stable manifold theorem to obtain almost-everywhere consensus.
 
 ## Background
@@ -43,4 +43,4 @@ A complete expansion formalizes the spherical dynamical-systems analysis of Gesh
 
 ## Sources
 
-- B. Geshkovski, C. Letrouit, Y. Polyanskiy, and P. Rigollet, *A mathematical perspective on transformers*, Bulletin of the American Mathematical Society 62(3) (2025), 427–479, Sections 4–6 (Theorems 4.3, 5.1, 6.1 and Lemma 6.4). <https://doi.org/10.1090/bull/1863>
+- B. Geshkovski, C. Letrouit, Y. Polyanskiy, and P. Rigollet, *A mathematical perspective on transformers*, Bulletin of the American Mathematical Society 62(3) (2025), 427–479, Remark 3.7, Sections 4–6 (Theorems 4.3, 5.1, 6.1 and Lemma 6.4), and Appendix A (the energy $E_0$). <https://doi.org/10.1090/bull/1863>

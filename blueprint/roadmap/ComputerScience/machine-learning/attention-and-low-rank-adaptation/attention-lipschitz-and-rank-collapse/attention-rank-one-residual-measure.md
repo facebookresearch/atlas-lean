@@ -10,7 +10,7 @@ $$
 \operatorname{res}(X) = X - \mathbf{1} z_X^\top, \qquad z_X \in \arg\min_{z \in \mathbb{R}^d} \|X - \mathbf{1} z^\top\|_{1, \infty}.
 $$
 
-For a genuine matrix norm $\|\cdot\|$ on $\mathbb{R}^{n \times d}$, the residual for that norm is defined the same way, with $\|\cdot\|$ in place of $\|\cdot\|_{1, \infty}$.
+As a convention of this page, not stated in the source, for a matrix norm $\|\cdot\|$ on $\mathbb{R}^{n \times d}$ the residual for that norm is defined the same way, with $\|\cdot\|$ in place of $\|\cdot\|_{1, \infty}$.
 
 We have $\operatorname{res}(X) = 0$ if and only if all $n$ token rows of $X$ are identical ($x_1 = \dots = x_n$), i.e. $X$ has rank at most $1$ with constant columns. Moreover, for every row-stochastic attention matrix $P \in \mathbb{R}^{n \times n}$ ($P \mathbf{1} = \mathbf{1}$), $P(\mathbf{1} z^\top) = \mathbf{1} z^\top$, so the rank-one subspace $\{ \mathbf{1} z^\top : z \in \mathbb{R}^d \}$ is invariant under every self-attention head.
 

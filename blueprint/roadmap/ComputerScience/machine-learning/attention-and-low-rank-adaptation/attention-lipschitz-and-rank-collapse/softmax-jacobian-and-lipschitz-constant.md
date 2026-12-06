@@ -31,5 +31,3 @@ The map $p$ is $C^\infty$ on $\mathbb{R}^n$, and at every $z \in \mathbb{R}^n$ i
 ## Sources
 
 - H. Kim, G. Papamakarios, and A. Mnih, *The Lipschitz constant of self-attention*, Proceedings of the 38th International Conference on Machine Learning (ICML 2021), PMLR 139, 5562–5571, Appendix A (softmax Jacobian). <https://proceedings.mlr.press/v139/kim21i.html>
-- A. Beck, *First-Order Methods in Optimization*, MOS-SIAM Series on Optimization 25, SIAM (2017), Chapter 5, Example 5.15 (smoothness of log-sum-exp and softmax Hessian). <https://doi.org/10.1137/1.9781611974997>
-- R. A. Horn and C. R. Johnson, *Matrix Analysis* (2nd ed.), Cambridge University Press (2012), Theorem 6.1.1 (Gershgorin circle theorem). <https://doi.org/10.1017/CBO9781139020411>
