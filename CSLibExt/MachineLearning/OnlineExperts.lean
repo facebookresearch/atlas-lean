@@ -27,8 +27,8 @@ namespace Cslib.MachineLearning.OnlineExperts
 
 open Convexity MathlibExt.GameTheory.Regret
 
-/-- Full-information policy on a finite nonempty expert set: for every round and every possible
-history of bounded loss vectors, a probability distribution for the next decision. -/
+/-- Full-information policy: on a finite nonempty expert set `X`, a policy maps the `t` previous
+loss vectors, each in `[0,1]^X`, to a probability distribution on `X` for round `t`. -/
 abbrev Policy (X : Type*) [Fintype X] [Nonempty X] :=
   (t : ℕ) → (Fin t → X → Set.Icc (0 : ℝ) 1) → StdSimplex ℝ X
 
@@ -61,7 +61,8 @@ def leaders {X : Type*} [Fintype X] [Nonempty X]
     (loss : ℕ → X → Set.Icc (0 : ℝ) 1) (t : ℕ) : Set X :=
   {i | cumulativeLoss (fun (s : Fin t) a => (loss s.val a : ℝ)) i = bestLoss loss t}
 
-/-- At least one fixed expert attains the least cumulative loss, including at horizon zero. -/
+/-- For a finite nonempty set of experts, at least one fixed expert attains the least cumulative
+loss, including at horizon zero. -/
 theorem leaders_nonempty {X : Type*} [Fintype X] [Nonempty X]
     (loss : ℕ → X → Set.Icc (0 : ℝ) 1) (t : ℕ) : (leaders loss t).Nonempty := by
   obtain ⟨a, _, ha⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty
