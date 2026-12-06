@@ -439,6 +439,15 @@ jobs:
           ATLAS_CHECK_FAIL_FAST: ${{ github.event_name == 'merge_group' && '1' || '0' }}
         run: scripts/check.sh build
 
+      - name: Check the EconCS foundations lesson
+        run: lake env lean -DwarningAsError=true docs/teaching/examples/EconCSFoundations.lean
+
+      - name: Check the EconCS exercises lesson
+        run: lake env lean -DwarningAsError=true docs/teaching/examples/EconCSExercises.lean
+
+      - name: Check the EconCS capstones lesson
+        run: lake env lean -DwarningAsError=true docs/teaching/examples/EconCSCapstones.lean
+
       - name: Check the bounded codec lesson
         run: lake env lean -DwarningAsError=true docs/teaching/examples/BoundedCodec.lean
 

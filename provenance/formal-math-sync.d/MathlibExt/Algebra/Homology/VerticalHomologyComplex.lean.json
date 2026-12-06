@@ -1,5 +1,13 @@
 {
   "rows": [
-    {"path": "MathlibExt/Algebra/Homology/VerticalHomologyComplex.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1d103a28e8266800e54b4f583d0b62578b037fbd11f05c2216a3bd64bf1fdc11", "rationale": "Atlas retains the general independent-shape verticalHomologyComplexOfShapes/MapOfShapes family under CategoryWithHomology and HasZeroMorphisms. The duplicate Abelian-restricted computation/map lemma family is removed; at most the single first-quadrant complex abbreviation remains with the weaker generic hypotheses. Column orientation wording is corrected, and actual CE callers migrate to the general _X/_d laws. Original source-origin fields and legal credits are retained.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "5ad7f429fc041dab7599e585cb19b59444e37f94cfcdeb940ec8e41e11408bef"}
+    {
+      "path": "MathlibExt/Algebra/Homology/VerticalHomologyComplex.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "11ad3f5424ebf75061d59535f36a3e4a420ab3b93a501b13e89756d6a55388e7",
+      "rationale": "Atlas retains the general independent-shape verticalHomologyComplexOfShapes/MapOfShapes family under CategoryWithHomology and HasZeroMorphisms. The duplicate Abelian-restricted computation/map lemma family is removed; at most the single first-quadrant complex abbreviation remains with the weaker generic hypotheses. Column orientation wording is corrected, and actual CE callers migrate to the general _X/_d laws. Original source-origin fields and legal credits are retained. The CE source merge restores the original @toskua/Avocado authorship notice while retaining the canonical provider and this caller-migration rationale. The refreshed published fingerprint includes that retained notice.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "5ad7f429fc041dab7599e585cb19b59444e37f94cfcdeb940ec8e41e11408bef"
+    }
   ]
 }

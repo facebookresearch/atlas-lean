@@ -312,36 +312,28 @@ private lemma summable_norm_int {q : ℂ} (h : ‖q‖ < 1) (c : ℤ → ℂ) (h
     _ = ‖q‖ ^ a.natAbs := one_mul _
 
 private lemma natAbs_le_wPsi (a : ℤ) : a.natAbs ≤ wPsi a := by
-  zify
+  have hsq := Int.natAbs_le_self_sq a
+  zify at hsq ⊢
   rw [natCast_wPsi]
-  rcases lt_trichotomy a 0 with ha | ha | ha
-  · rw [abs_of_neg ha]; nlinarith
-  · subst ha; simp
-  · rw [abs_of_pos ha]; nlinarith
+  linarith [le_abs_self a]
 
 private lemma natAbs_le_wPhi (m : ℤ) : m.natAbs ≤ wPhi m := by
-  zify
+  have hsq := Int.natAbs_le_self_sq m
+  zify at hsq ⊢
   rw [natCast_wPhi]
-  rcases lt_trichotomy m 0 with hm | hm | hm
-  · rw [abs_of_neg hm]; nlinarith
-  · subst hm; simp
-  · rw [abs_of_pos hm]; nlinarith
+  linarith
 
 private lemma natAbs_le_two_mul_pentagonal (j : ℤ) : j.natAbs ≤ 2 * pentagonal j := by
-  zify
+  have hsq := Int.natAbs_le_self_sq j
+  zify at hsq ⊢
   rw [two_mul_natCast_pentagonal]
-  rcases lt_trichotomy j 0 with hj | hj | hj
-  · rw [abs_of_neg hj]; nlinarith
-  · subst hj; simp
-  · rw [abs_of_pos hj]; nlinarith
+  linarith [abs_nonneg j, le_abs_self j]
 
 private lemma natAbs_le_pentagonal_neg (k : ℤ) : k.natAbs ≤ pentagonal (-k) := by
+  have hsq := Int.natAbs_le_self_sq k
   have h2 := two_mul_natCast_pentagonal_neg k
-  zify
-  rcases lt_trichotomy k 0 with hk | hk | hk
-  · rw [abs_of_neg hk]; nlinarith
-  · subst hk; simp
-  · rw [abs_of_pos hk]; nlinarith
+  zify at hsq ⊢
+  linarith [neg_le_abs k]
 
 /-- `ψ(-q) φ(q) = f(q²) ∑ (-1)^{⌈k/2⌉} q^{k(3k+1)/2}`. -/
 private lemma bilinear {q : ℂ} (h : ‖q‖ < 1) :

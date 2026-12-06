@@ -26,3 +26,5 @@ Epidemic models coupled to human behavior and interventions: behavioral feedback
 - [SAIRS model with asymptomatic transmission and vaccination](sairs-model-with-asymptomatic-transmission-and-vaccination/README.md)
 
 - [Number needed to vaccinate](number-needed-to-vaccinate/README.md)
+- [SIR epidemic control under an ICU constraint](sir-epidemic-control-under-an-icu-constraint/README.md)
+- [Vaccination priority in multi-group epidemics](vaccination-priority-in-multi-group-epidemics/README.md)
