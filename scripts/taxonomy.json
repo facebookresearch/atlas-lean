@@ -2088,6 +2088,7 @@
   "WantedExt/ComputerScience/MailboxSynchronizabilityWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
   "WantedExt/EarthScience/FieldWaterBudgetCappedLossesWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Agricultural water and nutrient budgets"},
   "WantedExt/EarthScience/MultispeciesTransportConservedCombinationsWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Reactive transport"},
+  "WantedExt/GameTheory/AffineCongestionGameTightWanted": {"to": "GameTheory/noncooperative-games", "title": "Atomic congestion games with affine delays"},
   "WantedExt/Geometry/AMR37Problem2Wanted": {"to": "Geometry/discrete-geometry", "title": "Acute triangulations of the cube"},
   "WantedExt/Geometry/BourgainLinesIncidenceAIMCombinatoricsProblem249Wanted": {"to": "Geometry/discrete-geometry", "title": "Bourgain's incidence problem for lines"},
   "WantedExt/Geometry/CATZeroSpaceShared": {"to": "Geometry/metric-geometry", "title": "CAT(0) spaces"},

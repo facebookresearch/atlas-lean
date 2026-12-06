@@ -130810,6 +130810,7 @@
 "MetaMathlibExt.exists_isPrimitivePrimeDivisor_lucasU": "910d63e3d039710f",
 "MetaMathlibExt.exists_isPrimitivePrimeDivisor_lucasU_of_discr_pos": "e3b75df5633331f0",
 "MetaMathlibExt.exists_isPrimitiveWord_and_unique": "3b540c32655b34c7",
+"MetaMathlibExt.exists_isPureNash_socialCost_eq_five_halves_optimum": "f27f68cb15816b2c",
 "MetaMathlibExt.exists_isSPerfect_neg_one_two_pow_mul_prime": "dec9b7b3fb2d2bc8",
 "MetaMathlibExt.exists_isSidon_card_gt_cbrt": "b3bce3145883cb78",
 "MetaMathlibExt.exists_isSidon_card_gt_cbrt_mul_log": "c55ad8dfe5ae08be",

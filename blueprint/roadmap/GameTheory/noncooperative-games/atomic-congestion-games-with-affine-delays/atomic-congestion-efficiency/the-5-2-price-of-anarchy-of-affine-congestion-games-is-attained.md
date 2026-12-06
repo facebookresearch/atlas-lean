@@ -6,7 +6,9 @@ There is a three-player atomic congestion game with latencies $\ell_e(k) = k$ an
 
 Use six resources arranged so that each player's two strategies share resources cyclically; in the bad equilibrium each player pays $5$ versus $2$ at the optimum, and a direct check shows no unilateral deviation helps.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Congestion game](../../potential-games/congestion-game.md)
 - [Price of anarchy 5/2 for affine congestion games](../social-cost-le-of-is-pure-nash-of-affine.md)
