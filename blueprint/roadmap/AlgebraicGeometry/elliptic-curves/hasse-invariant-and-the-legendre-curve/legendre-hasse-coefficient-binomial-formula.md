@@ -16,6 +16,10 @@ The coefficient of $x^{p-1}$ in $\big(x(x-1)(x-t)\big)^m$ is the coefficient of 
 - [Hasse coefficient of a Weierstrass curve](hasse-invariant.md)
 - [Supersingular elliptic curves](../supersingular-elliptic-curves/is-supersingular.md)
 
+## Proof depends on
+
+- [The odd-characteristic Hasse coefficient criterion](odd-characteristic-hasse-coefficient-criterion.md)
+
 ## Sources
 
 - Joseph H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., GTM 106, Springer (2009), [published book](https://doi.org/10.1007/978-0-387-09494-6), Theorem V.4.1(a)–(b) and proof, pp. 148–150.
