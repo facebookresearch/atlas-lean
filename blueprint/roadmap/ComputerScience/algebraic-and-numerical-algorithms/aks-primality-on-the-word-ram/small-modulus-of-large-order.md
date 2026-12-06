@@ -1,6 +1,6 @@
 # Existence of a small modulus of large order
 
-For every integer $n \ge 2$ there is an integer $r \le \max\{3, \lceil (\log_2 n)^5 \rceil\}$ with $\gcd(r, n) = 1$ such that the multiplicative order $\mathrm{ord}_r(n)$ of $n$ modulo $r$ exceeds $(\log_2 n)^2$ (Agrawal, Kayal and Saxena, Lemma 4.3).
+For every integer $n \ge 2$ there is a positive integer $r \le \max\{3, \lceil (\log_2 n)^5 \rceil\}$ with $\gcd(r, n) = 1$ such that the multiplicative order $\mathrm{ord}_r(n)$ of $n$ modulo $r$ exceeds $(\log_2 n)^2$ (Agrawal, Kayal and Saxena, Lemma 4.3).
 
 ## Proof sketch
 
