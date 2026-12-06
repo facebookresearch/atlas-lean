@@ -14,7 +14,8 @@ stationary attractant-producing density `ρ2 ≥ 0` satisfy `∂t ρ1 - Δρ1 + 
 and `∂t ρ2 = -ε ρ1 ρ2`, with chemotactic velocity `V = (∇c / |∇c|) Ψ(|∇c|)` for a smooth
 non-decreasing flux limiter `Ψ : R+ → R+` that equals `χ z` on `[0, β - δ]`, stays at least
 `χ z` on the buffer `(β - δ, β)` and saturates at `v0` for `z ≥ β` (`χβ = v0`). The chemical
-is the Newtonian potential `c = σ⁻¹(-Δ)⁻¹ρ2`, pinned through its gradient. Initially `ρ2(·,0)` lies between `2θ 1_{B(0,1-δ0)}` and
+is the Newtonian potential `c = σ⁻¹(-Δ)⁻¹ρ2`, pinned through its gradient. Initially `ρ2(·,0)`
+lies between `2θ 1_{B(0,1-δ0)}` and
 `2θ 1_{B(0,1)}` with `7πθ/4 ≤ ‖ρ2(·,0)‖1 ≤ 2πθ`, while `ρ1` has mass `M0` in `{|x| ≤ L}`
 with only a negligible fraction in `{|x| ≤ L/2}` (no radial symmetry is assumed). With
 `γ = θχ/σ` and half-time `τ = sup{t ≥ 0 : ∫ ρ2(x,t) dx ≥ πθ}`, under `v0 ≤ 1`, `γ`
