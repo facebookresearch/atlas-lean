@@ -18,4 +18,5 @@
 - [Target AA](target-aa.md)
 - [Target AAA](target-aaa.md)
 - [Reference Pixel Angle Estimate](reference-pixel-angle-estimate.md)
+- [WCAG 2.2 relative luminance, contrast, and target-size specification](luminance-contrast-and-target-size-speci.md)
 - [Contrast ratio, relative luminance and target size in WCAG 2.2](wcag-contrast-ratio-and-target-size.md)

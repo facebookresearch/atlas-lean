@@ -22,17 +22,25 @@ predict an abrupt change in legibility at a contrast threshold.
 
 namespace WCAG22
 
-/-- Normalize and linearize one eight-bit sRGB channel. The exponent is real-valued. -/
+/-- Normalize and linearize one eight-bit sRGB channel (WCAG 2.2, relative luminance): for a
+code $c \in \{0, \dots, 255\}$ with $c_s = c / 255$, the value is $c_s / 12.92$ if
+$c_s \le 0.04045$ and $((c_s + 0.055) / 1.055)^{2.4}$ otherwise, with a real exponent. -/
 public noncomputable def linearChannel (channel : Fin 256) : ℝ :=
   let normalized : ℝ := (channel.val : ℝ) / 255
   if normalized ≤ 0.04045 then normalized / 12.92
   else Real.rpow ((normalized + 0.055) / 1.055) 2.4
 
-/-- Relative luminance of an eight-bit sRGB colour. -/
+/-- Relative luminance of an eight-bit sRGB colour (WCAG 2.2, relative luminance):
+$0.2126 R + 0.7152 G + 0.0722 B$, where $R$, $G$ and $B$ are the red, green and blue channels
+linearized by `linearChannel`. -/
 public noncomputable def relativeLuminance (red green blue : Fin 256) : ℝ :=
   0.2126 * linearChannel red + 0.7152 * linearChannel green + 0.0722 * linearChannel blue
 
-/-- Contrast orders the two luminances independently of foreground/background roles. -/
+/-- The contrast ratio of two luminances $u$ and $v$ is
+$(\max(u, v) + 0.05) / (\min(u, v) + 0.05)$, independent of which one is the foreground; when
+$\min(u, v) = -0.05$ the denominator is $0$ and the value is $0$. WCAG 2.2 defines the contrast
+ratio as $(L_1 + 0.05) / (L_2 + 0.05)$, with $L_1$ and $L_2$ the relative luminances of the
+lighter and the darker colour. -/
 public noncomputable def contrastRatio (u v : ℝ) : ℝ :=
   (max u v + 0.05) / (min u v + 0.05)
 
@@ -51,16 +59,21 @@ public structure TextContext where
   incidental : Prop
   logotype : Prop
 
-/-- WCAG's large-scale text qualification, including equivalent CJK font sizes. -/
+/-- WCAG 2.2's large-scale text: a size of at least 18 point, or at least 14 point and bold,
+or the equivalent large size of a Chinese, Japanese or Korean font (`equivalentLargeCJK`). -/
 public def LargeScale (text : TextContext) : Prop :=
   18 ≤ text.pointSize ∨ (text.bold ∧ 14 ≤ text.pointSize) ∨ text.equivalentLargeCJK
 
-/-- SC 1.4.3 (AA), excluding incidental text and logotypes. -/
+/-- WCAG 2.2 SC 1.4.3 (AA): for text or an image of text that is neither incidental nor a
+logotype, the contrast ratio of $u$ and $v$ is at least $3$ for large-scale text and at least
+$4.5$ otherwise. -/
 public def TextAA (text : TextContext) (u v : ℝ) : Prop :=
   (text.textOrImageOfText ∧ ¬text.incidental ∧ ¬text.logotype) →
     (LargeScale text → MeetsRatio u v 3) ∧ (¬LargeScale text → MeetsRatio u v 4.5)
 
-/-- SC 1.4.6 (AAA), with the same text exclusions. -/
+/-- WCAG 2.2 SC 1.4.6 (AAA): for text or an image of text that is neither incidental nor a
+logotype, the contrast ratio of $u$ and $v$ is at least $4.5$ for large-scale text and at least
+$7$ otherwise. -/
 public def TextAAA (text : TextContext) (u v : ℝ) : Prop :=
   (text.textOrImageOfText ∧ ¬text.incidental ∧ ¬text.logotype) →
     (LargeScale text → MeetsRatio u v 4.5) ∧ (¬LargeScale text → MeetsRatio u v 7)
@@ -73,7 +86,9 @@ public structure NonTextContext where
   neededGraphic : Prop
   graphicException : Prop
 
-/-- Non-text information must contrast with every relevant adjacent colour. -/
+/-- WCAG 2.2 SC 1.4.11: for user-interface components and states (`neededInterfaceOrState`)
+outside their exception, and for graphical objects (`neededGraphic`) outside theirs, the
+contrast ratio of $u$ with every adjacent colour $v$ is at least $3$. -/
 public def NonTextContrast (context : NonTextContext) (u : ℝ) (adjacent : Set ℝ) : Prop :=
   ((context.neededInterfaceOrState ∧ ¬context.interfaceException) →
     ∀ v ∈ adjacent, MeetsRatio u v 3) ∧
@@ -108,8 +123,9 @@ public def TargetAAA (target : PointerTarget) (exceptions : TargetExceptions) : 
   (44 ≤ target.width ∧ 44 ≤ target.height) ∨ exceptions.equivalent ∨ exceptions.inline ∨
     exceptions.userAgentControl ∨ exceptions.essential
 
-/-- The glossary's approximate reference-pixel angle, in degrees. This is a nominal
-estimate, not an exact physical angle of a pixel on an arbitrary display. -/
+/-- The WCAG 2.2 glossary's visual angle of a reference pixel, about $0.0213$ degrees, taken
+here as exactly $0.0213$. This is a nominal estimate, not an exact physical angle of a pixel on
+an arbitrary display. -/
 public noncomputable def referencePixelAngleEstimate : ℝ := 0.0213
 
 /-- **WCAG 2.2 relative luminance, contrast, and target-size specification.** The sRGB
