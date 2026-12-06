@@ -46,7 +46,9 @@ noncomputable def beta1Of (β₂ α₂ σ : ℝ) : ℝ := α₂ / (σ * β₂)
 /-- Immune growth factor `a(σ) = β₁ (β₂ σ + α₂)`. -/
 def aRate (β₁ β₂ α₂ σ : ℝ) : ℝ := β₁ * (β₂ * σ + α₂)
 
-/-- Fast immune source term of the reduced (LDS) system. -/
+/-- Fast immune source term of the reduced (LDS) system, equation (2.3) of the source:
+`f(M, I) = a(σ) I (b(σ)(σ - 1) + b(σ) M - I) / (α₂ I + β₂ (1 - M))`, with `a = aRate` and
+`b = bRate`. The denominator vanishes at `(M, I) = (1, 0)`, where Lean's division gives `0`. -/
 noncomputable def immuneSource (β₁ β₂ α₂ σ M I : ℝ) : ℝ :=
   aRate β₁ β₂ α₂ σ * I *
     (bRate β₂ α₂ σ * (σ - 1) + bRate β₂ α₂ σ * M - I) /
@@ -60,9 +62,13 @@ noncomputable def cutoffH (β₂ α₂ σ X : ℝ) : ℝ :=
 noncomputable def reducedReaction (β₂ α₂ σ X : ℝ) : ℝ :=
   cutoffH β₂ α₂ σ X * X * (1 - X)
 
-/-- Full-transition wave (`EVP1`) with `β₁ = β₁(σ)`: profile ODEs with
-`(M, I) → (1, bσ)` at `-∞` and `(M, I) → (0, 0)` at `+∞`, in `[0, 1]²`,
-speed `v > 0`. -/
+/-- Full-transition wave (`EVP1`) with `β₁ = β₁(σ)`: a speed `v > 0` and profiles with
+`(M z, I z) ∈ [0, 1]²` for every `z`, `(M, I) → (1, b(σ) σ)` as `z → -∞` and `(M, I) → (0, 0)` as
+`z → +∞`, solving
+`M″ + v M′ + I M (1 - M) = 0` and `D I″ + v I′ + δ⁻¹ f(M, I) = 0` at every `z`, the second
+written as `I″ = -(v I′ + δ⁻¹ f(M, I)) / D`, where `f = immuneSource` with
+`β₁ = β₁(σ) = beta1Of β₂ α₂ σ` and `M′`, `I′` are the given derivatives of `M`, `I`; the
+source uses it with `D, δ > 0`. -/
 def IsFPTW (D δ σ β₂ α₂ v : ℝ) (M I M' I' : ℝ → ℝ) : Prop :=
   0 < v ∧
   (∀ z, M z ∈ Set.Icc (0 : ℝ) 1 ∧ I z ∈ Set.Icc (0 : ℝ) 1) ∧
@@ -73,8 +79,13 @@ def IsFPTW (D δ σ β₂ α₂ v : ℝ) (M I M' I' : ℝ → ℝ) : Prop :=
     HasDerivAt I' ((-v * I' z -
       δ⁻¹ * immuneSource (beta1Of β₂ α₂ σ) β₂ α₂ σ (M z) (I z)) / D) z
 
-/-- Upper-transition wave (`EVP3`) with `β₁ = β₁(σ)`: `(M, I) → (1, bσ)` at
-`-∞` and `(M, I) → (0, b(σ - 1))` at `+∞`. -/
+/-- Upper-transition wave (`EVP3`) with `β₁ = β₁(σ)`: a speed `v > 0` and profiles with
+`(M z, I z) ∈ [0, 1]²` for every `z`, `(M, I) → (1, b(σ) σ)` as `z → -∞` and
+`(M, I) → (0, b(σ)(σ - 1))` as `z → +∞`, solving
+`M″ + v M′ + I M (1 - M) = 0` and `D I″ + v I′ + δ⁻¹ f(M, I) = 0` at every `z`, the second
+written as `I″ = -(v I′ + δ⁻¹ f(M, I)) / D`, where `f = immuneSource` with
+`β₁ = β₁(σ) = beta1Of β₂ α₂ σ` and `M′`, `I′` are the given derivatives of `M`, `I`; the
+source uses it with `D, δ > 0`. -/
 def IsUPTW (D δ σ β₂ α₂ v : ℝ) (M I M' I' : ℝ → ℝ) : Prop :=
   0 < v ∧
   (∀ z, M z ∈ Set.Icc (0 : ℝ) 1 ∧ I z ∈ Set.Icc (0 : ℝ) 1) ∧
@@ -85,8 +96,13 @@ def IsUPTW (D δ σ β₂ α₂ v : ℝ) (M I M' I' : ℝ → ℝ) : Prop :=
     HasDerivAt I' ((-v * I' z -
       δ⁻¹ * immuneSource (beta1Of β₂ α₂ σ) β₂ α₂ σ (M z) (I z)) / D) z
 
-/-- Lower-transition wave (`EVP2`) with `β₁ = β₁(σ)`: `(M, I) → (0, b(σ-1))`
-at `-∞` and `(M, I) → (0, 0)` at `+∞`. -/
+/-- Lower-transition wave (`EVP2`) with `β₁ = β₁(σ)`: a speed `v > 0` and profiles with
+`(M z, I z) ∈ [0, 1]²` for every `z`, `(M, I) → (0, b(σ)(σ - 1))` as `z → -∞` and
+`(M, I) → (0, 0)` as `z → +∞`, solving
+`M″ + v M′ + I M (1 - M) = 0` and `D I″ + v I′ + δ⁻¹ f(M, I) = 0` at every `z`, the second
+written as `I″ = -(v I′ + δ⁻¹ f(M, I)) / D`, where `f = immuneSource` with
+`β₁ = β₁(σ) = beta1Of β₂ α₂ σ` and `M′`, `I′` are the given derivatives of `M`, `I`; the
+source uses it with `D, δ > 0`. -/
 def IsLPTW (D δ σ β₂ α₂ v : ℝ) (M I M' I' : ℝ → ℝ) : Prop :=
   0 < v ∧
   (∀ z, M z ∈ Set.Icc (0 : ℝ) 1 ∧ I z ∈ Set.Icc (0 : ℝ) 1) ∧
