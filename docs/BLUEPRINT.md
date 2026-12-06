@@ -1114,6 +1114,32 @@ author and committer are whoever runs `refresh`, as for `make`. The comment that
 code owner approves the new head once its reviewer has run `verify` on it and
 read the digests and placements taken from `main`.
 
+**Trailing merges.** A batch's pull request may also trail `main`, brought up
+to date by hand: each trailing merge merges a commit of `main`'s first-parent
+history, later than the one before, into the pull request's head, the batch or
+the trailing merge before, never a refresh. The first line of its message is
+`Merge main at <12 hex> into the graph-sync batch <12 hex>`, the first digits
+of that commit of `main` and of the batch, and its message ends with the batch
+commit's `Graph-sync-` trailers, copied byte for byte, so that the batch still
+ends at its own `Graph-sync-through:` commit. Every file git merges cleanly
+stays exactly as git merges it. Only folder pages, links files,
+`scripts/taxonomy.json` and `scripts/wiki-sync.json` may be resolved by hand,
+each as the three-way merge of the two sides from their merge base: the links
+rows by article id, and a folder page's entries, its non-blank lines, as the
+merge base's, with what either side added and without what either removed;
+the two JSON files key by key, recursively, a value that one side changed taken
+from that side. An article id or a key that the two sides changed differently,
+or that one removed while the other changed it, is a real conflict, which no
+trailing merge resolves. A batch merged through such a chain counts as merged:
+`base`, `make` and `verify` re-check each trailing merge from git alone, and
+stop, naming its merge, on a merged head whose first line is a trailing
+merge's subject but that fails that check, and on one whose message carries
+`Graph-sync-` trailers but that is no batch, refresh or trailing merge, until
+`scripts/graph-batch-resolved.txt` lists that merge, as for a refresh. A
+batch's pull request lands with a merge commit, as the merge queue lands it,
+never squashed or rebased: the tools read a pull request's head as the second
+parent of the merge that landed it.
+
 ### Mathlib-credited pages
 
 A page may state a Mathlib declaration instead of an ATLAS one when the wiki
