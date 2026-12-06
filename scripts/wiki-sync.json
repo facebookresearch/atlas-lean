@@ -22841,6 +22841,7 @@
 "Cslib.Algorithms.Lean.MaxNTimesCoverage.nCoverage": "c9b938e3583374e3",
 "Cslib.Algorithms.Lean.MaxNTimesCoverage.nCoverage_mono": "c46d6d01581c7fa3",
 "Cslib.Algorithms.Lean.MaxNTimesCoverage.not_isSubmodular_nCoverage": "665e70d950d784f7",
+"Cslib.Algorithms.Lean.MaxNTimesCoverage.submodularity_characterization": "d76a164de3a97f57",
 "Cslib.Algorithms.Lean.MetricTSP.DescK": "f4181b607e2a90a3",
 "Cslib.Algorithms.Lean.MetricTSP.Forest": "01451633ee22b796",
 "Cslib.Algorithms.Lean.MetricTSP.Forest.chain": "3f0066f097396690",

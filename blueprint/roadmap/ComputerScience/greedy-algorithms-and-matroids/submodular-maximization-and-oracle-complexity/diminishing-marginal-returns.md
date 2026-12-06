@@ -6,7 +6,9 @@ For a finite set $E$ and a real-valued $f : 2^E \to \mathbb{R}$, the following a
 
 (i) with $A \cup \{x\}$ and $B$ gives (ii); conversely telescope (ii) over the elements of $B \setminus A$ added to $A \cap B$ and to $A$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Submodular set function](../../approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
