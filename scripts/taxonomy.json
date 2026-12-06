@@ -2091,6 +2091,7 @@
   "WantedExt/ComputerScience/MachineLearning/SimulatedAnnealingHajekWanted": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Simulated annealing"},
   "WantedExt/ComputerScience/MailboxSynchronizabilityWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
   "WantedExt/EarthScience/FieldWaterBudgetCappedLossesWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Agricultural water and nutrient budgets"},
+  "WantedExt/EarthScience/GlacierHypsometryWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Glaciology: from snow layers to glacier-wide surface balance"},
   "WantedExt/EarthScience/MultispeciesTransportConservedCombinationsWanted": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Reactive transport"},
   "WantedExt/GameTheory/BayesianSmoothnessWanted": {"to": "GameTheory/noncooperative-games", "title": "Selfish routing and the price of anarchy"},
   "WantedExt/Geometry/AMR37Problem2Wanted": {"to": "Geometry/discrete-geometry", "title": "Acute triangulations of the cube"},
